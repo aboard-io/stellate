@@ -2528,84 +2528,22 @@ B.produceSong = produceSong;
 // The first profile whose match fits the genre's name or family is the genre's; none: DEFAULT (no change).
 /** @type {BandMixRole[]} */
 const ROLES5 = ['drums', 'bass', 'keys', 'pad', 'lead', 'voice'];
+// <spl mixes> made by tools/content.mjs from ui/spl/band/mixes.spl: change it there
 B.MIX_PROFILES = [
-  { id: 'POST-ROCK', match: /POST-ROCK|SPACE ROCK|POST-METAL|MATH ROCK/, src: 'ours',
-    note: 'huge drums and walls of guitars up front, the bass full under them, the voice sitting in; everything in one big hall',
-    roleDb: { drums: 3, bass: 1.5, keys: 2, pad: 1, lead: 1, voice: -2 },
-    drums: { space: 'HALL', size: 92, preDelay: 18, send: 48, parallel: 55, punch: 45, tape: 10, width: 1.6, toms: 3, cymbals: 2 },
-    space: { reverb: { type: 'HALL', p: [90, 30, 40, 95], ret: 80 }, delay: { type: 'TAPE ECHO', div: 3, p: [50, 60, 55, 60], ret: 55 },
-      wet: { bass: 4, keys: 38, pad: 45, lead: 34, voice: 30 } },
-    master: { glue: 60, tape: 30 },
-    eq: { lowOwner: 'kick', low: { drums: 2.5, bass: 1 }, lowHz: { drums: 70, bass: 90 }, air: { drums: 2, keys: 0, pad: -1, lead: 1, voice: 1.5 }, presence: { lead: 1, voice: 1.5 } },
-    dyn: { comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1, lead: 1 }, ring: { drums: 6 } } },
-  { id: 'SHOEGAZE', match: /SHOEGAZE|DREAM POP|AMBIENT POP|NOISE POP/, src: 'ours + Stellate (the WASH amp: fuzz into a long reverb, 110)',
-    note: 'the guitars a wall, the voice buried in it, the drums steady and roomy under the wash',
-    roleDb: { drums: 1, bass: 0, keys: 3, pad: 2, lead: 0, voice: -1 }, // (the wash buries the voice by itself: -1 here measured about -5)
-    drums: { space: 'ROOM', size: 80, preDelay: 10, send: 30, parallel: 40, punch: 20, tape: 15, width: 1.3, toms: 1, cymbals: -1 },
-    space: { reverb: { type: 'SHIMMER', p: [85, 40, 45, 95], ret: 75 }, delay: { type: 'TAPE ECHO', div: 3, p: [50, 55, 45, 70], ret: 50 },
-      wet: { bass: 0, keys: 55, pad: 55, lead: 45, voice: 55 } },
-    master: { glue: 55, tape: 40 },
-    eq: { lowOwner: 'kick', low: { drums: 1 }, lowHz: { drums: 80 }, air: { drums: 1, keys: 1, pad: 0, lead: 0.5, voice: -1 }, presence: { voice: 0 } },
-    dyn: { comp: { bass: 1, voice: 1 }, add: { bass: 1 } } },
-  { id: '80S POP', match: /SYNTHPOP|NEW WAVE|POWER BALLAD|HI-NRG|MINNEAPOLIS|ELECTROPOP|SYNTHDUO|TEEN POP|FM POP|ITALO|SYNTHWAVE|ARENA/, src: 'ours',
-    note: 'the gated reverb snare (a big room cut off short), punchy compressed drums, the voice and the hook in front, bright and wide',
-    roleDb: { drums: 2, bass: 0, keys: 0, pad: -1, lead: 1, voice: 1.5 },
-    drums: { space: 'GATED', size: 70, preDelay: 0, send: 45, parallel: 50, punch: 50, tape: 0, width: 1.4, toms: 2, cymbals: 0 },
-    space: { reverb: { type: 'PLATE', p: [60, 35, 30, 85], ret: 70 }, delay: { type: 'PING-PONG', div: 3, p: [50, 40, 60, 80], ret: 55 },
-      wet: { bass: 0, keys: 25, pad: 30, lead: 28, voice: 24 } },
-    master: { glue: 55, tape: 15 },
-    eq: { lowOwner: 'kick', low: { drums: 1.5, bass: -3 }, lowHz: { drums: 70, bass: 70 }, air: { drums: 2, keys: 1, pad: 0, lead: 2, voice: 2.5 }, presence: { lead: 2, voice: 2.5 } },
-    dyn: { comp: { bass: 1, voice: 1, lead: 1 }, add: { bass: 1, voice: 1, lead: 1, keys: 1 } } },
-  { id: 'HIP-HOP', match: /BOOM BAP|TRAP|HIP-HOP|HIP HOP|JAZZ RAP|CRUNK|INSTR HIP|DRILL|GRIME|LO-FI|LOFI/, src: 'Stellate (boom bap: tape warm/worn, glue squash, no space) + ours',
-    note: 'the kick and the bass rule; the drums dry, crushed and up front; the sample under the voice; little space',
-    roleDb: { drums: 3, bass: 3, keys: -3, pad: -4, lead: 0, voice: 1 },
-    drums: { space: 'ROOM', size: 30, preDelay: 0, send: 8, parallel: 60, punch: 40, tape: 45, width: 1.0, toms: 0, cymbals: -2 },
-    space: { reverb: { type: 'ROOM', p: [40, 55, 40, 60], ret: 45 }, delay: { type: 'ECHO', div: 3, p: [50, 30, 35, 40], ret: 35 },
-      wet: { bass: 0, keys: 12, pad: 15, lead: 12, voice: 8 } },
-    master: { glue: 70, tape: 50 },
-    eq: { lowOwner: 'bass', low: { drums: 2, bass: 2 }, lowHz: { drums: 80, bass: 55 }, air: { drums: 0, keys: -2, pad: -2, lead: 0, voice: 2 }, presence: { voice: 2 } },
-    dyn: { comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1 } } },
-  { id: 'AMBIENT', match: /AMBIENT|DRONE|NEW AGE|NEOCLASSICAL|DRAMASCORE|NORDIC SCORE|TAPEMUSIC|MINIMAL/, src: 'Stellate (drift: hall/cavern, wide; the reverb budget keeps a beatless wash) + ours',
-    note: 'pads and drones forward, the drums small and far away, everything wet and wide, a gentle master',
-    roleDb: { drums: -6, bass: -1, keys: 1, pad: 0, lead: 0, voice: -1 }, // (pads forward already: their sustain and the wash; 0 here measured +7 against the role)
-    drums: { space: 'HALL', size: 95, preDelay: 40, send: 55, parallel: 0, punch: 0, tape: 0, width: 1.5, toms: -2, cymbals: -3 },
-    space: { reverb: { type: 'HALL', p: [95, 40, 50, 100], ret: 85 }, delay: { type: 'TAPE ECHO', div: 6, p: [50, 65, 40, 75], ret: 50 },
-      wet: { bass: 15, keys: 55, pad: 60, lead: 50, voice: 50 } },
-    master: { glue: 25, tape: 15 },
-    eq: { air: { drums: -2, keys: 0, pad: 0, lead: 0, voice: 1 }, clear: { keys: 2, pad: 2 }, scale: 0.7 },
-    dyn: { comp: { voice: 1 }, add: {}, squeeze: { voice: 0.6 } } },
-  { id: 'JAZZ', match: /JAZZ|BEBOP|SWING|BOSSA|COOL|HARD BOP/, src: 'Stellate (jazz: glue soft, space room, tape warm) + ours',
-    note: 'natural: the band as it stands in a room, little processing, the bass clear, the drums not compressed',
-    roleDb: { drums: 0, bass: 1, keys: 0, pad: 0, lead: 0, voice: 0 },
-    drums: { space: 'ROOM', size: 55, preDelay: 8, send: 18, parallel: 0, punch: 0, tape: 10, width: 1.1, toms: 0, cymbals: 1 },
-    space: { reverb: { type: 'ROOM', p: [55, 50, 45, 70], ret: 55 }, delay: null, wet: { bass: 4, keys: 20, pad: 22, lead: 22, voice: 20 } },
-    master: { glue: 25, tape: 25 },
-    eq: { lowOwner: 'bass', air: { drums: 0.5, keys: 0, pad: 0, lead: 0.5, voice: 1 }, presence: { lead: 0, voice: 1 }, clear: { keys: 1.5, pad: 2 }, scale: 0.5 },
-    dyn: { comp: { voice: 1 }, add: { voice: 1 }, squeeze: { bass: 0.6, voice: 0.7 } } },
-  // the genres with a lean of their own in EQ and dynamics only (eqOnly: B.mixProfile passes them by; B.eqProfile finds them)
-  { id: 'CHANT', eqOnly: true, match: /GREGORIAN|ORGANUM|ANTIPHON|STICHERON|WINCHESTER|SEQUENCE|ZEMA|CHAZZANUT|BYZANTINE|PLAINSONG/, src: 'ours',
-    note: 'the voices with air over a drone, compressed gently, nothing else touched',
-    eq: { air: { voice: 3, pad: 1.5 }, airHz: { voice: 10000 }, presence: { voice: 1 }, clear: { pad: 0, keys: 0 }, scale: 0.8 },
-    dyn: { drums: { parallel: 0, punch: 0 }, comp: { voice: 1 }, add: { voice: 1 }, squeeze: { voice: 0.6 } } },
-  { id: 'DUB', eqOnly: true, match: /\bDUB\b|\bREGGAE\b|ROCKSTEADY|LOVERS|SKA/, src: 'ours',
-    note: 'the bass deep and owning the bottom, the highs dark, the drums dry and unsquashed',
-    eq: { lowOwner: 'bass', low: { bass: 3 }, lowHz: { bass: 80 }, air: { drums: -1, bass: -2, keys: -2.5, pad: -3, lead: -2, voice: 0 }, presence: { voice: 1 }, clear: { keys: 4, pad: 5 } },
-    dyn: { drums: { parallel: 0, punch: 20 }, comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1 } } },
-  { id: 'HOUSE', eqOnly: true, match: /HOUSE|TECHNO|TRANCE|RAVE|EURODANCE|GARAGE|ELECTRO|DISCO|HI-NRG|IDM|BREAKBEAT|BIG BEAT|DRUM\+BASS|JUNGLE/, src: 'ours',
-    note: 'the kick owns the bottom and punches (the bass -3 dB under 70 Hz: what ROOM did), the hats bright, the pads out of the way',
-    eq: { lowOwner: 'kick', low: { drums: 2, bass: -3 }, lowHz: { drums: 60, bass: 70 }, air: { drums: 3, keys: 0.5, pad: -1, lead: 1.5, voice: 2 }, presence: { lead: 1.5, voice: 2 }, clear: { keys: 4, pad: 5 } },
-    dyn: { drums: { parallel: 40, punch: 45 }, comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1, lead: 1 } } },
-  { id: 'ROCK', eqOnly: true, match: /ROCK|PUNK|METAL|GRUNGE|KRAUT|SURF|ROCKABILLY/, src: 'ours',
-    note: 'the kick and the snare up front, the guitars bright, the voice over them',
-    eq: { lowOwner: 'kick', low: { drums: 1.5 }, lowHz: { drums: 75 }, air: { drums: 1.5, keys: 0, pad: -1, lead: 1, voice: 2 }, presence: { lead: 2, voice: 2 } },
-    dyn: { drums: { parallel: 40, punch: 30 }, comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1 } } },
-  { id: 'SOUL', eqOnly: true, match: /SOUL|GOSPEL|TAMBOURINE|R&B|FUNK|NEW JACK|DOO-WOP/, src: 'ours',
-    note: 'the bass round and the voice forward, the drums tight',
-    eq: { lowOwner: 'bass', air: { drums: 1, voice: 2, lead: 1 }, presence: { voice: 2 } },
-    dyn: { drums: { parallel: 30, punch: 25 }, comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1 } } },
-  { id: 'DEFAULT', eqOnly: true, match: /./, src: 'ours', note: 'the defaults: SMART MIX\'s own leans',
-    eq: {}, dyn: { drums: { parallel: 0, punch: 0 }, comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1, lead: 1 } } },
+  { id: 'POST-ROCK', match: /POST-ROCK|SPACE ROCK|POST-METAL|MATH ROCK/, src: 'ours', note: 'huge drums and walls of guitars up front, the bass full under them, the voice sitting in; everything in one big hall', roleDb: { drums: 3, bass: 1.5, keys: 2, pad: 1, lead: 1, voice: -2 }, drums: { space: 'HALL', size: 92, preDelay: 18, send: 48, parallel: 55, punch: 45, tape: 10, width: 1.6, toms: 3, cymbals: 2 }, space: { reverb: { type: 'HALL', p: [90, 30, 40, 95], ret: 80 }, delay: { type: 'TAPE ECHO', div: 3, p: [50, 60, 55, 60], ret: 55 }, wet: { bass: 4, keys: 38, pad: 45, lead: 34, voice: 30 } }, master: { glue: 60, tape: 30 }, eq: { lowOwner: 'kick', low: { drums: 2.5, bass: 1 }, lowHz: { drums: 70, bass: 90 }, air: { drums: 2, keys: 0, pad: -1, lead: 1, voice: 1.5 }, presence: { lead: 1, voice: 1.5 } }, dyn: { comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1, lead: 1 }, ring: { drums: 6 } } },
+  { id: 'SHOEGAZE', match: /SHOEGAZE|DREAM POP|AMBIENT POP|NOISE POP/, src: 'ours + Stellate (the WASH amp: fuzz into a long reverb, 110)', note: 'the guitars a wall, the voice buried in it, the drums steady and roomy under the wash', roleDb: { drums: 1, bass: 0, keys: 3, pad: 2, lead: 0, voice: -1 }, drums: { space: 'ROOM', size: 80, preDelay: 10, send: 30, parallel: 40, punch: 20, tape: 15, width: 1.3, toms: 1, cymbals: -1 }, space: { reverb: { type: 'SHIMMER', p: [85, 40, 45, 95], ret: 75 }, delay: { type: 'TAPE ECHO', div: 3, p: [50, 55, 45, 70], ret: 50 }, wet: { bass: 0, keys: 55, pad: 55, lead: 45, voice: 55 } }, master: { glue: 55, tape: 40 }, eq: { lowOwner: 'kick', low: { drums: 1 }, lowHz: { drums: 80 }, air: { drums: 1, keys: 1, pad: 0, lead: 0.5, voice: -1 }, presence: { voice: 0 } }, dyn: { comp: { bass: 1, voice: 1 }, add: { bass: 1 } } },
+  { id: '80S POP', match: /SYNTHPOP|NEW WAVE|POWER BALLAD|HI-NRG|MINNEAPOLIS|ELECTROPOP|SYNTHDUO|TEEN POP|FM POP|ITALO|SYNTHWAVE|ARENA/, src: 'ours', note: 'the gated reverb snare (a big room cut off short), punchy compressed drums, the voice and the hook in front, bright and wide', roleDb: { drums: 2, bass: 0, keys: 0, pad: -1, lead: 1, voice: 1.5 }, drums: { space: 'GATED', size: 70, preDelay: 0, send: 45, parallel: 50, punch: 50, tape: 0, width: 1.4, toms: 2, cymbals: 0 }, space: { reverb: { type: 'PLATE', p: [60, 35, 30, 85], ret: 70 }, delay: { type: 'PING-PONG', div: 3, p: [50, 40, 60, 80], ret: 55 }, wet: { bass: 0, keys: 25, pad: 30, lead: 28, voice: 24 } }, master: { glue: 55, tape: 15 }, eq: { lowOwner: 'kick', low: { drums: 1.5, bass: -3 }, lowHz: { drums: 70, bass: 70 }, air: { drums: 2, keys: 1, pad: 0, lead: 2, voice: 2.5 }, presence: { lead: 2, voice: 2.5 } }, dyn: { comp: { bass: 1, voice: 1, lead: 1 }, add: { bass: 1, voice: 1, lead: 1, keys: 1 } } },
+  { id: 'HIP-HOP', match: /BOOM BAP|TRAP|HIP-HOP|HIP HOP|JAZZ RAP|CRUNK|INSTR HIP|DRILL|GRIME|LO-FI|LOFI/, src: 'Stellate (boom bap: tape warm/worn, glue squash, no space) + ours', note: 'the kick and the bass rule; the drums dry, crushed and up front; the sample under the voice; little space', roleDb: { drums: 3, bass: 3, keys: -3, pad: -4, lead: 0, voice: 1 }, drums: { space: 'ROOM', size: 30, preDelay: 0, send: 8, parallel: 60, punch: 40, tape: 45, width: 1, toms: 0, cymbals: -2 }, space: { reverb: { type: 'ROOM', p: [40, 55, 40, 60], ret: 45 }, delay: { type: 'ECHO', div: 3, p: [50, 30, 35, 40], ret: 35 }, wet: { bass: 0, keys: 12, pad: 15, lead: 12, voice: 8 } }, master: { glue: 70, tape: 50 }, eq: { lowOwner: 'bass', low: { drums: 2, bass: 2 }, lowHz: { drums: 80, bass: 55 }, air: { drums: 0, keys: -2, pad: -2, lead: 0, voice: 2 }, presence: { voice: 2 } }, dyn: { comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1 } } },
+  { id: 'AMBIENT', match: /AMBIENT|DRONE|NEW AGE|NEOCLASSICAL|DRAMASCORE|NORDIC SCORE|TAPEMUSIC|MINIMAL/, src: 'Stellate (drift: hall/cavern, wide; the reverb budget keeps a beatless wash) + ours', note: 'pads and drones forward, the drums small and far away, everything wet and wide, a gentle master', roleDb: { drums: -6, bass: -1, keys: 1, pad: 0, lead: 0, voice: -1 }, drums: { space: 'HALL', size: 95, preDelay: 40, send: 55, parallel: 0, punch: 0, tape: 0, width: 1.5, toms: -2, cymbals: -3 }, space: { reverb: { type: 'HALL', p: [95, 40, 50, 100], ret: 85 }, delay: { type: 'TAPE ECHO', div: 6, p: [50, 65, 40, 75], ret: 50 }, wet: { bass: 15, keys: 55, pad: 60, lead: 50, voice: 50 } }, master: { glue: 25, tape: 15 }, eq: { air: { drums: -2, keys: 0, pad: 0, lead: 0, voice: 1 }, clear: { keys: 2, pad: 2 }, scale: 0.7 }, dyn: { comp: { voice: 1 }, add: {  }, squeeze: { voice: 0.6 } } },
+  { id: 'JAZZ', match: /JAZZ|BEBOP|SWING|BOSSA|COOL|HARD BOP/, src: 'Stellate (jazz: glue soft, space room, tape warm) + ours', note: 'natural: the band as it stands in a room, little processing, the bass clear, the drums not compressed', roleDb: { drums: 0, bass: 1, keys: 0, pad: 0, lead: 0, voice: 0 }, drums: { space: 'ROOM', size: 55, preDelay: 8, send: 18, parallel: 0, punch: 0, tape: 10, width: 1.1, toms: 0, cymbals: 1 }, space: { reverb: { type: 'ROOM', p: [55, 50, 45, 70], ret: 55 }, delay: null, wet: { bass: 4, keys: 20, pad: 22, lead: 22, voice: 20 } }, master: { glue: 25, tape: 25 }, eq: { lowOwner: 'bass', air: { drums: 0.5, keys: 0, pad: 0, lead: 0.5, voice: 1 }, presence: { lead: 0, voice: 1 }, clear: { keys: 1.5, pad: 2 }, scale: 0.5 }, dyn: { comp: { voice: 1 }, add: { voice: 1 }, squeeze: { bass: 0.6, voice: 0.7 } } },
+  { id: 'CHANT', eqOnly: true, match: /GREGORIAN|ORGANUM|ANTIPHON|STICHERON|WINCHESTER|SEQUENCE|ZEMA|CHAZZANUT|BYZANTINE|PLAINSONG/, src: 'ours', note: 'the voices with air over a drone, compressed gently, nothing else touched', eq: { air: { voice: 3, pad: 1.5 }, airHz: { voice: 10000 }, presence: { voice: 1 }, clear: { pad: 0, keys: 0 }, scale: 0.8 }, dyn: { drums: { parallel: 0, punch: 0 }, comp: { voice: 1 }, add: { voice: 1 }, squeeze: { voice: 0.6 } } },
+  { id: 'DUB', eqOnly: true, match: /\bDUB\b|\bREGGAE\b|ROCKSTEADY|LOVERS|SKA/, src: 'ours', note: 'the bass deep and owning the bottom, the highs dark, the drums dry and unsquashed', eq: { lowOwner: 'bass', low: { bass: 3 }, lowHz: { bass: 80 }, air: { drums: -1, bass: -2, keys: -2.5, pad: -3, lead: -2, voice: 0 }, presence: { voice: 1 }, clear: { keys: 4, pad: 5 } }, dyn: { drums: { parallel: 0, punch: 20 }, comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1 } } },
+  { id: 'HOUSE', eqOnly: true, match: /HOUSE|TECHNO|TRANCE|RAVE|EURODANCE|GARAGE|ELECTRO|DISCO|HI-NRG|IDM|BREAKBEAT|BIG BEAT|DRUM\+BASS|JUNGLE/, src: 'ours', note: 'the kick owns the bottom and punches (the bass -3 dB under 70 Hz: what ROOM did), the hats bright, the pads out of the way', eq: { lowOwner: 'kick', low: { drums: 2, bass: -3 }, lowHz: { drums: 60, bass: 70 }, air: { drums: 3, keys: 0.5, pad: -1, lead: 1.5, voice: 2 }, presence: { lead: 1.5, voice: 2 }, clear: { keys: 4, pad: 5 } }, dyn: { drums: { parallel: 40, punch: 45 }, comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1, lead: 1 } } },
+  { id: 'ROCK', eqOnly: true, match: /ROCK|PUNK|METAL|GRUNGE|KRAUT|SURF|ROCKABILLY/, src: 'ours', note: 'the kick and the snare up front, the guitars bright, the voice over them', eq: { lowOwner: 'kick', low: { drums: 1.5 }, lowHz: { drums: 75 }, air: { drums: 1.5, keys: 0, pad: -1, lead: 1, voice: 2 }, presence: { lead: 2, voice: 2 } }, dyn: { drums: { parallel: 40, punch: 30 }, comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1 } } },
+  { id: 'SOUL', eqOnly: true, match: /SOUL|GOSPEL|TAMBOURINE|R&B|FUNK|NEW JACK|DOO-WOP/, src: 'ours', note: 'the bass round and the voice forward, the drums tight', eq: { lowOwner: 'bass', air: { drums: 1, voice: 2, lead: 1 }, presence: { voice: 2 } }, dyn: { drums: { parallel: 30, punch: 25 }, comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1 } } },
+  { id: 'DEFAULT', eqOnly: true, match: /./, src: 'ours', note: 'the defaults: SMART MIX\'s own leans', eq: {  }, dyn: { drums: { parallel: 0, punch: 0 }, comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1, lead: 1 } } },
 ];
+// </spl>
 B.MIX_PROFILES.forEach(p => { p.roleTargetsDb = p.roleDb; }); // (SMART MIX reads roleTargetsDb)
 B.mixProfile = g => { const n = typeof g === 'string' ? g : kindName(g); return /** @type {BandFullProfile | undefined} */ (B.MIX_PROFILES.find(p => !p.eqOnly && p.match.test(n))) || null; };   // (not eqOnly: a full profile)
 // the genre's EQ and dynamics lean: its mix profile's, or the first eq-only profile that fits (DEFAULT at the end)
@@ -2825,49 +2763,49 @@ B.styleOf = g => {
 //                 dry (its `space`), the singer's place
 // tail: the reverb's T60 (s) its records have; rev: [type, p] (its size set for the tail); wet: send A by role; spread: the keys' pan (the lead's, not a singer, 0.7 of it); ens: send C where it
 // is a chorus; dbl: the double's pan (0 none); lufs, limit (dB the limiter may take), drr (dB dry over wet), voice (dB). The master's glue stays the genre row's and the mix profile's (16, 16.1)
-/** @param {string} type @param {number[]} p @returns {[string, number[]]} */
-const R_ = (type, p) => [type, p];
+// <spl spaces> made by tools/content.mjs from ui/spl/band/spaces.spl: change it there
 B.STYLE_SOUND = {
-  'extreme-metal': { tail: 0.8, rev: R_('ROOM', [40, 50, 60, 85]), wet: [10, 0, 12, 15, 14, 14], spread: 30, ens: 0, dbl: 90, lufs: -10, limit: 6, drr: 16, voice: -2 },
-  metal: { tail: 1.1, rev: R_('ROOM', [55, 50, 55, 85]), wet: [12, 0, 16, 18, 18, 18], spread: 35, ens: 0, dbl: 85, lufs: -10, limit: 5, drr: 14 },
-  'hard-rock': { tail: 1.1, rev: R_('ROOM', [60, 50, 50, 85]), wet: [14, 0, 18, 20, 20, 20], spread: 40, ens: 0, dbl: 75, lufs: -11, limit: 4, drr: 13 },
-  punk: { tail: 0.8, rev: R_('ROOM', [35, 55, 60, 80]), wet: [8, 0, 10, 12, 12, 12], spread: 35, ens: 0, dbl: 80, lufs: -10, limit: 5, drr: 16 },
-  grunge: { tail: 1.0, rev: R_('ROOM', [50, 55, 55, 85]), wet: [12, 0, 14, 16, 16, 16], spread: 35, ens: 0, dbl: 80, lufs: -11, limit: 4, drr: 14 },
-  goth: { tail: 2.2, rev: R_('PLATE', [75, 40, 20, 90]), wet: [22, 0, 35, 40, 35, 35], spread: 50, ens: 35, dbl: 60, lufs: -12, limit: 3, drr: 8 },
-  rock: { tail: 1.2, rev: R_('ROOM', [60, 45, 50, 85]), wet: [16, 0, 22, 26, 22, 22], spread: 45, ens: 15, dbl: 60, lufs: -12, limit: 3.5, drr: 13 },
-  shoegaze: { tail: 3.5, rev: R_('SHIMMER', [85, 40, 45, 95]), wet: [30, 8, 75, 80, 65, 75], spread: 55, ens: 40, dbl: 95, lufs: -12, limit: 3, drr: 3, voice: -6 },
-  'post-rock': { tail: 3.5, rev: R_('HALL', [90, 30, 40, 95]), wet: [30, 6, 55, 60, 50, 45], spread: 55, ens: 25, dbl: 85, lufs: -13.5, limit: 2.5, drr: 6 },
-  pop: { tail: 1.4, rev: R_('PLATE', [55, 40, 20, 80]), wet: [14, 0, 22, 28, 22, 20], spread: 40, ens: 20, dbl: 0, lufs: -11, limit: 4, drr: 11.5 },
-  'dance-pop': { tail: 1.3, rev: R_('PLATE', [50, 40, 20, 80]), wet: [10, 0, 18, 24, 20, 18], spread: 45, ens: 25, dbl: 0, lufs: -10, limit: 5, drr: 12.5 },
-  synthpop: { tail: 1.6, rev: R_('PLATE', [65, 40, 20, 85]), wet: [18, 0, 26, 30, 24, 22], spread: 50, ens: 35, dbl: 0, lufs: -11, limit: 4, drr: 10.5 },
-  house: { tail: 1.1, rev: R_('PLATE', [45, 45, 25, 80]), wet: [6, 0, 18, 24, 16, 16], spread: 45, ens: 25, dbl: 0, lufs: -10, limit: 5, drr: 15 },
-  techno: { tail: 0.9, rev: R_('PLATE', [40, 50, 25, 80]), wet: [5, 0, 14, 18, 12, 12], spread: 40, ens: 15, dbl: 0, lufs: -10, limit: 5, drr: 17 },
-  trance: { tail: 2.4, rev: R_('PLATE', [80, 40, 25, 95]), wet: [10, 0, 35, 40, 35, 30], spread: 60, ens: 40, dbl: 85, lufs: -9, limit: 6, drr: 8 },
-  breakbeat: { tail: 1.0, rev: R_('PLATE', [45, 45, 25, 80]), wet: [6, 0, 18, 22, 16, 16], spread: 45, ens: 20, dbl: 0, lufs: -9, limit: 6, drr: 15 },
-  'hip-hop': { tail: 0.7, rev: R_('ROOM', [30, 55, 40, 60]), wet: [4, 0, 10, 14, 10, 8], spread: 40, ens: 15, dbl: 0, lufs: -10, limit: 5, drr: 18 },
-  trap: { tail: 1.0, rev: R_('PLATE', [50, 45, 25, 80]), wet: [4, 0, 16, 20, 16, 14], spread: 45, ens: 20, dbl: 0, lufs: -9, limit: 6, drr: 15 },
-  chill: { tail: 1.8, rev: R_('PLATE', [60, 55, 25, 80]), wet: [16, 0, 30, 34, 28, 26], spread: 45, ens: 25, dbl: 0, lufs: -12.5, limit: 3, drr: 9.5 },
-  reggae: { tail: 1.3, rev: R_('PLATE', [35, 75, 10, 80]), wet: [12, 0, 24, 28, 22, 22], spread: 45, ens: 15, dbl: 0, lufs: -12, limit: 3.5, drr: 11.5 },
-  dub: { tail: 2.5, rev: R_('PLATE', [35, 75, 10, 80]), wet: [22, 4, 40, 45, 40, 38], spread: 55, ens: 20, dbl: 0, lufs: -12, limit: 3, drr: 5 },
-  soul: { tail: 1.5, rev: R_('PLATE', [60, 45, 20, 85]), wet: [14, 0, 22, 26, 22, 22], spread: 45, ens: 20, dbl: 0, lufs: -13, limit: 3, drr: 11 },
-  gospel: { tail: 2.2, rev: R_('HALL', [70, 20, 45, 90]), wet: [18, 0, 30, 35, 30, 32], spread: 55, ens: 30, dbl: 0, lufs: -12, limit: 3, drr: 8 },
-  funk: { tail: 0.9, rev: R_('ROOM', [40, 55, 50, 75]), wet: [6, 0, 10, 14, 12, 12], spread: 45, ens: 15, dbl: 0, lufs: -12, limit: 3.5, drr: 16 },
-  blues: { tail: 1.3, rev: R_('ROOM', [55, 50, 50, 80]), wet: [14, 0, 20, 24, 20, 20], spread: 40, ens: 10, dbl: 0, lufs: -13.5, limit: 2.5, drr: 12.5 },
-  jazz: { tail: 1.2, rev: R_('ROOM', [55, 50, 45, 80]), wet: [16, 4, 22, 24, 22, 22], spread: 45, ens: 10, dbl: 0, lufs: -15.5, limit: 1.5, drr: 14.5 },
-  vintage: { tail: 1.3, rev: R_('ROOM', [50, 55, 50, 40]), wet: [16, 4, 20, 22, 20, 20], spread: 12, ens: 0, dbl: 0, lufs: -14.5, limit: 2, drr: 11.5 },
-  folk: { tail: 1.3, rev: R_('ROOM', [45, 50, 50, 80]), wet: [12, 0, 18, 22, 18, 18], spread: 40, ens: 10, dbl: 0, lufs: -14.5, limit: 2, drr: 12.5 },
-  latin: { tail: 1.2, rev: R_('ROOM', [50, 50, 50, 85]), wet: [12, 0, 18, 22, 18, 18], spread: 45, ens: 10, dbl: 0, lufs: -12.5, limit: 3, drr: 12.5 },
-  world: { tail: 1.6, rev: R_('ROOM', [60, 45, 50, 85]), wet: [14, 0, 22, 26, 22, 22], spread: 45, ens: 10, dbl: 0, lufs: -14.5, limit: 2, drr: 11 },
-  classical: { tail: 2.2, rev: R_('HALL', [75, 20, 50, 90]), wet: [20, 10, 30, 32, 30, 30], spread: 45, ens: 0, dbl: 0, lufs: -19, limit: 1, drr: 7 },
-  orchestral: { tail: 2.4, rev: R_('HALL', [85, 25, 45, 95]), wet: [24, 12, 34, 36, 34, 34], spread: 50, ens: 0, dbl: 0, lufs: -17, limit: 1.5, drr: 6 },
-  opera: { tail: 2.2, rev: R_('HALL', [75, 20, 50, 90]), wet: [20, 10, 30, 32, 30, 30], spread: 45, ens: 0, dbl: 0, lufs: -18, limit: 1, drr: 7 },
-  choral: { tail: 3.2, rev: R_('HALL', [88, 30, 45, 95]), wet: [24, 12, 42, 45, 42, 42], spread: 50, ens: 0, dbl: 0, lufs: -18, limit: 1, drr: 3.5 },
-  chant: { tail: 4.5, rev: R_('HALL', [95, 35, 45, 100]), wet: [30, 20, 55, 55, 55, 55], spread: 35, ens: 0, dbl: 0, lufs: -18, limit: 1, drr: 0 },
-  ambient: { tail: 5, rev: R_('HALL', [95, 40, 50, 100]), wet: [35, 18, 60, 65, 55, 55], spread: 60, ens: 30, dbl: 0, lufs: -17, limit: 1.5, drr: 0 },
-  minimalism: { tail: 2.2, rev: R_('HALL', [65, 20, 50, 90]), wet: [14, 6, 24, 26, 24, 24], spread: 50, ens: 0, dbl: 0, lufs: -16, limit: 1.5, drr: 8 },
-  chip: { tail: 0.3, rev: R_('ROOM', [10, 60, 30, 20]), wet: [0, 0, 0, 0, 0, 0], spread: 0, ens: 0, dbl: 0, lufs: -11, limit: 4, drr: 30 },
-  early: { tail: 2.6, rev: R_('HALL', [80, 30, 45, 90]), wet: [20, 14, 34, 36, 34, 34], spread: 40, ens: 0, dbl: 0, lufs: -18, limit: 1, drr: 5.5 },
+  'extreme-metal': { tail: 0.8, rev: ['ROOM', [40, 50, 60, 85]], wet: [10, 0, 12, 15, 14, 14], spread: 30, ens: 0, dbl: 90, lufs: -10, limit: 6, drr: 16, voice: -2 },
+  metal: { tail: 1.1, rev: ['ROOM', [55, 50, 55, 85]], wet: [12, 0, 16, 18, 18, 18], spread: 35, ens: 0, dbl: 85, lufs: -10, limit: 5, drr: 14 },
+  'hard-rock': { tail: 1.1, rev: ['ROOM', [60, 50, 50, 85]], wet: [14, 0, 18, 20, 20, 20], spread: 40, ens: 0, dbl: 75, lufs: -11, limit: 4, drr: 13 },
+  punk: { tail: 0.8, rev: ['ROOM', [35, 55, 60, 80]], wet: [8, 0, 10, 12, 12, 12], spread: 35, ens: 0, dbl: 80, lufs: -10, limit: 5, drr: 16 },
+  grunge: { tail: 1, rev: ['ROOM', [50, 55, 55, 85]], wet: [12, 0, 14, 16, 16, 16], spread: 35, ens: 0, dbl: 80, lufs: -11, limit: 4, drr: 14 },
+  goth: { tail: 2.2, rev: ['PLATE', [75, 40, 20, 90]], wet: [22, 0, 35, 40, 35, 35], spread: 50, ens: 35, dbl: 60, lufs: -12, limit: 3, drr: 8 },
+  rock: { tail: 1.2, rev: ['ROOM', [60, 45, 50, 85]], wet: [16, 0, 22, 26, 22, 22], spread: 45, ens: 15, dbl: 60, lufs: -12, limit: 3.5, drr: 13 },
+  shoegaze: { tail: 3.5, rev: ['SHIMMER', [85, 40, 45, 95]], wet: [30, 8, 75, 80, 65, 75], spread: 55, ens: 40, dbl: 95, lufs: -12, limit: 3, drr: 3, voice: -6 },
+  'post-rock': { tail: 3.5, rev: ['HALL', [90, 30, 40, 95]], wet: [30, 6, 55, 60, 50, 45], spread: 55, ens: 25, dbl: 85, lufs: -13.5, limit: 2.5, drr: 6 },
+  pop: { tail: 1.4, rev: ['PLATE', [55, 40, 20, 80]], wet: [14, 0, 22, 28, 22, 20], spread: 40, ens: 20, dbl: 0, lufs: -11, limit: 4, drr: 11.5 },
+  'dance-pop': { tail: 1.3, rev: ['PLATE', [50, 40, 20, 80]], wet: [10, 0, 18, 24, 20, 18], spread: 45, ens: 25, dbl: 0, lufs: -10, limit: 5, drr: 12.5 },
+  synthpop: { tail: 1.6, rev: ['PLATE', [65, 40, 20, 85]], wet: [18, 0, 26, 30, 24, 22], spread: 50, ens: 35, dbl: 0, lufs: -11, limit: 4, drr: 10.5 },
+  house: { tail: 1.1, rev: ['PLATE', [45, 45, 25, 80]], wet: [6, 0, 18, 24, 16, 16], spread: 45, ens: 25, dbl: 0, lufs: -10, limit: 5, drr: 15 },
+  techno: { tail: 0.9, rev: ['PLATE', [40, 50, 25, 80]], wet: [5, 0, 14, 18, 12, 12], spread: 40, ens: 15, dbl: 0, lufs: -10, limit: 5, drr: 17 },
+  trance: { tail: 2.4, rev: ['PLATE', [80, 40, 25, 95]], wet: [10, 0, 35, 40, 35, 30], spread: 60, ens: 40, dbl: 85, lufs: -9, limit: 6, drr: 8 },
+  breakbeat: { tail: 1, rev: ['PLATE', [45, 45, 25, 80]], wet: [6, 0, 18, 22, 16, 16], spread: 45, ens: 20, dbl: 0, lufs: -9, limit: 6, drr: 15 },
+  'hip-hop': { tail: 0.7, rev: ['ROOM', [30, 55, 40, 60]], wet: [4, 0, 10, 14, 10, 8], spread: 40, ens: 15, dbl: 0, lufs: -10, limit: 5, drr: 18 },
+  trap: { tail: 1, rev: ['PLATE', [50, 45, 25, 80]], wet: [4, 0, 16, 20, 16, 14], spread: 45, ens: 20, dbl: 0, lufs: -9, limit: 6, drr: 15 },
+  chill: { tail: 1.8, rev: ['PLATE', [60, 55, 25, 80]], wet: [16, 0, 30, 34, 28, 26], spread: 45, ens: 25, dbl: 0, lufs: -12.5, limit: 3, drr: 9.5 },
+  reggae: { tail: 1.3, rev: ['PLATE', [35, 75, 10, 80]], wet: [12, 0, 24, 28, 22, 22], spread: 45, ens: 15, dbl: 0, lufs: -12, limit: 3.5, drr: 11.5 },
+  dub: { tail: 2.5, rev: ['PLATE', [35, 75, 10, 80]], wet: [22, 4, 40, 45, 40, 38], spread: 55, ens: 20, dbl: 0, lufs: -12, limit: 3, drr: 5 },
+  soul: { tail: 1.5, rev: ['PLATE', [60, 45, 20, 85]], wet: [14, 0, 22, 26, 22, 22], spread: 45, ens: 20, dbl: 0, lufs: -13, limit: 3, drr: 11 },
+  gospel: { tail: 2.2, rev: ['HALL', [70, 20, 45, 90]], wet: [18, 0, 30, 35, 30, 32], spread: 55, ens: 30, dbl: 0, lufs: -12, limit: 3, drr: 8 },
+  funk: { tail: 0.9, rev: ['ROOM', [40, 55, 50, 75]], wet: [6, 0, 10, 14, 12, 12], spread: 45, ens: 15, dbl: 0, lufs: -12, limit: 3.5, drr: 16 },
+  blues: { tail: 1.3, rev: ['ROOM', [55, 50, 50, 80]], wet: [14, 0, 20, 24, 20, 20], spread: 40, ens: 10, dbl: 0, lufs: -13.5, limit: 2.5, drr: 12.5 },
+  jazz: { tail: 1.2, rev: ['ROOM', [55, 50, 45, 80]], wet: [16, 4, 22, 24, 22, 22], spread: 45, ens: 10, dbl: 0, lufs: -15.5, limit: 1.5, drr: 14.5 },
+  vintage: { tail: 1.3, rev: ['ROOM', [50, 55, 50, 40]], wet: [16, 4, 20, 22, 20, 20], spread: 12, ens: 0, dbl: 0, lufs: -14.5, limit: 2, drr: 11.5 },
+  folk: { tail: 1.3, rev: ['ROOM', [45, 50, 50, 80]], wet: [12, 0, 18, 22, 18, 18], spread: 40, ens: 10, dbl: 0, lufs: -14.5, limit: 2, drr: 12.5 },
+  latin: { tail: 1.2, rev: ['ROOM', [50, 50, 50, 85]], wet: [12, 0, 18, 22, 18, 18], spread: 45, ens: 10, dbl: 0, lufs: -12.5, limit: 3, drr: 12.5 },
+  world: { tail: 1.6, rev: ['ROOM', [60, 45, 50, 85]], wet: [14, 0, 22, 26, 22, 22], spread: 45, ens: 10, dbl: 0, lufs: -14.5, limit: 2, drr: 11 },
+  classical: { tail: 2.2, rev: ['HALL', [75, 20, 50, 90]], wet: [20, 10, 30, 32, 30, 30], spread: 45, ens: 0, dbl: 0, lufs: -19, limit: 1, drr: 7 },
+  orchestral: { tail: 2.4, rev: ['HALL', [85, 25, 45, 95]], wet: [24, 12, 34, 36, 34, 34], spread: 50, ens: 0, dbl: 0, lufs: -17, limit: 1.5, drr: 6 },
+  opera: { tail: 2.2, rev: ['HALL', [75, 20, 50, 90]], wet: [20, 10, 30, 32, 30, 30], spread: 45, ens: 0, dbl: 0, lufs: -18, limit: 1, drr: 7 },
+  choral: { tail: 3.2, rev: ['HALL', [88, 30, 45, 95]], wet: [24, 12, 42, 45, 42, 42], spread: 50, ens: 0, dbl: 0, lufs: -18, limit: 1, drr: 3.5 },
+  chant: { tail: 4.5, rev: ['HALL', [95, 35, 45, 100]], wet: [30, 20, 55, 55, 55, 55], spread: 35, ens: 0, dbl: 0, lufs: -18, limit: 1, drr: 0 },
+  ambient: { tail: 5, rev: ['HALL', [95, 40, 50, 100]], wet: [35, 18, 60, 65, 55, 55], spread: 60, ens: 30, dbl: 0, lufs: -17, limit: 1.5, drr: 0 },
+  minimalism: { tail: 2.2, rev: ['HALL', [65, 20, 50, 90]], wet: [14, 6, 24, 26, 24, 24], spread: 50, ens: 0, dbl: 0, lufs: -16, limit: 1.5, drr: 8 },
+  chip: { tail: 0.3, rev: ['ROOM', [10, 60, 30, 20]], wet: [0, 0, 0, 0, 0, 0], spread: 0, ens: 0, dbl: 0, lufs: -11, limit: 4, drr: 30 },
+  early: { tail: 2.6, rev: ['HALL', [80, 30, 45, 90]], wet: [20, 14, 34, 36, 34, 34], spread: 40, ens: 0, dbl: 0, lufs: -18, limit: 1, drr: 5.5 },
 };
+// </spl>
 B.styleSound = g => B.STYLE_SOUND[B.styleOf(g)] || B.STYLE_SOUND.pop;
 /** @type {Record<BandMixRole, number>} */
 const ROLE_I = { drums: 0, bass: 1, keys: 2, pad: 3, lead: 4, voice: 5 };
@@ -4905,26 +4843,46 @@ const NAME_FEEL = [[/SHUFFLE|SLOW BLUES|JUMP|BOOGIE(?:WOOGIE| ROCK)|HONKY|CHICAG
 // feel, the intro and the outro, the accents (beat, eighth, sixteenth; the backbeat's lift, an offbeat hat's), ghost
 // notes (the lane, its steps, velocity, and how often: p a chance, c a condition: 1 one in two), where it sits (o: a
 // lane's notes early or late, hundredths of a step), a crash on each section's downbeat
+// <spl fills> made by tools/content.mjs from ui/spl/band/fills.spl: change it there
 /** @type {Record<string, BandFill>} */
 const FILLS = {
-  SNARE8: { S: 'xxxxxxxx', K: 'x.......' }, TOMS: { S: 'xx......', T: '..xxxxxx', K: 'x.......' }, ROCK: { S: 'x.x.x.xx', T: '....x.x.', K: 'x...x...' },
-  JAZZ: { S: '..x..x.x', K: '.....x..', T: '......x.' }, BRUSH: { S: 'x..x..x.' }, BLAST: { S: 'xxxxxxxx', K: 'xxxxxxxx' }, DOUBLEKICK: { K: 'xxxxxxxx', S: 'x...x.xx', T: '..x.....' },
-  REGGAE: { R: 'x.x.x...', T: '....x.xx' }, LATIN: { R: 'x.xx.x.x', T: 'x..x..xx', K: '...x....' }, DROP: { clear: 1, K: '.......x' },
-  TRAP: { H: '3.3.4444', S: '.......x', clear: 1 }, CLAPROLL: { C: 'x.x.xxxx' }, DNB: { S: 'x.xxx.xx', K: '..x.....' }, FUNK: { S: '.x.xx.x.', K: 'x..x....' },
-  MARCH: { S: 'x.xxx.xx' }, PERC: { T: 'x.x.xx.x', R: '..x...x.' }, HOUSE: { C: '....x.xx', O: '..x...x.' }, SNAREROLL: { S: '33334444' },
+  SNARE8: { S: 'xxxxxxxx', K: 'x.......' },
+  TOMS: { S: 'xx......', T: '..xxxxxx', K: 'x.......' },
+  ROCK: { S: 'x.x.x.xx', T: '....x.x.', K: 'x...x...' },
+  JAZZ: { S: '..x..x.x', K: '.....x..', T: '......x.' },
+  BRUSH: { S: 'x..x..x.' },
+  BLAST: { S: 'xxxxxxxx', K: 'xxxxxxxx' },
+  DOUBLEKICK: { K: 'xxxxxxxx', S: 'x...x.xx', T: '..x.....' },
+  REGGAE: { R: 'x.x.x...', T: '....x.xx' },
+  LATIN: { R: 'x.xx.x.x', T: 'x..x..xx', K: '...x....' },
+  DROP: { clear: 1, K: '.......x' },
+  TRAP: { H: '3.3.4444', S: '.......x', clear: 1 },
+  CLAPROLL: { C: 'x.x.xxxx' },
+  DNB: { S: 'x.xxx.xx', K: '..x.....' },
+  FUNK: { S: '.x.xx.x.', K: 'x..x....' },
+  MARCH: { S: 'x.xxx.xx' },
+  PERC: { T: 'x.x.xx.x', R: '..x...x.' },
+  HOUSE: { C: '....x.xx', O: '..x...x.' },
+  SNAREROLL: { S: '33334444' },
 };
+// </spl>
 B.FILLS = FILLS;
 /** @param {Partial<BandDrummer>} o @returns {BandDrummer} */
 const DR = (o) => Object.assign({ fills: ['ROCK'], answer: 'DEFAULT', bridge: 'HALF', intro: 'HATS', outro: 'HIT', vel: [104, 88, 72], back: 0, hatOff: 0, ghosts: [], off: {}, crash: 1 }, o);
+// <spl drummers> made by tools/content.mjs from ui/spl/band/drummers.spl: change it there
 /** @type {Record<string, BandDrummer>} */
 const DRUMMERS = {
   'extreme-metal': DR({ fills: ['BLAST', 'DOUBLEKICK', 'TOMS'], bridge: 'BLAST', intro: 'RIFF', vel: [112, 104, 98], back: 6 }),
   metal: DR({ fills: ['DOUBLEKICK', 'TOMS', 'ROCK'], bridge: 'HALF', intro: 'RIFF', vel: [110, 98, 88], back: 8 }),
-  'hard-rock': DR({ fills: ['ROCK', 'TOMS', 'SNARE8'], intro: 'RIFF', back: 10 }), punk: DR({ fills: ['SNARE8', 'ROCK'], bridge: 'SKANK', intro: 'COUNT', vel: [110, 100, 90], back: 6 }),
-  grunge: DR({ fills: ['TOMS', 'ROCK'], intro: 'RIFF', back: 10, ghosts: [['S', [7], 34, 0, 1]] }), goth: DR({ fills: ['TOMS'], bridge: 'TOMS', back: 6 }),
+  'hard-rock': DR({ fills: ['ROCK', 'TOMS', 'SNARE8'], intro: 'RIFF', back: 10 }),
+  punk: DR({ fills: ['SNARE8', 'ROCK'], bridge: 'SKANK', intro: 'COUNT', vel: [110, 100, 90], back: 6 }),
+  grunge: DR({ fills: ['TOMS', 'ROCK'], intro: 'RIFF', back: 10, ghosts: [['S', [7], 34, 0, 1]] }),
+  goth: DR({ fills: ['TOMS'], bridge: 'TOMS', back: 6 }),
   rock: DR({ fills: ['ROCK', 'TOMS', 'SNARE8'], intro: 'RIFF', back: 10, ghosts: [['S', [7, 15], 32, 0, 1]] }),
-  shoegaze: DR({ fills: ['TOMS', 'SNARE8'], back: 6 }), 'post-rock': DR({ fills: ['TOMS', 'SNARE8'], bridge: 'TOMS', outro: 'FADE' }),
-  pop: DR({ fills: ['ROCK', 'SNARE8'], outro: 'FADE', back: 8 }), 'dance-pop': DR({ fills: ['CLAPROLL', 'SNARE8'], bridge: 'BREAKDOWN', outro: 'FADE', vel: [104, 92, 80], hatOff: 8 }),
+  shoegaze: DR({ fills: ['TOMS', 'SNARE8'], back: 6 }),
+  'post-rock': DR({ fills: ['TOMS', 'SNARE8'], bridge: 'TOMS', outro: 'FADE' }),
+  pop: DR({ fills: ['ROCK', 'SNARE8'], outro: 'FADE', back: 8 }),
+  'dance-pop': DR({ fills: ['CLAPROLL', 'SNARE8'], bridge: 'BREAKDOWN', outro: 'FADE', vel: [104, 92, 80], hatOff: 8 }),
   synthpop: DR({ fills: ['SNARE8', 'TOMS'], bridge: 'BREAKDOWN', outro: 'FADE', vel: [100, 92, 86] }),
   house: DR({ answer: 'NONE', fills: ['CLAPROLL', 'HOUSE'], bridge: 'BREAKDOWN', outro: 'HATS', vel: [104, 92, 78], hatOff: 12 }),
   techno: DR({ answer: 'NONE', fills: ['CLAPROLL', 'DROP'], bridge: 'BREAKDOWN', outro: 'HATS', vel: [104, 96, 86], hatOff: 10, crash: 0 }),
@@ -4944,11 +4902,16 @@ const DRUMMERS = {
   latin: DR({ fills: ['LATIN', 'PERC'], answer: 'LATIN', bridge: 'CASCARA', intro: 'DRUMS', outro: 'FADE' }),
   folk: DR({ fills: ['BRUSH', 'MARCH'], bridge: 'RIM', intro: 'COLD', vel: [96, 84, 72], crash: 0 }),
   world: DR({ answer: 'NONE', fills: ['PERC', 'TOMS'], bridge: 'TOMS', intro: 'DRUMS', vel: [100, 86, 74], crash: 0 }),
-  classical: DR({ answer: 'NONE', fills: ['MARCH', 'TOMS'], intro: 'COLD', crash: 0 }), orchestral: DR({ fills: ['TOMS', 'SNAREROLL'], bridge: 'TOMS' }),
-  opera: DR({ answer: 'NONE', fills: ['TOMS'], intro: 'COLD', crash: 0 }), choral: DR({ answer: 'NONE', fills: ['TOMS'], intro: 'COLD', crash: 0 }),
-  ambient: DR({ answer: 'NONE', fills: ['TOMS'], bridge: 'SAME', outro: 'FADE', crash: 0 }), minimalism: DR({ answer: 'NONE', fills: ['PERC'], bridge: 'SAME', crash: 0 }),
-  early: DR({ answer: 'NONE', fills: ['PERC'], bridge: 'TOMS', intro: 'COLD', crash: 0 }), chip: DR({ fills: ['SNARE8', 'TOMS'], intro: 'COUNT', crash: 0 }),
+  classical: DR({ answer: 'NONE', fills: ['MARCH', 'TOMS'], intro: 'COLD', crash: 0 }),
+  orchestral: DR({ fills: ['TOMS', 'SNAREROLL'], bridge: 'TOMS' }),
+  opera: DR({ answer: 'NONE', fills: ['TOMS'], intro: 'COLD', crash: 0 }),
+  choral: DR({ answer: 'NONE', fills: ['TOMS'], intro: 'COLD', crash: 0 }),
+  ambient: DR({ answer: 'NONE', fills: ['TOMS'], bridge: 'SAME', outro: 'FADE', crash: 0 }),
+  minimalism: DR({ answer: 'NONE', fills: ['PERC'], bridge: 'SAME', crash: 0 }),
+  early: DR({ answer: 'NONE', fills: ['PERC'], bridge: 'TOMS', intro: 'COLD', crash: 0 }),
+  chip: DR({ fills: ['SNARE8', 'TOMS'], intro: 'COUNT', crash: 0 }),
 };
+// </spl>
 B.DRUMMERS = DRUMMERS;
 /** @param {string} st */
 const drummerOf = st => DRUMMERS[st] || DR({});
@@ -5179,46 +5142,29 @@ B.fillOnCall = fillOnCall;
 // ---- 6. the words: a bank by style and language (our own lines), sung a syllable a note (note.w, section 21.x); a
 // pattern a section sings its own words, and where its pattern loops within a section a SUB carries the lines that follow
 // (verse 2 and 3 on the loops of one pattern). A hyphen joins a word's syllables over notes ("mor-ning").
+// <spl lyrics> made by tools/content.mjs from ui/spl/band/lyrics.spl: change it there
 /** @type {Record<string, Record<string, BandLyricText>>} */
 const LYRICS = {
-  rock: { EN: { verse: ['street-lights burn a-long the line we drove all night', 'the en-gine hums a song we used to know', 'no-bod-y waits for us be-yond the bend', 'we keep the wheels in mo-tion, we keep the faith'],
-    chorus: ['run, run, the night is ours, run un-til the morn-ing comes'], bridge: ['hold on, hold on, the road is long'] } },
-  metal: { EN: { verse: ['i-ron sky and burn-ing ground, the ham-mer falls with-out a sound', 'cold steel ris-ing from the deep, the oath we swore we will not keep', 'through the fire the ar-my marches on'],
-    chorus: ['rise up, rise up, the storm is here, no more fear'], bridge: ['in-to the dark we ride'] } },
-  punk: { EN: { verse: ['no time no mon-ey no-where to go, stand-ing on the cor-ner in the rain and snow', 'they tell us wait they tell us pray, we tear it down and walk a-way'],
-    chorus: ['hey hey we will not stay, hey hey we go our way'], bridge: ['one two three four'] } },
-  pop: { EN: { verse: ['your voice a-cross the ra-di-o, a sum-mer that we used to know', 'we wrote our names a-long the shore, i nev-er want-ed some-thing more', 'the cit-y lights are com-ing on, i hear the ech-o of our song'],
-    chorus: ['oh oh you light me up, oh oh i can-not get e-nough'], bridge: ['and if the night should fall a-part, i hold the piec-es of your heart'] } },
-  dance: { EN: { verse: ['lights go low, bod-ies move, feel the floor, feel the groove', 'hands up high, here we go, all night long, nev-er slow'],
-    chorus: ['dance, dance, lose your mind, leave the world be-hind'], bridge: ['up, up, high-er, high-er'] } },
-  soul: { EN: { verse: ['ba-by when the morn-ing breaks, i will be there by your side', 'ev-ery little thing you do, keeps on turn-ing me to you', 'sweet love, car-ry me home to-night'],
-    chorus: ['oh my love, my love, you are the one, my sun'], bridge: ['hold me now, hold me close'] } },
-  gospel: { EN: { verse: ['lift your voice up to the light, morn-ing comes af-ter the night', 'walk with me down by the riv-er, lay your bur-den down'],
-    chorus: ['glo-ry, glo-ry, we are go-ing home, glo-ry, glo-ry'], bridge: ['high-er, high-er, take me high-er'] } },
-  // (a verse is a line, the same line again, and a third that rhymes)
-  blues: { EN: { verse: ['woke up this morn-ing, the rain was on my door, woke up this morn-ing, the rain was on my door, my ba-by left me, don\'t love me no more',
-    'got a long road walk-ing, got the blues in-side my shoes, got a long road walk-ing, got the blues in-side my shoes, that sun go-ing down, bring no-bod-y good news',
-    'hear that train a-com-ing, com-ing down the line, hear that train a-com-ing, com-ing down the line, took a-way my ba-by, left the blues be-hind'],
-    chorus: ['lord i got the blues, i got the low down blues'], bridge: ['tell me why, ba-by, you had to go a-way, tell me why, ba-by, you had to go a-way, been sit-ting here cry-ing, since the break of day'] } },
-  jazz: { EN: { verse: ['blue lights and a qui-et street, the night is play-ing slow', 'you and me and a mel-o-dy, the on-ly thing we know'],
-    chorus: ['moon-light, and the cit-y sings, soft and low', 'stay with me, till the last train goes, nice and slow'], bridge: ['may-be to-night, may-be to-night'] } },
-  folk: { EN: { verse: ['come all you sail-ors young and bold, i sing of the sea and the win-ter cold', 'we left the har-bour at break of day, the wind was blow-ing the old north way', 'my fa-ther built a house of stone, be-side the hill where the wheat has grown'],
-    chorus: ['heave a-way, haul a-way, we are bound for home to-day'], bridge: ['far a-way, far a-way'] } },
-  latin: { EN: { verse: ['un-der the moon the mu-sic plays, danc-ing on through sum-mer days', 'come with me to the square to-night, ev-ery-bod-y shin-ing bright'],
-    chorus: ['bai-la, bai-la, all night long, bai-la to the song'], bridge: ['move your feet, feel the heat'] } },
-  reggae: { EN: { verse: ['sun come up on the hill-side, chil-dren play-ing by the sea', 'one heart beat-ing in the rhy-thm, one love com-ing to set us free'],
-    chorus: ['rise up, peo-ple, rise up, let the mu-sic play'], bridge: ['eas-y now, eas-y now'] } },
-  rap: { EN: { verse: ['came up from the bot-tom with the beat in-side my chest, ev-ery sin-gle day i put the pres-sure to the test',
-    'pen on the pa-per and the cit-y in my head, writ-ing ev-ery word like it is some-thing that i said', 'from the cor-ner to the stage, turn-ing ev-ery page, nev-er gon-na fade, ev-ery move is made'],
-    chorus: ['we up, we up, nev-er com-ing down, we up'], bridge: ['say it loud, say it proud'] } },
-  dream: { EN: { verse: ['slow-ly drift-ing, sleep-ing sea', 'ech-oes call-ing, wait for me', 'soft-er now the light de-scends'],
-    chorus: ['float a-way, float a-way'], bridge: ['ooh, ooh'] } },
-  world: { EN: { verse: ['o-ver the moun-tain, the wind is sing-ing, o-ver the val-ley, the bells are ring-ing', 'car-ry the wa-ter, and car-ry the song, the road is old and the night is long'],
-    chorus: ['sing, sing, the morn-ing comes, sing'], bridge: ['ah ah ah'] } },
+  rock: { EN: { verse: ['street-lights burn a-long the line we drove all night', 'the en-gine hums a song we used to know', 'no-bod-y waits for us be-yond the bend', 'we keep the wheels in mo-tion, we keep the faith'], chorus: ['run, run, the night is ours, run un-til the morn-ing comes'], bridge: ['hold on, hold on, the road is long'] } },
+  metal: { EN: { verse: ['i-ron sky and burn-ing ground, the ham-mer falls with-out a sound', 'cold steel ris-ing from the deep, the oath we swore we will not keep', 'through the fire the ar-my marches on'], chorus: ['rise up, rise up, the storm is here, no more fear'], bridge: ['in-to the dark we ride'] } },
+  punk: { EN: { verse: ['no time no mon-ey no-where to go, stand-ing on the cor-ner in the rain and snow', 'they tell us wait they tell us pray, we tear it down and walk a-way'], chorus: ['hey hey we will not stay, hey hey we go our way'], bridge: ['one two three four'] } },
+  pop: { EN: { verse: ['your voice a-cross the ra-di-o, a sum-mer that we used to know', 'we wrote our names a-long the shore, i nev-er want-ed some-thing more', 'the cit-y lights are com-ing on, i hear the ech-o of our song'], chorus: ['oh oh you light me up, oh oh i can-not get e-nough'], bridge: ['and if the night should fall a-part, i hold the piec-es of your heart'] } },
+  dance: { EN: { verse: ['lights go low, bod-ies move, feel the floor, feel the groove', 'hands up high, here we go, all night long, nev-er slow'], chorus: ['dance, dance, lose your mind, leave the world be-hind'], bridge: ['up, up, high-er, high-er'] } },
+  soul: { EN: { verse: ['ba-by when the morn-ing breaks, i will be there by your side', 'ev-ery little thing you do, keeps on turn-ing me to you', 'sweet love, car-ry me home to-night'], chorus: ['oh my love, my love, you are the one, my sun'], bridge: ['hold me now, hold me close'] } },
+  gospel: { EN: { verse: ['lift your voice up to the light, morn-ing comes af-ter the night', 'walk with me down by the riv-er, lay your bur-den down'], chorus: ['glo-ry, glo-ry, we are go-ing home, glo-ry, glo-ry'], bridge: ['high-er, high-er, take me high-er'] } },
+  blues: { EN: { verse: ['woke up this morn-ing, the rain was on my door, woke up this morn-ing, the rain was on my door, my ba-by left me, don\'t love me no more', 'got a long road walk-ing, got the blues in-side my shoes, got a long road walk-ing, got the blues in-side my shoes, that sun go-ing down, bring no-bod-y good news', 'hear that train a-com-ing, com-ing down the line, hear that train a-com-ing, com-ing down the line, took a-way my ba-by, left the blues be-hind'], chorus: ['lord i got the blues, i got the low down blues'], bridge: ['tell me why, ba-by, you had to go a-way, tell me why, ba-by, you had to go a-way, been sit-ting here cry-ing, since the break of day'] } },
+  jazz: { EN: { verse: ['blue lights and a qui-et street, the night is play-ing slow', 'you and me and a mel-o-dy, the on-ly thing we know'], chorus: ['moon-light, and the cit-y sings, soft and low', 'stay with me, till the last train goes, nice and slow'], bridge: ['may-be to-night, may-be to-night'] } },
+  folk: { EN: { verse: ['come all you sail-ors young and bold, i sing of the sea and the win-ter cold', 'we left the har-bour at break of day, the wind was blow-ing the old north way', 'my fa-ther built a house of stone, be-side the hill where the wheat has grown'], chorus: ['heave a-way, haul a-way, we are bound for home to-day'], bridge: ['far a-way, far a-way'] } },
+  latin: { EN: { verse: ['un-der the moon the mu-sic plays, danc-ing on through sum-mer days', 'come with me to the square to-night, ev-ery-bod-y shin-ing bright'], chorus: ['bai-la, bai-la, all night long, bai-la to the song'], bridge: ['move your feet, feel the heat'] } },
+  reggae: { EN: { verse: ['sun come up on the hill-side, chil-dren play-ing by the sea', 'one heart beat-ing in the rhy-thm, one love com-ing to set us free'], chorus: ['rise up, peo-ple, rise up, let the mu-sic play'], bridge: ['eas-y now, eas-y now'] } },
+  rap: { EN: { verse: ['came up from the bot-tom with the beat in-side my chest, ev-ery sin-gle day i put the pres-sure to the test', 'pen on the pa-per and the cit-y in my head, writ-ing ev-ery word like it is some-thing that i said', 'from the cor-ner to the stage, turn-ing ev-ery page, nev-er gon-na fade, ev-ery move is made'], chorus: ['we up, we up, nev-er com-ing down, we up'], bridge: ['say it loud, say it proud'] } },
+  dream: { EN: { verse: ['slow-ly drift-ing, sleep-ing sea', 'ech-oes call-ing, wait for me', 'soft-er now the light de-scends'], chorus: ['float a-way, float a-way'], bridge: ['ooh, ooh'] } },
+  world: { EN: { verse: ['o-ver the moun-tain, the wind is sing-ing, o-ver the val-ley, the bells are ring-ing', 'car-ry the wa-ter, and car-ry the song, the road is old and the night is long'], chorus: ['sing, sing, the morn-ing comes, sing'], bridge: ['ah ah ah'] } },
   sacred: { LA: { verse: ['lux in te-ne-bris lu-cet', 'et te-ne-brae e-am non com-pre-hen-de-runt', 'glo-ri-a in ex-cel-sis de-o'], chorus: ['al-le-lu-ia al-le-lu-ia'], bridge: ['sanc-tus sanc-tus'] } },
   early: { EN: { verse: ['sing of the gods and the riv-er, sing of the field and the vine', 'the lyre is strung and the fire is burn-ing'], chorus: ['ah ah ah ah'], bridge: ['oh oh'] } },
   japan: { JA: { verse: ['yo-ru no ma-chi ni hi-ka-ri ga fu-ru', 'ki-mi no ko-e ga ki-ko-e-ru', 'a-o-i so-ra o mi-a-ge-te'], chorus: ['ha-shi-re ha-shi-re a-shi-ta e'], bridge: ['ra ra ra'] } },
 };
+// </spl>
 B.LYRICS = LYRICS;
 /** @type {Record<string, string>} */
 const LYRIC_OF_STYLE = { rock: 'rock', 'hard-rock': 'rock', grunge: 'rock', goth: 'rock', 'post-rock': 'dream', shoegaze: 'dream', metal: 'metal', 'extreme-metal': 'metal', punk: 'punk',
@@ -5506,12 +5452,11 @@ const styleOfGenre = g => { let snd = /** @type {string | null} */ (null); try {
   return (B.isChant(g) ? 'CHANT' : styleBy(g.name)) || BY_SOUND[/** @type {string} */ (snd)] || styleBy(g.family) || 'POP'; };
 // the idioms: [name, numerals (degrees of the MAJOR scale, flats and sharps as written: bVII is a whole step under the
 // tonic whatever the mode), bars a chord, for a major genre (M), a minor one (m) or either]
+// <spl progressions> made by tools/content.mjs from ui/spl/band/progressions.spl: change it there
 /** @type {Record<string, [string, string, number, string][]>} */
 const IDIOMS = {
-  BLUES: [['12-BAR BLUES', 'I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7', 1, 'M'], ['QUICK CHANGE', 'I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7', 1, 'M'], ['8-BAR BLUES', 'I7 V7 IV7 IV7 I7 V7 I7 V7', 1, 'M'],
-    ['MINOR BLUES', 'i7 i7 i7 i7 iv7 iv7 i7 i7 bVI7 V7 i7 V7', 1, 'm'], ['BLUES TURNAROUND', 'I7 IV7 I7 V7', 1, '']],
-  JAZZ: [['II-V-I', 'ii7 V7 Imaj7 Imaj7', 1, 'M'], ['RHYTHM CHANGES', 'Imaj7 vi7 ii7 V7 iii7 VI7 ii7 V7', 0.5, 'M'], ['RHYTHM BRIDGE', 'III7 III7 VI7 VI7 II7 II7 V7 V7', 1, 'M'],
-    ['TURNAROUND', 'Imaj7 VI7 ii7 V7', 1, 'M'], ['BACKDOOR', 'iv7 bVII7 Imaj7 Imaj7', 1, 'M'], ['MINOR II-V-I', 'ii7b5 V7 i7 i7', 1, 'm'], ['CYCLE OF FIFTHS', 'ii7 V7 Imaj7 IVmaj7 vii7b5 III7 vi7 vi7', 1, '']],
+  BLUES: [['12-BAR BLUES', 'I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7', 1, 'M'], ['QUICK CHANGE', 'I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7', 1, 'M'], ['8-BAR BLUES', 'I7 V7 IV7 IV7 I7 V7 I7 V7', 1, 'M'], ['MINOR BLUES', 'i7 i7 i7 i7 iv7 iv7 i7 i7 bVI7 V7 i7 V7', 1, 'm'], ['BLUES TURNAROUND', 'I7 IV7 I7 V7', 1, '']],
+  JAZZ: [['II-V-I', 'ii7 V7 Imaj7 Imaj7', 1, 'M'], ['RHYTHM CHANGES', 'Imaj7 vi7 ii7 V7 iii7 VI7 ii7 V7', 0.5, 'M'], ['RHYTHM BRIDGE', 'III7 III7 VI7 VI7 II7 II7 V7 V7', 1, 'M'], ['TURNAROUND', 'Imaj7 VI7 ii7 V7', 1, 'M'], ['BACKDOOR', 'iv7 bVII7 Imaj7 Imaj7', 1, 'M'], ['MINOR II-V-I', 'ii7b5 V7 i7 i7', 1, 'm'], ['CYCLE OF FIFTHS', 'ii7 V7 Imaj7 IVmaj7 vii7b5 III7 vi7 vi7', 1, '']],
   METAL: [['i bVI bVII', 'i5 bVI5 bVII5 i5', 1, ''], ['PHRYGIAN RIFF', 'i5 bII5 i5 bII5', 1, ''], ['GALLOP', 'i5 bVI5 bIII5 bVII5', 1, ''], ['CHROMATIC DOOM', 'i5 bII5 bIII5 bII5', 1, ''], ['EPIC', 'i bVI bIII bVII', 1, '']],
   FLAMENCO: [['ANDALUSIAN', 'iv bIII bII I', 1, ''], ['ANDALUSIAN (MINOR)', 'i bVII bVI V', 1, ''], ['PHRYGIAN CADENCE', 'bII I', 2, ''], ['RUMBA', 'i iv V7 i', 1, '']],
   REGGAE: [['ONE DROP', 'I IV', 2, 'M'], ['ONE DROP (MINOR)', 'i iv', 2, 'm'], ['ROCKERS', 'i bVII', 2, 'm'], ['RIDDIM', 'I vi IV V', 1, 'M'], ['SKANK', 'I IV V IV', 1, 'M']],
@@ -5534,6 +5479,7 @@ const IDIOMS = {
   COUNTRY: [['I-IV-V', 'I IV V I', 1, ''], ['TWO-STEP', 'I I IV I V V I I', 1, ''], ['TEXAS', 'I II7 V7 I', 1, ''], ['WALTZ', 'I V7 V7 I', 1, '']],
   POP: [['I-V-vi-IV', 'I V vi IV', 1, 'M'], ['vi-IV-I-V', 'vi IV I V', 1, 'M'], ['FIFTIES', 'I vi IV V', 1, 'M'], ['MINOR POP', 'i bVI bIII bVII', 1, 'm'], ['ROYAL ROAD', 'IV V iii vi', 1, '']],
 };
+// </spl>
 const MAJ_STEPS = [0, 2, 4, 5, 7, 9, 11];
 // a numeral (on the major scale) as a pitch class over the tonic and a quality
 /** @param {string} tok @returns {{ pc: number, q: string, acc: string } | null} */

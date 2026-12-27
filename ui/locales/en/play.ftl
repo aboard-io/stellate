@@ -664,18 +664,6 @@ synthbook-west-distributor-about = Our full hand-drawn West Coast quadraphonic m
 instrument-riff = Riff
 # A switch that plays a short tune, when it plays.
 instrument-riff-on = Riff on
-# What the preset ACID ZAP is.
-model-d-about-acid = High-emphasis squelchy ladder contour with overloaded sharktooth edge.
-# What the preset WARM BRASS is.
-model-d-about-brass = Slow-blooming 3-sawtooth brass swell with gentle fifths & long decay.
-# What the preset FUNK BASS is.
-model-d-about-funk = Snappy resonant mono bass driven into the phones->ext-in overload loop.
-# What the preset LUCKY LEAD is.
-model-d-about-lucky = Thick detuned 3-osc saw/square glide lead with warm ladder filter bite.
-# What the preset SPACE LFO is.
-model-d-about-space = Osc 3 unhooked from keyboard in LO mode sweeping both pitch & ladder cutoff.
-# What the preset TUBE SUB is.
-model-d-about-sub = Deep triangle & narrow pulse sub pushed hard through the red feedback wire.
 # Lettering beside a knob: the input from outside.
 model-d-ext-in = Ext in
 # Lettering beside a knob.
@@ -686,18 +674,6 @@ model-d-osc-1 = Osc 1
 model-d-osc-2 = Osc 2
 # Lettering beside a knob: the third oscillator.
 model-d-osc-3 = Osc 3
-# (A patch of the mono synth, in a menu.)
-model-d-patch-acid = Acid zap
-# (A patch of the mono synth, in a menu.)
-model-d-patch-brass = Warm brass
-# (A patch of the mono synth, in a menu.)
-model-d-patch-funk = Funk bass
-# (A patch of the mono synth, in a menu.)
-model-d-patch-lucky = Lucky lead
-# (A patch of the mono synth, in a menu.)
-model-d-patch-space = Space LFO
-# (A patch of the mono synth, in a menu.)
-model-d-patch-sub = Tube sub
 
 ## West distributor
 

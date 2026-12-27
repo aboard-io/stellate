@@ -3187,6 +3187,14 @@
     "text": "Notes"
    },
    {
+    "id": "notes-as-steps",
+    "text": "Notes as steps"
+   },
+   {
+    "id": "harmony",
+    "text": "Harmony"
+   },
+   {
     "id": "rhythm",
     "text": "Rhythm"
    },
@@ -4598,7 +4606,7 @@
   "part": "spl",
   "group": "The Language",
   "number": "6.28",
-  "cells": 14,
+  "cells": 15,
   "heads": [
    {
     "id": "which-reader-takes-which-form",
@@ -19755,6 +19763,10 @@
     "text": "tabletop.light"
    },
    {
+    "id": "tabletop-make",
+    "text": "tabletop.make"
+   },
+   {
     "id": "tabletop-mend",
     "text": "tabletop.mend"
    },
@@ -19817,6 +19829,10 @@
    {
     "id": "tabletop-roll",
     "text": "tabletop.roll"
+   },
+   {
+    "id": "tabletop-room",
+    "text": "tabletop.room"
    },
    {
     "id": "tabletop-scars",
@@ -20401,6 +20417,10 @@
    {
     "id": "follow-none",
     "text": "follow.none"
+   },
+   {
+    "id": "follow-written",
+    "text": "follow.written"
    },
    {
     "id": "groove-save",

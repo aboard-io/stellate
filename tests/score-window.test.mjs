@@ -1,12 +1,12 @@
-// Some bars of a score engraved alone (ui/os/music/score-window.js), fingers read from a file, and fingers worked out.
+// Some bars of a score engraved alone (ui/os/doc/score-window.js), fingers read from a file, and fingers worked out.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 const require = createRequire(import.meta.url); for (const f of ['note-score', 'score-marks']) require('../ui/os/doc/' + f + '.js');
-const MX = require('../ui/os/doc/musicxml.js'), Win = require('../ui/os/music/score-window.js');
+const MX = require('../ui/os/doc/musicxml.js'), Win = require('../ui/os/doc/score-window.js');
 const c = { console, S88MusicXml: MX }; c.window = c; vm.createContext(c);
-for (const f of ['ui/vendor/abc2svg-1.js', 'ui/os/music/abc.js', 'ui/os/music/score-window.js']) vm.runInContext(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), c, { filename: f });
+for (const f of ['ui/vendor/abc2svg-1.js', 'ui/os/music/abc.js', 'ui/os/doc/score-window.js']) vm.runInContext(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), c, { filename: f });
 const bars = { start: 16, steps: 16, barSteps: 16, num: 4, den: 4, fifths: 0, minor: false, fingers: true }, engrave = (notes, o = {}, q = {}) => c.S88ScoreWindow.engrave([{ clef: 'treble', notes, ...q }], { ...bars, ...o }), heads = g => new Set([...g.svg.matchAll(/score-note" data-s0="([\d.]+)" data-s1="([\d.]+)/g)].map(m => m[1] + '-' + m[2])).size; // (tied notes are one)
 
 // triplets, thirty-seconds, a chord, two voices: each note is there once, at its time

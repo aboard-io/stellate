@@ -75,56 +75,56 @@ S88TableLook('trombone', {
   draw(P, t) {
     const whole = parts(t), far = pulled(t), low = BOW - far, high = Math.max(1, face(t)), told = t.told.length > 9, ring = t.still || !told ? 0 : t.told[10] % 1, shake = told && !t.still ? t.eased(11) : 0, blur = [Math.min(1, ring * 1.4)], breath = told ? t.eased(4) : 0, tone = t.still ? 0 : Math.min(1, 0.7 * breath + 0.5 * ring), k = t.keep;
     const bell = whole === 0 || whole === 2, slide = whole === 0 || whole === 1, sunk = -(RIM - 2.4), fell = -(BOW - 12);
-    P.part('foot', 'wood', 'walnut', { x: CX }); P.part('board', 'enamel', [0.80, 0.79, 0.74], { x: CX, y: 90.6, z: -D / 2 - 1.1 }); P.part('post', 'metal', 'steel');
+    P.part('foot', 'walnut', null, { x: CX }); P.part('board', 'ivorySubstitute', [0.80, 0.79, 0.74], { x: CX, y: 90.6, z: -D / 2 - 1.1 }); P.part('post', 'springSteel');
     // ---- the player: a chest that is pressed, and two lips over the mouthpiece
     const mouth = slide ? IN : whole === 2 ? OUT : (IN + OUT) / 2 - 1, tall = 11 - 5 * breath, open = told ? 0.12 + 0.5 * t.eased(1) : 0.12, from = TOP + 4.6;
     P.in({ x: mouth, y: shake * 0.4 }, () => {
-      P.part('cup', 'metal', 'steel', { y: TOP });
+      P.part('cup', 'springSteel', null, { y: TOP });
       for (const s of [-1, 1]) P.part('lip', 'rubber', 'red', { x: s * (0.9 + open * 0.5), y: from, size: [1, 0.8, 1] });
-      P.part('cheek', 'wood', 'beech', { y: from + 2.4 }); for (let i = 0; i < 5; ++i) { const y = from + 3 + tall * (i + 0.5) / 5; P.part('pleat', 'rubber', 'black', { y, size: [1, tall / 4.4, 1] }); P.part('fold', 'rubber', 'red', { y: y + tall / 10 }); }
-      P.part('lid', 'wood', 'beech', { y: from + 3.4 + tall });
+      P.part('cheek', 'beech', null, { y: from + 2.4 }); for (let i = 0; i < 5; ++i) { const y = from + 3 + tall * (i + 0.5) / 5; P.part('pleat', 'rubber', null, { y, size: [1, tall / 4.4, 1] }); P.part('fold', 'rubber', 'red', { y: y + tall / 10 }); }
+      P.part('lid', 'beech', null, { y: from + 3.4 + tall });
     });
-    P.part('guide', 'metal', 'steel', { x: mouth, y: from + 4 + tall, size: [1, 169.5 - from - 4 - tall, 1] }); // (its lid is held from above, and slides there)
+    P.part('guide', 'springSteel', null, { x: mouth, y: from + 4 + tall, size: [1, 169.5 - from - 4 - tall, 1] }); // (its lid is held from above, and slides there)
     // ---- the horn
     P.in({ y: whole === 3 ? fell : slide ? shake * 0.4 : fell, x: 0 }, () => {
-      P.part('tube', 'metal', 'steel', { x: IN, y: BOW + 4, size: [1, TOP - BOW - 4, 1], how: blur }); P.part('tube', 'metal', 'steel', { x: OUT, y: BOW + 4, size: [1, TOP - BOW - 4, 1] });
-      P.part('brace', 'metal', 'brass', { x: (IN + OUT) / 2, y: TOP - 5 }); P.part('cuff', 'metal', 'brass', { x: IN, y: TOP - 5 }); P.part('cuff', 'metal', 'brass', { x: OUT, y: TOP - 5 }); P.part('lock', 'metal', 'steel', { x: IN, y: TOP - 8.4 });
+      P.part('tube', 'springSteel', null, { x: IN, y: BOW + 4, size: [1, TOP - BOW - 4, 1], how: blur }); P.part('tube', 'springSteel', null, { x: OUT, y: BOW + 4, size: [1, TOP - BOW - 4, 1] });
+      P.part('brace', 'brass', null, { x: (IN + OUT) / 2, y: TOP - 5 }); P.part('cuff', 'brass', null, { x: IN, y: TOP - 5 }); P.part('cuff', 'brass', null, { x: OUT, y: TOP - 5 }); P.part('lock', 'springSteel', null, { x: IN, y: TOP - 8.4 });
       P.in({ y: slide ? low : BOW }, () => {
-        for (const x of [IN, OUT]) { P.part('sleeve', 'metal', 'brass', { x, size: [1, 66, 1] }); P.part('cuff', 'metal', 'brass', { x, y: 65 }); }
-        P.part('bow', 'metal', 'brass', { x: (IN + OUT) / 2 }); P.part('spit', 'metal', 'steel', { x: (IN + OUT) / 2 }); P.part('grip', 'rubber', slide ? 'blue' : 'black', { x: (IN + OUT) / 2, y: 58 });
-        if (slide) P.part('arm', 'metal', 'steel', { x: (IN + OUT) / 2, y: 58 });
+        for (const x of [IN, OUT]) { P.part('sleeve', 'brass', null, { x, size: [1, 66, 1] }); P.part('cuff', 'brass', null, { x, y: 65 }); }
+        P.part('bow', 'brass', null, { x: (IN + OUT) / 2 }); P.part('spit', 'springSteel', null, { x: (IN + OUT) / 2 }); P.part('grip', 'rubber', slide ? 'blue' : 'black', { x: (IN + OUT) / 2, y: 58 });
+        if (slide) P.part('arm', 'springSteel', null, { x: (IN + OUT) / 2, y: 58 });
       });
     });
     P.in({ y: bell ? shake * 0.4 : sunk }, () => {
-      P.part('tube', 'metal', 'brass', { x: OUT, y: TOP - 1, size: [1.04, ARCH - TOP + 1, 1.04] }); P.part('arch', 'metal', 'brass', { x: (OUT + BELL) / 2, y: ARCH }); P.part('joints', 'metal', 'steel', { x: (OUT + BELL) / 2, y: ARCH }); P.part('weight', 'metal', 'brass', { x: OUT + 2.4, y: ARCH - 8.5, z: -2.6 }); P.part('stay', 'metal', 'brass', { y: ARCH - 14 }); P.part('ferrule', 'rubber', 'blue', { x: OUT, y: TOP + 2 });
-      P.part('bell', 'metal', 'brass', { x: BELL, y: RIM, how: blur });
-      const m = mute(t); if (m === 0 && bell) P.part('socket', 'rubber', 'blue', { x: BELL, y: RIM - 0.1 }); if (m === 1) P.part('straight', 'metal', 'steel', { x: BELL, y: RIM }); if (m === 2) P.part('cupmute', 'paper', [0.50, 0.13, 0.09], { x: BELL, y: RIM }); if (m === 3) P.part('harmon', 'metal', [0.86, 0.50, 0.34], { x: BELL, y: RIM }); if (m === 4) { P.part('plunger', 'rubber', [0.42, 0.13, 0.08], { x: BELL, y: RIM - 1 }); P.part('stick', 'wood', 'beech', { x: BELL, y: RIM - 1 }); } if (m) P.part('tag', 'rubber', 'blue', { x: BELL, y: RIM - 4, z: TAG[m] });
+      P.part('tube', 'brass', null, { x: OUT, y: TOP - 1, size: [1.04, ARCH - TOP + 1, 1.04] }); P.part('arch', 'brass', null, { x: (OUT + BELL) / 2, y: ARCH }); P.part('joints', 'springSteel', null, { x: (OUT + BELL) / 2, y: ARCH }); P.part('weight', 'brass', null, { x: OUT + 2.4, y: ARCH - 8.5, z: -2.6 }); P.part('stay', 'brass', null, { y: ARCH - 14 }); P.part('ferrule', 'rubber', 'blue', { x: OUT, y: TOP + 2 });
+      { const of = t.made('BELL'); P.part('bell', of, null, { x: BELL, y: RIM, how: of === 'maple' ? null : blur }); }
+      const m = mute(t); if (m === 0 && bell) P.part('socket', 'rubber', 'blue', { x: BELL, y: RIM - 0.1 }); if (m === 1) P.part('straight', 'aluminium', null, { x: BELL, y: RIM }); if (m === 2) P.part('cupmute', 'card', [0.50, 0.13, 0.09], { x: BELL, y: RIM }); if (m === 3) P.part('harmon', 'bronze', 'copper', { x: BELL, y: RIM }); if (m === 4) { P.part('plunger', 'rubber', [0.42, 0.13, 0.08], { x: BELL, y: RIM - 1 }); P.part('stick', 'beech', null, { x: BELL, y: RIM - 1 }); } if (m) P.part('tag', 'rubber', 'blue', { x: BELL, y: RIM - 4, z: TAG[m] });
     });
     // ---- what hands have done to it, on the tube where it was done. Where something is inside there is a glass sleeve to see it
     const harm = hurt(t); for (const [what, much, where, blow] of harm.dent ? [...t.lies, ['dent', harm.dent, harm.at * 100, true]] : t.lies) {
       const p = along(where / 100, slide ? far : 0), q = along(Math.min(1, where / 100 + 0.004), slide ? far : 0), lean = Math.atan2(q[1] - p[1], q[0] - p[0]) - PI / 2, up = p[0] === BELL ? p[1] - RIM : 99, r = Math.max(1, wide(up) / 1), onSlide = where / 100 < 0.62, y = (onSlide ? slide : bell) ? 0 : onSlide ? fell : sunk;
       P.in({ x: p[0], y: p[1] + y, tip: lean }, () => {
         if (what === 'hole') P.in({ z: r + 0.02, roll: PI / 2 }, () => { P.part('dark', 'flat', 'black', { size: [much / 20, 1, much / 20], y: 0.12 }); P.part('ring', 'rubber', 'blue', { size: Math.max(0.55, much / 20) }); });
-        else if (what === 'dent') { P.part('squeezed', 'metal', 'brass', { size: [r * (1.25 - much / 400), 1, r * 1.1] }); if (blow) return; P.part('collar', 'rubber', 'blue', { y: 2.6, size: [r, 0.6, r] }); P.part('collar', 'rubber', 'blue', { y: -2.6, size: [r, 0.6, r] }); }
+        else if (what === 'dent') { P.part('squeezed', 'brass', null, { size: [r * (1.25 - much / 400), 1, r * 1.1] }); if (blow) return; P.part('collar', 'rubber', 'blue', { y: 2.6, size: [r, 0.6, r] }); P.part('collar', 'rubber', 'blue', { y: -2.6, size: [r, 0.6, r] }); }
         else {
           const long = what === 'rag' ? Math.min(12, 2 + much * 0.4) : Math.min(12, 2.4 + much * 0.35), n = Math.min(12, Math.ceil(much));
           P.part('sight', 'glass', [0.85, 0.92, 0.95], { size: [r, long, r] }); for (const s of [-1, 1]) P.part('collar', 'rubber', 'blue', { y: s * long, size: r });
-          if (what === 'rag') P.part('rag', 'felt', 'red', { size: [r * 1.2, long * 0.92, r * 1.2] });
+          if (what === 'rag') P.part('rag', 'damperFelt', 'red', { size: [r * 1.2, long * 0.92, r * 1.2] });
           else for (let i = 0; i < n; ++i) P.part('ball', 'enamel', [[0.1, 0.35, 0.3], [0.45, 0.06, 0.05], [0.75, 0.6, 0.2], [0.85, 0.86, 0.9]][i % 4], { x: 0.45 * r * (i % 2 ? 1 : -1) * 0.6, z: 0.5 * r, y: -long + 1 + (2 * long - 2) * (i + 0.5) / n + (t.still ? 0 : 0.18 * tone * Math.sin(t.secs * 31 + i * 2.4)), size: 0.62 });
         }
       });
     }
     // ---- the hammer, on its bar. Drawn back it is out of the way of the bell, and without a bell it hangs there
-    P.part('gantry', 'metal', 'steel'); P.in({ x: PIN[0], y: PIN[1], z: PIN[2], tip: LEAN, roll: ASIDE }, () => { P.part('pin', 'metal', 'brass'); P.in({ tip: swing(t) }, () => { P.part('haft', 'wood', 'beech'); P.part('sleeve_', 'rubber', 'blue'); P.part('head', 'metal', [0.95, 0.96, 1]); }); });
+    P.part('gantry', 'springSteel'); P.in({ x: PIN[0], y: PIN[1], z: PIN[2], tip: LEAN, roll: ASIDE }, () => { P.part('pin', 'brass'); P.in({ tip: swing(t) }, () => { P.part('haft', 'beech'); P.part('sleeve_', 'rubber', 'blue'); P.part('head', 'springSteel'); }); });
     // ---- the wheel. Each rod slides in a tube with a spring in it, so it gives where the two ends come nearer: one pin draws the slide's arm up as the other shuts the valve. When the breath bursts out it kicks the valve over
     const want = told ? (t.told[9] % 1) / 0.99 : 0, d = want - (k.wheel ?? want); k.wheel = (((k.wheel ?? want) + (d - Math.round(d)) * Math.min(1, t.dt * 14)) % 1 + 1) % 1; const spun = 2 * PI * k.wheel + 0.45, kick = told && !t.still ? Math.max(0, Math.min(1, (t.eased(8) - 0.7) / 2)) : 0;
-    const link = (x0, y0, x1, y1, z) => { const l = Math.hypot(x1 - x0, y1 - y0), tip = Math.atan2(y1 - y0, x1 - x0) - PI / 2; P.in({ x: x0, y: y0, z, tip }, () => { P.part('eye', 'metal', 'steel'); P.part('rod', 'metal', 'steel', { y: 0.9, size: [1, Math.max(0.1, l - 1.8), 1] }); { const s = Math.min(1, l / 34); P.part('tele', 'metal', 'brass', { y: l * 0.45, size: [1, s, 1] }); } P.part('eye', 'metal', 'steel', { y: l }); }); };
-    P.part('bracket', 'metal', 'steel'); P.in({ x: HUB[0], y: HUB[1], z: HUB[2] + 0.4, tip: spun }, () => { P.part('disc', 'metal', 'iron'); P.part('rim_', 'rubber', 'blue'); for (const q of [-1, 1]) P.part('knob', 'metal', 'steel', { x: q * CRANK, z: 0.5 }); });
-    const lever = -0.5 + (high - RIM) * 0.028 - 0.8 * kick + (kick > 0 ? 0.12 * Math.sin(t.secs * 40) * kick : 0), top = [VALVE[0] - Math.sin(lever) * 6, VALVE[1] + Math.cos(lever) * 6]; P.part('shaft', 'metal', 'steel', { x: VALVE[0], y: VALVE[1] }); P.in({ x: VALVE[0], y: VALVE[1], z: HUB[2] + 1.6, tip: lever }, () => P.part('crank', 'metal', 'brass'));
+    const link = (x0, y0, x1, y1, z) => { const l = Math.hypot(x1 - x0, y1 - y0), tip = Math.atan2(y1 - y0, x1 - x0) - PI / 2; P.in({ x: x0, y: y0, z, tip }, () => { P.part('eye', 'springSteel'); P.part('rod', 'springSteel', null, { y: 0.9, size: [1, Math.max(0.1, l - 1.8), 1] }); { const s = Math.min(1, l / 34); P.part('tele', 'brass', null, { y: l * 0.45, size: [1, s, 1] }); } P.part('eye', 'springSteel', null, { y: l }); }); };
+    P.part('bracket', 'springSteel'); P.in({ x: HUB[0], y: HUB[1], z: HUB[2] + 0.4, tip: spun }, () => { P.part('disc', 'iron'); P.part('rim_', 'rubber', 'blue'); for (const q of [-1, 1]) P.part('knob', 'springSteel', null, { x: q * CRANK, z: 0.5 }); });
+    const lever = -0.5 + (high - RIM) * 0.028 - 0.8 * kick + (kick > 0 ? 0.12 * Math.sin(t.secs * 40) * kick : 0), top = [VALVE[0] - Math.sin(lever) * 6, VALVE[1] + Math.cos(lever) * 6]; P.part('shaft', 'springSteel', null, { x: VALVE[0], y: VALVE[1] }); P.in({ x: VALVE[0], y: VALVE[1], z: HUB[2] + 1.6, tip: lever }, () => P.part('crank', 'brass'));
     link(HUB[0] + Math.cos(spun) * CRANK, HUB[1] + Math.sin(spun) * CRANK, top[0], top[1], HUB[2] + 2.4); if (slide) link(HUB[0] - Math.cos(spun) * CRANK, HUB[1] - Math.sin(spun) * CRANK, (IN + OUT) / 2 + 1.6, low + 58, HUB[2] + 2.4);
     // ---- the water, its tap, and what comes up through it
-    P.part('valve', 'metal', 'brass', { x: EDGE - 4, y: H + 9, z: 13 }); P.part('wheel', 'rubber', 'blue', { x: EDGE - 3, y: H + 11.6, z: 13, turn: high * 0.35 });
-    P.part('riser', 'metal', 'brass', { x: EDGE + 1.6, z: 13 });
+    P.part('valve', 'brass', null, { x: EDGE - 4, y: H + 9, z: 13 }); P.part('wheel', 'rubber', 'blue', { x: EDGE - 3, y: H + 11.6, z: 13, turn: high * 0.35 });
+    P.part('riser', 'brass', null, { x: EDGE + 1.6, z: 13 });
     const gone = told ? Math.floor(t.told[9]) % 1000 : 0; if (k.count !== gone) { if (k.count != null && gone) { const a = t.dice(gone) * PI, big = t.told[8] > 1.4 ? 2.2 : 1; (k.air ||= []).push({ x: BELL + Math.cos(a) * 11.5, z: Math.sin(a) * 11.5, y: RIM - 0.8, r: big * (0.55 + 0.8 * t.dice(gone + 9)) }); } k.count = gone; }
     if (k.air) k.air = k.air.filter(q => { q.y += t.dt * 34; if (q.y > high - q.r) return false; for (const [dx, dy, s] of [[0, 0, 1], [1.4, -2.2, 0.5], [-1.1, -3.6, 0.35]]) if (q.y + dy > RIM - 1) P.part('ball', 'steel', [0.86, 0.95, 0.97], { x: q.x + dx + 0.4 * Math.sin(q.y * 0.6), y: q.y + dy, z: q.z, size: [q.r * s * 1.25, q.r * s * 0.8, q.r * s * 1.25] }); return true; });
     P.light(BELL, RIM - 6, 0, 34, 'sound', Math.min(0.5, tone * 0.6));
@@ -135,6 +135,7 @@ S88TableLook('trombone', {
     P.part('face', 'water', [0.55, 0.86, 0.88], { x: CX, y: high, tip: told && !t.still ? Math.max(-0.03, Math.min(0.03, 0.006 * Math.min(4, t.eased(7) - 1) + 0.01 * tone * Math.sin(t.secs * 9))) : 0, how: [0, 0, 24] });
   },
   /** what a hand can take hold of: the slide, the hammer, the mute, the joint that takes it apart, the tap, and what was put in it */
+  parts: t => (parts(t) === 0 || parts(t) === 2 ? [{ part: 'BELL', at: [BELL, RIM + 8, 6], r: 70 }] : []),
   grips(t) {
     const whole = parts(t), far = pulled(t), slide = whole === 0 || whole === 1, bell = whole === 0 || whole === 2, list = [];
     if (slide) list.push({ dial: 'SLIDE', at: [(IN + OUT) / 2, BOW - far + 58, 1], by: [0, -out(6.02), 0] });

@@ -47,6 +47,8 @@ const held = await page.locator('.room [data-k=ch1]').boundingBox(); await page.
 await page.mouse.move(held.x + 40, held.y + 30 - way * 24, { steps: 6 }); await page.mouse.up(); assert.equal(await invOf(), rising[from + way]); await undo(); assert.equal(JSON.stringify(await chords()), first);
 // what a turned chord says ends before the buttons on it, whichever chord and inversion it is; and the sounds that do not follow it are named beside a way to make them
 const turnTo = (i, inv) => ev(([i, inv]) => { const l = structuredClone(S88.song.progs[0].chords); l[i].inv = inv; S88C.exec('prog.chords', { p: 0, chords: l }); }, [i, inv]);
+// (As written is what somebody chose: a new song's notes are moved)
+await ev(() => S88.song.tracks.forEach((q, t) => q.mode < 3 && S88C.exec('track.follow', { t, value: 0 })));
 for (const i of [1, 2]) for (const inv of [1, 2, 3]) {
   await turnTo(i, inv); await page.locator(`.room [data-k=ch${i}]`).click(); await page.waitForTimeout(80);
   const spare = await ev(() => { const s = document.querySelector('.r-harmony .h-slot.on'), r = document.createRange(); r.selectNodeContents(s.querySelector('small')); return s.querySelector('.h-turns').getBoundingClientRect().left - r.getBoundingClientRect().right; });
@@ -77,8 +79,8 @@ await page.mouse.move(box.x + 60, box.y + 3); await page.mouse.down(); await pag
 assert.ok((await chords())[1].voicing || (await chords())[1].inv, 'its own voicing'); await undo(); assert.equal(JSON.stringify(await chords()), first);
 
 // a sound stops following, and the chords are heard round without the song changing
-const at = await ev(() => S88.song.tracks.findIndex(t => t.mode !== 3 && t.follow === 'DEGREE'));
-const sound = async v => { if (!await page.locator(`[data-k=fo${at}]`).count()) await room.locator('[data-k=fo-rest]').click(); await page.locator(`[data-k=fo${at}]`).selectOption(v); await page.keyboard.press('Escape'); };
+const at = await ev(() => { const t = S88.song.tracks.findIndex(q => q.mode < 3); S88C.exec('track.follow', { t, value: 1 }); return t; });
+const sound = async v => { const menu = !await page.locator(`[data-k=fo${at}]`).count(); if (menu) await room.locator('[data-k=fo-rest]').click(); await page.locator(`[data-k=fo${at}]`).selectOption(v); if (menu) await page.keyboard.press('Escape'); };
 await sound('3'); assert.equal(await ev(i => S88.song.tracks[i].follow, at), 'CHORD TONES'); await undo();
 // a sound that played as written, one bar round and round, is put to follow: the notes are moved by the chords
 { await ev(t => S88C.exec('track.follow', { t, value: 0 }), at); await sound('1'); assert.equal(await ev(i => S88.song.tracks[i].follow, at), 'DEGREE'); await undo(); await undo(); }

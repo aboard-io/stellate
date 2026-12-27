@@ -4,19 +4,67 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, L = window.S88L, O = window.S88Ops, H = window.S88Chords, Lib = window.S88Library, OL = window.S88OneLine;
 /** @typedef {{ preset?: string, kit?: string, low?: number, gate?: number, mono?: number, level?: number, pan?: number, echo?: number, room?: number, fold?: number, swing?: number, cut?: number, res?: number }} Sound */
-/** what a part's name stands for: a sound of the library, the lowest note its 0 can be, and how it sits among the others. The first letters are enough; where they fit two, the first here
- * @type {Record<string, Sound>} */
+/** what a part's name stands for: a sound of the library, the lowest note its 0 can be, and how it sits among the others. The first letters are enough; where they fit two, the first here */
+// <spl sounds> made by tools/content.mjs from ui/spl/starts/sounds.spl: change it there
+/** @type {Record<string, Sound>} */
 const SOUNDS = {
-  drums: { kit: 'Club kit' }, bass: { preset: 'Ladder bass', low: 28, gate: 80, mono: 1 }, lead: { preset: 'Saw lead', low: 60, gate: 85, mono: 1, level: 66, echo: 25, room: 15 }, keys: { preset: 'Tine piano, model', low: 55, gate: 90, level: 72, room: 15 },
-  pad: { preset: 'Soft saw pad', low: 55, fold: 1, level: 62, room: 35 }, acid: { preset: 'Acid bass', low: 31, gate: 55, mono: 1, level: 78, echo: 12 }, sub: { preset: 'Sub bass', low: 28, gate: 90, mono: 1, level: 84 }, reese: { preset: 'Reese bass', low: 28, gate: 95, mono: 1 }, stab: { preset: 'Rave chord stab', low: 55, gate: 40, level: 64, echo: 35, room: 20 },
-  pluck: { preset: 'Synth pluck', low: 60, gate: 60, level: 70, echo: 25, room: 15 }, organ: { preset: 'Drawbar organ, model', low: 55, gate: 90, level: 66, room: 15 }, skank: { preset: 'Drawbar organ, model', low: 55, gate: 40, fold: 1, level: 68, echo: 40, room: 15 }, piano: { preset: 'Grand piano, model', low: 60, level: 78, room: 15 },
-  comp: { preset: 'Grand piano, model', low: 55, gate: 60, fold: 1, level: 70, room: 15 }, harpsichord: { preset: 'Harpsichord, model', low: 60, gate: 92, level: 74, room: 20 }, guitar: { preset: 'Nylon guitar, model', low: 52, level: 76, room: 15 }, harp: { preset: 'Harp, model', low: 55, level: 76, room: 30 }, cello: { preset: 'Cello, model', low: 36, gate: 92, level: 76, pan: 20, room: 25 }, viola: { preset: 'Violin, model', low: 50, gate: 95, level: 72, pan: 10, room: 25 },
-  tune: { preset: 'Flute, model', low: 60, gate: 92, level: 74, room: 25 }, violin: { preset: 'Violin, model', low: 60, gate: 95, level: 72, pan: -15, room: 25 }, flute: { preset: 'Flute, model', low: 67, gate: 92, level: 74, room: 30 }, oboe: { preset: 'Oboe, model', low: 60, gate: 92, level: 70, room: 25 }, clarinet: { preset: 'Clarinet, model', low: 55, gate: 92, level: 72, room: 25 }, horn: { preset: 'French horn, model', low: 48, gate: 92, level: 72, room: 30 },
-  trumpet: { preset: 'Muted trumpet, model', low: 58, gate: 88, level: 68, room: 25 }, sax: { preset: 'Tenor sax, model', low: 50, gate: 88, level: 72, room: 20 }, choir: { preset: 'Choir aahs, model', low: 55, level: 70, room: 40 }, voice: { preset: 'Choir aahs, model', low: 60, level: 70, room: 35 }, strings: { preset: 'String ensemble, model', low: 55, level: 68, room: 30 },
-  upright: { preset: 'Upright bass, model', low: 28, gate: 92, mono: 1, level: 82 }, bells: { preset: 'Tubular bells, model', low: 60, level: 66, room: 40 }, music: { preset: 'Music box, model', low: 72, level: 74, room: 30 }, kalimba: { preset: 'Kalimba, model', low: 60, level: 78, echo: 15, room: 20 }, marimba: { preset: 'Marimba, model', low: 55, level: 80, room: 20 }, vibes: { preset: 'Vibraphone, model', low: 55, level: 74, room: 25 },
-  gong: { preset: 'Gong ageng, model', low: 36, level: 82, room: 30 }, saron: { preset: 'Saron, model', low: 60, level: 74, room: 25 }, kenong: { preset: 'Kenong, model', low: 60, level: 74, pan: 20, room: 25 }, drone: { preset: 'Swelling string drone', low: 36, level: 72, room: 45 }, tanpura: { preset: 'Tanpura, synth', low: 48, level: 76, room: 25 }, sitar: { preset: 'Sitar, model', low: 48, level: 76, room: 20 }, koto: { preset: 'Koto, model', low: 55, level: 78, room: 25 }, chip: { preset: 'Chip octave lead', low: 60, gate: 70, mono: 1, level: 62 },
-  breaks: { kit: 'Acoustic kit, sampled', level: 84 }, jazz: { kit: 'Jazz kit, sampled', swing: 62 }, brushes: { kit: 'Brush kit, sampled', swing: 62 }, lofi: { kit: 'Lo-fi kit, sampled', swing: 57 }, boom: { kit: 'Boom machine kit' }, electro: { kit: 'Electro kit' }, rock: { kit: 'Power kit, sampled' }, hands: { kit: 'Hand drum kit, sampled' }, tabla: { kit: 'Tabla kit, model' }, samba: { kit: 'Samba kit, model', swing: 54 }, gamelan: { kit: 'Gamelan kit, model' },
+  drums: { kit: 'Club kit' },
+  bass: { preset: 'Ladder bass', low: 28, gate: 80, mono: 1 },
+  lead: { preset: 'Saw lead', low: 60, gate: 85, mono: 1, level: 66, echo: 25, room: 15 },
+  keys: { preset: 'Tine piano, model', low: 55, gate: 90, level: 72, room: 15 },
+  pad: { preset: 'Soft saw pad', low: 55, fold: 1, level: 62, room: 35 },
+  acid: { preset: 'Acid bass', low: 31, gate: 55, mono: 1, level: 78, echo: 12 },
+  sub: { preset: 'Sub bass', low: 28, gate: 90, mono: 1, level: 84 },
+  reese: { preset: 'Reese bass', low: 28, gate: 95, mono: 1 },
+  stab: { preset: 'Rave chord stab', low: 55, gate: 40, level: 64, echo: 35, room: 20 },
+  pluck: { preset: 'Synth pluck', low: 60, gate: 60, level: 70, echo: 25, room: 15 },
+  organ: { preset: 'Drawbar organ, model', low: 55, gate: 90, level: 66, room: 15 },
+  skank: { preset: 'Drawbar organ, model', low: 55, gate: 40, fold: 1, level: 68, echo: 40, room: 15 },
+  piano: { preset: 'Grand piano, model', low: 60, level: 78, room: 15 },
+  comp: { preset: 'Grand piano, model', low: 55, gate: 60, fold: 1, level: 70, room: 15 },
+  harpsichord: { preset: 'Harpsichord, model', low: 60, gate: 92, level: 74, room: 20 },
+  guitar: { preset: 'Nylon guitar, model', low: 52, level: 76, room: 15 },
+  harp: { preset: 'Harp, model', low: 55, level: 76, room: 30 },
+  cello: { preset: 'Cello, model', low: 36, gate: 92, level: 76, pan: 20, room: 25 },
+  viola: { preset: 'Violin, model', low: 50, gate: 95, level: 72, pan: 10, room: 25 },
+  tune: { preset: 'Flute, model', low: 60, gate: 92, level: 74, room: 25 },
+  violin: { preset: 'Violin, model', low: 60, gate: 95, level: 72, pan: -15, room: 25 },
+  flute: { preset: 'Flute, model', low: 67, gate: 92, level: 74, room: 30 },
+  oboe: { preset: 'Oboe, model', low: 60, gate: 92, level: 70, room: 25 },
+  clarinet: { preset: 'Clarinet, model', low: 55, gate: 92, level: 72, room: 25 },
+  horn: { preset: 'French horn, model', low: 48, gate: 92, level: 72, room: 30 },
+  trumpet: { preset: 'Muted trumpet, model', low: 58, gate: 88, level: 68, room: 25 },
+  sax: { preset: 'Tenor sax, model', low: 50, gate: 88, level: 72, room: 20 },
+  choir: { preset: 'Choir aahs, model', low: 55, level: 70, room: 40 },
+  voice: { preset: 'Choir aahs, model', low: 60, level: 70, room: 35 },
+  strings: { preset: 'String ensemble, model', low: 55, level: 68, room: 30 },
+  upright: { preset: 'Upright bass, model', low: 28, gate: 92, mono: 1, level: 82 },
+  bells: { preset: 'Tubular bells, model', low: 60, level: 66, room: 40 },
+  music: { preset: 'Music box, model', low: 72, level: 74, room: 30 },
+  kalimba: { preset: 'Kalimba, model', low: 60, level: 78, echo: 15, room: 20 },
+  marimba: { preset: 'Marimba, model', low: 55, level: 80, room: 20 },
+  vibes: { preset: 'Vibraphone, model', low: 55, level: 74, room: 25 },
+  gong: { preset: 'Gong ageng, model', low: 36, level: 82, room: 30 },
+  saron: { preset: 'Saron, model', low: 60, level: 74, room: 25 },
+  kenong: { preset: 'Kenong, model', low: 60, level: 74, pan: 20, room: 25 },
+  drone: { preset: 'Swelling string drone', low: 36, level: 72, room: 45 },
+  tanpura: { preset: 'Tanpura, synth', low: 48, level: 76, room: 25 },
+  sitar: { preset: 'Sitar, model', low: 48, level: 76, room: 20 },
+  koto: { preset: 'Koto, model', low: 55, level: 78, room: 25 },
+  chip: { preset: 'Chip octave lead', low: 60, gate: 70, mono: 1, level: 62 },
+  breaks: { kit: 'Acoustic kit, sampled', level: 84 },
+  jazz: { kit: 'Jazz kit, sampled', swing: 62 },
+  brushes: { kit: 'Brush kit, sampled', swing: 62 },
+  lofi: { kit: 'Lo-fi kit, sampled', swing: 57 },
+  boom: { kit: 'Boom machine kit' },
+  electro: { kit: 'Electro kit' },
+  rock: { kit: 'Power kit, sampled' },
+  hands: { kit: 'Hand drum kit, sampled' },
+  tabla: { kit: 'Tabla kit, model' },
+  samba: { kit: 'Samba kit, model', swing: 54 },
+  gamelan: { kit: 'Gamelan kit, model' },
 };
+// </spl>
 const list = (/** @type {string} */ kind) => L.loadPresets(kind) || [], fail = (/** @type {string} */ why, /** @type {string} */ word) => { const e = /** @type {any} */ (new Error(why)); e.word = word; return e; };
 /** a part's name as a sound: one of these, else one of the library's by its name or by the words in it @param {string} name @returns {Sound & { rec: any, name: string }} */
 const sound = name => {
@@ -32,12 +80,18 @@ const sound = name => {
 /** the names most like one that is not there @param {string} q */
 const near = q => { const pairs = (/** @type {string} */ s) => new Set([...s].slice(1).map((c, i) => s[i] + c)), a = pairs(q); const all = Object.keys(SOUNDS), like = all.map(k => ({ k, n: [...pairs(k)].filter(x => a.has(x)).length + (k[0] === q[0] ? 0.5 : 0) })).sort((x, y) => y.n - x.n).filter(x => x.n > 0.5).slice(0, 3).map(x => x.k); return [...new Set(like.concat('drums', 'bass', 'acid', 'piano', 'violin', 'pad'))].slice(0, 6); };
 
+/** a chord sequence that a line made, as its harmony again: steps by its name, chords by what the song holds @param {any} pr @param {any} s */
+const harmonyOf = (pr, s) => {
+  if (/^-?\d+( -?\d+)*$/.test(pr.name)) return pr.name.split(' ').map((/** @type {string} */ x) => ({ by: +x, name: x }));
+  if (pr.name[0] !== '<' || !pr.chords.length) return null;
+  return pr.chords.map((/** @type {any} */ c) => { const pc = H.rootPc(c, s), nm = window.S88Phrase.name(pc, s.key, s.scale).replace(/-?\d/, ''); return OL.chordOn(pc, nm[0], c.deg || OL.CHORDS[s.scale] || M.scaleSteps(s.scale).length !== 7 ? null : M.chordTones(c.q), s.key, s.scale, nm); });
+};
 /** the open song, for a part written alone: its sections and its harmony @param {any} s */
 const open = s => {
   const m = s.meter || { num: 4, den: 4 }, bar = m.num * 16 / m.den, n = M.scaleSteps(s.scale).length; let at = 0;
   const insts = s.sections.flatMap((/** @type {any} */ x, /** @type {number} */ k) => Array.from({ length: Math.max(1, x.repeat || 1) }, () => {
     const i = s.scenes.findIndex((/** @type {any} */ q) => q.id === x.scene), sc = s.scenes[i] || {}, nm = String(sc.name || ''), bars = Math.max(1, Math.round(x.bars * 16 / bar)), pr = (s.progs || []).find((/** @type {any} */ p) => p.id === sc.prog);
-    const row = { name: nm, q: /^[A-H]$/i.test(nm) ? nm.toUpperCase().charCodeAt(0) - 65 : i, still: /^[a-h]$/.test(nm), tail: nm === 'END', bars, at, harmony: pr && /^-?\d+( -?\d+)*$/.test(pr.name) ? pr.name.split(' ').map(Number) : null, k }; at += bars; return row; }));
+    const row = { name: nm, q: /^[A-H]$/i.test(nm) ? nm.toUpperCase().charCodeAt(0) - 65 : i, still: /^[a-h]$/.test(nm), tail: nm === 'END', bars, at, harmony: pr ? harmonyOf(pr, s) : null, k }; at += bars; return row; }));
   return { key: s.key || 0, scale: s.scale, num: m.num, den: m.den, bar, insts, degrees: n };
 };
 /** a line read against the library, and against the open song where it is parts alone @param {string} text */
@@ -55,9 +109,10 @@ const busFor = (s, k) => {
 };
 const COLOURS = ['RED', 'ORANGE', 'YELLOW', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PINK'];
 const title = (/** @type {string} */ t) => t[0].toUpperCase() + t.slice(1);
-/** the harmony as a row of chords, so that the song shows it @param {number[]} h @param {any} cx */
+/** the harmony as a row of chords, so that the song shows it @param {any[]} h @param {any} cx */
 const chordsOf = (h, cx) => { const pcs = M.scaleSteps(OL.CHORDS[cx.scale] || cx.scale), n = pcs.length, pc = (/** @type {number} */ d) => (pcs[((d % n) + n) % n] + cx.key) % 12, beats = cx.num * 4 / cx.den;
-  return h.map(d => { const root = pc(d), third = (pc(d + 2) - root + 12) % 12, fifth = (pc(d + 4) - root + 12) % 12, minor = pcs.includes(3) && !pcs.includes(4), q = n !== 7 ? (minor ? 'MIN' : 'MAJ') : fifth === 6 ? 'DIM' : fifth === 8 ? 'AUG' : third === 3 ? 'MIN' : 'MAJ'; return n === 7 ? { deg: H.DEGREES[((d % 7) + 7) % 7], q, beats } : { root: H.ROOTS[root], q, beats }; }); };
+  return h.map(c => { const d = c.by; if (c.alt || c.q) { const root = (pcs[((d % n) + n) % n] + (c.alt ? c.alt[d % 7] : 0) + cx.key + 12) % 12, at = (/** @type {number} */ k) => (pcs[(d + k) % 7] + c.alt[(d + k) % 7] + cx.key - root + 24) % 12, q = c.q || (at(2) === 3 ? at(4) === 6 ? 'DIM' : 'MIN' : at(4) === 8 ? 'AUG' : 'MAJ'); return c.alt ? { root: H.ROOTS[root], q, beats } : { deg: H.DEGREES[d % 7], q, beats }; }
+    const root = c.semi != null ? (cx.key + c.semi) % 12 : pc(d), third = (pc(d + 2) - root + 12) % 12, fifth = (pc(d + 4) - root + 12) % 12, minor = pcs.includes(3) && !pcs.includes(4), q = n !== 7 ? (minor ? 'MIN' : 'MAJ') : fifth === 6 ? 'DIM' : fifth === 8 ? 'AUG' : third === 3 ? 'MIN' : 'MAJ'; return n === 7 ? { deg: H.DEGREES[((d % 7) + 7) % 7], q, beats } : { root: H.ROOTS[root], q, beats }; }); };
 /** what was read, as a song: a new one, or the open one with these parts in it @param {any} r @param {string} name @returns {any} */
 const build = (r, name) => {
   const cx = r.cx, whole = !!r.head, B = cx.bar, s = /** @type {any} */ (O.clone(whole ? A.INIT.song() : M.song)), blank = O.clone(A.INIT.song().tracks[1]);
@@ -65,8 +120,8 @@ const build = (r, name) => {
   if (whole) {
     Object.assign(s, { name, bpm: r.head.bpm || 120, key: cx.key, scale: cx.scale, swing: r.head.swing || Math.max(50, ...r.tracks.map((/** @type {any} */ t) => t.sound.swing || 0)), tracks: [], automation: [], progs: [], curScene: 0 });
     if (cx.num !== 4 || cx.den !== 4) s.meter = { num: cx.num, den: cx.den };
-    rows = r.sections.map((/** @type {any} */ x) => ({ base: { name: x.name, prog: x.harmony ? x.harmony.join(' ') : '' }, bars: x.bars, pats: [] }));
-    for (const h of new Set(rows.map(x => x.base.prog))) s.progs.push({ id: 'p' + (s.progs.length + 1), name: h || '0', chords: chordsOf((h || '0').split(' ').map(Number), cx) });
+    rows = r.sections.map((/** @type {any} */ x) => ({ base: { name: x.name, prog: x.harmony ? OL.harmonyText(x.harmony).replace(/^(.{23}).{2,}$/, '$1…') : '' }, bars: x.bars, pats: [] }));
+    for (const h of new Set(rows.map(x => x.base.prog))) s.progs.push({ id: 'p' + (s.progs.length + 1), name: h || '0', chords: chordsOf(h ? r.head.harmony : [{ by: 0 }], cx) });
     rows.forEach(x => { x.base.prog = s.progs.find((/** @type {any} */ p) => p.name === (x.base.prog || '0')).id; });
   } else rows = r.sections.map((/** @type {any} */ x) => { const sc = s.scenes.find((/** @type {any} */ q) => q.id === s.sections[x.k].scene); return { base: sc, bars: x.bars, pats: sc.pats.slice() }; });
   for (const t of r.tracks) {
@@ -105,7 +160,7 @@ const build = (r, name) => {
   s.scenes = scenes; s.sections = sections; return s;
 };
 /** what a line made, for whoever shows it: each part, its notes over the whole song @param {any} r */
-const made = r => ({ bars: r.bars, bar: r.cx.bar, sections: r.sections.map((/** @type {any} */ x) => ({ name: x.name, at: x.at, bars: x.bars })), parts: r.tracks.map((/** @type {any} */ t) => ({ name: title(t.name), text: t.voice ? '' : t.all + ':' + t.text, sound: t.sound.rec.name, drum: !!t.sound.kit, notes: t.secs.flatMap((/** @type {any} */ x, /** @type {number} */ k) => x.notes.map((/** @type {any} */ n) => ({ s: n.s + r.sections[k].at * r.cx.bar, n: n.n, l: n.l, a: n.a || 0 }))) })) });
+const made = r => ({ hint: r.hint || '', bars: r.bars, bar: r.cx.bar, sections: r.sections.map((/** @type {any} */ x) => ({ name: x.name, at: x.at, bars: x.bars })), parts: r.tracks.map((/** @type {any} */ t) => ({ name: title(t.name), text: t.voice ? '' : t.all + ':' + t.text, sound: t.sound.rec.name, drum: !!t.sound.kit, notes: t.secs.flatMap((/** @type {any} */ x, /** @type {number} */ k) => x.notes.map((/** @type {any} */ n) => ({ s: n.s + r.sections[k].at * r.cx.bar, n: n.n, l: n.l, a: n.a || 0 }))) })) });
 /** a line put in the song, one Undo; playing, it takes over at the next bar. It throws what is wrong, or gives what it made @param {string} text @param {string} [name] */
 const put = async (text, name) => {
   await ready(); const r = read(text); if (!r.ok) throw fail(r.error, r.word);
@@ -117,8 +172,8 @@ const put = async (text, name) => {
 const is = (/** @type {string} */ text) => { const ps = OL.pieces(String(text).trim()); if (!ps.length) return false; if (OL.partOf(ps[0])) return true; if (ps.length > 1 && OL.partOf(ps[1])) return true; try { const h = OL.head(ps[0], M.SCALE_NAMES); return !!h && h.n > 1 && h.scale !== undefined; } catch (e) { return false; } };
 A.oneLine = { SOUNDS, sound, read, build, put, is, ready, made };
 C.defs('files', [
-  { id: 'song.line', words: ['one line', 'short song', 'acid', 'minuet'], args: { text: 'str', name: 'str?' }, label: 'SONG IN ONE LINE', short: 'ONE LINE', icon: 'newdoc', tip: 'A whole song written in one line, or a part of this one: Am 126; bass: 0 3 5 x8; drums: k8 h2',
-    whyNot: (c, a) => a.text && is(a.text) ? '' : 'Write a key and a tempo, then parts: Am 126; bass: 0 3 5 x8; drums: k8 h2', when: (c, a) => !!a.text && is(a.text),
-    gen: () => ({ text: 'Am 126; bass: 0 3 5 x8; drums: k8 h2' }), run: (c, a) => put(a.text, a.name) },
+  { id: 'song.line', words: ['one line', 'short song', 'acid', 'minuet'], args: { text: 'str', name: 'str?' }, label: 'SONG IN ONE LINE', short: 'ONE LINE', icon: 'newdoc', tip: 'A whole song written in one line, or a part of this one: Am 126; bass: a c d x8; drums: k8 h2',
+    whyNot: (c, a) => a.text && is(a.text) ? '' : 'Write a key and a tempo, then parts: Am 126; bass: a c d x8; drums: k8 h2', when: (c, a) => !!a.text && is(a.text),
+    gen: () => ({ text: 'Am 126; bass: a c d x8; drums: k8 h2' }), run: (c, a) => put(a.text, a.name) },
 ]);
 })();

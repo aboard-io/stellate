@@ -152,14 +152,15 @@ Open **Notes** and follow one line from chord to chord. That line is a *voice*. 
 
 **Follow** stands first in the panel of the selected chord, with a line for each track. The track you have selected comes first. If there are more than fit, press **Follow: 4 more**, or whatever the number is, to see the rest.
 
-New tracks follow the chords from the start. A pattern that repeats one chord moves with each change. If your notes already play the changes when you write the chords, they stay as they sound, and move only when you change a chord later. The first chord is the reference for the notes in the pattern.
+New tracks are set to **Move the notes**. They play what you draw. When you change a chord, the notes under it move with it in the note editor, so you can see what you hear. Notes that already fit the new chord stay where they are. Bring the old chord back and the old notes return.
 
 Table: The ways a track can follow
 
 | Choice | Function |
 | --- | --- |
+| **Move the notes** | Plays the notes as drawn. A chord you change moves the notes under it. |
 | **As written** | Plays the original notes throughout. Drums always play this way. |
-| **In the scale** | Moves by scale steps to keep the notes in key. |
+| **In the scale** | Moves the sound by scale steps to keep it in key. The note editor shows the notes for the first chord. |
 | **By semitones** | Shifts every note by the same number of semitones as the chord root. |
 | **Chord notes** | Moves each note onto a note of the current chord. |
 

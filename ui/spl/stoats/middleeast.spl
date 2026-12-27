@@ -1,0 +1,130 @@
+# @title Middle Eastern
+# @about Two sounds make a language: dum, low and round, and tak, high and dry.
+# Easy ones first. What the words of a pattern mean, and what its rows can say: docs/STOATS.md.
+let family = {
+  name: "Middle Eastern",
+  about: "Two sounds make a language: dum, low and round, and tak, high and dry.",
+  group: "world",
+  kit: "darbuka",
+  sky: "dusk",
+  patterns: {
+    "arab-malfuf": {
+      name: "Malfuf", tempo: 108, names: {kick: "Dum", rim: "Tak"}, level: 1, from: ["tresillo-plain"],
+      drums: {
+        kick: "X... .... X... ....",
+        rim: "...x ..x. ...x ..x.",
+      },
+      adds: "one dum and two taks",
+      why: "Dum, tak, tak, wrapped round eight quick steps. It brings the dancer on and takes her off again.",
+      listen: "One deep stroke, then two dry ones. Then the same again.",
+    },
+    "arab-ayyub": {
+      name: "Ayyub", tempo: 104, names: {kick: "Dum", rim: "Tak"}, level: 2, from: ["arab-malfuf"],
+      drums: {
+        kick: "X... x... X... x...",
+        rim: "...o ..x. ...o ..x.",
+      },
+      adds: "a dum on every beat",
+      why: "It goes round and round, in ceremonies where people turn until they are somewhere else. The small stroke before the second dum gives it the spin.",
+      listen: "The deep strokes are the beat. One of the dry ones is only a flick.",
+    },
+    "arab-khaliji": {
+      name: "Gulf two", tempo: 100, names: {kick: "Dum", rim: "Tak", snare: "Left hand"}, level: 2,
+      from: ["arab-ayyub"],
+      drums: {
+        kick: "X..X .... X..X ....",
+        rim: ".... ..x. .... ..x.",
+        snare: ".... ...o .... ...o",
+      },
+      adds: "two dums, long and short",
+      why: "Dances of the Arabian Gulf, with long hair thrown from side to side. Two deep strokes, uneven, and a dry answer.",
+      listen: "The two dums are three steps apart. When does the tak come?",
+    },
+    "arab-maqsum": {
+      name: "Maqsum", tempo: 112, grid: "8", names: {kick: "Dum", rim: "Tak"}, level: 2, from: ["arab-malfuf"],
+      drums: {
+        kick: "X. .. X. ..",
+        rim: ".x .x .. x.",
+      },
+      adds: "a tak that comes early",
+      why: "Cut in half, the name says. Many Egyptian songs stand on it. It leans ahead in its first half and stands still in its second.",
+      listen: "The first answer comes early. How soon after the dum?",
+    },
+    "arab-baladi": {
+      name: "Baladi", tempo: 104, grid: "8", names: {kick: "Dum", rim: "Tak"}, level: 2, from: ["arab-maqsum"],
+      drums: {
+        kick: "XX .. X. ..",
+        rim: ".. .x .. x.",
+      },
+      adds: "two dums at the door",
+      why: "\"Of the country\": maqsum with its second stroke turned low. Those two deep knocks are how you know who is coming in.",
+      listen: "Compare it with maqsum. One stroke has changed its voice.",
+    },
+    "arab-saidi": {
+      name: "Saidi", tempo: 108, grid: "8", names: {kick: "Dum", rim: "Tak"}, level: 3, from: ["arab-baladi"],
+      drums: {
+        kick: "X. .x X. ..",
+        rim: ".x .. .. x.",
+      },
+      adds: "two dums in the middle",
+      why: "Upper Egypt's stick dance. The pair of deep strokes has moved to the centre of the bar, and the stick comes down on them.",
+      listen: "Two dums stand together again. Where are they now?",
+    },
+    "arab-masmudi": {
+      name: "Masmudi", tempo: 134, grid: "8", names: {kick: "Dum", rim: "Tak"}, level: 3, from: ["arab-baladi"],
+      drums: {
+        kick: "X. X. .. ..  X. .. .. ..",
+        rim: ".. .. .. x.  .. .. x. x.",
+      },
+      adds: "a phrase twice as long",
+      why: "Two dums open it, and then it takes its time. Great singers liked the room it gives before the next deep stroke.",
+      listen: "It is as slow as breathing. The deep strokes: two, then one.",
+    },
+    "arab-chifti": {
+      name: "Chiftitelli", tempo: 118, grid: "8", names: {kick: "Dum", rim: "Tak"}, level: 3, from: ["arab-masmudi"],
+      drums: {
+        kick: "X. .. .. ..  X. X. .. ..",
+        rim: ".. .x .. x.  .. .. x. ..",
+      },
+      adds: "long strides across the beat",
+      why: "The first half steps over the beat and the second steps on it. It lies under a solo that has nowhere to be.",
+      listen: "Two deep strokes stand together in the second bar. What goes before them?",
+    },
+    "arab-karsilama": {
+      name: "Karsilama", tempo: 162, grid: "8", metre: "9/8", groups: [2, 2, 2, 3], names: {kick: "Dum", rim: "Tak"},
+      level: 3, from: ["arab-maqsum", "odd-nine"],
+      drums: {
+        kick: "X. .. X. ...",
+        rim: ".. x. .. xxx",
+      },
+      adds: "a last step that is longer",
+      why: "Two rows of dancers face each other: short, short, short, long. The three quick taks fill the long step.",
+      listen: "Three steps are equal. How does the fourth announce itself?",
+    },
+    "arab-samai": {
+      name: "Sama'i, ten beats", tempo: 118, grid: "8", metre: "10/8", groups: [3, 2, 2, 3],
+      names: {kick: "Dum", rim: "Tak", snare: "Left hand"}, level: 4, from: ["arab-maqsum"],
+      drums: {
+        kick: "X.. .. XX ...",
+        rim: "... x. .. x..",
+        snare: "... .o .. ..o",
+      },
+      adds: "ten, cut as three, two, two and three",
+      why: "The metre of the old instrumental pieces of Istanbul, Cairo and Aleppo. Ten sounds uneven until you hear that it is the same forwards and backwards.",
+      listen: "Two deep strokes stand together. What lies on either side of them?",
+    },
+    "arab-maqsum-full": {
+      name: "Maqsum, dressed", tempo: 112, names: {kick: "Dum", rim: "Tak", snare: "Left hand", hat: "Riq"},
+      level: 5, from: ["arab-maqsum", "funk-ghosts"],
+      drums: {
+        kick: "X... .... X... ....",
+        rim: "..X. ..X. .... X...",
+        snare: ".o.o oo.o .ooo .oo.",
+        hat: "X.x. x.x. X.x. x.x.",
+      },
+      adds: "small strokes in every gap",
+      why: "No one plays the skeleton bare for long. The left hand whispers in every space, and the riq rings on top.",
+      listen: "Hear the loud strokes first. They are the maqsum you know.",
+    },
+  },
+}

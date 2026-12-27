@@ -194,7 +194,7 @@ we chose to put it, held there by the test. Most are ours.
 | MAYFLY kick, lower ring; its decay | 62 Hz; 80 ms | 60 Hz; 86 ms (Q 7), published |
 | MAYFLY kick, upper ring | 128 Hz | 130 Hz, published |
 | MAYFLY cymbal, its six squares | at 245, 306, 365, 415, 437, 619 Hz, each 27 dB or more over what is beside it | the same six, published from a simulation |
-| MAYFLY snare; tom; closed hat, open hat, cymbal | 205 Hz, 50 ms; 167 Hz, 110 ms; 43, 305, 570 ms | ours |
+| MAYFLY snare; tom; closed hat, open hat, cymbal | 205 Hz, 50 ms; 167 Hz, 110 ms; 43, 305, 545 ms | ours |
 | SIDEBOARD kick; snare; rim; claves | 64 Hz, 110 ms; 225 Hz; 1726 Hz; 2352 Hz, 32 ms | ours |
 | SIDEBOARD low conga, high bongo; maracas; cymbal; guiro | 206, 624 Hz; 36 ms; 275 ms; 18 notches | ours |
 | JACQUARD kick; tom; bell; cymbal | 57 Hz; 175 Hz; 816 Hz; 403 ms | ours |

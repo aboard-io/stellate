@@ -65,6 +65,8 @@
 /* a slider that goes across: the upright one, turned */
 .cl-across { position: absolute; }
 .cl-across .cl-turned { transform: rotate(90deg); cursor: ew-resize; }
+/* (its value stands upright, past the end of the rail) */
+.cl-across .cl-turned :is(.pt-says, .pt-tag) { transform: translateY(-14px) rotate(-90deg); transform-origin: 12px -9px; }
 /* a jack, and the box that says what is behind it */
 .cl-jack { position: absolute; width: 30px; height: 26px; z-index: 3; }
 .cl-jack .rk-jack { position: absolute; inset: 0; min-width: 0; min-height: 0; }
@@ -241,10 +243,15 @@
 .ch-chandelier .cd-brass { fill: none; stroke: #b98d43; stroke-width: 4; stroke-linecap: round; }
 .ch-chandelier .cd-brass.is-thin { stroke: #e6c77e; stroke-width: 1; }
 .ch-chandelier .cd-wax { fill: #efe3c4; }
+/* (the slider under KEYS) */
+.ch-follow { background: none; box-shadow: none; }
+.ch-follow .cd-slot { stroke: #0b0607; stroke-width: 8; stroke-linecap: round; }
+.ch-follow .cd-notch { stroke: #d8b263; stroke-width: 1.6; }
 .ch-chandelier .cd-wick { stroke: #2b1a10; stroke-width: 1.6; }
 .ch-chandelier .cd-flame { fill: #ffb53a; }
 .ch-chandelier .cd-heart { fill: #fff6d6; }
 .ch-chandelier .cd-glow { fill: url(#cd-halo); }
+.ch-chandelier :is(.cd-glow, .cd-wax, .cd-wick, .cd-flame, .cd-heart) { pointer-events: none; }
 .ch-chandelier text { fill: #e9cf98; }
 .ch-promenade .pr-reach { fill: none; stroke: #6f5332; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
 .ch-promenade .pr-rail { fill: none; stroke: #f7f4ea; stroke-width: 3; }
@@ -269,9 +276,9 @@
 .ch-turnstile .tn-stem { fill: none; stroke-width: 2.5; }
 .ch-turnstile .is-faint .tn-ring { opacity: .45; }
 .ch-vespers { background: linear-gradient(#24222f, #15131d); }
-.ch-vespers .vs-stone { fill: #57536a; }
+.ch-vespers .vs-stone { fill: #46425a; }
 .ch-vespers .vs-light { fill: #ffcf7a; }
-.ch-vespers .vs-slat { fill: #2c2a39; stroke: #0e0d14; stroke-width: 0.6; }
+.ch-vespers .vs-slat { fill: #8480a0; stroke: #0e0d14; stroke-width: 0.6; }
 .ch-vespers .vs-cord { stroke: #8f8aa6; stroke-width: 1.4; }
 .ch-vespers text { fill: #c9c3da; }
 /* what a step is being tuned to, over it */

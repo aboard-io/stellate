@@ -86,15 +86,21 @@ struct Blow {
     float when = 0;                   // samples into the step
     float high = 1e4f;                // from how high it comes down: what hangs over that is not met
     float reach = 12.5f;              // and how far one that goes along the table goes on from `at`
+    float press = 0;                  // WRENCH, over 0: it turns nothing yet, and a finger puts that key down for so many seconds, without a sound
     int key = -1, string = -1;        // WRENCH: whose pin it is on, where whoever turns it knows (Thing::pins)
     Met met;                          // World::blow fills it in, if whoever hits has not
     float joules() const { return 0.5e-7f * grams * speed * speed; }
 };
 
+// A hold (docs/TABLE-THINGS.md, "A hold"): what a limb is to an instrument, as a blow is what a hammer is. A machine says which part of it, and again at every
+// step for as long as it has hold of it; what it leaves alone the instrument does by itself, as under a key
+enum Limb { DRUMHEAD, MOUTH, SLIDE, BOW, STOPS, PICK, WIRES, LIMBS };
+struct Hold { float to = 0, how = 0, press = 1; }; // where it has that part, how fast that goes, and how hard it leans on it, 1 as it should
+
 class World;
 
 enum Touch { PLUCK, FINGER, HIT };  // (a finger with no weight is one lifted off. HIT: a hammer in the hand, on the part that its look calls so)
-constexpr int MOST_MORE = 300;
+constexpr int MOST_MORE = 380;
 
 class Thing {
 public:
@@ -130,6 +136,10 @@ public:
     virtual bool face(const World&, int, Vec, Vec, float, Met&) const { return false; }
     virtual int pins(const World&, int, Vec, float, Pin*, int) const { return 0; } // (its slot, near what, how near, to where, how many at the most) its tuning pins there; how many
     virtual bool spot(const World&, int, int, Vec&) const { return false; } // (its slot, a note) where on the table one hits it for that. The place comes in as about where, and goes out as exactly. false: it has none
+
+    // ---- pushed, pulled or held by a machine (World::hold). (its slot, which part, for which note, -1 for none) where on the table one takes hold of it for that,
+    // and how far the part is then: semitones of slide, the lowest note of the string it is on. false: it has no such part
+    virtual bool grip(const World&, int, Limb, int, Vec&, float&) const { return false; }
 
     // ---- played
     virtual void key(World&, int, float) {}          // a note struck on the track, and how hard, 0..1

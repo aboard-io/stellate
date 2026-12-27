@@ -1,0 +1,24 @@
+# @title Tides to begin from
+# @about The presets of the unruly sequencer TIDE.
+# A rock is [how far out, how high, a step of the scale], the first two from 0 to 100. The rest are its settings
+# (docs/UNRULY.md).
+let presets = {
+  cove: {
+    name: "Cove", seed: 5, waves: 2, day: 4, moon: 30, swell: 42, slant: 70, wear: 0,
+    rocks: [[30, 12, 0], [38, 30, 4], [46, 46, 7], [55, 62, 9], [62, 78, 11], [72, 90, 14], [80, 34, 16]],
+  },
+  steps: {
+    name: "Steps", seed: 9, waves: 1, day: 8, moon: 0, swell: 70, slant: 95, wear: 0,
+    rocks: [[28, 6, 0], [34, 18, 2], [40, 31, 4], [46, 44, 7], [52, 56, 9], [58, 68, 11], [64, 80, 14], [70, 92, 16]],
+  },
+  shingle: {
+    name: "Shingle", seed: 23, waves: 4, day: 6, moon: 70, swell: 34, slant: 40, wear: 45,
+    rocks: [
+      [22, 20, 7], [31, 70, 4], [40, 42, 9], [45, 85, 12], [53, 15, 11], [60, 60, 14], [68, 36, 16], [77, 76, 18],
+    ],
+  },
+  spring: {
+    name: "Spring tide", seed: 77, waves: 2, day: 2, moon: 100, swell: 55, slant: 55, wear: 15,
+    rocks: [[24, 50, 0], [36, 20, 5], [42, 75, 7], [58, 40, 9], [66, 88, 12], [84, 60, 14]],
+  },
+}

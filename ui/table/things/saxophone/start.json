@@ -1,6 +1,6 @@
 {
   "id": "saxophone-snare", "name": "Saxophone into a snare", "from": "KEYS", "bars": 8, "brings": {"bpm": 84},
-  "things": [{"slot": 0, "kind": "saxophone", "x": -26, "y": 0, "turn": 0, "set": {"BREATH": 66}}, {"slot": 1, "kind": "snare", "x": 26, "y": 0, "turn": 90, "set": {"WIRES": 60, "HEARS": 100, "LOUD": 72}}, {"slot": 2, "kind": "out", "x": 6, "y": 44}],
+  "things": [{"slot": 0, "kind": "saxophone", "x": -26, "y": 0, "turn": 0, "set": {"BREATH": 66}}, {"slot": 1, "kind": "snare", "x": 26, "y": 0, "turn": 90, "set": {"WIRES": 60, "HEARS": 100, "LOUD": 72}}, {"slot": 2, "kind": "out", "x": 6, "y": 45}],
   "strings": [[0, 0, 2, 0, 62, 0], [1, 0, 2, 0, 78, 0]],
   "mics": [[-62, 58, 100], [40, 54, 100]],
   "gestures": [[1, "LEVER", [0, 0, 31.9, 0, 32, 100, 63.9, 100, 64, 0, 79.9, 0, 80, 100, 128, 100]], [0, "GROWL", [0, 0, 88, 0, 96, 55, 108, 60, 112, 0, 128, 0]]],

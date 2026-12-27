@@ -615,10 +615,12 @@ M.camshaftCost = (p, rows) => [10, 80, 30, 95, 10, 115, 235].reduce((c, each, l)
 /** SAWMILL's price, by what its pieces need (Sawmill.cpp, cost) @param {number[]} p */
 M.sawmillCost = p => {
   const at = (/** @type {number} */ k, /** @type {number} */ many) => Math.min(many - 1, Math.max(0, Math.round(p[k] / 100 * (many - 1))));
-  if (!at(0, 2)) { const st = at(12, 25) - 12; return st > 0 ? 400 : st < 0 || at(18, 3) || p[15] > 0.5 ? 220 : 24; }
+  const by = at(12, 25) - 12, held = by > 0 ? 400 : by < 0 || at(18, 3) || p[15] > 0.5 ? 220 : 24;
+  if (!at(0, 2)) return held;
+  // (every step, whatever the metre; and what a hand may hold at any time)
   let turned = p[26] > 0, up = false;
-  for (let j = 0; j < 8 << at(25, 3); ++j) { const st = at(28 + 4 * j, 49) - 24; turned ||= st !== 0 || at(27 + 4 * j, 65) < 32; up ||= st > 0; }
-  return up ? 400 : turned ? 220 : 24;
+  for (let j = 0; j < 32; ++j) { const st = at(28 + 4 * j, 49) - 24; turned ||= st !== 0 || at(27 + 4 * j, 65) < 32; up ||= st > 0; }
+  return Math.max(held, up ? 400 : turned ? 220 : 24);
 };
 // an insert's price: INS_COST, or a USER insert's program's (0 for none, or one the engine would refuse: Model.cpp insertCost)
 M.insertCost = (song, x) => { if (x && x.type === 'CAMSHAFT') return M.camshaftCost(M.CAMSHAFT.map((v, k) => /** @type {any} */ (x).p?.[k] ?? v), M.rowsOf(x)); if (x && (x.type === 'FURNACE' || x.type === 'SAWMILL')) { const T = /** @type {any} */ (M.INSERT_TYPES.find((/** @type {any} */ t) => t.name === x.type)), p = /** @type {any} */ (x).p || []; return M[x.type === 'FURNACE' ? 'furnaceCost' : 'sawmillCost'](T.params.map((/** @type {any} */ q, /** @type {number} */ k) => p[k] ?? q.def)); } if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
@@ -638,7 +640,7 @@ M.ECHO_SYNC = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/
 const ECHO_BEATS = [0.25, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2, 4];
 // The longest time each effect's store holds, in seconds at 48 kHz. One in time with the song that is longer halves until
 // it fits, and stays in step (src/stellate88/Tempo.h, beatFits)
-const HOLDS = { FURNACE: 1.2, SAWMILL: 4.8, CAMSHAFT: 1.6 - 0.02 - 8 / 48000, 'POST OFFICE': 24, ECHO: 3.1 - 0.02 - 8 / 48000, 'PING-PONG': 3.1 - 0.02 - 8 / 48000, 'TAPE ECHO': 3.1 - 0.02 - 8 / 48000, CLOUD: 2, CHOPPER: 1.5, 'MAIL ECHO': (3 - 8 / 48000) / 6, 'PING-PONG II': 3 - 8 / 48000 };
+const HOLDS = { FURNACE: 1.2, SAWMILL: 5.35, CAMSHAFT: 1.6 - 0.02 - 8 / 48000, 'POST OFFICE': 24, ECHO: 3.1 - 0.02 - 8 / 48000, 'PING-PONG': 3.1 - 0.02 - 8 / 48000, 'TAPE ECHO': 3.1 - 0.02 - 8 / 48000, CLOUD: 2, CHOPPER: 1.5, 'MAIL ECHO': (3 - 8 / 48000) / 6, 'PING-PONG II': 3 - 8 / 48000 };
 /** what a length of the song comes out as in an effect at a tempo: its own name, or a half, a quarter... of it
  * @param {string} type @param {string} name of the length: '1/4 DOT' @param {number} bpm @param {number[]} [p] the effect's settings */
 M.heldTime = (type, name, bpm, p) => {
@@ -916,8 +918,8 @@ M.INS_COST.BBD = 88;
 // SAWMILL (docs/SAWMILL.md, src/stellate88/Sawmill.h): its settings in their order, for good, and where each starts.
 // What they are called and mean is in ui/spl/effects/modulation/sawmill.spl
 {
-  const labels = ['PLAYS', 'REPEAT NOW', 'PIECE', 'CHANGES', 'AFTER', 'UNTIL', 'EVERY', 'BEATS IN', 'LASTS', 'CHANCE', 'OTHER SIZES', 'DICE', 'PITCH', 'FILTER', 'FALLS', 'TAPE STOP', 'SIDE TO SIDE', 'GATE', 'PLAYS IT', 'HEARD', 'LEVEL', 'SEAM', 'FIND THE HIT', 'LETS GO', 'CUTS ON', 'SLICES', 'SHUFFLE'];
-  const starts = [0, 0, 56, 25, 0, 39, 44, 5, 14, 100, 0, 0, 50, 50, 0, 0, 0, 100, 0, 0, 50, 32, 100, 0, 0, 50, 0];
+  const labels = ['PLAYS', 'REPEAT NOW', 'PIECE', 'CHANGES', 'AFTER', 'UNTIL', 'EVERY', 'BEATS IN', 'LASTS', 'CHANCE', 'OTHER SIZES', 'DICE', 'PITCH', 'FILTER', 'FALLS', 'TAPE STOP', 'SIDE TO SIDE', 'GATE', 'PLAYS IT', 'HEARD', 'LEVEL', 'SEAM', 'FIND THE HIT', 'LETS GO', 'CUTS ON', 'SLICES', 'OTHER SLICES'];
+  const starts = [0, 0, 56, 25, 0, 39, 67, 11, 14, 100, 0, 0, 50, 50, 0, 0, 0, 100, 0, 0, 50, 32, 100, 0, 0, 50, 0];
   for (let k = 1; k <= 32; ++k) { labels.push('SLICE ' + k, 'PITCH ' + k, 'LEVEL ' + k, 'GATE ' + k); starts.push(Math.round((k + 32) / 64 * 100), 50, 100, 100); }
   M.INSERT_TYPES.push({
     name: 'SAWMILL', kind: 'rhythm', mix: 100,
@@ -932,9 +934,9 @@ M.INS_COST.BBD = 88;
   const lanes = ['LEVEL', 'FILTER', 'CRUSH', 'PITCH', 'PAN', 'ECHO', 'ROOM'];
   const labels = ['GRID', 'SWING', 'DICE', 'AGAIN'].concat(...lanes.map(l => [l, l + ' STEPS', l + ' AMOUNT']),
     ['LONG', 'RISE', 'FALL', 'KIND', 'CUTOFF', 'EDGE', 'SLIDE', 'RATE', 'BITS', 'TUNE', 'TIME', 'BACK', 'TONE', 'WIDE', 'SIZE', 'DAMP', 'OUTPUT']);
-  M.CAMSHAFT = [40, 100, 7, 50, 100, 47, 85, 100, 10, 50, 100, 47, 100, 100, 47, 100, 100, 3, 60, 100, 47, 70, 100, 47, 70,
-    79, 0, 40, 33, 50, 25, 30, 40, 40, 0, 38, 45, 45, 80, 50, 45, 75];
-  M.CAMSHAFT_ROWS = ['100_ 100 . 80 . 95_ 95 . 100_ 100 . 70 85 . 100/ 60', '20/ 60 35/ 80 25', '', '. . . . . . . . . . . . . . 7?60 .', '-40 40 0', '. . . . . . . . . . . . 90 . . .', ''];
+  M.CAMSHAFT = [40, 100, 7, 50, 100, 47, 80, 100, 20, 50, 100, 47, 100, 100, 47, 100, 100, 20, 60, 100, 47, 70, 100, 47, 70,
+    79, 0, 40, 0, 50, 25, 30, 40, 40, 0, 38, 45, 45, 80, 50, 45, 47];
+  M.CAMSHAFT_ROWS = ['100_ 100 85 . 100_ 100 90 60 100_ 100 85 . 100_ 100 90 .', '100 60 80 40 90 50 75 30', '', '. . . . . . . . . . . . . . 7?60 .', '0 -40 30 -30 0 40 -30 30', '. . . . . . . . . . . . . . 70 .', ''];
   M.INSERT_TYPES.push({
     name: 'CAMSHAFT', kind: 'rhythm', mix: 100,
     get help() { return /** @type {any} */ (window).S88L10n?.t('camshaft-about') || 'Seven small effects, switched and turned step by step.'; },

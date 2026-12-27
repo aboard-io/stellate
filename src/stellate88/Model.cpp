@@ -2033,6 +2033,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.wordsFrom = std::clamp(inum(tj, "wordsFrom", -1), -1, numTracks - 1);
     if (tr.wordsFrom == t) tr.wordsFrom = -1;
     tr.into = std::clamp(inum(tj, "playsInto", -1), -1, numTracks - 1); // (checked below, when every track is read)
+    tr.stands = std::clamp(inum(tj, "stands", -1), -1, tabletop::MOST_THINGS - 1);
     tr.joins = std::clamp(inum(tj, "joins", -1), -1, s.nTracks - 1);
     if (tr.joins == t) tr.joins = -1;
     tr.lent = inum(tj, "lent", 0) != 0;
@@ -2236,6 +2237,7 @@ Song songFromJson(const Json& j0) {
     s.bpm = bpmIn(j["bpm"].num(120));
     s.swing = std::clamp(j["swing"].num(50), 50.0, 75.0);
     s.swingDiv = j["swingDiv"].integer(16) == 8 ? 8 : 16;
+    if (const Json& m = j["meter"]; m.isObject() && !m["unmetered"].integer(0)) s.bar = 16.0 * std::clamp(m["num"].integer(4), 1, 32) / std::clamp(m["den"].integer(4), 1, 16); // (as S88Piece.metre)
     s.key = ((j["key"].integer(0) % 12) + 12) % 12;
     s.scale = j["scale"].str("MAJOR");
     s.steps = scaleSteps(s.scale);

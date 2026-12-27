@@ -15,16 +15,20 @@ thing saxophone v1
   stands 52 30 112
   weighs 7000
   solid box 0 0 0 50 28 1.8
-  solid cylinder 5.2 -5 1.8 1.4 30
+  solid cylinder 5.2 -5 1.8 1.4 33
   solid cylinder -8.4 5.6 1.8 1.4 88
   solid cylinder -23.5 -6 1.8 1 108
   solid cylinder 22 -7 1.8 1 82
-  solid box 5.2 0 34 15 6 8
+  solid box 5.2 0 34 15 8.4 8
+  solid box 2.6 -4 32 7 6 50
   solid cylinder 0 0 42 3.6 50
-  solid cylinder 10.6 0 42 4.4 15
-  solid cylinder 13.4 0 57 6.4 9
-  solid box -9 0 90 18 3 10
-  solid box -23.4 0 90 6.4 6.4 18
+  solid cylinder 10.6 0 39 4.8 18
+  solid cylinder 13.4 0 55 6.4 13
+  solid box -8.6 0 90 21 3.8 10
+  solid box -4.2 3 41 2.8 2.4 47
+  solid box 18 -2.6 76 8 6.4 6
+  solid box 22 -7 81.5 4.6 4.6 2.4
+  solid box -23.4 0 90 6.4 6.4 21
   price 3
   takes hole "Hole" 1 12 "mm" "Drilled through the brass. The cone ends there, nearly, for whatever is low."
   takes dent "Dent" 5 95 "%" "How much of the tube is pressed shut."

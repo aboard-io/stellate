@@ -29,6 +29,7 @@ struct Bore {
     void rest() { std::fill(line.begin(), line.end(), 0.f); at = 0; lp = slow = slowIn = loud = 0; walls = {}; trip = to; end = endTo; }
     // once a step. hz: how often a wave goes out and back in a second. from, keep: how much of it is there (Walls). open: what it loses at the open end over that hz.
     void tune(const Deeds& d, double hz, float sign, double keep, double open, float gives) {
+        settle(); // (here, and not where a run of samples ends: those are cut where a block ends, and lips make much of little)
         corner = float(1 - s88m::exp(-2 * 3.14159265 * open / sr));
         const double less = double(d.shut > 0.5f ? d.shorter : 0.f) * 0.02 / 343 * sr; // (water has filled the end of it)
         to = float(std::clamp(sr / hz * keep - less - (1 - double(corner)) / double(corner), 24., double(mask) - 8)); // (the low-pass is a part of the way)

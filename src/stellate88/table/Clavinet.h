@@ -234,6 +234,7 @@ public:
         else b.rest[i] = how;
     }
     bool struck(World& w, const Blow& q) override {
+        if (q.press > 0) return true;
         const Vec p = w.me().local(q.met.on && q.with != WRENCH ? q.met.at : q.at); // (where it met it, not where it was meant to end)
         if (q.with == WRENCH) { // (a quarter turn of a pin is half a semitone)
             int i = q.key >= LOW && q.key < LOW + KEYS ? q.key - LOW : -1; float d = 0.75f;

@@ -14,38 +14,6 @@ sextant-family-blown = Blown
 sextant-family-drums = Drums
 sextant-family-strange = Strange
 sextant-new-name = { $family } { $n }
-sextant-p-glass-tines = Glass Tines
-sextant-p-night-tram = Night Tram
-sextant-p-felt-upright = Felt Upright
-sextant-p-toy-clavier = Toy Clavier
-sextant-p-harbour-bell = Harbour Bell
-sextant-p-ice-cubes = Ice Cubes
-sextant-p-tin-carillon = Tin Carillon
-sextant-p-temple-bowl = Temple Bowl
-sextant-p-rubber-boot = Rubber Boot
-sextant-p-slate = Slate
-sextant-p-knuckle = Knuckle
-sextant-p-submarine = Submarine
-sextant-p-wire-harp = Wire Harp
-sextant-p-kite-string = Kite String
-sextant-p-oak-bars = Oak Bars
-sextant-p-thumb-tin = Thumb Tin
-sextant-p-cold-bow = Cold Bow
-sextant-p-wide-meadow = Wide Meadow
-sextant-p-paper-choir = Paper Choir
-sextant-p-rosin = Rosin
-sextant-p-tin-horns = Tin Horns
-sextant-p-fog-signal = Fog Signal
-sextant-p-bottle-row = Bottle Row
-sextant-p-reed-stove = Reed Stove
-sextant-p-cellar-door = Cellar Door
-sextant-p-cutlery-tray = Cutlery Tray
-sextant-p-wet-snare = Wet Snare
-sextant-p-hollow-log = Hollow Log
-sextant-p-slow-satellite = Slow Satellite
-sextant-p-broken-fridge = Broken Fridge
-sextant-p-ring-road = Ring Road
-sextant-p-moths-at-a-lamp = Moths at a Lamp
 
 ## An operator's settings
 
@@ -97,6 +65,13 @@ sextant-set-smooth = Smooth converter
 
 ## What one asks of it
 
+sextant-keys = High keys
+sextant-keys-tip = How loud the high keys are against the low ones.
+sextant-keys-lows = Low keys
+sextant-keys-highs = High
+sextant-keys-high = High keys louder by { $n }
+sextant-keys-low = Low keys louder by { $n }
+sextant-keys-even = All keys as loud
 sextant-move-dark = Darker
 sextant-move-bright = Brighter
 sextant-move-bright-tip = Turns the modulators up or down.

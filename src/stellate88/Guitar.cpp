@@ -447,7 +447,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const int past = P.every ? 0 : std::max(0, pl.fret - P.frets);
     const double small = s88m::pow(2.0, -past / 12.0), quicker = s88m::pow(2.0, past / 24.0);
     const Course cs = courseOf(P, { pl.string, pl.fret - past }, c.note - past);
-    const double L = cs.L, B = cs.B;
+    const double L = cs.L, B = c.deeds && c.deeds->other.is ? cs.B * double(c.deeds->other.stiff) : cs.B;
     // the velocity's dynamic: 33 pp, 80 mf, 112 ff (the recordings' as a player's velocities: docs/GUITAR.md 4), in
     // between straight, beyond carried on
     const double v = std::clamp(double(c.vel), 0.0, 1.0) * 127, u = v < 80 ? (v - 33) / 47 : 1 + (v - 80) / 32;
@@ -483,7 +483,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const double fMax = std::min(0.44 * c.sr, 18000.0);
     // the finger at note off: its loss rises as sqrt f from relLoss at 100 Hz
     const auto finger = [&](double f) { return P.relLoss * std::sqrt(std::max(f, 50.0) / 100); };
-    const auto sigmaStr = [&](const Course& q, double f) { return q.la + q.lb * f + q.lc * f * f; };
+    const double bent = c.deeds && c.deeds->other.is ? double(c.deeds->other.now / c.deeds->other.was) : 1; // (strung with something else, Deeds.h)
+    const auto sigmaStr = [&](const Course& q, double f) { return q.la + (q.lb * f + q.lc * f * f) * bent; };
     // the body as its modes: poles b = -d + i wd, each with its residue g b / (b - b*) = g b / (2 i wd), so that the mode
     // is r / (s - b) + r* / (s - b*). The string's force on the bridge after the pluck is its change from what it was
     // held at: the sum of its partials less their sum at the start, so a mode of the body is given, at its own pole, the

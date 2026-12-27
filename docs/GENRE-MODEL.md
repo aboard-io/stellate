@@ -94,8 +94,10 @@ Each is a model of its own in [ui/generators](../ui/generators), and all have th
 | `melody` | The tune: its rhythm, contour, phrases, answers and solo | 143 | 508 |
 | `bassline` | The bass | 88 | 499 |
 | `comping` | How the chords are struck | 88 | 503 |
-| `beat` | What the drummer does with the groove: ghosts, fills, a change in the chorus | | 428 |
-| `flow` | The rhythm of a rapper's words | | 24 |
+| `beat` | What the drummer does with the groove: ghosts, fills, a change in the chorus | 22 | 428 |
+| `flow` | The rhythm of a rapper's words | 11 | 24 |
+
+The styles are scripts, a file to a generator, in [ui/spl/styles](../ui/spl/styles). After you change one, run `node tools/content.mjs` ([Content in SPL](SPL-CONTENT.md)).
 
 `melody: {style: "tarab", notes: [4, 9]}` is a whole description of a tune. A new seed gives a new one. The genres that do not use a generator, chants among them, have a writer of their own or keep lines written by hand.
 

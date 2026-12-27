@@ -77,16 +77,16 @@ S88TableLook('guitar', {
   },
   draw(P, t) {
     const told = t.told.length > 11 && !t.still, k = t.keep; k.s ||= PEGS.map(() => ({ plucks: null, go: 1, way: 1, fret: 0, on: 0, by: false }));
-    P.part('base', 'wood', 'walnut'); P.part('back', 'lacquer', ROSE); P.part('ribs', 'lacquer', ROSE); P.part('top', 'wood', TOP); P.part('edge', 'lacquer', ROSE); P.part('rose', 'lacquer', ROSE); P.part('inlay', 'paper', BONE);
-    P.part('inside', 'wood', INSIDE); P.part('label', 'paper', [0.42, 0.36, 0.24], { x: 0, y: HOLE - 1.6, z: 0.45 - FRONT });
-    P.part('bridge', 'lacquer', ROSE); P.part('saddle', 'paper', BONE); P.part('neck', 'lacquer', CEDAR); P.part('board', 'lacquer', EBONY); P.part('frets', 'metal', 'steel'); P.part('nut', 'paper', BONE); P.part('plates', 'metal', 'brass');
-    P.part('tiesWound', 'metal', SILVER); P.part('tiesPlain', 'enamel', 'cream'); P.part('runs', 'metal', 'steel');
+    P.part('base', 'walnut'); P.part('back', 'rosewood'); P.part('ribs', 'rosewood', null, { how: [48, 9.5, 1] }); P.part('top', 'spruce', TOP); P.part('edge', 'rosewood'); P.part('rose', 'rosewood'); P.part('inlay', 'bone');
+    P.part('inside', 'rosewood', INSIDE); P.part('label', 'card', [0.42, 0.36, 0.24], { x: 0, y: HOLE - 1.6, z: 0.45 - FRONT });
+    P.part('bridge', 'rosewood'); P.part('saddle', 'bone'); P.part('neck', 'cedar'); P.part('board', 'ebony'); P.part('frets', 'nickelSilver'); P.part('nut', 'bone'); P.part('plates', 'brass');
+    P.part('tiesWound', 'silver'); P.part('tiesPlain', t.made('STRINGS')); P.part('runs', 'springSteel');
     const at = capo(t), y0 = standsAt(t), screws = t.lies.filter(q => q[0] === 'screw').map(([, much, where, nth], n) => ({ much, y: lies(where / 100)[1], gap: gapOf(nth ?? n), r: 0.34 * (0.7 + much / 9) })); let sum = 0;
     for (let i = 0; i < 6; ++i) {
       const q = k.s[i], raw = t.told.length > 11 ? t.told[i] : 0, held = raw % 32, gone = (raw >> 9 & 1) > 0, plucks = Math.floor(raw / 32) % 8, swing = told ? t.told[6 + i] : 0; sum += swing;
       if (plucks !== q.plucks) { if (q.plucks != null) { q.by = (raw >> 8 & 1) > 0; q.go = SLIP - 1e-3; if (!q.by) q.way = -q.way; } q.plucks = plucks; } else q.go = Math.min(1, q.go + t.dt * 6.5);
       if (held > 1) q.fret += (held - 1 - q.fret) * Math.min(1, t.dt * 40); q.on += ((held > 1 && held - 1 > at ? 1 : 0) - q.on) * Math.min(1, t.dt * 30);
-      const wound = i < 3, material = wound ? 'metal' : 'enamel', colour = wound ? SILVER : 'cream', thick = THICK[i], stop = held > 1 ? held - 1 : at, end = stop ? fretAt(stop) : NUT, line = (a, b) => beam(P, 'string', material, colour, a, b, thick);
+      const wound = i < 3, material = wound ? 'metal' : t.made('STRINGS'), colour = wound ? SILVER : null, thick = THICK[i], stop = held > 1 ? held - 1 : at, end = stop ? fretAt(stop) : NUT, line = (a, b) => beam(P, 'string', material, colour, a, b, thick);
       // ---- the finger that plucks: from one side of its string to the other, the string along with it until it slips off its nose
       const stands = y0 + (i % 2 ? 0.6 : -0.6), aside = q.by ? q.way * REST : q.way * (q.go < SLIP ? -REST + (REST + 0.12) * q.go / SLIP : 0.12 + (REST - 0.12) * Math.min(1, (q.go - SLIP) / 0.3));
       const pulled = !q.by && q.go < SLIP && plucks === q.plucks ? Math.max(0, aside * q.way + 0.2 + thick / 2) * q.way : 0;
@@ -98,16 +98,16 @@ S88TableLook('guitar', {
       if (gone) { P.part(i < 3 ? 'curl' : 'curlPlain', material, colour, { x: across(i, BRIDGE), y: BRIDGE + 0.2, z: FRONT + 1, turn: i }); P.part(i < 3 ? 'curl' : 'curlPlain', material, colour, { x: across(i, NUT), y: NUT, z: over(NUT) - 0.5, tip: PI - 0.12 * (i - 2.5), turn: i }); } // (it snapped)
       const pts = marks.map(([y, dx, dz]) => [across(i, y) + dx, y, over(y) + dz]); line([across(i, BRIDGE), BRIDGE - 1.1, FRONT + 0.62], pts[0]); if (!gone) for (let j = 1; j < pts.length; ++j) line(pts[j - 1], pts[j]);
       const r = head(rollAt(i), up(i), -0.9), over_ = head(rollAt(i), up(i) - 0.12, -0.36); line(pts[pts.length - 1], over_);
-      P.in({ x: side(i) * 2.9, y: r[1], z: r[2] }, () => { P.part('roller', 'paper', BONE, { x: -side(i) * 0.95, roll: -t.v(PEGS[i]) * 0.9 }); P.part('gear', 'metal', 'brass', { x: side(i) * 1.05, roll: -t.v(PEGS[i]) * 0.9 }); });
-      const b = peg(i), taken = t.taken === PEGS[i]; P.in({ x: b[0], y: b[1], z: b[2], roll: -LEAN }, () => { P.part('worm', 'metal', 'brass'); P.part('button', 'lacquer', taken ? [0.45, 0.68, 1] : 'blue', { tip: t.v(PEGS[i]) * 1.2 }); });
+      P.in({ x: side(i) * 2.9, y: r[1], z: r[2] }, () => { P.part('roller', 'bone', null, { x: -side(i) * 0.95, roll: -t.v(PEGS[i]) * 0.9 }); P.part('gear', 'brass', null, { x: side(i) * 1.05, roll: -t.v(PEGS[i]) * 0.9 }); });
+      const b = peg(i), taken = t.taken === PEGS[i]; P.in({ x: b[0], y: b[1], z: b[2], roll: -LEAN }, () => { P.part('worm', 'brass'); P.part('button', 'lacquer', taken ? [0.45, 0.68, 1] : 'blue', { tip: t.v(PEGS[i]) * 1.2 }); });
       P.part('tip', 'rubber', 'red', { x: across(i, stands) + aside, y: stands, z: over(stands) + 0.1 + (q.by ? 0 : 0.5 * Math.sin(PI * Math.max(0, (q.go - 0.6) / 0.4))) });
       // ---- and the one that stops it
-      const f = fretAt(Math.max(1, q.fret)) + 0.8, z = over(f) + 0.35 + (1 - q.on) * 1.6, [x, rz] = railAt(i), top = rz + 1.1 + (1 - q.on) * 0.6; P.part('sleeve', 'metal', 'brass', { x, y: f, z: rz });
-      beam(P, 'arm', 'metal', 'steel', [x, f, rz], [x, f, top]); beam(P, 'arm', 'metal', 'steel', [x, f, top], [across(i, f), f, z + 0.3]); P.part('cap', 'rubber', 'red', { x: across(i, f), y: f, z: z + 0.1 });
+      const f = fretAt(Math.max(1, q.fret)) + 0.8, z = over(f) + 0.35 + (1 - q.on) * 1.6, [x, rz] = railAt(i), top = rz + 1.1 + (1 - q.on) * 0.6; P.part('sleeve', 'brass', null, { x, y: f, z: rz });
+      beam(P, 'arm', 'springSteel', null, [x, f, rz], [x, f, top]); beam(P, 'arm', 'springSteel', null, [x, f, top], [across(i, f), f, z + 0.3]); P.part('cap', 'rubber', 'red', { x: across(i, f), y: f, z: z + 0.1 });
     }
-    P.in({ y: y0 - RAIL, z: FRONT + 5.4 }, () => { P.part('rail', 'wood', 'beech'); P.part('feet', 'felt', [0.14, 0.13, 0.13]); P.part('knob', 'rubber', 'blue', { x: 9.4 }); });
+    P.in({ y: y0 - RAIL, z: FRONT + 5.4 }, () => { P.part('rail', 'beech'); P.part('feet', 'felt', [0.14, 0.13, 0.13]); P.part('knob', 'rubber', 'blue', { x: 9.4 }); });
     { const how = at ? { y: capoAt(t), z: over(NUT) - 0.4 } : { y: OFF[1], z: OFF[2], tip: PI }; P.part('capo', 'rubber', 'black', how); P.part('lever', 'rubber', 'blue', how); }
-    for (const s of screws) { const how = { x: (across(s.gap, s.y) + across(s.gap + 1, s.y)) / 2, y: s.y, z: over(s.y) + 0.3, size: 0.7 + s.much / 9 }; P.part('screw', 'metal', 'steel', how); P.part('head', 'enamel', 'blue', how); }
+    for (const s of screws) { const how = { x: (across(s.gap, s.y) + across(s.gap + 1, s.y)) / 2, y: s.y, z: over(s.y) + 0.3, size: 0.7 + s.much / 9 }; P.part('screw', 'springSteel', null, how); P.part('head', 'enamel', 'blue', how); }
     for (let i = 0; told && i < 3; ++i) { const c = Math.floor(t.told[i] / 1024) % 256, h = c % 128; if (!h) continue; const y = Math.max(LOW + 3, Math.min(LOW + TALL - 13, h - 5)); P.part('crack', 'flat', 'black', { x: (c > 127 ? 1 : -1) * Math.max(6.5, wide((y + 5 - LOW) / TALL) * 0.66), y, z: FRONT + 0.2 }); }
     let bricks = 0; for (const [what, much, where] of t.lies) {
       if (what === 'cloth') { const p = lies(where / 100); const how = { y: p[1], z: p[2] - 0.45, size: [1, Math.max(0.5, much / 10), 0.8] }; P.part('cloth', 'felt', 'grey', how); P.part('tag', 'felt', 'blue', { ...how, size: [1, 1, 1] }); }
@@ -119,6 +119,7 @@ S88TableLook('guitar', {
     P.light(0, HOLE, 18, 30, 'sound', told ? Math.min(0.18, sum * 0.2) : 0);
   },
   /** what a hand can take hold of: the plucking rail, the capo, the pegs, the box, and what lies on it */
+  parts: () => [{ part: 'STRINGS', at: [0, BRIDGE + 22, over(BRIDGE + 22)], r: 60 }],
   grips(t) {
     const list = [{ dial: 'PLACE', at: [9.4, standsAt(t) - RAIL, FRONT + 5.4], by: [0, 24.7, 0] }, { dial: 'CAPO', tap: true, at: capo(t) ? [4.5, capoAt(t) - 1.1, FRONT + 1] : [OFF[0] - 4.5, OFF[1] + 1.1, OFF[2] + 1] }, { part: 0, along: 0.2, at: [-11, LOW + 11, FRONT], r: 30 }];
     PEGS.forEach((dial, i) => list.push({ dial, at: peg(i), by: [0, 14, 0], r: 18 }));

@@ -10,7 +10,7 @@ const cage = (turns, pins) => { const u = (turns + EARLY) * pins, i = Math.floor
 /** how high the nose is over the ring: up the next peg's ramp, and off its cliff */
 const nose = t => { const n = t.rim.steps, at = t.rim.at, back = t.rim.pace < -0.01; let up = 0; for (const [step, high] of t.pins) { if (step >= n) continue; const h = rise(high), to = (((back ? at - step : step - at) % n) + n) % n; if (to < RAMP) up = Math.max(up, to > CLIFF ? h * (RAMP - to) / (RAMP - CLIFF) : h * (1 - ((CLIFF - to) / CLIFF) ** 2)); } return up; };
 const long = (t, k) => { const d = t.v(BARS[k]) - 1, note = 12 * (t.v('OCTAVE') + 1) + SCALE[d % 7] + 12 * Math.floor(d / 7); return Math.max(14, Math.min(44, 22 * Math.pow(2, (72 - note) / 24))); };
-const STUFF = [['wood', [0.17, 0.045, 0.028]], ['metal', [0.74, 0.75, 0.77]], ['metal', 'steel']];
+const STUFF = [['walnut', [0.17, 0.045, 0.028]], ['metal', [0.74, 0.75, 0.77]], ['metal', 'steel']];
 S88TableLook('geneva', {
   ring: r => [ring(r), TOP], ends: { out: [[20, 2.2, 0]], wheel: [0, 11, 0, 1.6] },
   shapes(K) {
@@ -42,21 +42,21 @@ S88TableLook('geneva', {
   },
   draw(P, t) {
     const { steps: n, r, arm, sign, at, teeth } = t.rim, plate = sign * at * T / n, pins = t.v('PINS'), on = t.v('HAMMER') > 0, wide = Math.min(1, (r - 0.1) / 3.4), hit = t.told.length > 5 ? t.eased(2) : 0, last = t.told[5] || 0;
-    P.part('foot', 'wood', 'walnut', { size: [wide, 1, wide] }); P.part('spindle', 'metal', 'steel');
-    P.part('gear' + n, 'metal', 'brass', { turn: teeth + plate }); P.part('ring' + n, 'wood', 'beech', { turn: plate }); P.part('hole' + n, 'flat', [0.035, 0.022, 0.014], { turn: plate, glow: 1 }); P.part('beat' + n, 'metal', 'brass', { turn: plate });
+    P.part('foot', 'walnut', null, { size: [wide, 1, wide] }); P.part('spindle', 'springSteel');
+    P.part('gear' + n, 'brass', null, { turn: teeth + plate }); P.part('ring' + n, 'beech', null, { turn: plate }); P.part('hole' + n, 'flat', [0.035, 0.022, 0.014], { turn: plate, glow: 1 }); P.part('beat' + n, 'brass', null, { turn: plate });
     for (const [step, high] of t.pins) if (step < n) { const a = plate - sign * step * T / n, p = ring(r); P.part(sign > 0 ? 'pegA' : 'pegB', 'metal', 'blue', { x: Math.cos(a) * p, y: TOP, z: Math.sin(a) * p, turn: a, size: [1, rise(high), Math.min(1, p / 2.6)] }); }
     const stands = cage(at / n, pins), round = -(stands - 0.5) * T / 6, theta = (at / n + EARLY) * T, face = stands - Math.floor(stands) - 0.5;
     P.in({ x: arm }, () => {
-      P.part('stand', 'wood', 'walnut'); P.part('hinge', 'metal', 'brass', { x: HINGE });
+      P.part('stand', 'walnut'); P.part('hinge', 'brass', null, { x: HINGE });
       P.in({ x: CAGE, y: AXLE, tip: round }, () => {
-        P.part('drum', 'wood', 'beech'); P.part('axle', 'metal', 'steel'); P.part('star', 'metal', 'brass', { z: STAR });
+        P.part('drum', 'beech'); P.part('axle', 'springSteel'); P.part('star', 'brass', null, { z: STAR });
         const [stuff, colour] = STUFF[t.v('MADE')] || STUFF[0];
         for (let k = 0; k < 6; ++k) { const l = long(t, k); P.in({ tip: k * T / 6 }, () => {
           P.part('bar', stuff, colour, { y: FLAT - 0.05, size: [1, 1, l], how: [k === last ? Math.min(1, hit) : 0] });
-          for (const s of [-1, 1]) P.part('post', 'rubber', 'black', { y: 6.4, z: s * Math.min(13.2, 0.276 * l) });
+          for (const s of [-1, 1]) P.part('post', 'rubber', null, { y: 6.4, z: s * Math.min(13.2, 0.276 * l) });
         }); }
       });
-      P.part(pins > 1 ? 'crank2' : 'crank1', 'metal', 'steel', { x: CRANK, y: AXLE, z: STAR + 0.1, tip: theta });
+      P.part(pins > 1 ? 'crank2' : 'crank1', 'springSteel', null, { x: CRANK, y: AXLE, z: STAR + 0.1, tip: theta });
     });
     // the cord, which turns a quarter on its way
     const tie = (a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], flat = Math.hypot(d[0], d[2]), l = Math.hypot(flat, d[1]); P.in({ x: a[0], y: a[1], z: a[2], turn: Math.atan2(d[2], d[0]) }, () => P.part('cord', 'cord', 'white', { tip: Math.atan2(d[1], flat) - Math.PI / 2, size: [1, l, 1] })); };
@@ -64,8 +64,8 @@ S88TableLook('geneva', {
     // the hammer: hinged beyond the cage. Its nose stands on the ring on a long rod, and that holds its head a little off the bar. A corner of the cage lifts it by
     const nx = ring(r), far = arm + HINGE - nx, corner = FLAT * (1 / Math.cos(face * T / 6) - 1), up = Math.max(on ? nose(t) : 3, corner * 1.5) - (t.still ? 0 : Math.min(0.5, hit * 0.9)) * (Math.abs(face) < 0.02 ? 1 : 0), a = Math.asin(Math.min(0.5, (LIES - PIVOT + up + 1.3) / far));
     P.in({ x: arm + HINGE, y: PIVOT, tip: -a }, () => {
-      P.part('arm', 'wood', 'beech', { x: -far / 2, size: [far + 1.2, 1, 1] }); P.part('rod', 'metal', 'steel', { x: -far, y: TOP - PIVOT + 0.6, size: [1, PIVOT - TOP - 0.6, 1] }); P.part('tip', 'metal', 'steel', { x: -far, y: TOP - PIVOT });
-      P.part('head', 'felt', [0.36, 0.05, 0.035], { x: CAGE - HINGE, y: AXLE + FLAT + 0.42 + 0.55 - PIVOT });
+      P.part('arm', 'beech', null, { x: -far / 2, size: [far + 1.2, 1, 1] }); P.part('rod', 'springSteel', null, { x: -far, y: TOP - PIVOT + 0.6, size: [1, PIVOT - TOP - 0.6, 1] }); P.part('tip', 'springSteel', null, { x: -far, y: TOP - PIVOT });
+      P.part('head', 'damperFelt', [0.36, 0.05, 0.035], { x: CAGE - HINGE, y: AXLE + FLAT + 0.42 + 0.55 - PIVOT });
     });
     P.light(arm + CAGE, AXLE + FLAT + 2, 0, 13, 'sound', t.loud * 0.42);
   },

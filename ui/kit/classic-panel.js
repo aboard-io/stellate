@@ -111,9 +111,11 @@ const ledOf = bpm => digits(String(Math.round(bpm * 10)).padStart(4, ' '), i => 
 // same patches as the Preset list has, put on the track by the rack page
 const at8 = (q, id) => { const i = q.list.indexOf(id), per = q.per || 8; return { i, per, banks: Math.floor(q.list.length / per), bank: i < 0 ? 0 : Math.floor(i / per) }; }; // (PER: how many to a bank, where it is not eight)
 /** the programs of a panel that is laid out (ui/kit/classic-lay.js): at a desk as many keys as a bank has, and on a phone the one before, its name, and the next */
+/** a program's title without the name of the instrument OF, which the page says already */
+const ownName = (title, of) => { const t = String(title || '').toUpperCase(), n = String(of || '').toUpperCase(); return n && (t === n || t.startsWith(n + ' ')) ? t.slice(n.length + 1) : t; };
 function laid(q, o) {
   const { i, bank, per, banks } = at8(q, o.rack), n = q.list.length, skin = { h: q.h, cap: q.cap, ink: q.ink, lit: q.lit, onInk: q.onInk }, now = i < 0 ? '' : String(bank + 1) + (i % per + 1);
-  if (q.form === 'phone') { const go = (by, x, d) => { const id = q.list[((i < 0 ? (by > 0 ? -1 : 0) : i) + by + n) % n]; return key({ ...skin, x, y: q.y, w: 52, name: (by < 0 ? 'The program before: ' : 'The next program: ') + o.title(id), attr: `data-cl-program="${id}"`, d }); }, t = String(o.title(o.rack) || '').toUpperCase(), wide = PT().wide(t, 10.2, 0.08); return go(-1, q.x, 'M29,14l-8,8l8,8') + kit.ink(word((now ? now + '  ' : '') + t, q.x + q.w / 2, q.y + 27, { size: 10.2 * Math.min(1, (q.w - 140) / (wide + 26)), track: 0.08 })) + go(1, q.x + q.w - 52, 'M23,14l8,8l-8,8'); }
+  if (q.form === 'phone') { const go = (by, x, d) => { const id = q.list[((i < 0 ? (by > 0 ? -1 : 0) : i) + by + n) % n]; return key({ ...skin, x, y: q.y, w: 52, name: (by < 0 ? 'The program before: ' : 'The next program: ') + o.title(id), attr: `data-cl-program="${id}"`, d }); }, t = ownName(o.title(o.rack), q.of), wide = PT().wide(t, 10.2, 0.08); return go(-1, q.x, 'M29,14l-8,8l8,8') + kit.ink(word([now, t].filter(Boolean).join('  '), q.x + q.w / 2, q.y + 27, { size: 10.2 * Math.min(1, (q.w - 140) / (wide + 26)), track: 0.08 })) + go(1, q.x + q.w - 52, 'M23,14l8,8l-8,8'); }
   return `<div class="cl-led" role="img" aria-label="${i < 0 ? 'No program' : 'Program ' + now}" style="left:${q.x}px;top:${q.y}px;width:52px;height:${q.h}px"><svg viewBox="-9 -6 45 31" aria-hidden="true">${digits(i < 0 ? '  ' : now)}</svg></div>`
     + key({ ...skin, x: q.x + 62, y: q.y, w: 74, t: 'BANK ' + (bank + 1), type: 9.4, name: 'Bank ' + (bank + 1) + ' of ' + banks + ': the next', attr: 'data-cl-program="bank"' })
     + Array.from({ length: per }, (_, k) => { const id = q.list[bank * per + k]; return key({ ...skin, x: q.x + 146 + 40 * k, y: q.y, w: 36, t: String(k + 1), type: 10.2, on: id === o.rack, name: 'Program ' + (bank + 1) + (k + 1) + ': ' + o.title(id), attr: `data-cl-program="${id}"` }); }).join('');
@@ -185,5 +187,5 @@ function one(box, face, track, hand) {
 }
 /** every wheel under a finger let go: the page is being left */
 const letGo = () => { for (const up of [...held]) up(); };
-root.S88Classics = { letGo, read, define, lazy, html, bind, defs, kit };
+root.S88Classics = { ownName, letGo, read, define, lazy, html, bind, defs, kit };
 })(typeof window !== 'undefined' ? window : globalThis);

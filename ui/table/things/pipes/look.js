@@ -31,8 +31,8 @@ S88TableLook('pipes', {
   },
   draw(P, t) {
     const told = t.told.length > 11, lean = told ? t.told[10] : 0, wet = told ? t.told[11] : 0, what = t.v('SCREEN');
-    P.part('base', 'wood', 'walnut'); P.part('post', 'metal', 'brass'); P.part('burners', 'metal', 'steel'); if (long(t, 3) > 61) P.part('high', 'metal', 'brass'); P.part('tap', 'enamel', 'blue', { x: 10.3, y: 1.6, turn: -t.at('HEAT') / 100 * 4.4 });
-    P.in({ turn: told ? t.goes(8, 9) * T : 0 }, () => { P.part('spindle', 'metal', 'steel'); if (what) P.part(['', 'one', 'two', 'shutter'][what], 'metal', 'copper'); });
+    P.part('base', 'walnut'); P.part('post', 'brass'); P.part('burners', 'springSteel'); if (long(t, 3) > 61) P.part('high', 'brass'); P.part('tap', 'enamel', 'blue', { x: 10.3, y: 1.6, turn: -t.at('HEAT') / 100 * 4.4 });
+    P.in({ turn: told ? t.goes(8, 9) * T : 0 }, () => { P.part('spindle', 'springSteel'); if (what) P.part(['', 'one', 'two', 'shutter'][what], 'metal', 'copper'); });
     for (let k = 0; k < 4; ++k) {
       const a = (k + 0.5) / 4 * T, x = Math.cos(a) * RING, z = Math.sin(a) * RING, l = long(t, k), hot = told ? t.eased(k) : 0, burns = t.v('KEYS') ? Math.max(0.12, hot) : t.at('HEAT') / 100 * t.at(FLAMES[k]) / 100, high = (0.6 + 3.6 * burns) * (1 - Math.min(1, wet * 1.4)) * (1 - 0.5 * lean);
       if (burns > 0.02 && high > 0.7) P.in({ x, y: 11.3, z, tip: t.still ? 0 : lean * 0.8 * Math.sin(t.secs * 11 + k) }, () => { P.part('flame', 'lamp', [0.50, 0.56, 0.86], { size: [1, high, 1], glow: 1.1 }); });

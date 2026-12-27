@@ -50,6 +50,7 @@ thing trombone v1
   takes dent "Dent" 5 95 "%" "How much of the tube is pressed shut."
   takes marble "Marbles" 1 40 "" "Glass, and nearly as wide as the tube."
   takes rag "Rag" 1 30 "cm" "Stuffed up the tube, so far."
+  made BELL "Bell" 1 brass maple copper
   control BREATH "Breath" linear 0 100 "%" "How hard it is blown."
   control LIPS "Lips" linear 0 100 "%" "How tight the lips are. At the ends the note falls to its neighbour."
   control SLIDE "Slide" linear 0 6.02 "semitones" "In, the player moves it. Pulled out, it stays where your hand has it."

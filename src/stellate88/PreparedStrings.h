@@ -14,6 +14,14 @@
 //   where it lies   the partials' own shapes there: over a node it does not touch that partial at all
 //   two on a string solved one after the other: no wave gets from one to the next within a sample
 // A partial above the last one kept (12 kHz) still gives way under a force: as one spring more.
+//
+// THE ACTION. Every way to a string meets its damper as it is by then: a hammer, a hand, a mallet and a loose end alike.
+//   a key       goes down at once under a blow, and in a quarter of a second under a finger that wants no sound; its damper leaves the
+//               string half way down
+//   a damper    is up by its key, by the pedal, by the middle one's rod, by what lies on the strings under it, or because it is gone.
+//               It comes down over as long as the grand's own does (docs/PIANO.md, 9.12): a quarter of a second in the bass. A
+//               string there that begins to swing wide throws it, and it settles again
+//   the pedal   goes a little way before the dampers move, and has them clear before it is all the way down. Between, the felt brushes
 #pragma once
 #include "Piano.h"
 #include "PreparedRuin.h"
@@ -42,7 +50,11 @@ public:
     // what lies on it. What stays where it was goes on moving
     void lay(const Laid* list, int n);
 
+    static constexpr float SILENT = 0.04f;     // under this (a velocity of 5) the hammer falls back short of the string: the key only goes down
     void strike(int key, float speed, float stays = 0); // 0..1, how hard a key is played. stays: something hit it, and it is down for so many seconds
+    void press(int key, float seconds);        // a key put down without a sound, and held so long
+    void dampers(int key, float from, float to); // which part of its string a damper covers, as shares of its length
+    void slack(float how) { loose = how; }     // it hangs out of square: so much of every damper's weight is off its string
     // which keys are held (a bit each, by note), how far the pedal is down, and whether the middle one is: it keeps up the dampers that were up as it went down
     void keys(const uint32_t* down, float pedal, bool keeps = false);
     // a hammer that is not the piano's: a ball of so many grams falling at so many metres a second
@@ -51,6 +63,8 @@ public:
     // the hand
     void pluck(int key, float at, float how);
     void finger(int which, int key, float at, float press); // press 0 takes it away. It may move along
+    // what the hammers are covered with, where it is not felt: how many times as hard, force goes as the dent to which power, and how much of a blow it keeps
+    struct Cover { double hard = 1, power = 0, keeps = 1; } cover;
     void action(float hard, float over) { felt = hard; shift = over; } // the hammers' felt, 0..1, 0.5 as built; and how far the soft pedal has moved them over, to the right: off the left string of each three
 
     void shake(float how);                     // a blow on the case: what lies loose jumps
@@ -58,6 +72,7 @@ public:
     // iron: on the plate, which gives the board little
     void thump(float push, bool iron = false);
 
+    static constexpr float LEADS = 9;                // newtons on the bridge from a sound of 1 that is led to it
     void play(float* L, float* R, int n, const float* in = nullptr); // adds to them. in: a sound that shakes the bridge
     bool quiet() const { return awake == 0 && ring <= 0; }
 
@@ -65,7 +80,8 @@ public:
     float level(int key) const;                // about how far the strings of a key swing, 0..1
     bool down(int key) const { return key >= LOW && key < LOW + KEYS && k[key - LOW].held; }
     bool blow(int key) const { return key >= LOW && key < LOW + KEYS && k[key - LOW].blow; } // changes with every blow of its hammer
-    float lifted(int key) const;               // its damper: 0 on the strings, 1 clear of them
+    float lifted(int key) const;               // its damper: 0 on the strings, 1 as high as it goes
+    float depth(int key) const { return key >= LOW && key < LOW + KEYS ? k[key - LOW].depth : 0.f; } // its key: 0 up, 1 down
     float height(int object) const;            // cm an object stands over where it rests
     Ruin ruin;                                 // what is wrong with it: PreparedRuin.h
     size_t bytes() const { return mem.size() * sizeof(float) + sizeof *this; }
@@ -89,12 +105,14 @@ private:
         float phB = 0, phA1 = 0, phA2 = 0, px1 = 0, px2 = 0, py1 = 0, py2 = 0, phantom = 0; // the tension's own partials
         float bloom = 0, bloomFall = 0, bloomNow = 0;
         float f = 0, panL = 0, panR = 0, see = 0;
-        float damp = 1, dampStep = 0;          // how firmly the felt sits
+        float damp = 1, fall = 0;              // how firmly the felt sits, and how much firmer in 16 samples while it settles
+        float depth = 0, lift = 0, under = 1, weight = 1; // how far down its key is, how high its damper stands, and how much of the felt the pedal leaves on it
+        float from = 0.1f, to = 0.14f, prop = 0; // where its damper lies, and how much of that is held off the string by what lies there
+        float buzz = 0, bEnv = 0, b1x = 0, b1y = 0, b2x = 0, b2y = 0; // the string against the felt while it settles
         int ports = 0;                         // how many things touch it
         bool on = false, held = false, caught = false, open = false, blow = false; // open: it has no damper
         int stays = 0;                         // samples that a blow holds the key down
-        int after = 0;                         // samples until the felt lands
-        float ref = 0;                         // how much moves after a middling blow
+        float ref = 0, mid = 0;                // how much moves after its last blow, and after a middling one
         double mf = 1;
     };
     struct Port { int key = 0, s = 0; float chi = 0, rest = 0, arm = 0, y = 0, was = 0, F = 0; float* phi = nullptr; };
@@ -106,6 +124,7 @@ private:
         double g[MOST_PORTS][MOST_PORTS];      // (wedged: from what the strings would do to the forces, solved beforehand)
         double nut = 0, nutV = 0;              // the loose nut on a screw
         float x = 0;                           // where along the string
+        double load = 0;                       // newtons: a damper that has come down on it
     };
     struct Hammer { int key = -1; const float* phi = nullptr; float at = 0; bool own = false; double hit[STRINGS] = {}, kg = 0, y = 0, v = 0, K = 0, p = 2, mu = 0, c = 0, chi = 0, rest = 0, F = 0; int age = 0, last = -1; };
     struct Pluck { int key = -1, s = 0, wait = 0, t = 0, rise = 0, fall = 0; float force = 0, chi = 0, rest = 0; };
@@ -125,6 +144,10 @@ private:
     void solve(Part& p);
     void meet(Hammer& h);
     void control();                            // every 16 samples
+    float feet();                              // what the pedal's own works say, a sample
+    float swings(const String& q) const;       // how much moves now
+    void weigh();                              // once: what a middling blow leaves on each key
+    void props(int key);
     void put(const Laid& o, int object);
     void settle(Part& p);
     Part* spare();
@@ -143,7 +166,9 @@ private:
     int next = 0, pull = 0;                    // (whose turn it is, where all are as busy)
     Pluck pl[PLUCKS];
     Finger fin[FINGERS];
-    float pedal = 0, felt = 0.5f, shift = 0, all = 0, heard = 0;
+    float pedal = 0, pedalWas = -1, loose = 0, felt = 0.5f, shift = 0, all = 0, heard = 0;
+    float rush = 0, land = 0, rushFall = 0, landFall = 0, nA1 = 0, nA2 = 0, n1 = 0, n2 = 0, n3 = 0, nR = 0, tA1 = 0, tA2 = 0, tG = 0, tY1 = 0, tY2 = 0, buzzHp = 0, buzzFall = 0, brush = 0;
+    uint32_t seed = 1;
     float pushed = 0, pushFall = 0;            // a blow on the board, as the bridges carry it to the strings
     uint32_t held[4] = {};
     bool keeping = false;

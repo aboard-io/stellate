@@ -1,9 +1,15 @@
 // WHAT THINGS ARE MADE OF, in the Tape Table's room and on the Table (docs/TABLE.md, "How it is drawn"): one shader's worth of
 // materials, and the small picture of the room that shines in them. WebGL 2, no library, no picture downloaded.
 //
+// Two sorts. The real ones, spruce, castIron, hammerFelt and so on, stand in one table that the engine reads as well
+// (ui/table/materials.json, docs/MATERIALS.md): their numbers begin at FIRST, the vertex shader looks up what is seen of them, and stuff()
+// draws them, one way for each kind of thing: wood, ply, cast, metal, wound, felt, yarn, leather, cork, plain, skin, paper. The others
+// are the older names, each drawn by made() with the colour it is given. What is too fine for the picture is not worked out.
+//
 //   S88TapeMaterials.NUMBER            { wood: 20, ... }: the number a part is given. Under 20 are the tape's own (ui/tape-room.js)
 //   S88TapeMaterials.CLEAR             the numbers of what is seen through, drawn last
-//   S88TapeMaterials.MOVED             GLSL for the vertex shader: vec3 moved(p, n), a skin pushed out in the shape it swings in
+//   S88TapeMaterials.MOVED             GLSL for the vertex shader: vec3 moved(p, n, ...), a skin pushed out in the shape it swings in; stuffOf(mat)
+//                                      and laid(...), what a real material is like and how its grain lies on the part
 //   S88TapeMaterials.MADE              GLSL for the fragment shader, after S88TapeStudio.LIT: vec4 made(mat, ...), lit and ready
 //   S88TapeMaterials.picture(gl, program, LIT) -> { take(light, key), bind(pr, unit) }  the room as a thing that shines shows it:
 //                                      six small faces, softer and softer for what is rough; taken again when the room changes
@@ -18,13 +24,28 @@
 (function (root) {
 'use strict';
 const NUMBER = { wood: 20, enamel: 21, rubber: 22, paper: 23, metal: 24, blur: 25, cord: 26, skin: 27, water: 28, string: 29, glass: 30, felt: 31, tin: 32, oxide: 33 };
+const REAL = root.S88TableMaterials, FIRST = REAL.FIRST, KIND = Object.fromEntries(REAL.KINDS.map((k, i) => [k, i]));
 const CLEAR = [13, 18, 19, NUMBER.blur, NUMBER.water, NUMBER.string, NUMBER.glass];
 
+const f1 = v => (Number.isInteger(v) ? v + '.' : String(v)), table = i => `const vec4 M${i}[${REAL.DRAWN.length}] = vec4[${REAL.DRAWN.length}](${REAL.DRAWN.map(m => `vec4(${m[i].map(f1).join(', ')})`).join(', ')});`;
 const MOVED = `
+${[0, 1, 2, 3].map(table).join('\n')}
+flat out vec4 m0, m1, m2, m3; // (tools/materials.mjs, drawn(), says which number is which)
+void stuffOf(int mat) { int i = mat - ${FIRST}; m0 = M0[i]; m1 = M1[i]; m2 = M2[i]; m3 = M3[i]; }
+/** where a corner is in its material, cm: x the way it grew or was drawn, y across, z through; .w how much its face is a cut end (-1..1),
+ *  for metal how far along what turned it. Gives which way the grain runs there */
+vec3 laid(vec3 p, vec3 n, vec3 grain, vec2 uv, out vec4 o) {
+  int k = int(m0.x + .5); vec3 real = p * PART.size, N = normalize(n / PART.size), b = board(real), e = board(N), how = PART.how; o = vec4(b, e.x);
+  if (k <= ${KIND.ply}) {
+    if (how.z > 1.5) { float r = length(real.xz); o = vec4(uv.x * 6.2832 * r, real.y, r, 0.); return PART.turn * grain; }
+    if (how.z > .5) { o = vec4(uv * how.xy, 0., 0.); return PART.turn * grain; }
+    vec2 d = vec2(cos(how.x), sin(how.x)); o = vec4(dot(b.xy, d), dot(b.xy, vec2(-d.y, d.x)), b.z, dot(e.xy, d)); return PART.turn * (unboard(d) / PART.size); }
+  if (k == ${KIND.metal}) { vec3 g = normalize(grain * PART.size + 1e-6); o.w = abs(g[PART.axis]) > .7 ? b.y + b.z * 1.3 : length(real.xz) + real.y; }
+  return PART.turn * grain; }
 /** the shape a round skin swings in: a hill, level in the middle and still at the rim */
 float hill(float x) { x = min(abs(x), 1.) * 2.405; float q = x * x; return 1. - q / 4. + q * q / 64. - q * q * q / 2304.; }
-vec3 moved(vec3 p, vec3 n, int mat, vec3 how) {
-  if (mat != ${NUMBER.skin} || how.x == 0.) return p;
+vec3 moved(vec3 p, vec3 n, bool skin, vec3 how) {
+  if (!skin || how.x == 0.) return p;
   if (how.z < 1.5) return p + vec3(0., how.x * hill(length(p.xz) / how.y), 0.);
   return p + n * how.x * (.5 + .5 * cos(3.14159 + p.z / how.y * 6.28318)); }
 `;
@@ -104,6 +125,59 @@ vec4 made(int mat, vec3 at, vec3 n, vec3 g, vec3 v, vec3 o, vec2 q, vec3 col, fl
     float r = length(o.xz), front = how.x * 24., away = r - front, ring = how.y * sin(away * 3.2) * exp(-away * away * .12) * exp(-how.x * 2.2); n = normalize(n + vec3(o.x, 0., o.z) / max(r, .01) * ring * .7); edge = 1. - abs(dot(n, v));
     float f = .02 + .98 * pow(edge, 5.); vec3 L = normalize(sun - at), c = around(at, reflect(-v, n), .01) * f + col * lying(at, n) * .3 + sunny(at) * sh * lobe(n, g, normalize(L + v), .08, 0.) * .06; return vec4(tone(c), clamp(.34 + f + .3 * abs(ring), 0., 1.)); }
   return vec4(tone(shine(s, at, n, g, v, sh, close)), s.a); }
+
+flat in vec4 m0, m1, m2, m3;
+/** little strokes in rows, as many to one: rays and pores. 0..1 */
+float strokes(vec2 p, float most) { vec2 i = floor(p), f = fract(p) - .5; float h = h1(i); f += (vec2(h1(i + 31.7), h1(i + 71.3)) - .5) * .46; return h < most ? smoothstep(.46, .22, length(f * vec2(1., 1.5))) : 0.; }
+/** a part of a real material, lit. o: where it is in the material (laid()) */
+vec4 stuff(vec3 at, vec3 n, vec3 g, vec3 v, vec4 o, vec2 q, vec3 col, float glow, vec3 how, float seed, float sh, float close) {
+  if (eye.y < 0.) return vec4(tone(light(at, n, v, col, .5, m0.w * .8, sh)), 1.); // (upside down, under the floor's shine: plainly)
+  int k = int(m0.x + .5); vec3 dark = m1.rgb; float grain = m1.w, mark = m3.x, bump = m3.w, px = wide(at) / max(abs(dot(n, v)), .25);
+  Stuff s = Stuff(col, m0.y, m0.w, m0.z, m2.x, m2.y, (col + .06) * m2.w, pow(col, vec3(.8)) * m2.z, vec3(0.), 1.);
+  if (k == ${KIND.wood}) { // cut quarter: the heart lies far out to the side, so the rings are lines on the broad face and arcs on a cut end
+    float cut = smoothstep(.55, .8, abs(o.w)), strip = floor(o.y / 9.6 + .5), own = h1(vec2(strip + 3., seed)), rays = floor(m3.y + .05) / 9., flecks = fract(m3.y + .05) / .9; // (a broad board is glued of strips)
+    float r = length(vec2(o.y - strip * 9.6 + 17. + 6. * own, o.z + (own - .5) * 7.)) + (ns(vec2(o.x * .032 + own * 9., seed)) - .5) * .55, f = r / grain, year = floor(f), fw = fwidth(r) / grain, fine = clamp(1.5 - 1.8 * fw, 0., 1.), broad = ns(vec2(r * .85, seed + own * 7.));
+    f -= year; float late = mix(.36, smoothstep(.20, .93, f) * smoothstep(1., .94, f) * (.55 + .9 * h1(vec2(year, seed))), fine), ink = m3.z > .4 ? smoothstep(.42, .70, ns(vec2(r * 2.1 + own, o.x * .035 + seed))) : 0.;
+    s.base = col * mix(vec3(1.), dark, clamp(mark * mix(late, ink, .6 * step(.4, m3.z)), 0., 1.)) * (.88 + .24 * broad) * (.93 + .14 * own);
+    s.rough += .10 * late * mark;
+    if (px < .045) { // what one sees from near: fibres, rays, pores
+      float near = smoothstep(.045, .02, px); vec2 along_ = vec2(o.x, o.y + o.z * 1.31);
+      s.base *= 1. + (ns(along_ * vec2(1.1, 27.)) - .5) * .24 * near * (1. - cut);
+      if (flecks > .05) s.base *= mix(vec3(1.), dark, strokes(cut > .5 ? o.yz * vec2(4., 24.) : along_ * vec2(4.2, 19.), .55) * flecks * .62 * near);
+      if (m3.z > 0.) { float p = strokes(cut > .5 ? o.yz * 21. : along_ * vec2(2.3, 24.) + 9., .42) * m3.z * near; s.base *= mix(vec3(1.), dark * .8, p * .8); s.coat *= 1. - p * .6; }
+    }
+    if (rays * (1. - cut) > .02) n = normalize(n + g * (ns(vec2(o.x * 1.7 + own * 5., r * .42)) - .5) * mix(.05, .24, smoothstep(.15, .03, px)) * rays * (1. - cut)); // the silk of it: rays lie across, and throw the light another way
+    s.base *= 1. - .40 * cut; s.rough = mix(s.rough, .8, cut); s.coat *= 1. - .6 * cut; }
+  else if (k == ${KIND.ply}) { // sheets crosswise, seen where it is cut
+    float f = o.z / grain + .31, layer = floor(f), fw = fwidth(f), fine = clamp(1.4 - 1.6 * fw, 0., 1.), odd = mix(.5, mod(layer, 2.), fine), glue = smoothstep(.40, .47, abs(f - layer - .5)) * fine; vec2 w = mod(layer, 2.) < .5 ? o.xy : o.yx;
+    float wave = ns(vec2(w.x * .025 + seed, w.y * .45)), line = ns(vec2(w.x * .09, w.y * 3.1 + wave * 9.));
+    s.base = col * mix(vec3(1.), dark, clamp(odd * .55 + glue * .7 * step(fw, .9) + mark * (line * .8 + wave * .3) - .08, 0., 1.)); s.rough += .2 * odd; if (px < .04) s.base *= 1. + (ns(w * vec2(1.2, 26.)) - .5) * .18 * smoothstep(.04, .02, px); }
+  else if (k == ${KIND.cast}) { // the skin of a casting, under paint with bronze in it
+    float near = clamp(1.5 - px * 11., 0., 1.); vec3 b = vec3(0.); vec2 f = vec2(o.x + o.z * .62, o.y - o.z * .71); // (one place for all of its sides: two looks at it, not six)
+    if (near > 0.) { b.xy = vec2(ns(f * 5.1 + 3.), ns(f.yx * 5.3 + 11.)) - .5; if (px < .022) b.xy += .5 * smoothstep(.022, .012, px) * (vec2(ns(f * 17.), ns(f.yx * 16.)) - .5); b.z = (b.x - b.y) * .7; }
+    n = normalize(n + b * bump * .42 * near); float worn = ns(o.xy * .33 + o.z * .3 + seed); s.base = col * mix(vec3(1.), dark, mark * (.55 * smoothstep(.45, .85, worn) + .30 * (b.x + b.y + .5) * near));
+    if (px < .012) { float spark = h1(floor(o.xy * 55. + o.z * 31.)); s.base *= 1. + (.22 * spark * spark - .07) * smoothstep(.012, .006, px); } }
+  else if (k == ${KIND.metal} || k == ${KIND.wound}) {
+    float smear = clamp(how.x, 0., 1.), stain = ns(o.xy * .31 + o.z * .4 + seed * 3.) * .62 + ns(o.xz * 1.3 + o.y) * .38; s.base = col * mix(vec3(1.), dark, mark * smoothstep(.38, .74, stain)); s.rough += .22 * mark * stain + .35 * smear;
+    if (k == ${KIND.metal}) { float t = o.w / grain, m = clamp(1.3 - 1.3 * fwidth(t), 0., 1.) * bump; if (m > 0.) { t = (ns(vec2(t, seed)) * .6 + ns(vec2(t * .21, seed + 5.)) * .4 - .5) * m; s.base *= 1. + t * .4; n = normalize(n + cross(n, g) * t * .16); } }
+    else { // wire wound on wire: each turn is round
+      float t = o.x / grain, m = clamp(1.35 - 2.7 * fwidth(t), 0., 1.), a = fract(t) * 2. - 1.; s.base *= mix(vec3(.80), mix(vec3(1.), dark * .7, smoothstep(.55, 1., abs(a))), m); n = normalize(n + g * a * m * bump); s.rough += .14 * (1. - m); g = cross(n, g); } }
+  else if (k == ${KIND.felt}) {
+    float near = clamp(1.4 - px / grain * .45, 0., 1.), nap = mix(.5, ns(o.xy / grain + o.z / grain * .7) * .6 + ns(o.xz / grain * 2.3 + o.y * 9.) * .4, near), w = ns(o.xy * 1.2 + o.z); vec3 t = vec3(nap, ns(o.zy / grain + 5.), ns(o.xz / grain + 9.)) - .5;
+    s.base = col * mix(dark, vec3(1.), clamp(1. - mark * (1.5 - 1.7 * nap) - .18 * w, 0., 1.)); n = normalize(n + t * bump * near);
+    if (how.x > 0.) { // struck for years on the same strings: a groove for each, pressed hard and grey
+      float x = clamp(o.z / how.y + (how.z - 1.) * .5, 0., how.z - 1.), d = (x - floor(x + .5)) * how.y, g_ = how.x * smoothstep(.085, .035, abs(d)) * smoothstep(.45, .8, o.w); s.base *= mix(vec3(1.), vec3(.34, .29, .25), g_); s.sheen *= 1. - g_; } }
+  else if (k == ${KIND.yarn}) { float a = o.x * .8 + o.y * .55 + o.z * .4, b = o.y * .75 - o.x * .5 + o.z * .6, over = step(.5, ns(vec2(a, b) * 1.7)), t = mix(a, b, over) / grain, m = clamp(1.5 - 1.8 * fwidth(t), 0., 1.), w = abs(fract(t) - .5) * 2.; s.base = col * mix(vec3(1.), dark, mark * mix(.4, w * w, m)) * (.9 + .2 * ns(vec2(t * 3.1, a * 14.))); n = normalize(n + g * (fract(t) - .5) * bump * m); }
+  else if (k == ${KIND.leather} || k == ${KIND.cork}) {
+    float m = clamp(1.4 - px / grain * .8, 0., 1.), a = ns(o.xy / grain + o.z / grain), b = ns(o.yz / grain * 1.1 + o.x / grain + 7.), w = ns(o.xy * .7 + o.z);
+    if (k == ${KIND.leather}) { float crack = smoothstep(.16, .0, abs(a - .5) * abs(b - .5) * 4.) * m; s.base = col * mix(vec3(1.), dark, mark * (crack * .8 + w * .35)); n = normalize(n + (vec3(a, b, a * b) - .5) * bump * m * .7); s.rough += .2 * crack; }
+    else { float c = smoothstep(.62, .78, a) * .8 + smoothstep(.66, .8, b) * .5; s.base = col * mix(vec3(1.), dark, mark * mix(.22, c, m)) * (.9 + .2 * w); n = normalize(n + (vec3(a, b, w) - .5) * bump * m); } }
+  else if (k == ${KIND.plain}) { if (mark > 0.) { vec2 w = vec2(o.x * .30, o.y + o.z * .8) / grain; float m = clamp(1.4 - px / grain * .7, 0., 1.), t = mix(.5, ns(w + seed) * .65 + ns(w * 2.7 + 3.) * .35, m); s.base = col * mix(vec3(1.), dark, mark * smoothstep(.40, .66, t)); } s.coatRough += .3 * clamp(how.x, 0., 1.) * step(how.z, .5); }
+  else if (k == ${KIND.skin}) { // thin: the lamp comes through it. An animal's has veins and a back
+    float tight = clamp(1. - glow, 0., 1.), crease = glow > 0. ? (ns(vec2(o.x * .55, o.y * 1.3 + o.z)) - .5) * glow : 0., t = ns(o.xy / grain + seed) * .6 + ns(o.xy / grain * 3.1 + 4.) * .4, vein = grain > 1. ? smoothstep(.05, .0, abs(ns(o.xy / grain * 1.6 + 11.) - .5)) * .35 : 0.; n = normalize(n + g * crease * .8);
+    s.base = col * mix(vec3(1.), dark, mark * clamp(smoothstep(.35, .75, t) + vein, 0., 1.)); s.coat *= mix(.6, 1., tight); s.coatRough += .3 * clamp(how.z > 1.5 ? 0. : how.x, 0., 1.); s.through *= mix(vec3(1.), dark, mark * t); }
+  else if (k == ${KIND.paper}) { float m = clamp(1.4 - px / grain * .8, 0., 1.), t = mix(.5, ns(o.xy / grain * vec2(.35, 1.)), m) * .6 + ns(o.xy * 1.3 + o.z) * .4; s.base = col * mix(vec3(1.), dark, mark * t); s.through *= .8 + .4 * t; n = normalize(n + g * (t - .5) * .12 * m); }
+  return vec4(tone(shine(s, at, n, g, v, sh, close)), 1.); }
 `;
 
 // ---------------------------------------------------------------- the room as a picture
@@ -134,5 +208,5 @@ function picture(gl, program, LIT) {
     bind(to) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_CUBE_MAP, cube); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(to.u('room'), 4); },
   };
 }
-root.S88TapeMaterials = { NUMBER, CLEAR, MOVED, MADE, SEEN, picture };
+root.S88TapeMaterials = { NUMBER, FIRST, KIND, CLEAR, MOVED, MADE, SEEN, picture };
 })(window);

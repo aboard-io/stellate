@@ -28,6 +28,7 @@ namespace tabletop {
 class Guitar : public Thing {
     using D = dials::guitar;
     enum Takes { SCREW, CLOTH, HOLE, BRICK };
+    enum Made { MADE_STRINGS };
     static constexpr int STRINGS = 6, FRETS = 19, OPEN[STRINGS] = { 40, 45, 50, 55, 59, 64 }, GAPS[5] = { 2, 3, 1, 4, 0 }; // (which two strings a screw is between, by its place among them: look.js has it too)
     static constexpr float WEIGHS[STRINGS] = { 6.2f, 3.6f, 2.1f, 1.0f, 0.6f, 0.38f }, LONG = 0.65f; // grams to the metre, metres
     static constexpr Rung::Shape SHAPE[10] = { { 101, 0.14f, 1.2f, 0 }, { 192, 0.12f, 1, 1 }, { 236, 0.10f, 0.8f, 1 }, { 372, 0.08f, 0.8f, 2 }, { 415, 0.07f, 0.6f, 1 },
@@ -123,6 +124,13 @@ class Guitar : public Thing {
         for (int s = 0; s < STRINGS; ++s) {
             Deeds& d = deeds[s];
             d.air = (1 - std::min(0.94f, bricks * 0.12f)) * (1 - 0.6f * open); d.weight = 700 * bricks; d.vent = std::sqrt(1 + hole / (85 * 85) + 4 * open); // (its own is 85 mm wide)
+            d.other = {};
+            if (const int m = p.of(MADE_STRINGS); m >= 0) { // (as thick as pulls as hard at the same note, so E I / T goes as E over the weight squared. Of a wound one only the core is of it)
+                using namespace stuff;
+                const Material &a = OF[NYLON], &o = OF[m];
+                const float light = a.density / o.density, stiff = o.along / a.along * light * light, lost = o.loss / a.loss;
+                d.other.is = true; d.other.was = 1; d.other.now = s < 3 ? std::sqrt(lost) : lost; d.other.stiff = s < 3 ? std::sqrt(stiff) : stiff;
+            }
             d.spots = 0;
             for (int i = 0; i < p.laid && d.spots < Deeds::MOST; ++i) {
                 const auto& q = p.lies[i];
@@ -152,7 +160,7 @@ public:
     }
     void reset() override { for (Voice& v : voice) { v.on = v.held = false; v.heard = 0; } wood.rest(); near.rest(); splits.reset(); std::fill_n(rests, STRINGS, false); tone = 0; }
     void begin(World&) override { b = {}; }
-    void seam(World&) override {}
+    void seam(World&) override { b.ruin = {}; } // (by the next time round somebody has mended it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
@@ -203,6 +211,13 @@ public:
         float split = 0;
         snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n, split), q.n, q.when);
         if (split > 0 && !w.unheard(int(q.when))) { splits.contact(0.04f + 0.2f * split, 1.6f, 0.5f, std::min(1.f, 0.3f + split), q.n, int(q.when)); splits.rattle(0.03f + 0.06f * split, 0.7f, 2, q.n + 5u, int(q.when)); }
+        return true;
+    }
+    bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
+        if (part != PICK && part != STOPS) return false;
+        int s = 0; while (s + 1 < STRINGS && note >= OPEN[s + 1]) ++s; // (cm from the bridge, which is 23 cm up: look.js)
+        const float up = part == PICK ? 13.28f * s88m::exp2((w.put[me].dial[D::PLACE] * 0.01f - 0.5f) * 2.4f) : 65 * s88m::exp2(-float(std::clamp(note - OPEN[s], 0, FRETS)) / 12);
+        to = float(OPEN[s]); at = w.put[me].place({ (float(s) - 2.5f) * 1.1f, 5.8f, 23 + up });
         return true;
     }
     int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override { return b.ruin.pins(w.put[me], FRAME, OPEN, near, far, to, most); }

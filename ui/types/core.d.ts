@@ -255,7 +255,7 @@ interface UiState {
   page: string; track: number; pad: number; op: number; oct: number;
   // NOTES: tool 0 DRAW, 1 SELECT, 2 SUB; sel indexes into the notes; band, lline, sband: boxes and lines dragged out
   roll: {
-    editCell?: { t: number; k: number; p: number; existing?: boolean;
+    editCell?: { t: number; k: number; p: number; existing?: boolean; /** the part of the song it is in, by id */ scene?: string;
       pendingCopy?:Op; copies?:WeakMap<Op,{source:number; target:number; from:number; to:number}> };
     fold: number; chord: number; view: number; tool: number; snap: number; sel: number[]; selKey: string;
     /** the pattern a surface has in front, whatever the track plays (C.front); null: the one it plays */
@@ -660,6 +660,7 @@ interface S88PhraseApi {
   stepBy(n: number, by: number, key: number, scale: string | number[]): number;
   scaleOf(key: number | string | number[], scale?: string | number[]): number[];
   name(n: number, key?: number, scale?: string | number[]): string;
+  /** a name with its octave as a number, c4 60; null: no such name */ pitch(text: any): number | null;
   /** a fugue from a figure: a voice each, the length in steps, what it did in words */
   fugue(subject: PNote[], o?: { voices?: number, key?: number, scale?: string | number[], upto?: number }): { voices: PNote[][], len: number, plan: string[], stage: number, ends: number[] }; FUGUE_STAGES: string[];
   /** notes at random inside bounds that move over the phrase (a tendency mask) */

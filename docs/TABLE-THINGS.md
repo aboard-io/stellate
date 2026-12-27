@@ -109,6 +109,7 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | `wetted(w, grams)` | Water lands on your highest solid under a pour. Try `tabletop.pour x=0 y=0 grams=20` at the start of each round. |
 | `turned(w, rev)`, `turns()` | a belt: how fast the other end goes, and how fast you do |
 | `meets(w, body)` | something loose has reached you. `true` if you have dealt with it, else it bounces off your outline |
+| `grip(w, me, part, note, at, to)` | a machine asks where it can take hold of a part of you. See [A hold](#a-hold-what-is-pushed-pulled-or-held) |
 | `struck(w, blow)`, `spot(w, me, note, at)` | a machine has hit you, and asks where a note of yours is. See [A blow](#a-blow-what-a-machine-is-to-an-instrument) |
 | `key(w, note, how)`, `held(w, down)` | the track's notes, if yours is the chosen thing |
 | `tell(numbers)` | up to twelve numbers for your picture, some twenty times a second |
@@ -150,7 +151,7 @@ every machine there is and every machine there will be.
 | `grams`, `speed` | how hard: what is behind it, and its centimetres a second as it lands. `joules()` is the two together |
 | `sharp` | how sharp: 0 as round as a ball, 1 a blade |
 | `wide`, `lies` | how many centimetres of it touch, and at what angle on the table a blade lies (`way` straight down) |
-| `with` | with what: `FELT RUBBER WOOD BRASS STEEL`, or a `WRENCH`, which does not hit: it turns whatever pin is there by `twist` quarter turns |
+| `with` | with what: `FELT RUBBER WOOD BRASS STEEL`, or a `WRENCH`, which does not hit: it turns whatever pin is there by `twist` quarter turns. With `press` it turns nothing yet: a finger puts that key down for so many seconds, without a sound |
 | `from`, `n`, `when` | whose it is, the stroke's own number for `World::some`, and how many samples into the step |
 | `high`, `reach` | from how high it comes down (what hangs over that is not met, so an arm goes in under an open lid), and how far one along the table goes on |
 | `met` | what it met: `World::blow` fills it in before the thing gets it. `met.at` is the place on the surface at its true height, `met.normal` which way that looks, `met.solid` which of the thing's solids, `met.part`, `.which` and `.along` which string, key or leg, for a thing that says so itself |
@@ -181,6 +182,31 @@ asks what stands at `near` where one hits it for a note. `true`, and `at` is the
 3. A dial `WEAR` says how easily: 0 is never. `tabletop.mend` makes all of it new, in one press. `Put::mends` counts those presses: when it
    is not what it was, stand as you stood at the start.
 
+## A hold: what is pushed, pulled or held
+
+A slide, a bow, a finger on a string: these are not blows. A machine takes **hold** of a part of an instrument and says so again at every step for
+as long as it has it. What it leaves alone, the instrument does by itself, as under a key. When the machine is taken away, so is its hold.
+
+    enum Limb { DRUMHEAD, MOUTH, SLIDE, BOW, STOPS, PICK, WIRES };
+    struct Hold { float to, how, press; };    // where that part is, how fast it goes, and how hard it is leaned on (1 as it should)
+
+**The machine** (`Player.h` does all of this for it):
+
+- `w.offers(part, note, near, far, at, to)`: which thing near by has such a part, where one takes hold of it for that note, and how far the part is then.
+- `w.hold(slot, part, to, how, press)`: at every step.
+- `w.press(slot, note, how, when)` and `w.lift(slot, note, when)`: a note goes down or comes up on a thing at that very sample, as a track's key does.
+  The thing gets `key()`, and finds the note in `w.down`. It cannot tell a machine from a track, and need not.
+
+**The instrument** has one call to answer, and one question to ask where it moves that part itself:
+
+    bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override;   // false: I have no such part
+    if (Hold h; w.held(SLIDE, h)) b.slide = h.to;                                                 // somebody has it
+
+### A player
+
+A machine that plays an instrument note by note, and wears out: `src/stellate88/table/Player.h`, `S88Works.player` in its look, `plays()` in its test. Its first three dials are `WEAR`, `WORN` and
+`NOISE`, in that order. The six there are, and what they measure: docs/table/players.md.
+
 ### A machine
 
 `src/stellate88/table/Machine.h` has what the five of them share. `machine::Works` is asked for the next stroke from the wheel's rim, never from a
@@ -209,6 +235,12 @@ said, `t.goes(i, j)` an angle that runs on smoothly, `t.loud` how loud it is. Wi
 
 - Materials: `wood enamel rubber paper metal steel tin oxide glass felt skin water string cord dark marble lamp blur`. Colours have names too. Use them, so
   that all of it is one room's furniture.
+- What it is really made of: any name of [the table of materials](MATERIALS.md), `P.part('bell', 'brassLacquered')`, with no colour, or a colour to
+  tint it. A new thing uses these. `node tools/materials.mjs` writes the page's and the engine's copy after a change to `ui/table/materials.json`.
+- What a person may make of something else: `made BAR "Bars" 37 rosewood glass springSteel` in `thing.spl` (its name, how many there are, the
+  usual, the others). The look draws it of `t.made('BAR', which)` and says where it is in `parts(t)`: `[{ part, at, r }]`. The engine asks
+  `w.me().of(part, which)`, which is `stuff::NONE` while it is the usual, and then changes nothing: with its usual materials a thing is the same to
+  the last bit. The song's step is `tabletop.make`. Only where a person would wonder, and only what is then heard.
 - What sounds is seen in the material: `how: [a, b, c]` on a part, always from `t.told`, never from a clock. A metal smears, a
   `skin` bulges, a `string` is as wide as it swings, `water` rings. The top of `ui/tape-materials.js` says what the numbers are.
 - A gear is told `t.rim`: `at` (how far its rim has gone, in steps, smooth from frame to frame), `sign` (which way round), `teeth`

@@ -69,12 +69,12 @@ struct Pails {
 struct Brigade : Unit {
     enum { Tune, Count_, Leak, Tone, Ring, Bow, Air, Hard, Grit, Over, Breath, Hiss, Droop, Second, Place, Apart, Sway, SwayHz, Attack, Release, Touch, Volume, In_ };
     Pails a, b; Lead dc, dcB; Dice dice; Slide back, bow, second, vol, squeeze, hiss, line, pitch, tone, count, dull, place, apart;
-    double round_ = 0, w = 0, blow = 0, blown = 0, width = 100, meterIn = 0, meterOut = 0, cIn = 1, cOut = 1, dIn = 0, dOut = 0, stay = 1, left = 0, stayB = 1, sway = 0, last = 0, level = 0, quiet = 0, vel = 1, grit = 0, air = 0, breeze = 0, breezeTo = 0, breezeK = 0, side = 1, soft_ = 0, hz_ = 0, lowNoise = 0, drive = 1, slope = 1;
+    double round_ = 0, levelB = 0, pace[5] = {}, w = 0, blow = 0, blown = 0, width = 100, meterIn = 0, meterOut = 0, cIn = 1, cOut = 1, dIn = 0, dOut = 0, stay = 1, left = 0, stayB = 1, sway = 0, last = 0, level = 0, quiet = 0, vel = 1, grit = 0, air = 0, breeze = 0, breezeTo = 0, breezeK = 0, side = 1, soft_ = 0, hz_ = 0, lowNoise = 0, drive = 1, slope = 1;
     bool held = false, fresh = true;
 
     void reset() override {
-        a.reset(); b.reset(); dc.s = dcB.s = 0; dcB.set(0, TAU * 12, sr); dice.seed(11); mUp = step(.004, sr); mDown = step(.045, sr); for (Slide* q : { &back, &bow, &second, &vol, &squeeze, &hiss, &line, &pitch, &tone, &count, &dull, &place, &apart }) *q = Slide();
-        blow = 0; meterIn = meterOut = 0; cIn = cOut = 1; dIn = dOut = 0; round_ = sway = last = level = quiet = breeze = breezeTo = lowNoise = hz_ = 0; held = false; fresh = true; vel = 1;
+        a.reset(); b.reset(); dc.s = dcB.s = 0; dcB.set(0, TAU * 12, sr); dice.seed(11); { const double k[5] = { .01, .02, .003, .02, .0004 }; for (int i = 0; i < 5; ++i) pace[i] = paced(k[i], 48000, sr); } mUp = step(.004, sr); mDown = step(.045, sr); for (Slide* q : { &back, &bow, &second, &vol, &squeeze, &hiss, &line, &pitch, &tone, &count, &dull, &place, &apart }) *q = Slide();
+        blow = 0; meterIn = meterOut = 0; cIn = cOut = 1; dIn = dOut = 0; round_ = sway = last = level = levelB = quiet = breeze = breezeTo = lowNoise = hz_ = 0; held = false; fresh = true; vel = 1;
     }
     /** what one time round leaves of a sound at V radians a sample */
     double kept(double v, double k, double foot) const { const double q = 1 - k, l = a.leaves(v); return s88m::pow(l * l * stay, 1 + squeeze.to) * k / std::sqrt(1 + q * q - 2 * q * s88m::cos(v)) * v / std::sqrt(v * v + foot * foot); }
@@ -83,14 +83,16 @@ struct Brigade : Unit {
         held = true; blow = 1; quiet = 0;
     }
     void control(const Block& c) override {
-        const float* in = c.in; const bool f = fresh; fresh = false; held = c.held;
+        const float* in = c.in; const bool f = fresh; fresh = false; held = c.held; const double beat = sr / c.n; auto by = [&](double k) { return paced(k, 3000, beat); };
+        const double sing = held ? in[Bow] : 0; bow.set(sing, f); // (first: what is made good below is made good for this)
+        if (f && level < 2e-4) { a.reset(); b.reset(); } // (nothing of the last note is left in the pails, or it would come round with this one)
         pitch.set(s88m::log2(std::clamp(c.hz * s88m::exp2(in[Tune] / 12.0), 16., .11 * sr)), f); if (std::fabs(pitch.to - pitch.v) < 1e-7) pitch.v = pitch.to;
         const double hz = s88m::exp2(pitch.run(step(.00353, sr / c.n))), W = TAU * hz / sr, T = sr / hz, half = in[Over] >= .5f ? .5 : 1, touch = 1 - in[Touch] * (1 - vel); side = half < 1 ? -1 : 1; w = W; hz_ = hz;
         // how many pails, and no more than four ticks a sample: past that the clock is far above hearing, and more of them change nothing
-        count.set(in[Count_], f); int want = int(std::floor(s88m::exp2(5 + 5. * count.run(.1)) * half + .5)); tone.set(in[Tone], f); const double wants = std::min(3 * s88m::exp2(4.2 * tone.run(.1) * (.55 + .45 * touch)), .21 * sr / hz), room = std::max(2., T * half - 5.4 / (wants * W)); if (want > 4 * room) want = a.n <= 4.2 * room && a.n >= 3 * room && !f ? int(a.n) : int(3.8 * room);
-        if (f) a.n = std::clamp(want, 4, Pails::MOST); else a.count(want);
+        count.set(in[Count_], f); int want = int(std::floor(s88m::exp2(5 + 5. * count.run(by(.1))) * half + .5)); tone.set(in[Tone], f); const double wants = std::min(3 * s88m::exp2(4.2 * tone.run(by(.1)) * (.55 + .45 * touch)), .21 * sr / hz), room = std::max(2., T * half - 5.4 / (wants * W)); if (want > 4 * room) want = a.n <= 4.2 * room && a.n >= 3 * room && !f ? int(a.n) : int(3.8 * room);
+        a.count(want);
         // the filters go with the key, and only as high as the clock can carry, unless LEAK lets more of it by
-        const double carry = .5 * a.n / half * (.62 + 1.7 * in[Leak] * in[Leak]), open = std::min(wants, carry); line.set(std::max(2.6, open), f); line.run(.35);
+        const double carry = .5 * a.n / half * (.62 + 1.7 * in[Leak] * in[Leak]), open = std::min(wants, carry); line.set(std::max(2.6, open), f); line.run(by(.35));
         a.filters(line.v * W);
         const double smear = left = .02 + .2 * in[Droop], kD = 1 - s88m::exp(-TAU * std::min(8., 2.2 / s88m::pow(std::max(1e-4, double(in[Bow])), .35) * hz / sr)), away = 1 - kD, foot = .04 + .16 * in[Bow], lag = 2 * a.late(W) + s88m::atan2(away * s88m::sin(W), 1 - away * s88m::cos(W)) - s88m::atan2(foot * W, W);
         // (a ring that gives more than it gets would sing on every partial at once, each a little out. What comes round is dulled, so the note alone is given more: the rest is what the stage makes of it)
@@ -101,35 +103,35 @@ struct Brigade : Unit {
         a.clock(std::max(.2, (T * half * sharper - lag / W) / (a.n + .5 + smear))); stay = s88m::exp(-T * half / sr * (1 + 60 * in[Droop] * in[Droop]));
         // round once, and so much is left: what the filters take at the note itself is given back, the compander's share of it too
         const double squeezed = in[Breath]; squeeze.set(squeezed, f); const double ring = held ? double(in[Ring]) : std::min(double(in[Ring]), double(in[Release])), lost = std::max(kept(W, kD, foot * W), kept(2 * W, kD, foot * W)); // (no partial is given more than it brought but the first)
-        double g = s88m::exp(-6.9078 * T * half / sr / ring); const double sing = held ? in[Bow] : 0; g += (1 + .03 + .15 * sing - g) * std::min(1., 3 * sing);
+        double g = s88m::exp(-6.9078 * T * half / sr / ring); g += (1 + .03 + .15 * sing - g) * std::min(1., 3 * sing);
         { const double lean = .45 * bow.v, e = 1e-3; slope = (soft(lean + e) - soft(lean - e)) / (2 * e); } // (the stage leans over as it is bowed, and gives back less of what is small: that is made good)
-        back.set(side * std::min(12., g / std::max(.05, lost)), f); bow.set(sing, f); hiss.set(held ? s88m::pow(10, -4.6 + 3.1 * in[Hiss]) : 0, f); hissK = held ? .01 : step(.3 * in[Release], sr); vol.set(in[Volume], f);
+        back.set(side * std::min(12., g / std::max(.05, lost)), f); hiss.set(held ? s88m::pow(10, -4.6 + 3.1 * in[Hiss]) : 0, f); hissK = held ? pace[0] : step(.3 * in[Release], sr); vol.set(in[Volume], f);
         width = std::max(6., T * (1 - .86 * in[Hard] * (.4 + .6 * touch))); blown = 1 / width; grit = in[Grit];
         breezeTo = held ? .5 * double(in[Air]) * in[Air] * touch : 0; breezeK = step(held ? double(in[Attack]) : .06, sr);
         soft_ = step(1 / (TAU * std::min(9000., hz * line.v)), sr);
         // the two meters, each a little slower to fall than to rise, and alike: but the second hears what the first did a time round later
-        auto gain = [](double m, double k) { return s88m::exp(k * s88m::log(m + .01)); }; const double nI = gain(meterIn, -squeeze.v), nO = gain(meterOut, squeeze.v); dIn = (nI - cIn) / 16; dOut = (nO - cOut) / 16; if (f) { cIn = nI; cOut = nO; dIn = dOut = 0; }
+        auto gain = [](double m, double k) { return s88m::exp(k * s88m::log(m + .01)); }; const double nI = gain(meterIn, -squeeze.v), nO = gain(meterOut, squeeze.v); dIn = (nI - cIn) / c.n; dOut = (nO - cOut) / c.n; if (f) { cIn = nI; cOut = nO; dIn = dOut = 0; }
         // the second line: so much of a period behind, and so many milliseconds, swaying
-        sway += in[SwayHz] * c.n / sr; sway -= std::floor(sway); place.set(in[Place], f); apart.set(in[Apart], f); const double far = place.run(.12) * T + apart.run(.12) * .001 * sr, moved = far * (1 + .5 * in[Sway] * std::min(1., 1.1 / (1 + .01 * far)) * sine(sway));
+        sway += in[SwayHz] * c.n / sr; sway -= std::floor(sway); place.set(in[Place], f); apart.set(in[Apart], f); const double far = place.run(by(.12)) * T + apart.run(by(.12)) * .001 * sr, moved = far * (1 + .5 * in[Sway] * std::min(1., 1.1 / (1 + .01 * far)) * sine(sway));
         const double top = std::min(.2 * TAU, std::max(3 * W, 2.2 / std::max(1., .18 * moved))); b.filters(top); const double runs = std::max(2., moved - 2 * b.late(W) / W);
-        const int nb = std::clamp(int(runs * 2.5), 6, 512); if (f) b.n = nb; else if (b.n > 4 * runs || b.n < 1.4 * runs) b.count(nb); b.clock(runs / (b.n + .5)); second.set(in[Second], f);
+        const int nb = std::clamp(int(runs * 2.5), 6, 512); if (f || b.n > 4 * runs || b.n < 1.4 * runs) b.count(nb); b.clock(runs / (b.n + .5)); second.set(in[Second], f);
         a.calm(); b.calm(); for (Lead* q : { &dc, &dcB }) if (!(std::fabs(q->s) < 1e4) || std::fabs(q->s) < 1e-18) q->s = 0;
         for (double* q : { &last, &round_, &meterIn, &meterOut }) if (!(std::fabs(*q) < 100)) *q = 0;
-        quiet = held || level > 1.2e-4 ? 0 : quiet + c.n / sr;
+        quiet = held || level > 1.2e-4 || levelB > 1.2e-4 ? 0 : quiet + c.n / sr;
     }
     void end(const float* in, float* o) override {
-        const double k = .01; double hit = 0; const double white = dice.draw(); lowNoise += (white - lowNoise) * soft_;
+        const double k = pace[0]; double hit = 0; const double white = dice.draw(); lowNoise += (white - lowNoise) * soft_;
         if (blow > 0) { const double t = 1 - blow, win = sine(.5 * t); hit = (.35 + .65 * vel) * ((1 - grit) * 1.5 * sine(t) + grit * 2.6 * lowNoise * win); blow -= blown; }
         breeze += (breezeTo - breeze) * breezeK;
         // round again, with the stroke and the breath, into a stage that gives way before it clips: what a bowed note leans on
-        const double g = back.run(.02), s = bow.run(k), push = 1 + 2 * s, bias = .45 * s; round_ += (last - round_) * dull.run(.02);
-        const double x = (soft(push * (g * round_ + hit + breeze * lowNoise + in[In_]) + bias) - soft(bias)) / (push * slope);
-        cIn += dIn; cOut += dOut; squeeze.run(.003);
+        const double g = back.run(pace[1]), s = bow.run(k), push = 1 + 2 * s, bias = .45 * s; round_ += (last - round_) * dull.run(pace[1]);
+        const double x = (soft(push * (g * round_ + hit + breeze * lowNoise + sound(in[In_])) + bias) - soft(bias)) / (push * slope);
+        cIn += dIn; cOut += dOut; squeeze.run(pace[2]);
         const double u = 1.6 * soft(x * cIn / 1.6), m = std::fabs(u); meterIn += (m - meterIn) * (m > meterIn ? mUp : mDown);
         const double y = a.run(u, stay, left, hiss.run(hissK) * dice.draw()); const double n = std::fabs(y); meterOut += (n - meterOut) * (n > meterOut ? mUp : mDown);
         last = dc.run(y * cOut);
         const double two = dcB.run(b.run(last, 1, .02, 0)), S = second.run(k), V = 1.7 * vol.run(k) / std::sqrt(1 + .8 * S * S);
-        const double e = std::fabs(last); level += (e - level) * (e > level ? .02 : .0004);
+        const double e = std::fabs(last); level += (e - level) * (e > level ? pace[3] : pace[4]); const double eB = std::fabs(S * two); levelB += (eB - levelB) * (eB > levelB ? pace[3] : pace[4]);
         o[0] = float(V * soft(last + S * two)); o[1] = float(V * soft(last - S * two)); o[2] = float(last); o[3] = float(two); o[4] = float(level); o[5] = float(s88m::log2(std::max(1e-3, double(a.n)))); o[6] = float(s88m::log2(std::max(1e-3, double(sr / a.period / 1000)))); o[7] = float(s88m::log2(std::max(1e-3, double(hz_)))); o[8] = float(cOut); o[9] = float(sway); o[10] = float(b.n * b.period / sr);
     }
     double mUp = .004, mDown = .0006, hissK = .01;

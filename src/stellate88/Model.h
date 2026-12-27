@@ -926,6 +926,7 @@ struct Track {
     int lang = 0;             // the words' language (Words.h: LANG_EN, LANG_LA, LANG_JA)
     int wordsFrom = -1;       // sings another track's words, by time (a choir's other parts); -1: its own
     int into = -1;            // PLAYS INTO: the track whose instrument its notes play (songFromJson checks it); -1: its own
+    int stands = -1;          // the thing on the song's Table that its notes play: a player in the room (docs/ROOM.md); -1: none
     // THE SINGER: how she phrases each of `words`, HER_TAKES times over, and the tempo that was read at. (The engine keeps
     // it from song to song, and works it out again when what it comes from has changed)
     std::shared_ptr<const std::vector<singer::Reading>> her;
@@ -1256,6 +1257,7 @@ struct Song {
     double bpm = 120;
     double swing = 50;
     int swingDiv = 16, key = 0;
+    double bar = 16; // a bar of its metre, in sixteenths (song.meter): a waltz 12. Sections, scenes and lanes still count in sixteens
     std::string scale = "MAJOR";
     std::vector<int> steps { 0, 2, 4, 5, 7, 9, 11 }; // the scale's notes over the key, read once: what plays asks here
     std::array<float, 128> tune {}; bool retuned = false; // the song's tuning (song.tuning, 2b.4), each key a fractional note; for the sends' effects

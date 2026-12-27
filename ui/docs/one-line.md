@@ -5,12 +5,12 @@
 At the prompt a whole song fits in one line. This one is an acid track of a minute: a bass line, drums, a break, and a filter that opens.
 
 ```text
-Am 126 AAaA;acid:0702041 xDB !9 ^2 %4[97642023467] %8+-2 cut20..85;drums:k8 c08 h2 %8s000F
+Am 126 AAaA; acid:a a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F
 ```
 
 First the words of the song, then its parts, with `;` between them. A part is the name of a sound, a colon, and its music. Every line on this page can be typed at the prompt, in [Script](room:script). Type `play` to hear it and `lines` for more of them.
 
-A line that begins with the song's words makes a new song. A part alone, such as `bass:0 x8`, joins the song that is open, or takes the place of its part of that name. While the song plays, the new line takes over at the next bar. The arrow up brings the last line back.
+A line that begins with the song's words makes a new song. A part alone, such as `bass:a x8`, joins the song that is open, or takes the place of its part of that name. While the song plays, the new line takes over at the next bar. The arrow up brings the last line back.
 
 ## The words of the song
 
@@ -22,33 +22,94 @@ Table: What stands before the first part
 | `126` | The tempo. |
 | `3/4` | The metre. |
 | `AABA` | The sections in their order. A small letter is that section without its drums. `A4` is `AAAA`. |
-| `<0534>` | The harmony, a number a bar. Each part but the drums moves up by so many steps of the scale: `3` is the fourth, `4` the fifth, in `pen` and `blu` too. A part with the word `stay` does not move: for a tune that is written out. |
+| `<Am F C G>` | The harmony, a chord a bar. It sounds only where a part plays [steps](#notes-as-steps), as in `comp:[0,2,4]`. `<Am!2 F G>` has two bars of the first. See [Harmony](#harmony). |
 | `swing60` | Swing, from 50 (even) to 75. |
-| `bars4` | Sections of 4 bars. Otherwise a section is as long as its longest part, and 8 bars at least. |
+| `bars4` | Sections of 4 bars. Otherwise a section is as long as its longest part or its harmony, and 8 bars at least: twelve chords make twelve bars. |
 
 They can stand in any order. Left out, they are C major, 120, 4/4 and one section. A part shorter than its section repeats until the section ends, and so does the harmony.
 
 ## Notes
 
-`0` is the key note, `1` the next step of the scale, `7` the octave in a scale of seven notes, `-1` the step below. Digits written together are a note each, with or without spaces: `31-1` is `3 1 -1`. A bar is shared evenly by what is written in it, so three places are three beats in 3/4 and long thirds in 4/4. A group in `[ ]` is one place.
+Write the notes by their names. A bar is shared evenly by what is written in it, so three names are three beats in 3/4 and long thirds in 4/4. A group in `[ ]` is one place. Capitals and small letters are the same here.
 
-Table: Notes
+Table: Notes by name
 
 | Written | What it plays |
 | --- | --- |
-| `0 2 4 2` or `0242` | Four notes, a beat each |
-| `0242\|5430` | Two bars |
-| `0[23]4` | `2` and `3` share one place |
-| `[0,2,4]` | A chord. `[0,2,4]\|[5,7,9]` is a chord a bar. |
-| `0.4_` | `.` or `~` is a rest, each `_` holds the note before it for one more place, over a bar line too: `0__2\|_4`. |
-| `3#` `2b` | A half step up or down |
-| `<0 2 4>` | One of them each time round |
-| `(12)` | The step 12, for steps above 9 |
-| `c4 eb g` | Notes by name |
+| `c e g e` or `cege` | Four notes, a beat each |
+| `c e g e\|a g f _` | Two bars |
+| `c [d e] g` | `d` and `e` share one place |
+| `[c,e,g]` | A chord. `[c,e,g]\|[f,a,c5]` is a chord a bar. |
+| `c . e _` | `.` or `~` is a rest, each `_` holds the note before it for one more place. |
+| `f#` | A half step up |
+| `eb` | A half step down, where the key has that flat |
+| `<c e g>` | One of them each time round |
+| `c5` | The octave. `c4` is the middle c. |
+
+Table: Longer notes, chords and rests, in 4/4
+
+| Written | What it plays |
+| --- | --- |
+| `c _ e _` | Two half notes |
+| `c [_ d] e f` | A dotted quarter and an eighth, then two quarters. A `_` that comes first in a bracket holds the note before the bracket. |
+| `c d e f\|_ g a b` | A tie: the `f` goes on over the bar line for one more beat. `\|[_ g]` ties it for half a beat. |
+| `[c,e,g]\|[f,a,c5]` | Two chords, each held for a bar |
+| `c e g e\|.` | A bar of music, then a bar of rest in this part |
+| `[c,e,c5] d` | The number in a chord holds to the end of the chord. After it the octave of its first note goes on, so this `d` is `d4`. |
+
+A plain letter is a plain note in every key: an `e` in `Cm` is e, and e flat is `eb`. So a natural needs no sign.
+
+A part begins in its own octave, and stays there until a number says another. The number carries on from there, over the bar lines too. The octave changes at `c`, as on a keyboard: the note below `c5` is `b4`. So a tune that steps down from it is `c5 b4 a`, and `c5 b a` leaps up to `b5`. The prompt says so when it sees such a leap. A part's own octave comes again at the start of each section, and after a `%` word. A number can stand in a longer word too: `gabc5`.
+
+Table: The octave a part begins in
+
+| Octave | Sounds |
+| --- | --- |
+| 2 | `bass` `acid` `sub` `reese` `upright` `cello` `drone` `gong` |
+| 3 | `horn` `tanpura` `sitar` |
+| 5 | `flute` `music` |
+| 4 | All the others: `tune`, `piano`, `violin`, `pad` and the rest |
+
+A space always parts two notes. Where letters are written together, the key decides what a `b` after a letter is: a flat if the key has that flat, else the note `b`.
+
+Table: The same letters in two keys
+
+| Written | In `G` | In `Cm` |
+| --- | --- | --- |
+| `a b` | a, b | a, b |
+| `ab` | a, b | a flat |
+| `gabc` | g, a, b, c | g, a flat, c |
+| `eb4` | e, then `b4` | e flat |
+
+For a flat that the key does not have, write the sharp of the note below: `d#` for e flat, `a#` for b flat. The prompt says so when a word such as `eb` is two notes. Chords with a capital are always as named: `<Bb F C>` is good in every key. There is no `h`.
+
+## Notes as steps
+
+A number is a step of the scale: `0` is the key note, `1` the next, `7` the octave in a scale of seven notes, `-1` the step below. It fits a part that follows the chords. Under `<Am F C G>` the bass `0` plays the root of each chord, and `[0,2,4]` plays each chord whole.
+
+- A note that is named is the note that sounds. The harmony does not move it.
+- A step moves with the harmony: `0` is the root of the bar's chord, `2` its third, `4` its fifth and `6` its seventh.
+- One part can have both: in `a . 0 4` the `a` stays and the steps move. Steps are counted from the part's own octave, whatever name stands before them.
+
+Digits written together are a note each: `0242` is `0 2 4 2`, and `31-1` is `3 1 -1`. The step 12 is `(12)`. `3#` and `2b` are a half step up or down. After a name a number is always an octave, so leave a space: `a 4`. All the signs of the table above are good for steps too.
+
+## Harmony
+
+`<Am F C G>` gives each bar a chord, and begins again after the last. A capital names a chord as a song book does: `C`, `Cm`, `C7`, `Cm7`, `Cmaj7`, `Cdim`, `Caug`, `Csus4`, `C6`, `Bb`, `F#m`. Parts written in [steps](#notes-as-steps) play it. Notes with names and drums do not change.
+
+- A chord may have notes from outside the key. In `Am`, the chord `E` has a g sharp, and every part that plays the third of that bar plays it.
+- The seventh of `E7` sounds in a part that plays the step `6`: `[0,2,4,6]`. Without one, the chord is heard as `E`.
+- Small letters are roots alone, with the chord that the key has there: `<a f c g>` in `Am` is `<Am F C G>`. Steps say the same: `<0 5 2 6>`.
+- In `pen`, `blu` and other keys that have no seven notes, a chord only moves the parts. Write roots there: `Eblu <e!4 a!2 e!2 b a e b>`. For real sevenths, take a key of seven notes: `Emix <E7!4 A7!2 E7!2 B7 A7 E7 B7>`.
+- A part with the word `stay` does not follow the harmony, steps or not.
+
+```text
+Am 100 <Am F C E7>;bass:0 x8;pad:[0,2,4,6];violin:e5 _ c5 b4|a _ _ c5|e5 _ d5 c5|b4 _ g# _
+```
 
 ## Rhythm
 
-With an `x` word, after its notes, a part has a rhythm of its own. The notes are then taken in turn, one for each stroke, and begin again when they run out. In the acid line seven notes go round against six strokes, so the line keeps changing.
+With an `x` word, after its notes, a part has a rhythm of its own. The notes are then taken in turn, one for each stroke, and begin again when they run out. `c e gx8` is `c e g c`, a beat each. In the acid line seven notes go round against six strokes, so the line keeps changing.
 
 Each digit after the `x` is a beat. Its four bits are the four sixteenths. `8` strikes on the beat and `2` half way. `4` strikes a sixteenth after the beat. `1` strikes a sixteenth before the next. Add them up: `A` is 8 and 2, eighth notes. `F` is all four. `0` is none. Ten to fifteen are `A` to `F`, in capitals.
 
@@ -82,15 +143,15 @@ Table: What repeats and what moves
 | Written | What it does |
 | --- | --- |
 | `+2` `+-2` | The whole part two steps up, or down |
-| `+<0 3 4 0>` | A move for each bar |
-| `0242\|&` | A bar with only `&` in it: the bar before, again |
-| `0242\|&-1*3` | Again, a step lower each time, three times |
-| `0242\|531_\|&2` | The bar two bars back |
-| `0242 &2` | After the notes, `&2` is another voice: the same line two bars later. That is a round. |
-| `0242 &2+4` | The other voice is four steps higher. `&2*2` is two more voices, three in all, each two bars after the last. |
+| `+<0 3 4 0>` | A move for each bar, in steps |
+| `cege\|&` | A bar with only `&` in it: the bar before, again |
+| `cege\|&-1*3` | Again, a step lower each time, three times |
+| `cege\|afd_\|&2` | The bar two bars back |
+| `cege &2` | After the notes, `&2` is another voice: the same line two bars later. That is a round. |
+| `cege &2+4` | The other voice is four steps higher. `&2*2` is two more voices, three in all, each two bars after the last. |
 | `\|&i` `\|&r` | The bar before upside down, counted from its first note, or backwards |
 
-A new voice has the same sound, unless the part has more names: in `oboe,cello:0242 &2-7` the cello is the second voice. More names than voices play the tune together, each in its own octave. For a tune of its own, write a part: `cello:.|.|0_4_`.
+A new voice has the same sound, unless the part has more names: in `oboe,cello:cege &2-7` the cello is the second voice. More names than voices play the tune together, each in its own octave. For a tune of its own, write a part: `cello:.|.|c_g_`.
 
 ## Every fourth bar
 
@@ -100,7 +161,7 @@ Table: After `%4`
 
 | Written | The fourth bar |
 | --- | --- |
-| `%4[5421]` | Other notes, in the part's own rhythm |
+| `%4[agfd]` | Other notes, in the part's own rhythm |
 | `%4xF` | Another rhythm, for the same notes |
 | `%4+2` `%4+-1` | Moved by steps |
 | `%4i` `%4r` | Upside down, backwards |
@@ -108,11 +169,11 @@ Table: After `%4`
 | `%4.` | Silence |
 | `%8s000F` | In the drums, every eighth bar: this pad in another rhythm, the others as they were |
 
-`%8+-2` beside `%4[5421]` moves the second answer down. Then eight bars go by before anything returns. `%16` is more bars than most sections have, and is counted in the song.
+`%8+-2` beside `%4[agfd]` moves the second answer down. Then eight bars go by before anything returns. `%16` is more bars than most sections have, and is counted in the song.
 
 ## Sections
 
-` / ` with a space on each side begins the music of the next letter: `bass:0 x8 / 3 xA` plays the first in every A, the second in every B. A third would be for C. Rhythm, accents and voices go on into the next section until others are written. A part with one music plays it in every section. ` / &+4` is the section before, four steps up, ` / &i` upside down. Settings are the part's, not a section's.
+` / ` with a space on each side begins the music of the next letter: `bass:a x8 / d xA` plays the first in every A, the second in every B. A third would be for C. Rhythm, accents and voices go on into the next section until others are written. A part with one music plays it in every section. ` / &+4` is the section before, four steps up, ` / &i` upside down. Settings are the part's, not a section's.
 
 ## Played with others
 
@@ -138,7 +199,7 @@ Table: Settings
 | `vol` `pan` | Level 0 to 100, place -100 to 100 |
 | `echo` `room` | How much echo and room, 0 to 100 |
 | `gate` | How much of each note sounds, 5 to 100 |
-| `oct1` `oct-1` | Octaves up or down |
+| `oct1` `oct-1` | Moves the part's own octave up or down. A name with a number is where the number says. |
 | `in2` `in2..3` | From the second section on, or in the second and third only. `in1.75` comes in when three quarters of the first are over: a pickup. |
 
 ## Arithmetic
@@ -161,7 +222,7 @@ Table: Names of sounds
 | Struck | `kalimba` `marimba` `vibes` `bells` `music` (a music box) `saron` `kenong` `gong` |
 | Held | `pad` `strings` `choir` `drone` `tanpura` |
 
-The first letters are enough: `harps`. Any sound of the library can be used by its name. Each part already sits in its own octave, so `0` in the bass is low and `0` in the flute is high. Chords of `pad`, `comp` and `skank` stay in one octave as the harmony moves.
+The first letters are enough: `harps`. Any sound of the library can be used by its name. Each part already sits in its own octave, so `c` in the bass is low and `c` in the flute is high. A step chord of `pad`, `comp` and `skank` stays in one octave as the harmony moves.
 
 ## Related topics
 

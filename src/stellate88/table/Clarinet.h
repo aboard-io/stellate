@@ -232,6 +232,12 @@ public:
         harm(q, z); hit(w, q.grams, q.speed, z / 90, Rung::softOf(q.with), q.when);
         return true;
     }
+    bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
+        if (part == MOUTH) at = w.put[me].place({ 0, 0, 84 });
+        else if (part == STOPS) { to = 0; at = w.put[me].place({ 0, 3, note < 0 ? 40.f : 4 + opening(fingering(note)) }); }
+        else return false;
+        return true;
+    }
     void knocked(World& w, float how) override { hit(w, 30, 160 * how, 0, 0.7f, 0); }
 
     void play(World& w, const Sound& in, Sound& out, int n) override {
@@ -251,7 +257,7 @@ public:
             loud = std::max(loud * 0.9997f, std::fabs(z));
             out.l[0][i] = out.r[0][i] = Blown::top(z * gain);
         }
-        wood.settle(); horn.bore.settle();
+        wood.settle();
         open = horn.st() ? kind::reedOf(horn.st()) : 1;
         if (!horn.on() && loud < 1e-6f) loud = tone = 0;
     }

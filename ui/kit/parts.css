@@ -116,3 +116,6 @@ html:not(.has-matrix-cap) .pt-mx.is-in > i::before { background: linear-gradient
 /* from far off the brushing is finer than a pixel, and would draw bands; so would the numbers */
 .is-small .pt-plate, .is-small.pt-plate { background-image: none, var(--pt-field, none); }
 .is-small .pt-mx > i svg { display: none; }
+
+/* (the tag is paper, whatever the panel's own ink is) */
+.pt-ctl[data-bare] .pt-says { stroke: #16181c; }
