@@ -42,7 +42,7 @@ root.S88ClassicLay.define('promenade', { name: 'PROMENADE', face: 'geo', ink: IN
     osc: ['OSCILLATOR', [['octave', 'OCTAVE', { names: ['16', '8', '4'] }], ['width', 'WIDTH'], ['width_depth', 'BREATHES'], ['width_rate', 'HOW FAST'], ['sub', 'SUB'], ['noise', 'NOISE'], '|', ['saw', '', { as: 'keys', keys: [['saw', '', 'M-6,4L5,-4V4'], ['pulse', '', 'M-7,4V-4H0V4H7V-4']] }], ['sub_two', '2 DOWN', KEY]]],
     filter: ['FILTER', [['cutoff', 'CUTOFF', { r: 21, R: 24 }], ['resonance', 'RESONANCE'], ['env_amount', 'ENVELOPE'], ['follow', 'KEYS'], ['touch', 'TOUCH']]],
     walk: ['THE PROMENADE', [['late', 'LATE', C], ['stride', 'STRIDE', C], ['pace', 'PACE', C], ['fidget', 'FIDGET', C], ['apart', 'APART', C], ['company', 'COMPANY', C]]],
-    env: ['ENVELOPE', [...[['attack', 'A'], ['decay', 'D'], ['sustain', 'S'], ['let_go', 'R']].map(([k, t]) => [k, t, { as: 'fader', w: 40, h: 112, cap: CORAL }]), ['gate', 'KEY ALONE', KEY]]],
+    env: ['ENVELOPE', [...[['attack', 'A'], ['decay', 'D'], ['sustain', 'S'], ['let_go', 'R']].map(([k, t]) => [k, t, { as: 'fader', h: 112, cap: CORAL }]), ['gate', 'KEY ALONE', KEY]]],
     lfo: ['LFO', [['lfo', 'SPEED'], ['lfo_wait', 'WAIT'], ['lfo_pitch', 'TO PITCH'], ['lfo_filter', 'TO FILTER'], ['lfo_loud', 'TO LOUDNESS']]],
     six: ['THE SIX', [['unwell', 'UNWELL'], ['glide', 'GLIDE'], ['tune', 'TUNE'], ['unison', 'UNISON', { as: 'key', mono: true }]]],
     out: ['OUT', [['volume', 'VOLUME', { r: 21 }]]],

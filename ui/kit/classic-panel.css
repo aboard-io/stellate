@@ -203,9 +203,12 @@
 .pt-ctl[data-type] .pt-says { stroke: #16181c; }
 .pt-slider[data-type] .pt-hit { left: 0; width: 100%; }
 .is-laid.is-phone .cl-wheel::before { content: ''; position: absolute; inset: 0 -7px; }
+.is-laid .pt-ctl.hw-ctl > .hw-val { height: 14px; font-size: 12px; line-height: 14px; }
+.is-laid .pt-ctl .hw-entry { max-width: 72px; height: 22px; font-size: 14px; line-height: 20px; }
 .is-laid .cl-wheel::before { content: ''; position: absolute; inset: 0 -3px; }
 /* a drawing that is a control (ui/kit/scene.js) */
 .sc-scene { position: absolute; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.is-phone .sc-scene { touch-action: pan-y; } /* (the page scrolls under a finger that takes no grip) */
 .sc-grip { cursor: grab; outline: none; touch-action: none; }
 .sc-grip.is-held { cursor: grabbing; }
 .sc-hit { fill: transparent; stroke: none; }

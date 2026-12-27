@@ -35,7 +35,7 @@ root.S88ClassicLay.define('basement', { name: 'BASEMENT', face: 'geo', ink: INK,
     slow: ['SLOW', [['rate', 'RATE'], ['lfo_wave', 'WAVE', { names: ['TRI', 'SQUARE', 'DICE', 'NOISE'] }], ['pitch_lfo', 'PITCH']]],
     wheel: ['', [['bend', 'PITCH', { as: 'wheel', back: true, name: 'pitch wheel' }]]],
   },
-  desk: { w: 1180, h: 636, draw: [20, 50, 500, 300], areas: [[540, 50, 620, 300, ['filter out', 'env', 'osc slow']], [24, 374, 56, 130, ['wheel']]], bands: [[20, 360, 1140, 270, PALE]], line: { ...line, form: 'desk', x: 170, y: 366, col: 61, h: 98 } },
+  desk: { w: 1180, h: 636, draw: [20, 50, 500, 300], areas: [[540, 50, 620, 300, ['filter out', 'env', 'osc slow']], [24, 374, 56, 130, ['wheel']]], bands: [[20, 360, 1140, 270, PALE]], line: { ...line, form: 'desk', x: 170, y: 366, col: 61, h: 94 } },
   phone: { h: 462, room: 566, line: G => ({ ...line, form: 'phone', x: 10, y: G.room + 10, col: 45, h: 112 }), order: ['filter', 'env', 'osc', 'slow', 'out wheel'] },
   body: (P, face, G) => P.plate(0, 0, G.w, G.h, WALL, 'satin', 2, 'cl-body') + (G.phone ? P.plate(4, G.room, 372, 566, INK, 'satin', 5, 'cl-inset') : P.plate(20, 360, 1140, 270, INK, 'satin', 5, 'cl-inset')) });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -6,7 +6,7 @@
 'use strict';
 const msg = (id, a) => root.S88L10n.t(id, a), CH = () => root.S88ClassicHands, WINE = '#54192a', DARK = '#1d080d', BRASS = '#d8b263', CREAM = '#efe4c8', INK = 'rgba(246, 232, 204, 0.95)', TAPER = '#f6dc7a';
 const SAW = 'M-6,4L5,-4V4', TRI = 'M-7,4L0,-4L7,4', PULSE = 'M-7,4V-4H0V4H7V-4', FEET = { names: ['16', '8', '4', '2'] }, KEY = { as: 'key' }, waves = n => [n, '', { as: 'keys', keys: [['saw' + n, '', SAW], ['tri' + n, '', TRI], ['pulse' + n, '', PULSE]] }];
-const three = (k, label, n = 3) => [k, label, { as: 'keys', keys: Array.from({ length: n }, (_, i) => [k + (i + 1), String(i + 1)]) }], fades = (l, more) => l.map(([k, t]) => [k, t, { as: 'fader', w: 37, h: 122, ...more }]);
+const three = (k, label, n = 3) => [k, label, { as: 'keys', keys: Array.from({ length: n }, (_, i) => [k + (i + 1), String(i + 1)]) }], fades = (l, more) => l.map(([k, t]) => [k, t, { as: 'fader', h: 122, ...more }]);
 const PROGRAMS = 'chandelier opera tallow sconce eighteen icicle gala draught snuffer nave footman soprano waltz dimmer powercut dust'.split(' ').map(n => (n === 'chandelier' ? n : 'chandelier-' + n));
 // ---- the thing itself: where an arm hangs when nothing pulls it down, a semitone in px, and the hub
 const ARMS = 6, CUP = [-46, 0, 46], LEAN = 0.7, desk = { HUB: 430, DROP: 2.1, at: i => [76 + 141.6 * i, 136] }, phone = { HUB: 190, DROP: 1.5, at: i => [100 + 180 * (i % 2), 122 + 154 * (i >> 1)] }; // (LEAN: degrees for a cent. The hand moves a cent for a px, finer than the candle does, so that a cent can be found)
@@ -63,7 +63,7 @@ root.S88ClassicLay.define('chandelier', { name: 'CHANDELIER', face: 'slab', ink:
     wheels: ['', [['bend', 'PITCH', { as: 'wheel', back: true, name: 'pitch wheel' }], ['wheel', 'WHEEL', { as: 'wheel', name: 'modulation wheel', cap: TAPER }]]],
   },
   desk: { w: 1180, h: 724, size: { type: 8.8, title: 8.8 }, draw: [20, 50, 860, 212], areas: [[900, 60, 258, 196, ['six', 'out']], [20, 272, 1140, 146, ['osc1 osc2 osc3 ladder contours']], [20, 424, 1140, 160, ['mix filter loud voice lfo']], [24, 594, 112, 122, ['wheels']]], keys: { x: 144, y: 598, low: 24, high: 101, white: '#f3ead2', black: '#2a1016' } },
-  phone: { h: 500, room: 44, order: ['ladder', 'mix filter', 'loud contours', 'osc1', 'osc2', 'osc3', 'voice', 'lfo', 'six', 'out wheels'] },
+  phone: { h: 500, room: 44, order: ['ladder', 'mix contours', 'filter loud', 'osc1', 'osc2', 'osc3', 'voice', 'lfo', 'six', 'out wheels'] },
   body: (P, face, G) => P.plate(0, 0, G.w, G.h, G.phone ? WINE : DARK, 'satin', 2, 'cl-body') + (G.phone ? '' : P.plate(12, 266, G.w - 24, 320, WINE, 'satin', 5, 'cl-raised') + P.plate(890, 50, 278, 212, WINE, 'satin', 6, 'cl-raised') + P.plate(138, 592, 1024, 128, '#0b0607', 'satin', 3, 'cl-inset'))
     + CH().stage('chandelier', G.box, picture(G.phone ? phone : desk)) + (G.phone ? [[10, G.room, 177, 44], [193, G.room, 177, 44]] : [[30, 60, 72, 36], [108, 60, 80, 36]]).map((at, i) => CH().act(i ? 'knock' : 'tune', i ? 'KNOCK' : 'TUNE', msg(i ? 'panel-knock' : 'panel-tune'), at)).join('') });
 })(typeof window !== 'undefined' ? window : globalThis);

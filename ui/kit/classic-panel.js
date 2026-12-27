@@ -32,7 +32,7 @@ const named = (c, v, d) => (c && Array.isArray(c.names) ? c.names[Math.round((v 
 const bandOf = (spec, c) => (spec.bands || []).find(b => c.x > b[0] && c.x < b[0] + b[2] && c.y > b[1] && c.y < b[1] + b[3]);
 function control(face, c, o) {
   const key = c.k.toUpperCase(), k = face.module.knobs.find(x => c.voice ? x.node === c.voice && x.param === key : x.name === key || x.node.endsWith('.i_' + c.k)); if (!k) return '';
-  const d = o.dial(k), v = k.value * d.scale, name = face.name + ' ' + k.name, r = c.r || 15, attrs = { 'data-rk-node': k.node, 'data-rk-param': k.param, 'data-rk-scale': d.scale };
+  const d = o.dial(k), v = k.value * d.scale, name = face.name + ' ' + (c.says || k.name), r = c.r || 15, attrs = { 'data-rk-node': k.node, 'data-rk-param': k.param, 'data-rk-scale': d.scale };
   const q = { part: true, label: c.label == null ? k.name : c.label, name, min: d.min, max: d.max, step: Array.isArray(c.names) ? (d.max - d.min) / (c.names.length - 1) : d.step, value: v, def: c.def == null ? v : c.def * d.scale, unit: d.unit, curve: d.curve, stepped: !!d.names || Array.isArray(c.names), bipolar: d.min < 0 && d.max > 0, valueText: named(c, v, d) || o.reading(v, d), attrs, cap: c.cap || '#30343b', point: c.point, set: c.set };
   if (c.as === 'key') return kit.key({ ...c, x: c.x - c.w / 2, y: c.y - c.h / 2, t: c.label, name, on: k.value >= 0.5, tip: name + ': ' + (k.value >= 0.5 ? 'on' : 'off'), cls: 'rk-sw', attr: `${c.mono ? 'data-cl-mono="1" ' : ''}${Object.entries(attrs).map(([a, b]) => `${a}="${esc(b)}"`).join(' ')}` });
   if (c.type) q.type = c.type;

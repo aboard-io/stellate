@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 const msg = (id, a) => root.S88L10n.t(id, a), CH = () => root.S88ClassicHands, SLATE = '#3d3a4f', DARK = '#1b1925', BONE = '#ddd5e4', GOLD = '#e0b45e', INK = 'rgba(236, 230, 244, 0.95)';
-const fades = (l, more) => l.map(([k, t]) => [k, t, { as: 'fader', w: 40, h: 122, cap: GOLD, ...more }]);
+const fades = (l, more) => l.map(([k, t]) => [k, t, { as: 'fader', h: 122, cap: GOLD, ...more }]);
 const PROGRAMS = 'vespers compline matins both chant mumble slats glass reeds tide disco bell drone sermon fault canticle'.split(' ').map(n => (n === 'vespers' ? n : 'vespers-' + n));
 // ---- the wall. A desk has the ten in a row, a phone in two rows of five; TOP to FOOT are the slats, CORD how far a cord goes
 const HZ = [200, 290, 425, 620, 905, 1300, 1900, 2800, 4100, 6000], SLATS = 9, desk = { TOP: 46, FOOT: 204, WIDE: 60, SIDE: 46, CORD: 146, at: i => [58 + 110 * i, 0] }, phone = { TOP: 44, FOOT: 172, WIDE: 32, SIDE: 28, CORD: 116, at: i => [32 + 72.5 * (i % 5), i < 5 ? 0 : 208] };

@@ -13,11 +13,13 @@
 //     as: 'knob' (none), 'key': on or off, its name in it, or GLYPH; 'keys' ({ keys: [[input, word, glyph]] }): several of those under one name; 'pick' ({ words, tips }): one of several keys; 'fader', 'slider', 'wheel' ({ back }), 'paddle'
 (function (root) {
 'use strict';
-const CL = () => root.S88Classics, PT = () => root.S88Parts, W = 380, EDGE = 10, WIDE = W - 2 * EDGE, GAP = 14;
+const CL = () => root.S88Classics, PT = () => root.S88Parts, W = 380, EDGE = 10, WIDE = W - 2 * EDGE, gap = Z => (Z.finger > 40 ? 8 : 14);
 /** type: a name's height in capitals (12 px of type is 8.7 of them). finger: the least a thing to press may be */
 const SIZE = { desk: { type: 10.2, title: 10.2, finger: 36, r: 16 }, phone: { type: 10.2, title: 10.2, finger: 44, r: 20 } };
 const sum = (l, f) => l.reduce((a, q) => a + f(q), 0), most = (l, f) => l.reduce((a, q) => Math.max(a, f(q)), 0);
 
+/** what a control is called aloud: its group and its name, and an envelope's letters whole */
+const LETTER = { A: 'ATTACK', D: 'DECAY', S: 'SUSTAIN', R: 'RELEASE' }, spoken = (title, [, label]) => (title && label && title !== label ? title + ' ' : '') + (LETTER[label] || label || title);
 /** one control's room: { w, up, down (from its middle), put(x, y, to) } */
 function cell(q, [k, label, o = {}], Z, phone) {
   const type = o.type || Z.type, long = t => PT().wide(t, type, 0.08), as = phone && o.as === 'paddle' ? 'key' : o.as, F = Z.finger;
@@ -28,10 +30,10 @@ function cell(q, [k, label, o = {}], Z, phone) {
   }
   if (as === 'keys') {
     const each = o.keys.map(([, t]) => Math.max(F, long(t || '') + 12)), all = sum(each, x => x) + 4 * (each.length - 1), head = label ? type + 7 : 0;
-    return { w: Math.max(all + 6, label ? long(label) + 6 : 0), up: F / 2 + head, down: F / 2, put: (x, y, to) => { if (label) to.words.push([label, x, y - F / 2 - 7, type]); let px = x - all / 2; o.keys.forEach(([key, t, glyph], i) => { to.controls.push({ cap: q.key, lit: q.lit, ink: q.keyInk, onInk: q.litInk, type, as: 'key', k: key, label: t, glyph, x: px + each[i] / 2, y, w: each[i], h: F }); px += each[i] + 4; }); } };
+    return { w: Math.max(all + 6, label ? long(label) + 6 : 0), up: F / 2 + head, down: F / 2, put: (x, y, to) => { if (label) to.words.push([label, x, y - F / 2 - 7, type]); let px = x - all / 2; o.keys.forEach(([key, t, glyph], i) => { to.controls.push({ cap: q.key, lit: q.lit, ink: q.keyInk, onInk: q.litInk, type, as: 'key', k: key, says: glyph ? '' : `${o.says} ${t}`, label: t, glyph, x: px + each[i] / 2, y, w: each[i], h: F }); px += each[i] + 4; }); } };
   }
   if (as === 'wheel') return { w: Math.max(F, long(label) + 8), up: 51, down: 51 + type + 6, put: (x, y, to) => { to.wheels.push({ cap: q.wheel || q.knob, ...o, k, x, y }); to.words.push([label, x, y + 51 + type + 4, type]); } };
-  if (as === 'fader' || as === 'slider') { const w = Math.max(o.w || F, as === 'slider' ? long(label) + 6 : 0), h = o.h || 120; return { w, up: h / 2, down: h / 2, put: (x, y, to) => to.controls.push({ cap: q.fader || q.knob, type, ...o, as, k, label, x, y, w, h }) }; }
+  if (as === 'fader' || as === 'slider') { const w = Math.max(o.w || 0, F, as === 'slider' ? long(label) + 6 : 0), h = o.h || 120; return { w, up: h / 2, down: h / 2, put: (x, y, to) => to.controls.push({ cap: q.fader || q.knob, type, ...o, as, k, label, x, y, w, h }) }; }
   if (as === 'paddle') return { w: Math.max(56, long(label) + 8), up: 54, down: 43 + type + 4, put: (x, y, to) => to.controls.push({ cap: q.key, ...o, type, as, k, label, x, y }) };
   const r = phone ? Math.max(Z.r, o.R || 0) : o.r || Z.r, w = Math.max(2 * r + 12, long(label) + 10), up = r + 7 + (o.names ? 14 : 0), down = r + type + 11;
   return { w, up, down, knob: true, put: (x, y, to) => to.controls.push({ model: o.names ? 'selector' : q.model || 'knurl', cap: q.knob, point: q.point, ...o, as: undefined, k, label, type, x, y, r, w, h: r + 7 + down, now: !!o.names }) };
@@ -58,14 +60,14 @@ function group(g, x, y, w, Z, to, lead = 0) {
 }
 /** groups beside each other in W; what is over is shared among them */
 function row(list, x, y, w, Z, to) {
-  const wide = list.map(g => Math.max(nat(g[1], w), g[0] ? PT().wide(g[0], Z.title, 0.16) + 4 : 0)), over = w - sum(wide, q => q) - GAP * (list.length - 1), all = sum(list, count); const lead = most(list.flatMap(g => g[1][0].filter(c => c.knob)), c => c.up); let px = x, h = 0; // (the knobs of a row stand on one line)
-  list.forEach((g, i) => { const own = wide[i] + over * count(g) / all; h = Math.max(h, group(g, px, y, own, Z, to, lead)); px += own + GAP; }); return h;
+  const wide = list.map(g => Math.max(nat(g[1], w), g[0] ? PT().wide(g[0], Z.title, 0.16) + 4 : 0)), over = w - sum(wide, q => q) - gap(Z) * (list.length - 1), all = sum(list, count); const lead = most(list.flatMap(g => g[1][0].filter(c => c.knob)), c => c.up); let px = x, h = 0; // (the knobs of a row stand on one line)
+  list.forEach((g, i) => { const own = wide[i] + over * count(g) / all; h = Math.max(h, group(g, px, y, own, Z, to, lead)); px += own + gap(Z); }); return h;
 }
-const packed = (list, Z) => { const out = []; let now = [], w = 0; for (const g of list) { const n = Math.max(nat(g[1], WIDE), g[0] ? PT().wide(g[0], Z.title, 0.16) : 0); if (now.length && w + GAP + n > WIDE) { out.push(now); now = []; w = 0; } now.push(g); w += n + (now.length > 1 ? GAP : 0); } if (now.length) out.push(now); return out; };
+const packed = (list, Z) => { const out = []; let now = [], w = 0; for (const g of list) { const n = Math.max(nat(g[1], WIDE), g[0] ? PT().wide(g[0], Z.title, 0.16) : 0); if (now.length && w + gap(Z) + n > WIDE + 0.5) { out.push(now); now = []; w = 0; } now.push(g); w += n + (now.length > 1 ? gap(Z) : 0); } if (now.length) out.push(now); return out; };
 
 const fresh = () => ({ controls: [], wheels: [], picks: [], words: [], titles: [] });
 function made(id, q, phone) {
-  const Z = { ...SIZE[phone ? 'phone' : 'desk'], ...(phone ? q.phone.size : q.desk.size) }, own = phone ? q.phone : q.desk, to = fresh(), of = k => { const g = q.groups[k]; if (!g) throw new Error(id + ': no group ' + k); const segs = [[]]; for (const c of g[1]) if (c === '|') segs.push([]); else segs[segs.length - 1].push(cell(q, c, Z, phone)); return [g[0], segs]; };
+  const Z = { ...SIZE[phone ? 'phone' : 'desk'], ...(phone ? q.phone.size : q.desk.size) }, own = phone ? q.phone : q.desk, to = fresh(), of = k => { const g = q.groups[k]; if (!g) throw new Error(id + ': no group ' + k); const segs = [[]]; for (const c of g[1]) if (c === '|') segs.push([]); else segs[segs.length - 1].push(cell(q, [c[0], c[1], { says: spoken(g[0], c), ...c[2] }], Z, phone)); return [g[0], segs]; };
   const G = { phone, w: phone ? W : own.w, h: own.h, Z, box: phone ? [0, 0, W, own.h] : own.draw }; let programs = null; if (q.scene) G.scene = q.scene(G);
   if (phone) {
     let y = own.h + 8; G.top = own.h; if (q.list) { programs = { form: 'phone', x: EDGE, y, w: WIDE, h: 44, cap: q.key, ink: q.keyInk, list: q.list, per: q.per || 6 }; y += 44 + 12; }
