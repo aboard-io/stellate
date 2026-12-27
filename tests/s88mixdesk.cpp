@@ -327,7 +327,7 @@ int main() {
               && destIndex("OP A FROM B") == destIndex("OP D ORIGIN Z") + 1
               && destIndex("RACK 1") == destIndex("OP D FROM C") + 1 && destIndex("PAD 9 MUTE") == destIndex("RACK 12") + 1
               && destIndex("PAD 9 LEVEL") == destIndex("PAD 16 MUTE") + 1 && destIndex("PAD 1 TUNE") == destIndex("PAD 16 SEND C") + 1
-              && destIndex("FILTER 2 CUTOFF") == destIndex("PAD 16 DECAY") + 1 && destIndex("FILTER 2 PUSH") == int(dests().size()) - 1, "the new destinations appended (the indexes before hold)");
+              && destIndex("FILTER 2 CUTOFF") == destIndex("PAD 16 DECAY") + 1 && destIndex("INSERT 1 P17") == destIndex("FILTER 2 PUSH") + 1, "the new destinations appended (the indexes before hold)");
     }
     // ---------------------------------------------------------------- SMART MIX reads the desk by rule (it never renders)
     {

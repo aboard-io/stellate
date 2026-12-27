@@ -20,7 +20,7 @@ struct Take {
     static Part part() { constexpr size_t n = size_t(partFrames) * 8; if (!heap::fits(n, n)) return Part(); float* p = static_cast<float*>(std::calloc(size_t(partFrames) * 2, sizeof(float))); return p ? Part(p, std::free) : Part(); }
     using Part16 = std::shared_ptr<int16_t>; // (a long loop of tape is kept in 16 bits, as it is on the tape: TapeTable.h shares these parts)
     static Part16 part16() { constexpr size_t n = size_t(partFrames) * 4; if (!heap::fits(n, n)) return Part16(); int16_t* p = static_cast<int16_t*>(std::calloc(size_t(partFrames) * 2, sizeof(int16_t))); return p ? Part16(p, std::free) : Part16(); }
-    static int16_t to16(float v) { return int16_t(std::lround(std::clamp(v * 32768.f, -32767.f, 32767.f))); }
+    static int16_t to16(float v) { return int16_t(std::lround(std::clamp(v * 32768.f, -32768.f, 32767.f))); }
     int rate = 48000;
     long n = 0;
     std::vector<std::shared_ptr<const float>> parts;

@@ -115,7 +115,7 @@ function build(M) {
     depth: num(0, 100, 100), glide: num(0, 100, 0), steps: arr(num(-100, 100, 0), 0, 32), table: str(32, 'LFO SHAPES'), pos: num(0, 127, 0), posY: num(0, 127, 0), posZ: num(0, 127, 0) });
   // a route: a source (M.MOD_SRCS: 12 LFO 3, 13 LFO 4, 14 RELEASE VEL, 15 PRESSURE), a destination by name (M.DESTS; an older song's number reads as
   // the name it always was: M.destId), an amount
-  const route = obj({ src: int(0, (M.MOD_SRCS || []).length - 1 || 15, 0), dst: either(oneOf(M.DESTS ? M.DESTS.map((/** @type {any} */ x) => x.id) : ['OFF'], 'OFF'), int(0, 24, 0)), amt: num(-100, 100, 0),
+  const route = obj({ src: int(0, (M.MOD_SRCS || []).length - 1 || 15, 0), dst: either(Object.assign(oneOf(M.DESTS ? M.DESTS.map((/** @type {any} */ x) => x.id) : ['OFF'], 'OFF'), { also: (/** @type {any} */ v) => typeof v === 'string' && !!M.destOf?.(v) }), int(0, 24, 0)), amt: num(-100, 100, 0),
     via: int(0, (M.MOD_SRCS || []).length - 1 || 15, 0) }); // (via: a second source the amount is scaled by, section 31)
   // an insert slot (a track's, a GROUP's, a pad strip's). key, keyPad, keyHp (section 35): what a COMPRESSOR or NOISE
   // GATE listens to: -1 the track itself, or another track (by index; keyPad -1 the whole track, 0..15 one pad of a kit);
@@ -143,8 +143,8 @@ function build(M) {
   const eqS = (() => { const d = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90 };
     return obj({ on: bit(d.on), low: num(0, 127, d.low), lowF: num(0, 127, d.lowF), mid: num(0, 127, d.mid), midF: num(0, 127, d.midF), midQ: num(0, 127, d.midQ), high: num(0, 127, d.high), highF: num(0, 127, d.highF), cut: num(0, 127, 0), mid2: num(0, 127, 64), mid2F: num(0, 127, 93), mid2Q: num(0, 127, 51), top: num(0, 127, 0) }); })(); // (cut: LOW CUT, 0 off; M.eqCutHz)
   // ---- the MXA-88 desk (section 35): a kit pad's strip (in the kit, so a kit preset carries it; missing: as it came,
-  // pass-through): level (100 unity), pan, sends A..C (sendPre: before its fader), one insert, the EQ
-  S.padStrip = obj({ level: num(0, 127, 100), pan: num(-100, 100, 0), sends: arr(num(0, 100, 0), 3, 3), sendPre: arr(bit(0), 3, 3), insert: nul(insert), eq: nul(eqS) });
+  // pass-through): level (100 unity), pan, sends A..C (sendPre: before its fader), its inserts, the EQ
+  S.padStrip = obj({ level: num(0, 127, 100), pan: num(-100, 100, 0), sends: arr(num(0, 100, 0), 3, 3), sendPre: arr(bit(0), 3, 3), inserts: arr(insert, 0, WIDE), eq: nul(eqS) });
   // THE PATH (docs/CUBE.md part two; M.path): places (x, y, z 0..127; time ms to reach it, or sync a division of
   // SYNC_BEATS; smooth an eased leg), a loop point and a release point (place numbers, -1 none)
   const place = obj({ x: num(0, 127, 0), y: num(0, 127, 0), z: num(0, 127, 0), time: num(0, 600000, 400), sync: int(0, 12, 0), smooth: bit(0) });
@@ -232,7 +232,7 @@ function build(M) {
     freeze: obj({ media: int(1, 0x7FFFFFFF, 1), stale: bit(0) }, { req: ['media'] }),
     name: str(24, 'TRACK'), color: str(12, 'RED'), mode: oneOf([0, 1, 3, 4], 0), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)), lyric: str(2000, ''), word: int(0, 99999, 0),
     level: num(0, 100, 80), pan: num(-100, 100, 0), width: num(0, 200, 100), sends: arr(num(0, 100, 0), 3, maxFx), mute: bit(0), solo: bit(0), padMute: int(0, 0xFFFF, 0), padSolo: int(0, 0xFFFF, 0), patterns: arr(S.pattern, 1, 64), cur: int(0, 63, 0),
-    div: int(0, 4, 1), groove: num(-100, 100, 0), human: num(0, 100, 0), shuffle: num(0, 100, 0), dynamics: num(0, 200, 100), clock: oneOf(['RESET', 'FREE'], 'RESET'), snap: bit(1), midiCh: int(0, 16, 1), midiPort: int(0, 4, 0), midiOutCh: int(1, 16, 1), midiLocal: bit(1), console: bit(0), follow: oneOf(['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'], 'DEGREE'), insert, inserts: arr(insert, 0, 3), decay: num(0, 100, 50), dac: oneOf(['SONG', 'LADDER', 'CLEAN', '8-BIT'], 'SONG'), tuning: nul(S.tuning),
+    div: int(0, 4, 1), groove: num(-100, 100, 0), human: num(0, 100, 0), shuffle: num(0, 100, 0), dynamics: num(0, 200, 100), clock: oneOf(['RESET', 'FREE'], 'RESET'), snap: bit(1), midiCh: int(0, 16, 1), midiPort: int(0, 4, 0), midiOutCh: int(1, 16, 1), midiLocal: bit(1), console: bit(0), follow: oneOf(['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'], 'DEGREE'), insert, inserts: arr(insert, 0, WIDE), decay: num(0, 100, 50), dac: oneOf(['SONG', 'LADDER', 'CLEAN', '8-BIT'], 'SONG'), tuning: nul(S.tuning),
     // PARAPHONIC (section 65) on a POLY track; PLACE (67): where the track sits around the listener
     para: oneOf(['OFF', 'PARA', 'DIVIDE'], 'OFF'), paraTrig: oneOf(['ANY', 'FIRST'], 'ANY'),
     place: obj({ render: oneOf(['OFF', 'PHONES', 'SPEAKERS'], 'OFF'), az: num(-180, 180, 0), el: num(-90, 90, 0), dist: num(0.5, 50, 2), doppler: bit(0), air: bit(1) }),
@@ -292,7 +292,7 @@ function build(M) {
   { const f = S.track.fields, u = /** @type {any} */ (f.units).each.fields; for (const k of ['mode', 'patch', 'kit', 'sounds', 'shuffle', 'groove', 'human', 'dynamics', 'padMute', 'padSolo', 'div', 'lyric']) u[k] = f[k]; }
   // ---- the MXA-88 desk (section 35): a GROUP bus, a strip of its own: inserts, EQ, level, pan, sends, mute, solo
   S.group = obj({ name: str(16, 'GROUP'), level: num(0, 100, 80), vca: num(0, 200, 100), pan: num(-100, 100, 0), out: int(0, M.MAX_GROUPS || 4, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 3, maxFx), sendPre: arr(bit(0), 3, maxFx),
-    mute: bit(0), solo: bit(0), inserts: arr(insert, 0, 3), eq: eqS }, { req: ['name'] });
+    mute: bit(0), solo: bit(0), inserts: arr(insert, 0, WIDE), eq: eqS }, { req: ['name'] });
   // a track's padMute, padSolo: a DRUMS track's pads muted and soloed live (bit n: pad n; a solo plays only its pads)
   // a scene: which pattern each track plays (-1: it rests), and the pads it drops on each drum track (padMute); a section: a scene placed in the song for some bars
   // chord sequences (a song has many; a scene picks one): a degree in the key or a fixed root, a quality, an inversion,
@@ -429,7 +429,7 @@ function build(M) {
     limits: nul(obj({ tracks: int(0, maxT, 0), voices: int(0, 1024, 0), operators: int(0, 65535, 0), slots: int(0, 4, 0), effects: int(0, 65535, 0), rate: int(0, 192000, 0), bits: int(0, 24, 0), memory: int(0, 1048576, 0), converter: oneOf(['CLEAN', 'LADDER', '8-BIT'], 'CLEAN') })),
     // MXA-88 (src/stellate88/Mix.h, Master.h): the master section; every field optional (an old arbiter is ignored)
     mixWas: nul(obj({}, { open: true })), console: nul(obj({ name: str(40, ''), amount: num(0, 100, 100), era: str(40, ''), habit: nul(obj({}, { open: true })) })), // the console the song is mixed through (docs/CONSOLES.md)
-    mix: obj({ consoleDrive: num(0, 100, 0), consoleOn: bit(1), gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), width: num(0, 200, 100), comp: bit(1), bus: bit(0), busThr: num(-40, 0, -12), busRatio: num(1.5, 10, 4), busAtk: num(0.1, 30, 10), busRel: num(0, 1200, 0), busMake: num(0, 15, 0), busMix: num(0, 100, 100), busHp: num(0, 300, 60), glue: num(0, 100, 0),
+    mix: obj({ inserts: arr(insert, 0, WIDE), consoleDrive: num(0, 100, 0), consoleOn: bit(1), gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), width: num(0, 200, 100), comp: bit(1), bus: bit(0), busThr: num(-40, 0, -12), busRatio: num(1.5, 10, 4), busAtk: num(0.1, 30, 10), busRel: num(0, 1200, 0), busMake: num(0, 15, 0), busMix: num(0, 100, 100), busHp: num(0, 300, 60), glue: num(0, 100, 0),
       tape: num(0, 100, 0), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),
       eq: eqS }), // (section 35: the master EQ; missing: flat)
     film: nul(any(null)), video: nul(S.video), // the VSE-88 (section 43)
@@ -448,7 +448,7 @@ function build(M) {
       wear:int(0,100,15), drive:int(0,100,25), hiss:int(0,100,10), wow:int(0,100,10), flutter:int(0,100,10),
       dropout:int(0,100,0), seed:int(0,65535,88), copy:int(0,2,0), listen:int(0,4,0), hz:int(0,192000,0), bits:int(2,16,16), linear:bit(1),
       on: bit(0), monitor: bit(0), solo: bit(0), bypass: bit(0), grid: int(4, 16, 16), length: int(1, 64, 16), inputSteps: int(0, 64, 0),
-      inserts: arr(insert, 0, 3) }), 0, 4), // (inserts: run over each copy of the loop, LossInserts.h)
+      inserts: arr(insert, 0, WIDE) }), 0, 4), // (inserts: run over each copy of the loop, LossInserts.h)
     // THE LOOPER's loops saved with the song (section 61.5): loop k (0..3), its take (media), its length and where its
     // first frame falls (sixteenths), LEVEL and FADE (%), the track it plays through (-1 the master), stopped
     loops: arr(obj({ k: int(0, 3, 0), media: int(1, 0x7FFFFFFF, 1), steps: num(1, 1 << 16, 16), at: num(0, 1 << 16, 0), level: num(0, 200, 100), fade: num(0, 100, 100), track: int(-1, maxT - 1, -1), stop: bit(0),
@@ -524,7 +524,7 @@ function build(M) {
       case 'int': return typeof v === 'number' && Number.isInteger(v) && v >= n.min && v <= n.max;
       case 'num': return typeof v === 'number' && isFinite(v) && v >= n.min && v <= n.max;
       case 'str': return typeof v === 'string' && v.length <= n.max;
-      case 'enum': return n.list.includes(v);
+      case 'enum': return n.list.includes(v) || !!n.also?.(v); // (also: names no list has, as INSERT 12 P1)
       case 'kind': return n.ok(v);
       default: return true;
     }
@@ -728,6 +728,7 @@ function build(M) {
         t.inserts = ins;
       }
       delete t.insert;
+      M.padInserts?.(t);
       if (typeof t.follow !== 'string') t.follow = 'OFF'; // written as they sound: an older song's notes do not move with the chords
       const mangles = Array.isArray(t.mangles) ? t.mangles : [];
       if (!Array.isArray(t.patterns) || !t.patterns.length) t.patterns = [{ name: 'A', len: 16, notes: [] }];

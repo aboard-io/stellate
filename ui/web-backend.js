@@ -852,10 +852,13 @@ async function offline(/** @type {number} */ rate) {
   const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, 128);
   const P = G.S88Engine.pieces(m), read = P.open({ lib, tables, cards: await Promise.all(r.cards.map(inHand)) });
+  // (the chores a page's engine does between two blocks: what the song before had goes, and what this one had no room for comes)
+  let since = 0;
+  const chores = () => { if (since && (++since === 8 || since === 40 || since % 160 === 0)) P.run(read, () => m._s88_status(0)); if (since > 1000) since = 0; };
   return {
     rate,
-    call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(P.run(read, () => m.UTF8ToString(m._s88_call(a, b)))); } finally { m._free(a); m._free(b); } },
-    process: (/** @type {number} */ n) => { m._s88_process(n); const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2; return [m.HEAPF32.subarray(l, l + n), m.HEAPF32.subarray(r, r + n)]; },
+    call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => { if (cmd === 'setSong') since = 1; const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(P.run(read, () => m.UTF8ToString(m._s88_call(a, b)))); } finally { m._free(a); m._free(b); } },
+    process: (/** @type {number} */ n) => { m._s88_process(n); chores(); const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2; return [m.HEAPF32.subarray(l, l + n), m.HEAPF32.subarray(r, r + n)]; },
     status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))),
     free: () => {},
   };

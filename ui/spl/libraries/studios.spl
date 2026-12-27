@@ -51,9 +51,6 @@ def tool(t, name, knobs)
       fail id + " " + control + " needs a whole number from 0 to 100."
     end
   end
-  if len(song.tracks[t].inserts) >= 3
-    fail "Remove an insert before adding " + id + "."
-  end
   track.select t=t
   design.studio name=id
   design.use

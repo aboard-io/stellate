@@ -304,7 +304,7 @@ void dynPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& per) {
         if (!x.sounds || tr.mute) continue;
         const bool drums = x.drums;
         const char* rk = roleKey(x.role);
-        std::vector<InsertSlot> list(tr.inserts.begin(), tr.inserts.begin() + std::clamp(tr.nInserts, 0, maxInserts));
+        std::vector<InsertSlot> list(tr.inserts.begin(), tr.inserts.end());
         Json rep = Json::array();
         bool changed = false;
         const double spread = x.velHi - x.velLo;
@@ -367,7 +367,7 @@ void dynPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& per) {
         // (the genre's list of the roles it may add one to; none: the bass, the voice and the lead)
         const double allow = P["add"].isObject() ? P["add"][rk].num(0) : x.role == ROLE_BASS || x.role == ROLE_VOICE || x.role == ROLE_LEAD ? 1 : 0;
         const bool uneven = spread > (drums ? 50 : 45); // (its velocities spread wide: a part played unevenly)
-        if (!hasComp && allow > 0 && uneven && list.size() < size_t(maxInserts)) {
+        if (!hasComp && allow > 0 && uneven) {
             InsertSlot c;
             c.type = INS_COMPRESSOR; c.mix = 100; c.on = 1;
             std::string why;
@@ -405,7 +405,7 @@ void dynPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& per) {
             for (const auto& o : arr.items()) if (o["on"].num(1) != 0) { Json o2 = o; Json clean = Json::object(); for (const auto& kv : o2.members()) if (kv.first != "on") clean.set(kv.first, kv.second); ops.push(setOp(pathOf(t, "insert"), clean)); break; }
         }
         Track& at = after.tracks[size_t(t)];
-        at.nInserts = int(list.size());
+        at.inserts.size(int(list.size()));
         for (size_t q = 0; q < list.size(); ++q) at.inserts[q] = list[q];
         per[size_t(t)].set("inserts", rep);
     }

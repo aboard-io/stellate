@@ -400,10 +400,10 @@ int main(int argc, char** argv) {
         double dry = 0;
         for (size_t i = 0; i < dL.size(); ++i) dry = std::max(dry, double(std::fabs(dL[i] - wL[i])));
         std::printf("     3 inserts: off the hand-run GATE>CHOPPER>FILTER by %.2g, off FILTER>CHOPPER>GATE by %.2g, off dry by %.2g\n", inOrder, reversed, dry);
-        check(s.tracks[0].nInserts == 3 && inOrder < 0.02 && reversed > 0.3 && dry > 1e-2, "three inserts run in series, in their order (a gate, a chopper, a filter)");
+        check(s.tracks[0].inserts.size() == 3 && inOrder < 0.02 && reversed > 0.3 && dry > 1e-2, "three inserts run in series, in their order (a gate, a chopper, a filter)");
         // an old song's single insert is the first of the list; an OFF one is none
         const Song o = songFromJson(parsed(songWith("{\"name\":\"A\",\"insert\":{\"type\":\"DRIVE\",\"p\":[60,50,50,50],\"mix\":80}},{\"name\":\"B\",\"insert\":{\"type\":\"OFF\"}}")));
-        check(o.tracks[0].nInserts == 1 && o.tracks[0].inserts[0].type == INS_DRIVE && o.tracks[0].inserts[0].mix == 80 && o.tracks[1].nInserts == 0,
+        check(o.tracks[0].inserts.size() == 1 && o.tracks[0].inserts[0].type == INS_DRIVE && o.tracks[0].inserts[0].mix == 80 && o.tracks[1].inserts.size() == 0,
               "an old song's single insert loads as the first of three (an OFF one as none)");
     }
 

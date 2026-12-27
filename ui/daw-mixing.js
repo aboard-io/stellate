@@ -124,7 +124,7 @@ window.S88Daw.plug('mix', g => {
           });
           if (g.onFace(x)) return { w: [3, 3, 5], el: window.S88FxFace.strip({ ...g.fxHost(at, INK), tools }) }; const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }; return { name: nice(x.type), of: name, off: x.on === 0, w: [3, 3, 5], body: () => g.fxPic({ g: k, slot: i }, INK), list: [...T.params.map((p, j) => M.insertUses(x, p.id) && g.paramKnob(G.concat('inserts', i, 'p', j), p, { shape: p.list ? null : 'cap', color: INK })), g.K(msg('mixer-amount'), G.concat('inserts', i, 'mix'), { def: T.mix ?? 100, color: INK, shape: 'cap' }),
           h('div', { class: 'g-list' }, tools)] }; }),
-        { name: msg('mixer-sent-to'), of: name, list: [...(S().fx || []).map((f, i) => busy(f) && g.K(nice(f.type), G.concat('sends', i), { def: 0, shape: 'cap', hue: 'space' })), inserts.length < M.MAX_INSERTS && h('div', { class: 'g-list' }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'gadd' + k, onclick: e => add(e.currentTarget, k) }, icon('plus', 14), msg('mixer-effect')))] }] }; };
+        { name: msg('mixer-sent-to'), of: name, list: [...(S().fx || []).map((f, i) => busy(f) && g.K(nice(f.type), G.concat('sends', i), { def: 0, shape: 'cap', hue: 'space' })), h('div', { class: 'g-list' }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'gadd' + k, onclick: e => add(e.currentTarget, k) }, icon('plus', 14), msg('mixer-effect')))] }] }; };
   return [where, ...gs.map(channel)];
 });
 

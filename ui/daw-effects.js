@@ -208,7 +208,7 @@ async function heardOn(g, at, name, kind) {
   const s = bar == null ? await phraseOn(now.tracks[t]) : O.clone(now), i = bar == null ? 0 : t, one = s.tracks[i];
   if (bar != null) {
     for (const x of [...s.tracks, ...(s.groups || [])]) x.solo = 0;
-    (at.g != null ? s.groups[at.g] : one).solo = 1;
+    if (at.g !== -1) (at.g != null ? s.groups[at.g] : one).solo = 1; // (the master's: the whole song)
     one.mute = 0;
     if (at.pad != null) for (const p of one.patterns) p.notes = p.notes.filter(n => n.n === at.pad);
   }
@@ -224,10 +224,10 @@ async function heardOn(g, at, name, kind) {
     s.micro = [...(s.micro || []), O.clone(program(name))];
     x = W.S88App.userInsert(s, s.micro.length - 1);
   }
-  if (at.pad != null && one.kit?.[at.pad]) one.kit[at.pad].strip = { ...one.kit[at.pad].strip, insert: x };
+  if (at.pad != null && one.kit?.[at.pad]) one.kit[at.pad].strip = { ...one.kit[at.pad].strip, inserts: [...one.kit[at.pad].strip?.inserts || [], x] };
   else {
-    const into = at.g != null && bar != null ? s.groups[at.g] : one, has = (into.inserts || []).filter(q => q && q.type !== 'OFF');
-    into.inserts = [...has.slice(0, M.MAX_INSERTS - 1), x];
+    const into = at.g === -1 ? (s.mix ||= {}) : at.g != null && bar != null ? s.groups[at.g] : one, has = (into.inserts || []).filter(q => q && q.type !== 'OFF');
+    into.inserts = [...has, x];
   }
   return done(s);
 }

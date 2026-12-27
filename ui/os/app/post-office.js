@@ -51,8 +51,8 @@ const hand = { when: open, whyNot: NONE, needs };
 C.defs('mix', [
   { id: 'post.use', args: { t: 'int?' }, label: 'OPEN A POST OFFICE', icon: 'fx:' + NAME, writes: ['tracks'],
     tip: 'Put a post office on this track: every note is posted and delivered later',
-    when: (c, a) => { const t = a.t ?? c.t, k = roomOn(c.s, t); return !office(c.s, t) && k >= 0 && k < A.insMax({ t }); },
-    whyNot: (c, a) => { const t = a.t ?? c.t; return !c.s.tracks[t] ? 'Say which track: t=2' : office(c.s, t) ? 'This track has a post office' : 'Three inserts at most'; },
+    when: (c, a) => { const t = a.t ?? c.t, k = roomOn(c.s, t); return !office(c.s, t) && k >= 0; },
+    whyNot: (c, a) => { const t = a.t ?? c.t; return !c.s.tracks[t] ? 'Say which track: t=2' : 'This track has a post office'; },
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }),
     run: (c, a) => {
       const t = a.t ?? c.t, k = roomOn(c.s, t);

@@ -1,4 +1,5 @@
 #include "Taps.h"
+#include "Heap.h"
 #include <algorithm>
 
 namespace s88 {
@@ -75,9 +76,6 @@ void TapBank::prepare(double sampleRate, int maxBlock) {
         poolOwned->prepare(maxBlockAtomic.load());
         poolOwned->initFft(srAtomic.load());
     }
-#ifdef __EMSCRIPTEN__
-    ensurePoolLocked(); // worklet watch and drain share the audio thread
-#endif
 }
 
 TapBank::Pool* TapBank::ensurePoolLocked() {
@@ -99,6 +97,11 @@ int TapBank::watch(TapPlace place, TapKind kind, std::string* error) {
     }
     if (uid < 0) {
         if (error) *error = FULL_MSG;
+        return -1;
+    }
+    // (made for the first that is watched, never in a block: a page that shows none has a megabyte more for its songs)
+    if (!poolOwned && !heap::spare(sizeof(Pool) + 64 * heap::KB, sizeof(Pool))) {
+        if (error) *error = "There is no memory left for a meter.";
         return -1;
     }
     Pool* p = ensurePoolLocked();
@@ -552,6 +555,14 @@ bool TapBank::placeWatched(TapPlace place) const {
         if (p->slots[blockSlots[i]].place == place) return true;
     }
     return false;
+}
+
+int TapBank::slotsWatched(int kind, int index) const {
+    int most = 0;
+    if (const Pool* p = blockActive ? poolPtr.load(std::memory_order_relaxed) : nullptr)
+        for (int i = 0; i < nBlockSlots; ++i)
+            if (const TapPlace& at = p->slots[blockSlots[i]].place; at.kind == kind && at.index == index) most = std::max(most, at.slot + 1);
+    return most;
 }
 
 bool TapBank::placeNeedsGr(TapPlace place) const {

@@ -105,7 +105,7 @@ interface MangleDef {
   name: string; kind: 'gen' | 'rew'; modes: number[]; text: { def: string; drums: string; help: string } | null; params: ParamDef[]; help: string;
 }
 /** a strip of the desk: a kit pad's (M.PAD_STRIP_DEFAULTS) */
-interface PadStrip { level?: number; pan?: number; sends?: number[]; sendPre?: number[]; insert?: { type?: string } | null; eq?: EqSettings | null }
+interface PadStrip { level?: number; pan?: number; sends?: number[]; sendPre?: number[]; inserts?: Insert[]; eq?: EqSettings | null }
 /** a strip's EQ, 0..127 each (M.EQ_DEFAULTS) */
 interface EqSettings { on?: number; low?: number; lowF?: number; mid?: number; midF?: number; midQ?: number; high?: number; highF?: number; cut?: number; mid2?: number; mid2F?: number; mid2Q?: number; top?: number }
 /** a host parameter (M.PARAMS): where in the song it lives, from the song, a track or a group */
@@ -257,7 +257,7 @@ interface S88Model {
   destOf(id: string): Dest | null;
   destId(dst: string | number | null | undefined): string;
   DEST_GROUPS: string[]; LANE_ONLY: string[]; DEST_GROUP_NAMES: Record<string, string>;
-  destsIn(group: string): Dest[];
+  destsIn(group: string): Dest[]; furtherDests(tr: any): string[]; padInserts(t: any): any;
   MOD_GROUPS: ModGroup[];
   modGroupOf(dst: string | number): number;
   destShort(id: string): string;
@@ -287,8 +287,8 @@ interface S88Model {
   LIB_INSERTS: Record<string, Omit<InsertType, 'name'>>;
   INSERT_CAPACITY: number;
   INSERT_TYPES: InsertType[]; offeredInserts: () => InsertType[]; DOOMED: Record<string, PackProgram>;
-  MAX_INSERTS: number; MAX_GROUPS: number;
-  PAD_STRIP_DEFAULTS(): { level: number; pan: number; sends: number[]; sendPre: number[]; insert: null; eq: null };
+  MAX_GROUPS: number;
+  PAD_STRIP_DEFAULTS(): { level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: null };
   padStripPass(s: PadStrip | null | undefined): boolean;
   eqFlat(e: EqSettings | null | undefined): boolean;
   GROUP_DEFAULTS(k: number): Group & { name: string; level: number; pan: number; sends: number[]; sendPre: number[]; mute: number; solo: number; inserts: Insert[] };

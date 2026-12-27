@@ -215,7 +215,7 @@ function plan(now, song, K, amount, rep, heard, more) {
     const heardIn = spaces.filter((s, k) => to[k] > 0).map(s => s.name); if (x.sit) said.push('sits ' + Math.round(x.sit.r) + ' m from the microphone'); else said.push(heardIn.length ? 'in the ' + heardIn.join(' and the ') : 'dry');
     // a kit: each drum on a strip of its own
     if (tr.mode === 3 && tr.kit && K.pads) { let toms = 0;
-      const S0 = () => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: null, eq: null });
+      const S0 = () => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], inserts: [], eq: null });
       set.strips = tr.kit.map(pad => { if (!pad) return null; const kind = padIs(pad.name), q = K.pads[kind]; if (!q) return pad.strip || null; const a = Object.assign(S0(), pad.strip || {}), s = Object.assign({}, a), pn = Array.isArray(q.pan) ? q.pan[toms++ % q.pan.length] : q.pan || 0;
         s.level = r1(clamp(a.level * amp(((q.level || 0) - x.front) * t), 0, 127)); s.pan = Math.round(a.pan + (pn - a.pan) * t); if (q.eq) s.eq = eqPart(a.eq, eqOf(q.eq, a.eq, 0), t);
         const w = [0, 0, 0]; spaces.forEach((sp, k) => { w[k] = q.wet && q.wet[sp.name] != null ? r1(clamp(100 * amp(q.wet[sp.name] - sp.db), 0, 100)) : 0; }); s.sends = mixIn(a.sends || [0, 0, 0], w, t);

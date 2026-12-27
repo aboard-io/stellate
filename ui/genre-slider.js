@@ -1450,7 +1450,7 @@ function applyFormMix(out, target, v, tune) {
       tr.eq = clone(rt.eq);
     }
     if (Array.isArray(rt.inserts)) {
-      tr.inserts = clone(rt.inserts.slice(0, 3));
+      tr.inserts = clone(rt.inserts);
     }
   });
   parts.push(`sends & pan ${v}% toward ${target.name}`);

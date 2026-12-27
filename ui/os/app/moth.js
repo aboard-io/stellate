@@ -27,7 +27,7 @@ function addError(c, a) {
   const preset = a.preset ?? 'best';
   if (!track || typeof preset !== 'string' || !Object.hasOwn(presets, preset))
     return msg('moth-invalid');
-  return slot < 0 && A.insertFree(list) >= M.MAX_INSERTS ? msg('moth-full') : '';
+  return '';
 }
 
 function editError(c, a) {

@@ -79,7 +79,7 @@ TakePtr stretchTake(const Take& in, long from, long to, double by, int window, l
 
 // every clip of the song's AUDIO tracks pointed at its take (null when the machine has none of that id)
 // pools: each track's memories for its warped clips, made when first needed (null: those clips are silent)
-using WarpPools = std::array<std::shared_ptr<WarpPool>, numTracks>;
+struct WarpPools : std::array<std::shared_ptr<WarpPool>, numTracks> { double rate = 48000; }; // (rate: the engine's)
 class SungStore;
 void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools = nullptr,
                   SungStore* sung = nullptr, long room = takeBytesMost);

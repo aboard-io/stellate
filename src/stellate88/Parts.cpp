@@ -3,6 +3,7 @@
 // the song has there (0: nothing), and how it is made.
 #include "EngineImpl.h"
 #include <algorithm>
+#include <cstring>
 #include <type_traits>
 
 namespace s88 {
@@ -15,34 +16,115 @@ bool keyed(const InsertSlot& s) { return (insertKeyed(s.type) || s.type == INS_V
 template <class F> void eachKit(Track& tr, F f) { f(tr.kit); for (auto& pr : tr.sounds) f(pr.kit); }
 
 // a pad's inserts, over those kits: one kind as a track's slot has, or, where the kits differ, one processor for them all
-int padKind(Track& tr, int p, const Song& S, double sr) {
+template <class F> void eachPadRow(Track& tr, int p, F f) { eachKit(tr, [&](std::vector<Patch>& kit) { if (p < int(kit.size())) f(kit[size_t(p)].strip.inserts); }); }
+int padKind(Track& tr, int p, int slot, const Song& S, double sr) {
     int kind = 0;
-    eachKit(tr, [&](std::vector<Patch>& kit) {
-        const int k = p < int(kit.size()) ? insertKind(kit[size_t(p)].strip.insert, S, sr) : 0;
+    eachPadRow(tr, p, [&](InsertRow& row) {
+        const int k = row.has(slot) ? insertKind(row[size_t(slot)], S, sr) : 0;
         if (k == 0 || k == kind) return;
         kind = kind == 0 ? k : int((hash32(uint32_t(kind), uint32_t(k), 0x9ADu) & 0x3FFFFFFFu) | 0x40000000u);
     });
     return kind;
 }
+// what an insert is set to, in one number: how one that was moved is known again
+uint64_t setTo(const InsertSlot& s) {
+    uint64_t h = 1469598103934665603ull;
+    const auto in = [&](uint64_t v) { h = (h ^ v) * 1099511628211ull; };
+    for (float v : s.p) { uint32_t b; std::memcpy(&b, &v, sizeof b); in(b); }
+    for (int v : { s.type, s.steps, s.mode, s.key, s.keyPad, s.prog }) in(uint64_t(int64_t(v)));
+    in(s.netKey);
+    in(std::hash<std::string>()(s.ir));
+    return h;
+}
 } // namespace
+
+// The message thread, with a song about to be handed over: each of its inserts takes the place of the one it was, if it
+// was in the row before: the same effect set the same, wherever it now stands; or the same effect in the same place, set
+// otherwise; or the nearest of its kind. The rest have places of their own, new, or what stood there before.
+void Engine::seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce) {
+    Row was;
+    was.swap(row);
+    row.resize(size_t(n));
+    std::vector<std::pair<int, uint64_t>> want;
+    want.reserve(size_t(n));
+    for (int k = 0; k < n; ++k) want.push_back(what(k));
+    const auto give = [&](int k, size_t from) { row[size_t(k)] = std::move(was[from]); was[from].reset(); };
+    const auto here = [&](int k) { return size_t(k) < was.size() && was[size_t(k)] != nullptr; };
+    const auto look = [&](auto same) { // (first where it stood, then anywhere)
+        for (int k = 0; k < n; ++k) if (!row[size_t(k)] && here(k) && same(*was[size_t(k)], want[size_t(k)])) give(k, size_t(k));
+        for (int k = 0; k < n; ++k)
+            for (size_t j = 0; !row[size_t(k)] && j < was.size(); ++j) if (was[j] && same(*was[j], want[size_t(k)])) give(k, j);
+    };
+    look([](const InsertPlace& p, const auto& w) { return p.sum == w.second; });
+    look([](const InsertPlace& p, const auto& w) { return w.first != 0 && p.proc.kind() == w.first; });
+    for (int k = 0; k < n; ++k) {
+        if (!row[size_t(k)] && here(k)) give(k, size_t(k));
+        if (!row[size_t(k)]) row[size_t(k)] = std::make_shared<InsertPlace>();
+        row[size_t(k)]->sum = want[size_t(k)].second;
+    }
+    // (what is left goes with the last song that has it; where nothing plays meanwhile, now)
+    if (atOnce) for (auto& p : was) if (p) { p->proc.drop(true); p->key.drop(true); }
+}
+
+void Engine::seat(Song& S, bool atOnce) {
+    const auto rowOf = [&](int whose) -> Row& { return whose >= 0 ? rows.track[whose] : whose == ON_MASTER ? rows.master : whose <= ON_LOOP ? rows.loop[ON_LOOP - whose] : rows.group[-1 - whose]; };
+    eachInsert(S, [&](InsertRow& r, int whose) {
+        Row& row = rowOf(whose);
+        seatRow(row, r.size(), [&](int k) { return std::pair(insertKind(r[size_t(k)], S, sr), setTo(r[size_t(k)])); }, atOnce);
+        for (int k = 0; k < r.size(); ++k) r[size_t(k)].at = row[size_t(k)];
+    });
+    const auto none = [&](Row& row) { if (!row.empty()) seatRow(row, 0, {}, atOnce); };
+    for (int t = S.nTracks; t < numTracks; ++t) none(rows.track[t]);
+    for (int g = S.nGroups; g < numGroups; ++g) none(rows.group[g]);
+    for (int t = 0; t < numTracks; ++t) {
+        Track& tr = S.tracks[size_t(t)];
+        const bool drums = t < S.nTracks && tr.mode == MODE_DRUMS;
+        for (int p = 0; p < maxPads; ++p) {
+            Row& row = rows.pad[t][p];
+            if (!drums || p >= std::max(minPads, tr.pads())) { none(row); continue; }
+            int n = 0;
+            eachPadRow(tr, p, [&](InsertRow& r) { n = std::max(n, r.size()); });
+            seatRow(row, n, [&](int k) {
+                uint64_t sum = 0;
+                eachPadRow(tr, p, [&](InsertRow& r) { sum = sum * 1099511628211ull + (r.has(k) ? setTo(r[size_t(k)]) : 0); });
+                return std::pair(padKind(tr, p, k, S, sr), sum);
+            }, atOnce);
+            eachPadRow(tr, p, [&](InsertRow& r) { for (int k = 0; k < r.size(); ++k) r[size_t(k)].at = row[size_t(k)]; });
+        }
+    }
+    for (size_t i = 0; i < outsideWaits.size();) { // (a plug-in outside the engine that was named before its slot was here)
+        Outside& o = outsideWaits[i];
+        Row& row = rows.track[o.t];
+        if (o.k >= int(row.size())) { ++i; continue; }
+        std::atomic_store_explicit(&row[size_t(o.k)]->outside, std::move(o.slot), std::memory_order_release);
+        outsideWaits.erase(outsideWaits.begin() + long(i));
+    }
+}
+
+// a knob turned in the song that plays (SetMix): the place knows its insert by how it is set now
+void Engine::turned(const Song& S, const Command& c) {
+    const auto known = [&](Row& row, const InsertRow& r) { if (r.has(c.c) && c.c < int(row.size())) row[size_t(c.c)]->sum = setTo(r[size_t(c.c)]); };
+    if (c.a == MIX_TRK_INS_P && c.b >= 0 && c.b < S.nTracks) known(rows.track[c.b], S.tracks[size_t(c.b)].inserts);
+    if (c.a == MIX_GRP_INS_P && c.b >= 0 && c.b < S.nGroups) known(rows.group[c.b], S.groups[size_t(c.b)].inserts);
+    if (c.a == MIX_MST_INS_P) known(rows.master, S.mix.inserts);
+}
 
 constexpr int METER_BLOCK = ONE_THREAD ? 128 : 16; // (a page's blocks are 128; a host's are as it likes)
 
 template <class F> void Engine::eachPart(Song& S, F f) {
-    const auto insert = [&](Part<InsertProc>& p, int kind, bool ring) {
-        f(p, kind, [&] { auto i = made<InsertProc>(); i->prepare(sr, ring, true, true); return i; }); // (each then given what its effect needs: fillInsert)
+    const auto insert = [&](Part<InsertProc>& p, int kind) {
+        f(p, kind, [&] { auto i = made<InsertProc>(); i->prepare(sr, true, true, true); return i; }); // (each then given what its effect needs: makeParts)
     };
     const auto slotKind = [&](const InsertSlot& s) { return insertKind(s, S, sr); };
     for (int t = 0; t < numTracks; ++t) {
         const bool here = t < S.nTracks;
         Track& tr = S.tracks[size_t(t)];
-        for (int k = 0; k < maxInserts; ++k) insert(inserts[t][k], here && k < tr.nInserts ? slotKind(tr.inserts[size_t(k)]) : 0, true);
+        if (here) for (InsertSlot& s : tr.inserts) insert(s.at->proc, slotKind(s));
         const bool drums = here && tr.mode == MODE_DRUMS;
         f(padMore[t], drums && tr.pads() > minPads ? 1 : 0, [&] { auto m = made<PadMore>(); readyPads(*m, t); return m; });
         for (int p = 0; p < maxPads; ++p) {
-            PadMore* more = p < minPads ? nullptr : padMore[t].newest();
-            if (p >= minPads && more == nullptr) break;
-            insert(p < minPads ? padIns[t][p] : more->at[p - minPads].ins, drums ? padKind(tr, p, S, sr) : 0, false);
+            Row& row = rows.pad[t][p];
+            for (int k = 0; drums && k < int(row.size()); ++k) insert(row[size_t(k)]->proc, padKind(tr, p, k, S, sr));
         }
         f(paraLines[t], here && paraOn(tr) ? 1 : 0, [&] { return made<std::vector<float>>(size_t(4 * isd::XFilter::LINE), 0.f); });
         f(places[t], here && tr.place.render != PLACE_OFF ? 1 : 0, [&] { auto p = made<Spatial>(); p->prepare(sr); return p; });
@@ -61,16 +143,13 @@ template <class F> void Engine::eachPart(Song& S, F f) {
             for (int s = 0; s <= int(in.sounds.size()); ++s) layers = std::max(layers, std::min(int(in.layersOf(s).size()), maxLayers));
         }
         TrackRt& rt = trk[size_t(t)];
+        f(rt.more, here ? tr.moreDests : 0, [&] { return made<TrackRt::Moves>(size_t(tr.moreDests)); });
         f(rt.layers, layers, [&] { return made<Layers>(layers); });
         f(rt.piano, grand ? 1 : 0, [&] { auto p = made<PianoField>(); p->prepare(sr); return p; });
         f(rt.board, board ? 1 : 0, [&] { auto b = made<Soundboard>(); b->prepare(sr); return b; });
         f(rackOuts[t], here && maxBlock > 0 && S.auxOn(tr) != 0 ? 1 : 0, [&] { auto a = made<RackOuts>(); readyOuts(*a, t); return a; });
     }
-    for (int g = 0; g < numGroups; ++g)
-        for (int k = 0; k < maxInserts; ++k)
-            insert(groupIns[g][k], g < S.nGroups && k < S.groups[size_t(g)].nInserts ? slotKind(S.groups[size_t(g)].inserts[size_t(k)]) : 0, true);
-    for (int l = 0; l < numLoops; ++l)
-        for (int k = 0; k < maxInserts; ++k) insert(lossIns[l][k], k < S.loss[l].nInserts ? slotKind(S.loss[l].inserts[size_t(k)]) : 0, true);
+    eachInsert(S, [&](InsertRow& r, int whose) { if (whose < 0) for (InsertSlot& s : r) insert(s.at->proc, slotKind(s)); });
     // THE TAPE TABLE's lines, while the song has one or a tape is on it still; its air's, with speakers round it
     using Line = std::vector<float>;
     f(tableSplice, S.table.here || table.holds.load() || table.waits.load() ? 1 : 0, [&] { return made<Line>(TapeTable::spliceRoom, 0.f); });
@@ -96,22 +175,20 @@ template <class F> void Engine::eachPart(Song& S, F f) {
         const bool here = t < S.nTracks;
         Track& tr = S.tracks[size_t(t)];
         line(pdcTrack[t], here, 2);
-        for (int k = 0; k < maxInserts; ++k) line(pdcKey[t][k], here && k < tr.nInserts && keyed(tr.inserts[size_t(k)]), 1);
         for (auto& q : pdcAux[t]) line(q, here && S.auxOn(tr) != 0, 2);
         const int to = here ? S.opOuts(tr) : 0;
         for (int g = 0; g < numGroups; ++g) line(pdcOp[t][g], (to >> g) & 1, 2);
         bool late = false;
-        if (here && room > 0) eachKit(tr, [&](std::vector<Patch>& kit) { for (const Patch& p : kit) late = late || insertCanLate(p.strip.insert, S, sr); });
+        if (here && room > 0) eachKit(tr, [&](std::vector<Patch>& kit) { for (const Patch& p : kit) for (const InsertSlot& s : p.strip.inserts) late = late || insertCanLate(s, S, sr); });
         for (int p = 0; p < maxPads; ++p) line(pdcPad[t][p], late && p < tr.pads(), 2);
         line(pdcPad[t][maxPads], late, 2); // (the kit's own voices')
     }
     for (int g = 0; g < numGroups; ++g) {
         const bool here = g < S.nGroups;
-        GroupBus& G = S.groups[size_t(g)];
         line(pdcGroup[g], here, 2);
         for (int k = 0; k < numFx; ++k) line(pdcGroupSend[g][k], here && (k < legacyFx || S.fx[size_t(k)].type != FX_OFF), 2);
-        for (int k = 0; k < maxInserts; ++k) line(pdcKey[numTracks + g][k], here && k < G.nInserts && keyed(G.inserts[size_t(k)]), 1);
     }
+    eachInsert(S, [&](InsertRow& r, int whose) { if (whose > ON_LOOP) for (InsertSlot& s : r) line(s.at->key, keyed(s), 1); });
     f(meterLag, room, [&] { return made<MeterLag<lagK>>(MeterLag<lagK>::rows(room, METER_BLOCK)); });
     line(pdcLoop, true, 2); // (last: the audio thread runs the plan once it is there)
 }
@@ -130,6 +207,7 @@ Need partNeed(const Part<PdcLine>&, int kind) { return { size_t(kind) * 2 * size
 template <int K> Need partNeed(const Part<MeterLag<K>>&, int kind) { const size_t n = MeterLag<K>::bytes(MeterLag<K>::rows(kind, METER_BLOCK)); return { n, n }; }
 Need partNeed(const Part<RemixRing>&, int kind) { return { size_t(kind) * 5 * sizeof(float) / 2, size_t(kind) * sizeof(float) }; } // (and its echo)
 Need partNeed(const Part<Layers>&, int kind) { return { size_t(kind) * 56 * heap::KB, size_t(kind) * 53 * heap::KB }; }
+Need movesNeed(int kind) { return { size_t(kind) * 4 * sizeof(float) + 256, size_t(kind) * sizeof(float) }; }
 template <class T> Need partNeed(const Part<T>&, int) { return { 104 * heap::KB, 90 * heap::KB }; } // (the largest of the others: a rack's outputs)
 template <class T> constexpr bool late = std::is_same_v<T, Part<PdcLine>>;
 template <int K> constexpr bool late<Part<MeterLag<K>>> = true;
@@ -141,7 +219,8 @@ void Engine::leaveOut(Song& S) {
     eachPart(S, [&](auto& p, int kind, auto&&) {
         using P = std::decay_t<decltype(p)>;
         if (kind == 0 || p.kind() == kind) return;
-        if constexpr (own<P>) all += partNeed(p, kind);
+        if constexpr (std::is_same_v<P, Part<TrackRt::Moves>>) all += movesNeed(kind);
+        else if constexpr (own<P>) all += partNeed(p, kind);
         if constexpr (late<P>) lines += partNeed(p, kind);
         if constexpr (std::is_same_v<P, Part<RemixRing>>) ring += partNeed(p, kind);
     });
@@ -153,28 +232,24 @@ void Engine::leaveOut(Song& S) {
     for (int k = 0; k < numFx; ++k)
         if (const int type = S.fx[size_t(k)].type; type != FX_OFF && fx[k].kind() != type) asks.push_back({ sendNeed(type, sr), nullptr, k, { "send", FX_NAMES[type], "" } });
 #endif
-    const auto slot = [&](Part<InsertProc>& p, InsertSlot& s, int kind, bool pad, const std::string& where) {
+    const auto slot = [&](Part<InsertProc>& p, InsertSlot& s, int kind, const std::string& where) {
         if (s.type <= INS_OFF || s.type >= INS_COUNT) return;
         const InsertProc* i = p.newest();
         if (p.kind() == kind && i != nullptr && i->madeFor(s, S)) return;
-        asks.push_back({ insertNeed(s, S, sr, pad), &s, -1, { "effect", INSERT_NAMES[s.type], where } });
+        asks.push_back({ insertNeed(s, S, sr), &s, -1, { "effect", INSERT_NAMES[s.type], where } });
     };
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         Track& tr = S.tracks[size_t(t)];
-        for (int k = 0; k < std::min(maxInserts, tr.nInserts); ++k) slot(inserts[t][k], tr.inserts[size_t(k)], insertKind(tr.inserts[size_t(k)], S, sr), false, tr.name);
+        for (InsertSlot& s : tr.inserts) slot(s.at->proc, s, insertKind(s, S, sr), tr.name);
         if (tr.mode != MODE_DRUMS) continue;
-        PadMore* more = padMore[t].newest();
-        eachKit(tr, [&](std::vector<Patch>& kit) {
-            for (int p = 0; p < std::min(maxPads, int(kit.size())); ++p) {
-                static Part<InsertProc> none; // (pads 9 to 16, whose strips are not made yet)
-                slot(p < minPads ? padIns[t][p] : more != nullptr ? more->at[p - minPads].ins : none, kit[size_t(p)].strip.insert, padKind(tr, p, S, sr), true, tr.name);
-            }
-        });
+        for (int p = 0; p < maxPads; ++p)
+            eachPadRow(tr, p, [&](InsertRow& r) { for (int k = 0; k < r.size(); ++k) if (r[size_t(k)].at) slot(r[size_t(k)].at->proc, r[size_t(k)], padKind(tr, p, k, S, sr), tr.name); });
     }
-    for (int g = 0; g < std::min(numGroups, S.nGroups); ++g)
-        for (int k = 0; k < std::min(maxInserts, S.groups[size_t(g)].nInserts); ++k) slot(groupIns[g][k], S.groups[size_t(g)].inserts[size_t(k)], insertKind(S.groups[size_t(g)].inserts[size_t(k)], S, sr), false, S.groups[size_t(g)].name);
-    for (int l = 0; l < numLoops; ++l)
-        for (int k = 0; k < std::min(maxInserts, S.loss[l].nInserts); ++k) slot(lossIns[l][k], S.loss[l].inserts[size_t(k)], insertKind(S.loss[l].inserts[size_t(k)], S, sr), false, "LOOP " + std::to_string(l + 1));
+    eachInsert(S, [&](InsertRow& r, int whose) {
+        if (whose >= 0) return;
+        const std::string where = whose == ON_MASTER ? "MASTER" : whose <= ON_LOOP ? "LOOP " + std::to_string(ON_LOOP - whose + 1) : S.groups[size_t(-1 - whose)].name;
+        for (InsertSlot& s : r) slot(s.at->proc, s, insertKind(s, S, sr), where);
+    });
     Need whole = all;
     for (const Ask& a : asks) whole += a.need;
     if (asks.empty() || whole.fits()) return;
@@ -195,10 +270,11 @@ void Engine::leaveOut(Song& S) {
 void Engine::makeParts(Song& S) {
     eachPart(S, [&](auto& p, int kind, auto&& make) { if (p.kind() != kind) p.put(kind, make()); });
     // what each insert's effect runs on: made with it, or later in place when the slot asks for more (a program edited)
-    const auto fill = [&](Part<InsertProc>& p, InsertSlot& s, bool pad) {
+    const auto fill = [&](Part<InsertProc>& p, InsertSlot& s) {
         InsertProc* i = p.newest();
         if (i == nullptr) return;
-        if (!pad) { i->provision(s.type); i->provisionRing(s.type); } // (a send's program; a CHOPPER's, TAPE's or VINYL's ring: a pad's strip has neither)
+        i->provision(s.type); // (a send's program)
+        i->provisionRing(s.type); // (a CHOPPER's, TAPE's or VINYL's)
         i->provisionPack(s.type);
         i->provisionMicro(s, S);
         i->provisionConv(s);
@@ -206,22 +282,13 @@ void Engine::makeParts(Song& S) {
     };
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         Track& tr = S.tracks[size_t(t)];
-        for (int k = 0; k < std::min(maxInserts, tr.nInserts); ++k) fill(inserts[t][k], tr.inserts[size_t(k)], false);
         if (tr.mode != MODE_DRUMS) continue;
-        PadMore* more = padMore[t].newest();
-        eachKit(tr, [&](std::vector<Patch>& kit) {
-            for (int p = 0; p < std::min(more != nullptr ? maxPads : minPads, int(kit.size())); ++p)
-                fill(p < minPads ? padIns[t][p] : more->at[p - minPads].ins, kit[size_t(p)].strip.insert, true);
-        });
+        for (int p = 0; p < maxPads; ++p) eachPadRow(tr, p, [&](InsertRow& r) { for (InsertSlot& s : r) if (s.at) fill(s.at->proc, s); });
     }
-    for (int g = 0; g < std::min(numGroups, S.nGroups); ++g)
-        for (int k = 0; k < std::min(maxInserts, S.groups[size_t(g)].nInserts); ++k) fill(groupIns[g][k], S.groups[size_t(g)].inserts[size_t(k)], false);
-    // a loop's inserts (the Loss Studio), and the copy's journal
-    for (int l = 0; l < numLoops; ++l)
-        for (int k = 0; k < std::min(maxInserts, S.loss[l].nInserts); ++k) {
-            fill(lossIns[l][k], S.loss[l].inserts[size_t(k)], false);
-            if (maxBlock > 0) lossChain[l].make(maxBlock);
-        }
+    eachInsert(S, [&](InsertRow& r, int whose) {
+        for (InsertSlot& s : r) fill(s.at->proc, s);
+        if (whose <= ON_LOOP && r.size() > 0 && maxBlock > 0) lossChain[ON_LOOP - whose].make(maxBlock); // (the Loss Studio's: the copy's journal)
+    });
 }
 
 template <class T> bool Engine::take(Part<T>& p, bool hold) {
@@ -245,15 +312,17 @@ void Engine::lendLines() {
 // The audio thread, each block until all is done: with the newest song playing, its parts in and the last one's out.
 void Engine::takeParts() {
     if (cur == nullptr || partsDone == cur->serial || cur->serial != newest.load(std::memory_order_acquire)) return;
-    const Song& S = cur->song;
+    Song& S = cur->song;
     bool all = true;
     // (an effect taken off while it plays fades out first, so nothing clicks)
     const auto insert = [&](Part<InsertProc>& p, bool run) { all &= take(p, run && playing && p.leaving() && p && p->fading()); };
     for (int t = 0; t < numTracks; ++t) {
-        for (int k = 0; k < maxInserts; ++k) insert(inserts[t][k], t < S.nTracks && k < S.tracks[size_t(t)].nInserts);
-        for (auto& p : padIns[t]) insert(p, false);
+        if (t < S.nTracks && S.tracks[size_t(t)].mode == MODE_DRUMS)
+            for (int p = 0; p < maxPads; ++p) eachPadRow(S.tracks[size_t(t)], p, [&](InsertRow& r) { for (InsertSlot& s : r) if (s.at) insert(s.at->proc, false); });
         all &= take(padMore[t]);
-        if (PadMore* m = padMore[t].get()) for (auto& l : m->at) insert(l.ins, false);
+        TrackRt& rt = trk[size_t(t)];
+        if (const auto *to = rt.more.coming(), *from = rt.more.get(); to != nullptr && from != nullptr) rt.more.coming()->follow(*from);
+        all &= take(rt.more);
         all &= take(rackOuts[t]);
         all &= take(paraLines[t]);
         all &= take(places[t]);
@@ -261,8 +330,7 @@ void Engine::takeParts() {
         all &= take(trk[size_t(t)].piano);
         all &= take(trk[size_t(t)].board);
     }
-    for (int g = 0; g < numGroups; ++g) for (int k = 0; k < maxInserts; ++k) insert(groupIns[g][k], g < S.nGroups && k < S.groups[size_t(g)].nInserts);
-    for (auto& l : lossIns) for (auto& p : l) insert(p, false);
+    eachInsert(S, [&](InsertRow& r, int whose) { for (InsertSlot& s : r) insert(s.at->proc, whose > ON_LOOP); });
     for (auto& f : fx) all &= take(f);
     all &= take(tableSplice, tableSplice.leaving() && table.active());
     all &= take(tableAir, tableAir.leaving() && table.airBusy());
@@ -275,7 +343,7 @@ void Engine::takeParts() {
 // The delays all together: a longer or shorter line goes on from where the last one was; and lines no longer wanted
 // glide to no delay before they go
 bool Engine::takeLines() {
-    const Song& S = cur->song;
+    Song& S = cur->song;
     if (playing && pdcLoop.leaving()) {
         bool late = false;
         for (int t = 0; t < S.nTracks; ++t) if (pdcTrack[t]) late |= pdcTrack[t]->gliding();
@@ -290,7 +358,7 @@ bool Engine::takeLines() {
     for (auto& p : pdcTrack) line(p);
     for (auto& p : pdcGroup) line(p);
     for (auto& r : pdcGroupSend) for (auto& p : r) line(p);
-    for (auto& r : pdcKey) for (auto& p : r) line(p);
+    eachInsert(S, [&](InsertRow& r, int) { for (InsertSlot& s : r) line(s.at->key); });
     for (auto& r : pdcPad) for (auto& p : r) line(p);
     for (auto& r : pdcAux) for (auto& p : r) line(p);
     for (auto& r : pdcOp) for (auto& p : r) line(p);
@@ -301,14 +369,16 @@ bool Engine::takeLines() {
 
 // (audio not running) every part there at the engine's rate and block
 void Engine::readyParts() {
-    const auto ins = [&](Part<InsertProc>& p, bool ring) { p.each([&](InsertProc& i) { i.prepare(sr, ring, true, true); }); };
+    const auto ins = [&](Part<InsertProc>& p) { p.each([&](InsertProc& i) { i.prepare(sr, true, true, true); }); };
     const auto clear = [](Part<PdcLine>& p) { p.each([](PdcLine& l) { l.reset(); }); };
-    for (auto& r : inserts) for (auto& p : r) ins(p, true);
-    for (auto& r : groupIns) for (auto& p : r) ins(p, true);
-    for (auto& r : lossIns) for (auto& p : r) ins(p, true);
-    for (auto& r : padIns) for (auto& p : r) ins(p, false);
+    const auto stand = [&](Row& r) { for (auto& p : r) { ins(p->proc); clear(p->key); } };
+    for (auto& r : rows.track) stand(r);
+    for (auto& r : rows.group) stand(r);
+    for (auto& r : rows.loop) stand(r);
+    stand(rows.master);
+    for (auto& t : rows.pad) for (auto& r : t) stand(r);
     for (int t = 0; t < numTracks; ++t) {
-        padMore[t].each([&](PadMore& m) { readyPads(m, t); for (auto& l : m.at) ins(l.ins, false); });
+        padMore[t].each([&](PadMore& m) { readyPads(m, t); });
         rackOuts[t].each([&](RackOuts& a) { readyOuts(a, t); });
         places[t].each([&](Spatial& p) { p.prepare(sr); });
         trk[size_t(t)].piano.each([&](PianoField& p) { p.prepare(sr); });
@@ -323,16 +393,15 @@ void Engine::readyParts() {
     for (auto& f : fx) f.each([&](FxSlotProc& x) { x.prepare(sr, x.madeFor()); });
     for (auto& p : pdcGroup) clear(p);
     for (auto& r : pdcGroupSend) for (auto& p : r) clear(p);
-    for (auto& r : pdcKey) for (auto& p : r) clear(p);
     clear(pdcLoop);
     meterLag.each([](MeterLag<lagK>& m) { m.clear(); });
     if (Snapshot* s = pending.load() ? pending.load() : waiting ? waiting : cur) { dropParts(s->song, false); makeParts(s->song); partsDone = 0; } // (another rate: longer lines)
 }
 
 // (a plug-in outside the engine runs in a slot that has no effect of the engine's own)
-bool Engine::trackInsertRuns(int t, int k, const InsertSlot& s) {
-    if (inserts[t][k]) return inserts[t][k]->inPath(s, playing);
-    return s.on && externalInsertSlot(t, k) != nullptr;
+bool Engine::trackInsertRuns(const InsertSlot& s) const {
+    if (InsertProc* p = procOf(s)) return p->inPath(s, playing);
+    return s.on && outsideOf(s) != nullptr;
 }
 
 // the latest any path of the song can be: its latest track, through every GROUP at worst
@@ -341,18 +410,18 @@ int Engine::pdcMost(const Song& S) const {
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         const Track& tr = S.tracks[size_t(t)];
         int pads = 0, own = tr.netLate;
-        const auto kit = [&](const std::vector<Patch>& k) { for (const Patch& p : k) if (p.strip.insert.type != INS_OFF) pads = std::max(pads, insertMostLate(p.strip.insert, S, sr)); };
+        const auto kit = [&](const std::vector<Patch>& k) { for (const Patch& p : k) { int late = 0; for (const InsertSlot& s : p.strip.inserts) if (s.type != INS_OFF) late += insertMostLate(s, S, sr); pads = std::max(pads, late); } };
         kit(tr.kit);
         for (const auto& pr : tr.sounds) kit(pr.kit);
-        for (int k = 0; k < std::min(maxInserts, tr.nInserts); ++k) {
-            if (tr.inserts[size_t(k)].type != INS_OFF) own += insertMostLate(tr.inserts[size_t(k)], S, sr);
-            if (externalInsertSlot(t, k)) return PDC_CAP - 1; // (a plug-in outside says how late it is as it runs)
+        for (const InsertSlot& s : tr.inserts) {
+            if (s.type != INS_OFF) own += insertMostLate(s, S, sr);
+            if (outsideOf(s)) return PDC_CAP - 1; // (a plug-in outside says how late it is as it runs)
         }
         most = std::max(most, own + pads);
     }
     for (int g = 0; g < std::min(numGroups, S.nGroups); ++g)
-        for (int k = 0; k < std::min(maxInserts, S.groups[size_t(g)].nInserts); ++k)
-            if (S.groups[size_t(g)].inserts[size_t(k)].type != INS_OFF) most += insertMostLate(S.groups[size_t(g)].inserts[size_t(k)], S, sr);
+        for (const InsertSlot& s : S.groups[size_t(g)].inserts) if (s.type != INS_OFF) most += insertMostLate(s, S, sr);
+    for (const InsertSlot& s : S.mix.inserts) if (s.type != INS_OFF) most += insertMostLate(s, S, sr);
     return std::clamp(most, 1, PDC_CAP - 1);
 }
 

@@ -217,7 +217,7 @@ function sharedTape(/** @type {Song} */ song,/** @type {number} */ prog) {
   const visit=(/** @type {Insert|undefined|null} */ x)=>{if (x?.type==='USER' && x.prog===prog) count++;};
   song.tracks.forEach(tr=>{
     A.inserts(tr).forEach(visit);
-    tr.kit?.forEach(pad=>visit(pad?.strip?.insert));
+    tr.kit?.forEach(pad=>pad?.strip?.inserts?.forEach(visit));
   });
   song.groups?.forEach(group=>group.inserts?.forEach(visit));
   return count>1;
@@ -324,8 +324,8 @@ A.studioOn = (/** @type {CommandArgs} */ a) => slotOf(C.ctx(), a) >= 0;
 C.defs('global', [
   { id: 'studio.put', args: { name: 'str?', card: 'int?', tool: 'int?', t: 'int?' }, label: (c, a) => { const f = toolAt(a); return f ? f.name : 'A STUDIO\'S TOOL ON THE TRACK'; }, icon: 'link',
     on: (c, a) => slotOf(c, a) >= 0, // (on the track: the same button takes it off)
-    when: (c, a) => { const f = toolAt(a), tr = tToolOn(c, a); return !!f && !!tr && (slotOf(c, a) >= 0 || (tr.mode !== 4 && A.inserts(tr).length < 3 && (progs(c.s).length < 64 || available(c.s,f)>=0))); },
-    whyNot: (c, a) => { const tr = tToolOn(c, a); return !toolAt(a) ? 'No such tool on the cards' : progs(c.s).length >= 64 ? '64 designs at most' : !tr ? 'No such track' : tr.mode === 4 ? 'An audio track plays its clips: no inserts' : 'The track has three inserts'; },
+    when: (c, a) => { const f = toolAt(a), tr = tToolOn(c, a); return !!f && !!tr && (slotOf(c, a) >= 0 || (tr.mode !== 4 && (progs(c.s).length < 64 || available(c.s,f)>=0))); },
+    whyNot: (c, a) => { const tr = tToolOn(c, a); return !toolAt(a) ? 'No such tool on the cards' : progs(c.s).length >= 64 ? '64 designs at most' : !tr ? 'No such track' : 'An audio track plays its clips: no inserts'; },
     tip: (c, a) => { const f = toolAt(a); if (!f) return 'One of a studio\'s tools, played on this track as a USER insert'; if (slotOf(c, a) >= 0) return 'Take ' + f.name + ' off this track'; const s = f.tip + ': on this track, as a USER insert'; return s.length <= 80 ? s : f.tip; }, // (a long tip alone: the copy rule's 80)
     gen: (c, r) => { const card = rnd(r, STUDIOS.length); return { card, tool: rnd(r, STUDIOS[card].tools.length) }; },
     run: (c,a) => {

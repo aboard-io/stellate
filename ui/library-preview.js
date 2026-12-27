@@ -156,7 +156,6 @@ function put(e, sample, t, add) {
   const edit = ops => C.exec('song.edit', { ops, label: name });
   if (kind === 'inserts') {
     const have = (s.tracks[t].inserts || []).filter(x => x && x.type !== 'OFF');
-    if (have.length >= M.MAX_INSERTS) throw Error(root.S88L10n.t('browse-too-many-effects'));
     return edit([O.set(['tracks', t, 'inserts'], have.concat(O.clone(tr.inserts[0])))]);
   }
   if (kind === 'fx') {

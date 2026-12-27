@@ -230,7 +230,7 @@ const S3 = window.S88Schema;
 const mangleDsts = (/** @type {CommandCtx} */ c) => c.pat.mangles.flatMap((m, i) => ((D.mangleDef(m.type) || {}).p || []).filter(q => q[2] !== 't').map(q => 'MANGLE ' + i + ' ' + q[0]));
 const padDst = (/** @type {string} */ d) => /^PAD \d+ MUTE$/.test(d);
  // (a drum pad's mute: a drum track's lanes only)
-const laneDsts = (/** @type {CommandCtx} */ c) => [...new Set(S3.LANE.DSTS.filter((/** @type {string} */ d) => d !== 'VELOCITY' && (c.drum || !padDst(d))).concat((M.DESTS || []).map(x => x.id).filter(x => x !== 'OFF' && (c.drum || !padDst(x)))))].concat(mangleDsts(c));
+const laneDsts = (/** @type {CommandCtx} */ c) => [...new Set(S3.LANE.DSTS.filter((/** @type {string} */ d) => d !== 'VELOCITY' && (c.drum || !padDst(d))).concat((M.DESTS || []).map(x => x.id).filter(x => x !== 'OFF' && (c.drum || !padDst(x)))))].concat(M.furtherDests(c.tr), mangleDsts(c));
 const dstLabel = (/** @type {CommandCtx} */ c, /** @type {string | null | undefined} */ dst) => { const m = /^MANGLE (\d+) (.+)$/.exec(dst || ''); if (!m) return typeof A.destLabel === 'function' ? A.destLabel(/** @type {string} */ (dst), c.t) : dst || ''; const mg = c.pat.mangles[+m[1]], d = mg && D.mangleDef(mg.type), q = d && d.p.find(x => x[0] === m[2]); return (mg ? mg.type : 'MANGLE') + ' ' + (q ? q[1] : m[2]); };
 const laneName = (/** @type {CommandCtx} */ c, /** @type {number} */ j) => c.pat.lanes[j] ? dstLabel(c, c.pat.lanes[j].dst) : '';
 A.laneDsts = c => laneDsts(c || C.ctx());

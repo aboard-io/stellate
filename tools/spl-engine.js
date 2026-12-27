@@ -36,6 +36,7 @@ module.exports = async function offline(rate) {
     if (!pl || typeof pl !== 'object') throw new Error('Tap place must be an object.');
     if (pl.master) return [3, 0, -1];
     if (pl.fx != null) return [2, pl.fx | 0, -1];
+    if (pl.group === -1) return [3, 0, pl.slot == null ? -1 : pl.slot | 0];
     if (pl.group != null) return [1, pl.group | 0, pl.slot == null ? -1 : pl.slot | 0];
     if (pl.t != null) return [0, pl.t | 0, pl.slot == null ? -1 : pl.slot | 0];
     throw new Error('Tap place must name t, group, fx, or master.');
@@ -66,9 +67,13 @@ module.exports = async function offline(rate) {
       w.fn(pay);
     }
   };
+  // (the chores a page's engine does between two blocks: what the song before had goes, and what this one had no room for comes)
+  let since = 0;
+  const chores = () => { if (since && (++since === 8 || since === 40 || since % 160 === 0)) P.run(read, () => m._s88_status(0)); if (since > 1000) since = 0; };
   return {
     rate,
     call(/** @type {string} */ cmd, /** @type {any[]} */ ...args) {
+      if (cmd === 'setSong') since = 1;
       const a = text(cmd),
         b = text(JSON.stringify(args)),
         r = JSON.parse(P.run(read, () => m.UTF8ToString(m._s88_call(a, b))));
@@ -78,6 +83,7 @@ module.exports = async function offline(rate) {
     },
     process(/** @type {number} */ n) {
       m._s88_process(n);
+      chores();
       if (tapWatchers.size > 0) {
         tapFrames += 30 * n;
         if (tapFrames >= rate) { tapFrames %= rate; flushTaps(); }

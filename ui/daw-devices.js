@@ -40,7 +40,7 @@ function instrument(t) {
   // (a kit's first card is its pads, and a rack's its own controls)
   if (drum || rack) {
     const first = { ...all[0], ...own, title: null };
-    return wide ? [first, ...all.slice(1)] : [first, ...sings, ...drum ? [all.find(q => q.id === 'pad' + t), lfos, g.padEffect(t, U.pad)] : [lfos]];
+    return wide ? [first, ...all.slice(1)] : [first, ...sings, ...drum ? [all.find(q => q.id === 'pad' + t), lfos, ...g.padEffects(t, U.pad)] : [lfos]];
   }
   const face = model ? model.sections[0].body : cube ? cube.sections[0].body : () => h('div', { class: 'dvface', style: { '--c': color(t) } }, icon(sound.id, 44), h('span', null, sound.name));
   const card = { ...own, id: 'device' + t, most: 9, cls: 'inst', sections: [{ body: face, fits: !model && !cube, w: model ? [3, 4, 6] : cube ? [3, 3, 4] : [1, 1, 1], list: wide ? [] : main(all) }] };
@@ -52,22 +52,22 @@ function instrument(t) {
 
 // ======================================================================= the effects
 /** a place for another effect. slot: that of the effect it goes before, or null for the last */
-function plus(at, slot, full) {
+function plus(at, slot) {
   const k = slot == null ? 'addfx' : 'addfx.' + slot;
-  return { fixed: true, px: full ? 6 : 30, w: [1, 1, 1], el: h('div', { class: 'dvplus' }, full ? null : h('button', { type: 'button', class: 'pl-b', 'data-k': k, 'aria-haspopup': 'menu', 'aria-label': msg('districts-add-effect'), title: msg('districts-add-effect'),
+  return { fixed: true, px: 30, w: [1, 1, 1], el: h('div', { class: 'dvplus' }, h('button', { type: 'button', class: 'pl-b', 'data-k': k, 'aria-haspopup': 'menu', 'aria-label': msg('districts-add-effect'), title: msg('districts-add-effect'),
     onclick: e => g.effectMenu(e.currentTarget, at, slot == null ? undefined : (name, group) => {
-      const merge = 'fx+' + performance.now(), list = () => (at.t != null ? S().tracks[at.t] : S().groups[at.g]).inserts, to = A.insertFree(list());
+      const merge = 'fx+' + performance.now(), list = () => A.insList(S(), at), to = A.insertFree(list());
       if (g.addEffect(at, name, group, merge) && to !== slot) act('insert.move', { ...at, slot: to, to: slot }, merge);
       paint();
     }) }, icon('plus', 18))) };
 }
 function effects(at, inserts) {
-  const list = (inserts || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x)), full = list.length >= M.MAX_INSERTS;
+  const list = (inserts || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x));
   return list.flatMap((q, i) => {
     const card = g.fxCard({ ...at, slot: q.slot }, q.x, { first: !i, last: i === list.length - 1, by: d => act('insert.move', { ...at, slot: q.slot, to: list[i + d].slot }) });
     card.moves = { list, i };
-    return [plus(at, q.slot, full), card];
-  }).concat(plus(at, null, full));
+    return [plus(at, q.slot), card];
+  }).concat(plus(at, null));
 }
 
 // ======================================================================= the channel
@@ -89,7 +89,7 @@ function cards() {
   const parts = g.mixCards(), n = Number(id.replace(/\D/g, ''));
   if (id === 'master') {
     const { more, sections, ...card } = parts.find(q => q.id === 'song');
-    return [...Z.songSet().map((q, i) => ({ id: 'master' + i, name: q.name, off: q.off, actsW: 60, acts: Z.songSwitch(i, q.off ? msg('mixer-off') : msg('mixer-on')), sections: [{ ...q, off: false }] })), { ...card, name: msg('surface-channel'), sections }];
+    return [...effects({ g: -1 }, s.mix?.inserts), ...Z.songSet().map((q, i) => ({ id: 'master' + i, name: q.name, off: q.off, actsW: 60, acts: Z.songSwitch(i, q.off ? msg('mixer-off') : msg('mixer-on')), sections: [{ ...q, off: false }] })), { ...card, name: msg('surface-channel'), sections }];
   }
   if (id.startsWith('bus')) return parts.filter(q => q.id === 'ret' + n);
   const q = s.groups[n], card = parts.find(q => q.id === id), eq = card.more()[0];
