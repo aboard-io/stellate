@@ -685,7 +685,8 @@ bool World::strikes(const Strike& s, const Moving& m) {
         Blow b;
         const float fast = length(s.v);
         b.way = fast > 1 ? s.v * (1 / fast) : s.normal * -1; b.grams = s.grams; b.speed = std::max(fast, s.speed);
-        b.at = s.from + b.way * dot(s.at - s.from, b.way); // (whichever edge of it is there first, it goes on where it goes) b.when = s.when;
+        b.at = s.from + b.way * dot(s.at - s.from, b.way); // (whichever edge of it is there first, it goes on where it goes)
+        b.when = s.when;
         b.sharp = m.head.sharp; b.wide = m.head.wide; b.lies = m.head.lies; b.with = m.head.with; b.n = m.head.n;
         self = m.slot;
         blow(b, s.slot);
