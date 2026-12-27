@@ -456,6 +456,7 @@ M.DESTS = (() => {
   G('DEPTH', 'TRACK/MIX', 0); for (const k of ['SIZE', 'WALLS', 'LISTENER', 'MIX']) G('STAGE ' + k, 'EFFECTS', 0);
   for (const k of 'ABCDEFGHIJKLMNOP') { G('BUS ' + k + ' PAN', 'EFFECTS', -100); G('BUS ' + k + ' DEPTH', 'EFFECTS', 0); }
   for (let k = 1; k <= 16; ++k) P(k, 'DEPTH', 0, 100);
+  G('STAGE LEVEL', 'EFFECTS', 0);
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();

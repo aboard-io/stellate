@@ -246,7 +246,7 @@ const LFOKEY = { pos: 'SHAPE', posY: 'Y', posZ: 'Z', rate: 'RATE', depth: 'AMOUN
 /** @type {Record<string, string>} */
 const VIDKEY = { 'vid.fader': 'FADER', 'vid.zoom': 'ZOOM', 'vid.x': 'X', 'vid.y': 'Y', 'vid.rotX': 'ROT X', 'vid.rotY': 'ROT Y', 'vid.rotZ': 'ROT Z', 'vid.speed': 'SPEED' };
 /** the stage's settings (stage.js) @type {Record<string, string>} */
-const STAGE = { 'stage.size': 'STAGE SIZE', 'stage.walls': 'STAGE WALLS', 'stage.ear': 'STAGE LISTENER', 'stage.mix': 'STAGE MIX' };
+const STAGE = { 'stage.size': 'STAGE SIZE', 'stage.walls': 'STAGE WALLS', 'stage.ear': 'STAGE LISTENER', 'stage.mix': 'STAGE MIX', 'stage.level': 'STAGE LEVEL' };
 const LETTERS = 'ABCDEFGHIJKLMNOP'; // (the buses, as a route names them)
 /** @type {(cmd: string, a?: CommandArgs) => ModDest | null} */
 A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
