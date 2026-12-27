@@ -85,6 +85,7 @@
     "chord-help.js",
     "chord-why.js",
     "chance.js",
+    "chord-line.js",
     "accompany.js"
    ]
   },

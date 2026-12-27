@@ -4372,6 +4372,16 @@ chord-help-two-minor = In a minor ii–V–i, the flat fifth of the first chord 
 chord-help-whole-step = In folk and rock, ♭VII to i gives a softer ending than V to i. The roots are a tone apart.
 chords-add = Add a chord
 chords-add-after = Add a chord after it
+chords-line = Type chords
+chords-line-write = Write
+chords-line-how = One chord a bar: C Am F G. Two in a bar: C [Am F] G. Again: (C Am)*2. By degree: ii7 V7 I.
+chords-line-long = { $chords ->
+    [one] 1 chord
+   *[other] { $chords } chords
+  }, { $bars ->
+    [one] 1 bar
+   *[other] { $bars } bars
+  }. Press Enter to write.
 chords-after = After { $chord }
 chords-changed-in = { $count ->
    *[other] This changes all { $count } parts that share these chords ({ $parts }).

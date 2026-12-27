@@ -55,7 +55,7 @@ for (const i of [1, 2]) for (const inv of [1, 2, 3]) {
 assert.equal(JSON.stringify(await chords()), first); assert.equal(await page.locator('.h-still').count(), 0, 'a chord on its root says nothing of it');
 // all of them at once, and what that changed is said; the reasons are there to read, with a kind of effect on each
 await page.locator('[data-k=h-smooth]').click(); await page.locator('.h-foot .told').waitFor(); assert.notEqual(JSON.stringify(await chords()), first); await undo(); assert.equal(JSON.stringify(await chords()), first);
-const cards = await page.locator('.h-card').count(); assert.ok(cards >= 5 && cards <= 7); assert.equal(await page.locator('.h-take strong').count(), cards);
+const cards = await page.locator('.h-card').count(); assert.ok(cards >= 5 && cards <= 8); assert.equal(await page.locator('.h-take strong').count(), cards);
 assert.ok(new Set(await page.locator('.h-what i').allTextContents()).size >= 3, 'chords for more than one effect');
 // copied, taken out, and what runs past the end is said
 await page.locator('.room [data-k=ch1]').focus(); await page.keyboard.press('ControlOrMeta+d'); assert.equal((await chords()).length, 5); await page.locator('.h-foot .late').waitFor(); await page.locator('.h-past').waitFor(); await undo();

@@ -581,6 +581,12 @@ interface S88ChordsApi {
   flip(ch: ChordLike, s: KeyScale, mv: string): Chord;
   /** the old one-line text ('i VI III VII', 'Dm7 Bb C'), every chord `bars` bars */
   fromText(text: string | null | undefined, bars: number, s?: KeyScale): Chord[];
+  /** chord-line.js: a typed line of chords, or what is wrong and where; and the line of some chords */
+  read(text: string, s: KeyScale, o?: { bar?: number }): { chords: Chord[]; bars: number; parts?: { name: string; from: number; to: number }[]; error?: string; word?: string; at?: number };
+  write(chords: Chord[], s: KeyScale, o?: { bar?: number }): string;
+  symbol(c: Chord, s: KeyScale): string;
+  keep(next: Chord[], was: Chord[], s: KeyScale): Chord[];
+  one(word: string, s: KeyScale): Chord | null;
   toText(chords: ChordLike[]): string;
   /** what usually comes next */
   suggest(ch: ChordLike | null | undefined, s: KeyScale, genre?: unknown): SuggestedChord[];

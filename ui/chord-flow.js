@@ -65,7 +65,11 @@ function remove(k, i) {
   if (c.list.length < 2) return say(msg('chords-one-is-left'));
   Object.assign(chosen, { p: c.p }); act('chord.remove', { p: c.p, i });
 }
-const beats = (k, i, n, id) => { const c = of(k), now = c.list[i]?.beats || 4, to = clamp(Math.round(n), 1, 64); Object.assign(chosen, { p: c.p, sel: i }); return to !== now && act('chord.beats', { p: c.p, i, beats: to }, id); };
+/** the beats of a bar in this song */
+const barLong = () => W.S88Piece.metre(S()).bar / 4;
+/** a length as a hand means it: whole beats, halves of a bar (a bar of three holds two chords alike), or half of what it was */
+const meant = (n, was) => { const half = barLong() / 2, near = [Math.round(n), Math.round(n / half) * half, was / 2].filter(x => x > 0); return near.sort((a, b) => Math.abs(n - a) - Math.abs(n - b))[0] || 1; };
+const beats = (k, i, n, id, was = 0) => { const c = of(k), now = c.list[i]?.beats || 4, to = clamp(meant(n, was), 0.25, 64); Object.assign(chosen, { p: c.p, sel: i }); return to !== now && act('chord.beats', { p: c.p, i, beats: to }, id); };
 const move = (k, i, to, id) => { const c = of(k); if (to < 0 || to >= c.list.length || to === i) return false; Object.assign(chosen, { p: c.p }); return act('chord.move', { p: c.p, i, to }, id); };
 const copy = (k, i, id) => { const c = of(k); Object.assign(chosen, { p: c.p }); return act('chord.dup', { p: c.p, i }, id); };
 /** one step up or down through the inversions there are. Silent at either end: there is no more */
@@ -76,7 +80,7 @@ function turn(k, i, d, id) {
 /** a chord put after I, as long as that one, and heard after it */
 function add(k, i, ch) {
   const c = of(k), from = c.list[i];
-  Object.assign(chosen, { p: c.p }); if (!act('chord.add', { p: c.p, i: from ? i : -1, chord: { ...ch, beats: from ? from.beats : 4 } })) return;
+  Object.assign(chosen, { p: c.p }); if (!act('chord.add', { p: c.p, i: from ? i : -1, chord: { ...ch, beats: from ? from.beats : barLong() } })) return;
   hearMove(of(k).list, from ? i + 1 : 0, from ? i : -1);
 }
 /** these chords for this part alone: the others keep theirs */
@@ -94,8 +98,10 @@ const still = el => el.isConnected ? el : document.querySelector(`[data-k="${CSS
 /** chords to put after this one, each with its reason in a few words */
 function adding(el, k, i) {
   const c = of(k), l = Why.offers(c.list, S(), c.list.length ? i : -1, c);
-  menu(el, [{ head: c.list[i] ? msg('chords-after', { chord: name(c.list[i]) }) : msg('harmony-to-start') }, ...l.map(f => ({ label: f.name, note: msg(f.why.head, f.why.a), go: () => add(k, i, f.chord) }))], { label: msg('chords-add') });
+  menu(el, [{ head: c.list[i] ? msg('chords-after', { chord: name(c.list[i]) }) : msg('harmony-to-start') }, { label: msg('chords-line'), note: '\u2026', go: () => typing(still(el), k) }, ...l.map(f => ({ label: f.name, note: msg(f.why.head, f.why.a), go: () => add(k, i, f.chord) }))], { label: msg('chords-add') });
 }
+/** the line, in a menu of its own */
+function typing(el, k) { menu(el, [line(k, () => P.closeMenu?.())], { label: msg('chords-line') }); requestAnimationFrame(() => document.querySelector('.ch-type')?.focus()); }
 /** all that can be done with a chord. open: the editor at it, where it is not already there */
 function actions(el, k, i, open) {
   const c = of(k), ch = c.list[i]; if (!ch) return;
@@ -106,6 +112,7 @@ function actions(el, k, i, open) {
     { label: msg('chords-hear'), go: () => hear(of(k), i) },
     open && { label: msg('chords-edit'), go: open },
     { label: msg('chords-add-after'), note: '\u2026', go: () => adding(still(el), k, i) },
+    { label: msg('chords-line'), note: '\u2026', go: () => typing(still(el), k) },
     { label: msg('chords-copy'), go: done(() => copy(k, i)) }, '-',
     { label: msg('chords-earlier'), off: !i, go: done(() => move(k, i, i - 1)) }, { label: msg('chords-later'), off: i === c.list.length - 1, go: done(() => move(k, i, i + 1)) },
     { label: msg('chords-longer'), note: msg('count-beats', { count: (ch.beats || 4) + 1 }), go: done(() => beats(k, i, (ch.beats || 4) + 1)) },
@@ -173,9 +180,27 @@ function body(ev, k, i, view) {
 function edge(ev, k, i, view) {
   const id = 'edge' + (++gestures), c = of(k), from = c.list[i].beats || 4, x0 = ev.clientX, wide = view.wide();
   Object.assign(chosen, { p: c.p, sel: i });
-  W.S88Hold.start(ev, { move: q => { if (beats(k, i, from + (q.clientX - x0) / wide, id)) view.redraw(); }, end: () => { if (view.tell && (of(k).list[i].beats || 4) !== from) tell(of(k)); g.paint(); }, cancel: () => { view.redraw(); g.paint(); } });
+  W.S88Hold.start(ev, { move: q => { if (beats(k, i, from + (q.clientX - x0) / wide, id, from)) view.redraw(); }, end: () => { if (view.tell && (of(k).list[i].beats || 4) !== from) tell(of(k)); g.paint(); }, cancel: () => { view.redraw(); g.paint(); } });
 }
 
-return { of, at, starts, name, turnOf, hear, hearMove, pick, remove, beats, move, copy, turn, add, own, adding, actions, keys, body, edge, tell, chosen };
+// ======================================================================= the line
+/** what is typed and not written yet, over the chords it was begun from: the page may be drawn again meanwhile @type {{ k: number, was: string, text: string } | null} */ let draft = null;
+/** The chords as a line that is typed. What it says is told while it is typed; Enter writes it, Escape leaves it as it was. done: after it is written */
+function line(k, done) {
+  const { h } = P, t = msg, c = of(k), s = S(), bar = barLong(), now = H.write(c.list, s, { bar }), id = 'line-says-' + k; if (draft && (draft.k !== k || draft.was !== now)) draft = null;
+  const told = v => { const r = H.read(v, S(), { bar }), no = r.error || r.chords.length && W.S88C.whyNot('prog.write', { p: c.p, text: v }); return no ? [no, true, r] : [r.chords.length ? t('chords-line-long', { chords: r.chords.length, bars: Math.round(r.bars * 100) / 100 }) : t('chords-line-how'), false, r]; };
+  const says = h('p', { class: 'ch-says', id, 'aria-live': 'polite' }, t('chords-line-how'));
+  const input = h('input', { class: 'ch-type', 'data-k': 'chords:line', type: 'text', value: draft?.text ?? now, placeholder: 'C Am F G', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': t('chords-line'), 'aria-describedby': id,
+    oninput: e => { draft = { k, was: now, text: e.target.value }; const [x, bad] = told(e.target.value); says.textContent = e.target.value === now ? t('chords-line-how') : x; says.classList.toggle('bad', bad); input.setAttribute('aria-invalid', String(bad)); },
+    onkeydown: e => { e.stopPropagation(); if (e.key === 'Escape' && input.value !== now) { e.preventDefault(); input.value = now; draft = null; says.textContent = t('chords-line-how'); says.classList.remove('bad'); } if (e.key === 'Enter') { e.preventDefault(); put(); } } });
+  const put = () => {
+    const [x, bad, r] = told(input.value); if (bad || !r.chords.length) { says.textContent = x; says.classList.add('bad'); const at = r.at ?? 0; if (r.word) input.setSelectionRange(at, at + r.word.length); input.focus(); return; }
+    draft = null; Object.assign(chosen, { p: of(k).p, sel: 0 }); act('prog.write', { p: of(k).p, text: input.value }); done?.(); g.paint(); tell(of(k));
+  };
+  if (draft) { const [x, bad] = told(draft.text); says.textContent = x; says.classList.toggle('bad', bad); }
+  return h('div', { class: 'ch-line' }, h('label', null, t('chords-line'), input), h('button', { type: 'button', class: 'pl-b', 'data-k': 'chords:write', onclick: put }, t('chords-line-write')), says);
+}
+
+return { line, of, at, starts, name, turnOf, hear, hearMove, pick, remove, beats, barLong, move, copy, turn, add, own, adding, actions, keys, body, edge, tell, chosen };
 };
 })(/** @type {any} */ (window));

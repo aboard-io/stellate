@@ -205,8 +205,12 @@ C.about({
 const some = (/** @type {() => number} */ r, /** @type {any[]} */ l) => l[Math.floor(r() * l.length)];
 // ---- the base stays alive: chords that were laid under a tune can be changed one by one, or played another way, and what somebody
 // has changed by hand in it is kept. Nothing is remembered for that: a bar that is as a style lays it is of that style
+/** a chord by its letter, also where the song has it as a degree @param {any} c @param {any} s */
+const lettered = (c, s) => (c.root ? c : { ...c, deg: undefined, root: window.S88Chords.rootNames(s)[window.S88Chords.rootPc(c, s)] });
+/** a chord of the hand's as the song has it. (the song has no diminished seventh: its first three notes stand for it) @param {string} name @param {any} s */
+const spelt = (name, s) => window.S88Chords.one(name, s) || window.S88Chords.one(name.replace(/(dim|o)7/, 'dim'), s);
 /** the chords of each bar, by the lane @param {any} s @param {{ bar: number }} m @returns {any[][]} */
-const named1 = (s, m) => Array.from({ length: Q.bars(s) }, (_, b) => lane(s, b * m.bar, (b + 1) * m.bar).map(x => Acc.chord(window.S88Chords.toText([x.chord]).trim())).filter(Boolean));
+const named1 = (s, m) => Array.from({ length: Q.bars(s) }, (_, b) => lane(s, b * m.bar, (b + 1) * m.bar).map(x => Acc.chord(window.S88Chords.symbol(lettered(x.chord, s), s))).filter(Boolean));
 /** the left hand of all bars in a style. Bars without a chord break the line @param {any} s @param {any[][]} bars @param {string} style @param {any[]} tune */
 function laid(s, bars, style, tune) {
   const m = Q.metre(s), k = keyOf(s), /** @type {any[]} */ out = [];
@@ -272,7 +276,7 @@ function relay(s, a) { // (what it gives: { ops, why?, x })
     if (r.why) return { ops: [], why: r.why, x };
     d.add(r.ops);
   }
-  if (a.chords) layChords(d, x.next.slice(x.from - 1, x.to).flatMap((/** @type {any[]} */ l, /** @type {number} */ i) => l.map((q, j) => ({ s: x.a + i * m.bar + j * m.bar / l.length, l: m.bar / l.length, chord: { ...window.S88Chords.fromText(q.name, 1, s)[0] } }))));
+  if (a.chords) layChords(d, x.next.slice(x.from - 1, x.to).flatMap((/** @type {any[]} */ l, /** @type {number} */ i) => l.map((q, j) => ({ s: x.a + i * m.bar + j * m.bar / l.length, l: m.bar / l.length, chord: { ...spelt(q.name, s) } }))));
   return { ops: d.ops, x };
 }
 /** a bar where the tune leans on notes that its chord has not, and the chord of the key that has them @param {any} s @returns {any} */
@@ -401,7 +405,7 @@ C.defs('global', [
       const notes = Acc.under(x.chords, { from: x.a, bar: x.m.bar, beat: x.m.beat, style: a.style || usual(c.s), tune: x.parts[0].notes, ...x.k }), r = Q.put(d.s, [{ t, notes }], x.a, x.b);
       if (r.why) return done(r, '');
       d.add(r.ops);
-      layChords(d, x.chords.flatMap((/** @type {any[]} */ l, /** @type {number} */ i) => l.map((q, j) => ({ s: x.a + i * x.m.bar + j * x.m.bar / l.length, l: x.m.bar / l.length, chord: { ...window.S88Chords.fromText(q.name, 1, c.s)[0] } }))));
+      layChords(d, x.chords.flatMap((/** @type {any[]} */ l, /** @type {number} */ i) => l.map((q, j) => ({ s: x.a + i * x.m.bar + j * x.m.bar / l.length, l: x.m.bar / l.length, chord: { ...spelt(q.name, c.s) } }))));
       return done({ ops: d.ops }, `${named(x)}: ${x.chords.map((/** @type {any[]} */ l) => l.map(q => q.name).join(' ')).join(' | ')}`);
     } },
   { id: 'score.chord', args: { bars: 'str|int', chords: 'str?', style: 'str?' }, label: (c, a) => (a?.chords && a.bars ? `${a.chords} IN BAR${/-/.test(String(a.bars)) ? 'S' : ''} ${a.bars}` : 'CHANGE CHORDS OR ACCOMPANIMENT'), icon: 'chord', writes: ['tracks', 'scenes', 'sections', 'progs', 'prog'], tip: 'Change the chords or the left-hand pattern of the chosen bars. A bar that you changed by hand keeps its shape, and the other bars stay as they are.',
