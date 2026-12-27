@@ -1,7 +1,7 @@
 # @title Wind and brass tubes
 # @icon T_BRASS
 # @order 3
-# @about Open versus closed bores, reed excitation, lip buzz, breath noise, and brass brilliance
+# @about What starts the air moving, and how the tube shapes it
 use "room"
 use "acoustics"
 
@@ -12,12 +12,12 @@ let room = {
   tempo: 96,
   models: ["Clarinet, model", "Flute, model", "Trumpet, model", "French horn, model"],
   lesson: [
-    ac_compare("Cylindrical vs open tube", "Switch between Clarinet, Flute, Trumpet, and French horn to compare how their bores colour the same melody.", "Clarinet, model", ["Clarinet, model", "Flute, model", "Trumpet, model", "French horn, model"], "A closed cylindrical reed tube (clarinet) favors odd harmonics; open flutes and conical brass support both odd and even partials.", "Bore geometry"),
-    ac_at(ac_range("Breath turbulence", "On the flute, raise Noise / air above 55% to hear the jet of air across the embouchure hole.", "Flute, model", "breath", 55, 100, 72, "Air-jet instruments rely on turbulence to excite standing waves; that breathy hiss defines the flute's attack and intimacy.", "Air-jet excitation"), {breath: 18}),
-    ac_at(ac_range("Tongued articulation", "On the trumpet, raise Attack / hardness above 70% for a crisp brass entrance.", "Trumpet, model", "snap", 70, 100, 86, "Brass players shape attack with the tongue and lip tension, releasing a brief burst of high harmonics before settling into steady lip buzz.", "Lip-valve transient"), {snap: 25}),
-    ac_at(ac_range("Overblow brightness", "Push Contact / position above 78% on the horn to brighten its upper register.", "French horn, model", "pos", 99, 127, 114, "Stronger blowing pressure sharpens the lip/reed nonlinear wave, generating louder upper harmonics at fortissimo.", "Nonlinear brassiness"), {pos: 50}),
-    ac_at(ac_range("Bell damping", "Raise Damping above 72% on the trumpet to mellow it like a felt hat or hand mute.", "Trumpet, model", "damp", 72, 100, 84, "Damping the flared bell absorbs high frequencies before they radiate into the room, mimicking a warm horn mute.", "Radiation damping"), {damp: 30}),
-    ac_explore("Voice your wind instrument", "Move at least two controls on the flute or trumpet to find your preferred dynamic colour.", "Flute, model", ["pos", "breath", "damp", "snap"], 2, "Every wind note is a coupling between a vibrating air jet, reed, or lips and the standing waves inside the tube.", "Exciter-bore coupling"),
-    ac_keep("Keep your wind or brass sound.", "Trumpet, model", "Acoustic wind models respond organically to breath, articulation, and bore resonance.")
+    ac_compare("Four tubes", "Play the same tune on all four.", "Clarinet, model", ["Clarinet, model", "Flute, model", "Trumpet, model", "French horn, model"], "A clarinet is shut at the reed, so its low notes favour odd harmonics. The others give the whole series.", "The shape of the tube"),
+    ac_at(ac_range("Blow harder", "Raise Breath above 80 percent. The trumpet gets louder and brighter together.", "Trumpet, model", "pos", 102, 127, 118, "Hard blowing steepens the wave inside the tube, and a steep wave is full of high partials.", "Breath"), {pos: 56}),
+    ac_at(ac_range("Bite the reed", "Raise Lip above 90 percent. The note chokes.", "Clarinet, model", "posY", 115, 127, 124, "The reed has to open and shut to let puffs of air in. Held shut, it stops the note.", "Lip"), {posY: 50}),
+    ac_at(ac_range("Put a mute in", "Set Mute between a quarter and 45 percent. The trumpet goes quiet and thin.", "Trumpet, model", "snap", 25, 45, 34, "A mute blocks most of the bell. The low partials suffer most, so what is left sounds thin.", "Mute"), {snap: 0}),
+    ac_at(ac_range("Stop the horn", "Raise Hand above 90 percent. The horn turns small and metallic.", "French horn, model", "snap", 90, 100, 96, "A horn player keeps a hand in the bell. Pushed right in, it changes the sound completely.", "The hand in the bell"), {snap: 20}),
+    ac_explore("Shape your flute", "Move at least two controls.", "Flute, model", ["pos", "posY", "damp", "snap"], 2, "The player is part of the instrument: breath, lip and tongue all change the tube.", "Your flute"),
+    ac_keep("Keep your wind instrument.", "Flute, model", "Something makes the air pulse, and the tube chooses which pulses last.")
   ]
 }

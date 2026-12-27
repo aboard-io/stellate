@@ -5645,27 +5645,27 @@ window.S88App.splMetadata = {
   "studios/acoustics-bowed": {
     "title": "Bowed strings",
     "icon": "T_PHYS",
-    "about": "Slip-stick bowing, bow pressure, speed, and sul ponticello versus sul tasto"
+    "about": "How a bow keeps a string moving: its place, pressure and speed"
   },
   "studios/acoustics-formants": {
-    "title": "Vocal tract and formants",
+    "title": "The voice and its vowels",
     "icon": "singer",
-    "about": "Glottal source, F1/F2 vowel formants, bandwidth, and aspiration noise"
+    "about": "How the throat turns one buzz into every vowel"
   },
   "studios/acoustics-strings": {
     "title": "Plucked strings",
     "icon": "T_GUITAR",
-    "about": "Where you pluck a string, how it loses highs, and why nylon differs from steel"
+    "about": "Where a string is plucked, how long it rings, and how nylon differs from steel"
   },
   "studios/acoustics-struck": {
-    "title": "Struck bars, bells, and piano",
+    "title": "Struck bars, bells and piano",
     "icon": "T_PIANO",
-    "about": "Hammer hardness, string stiffness, inharmonic partials, and damper decay"
+    "about": "What the hammer does, how long things ring, and why a bell sounds out of tune"
   },
   "studios/acoustics-winds": {
     "title": "Wind and brass tubes",
     "icon": "T_BRASS",
-    "about": "Open versus closed bores, reed excitation, lip buzz, breath noise, and brass brilliance"
+    "about": "What starts the air moving, and how the tube shapes it"
   },
   "studios/chance-bells": {
     "title": "Ringing the changes",

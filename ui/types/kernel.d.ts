@@ -104,7 +104,7 @@ interface LimitPreset { name: string; about: string; limits: SongLimits }
 interface S88LimitsApi { FIELDS: LimitField[]; PRESETS: LimitPreset[]; CONVERTERS: string[]; of(s?: any): SongLimits; presetOf(s?: any): string; text(key: string, s?: any): string; set(s: any, key: string, v: any): Op[]; preset(s: any, name: string): Op[] }
 /** the master section (song.mix: every field optional; M.MIX_DEFAULTS has what a song leaves out) */
 interface SongMix {
-  consoleDrive?: number; consoleOn?: number; gain?: number; monoBass?: number; monoHz?: number; comp?: number; glue?: number; tape?: number; limiter?: number; ceiling?: number; bits?: number;
+  consoleDrive?: number; consoleOn?: number; gain?: number; monoBass?: number; monoHz?: number; width?: number; comp?: number; glue?: number; tape?: number; limiter?: number; ceiling?: number; bits?: number;
   dither?: number; eq?: any; [k: string]: unknown;
 }
 /** a song as it comes (a file, a factory record, a song being built): what migrate fills in may be missing */

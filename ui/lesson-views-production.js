@@ -35,7 +35,7 @@ function drawAnalyzer(/** @type {any} */ st, /** @type {string} */ mode, /** @ty
     svg.append(svgEl('text', { x: 32, y: 92, class: 'pr-sub', 'text-anchor': 'end' }, '0dB'));
     svg.append(svgEl('text', { x: W - 20, y: 20, class: 'pr-lbl', 'text-anchor': 'end' }, `${Room.names[t]}${st.bypass ? ' (bypassed)' : ''}`));
   } else if (mode === 'dynamics') {
-    const th = Room.read(t, 'compThresh'), rat = 1 + (Room.read(t, 'compRatio') / 100) * 11;
+    const th = Room.read(t, 'compThresh'), rat = Room.ratioOf(Room.read(t, 'compRatio'));
     const x0 = 150, y0 = 150, sz = 128, thN = th / 100;
     svg.append(svgEl('rect', { x: x0, y: y0 - sz, width: sz, height: sz, class: 'pr-grid' }));
     svg.append(svgEl('line', { x1: x0, y1: y0, x2: x0 + sz, y2: y0 - sz, class: 'pr-axis', 'stroke-dasharray': '4 4' }));
@@ -50,7 +50,7 @@ function drawAnalyzer(/** @type {any} */ st, /** @type {string} */ mode, /** @ty
     svg.append(svgEl('text', { x: x0 + sz + 24, y: 60, class: 'pr-lbl' }, `${Room.names[t]} Compressor`));
     svg.append(svgEl('text', { x: x0 + sz + 24, y: 82, class: 'pr-sub' }, `Threshold: ${Math.round(-60 + th * 0.6)} dB`));
     svg.append(svgEl('text', { x: x0 + sz + 24, y: 102, class: 'pr-sub' }, `Ratio: ${rat.toFixed(1)}:1`));
-    svg.append(svgEl('text', { x: x0 + sz + 24, y: 122, class: 'pr-sub' }, `Attack: ${Math.round(1 + Room.read(t, 'compAttack') * 0.99)} ms`));
+    svg.append(svgEl('text', { x: x0 + sz + 24, y: 122, class: 'pr-sub' }, `Attack: ${Room.controls.compAttack.fmt(Room.read(t, 'compAttack'))}`));
   } else if (mode === 'space') {
     const cx = W / 2, base = 152, wScale = st.mono ? 0 : (st.mix.width ?? 100) / 100;
     svg.append(svgEl('path', { d: `M60 ${base} A 200 130 0 0 1 ${W - 60} ${base}`, class: 'pr-grid' }));

@@ -2,6 +2,11 @@
 // The members its files define: app/words.js, app/mod.js, app/driver.js, app/sound.js, app/vid.js, app/perform.js, app/shell.js, app/voice.js, app/files.js, app/band.js, app/audio.js, app/sample.js, app/genres.js, app/cube.js, app/budget.js, app/gm.js.
 interface EffectTarget {where: InsWhere & {slot:number}; item: Insert; label:string}
 interface S88AppApi {
+  /** the lessons of each part of Learn, in the order they are taught (ui/kit/shelf.js) */
+  lessonOrder?: Record<string, string[]> | null;
+  /** the lessons on modelled instruments and on mixing (os/app/acoustics-room.js, production-room.js) */
+  acousticsRoom: any;
+  productionRoom: any;
   /** the games of ui/spl/games as their rooms read them (tools/spl_games.mjs), and Stoats (ui/os/app/stoats.js) */
   games: Record<string, string>; stoats: any;
   /** a bar of a track as a sheet, Third Copy's desk and Advance Notice's wall (ui/os/app/sheets.js, copier.js, notice.js) */

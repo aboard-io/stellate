@@ -1,7 +1,7 @@
 # @title Plucked strings
 # @icon T_GUITAR
 # @order 1
-# @about Where you pluck a string, how it loses highs, and why nylon differs from steel
+# @about Where a string is plucked, how long it rings, and how nylon differs from steel
 use "room"
 use "acoustics"
 
@@ -12,12 +12,12 @@ let room = {
   tempo: 92,
   models: ["Nylon guitar, model", "Steel guitar, model"],
   lesson: [
-    ac_at(ac_range("Pluck near the bridge", "Slide Contact / position toward the bridge (below 25%). Notice how the upper harmonics leap out.", "Nylon guitar, model", "pos", 0, 32, 18, "A pluck near the bridge creates a sharp corner on the string, boosting high harmonics for a bright, metallic timbre.", "String excitation: sul ponticello"), {pos: 64}),
-    ac_at(ac_range("Pluck toward the middle", "Move Contact / position toward the centre of the string (above 65%). Hear the even harmonics fade and the tone turn hollow.", "Nylon guitar, model", "pos", 82, 127, 108, "Plucking at a harmonic node suppresses every partial with a node there. At the midpoint, even harmonics vanish.", "Harmonic node cancellation"), {pos: 24}),
-    ac_at(ac_range("Damp the high partials", "Raise Damping above 70% so the upper partials die away fast while the fundamental lingers.", "Nylon guitar, model", "damp", 70, 100, 84, "Every vibrating string loses high frequencies faster than low ones because air drag and internal friction act more strongly on rapid bends.", "Frequency-dependent loss"), {damp: 30}),
-    ac_at(ac_range("Sharpen the plectrum", "Raise Attack / hardness above 75% to mimic a stiff pick releasing the string.", "Steel guitar, model", "snap", 75, 100, 88, "A harder plectrum releases the string more abruptly, injecting high-frequency energy into the first few milliseconds.", "Exciter hardness"), {snap: 30}),
-    ac_compare("Nylon versus steel", "Switch between Nylon guitar and Steel guitar. Listen to sustain and high-frequency shimmer.", "Nylon guitar, model", ["Nylon guitar, model", "Steel guitar, model"], "Steel strings vibrate under higher tension with less internal damping, so their upper partials ring longer and brighter.", "Material stiffness and loss"),
-    ac_explore("Shape your own guitar", "Move at least two controls to voice a warm fingerstyle or bright flat-pick sound.", "Steel guitar, model", ["pos", "damp", "snap", "posY"], 2, "Pluck position, pick hardness, and damping give a single string model an entire expressive palette.", "Performable string model"),
-    ac_keep("Save your plucked instrument into the lesson session.", "Steel guitar, model", "Every real plucked string balances where it is excited, how hard it is released, and how fast its upper partials fade.")
+    ac_at(ac_range("Pluck near the bridge", "Move Pluck down below a quarter. The note gets thinner and brighter.", "Nylon guitar, model", "posY", 0, 31, 12, "Near the bridge the string is hard to push aside, so the low partials get little and the high ones stand out.", "Where it is plucked"), {posY: 80}),
+    ac_at(ac_range("Pluck over the neck", "Move Pluck up above three quarters. The note gets rounder.", "Nylon guitar, model", "posY", 96, 127, 114, "Towards the middle the string moves freely, so the lowest partial gets most of the energy.", "Where it is plucked"), {posY: 16}),
+    ac_at(ac_range("Mute the string", "Bring Decay down below a quarter. Each note dies almost at once.", "Nylon guitar, model", "damp", 0, 25, 10, "A hand resting on the strings soaks up their energy. That is palm muting.", "How long it rings"), {damp: 60}),
+    ac_at(ac_range("Let it ring", "Raise Decay above three quarters. The notes run into each other.", "Steel guitar, model", "damp", 75, 100, 90, "With little to soak it up, a string can ring for many seconds.", "How long it rings"), {damp: 25}),
+    ac_compare("Nylon and steel", "Play both guitars. Listen to the end of each note.", "Nylon guitar, model", ["Nylon guitar, model", "Steel guitar, model"], "Nylon loses its high partials quickly. Steel keeps more of them as the note fades.", "What the string is made of"),
+    ac_explore("Shape your own guitar", "Move at least two controls, for a soft fingered sound or a bright one.", "Steel guitar, model", ["pos", "posY", "damp", "snap"], 2, "Pick, place, decay and body: four choices, and one string sounds like many guitars.", "Your guitar"),
+    ac_keep("Keep your guitar.", "Steel guitar, model", "What plucks the string, where, and what it is made of decide most of the sound.")
   ]
 }

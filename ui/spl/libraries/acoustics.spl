@@ -19,7 +19,7 @@ end
 # switch between two or more modeled instruments and compare them
 def ac_compare(goal, ask, model, models, recap, note)
   return {
-    goal: goal, ask: ask, model: model, models: models, move: ["pos", "damp", "snap"],
+    goal: goal, ask: ask, model: model, models: models, move: [],
     show: [{do: "compare"}],
     check: {ac_compared: len(models)},
     recap: recap,
@@ -41,7 +41,7 @@ end
 # final step: add the modeled instrument you shaped to the open song
 def ac_keep(ask, model, recap)
   return {
-    goal: "Keep your instrument", ask: ask, model: model, keep: true, move: ["pos", "damp", "snap"],
+    goal: "Keep your instrument", ask: ask, model: model, keep: true, move: [],
     show: [],
     check: {ac_kept: true},
     recap: recap

@@ -10,13 +10,11 @@ const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 const step = () => /** @type {any} */ (A.roomStep());
 const mine = () => { const r = A.room(); return !!r && r.surface === 'acoustics' && !!U.room.id; };
 
-const PARAMS = /** @type {Record<string, { label: string, lo: number, hi: number, unit: string, hint: string }>} */ ({
-  pos: { label: 'Contact / position', lo: 0, hi: 127, unit: '%', hint: 'Where the string, tube, bar, or tract is excited or shaped' },
-  posY: { label: 'Pressure / depth', lo: 0, hi: 127, unit: '%', hint: 'Bow pressure, pickup place, bore depth, stiffness, or jaw height' },
-  posZ: { label: 'Speed / resonance', lo: 0, hi: 127, unit: '%', hint: 'Bow speed, overblow velocity, body resonance, or formant focus' },
-  damp: { label: 'Damping', lo: 0, hi: 100, unit: '%', hint: 'How quickly upper partials lose energy' },
-  snap: { label: 'Attack / hardness', lo: 0, hi: 100, unit: '%', hint: 'Plectrum edge, hammer hardness, tonguing, or consonant burst' },
-  breath: { label: 'Noise / air', lo: 0, hi: 100, unit: '%', hint: 'Rosin scrape, breath turbulence, or aspiration noise' },
+// The seven controls a modelled instrument may have, and how far each goes. What a control IS differs by instrument (damp is
+// DECAY on a guitar, REED on a clarinet, BRASS on a trumpet), so its name and its words come from the instrument: M.kindFields.
+const PARAMS = /** @type {Record<string, { lo: number, hi: number }>} */ ({
+  pos: { lo: 0, hi: 127 }, posY: { lo: 0, hi: 127 }, posZ: { lo: 0, hi: 127 },
+  damp: { lo: 0, hi: 100 }, snap: { lo: 0, hi: 100 }, cons: { lo: 0, hi: 100 }, breath: { lo: 0, hi: 100 },
 });
 
 const PHRASES = /** @type {Record<string, number[][]>} */ ({
@@ -30,12 +28,20 @@ const PHRASES = /** @type {Record<string, number[][]>} */ ({
 const st = {
   family: 'plucked',
   model: 'Nylon guitar, model',
-  vals: /** @type {Record<string, number>} */ ({ pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, breath: 0 }),
+  vals: /** @type {Record<string, number>} */ ({}),
   from: /** @type {Record<string, number>} */ ({}),
   compared: /** @type {Set<string>} */ (new Set()),
   moved: /** @type {Set<string>} */ (new Set()),
   kept: false,
   was: -1,
+};
+
+/** the open instrument's own controls: [key, NAME, what it does] */
+const fields = () => M.kindFields(M.song.tracks[0]?.patch?.ops?.[0]).filter((/** @type {any[]} */ f) => PARAMS[f[0]]);
+/** one control as the instrument calls it */
+const param = (/** @type {string} */ k) => {
+  const f = fields().find((/** @type {any[]} */ x) => x[0] === k), name = f ? String(f[1]) : k;
+  return PARAMS[k] ? { ...PARAMS[k], label: name.charAt(0) + name.slice(1).toLowerCase(), hint: f ? String(f[2]) : '' } : null;
 };
 
 const toPct = (/** @type {string} */ k, /** @type {number} */ v) => {
@@ -44,49 +50,31 @@ const toPct = (/** @type {string} */ k, /** @type {number} */ v) => {
 };
 
 function findPatch(/** @type {string} */ name) {
-  const p = L.presetNamed && L.presetNamed('patches', name);
-  if (p && p.patch) return copy(p.patch);
-  // safe fallback synthesized patch if preset index is not yet loaded in minimal environments
-  return copy(M.newPatch ? M.newPatch() : M.song.tracks[0].patch);
+  const p = L.presetNamed('patches', name);
+  if (!p || !p.patch) throw new Error('No instrument called ' + name);
+  return copy(p.patch);
 }
 
-function readOpVals(/** @type {any} */ patch) {
-  const o = (patch && patch.ops && patch.ops[0]) || {};
-  return {
-    pos: clamp(Number(o.pos ?? 64), 0, 127),
-    posY: clamp(Number(o.posY ?? 64), 0, 127),
-    posZ: clamp(Number(o.posZ ?? 0), 0, 127),
-    damp: clamp(Number(o.damp ?? 50), 0, 100),
-    snap: clamp(Number(o.snap ?? 50), 0, 100),
-    breath: clamp(Number(o.breath ?? 0), 0, 100),
-  };
-}
-
-function applyModel(/** @type {string} */ modelName, /** @type {Record<string, number> | undefined} */ overrides) {
+/** the instrument's own settings, with the step's over them. Nothing it does not have is written */
+function applyModel(/** @type {string} */ modelName, /** @type {Record<string, number>} */ overrides = {}) {
+  const patch = findPatch(modelName), op = patch.ops[0];
   st.model = modelName;
   st.compared.add(modelName);
-  const patch = findPatch(modelName);
-  const base = readOpVals(patch);
-  st.vals = { ...base, ...(overrides || {}) };
-  if (patch.ops && patch.ops[0]) {
-    for (const k of Object.keys(PARAMS)) patch.ops[0][k] = st.vals[k];
-  }
-  const t = M.song.tracks[0];
-  if (t) {
-    Doc.dispatch([O.set(['tracks', 0, 'patch'], patch), O.set(['tracks', 0, 'name'], modelName.replace(/, model$/, '').toUpperCase().slice(0, 12))], { label: 'ACOUSTICS ' + modelName });
-  }
+  for (const [k, v] of Object.entries(overrides)) op[k] = v;
+  st.vals = {};
+  for (const [k] of M.kindFields(op)) if (PARAMS[k]) st.vals[k] = clamp(Number(op[k] ?? (PARAMS[k].hi / 2)), PARAMS[k].lo, PARAMS[k].hi);
+  // (mode 0: a track that plays notes. The new song's first track is drums, which would play its pads)
+  Doc.dispatch([O.set(['tracks', 0, 'mode'], 0), O.set(['tracks', 0, 'patch'], patch),
+    O.set(['tracks', 0, 'name'], modelName.replace(/, model$/, '').toUpperCase().slice(0, 12))], { label: 'ACOUSTICS ' + modelName });
 }
 
 function applyParam(/** @type {string} */ k, /** @type {number} */ v) {
   const p = PARAMS[k];
-  if (!p) return;
+  if (!p || !(k in st.vals)) return;
   const val = clamp(Math.round(v), p.lo, p.hi);
   st.vals[k] = val;
   if (st.from[k] !== val) st.moved.add(k);
-  const t = M.song.tracks[0];
-  if (t && t.patch && t.patch.ops && t.patch.ops[0]) {
-    Doc.dispatch([O.set(['tracks', 0, 'patch', 'ops', 0, k], val)], { label: 'ACOUSTICS ' + k.toUpperCase() });
-  }
+  Doc.dispatch([O.set(['tracks', 0, 'patch', 'ops', 0, k], val)], { label: 'ACOUSTICS ' + k.toUpperCase() });
 }
 
 function writePhrase(/** @type {string} */ family) {
@@ -105,9 +93,10 @@ function scoreOf(/** @type {any} */ c) {
   if (!c) return null;
   if (c.ac_within) {
     const { k, lo, hi } = c.ac_within;
-    const p = PARAMS[k] || { lo: 0, hi: 100, label: k, unit: '%' };
+    const p = param(k);
+    if (!p) return null;
     const v = st.vals[k] ?? 0;
-    const norm = (x) => clamp((x - p.lo) / (p.hi - p.lo || 1), 0, 1);
+    const norm = (/** @type {number} */ x) => clamp((x - p.lo) / (p.hi - p.lo || 1), 0, 1);
     const ok = v >= lo && v <= hi;
     return A.roomMeter(`${p.label}: ${toPct(k, v)}% (want ${toPct(k, lo)}-${toPct(k, hi)}%)`, norm(v), norm(lo), norm(hi), ok);
   }
@@ -118,8 +107,8 @@ function scoreOf(/** @type {any} */ c) {
 }
 
 A.acousticsRoom = {
-  params: PARAMS,
-  now: () => ({ family: st.family, model: st.model, vals: { ...st.vals }, from: { ...st.from }, compared: [...st.compared], moved: [...st.moved], kept: st.kept, pct: (k) => toPct(k, st.vals[k] ?? 0) }),
+  param,
+  now: () => ({ family: st.family, model: st.model, vals: { ...st.vals }, from: { ...st.from }, compared: [...st.compared], moved: [...st.moved], kept: st.kept, pct: (/** @type {string} */ k) => toPct(k, st.vals[k] ?? 0) }),
   modelsOf: () => {
     const s = step(), r = A.room();
     const list = (s && s.models) || (r && r.models) || [st.model];
@@ -130,15 +119,15 @@ A.acousticsRoom = {
 
 const mayMove = (/** @type {string} */ k) => {
   const s = step();
-  return mine() && U.room.phase !== 'show' && !!PARAMS[k] && (!s || !s.move || s.move.includes(k));
+  return mine() && U.room.phase !== 'show' && k in st.vals && (!s || !s.move || s.move.includes(k));
 };
 
 C.defs('studios', [
   {
     id: 'acoustics.set', args: { k: 'str', value: 'num' }, label: 'ACOUSTIC CONTROL', noIcon: 'a slider',
-    tip: 'Shape a physical parameter of the modeled instrument (pos, posY, posZ, damp, snap, breath)',
+    tip: 'Shape a physical parameter of the modeled instrument (pos, posY, posZ, damp, snap, cons, breath)',
     when: (c, a) => mayMove(String(a.k)),
-    whyNot: (c, a) => !mine() ? 'Open an acoustics lesson first' : U.room.phase === 'show' ? 'Wait for the demonstration to finish' : !PARAMS[String(a.k)] ? 'Unknown physical parameter' : 'This step focuses on different controls',
+    whyNot: (c, a) => !mine() ? 'Open an acoustics lesson first' : U.room.phase === 'show' ? 'Wait for the demonstration to finish' : !(String(a.k) in st.vals) ? 'This instrument has no such control' : 'This step focuses on different controls',
     needs: () => mine() ? null : ['room.open', { name: 'acoustics-strings' }],
     gen: () => { const s = step(), k = s && (s.move || [])[0]; return k ? { k, value: PARAMS[k] ? Math.round((PARAMS[k].lo + PARAMS[k].hi) / 2) : 50 } : null; },
     run: (c, a) => { applyParam(String(a.k), +a.value); },
@@ -174,7 +163,7 @@ C.defs('studios', [
   },
   {
     id: 'acoustics.keep', args: {}, label: 'KEEP INSTRUMENT', icon: 'check',
-    tip: 'Save the modeled instrument you shaped into your song',
+    tip: 'Keep the instrument you shaped, and finish the lesson',
     when: () => mine(),
     whyNot: () => 'Open an acoustics lesson first',
     gen: () => ({}),

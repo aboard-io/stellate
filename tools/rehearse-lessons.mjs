@@ -1,5 +1,5 @@
 // Headless Musicologist Rehearsal for Stellate 88 Lessons
-// Uses ~/dev/command-graph (createEngine, createHelp, createHand, rehearse, compare, sheet)
+// Uses the command-graph package beside this folder, or the one COMMAND_GRAPH names (createEngine, createHelp, createHand, rehearse, compare, sheet)
 // over Stellate's REAL headless kernel (tests/headless.js). Zero browser, zero screenshots.
 //
 //   node tools/rehearse-lessons.mjs               run Round 0 vs Round 1
@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
-import { createEngine, createHand, createHelp, rehearse, compare, sheet } from '/Users/ford/dev/command-graph/index.js';
+const { createEngine, createHand, createHelp, rehearse, compare, sheet } = await import(new URL(process.env.COMMAND_GRAPH || '../../command-graph/index.js', import.meta.url).href);
 import S88L10n from '../ui/lib/l10n/index.js';
 
 const require = createRequire(import.meta.url);

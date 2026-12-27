@@ -11,6 +11,8 @@ const step = () => /** @type {any} */ (A.roomStep());
 const mine = () => { const r = A.room(); return !!r && r.surface === 'production' && !!U.room.id; };
 
 const NAMES = ['DRUMS', 'BASS', 'KEYS', 'LEAD'];
+// (the compressor's own scales: ui/spl/effects/dynamics/compressor.spl, 1 to 20:1 and 0.1 to 100 ms, both exponential)
+const ratioOf = (/** @type {number} */ v) => 20 ** (v / 100), attackOf = (/** @type {number} */ v) => 0.1 * 1000 ** (v / 100);
 const CONTROLS = /** @type {Record<string, { label: string, lo: number, hi: number, unit: string, scope: 'track' | 'mix', fmt?: (v: number) => string }>} */ ({
   level: { label: 'Level', lo: 0, hi: 100, unit: '', scope: 'track', fmt: v => `${Math.round(v)}` },
   pan: { label: 'Pan', lo: -100, hi: 100, unit: '', scope: 'track', fmt: v => v === 0 ? 'Center' : v < 0 ? `${Math.abs(Math.round(v))} L` : `${Math.round(v)} R` },
@@ -20,8 +22,8 @@ const CONTROLS = /** @type {Record<string, { label: string, lo: number, hi: numb
   eqMidF: { label: 'EQ mid freq', lo: 0, hi: 127, unit: 'Hz', scope: 'track', fmt: v => `${Math.round(M.eqMidHz(v))} Hz` },
   eqHigh: { label: 'EQ high', lo: 0, hi: 127, unit: 'dB', scope: 'track', fmt: v => `${M.eqDb(v) > 0 ? '+' : ''}${M.eqDb(v).toFixed(1)} dB` },
   compThresh: { label: 'Threshold', lo: 0, hi: 100, unit: '%', scope: 'track', fmt: v => `${Math.round(-60 + v * 0.6)} dB` },
-  compRatio: { label: 'Ratio', lo: 0, hi: 100, unit: ':1', scope: 'track', fmt: v => `${(1 + (v / 100) * 11).toFixed(1)}:1` },
-  compAttack: { label: 'Attack', lo: 0, hi: 100, unit: 'ms', scope: 'track', fmt: v => `${Math.round(1 + v * 0.99)} ms` },
+  compRatio: { label: 'Ratio', lo: 0, hi: 100, unit: ':1', scope: 'track', fmt: v => `${ratioOf(v).toFixed(1)}:1` },
+  compAttack: { label: 'Attack', lo: 0, hi: 100, unit: 'ms', scope: 'track', fmt: v => `${attackOf(v) < 10 ? attackOf(v).toFixed(1) : Math.round(attackOf(v))} ms` },
   drive: { label: 'Drive', lo: 0, hi: 100, unit: '%', scope: 'track', fmt: v => `${Math.round(v)}%` },
   width: { label: 'Stereo width', lo: 0, hi: 200, unit: '%', scope: 'mix', fmt: v => `${Math.round(v)}%` },
   glue: { label: 'Bus glue', lo: 0, hi: 100, unit: '%', scope: 'mix', fmt: v => `${Math.round(v)}%` },
@@ -46,20 +48,14 @@ function ensureEq(/** @type {number} */ t) {
   return tr.eq ? copy(tr.eq) : M.EQ_DEFAULTS();
 }
 
-function ensureInsert(/** @type {number} */ t, /** @type {string} */ type) {
-  const tr = M.song.tracks[t];
-  if (!tr) return -1;
-  const list = tr.inserts || [];
-  const idx = list.findIndex((/** @type {any} */ x) => x && x.type === type);
-  if (idx >= 0) return idx;
-  const free = list.findIndex((/** @type {any} */ x) => !x || x.type === 'OFF');
-  const slot = free >= 0 ? free : list.length;
-  const ins = M.insert({ type });
-  ins.type = type;
-  ins.on = 1;
-  ins.p = type === 'COMPRESSOR' ? [60, 40, 35, 45] : type === 'DRIVE' ? [20, 50, 40, 80] : [50, 50, 50, 50];
-  Doc.dispatch([O.set(['tracks', t, 'inserts', slot], ins)], { label: 'PROD INSERT ' + type });
-  return slot;
+/** one knob of a track's compressor or drive, in one edit: the effect is put in if the track has none (nothing is read back) */
+function setInsert(/** @type {number} */ t, /** @type {string} */ type, /** @type {number} */ knob, /** @type {number} */ v, /** @type {string} */ label) {
+  const list = M.song.tracks[t].inserts || [], at = list.findIndex((/** @type {any} */ x) => x && x.type === type);
+  const free = list.findIndex((/** @type {any} */ x) => !x || x.type === 'OFF'), slot = at >= 0 ? at : free >= 0 ? free : list.length;
+  const ins = at >= 0 ? copy(list[at]) : { ...M.insert({ type }), type, p: type === 'COMPRESSOR' ? [60, 40, 35, 45] : [0, 50, 40, 80] };
+  ins.on = st.bypass ? 0 : 1;
+  ins.p[knob] = v;
+  Doc.dispatch([O.set(['tracks', t, 'inserts', slot], ins)], { label });
 }
 
 function readVal(/** @type {number} */ t, /** @type {string} */ k) {
@@ -113,19 +109,8 @@ function writeVal(/** @type {number} */ t, /** @type {string} */ k, /** @type {n
     eq[field] = v;
     Doc.dispatch([O.set(['tracks', t, 'eq'], eq)], { label: 'PROD ' + k.toUpperCase() });
   } else if (k === 'compThresh' || k === 'compRatio' || k === 'compAttack') {
-    const slot = ensureInsert(t, 'COMPRESSOR');
-    const pIdx = k === 'compThresh' ? 0 : k === 'compRatio' ? 1 : 2;
-    const ins = copy(M.song.tracks[t].inserts[slot]);
-    ins.on = st.bypass ? 0 : 1;
-    ins.p[pIdx] = v;
-    Doc.dispatch([O.set(['tracks', t, 'inserts', slot], ins)], { label: 'PROD ' + k.toUpperCase() });
-  } else if (k === 'drive') {
-    const slot = ensureInsert(t, 'DRIVE');
-    const ins = copy(M.song.tracks[t].inserts[slot]);
-    ins.on = st.bypass ? 0 : 1;
-    ins.p[0] = v;
-    Doc.dispatch([O.set(['tracks', t, 'inserts', slot], ins)], { label: 'PROD DRIVE' });
-  }
+    setInsert(t, 'COMPRESSOR', k === 'compThresh' ? 0 : k === 'compRatio' ? 1 : 2, v, 'PROD ' + k.toUpperCase());
+  } else if (k === 'drive') setInsert(t, 'DRIVE', 0, v, 'PROD DRIVE');
   st.moved.add(k);
 }
 
@@ -150,6 +135,14 @@ function setMono(/** @type {boolean} */ on) {
   Doc.dispatch([O.set(['mix'], mix)], { label: on ? 'PROD MONO CHECK' : 'PROD STEREO' });
 }
 
+/** A/B, mono and solo are ways of listening: none goes on into the next step, or into the song that is kept */
+function listenPlain() {
+  if (st.bypass) setBypass(false);
+  if (st.mono) setMono(false);
+  const ops = M.song.tracks.flatMap((/** @type {any} */ t, /** @type {number} */ i) => t.solo ? [O.set(['tracks', i, 'solo'], 0)] : []);
+  if (ops.length) Doc.dispatch(ops, { label: 'PROD ALL TRACKS' });
+}
+
 function seedSong() {
   const s = copy(A.INIT.song());
   s.bpm = 118;
@@ -163,12 +156,14 @@ function seedSong() {
   const keys = [0, 4, 8, 12].flatMap(x => [60, 64, 67].map(n => M.note({ n, s: x, l: 4, v: 72 })));
   const lead = [[0, 72, 4], [4, 74, 4], [8, 76, 4], [12, 79, 4]].map(([x, n, l]) => M.note({ n, s: x, l, v: 88 }));
   const defs = [
-    { name: 'DRUMS', mode: 3, level: 82, pan: 0, notes: [...kick, ...snare, ...hat], sends: [0, 0, 8] },
-    { name: 'BASS', mode: 0, level: 74, pan: 0, notes: bass, sends: [0, 0, 0] },
-    { name: 'KEYS', mode: 0, level: 62, pan: -18, notes: keys, sends: [0, 0, 18] },
-    { name: 'LEAD', mode: 0, level: 76, pan: 6, notes: lead, sends: [0, 0, 26] },
+    { name: 'DRUMS', mode: 3, patch: '', level: 82, pan: 0, notes: [...kick, ...snare, ...hat], sends: [0, 0, 8] },
+    { name: 'BASS', mode: 0, patch: 'Finger bass, model', level: 74, pan: 0, notes: bass, sends: [0, 0, 0] },
+    { name: 'KEYS', mode: 0, patch: 'Tine piano, model', level: 62, pan: -18, notes: keys, sends: [0, 0, 18] },
+    { name: 'LEAD', mode: 0, patch: 'Trumpet, model', level: 76, pan: 6, notes: lead, sends: [0, 0, 26] },
   ];
   defs.forEach((d, i) => {
+    const named = d.patch && L.presetNamed('patches', d.patch);
+    if (named) s.tracks[i].patch = copy(named.patch);
     Object.assign(s.tracks[i], {
       name: d.name, mode: d.mode, level: d.level, pan: d.pan, sends: d.sends, mute: 0, solo: 0,
       eq: M.EQ_DEFAULTS(), inserts: [],
@@ -182,9 +177,9 @@ function seedSong() {
 
 function applyStepSetup(/** @type {any} */ s) {
   if (!s) return;
+  listenPlain();
   st.track = s.track ?? 0;
   U.room.track = st.track;
-  st.bypass = false;
   st.moved = new Set();
   st.abCount = 0;
   st.kept = false;
@@ -201,8 +196,8 @@ function scoreOf(/** @type {any} */ c) {
     const def = CONTROLS[k];
     if (!def) return null;
     const v = readVal(track ?? st.track, k);
-    const norm = (x) => clamp((x - def.lo) / (def.hi - def.lo || 1), 0, 1);
-    const fmt = def.fmt || ((x) => String(Math.round(x)));
+    const norm = (/** @type {number} */ x) => clamp((x - def.lo) / (def.hi - def.lo || 1), 0, 1);
+    const fmt = def.fmt || ((/** @type {number} */ x) => String(Math.round(x)));
     const tName = def.scope === 'mix' ? 'MIX' : NAMES[track ?? st.track];
     return A.roomMeter(`${tName} ${def.label}: ${fmt(v)} (want ${fmt(lo)} to ${fmt(hi)})`, norm(v), norm(lo), norm(hi), v >= lo && v <= hi);
   }
@@ -215,6 +210,7 @@ function scoreOf(/** @type {any} */ c) {
 }
 
 A.productionRoom = {
+  ratioOf, attackOf,
   names: NAMES,
   controls: CONTROLS,
   read: readVal,
@@ -292,13 +288,14 @@ A.roomKinds.production = /** @type {any} */ ({
   replay: true,
   async open(/** @type {any} */ room) {
     if (A.playing()) A.roomExec('transport.stop');
-    seedSong();
+    await Promise.all([A.worldReady(), L.presetsReady('patches')]);
     st.soloed = new Set();
     st.mono = false;
     st.bypass = false;
+    seedSong();
     applyStepSetup(room.lesson[0]);
   },
-  close() { if (A.playing()) A.roomExec('transport.stop'); },
+  close() { if (A.playing()) A.roomExec('transport.stop'); listenPlain(); },
   keep() {
     const was = {
       track: st.track, bypass: st.bypass, mono: st.mono, abCount: st.abCount,

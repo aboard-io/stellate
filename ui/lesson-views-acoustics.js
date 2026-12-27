@@ -10,76 +10,59 @@ const svgEl = (/** @type {string} */ tag, /** @type {Record<string, any>} */ att
   return e;
 };
 
+// What is drawn follows the instrument's own controls (st.vals: only those it has).
+/** the vowels A E I O U: their first two formants, Hz */ const VOWELS = [[730, 1090], [530, 1840], [270, 2290], [570, 840], [300, 870]];
+/** how the partials of a struck thing lie over the lowest: a bar cut to 1, 4 and 10; a free tube; a string */
+const PARTIALS = (/** @type {string} */ model) => /marimba/i.test(model) ? [1, 4, 10] : /bell/i.test(model) ? [1, 2.76, 5.4, 8.93, 13.34, 18.64]
+  : Array.from({ length: 10 }, (_, i) => (i + 1) * Math.sqrt(1 + 0.0004 * (i + 1) ** 2));
+
 function drawPhysics(/** @type {any} */ st) {
   const W = 520, H = 170;
-  const v = st.vals || {}, p = (k) => (v[k] ?? 50) / (k === 'pos' || k === 'posY' || k === 'posZ' ? 127 : 100);
-  const pos = p('pos'), posY = p('posY'), posZ = p('posZ'), damp = p('damp'), snap = p('snap'), breath = p('breath');
-  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ac-pic', role: 'img', 'aria-label': `${st.family} acoustics diagram for ${st.model}` });
+  const p = (/** @type {string} */ k, /** @type {number} */ none = 0.5) => st.vals[k] == null ? none : st.vals[k] / (/^pos/.test(k) ? 127 : 100);
+  const text = (/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ cls, /** @type {string} */ at, /** @type {string} */ t) => svg.append(svgEl('text', { x: x.toFixed(1), y, class: cls, 'text-anchor': at }, t));
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ac-pic', role: 'img', 'aria-label': `${st.model.replace(/, model$/, '')}: how it sounds` });
   if (st.family === 'plucked' || st.family === 'bowed') {
-    const x0 = 40, x1 = W - 40, y = 84, px = x0 + (x1 - x0) * (0.1 + 0.45 * pos);
-    const amp = 26 + 24 * (st.family === 'bowed' ? posY : snap);
-    svg.append(svgEl('rect', { x: x0 - 6, y: 40, width: 6, height: 88, rx: 2, class: 'ac-body' }));
-    svg.append(svgEl('rect', { x: x1, y: 40, width: 6, height: 88, rx: 2, class: 'ac-body' }));
+    // the string, bent where it is plucked or bowed (PLACE and PLUCK are both posY: the bridge to the neck)
+    const bowed = st.family === 'bowed', x0 = 40, x1 = W - 40, y = 104, at = 0.04 + 0.46 * p('posY'), px = x0 + (x1 - x0) * at;
+    const amp = bowed ? 34 : 24 + 30 * p('damp');
+    svg.append(svgEl('rect', { x: x0 - 6, y: 60, width: 6, height: 70, rx: 2, class: 'ac-body' }), svgEl('rect', { x: x1, y: 60, width: 6, height: 70, rx: 2, class: 'ac-body' }));
     svg.append(svgEl('line', { x1: x0, y1: y, x2: x1, y2: y, class: 'ac-axis', 'stroke-dasharray': '4 4' }));
-    const pts = [];
-    for (let i = 0; i <= 40; i++) {
-      const t = i / 40, x = x0 + (x1 - x0) * t;
-      const tri = x <= px ? (x - x0) / Math.max(1, px - x0) : (x1 - x) / Math.max(1, x1 - px);
-      const rough = Math.sin(t * Math.PI * (2 + Math.round((1 - damp) * 8))) * 0.25 * (1 - damp);
-      pts.push(`${x.toFixed(1)},${(y - (tri + rough) * amp).toFixed(1)}`);
-    }
-    svg.append(svgEl('polyline', { points: pts.join(' '), class: 'ac-wave' }));
-    svg.append(svgEl('circle', { cx: px.toFixed(1), cy: (y - amp).toFixed(1), r: 6, class: 'ac-mark' }));
-    svg.append(svgEl('text', { x: x0, y: 152, class: 'ac-sub' }, st.family === 'bowed' ? 'Bridge (sul ponticello)' : 'Bridge (bright)'));
-    svg.append(svgEl('text', { x: x1, y: 152, class: 'ac-sub', 'text-anchor': 'end' }, st.family === 'bowed' ? 'Fingerboard (sul tasto)' : 'Middle / node (hollow)'));
-    svg.append(svgEl('text', { x: px, y: 26, class: 'ac-label', 'text-anchor': 'middle' }, `${st.family === 'bowed' ? 'Bow' : 'Pluck'} ${Math.round(pos * 100)}%`));
+    svg.append(svgEl('polyline', { points: `${x0},${y} ${px.toFixed(1)},${y - amp} ${x1},${y}`, class: 'ac-wave' }), svgEl('circle', { cx: px.toFixed(1), cy: y - amp, r: 6, class: 'ac-mark' }));
+    text(x0, 152, 'ac-sub', 'start', 'Bridge'); text(x1, 152, 'ac-sub', 'end', 'Nut');
+    text(Math.max(x0 + 30, px), 36, 'ac-label', 'middle', bowed ? 'Bow' : 'Pluck');
   } else if (st.family === 'winds') {
-    const x0 = 56, x1 = W - 56, cy = 84, r = 34;
-    const isClosed = /clarinet/i.test(st.model);
-    svg.append(svgEl('rect', { x: x0, y: cy - r, width: x1 - x0, height: r * 2, rx: 6, class: 'ac-body' }));
-    if (isClosed) svg.append(svgEl('line', { x1: x0, y1: cy - r, x2: x0, y2: cy + r, class: 'ac-mark', 'stroke-width': 4 }));
-    const pts = [], pts2 = [];
-    const modes = isClosed ? 1.5 : 2;
-    for (let i = 0; i <= 48; i++) {
-      const t = i / 48, x = x0 + (x1 - x0) * t;
-      const e = (isClosed ? Math.sin(t * Math.PI * modes) : Math.cos(t * Math.PI * modes)) * (r - 6) * (0.6 + 0.4 * (1 - damp));
-      pts.push(`${x.toFixed(1)},${(cy - e).toFixed(1)}`);
-      pts2.push(`${x.toFixed(1)},${(cy + e).toFixed(1)}`);
+    // the standing wave: a clarinet and brass are shut at the player's end, a flute is open at both
+    const flute = /flute/i.test(st.model), brass = /trumpet|horn/i.test(st.model), x0 = 56, x1 = W - 56, cy = 84, r = 28, flare = brass ? 22 : 0;
+    svg.append(svgEl('path', { d: `M${x0} ${cy - r}H${x1 - 70}Q${x1 - 20} ${cy - r} ${x1} ${cy - r - flare}V${cy + r + flare}Q${x1 - 20} ${cy + r} ${x1 - 70} ${cy + r}H${x0}Z`, class: 'ac-body' }));
+    if (!flute) svg.append(svgEl('line', { x1: x0, y1: cy - r, x2: x0, y2: cy + r, class: 'ac-mark', 'stroke-width': 4 }));
+    const swing = (r - 6) * (0.25 + 0.75 * p('pos'));
+    for (const side of [1, -1]) {
+      const pts = [];
+      for (let i = 0; i <= 48; i++) { const t = i / 48; pts.push(`${(x0 + (x1 - x0) * t).toFixed(1)},${(cy + side * swing * (flute ? Math.cos(t * Math.PI * 2) : Math.sin(t * Math.PI * 1.5))).toFixed(1)}`); }
+      svg.append(svgEl('polyline', { points: pts.join(' '), class: 'ac-wave', opacity: side > 0 ? '1' : '0.45' }));
     }
-    svg.append(svgEl('polyline', { points: pts.join(' '), class: 'ac-wave' }));
-    svg.append(svgEl('polyline', { points: pts2.join(' '), class: 'ac-wave', opacity: '0.45' }));
-    svg.append(svgEl('text', { x: W / 2, y: 24, class: 'ac-label', 'text-anchor': 'middle' }, `${isClosed ? 'Closed reed tube (odd harmonics)' : 'Open bore / brass (full harmonics)'} · Air ${Math.round(breath * 100)}%`));
-    svg.append(svgEl('text', { x: x0, y: 152, class: 'ac-sub' }, 'Mouthpiece / reed'));
-    svg.append(svgEl('text', { x: x1, y: 152, class: 'ac-sub', 'text-anchor': 'end' }, 'Bell / radiating end'));
+    text(W / 2, 22, 'ac-label', 'middle', flute ? 'Open at both ends: every harmonic' : brass ? 'Shut at the lips, with a flared bell: every harmonic' : 'Shut at the reed: odd harmonics');
+    text(x0, 160, 'ac-sub', 'start', flute ? 'Mouth hole' : brass ? 'Lips' : 'Reed'); text(x1, 160, 'ac-sub', 'end', flute ? 'Open end' : 'Bell');
   } else if (st.family === 'formants') {
-    const base = 132, f1 = 90 + posY * 140, f2 = 220 + (1 - pos) * 200, q = 14 + (1 - posZ) * 34;
+    // the throat's peaks for the vowel chosen, moved up as it gets smaller
+    const base = 132, v = p('pos', 0) * 4, a = VOWELS[Math.floor(v)], b = VOWELS[Math.min(4, Math.floor(v) + 1)], t = v % 1, size = 0.85 + 0.35 * p('posY');
+    const [f1, f2] = [0, 1].map(i => (a[i] + (b[i] - a[i]) * t) * size), X = (/** @type {number} */ hz) => 36 + (W - 72) * Math.log(hz / 200) / Math.log(20), pts = [];
     svg.append(svgEl('line', { x1: 36, y1: base, x2: W - 36, y2: base, class: 'ac-axis' }));
-    const pts = [];
-    for (let x = 36; x <= W - 36; x += 4) {
-      const p1 = Math.exp(-((x - f1) ** 2) / (2 * q * q)) * 82;
-      const p2 = Math.exp(-((x - f2) ** 2) / (2 * (q * 1.15) ** 2)) * 66;
-      const p3 = Math.exp(-((x - 415) ** 2) / (2 * 28 * 28)) * 34 * (0.4 + 0.6 * posZ);
-      pts.push(`${x},${(base - Math.min(98, p1 + p2 + p3)).toFixed(1)}`);
-    }
+    for (let x = 36; x <= W - 36; x += 4) pts.push(`${x},${(base - Math.min(96, 82 * Math.exp(-((x - X(f1)) ** 2) / 800) + 62 * Math.exp(-((x - X(f2)) ** 2) / 800))).toFixed(1)}`);
     svg.append(svgEl('polyline', { points: pts.join(' '), class: 'ac-wave' }));
-    svg.append(svgEl('text', { x: f1, y: 28, class: 'ac-label', 'text-anchor': 'middle' }, 'F1 (jaw)'));
-    svg.append(svgEl('text', { x: f2, y: 28, class: 'ac-label', 'text-anchor': 'middle' }, 'F2 (tongue)'));
-    svg.append(svgEl('text', { x: 415, y: 54, class: 'ac-sub', 'text-anchor': 'middle' }, 'F3'));
-    svg.append(svgEl('text', { x: 36, y: 154, class: 'ac-sub' }, '200 Hz'));
-    svg.append(svgEl('text', { x: W - 36, y: 154, class: 'ac-sub', 'text-anchor': 'end' }, '4 kHz'));
+    const near = X(f2) - X(f1) < 90;
+    text(X(f1), 24, 'ac-label', near ? 'end' : 'middle', 'First, ' + Math.round(f1 / 10) * 10 + ' Hz'); text(X(f2), near ? 42 : 24, 'ac-label', near ? 'start' : 'middle', 'Second, ' + Math.round(f2 / 10) * 10 + ' Hz');
+    text(36, 154, 'ac-sub', 'start', '200 Hz'); text(W - 36, 154, 'ac-sub', 'end', '4 kHz');
   } else {
-    // struck bars, bells, and piano harmonicity spectrum
-    const base = 132, inharm = /bell/i.test(st.model) ? 1.38 : /marimba/i.test(st.model) ? 1.18 : 1.03;
+    // where the partials lie, on a scale of octaves; the harder the hammer, the taller the high ones
+    const base = 132, list = PARTIALS(st.model), X = (/** @type {number} */ r) => 50 + (W - 100) * Math.log2(r) / Math.log2(20);
     svg.append(svgEl('line', { x1: 36, y1: base, x2: W - 36, y2: base, class: 'ac-axis' }));
-    for (let n = 1; n <= 10; n++) {
-      const freqPos = Math.pow(n, inharm);
-      const x = 44 + (freqPos / Math.pow(10, inharm)) * (W - 88);
-      const tilt = Math.pow(n, -0.45 - (1 - snap) * 1.15 - damp * 0.45);
-      const h = Math.max(8, tilt * 92);
-      svg.append(svgEl('rect', { x: (x - 8).toFixed(1), y: (base - h).toFixed(1), width: 16, height: h.toFixed(1), rx: 3, class: n === 1 ? 'ac-mark' : 'ac-body' }));
-      svg.append(svgEl('text', { x: x.toFixed(1), y: 150, class: 'ac-sub', 'text-anchor': 'middle' }, String(n)));
-    }
-    svg.append(svgEl('text', { x: W / 2, y: 22, class: 'ac-label', 'text-anchor': 'middle' }, `${st.model.replace(/, model$/, '')} · Hammer ${Math.round(snap * 100)}% · Damping ${Math.round(damp * 100)}%`));
+    list.forEach((r, i) => {
+      const tall = Math.max(8, 92 * r ** -(1.3 - p('pos')));
+      svg.append(svgEl('rect', { x: (X(r) - 5).toFixed(1), y: (base - tall).toFixed(1), width: 10, height: tall.toFixed(1), rx: 3, class: i ? 'ac-body' : 'ac-mark' }));
+      if (list.length < 8 || i < 5) text(X(r), 150, 'ac-sub', 'middle', '\u00d7' + (Math.abs(r - Math.round(r)) < 0.03 ? Math.round(r) : r.toFixed(1)));
+    });
+    text(W / 2, 22, 'ac-label', 'middle', /marimba/i.test(st.model) ? 'A bar, cut so its partials fall in tune' : /bell/i.test(st.model) ? 'A tube: partials that belong to no one note' : 'A string: partials almost exactly in tune');
   }
   return svg;
 }
@@ -116,11 +99,12 @@ root.S88LessonRoom.views.acoustics = (/** @type {any} */ c) => {
           onclick: () => ex('acoustics.model', { name: m }),
         }, m.replace(/, model$/, ''))));
       });
-      const keys = fin ? [] : (step.move || ['pos', 'damp', 'snap']);
-      live(controlsBox, [U.room.step, fin, keys.join(','), busy].join('|'), () => {
+      const keys = fin ? [] : (step.move || []);
+      live(controlsBox, [U.room.step, st.model, fin, keys.join(','), busy].join('|'), () => {
         sliders.clear();
         const cards = keys.map((/** @type {string} */ k) => {
-          const meta = Room.params[k];
+          if (!(k in st.vals)) return null;
+          const meta = Room.param(k);
           if (!meta) return null;
           const out = h('output', null, `${st.pct(k)}%`);
           const s = P.slider({
