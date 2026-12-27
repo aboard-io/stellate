@@ -381,7 +381,39 @@ H.withPedals = (chords, runs) => chords.map((ch, i) => {
 // or halved (time: 2 or 0.5); every chord's pedal goes with it
 H.reverse = chords => H.withPedals(chords.slice().reverse(), H.pedalRuns(chords).reverse());
 H.rotate = (chords, d) => { const n = chords.length; if (!n) return []; const k = mod(d | 0, n), runs = H.pedalRuns(chords); return H.withPedals(chords.slice(k).concat(chords.slice(0, k)), runs.slice(k).concat(runs.slice(0, k))); };
-H.retime = (chords, f) => chords.map(ch => Object.assign({}, ch, { beats: Math.max(0.25, Math.min(256, Math.round((ch.beats || 4) * f * 4) / 4)) }));
+H.retime = (chords, f) => chords.map(ch => Object.assign({}, ch, { beats: Math.max(0.25, Math.min(256, H.beat((ch.beats || 4) * f))) }));
+// WHERE CHORDS MEET. A sequence lies on its beats, counted from its start. A place is a quarter or a third of a beat (1.333 is a
+// beat and a third): a twelfth where it nearly is one, or else the nearest quarter. No chord is shorter than LEAST, which is as
+// short as the engine plays one.
+const LEAST = 0.25, SAME = 1e-6, longOf = (/** @type {ChordLike} */ c) => c.beats || 4;
+H.LEAST = LEAST;
+H.beat = v => { const t = Math.round(v * 12) / 12; return Math.abs(t - v) < 0.004 ? t : Math.round(v * 4) / 4; };
+const left = (/** @type {number} */ v) => { const t = Math.round(v * 12) / 12; return Math.abs(t - v) < SAME ? t : v; }; // (what sums leave behind them)
+H.starts = chords => { let at = 0; return chords.map(c => { const from = at; at = left(at + longOf(c)); return from; }); };
+/** what lies on either side of the line after chord i: from, the line itself, and to (there is none after the last) */
+H.around = (chords, i) => { const from = H.starts(chords)[i], line = left(from + longOf(chords[i])), next = chords[i + 1]; return { from, line, to: next ? left(line + longOf(next)) : Infinity }; };
+/** The line after chord i, at another beat of the sequence: one chord gets longer and the next one shorter, and nothing else moves.
+ * The last line is the end of the sequence. A chord with no time left is gone. null: it can not go there */
+H.moveLine = (chords, i, at) => {
+  const { from, to } = H.around(chords, i), put = Math.abs(at - from) < SAME ? from : Math.abs(at - to) < SAME ? to : at, a = left(put - from), b = to - put;
+  if (a < 0 || b < 0 || a > 0 && a < LEAST - SAME || b > 0 && b < LEAST - SAME || !a && chords.length < 2 || a > 256 || Number.isFinite(b) && b > 256) return null;
+  if (a && b) return chords.map((c, j) => j === i ? { ...c, beats: a } : j === i + 1 && Number.isFinite(b) ? { ...c, beats: left(b) } : c);
+  const gone = a ? i + 1 : i, runs = H.pedalRuns(chords), rest = chords.map((c, j) => j === i && a ? { ...c, beats: a } : j === i + 1 && b && Number.isFinite(b) ? { ...c, beats: left(b) } : c);
+  return H.withPedals(rest.filter((_, j) => j !== gone), runs.filter((_, j) => j !== gone));
+};
+/** chord i in two of the same, that meet at a beat of the sequence. null: there is no room for two there */
+H.splitAt = (chords, i, at) => {
+  const { from, line } = H.around(chords, i), a = left(at - from), b = left(line - at);
+  if (a < LEAST - SAME || b < LEAST - SAME) return null;
+  const runs = H.pedalRuns(chords), next = chords.slice(); next.splice(i, 1, { ...chords[i], beats: a }, { ...chords[i], beats: b }); runs.splice(i, 0, runs[i]);
+  return H.withPedals(next, runs);
+};
+/** without chord i. fill: the one before it goes on in its time (the one after the first begins sooner), so the rest stay on their bars */
+H.takeOut = (chords, i, fill) => {
+  const runs = H.pedalRuns(chords), to = i ? i - 1 : 1;
+  const next = chords.map((c, j) => fill && j === to ? { ...c, beats: Math.min(256, left(longOf(c) + longOf(chords[i]))) } : c);
+  return H.withPedals(next.filter((_, j) => j !== i), runs.filter((_, j) => j !== i));
+};
 // each chord flipped by a neo-Riemannian move (P: major and minor swapped; R: to its relative), its seventh or colour
 // kept where the lattice has it, its beats, inversion and pedal kept (a voicing and an added root dropped: the notes changed)
 H.flip = (ch, s, mv) => { const to = H.walk(ch, s, mv); /** @type {Chord} */ const out = Object.assign({}, to, { beats: ch.beats != null ? ch.beats : 4 }); if (ch.pedal) out.pedal = Object.assign({}, ch.pedal); return out; };

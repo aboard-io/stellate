@@ -51,4 +51,4 @@ Table: oscillator waves
 
 - [The sound of a track](../sound.md)
 - [Filters](../filters.md)
-- [Cubes](../cubes.md)
+- [Wave cubes](../cubes.md)

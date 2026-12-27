@@ -130,7 +130,7 @@ interface BankFile { json: string; bytes: number; read(at: number, n: number): P
 interface BankParts { stamp: string; part: number; samples: { size: number; at: number; bytes: number }; tables: { size: number; at: number; bytes: number }; pictures: number }
 /** a sample as samples.json lists it: where its audio is in samples.wav */
 interface SampleMeta { name: string; group: string; vel: number; rr: number; cat: string; rate: number; root: number; loop: any; offset: number; len: number; [k: string]: any }
-/** a wavetable set: frames of 256 points on a lattice of dims [nx, ny, nz] */
+/** a wave cube: frames of 256 points on a lattice of dims [nx, ny, nz] */
 interface TableSet { name: string; cat: string; dims: number[]; frames: Float32Array[]; card?: any; axes?: string[] | null; [k: string]: any }
 /** a set as tables.json lists it: where its frames are in tables.wav (offset in 256s), how many, of how many points */
 interface TableMeta { name: string; cat?: string; card?: any; pts?: number; offset: number; frames: number; dims?: unknown; axes?: unknown }
@@ -235,7 +235,8 @@ interface S88Model {
   genWidth(y: number): number;
   genWave(name: string, x: number, y: number, p: number, z?: number): number;
   cubeOps<P extends Partial<Patch> | null | undefined>(p: P): P;
-  cubeAt(name: string, pos: number, posY: number, p?: number, posZ?: number): number;
+  songCube?(name: string): TableSetView | undefined;
+  cubeAt(name: string | TableSetView, pos: number, posY: number, p?: number, posZ?: number): number;
   cubePos: ((number[] | null)[] | null)[];
   pathPos: ((number[] | null)[] | null)[];
   lfoPos: ((number[] | null)[] | null)[];
@@ -363,7 +364,7 @@ interface S88Model {
   route(o?: Init): Route;
   DEFAULTS: { patch: Patch; op: Operator; lfo: Lfo; track: { level: number; pan: number; sends: number[]; groove: number; human: number; shuffle: number; div: number } };
 
-  // samples and wavetables
+  // samples and wave cubes
   samples: Sample[];
   bankIndex(file: 'samples.json'|'tables.json', base?: string): Promise<string>;
   /** samples.wav or tables.wav, as the browser keeps it */

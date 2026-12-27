@@ -292,7 +292,7 @@ The next cell stores the waves in the song as the table FOLDED, and an LFO moves
 song.init
 song.name value="MY OWN TABLE"
 song.bpm value=104
-table.put name="FOLDED" frames=frames
+cube.put name="FOLDED" frames=frames
 bench()
 op.shape k=0 table="FOLDED" x=0
 lfo.shape k=0 value=1
@@ -304,7 +304,7 @@ patch.value key="cut" value=110
 tune()
 ```
 
-Listen for harmonics that come and go slowly. [Cubes](cubes.md) covers tables with two and three directions.
+Listen for harmonics that come and go slowly. See [Wave cubes](cubes.md) to add another direction.
 
 ## Playing four operators as layers
 
@@ -367,5 +367,5 @@ Table: The commands of a sound
 - [Models of instruments](models.md): operators that copy a string, a pipe or a drum.
 - [Voices and lyrics](voices.md): operators that sing and speak.
 - [Samples](samples.md): operators that play recordings.
-- [Cubes](cubes.md): wave sets with three directions.
+- [Wave cubes](cubes.md) in one, two or three directions.
 - [Operators](ref/ref-operators.md): every kind of operator, with its controls.

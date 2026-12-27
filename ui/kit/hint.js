@@ -201,7 +201,7 @@ function show(/** @type {any} */ el) {
   if (head) top.append(part(head.length > 48 ? 'span' : 'b', head));
   if (value) top.append(part('output', value));
   if (key) top.append(part('kbd', key));
-  box.replaceChildren(...[top.firstChild && top, line && part('p', line), menu && part('small', root.S88L10n.t('hint-right-button'))].filter(Boolean));
+  box.replaceChildren(...[top.firstChild && top, line && part('p', line), menu && part('small', root.S88L10n.t(root.matchMedia?.('(hover: none)').matches ? 'hint-hold' : 'hint-right-button'))].filter(Boolean));
   box.className = 'hint on';
   box.style.left = box.style.top = '0';
   if (!box.isConnected) doc.body.append(box);

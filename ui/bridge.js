@@ -360,7 +360,7 @@ function lanesOf(name) {
 }
 /** @type {(k: string, v: any) => any} */
 const withGrooves = (k, v) => {
-  if (k === 'kindWas' || k === 'mixWas' || k === 'midiKnobs' || k === 'shaped' || (k === 'chalk' || k === 'lock') && v && typeof v === 'object' || (k === 'mic' && v && v.name !== undefined && v.near !== undefined)) return undefined; // (a track's other kinds, and the mix before its console: the screen's alone)
+  if (k === 'kindWas' || k === 'preset' && v && v.sum !== undefined || k === 'mixWas' || k === 'midiKnobs' || k === 'shaped' || (k === 'chalk' || k === 'lock') && v && typeof v === 'object' || (k === 'mic' && v && v.name !== undefined && v.near !== undefined)) return undefined; // (a track's other kinds, and the mix before its console: the screen's alone)
   if (v && v.type === 'GROOVE' && v.p && typeof v.p === 'object' && !Array.isArray(v)) { const name = v.p.genre || v.p.text, lanes = lanesOf(name); if (lanes) return Object.assign({}, v, { p: Object.assign({}, v.p, { lanes, lanesOf: name }) }); }
   return v;
 };
@@ -1159,6 +1159,8 @@ function syncCards() {
 // ------------------------------------------------------------------ transport and notes
 M.started = () => { if (M.plugin || !web) return true; const c = web.context(); return !c || c.state === 'running'; };
 M.start = () => { if (web) web.start(); return true; };
+/** a room's window: a press in it starts the sound as one on the page does */
+M.wakeFrom = w => { if (web && web.wakeFrom) web.wakeFrom(w); };
 let rate = 48000;
 M.sampleRate = () => rate;
 M.stepSamples = () => M.sampleRate() * 60 / (T.bpm || M.song.bpm || 120) / 4;

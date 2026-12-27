@@ -24,7 +24,7 @@ There are three levels, told apart by height.
 
 | Row | What it does |
 | --- | --- |
-| Chords | The chords of each part. Press one to hear it and open Chords at it; drag it along to move it, up or down to turn it, and its right edge for its length (`ui/chord-flow.js`, shared with the editor). Narrow, it is one block for each run of parts, and a press opens the editor at the chord under it. |
+| Chords | The chords of each part. Press one to hear it and open Chords at it; drag it along to move it, up or down to turn it, and the line between two to move that change alone (with Alt, what comes after goes along); pressed twice it is split (`ui/chord-flow.js`, shared with the editor). At every zoom each is a block at its true place and length. The blocks are one picture (`chordRow`, `ui/daw-rows.js`), over the lines of the tracks; those of 14 px and more in sight are elements too, for the keyboard and a screen reader. |
 | Transitions | What plays over the last bars of a part into the next: 23 kinds, their length and amount. |
 | Feel | Energy, complexity, tension, groove, space, warmth: a line for each, which rewrites the parts to follow it. |
 | Tempo | The tempo's points. |

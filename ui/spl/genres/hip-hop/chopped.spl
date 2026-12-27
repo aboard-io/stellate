@@ -41,7 +41,7 @@ let genre = {
   comping: {style: "smooth keys"},
   melody: {style: "trap hook", held: 95, rests: 40},
   texture: {
-    sound: "Dusty table",
+    sound: "Dusty waves",
     line: [[0, 1, 64]],
     player: "TAPE HISS", level: -16,
   },

@@ -281,4 +281,4 @@ and 4 more changes
 ## Related topics
 
 - [Modular racks](../racks.md)
-- [Cubes](../cubes.md)
+- [Wave cubes](../cubes.md)

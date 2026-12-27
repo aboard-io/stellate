@@ -139,12 +139,15 @@ const GALLERY_SCRIPTS = [
 // click tries it, and, for a script's, the script that makes it
 A.cubeScripts = () => GALLERY_SCRIPTS.slice();
 A.cubeGallery = () => {
-  const s = M.song, sets = D.tableSets(s), rom = sets.filter(q => q.rom && !q.cube && q.name !== 'LFO SHAPES' && !M.GEN[q.name]).map(q => q.name);
-  return [{ head: 'THE MACHINE\'S SETS', items: rom.map(name => ({ name, cmd: 'cube.try', args: { name } })) },
-    { head: 'MADE AS THEY PLAY', items: Object.keys(M.GEN).map(name => ({ name, cmd: 'cube.try', args: { name } })) },
-    { head: 'SLOW SHAPES, FOR AN LFO', items: ['LFO SHAPES'].filter(n => sets.some(q => q.name === n)).map(name => ({ name, cmd: 'cube.try', args: { name, lfo: true } })) },
-    { head: 'MADE BY SCRIPTS', items: GALLERY_SCRIPTS.map(g => ({ name: g.name, script: g.script, cmd: sets.some(q => q.name === g.name) ? 'cube.try' : 'cube.make', args: sets.some(q => q.name === g.name) ? { name: g.name } : { script: g.script } })) },
-    { head: 'THE HARMONY CUBE', items: [{ name: 'HARMONY', cmd: 'cube.try', args: { name: 'HARMONY' } }] }];
+  const sets = D.tableSets(M.song), groups = new Map();
+  for (const q of sets) {
+    const head = window.S88Library.waveGroup(q.name, q.cat);
+    if (!groups.has(head)) groups.set(head, []);
+    groups.get(head).push({ name: q.name, cmd: 'cube.try', args: { name: q.name, lfo: head === 'LFO' } });
+  }
+  return [...Array.from(groups, ([head, items]) => ({ head, items })),
+    { head: 'Scripts', items: GALLERY_SCRIPTS.map(g => ({ name: g.name, script: g.script, cmd: sets.some(q => q.name === g.name) ? 'cube.try' : 'cube.make', args: sets.some(q => q.name === g.name) ? { name: g.name } : { script: g.script } })) },
+    { head: 'Harmony cube', items: [{ name: 'HARMONY', cmd: 'cube.try', args: { name: 'HARMONY' } }] }];
 };
 const OPN = (/** @type {unknown} */ k) => 'ABCD'[(+(k || 0)) & 3];
 // ======================================================================= THE PATHS LIBRARY (song.paths)

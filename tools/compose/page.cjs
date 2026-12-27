@@ -68,8 +68,8 @@ async function page({ phone = false, song = null, title = '' } = {}) {
       const f = String(e.src || e.getAttribute('src')).replace(/[?#].*/, '');
       // (the columns and the previews of the finder are drawings: its first list and its search are here without them)
       if (!/\.mjs$|^library-(source|view)/.test(f)) try { vm.runInContext(read(f), W, { filename: f }); } catch (x) { faults.push(f + ': ' + x.message); }
-      setImmediate(() => { e.onload?.({ type: 'load' }); e.dispatchEvent(new W.Event('load')); });
-    } else if (e?.tagName === 'LINK') setImmediate(() => { e.onload?.({ type: 'load' }); e.dispatchEvent(new W.Event('load')); });
+      setImmediate(() => e.dispatchEvent(new W.Event('load')));
+    } else if (e?.tagName === 'LINK') setImmediate(() => e.dispatchEvent(new W.Event('load')));
   };
   Node.prototype.appendChild = function (e) { this.append(e); return e; };
   for (const f of ['faults.js', 'music-labels.js', 'keymaps.js', ...JSON.parse(read('page.json')).files]) {

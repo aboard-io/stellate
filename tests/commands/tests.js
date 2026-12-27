@@ -121,9 +121,9 @@ module.exports = (H, assert) => {
       U.table.set = window.S88D.tableSets(M.song).findIndex(x => x.name === 'SAW'); const name = 'SAW';
       const once = (id, args, check, what) => { const before = JSON.stringify(M.song); assert(C.when(id, args), what + ': it can run'); C.exec(id, args); assert.notStrictEqual(JSON.stringify(M.song), before, what + ': done'); check();
         V.undo(); assert.strictEqual(JSON.stringify(M.song), before, what + ': one undo step'); };
-      once('table.place', { x: 40 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); assert.strictEqual(opNow().pos, 40); assert(opNow().morph, 'a morph of its own'); }, 'MOVE THE OPERATOR HERE on an OSC operator');
-      once('table.playFrom', { f: 1 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); }, 'PLAY FROM HERE');
-      once('table.aimAt', { f: 2 }, () => { const m = opNow().morph; assert.strictEqual(opNow().type, 'TABLE'); assert(m.on && m.stages[m.stages.length - 1].to === 2, 'a leg to the frame'); }, 'MORPH TO A FRAME');
+      once('cube.place', { x: 40 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); assert.strictEqual(opNow().pos, 40); assert(opNow().morph, 'a morph of its own'); }, 'MOVE THE OPERATOR HERE on an OSC operator');
+      once('cube.playFrom', { f: 1 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); }, 'PLAY FROM HERE');
+      once('cube.aimAt', { f: 2 }, () => { const m = opNow().morph; assert.strictEqual(opNow().type, 'TABLE'); assert(m.on && m.stages[m.stages.length - 1].to === 2, 'a leg to the frame'); }, 'MORPH TO A FRAME');
       once('morph.on', {}, () => { assert.strictEqual(opNow().type, 'TABLE'); assert(opNow().morph.on && opNow().morph.mode === 'AUTO'); }, 'AUTOMORPH ON');
       once('morph.aimPoint', { x: 64, y: 32, z: 127 }, () => { const cube = M.song.tables[M.song.tables.length - 1], st = opNow().morph.stages; assert.deepStrictEqual(cube.dims, [2, 2, 2], 'a cube made of the set');
         assert.strictEqual(opNow().table, cube.name, 'the operator plays it'); assert.deepStrictEqual([st[st.length - 1].x, st[st.length - 1].y, st[st.length - 1].z], [64, 32, 127]); }, 'MORPH TO A POINT on a row of frames');

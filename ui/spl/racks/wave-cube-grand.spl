@@ -1,7 +1,7 @@
 # WAVE CUBE GRAND
 # Run from an empty machine: node tools/spl.js ui/spl/racks/wave-cube-grand.spl
 # @icon T_OSC
-# @title Wave Cube Grand
+# @title Wave cube grand
 # @about A piano as it was recorded: the key goes across, the touch goes up, and time goes through.
 use "classics"
 

@@ -80,6 +80,7 @@ interface Track {
   auxOut?: number[];
   /** the machines in its rack that have a beat of their own, by id (os/core/rack-tracks.js) */
   units?: Record<string, any>;
+  /** the preset its instrument began from (ui/os/core/rack-presets.js) */ preset?: { for: string; of: string; id: string; name: string; sum: string } | null;
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;
   /** the VECTOR: on, where its point is (0 to 100), and the path it goes round */
   vecOn?: number; vecX?: number; vecY?: number; vecOrbit?: number;
@@ -144,6 +145,8 @@ interface Song extends SongData { automation?: {target: { track?:number; module?
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
   clone<T>(x: T): T;
+  /** X made again as this page's own, where a room's page made it (a room that is held is never let go) */
+  ours<T>(x: T): T;
   get(doc: any, path: Path): any;
   apply<D>(doc: D, op: Op): D;
   invert(doc: any, op: Op): Op;

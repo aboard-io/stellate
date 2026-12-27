@@ -13,7 +13,7 @@ const pref = (name, fallback, ok) => { const v = M && M[name]; return v && (!ok 
 
 D.OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS', 'BUILT', 'GUITAR', 'STRUCK', 'NET', 'WILD', 'HAND'];
 if (M.OPTYPES && M.OPTYPES.length >= 9) D.OPTYPES = M.OPTYPES.slice();
-D.OPTYPE_TIP = { OFF: 'Silent', OSC: 'Oscillator', FM: 'Sine with feedback, for FM', TABLE: 'Wavetable',
+D.OPTYPE_TIP = { OFF: 'Silent', OSC: 'Oscillator', FM: 'Sine with feedback, for FM', TABLE: 'Wave cube',
   PD: 'Phase distortion', PLUCK: 'Plucked string', SAMPLE: 'Sample from the library', VOICE: 'Formant singer, 1 to 4 voices', DRUM: 'Analog drum' };
 for (const [k, v] of Object.entries(M.KINDS || {})) D.OPTYPE_TIP[k] = v.tip; // (spec 57: the kinds past DRUM, from the engine's table)
 // an OSC's waves as a picker shows them, and the number each is in the song (8..10 were version 1's tables)
@@ -451,7 +451,7 @@ D.normalize = s => {
   return s;
 };
 
-// ======================================================================= wavetable frames: 256 int8, stored as base64
+// ======================================================================= wave cube frames: 256 int8, stored as base64
 D.frameToB64 = f => { const u = new Uint8Array(256); for (let i = 0; i < 256; ++i) u[i] = (Math.max(-127, Math.min(127, Math.round(f[i] * 127))) + 256) & 255; let s = ''; for (const b of u) s += String.fromCharCode(b); return btoa(s); };
 D.b64ToFrame = b => { const out = new Float32Array(256); try { const s = atob(b); for (let i = 0; i < 256 && i < s.length; ++i) { let v = s.charCodeAt(i); if (v > 127) v -= 256; out[i] = v / 127; } } catch (e) { /* empty */ } return out; };
 D.romTables = () => {
@@ -463,5 +463,15 @@ D.romTables = () => {
   D._rom = [{ name: 'SAW', frames: T.slice(0, 8) }, { name: 'SQUARE', frames: T.slice(8, 16) }, { name: 'DRAWN', frames: T.slice(16, 24) }].filter(s => s.frames.length);
   return D._rom;
 };
-D.tableSets = song => D.romTables().map(s => ({ name: s.name, rom: true, get frames() { return s.frames; } })).concat((song.tables || []).map(s => ({ name: s.name, rom: false, user: s, frames: s.frames.map(D.b64ToFrame) })));
+// Keep bank order for commands that use an index. Listing cubes must not decode their waves.
+M.songCube = name => D.tableSets(M.song).find(s => s.name === name);
+D.tableSets = song => [
+  ...D.romTables().map(s => ({ name: s.name, cat: s.cat, dims: s.dims, rom: true, get frames() { return s.frames; } })),
+  ...(song.tables || []).map(s => {
+    /** @type {Float32Array[] | undefined} */
+    let frames;
+    return { name: s.name, rom: false, user: s, dims: M.tableDims(s.dims, s.frames.length),
+      get frames() { return frames ||= s.frames.map(D.b64ToFrame); } };
+  }),
+];
 })();

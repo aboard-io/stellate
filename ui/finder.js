@@ -86,13 +86,17 @@ const type = () => parseFloat(getComputedStyle(document.documentElement).fontSiz
 // ---- a row: its picture and its name, and dots for what else can be done with the thing
 function fill(row, { id, icon: image, name, about = '' }) {
   const e = id && B.get(id);
+  // (a command is called as the menus call it. Its id is what a script writes)
+  if (e?.shelf === 'commands') name = (W.S88Menu.of(e.name) || '').split(' > ').slice(-2).map(W.S88Menu.say).join(' › ') || e.says || name;
   row.classList.add('row');
   row.classList.toggle('shelf', !!about);
   row.classList.toggle('playing', !!B.on && B.on === id);
   row.classList.toggle('asked', !!id && id === asked);
   row.dataset.item = id || '';
   row.title = about;
-  row.replaceChildren(sign(image, about ? 22 : 18), h('span', {}, h('b', {}, name)),
+  const photo = e?.shelf === 'racks' && e.src && W.S88Shelf.pictured(e.src) && 'kit/shelf/' + W.S88Shelf.thumb(e.src) + '.webp';
+  row.classList.toggle('shot', !!photo);
+  row.replaceChildren(photo && /^sb-/.test(e.src.id) ? h('span', { class: 'ic drawn', 'aria-hidden': 'true', style: { 'background-image': `url(${photo})` } }) : photo ? h('img', { class: 'ic', src: photo, alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }) : sign(image, about ? 22 : 18), h('span', {}, h('b', {}, name)),
     ...(e ? [h('span', { class: 'dots', 'aria-hidden': 'true' }, icon('more', 18))] : []));
   return name;
 }
@@ -152,22 +156,37 @@ function found() {
 // The studios are one list, with the rooms of the song first, and so are the racks: a press goes into one, so each is two
 // presses from the song
 const HALLS = ROOT + '/studios', CASES = ROOT + '/racks', LONG = 24; // (LONG: a group with more than that shows its first few, and All)
-const halls = () => !words && !chosen && (node === HALLS || node === CASES);
+const halls = () => !words && (node === HALLS && !chosen || node === CASES && (!chosen || chosen.shelf === 'racks'));
 /** the first list and those two are drawn here, and the rest in the columns */
 const ours = () => halls() || !words && !chosen && node === ROOT;
+/** the racks as a shelf of instruments: each synth and each cabinet once, for its presets are in the bar on it (ui/daw-racks.js). A search
+ * finds every one of them. A family of which only its cabinet is left is among the cabinets, and a drawn synth among the whole ones */
+function synths() {
+  const PR = W.S88RackPresets, list = B.shelves.find(s => s.id === 'racks')?.families || []; if (!ready.racks) { PR.ready().then(() => { ready.racks = true; draw(); }); return []; }
+  const heads = list.map(f => ({ ...f, items: f.items.filter(x => !x.src || x.src.kit || !PR.keyOf(x.src.id) || PR.keyOf(x.src.id) === x.src.id) })), to = n => heads.find(f => f.name === n);
+  const whole = to('Whole instruments'), cased = to('Cabinets'); if (!whole || !cased) return heads;
+  for (const f of heads) if (f !== whole && f !== cased && f.name !== 'Yours' && f.items.length === 1) { (f.name === 'Walnut' ? whole : cased).items.push(...f.items); f.items = []; }
+  return [heads.find(f => f.name === 'Yours'), whole, cased, ...heads.filter(f => f !== whole && f !== cased && f.name !== 'Yours')].filter(Boolean);
+}
 function hallList() {
   const cases = node === CASES;
-  const kinds = B.shelves.find(s => s.id === (cases ? 'racks' : 'studios'))?.families || [];
+  const kinds = cases ? synths() : B.shelves.find(s => s.id === 'studios')?.families || [], under = new Map();
   const all = [{ name: msg('studio-rooms'), items: cases ? [] : page.rooms() }, ...kinds.map(f => ({ name: families.title(f.name), items: f.items }))];
   // (the many lessons come after what one goes to play with)
   if (!cases) all.sort((a, b) => (a.items.length > LONG) - (b.items.length > LONG));
+  // (what you kept of a synth stands under it, and what is of none has a place of its own)
+  const yours = families.title('Yours'), mine = all.find(x => cases && x.name === yours), there = new Set(kinds.flatMap(f => f.items).map(x => x.src?.id));
+  if (mine) { for (const x of mine.items) if (there.has(x.saved?.of)) under.set(x.saved.of, [...under.get(x.saved.of) || [], x]); mine.items = mine.items.filter(x => !there.has(x.saved?.of)); }
   return all.filter(x => x.items.length).map(({ name, items }, k) => {
     const some = !cases && items.length > LONG && more !== name ? items.slice(0, B.few) : items;
-    const rows = some.map(x => option({ ...x, about: '' }, () => x.go ? x.go() : page.open(null, x)));
+    // (a rack is put on the track, as a sound is, with the presets you kept of it under it. A studio is gone into)
+    const rows = some.flatMap(x => [x, ...(cases ? under.get(x.src?.id) || [] : [])]).map(x => { const row = option({ ...x, about: '', on: cases && isChosen(x) }, () => cases ? choice(x) : x.go ? x.go() : page.open(null, x)); row.classList.toggle('under', !!x.saved && name !== yours); return row; });
     if (some !== items) rows.push(restOf(name, items.length));
     return h('div', { role: 'group', 'aria-labelledby': 'hall-' + k }, h('h3', { id: 'hall-' + k }, name), rows);
   });
 }
+/** a rack put on, and its list stays, to try the next */
+function choice(x) { chosen = B.get(x.id); for (const r of options()) r.setAttribute('aria-selected', String(r.dataset.id === x.id)); page.dirty(); return take(chosen, x.id); }
 /** the rest of a group that shows its first few */
 function restOf(name, n) {
   const rest = h('div', { role: 'option', tabindex: -1, class: 'more', 'aria-selected': 'false' }, msg('app-all', { n }));
@@ -272,6 +291,7 @@ function sayWhose() {
 /** the track that a sound goes on: the one to be replaced, the chosen one, or the first that can have it */
 async function trackFor(e) {
   if (swapTrack != null && isSound(e)) return swapTrack;
+  if (B.plug(e)) return g.U.t; // (one that this track cannot have comes on a track of its own)
   await W.S88Rooms.need('library-preview.js');
   const t = W.S88LibraryPreview.target(e, W.S88.song.tracks, g.U.t);
   return t < 0 ? g.U.t : t;
@@ -281,14 +301,14 @@ async function take(e, id) {
   B.stop();
   if (e && !isSound(e)) endReplace();
   if (/^lib\/manual\//.test(id || '')) return page.open({ id });
-  if (e?.open && !(swapTrack != null && isSound(e))) return page.open(null, e);
+  if (e?.open && !(isSound(e) && (swapTrack != null || B.plug(e)))) return page.open(null, e);
   try {
     // (a command that must be told more than its name is read about)
     if (e?.shelf === 'commands' && !e.use) return page.chapters(e.name).find(c => c.name === e.name)?.go();
     if (e && e.shelf !== 'pictures') {
       const t = await trackFor(e);
       if (await B.use(e, t) === false) return;
-      if (e.shelf === 'sounds' || e.shelf === 'racks') g.U.t = t;
+      if (B.plug(e)) { if (swapTrack != null) swapTrack = g.U.t; } else if (e.shelf === 'sounds' || e.shelf === 'racks') g.U.t = t;
       return page.done(isWhole(e));
     }
     await ready();
@@ -601,11 +621,12 @@ async function rowMenu(row, e) {
       g.say(msg('finder-is-gone', { value: e.name }));
     } }], { label: msg('app-delete') });
   if (!row.isConnected) return;
-  const place = source?.place(e.id), t = e.open && isSound(e) ? await trackFor(e) : -1;
+  const place = source?.place(e.id), t = (e.open || e.saved) && isSound(e) && (!B.plug(e) || B.fits(e, g.U.t)) ? await trackFor(e) : -1;
   menu(row, [
     e.hear && { label: B.on === e.id ? msg('app-stop') : msg('app-hear'), go: () => B.hear(e) },
-    e.shelf === 'sounds' && !e.hit && W.S88.song.tracks.length < W.S88App.maxTracks() && { label: msg('finder-new-track'), go: () => B.use(e, g.U.t, { add: true }) },
+    (e.shelf === 'sounds' || B.plug(e)) && !e.hit && W.S88.song.tracks.length < W.S88App.maxTracks() && { label: msg('finder-new-track'), go: () => B.use(e, g.U.t, { add: true }) },
     t >= 0 && { label: msg('finder-put-on', { name: g.nice(W.S88.song.tracks[t].name) }), go: () => B.use(e, t) },
+    e.open && B.plug(e) && { label: msg('finder-open-room'), go: () => page.open(null, e) },
     e.shelf === 'genres' && { label: msg('finder-compose'), go: () => g.enter('room:compose?genre=' + e.src.raw.name) },
     canLike(e) && { label: msg('alike-sounds-like-this'), go: () => like({ id: e.id }) },
     own && { label: msg('synthbook-its-record'), go: () => W.S88C.exec('synthbook.record', { value: e.id }) },

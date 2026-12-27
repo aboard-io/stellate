@@ -151,6 +151,7 @@ const labOf = (c, a) => { const h = rackHere(c), x = h && WH().at(h.g, a.name), 
 const CORNER = { corner: 'int?' }, pick = (/** @type {() => number} */ r, /** @type {any[]} */ l) => l[Math.floor(r() * l.length)];
 /** a rack of ui/spl/racks, run: what it built, or why not @param {string} id @returns {Promise<any>} */
 const builtRack = async id => { if (!/^[a-z0-9-]+$/.test(id)) return 'No rack called ' + id; const src = await L.fetchText('spl/racks/' + id + '.spl'); if (!src) return 'No rack called ' + id; const b = await RK().run(src, { lib: (/** @type {string} */ n) => A.splHost.lib(n) }); return b.ok && b.built.length ? b.built[0] : b.error || id + ' made no voice'; };
+A.builtRack = builtRack;
 /** a whole instrument put in rack G (os/core/rack-whole.js) @param {any} g @param {any} whole */
 const wholeInto = async (g, whole, patch = null) => { const b = whole.machine ? { graph: WT().bare(whole.id), inserts: [], patch: {}, mode: 3 } : await builtRack(whole.rack), x = typeof b === 'string' ? null : WH().join(g, b, patch); return x ? { ok: true, ...x, inserts: b.inserts, built: b } : { ok: false, error: typeof b === 'string' ? b : whole.title + ' could not be made' }; };
 /** a module put in rack G is in no other's way: a jack of the rack that it goes to by itself, OUT's, keeps what was in it, and what was
@@ -277,6 +278,9 @@ C.defs('modular', [
   { id: 'rack.look', ...RACK, args: { name: 'str', ...CORNER }, label: (c, a) => 'COLOUR ' + (a.name || ''), noIcon: 'a choice', tip: 'The colour of the rack\'s panels', when: (c, a) => { const h = rackHere(c); return !!h && (h.g.looks || []).some((/** @type {any} */ l) => l.name === a.name); }, whyNot: 'The rack has no such colour',
     gen: (c, r) => { const h = rackHere(c), l = h && pick(r, h.g.looks || []); return l ? { name: l.name } : null; }, run: (c, a) => rackEdit(c, a, g => { g.look = a.name; }) },
   { id: 'rack.case', ...RACK, args: { size: 'obj', ...CORNER }, label: 'CASE', noIcon: 'a choice', tip: 'The size of the rack\'s case: { rows, hp, depth }', gen: (c, r) => rackHere(c) ? { size: O.clone(pick(r, KS().CASES)) } : null, run: (c, a) => rackEdit(c, a, g => { KS().start(g, a.size); }) },
+  // a drawn instrument is closed, as a plug-in is. Opened, it stands whole in a case with room beside it, and every jack of it is there to patch
+  { id: 'rack.open', ...RACK, args: {}, label: () => msg('rack-open'), noIcon: 'its label', tip: () => msg('rack-open-tip'), when: c => { const h = rackHere(c); return !!h && !h.g.case && WH().list(h.g).length > 0; }, whyNot: c => (rackHere(c) ? msg('rack-open-is') : 'The track plays no rack'), needs: () => null,
+    gen: () => ({}), run: c => rackEdit(c, {}, g => { WH().cased(g); }, { whole: true }) },
   { id: 'rack.slider', ...RACK, args: { id: 'str', dir: 'str', port: 'int', side: 'str', line: 'int', ...CORNER }, label: (c, a) => a.line ? 'TO LINE ' + a.line : 'OFF THE LINES', noIcon: 'drawn', tip: 'A matrix slider moved to a line, or to 0, off', when: c => !!(rackHere(c) || { g: {} }).g.matrix, whyNot: 'Only a matrix rack has lines', needs: () => null,
     gen: () => null, run: (c, a) => rackEdit(c, a, g => MX().slider(g, { id: a.id, dir: a.dir, port: a.port, side: a.side, line: a.line })) },
   { id: 'rack.link', ...RACK, args: { row: 'int', side: 'str', line: 'int', on: 'bool', ...CORNER }, label: (c, a) => (a.on ? 'LINK' : 'PART') + ' LINE ' + a.line, noIcon: 'drawn', tip: 'Join a matrix line to the row below, or part them', when: c => !!(rackHere(c) || { g: {} }).g.matrix, whyNot: 'Only a matrix rack has lines', needs: () => null,
@@ -320,13 +324,23 @@ const keeps = new WeakMap();
 /** @param {string} why @param {Op[]} recorded */
 function replay(why, recorded) {
   for (const op of why === 'undo' ? recorded.slice().reverse() : recorded) {
-    const r = keeps.get(op);
-    if (!r) continue;
-    const [from, to] = why === 'undo' ? [r.item, r.before] : [r.before, r.item];
-    const current = HS().kept(r.item.name);
-    if (current?.src === from?.src) HS().replace(r.item.name, to);
+    // (a rename is two: one name taken away, one put there)
+    for (const r of [keeps.get(op) || []].flat()) {
+      const [from, to] = why === 'undo' ? [r.item, r.before] : [r.before, r.item], name = (r.item || r.before).name;
+      const current = HS().kept(name);
+      if (current?.src === from?.src) HS().replace(name, to);
+    }
   }
 }
+/** OPS done with CHANGES to the instruments kept in this browser, as one step: [{ before, item }], each null for none. False: neither was done */
+A.keepWith = (ops, changes, options = {}) => {
+  const { label, history, played, merge } = options, back = () => changes.forEach((/** @type {any} */ r) => HS().replace((r.item || r.before).name, r.before));
+  for (const r of changes) if (HS().replace((r.item || r.before).name, r.item)) { back(); return refuse(msg('rack-make-full')); }
+  if (!ops.length) return true;
+  keeps.set(ops[0], changes);
+  if (window.S88Doc.dispatch(ops, { label, merge, history: !played && history !== false })) return true;
+  back(); return false;
+};
 A.cancelInstruments = recorded => {
   replay('undo', recorded);
   for (const op of recorded) keeps.delete(op);
@@ -382,6 +396,8 @@ C.hints('modular', c => {
   }
   return repairs.length ? repairs : null;
 },
+// Which preset a track began from is said of it whatever put the instrument there (os/core/rack-presets.js).
+(/** @type {any} */ was, /** @type {any} */ song) => (RK() ? window.S88RackPresets.stamp(was, song) : null),
 ];
 C.defs('modular', [
   { id: 'rack.instrument', ...RACK, noIcon: 'a form',
@@ -397,15 +413,7 @@ C.defs('modular', [
       if (window.S88Library?.find(item.name)) return refuse(msg('rack-make-reserved'));
       if (before && !a.replace) return refuse(msg('rack-make-taken'));
       if (options.expect) return r.ops;
-      if (HS().replace(item.name, item)) return refuse(msg('rack-make-full'));
-      const doc = window.S88Doc;
-      const { label = msg('rack-make'), history, played, merge } = options;
-      keeps.set(r.ops[0], { before, item });
-      if (!doc.dispatch(r.ops, { label, merge, history: !played && history !== false })) {
-        HS().replace(item.name, before);
-        return false;
-      }
-      return true;
+      return A.keepWith(r.ops, [{ before, item }], { label: msg('rack-make'), ...options });
     } },
 ]);
 

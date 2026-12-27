@@ -57,6 +57,7 @@ Table: Commands on this page
 | [`room.play`](#room-play) | Plays the pattern of the studio in a loop, or stops it. |
 | [`room.roll`](#room-roll) | Writes a new random line for the bass that you chose, in the style of the studio. |
 | [`room.show`](#room-show) | Makes the studio do the step of the lesson once, while you watch and listen. |
+| [`room.stay`](#room-stay) | Stay on this step, and hear it as long as you like. NEXT goes on. |
 | [`room.step`](#room-step) | Goes to one step of the lesson. |
 | [`room.try`](#room-try) | Ends the demonstration, so that you can try the step yourself. |
 | [`studio.keys`](#studio-keys) | Makes the sound of a track from a recording: played at a different speed on each key, or as a cloud of grains. |
@@ -977,6 +978,16 @@ Needs: a step that has something to show. Changes: the song of the studio.
 This command has no example here. The demonstration takes several seconds to play, so a script cannot run it at once.
 
 See also: [`room.try`](cmd-room.md#room-try), [`room.lesson`](cmd-room.md#room-lesson).
+
+## room.stay
+
+```text
+room.stay
+```
+
+Stay on this step, and hear it as long as you like. NEXT goes on.
+
+See also: [`room.roll`](cmd-room.md#room-roll), [`room.show`](cmd-room.md#room-show), [`room.step`](cmd-room.md#room-step), [`room.try`](cmd-room.md#room-try).
 
 ## room.step
 

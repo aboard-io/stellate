@@ -29,7 +29,7 @@ function setting(s, id) {
   if (id === 'orbit.for') return choice(['orbit', 'for'], 'HEARD ON', ['PHONES', 'SPEAKERS']);
   const m = /^(v|f|lfo|i|arrange)(\d*)\.(\w+)$/.exec(id), n = m ? +m[2] - 1 : -1;
   if (m && m[1] === 'arrange') { const k = +m[3] - 1; return k >= 0 && k < 4 ? { path: ['arrange', k], name: 'WHEEL ' + m[3] + ' STANDS', lo: -3600, hi: 3600, step: 1, def: 0, show: (/** @type {number} */ v) => Math.round(v) + '°' } : null; }
-  if (m && m[1] === 'v' && s.voices[n]) { if (FLAGS[m[3]]) return flag(['voices', n, m[3]], 'VOICE ' + (n + 1) + ' ' + FLAGS[m[3]]); if (m[3] === 'cube') return choice(['voices', n, 'cube'], 'VOICE ' + (n + 1) + ' WAVES', D.CUBES); }
+  if (m && m[1] === 'v' && s.voices[n]) { if (FLAGS[m[3]]) return flag(['voices', n, m[3]], 'VOICE ' + (n + 1) + ' ' + FLAGS[m[3]]); if (m[3] === 'cube') return choice(['voices', n, 'cube'], 'VOICE ' + (n + 1) + ' WAVE CUBE', M().TABLE_ROM.map(t => t.name)); }
   if (m && m[1] === 'f' && s.modules[n] && m[3] === 'kind') return choice(['modules', n, 'kind'], 'FEEDBACK ' + (n + 1) + ' KIND', D.MODULE_KINDS.map((/** @type {any} */ k) => k[0]));
   if (m && m[1] === 'lfo' && s.lfos[n]) {
     if (m[3] === 'shape') { const L = M().LFO_SHAPES, on = count(L.length).filter(i => i !== 8 && i !== 11); return choice(['lfos', n, 'shape'], 'LFO ' + (n + 1) + ' SHAPE', on.map(i => L[i]), on); } // (STEPS and DRAWN want a drawing: the drone has none)
@@ -40,7 +40,7 @@ function setting(s, id) {
       return { path: ['lfos', n, key], name: name + key.toUpperCase(), lo: wheel ? 0 : 1, hi: wheel ? D.VOICES : D.GEAR, step: 1, int: true, def: wheel ? 0 : 1, show: String,
         also: (/** @type {any} */ _s, /** @type {number} */ v) => wheel && v ? [[['lfos', n, 'div'], 0]] : [] };
     }
-    if (m[3] === 'table') return choice(['lfos', n, 'table'], 'LFO ' + (n + 1) + ' WAVES', ['LFO SHAPES', ...D.CUBES]);
+    if (m[3] === 'table') return choice(['lfos', n, 'table'], 'LFO ' + (n + 1) + ' WAVE CUBE', M().TABLE_ROM.map(t => t.name));
   }
   if (m && m[1] === 'i') { const i = s.inserts.findIndex((/** @type {any} */ x) => x.id === n + 1), x = s.inserts[i], t = x && M().INSERT_TYPES.find((/** @type {any} */ q) => q.name === x.type); if (!t) return null;
     if (m[3] === 'on') return Object.assign(flag(['inserts', i, 'on'], x.type), { def: 1 }); if (m[3] === 'mode') return Array.isArray(t.modes) ? choice(['inserts', i, 'mode'], x.type + ' KIND', t.modes, count(t.modes.length)) : null; }

@@ -2,7 +2,7 @@
 # verses and choruses sung with words, a drop into the STELLATE 84's 50 Hz world and the climb back out, a last chorus
 # and an outro, on the machine's eight tracks. Every kind of track but AUDIO (a take is recorded, not written): a drum
 # kit with the STELLATE 84's drums on three of its pads and SUBs for its fills, a mono bass, a grand piano from its card
-# through HUMAN HANDS, a wavetable arpeggio through the ARP mangle, cube strings pumped by the kick, a singer with
+# through HUMAN HANDS, a wave cube arpeggio through the ARP mangle, cube strings pumped by the kick, a singer with
 # words, and two tracks on the music driver: a sync lead that answers the singer, a chord folded onto one voice.
 # Two chord sequences the pitched tracks follow; lanes for fades, the filter and the EQ; inserts, three sends, pans.
 # On the VSE-88: the karaoke lines and pitch bars over a plasma, stars the arpeggio plays, a flare on the drums, the
@@ -108,9 +108,9 @@ pattern.new
 pattern("LAST CHORDS", 16, struck([0], [38, 50, 57, 62, 65, 69], 16, 92))
 lane("EQ HIGH", ramp(16, 64, 40))
 
-# ---- 4 the arpeggio: a wavetable held a bar, through the ARP mangle; its filter opens over the bar
+# ---- 4 the arpeggio: a wave cube held a bar, through the ARP mangle; its filter opens over the bar
 setup(3, 0, "ARP", 46, [30, 10, 20])
-preset.load for="patch" name="Wavetable bells" t=3
+preset.load for="patch" name="Long bell waves" t=3
 track.pan t=3 value=24
 pattern("HELD", 16, [n(0, 62, 16, 88), n(0, 65, 16, 84), n(0, 69, 16, 84), n(0, 74, 16, 80)])
 preset.load for="mangles" name="Sixteenth arp" t=3
