@@ -74,6 +74,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             l.hold = uint8_t(real(q[size_t(4)], 1, 1, l.slots));
             const double from = real(q[size_t(5)], 0, -64, 64); // (which of the turns it takes hold at)
             l.when = float(from - std::floor(from / l.slots) * l.slots);
+            l.grip = float(0.08 * real(q[size_t(6)], 50, 5, 100));
         } else {
             l.kind = kind == "chain" ? CHAIN : TEETH;
             l.ra = float(real(q[size_t(3)], 8, 3, 48));
@@ -85,6 +86,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         if (std::fabs(fast) > QUICK * (1 + 1e-6)) continue;
         rate[l.to] = fast;
         driven[l.to] = true;
+        if (l.kind == CLUTCH) { more(l.a, DRUMS); more(l.to, DRUMS); }
         w.link[w.links++] = l;
     }
     const auto track = [&](const Json& o) { return int(n(o, "to", -1, -1, 999)); };
@@ -237,6 +239,31 @@ struct Unit::State {
         float power() const { return plates() ? plate.power() : !skins() ? struck.power() : skin.power() + wires.left * wires.left; }
     } anvil[CAMS];
     Reed reed[BELLOWS][REEDS];
+    // a clutch's faces as they slip, dry on dry; and the knock of the heart piece in its notch
+    struct Rub {
+        float goal = 0, much = 0, low = 0, band = 0, knock = 0, cut = 0.3f, swell = 0.004f, dies = 0.98f;
+        int left = 0;                        // (whoever forgets it: it is over in two seconds)
+        uint32_t dice = 1;
+        void start(float fast, uint32_t seed, float sr) {
+            goal = 0.05f * std::sqrt(std::min(fast, 4.f));
+            left = int(2 * sr);
+            dice = seed * 2654435761u | 1;
+            cut = float(2 * s88m::sin(PI_ * std::min(0.14, 2100. / sr)));
+            swell = 1 - s88m::exp(-1 / (0.006f * sr));
+            dies = s88m::exp(-1 / (0.0012f * sr));
+        }
+        void grips(float much_) { goal = 0; knock = 0.35f * std::sqrt(std::min(much_, 4.f)); }
+        float run() {
+            if (goal <= 0 && much < 1e-6f && knock < 1e-6f) return much = knock = low = band = 0;
+            if (--left < 0) goal = 0;
+            much += (goal - much) * swell;
+            dice = dice * 1664525u + 1013904223u;
+            low += cut * band;
+            band += cut * (float(int32_t(dice)) * (1 / 2147483648.f) * much - low - 0.9f * band);
+            knock *= dies;
+            return band + knock;
+        }
+    } rub;
     float flow[BELLOWS] = { 1, 1 };          // how much air each bellows' own wheel pumps
     float air = 1;                           // and the first wheel, by what it runs at
     // what the block that comes has been given already (ahead): how the crank is, and where the works are
@@ -288,6 +315,7 @@ struct Unit::State {
         for (Tongue& t : steel) t.still();
         for (auto& row : reed) for (Reed& o : row) o.wind = o.goal = 0;
         for (Anvil& a : anvil) a.still();
+        rub = Rub {};
         for (Mode& m : board.mode) m.re = m.im = 0;
         lastBoard = 0;
     }
@@ -445,7 +473,7 @@ struct Unit::State {
             blow[k] = to;
         };
         const auto was = [&](const Event& e) {
-            if (e.at >= p || before(e) || e.kind == OVER) return;
+            if (e.at >= p || before(e) || e.kind >= OVER) return;
             const Event v = drawn(s, c, e);
             if (v.lane == DRUM) { if (v.kind == STRIKE || v.kind == RATTLE) { struck(v.wheel, sample(v.at)); act(s, c, v); } }
             else if (v.kind == BREATH || v.kind == SHUT) act(s, c, v);
@@ -575,12 +603,14 @@ struct Unit::State {
         const bool blow = v.kind == STRIKE || v.kind == RATTLE, air = v.kind == BREATH || v.kind == SHUT;
         if (acts >= 0) {
             if (hits < Unit::HITS && (v.kind == PLUCK || v.kind == STRIKE)) hit[hits++] = { acts, blow, blow ? 0.f : key[v.lane], v.how };
-            if (v.kind != TOUCH && v.kind != LIFTED && v.kind != OVER) {
+            if (v.kind != TOUCH && v.kind != LIFTED && v.kind < OVER) {
                 if (pasts == Report::EVENTS) { std::copy(past + 1, past + Report::EVENTS, past); --pasts; }
                 past[pasts++] = v;
             }
         }
         if (v.kind == OVER) return;
+        if (v.kind == SLIP) { rub.start(v.how, v.dice, float(sr)); return; }
+        if (v.kind == GRIPS) { rub.grips(v.how); return; }
         if (blow) {
             const auto& to = s.anvil[v.wheel];
             if (to.to >= 0) return;
@@ -633,6 +663,7 @@ struct Unit::State {
                 r += v * t.right;
             }
             for (int c = 0; c < CAMS; ++c) d += anvil[c].run();
+            d += rub.run();
             for (int k = 0; k < BELLOWS; ++k) for (Reed& o : reed[k]) if (o.wind > 0 || o.goal > 0) d += 0.15f * o.run(swell, ebb, flow[k]);
             lastBoard = board.run(force + d * STAND);
             const float b = lastBoard * wood * 2.4f + d, near = 1.25f - 0.75f * wood;
@@ -803,7 +834,7 @@ struct Unit::State {
         while (lane >= TONGUES) lane -= 12;
         return lane;
     }
-    void free() { for (Tongue& t : steel) t.held = false; for (auto& row : reed) for (Reed& o : row) o.goal = 0; }
+    void free() { rub.goal = 0; for (Tongue& t : steel) t.held = false; for (auto& row : reed) for (Reed& o : row) o.goal = 0; }
     static int until(double sixteenths, double inc) { return int(std::min(1e9, std::ceil(std::max(0., sixteenths) / inc - 1e-5))); }
     static constexpr int CRANK = 12, NONE = 2000000000;
     static constexpr float STAND = 0.5f; // how much of a drum or a bell the board is given: it stands on it

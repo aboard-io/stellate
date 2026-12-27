@@ -149,6 +149,10 @@ A third reading had ten more. Each is now a rule that holds for many machines ma
   neither says Edited.
 - **The rod finds the effect it is on**, whatever places are empty before it. The ninth as well as the first. All of a track's effects are heard, not two.
 - **The sound and the song hold the same** in whatever order things load while others are changed.
+- **A clutch slips before it holds.** Its faces pass on no more than its grip, so what it drives is late to come up to speed: 0.8 of a
+  sixteenth with one light wheel, 1.2 with three heavy ones, 2.5 with a weak grip. Then a heart piece draws it true, so nothing drifts,
+  and each time is as the last. It rubs and knocks quietly, by itself some 20 dB under a machine; its face glows, and its pin and notch
+  stand apart. Grip is a new setting of its card. Under a load past its grip it slips again.
 - On a phone the steps come first on the card, all in view, and the card takes half the screen, not two thirds. A finger scrolls over
   them and writes nothing; held on a hit it sets how hard, and along the row it paints.
 
@@ -158,7 +162,7 @@ A third reading had ten more. Each is now a rule that holds for many machines ma
   picture, until it has physics of its own.
 - **The rod** moves the controls of its own track, and of tracks that have no machine of their own, only when the machine is a
   track's instrument. In a rack or in the lab it turns and moves nothing.
-- **Left of the second reader's:** a clutch takes hold at once, with no slip, and ways and adders rub nothing; no machine to start
+- **Left of the second reader's:** step wheels, ovals and adders rub nothing; no machine to start
   from has a step wheel; the pitch lock is by semitones; below its steps the hammer's card has to be scrolled.
 - **What is written is the round that goes on.** A step wheel that starts in the middle of its swing strikes a little less the first
   time; the notes strike as later, and what comes just before the first step is struck with it when the song starts.

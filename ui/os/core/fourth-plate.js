@@ -104,7 +104,7 @@ function plate(s, but) {
       for (const x of [[v.x, v.y], [v.ox, v.oy]]) shape(v, { what: 'gear', x: x[0], y: x[1], z: v.top, r: SPROCKET });
     } else if (p.kind === 'clutch') {
       v.top = v.z + 2; gives(0, { dir: own.dir, rate: rate(p.hold, p.of), even: false, way: { a, kind: 'clutch', n: p.of, hold: p.hold, when: p.from } }, v.z + 2);
-      links.push({ kind: 'clutch', a, to: v.out, n: p.of, hold: p.hold, when: p.from, part: id, x: v.x, y: v.y, z: v.z + 1 }); shape(v, { what: 'disc', x: v.x, y: v.y, z: v.z + 1, r: CAM - 2 });
+      links.push({ kind: 'clutch', a, to: v.out, n: p.of, hold: p.hold, when: p.from, grip: p.grip, part: id, x: v.x, y: v.y, z: v.z + 1 }); shape(v, { what: 'disc', x: v.x, y: v.y, z: v.z + 1, r: CAM - 2 });
     } else if (p.kind === 'adder') {
       const b = p.chain != null ? make(p.chain) : null, up = b && arbors[b.out]; v.top = v.z + 3;
       v.second = null;
@@ -345,7 +345,7 @@ const high = (/** @type {number} */ v) => Math.max(0.04, Math.min(0.4, 0.4 * v /
 function spec(s, plays) {
   const P = plate(s), of = (/** @type {string} */ k) => P.order.filter((/** @type {any} */ v) => v.kind === k), q = (/** @type {number} */ v) => +v.toFixed(7);
   const box = of('box')[0], rod = of('rod')[0], turn = (/** @type {any} */ p, /** @type {any} */ n) => q(mod((n.s + (n.o || 0) / 100) / p.len, 1));
-  const link = (/** @type {any} */ l) => (l.kind === 'cross' ? ['cross', l.a, l.to, l.slots, q(l.when)] : l.kind === 'oval' ? ['oval', l.a, l.to, q(l.lean), q(l.when)] : l.kind === 'clutch' ? ['clutch', l.a, l.to, l.n, l.hold, l.when]
+  const link = (/** @type {any} */ l) => (l.kind === 'cross' ? ['cross', l.a, l.to, l.slots, q(l.when)] : l.kind === 'oval' ? ['oval', l.a, l.to, q(l.lean), q(l.when)] : l.kind === 'clutch' ? ['clutch', l.a, l.to, l.n, l.hold, l.when, l.grip]
     : l.kind === 'adder' ? ['adder', l.a, l.b ?? -1, l.to, l.ka, l.kb] : [l.kind, l.a, l.to, l.ra, l.rb]);
   /** (a key past the comb's ends is on the same tongue an octave or more in) */
   const lane = (/** @type {number} */ n) => { let k = n - box.p.low; while (k < 0) k += 12; while (k > 48) k -= 12; return k; };

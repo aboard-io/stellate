@@ -314,7 +314,8 @@ function chain(/** @type {G} */ g, /** @type {any} */ v, /** @type {any} */ P, /
   wheel(g, v.x, v.y, 10, a, v.top, 'steel', 0, d.px); wheel(g, v.ox, v.oy, 10, angle(P, d.at, v.out), v.top, 'steel', hot(v.out), d.px);
   links(g, { x: v.x, y: v.y, x2: v.ox, y2: v.oy }, r, r, a * r);
 }
-/** the clutch's lamps: as many as it counts turns, lit where it lets one through, and a pointer at the turn it is in */
+/** the clutch's lamps: as many as it counts turns, lit where it lets one through, and a pointer at the turn it is in.
+ * Round them its face: a pin that goes with what drives it, a notch in what it drives. They stand apart, and the face glows, while it slips */
 function clutch(/** @type {G} */ g, /** @type {any} */ v, /** @type {any} */ P, /** @type {any} */ d) {
   const n = v.p.of, t = d.at[v.arbor] - v.p.from, now = Pl.mod(t, n), holds = now < v.p.hold, wide = TAU / n;
   g.save(); g.translate(v.x, v.y); const R = 5.4; disc(g, 0.2, 0.3, R + 0.6, 'rgba(3,5,8,.5)'); disc(g, 0, 0, R + 0.4, brushed(g, 'dark', 0, 0.05));
@@ -324,7 +325,12 @@ function clutch(/** @type {G} */ g, /** @type {any} */ v, /** @type {any} */ P, 
     g.fillStyle = on ? (holds && Math.floor(now) === k ? '#fff2c4' : lit('gold', 0.62)) : lit('dark', 0.5); g.fill();
   }
   const a = -Math.PI / 2 + (now + v.p.from) * wide; g.rotate(a); g.fillStyle = holds ? '#fff' : lit('steel', 0.75); g.beginPath(); g.moveTo(R - 0.2, 0); g.lineTo(1.6, -0.75); g.lineTo(1.6, 0.75); g.fill(); g.restore();
-  if (holds) glow(g, v.x, v.y, 8, 0.3);
+  const off = Pl.mod(Pl.way(P.arbors[v.out].way, d.at[v.arbor]) - d.at[v.out] + 0.5, 1) - 0.5, rubs = holds ? Math.min(1, Math.max(0, Math.abs(off) - 0.002) * 60) : 0;
+  const dir = P.arbors[v.out].dir, notch = -Math.PI / 2 + dir * d.at[v.out] * TAU, face = R + 1.15;
+  g.save(); g.translate(v.x, v.y); g.lineWidth = 1.1; g.strokeStyle = lit('dark', 0.6); g.beginPath(); g.arc(0, 0, face, notch + 0.16, notch + TAU - 0.16); g.stroke();
+  if (rubs) { g.globalAlpha = rubs; g.lineWidth = 0.7; g.strokeStyle = '#ff8a3c'; g.beginPath(); g.arc(0, 0, face, notch + 0.16, notch + TAU - 0.16); g.stroke(); g.globalAlpha = 1; }
+  const at = holds ? notch + dir * off * TAU : -Math.PI / 2 + dir * t * TAU, out = holds ? 0 : 1; g.fillStyle = holds ? '#fff2c4' : lit('steel', 0.7); g.beginPath(); g.arc(Math.cos(at) * (face + out), Math.sin(at) * (face + out), 0.6, 0, TAU); g.fill(); g.restore();
+  if (holds) glow(g, v.x, v.y, 8, 0.3 + 0.4 * rubs);
 }
 /** the adder: two wheels face each other, small ones roll between, and what carries those has half of each */
 function adder(/** @type {G} */ g, /** @type {any} */ v, /** @type {any} */ P, /** @type {any} */ d, /** @type {number} */ hot) {

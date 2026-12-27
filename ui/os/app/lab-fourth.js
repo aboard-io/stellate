@@ -36,12 +36,12 @@ const chord = (/** @type {any} */ p, /** @type {number} */ step) => {
   for (let k = p.low; out.length < p.voices && k < 120; ++k) if (all.includes(M_(k))) out.push(k);
   return out;
 };
-/** what it does between two sixteenths of the song: [{ at, meant, how, part (its id), pin (its id there), lane, kind }], kind 2 a pluck, 3 a miss, 4 a blow, 5 its rattle, 6 the bellows up, 7 down, 8 a pluck's or a blow's note is over; 7 and 8 have the MEANT of what they end
+/** what it does between two sixteenths of the song: [{ at, meant, how, part (its id), pin (its id there), lane, kind }], kind 2 a pluck, 3 a miss, 4 a blow, 5 its rattle, 6 the bellows up, 7 down, 8 a pluck's or a blow's note is over; 7 and 8 have the MEANT of what they end. 9, 10 a clutch slips, and holds
  * @param {any} s @param {number} from @param {number} to */
 const happens = (s, from, to) => Promise.resolve(M.call('fourthHits', F.spec(s), from, to)).then((/** @type {any} */ l) => {
-  const out = [], P = F.plate(s), list = (/** @type {string} */ kind) => P.order.filter((/** @type {any} */ v) => v.kind === kind), box = list('box'), hammers = list('hammer'), airs = list('bellows');
+  const out = [], P = F.plate(s), list = (/** @type {string} */ kind) => P.order.filter((/** @type {any} */ v) => v.kind === kind), box = list('box'), hammers = list('hammer'), airs = list('bellows'), clutches = list('clutch');
   for (let i = 0; i + 6 < (l?.length || 0); i += 7) {
-    const kind = l[i + 6], w = (kind === 6 || kind === 7 ? airs : kind === 4 || kind === 5 || (kind === 8 && l[i + 5] === F.TONGUES) ? hammers : box)[l[i + 3]];
+    const kind = l[i + 6], w = kind > 8 ? clutches.find((/** @type {any} */ v) => v.out === l[i + 3]) : (kind === 6 || kind === 7 ? airs : kind === 4 || kind === 5 || (kind === 8 && l[i + 5] === F.TONGUES) ? hammers : box)[l[i + 3]];
     if (kind >= 2 && w) out.push({ at: l[i], meant: l[i + 1], how: l[i + 2], part: w.id, pin: l[i + 4], lane: l[i + 5], kind });
   }
   return out;

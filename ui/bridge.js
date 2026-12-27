@@ -162,7 +162,7 @@
 //   tabletopHand(t, slot, thing, 'PLUCK', 'FINGER' or 'HIT', key (HIT: which part), how far along 0..1, how hard 0..1) -> bool   a hand on the strings of a thing on the Table
 //   tabletopThrown(t, slot, [seconds from now, slot or -1, at x y z, way x y z, grams, cm/s, sharp, wide, angle, with, ...], seconds until it lies still) -> bool   what a thrown thing hits on its way
 //   tabletopWorn(t, slot, thing) -> [what, which, how, ...]   how worn a piano is by now
-//   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do (kind 7, 8: over, MEANT of what began)
+//   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do (kind 7, 8: over, MEANT of what began. 9, 10: a clutch slips, and holds)
 //   fourthTouch(t, slot or module, arbor or -1, radians, mm out) -> bool                           a finger on one of its wheels
 //   mothLamp(t, slot, hz) -> bool   The Moth's lamp, 63 to 16000 Hz, 0 for off     tapGlass(t, slot) -> bool   a tap on its glass
 //   insertListen(owner, slot, place, on, which) -> bool   hear what one insert does (place 0: a track's, 1: a group's, 2: a pad's, SLOT its pad and WHICH its insert, 3: the master's)
