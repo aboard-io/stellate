@@ -183,7 +183,7 @@ else {
     const sab = new SharedArrayBuffer(BYTES), { H } = open(sab), rate = ac.sampleRate;
     H[WANT] = o.blocks || 8;
     const n = new root.AudioWorkletNode(ac, 's88-ahead', { numberOfInputs: o.inputs, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { sab } });
-    const w = new root.Worker('sound-ahead.js?3');
+    const w = new root.Worker('sound-ahead.js?4');
     const wake = () => { Atomics.add(H, BELL, 1); Atomics.notify(H, BELL); };
     w.postMessage({ type: 'ahead', sab, rate, files: o.files, program: o.program, memory: o.memory, status: o.status });
     const port = {
