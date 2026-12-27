@@ -173,6 +173,12 @@ function ownStep(was, ops, inv) {
   try { return O.invertAll(mine, ops); } catch { return inv; }
 }
 
+/** when the song was last held against how it should be: all of it, some ms for a long one */
+let lookedAt = -Infinity;
+/** is O the next step of a drag, sixty a second, with such a look just before? What was written in place since is found at the next one
+ * @param {{ merge?: string | null }} o */
+const goesOn = o => !!o.merge && !look && !trial && history.at(-1)?.merge === o.merge && performance.now() - lookedAt < 250;
+
 // ops in: checked, applied, remembered. o: {label, history (default true), source ('user' | 'engine'), merge (a key:
 // consecutive dispatches with the same key are one undo step, a drag), trial: it is only tried (see below)}. Returns true
 // when applied.
@@ -180,7 +186,7 @@ Doc.dispatch = (ops, o = {}) => {
   if (!ops || !ops.length) return false;
   if (away && o.source === 'remote') { late.push(() => { Doc.dispatch(ops, o); }); return true; }
   if (o.source !== 'engine' && Doc.refuseEdit?.()) return false;
-  Doc.ensure(); if (!quiet) Doc.sync();
+  Doc.ensure(); if (!quiet && !goesOn(o)) Doc.sync();
   // (another song comes: what was only looked at does not go with this one)
   if (!taking && ops.some(whole)) { if (away) out(); else Doc.lookDone(); }
   // (somebody else has not seen it: what they do is done to the song without it)
@@ -541,6 +547,7 @@ Doc.sync = (label) => {
   if (!M.song) return false;
   if (!shadow) { shadow = O.clone(M.song); return false; }
   const ops = O.diff(shadow, M.song);
+  lookedAt = performance.now();
   if (!ops.length) return false;
   const tries = !!trial, inv = O.invertAll(shadow, ops);
   /** @type {string[]} */ const errs = S.validate(M.song);

@@ -220,16 +220,19 @@ function seen() {
 }
 /** a body that is drawn again after each change to the song, but not while it is covered */
 function body(box, draw, more = {}) {
-  let rests = false, late = false;
+  let rests = false, late = false, drawn = '';
+  const size = () => box.clientWidth + ' ' + box.clientHeight;
   const self = {
     paint() {
       if (rests || !box.clientWidth) { late = true; return; }
       late = false;
       draw();
+      drawn = size();
       seen();
       if (goals.has(more.id)) queueMicrotask(() => land(more.id));
     },
-    resize() { g.keep(self.paint); },
+    // (the first word of its size comes when it has been drawn at that)
+    resize() { if (late || size() !== drawn) g.keep(self.paint); },
     rest() { rests = true; },
     wake() { rests = false; if (late) g.keep(self.paint); },
     ...more,
