@@ -211,9 +211,9 @@ struct Unit::State {
             else if (to == Spec::BELL) struck.bell(f, p, sr);
             else if (to == Spec::BLOCK) struck.block(f, p, sr);
             else if (to == Spec::COWBELL) plate.cowbell(f, p, sr);
-            else if (to == Spec::HAT) plate.cymbal(f, f * 26, 36, 0.13f, 0.12f, 0.16f, 0.03f, 0, p * 0.5f, sr);
-            else if (to == Spec::OPENHAT) plate.cymbal(f, f * 26, 36, 1.1f, 0.2f, 0.12f, 0.22f, 0, p, sr);
-            else if (to == Spec::CRASH) plate.cymbal(f, f * 26, 44, 3.2f, 0.45f, 0.2f, 0.5f, 0, p, sr);
+            else if (to == Spec::HAT) plate.cymbal(f * 2.2f, f * 28, 40, 0.16f, 0.35f, 0.1f, 0.03f, 6200, p * 0.5f, sr);
+            else if (to == Spec::OPENHAT) plate.cymbal(f * 2.2f, f * 28, 40, 1.1f, 0.4f, 0.08f, 0.2f, 5400, p, sr);
+            else if (to == Spec::CRASH) plate.cymbal(f, f * 34, 44, 2.6f, 0.36f, 0.12f, 0.4f, 4600, p, sr);
             else if (to == Spec::RIDE) plate.cymbal(f, f * 20, 40, 2.8f, 0.4f, 0.05f, 0.2f, 3100, p, sr);
             else plate.cymbal(f, f * 3.4f, 18, 0.2f, 0.3f, 0.12f, 0.06f, 0, p, sr);
         }
@@ -223,10 +223,10 @@ struct Unit::State {
             if (skins()) skin.strike(how, spot, dice);
             else if (plates()) plate.strike(how, spot, dice);
             else struck.strike(how, spot);
-            if (what == Spec::SNARE) { wires.dice = dice | 1; wires.left += 0.2f * std::min(1.6f, how / 400) * (1 - 0.25f * spot); }
+            if (what == Spec::SNARE) { wires.dice = dice | 1; wires.left += 0.32f * std::min(1.6f, how / 400) * (1 - 0.25f * spot); }
         }
         // (they are of one loudness on a machine: what a hammer gives a cymbal is not what it gives a drum)
-        float loud() const { constexpr float L[] = { 1, 1.8f, 1, 1.4f, 1.3f, 1.9f, 1.1f, 0.6f, 1.5f, 5 }; return what < 0 ? 1 : L[what]; }
+        float loud() const { constexpr float L[] = { 1, 1.8f, 1, 1.4f, 1.3f, 1.9f, 1.1f, 0.6f, 1.5f, 3.2f }; return what < 0 ? 1 : L[what]; }
         float run() { return live ? loud() * sound() : 0; }
         float sound() { return plates() ? plate.run() : !skins() ? struck.run() : what == Spec::SNARE ? snare() : skin.run(); }
         // (the wires lie on the lower skin, and rattle as it comes to them)
@@ -611,7 +611,7 @@ struct Unit::State {
     // ---- sound
     void sound(const Spec& s, float* L, float* R, int n) {
         const float glide = 1 - s88m::exp(float(-1 / (0.02 * sr)));
-        const float swell = 1 - s88m::exp(float(-1 / (0.06 * sr))), ebb = 1 - s88m::exp(float(-1 / (0.11 * sr)));
+        const float swell = 1 - s88m::exp(float(-1 / (0.06 * sr))), ebb = 1 - s88m::exp(float(-1 / (0.16 * sr)));
         // (a train at a third of its pace pumps all they need; one that stands, none)
         const float pumps = std::clamp(float(train.speed[0] * FIRST / (0.3 * PACE)), 0.f, 1.f), lag = 1 - s88m::exp(float(-1 / (0.3 * sr)));
         bool bad = false;

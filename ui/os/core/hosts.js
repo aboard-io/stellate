@@ -535,7 +535,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
       x.inserts = ins(q.inserts && q.inserts.length ? q.inserts : b.group ? [] : tr.inserts);
       if (q.patch && q.patch.n9Input) x.patch = { ...q.patch, n9Input: q.patch.n9Input.flatMap((/** @type {any[]} */ r) => (r[0] < idx.length ? [[idx[r[0]], ...r.slice(1)]] : [])) };
       // the track's own LFOs and routes, sent on to what the part has where the instrument's knobs are
-      const routes = d.ownMod ? [] : ((tr.patch && tr.patch.mod) || []).filter((/** @type {any} */ r) => r && r.amt).flatMap((/** @type {any} */ r) => { const m = /^RACK (\d+)$/.exec(r.dst), s = m && d.slots[+m[1] - 1]; return s && s.dst ? [{ ...r, dst: s.dst }] : []; });
+      const routes = d.ownMod ? [] : ((tr.patch && tr.patch.mod) || []).filter((/** @type {any} */ r) => r && r.amt).flatMap((/** @type {any} */ r) => { if (d.route) return d.route(r); const m = /^RACK (\d+)$/.exec(r.dst), s = m && d.slots[+m[1] - 1]; return s && s.dst ? [{ ...r, dst: s.dst }] : []; });
       if (routes.length && x.patch) x.patch = { ...x.patch, lfo: tr.patch.lfo, mod: (x.patch.mod || []).filter((/** @type {any} */ r) => r && r.amt).concat(routes).slice(0, 16) };
       delete x.host; for (const f in x) if (x[f] === undefined) delete x[f]; // (what the copy the bridge keeps has not either: or each edit is a whole song sent)
       if (k) { out.tracks.push(x); out.scenes.forEach((/** @type {any} */ s) => { s.pats.push(s.pats[t]); }); } else out.tracks[t] = x;

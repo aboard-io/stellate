@@ -30,7 +30,7 @@ function mount(el, host = {}) {
     : Store.page('fourth', { t: () => (hosted ? hosted.t : null), moved: s => { if (s.preset !== state.preset) chosen = null; state = s; if (!chosen) paintCard(); fresh(); } });
   const calm = root.matchMedia('(prefers-reduced-motion: reduce)');
   /** chosen: the part in hand; open: the machine's own settings are; dragging: what a hand is doing @type {any} */
-  let chosen = null, open = false, plain = !!host.plain, dragging = null, over = null, state = hold.now();
+  let chosen = null, open = false, folded = false, plain = !!host.plain, dragging = null, over = null, state = hold.now();
 
   // ---------------------------------------------------------------- winding it
   // The weight on its chain is the machine's strength: pulled up it is wound and goes, let down to the floor it stands. Wound to the
@@ -82,6 +82,7 @@ function mount(el, host = {}) {
   const g = {
     get state() { return state; }, get rack() { return rack; }, push, act, does, done, settle: () => { if (!P.dragging) done(); }, track: () => (hosted ? hosted.t : null), choose, say, comes, takeOut, plate: P_,
     dropIn: kind => dropIn(kind), turnPlain: () => { plain = !plain; open = false; paintCard(); fresh(); }, again: () => { drawn = ''; fresh(); },
+    get folded() { return folded; }, fold: () => { folded = !folded; paintCard(); if (chosen) show(chosen); again(); },
     /** the step of part ID that is heard, or -1 */
     stepOf: id => { const v = now_ && going() && P_().parts.get(id), at = v && now_.at[v.arbor]; return at == null || at === false ? -1 : Math.floor(Pl.mod(at + 1e-4, 1) * v.p.len); },
   };
@@ -128,7 +129,7 @@ function mount(el, host = {}) {
   function paintCard() {
     const p = part(), was = focused(hand); hand.hidden = !p && !open;
     if (hand.hidden) return;
-    hand.setAttribute('aria-label', p ? nameOf(p) : msg('fourth-settings')); hand.replaceChildren(...(p ? card.part(p) : card.machine())); refocus(hand, was);
+    hand.classList.toggle('folded', folded); hand.setAttribute('aria-label', p ? nameOf(p) : msg('fourth-settings')); hand.replaceChildren(...(p ? card.part(p) : card.machine())); refocus(hand, was);
     // (it lies in the corner where it covers the least: the part itself last of all)
     if (!wide || !rack && innerWidth < NARROW) return;
     const w = hand.offsetWidth + 24, t = hand.offsetHeight + 24, V = P_(); let best = null;
@@ -176,15 +177,8 @@ function mount(el, host = {}) {
 
   // ---------------------------------------------------------------- what the engine measured, and what is heard of it now
   const frames = new Map(), how = new Map(), lit = new Map(), blows = new Map(), pending = new Map(), seen = new Set(), bpm = () => (M.song && M.song.bpm) || 120;
-  let shownAt = null, last = null, lastTold = 0, reports = 0, many = 0, kept = null;
+  let shownAt = null, last = null, lastTold = 0, reports = 0, many = 0, kept = null; const names = Pl.names;
   const report = () => (rack ? rack.now() : hosted ? hosted.now() : Player.now()), key = (a, b) => a + ':' + b, turns_ = n => n.turning ?? n.on;
-  /** every arbor by whose it is, so that a plate and one with a part more agree on which is which */
-  const names = V => {
-    if (V.names) return V.names;
-    const l = V.names = V.arbors.map(() => ''); l[0] = '1';
-    for (const v of V.order) { l[v.out] ||= v.id + 'out'; if (v.second != null) l[v.second] = v.id + 'b'; if (!l[v.arbor] || l[v.arbor] === v.id + 'out') l[v.arbor] = v.id + 'in'; }
-    return l;
-  };
   function told(n, now) {
     if (last && (Math.abs(n.pos - last.pos) > 4 || n.load.length !== many)) { frames.clear(); shownAt = null; }
     const w = many = n.load.length, first = Math.round(n.from * SEEN), V = P_(), of = kind => V.order.filter(v => v.kind === kind), carries = [of('box'), of('hammer')]; last = n; lastTold = now; ++reports;
@@ -277,6 +271,12 @@ function mount(el, host = {}) {
   const spot = (c, ev) => { const r = c.getBoundingClientRect(), z = scale(); return [(ev.clientX - r.left) / z, (ev.clientY - r.top) / z]; }, mm = ev => { const [x, y] = spot(top, ev); return [cam.x + x / cam.k, cam.y + y / cam.k]; };
   /** a finger is wider than a mouse: 44 px across */
   const reach = ev => (ev && ev.pointerType && ev.pointerType !== 'mouse' ? 22 : 13) / Math.min(1, scale()) / cam.k;
+  /** the parts whose caps lie over one another at part ID's, the top one first */
+  const stack = id => { const V = P_(), v = V.parts.get(id); return V.order.filter(q => Math.hypot(q.x - v.x, q.y - v.y) < 0.1).sort((a, b) => b.z - a.z).map(q => q.id); };
+  /** of several caps in one place the hand has the top one, or the one of them that is in hand already */
+  const above = q => { if (q.what !== 'part') return q; const l = stack(q.id), id = l.includes(chosen) ? chosen : l[0]; return { ...q, id, key: id }; };
+  /** a cap tapped: that part in hand. Tapped again, the one under it */
+  const tapped = id => { const l = stack(id); choose(id === chosen && l.length > 1 ? l[(l.indexOf(id) + 1) % l.length] : id); };
   /** what is there: { what, id, ... }: the blue things first, then the wheels */
   function hit([x, y], far) {
     const V = P_(), out = [], w = Art.weightAt(state, wound), f = Art.flyAt(state), t = Art.studAt(state);
@@ -284,7 +284,7 @@ function mount(el, host = {}) {
     add('weight', w.x, w.y, 4, { key: 'weight' }); add('fly', f.x, f.y, 1.6, { key: 'fly' }); add('error', t.x, t.y, 1.6, { key: 'error' });
     for (const v of V.order) { add('part', v.x, v.y, 2.6, { id: v.id, key: v.id }); const q = (chosen === v.id || v.kind === 'chain') && Art.sideAt(v); if (q) add('to', q.x, q.y, 2.6, { id: v.id, key: 'to' + v.id }); }
     for (const l of V.links) if (l.kind === 'chain' && l.from != null) { const q = Art.hookAt(l); add('hook', q.x, q.y, 1.6, { id: l.part, key: 'hook' + l.part }); }
-    if (out.length) return out.sort((a, b) => a.d - b.d)[0];
+    if (out.length) return above(out.sort((a, b) => a.d - b.d)[0]);
     let best = null;
     for (const o of V.all) if (Math.hypot(x - o.x, y - o.y) < o.r + 1 && (!best || o.z >= best.z)) {
       const v = V.parts.get(o.id), kind = v.kind, outer = v.ox != null && (kind === 'clutch' || kind === 'adder' ? o.z === v.z + 2 : o.x === v.ox && o.y === v.oy);
@@ -295,7 +295,9 @@ function mount(el, host = {}) {
   /** a hand that has hold of something: MOVE as it goes, END when it is let go: whether it moved, and whether it was taken back */
   function gesture(ev, move, end) {
     ev.preventDefault(); const x = ev.clientX, y = ev.clientY; let moved = false, at = ev;
-    const ok = Hold.start(ev, { move(m) { at = m; moved ||= Math.hypot(m.clientX - x, m.clientY - y) > 4; if (moved) move(m); }, end: m => end(moved, m, false), cancel: () => { if (!rack) state = hold.now(); end(moved, at, true); } });
+    // (the window has the pointer until it is let go, wherever it goes; where it is lost, so is what it had hold of)
+    try { top.setPointerCapture(ev.pointerId); } catch { /* a press that is over already */ }
+    const ok = Hold.start(ev, { move(m) { if (m.pointerType === 'mouse' && !m.buttons) { Hold.cancel(); return; } at = m; moved ||= Math.hypot(m.clientX - x, m.clientY - y) > 4; if (moved) move(m); }, end: m => end(moved, m, false), cancel: () => { if (!rack) state = hold.now(); end(moved, at, true); } });
     if (!ok) { dragging = null; return false; }
     return true;
   }
@@ -325,7 +327,7 @@ function mount(el, host = {}) {
     gesture(ev, m => { place(m); if (!busy) busy = requestAnimationFrame(look_); }, (moved, m, cancelled) => {
       cancelAnimationFrame(busy); if (moved && !cancelled) { place(m); look_(); }
       const f = dragging && dragging.fit; dragging = null; value.hidden = true;
-      if (!moved) { if (cancelled) { /* two fingers: it was no press */ } else if (isNew) dropIn(p.kind); else choose(p.id); }
+      if (!moved) { if (cancelled) { /* two fingers: it was no press */ } else if (isNew) dropIn(p.kind); else tapped(p.id); }
       else if (cancelled) { /* it is where it was */ }
       else if (f) {
         const id = isNew ? state.next : p.id;
@@ -336,21 +338,11 @@ function mount(el, host = {}) {
   }
   /** a tap in the palette: it goes where it turns, near what is in hand, or near the middle of what is seen */
   function dropIn(kind) {
-    const p = F.part(kind, state.next), s = { ...state, parts: state.parts.concat(p) }, V = P_(), near = chosen && V.parts.get(chosen), mid = [clamp(cam.x + wide / cam.k / 2, 0, W), clamp(cam.y + tall / cam.k / 2, 0, H)], r = p.teeth / 2; let best = null;
-    const no = msg('fourth-why-room'), most_ = Pl.LIMIT[kind]; if (most_ && state.parts.filter(q => q.kind === kind).length >= most_) { say(msg('fourth-why-most', { most: most_ })); return; }
-    const from = [near, ...V.parts.values()].filter(Boolean);
-    for (const v of from) {
-      for (let a = 0; a < 360; a += 30) {
-        const x = v.rim.x + Math.cos(a / 180 * Math.PI) * (v.rim.r + r), y = v.rim.y + Math.sin(a / 180 * Math.PI) * (v.rim.r + r); if (x < 8 || y < 8 || x > W - 8 || y > H - 8) continue;
-        const f = Pl.fit(s, p, x, y, 1); if (!f || f.how === 'free') continue;
-        const cost = f.near + (v === near ? 0 : 6) + Math.hypot(x - mid[0], y - mid[1]) * 0.1; if (!best || cost < best.cost) best = { ...f, cost };
-      }
-      if (best && v === near && best.near < 3) break;
-    }
-    // (no rim has room: on an arbor, over what is there; or by itself)
-    if (!best) for (const v of from) { const f = v.id !== 1 && Pl.fit(s, p, v.ox ?? v.x, v.oy ?? v.y, 0); if (f && f.how === 'on') { best = f; break; } }
-    best ||= Pl.fit(s, p, mid[0], mid[1]); if (!best) { say(no); return; }
-    const id = state.next; if (does('add', { kind, teeth: p.teeth, ...where(best.part), mesh: true }) !== false && find(id)) { choose(id); say(nameOf(p) + '. ' + comes(find(id))); }
+    const p = F.part(kind, state.next), id = state.next, most_ = Pl.LIMIT[kind];
+    if (most_ && state.parts.filter(q => q.kind === kind).length >= most_) { say(msg('fourth-why-most', { most: most_ })); return; }
+    const mid = [clamp(cam.x + wide / cam.k / 2, 0, W), clamp(cam.y + tall / cam.k / 2, 0, H)], v = chosen && P_().parts.get(chosen), [x, y] = v ? [v.x, v.y] : mid;
+    const best = Pl.drop(state, p, x, y, chosen); if (!best) { say(msg('fourth-why-room')); return; }
+    if (does('add', { kind, teeth: p.teeth, ...where(best.part), mesh: true }) !== false && find(id)) { choose(id); say(nameOf(p) + '. ' + comes(find(id))); }
   }
   function paintTray() {
     tray.replaceChildren(...F.KINDS.map(kind => {
@@ -382,8 +374,8 @@ function mount(el, host = {}) {
       }, (moved, _m, cancelled) => { if (moved && !cancelled) does('chain', { part: q.id, ...(to ? { from: to.id } : {}) }); letGo(); });
     },
     weight(ev, _q, xy) {
-      const o = Art.weightAt(state, wound).y - xy[1]; dragging = { wind: true };
-      gesture(ev, m => { wound = Math.round(Art.windFrom(mm(m)[1] + o) * 24) / 24; again(); }, (moved, _m, cancelled) => { hoist = !moved; if (!cancelled) (moved ? wound > 0.12 : !going()) ? start_() : stop_(); letGo(); });
+      const o = Art.weightAt(state, wound).y - xy[1], was = [wound, hoist]; dragging = { wind: true };
+      gesture(ev, m => { wound = Math.round(Art.windFrom(mm(m)[1] + o) * 24) / 24; again(); }, (moved, _m, cancelled) => { if (cancelled) [wound, hoist] = was; else hoist = !moved; if (!cancelled) (moved ? wound > 0.12 : !going()) ? start_() : stop_(); letGo(); });
     },
     wheel(ev, q, xy) {
       const dir = P_().arbors[q.arbor].dir, far = Math.hypot(xy[0] - q.x, xy[1] - q.y); let was = Math.atan2(xy[1] - q.y, xy[0] - q.x), sum = 0; dragging = { finger: xy };
@@ -409,6 +401,7 @@ function mount(el, host = {}) {
     top.style.cursor = !q ? '' : q.key ? 'grab' : 'pointer'; if (k !== over) { over = k; again(); }
   });
   top.addEventListener('pointerleave', () => { if (over != null) { over = null; again(); } });
+  top.addEventListener('lostpointercapture', () => { if (dragging && Hold.held) Hold.cancel(); });
   top.addEventListener('dblclick', ev => { const q = hit(mm(ev), reach(ev)), k = q && { fly: 'drive.fly', error: 'drive.error' }[q.what]; if (k) { put(k, F.SET[k].def); done(); } });
   /** the next place that a part fits in that way */
   function step(p, [dx, dy]) {
@@ -433,13 +426,20 @@ function mount(el, host = {}) {
     ev.preventDefault(); ev.stopPropagation();
   });
 
-  // ---------------------------------------------------------------- what will miss, asked of the engine when something changed and nothing plays
-  let asked = 0, missing = null, line_ = '';
+  // ---------------------------------------------------------------- what will miss, asked when something changed
+  // (what the page's worker works out: compute.js. A change that moves no pin of the box, a name or a level, asks nothing)
+  let asked = 0, missing = null, line_ = '', about = '';
   const ask = () => {
+    const s = state, bx = F.boxOf(s);
+    if (!M.call || !root.S88App.fourthHappens || !bx || !bx.notes.length) { clearTimeout(asked); about = ''; missing = null; return; }
+    const { cams: _c, bellows: _b, board: _o, level: _l, felt: _f, ...rest } = JSON.parse(F.spec(s)), key = JSON.stringify(rest);
+    if (key === about || dragging || P.dragging) return;
     clearTimeout(asked); asked = setTimeout(() => {
-      const s = state, bx = F.boxOf(s); if (!M.call || !root.S88App.fourthHappens || !bx || !bx.notes.length) { missing = null; tally(); return; }
-      const b = F.bars(s), n = Math.max(1, Math.min(8, Number.isFinite(b) ? Math.ceil(b) : 8)) * 16;
-      root.S88App.fourthHappens(s, 0, n).then(l => { if (s !== state || !page || page.box !== box) return; missing = [l.filter(e => e.kind === 3).length, l.filter(e => e.kind < 4).length]; tally(); }).catch(() => {});
+      about = key; const b = F.bars(s), n = Math.max(1, Math.min(8, Number.isFinite(b) ? Math.ceil(b) : 8)) * 16;
+      root.S88App.fourthHappens(s, 0, n).then(l => {
+        if (about !== key || !page || page.box !== box) return;
+        missing = [l.filter(e => e.kind === 3).length, l.filter(e => e.kind < 4).length]; tally();
+      }).catch(() => {});
     }, 260);
   };
   function tally() {

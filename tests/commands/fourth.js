@@ -91,6 +91,42 @@ module.exports = (H, assert) => {
       assert(no('plays', { part: of('box').id, track: n, t: n }), 'not itself'); C.exec('fourth.set', { control: 'drive.fly', value: 77, t: n }); assert.equal(tr().host.state.drive.fly, 77); assert.notEqual(now().drive.fly, 77);
       C.exec('fourth.take', { part: 6, t: n }); assert.equal(tr().host.state.parts.length, now().parts.length - 1); doc.undo(); doc.undo(); doc.undo(); assert.equal(M.song.tracks.length, n);
     },
+    'fourth: another setting leaves the pattern as it is, however long, and what the box cannot take stays in it'() {
+      run('use', { value: 'tune' });
+      const n = M.song.tracks.length, O = window.S88Ops, pat = () => M.song.tracks[n].patterns[0], at = ['tracks', n, 'patterns', 0];
+      run('keep');
+      const all = [{ s: 0, n: 60 }, { s: 75, n: 64, p: 40 }, { s: 90, n: 67 }].map(x => M.note(x)), many = Array.from({ length: 140 }, (_, k) => M.note({ s: k % 96, n: 40 + k % 40 }));
+      doc.dispatch([O.set([...at, 'len'], 96), O.set([...at, 'notes'], all)], { label: 'X' });
+      assert.deepEqual([of('box', 0, n).len, of('box', 0, n).notes.map(q => q.s)], [96, [0, 75, 90]], 'a box has as many steps as a pattern');
+      C.exec('fourth.choose', { control: 'lock', value: 'CHORD', t: n }); C.exec('fourth.set', { control: 'felt', value: 9, t: n });
+      assert.equal(pat().len, 96); assert.deepEqual(pat().notes, all, 'nothing of it was written');
+      // (one note put in: the others keep what the editor gave them)
+      run('notes', { part: of('box', 0, n).id, value: [...of('box', 0, n).notes, { s: 8, n: 62, l: 1, v: 90 }], len: 96, t: n });
+      assert.equal(pat().notes.find(x => x.s === 75).p, 40); assert.equal(pat().notes.length, 4);
+      doc.dispatch([O.set([...at, 'notes'], many)], { label: 'X' });
+      assert.equal(of('box', 0, n).notes.length, F.PINS); run('notes', { part: of('box', 0, n).id, value: of('box', 0, n).notes.slice(1), len: 96, t: n });
+      assert.equal(pat().notes.length, many.length - 1, 'those it had no pin for are still there');
+      while (M.song.tracks.length > n) doc.undo();
+    },
+    'fourth: a wheel that would turn faster than the engine turns is refused, and stands where a song has one'() {
+      empty();
+      run('add', { kind: 'gear', teeth: 8, by: 1, at: 40 });
+      const slow = now(), parts = [{ id: 2, kind: 'gear', teeth: 64, x: 60, y: 60 }];
+      // (eight to one, three times over, on a chain of arbors: what is on the plate need not fit it to be counted)
+      for (let k = 0; k < 3; ++k) parts.push({ id: 3 + 2 * k, kind: 'gear', teeth: 8, by: 2 + 2 * k, at: 0 }, { id: 4 + 2 * k, kind: 'gear', teeth: 64, on: 3 + 2 * k });
+      const s = F.read({ ...slow, parts: [{ id: 20, kind: 'gear', teeth: 8, by: 1, at: 10 }, { ...parts[0], x: undefined, y: undefined, on: 20 }, ...parts.slice(1)] }), V = F.plate(s);
+      assert(V.arbors.some(a => a.fast)); assert(V.arbors.every(a => !a.rate || a.rate.n / a.rate.d <= 1 + 1e-9), 'none is turned faster than once a sixteenth');
+      assert(P.room(s, 20)); 
+    },
+    'fourth: a tap in the palette finds a place at once'() {
+      // (what a tap on a phone does, where the plate is seen near its corner. It was 3 s on one plate and 12 on another)
+      const ms = () => Number(process.hrtime.bigint()) / 1e6;
+      for (const id of ['lullaby', 'beat']) for (const kind of F.KINDS) {
+        const s = F.start(id); if ((P.LIMIT[kind] || 99) <= s.parts.filter(q => q.kind === kind).length) continue;
+        const p = F.part(kind, s.next), t = ms(), f = P.drop(s, p, 48, 45), took = ms() - t;
+        assert(f && f.how !== 'free', id + ' ' + kind + ' meshes'); assert.equal(P.room(P.set(s, f.part), p.id), null); assert(took < 250, kind + ' took ' + took.toFixed(0) + ' ms');
+      }
+    },
     async 'fourth: written as notes, as late and as loud as it plays, what is struck on a track of its own'() {
       run('use', { value: 'beat' }); C.exec('fourth.choose', { control: 'lock', value: 'OFF' }); const n = M.song.tracks.length, call = M.call, asked = [];
       // [at, meant, how, which, pin, lane, kind]: a pluck, a miss, a pluck a little late, a blow, its rattle, and one after the end

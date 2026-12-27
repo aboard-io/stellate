@@ -72,7 +72,7 @@ self.onmessage = async e => {
         m._s88_sung_build(1, 0);
         d.cmd = 'audioGc';
         d.args = [[]];
-      } else if (d.cmd !== 'scala' && d.cmd !== 'sungFind') await (banks ??= loadBanks());
+      } else if (!/^(scala|sungFind|fourthHits)$/.test(d.cmd)) await (banks ??= loadBanks());
       if (d.cmd === 'sungFind') {
         /** @type {any} */ (self).s88SungProgress = (/** @type {number} */ percent) =>
           self.postMessage({ type: 'sungProgress', media: d.args[0].original, percent });

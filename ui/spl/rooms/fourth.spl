@@ -146,7 +146,7 @@ let presets = {
     drive: {fly: 20, error: 90, weight: 4},
     felt: 45,
     board: 50,
-    level: 61,
+    level: 67,
   },
   # Two trains, 16 and 15, meet in an adder: what it turns is a hair quicker than the bar, and slips along it
   apart: {
@@ -228,7 +228,7 @@ let presets = {
     drive: {fly: 65, error: 0, weight: 4},
     felt: 35,
     board: 50,
-    level: 52,
+    level: 58,
   },
   # A clutch lets one turn in four through. The toms and the crash hang on it, so the fill comes each fourth bar
   fourth: {
@@ -257,7 +257,7 @@ let presets = {
     drive: {fly: 55, error: 0, weight: 5},
     felt: 30,
     board: 50,
-    level: 78,
+    level: 71,
   },
   # Two bellows hold the chords in turn. A rod goes slowly to and fro: join it to any control of the workstation
   breath: {
@@ -265,9 +265,9 @@ let presets = {
     parts: [
       gear(2, 32, by(1, 65)),
       gear(3, 64, by(2, 0)),
-      # the first breath, and the second
-      bellows(4, 64, by(3, 351), 48, 4, 285, 64, [[0, 28, 124]]),
-      bellows(5, 64, by(4, 11), 60, 3, 330, 64, [[32, 28, 100]]),
+      # the first breath, and the second: each begins before the other is out, so there is no hole between them
+      bellows(4, 64, by(3, 351), 48, 4, 285, 64, [[0, 34, 112]]),
+      bellows(5, 64, by(4, 11), 55, 3, 330, 64, [[32, 34, 76]]),
       # the rod: once in three bars
       works(6, "rod", 48, by(4, 70), {when: 0, to: 105}),
       # a few notes over it

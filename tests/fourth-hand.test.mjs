@@ -93,6 +93,41 @@ test('a part that plays a track is heard on that track, to the sample, and not i
   const e = await engine(song); e.call('play'); const { L } = e.render(2), first = L.findIndex(v => Math.abs(v) > 1e-4); console.log(`     first heard at ${(first / SR * 8).toFixed(3)} sixteenths`);
   assert.ok(Math.abs(first / SR * 8 - 4) < 0.12, 'at its step ' + first / SR * 8); const mute = JSON.parse(JSON.stringify(song)); mute.tracks[0].level = 0; mute.tracks[0].mute = true; const f = await engine(mute); f.call('play'); assert.ok(peak(f.render(2)) < 0.02, 'nothing of it in the machine itself');
 });
+test('of two notes at one key on another track the later one lasts as long as it says', async () => {
+  const notes = [{ s: 2, n: 60, l: 4, v: 110 }, { s: 4, n: 60, l: 8, v: 110 }], g = M.initSong(1);
+  const s = F.read({ ...F.start('empty'), parts: [{ ...F.part('box', 2, { teeth: 16, by: 1, at: 20, len: 16, notes }), voice: 0 }] });
+  g.tracks[0].patch = M.patch({ name: 'SAW', ops: [M.op({ type: 'OSC', level: 90, env: { a: 0, d: 100, s: 100, r: 5 } })] });
+  const song = F.song(s, g); song.bpm = 120; const e = await engine(song); e.call('play'); const x = e.render(2);
+  const at = step => level({ L: x.L.subarray(step / 8 * SR, (step / 8 + 0.05) * SR), R: x.R.subarray(step / 8 * SR, (step / 8 + 0.05) * SR) });
+  console.log('     ' + [3, 7, 11, 13].map(k => k + ': ' + at(k).toFixed(0) + ' dB').join(', ')); assert.ok(at(7) > -30 && at(11) > -30, 'it sounds on'); assert.ok(at(13) < -60, 'and ends');
+});
+test('the lab hears the chords in the order of the song', async () => {
+  // (a scene of C minor for a bar, one of F minor for the next: each has a progression of its own)
+  const g = M.initSong(1), one = g.progs[0], sc = g.scenes[0], chord = (id, deg) => ({ ...one, id, chords: [{ deg, q: 'MIN', beats: 4 }] });
+  g.progs = [chord('p1', 'i'), chord('p2', 'iv')]; g.scenes = [{ ...sc, id: 's1', prog: 'p1' }, { ...sc, id: 's2', prog: 'p2' }]; g.sections = [{ scene: 's1', bars: 1, repeat: 1 }, { scene: 's2', bars: 1, repeat: 1 }];
+  const s = F.read({ ...F.start('empty'), lock: 'CHORD', felt: 40, parts: [F.part('box', 2, { teeth: 16, by: 1, at: 20, len: 16, notes: [{ s: 4, n: 62, l: 2, v: 110 }] })] });
+  const song = F.song(s, g); song.bpm = 120; const e = await engine(song); e.call('transport', { mode: 'SONG' }); e.call('play'); const { L } = e.render(8);
+  const power = (x, n) => { const w = 2 * Math.PI * 440 * 2 ** ((n - 69) / 12) / SR; let a = 0, b = 0; x.forEach((v, i) => { a += v * Math.cos(w * i); b += v * Math.sin(w * i); }); return a * a + b * b; };
+  const got = [0, 1, 2, 3].map(b => { const x = L.subarray((b * 2 + 0.55) * SR, (b * 2 + 1.1) * SR); return [60, 61, 62, 63, 64, 65].reduce((k, n) => (power(x, n) > power(x, k) ? n : k), 60); });
+  console.log('     ' + got); assert.deepEqual(got, [63, 60, 63, 60], 'and goes round with it'); assert.ok(Math.abs(e.status().fourth[0].pos - 64) < 0.3, 'the wheels turn on');
+});
+test('the rod of a machine on a track moves that track\'s effects, and the sound of the track beside it', async () => {
+  const at = async (routes, beside) => {
+    const s = F.read({ ...F.start('tune'), parts: F.start('tune').parts.concat(F.part('rod', 30, { teeth: 32, by: 2, at: 200 })) });
+    let g = M.initSong(1); g.tracks[0].level = 0; g = O.applyAll(g, F.keep(s, g, O, E).ops); g.bpm = 120; const t = g.tracks[1];
+    t.inserts = [Object.assign(M.insert({ type: 'FILTER' }), { p: [45, 10, 0, 0], on: 1, mix: 100 })]; t.patch = { ...t.patch, mod: routes };
+    if (beside) { t.level = 0; const q = g.tracks[0]; q.level = 80; q.patch = M.patch({ name: 'SAW', cut: 60, ops: [M.op({ type: 'OSC', level: 80, env: { a: 0, d: 100, s: 100, r: 50 } })] }); q.patch.mod = beside; q.patterns = [{ ...M.newPattern('A', 16), notes: [M.note({ s: 0, n: 60, l: 16 })] }]; }
+    const song = H.expand(g), e = await engine(song); e.call('play'); return { song, x: e.render(6) };
+  };
+  const ROD = M.MOD_SRCS.indexOf('ROD'), swing = x => { const l = []; for (let k = 0; k < 28; ++k) l.push(level({ L: x.L.subarray(k * SR / 5, (k + 1) * SR / 5), R: x.R.subarray(k * SR / 5, (k + 1) * SR / 5) })); return Math.max(...l) - Math.min(...l); };
+  const still = swing((await at([], [])).x), moved = swing((await at([], [{ src: ROD, dst: 'CUTOFF', amt: 60 }])).x);
+  console.log(`     beside it a held note swings by ${still.toFixed(1)} dB, with the rod on its cutoff by ${moved.toFixed(1)}`); assert.ok(moved > still + 10);
+  // (its own tune, through a low filter whose cutoff the rod moves: the same notes with the rod out and in)
+  const bright = x => { let a = 0, b = 0; for (let i = 1; i < x.length; ++i) { a += (x[i] - x[i - 1]) ** 2; b += x[i] ** 2; } return 10 * Math.log10(a / b); };
+  const bars = x => [0, 1].map(k => bright(x.L.subarray(k * 2 * SR, (k * 2 + 1) * SR))), plain = bars((await at([])).x), { song, x } = await at([{ src: ROD, dst: 'INSERT 1 P1', amt: 100 }]), kept = song.tracks[1].patch.mod.find(r => r.amt);
+  assert.deepEqual([kept.src, kept.dst, kept.amt], [ROD, 'INSERT 2 P1', 100], 'the machine stands before the track\'s own effects');
+  const by = bars(x); console.log(`     its own brightness, bar and bar: ${plain.map(v => v.toFixed(1))}; with the rod on its filter ${by.map(v => v.toFixed(1))}`); assert.ok(Math.abs(by[0] - plain[0]) > 1 || Math.abs(by[1] - plain[1]) > 1);
+});
 test('a finger brakes it and it falls behind; let go, it is in time again; with the song still a push turns it and it sounds', async () => {
   const s = F.start('lullaby'), e = await engine(F.song(s)), now = () => e.status().fourth[0];
   e.call('play'); e.render(2); assert.equal(e.call('fourthTouch', 0, 0, 3, 0, 16), true); e.render(1.2); const held = now(); console.log(`     held for 1.2 s it is ${held.owed.toFixed(1)} sixteenths behind`); assert.ok(held.owed > 2 && !held.stalled);

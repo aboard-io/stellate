@@ -50,9 +50,12 @@ root.S88FourthCard = (/** @type {any} */ g) => {
   /** the library, for track T's sound: beside this room, or on a phone over it. A track's own room shows the chosen track, so that one goes */
   const sounds = (/** @type {number} */ t) => { const u = up(); u.g.toSounds(t); if (g.track() != null) u.leave(); };
   function newTrack(/** @type {any} */ p) {
-    const n = M.song.tracks.length; let ok = false;
-    if (K.exec('track.add', { mode: 0 }) !== false && M.song.tracks.length > n) ok = g.does('plays', { part: p.id, track: n }) !== false;
-    if (ok && up()) sounds(n);
+    // (one thing for a hand, so one step back; and if it cannot be given the part, the track goes again)
+    const n = M.song.tracks.length, D = root.S88Doc, mark = D.mark(), one = D.provisional();
+    const ok = K.exec('track.add', { mode: 0 }) !== false && M.song.tracks.length > n && g.does('plays', { part: p.id, track: n }) !== false;
+    if (!ok) { one.cancel(); return; }
+    D.gather(mark, msg('fourth-new-sound')); one.keep();
+    if (up()) sounds(n);
   }
   function plays(/** @type {any} */ p) {
     if (g.rack) return null; // (in a rack there is no track beside it)
@@ -103,16 +106,19 @@ root.S88FourthCard = (/** @type {any} */ g) => {
   // ---------------------------------------------------------------- the card
   const ownKeys = (/** @type {any} */ p) => F.own(p).map((/** @type {any[]} */ x) => 'g' + p.id + '.' + x[0]).filter((/** @type {string} */ k) => !(p.kind === 'box' && k.endsWith('.len') && !g.rack));
   const shut = () => button(msg('fourth-close'), 'close', () => g.choose(null), { bare: true, k: 'shut', cls: 'fh-shut' });
+  /** on a phone the card folds to its name, so that the plate can be seen */
+  const fold = () => button(msg(g.folded ? 'fourth-unfold' : 'fourth-fold'), g.folded ? 'up' : 'down', g.fold, { bare: true, k: 'fold', cls: 'fh-shut fh-fold' });
   const part = (/** @type {any} */ p) => {
     row = null;
-    return [h('div', { class: 'fh-head' }, h('div', null, h('h3', null, nameOf(p)), h('p', { class: 'fh-comes' }, g.comes(p))), shut()),
+    return [h('div', { class: 'fh-head' }, h('div', null, h('h3', null, nameOf(p)), h('p', { class: 'fh-comes' }, g.comes(p))), fold(), shut()),
       p.kind === 'hammer' && bodies(p), (p.kind === 'hammer' || p.kind === 'bellows') && stepRow(p.id),
       p.kind === 'box' && !g.rack && up() && button(msg('fourth-edit-notes'), 'notes', notes, { k: 'notes', cls: 'fh-main' }),
+      p.kind === 'box' && !g.rack && up() && g.track() == null && h('p', { class: 'fh-comes' }, msg('fourth-edit-notes-track')),
       F.writes(p) && plays(p), p.kind === 'rod' && joins(p), rows(ownKeys(p)),
       h('div', { class: 'fh-foot' }, F.writes(p) && button(msg('fourth-do-bare'), null, () => g.does('bare', { part: p.id }), { k: 'bare', tip: msg('fourth-do-bare-tip') }), button(msg('fourth-do-take'), 'bin', g.takeOut, { k: 'take' })),
     ].filter(Boolean);
   };
-  const machine = () => [h('div', { class: 'fh-head' }, h('h3', null, msg('fourth-settings')), shut()), ...GROUPS.map(([name, keys]) => h('section', { 'aria-label': msg(name) }, h('h4', null, msg(name)), rows(/** @type {string[]} */ (keys)))),
+  const machine = () => [h('div', { class: 'fh-head' }, h('h3', null, msg('fourth-settings')), fold(), shut()), ...GROUPS.map(([name, keys]) => h('section', { 'aria-label': msg(name) }, h('h4', null, msg(name)), rows(/** @type {string[]} */ (keys)))),
     !g.rack && button(msg('fourth-plain'), 'rows', g.turnPlain, { k: 'plain', on: false })].filter(Boolean);
 
   // ---------------------------------------------------------------- all of it as controls

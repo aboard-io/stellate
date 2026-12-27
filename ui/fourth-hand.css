@@ -44,6 +44,7 @@
 .fh h3 { margin: 0; font-size: 18px; line-height: 24px; } .fh h4 { margin: 6px 0; font-size: 15px; line-height: 18px; }
 .fh-comes { margin: 0; font-size: 14px; line-height: 18px; color: var(--pl-soft); }
 .fh .fh-shut { width: var(--tap); padding: 0; margin: -3px -3px 0 0; }
+.fh .fh-fold { display: none; } .fh-head > div { flex: 1; }
 .fh-main { width: 100%; }
 .fh-bodies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .fh .fh-bodies button { min-height: 0; height: 66px; padding: 3px 0; border-radius: 6px; background: #4a525b; color: #fff; display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; }
@@ -80,7 +81,7 @@
   .fh-tray { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px; } .fh .fh-bit { padding: 3px 0; min-height: 60px; } .fh-bit canvas { width: 40px; height: 40px; }
   .fh-say { padding: 6px; gap: 6px; } .fh-line { font-size: 14px; line-height: 18px; }
   .fh-card { position: static; width: 100%; max-height: 66%; border-radius: 12px 12px 0 0; }
-  .fh:has(.fh-card:not([hidden])) .fh-say:not(:has(.hot)) { display: none; }
+  .fh .fh-fold { display: inline-flex; } .fh-card.folded > :not(.fh-head) { display: none; }
 }
 
 /* in a rack (ui/kit/classics/fourthhand.js): the whole bench under its palette, at a size of its own whatever the window is */

@@ -13,7 +13,7 @@
 //     clutch   { of, hold, from, out }  of OF turns it lets HOLD through, from the turn FROM on
 //     chain    { far, out, to }  its turn, FAR mm away
 //     adder    { chain: ID, teeth2, out }  half of its gear's turn and half of what the chain brings
-//   NOTES are a pattern's: { s, n, l, v, o }, and one turn is LEN steps of it. Where the machine is a track's instrument the box's are
+//   NOTES are a pattern's: { s, n, l, v, o }, and one turn is LEN steps of it (a box's 256 at most, the others' 64). Where the machine is a track's instrument the box's are
 //   the track's first pattern, so the workstation's note editor writes them. A hammer's and a bellows' are its steps: they have no n
 //   voice: a box, a hammer or a bellows may play another track of the song: its place, or none
 //   lock OFF | SCALE | CHORD: what the notes are drawn to, by the song's key, scale and chords, as each sounds
@@ -23,7 +23,7 @@
 'use strict';
 const Store = root.S88LabStore, Plate = root.S88FourthPlate, msg = root.S88L10n.t;
 if (!Store || !Plate) return;
-const ID = 'fourth', TONGUES = 49, PINS = 128, STEPS = 16, LONGEST = 64, TEETH = [8, 64], CRANK = 0; // (CRANK: held, the wheels turn. Any note under 12)
+const ID = 'fourth', TONGUES = 49, PINS = 128, STEPS = 16, LONGEST = 64, SHEET = 256, TEETH = [8, 64], CRANK = 0; // (CRANK: held, the wheels turn. Any note under 12)
 const KINDS = ['gear', 'box', 'hammer', 'cross', 'adder', 'chain', 'oval', 'clutch', 'rod', 'bellows'];
 /** what a hammer can fall on, and how each is tuned and damped when it is new */
 const SOUNDS = /** @type {Record<string, [number, number]>} */ ({
@@ -41,18 +41,22 @@ const round = (/** @type {number} */ v, k = 1e7) => Math.round(v * k) / k;
 const at = (/** @type {any} */ x) => (x && typeof x === 'object' ? x : {});
 /** has it a pattern of its own: notes, or steps */
 const writes = (/** @type {any} */ p) => p.kind === 'box' || p.kind === 'hammer' || p.kind === 'bellows';
-/** a turn's notes, whole and in range. A step has no key @param {any} list @param {number} len @param {string} kind */
-const turnOf = (list, len, kind) => {
+/** how many steps a turn may have: a box as many as a pattern of the song */
+const long = (/** @type {string} */ kind) => (kind === 'box' ? SHEET : LONGEST);
+/** a turn's notes, whole and in range. A step has no key. What stands past the turn's end is left out, and so is what there is no
+ * room for. SAW(note, what was read of it) is told of each that is taken
+ * @param {any} list @param {number} len @param {string} kind @param {(from: any, is: any) => void} [saw] */
+const turnOf = (list, len, kind, saw) => {
   const most = kind === 'box' ? PINS : STEPS, out = [];
   for (const x of Array.isArray(list) ? list : []) {
-    if (!x || typeof x !== 'object' || out.length === most) continue;
-    const n = /** @type {any} */ ({ s: whole(x.s, 0, LONGEST - 1, 0) });
+    if (!x || typeof x !== 'object' || out.length === most || x.s >= len) continue;
+    const n = /** @type {any} */ ({ s: whole(x.s, 0, long(kind) - 1, 0) });
     if (n.s >= len) continue;
     if (kind === 'box') n.n = whole(x.n, 12, 127, 60);
-    n.l = round(clamp(x.l, 0.125, LONGEST, kind === 'bellows' ? 4 : 1), 1000);
+    n.l = round(clamp(x.l, 0.125, long(kind), kind === 'bellows' ? 4 : 1), 1000);
     n.v = whole(x.v, 1, 127, 90);
     if (x.o) n.o = whole(x.o, -50, 50, 0);
-    if (kind === 'box' || !out.some(y => y.s === n.s)) out.push(n);
+    if (kind === 'box' || !out.some(y => y.s === n.s)) { out.push(n); saw?.(x, n); }
   }
   return out.sort((a, b) => a.s - b.s || (a.n || 0) - (b.n || 0));
 };
@@ -81,10 +85,10 @@ function part(p, id) {
   else { q.x = round(clamp(p.x, 0, Plate.W, Plate.W / 2), 100); q.y = round(clamp(p.y, 0, Plate.H, Plate.H / 2), 100); }
   Object.assign(q, MAKE[kind](p));
   if (writes(q)) {
-    q.len = whole(p.len, 1, LONGEST, 16);
+    q.len = whole(p.len, 1, long(kind), 16);
     q.notes = turnOf(p.notes, q.len, kind);
-    if (kind === 'box') q.came = p.came ? turnOf(p.came, LONGEST, kind) : Store.clone(q.notes);
-    if (kind === 'box') q.cameLen = whole(p.cameLen, 1, LONGEST, q.len);
+    if (kind === 'box') q.came = p.came ? turnOf(p.came, SHEET, kind) : Store.clone(q.notes);
+    if (kind === 'box') q.cameLen = whole(p.cameLen, 1, SHEET, q.len);
     if (Number.isInteger(p.voice) && p.voice >= 0) q.voice = p.voice;
   }
   return q;
@@ -125,12 +129,12 @@ const START = [
   { id: 'lullaby', get name() { return msg('fourth-start-lullaby'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 41 }, { id: 3, kind: 'gear', teeth: 40, by: 2, at: 0 }, { id: 4, kind: 'box', teeth: 32, by: 3, at: 20, len: 32, notes: [{ s: 0, n: 48, l: 6, v: 95 }, { s: 0, n: 72, l: 2, v: 55 }, { s: 2, n: 76, l: 2, v: 38 }, { s: 4, n: 79, l: 2, v: 46 }, { s: 6, n: 84, l: 2, v: 40 }, { s: 8, n: 60, l: 4, v: 70 }, { s: 8, n: 79, l: 2, v: 36 }, { s: 10, n: 76, l: 2, v: 38 }, { s: 12, n: 86, l: 2, v: 50 }, { s: 14, n: 84, l: 2, v: 36 }, { s: 16, n: 55, l: 6, v: 90 }, { s: 16, n: 79, l: 2, v: 46 }, { s: 18, n: 76, l: 2, v: 36 }, { s: 20, n: 84, l: 2, v: 44 }, { s: 22, n: 79, l: 2, v: 36 }, { s: 24, n: 60, l: 4, v: 68 }, { s: 26, n: 76, l: 2, v: 40 }, { s: 28, n: 74, l: 2, v: 38 }, { s: 30, n: 72, l: 2, v: 34 }] }, { id: 5, kind: 'hammer', teeth: 24, by: 3, at: 87, what: 'bell', hz: 784, pad: 30, to: 75, len: 24, notes: [{ s: 4, v: 34 }, { s: 18, v: 50 }] }, { id: 6, kind: 'gear', teeth: 32, by: 4, at: 8 }, { id: 7, kind: 'bellows', teeth: 64, by: 6, at: 359, low: 48, voices: 3, to: 345, len: 64, notes: [{ s: 0, l: 26, v: 80 }, { s: 32, l: 26, v: 64 }] }], lock: 'CHORD', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 55, error: 0, weight: 2.6 }, felt: 5, board: 50, level: 62 }) },
   { id: 'tune', get name() { return msg('fourth-start-tune'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 43 }, { id: 3, kind: 'box', teeth: 32, by: 2, at: 32, len: 32, notes: [{ s: 0, n: 48, l: 6, v: 60 }, { s: 0, n: 76, l: 2, v: 108 }, { s: 2, n: 64, l: 2, v: 40 }, { s: 4, n: 84, l: 2, v: 82 }, { s: 6, n: 67, l: 2, v: 40 }, { s: 8, n: 53, l: 6, v: 56 }, { s: 8, n: 81, l: 2, v: 95 }, { s: 10, n: 69, l: 2, v: 40 }, { s: 12, n: 72, l: 2, v: 60 }, { s: 14, n: 76, l: 2, v: 46 }, { s: 16, n: 55, l: 6, v: 60 }, { s: 16, n: 74, l: 2, v: 100 }, { s: 18, n: 65, l: 2, v: 40 }, { s: 20, n: 76, l: 2, v: 70 }, { s: 22, n: 71, l: 2, v: 40 }, { s: 24, n: 48, l: 6, v: 56 }, { s: 24, n: 72, l: 2, v: 95 }, { s: 26, n: 64, l: 2, v: 42 }, { s: 28, n: 69, l: 2, v: 64 }, { s: 30, n: 67, l: 2, v: 46 }] }, { id: 4, kind: 'gear', teeth: 40, by: 3, at: 15 }, { id: 5, kind: 'hammer', teeth: 16, by: 4, at: 34, what: 'tambourine', hz: 2600, pad: 40, to: 60, len: 16, notes: [{ s: 4, v: 44 }, { s: 8, v: 30 }, { s: 12, v: 52 }] }, { id: 6, kind: 'hammer', teeth: 12, by: 4, at: 322, what: 'block', hz: 700, pad: 40, to: 330, len: 12, notes: [{ s: 0, v: 34 }, { s: 6, v: 26 }] }], lock: 'SCALE', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 55, error: 0, weight: 2.2 }, felt: 5, board: 50, level: 54 }) },
   { id: 'three', get name() { return msg('fourth-start-three'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 45 }, { id: 3, kind: 'box', teeth: 16, by: 2, at: 35, len: 16, notes: [{ s: 0, n: 48, l: 4, v: 112 }, { s: 4, n: 67, l: 2, v: 60 }, { s: 6, n: 72, l: 2, v: 40 }, { s: 8, n: 60, l: 4, v: 100 }, { s: 10, n: 67, l: 2, v: 44 }, { s: 12, n: 74, l: 2, v: 64 }, { s: 14, n: 72, l: 2, v: 40 }] }, { id: 4, kind: 'gear', teeth: 48, by: 3, at: 14 }, { id: 5, kind: 'hammer', teeth: 16, by: 4, at: 45, what: 'skin', hz: 62, pad: 20, to: 30, len: 16, notes: [{ s: 0, v: 95 }, { s: 8, v: 50 }] }, { id: 6, kind: 'hammer', teeth: 12, by: 4, at: 344, what: 'cowbell', hz: 640, pad: 30, to: 330, len: 12, notes: [{ s: 0, v: 60 }, { s: 4, v: 34 }, { s: 8, v: 42 }] }, { id: 7, kind: 'hammer', teeth: 24, by: 4, at: 299, what: 'ride', hz: 400, pad: 5, to: 330, len: 24, notes: [{ s: 0, v: 54 }, { s: 4, v: 34 }, { s: 8, v: 40 }, { s: 12, v: 54 }, { s: 16, v: 34 }, { s: 20, v: 40 }] }], lock: 'SCALE', comb: { gap: 0.04, stiff: 1.6, held: 0 }, drive: { fly: 55, error: 0, weight: 2.6 }, felt: 12, board: 50, level: 66 }) },
-  { id: 'beat', get name() { return msg('fourth-start-beat'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 42 }, { id: 3, kind: 'hammer', teeth: 16, by: 2, at: 76, what: 'skin', hz: 56, pad: 25, to: 60, len: 16, notes: [{ s: 0, v: 100 }, { s: 7, v: 46 }, { s: 10, v: 84 }] }, { id: 4, kind: 'gear', teeth: 48, by: 2, at: 6 }, { id: 5, kind: 'hammer', teeth: 16, by: 4, at: 62, what: 'snare', hz: 190, pad: 30, to: 15, len: 16, notes: [{ s: 4, v: 92 }, { s: 12, v: 96 }, { s: 15, v: 34 }] }, { id: 6, kind: 'gear', teeth: 32, by: 4, at: 345 }, { id: 7, kind: 'hammer', teeth: 16, by: 6, at: 65, what: 'hat', hz: 420, pad: 20, to: 60, len: 16, notes: [{ s: 0, v: 60 }, { s: 2, v: 34 }, { s: 4, v: 54 }, { s: 6, v: 34 }, { s: 8, v: 60 }, { s: 10, v: 34 }, { s: 12, v: 54 }] }, { id: 8, kind: 'hammer', teeth: 16, by: 6, at: 343, what: 'openhat', hz: 420, pad: 5, to: 345, len: 16, notes: [{ s: 14, v: 60 }] }, { id: 9, kind: 'gear', teeth: 40, by: 7, at: 29 }, { id: 10, kind: 'box', teeth: 16, by: 9, at: 350, len: 16, notes: [{ s: 0, n: 48, l: 3, v: 114 }, { s: 3, n: 51, l: 2, v: 62 }, { s: 6, n: 48, l: 2, v: 74 }, { s: 7, n: 58, l: 2, v: 40 }, { s: 10, n: 55, l: 3, v: 88 }, { s: 11, n: 60, l: 2, v: 40 }, { s: 13, n: 51, l: 2, v: 62 }, { s: 14, n: 53, l: 2, v: 74 }] }], lock: 'SCALE', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 20, error: 90, weight: 4 }, felt: 45, board: 50, level: 61 }) },
+  { id: 'beat', get name() { return msg('fourth-start-beat'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 42 }, { id: 3, kind: 'hammer', teeth: 16, by: 2, at: 76, what: 'skin', hz: 56, pad: 25, to: 60, len: 16, notes: [{ s: 0, v: 100 }, { s: 7, v: 46 }, { s: 10, v: 84 }] }, { id: 4, kind: 'gear', teeth: 48, by: 2, at: 6 }, { id: 5, kind: 'hammer', teeth: 16, by: 4, at: 62, what: 'snare', hz: 190, pad: 30, to: 15, len: 16, notes: [{ s: 4, v: 92 }, { s: 12, v: 96 }, { s: 15, v: 34 }] }, { id: 6, kind: 'gear', teeth: 32, by: 4, at: 345 }, { id: 7, kind: 'hammer', teeth: 16, by: 6, at: 65, what: 'hat', hz: 420, pad: 20, to: 60, len: 16, notes: [{ s: 0, v: 60 }, { s: 2, v: 34 }, { s: 4, v: 54 }, { s: 6, v: 34 }, { s: 8, v: 60 }, { s: 10, v: 34 }, { s: 12, v: 54 }] }, { id: 8, kind: 'hammer', teeth: 16, by: 6, at: 343, what: 'openhat', hz: 420, pad: 5, to: 345, len: 16, notes: [{ s: 14, v: 60 }] }, { id: 9, kind: 'gear', teeth: 40, by: 7, at: 29 }, { id: 10, kind: 'box', teeth: 16, by: 9, at: 350, len: 16, notes: [{ s: 0, n: 48, l: 3, v: 114 }, { s: 3, n: 51, l: 2, v: 62 }, { s: 6, n: 48, l: 2, v: 74 }, { s: 7, n: 58, l: 2, v: 40 }, { s: 10, n: 55, l: 3, v: 88 }, { s: 11, n: 60, l: 2, v: 40 }, { s: 13, n: 51, l: 2, v: 62 }, { s: 14, n: 53, l: 2, v: 74 }] }], lock: 'SCALE', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 20, error: 90, weight: 4 }, felt: 45, board: 50, level: 67 }) },
   { id: 'apart', get name() { return msg('fourth-start-apart'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 40 }, { id: 3, kind: 'gear', teeth: 20, by: 2, at: 359 }, { id: 4, kind: 'gear', teeth: 15, by: 3, at: 45 }, { id: 5, kind: 'adder', teeth: 16, by: 3, at: 344, teeth2: 16, out: 16, chain: 4 }, { id: 6, kind: 'box', teeth: 16, by: 5, at: 48, len: 16, notes: [{ s: 0, n: 45, l: 4, v: 80 }, { s: 2, n: 62, l: 2, v: 48 }, { s: 4, n: 53, l: 2, v: 62 }, { s: 6, n: 65, l: 2, v: 40 }, { s: 8, n: 50, l: 4, v: 72 }, { s: 10, n: 64, l: 2, v: 46 }, { s: 12, n: 57, l: 2, v: 56 }, { s: 13, n: 67, l: 2, v: 40 }, { s: 14, n: 58, l: 2, v: 44 }] }, { id: 7, kind: 'gear', teeth: 48, by: 2, at: 78 }, { id: 8, kind: 'hammer', teeth: 32, by: 7, at: 1, what: 'tom', hz: 92, pad: 30, to: 30, len: 32, notes: [{ s: 0, v: 58 }, { s: 20, v: 36 }] }, { id: 9, kind: 'hammer', teeth: 16, by: 8, at: 319, what: 'block', hz: 620, pad: 20, to: 315, len: 16, notes: [{ s: 4, v: 34 }, { s: 12, v: 44 }] }], lock: 'SCALE', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 55, error: 0, weight: 2.4 }, felt: 4, board: 50, level: 40 }) },
   { id: 'five', get name() { return msg('fourth-start-five'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 20, by: 1, at: 39 }, { id: 3, kind: 'gear', teeth: 40, by: 2, at: 27 }, { id: 4, kind: 'box', teeth: 16, by: 3, at: 33, len: 16, notes: [{ s: 0, n: 48, l: 4, v: 60 }, { s: 2, n: 67, l: 2, v: 44 }, { s: 4, n: 69, l: 2, v: 38 }, { s: 6, n: 55, l: 3, v: 54 }, { s: 8, n: 68, l: 2, v: 42 }, { s: 10, n: 60, l: 3, v: 62 }, { s: 12, n: 71, l: 2, v: 40 }, { s: 14, n: 63, l: 2, v: 48 }] }, { id: 5, kind: 'hammer', teeth: 16, by: 3, at: 119, what: 'skin', hz: 60, pad: 30, to: 120, len: 16, notes: [{ s: 0, v: 60 }, { s: 10, v: 44 }] }, { id: 6, kind: 'gear', teeth: 28, by: 4, at: 15 }, { id: 7, kind: 'hammer', teeth: 10, by: 6, at: 12, what: 'cowbell', hz: 720, pad: 50, to: 0, len: 10, notes: [{ s: 0, v: 40 }, { s: 4, v: 24 }, { s: 6, v: 30 }] }, { id: 8, kind: 'hammer', teeth: 40, by: 6, at: 286, what: 'bell', hz: 880, pad: 40, to: 300, len: 40, notes: [{ s: 4, v: 34 }, { s: 20, v: 28 }, { s: 30, v: 34 }] }], lock: 'SCALE', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 55, error: 20, weight: 2.6 }, felt: 5, board: 50, level: 68 }) },
-  { id: 'swing', get name() { return msg('fourth-start-swing'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 45 }, { id: 3, kind: 'hammer', teeth: 16, by: 2, at: 61, what: 'skin', hz: 58, pad: 30, to: 60, len: 16, notes: [{ s: 0, v: 70 }, { s: 8, v: 60 }, { s: 14, v: 30 }] }, { id: 4, kind: 'gear', teeth: 32, by: 2, at: 357 }, { id: 5, kind: 'oval', teeth: 8, by: 4, at: 17, lean: 22, out: 8, when: 0.25, to: 30 }, { id: 6, kind: 'gear', teeth: 32, by: 5, at: 339 }, { id: 7, kind: 'hammer', teeth: 16, by: 6, at: 51, what: 'ride', hz: 430, pad: 5, to: 60, len: 16, notes: [{ s: 0, v: 70 }, { s: 4, v: 76 }, { s: 6, v: 44 }, { s: 8, v: 64 }, { s: 12, v: 78 }, { s: 14, v: 46 }] }, { id: 8, kind: 'hammer', teeth: 16, by: 6, at: 291, what: 'hat', hz: 420, pad: 20, to: 330, len: 16, notes: [{ s: 4, v: 74 }, { s: 12, v: 78 }] }, { id: 9, kind: 'gear', teeth: 32, by: 7, at: 17 }, { id: 10, kind: 'box', teeth: 32, by: 9, at: 355, len: 32, notes: [{ s: 0, n: 48, l: 4, v: 96 }, { s: 4, n: 52, l: 4, v: 82 }, { s: 8, n: 55, l: 4, v: 90 }, { s: 12, n: 57, l: 4, v: 82 }, { s: 16, n: 58, l: 4, v: 94 }, { s: 20, n: 57, l: 4, v: 80 }, { s: 24, n: 55, l: 4, v: 88 }, { s: 28, n: 52, l: 3, v: 78 }, { s: 30, n: 50, l: 2, v: 44 }] }], lock: 'SCALE', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 65, error: 0, weight: 4 }, felt: 35, board: 50, level: 52 }) },
-  { id: 'fourth', get name() { return msg('fourth-start-fourth'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 42 }, { id: 3, kind: 'hammer', teeth: 16, by: 2, at: 77, what: 'skin', hz: 58, pad: 20, to: 90, len: 16, notes: [{ s: 0, v: 104 }, { s: 6, v: 54 }, { s: 8, v: 96 }, { s: 11, v: 50 }] }, { id: 4, kind: 'gear', teeth: 48, by: 2, at: 7 }, { id: 5, kind: 'hammer', teeth: 16, by: 4, at: 66, what: 'snare', hz: 190, pad: 30, to: 75, len: 16, notes: [{ s: 4, v: 96 }, { s: 12, v: 100 }] }, { id: 6, kind: 'hammer', teeth: 16, by: 4, at: 330, what: 'hat', hz: 420, pad: 20, to: 345, len: 16, notes: [{ s: 0, v: 66 }, { s: 2, v: 42 }, { s: 4, v: 60 }, { s: 6, v: 42 }, { s: 8, v: 66 }, { s: 10, v: 42 }, { s: 12, v: 60 }, { s: 14, v: 42 }] }, { id: 7, kind: 'chain', teeth: 16, by: 4, at: 30, far: 50, out: 16, to: 0 }, { id: 8, kind: 'clutch', teeth: 16, by: 7, at: 346, of: 4, hold: 1, from: 3, out: 16 }, { id: 9, kind: 'gear', teeth: 32, by: 8, at: 342 }, { id: 10, kind: 'hammer', teeth: 16, by: 9, at: 71, what: 'tom', hz: 140, pad: 20, to: 90, len: 16, notes: [{ s: 8, v: 84 }, { s: 9, v: 60 }, { s: 10, v: 80 }, { s: 11, v: 60 }] }, { id: 11, kind: 'hammer', teeth: 16, by: 9, at: 323, what: 'tom', hz: 96, pad: 20, to: 330, len: 16, notes: [{ s: 12, v: 96 }, { s: 13, v: 64 }, { s: 14, v: 98 }, { s: 15, v: 80 }] }], lock: 'SCALE', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 55, error: 0, weight: 5 }, felt: 30, board: 50, level: 78 }) },
-  { id: 'breath', get name() { return msg('fourth-start-breath'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 32, by: 1, at: 65 }, { id: 3, kind: 'gear', teeth: 64, by: 2, at: 0 }, { id: 4, kind: 'bellows', teeth: 64, by: 3, at: 351, low: 48, voices: 4, to: 285, len: 64, notes: [{ s: 0, l: 28, v: 124 }] }, { id: 5, kind: 'bellows', teeth: 64, by: 4, at: 11, low: 60, voices: 3, to: 330, len: 64, notes: [{ s: 32, l: 28, v: 100 }] }, { id: 6, kind: 'rod', teeth: 48, by: 4, at: 70, when: 0, to: 105 }, { id: 7, kind: 'gear', teeth: 16, by: 5, at: 64 }, { id: 8, kind: 'hammer', teeth: 40, by: 2, at: 81, what: 'bell', hz: 1046, pad: 20, to: 60, len: 40, notes: [{ s: 6, v: 26 }, { s: 22, v: 20 }, { s: 31, v: 30 }] }], lock: 'CHORD', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 70, error: 0, weight: 3 }, felt: 0, board: 50, level: 90 }) },
+  { id: 'swing', get name() { return msg('fourth-start-swing'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 45 }, { id: 3, kind: 'hammer', teeth: 16, by: 2, at: 61, what: 'skin', hz: 58, pad: 30, to: 60, len: 16, notes: [{ s: 0, v: 70 }, { s: 8, v: 60 }, { s: 14, v: 30 }] }, { id: 4, kind: 'gear', teeth: 32, by: 2, at: 357 }, { id: 5, kind: 'oval', teeth: 8, by: 4, at: 17, lean: 22, out: 8, when: 0.25, to: 30 }, { id: 6, kind: 'gear', teeth: 32, by: 5, at: 339 }, { id: 7, kind: 'hammer', teeth: 16, by: 6, at: 51, what: 'ride', hz: 430, pad: 5, to: 60, len: 16, notes: [{ s: 0, v: 70 }, { s: 4, v: 76 }, { s: 6, v: 44 }, { s: 8, v: 64 }, { s: 12, v: 78 }, { s: 14, v: 46 }] }, { id: 8, kind: 'hammer', teeth: 16, by: 6, at: 291, what: 'hat', hz: 420, pad: 20, to: 330, len: 16, notes: [{ s: 4, v: 74 }, { s: 12, v: 78 }] }, { id: 9, kind: 'gear', teeth: 32, by: 7, at: 17 }, { id: 10, kind: 'box', teeth: 32, by: 9, at: 355, len: 32, notes: [{ s: 0, n: 48, l: 4, v: 96 }, { s: 4, n: 52, l: 4, v: 82 }, { s: 8, n: 55, l: 4, v: 90 }, { s: 12, n: 57, l: 4, v: 82 }, { s: 16, n: 58, l: 4, v: 94 }, { s: 20, n: 57, l: 4, v: 80 }, { s: 24, n: 55, l: 4, v: 88 }, { s: 28, n: 52, l: 3, v: 78 }, { s: 30, n: 50, l: 2, v: 44 }] }], lock: 'SCALE', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 65, error: 0, weight: 4 }, felt: 35, board: 50, level: 58 }) },
+  { id: 'fourth', get name() { return msg('fourth-start-fourth'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 42 }, { id: 3, kind: 'hammer', teeth: 16, by: 2, at: 77, what: 'skin', hz: 58, pad: 20, to: 90, len: 16, notes: [{ s: 0, v: 104 }, { s: 6, v: 54 }, { s: 8, v: 96 }, { s: 11, v: 50 }] }, { id: 4, kind: 'gear', teeth: 48, by: 2, at: 7 }, { id: 5, kind: 'hammer', teeth: 16, by: 4, at: 66, what: 'snare', hz: 190, pad: 30, to: 75, len: 16, notes: [{ s: 4, v: 96 }, { s: 12, v: 100 }] }, { id: 6, kind: 'hammer', teeth: 16, by: 4, at: 330, what: 'hat', hz: 420, pad: 20, to: 345, len: 16, notes: [{ s: 0, v: 66 }, { s: 2, v: 42 }, { s: 4, v: 60 }, { s: 6, v: 42 }, { s: 8, v: 66 }, { s: 10, v: 42 }, { s: 12, v: 60 }, { s: 14, v: 42 }] }, { id: 7, kind: 'chain', teeth: 16, by: 4, at: 30, far: 50, out: 16, to: 0 }, { id: 8, kind: 'clutch', teeth: 16, by: 7, at: 346, of: 4, hold: 1, from: 3, out: 16 }, { id: 9, kind: 'gear', teeth: 32, by: 8, at: 342 }, { id: 10, kind: 'hammer', teeth: 16, by: 9, at: 71, what: 'tom', hz: 140, pad: 20, to: 90, len: 16, notes: [{ s: 8, v: 84 }, { s: 9, v: 60 }, { s: 10, v: 80 }, { s: 11, v: 60 }] }, { id: 11, kind: 'hammer', teeth: 16, by: 9, at: 323, what: 'tom', hz: 96, pad: 20, to: 330, len: 16, notes: [{ s: 12, v: 96 }, { s: 13, v: 64 }, { s: 14, v: 98 }, { s: 15, v: 80 }] }], lock: 'SCALE', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 55, error: 0, weight: 5 }, felt: 30, board: 50, level: 71 }) },
+  { id: 'breath', get name() { return msg('fourth-start-breath'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 32, by: 1, at: 65 }, { id: 3, kind: 'gear', teeth: 64, by: 2, at: 0 }, { id: 4, kind: 'bellows', teeth: 64, by: 3, at: 351, low: 48, voices: 4, to: 285, len: 64, notes: [{ s: 0, l: 34, v: 112 }] }, { id: 5, kind: 'bellows', teeth: 64, by: 4, at: 11, low: 55, voices: 3, to: 330, len: 64, notes: [{ s: 32, l: 34, v: 76 }] }, { id: 6, kind: 'rod', teeth: 48, by: 4, at: 70, when: 0, to: 105 }, { id: 7, kind: 'gear', teeth: 16, by: 5, at: 64 }, { id: 8, kind: 'hammer', teeth: 40, by: 2, at: 81, what: 'bell', hz: 1046, pad: 20, to: 60, len: 40, notes: [{ s: 6, v: 26 }, { s: 22, v: 20 }, { s: 31, v: 30 }] }], lock: 'CHORD', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 70, error: 0, weight: 3 }, felt: 0, board: 50, level: 90 }) },
   { id: 'empty', get name() { return msg('fourth-start-empty'); }, make: () => ({ parts: [], lock: 'OFF', comb: { gap: 0.04, stiff: 4, held: 0 }, drive: { fly: 55, error: 0, weight: 2 }, felt: 5, board: 50, level: 66 }) },
 ];
 // </spl>
@@ -147,15 +151,27 @@ const sheet = (/** @type {any} */ tr) => tr && tr.patterns && tr.patterns[0] || 
 /** the state of a track's machine, with its box as the pattern has it @param {any} s @param {any} tr */
 const from = (s, tr) => {
   const p = sheet(tr), box = p && boxOf(s);
-  if (box) { box.len = whole(p.len, 1, LONGEST, 16); box.notes = turnOf(p.notes, box.len, 'box'); }
+  if (box) { box.len = whole(p.len, 1, SHEET, 16); box.notes = turnOf(p.notes, box.len, 'box'); }
   return s;
 };
-/** the ops that write its box in the pattern @param {any} s @param {any} tr @param {number} t */
+/** the ops that write its box in the pattern: only what is another than the box had there. A note that the box could not take, or
+ * that stands past its turn's end, stays in the pattern; and one that has not changed keeps all that the editor gave it
+ * @param {any} s @param {any} tr @param {number} t */
 const into = (s, tr, t) => {
   const O = root.S88Ops, p = sheet(tr), box = p && boxOf(s);
   if (!box) return [];
-  const same = Store.same(turnOf(p.notes, box.len, 'box'), box.notes);
-  return [...(same ? [] : [O.set(['tracks', t, 'patterns', 0, 'notes'], box.notes.map((/** @type {any} */ n) => M().note(n)))]), ...(p.len === box.len ? [] : [O.set(['tracks', t, 'patterns', 0, 'len'], box.len)])];
+  const had = /** @type {[any, any][]} */ ([]), len = whole(p.len, 1, SHEET, 16), ops = [];
+  const was = turnOf(p.notes, len, 'box', (x, n) => had.push([x, n]));
+  if (!Store.same(was, box.notes) && !Store.same(was.filter(n => n.s < box.len), box.notes)) {
+    const taken = new Set(had.map(([x]) => x)), rest = p.notes.filter((/** @type {any} */ x) => !taken.has(x) || x.s >= box.len);
+    const notes = box.notes.map((/** @type {any} */ n) => {
+      const k = had.findIndex(([, y]) => Store.same(y, n));
+      return k < 0 ? M().note(n) : had.splice(k, 1)[0][0];
+    });
+    ops.push(O.set(['tracks', t, 'patterns', 0, 'notes'], notes.concat(rest)));
+  }
+  if (len !== box.len) ops.push(O.set(['tracks', t, 'patterns', 0, 'len'], box.len));
+  return ops;
 };
 
 // ---------------------------------------------------------------- its settings
@@ -181,11 +197,12 @@ SET.lock = { id: 'lock', path: ['lock'], names: LOCKS, def: 'OFF', show: (/** @t
 const lockName = (/** @type {string} */ v) => msg({ OFF: 'lock-semi', SCALE: 'fourth-lock-scale', CHORD: 'lock-chord' }[/** @type {'OFF'} */ (v)]);
 /** each kind's own, by the number of its part: g7.teeth */
 const angle = (/** @type {number} */ v) => Math.round(v * 360) + '°', hertz = (/** @type {number} */ v) => msg('fourth-hz', { value: Math.round(v) });
-const INT = { int: true }, OUT = ['out', 'fourth-out', 8, 40, 1, 16, count, INT], LEN = ['len', 'fourth-len', 1, LONGEST, 1, 16, count, INT], key = (/** @type {number} */ v) => noteName(v);
+const INT = { int: true }, OUT = ['out', 'fourth-out', 8, 40, 1, 16, count, INT],
+  LEN = ['len', 'fourth-len', 1, LONGEST, 1, 16, count, INT], key = (/** @type {number} */ v) => noteName(v);
 /** @type {Record<string, any[]>} */
 const OWN = {
   gear: [['teeth', 'fourth-teeth', 8, 64, 1, 16, count, INT]],
-  box: [LEN, ['low', 'fourth-low', 24, 72, 1, 48, key, INT]],
+  box: [['len', 'fourth-len', 1, SHEET, 1, 16, count, INT], ['low', 'fourth-low', 24, 72, 1, 48, key, INT]],
   hammer: [LEN, ['hz', 'fourth-skin', 42, 4000, 1, 62, hertz, { log: true }], ['pad', 'fourth-pad', 0, 100, 1, 20, percent], ['spring', 'fourth-spring', 0, 150, 1, 100, percent], ['note', 'fourth-note', 12, 127, 1, 48, key, INT]],
   bellows: [LEN, ['low', 'fourth-bottom', 24, 84, 1, 48, key, INT], ['voices', 'fourth-voices', 1, 4, 1, 3, count, INT]],
   rod: [['when', 'fourth-rod-when', 0, 1, 0.0625, 0, angle]],
@@ -212,7 +229,7 @@ const noteName = (/** @type {number} */ n) => NAMES[((Math.round(n) % 12) + 12) 
 
 // ---------------------------------------------------------------- what can be done to it
 /** what is in a part's way, in words, or '' */
-const inWay = (/** @type {any} */ s, /** @type {number} */ id) => { const c = Plate.room(s, id); return !c ? '' : msg(c.by === -2 ? 'fourth-why-arbors' : c.by === -1 ? 'fourth-why-edge' : 'fourth-why-room'); };
+const inWay = (/** @type {any} */ s, /** @type {number} */ id) => { const c = Plate.room(s, id); return !c ? '' : msg(c.by === -3 ? 'fourth-why-fast' : c.by === -2 ? 'fourth-why-arbors' : c.by === -1 ? 'fourth-why-edge' : 'fourth-why-room'); };
 const kindOf = (/** @type {any} */ s, /** @type {any} */ a, /** @type {(p: any) => boolean} */ is) => { const p = find(s, a.part); return p && is(p) ? p : null; };
 const odd = (/** @type {any} */ a) => [a.at, a.x, a.y, a.to, a.far, a.step, a.v, a.l].some(v => v != null && !Number.isFinite(v));
 const where = (/** @type {any} */ a) => (a.on != null ? { on: a.on } : a.by != null ? { by: a.by, at: a.at || 0 } : { x: a.x ?? Plate.W / 2, y: a.y ?? Plate.H / 2 });
@@ -309,7 +326,7 @@ const acts = {
     const most = p.kind === 'box' ? PINS : STEPS;
     if (a.value.length > most) return msg('fourth-why-full', { most });
     if (a.value.some((/** @type {any} */ n) => !n || typeof n !== 'object' || !Number.isFinite(n.s) || p.kind === 'box' && !Number.isFinite(n.n))) return msg('fourth-why-notes');
-    if (a.len != null) p.len = whole(a.len, 1, LONGEST, p.len);
+    if (a.len != null) p.len = whole(a.len, 1, long(p.kind), p.len);
     p.notes = turnOf(a.value, p.len, p.kind);
   },
   step: (s, a) => {
@@ -382,8 +399,15 @@ const held = (/** @type {number} */ len) => Array.from({ length: Math.ceil(len /
 const voices = (/** @type {any} */ s, /** @type {any} */ g) => [...new Set(s.parts.map((/** @type {any} */ p) => p.voice))].filter(t => t != null && g && g.tracks[t]);
 /** the place that the machine has in the song of its own */
 const seat = (/** @type {any} */ s, g = M().song) => { const l = voices(s, g); let t = 0; while (l.includes(t)) ++t; return t; };
+/** the song's sections, over and over, so that the lab hears its chords in their order and the wheels are not set back where the
+ * song ends: as long as the weight lasts at a quick tempo, or as many as the song may have */
+const LASTS = 1000, SECTIONS = 512;
+const round_ = (/** @type {any[]} */ l) => {
+  const once = l.reduce((n, x) => n + x.bars * (x.repeat || 1), 0), times = Math.max(1, Math.min(Math.ceil(LASTS / Math.max(1, once)), Math.floor(SECTIONS / Math.max(1, l.length))));
+  return Array.from({ length: times }, () => l).flat().map((/** @type {any} */ { pc, transition, entrance, picture, ...x }) => Store.clone(x));
+};
 /** the song the lab's own engine plays: the machine, and the tracks it plays at the places they have, with nothing written on them.
- * The key, the scale and the chords are the song's @param {any} s @param {any} [g] */
+ * The key, the scale, the chords as they come, and all that those tracks' sounds are made of are the song's @param {any} s @param {any} [g] */
 const song = (s, g = M().song) => {
   const m = M(), to = m.initSong(1), l = voices(s, g), mine = seat(s, g), tr = track(s, mine, g), p = m.newPattern('A', 16);
   p.notes = held(16); tr.patterns = [p]; tr.cur = 0;
@@ -391,14 +415,16 @@ const song = (s, g = M().song) => {
     if (t === mine) return tr;
     if (!l.includes(t)) return Object.assign(m.newTrack(t, { name: '-' }), { patterns: [m.newPattern('A', 16)] });
     const x = Store.clone(g.tracks[t]);
-    for (const k of ['playsInto', 'wordsFrom', 'voiceOf', 'band', 'midiPort', 'out']) delete x[k];
+    for (const k of ['playsInto', 'wordsFrom', 'voiceOf', 'band', 'midiPort', 'out', 'clips']) delete x[k];
     return Object.assign(x, { mute: 0, solo: 0, patterns: [m.newPattern('A', 16)], cur: 0, sends: [0, 0, 0] });
   });
-  const pats = tracks.map((_, t) => (t === mine ? 0 : -1));
-  const music = g ? { key: g.key, scale: g.scale, progs: Store.clone(g.progs), scenes: g.scenes.map((/** @type {any} */ sc) => ({ ...Store.clone(sc), pats })) } : { scenes: to.scenes.map((/** @type {any} */ sc) => ({ ...sc, pats })) };
+  const pats = tracks.map((_, t) => (t === mine ? 0 : -1)), scenes = ((g || to).scenes).map((/** @type {any} */ sc) => ({ ...Store.clone(sc), pats }));
+  const parts = g && g.sections.length ? g.sections : [{ scene: (scenes[g ? g.curScene || 0 : 0] || scenes[0]).id, bars: 4 }];
+  /** @type {Record<string, any>} */ const music = { scenes, sections: round_(parts) };
+  for (const k of ['key', 'scale', 'progs', 'tuning', 'ref', 'tables', 'micro', 'machine', 'waves']) if (g && g[k] !== undefined) music[k] = Store.clone(g[k]);
   const mix = Object.assign(m.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, monoBass: 1, limiter: 1, ceiling: -1 });
   const all = Object.assign(to, { name: 'FOURTH', id: 'fourth-hand', buses: [], tracks, mix }, music);
-  return root.S88Hosts && l.some(t => tracks[t].host) ? root.S88Hosts.expand(all) : all;
+  return root.S88Hosts && l.some(t => tracks[t].host) ? root.S88Hosts.expand(all, false) : all;
 };
 /** a new state for one that is playing, as setValues takes it */
 const told = (/** @type {any} */ s, t = seat(s)) => [[['tracks', t, 'inserts', 0, 'fourth'], spec(s)]];
@@ -430,7 +456,7 @@ const bars = (/** @type {any} */ s) => {
 };
 const gcd = (/** @type {number} */ a, /** @type {number} */ b) => { while (b) [a, b] = [b, a % b]; return a || 1; };
 root.S88Fourth = {
-  ID, TONGUES, PINS, STEPS, LONGEST, TEETH, KINDS, SOUNDS, LOCKS, START, SET, OWN, crank: CRANK,
+  ID, TONGUES, PINS, STEPS, LONGEST, SHEET, TEETH, KINDS, SOUNDS, LOCKS, START, SET, OWN, crank: CRANK,
   start, read, find, part: fresh, plate, boxOf, changed, writes, own, settings, setting, lockName, noteName, swing, inWay, voices, seat, spec, track, song, told, keep, held, bars, from,
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Fourth;

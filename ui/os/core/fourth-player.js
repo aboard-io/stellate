@@ -15,14 +15,17 @@ P.start = async () => {
   /** @type {any} */ const job = {}; P.busy = job; P.say = ''; tell();
   /** @type {any} */ let engine = null;
   try {
-    /** @type {any} */ const run = { status: null, heard: 0, pending: 0, bpm: bpm(), at: F.seat(state()), song: shape() };
+    /** @type {any} */ const run = { status: null, heard: 0, pending: 0, turn: 0, sent: new Set(), bpm: bpm(), at: F.seat(state()), song: shape() };
     engine = await root.S88Web.engine({ status: (/** @type {any} */ s) => { run.status = s; run.heard = performance.now(); }, failed: () => { if (P.run === run) { P.run = null; P.say = root.S88L10n.t('fourth-sound-stopped'); tell(); } } });
     if (P.busy !== job) { engine.dispose(); return false; } // (stopped while it loaded)
     const ac = engine.context, song = F.song(state()), gain = ac.createGain(); song.bpm = run.bpm;
     gain.gain.value = 1; engine.node.connect(gain); gain.connect(ac.destination);
+    await needs(engine, song, run.sent);
+    if (P.busy !== job) { engine.dispose(); return false; }
     if ((await engine.call('setSong', JSON.stringify(song))) !== true) throw new Error('song');
     if (P.busy !== job) { engine.dispose(); return false; }
-    engine.call('transport', { mode: 'PATTERN' }); engine.call('play');
+    // (as the song goes, so that its chords come in their order; its sections stand there over and over)
+    engine.call('transport', { mode: 'SONG' }); engine.call('play');
     Object.assign(run, { engine, gain, ac }); P.run = run; P.busy = null; push();
   } catch (e) {
     if (engine) engine.dispose();
@@ -40,16 +43,32 @@ P.stop = () => {
 P.pluck = (/** @type {number} */ note, v = 90) => { const r = P.run; if (!r) return; r.engine.call('noteOn', r.at, note, v); setTimeout(() => { if (P.run === r) r.engine.call('noteOff', r.at, note, 64); }, 60); };
 /** a finger on arbor I of it, drawn RADIANS on the way it goes, FAR mm out; with I below 0 it has let go */
 P.touch = (/** @type {number} */ i, /** @type {number} */ radians, /** @type {number} */ far) => { const r = P.run; if (r) r.engine.call('fourthTouch', r.at, 0, i, radians, far); };
+/** what the sounds of the tracks it plays are made of: samples, cards, recordings. (Those tracks have no notes of their own here) */
+const needs = async (/** @type {any} */ engine, /** @type {any} */ song, /** @type {Set<any>} */ sent) => {
+  const Hear = root.S88Audition, l = F.voices(state(), root.S88.song);
+  if (!l.length || !Hear) return;
+  const heard = { ...song, tracks: song.tracks.map((/** @type {any} */ tr) => ({ ...tr, patterns: [{ ...tr.patterns[0], notes: held }] })) };
+  await Hear.furnish(engine, heard, sent);
+  await Hear.takes(engine, heard, sent);
+};
+const held = F.held(16);
 // the state moved: the engine told, about 30 times a second at most
 const push = () => { const r = P.run; if (r && !r.pending) r.pending = setTimeout(send, 30); };
 /** what of the song it plays with, by what is kept: the tracks it plays, the key, the chords. When one is another, its song is told anew */
-const shape = () => { const g = root.S88.song, l = F.voices(state(), g); return [g, g.key, g.scale, g.progs, g.scenes, ...l, ...l.map((/** @type {number} */ t) => g.tracks[t])]; };
+const shape = () => { const g = root.S88.song, l = F.voices(state(), g); return [g.key, g.scale, g.progs, g.scenes, g.sections, g.tuning, g.machine, g.tables, g.micro, ...l, ...l.map((/** @type {number} */ t) => g.tracks[t])]; };
 const same = (/** @type {any[]} */ a, /** @type {any[]} */ b) => a.length === b.length && a.every((v, i) => v === b[i]);
 function send() {
   const r = P.run; if (!r) return;
   r.pending = 0;
   const now = shape(), s = state();
-  if (!same(now, r.song)) { const g = F.song(s); g.bpm = r.bpm = bpm(); r.song = now; r.at = F.seat(s); r.engine.call('setSong', JSON.stringify(g)); return; }
+  if (!same(now, r.song)) {
+    const g = F.song(s), mine = ++r.turn;
+    g.bpm = r.bpm = bpm(); r.song = now; r.at = F.seat(s);
+    // (what another sound is made of is there before the song that has it)
+    const go = () => { if (P.run === r && r.turn === mine) r.engine.call('setSong', JSON.stringify(g)); };
+    needs(r.engine, g, r.sent).then(go, e => { (root.S88Faults || console).error('a sound did not come', e); go(); });
+    return;
+  }
   /** @type {any[]} */ const v = F.told(s, r.at);
   if (r.bpm !== bpm()) v.push([['bpm'], r.bpm = bpm()]);
   r.engine.call('setValues', v);

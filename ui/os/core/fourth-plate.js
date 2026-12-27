@@ -11,6 +11,8 @@
 const W = 256, H = 128, FIRST = { id: 1, x: 17, y: 25, teeth: 16 }, ARM = 14, SPROCKET = 5, TAU = Math.PI * 2;
 /** how far a disc or a cam reaches, and what a part has standing beside it: from its middle, and how large */
 const DISC = 27, CAM = 10, OVAL = ARM / 2, AIR = { far: 24, r: 9 }, ROD = { far: 21, r: 5 };
+/** the most turns of an arbor for one of the first: a turn a sixteenth. What would be driven faster stands (Works.h, QUICK) */
+const QUICK = 16;
 const LIMIT = { parts: 32, arbors: 40, box: 1, hammer: 8, bellows: 2, rod: 1, cross: 4, adder: 4, chain: 6, oval: 4, clutch: 4 };
 /** what a hammer can fall on: how large it is drawn, mm */
 const BODY = /** @type {Record<string, number>} */ ({ skin: 11, tom: 9, snare: 9, hat: 8.5, openhat: 8.5, crash: 12, ride: 12, cowbell: 7, block: 7, bell: 7, tambourine: 8 });
@@ -50,7 +52,11 @@ const meshed = (/** @type {number} */ turn, /** @type {number} */ teeth, /** @ty
 function plate(s, but) {
   const list = (s.parts || []).filter((/** @type {any} */ p) => p !== but), byId = new Map(list.map((/** @type {any} */ p) => [p.id, p]));
   /** @type {any[]} */ const arbors = [], links = [], all = [], order = []; /** @type {Map<number, any>} */ const parts = new Map(), busy = new Set();
-  const arbor = (/** @type {any} */ o) => { arbors.push({ i: arbors.length, teeth: [], dir: 1, rate: null, even: true, zero: 0, ...o }); return arbors.length - 1; };
+  const arbor = (/** @type {any} */ o) => {
+    const fast = !!o.rate && Math.abs(o.rate.n) * FIRST.teeth > QUICK * o.rate.d;
+    arbors.push({ i: arbors.length, teeth: [], dir: 1, even: true, zero: 0, ...o, rate: fast ? null : o.rate || null, fast });
+    return arbors.length - 1;
+  };
   const shape = (/** @type {any} */ v, /** @type {any} */ o) => { const q = { id: v.id, ...o }; v.shapes.push(q); all.push(q); return q; };
   const a0 = arbor({ rate: over(1, 16), x: FIRST.x, y: FIRST.y }); arbors[a0].teeth.push(16);
   const one = { id: 1, kind: 'first', x: FIRST.x, y: FIRST.y, z: 0, teeth: 16, arbor: a0, out: a0, shapes: [] }; one.rim = { ...FIRST, r: 8, z: 0, turn: 0, arbor: a0 }; parts.set(1, one); shape(one, { what: 'gear', x: FIRST.x, y: FIRST.y, z: 0, r: 8 });
@@ -127,6 +133,19 @@ const ratio = (/** @type {any} */ P, /** @type {number} */ i) => { const l = P.l
 /** how many sixteenths a part's arbor takes to come round, or 0 where nothing turns it */
 const round = (/** @type {any} */ P, /** @type {any} */ v) => { const r = P.arbors[v.out].rate; return r ? r.d / r.n : 0; };
 
+/** every arbor by whose it is, so that a plate and one with a part more agree on which is which */
+const names = (/** @type {any} */ P) => {
+  if (P.names) return P.names;
+  const l = P.names = P.arbors.map(() => '');
+  l[0] = '1';
+  for (const v of P.order) {
+    l[v.out] ||= v.id + 'out';
+    if (v.second != null) l[v.second] = v.id + 'b';
+    if (!l[v.arbor] || l[v.arbor] === v.id + 'out') l[v.arbor] = v.id + 'in';
+  }
+  return l;
+};
+
 // ---------------------------------------------------------------- does it go there
 /** how far two shapes on one layer must be apart, middle to middle. Teeth reach 1 mm past their pitch circle */
 const apart = (/** @type {any} */ a, /** @type {any} */ b) => a.r + b.r + (a.what === 'gear' && b.what === 'gear' ? 2.3 : a.what === 'gear' || b.what === 'gear' ? 1.4 : 0.6);
@@ -146,7 +165,12 @@ const clash = (/** @type {any} */ P, /** @type {any} */ v) => {
 /** the parts that hang on ID, itself first */
 const under = (/** @type {any} */ s, /** @type {number} */ id) => { const out = [id]; for (let i = 0; i < out.length; ++i) for (const p of s.parts) if ((p.by === out[i] || p.on === out[i]) && !out.includes(p.id)) out.push(p.id); return out; };
 /** what is in the way of part ID, or of anything that hangs on it: null when it all fits */
-const room = (/** @type {any} */ s, /** @type {number} */ id) => { const P = plate(s); for (const k of under(s, id)) { const v = P.parts.get(k), c = v ? clash(P, v) : null; if (c != null) return { part: k, by: c }; } return P.arbors.length > LIMIT.arbors ? { part: id, by: -2 } : null; };
+const room = (/** @type {any} */ s, /** @type {number} */ id) => {
+  const P = plate(s); for (const k of under(s, id)) { const v = P.parts.get(k), c = v ? clash(P, v) : null; if (c != null) return { part: k, by: c }; }
+  if (P.arbors.length > LIMIT.arbors) return { part: id, by: -2 };
+  const quick = under(s, id).some(k => { const v = P.parts.get(k); return v && [v.arbor, v.out, v.second].some(a => a != null && P.arbors[a].fast); });
+  return quick ? { part: id, by: -3 } : null;
+};
 const placed = (/** @type {any} */ s, /** @type {any} */ p) => { const list = s.parts.slice(), i = list.findIndex((/** @type {any} */ q) => q.id === p.id); if (i < 0) list.push(p); else list[i] = p; return { ...s, parts: list }; };
 const bare = (/** @type {any} */ p) => { const q = { ...p }; for (const k of ['by', 'on', 'at', 'x', 'y']) delete q[k]; return q; };
 /** a hammer is turned to where there is room for what it strikes; so is all that a part has to a side */
@@ -184,32 +208,135 @@ function joined(s) {
 }
 /** part P (new, or one of S) set down as it says, and the teeth that meet joined: the whole plate @param {any} s @param {any} p */
 const set = (s, p) => joined(placed(s, p));
+/** WHERE PART P CANNOT BE, told without building the plate again: what P and all that stands on it reach, against what is there. It
+ * says no only where the whole check (room) would; where teeth may mesh it says yes, and the whole check is made. Most places are
+ * told so, and a search that looks at thousands builds only a few plates
+ * @param {any} s with P's own group in it or not @param {any} p @param {Set<number>} mine that group @param {any} P the plate without it */
+function probe(s, p, mine, P) {
+  const on = s.parts.filter((/** @type {any} */ q) => q.id !== p.id && mine.has(q.id));
+  /** @type {Map<any, any[]>} */ const made = new Map();
+  // (a train that stands free is taken along once its teeth are in P's, on to P's layer: where it stands then, only the whole check says)
+  const root_ = (/** @type {any} */ v) => { while (v.parent != null) v = P.parts.get(v.parent); return v.id; };
+  const loose = new Map([...P.parts.values()].map(v => [v.id, root_(v)]).filter(([, r]) => r !== 1));
+  const shapes = (/** @type {any} */ to) => {
+    let l = made.get(to);
+    if (!l) made.set(to, l = plate({ parts: [{ ...bare(p), ...(to == null ? {} : { to }), x: 0, y: 0 }, ...on] }).all.filter((/** @type {any} */ q) => q.id !== 1));
+    return l;
+  };
+  const near = (/** @type {any} */ q, /** @type {any} */ o, /** @type {number} */ d) =>
+    q.what === 'gear' && o.what === 'gear' && Math.abs(d - q.r - o.r) < TOL + 0.05;
+  return (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {any} */ to) => {
+    const comes = new Set();
+    if (loose.size) for (const q of shapes(to)) for (const o of P.all)
+      if (loose.has(o.id) && near(q, o, Math.hypot(q.x + x - o.x, q.y + y - o.y))) comes.add(loose.get(o.id));
+    for (const q of shapes(to)) {
+      const a = q.x + x, b = q.y + y, gear = q.what === 'gear', e = q.r + (gear ? 1.2 : 0.4) - 0.02; // (a place is kept to a hundredth)
+      if (a < e || b < e || a > W - e || b > H - e) return false;
+      for (const f of FIXED) if (Math.hypot(a - f.x, b - f.y) < e + f.r) return false;
+      for (const o of P.all) {
+        if (o.z !== q.z + z || comes.has(loose.get(o.id) ?? 0)) continue;
+        const d = Math.hypot(a - o.x, b - o.y);
+        if (d < apart(q, o) - 0.05 && !near(q, o, d)) return false;
+      }
+    }
+    return true;
+  };
+}
+/** at most so many whole plates are built to find one place */
+const TRIES = 200;
+/** the plate without part P and what stands on it, and who those are @param {any} s0 @param {any} p */
+const without = (s0, p) => {
+  const known = s0.parts.some((/** @type {any} */ q) => q.id === p.id), s = known ? lifted(s0, p.id) : s0;
+  const mine = new Set(known ? held(s, p.id) : [p.id]);
+  return { s, mine, P: plate({ ...s, parts: s.parts.filter((/** @type {any} */ q) => !mine.has(q.id)) }) };
+};
 /** THE NEAREST PLACE where part P fits, for a hand that holds it at X, Y: { part, how: 'by' | 'on' | 'free', near, x, y } or null.
  * Between two wheels that it reaches it goes where its teeth are in both. O.was, the place it had a moment ago, is kept to
  * unless another is clearly nearer; O.far is how far from the hand it may stand by itself
  * @param {any} s0 @param {any} p @param {number} x @param {number} y @param {number} [ease] mm it will go to meet a rim @param {{ was?: any, far?: number }} [o] */
 function fit(s0, p, x, y, ease = 6, o = {}) {
-  const known = s0.parts.some((/** @type {any} */ q) => q.id === p.id), s = known ? lifted(s0, p.id) : s0, mine = new Set(known ? held(s, p.id) : [p.id]), P = plate(known ? { ...s, parts: s.parts.filter((/** @type {any} */ q) => !mine.has(q.id)) } : s), r = p.teeth / 2;
-  /** @type {any[]} */ const ways = [], kept = bare(p), rims = [], was = o.was || {}, stay = (/** @type {any} */ q) => (q.by != null && q.by === was.by || q.on != null && q.on === was.on ? 1.5 : 0);
-  const add = (/** @type {string} */ how, /** @type {number} */ near, /** @type {any} */ part, /** @type {number} */ px, /** @type {number} */ py) => ways.push({ how, near: near + /* (a wheel that turns rather than one that stands) */ (part.by != null && !P.arbors[P.parts.get(part.by).rim.arbor].rate ? 3 : -stay(part)), part, x: px, y: py });
+  const { s, mine, P } = without(s0, p), r = p.teeth / 2, may = probe(s, p, mine, P);
+  /** @type {any[]} */ const ways = [], kept = bare(p), rims = [], was = o.was || {};
+  const stay = (/** @type {any} */ q) => (q.by != null && q.by === was.by || q.on != null && q.on === was.on ? 1.5 : 0);
+  // (a wheel that turns rather than one that stands)
+  const idle = (/** @type {any} */ q) => q.by != null && !P.arbors[P.parts.get(q.by).rim.arbor].rate;
+  const add = (/** @type {string} */ how, /** @type {number} */ near, /** @type {any} */ part, /** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ z) =>
+    ways.push({ how, near: near + (idle(part) ? 3 : -stay(part)), part, x: px, y: py, z });
   for (const v of P.parts.values()) {
     const g = v.rim, cx = v.ox ?? v.x, cy = v.oy ?? v.y, d = Math.hypot(x - g.x, y - g.y), top = Math.hypot(x - cx, y - cy);
     // (on an arbor: nothing else may be on it already, and the first wheel's own arbor is full)
-    if (v.id !== 1 && top < 5 && !s.parts.some((/** @type {any} */ q) => q.on === v.id && !mine.has(q.id))) add('on', top * 0.6, { ...kept, on: v.id }, cx, cy);
-    if (Math.abs(d - g.r - r) < ease + 3) rims.push(g);
-    const off = Math.abs(d - g.r - r); if (off < ease && d > 1) { const at = Math.atan2(y - g.y, x - g.x) * 180 / Math.PI; for (let k = 0; k <= 60; ++k) for (const e of k ? [-1, 1] : [1]) { const way = at + e * k * 1.5, px = g.x + Math.cos(rad(way)) * (g.r + r), py = g.y + Math.sin(rad(way)) * (g.r + r), moved = Math.hypot(px - x, py - y); if (moved < 14) add('by', 0.2 * off + moved, { ...kept, by: v.id, at: +mod(way, 360).toFixed(2) }, px, py); } }
+    if (v.id !== 1 && top < 5 && !s.parts.some((/** @type {any} */ q) => q.on === v.id && !mine.has(q.id))) add('on', top * 0.6, { ...kept, on: v.id }, cx, cy, v.top + 1);
+    const off = Math.abs(d - g.r - r);
+    if (off < ease + 3) rims.push(g);
+    if (off >= ease || d <= 1) continue;
+    const at = Math.atan2(y - g.y, x - g.x) * 180 / Math.PI;
+    for (let k = 0; k <= 60; ++k) for (const e of k ? [-1, 1] : [1]) {
+      const way = at + e * k * 1.5, px = g.x + Math.cos(rad(way)) * (g.r + r), py = g.y + Math.sin(rad(way)) * (g.r + r), moved = Math.hypot(px - x, py - y);
+      if (moved < 14) add('by', 0.2 * off + moved, { ...kept, by: v.id, at: +mod(way, 360).toFixed(2) }, px, py, g.z);
+    }
   }
   // (its teeth in two wheels at once: where the two circles cross)
   for (let i = 0; i < rims.length; ++i) for (let j = i + 1; j < rims.length; ++j) {
-    const a = rims[i], b = rims[j], A = a.r + r, B = b.r + r, d = Math.hypot(b.x - a.x, b.y - a.y); if (d < 1e-6 || d > A + B || d < Math.abs(A - B)) continue; const u = (d * d + A * A - B * B) / (2 * d), h = Math.sqrt(Math.max(0, A * A - u * u)), ex = (b.x - a.x) / d, ey = (b.y - a.y) / d;
-    for (const e of [-1, 1]) { const px = a.x + ex * u - e * ey * h, py = a.y + ey * u + e * ex * h, moved = Math.hypot(px - x, py - y); if (moved < ease + 3) for (const g of [a, b]) { const own = [...P.parts.values()].find(v => v.rim === g); add('by', moved * 0.35, { ...kept, by: own.id, at: +mod(Math.atan2(py - g.y, px - g.x) * 180 / Math.PI, 360).toFixed(3) }, px, py); } }
+    const a = rims[i], b = rims[j], A = a.r + r, B = b.r + r, d = Math.hypot(b.x - a.x, b.y - a.y);
+    if (d < 1e-6 || d > A + B || d < Math.abs(A - B)) continue;
+    const u = (d * d + A * A - B * B) / (2 * d), h = Math.sqrt(Math.max(0, A * A - u * u)), ex = (b.x - a.x) / d, ey = (b.y - a.y) / d;
+    for (const e of [-1, 1]) {
+      const px = a.x + ex * u - e * ey * h, py = a.y + ey * u + e * ex * h, moved = Math.hypot(px - x, py - y);
+      if (moved >= ease + 3) continue;
+      for (const g of [a, b]) {
+        const own = [...P.parts.values()].find(v => v.rim === g);
+        add('by', moved * 0.35, { ...kept, by: own.id, at: +mod(Math.atan2(py - g.y, px - g.x) * 180 / Math.PI, 360).toFixed(3) }, px, py, g.z);
+      }
+    }
   }
   ways.sort((a, b) => a.near - b.near);
-  for (const w of ways) for (const to of swings(p)) { const q = to == null ? w.part : { ...w.part, to }; if (!room(set(s, q), p.id)) return { ...w, part: q }; }
+  let tries = 0;
+  const turns = swings(p), goes = (/** @type {any} */ q) => ++tries <= TRIES && !room(set(s, q), p.id);
+  for (const w of ways) for (const to of turns) {
+    if (tries >= TRIES || !may(w.x, w.y, w.z, to)) continue;
+    const q = to == null ? w.part : { ...w.part, to };
+    if (goes(q)) return { how: w.how, near: w.near, part: q, x: w.x, y: w.y };
+  }
   // by itself, where there is room for it: near the hand
   const far = o.far ?? 120;
-  for (let k = 0; k * 1.5 <= far && k < 80; ++k) for (let a = 0; a < (k ? 12 : 1); ++a) { const q = { ...kept, x: +(x + Math.cos(a / 12 * TAU) * k * 1.5).toFixed(2), y: +(y + Math.sin(a / 12 * TAU) * k * 1.5).toFixed(2) }; for (const to of swings(p)) { const t = to == null ? q : { ...q, to }; if (!room(set(s, t), p.id)) return { how: 'free', near: k, part: t, x: q.x, y: q.y }; } if (k > 14 && !(k % 3 === 0)) break; }
+  tries = 0;
+  for (let k = 0; k * 1.5 <= far && k < 80 && tries < TRIES; ++k) {
+    for (let a = 0; a < (k ? 12 : 1); ++a) {
+      const px = +(x + Math.cos(a / 12 * TAU) * k * 1.5).toFixed(2), py = +(y + Math.sin(a / 12 * TAU) * k * 1.5).toFixed(2);
+      for (const to of turns) {
+        if (!may(px, py, 0, to)) continue;
+        const q = { ...kept, x: px, y: py, ...(to == null ? {} : { to }) };
+        if (goes(q)) return { how: 'free', near: k, part: q, x: px, y: py };
+      }
+    }
+    if (k > 14 && k % 3) break;
+  }
   return null;
+}
+/** WHERE A NEW PART GOES that nobody has shown a place: where it turns, by the part in hand (NEAR, its id) or near X, Y; else on
+ * an arbor over what is there; else by itself. As fit says it, or null
+ * @param {any} s0 @param {any} p @param {number} x @param {number} y @param {number | null} [near] */
+function drop(s0, p, x, y, near = null) {
+  const { s, mine, P } = without(s0, p), r = p.teeth / 2, may = probe(s, p, mine, P), kept = bare(p), turns = swings(p);
+  /** @type {any[]} */ const ways = [], all = [...P.parts.values()];
+  for (const v of all) {
+    const g = v.rim, cost = (P.arbors[g.arbor].rate ? 0 : 40) + (v.id === near ? 0 : 6);
+    for (let at = 0; at < 360; at += 10) {
+      const px = g.x + Math.cos(rad(at)) * (g.r + r), py = g.y + Math.sin(rad(at)) * (g.r + r);
+      ways.push({ how: 'by', near: cost + Math.hypot(px - x, py - y) * 0.1, part: { ...kept, by: v.id, at }, x: px, y: py, z: g.z });
+    }
+    if (v.id === 1 || s.parts.some((/** @type {any} */ q) => q.on === v.id)) continue;
+    const cx = v.ox ?? v.x, cy = v.oy ?? v.y;
+    ways.push({ how: 'on', near: cost + 60 + Math.hypot(cx - x, cy - y) * 0.1, part: { ...kept, on: v.id }, x: cx, y: cy, z: v.top + 1 });
+  }
+  ways.sort((a, b) => a.near - b.near);
+  let tries = 0;
+  for (const w of ways) for (const to of turns) {
+    if (tries >= TRIES || !may(w.x, w.y, w.z, to)) continue;
+    const q = to == null ? w.part : { ...w.part, to };
+    if (++tries && !room(set(s, q), p.id)) return { how: w.how, near: w.near, part: q, x: w.x, y: w.y };
+  }
+  return fit(s, p, x, y);
 }
 /** how a pin or a step stands: V as a note has it, 1 to 127, in mm */
 const high = (/** @type {number} */ v) => Math.max(0.04, Math.min(0.4, 0.4 * v / 127));
@@ -223,13 +350,13 @@ function spec(s, plays) {
   /** (a key past the comb's ends is on the same tongue an octave or more in) */
   const lane = (/** @type {number} */ n) => { let k = n - box.p.low; while (k < 0) k += 12; while (k > 48) k -= 12; return k; };
   return {
-    arbors: P.arbors.map((/** @type {any} */ a) => a.teeth), links: P.links.map(link),
+    arbors: P.arbors.map((/** @type {any} */ a) => a.teeth), names: names(P), links: P.links.map(link),
     ...(box ? { box: { arbor: box.arbor, low: box.p.low, ...plays(box.p), pins: box.p.notes.filter((/** @type {any} */ n) => n.s < box.p.len).map((/** @type {any} */ n) => [turn(box.p, n), q(high(n.v)), lane(n.n), q(Math.min(1, n.l / box.p.len))]) } } : {}),
-    cams: of('hammer').map((/** @type {any} */ v) => ({ arbor: v.arbor, what: v.p.what === 'tom' ? 'skin' : v.p.what, hz: v.p.hz, pad: v.p.pad, spring: v.p.spring, note: v.p.note, ...plays(v.p), falls: v.p.notes.map((/** @type {any} */ n) => [turn(v.p, n), q(high(n.v))]) })),
-    bellows: of('bellows').map((/** @type {any} */ v) => ({ arbor: v.arbor, low: v.p.low, voices: v.p.voices, ...plays(v.p), falls: v.p.notes.map((/** @type {any} */ n) => [turn(v.p, n), q(high(n.v)), q(n.l / v.p.len)]) })),
+    cams: of('hammer').map((/** @type {any} */ v) => ({ name: String(v.id), arbor: v.arbor, what: v.p.what === 'tom' ? 'skin' : v.p.what, hz: v.p.hz, pad: v.p.pad, spring: v.p.spring, note: v.p.note, ...plays(v.p), falls: v.p.notes.map((/** @type {any} */ n) => [turn(v.p, n), q(high(n.v))]) })),
+    bellows: of('bellows').map((/** @type {any} */ v) => ({ name: String(v.id), arbor: v.arbor, low: v.p.low, voices: v.p.voices, ...plays(v.p), falls: v.p.notes.map((/** @type {any} */ n) => [turn(v.p, n), q(high(n.v)), q(n.l / v.p.len)]) })),
     ...(rod ? { rod: { arbor: rod.arbor, when: q(rod.p.when) } } : {}),
   };
 }
-root.S88FourthPlate = { W, H, FIRST, FIXED, LIMIT, DISC, CAM, OVAL, SPROCKET, BODY, ARM, plate, turns, round, fit, room, under, held, lifted, joined, set, clash, star, oval, clutch, way, high, spec, over, mod };
+root.S88FourthPlate = { W, H, QUICK, FIRST, FIXED, LIMIT, DISC, CAM, OVAL, SPROCKET, BODY, ARM, plate, turns, round, names, fit, drop, room, under, held, lifted, joined, set, clash, star, oval, clutch, way, high, spec, over, mod };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88FourthPlate;
 })(typeof window !== 'undefined' ? window : globalThis);

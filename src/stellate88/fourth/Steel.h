@@ -175,7 +175,7 @@ struct Skin {
         // (a shell is about as deep as it is wide: its air stands where the skin puts it, and no lower than a hand can hear it)
         const float air = std::clamp(2.9f * f, 165.f, 420.f);
         const float where[MODES - OWN] = { air, air * 1.52f, air * 2.17f, air * 4.4f, air * 7.3f, air * 11.6f };
-        const float much[MODES - OWN] = { 0.6f, 0.46f, 0.3f, 0.2f, 0.12f, 0.06f }, rings[MODES - OWN] = { 0.24f, 0.17f, 0.12f, 0.034f, 0.022f, 0.014f };
+        const float much[MODES - OWN] = { 0.6f, 0.46f, 0.3f, 0.4f, 0.36f, 0.24f }, rings[MODES - OWN] = { 0.24f, 0.17f, 0.12f, 0.034f, 0.022f, 0.014f };
         for (int i = 0; i < MODES - OWN; ++i) { mode[OWN + i].tune(where[i], rings[i] * (1 - 0.45f * pad), sr); weight[OWN + i] = much[i] * body; }
         slack = s88m::exp(float(-1 / (0.036 * sr)));
         slapBy = s88m::exp(float(-1 / (0.005 * sr)));
@@ -188,7 +188,8 @@ struct Skin {
     void strike(float v, float spot, uint32_t seed) {
         const float how = std::min(1.6f, v / 400), contact = 0.0014f / (0.35f + how);
         for (int i = 0; i < MODES; ++i) {
-            const float x = TURN * mode[i].hz * contact, side = i == 0 ? -0.12f : i == 1 || i == 4 ? 0.5f : i % 2 ? 0.34f : -0.3f;
+            // (the shell gives as the skin does; the knock is the head's own, and as short as wood)
+            const float x = TURN * mode[i].hz * (i < OWN + 3 ? contact : contact * 0.12f), side = i == 0 ? -0.12f : i == 1 || i == 4 ? 0.5f : i % 2 ? 0.34f : -0.3f;
             mode[i].re += 0.62f * how * weight[i] * (1 + side * spot) / (1 + x * x);
         }
         tight = std::min(1.2f, tight + how);
@@ -335,6 +336,7 @@ struct Plate {
         }
         hiss.make(std::max(2500.f, lo * 6), 9500, air * (1 - 0.8f * pad), sr);
         wash = noise;
+        contact = 0.00004f; // (the tip of a stick)
         climb = s88m::exp(float(-1 / (0.004 * sr)));
         shut = s88m::exp(float(-1 / (0.012 * sr)));
         bang = std::sqrt(float(sr / 48000));
