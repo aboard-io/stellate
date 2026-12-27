@@ -115,7 +115,7 @@ Sections with a number of their own are listed in order. Each links to the page 
 | [The song](machine/song.md) | tracks, patterns, mangles, scenes, chords, modulation, tuning, memory |
 | [Voices and sound](machine/voices.md) | operators, filters and instruments |
 | [Singing and samples](machine/singing-and-samples.md) | the singers, samples, wave cubes, kits |
-| [Effects and the mix](machine/mix.md) | inserts, send effects, the desk, the master |
+| [Effects and the mix](machine/mix.md) | inserts, buses, the desk, the master |
 | [Microcode](machine/microcode.md) | the programs that effects and mangles are made of |
 | [Video](machine/video.md) | the video chip, karaoke, Paint and Motion |
 | [The band and its genres](machine/composer.md) | the composer, casting, presets, the library |
@@ -151,7 +151,7 @@ Some subjects have a document of their own, which goes further than this one:
 | 0 | [What it is](#0-what-it-is) |  |
 | 1 | [The song](machine/song.md#1-the-song) |  |
 | 2 | [The formant choir](machine/singing-and-samples.md#2-the-formant-choir) |  |
-| 3 | [The effects processor: three send effects](machine/mix.md#3-the-effects-processor-three-send-effects) | [3.1](machine/mix.md#31-the-chain-width-and-the-effects-processors-revisions) |
+| 3 | [The effects processor: the shared effects](machine/mix.md#3-the-effects-processor-the-shared-effects) | [3.1](machine/mix.md#31-the-chain-width-and-the-effects-processors-revisions) |
 | 4 | [Mangles](machine/song.md#4-mangles) |  |
 | 5 | [Perform](machine/song.md#5-perform) |  |
 | 6 | [The song as a picture of a floppy](machine/screens.md#6-the-song-as-a-picture-of-a-floppy) |  |
@@ -181,7 +181,7 @@ Some subjects have a document of their own, which goes further than this one:
 | 31 | [Oscillators, modulation and samples](machine/voices.md#31-oscillators-modulation-and-samples) | [31.1](machine/voices.md#311-fixed-and-ratio) [31.2](machine/voices.md#312-the-oscs-waves) [31.3](machine/voices.md#313-noise) [31.4](machine/voices.md#314-other-kinds-of-oscillator) [31.5](machine/voices.md#315-the-mod-matrix) [31.6](machine/voices.md#316-held-lfo-vibrato) [31.7](machine/voices.md#317-the-lfos) [31.8](machine/voices.md#318-samples-and-track-sounds) [31.9](machine/voices.md#319-tests) |
 | 32 | [A song's disk](machine/screens.md#32-a-songs-disk) |  |
 | 34 | [COMPOSE: a new song, or a genre mixed in](machine/composer.md#34-compose-a-new-song-or-a-genre-mixed-in) |  |
-| 35 | [The mixer: strips, groups and sends](machine/mix.md#35-the-mixer-strips-groups-and-sends) |  |
+| 35 | [The mixer: strips, buses and sends](machine/mix.md#35-the-mixer-strips-buses-and-sends) |  |
 | 36 | [The factory programming](machine/voices.md#36-the-factory-programming) |  |
 | 37 | [The inserts](machine/mix.md#37-the-inserts) | [37.1](machine/mix.md#371-the-novelty-effects) |
 | 38 | [The driver's status, and the names of a cube's axes](machine/screens.md#38-the-drivers-status-and-the-names-of-a-cubes-axes) |  |
