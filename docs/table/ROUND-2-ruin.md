@@ -13,7 +13,7 @@ To listen: `S88_ENGINE_DIR=build/mine node tools/listen/piano-machines.mjs`. `dr
 | 3 | the brick is a blue rubber, and wood to the engine | mended: clay, three holes, a blue band, and hard as stone. Seen |
 | 5 | gears, and nothing between them and the work | mended: `works.js`. Each roller lies on its snail all the way up. Tested |
 | 7 | whole tools are blue | mended for these six: blue is the grip, the tee, the ring, the loop, the lever and the knobs. Seen |
-| 1, 2, 4, 6 | other instruments | not these files. `near` is written for the piano and its five machines; the camera that goes there is `table-strings-2`'s, so these six views have not been tried |
+| 1, 2, 4, 6 | other instruments | not these files. `near` is written for the piano and its five machines; the camera that goes there is `table-strings-2`'s. Its sums were tried on all six at 1440 and 390, beside a piano. The mallets' and the anvil's show what drives them, not where they land: that is as far away as they are set to reach |
 
 ## R3
 
