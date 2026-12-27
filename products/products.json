@@ -40,8 +40,6 @@
       "ui/stoats*", "ui/stoats/**", "ui/os/app/stoats.js", "ui/os/app/games.js", "ui/lib/excalibur/**", "docs/STOATS.md", "ui/kit/shelf/lab-stoats.webp",
       "tests/commands/stoats.js", "tests/stoats-book.test.mjs", "tests/browser/stoats.mjs", "tests/browser/stoats-book.mjs", "tools/spl_games.mjs",
       "ui/unruly*", "ui/os/core/seq-kit.js", "ui/os/core/lab-frogs.js", "ui/os/core/lab-tide.js", "ui/os/core/lab-purl.js", "ui/os/core/lab-proof.js", "ui/os/app/unruly.js", "ui/locales/en/unruly.ftl", "docs/UNRULY.md", "tests/commands/unruly.js", "tests/browser/unruly.mjs", "tools/compose/unruly.cjs", "tools/compose/kept/unruly.txt", "ui/kit/shelf/lab-frogs.webp", "ui/kit/shelf/lab-tide.webp", "ui/kit/shelf/lab-purl.webp", "ui/kit/shelf/lab-proof.webp",
-      "ui/ant-farm*", "ui/os/app/ant-farm.js", "docs/ANT-FARM.md", "ui/kit/shelf/lab-ant-farm.webp",
-      "tests/ant-farm*.mjs", "tests/commands/ant-farm.js", "tests/browser/ant-farm.mjs",
       "ui/handwriting*", "ui/lock-pick.js", "ui/os/app/handwriting.js", "ui/os/app/chalk.js", "tests/commands/chalk.js", "tests/browser/chalk.mjs", "ui/os/app/sketches.js", "ui/spl/sketches/**", "tools/spl_sketches.mjs",
       "docs/HANDWRITING.md", "tests/handwriting.test.mjs", "tests/commands/handwriting.js", "tests/browser/handwriting.mjs",
       "ui/kit/shelf/lab-handwriting.webp",

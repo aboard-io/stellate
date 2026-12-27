@@ -6,7 +6,7 @@
 - One page (`ui/index.html`) with Song and the standalone zooming Map ([SURFACE.md](SURFACE.md), [ZUI-STELLATE.md](ZUI-STELLATE.md)).
 - Make this an instrument: save any rack with eight knobs, MIDI CC, and automation ([RACKS.md](RACKS.md)).
 - The Post Office: a delay run by two postal workers and a snail ([POST-OFFICE.md](POST-OFFICE.md)).
-- Five little worlds join the Post Office. [Weather](WEATHER.md), [Ant Farm](ANT-FARM.md), [Frogs, Tide, Purl and Proof](UNRULY.md),
+- Five little worlds join the Post Office. [Weather](WEATHER.md), [Frogs, Tide, Purl and Proof](UNRULY.md),
   [The Aquarium](AQUARIUM.md) and [The Moth](MOTH.md).
 - Two effects that work on a picture of the sound: [Third Copy](THIRD-COPY.md) and [Advance Notice](ADVANCE-NOTICE.md).
 - A sketch: [Handwriting](HANDWRITING.md), a blackboard that writes it again in time.

@@ -1430,34 +1430,6 @@
     "graphical.keep"
    ]
   },
-  "ants.plan": {
-   "about": "Chooses the plan of the Ant Farm, or asks for the next one. The room plays it, and the song's notes stay as they are.",
-   "args": {
-    "seed": "The number of the plan, 0 to 65535. The same number gives the same notes. Without it, the next plan.",
-    "preset": "How the ants work: `stores` repeats a good phrase, `short` keeps to small steps, and `tea` leaves rests."
-   },
-   "changes": "the plan kept with the song",
-   "example": "ants.plan seed=7 preset=\"tea\"",
-   "see": [
-    "ants.keep"
-   ]
-  },
-  "ants.keep": {
-   "about": "Writes the plan into a pattern, in place of the notes that were there. One undo brings them back.",
-   "args": {
-    "t": "The track, counted from 0. Without it, the selected track.",
-    "p": "The pattern of the track, counted from 0. Without it, the open one.",
-    "seed": "The number of the plan, 0 to 65535. The same number gives the same notes. Without it, the plan of the song.",
-    "preset": "How the ants work: `stores` repeats a good phrase, `short` keeps to small steps, and `tea` leaves rests."
-   },
-   "needs": "a track with pitched notes",
-   "changes": "the notes of the pattern",
-   "errors": "Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.",
-   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"G4\", 4]]\nants.keep track=2 seed=7 preset=\"short\"",
-   "see": [
-    "ants.plan"
-   ]
-  },
   "controls.use": {
    "about": "Chooses how many knobs, pads and steps the panel Controls has. The places are cut into pages to fit.",
    "args": {

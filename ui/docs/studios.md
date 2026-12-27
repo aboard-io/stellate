@@ -787,24 +787,6 @@ The arrow keys move over the paths, Space puts down or takes away, 1 to 6 choose
 
 To write levels, see [The game block](spl-games.md).
 
-## Ant Farm
-
-[Ant Farm](#lab:ant-farm) makes variations of a pattern. Each crumb is a note, each chamber is a pitch, and the ants carry one to the other in time with the song. Mr Pike is in charge.
-
-To make a variation of a pattern:
-
-1. Open **Ant Farm** and choose the track under **On** and the pattern under **Pattern**. On a phone, **Pattern** is in **More**.
-2. Play the song.
-   You hear the ants' plan, and the song keeps its own notes.
-3. Press **New plan** for another.
-4. Press **Original** to compare.
-5. Press **Keep**.
-   The plan is written into the pattern. Undo brings the old notes back.
-
-**Policy** sets how the ants work. A tea break is a rest.
-
-The ants stay in the scale of the song. They work on pitched notes, and not on drums, recordings, or patterns with a mangle or a sub-pattern. A script uses [the lab commands](ref/cmd-labs.md).
-
 ## Controls
 
 [Controls](#lab:controls) is a panel of knobs, pads and steps for the track that you choose. It is how STELLATE 88 works on a small box with a few knobs, and you can try it here first.
