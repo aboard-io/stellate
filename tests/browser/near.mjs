@@ -7,11 +7,11 @@ import { chromium, root, site } from './site.mjs';
 import { held, whole } from './room.mjs';
 
 const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 'lab:table', only = process.env.ONLY;
-// each: its table, its kind, and two that are crowded (or null)
-const ALL = [['guitar-screw', 'guitar', ['PEG3', 'PEG2']], ['cello-saw', 'cello', ['PEGC', 'PEGG']]];
+// each: its table, its kind, two that are crowded (or null), and its strings from the first to the last (or null)
+const ALL = [['guitar-screw', 'guitar', ['PEG3', 'PEG2'], [40, 45, 50, 55, 59, 64]], ['cello-saw', 'cello', ['PEGC', 'PEGG'], [36, 43, 50, 57]]];
 await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
-const one = async (preset, kind, crowd, width, height) => {
+const one = async (preset, kind, crowd, strings, width, height) => {
   const phone = width < 600, page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone }); page.on('pageerror', e => errors.push(kind + ' ' + String(e.stack || e.message).slice(0, 400)));
   await page.goto(site + '#' + ID + '/in@' + preset); await whole(page); const p = held(page, ID); await p.ready();
   const still = async () => { await p.waitForTimeout(150); await p.waitForFunction(() => !S88Table.page.room.state.goal); await p.waitForTimeout(150); }, shot = name => p.screenshot({ path: join(shots, `${kind}-${name}-${width}.png`) });
@@ -42,6 +42,18 @@ const one = async (preset, kind, crowd, width, height) => {
     await p.evaluate(() => S88Table.page.room.all()); await still(); await finger(true); await p.waitForTimeout(200); await shot('drawn');
     assert.equal(await val(crowd[0]), had[0], `${kind}: the one that was only passed`); assert(await val(crowd[1]) < had[1] - 5, `${kind}: ${crowd[1]} ${had[1]} to ${await val(crowd[1])}`);
     await p.evaluate(() => S88Doc.undo()); assert.equal(await val(crowd[1]), had[1], 'one undo');
+  }
+  // ---- strings: a tap plucks the one under it, and a finger drawn across plucks each as it passes, once
+  if (strings) {
+    await p.evaluate(k => { const P = S88Table.page; P.nearTo?.(S88App.tabletop().things.find(q => q.kind === k).slot); }, kind); await p.evaluate(k => S88Table.page.stand.goNear(S88App.tabletop().things.find(q => q.kind === k).slot), kind); await still();
+    const hits = await p.evaluate(async ([k, keys]) => {
+      const P = S88Table.page, c = document.querySelector('.tb canvas'), r = c.getBoundingClientRect(), s = S88App.tabletop().things.find(t => t.kind === k).slot, was = S88.call, out = []; c.setPointerCapture = () => {};
+      S88.call = (n, ...a) => { if (n === 'tabletopHand') out.push([a[3], a[4], a[5], a[6]]); return was.call(S88, n, ...a); };
+      const wait = ms => new Promise(ok => setTimeout(ok, ms)), send = (type, q) => c.dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: r.left + q[0], clientY: r.top + q[1] }));
+      const w = P.stand.wires(s), at = (q, f) => [q.xy[0] + (q.to[0] - q.xy[0]) * f, q.xy[1] + (q.to[1] - q.xy[1]) * f], f = 0.72, one = w.find(q => q.key === keys[1]); send('pointerdown', at(one, f)); await wait(60); send('pointerup', at(one, f)); await wait(500); const tapped = out.splice(0);
+      const a = at(w[0], f), b = at(w[w.length - 1], f), d = [b[0] - a[0], b[1] - a[1]]; send('pointerdown', [a[0] - d[0] * 0.25, a[1]]); for (let i = 1; i <= 24; ++i) { send('pointermove', [a[0] + d[0] * (i / 16 - 0.25), a[1] + d[1] * (i / 16 - 0.25)]); await wait(12); } send('pointerup', [b[0] + d[0] * 0.25, b[1]]); await wait(100); S88.call = was; return { tapped, drawn: out };
+    }, [kind, strings]);
+    assert.deepEqual(hits.tapped.map(q => q.slice(0, 2)), [['PLUCK', strings[1]]], kind + ': a tap ' + JSON.stringify(hits.tapped)); assert.deepEqual(hits.drawn.map(q => q[1]), strings, kind + ': drawn across ' + JSON.stringify(hits.drawn)); assert(hits.drawn.every(q => Math.abs(q[2] - 0.72) < 0.08), JSON.stringify(hits.drawn));
   }
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await page.close(); console.log('ok   ' + kind + ' ' + width);
 };
