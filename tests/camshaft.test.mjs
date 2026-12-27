@@ -27,9 +27,9 @@ ok('a lane is read and written alike, and no preset has steps that are never rea
 // ---- in the engine: the song's own place, its tempo, its loop
 const { song } = await import('../tools/turns.mjs'), SR = 48000, e = await require('../tools/spl-engine.js')(SR);
 /** a held chord through its level lane: how open it is at a time, and the sound @param {any} more of the song @param {string} level @param {number} secs @param {any} from */
-function heard(more, level, secs, from = null, len = 16, back = null) {
+function heard(more, level, secs, from = null, len = 16, back = null, again = 50) {
   const out = [1, 0].map(on => {
-    const p = starts.slice(); Object.assign(p, { 1: 100, 5: Math.round((len - 2) / 30 * 100), 6: 100, 25: 100, 26: 0, 27: 0, 41: 50 });
+    const p = starts.slice(); Object.assign(p, { 1: 100, 3: again, 5: Math.round((len - 2) / 30 * 100), 6: 100, 25: 100, 26: 0, 27: 0, 41: 50 });
     const S = song({ patterns: [{ name: 'A', len: 16, notes: Array.from({ length: 16 }, (_, k) => ({ s: k, n: 57, l: 3, v: 100 })) }], inserts: [{ type: 'CAMSHAFT', p, rows: [level, '', '', '', '', '', ''], mix: 100, on }] }, more);
     e.call('stop'); for (let i = 0; i < 300; ++i) e.process(128);
     assert.equal(e.call('setSong', JSON.stringify(S)), true); e.call('transport', { mode: 'SONG' }); if (from != null) e.call('locate', from); else e.call('locate', 0); e.call('play'); if (back) e.call('locate', back);
@@ -62,4 +62,12 @@ ok('a loop, and a start in the middle of a bar, have the steps that are written 
 { const dice = '100?50 100?50 80?30 100?70', twice = [0, 1].map(() => heard({}, dice, 2, null, 4).y); assert.deepEqual(twice[0], twice[1]);
   const late = heard({}, dice, 1, { bar: 0.5 }, 4), all = heard({}, dice, 2, null, 4); for (let k = 1; k < 7; ++k) assert(Math.abs(late.gain(k * 0.125 + 0.03) - all.gain(1 + k * 0.125 + 0.03)) < 0.03, 'dice, step ' + k); }
 ok('the dice fall the same every time, from wherever the song starts');
+
+// the song's metre reaches the engine: Dice again each bar is a bar of a waltz in a waltz (song.meter, SongGrid.bar)
+for (const [meter, bar] of [[{ num: 3, den: 4 }, 12], [{ num: 7, den: 8 }, 14], [{ num: 3, den: 4, unmetered: 1 }, 16], [null, 16]]) {
+  const { gain } = heard({ meter }, Array(16).fill('100?50').join(' '), 48 * 0.125, null, 16, null, 0), was = Array.from({ length: 47 }, (_, k) => gain((k + 0.4) * 0.125) > 0.5);
+  // (a lane of 16 steps, every one the same: only the dice tell them apart)
+  const round = n => was.every((x, k) => k < n || x === was[k - n]); assert(round(bar), JSON.stringify(meter) + ' goes round after ' + bar); for (const n of [12, 14, 16]) if (n !== bar) assert(!round(n), JSON.stringify(meter) + ', not after ' + n);
+}
+ok('a bar is a bar of the song\'s metre');
 process.exit(0);

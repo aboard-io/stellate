@@ -79,7 +79,7 @@ The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold`
 | `swingDiv` | int | 8 or 16 | 16 | swing the eighths or the sixteenths |
 | `key` | int | 0 to 11 | 0 | C is 0 |
 | `scale` | name | below | MINOR | |
-| `meter` | object | `num` 1 to 32, `den` 1, 2, 4, 8, 16 | 4/4 | how the Studio rules its grid and staff; the engine's bar is always 16 sixteenths |
+| `meter` | object | `num` 1 to 32, `den` 1, 2, 4, 8, 16 | 4/4 | how the Studio rules its grid and staff, and how long a bar is for an effect that counts bars (`SongGrid::bar`). Sections, scenes and lanes count in sixteen sixteenths whatever it is |
 | `tuning` | object | [section 40](#40-tunings) | equal | |
 | `master` | number | 0 to 100 | 85 | the main level |
 | `tracks` | list | 1 to 8 | | |

@@ -135,6 +135,9 @@ static void dice() {
     const std::string a = falls_(7, 100, 0, 128); check(a == falls_(7, 100, 0, 128), "the same dice again"); check(a != falls_(8, 100, 0, 128), "another seed, other dice");
     check(a.substr(40) == falls_(7, 100, 40, 88), "begun later, the same dice"); const long n = std::count(a.begin(), a.end(), 'x'); check(n > 45 && n < 83, "half of them", double(n));
     const std::string bar = falls_(7, 0, 0, 64); check(bar.substr(0, 16) == bar.substr(16, 16) && bar.substr(0, 16) == bar.substr(48, 16), "again each bar"); check(a.substr(0, 16) != a.substr(16, 16), "never again: another bar, other dice");
+    // a bar is the song's own: 12 sixteenths in 3/4, 14 in 7/8, and there again from the middle
+    for (double metre : { 12.0, 14.0, 20.0 }) { Slot q = s; q.set(SEED, 7).set(AGAIN, 0); const auto it = [&](double from) { Song_ song; song.at = from; song.grid.bar = metre; const Two o = run(q, flat(6000 * 60), 48000, 128, song); std::string t; for (int k = 0; k < 60; ++k) t += o.l[size_t(k * 6000 + 3000)] > 0.25f ? 'x' : '.'; return t; };
+        const std::string t = it(0); const size_t b = size_t(metre); check(t.substr(0, b) == t.substr(b, b) && t.substr(0, b) == t.substr(2 * b, b), "again each bar of its own metre", metre); check(t.substr(0, 16) != t.substr(16, 16), "and not each sixteen", metre); check(it(b)[5] == t[5], "from a later bar too", metre); }
 }
 // ---- block sizes, a pause
 static void pieces() {

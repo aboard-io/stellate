@@ -156,7 +156,7 @@ const std::shared_ptr<const Rows> START = made(); // (before the audio begins)
 struct Set { // the settings, in their units
     double grid = 1, swing = 1, amount[LANES] = {}, share = 0.6, rate = 2000;
     float levels = 8;
-    int length[LANES] = {}, rise = 1, fall = 1, slide = 1, kind = 0, tune = 0, time = 0, seed = 0; long again = 0;
+    int length[LANES] = {}, rise = 1, fall = 1, slide = 1, kind = 0, tune = 0, time = 0, seed = 0, again = 0; // (again: the bars after which the dice fall as they fell, 0 never)
     bool on[LANES] = {};
 };
 
@@ -178,7 +178,7 @@ class Camshaft final : public fxl::Fx {
     Way lane[LANES], filterIn, crushIn, depth, slow[SLOWS]; // (those that glide to where they are turned)
     isd::Filter filter; int kindNow = -1; double cutNow = -1, edgeNow = -1;
     Crush crush;
-    int base = 60; unsigned lost = 0;
+    int base = 60; unsigned lost = 0; double bar = 16; // (the song's: SongGrid)
     float echoAs[4] = {}; int echoTime = -1; double echoBpm = 0;
     float gl = 1, gr = 1, said[METERS] = {};
 
@@ -222,6 +222,7 @@ public:
         if (turned || !have || std::memcmp(last, p, sizeof last) != 0 || seen != rows) { std::copy_n(p, COUNT, last); read(p); turned = true; have = true; seen = rows; }
         static const SongGrid plain;
         const SongGrid& g = c.grid != nullptr ? *c.grid : plain;
+        if (std::fabs(g.bar - bar) > SAME) { bar = std::max(1.0, g.bar); turned = true; }
         const double inc = c.inc16, first = c.pos16 + (AHEAD * sr - g.late) * inc;
         const bool jumped = placed && std::fabs(first - due) > 4 * inc;
         due = first + n * inc;
@@ -257,7 +258,7 @@ private:
     static constexpr double ECHO_SECS = 1.6;
     void read(const float* p) {
         s.grid = sixteenths(p[GRID]); s.swing = u01(double(p[SWING])); s.seed = int(std::lround(p[SEED]));
-        constexpr int BARS[AGAINS] = { 1, 2, 4, 8, 0 }; s.again = long(std::lround(BARS[pick(p[AGAIN], AGAINS)] * 16 / s.grid));
+        constexpr int BARS[AGAINS] = { 1, 2, 4, 8, 0 }; s.again = BARS[pick(p[AGAIN], AGAINS)];
         for (int l = 0; l < LANES; ++l) {
             const float* q = p + LANE + l * EACH; s.on[l] = q[ON] >= 50; s.length[l] = length(q[LENGTH]); s.amount[l] = u01(double(q[AMOUNT]));
             used[l] = s.on[l] && rows->has(l) && (l != PITCH || bend) && (l != ECHO || echo) && (l != ROOM || room);
@@ -276,6 +277,11 @@ private:
     double bound(const SongGrid& g, long n) const { const double at = double(n) * s.grid; return onThird(s.grid) ? at : at + (g.swayed(at) - at) * s.swing; }
     static bool onThird(double x) { return std::fabs(x * 8 - std::round(x * 8)) > 1e-6; }
     long number(const SongGrid& g, double q) const { long n = long(std::floor(q / s.grid + 1e-6)); while (bound(g, n) > q + SAME) --n; return n; }
+    // the number that a step's dice are thrown for: counted from the first step of its round, which begins with a bar
+    long thrown(long n) const {
+        if (s.again <= 0) return n;
+        const double all = s.again * bar; return n - long(std::ceil(std::floor(double(n) * s.grid / all + 1e-9) * all / s.grid - 1e-6));
+    }
     // a run of steps held together: where it is in the lane, and what it is worth
     struct Held { int a, b; double much; };
     Held held(int l, long n) const {
@@ -284,7 +290,7 @@ private:
         while (h.a > 0 && row[size_t(h.a - 1)].tied) --h.a;
         while (h.b < len - 1 && row[size_t(h.b)].tied) ++h.b;
         const Step& first = row[size_t(h.a)]; const long at = n - (k - h.a);
-        h.much = falls(s.seed, l, s.again > 0 ? mod(at, s.again) : at, first.likely) ? double(first.much) : 0;
+        h.much = falls(s.seed, l, thrown(at), first.likely) ? double(first.much) : 0;
         return h;
     }
     double worth(int l, double much, const FxCtx& c) const {
