@@ -92,7 +92,7 @@ void Ruin::lash(Strings& s, int i, int one, float how, uint32_t n) {
     const auto next = [&] { x ^= x << 13; x ^= x >> 17; x ^= x << 5; return float(x >> 8) * (1.f / 16777216.f); };
     for (int j = 0; j < 4; ++j) for (Lash& a : lashes) if (a.key < 0) {
         const int to = i + int((next() - 0.5f) * 13);
-        const float at = 0.15f + 0.7f * next(), speed = (3.5f + 3 * next()) * how / (1 + 0.5f * float(j));
+        const float at = 0.15f + 0.7f * next(), speed = (3.5f + 3 * next()) * how / (1 + 0.5f * float(j)) * (to >= 0 && to < KEYS && s.k[to].open ? 0.2f : 1.f); // (what has no damper is only brushed)
         if (to >= 0 && to < KEYS && to != i) a = { to, int((0.012f + 0.05f * float(j) * (0.6f + next())) * float(s.sr)), at, 0.8f + 2 * next(), speed };
         break;
     }
@@ -147,6 +147,7 @@ void Ruin::jolt(Strings& s, float how) {
     for (int i = 0; i < KEYS; ++i) {
         auto& q = s.k[i];
         if (!left[i]) continue;
+        if (q.open) continue; // (nothing would stop them again: one high tone would hang on over nothing)
         s.wake(q); q.act = q.P;
         for (int j = 0; j < q.S; ++j) for (int n = 0; n < std::min(q.P, 24); ++n) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; if (!gone(i, j)) q.zi[j][n] += how * 0.045e-3f * (float(x >> 8) * (1.f / 8388608.f) - 1) / (float(1 + n) * (1 + 0.12f * float(n)) * (i > 50 ? 2.f : 1.f)); }
     }

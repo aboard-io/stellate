@@ -24,7 +24,7 @@ public:
     void turned(World&, float rev) override { b.works.turned(rev); }
     float turns() const override { return b.works.shaft.rev; }
     void drive(World& w, double& from, double& to) override { b.works.drive(w, from, to); }
-    void knocked(World& w, float how) override { b.works.knocked(how, w.dial(D::WAITS) > 0, 0.5f); }
+    void knocked(World& w, float how) override { b.works.jarred(w, how, w.dial(D::LOOSE) * 0.01f); b.works.knocked(how, w.dial(D::WAITS) > 0, 0.5f); }
     void step(World& w) override {
         iron.step(w);
         b.along += (along(b.works.strokes, w.dial(D::STEP)) - b.along) * std::min(1.f, w.dt * std::max(4.f, b.works.whole > 0 ? 14 / b.works.whole : 0.f)); // (it is there before the axe is let go)
@@ -38,6 +38,7 @@ public:
             w.blow(o);
             iron.click(w, 0.5f, 0.35f, at);
         });
+        b.works.runsDown(w, [&](float how) { iron.click(w, 0.12f * how, 0.8f); });
     }
     void play(World& w, const Sound&, Sound& out, int n) override { iron.play(w, out, n, w.dial(D::NOISE) * 0.01f); }
     bool quiet() const override { return b.works.still() && iron.quiet(); }

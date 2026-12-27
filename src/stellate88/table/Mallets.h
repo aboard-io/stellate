@@ -38,9 +38,17 @@ public:
     void turned(World&, float rev) override { b.works.turned(rev); }
     float turns() const override { return b.works.shaft.rev; }
     void drive(World& w, double& from, double& to) override { b.works.drive(w, from, to); }
+    void knocked(World& w, float how) override { b.works.jarred(w, how, w.dial(D::WORN) * 0.01f); }
     void step(World& w) override {
         iron.step(w);
         b.works.shaft.step(w);
+        const World::Rim real = w.rim[w.self];
+        w.rim[w.self] = b.works.slips(w); b.works.shaft.at = w.rim[w.self].to;
+        strikes(w);
+        w.rim[w.self] = real;
+        b.works.runsDown(w, [&](float how) { iron.click(w, 0.10f * how, 0.8f); });
+    }
+    void strikes(World& w) {
         const float dt = float(w.span / w.sr);
         for (float& v : b.swing) { v *= 1 - std::min(1.f, dt * 7); World::settle(v); }
         const int n = many(w);
@@ -75,7 +83,7 @@ public:
         });
     }
     void play(World& w, const Sound&, Sound& out, int n) override { iron.play(w, out, n, w.dial(D::NOISE) * 0.01f); }
-    bool quiet() const override { return b.works.shaft.still() && iron.quiet(); }
+    bool quiet() const override { return b.works.still() && iron.quiet(); }
     // how much lower than the highest of them one lands, in three bits: cm (look.js has them too)
     static constexpr float LOWER[8] = { 0, 0.5f, 1, 1.75f, 3, 5, 9, 16 };
     // the rim, and how fast; how high the highest of what they hit stands; then for each mallet, in one number: how far it is still down 0..63, and where it

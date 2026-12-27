@@ -58,6 +58,7 @@ struct RollOfPaper {
     uint32_t open[4];
     float rate, turned;                              // how fast it goes, 1 with the song; how much has gone by since the last click
     uint8_t loose, pumps;                            // its end is off; the bellows are full
+    float owed, slip;                                // sixteenths: what a blow has still to take off it, and what it has lost to blows and not yet caught up
 
     void start(const World& w) { std::memset(static_cast<void*>(this), 0, sizeof *this); rate = 1; at = place(w, w.pos16); }
     static double place(const World& w, double pos) {
@@ -66,6 +67,8 @@ struct RollOfPaper {
         if (r.again && r.length > 0) { p = std::fmod(p, double(r.length)); if (p < 0) p += double(r.length); }
         return p;
     }
+    // a blow on the piano, or a corner of it coming down: the paper slips on its spool, and the pump sags for a moment
+    void jolted(float by) { owed = std::min(1.5f, owed + by); }
     bool holds(int key) const { return key >= 0 && key < 128 && (open[key >> 5] >> (key & 31) & 1); }
 
     // hand: how fast it is pushed, 1 left alone. f(key, how hard): a hole has just come over its pipe. g(how): a click, or a slap
@@ -76,7 +79,14 @@ struct RollOfPaper {
             const double d = w.inc16 * w.span;
             const bool rests = std::fabs(hand - 1) < 0.004f;
             double go = rests ? (w.running ? 1 : 0) : double(hand);
-            if (rests && w.running && catches && off != 0) { const double most = std::min(std::fabs(off) / std::max(1e-12, d), 1.); go += off < 0 ? most : -most; }
+            if (rests && w.running && catches && std::fabs(off + double(slip)) > 1e-7) { const double by = off + double(slip), most = std::min(std::fabs(by) / std::max(1e-12, d), 1.); go += by < 0 ? most : -most; }
+            if (w.running && d > 0 && (owed > 0 || slip > 0)) { // (how fast it goes sags with it. It gets that back by going a little faster for a while)
+                const float lost = std::min({ owed * std::min(1.f, w.dt * 8), float(d) * 0.85f, std::max(0.f, 1.5f - slip) });
+                owed = owed < 1e-3f || slip >= 1.5f ? 0 : owed - lost;
+                const float got = catches && lost < float(d) * 0.05f ? std::min(slip, float(d) * 0.12f) : 0.f;
+                slip = std::max(0.f, slip + lost - got);
+                go += double(got - lost) / d;
+            }
             off += (go - 1) * d;
             if (rests && std::fabs(off) < 1e-9) off = 0;
             rate = float(go);

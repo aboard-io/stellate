@@ -26,7 +26,7 @@ public:
     // how far up it is wound, so many seconds after it lay, of so many between two; and how far it is when it is let go
     static float wound(float since, float whole, float fall) { return std::clamp((since - 0.25f) / std::max(0.2f, 0.8f * whole - fall - 0.25f), 0.f, 1.f); }
     static float most(float whole, float fall) { return whole > 0 ? wound(whole - fall, whole, fall) : 1; }
-    void knocked(World& w, float how) override { b.works.knocked(how, w.dial(D::WAITS) > 0, falls(w.dial(D::HIGH))); }
+    void knocked(World& w, float how) override { b.works.jarred(w, how, w.dial(D::LOOSE) * 0.01f); b.works.knocked(how, w.dial(D::WAITS) > 0, falls(w.dial(D::HIGH))); }
     void step(World& w) override {
         iron.step(w);
         const float high = w.dial(D::HIGH);
@@ -42,6 +42,7 @@ public:
             b.up = 0;
             iron.click(w, 0.9f, 0.05f, at); iron.click(w, 0.4f, 0.6f, at);
         });
+        b.works.runsDown(w, [&](float how) { iron.click(w, 0.12f * how, 0.8f); });
         // wound up again, from when it lay until it is let go
         const float fall = falls(high), left = b.works.left, whole = b.works.whole;
         if (waits) { if (b.works.sprung <= 0) b.up = std::min(1.f, b.up + w.dt / 1.4f); }
