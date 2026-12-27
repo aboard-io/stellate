@@ -22,7 +22,7 @@ class PreparedPiano : public Thing {
 
     // ---- the lid: how much is heard, how much of what is over 1.8 kHz, how much comes back off it and how late, and the air shut in under it
     struct Lid { float level, high, back, ms, shut; };
-    static constexpr Lid LID[4] = { { 0.5f, 0.2f, 0, 0.6f, 1 }, { 0.86f, 0.74f, 0.20f, 1.1f, 0.25f }, { 1, 1, 0.17f, 2.1f, 0 }, { 0.93f, 0.88f, 0, 2.1f, 0 } };
+    static constexpr Lid LID[4] = { { 0.62f, 0.16f, 0, 0.6f, 1 }, { 0.86f, 0.74f, 0.20f, 1.1f, 0.25f }, { 1, 1, 0.17f, 2.1f, 0 }, { 0.93f, 0.88f, 0, 2.1f, 0 } };
     static constexpr int BACK = 1024;                // (samples: 2.1 ms and room to spare, at 192 kHz)
     Lid now = LID[2];
     float off[2][BACK] = {}, low[2] = {}, box[2][2] = {}, split = 0.2f, boxA = 0, boxB = 0, boxIn = 0, wait = 100;
@@ -31,7 +31,7 @@ class PreparedPiano : public Thing {
 
     // ---- the plate: iron, struck
     static constexpr int IRON = 8;
-    float iY1[IRON] = {}, iY2[IRON] = {}, iA1[IRON] = {}, iA2[IRON] = {}, iB[IRON] = {}, iX = 0, rate = 48000;
+    float iY1[IRON] = {}, iY2[IRON] = {}, iA1[IRON] = {}, iA2[IRON] = {}, iB[IRON] = {}, iX[IRON] = {}, rate = 48000;
     int rings = 0;                                   // samples until it is still
 
     static constexpr float OVER = 89.2f, SHUT = 102.2f;
@@ -90,6 +90,13 @@ public:
         return { rim ? PLATE : SOUNDBOARD };
     }
 
+    // the lid's upper side over a place on the piano, open on its short or its long prop; or under everything, where it is not
+    static float roof(float x, float y, int lid) {
+        const float lean = lid == 1 ? 0.227f : lid == 2 ? 0.628f : 0, out = y + 78.4f;
+        if (lean == 0 || x < -86 || x > 137 || out < 0 || out > (bend(x) + 78.4f) * std::cos(lean)) return -1;
+        return 101.5f + out * std::tan(lean);
+    }
+
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void provision(double sr) override {
@@ -107,7 +114,7 @@ public:
     void reset() override {
         s.reset();
         std::fill(&off[0][0], &off[0][0] + 2 * BACK, 0.f);
-        low[0] = low[1] = iX = 0; box[0][0] = box[0][1] = box[1][0] = box[1][1] = 0;
+        low[0] = low[1] = 0; std::fill(iX, iX + IRON, 0.f); box[0][0] = box[0][1] = box[1][0] = box[1][1] = 0;
         std::fill(iY1, iY1 + IRON, 0.f); std::fill(iY2, iY2 + IRON, 0.f); rings = 0;
         for (int& f : fingers) f = -1;
         fresh = true;
@@ -129,6 +136,14 @@ public:
         s.action(std::clamp(w.dial(D::HAMMER) * 0.01f - 0.4f * b.wet, 0.f, 1.f), foot[0]);
         const uint32_t none[4] = {};
         s.keys(mine ? w.down : none, foot[2], foot[1] > 0.5f);
+        for (Loose& q : w.loose) if (q.on && q.v.z < 0) { // (open, it is a roof that leans)
+            const Vec l = p.local(q.at);
+            const float up = roof(l.x, l.y, lid(w));
+            if (up < 0 || q.at.z > up + q.r || q.at.z < up - 5) continue;
+            q.at.z = up + q.r;
+            if (q.v.z < -25 && !w.silent) hit({ TOPLID }, q.grams, -q.v.z, 0.3f);
+            q.v.z *= -0.5f * q.bounce;
+        }
         if (lid(w) == 0) { // (shut, it is a table: what falls stays on it, and its strings are out of reach)
             for (int& f : fingers) if (f >= 0) { s.finger(int(&f - fingers), f, 0.5f, 0); f = -1; }
             for (Loose& q : w.loose) if (q.on && q.v.z < 0 && q.at.z < SHUT + q.r && q.at.z > SHUT - 6) {
@@ -164,8 +179,10 @@ public:
             const auto under = [&](int i) { return LOW + i == at_.key || std::fabs(PIANO_SCALE[i].key - y) < wide * 0.5f; };
             int many = 0, n = 0;
             for (int i = 0; i < KEYS; ++i) many += under(i);
-            const float touch = std::clamp(0.15f + 0.85f * s88m::pow(std::min(1.f, 0.5e-7f * grams * speed * speed / 0.12f / float(std::max(1, many))), 0.4f), 0.05f, 1.f); // (they share it)
-            for (int i = 0; i < KEYS && n < 24; ++i) if (under(i)) { s.strike(LOW + i, touch); ++n; }
+            const float joules = 0.5e-7f * grams * speed * speed / float(std::max(1, many)); // (they share it)
+            if (joules < 0.004f) { s.shake(0.05f); break; } // (too little to move a key: it clicks on it)
+            const float touch = std::clamp(0.12f + 0.88f * s88m::pow(std::min(1.f, joules / 0.12f), 0.4f), 0.05f, 1.f);
+            for (int i = 0; i < KEYS && n < 24; ++i) if (under(i)) { s.strike(LOW + i, touch, std::clamp(0.06f + 0.08f * push, 0.06f, 0.4f)); ++n; }
             if (how > 0.1f) s.thump(push * 0.15f);
             break;
         }
@@ -176,14 +193,15 @@ public:
             for (int i = from; i < to && n < 14; ++i) { // (each string that it covers takes its share)
                 const PianoLine& q = PIANO_SCALE[i];
                 const float a = (x - q.x0) / (q.x1 - q.x0), d = std::fabs(q.y0 + (q.y1 - q.y0) * a - y);
-                if (a > 0.02f && a < 0.98f && (LOW + i == at_.key || d < wide * 0.5f)) { s.drop(LOW + i, a, std::min(grams, 400.f) / std::max(1.f, wide / 1.4f), speed * 0.01f, sharp, wide * 0.005f); ++n; }
+                if (a > 0.02f && a < 0.98f && (LOW + i == at_.key || d < wide * 0.5f)) { s.drop(LOW + i, a, std::min(grams / std::max(1.f, wide / 1.4f), 400.f), speed * 0.01f, sharp, wide * 0.005f); ++n; }
             }
             if (how > 0.15f) s.thump(push * 0.1f);
             break;
         }
         case SOUNDBOARD: s.thump(push); break;
         case PLATE: case PINS:
-            iX += std::min(push, 6.f) * (0.25f + 1.2f * sharp); rings = int(rate * 1.6f); s.thump(push * 0.4f, true); break;
+            for (int i = 0; i < IRON; ++i) { const float soft = (1 - std::min(1.f, sharp)) * float(i * i) * 0.12f; iX[i] += std::min(push, 6.f) * (0.25f + 1.2f * sharp) / (1 + soft); } // (what is soft does not wake the high ones)
+            rings = int(rate * 1.6f); s.thump(push * 0.4f, true); break;
         case CASE: case LEGS: s.shake(std::min(1.f, how * 1.2f)); s.thump(push * 0.12f); break;
         case TOPLID: s.shake(std::min(1.f, how)); s.thump(push * 0.35f); break;
         default: break;
@@ -203,8 +221,12 @@ public:
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) return true; // (its pins hold)
         const Vec p = w.me().local(q.at);
-        const bool along = std::fabs(q.way.z) < 0.7f;
-        const Place at_ = along ? Place { p.z < 60 ? LEGS : CASE } : part({ p.x, p.y, 90 }, lid(w));
+        if (!inside(p.x, p.y, -3)) return false;
+        const int now_ = lid(w);
+        // (level, it meets the wall that it comes to. From above, whatever is there: an open lid first)
+        const bool wall = std::fabs(q.way.z) < 0.45f && (p.z < 68 || !inside(p.x, p.y, 8));
+        const float up = roof(p.x, p.y, now_);
+        const Place at_ = wall ? Place { p.z < 60 ? LEGS : CASE } : up > 0 && p.z > up - 4 ? Place { TOPLID } : part({ p.x, p.y, std::max(p.z, 61.f) }, now_);
         if (!at_.part) return false;
         if (!w.unheard(int(q.when))) hit(at_, q.grams, q.speed, q.with >= BRASS ? std::max(0.5f, q.sharp) : q.with == WOOD ? 0.4f : 0.1f, q.wide, p.y);
         return true;
@@ -228,8 +250,7 @@ public:
             rings -= n;
             for (int i = 0; i < n; ++i) {
                 float y = 0;
-                for (int j = 0; j < IRON; ++j) { const float v = iA1[j] * iY1[j] + iA2[j] * iY2[j] + iB[j] * iX; iY2[j] = iY1[j]; iY1[j] = v; y += v; }
-                iX = 0;
+                for (int j = 0; j < IRON; ++j) { const float v = iA1[j] * iY1[j] + iA2[j] * iY2[j] + iB[j] * iX[j]; iX[j] = 0; iY2[j] = iY1[j]; iY1[j] = v; y += v; }
                 l[i] += y * 0.16f; r[i] += y * 0.16f;
             }
             if (rings <= 0) { std::fill(iY1, iY1 + IRON, 0.f); std::fill(iY2, iY2 + IRON, 0.f); }
@@ -247,7 +268,7 @@ public:
                 float* o = c ? r : l;
                 low[c] += (o[i] - low[c]) * split; World::settle(low[c]);
                 const float x = low[c] + (o[i] - low[c]) * hi;
-                off[c][at] = x;
+                off[c][at] = x - low[c]; // (a long wave goes round it)
                 // (off the lid's underside: more of it to the side that it opens to)
                 const float y = bk < 1e-4f ? 0.f : off[c][(at - whole + BACK) & (BACK - 1)] * (1 - part_) + off[c][(at - whole - 1 + BACK) & (BACK - 1)] * part_;
                 const float air = sh < 1e-4f && std::fabs(box[c][0]) < 1e-9f ? 0.f : boxA * box[c][0] + boxB * box[c][1] + boxIn * low[c] * sh;

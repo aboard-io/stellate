@@ -58,7 +58,7 @@ function make(o) {
     begin(ev, xy, others) {
       if (ev.button || ev.altKey || others) return false; const hit = meant(xy, ev.pointerType === 'touch'), all = [...hands.values()]; if (!hit && !all.length) return false;
       // (a second finger: a chord close by; but on the case, or from far off, the two of them pinch)
-      if (all.length === 1) { const a = all[0], young = performance.now() - a.t0 < 260 && !a.moved; if (a.is === 'pan' || (a.far && young) || (a.is === 'string' && young && !(hit && hit.q.is === 'key'))) { drop(a); a.is = 'pinch'; const g = { is: 'pinch', slot: a.slot, from: xy, at: xy, t0: 0, id: a.id }; hands.set(ev.pointerId, g); pinch = [a, g]; o.hush(); return true; } }
+      if (all.length === 1) { const a = all[0], young = performance.now() - a.t0 < 260 && !a.moved; if (a.is === 'pan' || (a.far && young) || (a.is === 'string' && young && !near(a.slot, 'string') && !(hit && hit.q.is === 'key'))) { drop(a); a.is = 'pinch'; const g = { is: 'pinch', slot: a.slot, from: xy, at: xy, t0: 0, id: a.id }; hands.set(ev.pointerId, g); pinch = [a, g]; o.hush(); return true; } }
       if (win && xy[1] < win) { const g = { is: 'pan', slot: bar.slot, from: xy, at: xy, last: xy, looks: true, t0: performance.now(), id: 'pn' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); return true; }
       if (!hit) return false; const { t, q } = hit, what = q.is === 'lies' || q.is === 'tray' ? 'string' : q.is, plays = q.is === 'key' || q.is === 'string' || q.is === 'pedal', far = plays && !near(t.slot, what);
       if (q.is === 'wood' && !near(t.slot, 'key') && !near(t.slot, 'string')) return false; // (from far off, the case is what it is moved by)

@@ -41,7 +41,7 @@ public:
     // what lies on it. What stays where it was goes on moving
     void lay(const Laid* list, int n);
 
-    void strike(int key, float speed);         // 0..1, how hard a key is played
+    void strike(int key, float speed, float stays = 0); // 0..1, how hard a key is played. stays: something hit it, and it is down for so many seconds
     // which keys are held (a bit each, by note), how far the pedal is down, and whether the middle one is: it keeps up the dampers that were up as it went down
     void keys(const uint32_t* down, float pedal, bool keeps = false);
     // a hammer that is not the piano's: a ball of so many grams falling at so many metres a second
@@ -89,6 +89,7 @@ private:
         float damp = 1, dampStep = 0;          // how firmly the felt sits
         int ports = 0;                         // how many things touch it
         bool on = false, held = false, caught = false, open = false, blow = false; // open: it has no damper
+        int stays = 0;                         // samples that a blow holds the key down
         int after = 0;                         // samples until the felt lands
         float ref = 0;                         // how much moves after a middling blow
         double mf = 1;
@@ -115,6 +116,7 @@ private:
     void press(String& q, int s, const float* phi, float F);
     float place(const String& q, int s, const float* phi) const;
     void port(Part& p, int key, int s, float at, float wide, float arm);
+    void firm(Part& p);                        // the same for where its places are now, and it goes on moving
     void ready(Part& p);                       // its answer to the strings, worked out beforehand
     void leans(int key);                       // what lies on a key stills its sideways swing too
     void solve(Part& p);

@@ -20,7 +20,7 @@ ${look.STRINGS.map(s => `    { ${[s.x0, s.z0, s.x1, s.z1, look.keyAt(s.k)].map(f
 constexpr float PIANO_BEND[29] = { ${Array.from({ length: 29 }, (_, i) => f(look.bend(-115 + i * 9))).join(', ')} };
 // the three bars of the plate that stand up between the strings
 constexpr PianoLine PIANO_BARS[3] = {
-${look.BARS.map(b => `    { ${[b.line[0][0], b.line[0][1], b.line[12][0], b.line[12][1], 0].map(f).join(', ')} },`).join('\n')}
+${look.BARS.map(b => `    { ${[b.line[0][0], b.line[0][1], b.line.at(-1)[0], b.line.at(-1)[1], 0].map(f).join(', ')} },`).join('\n')}
 };
 } // namespace tabletop
 } // namespace s88

@@ -143,7 +143,7 @@ void Strings::reset() {
     if (mem.empty()) return;
     for (String& q : k) {
         for (int g = 0; g < GROUPS; ++g) { std::fill_n(q.zr[g], q.P, 0.f); std::fill_n(q.zi[g], q.P, 0.f); }
-        q.on = q.held = q.caught = false; q.act = q.P; q.damp = q.open ? 0.f : 1.f; q.dampStep = 0; q.after = 0; q.bloomNow = 0; q.f = q.see = 0;
+        q.on = q.held = q.caught = false; q.act = q.P; q.damp = q.open ? 0.f : 1.f; q.dampStep = 0; q.after = q.stays = 0; q.bloomNow = 0; q.f = q.see = 0;
         q.hx1 = q.hx2 = q.hy1 = q.hy2 = q.px1 = q.px2 = q.py1 = q.py2 = 0;
         turns(q);
     }
@@ -240,12 +240,12 @@ void Strings::press(String& q, int s, const float* phi, float F) {
 }
 
 // ---------------------------------------------------------------------------------------------------- a hammer
-void Strings::strike(int key, float vel) {
+void Strings::strike(int key, float vel, float stays) {
     if (key < LOW || key >= LOW + KEYS || mem.empty()) return;
     String& q = k[key - LOW];
     const piano::Key& d = q.o.key;
     wake(q); q.act = q.P;
-    q.held = true; q.blow = !q.blow; q.dampStep = 0; q.after = 0;
+    q.held = true; q.blow = !q.blow; q.dampStep = 0; q.after = 0; q.stays = int(stays * sr);
     if (q.damp > 0) { q.damp = 0; turns(q); }
     Hammer* a = nullptr;
     for (Hammer& e : ham) if (e.key == key - LOW && !e.own) a = &e;
@@ -257,9 +257,9 @@ void Strings::strike(int key, float vel) {
     a->K = d.K * s88m::pow(1e-3, d.p) * s88m::pow(10.0, (felt - 0.5) * 1.2) / s88m::pow(1e-3, a->p);
     a->v = piano::touchSpeed(vel, d.key, 50);
     double y = 0;
-    // (the action moved over to the right: the hammer leaves the left one of three strings, half leaves that of two, and what felt meets the others is softer)
+    // (the action moved over to the right: the hammer leaves the left one of three strings, nearly leaves that of two, and what felt meets the others is softer)
     double all_ = 0;
-    for (int s = 0; s < q.S; ++s) all_ += a->hit[s] = q.o.hit[s] * (s || q.S < 2 ? 1 : q.S < 3 ? 1 - 0.5 * shift : 1 - shift);
+    for (int s = 0; s < q.S; ++s) all_ += a->hit[s] = q.o.hit[s] * (s || q.S < 2 ? 1 : q.S < 3 ? 1 - 0.85 * shift : 1 - shift);
     for (int s = 0; s < q.S; ++s) a->hit[s] /= all_;
     a->K *= 1 - 0.4 * shift; a->mu += 0.05 * shift;
     for (int s = 0; s < q.S; ++s) y += a->hit[s] * place(q, s, q.hit);
@@ -356,6 +356,9 @@ void Strings::settle(Part& p) {
 }
 void Strings::ready(Part& p) {
     settle(p);
+    firm(p);
+}
+void Strings::firm(Part& p) {
     if (!p.both) return;
     // (I + C D) F = ..., C how far apart a newton at one place puts string and body at another, D the springs at mid step
     const int n = p.n;
@@ -420,6 +423,7 @@ void Strings::put(const Laid& o, int object) {
             for (int e = half > 0 ? -1 : 0; e < 2; e += 2) for (int s = 0; s < S; ++s)
                 port(*p, key, s, std::clamp(along + float(e) * half / float(k[key].o.key.L), 0.01f, 0.99f), w, (float(s) - float(S - 1) / 2) * a);
         }
+        if (S < 2 && (o.what == BOLT || o.what == SCREW)) p->both = false; // (nothing to wedge it against: it only lies there)
         ready(*p);
     }
 }
@@ -558,7 +562,7 @@ void Strings::finger(int which, int key, float at, float press_) {
         p->object = -2 - which; p->what = FINGER; p->both = true; p->x = f.at;
         p->kg = made.kg; p->turn = made.turn; p->k = made.k * (0.15 + 3 * f.want); p->r = made.r * (0.15 + 1.2 * f.want); p->ground = made.ground * (0.3 + f.want);
         f.key = key - LOW; f.part = int(p - part);
-        for (int s = 0; s < k[f.key].S; ++s) port(*p, f.key, s, f.at, float(made.wide), float((s - 1) * APART[f.key >= 41 - LOW]));
+        for (int s = 0; s < k[f.key].S; ++s) port(*p, f.key, s, f.at, float(made.wide), float((s - (k[f.key].S - 1) * 0.5) * APART[f.key >= 41 - LOW]));
         ready(*p); leans(f.key);
         for (int j = 0; j < p->n; ++j) { Port& a = ports[p->first + j]; a.y = place(k[f.key], a.s, a.phi); a.was = 0; } // (it comes down where the string is)
         if (p->n) { double y = 0; for (int j = 0; j < p->n; ++j) y += ports[p->first + j].y / p->n; p->y = y; for (int j = 0; j < p->n; ++j) ports[p->first + j].was = float(ports[p->first + j].y - y); }
@@ -585,7 +589,8 @@ void Strings::control() {
     for (int i = 0; i < KEYS; ++i) {
         String& q = k[i];
         const int note = LOW + i;
-        const bool now = held[note >> 5] >> (note & 31) & 1;
+        if (q.stays > 0) q.stays -= 16;
+        const bool now = (held[note >> 5] >> (note & 31) & 1) || q.stays > 0;
         if (q.held && !now) { // let go: the key comes back up, and the felt lands
             q.after = int(q.o.key.damperMs * 1e-3 * sr);
             ring = std::max(ring, 0.3);
@@ -617,6 +622,7 @@ void Strings::control() {
                 const float y = place(q, a.s, a.phi);
                 a.was += y - a.y; a.y = y; // (the string under it is another piece of string)
             }
+            firm(p);
         }
         f.v = float((f.at - was) * k[f.key].o.key.L / (16 * h));
     }
@@ -669,13 +675,13 @@ void Strings::shake(float how) {
 
 void Strings::thump(float push, bool iron) {
     if (mem.empty() || !(push > 0)) return;
-    push = std::min(push, 12.f);
+    push = float(36 * s88m::pow(std::min(push, 12.f) / 9., 0.7)); // (a kilogram and a half at six metres a second on the board is as loud as a hard chord; what is light is short and heard more than its weight)
     const auto& mid = k[60 - LOW].o;
-    if (!iron) gX += float(push * 26 * mid.board * mid.gain) * float(sr / 48000);
-    for (int j = 0; j < CASE; ++j) cIn[j] += push * (iron ? 0.02f : 0.12f) * float(mid.release[j]);
+    if (!iron) gX += float(push * 900 * mid.board * mid.gain) * float(sr / 48000);
+    for (int j = 0; j < CASE; ++j) cIn[j] += push * (iron ? 0.6f : 4.f) * float(mid.release[j]);
     // (over a millisecond, or a quarter of that from iron: which partials of the strings it wakes)
     pushFall = float(s88m::exp(-1 / ((iron ? 0.00025 : 0.001) * sr)));
-    pushed += push * (iron ? 9 : 7);
+    pushed += push * (iron ? 4 : 5);
     heard = std::max(heard, 0.1f);
     ring = std::max(ring, 1.5);
 }
