@@ -6,7 +6,7 @@
     "shapes": "Nearly three metres of tube, whatever is in it, and whatever stands at its end",
     "stands": "In the air, or in water: the bell's own metal rings in either"
   },
-  "near": { "at": [3, 129, 5], "wide": 60, "high": 50, "from": -14, "down": 9, "phone": { "wide": 46 } },
+  "near": { "at": [3, 129, 5], "wide": 60, "high": 50, "from": -14, "down": 9, "phone": { "at": [4, 131, 5], "wide": 53 } },
   "sounds": { "at": [7, 115, 0], "r": 10.8, "way": [0, -1, 0], "wide": 45 },
   "play": {
     "how": "Hold a low note and raise the water. When it closes the bell the note breaks. Blow harder and it comes back, in bubbles.",

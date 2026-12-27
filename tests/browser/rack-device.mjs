@@ -13,7 +13,7 @@ try {
     const n = (await p.evaluate(() => window.S88.song.tracks.length));
     // a click on the shelf: the chosen track plays recordings, so it comes on one of its own
     await p.evaluate(() => { window.S88Surface.page.g.U.t = 8; window.S88Surface.finder.open('racks'); });
-    await p.locator('.finder .row:visible', { hasText: /^Juno-60$/ }).first().click(); await until(() => window.S88RackPresets?.of(window.S88.song, window.S88Surface.page.g.U.t)?.of === 'sb-juno60'); assert.equal((await now()).n, n + 1);
+    await p.locator('.finder .row:visible', { hasText: /^6 Voice \+ Chorus$/ }).first().click(); await until(() => window.S88RackPresets?.of(window.S88.song, window.S88Surface.page.g.U.t)?.of === 'sb-juno60'); assert.equal((await now()).n, n + 1);
     if (phone) { await p.evaluate(() => { window.S88Surface.finder.close(); const g = window.S88Surface.page.g; g.U.tab = 'sound'; g.U.shut = false; g.paint(); }); }
     await p.locator('.rp-face [data-sb-slider=cutoff]').waitFor(); assert.equal(await p.locator('.rp-card .rg').count(), 8);
     assert.ok(await p.evaluate(() => { const f = document.querySelector('.rp-panel').getBoundingClientRect(), c = document.querySelector('.rp-panel .rk-case').getBoundingClientRect(); return c.width <= f.width + 2 && c.height <= f.height + 2 && c.width > 200; }), 'the panel is whole');
@@ -26,7 +26,7 @@ try {
       await p.locator('[data-k="preset.save"]').click(); await p.keyboard.type('Test dusk'); await p.keyboard.press('Enter'); await until(() => window.S88RackPresets.of(window.S88.song, window.S88Surface.page.g.U.t).name === 'Test dusk');
       await p.locator('.finder .row.under', { hasText: 'Test dusk' }).waitFor();
       await p.locator('.rp-face [data-sb-slider=res]').click({ button: 'right' }); await pick('LFO *1'); await until(() => window.S88.song.tracks[window.S88Surface.page.g.U.t].patch.mod.some(m => m && m.amt)); await p.evaluate(() => window.S88Doc.undo()); assert.equal((await now()).mod, 0);
-      await p.locator('[data-k="preset"]').click(); await pick('^Factory'); await until(() => window.S88RackPresets.of(window.S88.song, window.S88Surface.page.g.U.t).name === 'Juno-60');
+      await p.locator('[data-k="preset"]').click(); await pick('^Factory'); await until(() => window.S88RackPresets.of(window.S88.song, window.S88Surface.page.g.U.t).name === '6 Voice + Chorus');
       await p.locator('[data-k="preset.big"]').click(); await p.locator('[data-k=opencase]').click(); await p.locator('.r-face .has-case').waitFor(); assert.ok((await now()).cased);
       // a module beside it, from the drawer
       const nodes = () => p.evaluate(() => window.S88.song.micro.reduce((a, m) => a + (m?.graph?.nodes.length || 0), 0)), had = await nodes(); await p.locator('.r-face').getByRole('button', { name: 'Modules', exact: true }).click(); await p.locator('.r-face .rc-list button').first().waitFor(); if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/modules.png' }); await p.locator('.r-face .rc-list button').nth(1).click(); await p.waitForFunction(n => window.S88.song.micro.reduce((a, m) => a + (m?.graph?.nodes.length || 0), 0) > n, had); if (process.env.SHOTS) { await p.waitForTimeout(800); await p.screenshot({ path: process.env.SHOTS + '/added.png' }); } await p.evaluate(() => window.S88Doc.undo()); assert.equal(await nodes(), had); await p.evaluate(() => window.S88Doc.undo()); await until(() => !window.S88.song.micro.some(m => m?.graph?.case));

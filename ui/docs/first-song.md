@@ -12,7 +12,7 @@ To open the lesson:
 
 1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Learn**.
-3. Click **Lessons**.
+3. Click **Start here**.
 4. Click **Write my first song**.
 5. Click **Start**.
    The four styles appear.

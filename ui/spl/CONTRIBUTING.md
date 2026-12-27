@@ -22,6 +22,12 @@ Copy a file close to your idea, change it, and run two commands. No package is n
 | [voices](voices), [instruments](instruments), [racks](racks) | Waves, instruments made of parts, modular synths |
 | [presets](presets) | The factory's sounds, kits, effect settings and grooves |
 | [genres](genres) | [What the composer knows of each genre](../../docs/GENRES.md) |
+| [rooms](rooms) | [What stands ready in the rooms](../../docs/SPL-CONTENT.md): presets of the sequencers, plates, drones, tunings |
+| [stoats](stoats) | [The drum patterns of STOATS](../../docs/STOATS.md), a file to a family |
+| [band](band) | [What the band knows of each style](../../docs/SPL-CONTENT.md): words to sing, chord progressions, fills, drummers, rooms and mixes |
+| [film](film) | [Wipes, transitions, backdrops and Loss Studio panels](#data-beside-the-scripts) |
+| [starts](starts) | [What stands ready to begin from](../../docs/SPL-CONTENT.md): chips, envelopes, picture sources, the sounds of a one-line song, skies |
+| [styles](styles) | [The ways a genre's players know by name](../../docs/SPL-CONTENT.md) |
 | [theory](theory) | [Rhythms, scales and tunings of the world](../../docs/THEORY-PLAN.md), a folder for each place |
 | [pictures](pictures), [clip-mangles](clip-mangles) | [Scenes, and changes to a clip](../docs/spl-pictures.md) |
 | [studios](studios) | [Phone studios, rooms and desks](studios/README.md) |
@@ -141,14 +147,15 @@ A **tutorial** is a card beside the Studio that checks the open song as the play
 
 ## Data beside the scripts
 
-Some things are lists of values, not scripts, and are kept as JSON. `npm run spl:index` reads them too.
+The film side's lists of values are scripts in [film](film), a script to a kind. `node tools/content.mjs` makes the JSON that the page and
+the engine's builder read from them, in `ui/wipes`, `ui/transitions`, `ui/backdrops` and `ui/loss`. `npm run spl:index` does both.
 
-| Folder | One file is | To add one |
+| Script | One entry is | To add one |
 | --- | --- | --- |
-| [ui/wipes](../wipes) | A family of wipes: a graph, and lists of `variants` for its numbers | The number that starts the filename is its first slot. All 372 slots are taken, so a new wipe goes in [pictures](../docs/spl-pictures.md) |
-| [ui/transitions](../transitions) | [A lead into a section](../docs/spl-blocks.md) | Take the next free `slot`, then rebuild the engine with `sh wasm/build.sh` |
-| [ui/backdrops](../backdrops) | A moving picture's settings: `gen`, `speed` and up to eight `knobs` from 0 to 255 | Give it a name of 24 letters at most, an icon and an `about` |
-| [ui/loss](../loss) | One loop machine's controls | The controls belong to the engine. Change words and order only |
+| [wipes-classic](film/wipes-classic.spl), [wipes-shapes](film/wipes-shapes.spl), [wipes-patterns](film/wipes-patterns.spl) | A family of wipes: a graph, and lists of `variants` for its numbers | `slot` is its first slot. All 372 slots are taken, so a new wipe goes in [pictures](../docs/spl-pictures.md) |
+| [transitions](film/transitions.spl) | [A lead into a section](../docs/spl-blocks.md) | Take the next free `slot`, then rebuild the engine with `sh wasm/build.sh` |
+| [backdrops](film/backdrops.spl) | A moving picture's settings: `gen`, `speed` and up to eight `knobs` from 0 to 255 | Give it a name of 24 letters at most, an icon and an `about` |
+| [loss](film/loss.spl) | One loop machine's controls | The controls belong to the engine. Change words and order only |
 
 After changing a wipe, or a palette in [palettes](libraries/palettes.spl), rebuild the video chip with `sh wasm/build_vse88.sh` and run `node tests/vse88.test.mjs`. Both builds need Emscripten. They were not run for this guide.
 

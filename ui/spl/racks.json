@@ -1059,8 +1059,8 @@
   },
   {
    "id": "model-d",
-   "title": "Model D",
-   "design": "MODEL D",
+   "title": "3 Oscillator Mono",
+   "design": "3 OSCILLATOR MONO",
    "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop.",
    "cabinet": ""
   },
@@ -1906,22 +1906,22 @@
   },
   {
    "id": "sb-additive",
-   "title": "K5",
-   "design": "K5 ADDITIVE",
+   "title": "16 Harmonic Additive",
+   "design": "16 HARMONIC ADDITIVE",
    "about": "Sixteen harmonics, each with a level of its own.",
    "cabinet": ""
   },
   {
    "id": "sb-cz101",
-   "title": "CZ-101",
-   "design": "CZ-101 PD",
+   "title": "Phase Distortion",
+   "design": "PHASE DISTORTION",
    "about": "A cosine read by a bent clock, two lines of it.",
    "cabinet": ""
   },
   {
    "id": "sb-dx7",
-   "title": "DX7",
-   "design": "DX7 6-OP",
+   "title": "6 Operator FM",
+   "design": "6 OPERATOR FM",
    "about": "Six sines in three pairs, one of each pair bending the other.",
    "cabinet": ""
   },
@@ -1934,29 +1934,29 @@
   },
   {
    "id": "sb-juno60",
-   "title": "Juno-60",
-   "design": "JUNO-60",
+   "title": "6 Voice + Chorus",
+   "design": "6 VOICE + CHORUS",
    "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus.",
    "cabinet": ""
   },
   {
    "id": "sb-mellotron",
-   "title": "Mellotron M400",
-   "design": "MELLOTRON M400",
+   "title": "Tape Keyboard",
+   "design": "TAPE KEYBOARD",
    "about": "Eight seconds of tape a key: flute, strings and choir.",
    "cabinet": ""
   },
   {
    "id": "sb-ondes",
-   "title": "Ondes Martenot",
-   "design": "ONDES MARTENOT",
+   "title": "Ring and Ribbon",
+   "design": "RING AND RIBBON",
    "about": "A ring on a wire, a key for loudness, and speakers with strings and a gong in them.",
    "cabinet": ""
   },
   {
    "id": "sb-ppg",
-   "title": "PPG Wave",
-   "design": "PPG WAVE",
+   "title": "Wavetable + Filter",
+   "design": "WAVETABLE + FILTER",
    "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter.",
    "cabinet": ""
   },
@@ -1976,8 +1976,8 @@
   },
   {
    "id": "sb-system55",
-   "title": "System 55",
-   "design": "SYSTEM 55",
+   "title": "3 Oscillator Modular",
+   "design": "3 OSCILLATOR MODULAR",
    "about": "Three oscillators, the ladder filter and a contour, stepped by the 960.",
    "cabinet": ""
   },
@@ -1991,21 +1991,21 @@
   {
    "id": "sb-tonewheel",
    "title": "Tonewheel Organ",
-   "design": "TONEWHEEL B-3",
+   "design": "TONEWHEEL ORGAN",
    "about": "Nine drawbars, percussion, key click, and a speaker that turns.",
    "cabinet": ""
   },
   {
    "id": "sb-vcs3",
-   "title": "VCS3",
-   "design": "VCS3 PINS",
+   "title": "Pin Matrix Synth",
+   "design": "PIN MATRIX SYNTH",
    "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
    "cabinet": ""
   },
   {
    "id": "sb-vector",
-   "title": "Prophet VS",
-   "design": "PROPHET VS",
+   "title": "4 Corner Vector",
+   "design": "4 CORNER VECTOR",
    "about": "Four waves at the corners of a diamond, mixed by a stick.",
    "cabinet": ""
   },
@@ -2853,7 +2853,7 @@
    "id": "vespers",
    "title": "Vespers",
    "design": "VESPERS",
-   "about": "Every key you have, bowed at once, going round and round.",
+   "about": "Every key you have, bowed at once, going round and round, and a slow vowel under it.",
    "cabinet": "vespers"
   },
   {
@@ -4949,6 +4949,7 @@
   }
  ],
  "libs": {
+  "acoustics": "acoustics.spl",
   "beat": "beat.spl",
   "birdsong": "birdsong.spl",
   "broadcast": "broadcast.spl",
@@ -4963,6 +4964,7 @@
   "dsp": "dsp.spl",
   "effects": "effects.spl",
   "euclid": "euclid.spl",
+  "films": "films.spl",
   "fm": "fm.spl",
   "games": "games.spl",
   "genre-ears": "genre-ears.spl",
@@ -5027,6 +5029,7 @@
   "pitch": "pitch.spl",
   "presets": "presets.spl",
   "pro-compose": "pro-compose.spl",
+  "production": "production.spl",
   "rhythm": "rhythm.spl",
   "river-form": "river-form.spl",
   "room": "room.spl",

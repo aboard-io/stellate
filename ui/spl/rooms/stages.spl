@@ -1,0 +1,44 @@
+# @title Stages
+# @about Ways to stand on the stage of the mixer: its room, and who stands where.
+# size: 0 a corner of a cafe, 100 a cathedral. walls: how much they give back. ear: how far off the listener is.
+# seats: [left -100 to right 100, front 0 to back 100, who sits there]. Who: drums bass keys lead voice pad audio, or a
+# word in a name. Each seat is taken once, by the first that it is for. rest: everybody else, evenly from one side to the
+# other at a depth, and so much further back in the middle (bow). drums: the drums of the kit take the seats, one by one.
+let presets = {
+  duo: {
+    name: "Duo", size: 15, walls: 35, ear: 20,
+    seats: [[-32, 20, "voice lead"], [32, 22, "keys guitar piano pad"]],
+    rest: {from: -60, to: 60, depth: 50, bow: 10},
+  },
+  quartet: {
+    name: "Quartet", size: 25, walls: 45, ear: 25,
+    seats: [[-60, 25, "lead violin"], [-22, 32, "keys pad piano"], [22, 32, "voice viola"], [60, 25, "bass cello"], [0, 60, "drums"]],
+    rest: {from: -75, to: 75, depth: 55, bow: 10},
+  },
+  orchestra: {
+    name: "Orchestra", size: 70, walls: 55, ear: 30,
+    seats: [
+      [-70, 15, "violin lead"], [-30, 18, "strings pad"], [30, 18, "viola"], [68, 15, "cello bass"],
+      [-25, 48, "flute oboe keys"], [25, 48, "clarinet bassoon"], [-55, 52, "harp piano guitar"],
+      [35, 62, "horn brass trumpet trombone"], [-10, 70, "drums timpani"], [0, 8, "voice"],
+    ],
+    rest: {from: -60, to: 60, depth: 42, bow: 15},
+  },
+  church: {
+    name: "Choir in a church", size: 95, walls: 75, ear: 30,
+    seats: [[0, 15, "voice lead"], [-75, 55, "keys organ piano"], [0, 40, "drums"]],
+    rest: {from: -70, to: 70, depth: 35, bow: 15},
+  },
+  around: {
+    name: "Drums around you", size: 20, walls: 40, ear: 0, drums: true,
+    seats: [
+      [0, 20, "kick bass"], [-22, 16, "snare clap rim"], [-70, 5, "hat hihat shaker"], [-85, 20, "crash cymbal"], [80, 18, "ride bell"],
+      [-15, 25, "high tom"], [35, 22, "mid tom perc"], [70, 5, "low floor tom"],
+    ],
+    rest: {from: -90, to: 90, depth: 22, bow: 20},
+  },
+  line: {
+    name: "Everyone in one line", size: 40, walls: 40, ear: 30,
+    seats: [], rest: {from: -90, to: 90, depth: 25, bow: 0},
+  },
+}

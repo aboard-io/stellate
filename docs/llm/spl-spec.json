@@ -291,8 +291,7 @@
         "form",
         "tape",
         "dj",
-        "dnb",
-        "cube"
+        "dnb"
       ],
       "helpers": [
         "accenton",
@@ -300,7 +299,6 @@
         "another",
         "arrange",
         "atspeed",
-        "axis_wrapped",
         "backwards",
         "because",
         "before",
@@ -308,16 +306,11 @@
         "blocks",
         "both",
         "cable",
-        "chip_ticked",
-        "chords_walked",
         "chordstep",
         "crossed",
         "crossfader",
-        "cubeshow",
-        "cubestep",
         "cued",
         "cutout",
-        "density_swept",
         "djshow",
         "djstep",
         "drifting",
@@ -344,7 +337,6 @@
         "hold",
         "knobrange",
         "level_between",
-        "lfo_bent",
         "line",
         "listen",
         "listened",
@@ -365,14 +357,11 @@
         "passage",
         "passes",
         "patched",
-        "path_drawn",
         "phasestep",
         "pitched",
         "played",
-        "point_moved",
         "progression",
         "ran",
-        "read_stepped",
         "sametempo",
         "setstep",
         "slideon",
@@ -427,6 +416,17 @@
     }
   },
   "libraries": {
+    "acoustics": {
+      "uses": [],
+      "exports": [
+        "ac_at",
+        "ac_compare",
+        "ac_explore",
+        "ac_keep",
+        "ac_range",
+        "ac_tune"
+      ]
+    },
     "beat": {
       "uses": [],
       "exports": [
@@ -702,6 +702,33 @@
         "euclid",
         "onsets",
         "picture"
+      ]
+    },
+    "films": {
+      "uses": [
+        "songs",
+        "hundred"
+      ],
+      "exports": [
+        "contact",
+        "deck",
+        "drawn_line",
+        "echo",
+        "fault",
+        "found",
+        "found_sounds",
+        "loops",
+        "mark",
+        "metal",
+        "negative",
+        "printed",
+        "pulses",
+        "score",
+        "still",
+        "strip",
+        "sweep",
+        "tape",
+        "words"
       ]
     },
     "fm": {
@@ -2024,6 +2051,17 @@
         "pro_steps"
       ]
     },
+    "production": {
+      "uses": [],
+      "exports": [
+        "pr_ab",
+        "pr_keep",
+        "pr_mono",
+        "pr_set",
+        "pr_solo",
+        "pr_with"
+      ]
+    },
     "rhythm": {
       "uses": [
         "euclid"
@@ -2051,7 +2089,6 @@
         "another",
         "arrange",
         "atspeed",
-        "axis_wrapped",
         "backwards",
         "because",
         "before",
@@ -2059,16 +2096,11 @@
         "blocks",
         "both",
         "cable",
-        "chip_ticked",
-        "chords_walked",
         "chordstep",
         "crossed",
         "crossfader",
-        "cubeshow",
-        "cubestep",
         "cued",
         "cutout",
-        "density_swept",
         "djshow",
         "djstep",
         "drifting",
@@ -2095,7 +2127,6 @@
         "hold",
         "knobrange",
         "level_between",
-        "lfo_bent",
         "line",
         "listen",
         "listened",
@@ -2116,14 +2147,11 @@
         "passage",
         "passes",
         "patched",
-        "path_drawn",
         "phasestep",
         "pitched",
         "played",
-        "point_moved",
         "progression",
         "ran",
-        "read_stepped",
         "sametempo",
         "setstep",
         "slideon",
@@ -2657,27 +2685,15 @@
     }
   },
   "commands": {
-    "ants.keep": [
-      "track",
-      "pattern",
-      "seed",
-      "preset"
+    "acoustics.compare": [],
+    "acoustics.keep": [],
+    "acoustics.model": [
+      "name"
     ],
-    "ants.plan": [
-      "seed",
-      "preset"
-    ],
-    "aquarium.set": [
-      "track",
-      "key",
+    "acoustics.play": [],
+    "acoustics.set": [
+      "k",
       "value"
-    ],
-    "aquarium.tap": [
-      "track"
-    ],
-    "aquarium.use": [
-      "track",
-      "preset"
     ],
     "arrange.locate": [
       "bar"
@@ -3417,6 +3433,10 @@
       "clip",
       "by",
       "was"
+    ],
+    "clip.speed": [
+      "clip",
+      "value"
     ],
     "clip.split": [
       "clip",
@@ -4868,6 +4888,12 @@
       "type",
       "set"
     ],
+    "film.fxMove": [
+      "scene",
+      "id",
+      "slot",
+      "to"
+    ],
     "film.grade": [
       "scene",
       "id",
@@ -4997,38 +5023,6 @@
       "title",
       "end"
     ],
-    "filmLab.choose": [
-      "control",
-      "value"
-    ],
-    "filmLab.clear": [],
-    "filmLab.keep": [],
-    "filmLab.mark": [
-      "strip",
-      "frame",
-      "points",
-      "tool",
-      "width"
-    ],
-    "filmLab.movie": [],
-    "filmLab.open": [
-      "value"
-    ],
-    "filmLab.put": [
-      "value"
-    ],
-    "filmLab.set": [
-      "control",
-      "value"
-    ],
-    "filmLab.sheet": [],
-    "filmLab.source": [
-      "strip",
-      "value"
-    ],
-    "filmLab.unmark": [
-      "strip"
-    ],
     "filter.lay": [
       "path"
     ],
@@ -5090,30 +5084,7 @@
     ],
     "follow.all": [],
     "follow.none": [],
-    "fork.chord": [
-      "cents",
-      "to",
-      "length"
-    ],
-    "fork.scale": [
-      "cents",
-      "period",
-      "where",
-      "track",
-      "part",
-      "weak",
-      "name"
-    ],
-    "fork.set": [
-      "key",
-      "value",
-      "track"
-    ],
-    "fork.use": [
-      "preset",
-      "track",
-      "fresh"
-    ],
+    "follow.written": [],
     "form.go": [
       "scene"
     ],
@@ -5124,13 +5095,18 @@
     "fourth.add": [
       "kind",
       "teeth",
+      "what",
       "by",
       "at",
       "on",
       "x",
       "y",
       "to",
+      "far",
       "mesh",
+      "track"
+    ],
+    "fourth.back": [
       "track"
     ],
     "fourth.bare": [
@@ -5149,19 +5125,10 @@
     ],
     "fourth.clear": [],
     "fourth.keep": [],
-    "fourth.move": [
+    "fourth.notes": [
       "part",
-      "pin",
-      "turn",
-      "tongue",
-      "high",
-      "track"
-    ],
-    "fourth.pin": [
-      "part",
-      "turn",
-      "tongue",
-      "high",
+      "value",
+      "length",
       "track"
     ],
     "fourth.place": [
@@ -5172,22 +5139,22 @@
       "x",
       "y",
       "to",
+      "far",
       "mesh",
       "track"
     ],
     "fourth.play": [],
+    "fourth.plays": [
+      "part",
+      "plays",
+      "note",
+      "track"
+    ],
     "fourth.print": [
       "track"
     ],
     "fourth.put": [
       "value",
-      "track"
-    ],
-    "fourth.restep": [
-      "part",
-      "step",
-      "turn",
-      "high",
       "track"
     ],
     "fourth.set": [
@@ -5200,30 +5167,16 @@
       "value",
       "track"
     ],
-    "fourth.stairs": [
-      "part",
-      "value",
-      "track"
-    ],
     "fourth.step": [
       "part",
-      "turn",
-      "high",
+      "step",
+      "velocity",
+      "length",
       "track"
     ],
     "fourth.stop": [],
     "fourth.take": [
       "part",
-      "track"
-    ],
-    "fourth.unpin": [
-      "part",
-      "pin",
-      "track"
-    ],
-    "fourth.unstep": [
-      "part",
-      "step",
       "track"
     ],
     "fourth.use": [
@@ -5336,29 +5289,6 @@
       "text"
     ],
     "glitches.copy": [],
-    "glitchLab.choose": [
-      "control",
-      "value"
-    ],
-    "glitchLab.clear": [],
-    "glitchLab.keep": [],
-    "glitchLab.movie": [],
-    "glitchLab.open": [
-      "value"
-    ],
-    "glitchLab.put": [
-      "value"
-    ],
-    "glitchLab.set": [
-      "control",
-      "value"
-    ],
-    "glitchLab.setWipe": [],
-    "glitchLab.sheet": [],
-    "glitchLab.source": [
-      "strip",
-      "value"
-    ],
     "go.all": [],
     "go.arrange": [],
     "go.back": [],
@@ -5394,30 +5324,6 @@
     "go.zoom": [
       "by"
     ],
-    "graphical.cell": [
-      "step",
-      "row",
-      "on"
-    ],
-    "graphical.choose": [
-      "control",
-      "value"
-    ],
-    "graphical.clear": [],
-    "graphical.discs": [
-      "to",
-      "track"
-    ],
-    "graphical.keep": [
-      "track"
-    ],
-    "graphical.play": [],
-    "graphical.put": [
-      "value"
-    ],
-    "graphical.rhythmicon": [],
-    "graphical.stop": [],
-    "graphical.wipe": [],
     "groove.save": [
       "value"
     ],
@@ -6295,32 +6201,6 @@
       "value"
     ],
     "midi.web": [],
-    "mishear.again": [
-      "seed"
-    ],
-    "mishear.how": [
-      "how"
-    ],
-    "mishear.keep": [
-      "who",
-      "track",
-      "pattern",
-      "line",
-      "seed"
-    ],
-    "mishear.keepAll": [
-      "track",
-      "pattern",
-      "line",
-      "seed"
-    ],
-    "mishear.line": [
-      "line"
-    ],
-    "mishear.move": [
-      "who",
-      "to"
-    ],
     "mix.ab": [
       "mix"
     ],
@@ -6392,9 +6272,6 @@
     "mix.monoHz": [
       "value"
     ],
-    "mix.path": [
-      "places"
-    ],
     "mix.pdc": [],
     "mix.reset": [],
     "mix.smart": [
@@ -6410,9 +6287,6 @@
       "value"
     ],
     "mix.voiceRoom": [],
-    "mix.wander": [
-      "seed"
-    ],
     "mix.width": [
       "value"
     ],
@@ -6529,19 +6403,6 @@
       "leg",
       "sync",
       "time"
-    ],
-    "moth.lamp": [
-      "track",
-      "frequency"
-    ],
-    "moth.set": [
-      "track",
-      "key",
-      "value"
-    ],
-    "moth.use": [
-      "track",
-      "preset"
     ],
     "motion.add": [
       "kind",
@@ -7335,17 +7196,6 @@
       "radius",
       "steps"
     ],
-    "play.stageCue": [
-      "cue"
-    ],
-    "play.stageEnergy": [
-      "track"
-    ],
-    "play.stagePos": [
-      "track",
-      "x",
-      "y"
-    ],
     "play.storyCaption": [
       "scene",
       "text"
@@ -7442,37 +7292,6 @@
       "at",
       "keys"
     ],
-    "post.bell": [
-      "track"
-    ],
-    "post.do": [
-      "id",
-      "track"
-    ],
-    "post.move": [
-      "row",
-      "column",
-      "toRow",
-      "toColumn",
-      "track"
-    ],
-    "post.nextDoor": [
-      "from",
-      "track"
-    ],
-    "post.put": [
-      "row",
-      "column",
-      "track"
-    ],
-    "post.snail": [
-      "row",
-      "column",
-      "track"
-    ],
-    "post.use": [
-      "track"
-    ],
     "preset.hear": [
       "for",
       "name"
@@ -7488,6 +7307,20 @@
     "preset.remove": [
       "kind",
       "name"
+    ],
+    "prod.bypass": [],
+    "prod.keep": [],
+    "prod.mono": [],
+    "prod.set": [
+      "k",
+      "value",
+      "track"
+    ],
+    "prod.solo": [
+      "track"
+    ],
+    "prod.track": [
+      "track"
     ],
     "prog.chords": [
       "progression",
@@ -7991,6 +7824,7 @@
       "value"
     ],
     "room.next": [],
+    "room.nextLesson": [],
     "room.open": [
       "name",
       "genre"
@@ -8002,6 +7836,8 @@
       "step"
     ],
     "room.play": [],
+    "room.prevLesson": [],
+    "room.reset": [],
     "room.roll": [],
     "room.show": [],
     "room.stay": [],
@@ -8619,6 +8455,67 @@
       "voice",
       "settings"
     ],
+    "stage.bus": [
+      "value"
+    ],
+    "stage.depth": [
+      "track",
+      "pad",
+      "g",
+      "value"
+    ],
+    "stage.ear": [
+      "value"
+    ],
+    "stage.leave": [
+      "track",
+      "pad",
+      "g"
+    ],
+    "stage.level": [
+      "value"
+    ],
+    "stage.mix": [
+      "value"
+    ],
+    "stage.on": [],
+    "stage.place": [
+      "track",
+      "pad",
+      "g",
+      "x",
+      "depth"
+    ],
+    "stage.preset": [
+      "id"
+    ],
+    "stage.size": [
+      "value"
+    ],
+    "stage.walls": [
+      "value"
+    ],
+    "stand.add": [
+      "kind",
+      "x",
+      "y",
+      "turn"
+    ],
+    "stand.by": [
+      "slot",
+      "track",
+      "fresh"
+    ],
+    "stand.leave": [
+      "track"
+    ],
+    "stand.put": [
+      "track",
+      "kind",
+      "x",
+      "y",
+      "turn"
+    ],
     "step.accent": [
       "step"
     ],
@@ -8877,6 +8774,9 @@
       "was"
     ],
     "synthbook.clear": [],
+    "synthbook.feed": [
+      "value"
+    ],
     "synthbook.hear": [],
     "synthbook.hold": [
       "value"
@@ -8886,11 +8786,22 @@
       "track",
       "riff"
     ],
+    "synthbook.key": [
+      "value",
+      "up"
+    ],
     "synthbook.note": [
       "value",
       "velocity"
     ],
     "synthbook.open": [
+      "value"
+    ],
+    "synthbook.page": [
+      "value",
+      "stay"
+    ],
+    "synthbook.past": [
       "value"
     ],
     "synthbook.play": [],
@@ -8906,9 +8817,19 @@
       "control",
       "value"
     ],
+    "synthbook.sketch": [
+      "value"
+    ],
     "synthbook.stop": [],
     "synthbook.strange": [
       "value"
+    ],
+    "synthbook.turn": [
+      "name",
+      "value"
+    ],
+    "synthbook.use": [
+      "track"
     ],
     "synthbook.whole": [],
     "tabletop.add": [
@@ -9000,6 +8921,13 @@
       "value",
       "track"
     ],
+    "tabletop.make": [
+      "slot",
+      "part",
+      "of",
+      "one",
+      "track"
+    ],
     "tabletop.mend": [
       "slot",
       "track"
@@ -9080,6 +9008,15 @@
       "length",
       "again",
       "pedal",
+      "track"
+    ],
+    "tabletop.room": [
+      "width",
+      "by",
+      "height",
+      "walls",
+      "mix",
+      "off",
       "track"
     ],
     "tabletop.scars": [
@@ -10404,6 +10341,75 @@
       "control",
       "value"
     ],
+    "visualLab.add": [
+      "type",
+      "at"
+    ],
+    "visualLab.choose": [
+      "control",
+      "value"
+    ],
+    "visualLab.clear": [],
+    "visualLab.keep": [
+      "to"
+    ],
+    "visualLab.look": [
+      "value"
+    ],
+    "visualLab.mark": [
+      "step",
+      "x",
+      "y",
+      "tool",
+      "wide",
+      "at"
+    ],
+    "visualLab.moves": [
+      "control",
+      "by",
+      "deep",
+      "track",
+      "pad",
+      "lane",
+      "lfo"
+    ],
+    "visualLab.new": [],
+    "visualLab.on": [
+      "step",
+      "on"
+    ],
+    "visualLab.open": [
+      "i",
+      "id"
+    ],
+    "visualLab.put": [
+      "value"
+    ],
+    "visualLab.remove": [
+      "step"
+    ],
+    "visualLab.set": [
+      "control",
+      "value"
+    ],
+    "visualLab.shift": [
+      "step",
+      "to"
+    ],
+    "visualLab.source": [
+      "kind",
+      "of",
+      "thing"
+    ],
+    "visualLab.strip": [
+      "step",
+      "kind",
+      "of",
+      "thing"
+    ],
+    "visualLab.unmark": [
+      "step"
+    ],
     "voice.aim": [],
     "voice.aimPoint": [
       "x",
@@ -10777,6 +10783,79 @@
       "under",
       "third"
     ],
+    "yard.add": [
+      "kind",
+      "note",
+      "loud",
+      "x",
+      "y",
+      "vx",
+      "vy",
+      "every",
+      "long",
+      "lean",
+      "wide",
+      "turn",
+      "hits",
+      "steps",
+      "chord",
+      "drops",
+      "fast",
+      "tilt"
+    ],
+    "yard.choose": [
+      "control",
+      "value"
+    ],
+    "yard.clear": [],
+    "yard.empty": [],
+    "yard.keep": [
+      "track",
+      "fresh"
+    ],
+    "yard.lock": [
+      "to",
+      "pull"
+    ],
+    "yard.place": [
+      "id",
+      "x",
+      "y"
+    ],
+    "yard.put": [
+      "value"
+    ],
+    "yard.set": [
+      "control",
+      "value"
+    ],
+    "yard.start": [],
+    "yard.still": [
+      "to"
+    ],
+    "yard.stop": [],
+    "yard.strum": [
+      "id"
+    ],
+    "yard.sway": [
+      "to",
+      "rate",
+      "depth",
+      "shape"
+    ],
+    "yard.take": [
+      "id"
+    ],
+    "yard.throw": [
+      "id",
+      "vx",
+      "vy",
+      "x",
+      "y"
+    ],
+    "yard.use": [
+      "value"
+    ],
     "zone.add": [],
     "zone.ch": [
       "zone",
@@ -10822,7 +10901,7 @@
       "value"
     ]
   },
-  "iconsCount": 417,
+  "iconsCount": 413,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -10843,7 +10922,6 @@
   "effectIcons": [
     "fx:ADVANCE NOTICE",
     "fx:AMP",
-    "fx:AQUARIUM",
     "fx:AUTO-TALENT",
     "fx:AUTOPAN",
     "fx:BBD",
@@ -10877,7 +10955,6 @@
     "fx:LO-FI",
     "fx:MAIL ECHO",
     "fx:MORTAR",
-    "fx:MOTH",
     "fx:MULTIBAND",
     "fx:MULTIMODE",
     "fx:NOISE GATE",
@@ -10887,7 +10964,6 @@
     "fx:PING-PONG II",
     "fx:PITCH FIX",
     "fx:PLATE",
-    "fx:POST OFFICE",
     "fx:PUMP",
     "fx:RESONATOR",
     "fx:REVERSE",

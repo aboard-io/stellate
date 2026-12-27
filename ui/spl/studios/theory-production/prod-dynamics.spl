@@ -1,0 +1,19 @@
+# @title Dynamics and compression
+# @icon fx:COMPRESSOR
+# @order 3
+# @about What a compressor does: which notes it catches, how firmly, and how soon
+use "room"
+use "production"
+
+let room = {
+  title: "Dynamics and compression",
+  surface: "production",
+  lesson: [
+    pr_with(pr_set("Set the threshold of the drums", "Pull Drums Threshold down to between −39 and −27 dB. Every hit that rises above that line is turned down.", 0, "compThresh", 35, 55, 45, "The threshold decides which hits are caught. Set very low, it catches them all, and the drums go flat.", "dynamics"), [{track: 0, k: "compThresh", v: 95}, {track: 0, k: "compRatio", v: 60}, {track: 0, k: "compAttack", v: 20}]),
+    pr_with(pr_set("Choose a ratio", "Bring Drums Ratio down to between 2:1 and 4:1. At 4:1, a hit 4 dB over the line comes out 1 dB over it.", 0, "compRatio", 23, 46, 34, "The ratio decides how firmly a loud hit is held. A gentle ratio leaves the drummer some loud and some soft.", "dynamics"), [{track: 0, k: "compRatio", v: 85}]),
+    pr_with(pr_set("Let the hits through", "Raise Drums Attack to between 10 and 35 ms. The snap of each stick gets past before the compressor closes.", 0, "compAttack", 67, 85, 76, "Attack is how long the compressor takes to close. Slow keeps the snap of a drum, fast rounds it off.", "dynamics"), [{track: 0, k: "compAttack", v: 8}]),
+    pr_with(pr_set("Steady the bass", "The bass has loud notes and soft ones. Pull Bass Threshold down to between −36 and −24 dB to bring them together.", 1, "compThresh", 40, 60, 48, "A compressor turns the loud notes down, and then the whole part can come up. The low end stays steady under the band.", "dynamics"), [{track: 1, k: "compThresh", v: 95}, {track: 1, k: "compRatio", v: 50}]),
+    pr_ab("Hear it with and without", "Press Bypass A/B twice: once to hear the band without compression, once to bring it back.", 0, 2, "Compression should steady a beat, not flatten it. If the drums sound dull with it, raise the threshold.", "dynamics"),
+    pr_keep("Press Keep as my song to go on with this mix, or leave it here.", "dynamics", "Threshold chooses what is caught, ratio how firmly, and attack how soon.")
+  ]
+}

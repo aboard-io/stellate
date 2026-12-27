@@ -68,7 +68,7 @@ function bind(host, o) {
   }, { capture: true, signal });
   for (const k of ['pointerup', 'pointercancel']) root.document.addEventListener(k, ev => down.delete(ev.pointerId), { capture: true, signal });
   const end2 = () => { two = null; }, FINGERS = /** @type {Record<string, (ev: any) => void>} */ ({ touchstart: ev => {
-    if (ev.touches.length !== 2 || !held2(ev.touches[0].target) || !held2(ev.touches[1].target)) { two = null; return; }
+    if (ev.touches.length !== 2 || !held2(ev.touches[0].target) || !held2(ev.touches[1].target) || [...ev.touches].some(t => root.S88Hold?.plays(t.target))) { two = null; return; } // (a finger on a key plays: the other is no pinch with it)
     two = { ...mid(ev.touches), k: o.scale() }; two.last = two.far; run = { gone: 1, out: false }; ev.preventDefault();
     for (const [id, t] of [...down]) (t.isConnected ? t : host).dispatchEvent(new root.PointerEvent('pointercancel', { pointerId: id, pointerType: 'touch', bubbles: true })); // (what one of them had begun to turn or carry is let go)
     down.clear();

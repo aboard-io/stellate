@@ -532,5 +532,32 @@ module.exports = (H, assert) => {
     assert.strictEqual(JSON.stringify(M.song), saved, 'saved song must open to the exact same bytes');
     assertInvariants('after reload');
   });
+  T['film cut: scenes that are only printed into others stand after the song, and an export neither ends on them nor loses them'] = () => {
+    const A = window.S88App, box = { kind: 'BOX', layer: 1, start: pose(50), end: pose(50) };
+    const film = () => ({ scenes: [{ id: 'a', bars: 4, objects: [{ kind: 'SCENE', layer: 3, scene: 'strip', fx: [{ type: 'STRIPS', with: { kind: 'SCENE', scene: 'other' } }], start: pose(50), end: pose(50) }] },
+      ...['strip', 'other', 'spare'].map(id => ({ id, bars: 4, objects: [box] }))] });
+    const s = JSON.parse(JSON.stringify(song())); s.sections = [{ scene: s.scenes[0].id, bars: 4, repeat: 1 }];
+    const whole = JSON.stringify(film());
+    assert.strictEqual(JSON.stringify(A.film.cut(s, film(), 0, 4)), whole, 'the whole song is not a piece of it, and gets no title');
+    const f = film(); assert.strictEqual(A.film.held(f, 4, .5), 1);
+    assert.deepStrictEqual(f.scenes.map(x => [x.id, x.bars]), [['a', 5], ['strip', 4], ['other', 4]]);
+  };
+  T['film cut: end titles and print fade together and only reachable strips remain'] = () => {
+    const f = { scenes: [
+      { id: 'cue', bars: 4, objects: [
+        { scene: 'print', len: 0, fadeOut: 3 }, { at: 10, len: 6, fadeOut: 3 },
+        { at: 1, len: 4, fadeOut: 2 }] },
+      { id: 'later', objects: [{ scene: 'unused' }] },
+      { id: 'print', objects: [{ fx: [{ with: { scene: 'negative' } }] }] },
+      { id: 'negative', objects: [] }, { id: 'unused', objects: [] }
+    ] };
+    const short = JSON.parse(JSON.stringify(f));
+    window.S88App.film.held(short, 4, .25);
+    assert.deepStrictEqual(short.scenes[0].objects.map(o => o.len), [17, 7, 4]);
+    window.S88App.film.held(f, 4, 5);
+    assert.deepStrictEqual(f.scenes[0].objects.map(o => [o.len, o.fadeOut]),
+      [[0, 3], [0, 3], [4, 2]]);
+    assert.deepStrictEqual(f.scenes.map(s => s.id), ['cue', 'print', 'negative']);
+  };
   return T;
 };

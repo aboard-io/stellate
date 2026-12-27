@@ -4,61 +4,6 @@
 'use strict';
 module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, A = window.S88App, C = window.S88C, U = window.S88State.U;
-  T['rooms: CABINET opens the big cabinet half patched, and each step done by its commands moves the lesson on to the end'] = async () => {
-    const start = V.clone(M.song);
-    try {
-      await C.exec('room.open', { name: 'cabinet' }); H.frames(1);
-      assert.strictEqual(U.room.id, 'cabinet'); const spec = A.room(), R = () => A.rackOf(A.roomRack(), 'VOICE');
-      assert(R().modules.some(m => m.name === '960 SEQUENCER') && R().modules.some(m => m.name === '914 FILTER BANK'), 'the 55, sequencer and filter bank and all');
-      const say = () => A.rackSay(A.roomRack(), 'VOICE');
-      assert(!say().includes('CP3 MIXER OUT INTO') && say().includes('951 KEYBOARD GATE INTO MULTIPLE 1 IN') && say().includes('902 VCA 1 OUT INTO 905 REVERB IN'), 'the lesson\'s cables out, the key on the multiple, the amplifier to the reverb');
-      assert.strictEqual(U.room.step, 0); assert(!A.roomMet(), 'the first step not done as it opens');
-      const jack = (/** @type {string} */ name, /** @type {string} */ dir) => { for (const m of R().modules) if (name.startsWith(m.name + ' ')) { const j = m.jacks.find(x => x.dir === dir && x.name === name.slice(m.name.length + 1)); if (j) return j; } throw Error('no jack ' + name); };
-      // each step's own demonstration, done by hand through the commands a cable or a knob runs
-      for (let k = 0; k < spec.lesson.length - 1; ++k) {
-        assert.strictEqual(U.room.step, k, 'on step ' + (k + 1) + ': ' + spec.lesson[k].goal);
-        for (const x of spec.lesson[k].show) {
-          if (x.do === 'patch') { const a = jack(x.from, 'out'), b = jack(x.to, 'in'); C.exec('design.wire', { from: a.node, out: a.port, to: b.node, in: b.port }); }
-          if (x.do === 'unpatch') { const b = jack(x.to, 'in'); C.exec('design.unwire', { to: b.node, in: b.port }); }
-          if (x.do === 'knob') { const q = A.roomKnob(x.module, x.knob); C.exec('design.param', { id: q.node, name: q.param, value: x.value }); }
-        }
-        assert(A.roomMet(), 'step ' + (k + 1) + ' met by what it shows: ' + spec.lesson[k].goal);
-        A.roomTick(); assert(U.room.done[k], 'step ' + (k + 1) + ' done'); assert(U.room.praise, 'GOOD and its recap'); if (U.room.won) await C.exec('room.next');
-      }
-      const last = spec.lesson.length - 1;
-      assert.strictEqual(U.room.step, last, 'on to the last step'); assert(spec.lesson[last].check.listened > 0 && !A.roomMet(), 'the last step listens, and waits');
-      for (const c of ['921B OSC 3 SAWTOOTH INTO CP3 MIXER IN 3', '904C COUPLER UPPER INTO 904A LOW PASS CV 3', '960 SEQUENCER CLOCK INTO MULTIPLE 1 IN', '911A DELAY OUT 1 INTO 911 ENVELOPE 2 TRIGGER', '914 FILTER BANK OUT INTO 905 REVERB IN']) assert(say().includes(c), 'patched at the end: ' + c);
-      const d = M.song.micro[U.room.prog]; assert(!d.error && d.wave && d.wave.code.length <= window.S88Micro.MAXLIVE, 'the whole patch compiles and runs LIVE');
-    } finally { if (U.room.id) C.exec('room.leave'); A.roomDropTakes('cabinet'); A.setSong(JSON.stringify(start)); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
-  };
-  T['rooms: WEST 200 opens the cream cabinet half patched, and each step done by its commands moves the lesson on to the end'] = async () => {
-    const start = V.clone(M.song);
-    try {
-      await C.exec('room.open', { name: 'west-200' }); H.frames(1);
-      assert.strictEqual(U.room.id, 'west-200'); const spec = A.room(), R = () => A.rackOf(A.roomRack(), 'VOICE');
-      assert(['259 COMPLEX 2', '246 SEQUENCER', '296 SPECTRAL', '292 GATES 2'].every(n => R().modules.some(m => m.name === n)), 'the whole cabinet, both complex oscillators and the spectral processor');
-      const say = () => A.rackSay(A.roomRack(), 'VOICE');
-      assert(!say().includes('INTO 292 GATES 1 IN 1') && !say().includes('INTO 245 SEQUENCER PULSE IN') && say().includes('285 SHIFTER UP INTO 207 MIXER IN 1'), 'the lesson\'s cables out, the gate to the mixer kept');
-      assert.strictEqual(U.room.step, 0); assert(!A.roomMet(), 'the first step not done as it opens');
-      const jack = (/** @type {string} */ name, /** @type {string} */ dir) => { for (const m of R().modules) if (name.startsWith(m.name + ' ')) { const j = m.jacks.find(x => x.dir === dir && x.name === name.slice(m.name.length + 1)); if (j) return j; } throw Error('no jack ' + name); };
-      // each step's own demonstration, done by hand through the commands a cable or a knob runs
-      for (let k = 0; k < spec.lesson.length - 1; ++k) {
-        assert.strictEqual(U.room.step, k, 'on step ' + (k + 1) + ': ' + spec.lesson[k].goal);
-        for (const x of spec.lesson[k].show) {
-          if (x.do === 'patch') { const a = jack(x.from, 'out'), b = jack(x.to, 'in'); C.exec('design.wire', { from: a.node, out: a.port, to: b.node, in: b.port }); }
-          if (x.do === 'unpatch') { const b = jack(x.to, 'in'); C.exec('design.unwire', { to: b.node, in: b.port }); }
-          if (x.do === 'knob') { const q = A.roomKnob(x.module, x.knob); C.exec('design.param', { id: q.node, name: q.param, value: x.value }); }
-        }
-        assert(A.roomMet(), 'step ' + (k + 1) + ' met by what it shows: ' + spec.lesson[k].goal);
-        A.roomTick(); assert(U.room.done[k], 'step ' + (k + 1) + ' done'); assert(U.room.praise, 'GOOD and its recap'); if (U.room.won) await C.exec('room.next');
-      }
-      const last = spec.lesson.length - 1;
-      assert.strictEqual(U.room.step, last, 'on to the last step'); assert(spec.lesson[last].check.listened > 0 && !A.roomMet(), 'the last step listens, and waits');
-      for (const c of ['259 COMPLEX 1 FINAL INTO 292 GATES 1 IN 1', '281 FUNCTIONS 1 PEAK 1 INTO 245 SEQUENCER PULSE IN', '245 SEQUENCER ROW A INTO 259 COMPLEX 1 PITCH', '266 UNCERTAINTY FLUCT 1 INTO 259 COMPLEX 1 FM CV', '257 PROCESSOR OUT 1 INTO 292 GATES 1 CV 2']) assert(say().includes(c), 'patched at the end: ' + c);
-      assert(!say().includes('INTO 207 MIXER IN 2'), 'the first cable taken out again');
-      const d = M.song.micro[U.room.prog]; assert(!d.error && d.wave && d.wave.code.length <= window.S88Micro.MAXLIVE, 'the whole patch compiles and runs LIVE');
-    } finally { if (U.room.id) C.exec('room.leave'); A.roomDropTakes('west-200'); A.setSong(JSON.stringify(start)); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
-  };
   T['rooms: every rack room names only jacks and knobs its rack has, and turns knobs within their range'] = async () => {
     const start = V.clone(M.song);
     try {
@@ -75,7 +20,7 @@ module.exports = (H, assert) => {
           for (const x of s.show || []) { if (x.from) jack(x.from); if (x.to) jack(x.to); if (x.knob) knob(String(x.module), x.knob, x.value); } });
         C.exec('room.leave');
       }
-    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); }
+    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'horns', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); }
   };
   T['rooms: a step that is done is heard before the next one, stays done after an undo, and waits for the hand and for STAY'] = () => inRoom('form', async () => {
     const real = Date.now; let at = real();
@@ -111,9 +56,9 @@ module.exports = (H, assert) => {
       C.exec('room.edit'); H.frames(1);
       assert.strictEqual(U.page, 'notes', 'a line made: on to its notes'); assert.strictEqual(U.room.id, '', 'out of the studio');
       assert(M.song.tracks[t].patterns.some(p => p.notes.length === ns.length), 'the line kept in the song');
-      await C.exec('room.open', { name: 'east-coast' }); C.exec('room.leave'); H.frames(1);
+      await C.exec('room.open', { name: 'horns' }); C.exec('room.leave'); H.frames(1);
       assert.strictEqual(U.room.id, '', 'left'); assert(M.song.tracks[t].patterns.some(p => p.notes.length === ns.length), 'LEAVE puts back the song you had: the line still there');
-    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); H.frames(1); }
+    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'horns', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
   T['rooms: MODULAR puts a rack on the operator LIVE, and ADD MODULE adds one from the libraries'] = async () => {
     const start = V.clone(M.song), design = { ...U.design };
@@ -171,16 +116,6 @@ module.exports = (H, assert) => {
     C.exec('transport.stop'); C.exec('room.form.play');
     const kinds = M.song.sections.map(x => String((M.song.scenes.find(sc => sc.id === x.scene) || { name: '' }).name).replace(/\s*\d*\/\d+$/, ''));
     assert.deepStrictEqual(kinds.filter((k, i) => k !== kinds[i - 1]), ['INTRO', 'VERSE', 'CHORUS', 'VERSE', 'CHORUS', 'BRIDGE', 'CHORUS', 'OUTRO'], 'the song, in your order');
-  });
-  T['rooms: CUBES shows each step once and puts the song back: the point glides, a path wanders, X wraps, STEP, an LFO swept, a walk, a sweep, the chip\'s ticks'] = () => inRoom('cubes', async () => {
-    const Doc = window.S88Doc;
-    for (let k = 0; k < 8; ++k) {
-      await C.exec('room.step', { k }); const was = JSON.stringify(M.song.tracks.map(t => [t.patch, t.patterns])) + JSON.stringify(M.song.progs), h = Doc.history.length;
-      const p = C.exec('room.show'); for (let i = 0; i < 200 && U.room.busy; ++i) { H.wait(250); await H.tick(1); } await p;
-      assert.strictEqual(U.room.phase, 'do', 'step ' + (k + 1) + ': SHOW ME, then your turn'); assert.strictEqual(Doc.history.length, h, 'step ' + (k + 1) + ': the history as it was');
-      assert.strictEqual(JSON.stringify(M.song.tracks.map(t => [t.patch, t.patterns])) + JSON.stringify(M.song.progs), was, 'step ' + (k + 1) + ': put back');
-      C.exec('transport.stop');
-    }
   });
   const pump = async (/** @type {any} */ result) => {
     assert.notStrictEqual(result, false);
@@ -269,17 +204,6 @@ module.exports = (H, assert) => {
       H.wait(500);
       assert(!playing());
     });
-  T['rooms: interrupt a glide before its next command'] = async () => {
-    const song = JSON.stringify(M.song);
-    await inRoom('cubes', async () => {
-      await C.exec('room.step', { k: 0 });
-      const pending = C.exec('room.show');
-      H.wait(100);
-      C.exec('room.leave');
-      await pump(pending);
-      closed(song);
-    });
-  };
   T['rooms: interrupt the opening band by changing genres'] = async () => {
     const song = JSON.stringify(M.song);
     try {
@@ -434,7 +358,7 @@ module.exports = (H, assert) => {
   // One rule: whatever a lesson does, your song, its undo history, your place in the step
   // and a music that was stopped are given back exactly.
   T['rooms: BEFORE lends the song: undo is kept, an edit is refused, and AFTER brings your work back'] = () =>
-    inRoom('east-coast', async () => {
+    inRoom('horns', async () => {
       const D = window.S88Doc;
       D.clearHistory();
       C.exec('song.bpm', { value: 93 });
@@ -470,14 +394,14 @@ module.exports = (H, assert) => {
     try {
       A.selectTrack(5);
       const patches = M.song.tracks.map(t => JSON.stringify(t.patch));
-      await C.exec('room.open', { name: 'east-coast' });
+      await C.exec('room.open', { name: 'horns' });
       assert.notStrictEqual(U.room.track, 5);
       C.exec('room.apply');
       const changed = M.song.tracks.map((t, i) => JSON.stringify(t.patch) === patches[i] ? -1 : i).filter(i => i >= 0);
       assert.deepStrictEqual(changed, [5]);
     } finally {
       if (U.room.id) C.exec('room.leave');
-      A.roomDropTakes('east-coast');
+      A.roomDropTakes('horns');
       A.setSong(JSON.stringify(start)); A.selectTrack(t0);
     }
   };
@@ -556,12 +480,6 @@ module.exports = (H, assert) => {
   };
   T['rooms: SHOW ME half way through a step leaves you where you were in it'] = async () => {
     const said = () => (A.roomScore() || {}).text;
-    await inRoom('cubes', async () => {
-      await C.exec('room.step', { k: 0 });
-      C.exec('op.value', { k: 0, key: 'pos', value: 84 });
-      assert.strictEqual(said(), '20 OF 48 MOVED');
-      await shown('cubes', said);
-    });
     await inRoom('ear', async () => {
       const sound = C.exec('room.ear.play');
       await pump(sound);

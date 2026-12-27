@@ -119,7 +119,7 @@ const lendBar = what => {
   inHand = A.lent = lent;
   paintBar();
   // (painting the bar paints the room too, which says again that it changed: only what is new is painted)
-  const changed = () => { const now = state(); if (now !== shown) { shown = now; paintBar(); } };
+  const changed = () => { const now = state(); if (now !== shown) { shown = now; window.S88Frames.stir(); paintBar(); } };
   return { changed, wrote() { mine = newest(); }, end() { if (inHand === lent) { inHand = A.lent = null; paintBar(); } } };
 };
 /** a part goes round only while it is recorded into (ui/daw-playing.js): U.loop. The loop on the ruler is TR's */
@@ -261,6 +261,14 @@ const alikeItems = t => {
 /** the rooms a track has: its instrument as large as the page and what it is made of, or its recordings */
 const trackRooms = t => (S().tracks[t].mode === 4 ? [{ room: true, label: msg('clips-record-and-edit'), go: () => LENT.enter('room:recording') }] : window.S88DawVoice.items(LENT, t))
   .filter(x => x.room).map(x => ({ ...x, go: () => { TR.choose(t); x.go(); } }));
+/** what a track stands at in the room (docs/ROOM.md), and the menu that puts it there, or at something else, or takes it out */
+const standName = t => A.standOf(t)?.name || msg('stand-in');
+const standMenu = (el, t) => {
+  const at = A.standOf(t), like = A.standLike(t), kinds = A.standKinds();
+  menu(el, [...at ? [{ label: msg('stand-open'), go: () => TR.openAt('sound', t) }, { label: msg('stand-leave'), go: () => act('stand.leave', { t }) }, '-'] : [], { head: at ? msg('stand-plays', { name: at.name }) : msg('stand-put') },
+    // (what is most like its sound is first)
+    ...[...kinds.filter(k => k.value === like && !at), ...kinds.filter(k => at || k.value !== like)].map(k => ({ label: k.label, off: C.whyNot('stand.put', { t, kind: k.value }) || false, go: () => act('stand.put', { t, kind: k.value }) }))], { label: msg('stand-in') });
+};
 const trackMenu = (el, t) => {
   const { tracks } = S(), tr = tracks[t], to = msg('daw-name'), own = TR.midiInto(t) < 0, drums = tr.mode === 3;
   const move = by => () => { U.t = t + by; act('track.move', { from: t, to: t + by }); };
@@ -272,6 +280,7 @@ const trackMenu = (el, t) => {
       ...alikeItems(t)
     ] : [TR.openInto(t)],
     { label: msg('midi-to') + '…', go: () => TR.midiMenu(el, t) },
+    ...own && tr.mode !== 4 && tr.host?.id !== 'tabletop' ? [{ label: tr.host?.id === 'stand' ? msg('stand-plays', { name: standName(t) }) : msg('stand-put') + '…', go: () => standMenu(el, t) }] : [],
     ...own ? [
       { label: msg('daw-change-over-the-song'), go: () => X.laneMenu(el, t) },
       { label: msg('daw-microphone-item'), go: () => micMenu(el, t) }
@@ -350,24 +359,33 @@ const starts = () => {
   let bar = 0;
   return S().sections.map(x => { const at = bar; bar += secBars(x); return at; });
 };
-/** the name of the part at the left of what is seen, where its own has gone by: it stays while any of the part is seen */
-function holdName(view) {
-  const s = S(), ruler = view?.querySelector('.ruler'), held = ruler?.querySelector('.secheld');
-  if (!held) return;
-  const began = starts(), from = view.scrollLeft, end = k => (began[k] + secBars(s.sections[k])) * U.ppb;
-  const at = s.sections.findIndex((_, k) => end(k) > from + 2);
-  let a = Math.max(0, at), b = a;
-  // (parts in a row with one name are one)
-  const same = (j, k) => s.sections[j] && s.sections[k] && secName(j) === secName(k);
+/** The name of the part at the left of what is seen, where its own has gone by: it stays while any of the part is seen. It is made once
+ *  for a part, and then only goes along: a scroll asks for this each frame, and to ask how wide it is lays out the page. anew: the page
+ *  has been made again */
+let holds = null;
+function holdName(view, anew = false) {
+  const from = view?.scrollLeft;
+  if (anew || !holds || holds.view !== view || holds.song !== S() || holds.dressed !== dressed || !holds.held.isConnected || from + 2 < holds.lo || from + 2 >= holds.hi) holds = holdsAt(view, from);
+  if (!holds) return;
+  const { held, name, began, till, on, wide } = holds, hidden = name == null || began >= from;
+  if (held.hidden !== hidden) held.hidden = hidden;
+  if (hidden) return;
+  // (how wide it is can be asked once it is seen)
+  if (wide == null) { held.textContent = name; held.classList.toggle('on', on); held.classList.toggle('tight', till - began < 62); holds.wide = held.offsetWidth; }
+  const x = Math.min(0, till - 2 - from - holds.wide);
+  if (x !== holds.x) held.style.transform = `translateX(${holds.x = x}px)`;
+}
+/** the part at FROM, and between which places it is that one. (Parts in a row with one name are one) */
+function holdsAt(view, from) {
+  const s = S(), held = view?.querySelector('.ruler .secheld');
+  if (!held) return null;
+  const starting = starts(), end = k => (starting[k] + secBars(s.sections[k])) * U.ppb, at = s.sections.findIndex((_, k) => end(k) > from + 2), same = (j, k) => s.sections[j] && s.sections[k] && secName(j) === secName(k);
+  if (at < 0) return { view, held, song: s, dressed, lo: end(s.sections.length - 1), hi: Infinity, name: null };
+  let a = at, b = a;
   while (same(a - 1, a)) --a;
   while (same(b, b + 1)) ++b;
-  held.hidden = at < 0 || began[a] * U.ppb >= from;
-  if (held.hidden) return;
-  const long = end(b) - began[a] * U.ppb;
-  held.textContent = fitted(secName(a), long);
-  held.classList.toggle('on', at === U.k);
-  held.classList.toggle('tight', long < 62);
-  held.style.transform = `translateX(${Math.min(0, end(b) - 2 - from - held.offsetWidth)}px)`;
+  const began = starting[a] * U.ppb, till = end(b);
+  return { view, held, song: s, dressed, lo: at ? end(at - 1) : -Infinity, hi: end(at), began, till, name: fitted(secName(a), till - began), on: at === U.k, wide: null };
 }
 /** the recordings on a track, each from a bar to a bar */
 const clipSpans = t => { const K = window.S88Clips, T = window.S88Takes, s = S(), clock = K.clock(s, M.tempoMap(s)), of = id => (T && T.info(id)) || {}, take = { rate: id => of(id).rate || 48000, len: id => of(id).frames || 0 }; return (s.tracks[t].clips || []).map(c => ({ c, name: c.name || msg('daw-recording'), from: c.at / 16, to: (of(c.media).frames ? K.geo(c, take, clock).end : c.at + 32) / 16 })); };
@@ -509,7 +527,7 @@ const fxPic = (at, c) => { const path = fxAt(at); return window.S88FxPictures.vi
   put: (k, value, merge, label) => C.exec(k === 'div' ? 'insert.div' : 'insert.param', { slot: 0, ...at, ...(k !== 'div' && { k }), value }, { merge, label }) }); };
 /** what the face and the strip of an effect ask of this page (ui/kit/fx-face.js) */
 const fxHost = (at, c) => { const path = fxAt(at); return { id: path.join('.'), at, color: c, song: S, nice, paint, get: () => deep(S(), path),
-  run: (cmd, args, merge, label) => C.exec(cmd, { slot: 0, ...at, ...args }, { ...(merge && { merge }), label }), remove: () => act('insert.remove', { slot: 0, ...at }),
+  run: (cmd, args, merge, label, how) => C.exec(cmd, { slot: 0, ...at, ...args }, { ...(merge && { merge }), label, ...how }), remove: () => act('insert.remove', { slot: 0, ...at }),
   picture: () => fxPic(at, c), sound: () => { U.t = at.t; U.tab = 'sound'; paint(); } }; };
 /** what an effect is called: one written in SPL by its own name */
 const fxName = x => (x.type === 'USER' ? nice(String((S().micro || [])[x.prog]?.name || x.type)) : nice(x.type));
@@ -718,7 +736,6 @@ const clockTime = secs => { const t = Math.floor(secs * 10 + 1e-6), m = Math.flo
 function clockOf({ steps, bpm, metre }) {
   const n = Math.max(0, Math.floor(steps() + 1e-4)), beat = 16 / metre.den, bar = beat * metre.num, secs = n * 15 / bpm;
   const say = [Math.floor(n / bar) + 1, Math.floor(n % bar / beat) + 1, n % beat + 1].join('.');
-  lastPos = '';
   for (const [at, text] of [['.pos', say], ['.clock', clockTime(secs)]]) {
     const e = $(at);
     if (e) worded(e, text);
@@ -728,20 +745,25 @@ function clockOf({ steps, bpm, metre }) {
 let timed = { song: null, map: null }, shownTempo = {};
 /** the window or its letters are others: a clock may be as wide as it likes again */
 let dressed = 0;
-addEventListener('resize', () => { ++dressed; }); document.fonts?.addEventListener('loadingdone', () => { ++dressed; });
+const dress = () => { ++dressed; window.S88Frames.stir(); };
+addEventListener('resize', dress); document.fonts?.addEventListener('loadingdone', dress);
 /** Other words where there were some: in the same text, which makes nothing new. A clock keeps the width that it has while it says as many
- *  signs (its digits are all as wide), or each word would lay out the bar around it, and paint that anew: .held, ui/daw-tracks.css */
+ *  signs (its digits are all as wide), or each word would lay out the bar around it, and paint that anew: .held, ui/daw-tracks.css. Whether
+ *  the words are others */
 const worded = (e, text) => {
-  const was = e.firstChild, one = was?.nodeType === 3 && !was.nextSibling;
-  if (one && was.data === text && e.as) return;
-  if (one) was.data = text; else e.textContent = text;
+  const was = e.firstChild, one = was?.nodeType === 3 && !was.nextSibling, other = !one || was.data !== text;
+  if (other) { if (one) was.data = text; else e.textContent = text; }
   const as = text.length + ' ' + dressed + ' ' + (e.closest('.bar')?.className || '');
-  if (e.as === as) return;
+  // (one that is not shown has no width yet, and is asked again in a second)
+  if (e.as === as && !(e.again < performance.now())) return other;
   e.classList.remove('held'); e.style.width = '';
   const { width } = e.getBoundingClientRect();
-  if (!width) return;
-  e.as = as; e.style.width = width + 'px'; e.classList.add('held');
+  e.as = as; e.again = width ? Infinity : performance.now() + 1000;
+  if (width) { e.style.width = width + 'px'; e.classList.add('held'); }
+  return other;
 };
+/** the time was left for the next frame */
+let owed = false;
 function clock(b) {
   if (inHand) return clockOf(inHand);
   // (a sixteenth is said as soon as it is there: what is added is less than a sound can tell)
@@ -753,18 +775,17 @@ function clock(b) {
     if (speed?.isConnected && speed.textContent !== said) { speed.textContent = said; speed.parentElement.setAttribute('aria-label', tempoLabel(said)); }
     if (!was && !P.typing) followTempo?.(v);
   }
-  if (text !== lastPos || e && !e.firstChild) {
-    lastPos = text; if (e) worded(e, text);
-    // (one a frame: Safari lays out a box that is held alone, but for two of them the whole page)
-    if (c?.firstChild && playing()) return;
-  }
+  // (one a frame: Safari lays out a box that is held alone, but for two of them the whole page. It waits for one frame and no more, or it
+  // would stand still on a page that is late)
+  if (e && worded(e, text) && !owed && c?.firstChild && playing()) { owed = true; return; }
+  owed = false;
   if (!c) return;
   if (timed.song !== S()) timed = { song: S(), map: M.tempoMap(S()) };
   const secs = Math.max(0, timed.map?.at ? timed.map.at(b * 16) : b * 240 / (S().bpm || 120)), now = clockTime(secs);
   worded(c, now);
 }
 let lastBar = -1, moved = -9999; addEventListener('wheel', () => { moved = performance.now(); }, { passive: true }); addEventListener('touchmove', () => { moved = performance.now(); }, { passive: true });
-let line = null, lastPos = '', wasOn = false, wasLive = null, front = false, falling = false;
+let line = null, wasOn = false, wasLive = null, front = false, falling = false;
 /** Where it is and how loud: the clocks, the meters and the playhead. Each frame, and at once where the page is made again, or they
  *  would be empty until the next one */
 function seen(on = playing(), b = on ? barNow() : stopped()) {
@@ -793,7 +814,7 @@ function frame() {
   if (wasLive) {
     if (on && U.rec) { Live.keep(b); const e = $('.take'); if (e) e.textContent = msg('daw-recording-bars', { count: U.rec.bars.length }); } }
   // (a picture that is being made moves by itself, and so does what a room plays)
-  return on || P.dragging || falling || !!inHand || !U.shut && U.tab === 'video';
+  return on || P.dragging || falling || !!inHand?.playing() || !U.shut && U.tab === 'video';
 }
 /** a sound wakes it too: one from a keyboard, or a tail */
 const sounds = st => { if (st.transport.playing || st.voices > 0 || st.masterLR?.some(v => v > 1e-4)) window.S88Frames.stir(); };

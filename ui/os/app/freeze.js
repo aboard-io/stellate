@@ -4,20 +4,25 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops;
 const E = window.S88Edits, D = window.S88Doc, msg = /** @type {any} */ (window).S88L10n.t;
-const live = ['level','pan','sends','sendPre','mute','solo','out','vca','lossSends'];
+const live = ['level','pan','depth','sends','sendPre','mute','solo','out','vca','lossSends'];
 const outside = new Set([...live,'name','color','role','cur','freeze','midiCh','midiPort','midiOutCh']);
 const mixer = l => !l.target.module && !(l.target.pad >= 0) &&
-  /^(level|pan|send[A-H]?)$/.test(l.target.param);
+  /^(level|pan|depth|send[A-H]?)$/.test(l.target.param);
 const belongs = (l,t) => l.target?.track === t && !['master','bus','send'].includes(l.target.module);
 A.printedLane = l => {
   const t = l.target?.track;
   return !!M.song?.tracks[t]?.freeze && belongs(l,t) && !mixer(l);
 };
-const mixed = l => /^(LEVEL|PAN|SEND [A-H])$/.test(l.dst);
+const mixed = l => /^(LEVEL|PAN|DEPTH|SEND [A-H])$/.test(l.dst);
 const lanes = (tr,keep) => tr.patterns.map(p => ({
   ...p, lanes:(p.lanes || []).filter(l => mixed(l) === keep)
 }));
 const mixOf = tr => Object.fromEntries(live.filter(k => k in tr).map(k => [k,tr[k]]));
+// The place on the stage is the mixer's: it stays live. Drums that stand
+// apart are more than one place, and a take has only one.
+const apart = (s,t) => s.tracks[t]?.mode === 3 && A.stage.drums(s,t).some(a => A.stage.stands(a,s));
+/** @returns {boolean} whether its PLACE is in a take: on the stage it is not heard */
+const around = (s,t) => (s.tracks[t]?.place?.render || 'OFF') !== 'OFF' && !A.stage.stands({ t },s);
 // A new audio patch normally gets filter compensation. The printed
 // signal has already had its trim, so disable that second adjustment.
 const neutral = () => M.patch({ filter:0 });
@@ -38,14 +43,15 @@ M.playFrozen = s => {
       return !s.tracks[t]?.freeze || !belongs(l,t) || mixer(l);
     }) };
 };
+// Printed with no stage: its place is put to the take as that plays.
 // The stem tap is after the strip, before the buses. Route to master (out 0)
 // so PDC aligns to pdc.total, and clear track and bus solos so key inputs play.
 A.printSource = (s,t) => {
   const tr = s.tracks[t], tracks = s.tracks.slice();
-  tracks[t] = { ...tr, freeze:undefined, mute:0, solo:0, level:100, pan:0, vca:0, out:0,
+  tracks[t] = { ...tr, ...(tr.place && !around(s,t) ? { place:undefined } : {}), freeze:undefined, mute:0, solo:0, level:100, pan:0, vca:0, out:0,
     patterns:lanes(tr,false) };
   const buses = s.buses?.map(g => g.solo ? { ...g, solo:0 } : g);
-  return { ...s, tracks:tracks.map(x => x.solo ? { ...x, solo:0 } : x),
+  return { ...s, stage:undefined, tracks:tracks.map(x => x.solo ? { ...x, solo:0 } : x),
     ...(buses ? { buses } : {}),
     automation:(s.automation || []).filter(l => !belongs(l,t) || !mixer(l)) };
 };
@@ -97,8 +103,10 @@ function priorTrack(before,s,t,media) {
 }
 function sourceChanged(before,s,t,prev = t) {
   const tr = s.tracks[t], was = before.tracks[prev];
+  if (apart(s,t) && !apart(before,prev)) return 'thaw';
   if (changed(was,tr,before,s) || !O.equal(sourceAuto(before,prev),sourceAuto(s,t))) return 'thaw';
-  if (GLOBAL.some(k => !O.equal(before[k],s[k])) || !O.equal(timelineOf(before,prev),timelineOf(s,t))) return 'stale';
+  if (GLOBAL.some(k => !O.equal(before[k],s[k])) || !O.equal(timelineOf(before,prev),timelineOf(s,t)) ||
+    around(before,prev) !== around(s,t)) return 'stale';
   const curDeps = keys(tr,s,t), oldDeps = keys(was,before,prev);
   if (curDeps.length !== oldDeps.length) return 'stale';
   const depChanged = curDeps.some((i,idx) => {
@@ -162,10 +170,11 @@ async function print(c,a,copy) {
   return copy ? bounce(now,t,media,from) : [O.set(['tracks',t,'freeze'],{ media })];
 }
 // A track that plays another's instrument has no sound of its own to print: its notes are in that one's take
-const sounds = (c,a) => E.playsInto(c.s,a.t ?? c.t) < 0;
+const sounds = (c,a) => E.playsInto(c.s,a.t ?? c.t) < 0 && !apart(c.s,a.t ?? c.t);
 const whyNot = (c,a) => {
   const t = a.t ?? c.t, to = E.playsInto(c.s,t);
-  return to < 0 ? '' : msg('print-plays-into',{ name:c.s.tracks[t].name, to:c.s.tracks[to].name });
+  if (to < 0) return apart(c.s,t) ? msg('print-drums-apart',{ name:c.s.tracks[t].name }) : '';
+  return msg('print-plays-into',{ name:c.s.tracks[t].name, to:c.s.tracks[to].name });
 };
 C.defs('track', [
   { id:'track.freeze', label:'Freeze track', icon:'mAUDIO', args:{ t:'int?' },

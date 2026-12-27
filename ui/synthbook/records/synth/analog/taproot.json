@@ -92,7 +92,7 @@
   ],
   "relatives": [
     {
-      "to": "synth/modular/system55",
+      "to": "synth/modular/three-oscillator-modular",
       "why": "the wall that such ladders come from"
     },
     {
@@ -103,7 +103,7 @@
   "history": {
     "text": [
       {
-        "say": "Moog built the Subharmonicon with the engineers who came to its festival in 2018. In 2020 it went on sale in another colour.",
+        "say": "Visitors to a synthesizer festival in America built the first of these with its engineers in 2018. In 2020 it went on sale in another colour.",
         "sure": "told",
         "from": [
           0
@@ -126,7 +126,7 @@
       },
       {
         "by": "B&H",
-        "title": "Moog Subharmonicon",
+        "title": "The page on the machine",
         "year": 2026,
         "where": "bhphotovideo.com"
       }

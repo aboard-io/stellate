@@ -416,7 +416,7 @@ interface BlocksParts { nextOf(n: number, loop: number): { i: number; loop: numb
 /** what an insert command addresses: a track's slots ({t, slot}), a GROUP's ({g, slot}) or a pad's one ({t, pad, slot 0}) */
 interface InsWhere { t?: number; g?: number | null; pad?: number | null; loss?: number | null; slot?: number }
 /** a pad's strip, every value filled in */
-interface FullPadStrip { level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: EqSettings | null }
+interface FullPadStrip { level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: EqSettings | null; depth?: number | null }
 /** a KEY's choice: a track (-1 itself), a pad of it (-1 the whole track), its name */
 interface KeyChoice { key: number; keyPad: number; label: string }
 /** an EQ band: its key in the EQ, its short name, its name */
@@ -425,11 +425,11 @@ type EqBand = [string, string, string];
 type FullEq = ReturnType<S88Model['EQ_DEFAULTS']>;
 /** a strip of a mix kept by A/B */
 interface DeskMixTrack {
-  level: number | undefined; pan: number | undefined; sends: number[]; sendPre: number[]; out: number; auxOut: number[]; phase: number; mute: number; solo: number;
+  level: number | undefined; pan: number | undefined; depth?: number | null; sends: number[]; sendPre: number[]; out: number; auxOut: number[]; phase: number; mute: number; solo: number;
   eq: EqSettings | null; inserts: Insert[]; strips: (PadStrip | null)[];
 }
 /** a mix, as A/B keeps it: every strip, the buses, the master section and level */
-interface DeskMix { tracks: DeskMixTrack[]; buses: Bus[]; mix: Record<string, unknown>; master: number | undefined }
+interface DeskMix { tracks: DeskMixTrack[]; buses: Bus[]; mix: Record<string, unknown>; stage?: any; master: number | undefined }
 /** a command with a get of its own (C.get of one) */
 type GettableCommand = CommandSpec & { get(ctx: CommandCtx, args: CommandArgs): unknown };
 /** a get/run command bound for a bar (A.bindRun) */
@@ -874,3 +874,7 @@ interface S88AppApi {
 interface TransitionChoice {cmd:string;args:CommandArgs;label:string;icon:string|null;on:boolean}
 /** a rhythm cube choice (os/app/notes.js A.rhythmItems): a caption, or a command */
 type RhythmItem = { head: string } | { label: string; hint: string; cmd: string; args: CommandArgs };
+/** (os/app/stage.js) who stands where on the stage of the mix: docs/BANDSTAND.md */
+interface StageStrip { t?: number; pad?: number; g?: number }
+interface S88AppApi { stage: { DEFAULTS: any; KEYS: string[]; PRESETS: Record<string, any>; FRONT: number; of(s?: Song): { on: number; bus: number; size: number; walls: number; ear: number; mix: number }; on(s?: Song): boolean; at(a: StageStrip, s?: Song): { x: number; depth: number } | null;
+  stands(a: StageStrip, s?: Song): boolean; strips(s?: Song): StageStrip[]; drums(s: Song, t: number): StageStrip[]; standing(s?: Song): StageStrip[]; whyNot(s: Song, a: StageStrip): string; pathOf(a: StageStrip): (string | number)[]; nameOf(s: Song, a: StageStrip): string } }

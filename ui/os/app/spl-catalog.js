@@ -409,6 +409,12 @@ window.S88App.splFiles = {
     "trance-gate",
     "turnstile"
   ],
+  "films": [
+    "afterimage",
+    "lunar-relay",
+    "return-path",
+    "switchyard"
+  ],
   "examples": [
     "answer",
     "chord-harp",
@@ -420,17 +426,15 @@ window.S88App.splFiles = {
     "cube-pipe",
     "cube-tide",
     "drone-lab",
+    "drum-circuits",
     "drums-cascade",
     "drums-glass",
     "drums-jacquard",
     "drums-mayfly",
     "drums-sideboard",
-    "film-lab",
     "first",
     "fourth",
     "fugue",
-    "glitch-lab",
-    "graphical",
     "half-minute",
     "life",
     "new-school",
@@ -438,8 +442,8 @@ window.S88App.splFiles = {
     "radiophonic",
     "synthbook",
     "tape-table",
-    "tr-808",
     "videotape",
+    "visual-lab",
     "west"
   ],
   "panels": [
@@ -476,10 +480,12 @@ window.S88App.splFiles = {
   "studios": [
     "acid",
     "acid-line",
-    "bandstand-live",
+    "acoustics-bowed",
+    "acoustics-formants",
+    "acoustics-strings",
+    "acoustics-struck",
+    "acoustics-winds",
     "breaks-resample",
-    "build-instrument",
-    "cabinet",
     "chance-bells",
     "chance-cards",
     "chance-dice",
@@ -512,12 +518,10 @@ window.S88App.splFiles = {
     "colour-ombak",
     "colour-range",
     "colour-voice",
-    "cubes",
     "dj",
     "drum-and-bass",
     "dub-cartridge",
     "ear",
-    "east-coast",
     "form",
     "form-again",
     "form-alap",
@@ -532,10 +536,8 @@ window.S88App.splFiles = {
     "genres",
     "grain-keys",
     "grain-study",
-    "gravity-arp",
     "harmony-lab",
     "horns",
-    "life-sequencer",
     "melody",
     "melody-bend",
     "melody-bhupali",
@@ -550,8 +552,6 @@ window.S88App.splFiles = {
     "melody-two-ways",
     "melody-up-and-down",
     "mix",
-    "oscillator-study",
-    "pendulum-clock",
     "perform-desk",
     "piano-pedals",
     "pitch-comma",
@@ -566,7 +566,11 @@ window.S88App.splFiles = {
     "pitch-third",
     "pitch-twelve",
     "pitch-wolf",
-    "pocket-canvas",
+    "prod-dynamics",
+    "prod-eq",
+    "prod-gain",
+    "prod-master",
+    "prod-space",
     "pulse",
     "rhythm-aksak",
     "rhythm-bell",
@@ -599,12 +603,8 @@ window.S88App.splFiles = {
     "tool-echo-chamber",
     "tool-generation-loss",
     "tool-grain-cloud",
-    "tool-octave-filters",
-    "tool-oscillator-bank",
     "tool-plate",
-    "tool-ring-modulator",
     "tool-tape-loop",
-    "tool-wobbulator",
     "tool-wow-and-flutter",
     "voices-against",
     "voices-answer",
@@ -618,8 +618,6 @@ window.S88App.splFiles = {
     "voices-organum",
     "voices-round",
     "voices-sardinia",
-    "west-200",
-    "west-coast",
     "words-aruz",
     "words-break",
     "words-flow",
@@ -1361,6 +1359,7 @@ window.S88App.splFiles = {
     "vapour"
   ],
   "libraries": [
+    "acoustics",
     "beat",
     "birdsong",
     "broadcast",
@@ -1396,6 +1395,7 @@ window.S88App.splFiles = {
     "euro-tools",
     "euro-units",
     "euro-voices",
+    "films",
     "fm",
     "games",
     "genre-ears",
@@ -1429,6 +1429,7 @@ window.S88App.splFiles = {
     "pitch",
     "presets",
     "pro-compose",
+    "production",
     "racks",
     "rhythm",
     "river-form",
@@ -1569,7 +1570,7 @@ window.S88App.splFiles = {
   "taproot": [],
   "triphammer": []
 };
-window.S88App.splRooms = ["acid-line","bandstand-live","breaks-resample","build-instrument","cabinet","chord-compass","chords","cubes","dj","drum-and-bass","dub-cartridge","ear","east-coast","form","fux","genre-ears","genres","gravity-arp","harmony-lab","horns","life-sequencer","melody","mix","pendulum-clock","perform-desk","piano-pedals","pocket-canvas","sing-a-line","synth-drop-lab","tape","chance-bells","chance-cards","chance-dice","chance-even","chance-lengths","chance-listener","chance-phase","chance-round","chance-row","chance-walk","colour-blend","colour-buzz","colour-doubling","colour-klang","colour-layers","colour-ombak","colour-range","colour-voice","form-again","form-alap","form-drop","form-montuno","form-rondo","form-sonata","form-verse","form-wasla","chords-borrowed","chords-bossa","chords-home","chords-leading","chords-minor","chords-one","chords-sevenths","chords-sliding","chords-spectrum","chords-three","chords-twelve","chords-two-five","voices-against","voices-answer","voices-bulgaria","voices-central-africa","voices-close","voices-drone","voices-georgia","voices-kotekan","voices-octaves","voices-organum","voices-round","voices-sardinia","melody-bend","melody-bhupali","melody-contour","melody-desh","melody-gusheh","melody-jins","melody-ornaments","melody-phrase","melody-rast","melody-rest","melody-two-ways","melody-up-and-down","pitch-comma","pitch-equal","pitch-fifth","pitch-five","pitch-gamelan","pitch-no-octave","pitch-seven","pitch-sevens","pitch-string","pitch-third","pitch-twelve","pitch-wolf","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","sound-beating","sound-difference","sound-glide","sound-masking","sound-missing","sound-near","sound-partials","sound-rough","sound-sides","sound-streams","words-aruz","words-break","words-flow","words-lining","words-melisma","words-overtone","words-stress","words-tone","writing-beats","writing-chart","writing-fingers","writing-names","writing-numbers","writing-picture","writing-shape","writing-skeleton","tonnetz-lattice","west-200","west-coast"];
+window.S88App.splRooms = ["acid-line","breaks-resample","chord-compass","chords","dj","drum-and-bass","dub-cartridge","ear","form","fux","genre-ears","genres","harmony-lab","horns","melody","mix","perform-desk","piano-pedals","sing-a-line","synth-drop-lab","tape","acoustics-bowed","acoustics-formants","acoustics-strings","acoustics-struck","acoustics-winds","chance-bells","chance-cards","chance-dice","chance-even","chance-lengths","chance-listener","chance-phase","chance-round","chance-row","chance-walk","colour-blend","colour-buzz","colour-doubling","colour-klang","colour-layers","colour-ombak","colour-range","colour-voice","form-again","form-alap","form-drop","form-montuno","form-rondo","form-sonata","form-verse","form-wasla","chords-borrowed","chords-bossa","chords-home","chords-leading","chords-minor","chords-one","chords-sevenths","chords-sliding","chords-spectrum","chords-three","chords-twelve","chords-two-five","voices-against","voices-answer","voices-bulgaria","voices-central-africa","voices-close","voices-drone","voices-georgia","voices-kotekan","voices-octaves","voices-organum","voices-round","voices-sardinia","melody-bend","melody-bhupali","melody-contour","melody-desh","melody-gusheh","melody-jins","melody-ornaments","melody-phrase","melody-rast","melody-rest","melody-two-ways","melody-up-and-down","pitch-comma","pitch-equal","pitch-fifth","pitch-five","pitch-gamelan","pitch-no-octave","pitch-seven","pitch-sevens","pitch-string","pitch-third","pitch-twelve","pitch-wolf","prod-dynamics","prod-eq","prod-gain","prod-master","prod-space","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","sound-beating","sound-difference","sound-glide","sound-masking","sound-missing","sound-near","sound-partials","sound-rough","sound-sides","sound-streams","words-aruz","words-break","words-flow","words-lining","words-melisma","words-overtone","words-stress","words-tone","writing-beats","writing-chart","writing-fingers","writing-names","writing-numbers","writing-picture","writing-shape","writing-skeleton","tonnetz-lattice"];
 window.S88App.splModules = [
   {
     "lib": "cabinet-control",
@@ -3258,6 +3259,11 @@ window.S88App.splPaths = {
   "libraries/west200-generators": "libraries/modular/west200-generators",
   "libraries/west200-shapers": "libraries/modular/west200-shapers",
   "libraries/west200": "libraries/modular/west200",
+  "studios/acoustics-bowed": "studios/theory-acoustics/acoustics-bowed",
+  "studios/acoustics-formants": "studios/theory-acoustics/acoustics-formants",
+  "studios/acoustics-strings": "studios/theory-acoustics/acoustics-strings",
+  "studios/acoustics-struck": "studios/theory-acoustics/acoustics-struck",
+  "studios/acoustics-winds": "studios/theory-acoustics/acoustics-winds",
   "studios/chance-bells": "studios/theory-chance/chance-bells",
   "studios/chance-cards": "studios/theory-chance/chance-cards",
   "studios/chance-dice": "studios/theory-chance/chance-dice",
@@ -3332,6 +3338,11 @@ window.S88App.splPaths = {
   "studios/pitch-third": "studios/theory-pitch/pitch-third",
   "studios/pitch-twelve": "studios/theory-pitch/pitch-twelve",
   "studios/pitch-wolf": "studios/theory-pitch/pitch-wolf",
+  "studios/prod-dynamics": "studios/theory-production/prod-dynamics",
+  "studios/prod-eq": "studios/theory-production/prod-eq",
+  "studios/prod-gain": "studios/theory-production/prod-gain",
+  "studios/prod-master": "studios/theory-production/prod-master",
+  "studios/prod-space": "studios/theory-production/prod-space",
   "studios/rhythm-aksak": "studios/theory-rhythm/rhythm-aksak",
   "studios/rhythm-bell": "studios/theory-rhythm/rhythm-bell",
   "studios/rhythm-clave": "studios/theory-rhythm/rhythm-clave",
@@ -3373,6 +3384,7 @@ window.S88App.splPaths = {
 };
 if (window.S88L) window.S88L.splPaths = window.S88App.splPaths;
 window.S88App.splLibraries = {
+  "acoustics": {"funcs":{"ac_range":["goal","ask","model","k","lo","hi","to","recap","note"],"ac_compare":["goal","ask","model","models","recap","note"],"ac_explore":["goal","ask","model","ks","n","recap","note"],"ac_keep":["ask","model","recap"],"ac_at":["s","vals"],"ac_tune":["s","name"]},"fields":{"ac_range":["goal","ask","model","move","to","show","check","recap","note"],"ac_compare":["goal","ask","model","models","move","show","check","recap","note"],"ac_explore":["goal","ask","model","move","show","check","recap","note"],"ac_keep":["goal","ask","model","keep","move","show","check","recap"]},"uses":[]},
   "beat": {"funcs":{"tapping":["goal","ask","on","n","recap"],"twohands":["goal","ask","right","left","n","recap"],"placing":["goal","ask","row","at","recap"],"hearing":["goal","ask","secs","recap"],"leaving":["goal","ask","rows","recap"],"changing":["goal","ask","among","to","recap"],"turning":["goal","ask","k","recap"],"lagging":["goal","ask","row","lo","hi","recap"],"swinging":["goal","ask","way","percent","to","recap"],"speeding":["goal","ask","way","bpm","to","recap"],"making":["goal","ask","rows","n","recap"],"keeping":["ask","recap"],"begins":["s","id"],"with_only":["s","rows"],"emptied":["s","row"],"at_tempo":["s","bpm"],"with_words":["s"]},"fields":{"tapping":["set","goal","ask","show","check","recap"],"twohands":["set","goal","ask","show","check","recap"],"placing":["set","goal","ask","edit","show","check","recap"],"hearing":["set","goal","ask","show","check","recap"],"leaving":["set","goal","ask","show","check","recap"],"changing":["set","goal","ask","pick","show","check","recap"],"turning":["set","goal","ask","turn","show","check","recap"],"lagging":["set","goal","ask","late","show","check","recap"],"swinging":["set","goal","ask","swing","show","check","recap"],"speeding":["set","goal","ask","speed","show","check","recap"],"making":["set","goal","ask","edit","show","check","recap"],"keeping":["set","goal","ask","keep","show","check","recap"]},"uses":[]},
   "birdsong": {"funcs":{"syllable":["s","key","l","v","r"],"bird_shape":["mark"],"bird_sweep":["mark"],"birdsong":["tune","line","steps"],"answered":["tune","keys_up","later"]},"fields":{"syllable":["s","n","l","v","r"]},"uses":["pitch"]},
   "broadcast": {"funcs":{"lettering":["words","face","x","y","size","ink"],"headline":["words","x","y","size","ink"],"settle":["x","y","travel","delay","length"],"bands":["x","y","size","speed","first"],"ribbons":["x","y","size","speed"],"strap":["x","y","width","height","colour"],"fittedline":["words","face","x","y","size","width","ink"],"fittedheadline":["words","x","y","size","width","ink"]},"fields":{},"uses":["neon"]},
@@ -3387,6 +3399,7 @@ window.S88App.splLibraries = {
   "dsp": {"funcs":{},"fields":{},"uses":[]},
   "effects": {"funcs":{"effect_build":["p"],"turn_on":["t","slot","name","amount"],"turn":["name","amount"]},"fields":{},"uses":[]},
   "euclid": {"funcs":{"euclid":["steps","n","rot"],"onsets":["steps","n","rot"],"picture":["steps","n","rot"]},"fields":{},"uses":[]},
+  "films": {"funcs":{"loops":["t","studies"],"found":["t","name","gain"],"metal":["t"],"sweep":["t"],"pulses":["t"],"printed":["t"],"deck":["name"],"echo":["decks","time","feedback","level"],"tape":["t","media","name","bar","steps","s"],"score":["decks","tapes","bars","cues","fade"],"found_sounds":["t"],"negative":["k","bg","s"],"strip":["k","frames"],"mark":["f","tool","wide","xs","ys"],"drawn_line":["f","tool","wide","x"],"contact":["s"],"fault":["how","amount","drive","chance"],"words":["title","line","colour","wide","at","long","fade"],"still":["x","y","w","h","opacity"]},"fields":{"strip":["kind","name","scene","every"],"mark":["tool","wide","at","x","y"],"still":["x","y","w","h","scale","rot","rx","ry","opacity"]},"uses":["songs","hundred"]},
   "fm": {"funcs":{"char_code":["c"],"name10":["s"],"op6":["o"],"fm6":["v"],"ratios4":[],"op4":["o"],"fm4":["v"],"fm_patch":["p","kind","numbers"]},"fields":{},"uses":["presets"]},
   "games": {"funcs":{"game_build":["text"]},"fields":{},"uses":[]},
   "genre-ears": {"funcs":{"listen_room":["g"]},"fields":{},"uses":["genre-room"]},
@@ -3451,9 +3464,10 @@ window.S88App.splLibraries = {
   "pitch": {"funcs":{"spelling":["word"],"pitch":["word"],"interval":["first","second"],"notename":["n"]},"fields":{},"uses":["intervals"]},
   "presets": {"funcs":{"operator":[],"lfo":["shape","rate"],"route":[],"voice":["name"],"patch":["p"],"op":["p"],"entry":["e"],"pad":["i"],"hat_choke":["i"],"kit":["k"],"fx":["f"],"insert":["i"],"steps":["s"],"chain":["c"],"mangles":["m"],"groove":["g"],"lanes":["m"],"bass_line":["spec"],"macro":["v","loop","rel"],"chip_of":["c"]},"fields":{"operator":["type","wave","pos","ratio","fine","fixed","hz","level","fb","unison","detune","pan","pw","bend","sample","rrMode","slice","start","rev","keytrack","vel","env","table","morph","damp","snap","choir","harmony","voiceType","vowel","cons","breath"],"lfo":["shape","rate","sync","delay","retrig","uni"],"route":["src","dst","amt"],"voice":["name","algo","filter","cut","res","drive","grit","keytrack","fenv","menv","glide","glideMode","accent","panMode","width","bits","rate","crush","age","level","note","choke","speech","ops","lfo","mod"],"macro":["v","loop","rel","mode"]},"uses":[]},
   "pro-compose": {"funcs":{"pro_steps":[],"pro_role_recipes":["role"],"pro_arc_presets":[],"pro_find_recipe":["role","recipe_id"],"_expand_recipe_lanes":["lanes_map","num_bars"],"_build_chord_base":["num_bars","bar_steps","key_pc","bar_chords"],"_adapt_bass_to_chords":["motif_notes","num_bars","bar_steps","key_pc","bar_chords"],"pro_build_section_notes":["role","motif_notes","num_bars","bar_steps","key_pc","scale_name","bar_chords","recipe_id"],"pro_starter_motif":["role","key_pc","scale_name","style_id"]},"fields":{},"uses":["transform-lanes","step-compose"]},
+  "production": {"funcs":{"pr_set":["goal","ask","track","k","lo","hi","to","recap","view"],"pr_ab":["goal","ask","track","n","recap","view"],"pr_solo":["goal","ask","track","recap","view"],"pr_mono":["goal","ask","recap","view"],"pr_keep":["ask","view","recap"],"pr_with":["s","setup"]},"fields":{"pr_set":["goal","ask","track","move","view","to","show","check","recap"],"pr_ab":["goal","ask","track","move","view","show","check","recap"],"pr_solo":["goal","ask","track","move","view","show","check","recap"],"pr_mono":["goal","ask","track","move","view","show","check","recap"],"pr_keep":["goal","ask","track","keep","view","move","show","check","recap"]},"uses":[]},
   "rhythm": {"funcs":{"grid_hits":["text"],"count_aloud":["i","per_beat"],"fraction":["count","parts"],"fraction_add":["a","b"],"fraction_steps":["f"]},"fields":{},"uses":["euclid"]},
   "river-form": {"funcs":{"players":[],"sections":["form"]},"fields":{},"uses":[]},
-  "room": {"funcs":{"cable":["from","to"],"uncable":["to"],"turn":["module","knob","value"],"tune":["name"],"hold":["note","ms"],"listen":["ms"],"passage":["measure","steps","ms"],"note":["text"],"setstep":["s","n"],"hit":["n","s"],"slideon":["s"],"accenton":["s"],"line":["notes"],"voices":[],"slides":["n"],"accents":["n"],"steps_changed":["n"],"hear":["members"],"tempo":["bpm"],"swing":["percent"],"another":[],"example":["ms"],"write":["section","part"],"patched":["from","to"],"unpatched":["to"],"turned":["module","knob","way","value"],"played":["n"],"listened":["secs"],"tuned":["name"],"hearing":["members"],"faster":["bpm"],"slower":["bpm"],"swung":["way","percent"],"fits":["section","part"],"ran":["command"],"passes":[],"both":["a","b"],"together":["label","tones"],"oneafter":["label","alts"],"drumhit":["label","pad"],"hearchoices":[],"heard":["n"],"earstep":["goal","ask","choices","need","recap"],"fader":["t","value"],"panto":["t","value"],"spacing":["t","value"],"slowly":["value"],"level_between":["t","lo","hi"],"under":["t","ref","lo","hi"],"panned":["t","amount"],"spaced":["t","lo","hi"],"mixstep":["goal","t","control","to","ask","check","recap"],"spin":["k"],"cued":["k"],"pitched":["k","pct"],"tempomatched":["k"],"offbeat":["k","beats"],"lowcut":["k","db"],"crossfader":["x"],"djshow":["what"],"spinning":["k"],"ontheone":["tol"],"locked":["tol"],"sametempo":["tol"],"lowat":["k","lo","hi"],"crossed":["beats"],"djstep":["goal","controls","set","show","ask","checks","recap"],"tapeshow":["what"],"atspeed":["lo","hi"],"backwards":[],"cutout":[],"spliced":[],"looped":["lo","hi"],"drifting":["secs"],"headmoved":[],"feedingback":["amount"],"worn":[],"overdubbed":["n"],"tapestep":["goal","controls","set","show","ask","checks","recap"],"tapelisten":["goal","controls","set","show","ask","secs","recap"],"tapehear":["goal","controls","set","show","ask","checks","recap"],"progression":["chords"],"chordstep":["goal","ask","want","ends","recap"],"cubeshow":["what"],"point_moved":["n"],"path_drawn":["n"],"axis_wrapped":[],"read_stepped":[],"lfo_bent":["n"],"chords_walked":["n"],"density_swept":["n"],"chip_ticked":["n"],"cubestep":["goal","cube","view","ask","show","check","recap"],"arrange":["order"],"first":["name"],"opens":["names"],"twice":["name"],"before":["first","then"],"ends":["name"],"blocks":["n"],"formstep":["goal","ask","example","rules","recap"],"tuneshow":["what"],"tuned_as":["what"],"tunestep":["goal","ask","what","recap"],"tunehear":["goal","ask","what","recap"],"step":["goal","show","ask","check","recap"],"because":["why","s"],"writestep":["section","part","goal","ask","recap"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"],"knobrange":["module","knob","label","lo","hi"],"sliderrange":["module","knob","label","lo","hi"],"voicepart":["track","label"],"drumrow":["pad","label"],"onpart":["track","s"],"hitson":["pad","steps"],"hasnotes":["n"],"haspitches":["n"]},"fields":{"cable":["do","from","to"],"uncable":["do","to"],"turn":["do","module","knob","value"],"tune":["do","text"],"hold":["do","n","ms"],"listen":["do","ms"],"passage":["do","bar","ms"],"note":["do","text"],"setstep":["do","s","n"],"hit":["do","n","s"],"slideon":["do","s"],"accenton":["do","s"],"line":["do","notes"],"voices":["do"],"slides":["slides"],"accents":["accents"],"steps_changed":["changed"],"hear":["do","members"],"tempo":["do","value"],"swing":["do","value"],"another":["do"],"example":["do","ms"],"write":["do","section","part"],"patched":["cable"],"unpatched":["free"],"turned":["knob","way","value"],"played":["played"],"listened":["listened"],"tuned":["tuning"],"hearing":["hearing"],"faster":["bpm"],"slower":["bpm"],"swung":["swing"],"fits":["fits"],"ran":["ran"],"passes":["passes"],"both":["all"],"together":["label","alts","together"],"oneafter":["label","alts","together"],"drumhit":["label","pad"],"hearchoices":["do"],"heard":["heard"],"earstep":["goal","show","ask","check","recap","choices"],"fader":["do","t","value"],"panto":["do","t","value"],"spacing":["do","t","value"],"slowly":["do","value"],"level_between":["level"],"under":["under"],"panned":["panned"],"spaced":["spaced"],"mixstep":["goal","show","ask","check","recap","track","control"],"spin":["do","deck","playing"],"cued":["do","deck","playing","at"],"pitched":["do","deck","pitch"],"tempomatched":["do","deck","match"],"offbeat":["do","deck","with"],"lowcut":["do","deck","eq"],"crossfader":["do","value"],"djshow":["do","what"],"djstep":["goal","show","ask","check","recap","controls","set"],"tapeshow":["do","what"],"tapestep":["goal","show","ask","check","recap","controls","set"],"tapelisten":["goal","show","ask","check","recap","controls","set"],"tapehear":["goal","show","ask","check","recap","controls","set"],"progression":["do","chords"],"cubeshow":["do","what"],"point_moved":["cube","n"],"path_drawn":["cube","n"],"axis_wrapped":["cube"],"read_stepped":["cube"],"lfo_bent":["cube","n"],"chords_walked":["cube","n"],"density_swept":["cube","n"],"chip_ticked":["cube","n"],"cubestep":["goal","show","ask","check","recap","cube","view"],"arrange":["do","order","ms"],"first":["first"],"opens":["prefix"],"twice":["twice"],"before":["before"],"ends":["last"],"blocks":["min"],"formstep":["goal","show","ask","check","recap"],"tuneshow":["do","what"],"tuned_as":["melody"],"tunestep":["goal","show","ask","check","recap","melody"],"tunehear":["goal","show","ask","check","recap","melody"],"step":["goal","show","ask","check","recap"],"writestep":["goal","show","ask","check","recap","section","part"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"],"knobrange":["module","knob","label","lo","hi"],"sliderrange":["module","knob","label","lo","hi","slider"],"voicepart":["track","label"],"drumrow":["pad","label"],"hitson":["hits"],"hasnotes":["notes"],"haspitches":["pitches"]},"uses":[]},
+  "room": {"funcs":{"cable":["from","to"],"uncable":["to"],"turn":["module","knob","value"],"tune":["name"],"hold":["note","ms"],"listen":["ms"],"passage":["measure","steps","ms"],"note":["text"],"setstep":["s","n"],"hit":["n","s"],"slideon":["s"],"accenton":["s"],"line":["notes"],"voices":[],"slides":["n"],"accents":["n"],"steps_changed":["n"],"hear":["members"],"tempo":["bpm"],"swing":["percent"],"another":[],"example":["ms"],"write":["section","part"],"patched":["from","to"],"unpatched":["to"],"turned":["module","knob","way","value"],"played":["n"],"listened":["secs"],"tuned":["name"],"hearing":["members"],"faster":["bpm"],"slower":["bpm"],"swung":["way","percent"],"fits":["section","part"],"ran":["command"],"passes":[],"both":["a","b"],"together":["label","tones"],"oneafter":["label","alts"],"drumhit":["label","pad"],"hearchoices":[],"heard":["n"],"earstep":["goal","ask","choices","need","recap"],"fader":["t","value"],"panto":["t","value"],"spacing":["t","value"],"slowly":["value"],"level_between":["t","lo","hi"],"under":["t","ref","lo","hi"],"panned":["t","amount"],"spaced":["t","lo","hi"],"mixstep":["goal","t","control","to","ask","check","recap"],"spin":["k"],"cued":["k"],"pitched":["k","pct"],"tempomatched":["k"],"offbeat":["k","beats"],"lowcut":["k","db"],"crossfader":["x"],"djshow":["what"],"spinning":["k"],"ontheone":["tol"],"locked":["tol"],"sametempo":["tol"],"lowat":["k","lo","hi"],"crossed":["beats"],"djstep":["goal","controls","set","show","ask","checks","recap"],"tapeshow":["what"],"atspeed":["lo","hi"],"backwards":[],"cutout":[],"spliced":[],"looped":["lo","hi"],"drifting":["secs"],"headmoved":[],"feedingback":["amount"],"worn":[],"overdubbed":["n"],"tapestep":["goal","controls","set","show","ask","checks","recap"],"tapelisten":["goal","controls","set","show","ask","secs","recap"],"tapehear":["goal","controls","set","show","ask","checks","recap"],"progression":["chords"],"chordstep":["goal","ask","want","ends","recap"],"arrange":["order"],"first":["name"],"opens":["names"],"twice":["name"],"before":["first","then"],"ends":["name"],"blocks":["n"],"formstep":["goal","ask","example","rules","recap"],"tuneshow":["what"],"tuned_as":["what"],"tunestep":["goal","ask","what","recap"],"tunehear":["goal","ask","what","recap"],"step":["goal","show","ask","check","recap"],"because":["why","s"],"writestep":["section","part","goal","ask","recap"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"],"knobrange":["module","knob","label","lo","hi"],"sliderrange":["module","knob","label","lo","hi"],"voicepart":["track","label"],"drumrow":["pad","label"],"onpart":["track","s"],"hitson":["pad","steps"],"hasnotes":["n"],"haspitches":["n"]},"fields":{"cable":["do","from","to"],"uncable":["do","to"],"turn":["do","module","knob","value"],"tune":["do","text"],"hold":["do","n","ms"],"listen":["do","ms"],"passage":["do","bar","ms"],"note":["do","text"],"setstep":["do","s","n"],"hit":["do","n","s"],"slideon":["do","s"],"accenton":["do","s"],"line":["do","notes"],"voices":["do"],"slides":["slides"],"accents":["accents"],"steps_changed":["changed"],"hear":["do","members"],"tempo":["do","value"],"swing":["do","value"],"another":["do"],"example":["do","ms"],"write":["do","section","part"],"patched":["cable"],"unpatched":["free"],"turned":["knob","way","value"],"played":["played"],"listened":["listened"],"tuned":["tuning"],"hearing":["hearing"],"faster":["bpm"],"slower":["bpm"],"swung":["swing"],"fits":["fits"],"ran":["ran"],"passes":["passes"],"both":["all"],"together":["label","alts","together"],"oneafter":["label","alts","together"],"drumhit":["label","pad"],"hearchoices":["do"],"heard":["heard"],"earstep":["goal","show","ask","check","recap","choices"],"fader":["do","t","value"],"panto":["do","t","value"],"spacing":["do","t","value"],"slowly":["do","value"],"level_between":["level"],"under":["under"],"panned":["panned"],"spaced":["spaced"],"mixstep":["goal","show","ask","check","recap","track","control"],"spin":["do","deck","playing"],"cued":["do","deck","playing","at"],"pitched":["do","deck","pitch"],"tempomatched":["do","deck","match"],"offbeat":["do","deck","with"],"lowcut":["do","deck","eq"],"crossfader":["do","value"],"djshow":["do","what"],"djstep":["goal","show","ask","check","recap","controls","set"],"tapeshow":["do","what"],"tapestep":["goal","show","ask","check","recap","controls","set"],"tapelisten":["goal","show","ask","check","recap","controls","set"],"tapehear":["goal","show","ask","check","recap","controls","set"],"progression":["do","chords"],"arrange":["do","order","ms"],"first":["first"],"opens":["prefix"],"twice":["twice"],"before":["before"],"ends":["last"],"blocks":["min"],"formstep":["goal","show","ask","check","recap"],"tuneshow":["do","what"],"tuned_as":["melody"],"tunestep":["goal","show","ask","check","recap","melody"],"tunehear":["goal","show","ask","check","recap","melody"],"step":["goal","show","ask","check","recap"],"writestep":["goal","show","ask","check","recap","section","part"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"],"knobrange":["module","knob","label","lo","hi"],"sliderrange":["module","knob","label","lo","hi","slider"],"voicepart":["track","label"],"drumrow":["pad","label"],"hitson":["hits"],"hasnotes":["notes"],"haspitches":["pitches"]},"uses":[]},
   "rules": {"funcs":{"reaching":["goal","ask","play","fact","value","recap"],"counting":["goal","ask","play","fact","n","word","recap"],"doing":["goal","ask","play","move","n","recap"],"trying":["goal","ask","play","name","n","word","recap"],"listening":["goal","ask","secs","recap"],"taking":["ask","recap"],"starts":["s","machine","give"],"given":["s","give"],"by_hand":["s"],"also":["s","check"],"shown":["s","moves","secs"],"choose":["name","value"],"move":["name","at","onto"]},"fields":{"reaching":["set","goal","ask","play","show","check","recap"],"counting":["set","goal","ask","play","show","check","recap"],"doing":["set","goal","ask","play","show","check","recap"],"trying":["set","goal","ask","play","show","check","recap"],"listening":["set","goal","ask","play","show","check","recap"],"taking":["set","goal","ask","play","keep","show","check","recap"],"choose":["do","name","value"]},"uses":[]},
   "s85": {"funcs":{"key85":["word"],"notes85":["unit","text"],"hits85":["steps","text"],"said85":["notes","words"],"sound85":["name","level"],"pattern85":["steps","chip","fm","speech","drums"],"piece85":["name","bpm","sounds","patterns","chain"]},"fields":{"sound85":["code","level"],"pattern85":["len","notes"],"piece85":["v","name","bpm","tracks","pats","chain"]},"uses":["notes"]},
   "scoring": {"funcs":{"tapping_starts":["goal","ask","on","n","recap"],"lettering":["goal","ask","letters","recap"],"ordering":["goal","ask","names","recap"],"layering":["goal","ask","plan","recap"],"leaving_only":["goal","ask","parts","recap"],"giving_sound":["goal","ask","part","among","right","recap"],"telling":["goal","ask","part","among","n","recap"],"placing_octave":["goal","ask","part","lo","hi","recap"],"weighing":["goal","ask","part","lo","hi","recap"],"tuning_apart":["goal","ask","part","lo","hi","recap"],"handing":["goal","ask","changes","using","recap"],"hearing_out":["goal","ask","secs","recap"],"making_own":["goal","ask","n","recap"],"keeping_piece":["ask","recap"],"may_order":["s"],"may_layer":["s","parts"],"may_sound":["s","part","among"],"may_give":["s"],"may_octave":["s","part"],"may_weigh":["s","part"],"may_tune":["s","part"],"by_ear":["s"],"by_number":["s"],"start_with":["s","what","value"],"opens_with":["s","id"],"parts_heard":["s","parts"],"measured":[],"tones":["names"]},"fields":{"tapping_starts":["set","goal","ask","show","check","recap"],"lettering":["set","goal","ask","letter","show","check","recap"],"ordering":["set","goal","ask","order","show","check","recap"],"layering":["set","goal","ask","layer","show","check","recap"],"leaving_only":["set","goal","ask","parts","show","check","recap"],"giving_sound":["set","goal","ask","sounds","show","check","recap"],"telling":["set","goal","ask","sounds","guess","show","check","recap"],"placing_octave":["set","goal","ask","octave","show","check","recap"],"weighing":["set","goal","ask","dial","show","check","recap"],"tuning_apart":["set","goal","ask","dial","show","check","recap"],"handing":["set","goal","ask","give","show","check","recap"],"hearing_out":["set","goal","ask","show","check","recap"],"making_own":["set","goal","ask","show","check","recap"],"keeping_piece":["set","goal","ask","keep","show","check","recap"],"measured":[]},"uses":[]},
@@ -4133,6 +4147,26 @@ window.S88App.splMetadata = {
     "insert": "VINYL",
     "icon": "fx:VINYL",
     "about": "Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns."
+  },
+  "films/afterimage": {
+    "title": "Afterimage",
+    "about": "A slow pad and a bell that slips against it, while stars open over a field of plasma and close again.",
+    "icon": "vidWaves"
+  },
+  "films/lunar-relay": {
+    "title": "Lunar Relay",
+    "about": "Slow loops at half speed and backwards, and round shapes that leave light behind them on the film.",
+    "icon": "studioTape"
+  },
+  "films/return-path": {
+    "title": "Return Path",
+    "about": "A drum machine and a folding bass over a grid; the rhythm drops out into noise, and the grid comes back.",
+    "icon": "vidDiamond"
+  },
+  "films/switchyard": {
+    "title": "Switchyard",
+    "about": "Five loops on three tape decks, and hard shapes printed on film eight frames to the second.",
+    "icon": "studioTape"
   },
   "instruments/gm-128": {
     "title": "GM-128 Universal Synth",
@@ -5255,7 +5289,7 @@ window.S88App.splMetadata = {
   },
   "racks/model-d": {
     "icon": "studioEast",
-    "title": "Model D",
+    "title": "3 Oscillator Mono",
     "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop."
   },
   "racks/orrery-abacus": {
@@ -5860,17 +5894,17 @@ window.S88App.splMetadata = {
   },
   "racks/sb-additive": {
     "icon": "studioEast",
-    "title": "K5",
+    "title": "16 Harmonic Additive",
     "about": "Sixteen harmonics, each with a level of its own."
   },
   "racks/sb-cz101": {
     "icon": "studioEast",
-    "title": "CZ-101",
+    "title": "Phase Distortion",
     "about": "A cosine read by a bent clock, two lines of it."
   },
   "racks/sb-dx7": {
     "icon": "studioEast",
-    "title": "DX7",
+    "title": "6 Operator FM",
     "about": "Six sines in three pairs, one of each pair bending the other."
   },
   "racks/sb-ensemble": {
@@ -5880,22 +5914,22 @@ window.S88App.splMetadata = {
   },
   "racks/sb-juno60": {
     "icon": "studioEast",
-    "title": "Juno-60",
+    "title": "6 Voice + Chorus",
     "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus."
   },
   "racks/sb-mellotron": {
     "icon": "studioEast",
-    "title": "Mellotron M400",
+    "title": "Tape Keyboard",
     "about": "Eight seconds of tape a key: flute, strings and choir."
   },
   "racks/sb-ondes": {
     "icon": "studioEast",
-    "title": "Ondes Martenot",
+    "title": "Ring and Ribbon",
     "about": "A ring on a wire, a key for loudness, and speakers with strings and a gong in them."
   },
   "racks/sb-ppg": {
     "icon": "studioEast",
-    "title": "PPG Wave",
+    "title": "Wavetable + Filter",
     "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter."
   },
   "racks/sb-radiophonic": {
@@ -5910,7 +5944,7 @@ window.S88App.splMetadata = {
   },
   "racks/sb-system55": {
     "icon": "studioEast",
-    "title": "System 55",
+    "title": "3 Oscillator Modular",
     "about": "Three oscillators, the ladder filter and a contour, stepped by the 960."
   },
   "racks/sb-theremin": {
@@ -5925,12 +5959,12 @@ window.S88App.splMetadata = {
   },
   "racks/sb-vcs3": {
     "icon": "studioEast",
-    "title": "VCS3",
+    "title": "Pin Matrix Synth",
     "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins."
   },
   "racks/sb-vector": {
     "icon": "studioEast",
-    "title": "Prophet VS",
+    "title": "4 Corner Vector",
     "about": "Four waves at the corners of a diamond, mixed by a stick."
   },
   "racks/sextant-bottle-row": {
@@ -6611,7 +6645,7 @@ window.S88App.splMetadata = {
   "racks/vespers": {
     "icon": "T_OSC",
     "title": "Vespers",
-    "about": "Every key you have, bowed at once, going round and round."
+    "about": "Every key you have, bowed at once, going round and round, and a slow vowel under it."
   },
   "racks/walnut-banner": {
     "icon": "T_OSC",
@@ -6949,25 +6983,10 @@ window.S88App.splMetadata = {
     "icon": "studioAcid",
     "about": "Edit two bass lines, tap in drums and record filter moves as you play"
   },
-  "studios/bandstand-live": {
-    "title": "BANDSTAND LIVE",
-    "about": "A bandstand for several players, with places on the stage, cues and a mixer",
-    "icon": "pBand"
-  },
   "studios/breaks-resample": {
     "title": "Breaks & Bass",
     "icon": "studioDnb",
     "about": "Fit a bass line around the snare hits in a drum break"
-  },
-  "studios/build-instrument": {
-    "title": "Build Instrument",
-    "icon": "studioWest200",
-    "about": "Shape a ringing synth sound with a wavefolder, frequency modulation and a low-pass gate"
-  },
-  "studios/cabinet": {
-    "title": "Cabinet",
-    "icon": "studioCabinet",
-    "about": "Connect the oscillators, filters and sequencer to build a repeating synth line"
   },
   "studios/chord-compass": {
     "title": "CHORD COMPASS",
@@ -6978,11 +6997,6 @@ window.S88App.splMetadata = {
     "title": "Chords",
     "icon": "chord",
     "about": "Learn I, IV, V and vi, the four chords of pop, then write your own"
-  },
-  "studios/cubes": {
-    "title": "Cubes",
-    "icon": "cube16",
-    "about": "Explore how the cube changes a sound, a chord sequence and a drum pattern"
   },
   "studios/dj": {
     "title": "DJ",
@@ -7003,11 +7017,6 @@ window.S88App.splMetadata = {
     "title": "Ear Training",
     "icon": "speaker",
     "about": "Hear a sound and pick what it was, from up or down to the chords"
-  },
-  "studios/east-coast": {
-    "title": "East Coast",
-    "icon": "studioEast",
-    "about": "Shape the sound of two oscillators with a filter and add vibrato"
   },
   "studios/form": {
     "title": "Form",
@@ -7037,11 +7046,6 @@ window.S88App.splMetadata = {
     "icon": "studioGrains",
     "about": "One held chord read back as four grains at once, longer, lower and scattered."
   },
-  "studios/gravity-arp": {
-    "title": "GRAVITY ARP",
-    "about": "Physics & audio-reactive SPL studio: bouncing arpeggiator particles, Euclidean rhythm polygons, live audio scope, QWERTY & MIDI CC bindings.",
-    "icon": "pMod"
-  },
   "studios/harmony-lab": {
     "title": "HARMONY LAB",
     "about": "SPL SDK studio: Circle of Fifths, Notes, Chip, Synth, OST Jam, and XY Pad.",
@@ -7051,11 +7055,6 @@ window.S88App.splMetadata = {
     "title": "Horns & Breath",
     "icon": "studioCabinet",
     "about": "Use a synth to try the attack, tuning and vibrato of a brass section"
-  },
-  "studios/life-sequencer": {
-    "title": "LIFE SEQUENCER",
-    "about": "Stateful Conway's Game of Life step sequencer in pure SPL that evolves melodies and commits to your song.",
-    "icon": "pMod"
   },
   "studios/melody": {
     "title": "Melody",
@@ -7067,15 +7066,6 @@ window.S88App.splMetadata = {
     "icon": "pMix",
     "about": "Build a mix from silence and check each part against the drums"
   },
-  "studios/oscillator-study": {
-    "icon": "studioOsc",
-    "about": "Nine tuned sources opened by a drum, a swept echo, and noise through octave filters."
-  },
-  "studios/pendulum-clock": {
-    "title": "PENDULUM CLOCK",
-    "about": "Polyrhythmic swinging pendulums, orbital clock, and generative Euclidean beats in pure SPL.",
-    "icon": "studioWest"
-  },
   "studios/perform-desk": {
     "title": "PERFORM DESK",
     "about": "Pure-SPL live performance desk: OST scene launcher, FX snapshots, XY pad, mixer, automation, and scale keys.",
@@ -7085,11 +7075,6 @@ window.S88App.splMetadata = {
     "title": "Piano & Pedals",
     "icon": "studioMelody",
     "about": "Use a synth to hear how piano notes fade, overlap and change with the pedal"
-  },
-  "studios/pocket-canvas": {
-    "title": "POCKET CANVAS",
-    "about": "Pure-SPL port of Pocket Play: touch harp strings, song-writing chord pads, XY tone orb, and chord lane.",
-    "icon": "studioWest"
   },
   "studios/pulse": {
     "title": "Pulse",
@@ -7118,6 +7103,31 @@ window.S88App.splMetadata = {
     "title": "Tape",
     "icon": "studioReel",
     "about": "Edit a recorded phrase with tape speed, cuts, loops and echo"
+  },
+  "studios/acoustics-bowed": {
+    "title": "Bowed strings",
+    "icon": "T_PHYS",
+    "about": "How a bow keeps a string moving: its place, pressure and speed"
+  },
+  "studios/acoustics-formants": {
+    "title": "The voice and its vowels",
+    "icon": "singer",
+    "about": "How the throat turns one buzz into every vowel"
+  },
+  "studios/acoustics-strings": {
+    "title": "Plucked strings",
+    "icon": "T_GUITAR",
+    "about": "Where a string is plucked, how long it rings, and how nylon differs from steel"
+  },
+  "studios/acoustics-struck": {
+    "title": "Struck bars, bells and piano",
+    "icon": "T_PIANO",
+    "about": "What the hammer does, how long things ring, and why a bell seems to have a note it does not make"
+  },
+  "studios/acoustics-winds": {
+    "title": "Wind and brass tubes",
+    "icon": "T_BRASS",
+    "about": "What starts the air moving, and how the tube shapes it"
   },
   "studios/chance-bells": {
     "title": "Ringing the changes",
@@ -7489,6 +7499,31 @@ window.S88App.splMetadata = {
     "icon": "noteDrawTriad",
     "about": "Meantone has sweet chords, and one that howls. Tame it, and hear where it goes"
   },
+  "studios/prod-dynamics": {
+    "title": "Dynamics and compression",
+    "icon": "fx:COMPRESSOR",
+    "about": "What a compressor does: which notes it catches, how firmly, and how soon"
+  },
+  "studios/prod-eq": {
+    "title": "EQ and masking",
+    "icon": "eqBands",
+    "about": "Two parts in the same range hide each other: cut one, then lift the other"
+  },
+  "studios/prod-gain": {
+    "title": "Gain and balance",
+    "icon": "pMix",
+    "about": "Set the faders first: room at the top, and every part in its place"
+  },
+  "studios/prod-master": {
+    "title": "Finishing the mix",
+    "icon": "smartmix",
+    "about": "A little drive, a little glue, a limiter at the end, and two last checks"
+  },
+  "studios/prod-space": {
+    "title": "Space, stereo and depth",
+    "icon": "fx:HALL",
+    "about": "Left and right, near and far, and what is left on one speaker"
+  },
   "studios/rhythm-aksak": {
     "title": "Twos and threes",
     "icon": "steps",
@@ -7699,50 +7734,20 @@ window.S88App.splMetadata = {
     "icon": "studioGrains",
     "about": "Four grains at once from the last seconds of the track"
   },
-  "studios/tool-octave-filters": {
-    "title": "Octave Filters",
-    "icon": "studioOsc",
-    "about": "Eight filters an octave apart, 63 Hz to 8 kHz, two octaves a knob"
-  },
-  "studios/tool-oscillator-bank": {
-    "title": "Oscillator Bank",
-    "icon": "studioOsc",
-    "about": "Mix five sine waves, three square waves and noise"
-  },
   "studios/tool-plate": {
     "title": "Plate",
     "icon": "studioOsc",
     "about": "A steel plate on springs, driven and heard"
-  },
-  "studios/tool-ring-modulator": {
-    "title": "Ring Modulator",
-    "icon": "studioOsc",
-    "about": "The track times an oscillator, or its left channel times its right"
   },
   "studios/tool-tape-loop": {
     "title": "Tape Loop",
     "icon": "studioTape",
     "about": "A loop of tape past four playback heads, the last recorded again"
   },
-  "studios/tool-wobbulator": {
-    "title": "Wobbulator",
-    "icon": "studioOsc",
-    "about": "A sine swept up and down by a slower one"
-  },
   "studios/tool-wow-and-flutter": {
     "title": "Wow and Flutter",
     "icon": "studioTape",
     "about": "A transport never quite steady, so the pitch wanders and shakes"
-  },
-  "studios/west-200": {
-    "title": "West 200",
-    "icon": "studioWest200",
-    "about": "Build a five-step sequence with a separate bass part"
-  },
-  "studios/west-coast": {
-    "title": "West Coast",
-    "icon": "studioWest",
-    "about": "Turn a simple wave into a struck sound with a low-pass gate"
   },
   "transitions/auto": {
     "icon": "rx:AUTO REMIX",
@@ -8167,8 +8172,8 @@ window.S88App.splPatches = [
   {"name":"STEEP BAND","about":"A BAND CUT OUT STEEPLY: AN EIGHTH-ORDER BUTTERWORTH BELOW, AN ELLIPTIC ABOVE","knobs":["LOW","HIGH","P3","P4"],"nodes":[["in","IN",30,150],["out","OUT",630,150],["lo","KNOB",150,20,{"knob":0,"lo":20,"hi":2000,"curve":1}],["hi","KNOB",270,20,{"knob":1,"lo":500,"hi":20000,"curve":1}],["bl","BUTTER",150,120,{"order":8,"high":1}],["el","ELLIPTIC",390,120,{"order":6,"ripple":0.5,"stop":70}],["br","BUTTER",150,260,{"order":8,"high":1}],["er","ELLIPTIC",390,260,{"order":6,"ripple":0.5,"stop":70}]],"wires":[["in","L","bl","in"],["lo",0,"bl","hz"],["bl",0,"el","in"],["hi",0,"el","hz"],["el",0,"out","L"],["in","R","br","in"],["lo",0,"br","hz"],["br",0,"er","in"],["hi",0,"er","hz"],["er",0,"out","R"]]},
   {"name":"ORBIT","about":"THE TRACK PLACED IN A SOUND FIELD AND TURNED ROUND THE LISTENER WITH THE SONG","knobs":["PLACE","BEATS","HEIGHT","MIX"],"nodes":[["in","IN",30,150],["out","OUT",870,150],["az","KNOB",150,20,{"knob":0,"lo":-180,"hi":180}],["bt","KNOB",270,20,{"knob":1,"lo":1,"hi":32,"curve":1}],["el","KNOB",390,20,{"knob":2,"lo":0,"hi":60}],["mx","KNOB",510,20,{"knob":3,"lo":0,"hi":1}],["sum","ADD",150,150],["half","GAIN",270,150,{"amt":0.5}],["clk","CLOCK",270,260],["cv","CONTROL",390,260],["deg","Cx",510,260,{"b":360}],["enc","ENCODE",390,150],["rot","ROTATE",510,150],["dec","DECODE",630,150,{"width":60,"shape":0.5}],["ml","MIX",750,100],["mr","MIX",750,200]],"wires":[["in","L","sum","a"],["in","R","sum","b"],["sum",0,"half","in"],["half",0,"enc","in"],["az",0,"enc","az"],["el",0,"enc","el"],["bt",0,"clk","beats"],["clk",0,"cv","in"],["cv",0,"deg","a"],["deg",0,"rot","yaw"],["enc","w","rot","w"],["enc","x","rot","x"],["enc","y","rot","y"],["enc","z","rot","z"],["rot","w","dec","w"],["rot","x","dec","x"],["rot","y","dec","y"],["rot","z","dec","z"],["in","L","ml","a"],["dec","l","ml","b"],["mx",0,"ml","x"],["in","R","mr","a"],["dec","r","mr","b"],["mx",0,"mr","x"],["ml",0,"out","L"],["mr",0,"out","R"]]},
 ];
-window.S88App.studioPatches = {"ECHO CHAMBER":{"name":"ECHO CHAMBER","knobs":["SIZE","DAMPING","TONE","DISTANCE"],"defaults":[60,40,60,35],"nodes":[["in","IN",12,152,{}],["out","OUT",684,152,{}],["k1","KNOB",12,8,{"knob":0,"lo":0,"hi":100}],["k2","KNOB",124,8,{"knob":1,"lo":0,"hi":100}],["tone","KNOB",348,8,{"knob":2,"lo":1200,"hi":14000,"curve":1}],["far","KNOB",460,8,{"knob":3,"lo":0,"hi":1}],["thinl","HIGHPASS",124,128,{"hz":160}],["thinr","HIGHPASS",124,200,{"hz":160}],["room","NATIVE",236,128,{"fx":28,"p3":40,"p4":80}],["darkl","LOWPASS",348,128,{}],["darkr","LOWPASS",348,200,{}],["xl","MIX",572,104,{}],["xr","MIX",572,200,{}]],"wires":[["in","L","thinl","in"],["in","R","thinr","in"],["thinl",0,"room","L"],["thinr",0,"room","R"],["k1",0,"room","p1"],["k2",0,"room","p2"],["room","L","darkl","in"],["room","R","darkr","in"],["tone",0,"darkl","hz"],["tone",0,"darkr","hz"],["in","L","xl","a"],["darkl",0,"xl","b"],["far",0,"xl","x"],["in","R","xr","a"],["darkr",0,"xr","b"],["far",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]],"about":"A LOUDSPEAKER AND A MICROPHONE IN A BARE ROOM: THE MACHINE'S ROOM BETWEEN TWO FILTERS","tip":"A loudspeaker and a microphone in a bare room"},"GENERATION LOSS":{"name":"GENERATION LOSS","knobs":["LEVEL","WOW","HISS","TOP"],"defaults":[45,25,30,55],"nodes":[["in","IN",12,152,{}],["out","OUT",796,152,{}],["drive","KNOB",12,8,{"knob":0,"lo":0,"hi":100}],["wow","KNOB",124,8,{"knob":1,"lo":0,"hi":100}],["hiss","KNOB",236,8,{"knob":2,"lo":0,"hi":100}],["top","KNOB",348,8,{"knob":3,"lo":2500,"hi":15000,"curve":1}],["copy1","NATIVE",124,104,{"fx":22,"p4":0}],["l1","LOWPASS",236,104,{}],["r1","LOWPASS",236,176,{}],["copy2","NATIVE",348,104,{"fx":22,"p4":0}],["l2","LOWPASS",460,104,{}],["r2","LOWPASS",460,176,{}],["copy3","NATIVE",572,104,{"fx":22,"p4":0}],["l3","LOWPASS",684,104,{}],["r3","LOWPASS",684,176,{}]],"wires":[["in","L","copy1","L"],["in","R","copy1","R"],["drive",0,"copy1","p1"],["wow",0,"copy1","p2"],["hiss",0,"copy1","p3"],["copy1","L","l1","in"],["copy1","R","r1","in"],["top",0,"l1","hz"],["top",0,"r1","hz"],["l1","out","copy2","L"],["r1","out","copy2","R"],["drive",0,"copy2","p1"],["wow",0,"copy2","p2"],["hiss",0,"copy2","p3"],["copy2","L","l2","in"],["copy2","R","r2","in"],["top",0,"l2","hz"],["top",0,"r2","hz"],["l2","out","copy3","L"],["r2","out","copy3","R"],["drive",0,"copy3","p1"],["wow",0,"copy3","p2"],["hiss",0,"copy3","p3"],["copy3","L","l3","in"],["copy3","R","r3","in"],["top",0,"l3","hz"],["top",0,"r3","hz"],["l3","out","out","L"],["r3","out","out","R"]],"about":"A COPY OF A COPY OF A COPY: THE MACHINE'S TAPE THREE TIMES OVER, THE TOP LOST AGAIN EACH TIME","tip":"A copy of a copy of a copy, each duller, noisier and less steady"},"GRAIN CLOUD":{"name":"GRAIN CLOUD","knobs":["SIZE","PITCH","POSITION","SPRAY"],"defaults":[55,50,10,20],"nodes":[["in","IN",12,344,{}],["out","OUT",1020,296,{}],["rate","KNOB",12,8,{"knob":0,"lo":50,"hi":2.5,"curve":1}],["size","KNOB",12,56,{"knob":0,"lo":0.02,"hi":0.4,"curve":1}],["pitch","KNOB",12,104,{"knob":1,"lo":0.5,"hi":2,"curve":1}],["pos","KNOB",12,152,{"knob":2,"lo":0.005,"hi":1.5}],["spray","KNOB",12,200,{"knob":3,"lo":0,"hi":0.5}],["less","Cx",124,104,{"b":-1}],["slip","C+",236,104,{"b":1}],["cross","Cx",348,80,{}],["from","C+",124,152,{}],["sum","ADD",124,344,{}],["mono","GAIN",236,344,{"amt":0.5}],["tape","TAPE",684,248,{"max":2.6}],["go1","RAMP",348,248,{"phase":0}],["env1","RAMP",348,296,{"phase":0.75}],["win1","SINE",460,296,{}],["move1","MULT",460,248,{}],["off1","Cx",124,248,{"b":0}],["at1","C+",236,248,{}],["time1","ADD",572,248,{}],["shut1","MULT",796,248,{}],["grain1","ADD",796,296,{}],["go2","RAMP",348,368,{"phase":0.25}],["env2","RAMP",348,416,{"phase":0}],["win2","SINE",460,416,{}],["move2","MULT",460,368,{}],["off2","Cx",124,368,{"b":0.61}],["at2","C+",236,368,{}],["time2","ADD",572,368,{}],["shut2","MULT",796,368,{}],["grain2","ADD",796,416,{}],["go3","RAMP",348,488,{"phase":0.5}],["env3","RAMP",348,536,{"phase":0.25}],["win3","SINE",460,536,{}],["move3","MULT",460,488,{}],["off3","Cx",124,488,{"b":0.27}],["at3","C+",236,488,{}],["time3","ADD",572,488,{}],["shut3","MULT",796,488,{}],["grain3","ADD",796,536,{}],["go4","RAMP",348,608,{"phase":0.75}],["env4","RAMP",348,656,{"phase":0.5}],["win4","SINE",460,656,{}],["move4","MULT",460,608,{}],["off4","Cx",124,608,{"b":0.89}],["at4","C+",236,608,{}],["time4","ADD",572,608,{}],["shut4","MULT",796,608,{}],["grain4","ADD",796,656,{}],["l","ADD",908,248,{}],["r","ADD",908,368,{}],["gl","GAIN",908,296,{"amt":0.5}],["gr","GAIN",908,416,{"amt":0.5}],["span1","SH",460,272,{}],["start1","SH",572,272,{}],["span2","SH",460,392,{}],["start2","SH",572,392,{}],["span3","SH",460,512,{}],["start3","SH",572,512,{}],["span4","SH",460,632,{}],["start4","SH",572,632,{}]],"wires":[["pitch",0,"less","a"],["less",0,"slip","a"],["size",0,"cross","a"],["slip",0,"cross","b"],["pos",0,"from","a"],["size",0,"from","b"],["in","L","sum","a"],["in","R","sum","b"],["sum",0,"mono","in"],["mono",0,"tape","in"],["rate",0,"go1","hz"],["rate",0,"env1","hz"],["env1",0,"win1","in"],["spray",0,"off1","a"],["from",0,"at1","a"],["off1",0,"at1","b"],["move1",0,"time1","a"],["time1",0,"tape","t1"],["tape","h1","shut1","a"],["win1",0,"shut1","b"],["shut1",0,"grain1","a"],["tape","h1","grain1","b"],["rate",0,"go2","hz"],["rate",0,"env2","hz"],["env2",0,"win2","in"],["spray",0,"off2","a"],["from",0,"at2","a"],["off2",0,"at2","b"],["move2",0,"time2","a"],["time2",0,"tape","t2"],["tape","h2","shut2","a"],["win2",0,"shut2","b"],["shut2",0,"grain2","a"],["tape","h2","grain2","b"],["rate",0,"go3","hz"],["rate",0,"env3","hz"],["env3",0,"win3","in"],["spray",0,"off3","a"],["from",0,"at3","a"],["off3",0,"at3","b"],["move3",0,"time3","a"],["time3",0,"tape","t3"],["tape","h3","shut3","a"],["win3",0,"shut3","b"],["shut3",0,"grain3","a"],["tape","h3","grain3","b"],["rate",0,"go4","hz"],["rate",0,"env4","hz"],["env4",0,"win4","in"],["spray",0,"off4","a"],["from",0,"at4","a"],["off4",0,"at4","b"],["move4",0,"time4","a"],["time4",0,"tape","t4"],["tape","h4","shut4","a"],["win4",0,"shut4","b"],["shut4",0,"grain4","a"],["tape","h4","grain4","b"],["grain1",0,"l","a"],["grain3",0,"l","b"],["grain2",0,"r","a"],["grain4",0,"r","b"],["l",0,"gl","in"],["r",0,"gr","in"],["gl",0,"out","L"],["gr",0,"out","R"],["cross",0,"span1","in"],["go3",0,"span1","trig"],["at1",0,"start1","in"],["go3",0,"start1","trig"],["go1",0,"move1","a"],["span1",0,"move1","b"],["start1",0,"time1","b"],["cross",0,"span2","in"],["go4",0,"span2","trig"],["at2",0,"start2","in"],["go4",0,"start2","trig"],["go2",0,"move2","a"],["span2",0,"move2","b"],["start2",0,"time2","b"],["cross",0,"span3","in"],["go1",0,"span3","trig"],["at3",0,"start3","in"],["go1",0,"start3","trig"],["go3",0,"move3","a"],["span3",0,"move3","b"],["start3",0,"time3","b"],["cross",0,"span4","in"],["go2",0,"span4","trig"],["at4",0,"start4","in"],["go2",0,"start4","trig"],["go4",0,"move4","a"],["span4",0,"move4","b"],["start4",0,"time4","b"]],"about":"FOUR GRAINS AT ONCE FROM THE TRACK'S LAST SECONDS: THEIR SIZE, THEIR PITCH, HOW FAR BACK, AND HOW SCATTERED","tip":"Four grains at once from the last seconds of the track"},"OCTAVE FILTERS":{"name":"OCTAVE FILTERS","knobs":["LOW","LOW MID","HIGH MID","HIGH"],"defaults":[50,50,50,50],"nodes":[["in","IN",12,224,{}],["out","OUT",796,224,{}],["low","KNOB",12,8,{"knob":0,"lo":0,"hi":2}],["lowmid","KNOB",12,56,{"knob":1,"lo":0,"hi":2}],["highmid","KNOB",12,104,{"knob":2,"lo":0,"hi":2}],["high","KNOB",12,152,{"knob":3,"lo":0,"hi":2}],["sum","ADD",12,296,{}],["mono","GAIN",124,296,{"amt":0.5}],["from1","HIGHPASS",236,8,{"hz":45,"q":0.9}],["to1","LOWPASS",348,8,{"hz":89,"q":0.9}],["band1","GAIN",460,8,{}],["from2","HIGHPASS",236,56,{"hz":88,"q":0.9}],["to2","LOWPASS",348,56,{"hz":177,"q":0.9}],["band2","GAIN",460,56,{}],["add2","ADD",572,56,{}],["from3","HIGHPASS",236,104,{"hz":177,"q":0.9}],["to3","LOWPASS",348,104,{"hz":354,"q":0.9}],["band3","GAIN",460,104,{}],["add3","ADD",572,104,{}],["from4","HIGHPASS",236,152,{"hz":354,"q":0.9}],["to4","LOWPASS",348,152,{"hz":707,"q":0.9}],["band4","GAIN",460,152,{}],["add4","ADD",572,152,{}],["from5","HIGHPASS",236,200,{"hz":707,"q":0.9}],["to5","LOWPASS",348,200,{"hz":1414,"q":0.9}],["band5","GAIN",460,200,{}],["add5","ADD",572,200,{}],["from6","HIGHPASS",236,248,{"hz":1414,"q":0.9}],["to6","LOWPASS",348,248,{"hz":2828,"q":0.9}],["band6","GAIN",460,248,{}],["add6","ADD",572,248,{}],["from7","HIGHPASS",236,296,{"hz":2828,"q":0.9}],["to7","LOWPASS",348,296,{"hz":5657,"q":0.9}],["band7","GAIN",460,296,{}],["add7","ADD",572,296,{}],["from8","HIGHPASS",236,344,{"hz":5657,"q":0.9}],["to8","LOWPASS",348,344,{"hz":11314,"q":0.9}],["band8","GAIN",460,344,{}],["add8","ADD",572,344,{}]],"wires":[["in","L","sum","a"],["in","R","sum","b"],["sum",0,"mono","in"],["mono",0,"from1","in"],["from1",0,"to1","in"],["to1",0,"band1","in"],["low",0,"band1","amt"],["mono",0,"from2","in"],["from2",0,"to2","in"],["to2",0,"band2","in"],["low",0,"band2","amt"],["band1",0,"add2","a"],["band2",0,"add2","b"],["mono",0,"from3","in"],["from3",0,"to3","in"],["to3",0,"band3","in"],["lowmid",0,"band3","amt"],["add2",0,"add3","a"],["band3",0,"add3","b"],["mono",0,"from4","in"],["from4",0,"to4","in"],["to4",0,"band4","in"],["lowmid",0,"band4","amt"],["add3",0,"add4","a"],["band4",0,"add4","b"],["mono",0,"from5","in"],["from5",0,"to5","in"],["to5",0,"band5","in"],["highmid",0,"band5","amt"],["add4",0,"add5","a"],["band5",0,"add5","b"],["mono",0,"from6","in"],["from6",0,"to6","in"],["to6",0,"band6","in"],["highmid",0,"band6","amt"],["add5",0,"add6","a"],["band6",0,"add6","b"],["mono",0,"from7","in"],["from7",0,"to7","in"],["to7",0,"band7","in"],["high",0,"band7","amt"],["add6",0,"add7","a"],["band7",0,"add7","b"],["mono",0,"from8","in"],["from8",0,"to8","in"],["to8",0,"band8","in"],["high",0,"band8","amt"],["add7",0,"add8","a"],["band8",0,"add8","b"],["add8",0,"out","L"],["add8",0,"out","R"]],"about":"EIGHT FILTERS AN OCTAVE APART, 63 HZ TO 8 KHZ: FOUR KNOBS, TWO OCTAVES EACH. A BAND ALONE IS A VOICE OF ITS OWN","tip":"Eight filters an octave apart, 63 Hz to 8 kHz, two octaves a knob"},"OSCILLATOR BANK":{"name":"OSCILLATOR BANK","knobs":["LEVEL","TUNE","KEYED","NOISE"],"defaults":[50,50,0,20],"nodes":[["in","IN",12,488,{}],["out","OUT",1020,248,{}],["level","KNOB",684,8,{"knob":0,"lo":0,"hi":2}],["tune","KNOB",12,8,{"knob":1,"lo":0.5,"hi":2,"curve":1}],["keyed","KNOB",460,488,{"knob":2,"lo":0,"hi":1}],["hiss","KNOB",12,440,{"knob":3,"lo":0,"hi":0.5}],["tune1","Cx",124,56,{"a":110}],["ramp1","RAMP",236,56,{"phase":0}],["osc1","SINE",348,56,{}],["lvl1","GAIN",572,56,{"amt":0.16}],["tune2","Cx",124,104,{"a":164.8}],["ramp2","RAMP",236,104,{"phase":0.37}],["osc2","SINE",348,104,{}],["lvl2","GAIN",572,104,{"amt":0.12}],["add2","ADD",684,104,{}],["tune3","Cx",124,152,{"a":277.2}],["ramp3","RAMP",236,152,{"phase":0.74}],["osc3","SINE",348,152,{}],["lvl3","GAIN",572,152,{"amt":0.1}],["add3","ADD",684,152,{}],["tune4","Cx",124,200,{"a":466.2}],["ramp4","RAMP",236,200,{"phase":0.10999999999999988}],["osc4","SINE",348,200,{}],["lvl4","GAIN",572,200,{"amt":0.08}],["add4","ADD",684,200,{}],["tune5","Cx",124,248,{"a":739.9}],["ramp5","RAMP",236,248,{"phase":0.48}],["osc5","SINE",348,248,{}],["lvl5","GAIN",572,248,{"amt":0.06}],["add5","ADD",684,248,{}],["tune6","Cx",124,296,{"a":55}],["osc6","VCO",348,296,{"width":0.5}],["lvl6","GAIN",572,296,{"amt":0.07}],["add6","ADD",684,296,{}],["tune7","Cx",124,344,{"a":82.4}],["osc7","VCO",348,344,{"width":0.5}],["lvl7","GAIN",572,344,{"amt":0.05}],["add7","ADD",684,344,{}],["tune8","Cx",124,392,{"a":329.6}],["osc8","VCO",348,392,{"width":0.5}],["lvl8","GAIN",572,392,{"amt":0.03}],["add8","ADD",684,392,{}],["noise","NOISE",124,440,{}],["band","LOWPASS",236,440,{"hz":2400,"q":3}],["lvl9","GAIN",572,440,{}],["add9","ADD",684,440,{}],["sum","ADD",124,488,{}],["mono","GAIN",236,488,{"amt":0.5}],["env","FOLLOW",348,488,{"ms":12}],["open","GAIN",348,536,{"amt":6}],["top","CLIP",460,536,{"level":1}],["one","NUMBER",572,536,{"v":1}],["key","MIX",684,488,{}],["gate","MULT",796,248,{}],["vol","GAIN",908,248,{}]],"wires":[["tune",0,"tune1","b"],["tune1",0,"ramp1","hz"],["ramp1",0,"osc1","in"],["osc1",0,"lvl1","in"],["tune",0,"tune2","b"],["tune2",0,"ramp2","hz"],["ramp2",0,"osc2","in"],["osc2",0,"lvl2","in"],["lvl1",0,"add2","a"],["lvl2",0,"add2","b"],["tune",0,"tune3","b"],["tune3",0,"ramp3","hz"],["ramp3",0,"osc3","in"],["osc3",0,"lvl3","in"],["add2",0,"add3","a"],["lvl3",0,"add3","b"],["tune",0,"tune4","b"],["tune4",0,"ramp4","hz"],["ramp4",0,"osc4","in"],["osc4",0,"lvl4","in"],["add3",0,"add4","a"],["lvl4",0,"add4","b"],["tune",0,"tune5","b"],["tune5",0,"ramp5","hz"],["ramp5",0,"osc5","in"],["osc5",0,"lvl5","in"],["add4",0,"add5","a"],["lvl5",0,"add5","b"],["tune",0,"tune6","b"],["tune6",0,"osc6","hz"],["osc6","pulse","lvl6","in"],["add5",0,"add6","a"],["lvl6",0,"add6","b"],["tune",0,"tune7","b"],["tune7",0,"osc7","hz"],["osc7","pulse","lvl7","in"],["add6",0,"add7","a"],["lvl7",0,"add7","b"],["tune",0,"tune8","b"],["tune8",0,"osc8","hz"],["osc8","pulse","lvl8","in"],["add7",0,"add8","a"],["lvl8",0,"add8","b"],["noise",0,"band","in"],["band",0,"lvl9","in"],["hiss",0,"lvl9","amt"],["add8",0,"add9","a"],["lvl9",0,"add9","b"],["in","L","sum","a"],["in","R","sum","b"],["sum",0,"mono","in"],["mono",0,"env","in"],["env",0,"open","in"],["open",0,"top","in"],["one",0,"key","a"],["top",0,"key","b"],["keyed",0,"key","x"],["add9",0,"gate","a"],["key",0,"gate","b"],["gate",0,"vol","in"],["level",0,"vol","amt"],["vol",0,"out","L"],["vol",0,"out","R"]],"about":"NINE SOURCES TUNED BY HAND: FIVE SINES, THREE SQUARES AND NOISE, ADDED. KEYED, THEY SOUND ONLY WHILE THE TRACK DOES","tip":"Mix five sine waves, three square waves and noise"},"PLATE":{"name":"PLATE","knobs":["DECAY","DAMPING","TONE","DISTANCE"],"defaults":[55,35,75,30],"nodes":[["in","IN",12,152,{}],["out","OUT",684,152,{}],["k1","KNOB",12,8,{"knob":0,"lo":0,"hi":100}],["k2","KNOB",124,8,{"knob":1,"lo":0,"hi":100}],["tone","KNOB",348,8,{"knob":2,"lo":1200,"hi":14000,"curve":1}],["far","KNOB",460,8,{"knob":3,"lo":0,"hi":1}],["thinl","HIGHPASS",124,128,{"hz":160}],["thinr","HIGHPASS",124,200,{"hz":160}],["room","NATIVE",236,128,{"fx":27,"p3":40,"p4":80}],["darkl","LOWPASS",348,128,{}],["darkr","LOWPASS",348,200,{}],["xl","MIX",572,104,{}],["xr","MIX",572,200,{}]],"wires":[["in","L","thinl","in"],["in","R","thinr","in"],["thinl",0,"room","L"],["thinr",0,"room","R"],["k1",0,"room","p1"],["k2",0,"room","p2"],["room","L","darkl","in"],["room","R","darkr","in"],["tone",0,"darkl","hz"],["tone",0,"darkr","hz"],["in","L","xl","a"],["darkl",0,"xl","b"],["far",0,"xl","x"],["in","R","xr","a"],["darkr",0,"xr","b"],["far",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]],"about":"A STEEL PLATE ON SPRINGS, DRIVEN AND HEARD: THE MACHINE'S PLATE BETWEEN TWO FILTERS","tip":"A steel plate on springs, driven and heard"},"RING MODULATOR":{"name":"RING MODULATOR","knobs":["PITCH","L X R","DEPTH","LEVEL"],"defaults":[50,0,100,50],"nodes":[["in","IN",12,152,{}],["out","OUT",796,152,{}],["pitch","KNOB",12,8,{"knob":0,"lo":20,"hi":5000,"curve":1}],["other","KNOB",236,8,{"knob":1,"lo":0,"hi":1}],["depth","KNOB",460,8,{"knob":2,"lo":0,"hi":1}],["level","KNOB",572,8,{"knob":3,"lo":0,"hi":2}],["ramp","RAMP",124,56,{}],["osc","SINE",236,80,{}],["with","MIX",348,104,{}],["ring","MULT",460,128,{}],["wet","MIX",572,152,{}],["vol","GAIN",684,152,{}]],"wires":[["pitch",0,"ramp","hz"],["ramp",0,"osc","in"],["osc",0,"with","a"],["in","R","with","b"],["other",0,"with","x"],["in","L","ring","a"],["with",0,"ring","b"],["in","L","wet","a"],["ring",0,"wet","b"],["depth",0,"wet","x"],["wet",0,"vol","in"],["level",0,"vol","amt"],["vol",0,"out","L"],["vol",0,"out","R"]],"about":"THE TRACK TIMES AN OSCILLATOR, OR ITS LEFT TIMES ITS RIGHT: THE SUMS AND DIFFERENCES OF THEIR PITCHES","tip":"The track times an oscillator, or its left channel times its right"},"TAPE LOOP":{"name":"TAPE LOOP","knobs":["LENGTH","AGAIN","TONE","MIX"],"defaults":[55,60,60,50],"nodes":[["in","IN",12,200,{}],["out","OUT",908,200,{}],["len","KNOB",12,8,{"knob":0,"lo":0.08,"hi":1.5,"curve":1}],["fb","KNOB",460,8,{"knob":1,"lo":0,"hi":0.95}],["tone","KNOB",572,8,{"knob":2,"lo":600,"hi":12000,"curve":1}],["mix","KNOB",684,8,{"knob":3,"lo":0,"hi":1}],["q1","GAIN",348,8,{"amt":0.25}],["q2","GAIN",348,56,{"amt":0.5}],["q3","GAIN",348,104,{"amt":0.75}],["glide","SLEW",236,8,{"up":4,"down":4}],["sum","ADD",124,200,{}],["mono","GAIN",236,200,{"amt":0.5}],["rec","ADD",348,200,{}],["tape","TAPE",460,152,{"max":1.6}],["dull","LOWPASS",572,296,{}],["sat","SATURATE",460,296,{}],["again","GAIN",348,296,{}],["hl","ADD",572,104,{}],["hr","ADD",572,200,{}],["gl","GAIN",684,104,{"amt":0.7}],["gr","GAIN",684,200,{"amt":0.7}],["xl","MIX",796,104,{}],["xr","MIX",796,200,{}]],"wires":[["len",0,"glide","in"],["glide",0,"q1","in"],["glide",0,"q2","in"],["glide",0,"q3","in"],["in","L","sum","a"],["in","R","sum","b"],["sum",0,"mono","in"],["mono",0,"rec","a"],["rec",0,"tape","in"],["q1",0,"tape","t1"],["q2",0,"tape","t2"],["q3",0,"tape","t3"],["glide",0,"tape","t4"],["tape","h4","dull","in"],["tone",0,"dull","hz"],["dull",0,"sat","in"],["sat",0,"again","in"],["fb",0,"again","amt"],["again",0,"rec","b"],["tape","h1","hl","a"],["tape","h3","hl","b"],["tape","h2","hr","a"],["tape","h4","hr","b"],["hl",0,"gl","in"],["hr",0,"gr","in"],["in","L","xl","a"],["gl",0,"xl","b"],["mix",0,"xl","x"],["in","R","xr","a"],["gr",0,"xr","b"],["mix",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]],"about":"A LOOP OF TAPE PAST FOUR PLAYBACK HEADS, A QUARTER OF IT APART; THE LAST HEAD RECORDED AGAIN","tip":"A loop of tape past four playback heads, the last recorded again"},"WOBBULATOR":{"name":"WOBBULATOR","knobs":["CENTRE","WIDTH","RATE","LEVEL"],"defaults":[45,60,45,50],"nodes":[["in","IN",12,200,{}],["out","OUT",796,104,{}],["centre","KNOB",12,8,{"knob":0,"lo":40,"hi":4000,"curve":1}],["width","KNOB",12,56,{"knob":1,"lo":0,"hi":0.9}],["rate","KNOB",12,104,{"knob":2,"lo":0.05,"hi":20,"curve":1}],["level","KNOB",12,152,{"knob":3,"lo":0,"hi":0.8}],["sweep","LFO",124,80,{}],["one","NUMBER",124,152,{"v":1}],["about","ADD",236,104,{}],["read","CONTROL",348,104,{}],["hz","Cx",460,56,{}],["ramp","RAMP",572,56,{}],["osc","SINE",572,104,{}],["vol","GAIN",684,104,{}]],"wires":[["rate",0,"sweep","hz"],["width",0,"sweep","depth"],["sweep",0,"about","a"],["one",0,"about","b"],["about",0,"read","in"],["centre",0,"hz","a"],["read",0,"hz","b"],["hz",0,"ramp","hz"],["ramp",0,"osc","in"],["osc",0,"vol","in"],["level",0,"vol","amt"],["vol",0,"out","L"],["vol",0,"out","R"]],"about":"A SINE SWEPT UP AND DOWN BY A SLOWER ONE: A TEST OSCILLATOR, PLAYED","tip":"A sine swept up and down by a slower one"},"WOW AND FLUTTER":{"name":"WOW AND FLUTTER","knobs":["WOW","FLUTTER","WOW RATE","FLUT RATE"],"defaults":[35,30,50,50],"nodes":[["in","IN",12,200,{}],["out","OUT",684,200,{}],["wow","KNOB",12,8,{"knob":0,"lo":0,"hi":0.006}],["flut","KNOB",12,56,{"knob":1,"lo":0,"hi":0.0004}],["wrate","KNOB",12,104,{"knob":2,"lo":0.2,"hi":2,"curve":1}],["frate","KNOB",12,152,{"knob":3,"lo":4,"hi":14,"curve":1}],["slow","LFO",124,8,{}],["quick","LFO",124,80,{}],["both","ADD",236,32,{}],["rest","NUMBER",236,104,{"v":0.008}],["time","ADD",348,56,{}],["tl","TAPE",460,104,{"max":0.05}],["tr","TAPE",460,224,{"max":0.05}]],"wires":[["wrate",0,"slow","hz"],["wow",0,"slow","depth"],["frate",0,"quick","hz"],["flut",0,"quick","depth"],["slow",0,"both","a"],["quick",0,"both","b"],["both",0,"time","a"],["rest",0,"time","b"],["in","L","tl","in"],["in","R","tr","in"],["time",0,"tl","t1"],["time",0,"tr","t1"],["tl","h1","out","L"],["tr","h1","out","R"]],"about":"A TRANSPORT NEVER QUITE STEADY: A SLOW WOW AND A QUICK FLUTTER MOVE THE HEAD, SO THE PITCH","tip":"A transport never quite steady, so the pitch wanders and shakes"}};
-window.S88App.editorStudios = [{"id":"tape","title":"Tape","icon":"studioTape","about":"Change playback speed, pitch and tape wear.","play":"Play once. Listen to what comes back.","tools":[{"name":"TAPE LOOP","units":{"len":"ms","fb":"%","tone":"Hz","mix":"%"},"knob":"LENGTH","values":[20,80],"labels":["Short gaps","Long gaps"],"hint":"Four tape heads play the same sound. Can you hear the echoes alternate left and right?"},{"name":"WOW AND FLUTTER","units":{"wow":"ms","flut":"ms","wrate":"Hz","frate":"Hz"},"knob":"WOW","values":[0,75],"labels":["No wow","Wandering"],"hint":"Wow is the slow pitch drift of uneven tape speed. Listen for it on a long sound."},{"name":"GENERATION LOSS","units":{"top":"Hz"},"knob":"TOP","values":[15,90],"labels":["Dull","Bright"],"hint":"This tape passes through three copies. Listen for the edges of drum hits getting softer."}]},{"id":"osc","title":"Oscillator","icon":"studioOsc","about":"Tune a bank of oscillators and shape the sound with filters.","play":"Try a low sound, then a high one.","tools":[{"name":"OSCILLATOR BANK","units":{"level":"x","tune":"x","keyed":"%","hiss":"x"},"knob":"KEYED","values":[0,100],"labels":["Continuous","Follow track"],"hint":"Let the track act as a switch. Does the bank fall quiet between hits?"},{"name":"WOBBULATOR","units":{"centre":"Hz","width":"%","rate":"Hz","level":"x"},"knob":"RATE","values":[18,78],"labels":["Long sweep","Fast wobble"],"hint":"This test oscillator sweeps above and below a central pitch. When does the sweep become a wobble?"},{"name":"RING MODULATOR","units":{"pitch":"Hz","other":"%","depth":"%","level":"x"},"knob":"DEPTH","values":[0,100],"labels":["Original","Metallic"],"hint":"A ring modulator makes sum and difference tones. Can you still pick out the original pitch?"},{"name":"OCTAVE FILTERS","units":{"low":"x","lowmid":"x","highmid":"x","high":"x"},"knob":"LOW","values":[0,65],"labels":["Cut lows","Bring back"],"hint":"One knob controls the bands at 63 and 125 Hz. Which sounds lose their weight?"},{"name":"ECHO CHAMBER","units":{"tone":"Hz","far":"%"},"knob":"DISTANCE","values":[8,80],"labels":["Near","Far"],"hint":"Imagine moving a microphone away from a speaker. Listen for the room between the sounds."},{"name":"PLATE","units":{"tone":"Hz","far":"%"},"knob":"DECAY","values":[10,85],"labels":["Short","Long"],"hint":"A plate reverb imitates a vibrating metal sheet. How long does the last hit hang in the air?"}]},{"id":"grains","title":"Grains","icon":"studioGrains","about":"Scatter tiny fragments of a recording.","play":"Play a sound and listen for its fragments.","tools":[{"name":"GRAIN CLOUD","units":{"size":"ms","pitch":"x","pos":"ms","spray":"ms"},"knob":"SIZE","values":[8,85],"labels":["Tiny grains","Long grains"],"hint":"The cloud replays four fragments at once. How small can they get before you lose the rhythm?"}]},{"id":"loss","title":"Loss","icon":"studioLoss","about":"Send tracks to four loops and listen as each copy changes.","tabs":[{"id":"sends","label":"Tracks","hint":"Raise a track send to feed this loop."},{"id":"machine","label":"Machine","hint":"Choose Machine to change how the loop copies itself."},{"id":"motion","label":"LFO","hint":"Playback bends pitch live, even on Freeze. For other targets, choose Recopy in Machine."}]}];
+window.S88App.studioPatches = {"ECHO CHAMBER":{"name":"ECHO CHAMBER","knobs":["SIZE","DAMPING","TONE","DISTANCE"],"defaults":[60,40,60,35],"nodes":[["in","IN",12,152,{}],["out","OUT",684,152,{}],["k1","KNOB",12,8,{"knob":0,"lo":0,"hi":100}],["k2","KNOB",124,8,{"knob":1,"lo":0,"hi":100}],["tone","KNOB",348,8,{"knob":2,"lo":1200,"hi":14000,"curve":1}],["far","KNOB",460,8,{"knob":3,"lo":0,"hi":1}],["thinl","HIGHPASS",124,128,{"hz":160}],["thinr","HIGHPASS",124,200,{"hz":160}],["room","NATIVE",236,128,{"fx":28,"p3":40,"p4":80}],["darkl","LOWPASS",348,128,{}],["darkr","LOWPASS",348,200,{}],["xl","MIX",572,104,{}],["xr","MIX",572,200,{}]],"wires":[["in","L","thinl","in"],["in","R","thinr","in"],["thinl",0,"room","L"],["thinr",0,"room","R"],["k1",0,"room","p1"],["k2",0,"room","p2"],["room","L","darkl","in"],["room","R","darkr","in"],["tone",0,"darkl","hz"],["tone",0,"darkr","hz"],["in","L","xl","a"],["darkl",0,"xl","b"],["far",0,"xl","x"],["in","R","xr","a"],["darkr",0,"xr","b"],["far",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]],"about":"A LOUDSPEAKER AND A MICROPHONE IN A BARE ROOM: THE MACHINE'S ROOM BETWEEN TWO FILTERS","tip":"A loudspeaker and a microphone in a bare room"},"GENERATION LOSS":{"name":"GENERATION LOSS","knobs":["LEVEL","WOW","HISS","TOP"],"defaults":[45,25,30,55],"nodes":[["in","IN",12,152,{}],["out","OUT",796,152,{}],["drive","KNOB",12,8,{"knob":0,"lo":0,"hi":100}],["wow","KNOB",124,8,{"knob":1,"lo":0,"hi":100}],["hiss","KNOB",236,8,{"knob":2,"lo":0,"hi":100}],["top","KNOB",348,8,{"knob":3,"lo":2500,"hi":15000,"curve":1}],["copy1","NATIVE",124,104,{"fx":22,"p4":0}],["l1","LOWPASS",236,104,{}],["r1","LOWPASS",236,176,{}],["copy2","NATIVE",348,104,{"fx":22,"p4":0}],["l2","LOWPASS",460,104,{}],["r2","LOWPASS",460,176,{}],["copy3","NATIVE",572,104,{"fx":22,"p4":0}],["l3","LOWPASS",684,104,{}],["r3","LOWPASS",684,176,{}]],"wires":[["in","L","copy1","L"],["in","R","copy1","R"],["drive",0,"copy1","p1"],["wow",0,"copy1","p2"],["hiss",0,"copy1","p3"],["copy1","L","l1","in"],["copy1","R","r1","in"],["top",0,"l1","hz"],["top",0,"r1","hz"],["l1","out","copy2","L"],["r1","out","copy2","R"],["drive",0,"copy2","p1"],["wow",0,"copy2","p2"],["hiss",0,"copy2","p3"],["copy2","L","l2","in"],["copy2","R","r2","in"],["top",0,"l2","hz"],["top",0,"r2","hz"],["l2","out","copy3","L"],["r2","out","copy3","R"],["drive",0,"copy3","p1"],["wow",0,"copy3","p2"],["hiss",0,"copy3","p3"],["copy3","L","l3","in"],["copy3","R","r3","in"],["top",0,"l3","hz"],["top",0,"r3","hz"],["l3","out","out","L"],["r3","out","out","R"]],"about":"A COPY OF A COPY OF A COPY: THE MACHINE'S TAPE THREE TIMES OVER, THE TOP LOST AGAIN EACH TIME","tip":"A copy of a copy of a copy, each duller, noisier and less steady"},"GRAIN CLOUD":{"name":"GRAIN CLOUD","knobs":["SIZE","PITCH","POSITION","SPRAY"],"defaults":[55,50,10,20],"nodes":[["in","IN",12,344,{}],["out","OUT",1020,296,{}],["rate","KNOB",12,8,{"knob":0,"lo":50,"hi":2.5,"curve":1}],["size","KNOB",12,56,{"knob":0,"lo":0.02,"hi":0.4,"curve":1}],["pitch","KNOB",12,104,{"knob":1,"lo":0.5,"hi":2,"curve":1}],["pos","KNOB",12,152,{"knob":2,"lo":0.005,"hi":1.5}],["spray","KNOB",12,200,{"knob":3,"lo":0,"hi":0.5}],["less","Cx",124,104,{"b":-1}],["slip","C+",236,104,{"b":1}],["cross","Cx",348,80,{}],["from","C+",124,152,{}],["sum","ADD",124,344,{}],["mono","GAIN",236,344,{"amt":0.5}],["tape","TAPE",684,248,{"max":2.6}],["go1","RAMP",348,248,{"phase":0}],["env1","RAMP",348,296,{"phase":0.75}],["win1","SINE",460,296,{}],["move1","MULT",460,248,{}],["off1","Cx",124,248,{"b":0}],["at1","C+",236,248,{}],["time1","ADD",572,248,{}],["shut1","MULT",796,248,{}],["grain1","ADD",796,296,{}],["go2","RAMP",348,368,{"phase":0.25}],["env2","RAMP",348,416,{"phase":0}],["win2","SINE",460,416,{}],["move2","MULT",460,368,{}],["off2","Cx",124,368,{"b":0.61}],["at2","C+",236,368,{}],["time2","ADD",572,368,{}],["shut2","MULT",796,368,{}],["grain2","ADD",796,416,{}],["go3","RAMP",348,488,{"phase":0.5}],["env3","RAMP",348,536,{"phase":0.25}],["win3","SINE",460,536,{}],["move3","MULT",460,488,{}],["off3","Cx",124,488,{"b":0.27}],["at3","C+",236,488,{}],["time3","ADD",572,488,{}],["shut3","MULT",796,488,{}],["grain3","ADD",796,536,{}],["go4","RAMP",348,608,{"phase":0.75}],["env4","RAMP",348,656,{"phase":0.5}],["win4","SINE",460,656,{}],["move4","MULT",460,608,{}],["off4","Cx",124,608,{"b":0.89}],["at4","C+",236,608,{}],["time4","ADD",572,608,{}],["shut4","MULT",796,608,{}],["grain4","ADD",796,656,{}],["l","ADD",908,248,{}],["r","ADD",908,368,{}],["gl","GAIN",908,296,{"amt":0.5}],["gr","GAIN",908,416,{"amt":0.5}],["span1","SH",460,272,{}],["start1","SH",572,272,{}],["span2","SH",460,392,{}],["start2","SH",572,392,{}],["span3","SH",460,512,{}],["start3","SH",572,512,{}],["span4","SH",460,632,{}],["start4","SH",572,632,{}]],"wires":[["pitch",0,"less","a"],["less",0,"slip","a"],["size",0,"cross","a"],["slip",0,"cross","b"],["pos",0,"from","a"],["size",0,"from","b"],["in","L","sum","a"],["in","R","sum","b"],["sum",0,"mono","in"],["mono",0,"tape","in"],["rate",0,"go1","hz"],["rate",0,"env1","hz"],["env1",0,"win1","in"],["spray",0,"off1","a"],["from",0,"at1","a"],["off1",0,"at1","b"],["move1",0,"time1","a"],["time1",0,"tape","t1"],["tape","h1","shut1","a"],["win1",0,"shut1","b"],["shut1",0,"grain1","a"],["tape","h1","grain1","b"],["rate",0,"go2","hz"],["rate",0,"env2","hz"],["env2",0,"win2","in"],["spray",0,"off2","a"],["from",0,"at2","a"],["off2",0,"at2","b"],["move2",0,"time2","a"],["time2",0,"tape","t2"],["tape","h2","shut2","a"],["win2",0,"shut2","b"],["shut2",0,"grain2","a"],["tape","h2","grain2","b"],["rate",0,"go3","hz"],["rate",0,"env3","hz"],["env3",0,"win3","in"],["spray",0,"off3","a"],["from",0,"at3","a"],["off3",0,"at3","b"],["move3",0,"time3","a"],["time3",0,"tape","t3"],["tape","h3","shut3","a"],["win3",0,"shut3","b"],["shut3",0,"grain3","a"],["tape","h3","grain3","b"],["rate",0,"go4","hz"],["rate",0,"env4","hz"],["env4",0,"win4","in"],["spray",0,"off4","a"],["from",0,"at4","a"],["off4",0,"at4","b"],["move4",0,"time4","a"],["time4",0,"tape","t4"],["tape","h4","shut4","a"],["win4",0,"shut4","b"],["shut4",0,"grain4","a"],["tape","h4","grain4","b"],["grain1",0,"l","a"],["grain3",0,"l","b"],["grain2",0,"r","a"],["grain4",0,"r","b"],["l",0,"gl","in"],["r",0,"gr","in"],["gl",0,"out","L"],["gr",0,"out","R"],["cross",0,"span1","in"],["go3",0,"span1","trig"],["at1",0,"start1","in"],["go3",0,"start1","trig"],["go1",0,"move1","a"],["span1",0,"move1","b"],["start1",0,"time1","b"],["cross",0,"span2","in"],["go4",0,"span2","trig"],["at2",0,"start2","in"],["go4",0,"start2","trig"],["go2",0,"move2","a"],["span2",0,"move2","b"],["start2",0,"time2","b"],["cross",0,"span3","in"],["go1",0,"span3","trig"],["at3",0,"start3","in"],["go1",0,"start3","trig"],["go3",0,"move3","a"],["span3",0,"move3","b"],["start3",0,"time3","b"],["cross",0,"span4","in"],["go2",0,"span4","trig"],["at4",0,"start4","in"],["go2",0,"start4","trig"],["go4",0,"move4","a"],["span4",0,"move4","b"],["start4",0,"time4","b"]],"about":"FOUR GRAINS AT ONCE FROM THE TRACK'S LAST SECONDS: THEIR SIZE, THEIR PITCH, HOW FAR BACK, AND HOW SCATTERED","tip":"Four grains at once from the last seconds of the track"},"PLATE":{"name":"PLATE","knobs":["DECAY","DAMPING","TONE","DISTANCE"],"defaults":[55,35,75,30],"nodes":[["in","IN",12,152,{}],["out","OUT",684,152,{}],["k1","KNOB",12,8,{"knob":0,"lo":0,"hi":100}],["k2","KNOB",124,8,{"knob":1,"lo":0,"hi":100}],["tone","KNOB",348,8,{"knob":2,"lo":1200,"hi":14000,"curve":1}],["far","KNOB",460,8,{"knob":3,"lo":0,"hi":1}],["thinl","HIGHPASS",124,128,{"hz":160}],["thinr","HIGHPASS",124,200,{"hz":160}],["room","NATIVE",236,128,{"fx":27,"p3":40,"p4":80}],["darkl","LOWPASS",348,128,{}],["darkr","LOWPASS",348,200,{}],["xl","MIX",572,104,{}],["xr","MIX",572,200,{}]],"wires":[["in","L","thinl","in"],["in","R","thinr","in"],["thinl",0,"room","L"],["thinr",0,"room","R"],["k1",0,"room","p1"],["k2",0,"room","p2"],["room","L","darkl","in"],["room","R","darkr","in"],["tone",0,"darkl","hz"],["tone",0,"darkr","hz"],["in","L","xl","a"],["darkl",0,"xl","b"],["far",0,"xl","x"],["in","R","xr","a"],["darkr",0,"xr","b"],["far",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]],"about":"A STEEL PLATE ON SPRINGS, DRIVEN AND HEARD: THE MACHINE'S PLATE BETWEEN TWO FILTERS","tip":"A steel plate on springs, driven and heard"},"TAPE LOOP":{"name":"TAPE LOOP","knobs":["LENGTH","AGAIN","TONE","MIX"],"defaults":[55,60,60,50],"nodes":[["in","IN",12,200,{}],["out","OUT",908,200,{}],["len","KNOB",12,8,{"knob":0,"lo":0.08,"hi":1.5,"curve":1}],["fb","KNOB",460,8,{"knob":1,"lo":0,"hi":0.95}],["tone","KNOB",572,8,{"knob":2,"lo":600,"hi":12000,"curve":1}],["mix","KNOB",684,8,{"knob":3,"lo":0,"hi":1}],["q1","GAIN",348,8,{"amt":0.25}],["q2","GAIN",348,56,{"amt":0.5}],["q3","GAIN",348,104,{"amt":0.75}],["glide","SLEW",236,8,{"up":4,"down":4}],["sum","ADD",124,200,{}],["mono","GAIN",236,200,{"amt":0.5}],["rec","ADD",348,200,{}],["tape","TAPE",460,152,{"max":1.6}],["dull","LOWPASS",572,296,{}],["sat","SATURATE",460,296,{}],["again","GAIN",348,296,{}],["hl","ADD",572,104,{}],["hr","ADD",572,200,{}],["gl","GAIN",684,104,{"amt":0.7}],["gr","GAIN",684,200,{"amt":0.7}],["xl","MIX",796,104,{}],["xr","MIX",796,200,{}]],"wires":[["len",0,"glide","in"],["glide",0,"q1","in"],["glide",0,"q2","in"],["glide",0,"q3","in"],["in","L","sum","a"],["in","R","sum","b"],["sum",0,"mono","in"],["mono",0,"rec","a"],["rec",0,"tape","in"],["q1",0,"tape","t1"],["q2",0,"tape","t2"],["q3",0,"tape","t3"],["glide",0,"tape","t4"],["tape","h4","dull","in"],["tone",0,"dull","hz"],["dull",0,"sat","in"],["sat",0,"again","in"],["fb",0,"again","amt"],["again",0,"rec","b"],["tape","h1","hl","a"],["tape","h3","hl","b"],["tape","h2","hr","a"],["tape","h4","hr","b"],["hl",0,"gl","in"],["hr",0,"gr","in"],["in","L","xl","a"],["gl",0,"xl","b"],["mix",0,"xl","x"],["in","R","xr","a"],["gr",0,"xr","b"],["mix",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]],"about":"A LOOP OF TAPE PAST FOUR PLAYBACK HEADS, A QUARTER OF IT APART; THE LAST HEAD RECORDED AGAIN","tip":"A loop of tape past four playback heads, the last recorded again"},"WOW AND FLUTTER":{"name":"WOW AND FLUTTER","knobs":["WOW","FLUTTER","WOW RATE","FLUT RATE"],"defaults":[35,30,50,50],"nodes":[["in","IN",12,200,{}],["out","OUT",684,200,{}],["wow","KNOB",12,8,{"knob":0,"lo":0,"hi":0.006}],["flut","KNOB",12,56,{"knob":1,"lo":0,"hi":0.0004}],["wrate","KNOB",12,104,{"knob":2,"lo":0.2,"hi":2,"curve":1}],["frate","KNOB",12,152,{"knob":3,"lo":4,"hi":14,"curve":1}],["slow","LFO",124,8,{}],["quick","LFO",124,80,{}],["both","ADD",236,32,{}],["rest","NUMBER",236,104,{"v":0.008}],["time","ADD",348,56,{}],["tl","TAPE",460,104,{"max":0.05}],["tr","TAPE",460,224,{"max":0.05}]],"wires":[["wrate",0,"slow","hz"],["wow",0,"slow","depth"],["frate",0,"quick","hz"],["flut",0,"quick","depth"],["slow",0,"both","a"],["quick",0,"both","b"],["both",0,"time","a"],["rest",0,"time","b"],["in","L","tl","in"],["in","R","tr","in"],["time",0,"tl","t1"],["time",0,"tr","t1"],["tl","h1","out","L"],["tr","h1","out","R"]],"about":"A TRANSPORT NEVER QUITE STEADY: A SLOW WOW AND A QUICK FLUTTER MOVE THE HEAD, SO THE PITCH","tip":"A transport never quite steady, so the pitch wanders and shakes"}};
+window.S88App.editorStudios = [{"id":"tape","title":"Tape","icon":"studioTape","about":"Change playback speed, pitch and tape wear.","play":"Play once. Listen to what comes back.","tools":[{"name":"TAPE LOOP","units":{"len":"ms","fb":"%","tone":"Hz","mix":"%"},"knob":"LENGTH","values":[20,80],"labels":["Short gaps","Long gaps"],"hint":"Four tape heads play the same sound. Can you hear the echoes alternate left and right?"},{"name":"WOW AND FLUTTER","units":{"wow":"ms","flut":"ms","wrate":"Hz","frate":"Hz"},"knob":"WOW","values":[0,75],"labels":["No wow","Wandering"],"hint":"Wow is the slow pitch drift of uneven tape speed. Listen for it on a long sound."},{"name":"GENERATION LOSS","units":{"top":"Hz"},"knob":"TOP","values":[15,90],"labels":["Dull","Bright"],"hint":"This tape passes through three copies. Listen for the edges of drum hits getting softer."}]},{"id":"echo","title":"Echo room","icon":"fx:HALL","about":"Put a sound in a room, or on a sheet of metal.","play":"Play a short sound, then stop.","tools":[{"name":"ECHO CHAMBER","units":{"tone":"Hz","far":"%"},"knob":"DISTANCE","values":[8,80],"labels":["Near","Far"],"hint":"Imagine moving a microphone away from a speaker. Listen for the room between the sounds."},{"name":"PLATE","units":{"tone":"Hz","far":"%"},"knob":"DECAY","values":[10,85],"labels":["Short","Long"],"hint":"A plate reverb imitates a vibrating metal sheet. How long does the last hit hang in the air?"}]},{"id":"grains","title":"Grains","icon":"studioGrains","about":"Scatter tiny fragments of a recording.","play":"Play a sound and listen for its fragments.","tools":[{"name":"GRAIN CLOUD","units":{"size":"ms","pitch":"x","pos":"ms","spray":"ms"},"knob":"SIZE","values":[8,85],"labels":["Tiny grains","Long grains"],"hint":"The cloud replays four fragments at once. How small can they get before you lose the rhythm?"}]},{"id":"loss","title":"Loss","icon":"studioLoss","about":"Send tracks to four loops and listen as each copy changes.","tabs":[{"id":"sends","label":"Tracks","hint":"Raise a track send to feed this loop."},{"id":"machine","label":"Machine","hint":"Choose Machine to change how the loop copies itself."},{"id":"motion","label":"LFO","hint":"Playback bends pitch live, even on Freeze. For other targets, choose Recopy in Machine."}]}];
 window.S88App.splStudios = ["acid","pulse"];
 window.S88App.splPicks = [
   {"path":"lessons/one","title":"One note","cue":"Tap along with the pluck. Leave a space for the lower voice to answer."},

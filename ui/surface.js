@@ -31,7 +31,7 @@ function everything() {
     // (the first of each family has its picture for all of them)
     const first = shelf(id).map(f => f.items[0]).filter(Boolean);
     if (id === 'racks') g.photographed = new Set(first.map(e => e.id));
-    return items.length ? [{ id, name, items, ...(id === 'racks' ? { first, families: shelf(id) } : {}) }] : [];
+    return items.length ? [{ id, name, items, ...(id === 'racks' || id === 'learn' ? { first, families: shelf(id) } : {}) }] : [];
   };
   const groups = [...shelf('studios').map(f => ({ id: f.id.split('.')[1], name: f.name, items: f.items })), ...all('racks', msg('shelves-racks'))];
   const [lessons] = all('learn', msg('learn-lessons'));
@@ -262,7 +262,7 @@ function song(region) {
     g.U.from = Math.min(g.U.from, bars.last(box));
     P.fill(box, g.arrange(box));
     surface().scrollLeft = g.U.from * g.barWide(box);
-    g.holdName(surface());
+    g.holdName(surface(), true);
     wholeRows(surface());
     chosenInView(surface());
   };
@@ -499,6 +499,10 @@ let asked = null; // what is entered: { id, name, at }
 function enter(e) {
   const said = typeof e === 'string' ? e : e.id;
   if (typeof e === 'string') e = B.get(e) || { id: e };
+  // (a whole table to begin with is the Table's room, with that one on it)
+  // (a page of the Synth Book is a place in it)
+  if (/^sound:/.test(said)) { const view = said.slice(6); if (room && shown() === 'lab:synthbook') { W.S88Rooms.go(view); return true; } return enter({ ...B.get('lab:synthbook'), id: 'lab:synthbook', view }); }
+  if (e.table) return enter({ ...B.get('lab:table'), id: 'lab:table', view: e.table });
   if (!whole && !/^room:/.test(said) && !(/^manual\./.test(said) ? chapters.has(said.slice(7)) : B.get(said))) return void once(() => enter(typeof e === 'string' ? e : { ...B.get(said), ...e }));
   if (room?.id === e.id) {
     if (shown() === e.id) return void W.S88Rooms.go(e.view || '');
@@ -584,6 +588,9 @@ function useRoom() {
   const kernel = w && ((w.S88LoopStudio || {}).kernel || (w.S88LessonRoom || {}).kernel);
   const made = kernel && structuredClone(kernel.S88.song);
   if (made) delete made.s85;
+  // (one whose state is the song's own says what it is set to)
+  const open = !made && e.host.open?.();
+  if (open) { B.use({ ...e, now: () => structuredClone(open) }, g.U.t); return; }
   B.use(made ? { ...e, now: () => ({ play: 0, song: made }) } : e, g.U.t);
 }
 /** the bar, the head of the dock and what a room has beside its name, as they are now */
@@ -877,6 +884,7 @@ function seek(address) {
   if (to) {
     // (this is the Song view, from wherever one comes: the map has an address of its own)
     if (to.song && mapped()) shell('classic');
+    if (small() && !finder.shut) finder.close(); // (on a phone the library lies over it)
     if (to.row) g.X.show(to.row, true);
     const part = to.tab === 'notes' && at ? g.notesView().part(at) : null;
     if (part != null) to.k = part;
@@ -1340,6 +1348,8 @@ async function start() {
       if (t != null) g.U.t = t;
       const its = window.S88RackPresets?.of(S(), g.U.t);
       finder.replace(kind || (its ? 'racks' : g.track().mode === 3 ? 'sounds.drum-kits' : 'sounds'));
+      // (a phone shows one thing: the library, and not the dock, which goes to another track first)
+      if (small()) { g.paint(); requestAnimationFrame(() => { if (!finder.shut) app.run('place.open', { id: 'library' }); }); }
     },
   });
   g.U.toSounds = g.toSounds;

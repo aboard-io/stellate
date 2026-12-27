@@ -1,14 +1,14 @@
-# SYNTHBOOK I.2 — ONDES MARTENOT (1928)
+# SYNTHBOOK I.2 — RING AND RIBBON (1928)
 # A ring on a wire slides the pitch over the whole keyboard; the left hand's key, the touche, is the loudness; and the sound
 # goes to four speakers: PRINCIPAL, a plain cone; PALME, strings that ring with the note; METAL, a gong driven from
 # behind; RESON, springs (the track's SPRING).
 # @icon studioEast
-# @title Ondes Martenot
+# @title Ring and Ribbon
 # @about A ring on a wire, a key for loudness, and speakers with strings and a gong in them.
 use "east"
 
 track.select track=1
-let r = rack("ONDES MARTENOT")
+let r = rack("RING AND RIBBON")
 style(r, "east")
 let ring = module(r, "RIBBON")
 let at = node(ring, "at", "NUMBER", {}, {}, {v: "RING"})

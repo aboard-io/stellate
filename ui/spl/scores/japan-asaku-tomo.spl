@@ -1,0 +1,128 @@
+# Asaku Tomo
+# Traditional (unknown), 1895
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1979
+# Licence: Public Domain (Mutopia Project). Encoded by patrick stanistreet, Mutopia-2014/07/27-1979.
+# The edition prints no dynamics: the phrasing here is ours.
+#
+# ASAKU TOMO: 120 BPM, C MAJOR, 1 tracks, 28 bars
+# A popular song from a Japanese collection of 1895, marked Moderato. Its tune uses seven different notes.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "ASAKU TOMO", bpm: 120, scale: "MAJOR", prog: {text: "F D", bars: 5},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-japan-asaku-tomo", meter: {"num": 4, den: 4},
+  play: {
+    amount: 50, phrases: [0, 32, 64, 108, 124, 159, 188, 208, 252, 280, 316, 336, 384, 431, 444, 444], tune: [],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [{root: "F", q: "MAJ", inv: 0, beats: 20}, {root: "D", q: "0 5 7 10", inv: 0, beats: 12}],
+  },
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "D", q: "0 5 7 10", inv: 0, beats: 4}, {root: "G", q: "MAJ", inv: 0, beats: 12},
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "E", q: "MIN", inv: 0, beats: 4},
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "D", q: "MIN", inv: 0, beats: 4},
+    ],
+  },
+  {
+    id: "p3", name: "BARS 17-24",
+    chords: [
+      {root: "D", q: "MIN", inv: 0, beats: 16}, {root: "G", q: "MAJ", inv: 0, beats: 4},
+      {root: "F", q: "MAJ", inv: 0, beats: 4}, {root: "G", q: "MAJ", inv: 0, beats: 8},
+    ],
+  },
+  {
+    id: "p4", name: "BARS 25-28",
+    chords: [
+      {root: "D", q: "SUS4", inv: 0, beats: 4}, {root: "G", q: "0 5 7 10", inv: 0, beats: 4},
+      {root: "C", q: "MAJ", inv: 0, beats: 8},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1], prog: "p2"},
+  {id: "s3", name: "BARS 17-24", color: "YELLOW", pats: [2], prog: "p3"},
+  {id: "s4", name: "BARS 25-28", color: "GREEN", pats: [3], prog: "p4"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 8}, # BARS 9-16
+  {scene: "s3", bars: 8}, # BARS 17-24
+  {scene: "s4", bars: 4}, # BARS 25-28
+]
+
+# ---- 1 KOTO
+let koto = {name: "KOTO", mode: "POLY", color: "ORANGE", level: 70, sends: [28], follow: "OFF"}
+koto.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "C5", 2, 78], [2, "D5", 2, 78], [4, "C5", 2, 78], [6, "A4", 2, 78], [8, "G4", 2, 78], [10, "F4", 2, 78],
+    [12, "C4", 4, 78],
+    [16, "C5", 4, 78], [20, "F4", 4, 78], [24, "C5", 4, 78],
+    [32, "C5", 8, 78], [40, "A4", 6, 78], [46, "C5", 2, 78],
+    [48, "G4", 2, 78], [50, "F4", 2, 78], [54, "F4", 2, 78], [56, "G3", 4, 78], [62, "A4", 2, 78],
+    [64, "A4", 4, 78], [68, "A4", 3, 78], [71, "C5", 1, 78], [72, "G4", 2, 78], [74, "F4", 2, 78],
+    [78, "G4", 2, 78],
+    [80, "C4", 4, 78], [84, "D4", 3, 78], [87, "A4", 1, 78], [88, "C5", 4, 78], [92, "G4", 4, 78],
+    [96, "C5", 4, 78], [104, "C5", 2, 78], [106, "C5", 2, 78], [108, "C5", 6, 78],
+    [114, "C5", 2, 78], [116, "C5", 4, 78], [120, "C5", 4, 78], [124, "D5", 4, 78],
+  ]},
+  {name: "9-16", "len": 128, notes: [
+    [2, "F5", 2, 78], [4, "C5", 2, 78], [6, "C5", 2, 78], [8, "B3", 2, 78], [10, "A4", 2, 78],
+    [12, "G4", 3, 78], [15, "F4", 1, 78],
+    [16, "D4", 4, 78], [20, "F5", 4, 78], [24, "G5", 2, 78], [26, "G5", 2, 78], [28, "G4", 3, 78],
+    [31, "A5", 1, 78],
+    [32, "G5", 4, 78], [36, "G5", 4, 78], [40, "G5", 4, 78], [46, "F5", 2, 78],
+    [48, "G5", 6, 78], [54, "G5", 2, 78], [56, "G4", 4, 78], [60, "G5", 4, 78],
+    [64, "G5", 6, 78], [70, "G5", 2, 78], [72, "C5", 4, 78], [76, "E5", 4, 78],
+    [80, "E5", 8, 78], [88, "D5", 6, 78], [94, "G4", 2, 78],
+    [96, "C5", 4, 78], [100, "D5", 4, 78], [104, "E5", 4, 78], [108, "C5", 4, 78],
+    [112, "A4", 4, 78], [116, "D5", 2, 78], [118, "C5", 2, 78], [120, "D5", 4, 78], [124, "C5", 4, 78],
+  ]},
+  {name: "17-24", "len": 128, notes: [
+    [0, "D5", 2, 78], [2, "E5", 2, 78], [4, "D5", 2, 78], [6, "D5", 2, 78], [8, "D5", 2, 78], [12, "D5", 2, 78],
+    [14, "D5", 2, 78],
+    [16, "D5", 2, 78], [20, "D5", 2, 78], [22, "D5", 2, 78], [24, "D5", 4, 78], [28, "D5", 4, 78],
+    [32, "D5", 4, 78], [36, "C5", 6, 78], [42, "A4", 2, 78], [44, "D5", 4, 78],
+    [48, "B4", 3, 78], [51, "D5", 1, 78], [52, "A4", 4, 78], [56, "G4", 4, 78], [60, "F4", 4, 78],
+    [66, "F4", 2, 78], [68, "G4", 4, 78], [72, "G4", 6, 78], [78, "A4", 2, 78],
+    [80, "C5", 2, 78], [82, "G4", 2, 78], [84, "F4", 4, 78], [88, "C5", 2, 78], [92, "A4", 2, 78],
+    [96, "G4", 4, 78], [100, "G4", 3, 78], [103, "D4", 1, 78], [104, "D4", 2, 78], [106, "F4", 2, 78],
+    [108, "G4", 2, 78], [110, "A4", 1, 78], [111, "G4", 1, 78],
+    [112, "G3", 2, 78], [114, "G4", 2, 78], [116, "G4", 4, 78], [122, "G4", 2, 78], [124, "C4", 4, 78],
+  ]},
+  {name: "25-28", "len": 64, notes: [
+    [0, "A4", 2, 78], [2, "A4", 2, 78], [4, "D4", 2, 78], [6, "A4", 2, 78], [8, "D4", 2, 78], [10, "A4", 2, 78],
+    [12, "G4", 2, 78], [14, "G4", 1, 78], [15, "G4", 1, 78],
+    [16, "G4", 2, 78], [18, "G4", 2, 78], [20, "C4", 4, 78], [24, "F4", 3, 78], [27, "D4", 1, 78],
+    [28, "D4", 2, 78], [30, "F4", 2, 78],
+    [34, "G4", 2, 78], [38, "G4", 2, 78], [40, "C4", 4, 78], [44, "C4", 3, 78], [47, "A4", 1, 78],
+    [48, "C5", 4, 78], [52, "G4", 4, 78], [56, "C5", 4, 78],
+  ]},
+]
+
+# ---- the sounds
+# KOTO
+koto.patch = {
+  name: "Koto, model", "filter": 0, gain: 6.84, slop: 0, player: 50, handling: 20,
+  ops: [
+    {"type": "GUITAR", wave: 12, pos: 64, vel: 0, cons: 40, table: "", posY: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [koto]
+song.put value=data

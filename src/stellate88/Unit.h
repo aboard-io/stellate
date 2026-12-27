@@ -94,6 +94,8 @@ struct SongClock {
     Neighbours* near = nullptr; int at = 0; // the other tracks, and how far into the engine's block this one begins
     int track = -1;                         // and which of them it is on
     bool part = false;                      // it runs, and the track has a pattern to play here: what plays by itself does (Decl::self)
+    int keyPc = 0; uint16_t scale = 0xAB5;  // the song's key and scale, and the chord of any place (FxPack.h, FxCtx)
+    uint16_t (*chordAt)(const void* song, double pos16, int& root) = nullptr; const void* chordOf = nullptr;
     const StruckNotes* struck = nullptr;    // the track's notes, at their samples in the engine's block (FxPack.h); null to a unit that a cord plays
 };
 struct NoteOn {

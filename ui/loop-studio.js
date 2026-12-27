@@ -280,70 +280,76 @@ async function buildLoop(n, what, host, w) {
   let span = [36, 60]; /** @type {any} */ let hand = null;
   const yOf = (/** @type {number} */ v) => 1 - (v - span[0]) / (span[1] - span[0]);
 
-  /** sixteen steps: a bass line (p null), or one drum of the kit. The hand works the box; the keyboard its buttons */
-  function strip(/** @type {number | null} */ p) {
-    const bass = p == null, box = h('div.lp-steps' + (bass ? '.is-bass' : '.is-drum'), { role: 'group' });
+  /** sixteen steps of one drum of the kit: the row that others have too (kit/step-row.js) */
+  function drumStrip(/** @type {number} */ p) {
+    const note = (/** @type {number} */ i) => pattern().notes.find((/** @type {any} */ x) => x.s === i && x.n === p), size = () => E.padLength(pattern(), p);
+    const touched = () => { if (guide) guide.touched = true; };
+    return root.S88StepRow.make({
+      size, note, many: PAGE, from: () => page * PAGE, begin: () => d.hold(), first: () => pickPad(p, false),
+      now: () => { const step = cursor(); return step == null ? -1 : /** @type {number} */ (elapsed(0, pattern(), step)) % size(); },
+      key: () => [d.rev, t, p].join(), at: () => s, marks: (/** @type {number} */ i) => i === s && p === pad && tool !== 'hit', label: () => msg('loop-studio-steps-of', { name: padName(p) }),
+      go: (/** @type {number} */ i) => { s = i; page = Math.floor(s / PAGE); d.rev++; },
+      press: (/** @type {number} */ i) => { touched(); if (tool === 'hit' || !note(i)) ex('drum.hit', { s: i, pad: p }); else if (tool === 'accent') ex('drum.accent', { s: i, pad: p }); s = i; d.rev++; },
+      put: (/** @type {number} */ i) => { touched(); ex('drum.hit', { s: i, pad: p }); s = i; d.rev++; },
+      level: (/** @type {number} */ i, /** @type {number} */ v) => { const j = pattern().notes.findIndex((/** @type {any} */ x) => x.s === i && x.n === p); if (j >= 0) ex('drum.velocity', { i: j, v }); d.rev++; },
+      keys: (/** @type {KeyboardEvent} */ e, /** @type {number} */ i) => { if (!/^a$/i.test(e.key) || !note(i)) return false; ex('drum.accent', { s: i, pad: p }); d.rev++; return true; },
+      says: (/** @type {number} */ i, /** @type {any} */ x) => msg('loop-studio-step-is', { index: i + 1, kind: x ? 'hit' : 'rest', note: '', strength: x ? x.v : 0, slide: 'no', accent: x?.a ? 'yes' : 'no', tie: 'no' }),
+    });
+  }
+  /** sixteen steps of a bass line. The hand works the box; the keyboard its buttons */
+  function strip() {
+    const box = h('div.lp-steps.is-bass', { role: 'group' });
     const cells = Array.from({ length: PAGE }, (_, j) => { const b = h('button.lp-step', { type: 'button', tabindex: -1 }, h('span.lp-note', null), h('small', { 'aria-hidden': 'true' })); b.addEventListener('focus', () => { if (!hand && s !== page * PAGE + j) { s = page * PAGE + j; d.rev++; } }); return b; });
-    const lines = bass ? doc.createElementNS('http://www.w3.org/2000/svg', 'svg') : null; if (lines) { lines.setAttribute('class', 'lp-lines'); lines.setAttribute('aria-hidden', 'true'); box.append(lines); }
+    const lines = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'); lines.setAttribute('class', 'lp-lines'); lines.setAttribute('aria-hidden', 'true'); box.append(lines);
     box.append(...cells);
-    const size = () => p == null ? pattern().len : E.padLength(pattern(), p), cols = () => box.clientWidth > 560 ? 16 : 8;
+    const size = () => pattern().len, cols = () => box.clientWidth > 560 ? 16 : 8;
     const at = (/** @type {PointerEvent} */ e) => { const r = box.getBoundingClientRect(), c = cols(), rowsN = PAGE / c; return clamp(page * PAGE + clamp(Math.floor((e.clientY - r.top) / r.height * rowsN), 0, rowsN - 1) * c + clamp(Math.floor((e.clientX - r.left) / r.width * c), 0, c - 1), 0, size() - 1); };
-    const note = (/** @type {number} */ i) => pattern().notes.find((/** @type {any} */ x) => x.s === i && (bass || x.n === p));
-    const act = (/** @type {number} */ i) => {
-      if (bass) return tap(i);
-      if (guide) guide.touched = true;
-      if (tool === 'hit' || !note(i)) ex('drum.hit', { s: i, pad: p }); else if (tool === 'accent') ex('drum.accent', { s: i, pad: p });
-      s = i; d.rev++;
-    };
-    const level = (/** @type {number} */ i, /** @type {number} */ v) => { const j = pattern().notes.findIndex((/** @type {any} */ x) => x.s === i && x.n === p); if (j >= 0) ex('drum.velocity', { i: j, v: clamp(Math.round(v), 1, 127) }); };
+    const note = (/** @type {number} */ i) => pattern().notes.find((/** @type {any} */ x) => x.s === i);
     box.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
-      if (e.button || hand) return; box.setPointerCapture(e.pointerId); if (!bass) pickPad(/** @type {number} */ (p), false);
-      const i = at(e), x = note(i); hand = { id: e.pointerId, i, x: e.clientX, y: e.clientY, was: x ? { n: x.n, v: x.v } : null, mode: '', last: i };
+      if (e.button || hand) return; box.setPointerCapture(e.pointerId);
+      const i = at(e), x = note(i); hand = { id: e.pointerId, i, x: e.clientX, y: e.clientY, was: x ? { n: x.n, v: x.v } : null, moved: false };
     });
     box.addEventListener('pointermove', (/** @type {PointerEvent} */ e) => {
       const g = hand; if (!g || g.id !== e.pointerId) return; const dx = e.clientX - g.x, dy = g.y - e.clientY;
-      if (!g.mode) {
+      if (!g.moved) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
-        g.mode = Math.abs(dy) > Math.abs(dx) ? (bass ? 'pitch' : g.was ? 'level' : 'paint') : bass ? 'pitch' : 'paint'; g.drop = d.hold();
-        if (bass && !g.was) { place1(g.i); g.was = { n: note(g.i).n }; } s = g.i;
+        g.moved = true; g.drop = d.hold();
+        if (!g.was) { place1(g.i); g.was = { n: note(g.i).n }; } s = g.i;
       }
-      if (g.mode === 'pitch') { const to = scaleStep(g.was.n, Math.round(dy / 9)); if (note(g.i)?.n !== to) { setNote(g.i, to); hear(to); } }
-      else if (g.mode === 'level') level(g.i, g.was.v + dy * 1.3);
-      else { const i = at(e), dir = Math.sign(i - g.last) || 1; for (let j = g.last; ; j += dir) { if (!!note(j) !== !g.was) ex('drum.hit', { s: j, pad: p }); if (j === i) break; } g.last = s = i; if (guide) guide.touched = true; }
+      const to = scaleStep(g.was.n, Math.round(dy / 9)); if (note(g.i)?.n !== to) { setNote(g.i, to); hear(to); }
       d.rev++;
     });
-    const up = (/** @type {PointerEvent} */ e) => { const g = hand; if (!g || g.id !== e.pointerId) return; hand = null; if (g.drop) g.drop(); else if (e.type === 'pointerup') act(g.i); d.rev++; };
+    const up = (/** @type {PointerEvent} */ e) => { const g = hand; if (!g || g.id !== e.pointerId) return; hand = null; if (g.drop) g.drop(); else if (e.type === 'pointerup') tap(g.i); d.rev++; };
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
-    box.addEventListener('click', (/** @type {MouseEvent} */ e) => { const j = cells.indexOf(/** @type {Element} */ (e.target).closest('button')); if (e.detail === 0 && j >= 0) { if (!bass) pickPad(/** @type {number} */ (p), false); act(page * PAGE + j); } }); // (the keyboard, or a screen reader)
+    box.addEventListener('click', (/** @type {MouseEvent} */ e) => { const j = cells.indexOf(/** @type {Element} */ (e.target).closest('button')); if (e.detail === 0 && j >= 0) tap(page * PAGE + j); }); // (the keyboard, or a screen reader)
     box.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
       const i = page * PAGE + cells.indexOf(doc.activeElement); if (i < page * PAGE || e.metaKey || e.ctrlKey || e.altKey) return; const x = note(i);
       const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: size() - 1 }[e.key], upDown = Number(e.key === 'ArrowUp') - Number(e.key === 'ArrowDown');
       if (to != null) { s = clamp(to, 0, size() - 1); page = Math.floor(s / PAGE); paint(true); cells[s % PAGE].focus(); }
-      else if (upDown && bass) { if (!x) place1(i); else { const v = clamp(x.n + upDown * (e.shiftKey ? 12 : 1), 24, 84); setNote(i, v); hear(v); } }
-      else if (upDown) { if (x) level(i, x.v + upDown * 8); }
-      else if ((e.key === 'Delete' || e.key === 'Backspace') && x) { if (bass) rest(i); else ex('drum.hit', { s: i, pad: p }); }
-      else if (/^[sat]$/i.test(e.key) && x) { const how = { s: 'slide', a: 'accent', t: 'tie' }[e.key.toLowerCase()]; if (bass) ex('step.' + how, { s: i }); else if (how === 'accent') ex('drum.accent', { s: i, pad: p }); }
+      else if (upDown) { if (!x) place1(i); else { const v = clamp(x.n + upDown * (e.shiftKey ? 12 : 1), 24, 84); setNote(i, v); hear(v); } }
+      else if ((e.key === 'Delete' || e.key === 'Backspace') && x) rest(i);
+      else if (/^[sat]$/i.test(e.key) && x) { const how = { s: 'slide', a: 'accent', t: 'tie' }[e.key.toLowerCase()]; ex('step.' + how, { s: i }); }
       else return;
       e.preventDefault(); e.stopPropagation(); d.rev++;
     });
     /** @param {boolean} [force] */
     function paint(force) {
-      const pat = pattern(), total = size(), c = cols(), step = cursor(), tick = step == null ? -1 : p == null ? step : /** @type {number} */ (elapsed(0, pat, step)) % total, off = page * PAGE;
-      if (bass && !hand) { const all = pat.notes.map((/** @type {any} */ x) => x.n), lo = Math.min(...all, 60), hi = Math.max(...(all.length ? all : [48])), low = all.length ? lo : 36, mid = Math.max(0, 14 - (hi - low)) / 2; span = [low - 1 - mid, hi + 1 + mid]; }
-      const base = [d.rev, c, off, t, p].join(':'), changed = force || box._key !== base; if (!changed && box._tick === tick) return;
+      const pat = pattern(), total = size(), c = cols(), step = cursor(), tick = step ?? -1, off = page * PAGE;
+      if (!hand) { const all = pat.notes.map((/** @type {any} */ x) => x.n), lo = Math.min(...all, 60), hi = Math.max(...(all.length ? all : [48])), low = all.length ? lo : 36, mid = Math.max(0, 14 - (hi - low)) / 2; span = [low - 1 - mid, hi + 1 + mid]; }
+      const base = [d.rev, c, off, t].join(':'), changed = force || box._key !== base; if (!changed && box._tick === tick) return;
       if (changed) box.style.setProperty('--cols', c); box._key = base; box._tick = tick; let path1 = '';
       cells.forEach((b, j) => {
         const i = off + j, x = i < total ? note(i) : null; b.classList.toggle('now', i === tick); if (!changed) return;
-        b.disabled = i >= total; b.classList.toggle('on', !!x); b.classList.toggle('accent', !!x?.a); b.classList.toggle('tie', !!(bass && x && x.l > 1)); b.classList.toggle('slide', !!(bass && x?.g)); b.classList.toggle('beat', Math.floor(i / 4) % 2 === 1);
-        const mine = i === s && (bass || p === pad); b.classList.toggle('sel', mine && (bass || tool !== 'hit')); b.tabIndex = (total > off + (s % PAGE) ? s % PAGE : 0) === j ? 0 : -1;
-        b.style.setProperty('--y', String(x ? (bass ? yOf(x.n) : 1 - x.v / 127) : 0)); b.children[0].textContent = bass && x ? noteName(x.n) : ''; b.children[1].textContent = i % 4 ? '' : String(i + 1);
+        b.disabled = i >= total; b.classList.toggle('on', !!x); b.classList.toggle('accent', !!x?.a); b.classList.toggle('tie', !!(x && x.l > 1)); b.classList.toggle('slide', !!x?.g); b.classList.toggle('beat', Math.floor(i / 4) % 2 === 1);
+        b.classList.toggle('sel', i === s); b.tabIndex = (total > off + (s % PAGE) ? s % PAGE : 0) === j ? 0 : -1;
+        b.style.setProperty('--y', String(x ? yOf(x.n) : 0)); b.children[0].textContent = x ? noteName(x.n) : ''; b.children[1].textContent = i % 4 ? '' : String(i + 1);
         b.setAttribute('aria-pressed', String(!!x));
-        b.setAttribute('aria-label', msg('loop-studio-step-is', { index: i + 1, kind: !x ? 'rest' : bass ? 'note' : 'hit', note: x && bass ? noteName(x.n) : '', strength: x ? x.v : 0, slide: x?.g && bass ? 'yes' : 'no', accent: x?.a ? 'yes' : 'no', tie: bass && x?.l > 1 ? 'yes' : 'no' }));
-        if (bass && x?.g) { let q = null; for (const y of pat.notes) if (y.s < i && (!q || y.s > q.s)) q = y; if (q && q.s >= off) { // the slide, drawn from the note it leaves
+        b.setAttribute('aria-label', msg('loop-studio-step-is', { index: i + 1, kind: x ? 'note' : 'rest', note: x ? noteName(x.n) : '', strength: x ? x.v : 0, slide: x?.g ? 'yes' : 'no', accent: x?.a ? 'yes' : 'no', tie: x?.l > 1 ? 'yes' : 'no' }));
+        if (x?.g) { let q = null; for (const y of pat.notes) if (y.s < i && (!q || y.s > q.s)) q = y; if (q && q.s >= off) { // the slide, drawn from the note it leaves
           const rowsN = PAGE / c, xy = (/** @type {number} */ a, /** @type {number} */ v, /** @type {number} */ dx) => [((a - off) % c + dx) / c * 100, (Math.floor((a - off) / c) + 0.16 + 0.58 * yOf(v)) / rowsN * 100]; const a = xy(q.s, q.n, 0.5), z = xy(i, x.n, 0.5); if (Math.floor((q.s - off) / c) === Math.floor(j / c)) path1 += `<line x1="${a[0]}%" y1="${a[1]}%" x2="${z[0]}%" y2="${z[1]}%"/>`; else path1 += `<line x1="${z[0] - 60 / c}%" y1="${z[1]}%" x2="${z[0]}%" y2="${z[1]}%"/>`; } }
       });
-      if (changed && lines) lines.innerHTML = path1;
-      if (changed) box.setAttribute('aria-label', bass ? msg('loop-studio-steps-of', { name: partName() }) : msg('loop-studio-steps-of', { name: padName(/** @type {number} */ (p)) }));
+      if (changed) lines.innerHTML = path1;
+      if (changed) box.setAttribute('aria-label', msg('loop-studio-steps-of', { name: partName() }));
     }
     return { el: box, paint };
   }
@@ -373,7 +379,7 @@ async function buildLoop(n, what, host, w) {
   };
 
   // ---- a bass part
-  const line = strip(null), about = h('p.lp-about', { 'aria-live': 'off' });
+  const line = strip(), about = h('p.lp-about', { 'aria-live': 'off' });
   const flags = (spec.switches || []).map((/** @type {any} */ o) => { const b = k.button(o.label, () => { if (noteAt(s)) ex('step.' + o.action, { s }); }, { pressed: false, title: C.tipOf('step.' + o.action, { s: 0 }) }); b._how = o.action; return b; });
   const restBtn = k.button(msg('loop-studio-rest'), () => { if (noteAt(s)) rest(s); else place1(s); d.rev++; }, { title: msg('loop-studio-silence-this-step-or-bring-its') });
   let octave = 3;
@@ -398,7 +404,7 @@ async function buildLoop(n, what, host, w) {
     if (!pattern().notes.some((/** @type {any} */ x) => x.s === i && x.n === p)) ex('drum.hit', { s: i, pad: p }, { merge: 'lp.tap' });
   }
   const pads = spec.pads.map((/** @type {any} */ o) => {
-    const b = h('button.lp-pad', { type: 'button' }, h('b', null, o.label), h('span.lp-mini', { 'aria-hidden': 'true' }), h('small', null)), row = strip(o.pad);
+    const b = h('button.lp-pad', { type: 'button' }, h('b', null, o.label), h('span.lp-mini', { 'aria-hidden': 'true' }), h('small', null)), row = drumStrip(o.pad);
     b.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => { if (!e.button) pickPad(o.pad); });
     b.addEventListener('click', (/** @type {MouseEvent} */ e) => { if (e.detail === 0) pickPad(o.pad); });
     return { o, b, row, el: [b, row.el] };
@@ -556,7 +562,7 @@ async function buildLoop(n, what, host, w) {
       const palette = A.chordPalette(M.song); chordAdd.set([['', 'Add a chord'], ...palette.map((/** @type {any} */ x, /** @type {number} */ i) => [i, H.name(x.chord, M.song), x.inKey ? 'In the key' : 'Any root'])], '');
       const c = list[chord]; chordEdit.hidden = !c; if (c) { chordKeys.set(H.rootPc(c, M.song)); beats.set(c.beats); const kinds = A.chordQualities(M.song, c); quality.set(kinds.map((/** @type {any} */ q, /** @type {number} */ i) => [i, q.name, q.outside ? 'Notes outside the key' : 'In the key']), kinds.findIndex(q => q.label === c.q)); }
       own.hidden = !M.song.scenes.some((/** @type {any} */ x) => x.id !== sel && A.progOfScene(M.song, x) === prog());
-      for (const f of follows) f.el.set(A.FOLLOWS.map((/** @type {string} */ x) => [x, sentence(x)]), M.song.tracks[f.q].follow);
+      for (const f of follows) f.el.set(A.FOLLOWS.map((/** @type {string} */ x) => [x, sentence(x)]), A.followOf(M.song.tracks[f.q]));
     });
   };
 

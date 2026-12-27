@@ -1,0 +1,107 @@
+{
+  "id": "table/mirror",
+  "sentence": "Tilt the silvered glass to see the other side of an instrument.",
+  "near": {
+    "at": [
+      0,
+      21,
+      0
+    ],
+    "wide": 48,
+    "high": 39,
+    "from": -11,
+    "down": 14,
+    "phone": {
+      "down": 8.27
+    }
+  },
+  "chain": {
+    "makes": "A blow on glass",
+    "shapes": "The bending modes of a bar",
+    "stands": "Mirror in a brass mount"
+  },
+  "play": {
+    "how": "Tap the glass or play a note.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        60,
+        1
+      ],
+      [
+        6,
+        67,
+        1
+      ],
+      [
+        10,
+        64,
+        1
+      ]
+    ]
+  },
+  "question": "How much of the ring survives a soft blow?",
+  "defines": [
+    {
+      "what": "A high note",
+      "listen": "Tap near the middle.",
+      "remove": {
+        "set": "PITCH",
+        "to": 0
+      },
+      "then": "The note falls.",
+      "measure": {
+        "of": "pitch",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A long tail",
+      "listen": "Tap near the middle.",
+      "remove": {
+        "set": "RING",
+        "to": 0
+      },
+      "then": "The sound dies early.",
+      "measure": {
+        "of": "decay time",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A bright attack",
+      "listen": "Tap near the middle.",
+      "remove": {
+        "set": "HARD",
+        "to": 0
+      },
+      "then": "The edge softens.",
+      "measure": {
+        "of": "brightness",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Level",
+      "why": "Look straight across the table."
+    },
+    {
+      "name": "Floor",
+      "why": "Look down behind the feet of the instrument."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/kaleidoscope",
+      "why": "Put mirrors at an angle to one another."
+    }
+  ],
+  "history": "A measured glockenspiel bar recast in glass.",
+  "care": "Strike the glass near its centre."
+}

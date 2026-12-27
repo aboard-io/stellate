@@ -12,7 +12,7 @@ using namespace mono;
 struct Snapper : MonoUnit {
     enum { Tune, Bend, Glide, Wave1, Foot1, Width, Vol1, Wave2, Foot2, Freq2, Vol2, Ring, HpCut, HpPeak, LpCut, LpPeak, Keys, HpEnv, LpEnv, HpLfo, LpLfo, Hold, A2, D2, S2, R2, Wait1, A1, R1, PitchEnv, Rate, Shape, PitchLfo, Drive, Late, Volume, Ext, In_ };
     Vco a, b; Slow lfo; Contour env; PairHigh hp; PairLow lp; Lead mixDc; int w1 = 1, w2 = 0;
-    Slew v1, v2, ring, kh, kl, vol, drive, ext; double incA = 0, incB = 0, toA = 0, toB = 0, gh = 0, gl = 0, ghTo = 0, glTo = 0, width = .5, cutH = 5, cutL = 13, up2 = 0, foot1 = 1;
+    Slew sa, ta, pa, na, sb, pb, lately, v1, v2, ring, kh, kl, vol, drive, ext; double incA = 0, incB = 0, toA = 0, toB = 0, gh = 0, gl = 0, ghTo = 0, glTo = 0, width = .5, cutH = 5, cutL = 13, up2 = 0, foot1 = 1;
     double e1 = 0, wait = 0, waited = 0, atk1 = 1, rel1 = 1, held2 = 0, hold = 0, lfoStep = 0, pink = 0, seenH = 0, seenL = 0, lfoNow = 0, pinkK = .3; bool late = false, keep = false;
     void reset() override { anew(*this); rest(); a = b = Vco(); a.ph = .3; b.ph = .7; drift[0].reset(11, 2); drift[1].reset(23, 2); lfo = Slow(); lfo.d.r = 5; env = Contour(); env.over = 1.4; hp.reset(); lp.reset(); mixDc.set(0, TAU * 5, 2 * sr); mixDc.s = 0; e1 = waited = held2 = 0; pink = 0; pinkK = 1 - s88m::exp(-17120.4 / sr); }
     void start(const NoteOn& n) override { if (!n.slur || !gate) { env.at = Contour::Up; waited = 0; keep = true; if (!gate) e1 = 0; } gate = true; quiet = 0; }
@@ -20,8 +20,8 @@ struct Snapper : MonoUnit {
         const float* in = c.in; told(c, double(in[Tune]) + in[Bend], in[Glide]);
         w1 = choice(in, Wave1, 3); w2 = choice(in, Wave2, 3); foot1 = choice(in, Foot1, 3) - 2; up2 = choice(in, Foot2, 3) - 1 + double(in[Freq2]) / 12; width = .5 - .46 * in[Width];
         v1.set(.55 * in[Vol1] * in[Vol1] * 1.4, first); v2.set(w2 == 3 ? 0 : .55 * in[Vol2] * in[Vol2] * 1.4, first); ring.set(w2 == 3 ? .9 * in[Vol2] * in[Vol2] : 0, first); ring.to += .9 * in[Ring] * in[Ring];
-        a.saw = w1 == 1; a.tri = w1 == 0; a.pulse = w1 == 2; b.saw = w2 == 0; b.pulse = w2 == 1 || w2 == 2 || w2 == 3; b.tri = 0;
-        late = on(in, Late); hp.d.lean = lp.d.lean = late ? .02 : .12;
+        sa.set(w1 == 1, first); ta.set(w1 == 0, first); pa.set(w1 == 2, first); na.set(w1 == 3, first); sb.set(w2 == 0, first); pb.set(w2 != 0, first); b.tri = 0;
+        late = on(in, Late); lately.set(late, first);
         // (it sings from nine marks, and past them it takes charge)
         const auto K = [&](double q) { return q < .9 ? 2 * s88m::pow(std::max(1e-6, q / .9), .55) : 2 + 3.2 * (q - .9); }; kh.set(K(in[HpPeak]), first); kl.set(K(in[LpPeak]), first);
         cutH = s88m::log2(double(in[HpCut])); cutL = s88m::log2(double(in[LpCut])); drive.set(s88m::exp2(4 * in[Drive] - 1), first); vol.set(in[Volume], first); ext.set(3 * in[Ext], first);
@@ -43,11 +43,12 @@ struct Snapper : MonoUnit {
     void end(const float* in, float* o) override {
         if (tick == 0) move(false); tick = (tick + 1) & 3;
         incA += (toA - incA) * .3; incB += (toB - incB) * .3; gh += (ghTo - gh) * .4; gl += (glTo - gl) * .4;
-        const double w = white_(), va = v1.run(), vb = v2.run(), vr = ring.run(), k1 = kh.run(), k2 = kl.run(), dr = drive.run(), e = env.v, last = (late ? .8 : .9) * e / std::sqrt(std::max(.7, dr)), x = ext.run() * soft(in[In_] * 1.); pink += (w - pink) * pinkK; double y[2];
+        const double w = white_(), va = v1.run(), vb = v2.run(), vr = ring.run(), k1 = kh.run(), k2 = kl.run(), dr = drive.run(), e = env.v, later = lately.run(.01), last = (.9 - .1 * later) * e / std::sqrt(std::max(.7, dr)), x = ext.run() * soft(in[In_] * 1.); pink += (w - pink) * pinkK; double y[2];
+        hp.d.lean = lp.d.lean = .12 - .1 * later; a.saw = sa.run(.01); a.tri = ta.run(.01); a.pulse = pa.run(.01); b.saw = sb.run(.01); b.pulse = pb.run(.01); const double hissing = na.run(.01);
         for (int i = 0; i < 2; ++i) {
-            const double A = a.run(incA, w1 == 2 ? width : .5), B = b.run(incB, w2 == 2 ? .22 : .5), one = w1 == 3 ? 1.6 * pink : A;
+            const double A = a.run(incA, w1 == 2 ? width : .5), B = b.run(incB, w2 == 2 ? .22 : .5), one = A + (1.6 * pink - A) * hissing;
             const double m = mixDc.run(va * one + vb * B + vr * A * B + x) * dr + 2e-5 * w; // (and what every amplifier hisses, which is what they start to sing from)
-            const double h = hp.run(m, gh, k1), t = late ? 3 * soft(h / 3) : h; y[i] = 1.05 * soft(last * lp.run(t, gl, k2));
+            const double h = hp.run(m, gh, k1), t = later < 1e-6 ? h : h + (3 * soft(h / 3) - h) * later; y[i] = 1.05 * soft(last * lp.run(t, gl, k2));
         }
         const double out = dc.run(half.down(y[0], y[1])); listen(e);
         o[0] = float(vol.run() * out); o[1] = float((seenH - 4.32) / 9.97); o[2] = float((seenL - 4.32) / 9.97); o[3] = float(e); o[4] = float(lfoNow); o[5] = float(hp.y * .4);

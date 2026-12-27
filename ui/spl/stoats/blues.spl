@@ -1,0 +1,127 @@
+# @title Blues and shuffle
+# @about Three to a beat with the middle one left out. That gap is the shuffle.
+# Easy ones first. What the words of a pattern mean, and what its rows can say: docs/STOATS.md.
+let family = {
+  name: "Blues and shuffle",
+  about: "Three to a beat with the middle one left out. That gap is the shuffle.",
+  group: "back",
+  kit: "Room kit, sampled",
+  sky: "dusk",
+  patterns: {
+    "shuffle-boogie": {
+      name: "Boogie", tempo: 128, grid: "8t", metre: "12/8", level: 2, from: ["triplets", "rock-first"],
+      drums: {
+        kick: "x.x ... x.x ...",
+        snare: "... X.. ... X..",
+        hat: "x.. x.. x.. x..",
+      },
+      adds: "a kick that steps unevenly",
+      why: "The kick plays the first and the last of a triplet: long, short. Two strokes are enough to make a band rock on its heels.",
+      listen: "The hat only counts. Which kick comes sooner than you expect?",
+    },
+    "shuffle-plain": {
+      name: "Plain shuffle", tempo: 118, grid: "8t", metre: "12/8", level: 2, from: ["shuffle-boogie"],
+      drums: {
+        kick: "x.. ... x.. ...",
+        snare: "... X.. ... X..",
+        hat: "x.x x.x x.x x.x",
+      },
+      adds: "hats that go long, short",
+      why: "Long, short, long, short. The hat leaves the middle of every triplet out, and the beat rolls in place of marching.",
+      listen: "Say \"dum, da-dum, da-dum\". The short one belongs to the beat after it.",
+    },
+    "shuffle-four": {
+      name: "Four-beat shuffle", tempo: 132, grid: "8t", metre: "12/8", level: 2,
+      from: ["shuffle-plain", "four-floor"],
+      drums: {
+        kick: "x.. x.. x.. x..",
+        snare: "... X.. ... X..",
+        hat: "x.x x.x x.x x.x",
+      },
+      adds: "the kick on every beat",
+      why: "The left foot of a dancer and the thumb of a bass player do the same. It is the shuffle with its boots on.",
+      listen: "Hats aside, how many kicks does a bar have now?",
+    },
+    "blues-slow": {
+      name: "Slow blues", tempo: 58, grid: "8t", metre: "12/8", level: 2, from: ["soul-twelve"],
+      drums: {
+        kick: "x.. ... x.x ...",
+        snare: "... X.. ... X..",
+        hat: "xxx xxx xxx xxx",
+      },
+      adds: "a kick that leans on four",
+      why: "Slow enough to hear each of the twelve. The second kick after three is a hand on the back, guiding you to the last snare.",
+      listen: "Three hats a beat. Where does the kick play twice?",
+    },
+    "shuffle-jump": {
+      name: "Jump blues", tempo: 156, grid: "8t", metre: "12/8", names: {bell: "Ride"}, level: 3,
+      from: ["shuffle-four"],
+      drums: {
+        kick: "x.. x.. x.. x..",
+        snare: "... X.. ... X..",
+        bell: "x.. x.x x.. x.x",
+      },
+      adds: "a jazz ride over a backbeat",
+      why: "The cymbal is a jazz player's, the backbeat is not. Small dance bands of the forties played the two together.",
+      listen: "The bell of the cymbal does not shuffle all the time. On which beats does it skip?",
+    },
+    "shuffle-half": {
+      name: "Half-time shuffle", tempo: 92, grid: "8t", metre: "12/8", level: 3,
+      from: ["shuffle-plain", "rock-half"],
+      drums: {
+        kick: "x.. ..x ... ...",
+        snare: "... ... X.. ...",
+        hat: "x.x x.x x.x x.x",
+      },
+      adds: "one snare over a shuffle",
+      why: "The hats swing at their usual pace and the snare waits until three. It is heavy and light on its feet at once.",
+      listen: "Count four over the hats. The snare speaks once. Where?",
+    },
+    "shuffle-behind": {
+      name: "The late hand", tempo: 124, grid: "8t", metre: "12/8", level: 3, from: ["shuffle-four"],
+      drums: {
+        kick: "x.. x.. x.. x..",
+        snare: "..o X.o ..o X.o",
+        hat: "x.. x.. x.. x..",
+      },
+      adds: "the snare on the short notes",
+      why: "Kick and hat walk straight and the snare whispers the short stroke before each beat. The shuffle is there, but it is shared out.",
+      listen: "The snare has loud and quiet strokes. Where do the quiet ones lead?",
+    },
+    "shuffle-double": {
+      name: "Double shuffle", tempo: 126, grid: "8t", metre: "12/8", names: {bell: "Ride"}, level: 4,
+      from: ["shuffle-behind"],
+      drums: {
+        kick: "x.. x.. x.. x..",
+        snare: "o.o X.o o.o X.o",
+        bell: "x.x x.x x.x x.x",
+      },
+      adds: "both hands shuffle",
+      why: "Cymbal and snare play the same long and short together, and only the weight of the snare changes. It is hard to keep even.",
+      listen: "Hear the snare alone. It shuffles too, and twice a bar it hits hard.",
+    },
+    "shuffle-ghosted": {
+      name: "Half-time shuffle with ghosts", tempo: 88, grid: "8t", metre: "12/8", level: 4,
+      from: ["shuffle-half", "shuffle-behind"],
+      drums: {
+        kick: "x.. ..x ..x ...",
+        snare: ".o. .o. Xo. .o.",
+        hat: "x.x x.x x.x x.x",
+      },
+      adds: "ghosts in the middle of the triplet",
+      why: "The snare whispers in the very gap that the shuffle leaves open, so that every one of the twelve is filled. Drummers practise it for years.",
+      listen: "Hat and quiet snare never strike together. Between them, is any step empty?",
+    },
+    "shuffle-texas": {
+      name: "Texas shuffle", tempo: 122, grid: "8t", metre: "12/8", level: 4, from: ["shuffle-behind"],
+      drums: {
+        kick: "x.. ... x.. ...",
+        snare: "o.o X.o o.o X.o",
+        hat: "x.. x.. x.. x..",
+      },
+      adds: "the whole shuffle in one hand",
+      why: "The snare plays all of the long and short, and leans on two and four. The hat has only the beats, and the kick only one and three.",
+      listen: "Hear the snare alone. It carries the shuffle by itself.",
+    },
+  },
+}

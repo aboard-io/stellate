@@ -1,13 +1,13 @@
-# SYNTHBOOK II.5 — SYSTEM 55 (1964)
+# SYNTHBOOK II.5 — 3 OSCILLATOR MODULAR (1964)
 # The patch everybody starts with: three oscillators into a mixer, the mixer pushing the ladder, one contour for the ladder and
 # the VCA. The 960's row is the page's own steps. The whole cabinet is racks/cabinet-55.spl.
 # @icon studioEast
-# @title System 55
+# @title 3 Oscillator Modular
 # @about Three oscillators, the ladder filter and a contour, stepped by the 960.
 use "east"
 
 track.select track=1
-let r = rack("SYSTEM 55")
+let r = rack("3 OSCILLATOR MODULAR")
 style(r, "cabinet")
 let o1 = oscillator(r, "921B OSC 1", 1)
 let o2 = oscillator(r, "921B OSC 2", 1)

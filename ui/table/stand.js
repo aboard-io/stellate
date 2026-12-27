@@ -5,9 +5,11 @@
 //   ends          where strings are tied on it: { in: [[x, y, z]], out: [[x, y, z]], wheel: [x, y, z, r] }
 //   draw(P, t)    puts them down: P.part(name, material, colour, { x, y, z, turn, tip, roll, size, glow, how }),
 //                 P.in({ x, y, z, turn, tip, roll }, () => ...) inside a frame, P.light(x, y, z, r, colour, strength)
-//                 how: up to three numbers that say how it sounds, never made up (ui/tape-materials.js says what they do)
+//                 material: one of ui/table/materials.json (docs/MATERIALS.md), which has its own colour if none is given, or an older name
+//                 how: up to three numbers that say how it sounds, never made up (ui/tape-materials.js says what they do), or how its grain lies
 //   steep         from how high it is best seen, if not as all the others are: an angle
 //   grips(t)      what a hand can take hold of on it, for ui/table/grip-hand.js (which says what a grip is)
+//   parts(t)      what of it can be of another material (thing.spl's `made`), and where: [{ part, at, r }]; t.made(part, which) is what it is of now
 //   wires(t)      its strings, if a finger may pluck them: [{ key (what the engine calls it), name, a: [x, y, z] (the end that is plucked by), b }]
 //   front         it has a front, and is first seen from there on a narrow screen too
 //   sits          one sits before it: all of a table is first seen from there
@@ -91,7 +93,7 @@ function gear(steps, r, y0, y1, spokes = 5) {
   return join(...list);
 }
 const K = { plate, tower, gear, TEETH, TAU, lathe, box, tube, sheet, join, at, turn, tip, roll, size, mul };
-const MATERIAL = { steel: 1, dark: 3, lamp: 6, flat: 8, marble: 9, ...root.S88TapeMaterials.NUMBER };
+const REAL = root.S88TableMaterials, MATERIAL = { steel: 1, dark: 3, lamp: 6, flat: 8, marble: 9, lacquer: 21, ...root.S88TapeMaterials.NUMBER, ...REAL.NUMBER }; // (the real ones: ui/table/materials.json)
 // a few colours, so that all of it is one room's furniture. Orange is not among them: it means sound
 const COLOUR = { white: [1, 1, 1], cream: [0.78, 0.71, 0.56], teal: [0.022, 0.145, 0.15], red: [0.30, 0.022, 0.014], green: [0.07, 0.19, 0.12], blue: [0.07, 0.13, 0.26], black: [0.03, 0.03, 0.034], grey: [0.21, 0.22, 0.23],
   brass: [0.83, 0.60, 0.26], copper: [0.80, 0.42, 0.26], steel: [0.60, 0.61, 0.64], walnut: [0.20, 0.10, 0.055], beech: [0.55, 0.36, 0.20], paper: [0.80, 0.77, 0.69], sound: [1, 0.55, 0.18] };
@@ -178,11 +180,14 @@ function make(room, T) {
 
   // ---- one thing
   const P = { list: null, room: null, spots: null, M: null, meshes: null,
+    optic(kind, w, h, depth, ...settings) {
+      G.optics.push({ kind, model: P.M, w, h, depth, settings });
+    },
     part(name, material, colour, o = {}) {
       let m = P.meshes[name]; if (m === undefined) m = lazy(P.own.kind, name); if (!m) return; const q = asked.size && asked.get(P.own.kind + ' ' + name); if (q) q.at = seen; let M = P.M; const s = o.size;
       if (o.x || o.y || o.z) M = mul(M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll));
       if (s != null) M = mul(M, Array.isArray(s) ? size(...s) : size(s));
-      P.list.push([m, M, MATERIAL[material] ?? 21, Array.isArray(colour) ? colour : COLOUR[colour] || COLOUR.white, o.glow || 0, null, P.own, o.how]);
+      P.list.push([m, M, MATERIAL[material] ?? 21, Array.isArray(colour) ? colour : COLOUR[colour] || REAL.COLOUR[material] || COLOUR.white, o.glow || 0, null, P.own, o.how]);
     },
     in(o, fn) { const was = P.M; let M = mul(was, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll)); P.M = M; fn(); P.M = was; },
     light(x, y, z, r, colour, strength) { if (!(strength > 0.004)) return; const M = P.M, c = Array.isArray(colour) ? colour : COLOUR[colour] || COLOUR.sound; P.spots.push(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14], r, c[0], c[1], c[2], strength); } };
@@ -219,7 +224,7 @@ function make(room, T) {
         const rest = Math.min(0.2, whole * 0.15), u = clamp((whole - l - rest) / Math.max(0.05, whole - f - rest), 0, 1); return whole > 0 ? u * u * (3 - 2 * u) : 1;
       },
       secs, still, chosen: state.chosen === t.slot, taken: taken?.slot === t.slot ? taken.dial : '', rim: rimOf(t, dt), pins: t.pins || [], dice: n_ => dice(t.slot, n_),
-      px: room.state.unit / Math.max(1, room.state.view.d), eye: within(t, room.eye()), slot: t.slot, roll: t.roll || null, lies: t.lies || [], keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
+      age: heard == null ? 0 : clamp(secs - heard, 0, .05), px: room.state.unit / Math.max(1, room.state.view.d), eye: within(t, room.eye()), slot: t.slot, roll: t.roll || null, lies: t.lies || [], made: (part, one) => T.material(t, part, one), keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
   };
   const loud = slot => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
   let spots = [], step = 0.016; const gave = {};
@@ -228,7 +233,7 @@ function make(room, T) {
   const footprint = (t, z) => { const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), far = z[0] / 2, r = T.rim(t), w = z[1] / 2; return [[-r, -r], [-r, r], [far, -w * 0.9], [far, w * 0.9]].map(([x, y]) => [t.x + x * c - y * s, t.y + x * s + y * c]); };
   const beyond = t => { const a = t.turn * Math.PI / 180, d = T.arm(t) + 8.2; return kindOf(t).gear.rim.length ? [3, 7, 11].map(h => [t.x + Math.cos(a) * d, h, t.y + Math.sin(a) * d]) : []; };
   const G = {
-    key: '',
+    key: '', optics: null,
     all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t), z = T.sizeOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: k.size[2], steep: lookOf(t.kind).steep || 0, front: !!lookOf(t.kind).front, sits: lookOf(t.kind).sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (lookOf(t.kind).view?.[0] || 0) : null, down: lookOf(t.kind).view?.[1], hull: lookOf(t.kind).hull ? lookOf(t.kind).hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : lookOf(t.kind).sits ? [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
     spots: (X, Z) => { void X; void Z; const s = spots; return s; },
     /** the floor under what stands there, and where two things nearly meet: [x, y, cos, sin, w / 2, d / 2, r, low, high, whose] */
@@ -242,7 +247,7 @@ function make(room, T) {
       return { floor, near };
     },
     solids(X, Z, small) {
-      const list = []; spots = []; waits = false; state = posed(); if (!state) return list; if (++seen % 120 === 0) sweep(); P.list = list; P.spots = spots;
+      const list = []; if (G.optics) G.optics.length = 0; spots = []; waits = false; state = posed(); if (!state) return list; if (++seen % 120 === 0) sweep(); P.list = list; P.spots = spots;
       const lift = state.cloth ? 0.16 : 0;
       if (state.cloth) { let b = [1e9, 1e9, -1e9, -1e9]; for (const t of state.things) { const r = T.reach(kindOf(t), t) + 14; b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } if (b[0] < b[2]) list.push([own.cloth, mul(at((b[0] + b[2]) / 2 - X, 0.1, (b[1] + b[3]) / 2 - Z), size(b[2] - b[0], 1, b[3] - b[1])), 23, [0.36, 0.42, 0.40], 0]); }
       for (const t of state.things) {
@@ -278,7 +283,11 @@ function make(room, T) {
   room.guests(G);
   return {
     /** the table as it is; what the engine says of it (M.status.tabletop, or null) and when */
-    table(s) { kept = s; state = posed(); G.key = s ? s.things.map(t => t.slot + t.kind).join() : ''; },
+    table(s) {
+      if (s?.things.some(t => lookOf(t.kind).optical)) G.optics ||= [];
+      else if (G.optics) { G.optics = null; root.S88RoomOptics.release(room.gl); }
+      kept = s; state = posed(); G.key = s ? s.things.map(t => t.slot + t.kind).join() : '';
+    },
     now(n, t, dt, calm) { if (n !== now) heard = t; now = n; step = dt; secs = t; still = calm; },
     /** what a hand has hold of, or null: things stand where it says until then */
     grip(g) { grip = g; pinned = ''; state = posed(); },
@@ -332,6 +341,7 @@ function make(room, T) {
     grips(slot) { const t = state && thing(slot), l = t && lookOf(t.kind); return l?.grips && gave[slot] ? l.grips(gave[slot]).map(g => ({ ...g, xy: this.gripAt(slot, g.at), to: g.by && this.gripAt(slot, g.at.map((v, i) => v + g.by[i])) })) : []; },
     /** the strings of it that a finger may pluck, by its own look: each with its two ends on the picture */
     wires(slot) { const t = state && thing(slot), l = t && lookOf(t.kind); return l?.wires && gave[slot] ? l.wires(gave[slot]).map(w => ({ ...w, xy: this.gripAt(slot, w.a), to: this.gripAt(slot, w.b) })) : []; },
+    /** what can be made of something else on it, on the picture @returns {any[]} */ remade(slot) { const t = state && thing(slot), l = t && lookOf(t.kind); return l?.parts && gave[slot] ? l.parts(gave[slot]).map(g => ({ ...g, xy: g.at && this.gripAt(slot, g.at) })) : []; },
     /** a place on a thing, on the picture */ gripAt(slot, p) { return room.at(out(thing(slot), p)); },
     /** a place on a thing, as one in the room */ spot(slot, p) { const t = state && thing(slot); return t && out(t, p); },
     look: kind => LOOKS[kind],

@@ -37,7 +37,7 @@ Table: Parameters of tool
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `t` | whole number | The track, counted from 0. |
-| `name` | string | The tool: "TAPE LOOP", "WOW AND FLUTTER", "GENERATION LOSS", "OSCILLATOR BANK", "WOBBULATOR", "RING MODULATOR", "OCTAVE FILTERS", "ECHO CHAMBER", "PLATE" or "GRAIN CLOUD". |
+| `name` | string | The tool: "TAPE LOOP", "WOW AND FLUTTER", "GENERATION LOSS", "ECHO CHAMBER", "PLATE" or "GRAIN CLOUD". |
 | `knobs` | map or list | The knobs by name, or up to four values in their order. A value is a whole number from 0 to 100, or what the knob reads in quotes, such as "500ms". A name of two words takes an underscore, as `wow_rate`. `{}` changes nothing. |
 
 Returns: the slot of the insert, counted from 0.

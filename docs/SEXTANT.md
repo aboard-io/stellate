@@ -25,9 +25,9 @@ On a phone the six discs, the partials and both graphs are on one screen. Tap a 
 ## What the picture says
 
 A disc is as big as its level. Its rim is the wave it gives: as many lobes as its ratio, bent by what leans on it. An operator out of
-tune with the key has a rim that does not close. Black is heard, orange bends. The ring at a disc's shoulder is feedback.
+tune with the key has a rim that does not close. It is drawn in dots on an orange plasma panel (`DISPLAYS.md`): a whole rim is heard, a dotted one bends. The filling is how loud it is now. The ring at a disc's shoulder is feedback.
 
-The partials are black on the key's harmonics and orange between them. Pale ones are what is left later in the note. Loudness and
+The partials are solid bars on the key's harmonics and two thin lines between them. Dim ones are what is left later in the note. Loudness and
 Brightness run on a clock whose first tenth of a second has as much room as the rest.
 
 ## The sound
@@ -51,7 +51,8 @@ In: PHASE, BRIGHT, FEEDBACK, METAL, TIME, WHEEL, LEVEL. Out: the sound, and OP 1
 
 | | |
 |---|---|
-| State, sounds, moves, new sounds | `ui/os/core/lab-sextant.js` |
+| State, moves, new sounds | `ui/os/core/lab-sextant.js` |
+| Its thirty-two sounds | `ui/spl/rooms/sextant.spl` ([content in SPL](SPL-CONTENT.md)) |
 | The sums the pictures are drawn from | `ui/os/core/sextant-voice.js` |
 | The page | `ui/sextant.js`, `ui/sextant.css`, `ui/kit/classics/sextant.js` |
 | Rehearsal | `node tools/rehearse.mjs sextant` |

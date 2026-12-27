@@ -13,7 +13,7 @@
 //   first(id)               how far a new route takes it
 (function (W) {
 'use strict';
-const LFOS = [2, 3, 12, 13], OTHERS = [1, 9, 5, 6, 7, 15, 8]; // (the envelopes, how it is played, and chance)
+const LFOS = [2, 3, 12, 13], OTHERS = [1, 9, 5, 6, 7, 15, 8, 30]; // (the envelopes, how it is played, chance, and the Fourth Hand's rod)
 const M = () => W.S88, A = () => W.S88App, msg = (...a) => W.S88L10n.t(...a);
 const lfo = src => LFOS.indexOf(src);
 // A source can drive the route or scale it. A silent assignment stays editable.
@@ -25,7 +25,7 @@ const NAMES = {
   'MOD ENV': 'moving-src-free-envelope', 'LFO 1': 'moving-src-wave-1', 'LFO 2': 'moving-src-wave-2', 'LFO 3': 'moving-src-wave-3', 'LFO 4': 'moving-src-wave-4',
   'GLOBAL LFO': 'moving-src-the-song-s-wave', VELOCITY: 'moving-src-how-hard', KEY: 'moving-src-which-key', 'MOD WHEEL': 'moving-src-mod-wheel',
   RANDOM: 'moving-src-chance', 'AMP ENV': 'moving-src-loudness-envelope', LANE: 'moving-src-a-step-lane', SINGER: 'moving-src-the-singer',
-  'RELEASE VEL': 'moving-src-how-it-is-let-go', PRESSURE: 'moving-src-pressure', SLIDE: 'moving-src-finger-slide', BEND: 'moving-src-pitch-bend',
+  'RELEASE VEL': 'moving-src-how-it-is-let-go', PRESSURE: 'moving-src-pressure', SLIDE: 'moving-src-finger-slide', BEND: 'moving-src-pitch-bend', ROD: 'moving-src-rod',
 };
 /** a source in plain words. src: its place in M.MOD_SRCS, or the name it has there */
 function name(src) {

@@ -1,0 +1,49 @@
+/* The stage in the mixer (ui/daw-stage.js): its floor from above with the listener in front, who is off it underneath, and its room at the side. */
+.sg { flex: 0 0 min(66%, 840px); min-width: 0; display: flex; gap: 6px; height: 100% }
+.sg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px }
+.sg-box { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 6px; background: #f8f9f8; overflow: hidden }
+/* (the walls: as thick as they give back) */
+.sg-house { flex: 1; min-height: 0; display: flex; padding: 24px 36px 18px; border: var(--wall, 4px) solid #6f787b; border-bottom: 1px dashed #aeb6b7; border-radius: 6px 6px 0 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--boards) - 1px), #dfe3e1 calc(100% / var(--boards) - 1px) calc(100% / var(--boards))) #f1efe9 }
+.sg-floor { position: relative; flex: 1; min-width: 0 }
+.sg-floor > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-width: 1.5; pointer-events: none }
+.pl .sg-m { left: calc(var(--x) * 100%); top: calc((1 - var(--y)) * 100%); width: auto; min-width: 36px; height: 45px; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border-radius: 6px;
+  transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) }
+.sg .tile { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--c); color: #fff }
+.sg-m .tile { box-sizing: border-box; border: 2px solid #fff; box-shadow: 0 0 0 2px var(--blue, #1d5bff) }
+.sg-m.drum .tile { width: 24px; height: 24px }
+.sg-m b { max-width: 78px; padding: 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 15px; font-weight: 600; background: rgba(248, 249, 248, .8); border-radius: 3px }
+.sg-m.on b { background: var(--c); color: #fff } .sg-m.on, .sg-m.held, .sg-m:hover { z-index: 2 }
+.sg-m.off .tile { filter: grayscale(1); opacity: .55 } .sg-m.gone { opacity: .3 }
+.sg.off .sg-m { filter: grayscale(1); opacity: .6 }
+.sg-far { position: absolute; box-sizing: content-box; margin: 0 0 -12px -12px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--c) 22%, transparent); pointer-events: none }
+.sg-now { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--c); pointer-events: none; z-index: 3 }
+.sg-front { position: relative; flex: none; height: 84px }
+.sg-ear { position: absolute; left: 50%; top: calc(var(--ear) * (100% - 45px)); height: 45px; min-width: 45px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; cursor: ns-resize }
+.sg-ear i { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #1c1e21; box-shadow: 0 0 0 2px var(--blue, #1d5bff) }
+.sg small { font-size: 12px; font-weight: 600; color: var(--pl-soft) }
+.sg-wings { flex: none; box-sizing: border-box; min-height: 36px; padding: 3px 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; border-radius: 6px; background: #d3d9d9 }
+.sg-wings.takes { box-shadow: 0 0 0 2px var(--blue, #1d5bff) inset }
+.pl .sg-wings .pl-b { min-height: 30px; padding: 0 12px 0 3px !important; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; cursor: grab }
+.sg-wings .tile { width: 24px; height: 24px }
+.sg-side { flex: none; width: 168px; display: flex; flex-direction: column; gap: 6px; overflow: hidden auto }
+.sg-side > * { flex: none !important } .sg-side .rg { height: 30px }
+.sg-top { display: flex; gap: 6px } .sg-top .sg-pick { flex: 1 } .pl .sg-side .pl-b { min-height: 30px; font-weight: 600 } .pl .sg-side .pl-b:not([aria-pressed=true]) { background: #f8f9f8 }
+.pl .sg-side [aria-pressed=true] { background: rgba(28, 30, 33, .1); color: var(--pl-ink) }
+/* (its switch has its word where there is room for it) */
+.dktools [data-k="mx.stage"] { display: flex; align-items: center; gap: 6px } .dktools [data-k="mx.stage"] svg { flex: none }
+@container dock (max-width: 1350px) { .dktools [data-k="mx.stage"] b { display: none } .pl .dockhead .dktools [data-k="mx.stage"] { width: 30px; padding: 0 !important; justify-content: center } .dockhead:has([data-k="mx.stage"]) > .dkof { width: 126px } }
+.mxtop [data-k="mx.stage"] { display: flex; align-items: center; gap: 6px; min-height: var(--tap); font-weight: 600 }
+.pl .sg-pick { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px } .sg-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.sg-side h4 { margin: 6px 0 0; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--c) }
+/* ---- a phone: the floor the width of it, and the room underneath */
+.sg.small { flex-direction: column; min-width: 0; height: auto }
+.small .sg-box { height: 420px; flex: none } .small .sg-house { padding: 24px 24px 18px }
+.small .sg-wings { min-height: var(--tap) } .pl .small .sg-wings .pl-b { min-height: var(--tap) }
+.small .sg-side { width: auto; overflow: visible } .small .sg-side .rg { height: var(--unit) } .pl .small .sg-side .pl-b { min-height: var(--tap) }
+/* (what moves it is drawn on the floor already) */
+.sg-m > .mv-ring { display: none }
+/* (a pan that is a place on the stage has the stage's sign) */
+.pl .mxst .panr .rg-pic { display: grid; width: 21px } .pl .mxst .panr .rg-pic + b { padding-inline-start: 0 }
+.pl .sg-m:focus-visible { outline-offset: 0 }
+[data-k="mx.stage"] b { font-weight: inherit }

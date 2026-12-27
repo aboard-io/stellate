@@ -1,0 +1,127 @@
+# @title Soul
+# @about The same backbeat with more room in it. Small changes, played with great care.
+# Easy ones first. What the words of a pattern mean, and what its rows can say: docs/STOATS.md.
+let family = {
+  name: "Soul",
+  about: "The same backbeat with more room in it. Small changes, played with great care.",
+  group: "back",
+  kit: "Room kit, sampled",
+  sky: "autumn",
+  patterns: {
+    "soul-pocket": {
+      name: "The deep pocket", tempo: 84, level: 2, from: ["rock-first"],
+      drums: {
+        kick: "x... ...x x... ....",
+        snare: ".... X... .... X...",
+        hat: "x.x. x.x. x.x. x.x.",
+      },
+      adds: "a kick tucked in before three",
+      why: "One short kick leads into three, and the rest of the bar is left alone. A steady, unhurried feel like this is often called a pocket.",
+      listen: "Two kicks sit close together. Is the short one before or after the beat?",
+    },
+    "soul-four-snare": {
+      name: "Snare on all four", tempo: 124, level: 2, from: ["rock-stomp"],
+      drums: {
+        kick: "x... ..x. x... ..x.",
+        snare: "x... X... x... X...",
+        hat: "x.x. x.x. x.x. x.x.",
+      },
+      adds: "the snare on every beat",
+      why: "The snare marches and the kick dances round it, the wrong way about. Northern soul clubs still stamp to it.",
+      listen: "What plays on every beat? It is not the kick this time.",
+    },
+    "soul-clap": {
+      name: "Hands on two and four", tempo: 108, level: 2, from: ["soul-pocket"],
+      drums: {
+        kick: "x... ..x. ..x. ....",
+        snare: ".... X... .... X...",
+        clap: ".... x... .... x...",
+        hat: "x.x. x.x. x.x. x.x.",
+      },
+      adds: "a clap over the snare",
+      why: "A roomful of hands on top of the snare makes it wide. The kick misses three and arrives late, as if it had been listening to them.",
+      listen: "Wait for three. Who is there?",
+    },
+    "soul-gospel": {
+      name: "Shout beat", tempo: 132, names: {hat: "Tambourine"}, level: 2, from: ["offbeat-hat", "soul-clap"],
+      sounds: {hat: "Hand drum kit, sampled: TAMBOURINE"},
+      drums: {
+        kick: "x... x... x... x...",
+        clap: "..x. ..x. ..x. ..x.",
+        hat: "xoXo xoXo xoXo xoXo",
+      },
+      adds: "claps between the beats",
+      why: "When the church doubles its claps, feet and hands take turns. The tambourine leans on the same gaps.",
+      listen: "Stamp with the kick. Your hands are free exactly halfway.",
+    },
+    "soul-twelve": {
+      name: "Slow dance in twelve", tempo: 66, grid: "8t", metre: "12/8", level: 2,
+      from: ["triplets", "backbeat-plain"],
+      drums: {
+        kick: "x.. ..x x.. ...",
+        snare: "... X.. ... X..",
+        hat: "xxx xxx xxx xxx",
+      },
+      adds: "a backbeat on triplets",
+      why: "Four slow beats of three. Many ballads of the fifties and sixties move like this.",
+      listen: "Count three hats to every beat. The kick sneaks one in before three.",
+    },
+    "soul-late-three": {
+      name: "Kick around the three", tempo: 98, level: 2, from: ["soul-pocket"],
+      drums: {
+        kick: "x... ..x. ..x. ....",
+        snare: ".... X... .... X...",
+        hat: "X.x. X.x. X.x. X.x.",
+      },
+      adds: "an empty third beat",
+      why: "The kick plays on either side of three and never on it. You supply the beat yourself, and that is a kind of dancing.",
+      listen: "Tap your foot through the middle of the bar. Does the kick agree with it?",
+    },
+    "soul-one-ghost": {
+      name: "Ghosts behind the snare", tempo: 96, level: 3, from: ["soul-late-three"],
+      drums: {
+        kick: "x..x ..x. ..x. ....",
+        snare: ".... X..o .o.. X...",
+        hat: "x.x. x.x. x.x. x.x.",
+      },
+      adds: "quiet snares",
+      why: "Two strokes so soft that you miss them only when they stop. They fill the hole after the snare and make the beat walk.",
+      listen: "Hear the snare alone. How many times does it speak, and how many of those are whispers?",
+    },
+    "soul-slow-jam": {
+      name: "Slow jam", tempo: 66, level: 3, from: ["soul-pocket"],
+      drums: {
+        kick: "X... ...x ..x. ....",
+        clap: ".... X... .... X...",
+        hat: "xoxo xoxo xoxo xxxo",
+        rim: ".... .... .... ...x",
+      },
+      adds: "late kicks at a slow speed",
+      why: "The beats are so far apart that everything between them can be savoured. The kick leaves three empty and falls just after it.",
+      listen: "Count slowly. Where in the bar is it quietest?",
+    },
+    "soul-new-jack": {
+      name: "New jack swing", tempo: 108, swing: 66, level: 4, from: ["soul-one-ghost"],
+      drums: {
+        kick: "X..x ..x. .xx. ....",
+        snare: ".... X... .... X...",
+        hat: "x.xx x.xx x.xx x.xx",
+      },
+      adds: "sixteenths that swing hard",
+      why: "Hip-hop's drums with a dancer's swing: every second sixteenth comes late. It bounces where straight funk would run.",
+      listen: "The hat skips. Which of its strokes come late?",
+    },
+    "soul-neo": {
+      name: "Leaning back", tempo: 86, swing: 60, level: 4, from: ["soul-one-ghost"],
+      drums: {
+        kick: "X..x ...x ..x. ....",
+        rim: ".... X... .... X...",
+        hat: "x.x. x.xo x.x. xox.",
+        snare: ".... ...o .o.. ...o",
+      },
+      adds: "a rim in place of the snare",
+      why: "The rim is dry and the ghosts are on the drum beside it. Nothing pushes. It moves because it seems about to be late.",
+      listen: "Two different drums share the backbeat's work. Which one is only a whisper?",
+    },
+  },
+}

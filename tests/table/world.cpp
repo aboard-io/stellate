@@ -4,11 +4,6 @@
 #include <cassert>
 #include <cstdio>
 // Standalone test, without the engine's copy of musl.
-extern "C" float s88m_cosf(float a) { return std::cos(a); }
-extern "C" float s88m_sinf(float a) { return std::sin(a); }
-extern "C" float s88m_expf(float a) { return std::exp(a); }
-extern "C" float s88m_exp2f(float a) { return std::exp2(a); }
-extern "C" float s88m_atanf(float a) { return std::atan(a); }
 using namespace s88::tabletop;
 struct Cup : Thing { float got = 0; int who = -1; void wetted(World& w, float g) override { got += g; who = w.self; } };
 int main() {

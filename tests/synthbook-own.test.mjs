@@ -1,5 +1,5 @@
-// THE TWO SYNTHBOOK PAGES THAT ARE PAGES OF THEIR OWN, the West Distributor and the Model D: every control heard, by the measure the
-// other pages have (tests/synthbook-real.test.mjs). The West Distributor is turned by its commands, its rack following; the Model D
+// THE TWO SYNTHBOOK PAGES THAT ARE PAGES OF THEIR OWN, the West Distributor and the mono synth: every control heard, by the measure the
+// other pages have (tests/synthbook-real.test.mjs). The West Distributor is turned by its commands, its rack following; the mono synth
 // by the same calls its drawing makes (ui/model-d.js, createSplHost in ui/kit/sketch-paper.js).
 //   node tests/synthbook-own.test.mjs            (TABLE=file: the figures; ONLY=west or model-d)
 import assert from 'node:assert/strict';
@@ -35,7 +35,7 @@ if (!only || only === 'model-d') {
   for (const f of ['kit/keybed.js', 'kit/sketch-paper.js', 'model-d-dsp.js', 'model-d.js']) (0, eval)(readFileSync(new URL('../ui/' + f, import.meta.url), 'utf8'));
   W.S88RackStudio = { ready: async () => {}, fetchText: async p => readFileSync(new URL('../ui/' + p, import.meta.url), 'utf8'), lib };
   await C.exec('song.init', {}, { confirmed: true });
-  const P = W.S88ModelD, host = W.S88Sketch.createSplHost({ rackPath: 'spl/racks/model-d.spl', title: 'MODEL D', track: 0 }), got = await host.load(); assert.ok(got.ok, got.error);
+  const P = W.S88ModelD, host = W.S88Sketch.createSplHost({ rackPath: 'spl/racks/model-d.spl', title: '3 OSCILLATOR MONO', track: 0 }), got = await host.load(); assert.ok(got.ok, got.error);
   P.runtime.spl = host; P.runtime.splReady = true;
   // what has to be so for a control to have something to do: the wheel up for what it moves, noise on for its colour, two keys for a glide
   const GIVEN = { modMix: { mod: 1, oscMod: 1, 'mix.noise': 0.8 }, mod: { oscMod: 1 }, oscMod: { mod: 1 }, filterMod: { mod: 1 }, 'mix.noise': { 'mix.noiseOn': 1 }, 'mix.noiseOn': { 'mix.noise': 0.9 }, 'mix.noisePink': { 'mix.noiseOn': 1, 'mix.noise': 1, 'mix.osc1On': 0, 'mix.osc2On': 0, 'mix.osc3On': 0 },

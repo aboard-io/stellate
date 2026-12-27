@@ -8,6 +8,9 @@
 //   hold(kind, i)          one of the "defines", or one of the "strange" states, from 0: the riff goes on without it, or in it
 //   letGo()                the sound whole again
 //   await play(), stop()   the riff, round and round; on: whether it is
+//   await openPage(id)     a page of the book ("rooms/plate"): { page, dials, turned, input, past } from then on. It is played, too, by play()
+//   turn(name, v)          one of its settings; feed(input) what goes into an effect; before(on) the effect left out, to compare
+//   strike(key), lift(key) one note of it, while a finger is down
 //   say                    why there is no sound, in words, or ''
 //   listeners              a Set of functions, told of every change
 // If the engine cannot play a thing, nothing sounds. No oscillator, sample or other sound ever stands in for it.
@@ -21,7 +24,9 @@ const read = async path => {
 };
 const D = {
   record: null, heard: null, held: null, on: false, say: '', listeners: new Set(),
-  told() { for (const f of [...D.listeners]) f(D); }
+  /** @type {any} */ page: null, dials: [], turned: {}, input: '', past: false, began: 0, song: null,
+  /** WHAT: nothing, or 'turned', a dial, and 'struck', a key: the page is not drawn again for those */
+  told(what) { for (const f of [...D.listeners]) f(D, what); }
 };
 let contents = null, all = [], player = null, songs = null, turn = 0, plays = 0;
 
@@ -38,6 +43,7 @@ D.open = async id => {
   if (D.record && D.record.id === id) { D.told(); return D; }
   D.stop();
   hushLibrary();
+  D.page = null;
   const mine = ++turn, [record, heard] = await Promise.all([read(`records/${id}.json`), read(`heard/${id}.json`)]);
   if (mine !== turn) return D;
   Object.assign(D, { record, heard, held: null, say: '' });
@@ -48,8 +54,83 @@ D.open = async id => {
 D.close = () => {
   D.stop();
   ++turn;
-  Object.assign(D, { record: null, heard: null, held: null, say: '' });
+  Object.assign(D, { page: null, record: null, heard: null, held: null, say: '' });
 };
+
+// ---- the pages
+let sections = null; const pagesOf = new Map();
+/** the sections and what is in each: [{ id, name, kind, about, pages: [[key, title, sound]] }] */
+D.sections = () => sections || (sections = read('pages/index.json').then(l => { if (!l) sections = null; return l || []; }));
+const NUM = n => (typeof n === 'number' ? n : 0);
+/** the dials of a page: those it names, and, where a record names too few, the first others that its sound has */
+async function dialsOf(page) {
+  const all = await Play().settings(page.sound, page.set || {}), named = Object.keys(page.dials || {}), out = named.map(n => all.find(q => q.name === n) || Play().placesOf && !Play().works(page.sound) && !Play().machine(page.sound) && !Play().pageOf(page.sound) && placed(page, all, n)).filter(Boolean);
+  for (const q of all) if (out.length < 3 && !out.includes(q) && q.name !== 'model' && (q.choices || q.hi > q.lo)) out.push(q);
+  return out.slice(0, 6).map(q => ({ ...q, title: page.dials?.[q.name] || said(q.label || q.name) }));
+}
+let bared = null;
+const placed = (page, _all, n) => { const q = bared && Play().placesOf(bared, n)[0]; return q ? { ...q, now: page.set?.[n] ?? q.path.reduce((o, k) => o?.[k], bared.tracks[0].patch) ?? q.def } : null; };
+const said = s => { const t = String(s).replace(/^patch\./, '').replace(/[-_.]+/g, ' ').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+/** a page as it is written, without opening it; pageOf: which one goes with a record */
+D.peek = async id => {
+  const [sec, key] = String(id).split('/');
+  if (!pagesOf.has(sec)) pagesOf.set(sec, (await D.sections()).some(s => s.id === sec) ? await read(`pages/${sec}.json`) : null);
+  const found = pagesOf.get(sec)?.[key];
+  if (!found) throw new Error(msg('synthbook-no-page', { name: id }));
+  return found;
+};
+D.pageOf = async record => { for (const s of await D.sections()) { await D.peek(s.id + '/' + s.pages[0][0]); const at = Object.entries(pagesOf.get(s.id)).find(([, p]) => p.record === record); if (at) return s.id + '/' + at[0]; } return ''; };
+D.openPage = async id => {
+  const found = await D.peek(id), [sec, key] = String(id).split('/');
+  if (D.page && D.page.id === id) { D.told(); return D; }
+  D.stop();
+  hushLibrary();
+  const mine = ++turn;
+  await D.index();
+  const record = found.record ? await read(`records/${found.record}.json`) : null;
+  const page = { ...found, id, section: sec, key, set: { ...record?.set, ...found.set }, play: record?.play, effect: Play().works(found.sound) };
+  bared = page.effect || Play().machine(page.sound) || Play().pageOf(page.sound) ? null : await Play().bare(page.sound);
+  const dials = await dialsOf(page);
+  if (mine !== turn) return D;
+  Object.assign(D, { page, dials, turned: {}, input: page.effect ? page.input || 'chord' : '', past: false, record: null, heard: null, held: null, say: '', song: null });
+  songs = new Map();
+  D.told();
+  return D;
+};
+/** where a dial stands: in the source's own numbers, or one of its choices */
+D.stands = q => (q.name in D.turned ? D.turned[q.name] : q.now);
+/** the same from 0 to 1, for a drawing */
+D.share = name => { const q = D.dials.find(x => x.name === name); if (!q) return null; const v = D.stands(q); return q.choices ? q.choices.indexOf(v) / Math.max(1, q.choices.length - 1) : (NUM(v) - q.lo) / (q.hi - q.lo || 1); };
+D.turn = (name, v) => { if (D.stands(D.dials.find(q => q.name === name)) === v) return; D.turned = { ...D.turned, [name]: v }; ++moves; D.told('turned'); if (D.on) bring(); };
+D.feed = input => { D.input = input; ++moves; D.told(); if (D.on) bring(); };
+D.before = on => { D.past = !!on; ++moves; D.told(); if (D.on) bring(); };
+let moves = 0;
+const RIFF = 'C3 D#3 G3 A#3 C4- G3- ';
+async function pageSong(notes = true) {
+  const p = D.page, set = D.turned;
+  if (p.effect) return Play().through(p, { set, input: D.input, on: !D.past });
+  const riff = !notes ? { notes: [] } : p.play ? await Play().riff({ ...p, play: p.play }) : { ...Play().notesOf(p.riff || RIFF), bpm: p.bpm || 110 };
+  return Play().song(p, { set, ...riff });
+}
+/** the notes under fingers: the page's sound with nothing written in it, and the key */
+const down = new Set();
+D.strike = async key => {
+  if (!D.page || D.page.effect || down.has(key)) return false;
+  if (!D.can()) { silent(); return false; }
+  down.add(key);
+  try {
+    player = player || root.S88Audition.player();
+    if (!D.on) {
+      const id = 'keys:' + D.page.id, song = await pageSong(false);
+      if (player.on === id ? !await player.change(song) : !await player.play(id, song)) return false;
+    }
+    if (down.has(key)) await player.engine.call('noteOn', 0, key, 100);
+    D.told('struck');
+    return true;
+  } catch (e) { silent(e); return false; }
+};
+D.lift = key => { if (down.delete(key) && player?.engine) player.engine.call('noteOff', 0, key); D.told('struck'); };
+D.down = down;
 
 /** what is held: the settings it is taken away by, and how much louder or softer it is then played */
 const stateOf = held => {
@@ -61,8 +142,10 @@ const stateOf = held => {
   };
 };
 D.stateOf = stateOf;
-const nameOf = held => (held ? held.kind + held.i : 'whole');
+const nameOf = held => D.page ? 'page' + moves : named(held);
+const named = held => (held ? held.kind + held.i : 'whole');
 async function songOf(held) {
+  if (D.page) return pageSong();
   const name = nameOf(held), kept = songs, { record } = D, state = stateOf(held); // (another record may be opened meanwhile)
   if (!kept.has('riff')) kept.set('riff', await Play().riff(record));
   if (!kept.has(name)) kept.set(name, await Play().song(record, { ...state, ...kept.get('riff') }));
@@ -82,8 +165,9 @@ const bring = () => (busy = busy || (async () => {
       at = now();
       const mine = plays, song = await songOf(D.held);
       if (mine !== plays || !D.on) continue; // (stopped; and perhaps begun again, on another record)
-      const id = 'book:' + D.record.id;
+      const id = D.page ? 'page:' + D.page.id + ':' + D.input : 'book:' + D.record.id, begins = player.on !== id;
       const went = player.on === id ? await player.change(song) : await player.play(id, song);
+      if (begins) { D.began = Date.now(); D.song = song; }
       if (!went && mine === plays && D.on) throw new Error('the engine would not take the song');
     }
   } catch (e) {
@@ -101,7 +185,7 @@ function silent(e) {
 }
 D.can = () => !!(root.S88Web && root.S88Web.engine && root.AudioContext);
 D.play = async () => {
-  if (!D.record || D.on) return D.on;
+  if (!(D.record || D.page) || D.on) return D.on;
   if (!D.can()) { silent(); return false; }
   player = player || root.S88Audition.player();
   hushLibrary();
@@ -139,6 +223,8 @@ D.end = () => {
   if (player) player.end();
   player = null;
 };
+/** what is heard now: { mono, bins, sampleRate }, also while only a key sounds, or null */
+D.sees = () => (player && player.on && player.an ? player.data() : null);
 /** what is heard now: the last of the wave, or null */
 D.wave = () => (D.on && player && player.an ? player.data().mono : null);
 root.S88SynthbookDesk = D;

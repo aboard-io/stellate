@@ -31,7 +31,7 @@ function measure({ least, wide }) {
   // what is touched: its own room, or that of what it wears for a finger
   const targets = [...face.querySelectorAll('button, select, input, [role=slider], [role=switch], [role=button], [tabindex]')].filter(e => !e.disabled && seen(e) && e.tabIndex > -2); let least2 = 999;
   for (const e of targets) {
-    const own = getComputedStyle(e).pointerEvents === 'none' ? null : R(e), more = [...e.querySelectorAll('.pt-hit, .sc-hit, .ch-reach')].map(R), before = getComputedStyle(e, '::before'), all = [own, ...more].filter(Boolean); let w = Math.max(0, ...all.map(r => r.width)), h = Math.max(0, ...all.map(r => r.height));
+    const pair = e.closest('.pc-grip'), own = pair ? R(pair) /* (a handle that goes two ways is two sliders to the keyboard, and one place to a finger) */ : getComputedStyle(e).pointerEvents === 'none' ? null : R(e), more = [...e.querySelectorAll('.pt-hit, .sc-hit, .ch-reach')].map(R), before = getComputedStyle(e, '::before'), all = [own, ...more].filter(Boolean); let w = Math.max(0, ...all.map(r => r.width)), h = Math.max(0, ...all.map(r => r.height));
     if (own && before.content !== 'none' && before.position === 'absolute' && before.pointerEvents !== 'none') { const g = k => Math.max(0, -parseFloat(before[k]) || 0) * scale; w = Math.max(w, own.width + g('left') + g('right')); h = Math.max(h, own.height + g('top') + g('bottom')); }
     const piano = e.matches('.cl-key, .cl-sharp'); if (!piano) { least2 = Math.min(least2, w, h); if (w < least - E || h < least - E) bad.add(`target ${w.toFixed(0)} x ${h.toFixed(0)}: ${name(e)}`); }
     // (what is seen of it, not the room round it, is inside)
@@ -41,7 +41,7 @@ function measure({ least, wide }) {
   for (const pic of face.querySelectorAll('.cl-over svg, .ch-stage, .sc-stage')) { const o = R(pic); if (!o.width) continue; for (const e of pic.querySelectorAll('.ch-bead, .sc-bead, .sc-tab, .sc-grip > :not(.sc-hit), text')) if (seen(e) && !inside(R(e), o)) bad.add('outside the drawing: ' + (e.closest('[aria-label]') !== face && e.closest('[aria-label]') ? name(e.closest('[aria-label]')) : name(e)) + ' ' + f(R(e))); }
   // the one blue is for what is dragged in a drawing
   const probe = document.createElement('i'); probe.style.color = 'var(--blue, #1D5BFF)'; face.append(probe); const blue = getComputedStyle(probe).color; probe.remove();
-  for (const e of face.querySelectorAll('svg *')) if (seen(e) && getComputedStyle(e).fill === blue && !e.closest('defs, .sc-grip, .ch-grip')) bad.add('blue, and not to be dragged: ' + name(e));
+  for (const e of face.querySelectorAll('svg *')) if (seen(e) && getComputedStyle(e).fill === blue && !e.closest('defs, .sc-grip, .ch-grip, .pc-grip')) bad.add('blue, and not to be dragged: ' + name(e));
   return { bad: [...bad], targets: targets.length, print: +least1.toFixed(1), least: Math.round(least2), size: `${Math.round(b.width)} x ${Math.round(b.height)}` };
 }
 const SIZES = { desk: { viewport: { width: 1440, height: 900 } }, phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } }, faults = [], lines = [];

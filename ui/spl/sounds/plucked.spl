@@ -1,0 +1,13 @@
+# @title Plucked
+# @about The Synth Book's pages: plucked. How to add one is in docs/SYNTH-BOOK.md, "A page".
+let section = {
+  name: "Plucked", kind: "sound",
+  about: "A string is pulled aside and let go. All it will ever have is in that one moment.",
+  pages: {
+    koto: {
+      title: "Koto", sound: "patches:koto-model", record: "model/plucked/koto",
+      say: "Thirteen strings over a long hollow box, played with picks on the thumb and two fingers. Move the pick towards the bridge and the tone grows thin and bright. Raise the sympathy and the strings nobody touched begin to answer.",
+      dials: {pluck: "Where it is plucked", pick: "Hardness of the pick", decay: "How long it rings", body: "The box", sympathy: "Other strings answer"},
+    },
+  },
+}

@@ -50,7 +50,7 @@ let genre = {
 let reading = {
   defines: [
     "Short, tuneful pop songs dressed in psychedelic sounds",
-    "Mellotron, harpsichord and voices in harmony",
+    "Tape-replay keyboard, harpsichord and voices in harmony",
     "Phased and echoed guitars",
     "Chords that turn where one does not expect",
   ],
@@ -71,7 +71,7 @@ let reading = {
   rhythm: "A light pop beat.",
   melody: "A clear tune with a leap, sung in two or three parts.",
   harmony: "Major with a major three and a minor four: the light changes for one bar.",
-  instruments: "Guitar, bass, drums, harpsichord, Mellotron strings, voices.",
+  instruments: "Guitar, bass, drums, harpsichord, tape-replay strings, voices.",
   form: "Verse and chorus inside three minutes, and one floating part with no drums.",
   production: "The studio is played like an instrument: phasing, echo, tape tricks.",
   who: "The Zombies, the Beatles, the Beach Boys, the Hollies, Donovan, the Strawberry Alarm Clock",
@@ -80,8 +80,8 @@ let reading = {
   from: ["beat music", "psychedelic rock", "baroque pop"],
   led_to: ["progressive rock", "neo-psychedelia", "dream pop"],
   hear: ["Time of the Season, the Zombies, 1968", "Care of Cell 44, the Zombies, 1967"],
-  articles: ["Psychedelic pop", "Odessey and Oracle", "Mellotron"],
+  articles: ["Psychedelic pop", "Odessey and Oracle"],
   sure: "well",
   own: ["Which chords turn", "Tempo in numbers"],
-  cannot: ["The breath and flutter of tape: a string machine stands for the Mellotron"],
+  cannot: ["The breath and flutter of tape: a string machine stands for the tape-replay keyboard"],
 }

@@ -97,14 +97,15 @@ const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
 `, Studio = root.S88TapeStudio, LIT = Studio.LIT;
 const Batch = root.S88TapeBatch, Made = root.S88TapeMaterials, SEEN = LIT.replace(Studio.AROUND, Made.SEEN);
-const SOLID_V = `${Batch.VERT}${Made.MOVED}uniform mat4 vp, lvp; out vec3 at, nn, gg, own; out vec2 q; out vec4 ls; flat out int mat; flat out vec3 col, how; flat out float glow, seed, who;
-void main() { readPart(); who = PART.who; mat = PART.mat; col = PART.col; glow = PART.glow; how = PART.how; seed = PART.seed; own = along(p); q = uv; gg = PART.turn * grain; nn = PART.turn * (n / (PART.size * PART.size));
-  vec4 w = vec4(PART.turn * moved(p, n, mat, how) + PART.at, 1.); at = w.xyz; ls = lvp * w; gl_Position = vp * w; }`;
+const SOLID_V = `${Batch.VERT}${Made.MOVED}uniform mat4 vp, lvp; out vec3 at, nn, gg; out vec4 own; out vec2 q; out vec4 ls; flat out int mat; flat out vec3 col, how, sort;
+void main() { readPart(); mat = PART.mat; col = PART.col; sort = vec3(PART.glow, PART.seed, PART.who); how = PART.how; own = vec4(along(p), 0.); q = uv; gg = PART.turn * grain; nn = PART.turn * (n / (PART.size * PART.size)); m0 = m1 = m2 = m3 = vec4(0.);
+  if (mat >= ${Made.FIRST}) { stuffOf(mat); gg = laid(p, n, grain, uv, own); }
+  vec4 w = vec4(PART.turn * moved(p, n, mat == ${Made.NUMBER.skin} || int(m0.x) == ${Made.KIND.skin}, how) + PART.at, 1.); at = w.xyz; ls = lvp * w; gl_Position = vp * w; }`;
 const PLAIN_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; uniform mat4 vp, model, lvp; out vec3 at, nn; out vec2 q; out vec4 ls;
 void main() { vec4 w = model * vec4(p, 1.); at = w.xyz; nn = mat3(model) * n; q = uv; ls = lvp * w; gl_Position = vp * w; }`;
-const SOLID_F = SEEN + Made.MADE + `in vec3 at, nn, gg, own; in vec2 q; in vec4 ls; flat in int mat; flat in vec3 col, how; flat in float glow, seed, who; uniform float flipY, fade; uniform sampler2D bark; out vec4 o;
+const SOLID_F = SEEN + Made.MADE + `in vec3 at, nn, gg; in vec4 own; in vec2 q; in vec4 ls; flat in int mat; flat in vec3 col, how, sort; uniform float flipY, fade; uniform sampler2D bark; out vec4 o;
 void main() {
-  if (flipY > .5 && at.y < 0.02) discard;
+  if (flipY > .5 && at.y < 0.02) discard; float glow = sort.x;
   vec3 n = normalize(nn), v = normalize(eye - at), base = col; float rough = .4, metal = 0., sh = shadowed(ls), a = 1.; vec3 add = vec3(0.);
   if (mat == 0) { // the table: dark, waxed, long grain
     vec2 W = at.xz + org; float fw = max(length(fwidth(at.xz)) * .7, 1e-4), g = .5 + (ns(vec2(W.x * .22, W.y * 2.6)) - .5) * .5 * clamp(1.4 - 2.6 * fw, 0., 1.) + (ns(vec2(W.x * .9, W.y * 11.)) - .5) * .3 * clamp(1.4 - 11. * fw, 0., 1.) + (ns(vec2(W.x * 4., W.y * 40.)) - .5) * .2 * clamp(1.4 - 40. * fw, 0., 1.);
@@ -112,7 +113,7 @@ void main() {
     base = mix(vec3(.013, .011, .012), vec3(.042, .029, .024), g); rough = .42 + .2 * g; gloss = .12; n = normalize(n + vec3(0., 0., (g - .5) * .03));
     float away = length(at.xz) / glow; vec3 c = light(at, n, v, base, rough, 0., sh) * smoothstep(reach * 1.12, reach * .3, length(at.xz / vec2(1.25, 1.))) * fade + vec3(.0010, .0011, .0017) * (.25 + 1.5 * cloud * cloud) * smoothstep(7., .6, away);
     float f = .90 - .34 * pow(1. - max(dot(n, v), 0.), 2.); o = vec4(tone(c), mix(1., f, smoothstep(reach, reach * .5, length(at.xz)) * crisp)); return; }
-  if (mat >= 20 || mat == 1 || mat == 3) { vec3 g = gg - n * dot(gg, n); g = dot(g, g) > 1e-8 ? normalize(g) : normalize(vec3(n.y, -n.x, 1e-3)); o = made(mat, at, n, g, v, own, q, col, glow, how, seed, sh, open_(at, n, who)); return; } // (ui/tape-materials.js)
+  if (mat >= 20 || mat == 1 || mat == 3) { vec3 g = gg - n * dot(gg, n); g = dot(g, g) > 1e-8 ? normalize(g) : normalize(vec3(n.y, -n.x, 1e-3)); float close = open_(at, n, sort.z); o = mat >= ${Made.FIRST} ? stuff(at, n, g, v, own, q, col, glow, how, sort.y, sh, close) : made(mat, at, n, g, v, own.xyz, q, col, glow, how, sort.y, sh, close); return; } // (ui/tape-materials.js)
   if (mat == 2 || mat == 4 || mat == 5) { // bark: pine, birch, oak
     if (q.y > 1.5) { float r = q.x + (ns(at.xz * .8) - .5) * .05, ring = .5 + .5 * sin(r * 78. + ns(at.xz * 2.) * 2.); base = mix(vec3(.50, .33, .18), vec3(.72, .54, .33), ring * .7 + .3 * ns(at.xz * 9.)) * mix(1., .4, smoothstep(.86, .98, q.x)); rough = .85; }
     else { vec2 e = vec2(1. / 512., 1. / 128.); float h = texture(bark, q).r, hx = texture(bark, q + vec2(e.x, 0.)).r - texture(bark, q - vec2(e.x, 0.)).r, hy = texture(bark, q + vec2(0., e.y)).r - texture(bark, q - vec2(0., e.y)).r; vec3 t = normalize(cross(vec3(0., 1., 0.), n)); n = normalize(n - t * hx * (mat == 4 ? .5 : 1.3) - vec3(0., 1., 0.) * hy * .7); float d = ns(q * vec2(300., 90.));
@@ -315,7 +316,7 @@ function make(canvas) {
   };
   const solids = []; // what is drawn this frame: [mesh, model, material, colour, glow, texture]
   const gather = () => {
-    solids.length = 0; const T = S.table, len = S.path.length, X = S.view.x, Z = S.view.y, small = (x, y, r, up = 5) => { const [a, b, w] = screen([x, up, y]); if (w < 0.5) return Math.hypot(x - X, y - Z) > S.view.d + 40; const p = S.unit / w * r; return p < 1 || a < -p * 4 - 60 || b < -p * 6 - 60 || a > S.w + p * 4 + 60 || b > S.h + p * 6 + 60; };
+    solids.length = 0; const T = S.table, len = S.path.length, X = S.view.x, Z = S.view.y, small = (x, y, r, up = 5) => { if (S.guests?.optics) return false; const [a, b, w] = screen([x, up, y]); if (w < 0.5) return Math.hypot(x - X, y - Z) > S.view.d + 40; const p = S.unit / w * r; return p < 1 || a < -p * 4 - 60 || b < -p * 6 - 60 || a > S.w + p * 4 + 60 || b > S.h + p * 6 + 60; };
     T.things.forEach((t, k) => {
       if (Path.hangs(t)) { hanger(t, k, X, Z, small); return; } if (Path.wraps(t) && small(t.x, t.y, Path.radius(t), Path.height(t))) return;
       if (t.kind === 'POST') { const H = Path.height(t) - Path.MID, r = Path.radius(t), a = -(t.side < 0 ? -1 : 1) * 0 + (t.side < 0 ? -1 : 1) * S.roll * len / r; solids.push([meshes.post, place(t.x - X, H, t.y - Z, a, r, 1, r), 1, [1, 1, 1], 0], ...(H > 0.2 ? [[meshes.pin, place(t.x - X, 0, t.y - Z, 0, r * 1.5, (H + 0.2) / 10.8, r * 1.5), 1, [1, 1, 1], 0], [meshes.foot, place(t.x - X, 0, t.y - Z, 0, r * 1.2, 0.8, r * 1.2), 3, [0.05, 0.05, 0.055], 0]] : []), [meshes.hub, place(t.x - X, H, t.y - Z, a, 1.6, 1, 1.6), 3, [0.05, 0.05, 0.055], 0], [meshes.slot, place(t.x - X, 10.72 + H, t.y - Z, a, 0.5, 1, 1), 1, [1, 1, 1], 0]); for (let i = 0; i < 3; ++i) { const q = a + i * TAU / 3; solids.push([meshes.slot, place(t.x - X + Math.cos(q) * r * 0.6, 10.02 + H, t.y - Z + Math.sin(q) * r * 0.6, q, r * 0.38, 1, 1.4), 3, [0.02, 0.02, 0.02], 0]); } }
@@ -466,7 +467,23 @@ function make(canvas) {
     S.studio.floor(S.crisp && pace.level < 2); drawFeet(); S.studio.draw(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); if (S.table.dish > 0) { const on = S.table.things.filter(Path.wraps), cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
       for (const [id, g] of [[S.over, 0.22], [S.sel, 0.75]]) { const q = id && spot(id); if (!q) continue; { const w = screen([q.x, 0, q.z])[2]; if (w < 0.5) continue; q.r = Math.max(q.r, 11 * w / S.unit); } gl.uniformMatrix4fv(pr.u('model'), false, place(q.x - X, 0.02, q.z - Z, 0, q.r, 1, q.r)); gl.uniform3fv(pr.u('col'), [1, 0.62, 0.22]); gl.uniform1f(pr.u('glow'), g); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } gl.depthMask(true); }
     gl.disable(gl.BLEND); const ribbon = S.unit * TALL / S.view.d > 3.2; drawSolids(S.vp, false); if (ribbon) drawTape(S.vp, false, false); drawSolids(S.vp, false, true);
+    if (S.guests?.optics) root.S88RoomOptics.draw(gl, {
+      eye: S.eye, to: standing(S.view).look, lens: { vp: S.vp, fov: fov() }, size: [W,H],
+      lights: { sun, level: S.studio.level, glass: S.guests.optics }, scene,
+    });
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); if (ribbon) drawTape(S.vp, false, true); drawSpots(S.vp, S.spots, S.right, S.up); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); second();
+  }
+  // A solid view shares this frame's batch, lights and shadows. No selection marks, no recursive glass.
+  function scene(eye, to, lens, target) {
+    const studio = S.studio, was = studio.state.f;
+    const vp = lens.vp || mul(persp(lens.fov, target.width / target.height, .1, 6000), lookAt(eye, to, [0,1,0]));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb); gl.viewport(0, 0, target.width, target.height);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    studio.state.f = { ...was, eye, vp, hung: [] };
+    studio.floor(); studio.draw(); drawSolids(vp, false);
+    if (tapeN) drawTape(vp, false, false);
+    drawSolids(vp, false, true);
+    studio.state.f = was;
   }
   /** a second look, in a part of the picture: at what stands there too, and does not show from here (S.window: see window() below) */
   function second() {

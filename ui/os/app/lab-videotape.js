@@ -1,6 +1,6 @@
 // STELLATE 88 core: THE VIDEOTAPE LAB's commands. The lab is in the song as song.labs.videotape; its settings are
 // ui/os/core/lab-videotape.js; the tape is the Tape Table's, and its commands are tapeTable.*. Also here: how a lab puts what it has
-// printed into the film (A.labFilm), for the film and glitch labs too. No drawing: the pictures are made by ui/videotape.js.
+// printed into the film (A.labFilm), for the Visual Lab too. No drawing: the pictures are made by ui/videotape.js.
 (function () {
 'use strict';
 const W = /** @type {any} */ (window), M = window.S88, O = window.S88Ops, A = /** @type {any} */ (window.S88App), Store = W.S88LabStore, copy = Store.clone;

@@ -1,7 +1,7 @@
 // STELLATE 88 — Universal Interactive SPL Studio Runner
 // Evaluates and mounts real interactive flat minimal-design interfaces for all
 // 51 ui/spl/studios/*.spl rooms (loop, sdk, rack, dsp, dj, dnb, tape, melody,
-// mix, cube, genres, and study scripts).
+// mix, genres, and study scripts).
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
@@ -106,8 +106,7 @@ const DEFAULT_FORM = [
 ];
 
 const DEFAULT_RACKS_STYLES = {
-  'west-200': 'west', 'west-coast': 'west', 'cabinet': 'west',
-  'east-coast': 'east', 'acid-line': 'acid',
+  'acid-line': 'acid',
 };
 
 // ============================================================================
@@ -150,7 +149,7 @@ function makeFallbackGenre() {
     chords: ['i', 'VI', 'III', 'VII'],
     harmony: { chords: ['i', 'VI', 'III', 'VII'], rate: 1, mode: 'MINOR' },
     lead: 'x...x.x.x...x...',
-    theme: '',
+    theme: '', themes: ['', '', ''], subj: 'DOR', keys: 'STAB', follow: 'DEG',
     bars: 4,
     voices: ['BOOM', 'BASS', 'KEYS', 'LEAD'],
     parts: { drums: true, bass: true, chords: true, lead: true },
@@ -201,7 +200,6 @@ function classifyStudioKind(id, vars, commands, src) {
     if (sf === 'tape') return 'tape';
     if (sf === 'melody') return 'melody';
     if (sf === 'mix') return 'mix';
-    if (sf === 'cube') return 'cube';
     if (sf === 'genres' || sf === 'genre-ears' || sf === 'listen') return 'genres';
   }
   const s = String(src || '');
@@ -217,7 +215,6 @@ function classifyStudioKind(id, vars, commands, src) {
   if (s.includes('surface: "tape"')) return 'tape';
   if (s.includes('surface: "melody"')) return 'melody';
   if (s.includes('surface: "mix"')) return 'mix';
-  if (s.includes('surface: "cube"')) return 'cube';
   if (s.includes('design.dsp')) return 'dsp';
   return 'study';
 }
@@ -295,10 +292,6 @@ async function parseStudioSource(id, src, libLoader, splEngine) {
       'GRAIN CLOUD': { knobs: ['SIZE', 'DENSITY', 'SCATTER', 'MIX'] },
       'ECHO CHAMBER': { knobs: ['SIZE', 'DAMPING', 'TONE', 'DISTANCE'] },
       'PLATE': { knobs: ['SIZE', 'DAMPING', 'TONE', 'MIX'] },
-      'OCTAVE FILTERS': { knobs: ['BAND', 'RES', 'DRIVE', 'MIX'] },
-      'OSCILLATOR BANK': { knobs: ['LEVEL', 'TUNE', 'SAW', 'NOISE'] },
-      'RING MODULATOR': { knobs: ['FREQ', 'SHAPE', 'TONE', 'MIX'] },
-      'WOBBULATOR': { knobs: ['RATE', 'DEPTH', 'SHAPE', 'MIX'] },
     };
     const hereState = { track: 0, pattern: 0, page: 'studio', section: 0, bar: 0, tools: defaultTools };
     const dryHost = {
@@ -1004,12 +997,20 @@ function renderSketch(container, spec, host, source) {
     wireChrome(container, spec, host, '');
     const view = container.querySelector('[data-sr-act="view_spl"]'), open = container.querySelector('[data-sk="open"]');
     if (view) { const v = view.cloneNode(true); view.replaceWith(v); v.addEventListener('click', source); }
-    if (open) open.addEventListener('click', () => { if (st.song && host && host.keepSong) host.keepSong(st.song, spec.title); });
+    if (open) open.addEventListener('click', async () => {
+      if (!st.song || !host?.keepSong) return;
+      const current = () => runtime.activeSpec === spec && open.isConnected;
+      open.disabled = true;
+      try {
+        await root.S88App.openRecorded(st, current, s => host.keepSong(s, spec.title));
+      } catch (e) { if (current()) { st.say = e.message; paint(); } }
+      finally { open.disabled = false; }
+    });
   };
   paint();
   root.S88Songs.run(spec.src).then(r => {
     if (runtime.activeSpec !== spec) return;
-    if (r.ok) { st.song = r.song; st.say = msg('studio-runner-tracks', { n: r.song.tracks.length }) + ', ' + root.S88Units.bpm(r.song.bpm); } else st.say = (r.line ? 'Line ' + r.line + ': ' : '') + root.S88MusicLabels.sentence(r.error);
+    if (r.ok) { st.song = r.song; st.media = r.media; st.say = msg('studio-runner-tracks', { n: r.song.tracks.length }) + ', ' + root.S88Units.bpm(r.song.bpm); } else st.say = (r.line ? 'Line ' + r.line + ': ' : '') + root.S88MusicLabels.sentence(r.error);
     paint();
   });
 }
@@ -1090,7 +1091,7 @@ async function mountRoom(container, roomInfo, host) {
   } else { // (a lesson, ui/lesson-room.js: it opens as shipped)
     if (edited && host && host.toast) host.toast(msg('studio-runner-this-studio-opens-as-shipped-without'));
     runtime.activeCleanup.push(root.S88LessonRoom.close);
-    return root.S88LessonRoom.mount(container, { id, title: spec.title, about: spec.about }, { keep: host && host.keepSong, source: host && host.openInIde && source, add: host && host.addRhythm, map: host && host.lessonMap, enter: host && host.enter });
+    return root.S88LessonRoom.mount(container, { id, title: spec.title, about: spec.about }, { keep: host && host.keepSong, source: host && host.openInIde && source, add: host && host.addRhythm, map: host && host.lessonMap, enter: host && host.enter, order: host && host.lessonOrder });
   }
 }
 

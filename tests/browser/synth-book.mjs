@@ -25,16 +25,46 @@ async function book({ name, width, height, ...more }) {
   await p.waitForSelector('.bk-thumb svg');
   await keep('contents');
 
-  // a page that is drawn in its own way has a mark in the contents all the same
-  const own = p.locator('.bk-thumb[data-bk-thumb*="model-d"], .bk-thumb[data-bk-thumb*="west"]');
-  assert(await own.count() > 0);
-  for (const el of await own.all()) {
-    await el.scrollIntoViewIfNeeded();
-    await el.locator('svg').waitFor();
+  // a page: a dry sound goes in, a dial is turned under the finger, before and after, and its drawing follows
+  assert.equal(await p.locator('.bk-contents section').count(), (await p.evaluate(() => window.S88SynthbookDesk.sections())).length);
+  await p.locator('[data-bk-page="echo/tape-echo"]').click();
+  await p.waitForSelector('.lf-sketch svg');
+  const page = () => p.evaluate(() => { const D = window.S88SynthbookDesk; return { id: D.page?.id, on: D.on, turned: D.turned, input: D.input, past: D.past, art: document.querySelector('.lf-sketch').innerHTML }; });
+  assert.equal(await p.evaluate(() => { const b = document.querySelector('.bk'); return b.scrollWidth <= b.clientWidth; }), true, 'nothing sticks out of a page');
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.lf button, .lf .rg')].map(b => [b.textContent.trim(), b.getBoundingClientRect()]).filter(([, r]) => r.width && r.height < 44).map(q => q[0])), [], 'every target of a page is 44 px');
+  const first = await page(), dial = p.locator('.lf-dials .rg').first();
+  await dial.scrollIntoViewIfNeeded(); const at = await dial.boundingBox();
+  await p.mouse.move(at.x + at.width * 0.5, at.y + 20); await p.mouse.down(); await p.mouse.move(at.x + at.width * 0.7, at.y + 20, { steps: 4 }); await p.mouse.up();
+  const then = await page(); assert('time' in then.turned, 'the dial turns'); assert.notEqual(then.art, first.art, 'the drawing follows it');
+  await p.locator('[data-seg="voice"]').click();
+  await p.waitForFunction(() => { const w = window.S88SynthbookDesk.wave(); return w && w.some(v => Math.abs(v) > 0.003); }, null, { timeout: 60000 });
+  await p.locator('[data-seg="dry"]').click(); assert.deepEqual([(await page()).input, (await page()).past, (await page()).on], ['voice', true, true]);
+  await keep('page');
+  await p.locator('[data-lf-look]').click(); await p.waitForSelector('.is-clean .lf-sketch svg text');
+  await p.locator('[data-lf-look]').click(); await p.waitForFunction(() => !document.querySelector('.is-clean, .lf-sketch svg text'));
+  await p.locator('[data-lf-play]').click(); assert.equal((await page()).on, false);
+  // a page of a sound has keys: one sounds while it is down
+  await p.evaluate(() => window.S88C.exec('synthbook.page', { value: 'bowed/bowed-string', stay: true }));
+  await p.waitForSelector('.lf-keys button'); const key = p.locator('.lf-keys button').first(); await key.scrollIntoViewIfNeeded(); const k = await key.boundingBox();
+  await p.mouse.move(k.x + k.width / 2, k.y + k.height - 12); await p.mouse.down();
+  await p.waitForFunction(() => window.S88SynthbookDesk.sees()?.mono.some(v => Math.abs(v) > 0.003), null, { timeout: 60000 });
+  await p.mouse.up(); assert.equal(await p.evaluate(() => window.S88SynthbookDesk.down.size), 0, 'it is let go');
+  // a finger that taps a key hears it, and lets it go by itself
+  if (name === 'phone') {
+    await p.touchscreen.tap(k.x + k.width / 2, k.y + k.height - 12); await p.waitForFunction(() => window.S88SynthbookDesk.down.size === 1);
+    await p.waitForFunction(() => window.S88SynthbookDesk.down.size === 0);
   }
 
+  // a sound of the library is put on the track, in one step (an effect and a model by itself: tests/commands/synth-book.js)
+  assert.deepEqual(await p.evaluate(async () => {
+    const C = window.S88C, t = 2, look = () => JSON.stringify(window.S88.song.tracks[t]), was = look();
+    const out = [];
+    for (const value of ['plucked/koto', 'voices/sung-vowel']) { await C.exec('synthbook.page', { value, stay: true }); await C.exec('synthbook.use', { t }); out.push(window.S88.song.tracks[t].patch.ops[0].type); await C.exec('edit.undo'); out.push(look() === was); }
+    return out;
+  }), ['GUITAR', true, 'FORMANT', true]);
+
   // a record, and its layout
-  await p.locator('.bk-card[data-bk-open="model/bowed/violin"]').click();
+  await p.evaluate(() => window.S88C.exec('synthbook.record', { value: 'model/bowed/violin', stay: true }));
   await p.waitForSelector('.bk-figure svg');
   assert.equal((await desk()).id, 'model/bowed/violin');
   const side = await p.evaluate(() => [...document.querySelectorAll('.bk-left, .bk-right')].map(e => e.getBoundingClientRect().left));
@@ -135,7 +165,7 @@ async function book({ name, width, height, ...more }) {
   await p.waitForSelector('.sb-sheet .sb-slider');
   await p.locator('[data-sb-book]').click();
   await p.waitForSelector('.bk-chain.has-pins');
-  assert.equal((await desk()).id, 'synth/analog/juno60');
+  assert.equal((await desk()).id, 'synth/analog/six-voice-chorus');
   assert.equal(await p.evaluate(() => JSON.stringify(window.S88.song.labs?.synthbook?.page || 'juno60')), '"juno60"');
   await context.close();
 }

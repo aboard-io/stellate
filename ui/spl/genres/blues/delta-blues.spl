@@ -39,7 +39,7 @@ let genre = {
     sound: "Clap and tap kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: 13,
   },
   counter: {
-    sound: "Dobro, model", plays: "answers", player: "SLIDE", level: 11,
+    sound: "Resonator guitar, model", plays: "answers", player: "SLIDE", level: 11,
   },
   style: {glue: 3},
 }

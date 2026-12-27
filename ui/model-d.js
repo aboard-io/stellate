@@ -1,4 +1,4 @@
-// MODEL D SKETCH — Hand-Drawn Stained-Paper 1970 Moog Model D Mono Synth UI
+// THE MONO SYNTH — a mono synth of 1970, drawn by hand on stained paper
 // Zero SVG <text> elements: every label uses thick, scribbly felt-tip vector
 // pen strokes (double-pass curved quadratic Beziers + bleed + cursive tails).
 // Exports window.S88ModelD = { mount, stop, runtime }.
@@ -39,7 +39,7 @@ const sketchCircleD = (...a) => SK().sketchCircleD(...a);
 const handWrite = (str, x, y, opts) => SK().handWrite(str, x, y, { ...(opts || {}), classPrefix: 'md' });
 const woodCheek = (...a) => SK().woodCheek(...a);
 
-// Map Model D UI state -> native C++ UnitWalnut SPL parameters
+// Map mono synth UI state -> native C++ UnitWalnut SPL parameters
 function walnutParamEntries(s) {
   const cutHz = 27.5 * Math.pow(1024, Math.max(0, Math.min(1, s.cutoff)));
   return [
@@ -376,14 +376,14 @@ function buildSchematicSvg(s) {
     </g>`;
   };
 
-  return `<svg class="md-svg" viewBox="0 -26 1180 780" role="group" aria-label="Hand-drawn Moog Model D synthesizer">
+  return `<svg class="md-svg" viewBox="0 -26 1180 780" role="group" aria-label="Hand-drawn synthesizer: 3 oscillators, one voice">
     <!-- Faint stains & coffee ring -->
     <circle class="md-coffee-stain" cx="210" cy="36" r="46"/>
     <ellipse class="md-smudge" cx="1038" cy="442" rx="48" ry="22"/>
     <ellipse class="md-smudge" cx="152" cy="702" rx="42" ry="18"/>
 
     <!-- Handwritten marginalia -->
-    ${handWrite('MOOG MODEL D — 3-osc ladder mono (1970)', 64, 16, { size: 13.6, italic: true, rotate: -1.8, seed: 11 })}
+    ${handWrite('3 OSCILLATOR MONO — ladder filter (1970)', 64, 16, { size: 13.6, italic: true, rotate: -1.8, seed: 11 })}
     ${handWrite('ext overload loop (phones -> ext in)', 796, 12, { size: 11.4, italic: true, stroke: '#9e2411', rotate: -1.2, seed: 18 })}
     <path class="md-ink-arrow" d="M 786 14 Q 764 16, 756 26 M 756 26 L 762 20 M 756 26 L 765 26" stroke="#9e2411"/>
 
@@ -921,7 +921,7 @@ function mount(container, host) {
   runtime.audio = DSP().createWebAudioEngine();
   runtime.splReady = false;
   runtime.spl = SK() && SK().createSplHost
-    ? SK().createSplHost({ rackPath: 'spl/racks/model-d.spl', track: 1, title: 'MODEL D', host: runtime.host })
+    ? SK().createSplHost({ rackPath: 'spl/racks/model-d.spl', track: 1, title: '3 OSCILLATOR MONO', host: runtime.host })
     : null;
 
   container.innerHTML = `<div class="paper">${renderControlsHtml(runtime.state)}<div class="md-sheet">${buildSchematicSvg(runtime.state)}</div></div>`;

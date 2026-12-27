@@ -1,0 +1,63 @@
+# PRODUCTION, part of SPL's standard library: steps for mixing, EQ, dynamics, space, and finishing lessons
+# (ui/spl/studios/theory-production/*.spl). The surface "production" (ui/os/app/production-room.js) loads a real
+# four-track song (Drums, Bass, Keys, Lead) and drives real track EQ, faders, pans, sends, compressor,
+# limiter, drive, and master mix controls.
+#   use "room"
+#   use "production"
+
+# move control K of track TRACK (the mix has no track of its own: 0) into [LO, HI]; TO is where Show me takes it
+def pr_set(goal, ask, track, k, lo, hi, to, recap, view)
+  return {
+    goal: goal, ask: ask, track: track, move: [k], view: view,
+    to: {track: track, k: k, v: to},
+    show: [{do: "answer"}],
+    check: {pr_within: {track: track, k: k, lo: lo, hi: hi}},
+    recap: recap
+  }
+end
+
+# hear the mix with and without what was done to it: N switches of the A/B
+def pr_ab(goal, ask, track, n, recap, view)
+  return {
+    goal: goal, ask: ask, track: track, move: [], view: view,
+    show: [{do: "bypass"}],
+    check: {pr_ab: n},
+    recap: recap
+  }
+end
+
+# hear track TRACK alone, then the whole band again
+def pr_solo(goal, ask, track, recap, view)
+  return {
+    goal: goal, ask: ask, track: track, move: [], view: view,
+    show: [{do: "solo"}],
+    check: {pr_soloed: track},
+    recap: recap
+  }
+end
+
+# hear the mix from one speaker, then in stereo again
+def pr_mono(goal, ask, recap, view)
+  return {
+    goal: goal, ask: ask, track: 0, move: [], view: view,
+    show: [{do: "mono"}],
+    check: {pr_mono: true},
+    recap: recap
+  }
+end
+
+# the last step: the mix becomes the open song
+def pr_keep(ask, view, recap)
+  return {
+    goal: "Keep your mix", ask: ask, track: 0, keep: true, view: view, move: [],
+    show: [],
+    check: {pr_kept: true},
+    recap: recap
+  }
+end
+
+# what a step begins from: [{track, k, v}, ...]
+def pr_with(s, setup)
+  s.setup = setup
+  return s
+end

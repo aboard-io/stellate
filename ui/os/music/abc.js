@@ -1076,6 +1076,6 @@ function engraveLine(parts, opts = {}) {
   });
 }
 
-const api = { onStyle: /** @type {((css: string) => void) | null} */ (null), patternToAbc, abcToPattern, engrave, engraveLine, lineStep, renderAbc2Svg, svgFile, keyNameOf, keySigMap, velToDynamic, DRUM_MAP };
+const api = { runLine, tidyLine, lineSvg, DRUM_LINES: DRUM_ABC_MAP_LINES.filter(l => l.startsWith('%%map')), onStyle: /** @type {((css: string) => void) | null} */ (null), patternToAbc, abcToPattern, engrave, engraveLine, lineStep, renderAbc2Svg, svgFile, keyNameOf, keySigMap, velToDynamic, DRUM_MAP };
 globalThis.S88Abc = api;
 })();

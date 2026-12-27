@@ -1,0 +1,141 @@
+# @title Building blocks
+# @about The pieces that every other beat is made of. Start here, one drum or two at a time.
+# Easy ones first. What the words of a pattern mean, and what its rows can say: docs/STOATS.md.
+let family = {
+  name: "Building blocks",
+  about: "The pieces that every other beat is made of. Start here, one drum or two at a time.",
+  group: "first",
+  kit: "Club machine kit",
+  sky: "dawn",
+  patterns: {
+    "four-floor": {
+      name: "Four on the floor", tempo: 120, level: 1, from: [],
+      drums: {
+        kick: "x... x... x... x...",
+      },
+      adds: "a kick on every beat",
+      why: "The feet never have to look for the beat, so a whole room can move as one. Disco settled on it and house never let it go.",
+      listen: "Count one, two, three, four with the kick. Is there anything in between?",
+    },
+    "one-and-three": {
+      name: "One and three", tempo: 96, level: 1, from: ["four-floor"],
+      drums: {
+        kick: "x... .... x... ....",
+      },
+      adds: "leaving beats out",
+      why: "Take away every second kick and the beats left empty begin to pull. That pull is what a snare will answer.",
+      listen: "The kick is slower than your foot. Which numbers does it leave alone?",
+    },
+    "backbeat-plain": {
+      name: "Backbeat", tempo: 100, level: 1, from: ["one-and-three"],
+      drums: {
+        kick: "x... .... x... ....",
+        snare: ".... X... .... X...",
+      },
+      adds: "the snare that answers",
+      why: "Low then high, like a step and a clap. The weight falls on the weak beats, and that is why heads nod and hands clap there.",
+      listen: "Clap along with the high drum. Are your hands on one, or on two?",
+    },
+    "eighth-hats": {
+      name: "Even eighths", tempo: 100, level: 1, from: ["one-and-three"],
+      drums: {
+        kick: "x... .... .... ....",
+        hat: "x.x. x.x. x.x. x.x.",
+      },
+      adds: "a clock of eighths",
+      why: "Two hats to a beat give the ear a ruler, and every other drum can then be measured against it.",
+      listen: "Tap your foot, then count how many hats come to each tap.",
+    },
+    "offbeat-hat": {
+      name: "Off-beat hat", tempo: 122, level: 1, from: ["four-floor", "eighth-hats"],
+      drums: {
+        kick: "x... x... x... x...",
+        open: "..x. ..x. ..x. ..x.",
+      },
+      adds: "a hat between the kicks",
+      why: "The open hat falls exactly halfway between two kicks. Down, up, down, up: it lifts the body as the kick lets go.",
+      listen: "Say \"boom, tss\". Does the tss come with the kick or after it?",
+    },
+    sixteenths: {
+      name: "Sixteenths that breathe", tempo: 96, level: 2, from: ["eighth-hats"],
+      drums: {
+        kick: "x... .... x... ....",
+        hat: "Xoxo Xoxo Xoxo Xoxo",
+      },
+      adds: "loud and soft hats",
+      why: "Four hats to a beat, each with its own weight. Played all alike they are a sewing machine; with one loud in four they dance.",
+      listen: "The hat never stops. Which of every four is the strongest?",
+    },
+    "tresillo-plain": {
+      name: "Tresillo", tempo: 100, level: 2, from: ["one-and-three"],
+      drums: {
+        kick: "x... .... x... ....",
+        rim: "x..x ..x. x..x ..x.",
+      },
+      adds: "three, three and two",
+      why: "Eight steps cut as three, three and two. It is heard in much African and Caribbean music, in New Orleans, and in a good deal of pop.",
+      listen: "The rim starts with the kick and then drifts away from it. How long before they meet again?",
+    },
+    habanera: {
+      name: "Habanera", tempo: 92, level: 2, from: ["tresillo-plain"],
+      drums: {
+        kick: "x... .... x... ....",
+        rim: "x..x x.x. x..x x.x.",
+      },
+      adds: "one more stroke in the middle",
+      why: "A tresillo with the beat put back in its middle. The left hand of old Cuban dances and of early tango plays it from start to end.",
+      listen: "Four strokes, and the second and third stand close together. Say \"daa, da-dum, dum\".",
+    },
+    triplets: {
+      name: "Three to a beat", tempo: 92, grid: "8t", level: 2, from: ["eighth-hats"],
+      drums: {
+        kick: "x.. ... x.. ...",
+        hat: "Xoo Xoo Xoo Xoo",
+      },
+      adds: "the beat split in three",
+      why: "Each beat is shared by three and not by two. Much that rolls, shuffles or swings begins here.",
+      listen: "Count \"one and a, two and a\". How many hats fit before the next strong one?",
+    },
+    "swung-eighths": {
+      name: "Swung eighths", tempo: 100, grid: "8t", metre: "12/8", level: 2, from: ["eighth-hats", "triplets"],
+      drums: {
+        kick: "x.. ... ... ...",
+        hat: "x.x x.x x.x x.x",
+      },
+      adds: "the same hats, unevenly spaced",
+      why: "These are the strokes of \"Even eighths\", two to a beat. Only the second of each pair comes later, and the walk becomes a lilt.",
+      listen: "Hear \"Even eighths\" and then this one. Which hat has moved?",
+    },
+    cinquillo: {
+      name: "Cinquillo", tempo: 88, level: 3, from: ["habanera"],
+      drums: {
+        kick: "x... .... x... ....",
+        rim: "x.xx .xx. x.xx .xx.",
+      },
+      adds: "five strokes in eight",
+      why: "Long, short, long, short, long. The two gaps are filled just enough to make it skip, as in the danzón and in the drums of Martinique.",
+      listen: "Hum it before you place it: \"taa ta-taa ta-taa\".",
+    },
+    "three-on-two": {
+      name: "Three against two", tempo: 92, grid: "8t", metre: "6/8", level: 3, from: ["triplets"],
+      drums: {
+        kick: "x.. x..",
+        rim: "x.x .x.",
+      },
+      adds: "two speeds at once",
+      why: "Three even strokes in the time of two. Neither side is the wrong one, and the ear flips between them.",
+      listen: "Tap the kick with your foot and the rim with a finger. Only one stroke lands together.",
+    },
+    "five-spread": {
+      name: "Five spread over sixteen", tempo: 112, names: {bell: "Cowbell"}, level: 3, from: ["tresillo-plain"],
+      sounds: {bell: "Boom machine kit: COWBELL"},
+      drums: {
+        kick: "x... x... x... x...",
+        bell: "x..x ..x. .x.. x...",
+      },
+      adds: "an even spread that will not divide",
+      why: "Five strokes shared out as evenly as sixteen steps allow: three, three, three, three and four. The leftover step is what makes it lean.",
+      listen: "The bell walks in equal strides over the kick, until one stride is longer.",
+    },
+  },
+}

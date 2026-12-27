@@ -73,6 +73,16 @@ function follow(s, tr, step, n) {
   if (how === 'DEGREE' && a != null && b != null) return shift(at, n, a - b) + lift;
   return n + near6(ch.root - ch.lift - home.root + home.lift, per) + lift;
 }
+/** the chord a track has at a step, in its own keys: { root, tones, lift, from, id } */
+function chordFor(s, tr, step) { const q = chordAt(s, step), own = tr.tuning ? root.S88Octave.of(s, tr) : null, ch = own ? root.S88Octave.bring(q.chord, octave(s), own) : q.chord; return { ...ch, from: q.from, id: JSON.stringify([ch.root, ch.tones, ch.lift]) }; }
+/** a key that goes from one chord to another: a note of the first becomes that note of the second, any other goes as far as the root does */
+function moved(s, tr, n, from, to) {
+  const at = laid(s, tr), { per } = at, lift = to.lift - from.lift, a = degree(at, to), b = degree(at, from);
+  const far = a != null && b != null ? shift(at, n, a - b) + lift : n + near6(to.root - to.lift - from.root + from.lift, per) + lift;
+  const k = from.tones.findIndex(x => mod(x + from.root - n, per) === 0); if (k < 0) return far;
+  const near = (/** @type {number} */ tone) => far + near6(tone + to.root - far, per);
+  return to.tones[k] != null ? near(to.tones[k]) : to.tones.map(near).reduce((x, y) => (Math.abs(y - far) < Math.abs(x - far) ? y : x));
+}
 /** where a key of a track stands on the lines, in cents, in the song's tuning or its own (its note, whatever pitch the song's A is at); null: it plays nothing */
 const tuned = (s, tr, n) => { const p = Tune.placeOf(s, tr, n); return p == null ? null : p * 100; };
 /** the key to write on a track for a pitch at a step, and how far the pitch is from it in cents: { n, off } */
@@ -159,6 +169,6 @@ const quantise = (at, grid, amount) => at + (Math.round(at / grid) * grid - at) 
 const kept1 = x => ({ to: x.id, name: String(x.name).slice(0, 60), steps: x.steps.slice(0, 128), ...x.period && Math.abs(x.period - 1200) > .01 ? { period: x.period } : {},
   ...(x.ratios || x.names)?.length ? { names: (x.id.startsWith('tuning/') && x.ratios || x.names || x.ratios).slice(0, 128).map(v => String(v).slice(0, 16)) } : {}, ...x.up ? { up: x.up } : {}, ...x.down ? { down: x.down } : {} });
 
-root.S88Lock = { GRIDS, of, chords, chordAt, follow, tuned, write, spans, linesAt, nearest, below, going, pull, quantise, keep: kept1 };
+root.S88Lock = { GRIDS, of, chords, chordAt, chordFor, moved, follow, tuned, write, spans, linesAt, nearest, below, going, pull, quantise, keep: kept1 };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Lock;
 })(typeof window !== 'undefined' ? window : globalThis);

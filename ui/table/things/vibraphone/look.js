@@ -29,20 +29,20 @@ S88TableLook('vibraphone', {
   },
   draw(P, t) {
     const told = t.told.length > 11, turn = (told ? t.goes(0, 1) : 0) * T + (t.v('SHAFT') / 100) * T, shake = told && !t.still ? t.eased(11) : 0, hits = Array.from({ length: MANY }, (_, k) => (told ? t.eased(4 + k) : 0));
-    P.part('frame', 'wood', 'walnut'); P.part('pegs', 'metal', 'brass'); P.part('motor', 'enamel', 'teal', { x: 21.6 }); P.part('pulley', 'metal', 'brass', { turn: told ? t.goes(2, 3) * T : 0, x: 21.6 });
-    P.in({ y: SHAFT }, () => { P.part('shaft', 'metal', 'steel', { tip: turn }); P.part('drive', 'metal', 'steel', { roll: turn }); P.part('wheel', 'enamel', 'blue', { z: 18.9, tip: turn }); });
+    P.part('frame', 'walnut'); P.part('pegs', 'brass'); P.part('motor', 'enamel', 'teal', { x: 21.6 }); P.part('pulley', 'brass', null, { turn: told ? t.goes(2, 3) * T : 0, x: 21.6 });
+    P.in({ y: SHAFT }, () => { P.part('shaft', 'springSteel', null, { tip: turn }); P.part('drive', 'springSteel', null, { roll: turn }); P.part('wheel', 'enamel', 'blue', { z: 18.9, tip: turn }); });
     const first = bar(hertz(t, 0)), last = bar(hertz(t, MANY - 1));
     for (let k = 0; k < MANY; ++k) {
       const hz = hertz(t, k), long = bar(hz), z = (k - (MANY - 1) / 2) * APART, deep = tube(hz);
-      P.part('bar', 'metal', [0.95, 0.87, 0.66], { y: HIGH + shake * 0.2 * Math.sin(t.secs * 40 + k), z, size: [long, 1, 1], how: [Math.min(1, hits[k])] });
-      P.part('tube', 'metal', [0.70, 0.71, 0.74], { y: MOUTH - deep, z, size: [1, Math.max(0.5, deep - 5.4), 1] }); P.part('foot', 'metal', 'brass', { y: MOUTH - deep - 0.5, z });
-      P.part('glass', 'glass', [0.80, 0.90, 0.92], { y: MOUTH, z }); P.part('ring', 'metal', 'brass', { y: MOUTH, z });
-      P.part('vane', 'metal', 'copper', { y: SHAFT, z, tip: turn + Math.PI / 2 + (t.dice(k + 40) - 0.5) * 0.012 * T });
+      P.part('bar', 'aluminium', [0.95, 0.87, 0.66], { y: HIGH + shake * 0.2 * Math.sin(t.secs * 40 + k), z, size: [long, 1, 1], how: [Math.min(1, hits[k])] });
+      P.part('tube', 'aluminium', [0.70, 0.71, 0.74], { y: MOUTH - deep, z, size: [1, Math.max(0.5, deep - 5.4), 1] }); P.part('foot', 'brass', null, { y: MOUTH - deep - 0.5, z });
+      P.part('glass', 'glass', [0.80, 0.90, 0.92], { y: MOUTH, z }); P.part('ring', 'brass', null, { y: MOUTH, z });
+      P.part('vane', 'bronze', 'copper', { y: SHAFT, z, tip: turn + Math.PI / 2 + (t.dice(k + 40) - 0.5) * 0.012 * T });
       // its mallet: it falls when it is heard, and is taken up again
-      P.in({ x: -16.4, y: HIGH + 2.9, z, tip: 0.17 * (1 - Math.min(1, hits[k] * 2.2)) - 0.045 }, () => { P.part('stick', 'wood', 'beech'); P.part('head', 'felt', [0.36, 0.05, 0.035], { x: 15, }); });
+      P.in({ x: -16.4, y: HIGH + 2.9, z, tip: 0.17 * (1 - Math.min(1, hits[k] * 2.2)) - 0.045 }, () => { P.part('stick', 'beech'); P.part('head', 'damperFelt', [0.36, 0.05, 0.035], { x: 15, }); });
       if (hits[k] > 0.02) P.light(0, MOUTH - 3, z, 7, 'sound', Math.min(1, hits[k]) * 0.5 * (0.2 + 0.8 * Math.abs(Math.cos(turn))));
     }
-    P.part('rail', 'metal', 'brass', { x: -16.4, y: HIGH + 2.9 });
+    P.part('rail', 'brass', null, { x: -16.4, y: HIGH + 2.9 });
     // the cords lie where a bar does not move, 0.22 of its length from its end
     const lie = Math.atan2(0.276 * (first - last), (MANY - 1) * APART); for (const s of [-1, 1]) P.in({ x: s * 0.276 * (first + last) / 2, y: HIGH - 0.72, turn: -s * lie }, () => P.part('cord', 'cord', 'white', { z: -17, roll: Math.PI / 2, size: [1, 34, 1] }));
   },

@@ -77,7 +77,7 @@ let reading = {
   where: "Tokyo, for all Japan",
   when: "The name is of 1988, from a radio station; its largest sales were at the end of the 1990s",
   from: ["kayokyoku", "new music and Japanese rock", "Eurobeat", "city pop"],
-  led_to: ["anime song as an export", "Vocaloid song"],
+  led_to: ["anime song as an export", "songs for a computer voice"],
   hear: ["Innocent world, Mr. Children", "First love, Hikaru Utada", "Sobakasu, Judy and Mary"],
   articles: ["J-pop"],
   sure: "well",

@@ -7,7 +7,7 @@
    * @typedef {{ parse: any, command?: (id: string) => any, commands?: () => string[], lib?: (name: string) => string | null, gives?: (name: string) => Map<string, any> | null, natives?: string[], builtins?: string[], near?: (word: string, from: string[]) => string | undefined }} SplLintHost */
 
   /** what the program reads from a script when it has run: a studio's room, a genre, a panel @type {Set<string>} */
-  const READ = new Set(['changes', 'focus', 'genre', 'instrument', 'makers', 'panel', 'phrases', 'piece', 'presets', 'reading', 'room', 'studio', 'study', 'title', 'tree', 'tutorial']);
+  const READ = new Set(['backdrops', 'book', 'changes', 'chips', 'drones', 'drummers', 'envelopes', 'family', 'fills', 'focus', 'genre', 'instrument', 'loss', 'lyrics', 'makers', 'mixes', 'panel', 'phrases', 'piece', 'pictures', 'section', 'presets', 'progressions', 'reading', 'room', 'skies', 'sounds', 'spaces', 'studio', 'study', 'styles', 'title', 'transitions', 'tree', 'tunings', 'tutorial', 'wipes']);
 
   /** the functions a library gives, and those it has of its own @type {Map<string, any>} */ const LIBS = new Map();
   /** @param {SplLintHost} host @param {string} name @param {Set<string>} [seen] @returns {{ gives: Map<string, any>, error?: string } | null} */

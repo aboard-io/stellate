@@ -1,0 +1,116 @@
+{
+  "id": "table/foot",
+  "sentence": "A clockwork leg that treads a pedal, and has never missed a rehearsal.",
+  "chain": {
+    "makes": "A beater on a skin",
+    "shapes": "A spring, a chain and a cam",
+    "stands": "Before the beater's side of a kick drum"
+  },
+  "play": {
+    "how": "Stand it so that the beater points at the drum, a hand from the skin. It plays its own tune, a roll of paper, or the keys of its track.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        36,
+        2
+      ],
+      [
+        4,
+        36,
+        2
+      ],
+      [
+        8,
+        36,
+        2
+      ],
+      [
+        10,
+        36,
+        1
+      ]
+    ]
+  },
+  "question": "Which of the two strokes had not enough time?",
+  "defines": [
+    {
+      "what": "Force",
+      "listen": "The skin gives a shorter, harder thump.",
+      "remove": {
+        "set": "FORCE",
+        "to": 0
+      },
+      "then": "It only leans on the board.",
+      "measure": {
+        "of": "loudness",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Buried",
+      "listen": "The beater stays in the skin, and the drum has no tail.",
+      "remove": {
+        "set": "BURY",
+        "to": 0
+      },
+      "then": "It comes off at once, and the drum rings.",
+      "measure": {
+        "of": "how long it rings",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Its age",
+      "listen": "New, it is there on the beat. Put Worn up, and it comes late and beside the place.",
+      "remove": {
+        "set": "WORN",
+        "to": 0
+      },
+      "then": "It is as it was made.",
+      "measure": {
+        "of": "how far it is off the beat",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Dead drum",
+      "why": "The beater never lets go of the skin."
+    },
+    {
+      "name": "Hates it",
+      "why": "It is worn and will not say so."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/kick",
+      "why": "What it was made for."
+    },
+    {
+      "id": "table/boot",
+      "why": "The same leg, before it learnt a trade."
+    }
+  ],
+  "history": "The pedal with a chain and a spring came to the drum around 1909. Before that a drummer hit it with a stick, and the snare with the same one.",
+  "care": "A drop of oil on the axle, and none on the board.",
+  "near": {
+    "at": [
+      24,
+      18,
+      0
+    ],
+    "wide": 52,
+    "high": 46,
+    "from": -125,
+    "down": 16,
+    "phone": {
+      "wide": 40
+    }
+  }
+}

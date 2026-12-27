@@ -41,6 +41,7 @@ void mayfly() {
     { const double f[6] = { 245, 306, 365, 415, 437, 619 }; double worst = 1e9; const Wave x = hit(DR_FLY_CYMBAL, { .decay = 4 }); // each of the six at a harmonic of its own that no other has near
       for (double q : f) { double best = 0; for (int k = 5; k < 37; ++k) { const double h = q * k; if (h < 2600 || h > 9000) continue; double off = 1e9; for (double r : f) if (r != q) off = std::min(off, std::fabs(h / r - std::round(h / r)) * r); if (off < 16) continue; best = std::max(best, db(tone(x, 0, .8, h) / (.5 * (tone(x, 0, .8, h - 11) + tone(x, 0, .8, h + 11))))); } worst = std::min(worst, best); }
       check(worst > 10, "mayfly cymbal, the six squares at 245 306 365 415 437 619 Hz, the least one over what is beside it, dB", worst, "over 10, published"); }
+    { const double m = middle(hit(DR_FLY_CYMBAL), .05, .4); check(m < 7600, "mayfly cymbal, the middle of its spectrum as it rings, Hz", m, "under 7600: it was harsh"); }
     near("mayfly closed hat, ms", t20(hit(DR_FLY_CLOSED)), 45, .25, O); near("mayfly open hat, ms", t20(hit(DR_FLY_OPEN)), 300, .25, O); near("mayfly cymbal, ms", t20(hit(DR_FLY_CYMBAL)), 600, .3, O);
     check(share(hit(DR_FLY_CLOSED), 5000, 23000) > .85, "mayfly closed hat, its share over 5 kHz", share(hit(DR_FLY_CLOSED), 5000, 23000), "over .85");
 }

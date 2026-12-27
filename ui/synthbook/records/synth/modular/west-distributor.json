@@ -54,14 +54,14 @@
     }
   ],
   "relatives": [
-    { "to": "synth/modular/system55", "why": "the coast where there was a keyboard" },
-    { "to": "synth/modular/vcs3", "why": "pins in a grid, and chance" },
+    { "to": "synth/modular/three-oscillator-modular", "why": "the coast where there was a keyboard" },
+    { "to": "synth/modular/pin-matrix", "why": "pins in a grid, and chance" },
     { "to": "synth/prehistory/radiophonic", "why": "sounds with no notes in mind" }
   ],
   "history": {
     "text": [
       {
-        "say": "Don Buchla built his first system in San Francisco in the middle of the 1960s, for Morton Subotnick and Ramon Sender of the Tape Music Center. He left out the keyboard, so as not to be told what music was.",
+        "say": "The first system of the kind was built in San Francisco in the middle of the 1960s, for Morton Subotnick and Ramon Sender of the Tape Music Center. Its builder left out the keyboard, so as not to be told what music was.",
         "sure": "known",
         "from": [0]
       },
@@ -74,7 +74,7 @@
     "sources": [
       {
         "by": "Trevor Pinch and Frank Trocco",
-        "title": "Analog Days: The Invention and Impact of the Moog Synthesizer",
+        "title": "Analog Days",
         "year": 2002,
         "where": "Harvard University Press"
       },

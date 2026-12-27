@@ -27,7 +27,7 @@ root.S88LessonRoom.views.line = (/** @type {any} */ c) => {
   document.addEventListener('keydown', key);
   const dial = (/** @type {string} */ lbl, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ by, /** @type {() => number} */ get, /** @type {(v: number) => void} */ put, /** @type {(v: number) => string} */ txt) => {
     const f = h('div.ln-dial', null), spec = () => { const v = Math.max(lo, Math.min(hi, Math.round(get() / by) * by)); return { control: 'slider', lbl: '', lo, hi, step: by, val: v, def: lo, txt: txt(v), opts: { name: lbl, vertical: false, length: Math.min(340, Math.max(220, (el.clientWidth || 340) - 40)) } }; };
-    root.S88HwControls.attachControl(f, spec(), { update: (/** @type {number} */ v) => put(v), format: txt }); return { f, lbl, paint: () => { const q = spec(); live(f, q.val + q.txt, () => f.updateInfoSpec(q)); } };
+    root.S88LessonRoom.plainSlider(f, spec(), { update: (/** @type {number} */ v) => put(v), format: txt }); return { f, lbl, paint: () => { const q = spec(); live(f, q.val + q.txt, () => f.updateInfoSpec(q)); } };
   };
   /** what a press on a bead does in this step */
   const act = (/** @type {any} */ st, /** @type {any} */ n, /** @type {number} */ i) => { const p = st.press; if (!p) return null; const at = i + 1; if (p === 'leave') return { on: !n.on, go: () => ex('line.note', { i: at, on: !n.on }), says: n.on ? '' : msg('lesson-line-left-out') }; if (p === 'long') return { on: n.short != null, go: () => ex('line.note', { i: at, long: n.short == null }), says: n.short != null ? msg('lesson-line-waits') : '' };

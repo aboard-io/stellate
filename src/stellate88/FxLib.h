@@ -16,7 +16,6 @@
 //               closed form through the omega function), at twice the rate
 //   GRANULAR    the track's last four seconds scattered as grains (GrainFx.cpp): position, size, density, pitch,
 //               spread, feedback, and a freeze that keeps what it has; it reads seven of the slot's settings
-//   POST OFFICE every note a letter: weighed, sorted, delivered late (PostOffice.h); seven settings
 //   AMP         a guitar amplifier and its cabinet (AmpFx.cpp): two triodes, the tone stack, a push-pull pair on a
 //               supply that sags, a loudspeaker in its box; it reads six of the slot's settings
 //
@@ -30,12 +29,11 @@
 
 namespace s88 {
 struct TapGrSink;
-namespace post { struct Report; }
 namespace fxl {
 
-// the types of this library: INS_HALL16 .. INS_POST, FURNACE, MORTAR, SAWMILL and CAMSHAFT
-inline bool isLib(int t) { return (t >= INS_HALL16 && t <= INS_POST) || t == INS_FURNACE || t == INS_MORTAR || t == INS_SAWMILL || t == INS_CAMSHAFT; }
-constexpr int COUNT = INS_POST - INS_HALL16 + 5;
+// the types of this library: INS_HALL16 .. INS_AMP, FURNACE, MORTAR, SAWMILL and CAMSHAFT
+inline bool isLib(int t) { return (t >= INS_HALL16 && t <= INS_AMP) || t == INS_FURNACE || t == INS_MORTAR || t == INS_SAWMILL || t == INS_CAMSHAFT; }
+constexpr int COUNT = INS_AMP - INS_HALL16 + 5;
 inline int place(int t) { return t == INS_CAMSHAFT ? COUNT - 1 : t == INS_SAWMILL ? COUNT - 2 : t == INS_MORTAR ? COUNT - 3 : t == INS_FURNACE ? COUNT - 4 : t - INS_HALL16; } // (where one is kept)
 
 struct Fx {
@@ -47,9 +45,6 @@ struct Fx {
     virtual void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) = 0;
     // the sound in, as late as the wet is, when the wet is late (it runs a curve: Shaper.h); a channel of up to 256
     virtual const float* lateDry(int) const { return nullptr; }
-    // (a POST OFFICE: what a hand does there, on the audio thread; and what its page draws)
-    virtual void act(int /*what*/, int /*a*/, int /*b*/) {}
-    virtual const post::Report* report() const { return nullptr; }
     // what its picture shows of the sound, 16 numbers at most (FURNACE: Furnace.h, METERS); how many
     virtual int meters(float*) const { return 0; }
     // is there more to come of it, however long it has been silent
@@ -64,7 +59,6 @@ struct Fx {
 };
 std::unique_ptr<Fx> makeGranular();     // (GrainFx.cpp)
 std::unique_ptr<Fx> makeAmp();          // (AmpFx.cpp)
-std::unique_ptr<Fx> makePost();         // (PostOffice.cpp)
 std::unique_ptr<Fx> makeFurnace();      // (Furnace.cpp)
 std::unique_ptr<Fx> makeMortar();       // (Mortar.cpp)
 std::unique_ptr<Fx> makeSawmill();      // (Sawmill.cpp)

@@ -86,11 +86,11 @@
   ],
   "relatives": [
     {
-      "to": "synth/analog/model-d",
+      "to": "synth/analog/three-oscillator-mono",
       "why": "what it was up against"
     },
     {
-      "to": "synth/modular/arp2600",
+      "to": "synth/modular/patch-case",
       "why": "the same house, with cables"
     },
     {
@@ -101,7 +101,7 @@
   "history": {
     "text": [
       {
-        "say": "ARP brought out the Odyssey in 1972, smaller and cheaper than its rival. It was one of the first that could play two notes at once.",
+        "say": "The machine it follows came out in America in 1972, smaller and cheaper than its rival. It was one of the first that could play two notes at once.",
         "sure": "told",
         "from": [
           0
@@ -119,13 +119,13 @@
     "sources": [
       {
         "by": "Wikipedia",
-        "title": "ARP Odyssey",
+        "title": "The article on the machine",
         "year": 2026,
         "where": "en.wikipedia.org"
       },
       {
         "by": "MusicRadar",
-        "title": "Why does everyone love the ARP Odyssey?",
+        "title": "An article on the machine",
         "year": 2026,
         "where": "musicradar.com"
       }

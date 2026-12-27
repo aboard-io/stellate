@@ -255,6 +255,7 @@ void Engine::freshTake() {
     seedStreams(cur->song.seed); // a song replays the same each time
     cardOrigin = sampleClock;
     for (int g = 0; g < cur->song.nBuses; ++g) for (const InsertSlot& s : cur->song.buses[size_t(g)].inserts) if (InsertProc* p = procOf(s)) p->restart(); // (the buses' effects' oscillators too)
+    if (stageRoom) stageRoom->restart(); // (and the stage's room)
     for (bool& h : insHush) h = false; // (the designs heard again)
     busHush = false;
     for (auto& v : voices) if (!v.on) v.age = 0; // (and its notes find the voices in the same order as the first time)

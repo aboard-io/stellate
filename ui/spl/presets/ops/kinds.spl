@@ -790,7 +790,7 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Dobro", cat: "Operators", group: "Guitar",
+  name: "Resonator guitar", cat: "Operators", group: "Guitar",
   about: "A steel bar and an aluminium cone.",
   op: {type: "GUITAR", wave: 32, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 60},
 }))

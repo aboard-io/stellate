@@ -1,0 +1,14 @@
+# @title Echo
+# @about The Synth Book's pages: echo. How to add one is in docs/SYNTH-BOOK.md, "A page".
+let section = {
+  name: "Echo", kind: "effect",
+  about: "The sound again, later.",
+  pages: {
+    "tape-echo": {
+      title: "Tape echo", sound: "effect:TAPE ECHO", input: "drums",
+      say: "One head writes on a loop of tape and another reads it a little later. Send the reading back to the writing and it repeats, duller each time. The wow is the motor, which never runs quite true.",
+      dials: {time: "Time", feedback: "Again", tone: "Tone", wow: "Wow", mix: "Mix"},
+      draw: [["heads", "time", "feedback", "wow"]],
+    },
+  },
+}
