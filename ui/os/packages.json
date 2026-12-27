@@ -328,7 +328,7 @@
     "S88LabTakes",
     "S88OpticalLab",
     "S88LabBenches",
-    "S88SeqKit", "S88Sextant", "S88SextantVoice",
+    "S88SeqKit", "S88Sextant", "S88SextantVoice", "S88Yard", "S88YardPlayer", "S88YardWorld",
     "S88LifePlay",
     "S88PhonemesI18n",
     "S88Tabletop"

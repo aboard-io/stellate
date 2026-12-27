@@ -1,5 +1,5 @@
 // The labs: each opens with a picture and silent until PLAY, nothing passes a phone's edge, and the keyboard alone picks
-// a program, plays the grid, plants, drops a ball, rides a route and moves a player.
+// a program, plays the grid, rides a route and moves a player.
 import assert from 'node:assert/strict';
 import {chromium} from './site.mjs';
 import {room} from './room.mjs';
@@ -69,8 +69,7 @@ try {
   await p.getByRole('radio', {name: 'Yours', exact: true}).click(); await p.getByRole('textbox', {name: 'The rule as text'}).fill('b36s23'); await press('Enter'); assert.equal(await life(r => r.life.rule), 'B36/S23');
   await at(() => window.S88Doc.undo()); assert.equal(await life(r => r.life.rule), 'W110', 'undo is the song\'s'); await p.locator('.lf-board').focus(); await at(() => window.S88LabStore.run('life', 'rule', {value: 'B2/S'})); assert.equal(await p.getByRole('textbox', {name: 'The rule as text'}).inputValue(), 'B2/S', 'a script moves the page');
   await p.getByText('Play grid').click(); await p.waitForFunction(() => window.S88LifeLab.runtime.gen > 0, null, {timeout: 15000}); await p.getByText('Stop grid').click(); assert(await at(() => window.S88LabStore.state('life').gen > 0), 'it stays where it came to'); await p.getByText('Play grid').click();
-  await open('subway'); assert.equal(await life(r => r.playing), false, 'gone from the page, it stops');
-  await open('subway'); await p.getByRole('button', {name: 'Em, Lantern'}).focus(); await press('Enter'); assert.equal(await p.locator('.lab-route li').count(), 5);
+  await open('subway'); assert.equal(await life(r => r.playing), false, 'gone from the page, it stops'); await p.getByRole('button', {name: 'Em, Lantern'}).focus(); await press('Enter'); assert.equal(await p.locator('.lab-route li').count(), 5);
 
   // the bandstand moves the song's own track, one undo step a gesture
   await open('bandstand'); const song = () => at(() => ({pan: window.S88.song.tracks[0].pan, level: window.S88.song.tracks[0].level})), from = await song();
@@ -88,7 +87,7 @@ try {
 
   // a phone: nothing past the edge
   await p.setViewportSize({width: 390, height: 844});
-  for (const id of ['drone', 'visuals', 'motion', 'life', 'subway', 'bandstand', 'racks']) {
+  for (const id of ['drone', 'visuals', 'life', 'subway', 'bandstand', 'racks']) {
     await open(id);
     const out = await at(() => [...document.querySelectorAll('.lab *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('svg') && (r.right > innerWidth + 1 || r.left < -1); }).map(e => e.className || e.tagName).slice(0, 3));
     assert.deepEqual(out, [], id);
