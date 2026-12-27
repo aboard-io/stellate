@@ -57,6 +57,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - **`S88ScoreFollow`**: a score's phrases, tune, swells and tempo go with its sections and tracks, whatever moves them.
 - **`S88MidiFile`**: that score as a Standard MIDI File: `read(bytes, name)`, `write(score)`, `split(score)`.
 - **`S88MusicXml`**: that score as MusicXML: `open(bytes, name)` (an .mxl too), `read(text)`, `write(score)`.
+- **`S88ScoreWindow`**: some bars of a score engraved alone, for a page that draws only what is seen: `engrave(staves, bars)`, `weigh(staves, bars)`; `halves(notes)` for a piano's two hands, `fingers(notes, left)` worked out.
 
 ## Files
 

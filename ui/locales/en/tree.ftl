@@ -1339,7 +1339,7 @@ tree-claves = Claves
 tree-clavi = Clavi
 
 # Choice for Struck model
-tree-clavinet = Electric clavichord
+tree-clavinet = Clavinet
 
 # Tape > Table
 tree-clean = Clean
@@ -2014,7 +2014,7 @@ tree-do = Do
 tree-do-it = Do it
 
 # Choice for Guitar model
-tree-dobro = Resonator guitar
+tree-dobro = Dobro
 
 # Picture > Cue
 tree-does = Does
@@ -2100,7 +2100,7 @@ tree-draw-the-tempo = Draw the tempo
 # A layer of the kind Phys
 tree-drawbars = Drawbars
 
-# Choice for Lfo.shape
+# Track > Pattern
 tree-drawn = Drawn
 
 # Labs
@@ -2528,6 +2528,9 @@ tree-felt = Felt
 
 # Track > Sound > Layer > Voice
 tree-fewest = Fewest
+
+# Track > Pattern > Note
+tree-fi = Fi
 
 # Chords
 tree-fifth = Fifth
@@ -8331,6 +8334,9 @@ tree-play-the-song-from = Play the song from
 # Track > Clip
 tree-play-the-whole-take = Play the whole take
 
+# Play > Listen
+tree-play-what-is-written = Play what is written
+
 # Track > Sound > Layer
 tree-playback = Playback
 
@@ -10107,7 +10113,7 @@ tree-steps-8 = Steps 8
 # A layer of the kind Piano
 tree-stiff = Stiff
 
-# Picture > Paint > Move
+# Track
 tree-still = Still
 
 # A layer of the kind Wild

@@ -39,7 +39,7 @@ styles bassline sequencer	137d1c3ad39aa2dd
 styles bassline electro	0a9c0d6ea022c561
 styles bassline sub	d7c3c410a0176edc
 styles bassline boom bap	9eea1ab7c1a0971d
-styles bassline drill	d1fc8986e21f5308
+styles bassline drill	9c0cd50b5ad772df
 styles bassline reese	de595c749bd874bb
 styles bassline wobble	8de7b5ed6448074e
 styles bassline garage	9cfc0c16f383b1a7

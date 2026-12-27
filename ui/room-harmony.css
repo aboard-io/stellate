@@ -74,7 +74,7 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 .pl .h-spine { flex: none; flex-direction: column; justify-content: center; gap: 6px; width: calc(var(--mod) * 5); min-width: 0; min-height: 0; height: 100%; padding: 0 !important; border-radius: 6px; background: #fff; box-shadow: 0 1px 3px rgba(24, 30, 34, .16); font-size: 14px }
 .pl .h-spine:hover { background: #ebeeee } .h-spine > span:first-child { color: var(--pl-soft) } .h-spine > span + span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap }
 .h-pile { grid-auto-columns: var(--six) } .r-harmony.phone .h-pile { grid-template-columns: minmax(0, 1fr) }
-.h-follows > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .h-follows > b span { font-weight: 400; color: var(--pl-soft) }
+.h-follows > b { min-width: 0; max-width: max(38%, calc(100% - 126px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .h-follows > b span { font-weight: 400; color: var(--pl-soft) }
 .pl .h-more-follow.alone { display: flex; align-items: center; gap: 6px; text-align: start } .h-more-follow.alone b { margin-inline-start: auto } .h-more-follow.alone span { color: var(--pl-soft) }
 .h-rest-follow { display: grid; gap: 6px; padding: 6px; max-height: 50vh; overflow: hidden auto }
 .h-stack { display: flex; flex-direction: column; gap: 12px; height: 100% } .h-stack > .h-pile { flex: none }

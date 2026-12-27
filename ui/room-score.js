@@ -1,5 +1,5 @@
 // THE SCORE, as a room: the whole song as one long line of notation, big, that goes by as it plays. The bar that sounds is lit, softly,
-// and so are its notes. Only what can be seen is engraved, some bars at a time (ui/os/music/score-window.js), and what has gone by is
+// and so are its notes. Only what can be seen is engraved, some bars at a time (ui/os/doc/score-window.js), and what has gone by is
 // let go, so a long piece costs what a short one does. The clefs stay where they are at the left. Over the staves are the song's chords;
 // by the notes of a keyboard are the printed fingers or, where there are none, fingers worked out here, which are paler.
 // A note is pressed to hear and choose it; the arrows move it by the key's steps and in time. A bar pressed is where it plays from.
@@ -22,7 +22,7 @@ const under = (n, clef) => clef === 'perc' ? (window.S88Abc.DRUM_MAP[n] || { hs:
 const clefOf = tr => { if (tr.mode === 3) return 'perc'; let up = 0, down = 0; for (const p of tr.patterns) for (const n of p.notes) { up += Math.max(0, 64 - n.n, n.n - 77); down += Math.max(0, 43 - n.n, n.n - 57); } return down < up ? 'bass' : 'treble'; };
 
 window.S88Rooms.made.score = async (el, g) => {
-  await window.S88Rooms.need('room-score.css', 'vendor/abc2svg-1.js', 'os/doc/note-score.js', 'os/doc/score-marks.js', 'os/doc/musicxml.js', 'os/music/score-window.js'); const Abc = window.S88Abc, Win = window.S88ScoreWindow, Score = window.S88Score;
+  await window.S88Rooms.need('room-score.css', 'vendor/abc2svg-1.js', 'os/doc/note-score.js', 'os/doc/score-marks.js', 'os/doc/musicxml.js', 'os/doc/score-window.js'); const Abc = window.S88Abc, Win = window.S88ScoreWindow, Score = window.S88Score;
   if (!Abc.onStyle) { const st = h('style'); document.head.append(st); Abc.onStyle = css => { st.textContent += css; }; }
   const { U, nice, color } = g, st = { on: new Set([U.t]), text: false, draft: null, wrong: '', at: null }, writes = t => S().tracks[t] && S().tracks[t].mode !== 4;
   let raf = 0, lighted = -1, shown = '', chunks = [], staves = [], total = 0, gap = 40, tall = { up: 0, down: 0, at: [] }, sigs = null;

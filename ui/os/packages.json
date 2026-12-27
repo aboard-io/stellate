@@ -141,7 +141,8 @@
     "S88ScoreMarks",
     "S88ChordMove",
     "S88ScoreFollow",
-    "S88MusicXml"
+    "S88MusicXml",
+    "S88ScoreWindow"
    ],
    "uses": [
     "engine",
@@ -177,7 +178,8 @@
     "score-follow.js",
     "chord-move.js",
     "rules.js",
-    "musicxml.js"
+    "musicxml.js",
+    "score-window.js"
    ]
   },
   {
