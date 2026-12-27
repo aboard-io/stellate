@@ -451,7 +451,7 @@ module.exports = (H, assert) => {
   };
   T['rack instrument: the same eight on Sound and a device'] = async () => {
     const B = window.S88Hosts, menu = window.S88Menu;
-    for (const id of ['silverfish', 'walnut', 'quintet', 'orrery', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer']) {
+    for (const id of ['silverfish', 'walnut', 'quintet', 'orrery', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer', 'chandelier', 'promenade', 'turnstile', 'vespers']) {
       await rackTrack(id);
       const names = B.main(M.song, 1).map(p => p.name);
       assert.equal(new Set(names).size, 8, id);

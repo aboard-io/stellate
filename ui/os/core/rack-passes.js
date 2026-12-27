@@ -245,7 +245,15 @@ const fronts = {
   taproot: ['Sequence', { cutoff: 'Cutoff', resonance: 'Peak', env: 'Env', loud_decay: 'Decay',
     root1: 'Root 1', root2: 'Root 2', root3: 'Root 3', root4: 'Root 4' }],
   triphammer: ['Drums', { cutoff: 'Cutoff', resonance: 'Peak', filter_env: 'Env', decay: 'Decay',
-    freq2: 'Second', fm: 'Bent', noise: 'Noise', pitch_decay: 'Fall' }]
+    freq2: 'Second', fm: 'Bent', noise: 'Noise', pitch_decay: 'Fall' }],
+  chandelier: ['Brass', { cutoff: 'Cutoff', emphasis: 'Peak', contour: 'Contour', mix3: 'Third',
+    voice3: 'Shake', voice_env: 'Bend', unwell: 'Unwell', wheel: 'Wheel' }],
+  promenade: ['Pad', { cutoff: 'Cutoff', resonance: 'Reso', env_amount: 'Env', sub: 'Sub',
+    late: 'Late', stride: 'Stride', pace: 'Pace', company: 'Company' }],
+  turnstile: ['Keys', { cutoff: 'Cutoff', emphasis: 'Peak', contour: 'Contour', drive: 'Drive',
+    unwell: 'Unwell', mix4: 'Fourth', glide: 'Glide', wheel: 'Wheel' }],
+  vespers: ['Strings', { tone: 'Tone', strings8: 'Strings', men: 'Men', women: 'Women',
+    through: 'Shutters', ensemble: 'Ensemble', chant: 'Chant', attack: 'Attack' }]
 };
 const denorm = (/** @type {any} */ m, /** @type {number} */ q) => (m.curve && m.lo > 0 && m.hi > 0 ? m.lo * Math.pow(m.hi / m.lo, q / 100) : m.lo + (m.hi - m.lo) * q / 100);
 

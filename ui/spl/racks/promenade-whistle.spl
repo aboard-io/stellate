@@ -1,0 +1,12 @@
+# PROMENADE WHISTLE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/promenade-whistle.spl
+# @icon T_OSC
+# @title Promenade Whistle
+# @about The filter sings alone, and one friend whistles after it.
+use "classics"
+
+track.select t=1
+promenade(rack("PROMENADE WHISTLE"), {saw: 0, sub: 0, noise: 0.06, cutoff: 520, resonance: 1, follow: 1, env_amount: 0, attack: 0.06, sustain: 1, let_go: 0.4, glide: 0.2, octave: 2, lfo: 5.2, lfo_wait: 0.4, lfo_pitch: 0.24, walkers: 1, late: 21, stride: 0.5, pace: 0.3, company: 0.6, unwell: 0.1})
+patch.value key="gain" value=-6.40
+pattern.len value=32
+note.add notes=chords(60, [[0, 4, [7]], [4, 2, [12]], [6, 2, [11]], [8, 6, [7]], [16, 3, [4]], [19, 1, [5]], [20, 4, [7]], [24, 7, [2]]])

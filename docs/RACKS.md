@@ -54,6 +54,10 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | Boom Machine, Club Machine | STRIKE, one for each drum. They have no PITCH and no GATE | OUT L, OUT R, and one for each drum |
 | Walnut (Model D) | CUTOFF, EMPHASIS, LEVEL, EXT IN | OUT, OSC 3 |
 | Quintet | CUTOFF, RESO, WHEEL, LEVEL | OUT L, OUT R, OSC B |
+| Chandelier | CUTOFF, EMPHASIS, WHEEL, LEVEL | OUT L, OUT R, OSC 3 |
+| Promenade | CUTOFF, RESO, LATE, LEVEL | OUT L, OUT R |
+| Turnstile | CUTOFF, EMPHASIS, WHEEL, LEVEL | OUT, OSC 4 |
+| Vespers | MIC, TONE, SPEAK, LEVEL | OUT L, OUT R |
 | Orrery | CUTOFF, RESO, FM, WHEEL, LEVEL | OUT L, OUT R |
 | Silverfish | CUTOFF, RESO, ACCENT, LEVEL | OUT |
 | Wave Cube | X, Y, Z, LEVEL | OUT |

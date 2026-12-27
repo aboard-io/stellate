@@ -836,3 +836,90 @@ plot-index = Wave cube position
 plot-stage = Envelope stage { $index }, time across, level up
 plot-partial = Partial { $index } level
 plot-oscillator = Oscillator { $n } { $control }
+
+# (Four pages after the polyphonics)
+
+# Label of a control on a hand-drawn page.
+synthbook-legend-unwell = Unwell
+# Label of a control on a hand-drawn page.
+synthbook-legend-osc-3-bends = 3 bends filter
+# Label of a control on a hand-drawn page.
+synthbook-legend-lock-2-to-1 = Lock 2 to 1
+# Label of a control on a hand-drawn page.
+synthbook-legend-late = Late
+# Label of a control on a hand-drawn page.
+synthbook-legend-stride = Stride
+# Label of a control on a hand-drawn page.
+synthbook-legend-pace = Pace
+# Label of a control on a hand-drawn page.
+synthbook-legend-walkers = Walkers
+# Label of a control on a hand-drawn page.
+synthbook-legend-share = Shared out
+# Label of a control on a hand-drawn page.
+synthbook-legend-osc-4 = Osc 4
+# Label of a control on a hand-drawn page.
+synthbook-legend-strings-16 = Strings 16
+# Label of a control on a hand-drawn page.
+synthbook-legend-strings-4 = Strings 4
+# Label of a control on a hand-drawn page.
+synthbook-legend-men = Men
+# Label of a control on a hand-drawn page.
+synthbook-legend-women = Women
+# Label of a control on a hand-drawn page.
+synthbook-legend-chant = Chant
+# Beside the drawing of CHANDELIER.
+synthbook-chandelier-about = Six arms of three candles. Each voice pushes three oscillators into its own ladder.
+# Handwriting on the drawing of CHANDELIER.
+synthbook-chandelier-note = All 18 on one key!
+# Handwriting on the drawing of CHANDELIER, crossed out: what a reader might expect. What is true is beside it.
+synthbook-chandelier-crossed-out = perfectly in tune
+# Handwriting on the drawing of CHANDELIER, in place of the words crossed out.
+synthbook-chandelier-instead = nearly!
+# Heading of a part of the drawing of CHANDELIER.
+synthbook-chandelier-box-1 = Three to an arm
+# Heading of a part of the drawing of CHANDELIER.
+synthbook-chandelier-box-2 = The ladder
+# Heading of a part of the drawing of CHANDELIER.
+synthbook-chandelier-box-3 = What is unwell
+# Beside the drawing of PROMENADE.
+synthbook-promenade-about = One plain oscillator to a key, and two late copies of it that walk to and fro.
+# Handwriting on the drawing of PROMENADE.
+synthbook-promenade-note = Late, not out of tune!
+# Handwriting on the drawing of PROMENADE, crossed out: what a reader might expect. What is true is beside it.
+synthbook-promenade-crossed-out = two oscillators
+# Handwriting on the drawing of PROMENADE, in place of the words crossed out.
+synthbook-promenade-instead = one, and its walkers!
+# Heading of a part of the drawing of PROMENADE.
+synthbook-promenade-box-1 = One oscillator
+# Heading of a part of the drawing of PROMENADE.
+synthbook-promenade-box-2 = Filter
+# Heading of a part of the drawing of PROMENADE.
+synthbook-promenade-box-3 = The promenade
+# Beside the drawing of TURNSTILE.
+synthbook-turnstile-about = Hold four keys and each oscillator takes one. They all leave by the same filter.
+# Handwriting on the drawing of TURNSTILE.
+synthbook-turnstile-note = A new key opens it for everyone!
+# Handwriting on the drawing of TURNSTILE, crossed out: what a reader might expect. What is true is beside it.
+synthbook-turnstile-crossed-out = four voices
+# Handwriting on the drawing of TURNSTILE, in place of the words crossed out.
+synthbook-turnstile-instead = four oscillators!
+# Heading of a part of the drawing of TURNSTILE.
+synthbook-turnstile-box-1 = Four oscillators
+# Heading of a part of the drawing of TURNSTILE.
+synthbook-turnstile-box-2 = One gate for all
+# Heading of a part of the drawing of TURNSTILE.
+synthbook-turnstile-box-3 = Who opens it
+# Beside the drawing of VESPERS.
+synthbook-vespers-about = One clock is halved again and again for every key. Two choirs sing, and three swaying delays make it many.
+# Handwriting on the drawing of VESPERS.
+synthbook-vespers-note = 49 keys, one clock!
+# Handwriting on the drawing of VESPERS, crossed out: what a reader might expect. What is true is beside it.
+synthbook-vespers-crossed-out = forty-nine singers
+# Handwriting on the drawing of VESPERS, in place of the words crossed out.
+synthbook-vespers-instead = one oscillator!
+# Heading of a part of the drawing of VESPERS.
+synthbook-vespers-box-1 = One clock, halved
+# Heading of a part of the drawing of VESPERS.
+synthbook-vespers-box-2 = Choirs & shutters
+# Heading of a part of the drawing of VESPERS.
+synthbook-vespers-box-3 = Three lines of buckets

@@ -1,4 +1,4 @@
-# THE CLASSICS: eight whole instruments, each one module (docs/CLASSICS.md). A library: functions only (use "classics").
+# THE CLASSICS: twelve whole instruments, each one module (docs/CLASSICS.md). A library: functions only (use "classics").
 # The sound is a unit of the engine's; what a track needs to play it as it should be played, one voice or five, which key
 # wins, what is kept from note to note, comes with it. Its first twelve knobs are the ones lanes and controllers move.
 use "racks"
@@ -58,6 +58,50 @@ def quintet(r, at)
     track.mode v=0
   end
   keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 0, voices: 5})
+  return c
+end
+
+# an instrument with two sides, played POLY by VOICES in turn, or by all of them on one key with unison: WORD is its unit and its title
+def sided(r, word, title, at, rides, hold, voices)
+  let c = classic(r, word, title, at, rides, hold)
+  design.wire from=c.m.p + ".o_left" out=0 to="out" in=0
+  design.wire from=c.m.p + ".o_right" out=0 to="out" in=1
+  let one = has(at, "unison")
+  if one
+    track.mode v=1
+  else
+    track.mode v=0
+  end
+  keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 0, voices: voices})
+  return c
+end
+
+# six arms of three oscillators; with unison all eighteen are on the one key
+def chandelier(r, at)
+  return sided(r, "chandelier", "CHANDELIER", at, ["cutoff", "emphasis", "contour", "wheel", "bend", "mix3", "voice3", "voice_env", "unwell", "glide", "lfo", "volume"], 8000, 6)
+end
+
+# six voices of one oscillator, and up to three who walk beside them
+def promenade(r, at)
+  return sided(r, "promenade", "PROMENADE", at, ["cutoff", "resonance", "env_amount", "wheel", "bend", "sub", "late", "stride", "pace", "company", "glide", "volume"], 8000, 6)
+end
+
+# four oscillators through one filter: it stands once for its track, and hears which keys are down
+def turnstile(r, at)
+  let c = classic(r, "turnstile", "TURNSTILE", at, ["cutoff", "emphasis", "contour", "wheel", "bend", "drive", "unwell", "glide", "mix4", "freq2", "decay", "volume"], 6000)
+  design.wire from=c.m.p + ".o_out" out=0 to="out" in=0
+  track.mode v=0
+  keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 0})
+  return c
+end
+
+# every key at once from one clock, and ten shutters; MIC takes whatever is to speak
+def vespers(r, at)
+  let c = classic(r, "vespers", "VESPERS", at, ["tone", "strings8", "men", "women", "through", "ensemble", "chant", "speak", "attack", "bend", "vibrato", "volume"], 8000)
+  design.wire from=c.m.p + ".o_left" out=0 to="out" in=0
+  design.wire from=c.m.p + ".o_right" out=0 to="out" in=1
+  track.mode v=0
+  keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 0})
   return c
 end
 

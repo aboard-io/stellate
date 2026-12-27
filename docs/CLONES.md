@@ -100,3 +100,42 @@ MonoPoly's four oscillators round one key, and the Kobol's shapes between shapes
 [its filters](https://www.musicradar.com/news/why-does-everyone-love-the-arp-odyssey) · [Subharmonicon](https://www.soundonsound.com/reviews/moog-subharmonicon) ·
 [DFAM](https://www.synthtopia.com/content/2018/01/11/moog-announces-dfam-drummer-from-another-mother-analog-percussion-synth/) ·
 [Kobol Expander](https://www.thomann.co.uk/behringer_kobol_expander.htm) · [Toro](https://www.thomann.de/be/behringer_toro.htm)
+
+## Polyphonics
+
+Read on 27 December 2026 from extracts that a search gave. The pages themselves could not be opened, so a fact here is only as good as the extract. "Status" is what the newest extract said, and may be wrong by now. The last column is common knowledge of the kind, not from the extracts.
+
+| Theirs | After | What it is made of | Status | Ours | What is special |
+| --- | --- | --- | --- | --- | --- |
+| DeepMind 6, 12 | loosely the Juno-106 | 6 or 12 voices, two oscillators each, four effects | out since 2016 | the Synth Book's Juno-60, and any POLY track | a matrix of modulation, and effects as a part of the voice |
+| Poly D | the Model D, with a fourth oscillator | four oscillators, one ladder: paraphonic | out | **TURNSTILE** | the oscillators are shared out among the keys |
+| Pro-800 | Sequential Prophet-600 | 8 voices, 16 oscillators | out | QUINTET, the kind before it | the second oscillator and the envelope bend the first |
+| UB-Xa | Oberheim OB-Xa | 16 voices in two halves, two filters | out | ORRERY has the later kind and the two-pole filter | two sounds at once |
+| Wave | PPG Wave | 8 voices, stepped tables of waves into an analogue filter | out | the Synth Book's PPG, WAVE CUBE | the grain of a short table under a round filter |
+| VC340 | Roland VP-330 | every key at once from one clock, two choirs, a vocoder of ten bands, a bucket ensemble | out | **VESPERS** | a voice opens the strings, band by band |
+| Solina | the Eminent and ARP string ensemble | every key at once, sections, a triple bucket chorus | out | the Synth Book's string ensemble, and VESPERS | three delays that never agree |
+| Polyeight | Korg Polysix | 8 voices, one oscillator and one under it, chorus, phaser and ensemble | to order; accounts differ | **PROMENADE** | the chorus stands in for the second oscillator |
+| JN-80 | Roland Juno-60 | 8 voices, one oscillator and one under it, a stereo chorus | out in October 2026 | the Synth Book's Juno-60 | two speeds of chorus, and both at once |
+| Polivoks | Formanta Polivoks | two oscillators, one key or two, a filter that growls | to order | no | the filter has no capacitors in the usual place, and is unruly |
+| CS Mini | one part of a Yamaha CS-80 | accounts differ: one voice or three | to order | no | two filters in a row, and a ring modulator |
+| DS-80 | Yamaha CS-80 | 8 voices of two layers | shown in 2019, not found on sale | no | touch on each key |
+| Pro-16, JT-16 | Prophet-5 and -10; Jupiter-8 | 16 voices, by their names | not found on sale | QUINTET for the first | |
+| none found | Moog Memorymoog | 6 voices, 18 oscillators, 6 ladders | | **CHANDELIER** | three oscillators pressing on one ladder |
+
+**What we built, and why those.** CHANDELIER was asked for. Of the kinds that we lacked, three teach something the others do not: a chorus in place of an oscillator, one filter for many
+keys, and a voice that opens strings. The hybrid with digital waves was the fourth. We have two of that kind already. The Polivoks filter and the two-layer CS-80 kind are the best of what is left.
+
+### Memorymoog, as far as the extracts go
+
+- 18 oscillators (CEM3340), envelopes on chips (CEM3310), a 24 dB transistor ladder for each voice. A review and a parts list disagree about the amplifier: CA3080 or CEM3360.
+- Oscillator 2 can be locked to 1. Voice modulation goes from oscillator 3 and the filter's contour to the pitch and width of 1 and 2, and to the filter. The contour can also shape how much of oscillator 3 goes.
+- Oscillator 3 runs from 0.2 Hz to 8 kHz.
+- Unconditional contour: attack and release run whole, whatever the key does. Keyboard follow: shorter times higher up.
+- Return to zero is told in two ways: that the contour starts from nothing at a new key, or that an old note's release is cut off. Ours is the first.
+
+### Where the polyphonics came from
+
+- Memorymoog: [Sound on Sound](https://www.soundonsound.com/reviews/moog-memorymoog), [Perfect Circuit](https://www.perfectcircuit.com/signal/moog-memorymoog-history), [Cherry Audio's manual of its own](https://docs.cherryaudio.com/cherry-audio/instruments/memorymode/vca), [Vintage Digital](https://www.vintagedigital.com.au/moog-memorymoog/), [a table of its parts](https://www.interlogic.jpn.org/memorymoog/spec.html), [Wikipedia](https://en.wikipedia.org/wiki/Memorymoog)
+- VP-330: [Sound on Sound](https://www.soundonsound.com/reviews/roland-vp330-vocoder-plus), [Great Synthesizers](https://greatsynthesizers.com/)
+- Choruses: [Florian Anwander on the Roland string choruses](https://www.florian-anwander.de/roland_string_choruses/)
+- What is out: [MusicRadar's list](https://www.musicradar.com/news/all-the-synths-and-drum-machines-behringer-has-announced-and-their-current-release-status), [Behringer](https://www.behringer.com/), [Synth Anatomy on the CS Mini](https://synthanatomy.com/2026/11/behringer-cs-mini-do-you-want-a-3-voice-cs-80-inspired-portable-analog-synth.html), [Dubspot on the Polyeight](https://blog.dubspot.com/behringer-polyeight-2026), [The Synth Source](https://thesynthsource.com/), [MusicTech on the DS-80](https://musictech.net/news/gear/behringer-cs-80-clone-ds-80-bbreakthrough-update)

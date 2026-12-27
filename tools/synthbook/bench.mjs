@@ -6,6 +6,8 @@
 // A note is held for HELD seconds and listened to until it has gone, at most TAIL more.
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../../', import.meta.url), ui = new URL('ui/', root);
 const require = createRequire(import.meta.url), read = f => readFileSync(new URL(f, ui));
@@ -13,7 +15,7 @@ const bytes = b => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 export const RATE = 48000, BLOCK = 128, HELD = 1.25, TAIL = 0.9;
 
 // (S88_ENGINE_DIR: an engine built apart, as tests/headless.js takes it)
-const built = require('node:path').resolve(process.env.S88_ENGINE_DIR || ui.pathname, 's88engine');
+const built = resolve(process.env.S88_ENGINE_DIR || fileURLToPath(ui), 's88engine');
 let kit = null, roms = null, factory = null;
 export async function ready() {
   if (kit) return kit;

@@ -1,0 +1,12 @@
+# CHANDELIER OPERA
+# Run from an empty machine: node tools/spl.js ui/spl/racks/chandelier-opera.spl
+# @icon T_OSC
+# @title Chandelier Opera
+# @about A string section too large for the room.
+use "classics"
+
+track.select t=1
+chandelier(rack("CHANDELIER OPERA"), {octave3: 1, pulse1: 1, saw1: 0, width1: 0.3, voice3: 0.05, voice_width1: 1, cutoff: 900, emphasis: 0.05, contour: 0.12, attack: 0.6, decay: 2, loud_attack: 0.5, loud_sustain: 0.95, loud_let_go: 1.6, let_go: 1.4, saw3: 1, pulse3: 0, lfo: 4.6, lfo_depth: 0.12, lfo_width1: 1, lfo_freq2: 1, lfo_freq1: 0, lfo_freq3: 0, unwell: 0.6, wide: 0.8})
+patch.value key="gain" value=-9.30
+pattern.len value=32
+note.add notes=chords(48, [[0, 11, [-5, 7, 11, 14, 19]], [12, 4, [-3, 7, 12, 16, 19]], [16, 11, [-7, 5, 9, 12, 16]], [28, 4, [-5, 5, 11, 14, 17]]])

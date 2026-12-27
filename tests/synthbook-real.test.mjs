@@ -18,6 +18,8 @@ const TR = ['ac', 'bd', 'sd', 'lt', 'mt', 'ht', 'rs', 'cp', 'cb', 'cy', 'oh', 'c
 const given = (id, k) => {
   if (id === 'vcs3' && /^pins/.test(k)) return { 'joy.x': 0.8, 'joy.y': 0.8 };
   if (id === 'matrix12' && /^modweb/.test(k)) return { detune: 0 }; // (its oscillators beat, each time from elsewhere)
+  if (id === 'promenade' && k === 'pace') return { stride: 1, late: 0.8 }; // (a wide walk, for its pace to be heard over where each began)
+  if (id === 'vespers' && !/^(mod|rate)$/.test(k)) return { mod: 0 }; // (its three delays sway, each time from elsewhere)
   if (id === 'theremin' && k === 'vibRate') return { vibDepth: 1 };
   if (id === 'juno60') return k === 'lfoRate' ? { pwm: 1, saw: 0, sub: 0 } : /^ch/.test(k) ? { chI: 0, chII: 0 } : {};
   if (id === 'tr808') { const d = (/^(..)[A-Z.]/.exec(k) || [])[1]; return TR.includes(d) ? Object.assign({}, ...TR.map(r => row(r, s => (d === 'ac' ? r === 'ch' : r === d && !k.includes('.') && s % 8 === 2)))) : {}; }
