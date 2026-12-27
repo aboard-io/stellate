@@ -50,6 +50,35 @@ const tip = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Arr
 const roll = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); };
 /** the boxes that a piece of something still has (`parts`: a bit each of its form's): [along, how high its middle is, aside, long, high, deep] */
 const boards = (form, parts) => form.slice(1).flatMap(([what, x, y, low, w, d, h], i) => !(parts >> i & 1) ? [] : [what === 'box' ? [x, low + h / 2, y, w, h, d] : what === 'cylinder' ? [x, low + d / 2, y, 2 * w, d, 2 * w] : [x, low + w, y, 2 * w, 2 * w, 2 * w]]);
+/** a wooden box as the boards that the engine knows it by (thing.spl's `box`: [across, deep, up, wide, thick or long, high] each), so that those that are off are not drawn and one sees in.
+    o: low and tall (where the outline is), wide(f), front(x, y) and back(x, y) (where the two faces lie), ys (where the outline has corners), cut(y) -> [[from, to]] (what is cut out of the front there),
+    more(i): what else sits on the inside of a board. Of each its outside, and its inside with the edges where it broke, which are bare wood */
+function planks(o) {
+  const jag = (x, y) => 0.55 * Math.sin(x * 1.9 + y) + 0.35 * Math.sin(x * 4.7 + y * 3) + 0.2 * Math.sin(x * 11.3 + y * 7), LONG = 4; // (the grain goes up: across it a board breaks in long splinters, along it nearly straight)
+  const at_ = (list, u) => { const n = list.length - 1, k = Math.min(n - 1, Math.floor(u * n)); return list[k] + (list[k + 1] - list[k]) * (u * n - k); }, rim = y => o.wide(clamp((y - o.low) / o.tall, 0, 1));
+  return ([x, y, z, w, d, h], i, inner) => {
+    if (w > 5 && d > 5) return null; // (an end: the sides hide it)
+    const y0 = Math.max(o.low, z), y1 = Math.min(o.low + o.tall, z + h), torn0 = z > o.low + 1, torn1 = z + h < o.low + o.tall - 1, ys = [y0, ...o.ys.filter(q => q > y0 + 0.02 && q < y1 - 0.02), y1], n = ys.length - 1, out = [];
+    const up = (x_, at) => at + (torn0 && at - y0 < 6 ? LONG * 0.3 * jag(x_, y0) * (1 - (at - y0) / 6) : 0) + (torn1 && y1 - at < 6 ? LONG * 0.3 * jag(x_, y1) * (1 - (y1 - at) / 6) : 0);
+    if (d > 5) {
+      const s = Math.sign(x), p = (u, v) => { const a = at_(ys, u), q = [0, a, 0], b = o.back(s * rim(a), a) + 0.1, f = o.front(s * rim(a), a) - 0.1, deep = b + (f - b) * v, y_ = up(deep, a); return [s * rim(y_), y_, deep]; };
+      if (!inner) return sheet(p, n, 8, 0.24);
+      const slope = a => (rim(a + 0.05) - rim(a - 0.05)) / 0.1; // (as far in everywhere, where the outline goes across as well)
+      out.push([sheet((u, v) => { const q = p(u, v), m = clamp(slope(q[1]), -30, 30), l = Math.hypot(1, m); return [q[0] - s * 0.16 / l, q[1] + 0.16 * m / l, q[2]]; }, n, 8, 0.03)]); for (const [u, torn] of [[0, torn0], [1, torn1]]) if (torn) out.push([sheet((a, v) => { const q = p(u, a); return [q[0] + (v - 0.5) * 0.2, q[1], q[2]]; }, 24, 1, 0.02)]);
+    } else {
+      const top = y > 0, face = top ? o.front : o.back, a = x - w / 2, b = x + w / 2, inside = q => clamp(q, a, b), cuts = at => (top && o.cut ? o.cut(at) : []), many = cuts((y0 + y1) / 2).length, way = top ? -1 : 1;
+      for (let k = 0; k <= many; ++k) {
+        const l = at => inside(k ? cuts(at)[k - 1][1] : -rim(at)), r = at => Math.max(l(at), inside(k < many ? cuts(at)[k][0] : rim(at))), much = Math.max(...ys.map(q => r(q) - l(q))); if (much < 0.05) continue;
+        const p = (u, v, off = 0) => { const at = at_(ys, u), left = l(at), x_ = left + (r(at) - left) * v, y_ = up(x_, at); return [x_, y_, face(x_, y_) + off]; }, nv = Math.ceil(much / 0.8);
+        if (!inner) { out.push([sheet((u, v) => p(u, v), n, nv, 0.3)]); continue; }
+        out.push([sheet((u, v) => p(u, v, way * 0.18), n, nv, 0.03)]);
+        for (const v of [0, 1]) out.push([sheet((u, q) => p(u, v, (q - 0.5) * 0.24), n, 1, 0.02)]);
+        for (const [u, torn] of [[0, torn0], [1, torn1]]) if (torn) out.push([sheet((v, q) => p(u, v, (q - 0.5) * 0.24), nv, 1, 0.02)]);
+      }
+    }
+    if (inner) out.push(...(o.more(i) || [])); return out.length ? join(...out) : null;
+  };
+}
 /** several shapes as one, each where its matrix puts it: one thing to draw, not many */
 function join(...list) {
   const m = shape();
@@ -97,7 +126,7 @@ function gear(steps, r, y0, y1, spokes = 5) {
   if (r > 4.4) { list.push([lathe([[0.7, y0], [1.7, y0], [1.7, y1 + 0.15], [0.7, y1 + 0.15]], 32)]); for (let i = 0; i < spokes; ++i) list.push([box(r - 2.4, (y1 - y0) * 0.8, 0.9, 0.08), mul(turn((i + 0.5) / spokes * TAU), at((r - 2.4) / 2 + 1.3, (y0 + y1) / 2, 0))]); }
   return join(...list);
 }
-const K = { plate, tower, gear, TEETH, TAU, lathe, box, tube, sheet, join, at, turn, tip, roll, size, mul };
+const K = { planks, plate, tower, gear, TEETH, TAU, lathe, box, tube, sheet, join, at, turn, tip, roll, size, mul };
 const REAL = root.S88TableMaterials, MATERIAL = { steel: 1, dark: 3, lamp: 6, flat: 8, marble: 9, lacquer: 21, ...root.S88TapeMaterials.NUMBER, ...REAL.NUMBER }; // (the real ones: ui/table/materials.json)
 // a few colours, so that all of it is one room's furniture. Orange is not among them: it means sound
 const COLOUR = { white: [1, 1, 1], cream: [0.78, 0.71, 0.56], teal: [0.022, 0.145, 0.15], red: [0.30, 0.022, 0.014], green: [0.07, 0.19, 0.12], blue: [0.07, 0.13, 0.26], black: [0.03, 0.03, 0.034], grey: [0.21, 0.22, 0.23],

@@ -35,18 +35,9 @@ const frog = t => { const c = bowAt(t), a = lean(t); return [c[0] - Math.cos(a) 
 const guideAt = t => { const c = bowAt(t), a = lean(t), x = t.told.length ? t.eased(2) : 0; return [c[0] - Math.cos(a) * (x + GUIDE), c[1], c[2] - Math.sin(a) * (x + GUIDE)]; };
 /** the elbow of two rods as long as each other, from S to F: square to the line between them, out and up */
 const elbow = (S, F, out = [-0.92, 0.2, 0.34], ROD_ = ROD) => { const d = F.map((v, k) => v - S[k]), l = Math.hypot(...d) || 1, n = d.map(v => v / l), q = out.reduce((m, v, k) => m + v * n[k], 0), p = out.map((v, k) => v - q * n[k]), m = Math.hypot(...p) || 1, h = Math.sqrt(Math.max(0, ROD_ * ROD_ - l * l / 4)); return S.map((v, k) => v + d[k] / 2 + p[k] / m * h); };
-/** what is off its box, bit for bit as thing.spl's `box` has its boards: dark where they were, as far as the outline goes. top: where the front lies */
-const holes = (P, lost, FORM, top, back, wide) => {
-  for (const [i, [x, y, z, w, d, h]] of FORM.entries()) if (lost / 2 ** i & 1) {
-    if (w > 5 && d > 5) continue; // (an end: the sides hide it)
-    for (let at = z + 0.5; at < z + h - 0.4; at += 1) {
-      const r = wide(at) - 0.3; if (!(r > 0.5)) continue;
-      if (d > 5) { P.part('off', 'flat', 'black', { x: Math.sign(x) * (r + 0.45), y: at, z: y, size: [0.5, 1.6, d - 1] }); continue; }
-      const a = Math.max(-r, x - w / 2), b = Math.min(r, x + w / 2), n = Math.max(1, Math.round((b - a) / 3)); if (b - a < 0.3) continue;
-      for (let k = 0; k < n; ++k) { const u = a + (b - a) * (k + 0.5) / n; P.part('off', 'flat', 'black', { x: u, y: at, z: y > 0 ? top(u, at) : back(u, at), size: [(b - a) / n + 0.3, 1.6, 1.2] }); }
-    }
-  }
-};
+/** its box, open: the boards as thing.spl's `box` has them, a bit each in what the engine says is off */
+const BOX = () => S88Tabletop.kind('cello').bodies[0].slice(1).map(([, ...q]) => q), RAW = [0.58, 0.35, 0.16], OLD = [0.40, 0.22, 0.10];
+const backAt = (x, y) => { const f = (y - LOW) / TALL; return BACK - arch(f, x / (wide(f) || 1)); }, STEM = [3.4, BRIDGE - 1.6]; // (STEM: the sound post, a little under the bridge's right foot)
 /** and the boards that lie about */
 const boards = (P, b, fronts, front, rest) => { let n = 0; for (let i = 0; i < 24; ++i) if (b.parts >> i & 1) { if (!b.boards[n]) return; const [x, y, z, w, h, d] = b.boards[n++]; P.part('off', ...(i < fronts ? front : rest), { x, y, z, size: [w, h, d] }); } };
 S88TableLook('cello', {
@@ -76,7 +67,8 @@ S88TableLook('cello', {
       off: K.box(1, 1, 1, 0.02), crack: K.tube([[0, 0, 0], [0.9, 2.1, 0], [0.2, 4.2, 0], [1.3, 6.6, 0], [0.7, 8.8, 0], [1.6, 11.5, 0]], 0.17, 5), curl: K.tube(Array.from({ length: 24 }, (_, i) => { const u = i / 23, a = u * 9; return [Math.sin(a) * 1.6 * u, u * 9, 1 + 4 * u + Math.cos(a) * 1.6 * u]; }), 0.055, 5), post: K.join([K.lathe([[0.9, 2], [0.9, POST[1]]], 18), K.at(0, 0, -13)], [K.box(1.4, 1.4, 12, 0.3), K.at(0, 88, -8)], [K.lathe([[2.4, -0.9], [2.9, -0.7], [2.9, 0.7], [2.4, 0.9]], 28), K.at(0, 88, 1.2)]),
       top: K.join(piece(0, under + 0.0015), piece(over - 0.0015, 1), beside((s, y) => -rimOf(s, y), s => -outer(s), 8), beside(s => -inner(s), s => inner(s), 14), beside(s => outer(s), rimOf, 8)), back, ribs: K.join([side(1)], [side(-1)]),
       // what is seen through the f-holes: how thick the front is, and the dark in there
-      cuts: K.join(...[1, -1].flatMap(w => [wall(inner, w), wall(outer, w)])), inside: K.box(25, 18, 0.2, 0.05),
+      cuts: K.join(...[1, -1].flatMap(w => [wall(inner, w), wall(outer, w)])), inside: K.box(25, 18, 0.2, 0.05), stem: K.join([K.lathe([[0.001, 0], [0.55, 0], [0.55, 14], [0.001, 14]], 14), K.roll(PI / 2)]),
+      block0: K.join([K.box(9, 2, FRONT - BACK - 0.6, 0.5), K.at(0, LOW + 1.5, (FRONT + BACK) / 2)]), block1: K.join([K.box(8, 2.4, FRONT - BACK - 0.6, 0.5), K.at(0, LOW + TALL - 1.7, (FRONT + BACK) / 2)]),
       neck: K.join([K.lathe([[1.5, 84], [1.45, 108], [1.3, 118]], 20), K.at(0, 0, 0.6)], [K.box(4.4, 5, 8, 0.8), K.at(0, 86, 1.5)], [K.box(3.4, 3, 4, 0.6), K.at(0, 110.4, 1.6)], [K.box(4.3, 10, 0.9, 0.3), K.at(0, 115, 0.6)], ...[-1, 1].map(s => [K.box(0.75, 10, 4.4, 0.3), K.at(s * 1.78, 115, 2.4)])), scroll: K.join([K.tube(scroll, 1.05, 12)], [K.lathe([[0.001, -1.7], [1.5, -1.5], [1.5, 1.5], [0.001, 1.7]], 24), K.mul(K.at(0, 121.8, 1.4), K.tip(PI / 2))]),
       board: K.sheet((u, v) => { const w = v * 2 - 1, y = 52 + 58 * u; return [w * (3.1 - 1.3 * u), y, 11.1 - 6.2 * u + (1 - w * w) * 0.5]; }, 12, 8, 1.1), nut: K.join([K.box(3.8, 0.7, 1.6, 0.2), K.at(0, NUT, 5.2)]),
       bridge: K.join(...[1, -1].flatMap(w => slab(topAt(3.4, BRIDGE) - 0.15, UP[0], w > 0 ? leg : mirror(foot), w > 0 ? foot : mirror(leg), 16)), ...slab(UP[0], UP[1], mirror(waist), waist, 5), ...slab(UP[1], UP[2], mirror(waist), mirror(heart), 16), ...slab(UP[1], UP[2], heart, waist, 16), ...slab(UP[2], crown, () => -3.5, () => 3.5, 4),
@@ -93,13 +85,31 @@ S88TableLook('cello', {
       tab: K.join([K.box(2.2, 1.1, 0.9, 0.3), K.at(0, 0, 1.2)]), band: K.lathe([[0.46, -1.6], [0.46, 1.6]], 12), pencil: K.join([K.lathe([[0.4, -7], [0.4, 6], [0.05, 7.4]], 6), K.tip(-PI / 2)]), slit: K.box(1, 0.5, 0.3, 0.05), wedge: K.box(1.8, 1.3, 2.4, 0.3), port: K.box(3, 26, 0.3, 0.12), sandy: K.box(2.6, 1, 0.34, 0.05), funnel: K.lathe([[0.7, 0], [0.7, 3], [3, 7], [3.2, 7]], 28), rim: K.lathe([[3, 6.8], [3.4, 6.8], [3.4, 7.3], [3, 7.3]], 28),
     };
   },
+  /** of a box that is open: each board that is still there, and what it is from inside */
+  more(K, name) {
+    const [, what, n] = /^(board|raw)(\d+)$/.exec(name) || []; if (!what) return null;
+    const holed = [-1, 1], along = Array.from({ length: 113 }, (_, i) => BRIDGE - 7 + i / 8), line = (s, from, to, z) => K.tube(MARKS.map(f => LOW + TALL * f).filter(y => y > from && y < to).map(y => [s * (wide((y - LOW) / TALL) - 0.45), y, z]), 0.32, 6);
+    const of = K.planks({ low: LOW, tall: TALL, wide: f => wide(f) + (+n < 12 ? 0.35 * Math.min(1, 30 * f, 30 * (1 - f)) : 0), ys: [...MARKS.map(f => LOW + TALL * f), ...along].sort((a, b) => a - b), front: (x, y) => topAt(x / (1 + 0.35 / 15), y), back: (x, y) => backAt(x / (1 + 0.35 / 15), y),
+      cut: y => { const s = Math.max(-1, Math.min(1, (y - BRIDGE) / 7)), a = holeAt(s), w = Math.abs(y - BRIDGE) < 7 ? holeWide(s) : 0; return holed.map(q => (q < 0 ? [-a - w, -a + w] : [a - w, a + w])); },
+      // under the front its bass bar, as long as the three boards in the middle; and round the sides the thin strips that both faces are glued to, with a block in each corner
+      more: i => { const [x, , z, , , h] = BOX()[i]; if (i < 9) return i % 3 === 1 ? [[K.sheet((u, v) => { const y = Math.max(z, 21) + (Math.min(z + h, 77) - Math.max(z, 21)) * u, e = Math.sin(PI * (y - 20) / 58); return [-3.3, y, topAt(-3.3, y) - 0.1 - 2.3 * e * v]; }, 24, 2, 0.95)]] : null;
+        return i > 11 && i < 18 ? [...[0.366, 0.65].filter(f => LOW + TALL * f > z && LOW + TALL * f < z + h).map(f => [K.box(2, 3, FRONT - BACK - 0.6, 0.6), K.at(Math.sign(x) * (wide(f) - 1.5), LOW + TALL * f, (FRONT + BACK) / 2)]), [line(Math.sign(x), z + 0.5, z + h - 0.5, FRONT - 0.55)], [line(Math.sign(x), z + 0.5, z + h - 0.5, BACK + 0.55)]] : null; } });
+    return of(BOX()[n], +n, what === 'raw');
+  },
   piece(P, b) { boards(P, b, 9, ['shellac', VARNISH], ['shellac', DARK]); },
   draw(P, t) {
-    const told = t.told.length > 9 && !t.still, s = t.told.length ? t.told[0] : 1, stop = told ? t.eased(1) : 0, low = told ? t.told[3] : 0, shake = told ? t.eased(8) : 0, bow = kind(t), broke = told ? Math.round(t.told[10] || 0) : 0, gone = i => (broke >> i & 1) > 0, split = told ? Math.round(t.told[11] || 0) : 0, sings = i => (told ? Math.min(1, t.eased(4 + i)) : 0);
+    const told = t.told.length > 9 && !t.still, s = t.told.length ? t.told[0] : 1, stop = told ? t.eased(1) : 0, low = told ? t.told[3] : 0, shake = told ? t.eased(8) : 0, bow = kind(t), broke = told ? Math.round(t.told[10] || 0) : 0, gone = i => (broke >> i & 1) > 0, split = told ? Math.round(t.told[11] || 0) : 0, sings = i => (told ? Math.min(1, t.eased(4 + i)) : 0), lost = told ? Math.round(t.told[12] || 0) : 0, has = i => !(lost / 2 ** i & 1), frontAt = (x, y) => { const k = BOX().findIndex(([a, , z, w, , h], i) => i < 9 && y >= z && y < z + h && Math.abs(x - a) <= w / 2); return k < 0 || has(k); };
     P.part('foot', 'walnut'); P.part('spike', 'springSteel'); P.part('post', 'springSteel'); P.part('pillar', 'springSteel');
     P.in({ y: shake * 0.35 }, () => {
       const hum = [Math.min(0.5, sings(s) * 0.5)];
-      P.part('top', 'shellac', VARNISH, { how: hum }); P.part('purfling', 'ebony'); P.part('gut', 'enamel', EBONY); P.part('back', 'shellac', DARK); P.part('ribs', 'shellac', DARK, { how: [60, 11, 1] }); P.part('cuts', 'spruce', [0.16, 0.07, 0.03]); P.part('inside', 'spruce', [0.07, 0.035, 0.02], { y: BRIDGE, z: FRONT - 5 }); P.part('neck', 'shellac', DARK); P.part('scroll', 'shellac', DARK); P.part('board', 'ebony'); P.part('nut', 'ebony'); P.part('tail', 'ebony'); P.part('bridge', 'maple');
+      P.part('gut', 'enamel', EBONY);
+      if (!lost) { P.part('top', 'shellac', VARNISH, { how: hum }); P.part('purfling', 'ebony'); P.part('back', 'shellac', DARK); P.part('ribs', 'shellac', DARK, { how: [60, 11, 1] }); P.part('cuts', 'spruce', [0.16, 0.07, 0.03]); P.part('inside', 'spruce', [0.07, 0.035, 0.02], { y: BRIDGE, z: FRONT - 5 }); }
+      else {
+        for (let i = 0; i < 18; ++i) if (has(i)) { P.part('board' + i, 'shellac', i < 9 ? VARNISH : DARK, i < 9 ? { how: hum } : i > 11 ? { how: [60, 11, 1] } : {}); P.part('raw' + i, 'spruce', i < 9 ? RAW : OLD); }
+        for (const k of [0, 1]) if (has(18 + k)) P.part('block' + k, 'spruce', RAW); // (what the sides meet on, at each end)
+        // the sound post stands between the front and the back, and nothing else holds it: with the front off it lies where it fell
+        if (has(9)) P.part('stem', 'spruce', RAW, has(1) ? { x: STEM[0], y: STEM[1], z: BACK - 2 } : { x: STEM[0] + 3, y: 22, z: BACK - 1.1, tip: 0.35, roll: -PI / 2 });
+      } P.part('neck', 'shellac', DARK); P.part('scroll', 'shellac', DARK); P.part('board', 'ebony'); P.part('nut', 'ebony'); P.part('tail', 'ebony'); P.part('bridge', 'maple');
       // ---- the strings: to the nut, or to where a finger holds one down
       const down = f => heldAt(s, f), at = 1 - Math.pow(2, -stop / 12);
       for (let i = 0; i < 4; ++i) {
@@ -122,13 +132,12 @@ S88TableLook('cello', {
       })); // (the hand is behind the neck, and where the body begins, over it)
       { const q = [4.6 - wide_, (k.n - 1.5) * 1.9, -3.3], H = [y[0] + q[0] * Math.cos(round) - q[2] * Math.sin(round), y[1] + q[1], y[2] + q[0] * Math.sin(round) + q[2] * Math.cos(round)], A = POST, E = elbow(A, H, [0.9, 0.1, 0.1], REACH);
         beam(P, 'arm', 'springSteel', null, A, E, undefined, 0.7); beam(P, 'arm', 'springSteel', null, E, H, undefined, 0.7); for (const j of [A, E, H]) P.part('joint', 'rubber', 'black', { x: j[0], y: j[1], z: j[2], size: 0.75 }); }
-      if (told && t.told[12]) holes(P, t.told[12], S88Tabletop.kind('cello').bodies[0].slice(1).map(([, x, y, z, ...q]) => [x, y, z, ...q]), topAt, (x, y) => { const f = (y - LOW) / TALL; return BACK - arch(f, x / (wide(f) || 1)); }, y => wide(Math.max(0, Math.min(1, (y - LOW) / TALL))));
-      for (let i = 0; i < 3; ++i) { const c = Math.floor(split / 256 ** i) % 256, h = c % 128; if (!h) continue; const right = c > 127 ? 1 : -1, yy = Math.max(LOW + 7, Math.min(LOW + TALL - 13, h - 5)), x = right * wide((yy + 6 - LOW) / TALL) * 0.34; P.part('crack', 'flat', 'black', { x, y: yy, z: topAt(x, yy + 6) + 0.12 }); }
+      for (let i = 0; i < 3; ++i) { const c = Math.floor(split / 256 ** i) % 256, h = c % 128; if (!h) continue; const right = c > 127 ? 1 : -1, yy = Math.max(LOW + 7, Math.min(LOW + TALL - 13, h - 5)), x = right * wide((yy + 6 - LOW) / TALL) * 0.34; if (frontAt(x, yy + 5)) P.part('crack', 'flat', 'black', { x, y: yy, z: topAt(x, yy + 6) + 0.12 }); }
       { const how = t.at('MUTE') > 50 ? { y: BRIDGE + 0.1, z: FRONT + HIGH + 0.65 } : { y: BRIDGE - 5.5, z: FRONT + 9.1 }; P.part('mute', 'rubber', 'black', how); P.part('tab', 'rubber', 'blue', how); }
       // ---- what hands have done to it
       let sand = 0; for (const [what, much, where] of t.lies) {
         if (what === 'pencil') { const p = lies(where / 100); const how = { x: 0, y: p[1], z: p[2] + 0.35, tip: 0.05, size: [1, 0.6 + much / 30, 0.6 + much / 30] }; P.part('pencil', 'lacquer', [0.62, 0.36, 0.05], how); P.part('band', 'rubber', 'blue', { ...how, x: 4.2, tip: 0.05 - PI / 2, size: [0.6 + much / 30, 1, 0.6 + much / 30] }); }
-        else if (what === 'cut') { const p = front(where / 100), w = Math.min(much, 2 * wide(1 - where / 100)); for (let i = 0; i < 9; ++i) { const x = (i - 4) / 9 * w, u = 1 - where / 100; P.part('slit', 'flat', 'black', { x, y: p[1], z: FRONT + arch(u, x / (wide(u) || 1)) + 0.1, size: [w / 9 + 0.1, 1, 1] }); } P.part('wedge', 'wood', 'blue', { y: p[1], z: p[2] + 0.9 }); }
+        else if (what === 'cut') { const p = front(where / 100), w = Math.min(much, 2 * wide(1 - where / 100)); for (let i = 0; i < 9; ++i) { const x = (i - 4) / 9 * w, u = 1 - where / 100; if (!frontAt(x, p[1])) continue; P.part('slit', 'flat', 'black', { x, y: p[1], z: FRONT + arch(u, x / (wide(u) || 1)) + 0.1, size: [w / 9 + 0.1, 1, 1] }); } P.part('wedge', 'wood', 'blue', { y: p[1], z: p[2] + 0.9 }); }
         else sand += much;
       }
       if (sand) { const h = Math.min(25, sand), y0 = LOW + 5; P.part('port', 'glass', [0.85, 0.92, 0.95], { x: 14.6, y: y0 + 13, z: FRONT + 1.4 }); P.part('sandy', 'felt', [0.62, 0.47, 0.25], { x: 14.6, y: y0 + h / 2, z: FRONT + 1.3, size: [1, h, 1] }); P.in({ x: 8, y: BRIDGE + 5, z: FRONT + 1.6, roll: 0.5 }, () => { P.part('funnel', 'brass'); P.part('rim', 'rubber', 'blue'); }); }

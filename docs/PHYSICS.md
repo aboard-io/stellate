@@ -72,11 +72,36 @@ the engine's touches drive our own models.
   a piano that is broken and things thrown, and counts both. With `SAN=thread` in front and `threads` behind, the page looks on while it plays.
 - **8.6 MB, and only where something goes about.** `Bodies::make()` takes it off the audio thread, for a thing whose `Kind::goes` says so (`tools/table-things.mjs` finds that out),
   for something thrown, or for something broken. Where nothing goes about, `put()` says -1 and a Table takes some 2 MB. The song's allowance counts it.
-- **So much and no more.** 96 bodies, 2048 shapes, 1024 contacts. What does not fit is not put there: `put()`, `ball()` and `drops()` say -1, and every call takes a -1 and does
-  nothing. The worst heap that fits uses 3.6 of the 4 MB. A number that is none is turned away, and a body that got one all the same is taken off the table.
-- **A jump** in a song that is being listened to does 12 times as much as the song in each block, and the Table is silent until it is there: a sixth of a second for a jump of two seconds
-  that has not been played yet. An export does all of it at once. Both come to the same place, to the bit (`Engine::live`).
+- **So much and no more, for the whole table.** 96 bodies, 40 loose pieces and 128 loose shards, whether they broke now or came with the song. What does not fit is not put there: `put()`,
+  `ball()` and `drops()` say -1, and every call takes a -1 and does nothing. **A thing whose pieces do not fit stays whole**: it loses nothing that is not somewhere else afterwards.
+  A song with more shards of a thing than there may be begins with that thing whole.
+- **Its memory has a last stretch** that only a step may use, so a step always ends. When the rest is full nothing new is put there and nothing breaks; when things have been taken away it goes on.
+- **A song from a stranger** may say anything. Places, speeds and dials are kept within what the room can hold, a list has at most 32768 points, and a number that is none is turned away.
+- **When it comes to be late**, or has been empty for a while, the engine begins at that moment. It never goes through the time in which there was nothing.
+- **The allowance is asked first.** The engine for the bodies is counted by itself: for a table that has none yet, a throw does nothing where there is no room for it, and an insert is not
+  made until it fits.
+- **What the page throws** is handed over through four places, each written whole and then taken. The lines of air that things hear each other by are made once and never given back while it plays.
+- **What the page reads** of what a table will strike (`tabletopHits`) is reckoned in the worker for such things (`ui/compute.js`) and never on the thread that sounds.
 - **What the page reads** of breaking and wear is a page the audio thread has written whole (`Page` in `Tabletop.cpp`), and not the living bodies.
+
+## The same from anywhere, and what is not
+
+Everything that moves is written down at places in the round (`Place` in `Tabletop.cpp`: the bodies, the microphones, what lies on the strings, what leans, which throws have been). A jump goes to the
+nearest such place and from there step by step to where the song is. In that way:
+
+| | |
+| --- | --- |
+| Where everything is, what is broken and what flies | equal to the bit: after a jump, a loop, an undo, in an export, and in blocks of any size |
+| A throw of the song's (`flings`) | leaves once, at its own sample, whatever step or block that is in. One that is put in or taken out while it plays: as if it had always been so |
+| The sound in blocks of 1, 64, 128 and 1000 samples | equal to the bit |
+| The sound after a jump | **not equal at first.** What was still ringing from before is not there: strings, skins and boards begin silent. As the old tails die the two come together: four bars on, a brick is 100 dB under itself another one |
+| An export | equal to playback from the same start, but for the beginning: an export sounds from its first sample, and a table that is being listened to is silent until it has gone where the song is |
+
+To replay the sound as well would cost as much as playing it: a piano with its strings awake takes a third of a core, so ten seconds of it would be three seconds of silence, or a block that comes far too
+late. So nothing is replayed in the audio callback. Who wants the tails has to start the export before them.
+
+A table that is being listened to does from 12 to 60 times as much as the song in each block, less the more there is on it, until it is there: some 30 ms for a jump of two seconds with little on it, and a
+sixth of a second with much. An export does all of it at once (`Engine::live`).
 
 ## The ground: what to build against
 
@@ -149,8 +174,11 @@ One number in it was set by ear and not by a book: `LOUD` in `Rings.h`, how loud
 **The impulse that sounds is the one the engine solved**, and so is the one that breaks (`Strike::push`, and `Blow::push` for an instrument). A body weighs what it weighs whoever
 holds it, so a plank that is screwed down does not ring louder than a loose one. A form that is glued of parts rings as one plate, all that is still together of it.
 
+**A blow has one energy.** What two things do not part with again, by the spring of both (`bounce`: the same number for a ball, a board and a machine's head), is all that there is for
+breaking either of them, whoever asks first. A thing that breaks another cannot also break itself with the same joules.
+
 One number is put right after the engine: a lone ball that bounces off something fixed gets the place and speed it would have if the blow had come at its own moment and not at the end of
-a step. Without that its fourth bounce is 2.5 ms late, with it 0.1.
+a step. Without that its fourth bounce is 2.5 ms late, with it 0.1. That is only along the way it was thrown back: off a wall it gets no push upwards.
 
 **A knock** moves the table where it lands, as a piece of oak of 15 kg (`Bodies::BOARD`), and what lies loose near it hops as fast as that goes. What hops comes down lighter than what threw it up.
 
@@ -178,7 +206,8 @@ That is movement alone. What a thing thrown into an open grand costs is the stri
 [`table/Bonds.h`](../src/stellate88/table/Bonds.h) reckons it, and [the grand](../ui/table/things/piano/thing.spl) is the example. A form of several parts is one body as long as it holds, which is
 cheap and still. Where two parts touch there is a bond, with the area of the touch and the strength the material has there, along the grain or across it. A form hangs from its holds: screws, a plate,
 hinges. A blow on one part has to be carried through the bonds to the holds, so that all the parts would move as one; what each bears is worked out from that. A bond gives when it bears more than it
-stands, and only while there is energy left in the blow to tear it. What no longer hangs on anything is a body: it falls, rings by its own size and stuff, and hits others. A light blow leaves a bond tired,
+stands, and only while there is energy left in the blow to tear it. What a bond bears by bending is reckoned about the axis it bends about, with its own depth that
+way: a board gives sooner flat than on its edge. When a bond gives, the rest is worked out again, up to sixteen times for one blow. What no longer hangs on anything is a body: it falls, rings by its own size and stuff, and hits others. A light blow leaves a bond tired,
 and the tenth may do what the first did not.
 
 | In `thing.spl` | Says |
@@ -199,7 +228,8 @@ and the tenth may do what the first did not.
 | `cracks(…)` | a blow that did not come by a body. Of a body's blows the engine sees to it itself |
 | `stood(w, slot)`, `hangs(slot)` | how the thing stands or hangs now |
 
-In a look, `piece(P, b)` draws what came off, and `b.boards` are its parts.
+In a look, `piece(P, b)` draws what came off, and `b.boards` are its parts. A box that opens is drawn board by board (`K.planks` in `ui/table/stand.js`): those that are off are not there, and one sees the
+inside of the others in bare wood, with bars, blocks and linings, and the torn edges.
 
 **It is kept with the song.** `broken` in a thing is a list of pieces: which parts, which bonds have gone, and where each lies if it is loose. A round begins with that and only its own blows change it, so a loop, a
 jump and an export agree. `tabletop.scars` keeps what is broken now, `tabletop.mend` makes it new.
@@ -221,6 +251,7 @@ the neck or the bridge is carried to where that is glued to the box. A brick at 
 What it does not do:
 
 - **The cuts are made beforehand.** A board breaks at one of its cuts or not at all, and never into splinters.
+- **A cello whose front is gone still has its bridge and its strings** where they were, and goes on sounding, much thinner. In truth the bridge would fall in and the strings go slack.
 - **A blow, not a load.** What rests on a board does not break it by its weight, however heavy.
 - **Weights on hinges are guesses.** 1500 N for a hinge and 5000 N with 600 N m for a leg's plate are estimates from screws in wood. Nobody has torn one off to see.
 - **How strong a cello and a guitar are is a guess**, and so are the holds of their necks. The two numbers above were set so that a brick breaks them and a coin does not.
@@ -230,7 +261,7 @@ What it does not do:
 ## Six blows to hear
 
 `S88_ENGINE_DIR=build/mine node tests/table/six-blows.mjs DIR` writes six wave files: a brick on a post, an axe on a piano's lid, a grand that falls, sticks on a snare, a boot on a bass drum and a pane that
-breaks. With `--blind` they are called 1 to 6 in an order by chance, and `key.txt` says which is which.
+breaks. With `--air` two stretches of "Air, with bricks" as well, 60 to 78 and 105 to 125 s. With `--blind` they are called 1 to 6 in an order by chance, and `key.txt` says which is which.
 
 ## Not gone over yet
 

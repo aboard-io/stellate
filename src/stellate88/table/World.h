@@ -106,12 +106,13 @@ struct Air {
     }
     // 30 cm off it is as loud as by a string. A microphone comes no nearer; an ear does, down to the size of what sounds
     static float level(float cm, float size = 30) { return 30 / std::max(size, cm); }
-    float sample(uint32_t next, float delay_) const {
-        const uint32_t back = uint32_t(delay_), mask = uint32_t(line.size() - 1);
-        if (back == 0 || back > valid) return 0;
+    // (x: so many samples after `next`, up to where it is written. The delay is not made shorter by them: it would be another number in the last digit wherever a run of samples begins)
+    float sample(uint32_t next, float delay_, uint32_t x = 0) const {
+        const uint32_t back = uint32_t(delay_), mask = uint32_t(line.size() - 1), has = std::min(mask, valid + x);
+        if (back <= x || back > has) return 0;
         const float f = delay_ - float(back);
-        return line[(next - back) & mask] * (1 - f)
-            + (back < valid ? line[(next - back - 1) & mask] * f : 0);
+        return line[(next + x - back) & mask] * (1 - f)
+            + (back < has ? line[(next + x - back - 1) & mask] * f : 0);
     }
 };
 
@@ -311,7 +312,7 @@ public:
                 e.far += std::clamp((far - e.far) * 0.002f, -0.05f, 0.05f);
                 e.gain += (gain - e.gain) * 0.002f;
                 e.clear += (clear - e.clear) * 0.002f;
-                const float v = a.sample(next + uint32_t(x), e.far); // (to the last digit the same, wherever this run of samples begins)
+                const float v = a.sample(next, e.far, uint32_t(x));
                 e.low += corner * (v - e.low);
                 out[x] += e.gain * (e.low + e.clear * (v - e.low));
             }
