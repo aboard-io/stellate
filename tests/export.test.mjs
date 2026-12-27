@@ -16,7 +16,7 @@ const X = globalThis.S88Export, built = process.env.ENGINE, factory = require(bu
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 const buf = f => { const b = read(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-const roms = { wasm: built ? new Uint8Array(readFileSync(join(built, 's88engine.wasm'))).buffer : buf('s88engine.wasm'), lib: { json: read('samples.json').toString(), buf: buf('samples.wav') }, tables: { json: read('tables.json').toString(), buf: buf('tables.wav') },
+const roms = { program: built ? new Uint8Array(readFileSync(join(built, 's88engine.wasm'))).buffer : buf('s88engine.wasm'), lib: { json: read('samples.json').toString(), buf: buf('samples.wav') }, tables: { json: read('tables.json').toString(), buf: buf('tables.wav') },
   cards: readdirSync(ui('cards')).filter(f => /^(vox-ml|singer|player-|ddsp-).*\.bin$/.test(f)).map(f => ({ name: f.slice(0, -4), buf: buf('cards/' + f) })) };
 const joined = async f => new Uint8Array(await new Blob(f.parts).arrayBuffer());
 const dB = x => 20 * Math.log10(Math.max(1e-12, x));

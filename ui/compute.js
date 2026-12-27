@@ -2,7 +2,7 @@
 // playing it: a second and more). Run in the AudioWorklet they stopped the sound (Paul: "I play and playhead moves
 // but no sound and it takes three seconds to start"). This engine has the ROMs (fetched here: the browser has them
 // cached) but not a song's recorded samples or audio clips: web-backend.js sends it only what it can answer alike.
-//   main -> worker: {type: 'init', rate}  {type: 'call', id, cmd, args}
+//   main -> worker: {type: 'init', rate, program}: the page's, compiled, if it has it  {type: 'call', id, cmd, args}
 //   worker -> main: {type: 'ready'}  {type: 'error', message}  {type: 'result', id, json}
 'use strict';
 try { importScripts('faults.js'); } catch { /* it works without it */ }
@@ -33,8 +33,7 @@ self.onmessage = async e => {
   const d = e.data || {};
   if (d.type === 'init') {
     ready = (async () => {
-      const wasm = await get('s88engine.wasm?v=108').then(r => r.arrayBuffer());
-      m = await self.S88Engine({ wasmBinary: wasm, print() {}, printErr() {} });
+      m = await self.S88Engine.of(d.program || await get('s88engine.wasm?v=108').then(r => r.arrayBuffer()), { print() {}, printErr() {} });
       m._s88_init(d.rate || 48000, 128);
       pieces = self.S88Engine.pieces(m);
     })();

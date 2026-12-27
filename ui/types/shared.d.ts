@@ -242,4 +242,4 @@ interface EnginePieces {
   open(files: { lib?: object; tables?: object; cards?: object[] }): PieceReader;
   run<T>(read: PieceReader, give: () => T): T;
 }
-declare var S88Engine: { (o: { wasmBinary: ArrayBuffer; print(): void; printErr(): void }): Promise<S88EngineModule>; pieces(m: S88EngineModule): EnginePieces };
+declare var S88Engine: { (o: { wasmBinary: ArrayBuffer; print(): void; printErr(): void }): Promise<S88EngineModule>; of(program: WebAssembly.Module | ArrayBuffer, o: { print(): void; printErr(): void }): Promise<S88EngineModule>; pieces(m: S88EngineModule): EnginePieces };

@@ -161,9 +161,9 @@ function noteFiles(job, evs = [], rate = 48000) {
 // ======================================================================= the engine
 /** a file of sounds: its list, and its bytes or a Blob of them (at, bytes: where the data in it is, if that is known)
  * @typedef {{json?:string, buf?:ArrayBuffer, blob?:Blob, at?:number, bytes?:number}} RomFile */
-/** @param {any} factory s88engine.js's @param {{wasm:ArrayBuffer, lib?:RomFile, tables?:RomFile, cards?:(RomFile & {name:string})[]}} roms @param {number} rate */
+/** @param {any} factory s88engine.js's @param {{program:WebAssembly.Module | ArrayBuffer, lib?:RomFile, tables?:RomFile, cards?:(RomFile & {name:string})[]}} roms @param {number} rate */
 async function openEngine(factory, roms, rate) {
-  const m = await factory({ wasmBinary: roms.wasm, print() {}, printErr() {} });
+  const m = await factory.of(roms.program, { print() {}, printErr() {} });
   const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask?.(n) ? m._malloc(n) : 0); if (!p) throw new Error('no memory for the song'); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, BLOCK);
   const P = factory.pieces(m), read = P.open(roms); // (the files stay with whoever has them: the engine takes what the song reads)
