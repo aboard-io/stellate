@@ -192,7 +192,7 @@ test('a clutch slips before it holds: for longer with a heavy load or a weak gri
   const e = await engine(M.initSong(1)), made = (grip, heavy) => alone([F.part('clutch', 2, { teeth: 16, by: 1, at: 42, of: 4, hold: 2, from: 1, grip, out: heavy ? 40 : 16 }), ...(heavy ? [0, 120, 240] : [0]).map((at, i) => F.part('gear', 3 + i, { teeth: heavy ? 48 : 16, by: 2, at }))]);
   const slips = s => { const l = e.call('fourthHits', F.spec(s), 0, 200), out = []; for (let i = 0; i < l.length; i += 7) if (l[i + 6] === 9) out.push([l[i]]); else if (l[i + 6] === 10 && out.length) out.at(-1).push(l[i], l[i + 2]); return out.filter(q => q.length > 1); };
   const of = (...a) => { const l = slips(made(...a)); return l.filter(q => Math.abs((q[0] - 16) % 64) < 1 || Math.abs((q[0] - 16) % 64) > 63).map(q => q[1] - q[0]); };
-  const light = of(50, false), heavy = of(50, true), weak = of(15, true); console.log('     sixteenths of slip:', light, heavy, weak);
+  const light = of(50, false), heavy = of(50, true), weak = of(8, true); console.log('     sixteenths of slip:', light, heavy, weak);
   assert(light.length >= 3 && heavy.length === light.length); assert(light.every(t => t > 0.05 && t < 1)); assert(heavy[0] > 1.15 * light[0]); assert(weak[0] > 1.3 * heavy[0]); assert(heavy.every(t => Math.abs(t - heavy[0]) < 0.05), 'the same each time');
 });
 

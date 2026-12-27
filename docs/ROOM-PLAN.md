@@ -63,6 +63,17 @@ Owns `ui/table/things/synth/`, `ui/room/synth*.js`, `src/stellate88/table/Synth.
 - **Presets are scripts**, `ui/spl/room/KIND/NAME.spl`, made of commands and nothing else. A hundred to begin with, in folders: First steps, Bands,
   Clockwork, Tape loops, Film and glass, Synth rooms, Quiet rooms, Disasters, How it works. Each is about one idea that can be said in a sentence, sounds within a
   bar, has a camera that shows it best, and says what to touch first. Not a hundred shuffles of the same ten.
+- **Two films wait for this**: Switchyard and Lunar Relay as rooms (`ui/spl/room/film-and-glass/`), with tape decks, a camera and a television. As songs they are done
+  (`ui/spl/films/`, `docs/video-studies/WORKSHOP.md`), so sound and scenes can be checked against something. They are not built. They need:
+  - **Three tape machines at once**, each with its own loop, speed (a half to double), direction, level and moment to start. `song.tapeTable` is one tape: either it becomes several, or a small deck is a thing that plays
+    a recording of the song, which is enough here. In time with the song: Switchyard's third deck comes in three sixteenths late in cue 3.
+  - **A recording put on a deck by a command**, printed from a track by the script (`track.bounceInPlace`), and changed at each cue: five cues of four bars, fifteen loops in all. A deck must be told "at bar 9, this loop, backwards, at this speed", as clips on a track are now.
+  - **Memory**: eight loops are about 17 MB in 32 bits, half in 16. The engine does not grow for recordings today.
+  - **An echo** between the decks and the room: the gap between a record head and a play head, 186 ms and 465 ms, fed back.
+  - **A television** that shows a scene of the song's film, by its name or number, also one that stands after the end of the song (the strips do). It holds each frame: 8 and 6.4 a second.
+  - **A camera** that goes from one deck to the next at the cues and ends on the television, its moves in bars, as clips on the video track or lanes. Its picture is the film that is exported, title and end card over it.
+  - **Two strips in glass**: the contact print of two pictures is two panes in one light, so coloured glass can do it for real. If it cannot, the television shows the finished print.
+  - **Damage in one place**: the faults on the beat should come from what stands at the tape (a hammer, a magnet), heard and seen together. That is the reason to have these two in the Room at all.
 - **The testing strategy**, below. Owns `tests/room/`, `tools/room-proof.mjs`, `ui/spl/room/`.
 
 ## Settled after a reading of the plan (this goes before what stands above)

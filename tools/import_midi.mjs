@@ -1,4 +1,4 @@
-// Printed scores as editable songs: a Standard MIDI File (or MusicXML, plain or .mxl, or LilyPond) and its entry in
+// Printed scores as editable songs: a Standard MIDI File (or MusicXML, plain or .mxl, LilyPond, or Humdrum **kern) and its entry in
 // tools/repertoire.json in, ui/spl/scores/ID.spl out (written by ui/os/doc/song-spl.js), with ui/spl/scores/index.json
 // and the event counts tests/scores.test.mjs checks.
 //   node tools/import_midi.mjs --fetch [ID ...]    fetch the sources that build/repertoire-src/files does not have yet
@@ -6,7 +6,7 @@
 //   node tools/import_midi.mjs --chords [ID ...]   read the chords from the scripts themselves, including the printed editions
 //   node tools/import_midi.mjs --sounds [ID ...]   give the scripts the sounds and levels in the list, from what is written; needs no source
 //   node tools/import_midi.mjs --marks DIR     read the loudness marks of the LilyPond sources in DIR (ID.ly, or a folder ID) into tools/repertoire-dynamics.json
-//   node tools/import_midi.mjs --marks . [ID ...]   the same for the scores whose source is LilyPond, from that source
+//   node tools/import_midi.mjs --marks . [ID ...]   the same for the scores whose source is LilyPond or **kern, from that source
 //   node tools/import_midi.mjs --notes [ID ...]     read the notes, their joins, the tempo and the marks again; the sounds, the sends and the mix stay as they are
 //   node tools/import_midi.mjs --inspect FILE      what a source file holds: parts, notes, meters, tempos, repeats
 // An entry's own choices, all optional but `parts` and `bpm`:
@@ -27,6 +27,8 @@
 //   movement  MusicXML only: which movement of the file, from 1
 //   norepeat  MusicXML and LilyPond: true leaves the repeats out
 //   score     LilyPond only: which \score of the file, from 0. Without it, the first that is meant to be played
+//   tempos    [[t, bpm]]: the tempo changes a **kern or MusicXML source gives in words only, at quarter notes of the source
+//   mend      [[t, was, is]]: misprints of the source put right, a note at a quarter note of it (`is` null: the note goes); say so in `note`
 //   with      LilyPond only: the files beside it that it includes and that have notes
 //   beginner  the folder for beginners it is in, not its composer's: Folk songs, Nursery rhymes, Christmas carols or Easy pieces
 //   words     LilyPond only: { voice, text, beams, timed, once }: which voice sings, the names of its words in the file ("A+B" one
@@ -39,6 +41,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { parse, whole } from './lily_dynamics.mjs';
 import { notesOf, scoresOf, wordsOf } from './lily_notes.mjs';
+import { readKern } from './kern.mjs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -145,6 +148,7 @@ function readPrint(text, e) {
   const sc = MusicXml.read(text, e.id, { movement: e.movement, norepeat: e.norepeat, printed: true, quarter: e.bpm ? 60 / e.bpm : undefined, above: +e.year < 1800 });
   return { ...sc, printed: true, expressive: sc.parts.some(p => p.marks) };
 }
+const isKern = e => /\.krn$/.test(e.file || '');
 const isLily = e => /\.i?ly$/.test(e.member || e.file || '');
 /** a LilyPond source as one text, with the files beside it in its zip that it includes */
 function lilyText(file, e) {
@@ -159,7 +163,12 @@ export function readLily(text, e) {
   return { ...sc, end: Math.max(...sc.parts.flatMap(p => p.notes.map(x => x.t + x.d))), pickup: undefined, order: undefined };
 }
 export function readScore(file, e = {}) {
+  if (e.tempos && !e.plain) { const sc = readScore(file, { ...e, tempos: null }); return { ...sc, tempos: e.tempos.map(([t, bpm]) => ({ t, bpm })) }; }
+  if (e.mend) { const sc = readScore(file, { ...e, mend: null }), of = (x, [t, was]) => x.n === was && Math.abs(x.t - t) < 0.02;
+    for (const m of e.mend) if (!sc.parts.some(p => p.notes.some(x => of(x, m)))) throw new Error('mend: no ' + m[1] + ' at ' + m[0]);
+    return { ...sc, parts: sc.parts.map(p => ({ ...p, notes: p.notes.flatMap(x => { const m = e.mend.find(m => of(x, m)); return !m ? [x] : m[2] == null ? [] : [{ ...x, n: m[2] }]; }) })) }; }
   if (isLily(e)) return readLily(lilyText(file, e), e);
+  if (isKern(e)) return readKern(fs.readFileSync(file, 'utf8'), { plain: e.plain, quarter: e.bpm ? 60 / e.bpm : undefined, above: +e.year < 1800 });
   let buf = fs.readFileSync(file); if (buf[0] === 0x50 && buf[1] === 0x4B) buf = unzipFile(buf, e.member);
   return buf.toString('latin1', 0, 4) === 'MThd' ? readMidi(buf) : readPrint(buf.toString('utf8'), e);
 }
@@ -342,7 +351,7 @@ export function toSong(e, source, patches) {
 }
 
 // ===================================================================== the command line
-const extOf = e => /\.zip$/.test(e.file) ? '.zip' : /\.ly$/.test(e.file) ? '.ly' : /\.mxl$/.test(e.file) ? '.mxl' : /\.(musicxml|xml)$/.test(e.file) ? '.xml' : '.mid';
+const extOf = e => /\.zip$/.test(e.file) ? '.zip' : /\.i?ly$/.test(e.file) ? '.ly' : /\.krn$/.test(e.file) ? '.krn' : /\.mxl$/.test(e.file) ? '.mxl' : /\.(musicxml|xml)$/.test(e.file) ? '.xml' : '.mid';
 const clock = s => Math.floor(Math.round(s) / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
 const eventsNow = (M, song, made) => ({ notes: made.events.reduce((a, t) => a + t.length, 0), doubled: made.doubled, bars: made.bars, steps: song.sections.reduce((a, s) => a + s.bars, 0) * 16,
   seconds: Math.round(secondsOf(M, song) * 10) / 10, onsets: hashOf(made.events), strokes: strokesOf(song) });
@@ -382,6 +391,7 @@ async function main() {
   if (argv.includes('--marks')) {
     const { align } = await import('./lily_dynamics.mjs'), dir = ids[0], out = {}; if (!dir) throw new Error('--marks wants the folder of .ly files');
     const agree = (e, texts) => { const { fit, marks } = align(texts, readScore(path.join(SRC, e.id + extOf(e)), { ...e, plain: true }), e); out[e.id] = { fit: Math.round(fit * 1000) / 1000, marks: marks || [] }; console.log(e.id.padEnd(30), fit.toFixed(3), marks ? marks.length + ' marks' : 'does not agree'); };
+    if (dir === '.') for (const e of all) if (isKern(e) && (ids.length < 2 || ids.includes(e.id))) out[e.id] = { fit: 1, marks: readKern(fs.readFileSync(path.join(SRC, e.id + '.krn'), 'utf8'), { plain: true }).marks.map(([t, x, p]) => [r3(t), x, p]) };
     if (dir === '.') for (const e of all) if (isLily(e) && (ids.length < 2 || ids.includes(e.id))) agree(e, [lilyText(path.join(SRC, e.id + extOf(e)), e)]);
     for (const e of all) {
       if (dir === '.') break;

@@ -13,7 +13,7 @@ module.exports = (H, assert) => {
         for (const q of now().parts) { assert.equal(F.inWay(now(), q.id), '', p.id + ' ' + q.id); assert(rate(q.id), p.id + ': ' + q.id + ' is driven'); }
         assert(Number.isFinite(F.bars(now()))); assert(now().parts.filter(q => q.kind === 'box').length < 2);
       }
-      const used = new Set(F.START.flatMap(p => F.start(p.id).parts.map(q => q.kind))); assert.deepEqual(F.KINDS.filter(k => !used.has(k)), ['cross'], 'the others are each in a start');
+      const used = new Set(F.START.flatMap(p => F.start(p.id).parts.map(q => q.kind))); assert.deepEqual(F.KINDS.filter(k => !used.has(k)), [], 'each kind is in a start');
     },
     'fourth: the box is written as a pattern is; it says when it is changed, and goes back'() {
       run('use', { value: 'tune' }); const box = of('box'), was = box.notes; assert(!F.changed(box)); assert(no('back'));

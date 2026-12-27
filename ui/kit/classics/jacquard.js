@@ -1,5 +1,5 @@
-// JACQUARD's panel (ui/kit/drum-bench.js): the beat is a card with holes in it, on a lamp, and there is no other picture of it. A hole
-// is a hit, as large as a finger, and the card can be done to as a card can: turned over, turned round, moved along, or laid on another, when only
+// JACQUARD's panel (ui/kit/drum-bench.js): the beat is a dark card with holes in it, and behind it a strip of light that goes along with the steps
+// (ui/kit/display-boards.js): what it stands behind is what sounds. There is no other picture of it. A hole is a hit, as large as a finger, and the card can be done to as a card can: turned over, turned round, moved along, or laid on another, when only
 // what is through both is through. After the first machine one could write one's own rhythms on, of 1972 (docs/CLONES.md).
 (function (root) {
 'use strict';
@@ -8,7 +8,7 @@ const now = c => D().pattern(c.place).pat, asHits = (c, f) => { const p = now(c)
 const other = pad => ORDER[ROWS - 1 - ORDER.indexOf(pad)];
 /** the card that would lie under this one: the next of the book after the last taken */
 const laid = c => { const i = c.beat(), l = c.beats; if (i >= 0) c.state.under = i; return l[((c.state.under ?? -1) + 1) % l.length]; };
-root.S88DrumBench.make('jacquard', { face: 'plain', case: '#2f4a52', finish: 'satin', ink: '#efe6cf', level: '#e2622e', knob: '#ece2c8', point: '#24383e', on: '#ffb648', keys: '#ece2c8', order: ORDER, model: 'tall',
+root.S88DrumBench.make('jacquard', { face: 'plain', case: '#2f4a52', finish: 'satin', ink: '#efe6cf', level: '#e2622e', knob: '#ece2c8', point: '#24383e', on: '#ffb648', keys: '#ece2c8', order: ORDER, model: 'tall', made: true, light: { kind: 'card', house: 'window' },
   card: [['over', 'FLIP', 'Turn the card over: the bar runs backwards, and step one stays', c => c.put(asHits(c, (n, len) => [n.n, (len - n.s) % len]))], ['round', 'TURN', 'Turn the card round: the lowest row is the highest', c => c.put(asHits(c, n => (n.n < ROWS ? [other(n.n), n.s] : null)))],
     ['along', 'SHIFT', 'Move the card one hole along', c => c.put(asHits(c, (n, len) => [n.n, (n.s + 1) % len]))], ['lay', 'STACK', 'Lay it on the next card of the book: only what is through both is through', c => { const u = root.S88DrumBeats.read(c.machine, laid(c)), has = new Set(u.hits.map(([k, s]) => k + ' ' + s)); c.state.under = ((c.state.under ?? -1) + 1) % c.beats.length; c.put(asHits(c, n => (has.has(n.n + ' ' + n.s % u.len) ? [n.n, n.s] : null))); }]] });
 })(typeof window !== 'undefined' ? window : globalThis);
