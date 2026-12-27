@@ -1,0 +1,38 @@
+{
+  "id": "table/saxophone",
+  "sentence": "An alto saxophone with a glass bow, blown by a bellows and played by ten rubber fingers.",
+  "chain": {
+    "makes": "One reed that shuts and opens on a slot",
+    "shapes": "A cone of brass, as long as the fingers leave it",
+    "stands": "On a stand, its bell up and forward, open to whatever falls or sounds into it"
+  },
+  "near": { "at": [-2, 73, 0], "wide": 58, "high": 76, "from": 6, "down": 6, "phone": { "at": [-1, 72, 0], "wide": 50 } },
+  "sounds": { "at": [14.6, 66, 0], "r": 6.1, "way": [0.35, 0.94, 0], "wide": 60 },
+  "play": {
+    "how": "Play low and softly, and then lean on it. Hold a note and add Growl. Pour water in the bell, and only the lowest notes gurgle.",
+    "range": [49, 81],
+    "riff": [[0, 61, 3], [3, 64, 1], [4, 66, 4], [8, 68, 2], [10, 66, 2], [12, 61, 4]]
+  },
+  "question": "Which notes drown when the bow is full, and why not the others?",
+  "defines": [
+    { "what": "It is a cone", "listen": "Every partial is there, the even ones too. A clarinet has mostly the odd.",
+      "remove": { "set": "PARTS", "to": 100 }, "then": "Only the mouthpiece squeaks.",
+      "measure": { "of": "loudness under 300 Hz", "goes": "down" } },
+    { "what": "It is blown", "listen": "The harder, the brighter. Soft and low it is nearly round.",
+      "remove": { "set": "BREATH", "to": 0 }, "then": "The pads tap, and the tube answers what is near.",
+      "measure": { "of": "loudness", "goes": "down" } },
+    { "what": "A single reed", "listen": "It beats on its slot, and that is the edge on the note.",
+      "remove": { "set": "REED", "to": 100 }, "then": "A hard one hardly beats: round and dark.",
+      "measure": { "of": "brightness", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Growling", "why": "He sings another note into it. The reed cannot do two things, so it does their sum and difference." },
+    { "name": "Left out in the rain", "why": "The water stays in the bow. Only the lowest notes go through it." }
+  ],
+  "relatives": [
+    { "id": "table/clarinet", "why": "The same reed on a pipe that is as wide at the end as at the start." },
+    { "id": "table/snare", "why": "Its wires answer whatever is played near them." }
+  ],
+  "history": "It was made in the 1840s for bands that march, to be as loud as brass and as quick as wood.",
+  "care": "Pull a cloth through it when you are done, and leave the lid of the case open."
+}

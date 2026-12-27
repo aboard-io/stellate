@@ -420,6 +420,19 @@ struct quills {
         { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
     };
 };
+struct saxophone {
+    enum { BREATH, LIPS, REED, GROWL, PARTS, WATER, HEARS, LOUD };
+    static constexpr Dial LIST[] = {
+        { "BREATH", LINEAR, 0.f, 100.f, 80.f },
+        { "LIPS", LINEAR, 0.f, 100.f, 32.f },
+        { "REED", LINEAR, 0.f, 100.f, 50.f },
+        { "GROWL", LINEAR, 0.f, 100.f, 0.f },
+        { "PARTS", CHOICE, 0.f, 3.f, 0.f },
+        { "WATER", LINEAR, 0.f, 34.f, 0.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 50.f },
+        { "LOUD", EXP, 0.4f, 6.4f, 50.f },
+    };
+};
 struct singwheel {
     enum { COUNT, LEATHER, PRESS, SINGS, DEGREE, OCTAVE, APART, RING, LEVEL, TOUCHES };
     static constexpr Dial LIST[] = {

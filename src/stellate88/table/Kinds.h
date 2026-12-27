@@ -30,6 +30,7 @@
 #include "PreparedPiano.h"
 #include "Pipes.h"
 #include "Quills.h"
+#include "Saxophone.h"
 #include "Singwheel.h"
 #include "Snare.h"
 #include "Springdrum.h"
@@ -345,6 +346,19 @@ inline const Solid quills_parts[] = {
     { Solid::CYLINDER, 28.6f, 0.f, 25.f, 2.6f, 3.4f },
     { Solid::CYLINDER, -31.5f, 0.f, 0.f, 4.4f, 20.f },
 };
+inline const Solid saxophone_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 50.f, 28.f, 1.8f },
+    { Solid::CYLINDER, 5.2f, -5.f, 1.8f, 1.4f, 30.f },
+    { Solid::CYLINDER, -8.4f, 5.6f, 1.8f, 1.4f, 88.f },
+    { Solid::CYLINDER, -23.5f, -6.f, 1.8f, 1.f, 108.f },
+    { Solid::CYLINDER, 22.f, -7.f, 1.8f, 1.f, 82.f },
+    { Solid::BOX, 5.2f, 0.f, 34.f, 15.f, 6.f, 8.f },
+    { Solid::CYLINDER, 0.f, 0.f, 42.f, 3.6f, 50.f },
+    { Solid::CYLINDER, 10.6f, 0.f, 42.f, 4.4f, 15.f },
+    { Solid::CYLINDER, 13.4f, 0.f, 57.f, 6.4f, 9.f },
+    { Solid::BOX, -9.f, 0.f, 90.f, 18.f, 3.f, 10.f },
+    { Solid::BOX, -23.4f, 0.f, 90.f, 6.4f, 6.4f, 18.f },
+};
 inline const Solid singwheel_parts[] = {
     { Solid::BOX, 4.2f, 0.f, 0.f, 8.4f, 17.f, 15.f },
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 1.8f, 15.f },
@@ -445,7 +459,7 @@ inline const Solid vibraphone_parts[] = {
     { Solid::BOX, 17.2f, 0.f, 0.f, 2.f, 30.f, 66.f },
     { Solid::CYLINDER, 21.6f, 0.f, 60.f, 2.8f, 14.f },
 };
-constexpr int KINDS = 41;
+constexpr int KINDS = 42;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -509,6 +523,8 @@ inline const Kind KIND[KINDS] = {
       pipes_parts, 4, []() -> Thing* { return new Pipes(); } },
     { "quills", dials::quills::LIST, 12, 68.f, 27.f, 30.f, 1900.f, 0, 1,
       quills_parts, 7, []() -> Thing* { return new Quills(); } },
+    { "saxophone", dials::saxophone::LIST, 8, 52.f, 30.f, 112.f, 7000.f, 2, 1,
+      saxophone_parts, 11, []() -> Thing* { return new Saxophone(); }, {}, { true, { 14.6f, 0.f, 66.f }, { 0.34894f, 0.f, 0.93715f }, 6.1f, 60.f } },
     { "singwheel", dials::singwheel::LIST, 10, 30.f, 17.f, 15.f, 1700.f, 0, 1,
       singwheel_parts, 2, []() -> Thing* { return new Singwheel(); }, { 3.6f, 12.f, 0.f, 0, 1u, false, false, 4.5f } },
     { "snare", dials::snare::LIST, 8, 84.f, 46.f, 88.f, 5000.f, 0, 1,

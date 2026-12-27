@@ -1,0 +1,62 @@
+# An alto saxophone on a stand, played by a reed on a bellows; its keys are pressed by rods from below. Its sound is in the engine
+# (src/stellate88/Reed.cpp, Deeds.h, src/stellate88/table/Saxophone.h).
+# @title Saxophone
+# @about An alto saxophone on a stand. Play it, growl into it, pour water in its bell, dent it, take it apart.
+thing saxophone v1
+  knob BREATH = 80
+  knob LIPS = 32
+  knob REED = 50
+  knob GROWL = 0
+  knob PARTS = 0
+  knob WATER = 0
+  knob HEARS = 50
+  knob LOUD = 50
+  native saxophone
+  stands 52 30 112
+  weighs 7000
+  solid box 0 0 0 50 28 1.8
+  solid cylinder 5.2 -5 1.8 1.4 30
+  solid cylinder -8.4 5.6 1.8 1.4 88
+  solid cylinder -23.5 -6 1.8 1 108
+  solid cylinder 22 -7 1.8 1 82
+  solid box 5.2 0 34 15 6 8
+  solid cylinder 0 0 42 3.6 50
+  solid cylinder 10.6 0 42 4.4 15
+  solid cylinder 13.4 0 57 6.4 9
+  solid box -9 0 90 18 3 10
+  solid box -23.4 0 90 6.4 6.4 18
+  price 3
+  takes hole "Hole" 1 12 "mm" "Drilled through the brass. The cone ends there, nearly, for whatever is low."
+  takes dent "Dent" 5 95 "%" "How much of the tube is pressed shut."
+  takes rag "Rag" 1 30 "cm" "Stuffed down the tube, so far."
+  control BREATH "Breath" linear 0 100 "%" "How hard it is blown."
+  control LIPS "Lips" linear 0 100 "%" "How tight they hold the reed. At the end it chokes."
+  control REED "Reed" linear 0 100 "%" "A soft one buzzes and is a little flat. A hard one is round and dark."
+  control GROWL "Growl" linear 0 100 "%" "The player sings while blowing, and the note growls."
+  control PARTS "Parts" choice 0 3 "" "How much of it is there."
+  mark PARTS 0 "Whole"
+  mark PARTS 33.3 "No bell"
+  mark PARTS 66.7 "Neck"
+  mark PARTS 100 "Mouthpiece"
+  control WATER "Water" linear 0 34 "cm" "How deep it stands in the bow. The lowest notes go through it, so they drown first."
+  control HEARS "Hears" linear 0 100 "%" "How much of what sounds around it goes into the bell. A tube that nobody blows answers at its own pitch."
+  control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the saxophone is on the table."
+  main BREATH
+  preset "A saxophone" BREATH 80 LIPS 32 REED 50 GROWL 0 PARTS 0 WATER 0
+  preset "Growling" BREATH 90 LIPS 40 REED 40 GROWL 65 PARTS 0 WATER 0
+  preset "Late and low" BREATH 56 LIPS 26 REED 60 GROWL 0 PARTS 0 WATER 0
+  preset "Left out in the rain" BREATH 84 LIPS 32 REED 50 GROWL 0 PARTS 0 WATER 45
+  preset "Only the neck" BREATH 80 LIPS 32 REED 50 GROWL 0 PARTS 66.7 WATER 0
+  group "The player" BREATH LIPS REED GROWL
+  group "The saxophone" PARTS HEARS LOUD
+  group "What happens to it" WATER
+  in "What the player sings into it"
+  in "What sounds into its bell"
+  out "The saxophone"
+  handle BREATH up
+  handle WATER across
+  when knocked "It jumps against the reed, and the note with it."
+  when blown "Nothing. The player has more breath than any fan."
+  when wet "It runs into the bell and stays in the bow. The lowest notes gurgle."
+  when tied "One is sung into the mouthpiece, over the breath, the other sounds into the bell. With no breath the tube answers both."
+  when alone "Silent. All its fingers are up."
