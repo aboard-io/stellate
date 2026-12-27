@@ -328,7 +328,7 @@ files: [
 {"file":"os/core/micro-note.js","lines":343,"hash":"rlqrhpo9mh","names":{"S88Note":"o"}},
 {"file":"os/core/spl.js","lines":2746,"hash":"6u914wylog","names":{"S88Spl":"o"},"with":["os/core/spl.js","os/core/spl-effect.js","os/core/spl-mangle.js","os/core/spl-game.js","os/core/spl-test.js"]},
 {"file":"os/core/spl-fmt.js","lines":295,"hash":"1jcrly7o97n","names":{"S88SplFmt":"o"}},
-{"file":"os/core/spl-lint.js","lines":236,"hash":"18rjoadnx4n","names":{"S88SplLint":"o"}},
+{"file":"os/core/spl-lint.js","lines":236,"hash":"5mga15akok","names":{"S88SplLint":"o"}},
 {"file":"os/core/spl-test.js","lines":1094,"hash":"1orf1ip6p3d","names":{"S88SplTest":"o"},"with":["os/core/spl.js","os/core/spl-effect.js","os/core/spl-mangle.js","os/core/spl-game.js","os/core/spl-test.js"]},
 {"file":"os/core/spl-mangle.js","lines":220,"hash":"1ky9pwmjqss","names":{"S88Mangle":"o"},"with":["os/core/spl.js","os/core/spl-effect.js","os/core/spl-mangle.js","os/core/spl-game.js","os/core/spl-test.js"]},
 {"file":"os/core/spl-game.js","lines":157,"hash":"is1fepm5x2","names":{"S88Game":"o"},"with":["os/core/spl.js","os/core/spl-effect.js","os/core/spl-mangle.js","os/core/spl-game.js","os/core/spl-test.js"]},

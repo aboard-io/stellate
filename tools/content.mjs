@@ -28,6 +28,8 @@ async function left(file, name) {
   if (!s.vars.has(name)) throw Error('ui/spl/' + file + ' leaves nothing called ' + name + '. Write let ' + name + ' = ...');
   return JSON.parse(JSON.stringify(s.vars.get(name)));
 }
+/** the scripts of a folder, by name */
+const scripts = folder => readdirSync(join(SPL, folder)).filter(f => f.endsWith('.spl')).map(f => f.slice(0, -4)).sort();
 /** the line of a script where TEXT first stands, for an error */
 const lineOf = (file, text) => { const n = readFileSync(join(SPL, file), 'utf8').split('\n').findIndex(l => l.includes(text)); return 'ui/spl/' + file + (n < 0 ? '' : ':' + (n + 1)); };
 
@@ -111,6 +113,25 @@ const KINDS = [{
       blocks.push([file, room, at, write(all)]);
     }
     return { items, words, blocks };
+  },
+}, {
+  id: 'stoats', about: 'The drum patterns of STOATS (ui/spl/stoats, a file to a family, and index.spl for the book)',
+  async make() {
+    const files = {}, items = {}, { groups, families, kits } = await left('stoats/index.spl', 'book'), there = scripts('stoats').filter(n => n !== 'index');
+    const odd = families.find(n => !there.includes(n)) || there.find(n => !families.includes(n)); if (odd) throw Error('ui/spl/stoats/index.spl: ' + odd + ' is a family without a script, or a script that is not in families');
+    const book = { groups: Object.entries(groups).map(([id, name]) => ({ id, name })), families, kits }; items.index = book; files['ui/stoats/index.json'] = JSON.stringify(book, null, 1) + '\n';
+    const KEYS = 'name tempo grid metre groups swing kit names sounds level from drums adds why listen'.split(' ');
+    for (const id of families) {
+      const file = 'stoats/' + id + '.spl', { name, about, group, kit, sky, patterns } = await left(file, 'family'), head = { id, name, group, kit, sky, about };
+      if (!groups[group]) throw Error(lineOf(file, 'group:') + ': there is no group ' + group + ' in index.spl');
+      items[id] = head; const rows = Object.entries(patterns).map(([k, p]) => {
+        const no = say => { throw Error(lineOf(file, k) + ': ' + k + ' ' + say); }, bad = Object.keys(p).find(x => !KEYS.includes(x)); if (bad) no('has ' + bad + ', which is not one of ' + KEYS.join(', '));
+        for (const x of ['name', 'tempo', 'level', 'from', 'drums', 'adds', 'why', 'listen']) if (p[x] == null) no('has no ' + x);
+        return items[id + ' ' + k] = { id: k, ...p }; });
+      // (a line to a pattern: the page reads it, a person reads the script)
+      files['ui/stoats/' + id + '.json'] = JSON.stringify(head).slice(0, -1) + ',"patterns":[\n' + rows.map(p => JSON.stringify(p)).join(',\n') + '\n]}\n';
+    }
+    return { files, items };
   },
 }];
 

@@ -40,7 +40,7 @@ To add a kind, add an entry to `KINDS` in `tools/content.mjs`.
 | `ui/drone-kinds.js`, `ui/drone-tunings.js` | Drones, and tunings with chords to begin from | 41, 23 | Moved: `drones.spl`, `tunings.spl` | Sounds, scales and what is said of them |
 | `ui/west-distributor-dsp.js`, `ui/model-d-dsp.js` | Presets, and riffs to try them with | 5, 6 and 6 | Moved: `west.spl`, `model-d.spl` | Sounds and notes |
 | `ui/os/app/fork.js` | Forks | 5 | Moved: `forks.spl` | Sounds |
-| `ui/stoats/*.json` | STOATS' patterns, by family | 278 in 23 | Moves | Rhythms, and what to listen for |
+| `ui/stoats/*.json` | STOATS' patterns, by family | 278 in 24 | Moved: [ui/spl/stoats](../ui/spl/stoats) | Rhythms, and what to listen for |
 | `ui/transitions/*.json` | Transitions | 25 | Moves | Steps in words |
 | `ui/wipes/*.json` | Wipes, as graphs | 372 in 63 | Moves | Pictures |
 | `ui/backdrops/*.json` | Backdrops | 13 | Moves | A picture and its settings |
