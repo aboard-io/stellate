@@ -1,4 +1,4 @@
-// The casting, heard (ctest s88cast; docs/STELLATE88.md 27): DEATH METAL and GRAND OPERA built by the band and their
+// The casting, heard (ctest s88cast; docs/STELLATE88.md 27): DEATH METAL and OPERA SERIA built by the band and their
 // singers rendered through the engine (build/s88cast voice). The growl sits low (F0 under about 200 Hz, a man's chest
 // voice and lower) and is rough (its loud frames less periodic, its spectrum flatter between the harmonics than the
 // trained soprano's); the soprano sits high and is clean.
@@ -11,12 +11,17 @@ if (!exe) { console.log('usage: node tools/cast_render_check.js <s88cast> [dir] 
 global.window = {};
 require(path.join(UI, 'model.js'));
 const band = require(path.join(UI, 'stellate.js'));
-band.setGenres(JSON.parse(fs.readFileSync(path.join(UI, 'genres.json'))));
+// (DEATH METAL's lead is a guitar since 2026-12-22, and no genre growls: the GROWL that a song can still be cast with is heard in its place)
+const genres = JSON.parse(fs.readFileSync(path.join(UI, 'genres.json'))), dead = genres.genres.find(g => g.name === 'DEATH METAL');
+dead.voice = 'GROWL'; dead.sounds[3] = 'PATCH:Lead singer, sung';
+band.setGenres(genres);
 const P = f => JSON.parse(fs.readFileSync(path.join(UI, 'presets', f)));
 band.usePresets({ patches: P('patches.json'), kits: P('kits.json') });
+// (as the genres are written: in the songs people get, instruments and women have most men's parts since 2026-12-26: cast.json, `him`)
+{ const { him, ...cast } = JSON.parse(fs.readFileSync(path.join(UI, 'cast.json'), 'utf8')); band.setCast(cast); }
 fs.mkdirSync(dir, { recursive: true });
 const SECS = 30, res = {}, bad = [];
-for (const genre of ['DEATH METAL', 'GRAND OPERA']) {
+for (const genre of ['DEATH METAL', 'OPERA SERIA']) {
   const s = band.build(null, { genre, seed: 1 });
   s.bpm = Math.min(s.bpm, 158); // (a growl's short notes at 214 read an octave or two high)
   s.tracks.forEach((t, i) => { t.midiCh = i + 1; });
@@ -26,7 +31,7 @@ for (const genre of ['DEATH METAL', 'GRAND OPERA']) {
   console.log(genre.padEnd(12) + ' singer: F0 ' + res[genre].f0 + ' Hz, voiced ' + res[genre].voiced + ', aperiodicity ' + res[genre].ap + ', flatness ' + res[genre].flat);
   if (process.argv.includes('--wav')) execFileSync(exe, ['render', f, f.replace(/\.json$/, '.wav'), String(SECS), UI]);
 }
-const dm = res['DEATH METAL'], op = res['GRAND OPERA'];
+const dm = res['DEATH METAL'], op = res['OPERA SERIA'];
 if (!(dm.f0 > 0 && dm.f0 < 200)) bad.push('the death metal singer is not low: F0 ' + dm.f0 + ' Hz');
 if (!(dm.ap > op.ap + 0.05)) bad.push('the growl is no rougher than the soprano (aperiodicity ' + dm.ap + ' against ' + op.ap + ')');
 if (!(dm.flat > op.flat * 1.5)) bad.push('the growl\'s spectrum is no flatter than the soprano\'s (' + dm.flat + ' against ' + op.flat + ')');
