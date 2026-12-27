@@ -902,6 +902,8 @@ function lookAgain(ms = 0) {
 /** The status comes by shared memory, and the engine's answers by messages: so what is read just after an answer can be from before it, with
  *  the values of the song that was. Nothing is written in the song from such a one. (Nothing of the kind in the plug-in, which has one way) */
 const statusOf = () => /** @type {any} */ (window).S88Web?.statusOrder;
+/** by track: the pattern the song had at the last report, and until when a choice made since is kept @type {{ cur: number | undefined, until: number }[]} */
+const chosen = [], CHOICE = 1000;
 /** @param {string | EngineStatus} raw @param {boolean} [again] the last one, looked at once more */
 function onStatus(raw, again = false) {
   /** @type {EngineStatus} */
@@ -944,7 +946,18 @@ function onStatus(raw, again = false) {
   if (M.song && fresh && !privatePlayback()) {
     /** @type {EngineOp[]} */
     const ops = [];
-    M.song.tracks.forEach((tr, t) => { if (!tr.freeze && t < n && st.cur[t] !== tr.cur && tr.patterns[st.cur[t]]) ops.push({ op: 'set', path: ['tracks', t, 'cur'], value: st.cur[t] }); });
+    // A pattern chosen here since the last report stands until the engine says it too: a report on its way then, or one from an engine that
+    // is behind, still has the one that was left. An engine that has another reason for its own is heard after CHOICE ms
+    const now = performance.now(); let waits = false;
+    M.song.tracks.forEach((tr, t) => {
+      if (tr.freeze || t >= n) return;
+      const c = chosen[t] || (chosen[t] = { cur: tr.cur, until: 0 });
+      if (c.cur !== tr.cur) { c.cur = tr.cur; c.until = now + CHOICE; }
+      if (st.cur[t] === tr.cur) { c.until = 0; return; }
+      if (now < c.until) { waits = true; return; }
+      if (tr.patterns[st.cur[t]]) { c.cur = st.cur[t]; c.until = 0; ops.push({ op: 'set', path: ['tracks', t, 'cur'], value: st.cur[t] }); }
+    });
+    if (waits) lookAgain(120);
     if (ops.length) write(ops);
   }
   st.queued.forEach((q, t) => { M.trackState[t].queued = q; });

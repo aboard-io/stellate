@@ -54,9 +54,9 @@ their own (`spec.phone`), as wide as the page.
 | | Cost | Runs at | Notes |
 | --- | --- | --- | --- |
 | Bellwether | 0.9 % of a core | 4x | |
-| Roundelay | 1.7 % | 4x | three oscillators |
-| Brigade | 0.7 % | its own clock | its aliasing below the filters is part of the model |
-| Spindrift | 1.0 % | 2x | at 96 kHz the comb is up to 6.2 cents off while gripped and moved |
+| Roundelay | 1.5 % | 4x | three oscillators |
+| Brigade | 1.0 % | its own clock | its aliasing below the filters is part of the model |
+| Spindrift | 1.2 % | 2x | at 96 kHz the comb is up to 6.2 cents off while gripped and moved |
 
 A Bellwether tune with long bells can hold every voice it has. In a song, give it only what it needs:
 `keys_play({voices: 5})`.

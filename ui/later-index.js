@@ -338,7 +338,7 @@ files: [
 {"file":"os/core/rack-case.js","lines":317,"hash":"1vnvcm3xi2l","names":{"S88RackCase":"o"}},
 {"file":"os/core/rack-cube.js","lines":87,"hash":"hus0mkcb06","names":{"S88RackCube":"o"}},
 {"file":"os/core/rack-passes.js","lines":304,"hash":"hrttukg1e","names":{"S88RackPasses":"o"}},
-{"file":"os/core/net-units.js","lines":2023,"hash":"j3ypr5vtx8","names":{"S88NetUnits":"o"}},
+{"file":"os/core/net-units.js","lines":2028,"hash":"q04qqs1ukg","names":{"S88NetUnits":"o"}},
 {"file":"os/core/rack-fx.js","lines":295,"hash":"1lzq633ce5c","names":{"S88RackFx":"o"}},
 {"file":"os/core/rack-net.js","lines":244,"hash":"1wvl1ij6qxg","names":{"S88RackNet":"o"}},
 {"file":"os/core/rack-whole.js","lines":293,"hash":"1arlev1z9t1","names":{"S88Wholes":"o"}},

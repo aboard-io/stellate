@@ -335,7 +335,7 @@ and all their ways go through one gate, as open as the filter is. How the four a
 
 **VESPERS.** Twelve tones of one clock, each halved for the octaves under it, so every key can be down. Strings at three
 footages, two choirs through narrow bands, three lines of buckets a third of a turn apart. Ten bands listen at MIC and ten
-answer, each two band-passes a little apart, and a high band for the consonants. The panel is ten windows whose slats are as open as their bands are now. A hand can set them, or AH, OH, OO and EE do.
+answer, each two band-passes a little apart, and what is above 5 kHz in a voice goes straight through while a key is down, for the consonants. The panel is ten windows whose slats are as open as their bands are now. A hand can set them, or AH, OH, OO and EE do.
 
 | Measured (`vespers`) | Here |
 | --- | --- |

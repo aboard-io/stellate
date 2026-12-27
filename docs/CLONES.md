@@ -196,9 +196,9 @@ we chose to put it, held there by the test. Most are ours.
 | MAYFLY cymbal, its six squares | at 245, 306, 365, 415, 437, 619 Hz, each 27 dB or more over what is beside it | the same six, published from a simulation |
 | MAYFLY snare; tom; closed hat, open hat, cymbal | 205 Hz, 50 ms; 167 Hz, 110 ms; 43, 305, 570 ms | ours |
 | SIDEBOARD kick; snare; rim; claves | 64 Hz, 110 ms; 225 Hz; 1726 Hz; 2352 Hz, 32 ms | ours |
-| SIDEBOARD low conga, high bongo; maracas; cymbal; guiro | 206, 624 Hz; 36 ms; 380 ms; 18 notches | ours |
-| JACQUARD kick; tom; bell; cymbal | 76 Hz; 175 Hz; 816 Hz; 403 ms | ours |
-| JACQUARD kick with its core full | starts 1.9 times as high as it ends | over 1.25, ours |
+| SIDEBOARD low conga, high bongo; maracas; cymbal; guiro | 206, 624 Hz; 36 ms; 275 ms; 18 notches | ours |
+| JACQUARD kick; tom; bell; cymbal | 57 Hz; 175 Hz; 816 Hz; 403 ms | ours |
+| JACQUARD kick with its core full | starts 1.4 times as high as it ends | over 1.25, ours |
 | LOOKING GLASS bell, an octave down | 281.6 Hz, from 563.1 | half, since the clock is |
 | LOOKING GLASS, the first image of that bell | 36 dB under it | 34 dB, what holding each step makes |
 | LOOKING GLASS hat, struck twice; snare, struck twice | not alike; the same to the sample | published; what a memory does |

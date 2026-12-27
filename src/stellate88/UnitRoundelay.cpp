@@ -24,7 +24,7 @@ struct Roundelay : Unit {
     } v[N];
     Say said[KEEP]; int wrote = 0; Dice dice; Slide lean, vol; double now = 0, beatStep = 0, quiet = 0, tuned = 0, around = 0, pan[N][2] = {}; bool held = false, fresh = true, canon = false; int mode = 0; double hz = 0;
 
-    void reset() override { for (One& q : v) { q = One(); q.dc.set(0, TAU * 8, sr); } for (Say& s : said) s = Say(); wrote = 0; dice.seed(3); lean = vol = Slide(); now = quiet = hz = 0; held = false; fresh = true; }
+    void reset() override { Folder::loud(1); for (One& q : v) { q = One(); q.dc.set(0, TAU * 8, sr); } for (Say& s : said) s = Say(); wrote = 0; dice.seed(3); lean = vol = Slide(); now = quiet = hz = 0; held = false; fresh = true; }
     void say(bool on, double at, float vel, bool slur) { Say& s = said[wrote % KEEP]; s = { now, at, vel, on, slur }; ++wrote; }
     void start(const NoteOn& n) override { if (quiet > .02) dice.seed(n.seed); say(true, n.hz, n.vel, n.slur && held); hz = n.hz; held = true; quiet = 0; }
     // the just interval nearest to so many semitones
@@ -54,7 +54,7 @@ struct Roundelay : Unit {
             q.walk += .02 * dice.draw() - .01 * q.walk; const double was = std::max(8., (q.hz > 0 ? q.hz : 220) * ratio * s88m::exp2(in[Tune] / 12.0 + (apart + 3 * in[Spread] * q.walk) / 1200));
             const bool f = q.fresh; q.inc.set(std::min(.3, was / sr) / 4, f);
             // from the one before it round the ring: I gets what I - 1 sends, and SPIN says how much of it now
-            const int e = Mod12 + 4 * ((i + N - 1) % N); const double s = all * (1 - depth + depth * (.5 + .5 * sine(turn_ - (i + 2.) / N + .25)) * (1 + .5 * depth)), top = std::max(0., .3 * (3 * sr / was - 6)), touch = 1 - in[Touch] * (1 - q.vel);
+            const int e = Mod12 + 4 * ((i + N - 1) % N); const double s = all * (1 - depth + depth * (.5 + .5 * sine(turn_ - (i + 2.) / N + .25)) * (1 + .5 * depth)), top = std::max(0., .3 * (3 * std::min(sr, 48000.) / was - 6)), touch = 1 - in[Touch] * (1 - q.vel);
             q.mod.set(std::min(top, 5.5 * in[e] * in[e] * s * touch), f); q.bend.set(std::min(1., in[e + 1] * s), f); q.ring.set(std::min(1., in[e + 2] * s), f); q.open.set(std::min(1., in[e + 3] * s), f);
             q.fold.set(std::min(in[Fold1 + i] * (.4 + .6 * touch), std::max(0., .25 * s88m::log2(9000 / was))), f); q.level.set(in[Level1 + i], f); q.sung.set(.5 + .5 * q.vel, f);
             q.env.set(in[Attack], in[Decay], in[Sustain], in[Release], sr); q.gate.set(q.held ? .5 * in[Decay] + .02 : .8 * in[Release], sr);

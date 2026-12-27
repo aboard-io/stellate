@@ -78,3 +78,96 @@ nothing leaves its border; every label can be read; like with like.
 
 Pictures of every face at 1440 x 900 and 390 x 844 before and after, looked at by the maker, go with each branch in docs/synths/ (under 200 KB each). When done, the last
 commit begins "ready for review". Two other models review it again, and the sounds are heard again, before the owner sees it.
+
+## A: what was done to the sound
+
+Checked in the code or measured first, then mended. `tests/new-synths.cpp` (ctest `new_synths`, and `tests/new-synths.test.mjs` with it in the whole engine) holds all twenty to it.
+**Nobody has listened to any of it.** Every figure here is of a native build of the same C++; no wasm engine was built. The browser's needs building before the page has any of this.
+
+### For the two faces sessions: settings to place
+
+- **Sextant, KEYS** (`keys`, -1 to 1, 0 as it comes): high keys louder than low ones, or softer. New.
+- **Cascade, the toms' fall: BEND is that control already**, for each drum by itself. It wants to be drawn as the fall.
+- **Cascade, GRIT on the closed hat, the open hat and the cymbal**: how sharply their band rings. It did nothing there before. On the drums GRIT is still the stick.
+- Vespers has no new setting: consonants go through by THROUGH and SPEAK.
+
+### Mended
+
+| | Before | Now |
+| --- | --- | --- |
+| Turnstile, four keys up within 15 ms: the weakest of the four in the tail | -89 dB: one lone note | -6 dB |
+| Bellwether, both envelopes at nothing | a quarter of it passed, and was cut | silent |
+| Looking Glass, a late report after a pattern was chosen | the old pattern came back | the choice stands (`ui/bridge.js`, `tests/bridge.test.mjs`) |
+| Looking Glass, a closed hat; at the far end of TUNE and BEND | 1.06 %; 10.4 % of a core | 0.68 %; 4.3 %, and never over four steps a sample |
+| Clicks, how sharp against the sound beside it: Promenade LATE; Chandelier UNISON, a voice taken, VOLUME | 249; 175, 131, 102 | under 3 |
+| Turnstile VOLUME; Triphammer a blow over a blow; Brigade BREATH; Bellwether WEST | 129; 118; 9.9; 9.2 | under 3 |
+| Played, reset, played: unlike a new one | Basement, Taproot, Triphammer, Chandelier, Promenade, Turnstile, Bellwether; Snapper with HOLD | none of the twenty |
+| 44.1 and 96 kHz against 48: Taproot let go; Spindrift held | -4.9 dB; -2.9 dB | within 1.5; within 1 |
+| Brigade under the bow | up to 7.5 cents flat, 11 at worst | within 1.2 |
+| Brigade and Spindrift, a key long after another far from it | slid there from the old key | as the first note |
+| Vespers, the lowest two octaves of 8' and 16' | the octave above | their own |
+| Spindrift after a value that is no number | no number ever after | as before it, in 0.3 s |
+
+Also: Tandem's ring, Triphammer's FM source, Cascade's bent triangle and Sideboard's bell fold back less; `OscLanes.h` no longer overflows; the folder's table is made before
+playing; Vespers' sliders go in a line from sample to sample; the monos' noises are as loud at 96 kHz as at 48; Vespers lets an S or a T through; Sideboard's cymbal has the
+box's three metal notes under its noise. The voicing of A8, A9 and A10 is as asked.
+
+Found on the way, and in neither review: Snapper's HOLD was ignored by the first note; a softer blow of Triphammer after a harder one jumped down in one sample.
+
+### Loudness, before and after
+
+`tools/listen/new-synths.mjs`, dB of full scale. Bring each pair to the same level before comparing.
+
+| | Peak before | Peak now | All through before | All through now |
+| --- | --- | --- | --- | --- |
+| Basement | -4.2 | -4.0 | -21.3 | -21.8 |
+| Bellwether | -7.7 | -9.1 | -23.6 | -24.6 |
+| Brigade | -4.9 | -4.9 | -26.6 | -26.6 |
+| Cascade | -1.0 | -1.0 | -20.1 | -20.1 |
+| Chandelier | -2.9 | -2.9 | -17.3 | -17.3 |
+| Cricket | -8.4 | -8.3 | -23.3 | -23.4 |
+| Glass | -4.5 | -4.5 | -23.6 | -23.6 |
+| Jacquard | -2.2 | -3.6 | -20.9 | -18.8 |
+| Mayfly | -4.9 | -4.9 | -25.5 | -25.6 |
+| Promenade | -3.2 | -3.4 | -17.9 | -17.8 |
+| Roundelay | -12.7 | -12.7 | -28.9 | -28.9 |
+| Sextant | -7.9 | -7.9 | -27.0 | -27.0 |
+| Sideboard | -1.3 | -2.4 | -21.4 | -21.7 |
+| Snapper | -7.3 | -7.7 | -21.6 | -21.6 |
+| Spindrift | -11.7 | -11.5 | -26.6 | -25.9 |
+| Tandem | -5.3 | -5.2 | -22.9 | -22.9 |
+| Taproot | -8.0 | -8.0 | -25.5 | -25.5 |
+| Triphammer | -5.9 | -6.9 | -21.3 | -20.3 |
+| Turnstile | -8.3 | -8.3 | -23.7 | -23.5 |
+| Vespers | -1.0 | -1.0 | -16.4 | -16.5 |
+
+Of the four heard as 9, Taproot's phrase differs from the old one by -91 dB, Brigade's by -103, Chandelier's by -224. Cascade's differs by -42: that is its triangle, which no longer folds.
+
+### What was not so
+
+- Looking Glass is slow only at the far end of its settings; at rest a hat was 1 %.
+- Its `word()` could not divide by nothing within GRIT's range. It is held at one step all the same.
+- Roundelay: no stuck drone and no note left over after 140 quick notes; it is silent and done.
+- Brigade at BREATH 1 from silence is not 100 times too loud: its first 10 ms peak at -4.3 dB, against -3.2 at BREATH 0.
+- Cricket on a flat battery does not chatter: at half the rate there is nothing over -67 dB.
+- Vespers is bounded, by its 128 keys: all of them at once are 5.8 % of a core.
+- The arm of Chandelier and Promenade cannot change under a sounding voice: a voice's number is always the same one.
+- Tandem's other filter does not burst when VERSION is turned: the way over is never louder than both ends.
+- Mayfly's two hats do share a choke: it is in the kit, and the engine cuts the one with the other.
+- Brigade building its stages again: 1.7 % of a core with PAILS moving all the time, 1.05 % at rest. Left.
+- Sextant's LFO starting with each key is meant, and is said in the code.
+
+### True, and left
+
+- Chandelier UNISON on six voices is 36 arms: one voice is 3 % native, so six are about 18 % (worked out, not measured).
+- Chandelier in the wasm engine as shipped (v=123), six keys, best and mean of a run on a shared machine: 14.7 and 16.1 % plain, 15.0 and 16.1 with the bend to the filter, 15.3 and
+  18.2 with it to the pitch too. **So with the bend it is not under 15 %.** Native it is 9.5 to 13.7.
+- The drums read their knobs every 16 samples, as all the older drum machines here do. Not measured.
+- The slides that keep a knob from clicking last half as long at 96 kHz (some 2.5 ms for 5).
+- Taproot and Roundelay tune two of their just intervals differently, and Triphammer's filter follows the key from an octave higher: choices, not faults.
+- Resonance for the noise of Cascade's kick, snare and toms needs a knob that a drum does not have yet.
+
+### Asked by the listener, not done
+
+These would have changed what was heard as 9, or were not tried because nobody here can hear them: Chandelier's longer release, Taproot's body, Brigade's and Bellwether's softer
+attacks high up, Roundelay's low middle, Sextant's moving overtone. Looking Glass's ticks stay alike: that is what its memory is.

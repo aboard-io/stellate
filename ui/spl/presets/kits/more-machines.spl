@@ -63,7 +63,7 @@ let sideboard = [
   {id: "CONGA", name: "LOW CONGA", wave: 35, note: 64, own: {fine: -1200, pan: -14}},
   {id: "RIM", name: "RIM", wave: 29, note: 37, own: {level: 92}},
   {id: "BELL", name: "COWBELL", wave: 34, note: 56, own: {level: 80, pan: -8}},
-  {id: "CYMBAL", name: "CYMBAL", wave: 31, note: 49, own: {level: 80}},
+  {id: "CYMBAL", name: "CYMBAL", wave: 31, note: 49, own: {level: 45}},
   {id: "LB", name: "LOW BONGO", wave: 35, note: 61, own: {pan: -8}},
   {id: "HB", name: "HIGH BONGO", wave: 35, note: 60, own: {fine: 610, pan: 8}},
   {id: "CLAVES", name: "CLAVES", wave: 33, note: 75, own: {level: 84, pan: -18}},
@@ -86,7 +86,7 @@ push(presets, machine("Attic sideboard kit", "Tuned down a fourth and left with 
 # ---- JACQUARD: coils and condensers
 let jacquard = [
   {id: "KICK", name: "KICK", wave: 39, note: 36, own: {level: 116}},
-  {id: "SNARE", name: "SNARE", wave: 40, note: 38, own: {}},
+  {id: "SNARE", name: "SNARE", wave: 40, note: 38, own: {level: 63}},
   {id: "BLOCK", name: "BLOCK", wave: 42, note: 77, own: {fine: -760, level: 88, pan: -12}},
   {id: "HAT", name: "HAT", wave: 43, note: 42, own: {fine: 700, d: 300, level: 82, pan: 8}},
   {id: "CYMBAL", name: "CYMBAL", wave: 44, note: 49, own: {level: 84, pan: 8}},
