@@ -33,7 +33,7 @@ public:
             Blow o;
             o.at = machine::before(w.me(), w.dial(D::REACH) + along(n, w.dial(D::STEP)), 0, 1);
             o.high = machine::Works::joint(w, o.at, OVER);
-            o.grams = GRAMS; o.speed = w.dial(D::FORCE) * (0.94f + 0.12f * w.dice(uint32_t(n) * 13u + 3u)); o.sharp = 1; o.wide = BLADE; o.lies = w.me().turn; o.with = STEEL;
+            o.grams = GRAMS; o.speed = w.dial(D::FORCE) * (0.94f + 0.12f * w.dice(uint32_t(n) * 13u + 3u)) * (1 - 0.4f * w.dial(D::LOOSE) * 0.01f * w.dice(uint32_t(n) * 37u + 1u)); o.sharp = 1; o.wide = BLADE; o.lies = w.me().turn; o.with = STEEL;
             o.n = uint32_t(n) * 7919u + w.seed; o.when = float(at);
             w.blow(o);
             iron.click(w, 0.5f, 0.35f, at);

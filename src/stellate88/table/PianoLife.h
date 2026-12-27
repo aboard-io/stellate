@@ -32,6 +32,12 @@ public:
         const Put& p = w.me();
         if (b.seen != p.wearing) { b.seen = p.wearing; b.wear.start(p); fresh = true; } // (mended, or written down otherwise)
         const float much = often(w);
+        if (const int k = b.wear.popped; k > 0) { // (its bridge gives a jerk, and the table under that feels it: not far, but a latch near by lets go)
+            b.wear.popped = 0;
+            const PianoLine& q = PIANO_SCALE[k - 1];
+            const float c = s88m::cos(p.turn), t = s88m::sin(p.turn);
+            w.knockAt(p.x + q.x1 * c - q.y1 * t, p.y + q.x1 * t + q.y1 * c, 0.12f, w.self);
+        }
         if (b.wear.falls(w.dt)) lands(w, b, s, much);
         // (the strings hear how worn they are, four keys a step: some milliseconds, and it is the same wherever a take began)
         for (int i = 0; i < (fresh ? KEYS : 4); ++i) { next = (next + 1) % KEYS; s.ruin.worn(s, LOW + next, b.wear.told(next)); }

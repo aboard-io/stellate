@@ -2096,6 +2096,7 @@ tablething-vibraphone-dial-level-hint = How loud it is on the table.
 # Whole tables
 tablething-start-airbed = Slept on once
 tablething-start-ball = A trapped ball
+tablething-start-vindictive = The vindictive piano
 tablething-start-cello-saw = A cello and a saw
 tablething-start-clarinet-water = A clarinet in a jar
 tablething-start-clavinet-funk = A clavinet with its lid off

@@ -23,6 +23,7 @@ struct Wear {
     struct Key { int16_t cents[3]; uint8_t fray, gone, bare, lies; }; // lies: 0, or 128 (on the key above) and how far along, 1..127
     Key key[KEYS];
     uint8_t leg[LEGS];                               // 0 whole, 255 gone
+    uint8_t popped;                                  // the string that has just gone: its key from 1, until it has been felt in the case
     uint8_t broken, last;                            // how much has gone since the round began; which leg went last
     float crack, lean, down;                         // lean: 0..3 legs' worth, as it is by now. down: seconds until it lands, 0 no more
 
@@ -115,7 +116,7 @@ struct Wear {
         Key& a = key[k];
         for (int i = 0; i < many; ++i, ++s) if (s %= many; !(a.gone >> s & 1)) {
             if (heard) heard->ruin.snap(*heard, LOW + k, s, 0.65f + 0.35f * chance, n);
-            a.gone |= uint8_t(1 << s);
+            a.gone |= uint8_t(1 << s); popped = uint8_t(k + 1);
             const bool up = k == 0 || (k < KEYS - 1 && chance > 0.5f);
             a.lies = uint8_t((up ? 128 : 0) | (1 + int(std::fmod(chance * 13.7f, 1.f) * 125)));
             if (heard) heard->ruin.worn(*heard, LOW + k, told(k)); // (at once: its whistle is only heard of a string that is known to be gone)

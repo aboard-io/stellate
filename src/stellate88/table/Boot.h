@@ -59,7 +59,7 @@ public:
             Blow o;
             const float far = meets(w, o.at, &o.met);
             o.way = machine::ahead(w.me()); o.reach = std::max(FROM, w.dial(D::REACH)) - FROM + 4; b.works.roof = far; // (as far as it swings, and no farther)
-            o.grams = 1100; o.speed = w.dial(D::FORCE) * (0.92f + 0.16f * w.dice(uint32_t(n) * 19u)); o.wide = 8; o.with = RUBBER;
+            o.grams = 1100; o.speed = w.dial(D::FORCE) * (0.92f + 0.16f * w.dice(uint32_t(n) * 19u)) * (1 - 0.4f * w.dial(D::LOOSE) * 0.01f * w.dice(uint32_t(n) * 37u + 1u)); o.wide = 8; o.with = RUBBER;
             o.n = uint32_t(n) * 3571u + w.seed; o.when = float(at);
             w.blow(o);
             sole.click(w, 0.6f, 0.12f, at);

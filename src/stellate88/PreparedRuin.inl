@@ -44,7 +44,7 @@ void Ruin::worn(Strings& s, int key, const Worn& w) {
     const int i = key - LOW;
     if (i < 0 || i >= KEYS || mem.empty() || now[i] == w) return;
     const Worn was = now[i];
-    now[i] = w;
+    now[i] = w; hurt = true;
     left[i] = 0;
     for (int j = 0; j < s.k[i].S; ++j) left[i] += !gone(i, j);
     if (was.cents[0] != w.cents[0] || was.cents[1] != w.cents[1] || was.cents[2] != w.cents[2] || was.gone != w.gone) { retune(s, i); s.turns(s.k[i]); }
@@ -116,8 +116,8 @@ void Ruin::control(Strings& s) {
     for (Whip& a : whips) if (a.key >= 0) whip(s, a);
     for (Lash& a : lashes) if (a.key >= 0 && (a.wait -= 16) <= 0) { s.drop(a.key + LOW, a.at, a.grams, a.speed); a.key = -1; }
     if (++ticks % 16) return;
-    // (a string without its damper rings for minutes, and its high partials would get so small that they are slow)
-    for (int i = 0; i < KEYS; ++i) if (!now[i].damper && s.k[i].on) { auto& q = s.k[i]; for (int g = 0; g < Strings::GROUPS; ++g) for (int n = 0; n < q.act; ++n) if (std::fabs(q.zr[g][n]) + std::fabs(q.zi[g][n]) < 1e-15f) q.zr[g][n] = q.zi[g][n] = 0; }
+    // (a string without its damper rings for minutes, one with a loose end on it is never let go, and its high partials would get so small that they are slow)
+    if (hurt) for (int i = 0; i < KEYS; ++i) if (s.k[i].on) { auto& q = s.k[i]; for (int g = 0; g < Strings::GROUPS; ++g) for (int n = 0; n < q.act; ++n) if (std::fabs(q.zr[g][n]) + std::fabs(q.zi[g][n]) < 1e-15f) q.zr[g][n] = q.zi[g][n] = 0; }
 }
 
 bool Ruin::mute(Strings& s, int i, float how) {
