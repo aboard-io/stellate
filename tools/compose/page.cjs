@@ -152,7 +152,7 @@ async function page({ phone = false, song = null, title = '' } = {}) {
     song() { if (!finder.shut) finder.close(); U().shut = true; paint(); }, open(tab) { if (phone && !finder.shut) finder.close(); G.TR.openAt(tab, U().t); }, close() { U().shut = true; paint(); } });
   Object.assign(U(), { tab: 'sound', shut: phone, docked: true });
   main.append(...(phone ? [] : [rows])); main.append(sky);
-  W.S88Feedback ||= { buttons: () => [] }; // (what sends us a word draws itself, and is not needed)
+  W.S88Feedback ||= { told() {}, buttons: () => [] }; // (what sends us a word draws itself, and is not needed)
   bar = W.S88DawBar(G, { side: { on: () => !finder.shut, turn: () => finder.shut ? finder.open(null) : finder.close() }, view: () => 'classic', go: noop });
   bar.view(sky); main.prepend(sky); dock.view(main); main.append(...(phone ? [rows] : []), draw); if (phone) main.append(finder.el);
   let there = false; G.browse.ready().then(() => { there = true; }, e => { faults.push('browse: ' + e.stack); there = true; }); for (let i = 0; i < 400 && !there; ++i) { await new Promise(ok => setImmediate(ok)); g.wait(50); }

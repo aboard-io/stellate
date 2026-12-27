@@ -59,6 +59,20 @@ function lacks(song, film, VE = {}) {
     const ground = behind(q, o.at || 0), on = window.S88App.filmStock?.lightOf(q, ground) ?? null;
     if (on != null) { const a = light(o.color), [hi, lo] = a > on ? [a, on] : [on, a], r = (hi + .05) / (lo + .05); if (r < 3 && !o.plate) out.push(`${where} cannot be read on its picture (${r.toFixed(1)} to 1)`); }
   }
+  // (words stand one at a time, whatever their letters, and not over a picture with words of its own)
+  const Stock = window.S88App.filmStock, spans = (q, o) => [o.at || 0, o.len ? (o.at || 0) + o.len : q.bars * BEATS], meet = (a, b) => a[0] < b[1] - 1e-6 && b[0] < a[1] - 1e-6, talks = o => o.visible !== false && (o.kind === 'LYRICS' || (o.kind === 'TEXT' && !!words(o)));
+  for (const q of l) {
+    const said = q.objects.filter(talks), where = ` at bar ${q.at + 1}`;
+    if (said.some((o, i) => said.slice(i + 1).some(x => meet(spans(q, o), spans(q, x))))) out.push('two sets of words at once' + where);
+    const own = q.objects.find(o => o.visible !== false && fills(o) && Stock.written(Stock.key(o)) && said.some(x => meet(spans(q, o), spans(q, x)))); if (own) out.push(`words over ${Stock.key(own)}, which has words of its own,` + where);
+  }
+  // (no picture stands longer than two bars or five seconds and a bit, and the last bar has one)
+  let was = '', since = 0;
+  for (let b = 0; b < all * BEATS; ++b) {
+    const q = l.find(x => b < (x.at + x.bars) * BEATS), sc = q || l.at(-1), o = q && behind(sc, b - sc.at * BEATS), now = o ? looks(o) + o.color : '';
+    if (now !== was) { was = now; since = b; } else if (now && (b - since) === Math.ceil(Math.max(BEATS * 2, 5.4 / beat))) out.push(`one picture for longer than ${((b - since) * beat).toFixed(1)} s from bar ${since / BEATS + 1}`);
+  }
+  if (l.at(-1)?.objects.some(o => o.visible !== false && o.kind === 'BOX' && o.end.opacity > 90 && fills({ ...o, start: o.end }) && light(o.color) < .02 && spans(l.at(-1), o)[1] >= l.at(-1).bars * BEATS)) out.push('it is black before the music ends');
   for (const q of l) {
     const flashes = q.objects.filter(o => o.kind === 'BOX' && fills(o) && light(o.color) > .5 && o.visible !== false).map(o => q.at * BEATS + (o.at || 0)).sort((a, b) => a - b);
     if (flashes.some((x, i) => i > 2 && (x - flashes[i - 3]) * beat < 1)) out.push(`it flashes more than three times a second at bar ${q.at + 1}`);

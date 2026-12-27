@@ -82,7 +82,7 @@ async function screen() {
   const finder = { shut: true, open() {}, close() {}, put() {} };
   window.S88Surface = { page: { g, leave: () => g.leave(), enter: id => g.enter(id), visit() {} }, get room() { return room; }, finder, app: { shell: { name: 'classic' } }, whole: true };
   A.nav ||= { song() {}, view() {}, library() {} };
-  window.S88Faults = { warn() {}, error(t, e) { throw e || Error(t); }, command(e) { throw e; }, did() {} }; window.S88Keymaps ||= { match: () => '', announce() {} }; window.S88Feedback = { buttons: () => [] };
+  window.S88Faults = { warn() {}, error(t, e) { throw e || Error(t); }, command(e) { throw e; }, did() {} }; window.S88Keymaps ||= { match: () => '', announce() {} }; window.S88Feedback = { told() {}, buttons: () => [] };
   window.S88Daw = { hasDraft: false, plug() {}, get ui() { return g.U; }, g };
   delete window.S88Plain; for (const f of ['music-labels', 'kit/icons', 'kit/plain', 'kit/controls', 'rooms', 'home']) need(f);
   const { SCREEN } = a; void SCREEN;

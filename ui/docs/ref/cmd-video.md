@@ -259,7 +259,7 @@ See also: [`film.add`](cmd-video.md#film-add), [`film.move`](cmd-video.md#film-m
 ## film.fx
 
 ```text
-film.fx i=WHOLE id=ANY slot=WHOLE [type=TEXT] [set=MAP]
+film.fx i=WHOLE id=ANY [slot=WHOLE] [type=TEXT] [set=MAP]
 ```
 
 Adds, changes or removes a picture effect on one thing. The effect can pulse with the beat or follow the loudness of the music.
@@ -270,7 +270,7 @@ Table: Arguments of film.fx
 | --- | --- | --- | --- | --- | --- |
 | `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
-| `slot` | whole number | Yes | 0 to 3 |  | The place in the list of effects, counted from 0. The effects act in order. |
+| `slot` | whole number | No | 0 to 3 |  | The place in the list of effects, counted from 0. The effects act in order. |
 | `type` | string | No |  |  | The built-in effects are `"JPEG"`, `"TABLES"`, `"DRIFT"`, `"ORDER"`, `"MELT"`, `"TAPE"`, `"SYNC"`, `"FIELDS"`, `"SPLIT"`, `"STUCK"`, `"SMEAR"`, `"TUNNEL"`, `"MIRROR"`, `"DITHER"` and `"KEY"`. Use `"OFF"` to remove an effect. Leave out `type` to adjust the effect there. |
 | `set` | map | No |  |  | `amount` sets the strength from 0 to 100. The controls `a` and `b` depend on the effect and run from 0 to 100. `seed` chooses a random pattern from 1 to 9999. `colour` picks the colour to remove with `"KEY"`. `off:true` bypasses the effect. Set `drive` to `"HELD"` for steady strength, `"BEAT"` or `"BAR"` for a pulse, or `"SOUND"` to follow the sound level. `"RISE"` and `"FALL"` increase or decrease the strength over the length of the thing. |
 
