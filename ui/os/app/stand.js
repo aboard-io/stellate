@@ -7,7 +7,7 @@ const { S88: M, S88C: C, S88App: A, S88Ops: O, S88Edits: E } = /** @type {any} *
 const msg = /** @type {any} */ (window).S88L10n.t, ID = 'stand', icon = 'fx:SPACE';
 
 /** what can be played by a track's notes, in the order it is offered */
-const PLAYED = ['piano', 'clavinet', 'trombone', 'clarinet', 'saxophone', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'vibraphone', 'harp', 'gong', 'chimes', 'tongues', 'springdrum', 'pipes'];
+const PLAYED = ['piano', 'clavinet', 'trombone', 'clarinet', 'saxophone', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'vibraphone', 'harp', 'gong', 'chimes', 'tongues', 'springdrum', 'pipes', 'ball', 'airbed'];
 /** a track is put at the thing its name, its sound or its kit is most like */
 const LIKE = /** @type {[RegExp, string][]} */ ([[/TROMB|TRUMP|HORN|TUBA|BRASS/, 'trombone'], [/SAX/, 'saxophone'], [/CLARI|OBOE|FLUTE|REED|WOODW/, 'clarinet'], [/CLAV|HARPSI/, 'clavinet'], [/VIBR|VIBES/, 'vibraphone'], [/MARIM|XYLO|KALIM|MALLET/, 'marimba'],
   [/CELLO|VIOL|BASS|STRING|BOW/, 'cello'], [/GUIT|LUTE|BANJO|UKU/, 'guitar'], [/HARP/, 'harp'], [/GONG|TAM/, 'gong'], [/CHIME|BELL/, 'chimes'], [/SNARE|DRUM|KIT|BEAT/, 'snare']]);

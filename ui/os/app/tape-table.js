@@ -355,7 +355,9 @@ C.defs('tapeTable', [
     run: (c, a) => makeChord(c, CHORDS.find(x => x.id === a.value) || CHORDS[0]) },
   { id: 'tapeTable.drone', args: { value: 'str?' }, label: 'RECORD A DRONE', icon: 'T_OSC', tip: 'Record one of the Drone Lab\u2019s drones on the loop', writes: ['tapeTable'], when: c => open(c) && canMake() && !!drones(), whyNot: 'Here, record what you play', opts: () => (drones() ? drones().PRESETS.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })) : []), get: () => '', noGen: 1,
     run: (c, a) => { const D = drones(), s = D.preset(a.value || 'cab55'); s.root = c.s.key || 0; return made(c, D.song(s), [[0, D.root(s), 100]], 6, (D.PRESETS.find((/** @type {any} */ p) => p.id === a.value) || { name: 'DRONE' }).name); } },
-].map((/** @type {any} */ c) => (c.gen ? c : { ...c, gen: () => (c.noGen || !c.writes ? null : {}) })));
+].map((/** @type {any} */ c) => (c.gen ? c : { ...c, gen: () => (c.noGen || !c.writes ? null : {}) }))
+  // (in a song with no table each says that, and what brings one, and not that a table is full or a head is wrong)
+  .map((/** @type {any} */ c) => (c.id === 'tapeTable.use' ? c : { ...c, needs: (/** @type {any} */ x, /** @type {any} */ a) => (!open(x) ? ['tapeTable.use', {}] : c.needs?.(x, a) || null), whyNot: (/** @type {any} */ x, /** @type {any} */ a) => (!open(x) ? NONE : typeof c.whyNot === 'function' ? c.whyNot(x, a) : c.whyNot) })));
 
 // ======================================================================= a held sound, made off line and put on the tape
 const canMake = () => !!(/** @type {any} */ (window).S88Web && /** @type {any} */ (window).S88Web.offline);
