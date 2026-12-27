@@ -13590,6 +13590,8 @@ tablething-start-sticks-snare = Two sticks and no drummer
 tablething-start-tape = Tape in the wind
 tablething-start-the-drop = Under a piano
 tablething-start-trombone-water = The drowning trombone
+tablething-start-apart = The band that falls apart
+tablething-start-nobody = The band that nobody plays
 `,
 `tree-1-16-dot = 1/16 dot
 tree-1-16-t = 1/16 t
