@@ -702,6 +702,8 @@ const say = (text, bad = false, mend = null) => {
     n.className = bad ? 'is-bad' : '';
     n.setAttribute('role', bad ? 'alert' : 'status');
   }
+  box.querySelector('[data-rk-act="mend"]')?.remove();
+  box.insertAdjacentHTML('beforeend', mendBtn());
 };
 /** a command of the machine's on this rack's track; one of the rack's own is told the corner shown (os/app/modular.js) */
 const run = (id, args, o) => { const own = (root.S88C.get(id).args || {}).corner; return root.S88C.exec(id, own ? { corner: CU().state.corner, ...args } : args, { at: { track: state.track }, ...o }); };

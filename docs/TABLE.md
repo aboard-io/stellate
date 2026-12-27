@@ -129,6 +129,14 @@ picture is drawn larger than it is shown, for smooth edges, and less so where th
 **In the song.** The table is a host on a track (`track.host`): an instrument whose notes go to one chosen thing, or an
 effect that the track is played into. One edit for each drag, and every edit is a command.
 
+**Wheels go aside together.** When something new is in the way of wheels that turn each other, the whole train makes room, and
+stays in gear.
+
+**In time.** While a clockwork or the tape goes by a clock of its own, a button at the top puts all of it on the song's
+(`tabletop.inTime`), in one step. The first thing stood on a song with no table brings the table with it.
+
+`node tools/rehearse.mjs table` plays the jobs people do here, with no page.
+
 ## A thing is one folder
 
     ui/table/things/fan/

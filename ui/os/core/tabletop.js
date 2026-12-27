@@ -168,9 +168,10 @@ const belts = s => s.strings.filter((/** @type {any} */ q) => q[5]).map((/** @ty
 /** wheels in each other's teeth that something is in the way of go aside together, all as they stood, where there is room for that @param {any} s @param {any[]} was @param {any[]} now */
 const together = (s, was, now) => {
   const gone = s.things.filter((/** @type {any} */ t, /** @type {number} */ i) => kind(t.kind).gear && now[i] !== was[i]); if (!gone.length) return now;
-  const train = trains(s), out = now.slice();
+  const train = trains(s), out = now.slice(), after = trains({ ...s, things: s.things.map((/** @type {any} */ t, /** @type {number} */ i) => ({ ...t, x: r1(now[i].x), y: r1(now[i].y) })) });
   for (const root of new Set(gone.map((/** @type {any} */ t) => train[t.slot].root))) {
     const all = s.things.flatMap((/** @type {any} */ t, /** @type {number} */ i) => (train[t.slot]?.root === root ? [i] : [])), rest = out.filter((_, i) => !all.includes(i)); if (all.length < 2) continue;
+    if (all.every(i => { const t = s.things[i].slot; return after[t]?.root === train[t].root; })) continue; // (still in gear: nothing is broken)
     const ways = all.filter(i => now[i] !== was[i]).map(i => [now[i].x - was[i].x, now[i].y - was[i].y]).sort((a, b) => Math.hypot(b[0], b[1]) - Math.hypot(a[0], a[1]));
     const by = [1, 1.25, 1.6, 2, 2.5, 3.2, 4].flatMap(f => ways.map(([x, y]) => [r1(x * f), r1(y * f)])).find(([x, y]) => all.every(i => Solid.clear({ ...was[i], flat: undefined, x: was[i].x + x, y: was[i].y + y }, rest)));
     if (by) for (const i of all) out[i] = { ...was[i], flat: undefined, x: r1(was[i].x + by[0]), y: r1(was[i].y + by[1]) };
@@ -180,8 +181,15 @@ const together = (s, was, now) => {
 /** nothing in anything else: what stands where another already does is put beside it, and a belt that something is in the way of
  *  comes off @param {any} s @param {any[]} loop */
 const settled = (s, loop) => {
-  const was = bodies(s, loop), ties = belts(s), now = together(s, was, Solid.settle(was, ties)), n = s.things.length;
-  const off = ties.filter((/** @type {any} */ t) => { const [a, b] = t.ends.map((/** @type {string} */ e) => now.find((/** @type {any} */ q) => q.id === e)); return !Solid.clear(t.line(a, b), now.filter((/** @type {any} */ q) => q !== a && q !== b)); }).map((/** @type {any} */ t) => t.of);
+  const was = bodies(s, loop), ties = belts(s), n = s.things.length;
+  /** the belts that something is in the way of @param {any[]} l */
+  const lost = l => ties.filter((/** @type {any} */ t) => {
+    const [a, b] = t.ends.map((/** @type {string} */ e) => l.find((/** @type {any} */ q) => q.id === e));
+    return !Solid.clear(t.line(a, b), l.filter((/** @type {any} */ q) => q !== a && q !== b));
+  }).map((/** @type {any} */ t) => t.of);
+  const apart = Solid.settle(was, ties), whole = together(s, was, apart), offApart = lost(apart), offWhole = whole === apart ? offApart : lost(whole);
+  // (wheels kept in gear are not worth a belt)
+  const [now, off] = offWhole.length > offApart.length ? [apart, offApart] : [whole, offWhole];
   return { ...s, strings: s.strings.filter((/** @type {any} */ q) => !off.includes(q)), things: s.things.map((/** @type {any} */ t, /** @type {number} */ i) => (now[i] === was[i] ? t : { ...t, x: now[i].x, y: now[i].y })),
     mics: s.mics.map((/** @type {any} */ m, /** @type {number} */ i) => (now[n + i] === was[n + i] ? m : [now[n + i].x, now[n + i].y, m[2]])) };
 };

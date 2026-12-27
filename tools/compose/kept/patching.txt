@@ -1,6 +1,8 @@
-voice, desk: done | motions 25, idle 7, refused 0, switches 13, scrolls 0, travel 11544, listens 4, no help 18 of 18
-voice, phone: done | motions 36, idle 10, refused 0, switches 13, scrolls 8, travel 7493, listens 4, no help 18 of 18
-silent, desk: done | motions 23, idle 1, refused 0, switches 0, scrolls 0, travel 6605, listens 18, no help 21 of 21
-silent, phone: done | motions 26, idle 0, refused 0, switches 0, scrolls 3, travel 6114, listens 18, no help 21 of 21
-moves, desk: done | motions 14, idle 4, refused 0, switches 8, scrolls 0, travel 5675, listens 4, no help 10 of 10
-moves, phone: done | motions 18, idle 5, refused 0, switches 8, scrolls 3, travel 3544, listens 4, no help 10 of 10
+voice, desk: done | motions 15, idle 6, refused 0, switches 10, scrolls 0, travel 5748, listens 4, no help 1 of 9
+voice, phone: done | motions 17, idle 6, refused 0, switches 10, scrolls 2, travel 3459, listens 4, no help 1 of 9
+silent, desk: done | motions 5, idle 0, refused 0, switches 0, scrolls 0, travel 0, listens 10, no help 3 of 5
+silent, phone: done | motions 5, idle 0, refused 0, switches 0, scrolls 0, travel 0, listens 10, no help 3 of 5
+moves, desk: done | motions 12, idle 4, refused 0, switches 7, scrolls 0, travel 4800, listens 4, no help 2 of 8
+moves, phone: done | motions 14, idle 4, refused 0, switches 7, scrolls 2, travel 2951, listens 4, no help 2 of 8
+tune, desk: done | motions 16, idle 7, refused 0, switches 11, scrolls 0, travel 6823, listens 2, no help 4 of 9
+tune, phone: done | motions 24, idle 9, refused 0, switches 11, scrolls 6, travel 3824, listens 2, no help 4 of 9
