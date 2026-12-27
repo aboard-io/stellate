@@ -123,7 +123,7 @@ const Looks = { toLevel: x => x, toUp: x => x, dbText: String, INK: '#000' };
 
   const joins = () => page('S88SurfaceMap', 'surface-map.js', { S88DawTracks: Looks, S88SurfaceNear: () => ({}), S88SurfacePlan: { LANES: [], STAGES: [] } })(g, { pictures: {}, changed() {} }).flow.joins();
   const mine = joins().filter(j => j.from.startsWith(`t${PAD}.`));
-  assert.deepEqual(mine.map(j => [j.from, j.to]), [[`t${PAD}.sound`, `t${KEYS}.sound`]], 'one line, to the instrument');
+  assert.deepEqual(mine, [], 'nothing of its own goes to the mix');
   assert.ok(joins().some(j => j.from === `t${KEYS}.strip` && j.to === 'master'));
   D.dispatch([into(PAD, undefined)]); assert.ok(joins().some(j => j.from === `t${PAD}.strip` && j.to === 'master'), 'its own again');
   ok('the Map has where the notes go, and none of the mixing');

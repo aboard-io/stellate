@@ -78,6 +78,8 @@ const reduced = (at, title) => h('span', { class: 'gr', 'data-gr': at, title, ro
 /** a channel: its fader, its place and what is lit. With More, its EQ, gate and compressor beside them */
 function channel(t) {
   const tr = S().tracks[t], n = nice(tr.name), c = color(t);
+  // (notes only: where they go, and what they are muted by)
+  if (g.TR.midiInto(t) >= 0) return { id: 't' + t, name: n, cls: 'strip', sections: [{ w: [2, 2, 2], body: () => h('div', { class: 'dvmidi' }, g.TR.midiTo(t, 'ch' + t), h('div', { class: 'lamps' }, muteSolo(t))) }] };
   return { id: 't' + t, name: n, cls: 'strip' + (U.t === t ? ' on' : ''), attrs: { style: { '--tint': tint(c), '--c': c } }, title: h('button', { type: 'button', class: 'nm', onclick: () => { U.t = t; U.tab = 'effects'; paint(); }, title: msg('parts-its-effects') }, n), sections: [{ w: [2, 2, 2], body: () => h('div', { class: 'ch' }, h('div', { class: 'fd', 'data-m': t }, fader({ id: 'fd' + t, song: 'tracks.' + t + '.level', label: msg('parts-level', { value: n }), value: tr.level, def: 80, color: c, set: set(['tracks', t, 'level'], 'LEVEL'), done: paint })),
     h('div', { class: 'rt' }, knob({ id: 'pan' + t, song: 'tracks.' + t + '.pan', label: msg('parts-place'), size: 'small', shape: 'dial', min: -100, max: 100, def: 0, mid: true, value: tr.pan || 0, color: c, format: panText, set: set(['tracks', t, 'pan'], 'PLACE'), done: paint }), h('div', { class: 'lamps' }, eqLamp(trackEq(t)), DYN().map(d => dynLamp(t, d)), muteSolo(t), reduced(t, msg('parts-reduction'))))) }],
     more: () => [sentTo(t), eqSection(trackEq(t)), ...DYN().map(d => dynSection(t, d))].filter(Boolean) };

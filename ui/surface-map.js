@@ -643,9 +643,8 @@ const flow = {
   joins() {
     const { tracks, fx, groups } = S(), out = [];
     tracks.forEach((tr, t) => {
-      const into = g.TR.midiInto(t);
-      // (its notes go to the instrument, and nothing of its own goes on)
-      if (into >= 0) { out.push({ from: `t${t}.sound`, to: `t${into}.sound`, color: ink(t), much: .5, faint: t !== g.U.t }); return; }
+      // (its notes go to another's instrument, by a line of its own: midiWays)
+      if (g.TR.midiInto(t) >= 0) return;
       const from = `t${t}.strip`, level = () => g.playing() ? Math.min(1, (M.meters[t] || 0) * 1.4) : 0, mine = t === g.U.t;
       fx.forEach((f, i) => {
         const v = tr.sends?.[i] || 0;
@@ -666,6 +665,7 @@ const flow = {
   controls: (box, at) => Near.put(box, at, edgeOf(at) || namesOf(at)),
   live(pen, at) {
     lanes = at.of;
+    midiWays(pen, at);
     names(pen, at);
     under(pen, at);
     hand(pen, at);
@@ -681,6 +681,17 @@ const flow = {
     return true;
   },
 };
+/** from a track that plays another's instrument to that instrument, down the gap at the right of the sounds */
+function midiWays(pen, at) {
+  const edge = edgeOf(at), right = q => q.x + q.w, mid = q => q.y + q.h / 2;
+  S().tracks.forEach((_, t) => {
+    const a = at.of(`t${t}.sound`), b = at.of(`t${g.TR.midiInto(t)}.sound`);
+    if (!a || !b || right(a) < edge || right(a) > at.w || a.h < 6) return;
+    const x = right(a) + 3, end = mid(b);
+    pen.line([right(a), mid(a), x, mid(a), x, end, right(b), end], { ink: ink(t), width: 2 });
+    pen.rect(right(b) - 4, end - 4, 5, 8, { fill: ink(t), corner: 2 });
+  });
+}
 /** where the names of the tracks end on the window: they are held over the bars once these have been left behind */
 function edgeOf(at) {
   const row = S().tracks.map((_, t) => at.of('t' + t)).find(Boolean);

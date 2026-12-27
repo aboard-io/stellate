@@ -252,6 +252,14 @@ body { background: #f4f3ee }
   .start-switch {margin-top:12px}
 }
 
+/* narrow phones: what is between the buttons goes to the bar that plays, so that 128.4 can be read */
+@media (max-width: 385px) {
+  #daw .bar.small { column-gap: 0 }
+  #daw .bar.small .pl-b { min-width: var(--tap); padding-inline: 3px !important }
+  #daw .bar.small .fb { margin-inline-start: 3px }
+  #daw .bar.small .lcd { margin-inline-end: 0 }
+}
+@media (max-width: 370px) { #daw .bar.small .lcd .pos { font-size: 12px; padding: 0 !important } }
 /* the narrowest phones: the bar that plays is on the ruler */
 @media (max-width: 345px) { #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
 

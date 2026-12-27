@@ -188,6 +188,7 @@ function heed() {
       if (!was.shut) return void requestAnimationFrame(g.paint);
     }
     if (busOf(at)) { U.bus = at; U.tab = 'sound'; } else if (q) {
+      if (q.t != null && mapped()) U.bus = null;
       if (q.t != null && q.t !== U.t) { U.sel = []; A.U.track = U.t = q.t; }
       U.tab = q.tab;
       if (q.card) U.open.add(q.card);
@@ -288,6 +289,9 @@ function work(region, thing) {
     region.classList.toggle('named', !!said);
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
     // (a phone has one mixer, on the Map as in the song)
+    // (a track that plays another's instrument has neither a sound, nor effects, nor a channel: only where its notes go)
+    const { t } = Places.meaning(thing.id);
+    if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box);
     if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     (tab === 'mix' && !busOf(thing.id) ? g.MX : g.DV).draw(box);
   }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });

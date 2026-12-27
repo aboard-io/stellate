@@ -254,6 +254,7 @@
 .drumhead.off .sign { opacity: .5 }
 .lane .drumrow { position: relative; cursor: pointer } .drumrow:hover { background: rgba(28,30,33,.04) }
 .drumrow canvas { position: absolute; inset-block: 0 }
+.lanesfoot > :only-child { margin-inline-start: auto }
 .rh.deep, .rh.sub.deep { padding-inline-start: 48px }
 .arr.small .drumhead { grid-template-columns: minmax(0, 1fr) var(--tap); padding-inline: 12px 3px } .arr.small .drumhead::after { display: none }
 .pl .arr.small .drumhead .sign { height: var(--tap); padding: 0 }
