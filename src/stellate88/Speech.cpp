@@ -440,8 +440,8 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
     case HM_FIFTHS: iv[1] = 7; iv[2] = -5; iv[3] = 12; break;
     case HM_SPREAD: iv[1] = -12; iv[2] = 12; iv[3] = 19; break;
     case HM_TRIAD: {
-        static const std::string plain = "MAJOR";
-        const std::vector<int>& sc = su.scale != nullptr && !su.scale->empty() ? *su.scale : scaleSteps(plain);
+        static const std::vector<int> plain { 0, 2, 4, 5, 7, 9, 11 };
+        const std::vector<int>& sc = su.scale != nullptr && !su.scale->empty() ? *su.scale : plain;
         const int m = int(sc.size());
         const int pc = ((su.note - su.key) % 12 + 12) % 12;
         int deg = 0, best = 99;

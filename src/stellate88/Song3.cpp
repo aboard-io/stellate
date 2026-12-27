@@ -105,7 +105,7 @@ Chord chordAt(const Song& s, int scene, double beat, int* index, int* prog) {
         return q->chords.back();
     }
     Chord c; // the key's tonic chord, stacked in the scale
-    const auto& sc = scaleSteps(s.scale);
+    const auto& sc = s.steps;
     c.root = c.bass = s.key;
     c.n = 3;
     if (sc.size() == 7) { c.tones[1] = sc[2]; c.tones[2] = sc[4]; }

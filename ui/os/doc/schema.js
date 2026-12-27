@@ -301,8 +301,10 @@ function build(M) {
   // tr: the chord's own key change in semitones (a lifted chorus); beats may be a half (a chord on half a bar of 3/4)
   // voicing: the composer's notes, semitones from the root at C4; addBass: the root doubled below; pedal: a held bass
   // note under this chord and span - 1 after it (theory.js, "the chord as the composer voices it")
-  S.chord = obj({ deg: str(6, 'I'), root: str(3, ''), q: oneOf(S.QUALS, 'MAJ'), inv: int(0, 5, 0), bass: str(3, ''), beats: num(0.25, 256, 4), tr: int(-12, 12, 0),
-    voicing: arr(int(-48, 48, 0), 0, 8), addBass: bit(0), pedal: nul(obj({ note: str(3, 'C'), span: int(1, 512, 1) }, { req: ['note', 'span'] })) }, { req: ['q', 'beats'] });
+  /** a chord's kind: a short name, or its notes over the root, "0 4 7 10 13" (ui/os/music/chord-kinds.js) */
+  S.kind = { t: 'kind', list: S.QUALS, def: 'MAJ', ok: (/** @type {any} */ v) => typeof v === 'string' && !!M.chordTones(v) };
+  S.chord = obj({ deg: str(6, 'I'), root: str(3, ''), q: S.kind, inv: int(0, 11, 0), bass: str(3, ''), beats: num(0.25, 256, 4), tr: int(-12, 12, 0),
+    voicing: arr(int(-48, 48, 0), 0, 12), addBass: bit(0), pedal: nul(obj({ note: str(3, 'C'), span: int(1, 512, 1) }, { req: ['note', 'span'] })) }, { req: ['q', 'beats'] });
   // home: the chord its scenes' patterns are written against (kept when the chords are edited; none: the first chord)
   S.prog = obj({ id: str(16, 'p1'), name: str(24, 'CHORDS'), chords: arr(S.chord, 0, 512), home: nul(S.chord) }, { req: ['id', 'chords'] });
   S.scene = obj({ picture: nul(any(null)), id: str(16, 's1'), name: str(24, 'SCENE'), pats: arr(int(-1, 63, 0), 0, maxT), padMute: arr(int(0, 0xFFFF, 0), 0, maxT), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, ''),
@@ -523,6 +525,7 @@ function build(M) {
       case 'num': return typeof v === 'number' && isFinite(v) && v >= n.min && v <= n.max;
       case 'str': return typeof v === 'string' && v.length <= n.max;
       case 'enum': return n.list.includes(v);
+      case 'kind': return n.ok(v);
       default: return true;
     }
   };
@@ -674,9 +677,9 @@ function build(M) {
   };
   const chordOk = (/** @type {any} */ tok) => !!tok && ((LETTER(tok[0]) >= 0 && isUpper(tok[0]) && nameChordOk(tok)) || romanChordOk(tok) || (LETTER(tok[0]) >= 0 && nameChordOk(tok[0].toUpperCase() + tok.slice(1))));
   // a token as a chord of a sequence (src/stellate88/Chords.cpp chordToJson)
-  const NAME_Q = { '': 'MAJ', maj: 'MAJ', m: 'MIN', min: 'MIN', '-': 'MIN', 7: '7', maj7: 'MAJ7', M7: 'MAJ7', m7: 'M7', min7: 'M7', dim: 'DIM', o: 'DIM', dim7: 'DIM', m7b5: 'M7B5',
-    'ø': 'M7B5', 'ø7': 'M7B5', aug: 'AUG', '+': 'AUG', sus2: 'SUS2', sus4: 'SUS4', sus: 'SUS4', '7sus4': 'SUS4', 6: '6', m6: 'M6', 9: '9', maj9: 'MAJ7', add9: 'ADD9', m9: 'MIN9',
-    mmaj7: 'MIN', 11: '11', 13: '13', 5: '5' };
+  const NAME_Q = { '': 'MAJ', maj: 'MAJ', m: 'MIN', min: 'MIN', '-': 'MIN', 7: '7', maj7: 'MAJ7', M7: 'MAJ7', m7: 'M7', min7: 'M7', dim: 'DIM', o: 'DIM', dim7: '0 3 6 9', m7b5: 'M7B5',
+    'ø': 'M7B5', 'ø7': 'M7B5', aug: 'AUG', '+': 'AUG', sus2: 'SUS2', sus4: 'SUS4', sus: 'SUS4', '7sus4': '0 5 7 10', 6: '6', m6: 'M6', 9: '9', maj9: '0 4 7 11 14', add9: 'ADD9', m9: 'MIN9',
+    mmaj7: '0 3 7 11', 11: '11', 13: '13', 5: '5' };
   const notePc = (/** @type {any} */ n) => { if (!n) return -1; let r = LETTER(n[0]); if (r < 0) return -1; for (const c of n.slice(1)) r += c === '#' ? 1 : c === 'b' ? -1 : 0; return ((r % 12) + 12) % 12; };
   const chordToJson = (/** @type {any} */ tok, /** @type {any} */ beats) => {
     if (!tok) return {};
@@ -696,7 +699,8 @@ function build(M) {
     if (suf === 'add6') suf = '6';
     if (seventh && !suf) suf = '7';
     let q = minor ? 'MIN' : 'MAJ';
-    if (['o', '°', 'dim', 'o7', '°7', 'dim7'].includes(suf)) q = 'DIM';
+    if (['o', '°', 'dim'].includes(suf)) q = 'DIM';
+    else if (['o7', '°7', 'dim7'].includes(suf)) q = '0 3 6 9';
     else if (['ø', 'ø7', 'm7b5'].includes(suf)) q = 'M7B5';
     else if (suf === '+' || suf === 'aug') q = 'AUG';
     else if (suf === '7') q = minor ? 'M7' : '7';

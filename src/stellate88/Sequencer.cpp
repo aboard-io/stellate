@@ -516,7 +516,7 @@ void Engine::scheduleStep(int t, long k) {
         { // the chord under this step (JUST tunes a choir to its root)
             const Chord& ch = rt.barChord[std::clamp(int(std::floor(double(j) * D / 4 + 1e-6)), 0, 3)];
             int tones = 0;
-            for (int q = 0; q < ch.n && q < 6; ++q) tones |= 1 << (((ch.tones[q] % 12) + 12) % 12);
+            for (int q = 0; q < ch.n; ++q) tones |= 1 << (((ch.tones[q] % 12) + 12) % 12);
             e.chord = uint16_t(((ch.root % 12 + 12) % 12) | (tones << 4));
         }
     }

@@ -71,6 +71,7 @@
    ],
    "files": [
     "theory.js",
+    "chord-kinds.js",
     "phrase.js",
     "counterpoint.js",
     "harmony.js",

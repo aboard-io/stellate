@@ -1162,7 +1162,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     songCtx.trackCount=S.nTracks;
     songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpm; songCtx.running = playing;
     songCtx.keyPc = ((S.key % 12) + 12) % 12;
-    songCtx.scale = pack::scaleMask(S.scale);
+    songCtx.scale = pack::scaleMask(S.steps);
     songCtx.tune = S.retuned ? S.tune.data() : hostTuned ? hostTune.data() : nullptr; // (the song's, or the DAW's: MTS-ESP)
     {
         long sceneBar = 0;
@@ -1174,7 +1174,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::floor(std::fmod(p16, 16.0) / 4), &st.chordIndex, &st.chordProg);
             if (ch.n > 0) {
                 songCtx.chordRoot = ((ch.root % 12) + 12) % 12;
-                for (int q = 0; q < ch.n && q < 6; ++q) songCtx.chord = uint16_t(songCtx.chord | (1u << (((ch.root + ch.tones[q]) % 12 + 12) % 12)));
+                for (int q = 0; q < ch.n; ++q) songCtx.chord = uint16_t(songCtx.chord | (1u << (((ch.root + ch.tones[q]) % 12 + 12) % 12)));
             }
         }
     }

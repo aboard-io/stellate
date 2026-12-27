@@ -1624,6 +1624,15 @@ M.CHORD_QUALITIES = ['MAJ', 'MIN', '7', 'MAJ7', 'M7', 'DIM', 'M7B5', 'AUG', 'SUS
 M.CHORD_TONES = { MAJ: [0, 4, 7], MIN: [0, 3, 7], 7: [0, 4, 7, 10], MAJ7: [0, 4, 7, 11], M7: [0, 3, 7, 10], DIM: [0, 3, 6], M7B5: [0, 3, 6, 10],
   AUG: [0, 4, 8], SUS2: [0, 2, 7], SUS4: [0, 5, 7], 6: [0, 4, 7, 9], M6: [0, 3, 7, 9], 9: [0, 4, 7, 10, 14], ADD9: [0, 4, 7, 14], MIN9: [0, 3, 7, 10, 14],
   11: [0, 4, 7, 10, 14, 17], 13: [0, 4, 7, 10, 14, 21], 5: [0, 7] };
+/** @type {Map<string, number[] | null>} */ const KINDS_READ = new Map();
+/** The notes of a chord's kind over its root: of a short name, or of notes written out, "0 4 7 10 13" (ui/os/music/chord-kinds.js).
+ * Decimals lie between two keys. null: it is neither @param {any} q @returns {number[] | null} */
+M.chordTones = q => {
+  const k = String(q); if (Object.hasOwn(M.CHORD_TONES, k)) return M.CHORD_TONES[k];
+  if (KINDS_READ.has(k)) return /** @type {any} */ (KINDS_READ.get(k));
+  const l = /^0( \d+(\.\d+)?){1,11}$/.test(k) ? k.split(' ').map(Number) : null, t = l && l.every((v, i) => !i || v > l[i - 1] && v <= 48) ? l : null;
+  if (KINDS_READ.size > 2000) KINDS_READ.clear(); KINDS_READ.set(k, t); return t;
+};
 M.CHORD_QUALITY_NAMES = { MAJ: '', MIN: 'm', 7: '7', MAJ7: 'maj7', M7: 'm7', DIM: 'dim', M7B5: 'm7b5', AUG: 'aug', SUS2: 'sus2', SUS4: 'sus4', 6: '6', M6: 'm6',
   9: '9', ADD9: 'add9', MIN9: 'm9', 11: '11', 13: '13', 5: '5' };
 /** @type {Record<string, number>} */
@@ -1641,13 +1650,14 @@ M.degreeRoot = (d, key, scale) => {
   const sc = M.SCALES[scale] && M.SCALES[scale].length === 7 ? M.SCALES[scale] : M.SCALES.MAJOR;
   return { root: (((key + sc[hit[1] - 1] + acc) % 12) + 12) % 12, minor: body[0] === body[0].toLowerCase(), used: i + hit[0].length };
 };
+const keyOf = (/** @type {number} */ v) => Math.floor(v + 0.5); // (between two keys: the nearest, the upper of two; the engine's Chords.cpp has the same)
 // a chord as pitch classes: { root, bass, tones (semitones above the root), lift }, or null
 M.chordPcs = (c, key = (M.song && M.song.key) || 0, scale = (M.song && M.song.scale) || 'MAJOR') => {
   if (!c) return null;
   let root, minor = false;
   if (c.deg) { const d = M.degreeRoot(c.deg, key, scale); if (!d) return null; root = d.root; minor = d.minor; }
   else { root = notePc(c.root); if (root < 0) return null; }
-  const q = c.q && M.CHORD_TONES[c.q] ? c.q : minor ? 'MIN' : 'MAJ', tones = M.CHORD_TONES[q];
+  const q = c.q && M.chordTones(c.q) ? c.q : minor ? 'MIN' : 'MAJ', tones = /** @type {number[]} */ (M.chordTones(q)).map(keyOf);
   const inv = clamp((c.inv || 0) | 0, 0, tones.length - 1);
   let bass = inv > 0 ? (root + tones[inv]) % 12 : root;
   if (c.bass && notePc(c.bass) >= 0) bass = notePc(c.bass);
@@ -1681,7 +1691,7 @@ M.spellChord = (c, prev = [], low = 48, key, scale) => {
   if (!p) return [];
   low = clamp(low | 0, 0, 115);
   const bassNote = low + (((p.bass - low) % 12) + 12) % 12, pcs = /** @type {number[]} */ ([]);
-  for (const t of p.tones.slice(0, 6)) { const pc = (((p.root + t) % 12) + 12) % 12; if (!pcs.includes(pc)) pcs.push(pc); }
+  for (const t of p.tones) { const pc = (((p.root + t) % 12) + 12) % 12; if (!pcs.includes(pc)) pcs.push(pc); }
   const out = [];
   if (prev && prev.length) {
     const centre = prev.reduce((a, b) => a + b, 0) / prev.length;

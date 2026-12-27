@@ -348,7 +348,7 @@ const chordIn = x => {
   const deg = typeof x.deg === 'string' && /^[b#]?[ivIV]+$/.test(x.deg) ? x.deg : '', root = typeof x.root === 'string' && H.rootPc({ root: x.root }, { key: 0, scale: 'MAJOR' }) >= 0 && /^[A-G][#b]?$/.test(x.root) ? x.root : '';
   if (!deg && !root) return null;
   /** @type {Chord} */ const ch = root ? { root, q: 'MAJ', beats: 4 } : { deg, q: 'MAJ', beats: 4 };
-  ch.q = H.QUALS.includes(x.q) ? x.q : root ? 'MAJ' : /^[b#]?[iv]/.test(deg) ? 'MIN' : 'MAJ';
+  ch.q = typeof x.q === 'string' && M.chordTones(x.q) ? x.q : root ? 'MAJ' : /^[b#]?[iv]/.test(deg) ? 'MIN' : 'MAJ';
   if (deg) ch.deg = deg.replace(/[iv]+/, (/** @type {string} */ m) => m.toUpperCase());
   ch.beats = clamp(Math.round((+x.beats || 4) * 4) / 4, 0.25, 256);
   ch.inv = clamp((x.inv | 0), 0, 3);

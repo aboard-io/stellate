@@ -1588,7 +1588,30 @@ void resolveTables(Song& s, const TableRom* rom) {
     for (auto& tr : s.tracks) refreshLayers(tr);
 }
 
-const std::vector<int>& scaleSteps(const std::string& name) {
+std::vector<int> notesWritten(const std::string& s, size_t most) {
+    std::vector<int> out;
+    if (s.empty() || s[0] != '0') return out;
+    const char* p = s.c_str();
+    double last = -1;
+    while (*p) {
+        char* end = nullptr;
+        const double v = std::strtod(p, &end);
+        if (end == p || !(v > last) || v > 48 || out.size() >= most || (*end && *end != ' ')) return {};
+        last = v;
+        const int k = int(std::floor(v + 0.5)); // (between two keys: the nearest, the upper of two; ui/model.js keyOf)
+        if (out.empty() || k > out.back()) out.push_back(k);
+        p = end;
+        while (*p == ' ') ++p;
+    }
+    return out;
+}
+
+std::vector<int> scaleSteps(const std::string& name) {
+    if (!name.empty() && name[0] == '0') {
+        std::vector<int> own = notesWritten(name, 48);
+        while (!own.empty() && own.back() > 11) own.pop_back();
+        if (!own.empty()) return own;
+    }
     static const std::map<std::string, std::vector<int>> scales = {
         { "MAJOR", { 0, 2, 4, 5, 7, 9, 11 } }, { "MINOR", { 0, 2, 3, 5, 7, 8, 10 } }, { "DORIAN", { 0, 2, 3, 5, 7, 9, 10 } },
         { "PHRYGIAN", { 0, 1, 3, 5, 7, 8, 10 } }, { "LYDIAN", { 0, 2, 4, 6, 7, 9, 11 } }, { "MIXOLYDIAN", { 0, 2, 4, 5, 7, 9, 10 } },
@@ -2208,6 +2231,7 @@ Song songFromJson(const Json& j0) {
     s.swingDiv = j["swingDiv"].integer(16) == 8 ? 8 : 16;
     s.key = ((j["key"].integer(0) % 12) + 12) % 12;
     s.scale = j["scale"].str("MAJOR");
+    s.steps = scaleSteps(s.scale);
     s.nTracks = std::clamp(int(j["tracks"].size()), 1, numTracks);
     s.tracks.size(s.nTracks);
     for (int t = 0; t < s.nTracks; ++t) readTrack(s, j, t);
