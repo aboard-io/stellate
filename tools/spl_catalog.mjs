@@ -108,7 +108,7 @@ if (!paletteSource.ok || !def || def.ps.length || def.body.length!==1 || def.bod
 const {rows:paletteRows}=ctx.window.S88Pix.literalArgs({rows:def.body[0].e});
 ctx.window.S88Pix.loadPalettes(paletteRows);
 
-const folders = ['songs','films','examples','panels','lessons','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes','instruments','stellate-85','snapper','basement','cricket','tandem','taproot','triphammer'];
+const folders = ['songs','films','room','examples','panels','lessons','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes','instruments','stellate-85','snapper','basement','cricket','tandem','taproot','triphammer'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 /** @type {string[]} */ const hostLibraries = [];
 const artwork = iconNames(), metadata = {}, libraries = {}, paths = {};
@@ -179,7 +179,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
   if (issue) fail('line '+issue.line+' — '+issue.error);
   for (const lib of parsed.uses) imports.push({ lib, fail });
   // The genre and preset builders own their display order and compiled data.
-  if (kind === 'sounds' || kind === 'genres' || kind === 'presets' || kind === 'repertoire' || kind === 'scores' || kind === 'faces' || kind === 'theory' || kind === 'lines' || kind === 'styles' || kind === 'rooms' || kind === 'room' || kind === 'stoats' || kind === 'film' || kind === 'band' || kind === 'starts') continue; // (styles, rooms, stoats, film, band and starts: tools/content.mjs. lines: songs of one line, held to it by tests/one-line.test.mjs. theory: tools/spl_world.mjs checks and gathers it; faces: what an instrument of the engine's says of itself, tools/make_micro_ports.mjs reads them; repertoire: the studies, tools/genres.js reads them; scores: tools/import_midi.mjs writes and lists them)
+  if (kind === 'sounds' || kind === 'genres' || kind === 'presets' || kind === 'repertoire' || kind === 'scores' || kind === 'faces' || kind === 'theory' || kind === 'lines' || kind === 'styles' || kind === 'rooms' || kind === 'stoats' || kind === 'film' || kind === 'band' || kind === 'starts') continue; // (styles, rooms, stoats, film, band and starts: tools/content.mjs. lines: songs of one line, held to it by tests/one-line.test.mjs. theory: tools/spl_world.mjs checks and gathers it; faces: what an instrument of the engine's says of itself, tools/make_micro_ports.mjs reads them; repertoire: the studies, tools/genres.js reads them; scores: tools/import_midi.mjs writes and lists them)
   // Alternate graph implementations live beside the direct mangle formulas.
   if (kind === 'mangles' && parts.length === 3 && parts[1] === 'patched') continue;
   if (parts.length < 2 || parts.length > 3 || !folders.includes(kind)) { fail('Choose a folder in ui/spl/CONTRIBUTING.md'); continue; }
@@ -533,6 +533,17 @@ const machines=[['boom','BOOM MACHINE','Sixteen drums and sixteen steps, with a 
 const starting=d=>readdirSync(d).sort().filter(f=>/^start.*\.json$/.test(f)||/bands$/.test(d)&&/\.json$/.test(f)).flatMap(f=>JSON.parse(read(join(d,f)))), things=join(ui,'table/things');
 const tables=[{id:'first',name:'A fan',folder:'first',things:[{kind:'in'},{kind:'fan'}]},{id:'air',name:'Across the room',folder:'first',things:[{kind:'in'},{kind:'fan'}]},...readdirSync(things).sort().flatMap(n=>starting(join(things,n))),...starting(join(ui,'table/bands'))]
   .map(({id,name,folder,things:on=[]})=>({id,name,folder,on:[...new Set(on.map(x=>x.kind))].filter(k=>k!=='out')}));
+const shelves = {'first-steps':'first','how-it-works':'how','quiet-rooms':'quiet','tape-loops':'tape','film-and-glass':'film','synth-rooms':'synths'};
+const pieceNames = files.room.map(id => {
+  const key = 'room/'+id, path = paths[key], folder = path.split('/')[1], {title:name,about} = metadata[key];
+  if (!name || !about) throw Error(path+' needs @title and @about');
+  tables.push({id,name,about,path:'spl/'+path+'.spl',folder:shelves[folder] || folder});
+  return 'tablething-start-'+id+' = '+name;
+}).join('\n')+'\n';
+const roomWords = join(ui,'locales/en/room-pieces.ftl');
+if (process.argv.includes('--check')) {
+  if (read(roomWords)!==pieceNames) throw Error('Run node tools/spl_catalog.mjs for the Room names');
+} else if (!process.env.S88_SPL_CATALOG) writeFileSync(roomWords,pieceNames);
 const libraryText=JSON.stringify(Object.assign(shelf,{tables,studios:shelf.studios.filter(x=>!/^spl\/studios\/theory-/.test(x.path)).concat(inFolders),racks:JSON.parse(racksText).racks.map(({id,title,about})=>({id,path:'spl/racks/'+id+'.spl',name:title.toUpperCase(),kind:'rack',about})).concat(machines),tutorials}));
 if (process.argv.includes('--check')) {
   if (libraryText!==library.trimEnd()) { console.error('The racks or tutorials in the module list are stale. Run npm run spl:index and include ui/library-index.json.'); process.exit(1); }

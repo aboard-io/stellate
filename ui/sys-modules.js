@@ -123,8 +123,8 @@ function buildCatalog(sources) {
   }
 
   // (whole rooms to begin with, each found by its name and by what stands in it)
-  for (const { id, name, folder, on = [] } of (idx.tables || [])) {
-    byCat.room.push({ uid: 'room/' + id, cat: 'room', kind: 'room', id, folder, name, title: name, about: on.join(' ').replace(/-/g, ' '), path: '' });
+  for (const { id, name, folder, on = [], path = '', about } of (idx.tables || [])) {
+    byCat.room.push({ uid: 'room/' + id, cat: 'room', kind: 'room', id, folder, name, title: name, about: about || on.join(' ').replace(/-/g, ' '), path });
   }
 
   // (Loss has no script of its own: it records the other loops)

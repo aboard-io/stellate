@@ -1,5 +1,5 @@
 # @title Effects rack
-# @about Select this cabinet to patch the room or a player's mixer inserts. The lights follow bypass and the knobs follow the mix.
+# @about Patch the room or a player here.
 thing rack v1
   stands 48 56 90
   weighs 36000

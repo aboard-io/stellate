@@ -144,14 +144,30 @@ C.about({
   'room.size.w': { tip: 'How wide it is, in centimetres', min: 200, max: 4000 }, 'room.size.d': { tip: 'How deep it is, in centimetres', min: 200, max: 4000 }, 'room.size.h': { tip: 'How high it is, in centimetres', min: 200, max: 1500 }, 'room.size.walls': { tip: 'Choose from ' + T.WALLS.join(', ') }, 'room.size.mix': { tip: 'From the near microphones to the pair', min: 0, max: 100 }, 'room.size.off': { tip: 'True: no room, as a table of its own' },
   'room.untie.string': { tip: 'Its number, from 0. READ says them' }, 'room.pattern.name': { tip: 'A genre: FUNK' },
 });
+// Whole songs share the starts' addresses. Only the page has a library and a Room to enter.
+const piece = (/** @type {string} */ id) => id && !T.START.some((/** @type {any} */ p) => p.id === id) && A.splPaths['room/' + id];
+async function openPiece(/** @type {string} */ id) {
+  if (A.shelves) {
+    await A.shelves.ready();
+    const shelves = A.shelves, e = shelves.get('room/' + id);
+    if (!e) return false;
+    const open = () => shelves.use(e, 0);
+    if (!window.S88L.songChanged()) return open();
+    Host.confirm({ title: e.name, text: msg('tabletop-replace', { song: M.song.name, piece: msg('tablething-start-' + id) }), ok: msg('app-open') }, open);
+    return 'asked';
+  }
+  const src = await window.S88L.fetchText('spl/' + piece(id) + '.spl');
+  return !!src && (await A.runHere(src, {}, msg('tablething-start-' + id))).ok;
+}
 C.defs('tabletop', [
   { id: 'room.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: ['tracks', 'scenes', 'tapeTable', 'bpm', 'key', 'scale', 'sections'], icon,
     label: () => msg('tabletop-use'), tip: () => msg('tabletop-use-tip'),
-    opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })),
-    when: (/** @type {any} */ c, /** @type {any} */ a) => !!c.s.tracks[a.t ?? c.t] && (a.preset == null || T.START.some((/** @type {any} */ p) => p.id === a.preset)) && !crowded(c, a),
+    opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })).concat(A.splFiles.room.map((/** @type {string} */ id) => ({ label: '♪ ' + msg('tablething-start-' + id), value: id }))),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => !!c.s.tracks[a.t ?? c.t] && (a.preset == null || T.START.some((/** @type {any} */ p) => p.id === a.preset)) && !crowded(c, a) || !!piece(a.preset),
     whyNot: (/** @type {any} */ c, /** @type {any} */ a) => msg(!c.s.tracks[a.t ?? c.t] ? 'tabletop-why-no-track' : crowded(c, a) ? 'tabletop-why-tracks' : 'tabletop-why-no-preset'),
     gen: () => ({ preset: 'first' }),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      if (piece(a.preset)) return openPiece(a.preset);
       // (the players that the last start brought go, if nothing was written on them)
       const gone = T.stands.brought(c.s).filter((/** @type {number} */ k) => k !== (a.t ?? c.t)).reverse(); if (gone.length) {
         let s = c.s, to = a.t ?? c.t; const ops = []; for (const k of gone) { const l = E.removeTrack(s, k); s = O.applyAll(s, l); ops.push(...l); if (k < to) --to; }

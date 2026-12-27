@@ -233,7 +233,19 @@ const saveNow = async (/** @type {boolean} */ as) => {
   return name;
 };
 let saving = /** @type {Promise<unknown>} */ (Promise.resolve());
-L.saveSong = ({ as = false } = {}) => { const now = saving.then(() => saveNow(as)); saving = now.catch(() => {}); return now; };
+// Seal the edit being saved so another turn of the same dial counts as a change.
+const savedSteps = new Map();
+L.songChanged = () => {
+  const step = window.S88Doc.history.at(-1), saved = savedSteps.get(M.song.id);
+  return saved ? saved.deref() !== step || !step : !!step && step.label !== 'OPEN';
+};
+L.saveSong = ({ as = false } = {}) => { const now = saving.then(async () => {
+  const doc = window.S88Doc, step = doc.history.at(-1), id = M.song.id;
+  doc.seal();
+  const name = await saveNow(as);
+  if (step) savedSteps.set(id, new WeakRef(step)); else savedSteps.delete(id);
+  return name;
+}); saving = now.catch(() => {}); return now; };
 // A disk and a film both need the takes belonging to the same completed
 // loop generations. Work on a detached song so neither changes the timeline.
 L.songWithMedia = async json => {

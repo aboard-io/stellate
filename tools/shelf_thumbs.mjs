@@ -22,7 +22,9 @@ const todo = [...new Map(list)].filter(([n]) => want.test(n) && !(missing && exi
 const BEFORE = { 'lab-stoats': async p => { await p.waitForSelector('.st-tile'); await p.fill('[data-k=find]', 'Batucada'); await p.locator('.st-one[data-id="samba-batucada"]').click(); await p.waitForSelector('[data-ready]'); await p.click('[data-k=show]'); await p.locator('[role=menuitem], [role=menuitemradio]').last().click(); } };
 const one = async () => {
   let p = null; for (let x; (x = todo.shift());) try {
-    if (p) await p.page.close(); p = await room(ctx, x[1]); const whole = p.locator('.rk-case .cl-face, .rk-case .wh-sheet').first(), is = x[0].startsWith('rack-') && await whole.count() > 0; if (is) await p.page.setViewportSize({ width: 1280, height: 1500 }); await BEFORE[x[0]]?.(p); await p.page.waitForTimeout((+process.env.SECONDS || 2.5) * 1000);
+    if (p) await p.page.close(); p = await room(ctx, x[1]);
+    if (x[0].startsWith('preset-')) await p.page.waitForFunction(id => window.S88Rooms.view() === id, x[1].slice(5));
+    const whole = p.locator('.rk-case .cl-face, .rk-case .wh-sheet').first(), is = x[0].startsWith('rack-') && await whole.count() > 0; if (is) await p.page.setViewportSize({ width: 1280, height: 1500 }); await BEFORE[x[0]]?.(p); await p.page.waitForTimeout((+process.env.SECONDS || 2.5) * 1000);
     // (a room to begin with: only its picture, with nothing that is pressed on it)
     const preset = x[0].startsWith('preset-'); if (preset) await p.addStyleTag({ content: '.tb-stage > :not(canvas), .tb > .tt-bar { visibility: hidden !important }' });
     const png = await (is ? whole : preset ? p.locator('.tb-stage') : p.page.locator('.room')).screenshot({ timeout: 60000 }); // (a whole instrument: its face, all of it)

@@ -141,8 +141,9 @@ function mount(el, host) {
   /** a tape just laid is what is chosen: how long it is comes next */
   const laid = () => { const q = table()?.things.find(x => x.kind === 'tape'); if (q) choose('g' + q.slot, true); };
   /** the rooms to begin with, in the folders that the library has them in (ui/kit/shelf.js) */
+  const startsHere = host?.roomStarts?.().map(e => ({ id: e.table, name: e.name, folder: e.src.folder, path: e.src.path })) || T.START;
   const FOLDERS = [['first', 'begin-here'], ['bands', 'bands-in-a-room'], ['clockwork', 'clockwork'], ['tape', 'tape-loops'], ['film', 'film-and-glass'], ['synths', 'synth-rooms'], ['quiet', 'quiet-rooms'], ['disasters', 'disasters'], ['how', 'how-it-works']]
-    .map(([id, word]) => ({ id, name: msg('folder-' + word), list: T.START.filter(p => p.folder === id) })).filter(f => f.list.length);
+    .map(([id, word]) => ({ id, name: msg('folder-' + word), list: startsHere.filter(p => p.folder === id) })).filter(f => f.list.length);
   const starts = at => P.menu(at, FOLDERS.map(f => ({ label: f.name, sub: true, go: () => root.setTimeout(() => P.menu(at, f.list.map(p => ({ label: p.name, on: p.id === begun, go: () => begin_(p.id) })), { label: f.name })) })), { label: msg('tabletop-start') });
   let folder = 'first'; // (the one that is open in an empty room)
   // ---- pegs: a wheel's as a row of steps, each as wide as a thumb; and the program's drummers
@@ -265,7 +266,12 @@ function mount(el, host) {
     paintHandles(); paintKeys(); was = M.song; stamp = key(); if (focus) { const l = [...box.querySelectorAll('[data-k]')].filter(x => x.dataset.k === focus), e = l[nth] || l[0]; if (e) e.focus({ preventScroll: true }); }
   }
   /** begin with a whole table, and look at it */
-  const begin_ = preset => { sel = ''; run('room.use', { t: here(), preset }); laid(); if (room) { follow(); /* (what is seen from its best side is the new room, not the one before) */ room.state.shown = false; nearTo = -1; inner = []; room.all(true); opens = T.START.find(p => p.id === preset) || true; } paint(); };
+  const begin_ = preset => {
+    if (startsHere.find(p => p.id === preset)?.path) return C.exec('room.use', { preset });
+    run('room.use', { t: here(), preset });
+    showStart(preset);
+  };
+  const showStart = preset => { sel = ''; laid(); if (room) { follow(); /* (what is seen from its best side is the new room, not the one before) */ room.state.shown = false; nearTo = -1; inner = []; room.all(true); opens = T.START.find(p => p.id === preset) || true; } paint(); };
   const PREVIEW = T.state(T.START[0]), bare = s => { const t = s && taped(); return t ? { ...t.tape, light: s.light } : { things: [], heads: [], way: [], light: s ? s.light : 80 }; };
   const key = () => JSON.stringify([track(), crew.snapshot(), M.song.tracks[track()]?.host?.state || 0, M.song.tracks.map(t => [t.name, t.stands, t.host?.id === 'stand' && t.host]), M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, parts.stamp()]);
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
@@ -544,7 +550,14 @@ function mount(el, host) {
   const kinds = q => q.things.map(t => t.kind).sort().join(), like = p => kinds(p) === kinds(table()) && (!p.tape || M.song.tapeTable?.name === p.tape); // (and the same tape: they stand alike, but for it)
   // (and two that have the same things are told apart by which was begun with, or by where they stand while none has been touched)
   const stood = q => JSON.stringify([q.things.map(t => [t.slot, t.kind, t.x, t.y, t.turn, t.set]), q.strings]), other_ = v => T.START.find(p => p.id !== v && like(p) && stood(T.state(p, solids())) === stood(table()));
-  root.S88Rooms?.stand({ view: () => (table() && T.START.find(p => p.id === begun && like(p))?.id) || '', go: v => {
+  const pieceHere = id => begunIn === M.song.id && startsHere.some(p => p.id === id && p.path);
+  root.S88Rooms?.stand({ view: () => (table() && (pieceHere(begun) ? begun : T.START.find(p => p.id === begun && like(p))?.id)) || '', go: v => {
+    const piece = A.shelves?.get('room/' + v);
+    if (piece?.src.path) {
+      if (piece.opened !== M.song.id) return begin_(v);
+      delete piece.opened;
+      begun = v; begunIn = M.song.id; showStart(v); return;
+    }
     const start = T.START.find(p => p.id === v), other = table();
     if (!start) return;
     const same = !!other && like(start) && (!begun || begun === v || begunIn !== M.song.id) && !other_(v);
