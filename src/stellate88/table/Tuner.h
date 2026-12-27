@@ -100,7 +100,7 @@ public:
     bool quiet() const override { return b.works.still() && iron.quiet(); }
     int tell(float* to) const override { b.works.tell(to); to[7] = b.along; to[8] = angle; to[9] = next; to[10] = b.out; to[11] = finger(); return 12; } // and where on its rail it is; how far round its wrench stands, in turns; how far it will turn, in quarters; how far out its beam is; and its finger
     // in one number: whether it is down, and where: how far out, aside, and under the pins, cm
-    float finger() const { return float(int(b.held > 0) | int(std::clamp(b.key.x, 0.f, 63.5f) * 2) << 1 | int(std::clamp(b.key.y + 32, 0.f, 63.75f) * 4) << 8 | int(std::clamp(b.works.roof - b.key.z, 0.f, 31.f) + 0.5f) << 16); }
+    float finger() const { return float(int(b.held > 0) | int(std::clamp(b.key.x, 0.f, 63.5f) * 2) << 1 | int(std::clamp(b.key.y + 32, 0.f, 63.75f) * 4) << 8 | (b.key.z > 0 ? int(std::clamp(b.works.roof - b.key.z, 0.f, 31.f) + 0.5f) : 0) << 16); }
 };
 
 } // namespace tabletop

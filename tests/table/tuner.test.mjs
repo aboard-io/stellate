@@ -18,3 +18,9 @@ test('its finger puts the string\u2019s key down before the wrench turns, withou
   for (let t = 0; t < 150 && struck === null; ++t) { e.render(0.01); const m = more().slice(1, 89), k = m.findIndex(b => b & 64); if (k >= 0 && first === null) first = { t, k }; if (m.some(b => (b & 63) > 3)) struck = t; }
   assert(first && struck !== null && struck - first.t > 20 && struck - first.t < 45, JSON.stringify({ first, struck })); assert(more()[1 + first.k] & 128, 'its damper is up'); assert.deepEqual(more().slice(104, 115), blows, 'no hammer rose'); e.render(0.8); assert((more()[1 + first.k] & 63) > 3, 'and it rings on');
 });
+test('its finger finds the key of a piano that has lost a leg', async () => {
+  const under = async lost => { const s = beside(K, { EVERY: 3, TWIST: 1, EACH: 6 }), e = await start({ ...s, things: s.things.map(q => (q.kind === 'piano' ? { ...q, worn: lost } : q)) }, { note: null }); e.render(2.2); return (e.status().tabletop.things.find(q => q[14] >> 16)?.[14] ?? 0) >> 16; };
+  const whole = await under([]); assert(whole > 5 && whole < 30, 'a finger: ' + whole);
+  // (behind, the pins go down further than the keys)
+  for (const [leg, less] of [[0, 0], [1, 0], [2, 6]]) { const now = await under([['leg', leg, 100]]); assert(Math.abs(now - whole + less) <= 1.5, `leg ${leg}: ${now} cm under the pins, and ${whole} when it stands`); }
+});
