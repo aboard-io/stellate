@@ -100,7 +100,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
                 p.roll.most = std::max(p.roll.most, h.len);
                 l.push_back(h);
             }
-            p.roll.holes = l.data(); p.roll.many = int(l.size());
+            p.roll.holes = l.data(); p.roll.many = int(l.size()); p.roll.cut = s.serial;
             p.roll.length = std::clamp(num(roll, "length", 64), 1.f, 65536.f); p.roll.from = std::clamp(num(roll, "from", 0), 0.f, 65536.f);
             p.roll.parts = num(roll, "parts", -1); p.roll.again = roll["again"].integer(0) != 0;
         }

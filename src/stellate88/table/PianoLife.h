@@ -36,7 +36,7 @@ public:
         // (the strings hear how worn they are, four keys a step: some milliseconds, and it is the same wherever a take began)
         for (int i = 0; i < (fresh ? KEYS : 4); ++i) { next = (next + 1) % KEYS; s.ruin.worn(s, LOW + next, b.wear.told(next)); }
         fresh = false;
-        b.roll.step(w, w.dial(D::PAPER), w.dial(D::CATCHES) > 0,
+        b.roll.step(w, paper, w.dial(D::PAPER), w.dial(D::CATCHES) > 0,
             [&](int key, float how) {
                 if (key < LOW || key >= LOW + KEYS) return;
                 if (!w.silent) s.strike(key, how);
@@ -76,6 +76,18 @@ public:
         else if (joules > 1) b.wear.cracks((joules - 1) * 0.0045f * (0.6f + 0.6f * q.sharp) * much * (std::fabs(q.way.z) < 0.45f ? 0.25f : 1.f));
         if (heard && joules > 4) shudder(*heard, joules);
     }
+    // how it hangs on the legs it has: every place on it is so much higher or lower, `up + x * its x + y * its y` (piano-life.js draws the same plane)
+    struct Hang { float up = 0, x = 0, y = 0; float at(float px, float py) const { return up + x * px + y * py; } };
+    static Hang hangs(const Body& b) {
+        static constexpr float DROPS[Wear::LEGS] = { 11, 11, 50 }; // (in front the pedals stop it, and behind nothing does before the table)
+        const Wear& a = b.wear;
+        const bool both = a.leg[0] == 255 && a.leg[1] == 255;
+        float y[Wear::LEGS]; bool any = false;
+        for (int i = 0; i < Wear::LEGS; ++i) { y[i] = -DROPS[i] * (i < 2 && both ? 0.5f : 1.f) * a.fallen(i); any = any || y[i] != 0; }
+        if (!any) return {};
+        const float c = (y[1] - y[0]) / (FEET[1][1] - FEET[0][1]), k = (y[2] - y[0] - c * (FEET[2][1] - FEET[0][1])) / (FEET[2][0] - FEET[0][0]);
+        return { y[0] - k * FEET[0][0] - c * FEET[0][1], k, c };
+    }
     static int leg(Vec p) { int best = -1; float near = 17; for (int i = 0; i < Wear::LEGS; ++i) { const float d = std::hypot(p.x - FEET[i][0], p.y - FEET[i][1]); if (d < near) { near = d; best = i; } } return best; }
 
     bool quiet(const Body& b) const { return b.wear.down <= 0; }
@@ -95,6 +107,7 @@ private:
     bool fresh = true;                                // the strings have still to be told all of how worn they are
     int next = 0;
     uint32_t pressed[4] = {};
+    Paper paper;                                      // the roll that is in it, as it was read
     // the keys under what came to rest there. One goes down under about fifty grams
     static void lies(const Put::Rest& q, uint32_t* to) {
         if (q.z < 71 || q.z > 82) return;

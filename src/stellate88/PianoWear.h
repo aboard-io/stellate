@@ -23,7 +23,7 @@ struct Wear {
     struct Key { int16_t cents[3]; uint8_t fray, gone, bare, lies; }; // lies: 0, or 128 (on the key above) and how far along, 1..127
     Key key[KEYS];
     uint8_t leg[LEGS];                               // 0 whole, 255 gone
-    uint8_t broken;                                  // how much has gone since the round began
+    uint8_t broken, last;                            // how much has gone since the round began; which leg went last
     float crack, lean, down;                         // lean: 0..3 legs' worth, as it is by now. down: seconds until it lands, 0 no more
 
     static int strings(int key) { return key <= piano::OPEN_ONE ? 1 : key <= piano::OPEN_TWO ? 2 : 3; }
@@ -126,9 +126,11 @@ struct Wear {
         if (i < 0 || i >= LEGS || leg[i] == 255) return false;
         leg[i] = uint8_t(std::min(255.f, float(leg[i]) + joules * 7 * scale));
         if (leg[i] < 255) return false;
-        down = FALLS; count();
+        down = FALLS; last = uint8_t(i); count();
         return true;
     }
+    // how far each corner is down by now, 0..1
+    float fallen(int i) const { if (leg[i] != 255) return 0; return i == last && down > 0 ? std::clamp(lean - float(legs() - 1), 0.f, 1.f) : 1; }
     // it comes down. True at the step in which it lands
     bool falls(float dt) {
         const float to = float(legs());

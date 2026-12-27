@@ -13,6 +13,7 @@ namespace tabletop {
 class Mallets : public Thing {
     using D = dials::mallets;
     static constexpr int MOST = 8;
+    static constexpr float OVER = 5.5f; // (its rail over what it hits: look.js)
     struct Body { machine::Works works; float swing[MOST] = {}, x[MOST] = {}, y[MOST] = {}; } b;
     machine::Clatter iron;
 
@@ -45,7 +46,8 @@ public:
         const int n = many(w);
         if ((w.now & 255) == 0) { // (for the picture)
             for (int k = 0; k < n; ++k) { const Vec p = w.me().local(place(w, k)); b.x[k] = p.x; b.y[k] = p.y; }
-            b.works.looks(w, place(w, n / 2));
+            const Vec mid = place(w, n / 2);
+            b.works.looks(w, mid, machine::Works::joint(w, mid, OVER));
         }
         if (w.dial(D::HAMMER) <= 0) return;
         const float worn = w.dial(D::WORN) * 0.01f;
@@ -61,7 +63,7 @@ public:
             const Vec p = w.me().local(o.at); b.x[k] = p.x; b.y[k] = p.y;
             // (no two strokes land quite alike)
             o.at.x += 0.5f * (World::some(q.n + 1) - 0.5f); o.at.y += 0.35f * (World::some(q.n + 2) - 0.5f);
-            o.grams = GRAMS[with]; o.wide = WIDE[with]; o.with = with; o.speed = w.dial(D::FORCE) * how; o.n = q.n; o.when = float(q.at);
+            o.grams = GRAMS[with]; o.wide = WIDE[with]; o.with = with; o.speed = w.dial(D::FORCE) * how; o.n = q.n; o.when = float(q.at); o.high = machine::Works::joint(w, o.at, OVER);
             w.hit(int(note(w, k) + 0.5f), std::clamp(o.speed / 420, 0.05f, 1.f), float(q.at));
             w.blow(o);
             iron.click(w, 0.10f + 0.10f * how, 0.72f, q.at);
