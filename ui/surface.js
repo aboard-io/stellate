@@ -262,7 +262,7 @@ function song(region) {
     g.U.from = Math.min(g.U.from, bars.last(box));
     P.fill(box, g.arrange(box));
     surface().scrollLeft = g.U.from * g.barWide(box);
-    g.holdName(surface());
+    g.holdName(surface(), true);
     wholeRows(surface());
     chosenInView(surface());
   };

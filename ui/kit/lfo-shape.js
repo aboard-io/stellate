@@ -218,11 +218,13 @@ function plot(o) {
   // (rings go by the room there is, which is known once it stands on the page)
   if (W.ResizeObserver) new W.ResizeObserver(() => el.isConnected && draw()).observe(way);
   if (o.live) W.S88ModLive?.each(el, time => {
-    const x = time == null ? null : o.live(time); dot.hidden = !x; if (!x) return;
+    const x = time == null ? null : o.live(time); dot.hidden = !x; if (!x) { trail = []; ghost([]); return; }
     if (RANDOM.includes(now().shape)) {
       // (no two turns of chance are alike: what it does is drawn as it does it, over what it is like)
       if (trail.length && x.phase < trail[trail.length - 1][0]) trail = [];
-      trail.push([x.phase, x.value]); const l = now(), c = Math.min(1, cycle()), up = v => 100 - (l.uni ? v * 100 : 50 + v * 50);
+      // (no more points than there are places to see)
+      if (trail.length && x.phase - trail[trail.length - 1][0] < 1 / 300) trail[trail.length - 1][1] = x.value; else trail.push([x.phase, x.value]);
+      const l = now(), c = Math.min(1, cycle()), up = v => 100 - (l.uni ? v * 100 : 50 + v * 50);
       ghost(trail.map(([p, v]) => [p * c * 100, up(v)]));
     }
     const l = now(), q = ++frames % 2 || RANDOM.includes(l.shape) ? null : o.morph?.() || {}; dot.style.transform = W.S88Frames.over(x.phase * Math.min(1, cycle()), l.uni ? x.value : 0.5 + x.value * 0.5);

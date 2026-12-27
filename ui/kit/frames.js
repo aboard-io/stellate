@@ -85,7 +85,13 @@ function pen(after) {
   let wide = 0, high = 0, dots = 1, lines = [];
   cv.setAttribute('aria-hidden', 'true');
   Object.assign(cv.style, { position: 'absolute', left: -BESIDE + 'px', top: -BESIDE + 'px', pointerEvents: 'none' });
+  /** as many dots as the screen has there, which can be another screen now. (A dot of it is a dot of the screen) */
+  const size = () => {
+    dots = root.devicePixelRatio || 1;
+    for (const [k, long] of [['width', wide], ['height', high]]) { cv[k] = wide ? Math.ceil((long + 2 * BESIDE) * dots) : 0; cv.style[k] = cv[k] / dots + 'px'; }
+  };
   const draw = (now = lines) => {
+    if (wide && dots !== (root.devicePixelRatio || 1)) size();
     if (!now.length && !lines.length || !wide) { lines = now; return; }
     lines = now;
     const d = dots;
@@ -103,9 +109,7 @@ function pen(after) {
   // (its size is told, and never asked for: that would lay the page out in the middle of a frame)
   const told = new ResizeObserver(([q]) => {
     ({ width: wide, height: high } = q.contentRect);
-    dots = root.devicePixelRatio || 1;
-    // (a dot of it is a dot of the screen)
-    for (const [k, long] of [['width', wide], ['height', high]]) { cv[k] = wide ? Math.ceil((long + 2 * BESIDE) * dots) : 0; cv.style[k] = cv[k] / dots + 'px'; }
+    size();
     draw();
   });
   after.after(cv);

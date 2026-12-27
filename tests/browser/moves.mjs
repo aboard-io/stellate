@@ -1,0 +1,100 @@
+// What moves by itself on the page is right as well as cheap (ui/kit/frames.js, ui/mod-live.js, the clocks of ui/daw.js):
+//   the clocks go on with a page that is late, and are as wide as their words after the window or the letters are others
+//   a meter that comes back into view does not show a peak of before
+//   the dot of the large LFO has its own look, and its lines are cleared when nothing moves any more
+//   a scroll within one part of the song asks the page for no layout
+//   modulation has one timer, and draws a mark once a frame
+import assert from 'node:assert/strict';
+import { chromium, home } from './site.mjs';
+import { silent } from './silent.mjs';
+
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), errors = [], bad = [];
+page.on('pageerror', e => errors.push(e.message));
+const wait = ms => page.waitForTimeout(ms);
+/** each is tried, and all that is wrong is told at once */
+const check = async (what, go) => { try { await go(); console.log('ok  ', what); } catch (e) { bad.push(what); console.log('FAIL', what + ':', e.message.split('\n')[0]); } };
+try {
+  await silent(page);
+  // (the page's timers, frames and reads of a size are counted; and each frame can be made late)
+  await page.addInitScript(() => {
+    const T = window.TOLD = { timers: new Set(), late: 0, reads: 0, draws: 0 }, { setTimeout: set, clearTimeout: clear, requestAnimationFrame: raf } = window;
+    window.setTimeout = (f, ms, ...a) => { const mine = /mod-live/.test(new Error().stack), id = set(() => { T.timers.delete(id); f(...a); }, ms); if (mine) T.timers.add(id); return id; };
+    window.clearTimeout = id => { T.timers.delete(id); clear(id); };
+    window.requestAnimationFrame = f => T.fast ? set(() => f(performance.now()), 3) : raf(t => { if (T.late) set(() => f(performance.now()), T.late); else f(t); });
+    const { get } = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get() { if (/\bsecheld\b/.test(this.className)) ++T.reads; return get.call(this); } });
+    const box = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () { if (/\b(pos|clock)\b/.test(this.className)) ++T.clocks; return box.call(this); };
+    T.clocks = 0;
+  });
+  await page.goto(home('#song')); await page.waitForFunction(() => window.S88Surface?.whole); await wait(1500);
+  const text = sel => page.evaluate(s => document.querySelector(s).textContent, sel);
+  const width = sel => page.evaluate(s => { const e = document.querySelector(s), was = e.getBoundingClientRect().width, own = e.style.width, held = e.classList.contains('held'); e.classList.remove('held'); e.style.width = ''; const free = e.getBoundingClientRect().width; e.style.width = own; if (held) e.classList.add('held'); return [was, free]; }, sel);
+  const same = async why => { for (const c of ['.pos', '.clock']) { const [is, free] = await width(c); assert.ok(Math.abs(is - free) < 0.5, `${why}, ${c} is ${is} wide, and would be ${free}`); } };
+
+  await check('a clock is as wide as its words when the window is another, though the words are the same', async () => {
+    await same('at first'); await page.setViewportSize({ width: 1100, height: 900 }); await wait(1300); await same('in a narrower window'); await page.setViewportSize({ width: 1440, height: 900 }); await wait(1300); await same('back');
+    await page.addStyleTag({ content: '.lcd .pos, .lcd .clock { letter-spacing: 6px }' }); await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone'))); await wait(1300); await same('with other letters');
+  });
+  await check('a clock that is not shown is not measured each frame', async () => {
+    await page.addStyleTag({ content: '.lcd .clock { display: none !important }' }); await page.evaluate(() => S88Surface.page.g.play()); await wait(800);
+    const n = await page.evaluate(async () => { TOLD.clocks = 0; await new Promise(r => setTimeout(r, 1000)); return TOLD.clocks; });
+    await page.evaluate(() => { S88Surface.page.g.play(); [...document.querySelectorAll('style')].at(-1).remove(); }); await wait(500); assert.ok(n <= 4, n + ' in a second');
+  });
+  await check('the time goes on when every frame finds another sixteenth', async () => {
+    await page.evaluate(() => { TOLD.late = 170; S88Surface.page.g.play(); }); await wait(4000);
+    const at = await page.evaluate(() => [document.querySelector('.clock').textContent, S88.transport.posSteps]), secs = Number(at[0].split(':').at(-1));
+    await page.evaluate(() => { TOLD.late = 0; S88Surface.page.g.play(); }); await wait(600); assert.ok(secs > 1.5, `after four seconds it says ${at[0]}, at the step ${at[1]}`);
+  });
+
+  await check('a meter that comes back into view has no peak of before', async () => {
+    const got = await page.evaluate(async () => {
+      const rest = ms => new Promise(r => setTimeout(r, ms)), e = document.querySelector('.surface .head .lvl') || document.querySelector('.surface .lvl'), line = e.querySelector('.lvl-top'), high = () => Number(line.style.opacity || 0) && 100 - Math.abs(parseFloat(line.style.transform.match(/-?[\d.]+(?=%)/)?.[0] || 0));
+      const loudly = v => { S88.meters[e.dataset.m] = v; };
+      for (let i = 0; i < 20; ++i) { loudly(0.9); S88Frames.stir(); await rest(16); } const loud = high();
+      const box = e.parentElement, own = box.style.visibility; box.style.visibility = 'hidden'; await rest(400); loudly(0); for (let i = 0; i < 5; ++i) { S88Frames.stir(); await rest(500); }
+      box.style.visibility = own; const seen = []; for (let i = 0; i < 25; ++i) { S88Frames.stir(); await rest(16); seen.push(high()); }
+      return { loud, back: Math.max(...seen.slice(14)), last: seen.at(-1) };
+    });
+    assert.ok(got.loud > 50, 'it was loud: ' + got.loud); assert.ok(got.back < 5, 'it comes back with a peak of ' + got.back);
+  });
+
+  await check('a scroll within one part asks for no layout, and the name stays right', async () => {
+    const got = await page.evaluate(async () => {
+      const { g } = S88Surface.page, v = document.querySelector('.surface'), next = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      S88Surface.page.leave(); g.U.shut = true; g.U.zoom = 6; g.paint(); await next(); v.scrollLeft = 60; await next(); await next(); TOLD.reads = 0;
+      for (let i = 0; i < 20; ++i) { v.scrollLeft = 60 + i * 4; await next(); } const within = TOLD.reads, held = v.querySelector('.secheld'), wrong = [];
+      // (and wherever it is, it says what it says when it is made anew)
+      for (let x = 0; x < v.scrollWidth - v.clientWidth; x += 137) { v.scrollLeft = x; await next(); const was = [held.hidden, held.textContent, held.className, held.style.transform].join(); v.querySelector('.secheld') === held || wrong.push('another'); g.holdName(v, true); const is = [held.hidden, held.textContent, held.className, held.style.transform].join(); if (was !== is && !held.hidden) wrong.push(x + ': ' + was + ' and ' + is); }
+      g.U.zoom = 1; g.paint(); return { within, wrong };
+    });
+    assert.deepEqual(got.wrong, []); assert.ok(got.within <= 1, got.within + ' reads in 20 steps');
+  });
+
+  await page.evaluate(() => { const t = S88Surface.page.g.U.t = 2; S88C.exec('mod.add', { t }); S88Doc.dispatch([S88Ops.set(['tracks', t, 'patch', 'mod'], [{ src: S88Movers.LFOS[0], dst: 'CUTOFF', amt: 60 }]), S88Ops.set(['tracks', t, 'patch', 'lfo', 0], S88.lfo({ rate: 60, depth: 100 }))], { label: 'WAVE' }); S88Surface.visit('t2.sound'); }); await wait(1500);
+  await check('modulation has one timer, and draws a mark once a frame', async () => {
+    const got = await page.evaluate(async () => {
+      const next = () => new Promise(r => setTimeout(r, 14)); let most = 0; TOLD.fast = true;
+      for (let i = 0; i < 60; ++i) { S88Doc.dispatch([S88Ops.set(['tracks', 2, 'patch', 'lfo', 0, 'depth'], 40 + i)], { label: 'DEPTH', merge: 'x' }); await next(); most = Math.max(most, TOLD.timers.size); }
+      TOLD.fast = false; const { marks } = S88ModLive; return { most, marks: marks.length };
+    });
+    assert.ok(got.marks > 0, 'something is marked'); assert.ok(got.most <= 1, got.most + ' timers at once');
+  });
+  await check('the dot of the large LFO has its own look', async () => {
+    await page.evaluate(() => S88Moving.show(2, -1, 0)); await page.waitForSelector('.lf-pic .run', { state: 'attached' }); await wait(600);
+    const s = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.lf-pic .run'), '::before'); return [c.backgroundColor, c.width, c.boxShadow]; });
+    assert.equal(s[0], 'rgb(28, 30, 33)'); assert.ok(parseFloat(s[1]) > 8, 'as large as a module says: ' + s[1]);
+  });
+  await check('less movement asked for: the timers stop, and no line of before is left', async () => {
+    const lines = () => page.evaluate(() => [...document.querySelectorAll('.lf-pic canvas')].reduce((n, c) => n + (c.width ? c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v).length : 0), 0));
+    await page.evaluate(() => S88Doc.dispatch([S88Ops.set(['tracks', 2, 'patch', 'lfo', 0, 'shape'], 6)], { label: 'CHANCE' })); await page.mouse.move(700, 500); await wait(900); assert.ok(await lines() > 0, 'a random one draws what it does');
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await wait(200);
+    assert.equal(await lines(), 0); assert.equal(await page.evaluate(() => TOLD.timers.size), 0); assert.ok(await page.evaluate(() => document.querySelector('.lf-pic .run').hidden));
+  });
+  await check('a line is as sharp as the screen when that is another', async () => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.mouse.move(710, 500); await wait(500);
+    const size = () => page.evaluate(() => { const c = document.querySelector('.lf-pic canvas'); return c.width / parseFloat(c.style.width); });
+    assert.ok(Math.abs(await size() - 1) < 0.02); await page.evaluate(() => Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 2 })); await page.mouse.move(720, 500); await wait(500); assert.ok(Math.abs(await size() - 2) < 0.02, 'it has ' + await size() + ' dots a px');
+  });
+  assert.deepEqual(errors, []); assert.deepEqual(bad, []);
+} finally { await browser.close(); }
