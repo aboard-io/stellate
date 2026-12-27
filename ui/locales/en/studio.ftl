@@ -2486,13 +2486,18 @@ rows-what-to-add = What to add
 
 ## Score
 
-score-a-picture = Page as SVG
+score-a-picture = Score as SVG
 score-abc-notation-change-it-or-paste = ABC notation. Change it, or paste a tune here.
 score-as-it-was = As it was
 score-beats-in-a-bar = Beats in a bar
+score-chords = Chords
+# A button: the names of the song's chords are written over the notes.
+score-chords-tip = The song’s chords, over the notes
 score-choose-a-sound-to-see-its = Choose a sound to see its notes.
 score-every-sound-in-this-part-gets = Every sound in this part gets a pattern one bar long
 # Makes the notes as large as the page allows.
+score-fingering = Fingering
+score-fingering-tip = Which finger plays a key: 1 is the thumb. Pale numbers are suggested, not printed
 score-fit-notes = Fit notes
 score-metre = Metre
 score-musicxml = Song as MusicXML
@@ -2505,8 +2510,6 @@ score-notes-written-in = { $count ->
         [one] One note written in
        *[other] { $count } notes written in
     }
-# The notes of one instrument alone, as an orchestra player has them.
-score-one-part = One part
 # The notes of one instrument, as an orchestra player has them.
 score-part = Part
 score-save-the-score-as-a-file = Save the score as a file
@@ -2514,7 +2517,6 @@ score-saved = Saved { $name }
 score-score = Score
 score-score-press-a-note-to-choose = Score. Press a note to choose it. Up and down move it by a step of
     the key, with Shift by an octave, left and right in time. Tab goes to the next note.
-score-shows = Shows
 score-size = Size
 score-larger = Larger
 score-smaller = Smaller
@@ -2523,7 +2525,6 @@ score-step = { $note }, step { $step }
 score-text = Text
 score-this-sound-has-no-notes-in = This sound has no notes in this part.
 score-what-note-a-beat-is = What note a beat is
-score-whole-song = Whole song
 # Which instrument’s musical notes are shown.
 score-whose-notes = Whose notes
 score-write-it-in = Write it in
