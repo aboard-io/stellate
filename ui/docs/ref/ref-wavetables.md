@@ -150,7 +150,7 @@ See also: [`op.table`](cmd-op.md#op-table), [Oscillator waves](ref-waves.md).
 
 ## Piano
 
-Holds cubes measured from pianos, electric pianos, harpsichord and clavinet. X is the register, Y is how hard the key is struck, and Z is time from the strike to the decay.
+Holds cubes measured from pianos, electric pianos, harpsichord and clav. X is the register, Y is how hard the key is struck, and Z is time from the strike to the decay.
 
 Table: Piano sets
 

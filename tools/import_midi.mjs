@@ -153,7 +153,7 @@ function lilyText(file, e) {
 }
 /** a LilyPond score, its repeats and its ornaments played; trills of before 1800 begin on the note above */
 export function readLily(text, e) {
-  const from = e.score == null ? scoresOf(text)[0] : parse(text).scores[e.score], sc = notesOf(from, { unfold: !e.norepeat, quarter: e.bpm ? 60 / e.bpm : undefined, above: +e.year < 1800, plain: e.plain, ...(e.words ? { words: e.words, syllables: [].concat(e.words.text).map(l => l.split('+').flatMap(n => wordsOf(text, n, e.words.timed))) } : {}) });
+  const from = e.score == null ? scoresOf(text)[0] : parse(text).scores[e.score], sc = notesOf(from, { unfold: !e.norepeat, once: e.norepeat, quarter: e.bpm ? 60 / e.bpm : undefined, above: +e.year < 1800, plain: e.plain, ...(e.words ? { words: e.words, syllables: [].concat(e.words.text).map(l => l.split('+').flatMap(n => wordsOf(text, n, e.words.timed))) } : {}) });
   if (sc.said) { const { slots, words, lost } = sc.said; if (lost || (!e.words.timed && words.some(n => n !== slots))) console.log(e.id + ': ' + slots + ' notes for words, ' + words + ' syllables' + (lost ? ', ' + lost + ' lost' : '')); }
   if (!sc.meters.length) sc.meters.push({ t: 0, num: 4, den: 4 }); // (as LilyPond has it where the file says none)
   return { ...sc, end: Math.max(...sc.parts.flatMap(p => p.notes.map(x => x.t + x.d))), pickup: undefined, order: undefined };

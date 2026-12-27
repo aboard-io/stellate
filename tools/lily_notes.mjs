@@ -24,7 +24,7 @@ export function notesOf(score, o = {}) {
   }
   const sung = new Map(), top = new Map();
   const unfold = !!o.unfold, keys = [];
-  const staves = new Map(), meters = [], tempos = [], turns = []; const bars = []; let key = '', pickup = 0, count = 0, chord = null, ornaments = 0, down = 0;
+  const staves = new Map(), meters = [], tempos = [], turns = []; const bars = []; let key = '', pickup = 0, count = 0, chord = null, ornaments = 0, down = 0, from = 0;
   const staff = (name, made) => { const id = name || '#' + ++count; if (!staves.has(id)) staves.set(id, { name, notes: [], open: new Map(), made: Infinity }); const s = staves.get(id); if (made && s.made === Infinity) s.made = ++count; return s; };
   const first = staff('', false), firstMade = () => [...staves.values()].sort((a, b) => a.made - b.made)[0];
   const put = (s, t, d, n, tie, more) => {
@@ -50,17 +50,19 @@ export function notesOf(score, o = {}) {
       case 'seq': for (const x of m.list) t = walk(x, t, by, c); return t;
       case 'par': { let e = t; for (const x of m.list) e = Math.max(e, walk(x, t, by, { ...c })); return e; }
       case 'scale': if (m.by) return walk(m.m, t, by * m.by, c); grace(m.m, t, by, c); return t;
-      case 'unfold': return walk(m.m, t, by, { ...c, un: true });
+      case 'unfold': return walk(m.m, t, by, { ...c, un: !o.once });
       case 'ctx': return walk(m.m, t, by, /Staff$/.test(m.type) && !/Piano|Grand|Choir|Group/.test(m.type) ? { ...c, staff: staff(m.name.replace(/["#]/g, ''), true) } : /Voice$/.test(m.type) ? { ...c, voice: m.name.replace(/["#]/g, '') } : { ...c });
       case 'change': c.staff = staff(m.to, false); return t;
-      case 'time': if (!meters.some(x => Math.abs(x.t - t) < 1e-6)) meters.push({ t, num: m.num, den: m.den }); return t;
+      case 'position': if (t < 1e-6) from = m.at; return t;
+      case 'time': if (by !== 1) { let num = m.num * by, den = m.den; while (den > 4 && Math.abs(num / 2 - Math.round(num / 2)) < 1e-6) { num /= 2; den /= 2; } num = Math.round(num); if (!meters.some(x => Math.abs(x.t - t) < 1e-6)) meters.push({ t, num, den }); return t; } // (a staff in triplets of its own: its bar is as long as the others')
+        if (!meters.some(x => Math.abs(x.t - t) < 1e-6)) meters.push({ t, num: m.num, den: m.den }); return t;
       case 'tempo': if (!tempos.some(x => Math.abs(x.t - t) < 1e-6)) tempos.push({ t, bpm: m.bpm }); return t;
       case 'bar': bars.push(t); return t;
       case 'partial': if (t < 1e-6) pickup = m.d; return t;
       case 'sounds': down = m.by; return t;
       case 'key': keys.push({ t, f: [0, 2, 4, -1, 1, 3, 5][m.s] + 7 * m.a - ({ minor: 3, dorian: 2 }[m.mode] || 0) }); if (!key && t < 1e-6) key = NAMES[m.s] + ({ '1': ' sharp', '-1': ' flat' }[m.a] || '') + ' ' + m.mode; return t;
       case 'rep': {
-        const alt = m.alt || [], volta = m.kind === 'volta', n = volta && !c.un ? 1 : m.n, turn = { a: t, b: 0, n: m.n, alts: [] };
+        const volta = m.kind === 'volta', alt = o.once && volta ? (m.alt || []).slice(-1) : m.alt || [], n = volta && !c.un ? 1 : m.n, turn = { a: t, b: 0, n: m.n, alts: [] };
         for (let k = 0; k < n; ++k) { t = walk(m.m, t, by, c); if (!k) turn.b = t; if (alt.length && (c.un || !volta)) t = walk(alt[Math.max(0, k - (m.n - alt.length))], t, by, c); }
         if (alt.length && volta && !c.un) for (const x of alt) { const a = t; t = walk(x, t, by, c); turn.alts.push([a, t]); }
         if (volta && !c.un && m.n > 1 && !turns.some(x => Math.abs(x.a - turn.a) < 1e-6)) turns.push(turn);
@@ -70,6 +72,8 @@ export function notesOf(score, o = {}) {
     }
   };
   const end = walk(score.m, 0, 1, { staff: first, un: unfold });
+  meters.sort((a, b) => a.t - b.t); for (let i = meters.length - 1; i > 0; --i) if (meters[i].num === meters[i - 1].num && meters[i].den === meters[i - 1].den) meters.splice(i, 1);
+  if (from && !pickup) { const m = meters[0] || { num: 4, den: 4 }; pickup = Math.max(0, m.num * 4 / m.den - from); } // (an upbeat said by where in the bar it begins)
   // the bar lines the engraver wrote are where the metre has them, or a length or a pitch was read wrong
   const line = t => { let at = pickup, m = meters[0] || { t: 0, num: 4, den: 4 }, k = 0; for (;;) { while (meters[k + 1] && meters[k + 1].t <= at + 1e-6) m = meters[++k]; if (at >= t - 1e-3) return Math.abs(at - t) < 1e-3; at += m.num * 4 / m.den; } };
   const off = [...new Set(bars.filter(t => t > 1e-6 && !line(t)).map(t => Math.round(t * 100) / 100))];

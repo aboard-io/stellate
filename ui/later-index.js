@@ -47,7 +47,7 @@ late: [
 ["kit/rack.js","11kyba8t8h9"],
 ["kit/reach.js","hchux3cl4h"],
 ["kit/scene.js","1fwkoopvrur"],
-["kit/shelf.js","1j9x567ra32"],
+["kit/shelf.js","25okb37lm5"],
 ["kit/sketch-paper.js","x4jjzqui83"],
 ["kit/step-row.js","2ggyfa0kduu"],
 ["kit/true-lamps.js","1fn1unefxd6"],

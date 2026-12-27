@@ -69,7 +69,7 @@ let reading = {
   rhythm: "The sequencer makes the beat: even eighths or sixteenths, shifted a little now and then by hand.",
   melody: "Late to come and slow, with long bends and echoes.",
   harmony: "One minor chord for minutes. The sequence is moved up or down as a whole.",
-  instruments: "Modular synthesizer and its sequencer, Mellotron, organ, phaser, tape echo; at times electric guitar.",
+  instruments: "Modular synthesizer and its sequencer, tape-replay keyboard, organ, phaser, tape echo; at times electric guitar.",
   form: "A side of a record: wind and strings with no beat, the sequence fades in, grows, and sinks into strings again.",
   production: "Improvised to tape in the studio, wide, deep and phased. Tuning drifted as the machines grew warm.",
   who: "Tangerine Dream (Edgar Froese, Chris Franke, Peter Baumann), Klaus Schulze, Ash Ra Tempel and Manuel Gottsching",

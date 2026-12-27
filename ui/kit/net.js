@@ -26,7 +26,9 @@ const said = (v, i) => num(v) + (i.unit === 'times' ? '×' : i.unit === 'semiton
 // ---- the patch in hand
 const st = el => el._n;
 const patchOf = el => { const n = st(el).net; return n.cube ? n.cube[Math.min(st(el).corner, n.cube.length - 1)] : n; };
-const nameOf = s => s.name || s.unit;
+/** a unit the engine calls by a maker's name, as it is shown @type {Record<string, string>} */
+const SHOWN = { 'GUITAR:DOBRO': 'RESONATOR', 'STRUCK:PIANET': 'PLUCKED REED', 'STRUCK:CLAVINET': 'CLAV' };
+const nameOf = s => s.name || SHOWN[s.unit] || s.unit;
 const unitOf = (el, s) => st(el).units.get(s.unit) || { name: s.unit, tip: 'This unit is not in the engine', in: [], out: [], port: [] };
 const inputs = (el, s) => [...(unitOf(el, s).in || []), LEVEL, PAN];
 /** 'cello.tune' -> {i: the slot, id: 'tune'}; a slot's name may have dots, so the longest that fits */
@@ -172,7 +174,7 @@ function draw(el) {
 }
 const SOURCE = { el: null };
 if (K.picker) K.picker.source('net-units', {
-  items: () => (SOURCE.el ? [...st(SOURCE.el).units.values()] : []).map(u => ({ id: u.name, label: nice(u.name.replace(/^[A-Z0-9]+:/, '').toLowerCase()), group: FAMILY(u), line: u.tip, words: u.name, art: iconOf(u), u })),
+  items: () => (SOURCE.el ? [...st(SOURCE.el).units.values()] : []).map(u => ({ id: u.name, label: nice((SHOWN[u.name] || u.name.replace(/^[A-Z0-9]+:/, '')).toLowerCase()), group: FAMILY(u), line: u.tip, words: SHOWN[u.name] || u.name, art: iconOf(u), u })),
   facts: it => [['Inputs', String((it.u.in || []).length)], ['Joints', (it.u.port || []).map(p => nice(p.name)).join(', ') || 'none'], ['Cost', it.u.slots + (it.u.slots === 1 ? ' slot' : ' slots')]],
   pick: it => { if (SOURCE.el && SOURCE.el._n) add(SOURCE.el, it.id); },
 });
