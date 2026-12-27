@@ -9,7 +9,7 @@ namespace tabletop {
 
 class Axe : public Thing {
     using D = dials::axe;
-    static constexpr float RAIL = 22, GRAMS = 1500, BLADE = 11;
+    static constexpr float RAIL = 22, GRAMS = 1500, BLADE = 11, OVER = 7.5f; // (OVER: its hinge over what it hits)
     struct Body { machine::Works works; float along = 0; } b;
     machine::Clatter iron;
     static float along(int n, float step) { const float u = std::fmod(float(n) * step, 2 * RAIL); return (u < RAIL ? u : 2 * RAIL - u) - RAIL / 2; }
@@ -28,10 +28,11 @@ public:
     void step(World& w) override {
         iron.step(w);
         b.along += (along(b.works.strokes, w.dial(D::STEP)) - b.along) * std::min(1.f, w.dt * 4);
-        if ((w.now & 255) == 0) b.works.looks(w, machine::before(w.me(), w.dial(D::REACH) + b.along, 0, 1));
+        if ((w.now & 255) == 0) { const Vec at = machine::before(w.me(), w.dial(D::REACH) + b.along, 0, 1); b.works.looks(w, at, machine::Works::joint(w, at, OVER)); }
         b.works.step(w, machine::every(4, w.dial(D::EVERY), w.dial(D::THREES)), w.dial(D::AT) * 0.01f, w.dial(D::LOOSE) * 0.01f, w.dial(D::WAITS) > 0, [&](int n, int at) {
             Blow o;
             o.at = machine::before(w.me(), w.dial(D::REACH) + along(n, w.dial(D::STEP)), 0, 1);
+            o.high = machine::Works::joint(w, o.at, OVER);
             o.grams = GRAMS; o.speed = w.dial(D::FORCE) * (0.94f + 0.12f * w.dice(uint32_t(n) * 13u + 3u)); o.sharp = 1; o.wide = BLADE; o.lies = w.me().turn; o.with = STEEL;
             o.n = uint32_t(n) * 7919u + w.seed; o.when = float(at);
             w.blow(o);
