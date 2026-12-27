@@ -94,6 +94,17 @@ void edited() {
         check(finite(r.y) && is > was * .3 && at < 4 * before + 1e-4 && allocations == 0 && frees == 0, std::string(c.what) + ": level " + num(was) + " to " + num(is) + ", edges " + num(before) + " and " + num(at) + ", " + std::to_string(allocations) + " allocated, " + std::to_string(frees) + " freed");
     }
 }
+void rested() { // another sound chosen on a track whose shared instrument has long gone quiet: it is heard at once
+    std::printf("-- rested\n");
+    const std::string one = R"({"v":2,"slots":[{"name":"touch","unit":"PHYS:TONEWHEEL","level":0},{"name":"speaker","unit":"fx:ROTARY","set":{"mix":100}}],"cables":[["touch.sound","speaker.left",1],["touch.sound","speaker.right",1]]})";
+    const std::string two = R"({"v":2,"slots":[{"name":"touch","unit":"GUITAR:ELECTRIC","level":0},{"name":"amp","unit":"fx:AMP","level":0.5,"set":{"mix":100}}],"cables":[["touch.sound","amp.left",2.5]]})";
+    for (double rest : { .3, 3. }) {
+        Rig r(song(0, one)); r.run(.05); r.midi(0x90, 48, 100); r.run(.5); r.midi(0x80, 48, 0); r.run(rest);
+        r.st.setSong(song(0, two)); r.run(.1); const double at = double(r.y.size()) / SR;
+        r.midi(0x90, 48, 100); r.run(.8);
+        check(finite(r.y) && rms(r.y, .1, .5) > 1e-3 && rms(r.y, at + .1, at + .8) > 1e-3, "after " + num(rest) + " s of rest: " + num(rms(r.y, .1, .5)) + ", then the other sound: " + num(rms(r.y, at + .1, at + .8)));
+    }
+}
 void played() {
     std::printf("-- played\n");
     const std::string p = R"({"v":2,"slots":[{"unit":"osc","level":0}],"cables":[["note.press","osc.level",0.5]]})";
@@ -146,7 +157,7 @@ void beat() {
 
 int main(int argc, char** argv) {
     const std::string only = argc > 1 ? argv[1] : "";
-    const std::pair<const char*, void (*)()> all[] = { { "shipped", shipped }, { "shared", shared }, { "edited", edited }, { "played", played }, { "guide", guide }, { "beat", beat } };
+    const std::pair<const char*, void (*)()> all[] = { { "shipped", shipped }, { "shared", shared }, { "edited", edited }, { "rested", rested }, { "played", played }, { "guide", guide }, { "beat", beat } };
     for (const auto& a : all) if (std::string(a.first).find(only) != std::string::npos) a.second();
     std::printf(failures ? "%d FAILED\n" : "NET TEST PASSED\n", failures);
     return failures != 0;

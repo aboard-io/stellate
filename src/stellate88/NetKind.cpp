@@ -225,6 +225,7 @@ void TrackNets::before(const List& l, int t, uint64_t now, int n, const unit::So
         Shared* was = a.pool != nullptr && u != nullptr && u->knows(a.pool) && a.pool->sr == p->sr ? a.pool->sharedOf(t, i) : nullptr;
         Shared* is = p ? p->sharedOf(t, i) : nullptr;
         if (was == nullptr || is == nullptr) { a.pool = p; a.next = nullptr; continue; }
+        if (!was->sounding()) { was->run.reset(); a.pool = p; a.next = nullptr; continue; } // (long quiet, it is not run: nothing to fade, and it would never be done)
         if (a.next != p) { was->run.leave(*p->prog); a.next = p; continue; }
         if (!was->run.ready()) continue;
         Context c; c.num = u->num.get(); c.now = now; c.n = n; c.song = song; std::copy(u->knob, u->knob + 15, c.knob);
