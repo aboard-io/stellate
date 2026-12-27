@@ -39,6 +39,7 @@ class Marimba : public Thing {
     Rung frame, air, brass;
     double sr = 48000;
     uint64_t off = 0;
+    float lows[BARS] = {}, cloth[BARS] = {}; // how far down each one is, and whether a cloth lies there
     int turn = 0;
 
     // where a bar lies: the two rows of a keyboard, low on the left (look.js has them too)
@@ -48,8 +49,15 @@ class Marimba : public Thing {
         const float w = float(bar / 12 * 7) + WHITE[bar % 12] + 0.5f;
         return { -60 + 6 * w - 0.025f * w * w, sharp(bar) ? -16.f : 12.f, 0 };
     }
+    // a note that it has not, so many octaves up or down
+    static int home(int note) {
+        if (note < LOW) return note + (LOW - note + 11) / 12 * 12;
+        if (note >= LOW + BARS) return note - (note - LOW - BARS + 12) / 12 * 12;
+        return note;
+    }
     static int under(Vec at) { int best = 0; float near = 1e9f; for (int k = 0; k < BARS; ++k) { const Vec q = lies(k); const float d = std::fabs(q.x - at.x) + (std::fabs(q.y - at.y) > 14 ? 5.f : 0.f); if (d < near) { near = d; best = k; } } return best; }
 
+    // (a bar that rings takes up what is laid on it: it goes down with the weight, and a cloth or a hand that lifts it stops it)
     void done(World& w) {
         const Put& p = w.me();
         off = 0;
@@ -57,15 +65,24 @@ class Marimba : public Thing {
         for (int i = 0; i < p.laid; ++i) if (p.lies[i].what == WATER) water += p.lies[i].key;
         for (int k = 0; k < BARS; ++k) {
             Deeds& d = deeds[size_t(k)];
+            float held = 0;
             d.spots = 0; d.cut = 0; d.shorter = water;
             const float grams = 420 * s88m::exp2(-float(k) / 17); // (from C3's to C6's)
             for (int i = 0; i < p.laid; ++i) {
                 const auto& q = p.lies[i]; const int bar = int(q.at * (BARS - 1) + 0.5f);
                 if (q.what == CLAY && bar == k && d.spots < Deeds::MOST) d.spot[d.spots++] = { Deeds::Spot::MASS, 0.5f, 0, 0.006f * q.key, q.key / grams };
                 else if (q.what == SAW && bar == k) d.cut = std::min(1.f, d.cut + q.key / 15);
-                else if (q.what == CLOTH && std::abs(bar - k) <= 3 && d.spots < Deeds::MOST) d.spot[d.spots++] = { Deeds::Spot::MASS, 0.1f, 0, 1.2f * q.key, 0.02f };
+                else if (q.what == CLOTH && std::abs(bar - k) <= 3 && d.spots < Deeds::MOST) d.spot[d.spots++] = { Deeds::Spot::MASS, 0.1f, 0, 1.2f * q.key, 0.02f }, held = 1;
                 else if (q.what == LIFTED && k >= bar && k < bar + int(q.key + 0.5f)) off |= uint64_t(1) << k;
             }
+            // (its lowest shape, as StruckKeys.cpp has it: sin and sinh are near enough a cosine there)
+            float low = 1 - 0.4f * d.cut;
+            for (int i = 0; i < d.spots; ++i) { const float there = s88m::cos(3.14159265f * 1.5f * (d.spot[i].at - 0.5f)); low /= std::sqrt(1 + 2 * d.spot[i].share * there * there); }
+            if (low != lows[k] || held != cloth[k] || (off >> k & 1)) for (Played::Slot& s : bars.slots) if (s.model && s.what == k) {
+                s.hz *= double(low / lows[k]);
+                if (held > cloth[k] || (off >> k & 1)) s.goes = true;
+            }
+            lows[k] = low; cloth[k] = held;
         }
     }
     bool bare(int bar) const { return (off >> bar & 1) || b.fall[bar] > 0; }
@@ -137,15 +154,14 @@ class Marimba : public Thing {
 public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
-    void provision(double rate) override { sr = rate; bars.prepare(rate, 8); deeds.assign(BARS, Deeds {}); frame.provision(rate, SHAPE, 8); air.provision(rate, AIR, 4); brass.provision(rate, SHEET, 5); }
-    void reset() override { bars.rest(); frame.rest(); air.rest(); brass.rest(); }
+    void provision(double rate) override { sr = rate; bars.prepare(rate, 8); deeds.assign(BARS, Deeds {}); std::fill_n(lows, BARS, 1.f); frame.provision(rate, SHAPE, 8); air.provision(rate, AIR, 4); brass.provision(rate, SHEET, 5); }
+    void reset() override { std::fill_n(lows, BARS, 1.f); std::fill_n(cloth, BARS, 0.f); bars.rest(); frame.rest(); air.rest(); brass.rest(); }
     void begin(World&) override { b = {}; }
     void seam(World&) override { std::fill_n(b.loose, BARS, 0.f); std::fill_n(b.fall, BARS, 0.f); } // (somebody has put the bars back)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
-        while (note < LOW) note += 12;
-        while (note >= LOW + BARS) note -= 12;
+        note = home(note);
         how = std::clamp(how, 0.05f, 1.f);
         const int bar = note - LOW, i = hand(bar);
         if (i >= 0) plays(w, i, bar, how);
@@ -162,7 +178,7 @@ public:
         }
         for (int bar = 0; bar < BARS; ++bar) if (b.fall[bar] > 0 && b.fall[bar] < DOWN) falling(w, bar);
         if (w.silent) return;
-        if (++turn >= 8) { turn = 0; bars.open(w.dial(D::TUBES) * 0.01f); } // (the slide is one for all the tubes)
+        if (++turn >= 8) { turn = 0; done(w); bars.open(w.dial(D::TUBES) * 0.01f); } // (the slide is one for all the tubes)
         bars.block(); frame.step(); air.step(); brass.step();
     }
     // part 0 a bar, 1 the frame
@@ -185,8 +201,7 @@ public:
         return true;
     }
     bool spot(const World& w, int me, int note, Vec& at) const override { // (so that other mallets find it: a row of them on a drum of pins)
-        while (note < LOW) note += 12;
-        while (note >= LOW + BARS) note -= 12;
+        note = home(note);
         const Put& p = w.put[me]; const Vec q = lies(note - LOW); const float c = s88m::cos(p.turn), s = s88m::sin(p.turn);
         at = { p.x + c * q.x - s * q.y, p.y + s * q.x + c * q.y, 0 };
         return true;

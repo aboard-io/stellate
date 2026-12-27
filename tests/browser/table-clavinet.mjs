@@ -34,7 +34,7 @@ try {
     // ---- a string: plucked, and stopped by a finger that stays
     const found = await p.place(() => { // (one that is on the picture, and clear of the buttons over it)
       const c = document.querySelector('.tb canvas'), r = c.getBoundingClientRect(), P = S88Table.page, L = P.stand.look('clavinet');
-      for (const k of [60, 58, 62, 64, 56, 66]) for (const a of [12, 20, 30, 45, 60]) { const o = L.on(k, L.long(k) * a / 100), q = P.room.at(P.stand.spot(0, [o[0], 8.5, o[1]])), t = P.stand.touch(0, q[0], q[1]); if (t?.is === 'string' && t.key === k && document.elementFromPoint(r.left + q[0], r.top + q[1]) === c) return [r.left + q[0], r.top + q[1], k]; }
+      for (const k of [60, 58, 62, 64, 56, 66]) for (const a of [12, 20, 30, 45, 60]) { const o = L.on(k, L.long(k) * a / 100), q = P.room.at(P.stand.spot(0, [o[0], L.LEGS + 8.5, o[1]])), t = P.stand.touch(0, q[0], q[1]); if (t?.is === 'string' && t.key === k && document.elementFromPoint(r.left + q[0], r.top + q[1]) === c) return [r.left + q[0], r.top + q[1], k]; }
       return [0, 0, 0];
     }), s = found.slice(0, 2), k = found[2]; assert(k, 'a string is under a finger');
     await p.evaluate(() => { const was = S88.call; window.hands = []; S88.call = (n, ...a) => { if (n === 'tabletopHand') window.hands.push(a); return was.call(S88, n, ...a); }; });

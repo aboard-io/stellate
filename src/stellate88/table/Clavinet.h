@@ -23,7 +23,7 @@ class Clavinet : public Thing {
 public:
     // cm, x from the player to the back, y from the bass to the treble (look.js has the same; the harp itself is in ClavHarp.h). The keys,
     // where they turn, how high the strings and the keys are
-    static constexpr float FRONT = -18.5f, BACK = -5, HINGE = 4, OVER = 8.5f, TOP = 12.6f, APART = clavharp::APART, ANVIL = clavharp::ANVIL;
+    static constexpr float FRONT = -18.5f, BACK = -5, HINGE = 4, OVER = 8.5f, TOP = 12.6f, LEGS = 60, APART = clavharp::APART, ANVIL = clavharp::ANVIL;
     static float across(float key) { return clavharp::across(key); }
     // the keys as a hand meets them: the white ones side by side, and between them the black ones, short, higher, and not quite in the middle
     static constexpr float WHITE = 2.35f, SHARPS = BACK - 9, HALF = 0.62f, RAISED = 1.1f, PINS = -15.6f;
@@ -45,7 +45,7 @@ public:
         return best;
     }
     // where the pin of a string stands: at the front, under the keys
-    static float pinAt(int note) { return across(float(note)) - 3.6f * (clavharp::STEEP + (clavharp::LESS - clavharp::STEEP) * clavharp::place(float(note))); }
+    static float pinAt(int note) { return across(float(note)); } // (from the rail behind the yarn each string goes to a pin under its own key)
 
 private:
     struct Body {
@@ -117,6 +117,7 @@ private:
         c.loose = 0.8f; // (no two strokes are quite alike)
         if (at >= 0) { c.pos = 0.36f; c.posY = std::clamp(0.15f + 1.4f * std::min(at, 1 - at), 0.f, 1.f); }
         model().start({ to->buf, to->st }, c);
+        if (w.into) model().block({ to->buf, to->st }, c); // (the rest of a step that has begun)
     }
     // the string nearest to a place, and how far along it from the anvil; -1 off them
     int stringAt(float x, float y, float& at) const {
@@ -212,12 +213,15 @@ public:
     bool struck(World& w, const Blow& q) override {
         const Vec p = w.me().local(q.at);
         if (q.with == WRENCH) { // (a quarter turn of a pin is half a semitone)
-            int i = -1; float d = 0.75f;
-            for (int k = 0; k < KEYS && std::fabs(p.x - PINS) < 1.9f; ++k) if (const float off = std::fabs(p.y - pinAt(LOW + k)); off < d) { d = off; i = k; }
-            if (i >= 0) b.off[i] = std::clamp(b.off[i] + 50 * q.twist, -300.f, 300.f);
+            int i = q.key >= LOW && q.key < LOW + KEYS ? q.key - LOW : -1; float d = 0.75f;
+            for (int k = 0; i < 0 && k < KEYS && std::fabs(p.x - PINS) < 1.9f; ++k) if (const float off = std::fabs(p.y - pinAt(LOW + k)); off < d) { d = off; i = k; }
+            if (i < 0) return true;
+            b.off[i] = std::clamp(b.off[i] + 50 * q.twist, -300.f, 300.f);
+            if (b.swing[i] < 0.05f) sound(w, i, 0.22f, 0.4f, q.when); // (the string creaks over the rail: under the yarn, a short knock with its new note in it)
             return true;
         }
-        lands(w, p, forceOf(q.grams, q.speed), q.wide, 0.12f, q.when);
+        if (std::fabs(q.way.z) < 0.7f) jolted(w, 0.7f * forceOf(q.grams, q.speed), q.when); // (against a leg, or the case)
+        else lands(w, p, forceOf(q.grams, q.speed), q.wide, 0.12f, q.when);
         return true;
     }
     bool spot(const World& w, int me, int note, Vec& at) const override {
@@ -225,8 +229,19 @@ public:
         const Put& p = w.put[me];
         const bool high = black(note);
         const float x = high ? BACK - 5 : FRONT + 3, y = middle(note), c = s88m::cos(p.turn), s = s88m::sin(p.turn);
-        at = { p.x + x * c - y * s, p.y + x * s + y * c, TOP + (high ? RAISED : 0.f) };
+        at = { p.x + x * c - y * s, p.y + x * s + y * c, LEGS + TOP + (high ? RAISED : 0.f) };
         return true;
+    }
+    int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override {
+        const Put& p = w.put[me];
+        const Vec q = p.local(near);
+        const float c = s88m::cos(p.turn), s = s88m::sin(p.turn);
+        int n = 0;
+        for (int note = LOW; note < LOW + KEYS && n < most; ++note) {
+            const float y = pinAt(note);
+            if (std::hypot(PINS - q.x, y - q.y) < far) to[n++] = { { p.x + PINS * c - y * s, p.y + PINS * s + y * c, LEGS + TOP }, note, 0 };
+        }
+        return n;
     }
     void knocked(World& w, float how) override { if (how > 0.02f) jolted(w, 0.6f * how); }
     void wetted(World&, float grams) override { b.wet = std::min(1.f, b.wet + grams / 40); }
@@ -241,6 +256,7 @@ public:
         if (w.into == 0) for (Voice& v : voices) if (v.key >= 0) {
             if (v.fade < 1e-4f || model().done({ v.buf, v.st })) { v.key = -1; continue; }
             v.want = evens(v.key);
+            v.hz = World::hertz(float(LOW + v.key) + b.off[v.key] * 0.01f); // (its pin may have been turned)
             model().block({ v.buf, v.st }, ctl(v, !v.open && down(v.key)));
         }
         for (int i = 0; i < n; ++i) {

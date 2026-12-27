@@ -62,3 +62,7 @@ test('a mallet is on its bar when the note sounds, and down on the rail where th
   at([7, 14, 21, 28, 0, 0, 0, 0, 0.5]); const [, h] = at([7, 12, 21, 28, 0, 1, 0, 0, 0.5]), [x, y, z] = L.spot('key', 60); assert(Math.abs(h[0] - x) < 0.01 && Math.abs(h[2] - z) < 6); assert(Math.abs(h[1] - 1.4 - (y - 0.1)) < 0.2, `its head is at ${h[1]}, the bar's top at ${y}`);
   for (let i = 0; i < 30; ++i) at([7, 12, 21, 28, 0, 1, 0, 0, 0.5]); assert(heads[1][1] > h[1] + 3, 'and up again'); const gone = at([7, 12, 21, 28, 0, 2, 0, 0, 0.5], { 12: 255 })[1]; assert(gone[1] < h[1] - 1.5 && gone[1] > 80, 'on the rail: ' + gone[1]);
 });
+test('a bar that rings takes up what is laid on it: clay brings it down, and a bar that is lifted off is still', async () => {
+  const go = async lies => { const e = await start(marimba(), { notes: [[0, 60, 16]] }); e.render(0.15); if (lies) change(e, marimba({}, lies)); return e.render(0.6); }, plain = await go(), clay = await go([['clay', 40, on(12)]]), off = await go([['lifted', 1, on(12)]]);
+  near(note(plain, 0.05), 60, 0.06); const low = note(clay, 0.05); assert(low < 59.6 && low > 57, 'with clay ' + low); assert(at(off, 0.3, 0.5) < at(plain, 0.3, 0.5) - 25, 'lifted off');
+});

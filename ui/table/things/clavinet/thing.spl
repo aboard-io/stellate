@@ -15,15 +15,19 @@ thing clavinet v1
   native clavinet
   strings 29 88
   faces 270
-  stands 39 120 16
+  stands 39 120 76
   weighs 31000
-  solid box 0 0 0 39 120 6.4
-  solid box -11.8 0 6.4 13.6 84 7.4
-  solid box 0 0 6.4 9.6 84 5.6
-  solid box 7 0 6.4 23 118 4.4
-  solid box -7.5 -50.6 6.4 24 18.4 10.4
-  solid box -7.5 50.6 6.4 24 18.4 10.4
-  solid box 18.9 0 6.4 1.4 120 8.4
+  solid box 0 0 60 39 120 6.4
+  solid box -11.8 0 66.4 13.6 84 7.4
+  solid box 0 0 66.4 9.6 84 5.6
+  solid box 7 0 66.4 23 118 4.4
+  solid box -7.5 -50.6 66.4 24 18.4 10.4
+  solid box -7.5 50.6 66.4 24 18.4 10.4
+  solid box 18.9 0 66.4 1.4 120 8.4
+  solid cylinder -15.2 -56 0 3.6 60
+  solid cylinder -15.2 56 0 3.6 60
+  solid cylinder 15.2 -56 0 3.6 60
+  solid cylinder 15.2 56 0 3.6 60
   price 4
   control SOFT "Soft" choice 0 1 "" "The first tone switch: the warm bottom of the strings."
   mark SOFT 0 "Up"

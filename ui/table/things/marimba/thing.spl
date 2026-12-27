@@ -42,7 +42,6 @@ thing marimba v1
   preset "In wool" PLACE 30 HARD 5 RING 70 TUBES 100
   group "The mallets" PLACE HARD
   group "The marimba" RING TUBES CORDS LOUD
-  in "Nothing. It has no ears."
   out "The bars, low on the left"
   handle PLACE up
   when knocked "Its frame knocks."

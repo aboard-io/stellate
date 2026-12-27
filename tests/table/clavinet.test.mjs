@@ -29,9 +29,10 @@ test('a finger plucks a string: it rings if its key is down, and is a short knoc
   const f = await start(at(), { note: null }); f.call('noteOn', 0, 45, 60); f.render(0.5); hand(f, 'PLUCK', 45, 0.3, 0.7); assert(db(f.render(0.8), 0.4, 0.7) > -50, 'it rings on');
 });
 test('a finger that rests on a string stops it, until it is lifted', async () => { const go = async press => { const e = await start(at(), { note: null }); e.render(0.05); if (press) hand(e, 'FINGER', 45, 0.5, 0.6); e.render(0.05); if (press) assert(more(e)[16] & 128); e.call('noteOn', 0, 45, 100); return db(e.render(0.6), 0.3, 0.5); }; assert(await go(true) < await go(false) - 25); });
-test('things that fall on it: a ball that a wind blows off its bat is heard and seen where it lands; a blow on the case shakes what rings, and how hard is told', async () => {
-  const e = await start(at({}, [['ball', -36, 0, { BAT: 100, PUSH: 70 }], ['fan', -81, 0, { SPEED: 100, WEIGHT: 0 }]]), { note: null }), hit = new Set(); let loose = 0; for (let i = 0; i < 150; ++i) { e.render(0.03, [64]); const q = e.status().tabletop; loose = Math.max(loose, (q.loose || []).length); more(e).forEach((b, n) => { if (b & 127) hit.add(29 + n); }); }
-  assert(loose > 0, 'nothing was blown off'); assert(hit.size > 0 && hit.size < 30, 'it fell on ' + [...hit]);
+test('things that fall on it: a ball is heard and seen on the key where it lands; a blow on the case shakes what rings, and how hard is told', async () => {
+  // (a ball is dropped on its keys, seventy centimetres up: 60 g, at the end of a fall of half a metre)
+  const e = await start(at(), { note: null }), [x, , z] = (await import('./drawn.mjs')).Stand.LOOKS.clavinet.spot('key', 60), hit = new Set(); e.render(0.05); assert.equal(e.call('tabletopThrown', 0, 0, [0.1, 0, x, z, 72.6, 0, 0, -1, 60, 310, 0, 1, 0, 1], 0.5), true);
+  let most = 0; for (let i = 0; i < 20; ++i) { most = Math.max(most, peak(e.render(0.03))); more(e).forEach((b, n) => { if (b & 127) hit.add(29 + n); }); } assert(most > 0.01, 'heard ' + most); assert.deepEqual([...hit], [60]);
   const blow = async how => { const q = await start(at(), { note: null }); q.render(0.1); assert.equal(hand(q, 'HIT', 0, 0.5, how), true); return rms(q.render(0.4)); }, a = await blow(0.3), b = await blow(1); assert(a > 1e-5 && b > 1.5 * a, `${a} ${b}`);
 });
 test('from its keys it is the same to the last bit in blocks of any size', async () => { const o = { set: { MUTE: 20, TIP: 90, BOTH: 100 } }, go = async b => (await start(at(o.set), { notes: [[0, 40, 64], [0, 47, 64], [0, 52, 64], [0, 64, 64, 127]] })).render(2, b); const a = await go([128]); same(a, await go([32])); same(a, await go([128, 32, 256, 16])); });
@@ -61,9 +62,11 @@ test('the keys are where they are drawn: the engine and the look have one geomet
   for (let k = 29; k <= 88; ++k) { const mine = (Math.floor(k / 12) * 7 + AT[k % 12] - 34 + (L.isBlack(k) ? 0.5 : 0)) * 2.35 + SKEW[k % 12]; assert(Math.abs(mine - L.keyAt(k)) < 1e-6, 'key ' + k); const [x, , z] = L.spot('key', k), q = L.touch(up(x, z)); assert.equal(q.key, k, 'a finger on ' + k); assert(q.x === x && q.z === z); }
 });
 test('a wrench turns the pin that is under it, and finds none on the case or on the strings', async () => {
-  const { Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.clavinet, pin = k => L.on(k, -3.6 * Math.hypot(1, Math.tan(L.slant(k))))[1], y0 = -12.52, k = Array.from({ length: 60 }, (_, i) => 29 + i).reduce((a, b) => (Math.abs(pin(b) - y0) < Math.abs(pin(a) - y0) ? b : a));
+  const { Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.clavinet, pin = k => L.across(k), y0 = -11.65, k = Array.from({ length: 60 }, (_, i) => 29 + i).reduce((a, b) => (Math.abs(pin(b) - y0) < Math.abs(pin(a) - y0) ? b : a));
   const pitch = async (reach, n) => { const e = await start(beside('tuner', -50, 0, { REACH: reach, TWIST: -3, EACH: 6, EVERY: 0, LOOSE: 0 }), { note: null }); e.render(0.9); e.call('noteOn', 0, n, 100); const b = e.render(0.5); let best = 0, f = 0; for (let c = -900; c <= 100; c += 10) { const h = Math.ceil(170 / hz(n)) * hz(n) * 2 ** (c / 1200), v = much(b, h, 0.05, 0.4); if (v > best) { best = v; f = c; } } return f; };
-  assert(await pitch(34.4, k) < -100, `at the pin of ${k}: ${await pitch(34.4, k)} cents`); for (const far of [31, 42, 56]) assert(Math.abs(await pitch(far, k)) <= 10, `reaching ${far}`);
+  assert(await pitch(34.4, k) < -100, `at the pin of ${k}: ${await pitch(34.4, k)} cents`); for (const far of [20, 45, 56]) assert(Math.abs(await pitch(far, k)) <= 10, `reaching ${far}`);
+  // (and a string that sounds goes with its pin)
+  const e = await start(beside('tuner', -50, 0, { REACH: 34.4, TWIST: -3, EACH: 6, EVERY: 0, LOOSE: 0 }), { note: null }); e.call('noteOn', 0, k, 110); const a = e.render(1.2), f = c => much(a, 4 * hz(k) * 2 ** (c / 1200), 0.9, 1.15); assert(f(-300) > 3 * f(0), `held, it goes down: ${f(-300)} ${f(0)}`);
 });
 test('softly the string keeps its body, hard it does not bark: every setting of the pickups is as loud as the next, and the mute leaves a note', async () => {
   const body = async (v, n = 53) => db(await played({ BOTH: 100, TIP: 30 }, n, v), 0.05, 0.5), a = await body(25), b = await body(100), c = await body(127); assert(b - a < 21 && b - a > 8, `soft ${b - a} dB under`); assert(c - b < 4 && c > b, `hard ${c - b} dB over`);

@@ -40,7 +40,6 @@ thing snare v1
   preset "Let go" PLACE 15 STICK 30 ROLL 0 TIGHT 5 LUG 80 WIRES 12 RING 80
   group "The sticks" PLACE STICK ROLL
   group "The drum" TIGHT LUG WIRES RING LOUD
-  in "Nothing. It has no ears."
   out "The drum"
   handle PLACE up
   when knocked "Its shell knocks, and the coins jump."

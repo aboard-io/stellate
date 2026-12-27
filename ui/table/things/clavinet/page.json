@@ -1,7 +1,7 @@
 {
   "id": "table/clavinet",
   "sentence": "An electric clavichord with its lid off: sixty keys, sixty strings, two pickups and a lot of yarn.",
-  "near": { "at": [-12, 13, 4], "wide": 46, "high": 32, "from": -90, "down": 52, "phone": { "wide": 26 } },
+  "near": { "at": [-12, 73, 4], "wide": 46, "high": 32, "from": -90, "down": 52, "phone": { "wide": 26 } },
   "chain": {
     "makes": "A rubber tip under each key, which pins its string to an anvil",
     "shapes": "The place of the pickup that hears it, four tone switches that add up, and a mute",

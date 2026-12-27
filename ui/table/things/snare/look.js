@@ -18,18 +18,21 @@ const laid = lift => { const b = REST[0] * AWAY[0] + REST[2] * AWAY[1], l = -b +
 // where a thing lies: on a way of its own from the middle to the rim, so that two do not lie on one another
 const lie = (i, f) => { const a = PI + i * TURN * 0.55, r = f / 100 * (WIDE - 2.2); return [Math.cos(a) * r, HIGH + 0.05, -Math.sin(a) * r]; };
 S88TableLook('snare', {
-  ends: { in: [[-10, 4, -10]], out: [[10, 4, 6]] }, front: true,
+  ends: { out: [[10, 4, 6]] }, front: true,
   shapes(K) {
     const ball = r => K.lathe(Array.from({ length: 13 }, (_, i) => { const a = -PI / 2 + PI * i / 12; return [Math.max(0.001, r * Math.cos(a)), r * Math.sin(a)]; }), 22);
-    const round = (r, z0, z1, thick) => K.lathe([[r - thick, z0], [r + thick, z0], [r + thick, z1], [r - thick, z1], [r - thick, z0]], 72), lug = [], rod = [];
-    for (let i = 0; i < LUGS; ++i) { const a = PI / LUGS + 2 * PI * i / LUGS, x = Math.cos(a), z = Math.sin(a); lug.push([K.box(1.5, 4.4, 1.7, 0.4), K.mul(K.at(x * 18.4, HIGH - 7, z * 18.4), K.turn(-a))]); rod.push([K.lathe([[0.22, 0], [0.22, DEEP - 0.4]], 8), K.at(x * 18.9, HIGH - DEEP + 0.2, z * 18.9)], [K.lathe([[0.42, 0], [0.42, 0.9], [0.001, 0.95]], 8), K.at(x * 18.9, HIGH + 0.3, z * 18.9)]); }
+    const ear = [], round = (r, z0, z1, thick) => K.lathe([[r - thick, z0], [r + thick, z0], [r + thick, z1], [r - thick, z1], [r - thick, z0]], 72), lug = [], rod = [];
+    for (let i = 0; i < LUGS; ++i) { const a = PI / LUGS + 2 * PI * i / LUGS, x = Math.cos(a), z = Math.sin(a); lug.push([K.box(1.5, 4.4, 1.7, 0.4), K.mul(K.at(x * 18.4, HIGH - 7, z * 18.4), K.turn(-a))]); for (const [y, h] of [[HIGH - 0.35, 0.5], [LOW + 0.15, 0.5]]) ear.push([K.box(1.7, h, 1.5, 0.15), K.mul(K.at(x * 18.8, y, z * 18.8), K.turn(-a))]);
+      rod.push([K.lathe([[0.001, -0.95], [0.42, -0.9], [0.42, 0], [0.22, 0], [0.22, 5]], 4), K.at(x * 18.9, LOW - 0.1, z * 18.9)]); }
     const way = (a, l) => l.map(([r, y]) => [Math.cos(a) * r, y, Math.sin(a) * r]); // (the basket's arms keep clear of the wires' ends)
     const leg = [0, 1, 2].flatMap(i => { const a = 0.5 + i * 2 * PI / 3, foot = way(a, [[0, 20], [14, 5], [20, 1]]); return [[K.tube(foot, 0.7, 10)], [ball(1.4), K.at(foot[2][0], 1.4, foot[2][2])], [K.tube(way(PI * 7 / 12 + i * 2 * PI / 3, [[0, 48], [10, 52], [18.6, 56.4], [19.6, 59.6]]), 0.6, 10)]]; });
     return {
       stand: K.join([K.lathe([[1.1, 8], [1.1, 50], [0.7, 50.2]], 20)], ...leg, [K.lathe([[1.9, 18], [1.9, 23]], 20)], [K.lathe([[1.9, 45], [1.9, 49]], 20)]),
       tips: K.join(...[0, 1, 2].map(i => [ball(0.95), K.at(...way(PI * 7 / 12 + i * 2 * PI / 3, [[19.5, 59.3]])[0])])),
-      shell: K.lathe([[17.5, HIGH - DEEP + 0.6], [17.5, HIGH - 0.6]], 80), hoops: K.join([round(18.2, HIGH - 1.7, HIGH + 0.55, 0.3)], [round(18.2, HIGH - DEEP, HIGH - DEEP + 1.9, 0.3)]), lugs: K.join(...lug), rods: K.join(...rod),
-      skin: K.lathe([[17.9, HIGH - 0.3], [17.6, HIGH], [0.001, HIGH]], 80), under: K.lathe([[0.001, LOW], [17.6, LOW], [17.9, LOW + 0.3]], 80),
+      shell: K.lathe([[17.5, HIGH - DEEP + 0.6], [17.5, HIGH - 0.6]], 80), hoops: K.join([round(18.2, HIGH - 1.7, HIGH + 0.55, 0.3)], [round(18.2, HIGH - DEEP, HIGH - DEEP + 1.9, 0.3)]), lugs: K.join(...lug), ears: K.join(...ear), rods: K.join(...rod),
+      // (each lug is drawn from both its ends: a rod from above and one from below. The upper one turns)
+      bolt: K.lathe([[0.22, -5.4], [0.22, 0], [0.5, 0.02], [0.5, 0.2], [0.36, 0.22], [0.36, 1], [0.001, 1.02]], 4),
+      skin: K.lathe([[17.9, -0.3], [17.6, 0], ...Array.from({ length: 11 }, (_, i) => [16 - 1.55 * i, 0]), [0.001, 0]], 80), under: K.lathe([[0.001, 0], ...Array.from({ length: 11 }, (_, i) => [0.5 + 1.55 * i, 0]), [17.6, 0], [17.9, 0.3]], 80),
       // twenty coils, a plate at each end, and a strap from each plate, under the hoop and up
       wires: K.join(...Array.from({ length: STRANDS }, (_, i) => [K.lathe(Array.from({ length: 101 }, (_, k) => [k % 2 ? 0.135 : 0.07, (k / 50 - 1) * SPAN]), 6), K.mul(K.at((i - (STRANDS - 1) / 2) * 0.3, 0, 0), K.roll(PI / 2))]), ...[-1, 1].map(e => [K.box(6.4, 0.16, 1.5, 0.06), K.at(0, 0.02, e * (SPAN + 0.4))])),
       strap: K.join([K.box(3.2, 0.07, 5.4, 0.02), K.at(0, 0, 2.6)], [K.box(3.2, 3.4, 0.07, 0.02), K.at(0, 1.7, 5.3)]),
@@ -48,7 +51,14 @@ S88TableLook('snare', {
     k.hits = hits;
     const much = told ? Math.min(1, t.told[1]) : 0, off = t.at('WIRES') <= 0.5, soft = 1 - t.v('STICK') / 100, slack = off ? 0.8 : 0.12;
     P.part('stand', 'metal', CHROME); P.part('tips', 'rubber', 'black'); P.part('shell', 'lacquer', SHELL); P.part('hoops', 'metal', CHROME); P.part('lugs', 'metal', CHROME); P.part('rods', 'metal', CHROME);
-    P.part('skin', 'paper', SKIN, { y: 0.16 * much * Math.sin(t.secs * 90) }); P.part('under', 'paper', SKIN, { y: 0.1 * much * Math.sin(t.secs * 90 + 1) });
+    // (as far out as it is loud: down where the stick drove it, the lower one after it)
+    const out = told ? Math.min(1, t.loud * 1.2) * much : 0; P.part('skin', 'skin', SKIN, { y: HIGH, how: [-0.55 * out, WIDE, 1] }); P.part('under', 'skin', SKIN, { y: LOW, how: [-0.35 * out, WIDE, 1] }); P.part('ears', 'metal', CHROME);
+    const more = i => (told && t.more ? t.more(i) : 0), lug = i => (told && t.more ? (more(i) - 128) / 10 : 0);
+    for (let i = 0; i < LUGS; ++i) { const b = PI / LUGS * (2 * i + 1); P.part('bolt', 'steel', CHROME, { x: Math.cos(b) * 18.9, y: HIGH - 0.05 - 0.03 * lug(i), z: Math.sin(b) * 18.9, turn: -lug(i) * 1.96 }); }
+    for (let i = 0; i < Math.min(4, more(LUGS)); ++i) { // (what a blade cut)
+      const q = LUGS + 1 + 4 * i, x = (more(q) - 128) / 6, z = (more(q + 1) - 128) / 6, turn = -more(q + 2) / 255 * PI, l = Math.max(2, Math.min(more(q + 3) / 5, 2 * Math.sqrt(Math.max(4, WIDE * WIDE - x * x - z * z)) - 1));
+      P.part('slit', 'flat', 'black', { x, y: HIGH + 0.05, z, turn, size: [l, 1, l] });
+    }
     P.in({ y: LOW - slack, turn: LINE - PI / 2 }, () => {
       P.part('wires', 'metal', CHROME);
       for (const e of [0, 1]) P.in({ turn: e * PI }, () => P.part('strap', 'felt', 'black', { z: SPAN + 1, y: -0.02 }));

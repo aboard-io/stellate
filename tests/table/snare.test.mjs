@@ -66,3 +66,22 @@ test('a coin in the air is not carried: the skin goes up when it has left', asyn
 test('a coin that is taken away does not give its flight to the next', async () => {
   const e = await start(snare({}, [['coin', 3, 5], ['coin', 40, 95]]), { note: null }); e.call('noteOn', 0, 38, 127); e.render(0.06); const was = told(e); assert(was[4] > was[5] + 1, was.slice(4, 6).join()); change(e, snare({}, [['coin', 40, 95]])); e.render(0.002); assert(Math.abs(told(e)[4] - was[5]) < 1, `${was[5]} ${told(e)[4]}`);
 });
+// ---- ruined and tuned (docs/TABLE-THINGS.md, "A blow")
+const byIt = async (kind, x, y, turn, set, WIRES = 0) => {
+  const { T, table } = await import('./harness.mjs'), k = T.kind(kind), s = T.state({ ...table([['snare', 0, 0, { WIRES }], ['out', 80, 0], [kind, x, y, Object.fromEntries(Object.entries({ NOISE: 0, ...set }).map(([id, v]) => [id, T.asked(T.dial(k, id), v)]))]], [[0, 0, 1, 0, 100, 0]]), from: 'KEYS', chosen: 0 });
+  return start({ ...s, things: s.things.map(t => (t.kind === kind ? { ...t, turn } : t)) }, { note: null });
+};
+const more = e => Array.from(e.status().tabletop.more).slice(1, 26), tapped = async e => { e.render(1.2); e.call('noteOn', 0, 38, 90); return top(e.render(0.5)); };
+test('a wrench turns the lug that is under it, and the drum goes up', async () => {
+  const e = await byIt('tuner', -60, 0, 0, { REACH: 44, TWIST: 3, EACH: 3, EVERY: 0, LOOSE: 0 }), plain = await play({ WIRES: 0 }); let l; for (let i = 0; i < 50; ++i) { e.render(0.1); l = more(e).slice(0, 8); }
+  const turned = l.flatMap((v, i) => (v > 128 ? [i] : [])); assert(turned.length > 0 && turned.length < 5, 'lugs ' + l); assert(turned.every(i => [2, 3, 4, 5].includes(i)), 'those on its side ' + turned); const hz = await tapped(e); assert(hz > top(plain) + 6, `${hz} and ${top(plain)}`);
+});
+test('a blade goes through the skin, and the drum has lost its ring', async () => {
+  const e = await byIt('axe', 0, 62, 270, { REACH: 62, FORCE: 200, EVERY: 0, LOOSE: 0 }); let l; for (let i = 0; i < 20; ++i) { e.render(0.1); l = more(e); if (l[8]) break; }
+  assert(l[8] >= 1, 'cuts ' + l); assert(l[12] / 5 > 6, `${l[12] / 5} cm long`); 
+  const ring = async cut => { const q = cut ? e : await start(snare({ WIRES: 0 }), { note: null }); if (cut) change(q, snare({ WIRES: 0 })); q.render(1.5); q.call('noteOn', 0, 38, 90); return at(q.render(0.3), 0.03, 0.1); }, whole = await ring(false), slit = await ring(true); assert(slit < whole - 4, `${whole} ${slit}`);
+});
+test('the wires buzz with the skin: the looser, the more; and thrown off they do not', async () => {
+  const beats = async WIRES => { const x = (await play({ WIRES })).L, l = []; let a = 0, b = 0, s = 0; for (let i = 0; i < 0.12 * SR; ++i) { a += (x[i] - a) * 0.23; b += (x[i] - a - b) * 0.23; s += (x[i] - a - b) ** 2; if (i % 48 === 47) { if (i > 0.02 * SR) l.push(db(Math.sqrt(s / 48))); s = 0; } } return l.slice(1).reduce((m, v, i) => m + Math.abs(v - l[i]), 0) / l.length; };
+  const [loose, half, tight] = [await beats(5), await beats(50), await beats(100)]; assert(loose > half + 1 && half > tight + 0.5 && half > 3, `${loose} ${half} ${tight}`);
+});
