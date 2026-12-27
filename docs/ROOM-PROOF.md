@@ -262,3 +262,7 @@ asks. No two are nearly alike. **All this is measured. Nobody has listened to th
       tabletop.use preset="tape" track=1
       tabletop.move slot=2 x=-17.933757305145264 y=15.075924508273602
       tapeTable.bars value=1
+- The same, seen at once: a longer loop puts the posts of the tape into what stands beside it. *For room-home (the path of the tape, ui/os/app/tape-table.js).*
+
+      tabletop.use preset="tape" track=1
+      tapeTable.bars value=14
