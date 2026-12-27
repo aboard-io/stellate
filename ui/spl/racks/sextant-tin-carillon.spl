@@ -1,0 +1,10 @@
+# SEXTANT TIN CARILLON
+# Run from an empty machine: node tools/spl.js ui/spl/racks/sextant-tin-carillon.spl
+# @icon T_OSC
+# @title Sextant Tin Carillon
+# @about Small bells with a dent in them.
+use "classics"
+
+track.select t=1
+sextant(rack("SEXTANT TIN CARILLON"), "tin-carillon", {})
+note.add notes=[{s: 0, n: 60, l: 7.5, v: 96}, {s: 6, n: 67, l: 5.5, v: 74}, {s: 10, n: 74, l: 5.5, v: 84}]

@@ -1,0 +1,12 @@
+# BASEMENT: The machine as it comes: a saw upstairs and the square an octave under it.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/basement.spl
+# @icon T_OSC
+# @title Basement
+# @about One saw and the octave under it, struck by every key.
+use "monos"
+
+track.select t=1
+basement(rack("BASEMENT"), {})
+patch.value key="gain" value=5.10
+pattern.len value=16
+note.add notes=acid(36, "0 0 12 0 . 3 0 . 0 7 0 10 . 12 7 3")

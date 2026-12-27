@@ -1,0 +1,10 @@
+# SEXTANT REED STOVE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/sextant-reed-stove.spl
+# @icon T_OSC
+# @title Sextant Reed Stove
+# @about A small organ that wheezes, and is warm.
+use "classics"
+
+track.select t=1
+sextant(rack("SEXTANT REED STOVE"), "reed-stove", {})
+note.add notes=[{s: 0, n: 55, l: 5, v: 90}, {s: 6, n: 60, l: 3, v: 84}, {s: 10, n: 59, l: 5, v: 88}]

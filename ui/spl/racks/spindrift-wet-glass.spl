@@ -1,0 +1,12 @@
+# SPINDRIFT WET GLASS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/spindrift-wet-glass.spl
+# @icon T_OSC
+# @title Spindrift Wet Glass
+# @about The noise takes hold as a finger does on a rim, and the glass sings.
+use "complex"
+
+track.select t=1
+spindrift(rack("SPINDRIFT WET GLASS"), {breath: 0.45, colour: 0.5, grip: 0.75, strike: 0, ring: 9, top: 0.3, second: 12, ring2: 7, meet: 0.12, mix: 0.3, attack: 0.35, decay: 2, sustain: 0.8, release: 1.6, wide: 0.7})
+patch.value key="gain" value=-9.40
+pattern.len value=64
+note.add notes=chords(60, [[0, 28, [0, 7, 14]], [32, 28, [-4, 7, 15]]])

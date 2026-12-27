@@ -1,0 +1,12 @@
+# TRIPHAMMER ANVIL: The first bending the second, hard, and a long ring.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/triphammer-anvil.spl
+# @icon T_OSC
+# @title Triphammer Anvil
+# @about Iron on iron.
+use "monos"
+
+track.select t=1
+triphammer(rack("TRIPHAMMER ANVIL"), {freq1: 24, freq2: 31.4, fm: 0.45, vol1: 0.3, vol2: 0.8, noise: 0.1, env1: 0.05, env2: 0.1, cutoff: 5000, resonance: 0.2, filter_env: 0.2, decay: 0.55, force2: 0, force4: 0.5, force6: 0})
+patch.value key="gain" value=-3.20
+pattern.len value=16
+note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

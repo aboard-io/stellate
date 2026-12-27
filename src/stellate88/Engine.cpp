@@ -15,6 +15,18 @@ namespace s88 {
 
 using namespace eng;
 
+/** a drum machine's supply: what the pads struck just before this one are still drawing. By the clock, so no block's length is in it */
+template <class V> static void weigh(V& vs, int n, int vi) {
+    for (auto& own : vs[vi].ops) {
+        float sum = 0;
+        for (int i = 0; i < n; ++i) if (i != vi && vs[i].on && vs[i].pad >= 0) {
+            const double ago = own.dr.at - vs[i].ops[0].dr.at;
+            if (!vs[i].ops[0].dr.done && ago >= 0 && ago < .3) sum += float(s88m::exp(-ago / .06)) * .5f;
+        }
+        own.dr.load = sum;
+    }
+}
+
 Engine::Engine() : lent(std::make_unique<Lenders>()), ghosts(size_t(numTracks * numGhosts)), trk(numTracks),
     scratch(std::make_unique<NoteList>()), scratch2(std::make_unique<NoteList>()), liveList(std::make_unique<NoteList>()) {
 #ifndef S88_MOVE_SILVERFISH
@@ -566,6 +578,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         vs[vi].pad = vi;
         vs[vi].snd = pg;
         start(t, vi, P.note, vel, P, true, false, flags);
+        weigh(vs, numVoices, vi);
         return vi;
     }
     const Patch& P = tr.sound(pg);

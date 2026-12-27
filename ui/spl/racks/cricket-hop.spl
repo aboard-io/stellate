@@ -1,0 +1,12 @@
+# CRICKET HOP: The first envelope going round and round: the filter hops while the key is down.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cricket-hop.spl
+# @icon T_OSC
+# @title Cricket Hop
+# @about A held note that will not sit still.
+use "monos"
+
+track.select t=1
+cricket(rack("CRICKET HOP"), {again1: 1, attack1: 0.004, decay1: 0.16, sustain1: 0, env: 0.45, cutoff: 350, peak: 0.75, sustain2: 1})
+patch.value key="gain" value=-7.10
+pattern.len value=16
+note.add notes=acid(36, "0 - - - - - - - 5 - - - 3 - - -")

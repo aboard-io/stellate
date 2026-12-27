@@ -183,6 +183,10 @@ Drawn as the sound travels, left to right: **what makes it, what shapes it, wher
 | Synthesizer | each oscillator's wave (on Walnut, still only on its panel) | the filter's curve; the envelope over a note, on a line of time of its own |
 | FM | the operators and the lines between them; the one in hand has its ratio, level and envelope | the same |
 | Wave cube | the cube, its sides named, the point in it, and the wave that comes out | the same |
+| Two that push one phase | the dial with a hand for each, end to end, as they stand now; the wave round its rim | the gate, on the same dial |
+| Several that move one another | each as its own wave, and a string to the one it moves; what it does to it is a bead on the string | the same |
+| Clocked delay line | the pails in a ring, one period round, with the level in each, and the clock's speed | the filters on both sides |
+| Tuned combs | a tooth for each partial, as long as it is loud, where the comb has it; the wind that is blown in | the same |
 | Modelled instrument | the instrument, where it is played, and the microphone, from above and from the side | the body: what it rings with |
 | Sampler | the map of keys and weights; under it the recording in hand, with its start, loop, crossfade and end | as a synthesizer |
 | Drums | named pads that can be played; the one in hand as the shape of its hit | its body, snap and length. The rhythm is elsewhere |

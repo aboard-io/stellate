@@ -1,0 +1,12 @@
+# BASEMENT RAIN: Short noise and a sliver of pulse, the peak high up.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/basement-rain.spl
+# @icon T_OSC
+# @title Basement Rain
+# @about Drops on a skylight.
+use "monos"
+
+track.select t=1
+basement(rack("BASEMENT RAIN"), {saw: 0, sub: 0, noise: 0.7, pulse: 0.3, width: 0.9, cutoff: 2400, resonance: 0.88, env: 0.12, keys: 0.8, decay: 0.06, sustain: 0, release: 0.05, attack: 0.0015, range: 3})
+patch.value key="gain" value=6.20
+pattern.len value=16
+note.add notes=acid(72, "0 . 7 . . 3 . 12 . . 5 0 . 10 . 3")

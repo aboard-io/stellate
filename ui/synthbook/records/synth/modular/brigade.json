@@ -1,0 +1,134 @@
+{
+  "id": "synth/modular/brigade",
+  "title": "Brigade",
+  "sentence": "A string made of buckets, handed on at each tick of a clock.",
+  "sound": "racks:brigade",
+  "chain": {
+    "makes": "A stroke, a bow or a breath is put into a line of buckets, and what comes out is put in again.",
+    "shapes": "The clock sets how soon it comes round, and that is the note. Filters on both sides dull it a little each time.",
+    "stands": "A second line, a part of a period behind, for the other ear."
+  },
+  "play": {
+    "keys": [
+      "C3",
+      "G3",
+      "C5"
+    ],
+    "riff": "E2, B2, F#3, G3, B3- G3, F#3, C2, G2, D3, E3, B3- E3-",
+    "bpm": 92,
+    "how": "As a lute. Let the low notes ring under the others."
+  },
+  "question": "Does the note get darker as it dies, or only softer?",
+  "defines": [
+    {
+      "what": "What comes out goes in again",
+      "listen": "It rings like a string for seconds. A bucket brigade can only delay. Fed with itself, it sings.",
+      "on": "makes",
+      "remove": {
+        "ring": 0.05
+      },
+      "then": "A tap on a box is left, and the hiss under it.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Water that is spilt",
+      "listen": "The high partials go first. A filter before the line and one after it take a little each time round.",
+      "on": "shapes",
+      "remove": {
+        "tone": 0
+      },
+      "then": "It is as dull as a stone in a sack: only the first few partials get round at all.",
+      "measure": {
+        "name": "band",
+        "goes": "down",
+        "of": [
+          1500,
+          3500
+        ]
+      }
+    },
+    {
+      "what": "A soft hand",
+      "listen": "The line is filled by one slow, round stroke with a little sand in it.",
+      "on": "makes",
+      "remove": {
+        "hard": 1,
+        "grit": 1
+      },
+      "then": "The stroke is as short as a nail and rough. The same line sings bright and thin.",
+      "measure": {
+        "name": "bright",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Bowed for ever",
+      "say": "The line is fed as fast as it leaks.",
+      "set": {
+        "bow": 1,
+        "hard": 0
+      }
+    },
+    {
+      "name": "Holes in the buckets",
+      "say": "Every bucket leaks, and the clock is slow enough to hear.",
+      "set": {
+        "droop": 1,
+        "pails": 0,
+        "hiss": 1
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/modular/spindrift",
+      "why": "breath in a comb, and no clock"
+    },
+    {
+      "to": "synth/modular/roundelay",
+      "why": "another ring"
+    },
+    {
+      "to": "synth/modular/bellwether",
+      "why": "struck too, and made of sines"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Frederik Sangster and Kees Teer described the bucket brigade in 1969: a row of small capacitors, each of which hands its charge on to the next.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Kevin Karplus and Alex Strong described a string in 1983 that is a burst of noise in a short digital delay, softened each time round.",
+        "sure": "known",
+        "from": [
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "F. L. J. Sangster and K. Teer",
+        "title": "Bucket-Brigade Electronics: New Possibilities for Delay, Time-Axis Conversion, and Scanning",
+        "year": 1969,
+        "where": "IEEE Journal of Solid-State Circuits 4, 3"
+      },
+      {
+        "by": "Kevin Karplus and Alex Strong",
+        "title": "Digital Synthesis of Plucked-String and Drum Timbres",
+        "year": 1983,
+        "where": "Computer Music Journal 7, 2"
+      }
+    ],
+    "inferred": "To make a voice of a clocked analogue line is our idea of the two together. The droop, the hiss and the compander are modelled from what such parts do, and no part was measured. We read both papers in summary only."
+  }
+}

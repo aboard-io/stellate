@@ -1,0 +1,12 @@
+# BRIGADE TOY
+# Run from an empty machine: node tools/spl.js ui/spl/racks/brigade-toy.spl
+# @icon T_OSC
+# @title Brigade Toy
+# @about Thirty-two pails, and what folds back comes with the note.
+use "complex"
+
+track.select t=1
+brigade(rack("BRIGADE TOY"), {pails: 0.03, leak: 0.75, tone: 0.9, ring: 1.2, hard: 0.7, grit: 0.05, breath: 0.5, hiss: 0.2, droop: 0.3, second: 0.2, place: 0.5, release: 0.2})
+patch.value key="gain" value=5.60
+pattern.len value=16
+note.add notes=acid(60, "0 4 7 12 . 7 4 . 5 9 12 17 . 12 7 .")

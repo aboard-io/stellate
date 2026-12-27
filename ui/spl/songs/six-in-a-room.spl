@@ -103,5 +103,7 @@ part(6, "ROOM", 8,         [0, -1, -1, -1, 0, 0, -1])
 part(7, "TURN", 1,         [-1, 2, -1, -1, -1, -1, -1])
 part(8, "LAST", 8,         [1, 1, 1, 0, 1, 0, 0])
 part(9, "OUT", 4,          [0, -1, -1, -1, 0, -1, -1])
+# (the chords, a bar each)
+prog.write text="Am7 Fmaj7 Cmaj7 G"
 section.select k=0
 say "SIX IN A ROOM: " + len(song.sections) + " SECTIONS"

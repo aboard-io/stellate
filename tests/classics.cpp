@@ -3,6 +3,7 @@
 #include "../src/stellate88/Unit.h"
 #include "../src/stellate88/Analog.h"
 #include "../src/stellate88/Drums.h"
+#include "../src/stellate88/FxPack.h"
 #include "../src/stellate88/Model.h"
 #include <algorithm>
 #include <cmath>
@@ -305,11 +306,72 @@ void club() {
     near("club closed hat, ms", t20(drum(DR_HAT909)), 80, .25, "80 on the trace"); check(t20(drum(DR_OPEN909)) > 300 && t20(drum(DR_OPEN909)) < 620, "club open hat, ms", t20(drum(DR_OPEN909)), "600 seen on the trace, so less to a tenth");
     { bool same = true; const Wave a = drum(DR_CRASH), b = drum(DR_CRASH); for (size_t i = 0; i < a.size(); ++i) same &= a[i] == b[i]; check(same, "club crash, the same twice", same, "1"); }
 }
+// CHANDELIER: six voices of three oscillators into a ladder. What is wanted is its own law or the published behaviour of the 1982 machine
+void chandelier() {
+    using M = std::map<std::string, float>;
+    const M open = { { "unwell", 0 }, { "mix2", 0 }, { "mix3", 0 }, { "cutoff", 20000 }, { "emphasis", 0 }, { "contour", 0 }, { "loud_sustain", 1 }, { "touch", 0 }, { "loud_attack", .001f } };
+    const auto with = [&](const M& m) { M s = open; for (const auto& q : m) s[q.first] = q.second; return s; };
+    near("chandelier, A over middle C, Hz", loudest(play("chandelier", open, { { 0, 2, 440 } }, 2), .5, 1.9, 420, 460), 440, .0005, "in tune with UNWELL shut");
+    for (const char* w : { "saw1", "pulse1" }) { M m = { { "saw1", 0 }, { "pulse1", 0 } }; m[w] = 1; const Wave x = play("chandelier", with(m), { { 0, 1.2, 2489 } }, 1.2); const double f = folded(x, .2, 1.2, 2489, 18000); check(f < -65, "chandelier, what folds back at 2489 Hz, dB", f, "under -65"); }
+    { const Wave x = play("chandelier", with({ { "mix1", 0 }, { "mix2", .8f }, { "sync2", 1 }, { "freq2", 5.3f } }), { { 0, 1.2, 880 } }, 1.2); const double f = folded(x, .2, 1.2, 880, 18000); check(f < -60, "chandelier, 2 locked to 1 at 880 Hz: what is not 880's own, dB", f, "under -60"); }
+    { double at = 99; for (double e = .5; e <= 1.001; e += .02) if (rms(play("chandelier", with({ { "mix1", 0 }, { "emphasis", float(e) }, { "cutoff", 440 } }), { { 0, 2, 261.63 } }, 2), 1.5, 2) > .02) { at = 10 * e; break; } near("chandelier, the ladder sings from, marks", at, 7.5, .05, "ours"); }
+    near("chandelier, singing at 440, Hz", loudest(play("chandelier", with({ { "mix1", 0 }, { "emphasis", 1 }, { "cutoff", 440 } }), { { 0, 2, 261.63 } }, 2), 1, 2, 380, 500), 440, .01, "its cutoff");
+    // the drive: one oscillator, then three, a little apart. Three that did not meet in the ladder would be as loud as the root of three
+    { const auto loud = [&](float level, int n) { double a = 0; for (int v = 0; v < 6; ++v) a += rms(play("chandelier", with({ { "unwell", .5f }, { "cutoff", 900 }, { "emphasis", .3f }, { "mix1", level }, { "mix2", n > 1 ? level : 0 }, { "mix3", n > 1 ? level : 0 }, { "octave2", 1 }, { "octave3", 1 }, { "freq2", .06f }, { "freq3", -.07f }, { "pulse3", 0 }, { "saw3", 1 } }), { { 0, 3, 110 } }, 3, {}, 0, v), .3, 3); return a; };
+      const double soft = loud(.3f, 3) / loud(.3f, 1), hard = loud(1, 3) / loud(1, 1); check(soft > 1.55 && hard < soft - .08, "chandelier, three oscillators over one, low and then full: they press on each other", hard, "less than when low"); std::printf("     low %.2f, full %.2f\n", soft, hard); }
+    { double lo = 1e9, hi = 0; for (int v = 0; v < 6; ++v) { M s = open; s["unwell"] = .35f; const double f = loudest(play("chandelier", s, { { 0, 2, 440 } }, 2, {}, 0, v), .5, 2, 420, 460); lo = std::min(lo, f); hi = std::max(hi, f); } const double c = 1200 * std::log2(hi / lo); check(c > 1 && c < 15, "chandelier, its six arms on one key, apart by cents", c, "1 to 15"); }
+    { const Wave x = play("chandelier", with({ { "lean31", 25 } }), { { 0, 2, 440 } }, 2, {}, 0, 2); near("chandelier, a candle leant 25 cents, Hz", loudest(x, .5, 1.9, 420, 470), 440 * std::exp2(25 / 1200.), .0005, "25 cents"); }
+    // WHOLE: a key let go at once still has the whole attack; without it, hardly any. FOLLOW: two octaves up, half as long
+    { const auto top = [&](float whole) { return peak(play("chandelier", with({ { "whole", whole }, { "loud_attack", .5f }, { "loud_let_go", .5f } }), { { 0, .05, 220 } }, 2), 0, 2); }; check(top(1) > 3 * top(0), "chandelier WHOLE, a touch of a key against the same without it", top(1) / top(0), "over 3"); }
+    { const auto half = [&](double hz) { const Wave x = play("chandelier", with({ { "follow", 1 }, { "loud_sustain", 0 }, { "loud_decay", 2 } }), { { 0, 4, hz } }, 4); const double a = rms(x, .02, .05); double t = .05; while (t < 3.9 && rms(x, t, t + .03) > .3 * a) t += .01; return t; }; near("chandelier FOLLOW, a decay at A3 over the same at A5", half(220) / half(880), 2, .12, "ours: half for two octaves"); }
+    for (float one : { 0.f, 1.f }) { const Wave x = play("chandelier", { { "unison", one }, { "volume", 1 }, { "level", 1 } }, { { 0, 1, 65.4 } }, 1); check(peak(x, 0, 1) < 2, one > 0 ? "chandelier, all eighteen, everything up, peak" : "chandelier, one arm, everything up, peak", peak(x, 0, 1), "under 2"); }
+}
+void promenade() {
+    using M = std::map<std::string, float>;
+    const M open = { { "unwell", 0 }, { "sub", 0 }, { "cutoff", 20000 }, { "resonance", 0 }, { "env_amount", 0 }, { "touch", 0 }, { "sustain", 1 }, { "attack", .001f }, { "walkers", 0 } };
+    const auto with = [&](const M& m) { M s = open; for (const auto& q : m) s[q.first] = q.second; return s; };
+    { const Wave x = play("promenade", open, { { 0, 1.2, 2489 } }, 1.2); const double f = folded(x, .2, 1.2, 2489, 18000); check(f < -65, "promenade, what folds back of a saw at 2489 Hz, dB", f, "under -65"); }
+    { const Wave w = play("promenade", { { "late", 6 }, { "stride", 2 }, { "pace", 1 }, { "fidget", 0 } }, { { 0, 3, 220 } }, 3, {}, 2); double lo = 9, hi = 0; for (size_t i = size_t(.5 * SR); i < w.size(); ++i) { lo = std::min(lo, w[i]); hi = std::max(hi, w[i]); } near("promenade, a walker at its nearest, ms", lo * 38, 4, .02, "LATE less STRIDE"); near("promenade, and its farthest, ms", hi * 38, 8, .02, "LATE and STRIDE"); }
+    // a walker is only late: with nobody else moving, the two of them cancel where half a turn is how late the one is
+    { const M one = with({ { "walkers", 1 }, { "late", 5 }, { "stride", 0 }, { "company", 1 }, { "apart", 0 }, { "saw", 1 } }); const Wave a = play("promenade", one, { { 0, 2, 100 } }, 2), b = play("promenade", open, { { 0, 2, 100 } }, 2); const double d = db(tone(a, .5, 1.9, 100) / tone(b, .5, 1.9, 100)), e = db(tone(a, .5, 1.9, 200) / tone(b, .5, 1.9, 200)); check(e - d > 12, "promenade, 5 ms late: 200 Hz over 100 Hz, dB", e - d, "over 12: a comb"); }
+    // six voices, each with its own promenade in step, are one: two voices together through one walk equal the two apart
+    { const Wave a = play("promenade", { { "unwell", 0 } }, { { 0, 1, 220 } }, 1, {}, 2, 0), b = play("promenade", { { "unwell", 0 } }, { { 0, 1, 330 } }, 1, {}, 2, 3); double off = 0; for (size_t i = 0; i < a.size(); ++i) off = std::max(off, std::fabs(a[i] - b[i])); check(off < 1e-6, "promenade, two voices' walkers, apart at most", off, "0: they are in step"); }
+}
+// a unit that hears its keys from its track: NOTES are { on, off, key }
+struct Key { double on, off; int note; };
+Wave chord(const char* name, std::map<std::string, float> set, const std::vector<Key>& keys, double secs, std::vector<float>* told = nullptr, const std::function<float(double)>& mic = {}) {
+    const unit::Decl* d = unit::find(name); std::string why; auto u = d->make(*d, Json(), SR, &why); std::vector<float> in; for (const auto& i : d->in) in.push_back(set.count(i.name) ? set[i.name] : i.def);
+    for (const auto& s : set) if (d->findIn(s.first) < 0) { std::printf("FAIL %s has no %s\n", name, s.first.c_str()); ++failures; }
+    const int at = d->findIn("mic"); if (mic) u->plugged[at >> 6] |= uint64_t(1) << (at & 63); StruckNotes st; float out[unit::maxOut] = {}; Wave x; int last = 60;
+    for (int i = 0; i < int(secs * SR); i += 16) {
+        st.settle(); bool held = false, any = false; for (const Key& k : keys) { const int a = int(k.on * SR), b = int(k.off * SR); if (a >= i && a < i + 16) { st.add(0, k.note, false); st.open(k.note, 1); last = k.note; any = true; } if (b >= i && b < i + 16) st.close(k.note, 1, true); held = held || (a < i + 16 && b >= i + 16); }
+        unit::Block b; b.in = in.data(); b.song.time = i / SR; b.song.struck = &st; b.hz = 440 * std::exp2((last - 69) / 12.); b.held = held; b.vel = .8f; if (any) { unit::NoteOn o; o.hz = b.hz; o.vel = .8f; u->start(o); } u->control(b);
+        for (int k = 0; k < 16; ++k) { if (mic) in[size_t(at)] = mic((i + k) / SR); u->end(in.data(), out); x.push_back(out[0]); }
+    }
+    if (told) { told->resize(32); told->resize(size_t(u->says(told->data(), 32))); } return x;
+}
+void turnstile() {
+    std::vector<float> s; const std::vector<Key> four = { { 0, 3, 48 }, { .2, 3, 52 }, { .4, 3, 55 }, { .6, 3, 60 } }; const auto on = [&](int n) { int k = 0; for (int i = 2; i < 6; ++i) k += int(s[size_t(i)]) == n; return k; };
+    chord("turnstile", {}, { four[0] }, 1, &s); check(on(48) == 4, "turnstile, one key: how many oscillators are on it", on(48), "4");
+    chord("turnstile", {}, { four[0], four[1] }, 1, &s); check(on(48) == 2 && on(52) == 2, "turnstile, two keys: how many on the first", on(48), "2 and 2");
+    chord("turnstile", {}, four, 1, &s); check(on(48) == 1 && on(52) == 1 && on(55) == 1 && on(60) == 1, "turnstile, four keys: one each", on(60), "1");
+    chord("turnstile", { { "share", 2 } }, { four[0], four[1] }, 1, &s); check(s[6] > .1 && s[7] > .1 && s[8] < .01 && s[9] < .01, "turnstile IN TURN, two keys: the third oscillator's level", s[8], "0: it has no key");
+    { const auto gain = [&](float again) { const Wave x = chord("turnstile", { { "again", again }, { "contour", .5f }, { "cutoff", 100 }, { "decay", .15f }, { "sustain", 0 }, { "follow", 0 }, { "unwell", 0 } }, { { 0, 3, 48 }, { 1.5, 3, 55 } }, 2); return rms(x, 1.52, 1.6) / rms(x, 1.4, 1.48); }; check(gain(1) > 2 * gain(0), "turnstile, a second key opens the one filter for the first as well, over without AGAIN", gain(1) / gain(0), "over 2"); }
+    { const std::map<std::string, float> m = { { "unwell", 0 }, { "mix2", 0 }, { "mix3", 0 }, { "mix4", 0 }, { "cutoff", 20000 }, { "emphasis", 0 }, { "contour", 0 }, { "loud_sustain", 1 } }; const Wave x = chord("turnstile", m, { { 0, 2, 69 } }, 2); near("turnstile, A over middle C, Hz", loudest(x, .5, 1.9, 420, 460), 440, .0005, "in tune"); }
+}
+void vespers() {
+    const std::map<std::string, float> dry = { { "ensemble", 0 }, { "tone", 16000 }, { "strings16", 0 }, { "strings4", 0 }, { "strings8", 1 }, { "attack", .002f } };
+    { double off = 0; std::vector<double> a; for (int n : { 45, 57, 69, 81 }) a.push_back(loudest(chord("vespers", dry, { { 0, 2, n } }, 2), .5, 1.9, 440 * std::exp2((n - 69) / 12.) * .97, 440 * std::exp2((n - 69) / 12.) * 1.03)); for (int i = 1; i < 4; ++i) off = std::max(off, std::fabs(a[size_t(i)] / a[size_t(i - 1)] - 2)); check(off < 2e-4, "vespers, its octaves off two to one by at most", off, "0: one clock, halved"); }
+    { const Wave x = chord("vespers", dry, { { 0, 2, 100 } }, 2); const double f = 440 * std::exp2(31 / 12.), d = folded(x, .3, 1.9, f, 15000); check(d < -50, "vespers, what folds back at E7, dB", d, "under -50"); }
+    { std::vector<Key> all; for (int n = 36; n < 85; ++n) all.push_back({ 0, 2, n }); std::vector<float> s; const Wave x = chord("vespers", {}, all, 2, &s); check(s[1] == 0 || s[1] == 49, "vespers, forty-nine keys at once", s[1], "49"); check(peak(x, 0, 2) <= 1.41, "vespers, and its peak", peak(x, 0, 2), "1.4 at most"); }
+    { std::vector<float> s; const double hz[] = { 200, 290, 425, 620, 905, 1300, 1900, 2800, 4100, 6000 }; int right = 0; for (int i = 0; i < 10; ++i) { chord("vespers", { { "through", .8f } }, { { 0, 9, 48 } }, 1, &s, [&](double t) { return .3f * float(std::sin(2 * PI * hz[i] * t)); }); int best = 0; for (int k = 0; k < 10; ++k) if (s[size_t(4 + k)] > s[size_t(4 + best)]) best = k; right += best == i; } check(right == 10, "vespers, a whistle in MIC at each band opens its own shutter most: right", right, "10"); }
+    { const std::map<std::string, float> m = { { "strings16", 0 }, { "strings8", 0 }, { "strings4", 0 }, { "through", .8f } }; const double r = rms(chord("vespers", m, { { 0, 9, 48 } }, 1, nullptr, [](double) { return 0.f; }), .5, 1); check(r < 1e-3, "vespers, MIC silent: what is let through", r, "nothing"); }
+}
 } // namespace
 
 int main(int argc, char** argv) {
     const char* only = argc > 1 ? argv[1] : "";
-    const std::pair<const char*, void (*)()> all[] = { { "chips", chips }, { "silverfish", silverfish }, { "walnut", walnut }, { "quintet", quintet }, { "fieldcase", fieldcase }, { "orrery", orrery }, { "boom", boom }, { "club", club } };
+    const std::pair<const char*, void (*)()> all[] = { { "chips", chips }, { "silverfish", silverfish }, { "walnut", walnut }, { "quintet", quintet }, { "fieldcase", fieldcase }, { "orrery", orrery }, { "chandelier", chandelier }, { "promenade", promenade }, { "turnstile", turnstile }, { "vespers", vespers }, { "boom", boom }, { "club", club } };
     for (const auto& t : all) if (std::strstr(t.first, only)) t.second();
     std::printf(failures ? "%d FAILED\n" : "all as published\n", failures);
     return failures ? 1 : 0;

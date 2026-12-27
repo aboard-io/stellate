@@ -233,7 +233,38 @@ const fronts = {
   quintet: ['Brass', { cutoff: 'Cutoff', resonance: 'Peak', env_amount: 'Env', wheel: 'Wheel',
     bend: 'Bend', poly_env: 'Contour', lfo: 'Speed', mix_b: 'Blend' }],
   orrery: ['Texture', { cutoff: 'Cutoff', resonance: 'Peak', env_cut: 'Env', shape: 'Shape',
-    detune: 'Detune', lfo1_rate: 'Orbit', env2_release: 'Release', wide: 'Width' }]
+    detune: 'Detune', lfo1_rate: 'Orbit', env2_release: 'Release', wide: 'Width' }],
+  snapper: ['Bass', { lp_cutoff: 'Top', lp_peak: 'Top Peak', hp_cutoff: 'Bottom', hp_peak: 'Low Peak',
+    lp_env: 'Env', drive: 'Drive', decay: 'Decay', vol2: 'Second' }],
+  basement: ['Bass', { cutoff: 'Cutoff', resonance: 'Peak', env: 'Env', decay: 'Decay',
+    saw: 'Saw', pulse: 'Pulse', sub: 'Sub', width: 'Width' }],
+  cricket: ['Lead', { cutoff: 'Cutoff', peak: 'Peak', env: 'Env', decay1: 'Decay',
+    vol1: 'First', vol2: 'Second', battery: 'Battery', lfo: 'Wobble' }],
+  tandem: ['Lead', { cutoff: 'Cutoff', resonance: 'Peak', env: 'Env', decay: 'Decay',
+    freq2: 'Second', third: 'Third', lfo: 'Wobble', steps: 'Throws' }],
+  taproot: ['Sequence', { cutoff: 'Cutoff', resonance: 'Peak', env: 'Env', loud_decay: 'Decay',
+    root1: 'Root 1', root2: 'Root 2', root3: 'Root 3', root4: 'Root 4' }],
+  triphammer: ['Drums', { cutoff: 'Cutoff', resonance: 'Peak', filter_env: 'Env', decay: 'Decay',
+    freq2: 'Second', fm: 'Bent', noise: 'Noise', pitch_decay: 'Fall' }],
+  chandelier: ['Brass', { cutoff: 'Cutoff', emphasis: 'Peak', contour: 'Contour', mix3: 'Third',
+    voice3: 'Shake', voice_env: 'Bend', unwell: 'Unwell', wheel: 'Wheel' }],
+  promenade: ['Pad', { cutoff: 'Cutoff', resonance: 'Reso', env_amount: 'Env', sub: 'Sub',
+    late: 'Late', stride: 'Stride', pace: 'Pace', company: 'Company' }],
+  turnstile: ['Keys', { cutoff: 'Cutoff', emphasis: 'Peak', contour: 'Contour', drive: 'Drive',
+    unwell: 'Unwell', mix4: 'Fourth', glide: 'Glide', wheel: 'Wheel' }],
+  vespers: ['Strings', { tone: 'Tone', strings8: 'Strings', men: 'Men', women: 'Women',
+    through: 'Shutters', ensemble: 'Ensemble', chant: 'Chant', attack: 'Attack' }],
+  bellwether: ['Bell', { cross: 'Cross', timbre: 'Fold', west: 'Free', index: 'Locked',
+    beat: 'Beat', feedback: 'Feedback', bite: 'Bite', decay: 'Decay' }],
+  roundelay: ['Texture', { round: 'Round', spin: 'Spin', beats: 'Beats', after: 'Wait',
+    fold1: 'Fold 1', fold2: 'Fold 2', fold3: 'Fold 3', decay: 'Decay' }],
+  brigade: ['Pluck', { tone: 'Tone', ring: 'Ring', bow: 'Bow', air: 'Air',
+    pails: 'Pails', breath: 'Breath', second: 'Second', sway: 'Sway' }],
+  spindrift: ['Wind', { breath: 'Breath', ring: 'Ring', top: 'Top', grip: 'Grip',
+    second: 'Second', meet: 'Meet', mix: 'Mix', colour: 'Colour' }],
+  // (six is all it has that a lane may move; the rest is in its page)
+  sextant: ['FM', { bright: 'Bright', feedback: 'Feedback', metal: 'Metal', time: 'Time',
+    wheel: 'Wheel', level: 'Level' }]
 };
 const denorm = (/** @type {any} */ m, /** @type {number} */ q) => (m.curve && m.lo > 0 && m.hi > 0 ? m.lo * Math.pow(m.hi / m.lo, q / 100) : m.lo + (m.hi - m.lo) * q / 100);
 
@@ -250,14 +281,14 @@ const ride = (g, a) => {
     : { slot, node: n.id, param: name, lo: q[2], hi: q[3],
       curve: d && d.curve === 'log' && q[2] > 0 ? 1 : 0 });
   const face = model ? fronts[model.unit] : null;
-  if (face && !g.instrument && M.length >= 8) {
+  if (face && !g.instrument) {
     const [family, labels] = face, by = nodeMap(g);
     const slots = M.flatMap((/** @type {any} */ m) => {
       const knob = by.get(m.node);
       const name = knob.mod === n.mod && labels[knob.port];
       return name ? [{ id: 'k/' + (m.slot + 1), name, slot: m.slot }] : [];
     });
-    if (slots.length === 8) {
+    if (slots.length === Object.keys(labels).length) {
       const starts = stand(g);
       for (const s of slots) s.start = starts[s.slot];
       g.instrument = { family, slots, next: SLOTS + 1 };

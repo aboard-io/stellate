@@ -1,0 +1,120 @@
+{
+  "id": "synth/analog/turnstile",
+  "title": "Turnstile",
+  "sentence": "Four oscillators for four keys, and one filter that they all share.",
+  "sound": "page:turnstile",
+  "chain": {
+    "makes": "Four oscillators. With one key down all four play it. With four down, each has its own.",
+    "shapes": "One ladder filter, and one envelope for it. Every new key opens it again, for everyone.",
+    "stands": "In one line, through one gate."
+  },
+  "play": {
+    "keys": [
+      "C2",
+      "G2",
+      "C3"
+    ],
+    "how": "Hold a chord, then strike one key above it. The whole chord speaks again."
+  },
+  "question": "You play one new note. Which notes do you hear begin?",
+  "defines": [
+    {
+      "what": "A parallel fifth",
+      "listen": "One of the four is tuned a fifth above the rest, so that a single key is already a chord.",
+      "on": "makes",
+      "remove": {
+        "osc3": 0
+      },
+      "then": "The fifth leaves. One note is one note again.",
+      "measure": {
+        "name": "partial",
+        "of": 1.5,
+        "goes": "down"
+      }
+    },
+    {
+      "what": "One gate, struck",
+      "listen": "Each key opens the filter with a knock, and it swings shut behind it.",
+      "on": "shapes",
+      "remove": {
+        "fEnv": 0
+      },
+      "then": "The gate does not move. The notes go under it.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          1500,
+          8000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A low lintel",
+      "listen": "Whatever the gate does, it hangs low. The top of all four is taken off by the one filter.",
+      "on": "shapes",
+      "remove": {
+        "cutoff": 0
+      },
+      "then": "Down to the ground. Only the lowest get out.",
+      "measure": {
+        "name": "bright",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "All on one",
+      "say": "However many keys, all four go to the last.",
+      "set": {
+        "share": 0
+      }
+    },
+    {
+      "name": "It sings",
+      "say": "The one filter whistles over all of them.",
+      "set": {
+        "res": 1
+      }
+    },
+    {
+      "name": "A slow gate",
+      "say": "It takes seconds to swing shut.",
+      "set": {
+        "decay": 1,
+        "fEnv": 1
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/model-d",
+      "why": "three oscillators and one key, and the same kind of ladder"
+    },
+    {
+      "to": "synth/analog/solina",
+      "why": "every key at once through one swell"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It follows two machines. The Korg Mono/Poly of 1981 shared four oscillators among the keys and gave them one filter. The Behringer Poly D of 2019 does so with a ladder like the Model D has.",
+        "sure": "told",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Andertons",
+        "title": "Behringer Poly D",
+        "year": 2026,
+        "where": "andertons.co.uk"
+      }
+    ],
+    "inferred": "The source was read in a search extract, not in full, and the year given is the year we read it. How the four are handed out when keys come and go is our own rule. The drawing is ours."
+  }
+}

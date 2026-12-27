@@ -1,0 +1,20 @@
+A person who knows nothing: New sound, until one is what its button says
+  keys     20 of 24   2.7 s   worst 5.4 s   brightness 0.7 to 5.0
+  bells    22 of 24   2.7 s   worst 5.4 s   brightness 0.7 to 4.8
+  bass     18 of 24   2.7 s   worst 5.4 s   brightness 0.9 to 2.6
+  plucks   24 of 24   2.7 s   worst 2.7 s   brightness 0.7 to 2.5
+  strings  18 of 24   2.7 s   worst 10.8 s   brightness 0.7 to 3.7
+  blown    21 of 24   2.7 s   worst 5.4 s   brightness 1.1 to 3.8
+  drums    24 of 24   2.7 s   worst 2.7 s   brightness 0.8 to 30.3
+  strange  24 of 24   2.7 s   worst 2.7 s   brightness 0.8 to 6.5
+A person who can say it: one slider, and what it did
+  more bright   30 of 32 went that way, 2 stood still, 0 went the other   1.8 s
+  less bright   30 of 32 went that way, 2 stood still, 0 went the other   1.8 s
+  more metal    27 of 32 went that way, 1 stood still, 4 went the other   1.8 s
+  less metal    11 of 32 went that way, 16 stood still, 5 went the other   1.8 s
+  more long     29 of 32 went that way, 3 stood still, 0 went the other   1.8 s
+  less long     31 of 32 went that way, 1 stood still, 0 went the other   1.8 s
+  more soft     15 of 32 went that way, 17 stood still, 0 went the other   1.8 s
+  more far      30 of 32 went that way, 0 stood still, 2 went the other   1.8 s
+A person who knows FM: a bright tine over a soft body, from Glass Tines, by hand and by numbers
+  5 acts, 9.0 s; every number of the voice is under All settings: 146 of them

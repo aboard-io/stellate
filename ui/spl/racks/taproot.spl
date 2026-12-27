@@ -1,0 +1,12 @@
+# TAPROOT: The machine as it comes. Hold one key: rings of three and five move two rows of four.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/taproot.spl
+# @icon T_OSC
+# @title Taproot
+# @about Hold a key, and it goes on working things out.
+use "monos"
+
+track.select t=1
+taproot(rack("TAPROOT"), {})
+patch.value key="gain" value=-1.20
+pattern.len value=16
+note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

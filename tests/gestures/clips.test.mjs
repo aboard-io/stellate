@@ -67,7 +67,7 @@ function start(c) {
   r.press = chosen => {
     if (chosen) hand.choose(clip);
     const row = tracks[0];
-    if (c.kind === 'audio') win.S88DawMarks(helpers).clips(row, t, ppb, 60);
+    if (c.kind === 'audio') row.append(...win.S88DawMarks(helpers).clips(t, ppb, 60));
     else row.append(h('button', { class: 'cell full', 'aria-pressed': String(chosen), ...hand.hears(clip, () => { r.open = true; }, chosen) }));
     const el = r.el = row.firstChild;
     el.offsetWidth = 198;

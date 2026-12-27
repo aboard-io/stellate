@@ -1,0 +1,12 @@
+# ROUNDELAY ROPE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/roundelay-rope.spl
+# @icon T_OSC
+# @title Roundelay Rope
+# @about One thick voice: three on a key, each bent by the last, and never quite together.
+use "complex"
+
+track.select t=1
+roundelay(rack("ROUNDELAY ROPE"), {play: 0, step1: 0, step2: 0, step3: 0, spread: 0.5, mod12: 0.35, mod23: 0.35, mod31: 0.35, round: 0.6, fold1: 0.3, fold2: 0.3, fold3: 0.3, attack: 0.01, decay: 1, sustain: 0.75, release: 0.25, wide: 0.8})
+patch.value key="gain" value=-1.50
+pattern.len value=32
+note.add notes=acid(36, "0 - - - 3 - - - 7 - - - 5 - 3 - 0 - - - -2 - - - -4 - - - - - - .")

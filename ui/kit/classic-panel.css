@@ -189,3 +189,63 @@
 .cl-way { width: 44px; margin: 0; padding: 8px; border: 0; border-radius: 6px; background: #f1ece0; cursor: pointer; }
 .cl-way path { fill: none; stroke: #16292d; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .cl-way:focus-visible, .cl-waves select:focus-visible { outline: 3px solid var(--blue, #1D5BFF); outline-offset: 1px; }
+/* a drawing that is a control (ui/kit/scene.js) */
+.sc-scene { position: absolute; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sc-grip { cursor: grab; outline: none; touch-action: none; }
+.sc-grip.is-held { cursor: grabbing; }
+.sc-hit { fill: transparent; stroke: none; }
+.sc-grip:focus-visible .sc-hit { stroke: var(--blue, #1D5BFF); stroke-width: 2px; }
+@media (hover: hover) { .sc-grip:hover .sc-look { filter: brightness(1.12); } }
+.sc-live, .sc-over { pointer-events: none; }
+.sc-ink { fill: none; stroke: var(--sc, currentColor); stroke-width: var(--pt-pen, 1px); stroke-linecap: round; stroke-linejoin: round; }
+/* A panel's own picture and its hands (kit/classic-hands.js): what can be taken hold of is blue, and nothing else is */
+.ch-stage { position: absolute; border-radius: 9px; overflow: hidden; box-shadow: inset 0 2px 9px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 255 255 / 0.14); }
+.ch-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ch-stage text { font: 600 11px/1 var(--sans); text-anchor: middle; }
+.ch-grip { cursor: grab; touch-action: none; outline: none; }
+.ch-grip.is-held { cursor: grabbing; }
+.ch-reach { fill: transparent; }
+.ch-bead { fill: var(--blue, #1D5BFF); stroke: #fff; stroke-width: 1.4; }
+.ch-grip:hover .ch-bead { stroke-width: 2.4; }
+.ch-grip:focus-visible .ch-bead, .ch-grip.is-held .ch-bead { stroke-width: 3.4; }
+.cl-face button.ch-btn { position: absolute; margin: 0; padding: 0; border: 0; border-radius: 6px; cursor: pointer; background: linear-gradient(#f4ead2, #dccfae); box-shadow: 0 2px 3px rgb(0 0 0 / 0.55), inset 0 1px 0 #fff; }
+.ch-btn .pt-ink { position: absolute; inset: 0; width: 100%; height: 100%; --pt-ink: #2a1a12; }
+.cl-face button.ch-btn.is-in { background: linear-gradient(#ffc45e, #ffa92c); box-shadow: 0 1px 1px rgb(0 0 0 / 0.5), 0 0 10px 2px rgb(255 176 60 / 0.5), inset 0 1px 0 #ffe9b8; }
+.ch-btn:active { transform: translateY(1px); }
+.ch-btn:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: 2px; }
+.ch-chandelier { background: radial-gradient(ellipse 70% 90% at 50% 0, #3a1420, #150509 78%); }
+.ch-chandelier .cd-brass { fill: none; stroke: #b98d43; stroke-width: 4; stroke-linecap: round; }
+.ch-chandelier .cd-brass.is-thin { stroke: #e6c77e; stroke-width: 1; }
+.ch-chandelier .cd-wax { fill: #efe3c4; }
+.ch-chandelier .cd-wick { stroke: #2b1a10; stroke-width: 1.6; }
+.ch-chandelier .cd-flame { fill: #ffb53a; }
+.ch-chandelier .cd-heart { fill: #fff6d6; }
+.ch-chandelier .cd-glow { fill: url(#cd-halo); }
+.ch-chandelier text { fill: #e9cf98; }
+.ch-promenade { background: linear-gradient(#cfe3e6 0 34%, #7fb0b5 34% 43%, #d9b98b 43% 100%); }
+.ch-promenade .pr-rail { fill: none; stroke: #f7f4ea; stroke-width: 3; }
+.ch-promenade .pr-board { stroke: #b08f62; stroke-width: 1; }
+.ch-promenade .pr-path { stroke: #6f5332; stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+.ch-promenade .pr-one { fill: #1c2b33; }
+.ch-promenade .pr-one.is-first { fill: #c2442d; }
+.ch-promenade .pr-leg { fill: none; stroke: #1c2b33; stroke-width: 4; stroke-linecap: round; }
+.ch-promenade .pr-scale { stroke: #3e2f1c; stroke-width: 1.4; }
+.ch-promenade text { fill: #33250f; }
+.ch-turnstile { background: linear-gradient(#f3efe2, #ddd5c0); }
+.ch-turnstile .tn-key { fill: #fffdf6; stroke: #a39a83; stroke-width: 0.7; }
+.ch-turnstile .tn-key.is-black { fill: #2a2622; }
+.ch-turnstile .tn-key.is-down { fill: #ffb245; }
+.ch-turnstile .tn-way { fill: none; stroke-width: 6; stroke-linecap: round; }
+.ch-turnstile .tn-post { fill: #6b1b18; }
+.ch-turnstile .tn-leaf { fill: #3a3733; }
+.ch-turnstile .tn-out { fill: #ffb245; }
+.ch-turnstile text { fill: #3a2a20; }
+.ch-turnstile .tn-name { fill: #fff; font-size: 12px; }
+.ch-vespers { background: linear-gradient(#24222f, #15131d); }
+.ch-vespers .vs-stone { fill: #57536a; }
+.ch-vespers .vs-light { fill: #ffcf7a; }
+.ch-vespers .vs-slat { fill: #2c2a39; stroke: #0e0d14; stroke-width: 0.6; }
+.ch-vespers .vs-cord { stroke: #8f8aa6; stroke-width: 1.4; }
+.ch-vespers text { fill: #c9c3da; }
+/* what a step is being tuned to, over it */
+.cl-said { position: absolute; z-index: 5; transform: translate(-50%, -100%); padding: 1px 6px; border-radius: 4px; background: #111317; color: #f4efe2; font: 600 13px/1.4 var(--mono, monospace); pointer-events: none; }

@@ -1,0 +1,12 @@
+# SNAPPER ZIP: The first envelope throws the pitch down two octaves in the first few hundredths.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/snapper-zip.spl
+# @icon T_OSC
+# @title Snapper Zip
+# @about A tight bass with a snap at its front.
+use "monos"
+
+track.select t=1
+snapper(rack("SNAPPER ZIP"), {wave1: 1, wave2: 1, foot2: 1, hp_cutoff: 30, lp_cutoff: 700, lp_peak: 0.6, lp_env: 0.32, decay: 0.12, sustain: 0.15, rise: 0.001, fall: 0.05, wait: 0, pitch_env: 0, drive: 0.6, release: 0.06})
+patch.value key="gain" value=5.10
+pattern.len value=16
+note.add notes=acid(36, "0 . 0 0 . 0 . 12 0 . 0 3 . 5 . 7")
