@@ -17,7 +17,7 @@ function around(phone, wide, high) {
     getComputedStyle: e => ({ overflowX: 'visible', overflowY: 'visible', getPropertyValue: k => e.style?.getPropertyValue(k) || '' }),
     matchMedia: q => ({ matches: phone && /coarse/.test(q), addEventListener() {} }), setInterval: () => 0, clearInterval() {}, innerWidth: wide, innerHeight: high, devicePixelRatio: 1,
     MutationObserver: none, ResizeObserver: none, IntersectionObserver: none, fetch: async () => ({ ok: false }), URLSearchParams, URL, queueMicrotask, CSS: { escape: x => x },
-    S88KeptSong: { get: async () => null, bring: async () => null, put() {} } };
+    S88KeptSong: { get: async () => null, bring: async () => null, soon() {}, flush() {} } };
 }
 /** what draws nothing: a canvas takes all that is asked of it */
 const paper = () => new Proxy({ measureText: t => ({ width: String(t).length * 7 }) }, { get: (o, k) => o[k] ?? (() => paper()), set: () => true });
