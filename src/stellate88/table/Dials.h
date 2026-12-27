@@ -411,6 +411,15 @@ struct mirror {
         { "TILT", LINEAR, -16.f, 16.f, 63.f },
     };
 };
+struct monitor {
+    enum { BRIGHT, CONTRAST, HUE, HOLD };
+    static constexpr Dial LIST[] = {
+        { "BRIGHT", LINEAR, 0.f, 100.f, 50.f },
+        { "CONTRAST", LINEAR, 0.f, 100.f, 50.f },
+        { "HUE", LINEAR, 0.f, 100.f, 50.f },
+        { "HOLD", LINEAR, 0.f, 100.f, 50.f },
+    };
+};
 struct needleplate {
     enum { COUNT, TIMES, SECOND, SLIP, WIDE, DEEP, LEVEL };
     static constexpr Dial LIST[] = {
@@ -693,6 +702,23 @@ struct vibraphone {
         { "HARD", LINEAR, 0.f, 100.f, 40.f },
         { "RING", LINEAR, 0.f, 100.f, 50.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
+    };
+};
+struct videosynth {
+    enum { RATE, PHASE, FREQ, BEND, MIX, HUE, GAIN, TURN, LIFT, TWIST, TEAR, BLEED };
+    static constexpr Dial LIST[] = {
+        { "RATE", LINEAR, 0.f, 100.f, 22.f },
+        { "PHASE", LINEAR, 0.f, 100.f, 0.f },
+        { "FREQ", LINEAR, 0.f, 100.f, 30.f },
+        { "BEND", LINEAR, 0.f, 100.f, 18.f },
+        { "MIX", LINEAR, 0.f, 100.f, 86.f },
+        { "HUE", LINEAR, 0.f, 100.f, 8.f },
+        { "GAIN", LINEAR, 0.f, 100.f, 32.f },
+        { "TURN", LINEAR, 0.f, 100.f, 54.f },
+        { "LIFT", LINEAR, 0.f, 100.f, 0.f },
+        { "TWIST", LINEAR, 0.f, 100.f, 50.f },
+        { "TEAR", LINEAR, 0.f, 100.f, 0.f },
+        { "BLEED", LINEAR, 0.f, 100.f, 0.f },
     };
 };
 } // namespace dials

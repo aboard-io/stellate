@@ -8,7 +8,7 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 
-const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P, KEEP = 's88.export.v1', FPS = 30;
+const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P, KEEP = 's88.export.v1';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), wait = ms => new Promise(ok => setTimeout(ok, ms)), BYTES = { 16: 2, 24: 3, '32f': 4 };
 const time = s => window.S88ExportPage.length(s), big = Units.bytes;
 const PIC = { mix: '<path d="M4 30H12L17 12L25 48L33 6L41 52L48 20L53 36L58 30H68" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', stems: ['#b8740a', '#27855a', '#3566bf'].map((c, i) => `<path d="M6 ${12 + i * 18}H14L19 ${5 + i * 18}L26 ${19 + i * 18}L33 ${7 + i * 18}L39 ${17 + i * 18}L44 ${12 + i * 18}H66" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>`).join(''),
@@ -107,11 +107,13 @@ window.S88Rooms.made.export = async (el, g) => {
     let wavBuf = await blob.arrayBuffer(); blob = null;
     let au = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(wavBuf); wavBuf = null;
     let L = au.getChannelData(0), R = au.numberOfChannels > 1 ? au.getChannelData(1) : L;
+    const FPS = proj.scenes.some(sc => sc.objects?.some(o =>
+      /^synth:/.test(o.clip) || o.fx?.some(f => /^synth:/.test(f.with?.clip)))) ? 25 : 30;
     const block = 48000 / FPS, n = Math.ceil(au.length / block), over = A.film.held(proj, b, Math.max(0, n / FPS - at.at(-1)) * (song.bpm || 120) / 240); if (mine.stop) { au = L = R = null; return null; }
     const [W, H] = window.S88VideoEngine.sizeOf(proj.shape), enc = await window.S88Host.encoder({ w: W, h: H, fps: FPS, rate: 48000, scale: 1, format: o.videoFormat || 'auto', asBlob: true }); if (enc.why) throw new Error(enc.why); if (mine.stop) { au = L = R = null; enc.close(); return null; }
     const VE = window.S88VideoEngine, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); cv.width = W; cv.height = H;
     const v = g.X.film, clock = x => barSecs(song, Math.min(x, b)) + Math.max(0, x - b) * 240 / (song.bpm || 120); let q = 0, missing = false;
-    const draw = async (k, bar, l, r) => { let e = 0; for (let i = 0; i < l.length; i += 4) e = Math.max(e, Math.abs(l[i]), Math.abs(r[i])); await VE.exactFrame(proj, { making: true, signal: mine.off.signal, reset: k === 0, secs: clock, selScene: 0, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: bar, previewTrans: null, lyrics: window.S88Video.lyrics(song, Math.min(bar, b - 0.001)), audio: { cv: window.S88NewSchool.clock(song, Math.min(bar, b - 0.001)), level: clamp(e, 0, 1), scope: l, bins: bands(l), bpm: song.bpm } }, cv); };
+    const draw = async (k, bar, l, r) => { let e = 0; for (let i = 0; i < l.length; i += 4) e = Math.max(e, Math.abs(l[i]), Math.abs(r[i])); await VE.exactFrame(proj, { song, making: true, signal: mine.off.signal, reset: k === 0, secs: clock, selScene: 0, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: bar, previewTrans: null, lyrics: window.S88Video.lyrics(song, Math.min(bar, b - 0.001)), audio: { cv: window.S88NewSchool.clock(song, Math.min(bar, b - 0.001)), level: clamp(e, 0, 1), scope: l, bins: bands(l), bpm: song.bpm } }, cv); };
     v.on = true; // (the pictures have one clock. It is the film's until the film is done, so the drawer's stage waits)
     try {
       for (let i = 0; (missing = !proj.scenes.map(x => VE.sceneReady(x)).every(Boolean)) && i < 200; ++i) { if (mine.stop) return null; tell(0.3, msg('export-stage-loading-the-pictures')); await wait(100); }

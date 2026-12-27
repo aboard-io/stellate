@@ -205,7 +205,7 @@ function make(canvas) {
   const BINS = 1024, whole = new Uint8Array(BINS * 8), S = { table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50 };
   const barks = {}, logs = new Map();
   const build = () => {
-    if (batch) batch.end(); batch = Batch.make(gl); const was = S.studio; S.studio = Studio.make(gl); if (was) S.studio.level = was.level;
+    root.S88RoomOptics?.release(gl); if (batch) batch.end(); batch = Batch.make(gl); const was = S.studio; S.studio = Studio.make(gl); if (was) S.studio.level = was.level;
     P = { solid: program(SOLID_V, SOLID_F), tape: program(TAPE_V, TAPE_F), under: program(TAPE_V, DEPTH_F), depth: program(DEPTH_V, DEPTH_F), spot: program(SPOT_V, SPOT_F), line: program(LINE_V, LINE_F), ring: program(PLAIN_V, RING_F), foot: program(FOOT_V, FOOT_F) };
     const arc = Array.from({ length: 25 }, (_, i) => { const a = Math.PI * i / 24; return [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0]; });
     const ball = Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; });
@@ -572,7 +572,7 @@ function make(canvas) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ask[3] < 0 ? closeTex : mapTex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, 2, gl.RGBA, gl.UNSIGNED_BYTE, to);
     },
     bark: (kind, a, b) => { const q = barks[kind] || (barks[kind] = { gen: 0 }); q.bands = [a, b]; q.relief = null; if (q.tex) gl.deleteTexture(q.tex); q.tex = null; ++q.gen; q.real = true; }, barked: kind => !!(barks[kind] && barks[kind].real),
-    end: () => { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); if (batch) batch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
+    end: () => { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); root.S88RoomOptics?.release(gl); if (batch) batch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     BINS, where: k => where(k), middle: id => (S.table && S.vp ? middle(id) : null), at: p => screen(p),
   };
 }

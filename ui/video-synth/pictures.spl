@@ -1,0 +1,34 @@
+let pictures = [
+ ["Light", "Petal wheel", {}],
+ ["Light", "Lemon plaid", {LOCK:0,SYNC:25,FORM:100,MODE:17,INK:62,MIDDLE:49,LIGHT:18,PEAK:12,BEND:0,GAIN:0}],
+ ["Light", "Satin folds", {LOCK:25,SYNC:0,BEND:45,FREQ:8,SLICES:25,CYCLE:22,HUE:50,TWIST:61,MIX:62}],
+ ["Light", "Crossed ribbons", {LOCK:0,WAVE:33,SYNC:25,FORM:0,MODE:50,BEND:0,TWIST:35,GAIN:0,NEG:100}],
+ ["Light", "Half moon", {RATE:3,SYNC:0,FREQ:48,MODE:67,CUT:49,MIX:100,INK:68,MIDDLE:73,LIGHT:94,PEAK:6,GAIN:0}],
+ ["Light", "Spokes in fog", {LOCK:100,RATE:81,SYNC:75,FREQ:12,MODE:83,SOFT:50,SLICES:75,HUE:28,GAIN:5}],
+ ["Echo", "Green stairwell", {LOCK:0,RATE:4,WAVE:66,SYNC:25,FREQ:4,MODE:17,MIX:100,BEND:0,GAIN:93,ZOOM:27,TURN:53,TINT:49,INK:40,MIDDLE:34,LIGHT:40,PEAK:45}],
+ ["Echo", "Coral branches", {RATE:10,SYNC:100,FREQ:23,FORM:66,MODE:17,MIX:100,GAIN:84,ZOOM:64,TURN:61,TINT:46,X:55}],
+ ["Echo", "Iris", {LOCK:100,RATE:19,SYNC:75,FREQ:7,MODE:17,MIX:100,GATE:98,WIDTH:73,GAIN:86,ZOOM:38,TURN:57,TINT:56}],
+ ["Echo", "Copper coins", {RATE:5,WAVE:33,SYNC:75,FREQ:27,MODE:83,GAIN:74,ZOOM:46,TURN:50,X:66,Y:55,TINT:50,SLICES:25,CYCLE:9,HUE:2}],
+ ["Echo", "Door ajar", {LOCK:0,RATE:5,WAVE:100,SYNC:25,FREQ:11,MODE:33,GAIN:91,ZOOM:24,TURN:50,TINT:59,BEND:0}],
+ ["Echo", "Double helix", {LOCK:25,RATE:13,SYNC:0,FREQ:6,BEND:35,MODE:17,GAIN:78,ZOOM:57,TURN:72,TINT:43,SLICES:100}],
+ ["Trace", "Mountain range", {LOCK:25,RATE:8,SYNC:75,FREQ:12,SLICES:25,CHROMA:42,LINES:70,LIFT:61,PINCH:58,GAIN:0}],
+ ["Trace", "Spun glass", {LOCK:100,RATE:34,MODE:0,SLICES:25,LINES:58,TWIST:83,PINCH:35,GAIN:12,SWING:57}],
+ ["Trace", "Blue bowl", {RATE:9,SYNC:75,FREQ:4,BEND:0,MODE:17,SLICES:25,HUE:51,CYCLE:14,LINES:41,LIFT:74,PINCH:80,GAIN:0}],
+ ["Trace", "Seismograph", {LOCK:0,RATE:31,SYNC:50,SLIP:51,FREQ:13,LINES:85,HEAVE:62,TWIST:51,GAIN:0,CHROMA:0}],
+ ["Trace", "Knotted silk", {LOCK:0,RATE:14,SYNC:25,FREQ:15,FORM:0,SWING:80,HEAVE:61,LINES:29,TWIST:58,GAIN:15,SLICES:25}],
+ ["Trace", "Fish scales", {LOCK:75,RATE:31,SYNC:0,FREQ:31,FORM:33,HEAVE:68,LIFT:20,LINES:27,GAIN:0,HUE:36}],
+ ["Interference", "Two fences", {LOCK:0,RATE:83,SYNC:0,FREQ:81,BEND:0,MODE:33,MIX:100,GAIN:0,CHROMA:13,GHOST:51}],
+ ["Interference", "Slipping blinds", {LOCK:25,WAVE:100,RATE:16,SYNC:0,FREQ:5,MODE:0,SYNCLOSS:55,TEAR:52,DROP:25,GAIN:0}],
+ ["Interference", "Violet ghosts", {LOCK:0,RATE:17,SYNC:25,FREQ:7,MODE:50,GHOST:94,HUM:40,BLEED:84,INK:71,MIDDLE:79,LIGHT:87,PEAK:94}],
+ ["Interference", "Broken sun", {RATE:8,SYNC:100,FREQ:72,MODE:83,GAIN:0,DROP:79,TEAR:90,HUE:94,BLEED:60}],
+ ["Interference", "Ripple tank", {LOCK:75,RATE:54,SYNC:75,FREQ:49,BEND:9,MODE:33,TURN:50,X:59,GAIN:62,HUM:35,SLICES:25}],
+ ["Interference", "Rain on neon", {LOCK:50,RATE:45,SYNC:25,FREQ:37,FORM:66,MODE:17,BEND:0,GAIN:17,TEAR:34,BLEED:90,DROP:56,HUE:71}]
+]
+let tables = [
+ ["drum-petals","Drum petals","snare","Petal wheel","BEND",36,[38,37,38,39]],
+ ["bright-stairs","Bright stairs","marimba","Green stairwell","TURN",13,[48,55,60,62]],
+ ["bowed-silk","Bowed silk","cello","Knotted silk","SWING",-30,[43,50,48,46]],
+ ["bell-waves","Bell waves","gong","Ripple tank","HUE",58,[44,50,42,45]],
+ ["brass-hills","Brass hills","trombone","Mountain range","LIFT",35,[48,46,51,53]],
+ ["wire-ghosts","Wire ghosts","guitar","Violet ghosts","FREQ",24,[52,59,62,67]]
+]

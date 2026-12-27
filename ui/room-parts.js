@@ -64,7 +64,7 @@ const STYLES = {
   lesson: ['kit/lesson.css', 'kit/lesson-rack.css', 'kit/lesson-decks.css', 'kit/lesson-notes.css', 'theory-ring.css', 'kit/lesson-rhythm.css', 'kit/lesson-voices.css', 'kit/lesson-pitch.css', 'kit/lesson-melody.css',
     'kit/lesson-chords.css', 'kit/lesson-colour.css', 'kit/lesson-chance.css', 'kit/lesson-sound.css', 'kit/lesson-words.css', 'kit/lesson-writing.css'],
   synthbook: ['synthbook/page.css', 'synthbook/leaf.css'],
-  table: ['kit/plain.css', 'tape-table.css', 'table/table.css'],
+  table: ['kit/plain.css', 'tape-table.css', 'table/table.css', 'video-synth/panel.css'],
   controls: ['kit/plain.css', 'controls-panel.css'],
   visuals: ['visual-lab.css'],
 };
@@ -85,7 +85,7 @@ const of = id => {
 };
 /** the groups NAMES use, and they themselves, what is used first @param {string[]} names @returns {string[]} */
 const whole = names => { const l = /** @type {string[]} */ ([]), add = (/** @type {string} */ n) => { if (l.includes(n)) return; for (const x of NEEDS[n] || []) add(x); l.push(n); }; for (const n of ['base', ...names]) add(n); return l; };
-const things = () => ['table/hands.js', 'table/stand.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js', ...root.S88Tabletop.THINGS.map((/** @type {{ id: string }} */ t) => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/grip-hand.js', 'table/players.js', 'table/page.js'];
+const things = () => ['table/hands.js', 'table/stand.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js', ...root.S88Tabletop.THINGS.map((/** @type {{ id: string }} */ t) => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/grip-hand.js', 'table/players.js', 'video-synth/panel.js', 'table/page.js'];
 const asked = /** @type {Map<string, Promise<void>>} */ (new Map());
 const style = (/** @type {string} */ href) => new Promise(ok => { const l = root.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; root.document.head.append(l); });
 const group = (/** @type {string} */ n) => { if (!asked.has(n)) asked.set(n, Promise.all([...(STYLES[n] || []).map(style), ...(n === 'table' ? things() : GROUPS[n]).map(f => root.S88RoomParts.load(f))]).then(() => {})); return asked.get(n); };

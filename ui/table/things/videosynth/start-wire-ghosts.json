@@ -1,0 +1,113 @@
+{
+  "id": "wire-ghosts",
+  "name": "Wire ghosts",
+  "from": "KEYS",
+  "chosen": 0,
+  "things": [
+    {
+      "slot": 0,
+      "kind": "guitar",
+      "x": -78,
+      "y": -15
+    },
+    {
+      "slot": 1,
+      "kind": "out",
+      "x": -40,
+      "y": 53
+    },
+    {
+      "slot": 2,
+      "kind": "videosynth",
+      "x": 38,
+      "y": 29,
+      "video": {
+        "preset": "Violet ghosts",
+        "moves": {
+          "FREQ": {
+            "by": "TRACK",
+            "track": -1,
+            "deep": 24
+          }
+        }
+      },
+      "set": {
+        "RATE": 17,
+        "FREQ": 7,
+        "BLEED": 84
+      }
+    },
+    {
+      "slot": 3,
+      "kind": "monitor",
+      "x": 38,
+      "y": -18,
+      "video": {
+        "clip": "synth:2"
+      }
+    }
+  ],
+  "strings": [
+    [
+      0,
+      0,
+      1,
+      0,
+      78,
+      0
+    ]
+  ],
+  "riff": {
+    "steps": 32,
+    "notes": [
+      [
+        0,
+        52,
+        4,
+        112
+      ],
+      [
+        5,
+        54,
+        2,
+        58
+      ],
+      [
+        8,
+        59,
+        4,
+        112
+      ],
+      [
+        13,
+        61,
+        2,
+        67
+      ],
+      [
+        16,
+        62,
+        4,
+        112
+      ],
+      [
+        21,
+        64,
+        2,
+        76
+      ],
+      [
+        24,
+        67,
+        4,
+        112
+      ],
+      [
+        29,
+        69,
+        2,
+        85
+      ]
+    ]
+  }
+}

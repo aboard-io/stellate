@@ -696,7 +696,7 @@
       cut(o, n) {
         const w = span(o, n.i),
           clip = o.kind === 'CLIP' && !o.tapePrint,
-          film = clip && window.S88Footage.film(o.clip),
+          film = clip && !/^synth:/.test(o.clip) && window.S88Footage.film(o.clip),
           // (a film still opening says it lasts a second, whatever it lasts)
           long = film && (film.state === 'ready' ? film.secs : o.secs || film.card?.secs || 0);
         const fits = [1, 2, 4, 8, 16];

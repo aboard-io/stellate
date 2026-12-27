@@ -2044,12 +2044,43 @@
   ]
  },
  {
+  "name": "video-synth",
+  "title": "Video synth",
+  "about": "Make a moving picture on the Table and play it with the notes of a song.",
+  "part": "studio",
+  "group": "Pictures",
+  "number": "2.26",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "change-the-picture",
+    "text": "Change the picture"
+   },
+   {
+    "id": "play-a-control",
+    "text": "Play a control"
+   },
+   {
+    "id": "watch-and-record",
+    "text": "Watch and record"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "reference",
   "title": "Finish the mix",
   "about": "Open the Console of the mixer, and choose Finish in the box Master. The page measures the sound after the master. Its address is #room:reference/in.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.26",
+  "number": "2.27",
   "cells": 0,
   "heads": [
    {
@@ -2080,7 +2111,7 @@
   "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.27",
+  "number": "2.28",
   "cells": 1,
   "heads": [
    {

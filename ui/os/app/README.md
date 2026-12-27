@@ -6,6 +6,9 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
 
 ## What is here
 
+- `video-synth.js` registers the `videosynth.*` commands.
+  `S88VideoPatch` reads the patch on a Table thing and checks connections.
+
 - `spl-editor.js` checks drafts, completes names and calculates text changes for Script, Design and Genre Code.
 - `song.js`: the song's own values (TEMPO, SWING, KEY, SCALE, NAME) and its history (`edit.undo`, `edit.redo`;
   `A.undo`, `A.redo`), and the song's own edits: `A.INIT` (every part's init), `A.fxSlotOps` (a send slot set, the

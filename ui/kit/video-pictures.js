@@ -40,7 +40,15 @@ function make(id, over) {
 const told = key => root.S88App.filmStock.of(key)?.words || [];
 let photos = null, catalogue = null;
 async function things() {
-  if (catalogue) return catalogue;
+  const current = list => {
+    const table = root.S88?.song?.tracks.find(t => t.host?.id === 'tabletop');
+    const synths = table?.host.state.things.filter(q => q.kind === 'videosynth') || [];
+    return synths.map(({slot}) => ({
+      id: 'CLIP:synth:' + slot, label: 'synth:' + slot, group: 'Clips', art: KINDS.CLIP[1],
+      words: ['video','synth'], sub: '', line: WHAT.CLIP
+    })).concat(list);
+  };
+  if (catalogue) return current(catalogue);
   photos = photos || fetch('photos/index.json').then(r => (r.ok ? r.json() : [])).catch(() => []);
   const list = [], add = (id, label, group, words, first) => { const o = make(id); list.push({ id, label, group, art: iconOf(o), sub: '', words, first, line: WHAT[o.kind] || '' }); };
   let n = 0;
@@ -54,7 +62,7 @@ async function things() {
   for (const k of ['WAVE', 'BARSEQ']) add(k + ':', KINDS[k][0], 'The sound', ['scope', 'spectrum', 'music'], n++);
   const L = root.S88SolidLib;
   for (const s of (L ? L.items() : [])) add('SOLID3D:' + s.id, cap(s.name), 'Solids: ' + s.folder.toLowerCase(), [s.tags || '', '3d'], s.id === 'CREATURES/DUCK' ? n++ : null);
-  return (catalogue = list);
+  return current(catalogue = list);
 }
 const WHAT = { VSE: 'Fills the picture and moves by itself.', MOVING: 'Fills the picture and moves by itself.', CLIP: 'A short film, round and round.', PHOTO: 'Fills the picture.', SOLID3D: 'A solid thing that turns.', TEXT: 'Your own words.', LYRICS: 'The words the song sings, as it sings them.',
   WAVE: 'Draws the sound as it plays.', BARSEQ: 'Low notes at the left, high at the right.' };

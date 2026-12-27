@@ -1,0 +1,108 @@
+// Patch, case dials and named memories travel with the thing, including through undo.
+(function (/** @type {any} */ root) {
+'use strict';
+const { S88Ops:O, S88C:C }=root;
+const score=()=>root.S88VideoScore;
+const desk=t=>t.kind==='videosynth';
+const rows=t=>desk(t)?score().modules.flatMap(q=>q[1]):score().tube;
+const table=s=>s.tracks.findIndex(t=>t.host?.id==='tabletop');
+const find=(s,slot)=>s.tracks[table(s)]?.host.state.things.find(t=>t.slot===slot);
+function accepts(socket,from) {
+  const {modules,sockets}=score();
+  if (!Object.hasOwn(sockets,socket)) return false;
+  const index=name=>modules.findIndex(q=>q[0]===name);
+  const end=index(({Key:'Mix',Deflect:'Scan'})[socket] || socket);
+  return index(from)>=0 && index(from)<end;
+}
+function patch(t) {
+  const v=t.video||{};
+  const preset=desk(t) && score().pictures.find(q=>q[1]===v.preset);
+  const rest=Object.fromEntries(rows(t).map(([k,,d])=>[k,d]));
+  return {...v,set:{...rest,...preset?.[2],...v.set,...t.set}};
+}
+function mover(a) {
+  if (!Number.isFinite(a.deep) || Math.abs(a.deep)>100) return null;
+  if (['SLOW','SECOND','PITCH','METER'].includes(a.by))
+    return {by:a.by,deep:a.deep,track:a.track??-1};
+  const m=root.S88NewSchool.mover(a);
+  if (m && a.track===-1) m.track=-1;
+  return m;
+}
+const valid=(t,k,v)=>rows(t).some(q=>q[0]===k) && Number.isFinite(v) && v>=0 && v<=100;
+const physical=(t,k)=>!desk(t)||score().caps.includes(k);
+function turn(t,k,v) {
+  const map=physical(t,k)?t:t.video;
+  (map.set||={})[k]=v;
+}
+function edit(t,id,a) {
+  const v=t.video||={};
+  if (id==='set') {
+    if (!valid(t,a.key,a.value)) return false;
+    turn(t,a.key,a.value);
+  } else if (id==='source') {
+    if (!['clip','text','photo'].includes(a.key) || (!desk(t)&&a.key!=='clip')) return false;
+    if (typeof a.value!=='string' || a.value.length>160) return false;
+    if (a.key!=='text' && !/^[\w.:-]+$/.test(a.value)) return false;
+    if (a.value.startsWith('synth:') && a.key==='clip' && (desk(t)||!/^synth:[0-9]+$/.test(a.value))) return false;
+    v[a.key]=a.value;
+    if (desk(t)) turn(t,'SOURCE',{clip:a.value==='film'?40:20,photo:60,text:100}[a.key]);
+  } else if (id==='move') {
+    if (!valid(t,a.key,0)) return false;
+    v.moves||={};
+    if (!a.by) delete v.moves[a.key];
+    else {
+      const m=mover(a);
+      if (!m) return false;
+      v.moves[a.key]=m;
+    }
+  } else if (!desk(t)) return false;
+  else if (id==='patch') {
+    if (!accepts(a.socket,a.from)) return false;
+    (v.wire||={})[a.socket]=a.from;
+  } else {
+    const name=typeof a.name==='string' && a.name.trim();
+    if (!name || name.length>48) return false;
+    const bank=v.bank||[], p=score().pictures.find(q=>q[1]===name);
+    if (id==='keep') {
+      if (p) return false;
+      const {bank:ignored,...item}=patch(t);
+      v.bank=[...bank.filter(q=>q.name!==name),{name,item}].slice(-32);
+    } else {
+      const item=a.item || (p?{set:p[2]}:bank.find(q=>q.name===name)?.item);
+      if (!item || typeof item!=='object') return false;
+      t.set={}; t.video={bank};
+      for (const [key,value] of Object.entries(item.set||{}))
+        if (!edit(t,'set',{key,value})) return false;
+      for (const [socket,from] of Object.entries(item.wire||{}))
+        if (!edit(t,'patch',{socket,from})) return false;
+      for (const [key,m] of Object.entries(item.moves||{}))
+        if (!edit(t,'move',{...m,key})) return false;
+      for (const key of ['text','photo','clip']) if (typeof item[key]==='string')
+        if (key==='text' || /^[\w.:-]+$/.test(item[key]) && !item[key].startsWith('synth:'))
+          t.video[key]=item[key].slice(0,160);
+    }
+  }
+  return true;
+}
+function change(s,id,a) {
+  const t=find(s,a.slot);
+  if (!t || !(desk(t)||t.kind==='monitor')) return null;
+  const next=O.clone(t);
+  if (!edit(next,id,a)) return null;
+  const track=table(s), list=s.tracks[track].host.state.things;
+  return [O.set(['tracks',track,'host','state','things',list.indexOf(t)],next)];
+}
+const actions={
+  set:{key:'str',value:'num'}, patch:{socket:'str',from:'str'},
+  source:{key:'str',value:'str'}, preset:{name:'str',item:'obj?'}, keep:{name:'str'},
+  move:{key:'str',by:'str?',deep:'num?',track:'int?',lfo:'int?',lane:'str|int?'}
+};
+C.defs('videosynth',Object.entries(actions).map(([id,args])=>({
+  id:'videosynth.'+id, args:{slot:'int',...args}, writes:['tracks'], icon:'pVid',
+  label:()=>score().words[id],tip:()=>score().words[id],
+  when:(c,a)=>!!change(c.s,id,a),
+  whyNot:(c,a)=>score().words[find(c.s,a.slot)?'invalid':'missing'],
+  run:(c,a)=>change(c.s,id,a)
+})));
+root.S88VideoPatch = {find,table,patch,accepts};
+})(window);

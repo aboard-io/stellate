@@ -1,0 +1,79 @@
+dialog.vs-desk {
+  --unit: 44px;
+  --mod: 4px;
+  --said: 14px;
+  width: min(100%, 1840px);
+  height: min(100%, 1140px);
+  max-width: 100%;
+  max-height: 100%;
+  background: #202728;
+  color: #f6efdc;
+  padding: 0;
+  border: 0;
+  font: 600 14px/1.22 system-ui;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.vs-desk[open] { display: flex; flex-direction: column }
+.vs-desk * { box-sizing: border-box; min-width: 0; overflow-wrap: anywhere }
+.vs-desk :is(button, input, select, .rg) {
+  min-height: 44px; min-width: 44px; max-width: 100%; font: inherit;
+}
+.vs-desk :is(button, input, select) {
+  padding: 6px 9px; border: 1px solid #0005; border-radius: 5px;
+  background: #fffbed; color: #212b2e; white-space: normal;
+}
+.vs-desk button { cursor: pointer; box-shadow: 0 2px #0005 }
+.vs-desk button:hover, .vs-desk [aria-pressed=true] { background: #bfece5; text-decoration: underline }
+.vs-desk :focus-visible { outline: 3px solid #0284cc; outline-offset: -3px }
+.vs-desk header {
+  display: flex; align-items: center; gap: 16px; padding: 12px 18px;
+  background: linear-gradient(#374346,#1c2224); border-bottom: 3px solid #090d0f;
+}
+.vs-desk header div,.vs-save,.vs-route { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.vs-desk header strong { width: 100%; font-size: 17px; letter-spacing: .05em }
+.vs-desk canvas {
+  display: block; width: 100%; aspect-ratio: 16/9; background: #070b10;
+  border-radius: 7%; outline: 4px solid #252729; box-shadow: 0 4px 7px #0008;
+}
+.vs-desk header canvas { width: min(45vw, 37vh, 460px); flex: none; border: 4px solid #090d0e }
+.vs-area,.vs-shelf { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain }
+.vs-flow {
+  display: flex; width: max-content; min-width: 100%; padding: 10px; gap: 6px;
+  position: relative; align-items: stretch;
+}
+.vs-flow section {
+  padding: 14px; width: clamp(264px,22vw,320px); border-radius: 6px; color: #242e30;
+  background: linear-gradient(105deg,#ede8d9,#cac6b9); box-shadow: inset 0 1px white,0 4px 7px #0006;
+}
+.vs-flow h3,.vs-shelf h3 {
+  letter-spacing: .12em; font-size: 14px; text-transform: uppercase; margin: 0 0 14px;
+}
+.vs-flow svg { position: absolute; inset: 0; pointer-events: none }
+.vs-flow path { stroke: #236158; stroke-width: 4px; fill: none; filter: drop-shadow(1px 2px 1px #0006) }
+.vs-flow path:nth-child(even) { stroke: #a62f28 }
+.vs-row,.vs-ports { display: flex; gap: 4px; margin-top: 5px }
+.vs-row .rg { flex: 1; color: #16292e; --c: #24695b }
+.vs-ports { margin: 34px 0 10px; flex-wrap: wrap }
+.vs-ports button { font-size: 12px; flex: 1; padding: 5px }
+.vs-input { display: grid; gap: 7px; margin-top: 18px }
+.vs-input label { display: grid; gap: 4px }
+.vs-route { padding: 6px 12px; background: #354446 }
+.vs-route .rg { width: 190px; color: #202728 }
+.vs-shelf { padding: 20px }
+.vs-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(138px,1fr)); gap: 10px; margin: 12px 0 22px }
+.vs-grid span { display: block; background: url(pictures.png) no-repeat; background-size: 100% auto; aspect-ratio: 16/9; margin-bottom: 6px }
+@media(max-width: 640px) {
+  .vs-desk header { padding: 9px; gap: 10px }
+  .vs-desk header div { gap: 4px }
+  .vs-desk header strong { font-size: 14px }
+  .vs-desk header button { padding-inline: 6px }
+  .vs-flow section { width: min(84vw,320px) }
+  .vs-route select { max-width: 55vw }
+  .vs-route .rg { flex: 1 1 62% }
+}
+.vs-moving::after {
+  content: ''; pointer-events: none; position: absolute; bottom: 0;
+  left: clamp(0px,var(--moving),calc(100% - 8px));
+  border: 4px solid transparent; border-bottom: 7px solid #152d29;
+}

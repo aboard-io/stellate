@@ -1230,6 +1230,8 @@ function clipTime(obj, secs, sec, beat) {
 }
 /** the picture a clip shows now, or null: it is not here yet (it is sent for), it is not to be had, or it is over */
 function clipShot(obj, p) {
+  if (/^synth:\d+$/.test(obj.clip))
+    return root.S88VideoPlay.shot(+obj.clip.slice(6), rt.timeSec, rt.missing, rt.song);
   const F = root.S88Footage;
   if (!F) return null;
   const film = F.film(obj.clip || 'cat');
@@ -2128,6 +2130,7 @@ function fault(g, a, b, mode, t, amount = 1, phase = t) {
 }
 /** the effects and wipes of the library, once it is loaded, among those there are */
 function plugIn() {
+  if (root.S88Footage) root.S88Footage.synth = (slot, sec) => root.S88VideoPlay.shot(slot, sec);
   const GL = root.S88VideoGlitch, film = root.S88App && root.S88App.film;
   if (!GL) return;
   for (const w of GL.specs('wipe')) {
@@ -2387,6 +2390,7 @@ function stateOf(proj, opts) {
 }
 /** the scenes of a moment on the stage's buffers: one, or two and the change between them made as far as it is made here */
 function drawScenes(proj, opts, state, audio, nowMs) {
+  rt.song = opts?.song;
   rt.film = proj;
   const sc = proj.scenes[state.sceneIdx], was = state.inTrans ? proj.scenes[state.prevIdx] : null;
   const ly = (opts && opts.lyrics) || null, auto = (proj.master || {}).showLyrics !== false;
@@ -2537,6 +2541,7 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
   const master = proj.master || {};
   const pre = opts && '_pre' in opts ? opts._pre : drawScenes(proj, opts, state, audio, nowMs);
   rt.film = null;
+  rt.song = null;
 
   const mainCtx = targetCanvas ? targetCanvas.getContext('2d') : null;
   const GPU = root.S88VideoGPU;
@@ -2642,7 +2647,7 @@ function sceneReady(sc, frac = 0.45) {
     const img = o.kind === 'PHOTO' ? getPhoto(o.photo) : o.kind === 'CLIP' && o.tapePrint ? getPhoto(o.tapePrint) : null;
     if (img && !img.complete) ok = false;
     const own = timeOf(o, sc, frac);
-    if (o.kind === 'CLIP' && !o.tapePrint && own.on && root.S88Footage) {
+    if (o.kind === 'CLIP' && !o.tapePrint && !/^synth:/.test(o.clip) && own.on && root.S88Footage) {
       const film = root.S88Footage.film(o.clip || 'cat');
       const now = film.state === 'ready' && clipTime(o, film.secs, clock.secs(own.here / 4), own.here);
       if (film.state === 'opening' || (now && !film.has(now.at, now.end))) ok = false;
@@ -2714,7 +2719,7 @@ function hitTestObject(proj, sceneIdx, localFrac, stageX, stageY) {
 
 root.S88VideoEngine = {
   get W() { return W; }, get H() { return H; },
-  SHAPES, setShape, textBox,
+  SHAPES, setShape, textBox, getPhoto,
   /** a film as it comes out of the machine: [across, down] */
   sizeOf: name => (SHAPES[name] || SHAPES.WIDE).map(n => Math.round(n * SIZES[0])),
   VSE_GENS,
