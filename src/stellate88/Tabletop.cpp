@@ -148,8 +148,8 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     const auto there = [&](int i) { return i >= 0 && i < s.things && s.put[i].kind; };
     for (int i = 0; i < s.things; ++i) if (s.put[i].root >= 0 && (!there(s.put[i].root) || s.put[i].kind->gear.step <= 0)) s.put[i].root = -1;
     for (int i = 0; i < s.things; ++i) if (Put& p = s.put[i]; p.push >= 0) {
-        p.pushes = there(p.push) && p.push != i ? dialOf(*s.put[p.push].kind, pushed[i]) : -1;
-        if (p.pushes < 0) p.push = -1;
+        p.pushes = !there(p.push) || p.push == i ? -1 : s.put[p.push].sized && pushed[i] == "*" ? Put::KNOB : dialOf(*s.put[p.push].kind, pushed[i]);
+        if (p.pushes == -1) p.push = -1;
     }
     for (const Json& t : j["strings"].items()) {
         String q;
@@ -482,11 +482,13 @@ struct Unit::State {
     int nLeant = 0;
     void lean(const Spec& s) {
         float by[MOST_THINGS] = {};
+        std::fill_n(w.knob, MOST_THINGS, 0.f);
         for (int i = 0; i < s.things; ++i) {
             const Put& p = s.put[i];
             if (p.push < 0 || !w.thing[i] || !w.put[p.push].kind) continue;
             w.turn(i);
             const float more = w.thing[i]->leans(w);
+            if (p.pushes == Put::KNOB) { w.knob[p.push] = std::clamp(w.knob[p.push] + more, -100.f, 100.f); continue; }
             int n = 0;
             while (n < nLeant && leant[n] != std::pair(p.push, p.pushes)) ++n;
             if (n == nLeant) leant[nLeant++] = { p.push, p.pushes };
@@ -949,6 +951,10 @@ void Unit::reset() {
     t->left = 0;
     t->w.pos16 = 0;
     for (auto& p : t->kept) p.serial = 0;
+}
+float Unit::knob(int slot) const {
+    const State* t = state.load();
+    return t && slot >= 0 && slot < t->w.things ? t->w.knob[slot] * 0.01f : 0.f;
 }
 void Unit::report(Report& r) const {
     Reader reader(*this);

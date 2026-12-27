@@ -845,6 +845,7 @@ private:
     tabletop::Reel reel;             // the tape of this block, for the Table. tableOn: that Table, or null
     std::vector<float> reelIn;
     const tabletop::Spec* tableOn = nullptr;
+    void turnKnobs();                // before a block's voices: the knobs of racks in the room that a rod turns, as its machine had them at the end of the last block
     void playTable(int n);           // the heads, before the tracks: a Table may have the tape on it
     void sendTable(int n, float* const* sl, float* const* sr2);
     void recordTable(int n, const float* mainL, const float* mainR);

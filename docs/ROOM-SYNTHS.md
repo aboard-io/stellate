@@ -51,6 +51,17 @@ room is as bright as the lamp there. So the room knows of no display by name, an
 `ui/room/synth-hand.js` is the hand. A knob, a slider or a lever is `track.knob`, one step of undo to a gesture; two taps put it back to where it began. A key sounds while it is held, and is down whoever plays it.
 Everything else (a button, a step, a program, a drawing) is a press at the same place of the live page. `node tests/browser/run.mjs room-synth-hand` tries each of them.
 
+## A rod turns a knob
+
+![A cam's rod turns the cutoff](room/synths-rod.webp)
+
+Where the rod of a cam (`table/cam`) ends at a synth it turns one of its knobs: the cutoff, if the rack has one, or the one that is chosen at the thing (`stand.knob { slot, key }`). Without one it moves how loud the loudspeaker is.
+A belt, a crank or a spring drives the cam, as it does any wheel; a synth has no wheel of its own for a belt.
+
+`ui/os/core/hosts.js` writes the rack's patch at 25 places along the knob's way and tells the engine only what differs (`turn`). The engine goes between them before each block (`Engine::turnKnobs`, `graph::Use::turn`), so it is any knob of any rack.
+The song is not changed. The rod is heard one block later than it moves. A knob that makes another patch of the rack, and not only other numbers, is not turned, and a drum machine has no knob for a rod: there it moves the loudness.
+The first time takes 40 ms for a synth in one piece and 0.5 to 0.7 s for a full cabinet; after that 10 to 100 ms at each change of the rack. `tests/table/synth-rod.test.mjs`.
+
 ## What it costs to draw
 
 One frame in ms, at one pixel to a pixel. There is no graphics card in the machine this was measured on: the processor draws. So only the proportions say something.

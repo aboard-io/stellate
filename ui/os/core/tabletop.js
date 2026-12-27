@@ -312,7 +312,7 @@ const WALLS = ['CURTAIN', 'WOOD', 'PLASTER', 'STONE'];
 const synthOf = (k, t) => {
   if (k.id !== 'synth') return {}; const n = (/** @type {any} */ q, /** @type {number} */ i, /** @type {number} */ d, /** @type {number} */ lo, /** @type {number} */ hi) => r1(clamp(num(q?.[i], d), lo, hi));
   const box = [n(t.box, 0, k.size[0], 5, 600), n(t.box, 1, k.size[1], 5, 300), n(t.box, 2, k.size[2], 2, 300)], h = t.horn;
-  return { box, horn: [n(h, 0, box[0] / 2 + HORN[0] / 2 + 6, -FAR, FAR), n(h, 1, -box[1] / 2 + HORN[1] / 2, -FAR, FAR), n(h, 2, 0, -180, 180)] };
+  return { box, horn: [n(h, 0, box[0] / 2 + HORN[0] / 2 + 6, -FAR, FAR), n(h, 1, -box[1] / 2 + HORN[1] / 2, -FAR, FAR), n(h, 2, 0, -180, 180)], ...(typeof t.knob === 'string' && t.knob ? { knob: t.knob.slice(0, 80) } : {}) };
 };
 const state = (s, loop) => {
   s = s || {};
@@ -373,8 +373,15 @@ const leans = (s, t) => {
     for (const q of solidsOf(o)) { const box = q[0] === 'box', w = box ? q[4] / 2 : 0, h = box ? q[5] / 2 : 0, far = Math.hypot(Math.max(0, Math.abs(X - q[1]) - w), Math.max(0, Math.abs(Y - q[2]) - h)) - (box ? 0 : q[4]); if (far < near) { near = far; best = o; } }
   }
   if (!best) return { slot: -1, key: '', x, y };
+  if (best.knob) return { slot: best.slot, key: best.knob, knob: true, x, y }; // (a synth's: a knob of its rack)
   const o = kind(best.kind), keys = [...new Set([o.main, ...o.handles.map((/** @type {any[]} */ q) => q[0]), ...o.dials.map((/** @type {any} */ q) => q.id)])].filter(id => { const q = dial(o, id); return q && (q.curve === 'linear' || q.curve === 'exp') && o.gear?.steps !== id; });
   const key = keys[Math.min(keys.length - 1, meant(dial(k, 'PUSHES'), value(t, 'PUSHES')))]; return key ? { slot: best.slot, key, x, y } : { slot: -1, key: '', x, y };
+};
+/** the knobs of racks that a rod turns: [{ t: whose rack, key }] @param {any} song */
+const rods = song => {
+  const raw = song.tracks.find((/** @type {any} */ x) => x?.host?.id === 'tabletop')?.host.state; if (!raw?.things?.some((/** @type {any} */ o) => o.knob)) return []; const s = state(raw), out = /** @type {any[]} */ ([]);
+  for (const o of s.things) { const on = leans(s, o), t = on?.knob ? song.tracks.findIndex((/** @type {any} */ x) => x.stands === on.slot) : -1; if (t >= 0 && !out.some(q => q.t === t)) out.push({ t, key: /** @type {any} */ (on).key }); }
+  return out;
 };
 const LEANS = 5; // cm: from how near the end of a rod reaches what it pushes
 /** what a pin of so high a place on a comb plays, as a note; null for a wheel that lifts a hammer (Comb.h, noteOf) @param {any} t @param {number} high @param {any} song */
@@ -597,7 +604,7 @@ const spec = (s, song) => {
   const M = root.S88, scale = song && M?.scaleSteps?.(song.scale);
   const mains = s.things.filter((/** @type {any} */ t) => kind(t.kind).main).slice(0, HANDS);
   const train = trains(s);
-  return JSON.stringify({ things: s.things.map((/** @type {any} */ o) => { const t = { ...o, ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...(kind(o.kind).lays && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio], ...(on && on.slot >= 0 ? { push: [on.slot, on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}),
+  return JSON.stringify({ things: s.things.map((/** @type {any} */ o) => { const t = { ...o, ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...(kind(o.kind).lays && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio], ...(on && on.slot >= 0 ? { push: [on.slot, on.knob ? '*' : on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}),
     hands: mains.map((/** @type {any} */ t, /** @type {number} */ i) => [i, t.slot, kind(t.kind).main]), gestures: s.gestures || [], key: song ? song.key | 0 : 0, scale: scale ? scale.reduce((/** @type {number} */ b, /** @type {number} */ n) => b | (1 << (n % 12)), 0) : 0xFFF });
 };
 for (const [name, act] of Object.entries(ACTS)) /** @type {any} */ (ACTS)[name] = (/** @type {any} */ s, /** @type {any[]} */ ...more) => { const next = /** @type {any} */ (act)(s, ...more); return typeof next === 'string' || !next?.things ? next : sided(s, next); };
@@ -638,5 +645,5 @@ if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-abou
   } });
 
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it
-root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, noteAt, arm, solidsOf, sizeOf, trains, sided, pegs, clamp, LAID, LAY, KEYS, WORN, LEGS, HOLES, THROWS, rests, paper, holes, punched, more, asWorn, WANTS, fits, plain, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone };
+root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, rods, noteAt, arm, solidsOf, sizeOf, trains, sided, pegs, clamp, LAID, LAY, KEYS, WORN, LEGS, HOLES, THROWS, rests, paper, holes, punched, more, asWorn, WANTS, fits, plain, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone };
 })();

@@ -179,6 +179,8 @@ const fits = (room, q, box) => {
 // ---------------------------------------------------------------- what its knobs are set to
 let values = new Map(), of = null;
 /** where on its way each thing on track T's panel stands: node|param -> its value. The song is another one whenever it has changed */
+/** where a knob stands: as the song has it, and as far from there as a rod has turned it */
+const rodded = (t, v, id) => { const at = v.at.get(id), p = t.knob && !t.still && at !== undefined ? v.of.get(id) : null, by = p && p.key === t.knob ? t.eased(2) : 0, H = root.S88Hosts; return by ? H.fromNorm(p, Math.max(0, Math.min(1, H.toNorm(p, at) + by))) : at; };
 const valuesOf = (song, t) => {
   if (of !== song) { of = song; values = new Map(); } let v = values.get(t); if (v) return v; v = { at: new Map(), wheel: new Map(), of: new Map(), key: Panel().key(song, t) }; const drums = root.S88Hosts.at(song, t)?.kind === 'drums';
   for (const p of root.S88Hosts.params(song, t)) { v.at.set((drums ? p.module : p.node) + '|' + (drums ? p.label : p.param), p.value); v.of.set((drums ? p.module : p.node) + '|' + (drums ? p.label : p.param), p); v.wheel.set(p.key, p.value); } values.set(t, v); return v;
@@ -213,7 +215,7 @@ function furnish(P, q, c, B, v, N, t, alive) {
   const { p, l } = { p: q.p, l: c.l }, { s, cut } = l, half = p.w / 2, list = P.list, S = P.meshes, id = t.slot; nth = 0;
   const add = (kind, m, M, mat, col, glow, how) => { list.push([m, M, mat, col, glow || 0, null, kind, how]); }, own = (kind) => ({ kind: 'on ' + kind, one: id * 4096 + ++nth, id });
   for (let i = 0; i < p.parts.length; ++i) {
-    const e = p.parts[i], x = (e.x - half) * s, z = (e.y - cut) * s; if (e.y > cut) continue; const value = e.node == null ? undefined : v.at.get(e.node + '|' + e.param), u = value === undefined ? e.u : Panel().along(value, e);
+    const e = p.parts[i], x = (e.x - half) * s, z = (e.y - cut) * s; if (e.y > cut) continue; const value = e.node == null ? undefined : rodded(t, v, e.node + '|' + e.param), u = value === undefined ? e.u : Panel().along(value, e);
     if (e.is === 'knob') {
       const name = KNOBS[e.model] ? e.model : 'flutes', K_ = KNOBS[name], o = own('knob ' + name), A = placed(B, x, 0, z, (-135 + 270 * u) * Math.PI / 180, e.r * s / 10), body = colour(e.cap), lit = K_.ink || (light(K_.dark ? BLACK : body) > 0.2 ? INK : CREAM);
       add(o, S['k:' + name], A, 3, K_.dark ? BLACK : body); add(o, S['l:' + name], A, N.paper, lit); if (S['t:' + name]) add(o, S['t:' + name], A, K_.top && K_.dark ? N.metal : N.aluminium, K_.top && K_.dark ? body : METAL); if (S['c:' + name]) add(o, S['c:' + name], A, 3, body);

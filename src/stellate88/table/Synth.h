@@ -13,7 +13,7 @@ namespace tabletop {
 
 class Synth : public Thing {
     using D = dials::synth;
-    struct Body { float loud = 0, cone = 0; } b;     // how loud it is, for its lamp; how far the cone is out, for its picture
+    struct Body { float loud = 0, cone = 0, turned = 0; } b; // how loud it is, for its lamp; how far the cone is out, for its picture, and how far rods have its knob
     float open = 0, level = 0, shook = 0, back = 0, spring = 0, by = 0;
     bool fresh = true;
     int silent = 1 << 20;
@@ -53,7 +53,8 @@ public:
         if (std::fabs(back) < 1e-12f) back = 0;
     }
     bool quiet() const override { return silent > 512 && by == 0 && shook == 0; }
-    int tell(float* to) const override { to[0] = b.loud; to[1] = b.cone; return 2; }
+    void step(World& w) override { b.turned = w.knob[w.self] * 0.01f; }
+    int tell(float* to) const override { to[0] = b.loud; to[1] = b.cone; to[2] = b.turned; return 3; }
 };
 
 } // namespace tabletop

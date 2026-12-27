@@ -30,7 +30,10 @@ const make = ({ btn, set, byDrag, run, say, choose }) => {
   const menu = e => P.menu(e, [...synths().map(k => ({ label: track(k), go: () => put(k) })), ...synths().length ? ['-'] : [], ...A.standKinds().filter(k => k.value !== S.SYNTH).map(k => ({ label: k.label, go: () => add(k.value) }))], { label: msg('stand-add') });
   /** the track that hands on the page play: whoever stands at the thing they are at, or the Table's own */
   const hand = (slot, own) => A.standBy(slot)[0] ?? own;
-  return { at, about, menu, hand };
+  /** what a knob of the rack at a synth is called; and a rod turns another, from a menu */
+  const knobs = slot => { const k = A.standBy(slot)[0]; return k == null ? [] : root.S88Hosts.params(M.song, k).filter(p => !p.main && p.node); }, knob = (slot, key) => knobs(slot).find(p => p.key === key)?.name || key;
+  const turns = t => (t.kind !== S.SYNTH || !t.knob && !knobs(t.slot).length ? null : btn(t.knob ? msg('stand-turns', { knob: knob(t.slot, t.knob) }) : msg('stand-turns-loud'), 'down', e => P.menu(e, [{ label: msg('stand-turns-loud'), on: !t.knob, go: () => run('stand.knob', { slot: t.slot }) }, '-', ...knobs(t.slot).map(p => ({ label: p.name, on: p.key === t.knob, go: () => run('stand.knob', { slot: t.slot, key: p.key }) }))], { label: msg('stand-knob') }), { menu: true, k: 'knob', tip: msg('stand-knob-tip'), cls: 'tb-who' }));
+  return { at, about, menu, hand, knob, turns };
 };
 root.S88TablePlayers = { make };
 })(typeof window !== 'undefined' ? window : globalThis);

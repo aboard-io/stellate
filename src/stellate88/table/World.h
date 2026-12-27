@@ -61,6 +61,7 @@ struct Put {
     float high() const { return sized ? h : kind->h; }
     const Bell& mouth() const { return sized ? bell : kind->bell; }
     int push = -1, pushes = 0;       // the thing its lever leans on, -1 for none, and which of that one's dials it moves
+    static constexpr int KNOB = -2;  // (pushes: a knob of the rack that stands there, which the engine turns: World::knob)
 
     float steps() const { const Gear& g = kind->gear; return g.dial < 0 ? g.steps : dial[g.dial]; }
     float arm() const { return std::max(kind->gear.reach, rim()); } // how far out what stands at its rim is: a small wheel has a long arm
@@ -165,6 +166,7 @@ public:
         bool held() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
     } player[MOST_THINGS + 1];           // (the last: nobody)
     bool band = false;
+    float knob[MOST_THINGS] = {};        // how far rods have turned the knob of a rack that stands there, in hundredths of its way (Synth.h)
     int block = 0;                       // how far into the block this is
     void turn(int i) {
         self = i;

@@ -789,7 +789,24 @@ double Engine::keyPitch(int t, double n) const {
     return hostTune[size_t(a)] + (c - a) * (hostTune[size_t(a + 1)] - hostTune[size_t(a)]);
 }
 
+void Engine::turnKnobs() {
+    const Song& S = cur->song;
+    const tabletop::Unit* u = nullptr;
+    for (int t = 0; t < S.nTracks; ++t) {
+        const Track& tr = S.tracks[size_t(t)];
+        if (tr.stands < 0) continue;
+        const auto turn = [&](const Patch& p) {
+            for (const Op& o : p.ops) if (o.netUse && o.netUse->now) {
+                if (!u) for (int r = 0; r < S.nTracks && !u; ++r) for (const InsertSlot& q : S.tracks[size_t(r)].inserts) if (q.on && q.tabletop && procOf(q)) u = procOf(q)->tabletopUnit();
+                o.netUse->turn(u ? u->knob(tr.stands) : 0.f);
+            }
+        };
+        turn(tr.patch);
+        for (const auto& d : tr.sounds) turn(d.patch);
+    }
+}
 void Engine::renderSpan(int i0, int i1) {
+    if (i0 == 0) turnKnobs();
     if (i1 <= i0 || notesOnly) return;
 #ifndef S88_MOVE_SILVERFISH
     ensureAudioBridges();
