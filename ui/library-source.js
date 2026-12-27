@@ -250,7 +250,13 @@ function shelves(options, msg) {
   if (photos.some(named)) video.push(media(photos, 'photos', msg('library-photos')));
   const pictures = shelf('pictures', groups('pictures'), video.length ? () => video : null);
   if (pictures) pictures.total += sum(video);
-  shelf('learn', groups('learn'));
+  // (the subjects of Music theory are folders in one)
+  const taught = groups('learn'), theory = taught.filter(f => f.within);
+  const learn = shelf('learn', taught);
+  if (learn) learn.children = () => {
+    const base = 'lib/learn', made = f => folder(base + '/@' + f.id, folders.title(f.name), () => f.items.filter(named).map(e => item(base, e)), f.items.filter(named).length, f.icon);
+    return taught.filter(f => !f.within || f === theory[0]).map(f => f.within ? within(base + '/@learn.theory', folders.title(f.within), theory.map(made), 'mCOURSE') : made(f));
+  };
   shelf('scripts', groups('scripts'));
   shelf('commands', groups('commands'));
   const pages = docs.filter(d => d.title?.trim()).length;

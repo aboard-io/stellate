@@ -52,7 +52,7 @@ const ABOUT = [
   // what plays it here: a sound, a player or a kit with one of these names is a fault still.
   { names: NAMES, files: 'ui/spl/(genres|theory)/', but: /\b(name|sound|kit|player|style):/ },
   // A lab's id, which its address and old songs hold.
-  { names: ['Buchla'], files: 'tools/grid-off\\.json|tests/browser/looks\\.mjs|ui/(buchla-100|model-d|studio-labs|rack-studio|room)\\.|ui/kit/shelf\\.js|tests/browser/(buchla-100|workshop-movie)\\.mjs|tests/sketch-spl\\.test\\.mjs|' + LISTS },
+  { names: ['Buchla'], files: 'tools/grid-off\\.json|ui/model-d\\.|tests/sketch-spl\\.test\\.mjs|' + LISTS },
   // The engine's struck model has this name, and songs keep it. Taking it out takes a new name in the engine, and
   // S.RENAMED for the songs, in one change.
   { names: ['Clavinet'], files: 'src/stellate88/(BuiltKind|Kinds|StruckKeys|SynthParts)\\.|ui/model\\.js|ui/kit/synth-icons\\.js|ui/os/core/net-units\\.js|tools/(fit|model_lab)/|ui/genres\\.json|ui/spl/genres/|' + LISTS },

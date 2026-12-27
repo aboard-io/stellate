@@ -37,7 +37,6 @@ module.exports = H => {
       if (!x || x.type === 'OFF') return;
       if (x.key >= 0) { track(`${at}.${k}.key`, x.key); const kit = s.tracks[x.key]?.kit; /* (a kit is kept while its track is of another kind, and so is what listens to its drums) */ if (x.keyPad >= 0 && s.tracks[x.key]) say(`${at}.${k}.keyPad`, 'pad', kit && kit[x.keyPad]); }
       if (x.type === 'USER') design(`${at}.${k}.prog`, x.prog);
-      if (x.type === 'POST OFFICE' && x.p?.[6] >= 1) track(`${at}.${k}.nextDoor`, x.p[6] - 1);
     });
     const place = (/** @type {string} */ at, /** @type {any} */ of, /** @type {string} */ p) => { if (typeof p !== 'string' || p.startsWith('host:')) return; const ks = p.split('.'), up = ks.slice(0, ks[0] === 'inserts' || ks[0] === 'buses' || ks[0] === 'kit' || ks[0] === 'sounds' ? 2 : 1); if (up.length > 1) say(at, 'place', O.get(of, up)); };
     const sound = (/** @type {string} */ at, /** @type {any} */ p, /** @type {any} */ tr) => { if (!p) return;

@@ -159,7 +159,7 @@ To watch the video with the song:
 
 ## Film and tape
 
-Four studios make pictures and sound for a video. They are on the shelf **Studios** of the Library. Each one prints a loop into a scene with **Keep clip**. A print is 64 frames, and it is as long as the scene.
+Three studios make pictures and sound for a video. They are on the shelf **Studios** of the Library. Each one prints a loop into a scene with **Keep clip**. A print is 64 frames, and it is as long as the scene.
 
 Table: The studios for pictures
 
@@ -168,7 +168,6 @@ Table: The studios for pictures
 | [Film Lab](#lab:film/in) | Runs two strips of film together. You scratch, ink and punch the frames, and slip one strip against the other. |
 | [Glitch Lab](#lab:glitch/in) | Damages a scene, or makes a damaged change from one scene to the next. |
 | [Videotape Lab](#lab:videotape/in) | Records a loop on tape and plays it with two heads. It needs a browser with WebGL 2. |
-| [Graphical Sound](#lab:graphical/in) | Plays drawn discs. It keeps the discs as a picture and the notes on a track. |
 
 To see the motion between two copies of a scene:
 
@@ -191,7 +190,7 @@ To make a damaged change between two scenes:
 
 **Reopen print** brings back the settings and the marks of a print.
 
-[Radiophonic Workshop](#lab:radiophonic/in) has three tape decks for sounds, and [West Coast modular](#lab:buchla-100/in) is a rack whose loops it can use. **Keep mix** keeps a sound that Film Lab and Glitch Lab can use with a picture. These sounds stay until you close the page, so use **Print WAV** to keep one on disk.
+[Radiophonic Workshop](#lab:radiophonic/in) has three tape decks for sounds. **Keep mix** keeps a sound that Film Lab and Glitch Lab can use with a picture. These sounds stay until you close the page, so use **Print WAV** to keep one on disk.
 
 ## In SPL
 

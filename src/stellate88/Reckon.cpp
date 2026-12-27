@@ -31,7 +31,6 @@ Need libNeed(int type, double sr) {
     case INS_TANK: return kb(320, 45, sr);
     case INS_CLOUD: return kb(970, 450, sr);
     case INS_GRANULAR: return kb(1830, 1700, sr);
-    case INS_POST: return kb(4000, 2700, sr);
     case INS_FURNACE: return kb(740, 520, sr); // (its loop, 1.2 s, and three combs)
     case INS_SAWMILL: { double n = 1 << 18; while (n < sr * 5.46) n *= 2; return { size_t(n * 8) + 72 * KB, size_t(n * 8) }; } // (its ring is a power of two)
     case INS_CAMSHAFT: return {}; // (by its lanes: insertNeed)
@@ -112,10 +111,8 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     switch (t) {
     case INS_DRIVE: case INS_FUZZ: n += Need(10 * KB, 4 * KB); break;
     case INS_DOUBLER: case INS_MULTIMODE: n += kb(48, 18, sr); break;
-    case INS_MOTH: n += kb(105, 36, sr); break;
     case INS_PITCHFIX: n += kb(340, 210, sr); break;
     case INS_SURGICAL: n += kb(20, 17, sr); break;
-    case INS_AQUARIUM: n += kb(8, 8, sr); break;
     case INS_NOTICE: n += Need(size_t(2450 * KB) + size_t(notice::lead(s.p[notice::EARLY], song.bpm, sr)) * 160, 520 * KB); break;
     case INS_CONVOLVER: n += convolverNeed(s, sr); break;
     case INS_USER:

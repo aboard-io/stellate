@@ -1,9 +1,9 @@
-// STELLATE 88 core: the commands of THE RADIOPHONIC BENCH, THE CHORD HARP and THE GRAPHICAL SOUND bench. They are in the song as
-// song.labs.radiophonic, chordHarp and graphical; what can be done to them, and how they sound, is ui/os/core/lab-benches.js. No
+// STELLATE 88 core: the commands of THE RADIOPHONIC BENCH and THE CHORD HARP. They are in the song as
+// song.labs.radiophonic and chordHarp; what can be done to them, and how they sound, is ui/os/core/lab-benches.js. No
 // drawing: the pages are ui/sound-workshops.js.
 (function () {
 'use strict';
-const W = /** @type {any} */ (window), M = window.S88, A = /** @type {any} */ (window.S88App), Store = W.S88LabStore, B = W.S88LabBenches, Takes = W.S88LabTakes, F = A.labFilm; if (!B) return;
+const W = /** @type {any} */ (window), M = window.S88, A = /** @type {any} */ (window.S88App), Store = W.S88LabStore, B = W.S88LabBenches, Takes = W.S88LabTakes; if (!B) return;
 /** @typedef {() => number} Rnd */
 const n = (/** @type {Rnd} */ r, /** @type {number} */ k) => Math.floor(r() * k), MUTE = 'It is heard in a browser: there is no sound here', FULL = ['tracks'];
 const okTrack = (/** @type {any} */ c, /** @type {any} */ a) => A.labTrack(a.t, c.t);
@@ -25,16 +25,5 @@ const okTrack = (/** @type {any} */ c, /** @type {any} */ a) => A.labTrack(a.t, 
     { id: 'chordHarp.strum', args: {}, label: 'HEAR THE CHORD', icon: 'play', tip: 'The four notes of the chord together. Nothing is written', writes: [], when: (/** @type {any} */ c) => okTrack(c, {}) >= 0, whyNot: 'It needs a track that takes an instrument', gen: () => ({}), run: (/** @type {any} */ c) => { strings(c, [0, 1, 2, 3].map(i => B.pitch(st(), i))); return null; } },
     { id: 'chordHarp.keep', args: { t: 'int?' }, label: 'KEEP NOTES', icon: 'noteKeep', tip: 'The take as a new pattern on a track', writes: FULL, when: (/** @type {any} */ c, /** @type {any} */ a) => st().take.length > 0 && okTrack(c, a) >= 0, whyNot: () => (st().take.length ? 'No such track, or it takes no notes' : 'Play some notes first'), needs: () => ['chordHarp.sweep', { from: 1, to: 8 }], gen: () => (st().take.length ? {} : null),
       run: (/** @type {any} */ c, /** @type {any} */ a) => { const s = st(); return A.labNotes(okTrack(c, a), 'CHORD HARP', s.take.map((/** @type {number} */ k, /** @type {number} */ i) => ({ s: i * s.grid, n: k, l: s.grid, v: 95 })), s.take.length * s.grid); } },
-  ]); }
-// ---------------------------------------------------------------- the picture that is heard
-{ const st = () => Store.state('graphical'), any = () => B.notes(st()).length > 0;
-  A.labCommands('graphical', { what: 'the Graphical Sound bench' }, [
-    { id: 'graphical.cell', act: 'cell', args: { step: 'int', row: 'int', on: 'bool?' }, label: 'DRAW', icon: 'pencil', tip: 'A mark on the picture, or none: a step of 32 and a row of 16, the first the lowest', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ step: 1 + n(r, 32), row: 1 + n(r, 16) }) },
-    { id: 'graphical.rhythmicon', act: 'rhythmicon', args: {}, label: 'RHYTHMICON', noIcon: 'a word', tip: 'Eight harmonics, each beating as many times in the picture as its number' },
-    { id: 'graphical.wipe', act: 'wipe', args: {}, label: 'CLEAR', icon: 'trash', tip: 'Every mark off the picture', gen: () => (any() ? {} : null), needs: () => ['graphical.cell', { step: 1, row: 1, on: true }] },
-    { id: 'graphical.play', args: {}, label: 'PLAY', icon: 'play', tip: 'Hear the picture round and round, at the song\'s tempo', on: () => B.beat.on, writes: [], when: () => B.player.can(), whyNot: MUTE, gen: () => ({}), run: () => { B.beat.start(); return null; } },
-    { id: 'graphical.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop the picture', writes: [], when: () => B.beat.on, whyNot: 'It is not playing', gen: () => ({}), run: () => { B.beat.stop(); return null; } },
-    { id: 'graphical.keep', args: { t: 'int?' }, label: 'KEEP NOTES', icon: 'noteKeep', tip: 'The picture as a new pattern of two bars on a track, the harmonics at the nearest keys', writes: FULL, when: (/** @type {any} */ c, /** @type {any} */ a) => any() && okTrack(c, a) >= 0, whyNot: () => (any() ? 'No such track, or it takes no notes' : 'Draw something first'), needs: () => ['graphical.cell', { step: 1, row: 1, on: true }], gen: () => (any() ? {} : null), run: (/** @type {any} */ c, /** @type {any} */ a) => A.labNotes(okTrack(c, a), 'GRAPHICAL', B.notes(st()), 32) },
-    { id: 'graphical.discs', args: { to: 'int?', t: 'int?' }, label: 'KEEP DISCS IN VIDEO', icon: 'pVid', tip: 'Sixteen discs, one a row, turning as the picture plays, as a clip in the film. The notes of a track make it glow', writes: F.writes, when: (/** @type {any} */ c, /** @type {any} */ a) => !!Store.screen('discs') && (a.to == null || (a.to >= 1 && a.to <= F.count())) && okTrack(c, a) >= 0, whyNot: () => (Store.screen('discs') ? F.SCENE : F.SCREEN), gen: () => ({}), run: (/** @type {any} */ c, /** @type {any} */ a) => F.add((a.to || 1) - 1, Store.screen('discs')(st(), okTrack(c, a))) },
   ]); }
 })();

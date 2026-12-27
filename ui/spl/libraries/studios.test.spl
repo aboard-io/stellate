@@ -1,11 +1,11 @@
 use "studios"
 
 test "a tool goes on a part with the knobs it is told"
-  let slot = tool(2, "WOBBULATOR", {rate: 60})
+  let slot = tool(2, "ECHO CHAMBER", {tone: 60})
   let device = song.tracks[2].inserts[slot]
   expect device.type is "USER"
   let names = song.micro[device.prog].knobs
-  expect device.p[index(names, "RATE")] is 60
+  expect device.p[index(names, "TONE")] is 60
 end
 
 test "a tool that is not there, a knob it does not have, a number past its end" for row in [

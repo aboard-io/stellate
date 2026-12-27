@@ -1,10 +1,10 @@
-// Three benches. What each is set to is the song's (song.labs.radiophonic, chordHarp, graphical), and what it sounds like is worked
+// Two benches. What each is set to is the song's (song.labs.radiophonic, chordHarp), and what it sounds like is worked
 // out in ui/os/core/lab-benches.js; the pages here draw them and run their commands (ui/os/app/lab-benches.js).
 (function(root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const {builders,h,canvas,row,button,range,pick,panel}=root.S88Workshop;
-const Store=root.S88LabStore, B=root.S88LabBenches, Takes=root.S88LabTakes, rate=48000, tau=2*Math.PI, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const Store=root.S88LabStore, B=root.S88LabBenches, Takes=root.S88LabTakes, rate=48000, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const command=id=>{const C=root.S88C;return C&&C.get(id)?C:null;};
 /** a page's hold on its bench: st the state in hand, put(fn) a change by the hand, act(name, args) a command, show() drawn again */
 function hold(id,show) {
@@ -165,63 +165,5 @@ builders['chord-harp']=(el,host)=>{
     button(msg('sound-workshops-clear-take'),()=>{if(lab.st.take.length)lab.act('erase');say();}),gridPick),h('span',{},msg('sound-workshops-choose-a-chord-then-sweep-the')));
   return ()=>lab.stop();
 };
-function discs(ctx,st,step) {
-  for(let k=1;k<=16;k++) {
-    const r=8+5*k, a=tau*k*Math.max(0,step)/32, hit=step>=0 && st.columns[Math.floor(step)]>>(k-1)&1;
-    ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.strokeStyle=hit?'#b77235':'#396a63';ctx.stroke();
-    ctx.beginPath();ctx.arc(r*Math.cos(a),r*Math.sin(a),hit?5:2.5,0,tau);
-    ctx.fillStyle=hit?'#ffc555':'#5fa893';ctx.fill();
-  }
-}
-/** the discs turning once round the picture, as a clip that track t's notes light */
-function printDiscs(st,t) {
-  const sheet=canvas(1536,864),ctx=sheet.getContext('2d');
-  ctx.fillStyle='#071819';ctx.fillRect(0,0,1536,864);
-  for(let i=0;i<64;i++){
-    ctx.save();ctx.translate(i%8*192+96,(i>>3)*108+54);ctx.scale(.56,.56);
-    ctx.lineWidth=1.8;discs(ctx,st,i/2);ctx.restore();
-  }
-  const clip=root.S88VideoEngine.makeObject('CLIP',0,{
-    name:'HARMONIC DISCS',blend:'SCREEN',printLab:'graphical',loopBars:2,
-    tapePrint:sheet.toDataURL('image/jpeg',.92),
-    patch:[{track:t,signal:'FALL',port:'GLOW',amount:65}]
-  });
-  clip.end.scale=100;
-  return clip;
-}
-builders.graphical=(el,host)=>{
-  const c=canvas(960,360),g=c.getContext('2d'),lab=hold('graphical',()=>draw());
-  let paint=false,erase=false;
-  c.className='ws-view draw';
-  function draw(){
-    const {columns,tuning}=lab.st, column=B.beat.step;
-    g.fillStyle='#fff';g.fillRect(0,0,960,360);
-    columns.forEach((marks,x)=>{
-      if(column===x){g.fillStyle='#bcd0f2';g.fillRect(x*24,0,24,360);}
-      for(let y=0;y<16;y++){
-        g.fillStyle=marks>>y&1?'#3a63cc':x%4===0?'#dbe0e0':'#edf0f0';
-        g.fillRect(x*24+1,(15-y)*22.5+1,22,20);
-      }
-    });
-    g.save();g.translate(864,180);discs(g,lab.st,column);g.restore();
-    toggle.textContent=B.beat.on?msg('app-stop'):msg('app-play'); tune.querySelector('select').value=tuning;
-  }
-  const cell=e=>{const r=c.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*40),15-Math.floor((e.clientY-r.top)/r.height*16)];};
-  function mark(e){const [x,y]=cell(e);if(x<0||x>31||y<0||y>15)return;lab.put(s=>{s.columns[x]=erase?s.columns[x]&~(1<<y):s.columns[x]|1<<y;});draw();}
-  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);const [x,y]=cell(e);erase=!!(lab.st.columns[x]>>y&1);paint=true;mark(e);};
-  c.onpointermove=e=>{if(paint)mark(e);};c.onlostpointercapture=()=>paint=false;
-  const toggle=button(msg('app-play'),()=>{ const what=B.beat.on?'stop':'start', C=command('graphical.play'); if(C)C.exec(B.beat.on?'graphical.stop':'graphical.play',{}); else B.beat[what](); },'hot');
-  const tune=pick('Tuning',[['draw','Drawn scale'],['partials','Harmonic series']],lab.st.tuning,x=>lab.put(s=>{s.tuning=x;}));
-  const keepDiscs=()=>{
-    const C=command('graphical.discs'), t=host.melodicTrack();
-    if(C){if(C.exec('graphical.discs',{t})===false)return;} else root.S88Video.keepClip(0,printDiscs(lab.st,t));
-    host.toast(msg('sound-workshops-discs-added-to-video-scene-1'));
-  };
-  el.append(row(toggle,tune,button(msg('sound-workshops-rhythmicon'),()=>lab.act('rhythmicon')),
-    button(msg('sound-workshops-clear'),()=>{if(lab.st.columns.some(Boolean))lab.act('wipe');}),button(msg('sound-workshops-keep-discs-in-video'),keepDiscs),button(msg('sound-workshops-keep-notes'),()=>pattern(host,'GRAPHICAL',B.notes(lab.st).map(n=>note(n.s,n.n,n.v,n.l)),32))),c,
-    h('span',{},msg('sound-workshops-draw-from-left-to-right-height')));
-  B.beat.changed=draw;
-  draw();return ()=>{B.beat.changed=null;B.beat.stop();lab.stop();};
-};
-Store.screen('wav',wav);Store.screen('discs',printDiscs);
+Store.screen('wav',wav);
 })(window);

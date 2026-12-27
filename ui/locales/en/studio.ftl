@@ -888,7 +888,6 @@ export-whole-song = The whole song
 export-thirty-seconds = 30 seconds
 export-written-as = Written as
 
-## Feedback
 ## Comments that the user writes about the page itself, and the answers to them. A thing is a part of the page: a button, a knob, a drawing.
 
 # The icon on every screen, and the name of all of this.
@@ -1092,7 +1091,6 @@ folder-bowed-strings = Bowed strings
 folder-brass = Brass
 folder-breaks-and-bass = Breaks and bass
 folder-building = Building
-folder-building-sounds = Building sounds
 folder-built-from-parts = Built from parts
 folder-cabinets = Cabinets
 folder-chains = Chains
@@ -1120,7 +1118,6 @@ folder-filter = Filter
 folder-finding-the-way = Finding the way
 folder-fm = FM
 folder-folk-of-europe = Folk of Europe
-folder-follow-along = Follow along
 folder-for-keyboard = For keyboard
 folder-for-lute-and-guitar = For lute and guitar
 folder-for-organ = For organ
@@ -1148,13 +1145,11 @@ folder-mallets = Mallets
 folder-mangles = Mangles
 folder-melody-and-harmony = Melody and harmony
 folder-middle-east-and-maghreb = Middle East and Maghreb
-folder-mixing-and-parts = Mixing and parts
 folder-experiments = Experiments
 folder-modelled-instruments = Modelled instruments
 folder-modulation = Modulation
 # Commands for settings that change over time.
 folder-movement = Automation
-folder-music-theory-lessons = Music theory lessons
 folder-wave-cubes = Wave cubes
 wave-family-analog = Analog
 wave-family-organ = Organ
@@ -1211,8 +1206,23 @@ folder-spectra-and-grains = Spectra and grains
 folder-strings = Strings
 folder-struck-bars-and-skins = Struck bars and skins
 folder-synth = Synth
-folder-tape-and-grain = Tape and grain
 folder-texture = Texture
+folder-tape-grain-and-echo = Tape, grain and echo
+folder-start-here = Start here
+folder-read-and-play = Read and play
+folder-music-theory = Music theory
+folder-melody = Melody
+folder-harmony = Harmony
+folder-voices-together = Voices together
+folder-form = Form
+folder-colour = Colour
+folder-words = Words
+folder-chance = Chance
+folder-writing-it-down = Writing it down
+folder-make-a-style = Make a style
+folder-how-sounds-work = How sounds work
+folder-mixing-decks-and-tape = Mixing, decks and tape
+folder-the-table-in-3d = The Table, in 3D
 folder-things-to-play-with = Things to play with
 folder-titles-and-television = Titles and television
 folder-to-start-with = To start with
@@ -1914,9 +1924,6 @@ moving-what-it-moves = Destination
 moving-what-moves-it = What moves it
 moving-what-moves-what = What moves what
 moving-which-ticks = Which ticks
-
-## Near
-
 
 ## Notes
 
@@ -3120,9 +3127,6 @@ video-which-end-of-the-scene = Which end of the scene
 video-words = Words
 video-your-own = Your own
 
-## Video room
-##
-## The video editor. A clip is one picture, film or title on the time line. A scene is a stretch of the film,
 ## as long as a part of the song. The line is the playhead: the upright line at the moment shown.
 
 # Drawn on the picture where a film's file is not in this browser. $name is what the person called the film.
@@ -3796,7 +3800,6 @@ studio-labs-beats-there-and-back = { $count ->
     }
 studio-labs-blue-jazz = Blue jazz
 studio-labs-brush = Brush
-studio-labs-buchla-100 = West Coast modular
 studio-labs-cabinet-55-drone = Cabinet 55 drone
 studio-labs-cells-that-live-by-a-rule = Cells that live by a rule, played as notes: Life, and fifty more.
 studio-labs-chord = Chord
@@ -3815,7 +3818,6 @@ studio-labs-digital = Digital
 studio-labs-disc = Disc
 studio-labs-dnb-rig = DnB rig
 studio-labs-drag-across-the-strings-to-strum = Drag across the strings to strum.
-studio-labs-draw-a-score-play-a-bank = Draw a score, play a bank of partials and set discs turning in different rhythms.
 studio-labs-drone-lab = Drone Lab
 studio-labs-each-track-stands-here-once-the = Each track stands here once the song has one.
 studio-labs-east-coast = East Coast
@@ -3839,11 +3841,8 @@ studio-labs-gives-the-chosen-track-this-cutoff = Gives the chosen track this cut
 studio-labs-glitch-lab = Glitch Lab
 studio-labs-gold-pop = Gold pop
 studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
-studio-labs-graphical-sound = Graphical sound
 studio-labs-gravity-pendulum = Gravity & pendulum
 studio-labs-green-lift = Green lift
-studio-labs-hand-drawn-mono-synth-of-1970 = A hand-drawn mono synth of 1970: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.
-studio-labs-hand-drawn-west-coast-quadraphonic-modular = Hand-drawn West Coast quadraphonic modular synth: 12-input dual mixer, 4x5 spatial distributor, quad voltage source & live color signal flow.
 studio-labs-harmonic-subway = Harmonic Subway
 studio-labs-harp-strings = Harp strings
 studio-labs-hold-a-chord-and-sweep-across = Hold a chord and sweep across the strings to record a pattern.
@@ -3855,7 +3854,6 @@ studio-labs-line = Line
 studio-labs-loss-is-on = { $name } is on the chosen track. Undo takes it off
 studio-labs-make-a-track-sound-old = Make a track sound old
 studio-labs-make-a-track-sound-old-or = Make a track sound old, or open a modular rack.
-studio-labs-model-d-sketch = 3 oscillator mono
 studio-labs-next-ball = Next ball
 studio-labs-no-picture-has-that-in-its = No picture has that in its name.
 # How many notes sound in one turn of a ring.
@@ -3881,7 +3879,6 @@ studio-labs-picture = Picture
 studio-labs-picture-now = { $name }, { $palette } colours. The arrow keys move its centre
 studio-labs-plant-notes-for-fireflies-to-find = Plant notes for fireflies to find, or play a harp and four chords.
 studio-labs-play-a-scene-through-two-heads = Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.
-studio-labs-play-twelve-touch-plates-or-patch = Play twelve touch plates or patch a sequencer into a pair of oscillators.
 # A player on a stage. $pan is C, L20 or R20: the middle, the left or the right.
 studio-labs-player = { $name }, pan { $pan }, level { $level } percent
 studio-labs-press-a-station-to-begin-a = Press a station to begin a route.
@@ -3938,7 +3935,6 @@ studio-labs-visual-lab = Visual Lab
 studio-labs-watch = Watch { $name }
 studio-labs-weather = Weather
 studio-labs-west-200 = West 200
-studio-labs-west-distributor = West Distributor
 studio-labs-west-vocoder = West vocoder
 studio-labs-which-swing = Which swing
 studio-labs-whole-picture = Whole picture
@@ -4263,137 +4259,6 @@ tape-table-what-it-records = What it records
 # Rounds the loop to a whole number of bars.
 tape-table-whole-bars = Whole bars
 
-## The post office
-## A room where every note is a letter. Miss Frith keeps the counter, Len delivers along a wall of pigeonholes, and there is a snail.
-## The texts called "card" are printed cards on the counter, in the voice of an office that admits nothing.
-
-post-office-title = The post office
-post-office-about = Every note is posted and delivered later. Miss Frith does it correctly, Len is in a hurry, and there is no snail.
-# The sign over the wall.
-post-office-sign = POST OFFICE
-post-office-stage = The post office. Miss Frith at the counter, Len on his round, and a wall of pigeonholes
-post-office-controls = Post office settings
-post-office-bell = Ring the bell
-post-office-bell-help = The bell is posted like anything else, and comes back later
-post-office-rang = The bell is in the post
-post-office-make = Make a mistake
-post-office-make-help = Have something go wrong now, by hand
-# A setting and what it is set to, as Round: 1 bar.
-post-office-setting = { $name }: { $value }
-# The track whose notes are posted, as On: Bass.
-post-office-on = On
-post-office-on-help = The track whose notes are posted
-# A track that has no name.
-post-office-track = Track { $index }
-# How long the postman takes along the wall.
-post-office-round = Round
-post-office-round-help = How long Len takes along the wall
-post-office-half-bar = 1/2 bar
-# How long one of the eight holes lasts, beside the length of the round.
-post-office-holes-sixteenths = in sixteenths
-post-office-holes-eighths = in eighths
-post-office-holes-quarters = in quarters
-post-office-holes-halves = in half notes
-# Over the holes, counting aloud: 1 e and a, 2 e and a.
-post-office-count-e = e
-post-office-count-and = &
-post-office-count-a = a
-# Opens the rest of the settings.
-post-office-more = Settings
-post-office-start = Start from
-post-office-start-help = Settings to begin with. The first is as it opens
-post-office-start-day = An ordinary day
-post-office-start-eighths = Plain eighths by post
-post-office-start-quarters = Plain quarters by post
-post-office-start-dub = Dub by post
-post-office-start-rush = Christmas rush
-# Before six switches, one for each mistake that may happen by itself.
-post-office-may = What may go wrong
-post-office-may-saw = Sawn
-post-office-may-return = Returned
-post-office-may-nextdoor = Neighbours
-post-office-may-snail = Snail
-post-office-may-closing = Last collection
-post-office-may-lost = Lost
-# A notice on the front of the counter, with a number after it. It is hardly ever anything but 0.
-post-office-notice = Bars without a snail
-post-office-notice-bars = { $count }
-# The track whose instrument plays the notes that are left with the wrong neighbour.
-post-office-next-door = Next door
-post-office-next-door-help = Whose instrument plays the notes Len leaves with the wrong neighbour
-# No track is chosen.
-post-office-nobody = Nobody
-post-office-sorting = Sorting
-post-office-sorting-help = How much the weight of a note decides its wait. Light ones come back sooner
-post-office-again = Again
-post-office-again-help = How much of a note is posted again each time it is delivered
-post-office-stamp = Stamp
-post-office-stamp-help = How hard Miss Frith stamps what has been out before
-post-office-wear = Wear
-post-office-wear-help = How much of the highs handling and teeth take away
-post-office-mistakes = Mistakes
-post-office-mistakes-help = How often something goes wrong. At 0 nothing does
-post-office-mix = Mix
-post-office-mix-help = The post against the track as it is played
-post-office-do-saw = Saw the last letter into four
-post-office-do-return = Return the last letter to sender
-post-office-do-nextdoor = Leave the last letter next door
-post-office-do-snail = Post the snail
-post-office-do-closing = Last collection: take everything now
-post-office-do-lost = Find a letter behind the wall
-post-office-card-saw =
-    It was marked DO NOT BEND.
-    It has not been bent.
-post-office-card-return =
-    Occupied.
-    Returned to sender.
-# The postman did not wait for the door to be answered.
-post-office-card-nextdoor =
-    You were in. He was quicker.
-    Left with next door.
-# The snail has just been weighed, stamped and posted.
-post-office-card-snail =
-    One parcel, self-adhesive.
-    We stamped it anyway.
-# The postman takes everything at once, because he wants to go home.
-post-office-card-closing =
-    Last collection.
-    He has a bus.
-# On the counter by the bell, before anything has been posted.
-post-office-card-bell =
-    Ring for attention.
-    It will be delivered.
-# $bar is the bar of the song in which the note was played.
-post-office-card-lost =
-    Found behind the wall. Posted in bar { $bar }.
-    We apologise for the delay.
-# There is one, on the wall, eating the letters.
-post-office-card-no-snail =
-    There is no snail. Some items
-    may be shorter than posted.
-post-office-wall = Pigeonholes. High notes are in the top row and come from the right. Len goes along the holes in time
-post-office-wall-help = Arrow keys go from hole to hole. Enter puts the last note in an empty hole, or picks up the letter in a full one. Enter again puts it down
-# $count is how many letters are in the hole.
-post-office-hole = Row { $row }, hole { $hole }, { $count ->
-    [0] empty
-    [one] { $count } letter
-   *[other] { $count } letters
-    }
-post-office-put = The last note is in row { $row }, hole { $hole }
-post-office-picked = Picked up. Choose a hole
-post-office-moved = Moved to row { $row }, hole { $hole }
-post-office-put-back = Put back
-# The letter that was picked up was delivered before it was put down.
-post-office-went = Len has taken it
-post-office-len = Len: last collection
-post-office-snail = The snail
-post-office-snail-help = Arrow keys move it. It eats the highs of the letter it is on
-post-office-try-again = That did not work. Try again
-post-office-no-room = Every track already has a post office.
-post-office-no-engine =
-    Closed for improvements. This copy
-    of the engine has no post office yet.
-
 ## Drone lab
 
 drone-lab-adds-the-drone-to-the-song = Adds the drone to the song as a track, with the lab as its instrument
@@ -4624,15 +4489,11 @@ sound-workshops-chord-notes = { $chord } · { $count ->
     [one] { $count } note
    *[other] { $count } notes
     }
-sound-workshops-clear = Clear
 # Throws away the notes just played.
 sound-workshops-clear-take = Clear take
 sound-workshops-could-not-decode-this-recording = Could not decode this recording.
-sound-workshops-discs-added-to-video-scene-1 = Discs added to video scene 1 · Keep notes to play the glow
-sound-workshops-draw-from-left-to-right-height = Draw from left to right. Height selects pitch. Draw over a mark to erase it. Harmonics play at exact ratios here and round to the nearest semitone in the song.
 sound-workshops-film-lab = Film Lab
 sound-workshops-glitch-lab = Glitch Lab
-sound-workshops-keep-discs-in-video = Keep discs in video
 sound-workshops-keep-mix = Keep mix
 # Puts the notes into the song.
 sound-workshops-keep-notes = Keep notes
@@ -4646,7 +4507,6 @@ sound-workshops-print-wav = Print WAV
 sound-workshops-ready = { $name } · ready in this tab
 # The tape runs backwards.
 sound-workshops-reverse = Reverse
-sound-workshops-rhythmicon = Rhythmicon
 sound-workshops-solo = Solo
 
 ## Optical labs
@@ -5007,294 +4867,14 @@ weather-read-wind-right = Wind bends the pitch and pans right.
 weather-read-bolt = Lightning. Thunder in { $count } s.
 weather-read-hat = The hit returns an octave down. There goes Ida’s hat.
 
-## Ant farm
+## Weather, read out
 
-ants-title = Ant farm
-ants-about = Ants carry the notes of a pattern through the song’s scale. A good tunnel gets used again.
-ants-plan = New plan
-ants-plan-help = Ask Mr Pike for another route through the same notes.
-ants-keep = Keep
-ants-keep-help = Replace this pattern with the notes you hear. Undo brings the old pattern back.
-ants-invalid = Choose a plan number from 0 to 65535 and a listed policy.
-ants-empty = Choose another tune or add notes to a pitched track.
-ants-track = Ant farm on { $track }
-ants-on = On: { $track }
-ants-on-help = Choose the track whose notes the ants carry
-ants-original = Original
-ants-compare = Switch between the written pattern and the ants’ plan
-ants-listen = Hear plan
-ants-more = More
-ants-policy = Policy: { $name }
-ants-stores = Fill the stores
-ants-short = Shorter journeys
-ants-tea = Longer tea breaks
-ants-pattern = Pattern: { $name }
-ants-pattern-help = Choose a pattern on this track
-ants-seed = Plan { $seed }
-ants-idle = The foreman is available for work.
-ants-vote = We asked everyone in this tunnel.
-ants-agree = We got home by mistake. Put it in the plan.
-ants-cut = We’ve moved upstairs downstairs.
-ants-buried = That vacancy has been filled in.
-ants-teatime = Tea now runs from tea to tea.
-ants-local = All journeys are now local.
-ants-chord = One plank. Everyone’s on board.
-ants-redraw = Destroy all copies of the previous original.
-ants-kept = Temporary arrangements made permanent.
-ants-before = As things were before I took charge.
-ants-wait = Waiting for { $name } in the song.
-ants-account = Mr Pike’s plan { $seed } for { $track }, pattern { $name }. { $notes }, { $returns }.
-ants-returns = { $count ->
-    [one] { $count } return
-   *[other] { $count } returns
-    }
-ants-policy-help = Choose which journeys to favour
 weather-read-auto = Ida chooses the boot.
 weather-read-step = Rain drops on { $step }.
 weather-read-preset = Preset: { $preset }.
 weather-read-track = Weather on { $track }.
 weather-read-bypass = Weather bypassed.
 weather-read-enable = Weather switched on.
-
-## The aquarium
-aquarium-title = The aquarium
-aquarium-about = Sounds sink, bubble and get eaten by bigger sounds. Pearl takes admissions.
-aquarium-use = Add Aquarium
-aquarium-use-tip = Open an aquarium on the track or choose a preset.
-aquarium-set = Adjust the aquarium
-aquarium-tap = Tap the glass
-aquarium-tap-help = Ring the glass. Pearl shuts her shell and the echoes dive.
-aquarium-invalid = Choose a track and an Aquarium preset.
-aquarium-missing = Add Aquarium to this track first.
-aquarium-closed = Switch on the aquarium first.
-aquarium-bad-value = Choose a whole number from 0 to 100 for Sink, Bubbles, Hunger, Water or Mix.
-aquarium-sink = Sink
-aquarium-bubbles = Bubbles
-aquarium-hunger = Hunger
-aquarium-water = Water
-aquarium-mix = Mix
-aquarium-sink-help = Turn up the echoes and bend them further down as they sink.
-aquarium-bubbles-help = Bring up bright pieces of the attack that rise in pitch and pop.
-aquarium-hunger-help = Let big fish catch more of their neighbours. At zero everybody gets home.
-aquarium-water-help = Leave a longer wash of sound behind the fish.
-aquarium-mix-help = Add the tank to the original track. At zero the track passes through unchanged.
-aquarium-more = More
-aquarium-presets = Presets
-aquarium-shallows = Shallows
-aquarium-cathedral = Cathedral tank
-aquarium-soda = Soda water
-aquarium-feeding = Feeding time
-aquarium-enable = Switch on
-aquarium-bypass = Bypass
-aquarium-track = Aquarium on { $track }
-aquarium-on = On: { $track }
-aquarium-on-help = Choose the track that supplies the fish
-aquarium-sign = Please do not tap
-aquarium-alone = I count one.
-aquarium-two = Two, including management.
-aquarium-school = Please come in single fish.
-aquarium-up = No re-entry.
-aquarium-pop = That was mostly luggage.
-aquarium-eaten = Both still here.
-aquarium-party = A party of three. One coat.
-aquarium-gone = They’ve all gone downstairs.
-aquarium-shut = We’re closed on your side.
-aquarium-again = You can read it from in here.
-aquarium-idle = Pearl, the oyster in charge of admissions, is counting herself.
-aquarium-read-fish = { $count } fish sinking. The echoes get lower and darker.
-aquarium-read-air = A bubble rises in pitch.
-aquarium-read-pop = A bubble pops at the surface.
-aquarium-read-meal = A big fish swallows a little one. Its note sounds muffled inside.
-aquarium-read-tap = The glass rings. Pearl shuts her shell and the fish dive.
-aquarium-read-preset = { $preset } selected.
-aquarium-read-enable = Aquarium switched on.
-aquarium-read-bypass = Aquarium bypassed.
-aquarium-read-muted = Mix is at zero. The aquarium is silent.
-
-## Bad translator
-## Everybody here is polite and sure of themselves. Nobody has an accent.
-
-mishear-title = Bad translator
-mishear-about = A tune goes down a line of musicians, and each of them mishears it a little.
-mishear-pell = Mrs Pell
-mishear-moss = Mr Moss
-mishear-abbott = Mrs Abbott
-mishear-fitch = Miss Fitch
-mishear-colin = Colin
-mishear-pell-rule = Mrs Pell hears every leap as a step.
-mishear-moss-rule = Mr Moss is a beat late, and skips a bit.
-mishear-abbott-rule = Mrs Abbott only remembers the end.
-mishear-fitch-rule = Miss Fitch is certain that it was a waltz.
-mishear-colin-rule = Colin always ends on the home note.
-mishear-pell-one = And then it goes up. Or down. By one.
-mishear-pell-two = Nobody mentioned a jump.
-mishear-moss-one = Sorry. Do carry on.
-mishear-moss-two = There. You’ll hardly miss it.
-mishear-moss-two-all = There. I had it all along.
-mishear-abbott-one = I never forget an ending.
-mishear-abbott-two = And it ends like that, too.
-mishear-fitch-one = It was a waltz. I was there.
-mishear-fitch-two = Word for word. One, two, three.
-mishear-fitch-right = It’s a waltz. As I have always said.
-mishear-colin-one = And they all got home safely.
-mishear-colin-two = There. Nothing to worry about.
-mishear-same = Exactly as you had it. Thank you.
-mishear-idle = Pass the tune along!
-mishear-start = Press Play. Tap a player for a solo.
-mishear-add = Keep all adds new patterns to this track.
-mishear-replace = Keep one replaces this pattern. Tap again for all.
-mishear-compare = Tap As written again to hear the line.
-mishear-next = Choose a new pattern under Pattern.
-mishear-next-phone = Open More, then Pattern to try the new versions.
-mishear-off = Tap a player to listen again.
-mishear-all = From the top, everybody.
-mishear-written-says = The tune, before anybody helped.
-mishear-again-says = Same habits, new try.
-mishear-round-says = Sorry, were you still talking?
-mishear-moved = That isn’t how I heard it.
-mishear-left = We’ll manage. We’ll say you said yes.
-mishear-returned = Did I miss anything? No? Good.
-mishear-last = Somebody has to stay and hear it.
-mishear-kept = { $name }’s version saved. Undo restores the original.
-mishear-kept-all = Added { $count } to { $track }.
-mishear-again = Try again
-mishear-again-help = Ask everybody to say it again. The details change, and the habits stay.
-mishear-keep = Keep one
-mishear-keep-help = Replace this pattern with the version you hear. Undo brings the old pattern back.
-mishear-keep-all = Keep all
-mishear-keep-all-help = Add every version to the track as a new pattern, in the order of the line.
-mishear-line = Change the line
-mishear-line-help = Choose who hears the tune, and in what order.
-mishear-move = Move in the line
-mishear-move-help = Give somebody another place in the line, or send them home.
-mishear-how = In turn or as a round
-mishear-how-help = Play one after another, or let them come in over each other.
-mishear-invalid = Choose people from the line, each of them once, and a number from 0 to 65535.
-mishear-empty = Choose another tune or add notes to a pitched track.
-mishear-absent = Choose somebody who is in the line.
-mishear-full = There is no room on this track for the new patterns.
-mishear-track = Bad translator on { $track }
-mishear-on = On: { $track }
-mishear-on-help = Choose the track whose tune they pass along
-mishear-pattern = Pattern: { $name }
-mishear-pattern-help = Choose a pattern on this track
-mishear-lines = Line: { $name }
-mishear-lines-help = Choose a line of people
-mishear-line-usual = Everybody
-mishear-line-word = A quick word
-mishear-line-late = Running late
-mishear-line-dance = Evening class
-mishear-line-short = Long story short
-mishear-line-own = Your own
-mishear-how-turn = In turn
-mishear-how-round = As a round
-mishear-more = More
-mishear-written = As written
-mishear-written-help = Hear the pattern as it is written
-mishear-home = Home
-mishear-drag = Drag anyone here to send them home.
-mishear-back = Ask { $name } back
-mishear-keys = Use the arrow keys to move in the line, and Delete to go home.
-mishear-seat = { $name } is number { $at } of { $count }.
-mishear-went = { $name } has gone home.
-mishear-version = { $rule } { $notes }, { $changed } changed, { $left } left out.
-mishear-account = { $track }, pattern { $name }, hearing { $seed }. The line is { $line }. It starts with { $notes }, and { $last } ends with { $end }.
-
-## Fork
-
-fork-title = Fork
-fork-about = Tap a dinner fork, then slide its sound over itself. It finds the notes that suit any sound.
-fork-use = A fork
-fork-use-tip = Puts up a fork on a track of its own, in the notes that suit it
-fork-set = A fork's tines
-fork-set-tip = Changes one tine's length, how long the fork rings or how hard it is tapped
-fork-scale = The notes that suit a sound
-fork-scale-tip = Writes the notes that a sound rests on as the tuning of the song or of one track
-fork-chord = A chord both sounds rest on
-fork-chord-tip = Writes a chord at the start of the pattern, on one track or on several
-fork-hint = Tap the fork.
-fork-hint-slide = Now slide it over itself.
-fork-hint-clear = Where the steam clears, the two get along.
-fork-stage = Two copies of { $name }, { $cents } cents apart
-fork-stage-help = Press Space to tap. The left and right arrow keys slide the second copy, and Shift makes the steps larger. N goes to the next clear place.
-fork-tine = Tine { $number }
-fork-tine-help = How long this tine is. A shorter one sounds higher
-fork-millimetres = { $value } mm
-fork-seconds = { $value } s
-fork-ring = Rings
-fork-ring-help = How long the fork rings. The long tines ring longest
-fork-hard = Tap
-fork-hard-help = How hard the fork is tapped. A gentle tap leaves the short tines nearly still
-fork-listen = Listen to
-fork-part-tap = The tap
-fork-part-ring = The ring
-fork-weak = Weak ones
-fork-weak-help = Shows and plays the places where the two only nearly get along
-fork-turns = In turn
-fork-turns-help = Holds a chord of the tap's notes, then one of the ring's, in turn
-fork-rest = Rest
-fork-more = More
-fork-sound = Which sound
-fork-this = The fork
-fork-in-song = In this song
-fork-recording = Recording: { $name }
-fork-second = A second sound
-fork-second-none = No second sound
-fork-presets = Forks
-fork-send = Use it
-fork-send-keep = Put this fork on a track
-fork-send-track = Tune { $track } to these notes
-fork-send-song = Tune the whole song to these notes
-fork-send-back = Put the song back in twelve equal steps
-fork-send-room = Open the Tuning room
-fork-send-chord = Write the chord on { $track }
-fork-send-both = Write the shared chord on both tracks
-fork-notes = Notes
-fork-note = { $place ->
-    [0] The sound itself
-   *[other] Note { $place }, { $cents } cents up, { $strong ->
-        [yes] clear
-       *[no] only a little clear
-    }
-  }
-fork-about-cents = about { $value }
-fork-cents = { $value }
-fork-shared = The chord both rest on
-fork-read-tap = { $count ->
-    [0] It sounds good with itself nowhere in particular.
-    [one] One clear place.
-   *[other] { $count } clear places.
-  }
-fork-read-only-weak = Only weak places. The Weak ones button shows them.
-fork-read-clear = Clear.
-fork-read-weak = Nearly clear.
-fork-read-rough = They rub.
-fork-read-same = The same note twice.
-fork-read-noise = This is mostly noise. It gets along with everything a little, and with nothing in particular.
-fork-read-pure = This tone is so plain that only its neighbours bother it.
-fork-read-silent = Nothing is heard of this sound.
-fork-read-listening = Listening to { $name }
-fork-read-shared = { $count } notes that both sounds rest on.
-fork-read-no-shared = These two find no chord.
-fork-read-kept = The fork is on { $track }. Its keys are its own notes.
-fork-read-tuned = { $track } is tuned to these notes. Each key is one of them.
-fork-read-tuned-song = The song is tuned to these notes. Each key is one of them.
-fork-read-back = The song is back in twelve equal steps.
-fork-read-chord = The chord is at the start of the pattern.
-fork-read-preset = { $name }.
-fork-read-turn-tap = The tap's chord
-fork-read-turn-ring = The ring's chord
-fork-missing = There is no fork in this song. Use fork.use first
-fork-full = The song has as many tracks as it can hold
-fork-no-track = There is no such track
-fork-no-keys = A drum track or a track of recordings has no keys to tune
-fork-no-scale = This sound has no clear places to make a scale of
-fork-bad-preset = The forks are { $list }
-fork-bad-key = The settings are { $keys }
-fork-bad-value = The value is from { $low } to { $high }
-fork-bad-part = The part is tap or ring
-fork-bad-where = The place is song or track
-fork-bad-scale = A scale is a list of rising numbers of cents, below the one where it begins again
 
 ## The lock that a pitch is drawn to: the sheet of the Handwriting room and the note editor
 lock-free = Free pitch
@@ -5535,67 +5115,7 @@ hand-no-pattern = Choose a track with a pattern.
 hand-too-long = This track's steps are too fine for a line this long. Make the writing shorter.
 hand-lanes-full = This pattern holds 32 lanes already.
 
-## The moth
-moth-title = The moth
-moth-about = Kit circles your brightest frequency and chews holes in it.
-moth-use = Add Moth
-moth-use-tip = Put Kit to work on a track or choose a preset.
-moth-set = Adjust the moth
-moth-lamp = Hold the lamp
-moth-lamp-help = Drag or hold the arrow keys to move the lamp. Release to follow the sound.
-moth-hint = Drag the lamp to lead Kit. Let go to follow the sound.
-moth-invalid = Choose a track and a Moth preset.
-moth-missing = Add Moth to the track first.
-moth-closed = Switch on the moth first.
-moth-bad-value = Choose Flutter, Appetite, Fray, Mending or Mix and a whole number from 0 to 100.
-moth-bad-hz = Choose a whole number from 63 to 16000 Hz, or 0 to follow the sound.
-moth-flutter = Flutter
-moth-appetite = Appetite
-moth-fray = Fray
-moth-mending = Mending
-moth-mix = Mix
-moth-flutter-help = Vary the level and bend the pitch very slightly under Kit’s wings.
-moth-appetite-help = Turn up the depth and frequency of the bites.
-moth-fray-help = Pull out more stitches along the edge of each hole.
-moth-mending-help = Turn up to close the holes sooner.
-moth-mix-help = Scale the movement and the cuts together. At zero the track passes unchanged.
-moth-more = More
-moth-presets = Presets
-moth-brushed = Brushed wool
-moth-best = Best jumper
-moth-night = Night shift
-moth-lace = Lace
-moth-enable = Switch on
-moth-bypass = Bypass
-moth-track = The moth on { $track }
-moth-on = On: { $track }
-moth-on-help = Choose the track that lights the lamp
-moth-label = Dad’s best
-moth-care = Pull over
-# On an axis of pitch under the drawing: $value thousand vibrations a second. No room for more.
-moth-thousand = { $value }k
-moth-idle = Dad’s asked me to keep an eye on this.
-moth-mark = Oh good. He’s marked the spot.
-moth-measure = I measure twice. Sometimes upwards of forty times.
-moth-first = You can put your finger through to see how good it is.
-moth-move = He’s done the buttons up wrong.
-moth-two = One for doing up. One for undoing.
-moth-darn = Somebody’s been knitting in my hole.
-moth-thumb = Hold the button still. I’m trying to miss your thumb.
-moth-stairs = He’s coming down the stairs!
-moth-diet = I’m on a very strict diet. Just the bits between the holes.
-moth-read-preset = { $preset } selected.
-moth-read-enable = The moth is on.
-moth-read-bypass = The moth is bypassed.
-moth-read-muted = Mix is zero. The track passes unchanged.
-moth-read-rest = Kit rests on Dad’s jumper.
-moth-read-auto = The lamp follows the brightest partial.
-moth-read-held = You’re holding the lamp at { $hz } Hz.
-moth-read-flight = Lamp at { $hz } Hz. Kit circles at { $flight } Hz.
-moth-read-bite = Kit cuts a hole at { $hz } Hz.
-moth-read-start = A sudden bright sound spreads Kit’s wings.
-moth-read-hole = { $hz } Hz, { $depth }% cut.
-moth-hz = { $hz } Hz
+## Pitch fix
 
 pitchfix-about = Listens to one voice or instrument and tunes it to the scale or to another track.
 # A musical key, such as D.

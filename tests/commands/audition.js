@@ -1,14 +1,8 @@
 'use strict';
-// Exercise both the in-place plan and the five added playback tracks.
-module.exports = (H,assert) => ({
-  ...suite(H,assert,'ants'),
-  ...suite(H,assert,'bad translator'),
-});
-function suite(H,assert,room) {
-  const { S88:M, S88Doc:doc, S88App:A, S88Host:host } = window;
-  const ants = room === 'ants';
-  const { listen } = ants ? A.ants : A.mishear;
-  const plan = ants ? A.ants.plan : A.mishear.pass;
+// What a room tries on a pattern is heard and nowhere else: not in a file, a saved song, a mix or a recording.
+module.exports = (H,assert) => {
+  const { S88:M, S88Doc:doc, S88App:A, S88Host:host, S88Ops:O } = window;
+  const room = 'audition';
   const t = 5, p = 0;
   const notes = s => s.tracks[t].patterns[p].notes;
   // The status said that the engine's song is another. It is read back when that ends, and in this test, not in the next.
@@ -18,18 +12,16 @@ function suite(H,assert,room) {
     H.frames(1);
     await H.tick(2);
   };
+  const listen = (t,p,pat,notes) => A.audition.hold('test',notes && { t,p,pat,
+    play:song => O.apply(song,O.set(['tracks',t,'patterns',p],{ ...pat,notes })) });
   const start = () => {
     const pat = M.song.tracks[t].patterns[p];
-    const r = plan(pat,M.song);
-    const first = ants ? r.notes : r.players[0].notes;
-    assert.notDeepEqual(first,pat.notes);
-    listen(t,p,pat,r);
+    const first = pat.notes.map(q => ({ ...q,n:q.n+12 }));
+    listen(t,p,pat,first);
     M.resendSong();
     M.flush();
     const json = H.calls.findLast(([k]) => k === 'setSong')[1];
-    const live = JSON.parse(json);
-    assert.equal(live.tracks.length,M.song.tracks.length+(ants ? 0 : 5));
-    assert.deepEqual(ants ? notes(live) : live.tracks.at(-5).patterns[0].notes,first);
+    assert.deepEqual(notes(JSON.parse(json)),first);
     return json;
   };
   function clean(song,original = M.song) {
@@ -222,4 +214,4 @@ function suite(H,assert,room) {
     }
   };
   return tests;
-}
+};

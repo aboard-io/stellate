@@ -32,7 +32,7 @@ function loadStudioLabs() {
   // (what the page loads before it, ui/room.html: the labs drawn on one bench)
   ctx.stopped = [];
   ctx.S88Workshop = { stop: () => ctx.stopped.push('workshop'), mount: () => false };
-  for (const s of ['DroneLab', 'TapeTable', 'LifeLab', 'Synthbook', 'ModelD', 'FourthHand', 'Fork', 'Table', 'Handwriting', 'Stoats']) ctx['S88' + s] = { stop: () => ctx.stopped.push(s) };
+  for (const s of ['DroneLab', 'TapeTable', 'LifeLab', 'Synthbook', 'ModelD', 'FourthHand', 'Table', 'Handwriting', 'Stoats']) ctx['S88' + s] = { stop: () => ctx.stopped.push(s) };
   ctx.window = ctx;
   ctx.globalThis = ctx;
   vm.createContext(ctx);
@@ -65,7 +65,7 @@ test('stopAll stops every lab that is loaded, and the ones drawn here', () => {
   assert.doesNotThrow(() => SL.stopAll());
   assert.equal(SL.runtime.solar.playing, false);
   assert.deepEqual([...SL.stopped].sort(), [
-    'DroneLab', 'Fork', 'FourthHand', 'Handwriting', 'LifeLab', 'ModelD',
+    'DroneLab', 'FourthHand', 'Handwriting', 'LifeLab',
     'Stoats', 'Synthbook', 'Table', 'TapeTable', 'workshop'
   ]);
 });

@@ -70,7 +70,6 @@ const ROOMS = {
     write: all => '/** @type {{ id: string, name: string, make: () => any }[]} */\n' + lines('const START = [', all.map(([id, o]) => `{ id: ${quoted(id)}, get name() { return msg(${quoted('fourth-start-' + id)}); }, make: () => (${js(but(o, 'name'))}) }`), ']') },
   sextant: { js: 'ui/os/core/lab-sextant.js', keys: 'name family alg fb ops all smooth', say: 'sextant-p-', note: 'A sound of the SEXTANT',
     write: all => '/** @type {any[]} */\n' + lines('const SOUNDS = [', all.map(([id, o]) => js([o.family, 'sextant-p-' + id, but(o, 'name', 'family')])), ']') },
-  forks: { js: 'ui/os/app/fork.js', keys: 'name tine1 tine2 tine3 tine4 ring hard', say: 'fork-preset-', note: 'A fork', write: all => map('PRESETS', all, o => js(but(o, 'name'))) },
   tunings: { js: 'ui/drone-tunings.js', name: 'tunings', keys: 'name group about whole ratios cents equal pitches names period tries', about: ['tuning-about-', 'What a tuning is'], write: all => map('TUNINGS', all, (o, id) => told(o, 'tuning-about-' + id)) },
   drones: { js: 'ui/drone-kinds.js', name: 'drones', keys: 'name about group root oct tuning glide drive space level feed spread bank delay orbit voices modules ties wires lfos routes inserts', about: ['drone-about-', 'What a drone is, in the Drone Lab'], write: all => map('DRONES', all, (o, id) => told(o, 'drone-about-' + id)) },
   west: { js: 'ui/west-distributor-dsp.js', keys: 'name scale rootMidi master spring mixer distLevel vsKnobs rates matrixBias', write: all => map('PRESETS', all, (o, id) => js({ id, ...o })) },

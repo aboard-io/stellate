@@ -1137,8 +1137,3 @@ rooms model-d brass	77c025c1a97a21f6
 rooms model-d sub	17a30f5cd0dbf64e
 rooms model-d space	1c4a88e556e74e02
 rooms model-d zap	195030f220c3d823
-rooms forks dinner	2eb8e35c05862c7f
-rooms forks salad	3e80e7a88871aff0
-rooms forks carving	bb58c42e35ce0473
-rooms forks bent	c520e0be5b6c89d3
-rooms forks toy	51735ff9993a4ca5

@@ -60,8 +60,7 @@ A macro is several knobs on one of the twelve.
 ## Which studios
 
 Instruments now: every rack file; the Drone Lab; STELLATE 85; ACID and PULSE; and, on a page of their own,
-Drum and Bass, Dub Cartridge, Perform Desk, Synth Drop Lab, Bandstand, Life Sequencer, Gravity Arp, Pendulum Clock, Pocket
-Canvas, Tonnetz, Harmony Lab, Cubes, Chords, Melody Room.
+Drum and Bass, Dub Cartridge, Perform Desk, Synth Drop Lab, Bandstand, Tonnetz, Harmony Lab, Chords, Melody Room.
 
 Those last ones work on a small song of their own. The song plays what was left there: its tracks and patterns, at this
 song's tempo. What a studio makes as it runs (the falling balls, the cells) sounds here only once it has written notes.
@@ -70,7 +69,7 @@ Not instruments, and why:
 
 | | |
 |---|---|
-| Ear, Counterpoint, Form, Oscillator / Tape / Splice studies, Genre Ears, Genres, Solar, Life, Visuals | they teach or show. There is no sound of theirs to play |
+| Ear, Counterpoint, Form, the Tape, Splice and Grain studies, Genre Ears, Genres, Solar, Life, Visuals | they teach or show. There is no sound of theirs to play |
 | Mix, Tape, DJ, Loss | they work on a whole song or a recording, not on notes |
 | `tool-*` | effects. They go in a track's inserts |
 | Chord Compass | it sends chords to the song's own tracks |

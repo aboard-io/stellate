@@ -16,10 +16,8 @@ const APPS = [
     get about() { return msg('fourth-about'); } },
   { id: 'film', get title() { return msg('studio-labs-film-lab'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-scratch-two-strips-of-film-slip'); } },
   { id: 'glitch', get title() { return msg('studio-labs-glitch-lab'); }, cat: 'LABS', col: 'violet', get about() { return msg('studio-labs-tear-rows-freeze-blocks-and-smear'); } },
-  { id: 'buchla-100', get title() { return msg('studio-labs-buchla-100'); }, cat: 'Play', col: 'blue', get about() { return msg('studio-labs-play-twelve-touch-plates-or-patch'); } },
   { id: 'radiophonic', get title() { return msg('studio-labs-radiophonic-workshop'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-cut-and-splice-sounds-on-three'); } },
   { id: 'chord-harp', get title() { return msg('studio-labs-chord-harp'); }, cat: 'Play', col: 'amber', get about() { return msg('studio-labs-hold-a-chord-and-sweep-across'); } },
-  { id: 'graphical', get title() { return msg('studio-labs-graphical-sound'); }, cat: 'Play', col: 'violet', get about() { return msg('studio-labs-draw-a-score-play-a-bank'); } },
   { id: 'videotape', get title() { return msg('studio-labs-videotape-lab'); }, cat: 'LABS', col: 'violet', get about() { return msg('studio-labs-play-a-scene-through-two-heads'); } },
   { id: 'table', cat: 'LABS', col: 'red', get title() { return msg('tabletop-title'); }, get about() { return msg('tabletop-about'); } },
   { id: 'tape-table', get title() { return msg('studio-labs-tape-table'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-a-loop-of-tape-strung-over'); } },
@@ -33,24 +31,9 @@ const APPS = [
   { id: 'tide', cat: 'LABS', col: 'blue', get title() { return msg('tide-title'); }, get about() { return msg('tide-about'); } },
   { id: 'purl', cat: 'LABS', col: 'amber', get title() { return msg('purl-title'); }, get about() { return msg('purl-about'); } },
   { id: 'proof', cat: 'LABS', col: 'violet', get title() { return msg('proof-title'); }, get about() { return msg('proof-about'); } },
-  { id: 'ant-farm', cat: 'LABS', col: 'violet',
-    get title() { return msg('ants-title'); },
-    get about() { return msg('ants-about'); } },
-  { id: 'aquarium', cat: 'LABS', col: 'blue',
-    get title() { return msg('aquarium-title'); },
-    get about() { return msg('aquarium-about'); } },
-  { id: 'bad-translator', cat: 'LABS', col: 'amber',
-    get title() { return msg('mishear-title'); },
-    get about() { return msg('mishear-about'); } },
   { id: 'handwriting', cat: 'LABS', col: 'green',
     get title() { return msg('hand-title'); },
     get about() { return msg('hand-about'); } },
-  { id: 'fork', cat: 'LABS', col: 'blue',
-    get title() { return msg('fork-title'); },
-    get about() { return msg('fork-about'); } },
-  { id: 'moth', cat: 'LABS', col: 'violet',
-    get title() { return msg('moth-title'); },
-    get about() { return msg('moth-about'); } },
   { id: 'third-copy', cat: 'LABS', col: 'green',
     get title() { return msg('copier-title'); },
     get about() { return msg('copier-about'); } },
@@ -60,11 +43,8 @@ const APPS = [
   { id: 'weather', cat: 'LABS', col: 'blue',
     get title() { return msg('weather-title'); },
     get about() { return msg('weather-about'); } },
-  { id: 'post-office', get title() { return msg('post-office-title'); }, cat: 'LABS', col: 'red', get about() { return msg('post-office-about'); } },
   { id: 'stellate-85', get title() { return msg('studio-labs-stellate-85'); }, cat: '8-BIT', col: 'violet', get about() { return msg('studio-labs-an-8-bit-studio-of-its'); } },
   { id: 'synthbook', get title() { return msg('studio-labs-synthbook'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-22-hand-drawn-synthesizers-in-an'); } },
-  { id: 'west-distributor', get title() { return msg('studio-labs-west-distributor'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-hand-drawn-west-coast-quadraphonic-modular'); } },
-  { id: 'model-d', get title() { return msg('studio-labs-model-d-sketch'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-hand-drawn-mono-synth-of-1970'); } },
   { id: 'visuals', get title() { return msg('studio-labs-visual-lab'); }, cat: 'VISUAL', col: 'cyan', get about() { return msg('studio-labs-ten-moving-pictures-to-shape-a'); } },
   { id: 'solar', get title() { return msg('studio-labs-solar-system'); }, cat: 'Play', col: 'blue', get about() { return msg('studio-labs-four-rings-of-different-lengths-turning'); } },
   { id: 'life', get title() { return msg('studio-labs-lifelab'); }, cat: 'Play', col: 'green', get about() { return msg('studio-labs-cells-that-live-by-a-rule'); } },
@@ -272,25 +252,17 @@ function stopLabs(keep = '') {
     workshop: root.S88Workshop,
     'drone': root.S88DroneLab,
     'tape-table': root.S88TapeTable,
-    'ant-farm': root.S88AntFarm,
     unruly: ['frogs', 'tide', 'purl', 'proof'].includes(keep) ? null : root.S88Unruly, // (one page for the four)
     'stoats': root.S88Stoats,
-    'aquarium': root.S88Aquarium,
-    'bad-translator': root.S88BadTranslator,
     'handwriting': root.S88Handwriting,
-    'fork': root.S88Fork,
-    'moth': root.S88Moth,
     'table': root.S88Table,
     'fourth-hand': root.S88FourthHand,
     'third-copy': root.S88ThirdCopy,
     'advance-notice': root.S88AdvanceNotice,
     'weather': root.S88Weather,
     'controls': root.S88ControlsPanel,
-    'post-office': root.S88PostOffice,
     'life': root.S88LifeLab,
     'stellate-85': root.S88Stellate85,
-    'west-distributor': root.S88WestDistributor,
-    'model-d': root.S88ModelD,
     'synthbook': root.S88Synthbook,
     room: root.S88StudioRunner,
   };
@@ -830,24 +802,16 @@ function mountStudioStage(container, appId, host) {
   }
   else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
   else if (id === 'tape-table' || id === 'videotape') root.S88TapeTable.mount(container, Object.assign({}, host, { video: id === 'videotape', file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
-  else if (id === 'ant-farm') root.S88AntFarm.mount(container, host);
   else if (['frogs', 'tide', 'purl', 'proof'].includes(id)) root.S88Unruly.mount(container, id, host); // (ui/unruly.js)
   else if (id === 'stoats') root.S88Stoats.mount(container, host);
-  else if (id === 'aquarium') root.S88Aquarium.mount(container, host);
-  else if (id === 'bad-translator') root.S88BadTranslator.mount(container, host);
   else if (id === 'handwriting') root.S88Handwriting.mount(container, host);
-  else if (id === 'fork') root.S88Fork.mount(container, host);
-  else if (id === 'moth') root.S88Moth.mount(container, host);
   else if (id === 'table') root.S88Table.mount(container, host);
   else if (id === 'fourth-hand') root.S88FourthHand.mount(container, host);
   else if (id === 'third-copy') root.S88ThirdCopy.mount(container, host);
   else if (id === 'advance-notice') root.S88AdvanceNotice.mount(container, host);
   else if (id === 'weather') root.S88Weather.mount(container, host);
   else if (id === 'controls') root.S88ControlsPanel.mount(container);
-  else if (id === 'post-office') root.S88PostOffice.mount(container, host);
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
-  else if (id === 'west-distributor') root.S88WestDistributor.mount(container, host); // (ui/west-distributor.js)
-  else if (id === 'model-d') root.S88ModelD.mount(container, host); // (ui/model-d.js)
   else if (id === 'synthbook') root.S88Synthbook.mount(container, host); // (ui/synthbook.js)
   else if (id === 'visuals') mountVisualLab(container, host);
   else if (id === 'solar') mountSolar(container, host);

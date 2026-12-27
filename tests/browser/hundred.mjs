@@ -1,12 +1,11 @@
-// BUCHLA 100: the cabinet's panels hold what is on them, at 1440 and at 390 px; its plates answer to where they are touched and
-// can be slid along; START runs the clock and the stages light; a stage held stays; cords by hand and by keyboard; a turn
-// printed, kept as notes and kept as a loop; another patch picked.
+// The Hundred, a rack: the cabinet's panels hold what is on them, at 1440 and at 390 px; its plates answer to where they are
+// touched and can be slid along; START runs the clock and the stages light; a stage held stays; cords by hand and by keyboard;
+// another patch picked.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { chromium } from './site.mjs';
 import { room } from './room.mjs';
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errors = [];
-const page = async (width, height) => { const p = await room(b, 'lab:buchla-100', { errors, viewport: { width, height } }); p.setDefaultTimeout(15000); await p.locator('.hp-plate').first().waitFor(); await p.waitForFunction(() => !S88RackStudio.state.busy && S88RackStudio.state.rack3); return p; };
+const page = async (width, height) => { const p = await room(b, 'rack:hundred', { errors, viewport: { width, height } }); p.setDefaultTimeout(15000); await p.locator('.hp-plate').first().waitFor(); await p.waitForFunction(() => !S88RackStudio.state.busy && S88RackStudio.state.rack3); return p; };
 /** what stands over its panel's edge or on another control, and the page's own width */
 const faults = p => p.evaluate(() => { const out = [], hit = (a, c) => Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1;
   const panels = [...document.querySelectorAll('.rk-mod')].map(m => [m.dataset.rkModule, m, m.getBoundingClientRect()]);
@@ -16,7 +15,7 @@ const faults = p => p.evaluate(() => { const out = [], hit = (a, c) => Math.min(
   const c = document.querySelector('.rk-case').getBoundingClientRect(); if (c.right > innerWidth + 1) out.push('the case is wider than the page'); if (document.documentElement.scrollWidth > innerWidth) out.push('the page scrolls sideways'); return out; });
 try {
   { const p = await page(390, 844); assert.deepEqual(await faults(p), []); await p.close(); }
-  const p = await page(1440, 1250), key = () => p.evaluate(() => S88RackStudio.state.key), press = name => p.locator('.b1').getByText(name, { exact: true }).click();
+  const p = await page(1440, 1250), key = () => p.evaluate(() => S88RackStudio.state.key);
   const jack = (m, n, d) => p.evaluate(([m, n, d]) => { const j = S88RackStudio.state.rack3.modules.find(q => q.name === m).jacks.find(q => q.name === n && q.dir === d); return `[data-rk-jack="${d}|${j.node}|${j.port}"]`; }, [m, n, d]);
   const cables = () => p.evaluate(() => S88RackStudio.state.rack3.cables.map(c => c.a + ' ' + c.from.name + ' > ' + c.b + ' ' + c.to.name));
   assert.deepEqual(await faults(p), []);
@@ -38,13 +37,8 @@ try {
   await p.mouse.move(...await mid(noise)); await p.mouse.down(); await p.mouse.move(...await mid(three3), { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(200); assert((await cables()).includes('165 RANDOM NOISE > 106 MIXER IN 3'));
   await p.locator(await jack('140 CLOCK', 'ODD', 'out')).focus(); await p.keyboard.press('Enter'); await p.locator(await jack('123 SEQUENCER', 'RESET', 'in')).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(200); assert((await cables()).includes('140 CLOCK ODD > 123 SEQUENCER RESET'));
   for (let i = 0; i < 2; ++i) await p.page.getByRole('button', { name: 'Undo', exact: true }).click(); assert.equal((await cables()).length, n);
-  // a turn: printed, kept as a loop, kept as notes
-  const [file] = await Promise.all([p.waitForEvent('download'), press('Print WAV')]), data = readFileSync(await file.path()); assert.equal(data.toString('ascii', 0, 4), 'RIFF'); assert.equal(data.readUInt32LE(4) + 8, data.length);
-  let top = 0; for (let i = 44; i + 1 < data.length; i += 2) top = Math.max(top, Math.abs(data.readInt16LE(i))); assert(top > 1500 && top < 32700, 'heard, unclipped: ' + top);
-  await p.getByLabel('Loop name').fill('Tin'); await press('Keep loop'); await p.waitForFunction(() => S88LabTakes.list.length === 1); assert.equal(await p.evaluate(() => S88LabTakes.list[0].data.length), Math.round(48000 * 240 / 112));
-  await press('Keep notes'); await p.waitForFunction(() => S88.song.tracks.some(t => t.patterns.some(q => q.name === 'HUNDRED' && q.notes.length === 8)));
   // another patch
   await p.locator('.hp-plate').first().waitFor();
   await p.evaluate(async () => { await S88RackStudio.mountRack('hundred-uplink'); S88RackStudio.refresh(); }); await p.waitForFunction(() => S88RackStudio.state.rack === 'hundred-uplink'); assert.equal(await p.locator('.hp-plate').first().getAttribute('data-rk-key'), '33'); assert.deepEqual(await faults(p), []);
-  assert.deepEqual(errors, []); console.log('the Hundred: panels, plates, clock, stages, cords, prints OK');
+  assert.deepEqual(errors, []); console.log('the Hundred: panels, plates, clock, stages, cords OK');
 } catch (e) { console.log(errors); throw e; } finally { await b.close(); }

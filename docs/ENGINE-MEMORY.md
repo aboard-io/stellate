@@ -52,7 +52,6 @@ processor's time runs out long before the small ones do.
 | --- | ---: | ---: | ---: | ---: |
 | ADVANCE NOTICE | 8.3 MB | 4 | 8 | 12 |
 | CONVOLVER, by the length of its hall | 0.1 to 4.3 MB | 8 | 16 | 23 |
-| POST OFFICE | 2.5 MB | 14 | 26 | 39 |
 | GRANULAR | 1.5 MB | 24 | 46 | 67 |
 | ECHO, TAPE ECHO, PING-PONG | 1.1 MB | 31 | 59 | 87 |
 | CLOUD | 0.85 MB | 42 | 80 | 117 |

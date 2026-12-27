@@ -417,16 +417,14 @@ function build(M) {
     pron: obj({}, { open: true }), // the song's own pronunciations: a word to ARPAbet ({ read: 'R IY1 D' })
     sampleLoops: obj({}, { open: true }), importEra: int(0, 4, 0), // (62.5) library loops moved for this song (a name to [start, end]); the ERA an imported sample takes (0 none)
     // what the labs are set to, a state each (ui/os/core/lab-store.js, whose labs read their own); the engine is not sent it
-    labs: obj({ ants: obj({ seed: int(0, 65535, 7), preset: oneOf(['stores', 'short', 'tea'], 'stores') }),
-      mishear: obj({ seed: int(0, 65535, 7), how: oneOf(['turn', 'round'], 'turn'),
-        line: arr(oneOf(['pell', 'moss', 'abbott', 'fitch', 'colin'], 'pell'), 1, 5) }),
+    labs: obj({
       // (Stoats, docs/STOATS.md: the level open, the shuffle each was left at, and a game of the person's own)
       stoats: obj({ level: str(40, ''), shuffles: obj({}, { open: true }), own: str(20000, '') }),
       // (Third Copy and Advance Notice: what their commands take is in ui/os/app/copier.js and notice.js)
       copier: obj({ size: num(25, 400, 100), contrast: num(0, 100, 30), crooked: num(0, 12, 0.2), wear: num(0, 100, 25), dirt: num(0, 100, 0),
         line: num(400, 9000, 2349), jam: num(0, 100, 0), jamAt: num(0, 100, 50), seed: num(0, 65535, 7) }),
       notice: obj({ early: num(1 / 16, 4, 0.5), damage: num(0, 100, 55), water: num(0, 100, 35), tone: num(0, 100, 50), soft: num(0, 100, 40), level: num(0, 100, 50) }),
-      modelD: any(null), drone: any(null), fourth: any(null), west: any(null), videotape: any(null), filmLab: any(null), glitchLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), graphical: any(null), life: any(null) }),
+      modelD: any(null), drone: any(null), fourth: any(null), west: any(null), videotape: any(null), filmLab: any(null), glitchLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null) }),
     midiKnobs: obj({}, { open: true }), // the song's settings that are no track's and follow a MIDI controller, as a track's midiKnobs
     s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)
     fold: nul(any(null)), // what the fold-down did to a song of more tracks than there are (section 22; ui/os/doc/fold.js)
