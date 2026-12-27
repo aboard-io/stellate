@@ -230,7 +230,7 @@ void cut(vec3 e,vec3 r,vec3 n,float offset){
 void main(){
   vec3 e=local(eye), r=normalize(local(origin.xyz/origin.w)-e);
   vec3 X=vec3(1,0,0), Y=vec3(0,1,0), Z=vec3(0,0,1);
-  float side=sign(e.z), bevel=.0;
+  float side=e.z<0.?-1.:1., bevel=.0;
   vec3 p;
   if(kind==SCOPE){
     if(abs(r.z)<.001) discard;
@@ -248,6 +248,7 @@ void main(){
     p=e+first*r;
     normal=normalize(normal);
     if(kind==WHEEL||kind==LENS){
+      if(kind==LENS&&abs(r.z)<.001) discard;
       if(length(p.xy)>dim.x) discard;
       if(kind==LENS){
         float sag=setting.x*.83;

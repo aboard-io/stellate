@@ -51,7 +51,7 @@ const printed = (s, a) => s.things.find((/** @type {any} */ x) => T.kind(x.kind)
 const LONGEST = 16; // bars: as many as one pattern holds
 /** a television that a command names, and why what it reads from the tape cannot be kept @param {any} c @param {any} a */
 const tvOf = (c, a) => { const q = trackOf(c.s) < 0 ? null : read(c.s, trackOf(c.s)), t = q && a.slot != null ? T.at(q, typeof a.slot === 'string' ? T.slotFor(q, a.slot) : a.slot) : null; return t && t.kind === 'screen' ? t : null; };
-const clipNo = (/** @type {any} */ c, /** @type {any} */ a) => { const t = tvOf(c, a); if (!t) return msg('screen-why-none'); if (!(T.value(t, 'HEAD') > 0)) return msg('screen-why-straight'); if (A.tapeNow()?.state !== 'PLAY') return msg('screen-why-no-tape'); if (!/** @type {any} */ (window).S88LabStore.screen('television')) return A.labFilm.SCREEN; const n = A.labFilm.count(); return (a.to || 1) > n ? A.labFilm.SCENE : ''; };
+const clipNo = (/** @type {any} */ c, /** @type {any} */ a) => { const t = tvOf(c, a); if (!t) return msg('screen-why-none'); if (!(T.meant(T.dial(T.kind('screen'), 'HEAD'), T.value(t, 'HEAD')) > 0)) return msg('screen-why-straight'); if (A.tapeNow()?.state !== 'PLAY') return msg('screen-why-no-tape'); if (!/** @type {any} */ (window).S88LabStore.screen('television')) return A.labFilm.SCREEN; const n = A.labFilm.count(); return (a.to || 1) > n ? A.labFilm.SCENE : ''; };
 const printNo = (/** @type {any} */ c, /** @type {any} */ a) => {
   const t = trackOf(c.s, a.t); if (t < 0) return NONE();
   if (!printed(read(c.s, t), a)) return msg('tabletop-why-no-hits');
@@ -327,8 +327,10 @@ A.tabletopTape = (/** @type {any} */ s) => {
 A.tabletopRule = (/** @type {any} */ was, /** @type {any} */ is) => {
   const a = was?.tapeTable, b = is.tapeTable; if (!a || !b || a === b || a.name !== b.name || (a.things === b.things && a.way === b.way)) return null;
   const t = trackOf(is), raw = t < 0 ? null : is.tracks[t].host.state, i = raw ? raw.things.findIndex((/** @type {any} */ x) => x.kind === 'tape') : -1; if (i < 0 || was.tracks[t]?.host?.state !== raw) return null;
-  const from = loopOf(a)?.box, to = loopOf(b)?.box, x = raw.things[i]; if (!from || !to || (Math.abs(from[0] - to[0]) < 0.01 && Math.abs(from[1] - to[1]) < 0.01)) return null;
-  return [O.set(['tracks', t, 'host', 'state', 'things', i], { ...x, x: Math.round((x.x + to[0] - from[0]) * 10) / 10, y: Math.round((x.y + to[1] - from[1]) * 10) / 10 })];
+  const from = loopOf(a)?.box, to = loopOf(b)?.box, x = raw.things[i]; if (!from || !to) return null;
+  // (and what the longer tape would run into makes way)
+  const things = raw.things.map((/** @type {any} */ q) => (q === x ? { ...x, x: Math.round((x.x + to[0] - from[0]) * 10) / 10, y: Math.round((x.y + to[1] - from[1]) * 10) / 10 } : q)), next = T.state({ ...raw, things }, loop(is));
+  return JSON.stringify(next) === JSON.stringify(raw) ? null : [O.set(['tracks', t, 'host', 'state'], next)];
 };
 A.tabletop = now;
 A.tabletopTrack = (/** @type {any} */ t) => trackOf(M.song, t);

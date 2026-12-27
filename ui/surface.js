@@ -499,9 +499,11 @@ let asked = null; // what is entered: { id, name, at }
 function enter(e) {
   const said = typeof e === 'string' ? e : e.id;
   if (typeof e === 'string') e = B.get(e) || { id: e };
-  // (a whole room to begin with is the Room, with that one in it)
   // (a page of the Synth Book is a place in it)
   if (/^sound:/.test(said)) { const view = said.slice(6); if (room && shown() === 'lab:synthbook') { W.S88Rooms.go(view); return true; } return enter({ ...B.get('lab:synthbook'), id: 'lab:synthbook', view }); }
+  // (a track that sounds through the Room, or is played in it, has its face there)
+  if (said === 'room:face' && ['tabletop', 'stand'].includes(W.S88.song.tracks[g.U.t]?.host?.id)) return enter({ ...B.get('room'), id: 'room' });
+  // (a whole room to begin with is the Room, with that one in it)
   if (e.table) return enter({ ...B.get('room'), id: 'room', view: e.table });
   if (!whole && !/^room:/.test(said) && !(/^manual\./.test(said) ? chapters.has(said.slice(7)) : B.get(said))) return void once(() => enter(typeof e === 'string' ? e : { ...B.get(said), ...e }));
   if (room?.id === e.id) {

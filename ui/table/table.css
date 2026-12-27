@@ -62,7 +62,9 @@
   .tb .tt-ask { padding: 24px 12px 16px; } .tb:has(> .tb-keys.own:not([hidden])) { --under: 150px; }
 }
 /* Allow another line before any target would have to shrink. */
-.pl.tb .pl-seg button, .pl.tb button { min-width: 44px; min-height: 44px; }
+.pl.tb .pl-seg button, .pl.tb button:not(.tt-stop, .tt-span) { min-width: 44px; min-height: 44px; }
+/* (what stands on the tape's line stands at its own place, and a finger finds it 10 px round about) */
+.tb .tt-stop::after { content: ""; position: absolute; inset: -10px; } .tb .tt-span { top: 0; bottom: 0; }
 .tb .pl-seg { flex-wrap: wrap; }
 .tb .tt-lab, .tb .pl-b { max-width: 100%; }
 .tb .pl-b { white-space: normal; overflow-wrap: anywhere; }

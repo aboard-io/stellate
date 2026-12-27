@@ -18,6 +18,15 @@ module.exports = (H, assert) => {
       assert.equal(A.tabletopAstray().length, 2); await go('inTime', {}); assert.equal(A.tabletopAstray().length, 0); assert.equal(M.song.tapeTable.lock, 'BARS'); assert.equal(M.song.tapeTable.bars % 1, 0);
       doc.undo(); assert.equal(A.tabletopAstray().length, 2, 'one step');
     },
+    'tabletop: a longer tape makes way for itself, in one step'() {
+      run('use', { preset: 'tape', t: 1 }); assert(apart(now())); const was = JSON.stringify(now().things.map(t => [t.slot, t.x, t.y]));
+      for (const value of [14, 40, 2]) { C.exec('room.tape.bars', { value }); assert(apart(now()), value + ' bars'); }
+      doc.undo(); doc.undo(); doc.undo(); assert.equal(JSON.stringify(now().things.map(t => [t.slot, t.x, t.y])), was, 'one undo for each');
+    },
+    'tabletop: a television between two marks of its head says what its page says, and no number that is none is kept'() {
+      run('use', { preset: 'videotape', t: 1 }); const t = now().things.find(q => q.kind === 'screen'); run('set', { slot: t.slot, key: 'HEAD', value: 10 }); assert.equal(C.whyNot('room.clip', { slot: t.slot }), window.S88L10n.t('screen-why-straight'));
+      const s = T.acts.gesture(now(), { slot: t.slot, key: 'SIZE', list: [0, NaN] }); assert.equal(typeof s, 'string'); assert(!T.state({ ...now(), gestures: [[t.slot, 'SIZE', [0, Infinity]]] }).gestures);
+    },
     'tabletop: wheels in each other\u2019s teeth go aside together'() {
       const wheels = s => { const q = T.trains(s); return s.things.filter(t => q[t.slot]).map(t => q[t.slot].root); };
       run('use', { t: 1, preset: 'drums' }); const was = wheels(now()), s = now(), spring = s.things.find(t => t.kind === 'mainspring');

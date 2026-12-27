@@ -150,11 +150,15 @@ A.tapeMegabytes = (s = M.song) => Math.round(A.tapeSecs(s) * (M.sampleRate() || 
 // ======================================================================= the engine's tape in the song
 // A take kept (or its layers) has a media id: song.tapeTable.tape says which, as the engine does, outside undo's steps
 let off = false; // (the tape was taken off here, and the engine has yet to say so)
+let next = /** @type {{ beat: number, media: number } | null} */ (null); // (a recording that was asked for: where it will begin, should it be over before it is seen)
+const bar_ = (/** @type {number} */ beat) => (M.transport?.playing ? Math.ceil(beat / 4 - 1e-6) * 4 : beat);
 let took = -1; // (the beat at which the tape in the machine began to be recorded: seen as it is recorded, and kept with it)
 A.tapeHeard = () => { // (each status: os/app/wakes.js)
   const t = table(M.song), now = A.tapeNow(); if (now && now.state !== 'PLAY') off = false; if (off) return; if (!t || !M.onEngineOps || !now) return;
   const beat = (M.transport?.posSteps || 0) / 4; if (now.state === 'REC') { if (took < 0) { const since = (now.done || 0) * A.tapeSecs() * (M.song.bpm || 120) / 60; took = M.transport?.playing ? Math.max(0, t.lock === 'FREE' ? beat - since : Math.round((beat - since) / 4) * 4) : beat; } }
-  else if (now.state !== 'PLAY') took = -1; else if (took >= 0) { const v = Math.round(took * 1000) / 1000; took = -1; if ((t.took || 0) !== v) M.onEngineOps([{ op: 'set', path: ['tapeTable', 'took'], value: v }]); }
+  else if (now.state !== 'PLAY') { took = -1; if (now.state === 'ARMED' && next) next.beat = bar_(beat); }
+  if (now.state === 'PLAY' && next && (took >= 0 || (now.tape?.media > 0 && now.tape.media !== next.media))) { if (took < 0) took = next.beat; next = null; }
+  if (now.state === 'PLAY' && took >= 0) { const v = Math.round(took * 1000) / 1000; took = -1; if ((t.took || 0) !== v) M.onEngineOps([{ op: 'set', path: ['tapeTable', 'took'], value: v }]); }
   const has = t.tape || null, is = now.state === 'PLAY' && now.tape && now.tape.media > 0 && !(t.arm >= 0) ? now.tape : null;
   if (!is || (has && has.media === is.media)) return;
   M.onEngineOps([{ op: 'set', path: ['tapeTable', 'tape'], value: clone(is) }]);
@@ -248,12 +252,12 @@ C.defs('tapeTable', [
   { id: 'room.tape.remove', args: {}, label: 'PUT AWAY', icon: 'trash', tip: 'Take the table and its tape out of the song', writes: ['tapeTable'], when: open, whyNot: NONE, gen: () => ({}), run: () => [O.set(['tapeTable'], undefined)] },
 
   // ---- the tape
-  { id: 'room.tape.record', args: {}, label: 'RECORD', icon: 'rec', tip: 'Record a new loop from the next bar, or now when nothing plays', when: open, whyNot: NONE, on: () => ['ARMED', 'REC'].includes(A.tapeNow()?.state), writes: ['tapeTable'], gen: () => ({}), run: c => { act('RECORD'); return forget(c); } },
+  { id: 'room.tape.record', args: {}, label: 'RECORD', icon: 'rec', tip: 'Record a new loop from the next bar, or now when nothing plays', when: open, whyNot: NONE, on: () => ['ARMED', 'REC'].includes(A.tapeNow()?.state), writes: ['tapeTable'], gen: () => ({}), run: c => { next = { beat: bar_((M.transport?.posSteps || 0) / 4), media: A.tapeNow()?.tape?.media || 0 }; act('RECORD'); return forget(c); } },
   { id: 'room.tape.dub', args: {}, label: 'OVERDUB', icon: 'plus', tip: 'Record on top of what is there, until pressed again', when: () => taped(), whyNot: 'Record a loop first', on: () => !!A.tapeNow()?.dub, run: () => act('DUB') },
   { id: 'room.tape.again', args: {}, label: 'START AGAIN', icon: 'undo', tip: 'Put back the tape as it was recorded, unworn', when: () => taped(), whyNot: 'Record a loop first', run: () => act('RESTART') },
   { id: 'room.tape.erase', args: {}, label: 'ERASE', icon: 'eraser', tip: 'Erase the tape and leave it as worn as it is. Start Again brings the recording back', when: () => taped(), whyNot: 'Record a loop first', run: () => act('ERASE') },
   { id: 'room.tape.clear', args: {}, label: 'TAKE THE TAPE OFF', icon: 'trash', tip: 'The table without its tape, ready for a new loop', writes: ['tapeTable'], when: c => open(c) && (!!table(c.s).tape || taped()), whyNot: 'There is no tape on it', gen: () => ({}),
-    run: c => { off = taped(); act('CLEAR'); return table(c.s).tape ? [O.set(['tapeTable', 'tape'], undefined)] : null; } },
+    run: c => { off = taped(); next = null; took = -1; act('CLEAR'); return table(c.s).tape ? [O.set(['tapeTable', 'tape'], undefined), ...(table(c.s).took ? [O.set(['tapeTable', 'took'], 0)] : [])] : null; } },
   ...[['on', 'ON', 'studioTape', 'The table sounds, or is silent and at rest'], ['run', 'TURN', 'play', 'The tape turns, or stops as a tape does'], ['back', 'BACKWARDS', 'undo', 'Run the tape the other way. It slows, stops and comes up to speed again, and in bars it comes up on a beat. The heads come in the other order, a record head lays its sound the other way, and bark scrapes against the grain. A new take is always recorded forwards'], ['hold', 'HOLD', 'lock', 'The tape plays on, and nothing wears it: the logs and magnets rest'], ['always', 'ALWAYS TURN', 'loop', 'Turn when the song is stopped too, or only with the song']].map(([key, label, icon, tip]) => ({
     id: 'room.tape.' + key, args: { value: 'int?' }, label, icon, tip, writes: ['tapeTable'], when: open, whyNot: NONE, on: (/** @type {CommandCtx} */ c) => !!table(c.s)?.[key], gen: () => ({}),
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => [O.set(['tapeTable', key], a.value == null ? (table(c.s)[key] ? 0 : 1) : a.value ? 1 : 0)] })),
@@ -437,7 +441,7 @@ const made = async (/** @type {CommandCtx} */ c, /** @type {any} */ song, /** @t
   }
   e.free(); if (!(sent && !(media > 0)) && fill) await send();
   if (!(media > 0)) { Host.say('There is no room for the recording: it needs ' + A.tapeMegabytes() + ' MB'); return null; }
-  M.flush(); await M.call('tablePut', media, before, t.lock === 'FREE' ? 0 : secs / (15 / M.song.bpm)); if (secs > 45) Host.say('Recorded');
+  next = null; took = 0; /* (it is filmed from the song's first beat) */ M.flush(); await M.call('tablePut', media, before, t.lock === 'FREE' ? 0 : secs / (15 / M.song.bpm)); if (secs > 45) Host.say('Recorded');
   setTimeout(() => { if (A.audioGc) A.audioGc(); }, 2000); // (the engine keeps the loop as a take of its own: this one goes)
   return null;
 };

@@ -43,9 +43,9 @@ function mount(el, host) {
   stop();
   const { S88: M, S88C: C, S88App: A, S88Plain: P, S88Tabletop: T } = root, { h, icon } = P;
   const say = text => { line.textContent = text; clearTimeout(said); said = setTimeout(() => { line.textContent = ''; }, 5000); }; let said = 0;
-  let begun = '';
+  let begun = '', begunIn = null; // (the room it was begun with, and in which song)
   const run = (id, args = {}, merge) => {
-    if (id === 'room.use' && args.preset) begun = args.preset;
+    if (id === 'room.use' && args.preset) { begun = args.preset; begunIn = M.song.id; }
     if (!C.when(id, args)) { const why = C.whyNot(id, args); if (why) say(why); return false; }
     if (M.start) M.start(); const r = C.exec(id, args, merge ? { merge } : {}); soon(); return r;
   };
@@ -62,7 +62,7 @@ function mount(el, host) {
   // what the chosen thing is held by, over the picture: which way it looks, and its sockets
   // what a second finger works while the first plays (a grip with `edge`: the clavinet's mute): when it is off the picture it stands at its edge
   let pinned = null, pull = null;
-  const pinTo = (y, id) => { const b = pin.getBoundingClientRect(); run('room.set', { slot: pinned.slot, key: pinned.dial, value: Math.round(clamp((b.bottom - 22 - y) / (b.height - 57), 0, 1) * 1000) / 10 }, id); };
+  const pinTo = (y, id) => { const b = pin.getBoundingClientRect(); run('room.set', { slot: pinned.slot, key: pinned.dial, value: Math.round(clamp((b.bottom - 22 - y) / Math.max(1, b.height - 57), 0, 1) * 1000) / 10 }, id); };
   const pin = h('div', { class: 'tb-pin', role: 'slider', tabindex: '0', hidden: true, 'aria-orientation': 'vertical', 'aria-valuemin': '0', 'aria-valuemax': '100',
     onpointerdown: ev => { if (pull || ev.button) return; ev.preventDefault(); pin.setPointerCapture(ev.pointerId); pull = { by: ev.pointerId, id: 'pi' + (++drags) }; pinTo(ev.clientY, pull.id); }, onpointermove: ev => { if (pull?.by === ev.pointerId) pinTo(ev.clientY, pull.id); },
     onpointerup: ev => { if (pull?.by === ev.pointerId) pull = null; }, onpointercancel: ev => { if (pull?.by === ev.pointerId) pull = null; },
@@ -278,7 +278,7 @@ function mount(el, host) {
   const HAND = { turn: 'M20 11a8 8 0 1 0-2.300 6M20 4v7h-7', out: 'M12 12m-3.500 0a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0' };
   function paintHandles() {
     const s = table(), t = chosen(); if (!room || !s || plain) { handles.replaceChildren(); return; }
-    const make = (what, label, i) => { const e = glass(label, HAND[what], () => {}, what + i); e.classList.add('tb-' + what); e.dataset.what = what; e.dataset.i = i; e.addEventListener('pointerdown', ev => grab(ev, what, i)); return e; };
+    const make = (what, label, i) => { const e = glass(label, HAND[what], ev => { if (what === 'turn' && !ev.detail) { const q = chosen(); run('room.turn', { slot: q.slot, value: (q.turn + 15) % 360 }, 'key:turn' + q.slot); } }, what + i); if (what === 'out') e.tabIndex = -1; /* (by the keys: "Lead to" in the panel) */ e.classList.add('tb-' + what); e.dataset.what = what; e.dataset.i = i; e.addEventListener('pointerdown', ev => grab(ev, what, i)); return e; };
     const outs = t ? T.kind(t.kind).outs : []; handles.replaceChildren(...(t ? [t.kind === 'tape' ? null : make('turn', msg('tabletop-turn-hold', { name: name(t) }), 0), ...outs.map((o, i) => make('out', msg('tabletop-lead-hold', { end: o }), i))].filter(Boolean) : []));
   }
   const at = ev => { const r = canvas.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
@@ -289,7 +289,7 @@ function mount(el, host) {
   }
 
   // ------------------------------------------------------------------ what the hand has hold of, and all it shoves (ui/table/hands.js)
-  let grip = null, held = '', written = 0; const Hands = root.S88TableHands, solids = () => T.loop(M.song); Hands.load();
+  let grip = null, held = '', written = 0; const Hands = root.S88TableHands, solids = () => T.loop(M.song); let handsAsked = false; // (they are fetched when there is a room to have hold of: 4 MB)
   /** where they all are now, written down as one step of the song's undo */
   const write = () => { const p = grip.places(); if (p.things.length || p.mics.length) run('room.place', { ...p, held: !!(hand && hand.gripped) }, held); grip.song = M.song; written = performance.now(); };
   const drop = () => { if (!grip) return; const g = grip; grip = null; stand.grip(null); g.end(); };
@@ -451,7 +451,7 @@ function mount(el, host) {
     const t = chosen();
     if (!t) return;
     const k = T.kind(t.kind), a = t.turn * Math.PI / 180;
-    const r = k.gear ? T.arm(t) + (k.gear.rim.length ? 18 : 0) : Math.max(k.size[0], k.size[1]) * 0.56 + 1;
+    const r = k.gear ? T.arm(t) + (k.gear.rim.length ? 18 : 0) : Math.max(T.sizeOf(t)[0], T.sizeOf(t)[1]) * 0.56 + 1;
     for (const e of handles.children) {
       let p;
       if (e.dataset.what === 'turn') {
@@ -474,9 +474,11 @@ function mount(el, host) {
   // nothing is drawn while nothing moves: neither what the engine says, nor the view, the hand, the song nor the size of it.
   // For two seconds after the last of them it goes on, for what glides to its place
   let last = '', heard = null, told = null, stirred = 0;
+  /** whether there is a tape here, and it turns */
+  const turns = () => { const n = A.tapeNow(); return !!taped() && (n?.state === 'REC' || (n?.state === 'PLAY' && Math.abs(n.speed || 0) > 1e-3)); };
   const stirs = (n, ms) => {
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
-    const is = [v.x, v.y, v.d, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches].join(); let moves = is !== last || !!grip || tray.busy() || !!hand || stand.waits || A.playing() || A.tapeNow()?.state === 'PLAY' || A.tapeNow()?.state === 'REC'; last = is;
+    const is = [v.x, v.y, v.d, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches].join(); let moves = is !== last || !!grip || tray.busy() || !!hand || stand.waits || A.playing() || turns(); last = is;
     if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose]); if (now !== told) moves = true; told = now; heard = n; }
     if (moves) stirred = ms; return ms - stirred < 2000;
   };
@@ -500,6 +502,7 @@ function mount(el, host) {
       else if (room.state.shown) { opens = false; nearer(slot, true); }
     } else if (nearTo >= 0 && inner.length === 1 && nearAt !== sized()) nearer(nearTo, true);
     if (nearTo >= 0 && !room.state.goal && room.state.view.d > nearD * 2.6) { nearTo = -1; inner = []; soon(); } // (gone away from it by hand)
+    if (s && !handsAsked && room.state.shown) { handsAsked = true; Hands.load(); }
     shove(dt); tapeNow(ms); breaks(ms); room.still(calm.matches); stand.now(s ? n : null, secs, dt, calm.matches); pins(s); parts.frame(ms);
     if (!stirs(n, ms)) return; room.draw(secs);
     lightSteps(s); if (piano) piano.follow();
@@ -507,16 +510,19 @@ function mount(el, host) {
     holdHandles(place);
     mark(s, place);
   };
-  page = { box, room, stand, choose, get sel() { return sel; }, off() { live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked); clearTimeout(said); if (room) held_.forEach(q => q.off()); for (const [n] of down) press(n, false); P.closeMenu(); P.dragging = false; parts.off(); if (room) { settle(); tape.end(); room.end(); } }, get grip() { return grip; } };
+  page = { box, room, stand, choose, get sel() { return sel; }, off() { live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked); clearTimeout(said); clearTimeout(lingers); tray?.off(); if (room) held_.forEach(q => q.off()); for (const [n] of down) press(n, false); P.closeMenu(); P.dragging = false; parts.off(); if (room) { settle(); tape.end(); room.end(); } }, get grip() { return grip; } };
   opens = !!room && !!table(); paint(); wants = root.requestAnimationFrame(frame); void shown;
   // (an address says which table to begin with, #room/piano-prepared. A song that has the same things keeps its own; one
   // that has others, or more, gives way, or the address would show what it does not say. Undo brings that back)
   const kinds = q => q.things.map(t => t.kind).sort().join(), like = p => kinds(p) === kinds(table()) && (!p.tape || M.song.tapeTable?.name === p.tape); // (and the same tape: they stand alike, but for it)
+  // (and two that have the same things are told apart by which was begun with, or by where they stand while none has been touched)
+  const stood = q => JSON.stringify([q.things.map(t => [t.slot, t.kind, t.x, t.y, t.turn, t.set]), q.strings]), other_ = v => T.START.find(p => p.id !== v && like(p) && stood(T.state(p, solids())) === stood(table()));
   root.S88Rooms?.stand({ view: () => (table() && T.START.find(p => p.id === begun && like(p))?.id) || '', go: v => {
     const start = T.START.find(p => p.id === v), other = table();
     if (!start) return;
-    begun = v;
-    if (other && like(start)) return;
+    const same = !!other && like(start) && (!begun || begun === v || begunIn !== M.song.id) && !other_(v);
+    begun = v; begunIn = M.song.id;
+    if (same) return;
     begin_(v);
     if (other) host?.toast?.(msg('files-is-open-undo-brings-the-last', { name: start.name }));
   } });

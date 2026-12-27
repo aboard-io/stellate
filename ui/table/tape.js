@@ -115,7 +115,7 @@ function make(on) {
         act('overdub', null, 'room.tape.dub', !!n.dub), act('hold', null, 'room.tape.hold', !!t.hold), btn(old(t.run ? 'turning' : 'stopped'), 'loop', () => run('room.tape.run'), { ...tip('room.tape.run'), on: !!t.run, k: 'run' }), act('backwards', 'undo', 'room.tape.back', !!t.back), btn(old(n.later > 0 ? 'running-on' : 'run-on'), 'fwd', ahead, { ...tip('room.tape.later'), menu: true, on: n.later > 0, k: 'later' }), act('start-again', 'undo', 'room.tape.again'), btn(msg('app-more'), 'more', more, { menu: true, k: 'more' })),
       time_(),
       set(old('loop'), lab(old('records'), pickOne(old('what-it-records'), 'from', from(t.from), () => [-1, ...tracks.keys(), -2].map(v => ({ label: from(v), on: t.from === v, go: () => run('room.tape.from', { value: v }) })), { tip: C.tipOf('room.tape.from') })), btn(msg('tabletop-tape-lay'), 'down', e => P.menu(e, A.tapeTables.map(q => ({ label: q.name, on: t.name === q.id, go: () => { run('room.tape.use', { value: q.id }); room?.all(true); say(q.about); } })), { label: msg('tabletop-tape-lay') }), { menu: true, k: 'lay' }), btn(old('more-tape'), 'plus', longer, { ...tip('room.tape.more', { value: 10 }), menu: true, k: 'more-tape' }),
-        free || !t.tape ? dial('room.tape.speed', {}, 'speed', { min: 4.75, max: 38.1, look: 'speed', format: v => w('cm-a-second', { value: Math.round(v * 10) / 10 }) }) : null, dial('room.tape.cut', {}, 'splice', { look: 'time', icon: 'sides' })),
+        free || !t.tape ? dial('room.tape.speed', {}, 'speed', { min: 2, max: 80, look: 'speed', format: v => w('cm-a-second', { value: Math.round(v * 10) / 10 }) }) : null, dial('room.tape.cut', {}, 'splice', { look: 'time', icon: 'sides' })),
       set(w('sound'), dial('room.tape.level', {}, 'level', { size: 'big' }), dial('room.tape.hiss', {}, 'hiss', { look: 'grit', hue: 'grit', icon: 'dots' }), records && dial('room.tape.feed', {}, 'feedback'), records && dial('room.tape.keep', {}, 'keep', { icon: 'copies', hue: 'move' }), ...buses.map((b, slot) => K && C.when('room.tape.send', { slot }) ? send(b, slot) : null)),
       t.things.some(Path.free) ? floor() : null,
       set(w('on-it'), ...others.concat(many ? [] : posts).map(id => btn(called(id), null, () => choose(id), { k: 'part' + id })), many ? btn(old('posts-count', { count: posts.length }), 'down', e => P.menu(e, posts.map(id => ({ label: called(id), go: () => choose(id) })), { label: old('posts') }), { menu: true, k: 'posts' }) : null, btn(msg('app-add'), 'plus', e => P.menu(e, shelf(), { label: w('by-the-tape') }), { menu: true, k: 'add-part' }))];
@@ -157,12 +157,13 @@ function make(on) {
     const e = wide / 80, a = screen(p, best - e), b = screen(p, best + e), x = b[0] - a[0], y = b[1] - a[1], l2 = x * x + y * y; return l2 > 0.01 ? best + e * (2 * clamp(((xy[0] - a[0]) * x + (xy[1] - a[1]) * y) / l2, 0, 1) - 1) : best; };
   /** the tape under a finger, if it is near enough to take hold of */
   const onTape = (xy, px) => { const p = path(), n = Math.min(6000, Math.ceil(p.length / 2)); let best = null, d = px; for (let i = 0; i < n; ++i) { const [x, y, z] = screen(p, i / n); if (z < 0.5 || room.state.unit / z < 1.5) continue; const l = Math.hypot(x - xy[0], y - xy[1]) - 2.5 * room.state.unit / z; if (l < d) { d = l; best = i / n; } } return best == null ? null : { s: best, path: p }; };
+  let waiting = /** @type {any} */ (null); // (the last hand that was laid on the tape)
   const hold = (q, cm) => { q.held = true; canvas.style.cursor = 'grabbing'; run('room.tape.pull', { cm, hold: true }); };
   /** what a finger has hold of: a part, the ring round the log that is chosen, or the tape. null: nothing of the tape's */
   const begin = (xy, touch, got) => {
     const t = tape(); if (!t || !room) return null; const o = taped(), f = room.floor(xy[0], xy[1]), log = sel()[0] === 't' ? item(sel()) : null;
     if (isLog(log) && f && (!got || got.id === at(sel()))) { const x = log.x + o.x, y = log.y + o.y, d = Math.hypot(f[0] - x, f[1] - y), r = Path.radius(log); if (d > r + 0.1 && d < r + (touch ? 5 : 3.4) && !(got && got.d < 0)) return { what: 'turn', pick: sel(), k: no(sel()), a: Math.atan2(f[1] - y, f[0] - x), turn: log.turn || 0 }; }
-    if (!got) { const by = now().state === 'PLAY' && onTape(xy, touch ? 16 : 8); if (!by) return null; const q = { what: 'pull', pick: 'g' + o.slot, s: by.s, path: by.path }; q.wait = setTimeout(() => hold(q, 0), 160); return q; }
+    if (!got) { const by = now().state === 'PLAY' && onTape(xy, touch ? 16 : 8); if (!by) return null; const q = { what: 'pull', pick: 'g' + o.slot, s: by.s, path: by.path }; waiting = q; q.wait = setTimeout(() => hold(q, 0), 160); return q; }
     if (!mine(got.id)) return null;
     const pick = got.all.length > 1 && got.all.includes(at(sel())) ? sel() : named(got.id), x = item(pick), k = no(pick), q = { pick, k, group: got.all.length > 1 ? got.all : null }; // (what is chosen can be moved, however near the others are)
     if (pick[0] === 'h' || PLACED.includes(x.kind)) { const p = path(), c = Path.point(p, x.at), mid = room.floor(xy[0], xy[1], c.z), air = p.parts.some(r => r.z0 !== Path.MID || r.z1 !== Path.MID), up = air && room.at([c.x, c.z, c.y]); return { ...q, what: 'along', up: c.z, air: up && [up[0] - xy[0], up[1] - xy[1]], dx: mid ? c.x - mid[0] : 0, dy: mid ? c.y - mid[1] : 0 }; }
@@ -207,7 +208,7 @@ function make(on) {
   let told = 0;
   /** each frame: the arrows go with what is chosen, and what the tape is doing is said four times a second */
   const frame = ms => { lifts(); if (ms - told > 250 && facts.isConnected && tape()) { told = ms; const s = says_(); if (facts.textContent !== s) facts.textContent = s; } };
-  return { ids, at, named, mine, called, sets, shelf, begin, move, end, key, frame, stamp: () => { const n = now(); return [n.state, !!n.dub, n.later > 0, !!n.dry].join(); }, off() { seen?.disconnect(); lift.remove(); } };
+  return { ids, at, named, mine, called, sets, shelf, begin, move, end, key, frame, stamp: () => { const n = now(); return [n.state, !!n.dub, n.later > 0, !!n.dry].join(); }, off() { if (waiting) clearTimeout(waiting.wait); seen?.disconnect(); lift.remove(); } };
 }
 root.S88TableTape = { make };
 })(window);

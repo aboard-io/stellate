@@ -74,7 +74,7 @@ for (const k of ['stoats', 'handwriting', 'third-copy', 'advance-notice', 'unrul
 const LABS = /** @type {Record<string, string[]>} */ ({ 'fourth-hand': ['fourth'], 'stellate-85': ['eightyfive'],
   motion: ['yard'], frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], radiophonic: ['benches'], 'chord-harp': ['benches'] });
 const FACES = /** @type {Record<string, string>} */ ({ fourth: 'fourth', s85: 'eightyfive', drone: 'drone', frame: 'studio' });
-const VIDEO = ['visuals', 'table'];
+const VIDEO = ['visuals']; // (a television of the Room asks for it when there is one: ui/videotape.js)
 
 /** @param {string} id @returns {string[]} */
 const of = id => {
