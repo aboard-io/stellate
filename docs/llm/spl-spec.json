@@ -9197,12 +9197,26 @@
       "track",
       "fresh"
     ],
+    "stand.hear": [
+      "slot",
+      "on"
+    ],
+    "stand.knob": [
+      "slot",
+      "key"
+    ],
     "stand.leave": [
       "track"
     ],
     "stand.put": [
       "track",
       "kind",
+      "x",
+      "y",
+      "turn"
+    ],
+    "stand.speaker": [
+      "slot",
       "x",
       "y",
       "turn"

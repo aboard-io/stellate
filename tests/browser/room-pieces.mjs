@@ -43,7 +43,7 @@ try {
       const question = page.locator('dialog.pl-ask');
       assert.match(await question.innerText(), /Replace.*One wheel.*Duet in stone/i);
       if (!yes) await shot('replace');
-      await question.locator(yes ? '.pl-go' : 'button:not(.pl-go)').click();
+      await question.locator(yes ? '.pl-go' : 'button:not(.pl-go):not([data-k=feedback])').click();
       await question.waitFor({ state: 'detached' });
     };
     await ask(false);
