@@ -59,6 +59,19 @@ console.log('ok   the index of the scripts that wait is up to date');
   p = page(A, {}); await p.L.joins(A); await assert.rejects(p.L.joins(B), newer, 'a room of another release does not open');
   console.log('ok   a page runs nothing of another release, and a file that is only edited runs');
 }
+{ // what the page's scripts ask for by name is in a script that the page has (a list of files that lost one in a merge says nothing: `S88Automation?.` is only undefined)
+  const UI = new URL('../ui/', import.meta.url), makes = new Map(), has = new Set(p.files.map(f => f.file));
+  // (in its lists, or in a script that brings it by its name when it is wanted)
+  const names = [fs.readFileSync(new URL('index.html', UI), 'utf8'), ...p.files.map(f => fs.readFileSync(new URL(f.file, UI), 'utf8').replace(/\/\/.*$/gm, ''))].join('\n');
+  for (const file of fs.readdirSync(UI, { recursive: true }).map(String).filter(f => /^(?!lib\/)[^.]*[^/]*\.js$/.test(f)))
+    for (const [, name] of fs.readFileSync(new URL(file, UI), 'utf8').matchAll(/\b(?:window|root|W|self)\.(S88\w+) = /g)) makes.set(name, [...makes.get(name) || [], file]);
+  const lost = new Map();
+  for (const f of start) for (const [, name] of fs.readFileSync(new URL(f.file, UI), 'utf8').matchAll(/= (?:window|root|W)\.(S88\w+)\b(?!\s*=|\?|\s*[&|]{2})/g)) {
+    const from = makes.get(name); if (from && !from.some(x => has.has(x) || new RegExp('[\'"/`]' + x.replace('.', '\\.') + '[?\'"`]').test(names))) lost.set(name, from.join(' or ') + ', for ' + f.file);
+  }
+  assert.deepEqual([...lost].map(l => l.join(': ')), [], 'the page asks for these and does not load them');
+  console.log('ok   what the page asks for by name is in a script that it has');
+}
 assert.ok(start.length <= MOST.files && bytes <= MOST.bytes, `${start.length} scripts of ${bytes} bytes start with the page, more than ${MOST.files} of ${MOST.bytes}: node tools/later.mjs --report`);
 console.log(`ok   ${start.length} scripts, ${Math.round(bytes / 1024)} KB, start with the page, and ${p.files.length - start.length} wait`);
 process.exit(0);
