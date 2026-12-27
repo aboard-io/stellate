@@ -123,7 +123,7 @@ const LETTERS = 'FCGDAEB';
 const fifth = at => LETTERS[((at % 7) + 7) % 7] + (at < 0 ? 'b' : '#').repeat(Math.abs(Math.floor(at / 7)));
 /** The names of the twelve roots, those outside of the key as they are written. A major key lowers its second, third, sixth
  * and seventh and raises its fourth. A minor key lowers only its second. leading: the root of a diminished chord leads up,
- * so it is always raised. @param {Song} song @param {boolean} minor @param {boolean} [leading] */
+ * so it is always raised. @param {KeyScale} song @param {boolean} minor @param {boolean} [leading] */
 function rootsOf(song, minor, leading) {
   const names = H.rootNames(song).slice(), first = H.fifths(song).pairs[0].signature;
   const raised = leading ? 5 : minor ? 4 : 1;
