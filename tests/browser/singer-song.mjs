@@ -23,7 +23,7 @@ try {
     S88C.exec('track.select', { t });
     S88C.exec('voice.engine', { value: 6 });
     const op = S88.song.tracks[t].patch.ops.find(o => o.type === 'VOICE'), words = S88.song.tracks[t].patterns.flatMap(p => p.notes).filter(n => n.w && n.w !== '-').length;
-    return { t, words, engine: op.engine, phrasing: op.phrasing, as: op.phraseAs };
+    return { t, words, engine: op.engine, phrasing: op.phrasing ?? 80 /* (what a song that leaves it out has: ui/os/doc/schema.js, Model.cpp) */, as: op.phraseAs };
   });
   assert.ok(hers, 'the song has a part with words');
   assert.ok(hers.words > 10, hers.words + ' words');

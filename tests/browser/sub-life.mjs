@@ -28,7 +28,7 @@ try {
   // a phone: every control inside the page
   ({p, k} = await open({width: 390, height: 844})); await pick('Rule', 'Conway'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await p.close();
   // from Life Lab, as a pattern of its own
-  const lab = await room(b, 'lab:life', {errors, viewport: {width: 1280, height: 900}}); await lab.getByRole('radio', {name: 'ANTS', exact: true}).click(); await lab.getByRole('radio', {name: 'SPIRAL'}).click(); await lab.getByText('KEEP AS SUB').click(); await lab.waitForTimeout(500);
+  const lab = await room(b, 'lab:life', {errors, viewport: {width: 1280, height: 900}}); await lab.getByRole('radio', {name: 'Ants', exact: true}).click(); await lab.getByRole('radio', {name: 'Spiral'}).click(); await lab.getByText('Keep as sub').click(); await lab.waitForTimeout(500);
   assert.equal(await lab.evaluate(() => S88.song.tracks.flatMap(t => t.patterns).filter(q => q.name === 'SPIRAL' && q.subs[0].type === 'LIFE' && /^TUR/.test(q.subs[0].life.rule)).length), 1);
   assert.deepEqual(errors, []); console.log('sub-life: ok');
 } finally { await b.close(); }

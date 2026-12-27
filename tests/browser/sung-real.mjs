@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
-const place = (p, i) => p.evaluate(i => { const A = window.S88App, c = window.S88C.ctx(), t = window.S88.song.tracks.findIndex(q => q.mode === 4), x = window.S88.song.tracks[t].clips[0], n = x.sung.notes[i], q = A.sung.spans(x, A.sung.geo(c, x), n)[0], cv = document.querySelector('.room .sung .neg'), r = cv.getBoundingClientRect(), s0 = Math.floor(x.at / 16) * 16, end = Math.ceil((A.sung.geo(c, x).end - 1e-6) / 16) * 16, k = r.width / (end - s0), keys = [...document.querySelectorAll('.room .sung .nekey')], N = window.S88Sung, p0 = N.pitch(n), row = keys.find(e => e.getAttribute('aria-label') === window.S88MusicLabels.noteName(Math.round(p0))).getBoundingClientRect(); return { x0: r.left + (q[0] - s0) * k, x1: r.left + (q[1] - s0) * k, x: r.left + ((q[0] + q[1]) / 2 - s0) * k, y: row.top + row.height / 2 - (p0 - Math.round(p0)) * row.height, h: row.height, step: k }; }, i);
-const show = async (p, i) => { const q = await place(p, i); await p.evaluate(q => { const e = document.querySelector('.room .sung'), r = e.getBoundingClientRect(); e.scrollLeft += q.x - (r.left + r.width / 2); e.scrollTop += q.y - (r.top + r.height / 2); }, q); await p.waitForTimeout(80); return place(p, i); };
+const place = (p, i) => p.evaluate(i => { const A = window.S88App, c = window.S88C.ctx(), t = window.S88.song.tracks.findIndex(q => q.mode === 4), x = window.S88.song.tracks[t].clips[0], n = x.sung.notes[i], q = A.sung.spans(x, A.sung.geo(c, x), n)[0], cv = document.querySelector('.draw .sung .neg'), r = cv.getBoundingClientRect(), s0 = Math.floor(x.at / 16) * 16, end = Math.ceil((A.sung.geo(c, x).end - 1e-6) / 16) * 16, k = r.width / (end - s0), keys = [...document.querySelectorAll('.draw .sung .nekey')], N = window.S88Sung, p0 = N.pitch(n), row = keys.find(e => e.getAttribute('aria-label') === window.S88MusicLabels.noteName(Math.round(p0))).getBoundingClientRect(); return { x0: r.left + (q[0] - s0) * k, x1: r.left + (q[1] - s0) * k, x: r.left + ((q[0] + q[1]) / 2 - s0) * k, y: row.top + row.height / 2 - (p0 - Math.round(p0)) * row.height, h: row.height, step: k }; }, i);
+const show = async (p, i) => { const q = await place(p, i); await p.evaluate(q => { const e = document.querySelector('.draw .sung'), r = e.getBoundingClientRect(); e.scrollLeft += q.x - (r.left + r.width / 2); e.scrollTop += q.y - (r.top + r.height / 2); }, q); await p.waitForTimeout(80); return place(p, i); };
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const p = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errors = [];
@@ -32,8 +32,8 @@ try {
   });
   assert(count > 5, 'notes found: ' + count);
   await p.waitForTimeout(400);
-  await p.evaluate(() => { const t = window.S88Surface.page.g.U.t; window.S88Surface.page.g.settle(`t${t}.c0`); });
-  await p.locator('.room .sung .neg').waitFor();
+  await p.evaluate(() => { const t = window.S88Surface.page.g.U.t; window.S88Surface.visit(`t${t}.c0`); });
+  await p.locator('.draw .sung .neg').waitFor();
   await p.waitForTimeout(800);
   // the longest of the first notes, moved up a little by a hand
   const i = await p.evaluate(() => {
