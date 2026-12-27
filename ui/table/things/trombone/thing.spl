@@ -1,0 +1,74 @@
+# A trombone over a tank of water, with a hammer beside it. Its sound is in the engine
+# (src/stellate88/Brass.cpp, Deeds.h, src/stellate88/table/Trombone.h).
+# @title Trombone
+# @about A trombone that hangs bell down over a tank. Play it, pull its slide, drown it, drill it, hit it.
+thing trombone v1
+  knob BREATH = 60
+  knob LIPS = 50
+  knob SLIDE = 0
+  knob MUTE = 0
+  knob PARTS = 0
+  knob WATER = 0
+  knob HAMMER = 0
+  knob SWING = 60
+  knob LOUD = 50
+  native trombone
+  stands 86 38 178
+  weighs 220000
+  solid box 7.5 0 0 67 36 142
+  solid box 23.9 0 141 2.4 36.4 2.4
+  solid box -9.5 -7 141 7.4 15.4 36
+  solid box -11.5 0 141 12.8 3 29
+  solid box -16 0 140.8 9.4 9.4 21.2
+  solid box 0 0 141 17.6 3 36
+  solid box -4.6 -2.2 158 5.2 4.8 5.2
+  solid box 23.4 0 141 4.8 6.8 9.4
+  solid box 38.8 13 141 8.8 6 13.6
+  solid cylinder 41.6 13 0 1 146
+  price 2.6
+  takes hole "Hole" 2 12 "mm" "Drilled through the wall of the tube. What is low gets out there."
+  takes dent "Dent" 5 95 "%" "How much of the tube is pressed shut."
+  takes marble "Marbles" 1 40 "" "Glass, and nearly as wide as the tube."
+  takes rag "Rag" 1 30 "cm" "Stuffed up the tube, so far."
+  control BREATH "Breath" linear 0 100 "%" "How hard it is blown."
+  control LIPS "Lips" linear 0 100 "%" "How tight the lips are. At the ends the note falls to its neighbour."
+  control SLIDE "Slide" linear 0 6.02 "semitones" "In, the player moves it. Pulled out, it stays where your hand has it."
+  control MUTE "Mute" choice 0 4 "" "What stands in the bell."
+  mark MUTE 0 "Open"
+  mark MUTE 25 "Straight"
+  mark MUTE 50 "Cup"
+  mark MUTE 75 "Harmon"
+  mark MUTE 100 "Plunger"
+  control PARTS "Parts" choice 0 3 "" "How much of it is there. What is left is still a horn."
+  mark PARTS 0 "Whole"
+  mark PARTS 33.3 "No bell"
+  mark PARTS 66.7 "No slide"
+  mark PARTS 100 "Mouthpiece"
+  control WATER "Water" linear -10 24 "cm" "How high it stands over the rim of the bell. Blow hard to push it out."
+  control HAMMER "Hammer" choice 0 5 "" "How often it hits the bell."
+  mark HAMMER 0 "Never"
+  mark HAMMER 20 "1 bar"
+  mark HAMMER 40 "1/2"
+  mark HAMMER 60 "1/4"
+  mark HAMMER 80 "Off beats"
+  mark HAMMER 100 "1/8"
+  control SWING "Swing" linear 0 100 "%" "How hard the hammer comes down."
+  control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the trombone is on the table."
+  main WATER
+  preset "A trombone" BREATH 60 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 0 HAMMER 0
+  preset "Under water" BREATH 66 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 60 HAMMER 0
+  preset "Played while it is hit" BREATH 66 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 0 HAMMER 80 SWING 75
+  preset "Hit while it drowns" BREATH 78 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 72 HAMMER 60 SWING 85
+  preset "Only the mouthpiece" BREATH 66 LIPS 50 SLIDE 0 MUTE 0 PARTS 100 WATER 0 HAMMER 0
+  group "The player" BREATH LIPS SLIDE
+  group "The horn" MUTE PARTS LOUD
+  group "What happens to it" WATER HAMMER SWING
+  in "What the player sings into it"
+  out "The trombone"
+  handle WATER up
+  handle SLIDE across
+  when knocked "It jumps against the lips, and the note with it."
+  when blown "Nothing. The player has more breath than any fan."
+  when wet "Nothing. The bell looks down, and it runs off."
+  when tied "What comes in is sung into the mouthpiece, over the breath."
+  when alone "Silent. The water comes up inside it, slowly."

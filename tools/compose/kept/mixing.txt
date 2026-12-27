@@ -1,6 +1,6 @@
 rough: A rough mix: the bass and the pad down, the lead forward, keys and texture apart, the drums as one; then the pad was too quiet
   desk  done  motions 13, travel 6.6, scrolls 1, views 1, menus 2, letters 0, refused 0, nothing 0, no way 0, offered 2 (of 9 steps)
-  phone done  motions 18, travel 4.4, scrolls 1, views 5, menus 2, letters 0, refused 0, nothing 0, no way 0, offered 5 (of 9 steps)
+  phone done  motions 18, travel 4.2, scrolls 1, views 5, menus 2, letters 0, refused 0, nothing 0, no way 0, offered 5 (of 9 steps)
 duck: The bass makes room for the kick; too much, so less; then the pad does too
   desk  done  motions 5, travel 1, scrolls 0, views 1, menus 2, letters 4, refused 0, nothing 0, no way 0, offered 3 (of 4 steps)
   phone done  motions 8, travel 1.6, scrolls 0, views 3, menus 2, letters 4, refused 0, nothing 0, no way 0, offered 3 (of 4 steps)

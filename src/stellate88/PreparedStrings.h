@@ -16,6 +16,7 @@
 // A partial above the last one kept (12 kHz) still gives way under a force: as one spring more.
 #pragma once
 #include "Piano.h"
+#include "PreparedRuin.h"
 #include <cstdint>
 #include <vector>
 
@@ -25,7 +26,7 @@ namespace prepared {
 constexpr int LOW = 21, KEYS = 88;             // A0 to C8
 constexpr int MOST_PARTIALS = 96, STRINGS = 3;
 constexpr int MOST_OBJECTS = 12;               // that lie on it at once
-enum What { BOLT, SCREW, ERASER, FELT, COIN, PAPER, CHAIN, BALL, WHATS, FINGER = WHATS };
+enum What { BOLT, SCREW, ERASER, FELT, COIN, PAPER, CHAIN, BALL, WHATS, FINGER = WHATS, WIRE }; // (WIRE: the loose end of a string that snapped)
 
 // an object on the strings: which, over which key (59.7 is a little left of 60's middle), and how far along from the keys, 0..1
 struct Laid {
@@ -66,12 +67,14 @@ public:
     bool blow(int key) const { return key >= LOW && key < LOW + KEYS && k[key - LOW].blow; } // changes with every blow of its hammer
     float lifted(int key) const;               // its damper: 0 on the strings, 1 clear of them
     float height(int object) const;            // cm an object stands over where it rests
+    Ruin ruin;                                 // what is wrong with it: PreparedRuin.h
     size_t bytes() const { return mem.size() * sizeof(float) + sizeof *this; }
     int sounding() const { return awake; }
 
 private:
+    friend class Ruin;
     static constexpr int GROUPS = STRINGS + 2; // the strings, and the two ways they swing sideways
-    static constexpr int MOST_PORTS = 6, PARTS = 64, HAMMERS = 24, PLUCKS = 48, FINGERS = 4, FAR = 24;
+    static constexpr int MOST_PORTS = 6, PARTS = 64 + Ruin::WIRES, HAMMERS = 24, PLUCKS = 48, FINGERS = 4, FAR = 24;
     static constexpr int CASE = piano::OPEN_CASE, BODY = piano::OPEN_BODY, BOARD = piano::OPEN_BOARD;
 
     struct String {                            // a key

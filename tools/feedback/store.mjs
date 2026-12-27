@@ -118,14 +118,20 @@ const commitOf = root => new Promise(done => {
   execFile('git', ['-C', root, 'rev-parse', '--short=10', 'HEAD'], { timeout: 2000 }, (error, out) => done(error ? '' : out.trim()));
 });
 
+/** the address a request asks for, or null when it is none. "//?song" is "/?song": with two strokes it would name another server
+ * @param {{ url?: string }} q */
+export function address(q) {
+  try { return new URL((q.url || '/').replace(/^\/+/, '/'), 'http://x'); } catch { return null; }
+}
+
 /** what a server does with a request for /feedback. True when it was one, and has been answered
  * @param {{ root?: string, dir?: string }} [o] root: the folder that is served */
 export function keeper({ root = '', dir } = {}) {
   const store = open(dir);
   let release;
   return async function feedback(q, r) {
-    const url = new URL(q.url, 'http://x');
-    if (url.pathname !== '/feedback') { r.setHeader('X-Stellate-Feedback', 'kept'); return false; } // (so the page knows whom to ask: ui/feedback-keep.js)
+    const url = address(q);
+    if (url?.pathname !== '/feedback') { r.setHeader('X-Stellate-Feedback', 'kept'); return false; } // (so the page knows whom to ask: ui/feedback-keep.js)
     const say = (code, value) => {
       const text = typeof value === 'string' ? value : JSON.stringify(value);
       r.writeHead(code, { ...HEAD, 'Content-Type': (typeof value === 'string' ? 'text/plain' : 'application/json') + '; charset=utf-8' });

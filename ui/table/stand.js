@@ -7,6 +7,8 @@
 //                 P.in({ x, y, z, turn, tip, roll }, () => ...) inside a frame, P.light(x, y, z, r, colour, strength)
 //                 how: up to three numbers that say how it sounds, never made up (ui/tape-materials.js says what they do)
 //   steep         from how high it is best seen, if not as all the others are: an angle
+//   grips(t)      what a hand can take hold of on it, for ui/table/grip-hand.js (which says what a grip is)
+//   front         it has a front, and is first seen from there on a narrow screen too
 //   sits          one sits before it: all of a table is first seen from there
 //   lift(t)       how far off the floor it hangs, if it does
 //   loose(P, b)   one of its bodies that has got away, at its own middle: b.r, b.rolled. A steel ball if it does not say
@@ -21,6 +23,7 @@
 //   t.rim, for what is a gear: { at (how far its rim has gone, in steps), sign (1 or -1, which way round), steps, r (cm), arm, teeth (the
 //   angle its teeth stand at when `at` is 0), pace, jam }; t.pins [[step, height]]; t.dice(n) the engine's own chance, 0..1
 //   t.lies [[what, over which key, how far along]] what is laid on it; t.more(i) the engine's other numbers of it, 0..255 (its more());
+//   t.roll the paper in a piano (T.holes gives its holes); t.stroke(secs) where a machine's arm is, 1 up and 0 as it lands
 //   t.keep an object of its own for what goes smoothly between them, and t.dt the seconds since it was last drawn
 //   t.secs, t.still (less movement asked for), t.chosen, t.px how many pixels a centimetre has, about, t.eye the place it is seen from, as its own [x, y, z]
 // This file also makes the strings, the cloth and the two microphones, and is what the room's picture asks (room.guests,
@@ -76,6 +79,8 @@ function plate(out, inner, y0, y1, n = 96) {
   return m;
 }
 const TEETH = 4; // to a step: every gear on the table has them as close, so any two go together
+/** what a machine stands on: a foot, a spindle for its gear with a pulley for a belt at `belt`, and from there a post, r thick, up to `top` */
+const tower = (r, top, belt = 13) => lathe([[0.001, 0.05], [3.4, 0], [3.4, 0.7], [2.6, 1.3], [1.2, 2], [0.8, 3], [0.8, belt - 1.7], [1.75, belt - 1.5], [1.5, belt - 1.2], [1.5, belt + 1.2], [1.75, belt + 1.5], [r, belt + 2.2], [r, top - 0.3], [r * 0.8, top], [0.001, top]], 32);
 /** a toothed wheel of so many steps, r its middle line: a rim with teeth, spokes, a hub */
 function gear(steps, r, y0, y1, spokes = 5) {
   const n = steps * TEETH, deep = 0.27, tooth = a => { const f = ((a / TAU * n) % 1 + 1) % 1, d = Math.min(f, 1 - f); return r + deep * (d < 0.15 ? 1 : d > 0.36 ? -1 : 1 - (d - 0.15) / 0.105); };
@@ -83,7 +88,7 @@ function gear(steps, r, y0, y1, spokes = 5) {
   if (r > 4.4) { list.push([lathe([[0.7, y0], [1.7, y0], [1.7, y1 + 0.15], [0.7, y1 + 0.15]], 32)]); for (let i = 0; i < spokes; ++i) list.push([box(r - 2.4, (y1 - y0) * 0.8, 0.9, 0.08), mul(turn((i + 0.5) / spokes * TAU), at((r - 2.4) / 2 + 1.3, (y0 + y1) / 2, 0))]); }
   return join(...list);
 }
-const K = { plate, gear, TEETH, TAU, lathe, box, tube, sheet, join, at, turn, tip, roll, size, mul };
+const K = { plate, tower, gear, TEETH, TAU, lathe, box, tube, sheet, join, at, turn, tip, roll, size, mul };
 const MATERIAL = { steel: 1, dark: 3, lamp: 6, flat: 8, marble: 9, ...root.S88TapeMaterials.NUMBER };
 // a few colours, so that all of it is one room's furniture. Orange is not among them: it means sound
 const COLOUR = { white: [1, 1, 1], cream: [0.78, 0.71, 0.56], teal: [0.022, 0.145, 0.15], red: [0.30, 0.022, 0.014], green: [0.07, 0.19, 0.12], blue: [0.07, 0.13, 0.26], black: [0.03, 0.03, 0.034], grey: [0.21, 0.22, 0.23],
@@ -95,6 +100,7 @@ const PLAIN = { shapes: k => ({ body: k.lathe([[0.001, 0], [5, 0], [5, 8], [4.6,
 function make(room, T) {
   const made = {}, cords = new Map(), eases = {}, round = lathe(Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; }), 32);
   let waits = false, kept = null, state = null, grip = null, pinned = '', list_ = [], now = null, seen = -1, heard = null, secs = 0, still = false, draft = null, chosenString = -1;
+  const FLOWN = { kind: 'thrown', one: 0, id: -1 }, Throw = root.S88TableThrow;
   const CORDS = { kind: 'cords', one: 0 }, LOOSE = { kind: 'loose', one: 0 };
   const lookOf = kind => LOOKS[kind] || PLAIN;
   const meshes = kind => made[kind] || (made[kind] = Object.fromEntries(Object.entries(lookOf(kind).shapes(K)).map(([n, s]) => [n, room.mesh(s)])));
@@ -201,11 +207,17 @@ function make(room, T) {
   /** the engine's own chance (World::dice): what is worn is drawn as worn */
   const dice = (slot, n) => { let x = (Math.imul(state.seed, 7919) + Math.imul(slot, 104729) + n) >>> 0; x ^= x >>> 16; x = Math.imul(x, 0x7feb352d); x ^= x >>> 15; x = Math.imul(x, 0x846ca68b); x ^= x >>> 16; return ((x >>> 8) & 0xffffff) / 16777216; };
   const given = (t, dt) => {
-    const e = ease(t.slot, dt), k = kindOf(t), n = told(t.slot) || []; const again = e.drawn === secs; e.drawn = secs;
-    return { v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: n.slice(3), eased: i => e.v[i + 3] || 0,
+    const e = ease(t.slot, dt), k = kindOf(t), n = told(t.slot) || [], as = !n.length && t.worn && t.worn.length ? T.asWorn(t) : null; const again = e.drawn === secs; e.drawn = secs;
+    return { v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: as ? as.told : n.slice(3), eased: i => e.v[i + 3] || 0,
       goes(i, j) { const rate = e.v[j + 3] || 0, key = i + '.' + j; let p = e.phase[key] || 0; if (e.stamp !== secs || !e.stamps?.[key]) { p += rate * dt; if (n.length && heard !== e.heard?.[key]) { let d = n[i + 3] - p; d -= Math.round(d); if (Math.abs(rate) < 6) p += d * 0.35; (e.heard ||= {})[key] = heard; } p -= Math.floor(p); e.phase[key] = p; (e.stamps ||= {})[key] = 1; e.stamp = secs; } return p; },
+      /** a machine's stroke (machine::Works): 1 with its arm up, 0 as it lands; it takes `falls` seconds to come down */
+      stroke(falls) {
+        const q = e.keep ||= {}, whole = n[6] || 0; if (q.word !== heard) { q.word = heard; q.left = n[5]; } else q.left = Math.max(0, (q.left ?? -1) - (again ? 0 : dt));
+        if (!(n[5] >= 0)) return 1 - clamp(e.v[8] || 0, 0, 1); const f = Math.min(falls, whole * 0.4 || falls), l = q.left; if (l < f) return 1 - ((f - l) / f) ** 2;
+        const rest = Math.min(0.2, whole * 0.15), u = clamp((whole - l - rest) / Math.max(0.05, whole - f - rest), 0, 1); return whole > 0 ? u * u * (3 - 2 * u) : 1;
+      },
       secs, still, chosen: state.chosen === t.slot, rim: rimOf(t, dt), pins: t.pins || [], dice: n_ => dice(t.slot, n_),
-      px: room.state.unit / Math.max(1, room.state.view.d), eye: within(t, room.eye()), lies: t.lies || [], keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (now?.more && now.more[0] === t.slot ? now.more[i + 1] : 0) || 0 };
+      px: room.state.unit / Math.max(1, room.state.view.d), eye: within(t, room.eye()), slot: t.slot, roll: t.roll || null, lies: t.lies || [], keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : now?.more && now.more[0] === t.slot ? now.more[i + 1] : 0) || 0 };
   };
   const loud = slot => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
   let spots = [], step = 0.016; const gave = {};
@@ -215,7 +227,7 @@ function make(room, T) {
   const beyond = t => { const a = t.turn * Math.PI / 180, d = T.arm(t) + 8.2; return kindOf(t).gear.rim.length ? [3, 7, 11].map(h => [t.x + Math.cos(a) * d, h, t.y + Math.sin(a) * d]) : []; };
   const G = {
     key: '',
-    all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t), z = T.sizeOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: k.size[2], steep: lookOf(t.kind).steep || 0, sits: lookOf(t.kind).sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (lookOf(t.kind).view?.[0] || 0) : null, down: lookOf(t.kind).view?.[1], hull: lookOf(t.kind).hull ? lookOf(t.kind).hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : lookOf(t.kind).sits ? [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
+    all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t), z = T.sizeOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: k.size[2], steep: lookOf(t.kind).steep || 0, front: !!lookOf(t.kind).front, sits: lookOf(t.kind).sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (lookOf(t.kind).view?.[0] || 0) : null, down: lookOf(t.kind).view?.[1], hull: lookOf(t.kind).hull ? lookOf(t.kind).hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : lookOf(t.kind).sits ? [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
     spots: (X, Z) => { void X; void Z; const s = spots; return s; },
     /** the floor under what stands there, and where two things nearly meet: [x, y, cos, sin, w / 2, d / 2, r, low, high, whose] */
     feet(X, Z) {
@@ -235,6 +247,7 @@ function make(room, T) {
         const k = kindOf(t); const g = given(t, step); if (small(t.x, t.y, Math.max(...T.sizeOf(t)) * 0.6, k.size[2] / 2)) continue;
         P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot }; P.M = frame(t, X, Z, lift); gave[t.slot] = g; lookOf(t.kind).draw(P, g);
       }
+      if (state.thrown || Throw.flying()) { P.meshes = made.thrown || (made.thrown = Object.fromEntries(Object.entries(Throw.look.shapes(K)).map(([n, s]) => [n, room.mesh(s)]))); P.own = FLOWN; Throw.look.draw(P, { T, state, frame: M => mul(at(-X, lift, -Z), M) }); waits = waits || !!Throw.flying(); }
       const hot = l => 0.015 + 0.85 * Math.pow(l, 0.8);
       state.strings.forEach((q, i) => {
         const a = thing(q[0]), b = thing(q[2]); let c;
@@ -282,7 +295,7 @@ function make(room, T) {
     /** what of a thing is under a point of the canvas, by its own look: look.touch(up, t, only), where up(h) is the place on the thing h cm over the floor, [x, z] */
     touch(slot, px, py, only) {
       const t = state && thing(slot), l = t && lookOf(t.kind); if (!l?.touch) return null; const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-      return l.touch(h => { const f = room.floor(px, py, h); return f && [(f[0] - t.x) * c + (f[1] - t.y) * s, (f[1] - t.y) * c - (f[0] - t.x) * s]; }, { lies: t.lies || [], at: id => T.value(t, id), px: room.state.unit / Math.max(1, room.state.view.d) }, only);
+      return l.touch(h => { const f = room.floor(px, py, h); return f && [(f[0] - t.x) * c + (f[1] - t.y) * s, (f[1] - t.y) * c - (f[0] - t.x) * s]; }, { slot: t.slot, roll: t.roll || null, lies: t.lies || [], at: id => T.value(t, id), px: room.state.unit / Math.max(1, room.state.view.d) }, only);
     },
     /** a part of a thing close to, by its own look: look.close(what, at, wide), so wide a piece of it. Quickly there */
     close(slot, what, at, wide) {
@@ -295,6 +308,9 @@ function make(room, T) {
       const p = out(t, q.at), a = t.turn * Math.PI / 180; room.window({ rect, at: [p[0], p[2], p[1]], yaw: Math.atan2(-Math.cos(a), -Math.sin(a)), pitch: q.pitch, wide }); return true;
     },
     /** something of it is still on its way */ get waits() { return waits; },
+    /** what a hand can take hold of on a thing, by its own look: each with where it is on the picture, and where a dial's far end is */
+    grips(slot) { const t = state && thing(slot), l = t && lookOf(t.kind); return l?.grips && gave[slot] ? l.grips(gave[slot]).map(g => ({ ...g, xy: this.gripAt(slot, g.at), to: g.by && this.gripAt(slot, g.at.map((v, i) => v + g.by[i])) })) : []; },
+    /** a place on a thing, on the picture */ gripAt(slot, p) { return room.at(out(thing(slot), p)); },
     /** a place on a thing, as one in the room */ spot(slot, p) { const t = state && thing(slot); return t && out(t, p); },
     look: kind => LOOKS[kind],
     /** how far a wheel of pegs has turned, in its own steps */

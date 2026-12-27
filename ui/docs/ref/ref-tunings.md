@@ -23,6 +23,7 @@ Table: tunings
 | **JUST** | 12 | Tunes the notes in simple ratios from the key, so the main chords do not beat. Chords far from the key sound rough. |
 | **PYTHAGOREAN** | 12 | Tunes the notes by pure fifths from the key. Fifths are still, and thirds are wide and bright. |
 | **MEANTONE** | 12 | Tunes the fifths a little narrow to give pure thirds. Chords near the key sound calm, and far ones sound sour. |
+| **MEANTONE MINOR** | 12 | Quarter-comma meantone for a minor key: its flat sixth is in tune. |
 | **19 EQUAL** | 19 | Divides the octave into 19 equal steps, one step a key from middle C. An octave then takes 19 keys. |
 | **24 EQUAL** | 24 | Divides the octave into 24 quarter tones, one step a key. An octave then takes 24 keys. |
 | **31 EQUAL** | 31 | Divides the octave into 31 equal steps, one step a key. Its thirds are close to pure, and an octave takes 31 keys. |

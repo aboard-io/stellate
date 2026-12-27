@@ -14,6 +14,7 @@
 // Deterministic: no dice but the note's seed (a repeated note varies a little, as a player's does). Real-time: no
 // allocation, a bounded loop a sample.
 #include "Guitar.h"
+#include "Deeds.h"
 #include "Kinds.h"
 #include "OneSided.h"
 #include "StringContact.h"
@@ -393,6 +394,15 @@ void footMoves(Note& n) {                               // (slid to another note
     n.pedK = float(1 - s88m::exp(-1 / ((.07 + .06 * footDice(n)) * n.sr)));
 }
 
+// A small thing on a string (Deeds.h), so far from the bridge: mode k of what is left of a string of length 1 when `m` (a share of the string's
+// own weight) sits at x. Each mode comes down, and no farther than to the one under it. The root of sin b = m b sin(b x) sin(b (1 - x))
+double loaded(int k, double m, double x) {
+    double lo = PI * (k - 1) + 1e-6, hi = PI * k;
+    const auto g = [&](double b) { return (s88m::sin(b) - m * b * s88m::sin(b * x) * s88m::sin(b * (1 - x))) * (k & 1 ? 1 : -1); };
+    if (g(lo) <= 0) return k; // (a node of this mode: it does not move)
+    for (int i = 0; i < 26; ++i) { const double b = 0.5 * (lo + hi); (g(b) > 0 ? lo : hi) = b; }
+    return lo / PI;
+}
 void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     if (m.st) {
         auto& port=kind::state<strings::Modal>(m);
@@ -518,9 +528,22 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     double cents[3] = { 0, 0, 0 };
     if (nC > 1) for (int q = 0; q < nC; ++q) cents[q] = P.courseCents * (double(q) / (nC - 1) - 0.5) * (1 + 0.2 * rng.bi()) + 0.12 * P.courseCents * rng.bi();
     touch::Dice dice(c.dice);
+    // ---- on the Table (Deeds.h): what lies on the string, and what was done to the box. Null: none of this is worked out
+    const Deeds* const deeds = c.deeds;
+    const double windy = deeds ? s88m::log2(std::clamp(double(deeds->vent) / std::sqrt(std::max(.04, double(deeds->air))), .25, 6.)) : 0, stuffed = deeds ? double(deeds->weight) / 1000 : 0;
+    // (the air in the box is heard under 160 Hz or so: there what the box answers to goes up with it. What lies in it holds the wood)
+    const auto boxed = [&](double f) { const double low = 1 / (1 + s88m::pow(f / 165, 4)); return grid(P.H, f * s88m::exp2(-windy * low)) - grid(P.H, f) - stuffed * (2.2 * (1 - low) + 1.2); };
     for (int k = 1; k <= mostN; ++k) {
-        const double f = f1 * k * std::sqrt((1 + B * k * k) / (1 + B));
+        double f = f1 * k * std::sqrt((1 + B * k * k) / (1 + B)), held = 0;
         if (f > fMax) break;
+        if (deeds) for (int i = 0; i < deeds->spots; ++i) {
+            const Deeds::Spot& q = deeds->spot[i];
+            const double x = double(q.at) * P.scale / L;
+            if (q.what != Deeds::Spot::MASS || x >= .995) continue; // (behind the finger)
+            const double swing = s88m::sin(PI * k * x);
+            if (q.share > 0) f *= loaded(k, double(q.share) * P.scale / L, x) / k;
+            held += 2 * double(q.lost) * swing * swing;
+        }
         const double fs = f * small; // (what the instrument measured has there)
         const double sn = s88m::sin(PI * k * beta);
         const double comb = (sn < 0 ? -1 : 1) * (P.blur > 0 ? std::sqrt((sn * sn + P.blur * P.blur) / (1 + P.blur * P.blur)) : std::max(std::fabs(sn), 0.02)); // (a finger is not a point: no comb notch is bottomless)
@@ -528,10 +551,11 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         if (c.loose > 0) a *= touch::partial(double(c.loose) * (k > 1 ? 1 : .35), double(c.wet), dice); // (each stroke its own: Touch.h)
         const double pull = a; // (the string's own pull on the bridge, before the body)
         if (!nB) a *= s88m::pow(10.0, grid(P.H, fs) / 20);
+        if (deeds && !electric) a *= s88m::pow(10.0, boxed(fs) / 20);
         if(model==0 && !nB && k>=2)a*=radiation[std::min(2,k-2)];
         if (electric) a *= s88m::sin(PI * k * std::clamp(pickM / L, 0.0, 0.62)) * 2.5 * std::sqrt(P.pickupM / pickM); // (the level kept about even)
         const double gB = grid(P.G, fs) * cs.w * (0.5 + body);
-        const double sv = (sigmaStr(cs, fs) + gB) * lossScale * quicker + palmLoss(f), sh = (sigmaStr(cs, fs) + P.hG * gB) * lossScale * quicker + palmLoss(f);
+        const double sv = (sigmaStr(cs, fs) + gB) * lossScale * quicker + palmLoss(f) + held, sh = (sigmaStr(cs, fs) + P.hG * gB) * lossScale * quicker + palmLoss(f) + held;
         a *= lent(f, sigmaStr(cs, fs), grid(P.G, fs) * cs.w, sv);
         // the two polarisations share the pluck: the slow one R dB under the fast, the two together a at the start
         const double rr = s88m::pow(10.0, (grid(P.R, f) + rJit) / 20), sf = 1 / (1 + rr), sl = rr / (1 + rr);
@@ -654,7 +678,9 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     if (P.pickupM <= 0 && !nB)
         for (int b = 0; b < P.nBody; ++b) {
             const double a = amp * s88m::pow(10.0, P.bDb[b] / 20) * 2 * box0 * (1 + 0.15 * rng.bi()) * std::sqrt(fc / P.fc[1]);
-            addMode(n, 0, -a, PI * P.bHz[b] / P.bQ[b], P.bHz[b] * (1 + 0.01 * rng.bi()), 0);
+            { double fb = P.bHz[b], qb = P.bQ[b];
+            if (deeds) { fb *= s88m::exp2(windy / (1 + s88m::pow(fb / 165, 4))) / std::sqrt(1 + stuffed * .1); qb /= 1 + stuffed; }
+            addMode(n, 0, -a, PI * fb / qb, fb * (1 + 0.01 * rng.bi()), 0); }
         }
     n.nBodyM = n.nM - n.bodyAt;
     pad(n);

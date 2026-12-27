@@ -7,7 +7,7 @@
 const A = /** @type {any} */ (window.S88App);
 /** key | light | words */
 const LIST = `
-c.f-clock|.54|studio clock time hands seconds waiting late white blue
+c.f-clock|.92|studio clock time hands seconds waiting late white blue
 c.f-rain|.15|rain window glass drops city lights blur night sad calm slow lonely
 c.f-fire|.15|fire flames fireplace burning warm winter orange hot cosy
 c.f-countdown|.58|countdown numbers leader film start cinema reel retro
@@ -39,7 +39,7 @@ p.office-cubicle|.39|office desk cubicle work computer empty boring
 p.desk-computer|.67|computer desk old monitor nineties retro internet work
 p.keyboard|.17|keyboard keys computer typing black code hacker close
 p.city-skyline|.42|city skyline river buildings daytime towers downtown
-p.city-at-night|.23|city night skyline lights purple towers dark party downtown
+p.city-at-night|.6|city night skyline lights purple towers dark party downtown
 p.golden-gate-bridge|.24|bridge night lights golden gate san francisco orange blue sea
 p.rush-hour-traffic|.27|traffic cars night headlights motorway city busy red rush
 p.tropical-beach|.5|beach island tropical sea sand holiday summer paradise green
@@ -85,6 +85,30 @@ g.GLOBE|.15|globe world wire lines turning planet computer
 g.FLARE|.25|light flare sun glow lens bright dreamy
 g.LASER|.18|laser light beams club rave party show`.trim().split('\n').map(l => { const [key, light, words] = l.split('|'); return { key, light: +light, words: words.split(' ') }; });
 const by = new Map(LIST.map(q => [q.key, q]));
+/** what goes with what: pictures of one subject or one shape can follow one another. A picture can be in two */
+const KIN = Object.entries({
+  round: 'c.f-clock c.f-countdown c.balance c.gears g.TUNNEL g.GLOBE p.the-moon p.earth-from-space c.f-ident',
+  car: 'c.f-road c.sedan c.openroad c.splash c.citydrive p.cars-on-road p.rush-hour-traffic c.tomorrow',
+  city: 'c.citynight c.citydrive c.marketst c.f-rain p.city-skyline p.city-at-night p.rush-hour-traffic c.dancer c.tomorrow',
+  bridge: 'c.goldengate p.golden-gate-bridge p.city-skyline p.city-at-night',
+  water: 'c.f-pool c.splash c.f-rain p.ocean-sunset p.tropical-beach p.ship-at-sea p.dolphin p.mountain-lake c.goldengate',
+  people: 'c.dancer c.tvad c.phone c.devils c.singalong c.marketst p.handshake p.staff-meeting p.kids-soccer p.family-picnic p.family-hike p.hiker-and-child',
+  desk: 'p.office-cubicle p.desk-computer p.keyboard c.phone g.GRID g.CUBE',
+  animal: 'c.cat c.bert p.labrador-dog p.tabby-cat p.white-horse p.bald-eagle p.dolphin',
+  land: 'p.sunflowers p.forest-trail p.sand-dunes p.mountain-lake p.mountain-train p.white-horse p.family-hike p.cars-on-road p.hiker-and-child',
+  sky: 'p.ocean-sunset p.jumbo-jet p.bald-eagle p.the-moon p.sand-dunes',
+  space: 'p.earth-from-space p.shuttle-launch p.astronaut p.the-moon p.galaxy g.STARS g.TUNNEL g.GLOBE',
+  food: 'p.fruit p.vegetables p.bread-basket p.dinner-plate p.coffee-cup',
+  light: 'g.PLASMA g.CYCLE g.TUNNEL g.STARS g.NOISE g.CUBE g.GRID g.SWOOP g.GLOBE g.FLARE g.LASER c.f-fire',
+  channel: 'c.f-ident c.f-weather c.f-flag c.f-countdown c.tvad g.BARS g.NOISE',
+}).map(([, l]) => new Set(l.split(' ')));
+const kin = (/** @type {string} */ a, /** @type {string} */ b) => KIN.some(q => q.has(a) && q.has(b));
+/** pictures with words or numbers of their own: nothing is written over them */
+const WRITTEN = new Set('c.tvad c.devils c.singalong c.f-countdown c.f-ident c.f-weather g.WORDS g.BARS'.split(' '));
+/** how many seconds a clip lasts, where that is not eight */
+const SECS = /** @type {Record<string, number>} */ ({ citynight: 5.4, splash: 5.9, tvad: 5.3, tomorrow: 4.8, sedan: 6.9, dancer: 7.4 });
+/** the beats a clip is given, so that it goes round with the bars of the song: 4, 8, 16 or 32, whichever is nearest its own time. The countdown has a number for each beat @param {string} clip @param {number} bpm */
+const beatsOf = (clip, bpm) => { if (clip === 'f-countdown') return 8; const own = (SECS[clip] || (clip.startsWith('f-') ? 5.33 : 8)) * bpm / 60; return [4, 8, 16, 32].sort((a, b) => Math.abs(Math.log(a / own)) - Math.abs(Math.log(b / own)))[0]; };
 /** what a thing in a film shows, as a key, or '' @param {any} o */
 const key = o => o?.kind === 'CLIP' && !o.tapePrint ? 'c.' + o.clip : o?.kind === 'PHOTO' ? 'p.' + String(o.photo).replace(/\.\w+$/, '') : o?.kind === 'VSE' ? 'g.' + o.gen : '';
 /** the thing that shows a key, without where it stands @param {string} k */
@@ -133,5 +157,5 @@ function find(typed, list) {
   }).filter(q => q.got), most = Math.max(0, ...found.map(q => q.got));
   return found.filter(q => q.got === most || q.got * 2 > terms.length).sort((a, b) => b.got - a.got || b.high - a.high || a.i - b.i).map(q => q.t);
 }
-A.filmStock = { all: LIST, of: (/** @type {string} */ k) => by.get(k), key, thing, lightOf, find, unknown, KINDS, MODES };
+A.filmStock = { all: LIST, of: (/** @type {string} */ k) => by.get(k), key, thing, kin, written: (/** @type {string} */ k) => WRITTEN.has(k), beatsOf, lightOf, find, unknown, KINDS, MODES };
 })();

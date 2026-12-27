@@ -10,7 +10,13 @@ thing piano v2
   knob LID = 66.7
   knob HAMMER = 50
   knob LOUD = 73
+  knob WEAR = 50
+  knob PAPER = 75
+  knob CATCHES = 100
   native prepared-piano
+  strings 36 84
+  roll
+  wears
   lays bolt screw eraser felt coin paper chain ball
   faces 270
   stands 274 156 101
@@ -85,6 +91,9 @@ thing piano v2
   mark LID 100 "Off"
   control HAMMER "Hammers" linear 0 100 "%" "How hard the felt on the hammers is."
   control LOUD "Loudness" exp 0.4 3.6 "x" "How loud the piano is on the table."
+  control WEAR "Wears" linear 0 100 "%" "How fast its roll and the machines ruin it. At 0 nothing does it any harm."
+  control PAPER "The paper" linear -2 2 "x" "How fast its roll goes by: 1 with the song. Held back it stops, and pushed back it plays backwards."
+  switch CATCHES "Catches up" "Let go, the paper runs until it is where the song is, and plays all it had missed."
   main PEDAL
   preset "A piano" PEDAL 0 SOSTENUTO 0 SOFT 0 LID 66.7 HAMMER 50
   preset "All dampers up" PEDAL 100 SOSTENUTO 0 SOFT 0 LID 66.7 HAMMER 50
@@ -94,6 +103,8 @@ thing piano v2
   group "The pedals" SOFT SOSTENUTO PEDAL
   group "The lid" LID
   group "The sound" HAMMER LOUD
+  group "The roll" PAPER CATCHES
+  group "Ruin" WEAR
   in "What its strings hear"
   out "The piano"
   handle PEDAL across
@@ -102,4 +113,4 @@ thing piano v2
   when blown "Nothing. It is heavy, and so is what lies on it."
   when wet "The hammers go soft, until they have dried."
   when tied "What comes in shakes the bridge, and the strings whose dampers are up sing along."
-  when alone "Silent."
+  when alone "It plays the roll that is in it. Without one it is silent."

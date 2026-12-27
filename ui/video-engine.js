@@ -1372,7 +1372,7 @@ function drawLyricsOverlay(g, lyricsState, style, font, look, color, audio, time
   g.textBaseline = 'middle';
 
   if (stMode === 'BIG') {
-    const wTxt = (words[activeIdx] || curLine).toUpperCase();
+    const wTxt = ((hasReal && lyricsState.group) || words[activeIdx] || curLine).toUpperCase();
     fitted(font || 'WIDE', Math.round(42 + beat * 16), wTxt);
     g.textAlign = 'center';
     // (a dark edge first, so it can be read on a white picture, and then the glow)
@@ -1422,13 +1422,6 @@ function drawLyricsOverlay(g, lyricsState, style, font, look, color, audio, time
     g.strokeText(curLine, W * 0.5, yCenter);
     g.fillStyle = accent === '#ffffff' ? '#fef08a' : '#ffffff';
     g.fillText(curLine, W * 0.5, yCenter);
-    if (nextLine) {
-      fitted('SANS', 11, nextLine);
-      g.lineWidth = 3;
-      g.strokeText(nextLine, W * 0.5, yCenter + 17);
-      g.fillStyle = 'rgba(226,232,240,0.85)';
-      g.fillText(nextLine, W * 0.5, yCenter + 17);
-    }
   } else {
     // KARAOKE: translucent bar with word-by-word highlight
     const barH = nextLine ? 42 : 28;
@@ -2305,7 +2298,9 @@ function drawScenes(proj, opts, state, audio, nowMs) {
   const secs = (opts && opts.secs) || plainClock(audio).secs, clock = { start: state.start || 0, secs };
   const wasClock = was && { start: clock.start - Math.max(1, was.bars || 4), secs };
   const sceneB = (g, frac = state.localFrac) => renderSceneTo(g, sc, frac, audio, nowMs, ly, auto, clock);
-  const sceneA = (g, frac = state.prevFrac) => renderSceneTo(g, was, frac, audio, nowMs, ly, auto, wasClock);
+  // (words stand one at a time: the sung ones of the scene that leaves make way for any that the new one has)
+  const talks = was && (sc.objects || []).some(o => o.visible !== false && (o.kind === 'TEXT' || o.kind === 'LYRICS')), left = talks ? { ...was, objects: was.objects.filter(o => o.kind !== 'LYRICS') } : was;
+  const sceneA = (g, frac = state.prevFrac) => renderSceneTo(g, left, frac, audio, nowMs, ly, auto, wasClock);
   if (!was) {
     sceneB(rt.ctxA);
     return false;
@@ -2563,6 +2558,8 @@ function sceneReady(sc, frac = 0.45) {
   }
   return ok && beats > 0;
 }
+/** a sound for the line that draws one, in a picture where nothing plays */
+const HUM = Float32Array.from({ length: 512 }, (_, i) => 0.6 * Math.sin(i / 512 * Math.PI) * Math.sin(i * 0.09));
 /** draw a scene as it is at `frac` of its length, its clock at `sec`. false: a picture it needs has not come yet */
 function still(canvas, sc, frac, sec, cv) {
   if (!sceneReady(sc, frac)) return false;
@@ -2573,7 +2570,7 @@ function still(canvas, sc, frac, sec, cv) {
   try {
     const g = canvas.getContext('2d');
     if ((sc.objects || []).some(o => o.kind === 'VSE')) { rt.vseLastTick = -1e9; rt.vseLastGen = ''; }
-    renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: null, bpm: 120, cv }, sec * 1000, null, false);
+    renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: HUM, bpm: 120, cv }, sec * 1000, null, false);
   } finally { rt.timeSec = was; rt.vseLastTick = tick; rt.vseLastGen = ''; rt.still = wasStill; }
   return true;
 }

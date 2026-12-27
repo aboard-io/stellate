@@ -65,6 +65,7 @@ struct Snapshot {
     // a song that replaces the one playing (Studio::replaceSong, COMPOSE's MIX IN and its UNDO): playing, it takes over
     // at the next bar, the arrangement's place kept (docs/STELLATE88.md 34); stopped, at once
     bool atBar = false;
+    std::vector<LanePlace> hands; // the settings that a hand has just been at (Lanes.h: they are its own until the song stops)
     std::vector<TurnKey> turned; // the settings of a sound that a hand has just moved: the engine takes them there from where they are (Turning.h)
     Need coming;         // the sounds that are on their way to it (Pieces.h): their room is left for them
     uint64_t serial = 0; // (the engine's: the parts made for it are taken up with it, Part.h)
@@ -221,6 +222,9 @@ struct Status {
     bool playing = false, rec = false, fill = false, metro = false;
     int mode = 0; // 0 PATTERN, 1 SONG
     double posSteps = 0, bpm = 120;
+    int autos = 0;             // the song's automation: its lanes, which of them move something, and to where
+    uint64_t autosOn = 0;
+    float autosAt[LANES_MOST] = {};
     int bar = 0;
     int playStep[numTracks] = {}, cur[numTracks] = {}, queued[numTracks] = {};
     int playPass[numTracks] = {}; // the pass of the pattern playing (its SUBs' variants: section 19)
@@ -353,6 +357,8 @@ public:
     using StatusLook = std::conditional_t<ONE_THREAD, const Status&, Status>;
     StatusLook status() const;
     double sampleRate() const { return sr; }
+    std::vector<float> tabletopWorn(int track, int insert, int slot); // how worn a thing on the Table is by now (Put::worn, in threes)
+    bool tabletopThrown(int track, int insert, const std::vector<float>& way, float rests); // what is thrown there (Commands.cpp says the numbers)
     // ---- the message thread, of the song handed over last: a track's row of inserts, where they stand (InsertPlace.h)
     int insertCount(int t) const { return int(rows.track[size_t(t)].size()); }
     const InsertPlace* insertPlace(int t, int k) const { const Row& r = rows.track[size_t(t)]; return k >= 0 && k < int(r.size()) ? r[size_t(k)].get() : nullptr; }
@@ -658,8 +664,20 @@ private:
     void clearLayersLive(int t);
     // Perform.cpp
     void runRamps(int n);
+    void hush(int n);
+    double hushFor = 1e12;   // samples since something last came to a strip
+    void lanesBegin();       // from silence: a fade in begins where its line does, and not on its way there from the fader
+    LaneRun lanes;           // the song's automation (Lanes.h)
+    double laneBar(double p16) const; // where the song is, in its bars, for its lanes: -1 nowhere
     void smoothBlock(int n);
     void runMotions(int n);
+public:
+    bool hushed() const { return hushFor > 10 * sr; } // nothing has come to a fader for so long: an echo under one that is down is still an echo
+    bool moving() const { // a setting on its way by itself: a ramp, a motion
+        for (int i = 0; i < numPerformTargets; ++i) if (ramps[i].on || motions[i].on) return true;
+        return lanes.moving();
+    }
+private:
     int blockLen = 1;
     Turning turning;         // the settings a hand is turning (Turning.h)
     float masterPrev = -1;

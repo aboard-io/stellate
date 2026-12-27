@@ -5,7 +5,7 @@
 // The machine has one promenade for all six voices. A delay adds what goes into it, so six voices each with a promenade of their
 // own, in step by the engine's own clock, are the same sound, and nothing need be shared between them.
 #include "Unit.h"
-#include "Lanes.h"
+#include "OscLanes.h"
 
 namespace s88 {
 namespace unit {

@@ -1,0 +1,57 @@
+# A clarinet on its bell in a jar of water, played by a reed on a bellows and eight rubber fingers. Its sound is in the engine
+# (src/stellate88/Reed.cpp, Deeds.h, src/stellate88/table/Clarinet.h).
+# @title Clarinet
+# @about A clarinet that stands in a jar. Play it, flood it, drill it, stuff it, take it apart.
+thing clarinet v1
+  knob BREATH = 82
+  knob LIPS = 39
+  knob REED = 50
+  knob HUM = 0
+  knob PARTS = 0
+  knob WATER = 0
+  knob LOUD = 50
+  native clarinet
+  stands 26 24 90
+  weighs 9000
+  solid cylinder 0 0 0 11.4 2
+  solid cylinder 0 0 1.8 10.4 62
+  solid cylinder -11.4 0 0 0.9 69
+  solid cylinder -11.4 0 68 2.4 2
+  solid box -9.4 0 64 5.2 1.6 3.4
+  solid cylinder 0 -11 0 1 88.4
+  solid box 0 -7 84.8 1.6 9.6 2.4
+  solid cylinder 0 0 62 2.4 10
+  solid box 0 3 64 14.4 6 8
+  solid box 0 0 69.6 8.4 8.4 14.2
+  price 3
+  takes hole "Hole" 1 9 "mm" "Drilled through the wood. The pipe ends there, nearly, for whatever is low."
+  takes marble "Marbles" 1 12 "" "Glass, and nearly as wide as the pipe."
+  takes rag "Rag" 1 20 "cm" "Stuffed up the pipe, so far."
+  control BREATH "Breath" linear 0 100 "%" "How hard it is blown."
+  control LIPS "Lips" linear 0 100 "%" "How tight they hold the reed. At the end it chokes."
+  control REED "Reed" linear 0 100 "%" "Soft or hard."
+  control HUM "Hum" linear 0 100 "%" "The player hums while blowing, and the note growls."
+  control PARTS "Parts" choice 0 3 "" "How much of it is there."
+  mark PARTS 0 "Whole"
+  mark PARTS 33.3 "No bell"
+  mark PARTS 66.7 "Upper half"
+  mark PARTS 100 "Mouthpiece"
+  control WATER "Water" linear -6 52 "cm" "How high it stands over the bell. Low notes drown first."
+  control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the clarinet is on the table."
+  main WATER
+  preset "A clarinet" BREATH 82 LIPS 39 REED 50 HUM 0 PARTS 0 WATER 0
+  preset "Up to its knees" BREATH 88 LIPS 39 REED 50 HUM 0 PARTS 0 WATER 45
+  preset "Humming" BREATH 86 LIPS 39 REED 40 HUM 70 PARTS 0 WATER 0
+  preset "Upper half" BREATH 82 LIPS 39 REED 50 HUM 0 PARTS 66.7 WATER 0
+  preset "Only the mouthpiece" BREATH 82 LIPS 39 REED 50 HUM 0 PARTS 100 WATER 0
+  group "The player" BREATH LIPS REED HUM
+  group "The clarinet" PARTS LOUD
+  group "What happens to it" WATER
+  in "What the player sings into it"
+  out "The clarinet"
+  handle WATER up
+  when knocked "It jumps against the reed, and the note with it."
+  when blown "Nothing. The player has more breath than any fan."
+  when wet "Nothing. It is standing in it already."
+  when tied "What comes in is sung into the mouthpiece, over the breath."
+  when alone "Silent. All its fingers are up."

@@ -1,0 +1,36 @@
+{
+  "id": "table/trombone",
+  "sentence": "A trombone that hangs bell down over a tank of water, with a hammer beside it.",
+  "chain": {
+    "makes": "Two lips that the breath parts, and a hammer on the bell",
+    "shapes": "Nearly three metres of tube, whatever is in it, and whatever stands at its end",
+    "stands": "In the air, or in water: the bell's own metal rings in either"
+  },
+  "play": {
+    "how": "Hold a low note and raise the water. When it closes the bell the note breaks. Blow harder and it comes back, in bubbles.",
+    "range": [40, 72],
+    "riff": [[0, 46, 7], [8, 53, 3], [11, 51, 2], [14, 50, 6]]
+  },
+  "question": "When the bell goes under, does the note go up or down, and what brings it back?",
+  "defines": [
+    { "what": "Water is a wall at the end of the tube", "listen": "With its bell shut the horn is dull and far away, and gurgles.",
+      "remove": { "set": "WATER", "to": 0 }, "then": "It opens, and is loud again.",
+      "measure": { "of": "loudness above 1000 Hz", "goes": "up" } },
+    { "what": "The hammer shakes the lips", "listen": "Each blow is heard in the note, not only over it.",
+      "remove": { "set": "HAMMER", "to": 0 }, "then": "The note is steady.",
+      "measure": { "of": "how much the loudness changes in a bar", "goes": "down" } },
+    { "what": "It is blown", "listen": "The harder, the brighter, and the sooner the water is out.",
+      "remove": { "set": "BREATH", "to": 0 }, "then": "Nothing but the hammer is left.",
+      "measure": { "of": "loudness between two blows", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Hit while it drowns", "why": "The bell sounds lower the deeper it hangs, so the hammer goes down as the water goes up." },
+    { "name": "Only the mouthpiece", "why": "What a player warms up with. It has a pitch, if he does." }
+  ],
+  "relatives": [
+    { "id": "table/gong", "why": "Also hit, also lowered into water, and for the same reason lower there." },
+    { "id": "table/piano", "why": "The other one that is open to the hand." }
+  ],
+  "history": "The slide is six hundred years old and has hardly changed. Composers have asked for its bell in a bucket of water since the 1960s.",
+  "care": "Pour the water out before you put it back in its case."
+}

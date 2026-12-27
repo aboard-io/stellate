@@ -71,10 +71,17 @@ function follow(box, name, go) {
   box.addEventListener('click', e => { const a = e.target.closest('a'); if (!a || e.defaultPrevented) return; const u = a.getAttribute('href'), to = leads(u, name); if (/^https?:/.test(u)) { a.target = '_blank'; a.rel = 'noopener'; return; } e.preventDefault(); if (/^#(room|lab|studio|rack|learn|course|spl):/.test(u)) go(u.slice(1).replace(/\/in$/, ''), null); else if (to) go(to[0], to[1]); });
 }
 function show(box, at) { const e = at && box.querySelector('[data-at="' + root.CSS.escape(at) + '"]'); if (!e) return false; e.scrollIntoView({ block: 'start', inline: 'start' }); return true; }
-let engine = null;
+// The manual's search is a worker's (ui/doc-search-worker.js): its words are 4 MB, and putting them in order would hold the page
+let worker = null, count = 0; const waiting = new Map();
 async function search(q, index) {
-  const S = await (engine || (engine = Promise.all([root.S88Rooms.need('doc-search.js'), fetch('docs/search.json').then(r => r.json())]).then(([, s]) => root.S88DocSearch.gently(index, s)).catch(e => { engine = null; throw e; })));
-  return S.find(q, { limit: 60 }).list.map(x => ({ name: index[x.at].name, title: x.title, head: x.head, at: x.id }));
+  await root.S88Later?.sure();
+  if (!worker) {
+    worker = new root.Worker('doc-search-worker.js');
+    worker.onmessage = ({ data }) => { const x = waiting.get(data.n); waiting.delete(data.n); data.error ? x.no(new Error(data.error)) : x.ok(data.list); };
+    worker.onerror = e => { for (const x of waiting.values()) x.no(new Error(e.message || 'the search did not come')); waiting.clear(); worker.terminate(); worker = null; };
+    worker.postMessage({ index: index.map(({ name, title, part }) => ({ name, title, part })) });
+  }
+  return new Promise((ok, no) => { waiting.set(++count, { ok, no }); worker.postMessage({ n: count, q }); });
 }
 root.S88Chapter = { ready, prose, inline, follow, show, search, leads };
 })(typeof window !== 'undefined' ? window : globalThis);

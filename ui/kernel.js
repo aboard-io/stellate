@@ -93,6 +93,8 @@ function lesson() {
       // The screen can read the page's waveforms. Only a sampled voice
       // needs a copy in the guest, before its first notes are sent.
       const M = root.S88;
+      await up.S88.loadTables(); // (the page has them only when it is at rest)
+      signal.throwIfAborted();
       M.samples = up.S88.samples.map((/** @type {any} */ x) => ({ ...x }));
       M.TABLE_ROM = up.S88.TABLE_ROM.slice();
       M.libraryLoaded = true;
@@ -102,8 +104,10 @@ function lesson() {
       // this visible room too, without starting the sample banks.
       document.body.dataset.script = '1';
       await load('sound-carry.js');
+      await load('status.js');
       await load('web-backend.js');
     }
+    await load('song-automation.js');
     await load('bridge.js');
     await Promise.all(files.filter(f => !root.S88Later.waits(f)).map(load));
     signal.throwIfAborted();

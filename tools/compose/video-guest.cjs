@@ -5,7 +5,7 @@
 const { page } = require('./page.cjs'), { guests } = require('./guests.cjs'), D = require('./video-desk.cjs');
 const ids = Object.keys(require('../../ui/spl/commands.json')).filter(id => /^film\./.test(id) && !/^film\.(load|link|dup|move|add|remove)$/.test(id));
 const film = b => b.W.S88VideoEngine.filmProject(b.song()) || { scenes: [] };
-const said = o => [o.id, o.kind, o.kind === 'TEXT' ? `“${o.text}” ${o.font} ${o.color}` : D.looks(o).split(' ').slice(1).join(' ').trim(), `layer ${o.layer}`, o.at || o.len ? `beat ${o.at || 0}${o.len ? ' for ' + o.len : ''}` : '', o.react && o.react !== 'OFF' ? 'reacts ' + o.react : '', o.rate && o.rate !== 1 ? 'speed ' + o.rate : '', o.grade ? 'colour ' + Object.entries(o.grade).map(q => q.join(' ')).join(' ') : '', (o.fx || []).map((x, i) => `effect ${i} ${x.type} ${x.amount}`).join(' '), (o.patch || []).map(r => `${r.signal} of ${r.lane || 't=' + r.track + (r.pad == null ? '' : ' pad ' + r.pad)} on ${r.port} ${r.amount}`).join(', ')].filter(Boolean).join(', ');
+const said = o => [o.id, o.kind, o.kind === 'TEXT' ? `“${o.text}” ${o.font} ${o.color}` : D.looks(o).split(' ').slice(1).join(' ').trim(), `layer ${o.layer}`, o.at || o.len ? `beat ${o.at || 0}${o.len ? ' for ' + o.len : ''}` : '', o.react && o.react !== 'OFF' ? 'reacts ' + o.react : '', o.rate && o.rate !== 1 ? 'speed ' + o.rate : '', o.rev ? 'backwards' : '', o.grade ? 'colour ' + Object.entries(o.grade).map(q => q.join(' ')).join(' ') : '', (o.fx || []).map((x, i) => `effect ${i} ${x.type} ${x.amount}${x.drive && x.drive !== 'HELD' ? ' by ' + x.drive : ''}`).join(' '), (o.patch || []).map(r => `${r.signal} of ${r.lane || 't=' + r.track + (r.pad == null ? '' : ' pad ' + r.pad)} on ${r.port} ${r.amount}`).join(', ')].filter(Boolean).join(', ');
 guests({
   ids: [...ids, 'section.copy', 'section.bars', 'edit.undo'], skip: ['from'],
   async begin() { const p = await page({ song: D.house }); return Object.assign(p, { song: () => p.S() }); },
@@ -26,8 +26,8 @@ guests({
       `Changes, for film.change mode: ${E.TRANS_MODES.map(t => t.id || t).slice(0, 26).join(', ')}`, '', 'Commands:'].join('\n');
   },
   did(b, was) {
-    const s = b.song(), now = D.read(film(b)).map((q, i) => ({ key: s.sections[i].id || '', name: q.name, bars: q.bars, l: new Map(q.objects.map(o => [o.id, said(o)])) })); if (!was) return now;
-    const out = [], more = now.length - was.length; let from = 0; while (from < was.length && now[from]?.name === was[from].name) ++from;
+    const s = b.song(), now = D.read(film(b)).map((q, i) => ({ key: s.sections[i].id || '', name: q.name, bars: q.bars, l: new Map(q.objects.map(o => [o.id, said(o)])) })); now.shape = film(b).shape || 'WIDE'; if (!was) return now;
+    const out = was.shape === now.shape ? [] : [`the whole film is now ${now.shape}: every scene and its words are set out again`], more = now.length - was.length; let from = 0; while (from < was.length && now[from]?.name === was[from].name) ++from;
     if (more) out.push(more > 0 ? `scenes put in: i=${from}${more > 1 ? ' to ' + (from + more - 1) : ''}; what was i=${from} and after is now ${more} later` : `scenes taken out from i=${from}`);
     now.forEach((q, i) => { const w = was[more && i >= from + Math.max(0, more) ? i - more : i]; if (!w || (more > 0 && i >= from && i < from + more)) return;
       const d = [q.bars !== w.bars && `${w.bars} bars, now ${q.bars}`, ...[...new Set([...w.l.keys(), ...q.l.keys()])].map(id => { const x = w.l.get(id), y = q.l.get(id); return x === y ? '' : !y ? id + ' gone' : !x ? 'new ' + y : `${x}  ->  ${y}`; })].filter(Boolean); if (d.length) out.push(`i=${i}: ${d.slice(0, 3).join(' | ')}${d.length > 3 ? ' | and ' + (d.length - 3) + ' more' : ''}`); });

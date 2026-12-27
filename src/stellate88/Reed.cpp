@@ -9,6 +9,7 @@
 // damping and give), the tongue on the reed, the vocal tract upstream, a hum in the throat (GROWL), and air.
 // The operator's memory holds the lines; the operator's envelope is the breath, so the model shapes its own loudness.
 #include "Bore.h"
+#include "Deeds.h"
 #include "Family.h"
 #include <algorithm>
 #include "Fit.h"
@@ -139,6 +140,11 @@ struct Sax {
     Biquad leakBp;
     Rng rng;
     radiation::Radiator radi; // (what the horn sends to the listener, by frequency)
+    // ---- on the Table (Deeds.h): what hands have done to it. Nothing of this is touched while `deeds` is null
+    const Deeds* deeds = nullptr;
+    Walls walls {};
+    int shook = 0;
+    float shut = 0, shutT = 0, wall = 0, wallK = 0, rough = 0, wetLp = 0;
 };
 static_assert(sizeof(Sax) <= stateBytes, "the saxophone's state fits an operator's");
 
@@ -432,7 +438,19 @@ void control(Mem m, const Ctl& c, bool first) {
         S.holdC = clip(S.holdK * S.earErr, -100, 100);
         hold = double(S.holdC);
     }
-    const double Dtot = sr / fFing * (S.cyl ? 0.5 : 1.) * s88m::pow(2.0, (cents + hold) / 1200) * (1 + double(S.scoop));
+    double Dtot = sr / fFing * (S.cyl ? 0.5 : 1.) * s88m::pow(2.0, (cents + hold) / 1200) * (1 + double(S.scoop));
+    S.deeds = c.deeds;
+    double all = 1, sounds = 1;                            // the whole of it, there and back, and how much of that this note uses
+    if (S.deeds) { // (with a joint taken off no note is lower than what is left; and one whose open hole is under water has a wall there)
+        const Deeds& q = *S.deeds;
+        all = sr / fLow * (S.cyl ? .5 : 1.);
+        Dtot = std::min(Dtot, std::max(.12, double(q.keep)) * all);
+        sounds = std::min(1., Dtot / all);
+        const double under = double(q.deep) * .02 / C_AIR * sr;
+        S.shutT = sounds * all > all - under + 1 ? clip(q.shut, 0, 1) : 0; if (first) S.shut = S.shutT;
+        S.wallK = q.stuck ? 0.f : float(2 * PI * 12 / sr);
+        if (S.shutT > 0) Dtot = std::max(.2 * Dtot, Dtot - double(q.shorter) * .02 / C_AIR * sr);
+    }
     double dS0 = 2 * x0 / C_AIR * sr;
     // the lip's give adds to the mouthpiece's volume: a looser lip is a longer apex, a lower note (Nederveen's
     // equivalent volume of the reed)
@@ -463,6 +481,7 @@ void control(Mem m, const Ctl& c, bool first) {
     if (dB < 3) dB = 3;
     if (dB > MAXB) dB = MAXB;
     S.dST = dS; S.dBT = dB; S.dAT = dA;
+    if (S.deeds) S.walls.set(*S.deeds, dB, (dS + 2 * dA) / all, sounds, size, sr);
     if (first) { S.dS = dS; S.dB = dB; S.dA = dA; S.swap = 1; S.asked = false; S.down = c.note; S.lips = 1; }
     S.regT = mode > 1 ? 1.f : 0.f;
     S.reg.set(fFing * 2.f, 0.4f, sr);
@@ -609,7 +628,8 @@ float core(Sax& S, float* b, float pm) {
     // (one that comes between two notes lies on it too, the slit closing under it; pressed there, it slammed the reed shut)
     const float yr = S.stopped || S.notes ? S.yRest : S.yRest - 1.5f * S.tau;
     const float qh = S.stopped ? S.qh * (1 + 6 * S.tau) : S.qh;
-    float yn = ((2 - S.om2) * S.y - (1 - qh) * S.y1 + S.om2 * (yr - dp)) / (1 + qh);
+    const float shaken = S.deeds && S.deeds->shake ? S.deeds->shake[S.shook] : 0.f; // (the whole of it is hit, and the reed with it)
+    float yn = ((2 - S.om2) * S.y - (1 - qh) * S.y1 + S.om2 * (yr + shaken - dp)) / (1 + qh);
     yn = clip(yn, -1, 4);
     if (S.paired) {
         // Different compliance on the two sides. Contact dissipates relative
@@ -631,6 +651,7 @@ float core(Sax& S, float* b, float pm) {
     wr(b, AR, S.w, snap0(p - pM));
     // ---- the middle of the cone: the register hole
     float x = rd(b, AR, S.w, S.dA);
+    if (S.deeds) { S.shut += (S.shutT - S.shut) * .004f; S.walls.run([&](int k) -> float& { return b[BORE.base + ((S.w - k) & BORE.mask)]; }, S.shut > .5f ? 1.f : -1.f); }
     float xb = lagrange(b, BORE, S.w, S.dB);
     if (in < 1) {
         x = in * x + (1 - in) * rd(b, AR, S.w, S.dAwas);
@@ -642,6 +663,10 @@ float core(Sax& S, float* b, float pm) {
     // (once the breath is gone the bore's ring fades, an e-fold each 30 ms: not physics, the guarantee that a voice
     // falls silent, even a bore stopped by the tongue or far under the horn's range, whose walls barely damp it)
     if (!S.held && env < .03f) S.rel *= S.relG; else S.rel = 1;
+    if (S.shut > 1e-4f) { // (water stands there: a wall whose face is never still, and that a slow push moves, unless it is too deep for that)
+        S.rough += (xb - S.rough) * .16f; S.wall += (xb - S.wall) * S.wallK;
+        refl += S.shut * (.95f * (S.rough - 2 * S.wall) - refl);
+    }
     refl *= S.rel;
     const float pj = S.reg.run(x + refl);
     wr(b, BORE, S.w, snap0(pj - refl));
@@ -665,7 +690,8 @@ float core(Sax& S, float* b, float pm) {
     // under the cutoff, where the end is a velocity antinode, once it over, where the wave runs out through the open
     // holes), radiated as a small source radiates, its rise in time; a bell note from the bell alone; the air at the
     // mouthpiece
-    const float tx = xb + lowRef;
+    float tx = xb + lowRef;
+    if (S.deeds) { S.wetLp += (tx - S.wetLp) * .06f; tx += S.shut * (.4f * S.wetLp - tx) + S.walls.leak; }
     // (a hole or a bell radiates its flow's rise in time up to about where its size is a sixth of the wave: a high-pass)
     S.radLp = snap0(S.radLp + (tx - S.radLp) * S.radK);
     float out = tx - S.radLp;
@@ -706,12 +732,14 @@ float core(Sax& S, float* b, float pm) {
 }
 float tick(Mem m, float pm) {
     Sax& S = state<Sax>(m);
+    if (S.deeds) S.shook = S.deeds->clock ? *S.deeds->clock : 0;
     return tickAt(S, [&] { return core(S, m.buf, pm); });
 }
 
 bool done(Mem m) { const Sax& S = state<Sax>(m); return !S.held && S.quiet > int(S.sr * 0.05f); }
 
 } // namespace
+float reedOf(const void* state) { return std::max(0.f, static_cast<const Sax*>(state)->y); }
 const Model CLARINET = { "CLARINET", start, block, tick, false, done };
 const Model BASS_CLARINET = { "BASS CLARINET", start, block, tick, false, done };
 const Model REED_CHANTER = { "BAGPIPE", start, block, tick, false, done };

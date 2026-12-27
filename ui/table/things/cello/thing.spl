@@ -1,0 +1,68 @@
+# A cello on its spike, a bow on an arm, and a hand of four rubber fingers. Its sound is in the engine
+# (src/stellate88/Bowed.cpp, Deeds.h, src/stellate88/table/Cello.h).
+# @title Cello
+# @about A cello that is bowed for you. Let its pegs down, fill it with sand, saw it open, or bow it with the saw.
+thing cello v1
+  knob BOW = 0
+  knob FORCE = 76
+  knob PLACE = 14
+  knob SPEED = 50
+  knob VIBRATO = 35
+  knob MUTE = 0
+  knob PEGC = 85.71
+  knob PEGG = 85.71
+  knob PEGD = 85.71
+  knob PEGA = 85.71
+  knob LOUD = 50
+  native cello
+  stands 116 44 126
+  weighs 4000
+  solid cylinder 0 0 0 15.4 2
+  solid cylinder 0 0 2 1.8 10
+  solid box 0 -1 11.6 46 17.4 76
+  solid box 0 10.5 14.5 10.4 8.5 69
+  solid box 0 4 83 7 14 30
+  solid box 0 0.5 111 4.6 7.2 13.8
+  solid box 0 0.8 110.8 19 3.2 7.8
+  solid cylinder 0 -13 0 1.1 89
+  solid box 0 -5 86.6 6 19 3
+  solid cylinder 52 -6 0 5.7 2
+  solid cylinder 52 -6 0 1.5 96.8
+  solid box 52 -3.5 94.2 2.4 6.6 2.6
+  price 4
+  takes pencil "Pencil" 0.5 24 "g" "Woven between the strings. It lies on all four."
+  takes cut "Saw cut" 2 40 "cm" "Through the front of it. What is low is lost there."
+  takes sand "Sand" 1 25 "litres" "Poured in through the holes. It holds twenty-six."
+  control BOW "Bow" choice 0 2 "" "What is drawn over the strings."
+  mark BOW 0 "Hair"
+  mark BOW 50 "Bare stick"
+  mark BOW 100 "Saw"
+  control FORCE "Force" linear 0 100 "%" "How hard it is pressed. Too hard, and it groans."
+  control PLACE "Place" linear 0 100 "%" "From close to the bridge to over the fingerboard."
+  control SPEED "Speed" linear 5 100 "%" "How fast it is drawn, and so how soon it has to turn."
+  control VIBRATO "Vibrato" linear 0 100 "%" "How far the finger rolls."
+  control MUTE "Mute" choice 0 1 "" "On the bridge or off it."
+  mark MUTE 0 "Off"
+  mark MUTE 100 "On"
+  control PEGC "C peg" linear -12 2 "semitones" "Lets the string down."
+  control PEGG "G peg" linear -12 2 "semitones" "Lets the string down."
+  control PEGD "D peg" linear -12 2 "semitones" "Lets the string down."
+  control PEGA "A peg" linear -12 2 "semitones" "Lets the string down."
+  control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the cello is on the table."
+  main PLACE
+  preset "A cello" BOW 0 FORCE 76 PLACE 14 SPEED 50 VIBRATO 35 MUTE 0 PEGC 85.71 PEGG 85.71 PEGD 85.71 PEGA 85.71
+  preset "Slack" BOW 0 FORCE 80 PLACE 30 SPEED 60 VIBRATO 0 MUTE 0 PEGC 30 PEGG 38 PEGD 45 PEGA 52
+  preset "Glass" BOW 0 FORCE 70 PLACE 0 SPEED 80 VIBRATO 0 MUTE 100 PEGC 85.71 PEGG 85.71 PEGD 85.71 PEGA 85.71
+  preset "Pressed too hard" BOW 0 FORCE 100 PLACE 22 SPEED 30 VIBRATO 0 MUTE 0 PEGC 85.71 PEGG 85.71 PEGD 85.71 PEGA 85.71
+  preset "With a saw" BOW 100 FORCE 76 PLACE 20 SPEED 60 VIBRATO 0 MUTE 0 PEGC 85.71 PEGG 85.71 PEGD 85.71 PEGA 85.71
+  group "The bow" BOW FORCE PLACE SPEED
+  group "The cello" VIBRATO MUTE LOUD
+  group "The pegs" PEGC PEGG PEGD PEGA
+  in "What shakes the string under the bow"
+  out "The cello"
+  handle PLACE up
+  when knocked "Its body booms, and the bow jumps."
+  when blown "Nothing. It is too heavy."
+  when wet "Nothing to hear. It will want a new varnish."
+  when tied "What comes in moves the string beside the bow."
+  when alone "Silent. The bow hangs over the strings."

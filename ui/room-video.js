@@ -1141,10 +1141,8 @@
         return;
       }
       if (!o) {
-        tools.replaceChildren(
-          h('b', { class: 'v-what' }, msg('video-room-choose-a-clip')),
-          none(msg('video-room-choose-a-clip-help'))
-        );
+        // (nothing to set: its room is the picture's and the bars')
+        tools.replaceChildren();
         return;
       }
       if (o.kind === 'CLIP' && !o.tapePrint) {
@@ -1204,7 +1202,7 @@
       if (stage.width === w && stage.height === h) return;
       stage.width = w;
       stage.height = h;
-      stage.style.setProperty('--shape', String(w / h));
+      el.style.setProperty('--shape', String(w / h));
     };
     /** at rest the picture is the very one an export has there: every picture waited for, at the full size */
     const settle = async () => {
@@ -1454,6 +1452,7 @@
           }),
           'aria-pressed': String(mine),
           'aria-description': msg('video-room-clip-help'),
+          title: g.nice(o.name),
           style: {
             left: X(x0 + w.at / 4) + 'px',
             width: Math.max(6, wide) + 'px',
@@ -1475,8 +1474,9 @@
             e.currentTarget.click();
           },
         },
-        wide > 40 && VP.img({ k: 'thing', i, id: o.id }),
-        wide > 84 && h('span', null, g.nice(o.name)),
+        // (an upright picture is a narrow one, so a shorter clip has room for it)
+        wide > (VE.W < VE.H ? 24 : 40) && VP.img({ k: 'thing', i, id: o.id }),
+        wide > (VE.W < VE.H ? 48 : 84) && h('span', null, g.nice(o.name)),
         (o.fx || []).length > 0 && wide > 120 && h('em', null, msg('video-room-clip-fx')),
         keys.map(k => h('u', { style: { left: k.at * per + 'px' } })),
         mine && [

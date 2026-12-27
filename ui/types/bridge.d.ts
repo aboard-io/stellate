@@ -91,6 +91,8 @@ interface S88Model {
 
   // the song to the engine
   tappedBpm?: number;
+  /** the lanes as the engine was last sent them (ui/song-automation.js forEngine), in the order of status().transport.autos */
+  lanesPlayed?: any[];
   playedKey?(t:number, key:number, velocity:number, zones?:boolean): void;
   playFrozen?(song:Song): Song;
   songForEngine(source?: Song): string;

@@ -14,11 +14,11 @@ const chords = (l, v = 84) => l.flatMap(([at, long, keys]) => keys.map(k => [at,
 // [beats a minute, seconds, [[beat, key, beats long, velocity] ...]]
 const PHRASES = {
   snapper: [112, 10, line(33, "0' 0 12 0 . 0 10' 12 0 . 3 0 7' - 5 3  0' 0 12 0 . 0 15' 12 0 . 10 7 5' 3 0 -")],
-  basement: [104, 10, line(28, "0' - 0 . 12 0 . 10 0' - 0 . 7 10 12 -  0' - 0 . 12 0 . 15 3' - 3 . 5 - 0 -")],
+  basement: [104, 10, line(40, "0' - 0 . 12 0 . 10 0' - 0 . 7 10 12 -  0' - 0 . 12 0 . 15 3' - 3 . 5 - 0 -")],
   cricket: [96, 11, line(60, "0 - 7' - 5 3 0 - -2 - 3 - 2 -2 -5 -  0 - 7' - 10 7 5 - 3 2 0 - - - . .")],
   tandem: [108, 10, line(48, "0 7 12 7 15' 12 7 3  -4 3 8 12 15' 12 8 3  -2 5 10 14 17' 14 10 5  0 7 12 19 24' - - -")],
   taproot: [100, 11, [[0, 48, 3.8, 100], [4, 44, 3.8, 96], [8, 46, 3.8, 100], [12, 48, 4, 110]]],
-  triphammer: [118, 10, [[0, 36, 7.8, 110], [8, 41, 3.8, 100], [12, 36, 4.5, 118]]],
+  triphammer: [118, 10, [[0, 48, 7.8, 110], [8, 53, 3.8, 100], [12, 48, 4.5, 118]]],
   chandelier: [92, 12, chords([[0, 3.6, [36, 48, 55, 60, 64]], [4, 3.6, [41, 48, 57, 60, 65]], [8, 3.6, [43, 50, 55, 62, 67]], [12, 4, [36, 52, 55, 60, 67]]], 96)],
   promenade: [84, 12, chords([[0, 3.9, [45, 57, 60, 64]], [4, 3.9, [41, 57, 60, 65]], [8, 3.9, [48, 55, 60, 64]], [12, 3, [43, 55, 59, 62]]])],
   turnstile: [100, 11, chords([[0, 1.4, [48, 55, 60, 64]], [1.5, 0.4, [48, 55, 60, 64]], [2.5, 1.2, [50, 57, 60, 65]], [4, 2.8, [52, 55, 60, 67]], [8, 1.4, [45, 52, 60, 64]], [9.5, 0.4, [45, 52, 60, 64]], [10.5, 1.2, [43, 50, 59, 62]], [12, 3.5, [48, 55, 60, 64]]], 98)],
@@ -50,6 +50,6 @@ for (const id of ids) {
   for (let b = 0; b < n; ++b) { while (todo.length && todo[0][0] <= b * BLOCK / RATE) { const [, what, key, v] = todo.shift(); e.call(what, t, key, v); } const x = e.stereo(BLOCK / RATE); l.set(x.l, b * BLOCK); r.set(x.r, b * BLOCK); }
   const fade = Math.round(RATE * 0.4); for (let i = 0; i < fade; ++i) { const g = i / fade; l[l.length - 1 - i] *= g; r[r.length - 1 - i] *= g; }
   let peak = 0, sum = 0; for (const x of [l, r]) for (const v of x) { peak = Math.max(peak, Math.abs(v)); sum += v * v; } const db = x => (20 * Math.log10(x + 1e-9)).toFixed(1).padStart(6);
-  if (!(peak > 0.01)) throw new Error(id + ' made no sound'); writeFileSync(OUT + id + '.wav', wav(l, r)); console.log(id.padEnd(11), (l.length / RATE).toFixed(1) + ' s, peak', db(peak), 'dB, all through', db(Math.sqrt(sum / l.length / 2)), 'dB' + (peak > 1 ? ': over the top, and cut' : ''));
+  if (!(peak > 0.01)) throw new Error(id + ' made no sound'); writeFileSync(OUT + id + '.wav', wav(l, r)); if (!JSON.stringify(song.tracks[t]).includes('"SAMPLE"')) writeFileSync(OUT + id + '.wav.synthetic', ''); /* (no recording in it: it may be given to others to hear) */ console.log(id.padEnd(11), (l.length / RATE).toFixed(1) + ' s, peak', db(peak), 'dB, all through', db(Math.sqrt(sum / l.length / 2)), 'dB' + (peak > 1 ? ': over the top, and cut' : ''));
 }
 process.exit(0);

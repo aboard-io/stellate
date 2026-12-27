@@ -15,10 +15,11 @@ mkdir -p "$dir"
 src=src/stellate88
 # Only the shared maths is needed from the unit registry.
 sed -n '/^double tanPi(/,/^}/p' "$src"/Unit.cpp > "$dir"/tan.inc
+sed -n '/^Breath breathOf(/,/^}/p' "$src"/Kinds.cpp > "$dir"/breath.inc
 c++ -std=c++20 -O2 -ffp-contract=off -D_GLIBCXX_ASSERTIONS \
     -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE \
     tests/table/native.cpp "$src"/Tabletop.cpp "$src"/Json.cpp \
-    "$src"/Piano.cpp "$src"/PreparedStrings.cpp "$src"/FreeReed.cpp "$src"/Brass.cpp \
+    "$src"/Piano.cpp "$src"/PreparedStrings.cpp "$src"/FreeReed.cpp "$src"/Brass.cpp "$src"/Reed.cpp "$src"/Bowed.cpp "$src"/Guitar.cpp "$src"/Struck.cpp "$src"/StruckKeys.cpp \
     "$dir"/[a-z_]*.o -o "$dir"/check
 "$dir"/check high
 "$dir"/check "$@"

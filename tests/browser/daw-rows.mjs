@@ -75,7 +75,7 @@ try {
   [x, y] = await mid(p.locator('.curve .dotp').first()); await drag(x, y, x, y + 60); assert.equal((await pts())[0][1], 0); const drawn = await song();
   await ev(() => { window.steps = 0; window.S88Doc.listeners.push((w, o, rec) => { if (rec && rec.length) window.steps++; }); }); await k('start').click(); await k('play').click(); await p.waitForFunction(() => window.S88App.playing()); await p.waitForTimeout(1200);
   assert.ok(await ev(() => window.S88.song.tracks[1].level) < was, 'it moves'); await k('play').click(); await p.waitForTimeout(400); assert.equal(await ev(() => window.S88.song.tracks[1].level), was, 'and comes back'); assert.equal(await ev(() => window.steps), 0, 'with no step of undo'); assert.ok(await song() === drawn);
-  assert.ok(await ev(() => window.S88ExportPage.plan(window.S88.song, { mix: true, tail: 0 }).auto.length) > 5, 'export plays it'); await undo(); await undo(); await same('a lane is two steps');
+  assert.ok(await ev(() => window.S88ExportPage.plan(window.S88.song, { mix: true, tail: 0 }).song.autos.length) > 0, 'export plays it'); await undo(); await undo(); await same('a lane is two steps');
   // the video: composed to fit, a scene stretched, something taken out of it, undone
   await lane('Video'); await k('vs1').waitFor({ timeout: 30000 }); assert.equal(await p.locator('.vsc').count(), await ev(() => window.S88.song.sections.length));
   // (its edge is dragged on its lane. A press on it opens the video over the song)

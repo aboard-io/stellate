@@ -552,8 +552,9 @@ function toWorld(hash) {
     await travel(id);
     // (it sets out in the next frame or the one after)
     const frame = () => new Promise(requestAnimationFrame), map = theMap();
+    let n = 0;
     await frame();
-    do await frame(); while (map?.model.moving);
+    do await frame(); while (map?.model.moving || mapped() && !app.state.front && !camera() && ++n < 30);
   };
   const travel = id => {
     if (eye) return app.goTo(`#/at/${encodeURIComponent(id)}?eye=${eye.x},${eye.y},${eye.wide * innerWidth}`);
@@ -762,7 +763,8 @@ const goals = new Map(); // (the views that are still to be gone to, by the ids 
 function settled(at) {
   if (at - settledAt < 120) return;
   settledAt = at;
-  if (still || waiting || sought || !S88Surface.whole || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
+  // (the library is among the places of the map, and is read for it. The song does without)
+  if (still || waiting || sought || !ready || all || mapped() && !S88Surface.whole || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
   if (room) named();
   const now = '#' + Where.join(here());
   if (now !== looked) { looked = now; return true; }
@@ -1394,7 +1396,8 @@ async function start() {
   KM()?.onChange(({ preset }) => KM().announce(msg('app-shortcut-announcement', { preset })));
   W.S88DawClips.picture.watch(byItself); // (a recording's sound, read in after the song)
   launch.ready();
-  setTimeout(soundsToo, 1500);
+  M.onTables = g.paint; // (the waves of a cube that is shown)
+  W.S88Loading.quiet().then(soundsToo);
   if (!waiting) return;
   const last = waiting;
   if (!/^(map\/)?((at|in)\/)?manual\b/.test(last)) {

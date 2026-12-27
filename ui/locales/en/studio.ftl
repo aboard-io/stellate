@@ -64,6 +64,7 @@ app-let-go = Let go to leave
 app-library = Library
 app-library-tip = Sounds, songs, studios, lessons: everything there is (/)
 app-sound-failed = Sound couldn’t start.
+app-load-no-sound = The sound couldn’t start. If trying again doesn’t help, update your browser.
 app-sound-stopped = Sound stopped.
 app-sound-again = Start the sound again
 # These are also written in ui/kit/loading.js, for when it is the words that did not come
@@ -72,7 +73,6 @@ app-load-again = Try again
 app-load-slow = Still waiting. Check your connection.
 app-load-failed = STELLATE 88 couldn’t load. Check your connection.
 app-load-broken = STELLATE 88 couldn’t load. If trying again doesn’t help, install it again.
-app-load-no-sound = The sound couldn’t start. If trying again doesn’t help, update your browser.
 app-manual = Manual
 app-manual-about = Every chapter
 app-map = Map
@@ -3139,9 +3139,6 @@ video-room-at-the-edge = At the edge of the scene. Trim the clip to move it fart
 video-room-backwards = Backwards
 # Bars of music. $beat is 1 to 4, or a part of a beat: 2.25.
 video-room-bar-and-beat = Bar { $bar }, beat { $beat }
-video-room-choose-a-clip = Choose a clip
-# Cut and Blend are the names of two groups of settings. The diamond is the mark between two scenes.
-video-room-choose-a-clip-help = Choose a clip below. Drag its ends to trim, or use Cut. Use Blend for a clip wipe or the diamond for a scene wipe. For words, choose { video-room-shelf-titles } on the shelf.
 video-room-choose-a-video-file = Choose a video file, such as an MP4
 video-room-choose-to-split = Choose a clip to split
 video-room-choose-to-take-out = Choose a clip to take out
@@ -6310,11 +6307,11 @@ tabletop-pins-tip = All of a wheel’s pegs at once, each a step and a height fr
 tabletop-pegs = Set all the pegs
 tabletop-pegs-tip = The pegs of several wheels at once, and how many steps each wheel has.
 tabletop-lay = Lay on the strings
-tabletop-lay-tip = Lay something on a piano’s strings, or stand it between them: which, over which note, and how far along.
+tabletop-lay-tip = Lay something on a piano’s strings, or do something to another instrument: what, how much, and how far along.
 tabletop-carry = Move what lies on the strings
 tabletop-carry-tip = Carry it along its string or to another. Every place sounds different.
 tabletop-lift = Take off the strings
-tabletop-lift-tip = Take one thing off a piano’s strings, or all of them.
+tabletop-lift-tip = Take one thing off a piano’s strings, or make good what was done to an instrument. One, or all.
 tabletop-lift-all = Take all off
 tabletop-pluck = Pluck a string
 tabletop-pluck-tip = Pluck a piano’s string with a finger, near its end or near its middle.
@@ -6322,6 +6319,13 @@ tabletop-finger = Rest a finger on a string
 tabletop-finger-tip = A finger on a string stops it. On its middle, or a third along, it leaves an overtone.
 tabletop-finger-on = Finger on { $note }
 tabletop-on-strings = On the strings
+tabletop-done-to = What was done to it
+tabletop-do-to = Do something to it
+tabletop-take-out = Take away
+tabletop-where-on = Where
+tabletop-where-on-tip = How far along it, from the player’s end.
+tabletop-hit = Hit it
+tabletop-hit-tip = A hammer in your hand, on an instrument. Hold longer to hit harder.
 tabletop-lying = { $what }, { $note }
 tabletop-keyboard = Keyboard
 tabletop-keyboard-tip = Go to a part of the keyboard, and along it.
@@ -6368,6 +6372,72 @@ tabletop-leans-nothing = Nothing stands at the end of its rod.
 tabletop-strikes-with = Struck { $high }
 tabletop-clear = Take all out
 tabletop-other = Others
+tabletop-roll = Cut a roll
+tabletop-roll-tip = Cut a paper roll for the piano out of a track’s notes, or a file’s. The piano then plays it by itself.
+tabletop-roll-track = From a track
+tabletop-roll-file = From a MIDI file
+tabletop-unroll = Take the roll out
+tabletop-unroll-tip = Take the paper out of the piano.
+tabletop-tear = Tear it
+tabletop-tear-tip = Tear a hole in the paper: every note under it plays at once. Torn right across, the roll ends there.
+tabletop-tear-off = Tear it off here
+tabletop-wear = Wear it
+tabletop-wear-tip = Say how worn the piano is when the song begins: a string, a hammer, a damper, a leg, the board.
+tabletop-mend = Mend everything
+tabletop-mend-tip = New strings, new felt, three legs, a whole board, and paper without a tear.
+tabletop-scars = Keep the damage
+tabletop-scars-tip = The song begins with the piano as it is now.
+tabletop-throw = Throw
+tabletop-throw-tip = Drag it over the Table and let go, or throw it. Tap: at what is chosen.
+tabletop-throw-one = Throw: { $what }
+tabletop-throws-brick = Brick
+tabletop-throws-ball = Tennis ball
+tabletop-throws-coin = Coin
+tabletop-throws-mallet = Mallet
+tabletop-throws-axe = Axe
+tabletop-gather = Pick everything up
+tabletop-gather-tip = Take away what was thrown.
+tabletop-why-no-throw = It cannot be thrown: its physics did not load.
+tabletop-the-roll = Its roll
+tabletop-ruin = What is left of it
+tabletop-whole = Nothing is broken.
+tabletop-roll-holes = { $name }, { $count ->
+    [one] 1 hole
+   *[other] { $count } holes
+}
+tabletop-roll-held = The paper is held
+tabletop-roll-goes = The paper goes { $rate }
+tabletop-worn-string = A string gone
+tabletop-worn-tune = Out of tune
+tabletop-worn-fray = Frayed
+tabletop-worn-felt = Bare hammer
+tabletop-worn-damper = Damper gone
+tabletop-worn-hammer = Hammer gone
+tabletop-worn-crack = Cracked board
+tabletop-worn-leg = A leg gone
+tabletop-worn-wire = A loose wire
+tabletop-left-strings = { $count ->
+    [one] 1 string gone
+   *[other] { $count } strings gone
+}
+tabletop-left-hammers = { $count ->
+    [one] 1 hammer gone
+   *[other] { $count } hammers gone
+}
+tabletop-left-dampers = { $count ->
+    [one] 1 damper gone
+   *[other] { $count } dampers gone
+}
+tabletop-left-legs = { $count ->
+    [one] 1 leg gone
+   *[other] { $count } legs gone
+}
+tabletop-left-board = The board is cracked by { $much }
+tabletop-why-no-roll = It takes no roll of paper
+tabletop-why-no-paper = There is no paper in it
+tabletop-why-no-notes = There are no notes to cut
+tabletop-why-all-torn = There is hardly any paper left to tear
+tabletop-why-no-wear = Nothing on it wears out
 tabletop-why-no-strings = It has no strings to lay things on
 tabletop-why-strings-full = No more fits on its strings
 tabletop-why-nothing-lies = Nothing lies there

@@ -2,7 +2,7 @@
 // of the engine's settings it is. The Studio, the DAW page and export all read lanes with these. Defines S88Automation.
 (function (root) {
 'use strict';
-const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
+const msg = (/** @type {[string, any?]} */ ...a) => (root.S88L10n || require('./lib/l10n/index.js')).t(...a); // (the bridge loads this before the words are there)
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const AUTO_PARAMS = [
   { id: 'cutoff', lo: 0, hi: 127, paramKey: 'cutoff' },
@@ -80,21 +80,35 @@ function cleanAutoPoints(pts) {
   return out;
 }
 
-/** 0 to 1, or null with no points @param {any} lane @param {number} bar */
+/** how a line goes from one point to the next, by the first one's curve. The engine has the same, by their numbers: src/stellate88/Lanes.cpp */
+const CURVES = ['linear', 'exp', 'log', 'smooth', 'step'];
+const BENDS = [
+  (/** @type {number} */ t) => t,
+  (/** @type {number} */ t) => t * t * t,
+  (/** @type {number} */ t) => 1 - (1 - t) ** 3,
+  (/** @type {number} */ t) => t * t * (3 - 2 * t),
+  () => 0,
+];
+const curveOf = (/** @type {any} */ p) => Math.max(0, CURVES.indexOf(String(p.curve || 'linear').toLowerCase()));
+const heightOf = (/** @type {any} */ p) => clamp(Number(p.val) || 0, 0, 1);
+
+/** how high a lane's line is at a bar: 0 to 1, or null with no points @param {any} lane @param {number} bar @returns {number | null} */
 function evalAutoLane(lane, bar) {
   const pts = lane && Array.isArray(lane.points) ? lane.points : [];
   if (!pts.length) return null;
-  if (pts.length === 1 || bar <= pts[0].bar) return clamp(Number(pts[0].val) || 0, 0, 1);
-  const last = pts[pts.length - 1];
-  if (bar >= last.bar) return clamp(Number(last.val) || 0, 0, 1);
-  for (let i = 0; i < pts.length - 1; ++i) {
-    const a = pts[i], b = pts[i + 1];
-    if (bar >= a.bar && bar <= b.bar) {
-      const t = clamp((bar - a.bar) / Math.max(1e-6, b.bar - a.bar), 0, 1);
-      return clamp(a.val + (b.val - a.val) * t, 0, 1);
-    }
-  }
-  return clamp(Number(last.val) || 0, 0, 1);
+  let k = 0;
+  while (k < pts.length && pts[k].bar <= bar) ++k;
+  if (!k) return heightOf(pts[0]);
+  const a = pts[k - 1], b = pts[k];
+  if (!b) return heightOf(a);
+  const t = clamp((bar - a.bar) / Math.max(1e-6, b.bar - a.bar), 0, 1);
+  return heightOf(a) + (heightOf(b) - heightOf(a)) * BENDS[curveOf(a)](t);
+}
+/** where a lane puts a setting, 0 to 1 of its reach. One that adds moves what a hand set (BASE, 0 to 1) by as far as it is from its middle
+ *  @param {any} lane @param {number} bar @param {number} base */
+function placeOf(lane, bar, base) {
+  const h = evalAutoLane(lane, bar);
+  return h == null ? null : lane.mode === 'offset' ? clamp(base + h - 0.5, 0, 1) : h;
 }
 
 /** its place in S88.PARAMS, or -1 @param {number} track @param {string} paramId */
@@ -116,12 +130,23 @@ function findEngineParamIdx(track, paramId) {
   return -1;
 }
 
+/** what the panels' own lanes are called (ui/os/app/sdk.js): of the song, and of a track @type {Record<string, [any[], number, number]>} */
+const WHOLE = { bpm: [['bpm'], 60, 180], swing: [['swing'], 50, 75], master: [['master'], 0, 100] };
+/** @type {Record<string, (g: any) => [any[], number, number]>} */
+const OWN = {
+  send: g => [['sends', g.k | 0], 0, 100],
+  width: () => [['width'], 0, 200],
+  fenv: () => [['patch', 'fenv'], -100, 100],
+  glide: () => [['patch', 'glide'], 0, 100],
+};
+
 /** where a lane goes in the song S: { path } in it, or { index } in S88.PARAMS, with its range and how finely it steps; null when what it moved is gone. A knob
  * of an instrument (host:) is the instrument's own, ui/os/core/hosts.js. One on a drum of a kit says what it writes instead (onDrum)
  * @param {any} s @param {any} lane @param {(path: (string | number)[]) => any} [was] */
 function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
   const g = lane && lane.target; if (!g || String(g.param).startsWith('host:')) return null;
   const mod = g.module || '', pid = g.param || 'cutoff', t = g.track | 0, k = clamp(g.k | 0, 0, 15), tr = s.tracks[t], def = AUTO_PARAMS.find(x => x.id === pid) || { lo: 0, hi: 127 }, out = { lo: g.lo ?? def.lo, hi: g.hi ?? def.hi, half: mod === 'master' && (pid === 'gain' || pid === 'ceiling') ? 2 : 1 };
+  if (!mod && WHOLE[pid]) { const [path, lo, hi] = WHOLE[pid]; return { ...out, lo: g.lo ?? lo, hi: g.hi ?? hi, path }; }
   if (mod === 'master') return { ...out, path: pid === 'master' ? ['master'] : ['mix', pid] };
   const to = /^(?:bus_)?send([A-P])$/.exec(pid), send = to ? to[1].charCodeAt(0) - 65 : -1;
   if (send >= 0 && !(s.buses || [])[send]) return null;
@@ -131,8 +156,74 @@ function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
   if (tr.mode === 3 && g.pad != null && g.pad >= 0 && g.pad < 16 && def.padPath) return { ...out, path: ['tracks', t, 'kit', g.pad | 0, ...def.padPath] };
   if (tr.mode !== 3 && def.opPath) return { ...out, path: ['tracks', t, 'patch', ...def.opPath] };
   if (send > 2) return { ...out, path: ['tracks', t, 'sends', send] }; // (the engine's own numbers are the first three's)
+  if (OWN[pid]) { const [path, lo, hi] = OWN[pid](g); return { ...out, lo: g.lo ?? lo, hi: g.hi ?? hi, path: ['tracks', t, ...path] }; }
   const index = findEngineParamIdx(t, pid); return index < 0 ? null : { ...out, index };
 }
 
-root.S88Automation = { goes, params: AUTO_PARAMS, pads: PADS, clean: cleanAutoPoints, eval: evalAutoLane, engineParam: findEngineParamIdx };
+const on = (/** @type {any} */ l) => l && l.on !== 0 && l.on !== false && l.target && l.points?.length;
+/** the lanes that this page plays by itself: an instrument's knobs, and the video's @param {any} l */
+const ofPage = l => /^(host:|vid\.)/.test(String(l.target.param));
+const read = (/** @type {any} */ s, /** @type {any[]} */ path) => path.reduce((x, k) => x?.[k], s);
+/** the same song with X at PATH @param {any} s @param {any[]} path @param {any} x @returns {any} */
+const withAt = (s, [k, ...rest], x) => {
+  const next = Array.isArray(s) ? s.slice() : { ...s };
+  next[k] = rest.length ? withAt(next[k] ?? {}, rest, x) : x;
+  return next;
+};
+/** how finely a drum's length is told to the engine: its values at so many places of the lane, evenly apart */
+const FINE = 64;
+/** THE LANES AS THE ENGINE PLAYS THEM (src/stellate88/Lanes.h): each with the places in the song it moves. SONG is as a hand set it; EXPAND makes
+ *  of it what the engine has, where a studio is its several tracks, so that a lane on the studio's fader goes to theirs.
+ *  { id, at: its place as the page knows it, lo, hi, add, pts: [bar, height, curve, ...], to: [{ p: path, m: values from lo to hi }] }
+ *  @param {any} song @param {((s: any) => any) | null} [expand] @returns {any[]} */
+function forEngine(song, expand = null) {
+  const out = /** @type {any[]} */ ([]);
+  for (const l of song?.automation || []) {
+    if (!on(l) || ofPage(l)) continue;
+    const q = /** @type {any} */ (goes(song, l));
+    if (!q || q.path?.[0] === 'bpm') continue; // (tempoLine)
+    const path = q.path || (p => (p.track != null ? ['tracks', p.track] : []).concat(p.at))(root.S88.PARAMS[q.index]);
+    const { lo, hi } = q, row = /** @type {any} */ ({ id: String(l.id), at: path.join('.'), lo, hi, pts: l.points.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => a.bar - b.bar).flatMap((/** @type {any} */ p) => [p.bar, heightOf(p), curveOf(p)]) });
+    if (l.mode === 'offset') row.add = 1;
+    const host = path[0] === 'tracks' && song.tracks[path[1]]?.host;
+    if (q.writes && l.target.param === 'decay') {
+      const ways = Array.from({ length: FINE + 1 }, (_, i) => q.writes(lo + (hi - lo) * i / FINE));
+      row.to = ways[0].map((/** @type {any} */ [p], /** @type {number} */ k) => ({ p, m: ways.map(w => w[k][1]) }));
+      if (row.add) row.base = clamp(Math.cbrt(Math.max(0, ...ways[0].map((/** @type {any} */ [p]) => read(song, p))) / 8000) * 100, lo, hi);
+    } else if (host && host.id !== 'rack' && expand) {
+      const [a, b] = [lo, hi].map(x => /** @type {any} */ (expand)(withAt(song, path, x)));
+      row.to = differ(a, b).map(([p, x, y]) => ({ p, m: [x, y] }));
+      if (row.add) row.base = read(song, path) ?? lo;
+    } else row.to = [{ p: path }];
+    out.push(row);
+  }
+  return out;
+}
+/** A lane on the tempo is the song's tempo line, which the engine, the clocks and a file's length are all reckoned by: its points, or null.
+ *  (A song that has such a line already keeps to it) @param {any} song */
+function tempoLine(song) {
+  const l = song?.tempo?.length ? null : (song?.automation || []).find((/** @type {any} */ q) => on(q) && !q.target.module && q.target.param === 'bpm');
+  if (!l) return null;
+  const { lo, hi } = /** @type {any} */ (goes(song, l)), pts = l.points, out = /** @type {any[]} */ ([]);
+  const put = (/** @type {number} */ bar, /** @type {string} */ to) => out.push({ bar: Math.round(bar * 16) / 16, bpm: root.S88.bpmIn(lo + placeOf(l, bar, clamp((song.bpm - lo) / (hi - lo), 0, 1)) * (hi - lo)), to });
+  if (pts[0].bar > 0) put(0, 'HOLD');
+  pts.forEach((/** @type {any} */ p, /** @type {number} */ i) => {
+    const next = pts[i + 1], kind = curveOf(p), n = next && kind && kind < 4 ? clamp(Math.round((next.bar - p.bar) * 2), 1, 16) : 1;
+    for (let k = 0; k < n; ++k) put(next ? p.bar + (next.bar - p.bar) * k / n : p.bar, kind === 4 ? 'HOLD' : 'LINE');
+  });
+  return out.slice(0, 256);
+}
+/** the numbers that are others in B than in A, in the tracks and the buses: [path, there, here] @param {any} a @param {any} b */
+function differ(a, b) {
+  const out = /** @type {[any[], number, number][]} */ ([]);
+  const walk = (/** @type {any} */ x, /** @type {any} */ y, /** @type {any[]} */ path) => {
+    if (x === y || x == null || y == null || out.length >= 16) return;
+    if (typeof x === 'number' && typeof y === 'number') out.push([path, x, y]);
+    else if (typeof x === 'object' && typeof y === 'object') for (const k of Object.keys(y)) walk(x[k], y[k], path.concat(Array.isArray(y) ? Number(k) : k));
+  };
+  for (const k of ['tracks', 'buses']) walk(a[k], b[k], [k]);
+  return out;
+}
+
+root.S88Automation = { curves: CURVES, forEngine, tempoLine, on, ofPage, place: placeOf, goes, params: AUTO_PARAMS, pads: PADS, clean: cleanAutoPoints, eval: evalAutoLane, engineParam: findEngineParamIdx };
 })(window);

@@ -13,7 +13,9 @@
     "S88SoundCarry",
     "S88Rehearsal",
     "S88MidiIO",
-    "S88Web"
+    "S88Web",
+    "S88Status",
+    "S88Automation"
    ],
    "uses": [],
    "files": [
@@ -22,8 +24,10 @@
     "sound-buffer.js",
     "sound-ahead.js",
     "sound-carry.js",
+    "status.js",
     "rehearsal.js",
     "web-backend.js",
+    "song-automation.js",
     "bridge.js"
    ],
    "bootstrap": true
@@ -201,7 +205,6 @@
     "S88DroneVoices",
     "S88WestDistributorDsp",
     "S88SynthbookMonos", "S88SynthbookDrums", "S88SynthbookPages",
-    "S88Automation",
     "S88NewSchool",
     "S88GenreDials",
     "S88GenreSpl",
@@ -221,6 +224,7 @@
     "S88Melody",
     "S88MelodyStyles",
     "S88TableSolid",
+    "S88TableThrow",
     "S88TableStarts",
     "S88TableThings"
    ],
@@ -256,11 +260,11 @@
     "drone-voices.js",
     "table/things.js",
     "table/solid.js",
+    "table/throw.js",
     "west-distributor-dsp.js",
     "synthbook-monos.js",
     "synthbook-drums.js",
     "synthbook-pages.js",
-    "song-automation.js",
     "new-school.js",
     "stellate-85-voices.js"
    ]

@@ -50,12 +50,12 @@ Table: What each part of a song gets
 
 | Part | Picture |
 | --- | --- |
-| Intro | One quiet picture, with the title. |
+| Intro | Quiet pictures that fade into one another, with the title. |
 | Build | Cuts that come faster, and a window that opens as the filter of the song opens. |
 | Drop or chorus | A flash, a new picture in each bar, and a jump with each kick. |
-| Break | One calm picture. |
+| Break | Calm pictures that fade into one another. |
 | Verse | A picture for two bars. |
-| Outro | The pictures of the intro, the last words, and black. |
+| Outro | The pictures of the intro. The last words land on a cut, and the picture stays until the last sound. |
 
 ## Adding a scene
 

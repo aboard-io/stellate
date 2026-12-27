@@ -1182,14 +1182,14 @@
    "name": "MINUET",
    "path": "spl/lines/minuet.spl",
    "about": "Two voices in G. The first strain stops on D, the second begins there and comes home.",
-   "line": "G 120 3/4 AABB;harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|53#1|4_.|864|7[67]4|[54][32]1|0_.;cello:0|&-1*6|-3 / -3|-4#|-7-6_|-3|-4|-5|-4-6-3|-7"
+   "line": "G 120 3/4 AABB;harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|53#1|4_.|864|7[67]4|[54][32]1|0_.;harp:0|&-1*6|-3 / -3|-4#|-7-6_|-3|-4|-5|-4-6-3|-7"
   },
   {
    "id": "phases",
    "name": "PHASES",
    "path": "spl/lines/phases.spl",
    "about": "One line of thirteen notes, three times, each a sixteenth behind the last.",
-   "line": "Edor 144 AA;marimba:0145610541652xF &.0625*2"
+   "line": "Edor 144 AA;marimba:0145610541652xF &.0625*2;up:0|5|3|4"
   },
   {
    "id": "round",

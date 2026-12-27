@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "Lanes.h"
 #include "SingerPhrase.h"
 #include "ScorePlayer.h"
 #include "BowedModels.h"
@@ -1255,6 +1256,7 @@ struct Song {
     // send is opened as it plays). busAt: a bus's place in it. What goes to a bus that was mixed before it is not played
     int busOrder[numBuses] = {}, busAt[numBuses] = {};
     void orderBuses();
+    std::vector<SongLane> autos; // the song's automation, as places that it moves (Lanes.h)
     bool feeds(int from, int to) const { return to >= 0 && to < nBuses && busAt[to] > busAt[from]; } // (bus from can be heard in bus to)
     int outOfBus(int b) const { const int o = buses[size_t(b)].out; return o >= 1 && o <= nBuses && feeds(b, o - 1) ? o : 0; }
     int outOf(const Track& t) const { return t.out >= 1 && t.out <= nBuses ? t.out : 0; } // a bus the song has, else 0
@@ -1321,7 +1323,7 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
 // the designs (song.micro) and the sets (song.tables) at those places read again: a rack's knob. False: read it all
 bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, const std::vector<int>& sets);
 // those parts of the song read again: whole tracks, the shared effects, the chords. False: read it all
-bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool buses, bool progs);
+bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool buses, bool progs, bool lanes = false);
 // those tracks' patterns read again: a note drawn, moved or taken out. False: read it all
 bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
 void pluckStrings(Song& s); // after either: the plucked sounds the notes ask for

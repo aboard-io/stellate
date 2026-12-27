@@ -5,7 +5,7 @@
 // It stands once for its track (Life::Instrument) and reads which keys are down from the track's own notes.
 #include "Unit.h"
 #include "FxPack.h"
-#include "Lanes.h"
+#include "OscLanes.h"
 
 namespace s88 {
 namespace unit {

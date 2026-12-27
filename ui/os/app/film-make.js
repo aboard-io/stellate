@@ -6,15 +6,17 @@
 //   A.film.over(made, picture), A.film.mine(made, scene, was)   a scene with the hand's changes over it, and what those changes are
 //   A.film.piece(song, secs), A.film.cut(song, film, from, to)   the bars of a short piece round the first drop, and the film cut to it
 // The rules, part by part:
-//   INTRO  one quiet picture for four bars, with the song's name on it. The sound is a thin line.
+//   INTRO  quiet pictures, each fading into the next, with the song's name on them. The sound is a thin line.
 //   BUILD  cuts that come faster to its end, and a window that opens as the song's filter opens. No filter: it opens by itself.
-//   PEAK   (a drop, a chorus) begins with a cut and one flash. A picture for each bar, and each jumps a little with the kick.
+//   PEAK   (a drop, a chorus) begins with a cut and one flash. A picture for each bar, and each jumps with the kick.
 //          A part of many sections goes from whole pictures to halves, a ring, and a mirror.
 //          The last one of a song jumps harder than those before it.
-//   BREAK  one picture, slowly nearer, and nothing jumps.
+//   BREAK  pictures that fade into one another, slowly nearer, and nothing jumps.
 //   VERSE  a picture for two bars, and the sound as low bars.
-//   OUTRO  the pictures of the beginning, further away, the last words, and black.
-// A picture lasts a second at least. The words last three words a second at least, and have a shade under them where they need it.
+//   OUTRO  the pictures of the beginning, further away. The last part of a song comes in with a cut and a flash, and the last words land on it. The picture stays until the last sound.
+// A picture lasts a second at least, and five at most. Pictures that follow one another in a part share a subject or a shape (Stock.kin). A clip goes round with the bars.
+// The words last three words a second at least, and have a shade under them where a picture that they stand on is light. They stand one at a time: the song's name,
+// then the sung words, then the last words. Nothing is written over a picture that has words of its own.
 (function () {
 'use strict';
 const A = /** @type {any} */ (window.S88App), O = window.S88Ops, Names = window.S88Names, Stock = A.filmStock;
@@ -25,10 +27,10 @@ const list = (/** @type {string} */ s) => s.split(' ');
 const LOOKS = [
   { id: 'CITY', name: 'The city at night', why: 'lights, streets and cars', for: /HOUSE|GARAGE|UK|R&B|DRILL|TRAP|NEO|DEEP/, bpm: [100, 135], pal: ['#ff4f9a', '#38d0ff'], bg: '#07060f', font: 'WIDE', look: 'SOLID', treat: 'DUOTONE',
     calm: list('p.city-at-night c.citynight p.golden-gate-bridge c.f-rain'), build: list('c.f-road p.rush-hour-traffic c.citydrive p.city-skyline'),
-    peak: list('c.citydrive c.dancer c.f-road c.tvad p.rush-hour-traffic c.citynight c.splash p.city-at-night'), rest: list('c.f-rain p.golden-gate-bridge p.the-moon'), verse: list('c.citydrive p.city-skyline c.citynight p.rush-hour-traffic') },
+    peak: list('c.citydrive c.dancer c.f-road c.tvad p.rush-hour-traffic c.citynight c.splash p.city-at-night'), rest: list('c.f-rain p.golden-gate-bridge c.citynight'), verse: list('c.citydrive p.city-skyline c.citynight p.rush-hour-traffic') },
   { id: 'MACHINE', name: 'Machines', why: 'wheels, clocks and keys', for: /TECHNO|INDUSTRIAL|MINIMAL|ELECTRO|EBM|HARD/, bpm: [120, 150], pal: ['#ff6a2b', '#e8e2d2'], bg: '#0a0908', font: 'STENCIL', look: 'SOLID', treat: 'DUOTONE',
-    calm: list('c.balance p.keyboard c.f-clock'), build: list('c.f-clock c.gears p.keyboard c.balance'),
-    peak: list('c.gears p.keyboard c.balance c.f-countdown c.phone c.tomorrow p.desk-computer c.f-clock'), rest: list('c.balance p.office-cubicle c.f-clock'), verse: list('c.gears c.phone c.tomorrow p.office-cubicle') },
+    calm: list('c.balance p.keyboard c.f-clock'), build: list('c.gears c.balance c.f-countdown p.keyboard'),
+    peak: list('c.f-clock c.gears c.f-countdown c.balance p.keyboard g.GRID g.TUNNEL p.desk-computer'), rest: list('c.balance p.office-cubicle c.f-clock'), verse: list('c.gears c.balance c.phone p.office-cubicle') },
   { id: 'REEL', name: 'Old films', why: 'faces and streets from old reels', for: /FUNK|SOUL|JAZZ|SWING|BEBOP|DISCO|MOTOWN|GOSPEL|RAG|BIG BAND|BLUES|BOOGIE|DOO/, bpm: [60, 140], pal: ['#ffb347', '#f4e6c8'], bg: '#0d0a07', font: 'SERIF', look: 'SHADOW', treat: 'RAW', grade: { warm: 24, contrast: 14, fade: 10, grain: 34 },
     calm: list('c.marketst c.cat c.singalong'), build: list('c.f-countdown c.marketst c.phone c.devils'),
     peak: list('c.dancer c.devils c.bert c.tvad c.splash c.phone c.marketst c.sedan'), rest: list('c.cat c.singalong c.sedan'), verse: list('c.devils c.phone c.marketst c.bert') },
@@ -103,86 +105,106 @@ const wordsLast = (/** @type {string} */ text, /** @type {number} */ bpm) => Mat
 /** the words of a film in the letters of its look */
 const wordsOf = (/** @type {any} */ L, /** @type {boolean} */ tall, /** @type {string} */ id, /** @type {string} */ text) => ({ ...THING, id, kind: 'TEXT', name: id === 'title' ? 'The title' : 'The last words', text, layer: 0, font: L.font, look: L.look, color: '#ffffff', size: tall ? 44 : 60, fadeIn: 1, fadeOut: 1, ...moves({ w: 84, h: tall ? 34 : 44 }, { scale: 104 }) });
 const shade = (/** @type {number} */ opacity) => ({ ...THING, id: 'shade', kind: 'BOX', name: 'Shade', layer: 2, style: 'FILL', color: '#05060a', at: 0, len: 0, ...moves({ opacity }, {}) });
-const black = (/** @type {number} */ at) => ({ ...THING, id: 'black', kind: 'BOX', name: 'To black', layer: 0, style: 'FILL', color: '#000000', at, len: 0, ...moves({ opacity: 0 }, { opacity: 100 }) });
+const flash = (/** @type {number} */ at, /** @type {number} */ opacity) => ({ ...THING, id: 'flash', kind: 'BOX', name: 'Flash', layer: 0, style: 'FILL', color: '#ffffff', at, len: 1, ease: 'EASE OUT', ...moves({ opacity }, { opacity: 0 }) });
+/** the last words land: large for a beat, and then they stand */
+const lands = (/** @type {number} */ beats) => ({ fadeIn: 0, fadeOut: 0, keys: [{ at: 0, scale: 122, ease: 'EASE OUT' }, { at: 1, scale: 100 }, { at: Math.max(2, beats), scale: 104 }] });
+/** how dark the shade must be for words on these pictures, 0: they need none @param {any} scene @param {any[]} l */
+const darkFor = (scene, l) => { const reads = (/** @type {number} */ o) => l.every(x => { const g = Stock.lightOf({ ...scene, objects: o ? [{ ...shade(o), layer: -1 }] : [] }, x); return g == null || 1.05 / (g + .05) >= 5; }); return [0, 48, 60, 72].find(reads) ?? 80; };
 /** what the film says at its start and at its end */
 const saysOf = (/** @type {any} */ s) => { const film = s.film || {}, title = film.title != null ? String(film.title) : /^(UNTITLED|NEW SONG|SONG)?$/i.test(String(s.name || '').trim()) ? '' : String(s.name); return { title, end: film.end != null ? String(film.end) : title }; };
 
+/** which of a look's pictures each kind of part is given */
+const ROLE = /** @type {Record<string, string>} */ ({ INTRO: 'calm', BUILD: 'build', PEAK: 'peak', BREAK: 'rest', VERSE: 'verse', OUTRO: 'calm' });
 /** the whole film @param {any} s @returns {any[]} */
 function make(s) {
   const film = s.film || {}, chosen = lookOf(film.look), { look: L } = chosen ? { look: chosen } : fits(s), seed = film.seed || 0, tall = film.shape === 'TALL', bpm = s.bpm || 120, all = parts(s), kick = kickOf(s), out = /** @type {any[]} */ ([]);
   const { title, end } = saysOf(s);
+  // (a quiet picture lasts two bars, one where that is more than five seconds, four where it is less than three)
+  const still = [16, 8, 4].find(b => b * 60 / bpm <= 5.2) || 4;
   const least = shortest(bpm), drums = kick.signal !== 'LFO';
-  /** the picture of a role: the next one each time the role comes, begun elsewhere by the seed, and never one of the last few */
+  /** the picture of a role: the next one each time the role comes, begun elsewhere by the seed, never one of the last two, and one that goes with the picture before it (by). read: words stand on it */
   const pools = /** @type {Record<string, string[]>} */ ({ calm: L.calm, build: L.build, peak: L.peak, rest: L.rest, verse: [...new Set([...L.verse, ...L.build, ...L.calm])] });
   const used = /** @type {Record<string, number>} */ ({}), last = /** @type {string[]} */ ([]);
-  const next = (/** @type {string} */ role) => {
-    const l = pools[role], away = Math.min(3, l.length - 1); let k = '';
-    for (let n = 0; n < l.length; ++n) { used[role] = (used[role] ?? seed * 3 - 1) + 1; k = l[used[role] % l.length]; if (!last.slice(-away).includes(k)) break; }
-    last.push(k); return k;
+  const next = (/** @type {string} */ role, by = '', read = false) => {
+    const from = (used[role] ?? seed * 3 - 1) + 1, l = pools[role].map((_, i, all) => ({ i: from + i, k: all[(from + i) % all.length] })).filter(q => !read || !Stock.written(q.k));
+    const of = (/** @type {{ k: string }} */ q) => { const ago = last.length - 1 - last.lastIndexOf(q.k), had = last.includes(q.k); return (had && ago < 1 ? -9 : had && ago < 2 ? -4 : had && ago < 3 ? 0 : 2) - (q.k === coming ? 6 : 0) - (q.k === by ? 9 : 0) + (by && Stock.kin(by, q.k) ? 3 : 0); };
+    const q = l.sort((a, b) => of(b) - of(a) || a.i - b.i)[0]; used[role] = q.i; last.push(q.k); return q.k;
   };
+  let coming = ''; // (the picture that the next part begins with: this one keeps away from it)
+  let shown = /** @type {Record<string, number>} */ ({}), again = 0;
   const picture = (/** @type {string} */ key, /** @type {any} */ o) => {
     // (in a look of two colours a photo has its own colours where the song is quiet, so that the loud parts are another place)
     const t = Stock.thing(key), clip = t.kind === 'CLIP', gen = t.kind === 'VSE', two = L.treat === 'DUOTONE', look = clip || (two && !o.slow) ? L.treat : 'RAW';
-    return { ...THING, ...t, name: key.slice(2).replace(/^f-/, '').replace(/-/g, ' '), layer: 3, at: 0, len: 0, color: o.color || L.pal[0], ...(gen ? { speed: o.slow ? 34 : 70 } : { clipLook: look }), ...(clip ? { loop: 'PING' } : {}), ...(o.fold && !gen ? { fold: true } : {}), ...(L.grade && !gen ? { grade: L.grade } : {}), ...o.of };
+    if (clip) shown[t.clip] = (shown[t.clip] ?? again - 1) + 1; // (a clip that comes again goes on, and does not begin again)
+    return { ...THING, ...t, name: key.slice(2).replace(/^f-/, '').replace(/-/g, ' '), layer: 3, at: 0, len: 0, color: o.color || L.pal[0], ...(gen ? { speed: o.slow ? 34 : 70 } : { clipLook: look }), ...(clip ? { loop: t.clip.startsWith('f-') ? 'LOOP' : 'PING' } : {}), ...(clip && !o.slow ? { fit: Stock.beatsOf(t.clip, bpm), ...(shown[t.clip] ? { skipB: shown[t.clip] * 4 } : {}) } : {}), ...(o.fold && !gen ? { fold: true } : {}), ...(L.grade && !gen ? { grade: L.grade } : {}), ...o.of };
   };
   const jumps = (/** @type {number} */ amount) => [{ ...kick, port: 'SCALE', amount }];
   /** pictures one after another: lengths in beats */
-  const cuts = (/** @type {string} */ role, /** @type {number[]} */ lens, /** @type {(k: number) => any} */ more) => { let at = 0; return lens.map((len, k) => { const o = more(k), one = picture(next(role), o), last = k === lens.length - 1; const q = { ...one, id: 'shot' + (k + 1), at, len: last ? 0 : len }; at += len; return q; }); };
+  const cuts = (/** @type {string} */ role, /** @type {number[]} */ lens, /** @type {(k: number) => any} */ more, read = false) => { let at = 0, by = ''; return lens.map((len, k) => { const o = more(k), one = picture(by = next(role, o.by || by, read), o), last = k === lens.length - 1; const q = { ...one, id: 'shot' + (k + 1), at, len: last ? 0 : len }; at += len; return q; }); };
+  /** quiet pictures, one after another at the back: each fades in over the one before, which stays until it is there */
+  const fades = (/** @type {string} */ role, /** @type {number} */ beats, /** @type {any} */ o, read = false) => cuts(role, bars(beats, still), () => o, read).map((q, k, l) => ({ ...q, len: k < l.length - 1 ? q.len + 2 : 0, ...(k ? { fadeIn: 2 } : {}) }));
   const near = (/** @type {number} */ a, /** @type {number} */ z) => moves({ scale: a }, { scale: z });
   const wave = () => ({ ...THING, id: 'line', kind: 'WAVE', name: 'The sound', layer: 1, blend: 'SCREEN', style: 'NEON', color: L.pal[1], at: 0, len: 0, ...moves({ y: tall ? 84 : 82, w: 100, h: tall ? 10 : 18, opacity: 70 }, {}) });
   const words = (/** @type {string} */ id, /** @type {string} */ text, /** @type {any} */ o) => ({ ...wordsOf(L, tall, id, text), ...o });
   const bars = (/** @type {number} */ n, /** @type {number} */ len) => { const l = []; for (let left = n; left > 0; left -= len) l.push(Math.min(len, left)); return l; };
 
   for (const p of all) for (let i = p.from; i <= p.to; ++i) {
+    // (each part begins at a place of its own in the look's pictures, whatever came before: a part made longer leaves the others as they were)
+    if (i === p.from) { for (const role of Object.keys(pools)) used[role] = seed * 3 - 1 + p.nth * 3; shown = {}; again = p.nth; last.length = 0;
+      const n = all[all.indexOf(p) + 1], l = n ? pools[ROLE[n.kind]].filter(k => !(sung(s, n.from) || n.from === s.sections.length - 1) || !Stock.written(k)) : [], all1 = n ? pools[ROLE[n.kind]] : [], at = seed * 3 + (n?.kind === 'OUTRO' ? 0 : (n?.nth || 0) * 3);
+      coming = all1.map((_, k) => all1[(at + k) % all1.length]).find(k => l.includes(k)) || ''; }
+
     const sec = s.sections[i], sc = s.scenes.find((/** @type {any} */ q) => q.id === sec.scene), nth = i - p.from, size = Math.max(1, sec.bars || 4) * (sec.repeat || 1), beats = size * 4, first = i === 0, lastOne = i === s.sections.length - 1, color = L.pal[(p.nth + nth) % 2], sings = sung(s, i);
+    const text = first && (p.kind === 'INTRO' || title) ? title : lastOne && s.sections.length > 1 ? end : '', read = !!text || sings;
     /** @type {any[]} */ let l = []; let trans = { mode: 'CUT', beats: 1 }, why = '';
-    const single = first && p.kind !== 'INTRO' && title; // (a song that begins at once has its name there all the same)
     if (p.kind === 'INTRO') {
-      l = cuts('calm', bars(beats, 32), () => ({ slow: true, color, of: near(104, 116) })); if (!sings) l.push(wave());
-      if (nth) trans = { mode: 'CROSSFADE', beats: 4 }; why = 'Quiet: one picture, slowly nearer';
+      l = fades('calm', beats, { slow: true, color, of: near(104, 114) }, read); if (!sings) l.push(wave());
+      if (nth) trans = { mode: 'CROSSFADE', beats: 4 }; why = 'Quiet pictures, slowly nearer';
     } else if (p.kind === 'BUILD') {
       const end = i === p.to, lens = !end || beats < 8 ? bars(beats, 8) : [...bars(beats - 8, 8), 4, ...(least > 2 ? [4] : [2, 2])];
-      l = cuts('build', lens, () => ({ color, of: near(104, 112) }));
+      l = cuts('build', lens, () => ({ color, of: near(104, 112) }), read);
       // (the line that opens over the whole of the rise: builds one after another are one)
       const k = all.indexOf(p); let a = k, z = k; while (all[a - 1]?.kind === 'BUILD') --a; while (all[z + 1]?.kind === 'BUILD') ++z;
       const line = opens(s, all[a].at, all[z].at + all[z].bars) || opens(s, p.at, p.at + p.bars);
-      const free = L.peak.filter((/** @type {string} */ x) => !l.some(o => Stock.key(o) === x)), window = { ...picture(free[(seed * 3 + p.nth) % free.length], { color: L.pal[(p.nth + nth + 1) % 2] }), id: 'window', name: 'The window', layer: 1 };
+      const by = Stock.key(l[0]), all1 = L.peak.filter((/** @type {string} */ x) => !l.some(o => Stock.key(o) === x) && !Stock.written(x) && x !== coming), near1 = all1.filter((/** @type {string} */ x) => Stock.kin(by, x)), free = near1.length ? near1 : all1, inside = free[(seed * 3 + p.nth + nth) % free.length], window = { ...picture(inside, { color: L.pal[(p.nth + nth + 1) % 2] }), id: 'window', name: 'The window', layer: 1 };
+      last.push(inside); // (the drop does not begin with it)
       l.push(line ? { ...window, ...moves({ w: 26, h: tall ? 16 : 30 }, {}), patch: [{ track: line.target?.track ?? 0, lane: line.id, signal: 'LINE', port: 'OPEN', amount: 80 }] }
         : { ...window, ease: 'EASE IN', ...moves({ w: 26, h: tall ? 16 : 30, scale: end && nth ? 160 : 90 }, { scale: end ? 270 : 160 }) });
       why = line ? `Cuts, and a window that opens with ${String(line.name || 'the filter').toLowerCase()}` : 'Cuts that come faster, and a window that opens';
     } else if (p.kind === 'PEAK') {
       const long = Math.max(4, least), more = p.nth > 0 && p.nth === p.of - 1, way = nth ? ['HALVES', 'RING', 'MIRROR', 'WHOLE'][(nth - 1 + p.nth + seed) % 4] : 'WHOLE';
-      const shot = (/** @type {number} */ k) => ({ color: L.pal[(k + nth) % 2], fold: way === 'MIRROR', of: { ...near(k % 2 ? 112 : 104, k % 2 ? 104 : 112), patch: jumps(more ? 15 : 9) } });
-      l = cuts('peak', bars(beats, way === 'MIRROR' ? long * 2 : long), shot);
+      const shot = (/** @type {number} */ k) => ({ color: L.pal[(k + nth) % 2], fold: way === 'MIRROR', of: { ...near(k % 2 ? 112 : 104, k % 2 ? 104 : 112), patch: jumps(more ? 24 : 16) } });
+      l = cuts('peak', bars(beats, way === 'MIRROR' ? long * 2 : long), shot, read);
       if (way === 'HALVES') {
         const side = (/** @type {number} */ k) => tall ? { y: k % 2 ? 25 : 75, h: 50 } : { x: k % 2 ? 25 : 75, w: 50 };
-        const other = cuts('peak', bars(beats, long), k => ({ color: L.pal[(k + nth + 1) % 2], of: { ...moves({ ...side(k), scale: 100 }, {}), patch: [] } }));
+        const other = cuts('peak', bars(beats, long), k => ({ by: Stock.key(l[k]), color: L.pal[(k + nth + 1) % 2], of: { ...moves({ ...side(k), scale: 100 }, {}), patch: [] } }), read);
         l.push(...other.map((o, k) => ({ ...o, id: 'half' + (k + 1), name: o.name, layer: 2 })));
       }
-      if (way === 'RING' || (way === 'WHOLE' && !sings) || (more && way === 'HALVES')) l.push({ ...THING, id: 'ring', kind: 'RING', name: 'Ring', layer: 1, blend: 'SCREEN', style: 'NEON', color: L.pal[1], at: 0, len: 0, ...moves({ w: way === 'RING' ? 62 : 44, h: way === 'RING' ? 62 : 44, opacity: way === 'RING' ? 95 : 70 }, { rot: 90 }), patch: jumps(38) });
-      if (!nth) l.push({ ...THING, id: 'flash', kind: 'BOX', name: 'Flash', layer: 0, style: 'FILL', color: '#ffffff', at: 0, len: 1, ease: 'EASE OUT', ...moves({ opacity: 90 }, { opacity: 0 }) });
+      if (way === 'RING' || (way === 'WHOLE' && !sings) || (more && way === 'HALVES')) l.push({ ...THING, id: 'ring', kind: 'RING', name: 'Ring', layer: 1, blend: 'SCREEN', style: 'NEON', color: L.pal[1], at: 0, len: 0, ...moves({ w: way === 'RING' ? 62 : 44, h: way === 'RING' ? 62 : 44, opacity: way === 'RING' ? 95 : 70 }, { rot: 90 }), patch: jumps(45) });
+      if (!nth) l.push(flash(0, 90));
       why = !nth ? `It hits: a cut, a flash, and all jumps with the ${drums ? 'kick' : 'beat'}` : way === 'HALVES' ? 'Two pictures at once, a new pair each bar' : way === 'MIRROR' ? 'The picture folded, longer shots' : way === 'RING' ? 'A ring that jumps with the kick' : 'A picture for each bar'; if (more && !nth) why += ', harder than the last time';
     } else if (p.kind === 'BREAK') {
-      l = cuts('rest', bars(beats, 32), () => ({ slow: true, color, of: near(100, 114) }));
-      trans = { mode: 'CROSSFADE', beats: 4 }; why = 'Calm: one picture, and nothing jumps';
+      l = fades('rest', beats, { slow: true, color, of: near(100, 110) }, read);
+      trans = { mode: 'CROSSFADE', beats: 4 }; why = 'Calm pictures, and nothing jumps';
     } else if (p.kind === 'OUTRO') {
-      used.calm = seed * 3 - 1 + nth; l = cuts('calm', bars(beats, 32), () => ({ slow: true, color, of: near(118, 104) })); if (!sings) l.push(wave());
+      used.calm = seed * 3 - 1 + nth; l = fades('calm', beats, { slow: true, color, of: near(114, 104) }, read); if (!sings) l.push(wave());
       trans = { mode: 'CROSSFADE', beats: 4 }; why = 'The beginning again, further away';
     } else {
-      l = cuts('verse', bars(beats, 8), k => ({ color: L.pal[(k + nth) % 2], of: near(k % 2 ? 110 : 102, k % 2 ? 102 : 110) }));
+      l = cuts('verse', bars(beats, 8), k => ({ color: L.pal[(k + nth) % 2], of: near(k % 2 ? 110 : 102, k % 2 ? 102 : 110) }), read);
       if (!sings) l.push({ ...THING, id: 'bars', kind: 'BARSEQ', name: 'The sound', layer: 1, blend: 'SCREEN', style: 'NEON', color: L.pal[1], at: 0, len: 0, ...moves({ y: tall ? 90 : 88, w: 100, h: 14, opacity: 60 }, {}) });
       if (nth || p.nth) trans = { mode: 'CUT', beats: 1 }; why = sings ? 'A picture for two bars, and the words' : 'A picture for two bars, and the sound as bars';
     }
-    // the words, and what they stand on
-    const text = first && (p.kind === 'INTRO' || single) ? title : lastOne && s.sections.length > 1 ? end : '';
+    // the words, and what they stand on. The sung ones wait until the others have gone (clear)
+    let clear = 0;
     if (text) {
-      const need = wordsLast(text, bpm) + 2, at = lastOne ? 0 : Math.min(2, Math.max(0, beats - need)), long = lastOne ? Math.max(need, beats - 4) : Math.min(beats - at, Math.max(need, 12));
-      l.push(words(first ? 'title' : 'last', text, { at, len: at + long >= beats ? 0 : long })); why += first ? ', with the name of the song' : ', and the last words';
+      const need = wordsLast(text, bpm) + 2, at = lastOne && !first ? 0 : Math.min(2, Math.max(0, beats - need)), long = lastOne ? beats : Math.min(beats - at, Math.max(need, 12));
+      l.push(words(first ? 'title' : 'last', text, { at, len: at + long >= beats ? 0 : long, ...(first ? {} : lands(beats)) })); clear = at + long; why += first ? ', with the name of the song' : ', and the last words';
     }
-    if (sings) l.push({ ...THING, id: 'lyrics', kind: 'LYRICS', name: 'Lyrics', layer: 0, lyricStyle: p.kind === 'PEAK' && !text ? 'BIG' : 'SUBTITLE', color: L.pal[0], font: L.font, look: 'SOLID', text: '', at: 0, len: 0, ...moves({ y: 84, w: 90, h: 20 }, {}) });
-    if (lastOne && beats >= 8) l.push(black(beats - 4)); // (over the words too)
+    if (lastOne && !first) { trans = { mode: 'CUT', beats: 1 }; if (!l.some(o => o.id === 'flash')) l.push(flash(0, 60)); }
+    if (sings && clear < beats) l.push({ ...THING, id: 'lyrics', kind: 'LYRICS', name: 'Lyrics', layer: 0, lyricStyle: p.kind === 'PEAK' && !text ? 'BIG' : 'SUBTITLE', color: L.pal[0], font: L.font, look: 'SOLID', text: '', at: clear, len: 0, ...moves({ y: 84, w: 90, h: 20 }, {}) });
     const scene = /** @type {any} */ ({ id: 'made' + (i + 1), name: sc?.name || p.name, bars: size, bg: L.bg, color, trans, objects: l, why });
-    const on = l.find(o => o.kind === 'TEXT') && l.find(o => o.layer === 3); if (on) { const g = Stock.lightOf(scene, on); if (g != null && 1.05 / (g + .05) < 5) scene.objects.splice(1, 0, shade(48)); }
+    const said = l.find(o => o.kind === 'TEXT'), under = said ? l.filter(o => /^(shot|half)/.test(o.id) && o.at < said.at + (said.len || beats) && (!o.len || o.at + o.len > said.at)) : [], dark = said ? darkFor(scene, under) : 0;
+    if (dark) l.splice(l.reduce((last, o, i) => (/^(shot|half)/.test(o.id) ? i + 1 : last), 0), 0, shade(dark));
     out.push(scene);
   }
   return out;
@@ -195,7 +217,7 @@ function piece(s, secs) {
   const peaks = all.filter((/** @type {any} */ p) => p.kind === 'PEAK'), hit = peaks.find((/** @type {any} */ p) => p.at >= half && p.at - half + n <= total) || peaks[0] || { at: total >> 1 }, from = clamp(hit.at - half, 0, total - n);
   return { from, to: from + n };
 }
-/** a film's scenes for a piece of the song: its words stand at the start and the end of the piece, and it goes to black. film: as it is shown, changed here
+/** a film's scenes for a piece of the song: its words stand at the start and the end of the piece. film: as it is shown, changed here
  * @param {any} s @param {any} film @param {number} from @param {number} to */
 function cut(s, film, from, to) {
   const L = lookOf(s.film?.look) || fits(s).look, tall = film.shape === 'TALL', { title, end } = saysOf(s), bpm = s.bpm || 120; let at = 0;
@@ -205,10 +227,11 @@ function cut(s, film, from, to) {
     const q = of(bar), beats = q.bars * 4, start = (bar - q.at) * 4, len = id === 'last' ? (to - bar) * 4 : Math.min(beats - start, wordsLast(text, bpm) + 2); if (!text || !q) return;
     // (the sung words make way for them: at the end they stop, at the start they stand below)
     q.sc.objects = q.sc.objects.flatMap((/** @type {any} */ o) => o.kind !== 'LYRICS' ? [o] : id === 'last' ? start ? [{ ...o, len: start }] : [] : [{ ...o, lyricStyle: 'SUBTITLE' }]);
-    q.sc.objects = q.sc.objects.filter((/** @type {any} */ o) => o.id !== id); q.sc.objects.push({ ...wordsOf(L, tall, id, text), at: start, len }, { ...shade(48), id: id + 'Shade', layer: 1, at: start, len, fadeIn: 1, fadeOut: 1 });
+    q.sc.objects = q.sc.objects.filter((/** @type {any} */ o) => o.id !== id); const under = q.sc.objects.filter((/** @type {any} */ o) => o.layer >= 2 && o.kind !== 'BOX' && (o.at || 0) < start + len && (!o.len || o.at + o.len > start)), ends = id === 'last';
+    q.sc.objects.push({ ...wordsOf(L, tall, id, text), at: start, len, ...(ends ? lands(len) : {}) }, { ...shade(Math.max(48, darkFor(q.sc, under))), id: id + 'Shade', layer: 1, at: start, len, fadeIn: ends ? 0 : 1, fadeOut: ends ? 0 : 1 }, ...(ends ? [flash(start, 60)] : []));
   };
   if (from > 0) say('title', title, from);
-  if (to < at) { const long = Math.ceil((wordsLast(end, bpm) + 4) / 4), q = of(to - .01); say('last', end, Math.max(q.at, to - long)); q.sc.objects.push({ ...black((to - q.at) * 4 - 2), len: 2 }); }
+  if (to < at) { const long = Math.ceil((wordsLast(end, bpm) + 4) / 4), q = of(to - .01); say('last', end, Math.max(q.at, to - long)); }
   return film;
 }
 
@@ -252,5 +275,15 @@ function mine(scene, n, was, said = {}) {
   if (Object.keys(set).length) m.set = set; if (Object.keys(things).length) m.things = things; if (more.length) m.more = more; if (!O.equal(order, plain)) m.order = order;
   return Object.keys(m).length ? { mine: m } : null;
 }
-Object.assign(A.film, { MASTER: { trails: 0, bloom: 24, vignette: 30, scan: false, guides: true, showLyrics: true }, LOOKS, lookOf, fits, kickOf, parts, piece, cut, made, over, mine });
+/** the film stops at a bar, and its picture there goes on for as long as the music rings: what stood to that bar stands to the new end. The bars it got
+ * @param {any} film @param {number} to @param {number} bars */
+function held(film, to, bars) {
+  const more = Math.ceil(bars - 1e-6); let at = 0, i = 0; if (!film.scenes.length || !(more > 0)) return 0;
+  while (i < film.scenes.length - 1 && at + (film.scenes[i].bars || 4) < to - 1e-6) at += film.scenes[i++].bars || 4;
+  const q = film.scenes[i], end = (to - at) * 4;
+  q.objects = q.objects.filter((/** @type {any} */ o) => (o.at || 0) < end - 1e-6);
+  for (const o of q.objects) if (o.len > 0 && (o.at || 0) + o.len >= end - 1e-6) { o.len = 0; o.fadeOut = 0; }
+  q.bars = Math.max(q.bars || 4, to - at + more); film.scenes.length = i + 1; return more;
+}
+Object.assign(A.film, { MASTER: { trails: 0, bloom: 24, vignette: 30, scan: false, guides: true, showLyrics: false }, LOOKS, lookOf, fits, kickOf, parts, piece, cut, held, made, over, mine });
 })();

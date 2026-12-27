@@ -133,6 +133,13 @@ Turning::Turn* Turning::find(const TurnKey& k) {
     return nullptr;
 }
 
+void turnPut(Song& s, const TurnKey& k, float v) {
+    float* p = turnPlace(s, k);
+    if (p == nullptr) return;
+    if (float* b = basePlace(s, k)) *b += v - *p;
+    *p = v;
+}
+
 void Turning::put(Song& s, const Turn& t, float v) {
     if (t.k.field < TURN_SOUND) { applyMixField(s, t.k.field, t.k.b, t.k.c, t.k.d, v); return; }
     if (float* p = turnPlace(s, t.k)) *p = v;

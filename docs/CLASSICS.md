@@ -292,7 +292,7 @@ of what is in it (`keepSet`, `Tables.h`), and the mark goes in the unit's config
 | CPU, one cube, four voices | 4.8% of a core, 7.1% in the browser's engine (QUINTET at four voices 8.3% and 11.4%) |
 | CPU, three cubes in one rack, four voices of each | 7.0% of a core, 10.2% in the browser's engine |
 
-**CHANDELIER.** Six voices, each of three oscillators into a ladder of its own. `Lanes.h` runs the three together, their corners
+**CHANDELIER.** Six voices, each of three oscillators into a ladder of its own. `OscLanes.h` runs the three together, their corners
 rounded over four samples, with the second locked to the first when asked. The mixer pushes the ladder, twice a sample, and
 that is where three thicken. The third oscillator and the filter's contour bend the pitch and width of the first two, and the
 filter: the third at audio rate, before the ladder, inside the same half sample. WHOLE lets each contour run its attack and

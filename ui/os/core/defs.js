@@ -78,6 +78,7 @@ const BUILT = (() => {
     twelve('JUST', [0, 111.731, 203.91, 315.641, 386.314, 498.045, 590.224, 701.955, 813.686, 884.359, 1017.596, 1088.269], 'Five-limit just intonation on the key: pure thirds and fifths'),
     twelve('PYTHAGOREAN', [0, 113.685, 203.91, 294.135, 407.82, 498.045, 611.73, 701.955, 792.18, 905.865, 996.09, 1109.775], 'Pure fifths from the key: bright thirds, the medieval sound'),
     twelve('MEANTONE', [0, 76.049, 193.157, 310.265, 386.314, 503.422, 579.471, 696.578, 772.627, 889.735, 1006.843, 1082.892], 'Quarter-comma meantone: pure thirds, sweet near the key'),
+    twelve('MEANTONE MINOR', [0, 117.108, 193.157, 310.265, 386.314, 503.422, 579.471, 696.578, 813.686, 889.735, 1006.843, 1082.892], 'Quarter-comma meantone for a minor key: its flat sixth is in tune'),
     edo(19, '19 equal steps an octave, a step a key from middle C'),
     edo(24, 'Quarter tones: 24 equal steps an octave, a step a key'),
     edo(31, '31 equal steps an octave, near meantone, a step a key'),

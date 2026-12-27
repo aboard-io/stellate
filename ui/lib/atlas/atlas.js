@@ -24,7 +24,13 @@ function create(el, o) {
   const draw = (o.draw || GL.create)(cv, { woke: () => wake(), measured: () => m.forget(), plain: o.plain, look: o.look && { paints: o.look.names, type: o.look.type } }), stats = { frames: 0, work: /** @type {number[]} */ ([]), holes: 0, ops: 0 };
   let asked = false, next = 0, shut = false, begun = false, due = false, drawn = /** @type {any[]} */ ([]), start = /** @type {any} */ (null); /** what is mounted in the lock @type {any} */ let mounted = null;
   /** nobody sees the map: it arrives where it is going, then nothing is drawn, and a frame that was asked for meanwhile comes when it is seen again */ let resting = false, owed = false, letGo = 0;
-  const wake = () => { if (resting && !m.moving) { owed = true; return; } if (!asked && !shut) { asked = true; next = requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
+  /** more than what moves over the map is to be drawn */ let all = true;
+  /** what the map was the last time, and how large @type {{ list: any[], w: number, h: number } | null} */ let last = null;
+  const wake = () => { all = true; ask(); };
+  const ask = () => { if (resting && !m.moving) { owed = true; return; } if (!asked && !shut) { asked = true; next = requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
+  /** another frame, in which only what is drawn over the map (`over`) is another than in the last one: the map itself is not
+   * laid out or drawn again */
+  const lively = () => ask();
   const m = Model.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, ground: o.ground, icon: o.icon, look: o.look, likes: o.likes, use: o.use, engine: o.engine, hosted: o.hosted, t: o.t, only: o.only, still: () => still.matches, woke: () => wake(), moved: () => { due = true; wake(); if (o.moved) o.moved(api); }, say: (/** @type {string} */ t) => { say.textContent = t; if (o.told) o.told(t); },
     lock: { begin(/** @type {any} */ L) { unmount(); box.replaceChildren(); el.classList.remove('locked'); el.classList.add('locking'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.n.name); put(L.a); }, move: put, arrive, swap(/** @type {any} */ L) { unmount(); box.setAttribute('aria-label', L.n.name); arrive(L); }, leave() { unmount(); box.replaceChildren(); box.style.transition = ''; hint.hidden = true; el.classList.remove('locked'); el.classList.add('locking'); if (!o.hosted) el.focus({ preventScroll: true }); }, land() { unmount(); box.hidden = true; box.replaceChildren(); hint.hidden = true; el.classList.remove('locking', 'locked'); }, pull, edge: () => !(mounted && mounted.scale) || mounted.scale() } });
   /** what the canvas has now @type {any} */ let worn = o.look;
@@ -48,10 +54,24 @@ function create(el, o) {
 
   // ---- a frame
   function frame(/** @type {number} */ now) {
-    asked = false; if (shut) return; const t0 = performance.now(), s = size(), f = m.tick(Math.max(now, m.now), s); if (f.list) { const l = o.over ? under(f.list, o.over(m.scene.shown, s, api, f.list), m.scene.names) : f.list; wear(m.scene.look); draw.draw(l, s.w, s.h, m.scene.look.colors.ground); stats.ops = l.length; drawn = l; }
+    asked = false;
+    if (shut) return;
+    const t0 = performance.now(), s = size();
+    /** the map is as it was, and only what is over it is another */
+    const same = !all && !!last && last.w === s.w && last.h === s.h && !m.moving;
+    all = false;
+    const f = same && last ? { list: last.list, more: false } : m.tick(Math.max(now, m.now), s);
+    if (f.list) {
+      const { names, look } = m.scene, l = o.over ? under(f.list, o.over(m.scene.shown, s, api, f.list), names) : f.list;
+      wear(look);
+      draw.draw(l, s.w, s.h, look.colors.ground, same ? l === f.list ? l.length : names : 0);
+      stats.ops = l.length;
+      drawn = l;
+    }
+    last = f.list && { list: f.list, w: s.w, h: s.h };
     stats.holes += m.holes; m.holes = 0; ++stats.frames; stats.work.push(performance.now() - t0); if (stats.work.length > 4000) stats.work.shift();
     if (m.ready && !begun) { begun = true; if (o.layer) run('see.layer', { name: o.layer }); if (start) goTo(start, true); el.dispatchEvent(new CustomEvent('atlas-ready')); wake(); }
-    if (f.more) wake(); else if (due) { due = false; address(); } // (written when it rests: before that, what is under the eye has not been drawn)
+    if (f.more) wake(); else if (due && !pointer.busy) { due = false; address(); } // (written when it rests, and no hand is at it: before that, what is under the eye has not been drawn)
     for (const f of [...watchers]) f(now);
   }
   /** Told after each frame. There are frames while anything moves, comes or changes, and none after, so nobody has to look now and then
@@ -139,11 +159,11 @@ function create(el, o) {
     if (a) goTo(a, false);
     else { restoreView(false); run('eye.home'); }
   };
-  const sized = new ResizeObserver(() => { if (m.L && !m.L.going) { const b = m.box(), s = size(); box.style.width = Math.round(s.w) + 'px'; box.style.height = Math.round(s.h - b.y) + 'px'; } wake(); });
+  const sized = new ResizeObserver(() => { pointer.moved(); if (m.L && !m.L.going) { const b = m.box(), s = size(); box.style.width = Math.round(s.w) + 'px'; box.style.height = Math.round(s.h - b.y) + 'px'; } wake(); });
   const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, HANDS = /** @type {any[]} */ ([['pointerdown', (/** @type {PointerEvent} */ e) => { if (!inUse(e)) down(e); }], ['pointerdown', (/** @type {PointerEvent} */ e) => { if (inUse(e)) down(e); }, true], ['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['wheel', wheel, { passive: false }], ['keydown', key], ['touchmove', noTouch, { passive: false }]]); for (const [t, f, q] of HANDS) el.addEventListener(t, f, q); sized.observe(el); if (o.address === true) { start = read(); addEventListener('popstate', popped); }
 
   const settle = async () => { for (let i = 0; i < 900 && (asked || m.moving) && !shut; ++i) await new Promise(r => requestAnimationFrame(r)); };
-  const api = { /** the marks of the last picture */ get drawn() { return drawn; }, model: m, setBrowser, wake, watch, run, stats, draw,
+  const api = { /** the marks of the last picture */ get drawn() { return drawn; }, model: m, setBrowser, wake, lively, watch, run, stats, draw,
     restore(/** @type {string} */ hash) {
       const a = read(hash);
       if (a) goTo(a, true);
@@ -151,7 +171,7 @@ function create(el, o) {
     },
     lock: m.lock, get commands() { return m.commands; }, can: m.can, el,
     /** goes to a thing, and is there when this is @param {string} id @param {{ now?: boolean, lock?: boolean, share?: number, ms?: number }} [q] */ async go(id, q = {}) { if (run('eye.go', { id, now: q.now || q.ms === 0, open: q.lock, share: q.share }) === false) return false; for (let i = 0; i < 900 && m.moving && !shut; ++i) await new Promise(r => requestAnimationFrame(r)); return !shut && !!m.scene.of(id) || m.lock.id === id; },
-    fly: (/** @type {View} */ v) => m.tell('map:eye.fly', { x: v.x, y: v.y, z: v.z }), home: () => run('eye.home'), out: () => run('back'), look: (/** @type {View} */ v) => run('eye.look', { x: v.x, y: v.y, z: v.z }), settle,
+    fly: (/** @type {View} */ v) => m.tell('map:eye.fly', { x: v.x, y: v.y, z: v.z }), home: () => run('eye.home'), out: () => run('back'), /** who asks for a view has a frame of it, also when it is the one there is */ look: (/** @type {View} */ v) => { const r = run('eye.look', { x: v.x, y: v.y, z: v.z }); wake(); return r; }, settle,
     /** Rest while something else is in front. After a while the graphics processor lets go of the pictures too @param {boolean} on */
     rest(on) {
       if (resting === on) return;
@@ -176,13 +196,23 @@ function create(el, o) {
 function pointers(el, m, run, address) {
   // ---- the hands
   /** @type {Map<number, { x: number, y: number }>} */ const fingers = new Map(); /** @type {any} */ let two = null, one = null, wheelT = 0, wheelF = 1, edge = /** @type {boolean | null} */ (null); /** @type {Array<[number, number, number]>} */ let trail = [];
-  const at = (/** @type {any} */ e) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  /** the wheel turns, or did a moment ago */ let wheeling = false;
+  /** Where the map is on the page. To ask has the browser lay the page out, so it is asked once for a gesture
+   * @type {DOMRect | null} */ let place = null;
+  let placed = 0;
+  const at = (/** @type {any} */ e) => {
+    const t = performance.now();
+    if (!place || t - placed > REST) place = el.getBoundingClientRect();
+    placed = t;
+    return { x: e.clientX - place.left, y: e.clientY - place.top };
+  };
   /** the gesture so far, for the lock to judge. Whether the thing's own zoom is at its edge is asked once, as it begins */
   const zoomed = (/** @type {number} */ factor, /** @type {boolean} */ ended) => { if (m.isLocked() && edge == null) edge = m.edge; const e = edge == null ? true : edge; if (ended) edge = null; run('lock.gesture', { factor: A.clamp(factor, 1e-6, 1e6), ended, edge: e }); };
   /** on a control that a plug-in has in a thing. That keeps the press for itself, so the map hears of it first */
   const inUse = (/** @type {PointerEvent} */ e) => !!(/** @type {HTMLElement} */ (e.target).closest('.atlas-uses'));
   const down = (/** @type {PointerEvent} */ e) => {
     stay = false;
+    if (!fingers.size) place = null;
     const inn = m.isLocked(), on = /** @type {HTMLElement} */ (e.target), used = inUse(e);
     if (inn && e.pointerType !== 'touch' || on.closest('.atlas-x') || used && e.pointerType !== 'touch') return;
     const p = at(e);
@@ -237,15 +267,17 @@ function pointers(el, m, run, address) {
   };
   /** Command and scroll, outwards, leaves what is open. The rest of that same scroll does nothing on the map */ let out = 0, spent = 0;
   const wheel = (/** @type {WheelEvent} */ e) => { const inn = m.isLocked(); if (e.defaultPrevented || inn && !e.ctrlKey && !e.metaKey) return; /* (what is open may take any scroll for itself: preventDefault) */ e.preventDefault(); if (spent) { clearTimeout(spent); spent = +setTimeout(() => { spent = 0; }, REST); return; } if (m.going()) return;
-    if (inn && e.metaKey && !e.ctrlKey) { if (m.L && !m.edge) return; out = e.deltaY > 0 ? out + e.deltaY * (e.deltaMode === 1 ? 16 : 1) : 0; clearTimeout(wheelT); wheelT = +setTimeout(() => { out = 0; }, REST); if (out > 24) { out = 0; spent = +setTimeout(() => { spent = 0; }, REST); run('lock.close'); } return; }
+    if (inn && e.metaKey && !e.ctrlKey) { if (m.L && !m.edge) return; out = e.deltaY > 0 ? out + e.deltaY * (e.deltaMode === 1 ? 16 : 1) : 0; clearTimeout(wheelT); wheeling = false; wheelT = +setTimeout(() => { out = 0; }, REST); if (out > 24) { out = 0; spent = +setTimeout(() => { spent = 0; }, REST); run('lock.close'); } return; }
      const p = at(e), k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1, mouse = !e.ctrlKey && classify.isMouseWheel(e);
-    if (!e.ctrlKey && !mouse && !e.metaKey) { run('eye.pan', { dx: e.deltaX * k, dy: e.deltaY * k }); clearTimeout(wheelT); wheelT = +setTimeout(address, REST); return; }
-    const f = mouse && !e.ctrlKey ? A.notch(-Math.sign(e.deltaY)) : A.wheelFactor(e.deltaY * k); wheelF *= f; clearTimeout(wheelT); wheelT = +setTimeout(() => { const g = wheelF; wheelF = 1; zoomed(g, true); address(); }, REST);
+    if (!e.ctrlKey && !mouse && !e.metaKey) { run('eye.pan', { dx: e.deltaX * k, dy: e.deltaY * k }); clearTimeout(wheelT); wheeling = true; wheelT = +setTimeout(() => { wheeling = false; address(); }, REST); return; }
+    const f = mouse && !e.ctrlKey ? A.notch(-Math.sign(e.deltaY)) : A.wheelFactor(e.deltaY * k); wheelF *= f; clearTimeout(wheelT); wheeling = true; wheelT = +setTimeout(() => { wheeling = false; const g = wheelF; wheelF = 1; zoomed(g, true); address(); }, REST);
     if (!inn) { if (mouse) run('eye.notch', { n: -Math.sign(e.deltaY), ...p }); else run('eye.zoom', { factor: f, ...p }); } zoomed(wheelF, false); };
   const classify = createWheelClassifier();
   return {
     inUse, down, move, up, cancel, wheel,
     stay() { stay = true; },
+    /** a hand is at the map */ get busy() { return fingers.size > 0 || wheeling; },
+    /** the map may stand elsewhere on the page now */ moved() { place = null; },
     close() { clearTimeout(wheelT); clearTimeout(spent); },
   };
 }

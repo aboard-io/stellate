@@ -28,7 +28,7 @@ struct Made {
     double wide;         // how long the touch is, along the string
     double sideways;     // what it does to a string swinging sideways, N s/m
 };
-constexpr Made MADE[WHATS + 1] = {
+constexpr Made MADE[WHATS + 2] = {
     { 1, true, 9e-3, 1.1e-6, 1.6e5, 0.05, 1, 0, 0, 0, 1.2e-3, 0.02 },         // a bolt
     { 1, true, 4.5e-3, 0.5e-6, 1.1e5, 0.06, 1, 0, 0, 0, 1e-3, 0.02 },         // a screw, its nut loose
     { 1, true, 4e-3, 1.2e-6, 5e3, 0.22, 1, 0, 0, 0.12, 9e-3, 0.5 },            // an eraser
@@ -38,6 +38,7 @@ constexpr Made MADE[WHATS + 1] = {
     { 4, false, 1.1e-3, 1.2e-8, 3e4, 0, 0.35, 18, 0.012, 0, 4e-3, 0.008 },   // a chain
     { 1, false, 2.7e-3, 7e-7, 5e3, 0, 0.6, 0, 0.003, 0, 5e-3, 0 },           // a table tennis ball
     { 1, true, 2e-3, 4e-7, 1.5e3, 0.5, 1, 0, 0, 1.1, 8e-3, 0.8 },             // a finger
+    { 1, false, 0.7e-3, 3e-8, 2.4e4, 0, 0.3, 9, 0.012, 0, 2e-3, 0.004 },      // the end of a snapped string
 };
 constexpr double GAP = 0.14e-3, NUT = 1.6e-3;  // how far a nut may go on its thread, and its mass
 constexpr double APART[2] = { 3.6e-3, 2.7e-3 }; // between two strings of a key: in the bass, and above it (as they are drawn)
@@ -136,11 +137,13 @@ void Strings::provision(double rate) {
     for (Part& p : part) p = Part {};
     for (Laid& o : laid) o = Laid {};
     many = 0;
+    ruin.provision(*this);
     reset();
 }
 
 void Strings::reset() {
     if (mem.empty()) return;
+    ruin.reset();
     for (String& q : k) {
         for (int g = 0; g < GROUPS; ++g) { std::fill_n(q.zr[g], q.P, 0.f); std::fill_n(q.zi[g], q.P, 0.f); }
         q.on = q.held = q.caught = false; q.act = q.P; q.damp = q.open ? 0.f : 1.f; q.dampStep = 0; q.after = q.stays = 0; q.bloomNow = 0; q.f = q.see = 0;
@@ -179,8 +182,9 @@ void Strings::shape(const String& q, float at, float wide, float* phi, float& ch
 }
 
 void Strings::turns(String& q) {
-    const int P = q.P;
+    const int P = q.P, i = int(&q - k);
     for (int g = 0; g < GROUPS; ++g) {
+        if (g < STRINGS ? ruin.gone(i, g) : ruin.none(i)) { std::fill_n(q.pr[g], P, 0.f); std::fill_n(q.pi[g], P, 0.f); continue; }
         const float* off = g < STRINGS ? q.off : q.offSide;
         for (int n = 0; n < P; ++n) {
             const float a = (1 - q.damp * off[n]) * (g < STRINGS ? 1.f : q.keep[n]);
@@ -247,6 +251,7 @@ void Strings::strike(int key, float vel, float stays) {
     wake(q); q.act = q.P;
     q.held = true; q.blow = !q.blow; q.dampStep = 0; q.after = 0; q.stays = int(stays * sr);
     if (q.damp > 0) { q.damp = 0; turns(q); }
+    if (ruin.mute(*this, key - LOW, vel)) return;
     Hammer* a = nullptr;
     for (Hammer& e : ham) if (e.key == key - LOW && !e.own) a = &e;
     if (!a) a = &freeHammer();
@@ -261,6 +266,7 @@ void Strings::strike(int key, float vel, float stays) {
     for (int s = 0; s < q.S; ++s) all_ += a->hit[s] = q.o.hit[s] * (s || q.S < 2 ? 1 : q.S < 3 ? 1 - 0.85 * shift : 1 - shift);
     for (int s = 0; s < q.S; ++s) a->hit[s] /= all_;
     a->K *= 1 - 0.4 * shift; a->mu += 0.05 * shift;
+    ruin.meets(key - LOW, a->hit, q.S, a->K, a->mu, a->kg);
     for (int s = 0; s < q.S; ++s) y += a->hit[s] * place(q, s, q.hit);
     a->y = y; a->chi = q.chiHit / q.S; a->rest = q.restHit;
     // the board lets the note out over some ms. Where the string sounded already, there is less to hold back
@@ -277,7 +283,7 @@ Strings::Hammer& Strings::freeHammer() {
 }
 
 void Strings::drop(int key, float at, float grams, float speed, float hard, float wide) {
-    if (key < LOW || key >= LOW + KEYS || mem.empty() || !(grams > 0) || !(speed > 0)) return;
+    if (key < LOW || key >= LOW + KEYS || mem.empty() || !(grams > 0) || !(speed > 0) || ruin.none(key - LOW)) return;
     String& q = k[key - LOW];
     {
         Hammer& a = freeHammer();
@@ -289,6 +295,7 @@ void Strings::drop(int key, float at, float grams, float speed, float hard, floa
         shape(q, std::clamp(at, 0.02f, 0.98f), std::clamp(wide, 5e-4f, 3e-2f), phi, chi, rest);
         for (int s = 0; s < q.S; ++s) a.hit[s] = 1. / q.S;
         a.phi = phi; a.at = at; a.kg = grams * 1e-3; a.K = 3e5 * s88m::pow(10.0, 5. * std::clamp(hard, 0.f, 0.7f)); a.p = 1.5; a.mu = 0.15; a.v = -std::min(speed, 8.f); a.chi = chi / q.S; a.rest = rest;
+        if (double K = 0, mu = 0, kg = 0; true) ruin.meets(key - LOW, a.hit, q.S, K, mu, kg); // (only on the strings that are there)
         double y = 0;
         for (int s = 0; s < q.S; ++s) y += place(q, s, phi) / q.S;
         a.y = y;
@@ -540,7 +547,7 @@ void Strings::pluck(int key, float at, float how) {
     String& q = k[key - LOW];
     const piano::Key& d = q.o.key;
     at = std::clamp(at, 0.02f, 0.98f); how = std::clamp(how, 0.f, 1.f);
-    for (int s = 0; s < q.S; ++s) {
+    for (int s = 0; s < q.S; ++s) if (!ruin.gone(key - LOW, s)) {
         int i = pull = (pull + 1) % PLUCKS;
         for (int j = 0; j < PLUCKS && pl[i].key >= 0; ++j) if (pl[j].key < 0 || pl[j].t > pl[i].t) i = j; // (with none free, the string that was pulled first is let go)
         Pluck& a = pl[i];
@@ -594,6 +601,7 @@ float Strings::height(int object) const {
 }
 
 void Strings::control() {
+    ruin.control(*this);
     for (int i = 0; i < KEYS; ++i) {
         String& q = k[i];
         const int note = LOW + i;
@@ -608,7 +616,7 @@ void Strings::control() {
         }
         q.held = now;
         if (q.after > 0) q.after -= 16;
-        const float to = q.held || q.caught || q.open || q.after > 0 ? 0.f : 1 - pedal;
+        const float to = q.held || q.caught || q.open || q.after > 0 || ruin.lifted(i) ? 0.f : 1 - pedal;
         if (q.damp != to) {
             const float most = to < q.damp ? 1.f : float(16 / (0.03 * sr)); // (up at once, down as felt settles)
             q.damp += std::clamp(to - q.damp, -most, most);
@@ -659,7 +667,7 @@ void Strings::control() {
         }
         fine = std::isfinite(sum) && sum < 1e6f;
         q.see = std::min(1.f, low / float(q.S) / SWING);
-        bool busy = under[i];
+        bool busy = under[i] || ruin.busy(i);
         for (const Hammer& a : ham) busy = busy || a.key == i;
         for (const Pluck& a : pl) busy = busy || a.key == i;
         if (fine && !busy && q.act > q.hears && q.ports == 0 && top < 1.5e-5f) {
@@ -709,6 +717,7 @@ void Strings::play(float* L, float* R, int n, const float* in) {
         if (++sub >= 16) sub = 0;
         float led = in ? in[t] * 9 : 0;
         if (pushed != 0) { led += pushed; pushed *= pushFall; if (std::fabs(pushed) < 1e-3f) pushed = 0; }
+        led += ruin.push(gX);
         if (quiet() && std::fabs(led) < 0.02f) { all = heard = 0; continue; }
         // everything turns
         for (String& q : k) if (q.on) {
@@ -768,8 +777,10 @@ void Strings::play(float* L, float* R, int n, const float* in) {
             gY2[j] = gY1[j]; gY1[j] = snap(y); more += y;
         }
         gX = 0;
+        if (ruin.crack > 0.01f) more -= ruin.buzz(*this, l + r + more);
         heard = std::max(std::fabs(all) + std::fabs(led), heard * 0.9995f);
         float o[2] = { l + more, r + more };
+        if (ruin.crack > 0.01f) ruin.thin(o);
         for (int c = 0; c < 2; ++c) for (int j = 0; j < piano::OPEN_SPREAD; ++j) {
             float& d = spread[c][j][spreadAt[c][j]];
             const float y = d - 0.6f * o[c];
@@ -783,3 +794,4 @@ void Strings::play(float* L, float* R, int n, const float* in) {
 
 } // namespace prepared
 } // namespace s88
+#include "PreparedRuin.inl"

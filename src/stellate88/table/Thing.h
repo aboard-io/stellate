@@ -23,6 +23,9 @@ constexpr int MOST_DIALS = 24;    // that one thing has
 constexpr int MOST_ENDS = 4;      // that go in, and as many that come out
 constexpr int MOST_TOLD = 12;     // numbers a thing tells its picture
 constexpr int MOST_LAID = 12;     // things that lie on one thing
+constexpr int MOST_HOLES = 4096;  // in one roll
+constexpr int MOST_WORN = 400;    // things to say of how worn one is
+constexpr int MOST_THROWN = 12;   // things thrown that lie about
 constexpr int MOST_PINS = 48;     // pegs in one wheel (tools/table-things.mjs has it too)
 
 struct Vec {
@@ -75,8 +78,8 @@ struct Blow {
 
 class World;
 
-enum Touch { PLUCK, FINGER };       // (a finger with no weight is one lifted off)
-constexpr int MOST_MORE = 160;
+enum Touch { PLUCK, FINGER, HIT };  // (a finger with no weight is one lifted off. HIT: a hammer in the hand, on the part that its look calls so)
+constexpr int MOST_MORE = 300;
 
 class Thing {
 public:
@@ -108,7 +111,7 @@ public:
 
     // ---- hit by a machine
     virtual bool struck(World&, const Blow&) { return false; } // true if it has dealt with that. If not, it comes as a loose body and as a knock
-    virtual bool spot(const World&, int, int, Vec&) const { return false; } // (its slot, a note) where on the table one hits it for that. false: it has none
+    virtual bool spot(const World&, int, int, Vec&) const { return false; } // (its slot, a note) where on the table one hits it for that. The place comes in as about where, and goes out as exactly. false: it has none
 
     // ---- played
     virtual void key(World&, int, float) {}          // a note struck on the track, and how hard, 0..1
@@ -119,6 +122,7 @@ public:
     virtual void play(World&, const Sound&, Sound&, int) {}
     virtual bool quiet() const { return true; }      // nothing of it would be heard if nothing came in
     virtual int tell(float*) const { return 0; }     // up to MOST_TOLD numbers for its picture
+    virtual int worn(float*, int) const { return 0; }   // how worn it is now, as the song would say it: threes (Put::worn)
     virtual int more(uint8_t*, int) const { return 0; } // and up to MOST_MORE small ones, for a thing with many parts
 };
 

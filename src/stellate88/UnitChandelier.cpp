@@ -7,7 +7,7 @@
 // The cost is in the ladders and the corners. The three oscillators are worked out side by side (Lanes.h), sixteen samples at a time;
 // a filter's cutoff every fourth sample and drawn straight between, but for one that oscillator 3 is moving.
 #include "Unit.h"
-#include "Lanes.h"
+#include "OscLanes.h"
 
 namespace s88 {
 namespace unit {

@@ -66,6 +66,8 @@ void Studio::publish(bool atBar) {
 void Studio::handOver(std::unique_ptr<Snapshot> s) {
     for (int k = 0; k < numLoops; ++k) if (loopMem[size_t(k)] && s->song.loss[k].on) loopBuffers(k); // (a copy put on a loop that is there)
     const bool first = eng->current() == nullptr && eng->alone();
+    s->hands = std::move(hands);
+    hands.clear();
     eng->setSnapshot(std::move(s));
     eng->collectGarbage();
     // (a new engine's first song, an export's say: nothing goes, so what it lacks is there from its first note)
@@ -194,7 +196,9 @@ int eqFieldIndex(const std::string& k) {
     return -1;
 }
 
-bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
+} // namespace
+
+bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) { // (Lanes.cpp asks too)
     if (!val.isNumber()) return false;
     const float x = float(val.num(0));
     const size_t n = path.size();
@@ -315,6 +319,8 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
     }
     return false;
 }
+
+namespace {
 } // namespace
 
 // a sound's setting that goes from one end to the other without a step, as the engine knows it (Turning.h): tracks.t.patch.cut,
@@ -331,6 +337,18 @@ static bool turnOf(const Json& path, TurnKey& k) {
     if (path.size() != at + 1) return false;
     k.field = soundField(path[at].str(""), op);
     return k.field >= 0;
+}
+
+// the song's lanes leave alone what a hand sets, until it stops
+void Studio::handsAt(const Json& edits) {
+    hands.clear();
+    if (last == nullptr || last->autos.empty()) return;
+    for (const Json& e : edits.items()) {
+        const Json& path = e[size_t(0)];
+        if (e.size() < 2 || !path.isArray()) continue;
+        if (e[size_t(1)].isNumber()) { if (const LanePlace p = lanePlace(path); p.kind != LK_NONE) hands.push_back(p); }
+        else if (path.size() == 5 && path[size_t(4)].str("") == "strip") laneStrip(*last, path[size_t(1)].integer(-1), path[size_t(3)].integer(-1), e[size_t(1)], hands);
+    }
 }
 
 bool Studio::setValues(const Json& edits) {
@@ -379,6 +397,7 @@ bool Studio::setValues(const Json& edits) {
         if (!inPatch) patchOnly = false;
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
     }
+    if (!mixOnly) handsAt(edits); // (a mix move says it to the engine itself)
     if (videoOnly) { // the document kept in step, the engine's song as it is (a VIDEO fader's drag read the song each step)
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
         return true;
@@ -479,7 +498,7 @@ bool Studio::setValues(const Json& edits) {
 // What the engine never reads: the pictures, the screen's own notes and colours. Kept in the document and no more
 static bool heard(const Json& path) {
     const std::string p0 = path[size_t(0)].str("");
-    for (const char* k : { "video", "mixWas", "band", "paths", "console", "prog", "id" }) if (p0 == k) return false;
+    for (const char* k : { "automation", "video", "mixWas", "band", "paths", "console", "prog", "id" }) if (p0 == k) return false;
     if (p0 == "tracks" && path.size() == 3) { const std::string p2 = path[size_t(2)].str(""); return p2 != "color" && p2 != "kindWas"; }
     return true;
 }
@@ -502,7 +521,7 @@ bool Studio::editSong(const Json& edits) {
     };
     auto item = [](const Json& in, const Json& key) { return key.isNumber() && in.isArray() && key.num(-1) >= 0 && size_t(key.num(-1)) < in.size(); };
     std::vector<int> tracks;
-    bool any = false, buses = false, progs = false, whole = false; // (what is read again)
+    bool any = false, buses = false, progs = false, whole = false, lanes = false; // (what is read again)
     for (const Json& e : edits.items()) {
         const Json& path = e[size_t(0)];
         if (!path.isArray() || path.size() == 0) return false;
@@ -518,6 +537,7 @@ bool Studio::editSong(const Json& edits) {
         if (t >= 0) { if (std::find(tracks.begin(), tracks.end(), t) == tracks.end()) tracks.push_back(t); }
         else if (p0 == "buses") buses = true;
         else if (p0 == "progs") progs = true;
+        else if (p0 == "autos") lanes = true;
         else whole = true;
     }
     std::vector<float> was;
@@ -533,12 +553,13 @@ bool Studio::editSong(const Json& edits) {
         } else if (item(*in, last_) && e.size() > 1) in->at(size_t(last_.num(0))) = e[size_t(1)];
     }
     if (!any) return true;
+    handsAt(edits);
     tries = 4;
     if (!editFits()) return true; // (it is in the song, and is heard when there is room)
     for (size_t i = 0; i < was.size(); ++i) if (const float v = paramFromJson(doc, int(i)); std::fabs(v - was[i]) > 1e-4f) onParamFromSong(int(i), v);
     // the parts that changed read alone. (Under a host, whose hand on a parameter is in the document only, all of it is)
     std::unique_ptr<Song> part; // (a big thing for a small stack)
-    if (!whole && last != nullptr && !onParamFromSong && int(tracks.size()) * 2 <= last->nTracks + 1 && (part.reset(new Song(*last)), partsFromJson(*part, doc, tracks, buses, progs))) {
+    if (!whole && last != nullptr && !onParamFromSong && int(tracks.size()) * 2 <= last->nTracks + 1 && (part.reset(new Song(*last)), partsFromJson(*part, doc, tracks, buses, progs, lanes))) {
         Song& s = *part;
         *last = s;
         auto snap = std::make_unique<Snapshot>();
@@ -1598,6 +1619,7 @@ struct Studio::CubeJob {
 };
 
 Studio::~Studio() = default; // (here: the job's type complete)
+int Studio::cubing() const { return cubeJob ? cubeJob->cell : -1; }
 
 bool Studio::startCube(int t, const std::string& name) {
     if (cubeJob || t < 0 || t >= int(doc["tracks"].size())) return false;
@@ -1875,534 +1897,6 @@ Json Studio::budgetJson() const {
     for (auto& kv : cards) cj.push(std::move(kv.second));
     r.set("cards", cj);
     return r;
-}
-
-// ---------------------------------------------------------------- status for the screen
-void Studio::statusInto(std::string& o, bool withTape) const {
-    const auto& s = eng->status();
-    o.clear();
-    o.reserve(8192);
-    char b[96];
-    auto num = [&](double v) { o.append(b, size_t(text::number(b, v) - b)); };
-    auto words = [&](const std::string& w) { // (a name: letters that need no care, as nearly all are, without a document of JSON)
-        if (std::all_of(w.begin(), w.end(), [](char c) { return c >= ' ' && c <= '~' && c != '"' && c != '\\'; })) { o += '"'; o += w; o += '"'; }
-        else o += Json(w).dump();
-    };
-    auto figures = [&](double v, int digits) { o.append(b, size_t(text::general(b, v, digits) - b)); };
-    const int nt = std::clamp(s.nTracks, 1, numTracks);
-    o += "{\"tracks\":"; num(nt);
-    o += ",\"meters\":[";
-    for (int i = 0; i < nt; ++i) { num(s.meters[i]); o += ','; }
-    num(s.meters[numTracks]);
-    o += "],\"masterLR\":["; num(s.masterLR[0]); o += ','; num(s.masterLR[1]);
-    o += ']';
-    if (s.hostClock) o += ",\"hostClock\":1"; // (section 60: an outside clock leads)
-    if (s.hostTuned) { o += ",\"mts\":\""; for (const char* c = s.hostTuning; *c; ++c) if (*c != '"' && *c != '\\' && *c >= 32) o += *c; o += '"'; } // (MTS-ESP's scale, when the DAW's tuning plays)
-    o += ",\"activity\":[";
-    for (int t = 0; t < nt; ++t) {
-        if (t) o += ',';
-        o += '[';
-        for (int v = 0; v < numVoices; ++v) { if (v) o += ','; num(s.activity[t][v]); }
-        o += ']';
-    }
-    o += "],\"heldNotes\":[";
-    for (int t = 0; t < nt; ++t) {
-        if (t) o += ',';
-        o += '[';
-        bool first = true;
-        for (auto n : s.heldNotes[t]) if (n) {
-            if (!first) o += ',';
-            num(n - 1);
-            first = false;
-        }
-        o += ']';
-    }
-    o += "],\"keyIn\":" + std::to_string(eng->keySeen.load(std::memory_order_relaxed)); // (KEY ZONES' LEARN: the last key down, section 59)
-    o += ",\"pool\":[";
-    for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.pool[t]); }
-    o += "],\"slots\":"; num(s.slots);
-    o += ",\"slotsMax\":"; num(s.slotsMax);
-    o += ",\"voices\":"; num(s.voices);
-    o += ",\"stolen\":[";
-    for (int t = 0; t < nt; ++t) { if (t) o += ','; num(double(s.stolen[t])); }
-    o += "],\"sound\":[";
-    for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.snd[t]); }
-    o += ']';
-    if (const size_t n = heap::grown(); n > 0) o += ",\"grown\":" + std::to_string(n / heap::MB); // (the song needed more memory than the engine begins with)
-    if (const auto left = leftOut(); !left.empty()) { // (no memory for these: the song plays without them)
-        Json all = Json::array();
-        for (const LeftOut& l : left) { Json j = Json::object(); j.set("kind", l.kind); j.set("what", l.what); j.set("where", l.where); j.set("say", say(l)); all.push(std::move(j)); }
-        o += ",\"left\":" + all.dump();
-    }
-    o += ",\"transport\":{\"playing\":";
-    o += s.playing ? "true" : "false";
-    o += ",\"posSteps\":"; num(s.posSteps);
-    o += ",\"bar\":"; num(s.bar);
-    o += ",\"rec\":"; o += s.rec ? "true" : "false";
-    o += ",\"mode\":\""; o += s.mode == 1 ? "SONG" : "PATTERN";
-    o += "\",\"metro\":"; o += s.metro ? "true" : "false";
-    o += ",\"bpm\":"; num(s.bpm);
-    o += "},\"audioRec\":{\"state\":"; num(s.audioRec); // ---- the AUDIO track's recorder (section 44)
-    o += ",\"track\":"; num(s.audioRecTrack);
-    o += ",\"in\":"; num(s.audioRecIn);
-    o += ",\"frames\":"; num(double(s.audioRecFrames));
-    o += ",\"input\":"; num(s.inPeak);
-    o += ",\"armed\":"; o += arSink ? "true" : "false";
-    o += ",\"media\":"; num(mediaVer);
-    if (s.clockIn) { o += "},\"clockIn\":{\"lock\":"; o += s.clockInLock ? "true" : "false"; o += ",\"bpm\":"; num(s.clockInBpm); } // (60.4: the native machine's MIDI clock in)
-    { // ---- THE TAPE TABLE
-        const TapeStatus& t = s.table;
-        static const char* const ST[] = { "EMPTY", "ARMED", "REC", "PLAY" };
-        o += "},\"tapeTable\":{\"state\":\""; o += ST[std::clamp(t.state, 0, 3)];
-        o += "\",\"dub\":"; o += t.dub ? "true" : "false";
-        const auto put = [&](const char* k, double v) { o += ",\""; o += k; o += "\":"; figures(v, 6); };
-        put("frames", 0); o.pop_back(); o += std::to_string(t.frames);
-        put("steps", t.steps); put("laps", t.laps); put("speed", t.speed); o += ",\"pos\":"; figures(t.pos, 10); put("later", t.later); put("whole", 0); o.pop_back(); o += std::to_string(t.whole); put("done", t.done); put("input", t.input); put("peak", t.peak); put("left", t.left);
-        o += ",\"dry\":"; o += t.dry ? "true" : "false";
-        const auto row = [&](const char* k, const float* v, int n) { o += ",\""; o += k; o += "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; figures(double(v[i]), 5); } o += ']'; };
-        row("heads", t.heads, tapeHeads); row("works", &t.works[0][0], tapeHeads * 4); row("speakers", t.speakers, airSpeakers); row("mics", t.mics, airMics); { int m = tapeThings; while (m > 1 && t.turns[m - 1] == 0 && t.swings[m - 1] == 0 && t.taking[m - 1] == 0) --m; row("turns", t.turns, m); row("swings", t.swings, m); row("taking", t.taking, m);
-            m = tapeThings; while (m > 0 && t.moves[m - 1][0] == 0 && t.moves[m - 1][1] == 0 && t.moves[m - 1][2] == 0) --m; row("moves", &t.moves[0][0], m * 4);
-            m = tapeKnocks; while (m > 0 && t.knocks[m - 1][0] == 0) --m; row("knocks", &t.knocks[0][0], m * 3); if (t.rubN) { row("rubs", t.rubs, t.rubN); row("rubbing", t.rubbing, t.rubN); } if (t.hungN) row("sways", t.sways, t.hungN);
-            m = tapeThings; while (m > 0 && t.melt[m - 1] == 0) --m; row("melt", t.melt, m); put("flicked", t.flicked); put("rocked", t.floor); put("leans", t.leans); }
-        o += ",\"tape\":"; const Json tp = tableTape(); o += tp.isObject() ? tp.dump() : "null";
-    }
-    o += "},\"looper\":{\"sel\":"; num(s.loopSel); // ---- THE LOOPER (section 60)
-    o += ",\"cc\":"; num(s.loopCc);
-    o += ",\"learn\":"; o += s.loopLearn ? "true" : "false";
-    o += ",\"monitor\":"; o += s.loopMonitor ? "true" : "false"; // (61.5: MONITOR, the round trip and its trim)
-    o += ",\"io\":"; num(eng->ioLatency.load());
-    o += ",\"trim\":"; num(eng->loopTrimMs.load());
-    o += ",\"late\":"; num(std::round(double(eng->loopLate()) * 1000 / std::max(1.0, eng->sampleRate())));
-    o += ",\"loops\":[";
-    for (int k = 0; k < numLoops; ++k) {
-        const LoopStatus& l = s.loops[k];
-        if (k) o += ',';
-        o += "{\"state\":\""; o += LOOP_STATE_NAMES[std::clamp(l.state, 0, 5)];
-        o += "\",\"pend\":"; if (l.pend >= 0) { o += '"'; o += LOOP_STATE_NAMES[std::clamp(l.pend, 0, 5)]; o += '"'; } else o += "null";
-        o += ",\"frames\":"; o += std::to_string(l.frames);
-        o += ",\"steps\":"; num(l.steps);
-        o += ",\"pos\":"; num(l.pos);
-        o += ",\"level\":"; num(std::round(l.level * 100));
-        o += ",\"fade\":"; num(std::round(l.fade * 100));
-        o += ",\"generation\":"; o += std::to_string(l.generation);
-        o += ",\"lfoPhase\":"; num(l.lfoPhase);
-        o += ",\"lfoValue\":"; num(l.lfoValue);
-        o += ",\"copyPeak\":"; num(l.copyPeak);
-        if (l.armBar) o += ",\"armBar\":true";
-        o += ",\"inputPeak\":"; num(l.inputPeak);
-        o += ",\"peak\":"; num(l.peak);
-        o += ",\"track\":"; num(l.track);
-        o += ",\"rev\":"; o += l.rev ? "true" : "false";
-        o += ",\"undo\":"; o += l.canUndo ? "true" : "false";
-        o += ",\"redo\":"; o += l.canRedo ? "true" : "false";
-        o += ",\"ready\":"; o += l.ready ? "true" : "false";
-        o += ",\"layers\":"; num(l.layers);
-        o += ",\"at\":"; num(l.at);
-        o += ",\"media\":"; num(loopMedia[k]);
-        const auto& p = passes[k];
-        if (p.count) {
-            o += ",\"firstMedia\":"; num(p.first);
-            o += ",\"latestMedia\":"; num(p.latest);
-            o += ",\"passCount\":"; num(p.count);
-            o += ",\"passPhase\":"; num(p.phase);
-        }
-        if (p.full) o += ",\"passFull\":true";
-        o += '}';
-    }
-    o += ']';
-    o += "},\"cube\":{\"state\":"; num(cubeJob ? 1 : 0); // ---- RESAMPLE TO CUBE (section 46)
-    o += ",\"done\":"; num(cubeJob ? cubeJob->cell : 0);
-    o += ",\"id\":"; num(cubeLast);
-    o += "},\"fill\":"; o += s.fill ? "true" : "false";
-    o += ",\"playStep\":[";
-    for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.playStep[t]); }
-    o += "],\"playPass\":[";
-    for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.playPass[t]); }
-    o += "],\"playBefore\":[";
-    for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.playBefore[t]); }
-    o += "],\"cur\":[";
-    for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.cur[t]); }
-    o += "],\"queued\":[";
-    for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.queued[t]); }
-    o += "],\"tablePos\":[";
-    for (int t = 0; t < nt; ++t) {
-        if (t) o += ',';
-        if (!s.tableOn[t]) { o += "null"; continue; }
-        o += '['; num(s.tablePos[t][0]); o += ','; num(s.tablePos[t][1]); o += ','; num(s.tablePos[t][2]); o += ']';
-    }
-    o += "],\"cubePos\":[";
-    for (int t = 0; t < nt; ++t) {
-        if (t) o += ',';
-        o += '[';
-        for (int k = 0; k < 4; ++k) { if (k) o += ','; if (!s.cubeOn[t][k]) { o += "null"; continue; } o += '['; num(s.cubePos[t][k][0]); o += ','; num(s.cubePos[t][k][1]); o += ','; num(s.cubePos[t][k][2]); o += ']'; }
-        o += ']';
-    }
-    o += "],\"performance\":[";
-    for(int t=0;t<nt;++t){
-        if(t)o+=',';
-        const auto& p=s.performance[t];
-        if(!p.count){o+="null";continue;}
-        o+="{\"bow\":";num(p.bow);
-        o+=",\"air\":";num(p.air);
-        o+=",\"pressure\":";num(p.pressure);
-        o+=",\"phrase\":";num(p.phrase);
-        o+=",\"contacts\":[";
-        for(int i=0;i<p.count;++i){
-            const auto& c=p.contacts[i];
-            if(i)o+=',';
-            o+='[';num(c.key);o+=',';num(c.hand);o+=',';num(c.finger);o+=',';num(c.course);o+=',';num(c.fret);o+=']';
-        }
-        o+="]}";
-    }
-    o += "],\"lfoPos\":[";
-    for (int t = 0; t < nt; ++t) { // (docs/CUBE.md, the LFO cube) [t][k]: [x, y] where LFO k reads its set now, or null
-        if (t) o += ',';
-        o += '[';
-        for (int k = 0; k < 4; ++k) { if (k) o += ','; if (!s.lfoOn[t][k]) { o += "null"; continue; } o += '['; num(s.lfoPos[t][k][0]); o += ','; num(s.lfoPos[t][k][1]); o += ','; num(s.lfoPos[t][k][2]); o += ']'; }
-        o += ']';
-    }
-    o += "],\"lfoNow\":["; // [t]: four of [where in its cycle, its value], or null with no voice playing
-    for (int t = 0; t < nt; ++t) {
-        if (t) o += ',';
-        if (!s.lfoRun[t]) { o += "null"; continue; }
-        o += '[';
-        for (int k = 0; k < 4; ++k) { if (k) o += ','; o += '['; num(s.lfoNow[t][k][0]); o += ','; num(s.lfoNow[t][k][1]); o += ']'; }
-        o += ']';
-    }
-    o += "],\"aquarium\":[";
-    for (int t = 0; t < nt; ++t) {
-        if (t) o += ',';
-        const auto& a = s.aquarium[t];
-        if (a.slot < 0) { o += "null"; continue; }
-        o += "{\"slot\":"; num(a.slot);
-        o += ",\"taps\":"; num(a.taps);
-        o += ",\"shut\":"; num(a.shut);
-        o += ",\"meals\":"; num(a.meals);
-        o += ",\"fish\":[";
-        for (int i = 0; i < a.count; ++i) {
-            if (i) o += ',';
-            const auto& f = a.fish[i];
-            o += "{\"x\":"; num(f.x);
-            o += ",\"depth\":"; num(f.depth);
-            o += ",\"side\":"; num(f.side);
-            o += ",\"size\":"; num(f.size);
-            o += ",\"belly\":"; num(f.belly);
-            o += ",\"rise\":"; num(f.rise);
-            o += ",\"airX\":"; num(f.airX);
-            o += ",\"airY\":"; num(f.airY);
-            o += ",\"pulse\":"; num(f.pulse);
-            o += '}';
-        }
-        o += "]}";
-    }
-    o += "],\"weather\":[";
-    for (int t = 0; t < nt; ++t) {
-        if (t) o += ',';
-        const auto& w = s.weather[t];
-        if (w.slot < 0) { o += "null"; continue; }
-        o += "{\"slot\":"; num(w.slot);
-        o += ",\"issue\":"; num(w.issue);
-        o += ",\"forecast\":"; num(w.forecast);
-        o += ",\"target\":"; num(w.target);
-        o += ",\"landed\":"; num(w.landed);
-        o += ",\"impact\":"; num(w.impact);
-        o += ",\"cloud\":"; num(w.cloud);
-        o += ",\"wind\":"; num(w.wind);
-        o += ",\"fog\":"; num(w.fog);
-        o += ",\"drop\":"; num(w.drop);
-        o += ",\"fall\":"; num(w.fall);
-        o += ",\"splash\":"; num(w.splash);
-        o += ",\"seconds\":"; num(w.seconds);
-        o += ",\"storm\":"; num(w.storm);
-        o += ",\"elapsed\":"; num(w.elapsed);
-        o += ",\"hat\":"; num(w.hat);
-        o += '}';
-    }
-    o += "],\"moth\":[";
-    for (int t = 0; t < nt; ++t) {
-        if (t) o += ',';
-        const auto& m = s.moth[t];
-        if (m.slot < 0) { o += "null"; continue; }
-        o += "{\"slot\":"; num(m.slot);
-        o += ",\"light\":"; num(m.light);
-        o += ",\"lamp\":"; num(m.lamp);
-        o += ",\"flight\":"; num(m.flight);
-        o += ",\"wing\":"; num(m.wing);
-        o += ",\"awake\":"; num(m.awake);
-        o += ",\"wild\":"; num(m.wild);
-        o += ",\"chew\":"; num(m.chew);
-        o += ",\"fray\":"; num(m.fray);
-        o += ",\"bites\":"; num(m.bites);
-        o += ",\"starts\":"; num(m.starts);
-        o += ",\"wool\":[";
-        for (int j = 0; j < MothReport::ribs; ++j) {
-            if (j) o += ',';
-            num(m.wool[j]);
-        }
-        o += "],\"holes\":[";
-        bool comma = false;
-        for (const auto& h : m.holes) {
-            if (h.depth < 0.001f) continue;
-            if (comma) o += ',';
-            comma = true;
-            o += '['; num(h.hz); o += ','; num(h.depth); o += ']';
-        }
-        o += "]}";
-    }
-    o += "],\"drone\":["; // [t]: the Drone Lab sounding there, or null: lfo [place, its value for each voice], cube [x, y, z] 0..1, hz, node and insert levels
-    for (int t = 0; t < nt; ++t) {
-        if (t) o += ',';
-        const drone::Report& d = s.drone[t];
-        if (!d.on) { o += "null"; continue; }
-        auto list = [&](const float* x, int n) { o += '['; for (int i = 0; i < n; ++i) { if (i) o += ','; num(x[i]); } o += ']'; };
-        o += "{\"lfo\":["; for (int k = 0; k < drone::LFOS; ++k) { if (k) o += ','; list(d.lfo[k], 1 + drone::VOICES); }
-        o += "],\"cube\":["; for (int k = 0; k < drone::VOICES; ++k) { if (k) o += ','; list(d.cube[k], 3); }
-        o += "],\"place\":["; for (int k = 0; k < drone::VOICES; ++k) { if (k) o += ','; list(d.place[k], 3); }
-        o += "],\"hz\":"; list(d.hz, drone::VOICES); o += ",\"node\":"; list(d.node, drone::NODES); o += ",\"insert\":"; list(d.insert, drone::INSERTS); o += ",\"out\":"; num(d.out); o += ",\"moved\":"; num(d.moved); o += ",\"blend\":"; num(d.blend); o += ",\"tick\":"; num(d.tick); o += ",\"open\":"; list(d.open, drone::VOICES); o += ",\"turns\":"; list(d.turns, drone::VOICES); o += '}';
-    }
-    o += "],\"fourth\":["; // [t]: the Fourth Hand there, or null: { pos, on, from, owed, stalled, load [each arbor], frames [[each arbor's turn, 65536ths] ...],
-    // parts [comb, shaft, slid, hammers ... a frame], events [at, meant, how, wheel, pin, lane, kind ...], ring [each comb], struck, out }
-    for (int t = 0; t < nt; ++t) {
-        if (t) o += ',';
-        const fourth::Report& d = s.fourth[t];
-        if (!d.on) { o += "null"; continue; }
-        bool first = true;
-        const auto add = [&](double v) { if (!first) o += ','; first = false; num(v); };
-        o += "{\"pos\":"; num(d.pos16); o += ",\"on\":"; num(d.turning); o += ",\"from\":"; num(d.from16); o += ",\"owed\":"; num(d.owed); o += ",\"stalled\":"; num(d.stalled);
-        o += ",\"out\":"; num(d.out); o += ",\"load\":[";
-        for (int k = 0; k < d.arbors; ++k) add(d.load[k]);
-        o += "],\"frames\":["; first = true;
-        for (int k = 0; k < d.frames; ++k) for (int i = 0; i < d.arbors; ++i) add(d.frame[k].turn[i]);
-        o += "],\"parts\":["; first = true;
-        for (int k = 0; k < d.frames; ++k) { const fourth::Frame& f = d.frame[k]; add(f.comb); add(f.shaft); add(f.slid); for (int16_t h : f.hammer) add(h); }
-        o += "],\"events\":["; first = true;
-        for (int k = 0; k < d.events; ++k) { const fourth::Event& e = d.event[k]; add(e.at); add(e.meant); add(e.how); add(e.wheel); add(e.pin); add(e.lane); add(e.kind); }
-        o += "],\"ring\":["; first = true;
-        for (const auto& row : d.ring) for (uint8_t v : row) add(v);
-        o += "],\"struck\":["; first = true;
-        for (float v : d.struck) add(v);
-        o += "]}";
-    }
-    o += "],\"tabletop\":"; // THE TABLE (docs/TABLE.md): { t, things: [slot -> [loud, windX, windY, what it tells...]], loose: [[from, x, y, z, r, rolled]], out, thump, pos }
-    if (s.tabletopTrack < 0 || !s.tabletop.on) o += "null";
-    else {
-        const tabletop::Report& d = s.tabletop;
-        const auto row = [&](const float* v, int n) { for (int i = 0; i < n; ++i) { if (i) o += ','; num(v[i]); } };
-        o += "{\"t\":"; num(s.tabletopTrack); o += ",\"things\":[";
-        for (int i = 0; i < d.things; ++i) { if (i) o += ','; o += '['; num(d.loud[i]); o += ','; row(d.wind[i], 2); o += ','; row(d.told[i], tabletop::MOST_TOLD); o += ']'; }
-        o += "],\"loose\":[";
-        bool any = false;
-        for (const auto& q : d.loose) if (q[0] >= 0) { if (any) o += ','; any = true; o += '['; row(q, 6); o += ']'; }
-        o += "],\"out\":"; num(d.out); o += ",\"thump\":"; num(d.thump); o += ",\"pos\":"; num(d.pos16);
-        if (d.whose >= 0) { o += ",\"more\":["; num(d.whose); for (int i = 0; i < d.many; ++i) { o += ','; num(d.more[i]); } o += ']'; }
-        o += '}';
-    }
-    o += ",\"post\":["; // [t]: a POST OFFICE there (docs/POST-OFFICE.md), or null
-    for (int t = 0; t < nt; ++t) {
-        if (t) o += ',';
-        const post::Report& d = s.post[t];
-        if (!d.on) { o += "null"; continue; }
-        const auto more = [&](double v) { o += ','; num(v); };
-        const auto doing = [&](const char* who, const post::Report::Doing& a) { o += ",\""; o += who; o += "\":[\""; o += post::mistakeName(a.what); o += "\""; more(a.since); more(a.length); o += ']'; };
-        o += "{\"now\":"; num(d.now); o += ",\"hole\":"; num(d.hole);
-        o += ",\"letters\":[";
-        for (int k = 0; k < d.n; ++k) {
-            const auto& q = d.items[k];
-            if (k) o += ',';
-            o += '['; num(q.id); more(q.due); more(q.row); more(double(q.weight)); more(q.times); more(double(q.eaten)); more(q.flags); o += ']';
-        }
-        o += "],\"snail\":["; num(d.snailRow); more(d.snailCol); more(double(d.snailSize)); more(d.snailOut ? 1 : 0); o += "],\"ate\":"; num(d.ate);
-        doing("frith", d.frith); doing("len", d.len);
-        o += ",\"shut\":"; num(d.shut ? 1 : 0); o += ",\"weighed\":["; num(d.weighed); more(d.weighedAt); more(double(d.weight)); o += ']';
-        o += ",\"rung\":"; num(d.rungAt); o += ",\"lost\":"; num(d.lost ? 1 : 0); o += ",\"bar\":"; num(d.bar); o += ",\"quiet\":"; num(d.quiet); o += '}';
-    }
-    o += "],\"filtPos\":[";
-    for (int t = 0; t < nt; ++t) { // (the filter cube) [t]: [cut, res, env] where the newest voice's filter is now, or null
-        if (t) o += ',';
-        if (!s.filtOn[t]) { o += "null"; continue; }
-        o += '['; num(s.filtPos[t][0]); o += ','; num(s.filtPos[t][1]); o += ','; num(s.filtPos[t][2]); o += ']';
-    }
-    o += "],\"pathPos\":[";
-    for (int t = 0; t < nt; ++t) { // (docs/CUBE.md part two) [t][path]: [x, y, z, from, to, f] or null
-        if (t) o += ',';
-        o += '[';
-        for (int q = 0; q < numPaths; ++q) { if (q) o += ','; if (!s.pathOn[t][q]) { o += "null"; continue; } o += '['; for (int i = 0; i < 6; ++i) { if (i) o += ','; num(s.pathPos[t][q][i]); } o += ']'; }
-        o += ']';
-    }
-    o += "],\"playPos\":[";
-    for (int t = 0; t < nt; ++t) { // where the sounding voices read: [{op, kind, sample, pos, loop, rev, voice}] or null
-        if (t) o += ',';
-        if (s.nPlayPos[t] <= 0) { o += "null"; continue; }
-        o += '[';
-        for (int m = 0; m < s.nPlayPos[t]; ++m) {
-            const Status::PlayPos& p = s.playPos[t][m];
-            if (m) o += ',';
-            o += "{\"op\":"; num(p.op);
-            o += ",\"voice\":"; num(p.voice);
-            if (p.kind == 1) {
-                o += ",\"kind\":\"SAMPLE\",\"sample\":";
-                std::string nm = p.smp >= 0 && size_t(p.smp) < bnk.samples.size() ? bnk.samples[size_t(p.smp)].name : "";
-                words(nm);
-                o += ",\"pos\":"; num(p.pos);
-                o += ",\"loop\":";
-                if (p.loopA >= 0) { o += '['; num(p.loopA); o += ','; num(p.loopB); o += ']'; } else o += "null";
-                o += ",\"rev\":"; o += p.rev ? "true" : "false";
-            } else {
-                o += ",\"kind\":\"TABLE\",\"pos\":"; num(p.pos);
-                o += ",\"frame\":"; num(p.frame);
-            }
-            o += '}';
-        }
-        o += ']';
-    }
-    o += "],\"drvRow\":[";
-    for (int t = 0; t < nt; ++t) { // the music driver (sections 24, 38): [arp, wave, pulse, filter rows, pad, ticks, wave, width] of the newest driven voice, or null
-        if (t) o += ',';
-        if (!s.drvOn[t]) { o += "null"; continue; }
-        o += '['; for (int k = 0; k < 4; ++k) { num(s.drvRow[t][k]); o += ','; } num(s.drvPad[t]);
-        o += ','; num(s.drvTick[t]); o += ','; num(s.drvWave[t]); o += ','; num(s.drvPw[t]); o += ']';
-    }
-    o += "],\"chipTick\":["; // CHIP (section 63): [ticks, pad] of the newest chip voice, or null
-    for (int t = 0; t < nt; ++t) {
-        if (t) o += ',';
-        if (s.chipTick[t] < 0) { o += "null"; continue; }
-        o += '['; num(s.chipTick[t]); o += ','; num(s.chipPad[t]); o += ']';
-    }
-    o += "],\"eq\":[";
-    for (int t = 0; t < nt; ++t) { // the strip EQ as heard (lanes applied): [low, mid, midF, high] 0..127, null when flat
-        if (t) o += ',';
-        if (!s.eqOn[t]) { o += "null"; continue; }
-        o += '['; num(s.eqNow[t][0]); o += ','; num(s.eqNow[t][1]); o += ','; num(s.eqNow[t][2]); o += ','; num(s.eqNow[t][3]); o += ']';
-    }
-    o += "],\"scenePending\":"; num(s.scenePending);
-    o += ",\"section\":"; num(s.section);
-    o += ",\"scene\":"; num(s.scene);
-    o += ",\"chordProg\":"; num(s.playing ? s.chordProg : -1);
-    o += ",\"chordIndex\":"; num(s.playing ? s.chordIndex : -1);
-    o += ",\"loopScene\":"; o += s.mode == 0 ? "true" : "false";
-    o += ",\"stutter\":"; o += s.stutter ? "true" : "false";
-    o += ",\"reduction\":"; num(s.reduction);
-    o += ",\"healed\":"; num(float(s.healed));
-    if (s.vidModOn) { o += ",\"vidMod\":["; for (int i = 0; i < 32; ++i) { if (i) o += ","; num(s.vidMod[i]); } o += "]"; }
-    // ---- MXA-88 hook: the MIX page's bands and master meters; the TRANSITION (`remix`)
-    {
-        const MixStatus& m = s.mix;
-        o += ",\"mix\":{\"bands\":[";
-        for (int t = 0; t < nt; ++t) {
-            if (t) o += ',';
-            o += '[';
-            for (int b2 = 0; b2 < numBands; ++b2) { if (b2) o += ','; num(std::round(m.bands[t][b2] * 10) / 10); }
-            o += ']';
-        }
-        o += "],\"comp\":[";
-        for (int t = 0; t < nt; ++t) { if (t) o += ','; num(std::round(m.comp[t] * 100) / 100); }
-        o += "],\"role\":[";
-        for (int t = 0; t < nt; ++t) { if (t) o += ','; o += '"'; o += ROLE_NAMES[std::clamp(m.role[t], 0, ROLE_COUNT - 1)]; o += '"'; }
-        o += "],\"lufsM\":"; num(std::round(m.lufsM * 10) / 10);
-        o += ",\"lufsS\":"; num(std::round(m.lufsS * 10) / 10);
-        o += ",\"lufsI\":"; num(std::round(m.lufsI * 10) / 10);
-        o += ",\"truePeak\":"; num(std::round(m.truePeak * 10) / 10);
-        o += ",\"limiter\":"; num(std::round(m.limiterGr * 100) / 100);
-        o += ",\"glue\":["; num(std::round(m.glueGr[0] * 100) / 100); o += ','; num(std::round(m.glueGr[1] * 100) / 100); o += ','; num(std::round(m.glueGr[2] * 100) / 100);
-        o += "],\"bus\":"; num(std::round(m.busGr * 100) / 100);
-        o += ",\"tape\":"; num(std::round(m.tapeDb * 10) / 10);
-        o += ",\"latency\":"; num(eng->latencySamples());
-        // ---- PDC (section 69): on, the delay it adds now, each track's and bus's latency (samples), the rate
-        o += ",\"pdc\":{\"on\":"; o += s.pdcOn ? "true" : "false";
-        o += ",\"total\":"; num(s.pdcTotal);
-        o += ",\"tracks\":[";
-        for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.pdcTrack[t]); }
-        const int nb = last != nullptr ? last->nBuses : 0;
-        o += "],\"buses\":[";
-        for (int g = 0; g < nb; ++g) { if (g) o += ','; num(s.pdcBus[g]); }
-        o += "],\"rate\":"; num(eng->sampleRate());
-        o += '}';
-        // ---- the MXA-88 desk (section 35): the phase meter, each strip's dynamics, the groups', the pad strips' meters
-        o += ",\"corr\":"; num(std::round(m.corr * 100) / 100);
-        o += ",\"mid\":"; num(std::round(m.midDb * 10) / 10);
-        o += ",\"side\":"; num(std::round(m.sideDb * 10) / 10);
-        o += ",\"masterEq\":"; o += m.masterEq ? "true" : "false";
-        o += ",\"dyn\":[";
-        for (int t = 0; t < nt; ++t) { if (t) o += ','; num(std::round(m.dynGr[t] * 10) / 10); }
-        o += "],\"insertNow\":[";
-        for (int i = 0; i < s.insertNowCount; ++i) {
-            const auto& now = s.insertNow[i];
-            if (i) o += ',';
-            o += '['; num(now.track); o += ','; num(now.slot); o += ','; num(now.mix);
-            for (int j = 0; j < now.count; ++j) { const float v = now.p[j]; o += ','; num(std::round(v * 10) / 10); }
-            o += ']';
-        }
-        o += "],\"userLevels\":[";
-        bool firstLevel = true;
-        for (int t = 0; t < nt; ++t) for (int k = 0; k < eng->insertCount(t); ++k) {
-            const InsertPlace& level = *eng->insertPlace(t, k);
-            const int prog = level.prog.load(std::memory_order_relaxed);
-            if (prog < 0) continue;
-            if (!firstLevel) o += ',';
-            firstLevel = false;
-            o += '['; num(t); o += ','; num(k); o += ','; num(prog);
-            o += ','; num(std::round(level.input * 10000) / 10000);
-            o += ','; num(std::round(level.output * 10000) / 10000); o += ']';
-        }
-        o += "],\"buses\":[";
-        for (int g = 0; g < nb; ++g) { if (g) o += ','; o += "{\"peak\":"; num(std::round(m.busPeak[g] * 1000) / 1000); o += ",\"dyn\":"; num(std::round(m.busDyn[g] * 10) / 10); o += '}'; }
-        o += "],\"pads\":[";
-        for (int t = 0; t < nt; ++t) {
-            if (t) o += ',';
-            o += '[';
-            for (int p = 0; p < std::max(minPads, m.pads[t]); ++p) { if (p) o += ','; num(std::round(m.padPeak[t][p] * 1000) / 1000); }
-            o += ']';
-        }
-        o += ']';
-        o += "},\"remix\":{\"state\":\"";
-        static const char* const RS[4] = { "IDLE", "ARMED", "RUNNING", "ENDING" };
-        o += RS[std::clamp(s.remix.state, 0, 3)];
-        o += "\",\"mode\":";
-        if (s.remix.mode >= 0 && s.remix.mode < RM_COUNT) { o += '"'; o += REMIX_MODES[s.remix.mode]; o += '"'; } else o += "null";
-        o += ",\"target\":"; num(s.remix.target);
-        o += ",\"progress\":"; num(std::round(s.remix.progress * 1000) / 1000);
-        o += ",\"preview\":"; o += s.remix.preview ? "true" : "false";
-        o += ",\"transition\":"; o += s.remix.transition ? "true" : "false";
-        o += ",\"startIn\":"; num(std::round(s.remix.startIn * 100) / 100); // (sixteenths: armed, until it starts)
-        o += ",\"left\":"; num(std::round(s.remix.left * 100) / 100);       // (running, until it ends)
-        o += '}';
-    }
-    o += ",\"speechNow\":{\"k\":";
-    words(std::string(s.speechK, strnlen(s.speechK, sizeof s.speechK)));
-    o += ",\"word\":";
-    words(std::string(s.speechWord, strnlen(s.speechWord, sizeof s.speechWord)));
-    o += ",\"f1\":"; num(s.speechF1);
-    o += ",\"f2\":"; num(s.speechF2);
-    o += ",\"t\":"; num(s.speechT);
-    o += ",\"area\":[";
-    for (int j = 0; j < 44; ++j) { if (j) o += ','; num(std::round(s.speechArea[j] * 100) / 100); }
-    o += "],\"velum\":"; num(std::round(s.speechVelum * 100) / 100);
-    o += ",\"voice\":"; num(std::round(s.speechVoice * 100) / 100);
-    o += "},\"resample\":"; num(s.resample);
-    o += ",\"samplesVersion\":"; num(samplesVer);
-    o += ",\"songVersion\":"; num(songVer);
-    o += ",\"restored\":"; num(restoredVer);
-    o += ",\"params\":[";
-    { // (nearly always as they were: then so is their text)
-        float now[numParams];
-        paramsFromJson(doc, now);
-        if (saidParams.size() != size_t(numParams) || std::memcmp(saidParams.data(), now, sizeof now) != 0) {
-            const size_t at = o.size();
-            for (int i = 0; i < numParams; ++i) { if (i) o += ','; num(now[i]); }
-            saidText.assign(o, at, std::string::npos);
-            saidParams.assign(now, now + numParams);
-        } else o += saidText;
-    }
-    o += ']';
-    if (withTape) {
-        float env[256];
-        eng->tapeEnvelope(env, 256);
-        o += ",\"tape\":[";
-        for (int i = 0; i < 256; ++i) { if (i) o += ','; o.append(b, size_t(text::thousandths(b, double(env[i])) - b)); }
-        o += "],\"tapeSecs\":";
-        num(double(eng->tapeLength()) / eng->sampleRate());
-    }
-    o += '}';
 }
 
 } // namespace s88

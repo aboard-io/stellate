@@ -377,6 +377,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     if (another) voices.leave();
     for (int i = 0; i < numParams; ++i) if (paramSet[i]) paramToSong(S, i, params[i]);
     for (int i = 0; i < numPerformTargets; ++i) if (ramps[i].on) paramToSong(S, i, paramOut[i].load(std::memory_order_relaxed));
+    lanes.adopt(S, p->hands, another);
     if (another) turning.clear();
     turning.follow(S, p->turned.data(), turns); // (Turning.h)
     for (int i = 0; i < turns; ++i) if (stood[i] == stood[i]) turning.from(S, p->turned[size_t(i)], stood[i], sampleClock, sr);
@@ -471,7 +472,7 @@ void Engine::setParam(int i, float v) {
     ramps[i].on = false;
     params[i] = v;
     paramSet[i] = true;
-    if (cur != nullptr) paramToSong(cur->song, i, v);
+    if (cur != nullptr) { lanes.hand(cur->song, lanePlaceOfParam(i), v); paramToSong(cur->song, i, v); }
 }
 
 Engine::StatusLook Engine::status() const {

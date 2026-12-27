@@ -21,6 +21,7 @@ void Engine::ramp(int target, float value, int smooth) {
     value = clampf(value, info.min, info.max);
     Ramp& r = ramps[target];
     motions[target].on = false; // a ramp takes over from a motion
+    lanes.hand(lanePlaceOfParam(target)); // (and from a lane, until the song stops)
     const float from = r.on ? paramOut[target].load(std::memory_order_relaxed) : paramFromSong(S, target);
     const double now = clock16();
     r.from = from;
@@ -51,6 +52,33 @@ void Engine::runRamps(int n) {
             if (i < numParams && paramSet[i]) params[i] = v; // the host overlay follows (the host is told by the message thread)
         }
     }
+}
+
+void Engine::hush(int n) {
+    if (cur == nullptr) return;
+    bool any = false;
+    const auto ask = [&](TrackStrip& s) { any = any || s.sounds; s.sounds = false; };
+    const Song& S = cur->song;
+    for (int t = 0; t < S.nTracks; ++t) {
+        ask(strips[t]);
+        if (S.tracks[size_t(t)].mode != MODE_DRUMS) continue;
+        for (TrackStrip& p : padStrips[t]) ask(p);
+        if (PadMore* q = padMore[t].get()) for (auto& l : q->at) ask(l.strip);
+    }
+    for (int b = 0; b < S.nBuses; ++b) if (BusRun* r = busRuns[b].get()) ask(r->strip);
+    hushFor = any ? 0 : hushFor + n;
+}
+
+void Engine::lanesBegin() {
+    constexpr float QUIET = 1e-4f;
+    const Song& S = cur->song;
+    for (int t = 0; t < S.nTracks; ++t) {
+        if (strips[t].peak < QUIET) { strips[t].reset(); trk[size_t(t)].smInit = false; }
+        for (TrackStrip& p : padStrips[t]) if (p.peak < QUIET) p.reset();
+        if (PadMore* q = padMore[t].get()) for (auto& l : q->at) if (l.strip.peak < QUIET) l.strip.reset();
+    }
+    for (int b = 0; b < S.nBuses; ++b) if (BusRun* r = busRuns[b].get(); r != nullptr && r->strip.peak < QUIET) r->strip.reset();
+    if (st.meters[numTracks] < QUIET) { masterPrev = -1; master.gainAtOnce(); }
 }
 
 void Engine::smoothBlock(int n) {

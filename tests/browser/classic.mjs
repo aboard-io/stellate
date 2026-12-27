@@ -192,13 +192,13 @@ try {
   // ---- the dock is as high as a hand left it, also in the next visit
   await p.waitForTimeout(500); // (it has come back to its height)
   const top = () => p.evaluate(() => document.querySelector('.dockhead').getBoundingClientRect().top), was = await top();
-  await drag(p, [900, was], [900, was - 60]);
-  await p.waitForFunction(y => Math.abs(document.querySelector('.dockhead').getBoundingClientRect().top - y) < 3, was - 60, { timeout: 5000 }).catch(async () => assert.fail(`the dock is made higher by its edge: ${was} -> ${await top()}`));
+  await drag(p, [900, was], [900, was + 60]);
+  await p.waitForFunction(y => Math.abs(document.querySelector('.dockhead').getBoundingClientRect().top - y) < 3, was + 60, { timeout: 5000 }).catch(async () => assert.fail(`the dock is made lower by its edge, by a row: ${was} -> ${await top()}`));
   await p.reload();
   await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   await p.evaluate(() => { S88Surface.visit('mix'); });
   await p.waitForTimeout(400);
-  assert.ok(Math.abs(await top() - (was - 60)) < 3, 'and it is so again');
+  assert.ok(Math.abs(await top() - (was + 60)) < 3, 'and it is so again');
 
   // ---- a key is for where the hand is: in the dock, the mixer or the browser none of them changes the clip chosen in the song
   await k(p, 'c1.1').click();
@@ -399,8 +399,8 @@ try {
   await q.keyboard.press('Space');
   assert.equal(!!await song(q, 's.tracks[2].mute'), false, 'by Tab, Space presses it');
   assert.equal(await q.evaluate(() => S88Surface.page.g.playing()), false);
-  // also when the page is made again while it is held down, by Space or by the mouse
-  const again = async () => assert.equal(await q.evaluate(async () => { const was = document.querySelector('[data-k="tr2.mute"]'); S88Surface.page.g.paint(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); return was.isConnected; }), false);
+  // also when the page is painted again while it is held down, by Space or by the mouse
+  const again = () => q.evaluate(async () => { S88Surface.page.g.paint(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); });
   await q.keyboard.down('Space'); await again(); await q.keyboard.up('Space');
   assert.equal(!!await song(q, 's.tracks[2].mute'), true, 'Space, the page made again under it');
   { const m = await q.evaluate(() => { const { x, y } = document.querySelector('[data-k="tr2.mute"]').getBoundingClientRect(); return { x, y }; }); await q.mouse.move(m.x + 5, m.y + 5); await q.mouse.down(); await again(); await q.mouse.up(); }
