@@ -14,6 +14,7 @@ tapeTable.arm value=0
 tabletop.add kind="mainspring" x=-90 y=60
 tabletop.take slot="Way in"
 tabletop.from value="KEYS"
+tabletop.untie string=0
 tabletop.move slot="Way out" x=100 y=0
 tabletop.add kind="comb" x=-75.1 y=60
 tabletop.preset slot="Music box" name="Glassy"
@@ -21,6 +22,7 @@ tabletop.set slot="Music box" key="LEVEL" value=100
 tabletop.pins slot="Music box" list=[[0, 15], [3, 55], [6, 85], [9, 100], [12, 70]]
 tabletop.add kind="tape" x=20 y=0
 tabletop.tie from="Music box" to="Tape machine"
+# (what is tied to the tape has left the air, so it has a cord to the way out as well: to be heard as it plays)
 tabletop.tie from="Music box" to="Way out"
 tabletop.tie from="Tape machine" to="Way out"
 tabletop.bars value=8

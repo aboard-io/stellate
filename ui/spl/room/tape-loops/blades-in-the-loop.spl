@@ -18,6 +18,7 @@ tabletop.set slot="Fan" key="SPEED" value=30
 tabletop.set slot="Fan" key="NEAR" value=100
 tabletop.add kind="out" x=160 y=40
 tabletop.tie from="Saxophone" to="Tape machine"
+# (what is tied to the tape has left the air, so it has a cord to the way out as well: to be heard as it plays)
 tabletop.tie from="Saxophone" to="Way out"
 tabletop.tie from="Tape machine" to="Fan"
 tabletop.tie from="Fan" to="Way out"

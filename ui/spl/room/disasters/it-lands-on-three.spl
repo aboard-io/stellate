@@ -10,6 +10,7 @@ song.bpm value=110
 tabletop.add kind="mainspring" x=-90 y=0
 tabletop.take slot="Way in"
 tabletop.from value="KEYS"
+tabletop.untie string=0
 tabletop.add kind="comb" x=-75.1 y=0
 tabletop.preset slot="Music box" name="Music box"
 tabletop.set slot="Music box" key="LEVEL" value=45
@@ -22,6 +23,7 @@ tabletop.set slot="The Drop" key="DROP" value=100
 tabletop.set slot="The Drop" key="CRASH" value=100
 tabletop.set slot="The Drop" key="STRINGS" value=90
 tabletop.tie from="Music box" to="The Drop"
+# (The Drop is heard by its cord, and so is the music box, which has left the air for the strings in it)
 tabletop.tie from="The Drop" to="Way out"
 tabletop.bars value=8
 tabletop.level value=150

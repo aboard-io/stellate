@@ -13,6 +13,7 @@ tapeTable.arm value=0
 tabletop.add kind="mainspring" x=-60 y=-20
 tabletop.take slot="Way in"
 tabletop.from value="KEYS"
+tabletop.untie string=0
 tabletop.move slot="Way out" x=140 y=0
 tabletop.set slot="Spring drive" key="TICK" value=0
 tabletop.add kind="tongues" x=-120 y=0
@@ -24,6 +25,7 @@ tabletop.set slot="Pendulum" key="KEEPS" value=0
 tabletop.add kind="tape" x=60 y=0
 tabletop.tie from="Pendulum" to="Tape machine"
 tabletop.tie from="Steel tongues" to="Tape machine"
+# (what is tied to the tape has left the air. The tongues and the pendulum got a cord to the way out as they were added, and keep it: to be heard beside their loop)
 tabletop.tie from="Tape machine" to="Way out"
 tabletop.bars value=8
 tabletop.level value=75

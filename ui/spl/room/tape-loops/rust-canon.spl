@@ -24,6 +24,7 @@ tapeTable.headLevel head=2 value=80
 tabletop.add kind="tape" x=60 y=0
 tabletop.add kind="out" x=170 y=0
 tabletop.tie from="Trombone" to="Tape machine"
+# (what is tied to the tape has left the air, so it has a cord to the way out as well: to be heard as it plays)
 tabletop.tie from="Trombone" to="Way out"
 tabletop.tie from="Tape machine" to="Way out"
 track.remove track=0
