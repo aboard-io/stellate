@@ -290,7 +290,7 @@ files: [
 {"file":"generators/returns.js","lines":333,"hash":"2d5fh4dnna0","names":{"S88Returns":"o"}},
 {"file":"generators/played.js","lines":472,"hash":"1qsq4d7b43p","names":{"S88Played":"o"}},
 {"file":"genre-spl.js","lines":561,"hash":"22flbfp1bl9","names":{"S88GenreSpl":"o"}},
-{"file":"stellate.js","lines":5638,"hash":"18x05t7ddby","names":{"S88.band":"o"}},
+{"file":"stellate.js","lines":5638,"hash":"c2ariuecov","names":{"S88.band":"o"}},
 {"file":"genre-slider.js","lines":1574,"hash":"2ajh2p9cwcc","names":{"S88GenreSlider":"o"}},
 {"file":"drone-tunings.js","lines":77,"hash":"1569zxwnwpl","names":{"S88DroneTunings":"o"}},
 {"file":"drone-kinds.js","lines":174,"hash":"i2ea4t8ky3","names":{"S88DroneKinds":"a"}},

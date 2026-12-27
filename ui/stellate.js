@@ -5629,7 +5629,7 @@ else if (typeof fetch === 'function') {
   const file = (/** @type {string} */ f) => shelf[f] || (shelf[f] = fetch(here + f).then(r => r.ok ? r.json() : null).catch(() => null));
   B.usePresets(B.fromDrawers());
   // (the page has read them before this file is used: ui/os/app/ready.js)
-  if (page.S88BandLists) { B.setCast(page.S88BandLists); B.setGenres(B.genreBook()); B.ready = Promise.resolve(); } else B.ready = Promise.all([
+  if (page.S88?.castRead) { B.setCast(page.S88.castRead); B.setGenres(B.genreBook()); B.ready = Promise.resolve(); } else B.ready = Promise.all([
     Promise.all(['genres', 'studies'].map(S88Drawers.labels)).then(() => B.setGenres(B.genreBook())),
     file('cast.json').then((/** @type {any} */ v) => v && B.setCast(v)),
   ]).catch(() => 0);

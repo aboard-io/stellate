@@ -1265,8 +1265,6 @@ interface Drawers {
   open(): { packets: number; entries: number; bytes: Record<string, number> };
 }
 declare var S88Drawers: Drawers;
-/** the cast, which the page reads before its composer (ui/stellate.js) is used */
-interface Window { S88BandLists?: any }
 declare var S88Library: { named<T extends { name: string }>(list: T[], name: string | undefined): T | undefined; [k: string]: any };
 /** a mangle written in SPL (ui/os/core/spl-mangle.js, docs 55): a block of formulas read into MANGLER DESIGN's graph, and a graph written back as its block */
 interface S88MangleApi { READS: Record<string, string>; ENDS: string[]; FNS: Record<string, [string, number, number]>; read(name: string, makes: boolean, lines: { line: number, text: string }[], at: number): { name: string, about: string, makes: boolean, graph: MicroGraph }; calls(r: { name: string, about: string, makes: boolean, graph: MicroGraph }, spl?: string): any[][]; text(graph: MicroGraph, name: string, about?: string, defaults?: number[]): string[] }
