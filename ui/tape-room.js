@@ -93,6 +93,7 @@ function log(r, kind, R) {
 }
 
 // ---------------------------------------------------------------- shaders
+const PICTURE = -1; // the number of a material that is a picture: its texture is what it shows
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
 `, Studio = root.S88TapeStudio, LIT = Studio.LIT;
@@ -107,6 +108,8 @@ const SOLID_F = SEEN + Made.MADE + `in vec3 at, nn, gg; in vec4 own; in vec2 q; 
 void main() {
   if (flipY > .5 && at.y < 0.02) discard; float glow = sort.x;
   vec3 n = normalize(nn), v = normalize(eye - at), base = col; float rough = .4, metal = 0., sh = shadowed(ls), a = 1.; vec3 add = vec3(0.);
+  if (mat == ${PICTURE}) { // the glass of a television: its picture is light, and the room is seen in it a little
+    vec3 c = texture(bark, vec2(q.x, 1. - q.y)).rgb * glow; vec2 e = min(q, 1. - q); base = vec3(.008); rough = .07; gloss = 1.6; float f = clamp(-n.y * .5 + .5, 0., 1.); o = vec4(max(tone(light(at, n, v, base, rough, 0., sh) * fade), c * smoothstep(0., .012, min(e.x, e.y))), 1.); o.rgb *= .97 + .03 * f; return; }
   if (mat == 0) { // the table: dark, waxed, long grain
     vec2 W = at.xz + org; float fw = max(length(fwidth(at.xz)) * .7, 1e-4), g = .5 + (ns(vec2(W.x * .22, W.y * 2.6)) - .5) * .5 * clamp(1.4 - 2.6 * fw, 0., 1.) + (ns(vec2(W.x * .9, W.y * 11.)) - .5) * .3 * clamp(1.4 - 11. * fw, 0., 1.) + (ns(vec2(W.x * 4., W.y * 40.)) - .5) * .2 * clamp(1.4 - 40. * fw, 0., 1.);
     float L = log2(fw * 70.), k = exp2(-floor(L)), cloud = mix(ns(W * vec2(.5, 1.) * k), ns(W * vec2(.5, 1.) * k * .5), fract(L)); // (some pattern at every distance)
@@ -229,7 +232,7 @@ function make(canvas) {
     for (const k of Object.keys(barks)) barks[k].tex = null; S.tapeKey = '';
   };
   build();
-  const lost = e => e.preventDefault(), back = () => build(); canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back);
+  const lost = e => e.preventDefault(), back = () => { build(); S.renewed?.(); }; canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back);
   const barkOf = kind => { const b = barks[kind] || (barks[kind] = { bands: [Array.from({ length: 256 }, (_, i) => noise(i / 256 * 14, kind.length, 14)), Array.from({ length: 256 }, (_, i) => noise(i / 256 * 14, kind.length + 5, 14))], gen: 0 }); if (!b.relief) b.relief = relief(kind, b.bands); if (!b.tex) { const R = b.relief; gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); b.tex = texture(R.W, R.H, gl.RED, gl.UNSIGNED_BYTE, gl.R8, Uint8Array.from(R.out, v => v * 255), gl.REPEAT); } return b; };
   const logOf = t => { const b = barkOf(t.kind), r = Path.radius(t), key = t.kind + r.toFixed(1) + '.' + b.gen; let m = logs.get(key); if (!m) { if (logs.size > 14) { for (const x of logs.values()) x.drop(); logs.clear(); } m = mesh(log(r, t.kind, b.relief)); logs.set(key, m); } return m; };
 
@@ -372,7 +375,7 @@ function make(canvas) {
   const everything = () => [...S.table.things.flatMap((t, k) => (Path.wraps(t) ? corners('t' + k) : [])), ...S.table.heads.flatMap((h, k) => (h.kind === 'OFF' ? [] : corners('h' + k))), ...guests().filter(g => !g.aside).flatMap(g => corners(g.id))];
   const allOf = () => holding(everything(), S.goal || S.view);
   /** the whole, from the side that shows it largest */
-  const best = () => { const pts = everything(), k = clamp((S.path.length - 700) / 5000, 0, 1), v = { ...S.view, pitch: Math.max(0.42 + 0.4 * k, guests().some(g => g.pts) ? 0.8 : 0, ...guests().map(g => g.steep || 0)) }; /* (a long loop is seen more from above, and wheels that lie flat) */ const sits = guests().find(g => g.sits != null), front = guests().some(g => g.front); if (sits && sits.down != null) v.pitch = sits.down; let b = holding(pts, { ...v, yaw: (sits ? sits.sits : 0) - (tall() && (sits || front) ? Math.PI / 2 : 0) }); if (!sits && !front) for (const yaw of [Math.PI / 2, -Math.PI / 2]) { const g = holding(pts, { ...v, yaw }); if (g.d < b.d * 0.85) b = g; } S.sunYaw = b.yaw; return b; };
+  const best = () => { const pts = everything(), k = clamp((S.path.length - 700) / 5000, 0, 1), v = { ...S.view, pitch: Math.max(0.42 + 0.4 * k, guests().some(g => g.pts) ? 0.8 : 0, ...guests().map(g => g.steep || 0)) }; /* (a long loop is seen more from above, and wheels that lie flat) */ const sits = guests().find(g => g.sits != null), front = guests().some(g => g.front); if (sits && sits.down != null) v.pitch = sits.down; let b = holding(pts, { ...v, yaw: (sits ? sits.sits : 0) - (tall() && (sits || front) ? Math.PI / 2 : 0) }); if (!sits && !front && (tall() || !S.table?.heads?.length)) for (const yaw of [Math.PI / 2, -Math.PI / 2]) { const g = holding(pts, { ...v, yaw }); if (g.d < b.d * 0.85) b = g; } /* (a loop of tape on a wide picture is seen from its heads' side) */ S.sunYaw = b.yaw; return b; };
   /** no nearer than the log it looks at, no farther than twice the whole */
   const within = v => { let least = LEAST; if (S.table) for (const t of S.table.things) if (Path.wraps(t)) least = Math.max(least, LEAST + Path.radius(t) + 1 - Math.hypot(t.x - v.x, t.y - v.y)); return { ...v, d: clamp(v.d, least, S.most || MOST), pitch: clamp(v.pitch, -1.35, 1.5) }; };
   const glide = dt => {
@@ -464,7 +467,7 @@ function make(canvas) {
     // ---- under the table's shine, the room upside down; then the table over it; then the room
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(...S.studio.clear, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const under = mul(S.vp, new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])); if (S.crisp && pace.level < 2) { drawSolids(under, true); drawTape(under, true, false); drawSolids(under, true, true); gl.clear(gl.DEPTH_BUFFER_BIT); }
-    S.studio.floor(S.crisp && pace.level < 2); drawFeet(); S.studio.draw(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); if (S.table.dish > 0) { const on = S.table.things.filter(Path.wraps), cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
+    S.studio.floor(S.crisp && pace.level < 2); drawFeet(); S.studio.draw(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); const on = S.table.dish > 0 ? S.table.things.filter(Path.wraps) : []; if (on.length) { const cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
       for (const [id, g] of [[S.over, 0.22], [S.sel, 0.75]]) { const q = id && spot(id); if (!q) continue; { const w = screen([q.x, 0, q.z])[2]; if (w < 0.5) continue; q.r = Math.max(q.r, 11 * w / S.unit); } gl.uniformMatrix4fv(pr.u('model'), false, place(q.x - X, 0.02, q.z - Z, 0, q.r, 1, q.r)); gl.uniform3fv(pr.u('col'), [1, 0.62, 0.22]); gl.uniform1f(pr.u('glow'), g); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } gl.depthMask(true); }
     gl.disable(gl.BLEND); const ribbon = S.unit * TALL / S.view.d > 3.2; drawSolids(S.vp, false); if (ribbon) drawTape(S.vp, false, false); drawSolids(S.vp, false, true);
     if (S.guests?.optics) root.S88RoomOptics.draw(gl, {
@@ -505,10 +508,10 @@ function make(canvas) {
   /** the thing under a point of the canvas, within `reach` pixels of it. all: those that stand too close together there to be told apart */
   function pick(x, y, reach = 26) {
     if (!S.vp || !S.table) return null; let best = null;
-    const near = (id, pts, r, front) => { for (const p of pts) { const [a, b, w] = screen(p); if (w < 0.5) continue; const d = Math.max(0, Math.hypot(a - x, b - y) - r * S.unit / w) - Math.min(front, front * S.unit / w / 4); if (d < reach && (!best || d < best.d)) best = { id, d }; } };
+    const near = (id, pts, r, front, room) => { for (const p of pts) { const [a, b, w] = screen(p); if (w < 0.5) continue; const off = Math.max(0, Math.hypot(a - x, b - y) - r * S.unit / w), d = off - Math.min(front, front * S.unit / w / 4); if (room && best && best.on && !best.room && w > best.w) continue; /* (a thing behind the log that is pressed is not what is pressed) */ if (d < reach && (!best || d < best.d)) best = { id, d, w, on: !off, room }; } };
     S.table.heads.forEach((h, k) => { const q = headAt(k); near('h' + k, [[q.x + q.nx * 0.6, LOW + 5 + q.up, q.y + q.ny * 0.6], [q.x + q.nx * 0.6, LOW + 1 + q.up, q.y + q.ny * 0.6]], 1.9, 8); });
     S.table.things.forEach((t, k) => { if (t.kind === 'MAGNET') { const m = magnetAt(k); near('t' + k, [[m.x, m.y, m.z]], 2.2, 10); } else if (!Path.wraps(t)) { const [a, b, c, r] = middle('t' + k); near('t' + k, [[a, b, c]], r, 12); } else if (Path.hangs(t)) { const [a, b, c, r] = middle('t' + k); near('t' + k, t.kind === 'WEIGHT' ? [[a, b, c], [a, b - 12, c]] : [[a, b, c], [a, b + 8, c]], r, 6); } else { const r = Path.radius(t), H = t.kind === 'POST' ? Path.height(t) - Path.MID : 0; near('t' + k, [...(H > 4 ? [0.25, 0.5, 0.75].map(f => [t.x, H * f, t.y]) : []), [t.x, 2 + H, t.y], [t.x, 6 + H, t.y], [t.x, 10 + H, t.y]], r * 0.95, 0); } });
-    for (const g of guests()) near(g.id, [0.15, 0.4, 0.65, 0.9].map(f => [g.x, (g.low || 0) + g.h * f, g.y]).concat(g.more || []), g.r * 0.72, 6);
+    for (const g of guests()) near(g.id, [0.15, 0.4, 0.65, 0.9].map(f => [g.x, (g.low || 0) + g.h * f, g.y]).concat(g.more || []), g.r * 0.72, 6, true);
     if (best) { const [a, b, w] = screen(middle(best.id)), tiny = middle(best.id)[3] * S.unit / w < 5; best.all = tiny ? ids().filter(id => { const [c, d, e] = screen(middle(id)); return e > 0.5 && Math.hypot(a - c, b - d) < 13; }) : [best.id]; if (!best.all.length) best.all = [best.id]; }
     return best;
   }
@@ -571,7 +574,11 @@ function make(canvas) {
       if (ask[3] < 0) S.close = [fract((ask[1] + ask[2]) / 2 + 1), (ask[2] - ask[1]) / 2, 0];
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ask[3] < 0 ? closeTex : mapTex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, 2, gl.RGBA, gl.UNSIGNED_BYTE, to);
     },
+    /** a picture for a part to show: { tex, put(canvas), end() } */
+    picture: () => { const p = { tex: texture(1, 1, gl.RGBA, gl.UNSIGNED_BYTE, gl.RGBA8, new Uint8Array([4, 4, 6, 255]), gl.CLAMP_TO_EDGE), put: canvas => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas); }, end: () => gl.deleteTexture(p.tex) }; return p; },
     bark: (kind, a, b) => { const q = barks[kind] || (barks[kind] = { gen: 0 }); q.bands = [a, b]; q.relief = null; if (q.tex) gl.deleteTexture(q.tex); q.tex = null; ++q.gen; q.real = true; }, barked: kind => !!(barks[kind] && barks[kind].real),
+    /** what is to be made again by others when the picture's context has come back */
+    renewed: fn => { S.renewed = fn; },
     end: () => { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); root.S88RoomOptics?.release(gl); if (batch) batch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     BINS, where: k => where(k), middle: id => (S.table && S.vp ? middle(id) : null), at: p => screen(p),
   };
@@ -588,5 +595,5 @@ function feed(room, w) {
   };
 }
 root.S88TapeRoom = {
-  feed, make, LIGHTS, shapes: { shape, push, lathe, box, tube }, place, mul };
+  feed, make, LIGHTS, PICTURE, shapes: { shape, push, lathe, box, tube }, place, mul };
 })(window);

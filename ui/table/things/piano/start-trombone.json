@@ -1,6 +1,7 @@
 {
  "id": "trombone-piano",
  "name": "Trombone into the piano",
+ "folder": "how",
  "from": "KEYS",
  "chosen": 1,
  "machine": false,

@@ -1,6 +1,7 @@
 {
   "id": "bow-cello",
   "name": "A crank for the cello",
+  "folder": "clockwork",
   "from": "KEYS",
   "brings": {
     "bpm": 76

@@ -1,6 +1,7 @@
 {
   "id": "bowed-silk",
   "name": "Bowed silk",
+  "folder": "film",
   "from": "KEYS",
   "chosen": 0,
   "things": [

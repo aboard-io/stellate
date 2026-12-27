@@ -41,7 +41,6 @@ Table: Commands on this page
 | [`mix.mono`](#mix-mono) | Plays the mix in mono, to check how it sounds on one speaker, or goes back to stereo. |
 | [`mix.monoBass`](#mix-monobass) | Turns mono bass on or off. |
 | [`mix.monoHz`](#mix-monohz) | Sets the frequency below which the mix is mono. |
-| [`mix.path`](#mix-path) | Moves the selected track across the stage in each pass of its pattern. |
 | [`mix.pdc`](#mix-pdc) | Turns delay compensation on or off. |
 | [`mix.reset`](#mix-reset) | Puts every setting of the master back as it came: the EQ flat and the level 85. |
 | [`mix.smart`](#mix-smart) | Sets the level, EQ and dynamics of every track from its notes and its job in the song. |
@@ -50,7 +49,6 @@ Table: Commands on this page
 | [`mix.summingDrive`](#mix-summingdrive) | Sets how hard the tracks drive the desk they are added together in. |
 | [`mix.tape`](#mix-tape) | Sets how much tape saturation the master strip adds. |
 | [`mix.voiceRoom`](#mix-voiceroom) | Makes room for a sung lead. |
-| [`mix.wander`](#mix-wander) | Moves the selected track across the stage by a random path, once in each pass of its pattern. |
 | [`mix.width`](#mix-width) | Sets how wide the whole mix is. |
 
 ## mix.ab
@@ -780,33 +778,6 @@ song.mix.monoHz: was 120, now 100
 
 See also: [`mix.monoBass`](cmd-mix.md#mix-monobass).
 
-## mix.path
-
-```text
-mix.path places=LIST
-```
-
-Moves the selected track across the stage in each pass of its pattern. The movement is 3 lanes, for pan, level and the first send.
-
-Table: Arguments of mix.path
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `places` | list | Yes |  |  | A list of at least 2 places, `{x, y, z, t}`. The `x` goes from left to right, `y` is how near the track is, which sets its level, and `z` is the first send. Each is from 0 to 127. The `t` is the time in milliseconds. |
-
-Errors: The pattern has 32 lanes, which is the most it holds.
-
-```spl alone
-track.select track=5
-mix.path places=[{x: 10, y: 60, z: 20, t: 0}, {x: 64, y: 100, z: 60, t: 1000}, {x: 117, y: 60, z: 20, t: 2000}]
-```
-
-```result
-song.tracks[5].patterns[0].lanes length: was 0, now 3
-```
-
-See also: [`mix.wander`](cmd-mix.md#mix-wander), [`place.path`](cmd-arrange.md#place-path).
-
 ## mix.pdc
 
 ```text
@@ -999,33 +970,6 @@ and 2 more changes
 ```
 
 See also: [`mix.smart`](cmd-mix.md#mix-smart), [`voice.phrasing`](cmd-voice.md#voice-phrasing), [Mixing](../mixing.md).
-
-## mix.wander
-
-```text
-mix.wander [seed=WHOLE]
-```
-
-Moves the selected track across the stage by a random path, once in each pass of its pattern.
-
-Table: Arguments of mix.wander
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `seed` | whole number | No |  |  | A number that chooses the path. The same seed gives the same path, and without it each call gives a new one. |
-
-Errors: The pattern has 32 lanes, which is the most it holds.
-
-```spl alone
-track.select track=5
-mix.wander seed=4
-```
-
-```result
-song.tracks[5].patterns[0].lanes length: was 0, now 3
-```
-
-See also: [`mix.path`](cmd-mix.md#mix-path), [`place.orbit`](cmd-arrange.md#place-orbit).
 
 ## mix.width
 

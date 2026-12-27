@@ -1513,7 +1513,7 @@ function openBuilder(opts) {
     state.keys = Array.isArray(spec.keys) ? clone(spec.keys) : [];
     state.midi_cc = Array.isArray(spec.midi_cc) ? clone(spec.midi_cc) : [];
     state.fromRoomId = String(U.room.id || '');
-    if (U.room.id) C.exec('room.leave', {});
+    if (U.room.id) C.exec('studio.leave', {});
   } else {
     const tplName = String((opts && opts.template) || 'HARMONY').toUpperCase();
     const tpl = TEMPLATES[tplName] || TEMPLATES.HARMONY;

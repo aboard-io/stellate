@@ -1,6 +1,7 @@
 {
  "id": "piano-prepared",
  "name": "Piano in 3D, prepared",
+ "folder": "first",
  "from": "KEYS",
  "things": [
   {

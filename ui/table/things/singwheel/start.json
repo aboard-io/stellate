@@ -1,5 +1,5 @@
 {
-  "id": "drone-clock", "name": "Drone clock", "from": "KEYS", "machine": true,
+  "id": "drone-clock", "name": "Drone clock", "folder": "quiet", "from": "KEYS", "machine": true,
   "things": [
     {"slot":0,"kind":"stepgears","x":0,"y":0,"turn":0,"set":{}},
     {"slot":1,"kind":"mainspring","x":18.2,"y":0,"turn":0,"set":{"TICK":5}},

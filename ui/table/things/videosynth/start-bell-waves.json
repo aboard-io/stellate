@@ -1,6 +1,7 @@
 {
   "id": "bell-waves",
   "name": "Bell waves",
+  "folder": "film",
   "from": "KEYS",
   "chosen": 0,
   "things": [

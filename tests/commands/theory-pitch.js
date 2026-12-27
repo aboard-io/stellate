@@ -9,7 +9,7 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     try {
       for (const name of names) {
         if (only && !name.includes(only)) continue;
-        await C.exec('room.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(); assert(spec.lesson.length >= 7 && spec.lesson.length <= 9 && spec.lesson[spec.lesson.length - 1].keep, name + ' is of a length, and ends in something to keep');
+        await C.exec('studio.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(); assert(spec.lesson.length >= 7 && spec.lesson.length <= 9 && spec.lesson[spec.lesson.length - 1].keep, name + ' is of a length, and ends in something to keep');
         for (let k = 0; k < spec.lesson.length; ++k) {
           for (let i = 0; i < 9; ++i) await null; // (a step begins a moment after the one before it ends)
           const s = spec.lesson[k], c = s.check, where = name + ' step ' + (k + 1) + ' (' + s.goal + ')', now = () => Room.now(); assert.strictEqual(U.room.step, k, where); assert(!A.roomMet(), where + ' is not done as it opens'); assert(s.recap && s.ask, where + ' asks, and says what was learned');
@@ -27,16 +27,16 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
           else if (c.shifted != null) for (let i = 0; i < c.shifted; ++i) await C.exec('tune.shift', { by: 1 });
           else if (c.wrote) for (let i = 0; i < c.wrote; ++i) await C.exec(now().chords.length ? 'tune.chord' : 'tune.play', { k: i % 3 });
           else if (c.taken) await C.exec('tune.keep'); else assert.fail(where + ' has a check nobody knows');
-          assert(A.roomMet(), where + ' is done by doing it: ' + JSON.stringify(A.roomScore())); A.roomTick(); if (U.room.won) await C.exec('room.next');
+          assert(A.roomMet(), where + ' is done by doing it: ' + JSON.stringify(A.roomScore())); A.roomTick(); if (U.room.won) await C.exec('lesson.next');
         }
-        assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = Room.made(); C.exec('room.leave');
+        assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = Room.made(); C.exec('studio.leave');
         await C.exec('theory.use', { ...made, play: true }); assert(H.M.song.tracks.some(t => t.patterns[t.cur || 0].notes.length), name + ' in the song'); assert(H.M.song.tuning || made.thing.steps.every(x => x % 100 === 0), name + ' brings its tuning'); A.setSong(start);
       }
       if (only) return;
-      await C.exec('room.open', { name: 'pitch-fifth' }); assert(U.room.done.every(Boolean), 'what was done is remembered'); await C.exec('room.step', { k: 3 }); C.exec('room.leave'); await C.exec('room.open', { name: 'pitch-fifth' }); assert.strictEqual(U.room.step, 3, 'it opens where it was left');
+      await C.exec('studio.open', { name: 'pitch-fifth' }); assert(U.room.done.every(Boolean), 'what was done is remembered'); await C.exec('lesson.step', { k: 3 }); C.exec('studio.leave'); await C.exec('studio.open', { name: 'pitch-fifth' }); assert.strictEqual(U.room.step, 3, 'it opens where it was left');
       // Show me does it, and puts back what was there
-      const song = JSON.stringify(H.M.song.tracks); await C.exec('tune.move', { cents: 510 }); const mine = JSON.stringify(H.M.song.tracks); assert.notStrictEqual(mine, song, 'the note is in the song'); { let on = true; Promise.resolve(C.exec('room.show')).then(() => { on = false; }); for (let i = 0; on && i < 4000; ++i) { H.frames(6); await null; await null; } assert(!on, 'Show me ends'); } assert.strictEqual(JSON.stringify(H.M.song.tracks), mine, 'as it was');
-    } finally { Room.patience = was; if (U.room.id) C.exec('room.leave'); A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
+      const song = JSON.stringify(H.M.song.tracks); await C.exec('tune.move', { cents: 510 }); const mine = JSON.stringify(H.M.song.tracks); assert.notStrictEqual(mine, song, 'the note is in the song'); { let on = true; Promise.resolve(C.exec('lesson.show')).then(() => { on = false; }); for (let i = 0; on && i < 4000; ++i) { H.frames(6); await null; await null; } assert(!on, 'Show me ends'); } assert.strictEqual(JSON.stringify(H.M.song.tracks), mine, 'as it was');
+    } finally { Room.patience = was; if (U.room.id) C.exec('studio.leave'); A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
   };
   T['theory: how fast two notes beat is what their harmonics make'] = async () => {
     const b = window.S88App.pitchRoom.beats, near = (x, y, t) => assert(Math.abs(x - y) < 0.06, t + ': ' + x);

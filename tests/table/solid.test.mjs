@@ -27,6 +27,7 @@ const POSES = {
   quills: [0, 100].flatMap(DOWN => [0, 100].flatMap(PLACE => [0, 100].map(QUILLS => ({ set: { DOWN, PLACE, QUILLS }, told: [0.3, 1, 0.5, 0.4, 0, 0, 0, 60, 67] })))),
   axe: [-11, 11].map(x => ({ told: [0, 0, 0, 0, 0, 0, 0, x] })), boot: [{ told: [0, 0, 0.3, 4] }], tuner: [-13, 13].map(z => ({ told: [0, 0, 0, 0, 0, 0, 0, z] })),
   kick: [0, 50, 100].flatMap(PLACE => [0, 100].map(PILLOW => ({ set: { PLACE, PILLOW } }))),
+  screen: [0, 17, 60, 100].flatMap(SIZE => [0, 36, 100].flatMap(RISE => [0, 50, 80, 100].map(LEAN => ({ set: { SIZE, RISE, LEAN } })))),
   needleplate: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
 };
 const LIMBS = ['pole', 'ball', 'pin', 'disc', 'nut', 'coil', 'block', 'cam', 'axle', 'works', 'sprocket'], ROPES = { cello: ['stick', 'hair', 'frog', 'guide', 'clasp', 'arm', 'joint', 'hand', 'finger'], guitar: ['tip', 'rail', 'knob', 'arm', 'sleeve', 'cap'], snare: ['arm', 'stick', 'knob'], kick: ['shaft', 'felt', 'wood', 'collar'], marimba: ['carriage', 'rod', 'head'], trombone: ['head', 'haft', 'sleeve_', 'rod', 'eye', 'tele', 'crank'], // (arms that play, over whatever they reach)

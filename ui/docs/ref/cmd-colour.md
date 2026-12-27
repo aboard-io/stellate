@@ -4,7 +4,7 @@
 
 The lessons in form and sound colour use these commands. A lesson plays an example, and you change its order, its parts and its instruments.
 
-Open a lesson first, with `room.open`. Its parts are lanes and have names such as `TUNE` and `BASS`. Its blocks are the parts of the piece in time, and are counted from 1.
+Open a lesson first, with `studio.open`. Its parts are lanes and have names such as `TUNE` and `BASS`. Its blocks are the parts of the piece in time, and are counted from 1.
 
 Table: Commands on this page
 
@@ -42,7 +42,7 @@ Table: Arguments of colour.apart
 Needs: a lesson in form or sound colour, open. Changes: the lesson's own song. The song you came from stays as it was.
 
 ```spl alone
-room.open name="colour-ombak"
+studio.open name="colour-ombak"
 colour.apart part="PENGISEP" cents=23
 ```
 
@@ -72,7 +72,7 @@ Table: Arguments of colour.block
 Needs: a lesson in form or sound colour, open. Changes: the lesson's own song. The song you came from stays as it was.
 
 ```spl alone
-room.open name="form-again"
+studio.open name="form-again"
 colour.block name="B"
 ```
 
@@ -104,7 +104,7 @@ Table: Arguments of colour.give
 Needs: a lesson in form or sound colour, open. Changes: the lesson's own song. The song you came from stays as it was.
 
 ```spl alone
-room.open name="colour-klang"
+studio.open name="colour-klang"
 colour.give note=2 part="HARP"
 ```
 
@@ -132,8 +132,8 @@ Table: Arguments of colour.guess
 Needs: a lesson in form or sound colour, open. Changes: the lesson, not the song.
 
 ```spl alone
-room.open name="colour-voice"
-room.step step=3
+studio.open name="colour-voice"
+lesson.step step=3
 let heard = song.tracks[1].patch.name
 colour.guess name=heard
 say song.tracks[1].patch.name != heard
@@ -143,7 +143,7 @@ say song.tracks[1].patch.name != heard
 true
 ```
 
-See also: [`colour.sound`](cmd-colour.md#colour-sound), [`room.step`](cmd-room.md#room-step).
+See also: [`colour.sound`](cmd-colour.md#colour-sound), [`lesson.step`](cmd-lesson.md#lesson-step).
 
 ## colour.keep
 
@@ -156,7 +156,7 @@ Finishes the lesson with the piece as you made it. The button in the lesson also
 Needs: a lesson in form or sound colour, open. Changes: the lesson, not the song.
 
 ```spl alone
-room.open name="form-rondo"
+studio.open name="form-rondo"
 colour.keep
 ```
 
@@ -183,7 +183,7 @@ Table: Arguments of colour.layer
 Needs: a lesson in form or sound colour, open. Changes: the lesson's own song. The song you came from stays as it was.
 
 ```spl alone
-room.open name="form-rondo"
+studio.open name="form-rondo"
 colour.layer part="STRINGS" block=1
 ```
 
@@ -211,7 +211,7 @@ Table: Arguments of colour.letter
 Needs: a lesson in form or sound colour, open. Changes: the lesson, not the song.
 
 ```spl alone
-room.open name="form-rondo"
+studio.open name="form-rondo"
 colour.letter block=2 letter="B"
 ```
 
@@ -237,7 +237,7 @@ Table: Arguments of colour.level
 Needs: a lesson in form or sound colour, open. Changes: the lesson's own song. The song you came from stays as it was.
 
 ```spl alone
-room.open name="colour-blend"
+studio.open name="colour-blend"
 colour.level part="SECOND" value=55
 ```
 
@@ -265,7 +265,7 @@ Table: Arguments of colour.octave
 Needs: a lesson in form or sound colour, open. Changes: the lesson's own song. The song you came from stays as it was.
 
 ```spl alone
-room.open name="colour-range"
+studio.open name="colour-range"
 colour.octave part="CLARINET" by=-1
 ```
 
@@ -296,7 +296,7 @@ Table: Arguments of colour.part
 Needs: a lesson in form or sound colour, open. Changes: the lesson's own song. The song you came from stays as it was.
 
 ```spl alone
-room.open name="form-rondo"
+studio.open name="form-rondo"
 colour.part part="KEYS"
 ```
 
@@ -324,8 +324,8 @@ Table: Arguments of colour.sound
 Needs: a lesson in form or sound colour, open. Changes: the lesson's own song. The song you came from stays as it was.
 
 ```spl alone
-room.open name="colour-voice"
-room.step step=6
+studio.open name="colour-voice"
+lesson.step step=6
 colour.sound part="OBOE" name="Harp, model"
 ```
 
@@ -356,7 +356,7 @@ Table: Arguments of colour.tap
 Needs: a lesson in form or sound colour, open. Changes: the lesson, not the song.
 
 ```spl alone
-room.open name="form-rondo"
+studio.open name="form-rondo"
 colour.tap
 ```
 
@@ -381,7 +381,7 @@ Table: Arguments of colour.unblock
 Needs: a lesson in form or sound colour, open. Changes: the lesson's own song. The song you came from stays as it was.
 
 ```spl alone
-room.open name="form-again"
+studio.open name="form-again"
 colour.unblock block=1
 ```
 

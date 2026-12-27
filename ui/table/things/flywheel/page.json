@@ -1,5 +1,6 @@
 {
   "id": "table/flywheel",
+  "shelf": "machines",
   "sentence": "A heavy wheel that goes on when you have let go of it.",
   "chain": {
     "makes": "A cord wound round an axle, and a hand that pulls it",

@@ -1229,17 +1229,17 @@
  "roll.zoom": {
   "src": "roll.zoom axis=\"y\" by=1"
  },
- "room.mix.set": {
-  "src": "room.mix.set value=50"
+ "lesson.mix.set": {
+  "src": "lesson.mix.set value=50"
  },
- "room.open": {
-  "src": "room.open name=\"acid-line\""
+ "studio.open": {
+  "src": "studio.open name=\"acid-line\""
  },
- "room.part": {
-  "src": "room.part part=2"
+ "studio.part": {
+  "src": "studio.part part=2"
  },
- "room.step": {
-  "src": "room.step step=0"
+ "lesson.step": {
+  "src": "lesson.step step=0"
  },
  "sample.chopBy": {
   "src": "sample.chopBy value=6"

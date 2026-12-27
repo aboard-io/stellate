@@ -1,5 +1,6 @@
 {
   "id": "table/cam",
+  "shelf": "machines",
   "sentence": "A wheel that is not round, and a rod that knows it.",
   "chain": {
     "makes": "An edge that comes nearer and goes away again as the wheel turns",

@@ -1,6 +1,7 @@
 {
   "id": "slide-trombone",
   "name": "An arm for the trombone",
+  "folder": "clockwork",
   "from": "KEYS",
   "brings": {
     "bpm": 92

@@ -68,7 +68,7 @@ function kindOf(e) {
     case 'pictures': return 'picture';
     case 'racks': return 'rack';
     case 'learn': return e.src.kind === 'tutorial' ? 'tutorial' : 'lesson';
-    case 'studios': return 'studio';
+    case 'studios': case 'room': return 'studio';
     case 'commands': return 'command';
   }
 }
@@ -281,6 +281,10 @@ function shelves(options, msg) {
     made.total = styles.reduce((n, f) => n + f.items.filter(named).length, 0);
   }
   shelf('racks', groups('racks'));
+  // (the room of the song that is open first, and then those to begin with)
+  const rooms = groups('room'), own = rooms.flatMap(f => f.items).find(e => e.id === 'room');
+  const home = shelf('room', rooms.map(f => ({ ...f, items: f.items.filter(e => e !== own) })), own && (() => [{ ...item('lib/room', own), name: msg('room-here') }]));
+  if (home && own) ++home.total;
   shelf('studios', groups('studios'));
   const video = [];
   if (films.some(named)) video.push(media(films, 'clips', msg('library-films')));

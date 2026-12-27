@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { chromium, root, site } from './site.mjs';
 import { held, whole } from './room.mjs';
 
-const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 'lab:table'; await mkdir(shots, { recursive: true });
+const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 'room'; await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 try {
   await Promise.all([[1440, 900], [390, 844]].filter(q => !process.env.WIDTH || q[0] === +process.env.WIDTH).map(async ([width, height]) => {
@@ -21,7 +21,7 @@ try {
     const blows = () => p.evaluate(() => S88.status.tabletop.more.slice(104, 115).join()); const c = await at(48); await p.mouse.move(...c); await p.mouse.down(); await rest(60); await p.mouse.up(); await till(48, 15); const was = await blows();
     assert.deepEqual(await key(48), [15, 15], 'down, and its damper up, with nobody at it'); assert((await key(50))[0] === 0); await shot('silent');
     // (its string rings, and nothing struck it)
-    await p.evaluate(() => S88C.exec('tabletop.pluck', { slot: 0, key: 48, along: 35, how: 70 })); await p.waitForFunction(() => (S88.status.tabletop.more[1 + 48 - 21] & 63) > 0, null, { timeout: 8000 }); assert.equal(await blows(), was); await shot('rings');
+    await p.evaluate(() => S88C.exec('room.pluck', { slot: 0, key: 48, along: 35, how: 70 })); await p.waitForFunction(() => (S88.status.tabletop.more[1 + 48 - 21] & 63) > 0, null, { timeout: 8000 }); assert.equal(await blows(), was); await shot('rings');
     await p.mouse.move(...await at(48)); await p.mouse.down(); await rest(60); await p.mouse.up(); await till(48, 0); await p.mouse.down(); await rest(60); await p.mouse.up(); await till(48, 15); await quiet.click(); await till(48, 0); assert.equal(await quiet.getAttribute('aria-pressed'), 'false');
     // ---- a key as ever, and the pedal
     await p.mouse.move(...await at(48)); await p.mouse.down(); await till(48, 15); assert.notEqual(await blows(), was, 'the hammer rose'); await p.mouse.up(); await till(48, 0);

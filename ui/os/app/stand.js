@@ -1,6 +1,6 @@
 // STELLATE 88 core: A BAND IN A ROOM (docs/ROOM.md). A track of the song stands at one thing on the Table and plays it: that thing is the
 // track's instrument, kept as its host `stand` (ui/os/core/tabletop.js), so its own sound is still there when it leaves. The room itself
-// is the Table's (`tabletop.room`). No drawing: who plays what is said at the thing (ui/table/players.js) and at the track's header.
+// is the Table's (`room.size`). No drawing: who plays what is said at the thing (ui/table/players.js) and at the track's header.
 (function () {
 'use strict';
 const { S88: M, S88C: C, S88App: A, S88Ops: O, S88Edits: E } = /** @type {any} */ (window), T = /** @type {any} */ (window).S88Tabletop;

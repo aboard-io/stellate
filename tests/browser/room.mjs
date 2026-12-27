@@ -11,7 +11,7 @@
 //   await p.at(x, y)                                          a place in the room, as a place in the window (locator.boundingBox() says it so already)
 //   await p.place(fn, arg)                                    evaluate, for a FN that finds such a place: [x, y, more], or null
 import { home } from './site.mjs';
-const OF_ROOM = new Set(['locator', 'getByRole', 'getByText', 'getByLabel', 'getByPlaceholder', 'getByTitle', 'evaluate', 'evaluateHandle', 'waitForFunction', 'waitForSelector', 'click', 'dblclick', 'tap', 'fill', 'focus', 'press', 'selectOption', 'inputValue', 'getAttribute', 'textContent', 'innerText', 'isVisible', 'dragAndDrop', 'addScriptTag', '$', '$$']);
+const OF_ROOM = new Set(['locator', 'getByRole', 'getByText', 'getByLabel', 'getByPlaceholder', 'getByTitle', 'evaluate', 'evaluateHandle', 'waitForFunction', 'waitForSelector', 'click', 'dblclick', 'tap', 'fill', 'focus', 'press', 'selectOption', 'inputValue', 'getAttribute', 'textContent', 'innerText', 'isVisible', 'dragAndDrop', 'addScriptTag', 'addStyleTag', '$', '$$']);
 /** the page is whole: the song, the library and the manual are on the plane */
 export const whole = page => page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 90000 });
 export async function room(context, id, { errors, page, ...options } = {}) {

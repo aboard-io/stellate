@@ -1,6 +1,7 @@
 {
   "id": "snare-attack",
   "name": "Snare attack",
+  "folder": "how",
   "from": "KEYS",
   "chosen": 0,
   "things": [

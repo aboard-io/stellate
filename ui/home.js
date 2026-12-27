@@ -211,7 +211,7 @@ function show() {
           ['room:compose?idea=1','bars','#a7dcca',msg('start-compose-idea-1'),msg('start-compose-idea-1-about')],
           ['room:compose?genre=MINUET','orbit','#ffcf62',msg('start-compose-genre-minuet'),msg('start-compose-genre-minuet-about')],
           ['room:compose?genre=HOUSE','drum','#f4b6b0',msg('start-compose-genre-house'),msg('start-compose-genre-house-about')],
-          ['lab:tape-table','reel','#d4c4f6',msg('start-tape-table'),msg('start-tape-table-about')],
+          ['room','reel','#d4c4f6',msg('start-tape-table'),msg('start-tape-table-about')],
           ['blank','plus','#c4d8ed',msg('start-blank'),msg('start-blank-about')]
         ])),
       h('footer',null,msg('start-come-back-here'))));

@@ -108,10 +108,10 @@ const legend = (/** @type {any} */ h, /** @type {[string, string][]} */ list) =>
 views.counterpoint = c => {
   const { h, A, U, kit, live, ex } = c, page = { c: { name: 'Counterpoint' }, playing: '', touch: (/** @type {number} */ s, /** @type {number} */ n) => { if (!A.fuxShowing()) ex('course.place', { s, n }); } };
   const board1 = root.S88Course.noteBoard(page), say = h('p.ln-say', { role: 'status' });
-  const guide = kit.seg('Allowed notes', [['guide', 'Always'], ['hint', 'When stuck'], ['off', 'Never']], U.room.coach || 'guide', (/** @type {string} */ m) => ex('room.coach', { mode: m }));
+  const guide = kit.seg('Allowed notes', [['guide', 'Always'], ['hint', 'When stuck'], ['off', 'Never']], U.room.coach || 'guide', (/** @type {string} */ m) => ex('lesson.coach', { mode: m }));
   const fresh = kit.button(msg('lesson-notes-new-given-line'), () => ex('course.cantus'), { icon: 'dice', title: msg('lesson-notes-another-line-to-write-against-yours') });
-  const back = kit.button(msg('lesson-notes-go-back'), () => ex('room.backtrack'), { icon: 'undo', title: msg('lesson-notes-to-the-first-bar-that-still') });
-  const fix = kit.button(msg('lesson-notes-hear-a-better-note'), () => ex('room.hearFix'), { icon: 'speaker', title: msg('lesson-notes-your-note-then-one-that-keeps') });
+  const back = kit.button(msg('lesson-notes-go-back'), () => ex('lesson.backtrack'), { icon: 'undo', title: msg('lesson-notes-to-the-first-bar-that-still') });
+  const fix = kit.button(msg('lesson-notes-hear-a-better-note'), () => ex('lesson.hearFix'), { icon: 'speaker', title: msg('lesson-notes-your-note-then-one-that-keeps') });
   const el = h('div.lab.ln', null, h('div.ln-says', null, say, back, fix), board1.el,
     h('div.ln-under', null, legend(h, [['given', 'Given'], ['mine', 'Yours'], ['good', 'Allowed'], ['bad', 'Breaks a rule']]), h('div.lab-bar.low', null, kit.group(msg('lesson-notes-show-allowed-notes'), guide), fresh)));
   return { el, paint() {
@@ -133,8 +133,8 @@ views.counterpoint = c => {
     });
     live(say, demo + '|' + g.say, () => { say.textContent = demo ? msg('lesson-notes-the-example-once-round') : String(g.say || ''); say.classList.toggle('is-bad', !demo && !!g.issue); say.classList.toggle('is-ok', !demo && !!g.ok); });
     live(guide, U.room.coach || 'guide', () => guide.set(U.room.coach || 'guide'));
-    const b = !demo && g.coach && g.coach.backtrack; hide(back, !b || !c.C.when('room.backtrack')); if (b) live(back, String(b.unit), () => back.set('Go back to bar ' + b.unit, 'undo'));
-    hide(fix, demo || !c.C.when('room.hearFix')); off(fresh, demo || !c.C.when('course.cantus'));
+    const b = !demo && g.coach && g.coach.backtrack; hide(back, !b || !c.C.when('lesson.backtrack')); if (b) live(back, String(b.unit), () => back.set('Go back to bar ' + b.unit, 'undo'));
+    hide(fix, demo || !c.C.when('lesson.hearFix')); off(fresh, demo || !c.C.when('course.cantus'));
     const at = A.playStep(g.ct == null ? 1 : g.ct); board1.tick(at == null ? -1 : at);
   } };
 };
@@ -142,12 +142,12 @@ views.counterpoint = c => {
 // ======================================================================= the ear: one question, big answers
 views.ear = c => {
   const { h, A, U, live, ex } = c, list = h('div.ln-ears', { role: 'group', 'aria-label': msg('lesson-notes-what-did-you-hear') }), said = h('p.ln-said', { role: 'status' });
-  const hear = c.kit.button(msg('lesson-notes-play-it'), () => ex('room.ear.play'), { icon: 'play', main: true });
+  const hear = c.kit.button(msg('lesson-notes-play-it'), () => ex('lesson.ear.play'), { icon: 'play', main: true });
   /** @type {any[]} */ let bs = [];
-  return { el: h('div.lab.ln.ln-ear', null, h('div.ln-hear', null, hear), list, said), play: 'room.ear.play', playing: () => false, ownPlay: true, paint() {
+  return { el: h('div.lab.ln.ln-ear', null, h('div.ln-hear', null, hear), list, said), play: 'lesson.ear.play', playing: () => false, ownPlay: true, paint() {
     const q = A.roomEar(); hide(list, !q); if (!q) return;
     const busy = q.busy || U.room.phase === 'show', mine = q.mine && q.picked >= 0, word = (/** @type {number} */ i) => title(q.choices[i] && q.choices[i].label);
-    live(list, U.room.step + q.choices.map((/** @type {any} */ x) => x.label).join(), () => { bs = q.choices.map((/** @type {any} */ x, /** @type {number} */ i) => h('button.lv-chord.ln-pick', { type: 'button', onclick: () => ex('room.ear.pick', { i }) }, h('b', null, title(x.label)), h('span', null))); list.replaceChildren(...bs); list.style.setProperty('--n', String(bs.length > 4 ? 3 : bs.length)); });
+    live(list, U.room.step + q.choices.map((/** @type {any} */ x) => x.label).join(), () => { bs = q.choices.map((/** @type {any} */ x, /** @type {number} */ i) => h('button.lv-chord.ln-pick', { type: 'button', onclick: () => ex('lesson.ear.pick', { i }) }, h('b', null, title(x.label)), h('span', null))); list.replaceChildren(...bs); list.style.setProperty('--n', String(bs.length > 4 ? 3 : bs.length)); });
     live(bs, [busy, mine && q.picked, q.was, q.ok, U.room.focus].join(), () => bs.forEach((b, i) => {
       const right = mine && i === q.was, wrong = mine && !q.ok && i === q.picked, shown = U.room.phase === 'show' && (U.room.focus || []).includes(q.choices[i].label);
       b.classList.toggle('is-right', right); b.classList.toggle('is-wrong', wrong); b.classList.toggle('is-shown', shown);
@@ -163,13 +163,13 @@ views.melody = c => {
   const { h, A, U, kit, live, ex } = c, cell = A.melodyCells.CELL, bar = A.melodyCells.BAR, spec = A.room();
   const locked = () => { const q = A.roomMelody(); return !q || q.demo || U.room.phase === 'show'; };
   const b = board(c, { name: 'Your tune: notes by eighths. The arrows move, Enter writes or takes out a note, Shift with left and right makes it shorter or longer', locked,
-    tap: (/** @type {number} */ s, /** @type {number} */ n, /** @type {number} */ l) => ex('room.melody.tap', l ? { s, n, l } : { s, n }),
-    len: (/** @type {any} */ q, /** @type {number} */ d) => { ex('room.melody.pick', { s: q.s }); ex('room.melody.length', { d }); } });
+    tap: (/** @type {number} */ s, /** @type {number} */ n, /** @type {number} */ l) => ex('lesson.melody.tap', l ? { s, n, l } : { s, n }),
+    len: (/** @type {any} */ q, /** @type {number} */ d) => { ex('lesson.melody.pick', { s: q.s }); ex('lesson.melody.length', { d }); } });
   const B = (/** @type {string} */ label, /** @type {string} */ id, /** @type {any} */ a, /** @type {string} */ icon) => { const x = kit.button(label, () => ex(id, a), { icon }); x._can = () => c.C.when(id, a || {}); return x; };
-  const last = [B('Down', 'room.melody.step', { d: -1 }, 'down'), B('Up', 'room.melody.step', { d: 1 }, 'up'), B('Shorter', 'room.melody.length', { d: -1 }, ''), B('Longer', 'room.melody.length', { d: 1 }, '')];
-  const roll = B('Roll a motif', 'room.melody.roll', null, 'dice'), clear = B('Clear', 'room.melody.clear', null, 'eraser');
-  const copy = B('Copy 1-4 to 5-8', 'room.melody.copy', null, 'dup'), bed = B('New bed', 'room.melody.bed', null, 'chord'), minor = B('Minor', 'room.melody.minor', null, 'chord');
-  const half = kit.seg('Bars shown', [[0, 'Bars 1-4'], [1, 'Bars 5-8']], 0, (/** @type {number} */ k) => ex('room.melody.half', { h: k })), long = kit.seg('Length', [[4, '4 bars'], [8, '8 bars']], 4, (/** @type {number} */ n) => ex('room.melody.bars', { n }));
+  const last = [B('Down', 'lesson.melody.step', { d: -1 }, 'down'), B('Up', 'lesson.melody.step', { d: 1 }, 'up'), B('Shorter', 'lesson.melody.length', { d: -1 }, ''), B('Longer', 'lesson.melody.length', { d: 1 }, '')];
+  const roll = B('Roll a motif', 'lesson.melody.roll', null, 'dice'), clear = B('Clear', 'lesson.melody.clear', null, 'eraser');
+  const copy = B('Copy 1-4 to 5-8', 'lesson.melody.copy', null, 'dup'), bed = B('New bed', 'lesson.melody.bed', null, 'chord'), minor = B('Minor', 'lesson.melody.minor', null, 'chord');
+  const half = kit.seg('Bars shown', [[0, 'Bars 1-4'], [1, 'Bars 5-8']], 0, (/** @type {number} */ k) => ex('lesson.melody.half', { h: k })), long = kit.seg('Length', [[4, '4 bars'], [8, '8 bars']], 4, (/** @type {number} */ n) => ex('lesson.melody.bars', { n }));
   const gLast = kit.group(msg('lesson-notes-the-last-note'), ...last), gTune = kit.group(msg('lesson-notes-the-tune'), roll, clear), gLong = kit.group(msg('lesson-notes-eight-bars'), copy, long), gBed = kit.group(msg('lesson-notes-the-chords'), bed, minor), gHalf = kit.group(msg('lesson-notes-show'), half);
   const chords = h('p.lv-note', null), key = legend(h, [['shade', 'In the chord'], ['home', 'Home note'], ['mine', 'Your notes']]);
   const el = h('div.lab.ln', null, b.el, h('div.ln-under', null, key, chords), h('div.lab-bar.low', null, gLast, gTune, gHalf, gLong, gBed));
@@ -203,7 +203,7 @@ views.band = c => {
   const { h, A, U, M, C, kit, live, ex } = c, locked = () => !!U.room.busy || U.room.phase === 'show';
   const b = board(c, { name: 'Your part: its rows by steps. The arrows move, Enter writes or takes out a note', locked, tap: (/** @type {number} */ s, /** @type {number} */ n) => A.roomTap(n, s) });
   const name = h('b', null), about = h('span.ln-about', null), change = kit.button(msg('lesson-notes-change-genre'), () => open(pick.hidden), { title: msg('lesson-notes-learn-another-genre-here') });
-  const hear = kit.button(msg('lesson-notes-hear-the-band'), () => ex('room.example'), { icon: 'speaker', title: msg('lesson-notes-the-band-s-own-song-for') }), other = kit.button(msg('lesson-notes-another'), () => ex('room.another'), { icon: 'dice', title: msg('lesson-notes-another-song-from-the-same-rules') });
+  const hear = kit.button(msg('lesson-notes-hear-the-band'), () => ex('studio.example'), { icon: 'speaker', title: msg('lesson-notes-the-band-s-own-song-for') }), other = kit.button(msg('lesson-notes-another'), () => ex('studio.another'), { icon: 'dice', title: msg('lesson-notes-another-song-from-the-same-rules') });
   const pick = h('div.ln-pick-genre', { hidden: true }), kin = h('p.ln-kin', null), rules = h('ul.ln-rules', { 'aria-label': msg('lesson-notes-what-the-part-needs') }), key = legend(h, [['mine', 'Yours'], ['hint', 'Where the genre plays'], ['home', 'Home note']]);
   const says = h('p.lv-note', null), band = h('div.ln-band', { role: 'group', 'aria-label': msg('lesson-notes-the-band') }), write = h('div.ln-write', null, h('div.ln-under', null, says, key), b.el, rules);
   /** @type {any} */ let picker = null; let made = '';
@@ -213,7 +213,7 @@ views.band = c => {
     const G = root.S88GenrePicks; root.S88Kit.picker.source('lesson-genres', { items: G.items, picture: G.picture, big: G.big, pick: (/** @type {any} */ it, /** @type {boolean} */ same) => { if (!same) go(it.id); else open(false); } });
     picker = h('div.ln-picker'); pick.append(picker); root.S88Kit.mount(picker, { name: 'picker', label: msg('lesson-notes-genre'), source: 'lesson-genres', value: U.room.genre });
   };
-  const go = (/** @type {string} */ g) => { open(false); change.focus({ preventScroll: true }); ex('room.genre', { name: g }); };
+  const go = (/** @type {string} */ g) => { open(false); change.focus({ preventScroll: true }); ex('studio.genre', { name: g }); };
   // tempo and swing: the lessons ask for them
   const dial = (/** @type {string} */ id, /** @type {string} */ lbl, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {(v: number) => string} */ txt, /** @type {() => number} */ get) => {
     const f = h('div.ln-dial', null), spec = () => { const v = Math.round(get()); return { control: 'slider', lbl, lo, hi, step: 1, val: v, def: v, txt: txt(v), opts: { vertical: false, length: 200 } }; };
@@ -253,7 +253,7 @@ views.band = c => {
       if (picker) { root.S88Kit.update(picker, { name: 'picker', label: msg('lesson-notes-genre'), source: 'lesson-genres', value: g.name }); }
     });
     hide(write, !pad); hide(band, !!pad); hide(dials, !!pad); hide(kin, !!pad); hide(hear, !!spec.listen || study);
-    off(hear, !C.when('room.example')); off(other, !C.when('room.another')); off(change, !!U.room.busy && U.room.phase !== 'show');
+    off(hear, !C.when('studio.example')); off(other, !C.when('studio.another')); off(change, !!U.room.busy && U.room.phase !== 'show');
     if (pad) {
       const at = pad.rows.map((/** @type {any} */ r) => r.n), draw = JSON.stringify([U.room.step, g.name, pad.steps, pad.rows, pad.notes.map((/** @type {any} */ n) => [n.s, n.n, n.l])]);
       if (el._key !== draw || !b.el.clientHeight) {

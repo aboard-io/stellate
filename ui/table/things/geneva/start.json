@@ -1,6 +1,7 @@
 {
  "id": "bass-wheel",
  "name": "Bass wheel",
+ "folder": "clockwork",
  "from": "KEYS",
  "machine": true,
  "things": [

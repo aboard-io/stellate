@@ -1,6 +1,6 @@
 {
  "about": "The sound lessons play a few exact sounds and let you change them. These commands do what the sliders, buttons and pads of a lesson do, and bring the sound you made to your song.",
- "intro": "Open a lesson with `room.open name=\"sound-partials\"`, or from [the room](#room:theory/in). Each step allows only what it is about.",
+ "intro": "Open a lesson with `studio.open name=\"sound-partials\"`, or from [the room](#room:theory/in). Each step allows only what it is about.",
  "guide": [
   "theory",
   "studios"

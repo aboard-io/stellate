@@ -80,7 +80,7 @@ for(const MODE of [0,25,50,75,100]) {
 }
 console.log('ok   both slopes, time, level, note, sweep fallback, five paths, flash bounds');
 for(const preset of ['snare-attack','bars-in-stereo','bowed-wave']) {
-  act('tabletop.use',{t:0,preset});
+  act('room.use',{t:0,preset});
   assert.equal(at().kind,'scope');
   assert.equal(P.find(M.song,3).video.clip,'scope:2');
   assert.equal(B.inputs(M.song,at())[0].at.thing,0);
@@ -103,7 +103,7 @@ act('scope.close');
 assert.ok(!C.when('scope.open',{bus:99}));
 assert.ok(!C.when('scope.set',{scope:2,key:'TIME',value:NaN}));
 act('scope.preset',{scope:2,name:'Steady wave'});
-act('tabletop.add',{kind:'videosynth'});
+act('room.add',{kind:'videosynth'});
 act('videosynth.source',{slot:4,key:'clip',value:'scope:2'});
 act('visualLab.source',{kind:'CLIP',of:'scope:2'});
 act('film.put',{i:0,thing:{kind:'CLIP',clip:'scope:2'}});

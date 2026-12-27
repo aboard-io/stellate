@@ -1,6 +1,7 @@
 {
   "id": "paper-trombone",
   "name": "Trombone into paper",
+  "folder": "how",
   "from": "KEYS",
   "bars": 8,
   "brings": {"bpm": 92},

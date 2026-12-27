@@ -1,6 +1,7 @@
 {
   "id": "guitar-screw",
   "name": "A guitar, and then its pegs",
+  "folder": "disasters",
   "from": "KEYS",
   "things": [
     {"slot": 0, "kind": "guitar", "x": 0, "y": 0, "turn": 350, "set": {"RING": 66, "NAIL": 62}},

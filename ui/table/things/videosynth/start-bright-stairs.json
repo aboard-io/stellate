@@ -1,6 +1,7 @@
 {
   "id": "bright-stairs",
   "name": "Bright stairs",
+  "folder": "film",
   "from": "KEYS",
   "chosen": 0,
   "things": [

@@ -1,0 +1,39 @@
+# A television. It shows the song's picture, a camera's film, or what one of the tape's heads reads of it. What is on the tape is worked out in ui/videotape.js.
+# @title Television
+# @about It shows the song's picture, a camera, or what a head reads from the tape.
+thing screen v1
+  knob SHOWS = 0
+  knob HEAD = 0
+  knob SIZE = 17
+  knob RISE = 12
+  knob LEAN = 50
+  stands 48 20 49
+  weighs 9000
+  solid cylinder 0 0 0 9 1.6
+  solid cylinder 0 0 1.6 1.6 18
+  solid box 0 0.5 19.6 48 19.5 29
+  price 0
+  control SHOWS "Shows" choice 0 64 "" "0: the song's picture. Else a camera, by its place in the room."
+  control HEAD "From the tape" choice 0 4 "" "Which head it is read by. What is worn off the tape is gone from the picture too."
+  mark HEAD 0 "Straight"
+  mark HEAD 25 "Head 1"
+  mark HEAD 50 "Head 2"
+  mark HEAD 75 "Head 3"
+  mark HEAD 100 "Head 4"
+  control SIZE "Wide" linear 20 160 "cm" "How wide the picture is."
+  control RISE "Height" linear 14 180 "cm" "How high its middle is."
+  control LEAN "Lean" linear -45 45 "°" "Back or forward."
+  main SIZE
+  group "Picture" SHOWS HEAD
+  group "Stand" SIZE RISE LEAN
+  handle RISE up
+  handle SIZE across
+  preset "The song" HEAD 0 SHOWS 0
+  preset "Off the tape" HEAD 25
+  preset "Small" SIZE 4 RISE 5
+  preset "Wall" SIZE 85 RISE 36
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "Nothing: it has no sound."
+  when alone "It shows its picture, 25 a second."

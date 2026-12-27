@@ -22,7 +22,7 @@ async function render(probe) {
 }
 for(const preset of ['snare-attack','bowed-wave','bars-in-stereo']) {
   C.get('song.init').run();
-  assert.ok(C.exec('tabletop.use',{t:0,preset}));
+  assert.ok(C.exec('room.use',{t:0,preset}));
   const instrument=await render([2,0,0,0,1]);
   const mix=await render();
   if(preset==='snare-attack') {

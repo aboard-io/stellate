@@ -529,10 +529,10 @@ const shelf=JSON.parse(library), inFolders=files.studios.filter(id=>/^studios\/t
   .map(x=>[x,Number(/^#\s*@order\s+(\d+)/m.exec(read(join(ui,x.path)))?.[1])||0]).sort(([a,i],[b,j])=>a.path.split('/')[2].localeCompare(b.path.split('/')[2])||i-j).map(([x])=>x);
 // (the drum machines stand among the racks and have no script: each is a kit on a track of its own, ui/os/core/rack-tracks.js)
 const machines=[['boom','BOOM MACHINE','Sixteen drums and sixteen steps, with a beat of its own.'],['club','CLUB MACHINE','Eleven drums, shuffle and flams, with a beat of its own.'],['mayfly','MAYFLY','Eight drums on batteries. Its cymbal is six squares over a pond.'],['sideboard','SIDEBOARD','Fourteen polite drums, and a map of rhythms to stand between.'],['jacquard','JACQUARD','Twelve drums of coils. The beat is a card with holes in it.'],['glass','LOOKING GLASS','Sixteen drums in eight bits. A mirror stands at half their clock.'],['cascade','CASCADE','Eight drums that fall. The falls are how.']].map(([id,name,about])=>({id,path:'rack:'+id,name,kind:'rack',about,kit:id+'-machine-kit'}));
-// (whole tables to begin with, ui/table/things/THING/start.json: each is found by its own name and by what stands on it)
-const things=join(ui,'table/things'), tables=readdirSync(things,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name).sort()
-  .flatMap(n=>readdirSync(join(things,n)).filter(f=>/^start(?:-.+)?\.json$/.test(f)).sort().map(f=>join(things,n,f))).flatMap(f=>JSON.parse(read(f)))
-  .map(({id,name,things:on=[]})=>({id,name,on:[...new Set(on.map(x=>x.kind))].filter(k=>k!=='out')}));
+// (whole rooms to begin with, ui/table/things/THING/start*.json and ui/table/bands: each is found by its own name and by what stands in it. The first two are in ui/os/core/tabletop.js)
+const starting=d=>readdirSync(d).sort().filter(f=>/^start.*\.json$/.test(f)||/bands$/.test(d)&&/\.json$/.test(f)).flatMap(f=>JSON.parse(read(join(d,f)))), things=join(ui,'table/things');
+const tables=[{id:'first',name:'A fan',folder:'first',things:[{kind:'in'},{kind:'fan'}]},{id:'air',name:'Across the room',folder:'first',things:[{kind:'in'},{kind:'fan'}]},...readdirSync(things).sort().flatMap(n=>starting(join(things,n))),...starting(join(ui,'table/bands'))]
+  .map(({id,name,folder,things:on=[]})=>({id,name,folder,on:[...new Set(on.map(x=>x.kind))].filter(k=>k!=='out')}));
 const libraryText=JSON.stringify(Object.assign(shelf,{tables,studios:shelf.studios.filter(x=>!/^spl\/studios\/theory-/.test(x.path)).concat(inFolders),racks:JSON.parse(racksText).racks.map(({id,title,about})=>({id,path:'spl/racks/'+id+'.spl',name:title.toUpperCase(),kind:'rack',about})).concat(machines),tutorials}));
 if (process.argv.includes('--check')) {
   if (libraryText!==library.trimEnd()) { console.error('The racks or tutorials in the module list are stale. Run npm run spl:index and include ui/library-index.json.'); process.exit(1); }

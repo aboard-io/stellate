@@ -1,6 +1,7 @@
 {
   "id": "trio-room",
   "name": "Trio in a room",
+  "folder": "bands",
   "from": "KEYS",
   "bars": 64,
   "brings": {

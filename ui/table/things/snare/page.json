@@ -1,5 +1,6 @@
 {
   "id": "table/snare",
+  "shelf": "instruments",
   "sentence": "A snare drum that two sticks play, whatever lies on it.",
   "near": { "at": [0, 61.5, 2], "wide": 52, "high": 40, "from": -16, "down": 27, "phone": { "at": [0, 61, 2], "wide": 44, "high": 54 } },
   "chain": {

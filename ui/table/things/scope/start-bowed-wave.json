@@ -1,6 +1,7 @@
 {
   "id": "bowed-wave",
   "name": "Bowed wave",
+  "folder": "how",
   "from": "KEYS",
   "chosen": 0,
   "things": [

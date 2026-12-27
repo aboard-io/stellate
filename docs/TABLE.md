@@ -92,7 +92,7 @@ blow on the piano makes its paper slip in the same way. When the song stops each
 
 ## The piano's roll and its ruin
 
-**The roll** (`src/stellate88/PianoRoll.h`). Cut it from a track (`tabletop.roll track=1`), from notes, or from a MIDI file in the piano's panel;
+**The roll** (`src/stellate88/PianoRoll.h`). Cut it from a track (`room.roll track=1`), from notes, or from a MIDI file in the piano's panel;
 4,000 holes at most. Its holes are the notes: one centimetre of paper is a sixteenth, and those over the brass bar sound. The paper is where the
 song is, so it follows a jump. Two rows at its edge work the pedals. Hold it and it stops, push it back and it plays backwards; let go, it
 is caught up. Pull across it and it tears: a tear sucks at every pipe it uncovers, and a roll torn right across is over there.
@@ -102,8 +102,8 @@ board and three legs. Everything goes in steps: sour, frayed, gone. A snapped st
 buzzes. A cracked board carries less of the bass and buzzes. On two legs the dampers no longer all come down. `WEAR` says how easily; at 0 nothing hurts it.
 
 It is the same every time. A round begins with what the song says is worn (`worn` in the piano), and then only the round's own blows change
-it, so a loop, a jump and an export agree. `tabletop.wear` breaks one thing, `tabletop.scars` keeps what is broken now as the start, and
-`tabletop.mend` makes all of it new.
+it, so a loop, a jump and an export agree. `room.wear` breaks one thing, `room.scars` keeps what is broken now as the start, and
+`room.mend` makes all of it new.
 
 **A blow** (`src/stellate88/table/PianoBlow.h`) is heard three ways: as the strings, keys or iron that it met; as a rough
 contact on the case and whatever is loose on it (`table/Rough.h`), which has no note of its own; and held for half a second at a height above the music, so that ten times the blow is louder but not ten times as loud.
@@ -133,8 +133,8 @@ frees the boot; its kick frees the anvil; the anvil jars the tuner on to its nex
 ## Throwing
 
 The tray at the foot of the picture has a brick, a tennis ball, a coin, a mallet and an axe. Drag one over the Table and let go, or fling it. A tap
-throws it at what is chosen. What lies about is picked up the same way, thrown again, or dropped back in the tray. `tabletop.throw` and
-`tabletop.gather` are the commands, and each is one Undo.
+throws it at what is chosen. What lies about is picked up the same way, thrown again, or dropped back in the tray. `room.throw` and
+`room.gather` are the commands, and each is one Undo.
 
 `ui/table/throw.js` asks Rapier for the whole flight before it begins, 240 steps a second and seven seconds at most. Each thing it meets on the way is a
 blow (docs/TABLE-THINGS.md, "A blow"), sent to the engine with its place, weight, speed and time. Where it comes to rest is kept in the song
@@ -142,7 +142,7 @@ blow (docs/TABLE-THINGS.md, "A blow"), sent to the engine with its place, weight
 `ui/table/throw-hand.js` is the tray, the hand and the picture.
 
 - What stands on the Table is not shoved by what is thrown at it.
-- The damage of a throw is the round's own: a jump or a new round forgets it, unless *Keep the damage* (`tabletop.scars`) is pressed first.
+- The damage of a throw is the round's own: a jump or a new round forgets it, unless *Keep the damage* (`room.scars`) is pressed first.
 - What lies on a thing goes when the thing is taken off. The oldest goes when a thirteenth is thrown.
 | the last note | 523.5 Hz, about 10 s after the last chord |
 
@@ -196,7 +196,7 @@ thing that sounds out of sight.
 - *The hand* (`ui/table/hands.js`) is Rapier, fetched when the Table is opened (1.65 MB gzipped, kept in `ui/lib/rapier`). While
   something is held it pushes what it meets, by weight: a fan shoves a drum, and no fan shoves a piano. It steps 1/120 s at a
   time, so the same shove ends the same. Until it has come, or without it, a drag goes by the rule alone.
-- When the hand lets go, `tabletop.place` writes plain places through the rule, as one edit. A song holds no more than those, and
+- When the hand lets go, `room.place` writes plain places through the rule, as one edit. A song holds no more than those, and
   plays the same without the library. A thing that was knocked over is stood up where it lies, for the engine has no lying down;
   the hand finds room for it before it stands up, leaving what it fell across in place.
 - None of this is the sound's physics, which is `src/stellate88/table/World.h`, on the audio thread.
@@ -220,7 +220,7 @@ effect that the track is played into. One edit for each drag, and every edit is 
 stays in gear.
 
 **In time.** While a clockwork or the tape goes by a clock of its own, a button at the top puts all of it on the song's
-(`tabletop.inTime`), in one step. The first thing stood on a song with no table brings the table with it.
+(`room.inTime`), in one step. The first thing stood on a song with no table brings the table with it.
 
 `node tools/rehearse.mjs table` plays the jobs people do here, with no page.
 

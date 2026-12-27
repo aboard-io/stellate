@@ -7,7 +7,7 @@ The [manual](../ui/docs/scope.md) walks through measuring a note. Start on a bla
 Numbers for tracks, buses, inputs on things and slots start at zero. A slot on the Table is called `scope`. An insert on a strip is called `slot`. The scope and a monitor on the same Table share the monitor's optical material and picture delivery.
 
 ```spl
-tabletop.use t=0 preset="bowed-wave"
+room.use t=0 preset="bowed-wave"
 scope.preset scope=2 name="Steady wave"
 scope.source scope=2 key="A" thing=0 end=0
 scope.source scope=2 key="B" t=1

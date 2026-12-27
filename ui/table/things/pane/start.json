@@ -1,6 +1,6 @@
 {
   "id": "overlap",
-  "name": "Two panes at noon",
+  "name": "Two panes at noon", "folder": "film",
   "from": "KEYS",
   "things": [
     {

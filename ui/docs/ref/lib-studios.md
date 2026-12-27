@@ -122,7 +122,7 @@ say f"{op.type} {op.sample}"
 SPECTRA GRAND PIANO
 ```
 
-See also: [`recording`](lib-studios.md#recording), [`studio.keys`](cmd-room.md#studio-keys).
+See also: [`recording`](lib-studios.md#recording), [`studio.keys`](cmd-studio.md#studio-keys).
 
 ## backwards
 

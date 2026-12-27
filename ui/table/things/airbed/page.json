@@ -1,5 +1,6 @@
 {
   "id": "table/airbed",
+  "shelf": "instruments",
   "sentence": "Reeds and horns that all breathe from one air mattress.",
   "chain": {
     "makes": "Six valves, each with a reed or a horn in it, as long as there is air",

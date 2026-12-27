@@ -1,5 +1,6 @@
 {
   "id": "table/saxophone",
+  "shelf": "instruments",
   "sentence": "An alto saxophone with a glass bow, blown by a bellows and played by ten rubber fingers.",
   "chain": {
     "makes": "One reed that shuts and opens on a slot",

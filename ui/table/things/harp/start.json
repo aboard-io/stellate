@@ -1,6 +1,7 @@
 {
   "id": "harp-window",
   "name": "A harp in the fan's wind",
+  "folder": "quiet",
   "from": "KEYS",
   "things": [
     { "slot": 0, "kind": "harp", "x": 0, "y": 0, "turn": 0, "set": { "RINGS": 80, "WEIGHT": 0 } },

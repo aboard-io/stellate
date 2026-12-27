@@ -3,7 +3,7 @@
 'use strict';
 module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ assert) => {
   const T = /** @type {Record<string, () => Promise<void>>} */ ({}), A = window.S88App, C = window.S88C, U = window.S88State.U, W = window.S88World;
-  const inLessons = async (/** @type {() => Promise<void>} */ f) => { const start = JSON.stringify(H.M.song), was = [U.track, U.screen, U.room.done.slice()]; try { await f(); } finally { if (A.room()) C.exec('room.leave'); A.setSong(start); [U.track, U.screen, U.room.done] = was; } };
+  const inLessons = async (/** @type {() => Promise<void>} */ f) => { const start = JSON.stringify(H.M.song), was = [U.track, U.screen, U.room.done.slice()]; try { await f(); } finally { if (A.room()) C.exec('studio.leave'); A.setSong(start); [U.track, U.screen, U.room.done] = was; } };
   /** what a step asks, done by its commands @param {any} c @param {any} s @param {string} where */
   const answer = async (c, s, where) => {
     const R = A.colourRoom, n = R.now();
@@ -26,30 +26,30 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
   const each = (/** @type {RegExp} */ re, /** @type {number} */ least) => () => inLessons(async () => {
     const names = (A.splRooms || []).filter(n => re.test(n) && !['form'].includes(n)); assert(names.length >= least, least + ' lessons: ' + names.length);
     for (const name of names) {
-      await C.exec('room.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(); assert.strictEqual(spec.surface, 'colour'); assert(spec.lesson.length >= 7 && spec.lesson.length <= 9 && spec.lesson[spec.lesson.length - 1].keep, name + ' has seven to nine steps, and ends in something to keep');
+      await C.exec('studio.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(); assert.strictEqual(spec.surface, 'colour'); assert(spec.lesson.length >= 7 && spec.lesson.length <= 9 && spec.lesson[spec.lesson.length - 1].keep, name + ' has seven to nine steps, and ends in something to keep');
       for (let k = 0; k < spec.lesson.length; ++k) {
         const s = spec.lesson[k], where = name + ' step ' + (k + 1) + ' (' + s.goal + ')'; assert.strictEqual(U.room.step, k, where); assert(!A.roomMet(), where + ' is not done as it opens'); assert(s.recap && s.ask, where + ' asks, and says what was learned');
-        if (s.check.listened) { await C.exec('room.next'); continue; }
+        if (s.check.listened) { await C.exec('lesson.next'); continue; }
         assert(A.colourRoom.now().parts.some((/** @type {any} */ p) => p.on && p.notes.length), where + ' starts with something to hear');
-        await answer(s.check.piece, s, where); assert(A.roomMet(), where + ' is done by doing it: ' + JSON.stringify(A.roomScore())); A.roomTick(); if (U.room.won) await C.exec('room.next');
+        await answer(s.check.piece, s, where); assert(A.roomMet(), where + ' is done by doing it: ' + JSON.stringify(A.roomScore())); A.roomTick(); if (U.room.won) await C.exec('lesson.next');
       }
-      assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = A.colourRoom.made(), q = W.score(made.thing); assert(q.parts.length && q.len % 16 === 0, name + ' leaves a piece in whole bars'); C.exec('room.leave');
+      assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = A.colourRoom.made(), q = W.score(made.thing); assert(q.parts.length && q.len % 16 === 0, name + ' leaves a piece in whole bars'); C.exec('studio.leave');
       A.setSong(JSON.stringify(A.INIT.song())); await C.exec('theory.use', { ...made, tempo: true }); for (const p of q.parts) assert(H.M.song.tracks.some((/** @type {any} */ t) => t.name === p.name && t.patterns[t.cur || 0].notes.length === p.notes.length), name + ' puts ' + p.name + ' in the song');
     }
   });
   T['colour: each lesson in form can be done from its first step to its last'] = each(/^form-/, 8);
   T['colour: each lesson in sound colour can be done from its first step to its last'] = each(/^colour-/, 8);
   T['colour: a lesson is taken up where it was left, with what came before it in place'] = () => inLessons(async () => {
-    const R = A.colourRoom; await C.exec('room.open', { name: 'form-rondo' }); await C.exec('room.step', { k: 5 }); assert.deepStrictEqual(R.now().blocks.map((/** @type {any} */ b) => b.name), ['Refrain', 'Episode 1', 'Refrain', 'Episode 2', 'Refrain']);
-    C.exec('room.leave'); await C.exec('room.open', { name: 'form-rondo' }); assert.strictEqual(U.room.step, 5); await C.exec('room.step', { k: 3 }); assert(!A.roomMet()); assert.strictEqual(R.now().blocks.length, 5);
-    await C.exec('room.step', { k: 2 }); await C.exec('room.step', { k: 3 }); assert(!A.roomMet(), 'a step passed over is done for you, and the next is not'); assert.strictEqual(R.now().blocks.length, 5);
-    await C.exec('room.step', { k: 0 }); C.exec('colour.tap', { at: 0 }); C.exec('colour.tap', { at: 48 }); const l = R.taps(); assert(l[0].ok && !l[1].ok && l[1].ms !== 0, 'a tap where nothing starts does not count: ' + JSON.stringify(l));
+    const R = A.colourRoom; await C.exec('studio.open', { name: 'form-rondo' }); await C.exec('lesson.step', { k: 5 }); assert.deepStrictEqual(R.now().blocks.map((/** @type {any} */ b) => b.name), ['Refrain', 'Episode 1', 'Refrain', 'Episode 2', 'Refrain']);
+    C.exec('studio.leave'); await C.exec('studio.open', { name: 'form-rondo' }); assert.strictEqual(U.room.step, 5); await C.exec('lesson.step', { k: 3 }); assert(!A.roomMet()); assert.strictEqual(R.now().blocks.length, 5);
+    await C.exec('lesson.step', { k: 2 }); await C.exec('lesson.step', { k: 3 }); assert(!A.roomMet(), 'a step passed over is done for you, and the next is not'); assert.strictEqual(R.now().blocks.length, 5);
+    await C.exec('lesson.step', { k: 0 }); C.exec('colour.tap', { at: 0 }); C.exec('colour.tap', { at: 48 }); const l = R.taps(); assert(l[0].ok && !l[1].ok && l[1].ms !== 0, 'a tap where nothing starts does not count: ' + JSON.stringify(l));
   });
   T['colour: the notes go where the blocks go, and a part keeps its level and its tuning'] = () => inLessons(async () => {
-    const R = A.colourRoom; await C.exec('room.open', { name: 'form-again' }); await C.exec('room.step', { k: 6 }); const before = R.now(); await C.exec('colour.block', { name: 'B' }); const n = R.now(); assert.strictEqual(n.total, before.total + 32);
+    const R = A.colourRoom; await C.exec('studio.open', { name: 'form-again' }); await C.exec('lesson.step', { k: 6 }); const before = R.now(); await C.exec('colour.block', { name: 'B' }); const n = R.now(); assert.strictEqual(n.total, before.total + 32);
     const tune = n.parts[0].notes, b = before.blocks.findIndex((/** @type {any} */ x) => x.name === 'B'), at = before.blocks[b].at, was = tune.filter((/** @type {any} */ x) => x.s >= at && x.s < at + 32).map((/** @type {any} */ x) => [x.s - at, x.n]), now = tune.filter((/** @type {any} */ x) => x.s >= before.total).map((/** @type {any} */ x) => [x.s - before.total, x.n]); assert.deepStrictEqual(now, was);
     const t = H.M.song.tracks.find((/** @type {any} */ x) => x.name === 'TUNE'); assert.strictEqual(t.patterns[t.cur || 0].len, n.total); assert.strictEqual(H.M.song.sections[0].bars * 16, n.total);
-    await C.exec('room.open', { name: 'colour-ombak' }); await C.exec('room.step', { k: 5 }); const q = H.M.song.tracks.find((/** @type {any} */ x) => x.name === 'PENGISEP'), p = H.M.song.tracks.find((/** @type {any} */ x) => x.name === 'PENGUMBANG'), on = (/** @type {any} */ x) => x.patch.ops.filter((/** @type {any} */ o) => o.type !== 'OFF').map((/** @type {any} */ o) => o.fine || 0);
+    await C.exec('studio.open', { name: 'colour-ombak' }); await C.exec('lesson.step', { k: 5 }); const q = H.M.song.tracks.find((/** @type {any} */ x) => x.name === 'PENGISEP'), p = H.M.song.tracks.find((/** @type {any} */ x) => x.name === 'PENGUMBANG'), on = (/** @type {any} */ x) => x.patch.ops.filter((/** @type {any} */ o) => o.type !== 'OFF').map((/** @type {any} */ o) => o.fine || 0);
     assert(on(q).every((/** @type {number} */ f, /** @type {number} */ i) => f === on(p)[i] + 23), 'tuned apart in every tone: ' + on(q) + ' and ' + on(p)); assert.deepStrictEqual(R.made().thing.parts.find((/** @type {any} */ x) => x.name === 'PENGISEP').set, { fine: 23 });
   });
   return T;

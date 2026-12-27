@@ -1,6 +1,7 @@
 {
   "id": "foot-kick",
   "name": "A foot for the kick drum",
+  "folder": "clockwork",
   "from": "KEYS",
   "brings": {
     "bpm": 104

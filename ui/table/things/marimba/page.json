@@ -1,5 +1,6 @@
 {
   "id": "table/marimba",
+  "shelf": "instruments",
   "sentence": "Three octaves of rosewood, four mallets, and a tube under every bar.",
   "near": { "at": [-4, 85, 4], "wide": 64, "high": 50, "from": 0, "down": 52, "phone": { "at": [-11, 85, 6], "wide": 38 } },
   "chain": {

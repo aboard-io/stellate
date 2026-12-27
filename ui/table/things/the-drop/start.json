@@ -1,4 +1,4 @@
-{ "id": "the-drop", "name": "Under a piano", "from": "TRACK",
+{ "id": "the-drop", "name": "Under a piano", "folder": "how", "from": "TRACK",
   "things": [
     { "slot": 0, "kind": "in", "x": -118, "y": 26 },
     { "slot": 1, "kind": "the-drop", "x": 0, "y": 0, "set": { "HEIGHT": 60, "FELT": 25 } },

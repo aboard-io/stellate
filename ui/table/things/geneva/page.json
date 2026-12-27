@@ -1,5 +1,6 @@
 {
   "id": "table/geneva",
+  "shelf": "machines",
   "sentence": "A wheel that turns all the time moves a wheel that waits, and so a round of pegs goes on to the next note.",
   "chain": {
     "makes": "Six bars, each cut to its own note",

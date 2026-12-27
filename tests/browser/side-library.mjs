@@ -211,7 +211,7 @@ async function check(viewport) {
   // The first list has every shelf, in order, and is the same when the columns take it over.
   const before = await song();
   await p.locator(phone ? '[data-k="dock.browser"]' : '.bar [data-k=side]').click();
-  const top = ['Sounds', 'Effects', 'Parts', 'Songs', 'Genres', 'Racks', 'Studios', 'Learn', 'Manual',
+  const top = ['Sounds', 'Effects', 'Parts', 'Songs', 'Genres', 'Room', 'Racks', 'Studios', 'Learn', 'Manual',
     'Pictures', 'Scripts'];
   const names = () => lib.locator('[role=option]:visible b').allTextContents();
   await p.waitForFunction(() => document.querySelector('.finder [role=option]'));

@@ -1,6 +1,7 @@
 {
   "id": "bars-in-stereo",
   "name": "Bars in stereo",
+  "folder": "how",
   "from": "KEYS",
   "chosen": 0,
   "things": [

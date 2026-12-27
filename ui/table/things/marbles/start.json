@@ -1,5 +1,5 @@
 {
-  "id": "marble-works", "name": "Marble works", "from": "KEYS", "machine": true,
+  "id": "marble-works", "name": "Marble works", "folder": "clockwork", "from": "KEYS", "machine": true,
   "things": [
     {"slot":0,"kind":"mainspring","x":0,"y":0,"turn":0,"set":{"BEAT":0,"TICK":0}},
     {"slot":1,"kind":"marbles","x":14.9,"y":0,"turn":0,"set":{"HOPS":66.7,"FORK":100,"LEFT":33.3,"RIGHT":66.7,"OCTAVE":50,"MADE":0,"RING":70,"LEVEL":100},"pins":[[0,69],[6,44],[11,56]]},

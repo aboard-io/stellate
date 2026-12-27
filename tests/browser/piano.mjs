@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { chromium, root, site } from './site.mjs';
 import { held, whole } from './room.mjs';
 
-const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 'lab:table';
+const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 'room';
 await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--disable-audio-output', '--use-angle=metal', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
 try {

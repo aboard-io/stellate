@@ -499,17 +499,19 @@ let asked = null; // what is entered: { id, name, at }
 function enter(e) {
   const said = typeof e === 'string' ? e : e.id;
   if (typeof e === 'string') e = B.get(e) || { id: e };
-  // (a whole table to begin with is the Table's room, with that one on it)
   // (a page of the Synth Book is a place in it)
   if (/^sound:/.test(said)) { const view = said.slice(6); if (room && shown() === 'lab:synthbook') { W.S88Rooms.go(view); return true; } return enter({ ...B.get('lab:synthbook'), id: 'lab:synthbook', view }); }
-  if (e.table) return enter({ ...B.get('lab:table'), id: 'lab:table', view: e.table });
+  // (a track that sounds through the Room, or is played in it, has its face there)
+  if (said === 'room:face' && ['tabletop', 'stand'].includes(W.S88.song.tracks[g.U.t]?.host?.id)) return enter({ ...B.get('room'), id: 'room' });
+  // (a whole room to begin with is the Room, with that one in it)
+  if (e.table) return enter({ ...B.get('room'), id: 'room', view: e.table });
   if (!whole && !/^room:/.test(said) && !(/^manual\./.test(said) ? chapters.has(said.slice(7)) : B.get(said))) return void once(() => enter(typeof e === 'string' ? e : { ...B.get(said), ...e }));
   if (room?.id === e.id) {
     if (shown() === e.id) return void W.S88Rooms.go(e.view || '');
     leave(); // (it has moved on to another thing since)
   }
   const own = ownOf(e.id);
-  if (!own && !['learn', 'studios', 'racks'].includes(e.shelf)) return;
+  if (!own && !['learn', 'studios', 'racks', 'room'].includes(e.shelf)) return;
   if (own?.key === 'manual' && !chapters.has(e.id.slice(7))) return;
   const before = room?.id || entryOpen();
   asked = e;
@@ -737,7 +739,8 @@ function here() {
   if (inside) {
     const mine = room?.id === inside, now = mine ? shown() : inside, rack = mine && W.S88Rooms.shows();
     const at = mine ? W.S88Rooms.view() || (rack && rack !== now ? rack.replace(/^\w+:/, '') : '') : '';
-    return { place: now + '/in', at };
+    // (the Room's address is #room, and with one to begin with #room/NAME)
+    return now === 'room' ? { place: at ? 'room/' + at : 'room', at: '' } : { place: now + '/in', at };
   }
   const eye = camera(), place = cardAt() || editing() || (mapped() && !opened().includes('song') && !eye ? 'map' : 'song');
   if (eye && place === 'song') return { place: eye.id.startsWith('lib/') ? ofLibrary('at', eye.id) : eye.id, at: eye.at };
@@ -839,7 +842,8 @@ async function later(hash, go) {
   return there;
 }
 // Old bookmarks, including a card or a map view of the retired page.
-const destination = hash => /^(?:map\/)?(?:at\/|in\/)?(?:moves|perform)(?:\/in)?(?:@|&|$)/.test(hash) ? 'room:remix/in' : hash;
+const destination = hash => /^(?:map\/)?(?:at\/|in\/)?(?:moves|perform)(?:\/in)?(?:@|&|$)/.test(hash) ? 'room:remix/in'
+  : hash.replace(/^room(?:\/(?!in(?:&|$))([\w-]+))?(?:\/in)?(?=&|$)/, (_, one) => 'room/in' + (one ? '@' + one : ''));
 function reach(hash) {
   hash = destination(hash);
   sought = null;

@@ -1,6 +1,7 @@
 {
   "id": "snare-saxophone",
   "name": "Saxophone into the snare",
+  "folder": "how",
   "from": "TRACK",
   "brings": { "bpm": 92, "bars": 8, "patch": {"name": "Alto sax", "algo": 11, "filter": 0, "cut": 110, "res": 10, "keytrack": 30, "menv": {"a": 5, "d": 300, "s": 0, "r": 300}, "level": 90, "ops": [{"type": "WIND", "wave": 1, "pos": 102, "level": 100, "vel": 50, "env": {"a": 30, "d": 400, "s": 100, "r": 120}, "cons": 60, "breath": 8, "posY": 40, "posZ": 40}], "lfo": [{"shape": 0, "rate": 84, "sync": 0, "delay": 450, "retrig": 1, "uni": 0, "depth": 35}], "mod": [{"src": 2, "dst": "PITCH", "amt": 1}, {"src": 2, "dst": "TABLE Y", "amt": 10}, {"src": 7, "dst": "LFO 1 AMOUNT", "amt": 50}, {"src": 15, "dst": "TABLE X", "amt": 30}], "slop": 5, "player": 50, "gain": 4.72} },
   "things": [

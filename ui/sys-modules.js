@@ -60,6 +60,7 @@ function buildCatalog(sources) {
   const lossList = Array.isArray(idx.loss) && idx.loss.length ? idx.loss : AGING_CHAINS;
 
   const byCat = {
+    room: [],
     studios: [],
     songs: [],
     genres: [],
@@ -89,9 +90,11 @@ function buildCatalog(sources) {
   // 1. Studios & Experimental Labs
   for (const app of labs) {
     if (!app) continue;
-    byCat.studios.push({
-      uid: 'lab:' + app.id,
-      cat: 'studios',
+    // (the Room is no studio: it has a shelf and an address of its own)
+    const home = app.id === 'table';
+    (home ? byCat.room : byCat.studios).push({
+      uid: home ? 'room' : 'lab:' + app.id,
+      cat: home ? 'room' : 'studios', folder: home ? 'first' : undefined,
       kind: 'lab',
       id: app.id,
       name: String(app.title || app.id), title: String(app.title || app.id).toUpperCase(),
@@ -117,6 +120,11 @@ function buildCatalog(sources) {
       splCat: 'studios',
       tone: 'blue',
     });
+  }
+
+  // (whole rooms to begin with, each found by its name and by what stands in it)
+  for (const { id, name, folder, on = [] } of (idx.tables || [])) {
+    byCat.room.push({ uid: 'room/' + id, cat: 'room', kind: 'room', id, folder, name, title: name, about: on.join(' ').replace(/-/g, ' '), path: '' });
   }
 
   // (Loss has no script of its own: it records the other loops)
@@ -424,7 +432,7 @@ function buildCatalog(sources) {
 
   const all = [
     ...byCat.docs,
-    ...byCat.studios, ...byCat.songs, ...byCat.genres, ...byCat.learn,
+    ...byCat.room, ...byCat.studios, ...byCat.songs, ...byCat.genres, ...byCat.learn,
     ...byCat.racks, ...byCat.samples, ...byCat.pictures,
   ];
   return { byCat, all };

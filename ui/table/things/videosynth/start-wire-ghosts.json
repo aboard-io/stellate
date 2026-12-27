@@ -1,6 +1,7 @@
 {
   "id": "wire-ghosts",
   "name": "Wire ghosts",
+  "folder": "film",
   "from": "KEYS",
   "chosen": 0,
   "things": [

@@ -1,6 +1,7 @@
 {
   "id": "drum-petals",
   "name": "Drum petals",
+  "folder": "film",
   "from": "KEYS",
   "chosen": 0,
   "things": [

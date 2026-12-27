@@ -10,8 +10,7 @@ Every lab has the same four commands to begin with. `set` puts a control at a nu
 
 - `copier`: [Third Copy](../studios.md#third-copy), an office copier for a bar of a track.
 - `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.
-- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.
-- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.
+- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in. The tape and its heads are worked by the `tapeTable` commands.
 - `visualLab`: [the Visual Lab](../video.md#film-and-tape), one picture and the steps that are done to it. Its controls are those of the picture, such as `slant`, and those of a step, by its number: `2.amount`.
 - `newSchool`: New School, cables from the notes of a track to a thing in the film.
 - `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The mono synth has no commands of its own yet, and the West Distributor has `west`.
@@ -100,28 +99,7 @@ Table: Commands on this page
 | [`drone.unwire`](#drone-unwire) | Takes a cord away. |
 | [`drone.use`](#drone-use) | Starts from one of the drones in the list. |
 | [`drone.wire`](#drone-wire) | Draws a cord from a voice, an effect or the filter bank to another place. |
-| [`filmLab.choose`](#filmlab-choose) | Gives one control of the Film Lab one of its kinds. |
-| [`filmLab.clear`](#filmlab-clear) | Takes the Film Lab out of the song. |
-| [`filmLab.keep`](#filmlab-keep) | Prints the 64 frames as a clip, and puts the clip in the scene that `to` says. |
-| [`filmLab.mark`](#filmlab-mark) | Draws on one frame of a strip. |
-| [`filmLab.movie`](#filmlab-movie) | Prints the frames once over the soundtrack, as a film file. |
-| [`filmLab.open`](#filmlab-open) | Sets the Film Lab as it was when a print was made. |
-| [`filmLab.put`](#filmlab-put) | Sets everything about the Film Lab at once. |
-| [`filmLab.set`](#filmlab-set) | Puts one control of the Film Lab at a value. |
-| [`filmLab.sheet`](#filmlab-sheet) | Prints the 64 frames as one PNG picture file, eight across. |
-| [`filmLab.source`](#filmlab-source) | Puts a picture on a strip of the Film Lab. |
-| [`filmLab.unmark`](#filmlab-unmark) | Takes the last mark off a strip. |
 | [`game.make`](#game-make) | Gives Stoats the levels of a [game block](../spl-games.md). |
-| [`glitchLab.choose`](#glitchlab-choose) | Gives one control of the Glitch Lab one of its kinds. |
-| [`glitchLab.clear`](#glitchlab-clear) | Takes the Glitch Lab out of the song. |
-| [`glitchLab.keep`](#glitchlab-keep) | Prints the 64 frames as a clip, and puts the clip in the scene that `to` says. |
-| [`glitchLab.movie`](#glitchlab-movie) | Prints the frames once over the soundtrack, as a film file. |
-| [`glitchLab.open`](#glitchlab-open) | Sets the Glitch Lab as it was when a print was made. |
-| [`glitchLab.put`](#glitchlab-put) | Sets everything about the Glitch Lab at once. |
-| [`glitchLab.set`](#glitchlab-set) | Puts one control of the Glitch Lab at a value. |
-| [`glitchLab.setWipe`](#glitchlab-setwipe) | Makes the damage the change that the scene on strip b comes in with. |
-| [`glitchLab.sheet`](#glitchlab-sheet) | Prints the 64 frames as one PNG picture file, eight across. |
-| [`glitchLab.source`](#glitchlab-source) | Puts a picture on a strip of the Glitch Lab. |
 | [`hand.lane`](#hand-lane) | Writes the stroke as an automation lane that goes round in the board's own length. |
 | [`hand.notes`](#hand-notes) | Writes the places where the chalk lands as notes of a drum track, each as early or late as it was. |
 | [`hand.set`](#hand-set) | Changes one setting of a board. |
@@ -157,24 +135,27 @@ Table: Commands on this page
 | [`stoats.row`](#stoats-row) | Writes the whole path of one drum. |
 | [`stoats.shuffle`](#stoats-shuffle) | Sets how late every second sixteenth of the drum track is. |
 | [`synthbook.clear`](#synthbook-clear) | Takes the Synthbook out of the song. |
+| [`synthbook.feed`](#synthbook-feed) | What goes into the effect of the open page: voice, drums, chord, noise, or track, the chosen one. It plays at once. |
 | [`synthbook.hear`](#synthbook-hear) | Plays the tune of the open record, round and round, beside the song. |
 | [`synthbook.hold`](#synthbook-hold) | Takes away one of the three things that define the open record. |
 | [`synthbook.hush`](#synthbook-hush) | Stops the tune of the open record. |
 | [`synthbook.keep`](#synthbook-keep) | Puts the rack of the open page on a track, and its riff in a pattern there when you ask for it. |
+| [`synthbook.key`](#synthbook-key) | Play a note of the open page, until up lets it go. |
 | [`synthbook.note`](#synthbook-note) | Holds a key of the page in place of the last one. |
 | [`synthbook.open`](#synthbook-open) | Turns to a page of the Synthbook. |
+| [`synthbook.page`](#synthbook-page) | Open a page of the Synth Book: rooms/plate, its name, or the sound or effect it is of. stay: open it here and turn no page. |
+| [`synthbook.past`](#synthbook-past) | Leave the effect of the open page out, or put it back, to compare. |
 | [`synthbook.play`](#synthbook-play) | Switches the open page on. |
 | [`synthbook.put`](#synthbook-put) | Sets everything about the Synthbook at once. |
 | [`synthbook.record`](#synthbook-record) | Opens the Synth Book at the record of a sound: what it is made of, and the three things that define it. |
 | [`synthbook.reset`](#synthbook-reset) | Puts the controls of the open page back as the drawing begins. |
 | [`synthbook.set`](#synthbook-set) | Puts one control of the Synthbook at a value. |
+| [`synthbook.sketch`](#synthbook-sketch) | Draw the Synth Book by hand, or in clean lines and plain type. It is remembered. |
 | [`synthbook.stop`](#synthbook-stop) | Switches the page off. |
 | [`synthbook.strange`](#synthbook-strange) | Puts the open record into one of its strange states, which no player would choose, and plays it. |
+| [`synthbook.turn`](#synthbook-turn) | Set a dial of the open page, in its own numbers. The song is not changed. |
+| [`synthbook.use`](#synthbook-use) | Put the open page on the track as its dials stand: a sound in the place of the one there, an effect after those there. |
 | [`synthbook.whole`](#synthbook-whole) | Lets go of the pin or the strange state. |
-| [`videotape.clear`](#videotape-clear) | Takes the Videotape Lab out of the song. |
-| [`videotape.keep`](#videotape-keep) | Prints one lap of the tape as a clip of 64 frames, and puts the clip in the film. |
-| [`videotape.put`](#videotape-put) | Sets everything about the Videotape Lab at once. |
-| [`videotape.set`](#videotape-set) | Puts one control of the Videotape Lab at a value. |
 | [`visualLab.add`](#visuallab-add) | Adds a step. |
 | [`visualLab.choose`](#visuallab-choose) | Gives one control of the Visual Lab one of its kinds. |
 | [`visualLab.clear`](#visuallab-clear) | Takes the Visual Lab out of the song. |
@@ -2021,253 +2002,6 @@ song.labs: added a map
 
 See also: [`drone.unwire`](cmd-labs.md#drone-unwire), [`drone.out`](cmd-labs.md#drone-out), [`drone.insert`](cmd-labs.md#drone-insert).
 
-## filmLab.choose
-
-```text
-filmLab.choose control=TEXT [value=TEXT]
-```
-
-Gives one control of the Film Lab one of its kinds.
-
-Table: Arguments of filmLab.choose
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `control` | string | Yes |  |  | The control: `"blend"`, or `"soundtrack"` when a mix is kept. |
-| `value` | string | No |  |  | The name of the kind. Without it, the command shows the list. |
-
-Changes: the song's Film Lab.
-
-```spl alone
-filmLab.choose control="blend" value="CONTACT"
-```
-
-```result
-song.labs: added a map
-```
-
-See also: [`filmLab.put`](cmd-labs.md#filmlab-put).
-
-## filmLab.clear
-
-```text
-filmLab.clear
-```
-
-Takes the Film Lab out of the song. It starts new next time.
-
-Needs: the Film Lab in the song. Changes: the song's Film Lab.
-
-```spl alone
-filmLab.set control="weave" value=4
-filmLab.clear
-```
-
-```result
-song.labs: added {}
-```
-
-See also: [`filmLab.put`](cmd-labs.md#filmlab-put).
-
-## filmLab.keep
-
-```text
-filmLab.keep
-```
-
-Prints the 64 frames as a clip, and puts the clip in the scene that `to` says.
-
-Needs: the source of each strip in the film, and a browser. Changes: the film.
-
-This command has no example here. The pictures are made in a browser, and the machine that makes this page is not one.
-
-See also: [`filmLab.open`](cmd-labs.md#filmlab-open), [`filmLab.sheet`](cmd-labs.md#filmlab-sheet).
-
-## filmLab.mark
-
-```text
-filmLab.mark strip=TEXT frame=WHOLE points=LIST [tool=TEXT] [width=NUMBER]
-```
-
-Draws on one frame of a strip. The mark comes back each time that its frame does.
-
-Table: Arguments of filmLab.mark
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `strip` | string | Yes |  |  | The strip, `"a"` or `"b"`. |
-| `frame` | whole number | Yes |  |  | The frame of the strip. 1 is the first. |
-| `points` | list | Yes |  |  | The places that the mark goes through, each `[across, down]`. The picture is 384 by 216. |
-| `tool` | string | No |  |  | `"SCRATCH"`, `"INK"`, `"CARMINE"` or `"PUNCH"`. `SCRATCH` if left out. |
-| `width` | number | No |  |  | How wide, 1 to 16. 3 if left out. A punched hole is four times as wide. |
-
-Changes: the song's Film Lab.
-
-```spl alone
-filmLab.mark strip="a" frame=3 tool="INK" width=4 points=[[40, 20], [300, 180]]
-```
-
-```result
-song.labs: added a map
-```
-
-See also: [`filmLab.unmark`](cmd-labs.md#filmlab-unmark).
-
-## filmLab.movie
-
-```text
-filmLab.movie
-```
-
-Prints the frames once over the soundtrack, as a film file.
-
-Needs: a soundtrack, which is a mix kept on the Radiophonic Bench, and a browser. Changes: nothing in the song.
-
-This command has no example here. The pictures are made in a browser, and the machine that makes this page is not one.
-
-See also: [`filmLab.sheet`](cmd-labs.md#filmlab-sheet).
-
-## filmLab.open
-
-```text
-filmLab.open [value=TEXT]
-```
-
-Sets the Film Lab as it was when a print was made.
-
-Table: Arguments of filmLab.open
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | No |  |  | The id of the print. Without it, the command shows the list. |
-
-Needs: a print of this lab in the film. Changes: the song's Film Lab.
-
-This command has no example here. The pictures are made in a browser, and the machine that makes this page is not one.
-
-See also: [`filmLab.keep`](cmd-labs.md#filmlab-keep).
-
-## filmLab.put
-
-```text
-filmLab.put value=MAP
-```
-
-Sets everything about the Film Lab at once.
-
-Table: Arguments of filmLab.put
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
-
-Changes: the song's Film Lab.
-
-```spl alone
-filmLab.put value={"weave": 5, "fps": 8}
-```
-
-```result
-song.labs: added a map
-```
-
-See also: [`filmLab.clear`](cmd-labs.md#filmlab-clear).
-
-## filmLab.set
-
-```text
-filmLab.set control=TEXT value=NUMBER
-```
-
-Puts one control of the Film Lab at a value.
-
-Table: Arguments of filmLab.set
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `control` | string | Yes |  |  | The control by name: `"a.length"`, `"a.shift"`, `"a.exposure"`, `"a.x"`, the same for strip `b`, `"weave"`, `"fps"` or `"to"`. |
-| `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
-
-Changes: the song's Film Lab.
-
-```spl alone
-filmLab.set control="b.length" value=15
-```
-
-```result
-song.labs: added a map
-```
-
-See also: [`filmLab.put`](cmd-labs.md#filmlab-put), [`filmLab.choose`](cmd-labs.md#filmlab-choose).
-
-## filmLab.sheet
-
-```text
-filmLab.sheet
-```
-
-Prints the 64 frames as one PNG picture file, eight across.
-
-Needs: the source of each strip in the film, and a browser. Changes: nothing in the song.
-
-This command has no example here. The pictures are made in a browser, and the machine that makes this page is not one.
-
-See also: [`filmLab.keep`](cmd-labs.md#filmlab-keep), [`filmLab.movie`](cmd-labs.md#filmlab-movie).
-
-## filmLab.source
-
-```text
-filmLab.source strip=TEXT [value=TEXT]
-```
-
-Puts a picture on a strip of the Film Lab.
-
-Table: Arguments of filmLab.source
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `strip` | string | Yes |  |  | The strip, `"a"` or `"b"`. |
-| `value` | string | No |  |  | A scene of the film by its number (`"1"` is the first), or a print by its id, or `"black"` or `"clear"` for leader. Without it, the command shows the list. |
-
-Changes: the song's Film Lab.
-
-```spl alone
-filmLab.source strip="b" value="black"
-```
-
-```result
-song.labs: added a map
-```
-
-See also: [`filmLab.set`](cmd-labs.md#filmlab-set), [`filmLab.keep`](cmd-labs.md#filmlab-keep).
-
-## filmLab.unmark
-
-```text
-filmLab.unmark strip=TEXT
-```
-
-Takes the last mark off a strip.
-
-Table: Arguments of filmLab.unmark
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `strip` | string | Yes |  |  | The strip, `"a"` or `"b"`. |
-
-Needs: a mark on that strip. Changes: the song's Film Lab.
-
-```spl alone
-filmLab.mark strip="a" frame=1 points=[[20, 20], [200, 100]]
-filmLab.unmark strip="a"
-```
-
-```result
-song.labs: added a map
-```
-
-See also: [`filmLab.mark`](cmd-labs.md#filmlab-mark).
-
 ## game.make
 
 ```text
@@ -2289,210 +2023,6 @@ Errors: Refused for an actor or a tile that Stoats does not have.
 This command has no example here. A game block does it. See [The game block](../spl-games.md).
 
 See also: [`stoats.level`](cmd-labs.md#stoats-level).
-
-## glitchLab.choose
-
-```text
-glitchLab.choose control=TEXT [value=TEXT]
-```
-
-Gives one control of the Glitch Lab one of its kinds.
-
-Table: Arguments of glitchLab.choose
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `control` | string | Yes |  |  | The control: `"mode"`, `"way"`, or `"soundtrack"` when a mix is kept. |
-| `value` | string | No |  |  | The name of the kind. Without it, the command shows the list. |
-
-Changes: the song's Glitch Lab.
-
-```spl alone
-glitchLab.choose control="mode" value="BLOCK HOLD"
-```
-
-```result
-song.labs: added a map
-```
-
-See also: [`glitchLab.put`](cmd-labs.md#glitchlab-put).
-
-## glitchLab.clear
-
-```text
-glitchLab.clear
-```
-
-Takes the Glitch Lab out of the song. It starts new next time.
-
-Needs: the Glitch Lab in the song. Changes: the song's Glitch Lab.
-
-```spl alone
-glitchLab.set control="beats" value=1
-glitchLab.clear
-```
-
-```result
-song.labs: added {}
-```
-
-See also: [`glitchLab.put`](cmd-labs.md#glitchlab-put).
-
-## glitchLab.keep
-
-```text
-glitchLab.keep
-```
-
-Prints the 64 frames as a clip, and puts the clip in the scene that `to` says.
-
-Needs: the source of each strip in the film, and a browser. Changes: the film.
-
-This command has no example here. The pictures are made in a browser, and the machine that makes this page is not one.
-
-See also: [`glitchLab.open`](cmd-labs.md#glitchlab-open), [`glitchLab.sheet`](cmd-labs.md#glitchlab-sheet).
-
-## glitchLab.movie
-
-```text
-glitchLab.movie
-```
-
-Prints the frames once over the soundtrack, as a film file.
-
-Needs: a soundtrack, which is a mix kept on the Radiophonic Bench, and a browser. Changes: nothing in the song.
-
-This command has no example here. The pictures are made in a browser, and the machine that makes this page is not one.
-
-See also: [`glitchLab.sheet`](cmd-labs.md#glitchlab-sheet).
-
-## glitchLab.open
-
-```text
-glitchLab.open [value=TEXT]
-```
-
-Sets the Glitch Lab as it was when a print was made.
-
-Table: Arguments of glitchLab.open
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | No |  |  | The id of the print. Without it, the command shows the list. |
-
-Needs: a print of this lab in the film. Changes: the song's Glitch Lab.
-
-This command has no example here. The pictures are made in a browser, and the machine that makes this page is not one.
-
-See also: [`glitchLab.keep`](cmd-labs.md#glitchlab-keep).
-
-## glitchLab.put
-
-```text
-glitchLab.put value=MAP
-```
-
-Sets everything about the Glitch Lab at once.
-
-Table: Arguments of glitchLab.put
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
-
-Changes: the song's Glitch Lab.
-
-```spl alone
-glitchLab.put value={"mode": "SIGNAL SMEAR", "depth": 50}
-```
-
-```result
-song.labs: added a map
-```
-
-See also: [`glitchLab.clear`](cmd-labs.md#glitchlab-clear).
-
-## glitchLab.set
-
-```text
-glitchLab.set control=TEXT value=NUMBER
-```
-
-Puts one control of the Glitch Lab at a value.
-
-Table: Arguments of glitchLab.set
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `control` | string | Yes |  |  | The control: `"depth"`, `"beats"`, `"fps"` or `"to"`. |
-| `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
-
-Changes: the song's Glitch Lab.
-
-```spl alone
-glitchLab.set control="depth" value="40%"
-```
-
-```result
-song.labs: added a map
-```
-
-See also: [`glitchLab.put`](cmd-labs.md#glitchlab-put), [`glitchLab.choose`](cmd-labs.md#glitchlab-choose).
-
-## glitchLab.setWipe
-
-```text
-glitchLab.setWipe
-```
-
-Makes the damage the change that the scene on strip b comes in with.
-
-Needs: `way` at `WIPE A INTO B`, and two scenes of the film, one after the other. Changes: the film.
-
-This command has no example here. It needs a film with two scenes, and a new song has none until a browser shows one.
-
-See also: [`glitchLab.choose`](cmd-labs.md#glitchlab-choose), [`glitchLab.source`](cmd-labs.md#glitchlab-source).
-
-## glitchLab.sheet
-
-```text
-glitchLab.sheet
-```
-
-Prints the 64 frames as one PNG picture file, eight across.
-
-Needs: the source of each strip in the film, and a browser. Changes: nothing in the song.
-
-This command has no example here. The pictures are made in a browser, and the machine that makes this page is not one.
-
-See also: [`glitchLab.keep`](cmd-labs.md#glitchlab-keep), [`glitchLab.movie`](cmd-labs.md#glitchlab-movie).
-
-## glitchLab.source
-
-```text
-glitchLab.source strip=TEXT [value=TEXT]
-```
-
-Puts a picture on a strip of the Glitch Lab.
-
-Table: Arguments of glitchLab.source
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `strip` | string | Yes |  |  | The strip, `"a"` or `"b"`. |
-| `value` | string | No |  |  | A scene of the film by its number (`"1"` is the first), or a print by its id. Without it, the command shows the list. |
-
-Changes: the song's Glitch Lab.
-
-```spl alone
-glitchLab.source strip="b" value="1"
-```
-
-```result
-song.labs: added a map
-```
-
-See also: [`glitchLab.set`](cmd-labs.md#glitchlab-set), [`glitchLab.keep`](cmd-labs.md#glitchlab-keep).
 
 ## hand.lane
 
@@ -3132,7 +2662,7 @@ See also: [`radiophonic.put`](cmd-labs.md#radiophonic-put).
 radiophonic.keep [name=TEXT]
 ```
 
-Keeps the mix as a take. A take can be the sound of a deck.
+Keeps the mix as a take. A take can be the sound of a deck, or the soundtrack of the Film Lab or the Glitch Lab.
 
 Table: Arguments of radiophonic.keep
 
@@ -3148,7 +2678,7 @@ radiophonic.keep name="Lift"
 
 The song does not change.
 
-See also: [`radiophonic.wav`](cmd-labs.md#radiophonic-wav).
+See also: [`visualLab.choose`](cmd-labs.md#visuallab-choose), [`radiophonic.wav`](cmd-labs.md#radiophonic-wav).
 
 ## radiophonic.play
 
@@ -3421,6 +2951,22 @@ song.labs.synthbook: removed
 
 See also: [`synthbook.put`](cmd-labs.md#synthbook-put).
 
+## synthbook.feed
+
+```text
+synthbook.feed value=TEXT
+```
+
+What goes into the effect of the open page: voice, drums, chord, noise, or track, the chosen one. It plays at once.
+
+Table: Arguments of synthbook.feed
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | The value to set. |
+
+See also: [`synthbook.clear`](cmd-labs.md#synthbook-clear), [`synthbook.hear`](cmd-labs.md#synthbook-hear), [`synthbook.hold`](cmd-labs.md#synthbook-hold).
+
 ## synthbook.hear
 
 ```text
@@ -3506,6 +3052,23 @@ and 16 more changes
 
 See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.play`](cmd-labs.md#synthbook-play).
 
+## synthbook.key
+
+```text
+synthbook.key value=WHOLE [up=TRUE]
+```
+
+Play a note of the open page, until up lets it go.
+
+Table: Arguments of synthbook.key
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | The value to set. |
+| `up` | true or false | No |  |  |  |
+
+See also: [`synthbook.hush`](cmd-labs.md#synthbook-hush), [`synthbook.keep`](cmd-labs.md#synthbook-keep), [`synthbook.note`](cmd-labs.md#synthbook-note), [`synthbook.open`](cmd-labs.md#synthbook-open).
+
 ## synthbook.note
 
 ```text
@@ -3552,6 +3115,39 @@ song.labs: added a map
 ```
 
 See also: [`synthbook.set`](cmd-labs.md#synthbook-set), [`synthbook.keep`](cmd-labs.md#synthbook-keep).
+
+## synthbook.page
+
+```text
+synthbook.page value=TEXT [stay=TRUE]
+```
+
+Open a page of the Synth Book: rooms/plate, its name, or the sound or effect it is of. stay: open it here and turn no page.
+
+Table: Arguments of synthbook.page
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | The value to set. |
+| `stay` | true or false | No |  |  |  |
+
+See also: [`synthbook.note`](cmd-labs.md#synthbook-note), [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.past`](cmd-labs.md#synthbook-past), [`synthbook.play`](cmd-labs.md#synthbook-play).
+
+## synthbook.past
+
+```text
+synthbook.past [value=TRUE]
+```
+
+Leave the effect of the open page out, or put it back, to compare.
+
+Table: Arguments of synthbook.past
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | true or false | No |  |  | The value to set. |
+
+See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.page`](cmd-labs.md#synthbook-page), [`synthbook.play`](cmd-labs.md#synthbook-play), [`synthbook.put`](cmd-labs.md#synthbook-put).
 
 ## synthbook.play
 
@@ -3668,6 +3264,22 @@ song.labs.synthbook.sheets.vcs3.pins.3.4: was 0, now 1
 
 See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.reset`](cmd-labs.md#synthbook-reset).
 
+## synthbook.sketch
+
+```text
+synthbook.sketch [value=TRUE]
+```
+
+Draw the Synth Book by hand, or in clean lines and plain type. It is remembered.
+
+Table: Arguments of synthbook.sketch
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | true or false | No |  |  | The value to set. |
+
+See also: [`synthbook.reset`](cmd-labs.md#synthbook-reset), [`synthbook.set`](cmd-labs.md#synthbook-set), [`synthbook.stop`](cmd-labs.md#synthbook-stop), [`synthbook.strange`](cmd-labs.md#synthbook-strange).
+
 ## synthbook.stop
 
 ```text
@@ -3702,6 +3314,39 @@ This command has no example here. It is heard by a browser's engine, and the mac
 
 See also: [`synthbook.whole`](cmd-labs.md#synthbook-whole), [`synthbook.hold`](cmd-labs.md#synthbook-hold).
 
+## synthbook.turn
+
+```text
+synthbook.turn name=TEXT value=ANY
+```
+
+Set a dial of the open page, in its own numbers. The song is not changed.
+
+Table: Arguments of synthbook.turn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | Its name. |
+| `value` | any value | Yes |  |  | The value to set. |
+
+See also: [`synthbook.stop`](cmd-labs.md#synthbook-stop), [`synthbook.strange`](cmd-labs.md#synthbook-strange), [`synthbook.use`](cmd-labs.md#synthbook-use), [`synthbook.whole`](cmd-labs.md#synthbook-whole).
+
+## synthbook.use
+
+```text
+synthbook.use [track=WHOLE]
+```
+
+Put the open page on the track as its dials stand: a sound in the place of the one there, an effect after those there.
+
+Table: Arguments of synthbook.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+See also: [`synthbook.strange`](cmd-labs.md#synthbook-strange), [`synthbook.turn`](cmd-labs.md#synthbook-turn), [`synthbook.whole`](cmd-labs.md#synthbook-whole).
+
 ## synthbook.whole
 
 ```text
@@ -3721,100 +3366,6 @@ synthbook.whole
 The song does not change.
 
 See also: [`synthbook.hold`](cmd-labs.md#synthbook-hold).
-
-## videotape.clear
-
-```text
-videotape.clear
-```
-
-Takes the Videotape Lab out of the song. It starts new next time.
-
-Needs: the Videotape Lab in the song. Changes: the song's Videotape Lab.
-
-```spl alone
-videotape.set control="mix" value=60
-videotape.clear
-```
-
-```result
-song.labs.videotape: removed
-```
-
-See also: [`videotape.put`](cmd-labs.md#videotape-put).
-
-## videotape.keep
-
-```text
-videotape.keep [to=WHOLE]
-```
-
-Prints one lap of the tape as a clip of 64 frames, and puts the clip in the film.
-
-Table: Arguments of videotape.keep
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `to` | whole number | No |  |  | The scene that gets the clip, counted from 1. Without it, the scene that the tape reads. |
-
-Needs: a tape that plays on the Tape Table, and a browser. Changes: the film.
-
-This command has no example here. The pictures are made in a browser, and the machine that makes this page is not one.
-
-See also: [`videotape.set`](cmd-labs.md#videotape-set), [`tapeTable.use`](cmd-loop.md#tapetable-use).
-
-## videotape.put
-
-```text
-videotape.put value=MAP
-```
-
-Sets everything about the Videotape Lab at once.
-
-Table: Arguments of videotape.put
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
-
-Changes: the song's Videotape Lab.
-
-```spl alone
-videotape.put value={"scene": 1, "a": 2, "b": 3, "mix": 50}
-```
-
-```result
-song.labs: added {"videotape":{"scene":1,"a":2,"b":3,"mix":50}}
-```
-
-See also: [`videotape.clear`](cmd-labs.md#videotape-clear).
-
-## videotape.set
-
-```text
-videotape.set control=TEXT value=NUMBER
-```
-
-Puts one control of the Videotape Lab at a value.
-
-Table: Arguments of videotape.set
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `control` | string | Yes |  |  | The control: `"scene"`, `"a"`, `"b"` or `"mix"`. `a` and `b` are the heads of the two monitors, 1 to 4. |
-| `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
-
-Changes: the song's Videotape Lab.
-
-```spl alone
-videotape.set control="b" value=4
-```
-
-```result
-song.labs: added {"videotape":{"scene":1,"a":1,"b":4,"mix":35}}
-```
-
-See also: [`videotape.keep`](cmd-labs.md#videotape-keep), [`tapeTable.use`](cmd-loop.md#tapetable-use).
 
 ## visualLab.add
 

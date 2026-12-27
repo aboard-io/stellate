@@ -1,6 +1,7 @@
 {
   "id": "clavinet-funk",
   "name": "An electric clavichord with its lid off",
+  "folder": "first",
   "from": "KEYS",
   "things": [
     {"slot": 0, "kind": "clavinet", "x": 0, "y": 0, "turn": 270, "set": {"BOTH": 100, "SOFT": 0, "TIP": 30}},

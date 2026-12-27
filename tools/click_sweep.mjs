@@ -32,11 +32,11 @@ for (const dir of readdirSync(studios).filter(d => d.startsWith('theory-')))
   for (const file of readdirSync(new URL(dir, studios)).filter(f => f.endsWith('.spl')).sort()) {
     const id = file.slice(0, -4);
     if (!wanted(id)) continue;
-    await W.S88C.exec('room.open', { name: id }); H.frames(1);
+    await W.S88C.exec('studio.open', { name: id }); H.frames(1);
     if (W.S88State.U.room.id !== id) { console.log(id + ' did not open'); bad++; continue; }
     const n = A.room().lesson.length;
-    for (let k = 0; k < n; ++k) { await W.S88C.exec('room.step', { k }); H.frames(1); await hear(`${id} step ${k + 1}`, M.song); }
-    await W.S88C.exec('room.leave');
+    for (let k = 0; k < n; ++k) { await W.S88C.exec('lesson.step', { k }); H.frames(1); await hear(`${id} step ${k + 1}`, M.song); }
+    await W.S88C.exec('studio.leave');
   }
 console.log(`${things} heard, ${bad} of them click${by.size ? ': ' + [...by].sort((a, b) => b[1] - a[1]).map(([s, n]) => s + ' ' + n).join(', ') : ''}`);
 process.exit(bad ? 1 : 0);

@@ -141,10 +141,10 @@ for (const f of files('ui/spl/studios')) {
     const room = await A.readRoom(src); ++rooms;
     if (room.surface === 'chance') {
       const name = f.split('/').pop().slice(0, -4);
-      await C.exec('room.open', { name }); H.frames(1);
+      await C.exec('studio.open', { name }); H.frames(1);
       if (A.U.room.id !== name) throw Error('Cannot open ' + name);
       inspect('chance', A.chanceRoom.now().kind, M.song, ' [room]');
-      await C.exec('room.leave');
+      await C.exec('studio.leave');
     }
     if (room.surface === 'changes') {
       const band = { chords: 'Upright piano, model', bass: 'Upright bass, model', tune: 'Vibraphone, model', ...room.band };

@@ -1,5 +1,6 @@
 {
   "id": "table/cog",
+  "shelf": "machines",
   "sentence": "A wheel with teeth, which passes on what it is given.",
   "chain": {
     "makes": "Whatever turns the wheel beside it",

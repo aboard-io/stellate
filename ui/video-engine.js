@@ -653,6 +653,7 @@ function getMesh(kind, obj) {
         built = solidToMesh(raw);
       } catch (_) {}
     }
+    if (!built && !LIB) return getMesh('TORUS3D'); // (its own shape is still coming: this one is not kept in its place)
     if (!built) built = getMesh('TORUS3D');
     if (rt.meshCache.size > 120) rt.meshCache.delete(rt.meshCache.keys().next().value);
     rt.meshCache.set(key, built);

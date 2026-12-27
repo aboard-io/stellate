@@ -15,22 +15,22 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     await C.exec('theory.use', { id });
     assert.strictEqual(fine(M.song, 'PENGISEP'), 23);
     try {
-      await C.exec('room.open', { name: 'voices-close' });
-      await C.exec('room.step', { k: 3 });
+      await C.exec('studio.open', { name: 'voices-close' });
+      await C.exec('lesson.step', { k: 3 });
       const chord = A.roomStep().set.use;
       assert.deepStrictEqual(W.score(chord).parts.map(p => p.tune), [2, -14, -31, 0]);
       assert(!A.roomMet(), 'the baritone is left for you');
       await C.exec('voices.tune', { voice: 'BARITONE', value: -31 });
       assert(A.roomMet());
       const made = A.voicesRoom.made();
-      await C.exec('room.step', { k: 0 });
-      C.exec('room.leave'); blank();
+      await C.exec('lesson.step', { k: 0 });
+      C.exec('studio.leave'); blank();
       await C.exec('theory.use', made);
       assert.strictEqual(fine(M.song, 'BARITONE'), -31);
       const kept = W.inSong(M.song, made.id);
       assert(kept);
       assert.strictEqual(W.score(kept).parts[2].tune, -31);
-    } finally { if (A.room()) C.exec('room.leave'); }
+    } finally { if (A.room()) C.exec('studio.leave'); }
   };
   T['theory: a list of drums to hear and a count of right answers'] = async () => {
     const id = await A.roomRun([
@@ -46,7 +46,7 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
       A.roomStep().check = { heard: 3 };
       assert(!A.roomMet());
       assert.strictEqual(A.roomScore()?.text, '0 OF 3 RIGHT');
-    } finally { C.exec('room.leave'); A.roomDropMine(id); }
+    } finally { C.exec('studio.leave'); A.roomDropMine(id); }
   };
   T['theory: a private record travels in the song and follows undo, even under the same id'] = async () => {
     blank(); await A.worldReady();
@@ -131,7 +131,7 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     assert(names.length >= 12, 'twelve lessons or more: ' + names.length); const heard = window.S88App.playing;
     try {
       for (const name of names) {
-        await C.exec('room.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(); assert(spec.lesson.length >= 6 && spec.lesson[spec.lesson.length - 1].keep, name + ' ends in something to keep');
+        await C.exec('studio.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(); assert(spec.lesson.length >= 6 && spec.lesson[spec.lesson.length - 1].keep, name + ' ends in something to keep');
         for (let k = 0; k < spec.lesson.length; ++k) {
           const s = spec.lesson[k], where = name + ' step ' + (k + 1) + ' (' + s.goal + ')'; assert.strictEqual(U.room.step, k, where); assert(!A.roomMet(), where + ' is not done as it opens'); assert(s.recap && s.ask, where + ' asks, and says what was learned');
           for (const c of s.check.all || [s.check]) {
@@ -151,18 +151,18 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
             if (c.kept) await C.exec('beat.keep');
           }
           assert(A.roomMet(), where + ' is done by doing it: ' + JSON.stringify(A.roomScore())); A.roomTick();
-          if (U.room.won) await C.exec('room.next');
+          if (U.room.won) await C.exec('lesson.next');
         }
-        assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = A.rhythmRoom.made(); assert(made.notes.length && W.get(made.id), name + ' leaves a rhythm'); C.exec('room.leave');
+        assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = A.rhythmRoom.made(); assert(made.notes.length && W.get(made.id), name + ' leaves a rhythm'); C.exec('studio.leave');
         // (and in the song it came from: as it was made)
         await C.exec('theory.use', { ...made }); const t = W.trackOf(H.M.song); assert.strictEqual(H.M.song.tracks[t].patterns[H.M.song.tracks[t].cur || 0].notes.length, made.notes.length, name + ' in the song');
       }
       // left at the fourth step, it opens there, with what came before it done
-      await C.exec('room.open', { name: 'rhythm-clave' }); assert(U.room.done.every(Boolean), 'what was done is remembered'); await C.exec('room.step', { k: 3 }); C.exec('room.leave'); await C.exec('room.open', { name: 'rhythm-clave' }); assert.strictEqual(U.room.step, 3);
+      await C.exec('studio.open', { name: 'rhythm-clave' }); assert(U.room.done.every(Boolean), 'what was done is remembered'); await C.exec('lesson.step', { k: 3 }); C.exec('studio.leave'); await C.exec('studio.open', { name: 'rhythm-clave' }); assert.strictEqual(U.room.step, 3);
       assert.deepStrictEqual(A.rhythmRoom.now().hits.filter(n => n.n === 0).map(n => n.s), [0, 3, 6, 10, 12], 'the clave stands as the steps before it leave it');
       // taps too early or too late are not in time, and say by how much
-      await C.exec('room.step', { k: 0 }); await C.exec('beat.tap', { at: 0 }); await C.exec('beat.tap', { at: 5.4 }); const l = A.rhythmRoom.taps(); assert(l[0].ok && !l[1].ok && l[1].ms > 100, JSON.stringify(l));
-    } finally { if (U.room.id) C.exec('room.leave'); window.S88App.playing = heard; A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
+      await C.exec('lesson.step', { k: 0 }); await C.exec('beat.tap', { at: 0 }); await C.exec('beat.tap', { at: 5.4 }); const l = A.rhythmRoom.taps(); assert(l[0].ok && !l[1].ok && l[1].ms > 100, JSON.stringify(l));
+    } finally { if (U.room.id) C.exec('studio.leave'); window.S88App.playing = heard; A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
   };
   T['theory: a clave stands behind the drums as a guide, and is let go with no name'] = async () => {
     const start = JSON.stringify(H.M.song), C = window.S88C; try {
@@ -269,11 +269,11 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
       const tr2 = M.song.tracks.find((/** @type {any} */ t) => t.name === 'RHYTHM CHECK');
       assert(tr2 && tr2.mode === 0 && tr2.patterns[0].notes.length === 5, 'saved learner tuning can be used again');
       // Pitch lesson with closed fifths (duplicate 0 in raw stack) produces a valid tuning that saves and reuses
-      await C.exec('room.open', { name: 'pitch-comma' });
-      await C.exec('room.step', { k: 6 });
+      await C.exec('studio.open', { name: 'pitch-comma' });
+      await C.exec('lesson.step', { k: 6 });
       const made = Room.made();
-      await C.exec('room.step', { k: 0 });
-      C.exec('room.leave');
+      await C.exec('lesson.step', { k: 0 });
+      C.exec('studio.leave');
       assert(W.valid(Object.assign({ id: made.id }, made.thing)), 'pitch-comma step 7 made() is valid');
       blank();
       await C.exec('theory.use', made);
@@ -284,7 +284,7 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
       assert.strictEqual(W.now(M.song).tuning?.id, made.id, 'pitch-comma tuning reused after reload');
     } finally {
       Room.patience = wasPatience;
-      if (window.S88State.U.room.id) C.exec('room.leave');
+      if (window.S88State.U.room.id) C.exec('studio.leave');
       A.setSong(start);
       if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms');
     }

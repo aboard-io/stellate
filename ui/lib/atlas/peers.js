@@ -1194,7 +1194,7 @@ function create(opts) {
       return fx;
     }
 
-    if (e.type === 'room.leave') {
+    if (e.type === 'studio.leave') {
       joined = false;
       room = null;
       for (const c of conns.values()) {
