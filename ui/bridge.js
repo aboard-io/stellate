@@ -15,7 +15,7 @@
 //   setSong(json) -> bool             the whole song (JSON text); version 1 songs are migrated
 //   replaceSong(json) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
 //   editSong([[path, value] or [path], ...]) -> bool  any change to the song, put in or taken out where it is
-//   knobSteps(on) -> true                    a turned knob goes in steps, not smoothly (tests/turns.test.mjs compares the two)
+//   knobSteps(type) -> [knob, ...]           which knobs of an effect, by its number, go to a new place at once; the others glide (Turning.h)
 //   setValues([[path, value], ...]) -> bool  values already in the song changed (patches alone: read again cheaply)
 //   getSong() -> json text            the song with the patterns playing now
 //   ownSong(json or null) -> bool     the plugin: the song without what is only heard (a rack that is looked at, a pattern that is
