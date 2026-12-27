@@ -99,7 +99,7 @@
       "docs/DAW.md", "ui/picture-page.js", "ui/sound-kinds.js", "tests/sound-kinds.test.mjs",
       "ui/kit/fx-*", "ui/kit/shelf*", "ui/kit/shelf/**", "ui/kit/video*",
       "ui/new-school.js", "ui/optical-labs.js", "ui/workshop.*", "ui/sound-workshops.js",
-      "tests/new-school.test.mjs", "tests/browser/new-school.mjs", "tests/browser/videotape.mjs", "ui/index.html", "ui/page.json", "ui/later.js", "ui/later-index.js", "tools/later.mjs", "tests/later.test.mjs", "tools/later.json",
+      "tests/new-school.test.mjs", "tests/browser/new-school.mjs", "tests/browser/videotape.mjs", "ui/index.html", "ui/page.json", "ui/later.js", "ui/later-index.js", "tools/later.mjs", "tools/targets/engine-now.mjs", "tests/later.test.mjs", "tools/later.json",
       "ui/room.css", "ui/studio*", "ui/sys-*", "ui/clip*",
       "ui/export*", "ui/takes.js", "ui/video*", "ui/vse88*",
       "ui/clockin.js", "ui/sw.js", "ui/manifest*", "ui/_headers",
