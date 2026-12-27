@@ -9,7 +9,6 @@ body.pl { background: var(--pl-ground) }
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
   padding: 12px; background: white; color: #222; box-shadow: 0 2px 12px #0003;
 }
-.loading { margin: auto; font-size: 18px; color: var(--pl-soft) }
 .work { flex: 1 1 0; min-height: 0; padding: 0 18px 18px; display: flex; flex-direction: column }
 .pl .cell[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--pl-ink) inset, 0 0 0 4px rgba(255,255,255,.75) inset }
 .head2 { position: absolute; top: 0; bottom: 0; width: 2px; margin-inline-start: -1px; background: var(--pl-hot); z-index: 3; pointer-events: none; will-change: transform; left: 0 }

@@ -14,7 +14,7 @@
 // unpack (no DecompressionStream) still find them.
 import fs from 'node:fs';
 import path from 'node:path';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { plain } from '../atlas/plain.mjs';
@@ -36,8 +36,9 @@ const PACKS = {
   surface: /^docs\/(index|book)\.json$|^library-index\.json$|^presets\/library\.json$|^spl\/scripts\.json$|^spl\/scores\/index\.json$|^spl\/studios\/([\w-]+\/)?[\w-]+\.spl$/,
 };
 /** packs: what the page starts with, all of it read by then. later: when a file of it is asked for
- * @type {Record<string, { js?: string, packs: string[], later?: string[] }>} */
-const PAGES = { 'index.html': { js: 'surface', packs: ['start'], later: ['sounds', 'surface'] }, 'room.html': { js: 'room', packs: ['studio'] }, 'script.html': { packs: ['start', 'sounds'] } };
+ * shows: it says how much has come (ui/kit/loading.js)
+ * @type {Record<string, { js?: string, packs: string[], later?: string[], shows?: 'page' | 'room' }>} */
+const PAGES = { 'index.html': { js: 'surface', shows: 'page', packs: ['start'], later: ['sounds', 'surface'] }, 'room.html': { js: 'room', shows: 'room', packs: ['studio'] }, 'script.html': { packs: ['start', 'sounds'] } };
 const LOAD = /const load = src => new Promise\(/, OFFLINE = 8 << 20;
 
 /** files in one: how long its list is (4 bytes), the list [name, type, bytes], then the files end to end; gzipped
@@ -95,20 +96,22 @@ function mapOf(file, text, rows) {
 
 /** the page's own fetch and script loader, in its head. @BUILD@ becomes the build's version.
  * @param {Record<string, string>} scripts script -> bundle @param {Record<string, string>} data file -> pack
- * @param {string[]} first the packs of the start: they come at once, and go when the page has started */
-export const head = (scripts, data, first) => `<script>
+ * @param {string[]} first the packs of the start: they come at once, and go when the page has started
+ * @param {{ sizes: Record<string, [number, number]>, start: string[], parts?: string }} [plan] what ui/kit/loading.js counts */
+export const head = (scripts, data, first, plan) => `<script>${plan ? '\nwindow.S88Plan = ' + JSON.stringify(plan) + ';' : ''}
 { const scripts = ${JSON.stringify(scripts)}, data = ${JSON.stringify(data)}, v = '?v=@BUILD@', asked = {}, opened = {}, whole = {}, first = ${JSON.stringify(first)}, real = window.fetch.bind(window), base = new URL('./', location.href).href;
   window.S88Bundle = (src, load) => { const b = scripts[src.replace(/\\?.*/, '')]; return b ? asked[b] || (asked[b] = load(b + v)) : load(src.replace(/\\?.*/, '') + v); };
   // (a pack is read as it comes, each file of it told as soon as it is there. It is let go some time after all of it has come, or, one of
   // the start's, when the page has started: whoever wants a file again keeps it, or asks the site)
   const drop = f => { for (const k in data) if (data[k] === f) delete data[k]; delete opened[f]; };
   const open = f => opened[f] || (opened[f] = (async () => {
-    const r = await real(f + v); if (!r.ok) return null;
+    const r = await real(f + v), L = window.S88Loading && S88Loading.start; if (!r.ok) return null;
+    if (L) L.need(f); let come = 0;
     const from = r.body.pipeThrough(new DecompressionStream('gzip')).getReader(); let some = new Uint8Array(0);
-    const take = async n => { const all = new Uint8Array(n); for (let at = 0; at < n;) { if (!some.length) { const x = await from.read(); if (x.done) throw new Error(f + ' ends early'); some = x.value; } const k = Math.min(n - at, some.length); all.set(some.subarray(0, k), at); some = some.subarray(k); at += k; } return all; };
+    const take = async n => { const all = new Uint8Array(n); for (let at = 0; at < n;) { if (!some.length) { const x = await from.read(); if (x.done) throw new Error(f + ' ends early'); some = x.value; come += some.length; if (L) L.at(f, come); } const k = Math.min(n - at, some.length); all.set(some.subarray(0, k), at); some = some.subarray(k); at += k; } return all; };
     const list = JSON.parse(new TextDecoder().decode(await take(new DataView((await take(4)).buffer).getUint32(0, true)))), files = new Map(), tell = [];
     for (const [name] of list) files.set(name, new Promise(ok => tell.push(ok)));
-    whole[f] = (async () => { for (let i = 0; i < list.length; ++i) tell[i]([list[i][1], await take(list[i][2])]); })().catch(() => tell.forEach(ok => ok(null)));
+    whole[f] = (async () => { for (let i = 0; i < list.length; ++i) tell[i]([list[i][1], await take(list[i][2])]); if (L) L.done(f); })().catch(() => tell.forEach(ok => ok(null)));
     if (!first.includes(f)) whole[f].then(() => setTimeout(drop, 15000, f));
     return files; })().catch(() => null));
   if (typeof DecompressionStream === 'function') {
@@ -122,6 +125,14 @@ export const head = (scripts, data, first) => `<script>
   } }
 </script>
 `;
+
+/** how much each file is on the way, in KB, and as it is read, in bytes. start: what every start waits for. more: what some do
+ * @param {string[]} start @param {string[]} more @param {(f: string) => Buffer} read
+ * @param {string} [parts] the file of the scripts that wait */
+function planOf(start, more, read, parts) {
+  const size = (/** @type {string} */ f) => { const d = read(f), pack = f.endsWith('.bin') ? gunzipSync(d) : d; return /** @type {[number, number]} */ ([Math.ceil((pack === d ? gzipSync(d).length : d.length) / 1024), pack.length]); };
+  return { sizes: Object.fromEntries([...start, ...more].map(f => [f, size(f)])), start, parts };
+}
 
 /** the pages rewritten, and what they now load
  * maps: with source maps beside the scripts
@@ -170,7 +181,8 @@ export function bundle({ files, read, core, maps }) {
     html = html.replace(LOAD, 'const load = src => window.S88Bundle(src, src => new Promise(');
     // (the loader's own end: the first "});" that closes it)
     const at = html.indexOf('window.S88Bundle(src'), end = html.indexOf('});', at); html = html.slice(0, end) + '}));' + html.slice(end + 3);
-    html = html.replace('</head>', () => head(mine, data, p.packs.map(k => packs[k])) + '</head>');
+    const first = p.packs.map(k => packs[k]), scriptsOf = [...new Set(Object.values(mine))];
+    html = html.replace('</head>', () => head(mine, data, first, p.shows === 'page' ? planOf([...first, ...scriptsOf, 'lib/l10n/catalog-en.js', 's88engine.wasm'], [...(p.later || []).map(k => packs[k]), parts], now, parts) : p.shows && planOf(scriptsOf, [], now)) + '</head>');
     // (the script of a page itself: its lines are what they were from the end of the head on)
     const top = (/** @type {string} */ s) => s.slice(0, s.indexOf('</head>')).split('\n').length;
     lines[page] = [[top(html), page, top(read(page).toString('utf8'))]];

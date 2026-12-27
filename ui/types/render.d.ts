@@ -6,6 +6,13 @@ interface S88FilmEncoder {
 interface S88HostApi { encoder(o: { w: number; h: number; fps: number; rate: number; scale?: number; format?: 'auto' | 'mp4' | 'webm'; asBlob?: boolean }): Promise<S88FilmEncoder | { why: string }>; }
 interface S88AppApi { render: any; }
 interface Window { S88Mkv: any; S88Later?: S88LaterApi; }
+/** how much of what is needed has come (ui/kit/loading.js) */
+interface S88Meter {
+  shown: number; readonly waits: string[]; clear(): void;
+  need(name: string, weight?: number, bytes?: number): void; at(name: string, bytes: number, size?: number): void; done(name: string): void;
+  count(name: string, r: Response): Response; wait<T>(name: string, promise: Promise<T>, weight?: number): Promise<T>;
+}
+interface Window { S88Loading?: { start: S88Meter; after: S88Meter; open(): void; fail(why: 'page' | 'sound'): boolean }; }
 /** the scripts that wait until they are used (ui/later.js) */
 interface S88LaterApi {
   ran(file: string): boolean; waits(file: string): boolean; need(file: string, by?: string): void; gently(files: string[]): Promise<void>;

@@ -66,8 +66,13 @@ app-library-tip = Sounds, songs, studios, lessons: everything there is (/)
 app-sound-failed = Sound couldn’t start.
 app-sound-stopped = Sound stopped.
 app-sound-again = Start the sound again
-app-load-error = The page did not load: { $error }
-app-loading = Loading the instruments…
+# These are also written in ui/kit/loading.js, for when it is the words that did not come
+app-loading = Loading
+app-load-again = Try again
+app-load-slow = Still waiting. Check your connection.
+app-load-failed = STELLATE 88 couldn’t load. Check your connection.
+app-load-broken = STELLATE 88 couldn’t load. If trying again doesn’t help, install it again.
+app-load-no-sound = The sound couldn’t start. If trying again doesn’t help, update your browser.
 app-manual = Manual
 app-manual-about = Every chapter
 app-map = Map
@@ -2303,7 +2308,6 @@ recording-what-it-is = What it is
 ## Room
 
 room-open-error = This room did not open: { $error }
-room-opening = Opening…
 
 ## Rooms
 
@@ -2654,7 +2658,6 @@ surface-marker = Marker
 # $base is the clock it keeps: BEATS, SECONDS or SMPTE.
 surface-marker-in = { $name } ({ $base })
 surface-marker-mark = M
-surface-opening = Opening…
 # One part of a kit or of the song, and its number.
 # Said by a screen reader: a part of the song, where it starts and how long it is.
 surface-part-said = { $count ->

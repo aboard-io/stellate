@@ -619,6 +619,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Installing STELLATE as an app](../setting-up.md#installing-stellate-as-an-app), Setting up
 - [Installing STELLATE on the Home Screen](../phone.md#installing-stellate-on-the-home-screen), STELLATE on a phone
 - [Instruments and voices](../engineering.md#instruments-and-voices), Engineering notes
+- [Instruments with a shape of their own](../envelopes.md#instruments-with-a-shape-of-their-own), Envelopes
 - [Inversions](../chords.md#inversions), Chords and voices
 - [Isolation and limits](../spl-tests.md#isolation-and-limits), Tests
 
@@ -1307,6 +1308,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The effect block](../effects.md)
 - [The effects library](lib-effects.md)
 - [The effects rack](../effects-rack.md)
+- [The envelope of the filter](../envelopes.md#the-envelope-of-the-filter), Envelopes
 - [The envelopes of a sound](../envelopes.md#the-envelopes-of-a-sound), Envelopes
 - [The euclid library](lib-euclid.md)
 - [The euro library](lib-euro.md)

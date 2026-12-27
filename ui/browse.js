@@ -221,7 +221,8 @@ async function usePart(e, t, { pad, clip }, current) {
 let useTurn = 0;
 function cancelUse() { ++useTurn; }
 /** put on sound T, or opened as the song. One step of undo */
-async function use(e, t, at = {}) {
+const use = (e, t, at = {}) => { const going = putOn(e, t, at); return root.S88Loading?.after.wait('use', going) || going; };
+async function putOn(e, t, at) {
   const mine = ++useTurn, song = M.song.id;
   const current = () => mine === useTurn && song === M.song.id;
   stop();

@@ -245,6 +245,8 @@ function renewed() {
 }
 /** the cards of samples put in since the start (THE GM CARD) */
 const ownCards = () => Object.entries(M.cardBytes || {}).filter(([, c]) => c && c.json).map(([name, c]) => ({ name, json: c.json, blob: c.blob }));
+/** the engine's own files have come */
+let came = () => {}; const here = /** @type {Promise<void>} */ (new Promise(ok => { came = ok; }));
 async function boot() {
   B.begin('audio', 'AUDIO OUT');
   let store = null; try { store = window.localStorage; } catch (e) { /* not allowed here */ }
@@ -288,8 +290,10 @@ async function boot() {
   B.begin('engine', 'ENGINE');
   const studio=!!document.body?.dataset?.script; // (the page that runs song scripts)
   if (!studio) M.bank('tables').catch(() => {}); // (on its way early)
-  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=108', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
-    ctx.audioWorklet.addModule('s88engine.js?v=108')]);
+  const L = window.S88Loading?.start; // (how much of it has come: ui/kit/loading.js)
+  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=108', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return (L?.count('s88engine.wasm', r) || r).arrayBuffer(); }),
+    ctx.audioWorklet.addModule('s88engine.js?v=108')]).catch(e => { window.S88Loading?.fail('page'); throw e; }); // (it did not come, which is not that it did not start)
+  L?.done('s88engine.wasm'); came();
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   const size = wasm.byteLength, compiled = WebAssembly.compile(wasm);
   await programs(ctx);
@@ -313,7 +317,7 @@ async function boot() {
   const said = () => B.done('audio', ac.sampleRate + ' HZ' + (ac.state === 'running' ? '' : ', WAITING FOR A TAP'), { rate: ac.sampleRate, waiting: ac.state !== 'running' });
   said(); if (ctx.state !== 'running') ctx.addEventListener('statechange', () => { if (ac.state === 'running') B.set('audio', { detail: ac.sampleRate + ' HZ', waiting: false }); });
   await ready; // (the worklet compiled and instantiated the WebAssembly)
-  B.done('engine', 'WASM ' + M.bytesText(size) + ', RUNNING');
+  B.done('engine', 'WASM ' + M.bytesText(size) + ', RUNNING'); L?.done('engine');
   if (studio) return;
   // The ROMs (38 MB of samples and wavetables) stream in behind: the machine starts on the engine alone, and the
   // song is sent again once they are in, so sounds made from them are heard from then on.
@@ -371,7 +375,7 @@ function singerCard(file, state, why = '') {
 function net(file) {
   let p = nets.get(file); if (p) return p;
   singerCard(file, 'loading');
-  p = fetch(file, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return r.blob(); });
+  p = fetch(file, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return (window.S88Loading?.after.count(file, r) || r).blob(); });
   nets.set(file, p);
   p.catch(e => { nets.delete(file); singerCard(file, 'missing', String(e && e.message || e)); log.warn('a singer\'s file', e); });
   return p;
@@ -397,9 +401,12 @@ async function piece(file, at, bytes) {
 async function give(port, list) {
   // (the banks' at once; a net when it has come over the network, and a recording's part when it is read)
   const alone = list.filter(x => /^(cards|take)\//.test(x[1])), rest = list.filter(x => !alone.includes(x));
+  // (the page says how much of it has come, if it takes long: ui/kit/loading.js)
+  const L = port === node?.port ? window.S88Loading?.after : null, named = (/** @type {typeof list[number]} */ [id, file]) => /^cards\//.test(file) ? file : 'piece ' + id;
+  for (const x of list) L?.need(named(x), x[3] / 1024, x[3]);
   await Promise.all([rest, ...alone.map(x => [x])].map(async l => {
     if (!l.length) return;
-    const got = await Promise.all(l.map(([id, ...what]) => piece(...what).then(b => /** @type {const} */ ([id, b]), () => /** @type {const} */ ([id, null]))));
+    const got = await Promise.all(l.map(x => { const [id, ...what] = x; return piece(...what).then(b => /** @type {const} */ ([id, b]), () => /** @type {const} */ ([id, null])).finally(() => L?.done(named(x))); }));
     port.postMessage({ type: 'pieces', list: got }, /** @type {ArrayBuffer[]} */ (got.map(x => x[1]).filter(Boolean)));
     l.forEach(([, file], k) => { if (got[k][1] !== null) singerCard(file, 'in'); }); // (whatever the engine is asked from here on, it has the card)
   }));
@@ -1084,8 +1091,9 @@ window.S88Web = {
   },
 };
 if (!document.body?.dataset?.script) B.behind = ['samples', 'tables']; // (the ROMs stream in behind: the start does not wait for them)
-// A missing worklet reply must not leave the page loading forever.
-booted = within(30000, boot());
+// A missing worklet reply must not leave the page loading forever. The time counts from when the engine has come: on a slow line that alone
+// takes longer, and the page shows how far it is.
+{ const boots = boot(); booted = Promise.race([boots, here.then(() => within(30000, boots)), within(600000, boots)]); }
 booted.catch(e => {
   window.dispatchEvent(new Event('s88soundfailed'));
   log.error('the engine could not start', e);
