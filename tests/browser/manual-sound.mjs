@@ -11,7 +11,7 @@ const open = async at => {
   await p.goto(home(at)); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 }); return p;
 };
 const loud = p => p.waitForFunction(() => window.taps.some(a => { const x = new Float32Array(a.fftSize); a.getFloatTimeDomainData(x); return Math.max(...x.map(Math.abs)) > 0.01; }), null, { timeout: 20000 });
-const press = async (p, id) => { const q = p.locator('[data-cell="' + id + '"] button').first(); await q.waitFor(); await p.waitForFunction(id => /Hear/.test(document.querySelector('[data-cell="' + id + '"] button').textContent), id, { timeout: 10000 }); await q.click(); await loud(p).catch(() => assert.fail(id + ' was pressed and nothing was heard')); assert.equal(await q.textContent(), 'Stop'); await q.click(); await p.waitForTimeout(1500); };
+const press = async (p, id) => { const q = p.locator('[data-cell="' + id + '"] button').first(); await q.waitFor(); await p.waitForFunction(id => /Hear/.test(document.querySelector('[data-cell="' + id + '"] button').textContent), id, { timeout: 10000 }); await q.click(); await loud(p).catch(() => assert.fail(id + ' was pressed and nothing was heard')); /* (the button says so once the engine has answered, which on a slow machine is after the first sound) */ await p.waitForFunction(id => document.querySelector('[data-cell="' + id + '"] button').textContent === 'Stop', id, { timeout: 5000 }); await q.click(); await p.waitForTimeout(1500); };
 try {
   const { S88DocCells: C } = await cells(), p = await open('#manual.first-song/in'); await press(p, 'first-song:0');
   for (const name of ['lib-cabinet-sequence', 'cmd-insert', 'counterpoint', 'mixing', 'cmd-audio', 'lib-parts', 'chords']) { // (the first two of each that can be heard)

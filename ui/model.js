@@ -1507,7 +1507,8 @@ M.bank = (name, base = '') => {
 const floats16 = b => { const x = new Int16Array(b), out = new Float32Array(x.length); for (let i = 0; i < x.length; ++i) out[i] = x[i] / 32768; return out; };
 // A RECORDING of M.samples whose frames are in a file: s.data is its floats if they have been read, or null, and then they are
 // read (M.sampleData(s) waits for them). The last eight asked for are kept
-const READ = Symbol('read'), shown = /** @type {Map<any, Promise<Float32Array> | Float32Array>} */ (new Map());
+// (one symbol for every window: the hidden page that runs scripts borrows this one's recordings, ui/song-runner.js)
+const READ = Symbol.for('S88 recording read'), shown = /** @type {Map<any, Promise<Float32Array> | Float32Array>} */ (new Map());
 class Recording {
   /** @param {any} meta @param {() => Promise<Float32Array>} read */
   constructor(meta, read) { Object.assign(this, meta); Object.defineProperty(this, READ, { value: read }); }
