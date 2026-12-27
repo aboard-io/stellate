@@ -1,8 +1,8 @@
 # Proposed effect moves
 
-Each row compares the old start with a playable lab preset. For Single filter, set A to the last name shown. These are suggestions for starting by ear. Converted songs use individual settings or the original delay heads described in [the folding notes](EFFECT-LABS.md#the-five-shipping-labs). Native SPL faces share the native row.
+Each row compares the old start with a playable lab preset. For Single filter, set A to the last name shown. These are suggestions for starting by ear. Converted songs use individual settings or the original delays and spaces described in [the folding notes](EFFECT-LABS.md#the-six-shipping-labs). Native SPL faces share the native row.
 
-Run `node tools/labs-moves.mjs` after building in `build/mine`. The engine renders two seconds each of River's first drum, bass and keys patterns separately at 120 BPM and 48 kHz. Each stereo clip is scaled to −20 LUFS integrated before the insert. Both versions use their starting Mix. SPL programs run as USER at full slot Mix. Numbers are lab minus old in LU. The last column is the largest RMS difference relative to the old output in dB across those clips, without shifting time or matching gain. More negative means closer. A null means sample equality on all three clips. Phase and latency count. Equal loudness can hide a different sound.
+Run `S88_ENGINE_DIR=build/mine node tools/labs-moves.mjs` after building in `build/mine`. The engine renders two seconds each of River's first drum, bass and keys patterns separately at 120 BPM and 48 kHz. Each stereo clip is scaled to −20 LUFS integrated before the insert. Both versions use their starting Mix. SPL programs run as USER at full slot Mix. Numbers are lab minus old in LU. The last column is the largest RMS difference relative to the old output in dB across those clips, without shifting time or matching gain. More negative means closer. A null means sample equality on all three clips. Phase and latency count. Equal loudness can hide a different sound.
 
 ## Add menus
 
@@ -11,6 +11,7 @@ MULTIMODE has moved out of the add menus. Single filter calls the same 40 solver
 - FILTER keeps its beat clock. WAH, FORMANT and RESONATOR retain their own sweeps, vowel banks and tunings.
 - Freqlab uses the Surgical EQ sections. The comparison below puts a shallow bell against the old flat start. The factory songs keep their actual cuts, thresholds and trigger routing.
 - Delaylab retains the original Echo, Ping-pong, Tape echo, Ball, Mail, Chip, Cloud and long bucket processors under Path. The rows below compare the editable tap presets to the originals. BBD uses its long echo mode here and remains available for chorus and flange.
+- Verblab retains the ten original spaces under Tuning. Four lines follows the network example. Held air starts with Freeze off. The old spectral patches stay editable.
 - DRIVE, CRUSHER, FUZZ, EXCITER and DIODE CLIP differ in curve, timing, oversampling or tone. AMP has its own cabinet. FURNACE keeps its flexible loop and MORTAR its detector and low note.
 - TAPE, LO-FI, VINYL and VHS retain their transport, noise and wear. All editable SPL programs stay available. Even the close level matches leave different audio, including the adaptive filters, isolator and patch examples.
 
@@ -20,6 +21,7 @@ MULTIMODE has moved out of the add menus. Single filter calls the same 40 solver
 | DRIVE | Fuzzlab / Soft edge | -8.78 | -11.64 | -10.02 | 1.5 |
 | CRUSHER | Fuzzlab / Old converter | -6.56 | -6.54 | -6.79 | -4.2 |
 | FUZZ | Fuzzlab / Coupled pair | -5.34 | -4.50 | -5.00 | 0.7 |
+| SPRING | Verblab / Dub spring | 1.55 | 1.65 | 1.63 | -9.6 |
 | WAH | Filterlab / Pedal down | 5.15 | 4.40 | 4.45 | 0.6 |
 | EXCITER | Fuzzlab / Bright air | -1.18 | -0.63 | -0.67 | -16.5 |
 | FORMANT | Filterlab / Vowel centre | 11.34 | 10.87 | 6.88 | 12.2 |
@@ -27,18 +29,28 @@ MULTIMODE has moved out of the add menus. Single filter calls the same 40 solver
 | RESONATOR | Filterlab / Ringing teeth | 0.66 | -1.04 | -0.26 | -2.9 |
 | LO-FI | Fuzzlab / Small radio | 3.40 | 1.23 | -2.11 | 6.1 |
 | VINYL | Fuzzlab / Worn groove | 0.42 | 0.78 | 0.69 | 4.1 |
-| ECHO | Delaylab / One answer | 0.88 | 0.83 | -0.21 | -5.5 |
-| PING-PONG | Delaylab / Across the room | 1.83 | 1.69 | 1.01 | -6.9 |
-| TAPE ECHO | Delaylab / Tape sway | 1.45 | 1.55 | 0.66 | -5.8 |
-| PING-PONG II | Delaylab / Falling taps | -2.35 | -2.12 | -2.49 | -5.4 |
-| MAIL ECHO | Delaylab / Shuffle left | -2.17 | -1.77 | -1.71 | -7.8 |
+| HALL | Verblab / Ducked hall | 0.62 | 0.14 | 0.87 | -10.6 |
+| PLATE | Verblab / Shared plate | 1.05 | 0.94 | 1.28 | -8.4 |
+| ROOM | Verblab / Small room | 2.04 | 1.88 | 1.95 | -10.4 |
+| GATED | Verblab / Snare gate | -0.20 | 0.69 | 0.38 | -4.7 |
+| SHIMMER | Verblab / High shadow | 1.40 | 1.18 | 1.16 | -8.6 |
+| REVERSE | Verblab / After the stroke | 0.59 | 0.33 | -1.17 | -4.2 |
+| ECHO | Delaylab / One answer | 0.86 | 0.83 | -0.22 | -5.5 |
+| PING-PONG | Delaylab / Across the room | 1.39 | 1.24 | 0.64 | -7.4 |
+| TAPE ECHO | Delaylab / Tape sway | 1.30 | 1.18 | 0.48 | -5.7 |
+| PING-PONG II | Delaylab / Falling taps | -2.23 | -2.02 | -2.87 | -6.1 |
+| MAIL ECHO | Delaylab / Shuffle left | -2.53 | -2.10 | -2.43 | -7.2 |
 | VHS | Fuzzlab / Worn groove | 0.90 | 0.79 | 0.53 | 3.9 |
-| FIR ECHO | Delaylab / Slap echo | -3.15 | -3.56 | 0.21 | -4.4 |
-| BBD | Delaylab / Dark repeats | -1.99 | -1.96 | -2.65 | -6.3 |
-| CLOUD | Delaylab / Distant roll | 1.64 | 1.24 | 0.84 | -5.0 |
+| SHOEBOX | Verblab / Slow bloom | -3.82 | -8.79 | -13.47 | 0.4 |
+| CONVOLVER | Verblab / Stone chamber | 0.11 | 0.37 | -0.72 | -5.0 |
+| FIR ECHO | Delaylab / Slap echo | -3.08 | -3.45 | -0.40 | -4.4 |
+| BBD | Delaylab / Dark repeats | -2.20 | -2.11 | -2.90 | -6.2 |
+| HALL 16 | Verblab / Long wood | 1.10 | 0.74 | 0.90 | -8.4 |
+| TANK | Verblab / Soft sheet | 0.39 | 0.04 | -0.26 | -6.4 |
+| CLOUD | Delaylab / Distant roll | 1.30 | 0.93 | 0.53 | -5.3 |
 | DIODE CLIP | Fuzzlab / Reactive pair | -13.78 | -17.55 | -16.45 | -1.2 |
 | AMP | Fuzzlab / Open combo | 1.76 | -1.32 | 3.83 | 2.1 |
-| SURGICAL EQ | Freqlab / Clear mud | -0.45 | -0.81 | -0.97 | -17.9 |
+| SURGICAL EQ | Freqlab / Clear mud | -0.96 | -1.82 | -2.20 | -11.3 |
 | FURNACE | Fuzzlab / Warm the take | 1.05 | 0.09 | 0.44 | -10.8 |
 | MORTAR | Fuzzlab / Kit together | 0.26 | 0.38 | 0.40 | -15.2 |
 | MULTIMODE / LOW 12 | Filterlab / Single filter / Low | 0.85 | 0.01 | 0.08 | -6.2 |
@@ -98,22 +110,26 @@ MULTIMODE has moved out of the add menus. Single filter calls the same 40 solver
 | SPL / diode-wdf.spl | Fuzzlab / Reactive pair | 0.86 | -1.84 | -1.09 | -6.7 |
 | SPL / filter.spl | Filterlab / Sweep in time | 0.45 | -0.33 | -0.38 | -6.5 |
 | SPL / formant.spl | Filterlab / Vowel centre | 10.88 | 10.84 | 6.89 | 11.9 |
-| SPL / line-enhancer.spl | Freqlab / Find the note | -1.10 | -1.68 | -1.54 | -9.9 |
+| SPL / line-enhancer.spl | Freqlab / Find the note | -0.06 | -0.57 | 0.19 | -9.2 |
 | SPL / lowpass.spl | Filterlab / Single filter | 0.98 | 0.17 | 0.48 | -5.7 |
 | SPL / ota-filter.spl | Filterlab / Ducking chords | -1.53 | -1.34 | -5.92 | 0.4 |
 | SPL / patch-auto-wah.spl | Filterlab / Pedal down | -5.60 | -6.78 | -7.14 | -1.7 |
-| SPL / patch-isolator.spl | Freqlab / Three handles | 0.23 | -0.62 | -2.52 | -1.7 |
-| SPL / patch-steep-band.spl | Freqlab / Thin window | 0.32 | -1.62 | -5.43 | 2.3 |
+| SPL / patch-isolator.spl | Freqlab / Three handles | -0.45 | -1.50 | -4.11 | -1.8 |
+| SPL / patch-steep-band.spl | Freqlab / Thin window | -0.86 | -2.02 | -5.07 | -0.5 |
 | SPL / wah.spl | Filterlab / Pedal down | 4.84 | 4.37 | 4.50 | -1.6 |
 | SPL / zdf-filter.spl | Filterlab / Single filter | 1.05 | 0.04 | 0.14 | -6.4 |
 | SPL / zdf-ladder.spl | Filterlab / Four poles | 1.15 | 0.91 | 0.74 | -0.3 |
-| SPL / echo.spl | Delaylab / Shared quarter | 1.39 | 1.75 | 1.51 | -5.5 |
-| SPL / float-delay.spl | Delaylab / Open fifth | 2.05 | 2.24 | 1.42 | -1.5 |
-| SPL / machine-echo.spl | Delaylab / One answer | -0.67 | -0.64 | -2.65 | 3.0 |
-| SPL / patch-tape-delay.spl | Delaylab / Tape sway | -12.90 | -12.80 | -15.35 | 0.3 |
-| SPL / ping-pong.spl | Delaylab / Across the room | 0.57 | -0.03 | -1.37 | 3.4 |
+| SPL / echo.spl | Delaylab / Shared quarter | 0.86 | 1.21 | 0.99 | -7.8 |
+| SPL / float-delay.spl | Delaylab / Open fifth | 1.92 | 2.21 | 1.38 | -1.3 |
+| SPL / machine-echo.spl | Delaylab / One answer | -0.68 | -0.65 | -2.66 | 3.0 |
+| SPL / patch-tape-delay.spl | Delaylab / Tape sway | -13.05 | -13.17 | -15.52 | 0.3 |
+| SPL / ping-pong.spl | Delaylab / Across the room | 0.13 | -0.48 | -1.74 | 3.2 |
 | SPL / tape.spl | Fuzzlab / Keys on old tape | 0.22 | -0.13 | 0.62 | 5.0 |
 | SPL / vhs.spl | Fuzzlab / Worn groove | 0.94 | 0.80 | 0.54 | 3.8 |
-| SPL / smoother.spl | Freqlab / Round the bells | -0.18 | -0.20 | -0.54 | -10.0 |
-| SPL / mid-side.spl | Freqlab / Clear side bass | -0.56 | -0.05 | -0.10 | -3.6 |
+| SPL / smoother.spl | Freqlab / Round the bells | 0.53 | 0.55 | 0.97 | -8.9 |
+| SPL / diffuser.spl | Verblab / Close booth | 0.22 | 0.90 | 0.36 | -1.8 |
+| SPL / mid-side.spl | Freqlab / Clear side bass | -0.44 | -1.05 | -0.14 | -3.2 |
+| SPL / patch-fdn-4.spl | Verblab / Small room | -4.46 | -4.55 | -5.37 | 1.6 |
+| SPL / patch-spectral-blur.spl | Verblab / Held air | 0.18 | -1.14 | -1.96 | 2.9 |
+| SPL / patch-spectral-freeze.spl | Verblab / Held air | -2.01 | -2.04 | -1.98 | 2.6 |
 | SPL / vinyl.spl | Fuzzlab / Worn groove | 0.46 | 0.79 | 0.70 | 4.1 |

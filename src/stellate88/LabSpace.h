@@ -1,0 +1,361 @@
+#pragma once
+#include "LabDynamics.h"
+#include "FxLib.h"
+#include "FxPack.h"
+#include "Reverb.h"
+#include "Doomed.h"
+#include "MicroFrame.h"
+#include <atomic>
+
+namespace s88::lab {
+// A stereo history, with constant-time invalidation on a change of job.
+struct History {
+    struct Frame { float l,r; };
+    std::vector<Frame> data;
+    int pos=0, valid=0;
+    void prepare(double n) { data.resize(size_t(n)+4); }
+    void push(Stereo x) {
+        auto sample=[](double a){return std::abs(a)>1e-20?float(std::clamp(a,-16.,16.)):0.f;};
+        data[pos]={sample(x.l),sample(x.r)};
+        if(++pos==int(data.size())) pos=0;
+        if(valid<int(data.size())) ++valid;
+    }
+    Stereo read(double d) const {
+        int i=int(d);
+        if(i<1 || i>valid) return {};
+        int j=pos-i;
+        if(j<0) j+=int(data.size());
+        auto a=data[j],b=i==valid?Frame{}:data[j?j-1:data.size()-1];
+        return blend({a.l,a.r},{b.l,b.r},d-i);
+    }
+};
+
+template<class Layout> struct Space {
+    static int pick(double v,int last) { return int(norm(v)*last+.5); }
+    struct Part {
+        int id=0;
+        double depth=0, pole=0, span=0, mix=0, threshold=0, speed=0;
+        Stereo low;
+        Dynamics compressor;
+    } part[8];
+    double sr=48000, wait=0, size=0, width=1, level=1, hp=0, lp=1, phase=0;
+    double gate=0, hold=0, capture=0, cursor=0;
+    int model=0, tail=0, at=0, n=0;
+    bool original=false, frozen=false, asleep=false;
+    int silence=0;
+    Stereo bottom, top, early[256];
+    float settings[4]{}, l[256],r[256],a[256],b[256];
+    History pre, walls, diffusion[2][3], pitch, loop;
+    Stereo damp[4];
+    double lengths[4]{}, gains[4]{};
+    Reverb room;
+    Doomed swell;
+
+    // Only the selected extra tank is prepared. Publication and retirement
+    // of a long recording never allocate or free from process().
+    struct Special {
+        int id=0, mode=0;
+        std::unique_ptr<Reverse> reverse;
+        std::unique_ptr<Spring> spring;
+        std::unique_ptr<fxl::Fx> fx;
+        mc::InsertConvolver ir;
+        History lines[4];
+        Special* older=nullptr;
+        void reset() {
+            if(fx) fx->reset();
+            if(spring) spring->reset();
+            if(reverse) reverse->reset();
+            if(id==10) ir.reset();
+            if(id==11) for(auto& h:lines) h.valid=0;
+        }
+    };
+    std::unique_ptr<Special> current;
+    std::atomic<Special*> incoming{}, retired{};
+    int requested=-1, impulse=-1;
+    std::shared_ptr<const std::vector<float>> recording;
+    ~Space() {delete incoming.load(); reclaim();}
+    void reclaim() {
+        auto f=retired.exchange(nullptr);
+        while(f) {auto next=f->older; delete f; f=next;}
+    }
+    static int special(double v) {
+        int id=pick(v,11);
+        return id==5 || id==6 || id>=8?id:0;
+    }
+    bool provided(const InsertSlot& s) const {
+        int id=special(s.p[4]);
+        return id==requested && (id!=10 || (impulse==pick(s.p[53],5) && (impulse!=5 || recording==s.irData)));
+    }
+    // Print one click through a fresh processor at the song rate.
+    // The old long factory impulses contain shaped noise. Keep only
+    // the two short speaker responses and make quiet captures here.
+    std::vector<std::vector<float>> captureRoom(int kind) const {
+        const int n=int(mc::impulseSecs(kind)*sr);
+        std::vector<std::vector<float>> ir(2,std::vector<float>(n));
+        Reverb body;
+        Spring coil;
+        if(kind==2) coil.prepare(sr);
+        else {
+            const float knobs[]={kind?.84f:.65f,.52f,kind?0.f:.72f,1};
+            body.prepare(sr);
+            body.set(kind?FX_PLATE:FX_ROOM,knobs);
+        }
+        float x[128]={.4f};
+        const float spring[]={2,19,58,4};
+        for(int i=0;i<n;i+=128) {
+            int len=std::min(n-i,128);
+            float* l=ir[0].data()+i;
+            float* r=ir[1].data()+i;
+            if(kind==2) coil.process(spring,x,x,l,r,len,{});
+            else body.process(x,x,l,r,len);
+            x[0]=0;
+        }
+        for(auto& y:ir) {
+            double energy=0;
+            for(auto v:y) energy+=v*v;
+            auto gain=float(1/std::sqrt(std::max(energy,1e-12)));
+            for(auto& v:y) v*=gain;
+        }
+        return ir;
+    }
+    void provision(const InsertSlot& s) {
+        reclaim();
+        if(provided(s)) return;
+        requested=special(s.p[4]);
+        auto f=new Special;
+        f->id=requested;
+        recording.reset();
+        if(requested==5) {f->reverse=std::make_unique<Reverse>(); f->reverse->prepare(sr);}
+        if(requested==6) {f->spring=std::make_unique<Spring>(); f->spring->prepare(sr);}
+        if(requested==8 || requested==9) {f->fx=fxl::make(requested==8?INS_HALL16:INS_TANK); f->fx->prepare(sr);}
+        if(requested==11) for(auto& h:f->lines) h.prepare(sr*.14);
+        if(requested==10) {
+            f->mode=impulse=pick(s.p[53],5);
+            std::vector<std::vector<float>> ir;
+            if(impulse<3) ir=captureRoom(impulse);
+            else if(impulse<5) for(int c=0;c<2;c++) ir.push_back(mc::factoryImpulse(impulse,c,sr,mc::CONVOLVER_SECS));
+            else {
+                recording=s.irData;
+                if(recording && !recording->empty()) ir.push_back(mc::sampleImpulse(recording->data(),recording->size(),s.irRate,sr,mc::CONVOLVER_SECS));
+                else ir.push_back({0});
+            }
+            f->ir.build(ir,2,mc::convolverSizes(),mc::convolverUntil());
+        }
+        delete incoming.exchange(f);
+    }
+    void receive(int id,int mode) {
+        auto f=incoming.exchange(nullptr);
+        if(!f) return;
+        if(f->id==id && (id!=10 || mode==f->mode)) {
+            auto old=current.release(); current.reset(f); f=old;
+        } else {
+            Special* empty=nullptr;
+            if(incoming.compare_exchange_strong(empty,f)) return;
+        }
+        if(f) {
+            f->older=retired.load();
+            while(!retired.compare_exchange_weak(f->older,f)) {}
+        }
+    }
+    void prepare(double rate) {
+        sr=rate;
+        room.prepare(sr); swell.prepare(sr,nullptr);
+        pre.prepare(sr); walls.prepare(sr*.08);
+        for(auto& bank:diffusion) for(auto& h:bank) h.prepare(sr*.016);
+        pitch.prepare(sr*.06); loop.prepare(sr*.36);
+    }
+    void reset() {
+        room.reset(); swell.reset();
+        if(current) current->reset();
+        pre.valid=walls.valid=pitch.valid=loop.valid=0;
+        for(auto& bank:diffusion) for(auto& h:bank) h.valid=0;
+        for(auto& d:damp) d={};
+        for(auto& p:part) p={};
+        bottom=top={}; gate=hold=phase=cursor=capture=0; frozen=asleep=false; silence=tail=0;
+    }
+    void set(const double* v,double bpm) {
+        model=pick(v[4],11);
+        receive(special(v[4]),pick(v[53],5));
+        original=model<10 && v[54]>=50;
+        const double seconds=scale(v[0],.1,20), low=std::max(.04,seconds*v[5]*.02), high=std::max(.04,seconds*v[6]*.02);
+        const int sync=pick(v[7],6);
+        wait=sr*(sync?std::min(1.,Layout::beats[sync]*60/bpm):v[2]*.002);
+        size=norm(v[1]); width=norm(v[51]); level=.014*v[8];
+        auto filter=[&](double hz){return 1-s88m::exp(-6.283185307*hz/sr);};
+        hp=filter(scale(v[52],20,1000)); lp=filter(scale(v[3],200,20000));
+        for(int i=0;i<8;i++) {
+            auto q=v+9+5*i;
+            auto& p=part[i];
+            p.id=pick(q[0],9);
+            if(!p.id) continue;
+            p.depth=norm(q[1]); p.mix=norm(q[4]);
+            p.span=sr*.001*scale(q[3],12,1500);
+            p.pole=filter(scale(q[2],30,2000));
+            p.speed=1-s88m::exp2((q[1]-50)/50);
+            p.threshold=db(-60+.48*q[1]);
+            auto& c=p.compressor;
+            c.threshold=p.id==8?.022:p.threshold;
+            c.ratio=p.id==8?8:3; c.up=1/(sr*.003); c.down=1/p.span;
+        }
+        auto p=settings;
+        p[0]=float(v[1]); p[1]=float(v[49]); p[2]=float(100-v[3]); p[3]=100;
+        switch(model) {
+        case 3: case 5: p[0]=float(v[0]); break;
+        case 4: p[1]=float(v[49]*.35); break;
+        case 6: p[0]=float(pick(v[1],2)); p[1]=float(v[0]); p[2]=float(v[49]); p[3]=float(v[50]); break;
+        case 7: p[1]=float(v[0]); p[2]=float(v[49]); p[3]=float(100-v[3]); break;
+        case 8:
+            p[1]=float(100*s88m::log(std::max(.3,seconds)/.3)/s88m::log(100.));
+            p[2]=float(100*s88m::log(std::max(1.,v[5]*.08))/s88m::log(16.));
+            p[3]=float(100*s88m::log(std::clamp(v[6]*.4,1.,20.))/s88m::log(20.)); break;
+        case 9: p[0]=float(v[0]); p[1]=float(100-v[3]); p[2]=float(v[1]); p[3]=0; break;
+        case 11:
+            for(int k=0;k<4;k++) {
+                lengths[k]=sr*Layout::four[k]*(.5+1.5*size);
+                gains[k]=.5*s88m::pow(.001,lengths[k]/(low*sr));
+            }
+        }
+        if(original) {
+            for(int i=0;i<4;i++) p[i]=float(v[55+i]);
+            if(model==6) p[0]=float(pick(p[0],2));
+        }
+        float q[]={p[0]/100,p[1]/100,p[2]/100,p[3]/100};
+        if(model==7) {q[0]=(60+.4f*p[0])/100; q[1]=0; q[2]=p[3]/100; q[3]=.8f;}
+        if(model<=4 || model==7) {
+            constexpr int kind[]={FX_ROOM,FX_PLATE,FX_HALL,FX_GATED,FX_SHIMMER,0,0,FX_HALL};
+            room.set(kind[model],q);
+            if(!original) room.tune((model==0?.32:model==1?.48:.7)+size*(model==0?.57:1.),norm(v[49]),norm(v[50]),low,high);
+        }
+        if(current && current->id==model) {
+            if(model==5) current->reverse->set(q);
+            if(model==10) current->ir.setDecay(6.907755/(sr*seconds));
+        }
+    }
+    Stereo scatter(Stereo x,int bank,double depth) {
+        double g=.27+.46*depth;
+        for(int j=0;j<3;j++) {
+            auto& h=diffusion[bank][j];
+            double t=sr*Layout::scatter[j]*(.55+size*.86);
+            Stereo u{h.read(t).l,h.read(t*1.083).r};
+            h.push(x+u*g); x=u-(x+u*g)*g;
+        }
+        return x;
+    }
+    // The vector ends at the next control tick. Early is a separate output,
+    // so a filter, gate or freeze on the tail cannot touch the first walls.
+    void reflections(const int* order) {
+        if(at) return;
+        for(int i=0;i<n;i++) {
+            Stereo x{a[i],b[i]}, e;
+            pre.push(x);
+            if(wait>0) x=pre.read(wait+1);
+            for(int j=0;j<8;j++) {
+                auto& p=part[order[j]];
+                if(p.id==1) {
+                    for(int k=0;k<8;k++) {
+                        double d=sr*Layout::walls[k]*(.55+size);
+                        auto tap=walls.read(d);
+                        double g=(1-.09*k)*p.depth*p.mix;
+                        if(k&1) e.r+=tap.r*g*(k&2?-.57:.61);
+                        else e.l+=tap.l*g*(k&2?.59:-.53);
+                    }
+                    walls.push(x);
+                }
+                if(p.id==2) x=blend(x,scatter(x,0,p.depth),p.mix);
+            }
+            a[i]=float(x.l); b[i]=float(x.r); early[i]=e;
+        }
+    }
+    Stereo tank(const FxCtx& ctx) {
+        if(!at) {
+            if(model<=4 || model==7) {
+                // Match the send network's rest and phase on a late
+                // entrance. A waiting lab pre-delay must keep running.
+                bool idle=original;
+                for(int i=0;idle && i<n;i++) idle=std::max(std::abs(a[i]),std::abs(b[i]))<1e-7f;
+                if(asleep && idle) {std::fill_n(l,n,0); std::fill_n(r,n,0);}
+                else {
+                    asleep=false;
+                    room.process(a,b,l,r,n);
+                    for(int i=0;idle && i<n;i++) idle=std::max(std::abs(l[i]),std::abs(r[i]))<1e-7f;
+                    silence=idle?silence+n:0;
+                    if(silence>=sr*.5) { room.reset(); asleep=true; silence=0; }
+                }
+                if(model==7) swell.swell(settings,a,b,l,r,n);
+                for(int i=0;i<n;i++){l[i]*=1.4f;r[i]*=1.4f;}
+            } else if(model==11 && current && current->id==11) {
+                auto& lines=current->lines;
+                for(int i=0;i<n;i++) {
+                    Stereo u[4];
+                    for(int k=0;k<4;k++) u[k]=lines[k].read(lengths[k]);
+                    Stereo h[]={u[0]+u[1]+u[2]+u[3],u[0]-u[1]+u[2]-u[3],u[0]+u[1]-u[2]-u[3],u[0]-u[1]-u[2]+u[3]};
+                    for(int k=0;k<4;k++) {
+                        damp[k]=blend(damp[k],h[k],lp).flush();
+                        lines[k].push(Stereo{a[i],b[i]}+damp[k]*gains[k]);
+                    }
+                    l[i]=float(.42*(u[0].l+u[2].l)); r[i]=float(.42*(u[1].r+u[3].r));
+                }
+            } else if(!current || current->id!=model) {std::fill_n(l,n,0);std::fill_n(r,n,0);}
+            else if(model==5) {
+                current->reverse->process(a,b,l,r,n);
+                for(int i=0;i<n;i++){l[i]*=1.4f;r[i]*=1.4f;}
+            }
+            else if(model==6) current->spring->process(settings,a,b,l,r,n,ctx);
+            else if(model==10) for(int i=0;i<n;i++) {
+                double x[]={a[i],b[i]},y[2]; current->ir.tick(x,y); l[i]=float(y[0]); r[i]=float(y[1]);
+            } else current->fx->process(settings,a,b,l,r,n,ctx);
+        }
+        Stereo y{l[at],r[at]};
+        if(!original) {
+            bottom=blend(bottom,y,hp).flush();
+            y=top=blend(top,y-bottom,lp).flush();
+        }
+        return y*level;
+    }
+    Stereo treat(int id,Stereo x,double key) {
+        auto& p=part[id];
+        if(p.id<3) return x;
+        Stereo y=x;
+        switch(p.id) {
+        case 3: p.low=blend(p.low,x,p.pole).flush(); y=x-p.low; break;
+        case 4: {
+            pitch.push(x);
+            double w=.052*sr;
+            phase+=p.speed/w; phase-=std::floor(phase);
+            y=blend(pitch.read(1+phase*w),pitch.read(1+(phase<.5?phase+.5:phase-.5)*w),std::abs(2*phase-1)); break;
+        }
+        case 5:
+            if(key>p.threshold) hold=p.span;
+            gate+=((hold>0?1.:0.)-gate)*400/sr;
+            if(hold>0) --hold;
+            y=x*gate; break;
+        case 6: {
+            // Overlapping halves of the last 360 ms, no random phase
+            // and no regeneration. Capture once, release with a short fade.
+            if(!frozen) loop.push(x);
+            if(p.depth>=.5 && loop.valid>=sr*.36) frozen=true;
+            capture=std::clamp(capture+(frozen && p.depth>=.5?1:-1)*50/sr,0.,1.);
+            if(!capture) frozen=false;
+            if(frozen) {
+                int w=int(sr*.18);
+                if(++cursor>=w) cursor=0;
+                double u=1+w-cursor;
+                y=blend(x,blend(loop.read(u),loop.read(u+w),cursor/w),capture);
+            }
+            break;
+        }
+        case 7: y=scatter(x,1,p.depth); break;
+        case 8: y=blend(x,p.compressor.run(5,x,key,0,0),p.depth); break;
+        case 9: y=p.compressor.run(2,x,key,0,0); break;
+        }
+        return blend(x,y,p.mix);
+    }
+    Stereo finish(Stereo x,Stereo input) {
+        x=x+early[at++];
+        if(input.l || input.r) tail=int(sr*(model==10?9.1:2.1));
+        if(tail) --tail;
+        double side=(x.l-x.r)*.5*(width-1);
+        return {x.l+side,x.r-side};
+    }
+};
+}

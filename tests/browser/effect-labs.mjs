@@ -1,7 +1,7 @@
 // node tests/browser/effect-labs.mjs
 import assert from 'node:assert/strict';
 // Worklet module fetches can bypass page.route. Serve the actual files at the origin.
-process.env.S88_ENGINE_DIR = 'ui';
+process.env.S88_ENGINE_DIR ||= 'build/mine';
 const { chromium, home } = await import('./site.mjs');
 const b = await chromium.launch(), errors = [];
 async function shoot(type, width, height) {
@@ -35,8 +35,8 @@ async function shoot(type, width, height) {
     if (type==='FILTERLAB') {
       assert.ok(await lab.locator('.lab-front .rg b').filter({hasText:'Resonance'}).evaluate(e=>e.scrollWidth<=e.clientWidth));
       await lab.locator('.fs-grip[data-song$=".18"]').click();
-    } else if (type==='FREQLAB'||type==='DELAYLAB') {
-      const grip=lab.locator('.fs-grip[data-song$=".11"]');
+    } else if (type==='FREQLAB'||type==='DELAYLAB'||type==='VERBLAB') {
+      const grip=lab.locator(type==='VERBLAB'?'.fs-grip[data-song$=".5"]':'.fs-grip[data-song$=".11"]');
       const box=await grip.boundingBox();
       assert.ok(box.width>=44 && box.height>=44);
       await grip.focus();
@@ -72,6 +72,6 @@ async function shoot(type, width, height) {
   finally { await p.close(); }
 }
 try {
-  for (const type of ['FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','DELAYLAB']) for (const [w,h] of [[1440,900],[390,844]]) await shoot(type,w,h);
+  for (const type of ['FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','DELAYLAB','VERBLAB']) for (const [w,h] of [[1440,900],[390,844]]) await shoot(type,w,h);
   assert.deepEqual(errors,[]);
 } finally { await b.close(); }

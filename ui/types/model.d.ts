@@ -294,10 +294,12 @@ interface S88Model {
   firTaps(x: { mode?: number, fir?: number[] } | null | undefined): number[];
   LIB_INSERTS: Record<string, Omit<InsertType, 'name'>>;
   INSERT_CAPACITY: number;
-  LABS: Record<string, { stride: number; count: number; kind: string; key: string; mix: number; cost: number; orders: number; mixes: number[]; sources: number; matrix: number; fields: [string, string, number, number][] }>;
+  LABS: Record<string, { stride: number; count: number; kind: string; key: string; mix: number; cost: number; orders: number; mixes: number[]; sources: number; matrix: number; fields: [string, string, number, number][]; geometry?: any }>;
   labCost(type: string, p?: number[]): number;
   labMessage(kind: string, id: string): string;
   delayRecipe(x: any): any;
+  verbTypes: string[];
+  verbRecipe(x: any): any;
   delayRecipes<T extends { tracks?: any[]; buses?: any[] }>(song: T): T;
   labReplaces(name: string): boolean;
   INSERT_TYPES: InsertType[]; offeredInserts: () => InsertType[]; DOOMED: Record<string, PackProgram>;

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10427,
+ "count": 10429,
  "strings": [
   {
    "id": "001698d357",
@@ -13344,7 +13344,7 @@
    "id": "2db331cefa",
    "text": "Plate",
    "at": [
-    "sounds/rooms:8 map:title",
+    "sounds/rooms:14 map:title",
     "studios/tool-plate:1 @title"
    ],
    "max": 40
@@ -27704,7 +27704,7 @@
    "id": "5cb89fb18c",
    "text": "Check len(fields) <= 224",
    "at": [
-    "libraries/frame:63 fail"
+    "libraries/frame:75 fail"
    ]
   },
   {
@@ -41228,7 +41228,7 @@
    "id": "89677615c2",
    "text": "Spring",
    "at": [
-    "sounds/rooms:14 map:title"
+    "sounds/rooms:20 map:title"
    ]
   },
   {
@@ -69934,6 +69934,15 @@
    ]
   },
   {
+   "id": "e718628c8a",
+   "text": "Set the first walls and let the high notes fade first.",
+   "at": [
+    "effects/verblab:5 @about",
+    "effects/verblab:7 about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e71905f71a",
    "text": "Quintet Fifths",
    "at": [
@@ -70637,6 +70646,15 @@
    "at": [
     "studios/pitch-no-octave:14 sliding(goal)"
    ]
+  },
+  {
+   "id": "e91e3cf300",
+   "text": "Verblab",
+   "at": [
+    "effects/verblab:2 @title",
+    "sounds/rooms:8 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "e91e5d896f",

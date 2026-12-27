@@ -19,7 +19,7 @@ const items = (g, t, el) => {
   return [{ label: msg('dev-replace-instrument') + '…', go: () => g.U.toSounds() },
     (host || pic) && { room: true, label: host ? msg('voice-open-face', { kind: host.kind }) : msg('voice-open-the-instrument'), go: () => { if (window.S88Hosts?.face(S(), t)) g.U.rackDetail = t; g.enter('room:face'); } },
     !rack && { room: true, label: pad ? msg('voice-shape-drum') : msg('dev-edit-sound'), go: () => g.enter('room:neuron') },
-    pic && { label: msg(tr.patch.micPair ? 'parts-take-the-microphones-down' : 'parts-put-up-two-microphones'), go: () => window.S88ModelPictures.mics(t) },
+    pic && { label: msg(tr.patch.micPair ? 'parts-take-the-microphones-down' : 'parts-put-up-two-microphones'), go: () => { g.Z.mountPictures(); window.S88ModelPictures.mics(t); } },
     ...(own.length ? ['-', ...own] : []),
     '-', !rack && !own.length && { label: msg('dev-save-preset') + '…', go: () => g.ask(el, msg('voice-keep-it-as'), name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) })) },
     tr.mode !== 3 && { label: msg('voice-tuning') + '…', go: () => g.enter('room:tuning') }].filter(Boolean);

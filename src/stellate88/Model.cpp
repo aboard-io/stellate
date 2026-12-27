@@ -395,7 +395,7 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     if (is.type == INS_USER && ins["drone"].isString()) is.drone = drone::read(ins["drone"].str());
     if (is.type == INS_USER && ins["tabletop"].isString()) is.tabletop = tabletop::read(ins["tabletop"].str());
     if (is.type == INS_USER && ins["fourth"].isString()) is.fourth = fourth::read(ins["fourth"].str());
-    if (is.type == INS_CONVOLVER) is.ir = ins["ir"].str("").substr(0, 64);
+    if (is.type == INS_CONVOLVER || is.type == INS_VERBLAB) is.ir = ins["ir"].str("").substr(0, 64);
     is.extHwSend = inum(ins, "extHwSend", -1);
     is.extHwRet = inum(ins, "extHwRet", -1);
     is.extHwLat = std::clamp(inum(ins, "extHwLat", 0), 0, PDC_CAP - 1);

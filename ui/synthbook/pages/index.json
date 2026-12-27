@@ -12,7 +12,7 @@
 {"id":"filters","name":"Filters","kind":"effect","about":"They take part of a sound away, and lean on what is left.","pages":[["freqlab","Freqlab","effect:FREQLAB"],["low-pass-ladder","Low-pass ladder","filter:LADDER 24"],["wah","Wah","effect:WAH"]]},
 {"id":"distortion","name":"Distortion and wear","kind":"effect","about":"A wave that is too large for the room it has, or a machine that has seen better days.","pages":[["worn-bits","Fewer steps","effect:CRUSHER"],["fuzz","Fuzz","effect:FUZZ"]]},
 {"id":"echo","name":"Echo","kind":"effect","about":"The sound again, later.","pages":[["delaylab","Delaylab","effect:DELAYLAB"],["tape-echo","Tape echo","effect:TAPE ECHO"]]},
-{"id":"rooms","name":"Rooms","kind":"effect","about":"So many echoes that they turn into a place.","pages":[["plate","Plate","effect:PLATE"],["spring","Spring","effect:SPRING"]]},
+{"id":"rooms","name":"Rooms","kind":"effect","about":"So many echoes that they turn into a place.","pages":[["plate","Plate","effect:PLATE"],["spring","Spring","effect:SPRING"],["verblab","Verblab","effect:VERBLAB"]]},
 {"id":"modulation","name":"Modulation","kind":"effect","about":"A slow hand moves the sound: louder and softer, nearer and further, in and out of tune.","pages":[["flanger","Flanger","effect:FLANGER"]]},
 {"id":"pitch","name":"Ring, pitch and spectrum","kind":"effect","about":"Every part of the sound is moved to another height.","pages":[["ring-modulator","Ring modulator","effect:RING MOD"]]},
 {"id":"dynamics","name":"Dynamics","kind":"effect","about":"A hand on the fader that listens.","pages":[["compressor","Compressor","effect:COMPRESSOR"]]}

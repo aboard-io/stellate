@@ -20,7 +20,7 @@ In **Path**, **Mirror** reverses the spacing, **Thin** removes alternate taps an
 
 ## Making one tap repeat
 
-Choose the letter under **Feedback tap**. The arrow on the ruler marks the one that goes round again. The tap sends after its level and before its pan. Turning it off stops the return. **Feedback** reaches 95 percent. **Tone** takes highs off each trip.
+Choose the letter under **Feedback tap**. The arrow on the ruler marks the one that goes round again. The tap sends after its level and before its pan. Turning it off stops the return. **Feedback** reaches 95 percent. **Tone** takes highs off the first reply and each trip.
 
 In **Path**, try **Tape** followed by **Filter**, then use the arrows to swap them. The four colour positions work on the repeats. **Head** also offers the original single delays and special patterns. Choose **Taps** to edit the sixteen letters again.
 

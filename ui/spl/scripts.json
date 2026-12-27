@@ -620,6 +620,15 @@
    "icon": "link"
   },
   {
+   "id": "verblab",
+   "name": "VERBLAB",
+   "path": "spl/effects/space/verblab.spl",
+   "about": "Set the first walls and let the high notes fade first.",
+   "folder": "space",
+   "makes": "VERBLAB",
+   "icon": "fx:HALL"
+  },
+  {
    "id": "wider",
    "name": "WIDER",
    "path": "spl/effects/space/wider.spl",

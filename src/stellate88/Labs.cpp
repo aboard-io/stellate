@@ -6,6 +6,7 @@
 #include "LabDrive.h"
 #include "LabDynamics.h"
 #include "LabTaps.h"
+#include "LabSpace.h"
 #include "SurgicalEq.h"
 #include "Furnace.h"
 #include "Micro.h"
@@ -75,6 +76,18 @@ int latency(const float* p,double sr) {
 template<class L> int price(const float* p,bool admission=true) {
     constexpr bool filter=L::block==Block::filter,dynamics=L::block==Block::dynamics;
     constexpr int matrix=L::matrix;
+    if constexpr(L::block==Block::space) {
+        int total=L::prices[choice(p[4],11)], mask=0;
+        for(int i=9;i<49;i+=5) {
+            int id=choice(p[i],9);
+            if(!id) continue;
+            if(mask&(1<<id)) return 1537;
+            mask|=1<<id;
+            total+=L::parts[id];
+        }
+        for(int r=matrix;r<matrix+96;r+=3) if(p[r]>=.5) total+=4;
+        return total+((Movement::used(p+matrix)&224)?earCost:0);
+    }
     if constexpr(L::block==Block::eq || L::block==Block::delay) {
         constexpr bool eq=L::block==Block::eq;
         int total=eq?80:156, slots=0, predict=0, smooth=0;
@@ -325,6 +338,9 @@ template<class Layout> struct Host final : fxl::Fx {
     static constexpr bool filter=Layout::block==Block::filter, drive=Layout::block==Block::drive;
     static constexpr bool dynamics=Layout::block==Block::dynamics;
     static constexpr bool freq=Layout::block==Block::eq, taps=Layout::block==Block::delay;
+    static constexpr bool space=Layout::block==Block::space;
+    std::conditional_t<space,Space<Layout>,Empty> hall;
+    const FxCtx* context=nullptr;
     static constexpr bool follows=filter || drive;
     std::conditional_t<freq,Spectrum,Empty> eq;
     std::conditional_t<taps,TapBank,Empty> echoes;
@@ -335,7 +351,7 @@ template<class Layout> struct Host final : fxl::Fx {
     double key=0, beat=0, high=0;
     static constexpr int count = Layout::count, sources = Layout::sources, matrix = Layout::matrix;
     static constexpr int extra=matrix+96, size=std::size(Layout::defaults);
-    Section stages[freq || taps ? 1 : count];
+    Section stages[space || freq || taps ? 1 : count];
     Return loop;
     std::atomic<Return*> incoming{nullptr}, retired{nullptr};
     bool requested=false;
@@ -352,8 +368,9 @@ template<class Layout> struct Host final : fxl::Fx {
             while(!retired.compare_exchange_weak(next->older,next)) {}
         }
     }
-    bool provided(const InsertSlot& slot) const override { if constexpr(taps) return echoes.provided(slot.p); return requested==needsReturn(slot); }
+    bool provided(const InsertSlot& slot) const override { if constexpr(space) return hall.provided(slot); if constexpr(taps) return echoes.provided(slot.p); return requested==needsReturn(slot); }
     void provision(const InsertSlot& slot) override {
+        if constexpr(space) hall.provision(slot);
         if constexpr(taps) echoes.provision(slot.p);
         if constexpr(!drive) return;
         reclaim();
@@ -370,9 +387,9 @@ template<class Layout> struct Host final : fxl::Fx {
     float inputTrim=0;
     float shift=0, shifts[256]{};
     const float* mixOffset() const override { return shifts; }
-    bool waiting() const override { if constexpr(taps) return echoes.tail>0; return loop.tail>0; }
+    bool waiting() const override { if constexpr(space) return hall.tail>0 || hall.frozen; if constexpr(taps) return echoes.tail>0; return loop.tail>0; }
     void effective(float* p,int n) const override {
-        if constexpr(freq || taps) if(n==size && !fresh)
+        if constexpr(space || freq || taps) if(n==size && !fresh)
             for(int k=0;k<matrix;k++) if(!Layout::discrete[k]) p[k]=float(v[k]);
     }
     int meters(float* m) const override {
@@ -402,6 +419,7 @@ template<class Layout> struct Host final : fxl::Fx {
     Stereo original, wet, matched, lanes[4], pre, post, dc;
     void prepare(double rate) override {
         sr=rate;
+        if constexpr(space) hall.prepare(sr);
         if constexpr(freq) eq.prepare(sr);
         if constexpr(taps) echoes.prepare(sr);
         match.prepare(sr);
@@ -416,6 +434,7 @@ template<class Layout> struct Host final : fxl::Fx {
         reset();
     }
     void clear(bool samePath=false) {
+        if constexpr(space) hall.reset();
         if constexpr(freq) eq.reset();
         if constexpr(taps) echoes.reset(samePath);
         detector.reset();
@@ -489,7 +508,7 @@ template<class Layout> struct Host final : fxl::Fx {
         const double slew=1-s88m::exp(-16/(.01*sr));
         for (int k=0;k<matrix+(filter?0:2);++k)
             v[k] = fresh || (taps && (!k || (k>=11 && k<sources && (k-11)%5==0))) || std::abs(v[k]-target[k])<1e-9 || (k<matrix && Layout::discrete[k]) ? target[k] : v[k]+(target[k]-v[k])*slew;
-        mode=freq || taps ? 0 : choice(v[4],Layout::last[4]);
+        mode=space || freq || taps ? 0 : choice(v[4],Layout::last[4]);
         if constexpr(dynamics) {
             if(mode==2) mode=3;
             linked=p[extra+1]>=50;
@@ -503,7 +522,7 @@ template<class Layout> struct Host final : fxl::Fx {
 
         channel=choice(p[extra],4);
         if constexpr(drive) loop.tune(sr,scale(v[matrix+1],1,1000),v[matrix],p[extra+3]>=50);
-        if constexpr(freq || taps) {
+        if constexpr(space || freq || taps) {
             constexpr int many=taps?4:8;
             int perm=choice(v[matrix-1],Layout::last[matrix-1]);
             for(int i=0;i<many;i++) order[i]=i;
@@ -511,6 +530,7 @@ template<class Layout> struct Host final : fxl::Fx {
                 std::swap(order[i],order[i+perm%(many-i)]);
                 perm/=many-i;
             }
+            if constexpr(space) hall.set(v,std::max(1.,time.bpm));
             if constexpr(taps) echoes.set(v,p+extra,std::max(1.,time.bpm),order);
             if constexpr(freq) if(v[4]>=50) {
                 double f=scale(v[8],100,800)*s88m::exp2((v[0]-50)/50);
@@ -598,7 +618,10 @@ template<class Layout> struct Host final : fxl::Fx {
         matched=d[0];
         for (int i=1;i<mode;++i) matched=matched+d[i];
     }
+    void reflections() { hall.reflections(order); }
+    void tank() { wet=hall.tank(*context); }
     void part(int i) {
+        if constexpr(space) {wet=hall.treat(order[i],wet,key); return;}
         if constexpr(freq) return eq.part(order[i],v,sr);
         if constexpr(taps) return echoes.add(i);
         Section& s=stages[order[i]];
@@ -617,6 +640,7 @@ template<class Layout> struct Host final : fxl::Fx {
     void sum() { wet=lanes[0]; for (int i=1;i<mode;++i) wet=wet+lanes[i]; }
     void parallel() { wet=blend(lanes[0],lanes[1],balance); }
     void output() {
+        if constexpr(space) wet=hall.finish(wet,original);
         if constexpr(taps) wet=echoes.finish(wet,key,beat);
         if constexpr(freq) {
             wet={eq.l[eq.at],eq.r[eq.at]}; ++eq.at;
@@ -671,7 +695,7 @@ template<class Layout> struct Host final : fxl::Fx {
         // A resting insert with no clocks, gates or key can skip the
         // control loop too. Wake on the first nonzero frame in any block.
         int span=0;
-        if(fresh && !(taps && p[extra+2]>=6.25) && !c.side && !c.held && !Movement::used(p+matrix)) {
+        if(fresh && !space && !(taps && p[extra+2]>=6.25) && !c.side && !c.held && !Movement::used(p+matrix)) {
             while(span<n && !l[span] && !r[span]) ++span;
             if(span) for(float* dst:{yl,yr,dry[0],dry[1],shifts}) std::fill_n(dst,span,0.f);
             if(span==n) return;
@@ -741,6 +765,17 @@ template<class Layout> struct Host final : fxl::Fx {
                 if(!c.side && (channel==2 || channel==4)) band.l=0;
                 peak=std::max({peak,std::abs(band.l),std::abs(band.r)});
             }
+            if constexpr(space) if(i==eqEnd) {
+                context=&c;
+                // Preserve the original send's block boundary on waking.
+                eqEnd=hall.original && !pending && !Movement::used(saved+matrix)?n:std::min(i+left+1,n);
+                hall.n=eqEnd-i; hall.at=0;
+                for(int j=0;j<hall.n;j++) {
+                    double x=clean(l[i+j]), y=clean(r[i+j]);
+                    hall.a[j]=float(in*(channel==2 || channel==4?0:channel>=3?(x+y)*.5:x));
+                    hall.b[j]=float(in*(channel==1 || channel==3?0:channel>=3?(x-y)*.5:y));
+                }
+            }
             if constexpr(taps) if(echoes.head && i==eqEnd) {
                 eqEnd=std::min(i+left+1,n);
                 echoes.playHead(l+i,r+i,eqEnd-i,c,in,channel);
@@ -768,7 +803,7 @@ template<class Layout> struct Host final : fxl::Fx {
                         through.l=std::clamp(through.l,-1.,1.);
                         through.r=std::clamp(through.r,-1.,1.);
                     }
-                    wet=blend(taps?Stereo{}:through,wet,fade.wet);
+                    wet=blend(space || taps?Stereo{}:through,wet,fade.wet);
                 }
             }
             yl[i]=float(wet.l); yr[i]=float(wet.r);
@@ -780,6 +815,9 @@ template<class Layout> struct Host final : fxl::Fx {
                 if(++quiet>=int(sr) && !left) {
                     quiet=0;
                     if(!Movement::used(saved+matrix)) {
+                        // The send has already reset its network after 0.5 s.
+                        // Keep that phase parked until the next sounding block.
+                        if constexpr(space) if(hall.original && hall.asleep) continue;
                         reset();
                         while(i+1<n && !l[i+1] && !r[i+1]) {
                             ++i; yl[i]=yr[i]=dry[0][i]=dry[1][i]=shifts[i]=0;

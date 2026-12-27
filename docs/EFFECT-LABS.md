@@ -4,13 +4,13 @@ Build plan · 27 December 2026 · [For the owner](EFFECT-LABS-SHORT.md) · [Face
 
 Start with a bass that disappears on a small speaker. In Fuzzlab choose **Keep the bottom**. Put a valve on the upper band, move the dividing line and dig into the strings. Can you follow the notes at low volume? Does the kick still have room? Check in mono and compare at equal loudness with the drums playing. That is the first listening test.
 
-## The five shipping labs
+## The six shipping labs
 
-Fuzzlab, Filterlab, Limitlab, [Freqlab](../ui/docs/freqlab.md) and [Delaylab](../ui/docs/delaylab.md) use the [same SPL frame](../ui/spl/libraries/labs/frame.spl). The rest of this document describes the target for all nine. The two new descriptions share the editor, clocks, matrix, audition, preset bank and song storage. Their parts have permanent letters. Moving a section changes its order, moving a tap changes its time, and the wires stay with the letter.
+Fuzzlab, Filterlab, Limitlab, [Freqlab](../ui/docs/freqlab.md), [Delaylab](../ui/docs/delaylab.md) and [Verblab](../ui/docs/verblab.md) use the [same SPL frame](../ui/spl/libraries/labs/frame.spl). The rest of this document describes the target for all nine. All six share the editor, clocks, matrix, audition, preset bank and song storage. Their parts have permanent letters. Moving a section changes its order, moving a tap changes its time, and the wires stay with the letter.
 
 ### Which sound moves where
 
-| Existing sound | Place in the five labs | What stays available |
+| Existing sound | Place in the six labs | What stays available |
 |---|---|---|
 | Surgical EQ | Freqlab uses the original bell, shelves, cuts at 12, 24 and 48 dB/octave, notch, tilt, channel selection and dynamics. A local detector hears the input to its section. | Existing song reader and native face. Converted songs retain the external key. |
 | Line Enhancer, Smoother | Predict and Smooth use the SPL programs. Each can appear once. | Editable source and teaching examples. |
@@ -18,10 +18,14 @@ Fuzzlab, Filterlab, Limitlab, [Freqlab](../ui/docs/freqlab.md) and [Delaylab](..
 | Echo, Ping-Pong, Tape Echo | Delaylab's Echo, Pingpong and Reel heads keep the original repeat processors, divisions, spread or motion and free times. | Readers for saved inserts and the compact send format. |
 | Ping-Pong II, Mail Echo, Cloud, FIR Echo, long BBD | Ball, Mail, Cloud, Chip and Buckets use those processors. | Custom FIR coefficients stay with the old reader. Short BBD chorus and flange still have their own uses. |
 | SPL Echo, machine echo, tape patch, ping-pong and float delay | Start with Shared quarter, One answer, Tape sway, Across the room or Open fifth. | The lessons and editable circuits keep their own timing and feedback. |
+| Room, Plate, Hall, Gated, Shimmer, Reverse, Spring, Shoebox, Hall 16, Tank | Verblab offers each space. Original retains the four old settings. | Existing readers, scripts and compact sends. |
+| Convolver, FDN 4, Diffuser, Spectral Blur and Freeze | Impulse takes a factory response or a song recording. Four lines, Diffuser, Blur and Freeze cover the other jobs. | The convolver and editable circuits remain. The lab holds overlapping stereo samples. |
 
 The [listening table](EFFECT-LABS-MOVES.md) compares starting sounds. Factory song conversion uses the settings of each insert. Of 540 genre seeds, 385 use a folded delay. Expansion happens after the arranger chooses the mix. No seed gained a DSP bypass. Stereo subtraction over the opening four seconds of each of 28 converted songs at 48 kHz gave a worst RMS difference of −136.1 dBFS. Some openings are silent. The [Stage 7 report](../build/LABS-STAGE7.md) gives separate tests with sounding inputs.
 
 Delaylab's ordinary taps have a six-second ceiling. A change of time crossfades readers over 24 ms or slews one reader in Tape mode. Reverse uses two overlapping 16 ms windows. Only the selected tap feeds back. Its level, the outgoing and incoming send weights, interpolation and the four colour stages all preserve the 0.95 upper bound per trip around the loop. An original head replaces the tap bank and has its own controls and history.
+
+Verblab converts 51 inserts in 33 songs and the reverbs of 540 genre seeds after arrangement. Worst stereo subtraction over four seconds at 48 kHz was −120.3 dBFS RMS on the song openings and −125.1 on the 46 distinct genre settings with sounding input. See [Stage 8](../build/LABS-STAGE8.md).
 
 ## What the owner decided
 
@@ -40,7 +44,7 @@ Every lab has a matrix and parts you can add, remove and reorder. The picture sh
 | **Limitlab** | Gate, Compress, Punch, De-ess, Duck, Pump, Swell, Ceiling | One or three bands. Order detectors and gain stages within each band, then optionally close with one linked Ceiling. Duck just the bass range from a kick |
 | **Freqlab** | Bell, Shelf, Cut, Notch, Tilt, Isolator, Predict, Smooth | Order up to eight sections on one spectrum. A three-gain Isolator uses three places. Move a keyed dip ahead of a second detector. No outer split |
 | **Delaylab** | Tap, Filter, Tape, Bucket, Bounce, Shuffle, Diffuser, Duck | Arrange up to 16 taps on one ruler, choose the tap that feeds back, order colour parts on the repeats and duck the result. Leave a gap for the last word |
-| **Verblab** | Early, Diffuser, Room, Plate, Spring, Impulse, Filter, Pitch, Gate, Freeze, Blur, Duck | Order reflections and diffusion into one space, then order tail treatments. Try Freeze before Blur. Hall is a Room setting. A recorded room uses Impulse |
+| **Verblab** | Early, Diffuser, Room, Plate, Spring, Impulse, Filter, Pitch, Gate, Freeze, Blur, Duck | Order reflections and diffusion into one space, then order tail treatments. Try Freeze before Blur. Hall has its own setting. A recorded room uses Impulse |
 | **Modlab** | Chorus, Double, Flange, Phase, Tremolo, Pan, Rotor, Ring, Shift, Width, Orbit, Filter | Order movement parts on one path. Put Tremolo before Rotor, then after. Limit movement to the sides above a corner with the Width part |
 | **Pitchlab** | Tune, Harmony, Shift, Formant, String, Vocoder, Shuffle, Morph, Whisper | Analyse pitch once. Order pitch and speech treatments, add and reorder harmony voices or tuned strings, choose the carrier. Tune before harmonising or bend the combined result |
 | **Beatlab** | Slice, Repeat, Gate, Reverse, Grain, Pitch, Crush, Filter, Level, Pan, Echo throw, Room throw | Arrange up to 32 slices from one capture. Order treatments and throws on the play row. Put the echo before the gate to hear a tail across the gap |
@@ -72,7 +76,7 @@ Label each layer **Live** for fresh engine data, **Test** for an engine render o
 | Fuzzlab | Drive, Tone, Bite, Touch | **Warm the take** · Tape, +6 dB, flat, +8%, +12%, 65% Mix. Change a stage on its transfer curve and inspect harmonics on a test note |
 | Filterlab | Cutoff, Resonance, Drive, Follow | **Open sweep** · Low at 1.8 kHz and 35%, High at 45 Hz and 10%, in series. Move both from one reference. Drag either point to set its own pitch and resonance offsets |
 | Limitlab | Threshold, Ratio, Attack, Release | **Level a line** · −18 dB, 2 to 1, 18/140 ms, 75% Mix. Set the dynamics reference, with local offsets. Drag a threshold on the history or the knee on its curve. Ceiling lives in its own strip |
-| Freqlab | Shift, Amount, Width, Range | **Clear mud** · −1.5 dB at 280 Hz, Q 0.85. Shift all frequencies in semitones, scale signed gains, bandwidths and dynamic excursions independently. Drag one point for Hz and gain, shoulders for Q |
+| Freqlab | Shift, Amount, Width, Range | **Clear mud** · −3.5 dB at 280 Hz, Q 0.85. Shift all frequencies in semitones, scale signed gains, bandwidths and dynamic excursions independently. Drag one point for Hz and gain, shoulders for Q |
 | Delaylab | Time, Feedback, Tone, Duck | **One answer** · dotted eighth, 24%, 5 kHz, 20% duck, 14% Mix. Time scales the pattern. Move a tap in time and level, pan and pitch below |
 | Verblab | Decay, Size, Pre-delay, Tone | **Small room** · 0.55 s, 35%, 12 ms, 7 kHz, 12% Mix. Set the shared tail, geometry, wait and damping. Drag separate high and low decay ends |
 | Modlab | Rate, Depth, Width, Phase | **Side chorus** · 0.35 Hz, 30% of 5 ms, 65% spread, 180° stereo offset, 25% Mix. Set the common cycle and reach. Drag a copy or a notch to set local travel |
