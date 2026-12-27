@@ -13,7 +13,7 @@
 
 let data = {
   name: "VOM HIMMEL HOCH", bpm: 72, key: 2, scale: "MAJOR",
-  prog: {text: "D A7 B C# D G C# D Gmaj7 A Dmaj7 B7 Em B Bm G C#7 A A7 Bm Amaj7 D C#7 F#m", bars: 1},
+  prog: {text: "D A7 B C# D G C# D Gmaj7 A Dmaj7 B7 Em B Bm G C#7 A A7 Bm A D C#7 F#m", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
   id: "score-vom-himmel-hoch", meter: {"num": 4, den: 4},
   play: {
@@ -42,7 +42,7 @@ data.progs = [
       {root: "B", q: "MIN", inv: 0, beats: 1}, {root: "G", q: "MAJ", inv: 0, beats: 1},
       {root: "C#", q: "7", inv: 2, beats: 1}, {root: "A", q: "MAJ", inv: 0, beats: 1},
       {root: "A", q: "7", inv: 0, beats: 1}, {root: "B", q: "MIN", inv: 0, beats: 1},
-      {root: "A", q: "MAJ7", inv: 2, beats: 2}, {root: "D", q: "MAJ", inv: 1, beats: 1},
+      {root: "A", q: "MAJ", inv: 2, beats: 2}, {root: "D", q: "MAJ", inv: 1, beats: 1},
       {root: "C#", q: "7", inv: 1, beats: 2}, {root: "F#", q: "MIN", inv: 0, beats: 1},
     ],
   },
@@ -71,16 +71,24 @@ data.sections = [
 let soprano = {name: "SOPRANO", mode: "POLY", color: "ORANGE", level: 70, pan: -14, sends: [28], follow: "OFF"}
 soprano.patterns = [
   {name: "1-7", "len": 112, notes: [
-    [0, "D5", 4, 78], [4, "C#5", 4, 78], [8, "B4", 4, 86], [12, "C#5", 4, 94],
-    [16, "A4", 4, 92], [20, "B4", 4, 90], [24, "C#5", 4, 88], [28, "D5", 4, 86],
-    [32, "D5", 4, 84], [36, "D5", 4, 82], [44, "A4", 4, 78],
-    [48, "F#4", 4, 78], [52, "A4", 4, 78], [56, "G4", 4, 94], [60, "F#4", 4, 78],
-    [64, "F#4", 4, 78], [68, "B4", 4, 78], [72, "B4", 4, 80], [76, "A4", 4, 82],
-    [80, "C#5", 4, 84], [84, "D5", 4, 86], [88, "B4", 4, 88],
-    [96, "D5", 4, 92], [100, "C#5", 4, 92], [104, "B4", 4, 92],
+    [0, "D5", 4, 78, {w: "Vom"}], [4, "C#5", 4, 78, {w: "Him-"}], [8, "B4", 4, 86, {w: "mel"}],
+    [12, "C#5", 4, 94, {w: "hoch,"}],
+    [16, "A4", 4, 92, {w: "da"}], [20, "B4", 4, 90, {w: "komm"}], [24, "C#5", 4, 88, {w: "ich"}],
+    [28, "D5", 4, 86, {w: "her,"}],
+    [32, "D5", 4, 84, {w: "ich"}], [36, "D5", 4, 82, {w: "bring"}], [40, "A4", 4, 80, {w: "euch"}],
+    [44, "A4", 4, 78, {w: "gu-"}],
+    [48, "F#4", 4, 78, {w: "te"}], [52, "A4", 4, 78, {w: "neu-"}], [56, "G4", 4, 94, {w: "e"}],
+    [60, "F#4", 4, 78, {w: "Mär;"}],
+    [64, "F#4", 4, 78, {w: "der"}], [68, "B4", 4, 78, {w: "gu-"}], [72, "B4", 4, 80, {w: "ten"}],
+    [76, "A4", 4, 82, {w: "Mär"}],
+    [80, "C#5", 4, 84, {w: "bring"}], [84, "D5", 4, 86, {w: "ich"}], [88, "B4", 4, 88, {w: "so"}],
+    [92, "A4", 4, 90, {w: "viel,"}],
+    [96, "D5", 4, 92, {w: "da-"}], [100, "C#5", 4, 92, {w: "von"}], [104, "B4", 4, 92, {w: "ich"}],
+    [108, "A4", 4, 92, {w: "singn"}],
   ]},
   {name: "8", "len": 32, notes: [
-    [0, "B4", 4, 92], [4, "G4", 2, 79], [6, "F#4", 2, 73], [8, "E4", 4, 67], [12, "D4", 4, 54],
+    [0, "B4", 4, 92, {w: "und"}], [4, "G4", 2, 79, {w: "sa-"}], [6, "F#4", 2, 73], [8, "E4", 4, 67, {w: "gen"}],
+    [12, "D4", 4, 54, {w: "will."}],
   ]},
 ]
 

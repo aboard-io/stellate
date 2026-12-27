@@ -29,13 +29,16 @@
 //   score     LilyPond only: which \score of the file, from 0. Without it, the first that is meant to be played
 //   with      LilyPond only: the files beside it that it includes and that have notes
 //   beginner  the folder for beginners it is in, not its composer's: Folk songs, Nursery rhymes, Christmas carols or Easy pieces
+//   words     LilyPond only: { voice, text, beams, timed, once }: which voice sings, the names of its words in the file ("A+B" one
+//             after the other, a list for a second time round), whether a beam joins notes on a syllable, whether the words have
+//             lengths of their own, and whether a repeat has none. The words of a song in the folder for beginners are written under its notes
 //   set, no   the set of pieces it is one of (its folder in the library) and its place there; ui/kit/shelf.js has the sets
 // The files are data from elsewhere: they are parsed here and never run.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { parse, whole } from './lily_dynamics.mjs';
-import { notesOf, scoresOf } from './lily_notes.mjs';
+import { notesOf, scoresOf, wordsOf } from './lily_notes.mjs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -150,7 +153,8 @@ function lilyText(file, e) {
 }
 /** a LilyPond score, its repeats and its ornaments played; trills of before 1800 begin on the note above */
 export function readLily(text, e) {
-  const from = e.score == null ? scoresOf(text)[0] : parse(text).scores[e.score], sc = notesOf(from, { unfold: !e.norepeat, quarter: e.bpm ? 60 / e.bpm : undefined, above: +e.year < 1800, plain: e.plain });
+  const from = e.score == null ? scoresOf(text)[0] : parse(text).scores[e.score], sc = notesOf(from, { unfold: !e.norepeat, quarter: e.bpm ? 60 / e.bpm : undefined, above: +e.year < 1800, plain: e.plain, ...(e.words ? { words: e.words, syllables: [].concat(e.words.text).map(l => l.split('+').flatMap(n => wordsOf(text, n, e.words.timed))) } : {}) });
+  if (sc.said) { const { slots, words, lost } = sc.said; if (lost || (!e.words.timed && words.some(n => n !== slots))) console.log(e.id + ': ' + slots + ' notes for words, ' + words + ' syllables' + (lost ? ', ' + lost + ' lost' : '')); }
   if (!sc.meters.length) sc.meters.push({ t: 0, num: 4, den: 4 }); // (as LilyPond has it where the file says none)
   return { ...sc, end: Math.max(...sc.parts.flatMap(p => p.notes.map(x => x.t + x.d))), pickup: undefined, order: undefined };
 }
@@ -232,8 +236,9 @@ const r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000
 
 /** one of the two lines that are written on one staff, each for singers of its own: where only one note sounds, both sing it */
 const lineOf = (notes, line) => notes.filter(x => {
-  const beside = notes.filter(y => y !== x && Math.min(x.t + x.d, y.t + y.d) - Math.max(x.t, y.t) > 0.1);
-  return !beside.length || (line === 'top') === beside.every(y => y.n < x.n);
+  const beside = notes.filter(y => y !== x && !y.grace && Math.min(x.t + x.d, y.t + y.d) - Math.max(x.t, y.t) > 0.1);
+  // two voices on one key: a note of each line, or of the upper one where it strikes the key that the lower one holds
+  return !beside.length || (line === 'top' ? beside.every(y => y.n <= x.n) : beside.some(y => y.n > x.n || (y.n === x.n && y.t > x.t - 0.004)));
 });
 
 /** the entry's tracks: which source notes each plays. A note doubled in one track (two voices on one key) is one note */
@@ -244,12 +249,13 @@ function trackNotes(sc, e) {
       const m = /^([^<>=]+)(<|>=)?(\d+)?$/.exec(f), src = sc.parts.find(q => q.id === m[1]); if (!src) throw new Error(e.id + ': no part ' + f);
       used.add(m[1]); return m[2] ? src.notes.filter(x => m[2] === '<' ? x.n < +m[3] : x.n >= +m[3]) : src.notes;
     }).map(x => ({ ...x, n: p.pitch ?? x.n + (p.shift || 0) })).sort((a, b) => a.t - b.t || a.n - b.n || b.d - a.d);
-    const out = [], last = new Map();
-    for (const x of p.line ? lineOf(notes, p.line) : notes) {
+    const out = [], last = new Map(), line = p.line ? lineOf(notes, p.line) : notes;
+    if (p.line === 'top') for (const x of notes) if (x.w && !line.includes(x)) { const over = line.find(y => Math.abs(y.t - x.t) < 0.004); if (over) over.w ||= x.w; } // (sung by a voice that is under another here)
+    for (const x of line) {
       const h = last.get(x.n);
-      if (h && Math.abs(h.t - x.t) < 0.004) { h.d = Math.max(h.d, x.d); h.v = Math.max(h.v, x.v); ++doubled; continue; }
+      if (h && Math.abs(h.t - x.t) < 0.004) { h.d = Math.max(h.d, x.d); h.v = Math.max(h.v, x.v); if (x.w) h.w = x.w; if (x.fi && !h.fi) h.fi = x.fi; ++doubled; continue; }
       if (h && h.t + h.d > x.t) h.d = x.t - h.t; // struck again while it sounds: the first one ends there
-      const y = { ...x }; out.push(y); last.set(x.n, y);
+      const y = { ...x }; if (p.line === 'under') delete y.w; out.push(y); last.set(x.n, y);
     }
     return out;
   });
@@ -306,7 +312,7 @@ export function toSong(e, source, patches) {
   const jumps = new Set(); sc.bars.forEach((b, i) => { if (i && +b.label !== +sc.bars[i - 1].label + 1) jumps.add(i); });
   const at = cuts(sc.bars, pad, total, jumps), { key, scale } = keyOf(e.key);
   const label = (a, b) => { const inside = sc.bars.filter(q => pad + (q.t + q.len) * STEP > a + 0.01 && pad + q.t * STEP < b - 0.01); const x = inside[0], y = inside[inside.length - 1]; return x ? (x === y ? x.label : x.label + '-' + y.label) : 'END'; };
-  const src = list.map(notes => notes.map(x => ({ at: x.t * STEP + pad, n: x.n, l: x.d * STEP })));
+  const src = list.map(notes => notes.map(x => ({ at: x.t * STEP + pad, n: x.n, l: x.d * STEP, ...(x.fi ? { fi: x.fi } : {}), ...(x.w && e.beginner ? { w: x.w } : {}) })));
   const tracks = e.parts.map((p, i) => {
     return { name: p.name.slice(0, 24), mode: 'POLY', color: COLOR[i % 8], follow: 'OFF', ...trackOf(patches, p), patterns: [] };
   });
@@ -316,7 +322,7 @@ export function toSong(e, source, patches) {
   for (let w = 0; w + 1 < at.length; ++w) {
     const a = at[w], b = at[w + 1], name = label(a, b);
     const pats = src.map((notes, i) => {
-      const mine = []; notes.forEach((x, k) => { const q = r2(x.at); if (q < a || q >= b) return; const s = Math.min(b - a - 1, Math.max(0, Math.ceil(q - a - 0.5))), o = r2((q - a - s) * 100), l = Math.max(0.01, r3(x.l)); mine.push({ s, n: x.n, l, v: vel[i][k], ...(o ? { o } : {}), ...(joins[i][k] ? { j: joins[i][k] } : {}), ...(x.fi ? { fi: x.fi } : {}) }); });
+      const mine = []; notes.forEach((x, k) => { const q = r2(x.at); if (q < a || q >= b) return; const s = Math.min(b - a - 1, Math.max(0, Math.ceil(q - a - 0.5))), o = r2((q - a - s) * 100), l = Math.max(0.01, r3(x.l)); mine.push({ s, n: x.n, l, v: vel[i][k], ...(o ? { o } : {}), ...(joins[i][k] ? { j: joins[i][k] } : {}), ...(x.fi ? { fi: x.fi } : {}), ...(x.w ? { w: x.w } : {}) }); });
       if (!mine.length) return -1;
       const id = JSON.stringify([b - a, mine]), had = tracks[i].patterns.findIndex(p => p.id === id); if (had >= 0) return had;
       tracks[i].patterns.push({ id, name, len: b - a, notes: mine }); return tracks[i].patterns.length - 1;

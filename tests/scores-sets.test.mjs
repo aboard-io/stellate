@@ -88,3 +88,11 @@ test('LilyPond is read: octaves, ties, repeats, triplets, grace notes and orname
   assert.deepEqual(line("\\key g \\major e'2\\prall", { quarter: 1 }).map(x => x[2]), [64, 66, 64]);
   assert.deepEqual(read("\\time 3/4 c'2. | d'2 | e'4").off, [5]);
 });
+
+test('fingers and words that are printed are on their notes', () => {
+  const said = id => fs.readFileSync(new URL('../ui/spl/scores/' + id + '.spl', import.meta.url), 'utf8');
+  for (const id of ['chopin-nocturne-op9-3', 'twinkle-twinkle', 'czerny-op821-07', 'burgmuller-op100-03', 'clementi-op42-01', 'kuhlau-op20-1-allegro']) assert.match(said(id), /fi: [1-5]/, id);
+  assert.match(said('twinkle-twinkle'), /fi: 1, w: "Twin/); // both from one page
+  const words = [...said('in-der-ferne').matchAll(/\bw: "([^"]*)"/g)].map(x => x[1]).join(' ').replace(/- /g, '');
+  assert.equal(words, 'Nun leb wohl, du kleine Gasse, nun ade du stilles Dach! Vater, Mutter sahn mir traurig, und die Liebste sah mir nach, und die Liebste sah mir nach.');
+});

@@ -13,10 +13,20 @@ const GRACE = 9 / 40; // (how long LilyPond plays a grace note, of what is writt
  *  (`order` says how to play them where they are not). plain: no ornament, dot or rolled chord played, as in the MIDI file LilyPond
  *  makes. quarter: a quarter note's seconds, and above: trills begin on the note over them (S88ScoreMarks.ornament) */
 export function notesOf(score, o = {}) {
+  if (o.words && !o.said) { // the notes of that voice as they are written, each with its syllable, whichever time round it is
+    const { voice, beams, timed } = o.words, said = new Map(), lines = o.syllables, slots = []; let slur = 0, beam = 0;
+    notesOf(score, { plain: true, said, heard: (m, t, c) => { if (timed ? c.staff.made !== 1 && c.staff !== c.top : c.voice !== voice) return; if (timed) { slots.push({ m, t }); return; }
+      const held = slur || (beams && beam) || c.tied, j = m.joins || ''; if (/\(/.test(j)) slur = 1; if (/\)/.test(j)) slur = 0; if (/\[/.test(j)) beam = 1; if (/\]/.test(j)) beam = 0;
+      if (!held && !slots.some(x => Math.abs(x.t - t) < 1e-6)) slots.push({ m, t }); } });
+    o = { ...o, said, count: { slots: slots.length, words: lines.map(l => l.length) } };
+    lines.forEach((list, k) => (timed ? list.forEach(x => { const s = slots.find(q => Math.abs(q.t - x.t) < 1e-6); if (s && x.w) put(s, x.w, k); else if (x.w) o.count.lost = (o.count.lost || 0) + 1; }) : slots.forEach((s, i) => { if (list[i]) put(s, list[i], k); })));
+    function put(s, w, k) { const l = said.get(s.m) || []; l[k] = w; said.set(s.m, l); }
+  }
+  const sung = new Map(), top = new Map();
   const unfold = !!o.unfold, keys = [];
   const staves = new Map(), meters = [], tempos = [], turns = []; const bars = []; let key = '', pickup = 0, count = 0, chord = null, ornaments = 0, down = 0;
   const staff = (name, made) => { const id = name || '#' + ++count; if (!staves.has(id)) staves.set(id, { name, notes: [], open: new Map(), made: Infinity }); const s = staves.get(id); if (made && s.made === Infinity) s.made = ++count; return s; };
-  const first = staff('', false);
+  const first = staff('', false), firstMade = () => [...staves.values()].sort((a, b) => a.made - b.made)[0];
   const put = (s, t, d, n, tie, more) => {
     const was = s.open.get(n); s.open.delete(n);
     let x = was && Math.abs(was.t + was.d - t) < 1e-6 ? was : null;
@@ -26,21 +36,22 @@ export function notesOf(score, o = {}) {
   const grace = (m, t, by, c) => { // its notes, one after another, end where the note they are for begins
     const list = []; let at = 0;
     const walk = m => { if (!m) return; if (m.k === 'note') { if (!m.silent) list.push({ at, d: m.d * GRACE, ns: (m.q || []).map(q => midi(q) + down) }); if (m.q) chord = m.q; } if (m.k === 'note' || m.k === 'rest') at += m.d * GRACE; (m.list || []).forEach(walk); walk(m.m); };
-    walk(m); const from = Math.max(0, t - at * by); for (const x of list) for (const n of x.ns) c.staff.notes.push({ t: from + x.at * by, d: x.d * by, n, v: 76 });
+    walk(m); const from = Math.max(0, t - at * by); for (const x of list) for (const n of x.ns) c.staff.notes.push({ t: from + x.at * by, d: x.d * by, n, v: 76, grace: true });
   };
   const walk = (m, t, by, c) => {
     if (!m) return t;
     switch (m.k) {
-      case 'note': { if (m.silent) return t + m.d * by; const qs = m.again ? chord || [] : m.q || []; if (qs.length) chord = qs; if (m.orn) ++ornaments; const how = m.how || [], roll = how.includes('arpeggio') && qs.length > 1, up = qs.map(midi).sort((a, b) => a - b);
+      case 'note': { if (m.silent) return t + m.d * by; const qs = m.again ? chord || [] : m.q || []; if (qs.length) chord = qs; if (o.heard && qs.length) { const tied = top.get(c.voice); o.heard(m, t, { ...c, tied: tied && Math.abs(tied - t) < 1e-6, top: firstMade() }); top.set(c.voice, m.tie ? t + m.d * by : 0); }
+        const l = o.words && qs.length && o.said.get(m), turn = l ? sung.get(m) || 0 : 0, w = l ? l[o.words.once ? turn : Math.min(turn, l.length - 1)] : ''; if (l) sung.set(m, turn + 1); if (m.orn) ++ornaments; const how = m.how || [], roll = how.includes('arpeggio') && qs.length > 1, up = qs.map(midi).sort((a, b) => a - b);
         for (const q of qs) { const n = midi(q) + down, fi = q.fi || (qs.length === 1 && m.fi) || 0;
-          put(c.staff, t, m.d * by, n, m.tie || q.tie, { ...(fi ? { fi } : {}), ...(m.orn ? { orn: m.orn } : {}), ...(roll ? { roll: up.indexOf(midi(q)) / up.length } : {}), ...(how.includes('staccatissimo') ? { wedge: true } : how.includes('staccato') ? { dot: true, ten: how.includes('tenuto') } : {}) }); }
+          put(c.staff, t, m.d * by, n, m.tie || q.tie, { ...(w && q === qs.at(-1) ? { w } : {}), ...(fi ? { fi } : {}), ...(m.orn ? { orn: m.orn } : {}), ...(roll ? { roll: up.indexOf(midi(q)) / up.length } : {}), ...(how.includes('staccatissimo') ? { wedge: true } : how.includes('staccato') ? { dot: true, ten: how.includes('tenuto') } : {}) }); }
         return t + m.d * by; }
       case 'rest': return t + m.d * by;
       case 'seq': for (const x of m.list) t = walk(x, t, by, c); return t;
       case 'par': { let e = t; for (const x of m.list) e = Math.max(e, walk(x, t, by, { ...c })); return e; }
       case 'scale': if (m.by) return walk(m.m, t, by * m.by, c); grace(m.m, t, by, c); return t;
       case 'unfold': return walk(m.m, t, by, { ...c, un: true });
-      case 'ctx': return walk(m.m, t, by, /Staff$/.test(m.type) && !/Piano|Grand|Choir|Group/.test(m.type) ? { ...c, staff: staff(m.name.replace(/["#]/g, ''), true) } : { ...c });
+      case 'ctx': return walk(m.m, t, by, /Staff$/.test(m.type) && !/Piano|Grand|Choir|Group/.test(m.type) ? { ...c, staff: staff(m.name.replace(/["#]/g, ''), true) } : /Voice$/.test(m.type) ? { ...c, voice: m.name.replace(/["#]/g, '') } : { ...c });
       case 'change': c.staff = staff(m.to, false); return t;
       case 'time': if (!meters.some(x => Math.abs(x.t - t) < 1e-6)) meters.push({ t, num: m.num, den: m.den }); return t;
       case 'tempo': if (!tempos.some(x => Math.abs(x.t - t) < 1e-6)) tempos.push({ t, bpm: m.bpm }); return t;
@@ -68,7 +79,7 @@ export function notesOf(score, o = {}) {
     if (!orn) return [x];
     const sign = /^(mordent|turn|prall)$/.test(orn) ? orn : orn === 'reverseturn' ? 'back turn' : 'trill';
     return Marks.ornament({ ...x, at: x.t, orn: sign }, { quarter: o.quarter || 0.6, above: o.above, fifths: (keys.filter(k => k.t <= x.t + 1e-6).pop() || { f: 0 }).f })
-      .map(y => ({ t: y.at, d: y.d, n: y.n, v: y.soft ? 76 : 80, ...(x.fi && !y.under ? { fi: x.fi } : {}) }));
+      .map(y => ({ t: y.at, d: y.d, n: y.n, v: y.soft ? 76 : 80, ...(x.fi && !y.under ? { fi: x.fi } : {}) })).map((y, i) => (x.w && !i ? { ...y, w: x.w } : y));
   });
   const parts = [...staves.values()].filter(s => s.notes.length).sort((a, b) => a.made - b.made).map((s, i) => ({ id: String(i), name: s.name, notes: s.notes.sort((a, b) => a.t - b.t || a.n - b.n) }));
   const r = x => Math.round(x * 1e4) / 1e4; let order = null;
@@ -82,7 +93,20 @@ export function notesOf(score, o = {}) {
     const joined = []; for (const [a, b] of order) { const l = joined.at(-1); if (l && Math.abs(l[1] - a) < 1e-6) l[1] = b; else joined.push([a, b]); }
     order = joined.map(([a, b]) => r(a) + '-' + r(b)).join();
   }
-  return { parts, tempos, meters, key, pickup, order, end, ornaments, off, lines: bars.length };
+  return { parts, tempos, meters, key, pickup, order, end, ornaments, off, lines: bars.length, ...(o.count ? { said: o.count } : {}) };
+}
+/** the syllables of one line of words in the file, as notesOf takes them: "glo-" goes on, '' is a note with none. timed: they have
+ *  lengths of their own, and come as { w, t } @param {string} src @param {string} name @param {boolean} [timed] */
+export function wordsOf(src, name, timed) {
+  const at = new RegExp('^' + name + '\\s*=[^{]*', 'm').exec(src); if (!at) throw new Error('no words called ' + name);
+  let i = at.index + at[0].length, d = 0, j = i; do { if (src[j] === '{') ++d; if (src[j] === '}') --d; ++j; } while (d && j < src.length);
+  const list = src.slice(i + 1, j - 1).replace(/%.*/g, ' ').replace(/\\set\s+\w+\s*=\s*("[^"]*"|\S+)/g, ' ').replace(/\\\w+/g, ' ').match(/"[^"]*"|\S+/g) || [], out = []; let t = 0, long = 1;
+  for (const x of list) {
+    if (x === '--') { if (out.length) { const l = out.at(-1); if (timed) l.w += '-'; else out[out.length - 1] += '-'; } continue; } if (x === '__') continue;
+    let w = x.replace(/^"|"$/g, '');
+    if (timed) { const m = /^(.*?)(\d+)(\.*)$/.exec(w); if (m) { w = m[1]; long = 4 / +m[2] * (2 - 0.5 ** m[3].length); } out.push({ w: w.replace(/^_+/, ''), t }); t += long; } else out.push(w === '_' ? '' : w.replace(/^_/, '').replace(/_/g, ' '));
+  }
+  return out;
 }
 /** the scores of a file that are played @returns {any[]} */
 export const scoresOf = text => { const { scores } = parse(text), played = scores.filter(s => s.midi); return played.length ? played : scores; };

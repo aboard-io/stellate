@@ -68,7 +68,7 @@ export function parse(src) {
   const hangs = n => { for (;;) { const x = text();
     if (x === '-' || x === '^' || x === '_') { ++i; const y = text(); if (y === '~') { n.tie = true; ++i; } else if (/^[1-5]$/.test(y)) { n.fi ||= +y; ++i; } else if (y === '\\markup') { ++i; const w = worded(markup()); if (w) n.marks.push(w); } else if (y[0] === '"') { ++i; const w = worded(y); if (w) n.marks.push(w); } else if (y === '\\tweak') { i += 1; while (T[i] && !is('#')) ++i; ++i; } else if (y[0] === '\\') continue; else { if (y === '>') n.accent = true; if (y === '^') n.accent = true; if (y === '.' || y === '!' || y === '-') n.how = [...(n.how || []), { '.': 'staccato', '!': 'staccatissimo', '-': 'tenuto' }[y]]; ++i; } continue; }
     if (x === '~') { n.tie = true; ++i; continue; }
-    if (x === '(' || x === ')' || x === '[' || x === ']' || x === '\\(' || x === '\\)' || /^[!?:',]+$/.test(x)) { if (/^:/.test(x)) { ++i; if (/^\d+$/.test(text())) ++i; } else ++i; continue; }
+    if (x === '(' || x === ')' || x === '[' || x === ']' || x === '\\(' || x === '\\)' || /^[!?:',]+$/.test(x)) { if (/^:/.test(x)) { ++i; if (/^\d+$/.test(text())) ++i; } else { if (/^[()[\]]$/.test(x)) n.joins = (n.joins || '') + x; ++i; } continue; }
     if (x === '\\<' || x === '\\cresc' || x === '\\cr') { n.marks.push('<'); ++i; continue; } if (x === '\\>' || x === '\\decresc' || x === '\\dim' || x === '\\decr') { n.marks.push('>'); ++i; continue; }
     if (x === '\\!' || x === '\\endcr' || x === '\\enddecr' || x === '\\endcresc' || x === '\\enddim' || x === '\\enddecresc') { n.marks.push('!'); ++i; continue; }
     if (x[0] === '\\' && MARKS.has(x.slice(1))) { n.marks.push(x.slice(1)); ++i; continue; }
