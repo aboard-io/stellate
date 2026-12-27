@@ -1154,8 +1154,8 @@ rooms model-d sub	17a30f5cd0dbf64e
 rooms model-d space	1c4a88e556e74e02
 rooms model-d zap	195030f220c3d823
 rooms stages duo	9d011c3169f0d3b7
-rooms stages quartet	4296743ffbfe1b3d
-rooms stages orchestra	5f0f3a26f7a20f80
-rooms stages church	3a4283e50b0a083f
+rooms stages quartet	be2cc362a22381bf
+rooms stages orchestra	3dfbd319719d5478
+rooms stages church	0827270ddfaa2ae3
 rooms stages around	99bbba563dec9798
 rooms stages line	87dbf74d5a2ff689

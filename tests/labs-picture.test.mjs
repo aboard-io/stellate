@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 import offline from '../tools/spl-engine.js';
 import {song} from '../tools/turns.mjs';
 const require=createRequire(import.meta.url);
-process.env.S88_ENGINE_DIR='build/mine';
+process.env.S88_ENGINE_DIR ||= 'ui';
 const H=require('./headless.js').boot();
 await H.ready;
 for (const f of ['fx-shapes','fx-furnace','fx-face','fx-labs','fx-measure']) require('../ui/kit/'+f+'.js');

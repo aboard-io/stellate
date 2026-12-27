@@ -19,12 +19,12 @@ let processor;
 globalThis.registerProcessor = (name,ctor) => processor = ctor;
 for (const url of ['faults.js', ...files]) {
   const file = url.split('?')[0];
-  const path = (file === 's88engine.js' ? 'build/mine/' : 'ui/') + file;
+  const path = 'ui/' + file;
   console.log('module',path);
   await import('data:text/javascript;base64,' + Buffer.from(read(path)).toString('base64'));
 }
 assert.ok(processor);
-const program=await WebAssembly.compile(readFileSync('build/mine/s88engine.wasm'));
+const program=await WebAssembly.compile(readFileSync('ui/s88engine.wasm'));
 // No process in AudioWorkletGlobalScope. Otherwise the generated loader
 // branches into its CommonJS file reader even with a precompiled program.
 const saved=globalThis.process;

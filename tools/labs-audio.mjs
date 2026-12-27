@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {song} from './turns.mjs';
 import offline from './spl-engine.js';
 const require=createRequire(import.meta.url);
-process.env.S88_ENGINE_DIR ||= 'build/mine';
+process.env.S88_ENGINE_DIR ||= 'ui';
 const H=require('../tests/headless.js').boot();
 await H.ready;
 require('../ui/os/app/reference-math.js');
