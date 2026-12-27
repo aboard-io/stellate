@@ -29,7 +29,7 @@ async function band(b) {
 
 /** one job, once */
 async function play(job, phone) {
-  const p = await page({ phone, song: band }), first = JSON.parse(JSON.stringify(p.S())), hand = p.C.hand, A = window.S88App;
+  const p = await page({ phone, song: job.song || band }), first = JSON.parse(JSON.stringify(p.S())), hand = p.C.hand, A = window.S88App;
   const cost = { motions: 0, travel: 0, scrolls: 0, views: 0, menus: 0, letters: 0, refused: 0, nothing: 0, 'no way': 0, offered: 0 }, stuck = [];
   // (a view that opens and a menu are seen as they come)
   let view = p.view(), shown = null;

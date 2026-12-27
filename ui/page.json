@@ -27,7 +27,6 @@
   "kit/synth-icons.js",
   "kit/drum-icons.js",
   "export-core.js",
-  "song-automation.js",
   "export-page.js",
   "genre-qualities.js",
   "daw-moves.js",

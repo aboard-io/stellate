@@ -779,7 +779,7 @@ The library has FILMS and PHOTOS. The code is `ui/os/app/art.js`.
 
 | Command | What it does |
 |---|---|
-| `vid.photoCat`, `vid.photoPick` | the drawer, the photo |
+| `vid.photoPick` | the photo |
 | `vid.photoPut` | the photo in the slot with its card. One undo step |
 | `vid.photoPaint` | the photo held in PAINT, to change and KEEP |
 

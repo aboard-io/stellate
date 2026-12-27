@@ -5057,6 +5057,20 @@
       "film",
       "value"
     ],
+    "film.look": [
+      "look",
+      "seed",
+      "value"
+    ],
+    "film.shape": [
+      "shape",
+      "value"
+    ],
+    "film.words": [
+      "title",
+      "end",
+      "value"
+    ],
     "filter.lay": [
       "i",
       "value"
@@ -8419,6 +8433,7 @@
     "section.bars": [
       "bars",
       "k",
+      "whole",
       "value"
     ],
     "section.copy": [
@@ -9947,10 +9962,6 @@
       "slot",
       "value"
     ],
-    "vid.clipFill": [
-      "slot",
-      "value"
-    ],
     "vid.clipImport": [
       "slot",
       "value"
@@ -10068,9 +10079,6 @@
       "value"
     ],
     "vid.mangle": [],
-    "vid.photoCat": [
-      "value"
-    ],
     "vid.photoPaint": [
       "value"
     ],
@@ -10131,14 +10139,6 @@
       "ch",
       "value"
     ],
-    "vid.social": [
-      "format",
-      "value"
-    ],
-    "vid.source": [
-      "ch",
-      "value"
-    ],
     "vid.text": [
       "ch",
       "value"
@@ -10161,10 +10161,6 @@
       "value"
     ],
     "vid.wide": [
-      "value"
-    ],
-    "vid.wipeSheet": [
-      "k",
       "value"
     ],
     "vid.wipeTry": [

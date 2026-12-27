@@ -293,12 +293,18 @@ const partNames = k => {
   const name = v => { closeMenu(); act('scene.rename', { i, value: s.scenes.some((q, n) => n !== i && nice(q.name) === v) ? window.S88Names.copyName(s, v) : v }); };
   return h('div', { class: 'chips partnames' }, PARTS.map(v => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-pressed': String(now === v), onclick: () => { if (now !== v) name(v); else closeMenu(); } }, v)));
 };
+/** how long a part is. One that is several scenes (Build 1/1, Build 1/2) is made longer as a whole, its lines and pictures with it */
+const lengthOf = k => {
+  const s = S(), [a, b] = E.runOf(s, k), whole = b > a, bars = s.sections.slice(a, b + 1).reduce((n, x) => n + x.bars, 0);
+  const can = whole ? [bars / 2, bars, bars * 1.5, bars * 2].filter(n => n % 1 === 0 && n > b - a) : [1, 2, 4, 8, 16];
+  return h('div', { style: { padding: '2px 8px 8px' } }, choice(msg('daw-length'), can.map(n => [n, msg('count-bars', { count: n })]), bars, n => { closeMenu(); act('section.bars', { k, bars: n, ...(whole && { whole }) }); }));
+};
 const secMenu = (el, k) => {
   const s = S(), x = s.sections[k], uses = s.sections.filter(y => y.scene === x.scene).length;
   const move = by => () => { U.k = k + by; act('section.move', { k, to: k + by }); };
   menu(el, [
     { head: uses > 1 ? msg('daw-part-played', { part: secName(k), count: uses }) : secName(k) },
-    h('div', { style: { padding: '2px 8px 8px' } }, choice(msg('daw-length'), [1, 2, 4, 8, 16].map(n => [n, msg('count-bars', { count: n })]), x.bars, n => { closeMenu(); act('section.bars', { k, bars: n }); })),
+    lengthOf(k),
     partNames(k),
     { label: msg('daw-rename'), go: () => ask(el, msg('daw-name'), secName(k), v => edit([O.set(['scenes', E.sceneIndex(s, x.scene), 'name'], v)], 'RENAME PART')) },
     { label: msg('daw-copy-to-vary'), off: !E.sceneRoom(s), go: () => { if (act('section.copy', { k })) { U.k = k + 1; paint(); } } },

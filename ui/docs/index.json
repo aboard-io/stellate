@@ -1968,6 +1968,10 @@
     "text": "The editor Video"
    },
    {
+    "id": "changing-the-whole-video",
+    "text": "Changing the whole video"
+   },
+   {
     "id": "adding-a-scene",
     "text": "Adding a scene"
    },
@@ -21026,7 +21030,7 @@
   "group": "Commands",
   "number": "7.140",
   "path": "ref/cmd-video",
-  "cells": 146,
+  "cells": 145,
   "heads": [
    {
     "id": "film-add",
@@ -21065,12 +21069,12 @@
     "text": "film.load"
    },
    {
-    "id": "film-move",
-    "text": "film.move"
+    "id": "film-look",
+    "text": "film.look"
    },
    {
-    "id": "film-own",
-    "text": "film.own"
+    "id": "film-move",
+    "text": "film.move"
    },
    {
     "id": "film-place",
@@ -21089,6 +21093,10 @@
     "text": "film.remove"
    },
    {
+    "id": "film-reset",
+    "text": "film.reset"
+   },
+   {
     "id": "film-ripple",
     "text": "film.ripple"
    },
@@ -21097,12 +21105,20 @@
     "text": "film.set"
    },
    {
+    "id": "film-shape",
+    "text": "film.shape"
+   },
+   {
     "id": "film-source",
     "text": "film.source"
    },
    {
     "id": "film-split",
     "text": "film.split"
+   },
+   {
+    "id": "film-spread",
+    "text": "film.spread"
    },
    {
     "id": "film-thingdup",
@@ -21131,6 +21147,10 @@
    {
     "id": "film-trim",
     "text": "film.trim"
+   },
+   {
+    "id": "film-words",
+    "text": "film.words"
    },
    {
     "id": "vid-a",
@@ -21247,10 +21267,6 @@
    {
     "id": "vid-clipdel",
     "text": "vid.clipDel"
-   },
-   {
-    "id": "vid-clipfill",
-    "text": "vid.clipFill"
    },
    {
     "id": "vid-clipimport",
@@ -21501,10 +21517,6 @@
     "text": "vid.mute"
    },
    {
-    "id": "vid-photocat",
-    "text": "vid.photoCat"
-   },
-   {
     "id": "vid-photopaint",
     "text": "vid.photoPaint"
    },
@@ -21589,16 +21601,8 @@
     "text": "vid.sel"
    },
    {
-    "id": "vid-social",
-    "text": "vid.social"
-   },
-   {
     "id": "vid-solo",
     "text": "vid.solo"
-   },
-   {
-    "id": "vid-source",
-    "text": "vid.source"
    },
    {
     "id": "vid-speed",
@@ -21627,10 +21631,6 @@
    {
     "id": "vid-wide",
     "text": "vid.wide"
-   },
-   {
-    "id": "vid-wipesheet",
-    "text": "vid.wipeSheet"
    },
    {
     "id": "vid-wipetry",

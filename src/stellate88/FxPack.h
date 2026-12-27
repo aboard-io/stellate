@@ -64,6 +64,7 @@ struct FxCtx {
     bool held = false;                      // any held track voice, excluding stolen voices
     uint32_t down[4] = {};                  // each key that is down, a bit each (the pedal's are not: their own is up)
     float pedal = 0, soft = 0;              // how far the sustain pedal and the soft one are down, 0..1
+    bool sostenuto = false;                 // and whether the one between them is
     float velocity = 0;                     // newest note's strike velocity, retained through release
     int note = -1;                          // the track's newest note (-1: none; a send has none)
     float bend = 0;                         // how many semitones it is bent from there (a rack's cords: UnitDrone.cpp)

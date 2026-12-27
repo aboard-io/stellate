@@ -325,6 +325,8 @@
           },
         })
       );
+    /** this colour and these effects on every picture of its layer, through the film */
+    const everyScene = o => button(msg('video-room-every-scene'), 'everyScene', () => { on('film.spread', {}); paint(); }, { off: !(o.grade || (o.fx || []).length) });
     const none = text => h('p', { class: 'v-none' }, text);
 
     // ===================================================================== what is done to it
@@ -558,12 +560,11 @@
     const fill = () => {
       const q = st.find.trim().toLowerCase(),
         everything = yours.concat(shelf);
-      const l = everything
-        .filter(t =>
-          q
-            ? [t.label, t.group, shelfName(t.group), ...(t.words || [])].join(' ').toLowerCase().includes(q)
-            : t.group === st.shelf
-        )
+      // (by everyday words too, as the drawer finds them: "city at night")
+      const named = t => ({ ...t, of: t, words: [...(t.words || []), shelfName(t.group)] });
+      const l = (q
+        ? A.filmStock.find(q, everything.map(named)).map(t => t.of)
+        : everything.filter(t => t.group === st.shelf))
         .slice(0, 160);
       const card = t =>
           h(
@@ -656,7 +657,7 @@
       const slip = (v, id) => {
         // Fitted clips count their offset in beats. A drag reports absolute values.
         if (o.fit) on('film.thingSet', { set: { skipB: v * o.fit / part } }, id);
-        else if (!S().film || S().film.linked) on('film.thingSet', { set: { skip: v } }, id);
+        else if (A.film.linked(S())) on('film.thingSet', { set: { skip: v } }, id);
         else on('film.source', { slip: v - (now().o.skip || 0) }, id);
       };
       return [
@@ -913,7 +914,8 @@
               paint();
             },
             { off: !o.grade }
-          )
+          ),
+          everyScene(o)
         ),
       effects(o) {
         const l = o.fx || [];
@@ -1023,6 +1025,7 @@
               },
               { icon: 'bin' }
             ),
+          l.length > 0 && everyScene(o),
           x &&
             !!window.S88VideoFx.names?.().includes(x.type) &&
             !window.S88VideoFx.ready() &&
@@ -1195,9 +1198,18 @@
     let stale = true,
       rested = 0,
       settling = false;
+    /** the picture is as wide and as high as the film: wide, upright or square */
+    const shaped = () => {
+      const [w, h] = VE.sizeOf(project().shape);
+      if (stage.width === w && stage.height === h) return;
+      stage.width = w;
+      stage.height = h;
+      stage.style.setProperty('--shape', String(w / h));
+    };
     /** at rest the picture is the very one an export has there: every picture waited for, at the full size */
     const settle = async () => {
       settling = true;
+      shaped();
       try {
         await VE.exactFrame(project(), look(), stage);
       } catch (e) {
@@ -1227,7 +1239,7 @@
         song: S(),
       };
     };
-    const draw = () => VE.renderFrame(project(), look(), stage, null);
+    const draw = () => (shaped(), VE.renderFrame(project(), look(), stage, null));
     /** what is seen at the line, so that a hand on the picture takes hold of nothing hidden */
     const seen = p => {
       const film = project(), sc = film.scenes[p.i], layers = sc.layers || [];
@@ -1252,7 +1264,7 @@
         p = place(st.bar),
         X = q => (q.clientX - r.left) / r.width,
         Y = q => (q.clientY - r.top) / r.height;
-      const hit = VE.hitTestObject(seen(p), p.i, p.beat / beatsIn(p.i), X(e) * 384, Y(e) * 216);
+      const hit = VE.hitTestObject(seen(p), p.i, p.beat / beatsIn(p.i), X(e) * VE.W, Y(e) * VE.H);
       st.seam = false;
       VA({ do: 'video_pick', scene: p.i, id: hit ? hit.obj.id : '' });
       P.dragging = false;

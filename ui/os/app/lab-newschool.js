@@ -6,7 +6,7 @@
 'use strict';
 const W = /** @type {any} */ (window), M = window.S88, C = window.S88C, A = /** @type {any} */ (window.S88App), N = W.S88NewSchool, F = A.labFilm; if (!N || !F) return;
 /** @typedef {() => number} Rnd */
-const MOST = 6, SIGNALS = Object.keys(N.signals), PORTS = Object.keys(N.ports), n = (/** @type {Rnd} */ r, /** @type {number} */ k) => Math.floor(r() * k), up = (/** @type {any} */ x) => String(x || '').toUpperCase();
+const MOST = 6, SIGNALS = Object.keys(N.signals).filter(k => k !== 'LINE'), PORTS = Object.keys(N.ports), n = (/** @type {Rnd} */ r, /** @type {number} */ k) => Math.floor(r() * k), up = (/** @type {any} */ x) => String(x || '').toUpperCase();
 const objects = (/** @type {any} */ a) => ((a.i >= 0 && a.i < F.count() && F.shot(a.i)) || {}).objects || [], thing = (/** @type {any} */ a) => (typeof a.id === 'number' ? objects(a)[a.id] : objects(a).find((/** @type {any} */ o) => o.id === a.id)), cables = (/** @type {any} */ a) => { const o = thing(a); return o && Array.isArray(o.patch) ? o.patch : []; };
 const amount = (/** @type {any} */ v, /** @type {number} */ d) => (v == null ? d : Math.max(-100, Math.min(100, Math.round(v))));
 /** what is wrong with a cable, or '' */

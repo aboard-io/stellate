@@ -212,21 +212,6 @@
     }
     return sum;
   };
-  /** Longest section sharing this scene's picture, in beats (same as beatsOf when not shared).
-   * @param {Song} s @param {CommandArgs} a */
-  const sceneBeats = (s, a) => {
-    const own = beatsOf(s, a);
-    if (!A.film.linked(s)) return own;
-    const sec = s.sections[a.i];
-    if (!sec || sec.picture) return own;
-    let best = own;
-    for (const x of s.sections) {
-      if (x.scene === sec.scene && !x.picture) {
-        best = Math.max(best, Math.max(1, x.bars * (x.repeat || 1)) * 4);
-      }
-    }
-    return best;
-  };
   /** seconds from the start of the song to a beat inside a scene starting at startBars
    * @param {Song} s @param {number} startBars @param {number} beat */
   const beatSecs = (s, startBars, beat) => {
@@ -341,7 +326,7 @@
   };
   const isClip = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) =>
     hasThing(c, a) && clip(c, a).kind === 'CLIP';
-  const base = { ...thing, writes: ['film', 'scenes.*.picture', 'sections.*.picture'] };
+  const base = { ...thing, writes: ['film', 'sections.*.picture'] };
   const why =
     (/** @type {string} */ says) => (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) =>
       hasThing(c, a) ? says : typeof thing.whyNot === 'function' ? thing.whyNot(c, a) : thing.whyNot;
@@ -390,7 +375,7 @@
       run: (c, a) =>
         inScene(c, a, (l, at) => {
           const o = l[at],
-            all = sceneBeats(c.s, a),
+            all = beatsOf(c.s, a),
             was = span(o, all),
             to = snapped(a.to, a.snap),
             sibs = neighbors(l, o, o.layer | 0, all);
@@ -528,7 +513,7 @@
       run: (c, a) =>
         inScene(c, a, (l, k) => {
           const o = l[k],
-            all = sceneBeats(c.s, a),
+            all = beatsOf(c.s, a),
             w = span(o, all),
             sibs = neighbors(l, o, o.layer | 0, all),
             stay = sibs.filter(s => s.at < w.end - 1e-6),
@@ -712,6 +697,32 @@
     },
     {
       ...base,
+      id: 'film.spread',
+      label: 'THE SAME IN EVERY SCENE',
+      short: 'EVERY SCENE',
+      icon: 'dup',
+      whyNot: why('Choose a thing in the scene first'),
+      tip: 'Give the colour and the effects of a thing to every picture on its layer, through the whole film',
+      gen: c => first(c, {}),
+      run: (c, a) => {
+        const from = clip(c, a);
+        let s = c.s;
+        /** @type {Op[]} */ const ops = [];
+        for (let i = 0; i < shots(c.s, a).length; ++i) {
+          const n = copy(shotAt(s, { i }));
+          for (const o of n.objects || []) {
+            if (o.layer !== from.layer || !['CLIP', 'PHOTO', 'VSE', 'SOLID3D'].includes(o.kind)) continue;
+            for (const k of ['grade', 'fx']) if (from[k] && (k !== 'fx' || from.fx.length)) o[k] = copy(from[k]); else delete o[k];
+          }
+          const l = A.film.putAll({ s }, { i }, n);
+          ops.push(...l);
+          s = O.applyAll(s, l);
+        }
+        return ops;
+      },
+    },
+    {
+      ...base,
       id: 'film.fx',
       args: { ...base.args, slot: 'int', type: 'str?', set: 'obj?' },
       label: 'EFFECT',
@@ -725,12 +736,14 @@
         (!a.type || a.type === 'OFF' || !!fxOf(a.type)) &&
         (!!a.type || !!(clip(c, a).fx || [])[a.slot]) &&
         (!a.set || !a.set.drive || DRIVES.includes(a.set.drive)),
-      whyNot: why(
-        'A thing has four effects, 0 to 3, each one of ' +
-          FX.map(f => f.id).join(', ') +
-          '. drive is ' +
-          DRIVES.join(', ')
-      ),
+      whyNot: (c, a) => {
+        if (!hasThing(c, a)) return thing.whyNot(c, a);
+        const o = clip(c, a), l = o.fx || [];
+        if (a.type && a.type !== 'OFF' && !fxOf(a.type)) return `There is no effect ${a.type}. There are ${FX.map(f => f.id).join(', ')}`;
+        if (a.set?.drive && !DRIVES.includes(a.set.drive)) return `drive is one of ${DRIVES.join(', ')}`;
+        if (!(a.slot >= 0 && a.slot < SLOTS)) return `A thing has four effects, slot 0 to 3. The next free one on ${o.id} is ${Math.min(l.length, SLOTS - 1)}`;
+        return `${o.id} has no effect in slot ${a.slot}. ${l.length ? 'It has ' + l.map((/** @type {any} */ x, /** @type {number} */ i) => i + ' ' + x.type).join(', ') : 'Say which one to put there (type)'}`;
+      },
       tip:
         'Put an effect on a thing: type is ' +
         FX.map(f => f.id).join(', ') +

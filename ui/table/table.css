@@ -26,6 +26,17 @@
 .tb .tb-key { min-width: 0; min-height: 46px; padding: 0 0 5px; display: grid; place-items: end center; border: 0; border-radius: 4px 4px 9px 9px; background: linear-gradient(#e9ebea, #fdfdfb 70%); color: var(--pl-soft); font-weight: 700; box-shadow: 0 2px 3px rgba(20, 26, 28, .35), 0 0 0 1px rgba(20, 26, 28, .12); touch-action: none; user-select: none; -webkit-user-select: none; }
 .tb .tb-key.on, .tb .tb-key:active { background: #ffb868; color: #3a2408; transform: translateY(1px); }
 .tb .tb-key:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: 1px; }
+/* a piano's own: its whole keyboard with what is seen of it, and its three pedals */
+.tb:has(> .tb-keys.own:not([hidden])) { --under: 112px; }
+.tb-keys.own { display: block; max-width: 1040px; } .tb-piano { display: flex; flex-wrap: wrap; gap: 8px; }
+.tb-strip { position: relative; flex: 1 1 340px; height: 48px; border-radius: 6px; overflow: hidden; background: #f4f2ea; box-shadow: inset 0 0 0 1px rgba(20, 26, 28, .35); touch-action: none; cursor: grab; }
+.tb-strip b, .tb-strip svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #24282a; }
+.tb-strip i { position: absolute; top: 0; bottom: 0; min-width: 12px; border-radius: 6px; box-shadow: inset 0 0 0 3px #2f6fd0, 0 0 0 200vw rgba(30, 34, 38, .34); }
+.tb-strip:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: 2px; }
+.tb-feet { flex: 1 1 300px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tb .tb-pedal { min-height: 48px; border: 0; border-radius: 6px 6px 16px 16px; background: linear-gradient(#e9ebea, #fdfdfb 70%); color: var(--pl-ink); font-weight: 700; box-shadow: 0 3px 4px rgba(20, 26, 28, .35), 0 0 0 1px rgba(20, 26, 28, .12); touch-action: none; user-select: none; -webkit-user-select: none; }
+.tb .tb-pedal[aria-pressed="true"] { background: #2f6fd0; color: #fff; transform: translateY(2px); box-shadow: 0 1px 1px rgba(20, 26, 28, .35); }
+.tb .tb-pedal:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: 2px; }
 .tb-panel { min-height: 0; } .tb-panel .tt-set { flex: 0 1 auto; }
 .tb-name { flex: 0 1 230px; min-width: 190px; padding: 6px 4px; } .tb-name b { font-size: 19px; } .tb-name p { margin: 4px 0 10px; font-size: 13px; color: var(--pl-soft); } .tb-name > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .tb-cost { align-self: center; font-size: 13px; font-weight: 600; color: var(--pl-soft); font-variant-numeric: tabular-nums; }
@@ -34,7 +45,7 @@
 .tb-one { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; border-top: 1px solid rgba(30, 34, 36, .16); }
 @media (max-width: 700px) {
   .tb-stage { height: max(300px, calc(100dvh - 104px - 60px - var(--under, 92px))); } .tb-name { flex: 1 1 100%; } .tb .tt-bar .pl-b { min-height: 44px; } .tb-five { flex: 1 1 100%; } .tb-cost { margin-left: auto; padding-right: 4px; }
-  .tb .tt-ask { padding-bottom: 20px; }
+  .tb .tt-ask { padding-bottom: 20px; } .tb:has(> .tb-keys.own:not([hidden])) { --under: 150px; }
 }
 /* Allow another line before any target would have to shrink. */
 .pl.tb .pl-seg button, .pl.tb button { min-width: 44px; min-height: 44px; }

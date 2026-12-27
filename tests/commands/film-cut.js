@@ -45,8 +45,8 @@ module.exports = (H, assert) => {
   /** a new song with one scene of four bars, and these things in it */
   const fresh = async (...l) => {
     await C.exec('song.init', {}, { confirmed: true });
-    const from = { master: {}, scenes: [{ id: 's1', name: 'ONE', bars: 4, objects: [] }] };
-    for (const thing of l) C.exec('film.put', { i: 0, thing, from });
+    C.exec('film.load', { film: { master: {}, scenes: [{ id: 's1', name: 'ONE', bars: 4, objects: [] }] } });
+    for (const thing of l) C.exec('film.put', { i: 0, thing });
     return things().map(o => o.id);
   };
   const test = (name, fn) => {
@@ -231,58 +231,6 @@ module.exports = (H, assert) => {
       things().map(o => o.at || 0),
       [0, 4, 10]
     );
-  });
-  test('trim and ripple in a shorter shared section keep the longer section intact', async () => {
-    const A = window.S88App,
-      O = window.S88Ops,
-      S = () => song();
-    const setupShared = async objects => {
-      await C.exec('song.init', {}, { confirmed: true });
-      if (!S().sections.length) C.exec('section.append', { i: 0 });
-      C.exec('section.ghost', { k: 0 });
-      Doc.dispatch([
-        O.set(['sections', 0, 'bars'], 4),
-        O.set(['sections', 0, 'repeat'], 1),
-        O.set(['sections', 1, 'bars'], 8),
-        O.set(['sections', 1, 'repeat'], 1),
-      ]);
-      C.exec('film.link', { film: { scenes: [{ name: 'A', objects }] } });
-      return () => A.film.shotAt(S(), 1).objects;
-    };
-    // Trim IN from the shorter section (16 beats) keeps the clip's end at beat 20 in the longer section (32 beats).
-    let objs = await setupShared([{ ...clip, at: 12, len: 8 }]);
-    assert.notStrictEqual(C.exec('film.trim', { i: 0, id: 0, edge: 'IN', to: 10 }), false);
-    assert.deepStrictEqual([objs()[0].at, objs()[0].len], [10, 10]);
-
-    // Trim OUT to the shorter section's end does not turn len into 0 (stretching across the longer section).
-    objs = await setupShared([{ ...clip, at: 0, len: 8 }]);
-    assert.notStrictEqual(C.exec('film.trim', { i: 0, id: 0, edge: 'OUT', to: 16 }), false);
-    assert.strictEqual(objs()[0].len, 16);
-
-    // Trim OUT with ripple shifts a clip past beat 16 by the exact delta instead of clamping it into section 0.
-    objs = await setupShared([
-      { ...clip, at: 0, len: 4 },
-      { ...clip, at: 20, len: 4 },
-    ]);
-    assert.notStrictEqual(C.exec('film.trim', { i: 0, id: 0, edge: 'OUT', to: 2, ripple: true }), false);
-    assert.deepStrictEqual([objs()[0].len, objs()[1].at], [2, 18]);
-    assert.notStrictEqual(C.exec('film.trim', { i: 0, id: 0, edge: 'OUT', to: 6, ripple: true }), false);
-    assert.deepStrictEqual([objs()[0].len, objs()[1].at], [6, 22]);
-
-    // film.ripple shifts a clip past beat 16 cleanly and preserves a whole clip's length in the longer section.
-    objs = await setupShared([
-      { ...clip, at: 0, len: 4 },
-      { ...clip, at: 20, len: 4 },
-    ]);
-    assert.notStrictEqual(C.exec('film.ripple', { i: 0, id: 0 }), false);
-    assert.deepStrictEqual([objs()[0].at, objs()[0].len], [16, 4]);
-
-    objs = await setupShared([
-      { ...clip, at: 0, len: 4 },
-      { ...clip, at: 4, len: 0 },
-    ]);
-    assert.notStrictEqual(C.exec('film.ripple', { i: 0, id: 0 }), false);
-    assert.deepStrictEqual([objs()[0].at, objs()[0].len], [0, 28]);
   });
   test('placed on a beat and a layer', async () => {
     const [id] = await fresh({ ...clip, len: 4 });

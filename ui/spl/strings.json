@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9553,
+ "count": 9555,
  "strings": [
   {
    "id": "001698d357",
@@ -15796,6 +15796,13 @@
    "text": "THREE AGAINST TWO",
    "at": [
     "lessons/three:12 lesson(title)"
+   ]
+  },
+  {
+   "id": "3a391ddd6c",
+   "text": "NIGHT SHIFT",
+   "at": [
+    "examples/night-shift:27 film.words title="
    ]
   },
   {
@@ -42894,6 +42901,13 @@
    "text": "Repeat a backbeat for three bars. In bar four, play at least four hits across snare and toms on beats three and four.",
    "at": [
     "courses/drums:175 task(text)"
+   ]
+  },
+  {
+   "id": "9c653b7e8a",
+   "text": "HALF A MINUTE",
+   "at": [
+    "examples/half-minute:25 film.words title="
    ]
   },
   {

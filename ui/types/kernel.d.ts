@@ -334,6 +334,8 @@ interface S88EditsApi {
   removeSection(s: Song, k: number): Op[];
   moveSection(s: Song, k: number, to: number): Op[];
   sectionBars(s: Song, k: number, bars: number): Op[];
+  runOf(s: Song, k: number): [number, number];
+  runBars(s: Song, k: number, bars: number): Op[];
   copySection(s: Song, k: number): Op[];
   copyCell(s: Song, k: number, t: number): Op[];
   ghostSection(s: Song, k: number, at?: number): Op[];

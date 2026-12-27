@@ -84,11 +84,15 @@ try {
   await p.page.waitForTimeout(700);
   await shot(p, 'editor-cut');
   await fits(p);
+  // two on one layer: a list says which is meant
+  await p.evaluate(([thing]) => window.S88C.exec('film.put', { i: 1, thing }), [{ ...o, id: '', name: 'Over it' }]);
+  await p.page.waitForTimeout(100);
   assert.ok(await key('stack').locator('option').count() >= 2);
-  await key('stack').selectOption({ index: 0 });
-  assert.notEqual(await p.locator('.v-clip.on').getAttribute('data-id'), id);
   await key('stack').selectOption({ index: 1 });
+  assert.notEqual(await p.locator('.v-clip.on').getAttribute('data-id'), id);
+  await key('stack').selectOption({ index: 0 });
   assert.equal(await p.locator('.v-clip.on').getAttribute('data-id'), id);
+  await undo();
   await reversible('slip', () => key('slip').press('ArrowRight'));
   assert.ok((await get()).skip > 0);
   assert.equal((await get()).len, o.len);

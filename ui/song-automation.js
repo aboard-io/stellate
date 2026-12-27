@@ -60,7 +60,7 @@ function onDrum(s, g, was) {
     // (a drum that has never been mixed has no strip in the song yet: its first value brings a whole one)
     if (get(path.slice(0, -1)) != null) return [[path, x]];
     const strip = Object.assign(root.S88.PAD_STRIP_DEFAULTS(), pad.strip);
-    if (q.at[1] === 'sends') strip.sends[q.at[2]] = x; else strip[q.at[1]] = x;
+    if (q.at[1] === 'sends') { while (strip.sends.length < q.at[2]) strip.sends.push(0); strip.sends[q.at[2]] = x; } else strip[q.at[1]] = x;
     return [[home, strip]];
   } };
 }

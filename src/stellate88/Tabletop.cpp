@@ -670,7 +670,7 @@ struct Unit::State {
     }
     // the notes struck at sample i, told to the chosen thing; how many samples there are to the next one
     int noted(const Spec& s, const FxCtx& c, int i, int most) {
-        if (i == 0) { std::copy_n(c.down, 4, w.down); w.pedal = c.pedal; w.soft = c.soft; w.chosen = s.chosen; }
+        if (i == 0) { std::copy_n(c.down, 4, w.down); w.pedal = c.pedal; w.soft = c.soft; w.sostenuto = c.sostenuto; w.chosen = s.chosen; }
         if (i == 0 && s.chosen >= 0) if (Thing* t = w.thing[s.chosen]) { w.self = s.chosen; t->held(w, c.held); }
         if (!c.struck) return most;
         int next = most;
