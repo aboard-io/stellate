@@ -62,8 +62,8 @@ destinations, so the numbers in older songs hold. A program's text is cut at 200
 | --- | ---: |
 | As it comes | 5 |
 | Repeats | 19 |
-| Pitched down and filtered | 203 |
-| Up by octaves | 226 |
+| Pitched down and filtered | 203 to 213 |
+| Up by octaves | 226 to 362 |
 
 Priced at 24 as it starts, 220 where pieces are turned or go down, 400 where they go up.
 
@@ -72,4 +72,8 @@ Priced at 24 as it starts, 220 where pieces are turned or go down, 400 where the
 - Nobody has heard it. The presets were seen as numbers: where each differs from the dry sound, and by how much.
 - The first seam's old side is the sound as it comes. A hit more than 12 ms ahead of that line cannot be foreseen there.
 - A repeat pitched up runs out of its piece early, and is then silent.
+- The engine in `ui/` is older than SAWMILL: until it is built again, the page shows it and it does not sound. The browser test feeds
+  the picture its readings.
+- `s88dests` fails on every setting past the sixteenth, as it did before: its songs have no insert with so many. That lanes reach
+  SAWMILL's is held by `s88sawmill lanes`.
 - The seams were measured on a synthetic kit, a tone and noise.
