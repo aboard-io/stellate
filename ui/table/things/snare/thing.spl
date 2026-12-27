@@ -15,8 +15,9 @@ thing snare v1
   native snare
   stands 84 46 88
   weighs 5000
+  of springSteel
   solid cylinder 0 -1 0 21.3 60
-  solid cylinder 0 0 57.4 19.6 17.8
+  solid cylinder 0 0 57.4 19.6 17.8 of maplePly
   solid box -14 14 59 4.4 4.4 9
   solid cylinder -34 21 0 7 2.6
   solid cylinder -34 21 0 1.5 86

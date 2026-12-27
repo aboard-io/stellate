@@ -87,6 +87,7 @@ class Bodies {
 public:
     static constexpr double DT = 0.002;
     static constexpr float G = 981;
+    static constexpr float BOARD = 15000;                     // grams: how much of the table a knock moves at first, a piece of oak 3 cm thick and 85 cm across
 
     Bodies(); ~Bodies();
     Bodies(const Bodies&) = delete;
@@ -167,6 +168,7 @@ public:
     unsigned char* album() const;                             // room for some of those, `pages` bytes
     size_t pages() const;
     size_t room() const;                                      // how much of its memory was ever used, for the tests
+    double energy(int body) const;                            // how much there is in how it goes and turns, erg, for the tests
     int ticks = 0;                                            // steps taken since it was made, for the tests
 
 private:
@@ -210,6 +212,7 @@ private:
     int fork(const World& w, int slot, int form, uint32_t parts, uint64_t bonds, Pose at, Vec v, Vec spin, float frail);
     int splits(World& w, Now::Wound& q, const Form& f, int body, Pose at, Vec hit, Vec way, float push, float secs, float energy, float how);
     void hang(const World& w, int slot, Pose at);
+    float stays(const World& w, int slot);
 };
 
 } // namespace tabletop

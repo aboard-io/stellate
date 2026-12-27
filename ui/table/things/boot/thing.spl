@@ -16,6 +16,7 @@ thing boot v1
   stands 19 19 64
   weighs 4200
   gear 16 3.6 6 alone
+  of springSteel
   solid cylinder 0 0 6 1.8 50
   solid box 0 -4.4 5.4 4 5 4
   solid box 1 -2.6 6 9 4.6 58

@@ -1,6 +1,7 @@
 // The whole Table on the audio thread (docs/PHYSICS.md, "What it may use"): it takes no lock and asks for no memory, however full it is; a number that is
 // none stays nowhere; a jump does not do minutes of work in one block; and what the page reads while it plays is whole.
 //   MAIN=tests/table/safe.cpp sh tests/table/native.sh            SAN=thread MAIN=... : under that
+//   ... play FILE SECONDS: a table as the page sends it (S88Tabletop.spec)
 #include "../../src/stellate88/Tabletop.h"
 #include "../../src/stellate88/FxPack.h"
 #include "../../src/stellate88/Kinds.h"
@@ -12,6 +13,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <dlfcn.h>
+#include <fstream>
 #include <new>
 #include <pthread.h>
 #include <string>
@@ -75,6 +77,11 @@ static std::string room(const std::string& more = "") { // a piano, what ruins i
 int main(int argc, char** argv) {
     std::setbuf(stdout, nullptr);
     const std::string mode = argc > 1 ? argv[1] : "";
+    if (mode == "play") { // ---- play FILE SECONDS: a table as the page sends it, to look into
+        std::ifstream f(argv[2]); const auto one = read(std::string(std::istreambuf_iterator<char>(f), {})); Host p; p.live = false; const double secs = argc > 3 ? std::atof(argv[3]) : 4;
+        for (double at = 0; at < secs; at += 0.1) p.play(*one, 0.1);
+        std::printf("peak %.3f, the longest block %.1f ms\n", double(p.peak), p.worst * 1000); return p.fine ? 0 : 1;
+    }
     const auto s = read(room()), lies = read(room(R"(,"thrown":[[0,20,150,3.3,0,0,0,1],[3,-60,150,3,0,0,0,1],[4,0,170,3,0,0,0,1]])"));
     if (mode != "threads") { // ---- no lock, no memory
         const size_t before = has;
@@ -99,6 +106,12 @@ int main(int argc, char** argv) {
         CHECK(went == 9, "%d of nine went", went);
         const float none = std::numeric_limits<float>::quiet_NaN();
         p.u.toss(0, { { none, 0, 100 }, {} }, {}, {}, -1); p.u.toss(0, { { 0, 200, 100 }, {} }, { 1e38f, 1e38f, 1e38f }, {}, -1); p.play(*s, 1); CHECK(p.fine, "not a number");
+    }
+    if (mode != "threads") { // ---- what a knock throws up does not knock harder where it comes down: bricks beside a machine come to rest between its strokes
+        const auto one = read("{\"bars\":4,\"things\":[" + thing("piano", 0, 0, 0, 0) + thing("boot", 1, -114, 98, 270, ",\"set\":{\"EVERY\":0}") + "]}");
+        Host p; p.play(*one, 0.1); for (float x : { -20.f, 4.f }) p.u.toss(0, { { x, 150, 30 }, {} }, { 0, 0, -1500 }, {}, -1);
+        p.play(*one, 5); Report r; float fast = 0; for (int i = 0; i < 25; ++i) { p.play(*one, 0.04); p.u.report(r); for (const auto& q : r.body) if (q[0] >= 0 && q[1] == -1) fast = std::max(fast, std::fabs(q[12])); }
+        std::printf("two bricks thrown down, five seconds later: the fastest goes %.1f cm a second\n", double(fast)); CHECK(fast < 1, "they hop on");
     }
     if (mode != "threads") { // ---- the song jumps to the end of the longest round there is
         const auto far = read([] { std::string q = room(); q.replace(q.find("\"bars\":4"), 8, "\"bars\":64"); return q; }());

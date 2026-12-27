@@ -18,7 +18,7 @@ class Rings {
     static constexpr float AIR = 0.0012f, SOUND = 34300; // grams a cubic centimetre; cm a second
     static constexpr float LOUD = 0.012f;                // what a pressure of one dyn a square centimetre, 30 cm off, is on the way out
     struct Voice {
-        int who = -1, many = 0; float l = 1, r = 1, loud = 0; int like = -1; bool lies = false;
+        int who = -1, many = 0; float l = 1, r = 1, loud = 0; int like = -1; bool lies = false; Vec size; float grams = 0;
         float re[MODES] = {}, im[MODES] = {}, c[MODES] = {}, s[MODES] = {}, hz[MODES] = {}, gain[MODES] = {}; uint32_t used = 0;
     } voice[VOICES];
     float bre[BOARD] = {}, bim[BOARD] = {}, bc[BOARD] = {}, bs[BOARD] = {}, bhz[BOARD] = {}, bgain[BOARD] = {}, bl[BOARD] = {}, br[BOARD] = {};
@@ -63,7 +63,7 @@ class Rings {
         Voice* v = nullptr;
         for (Voice& q : voice) if (q.who == d.who) v = &q;
         if (!v) { v = &voice[0]; for (Voice& q : voice) if (q.who < 0) { v = &q; break; } else if (q.loud < v->loud) v = &q; *v = {}; v->who = d.who; }
-        if (v->like != int(d.of) || v->lies != d.lies || !v->many) { shape(*v, d.size, made(d.of), d.grams, d.lies); v->like = int(d.of); v->lies = d.lies; }
+        if (v->like != int(d.of) || v->lies != d.lies || v->grams != d.grams || length(v->size - d.size) > 0.01f || !v->many) { shape(*v, d.size, made(d.of), d.grams, d.lies); v->like = int(d.of); v->lies = d.lies; v->size = d.size; v->grams = d.grams; }
         hears(d.s.at, v->l, v->r);
         const uint32_t n = uint32_t(int(d.s.at.x * 8)) * 31u + uint32_t(int(d.s.at.y * 8)) * 131u + uint32_t(int(d.s.at.z * 8)) * 911u;
         for (int k = 0; k < v->many; ++k) { // (where it is hit decides how much of each it wakes: never the same share of two)

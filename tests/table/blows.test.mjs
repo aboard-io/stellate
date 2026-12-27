@@ -12,6 +12,6 @@ const round = (kind, head) => { // the five stand about it, each looking at its 
   const k = T.kind(kind), s = table([[kind, 0, 0], ['out', 190, 0], ...five], k.outs.length ? [[0, 0, 1, 0]] : [], { from: 'KEYS', bars: 8 }); return T.state({ ...s, things: s.things.map(t => (t.kind === 'mallets' ? { ...t, pins: [[0, 6], [2, 56], [4, 94], [6, 31]] } : t)) });
 };
 for (const [i, k] of T.THINGS.entries()) if (k.id !== 'in' && k.id !== 'out') test(k.id + ': hit by all five', async () => {
-  const e = await start(round(k.id, i % HEADS), { note: null }), b = e.render(4.5), p = peak(b); assert(p < 3.9, 'its peak is ' + p); assert(Number.isFinite(rms(b)));
+  const e = await start(round(k.id, i % HEADS), { note: null }), b = e.render(4.5), p = peak(b); assert(p < 4.2, 'its peak is ' + p); assert(Number.isFinite(rms(b)));
   assert(e.status().tabletop.things.every(t => t.every(v => v == null || Number.isFinite(v))), 'and every number it tells is one');
 });

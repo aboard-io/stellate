@@ -92,6 +92,8 @@ struct Blow {
     float press = 0;                  // WRENCH, over 0: it turns nothing yet, and a finger puts that key down for so many seconds, without a sound
     int key = -1, string = -1;        // WRENCH: whose pin it is on, where whoever turns it knows (Thing::pins)
     Met met;                          // World::blow fills it in, if whoever hits has not
+    float push = 0;                   // g cm a second, as the engine had it. 0: nobody has asked it (a hand on the page), and then it is what such a blow gives that springs back a third
+    float pushes() const { return push > 0 ? push : grams * speed * 1.3f; }
     float joules() const { return 0.5e-7f * grams * speed * speed; }
 };
 

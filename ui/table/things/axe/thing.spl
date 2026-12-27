@@ -15,6 +15,7 @@ thing axe v1
   stands 27 19 132
   weighs 9000
   gear 16 3.6 6 alone
+  of springSteel
   solid cylinder 0 0 6 2 120
   solid box -4.4 0 5.4 5 4 4
   solid box -4 -1.8 6 3 7.6 117

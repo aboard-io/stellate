@@ -146,6 +146,14 @@ the air it pushes as it turns round. Sliding and rolling are a row of small blow
 
 One number in it was set by ear and not by a book: `LOUD` in `Rings.h`, how loud a pressure is on the way out. It was set so that marbles on the wood are about as loud as they were.
 
+**The impulse that sounds is the one the engine solved**, and so is the one that breaks (`Strike::push`, and `Blow::push` for an instrument). A body weighs what it weighs whoever
+holds it, so a plank that is screwed down does not ring louder than a loose one. A form that is glued of parts rings as one plate, all that is still together of it.
+
+One number is put right after the engine: a lone ball that bounces off something fixed gets the place and speed it would have if the blow had come at its own moment and not at the end of
+a step. Without that its fourth bounce is 2.5 ms late, with it 0.1.
+
+**A knock** moves the table where it lands, as a piece of oak of 15 kg (`Bodies::BOARD`), and what lies loose near it hops as fast as that goes. What hops comes down lighter than what threw it up.
+
 ## What it does, measured
 
 `tests/table/bodies.test.mjs`, native and in WebAssembly, both to the same bits:
@@ -156,6 +164,8 @@ One number in it was set by ear and not by a book: `LOUD` in `Rings.h`, how loud
 | Aimed to land after 250 ms | it lands after 249.998 |
 | 60 bricks and balls in a heap | 131 µs a step native, about 200 in WebAssembly, on a shared machine: 7 % and 10 % of a core while all of them move, nothing once they lie still |
 | Put back from a picture | goes on to the same bits |
+| A brick that lands anyhow, six times | what is told of its blows adds up to what they took from it, within 4.2 % |
+| A post knocked off its plate | the pieces weigh what it weighed, and they and the brick have 46 J of the blow's 66 |
 | Memory asked for while it plays | none |
 | A room of six instruments, a gong, eight machines and three wheels, 13 to 14 bodies free | movement takes 0.6 to 3 % of a core in WebAssembly. With six more things thrown in, 3.5 % at the most |
 
@@ -194,6 +204,9 @@ jump and an export agree. `tabletop.scars` keeps what is broken now, `tabletop.m
 instructions by the machine it finds, asks for memory as it goes and leans on the machine's own `log` and `exp`, so the browser and a plug-in would not break alike.
 
 Checked in `tests/table/bodies.test.mjs`: a kilonewton at the foot of a 57 cm lever loads its plate with 1000.0 N and 570.0 N m. A marble leaves a shelf of three spruce boards whole and a brick takes it down.
+
+What comes off takes the push of the blow, by its mass and inertia, as far as the energy goes that was not spent on tearing it loose. A piece that lay loose already has it from the engine and gets nothing
+more. The thing that lost it weighs that much less.
 
 What it does not do:
 

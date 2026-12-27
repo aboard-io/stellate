@@ -3,6 +3,7 @@
 // all that moved: the same in every build.
 #include "../../src/stellate88/table/Bonds.h"
 #include "../../src/stellate88/table/Rings.h"
+#include "../../src/stellate88/table/Thrown.h"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -69,9 +70,9 @@ int main() {
         for (const bool stone : { false, true }) {
             Table t; t.kind.form = &SHELF; t.kind.forms = 1;
             const int shelf = t.b.put(t.w, SHELF, {}, Held::STILL);
-            if (stone) { const int n = t.b.put(t.w, BRICK, { { 5, -9, 90 }, {} }, Held::FREE); t.b.push(n, { 5, -9, 90 }, { 0, 0, -400.f * t.b.of(n).grams }); } else t.b.ball(t.w, 0.8f, 5.4f, Of::GLASS, { 0, -10, 112 });
+            if (stone) { const int n = t.b.put(t.w, BRICK, { { 5, -9, 90 }, {} }, Held::FREE); t.b.push(n, { 0, 0, -400.f * t.b.of(n).grams }, { 5, -9, 90 }); } else t.b.ball(t.w, 0.8f, 5.4f, Of::GLASS, { 0, -10, 112 });
             t.run(3);
-            int off = 0, low = 0; for (int i = 0; i < MOST_BODIES; ++i) if (t.b.there(i) && t.b.of(i).piece) { ++off; low += t.b.of(i).is.at.z < -50; }
+            int off = 0, low = 0; for (int i = 0; i < MOST_BODIES; ++i) if (t.b.there(i) && t.b.of(i).piece) { ++off; low += (t.b.of(i).is.at + along(t.b.of(i).is.turn, { 0, 0, 61 })).z < 12; }
             std::printf("%s on a shelf: %d pieces of it off, %d down, %u left\n", stone ? "a brick" : "a marble", off, low, t.b.of(shelf).parts & 7);
             CHECK(stone ? off > 0 && low == off : off == 0 && (t.b.of(shelf).parts & 7) == 7, "%d off", off);
         }
@@ -113,6 +114,53 @@ int main() {
         CHECK(t.b.room() < (4u << 20), "it ran out of memory"); CHECK(t.b.still(), "it does not come to rest");
         const int then = t.b.ticks; t.run(1); CHECK(t.b.ticks == then, "asleep it takes %d steps a second", t.b.ticks - then);
         for (int i = 0; i < MOST_BODIES; ++i) if (t.b.there(i)) CHECK(t.b.of(i).is.at.z > 0.5f, "one has gone through the table: %.2f", double(t.b.of(i).is.at.z));
+    }
+    // ---- what is told of a blow is what the engine took from the body: for a brick that lands anyhow, step by step
+    {
+        double most = 0; int blows = 0;
+        for (int go = 0; go < 6; ++go) {
+            Table t; const int n = thrown::put(t.w, t.b, thrown::BRICK, { { 0, 0, 60 }, about({ 0.6f, 0.8f, 0 }, 0.4f + float(go) * 0.5f) }, { 40, 0, -200 });
+            float was = t.b.of(n).v.z; int ticks = t.b.ticks; double took = 0, told = 0;
+            for (int i = 0; i < 2500; ++i) {
+                t.run(0.00034);
+                if (t.b.ticks == ticks) continue;
+                const float now = t.b.of(n).v.z; const double got = 2300. * (double(now - was) + 981 * 0.002 * (t.b.ticks - ticks));
+                if (got > 20000) { took += got; ++blows; }
+                was = now; ticks = t.b.ticks;
+            }
+            for (int k = 0; k < t.ear.n; ++k) if (const Strike& q = t.ear.told[size_t(k)].s; q.push > 20000) told += double(q.push * q.normal.z);
+            most = std::max(most, std::fabs(told / took - 1));
+        }
+        std::printf("a brick that lands: %d blows, told and taken differ by %.1f %% at the most\n", blows, most * 100);
+        CHECK(blows > 5 && most < 0.05, "%.0f %%", most * 100);
+    }
+    // ---- a plank that is held is as loud as one that lies loose, or less: it weighs what it weighs, whoever holds it
+    {
+        static const Part PLANK_[] = { { { Solid::BOX, 0, 0, 0, 60, 12, 2 }, Of::SPRUCE } }; static const Form PLANK { "plank", PLANK_, 1 };
+        float loud[3] = {};
+        for (const Held how : { Held::FREE, Held::STILL, Held::LED }) {
+            Table t; t.b.put(t.w, PLANK, { { 0, 0, how == Held::FREE ? 0.f : 30.f }, {} }, how); t.run(0.5);
+            t.b.ball(t.w, 0.3f, 0.9f, Of::BRASS, { 14, 2, how == Held::FREE ? 5.f : 35.f });
+            for (int i = 0; i < 900; ++i) { t.run(0.00034); float l[STEP] = {}, r[STEP] = {}; t.r.play(l, r, STEP, 0); for (float v : l) loud[int(how)] = std::max(loud[int(how)], std::fabs(v)); }
+        }
+        std::printf("a plank struck: loose %.4f, screwed down %.4f, led %.4f\n", double(loud[2]), double(loud[0]), double(loud[1]));
+        CHECK(loud[2] > 0 && loud[0] < 2 * loud[2] && loud[1] < 2 * loud[2] && loud[0] > 0.1f * loud[2], "%.0f dB", 20 * std::log10(double(loud[0] / loud[2])));
+    }
+    // ---- breaking adds nothing: the pieces weigh what the shelf weighed, and they and what broke it have no more in them than the blow had
+    {
+        static const Part ROUND_[] = { { { Solid::CYLINDER, 0, 0, 60, 3, 30 }, Of::SPRUCE }, { { Solid::CYLINDER, 0, 0, 30, 3, 30 }, Of::SPRUCE }, { { Solid::SPHERE, 0, 0, 22, 4 }, Of::BRASS } };
+        static const Bolt PLATE_[] = { { { 0, 0, 90 }, 1e8f, 1e7f } }; static const Form POST { "post", ROUND_, 3, 2, PLATE_, 1 };
+        const float weighs = (3.14159265f * 9 * 60) * made(Of::SPRUCE).dense + 4.18879f * 64 * made(Of::BRASS).dense;
+        Table t; t.kind.form = &POST; t.kind.forms = 1;
+        const int post = t.b.put(t.w, POST, {}, Held::STILL);
+        CHECK(std::fabs(t.b.of(post).grams / weighs - 1) < 0.01f, "it weighs %.0f, not %.0f", double(t.b.of(post).grams), double(weighs));
+        const int n = t.b.put(t.w, BRICK, { { -40, 0, 40 }, {} }, Held::FREE); const float m = t.b.of(n).grams, fast = 700; t.b.push(n, { fast * m, 0, 0 }, { -40, 0, 40 });
+        t.run(0.12);
+        double e = 0, all = 0, along_ = 0; int off = 0;
+        for (int i = 0; i < MOST_BODIES; ++i) if (t.b.there(i) && i != post) { const Moving& q = t.b.of(i); e += double(t.b.energy(i)); along_ += double(q.grams * q.v.x); if (q.piece) { ++off; all += double(q.grams); } }
+        const double had = 0.5 * double(m * fast * fast), fell = 981. * 981. * 0.1 * 0.1 * 0.5 * (double(m) + all);
+        std::printf("a brick through a post: %d pieces of %.0f g in all (it weighed %.0f), %.2f J of %.2f, %.0f %% of the push\n", off, all, double(weighs), e * 1e-7, had * 1e-7, along_ / double(m * fast) * 100);
+        CHECK(off > 0 && all < double(weighs) * 1.01, "%d off", off); CHECK(e < had + fell * 1.05 + 1e5, "%.2f J too much", (e - had) * 1e-7); CHECK(along_ < double(m * fast) * 1.01, "more push than there was");
     }
     // ---- the worst there can be: as much as fits, all in one heap, all touching. It never asks for more memory than there is, and what does not fit is not put there
     {

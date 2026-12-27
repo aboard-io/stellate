@@ -669,7 +669,7 @@ struct Unit::State {
             q.at = m.is.at; q.v = m.v; q.spin = m.spin; q.still = m.awake ? 0 : q.still + 1;
         }
         for (int q = 0; q < s.many; ++q) { const int i = s.order[q]; if (Thing* t = w.thing[i]) { w.turn(i); t->step(w); } }
-        if (w.jolt > 0.05f) bodies.wake(w.joltAt, 40 + 160 * w.jolt, 70 * w.jolt);
+        if (w.jolt > 0.3f) bodies.wake(w.joltAt, 120, w.jolt);
         w.jolt = 0;
         ++w.now;
         if (w.silent) w.limbsPress(STEP, 0);

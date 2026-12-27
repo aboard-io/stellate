@@ -14,6 +14,7 @@ thing cam v1
   weighs 900
   gear COUNT 3.6 12.6 reach 6.6
   lever 15
+  of springSteel
   solid box 4.6 0 0 3 5 11 rim
   solid box 6.4 0 6.6 18.2 2.4 2.4 rim
   price 0.2

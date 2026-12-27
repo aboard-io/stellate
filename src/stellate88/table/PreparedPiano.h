@@ -398,7 +398,7 @@ public:
         const int when = std::clamp(int(q.when), 0, STEP - 1);
         if (w.unheard(when)) return true;
         // (what is heavy lies on what it hits, and its strings do not swing the more for it: PianoBlow.h has the rest of its weight)
-        const float push = q.grams * q.speed * 1e-5f;
+        const float push = q.pushes() / 1.3f * 1e-5f; // (all here was heard with what comes, and not with what goes back as well)
         land({ when, push, q.with >= BRASS ? 0.9f : q.with == WOOD ? 0.6f : 0.15f, at_, at_.part == STRING ? std::min(q.grams, 26 + 5 * across(q, w.me().turn) / 1.4f) * (q.with >= WOOD ? 1.f : 0.35f) : std::min(q.grams, 3e5f / std::max(1.f, q.speed)), at_.part == STRING ? std::min(q.speed, 420.f) : q.speed, q.with >= BRASS ? (at_.part == STRING ? 0.3f + 0.25f * q.sharp : std::max(0.5f, q.sharp)) : q.with == WOOD ? 0.4f : 0.1f, across(q, w.me().turn), p.y, b.life.blows * 7919u + q.n }); // (hard by the bridge a string does not give, and would only bang)
         return true;
     }
@@ -408,7 +408,7 @@ public:
         const L::What what = at_.part == KEY ? L::KEY : at_.part == STRING ? L::STRING : at_.part == PINS ? L::PIN : at_.part == PLATE ? L::IRON : at_.part == LEGS && L::leg(p) >= 0 ? L::LEG : L::WOOD;
         if (at_.part == TOPLID && q.with != WRENCH) if (const float much = PianoLife::often(w); much > 0) {
             const int on = p.x < -86 && b.leaf >= 0 ? b.leaf : b.lid;
-            w.bodies->cracks(w, on, q.at, q.way, q.grams * q.speed * 1.3f, q.secs, q.joules() * 1e7f, much);
+            w.bodies->cracks(w, on, q.at, q.way, q.pushes(), q.secs, q.joules() * 1e7f, much);
         }
         int from = at_.key, to = at_.key;
         if (q.with == WRENCH && q.key >= LOW && what != L::WOOD) { life.struck(w, b.life, w.silent ? nullptr : &s, q, L::PIN, q.key, q.key, at_.along); return; }

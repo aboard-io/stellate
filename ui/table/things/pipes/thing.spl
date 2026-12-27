@@ -16,6 +16,7 @@ thing pipes v1
   native pipes
   stands 27 27 149
   weighs 5200
+  of brass
   solid cylinder 0 0 0 13.2 1.8
   solid box -11.4 0 0 1.6 2.2 45
   solid cylinder 0 0 1.8 9.4 146

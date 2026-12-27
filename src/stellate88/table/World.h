@@ -322,11 +322,12 @@ public:
     // ---- wood: a blow on the table where the thing stands. The rest feel it, later and less the farther off they are,
     //      and each time it is passed on it is halved. Three times is the end of it
     void knock(float how, int passed = 0) { knockAt(me().x, me().y, how, self, passed); }
-    void knockAt(float x, float y, float how, int from, int passed = 0, bool heard = true) { // heard: the table sounds of it here (what a body does to the table, Rings.h has)
+    void knockAt(float x, float y, float how, int from, int passed = 0, bool heard = true, float push = -1) { // push: how hard, g cm a second. Without it, as `how` goes.
+        //  heard: the table sounds of it here (what a body does to the table, Rings.h has)
         how = std::min(how, 1.f) * (1 - cloth) * (passed ? 0.5f : 1.f);
         if (passed >= 3 || how < 0.004f) return;
         if (heard) thump += how;
-        if (how > jolt) { jolt = how; joltAt = { x, y, 0 }; }
+        if (const float v = std::min(100.f, (push >= 0 ? push * (1 - cloth) : how * 60000) / Bodies::BOARD); v > jolt) { jolt = v; joltAt = { x, y, 0 }; }
         for (int i = 0; i < things; ++i) {
             if (i == from || !thing[i]) continue;
             const float d = std::sqrt((put[i].x - x) * (put[i].x - x) + (put[i].y - y) * (put[i].y - y));
@@ -452,8 +453,8 @@ public:
         if (slot == -2 && along && at >= 0) b.at = b.met.at; // (what goes along the table goes on until it meets something)
         if (found) *found = b.met;
         const int was = self, deep_ = deep;
-        if (at < 0 && !along && b.with != WRENCH && b.at.z < 1.5f && !unheard(int(b.when))) floor = { b.at, b.grams * b.speed * 1e-5f, stuff::meets(b.with == FELT ? stuff::HAMMER_FELT : b.with == RUBBER ? stuff::RUBBER : b.with == WOOD ? stuff::BEECH : b.with == BRASS ? stuff::BRASS : stuff::SPRING_STEEL, stuff::MAPLE), b.n + uint32_t(now), int(b.when) };
-        if (at < 0 || !thing[at]) { if (!along && b.at.z < 1.5f) knockAt(b.at.x, b.at.y, std::min(1.f, b.grams * b.speed / 60000), self); return at; }
+        if (at < 0 && !along && b.with != WRENCH && b.at.z < 1.5f && !unheard(int(b.when))) floor = { b.at, b.pushes() / 1.3f * 1e-5f, stuff::meets(b.with == FELT ? stuff::HAMMER_FELT : b.with == RUBBER ? stuff::RUBBER : b.with == WOOD ? stuff::BEECH : b.with == BRASS ? stuff::BRASS : stuff::SPRING_STEEL, stuff::MAPLE), b.n + uint32_t(now), int(b.when) };
+        if (at < 0 || !thing[at]) { if (!along && b.at.z < 1.5f) knockAt(b.at.x, b.at.y, std::min(1.f, b.pushes() / 78000), self); return at; }
         self = at;
         if (!thing[at]->struck(*this, b)) {
             if (b.with != WRENCH) {
@@ -461,7 +462,7 @@ public:
                 q.on = 1; q.from = was; q.at = b.at; q.r = std::max(1.4f, b.wide * 0.5f); q.grams = std::min(b.grams, 60.f); q.v = b.way * b.speed;
                 if (!along) q.at.z = std::max(b.at.z, b.met.on ? b.met.at.z : 0.f) + q.r * 0.5f;
                 thing[at]->meets(*this, q);
-                thing[at]->knocked(*this, std::min(1.f, b.grams * b.speed / 150000));
+                thing[at]->knocked(*this, std::min(1.f, b.pushes() / 195000));
             }
         }
         self = was; deep = deep_;
@@ -504,7 +505,7 @@ public:
     bool strikes(const Strike& s, const Moving& m);                                 // what was struck is told of it: true if it says itself how that sounds
     void sounds(const Strike& s, const Moving& m, bool mine, bool its) const;       // and what nobody has spoken for is heard by what it is (Rings.h)
     Rings* rings = nullptr;
-    float jolt = 0; Vec joltAt;      // the hardest knock of this step: what lies loose near it hops
+    float jolt = 0; Vec joltAt;      // how fast the board goes where it had the hardest knock of this step, cm a second: what lies loose near it hops
     Air air[MOST_THINGS];
     Ear ears[MOST_THINGS][MOST_EARS][MOST_THINGS];
     uint8_t asked[MOST_THINGS] = {}; // how many places each has listened at by now, in these samples

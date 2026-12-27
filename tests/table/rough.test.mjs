@@ -11,7 +11,7 @@ const brick = (e, v = 900) => assert(tosses(e, 'brick', [0, 20, 125], [0, 0, -v]
 
 test('a blow on the case has a body and no note, and what is loose on it hops until it lies', async () => {
   const q = await hears(piano()), at = onset(q), l = lines(q, at, at + 0.06), all = l.reduce((n, v) => n + v[1] ** 2, 0), low = l.filter(v => v[0] < 1000).reduce((n, v) => n + v[1] ** 2, 0);
-  assert(low > 0.5 * all, 'most of it is a body, 160 to 1000 Hz'); assert(pitch(l) < 26, 'no one line: ' + pitch(l));
+  assert(low > 0.5 * all, 'most of it is a body, 160 to 1000 Hz'); const body = pitch(l.filter(v => v[0] < 1000)); assert(body < 16, 'no one line in it: ' + body);
   assert(loudness(q, at + 0.2, at + 0.5) > -65, 'it rattles on: ' + loudness(q, at + 0.2, at + 0.5)); assert(loudness(q, 2.4, 3) < -80, 'and then lies still: ' + loudness(q, 2.4, 3));
   // (no hiss: between two hops there is nothing)
   const e = Array.from({ length: 60 }, (_, i) => rms(cut(q, at + 0.15 + i * 0.008, at + 0.158 + i * 0.008))).sort((a, b) => a - b); assert(e[6] < 0.25 * e[56], `it comes in hops: ${e[6]} and ${e[56]}`);

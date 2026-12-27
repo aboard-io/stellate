@@ -84,10 +84,10 @@ public:
             b.wear.played(k - LOW, std::clamp(0.2f + 0.8f * std::sqrt(each / 0.12f), 0.15f, 1.f), much, n + uint32_t(k));
 if (each > 1.2f && World::some(n + uint32_t(k) * 17u) < 0.35f * each * much) unhammers(w, b, k, n);
             // (over its pin, where the hole leaves it six tenths, it stands 75 newton metres: 300 newtons at its front, and a few joules until it is through)
-            if (each * much > 3.7f && 1.5708e-5f * q.grams * q.speed / std::max(0.003f, q.secs) > 300 * float(many) && b.wear.takes(k - LOW, Wear::KEY))
+            if (each * much > 3.7f && 1.2083e-5f * q.pushes() / std::max(0.003f, q.secs) > 300 * float(many) && b.wear.takes(k - LOW, Wear::KEY))
                 off(w, isBlack(k) ? forms::piano::BLACK : forms::piano::KEY, { 0, PIANO_SCALE[k - LOW].key, 4.5f }, n + uint32_t(k));
         }
-        if (what == LEG && from >= 0) w.bodies->cracks(w, w.self, forms::piano::LEG0 + from, q.at, q.way, q.grams * q.speed * 1.3f, q.secs, joules * 1e7f, much);
+        if (what == LEG && from >= 0) w.bodies->cracks(w, w.self, forms::piano::LEG0 + from, q.at, q.way, q.pushes(), q.secs, joules * 1e7f, much);
         else if (joules > 1) b.wear.cracks((joules - 1) * 0.0045f * (0.6f + 0.6f * q.sharp) * much * (std::fabs(q.way.z) < 0.45f ? 0.25f : 1.f));
         // (what comes down on it stands on its legs, and most on the nearest. Its case takes some 20 ms to give that on, and it presses on the
         // leg beside its middle, half as far out as it is wide: the plate has the same to hold as if the castor were pushed with a ninth of it)
@@ -96,7 +96,7 @@ if (each > 1.2f && World::some(n + uint32_t(k) * 17u) < 0.35f * each * much) unh
             if (const int i = nearest(b, p, far); i >= 0 && far < 110) {
                 const float share = 1 - far / 110;
                 const Vec out { p.x < FEET[i][0] ? 1.f : -1.f, 0, 0 };
-                w.bodies->cracks(w, w.self, forms::piano::LEG0 + i, w.me().place({ FEET[i][0], FEET[i][1], 5 }), w.me().place(out) - w.me().place({}), q.grams * q.speed * 0.11f * share, 0.02f, (joules - 25) * 0.06e7f * share, much);
+                w.bodies->cracks(w, w.self, forms::piano::LEG0 + i, w.me().place({ FEET[i][0], FEET[i][1], 5 }), w.me().place(out) - w.me().place({}), q.pushes() * 0.085f * share, 0.02f, (joules - 25) * 0.06e7f * share, much);
             }
         }
         if (joules > 3) b.roll.jolted(std::min(0.6f, 0.012f * joules));

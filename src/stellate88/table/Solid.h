@@ -30,6 +30,14 @@ struct Solid {
             std::fabs(across) * half.z : shape == CYLINDER ? half.z : radius) };
     }
 
+    // cubic cm
+    float volume() const {
+        constexpr float pi = 3.14159265f;
+        if (shape == BOX) return 8 * half.x * half.y * half.z;
+        const float ends = 4 * pi / 3 * radius * radius * radius;
+        return shape == SPHERE ? ends : 2 * pi * radius * radius * (shape == CYLINDER ? half.z : half.x) + (shape == CAPSULE ? ends : 0);
+    }
+
     // Turn about the upright, then tip the nose of a box up.
     Vec local(Vec p) const {
         const Vec d = p - centre;

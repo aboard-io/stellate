@@ -15,6 +15,7 @@ thing anvil v1
   stands 19 19 178
   weighs 30000
   gear 16 3.6 6 alone
+  of springSteel
   solid cylinder 0 0 6 2.4 171
   solid box 0 -4.4 5.4 4 5 4
   solid box -8 -0.8 6 15 7.4 19

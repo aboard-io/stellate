@@ -16,11 +16,12 @@ thing foot v1
   gear 16 3.6 6 alone
   roll
   wears
+  of springSteel
   solid box 0 -4.4 5.4 4 5 4
   solid box 1 -2.6 6 9 4.6 36
   solid cylinder 0 0 6 1.8 40
   solid box 3 -1.6 40 9 5.6 8.6
-  solid box 21 0 0 24 8 1.6
+  solid box 21 0 0 24 8 1.6 of beech
   solid box 29 0 1.6 5 3 10
   solid box 27.6 5.7 0 8.6 1.2 13
   solid box 27.6 -5.7 0 8.6 1.2 13

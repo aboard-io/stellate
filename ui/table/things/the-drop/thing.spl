@@ -21,6 +21,7 @@ thing the-drop v1
     part box 16 -15 0 24 120 23
     part box 44 -28.5 0 32 92 23
     part box 67.2 -35.7 0 14.5 69.5 23
+  of maplePly
   solid box 0 0 0 38.2 36.2 3
   solid box -46.7 -0.9 3 53.4 149 840 moves
   solid box -14 -1.2 3 12 148.4 840 moves

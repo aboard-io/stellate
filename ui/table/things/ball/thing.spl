@@ -12,6 +12,7 @@ thing ball v1
   native ball
   stands 20 20 40
   weighs 1900
+  of beech
   solid cylinder 0 0 0 9.5 12.4
   solid box -13 0 0 7.2 13.2 1.6
   solid cylinder -13 0 0 0.9 58.5
