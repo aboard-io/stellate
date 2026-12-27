@@ -26,6 +26,14 @@ test('each number of a short range is tried, and what is not all tried is said',
   assert.deepEqual(far({ t: { type: 'string' } }), [false, ['p:set t'], 3]); assert.deepEqual(far({ t: { type: 'string' } }, { words: { t: ['x'] } }), [true, [], 2]);
   assert.deepEqual(far({ l: { type: 'array', items: { type: 'boolean' } } })[0], false);
 });
+test('what is tried of a number, and what is made up, it may be: with one end, with an end that it must be over', () => {
+  for (const [n, tried] of [[{ type: 'integer', minimum: 5 }, [5, 6]], [{ type: 'integer', maximum: -3 }, [-4, -3]], [{ type: 'integer', exclusiveMinimum: 0, maximum: 3 }, [1, 2, 3]], [{ type: 'integer', minimum: 0, exclusiveMinimum: 0, maximum: 2 }, [1, 2]],
+    [{ type: 'number', exclusiveMinimum: 0, maximum: 2 }, [1, 2]], [{ type: 'number', minimum: 5, maximum: 9 }, [5, 9]], [{ type: 'integer' }, [0, 1]], [{ type: 'number', minimum: 0.5 }, [0.5, 1.5]]]) {
+    const p = { name: 'p', state: { v: null }, commands: { set: { doc: 'Sets it', input: takes({ n }), does: (_, a) => ({ set: { v: a.n } }) } } }, g = explore([p]);
+    assert.equal(g.refused, 0, JSON.stringify(n)); assert.deepEqual(g.states.slice(1).map(s => s.state.p.v), tried);
+    const f = fuzz([p], { steps: 300 }); assert.equal(f.refused, 0, JSON.stringify(n));
+  }
+});
 test('a way back that is wrong is found, by the shortest way', () => {
   const g = explore([cart(true)]); assert.match(g.broken.why, /taking it back leaves another state/); assert.equal(g.broken.way.length, 1);
   const f = fuzz([cart(true)], { steps: 500 }); assert.equal(f.broken.way.length, 1);
@@ -35,7 +43,7 @@ test('keys: how they are written, and two that one press does', () => {
   // Option makes a sign of a letter, and another alphabet another letter; what AltGr types is what it types
   assert.equal(keyOf({ key: '∑', code: 'KeyW', altKey: true, metaKey: true }), 'Mod+Alt+W'); assert.equal(keyOf({ key: 'я', code: 'KeyZ', ctrlKey: true }), 'Mod+Z'); assert.equal(keyOf({ key: 'я', code: 'KeyZ' }), 'Я');
   assert.equal(keyOf({ key: '€', code: 'KeyE', ctrlKey: true, altKey: true, getModifierState: () => true }), 'Mod+Alt+€');
-  assert.equal(keyName('Mod+Shift+Z', true), 'Command Shift Z'); assert.equal(keyName('Alt+ArrowLeft'), 'Alt Left');
+  assert.equal(keyName('Mod+Shift+Z', true), 'Command Shift Z'); assert.equal(keyName('Alt+ArrowLeft'), 'Alt Left'); assert.deepEqual([keyName(' '), keyName('Mod+ '), keyName('Mod++')], ['Space', 'Ctrl Space', 'Ctrl +']);
   const l = [{ id: 'b', keys: 'A' }, { id: 'a', keys: ['A', 'B'] }, { id: 'c', keys: 'B', at: 'cell' }, { id: 'd' }];
   assert.deepEqual(clashes(l), { twice: [{ key: 'A', pair: 'a ~ b' }, { key: 'B', pair: 'a ~ c' }], stale: [] });
   assert.deepEqual(clashes(l, { meets: (a, b) => a.at === b.at, known: { 'a ~ b': 'meant so', 'a ~ c': 'was' } }), { twice: [], stale: ['a ~ c'] });

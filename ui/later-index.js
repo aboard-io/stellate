@@ -296,7 +296,7 @@ files: [
 {"file":"synthbook-pages.js","lines":766,"hash":"2dvujp0cmkz","names":{"S88SynthbookPages":"o"}},
 {"file":"new-school.js","lines":78,"hash":"1z3o0c62ave","names":{"S88NewSchool":"o"}},
 {"file":"stellate-85-voices.js","lines":248,"hash":"g0ly24otqe","names":{"S88S85":"o"}},
-{"file":"os/core/command-graph.js","lines":2732,"hash":"11fv022bu0i","names":{"S88CommandGraph":"o"}},
+{"file":"os/core/command-graph.js","lines":2741,"hash":"25hv2cj7e7r","names":{"S88CommandGraph":"o"}},
 {"file":"os/core/tape-path.js","lines":486,"hash":"20bzt5lbvqo","names":{"S88TapePath":"o"}},
 {"file":"os/core/tape-heads.js","lines":152,"hash":"2gljzulo85x","names":{"S88TapeHeads":"o"}},
 {"file":"os/core/tape-time.js","lines":67,"hash":"1a766320lvx","names":{"S88TapeTime":"o"}},

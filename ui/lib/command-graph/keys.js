@@ -10,7 +10,7 @@ const keyOf = e => {
 };
 
 /** The same for a person @param {string} key @param {boolean} [mac] */
-const keyName = (key, mac = false) => key.replace('Mod+', mac ? 'Command ' : 'Ctrl ').replace('Shift+', 'Shift ').replace('Alt+', mac ? 'Option ' : 'Alt ').replace('Arrow', '');
+const keyName = (key, mac = false) => key.replace('Mod+', mac ? 'Command ' : 'Ctrl ').replace('Shift+', 'Shift ').replace('Alt+', mac ? 'Option ' : 'Alt ').replace('Arrow', '').replace(/ $/, 'Space');
 
 /** Keys that mean two things at once. meets: whether one press can reach both, and it can when nothing is said. known: pairs that are
  * meant so, 'a ~ b' with the names in order, each with why. stale: the known ones that do not meet any more

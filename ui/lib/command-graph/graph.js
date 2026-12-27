@@ -5,7 +5,7 @@
 // way there. `explore` tries all; `fuzz` goes far by chance, and then drops every step that was not needed. Nothing here knows of a map,
 // or of anything else that the commands are about: whoever has a world outside says what it may tell (`outside`). No page in it. MIT
 import { createEngine } from './engine.js';
-import { chance, made } from './json.js';
+import { chance, made, range } from './json.js';
 /** @typedef {import('./index.js').WalkOptions} Options */
 /** @typedef {import('./index.js').Step} Step */
 /** @typedef {{ slices: any, waits: readonly any[] }} State what is so, and the effects that have not answered yet */
@@ -20,9 +20,12 @@ function* every(s, named, some, name = '') {
   else if (s?.type === 'boolean') yield* [false, true];
   else if (s?.type === 'string') { const l = named(name)?.filter(v => typeof v === 'string'); if (!l) some(name); yield* l ?? WORDS; }
   else if (s?.type === 'number' || s?.type === 'integer') {
-    const l = named(name)?.filter(v => typeof v === 'number'), lo = s.minimum ?? 0, hi = s.maximum ?? 1, n = hi - Math.ceil(lo) + 1;
+    const l = named(name)?.filter(v => typeof v === 'number'), [least, most] = range(s), over = s.exclusiveMinimum;
+    // (where only one end is said, the other is one step from it. What it must be over is not tried itself)
+    let lo = least ?? Math.min(0, (most ?? 1) - 1); const hi = most ?? Math.max(1, lo + 1), n = hi - lo + 1;
+    if (s.type === 'number' && over !== undefined && lo <= over) lo = over + (hi - over) / 2;
     if (l?.length) yield* l;
-    else if (s.type === 'integer' && s.minimum !== undefined && s.maximum !== undefined && n <= NEAR) yield* Array.from({ length: n }, (_, i) => Math.ceil(lo) + i);
+    else if (s.type === 'integer' && least !== undefined && most !== undefined && n <= NEAR) yield* Array.from({ length: n }, (_, i) => lo + i);
     else { if (lo !== hi) some(name); yield* new Set([lo, hi]); }
   }
   else if (s?.type === 'array') { if (s.maxItems !== 0 && s.maxItems !== 1) some(name); yield []; for (const q of every(s.items, named, some, name)) yield [q]; }
