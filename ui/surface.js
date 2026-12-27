@@ -257,7 +257,7 @@ function song(region) {
   const box = pane(region, ''), surface = () => box.querySelector('.surface');
   const draw = () => {
     g.U.from = Math.min(g.U.from, bars.last(box));
-    box.replaceChildren(...g.arrange(box));
+    P.fill(box, g.arrange(box));
     surface().scrollLeft = g.U.from * g.barWide(box);
     g.holdName(surface());
     wholeRows(surface());
