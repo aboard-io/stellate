@@ -19,11 +19,13 @@ const f = v => String(Math.round(v * 10) / 10);
 /** the cube as it stands, for a picture of the panel, until the one that is alive is over it */
 function still(face) {
   const set = wavesOf(face), C = root.S88Cube, [, , w, h] = BOX, at = ['x', 'y', 'z'].map(k => { const q = face.module.knobs.find(x => x.node.endsWith('.i_' + k)); return q ? q.value : 0.5; }); if (!C) return '';
+  if (!(set?.dims?.[1] > 1)) at[1] = 0.5;
+  if (!(set?.dims?.[2] > 1)) at[2] = 0.5;
   const S = C.shape(w - 34, h - 52, { pad: 22, padY: 40, mid: 0.5 }), poly = (l, more) => `<path d="M${l.map(q => S.at(...q).map(f).join()).join('L')}Z" ${more}/>`, line = (a, b, more = '') => `<path d="M${S.at(...a).map(f)}L${S.at(...b).map(f)}" fill="none" ${more}/>`, R = S.sz * 0.13, p = S.at(...at), foot = S.at(at[0], at[1], 0);
   const d = (set && set.dims) || [1, 1, 1], pick = n => (n < 2 ? [0.5] : [0, 1, 2, 3, 4].slice(0, Math.min(5, n)).map((_, i, l) => i / (l.length - 1))); let waves = '';
   if (set) for (const z of pick(d[2])) for (const y of pick(d[1])) for (const x of pick(d[0])) { const s = S.at(x, y, z); waves += `<path d="M${Array.from({ length: 13 }, (_, i) => f(s[0] + (i / 12 - 0.5) * 1.9 * R) + ',' + f(s[1] - M().cubeAt(set, x * 127, y * 127, i / 12, z * 127) * R * 0.5)).join('L')}"/>`; }
   return `<svg class="cl-still" viewBox="0 0 ${w} ${h}" aria-hidden="true">${poly([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], 'fill="#e9c6b3"')}${poly([[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]], 'fill="#f3ddcf"')}${poly([[0, 0, 0], [0, 1, 0], [0, 1, 1], [0, 0, 1]], 'fill="#f8eadf"')}
-    <g fill="none" stroke="#a8583a" stroke-width="2" stroke-opacity="0.6">${waves}</g>${poly([[0, 0, at[2]], [1, 0, at[2]], [1, 1, at[2]], [0, 1, at[2]]], `fill="${HOT}" fill-opacity="0.3" stroke="${HOT}" stroke-width="1.6"`)}<path d="M${p.map(f)}L${foot.map(f)}" stroke="#1c1e21" stroke-dasharray="2 3"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(S.sz * 0.062)}" fill="${HOT}" stroke="#fff" stroke-width="3"/>
+    <g fill="none" stroke="#a8583a" stroke-width="2" stroke-opacity="0.6">${waves}</g>${d[1] <= 1 ? line([0, 0.5, at[2]], [1, 0.5, at[2]], 'stroke="#e2683c" stroke-width="2"') : poly([[0, 0, at[2]], [1, 0, at[2]], [1, 1, at[2]], [0, 1, at[2]]], `fill="${HOT}" fill-opacity="0.3" stroke="${HOT}" stroke-width="1.6"`)}<path d="M${p.map(f)}L${foot.map(f)}" stroke="#1c1e21" stroke-dasharray="2 3"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(S.sz * 0.062)}" fill="${HOT}" stroke="#fff" stroke-width="3"/>
     <g stroke="#8a4a32" stroke-width="2">${[[[1, 0, 0], [1, 1, 0]], [[1, 1, 0], [0, 1, 0]], [[0, 0, 1], [1, 0, 1]], [[1, 0, 1], [1, 1, 1]], [[1, 1, 1], [0, 1, 1]], [[0, 1, 1], [0, 0, 1]], [[1, 0, 0], [1, 0, 1]], [[1, 1, 0], [1, 1, 1]], [[0, 1, 0], [0, 1, 1]]].map(([a, b]) => line(a, b)).join('')}</g></svg>`;
 }
 /** which waves: a list, and the one before and after */
@@ -51,6 +53,7 @@ function live(box, track, face) {
 const title = (P, t, x, y) => P.word(t, x, y, { size: 6.4, track: 0.3, anchor: 'start' });
 root.S88Classics.define('wavecube', { face: 'geo', w: W, h: H, ink: PALE, controls, eyes: ['at_x', 'at_y', 'at_z'], tick: live,
   body: (P, face) => P.plate(0, 0, W, H, SEA, 'satin', 6, 'cl-body') + P.plate(...BOX, CREAM, 'satin', 3, 'cl-inset') + `<div class="cl-cube" data-near style="left:${BOX[0]}px;top:${BOX[1]}px;width:${BOX[2]}px;height:${BOX[3]}px">${still(face)}</div>` + chooser(face),
-  print: P => P.word('WAVE CUBE', 24, 45, { size: 11, track: 0.26, wide: 1.05, pen: 1.8, anchor: 'start' }) + title(P, 'THE POINT', 572, 66) + title(P, 'WHAT THE KEY DOES', 572, 192) + title(P, 'ROUND BY ITSELF', 572, 316) + title(P, 'SOUND', 780, 316) + title(P, 'LOUDNESS', 572, 440)
+  print: (P, face) => P.word('WAVE CUBE', 24, 45, { size: 11, track: 0.26, wide: 1.05, pen: 1.8, anchor: 'start' }) + title(P, 'THE POINT', 572, 66)
+    + [1, 2].filter(i => !(wavesOf(face)?.dims?.[i] > 1)).map(i => P.word('XYZ'[i] + ' ' + msg('wave-free').toUpperCase(), X[i], 66)).join('') + title(P, 'WHAT THE KEY DOES', 572, 192) + title(P, 'ROUND BY ITSELF', 572, 316) + title(P, 'SOUND', 780, 316) + title(P, 'LOUDNESS', 572, 440)
     + [176, 300, 424].map(y => P.line(572, y, 968, y)).join('') + controls.filter(c => c.word).map(c => P.word(c.word, c.x, 574)).join('') });
 })(typeof window !== 'undefined' ? window : globalThis);

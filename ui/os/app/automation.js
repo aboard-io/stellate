@@ -332,7 +332,9 @@ C.defs('arrange', [
       list.push({ id, name: String(a.name || laneName(target)).slice(0, 24), target, mode: 'override', on: 1, points: cleanPoints(a.points || presetPoints('RISE')) }); // (none: the line is still to be drawn, and moves nothing until then)
       state.selId = id;
       state.showArrange = true;
-      return [O.set(['automation'], list)];
+      // (a knob of a rack that a lane is to move takes one of the twelve places that can be moved)
+      const own = target.param.startsWith('host:') ? /** @type {any} */ (window).S88Hosts.assignOps(c.s, t, target.param.slice(5)).ops : [];
+      return own.concat([O.set(['automation'], list)]);
     } },
   { id: 'auto.remove', args: { id: 'str' }, label: 'REMOVE LANE', icon: 'trash', tip: 'Remove this arrangement automation lane',
     when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,

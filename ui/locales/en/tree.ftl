@@ -165,7 +165,7 @@ tree-a-drawn-step = A drawn step
 # Design > Genre
 tree-a-drum-step = A drum step
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-a-frame = A frame
 
 # Track > Pattern > Notes
@@ -207,14 +207,11 @@ tree-a-move-of-the-blend = A move of the blend
 # Design > Genre
 tree-a-new-genre = A new genre
 
-# Library > Cube
+# Library > Wave cubes
 tree-a-new-path = A new path
 
 # Chords
 tree-a-new-sequence = A new sequence
-
-# Track > Sound > Layer > Table
-tree-a-new-set = A new set
 
 # Track > Pattern > Drums
 tree-a-note = A note
@@ -306,9 +303,6 @@ tree-a-wave-flag = A wave flag
 # Track > Sound > Chip
 tree-a-wave-ram-step = A wave ram step
 
-# Track > Sound > Layer > Table
-tree-a-wavetable-set = A wavetable set
-
 # Track > Pattern > Words
 tree-a-whole-lyric = A whole lyric
 
@@ -357,7 +351,7 @@ tree-add-a-cycle = Add a cycle
 # Track > Sound > Driver
 tree-add-a-driver = Add a driver
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-add-a-frame = Add a frame
 
 # Mix > Bus
@@ -380,6 +374,9 @@ tree-add-a-point-to-the-lfo = Add a point to the LFO
 
 # Track > Sound > Route
 tree-add-a-route = Add a route
+
+# Library > Wave cubes
+tree-add-a-row = Add a row
 
 # Design > Genre > Sec
 tree-add-a-section = Add a section
@@ -1248,6 +1245,9 @@ tree-choose = Choose
 # Track > Sound > From a recording
 tree-choose-a-recording = Choose a recording
 
+# Library > Wave cubes
+tree-choose-a-wave-cube = Choose a wave cube
+
 # Track > Clip
 tree-choose-notes = Choose notes
 
@@ -1326,7 +1326,7 @@ tree-clear = Clear
 # Loop
 tree-clear-loop = Clear loop
 
-# Track > Sound > Layer > Neuron
+# Track > Sound > Layer > NEURON
 tree-clear-neuron-matrix = Clear neuron matrix
 
 # Studios > Play
@@ -1566,14 +1566,14 @@ tree-copy-the-insert = Copy the insert
 # Design > Genre > Sec
 tree-copy-the-section = Copy the section
 
-# Track > Sound > Layer > Table
-tree-copy-the-set = Copy the set
-
 # Picture > Film
 tree-copy-thing = Copy thing
 
 # Track > Sound > Layer
 tree-copy-to-the-next = Copy to the next
+
+# Library > Wave cubes
+tree-copy-wave-cube = Copy wave cube
 
 # Labs > Drones
 tree-cord = Cord
@@ -1815,7 +1815,7 @@ tree-delete-the-chord = Delete the chord
 # Design > Genre > Beat
 tree-delete-the-drum-bar = Delete the drum bar
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-delete-the-frame = Delete the frame
 
 # Design > Genre
@@ -1839,9 +1839,6 @@ tree-delete-the-section = Delete the section
 # Chords
 tree-delete-the-sequence = Delete the sequence
 
-# Track > Sound > Layer > Table
-tree-delete-the-set = Delete the set
-
 # Design > Genre > Tune
 tree-delete-the-theme = Delete the theme
 
@@ -1850,6 +1847,9 @@ tree-delete-the-variation = Delete the variation
 
 # Track > Pattern > Sub
 tree-delete-variant = Delete variant
+
+# Library > Wave cubes
+tree-delete-wave-cube = Delete wave cube
 
 # Song > Meter
 tree-den = Den
@@ -1914,8 +1914,17 @@ tree-digi = Digi
 # Choice for oscillator waveform
 tree-digital-noise = Digital noise
 
-# Library > Table
+# Library > Wave cubes
 tree-dim = Dim
+
+# Library > Wave cubes
+tree-dim-1 = Dim 1
+
+# Library > Wave cubes
+tree-dim-2 = Dim 2
+
+# Library > Wave cubes
+tree-dim-3 = Dim 3
 
 # Choice for Filter
 tree-diode-24 = Diode 24
@@ -2013,7 +2022,7 @@ tree-draw = Draw
 # Labs > Life
 tree-draw-a-cell = Draw a cell
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-draw-a-frame = Draw a frame
 
 # Track > Pattern > Lane
@@ -2031,7 +2040,7 @@ tree-draw-a-step = Draw a step
 # Track > Pattern > Tools
 tree-draw-chords = Draw chords
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-draw-it = Draw it
 
 # Picture > Paint
@@ -2139,7 +2148,7 @@ tree-duplicate-section = Duplicate section
 # Chords > Chord
 tree-duplicate-the-chord = Duplicate the chord
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-duplicate-the-frame = Duplicate the frame
 
 # Library > Path
@@ -2778,7 +2787,7 @@ tree-frame = Frame
 # Choice for Phys model
 tree-frame-drum = Frame drum
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-frame-op = Frame op
 
 # Picture > Library
@@ -3007,7 +3016,7 @@ tree-globe = Globe
 tree-glock = Glock
 
 # Track > Sound > Layer > Voice
-tree-glottis-wave = Glottis wave
+tree-glottis-wave-cube = Glottis wave cube
 
 # Mix
 tree-glue = Glue
@@ -3192,7 +3201,7 @@ tree-harmonic-min = Harmonic min
 # Choice for Phys model
 tree-harmonica = Harmonica
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-harmonics = Harmonics
 
 # Choice for tracks.#.patch.strip.inserts.#.type
@@ -4449,9 +4458,6 @@ tree-it = It
 # Track > Sound > Second filter
 tree-its-bright = Its bright
 
-# Track > Sound > Layer > Table
-tree-its-cube = Its cube
-
 # Track > Sound > Second filter
 tree-its-edge = Its edge
 
@@ -5283,7 +5289,7 @@ tree-major = Major
 # Choice for Pitch fix Scale
 tree-major-pentatonic = Major pentatonic
 
-# Library > Cube
+# Library > Wave cubes
 tree-make = Make
 
 # Track > Post office
@@ -5294,9 +5300,6 @@ tree-make-chords = Make chords
 
 # Track > Clip > Takes
 tree-make-comp = Make comp
-
-# Track > Clip
-tree-make-cube = Make cube
 
 # Picture
 tree-make-independent = Make independent
@@ -5321,6 +5324,9 @@ tree-make-the-song = Make the song
 
 # Mix
 tree-make-up = Make up
+
+# Track > Clip
+tree-make-wave-cube = Make wave cube
 
 # Studios > Room
 tree-make-your-own = Make your own
@@ -5571,13 +5577,13 @@ tree-morph = Morph
 # Track > Sound > Layer
 tree-morph-axis = Morph axis
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-morph-to-a-frame = Morph to a frame
 
 # Track > Sound > Layer > Morph
 tree-morph-to-a-point = Morph to a point
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-morph-to-here = Morph to here
 
 # Choice for labs.mishear.line.#
@@ -5691,7 +5697,7 @@ tree-move-sub = Move sub
 # Mix > Effect
 tree-move-the-effect = Move the effect
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-move-the-frame-later = Move the frame later
 
 # Track > Effect
@@ -5700,7 +5706,7 @@ tree-move-the-insert = Move the insert
 # Track > Clip
 tree-move-the-notes = Move the notes
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-move-the-operator-here = Move the operator here
 
 # Design > Genre > Sec
@@ -5809,7 +5815,7 @@ tree-neon = Neon
 tree-net = Net
 
 # Track > Sound > Layer
-tree-neuron = Neuron
+tree-neuron = NEURON
 
 # Track > Handwriting > Sketch
 tree-new = New
@@ -5822,9 +5828,6 @@ tree-new-call = New call
 
 # Studios > Course
 tree-new-cantus = New cantus
-
-# Track > Sound > Layer > Table
-tree-new-cube = New cube
 
 # Design
 tree-new-design = New design
@@ -5879,6 +5882,9 @@ tree-new-theme = New theme
 
 # Track > Pattern > Sub
 tree-new-variant = New variant
+
+# Library > Wave cubes
+tree-new-wave-cube = New wave cube
 
 # Choice for video.channels.#.font
 tree-news = News
@@ -6500,6 +6506,9 @@ tree-open-strings = Open strings
 
 # Track > Sound > Layer
 tree-open-the-rack = Open the rack
+
+# Library > Wave cubes
+tree-open-wave-cube = Open wave cube
 
 # Track > Sound > Layer
 tree-operator-kind = Operator kind
@@ -7524,7 +7533,7 @@ tree-play-loop = Play loop
 # Labs > Radiophonic
 tree-play-mix = Play mix
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-play-on-the-operator = Play on the operator
 
 # Track > Sound > Layer > Sample
@@ -7653,7 +7662,7 @@ tree-prefer-freeze = Prefer freeze
 # Choice for Built model
 tree-prepared = Prepared
 
-# Track > Sound > Driver
+# Track
 tree-preset = Preset
 
 # Track > Sound
@@ -7769,9 +7778,6 @@ tree-put-a-film-in = Put a film in
 
 # Track > Pattern
 tree-put-a-pattern-in = Put a pattern in
-
-# Track > Sound > Layer > Table
-tree-put-a-set = Put a set
 
 # Song
 tree-put-a-song-in = Put a song in
@@ -7935,7 +7941,7 @@ tree-read-pointer-actions = Read pointer actions
 # Track > Sound > Rack
 tree-read-the-rack = Read the rack
 
-# Library > Cube
+# Library > Wave cubes
 tree-rec = Rec
 
 # Arrange > Automation
@@ -7952,6 +7958,9 @@ tree-record-a-drone = Record a drone
 
 # Library > Path
 tree-record-a-path = Record a path
+
+# Library > Wave cubes
+tree-record-a-wave-cube = Record a wave cube
 
 # Track > Clip
 tree-record-audio = Record audio
@@ -8124,11 +8133,14 @@ tree-remove-track = Remove track
 # Keyboards > Zone
 tree-remove-zone = Remove zone
 
+# Track > Sound > Rack
+tree-rename = Rename
+
 # Song > Inputs and outputs > Bus
 tree-rename-bus = Rename bus
 
-# Track > Sound > Layer > Table
-tree-rename-the-set = Rename the set
+# Library > Wave cubes
+tree-rename-wave-cube = Rename wave cube
 
 # Picture
 tree-render = Render
@@ -8154,9 +8166,6 @@ tree-replant = Replant
 # Track > Sound > Layer > Sample
 tree-resample-sound = Resample sound
 
-# Track > Sound > Layer > Table
-tree-resample-to-cube = Resample to cube
-
 # Loss
 tree-reset = Reset
 
@@ -8171,6 +8180,9 @@ tree-reset-the-master = Reset the master
 
 # Track > Sound > Pad strip
 tree-reset-the-pad-strip = Reset the pad strip
+
+# Library > Wave cubes
+tree-reshape-waves = Reshape waves
 
 # Track > Free clip
 tree-resize-free-clip = Resize free clip
@@ -8444,6 +8456,9 @@ tree-save-a-path = Save a path
 
 # Program > Kit > Builder
 tree-save-and-run = Save & run
+
+# Track > Sound > Rack
+tree-save-as = Save as
 
 # Picture > Channel
 tree-save-as-scene = Save as scene
@@ -9300,6 +9315,9 @@ tree-stops = Stops
 # Track > Sound > Layer > FM
 tree-store = Store
 
+# Library > Wave cubes
+tree-store-a-wave-cube = Store a wave cube
+
 # Track > Sound > Layer > Playback
 tree-stored-as = Stored as
 
@@ -9472,7 +9490,7 @@ tree-swarm = Swarm
 tree-sweep = Sweep
 
 # Track > Sound > Route
-tree-sweep-the-cube = Sweep the cube
+tree-sweep-the-wave-cube = Sweep the wave cube
 
 # Song
 tree-swell = Swell
@@ -9525,7 +9543,7 @@ tree-t = T
 # Choice for Hand model
 tree-tabla = Tabla
 
-# Library
+# Tape
 tree-table = Table
 
 # Choice for Ping-pong II Ball
@@ -9741,9 +9759,6 @@ tree-the-scene-s-chords = The scene's chords
 # Band
 tree-the-seed = The seed
 
-# Track > Sound > Layer
-tree-the-shape = The shape
-
 # Track > Sound
 tree-the-sound = The sound
 
@@ -9764,9 +9779,6 @@ tree-the-track-s-tuning = The track's tuning
 
 # Track > Sound > Layer > Voice
 tree-the-vowel-square = The vowel square
-
-# Track > Sound > Layer
-tree-the-wavetable-set = The wavetable set
 
 # Track > Tone
 tree-the-whole-eq = The whole EQ
@@ -10152,7 +10164,7 @@ tree-tromborgan = Tromborgan
 # Choice for Brass model
 tree-trumpet = Trumpet
 
-# Library > Cube
+# Library > Wave cubes
 tree-try = Try
 
 # Choice for Brass model
@@ -10692,7 +10704,7 @@ tree-wander-blend = Wander blend
 # Chords
 tree-wander-chords = Wander chords
 
-# Library > Cube
+# Library > Wave cubes
 tree-wander-cube = Wander cube
 
 # Track > Effect
@@ -10731,11 +10743,17 @@ tree-water = Water
 # Track > Sound > LFO
 tree-wave = Wave
 
-# Choice for Spectra model
-tree-wave-particles = Wave particles
+# Track > Sound > Layer
+tree-wave-cube = Wave cube
 
 # Track > Sound > Layer
-tree-wave-set = Wave set
+tree-wave-cube-by-name = Wave cube by name
+
+# Library
+tree-wave-cubes = Wave cubes
+
+# Choice for Spectra model
+tree-wave-particles = Wave particles
 
 # Track > Sound > Layer
 tree-waves = Waves

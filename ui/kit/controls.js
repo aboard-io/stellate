@@ -58,6 +58,33 @@ function pad(o) {
 // ---- the wave cube, solid: the waves of its set stand where they are in it, the sheet is where it reads, and the point is dragged
 // across the sheet (X and Y) and past its edges, or by the rail, up and down (Z). kit/cube.js has the geometry and the hand
 const cubes = new Set(), CB = () => root.S88Cube, lit = new Map();
+// Use the bank index for op.table, the name for the row copied into the song.
+function cubeChoices(k, name, nice, act, change = true) {
+  const all = root.S88D.tableSets(root.S88.song), now = all.find(s => s.name === name);
+  if (!now) return [];
+  const choices = (label, axis) => {
+    const groups = new Map();
+    all.forEach((s, i) => {
+      if (axis && (s.dims?.[1] > 1 || s.dims?.[2] > 1)) return;
+      const group = root.S88Library.waveGroup(s.name, s.cat);
+      if (!groups.has(group)) groups.set(group, []);
+      groups.get(group).push(h('option', { value: String(i), selected: !axis && s.name === name }, nice(s.name)));
+    });
+    return h('label', { class: 'fld' }, h('select', { class: 'pl-pick', 'aria-label': label,
+      'data-k': 'wave-' + k + '-' + (axis || 'set'), onchange: e => {
+        const value = +e.target.value;
+        if (!axis) return act('op.table', { k, value });
+        e.target.selectedIndex = 0;
+        act('cube.addRow', { k, axis, row: all[value].name });
+      } }, axis && h('option', { selected: true, disabled: true }, msg('wave-free')),
+      [...groups].map(([g, options]) => h('optgroup', { label: msg('wave-family-' + g.toLowerCase()) }, options))),
+    h('b', null, label));
+  };
+  const out = change ? [choices(msg('lfo-shape-cube'))] : [];
+  for (const axis of ['Y', 'Z']) if (!(now.dims?.[axis === 'Y' ? 1 : 2] > 1))
+    out.push(choices(msg('wave-add-row', { axis }), axis));
+  return out;
+}
 /** the waves of a set that are drawn, five to an axis at most: [[x, y, z, points]], 0 to 1 */
 function nodes(set) { const old = lit.get(set.name); if (old && old.of === set.frames) return old.list; const d = set.dims || [set.frames.length, 1, 1], pick = n => n < 2 ? [0.5] : Array.from({ length: Math.min(5, n) }, (_, i, m = Math.min(5, n)) => i / (m - 1)), list = [];
   for (const z of pick(d[2] || 1)) for (const y of pick(d[1] || 1)) for (const x of pick(d[0])) { const i = Math.round(x * (d[0] - 1)), j = (d[1] || 1) > 1 ? Math.round(y * (d[1] - 1)) : 0, k = (d[2] || 1) > 1 ? Math.round(z * (d[2] - 1)) : 0, f = set.frames[Math.min(set.frames.length - 1, i + d[0] * (j + (d[1] || 1) * k))] || [0]; list.push([x, y, z, Array.from({ length: 25 }, (_, q) => f[Math.floor(q / 25 * f.length)] || 0)]); }
@@ -66,19 +93,25 @@ function nodes(set) { const old = lit.get(set.name); if (old && old.of === set.f
 function cube(o) {
   const lo = o.lo ?? 0, hi = o.hi ?? 127, to = v => (v - lo) / (hi - lo), back = v => Math.round(lo + v * (hi - lo)), dims = o.set ? o.set.dims || [8, 1, 1] : [2, 2, 2], hasY = (dims[1] || 1) > 1, hasZ = (dims[2] || 1) > 1, c = o.color || HUES.move;
   let v = o.point.map(to), seen = null, trail = [], G = null, painted = '';
-  const cv = h('canvas'), e = h('div', { class: 'pc-cube' + (o.still ? ' still' : ''), title: o.still || !root.S88L10n ? null : msg('control-cube-hint') }, cv);
+  const cv = h('canvas'), e = h('div', { class: 'pc-cube' + (o.still ? ' still' : ''), title: o.still || !root.S88L10n ? null : msg(hasY ? 'control-cube-hint' : 'wave-row-hint') }, cv);
   const paint = () => { const w = cv.clientWidth, ht = cv.clientHeight; if (!w || !ht) return; const d = w < 200 ? 2.5 : 3, W = Math.round(w * d), H = Math.round(ht * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, ht);
     const strip = o.wave && !o.still ? Math.min(52, ht * 0.2) : 0, rail = hasZ && !o.still ? 34 : 0, S = CB().shape(w - rail, ht - strip, { pad: o.still ? 14 : 22, padY: o.still ? 12 : 40, mid: 0.5 }), P = S.at, p = seen || v, at = [p[0], hasY ? p[1] : 0.5, hasZ ? p[2] : 0.5], face = (q, fill) => { g.beginPath(); q.forEach((a, i) => { const z = P(...a); g[i ? 'lineTo' : 'moveTo'](z[0], z[1]); }); g.closePath(); g.fillStyle = fill; g.fill(); }, line = (a, b) => { const s = P(...a), t = P(...b); g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(t[0], t[1]); g.stroke(); }, mix = (n, k = '#fff') => `color-mix(in srgb, ${c} ${n}%, ${k})`; G = { S, rail, w, box: ht - strip };
     g.lineJoin = g.lineCap = 'round'; face([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], mix(30)); face([[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]], mix(17)); face([[0, 0, 0], [0, 1, 0], [0, 1, 1], [0, 0, 1]], mix(10));
     g.strokeStyle = mix(55); g.lineWidth = 1; for (const b of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) line([0, 0, 0], b);
-    const sheet = () => { g.globalAlpha = 0.34; face([[0, 0, at[2]], [1, 0, at[2]], [1, 1, at[2]], [0, 1, at[2]]], c); g.globalAlpha = 1; g.strokeStyle = c; g.lineWidth = 1.4; [[[0, 0], [1, 0]], [[1, 0], [1, 1]], [[1, 1], [0, 1]], [[0, 1], [0, 0]]].forEach(([a, b]) => line([...a, at[2]], [...b, at[2]])); g.globalAlpha = 0.6; g.lineWidth = 1; line([at[0], 0, at[2]], [at[0], 1, at[2]]); line([0, at[1], at[2]], [1, at[1], at[2]]); g.globalAlpha = 1; };
+    const sheet = () => {
+      if (!hasY) {
+        g.strokeStyle = c; g.lineWidth = 2;
+        line([0, 0.5, at[2]], [1, 0.5, at[2]]);
+        return;
+      }
+      g.globalAlpha = 0.34; face([[0, 0, at[2]], [1, 0, at[2]], [1, 1, at[2]], [0, 1, at[2]]], c); g.globalAlpha = 1; g.strokeStyle = c; g.lineWidth = 1.4; [[[0, 0], [1, 0]], [[1, 0], [1, 1]], [[1, 1], [0, 1]], [[0, 1], [0, 0]]].forEach(([a, b]) => line([...a, at[2]], [...b, at[2]])); g.globalAlpha = 0.6; g.lineWidth = 1; line([at[0], 0, at[2]], [at[0], 1, at[2]]); line([0, at[1], at[2]], [1, at[1], at[2]]); g.globalAlpha = 1; };
     let under = false; const list = o.set ? nodes(o.set) : [], r = S.sz * 0.13;
     for (const [x, y, z, f] of list) { if (!under && z > at[2] + 1e-6) { sheet(); under = true; } const s = P(x, y, z), near = Math.max(0, 1 - Math.hypot((x - at[0]) * 1.2, hasY ? (y - at[1]) * 1.2 : 0, hasZ ? (z - at[2]) * 1.6 : 0)), k = 0.8 + near * 0.75; g.strokeStyle = mix(near > 0.5 ? 70 : 88, '#1c1e21'); g.globalAlpha = 0.5 + near * 0.5; g.lineWidth = Math.max(0.7, S.sz / 100 * (1.5 + near * 1.7)); g.beginPath(); f.forEach((a, i) => g.lineTo(s[0] + (i / 24 - 0.5) * 2.3 * r * k, s[1] - a * r * 0.62 * k)); g.stroke(); g.globalAlpha = 1; }
     if (!under) sheet();
     if (trail.length > 1) { g.strokeStyle = c; g.lineWidth = 2; g.globalAlpha = 0.55; g.beginPath(); trail.forEach(q => { const s = P(q[0], hasY ? q[1] : 0.5, hasZ ? q[2] : 0.5); g.lineTo(s[0], s[1]); }); g.stroke(); g.globalAlpha = 1; }
     // (how far what moves it can take it, a line each way, through where the hand put it)
     const home = [v[0], hasY ? v[1] : 0.5, hasZ ? v[2] : 0.5], far = !o.still && o.far?.();
-    (far || []).forEach((q, i) => { if (!q) return; g.strokeStyle = '#0b7fc4'; g.lineWidth = 3; line(...q.map(x => home.map((a, k) => (k === i ? clamp(to(x), 0, 1) : a)))); });
+    (far || []).forEach((q, i) => { if (!q || i === 1 && !hasY || i === 2 && !hasZ) return; g.strokeStyle = '#0b7fc4'; g.lineWidth = 3; line(...q.map(x => home.map((a, k) => (k === i ? clamp(to(x), 0, 1) : a)))); });
     const m = P(...at), f0 = P(at[0], at[1], 0), R = Math.max(3.5, S.sz * 0.062); g.setLineDash([2, 3]); g.strokeStyle = '#1c1e21'; g.lineWidth = 1; g.beginPath(); g.moveTo(m[0], m[1]); g.lineTo(f0[0], f0[1]); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(24,30,34,.28)'; g.beginPath(); g.ellipse(f0[0], f0[1], R * 0.9, R * 0.45, 0, 0, 7); g.fill();
     const ball = g.createRadialGradient(m[0] - R * 0.35, m[1] - R * 0.4, R * 0.1, m[0], m[1], R); ball.addColorStop(0, '#fff'); ball.addColorStop(0.35, mix(62)); ball.addColorStop(1, mix(80, '#000')); g.fillStyle = ball; g.beginPath(); g.arc(m[0], m[1], R, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, R * 0.2); g.stroke();
     if (seen && !o.still) { const s = P(v[0], hasY ? v[1] : 0.5, hasZ ? v[2] : 0.5); g.strokeStyle = '#1c1e21'; g.lineWidth = 1.5; g.beginPath(); g.arc(s[0], s[1], R * 0.8, 0, 7); g.stroke(); }
@@ -86,12 +119,12 @@ function cube(o) {
     if (!o.still) { g.fillStyle = '#1c1e21'; g.font = '700 12px "Avenir Next", system-ui, sans-serif'; g.textAlign = 'center'; for (const [n, a, dx, dy] of [['X', [1, 0, 0], 9, 6], ['Y', [0, 1, 0], -9, 6], ['Z', [0, 0, 1], 0, -5]]) { if (n === 'Y' && !hasY || n === 'Z' && !hasZ) continue; const s = P(...a); g.fillText(n, s[0] + dx, s[1] + dy); } }
     if (rail) { const x = w - 19, t0 = 16, t1 = G.box - 16, y = t1 - at[2] * (t1 - t0); g.lineWidth = 9; g.strokeStyle = mix(22, '#dfe3e3'); g.beginPath(); g.moveTo(x, t0); g.lineTo(x, t1); g.stroke(); g.strokeStyle = c; g.beginPath(); g.moveTo(x, t1); g.lineTo(x, y); g.stroke(); g.fillStyle = c; g.beginPath(); g.roundRect(x - 13, y - 9, 26, 18, 6); g.fill(); g.fillStyle = '#fff'; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText(msg('control-z'), x, y + 4); }
     if (strip) { const y = ht - strip / 2, full = p.map(back); g.strokeStyle = c; g.lineWidth = 2.6; g.beginPath(); for (let i = 0; i <= 160; ++i) g.lineTo(10 + i / 160 * (w - 20), y - clamp(o.wave(full, i / 80), -1, 1) * strip * 0.4); g.stroke(); } };
-  const show = () => { cv.setAttribute('aria-valuetext', ['X', 'Y', 'Z'].slice(0, hasZ ? 3 : hasY ? 2 : 1).map((n, i) => n + ' ' + back(v[i])).join(', ')); paint(); }, put = (n, id) => { v = n; seen = null; trail = []; show(); o.set3(v.map(back), id); };
+  const show = () => { cv.setAttribute('aria-valuenow', back(v[0])); cv.setAttribute('aria-valuetext', ['X', 'Y', 'Z'].flatMap((n, i) => dims[i] > 1 ? [n + ' ' + back(v[i])] : []).join(', ')); paint(); }, put = (n, id) => { v = n; seen = null; trail = []; show(); o.set3(v.map(back), id); };
   if (!o.still) { Object.entries({ role: 'slider', tabindex: 0, 'aria-label': o.label, 'aria-valuemin': lo, 'aria-valuemax': hi, 'aria-valuenow': back(v[0]), 'data-k': o.id }).forEach(([k, z]) => cv.setAttribute(k, z)); let hand = false;
     const press = (ev, tap) => { if (ev.button || !G) return; ev.preventDefault(); ev.stopPropagation(); cv.focus({ preventScroll: true }); if (!tap) cv.setPointerCapture(ev.pointerId); P.dragging = hand = true; const id = 'cube' + performance.now(), r = cv.getBoundingClientRect(), k = r.width / cv.clientWidth, xy = q => [(q.clientX - r.left) / k, (q.clientY - r.top) / k], [x0] = xy(ev), onRail = G.rail && x0 > G.w - G.rail; let last = null;
       const move = q => { const [x, y] = xy(q); if (onRail) put([v[0], v[1], clamp((G.box - 16 - y) / (G.box - 32), 0, 1)], id); else { const n = CB().move(G.S, [v[0], hasY ? v[1] : 0.5, hasZ ? v[2] : 0.5], x, y, last, { y: hasY, z: hasZ }); last = y; put([n[0], hasY ? n[1] : v[1], hasZ ? n[2] : v[2]], id); } }, up = () => { cv.removeEventListener('pointermove', move); P.dragging = hand = false; if (o.done) o.done(); }; move(ev); if (tap) return up(); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up, { once: true }); cv.addEventListener('pointercancel', up, { once: true }); };
     held(cv, ev => press(ev), ev => press(ev, true));
-    cv.addEventListener('keydown', ev => { const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, 1], ArrowDown: [1, -1], PageUp: [2, 1], PageDown: [2, -1] }[ev.key]; if (!d) return; ev.preventDefault(); ev.stopPropagation(); const n = [...v]; n[d[0]] = clamp(n[d[0]] + d[1] * (ev.shiftKey ? 10 : 1) / (hi - lo), 0, 1); put(n, 'cubekeys' + o.id); });
+    cv.addEventListener('keydown', ev => { const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, 1], ArrowDown: [1, -1], PageUp: [2, 1], PageDown: [2, -1] }[ev.key]; if (!d || dims[d[0]] <= 1) return; ev.preventDefault(); ev.stopPropagation(); const n = [...v]; n[d[0]] = clamp(n[d[0]] + d[1] * (ev.shiftKey ? 10 : 1) / (hi - lo), 0, 1); put(n, 'cubekeys' + o.id); });
     e.held = () => hand; }
   /** its point put at N by something else than this hand */
   e.to = n => { const q = n.map(to); if (e.held && e.held() || q.every((x, i) => Math.abs(x - v[i]) < 1e-6)) return; v = q; show(); };
@@ -197,5 +230,5 @@ function instrument(g, t) {
     done: g.paint
   }));
 }
-root.S88Controls = { instrument, modules, gather, response, waved, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
+root.S88Controls = { cubeChoices, instrument, modules, gather, response, waved, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -1071,6 +1071,7 @@ finder-search = Search
 # A switch, by the search field: a sound is heard as the pointer or the arrow keys come to it
 finder-point = Auto-preview
 finder-new-track = Add as new track
+finder-open-room = Open as a room
 # $name: a track
 finder-put-on = Put on { $name }
 finder-compose = Edit in Compose
@@ -1157,9 +1158,29 @@ folder-modulation = Modulation
 # Commands for settings that change over time.
 folder-movement = Automation
 folder-music-theory-lessons = Music theory lessons
-folder-neural-cubes = Neural cubes
-# Pieces a neural sound is built from.
-folder-neural-parts = Neural parts
+folder-wave-cubes = Wave cubes
+wave-family-analog = Analog
+wave-family-organ = Organ
+wave-family-piano = Piano
+wave-family-vowels = Vowels
+wave-family-digital = Digital
+wave-family-fm = FM
+wave-family-harmonics = Harmonics
+wave-family-noise = Noise
+wave-family-guitar = Guitar
+wave-family-bass = Bass
+wave-family-winds = Winds
+wave-family-brass = Brass
+wave-family-strings = Strings
+wave-family-bells = Bells
+wave-family-recordings = Recordings
+wave-family-lfo = LFO
+wave-family-song = Song
+wave-add-row = Add a row on { $axis }
+wave-free = Free
+wave-row-hint = Drag across to move along X
+# Starting points for a NEURON voice.
+folder-neuron-voices = NEURON voices
 # Commands that write notes.
 folder-notes = Notes
 folder-whole-instruments = Whole instruments
@@ -1203,8 +1224,6 @@ folder-video = Video
 folder-voice = Voice
 # Singing sounds.
 folder-voices = Voices
-folder-waves = Waves
-folder-wavetable = Wavetable
 # Effects that make a sound old: tape, vinyl.
 folder-wear = Wear
 folder-wipes-and-mirrors = Wipes and mirrors
@@ -1787,7 +1806,7 @@ moves-up-and-back = Up and back
 # A wave of a sound can also move a layer of the video. setting: such as zoom.
 moves-video = Video { $index }, { $setting }
 moves-wave = LFO
-moves-which-cube = Cube
+moves-which-cube = Wave cube
 moves-with-each-note = New with each note
 
 ## Moving
@@ -4656,6 +4675,7 @@ control-cube-hint = Drag the point. Past the sheet’s edge, the sheet comes too
 control-menu = Menu
 # The hover says this of a knob or a fader the first few times: a press of the right mouse button opens its menu.
 hint-right-button = Right-click for more
+hint-hold = Hold for more
 # One letter on a rail beside a cube: the third direction.
 control-z = Z
 # Read aloud for the field where the number of a knob is typed.
@@ -4846,7 +4866,7 @@ sound-kinds-racks-and-studios-each-with-a = Racks and studios, each with a page 
 sound-kinds-recordings-and-sound-files-on-the = Recordings and sound files on the timeline. The notes stay, and wait
 sound-kinds-recordings-played-by-the-notes = Recordings played by the notes
 sound-kinds-singers-and-speakers-for-the-words = Singers and speakers, for the words of the track
-sound-kinds-waves-and-cubes-of-waves-to = Waves, and cubes of waves to move through
+sound-kinds-waves-and-cubes-of-waves-to = Move through a wave cube
 
 ## Pictures
 
@@ -6915,6 +6935,7 @@ track-more-drums = { $count ->
 track-new-clip = New clip
 # Kinds of new track
 track-instrument = Instrument
+track-rack = Rack or synth
 track-audio = Audio
 track-new-clip-added = New clip added
 track-edit-its-notes = Edit notes

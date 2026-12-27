@@ -91,6 +91,10 @@
       "play": ["tools/compose/patching.cjs"],
       "guest": "tools/compose/patching-guest.cjs",
       "ask": "You sit at a modular synthesiser: an empty case with an oscillator, a VCA and a way out. Build a bass voice whose tone moves by itself, the way you would really work: patch, listen (rack.why), find out why when it is silent, and change your mind about at least three things (another filter, another way of moving, another source). End with a patch that sounds and moves."
+    },
+    "racks": {
+      "jobs": "Put a synth on a track, turn it, keep it, use it again; open its case, add a module, patch it, keep that",
+      "play": ["tools/compose/racks.cjs"]
     }
   },
   "wanted": {}

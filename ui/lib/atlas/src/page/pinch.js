@@ -77,7 +77,7 @@ function createPinch(root, o) {
   const up = (/** @type {TouchEvent} */ e) => { if (now && !rest && e.touches.length < 2) end(); };
   const lost = () => { if (!rest) end(true); };
   // (a wheel with Ctrl is a pinch on a trackpad, and Cmd with the wheel is the same by hand. It has ended when it rests)
-  const left = () => { clearTimeout(spent); spent = window.setTimeout(() => { spent = 0; }, REST); };
+  const left = () => { clearTimeout(spent); if (!spent) root.addEventListener('wheel', still, { capture: true, passive: false }); spent = window.setTimeout(() => { spent = 0; root.removeEventListener('wheel', still, true); }, REST); };
   /** the hand has left a place by the wheel: the rest of that turn does nothing to what is there now @param {WheelEvent} e */
   const still = e => { if (spent) { e.preventDefault(); e.stopPropagation(); left(); } };
   const wheel = (/** @type {WheelEvent} */ e) => {
@@ -96,9 +96,9 @@ function createPinch(root, o) {
     if (now?.free && now.k < WHEEL) { end(); left(); } else rest = window.setTimeout(end, REST);
   };
   const HANDS = /** @type {[string, any][]} */ ([['touchstart', start], ['touchmove', move], ['touchend', up], ['touchcancel', lost], ['wheel', wheel]]);
-  for (const [t, f] of HANDS) root.addEventListener(t, f, { passive: false });
+  // (a browser waits for whoever may refuse a scroll: only those that do are such, and the rest of a turn is refused only while there is one)
+  for (const [t, f] of HANDS) root.addEventListener(t, f, { passive: t !== 'touchmove' && t !== 'wheel' });
   root.addEventListener('touchmove', pass, { capture: true, passive: true });
-  root.addEventListener('wheel', still, { capture: true, passive: false });
   return {
     /** the place is gone, or another has come */ stop() { if (now && !now.f.el.isConnected) { clearTimeout(rest); rest = 0; now = null; hint.hidden = true; } },
     close() { clearTimeout(rest); clearTimeout(spent); for (const [t, f] of HANDS) root.removeEventListener(t, f); root.removeEventListener('touchmove', pass, true); root.removeEventListener('wheel', still, true); hint.remove(); },

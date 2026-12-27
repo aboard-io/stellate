@@ -72,6 +72,8 @@
   "daw-freeform.js",
   "daw-mixing.js",
   "daw-mixer.js",
+  "rack-panels.js",
+  "daw-racks.js",
   "daw-devices.js",
   "daw-plugins.js",
   "daw-note-place.js",

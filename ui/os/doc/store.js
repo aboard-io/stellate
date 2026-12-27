@@ -177,6 +177,7 @@ function ownStep(was, ops, inv) {
 // consecutive dispatches with the same key are one undo step, a drag), trial: it is only tried (see below)}. Returns true
 // when applied.
 Doc.dispatch = (ops, o = {}) => {
+  ops = O.ours(ops);
   if (!ops || !ops.length) return false;
   if (away && o.source === 'remote') { late.push(() => { Doc.dispatch(ops, o); }); return true; }
   if (o.source !== 'engine' && Doc.refuseEdit?.()) return false;

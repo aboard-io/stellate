@@ -81,7 +81,7 @@ push(presets, patch({
 
 push(presets, patch({
   name: "Digital lead", cat: "Synth", group: "Lead", tags: ["held"],
-  about: "A stepped digital wavetable, glassy and nasal.",
+  about: "A stepped digital wave cube, glassy and nasal.",
   patch: {
     cut: 88, keytrack: 40, menv: {a: 0, d: 600, s: 30}, bits: 12,
     ops: [
@@ -240,7 +240,7 @@ push(presets, patch({
 
 push(presets, patch({
   name: "Vowel pad", cat: "Synth", group: "Pad", tags: ["vowel"],
-  about: "A wavetable of vowels that turns slowly from one to the next.",
+  about: "A wave cube of vowels that turns slowly from one to the next.",
   patch: {
     cut: 114, width: 90,
     ops: [
@@ -343,7 +343,7 @@ push(presets, patch({
 
 push(presets, patch({
   name: "Space choir pad, sampled", cat: "Synth", group: "Pad", tags: ["held"],
-  about: "A recorded electronic choir over a wavetable of voices.",
+  about: "A recorded electronic choir over a wave cube of voices.",
   patch: {
     cut: 102, keytrack: 35, width: 100,
     ops: [

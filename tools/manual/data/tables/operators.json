@@ -20,7 +20,7 @@
    ]
   },
   "TABLE": {
-   "about": "Plays a wave set and moves through its frames as the note sounds.",
+   "about": "Plays a wave cube and moves through its frames as the note sounds.",
    "see": [
     "op.table",
     "ref-wavetables",
@@ -144,7 +144,7 @@
    "about": "Splits a recording into frequency bands or short grains, so that its time and its pitch move apart. It can stretch, hold, blur or scatter the sound.",
    "params": {
     "SAMPLE": "Picks the recording it reads.",
-    "SET": "Picks the wave set that the grains are cut from, or the tone that CROSS shapes.",
+    "SET": "Picks the wave cube that the grains are cut from, or the tone that CROSS shapes.",
     "PLACE": "Sets the place in the recording. Move it to scrub through the sound.",
     "HOLD AT": "Sets how far the recording plays before it holds.",
     "SHAPE": "Picks the wave of the set that the grains are cut from.",
@@ -176,7 +176,7 @@
   "VECTOR": {
    "about": "Mixes four waves of a set by a point you move, or plays the waves of the set one after another.",
    "params": {
-    "SET": "Picks the wave set whose frames are the sources.",
+    "SET": "Picks the wave cube whose frames are the sources.",
     "X": "Moves the point left and right between the waves.",
     "Y": "Moves the point down and up between the waves.",
     "SPRD": "Puts the four waves out of tune with each other.",

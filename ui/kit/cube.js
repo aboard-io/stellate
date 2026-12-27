@@ -32,19 +32,24 @@ function move(S, was, px, py, lastY, o = {}) {
 }
 
 function draw(g, S, o) {
-  const P = S.at, color = o.color || '#1D5BFF', ink = o.ink || '#111', [x, y, z] = o.point, r = (o.size || 8) / 2;
+  const P = S.at, color = o.color || '#1D5BFF', ink = o.ink || '#111', [x, y, z] = o.one ? [o.point[0], 0.5, 0.5] : o.point, r = (o.size || 8) / 2;
   const c = [P(0, 0, 0), P(1, 0, 0), P(1, 1, 0), P(0, 1, 0), P(0, 0, 1), P(1, 0, 1), P(1, 1, 1), P(0, 1, 1)];
   const line = (a, b) => { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
   // the three far edges, which everything stands before
   g.strokeStyle = o.back || '#B8B4A8'; g.lineWidth = 1.2; g.setLineDash([2, 2]);
   for (const [a, b] of [[0, 1], [0, 3], [0, 4]]) line(c[a], c[b]);
   g.setLineDash([]);
-  g.beginPath(); [P(0, 0, z), P(1, 0, z), P(1, 1, z), P(0, 1, z)].forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.closePath();
-  g.globalAlpha = 0.2; g.fillStyle = color; g.fill(); g.globalAlpha = 1; g.strokeStyle = color; g.lineWidth = o.thin ? 1.4 : 1.8; g.stroke();
-  if (o.cross) { line(P(x, 0, z), P(x, 1, z)); line(P(0, y, z), P(1, y, z)); }
+  if (o.one) {
+    g.strokeStyle = color; g.lineWidth = 2;
+    line(P(0, y, z), P(1, y, z));
+  } else {
+    g.beginPath(); [P(0, 0, z), P(1, 0, z), P(1, 1, z), P(0, 1, z)].forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.closePath();
+    g.globalAlpha = 0.2; g.fillStyle = color; g.fill(); g.globalAlpha = 1; g.strokeStyle = color; g.lineWidth = o.thin ? 1.4 : 1.8; g.stroke();
+    if (o.cross) { line(P(x, 0, z), P(x, 1, z)); line(P(0, y, z), P(1, y, z)); }
+  }
   if (o.trail && o.trail.length > 1) { g.beginPath(); o.trail.forEach((q, i) => { const p = P(q[0], q[1], q[2]); g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); g.strokeStyle = o.trailColor || '#1D5BFF'; g.lineWidth = 1.6; g.stroke(); }
   const at = P(x, y, z); g.strokeStyle = '#4A4A44'; g.lineWidth = 1; g.setLineDash([2, 2]); line(at, P(x, y, 0)); g.setLineDash([]);
-  if (o.ghost) { const s = P(...o.ghost); g.strokeStyle = ink; g.lineWidth = 1.4; g.strokeRect(s[0] - r, s[1] - r, 2 * r, 2 * r); }
+  if (o.ghost) { const s = o.one ? P(o.ghost[0], y, z) : P(...o.ghost); g.strokeStyle = ink; g.lineWidth = 1.4; g.strokeRect(s[0] - r, s[1] - r, 2 * r, 2 * r); }
   g.fillStyle = '#FFB800'; g.strokeStyle = ink; g.lineWidth = o.thin ? 1.4 : 1.8; g.fillRect(at[0] - r, at[1] - r, 2 * r, 2 * r); g.strokeRect(at[0] - r, at[1] - r, 2 * r, 2 * r);
   // the point is inside the box and the box is seen from above its nearest corner, so all nine other edges pass before it
   g.strokeStyle = ink; g.lineWidth = o.thin ? 1.2 : 1.8;
