@@ -9,6 +9,7 @@
 #   fm4({name, alg, fb, ops: [op1 .. op4], lfo, transpose, rev})   four operators, operator 1 first; each
 #     op4({ar, d1r, d1l, d2r, rr, level, ratio, wave 1..8, shift, vel, ratekey, ls, detune -3..3, fixed: {range, fine}})
 #   fm_patch(p, kind, numbers)   the preset: the voice in operator A alone, heard, the filter open
+use "presets"
 
 # ---- names: ten characters, as their codes
 def char_code(c)
@@ -30,7 +31,7 @@ end
 def name10(s)
   let out = []
   let cs = split(upper(s), "")
-  for i in range(10)
+  for i in 0..10
     if i < len(cs)
       push(out, char_code(cs[i]))
     else
@@ -80,7 +81,7 @@ def op4(o)
     detune: 0, ams: 0, fixed: none}, o)
   let crs = index(ratios4(), d.ratio)
   if crs < 0
-    fail "FM4: no ratio " + d.ratio + " in its table"
+    fail f"FM4: no ratio {d.ratio} in its table"
   end
   let x = [0, 0, d.fine, d.wave - 1, d.shift]
   if d.fixed != none

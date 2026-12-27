@@ -36,7 +36,7 @@ const hear = async (song, { note = 57, secs = 1, skip = 0.5 } = {}) => { const e
 // ---- a rack: from its script's lines, or straight from nodes [id, type, settings] and cables [from, out, to, in]
 const scripted = async (body, use) => {
   await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
-  const r = await A.splRun(use.map(u => 'use "' + u + '"\n').join('') + 'track.select t=1\nlet r = rack("T")\n' + body + '\nplay(r, 600)\n'); H.frames(1);
+  const r = await A.splRun(use.map(u => 'use "' + u + '"\n').join('') + 'track.select track=1\nlet r = rack("T")\n' + body + '\nplay(r, 600)\n'); H.frames(1);
   if (!r.ok) throw new Error('line ' + r.line + ': ' + r.error + '\n' + body);
   const e = M.song.micro.at(-1); if (e.error) throw new Error(e.error);
   return H.clone(M.song);

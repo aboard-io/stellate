@@ -16,10 +16,10 @@ def cubed(r, name)
   for a in ["X", "Y", "Z"] as k
     let kn = node(m, lower(a), "KNOB", {}, {}, {})
     set(kn, "knob", 16 + k)
-    let f = formula(m, "o" + lower(a), turns[k], {})
+    let f = formula(m, f"o{lower(a)}", turns[k], {})
     wire(c, f, 0)
     wire(o, f, 1)
-    let u = formula(m, "u" + lower(a), "clip(A + B * 0.5 - 0.5, 0.5) + 0.5", {out: a})
+    let u = formula(m, f"u{lower(a)}", "clip(A + B * 0.5 - 0.5, 0.5) + 0.5", {out: a})
     wire(kn, u, 0)
     wire(f, u, 1)
     j[lower(a)] = jack(u, 0)
@@ -34,22 +34,22 @@ def cubemix(r, name)
   let m = unit(r, name, "SHAPE", 30, 80, 80, "#22252c")
   let j = {}
   let last = []
-  for k in range(8)
-    let g = node(m, "i" + str(k + 1), "GAIN", {in: "IN " + str(k + 1)}, {}, {})
+  for k in 0..8
+    let g = node(m, f"i{k + 1}", "GAIN", {in: f"IN {k + 1}"}, {}, {})
     push(last, g)
-    j["in" + str(k + 1)] = jack(g, 0)
+    j[f"in{k + 1}"] = jack(g, 0)
   end
   for a in ["X", "Y", "Z"]
     let p = pot(m, lower(a), a, 0, "%", 0, 100)
-    let c = node(m, "c" + lower(a), "CONTROL", {in: a + " CV"}, {}, {})
-    let at = two(m, "s" + lower(a), "C+", p, c)
+    let c = node(m, f"c{lower(a)}", "CONTROL", {in: f"{a} CV"}, {}, {})
+    let at = two(m, f"s{lower(a)}", "C+", p, c)
     let next = []
-    for k in range(len(last) / 2)
+    for k in 0..len(last) / 2
       let names = {}
       if len(last) == 2
         names = {out: "OUT"}
       end
-      let x = node(m, "m" + lower(a) + str(k + 1), "MIX", {}, names, {})
+      let x = node(m, f"m{lower(a)}{k + 1}", "MIX", {}, names, {})
       wire(last[k * 2], x, 0)
       wire(last[k * 2 + 1], x, 1)
       wire(at, x, 2)
@@ -69,7 +69,7 @@ def touch(r, name)
   let m = unit(r, name, "CONTROL", 25, 30, 10, "#1d2126")
   let j = {}
   for q in [["PRESSURE", 19], ["WHEEL", 20], ["LIFT", 21]]
-    let kn = node(m, lower(q[0]) + "k", "KNOB", {}, {}, {})
+    let kn = node(m, f"{lower(q[0])}k", "KNOB", {}, {}, {})
     set(kn, "knob", q[1])
     let s = node(m, lower(q[0]), "SMOOTH", {}, {out: q[0]}, {})
     set(s, "ms", 12)

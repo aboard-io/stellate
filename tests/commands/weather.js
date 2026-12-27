@@ -44,7 +44,7 @@ module.exports = (H, assert) => {
       assert.deepEqual(window.S88Schema.validate(M.song), []);
       doc.undo();
       assert.equal(JSON.stringify(list(t)), before);
-      const script = 'weather.umbrella t=1 side="left"';
+      const script = 'weather.umbrella track=1 side="left"';
       const result = await window.S88Spl.run(script, A.splHost);
       assert(result.ok);
       assert.equal(read().mode, 1);

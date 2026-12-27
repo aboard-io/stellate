@@ -128,7 +128,7 @@ module.exports = (H, assert) => {
       run('lift', { slot, one: 0 }); assert.equal(T.at(now(), slot).lies.length, 1); assert.deepEqual(window.S88Schema.validate(M.song), []); assert(!C.when('tabletop.lay', { slot: 99, what: 'coin', key: 60, along: 30 }));
     },
     async 'tabletop: a script sets it up'() {
-      const r = await window.S88Spl.run('tabletop.use t=1\ntabletop.add kind="fan" x=60 y=0\ntabletop.set slot=3 key="SPEED" value=12\ntabletop.tie from=1 to=3', A.splHost); assert(r.ok, r.error && r.error.message);
+      const r = await window.S88Spl.run('tabletop.use track=1\ntabletop.add kind="fan" x=60 y=0\ntabletop.set slot=3 key="SPEED" value=12\ntabletop.tie from=1 to=3', A.splHost); assert(r.ok, r.error && r.error.message);
       assert.equal(T.value(T.at(now(), 3), 'SPEED'), 12); assert(JSON.parse(T.spec(now(), M.song)).strings.some(q => q[0] === 1 && q[2] === 3));
     },
     async 'tabletop: a roll is cut from a track or from notes, torn, taken out; the piano is worn, mended and kept as it is'() {

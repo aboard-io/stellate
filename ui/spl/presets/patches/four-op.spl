@@ -14,7 +14,7 @@ push(presets, four("Digital bass, 4-op", {
   cat: "Bass", group: "Synth bass", tags: ["held"],
   about: "Four operators: a hard digital bass.",
 }, {alg: 1, fb: 5, ops: [
-  {d1r: 10, d1l: 10, d2r: 4, rr: 9, level: 99, ratio: 0.5, vel: 2},
-  {d1r: 14, d1l: 6, d2r: 6, rr: 9, level: 75, ratio: 0.5, wave: 5, vel: 5},
-  {d1r: 12, d1l: 8, d2r: 5, rr: 9, level: 60},
-  {d1r: 12, d1l: 8, d2r: 5, rr: 9, level: 55, wave: 3}]}))
+    {d1r: 10, d1l: 10, d2r: 4, rr: 9, level: 99, ratio: 0.5, vel: 2},
+    {d1r: 14, d1l: 6, d2r: 6, rr: 9, level: 75, ratio: 0.5, wave: 5, vel: 5},
+    {d1r: 12, d1l: 8, d2r: 5, rr: 9, level: 60},
+    {d1r: 12, d1l: 8, d2r: 5, rr: 9, level: 55, wave: 3}]}))

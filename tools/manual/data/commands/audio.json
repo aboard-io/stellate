@@ -1,6 +1,6 @@
 {
  "about": "An AUDIO track plays recordings in place of notes. Each recording is a take, and a clip plays a take, or a part of it, at a place in the song. These commands record, place, cut and edit them.",
- "intro": "The commands that start with `audio` act on the selected track, which has to be in AUDIO: `track.mode v=3` makes it one. They act on the chosen clip. `audio.clip` chooses one, and a new clip is chosen at once.\n\nClips are counted from 0. A place in the song is in steps of a sixteenth note, counted from 0, so 16 is the second bar in 4/4. A place inside a take is in frames, and there are 44100 frames in a second. Bars of the recorder are counted from 1.\n\nAn edit never changes a take. It makes a new one and gives it to the clip, so undo brings the old one back. The commands that start with `aud` play the selected track over and over while you work on its sound.",
+ "intro": "The commands that start with `audio` act on the selected track, which has to be in AUDIO: `track.mode mode=3` makes it one. They act on the chosen clip. `audio.clip` chooses one, and a new clip is chosen at once.\n\nClips are counted from 0. A place in the song is in steps of a sixteenth note, counted from 0, so 16 is the second bar in 4/4. A place inside a take is in frames, and there are 44100 frames in a second. Bars of the recorder are counted from 1.\n\nAn edit never changes a take. It makes a new one and gives it to the clip, so undo brings the old one back. The commands that start with `aud` play the selected track over and over while you work on its sound.",
  "guide": [
   "samples",
   "play-aubade"
@@ -14,7 +14,7 @@
   "audio.import": {
    "about": "Opens the computer's file window to choose a WAV, AIFF or FLAC file, and puts it on the next free bar as a clip.",
    "needs": "an AUDIO track, and a person to choose the file. A script cannot name it",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.import",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.import",
    "why": "It opens the computer's file window, and a script cannot choose the file.",
    "see": [
     "audio.sample",
@@ -28,7 +28,7 @@
     "group": "The name of the instrument, such as `\"GRAND PIANO\"`. Without it, the one that `sample.audition` chose."
    },
    "needs": "an AUDIO track with fewer than 256 clips",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nsay len(song.tracks[7].clips)",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nsay len(song.tracks[7].clips)",
    "see": [
     "audio.import",
     "audio.place",
@@ -42,7 +42,7 @@
     "at": "The step where the clip starts, counted from 0. Without it, the next free bar."
    },
    "needs": "an AUDIO track with fewer than 256 clips",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nlet take = song.tracks[7].clips[0].media\naudio.place id=take at=32\nsay song.tracks[7].clips[1].at",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nlet take = song.tracks[7].clips[0].media\naudio.place id=take at=32\nsay song.tracks[7].clips[1].at",
    "see": [
     "audio.sample",
     "clip.move"
@@ -54,7 +54,7 @@
     "k": "The clip, counted from 0."
    },
    "needs": "an AUDIO track with a clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.sample group=\"FLUTE\"\naudio.clip k=0\naudio.value key=\"gain\" value=-6\nsay song.tracks[7].clips[0].gain",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.sample group=\"FLUTE\"\naudio.clip clip=0\naudio.value key=\"gain\" value=-6\nsay song.tracks[7].clips[0].gain",
    "see": [
     "audio.value",
     "audio.select"
@@ -68,7 +68,7 @@
     "was": "The clip as it was when a drag began. A script leaves it out."
    },
    "needs": "an AUDIO track with a clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.move k=0 at=16\nsay song.tracks[7].clips[0].at",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.move clip=0 at=16\nsay song.tracks[7].clips[0].at",
    "see": [
     "audio.value",
     "audio.place"
@@ -77,7 +77,7 @@
   "clip.remove": {
    "about": "Removes the chosen clip from the track. The take stays in the song for undo.",
    "needs": "an AUDIO track with a clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.remove k=0\nsay len(song.tracks[7].clips)",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.remove clip=0\nsay len(song.tracks[7].clips)",
    "see": [
     "audio.clip",
     "audio.place"
@@ -94,7 +94,7 @@
    },
    "notes": "With `\"lock\"` at 1, the clip keeps its length in bars at every tempo. At 0 it plays at its own speed.",
    "needs": "an AUDIO track with a clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.value key=\"loops\" value=4\nsay song.tracks[7].clips[0].loops",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.value key=\"loops\" value=4\nsay song.tracks[7].clips[0].loops",
    "see": [
     "clip.move",
     "audio.edit",
@@ -112,7 +112,7 @@
     "to": "frames"
    },
    "needs": "an AUDIO track with a clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=0 to=22050\naudio.trim\nsay song.tracks[7].clips[0].len",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=0 to=22050\naudio.trim\nsay song.tracks[7].clips[0].len",
    "see": [
     "audio.selectAll",
     "audio.selectNone",
@@ -123,7 +123,7 @@
   "audio.selectAll": {
    "about": "Selects the whole take of the chosen clip.",
    "needs": "an AUDIO track with a clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.selectAll\naudio.edit op=\"REVERSE\"",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.selectAll\naudio.edit what=\"REVERSE\"",
    "see": [
     "audio.select",
     "audio.selectNone"
@@ -132,7 +132,7 @@
   "audio.selectNone": {
    "about": "Clears the selection. An edit then works on the whole take.",
    "needs": "a selection",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.selectAll\naudio.selectNone\naudio.edit op=\"REVERSE\"",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.selectAll\naudio.selectNone\naudio.edit what=\"REVERSE\"",
    "see": [
     "audio.select",
     "audio.selectAll"
@@ -148,7 +148,7 @@
     "`\"GAIN\"` uses the value of `audio.gain`. `\"STRETCH\"` uses `audio.stretchBy` and `audio.window`."
    ],
    "needs": "an AUDIO track with a clip. `\"CUT\"` and `\"CROP\"` need a selection",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=0 to=22050\naudio.edit op=\"REVERSE\"",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=0 to=22050\naudio.edit what=\"REVERSE\"",
    "see": [
     "audio.select",
     "audio.gain",
@@ -167,7 +167,7 @@
    "units": {
     "value": "dB"
    },
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.gain value=-3\naudio.edit op=\"GAIN\"",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.gain value=-3\naudio.edit what=\"GAIN\"",
    "see": [
     "audio.edit",
     "audio.value"
@@ -181,7 +181,7 @@
    "ranges": {
     "value": "1.5 to 1000"
    },
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.stretchBy value=4\naudio.edit op=\"STRETCH\"",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.stretchBy value=4\naudio.edit what=\"STRETCH\"",
    "see": [
     "audio.window",
     "audio.edit"
@@ -195,7 +195,7 @@
    "ranges": {
     "value": "0 to 2"
    },
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.window value=2\naudio.edit op=\"STRETCH\"",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.window value=2\naudio.edit what=\"STRETCH\"",
    "see": [
     "audio.stretchBy",
     "audio.edit"
@@ -209,7 +209,7 @@
    "ranges": {
     "value": "0 to 3"
    },
-   "example": "track.select t=7\ntrack.mode v=3\naudio.fx value=3",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.fx value=3",
    "see": [
     "audio.effect",
     "effects"
@@ -218,7 +218,7 @@
   "audio.effect": {
    "about": "Writes the chosen effect into the selected part of the take, or into the whole take.",
    "needs": "an AUDIO track with a clip. For an insert, the insert has to hold an effect",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.fx value=3\naudio.effect",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\ninsert.add track=7 type=\"ECHO\"\naudio.fx value=0\naudio.effect",
    "see": [
     "audio.fx",
     "audio.edit"
@@ -227,7 +227,7 @@
   "audio.trim": {
    "about": "Makes the clip play only the selected part. The take stays whole.",
    "needs": "a selection",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=0 to=22050\naudio.trim\nsay song.tracks[7].clips[0].len",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=0 to=22050\naudio.trim\nsay song.tracks[7].clips[0].len",
    "see": [
     "audio.untrim",
     "audio.select",
@@ -237,7 +237,7 @@
   "audio.untrim": {
    "about": "Makes the clip play its whole take again.",
    "needs": "a clip that plays a part of its take",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=0 to=22050\naudio.trim\naudio.untrim\nsay song.tracks[7].clips[0].len",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=0 to=22050\naudio.trim\naudio.untrim\nsay song.tracks[7].clips[0].len",
    "see": [
     "audio.trim"
    ]
@@ -250,7 +250,7 @@
    "ranges": {
     "value": "1 to 999"
    },
-   "example": "track.select t=7\ntrack.mode v=3\naudio.recIn value=5",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.recIn value=5",
    "see": [
     "audio.recOut",
     "audio.recCount",
@@ -266,7 +266,7 @@
     "value": "0, or up to 999"
    },
    "notes": "A bar that is not after the start becomes the bar after it.",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.recIn value=5\naudio.recOut value=9",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.recIn value=5\naudio.recOut value=9",
    "see": [
     "audio.recIn",
     "audio.record"
@@ -283,7 +283,7 @@
    "units": {
     "value": "bars"
    },
-   "example": "track.select t=7\ntrack.mode v=3\naudio.recCount value=2",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.recCount value=2",
    "see": [
     "audio.recIn",
     "audio.record"
@@ -297,7 +297,7 @@
     "count": "How many bars are counted in first. Without it, the count of `audio.recCount`."
    },
    "needs": "an AUDIO track, an audio input, and the browser's permission to use it",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.recIn value=1\naudio.recOut value=5\naudio.record",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.recIn value=1\naudio.recOut value=5\naudio.record",
    "see": [
     "audio.recStop",
     "audio.recCount",
@@ -307,7 +307,7 @@
   "audio.recStop": {
    "about": "Stops the recording and the song, and puts the take on the track.",
    "needs": "a recording that runs",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.record\naudio.recStop",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.record\naudio.recStop",
    "why": "It needs a recording that runs, and the machine that makes this page has no audio input.",
    "see": [
     "audio.record",
@@ -318,7 +318,7 @@
    "about": "Makes a cube from the selection, or from the clip, for a TABLE operator to play. The cube goes from the start of the sound to its end, and from loud to soft.",
    "changes": "the song's list `cubes`",
    "needs": "an AUDIO track with a clip, and fewer than 16 recorded cubes in the song. The sound needs a pitch",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.cube\nsay song.cubes[0].dims",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.cube\nsay song.cubes[0].dims",
    "see": [
     "cube.capture",
     "cubes",
@@ -334,7 +334,7 @@
     "at": "frames"
    },
    "needs": "an AUDIO track with a clip that plays once",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.split k=0 at=22050\nsay len(song.tracks[7].clips)",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.split clip=0 at=22050\nsay len(song.tracks[7].clips)",
    "see": [
     "audio.join",
     "audio.trim"
@@ -348,7 +348,7 @@
     "back": "1 moves the earlier clip toward the later one. Without it, the later clip moves."
    },
    "needs": "two clips on the track",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.sample group=\"FLUTE\"\naudio.join k=0 j=1\nsay song.tracks[7].clips[1].fadeIn",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.sample group=\"FLUTE\"\naudio.join clip=0 next=1\nsay song.tracks[7].clips[1].fadeIn",
    "see": [
     "audio.angle",
     "audio.split"
@@ -365,7 +365,7 @@
    "units": {
     "value": "ms"
    },
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.sample group=\"FLUTE\"\naudio.angle value=50\naudio.join k=0 j=1\nsay song.tracks[7].clips[1].fadeIn",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.sample group=\"FLUTE\"\naudio.angle value=50\naudio.join clip=0 next=1\nsay song.tracks[7].clips[1].fadeIn",
    "see": [
     "audio.join"
    ]
@@ -379,7 +379,7 @@
    "ranges": {
     "kind": "0 to 2"
    },
-   "example": "track.select t=2\naud.loop on=true kind=1",
+   "example": "track.select track=2\naud.loop on=true kind=1",
    "see": [
     "aud.kind",
     "aud.stop",
@@ -394,7 +394,7 @@
    "ranges": {
     "value": "0 to 2"
    },
-   "example": "track.select t=2\naud.kind value=2",
+   "example": "track.select track=2\naud.kind value=2",
    "see": [
     "aud.loop",
     "aud.stop"
@@ -403,7 +403,7 @@
   "aud.stop": {
    "about": "Stops the loop of `aud.loop` and every note that you are listening to, as the Escape key does.",
    "needs": "a loop or a note that sounds",
-   "example": "track.select t=2\naud.loop on=true\naud.stop",
+   "example": "track.select track=2\naud.loop on=true\naud.stop",
    "see": [
     "aud.loop",
     "transport.stop"
@@ -429,10 +429,10 @@
    "needs": "an AUDIO track with fewer than 256 clips",
    "changes": "the clips of the track",
    "errors": "`clip.add REFUSED` when the track is not AUDIO, or holds 256 clips.",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32}\nsay len(song.tracks[7].clips)",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32}\nsay len(song.tracks[7].clips)",
    "see": [
     "audio.sample",
-    "clip.dup"
+    "clip.duplicate"
    ]
   },
   "clip.crossfade": {
@@ -449,13 +449,13 @@
    "needs": "two clips that meet or overlap, with more sound past the join",
    "changes": "the fades of the two clips",
    "notes": "With nothing to join, the command says so and changes nothing.",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.dup\nclip.move k=1 at=1\nclip.crossfade k=0 ms=10",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.duplicate\nclip.move clip=1 at=1\nclip.crossfade clip=0 length=10",
    "see": [
     "clip.set",
     "clip.trim"
    ]
   },
-  "clip.dup": {
+  "clip.duplicate": {
    "about": "Puts the same clip again after this one. With a grid, the copy starts on the next line of the grid.",
    "args": {
     "grid": "The grid in sixteenths: the copy starts on the next line of it after the clip ends."
@@ -468,7 +468,7 @@
    },
    "needs": "a clip",
    "changes": "the clips of the track",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.dup grid=16\nsay len(song.tracks[7].clips)",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.duplicate grid=16\nsay len(song.tracks[7].clips)",
    "see": [
     "clip.split",
     "clip.remove"
@@ -491,7 +491,7 @@
    "needs": "a clip whose recording is here",
    "changes": "the clip",
    "errors": "`clip.fit REFUSED` when the clip is a part of a comp, or its recording is not here.",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.fit bpm=100 down=0\nsay song.tracks[7].clips[0].bpm",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.fit bpm=100 down=0\nsay song.tracks[7].clips[0].bpm",
    "see": [
     "clip.straighten",
     "clip.set"
@@ -510,7 +510,7 @@
    "needs": "a clip that plays forwards, whose recording is here",
    "changes": "the markers of the clip",
    "errors": "`clip.mark REFUSED` when the clip is reversed, or `at` is not inside the clip.",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.mark at=2\nsay song.tracks[7].clips[0].marks",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.mark at=2\nsay song.tracks[7].clips[0].marks",
    "see": [
     "clip.markMove",
     "clip.unmark"
@@ -528,7 +528,7 @@
    "needs": "a clip with a marker",
    "changes": "the markers of the clip, and how the recording is stretched",
    "errors": "`clip.markMove REFUSED` when the clip has no marker `i`.",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.mark at=2\nclip.markMove i=0 at=3\nsay song.tracks[7].clips[0].marks",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.mark at=2\nclip.markMove marker=0 at=3\nsay song.tracks[7].clips[0].marks",
    "see": [
     "clip.mark",
     "clip.unmark"
@@ -538,7 +538,7 @@
    "about": "Silences one clip. Used again, it brings the sound back.",
    "needs": "a clip",
    "changes": "the clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.mute\nsay song.tracks[7].clips[0].mute",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.mute\nsay song.tracks[7].clips[0].mute",
    "see": [
     "clip.reverse",
     "clip.remove"
@@ -548,7 +548,7 @@
    "about": "Plays a clip backwards. The recording is not changed. Used again, it plays forwards.",
    "needs": "a clip",
    "changes": "the clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.reverse\nsay song.tracks[7].clips[0].rev",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.reverse\nsay song.tracks[7].clips[0].rev",
    "see": [
     "clip.mute"
    ]
@@ -564,7 +564,7 @@
    "needs": "a clip that is not a part of a comp",
    "changes": "the clip",
    "errors": "`clip.set REFUSED` when a setting has no such name, or the clip is a part of a comp. A value out of range is brought into it.",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.set set={gain: -6, pitch: 2}\nsay song.tracks[7].clips[0].gain",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.set set={gain: -6, pitch: 2}\nsay song.tracks[7].clips[0].gain",
    "see": [
     "clip.fit",
     "clip.trim"
@@ -581,7 +581,7 @@
    },
    "needs": "a clip whose recording is here",
    "changes": "the clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.slip by=1000\nsay song.tracks[7].clips[0].len",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.slip by=1000\nsay song.tracks[7].clips[0].len",
    "see": [
     "clip.trim",
     "clip.move"
@@ -598,9 +598,9 @@
    "needs": "a clip whose recording is here",
    "changes": "the clips of the track",
    "errors": "`clip.split` says to cut inside the clip when `at` is outside it.",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.split at=2\nsay len(song.tracks[7].clips)",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.split at=2\nsay len(song.tracks[7].clips)",
    "see": [
-    "clip.dup",
+    "clip.duplicate",
     "clip.trim"
    ]
   },
@@ -622,7 +622,7 @@
    "needs": "a clip that plays forwards, whose recording is here",
    "changes": "the clip",
    "errors": "`clip.straighten REFUSED` when the clip is reversed. It says there is nothing to straighten when it has no attacks.",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.straighten grid=2 amount=100 hits=[100, 9000, 20000]\nsay song.tracks[7].clips[0].hits",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.straighten grid=2 amount=100 hits=[100, 9000, 20000]\nsay song.tracks[7].clips[0].hits",
    "see": [
     "clip.fit",
     "clip.mark"
@@ -641,7 +641,7 @@
    },
    "needs": "a clip whose recording is here",
    "changes": "the clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.trim start=2\nsay song.tracks[7].clips[0].at",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.trim start=2\nsay song.tracks[7].clips[0].at",
    "see": [
     "clip.slip",
     "clip.split"
@@ -654,7 +654,7 @@
    },
    "needs": "a clip with a marker",
    "changes": "the markers of the clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.mark at=2\nclip.unmark\nsay song.tracks[7].clips[0].marks",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.mark at=2\nclip.unmark\nsay song.tracks[7].clips[0].marks",
    "see": [
     "clip.mark"
    ]
@@ -667,7 +667,7 @@
    "needs": "a comp",
    "changes": "what the track plays, without a step of undo",
    "notes": "Nothing is kept. Run it with no history.",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\ncomp.audition id=song.tracks[7].comps[0].id lane=1\nsay song.tracks[7].clips[1].from",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make clip=1 length=2 name=\"RIFF\"\ncomp.audition id=song.tracks[7].comps[0].id lane=1\nsay song.tracks[7].clips[1].from",
    "see": [
     "comp.choose"
    ]
@@ -685,7 +685,7 @@
    },
    "needs": "a comp",
    "changes": "the parts of the comp, and the clips it plays",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\ncomp.choose id=song.tracks[7].comps[0].id lane=1 from=0 to=1\nsay len(song.tracks[7].comps[0].parts)",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make clip=1 length=2 name=\"RIFF\"\ncomp.choose id=song.tracks[7].comps[0].id lane=1 from=0 to=1\nsay len(song.tracks[7].comps[0].parts)",
    "see": [
     "comp.audition",
     "comp.set"
@@ -698,7 +698,7 @@
    },
    "needs": "a comp, and a recording made from it",
    "changes": "the clips and the comps of the track",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\ncomp.flatten id=song.tracks[7].comps[0].id media=song.tracks[7].clips[0].media\nsay len(song.tracks[7].comps)",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make clip=1 length=2 name=\"RIFF\"\ncomp.flatten id=song.tracks[7].comps[0].id media=song.tracks[7].clips[0].media\nsay len(song.tracks[7].comps)",
    "see": [
     "comp.remove",
     "comp.make"
@@ -716,7 +716,7 @@
    "needs": "a clip with the passes of a loop",
    "changes": "the clips and the comps of the track",
    "errors": "`comp.make REFUSED` when the clip has no passes, or its recording is not here.",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\nsay len(song.tracks[7].comps[0].lanes)",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make clip=1 length=2 name=\"RIFF\"\nsay len(song.tracks[7].comps[0].lanes)",
    "see": [
     "comp.choose",
     "comp.flatten"
@@ -726,7 +726,7 @@
    "about": "Takes a comp, and the clips it plays, off the track.",
    "needs": "a comp",
    "changes": "the clips and the comps of the track",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\ncomp.remove id=song.tracks[7].comps[0].id\nsay len(song.tracks[7].comps)",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make clip=1 length=2 name=\"RIFF\"\ncomp.remove id=song.tracks[7].comps[0].id\nsay len(song.tracks[7].comps)",
    "see": [
     "comp.flatten"
    ]
@@ -749,7 +749,7 @@
    },
    "needs": "a comp",
    "changes": "the comp, and the clips it plays",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\ncomp.set id=song.tracks[7].comps[0].id name=\"LEAD\" fade=20 lane=1 laneName=\"BEST\" laneCol=3\nsay song.tracks[7].comps[0].name",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make clip=1 length=2 name=\"RIFF\"\ncomp.set id=song.tracks[7].comps[0].id name=\"LEAD\" fade=20 lane=1 laneName=\"BEST\" laneColour=3\nsay song.tracks[7].comps[0].name",
    "see": [
     "comp.choose"
    ]
@@ -761,7 +761,7 @@
     "clip": "The clip. `start` and `dur` are its place and length, in the time of the track. `notes` holds its notes, and `media` a recording."
    },
    "needs": "a free track, from `track.addFree`",
-   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nsay song.tracks[song.tracks.length - 1].freeClips[0].start",
+   "example": "track.addFree kind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nsay song.tracks[song.tracks.length - 1].freeClips[0].start",
    "see": [
     "track.addFree",
     "free.noteAdd"
@@ -777,7 +777,7 @@
     "was": "The clip as it was when a drag began. A script leaves it out."
    },
    "needs": "a free track with a clip",
-   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipMove k=0 start=3.5",
+   "example": "track.addFree kind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipMove clip=0 start=3.5",
    "see": [
     "free.clipResize"
    ]
@@ -794,7 +794,7 @@
     "was": "The clip as it was when a drag began. A script leaves it out."
    },
    "needs": "a free track with a clip",
-   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipResize k=0 dur=2.5",
+   "example": "track.addFree kind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipResize clip=0 length=2.5",
    "see": [
     "free.clipMove",
     "free.clipSplit"
@@ -809,7 +809,7 @@
     "at": "The time of the cut. It is inside the clip."
    },
    "needs": "a free track with a clip",
-   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipSplit k=0 at=3",
+   "example": "track.addFree kind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipSplit clip=0 at=3",
    "see": [
     "free.clipResize"
    ]
@@ -823,7 +823,7 @@
     "set": "The settings to change: `gainDb`, `fadeIn`, `fadeOut`, `fadeCurve`, `rate`, `pitchSemi`, `loop`, `mute`, `name`, `color` and `media`."
    },
    "needs": "a free track with a clip",
-   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipSet k=0 set={gainDb: -6, fadeIn: 0.5}",
+   "example": "track.addFree kind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipSet clip=0 set={gainDb: -6, fadeIn: 0.5}",
    "see": [
     "free.clipWarp"
    ]
@@ -836,7 +836,7 @@
     "id": "The clip by its id, in place of `k`."
    },
    "needs": "a free track with a clip",
-   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipRemove k=0",
+   "example": "track.addFree kind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipRemove clip=0",
    "see": [
     "free.clipAdd"
    ]
@@ -850,7 +850,7 @@
     "warpPts": "The pins, in order. Each is a pair: the place in the sound, then the place in the clip. An empty list takes them all off."
    },
    "needs": "a free track with a clip",
-   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipWarp k=0 warpPts=[[0, 0], [2, 1], [4, 4]]",
+   "example": "track.addFree kind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipWarp clip=0 warpPoints=[[0, 0], [2, 1], [4, 4]]",
    "see": [
     "free.clipSet"
    ]
@@ -864,7 +864,7 @@
     "note": "The note. `t` is its time from the start of the clip, `dur` its length, `pitch` its MIDI note and `vel` its velocity. `chan` and `bend` are its channel and pitch bend."
    },
    "needs": "a free track with a clip",
-   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.noteAdd k=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}",
+   "example": "track.addFree kind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.noteAdd clip=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}",
    "see": [
     "free.noteEdit",
     "free.noteRemove"
@@ -880,7 +880,7 @@
     "note": "What to change, as in `free.noteAdd`."
    },
    "needs": "a free track with a note in a clip",
-   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.noteAdd k=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}\nfree.noteEdit k=0 i=0 note={pitch: 67}",
+   "example": "track.addFree kind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.noteAdd clip=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}\nfree.noteEdit clip=0 note=0 settings={pitch: 67}",
    "see": [
     "free.noteAdd"
    ]
@@ -894,7 +894,7 @@
     "i": "The note, counted from 0."
    },
    "needs": "a free track with a note in a clip",
-   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.noteAdd k=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}\nfree.noteRemove k=0 i=0",
+   "example": "track.addFree kind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.noteAdd clip=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}\nfree.noteRemove clip=0 note=0",
    "see": [
     "free.noteAdd"
    ]

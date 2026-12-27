@@ -102,7 +102,7 @@
     "high": "The height of the peg, 0 to 100. With damper weight at 0 this sets how far the voice opens. Without it, the peg goes in or comes out."
    },
    "changes": "the song's drone, or the one on track `t`",
-   "example": "drone.peg v=1 hole=1\ndrone.peg v=1 hole=3 high=60",
+   "example": "drone.peg voice=1 hole=1\ndrone.peg voice=1 hole=3 high=60",
    "see": [
     "drone.set"
    ]
@@ -115,7 +115,7 @@
     "amt": "How much, -100 to 100, as a share of the range of the control."
    },
    "changes": "the song's drone, or the one on track `t`",
-   "example": "drone.connect lfo=6 to=\"v2.ratio\" amt=20",
+   "example": "drone.connect lfo=6 to=\"v2.ratio\" amount=20",
    "see": [
     "drone.disconnect",
     "drone.set"
@@ -142,7 +142,7 @@
     "amt": "How much, 0 to 100."
    },
    "changes": "the song's drone, or the one on track `t`",
-   "example": "drone.tie from=\"v1\" to=\"f3\" amt=40",
+   "example": "drone.tie from=\"v1\" to=\"f3\" amount=40",
    "see": [
     "drone.untie",
     "drone.wire"
@@ -169,7 +169,7 @@
     "amt": "How much, 0 to 100."
    },
    "changes": "the song's drone, or the one on track `t`",
-   "example": "drone.wire from=\"fb\" to=\"bank\" amt=50",
+   "example": "drone.wire from=\"fb\" to=\"bank\" amount=50",
    "see": [
     "drone.unwire",
     "drone.out",
@@ -196,7 +196,7 @@
     "amt": "How much, 0 to 100."
    },
    "changes": "the song's drone, or the one on track `t`",
-   "example": "drone.out from=\"fb\" amt=30",
+   "example": "drone.out from=\"fb\" amount=30",
    "see": [
     "drone.wire"
    ]
@@ -211,7 +211,7 @@
    "notes": [
     "There is room for eight effects of the voices, and for eight for all."
    ],
-   "example": "drone.insert type=\"ENSEMBLE\" v=2",
+   "example": "drone.insert type=\"ENSEMBLE\" voice=2",
    "see": [
     "drone.remove",
     "drone.carry",
@@ -225,7 +225,7 @@
    },
    "needs": "an effect at that number",
    "changes": "the song's drone, or the one on track `t`",
-   "example": "drone.insert type=\"PHASER\" v=1\ndrone.remove k=1",
+   "example": "drone.insert type=\"PHASER\" voice=1\ndrone.remove effect=1",
    "see": [
     "drone.insert"
    ]
@@ -238,7 +238,7 @@
    },
    "needs": "an effect at that number",
    "changes": "the song's drone, or the one on track `t`",
-   "example": "drone.insert type=\"PHASER\" v=1\ndrone.carry k=1 v=3",
+   "example": "drone.insert type=\"PHASER\" voice=1\ndrone.carry effect=1 voice=3",
    "see": [
     "drone.insert",
     "drone.remove"
@@ -470,7 +470,7 @@
    },
    "needs": "a track that can have an instrument",
    "changes": "the instrument of the track",
-   "example": "west.use value=\"uncertain\"\nwest.keep t=2",
+   "example": "west.use value=\"uncertain\"\nwest.keep track=2",
    "see": [
     "west.play",
     "west.set"
@@ -811,7 +811,7 @@
    },
    "needs": "a thing in the film with fewer than six cables",
    "changes": "the film",
-   "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug i=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80",
+   "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug slot=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80",
    "see": [
     "newSchool.move",
     "newSchool.unplug"
@@ -830,7 +830,7 @@
    },
    "needs": "a cable on the thing",
    "changes": "the film",
-   "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug i=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80\nnewSchool.move i=0 id=\"ring\" k=0 port=\"GLOW\" amount=40",
+   "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug slot=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80\nnewSchool.move slot=0 id=\"ring\" cable=0 port=\"GLOW\" amount=40",
    "see": [
     "newSchool.plug"
    ]
@@ -844,7 +844,7 @@
    },
    "needs": "a cable on the thing",
    "changes": "the film",
-   "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug i=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80\nnewSchool.unplug i=0 id=\"ring\"",
+   "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug slot=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80\nnewSchool.unplug slot=0 id=\"ring\"",
    "see": [
     "newSchool.plug"
    ]
@@ -974,7 +974,7 @@
    },
    "needs": "a track that can have an instrument",
    "changes": "the instrument of the track, and its patterns",
-   "example": "synthbook.open value=\"solina\"\nsynthbook.keep t=1 riff=true",
+   "example": "synthbook.open value=\"solina\"\nsynthbook.keep track=1 riff=true",
    "see": [
     "synthbook.open",
     "synthbook.play"
@@ -1179,7 +1179,7 @@
    },
    "needs": "a note in the take",
    "changes": "the patterns of the track",
-   "example": "chordHarp.sweep from=1 to=8\nchordHarp.keep t=1",
+   "example": "chordHarp.sweep from=1 to=8\nchordHarp.keep track=1",
    "see": [
     "chordHarp.sweep",
     "graphical.keep"
@@ -1272,7 +1272,7 @@
    },
    "needs": "a mark on the picture",
    "changes": "the patterns of the track",
-   "example": "graphical.keep t=2",
+   "example": "graphical.keep track=2",
    "see": [
     "graphical.discs",
     "chordHarp.keep"
@@ -1402,7 +1402,7 @@
    },
    "needs": "a track that can have an instrument",
    "notes": "If `auto` is on, a new picture comes each time round.",
-   "example": "life.play t=2\nlife.stop",
+   "example": "life.play track=2\nlife.stop",
    "see": [
     "life.stop"
    ]
@@ -1411,7 +1411,7 @@
    "about": "Stops the picture.",
    "needs": "the picture playing",
    "changes": "the picture of Life Lab: it stays at the one it came to",
-   "example": "life.play t=2\nlife.stop",
+   "example": "life.play track=2\nlife.stop",
    "see": [
     "life.play"
    ]
@@ -1424,7 +1424,7 @@
    },
    "needs": "a track that can have an instrument",
    "changes": "the patterns of the track",
-   "example": "life.shape value=\"GLIDER\"\nlife.keep t=2",
+   "example": "life.shape value=\"GLIDER\"\nlife.keep track=2",
    "see": [
     "sub.life",
     "graphical.keep"
@@ -1453,7 +1453,7 @@
    "needs": "a track with pitched notes",
    "changes": "the notes of the pattern",
    "errors": "Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.",
-   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]\nants.keep t=2 seed=7 preset=\"short\"",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"G4\", 4]]\nants.keep track=2 seed=7 preset=\"short\"",
    "see": [
     "ants.plan"
    ]
@@ -1516,7 +1516,7 @@
    "needs": "a track with pitched notes",
    "changes": "the notes of the pattern",
    "errors": "Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.",
-   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]\nmishear.keep t=2 who=\"pell\" line=\"usual\" seed=7",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"G4\", 4]]\nmishear.keep track=2 who=\"pell\" line=\"usual\" seed=7",
    "see": [
     "mishear.keepAll"
    ]
@@ -1532,7 +1532,7 @@
    "needs": "a track with pitched notes, and room for the new patterns",
    "changes": "the patterns of the track",
    "errors": "Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.",
-   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]\nmishear.keepAll t=2 line=\"word\" seed=7",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"G4\", 4]]\nmishear.keepAll track=2 line=\"word\" seed=7",
    "see": [
     "mishear.keep"
    ]
@@ -1554,7 +1554,7 @@
    "args": {
     "t": "The track, counted from 0."
    },
-   "example": "controls.track t=2",
+   "example": "controls.track track=2",
    "see": [
     "controls.open"
    ]
@@ -1621,7 +1621,7 @@
     "k": "The knob, counted from 0.",
     "on": "`true` touches the knob. `false` lets go of it."
    },
-   "example": "controls.touch k=0 on=true\ncontrols.turn k=0 by=5\ncontrols.touch k=0 on=false",
+   "example": "controls.touch knob=0 on=true\ncontrols.turn knob=0 by=5\ncontrols.touch knob=0 on=false",
    "see": [
     "controls.turn"
    ]
@@ -1632,7 +1632,7 @@
     "k": "The knob, counted from 0.",
     "by": "How many clicks. Less than 0 is down."
    },
-   "example": "controls.turn k=0 by=-10",
+   "example": "controls.turn knob=0 by=-10",
    "see": [
     "controls.set",
     "controls.touch"
@@ -1644,7 +1644,7 @@
     "k": "The knob, counted from 0.",
     "to": "The place, where 0 is one end and 1 is the other."
    },
-   "example": "controls.set k=0 to=0.5",
+   "example": "controls.set knob=0 to=0.5",
    "see": [
     "controls.turn"
    ]
@@ -1667,7 +1667,7 @@
     "tap": "`true` lets the pad go at once.",
     "vel": "How hard the pad is hit, 1 to 127."
    },
-   "example": "controls.pad k=0 tap=true",
+   "example": "controls.pad pad=0 tap=true",
    "see": [
     "controls.pads",
     "controls.octave"
@@ -1688,7 +1688,7 @@
    "args": {
     "s": "The step, counted from 0."
    },
-   "example": "controls.track t=0\ncontrols.step s=2",
+   "example": "controls.track track=0\ncontrols.step step=2",
    "see": [
     "controls.bar"
    ]
@@ -1720,7 +1720,7 @@
    "needs": "a drum track",
    "changes": "the notes of the pattern and the lengths of its pads",
    "errors": "Refused past the end of a path",
-   "example": "track.select t=0\nstoats.put cells=[[0, 0, \"X\"], [0, 4, \"x\"], [2, 6, \"o3\"]]",
+   "example": "track.select track=0\nstoats.put cells=[[0, 0, \"X\"], [0, 4, \"x\"], [2, 6, \"o3\"]]",
    "see": [
     "stoats.row",
     "drum.hit"
@@ -1736,7 +1736,7 @@
    },
    "needs": "a drum track",
    "changes": "the notes of the pad and its length",
-   "example": "track.select t=0\nstoats.row pad=2 row=\"x.o|\"",
+   "example": "track.select track=0\nstoats.row pad=2 row=\"x.o|\"",
    "see": [
     "stoats.put",
     "drum.length"
@@ -1753,7 +1753,7 @@
    },
    "needs": "a drum track",
    "changes": "the track's shuffle",
-   "example": "track.select t=0\nstoats.shuffle value=40",
+   "example": "track.select track=0\nstoats.shuffle value=40",
    "see": [
     "track.shuffle"
    ]
@@ -2004,7 +2004,7 @@
    },
    "needs": "a board with something on it",
    "changes": "one lane of the pattern",
-   "example": "hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]]\nhand.lane to=2 dst=\"CUTOFF\" what=\"height\"",
+   "example": "hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]]\nhand.lane to=2 target=\"CUTOFF\" what=\"height\"",
    "see": [
     "hand.notes"
    ]

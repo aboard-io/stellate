@@ -20,28 +20,28 @@ def endless(r, name)
   wire(way, on, 2)
   let j = {ratecv: p.cv, voct: jack(v, 0)}
   let sum = ""
-  for k in range(6)
+  for k in 0..6
     let n = str(k + 1)
     let outs = {}
     if k < 4
-      outs = {out: "PHASE " + n}
+      outs = {out: f"PHASE {n}"}
     end
-    let u = formula(m, "u" + n, "A + " + str(k) + " / 6 - floor(A + " + str(k) + " / 6)", outs)
+    let u = formula(m, f"u{n}", f"A + {k} / 6 - floor(A + {k} / 6)", outs)
     wire(on, u, 0)
     if k < 4
-      j["phase" + n] = jack(u, 0)
+      j[f"phase{n}"] = jack(u, 0)
     end
-    let q = node(m, "q" + n, "VCO", {}, {}, {})
+    let q = node(m, f"q{n}", "VCO", {}, {}, {})
     set(q, "hz", 1)
-    wire(two(m, "p" + n, "ADD", of2(m, "o" + n, "(A - 0.5) * B", u, span), v), q, 1)
-    let l = of1(m, "l" + n, "0.2 + 0.2 * sine(A + 0.75)", u)
-    let x = node(m, "x" + n, "MULT", {}, {}, {})
+    wire(two(m, f"p{n}", "ADD", of2(m, f"o{n}", "(A - 0.5) * B", u, span), v), q, 1)
+    let l = of1(m, f"l{n}", "0.2 + 0.2 * sine(A + 0.75)", u)
+    let x = node(m, f"x{n}", "MULT", {}, {}, {})
     design.wire from=q out=2 to=x in=0
     wire(l, x, 1)
     if k == 0
       sum = x
     else
-      sum = two(m, "t" + n, "ADD", sum, x)
+      sum = two(m, f"t{n}", "ADD", sum, x)
     end
   end
   let o = node(m, "o", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
@@ -66,40 +66,40 @@ def mixture(r, name)
   let at = of2(m, "at", "A + B * 4 + 0.001", row, rc)
   let on = {}
   for k in [2, 3, 4]
-    let s = node(m, "s" + str(k), "STAGE", {}, {}, {})
+    let s = node(m, f"s{k}", "STAGE", {}, {}, {})
     set(s, "stage", k)
     wire(at, s, 0)
-    on["r" + str(k)] = s
+    on[f"r{k}"] = s
   end
   let j = {voct: jack(v, 0), row: jack(rc, 0)}
   let sum = ""
-  for k in range(4)
+  for k in 0..4
     let n = str(k + 1)
     let by = ""
     for q in [[1, 2, 3, 4], [2, 3, 4, 5], [4, 5, 6, 8], [3, 5, 7, 9]] as i
-      let d = count(m, "d" + str(i) + n, ["A", "B", "C", "D"][i] + " " + n, q[k], 1, 24)
+      let d = count(m, f"d{i}{n}", ["A", "B", "C", "D"][i] + f" {n}", q[k], 1, 24)
       if i == 0
         by = d
       else
-        let p = node(m, "p" + str(i) + n, "PICK", {}, {}, {})
+        let p = node(m, f"p{i}{n}", "PICK", {}, {}, {})
         wire(d, p, 0)
         wire(by, p, 1)
-        wire(on["r" + str(i + 1)], p, 2)
+        wire(on[f"r{i + 1}"], p, 2)
         by = p
       end
     end
-    let hz = node(m, "hz" + n, "C/", {}, {}, {})
+    let hz = node(m, f"hz{n}", "C/", {}, {}, {})
     set(hz, "a", 1)
-    wire(ctl(m, "c" + n, by), hz, 1)
-    let o = node(m, "q" + n, "VCO", {}, {}, {})
+    wire(ctl(m, f"c{n}", by), hz, 1)
+    let o = node(m, f"q{n}", "VCO", {}, {}, {})
     wire(hz, o, 0)
     wire(v, o, 1)
-    let w = node(m, "w" + n, "PICK", {}, {out: "OUT " + n}, {})
+    let w = node(m, f"w{n}", "PICK", {}, {out: f"OUT {n}"}, {})
     design.wire from=o out=1 to=w in=0
     wire(o, w, 1)
     wire(wave, w, 2)
-    j["out" + n] = jack(w, 0)
-    let g = node(m, "g" + n, "GAIN", {}, {}, {amt: "LEVEL " + n})
+    j[f"out{n}"] = jack(w, 0)
+    let g = node(m, f"g{n}", "GAIN", {}, {}, {amt: f"LEVEL {n}"})
     dialed(g, "amt", 0.3, "%", 0, 100)
     capped(g, "amt", "sm", "black")
     wire(w, g, 0)
@@ -112,7 +112,7 @@ def mixture(r, name)
         wire(g, t, 1)
         sum = t
       else
-        sum = two(m, "t" + n, "ADD", sum, g)
+        sum = two(m, f"t{n}", "ADD", sum, g)
       end
     end
   end
@@ -138,12 +138,12 @@ def suboctaves(r, name)
   let sum = dry
   for by in [2, 4, 8, 16] as k
     let n = str(k + 1)
-    let b = of1(m, "b" + n, "A / " + str(by) + " - floor(A / " + str(by) + ")", s)
-    let q = two(m, "q" + n, "GREATER", steady(m, "h" + n, 0.499), b)
-    let o = formula(m, "o" + n, "A * 2 - 1", {out: "OUT " + n})
+    let b = of1(m, f"b{n}", f"A / {by} - floor(A / {by})", s)
+    let q = two(m, f"q{n}", "GREATER", steady(m, f"h{n}", 0.499), b)
+    let o = formula(m, f"o{n}", "A * 2 - 1", {out: f"OUT {n}"})
     wire(q, o, 0)
-    j["out" + n] = jack(o, 0)
-    let g = node(m, "g" + n, "GAIN", {}, {}, {amt: "LEVEL " + n})
+    j[f"out{n}"] = jack(o, 0)
+    let g = node(m, f"g{n}", "GAIN", {}, {}, {amt: f"LEVEL {n}"})
     dialed(g, "amt", [0.3, 0.2, 0, 0][k], "%", 0, 100)
     design.dial id=g name="amt" unit="%" low=0 high=100 kind="slider"
     wire(o, g, 0)
@@ -151,7 +151,7 @@ def suboctaves(r, name)
     if k == 3
       outs = {out: "MIX"}
     end
-    let t = node(m, "t" + n, "ADD", {}, outs, {})
+    let t = node(m, f"t{n}", "ADD", {}, outs, {})
     wire(sum, t, 0)
     wire(g, t, 1)
     sum = t
@@ -204,11 +204,11 @@ def digitalnoise(r, name)
   let sum = ""
   for f in [205.3, 369.6, 304.4, 522.7, 540, 800] as k
     let n = str(k)
-    let hz = node(m, "f" + n, "HERTZ", {}, {}, {})
+    let hz = node(m, f"f{n}", "HERTZ", {}, {}, {})
     set(hz, "hz", f)
-    let q = node(m, "q" + n, "VCO", {}, {}, {})
-    wire(two(m, "x" + n, "Cx", hz, tn), q, 0)
-    let g = node(m, "g" + n, "GAIN", {}, {}, {})
+    let q = node(m, f"q{n}", "VCO", {}, {}, {})
+    wire(two(m, f"x{n}", "Cx", hz, tn), q, 0)
+    let g = node(m, f"g{n}", "GAIN", {}, {}, {})
     set(g, "amt", 0.2)
     design.wire from=q out=1 to=g in=0
     if k == 0
@@ -220,7 +220,7 @@ def digitalnoise(r, name)
         wire(g, t, 1)
         sum = t
       else
-        sum = two(m, "t" + n, "ADD", sum, g)
+        sum = two(m, f"t{n}", "ADD", sum, g)
       end
     end
   end
@@ -265,26 +265,26 @@ def threepeaks(r, name)
   let sum = dry
   for q in [[350, 0.13], [1100, 0.21], [2700, 0.08]] as k
     let n = str(k + 1)
-    let f = node(m, "f" + n, "HERTZ", {}, {}, {hz: "FREQ " + n})
+    let f = node(m, f"f{n}", "HERTZ", {}, {}, {hz: f"FREQ {n}"})
     dialed(f, "hz", q[0], "Hz", 40, 8000)
     capped(f, "hz", "sm", "navy")
-    let rs = pot(m, "r" + n, "RES " + n, 0.8, "%", 0, 100)
+    let rs = pot(m, f"r{n}", f"RES {n}", 0.8, "%", 0, 100)
     capped(rs, "v", "sm", "red")
-    let rt = node(m, "rt" + n, "HERTZ", {}, {}, {hz: "RATE " + n})
+    let rt = node(m, f"rt{n}", "HERTZ", {}, {}, {hz: f"RATE {n}"})
     dialed(rt, "hz", q[1], "Hz", 0.02, 20)
-    let ph = node(m, "ph" + n, "RAMP", {}, {}, {})
+    let ph = node(m, f"ph{n}", "RAMP", {}, {}, {})
     wire(rt, ph, 0)
-    let cv = normal(m, "cv" + n, "CV " + n, of1(m, "tri" + n, "1 - abs(A * 4 - 2)", ph))
-    let d = node(m, "d" + n, "Cx", {}, {}, {b: "DEPTH " + n})
+    let cv = normal(m, f"cv{n}", f"CV {n}", of1(m, f"tri{n}", "1 - abs(A * 4 - 2)", ph))
+    let d = node(m, f"d{n}", "Cx", {}, {}, {b: f"DEPTH {n}"})
     dialed(d, "b", 0.6, "oct", 0, 4)
     capped(d, "b", "sm", "yellow")
-    wire(ctl(m, "c" + n, cv), d, 0)
-    let s = node(m, "s" + n, "SVF", {}, {out: "OUT " + n}, {mode: "MODE " + n})
+    wire(ctl(m, f"c{n}", cv), d, 0)
+    let s = node(m, f"s{n}", "SVF", {}, {out: f"OUT {n}"}, {mode: f"MODE {n}"})
     dialed(s, "mode", 1, "LOW/BAND", 0, 1)
     wire(i, s, 0)
-    wire(two(m, "hz" + n, "Cx", f, octaves(m, "u" + n, d)), s, 1)
+    wire(two(m, f"hz{n}", "Cx", f, octaves(m, f"u{n}", d)), s, 1)
     wire(rs, s, 2)
-    let g = node(m, "g" + n, "GAIN", {}, {}, {amt: "LEVEL " + n})
+    let g = node(m, f"g{n}", "GAIN", {}, {}, {amt: f"LEVEL {n}"})
     dialed(g, "amt", 0.7, "%", 0, 100)
     capped(g, "amt", "sm", "black")
     wire(s, g, 0)
@@ -292,12 +292,12 @@ def threepeaks(r, name)
     if k == 2
       outs = {out: "MIX"}
     end
-    let t = node(m, "t" + n, "ADD", {}, outs, {})
+    let t = node(m, f"t{n}", "ADD", {}, outs, {})
     wire(sum, t, 0)
     wire(g, t, 1)
     sum = t
-    j["cv" + n] = jack(cv, 0)
-    j["out" + n] = jack(s, 0)
+    j[f"cv{n}"] = jack(cv, 0)
+    j[f"out{n}"] = jack(s, 0)
   end
   j.mix = jack(sum, 0)
   return j
@@ -343,14 +343,14 @@ def buckets(r, name)
   let fc = node(m, "fc", "ADD", {b: "FB CV"}, {}, {})
   wire(fb, fc, 0)
   let names = {tone: "TONE"}
-  for k in range(6)
-    names["tap" + str(k + 1)] = "TAP " + str(k + 1)
+  for k in 0..6
+    names[f"tap{k + 1}"] = f"TAP {k + 1}"
   end
   let b = node(m, "b", "RING", {}, {taps: "TAPS"}, names)
   dialed(b, "tone", 8000, "Hz", 500, 16000)
-  for k in range(6)
-    dialed(b, "tap" + str(k + 1), [0.5, -0.4, 0.4, -0.3, 0.3, 0][k], "%", -100, 100)
-    design.dial id=b name=("tap" + str(k + 1)) unit="%" low=-100 high=100 kind="slider"
+  for k in 0..6
+    dialed(b, f"tap{k + 1}", [0.5, -0.4, 0.4, -0.3, 0.3, 0][k], "%", -100, 100)
+    design.dial id=b name=(f"tap{k + 1}") unit="%" low=-100 high=100 kind="slider"
   end
   wire(i, b, 0)
   wire(go, b, 1)
@@ -376,20 +376,20 @@ def fourfades(r, name)
   let one = steady(m, "one", 1)
   let j = {cv: jack(c, 0)}
   let sum = ""
-  for k in range(4)
+  for k in 0..4
     let n = str(k + 1)
-    let f = of1(m, "f" + n, "max(1 - abs(A - " + n + "), 0)", at)
-    let o = node(m, "g" + n, "MAX", {}, {out: "FADE " + n}, {})
+    let f = of1(m, f"f{n}", f"max(1 - abs(A - {n}), 0)", at)
+    let o = node(m, f"g{n}", "MAX", {}, {out: f"FADE {n}"}, {})
     wire(f, o, 0)
     wire(all, o, 1)
-    j["fade" + n] = jack(o, 0)
-    let v = normal(m, "v" + n, "CV " + n, one)
-    j["cv" + n] = jack(v, 0)
-    let l = node(m, "l" + n, "GAIN", {in: "IN " + n}, {}, {amt: "LEVEL " + n})
+    j[f"fade{n}"] = jack(o, 0)
+    let v = normal(m, f"v{n}", f"CV {n}", one)
+    j[f"cv{n}"] = jack(v, 0)
+    let l = node(m, f"l{n}", "GAIN", {in: f"IN {n}"}, {}, {amt: f"LEVEL {n}"})
     dialed(l, "amt", 0.8, "%", 0, 100)
     design.dial id=l name="amt" unit="%" low=0 high=100 kind="slider"
-    j["in" + n] = jack(l, 0)
-    let x = two(m, "x" + n, "MULT", l, two(m, "z" + n, "MULT", o, v))
+    j[f"in{n}"] = jack(l, 0)
+    let x = two(m, f"x{n}", "MULT", l, two(m, f"z{n}", "MULT", o, v))
     if k == 0
       sum = x
     else
@@ -397,7 +397,7 @@ def fourfades(r, name)
       if k == 3
         outs = {out: "OUT"}
       end
-      let t = node(m, "t" + n, "ADD", {}, outs, {})
+      let t = node(m, f"t{n}", "ADD", {}, outs, {})
       wire(sum, t, 0)
       wire(x, t, 1)
       sum = t
@@ -421,22 +421,22 @@ def wavecloud(r, name)
   let sum = ""
   for q in [[0.25, 1], [-0.4, 0.73], [0.6, 1.31], [-0.8, 0.87]] as k
     let n = str(k + 1)
-    let s = pot(m, "s" + n, "SHIFT " + n, q[0], "%", -100, 100)
-    let x = node(m, "r" + n, "Cx", {}, {}, {})
+    let s = pot(m, f"s{n}", f"SHIFT {n}", q[0], "%", -100, 100)
+    let x = node(m, f"r{n}", "Cx", {}, {}, {})
     set(x, "b", q[1])
     wire(rate, x, 0)
-    let l = node(m, "l" + n, "LFO", {}, {}, {})
+    let l = node(m, f"l{n}", "LFO", {}, {}, {})
     wire(x, l, 0)
-    let by = two(m, "by" + n, "MULT", l, dep)
-    let cv = node(m, "cv" + n, "ADD", {b: "CV " + n}, {}, {})
-    wire(two(m, "a" + n, "ADD", s, by), cv, 0)
-    j["cv" + n] = jack(cv, 1)
-    let w = two(m, "w" + n, "ADD", i, cv)
-    let c = of1(m, "c" + n, "A - 2 * floor(A * 0.5 + 0.5)", w)
+    let by = two(m, f"by{n}", "MULT", l, dep)
+    let cv = node(m, f"cv{n}", "ADD", {b: f"CV {n}"}, {}, {})
+    wire(two(m, f"a{n}", "ADD", s, by), cv, 0)
+    j[f"cv{n}"] = jack(cv, 1)
+    let w = two(m, f"w{n}", "ADD", i, cv)
+    let c = of1(m, f"c{n}", "A - 2 * floor(A * 0.5 + 0.5)", w)
     if k == 0
       sum = c
     else
-      sum = two(m, "t" + n, "ADD", sum, c)
+      sum = two(m, f"t{n}", "ADD", sum, c)
     end
   end
   let co = node(m, "co", "GAIN", {}, {out: "COPIES"}, {})
@@ -470,14 +470,14 @@ def topbottom(r, name)
   let parts = []
   for q in [["TOP", "max(A, 0)", "min(A, B)", 1], ["LOW", "min(A, 0)", "max(A, -B)", 1.5]]
     let p = lower(q[0])
-    let cl = pot(m, p + "c", q[0] + " CLIP", 1, "%", 0, 100)
+    let cl = pot(m, f"{p}c", f"{q[0]} CLIP", 1, "%", 0, 100)
     capped(cl, "v", "sm", "red")
-    let cc = node(m, p + "v", "GAIN", {in: q[0] + " CV"}, {}, {})
-    j[p + "cv"] = jack(cc, 0)
-    let at = of2(m, p + "a", "max(A - B, 0)", cl, cc)
-    let h = of1(m, p + "h", q[1], x)
-    let e = of2(m, p + "e", q[2], h, at)
-    let l = node(m, p, "GAIN", {}, {out: q[0]}, {amt: q[0] + " LEVEL"})
+    let cc = node(m, f"{p}v", "GAIN", {in: f"{q[0]} CV"}, {}, {})
+    j[f"{p}cv"] = jack(cc, 0)
+    let at = of2(m, f"{p}a", "max(A - B, 0)", cl, cc)
+    let h = of1(m, f"{p}h", q[1], x)
+    let e = of2(m, f"{p}e", q[2], h, at)
+    let l = node(m, p, "GAIN", {}, {out: q[0]}, {amt: f"{q[0]} LEVEL"})
     dialed(l, "amt", q[3], "x", -4, 4)
     capped(l, "amt", "sm", "yellow")
     wire(e, l, 0)

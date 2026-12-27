@@ -26,7 +26,6 @@ Table: Commands on this page
 | [`sdk.builder.autofix`](#sdk-builder-autofix) | Corrects the names of widgets, settings and colors that the script of the studio has wrong, and runs it again. |
 | [`sdk.builder.close`](#sdk-builder-close) | Closes the studio builder and returns to the list of studios. |
 | [`sdk.builder.codeApply`](#sdk-builder-codeapply) | Runs the script of the studio and shows the result in the builder. |
-| [`sdk.builder.delete`](#sdk-builder-delete) | Removes a widget from the studio. |
 | [`sdk.builder.generate`](#sdk-builder-generate) | Makes a new studio from a description in words. |
 | [`sdk.builder.llmConfig`](#sdk-builder-llmconfig) | Chooses the language model that writes studios for `sdk.builder.generate` and `sdk.builder.refine`. |
 | [`sdk.builder.mode`](#sdk-builder-mode) | Changes how the builder shows the studio. |
@@ -35,6 +34,7 @@ Table: Commands on this page
 | [`sdk.builder.prompt`](#sdk-builder-prompt) | Copies a text for a language model to the clipboard: the rules for a studio, the script as it is, and what is wrong with it. |
 | [`sdk.builder.redo`](#sdk-builder-redo) | Puts back the last change to the layout that was undone. |
 | [`sdk.builder.refine`](#sdk-builder-refine) | Changes the studio in the builder from a description in words, and keeps the rest of it. |
+| [`sdk.builder.remove`](#sdk-builder-remove) | Removes a widget from the studio. |
 | [`sdk.builder.save`](#sdk-builder-save) | Saves the studio with your other studios, closes the builder and opens the studio. |
 | [`sdk.builder.slot`](#sdk-builder-slot) | Changes to another of the three slots of the builder, to compare designs. |
 | [`sdk.builder.template`](#sdk-builder-template) | Replaces the studio in the builder with a starting layout. |
@@ -48,7 +48,7 @@ Table: Commands on this page
 ## mangle.add
 
 ```text
-mangle.add [op=WHOLE] type=TEXT
+mangle.add [operator=WHOLE] type=TEXT
 ```
 
 Adds a mangle at the end of the chain, with its first settings.
@@ -57,13 +57,13 @@ Table: Arguments of mangle.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
+| `operator` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 | `type` | string | Yes |  |  | The kind of mangle, in capitals, such as `"ARP"` or `"EUCLID"`. |
 
 Errors: `mangle.add REFUSED` when there is no such kind, when it does not work on this kind of track, or when the chain is full.
 
 ```spl alone
-track.select t=2
+track.select track=2
 phrase.put text="[c4,eb,g]@2 [bb3,d,f]@2"
 mangle.add type="ARP"
 ```
@@ -77,7 +77,7 @@ See also: [`mangle.param`](cmd-mangle.md#mangle-param), [`mangle.bypass`](cmd-ma
 ## mangle.bypass
 
 ```text
-mangle.bypass i=WHOLE [op=WHOLE]
+mangle.bypass slot=WHOLE [operator=WHOLE]
 ```
 
 Turns a mangle off, or on again if it was off. Its settings are kept.
@@ -86,13 +86,13 @@ Table: Arguments of mangle.bypass
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
-| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
+| `slot` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `operator` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
 ```spl alone
-track.select t=0
+track.select track=0
 mangle.add type="THIN"
-mangle.bypass i=0
+mangle.bypass slot=0
 ```
 
 ```result
@@ -104,7 +104,7 @@ See also: [`mangle.remove`](cmd-mangle.md#mangle-remove), [`mangle.add`](cmd-man
 ## mangle.left
 
 ```text
-mangle.left i=WHOLE [op=WHOLE]
+mangle.left slot=WHOLE [operator=WHOLE]
 ```
 
 Moves a mangle one place earlier in the chain.
@@ -113,16 +113,16 @@ Table: Arguments of mangle.left
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
-| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
+| `slot` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `operator` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
 Needs: a mangle before it, so `i` is 1 or more.
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="ARP"
 mangle.add type="HUMANIZE"
-mangle.left i=1
+mangle.left slot=1
 say song.tracks[2].patterns[0].mangles[0].type
 ```
 
@@ -135,7 +135,7 @@ See also: [`mangle.right`](cmd-mangle.md#mangle-right).
 ## mangle.param
 
 ```text
-mangle.param i=WHOLE k=TEXT [op=WHOLE] value=WHOLE|TEXT
+mangle.param slot=WHOLE setting=TEXT [operator=WHOLE] value=WHOLE|TEXT
 ```
 
 Sets one setting of a mangle.
@@ -144,18 +144,18 @@ Table: Arguments of mangle.param
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
-| `k` | string | Yes |  |  | The name of the setting, as the mangle stores it, such as `"density"`. |
-| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
+| `slot` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `setting` | string | Yes |  |  | The name of the setting, as the mangle stores it, such as `"density"`. |
+| `operator` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 | `value` | whole number or string | Yes |  |  | The new value. A number out of range becomes the nearest end of the range. For a list of choices, give the place in the list, counted from 0. |
 
 > **Note:** To see the names, `say` the mangle: `say song.tracks[1].patterns[0].mangles[0]`. A name that the mangle does not have is stored and does nothing.
 
 ```spl alone
-track.select t=1
+track.select track=1
 mangle.add type="ACID"
-mangle.param i=0 k="density" value=80
-mangle.param i=0 k="seed" value=303
+mangle.param slot=0 setting="density" value=80
+mangle.param slot=0 setting="seed" value=303
 ```
 
 ```result
@@ -167,7 +167,7 @@ See also: [`mangle.add`](cmd-mangle.md#mangle-add), [Mangles and transform lanes
 ## mangle.remove
 
 ```text
-mangle.remove i=WHOLE [op=WHOLE]
+mangle.remove slot=WHOLE [operator=WHOLE]
 ```
 
 Removes a mangle from the chain, with the automation lanes that move it.
@@ -176,13 +176,13 @@ Table: Arguments of mangle.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
-| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
+| `slot` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `operator` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
 ```spl alone
-track.select t=0
+track.select track=0
 mangle.add type="THIN"
-mangle.remove i=0
+mangle.remove slot=0
 ```
 
 ```result
@@ -194,7 +194,7 @@ See also: [`mangle.bypass`](cmd-mangle.md#mangle-bypass), [`mangle.add`](cmd-man
 ## mangle.right
 
 ```text
-mangle.right i=WHOLE [op=WHOLE]
+mangle.right slot=WHOLE [operator=WHOLE]
 ```
 
 Moves a mangle one place later in the chain.
@@ -203,16 +203,16 @@ Table: Arguments of mangle.right
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
-| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
+| `slot` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `operator` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
 Needs: a mangle after it.
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="HUMANIZE"
 mangle.add type="ARP"
-mangle.right i=0
+mangle.right slot=0
 say song.tracks[2].patterns[0].mangles[0].type
 ```
 
@@ -239,7 +239,7 @@ Table: Arguments of mangle.saveSet
 Needs: at least one mangle in the chain. Changes: the library of this browser, not the song.
 
 ```spl alone
-track.select t=1
+track.select track=1
 mangle.add type="ACID"
 mangle.saveSet value="NIGHT ACID"
 ```
@@ -295,7 +295,7 @@ sdk.builder.add kind="xy_pad" side="right"
 
 The song does not change.
 
-See also: [`sdk.builder.delete`](cmd-mangle.md#sdk-builder-delete), [`sdk.list`](cmd-mangle.md#sdk-list), [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo).
+See also: [`sdk.builder.remove`](cmd-mangle.md#sdk-builder-remove), [`sdk.list`](cmd-mangle.md#sdk-list), [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo).
 
 ## sdk.builder.autofix
 
@@ -334,7 +334,7 @@ See also: [`sdk.builder.save`](cmd-mangle.md#sdk-builder-save), [`sdk.builder`](
 ## sdk.builder.codeApply
 
 ```text
-sdk.builder.codeApply [src=TEXT]
+sdk.builder.codeApply [source=TEXT]
 ```
 
 Runs the script of the studio and shows the result in the builder. A mistake in the script shows as a message, and the studio stays as it was.
@@ -343,7 +343,7 @@ Table: Arguments of sdk.builder.codeApply
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `src` | string | No |  |  | The SPL script to run. Without it, the script in the builder. |
+| `source` | string | No |  |  | The SPL script to run. Without it, the script in the builder. |
 
 ```spl alone
 sdk.builder mode="code"
@@ -353,30 +353,6 @@ sdk.builder.codeApply
 The song does not change.
 
 See also: [`sdk.builder.paste`](cmd-mangle.md#sdk-builder-paste), [`sdk.builder.autofix`](cmd-mangle.md#sdk-builder-autofix).
-
-## sdk.builder.delete
-
-```text
-sdk.builder.delete [path=TEXT]
-```
-
-Removes a widget from the studio.
-
-Table: Arguments of sdk.builder.delete
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `path` | string | No |  |  | The place of the widget in the layout: `"r"` is the whole studio, `"r.0"` its first part, `"r.0.1"` the second part of that. Without it, the widget that is selected. |
-
-```spl alone
-sdk.builder
-sdk.builder.add kind="mixer" side="bottom"
-sdk.builder.delete
-```
-
-The song does not change.
-
-See also: [`sdk.builder.add`](cmd-mangle.md#sdk-builder-add), [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo).
 
 ## sdk.builder.generate
 
@@ -483,7 +459,7 @@ See also: [`sdk.builder.save`](cmd-mangle.md#sdk-builder-save), [`sdk.shareUrl`]
 ## sdk.builder.paste
 
 ```text
-sdk.builder.paste [src=TEXT]
+sdk.builder.paste [source=TEXT]
 ```
 
 Replaces the studio in the builder with a script from the clipboard, and runs it.
@@ -492,7 +468,7 @@ Table: Arguments of sdk.builder.paste
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `src` | string | No |  |  | The SPL script to use. Without it, the text on the clipboard. |
+| `source` | string | No |  |  | The SPL script to use. Without it, the text on the clipboard. |
 
 This command has no example here. It needs the script of a whole studio on the clipboard. `sdk.builder.openSpl` shows such a script.
 
@@ -558,6 +534,30 @@ sdk.builder.refine idea="add a mixer and a keyboard"
 The song does not change.
 
 See also: [`sdk.builder.generate`](cmd-mangle.md#sdk-builder-generate), [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo).
+
+## sdk.builder.remove
+
+```text
+sdk.builder.remove [path=TEXT]
+```
+
+Removes a widget from the studio.
+
+Table: Arguments of sdk.builder.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `path` | string | No |  |  | The place of the widget in the layout: `"r"` is the whole studio, `"r.0"` its first part, `"r.0.1"` the second part of that. Without it, the widget that is selected. |
+
+```spl alone
+sdk.builder
+sdk.builder.add kind="mixer" side="bottom"
+sdk.builder.remove
+```
+
+The song does not change.
+
+See also: [`sdk.builder.add`](cmd-mangle.md#sdk-builder-add), [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo).
 
 ## sdk.builder.save
 

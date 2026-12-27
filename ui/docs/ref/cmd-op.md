@@ -57,7 +57,7 @@ fm.bankSave
 Saves the bank of 32 voices as a `.syx` file.
 
 ```spl alone
-track.select t=2
+track.select track=2
 fm.bankSave
 ```
 
@@ -68,7 +68,7 @@ See also: [`fm.exportBank`](cmd-op.md#fm-exportbank), [`fm.slotStore`](cmd-op.md
 ## fm.export
 
 ```text
-fm.export k=WHOLE
+fm.export operator=WHOLE
 ```
 
 Saves an FM voice as a `.syx` file, which the hardware synths of its kind can read.
@@ -77,14 +77,14 @@ Table: Arguments of fm.export
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: an FM6 or FM4 operator.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="FM6"
-fm.export k=0
+track.select track=2
+op.kind operator=0 type="FM6"
+fm.export operator=0
 ```
 
 The song does not change.
@@ -94,7 +94,7 @@ See also: [`fm.exportBank`](cmd-op.md#fm-exportbank), [`fm.send`](cmd-op.md#fm-s
 ## fm.exportBank
 
 ```text
-fm.exportBank k=WHOLE
+fm.exportBank operator=WHOLE
 ```
 
 Saves a `.syx` file of 32 voices: your presets of this kind that are in the category of the sound. With no such presets, the voice of the operator is the first.
@@ -103,14 +103,14 @@ Table: Arguments of fm.exportBank
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: an FM6 or FM4 operator.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="FM6"
-fm.exportBank k=0
+track.select track=2
+op.kind operator=0 type="FM6"
+fm.exportBank operator=0
 ```
 
 The song does not change.
@@ -152,7 +152,7 @@ See also: [`fm.send`](cmd-op.md#fm-send), [`fm.import`](cmd-op.md#fm-import).
 ## fm.name
 
 ```text
-fm.name k=WHOLE value=TEXT
+fm.name operator=WHOLE value=TEXT
 ```
 
 Names an FM voice. The name is a part of the voice and goes into its file.
@@ -161,15 +161,15 @@ Table: Arguments of fm.name
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | string | Yes |  |  | The name, up to 10 characters. |
 
 Needs: an FM6 or FM4 operator.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="FM6"
-fm.name k=0 value="GLASS KEYS"
+track.select track=2
+op.kind operator=0 type="FM6"
+fm.name operator=0 value="GLASS KEYS"
 ```
 
 ```result
@@ -185,7 +185,7 @@ See also: [`fm.slotName`](cmd-op.md#fm-slotname), [`fm.export`](cmd-op.md#fm-exp
 ## fm.send
 
 ```text
-fm.send k=WHOLE
+fm.send operator=WHOLE
 ```
 
 Sends an FM voice over MIDI to every connected output.
@@ -194,14 +194,14 @@ Table: Arguments of fm.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: an FM6 or FM4 operator, a MIDI output, and the browser's permission to use MIDI.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="FM6"
-fm.send k=0
+track.select track=2
+op.kind operator=0 type="FM6"
+fm.send operator=0
 ```
 
 The song does not change.
@@ -211,7 +211,7 @@ See also: [`fm.export`](cmd-op.md#fm-export), [`fm.listen`](cmd-op.md#fm-listen)
 ## fm.slotHear
 
 ```text
-fm.slotHear i=WHOLE
+fm.slotHear slot=WHOLE
 ```
 
 Puts the voice of a slot on the selected track and plays one note.
@@ -220,13 +220,13 @@ Table: Arguments of fm.slotHear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
+| `slot` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
 
 Needs: a track that is not in DRUMS. Changes: the FM operator of the sound. When there is none, operator A becomes one.
 
 ```spl alone
-track.select t=2
-fm.slotHear i=3
+track.select track=2
+fm.slotHear slot=3
 ```
 
 ```result
@@ -240,7 +240,7 @@ See also: [`fm.slotSend`](cmd-op.md#fm-slotsend).
 ## fm.slotMove
 
 ```text
-fm.slotMove i=WHOLE d=WHOLE
+fm.slotMove slot=WHOLE by=WHOLE
 ```
 
 Moves a voice one slot up or down the bank. It changes places with the voice that is there.
@@ -249,12 +249,12 @@ Table: Arguments of fm.slotMove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
-| `d` | whole number | Yes | -1 or 1 |  | -1 for up, 1 for down. |
+| `slot` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
+| `by` | whole number | Yes | -1 or 1 |  | -1 for up, 1 for down. |
 
 ```spl alone
-track.select t=2
-fm.slotMove i=0 d=1
+track.select track=2
+fm.slotMove slot=0 by=1
 ```
 
 The song does not change.
@@ -264,7 +264,7 @@ See also: [`fm.slotName`](cmd-op.md#fm-slotname).
 ## fm.slotName
 
 ```text
-fm.slotName i=WHOLE value=TEXT
+fm.slotName slot=WHOLE value=TEXT
 ```
 
 Names the voice in a slot of the bank.
@@ -273,14 +273,14 @@ Table: Arguments of fm.slotName
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
+| `slot` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
 | `value` | string | Yes |  |  | The name, up to 10 characters. |
 
 > **Note:** The bank is not a part of the song. Save it with `fm.bankSave`.
 
 ```spl alone
-track.select t=2
-fm.slotName i=0 value="GLASS KEYS"
+track.select track=2
+fm.slotName slot=0 value="GLASS KEYS"
 ```
 
 The song does not change.
@@ -290,7 +290,7 @@ See also: [`fm.name`](cmd-op.md#fm-name), [`fm.bankSave`](cmd-op.md#fm-banksave)
 ## fm.slotSend
 
 ```text
-fm.slotSend i=WHOLE [t=WHOLE]
+fm.slotSend slot=WHOLE [track=WHOLE]
 ```
 
 Puts the voice of a slot on a track, without a note.
@@ -299,13 +299,13 @@ Table: Arguments of fm.slotSend
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `slot` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a track that is not in DRUMS.
 
 ```spl alone
-fm.slotSend i=0 t=2
+fm.slotSend slot=0 track=2
 ```
 
 ```result
@@ -319,7 +319,7 @@ See also: [`fm.slotHear`](cmd-op.md#fm-slothear), [`fm.slotStore`](cmd-op.md#fm-
 ## fm.slotStore
 
 ```text
-fm.slotStore i=WHOLE
+fm.slotStore slot=WHOLE
 ```
 
 Stores the FM voice of the selected sound in a slot of the bank. It replaces the voice that was there.
@@ -328,14 +328,14 @@ Table: Arguments of fm.slotStore
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
+| `slot` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
 
 Needs: an FM operator of the same kind as the bank, FM6 or FM4.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="FM6"
-fm.slotStore i=0
+track.select track=2
+op.kind operator=0 type="FM6"
+fm.slotStore slot=0
 ```
 
 The song does not change.
@@ -345,7 +345,7 @@ See also: [`fm.slotHear`](cmd-op.md#fm-slothear), [`fm.slotName`](cmd-op.md#fm-s
 ## fm.value
 
 ```text
-fm.value k=WHOLE i=WHOLE value=NUMBER
+fm.value operator=WHOLE number=WHOLE value=NUMBER
 ```
 
 Sets one number of an FM voice.
@@ -354,16 +354,16 @@ Table: Arguments of fm.value
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `i` | whole number | Yes | 0 to 154 in FM6 |  | The place of the number in the voice, counted from 0, in the order of the voice's file. In FM6, 134 is the algorithm, 135 is the feedback, and 121 is the level of operator 1. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `number` | whole number | Yes | 0 to 154 in FM6 |  | The place of the number in the voice, counted from 0, in the order of the voice's file. In FM6, 134 is the algorithm, 135 is the feedback, and 121 is the level of operator 1. |
 | `value` | number | Yes | 0 to 127 |  | The new value. Most numbers of FM6 go from 0 to 99, and an algorithm from 0 to 31. |
 
 Needs: an FM6 or FM4 operator.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="FM6"
-fm.value k=0 i=134 value=4
+track.select track=2
+op.kind operator=0 type="FM6"
+fm.value operator=0 number=134 value=4
 ```
 
 ```result
@@ -375,7 +375,7 @@ See also: [`op.kind`](cmd-op.md#op-kind).
 ## op.chorus
 
 ```text
-op.chorus k=WHOLE value=NUMBER
+op.chorus operator=WHOLE value=NUMBER
 ```
 
 Tunes the unison of an operator by a ratio in place of cents. An operator with one voice gets a second.
@@ -384,14 +384,14 @@ Table: Arguments of op.chorus
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | number | Yes | 0 to 8 |  | The ratio between the voices. 1.005 thickens the sound, and 2.01 rings like a bell. 0 turns it off, and the setting `detune` tunes the unison again. |
 
 Needs: a kind of operator that has a unison.
 
 ```spl alone
-track.select t=2
-op.chorus k=0 value=1.005
+track.select track=2
+op.chorus operator=0 value=1.005
 ```
 
 ```result
@@ -403,7 +403,7 @@ See also: [`op.value`](cmd-op.md#op-value).
 ## op.copy
 
 ```text
-op.copy k=WHOLE
+op.copy operator=WHOLE
 ```
 
 Copies an operator to the one after it: A to B, B to C, C to D and D to A. The copy replaces what was there.
@@ -412,11 +412,11 @@ Table: Arguments of op.copy
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 ```spl alone
-track.select t=2
-op.copy k=0
+track.select track=2
+op.copy operator=0
 ```
 
 ```result
@@ -432,7 +432,7 @@ See also: [`op.init`](cmd-op.md#op-init), [`op.kind`](cmd-op.md#op-kind).
 ## op.init
 
 ```text
-op.init k=WHOLE
+op.init operator=WHOLE
 ```
 
 Resets every value of an operator. It keeps its kind and its mangles.
@@ -441,14 +441,14 @@ Table: Arguments of op.init
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Changes: the values, the envelope and the wave cube path of the operator.
 
 ```spl alone
-track.select t=2
-op.value k=0 key="unison" value=4
-op.init k=0
+track.select track=2
+op.value operator=0 key="unison" value=4
+op.init operator=0
 ```
 
 ```result
@@ -464,7 +464,7 @@ See also: [`sound.init`](cmd-sound.md#sound-init), [`op.kind`](cmd-op.md#op-kind
 ## op.keep
 
 ```text
-op.keep k=WHOLE value=TEXT
+op.keep operator=WHOLE value=TEXT
 ```
 
 Saves an operator in the library as an operator sound of your own. The library lists it under USER.
@@ -473,15 +473,15 @@ Table: Arguments of op.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | string | Yes |  |  | The name, up to 14 characters. Without it, the page asks for a name. |
 
 Needs: an operator of a modelled kind, such as PIANO, WIND, BRASS, GUITAR or STRUCK.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="PIANO"
-op.keep k=0 value="DARK PIANO"
+track.select track=2
+op.kind operator=0 type="PIANO"
+op.keep operator=0 value="DARK PIANO"
 ```
 
 The song does not change.
@@ -491,7 +491,7 @@ See also: [`sound.keep`](cmd-sound.md#sound-keep), [`preset.load`](cmd-sound.md#
 ## op.kind
 
 ```text
-op.kind k=WHOLE type=TEXT
+op.kind operator=WHOLE type=TEXT
 ```
 
 Chooses what an operator is. [Operator kinds](ref-operators.md) lists them all.
@@ -500,14 +500,14 @@ Table: Arguments of op.kind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `type` | string | Yes |  |  | The kind: `"OFF"`, `"OSC"`, `"TABLE"`, `"FM"`, `"NOISE"`, `"PLUCK"`, `"SAMPLE"`, `"VOICE"`, `"DRUM"`, `"ADD"`, `"FM6"`, `"PIANO"` and others. |
 
 > **Note:** `"OSC"` gives a TABLE operator on the set BASICS, where the plain waves are. `"NOISE"` gives one on the set NOISE.
 
 ```spl alone
-track.select t=2
-op.kind k=1 type="PLUCK"
+track.select track=2
+op.kind operator=1 type="PLUCK"
 ```
 
 ```result
@@ -519,7 +519,7 @@ See also: [`op.value`](cmd-op.md#op-value), [`sound.algo`](cmd-sound.md#sound-al
 ## op.live
 
 ```text
-op.live k=WHOLE
+op.live operator=WHOLE
 ```
 
 Switches an operator between its voice design and the waves printed from it. Live, the design runs as the note sounds, and its knobs can move.
@@ -528,16 +528,16 @@ Table: Arguments of op.live
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: a TABLE operator on a set that was printed from a voice design with no DELAY.
 
 > **Note:** The printed waves cost the computer less.
 
 ```spl alone
-track.select t=2
-op.modular k=0 name="acid-box"
-op.live k=0
+track.select track=2
+op.modular operator=0 name="acid-box"
+op.live operator=0
 ```
 
 ```result
@@ -549,7 +549,7 @@ See also: [`op.modular`](cmd-op.md#op-modular).
 ## op.model
 
 ```text
-op.model k=WHOLE [set=MAP] [inst=MAP]
+op.model operator=WHOLE [set=MAP] [model=MAP]
 ```
 
 Sets what a modelled operator plays: the cores it is made of, its program and its recording.
@@ -558,19 +558,19 @@ Table: Arguments of op.model
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `set` | map | No |  |  | The settings of its model to change, by name, such as `program`. The others stay. |
-| `inst` | map | No |  |  | The whole model, as the patch holds it. It is used in place of the one there is. |
+| `model` | map | No |  |  | The whole model, as the patch holds it. It is used in place of the one there is. |
 
 Needs: an operator of the kind BUILT with a model, or a whole model given in `inst`. Changes: the model of the operator.
 
 Errors: `op.model REFUSED` when the operator has no model and `inst` is not given.
 
 ```spl alone
-track.select t=2
-op.put k=0 op={type: "BUILT", level: 90}
-op.model k=0 inst={parts: [{id: "dd", kind: "ddsp", set: {program: 12}}]}
-op.model k=0 set={program: 40}
+track.select track=2
+op.put operator=0 settings={type: "BUILT", level: 90}
+op.model operator=0 model={parts: [{id: "dd", kind: "ddsp", set: {program: 12}}]}
+op.model operator=0 set={program: 40}
 say song.tracks[2].patch.ops[0].inst.parts[0].set
 ```
 
@@ -583,7 +583,7 @@ See also: [`op.put`](cmd-op.md#op-put), [`op.point`](cmd-op.md#op-point).
 ## op.modular
 
 ```text
-op.modular k=WHOLE name=TEXT
+op.modular operator=WHOLE name=TEXT
 ```
 
 Turns an operator into a modular synth: it builds one of the ready racks, prints its waves and plays the rack itself on each note.
@@ -592,14 +592,14 @@ Table: Arguments of op.modular
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `name` | string | Yes |  |  | The name of the rack's file, such as `"acid-box"`, `"dnb-rig"`, `"east"` or `"west"`. |
 
 Changes: the operator, its envelope, the song's wave cubes and its voice designs.
 
 ```spl alone
-track.select t=2
-op.modular k=0 name="acid-box"
+track.select track=2
+op.modular operator=0 name="acid-box"
 ```
 
 ```result
@@ -607,7 +607,7 @@ song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].env.r: was 300, now 60
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ACID BOX"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`op.rackKnob`](cmd-op.md#op-rackknob), [`op.live`](cmd-op.md#op-live).
@@ -615,7 +615,7 @@ See also: [`op.rackKnob`](cmd-op.md#op-rackknob), [`op.live`](cmd-op.md#op-live)
 ## op.morph
 
 ```text
-op.morph k=WHOLE
+op.morph operator=WHOLE
 ```
 
 Turns the AUTOMORPH of a TABLE operator on or off. On, each note follows the path that the `morph` commands made.
@@ -624,13 +624,13 @@ Table: Arguments of op.morph
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: a TABLE operator.
 
 ```spl alone
-track.select t=2
-op.morph k=0
+track.select track=2
+op.morph operator=0
 ```
 
 ```result
@@ -643,7 +643,7 @@ See also: [`morph.on`](cmd-sound.md#morph-on), [`morph.aimPoint`](cmd-sound.md#m
 ## op.partial
 
 ```text
-op.partial h=WHOLE k=WHOLE value=WHOLE
+op.partial partial=WHOLE operator=WHOLE value=WHOLE
 ```
 
 Sets how loud one partial of a drawn additive sound is.
@@ -652,16 +652,16 @@ Table: Arguments of op.partial
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `h` | whole number | Yes | 0 to 15 |  | The partial, counted from 0. 0 is the note itself, and 1 is an octave up. |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `partial` | whole number | Yes | 0 to 15 |  | The partial, counted from 0. 0 is the note itself, and 1 is an octave up. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | whole number | Yes | 0 to 100 |  | The level. |
 
 Needs: an ADD operator that plays drawn partials.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="ADD"
-op.partial k=0 h=2 value=70
+track.select track=2
+op.kind operator=0 type="ADD"
+op.partial operator=0 partial=2 value=70
 ```
 
 ```result
@@ -673,7 +673,7 @@ See also: [`op.rsPartial`](cmd-op.md#op-rspartial), [`cube.harmonics`](cmd-table
 ## op.point
 
 ```text
-op.point k=WHOLE [x=NUMBER] [y=NUMBER] [z=NUMBER] [free=TRUE]
+op.point operator=WHOLE [x=NUMBER] [y=NUMBER] [z=NUMBER] [free=TRUE]
 ```
 
 Moves an operator to a point in its cube. Along each axis, 0 is one end and 1 the other.
@@ -682,7 +682,7 @@ Table: Arguments of op.point
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `x` | number | No | 0 to 1 |  | Where along X, 0 to 1. |
 | `y` | number | No | 0 to 1 |  | Where along Y, 0 to 1. |
 | `z` | number | No | 0 to 1 |  | Where along Z, 0 to 1. |
@@ -693,8 +693,8 @@ Needs: an operator. Changes: the place of the operator in its cube.
 > **Note:** An axis left out stays. The three axes are 0 to 127 on a cube of waves. On a modelled operator they are its first two settings, and its damping from 0 to 100.
 
 ```spl alone
-track.select t=2
-op.point k=0 x=0.5 y=0.25
+track.select track=2
+op.point operator=0 x=0.5 y=0.25
 say song.tracks[2].patch.ops[0].pos
 ```
 
@@ -707,7 +707,7 @@ See also: [`op.put`](cmd-op.md#op-put), [`mod.sweep`](cmd-modulation.md#mod-swee
 ## op.put
 
 ```text
-op.put k=WHOLE op=MAP [fresh=TRUE] [off=LIST] [set=MAP]
+op.put operator=WHOLE settings=MAP [fresh=TRUE] [off=LIST] [set=MAP]
 ```
 
 Puts a whole sound on one operator: a model, a cube or a recording.
@@ -716,8 +716,8 @@ Table: Arguments of op.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `op` | map | Yes |  |  | The operator's settings, by name, such as `type` and `level`. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `settings` | map | Yes |  |  | The operator's settings, by name, such as `type` and `level`. |
 | `fresh` | true or false | No |  |  | `true` starts from an empty operator, so nothing of the one before stays. Without it, what `op` does not say stays. |
 | `off` | list | No |  |  | The operators to turn off, by their numbers from 0. The one being put stays on. |
 | `set` | map | No |  |  | Settings of the voice around it that the operator needs, by name, such as its `name`, `algo` and `filter`. |
@@ -727,8 +727,8 @@ Needs: a track that is not AUDIO. Changes: the operator of the sound, and the se
 Errors: `op.put REFUSED` on an audio track, or when `k` is not 0 to 3.
 
 ```spl alone
-track.select t=2
-op.put k=1 op={type: "TABLE", level: 80} off=[2, 3]
+track.select track=2
+op.put operator=1 settings={type: "TABLE", level: 80} off=[2, 3]
 say song.tracks[2].patch.ops[1].level
 ```
 
@@ -741,7 +741,7 @@ See also: [`op.model`](cmd-op.md#op-model), [`sound.put`](cmd-sound.md#sound-put
 ## op.rackKnob
 
 ```text
-op.rackKnob k=WHOLE n=WHOLE value=WHOLE
+op.rackKnob operator=WHOLE knob=WHOLE value=WHOLE
 ```
 
 Turns one of the knobs that a rack gives to its operator.
@@ -750,16 +750,16 @@ Table: Arguments of op.rackKnob
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `n` | whole number | Yes | 1 to 3 |  | The knob: 1, 2 or 3 for the second, third and fourth knob of the rack. The first one is the pitch. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `knob` | whole number | Yes | 1 to 3 |  | The knob: 1, 2 or 3 for the second, third and fourth knob of the rack. The first one is the pitch. |
 | `value` | whole number | Yes | 0 to 100 |  | The new place of the knob. |
 
 Needs: an operator that plays a voice design, which `op.modular` makes.
 
 ```spl alone
-track.select t=2
-op.modular k=0 name="acid-box"
-op.rackKnob k=0 n=1 value=80
+track.select track=2
+op.modular operator=0 name="acid-box"
+op.rackKnob operator=0 knob=1 value=80
 ```
 
 ```result
@@ -772,7 +772,7 @@ See also: [`op.modular`](cmd-op.md#op-modular).
 ## op.resynth
 
 ```text
-op.resynth k=WHOLE
+op.resynth operator=WHOLE
 ```
 
 Analyses the recording of an ADD operator, and keeps its partials in the song so that you can change them. Used again, it goes back to the partials as found.
@@ -781,7 +781,7 @@ Table: Arguments of op.resynth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: an ADD operator with `wave` at 1, which is RESYNTH, and a recording.
 
@@ -792,7 +792,7 @@ See also: [`op.rsPartial`](cmd-op.md#op-rspartial), [`op.sample`](cmd-op.md#op-s
 ## op.rsPartial
 
 ```text
-op.rsPartial h=WHOLE k=WHOLE value=WHOLE
+op.rsPartial partial=WHOLE operator=WHOLE value=WHOLE
 ```
 
 Sets how loud one partial of an analysed recording is. The partial keeps its own rise and fall.
@@ -801,8 +801,8 @@ Table: Arguments of op.rsPartial
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `h` | whole number | Yes | 0 to 16 |  | The partial, counted from 0, or 16 for the noise between the partials. |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `partial` | whole number | Yes | 0 to 16 |  | The partial, counted from 0, or 16 for the noise between the partials. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | whole number | Yes | 0 to 100 |  | The level at the loudest moment of the partial. |
 
 Needs: an ADD operator that `op.resynth` analysed.
@@ -814,7 +814,7 @@ See also: [`op.resynth`](cmd-op.md#op-resynth), [`op.partial`](cmd-op.md#op-part
 ## op.sample
 
 ```text
-op.sample group=TEXT k=WHOLE
+op.sample group=TEXT operator=WHOLE
 ```
 
 Chooses the recorded instrument that an operator plays.
@@ -824,14 +824,14 @@ Table: Arguments of op.sample
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `group` | string | Yes |  |  | The name of the instrument, as [the Library](../library.md) has it, such as `"CELLO"`. |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 > **Note:** The kind of the operator does not change. Use `op.kind` with `"SAMPLE"` first.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="SAMPLE"
-op.sample k=0 group="CELLO"
+track.select track=2
+op.kind operator=0 type="SAMPLE"
+op.sample operator=0 group="CELLO"
 ```
 
 ```result
@@ -843,7 +843,7 @@ See also: [`sample.use`](cmd-sample.md#sample-use), [`op.kind`](cmd-op.md#op-kin
 ## op.select
 
 ```text
-op.select k=WHOLE
+op.select operator=WHOLE
 ```
 
 Selects an operator. The commands for its wave cube path act on the selected one.
@@ -852,11 +852,11 @@ Table: Arguments of op.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 ```spl alone
-track.select t=2
-op.select k=1
+track.select track=2
+op.select operator=1
 ```
 
 The song does not change.
@@ -866,7 +866,7 @@ See also: [`op.kind`](cmd-op.md#op-kind), [`morph.on`](cmd-sound.md#morph-on).
 ## op.shape
 
 ```text
-op.shape k=WHOLE table=TEXT [x=WHOLE]
+op.shape operator=WHOLE table=TEXT [x=WHOLE]
 ```
 
 Puts an operator on a wave cube, and on one of the waves in it. An operator of another kind becomes a TABLE operator.
@@ -875,13 +875,13 @@ Table: Arguments of op.shape
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `table` | string | Yes |  |  | The name of the set, such as `"BASICS"`, or `"CHIP RAM"` for the waves drawn for a chip. |
 | `x` | whole number | No |  |  | The wave in the set, counted from 0. In `"BASICS"`, 0 is the sine, and 2 is the saw. Without it, the place in the set stays. |
 
 ```spl alone
-track.select t=2
-op.shape k=0 table="BASICS" x=3
+track.select track=2
+op.shape operator=0 table="BASICS" x=3
 ```
 
 ```result
@@ -893,7 +893,7 @@ See also: [`op.table`](cmd-op.md#op-table), [`op.kind`](cmd-op.md#op-kind), [`cu
 ## op.slice
 
 ```text
-op.slice k=WHOLE value=WHOLE
+op.slice operator=WHOLE value=WHOLE
 ```
 
 Chooses which slice of a chopped recording an operator plays.
@@ -902,17 +902,17 @@ Table: Arguments of op.slice
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | whole number | Yes |  |  | 0 plays all of the recording. 1 plays a slice for each key. 2 plays the first slice on every key, 3 the second, and so on. |
 
 Needs: a SAMPLE operator with slices, which `sample.toKeys` makes.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sample.audition group="CELLO"
 sample.chop how="8 PARTS"
 sample.toKeys
-op.slice k=0 value=3
+op.slice operator=0 value=3
 ```
 
 ```result
@@ -924,7 +924,7 @@ See also: [`sample.chop`](cmd-sample.md#sample-chop), [`sample.toKeys`](cmd-samp
 ## op.table
 
 ```text
-op.table k=WHOLE value=WHOLE
+op.table operator=WHOLE value=WHOLE
 ```
 
 Chooses the wave cube of an operator by its number. `op.shape` takes the name.
@@ -933,14 +933,14 @@ Table: Arguments of op.table
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | whole number | Yes |  |  | The place in the list of sets, counted from 0. [Wave cubes](ref-wavetables.md) lists them, and the song's own sets come last. |
 
 Needs: a TABLE or VECTOR operator.
 
 ```spl alone
-track.select t=2
-op.table k=0 value=30
+track.select track=2
+op.table operator=0 value=30
 ```
 
 ```result
@@ -952,7 +952,7 @@ See also: [`op.shape`](cmd-op.md#op-shape), [`cube.set`](cmd-table.md#cube-set).
 ## op.trick
 
 ```text
-op.trick k=WHOLE key=TEXT value=NUMBER
+op.trick operator=WHOLE key=TEXT value=NUMBER
 ```
 
 Ties the wave of an operator to another operator, as sound chips do.
@@ -961,14 +961,14 @@ Table: Arguments of op.trick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `key` | string | Yes |  |  | `"sync"` starts the wave again each time the other operator completes a cycle. `"ring"` flips its sign with the other operator. |
 | `value` | number | Yes | 0 to 4 |  | The other operator: 1 for A to 4 for D. 0 turns the trick off. |
 
 ```spl alone
-track.select t=2
-op.kind k=1 type="OSC"
-op.trick k=1 key="sync" value=1
+track.select track=2
+op.kind operator=1 type="OSC"
+op.trick operator=1 key="sync" value=1
 ```
 
 ```result
@@ -980,7 +980,7 @@ See also: [`drv.row.flag`](cmd-chip.md#drv-row-flag), [`sound.algo`](cmd-sound.m
 ## op.value
 
 ```text
-op.value k=WHOLE key=TEXT value=NUMBER
+op.value operator=WHOLE key=TEXT value=NUMBER
 ```
 
 Sets one value of an operator.
@@ -989,7 +989,7 @@ Table: Arguments of op.value
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `key` | string | Yes |  |  | The setting, such as `"level"`, `"ratio"`, `"fine"`, `"fb"`, `"unison"`, `"detune"`, `"pan"`, `"vel"`, `"pos"` or `"start"`. |
 | `value` | number | Yes |  |  | The new value, in the unit of the setting. |
 
@@ -1006,8 +1006,8 @@ Table: Arguments of op.value
 > **Note:** A recording: `start` is 0 to 100 percent, `rev` at 1 plays it backward, and `root` is the key of its own pitch.
 
 ```spl alone
-track.select t=2
-op.value k=0 key="unison" value=4
+track.select track=2
+op.value operator=0 key="unison" value=4
 ```
 
 ```result

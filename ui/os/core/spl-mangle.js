@@ -52,8 +52,8 @@
       name: (/** @type {string} */ n) => names.has(n) || knobAt(n) >= 0 || !!READS[n] };
     let line = at;
     const fresh = (/** @type {string} */ base) => { let id = base, k = 1; while (used.has(id)) id = base + (++k); used.add(id); return id; };
-    const add = (/** @type {string} */ type, /** @type {Record<string, number>} */ p, /** @type {string} */ id) => { if (nodes.length >= 64) throw bad(line, 'A MANGLE OF 64 NODES AT MOST'); nodes.push({ id, type, x: 0, y: 0, p }); return id; };
-    const whole = (/** @type {number} */ v) => { if (v !== Math.round(v)) throw bad(line, 'WHOLE NUMBERS ONLY: ' + v); if (Math.abs(v) > LIMIT) throw bad(line, 'A NUMBER FROM -' + LIMIT + ' TO ' + LIMIT + ': ' + v); return v; };
+    const add = (/** @type {string} */ type, /** @type {Record<string, number>} */ p, /** @type {string} */ id) => { if (nodes.length >= 64) throw bad(line, 'A mangle of 64 nodes at most'); nodes.push({ id, type, x: 0, y: 0, p }); return id; };
+    const whole = (/** @type {number} */ v) => { if (v !== Math.round(v)) throw bad(line, 'Whole numbers only: ' + v); if (Math.abs(v) > LIMIT) throw bad(line, 'A number from -' + LIMIT + ' to ' + LIMIT + ': ' + v); return v; };
     /** a node of a kind, its inputs given: a number into an input with a setting of its name is the setting @param {string} type @param {(Val | null)[]} ins @param {Record<string, number>} [p0] @returns {Val} */
     const node = (type, ins, p0) => {
       const T = NT.NODES[type], p = Object.assign({}, p0), id = fresh(type.toLowerCase()), feeds = /** @type {[string, string][]} */ ([]);
@@ -74,7 +74,7 @@
       if (e.k === 'var') {
         if (names.has(e.n)) return /** @type {Val} */ (names.get(e.n));
         const k = knobAt(e.n); if (k >= 0) return source('k' + (k + 1), 'SETTING', { k });
-        if (makes && ['NOTE', 'VELOCITY', 'LENGTH', 'ACCENT'].includes(READS[e.n])) throw bad(line, 'MAKING NOTES, THERE IS NO NOTE GOING PAST: NO ' + e.n.toUpperCase());
+        if (makes && ['NOTE', 'VELOCITY', 'LENGTH', 'ACCENT'].includes(READS[e.n])) throw bad(line, 'Making notes, there is no note going past: no ' + e.n);
         return source(e.n === 'velocity' ? 'vel' : e.n === 'length' ? 'len' : e.n, READS[e.n], {});
       }
       if (e.k === 'neg') { const a = ev(e.a); return 'v' in a ? { v: -a.v } : node('SUB', [{ v: 0 }, a]); }
@@ -87,7 +87,7 @@
       }
       const f = FNS[e.f], args = /** @type {Val[]} */ (e.args.map(ev));
       if (e.f === 'not') return isNot(args[0]);
-      if (e.f === 'shift') { if (!num(args[1])) throw bad(line, 'SHIFT BY A NUMBER, -31 TO 31'); return node('SHIFT', [args[0]], { n: Math.max(-31, Math.min(31, whole(/** @type {{ v: number }} */ (args[1]).v))) }); }
+      if (e.f === 'shift') { if (!num(args[1])) throw bad(line, 'Shift by a number, -31 to 31'); return node('SHIFT', [args[0]], { n: Math.max(-31, Math.min(31, whole(/** @type {{ v: number }} */ (args[1]).v))) }); }
       return node(f[0], args);
     };
     for (const l of lines) {
@@ -98,20 +98,20 @@
       m = /^knob\s+(?:"([^"]+)"|([A-Za-z_][A-Za-z0-9_]*))\s*(?:=\s*(\d+))?$/i.exec(t);
       if (m) {
         const nm = (m[1] || m[2]).toUpperCase().trim().slice(0, 10), v = m[3] == null ? 64 : +m[3];
-        if (knobs.length >= 4) throw bad(line, 'FOUR KNOBS AT MOST');
-        if (!nm || knobs.includes(nm)) throw bad(line, 'A KNOB WANTS A NAME OF ITS OWN');
-        if (v > 127) throw bad(line, 'A KNOB STARTS AT 0 TO 127');
-        if (nodes.length) throw bad(line, 'THE KNOBS COME BEFORE THE FORMULAS');
+        if (knobs.length >= 4) throw bad(line, 'Four knobs at most');
+        if (!nm || knobs.includes(nm)) throw bad(line, 'A knob wants a name of its own');
+        if (v > 127) throw bad(line, 'A knob starts at 0 to 127');
+        if (nodes.length) throw bad(line, 'The knobs come before the formulas');
         knobs.push(nm); starts.push(v); continue;
       }
-      if (/^(knob|about)\b/i.test(t)) throw bad(line, /^knob/i.test(t) ? 'KNOB NAME = 0 TO 127' : 'ABOUT "WHAT IT IS"');
+      if (/^(knob|about)\b/i.test(t)) throw bad(line, /^knob/i.test(t) ? 'It is written knob NAME = 0 to 127' : 'It is written about "what it is"');
       m = /^([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)\s*(.*)$/.exec(t);
-      if (!m) throw bad(line, 'A LINE OF A MANGLE IS NAME = FORMULA, KNOB OR ABOUT');
+      if (!m) throw bad(line, 'A line of a mangle is name = formula, knob or about');
       const to = m[1].toLowerCase(), r = window.S88Micro.formula(m[2], lang);
       if (r.error) throw bad(line, r.error);
       const end = ENDS.includes(to);
-      if (end ? done.has(to) : names.has(to)) throw bad(line, to.toUpperCase() + ' IS SET TWICE');
-      if (!end && (FNS[to] || READS[to] || knobAt(to) >= 0)) throw bad(line, to.toUpperCase() + ' IS A WORD OF THE MANGLE\'S: ANOTHER NAME');
+      if (end ? done.has(to) : names.has(to)) throw bad(line, to + ' is set twice');
+      if (!end && (FNS[to] || READS[to] || knobAt(to) >= 0)) throw bad(line, to + ' is a word of the mangle\'s: another name');
       const n0 = nodes.length, w0 = wires.length, v = ev(r.e);
       if (end) { done.add(to); wires.push({ from: 'v' in v ? add('NUMBER', { v: whole(v.v) }, fresh('number')) : v.from, out: 'v', to: 'out', in: to }); continue; }
       // a name: the node this line ends in takes it, where the name is free
@@ -121,7 +121,7 @@
         names.set(to, { from: to });
       } else names.set(to, v);
     }
-    if (!done.size) throw bad(at, 'A MANGLE SETS WHAT THE NOTE BECOMES: NOTE = ..., VEL, SHIFT, LEN OR COPIES');
+    if (!done.size) throw bad(at, 'A mangle sets what the note becomes: note = ..., vel, shift, len or copies');
     nodes.push({ id: 'out', type: makes ? 'MAKE' : 'OUT', x: 0, y: 0, p: {} });
     // laid out as a patch: each node a column past what feeds it, the columns filled downward
     /** @type {Map<string, number>} */ const col = new Map(); /** @type {Record<number, number>} */ const rows = {};
@@ -212,7 +212,7 @@
     }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       const makes = !!head[1] && head[1].t === 'id' && head[1].v === 'makes';
-      if (head.length > (makes ? 2 : 1) || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'MANGLE NAME, OR MANGLE NAME MAKES');
+      if (head.length > (makes ? 2 : 1) || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'It is written mangle NAME, or mangle NAME makes');
       return { lib: 'mangles', calls: calls(read(String(head[0].v), makes, lines, line), text) };
     },
   });

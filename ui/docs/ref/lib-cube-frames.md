@@ -166,7 +166,7 @@ Returns: a list of 256 numbers.
 use "cube-frames"
 let rough = layer("sine", noise_wave(0.2, 7))
 cube.put name="ROUGH" frames=[sine(), gain(rough, 0.8)] dims=[2, 1, 1]
-say song.tables[0].name + ": " + len(song.tables[0].frames) + " frames"
+say f"{song.tables[0].name}: {len(song.tables[0].frames)} frames"
 ```
 
 ```result

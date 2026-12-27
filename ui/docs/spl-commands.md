@@ -17,9 +17,9 @@ A command is a statement of its own. Its name has at least two parts, joined by 
 
 ```spl alone
 song.bpm value=96
-track.select t=2
-phrase.put t=2 bar=1 text="c4 eb4 g4 bb4"
-insert.add type="ENSEMBLE" t=2
+track.select track=2
+phrase.put track=2 bar=1 text="c4 eb4 g4 bb4"
+insert.add type="ENSEMBLE" track=2
 say song.tracks[2].inserts[0].type
 ```
 
@@ -46,14 +46,24 @@ song.bpm 120
 ```
 
 ```result
-Line 1: A COMMAND'S ARGUMENTS ARE NAME=VALUE
+Line 1: song.bpm is given its value by name: song.bpm value=120
+```
+
+A name that is no command is answered with the one that was probably meant, when there is one.
+
+```text wrong
+song.tempo value=120
+```
+
+```result
+Line 1: There is no command song.tempo. Did you mean song.bpm?
 ```
 
 A command name is not a value. It cannot be kept in a variable, and it cannot be built from a string.
 
 ## Checking of arguments
 
-Before a command runs, its arguments are checked against its declaration. The page of each command shows the declaration as a line, such as `track.select t=WHOLE`. Square brackets mark an argument that can be left out.
+Before a command runs, its arguments are checked against its declaration. The page of each command shows the declaration as a line, such as `track.select track=WHOLE`. Square brackets mark an argument that can be left out.
 
 Table: Types of an argument
 
@@ -73,15 +83,15 @@ song.bmp value=96
 ```
 
 ```result
-Line 1: NO COMMAND song.bmp. Did you mean song.bpm?
+Line 1: There is no command song.bmp. Did you mean song.bpm?
 ```
 
 ```text wrong
-track.select t="2"
+track.select track="2"
 ```
 
 ```result
-Line 1: TRACK.SELECT: T IS "2", NOT INT
+Line 1: track.select: there is no track "2". It is one of DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE, TEXTURE
 ```
 
 ```text wrong
@@ -89,7 +99,7 @@ note.add
 ```
 
 ```result
-Line 1: NOTE.ADD: NEEDS NOTES
+Line 1: note.add needs notes=: the notes: each {s, n, l, v}: step, MIDI note, length in steps, velocity 1 to 127. In a script, a row: [0, "C4", 4, 100]
 ```
 
 ```text wrong
@@ -97,24 +107,23 @@ note.add notes=[{n: 60}] t=2
 ```
 
 ```result
-Line 1: NOTE.ADD: TAKES NO T
+Line 1: note.add takes no t. It takes mono, notes, words
 ```
 
-The last message is common. The command works on the selected track, and has no argument to name one. Put `track.select t=2` before it.
+The last message is common. The command works on the selected track, and has no argument to name one. Put `track.select track=2` before it.
 
 An argument that is written twice has its last value.
 
 ## Values and ranges
 
-Commands that set one value take it as `value`. A number outside the range is brought to the nearest end of the range.
+Commands that set one value take it as `value`. A number outside the range stops the script, and the message has the range.
 
-```spl alone
+```text wrong
 song.bpm value=5000
-say song.bpm
 ```
 
 ```result
-300
+Line 1: song.bpm: value is 5000. It goes from 1 to 1000
 ```
 
 A setting with a list of choices takes the name of the choice, as the program shows it. Write it in capital letters: some settings accept small letters too, and some do not.
@@ -126,7 +135,7 @@ song.scale value="DORIAN"
 say song.scale
 song.key value="Bb"
 say song.key
-track.select t=2
+track.select track=2
 track.div value="1/32"
 say song.tracks[2].div
 ```
@@ -144,21 +153,21 @@ DORIAN
 A command can be correct and still not be possible now. The preset does not exist, the track has three inserts already, or the page has nothing to work on. The command refuses, and the script stops.
 
 ```text wrong
-insert.add t=2 type="NOPE"
+insert.add track=2 type="NOPE"
 ```
 
 ```result
-Line 1: insert.add REFUSED: NO INSERT CALLED NOPE
+Line 1: insert.add cannot run here: No insert called NOPE
 ```
 
 The words after `REFUSED` are the reason. Some commands give none.
 
 ```text wrong
-track.select t=99
+track.select track=99
 ```
 
 ```result
-Line 1: track.select REFUSED
+Line 1: track.select: there is no track 99. It is one of 0 DRUMS, 1 BASS, 2 KEYS, 3 PAD, 4 PERC, 5 LEAD, 6 VOICE, 7 TEXTURE
 ```
 
 When a refusal has no reason, check these points in order.
@@ -173,10 +182,10 @@ A script cannot ask whether a command would refuse. Test the condition first.
 ```spl alone
 def add_effect(t, name)
   if len(song.tracks[t].inserts) >= 3
-    say song.tracks[t].name + " has no free insert"
+    say f"{song.tracks[t].name} has no free insert"
     return none
   end
-  insert.add t=t type=name
+  insert.add track=t type=name
 end
 repeat 4
   add_effect(2, "ENSEMBLE")
@@ -197,17 +206,17 @@ Table: How to select from a script
 
 | To select | Command |
 | --- | --- |
-| A track | [`track.select t=2`](ref/cmd-track.md#track-select) |
+| A track | [`track.select track=2`](ref/cmd-track.md#track-select) |
 | A pattern of that track | [`pattern.launch`](ref/cmd-pattern.md#pattern-launch) |
-| A section | [`section.select k=1`](ref/cmd-arrange.md#section-select) |
+| A section | [`section.select section=1`](ref/cmd-arrange.md#section-select) |
 | All notes of the pattern | [`sel.all`](ref/cmd-select.md#sel-all) |
 | Some notes, by their places in the list | [`sel.set`](ref/cmd-select.md#sel-set) |
 
 ```spl alone
-track.select t=2
+track.select track=2
 phrase.put text="c4 eb4 g4 bb4"
-sel.set idxs=[1, 3]
-sel.velocity v=60
+sel.set notes=[1, 3]
+sel.velocity velocity=60
 for x in song.tracks[2].patterns[0].notes
   say x.v
 end
@@ -233,11 +242,11 @@ A command that asks for confirmation when you click it does not ask in a script.
 A command that asks for text needs that text as `value`.
 
 ```text wrong
-track.rename t=2
+track.rename track=2
 ```
 
 ```result
-Line 1: track.rename ASKS FOR A VALUE: GIVE IT VALUE=
+Line 1: track.rename asks for a value. Give it value=
 ```
 
 ## Commands that take time
@@ -254,10 +263,10 @@ A command is checked, run and recorded each time, and a run has at most 5,000. W
 
 ```spl alone
 let notes = []
-for s in range(0, 16, 2)
+for s in 0..16 by 2
   push(notes, {s: s, n: 60 + s, l: 2, v: 90})
 end
-track.select t=2
+track.select track=2
 note.add notes=notes
 say len(song.tracks[2].patterns[0].notes)
 ```
@@ -265,22 +274,6 @@ say len(song.tracks[2].patterns[0].notes)
 ```result
 8
 ```
-
-## Errors of commands
-
-Table: Messages about commands
-
-| Message | Cause |
-| --- | --- |
-| `A COMMAND'S ARGUMENTS ARE NAME=VALUE` | A value without a name, or a comma |
-| `NO COMMAND X` | No command has the name. A near name follows when there is one. |
-| `X: TAKES NO Y` | The command has no argument `y` |
-| `X: NEEDS Y` | The argument `y` was left out |
-| `X: Y IS V, NOT T` | The value of `y` has the wrong type |
-| `X REFUSED` | The command cannot run now |
-| `X REFUSED: REASON` | The same, with the reason |
-| `X ASKS FOR A VALUE: GIVE IT VALUE=` | The command needs a text |
-| `MORE THAN 5000 COMMANDS` | The run has too many commands |
 
 ## Related topics
 

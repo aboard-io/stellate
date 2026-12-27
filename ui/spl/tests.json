@@ -285,7 +285,8 @@
   "a passage starts a bar early, and never before the song",
   "a step of chords shows I where any will do",
   "a listening step, and a mixing step",
-  "a control for a part"
+  "a control for a part",
+  "a step says why it is asked"
  ],
  "libraries/songs.test": [
   "drum bars, and a bass that says how far from its root it plays",
@@ -378,7 +379,7 @@
  ],
  "tests/commands.test": [
   "a tempo is the tempo, and nothing else",
-  "a tempo out of reach goes to the nearest there is",
+  "a tempo out of reach is refused, with how far it goes",
   "a command that cannot run says so",
   "any tempo from 1 to 1000 is kept"
  ],
@@ -395,10 +396,37 @@
   "General MIDI program {program} plays a note"
  ],
  "tests/language.test": [
+  "times goes before plus, and brackets before both",
+  "not is looser than a comparison, and goes before or",
+  "?? gives the second only when there is no first",
+  "text is joined by + and filled by f",
+  "a..b leaves b out, and by says the step",
+  "places are counted from 0, and one that is not there is none",
+  "a list is made from another",
+  "a map's parts are set, read and gone through",
+  "let takes a list or a map apart",
+  "a list has one name or two, and copy makes another list",
+  "a loop counts with for, leaves with break and goes on with continue",
+  "while and repeat",
+  "a name made in a block is gone after it, and one from outside is changed in it",
+  "inputs by place and by name, with values of their own",
+  "a function is a value",
+  "map gives the place only to a function that must have it",
+  "a function made in a function keeps its own names",
   "a function kept in a loop's variable can be called",
   "a loop's variable that holds no function hides no function of that name",
+  "a library's functions are used by name, or under a name of their own",
+  "a function has a name, and one of the language's own is called by any other too",
+  "a note is written as a row: its step, its pitch, its length, its velocity, and what else",
+  "a drum is written by its pad's name",
+  "notes that were read are written back as they are",
+  "a thing in a list is found by its name",
+  "a note that is no note is refused, by its number",
+  "what a thing cannot do is said, with what it was given",
+  "a..b wants numbers wherever it stands",
   "changing one list leaves its copy alone",
-  "sorting is settled, and keeps every item"
+  "sorting is settled, and keeps every item",
+  "a sum is the same from either end"
  ],
  "tests/modules.test": [
   "{module.library}'s {module.name} goes in a rack"

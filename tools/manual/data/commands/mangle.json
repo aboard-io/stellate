@@ -19,7 +19,7 @@
     "type": "The kind of mangle, in capitals, such as `\"ARP\"` or `\"EUCLID\"`."
    },
    "errors": "`mangle.add REFUSED` when there is no such kind, when it does not work on this kind of track, or when the chain is full",
-   "example": "track.select t=2\nphrase.put text=\"[c4,eb,g]@2 [bb3,d,f]@2\"\nmangle.add type=\"ARP\"",
+   "example": "track.select track=2\nphrase.put text=\"[c4,eb,g]@2 [bb3,d,f]@2\"\nmangle.add type=\"ARP\"",
    "see": [
     "mangle.param",
     "mangle.bypass",
@@ -29,7 +29,7 @@
   },
   "mangle.bypass": {
    "about": "Turns a mangle off, or on again if it was off. Its settings are kept.",
-   "example": "track.select t=0\nmangle.add type=\"THIN\"\nmangle.bypass i=0",
+   "example": "track.select track=0\nmangle.add type=\"THIN\"\nmangle.bypass slot=0",
    "see": [
     "mangle.remove",
     "mangle.add"
@@ -38,7 +38,7 @@
   "mangle.left": {
    "about": "Moves a mangle one place earlier in the chain.",
    "needs": "a mangle before it, so `i` is 1 or more",
-   "example": "track.select t=2\nmangle.add type=\"ARP\"\nmangle.add type=\"HUMANIZE\"\nmangle.left i=1\nsay song.tracks[2].patterns[0].mangles[0].type",
+   "example": "track.select track=2\nmangle.add type=\"ARP\"\nmangle.add type=\"HUMANIZE\"\nmangle.left slot=1\nsay song.tracks[2].patterns[0].mangles[0].type",
    "see": [
     "mangle.right"
    ]
@@ -50,7 +50,7 @@
     "value": "The new value. A number out of range becomes the nearest end of the range. For a list of choices, give the place in the list, counted from 0."
    },
    "notes": "To see the names, `say` the mangle: `say song.tracks[1].patterns[0].mangles[0]`. A name that the mangle does not have is stored and does nothing.",
-   "example": "track.select t=1\nmangle.add type=\"ACID\"\nmangle.param i=0 k=\"density\" value=80\nmangle.param i=0 k=\"seed\" value=303",
+   "example": "track.select track=1\nmangle.add type=\"ACID\"\nmangle.param slot=0 setting=\"density\" value=80\nmangle.param slot=0 setting=\"seed\" value=303",
    "see": [
     "mangle.add",
     "mangles#all-of-them"
@@ -58,7 +58,7 @@
   },
   "mangle.remove": {
    "about": "Removes a mangle from the chain, with the automation lanes that move it.",
-   "example": "track.select t=0\nmangle.add type=\"THIN\"\nmangle.remove i=0",
+   "example": "track.select track=0\nmangle.add type=\"THIN\"\nmangle.remove slot=0",
    "see": [
     "mangle.bypass",
     "mangle.add"
@@ -67,7 +67,7 @@
   "mangle.right": {
    "about": "Moves a mangle one place later in the chain.",
    "needs": "a mangle after it",
-   "example": "track.select t=2\nmangle.add type=\"HUMANIZE\"\nmangle.add type=\"ARP\"\nmangle.right i=0\nsay song.tracks[2].patterns[0].mangles[0].type",
+   "example": "track.select track=2\nmangle.add type=\"HUMANIZE\"\nmangle.add type=\"ARP\"\nmangle.right slot=0\nsay song.tracks[2].patterns[0].mangles[0].type",
    "see": [
     "mangle.left"
    ]
@@ -79,7 +79,7 @@
    },
    "needs": "at least one mangle in the chain",
    "changes": "the library of this browser, not the song",
-   "example": "track.select t=1\nmangle.add type=\"ACID\"\nmangle.saveSet value=\"NIGHT ACID\"",
+   "example": "track.select track=1\nmangle.add type=\"ACID\"\nmangle.saveSet value=\"NIGHT ACID\"",
    "see": [
     "mangle.add",
     "preset.load"
@@ -118,7 +118,7 @@
    },
    "example": "sdk.builder template=\"BLANK\"\nsdk.builder.add kind=\"xy_pad\" side=\"right\"",
    "see": [
-    "sdk.builder.delete",
+    "sdk.builder.remove",
     "sdk.list",
     "sdk.builder.undo"
    ]
@@ -150,12 +150,12 @@
     "sdk.builder.autofix"
    ]
   },
-  "sdk.builder.delete": {
+  "sdk.builder.remove": {
    "about": "Removes a widget from the studio.",
    "args": {
     "path": "The place of the widget in the layout: `\"r\"` is the whole studio, `\"r.0\"` its first part, `\"r.0.1\"` the second part of that. Without it, the widget that is selected."
    },
-   "example": "sdk.builder\nsdk.builder.add kind=\"mixer\" side=\"bottom\"\nsdk.builder.delete",
+   "example": "sdk.builder\nsdk.builder.add kind=\"mixer\" side=\"bottom\"\nsdk.builder.remove",
    "see": [
     "sdk.builder.add",
     "sdk.builder.undo"

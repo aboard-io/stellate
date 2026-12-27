@@ -51,7 +51,7 @@ To hear one voice play a chord:
 [`chip.start`](ref/cmd-chip.md#chip-start) puts one of nine ready chips on the sound that a track has. To do it on the open song, type two lines at the end of [its script](tracks.md#running-a-command-on-the-open-song):
 
 ```text
-track.select t=2
+track.select track=2
 chip.start name="MAJOR ARP"
 ```
 
@@ -77,8 +77,8 @@ song.init
 song.name value="ONE CHIP"
 song.bpm value=138
 chip_on(1, "CHIP", 72)
-chip.voice k=0 value=voice_.value + 1
-phrase.put t=1 bar=1 bars=2 text="a3@2 e3@2 a3@2 c4@2 b3@2 g3@2 e3@2 d3@2 | a3@2 e3@2 a3@2 c4@2 d4@2 c4@2 b3@4"
+chip.voice operator=0 value=voice_.value + 1
+phrase.put track=1 bar=1 bars=2 text="a3@2 e3@2 a3@2 c4@2 b3@2 g3@2 e3@2 d3@2 | a3@2 e3@2 a3@2 c4@2 d4@2 c4@2 b3@4"
 say song.tracks[1].patch.chip.voice
 ```
 
@@ -99,20 +99,20 @@ song.init
 song.name value="FAST CHORD"
 song.bpm value=138
 chip_on(1, "CHIP", 72)
-chip.voice k=0 value=1
+chip.voice operator=0 value=1
 let macro_ = []
 for n in [[0, 4, 7], [0, 3, 7], [0, 5, 7], [0, 4, 7, 10], [0, 12]][chord_.value]
   repeat slow.value
     push(macro_, n)
   end
 end
-chip.set mac=0 v=macro_ loop=0
+chip.set macro=0 values=macro_ loop=0
 let duty = []
 for x in thin.value
   push(duty, x == 1 or x == true ? 2 : 0)
 end
-chip.set mac=3 v=duty loop=0
-phrase.put t=1 bar=1 bars=2 text="a3@6 a3@2 a3@8 | f3@6 f3@2 g3@8"
+chip.set macro=3 values=duty loop=0
+phrase.put track=1 bar=1 bars=2 text="a3@6 a3@2 a3@8 | f3@6 f3@2 g3@8"
 say "Arpeggio " + join(macro_, " ")
 ```
 
@@ -132,35 +132,35 @@ song.init
 song.name value="CHIP BAND"
 song.bpm value=138
 chip_on(0, "KICK", 82)
-chip.voice k=0 value=2
+chip.voice operator=0 value=2
 let drop = []
 let quiet = []
-for i in range(12)
+for i in 0..12
   push(drop, 0 - round(fall_.value * i / 11))
   push(quiet, max(0, 15 - i))
 end
 push(quiet, 0)
-chip.set mac=0 v=drop loop=-1
-chip.set mac=2 v=quiet loop=-1
-phrase.put t=0 bar=1 bars=1 text="c3@4 ~@4 c3@2 ~@2 c3@4"
+chip.set macro=0 values=drop loop=-1
+chip.set macro=2 values=quiet loop=-1
+phrase.put track=0 bar=1 bars=1 text="c3@4 ~@4 c3@2 ~@2 c3@4"
 chip_on(4, "SNARE", 66)
-chip.voice k=0 value=4
+chip.voice operator=0 value=4
 let fade_ = []
-for i in range(burst.value)
+for i in 0..burst.value
   push(fade_, round(15 * (1 - i / burst.value)))
 end
 push(fade_, 0)
-chip.set mac=2 v=fade_ loop=-1
-phrase.put t=4 bar=1 bars=1 text="~@4 c5@4 ~@4 c5@4"
+chip.set macro=2 values=fade_ loop=-1
+phrase.put track=4 bar=1 bars=1 text="~@4 c5@4 ~@4 c5@4"
 chip_on(1, "BASS", 74)
 chip.start name="WAVE BASS"
-phrase.put t=1 bar=1 bars=2 text="a2@2 a2@2 a3@2 a2@2 e2@2 a2@2 g2@2 a2@2 | f2@2 f2@2 f3@2 f2@2 g2@2 g2@2 g3@2 b2@2"
+phrase.put track=1 bar=1 bars=2 text="a2@2 a2@2 a3@2 a2@2 e2@2 a2@2 g2@2 a2@2 | f2@2 f2@2 f3@2 f2@2 g2@2 g2@2 g3@2 b2@2"
 chip_on(2, "CHORDS", 58)
 chip.start name="MINOR ARP"
-phrase.put t=2 bar=1 bars=2 text="a3@3 a3@3 a3@2 a3@8 | f3@3 f3@3 f3@2 g3@8"
+phrase.put track=2 bar=1 bars=2 text="a3@3 a3@3 a3@2 a3@8 | f3@3 f3@3 f3@2 g3@8"
 chip_on(5, "LEAD", 64)
 chip.start name="VIBRATO"
-phrase.put t=5 bar=1 bars=2 text="e5@4 c5@2 d5@2 e5@6 a5@2 | g5@4 f5@2 e5@2 d5@8"
+phrase.put track=5 bar=1 bars=2 text="e5@4 c5@2 d5@2 e5@6 a5@2 | g5@4 f5@2 e5@2 d5@8"
 ```
 
 Listen to the kick while you change how far it falls. A small fall gives a tone, and a large fall gives a hit.
@@ -207,14 +207,14 @@ sound.init
 drv.add
 let wanted = [[0, 3, 7], [0, 5, 7, 12], [0, 12], [0, 7, 3, 10]][notes_.value]
 while len(song.tracks[1].patch.drv.arp.rows) < len(wanted)
-  drv.row.add tab=0 c=0
+  drv.row.add tab=0 kind=0
 end
 for n in wanted as i
-  drv.row.value tab=0 i=i key="v" value=n
-  drv.row.value tab=0 i=i key="t" value=ticks_.value
+  drv.row.value tab=0 row=i key="v" value=n
+  drv.row.value tab=0 row=i key="t" value=ticks_.value
 end
-drv.row.add tab=0 c=1
-phrase.put t=1 bar=1 bars=2 text="d3@4 d3@2 a3@2 f3@4 a3@4 | bb2@4 bb2@2 f3@2 c3@4 e3@4"
+drv.row.add tab=0 kind=1
+phrase.put track=1 bar=1 bars=2 text="d3@4 d3@2 a3@2 f3@4 a3@4 | bb2@4 bb2@2 f3@2 c3@4 e3@4"
 for r in song.tracks[1].patch.drv.arp.rows
   say r
 end
@@ -236,10 +236,10 @@ setup(1, 1, "DRIVER", 74, [15, 0, 10])
 sound.init
 drv.add
 drv.preset name=["CHORD ARP", "MINOR ARP", "OCTAVE BOUNCE", "PWM SWEEP", "FILTER PLUCK", "FILTER SWEEP", "VIBRATO"][preset_.value]
-phrase.put t=1 bar=1 bars=2 text="d3@4 d3@2 a3@2 f3@4 a3@4 | bb2@4 bb2@2 f3@2 c3@4 e3@4"
+phrase.put track=1 bar=1 bars=2 text="d3@4 d3@2 a3@2 f3@4 a3@4 | bb2@4 bb2@2 f3@2 c3@4 e3@4"
 let t_ = song.tracks[1].patch.drv
 for k in keys(t_)
-  say k + ": " + str(t_[k])
+  say f"{k}: {t_[k]}"
 end
 ```
 

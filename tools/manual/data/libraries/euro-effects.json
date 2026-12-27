@@ -14,7 +14,7 @@
    },
    "returns": "(map) The jacks `in_l`, `in_r`, `key`, `out_l` and `out_r`. `key` is there for an effect that listens to a second sound",
    "errors": "Refused when the rack has four heavy effects and this is a fifth, and when there is no effect of that name",
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet e = effect(r, \"HALL\", \"HALL\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, e.in_l], [e.out_l, way.in1], [e.out_r, way.in2]])\nplay(r, 300)",
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet e = effect(r, \"HALL\", \"HALL\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, e.in_l], [e.out_l, way.in1], [e.out_r, way.in2]])\nplay(r, 300)",
    "see": [
     "euro-effects:turned",
     "euro-effects:cv",
@@ -28,7 +28,7 @@
     "setting": "(string) The name on the panel in small letters, with an underscore for a space or a hyphen, such as \"pre_delay\"",
     "value": "(number) 0 to 100, or for a list the number of the choice, counted from 0"
    },
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet e = effect(r, \"HALL\", \"HALL\")\nturned(e, \"size\", 80)\nturned(e, \"mix\", 40)\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, e.in_l], [e.out_l, way.in1], [e.out_r, way.in2]])\nplay(r, 300)",
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet e = effect(r, \"HALL\", \"HALL\")\nturned(e, \"size\", 80)\nturned(e, \"mix\", 40)\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, e.in_l], [e.out_l, way.in1], [e.out_r, way.in2]])\nplay(r, 300)",
    "see": [
     "euro-effects:effect",
     "euro-effects:mode"
@@ -41,7 +41,7 @@
     "setting": "(string) The name on the panel, as `turned` takes it"
    },
    "returns": "(map) The jack",
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet slow = lfo4(r, \"LFO\")\nlet e = effect(r, \"FILTER\", \"FILTER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, e.in_l], [e.out_l, way.in1], [e.out_r, way.in2]])\npatch(slow.sine, cv(e, \"cutoff\"))\nplay(r, 300)",
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet slow = lfo4(r, \"LFO\")\nlet e = effect(r, \"FILTER\", \"FILTER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, e.in_l], [e.out_l, way.in1], [e.out_r, way.in2]])\npatch(slow.sine, cv(e, \"cutoff\"))\nplay(r, 300)",
    "see": [
     "euro-effects:turned",
     "racks:patch"
@@ -53,7 +53,7 @@
     "e": "(map) The effect, as `effect` returned it",
     "number": "(whole number) The mode, counted from 0"
    },
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet e = effect(r, \"ROOM\", \"CONVOLVER\")\nmode(e, 2)\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, e.in_l], [e.out_l, way.in1], [e.out_r, way.in2]])\nplay(r, 300)",
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet e = effect(r, \"ROOM\", \"CONVOLVER\")\nmode(e, 2)\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, e.in_l], [e.out_l, way.in1], [e.out_r, way.in2]])\nplay(r, 300)",
    "see": [
     "euro-effects:effect",
     "euro-effects:turned"

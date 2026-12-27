@@ -821,7 +821,7 @@
    "params": {},
    "returns": "`none`",
    "notes": "Write some notes in the song first. From a song with no notes `design.genre.make` writes nothing.",
-   "example": "use \"genres\"\ntrack.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4, v: 96}, {s: 8, n: 67, l: 4, v: 96}]\nfromsong()\ntempo(140, 0)\ndesign.genre.make\nsay song.name\nsay song.bpm",
+   "example": "use \"genres\"\ntrack.select track=2\nnote.add notes=[[0, \"C4\", 4, 96], [8, \"G4\", 4, 96]]\nfromsong()\ntempo(140, 0)\ndesign.genre.make\nsay song.name\nsay song.bpm",
    "see": [
     "genre",
     "design.genre.fromSong"

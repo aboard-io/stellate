@@ -6,7 +6,7 @@ let stride = slider("stride", "Step shift", -4, 4, 1)
 let count = slider("count", "Variations", 1, 7, 3)
 let hold = slider("hold", "Loops each", 1, 4, 1)
 let passes = []
-repeat count.value as lap
+for lap in 0..count.value
   let delta = []
   let distance = (lap + 1) * stride.value
   for note in here.notes as i

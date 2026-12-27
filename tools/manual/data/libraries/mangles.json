@@ -89,7 +89,7 @@
    },
    "returns": "`none`",
    "errors": "design.wire REFUSED for a node or an input that is not there",
-   "example": "use \"mangles\"\ntrack.select t=2\nmangle_new(\"FIFTH UP\", false, \"MOVES EACH NOTE UP A FIFTH\")\nmangle_node(\"note\", \"NOTE\", 30, 40)\nmangle_node(\"up\", \"ADD\", 150, 40)\nmangle_set(\"up\", \"b\", 7)\nmangle_wire(\"note\", \"up\", \"a\")\nmangle_wire(\"up\", \"out\", \"note\")\ndesign.use",
+   "example": "use \"mangles\"\ntrack.select track=2\nmangle_new(\"FIFTH UP\", false, \"MOVES EACH NOTE UP A FIFTH\")\nmangle_node(\"note\", \"NOTE\", 30, 40)\nmangle_node(\"up\", \"ADD\", 150, 40)\nmangle_set(\"up\", \"b\", 7)\nmangle_wire(\"note\", \"up\", \"a\")\nmangle_wire(\"up\", \"out\", \"note\")\ndesign.use",
    "see": [
     "mangle_node",
     "mangle_socket",
@@ -103,7 +103,7 @@
     "g": "(map) `makes` and `about` as in `mangle_new`, `knobs` and `starts` with four values each, `nodes` as `[id, kind, x, y, settings]`, and `wires` as `[from, to, input]`. `spl` is the text to show as its source, and can be left out."
    },
    "returns": "`none`",
-   "example": "use \"mangles\"\nlet g = {makes: false, about: \"MOVES EACH NOTE UP\", knobs: [\"SEMIS\", \"K2\", \"K3\", \"K4\"], starts: [7, 0, 0, 0]}\ng.nodes = [[\"note\", \"NOTE\", 30, 40, {}], [\"knob\", \"SETTING\", 30, 100, {k: 0}], [\"sum\", \"ADD\", 150, 40, {}]]\ng.wires = [[\"note\", \"sum\", \"a\"], [\"knob\", \"sum\", \"b\"], [\"sum\", \"out\", \"note\"]]\ntrack.select t=2\nmangle_build(\"LIFT\", g)\ndesign.use",
+   "example": "use \"mangles\"\nlet g = {makes: false, about: \"MOVES EACH NOTE UP\", knobs: [\"SEMIS\", \"K2\", \"K3\", \"K4\"], starts: [7, 0, 0, 0]}\ng.nodes = [[\"note\", \"NOTE\", 30, 40, {}], [\"knob\", \"SETTING\", 30, 100, {k: 0}], [\"sum\", \"ADD\", 150, 40, {}]]\ng.wires = [[\"note\", \"sum\", \"a\"], [\"knob\", \"sum\", \"b\"], [\"sum\", \"out\", \"note\"]]\ntrack.select track=2\nmangle_build(\"LIFT\", g)\ndesign.use",
    "see": [
     "mangle_new",
     "mangle_node",

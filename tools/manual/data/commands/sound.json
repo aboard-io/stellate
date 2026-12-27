@@ -25,14 +25,14 @@
     "replace": "Set to true to replace a saved instrument with the same name."
    },
    "notes": "Use the knob name with track.knob or instrument.cc. A lane uses host: followed by the name. Values run from 0 to 100.",
-   "example": "use \"classics\"\ntrack.select t=1\nsilverfish(rack(\"SILVERFISH\"), {})\nrack.instrument name=\"Silver bass\" family=\"Bass\""
+   "example": "use \"classics\"\ntrack.select track=1\nsilverfish(rack(\"SILVERFISH\"), {})\nrack.instrument name=\"Silver bass\" family=\"Bass\""
   },
   "sound.name": {
    "about": "Names the selected sound. A pad of a drum track takes the name when the track is in DRUMS.",
    "args": {
     "value": "The new name, up to 24 characters."
    },
-   "example": "track.select t=1\nsound.name value=\"RUBBER BASS\"",
+   "example": "track.select track=1\nsound.name value=\"RUBBER BASS\"",
    "see": [
     "sound.keep",
     "sound.init",
@@ -42,7 +42,7 @@
   "sound.init": {
    "about": "Resets the selected sound to a plain saw wave: operator A plays the saw, and operators B, C and D are off. On a drum track it resets the selected pad, which keeps its MIDI note.",
    "changes": "every value of the sound, its name and its modulation routes",
-   "example": "track.select t=1\npreset.load for=\"patch\" name=\"Squelch acid bass\"\nsound.init",
+   "example": "track.select track=1\npreset.load for=\"patch\" name=\"Squelch acid bass\"\nsound.init",
    "see": [
     "op.init",
     "preset.load",
@@ -53,7 +53,7 @@
    "about": "Adds a copy of the track's sound to the track's list of sounds. Change the copy, and a section can then choose between the two.",
    "needs": "fewer than 15 added sounds on the track",
    "changes": "the track's list `sounds`",
-   "example": "track.select t=2\nsound.add",
+   "example": "track.select track=2\nsound.add",
    "see": [
     "sound.edit",
     "sound.remove",
@@ -66,7 +66,7 @@
     "p": "The sound, counted from 1 among the added ones. The sound that is at the front now takes its place in the list."
    },
    "needs": "a sound that `sound.add` made",
-   "example": "track.select t=2\nsound.add\nsound.name value=\"KEYS SOFT\"\nsound.edit p=1",
+   "example": "track.select track=2\nsound.add\nsound.name value=\"KEYS SOFT\"\nsound.edit sound=1",
    "see": [
     "sound.add",
     "sound.remove"
@@ -78,7 +78,7 @@
     "p": "The sound to remove, counted from 1. The sound at the front cannot be removed."
    },
    "needs": "a sound that `sound.add` made",
-   "example": "track.select t=2\nsound.add\nsound.remove p=1",
+   "example": "track.select track=2\nsound.add\nsound.remove sound=1",
    "see": [
     "sound.add",
     "sound.edit"
@@ -90,10 +90,10 @@
     "value": "The name of the preset, up to 14 characters. Without it, the page asks for a name."
    },
    "notes": "The preset is kept in the browser, not in the song.",
-   "example": "track.select t=1\nsound.keep value=\"RUBBER BASS\"",
+   "example": "track.select track=1\nsound.keep value=\"RUBBER BASS\"",
    "see": [
     "preset.load",
-    "preset.delete",
+    "preset.remove",
     "files"
    ]
   },
@@ -103,7 +103,7 @@
     "pad": "The pad, 0 to 7."
    },
    "needs": "a selected track in DRUMS",
-   "example": "track.select t=0\nsound.pad pad=2\nsound.name value=\"CLOSED HAT\"",
+   "example": "track.select track=0\nsound.pad pad=2\nsound.name value=\"CLOSED HAT\"",
    "see": [
     "drum.pad",
     "pad.select",
@@ -118,7 +118,7 @@
    "ranges": {
     "value": "0 to 11"
    },
-   "example": "track.select t=2\nsound.algo value=0",
+   "example": "track.select track=2\nsound.algo value=0",
    "see": [
     "op.kind",
     "sound#one-wave-bending-another",
@@ -128,7 +128,7 @@
   "morph.on": {
    "about": "Turns the AUTOMORPH of the operator on or off. On, each note moves through the wave cube along the path.",
    "notes": "When the operator does not play the set that `cube.set` chose, it becomes a TABLE operator on that set.",
-   "example": "track.select t=2\ncube.set value=6\nmorph.on",
+   "example": "track.select track=2\ncube.set value=6\nmorph.on",
    "see": [
     "morph.aimPoint",
     "morph.loop"
@@ -143,7 +143,7 @@
     "value": "0 to 2"
    },
    "needs": "an operator with an AUTOMORPH",
-   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.loop value=2",
+   "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.loop value=2",
    "see": [
     "morph.on",
     "morph.time"
@@ -163,7 +163,7 @@
     "time": "ms"
    },
    "needs": "a leg, which `morph.aimPoint` adds",
-   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.time k=0 sync=5",
+   "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.time leg=0 sync=5",
    "see": [
     "morph.sync",
     "morph.leg",
@@ -176,7 +176,7 @@
     "steps": "The number of steps. In milliseconds each step is 6 percent of the time, and in note lengths each step is one place in the list. More than 0 makes it longer."
    },
    "needs": "a leg, which `morph.aimPoint` adds",
-   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.leg k=0 steps=6",
+   "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.leg leg=0 steps=6",
    "see": [
     "morph.time",
     "morph.sync"
@@ -185,16 +185,16 @@
   "morph.sync": {
    "about": "Switches a leg between milliseconds and a note length. A leg that becomes a note length starts at 1/4.",
    "needs": "a leg, which `morph.aimPoint` adds",
-   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.sync k=0",
+   "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.sync leg=0",
    "see": [
     "morph.time",
     "morph.leg"
    ]
   },
-  "morph.delLeg": {
+  "morph.removeLeg": {
    "about": "Removes one leg of the path. The legs after it move up one place.",
    "needs": "a leg, which `morph.aimPoint` adds",
-   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.aimPoint x=0 y=127 z=64\nmorph.delLeg k=0",
+   "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.aimPoint x=0 y=127 z=64\nmorph.removeLeg leg=0",
    "see": [
     "morph.clear",
     "morph.aimPoint"
@@ -204,7 +204,7 @@
    "about": "Adds a leg to the path that ends at a point in the cube, and turns the AUTOMORPH on.",
    "notes": "When the set that `cube.set` chose is not a cube, the command makes a cube of 2 by 2 by 2 from its first eight frames.",
    "needs": "a cube chosen with `cube.set`, or room for one: a song holds 64 sets",
-   "example": "track.select t=2\ncube.set value=36\nmorph.aimPoint x=127 y=64 z=0",
+   "example": "track.select track=2\ncube.set value=36\nmorph.aimPoint x=127 y=64 z=0",
    "see": [
     "morph.move",
     "morph.from",
@@ -218,7 +218,7 @@
     "value": "The place along the axis, 0 to 127."
    },
    "needs": "a leg that ends at a point, which `morph.aimPoint` adds",
-   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.point k=0 axis=2 value=100",
+   "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.point leg=0 axis=2 value=100",
    "see": [
     "morph.move",
     "morph.from"
@@ -227,7 +227,7 @@
   "morph.move": {
    "about": "Moves the end of a leg to another point in the cube. A leg that ended on a frame ends at the point instead.",
    "needs": "a cube chosen with `cube.set`, and a leg",
-   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.move k=0 x=64 y=127 z=64",
+   "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.move leg=0 x=64 y=127 z=64",
    "see": [
     "morph.point",
     "morph.aimPoint"
@@ -239,7 +239,7 @@
     "value": "The place along the axis, 0 to 127."
    },
    "needs": "a cube chosen with `cube.set`",
-   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.from axis=0 value=30",
+   "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.from axis=0 value=30",
    "see": [
     "morph.aimPoint",
     "morph.point"
@@ -248,9 +248,9 @@
   "morph.clear": {
    "about": "Removes every leg of the path and turns the AUTOMORPH off.",
    "needs": "at least one leg",
-   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.clear",
+   "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.clear",
    "see": [
-    "morph.delLeg",
+    "morph.removeLeg",
     "morph.on"
    ]
   },
@@ -260,19 +260,19 @@
     "on": "`true` starts the note and holds it. `false` lets go, and the release is heard.",
     "tap": "`true` starts the note and lets go at once. Give this or `on`."
    },
-   "example": "track.select t=2\nsound.audition tap=true",
+   "example": "track.select track=2\nsound.audition tap=true",
    "see": [
     "sound.pad"
    ]
   },
-  "preset.delete": {
+  "preset.remove": {
    "about": "Deletes a preset of your own from the library. On screen the page asks first.",
    "args": {
     "kind": "The kind: `\"patches\"`, `\"kits\"`, `\"fx\"`, `\"inserts\"`, `\"mangles\"`, `\"grooves\"`, `\"library\"` or `\"voices\"`.",
     "name": "The name it was saved with."
    },
    "notes": "A deleted preset does not come back with undo.",
-   "example": "track.select t=1\nsound.keep value=\"RUBBER BASS\"\npreset.delete kind=\"patches\" name=\"RUBBER BASS\"",
+   "example": "track.select track=1\nsound.keep value=\"RUBBER BASS\"\npreset.remove kind=\"patches\" name=\"RUBBER BASS\"",
    "see": [
     "sound.keep",
     "preset.load"
@@ -290,7 +290,7 @@
    },
    "needs": "a preset of that kind and name. `\"pad\"` needs a track in DRUMS, and `\"voice\"` a VOICE operator",
    "notes": "The presets for `\"op\"` are those of the kind of operator that is there now.",
-   "example": "preset.load for=\"patch\" name=\"Squelch acid bass\" t=1",
+   "example": "preset.load for=\"patch\" name=\"Squelch acid bass\" track=1",
    "see": [
     "sound.keep"
    ]
@@ -368,7 +368,7 @@
     "value": "-360 to 360 for `\"az\"`, -90 to 90 for `\"el\"`, 0 to 100 for `\"level\"`"
    },
    "notes": "When the camera has keys, the value goes into a key at the cursor.",
-   "example": "motion.new\nsolid.add kind=\"BALL\"\nsolid.light n=0 key=\"az\" value=45",
+   "example": "motion.new\nsolid.add kind=\"BALL\"\nsolid.light light=0 key=\"az\" value=45",
    "see": [
     "solid.amb",
     "solid.cam"
@@ -393,15 +393,15 @@
    "needs": "a scene with no camera key at the cursor, and fewer than 32 of them",
    "example": "motion.new\nsolid.camKey",
    "see": [
-    "solid.camKeyDel",
+    "solid.camKeyRemove",
     "solid.camEase",
     "solid.cam"
    ]
   },
-  "solid.camKeyDel": {
+  "solid.camKeyRemove": {
    "about": "Removes the camera key at the cursor. After the last key, the camera stays where it was.",
    "needs": "a camera key at the cursor",
-   "example": "motion.new\nsolid.camKey\nsolid.camKeyDel",
+   "example": "motion.new\nsolid.camKey\nsolid.camKeyRemove",
    "see": [
     "solid.camKey",
     "solid.camEase"
@@ -478,7 +478,7 @@
     "value": "0 to 128"
    },
    "needs": "THE GM CARD in the machine's memory, which `machine.gm` fetches, and a track that is not in DRUMS or AUDIO",
-   "example": "track.select t=2\nsound.gm value=4",
+   "example": "track.select track=2\nsound.gm value=4",
    "why": "THE GM CARD is a separate download, and the song here has no card.",
    "see": [
     "sound.builtGm",
@@ -495,7 +495,7 @@
     "value": "0 to 128"
    },
    "needs": "a track that is not in DRUMS or AUDIO",
-   "example": "track.select t=2\nsound.builtGm value=4",
+   "example": "track.select track=2\nsound.builtGm value=4",
    "see": [
     "sound.gm",
     "sound.builtHybrid",
@@ -508,7 +508,7 @@
     "name": "`\"supersaw-board\"`, `\"talking-acid\"`, `\"bowed-fm-bell\"`, `\"sub-organ-brass\"`, `\"glass-choir-pluck\"`, `\"magnetic-rain-plate\"` or `\"neural-reed-synth\"`."
    },
    "needs": "a track that is not in DRUMS or AUDIO",
-   "example": "track.select t=3\nsound.builtHybrid name=\"magnetic-rain-plate\"",
+   "example": "track.select track=3\nsound.builtHybrid name=\"magnetic-rain-plate\"",
    "see": [
     "sound.builtGm",
     "op.kind",
@@ -527,7 +527,7 @@
    "needs": "a selected track",
    "changes": "the sound of the track, and its name",
    "errors": "`sound.put REFUSED` when the map holds no sound the track can take. An audio track takes clips only.",
-   "example": "track.select t=2\nsound.put sound={patch: song.tracks[0].patch} name=\"COPY\"\nsay song.tracks[2].name",
+   "example": "track.select track=2\nsound.put sound={patch: song.tracks[0].patch} name=\"COPY\"\nsay song.tracks[2].name",
    "see": [
     "track.addPreset",
     "patch.set"
@@ -540,7 +540,7 @@
     "y": "How far up. Voices 1 and 2 are at 0, and voices 3 and 4 at 100."
    },
    "needs": "a melodic track",
-   "example": "track.select t=2\nsound.blend x=30 y=60",
+   "example": "track.select track=2\nsound.blend x=30 y=60",
    "see": [
     "sound.blended"
    ]
@@ -548,7 +548,7 @@
   "sound.blended": {
    "about": "Blends the four voices by one point, or leaves each at its own level. The command switches between the two.",
    "needs": "a melodic track",
-   "example": "track.select t=2\nsound.blended",
+   "example": "track.select track=2\nsound.blended",
    "see": [
     "sound.blend"
    ]
@@ -568,7 +568,7 @@
     "amt": "−100 to 100"
    },
    "needs": "two voices in the sound",
-   "example": "track.select t=2\nsound.join from=0 to=1 mode=1 amt=40",
+   "example": "track.select track=2\nsound.join from=0 to=1 mode=1 amount=40",
    "see": [
     "sound.feed"
    ]
@@ -587,7 +587,7 @@
     "amt": "−100 to 100"
    },
    "needs": "two tracks",
-   "example": "track.select t=2\nsound.feed from=1 to=0 mode=2 amt=40",
+   "example": "track.select track=2\nsound.feed from=1 to=0 mode=2 amount=40",
    "see": [
     "sound.join"
    ]
@@ -595,7 +595,7 @@
   "sound.round": {
    "about": "Makes two waves carry the blend of the four voices round and round, or lets the blend stand still again.",
    "needs": "a melodic track",
-   "example": "track.select t=2\nsound.blended\nsound.round",
+   "example": "track.select track=2\nsound.blended\nsound.round",
    "see": [
     "sound.blend",
     "sound.blended"
@@ -607,7 +607,7 @@
     "op": "The voice, as an operator of the song. Without it, the voice is taken out, with what it did to the others."
    },
    "needs": "a melodic track",
-   "example": "track.select t=2\nsound.voice k=3",
+   "example": "track.select track=2\nsound.voice voice=3",
    "see": [
     "sound.join"
    ]
@@ -625,7 +625,7 @@
    "needs": "a rack on the track",
    "changes": "the rack",
    "errors": "Refused when there is no effect of that name, when there is no room, and when an effect would be the fifth heavy one.",
-   "example": "use \"classics\"\ntrack.select t=1\nsilverfish(rack(\"SILVERFISH\"), {})\nrack.module effect=\"HALL\"",
+   "example": "use \"classics\"\ntrack.select track=1\nsilverfish(rack(\"SILVERFISH\"), {})\nrack.module effect=\"HALL\"",
    "see": [
     "rack.instrument",
     "euro-effects:effect"

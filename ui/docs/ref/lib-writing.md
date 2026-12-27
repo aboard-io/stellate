@@ -44,7 +44,7 @@ Errors: track.select REFUSED for a track that is not there.
 ```spl alone
 use "writing"
 fresh(1)
-note.add notes=[{s: 0, n: 36, l: 16, v: 100}]
+note.add notes=[[0, "C2", 16]]
 ```
 
 ```result

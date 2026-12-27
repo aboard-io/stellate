@@ -4,7 +4,7 @@
 
 # (its values are all different, so none can stand in for another)
 def filled(word)
-  return map(range(len(word.takes)), i => 1001 + i * 7)
+  return map(0..len(word.takes), i => 1001 + i * 7)
 end
 
 # (words that take a list, a map or a rule, or work something out: each has a test of its own beside its
@@ -12,7 +12,7 @@ end
 def worked_out()
   return ["passage", "chordstep", "onpart", "earstep", "mixstep", "named", "drums", "pitched", "slider",
     "steps", "choice", "field",
-    "setting", "knob", "toggle", "xypad", "stepgrid", "wavecube"]
+    "setting", "knob", "toggle", "xypad", "stepgrid", "wavecube", "because"]
 end
 
 def words()
@@ -27,10 +27,11 @@ def words()
   return out
 end
 
-use "room"
-use "sdk"
-use "panels"
-use "studio"
+# (the libraries whose words are tried)
+use "room"  # lint: words() reads what is loaded
+use "sdk"  # lint: the same
+use "panels"  # lint: the same
+use "studio"  # lint: the same
 
 test "{word.library}'s {word.name} keeps what it is given" for word in words()
   let values = filled(word)

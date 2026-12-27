@@ -97,13 +97,13 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 12}, # BARS 1-8
-  {scene: "s2", bars: 12}, # BARS 9-16
-  {scene: "s3", bars: 12}, # BARS 17-24
-  {scene: "s1", bars: 12}, # BARS 1-8
-  {scene: "s2", bars: 12}, # BARS 9-16
-  {scene: "s4", bars: 9}, # BARS 41-46
-  {scene: "s5", bars: 4}, # BARS 47-48
+  {scene: "s1", bars: 12},  # BARS 1-8
+  {scene: "s2", bars: 12},  # BARS 9-16
+  {scene: "s3", bars: 12},  # BARS 17-24
+  {scene: "s1", bars: 12},  # BARS 1-8
+  {scene: "s2", bars: 12},  # BARS 9-16
+  {scene: "s4", bars: 9},  # BARS 41-46
+  {scene: "s5", bars: 4},  # BARS 47-48
 ]
 
 # ---- 1 VIHUELA

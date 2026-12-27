@@ -119,8 +119,8 @@ them changes what they hear and not how they listen.
     mishear.move who="fitch" to=0              to=-1 sends her home
     mishear.again seed=7
     mishear.how how="round"
-    mishear.keep t=5 p=0 who="colin"           line= and seed= as well
-    mishear.keepAll t=5 p=0
+    mishear.keep track=5 pattern=0 who="colin"           line= and seed= as well
+    mishear.keepAll track=5 pattern=0
 
 What is being tried is heard in the room and nowhere else. It is held by
 `ui/os/app/audition.js`, which Ant farm uses too, and which can hold one thing

@@ -45,11 +45,11 @@ Loss records a track and then copies the recording, and copies the copy. Alvin L
 In SPL:
 
 ```spl
-loss.send k=0 t=1 value=100
-loss.length k=0 value="1 bar"
-loss.set k=0 key="medium" value=1
-loss.set k=0 key="speed" value="3.75 ips"
-loss.set k=0 key="copy" value=2
+loss.send loop=0 track=1 value=100
+loss.length loop=0 value="1 bar"
+loss.set loop=0 key="medium" value=1
+loss.set loop=0 key="speed" value="3.75 ips"
+loss.set loop=0 key="copy" value=2
 ```
 
 ### How much of the original do you want?

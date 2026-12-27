@@ -241,7 +241,7 @@
    },
    "returns": "a string, such as `\"V\"` or `\"vii°\"`. An augmented chord has no sign of its own",
    "errors": "`Numerals need a scale of seven notes. Check BLUES` when the scale has another number of notes",
-   "example": "use \"theory\"\nfor d in range(7)\n  say numeral(\"MAJOR\", d)\nend",
+   "example": "use \"theory\"\nfor d in 0..7\n  say numeral(\"MAJOR\", d)\nend",
    "see": [
     "numeral_root",
     "triad"

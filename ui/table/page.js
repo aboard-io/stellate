@@ -13,9 +13,10 @@ function stop() { if (!page) return; const p = page; page = null; p.off(); }
 // to its point on the picture, even when two sockets line up.
 function targets(width, height, views, tray, pin) {
   const used = [[views, 0], [tray, 90], [pin, 90]].filter(([e]) => e && e.offsetWidth).map(([e, more]) => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth + more, e.offsetTop + e.offsetHeight]);
-  return (x, y) => {
+  return (x, y, name = 0) => { // (name: how long a name beside it is, px. It stands towards the middle)
+    const left = a => a - (a > width / 2 ? name : 0) - 22, right = a => a + (a > width / 2 ? 0 : name) + 22;
     const free = (a, b) => used.every(([l, t, r, d]) =>
-      a + 22 <= l || b + 22 <= t || a - 22 >= r || b - 22 >= d);
+      right(a) <= l || b + 22 <= t || left(a) >= r || b - 22 >= d);
     let best = null, distance = Infinity;
     const tryAt = (a, b) => {
       a = Math.round(clamp(a, 22, width - 22));
@@ -25,15 +26,14 @@ function targets(width, height, views, tray, pin) {
     };
     tryAt(x, y);
     if (!best) for (const [l, t, r, d] of used) {
-      tryAt(l - 22, y); tryAt(r + 22, y);
+      tryAt(l - 22, y); tryAt(r + 22, y); tryAt(l - 22 - name, y); tryAt(r + 22 + name, y);
       tryAt(x, t - 22); tryAt(x, d + 22);
     }
     if (!best) for (let a = 22; a <= width - 22; a += 44)
       for (let b = 22; b <= height - 22; b += 44) tryAt(a, b);
     if (!best) return null;
     const [a, b] = best;
-    const named = a > width / 2; // (its name stands on its left there)
-    used.push([a - (named ? 100 : 22), b - 22, a + (named ? 22 : 100), b + 22]);
+    used.push([left(a), b - 22, right(a), b + 22]);
     return best;
   };
 }
@@ -412,7 +412,7 @@ function mount(el, host) {
         const cx = W / 2, cy = H / 2;
         const k = Math.min((cx - 26) / Math.max(1, Math.abs(x - cx)),
           (cy - 26) / Math.max(1, Math.abs(y - cy)), 1);
-        const spot = place(cx + (x - cx) * k, cy + (y - cy) * k);
+        const spot = place(cx + (x - cx) * k, cy + (y - cy) * k, 78);
         if (spot) put('eg' + t.slot, ...spot, 'edge' + (spot[0] > W / 2 ? ' left' : ''), name(t));
       }
     }

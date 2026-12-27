@@ -27,11 +27,11 @@ thing cello v1
   solid box 0 4 83 7 14 30
   solid box 0 1 109 5 8 16.6
   solid box 0 3 111.4 19 2.6 8.4
-  solid cylinder 0 -13 0 1.1 89
+  solid cylinder 0 -13 0 1.1 107.5
   solid box 0 -5 86.6 6 19 3
-  solid cylinder 52 -6 0 5.7 2
-  solid cylinder 52 -6 0 1.5 96.8
-  solid box 52 -3.5 94.2 2.4 6.6 2.6
+  solid cylinder -52 -6 0 5.7 2
+  solid cylinder -52 -6 0 1.5 96.8
+  solid box -52 -3.5 94.2 2.4 6.6 2.6
   price 7
   takes pencil "Pencil" 0.5 24 "g" "Woven between the strings. It lies on all four."
   takes cut "Saw cut" 2 40 "cm" "Through the front of it. What is low is lost there."
@@ -64,7 +64,7 @@ thing cello v1
   in "What shakes the string under the bow"
   out "The cello"
   handle PLACE up
-  when knocked "Its body booms, and the bow jumps."
+  when knocked "Its body booms, and the bow jumps. An axe splits it, or takes a string."
   when blown "Nothing. It is too heavy."
   when wet "Nothing to hear. It will want a new varnish."
   when tied "What comes in moves the string beside the bow."

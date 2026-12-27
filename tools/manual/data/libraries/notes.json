@@ -17,7 +17,7 @@
     "v": "(number) The velocity, from 1 to 127."
    },
    "returns": "a map with `s`, `n`, `l` and `v`",
-   "example": "use \"notes\"\ntrack.select t=2\nnote.add notes=[note_at(0, 60, 4, 96), note_at(4, 67, 4, 80)]",
+   "example": "use \"notes\"\ntrack.select track=2\nnote.add notes=[note_at(0, 60, 4, 96), note_at(4, 67, 4, 80)]",
    "see": [
     "note_rows",
     "note.add"
@@ -30,7 +30,7 @@
     "v": "(number) The velocity of every note, from 1 to 127."
    },
    "returns": "a list of notes, in the order of the rows. An empty list gives an empty list",
-   "example": "use \"notes\"\nlet tune = [[0, 60, 4], [4, 64, 4], [8, 67, 8]]\ntrack.select t=2\nnote.add notes=note_rows(tune, 96)",
+   "example": "use \"notes\"\nlet tune = [[0, 60, 4], [4, 64, 4], [8, 67, 8]]\ntrack.select track=2\nnote.add notes=note_rows(tune, 96)",
    "see": [
     "note_at",
     "parse_line",
@@ -88,7 +88,7 @@
    },
    "returns": "a list of notes, each 1 step long. `n` is the number of the pad, from 0 for `K` to 7 for `B`",
    "notes": "Write the pads as capital letters. Any other name for a pad gives hits on pad -1, and there is no error.",
-   "example": "use \"notes\"\nlet beat = {K: \"x...x...|x...x...\", S: \"....X...|....X...\", H: \"..x...x.\"}\nlet feel = {x: 100, X: {v: 120, a: 1}, hat: 70, steps: 16}\ntrack.select t=0\nnote.add notes=drum_grid(beat, feel, 0)",
+   "example": "use \"notes\"\nlet beat = {K: \"x...x...|x...x...\", S: \"....X...|....X...\", H: \"..x...x.\"}\nlet feel = {x: 100, X: {v: 120, a: 1}, hat: 70, steps: 16}\ntrack.select track=0\nnote.add notes=drum_grid(beat, feel, 0)",
    "see": [
     "writing:groove",
     "songs:kit",
@@ -103,7 +103,7 @@
    },
    "returns": "a list of maps: `s` is the step, `l` the length, `names` the list of names, and `rest`, `accent` and `slide` are true or false. Empty text gives an empty list",
    "errors": "`DIVIDED BY 0` for a length of `/0`. It gives `NOT A NUMBER: x` when the text after `/`, `@` or `*` is not a number",
-   "example": "use \"notes\"\nfor w in parse_line(\"c4 e4/2 g4@2! ~ c3,g3\", 4)\n  say w.s + \" for \" + w.l + \": \" + join(w.names, \" \")\nend",
+   "example": "use \"notes\"\nfor w in parse_line(\"c4 e4/2 g4@2! ~ c3,g3\", 4)\n  say f\"{w.s} for {w.l}: \" + join(w.names, \" \")\nend",
    "see": [
     "note_rows",
     "course:voice",

@@ -152,7 +152,7 @@ Table: Knobs of bow
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let b = bow(r, "BOW")
 let s = string(r, "STRING")
@@ -167,7 +167,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## hammer
@@ -209,7 +209,7 @@ Table: Knobs of hammer
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let h = hammer(r, "HAMMER")
 let b = body(r, "BODY")
@@ -223,7 +223,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## reed
@@ -274,7 +274,7 @@ Table: Knobs of reed
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let p = reed(r, "REED")
 let t = tube(r, "TUBE")
@@ -288,7 +288,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## lips
@@ -339,7 +339,7 @@ Table: Knobs of lips
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let p = lips(r, "LIPS")
 let t = tube(r, "TUBE")
@@ -353,7 +353,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## fold
@@ -404,7 +404,7 @@ Table: Knobs of fold
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let p = fold(r, "FOLD")
 let t = tube(r, "TUBE")
@@ -418,7 +418,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## jet
@@ -466,7 +466,7 @@ Table: Knobs of jet
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let p = jet(r, "JET")
 let t = tube(r, "TUBE")
@@ -480,7 +480,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## string
@@ -531,7 +531,7 @@ Table: Knobs of string
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let h = hammer(r, "HAMMER")
 let s = string(r, "STRING")
@@ -545,7 +545,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## body
@@ -598,7 +598,7 @@ Table: Knobs of body
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let h = hammer(r, "HAMMER")
 let b = body(r, "BODY")
@@ -613,7 +613,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## tube
@@ -660,7 +660,7 @@ Table: Knobs of tube
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let p = reed(r, "REED")
 let t = tube(r, "TUBE")
@@ -675,7 +675,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## wood
@@ -719,7 +719,7 @@ Table: Knobs of wood
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let w = wood(r, "WOOD")
@@ -733,7 +733,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## openstrings
@@ -777,7 +777,7 @@ Table: Knobs of openstrings
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let s = openstrings(r, "STRINGS")
@@ -791,7 +791,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## crowd
@@ -841,7 +841,7 @@ Table: Knobs of crowd
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let e = envelope(r, "ENV")
 let c = crowd(r, "CROWD")
@@ -855,7 +855,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## doorstop
@@ -896,7 +896,7 @@ Table: Knobs of doorstop
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let h = hammer(r, "HAMMER")
 let d = doorstop(r, "DOOR STOP")
@@ -910,7 +910,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## cello
@@ -961,7 +961,7 @@ Table: Knobs of cello
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let c = cello(r, "CELLO")
 let way = output2(r, "OUTPUT")
@@ -974,7 +974,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## anvil
@@ -1016,7 +1016,7 @@ Table: Knobs of anvil
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let h = hammer(r, "HAMMER")
 let a = anvil(r, "ANVIL")
@@ -1030,7 +1030,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## grand
@@ -1078,7 +1078,7 @@ Table: Knobs of grand
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let p = grand(r, "GRAND")
 let way = output2(r, "OUTPUT")
@@ -1091,7 +1091,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## tine
@@ -1140,7 +1140,7 @@ Table: Knobs of tine
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let p = tine(r, "TINE")
 let way = output2(r, "OUTPUT")
@@ -1153,7 +1153,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## clarinet
@@ -1206,7 +1206,7 @@ Table: Knobs of clarinet
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let p = clarinet(r, "CLARINET")
 let way = output2(r, "OUTPUT")
@@ -1219,7 +1219,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## trumpet
@@ -1273,7 +1273,7 @@ Table: Knobs of trumpet
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let p = trumpet(r, "TRUMPET")
 let way = output2(r, "OUTPUT")
@@ -1286,7 +1286,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## neural9
@@ -1330,7 +1330,7 @@ Table: Knobs of neural9
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let n = neural9(r, "NEURAL")
 let way = output2(r, "OUTPUT")
@@ -1343,7 +1343,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## Related topics

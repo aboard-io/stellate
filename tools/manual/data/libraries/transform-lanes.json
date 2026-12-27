@@ -11,7 +11,7 @@
    "about": "Returns the 19 lanes there are, each with its name, its range and its rest value.",
    "params": {},
    "returns": "a list of maps. `op` is the short name of the change, `name` the name on the screen, `lo` and `hi` the range, and `ident` the rest value",
-   "example": "use \"transform-lanes\"\nfor d in slice(lane_defs(), 0, 5)\n  say d.name + \" (\" + d.op + \"): \" + d.lo + \" to \" + d.hi + \", rest \" + d.ident\nend\nsay len(lane_defs())",
+   "example": "use \"transform-lanes\"\nfor d in slice(lane_defs(), 0, 5)\n  say f\"{d.name} ({d.op}): {d.lo} to {d.hi}, rest {d.ident}\"\nend\nsay len(lane_defs())",
    "see": [
     "lane_render_view",
     "apply_lanes_pattern"
@@ -126,7 +126,7 @@
     "fit_strong": "(true or false) With true the notes on the beats then go to the nearest note of the chord."
    },
    "returns": "a list of notes. With no notes it is empty",
-   "example": "use \"transform-lanes\"\nlet bar = [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}]\ntrack.select t=2\nnote.add notes=transform_pattern_notes(bar, 16, 16, 0, \"MAJOR\", none, none, false, [{op: \"rev\"}, {op: \"harm\", v: 3}], false)",
+   "example": "use \"transform-lanes\"\nlet bar = [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}]\ntrack.select track=2\nnote.add notes=transform_pattern_notes(bar, 16, 16, 0, \"MAJOR\", none, none, false, [{op: \"rev\"}, {op: \"harm\", v: 3}], false)",
    "see": [
     "apply_lanes_pattern",
     "motif-ops:motif_run_ops"
@@ -140,7 +140,7 @@
     "num_cells": "(number) How many values to draw."
    },
    "returns": "a map: `ident_f` is the height of the rest value, and `points` is a list. For each value it holds `v`, its height `f`, its text `label`, and `active`, which is true when it changes something",
-   "example": "use \"transform-lanes\"\nfor p in lane_render_view(lane_defs()[0], [0, 2], 3).points\n  say p.label + \" \" + p.active\nend",
+   "example": "use \"transform-lanes\"\nfor p in lane_render_view(lane_defs()[0], [0, 2], 3).points\n  say f\"{p.label} {p.active}\"\nend",
    "see": [
     "lane_v2f",
     "lane_fmt_val"

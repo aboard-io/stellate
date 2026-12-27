@@ -1,5 +1,3 @@
-# (fm_patch is written with the words of the presets library)
-use "presets"
 use "fm"
 
 test "a name is ten characters, short ones filled with spaces"
@@ -41,7 +39,7 @@ test "a four-operator voice: its operators in the chip's order, then the voice, 
   let plain = fm4({name: "TEST", alg: 5})
   expect len(plain) is 116
   let one = fm4({name: "TEST", alg: 5, ops: [{level: 11}, {}, {}, {}]})
-  let moved = filter(range(len(plain)), i => plain[i] != one[i])
+  let moved = filter(0..len(plain), i => plain[i] != one[i])
   expect moved is [3 * 13 + 10]
   expect one[52] is 4
 end

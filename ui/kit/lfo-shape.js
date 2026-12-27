@@ -45,11 +45,13 @@ function tile(l) {
 }
 
 function plot(o) {
-  const [pic, area, whole, line, zero, veil, turn, ghost] = svg('a', 'whole', 'l', 'zero', 'veil', 'turn', 'ghost'), [below, fill, note] = svg('a', 'l');
-  const way = h('div', { class: 'rg-shape lf-way' }, pic), dot = h('u', { class: 'run' }), hint = h('u', { class: 'hint' }), end = h('b', { class: 'lf-end' }), say = h('output');
+  const [pic, area, whole, line, zero, veil, turn] = svg('a', 'whole', 'l', 'zero', 'veil', 'turn'), [below, fill, note] = svg('a', 'l');
+  const way = h('div', { class: 'rg-shape lf-way' }, pic), dot = W.S88Frames.alone(h('u', { class: 'run fly' })), hint = h('u', { class: 'hint' }), end = h('b', { class: 'lf-end' }), say = h('output');
   const under = h('div', { class: 'rg-shape lf-note' }, below), long = h('b', { class: 'lf-end' });
   const el = h('div', { class: 'lf-pic', role: 'group', 'aria-label': o.name }, way, under, say);
-  way.append(hint, dot, end); under.append(long); dot.hidden = hint.hidden = true;
+  way.append(hint, dot, end);
+  // (its line as it is now, and its dot, go by themselves: ui/kit/frames.js)
+  const pen = o.live && W.S88Frames.pen(pic), ghost = points => pen(points.length ? [{ points, color: '#1c1e21', width: 1.5, alpha: 0.75 }] : []); under.append(long); dot.hidden = hint.hidden = true;
   /** where a press puts another point */
   const adds = on => { hint.hidden = !on; way.classList.toggle('adds', on); };
   const now = () => o.lfo(), bpm = () => o.bpm() || 120;
@@ -221,11 +223,11 @@ function plot(o) {
       // (no two turns of chance are alike: what it does is drawn as it does it, over what it is like)
       if (trail.length && x.phase < trail[trail.length - 1][0]) trail = [];
       trail.push([x.phase, x.value]); const l = now(), c = Math.min(1, cycle()), up = v => 100 - (l.uni ? v * 100 : 50 + v * 50);
-      ghost.setAttribute('d', trail.map(([p, v], i) => (i ? 'L' : 'M') + n2(p * c * 100) + ' ' + n2(up(v))).join(''));
+      ghost(trail.map(([p, v]) => [p * c * 100, up(v)]));
     }
-    const l = now(), q = ++frames % 2 || RANDOM.includes(l.shape) ? null : o.morph?.() || {}; dot.style.left = n2(x.phase * Math.min(1, cycle()) * 100) + '%'; dot.style.bottom = n2(l.uni ? x.value * 100 : 50 + x.value * 50) + '%';
+    const l = now(), q = ++frames % 2 || RANDOM.includes(l.shape) ? null : o.morph?.() || {}; dot.style.transform = W.S88Frames.over(x.phase * Math.min(1, cycle()), l.uni ? x.value : 0.5 + x.value * 0.5);
     // (every other frame is enough for a line)
-    if (q) ghost.setAttribute('d', Object.keys(q).length ? lineOf(M.lfoPicture({ ...l, ...q, phase: 0 }, 1, 96).map(v => given(l, v)), 0, Math.min(1, cycle())) : '');
+    if (q) ghost(Object.keys(q).length ? M.lfoPicture({ ...l, ...q, phase: 0 }, 1, 96).map((v, i, all) => [i / (all.length - 1) * Math.min(1, cycle()) * 100, 100 - given(l, v) * 100]) : []);
   });
   return { el, redraw: draw };
 }

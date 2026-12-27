@@ -33,7 +33,7 @@ let c = ["C2", "G2", "D3", "E3", "B3"]
 let gb = ["B1", "G2", "D3", "G3", "B3"]
 let a = ["A1", "E2", "C#3", "E3", "B3"]
 let am = ["A1", "E2", "C3", "G3", "B3"]
-let bs = ["B1", "F#2", "E3", "F#3", "A3", "D#3"] # (the sixth: where it has got to by the end of the bar)
+let bs = ["B1", "F#2", "E3", "F#3", "A3", "D#3"]  # (the sixth: where it has got to by the end of the bar)
 let b7 = ["B1", "F#2", "D#3", "F#3", "A3"]
 let d = ["F#2", "A2", "D3", "E3", "A3"]
 def leaves(h)
@@ -79,7 +79,7 @@ pattern("LAST", 32, score([[0, "C2", 16, 74], [3, "G2", 13, 58], [6, "D3", 10, 6
 
 # ---- ROUNDELAY: a round in fifths. One key is three notes, a beat apart, and every one of them is in the key of the piece
 setup(1, 1, "ROUNDELAY", 88, [14, 0, 34])
-track.pan t=1 value=-12
+track.pan track=1 value=-12
 roundelay(rack("ROUNDELAY WELL"), {play: 2, step1: 0, step2: 7, step3: 14, after: 1, just: 1, mod12: 0.12, mod23: 0.16, mod31: 0.06, fold31: 0.18, ring12: 0.1, fold1: 0.26, fold2: 0.18, fold3: 0.1, round: 0.8, spin: 0.35, attack: 0.004, decay: 0.9, sustain: 0.12, release: 0.6, wide: 0.9})
 patch.value key="gain" value=6
 pattern("TWO TO A BAR", 96, score([[0, "E3", 14, 76], [16, "C3", 14, 76], [32, "G3", 14, 78], [48, "A2", 14, 80], [64, "A2", 14, 84], [80, "B2", 14, 74]], 0, 0))
@@ -90,7 +90,7 @@ pattern("QUICKER", 96, score([[0, "E3", 7, 82], [8, "B2", 7, 72], [16, "D3", 7, 
 
 # ---- BELLWETHER: the tune. RACK 1 is CROSS: 0 the free hand alone, a folded sine; 127 the locked one, a bell
 setup(2, 0, "BELLWETHER", 80, [16, 0, 36])
-track.pan t=2 value=10
+track.pan track=2 value=10
 bellwether(rack("BELLWETHER WELL"), {cross: 0.15, timbre: 0.26, symmetry: 0.1, west: 0.26, west_ratio: 1, beat: 0.35, loose: 0.1, index: 0.36, ratio: 3.5, feedback: 0.03, bite: 0.7, rest: 0.22, attack: 0.002, decay: 2, sustain: 0.2, release: 1.1, ring: 4, touch: 0.7})
 keys_play({voices: 5})
 patch.value key="gain" value=3.5
@@ -110,7 +110,7 @@ lane("RACK 1", ramp(32, 120, 127))
 
 # ---- SPINDRIFT: breath in two combs, a twelfth apart
 setup(3, 0, "SPINDRIFT", 68, [10, 0, 44])
-track.pan t=3 value=-6
+track.pan track=3 value=-6
 spindrift(rack("SPINDRIFT WELL"), {breath: 0.5, colour: 0.45, grip: 0.42, strike: 0.08, ring: 1.6, top: 0.42, second: 19, ring2: 1.1, meet: 0.08, answer: 0.04, mix: 0.24, attack: 0.12, decay: 1.2, sustain: 0.85, release: 0.55, touch: 0.8, wide: 0.6})
 pattern("COMES NEAR", 64, score([[24, "B4", 8, 36], [32, "D5", 16, 44], [48, "C#5", 10, 50], [58, "A4", 6, 40]], 0, 0))
 pattern.new

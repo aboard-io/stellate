@@ -419,27 +419,27 @@ effect "SAWMILL"
   handle SIZE across
   live level
 
-  preset "Pickup into the bar" { EVERY: "1 bar", OFFSET: 5, LENGTH: "1/4", SIZE: "1/8", CHANGE: "Halves", UNTIL: "1/16" }
-  preset "Fill every four bars" { EVERY: "4 bars", OFFSET: 22, LENGTH: "1/2", SIZE: "1/8", CHANGE: "Halves", AFTER: 14, UNTIL: "1/16" }
-  preset "Triplet turnaround" { EVERY: "2 bars", OFFSET: 10, LENGTH: "1/2", SIZE: "1/8 T", CHANGE: "Same", FALL: "1dB" }
-  preset "Roll at the end of eight" { EVERY: "8 bars", OFFSET: 48, LENGTH: "1/2", SIZE: "1/16", CHANGE: "Halves", AFTER: 43, UNTIL: "1/32", FALL: "0.5dB" }
-  preset "Build over a bar" { EVERY: "8 bars", OFFSET: 44, LENGTH: "1 bar", SIZE: "1/4", CHANGE: "Halves", UNTIL: "1/32", FILTER: "12%" }
-  preset "Rise for two bars" { EVERY: "16 bars", OFFSET: 89, LENGTH: "2 bars", SIZE: "1/4", CHANGE: "Faster", AFTER: 14, UNTIL: "1/32", FILTER: "8%", PITCH: 54 }
-  preset "Slows and sinks" { EVERY: "4 bars", OFFSET: 19, LENGTH: "1 bar", SIZE: "1/16", CHANGE: "Slower", AFTER: 14, UNTIL: "1/4", PITCH: 46, FILTER: "-12%" }
-  preset "Hold an eighth" { EVERY: "Never", SIZE: "1/8", CHANGE: "Same", LETGO: "At end" }
-  preset "Hold and run up" { EVERY: "Never", SIZE: "1/4", CHANGE: "Halves", AFTER: 14, UNTIL: "1/64", START: "1/4" }
-  preset "Hold a bar" { EVERY: "Never", SIZE: "1 bar", CHANGE: "Same", START: "1 bar", LETGO: "At end" }
-  preset "Stutter a voice" { EVERY: "2 beats", OFFSET: 2, LENGTH: "1/8", SIZE: "1/32", CHANGE: "Same", CHANCE: "55%", GATE: "80%" }
-  preset "Here and there" { EVERY: "1 beat", OFFSET: 0, LENGTH: "1/8", SIZE: "1/16", CHANGE: "Same", CHANCE: "30%", VARY: "50%", FALL: "1dB", SEED: 6 }
-  preset "Hum" { EVERY: "2 bars", OFFSET: 11, LENGTH: "1/4", SIZE: "1/64", CHANGE: "Same", FILTER: "-3%", LEVEL: "-3dB" }
-  preset "Side to side" { EVERY: "2 bars", OFFSET: 10, LENGTH: "1/2", SIZE: "1/16", CHANGE: "Same", PAN: "80%", FALL: "1.5dB" }
-  preset "Half time" { PLAYS: "Slices", CUT: "16", SLICE5: 55, SLICE6: 56, SLICE7: 55, SLICE8: 56, SLICE9: 58, SLICE10: 59, SLICE11: 61, SLICE12: 63, SLICE13: 61, SLICE14: 63 }
-  preset "Tape stops every four" { EVERY: "4 bars", OFFSET: 24, LENGTH: "1/4", SIZE: "1/4", CHANGE: "Same", STOP: "100%" }
-  preset "Backwards into the bar" { PLAYS: "Slices", CUT: "16", SLICE13: 25, SLICE14: 27, SLICE15: 28, SLICE16: 30 }
-  preset "Pulled into each snare" { PLAYS: "Slices", CUT: "16", SLICE4: 42, SLICE12: 30 }
-  preset "There and back" { EVERY: "2 bars", OFFSET: 6, LENGTH: "1 bar", SIZE: "1/4", CHANGE: "Same", TURN: "By turns" }
-  preset "Turned break" { PLAYS: "Slices", CUT: "16", SLICE7: 52, SLICE8: 53, SLICE9: 67, SLICE10: 56, SLICE11: 58, SLICE12: 59, SLICE15: 58 }
-  preset "Loose bar" { PLAYS: "Slices", CUT: "16", DICE: "35%", SEED: 11 }
-  preset "One ghost more" { EVERY: "2 bars", OFFSET: 11, LENGTH: "1/4", SIZE: "1/16", CHANGE: "Same", HEARD: "Over", FALL: "4dB", LEVEL: "-6dB", FILTER: "-20%", CHANCE: "70%" }
-  preset "A hit behind the hit" { EVERY: "1 bar", OFFSET: 3, LENGTH: "1/2", SIZE: "1/8 dot", CHANGE: "Same", HEARD: "Over", FALL: "5dB", LEVEL: "-8dB", FILTER: "25%" }
+  preset "Pickup into the bar" {EVERY: "1 bar", OFFSET: 5, LENGTH: "1/4", SIZE: "1/8", CHANGE: "Halves", UNTIL: "1/16"}
+  preset "Fill every four bars" {EVERY: "4 bars", OFFSET: 22, LENGTH: "1/2", SIZE: "1/8", CHANGE: "Halves", AFTER: 14, UNTIL: "1/16"}
+  preset "Triplet turnaround" {EVERY: "2 bars", OFFSET: 10, LENGTH: "1/2", SIZE: "1/8 T", CHANGE: "Same", FALL: "1dB"}
+  preset "Roll at the end of eight" {EVERY: "8 bars", OFFSET: 48, LENGTH: "1/2", SIZE: "1/16", CHANGE: "Halves", AFTER: 43, UNTIL: "1/32", FALL: "0.5dB"}
+  preset "Build over a bar" {EVERY: "8 bars", OFFSET: 44, LENGTH: "1 bar", SIZE: "1/4", CHANGE: "Halves", UNTIL: "1/32", FILTER: "12%"}
+  preset "Rise for two bars" {EVERY: "16 bars", OFFSET: 89, LENGTH: "2 bars", SIZE: "1/4", CHANGE: "Faster", AFTER: 14, UNTIL: "1/32", FILTER: "8%", PITCH: 54}
+  preset "Slows and sinks" {EVERY: "4 bars", OFFSET: 19, LENGTH: "1 bar", SIZE: "1/16", CHANGE: "Slower", AFTER: 14, UNTIL: "1/4", PITCH: 46, FILTER: "-12%"}
+  preset "Hold an eighth" {EVERY: "Never", SIZE: "1/8", CHANGE: "Same", LETGO: "At end"}
+  preset "Hold and run up" {EVERY: "Never", SIZE: "1/4", CHANGE: "Halves", AFTER: 14, UNTIL: "1/64", START: "1/4"}
+  preset "Hold a bar" {EVERY: "Never", SIZE: "1 bar", CHANGE: "Same", START: "1 bar", LETGO: "At end"}
+  preset "Stutter a voice" {EVERY: "2 beats", OFFSET: 2, LENGTH: "1/8", SIZE: "1/32", CHANGE: "Same", CHANCE: "55%", GATE: "80%"}
+  preset "Here and there" {EVERY: "1 beat", OFFSET: 0, LENGTH: "1/8", SIZE: "1/16", CHANGE: "Same", CHANCE: "30%", VARY: "50%", FALL: "1dB", SEED: 6}
+  preset "Hum" {EVERY: "2 bars", OFFSET: 11, LENGTH: "1/4", SIZE: "1/64", CHANGE: "Same", FILTER: "-3%", LEVEL: "-3dB"}
+  preset "Side to side" {EVERY: "2 bars", OFFSET: 10, LENGTH: "1/2", SIZE: "1/16", CHANGE: "Same", PAN: "80%", FALL: "1.5dB"}
+  preset "Half time" {PLAYS: "Slices", CUT: "16", SLICE5: 55, SLICE6: 56, SLICE7: 55, SLICE8: 56, SLICE9: 58, SLICE10: 59, SLICE11: 61, SLICE12: 63, SLICE13: 61, SLICE14: 63}
+  preset "Tape stops every four" {EVERY: "4 bars", OFFSET: 24, LENGTH: "1/4", SIZE: "1/4", CHANGE: "Same", STOP: "100%"}
+  preset "Backwards into the bar" {PLAYS: "Slices", CUT: "16", SLICE13: 25, SLICE14: 27, SLICE15: 28, SLICE16: 30}
+  preset "Pulled into each snare" {PLAYS: "Slices", CUT: "16", SLICE4: 42, SLICE12: 30}
+  preset "There and back" {EVERY: "2 bars", OFFSET: 6, LENGTH: "1 bar", SIZE: "1/4", CHANGE: "Same", TURN: "By turns"}
+  preset "Turned break" {PLAYS: "Slices", CUT: "16", SLICE7: 52, SLICE8: 53, SLICE9: 67, SLICE10: 56, SLICE11: 58, SLICE12: 59, SLICE15: 58}
+  preset "Loose bar" {PLAYS: "Slices", CUT: "16", DICE: "35%", SEED: 11}
+  preset "One ghost more" {EVERY: "2 bars", OFFSET: 11, LENGTH: "1/4", SIZE: "1/16", CHANGE: "Same", HEARD: "Over", FALL: "4dB", LEVEL: "-6dB", FILTER: "-20%", CHANCE: "70%"}
+  preset "A hit behind the hit" {EVERY: "1 bar", OFFSET: 3, LENGTH: "1/2", SIZE: "1/8 dot", CHANGE: "Same", HEARD: "Over", FALL: "5dB", LEVEL: "-8dB", FILTER: "25%"}
 end

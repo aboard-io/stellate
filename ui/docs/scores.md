@@ -84,12 +84,12 @@ def fits(x)
 end
 for part_ in [subject, answer] as i
   setup(2 + i, 0, ["RIGHT HAND", "LEFT HAND"][i], 78, [0, 0, 18])
-  track.pan t=2 + i value=i == 0 ? 14 : -14
-  track.select t=2 + i
-  pattern.len value=72
+  track.pan track=2 + i value=i == 0 ? 14 : -14
+  track.select track=2 + i
+  pattern.length value=72
   note.add notes=filter(part_, fits)
 end
-section.bars k=0 bars=5
+section.bars section=0 bars=5
 ```
 
 Listen on the beats where both voices play. At 3 beats behind, they agree. At 1 or 5, some of the beats clash.
@@ -109,7 +109,7 @@ def sounding(notes, s)
 end
 def meeting(a, b, steps)
   let out = ""
-  for s in range(0, steps, 4)
+  for s in 0..steps by 4
     let p = sounding(a, s)
     let q = sounding(b, s)
     if p != none and q != none
@@ -119,7 +119,7 @@ def meeting(a, b, steps)
   end
   return out
 end
-for beats in range(1, 7)
+for beats in 1..7
   let line_ = meeting(subject, transpose_notes(shift_notes(subject, beats * 4), -12), 60)
   say str(beats) + (beats == 1 ? " beat    " : " beats   ") + line_
 end
@@ -168,14 +168,14 @@ let three = copy(song)
 three.meter = {num: 3, den: 4}
 song.put value=three
 setup(2, 0, "UPRIGHT", 70, [0, 0, 20])
-track.select t=2
-pattern.len value=108
+track.select track=2
+pattern.length value=108
 note.add notes=subject
 setup(3, 0, "TURNED OVER", 78, [0, 0, 20])
-track.select t=3
-pattern.len value=108
+track.select track=3
+pattern.length value=108
 note.add notes=shift_notes(turned, 51)
-section.bars k=0 bars=7
+section.bars section=0 bars=7
 ```
 
 The tune plays upright first. In the fifth bar, it starts upside down on the other track.
@@ -208,13 +208,13 @@ let sounds = [
 for words in four_ as i
   let t = i + 2
   setup(t, 0, ["SOPRANO", "ALTO", "TENOR", "BASS"][i], [80, 66, 66, 76][i], [0, 0, 34])
-  preset.load for="patch" name=sounds[i] t=t
-  track.pan t=t value=[-10, 20, -22, 8][i]
-  track.select t=t
-  pattern.len value=64
+  preset.load for="patch" name=sounds[i] track=t
+  track.pan track=t value=[-10, 20, -22, 8][i]
+  track.select track=t
+  pattern.length value=64
   note.add notes=read(words, 0, 84)
 end
-section.bars k=0 bars=4
+section.bars section=0 bars=4
 ```
 
 Listen to the inner parts. A sound that fades, such as a bell, leaves them empty, and a sound that holds brings them forward.
@@ -244,12 +244,12 @@ let run_ = []
 let held = []
 for words in chords_ as c
   let tones = map(split(words, ","), note_number)
-  for s in range(steps_)
+  for s in 0..steps_
     let k = num(figure[s % len(figure)]) - 1
     push(run_, {s: c * steps_ + s, n: tones[clamp(k, 0, 4)], l: k < 2 ? 6 : 1, v: s % 8 == 0 ? 92 : 72})
   end
   if feel.value == 2
-    for s in range(0, steps_, 4)
+    for s in 0..steps_ by 4
       for n in tones
         push(held, {s: c * steps_ + s, n: n, l: 2, v: 80})
       end
@@ -263,17 +263,17 @@ end
 let total = steps_ * len(chords_)
 if feel.value == 0 or feel.value == 3
   setup(2, 0, "FIGURE", 78, [0, 0, 24])
-  track.select t=2
-  pattern.len value=min(256, total)
+  track.select track=2
+  pattern.length value=min(256, total)
   note.add notes=filter(run_, early)
 end
 if feel.value > 0
   setup(3, 0, "CHORDS", 58, [0, 20, 40])
-  track.select t=3
-  pattern.len value=min(256, total)
+  track.select track=3
+  pattern.length value=min(256, total)
   note.add notes=filter(held, early)
 end
-section.bars k=0 bars=min(16, total / 16)
+section.bars section=0 bars=min(16, total / 16)
 ```
 
 Set 4 bars to a chord with held chords. The figure is gone, and the movement of the harmony is easier to hear.
@@ -290,7 +290,7 @@ for words in hand as i
   let moved = []
   for n in now as k
     if n != last[k]
-      push(moved, ["low", "middle", "high"][k] + " down " + str(last[k] - n))
+      push(moved, ["low", "middle", "high"][k] + f" down {last[k] - n}")
     end
   end
   say words + (i == 0 ? "" : "   " + join(moved, ", "))
@@ -311,7 +311,7 @@ song.bpm value=80
 song.key value=4
 song.scale value="MINOR"
 setup(3, 0, "HAND", 72, [0, 18, 34])
-track.select t=3
+track.select track=3
 let out = []
 for words in hand as i
   for name in split(words, ",")
@@ -319,11 +319,11 @@ for words in hand as i
   end
 end
 let bars_ = ceil(len(hand) * each_.value / 16)
-pattern.len value=bars_ * 16
+pattern.length value=bars_ * 16
 note.add notes=out
 drums(0, "KIT", "Brush kit, sampled", 58, [0, 0, 16])
 beat("SLOW", {K: "x.........x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 90, 56, 100, 0)
-section.bars k=0 bars=bars_
+section.bars section=0 bars=bars_
 ```
 
 ### Repeating a phrase with growth
@@ -349,7 +349,7 @@ let parts_ = [[1, "FIRST", 12], [2, "SECOND", 24], [3, "THIRD", 36], [4, "FOURTH
 let at = 0
 let all_ = [[], [], [], []]
 let beats_ = []
-for k in range(times.value)
+for k in 0..times.value
   let quick = pow(1 + rush.value / 100, k)
   for p in parts_ as i
     if k >= i
@@ -366,13 +366,13 @@ def inside(x)
 end
 for p in parts_ as i
   setup(p[0], 0, p[1], [82, 62, 60, 46][i], [0, 0, 26])
-  track.select t=p[0]
-  pattern.len value=bars_ * 16
+  track.select track=p[0]
+  pattern.length value=bars_ * 16
   if len(all_[i]) > 0
     note.add notes=filter(all_[i], inside)
   end
 end
-section.bars k=0 bars=bars_
+section.bars section=0 bars=bars_
 ```
 
 A note starts on a step, so a phrase that is made faster loses some of its rhythm to rounding. Compare 0 percent with 20.

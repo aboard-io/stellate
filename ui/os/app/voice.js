@@ -50,7 +50,7 @@ const cm = (/** @type {number} */ v) => (+v).toFixed(1), hz = (/** @type {number
 // the singer's and the choir's numbers: id, key, label, short, tip, fmt, step
 /** @type {[string, string, string, string, string, ((v: number) => string)?, number?][]} */
 const NUMS = [
-  ['voice.len', 'len', 'TRACT LENGTH', 'LENGTH', 'How long the throat is, in cm. Shorter sounds higher and younger', cm, 0.1],
+  ['voice.length', 'len', 'TRACT LENGTH', 'LENGTH', 'How long the throat is, in cm. Shorter sounds higher and younger', cm, 0.1],
   ['voice.rd', 'rd', 'RD', 'RD', 'The glottis, pressed at 0.3 to breathy at 2.7', dec2, 0.05],
   ['voice.effort', 'effort', 'EFFORT', 'EFFORT', 'How hard they sing. Loud rings and soft is dark (velocity moves it)'],
   ['voice.ring', 'singRing', 'RING', 'RING', 'The bright ring of a trained voice'],
@@ -157,12 +157,13 @@ const ABOUT = ['Low and dark, the bottom of the choir', 'The plain man\'s voice,
 L.builtin.voices = M.VOICES.map((v, i) => { const voice = /** @type {VoiceValues} */ (Object.assign({}, v)); delete voice.name; return { name: v.name || D.VOICE_TYPES[i], cat: 'FACTORY', type: i, about: ABOUT[i] || '', voice }; });
 A.hasVoice = c => hasV(c);
 const voicePath = (/** @type {CommandCtx} */ c, a = /** @type {CommandArgs | undefined} */ (undefined)) => opPath(c, a).concat('voice');
+const ownId = (/** @type {string} */ key) => 'voice.own.' + (key === 'len' ? 'length' : key);
 /** @param {typeof VFIELDS[number]} f @returns {CommandSpec} */
-const ownDef = ([key, label, tip, step, fmt]) => ({ id: 'voice.own.' + key, args: { value: 'num' }, label, short: label, noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip,
+const ownDef = ([key, label, tip, step, fmt]) => ({ id: ownId(key), args: { value: 'num' }, label, short: label, noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip,
   value: { path: c => voicePath(c).concat(key), step, fmt, def: (/** @type {CommandCtx} */ c) => voiceOf(vo(c))[key],
     // (a voice not yet its own: its type's values written in first, then this one: one undo)
     prep: c => vo(c) && voi(c).voice ? [] : [O.set(voicePath(c), factoryVoice(voi(c).voiceType))] },
-  gen: c => { const n = C.range('voice.own.' + key, {}); const r0 = n.min + (n.max - n.min) * 0.5; return { value: Math.round(r0 / step) * step }; } });
+  gen: c => { const n = C.range(ownId(key), {}); const r0 = n.min + (n.max - n.min) * 0.5; return { value: Math.round(r0 / step) * step }; } });
 C.need('voice.op', hasV, 'a VOICE operator in the sound');
 C.defs('sound', [
   { id: 'voice.singers', args: { k: 'int?' }, label: 'SINGERS', short: 'SINGERS', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'One singer, or a group: up to eight of SINGER, up to four of the others', value: opV('choir', { min: 1, max: 8, also: (c, a, v) => awake(c).concat([O.set(PP(c).concat('width'), v > 1 ? 70 : 40)]) }), /* (a choir stands wide) */ gen: (c, r) => ({ value: 1 + rnd(r, 8) }) },

@@ -139,7 +139,7 @@ def _expand_recipe_lanes(lanes_map, num_bars)
     let src = lanes_map[k]
     if type(src) == "list" and len(src) > 0
       let arr = []
-      for b in range(num_bars)
+      for b in 0..num_bars
         push(arr, src[b % len(src)])
       end
       out[k] = arr
@@ -151,7 +151,7 @@ end
 # build chord-voicing base notes across NUM_BARS for the Keys track (using each bar's chord tones)
 def _build_chord_base(num_bars, bar_steps, key_pc, bar_chords)
   let out = []
-  for b in range(num_bars)
+  for b in 0..num_bars
     let r_pc = key_pc % 12
     let tones = [0, 4, 7]
     if type(bar_chords) == "list" and b < len(bar_chords) and bar_chords[b] != none
@@ -188,7 +188,7 @@ def _adapt_bass_to_chords(motif_notes, num_bars, bar_steps, key_pc, bar_chords)
     root0 = bar_chords[0].root % 12
   end
   let out = []
-  for b in range(num_bars)
+  for b in 0..num_bars
     let r_b = root0
     if type(bar_chords) == "list" and b < len(bar_chords) and bar_chords[b] != none
       r_b = bar_chords[b].root % 12

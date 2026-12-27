@@ -108,7 +108,7 @@ A sung pitch is a key number with a fraction. This cell says how far one note is
 ```spl
 let pitch = 56.77
 let key = round(pitch)
-say "Key " + key + ", " + round((pitch - key) * 100) + " cents"
+say f"Key {key}, {round((pitch - key) * 100)} cents"
 ```
 
 [The sung note commands](ref/cmd-sung.md) find the notes, move them and put them in tune.

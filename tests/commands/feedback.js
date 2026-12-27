@@ -22,7 +22,7 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual([all[0].text, all[0].state, all[0].thing.name], ['much too loud', 'closed', 'Play']);
       await C.exec('feedback.reopen', { id: 'c0' });
       assert.strictEqual((await C.exec('feedback.notes')).n, 1);
-      await C.exec('feedback.delete', { id: 'c0' });
+      await C.exec('feedback.remove', { id: 'c0' });
       assert.strictEqual((await C.exec('feedback.notes')).n, 0);
       assert.strictEqual(JSON.stringify(M.song), was);
       assert.strictEqual(Doc.history.length, steps);

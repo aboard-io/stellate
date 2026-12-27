@@ -6,15 +6,15 @@ let first = []
 let second = []
 
 # nine places: together, then one note further ahead each time, until they are together again
-for place in range(9)
-  for note in range(16)
-    push(first, line[note % 8] + "@1")
-    push(second, line[(note + place) % 8] + "@1")
+for place in 0..9
+  for note in 0..16
+    push(first, f"{line[note % 8]}@1")
+    push(second, f"{line[(note + place) % 8]}@1")
   end
 end
 
 let example = {
-name: "Phasing, step by step",
+  name: "Phasing, step by step",
   said: "phase shifting",
   kind: "phase music",
   place: "United States",

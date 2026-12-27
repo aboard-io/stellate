@@ -46,7 +46,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `trig1` to `trig4`, and outputs `out1` to `out4`, 0 to 1, and `peak1` to `peak4`, a pulse at each top",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"SELF PLAYING\")\nlet osc = complex259(r, \"COMPLEX\")\nlet fn = functions281(r, \"FUNCS\")\nlet lp = gates292(r, \"GATES\")\nset(\"funcs.f1\", \"mode\", 1)\nset(\"funcs.f1\", \"fall\", 0.3)\npatch(osc.out, lp.in1)\npatch(fn.peak1, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"SELF PLAYING\")\nlet osc = complex259(r, \"COMPLEX\")\nlet fn = functions281(r, \"FUNCS\")\nlet lp = gates292(r, \"GATES\")\nset(\"funcs.f1\", \"mode\", 1)\nset(\"funcs.f1\", \"fall\", 0.3)\npatch(osc.out, lp.in1)\npatch(fn.peak1, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
    "see": [
     "west:function",
     "west200-control:envelope208",
@@ -63,7 +63,7 @@
     "decay": "(number) The time down, in seconds"
    },
    "returns": "(map) A map of jacks: the input `trig`, and outputs `out`, 0 to 1, and `peak`, a pulse at the top",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"DROP\")\nlet osc = complex208(r, \"OSC\")\nlet env = envelope208(r, \"ENV\", 0.001, 0.15)\npatch(env.out, osc.pitch)\npatch(osc.sine, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"DROP\")\nlet osc = complex208(r, \"OSC\")\nlet env = envelope208(r, \"ENV\", 0.001, 0.15)\npatch(env.out, osc.pitch)\npatch(osc.sine, r.out)\nplay(r, 300)",
    "see": [
     "west200-control:functions281",
     "west200-control:envelope280",
@@ -81,7 +81,7 @@
     "decay": "(number) The time down, in seconds"
    },
    "returns": "(map) A map of jacks: the input `trig` and the output `out`, 0 to 1",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"LONG NOTE\")\nlet osc = complex259(r, \"COMPLEX\")\nlet env = envelope280(r, \"ENV\", 0.05, 0.4, 1)\nlet lp = gates292(r, \"GATES\")\npatch(osc.out, lp.in1)\npatch(env.out, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"LONG NOTE\")\nlet osc = complex259(r, \"COMPLEX\")\nlet env = envelope280(r, \"ENV\", 0.05, 0.4, 1)\nlet lp = gates292(r, \"GATES\")\npatch(osc.out, lp.in1)\npatch(env.out, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
    "see": [
     "west200-control:envelope208",
     "racks:env"
@@ -95,7 +95,7 @@
     "period": "(number) The time from pulse to pulse, in seconds"
    },
    "returns": "(map) A map of jacks: the input `trig`, and outputs `pulse` and `ramp`, which falls from 1 to 0 across each period",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"RATTLE\")\nlet osc = complex208(r, \"OSC\")\nlet clock = pulser208(r, \"PULSER\", 0.12)\nlet lp = gates208(r, \"GATES\")\npatch(osc.out, lp.in1)\npatch(clock.pulse, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"RATTLE\")\nlet osc = complex208(r, \"OSC\")\nlet clock = pulser208(r, \"PULSER\", 0.12)\nlet lp = gates208(r, \"GATES\")\npatch(osc.out, lp.in1)\npatch(clock.pulse, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
    "see": [
     "west200-control:seq208",
     "west200-control:functions281"
@@ -124,7 +124,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `pulsein` and `reset`, and outputs `rowa`, `rowb`, `rowc`, `pulse` and the list `stages`, one gate for each step",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"FIVE STEPS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet clock = pulser208(r, \"PULSER\", 0.2)\nlet seq = seq245(r, \"SEQ\")\nfor v in [0, 0.25, 0.583, 1, 0.833] as k\n  set(\"seq.a\" + str(k + 1), \"amt\", v)\nend\npatch(clock.pulse, seq.pulsein)\npatch(seq.rowa, osc.pitch)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"FIVE STEPS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet clock = pulser208(r, \"PULSER\", 0.2)\nlet seq = seq245(r, \"SEQ\")\nfor v in [0, 0.25, 0.583, 1, 0.833] as k\n  set(f\"seq.a{k + 1}\", \"amt\", v)\nend\npatch(clock.pulse, seq.pulsein)\npatch(seq.rowa, osc.pitch)\npatch(osc.out, r.out)\nplay(r, 300)",
    "see": [
     "west200-control:seq246",
     "west200-control:pulser208",
@@ -139,7 +139,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `pulsein` and `reset`, and outputs `rowa`, `rowb`, `pulse` and the list `stages`",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"SIXTEEN STEPS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet clock = pulser208(r, \"PULSER\", 0.125)\nlet seq = seq246(r, \"SEQ\")\nfor k in range(16)\n  set(\"seq.a\" + str(k + 1), \"amt\", (k * 5 % 12) / 12)\nend\npatch(clock.pulse, seq.pulsein)\npatch(seq.rowa, osc.pitch)\npatch(osc.sine, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"SIXTEEN STEPS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet clock = pulser208(r, \"PULSER\", 0.125)\nlet seq = seq246(r, \"SEQ\")\nfor k in 0..16\n  set(f\"seq.a{k + 1}\", \"amt\", (k * 5 % 12) / 12)\nend\npatch(clock.pulse, seq.pulsein)\npatch(seq.rowa, osc.pitch)\npatch(osc.sine, r.out)\nplay(r, 300)",
    "see": [
     "west200-control:seq245",
     "west200-control:seq208"
@@ -152,7 +152,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `pulsein` and `reset`, and outputs `rowa`, `rowb`, `pulse` and the list `stages`",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"ACCENTS\")\nlet osc = complex208(r, \"OSC\")\nlet clock = pulser208(r, \"PULSER\", 0.15)\nlet seq = seq208(r, \"SEQ\")\nset(\"seq.b1\", \"amt\", 0.8)\npatch(clock.pulse, seq.pulsein)\npatch(seq.rowb, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"ACCENTS\")\nlet osc = complex208(r, \"OSC\")\nlet clock = pulser208(r, \"PULSER\", 0.15)\nlet seq = seq208(r, \"SEQ\")\nset(\"seq.b1\", \"amt\", 0.8)\npatch(clock.pulse, seq.pulsein)\npatch(seq.rowb, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
    "see": [
     "west200-control:seq245",
     "west200-control:pulser208"
@@ -165,7 +165,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `in1a`, `in1b`, `in2a` and `in2b`, and outputs `out1`, `inv1`, `out2` and `inv2`. An `inv` output is 1 less the other",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"OPPOSITES\")\nlet osc = complex259(r, \"COMPLEX\")\nlet env = envelope208(r, \"ENV\", 0.2, 1)\nlet volts = processor257(r, \"VOLTS\")\npatch(env.out, volts.in1a)\npatch(volts.out1, osc.timbre)\npatch(volts.inv1, osc.fm)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"OPPOSITES\")\nlet osc = complex259(r, \"COMPLEX\")\nlet env = envelope208(r, \"ENV\", 0.2, 1)\nlet volts = processor257(r, \"VOLTS\")\npatch(env.out, volts.in1a)\npatch(volts.out1, osc.timbre)\npatch(volts.inv1, osc.fm)\npatch(osc.out, r.out)\nplay(r, 300)",
    "see": [
     "west200-control:cvmixer256",
     "east:lag",
@@ -180,7 +180,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `in1` to `in4`, and the output `out`",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"TWO MOVES\")\nlet osc = complex259(r, \"COMPLEX\")\nlet fn = functions281(r, \"FUNCS\")\nlet sum = cvmixer256(r, \"SUM\")\npatch(fn.out1, sum.in1)\npatch(fn.out3, sum.in2)\npatch(sum.out, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"TWO MOVES\")\nlet osc = complex259(r, \"COMPLEX\")\nlet fn = functions281(r, \"FUNCS\")\nlet sum = cvmixer256(r, \"SUM\")\npatch(fn.out1, sum.in1)\npatch(fn.out3, sum.in2)\npatch(sum.out, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
    "see": [
     "west200-control:processor257",
     "cabinet-control:matrix984"

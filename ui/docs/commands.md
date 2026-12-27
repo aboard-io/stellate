@@ -157,10 +157,10 @@ let wide = slider("wide", "Depth", 0, 100, 60)
 ```spl
 song.init
 song.bpm value=104
-preset.load for="patch" name="Poly synth" t=3
-phrase.put t=3 bar=1 bars=2 text="[d4,f4,a4,c5]@16 | [g3,b3,d4,f4]@16"
-insert.add t=3 type="ENSEMBLE"
-insert.param t=3 slot=0 k=1 value=wide.value
+preset.load for="patch" name="Poly synth" track=3
+phrase.put track=3 bar=1 bars=2 text="[d4,f4,a4,c5]@16 | [g3,b3,d4,f4]@16"
+insert.add track=3 type="ENSEMBLE"
+insert.param track=3 slot=0 setting=1 value=wide.value
 say song.tracks[3].inserts
 ```
 
@@ -203,20 +203,20 @@ Table: Answers and remedies
 | Answer | Cause | Remedy |
 | --- | --- | --- |
 | `NO COMMAND X` | The name is not known. | Use the near name that follows, or look in the [index](ref/index-spl.md). |
-| `X: TAKES NO T` | The command works on the selected track. | Write `track.select t=2` on the line before it. |
+| `X: TAKES NO T` | The command works on the selected track. | Write `track.select track=2` on the line before it. |
 | `X: NEEDS Y` | A value is missing. | Add `Y=` and the value. |
 | `A COMMAND'S ARGUMENTS ARE NAME=VALUE` | A value has no name before it. | Write the name and `=`. |
 | `X REFUSED` | The command cannot be done now, or the thing named does not exist. | Check the names of presets and inserts, letter by letter. |
 | `Unknown command "x"` | The console does not know the word. | Type `help`. |
 
-[Errors of commands](spl-commands.md#errors-of-commands) has the full rules, and [Error messages](spl-errors.md) has each message with an example. A command can also do nothing without an answer, when a [value is out of range](spl-commands.md#values-and-ranges).
+[Commands in a script](spl-commands.md) has the full rules, and [Error messages](spl-errors.md) has each message with an example.
 
 ```text wrong
 track.level level=60
 ```
 
 ```result
-Line 1: TRACK.LEVEL: TAKES NO LEVEL
+Line 1: track.level takes no level. It takes track, value
 ```
 
 ## Related topics

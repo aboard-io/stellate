@@ -1,6 +1,6 @@
 {
  "about": "The instrument library describes an acoustic instrument as parts and joins: what starts the sound, what rings, and what sends it out. The description is a map, and `design.instrument` gives it to an operator.",
- "intro": "A part has one of three jobs. An exciter starts the sound, such as `\"hammer\"`, `\"reed\"` or `\"bow\"`. A resonator rings, such as `\"string.wave\"`, `\"bar\"` or `\"tube\"`. A radiator sends it out, such as `\"body\"`, `\"bell\"` or `\"room\"`.\n\nMake the map with `instrument`, add parts, join them, say how a key plays them with `play`, and end with `design.instrument inst=i`. The operator becomes a BUILT operator. Everything here fills in the map and checks nothing. The checks come with `design.instrument`, which refuses an unknown kind or a setting out of range.\n\nThe [parts library](lib-parts.md) builds the same map from plain words in fewer lines. Start there, and come here for a join it does not have.",
+ "intro": "A part has one of three jobs. An exciter starts the sound, such as `\"hammer\"`, `\"reed\"` or `\"bow\"`. A resonator rings, such as `\"string.wave\"`, `\"bar\"` or `\"tube\"`. A radiator sends it out, such as `\"body\"`, `\"bell\"` or `\"room\"`.\n\nMake the map with `instrument`, add parts, join them, say how a key plays them with `play`, and end with `design.instrument instrument=i`. The operator becomes a BUILT operator. Everything here fills in the map and checks nothing. The checks come with `design.instrument`, which refuses an unknown kind or a setting out of range.\n\nThe [parts library](lib-parts.md) builds the same map from plain words in fewer lines. Start there, and come here for a join it does not have.",
  "guide": [
   "models",
   "sound"
@@ -33,7 +33,7 @@
     "fitted": "(list) The names of settings that a fitting program may move to match a recording. An empty list leaves the part as written"
    },
    "returns": "(string) The id, so it can be kept and used in the joins",
-   "example": "use \"instrument\"\nlet i = instrument(\"VIBES\")\npart(i, \"mallet\", \"mallet\", {}, [])\npart(i, \"bar\", \"bar\", {}, [])\nexcite(i, \"mallet\", \"bar\")\nplay(i, [\"mallet\"], [\"bar\"], 0.3, 1, 0.05)\ndesign.instrument inst=i",
+   "example": "use \"instrument\"\nlet i = instrument(\"VIBES\")\npart(i, \"mallet\", \"mallet\", {}, [])\npart(i, \"bar\", \"bar\", {}, [])\nexcite(i, \"mallet\", \"bar\")\nplay(i, [\"mallet\"], [\"bar\"], 0.3, 1, 0.05)\ndesign.instrument instrument=i",
    "see": [
     "instrument:tuned",
     "instrument:excite",
@@ -79,7 +79,7 @@
     "up": "(string) The port on the side the breath comes from",
     "down": "(string) The port on the side the breath goes to"
    },
-   "example": "use \"instrument\"\nlet i = instrument(\"CLARINET\")\npart(i, \"reed\", \"reed\", {}, [])\ntuned(i, \"mouth\", \"duct\", {radius: 0.012, length: 0.17}, 0)\npart(i, \"bore\", \"bore\", {radius: 0.0075}, [])\npart(i, \"bell\", \"bell\", {cutoff: 1500}, [])\nbetween(i, \"reed\", \"mouth\", \"bore\")\nradiate(i, \"bore\", \"bell\")\nplay(i, [\"reed\"], [], 0.5, 0.9, 0)\ndesign.instrument inst=i",
+   "example": "use \"instrument\"\nlet i = instrument(\"CLARINET\")\npart(i, \"reed\", \"reed\", {}, [])\ntuned(i, \"mouth\", \"duct\", {radius: 0.012, length: 0.17}, 0)\npart(i, \"bore\", \"bore\", {radius: 0.0075}, [])\npart(i, \"bell\", \"bell\", {cutoff: 1500}, [])\nbetween(i, \"reed\", \"mouth\", \"bore\")\nradiate(i, \"bore\", \"bell\")\nplay(i, [\"reed\"], [], 0.5, 0.9, 0)\ndesign.instrument instrument=i",
    "see": [
     "instrument:excite",
     "instrument:tuned"
@@ -93,7 +93,7 @@
     "b": "(string) The port on the second resonator",
     "area": "(number) The area of the piston between them, in square metres, such as 0.0015. A larger area ties them more tightly"
    },
-   "example": "use \"instrument\"\nlet i = instrument(\"SINGING STRING\")\npart(i, \"hammer\", \"hammer\", {}, [])\npart(i, \"string\", \"string.wave\", {loss: 0.9995}, [])\ntuned(i, \"tract\", \"tract\", {}, 0)\nexcite(i, \"hammer\", \"string\")\ntie(i, \"string.1\", \"tract\", 0.0015)\nplay(i, [\"hammer\"], [\"string\"], 0.3, 1, 0.1)\ndesign.instrument inst=i",
+   "example": "use \"instrument\"\nlet i = instrument(\"SINGING STRING\")\npart(i, \"hammer\", \"hammer\", {}, [])\npart(i, \"string\", \"string.wave\", {loss: 0.9995}, [])\ntuned(i, \"tract\", \"tract\", {}, 0)\nexcite(i, \"hammer\", \"string\")\ntie(i, \"string.1\", \"tract\", 0.0015)\nplay(i, [\"hammer\"], [\"string\"], 0.3, 1, 0.1)\ndesign.instrument instrument=i",
    "see": [
     "instrument:bridge",
     "instrument:lane"
@@ -120,7 +120,7 @@
     "x": "(string) The id of the exciter",
     "ports": "(list of strings) The ports it strikes at once"
    },
-   "example": "use \"instrument\"\nlet i = instrument(\"TWO STRINGS\")\npart(i, \"hammer\", \"hammer\", {}, [])\npart(i, \"s1\", \"string.bridged\", {detune: -1}, [])\npart(i, \"s2\", \"string.bridged\", {detune: 1}, [])\ntuned(i, \"board\", \"board\", {}, 0)\nunison(i, \"hammer\", [\"s1\", \"s2\"])\nbridge(i, \"board\", [\"s1.1\", \"s2.1\"])\nplay(i, [\"hammer\"], [\"s1\", \"s2\"], 0.2, 0.9, 0.05)\ndesign.instrument inst=i",
+   "example": "use \"instrument\"\nlet i = instrument(\"TWO STRINGS\")\npart(i, \"hammer\", \"hammer\", {}, [])\npart(i, \"s1\", \"string.bridged\", {detune: -1}, [])\npart(i, \"s2\", \"string.bridged\", {detune: 1}, [])\ntuned(i, \"board\", \"board\", {}, 0)\nunison(i, \"hammer\", [\"s1\", \"s2\"])\nbridge(i, \"board\", [\"s1.1\", \"s2.1\"])\nplay(i, [\"hammer\"], [\"s1\", \"s2\"], 0.2, 0.9, 0.05)\ndesign.instrument instrument=i",
    "see": [
     "instrument:bridge",
     "instrument:chest"
@@ -147,7 +147,7 @@
     "r": "(string) The id of the part that is heard",
     "to": "(string) The id of the radiator"
    },
-   "example": "use \"instrument\"\nlet i = instrument(\"PLUCKED BOX\")\npart(i, \"pick\", \"plectrum\", {}, [])\npart(i, \"string\", \"string.wave\", {}, [])\npart(i, \"body\", \"body\", {}, [])\nexcite(i, \"pick\", \"string\")\nradiate(i, \"string\", \"body\")\nplay(i, [\"pick\"], [\"string\"], 0.3, 1, 0.05)\ndesign.instrument inst=i",
+   "example": "use \"instrument\"\nlet i = instrument(\"PLUCKED BOX\")\npart(i, \"pick\", \"plectrum\", {}, [])\npart(i, \"string\", \"string.wave\", {}, [])\npart(i, \"body\", \"body\", {}, [])\nexcite(i, \"pick\", \"string\")\nradiate(i, \"string\", \"body\")\nplay(i, [\"pick\"], [\"string\"], 0.3, 1, 0.05)\ndesign.instrument instrument=i",
    "see": [
     "instrument:chain",
     "instrument:part"
@@ -180,7 +180,7 @@
     "value": "(number) Where the knob stands for the sound as written, 0 to 1",
     "moves": "(list) What it moves: results of `move`, or of `shape`"
    },
-   "example": "use \"instrument\"\nlet i = instrument(\"MARIMBA\")\npart(i, \"mallet\", \"mallet\", {}, [])\npart(i, \"bar\", \"bar\", {}, [])\nexcite(i, \"mallet\", \"bar\")\nplay(i, [\"mallet\"], [\"bar\"], 0.3, 1, 0.1)\npart(i, \"room\", \"room\", {}, [])\nradiate(i, \"bar\", \"room\")\ncontrol(i, \"ROOM\", \"How much of the room is heard\", 0.3, [move(\"room\", \"mix\", 0, 0.5, \"linear\")])\ndesign.instrument inst=i",
+   "example": "use \"instrument\"\nlet i = instrument(\"MARIMBA\")\npart(i, \"mallet\", \"mallet\", {}, [])\npart(i, \"bar\", \"bar\", {}, [])\nexcite(i, \"mallet\", \"bar\")\nplay(i, [\"mallet\"], [\"bar\"], 0.3, 1, 0.1)\npart(i, \"room\", \"room\", {}, [])\nradiate(i, \"bar\", \"room\")\ncontrol(i, \"ROOM\", \"How much of the room is heard\", 0.3, [move(\"room\", \"mix\", 0, 0.5, \"linear\")])\ndesign.instrument instrument=i",
    "see": [
     "instrument:move",
     "instrument:shape",
@@ -224,7 +224,7 @@
     "p": "(string) The id of a \"tract\" part",
     "points": "(list) One list for each point: the time from the start of the note in seconds, the vowel, and how far the passage to the nose is open, in square metres. 0 shuts the nose"
    },
-   "example": "use \"instrument\"\nlet i = instrument(\"REED VOICE\")\npart(i, \"reed\", \"reed\", {}, [])\ntuned(i, \"tract\", \"tract\", {}, 0)\nexcite(i, \"reed\", \"tract\")\nplay(i, [\"reed\"], [], 0.6, 0.9, 0)\nlane(i, \"VOWEL\", \"tract\", [[0, \"UW\", 0], [0.4, \"AA\", 0], [0.8, \"IY\", 0]])\ndesign.instrument inst=i",
+   "example": "use \"instrument\"\nlet i = instrument(\"REED VOICE\")\npart(i, \"reed\", \"reed\", {}, [])\ntuned(i, \"tract\", \"tract\", {}, 0)\nexcite(i, \"reed\", \"tract\")\nplay(i, [\"reed\"], [], 0.6, 0.9, 0)\nlane(i, \"VOWEL\", \"tract\", [[0, \"UW\", 0], [0.4, \"AA\", 0], [0.8, \"IY\", 0]])\ndesign.instrument instrument=i",
    "see": [
     "instrument:shapes",
     "instrument:tuned"

@@ -16,14 +16,14 @@ def clocks(r, name)
   wire(g, c, 1)
   let j = {clock: jack(c, 0)}
   for q in [2, 4, 8]
-    let s = node(m, "s" + str(q), "STEPS", {}, {}, {})
+    let s = node(m, f"s{q}", "STEPS", {}, {}, {})
     dialed(s, "stages", q, "", 1, 16)
     set(s, "hz", 0)
-    let o = node(m, "o" + str(q), "STAGE", {}, {out: "DIV " + str(q)}, {})
+    let o = node(m, f"o{q}", "STAGE", {}, {out: f"DIV {q}"}, {})
     set(o, "stage", 1)
     wire(c, s, 1)
     wire(s, o, 0)
-    j["div" + str(q)] = jack(o, 0)
+    j[f"div{q}"] = jack(o, 0)
   end
   return j
 end
@@ -44,14 +44,14 @@ def sequencer8(r, name)
   wire(rs, s, 2)
   let cv = {}
   let on = {}
-  for k in range(8)
-    cv["v" + str(k + 1)] = "CV " + str(k + 1)
-    on["v" + str(k + 1)] = "ON " + str(k + 1)
+  for k in 0..8
+    cv[f"v{k + 1}"] = f"CV {k + 1}"
+    on[f"v{k + 1}"] = f"ON {k + 1}"
   end
   let row = node(m, "cv", "ROW", {}, {v: "CV", glide: "GLIDE"}, cv)
   let sw = node(m, "on", "GATES", {}, {}, on)
-  for k in range(8)
-    let v = "v" + str(k + 1)
+  for k in 0..8
+    let v = f"v{k + 1}"
     design.dial id=row name=v unit="st" low=-24 high=24 kind="slider"
     set(sw, v, 1)
     design.dial id=sw name=v unit="switch"
@@ -68,9 +68,9 @@ end
 def notes(name, values)
   for v in values as k
     if str(v) == "-"
-      turn(name, "on", "v" + str(k + 1), 0)
+      turn(name, "on", f"v{k + 1}", 0)
     else
-      turn(name, "cv", "v" + str(k + 1), v / 12)
+      turn(name, "cv", f"v{k + 1}", v / 12)
     end
   end
   turn(name, "seq", "stages", len(values))
@@ -88,15 +88,15 @@ def buttons(m, rows, steps)
   let j = {clock: jack(c, 0), reset: jack(rs, 0)}
   for l in rows
     let k = {}
-    for i in range(steps)
-      k["v" + str(i + 1)] = l + " " + str(i + 1)
+    for i in 0..steps
+      k[f"v{i + 1}"] = f"{l} {i + 1}"
     end
     let row = node(m, lower(l), "GATES", {}, {}, k)
-    for i in range(steps)
-      design.dial id=row name=("v" + str(i + 1)) unit="switch"
+    for i in 0..steps
+      design.dial id=row name=(f"v{i + 1}") unit="switch"
     end
     wire(s, row, 0)
-    let g = node(m, lower(l) + "g", "AND", {}, {out: l}, {})
+    let g = node(m, f"{lower(l)}g", "AND", {}, {out: l}, {})
     wire(c, g, 0)
     wire(row, g, 1)
     j[lower(l)] = jack(g, 0)
@@ -118,11 +118,11 @@ end
 
 # The switches of row L ("a" to "d") of the module NAME: a text of x and anything else
 def beats(name, l, text)
-  for i in range(len(text))
+  for i in 0..len(text)
     if slice(text, i, i + 1) == "x"
-      turn(name, l, "v" + str(i + 1), 1)
+      turn(name, l, f"v{i + 1}", 1)
     else
-      turn(name, l, "v" + str(i + 1), 0)
+      turn(name, l, f"v{i + 1}", 0)
     end
   end
 end
@@ -153,8 +153,8 @@ def spreadbeats(r, name)
   # the step's number, a quarter of it: a row of knobs goes no further than 5
   let row = node(m, "row", "ROW", {}, {}, {})
   set(row, "stages", 16)
-  for i in range(16)
-    set(row, "v" + str(i + 1), i / 4)
+  for i in 0..16
+    set(row, f"v{i + 1}", i / 4)
   end
   wire(s, row, 0)
   let part = two(m, "part", "C/", hits, of)
@@ -190,17 +190,17 @@ def switch4(r, name)
   wire(c, s, 1)
   let j = {clock: jack(c, 0)}
   let sum = ""
-  for k in range(4)
+  for k in 0..4
     let n = str(k + 1)
-    let g = node(m, "g" + n, "STAGE", {}, {}, {})
+    let g = node(m, f"g{n}", "STAGE", {}, {}, {})
     set(g, "stage", k + 1)
     wire(s, g, 0)
-    let soft = node(m, "f" + n, "SMOOTH", {}, {}, {})
+    let soft = node(m, f"f{n}", "SMOOTH", {}, {}, {})
     set(soft, "ms", 0.5)
     wire(g, soft, 0)
-    let x = node(m, "x" + n, "MULT", {a: "IN " + n}, {}, {})
+    let x = node(m, f"x{n}", "MULT", {a: f"IN {n}"}, {}, {})
     wire(soft, x, 1)
-    j["in" + n] = jack(x, 0)
+    j[f"in{n}"] = jack(x, 0)
     if k == 0
       sum = x
     else
@@ -208,7 +208,7 @@ def switch4(r, name)
       if k == 3
         outs = {out: "OUT"}
       end
-      let t = node(m, "t" + n, "ADD", {}, outs, {})
+      let t = node(m, f"t{n}", "ADD", {}, outs, {})
       wire(sum, t, 0)
       wire(x, t, 1)
       sum = t

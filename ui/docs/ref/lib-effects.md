@@ -34,7 +34,7 @@ Returns: `none`.
 
 ```spl alone
 use "effects"
-track.select t=2
+track.select track=2
 effect HALVES
   knob LEVEL = 50
   left = left * LEVEL
@@ -73,7 +73,7 @@ Errors: Choose an insert on this track. Choose a programmable effect. Use a whol
 
 ```spl alone
 use "effects"
-track.select t=2
+track.select track=2
 effect HALVES
   knob LEVEL = 50
   left = left * LEVEL
@@ -111,7 +111,7 @@ Errors: More than one effect has LEVEL. Use turn_on(track, slot, name, amount). 
 
 ```spl alone
 use "effects"
-track.select t=2
+track.select track=2
 effect HALVES
   knob LEVEL = 50
   left = left * LEVEL

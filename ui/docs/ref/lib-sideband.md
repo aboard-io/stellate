@@ -40,7 +40,7 @@ Returns: a map of nodes: `up`, `down`, and the carrier as `sin` and `cos`. Use `
 
 ```spl alone
 use "sideband"
-track.select t=2
+track.select track=2
 let r = rack("SHIFTED SAW")
 let osc = vco(r, "VCO")
 let m = module(r, "SHIFTER")
@@ -58,7 +58,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SHIFTED SAW"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`node`](lib-racks.md#node), [`jack`](lib-racks.md#jack), [`shifter285`](lib-west200-shapers.md#shifter285).
