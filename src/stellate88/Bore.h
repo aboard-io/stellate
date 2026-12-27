@@ -104,6 +104,12 @@ struct Biquad {
     static double clampd(double v, double a, double b) { return v < a ? a : v > b ? b : v; }
 };
 
+// a filter's way over to another setting on sound that goes on through it, k of what is left a sample: set at once, what it
+// still holds is read by the new numbers, a step
+inline void leadTo(Biquad& q, const Biquad& to, float k) {
+    q.b0 += (to.b0 - q.b0) * k; q.b1 += (to.b1 - q.b1) * k; q.b2 += (to.b2 - q.b2) * k; q.a1 += (to.a1 - q.a1) * k; q.a2 += (to.a2 - q.a2) * k;
+}
+
 // the walls' loss over a trip: |H| = exp(-k sqrt(f)) (k in nepers a root hertz) met at two frequencies by a one-pole
 // g (1 - b) / (1 - b/z)
 struct WallLoss {

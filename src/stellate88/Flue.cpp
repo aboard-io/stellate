@@ -87,14 +87,14 @@ struct Flue {
     double dT = 64, jT = 16, j = 16;
     float jgT = 1, kvT = .3f, mixT = .4f, gainT = 1, jkT = 1, normT = 1; FarEnd end; // (the key's own swing, eddies, far end, loudness and what the jet follows: with the pipe's length, as the fingers move)
     AirJet pipe;
-    float mixE = 0.4f, nj = 0, nd = 0, bore = 0, gust = 0, swell = 0, swellK = 0, chiff = 0, chiffK = 0, xi = 0.3f, uRef = 1;
+    float mixE = 0.4f, nj = 0, nd = 0, bore = 0, gust = 0, swell = 0, swellK = 0, chiff = 0, chiffK = 0, xi = 0.3f, uRef = 1, xiT = 0, uRefT = 1, kdT = 0, hpT = 0; // (..T: where the move to the next note takes them)
     float hpK = 0, hp = 0, dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, rel = 1, relG = 1, wander = 0, kWan = 0.0001f;
     float puff = 0; double puffHz = 0; // (a cavity's first push)
     float ease = 1; // (a soft note is let in slowly: the recorded flute takes .13 s at pp, .05 s from mf up)
     float vibWait = .25f, vPh = 0, fPh = 0, vHz = 5, bend = 0, pulse = 0, vibEnv = 0, kVib = 0.0001f;
     Biquad cav, air, small, hiss;
     Rng rng;
-    radiation::Radiator radi;
+    radiation::Radiator radi, radiT; int radiN = 0; // (radiT: another size of the family's, gone over to in radiN samples)
 };
 static_assert(sizeof(Flue) <= stateBytes, "the flue's state fits an operator's");
 
@@ -112,7 +112,9 @@ void control(Mem m, const Ctl& c, bool first) {
         S.size = size; S.K = std::max(1, int(std::ceil(c.sr / 50000)));
         // (a pipe of a dozen samples is out of tune and dull: the highest notes are worked out twice a sample)
         S.N = c.sr / S.K / (440 * s88m::pow(2.0, (c.note - 69) / 12.0)) < 15 ? 2 : 1;
-        S.radi.set(S.model < 8 ? radiation::FLUE_RAD[row] : KIN_RAD[S.model - 8], c.sr * S.N / S.K * size);
+        radiation::Radiator& r = first ? S.radi : S.radiT;
+        r.set(S.model < 8 ? radiation::FLUE_RAD[row] : KIN_RAD[S.model - 8], c.sr * S.N / S.K * size);
+        if (!first && r.q[0].a1 != S.radi.q[0].a1) S.radiN = int(.04 * c.sr);
     }
     const double rt = c.sr * S.N / S.K, sr = rt * size;
     const double fx = double(c.note - H.low) / double(H.hi - H.low);
@@ -140,14 +142,14 @@ void control(Mem m, const Ctl& c, bool first) {
     const Blown* flute = S.model == 0 ? &FLUTE_BREATH : nullptr;
     const double fTJ = FITP("tj", own(&Kin::tj, fitted::FLUE_TJ)), fOff = FITP("off", own(&Kin::off, fitted::FLUE_OFF)), fFJ = FITP("fj", own(&Kin::fj, fitted::FLUE_FJ));
     const double fFC = FITP("fc", own(&Kin::fc, fitted::FLUE_FC)), fUV = FITP("uv", fit(fitted::FLUE_UV)), fLv = FITP("lvlv", fit(fitted::FLUE_LVLV));
-    S.jgT = float(FITP("jg", own(&Kin::jg, fitted::FLUE_JG))); S.pipe.kd = float(FITP("kd", fit(fitted::FLUE_KD))); S.kvT = float(FITP("kv", own(&Kin::kv, fitted::FLUE_KV)));
-    S.mixT = float(FITP("mixe", own(&Kin::mixe, fitted::FLUE_MIXE))); S.xi = float(FITP("xi", fit(fitted::FLUE_XI)));
+    S.jgT = float(FITP("jg", own(&Kin::jg, fitted::FLUE_JG))); S.kdT = float(FITP("kd", fit(fitted::FLUE_KD))); S.kvT = float(FITP("kv", own(&Kin::kv, fitted::FLUE_KV)));
+    S.mixT = float(FITP("mixe", own(&Kin::mixe, fitted::FLUE_MIXE))); S.xiT = float(FITP("xi", fit(fitted::FLUE_XI)));
     const double fNJ = FITP("nj", own(&Kin::jet, fitted::FLUE_NJ)), fND = (S.model == 4 ? .7 : 1) * FITP("nd", flute ? fitted::at(flute->air, fx) : own(&Kin::air, fitted::FLUE_ND)) /* (the shakuhachi's lowest notes, loud, were a fifth air) */, fCh = (kin ? kin->chiff : 1) * FITP("chiff", fit(fitted::FLUE_CHIFF));
     // ---- the player
     const float vel = clip(c.vel, 0, 1), share = .32f + .864f * vel; // (1 at velocity 100)
     const float B = clip(c.pos, 0, 1) / 0.8f;                         // (BREATH 102: as fitted)
-    S.uRef = float(s88m::pow(double(share), fUV));
-    S.uT = B * S.uRef;
+    S.uRefT = float(s88m::pow(double(share), fUV));
+    S.uT = B * S.uRefT;
     S.offT = float(fOff) * (1 + 1.6f * (clip(c.posY, 0, 1) - 0.5f) * 2); // (LIP: the jet's aim, the even harmonics)
     S.nzT = clip(o.breath / 100, 0, 1) / 0.3f;                         // (NOISE 30: as fitted)
     S.nj = float(fNJ); S.nd = float(fND);
@@ -179,9 +181,10 @@ void control(Mem m, const Ctl& c, bool first) {
     S.hiss.bandpass(FITP("hz", S.bore > 0 ? 1600 : 3200), 0.45, 1, sr);
     // (the eddies are the jet's own size and no smaller: above that their noise falls away)
     S.small.lowpass(std::min(FITP("nlp", row == 2 ? 2500 : 6000), .4 * sr), 0.6, sr);
-    S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
+    S.hpT = float(1 - s88m::exp(-2 * PI * 3000 / sr));
     S.gainT = 0.5f * float(s88m::pow(double(share), fLv) * s88m::exp(.11513 * FITP("even", own(&Kin::even, fitted::FLUE_EVEN)) * s88m::log2(hz / 440)) * (size > 1 ? s88m::pow(size, H.wind) : 1));
     if (first) {
+        S.xi = S.xiT; S.uRef = S.uRefT; S.pipe.kd = S.kdT; S.hpK = S.hpT;
         S.pipe.d = S.dT; S.j = S.jT; S.pipe.jg = S.jgT; S.pipe.kv = S.kvT; S.mixE = S.mixT; S.gain = S.gainT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
         S.tongue = TG; S.seed = c.gesture();
         // (a flute's lips find the note as the breath builds; a duct is always aimed, and speaks in half the time)
@@ -229,6 +232,7 @@ float core(Flue& S, float* b, float pm) {
     S.move += (S.kLen - S.move) * S.kLid;
     S.pipe.d += (S.dT * (1 - double(5.776e-4f * S.bend * S.pulse)) * double(1 + S.tap) - S.pipe.d) * double(S.move); S.j += (S.jT - S.j) * double(S.move);
     S.pipe.jg += (S.jgT - S.pipe.jg) * S.move; S.pipe.kv += (S.kvT - S.pipe.kv) * S.move; S.mixE += (S.mixT - S.mixE) * S.move; S.gain += (S.gainT - S.gain) * S.move; S.pipe.jk += (S.jkT - S.pipe.jk) * S.move; S.pipe.norm += (S.normT - S.pipe.norm) * S.move;
+    S.xi += (S.xiT - S.xi) * S.move; S.uRef += (S.uRefT - S.uRef) * S.move; S.pipe.kd += (S.kdT - S.pipe.kd) * S.move; S.hpK += (S.hpT - S.hpK) * S.move; // (at once, the jet's travel and the tone's edge stepped: a click)
     S.end.lead(S.pipe.endLp, S.pipe.loss, S.move);
     tongueAway(S);
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
@@ -279,6 +283,7 @@ float core(Flue& S, float* b, float pm) {
     out += hiss;
     const float dc = out - S.dcX + S.dcR * S.dcY;
     S.dcX = out; S.dcY = snap0(dc);
+    if (S.radiN > 0) { --S.radiN; S.radi.lead(S.radiT, S.move); }
     float o = S.radi.run(dc * S.gain) * (1 + .5f * pulse);
     if (!(o == o)) o = 0;
     { const float ao = o < 0 ? -o : o; if (ao > 2) { const float x = (ao - 2) * 2; o = (o < 0 ? -1.f : 1.f) * (2 + 0.5f * x / (1 + x)); } }

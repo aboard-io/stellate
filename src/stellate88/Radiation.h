@@ -30,6 +30,7 @@ template <int M> struct RadiatorOf {
         n = t.n < M ? t.n : M; g = t.gain;
         for (int i = 0; i < n; ++i) design(q[i], t.b[i], sr);
     }
+    void lead(const RadiatorOf& to, float k) { for (int i = 0; i < n; ++i) wind::leadTo(q[i], to.q[i], k); }
     float run(float x) { for (int i = 0; i < n; ++i) x = q[i].run(x); return x * g; }
 };
 using Radiator = RadiatorOf<6>;
