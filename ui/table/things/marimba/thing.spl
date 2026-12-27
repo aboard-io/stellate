@@ -7,6 +7,7 @@ thing marimba v1
   knob HARD = 45
   knob RING = 50
   knob TUBES = 100
+  knob CORDS = 35
   knob LOUD = 50
   native marimba
   stands 142 76 112
@@ -33,13 +34,14 @@ thing marimba v1
   control HARD "Mallets" linear 0 100 "%" "From wool to wood."
   control RING "Ring" linear 0 100 "%" "How long the bars ring."
   control TUBES "Tubes" linear 0 100 "%" "How far the tubes stand open."
+  control CORDS "Cords" linear 0 100 "%" "How worn the cords are. Steel mallets shake the bars off old ones. At 0 they hold."
   control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the marimba is on the table."
   main PLACE
   preset "A marimba" PLACE 50 HARD 45 RING 50 TUBES 100
   preset "Bare bars" PLACE 60 HARD 70 RING 50 TUBES 0
   preset "In wool" PLACE 30 HARD 5 RING 70 TUBES 100
   group "The mallets" PLACE HARD
-  group "The marimba" RING TUBES LOUD
+  group "The marimba" RING TUBES CORDS LOUD
   in "Nothing. It has no ears."
   out "The bars, low on the left"
   handle PLACE up

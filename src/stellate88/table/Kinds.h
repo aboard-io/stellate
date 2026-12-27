@@ -424,7 +424,7 @@ inline const Kind KIND[KINDS] = {
       mallets_parts, 2, []() -> Thing* { return new Mallets(); }, { 3.6f, 7.f, 0.f, 0, 0u, false, true, 9.2f } },
     { "marbles", dials::marbles::LIST, 14, 60.f, 18.f, 29.f, 2600.f, 0, 1,
       marbles_parts, 6, []() -> Thing* { return new Marbles(); }, { 3.6f, 15.f, 0.f, 0, 63u, false, true, 6.6f } },
-    { "marimba", dials::marimba::LIST, 5, 142.f, 76.f, 112.f, 26000.f, 1, 1,
+    { "marimba", dials::marimba::LIST, 6, 142.f, 76.f, 112.f, 26000.f, 1, 1,
       marimba_parts, 12, []() -> Thing* { return new Marimba(); } },
     { "needleplate", dials::needleplate::LIST, 7, 18.f, 18.f, 17.f, 1600.f, 1, 1,
       needleplate_parts, 1, []() -> Thing* { return new Needleplate(); }, { 3.6f, 6.f, 0.f, 0, 0u, false, false, 9.2f } },
