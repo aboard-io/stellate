@@ -7,14 +7,23 @@
 .dp-house.is-lens { --dp-pic: url(parts/dp-lens.webp); }
 .dp-shine { background: url(parts/dp-glass.webp) center / 100% 100% no-repeat; }
 .dp-shine.is-flat { opacity: 0.5; }
-.dp-halo { fill: var(--blue); fill-opacity: 0.15; }
-.sc-bead.dp-ring, .ch-bead.dp-ring { fill: var(--blue); fill-opacity: 0.42; stroke: var(--blue); stroke-width: 3.6; filter: none; }
-.sc-scene.is-glass .dp-ring { fill-opacity: 0.8; }
-.sc-bead.dp-tab { stroke: none; }
-.dp-core { fill: none; stroke: #dce8ff; stroke-width: 1.4; }
-.dp-way { fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.dp-say path { fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-:is(.is-held, .held, [data-held], :focus-visible) > .dp-core { stroke-width: 2.6; stroke: #fff; }
+/* (at rest a thin open ring in the one blue, which hides nothing; full light under the finger, the pointer or the focus) */
+.dp-halo { fill: var(--blue); fill-opacity: 0; transition: fill-opacity 0.12s; }
+.sc-bead.dp-ring, .ch-bead.dp-ring { fill: var(--blue); fill-opacity: 0; stroke: var(--blue); stroke-width: 1.8; filter: none; transition: fill-opacity 0.12s; }
+.sc-bead.dp-tab { stroke: none; fill: #efe5cf; } /* (a cap on the panel, not on the glass: it is no light, and not blue) */
+.dp-way { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dp-say path { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* (its full light says that it is held, or has the keyboard: no box as well) */
+:is(.sc-grip, .ch-grip):has(.dp-ring):focus-visible { outline: none; }
+:is(.sc-grip, .ch-grip):has(.dp-ring):focus-visible .sc-hit { stroke: none; }
+:is(.sc-grip, .ch-grip):is(.is-held, :focus-visible) .dp-halo { fill-opacity: 0.2; }
+:is(.sc-grip, .ch-grip):is(.is-held, :focus-visible) .dp-ring { fill-opacity: 1; stroke: #fff; }
+:is(.sc-grip, .ch-grip):is(.is-held, :focus-visible) :is(.dp-way, .dp-say path) { stroke: #fff; }
+@media (hover: hover) {
+  :is(.sc-grip, .ch-grip):hover .dp-halo { fill-opacity: 0.2; }
+  :is(.sc-grip, .ch-grip):hover .dp-ring { fill-opacity: 1; stroke: #fff; }
+  :is(.sc-grip, .ch-grip):hover :is(.dp-way, .dp-say path) { stroke: #fff; }
+}
 
 .dp-cap { position: absolute; inset: 0; box-sizing: border-box; border: 22px solid transparent; border-image: url(parts/dp-cap.webp) 88 fill / 22px stretch; pointer-events: none; } .dp-cap.is-in { border-image-source: url(parts/dp-capin.webp); }
 

@@ -16,7 +16,9 @@
 //   S88Display.bulbs(canvas, { w, h, at: [[x, y], …], size })    small lamps with a thread that warms and cools: { show(levels, secs) }
 //   S88Display.house(kind, [x, y, w, h])     the housing round a display that is seen at X, Y, W by H: 'tube', 'scope', 'window', 'lens'
 //   S88Display.dots(text)                    [[col, row], …] of a word in the 5 by 7 letters, and its width as .wide
-//   S88Display.ring(way, r), .hand(g, x, y, way, held)     what a hand can take, as light on the glass: for an svg, and on a canvas
+//   S88Display.ring(way, r), .tab(word, w, h), .hand(g, x, y, way, lit)     what a hand can take, as light on the glass: for an svg, and on a canvas.
+//     One rule for them all: at rest a thin open ring or tab in the one blue, which hides nothing; full light only under the finger, the pointer or the
+//     keyboard's focus. It stands beside what it moves, never over it, a finger's room (44 px) from the next and from the glass's edge
 // The light is made in WebGL2 (one small context for each display that is on the page, given back with it); where there is none, flat.
 // A display draws only when it is told to, and nobody is to tell it while it cannot be seen (ui/kit/true-lamps.js, pace).
 (function (/** @type {any} */ root) {
@@ -27,7 +29,10 @@ const doc = root.document, clamp = (/** @type {number} */ v, a = 0, b = 1) => Ma
 const FONT = /** @type {Record<string, string>} */ ({ A: 'ehhvhhh', B: 'uhhuhhu', C: 'ehggghe', D: 'sihhhis', E: 'vgguggv', F: 'vgguggg', G: 'ehgnhhf', H: 'hhhvhhh', I: 'e44444e', J: '72222ic', K: 'hikokih', L: 'ggggggv', M: 'hrllhhh', N: 'hhpljhh', O: 'ehhhhhe', P: 'uhhuggg', Q: 'ehhhlid', R: 'uhhukih', S: 'fgge11u', T: 'v444444', U: 'hhhhhhe', V: 'hhhhha4', W: 'hhhllla', X: 'hha4ahh', Y: 'hhha444', Z: 'v1248gv',
   0: 'ehjlphe', 1: '4c4444e', 2: 'eh1248v', 3: 'v2421he', 4: '26aiv22', 5: 'vgu11he', 6: '68guhhe', 7: 'v124888', 8: 'ehhehhe', 9: 'ehhf12c', '.': '00000cc', '-': '000v000', '/': '01248g0', ':': '0cc0cc0', '+': '044v440', '%': 'op248j3', '#': 'aavavaa', ' ': '0000000' });
 /** @param {string} text @returns {any} */
-function dots(text) { const out = /** @type {any} */ ([]); let x = 0; for (const ch of String(text).toUpperCase()) { const g = FONT[ch] || FONT['-'], thin = ch === '.' || ch === ':' ? 1 : 0; for (let r = 0; r < 7; ++r) { const v = parseInt(g[r], 32); for (let c = 0; c < 5; ++c) if (v >> (4 - c) & 1) out.push([x + c - thin, r]); } x += ch === '.' || ch === ':' ? 3 : 6; } out.wide = Math.max(0, x - 1); return out; }
+const spelt = /** @type {Map<string, any>} */ (new Map());
+function dots(/** @type {string} */ text) { let l = spelt.get(text); if (!l) { if (spelt.size > 300) spelt.clear(); spelt.set(text, l = spell(text)); } return l; }
+/** @param {string} text @returns {any} */
+function spell(text) { const out = /** @type {any} */ ([]); let x = 0; for (const ch of String(text).toUpperCase()) { const g = FONT[ch] || FONT['-'], thin = ch === '.' || ch === ':' ? 1 : 0; for (let r = 0; r < 7; ++r) { const v = parseInt(g[r], 32); for (let c = 0; c < 5; ++c) if (v >> (4 - c) & 1) out.push([x + c - thin, r]); } x += ch === '.' || ch === ':' ? 3 : 6; } out.wide = Math.max(0, x - 1); return out; }
 
 // ======================================================================= the light, in WebGL2
 const HEAD = '#version 300 es\nprecision highp float;\n', QUAD = HEAD + 'out vec2 uv; void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1); uv=p; gl_Position=vec4(p*2.-1.,0,1); }';
@@ -54,7 +59,7 @@ const SHADERS = /** @type {Record<string, string[]>} */ ({
     float n=grain(uv*px/1.2), vig=1.-.35*dot(uv*2.-1.,uv*2.-1.)*.5; vec3 base=vec3(.0085,.0115,.0125)*vig*(.9+.2*n), off=vec3(.0135,.0195,.0195); vec3 col=base+off*dot_*.75;
     vec3 lit=of(v); col+=lit*dot_*(1.02+.10*n)+mix(lit,vec3(max(v.r,v.g)),.55)*dot_*max(v.r,v.g)*.30;
     vec3 haze=of(textureLod(now,a,1.2).rg)*.085+of(textureLod(now,a,2.4).rg)*.085+of(textureLod(now,a,3.6).rg)*.07; col+=haze*mix(smoothstep(1.12,1.,a.y),1.,in_);
-    if(segs>0.){ float m=texture(mask,t).r; vec2 w=texture(which,t).rg; float i=floor(w.r*255.+.5); vec2 e=texelFetch(level,ivec2(int(i),0),0).rg; vec3 s=of(e); col=mix(col,base+off+s*(1.06+.1*n)+vec3(max(e.r,e.g))*.26,m); }
+    if(segs>0.){ float m=texture(mask,t).r; vec2 w=texture(which,t).rg; float i=floor(w.r*255.+.5); vec2 e=texelFetch(level,ivec2(int(i),0),0).rg; vec3 s=of(e); col+=s*(textureLod(mask,t,2.6).r*.20+textureLod(mask,t,4.).r*.26)*(1.-m); col=mix(col,base+off+s*(1.06+.1*n)+vec3(max(e.r,e.g))*.26,m); }
     vec2 p=uv*px; float zoom=px.x/box.x; vec2 h=p/(3.1*zoom); h.x+=mod(floor(h.y),2.)*.5; vec2 k=abs(fract(h)-.5); float mesh=smoothstep(.36,.5,max(k.x,k.y)); col*=1.-.24*mesh; float y=t.y*box.y, wire=0.; for(int i=0;i<4;++i){ float at=box.y*(float(i)+.6)/4.; wire+=smoothstep(.75,.25,abs(y-at)); } col=col*(1.-wire*.30)+vec3(.050,.030,.018)*wire; o=vec4(1.-exp(-col*1.55),1); }`],
 });
 /** @param {any} gl @param {string} name */
@@ -64,10 +69,10 @@ function program(gl, name) {
 }
 const texture = (/** @type {any} */ gl, /** @type {any[]} */ of, smooth = true, mip = false) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); if (of) gl.texImage2D(gl.TEXTURE_2D, 0, ...of); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : smooth ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_MAG_FILTER, smooth ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
 /** what is common to a tube and to cells: the context, the canvas's size in pixels, one pass
- * @param {any} cv @param {any} o @param {(gl: any) => any} build @param {(gl: any, it: any, pass: any, arg: any, secs: number, N: any) => boolean} paint */
-function glass(cv, o, build, paint) {
+ * @param {any} cv @param {any} o @param {(gl: any) => any} build @param {(gl: any, it: any, pass: any, arg: any, secs: number, N: any) => boolean} paint @param {number=} tail how many seconds what was there can still be seen */
+function glass(cv, o, build, paint, tail = 0) {
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); if (!gl) return null;
-  let it = /** @type {any} */ (null), lost = false; const N = { still: false, frames: 0, dirty: true, show, off, gl };
+  let it = /** @type {any} */ (null), lost = false; const N = { still: false, frames: 0, dirty: true, tail, show, off, gl };
   const away = (/** @type {Event} */ e) => { e.preventDefault(); lost = true; }, back = () => { lost = false; it = null; N.dirty = true; }; cv.addEventListener('webglcontextlost', away); cv.addEventListener('webglcontextrestored', back);
   // (as many pixels as the screen has there, and no more than a large phone's screen: past that nobody sees it)
   let room = [o.w * (root.devicePixelRatio || 1), o.h * (root.devicePixelRatio || 1)]; const told = new root.ResizeObserver((/** @type {any[]} */ [q]) => { const d = root.devicePixelRatio || 1, b = q.contentRect; if (b.width) { room = [b.width * d, b.height * d]; N.dirty = true; } }); told.observe(cv);
@@ -89,18 +94,20 @@ const LOOK = /** @type {Record<string, any>} */ ({
 });
 /** a tube: 'raster' or 'vector' @param {any} cv @param {string} kind @param {any} o */
 function tube(cv, kind, o) {
-  const L = { ...LOOK[kind], ...o }, dot = o.dot || 1.7, MOST = 12000, segs = new Float32Array(MOST * 6), cuts = new Float32Array(16000), raster = kind === 'raster'; let n = 0, m = 0, ops = /** @type {any[]} */ ([]), glow = 0, top = 0;
-  const seg = (/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ e, /** @type {number} */ s) => { if (n >= MOST || !(e > 0)) return; const last = ops[ops.length - 1]; if (last && last.beam) ++last.n; else ops.push({ beam: true, from: n, n: 1 }); segs.set([x0, y0, x1, y1, e, s], 6 * n++); };
+  const L = { ...LOOK[kind], ...o }, dot = o.dot || 1.7, raster = kind === 'raster'; let segs = new Float32Array(24576), cuts = new Float32Array(16384), n = 0, m = 0, ops = /** @type {any[]} */ ([]);
+  /** room for that many numbers, as much again when it is full: a line that had none would not be drawn, and one behind it would show through */
+  const roomy = (/** @type {Float32Array} */ a, /** @type {number} */ need) => { if (need <= a.length) return a; const b = new Float32Array(Math.max(need, a.length * 2)); b.set(a); return b; };
+  const seg = (/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ e, /** @type {number} */ s) => { if (!(e > 0)) return; segs = roomy(segs, 6 * n + 6); const last = ops[ops.length - 1]; if (last && last.beam) ++last.n; else ops.push({ beam: true, from: n, n: 1 }); let i = 6 * n++; segs[i++] = x0; segs[i++] = y0; segs[i++] = x1; segs[i++] = y1; segs[i++] = e; segs[i] = s; };
   const least = raster ? dot * 0.42 : 0, W = (/** @type {any} */ q) => Math.max(least, q || L.wide), ROOT = 2.5066;
   const pen = {
     w: o.w, h: o.h, dot,
-    line(/** @type {ArrayLike<number>} */ p, level = 1, /** @type {any} */ q = {}) { const s = W(q.wide), l = p.length, end = q.shut ? l : l - 2; for (let i = 0; i < end; i += 2) { const j = (i + 2) % l, d = Math.hypot(p[j] - p[i], p[j + 1] - p[i + 1]); seg(p[i], p[i + 1], p[j], p[j + 1], level * Math.max(d, 0.01) * s * ROOT, s); } top = Math.max(top, level); },
-    trace(/** @type {ArrayLike<number>} */ p, level = 1, /** @type {any} */ q = {}) { const s = W(q.wide), l = p.length, end = q.shut ? l : l - 2; let all = 0; for (let i = 0; i < end; i += 2) { const j = (i + 2) % l; all += Math.hypot(p[j] - p[i], p[j + 1] - p[i + 1]); } const mean = q.pace || all / (end / 2); for (let i = 0; i < end; i += 2) { const j = (i + 2) % l; seg(p[i], p[i + 1], p[j], p[j + 1], level * mean * s * ROOT, s); } top = Math.max(top, level * 2); },
-    dot_(/** @type {number} */ x, /** @type {number} */ y, level = 1, wide = 0) { const s = W(wide); seg(x, y, x, y, level * s * s * ROOT * ROOT, s); top = Math.max(top, level); },
-    cut(/** @type {ArrayLike<number>} */ p, /** @type {number} */ foot, left = 1) { const from = m; for (let i = 0; i < p.length && m + 2 < cuts.length / 2; i += 2) { cuts.set([p[i], p[i + 1], p[i], foot], 2 * m); m += 2; } ops.push({ from, n: m - from, left }); },
+    line(/** @type {ArrayLike<number>} */ p, level = 1, /** @type {any} */ q = {}) { const s = W(q.wide), l = p.length, end = q.shut ? l : l - 2; for (let i = 0; i < end; i += 2) { const j = (i + 2) % l, d = Math.hypot(p[j] - p[i], p[j + 1] - p[i + 1]); seg(p[i], p[i + 1], p[j], p[j + 1], level * Math.max(d, 0.01) * s * ROOT, s); } },
+    trace(/** @type {ArrayLike<number>} */ p, level = 1, /** @type {any} */ q = {}) { const s = W(q.wide), l = p.length, end = q.shut ? l : l - 2; let all = 0; for (let i = 0; i < end; i += 2) { const j = (i + 2) % l; all += Math.hypot(p[j] - p[i], p[j + 1] - p[i + 1]); } const mean = q.pace || all / (end / 2); for (let i = 0; i < end; i += 2) { const j = (i + 2) % l; seg(p[i], p[i + 1], p[j], p[j + 1], level * mean * s * ROOT, s); } },
+    dot_(/** @type {number} */ x, /** @type {number} */ y, level = 1, wide = 0) { const s = W(wide); seg(x, y, x, y, level * s * s * ROOT * ROOT, s); },
+    cut(/** @type {ArrayLike<number>} */ p, /** @type {number} */ foot, left = 1) { const from = m; cuts = roomy(cuts, 2 * m + 2 * p.length); for (let i = 0, j = 2 * m; i < p.length; i += 2, m += 2) { cuts[j++] = p[i]; cuts[j++] = p[i + 1]; cuts[j++] = p[i]; cuts[j++] = foot; } ops.push({ from, n: m - from, left }); },
     word(/** @type {string} */ text, /** @type {number} */ x, /** @type {number} */ y, level = 1, /** @type {any} */ q = {}) {
       if (raster) { const l = dots(text), d = dot, x0 = Math.round((x - (q.at === 'middle' ? l.wide / 2 : q.at === 'end' ? l.wide : 0) * d) / d) * d, y0 = Math.round(y / d) * d; for (const [c, r] of l) pen.dot_(x0 + (c + 0.5) * d, y0 + (r - 6.5) * d, level * 1.05, d * 0.52); return; }
-      const size = q.size || 10, t = root.S88Type.use('guide', () => root.S88Type.draw(text, { x, y, size, track: 0.22, anchor: q.at || 'start' })); for (const l of strokes(t.d)) pen.line(l, level, { wide: q.wide || 0.5 });
+      const s = W(q.wide || 0.5); for (const l of written(text, q.size || 10, q.at || 'start')) for (let i = 0; i + 3 < l.length; i += 2) seg(x + l[i], y + l[i + 1], x + l[i + 2], y + l[i + 3], level * Math.max(0.01, Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1])) * s * ROOT, s);
     },
   };
   /** @type {any} */ (pen).point = pen.dot_;
@@ -110,13 +117,13 @@ function tube(cv, kind, o) {
     const plate = (/** @type {number} */ w, /** @type {number} */ h) => { w = Math.max(4, Math.round(w)); h = Math.max(4, Math.round(h)); const t = texture(gl, [kind_[0], w, h, 0, kind_[1], kind_[2], null]), b = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return { t, b, w, h, off() { gl.deleteTexture(t); gl.deleteFramebuffer(b); } }; };
     const it = /** @type {any} */ ({ P: Object.fromEntries(['beam', 'cut', 'keep', 'blur', kind].map(k => [k, program(gl, k)])), half, plates: null, sized() { if (it.plates && !raster) { for (const q of Object.values(it.plates)) /** @type {any} */ (q).off(); it.plates = null; } } });
     it.make = () => { const k = raster ? 1 / dot : Math.min(2, cv.width / o.w), a = o.w * k, b = o.h * k; it.plates = { now: plate(a, b), one: plate(a, b), two: plate(a, b), n1: plate(o.w / 2.4, o.h / 2.4), n2: plate(o.w / 2.4, o.h / 2.4), f1: plate(o.w / 7, o.h / 7), f2: plate(o.w / 7, o.h / 7) }; };
-    it.va = gl.createVertexArray(); gl.bindVertexArray(it.va); it.vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, it.vb); gl.bufferData(gl.ARRAY_BUFFER, segs.byteLength, gl.DYNAMIC_DRAW);
+    it.va = gl.createVertexArray(); gl.bindVertexArray(it.va); it.vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, it.vb); 
     const A = it.P.beam.a('seg'), B = it.P.beam.a('e'); it.at = [A, B]; for (const q of [A, B]) { gl.enableVertexAttribArray(q); gl.vertexAttribDivisor(q, 1); }
-    it.ca = gl.createVertexArray(); gl.bindVertexArray(it.ca); it.cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, it.cb); gl.bufferData(gl.ARRAY_BUFFER, cuts.byteLength, gl.DYNAMIC_DRAW); const C = it.P.cut.a('at'); gl.enableVertexAttribArray(C); gl.vertexAttribPointer(C, 2, gl.FLOAT, false, 0, 0); it.none = gl.createVertexArray(); return it;
+    it.ca = gl.createVertexArray(); gl.bindVertexArray(it.ca); it.cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, it.cb); it.room = [0, 0]; const C = it.P.cut.a('at'); gl.enableVertexAttribArray(C); gl.vertexAttribPointer(C, 2, gl.FLOAT, false, 0, 0); it.none = gl.createVertexArray(); return it;
   }, (gl, it, pass, draw, secs, N) => {
-    if (!it.plates) it.make(); n = m = 0; ops = []; top = 0; draw(pen); const { P, plates: q } = it, box = [o.w, o.h];
+    if (!it.plates) it.make(); n = m = 0; ops = []; draw(pen); const { P, plates: q } = it, box = [o.w, o.h];
     gl.bindFramebuffer(gl.FRAMEBUFFER, q.now.b); gl.viewport(0, 0, q.now.w, q.now.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND);
-    gl.bindBuffer(gl.ARRAY_BUFFER, it.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, segs, 0, n * 6); gl.bindBuffer(gl.ARRAY_BUFFER, it.cb); if (m) gl.bufferSubData(gl.ARRAY_BUFFER, 0, cuts, 0, m * 2);
+    [[it.vb, segs, n * 6], [it.cb, cuts, m * 2]].forEach(([b, a, l], i) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); if (it.room[i] < a.byteLength) gl.bufferData(gl.ARRAY_BUFFER, it.room[i] = a.byteLength, gl.DYNAMIC_DRAW); if (l) gl.bufferSubData(gl.ARRAY_BUFFER, 0, a, 0, l); });
     for (const k of ops) {
       if (k.beam) { gl.useProgram(P.beam.p); gl.uniform2f(P.beam.u('box'), box[0], box[1]); gl.bindVertexArray(it.va); gl.bindBuffer(gl.ARRAY_BUFFER, it.vb); gl.vertexAttribPointer(it.at[0], 4, gl.FLOAT, false, 24, k.from * 24); gl.vertexAttribPointer(it.at[1], 2, gl.FLOAT, false, 24, k.from * 24 + 16); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, k.n); }
       else { gl.useProgram(P.cut.p); gl.uniform2f(P.cut.u('box'), box[0], box[1]); gl.uniform1f(P.cut.u('left'), 1 - k.left); gl.bindVertexArray(it.ca); gl.blendFunc(gl.ZERO, gl.SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, k.from, k.n); }
@@ -124,9 +131,12 @@ function tube(cv, kind, o) {
     gl.bindVertexArray(it.none); const k = N.still ? 0 : Math.exp(-secs / L.fades); pass(P.keep, q.two, { now: q.now, was: q.one, k }); [q.one, q.two] = [q.two, q.one];
     pass(P.blur, q.n1, { now: q.one, by: [1 / q.n1.w, 0] }); pass(P.blur, q.n2, { now: q.n1, by: [0, 1 / q.n1.h] }); pass(P.blur, q.f1, { now: q.n2, by: [1 / q.f1.w, 0] }); pass(P.blur, q.f2, { now: q.f1, by: [0, 1 / q.f1.h] }); pass(P.blur, q.f1, { now: q.f2, by: [2 / q.f1.w, 0] }); pass(P.blur, q.f2, { now: q.f1, by: [0, 2 / q.f1.h] });
     pass(P[kind], null, { now: q.one, near: q.n2, far: q.f2, box, res: [q.one.w, q.one.h], px: [cv.width, cv.height], tint: L.tint, hot: L.hot });
-    glow = Math.max(glow * k, top); const fading = glow > top + 0.02; if (!fading) glow = top; return fading;
-  });
+    return false;
+  }, 4.5 * L.fades);
 }
+const words = /** @type {Map<string, any>} */ (new Map());
+/** a word as the beam goes, at 0, 0: worked out once */
+const written = (/** @type {string} */ text, /** @type {number} */ size, /** @type {string} */ anchor) => { const key = anchor + size + text; let l = words.get(key); if (!l) { if (words.size > 300) words.clear(); words.set(key, l = strokes(root.S88Type.use('guide', () => root.S88Type.draw(text, { x: 0, y: 0, size, track: 0.22, anchor })).d)); } return l; };
 /** the lines of path data of M, L and C, as points: what the beam draws letters with @param {string} d */
 function strokes(d) {
   const out = /** @type {number[][]} */ ([]); let now = /** @type {number[]} */ ([]), x = 0, y = 0;
@@ -135,21 +145,23 @@ function strokes(d) {
 }
 /** cells: 'leds' or 'grid' @param {any} cv @param {string} kind @param {any} o */
 function cells(cv, kind, o) {
-  const { cols, rows } = o, S = o.segments || [], want = new Float32Array(cols * rows * 2), now = new Float32Array(want.length), bytes = new Uint8Array(want.length), sw = new Float32Array(512), sn = new Float32Array(512), sb = new Uint8Array(512), fades = o.fades || (kind === 'leds' ? 0.05 : 0.07), steps = o.steps || (kind === 'leds' ? 9 : 64), power = kind === 'leds' ? 1.6 : 1.15;
+  const { cols, rows } = o, S = o.segments || [], want = new Float32Array(cols * rows * 2), now = new Float32Array(want.length), bytes = new Uint8Array(want.length), sw = new Float32Array(512), sn = new Float32Array(512), sb = new Uint8Array(512), fades = o.fades || (kind === 'leds' ? 0.05 : 0.07), steps = o.steps || (kind === 'leds' ? 12 : 64), power = kind === 'leds' ? 1.35 : 1.15;
+  // (how bright each of its levels is, worked out once; and only as many shapes as there are)
+  const bright = Uint8Array.from({ length: steps + 1 }, (_, i) => Math.round((i / steps) ** power * 255)), shapes = 2 * (S.length + 1);
   return glass(cv, { most: 1.2e6, ...o }, gl => {
-    const it = /** @type {any} */ ({ P: program(gl, kind), t: texture(gl, [gl.RG8, cols, rows, 0, gl.RG, gl.UNSIGNED_BYTE, null], true, true), none: gl.createVertexArray(), sized() { it.masks = null; } }); if (kind === 'grid') it.level = texture(gl, [gl.RG8, 256, 1, 0, gl.RG, gl.UNSIGNED_BYTE, null], false); return it;
+    const it = /** @type {any} */ ({ P: program(gl, kind), t: texture(gl, [gl.RG8, cols, rows, 0, gl.RG, gl.UNSIGNED_BYTE, null], true, true), none: gl.createVertexArray(), sized() { if (it.masks) it.masks.forEach((/** @type {any} */ t) => gl.deleteTexture(t)); it.masks = null; } }); if (kind === 'grid') it.level = texture(gl, [gl.RG8, 256, 1, 0, gl.RG, gl.UNSIGNED_BYTE, null], false); return it;
   }, (gl, it, pass, put, secs, N) => {
     want.fill(0); sw.fill(0); put(want, sw); const k = N.still ? 0 : Math.exp(-secs / fades); let fading = false;
-    for (const [w, x, b] of /** @type {any[]} */ ([[want, now, bytes], [sw, sn, sb]])) for (let i = 0; i < w.length; ++i) { const v = Math.max(w[i], x[i] * k); x[i] = v < 0.004 ? 0 : v; if (x[i] > w[i] + 0.012) fading = true; b[i] = Math.round(clamp(Math.round(v * steps) / steps) ** power * 255); }
+    for (const [w, x, b, l] of /** @type {any[]} */ ([[want, now, bytes, want.length], [sw, sn, sb, shapes]])) for (let i = 0; i < l; ++i) { const v = Math.max(w[i], x[i] * k); if (v < 0.004) { x[i] = b[i] = 0; continue; } x[i] = v; if (v > w[i] + 0.012) fading = true; b[i] = bright[v >= 1 ? steps : v * steps + 0.5 | 0]; }
     gl.bindVertexArray(it.none); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, it.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, cols, rows, gl.RG, gl.UNSIGNED_BYTE, bytes); gl.generateMipmap(gl.TEXTURE_2D);
     const set = /** @type {any} */ ({ now: it.t, res: [cols, rows], px: [cv.width, cv.height], box: [o.w, o.h], segs: 0 });
     if (kind === 'grid') { set.tall = (o.tall || o.h) / o.h; if (!it.masks) it.masks = masks(gl, S, cv.width, cv.height, o); gl.bindTexture(gl.TEXTURE_2D, it.level); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 1, gl.RG, gl.UNSIGNED_BYTE, sb); Object.assign(set, { segs: S.length, mask: it.masks[0], which: it.masks[1], level: it.level }); }
     pass(it.P, null, set); return fading;
   });
 }
-/** the shapes that are there for good, S[i] path data in units, to be filled, or { d, pen } a line so wide: how much of each pixel is of one, and of which (1 on; 0 none) */
+/** the shapes that are there for good, S[i] path data in units, to be filled, or { d, pen } a line so wide: how much of each pixel is of one, and of which (1 on; 0 none). The second goes wider, for the light round one */
 function masks(/** @type {any} */ gl, /** @type {any[]} */ S, /** @type {number} */ w, /** @type {number} */ h, /** @type {any} */ o) {
-  return [0, 1].map(which => { const c = doc.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.scale(w / o.w, h / o.h); g.lineCap = g.lineJoin = 'round'; S.forEach((d, i) => { const pen = d.pen || 0, p = new root.Path2D(pen ? d.d : d); g.fillStyle = g.strokeStyle = which ? `rgb(${i + 1},0,0)` : '#fff'; if (!pen) g.fill(p); g.lineWidth = pen + (which ? 3 : 0); if (g.lineWidth) g.stroke(p); }); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); return texture(gl, [gl.R8, gl.RED, gl.UNSIGNED_BYTE, c], !which, !which && false); });
+  return [0, 1].map(which => { const c = doc.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.scale(w / o.w, h / o.h); g.lineCap = g.lineJoin = 'round'; for (const more of which ? [10, 3] : [0]) S.forEach((d, i) => { const pen = d.pen || 0, p = new root.Path2D(pen ? d.d : d); g.fillStyle = g.strokeStyle = which ? `rgb(${i + 1},0,0)` : '#fff'; if (!pen) g.fill(p); g.lineWidth = pen + more; if (g.lineWidth) g.stroke(p); }); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); const t = texture(gl, [gl.R8, gl.RED, gl.UNSIGNED_BYTE, c], !which, !which); if (!which) gl.generateMipmap(gl.TEXTURE_2D); return t; });
 }
 
 // ======================================================================= flat, where there is no WebGL2
@@ -159,7 +171,7 @@ function flat(/** @type {any} */ cv, /** @type {string} */ kind, /** @type {any}
   const pen = { w: o.w, h: o.h, dot, line: (/** @type {any} */ p, l = 1, /** @type {any} */ q) => draw(p, l, q), trace: (/** @type {any} */ p, l = 1, /** @type {any} */ q) => draw(p, l, q), dot_(/** @type {number} */ x, /** @type {number} */ y, l = 1, wide = 1) { g.fillStyle = rgb(L.tint, l); g.fillRect(x - wide, y - wide, 2 * wide, 2 * wide); }, point: (/** @type {number} */ x, /** @type {number} */ y, l = 1, w = 1) => pen.dot_(x, y, l, w),
     cut(/** @type {any} */ p, /** @type {number} */ foot) { g.fillStyle = '#05080a'; g.beginPath(); g.moveTo(p[0], foot); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.lineTo(p[p.length - 2], foot); g.fill(); },
     word(/** @type {string} */ t, /** @type {number} */ x, /** @type {number} */ y, l = 1, /** @type {any} */ q = {}) { const w = dots(t), d = L && kind === 'raster' ? dot : (q.size || 10) / 7, x0 = x - (q.at === 'middle' ? w.wide / 2 : q.at === 'end' ? w.wide : 0) * d; for (const [c, r] of w) pen.dot_(x0 + (c + 0.5) * d, y + (r - 6.5) * d, l, d / 2); } };
-  const N = { still: false, frames: 0, dirty: true, off() {}, show(/** @type {any} */ put) { const z = root.devicePixelRatio || 1; cv.width = Math.round(o.w * z); cv.height = Math.round(o.h * z); g.scale(z, z); g.fillStyle = '#05080a'; g.fillRect(0, 0, o.w, o.h); ++N.frames; N.dirty = false; if (!cellsOf) { put(pen); return false; } want.fill(0); sw.fill(0); put(want, sw); const a = o.w / o.cols, b = (o.tall || o.h) / o.rows, C = kind === 'leds' ? [[1, 0.2, 0.1], [0.4, 1, 0.2]] : [[0.3, 1, 0.85], [1, 0.5, 0.2]], of = (/** @type {any} */ v, /** @type {number} */ i) => { const m = Math.max(v[i], v[i + 1]); return rgb(C[v[i + 1] > v[i] ? 1 : 0], 0.1 + 0.9 * m); }; for (let i = 0; i < o.cols * o.rows; ++i) { g.fillStyle = of(want, 2 * i); g.fillRect((i % o.cols + 0.15) * a, (Math.floor(i / o.cols) + 0.15) * b, a * 0.7, b * 0.7); } (o.segments || []).forEach((/** @type {any} */ d, /** @type {number} */ i) => { g.fillStyle = g.strokeStyle = of(sw, 2 * (i + 1)); g.lineWidth = d.pen || 0; if (d.pen) g.stroke(new root.Path2D(d.d)); else g.fill(new root.Path2D(d)); }); return false; } };
+  const N = { still: false, frames: 0, dirty: true, tail: 0, off() {}, show(/** @type {any} */ put) { const z = root.devicePixelRatio || 1; cv.width = Math.round(o.w * z); cv.height = Math.round(o.h * z); g.scale(z, z); g.fillStyle = '#05080a'; g.fillRect(0, 0, o.w, o.h); ++N.frames; N.dirty = false; if (!cellsOf) { put(pen); return false; } want.fill(0); sw.fill(0); put(want, sw); const a = o.w / o.cols, b = (o.tall || o.h) / o.rows, C = kind === 'leds' ? [[1, 0.2, 0.1], [0.4, 1, 0.2]] : [[0.3, 1, 0.85], [1, 0.5, 0.2]], of = (/** @type {any} */ v, /** @type {number} */ i) => { const a = clamp(v[i]), b = clamp(v[i + 1]), m = Math.max(a, b); return rgb(C[0].map((c, j) => (m ? Math.min(1, (c * a + C[1][j] * b) / m) : c)), 0.1 + 0.9 * m); }; for (let i = 0; i < o.cols * o.rows; ++i) { g.fillStyle = of(want, 2 * i); g.fillRect((i % o.cols + 0.15) * a, (Math.floor(i / o.cols) + 0.15) * b, a * 0.7, b * 0.7); } (o.segments || []).forEach((/** @type {any} */ d, /** @type {number} */ i) => { g.fillStyle = g.strokeStyle = of(sw, 2 * (i + 1)); g.lineWidth = d.pen || 0; if (d.pen) g.stroke(new root.Path2D(d.d)); else g.fill(new root.Path2D(d)); }); return false; } };
   return N;
 }
 
@@ -172,13 +184,15 @@ function make(kind, cv, o) {
 /** a display on a panel, drawn when there is something to draw: { tick(key, moving, put, free), pause() }. KEY: what is shown, said in a word; it is drawn again
  *  when that has changed, while MOVING, and until what was lit has died away. PUT(pen or cells, …, secs) as in show(). FREE: a hand is moving it */
 function view(/** @type {any} */ cv, /** @type {string} */ kind, /** @type {any} */ o) {
-  const T = root.S88True, pace = T.pace(() => cv); let d = /** @type {any} */ (null), was = /** @type {any} */ (null), fading = true, timer = 0;
+  const T = root.S88True, pace = T.pace(() => cv); let d = /** @type {any} */ (null), was = /** @type {any} */ (null), fading = true, timer = 0, until = 0;
   // (its context is given back when it has not been looked at for a while: a browser has a few of them, and they are for everybody)
   const free = () => { if (!d) return; d.off(); d = null; const n = cv.cloneNode(); cv.replaceWith(n); cv = n; };
   return { get canvas() { return cv; }, get frames() { return d ? d.frames : 0; }, pause() { root.clearTimeout(timer); timer = root.setTimeout(free, 1500); },
     tick(/** @type {any} */ key, /** @type {boolean} */ moving, /** @type {any} */ put, hand = false) {
       if (timer) { root.clearTimeout(timer); timer = 0; } if (!cv.isConnected || d && key === was && !moving && !fading && !d.dirty) return 0; const secs = pace.due(root.performance.now(), hand || key !== was); if (!secs) return 0;
-      if (!d) { d = make(kind, cv, o); if (!d) return 0; cv.dataset.dpKind = kind; } d.still = T.still(); was = key; fading = d.show((/** @type {any[]} */ ...a) => put(...a, secs), secs); cv.dataset.dpFrames = String(d.frames); return secs; } };
+      if (!d) { d = make(kind, cv, o); if (!d) return 0; cv.dataset.dpKind = kind; } const now = root.performance.now(); d.still = T.still(); if (moving || key !== was || d.dirty) until = now + (d.still ? 0 : d.tail * 1000); was = key;
+      // (what moved is drawn once more when it has stopped, as it is then, and until the glow of where it was has gone)
+      fading = d.show((/** @type {any[]} */ ...a) => put(...a, secs), secs) || moving || now < until; cv.dataset.dpFrames = String(d.frames); return secs; } };
 }
 
 // ======================================================================= lamps with a thread
@@ -207,11 +221,15 @@ const screen = (/** @type {number[]} */ [x, y, w, h], more = '', cls = '') => `<
 /** the room, seen in the glass */
 const shine = (/** @type {number[]} */ [x, y, w, h], cls = '') => `<i class="dp-shine${cls ? ' ' + cls : ''}" aria-hidden="true" style="left:${f(x)}px;top:${f(y)}px;width:${f(w)}px;height:${f(h)}px"></i>`;
 const WAYS = /** @type {Record<string, string>} */ ({ v: 'M0,-6.2V6.2M-3.2,-3.1L0,-6.3L3.2,-3.1M-3.2,3.1L0,6.3L3.2,3.1', h: 'M-6.2,0H6.2M-3.1,-3.2L-6.3,0L-3.1,3.2M3.1,-3.2L6.3,0L3.1,3.2', x: 'M0,-6.2V6.2M-6.2,0H6.2M-2.2,-4.2L0,-6.4L2.2,-4.2M-2.2,4.2L0,6.4L2.2,4.2M-4.2,-2.2L-6.4,0L-4.2,2.2M4.2,-2.2L6.4,0L4.2,2.2' });
-const ring = (/** @type {string} */ way, r = 12, cls = 'sc-bead') => `<circle class="dp-halo" r="${f(r * 1.9)}"/><circle class="dp-halo" r="${f(r * 1.45)}"/><circle class="${cls} dp-ring" r="${r}"/><circle class="dp-core" r="${r}"/>${WAYS[way] ? `<path class="dp-way" d="${WAYS[way]}"/>` : way ? `<g class="dp-say">${root.S88Classics.kit.word(way, 0, 4.1, { size: 9.3, track: 0.04, pen: 1.5 })}</g>` : ''}`;
+const inside = (/** @type {string} */ way) => (WAYS[way] ? `<path class="dp-way" d="${WAYS[way]}"/>` : way ? `<g class="dp-say">${root.S88Classics.kit.word(way, 0, 4.1, { size: 9.3, track: 0.04, pen: 1.5 })}</g>` : '');
+const ring = (/** @type {string} */ way, r = 10, cls = 'sc-bead') => `<circle class="dp-halo" r="${f(r * 1.95)}"/><circle class="dp-halo" r="${f(r * 1.45)}"/><circle class="${cls} dp-ring" r="${r}"/>${inside(way)}`;
+/** a tab W by H, with a word on it or the way it goes */
+const tab = (/** @type {string} */ way, w = 30, h = 20, cls = 'sc-bead') => { const box = (/** @type {number} */ m) => `x="${f(-w / 2 - m)}" y="${f(-h / 2 - m)}" width="${f(w + 2 * m)}" height="${f(h + 2 * m)}" rx="${f(h / 2 + m)}"`; return `<rect class="dp-halo" ${box(8)}/><rect class="dp-halo" ${box(4)}/><rect class="${cls} dp-ring" ${box(0)}/>${inside(way)}`; };
 let blue = '';
-function hand(/** @type {any} */ g, /** @type {number} */ x, /** @type {number} */ y, way = 'both', held = false) {
-  blue = blue || root.getComputedStyle(doc.documentElement).getPropertyValue('--blue').trim() || '#1d5bff'; const r = held ? 13 : 11.5, w = { up: 'v', across: 'h', both: 'x' }[way] || 'x'; g.save(); g.translate(x, y); g.fillStyle = blue; for (const [k, a] of [[1.9, 0.14], [1.45, 0.22]]) { g.globalAlpha = a; g.beginPath(); g.arc(0, 0, r * k, 0, 7); g.fill(); } g.globalAlpha = 0.62; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
-  g.globalAlpha = 1; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = blue; g.lineWidth = 3.6; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.strokeStyle = '#dce8ff'; g.lineWidth = held ? 2.2 : 1.4; g.stroke(); g.lineWidth = 1.9; g.stroke(new root.Path2D(WAYS[w])); g.restore();
+function hand(/** @type {any} */ g, /** @type {number} */ x, /** @type {number} */ y, way = 'both', lit = false) {
+  blue = blue || root.getComputedStyle(doc.documentElement).getPropertyValue('--blue').trim() || '#1d5bff'; const r = 10, w = { up: 'v', across: 'h', both: 'x' }[way] || 'x', round = (/** @type {number} */ k) => { g.beginPath(); g.arc(0, 0, r * k, 0, 7); }; g.save(); g.translate(x, y); g.fillStyle = g.strokeStyle = blue; g.lineCap = g.lineJoin = 'round';
+  if (lit) { for (const [k, a] of [[1.95, 0.16], [1.45, 0.26], [1, 1]]) { g.globalAlpha = a; round(k); g.fill(); } g.strokeStyle = '#fff'; }
+  g.lineWidth = lit ? 2 : 1.8; round(1); g.stroke(); g.lineWidth = lit ? 1.9 : 1.6; g.stroke(new root.Path2D(WAYS[w])); g.restore();
 }
-root.S88Display = { make, view, bulbs, house, screen, shine, dots, ring, hand, strokes, FRAME, WAYS };
+root.S88Display = { make, view, bulbs, house, screen, shine, dots, ring, tab, hand, strokes, FRAME, WAYS };
 })(typeof window !== 'undefined' ? window : globalThis);
