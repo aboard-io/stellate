@@ -100,6 +100,7 @@ Need rackNeed(const graph::Program& p, double sr) {
     return n;
 }
 
+Need tabletop::bodiesNeed() { return { Bodies::needs(false), Bodies::needs(true) }; }
 Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     Need n(sizeof(InsertProc) + 2 * KB, sizeof(InsertProc));
     const int t = s.type;
@@ -119,7 +120,7 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     case INS_CONVOLVER: n += convolverNeed(s, sr); break;
     case INS_USER:
         if (s.drone) n += kb(9400, 1240, sr);        // (both its sides, its echo and its hall)
-        else if (s.tabletop) { n += kb(4096, 720, sr); if (tabletop::goes(*s.tabletop)) n += Need(tabletop::Bodies::needs(false), tabletop::Bodies::needs(true)); } // (its things, each made once, and what goes about among them)
+        else if (s.tabletop) { n += kb(4096, 720, sr); if (tabletop::goes(*s.tabletop)) n += tabletop::bodiesNeed(); } // (its things, each made once, and what goes about among them)
         else if (s.fourth) n += kb(140, 96, sr);
         else if (s.net) {
             if (const graph::Checked c = graph::check(*s.net); c.ok) {

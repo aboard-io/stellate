@@ -174,8 +174,36 @@ int main() {
         }
         std::printf("crates in one heap: %d went in, %d did not fit, the most memory %zu kB\n", in, no, t.b.room() >> 10);
         CHECK(t.b.room() < (4u << 20), "it ran out of memory"); CHECK(in > 60 && no > 0, "%d in, %d not", in, no);
+        // (and what lies there goes on falling, however high its memory has been)
+        for (int i = 0; i < MOST_BODIES; ++i) t.b.take(i);
+        t.run(0.01);
+        const int last = t.b.ball(t.w, 2, 30, Of::GLASS, { 0, 0, 100 }); t.run(3); CHECK(last >= 0 && t.b.of(last).is.at.z < 3, "after that a ball hangs in the air: %d at %.0f", last, double(t.b.of(last).is.at.z));
         const float none = std::nanf("");
         CHECK(t.b.put(t.w, BRICK, { { none, 0, 9 }, {} }) == -1 && t.b.ball(t.w, none, 5, Of::GLASS, { 0, 0, 9 }) == -1 && !t.b.of(-1).on && !t.b.of(4000).on, "a number that is none, or a body that is none, is taken");
+    }
+    // ---- an engine that comes to be when much of the round has gone, and one that has been empty: they do not go through what has gone by
+    {
+        Table t; t.w.now = 3000l * 600; const int was = t.b.ticks; const int n = t.b.ball(t.w, 2, 30, Of::GLASS, { 0, 0, 50 }); t.run(0.1); // (ten minutes)
+        CHECK(t.b.ticks - was < 60, "%d steps in a tenth of a second", t.b.ticks - was); CHECK(t.b.of(n).is.at.z > 40, "it has fallen to %.1f", double(t.b.of(n).is.at.z));
+    }
+    // ---- no room for its pieces: the thing stays whole. And one blow has only so much in it, whatever is there to break: a wall it rubs along gives it no push upwards either
+    {
+        static const Part ROW_[] = { { { Solid::BOX, -20, 0, 30, 39, 10, 2 }, Of::SPRUCE }, { { Solid::BOX, 20, 0, 30, 39, 10, 2 }, Of::SPRUCE } };
+        static const Bolt NAILS[] = { { { -39, 0, 30 }, 1e7f, 1e6f }, { { 39, 0, 30 }, 1e7f, 1e6f } }; static const Form ROW { "row", ROW_, 2, 0, NAILS, 2 };
+        for (const bool full : { false, true }) {
+            Table t; t.kind.form = &ROW; t.kind.forms = 1; const int row = t.b.put(t.w, ROW, {}, Held::STILL);
+            if (full) for (int i = 0; i < MOST_BODIES; ++i) t.b.ball(t.w, 0.5f, 2, Of::GLASS, { 150 + float(i % 10) * 3, float(i / 10) * 3, 0.5f });
+            else CHECK(t.b.put(t.w, BRICK, { { 0, 0, 90 }, {} }, Held::FREE) >= 0, "no brick");
+            const float weighs = t.b.of(row).grams;
+            if (full) t.b.cracks(t.w, row, { 0, 0, 31 }, { 0, 0, -1 }, 3e6f, 0.003f, 2e9f, 1); else { t.b.push(row + 1, { 0, 0, -600.f * t.b.of(row + 1).grams }, { 0, 0, 90 }); t.run(1); }
+            float all = (t.b.of(row).parts & 3) == 3 ? weighs : 0; int off = 0; for (int i = 0; i < MOST_BODIES; ++i) if (t.b.there(i) && t.b.of(i).piece) { all += t.b.of(i).grams; ++off; }
+            CHECK(full ? off == 0 && (t.b.of(row).parts & 3) == 3 : off > 0, "%s room: %d pieces, parts %u", full ? "without" : "with", off, t.b.of(row).parts & 3); CHECK(std::fabs(all / weighs - 1) < 0.01f, "it weighed %.1f, and now %.1f", double(weighs), double(all));
+        }
+        static const Part WALL_[] = { { { Solid::BOX, 50, 0, 0, 4, 200, 300 }, Of::OAK } }; static const Form WALL { "wall", WALL_, 1 };
+        float goes[2]; for (const bool wall : { false, true }) { // (it is at the top of its way there, so that nothing slides)
+            Table t; if (wall) t.b.put(t.w, WALL, {}, Held::STILL); const int n = t.b.ball(t.w, 2, 30, Of::GLASS, { 0, 0, 200 }, { 480, 0, 94.7f }); t.run(0.15); goes[wall] = t.b.of(n).v.z; CHECK((t.b.of(n).v.x < 0) == wall, "it does not come back");
+        }
+        CHECK(std::fabs(goes[1] - goes[0]) < 0.1f, "off a wall it goes up at %.2f, and past it at %.2f", double(goes[1]), double(goes[0]));
     }
     if (wrong) return 1;
     std::printf("%08x\n", end);

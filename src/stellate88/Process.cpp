@@ -2703,7 +2703,8 @@ void Engine::tapeEnvelope(float* out, int cols) const { // peaks of the tape, ol
 uint32_t Engine::tabletopThrow(int track, int insert, int what, tabletop::Pose at, tabletop::Vec v, tabletop::Vec spin, int one) {
     InsertProc* p = insertOf(track, insert);
     tabletop::Unit* u = p ? p->tabletopHand() : nullptr;
-    return u ? u->toss(what, at, v, spin, one) : 0;
+    if (!u || (!u->moves() && !tabletop::bodiesNeed().fits())) return 0; // (the first that is thrown on a table brings the bodies' engine with it, if there is room for that)
+    return u->toss(what, at, v, spin, one);
 }
 tabletop::Unit::Lain Engine::tabletopLies(int track, int insert, uint32_t toss) {
     if (InsertProc* p = insertOf(track, insert)) if (const tabletop::Unit* u = p->tabletopUnit()) return u->lain(toss);

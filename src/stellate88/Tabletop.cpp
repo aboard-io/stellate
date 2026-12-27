@@ -256,7 +256,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
 }
 
 // ------------------------------------------------------------------------------------------------ the table, running
-constexpr int PACE = 12;       // how many times as fast as the song the table goes to where the song has jumped, played live: it does so much and no more in one block
+constexpr int PACE = 12, PACES = 60; // how many times as fast as the song the table goes to where the song has jumped, played live, with much on it and with little: it does so much and no more in one block
 constexpr int KEPT = 16;       // places a round is kept at
 constexpr double ROUNDS = 16 * 64; // sixteenths: the longest round there is, and as much as is asked for at once (hits)
 constexpr size_t BODY = 2304;  // the most a thing's body may be, in bytes
@@ -931,6 +931,10 @@ struct Unit::State {
     }
     bool asleep() const { return idle >= int(sr * 0.1); }
 
+    int pace() const {
+        int goes_ = 0; for (int i = 0; i < MOST_BODIES; ++i) if (bodies.there(i)) if (const Moving& m = bodies.of(i); m.held == Held::FREE && m.awake) ++goes_;
+        return std::clamp(480 / (2 + w.things + 3 * goes_), PACE, PACES);
+    }
     void run(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c) {
         if (bodies.adopt()) { bodies.bare(w); for (Place& p : kept) p.serial = 0; } // (from here on something can go about)
         const bool other = s.serial != serial;
@@ -944,7 +948,7 @@ struct Unit::State {
         w.reel = s.tape >= 0 ? c.reel : nullptr;
         w.reelAt = 0;
         if (moved) idle = 0;
-        const long most = c.live ? long(PACE) * std::max(1, n / STEP) : LONG_MAX;
+        const long most = c.live ? long(pace()) * std::max(1, n / STEP) : LONG_MAX;
         if (!clk.running && coming) { coming = false; if (freed) releases(); left = 0; }
         if (clk.running && (!ran || again || std::fabs(clk.pos16 - expect) > 0.01 || (coming && clk.pos16 >= double(round + 1) * all - 1e-9))) { w.running = true; again = false; keys(s, c); jump(s, clk.pos16, clk.inc16, hands, most); idle = 0; }
         else if (coming) { keys(s, c); comes(s, clk.pos16, clk.inc16, hands, most); }

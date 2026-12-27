@@ -288,7 +288,7 @@ public:
             const auto held = [](float z) { const float a = std::fabs(z); return a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z); };
             out.l[0][i] = held((l + f) * gain); out.r[0][i] = held((r + f) * gain);
         }
-        frame.settle(); air.settle(); if (hums) { wood.still(); if (wood.energy() < 1e-11) { hums = false; wood.rest(); } } for (Rung& q : brass) q.settle();
+        if (w.ends(n)) { frame.settle(); air.settle(); if (hums) { wood.still(); if (wood.energy() < 1e-11) { hums = false; wood.rest(); } } for (Rung& q : brass) q.settle(); }
     }
     bool quiet() const override { return bars.still() && frame.quiet() && air.quiet() && !hums && brass[0].quiet() && brass[1].quiet(); }
     int tell(float* to) const override { for (int i = 0; i < HANDS; ++i) { to[i] = b.at[i]; to[HANDS + i] = b.hits[i]; } to[8] = b.how; to[9] = 0; for (float t : b.fall) to[9] += t > 0; return 10; }

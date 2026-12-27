@@ -243,6 +243,7 @@ public:
         return float(x >> 8) * (1.f / 16777216.f);
     }
     // what dies away comes to an end: not to numbers so small that they never do, and cost ten times as much on the way
+    bool ends(int n) const { return into + n >= span; }      // in play(): does this run of samples end where the step does. What is let go or rounded off, is so there and nowhere else: a run ends where a block does, too
     static void settle(float& x) { if (std::fabs(x) < 1e-7f) x = 0; }
     // -1..1, going smoothly from one of its places to the next
     float drift(uint32_t what, double t) const {
@@ -310,7 +311,7 @@ public:
                 e.far += std::clamp((far - e.far) * 0.002f, -0.05f, 0.05f);
                 e.gain += (gain - e.gain) * 0.002f;
                 e.clear += (clear - e.clear) * 0.002f;
-                const float v = a.sample(next, e.far - float(x));
+                const float v = a.sample(next + uint32_t(x), e.far); // (to the last digit the same, wherever this run of samples begins)
                 e.low += corner * (v - e.low);
                 out[x] += e.gain * (e.low + e.clear * (v - e.low));
             }

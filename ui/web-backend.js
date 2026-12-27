@@ -964,7 +964,7 @@ function sungWork(/** @type {any} */ job, /** @type {AudioWorkletNode | null} */
 // that is no recorded samples, audio clips or cubes, which only the worklet's engine has)
 const ownOnly = () => { const f = window.S88Web && window.S88Web.budgetRaw, r = f ? f() : null; return !!(r && Array.isArray(r.items)) && !r.items.some(it => /^(userSamples|longSamples|audio|cubes)$/.test(it.kind)); };
 const offThread = (/** @type {string} */ cmd, /** @type {any[]} */ args) => { // (args: the call's, as EngineCall's)
-  if (cmd === 'scala' || cmd === 'fourthHits') return true;
+  if (cmd === 'scala' || cmd === 'fourthHits' || cmd === 'tabletopHits') return true;
   if (cmd !== 'smartMix') return false;
   const o = args[0] && typeof args[0] === 'object' ? args[0] : {};
   if (o.song != null) return true;
@@ -994,6 +994,7 @@ async function call(cmd, ...args) {
       w.postMessage({ type: 'call', id, cmd, args });
     }));
     if (r && !r.error) return r;
+    if (cmd === 'tabletopHits') throw new Error(r?.error || 'no answer'); // (a whole table played through: never on the thread that sounds)
   }
   if (cmd === 'play' || cmd === 'stop') { // (a Play waits a moment for sounds not made before to be struck: a hand's notes never do)
     const mine = ++plays;

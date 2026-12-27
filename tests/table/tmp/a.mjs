@@ -1,4 +1,0 @@
-import { start, change, table, usual, T, peak, rms, db } from '../harness.mjs';
-for (const [y,turn] of [[56,0],[56,90],[7,180]]) { const e = await start(table([['ball', 0, 0, { BAT: 100, PUSH: 70 }],['fan', -45, 0, { SPEED: 100, WEIGHT: 0 }],['harp', 210, y, {}, turn]])); let o=[]; for (let i=0;i<9;++i){e.render(1); const l=e.status().tabletop.loose[0]; o.push(l? l.slice(1,4).map(v=>v.toFixed(1)).join('/'):'-');} console.log(y,turn,o.join('  ')); }
-const jump = b => { let d = 0, at=0; for (const x of [b.L, b.R]) for (let i = 2; i < x.length; ++i) {const v=Math.abs(x[i] - 2 * x[i - 1] + x[i - 2]); if(v>d){d=v;at=i}} return [d.toFixed(3),at]; };
-{ const e = await start(usual('ball'), {note:null}); console.log('calm', jump(e.render(1))); for (const id of ['BAT','PUSH']) for (const v of [100,0]) { change(e, usual('ball',{[id]:v})); const r=e.render(.25); console.log(id,v,jump(r), db(peak(r)).toFixed(1), JSON.stringify(e.status().tabletop.things[1].slice(3,10))); } }

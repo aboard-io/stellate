@@ -150,7 +150,62 @@ int main(int argc, char** argv) {
         int off = 0; for (size_t i = 0; i < x.size(); ++i) off += x[i] != y[i];
         std::printf("a jump in blocks and all at once: %d numbers of the bodies differ\n", off); CHECK(!off, "it comes to another place");
     }
-    if (mode == "threads") { // ---- somebody looks while it plays
+    // ---- what the song itself throws, and from where one listens (docs/PHYSICS.md, "The same from anywhere")
+    const auto where = [](Host& q) { static Report r; q.u.report(r); return std::vector<float>(&r.body[0][0], &r.body[0][0] + 15 * MOST_BODIES); };
+    const auto flown = [&](Host& q) { int n = 0; const auto x = where(q); for (int i = 0; i < MOST_BODIES; ++i) n += x[size_t(i) * 15] >= 0 && x[size_t(i) * 15 + 1] == -1; return n; };
+    const auto apart = [&](Host& a, Host& b) { const auto x = where(a), y = where(b); int off = 0; for (size_t i = 0; i < x.size(); ++i) off += x[i] != y[i]; return off; };
+    const auto harp = [](const std::string& more) { return read(R"({"bars":)" + more + R"(,"things":[{"kind":"harp","slot":0},{"kind":"out","slot":1,"x":80}]})"); };
+    if (mode != "threads") { // ---- a song that throws late in a long round, begun in front of that: nothing has gone about until then, and nobody reckons what did not happen
+        const auto one = harp(R"(64,"flings":[[1000,1,0,120,60,0,-200,0,0,0,0]])");
+        Host a, b; b.live = false; a.play(*one, 0.05); for (Host* q : { &a, &b }) { q->pos = 999.9; q->worst = 0; q->play(*one, 2.8); }
+        std::printf("a ball thrown at the end of 64 bars, begun a moment before: the longest block takes %.1f ms\n", a.worst * 1000);
+        CHECK(a.worst < 0.03, "%.0f ms", a.worst * 1000); CHECK(flown(a) == 1 && flown(b) == 1, "%d and %d fly", flown(a), flown(b)); CHECK(!apart(a, b), "%d numbers of it differ", apart(a, b));
+        Host c, d; c.live = d.live = false; c.pos = 999.9; c.play(*one, 1.2); d.pos = 996; d.play(*one, 1.2 + 3.9 / 8); const auto x = where(c), y = where(d); double far = 0; for (int k = 3; k < 6; ++k) for (int i = 0; i < MOST_BODIES; ++i) far = std::max(far, double(std::fabs(x[size_t(i * 15 + k)] - y[size_t(i * 15 + k)])));
+        CHECK(far < 0.7, "begun earlier it is %.2f cm elsewhere", far);
+    }
+    if (mode != "threads") { // ---- each once, wherever it lies between two steps, and at the very start of a round that is no whole number of samples long
+        for (const double at : { 0., 0.144, 0.001, 3.9999, 17.3 }) for (const int block : { 128, 64, 1 }) {
+            const auto one = harp("4,\"flings\":[[" + std::to_string(at) + ",1,0,120,60,0,-200,0,0,0,0]]");
+            Host p; p.live = false; p.play(*one, at / 8 + 0.1, block); CHECK(flown(p) == 1, "at %.4f in blocks of %d there are %d", at, block, flown(p));
+        }
+        const auto odd = harp(R"(4,"flings":[[0,1,0,120,60,0,-200,0,0,0,0]])");
+        Host p; p.live = false; p.sr = 44100 * 1.0007; for (int r = 0; r < 4; ++r) { p.play(*odd, (64 * (r + 1) + 1 - p.pos) / 8); CHECK(flown(p) == 1, "round %d has %d", r, flown(p)); }
+    }
+    if (mode != "threads") { // ---- one that is put in or taken out while it plays: it is as if it had always been so
+        const auto none = harp("4"), one = harp(R"(4,"flings":[[4,0,0,120,60,0,-500,0,0,0,0]])"), two = harp(R"(4,"flings":[[4,0,0,120,60,0,-500,0,0,0,0],[30,1,0,120,60,0,-200,0,0,0,0]])");
+        const auto plays = [&](std::initializer_list<const Spec*> l) { auto p = std::make_unique<Host>(); p->live = false; for (const Spec* q : l) p->play(*q, 1.6); return p; };
+        CHECK(flown(*plays({ none.get(), one.get() })) == 1, "put in, it is not there"); CHECK(!apart(*plays({ none.get(), one.get() }), *plays({ one.get(), one.get() })), "put in, it is elsewhere");
+        CHECK(flown(*plays({ one.get(), none.get() })) == 0, "taken out, it is still there");
+        CHECK(!apart(*plays({ one.get(), two.get() }), *plays({ two.get(), two.get() })), "one that is still to come changes what was");
+        CHECK(flown(*plays({ one.get(), one.get(), two.get() })) == 2, "one that is still to come does not come");
+    }
+    if (mode != "threads") { // ---- the sound: in blocks of any size, and from the middle, once what sounded before has died
+        const auto one = read(R"({"bars":8,"mics":[[-20,60,45],[20,60,45]],"walk":[[[0,-20,60,45],[40,-200,200,45],[100,-20,60,45]],[]],"things":[{"kind":"harp","slot":0},{"kind":"snare","slot":2,"x":-60},{"kind":"out","slot":1,"x":80}],
+            "flings":[[4.3,0,0,120,60,0,-900,0,0,0,0],[37.77,1,-60,100,60,0,-300,-100,0,0,0],[80.123,0,0,120,60,0,-900,0,0,0,0]]})");
+        std::vector<float> all;
+        for (const int block : { 128, 64, 1000, 1 }) {
+            Host p; p.keep = true; p.live = false; p.play(*one, block == 1 ? 1.5 : 12.5, block); CHECK(p.fine && p.peak > 0.01f, "it is silent");
+            if (all.empty()) { all = p.heard; continue; }
+            float most = 0; for (size_t i = 0; i < std::min(all.size(), p.heard.size()); ++i) most = std::max(most, std::fabs(all[i] - p.heard[i])); CHECK(most == 0, "blocks of %d are %.2g apart", block, double(most));
+        }
+        for (const double from : { 48., 64. }) for (const bool live : { false, true }) {
+            Host p; p.keep = true; p.live = live; if (live) p.play(*one, 0.05); p.heard.clear(); p.pos = from; p.play(*one, 12.5 - from / 8);
+            const size_t skip = size_t(from / 8 * 48000), late = size_t(9.9 * 48000); float most = 0, loud = 0;
+            for (size_t i = late; i < skip + p.heard.size() && i < all.size(); ++i) { most = std::max(most, std::fabs(all[i] - p.heard[i - skip])); loud = std::max(loud, std::fabs(all[i])); }
+            std::printf("begun at bar %.0f%s: the brick at bar 6 is %.0f dB under itself another one\n", from / 16 + 1, live ? ", while it plays" : "", 20 * std::log10(double(most / loud) + 1e-9)); CHECK(most < 0.002f * loud, "%.2g of %.2g", double(most), double(loud));
+        }
+    }
+    if (mode != "threads") { // ---- a song from a stranger: numbers that are far too large, more pieces than there can be, lists without an end
+        std::string points; for (int i = 0; i < 60000; ++i) points += (i ? "," : "") + std::to_string(i % 7) + "," + std::to_string(i % 100);
+        std::string many; for (int i = 0; i < 300; ++i) many += std::string(i ? "," : "") + "[2,7,0,0,0,0,0,0,0,0,1]";
+        const auto bad = read(R"({"bars":4,"mics":[[1e300,-1e300,1e30],[0,0,-1e9]],"walk":[[[1e300,1,1,1],[-1e300,1e200,1,1]],[[0,1e30,1e30,1e30],[1e-9,0,0,0]]],"pour":[1e30,-1e30],"flings":[[1e300,0,1e300,0,0,1e300,0,0,0,0,0],[0,-7,0,0,1e30,0,0,-1e30,1e30,0,0]],)"
+            R"("gestures":[[0,"LID",[)" + points + "]],[0,\"LID\",[" + points + "]],[0,\"LID\",[" + points + R"(]]],"things":[{"kind":"piano","slot":0,"turn":1e30,"worn":[[1,1e30,1e30],[3,-1e30,-1e30]],"broken":[)" + many + R"(]},{"kind":"harp","slot":1,"x":1e30}]})");
+        Host p; p.play(*bad, 1); p.pos = 40; p.play(*bad, 0.5); CHECK(p.fine, "not a number");
+        Host q; q.play(*read(R"({"things":[{"kind":"piano","slot":0,"broken":[)" + many + "]}]}"), 0.2); CHECK(q.u.broken(0).empty(), "of a thing with too many pieces some are there: %zu", q.u.broken(0).size());
+    }
+    if (mode == "threads") { // ---- somebody looks while it plays, throws, and puts more things there
+        const auto more = read([] { std::string q = room(); q.insert(q.size() - 2, "," + thing("harp", 9, 120, 160, 0) + "," + thing("gong", 10, -260, 60, 0)); return q; }());
+        { Host q; q.u.provision(*s, 48000); std::thread put([&] { for (int i = 0; i < 6; ++i) { q.u.provision(i % 2 ? *s : *more, 48000); for (int k = 0; k < 3; ++k) { const uint32_t n = q.u.toss(k, { { float(k * 40), 200, 60 }, {} }, { 0, -200, 0 }, {}, k - 1); q.u.lain(n); std::this_thread::sleep_for(std::chrono::milliseconds(3)); } } }); for (int i = 0; i < 4; ++i) { q.play(*s, 0.3); q.play(*more, 0.3); } put.join(); }
         Host p; p.u.provision(*s, 48000); std::atomic<bool> done { false };
         std::thread look([&] { while (!done) { for (int i = 0; i < 8; ++i) { p.u.broken(i); p.u.worn(i); } p.u.lain(1); p.u.toss(1, { { 0, 150, 100 }, {} }, {}, {}, -1); std::this_thread::sleep_for(std::chrono::microseconds(300)); } });
         p.play(*s, 4); done = true; look.join(); std::printf("looked at while it plays\n");

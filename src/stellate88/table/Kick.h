@@ -244,7 +244,7 @@ public:
             const float z = sum * gain, a = std::fabs(z);
             out.l[0][i] = out.r[0][i] = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
         }
-        shell.settle();
+        if (w.ends(n)) shell.settle();
     }
     bool quiet() const override { for (const Due& d : due) if (d.at >= 0) return false; return !rings && !answers && shell.quiet() && coins.quiet() && wet.quiet(); }
     // how often its own beater struck, how far the skin swings, how hard and where the last blow fell; how far the beater is in; how high the coins are; how wide the hole is that was beaten in

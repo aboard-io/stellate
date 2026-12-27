@@ -289,7 +289,9 @@ void Engine::leaveOut(Song& S) {
         if (s.type <= INS_OFF || s.type >= INS_COUNT) return;
         const InsertProc* i = p.newest();
         if (p.kind() == kind && i != nullptr && i->madeFor(s, S)) return;
-        asks.push_back({ insertNeed(s, S, sr), &s, false, { "effect", INSERT_NAMES[s.type], where } });
+        // (a table that is there already, and on which something goes about from now on, wants that and no more)
+        const bool more = p.kind() == kind && i != nullptr && s.type == INS_USER && s.tabletop && i->tabletopUnit() != nullptr;
+        asks.push_back({ more ? tabletop::bodiesNeed() : insertNeed(s, S, sr), &s, false, { "effect", INSERT_NAMES[s.type], where } });
     };
     eachInsert(S, [&](InsertRow& r, int whose) {
         if (whose >= 0) return;

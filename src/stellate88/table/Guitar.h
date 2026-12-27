@@ -241,7 +241,7 @@ public:
         const std::array<float, STEP> air = w.heard(w.me().place({ 0, 4.6f, 35 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
         float reply[STEP] = {}; near.run(air.data(), reply, n);
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }
-        wood.settle();
+        if (w.ends(n)) wood.settle();
     }
     bool quiet() const override { for (const Voice& v : voice) if (v.on) return false; return wood.quiet() && near.quiet() && splits.quiet(); }
     int tell(float* to) const override {
