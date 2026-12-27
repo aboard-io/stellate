@@ -161,7 +161,7 @@ module.exports = H => {
     const { id, args = {}, at } = step;
     if (id === 'UNDO' || id === 'REDO') { for (let k = 0; k < (args.n || 1); ++k) Doc[id === 'UNDO' ? 'undo' : 'redo'](); H.frames(1); heard(id); check(id, null); return true; }
     if (at) C.front(at);
-    const before = M.song, was = text(before), n0 = Doc.history.length, top = Doc.history[n0 - 1], ops0 = top?.ops.length, can = C.when(id, args), l0 = o.loose || loose(before), said = Host.said.length;
+    const before = M.song, was = text(before), n0 = Doc.history.length, top = Doc.history[n0 - 1], ops0 = top?.ops.at(-1), can = C.when(id, args), l0 = o.loose || loose(before), said = Host.said.length;
     let got;
     try { got = C.exec(id, O.clone(args), { confirmed: true, ...(step.also ? { merge: 'walk' } : {}) });
       if (got && typeof got.then === 'function') { let done = false; got.then((/** @type {any} */ x) => { got = x; done = true; }, (/** @type {any} */ e) => { H.errors.push('REJECTED ' + (e && e.stack || e)); done = true; }); await H.until(() => done, 3000, 6000); }
@@ -182,7 +182,7 @@ module.exports = H => {
       for (let k = 0; k < n; ++k) Doc.redo();
       if (!same(M.song, after)) throw new Fault(id + ' is not done again', where(after, M.song));
       heard(id + ' undone');
-    } else if (n0 < 200 && (Doc.history[n0 - 1] !== top || Doc.history[n0 - 1]?.ops.length === ops0) && O.diff(before, after).some((/** @type {any} */ op) => !(op.path[0] === 'curScene' || op.path[2] === 'cur'))) throw new Fault(id + ' leaves no undo step', where(before, after));
+    } else if (n0 < 200 && (Doc.history[n0 - 1] !== top || Doc.history[n0 - 1]?.ops.at(-1) === ops0) && O.diff(before, after).some((/** @type {any} */ op) => !(op.path[0] === 'curScene' || op.path[2] === 'cur'))) throw new Fault(id + ' leaves no undo step', where(before, after));
     return true;
   };
   const check = (/** @type {string} */ id, /** @type {string[] | null} */ was, /** @type {any} */ before, /** @type {any} */ args = {}) => {
