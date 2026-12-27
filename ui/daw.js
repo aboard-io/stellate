@@ -261,6 +261,14 @@ const alikeItems = t => {
 /** the rooms a track has: its instrument as large as the page and what it is made of, or its recordings */
 const trackRooms = t => (S().tracks[t].mode === 4 ? [{ room: true, label: msg('clips-record-and-edit'), go: () => LENT.enter('room:recording') }] : window.S88DawVoice.items(LENT, t))
   .filter(x => x.room).map(x => ({ ...x, go: () => { TR.choose(t); x.go(); } }));
+/** what a track stands at in the room (docs/ROOM.md), and the menu that puts it there, or at something else, or takes it out */
+const standName = t => A.standOf(t)?.name || msg('stand-in');
+const standMenu = (el, t) => {
+  const at = A.standOf(t), like = A.standLike(t), kinds = A.standKinds();
+  menu(el, [...at ? [{ label: msg('stand-open'), go: () => TR.openAt('sound', t) }, { label: msg('stand-leave'), go: () => act('stand.leave', { t }) }, '-'] : [], { head: at ? msg('stand-plays', { name: at.name }) : msg('stand-put') },
+    // (what is most like its sound is first)
+    ...[...kinds.filter(k => k.value === like && !at), ...kinds.filter(k => at || k.value !== like)].map(k => ({ label: k.label, off: C.whyNot('stand.put', { t, kind: k.value }) || false, go: () => act('stand.put', { t, kind: k.value }) }))], { label: msg('stand-in') });
+};
 const trackMenu = (el, t) => {
   const { tracks } = S(), tr = tracks[t], to = msg('daw-name'), own = TR.midiInto(t) < 0, drums = tr.mode === 3;
   const move = by => () => { U.t = t + by; act('track.move', { from: t, to: t + by }); };
@@ -272,6 +280,7 @@ const trackMenu = (el, t) => {
       ...alikeItems(t)
     ] : [TR.openInto(t)],
     { label: msg('midi-to') + '…', go: () => TR.midiMenu(el, t) },
+    ...own && tr.mode !== 4 && tr.host?.id !== 'tabletop' ? [{ label: tr.host?.id === 'stand' ? msg('stand-plays', { name: standName(t) }) : msg('stand-put') + '…', go: () => standMenu(el, t) }] : [],
     ...own ? [
       { label: msg('daw-change-over-the-song'), go: () => X.laneMenu(el, t) },
       { label: msg('daw-microphone-item'), go: () => micMenu(el, t) }

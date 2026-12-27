@@ -123,7 +123,7 @@ const learning = (/** @type {any} */ c, /** @type {any} */ a) => {
   return beat(c, a, { lanes, count });
 };
 /** a start that brings more players than the song has tracks for */
-const crowded = (/** @type {any} */ c, /** @type {any} */ a) => c.s.tracks.length + (T.START.find((/** @type {any} */ p) => p.id === a.preset)?.players?.length || 0) > A.maxTracks();
+const crowded = (/** @type {any} */ c, /** @type {any} */ a) => c.s.tracks.length - T.stands.brought(c.s).filter((/** @type {number} */ k) => k !== (a.t ?? c.t)).length + (T.START.find((/** @type {any} */ p) => p.id === a.preset)?.players?.length || 0) > A.maxTracks();
 const chosen = (/** @type {any} */ c) => ({ slot: slotOf(c, dialed) });
 
 /** what goes by a clock of its own, and not the song's: slots @param {any} song @returns {number[]} */
@@ -140,13 +140,18 @@ C.about({
   'tabletop.untie.string': { tip: 'Its number, from 0. READ says them' }, 'tabletop.pattern.name': { tip: 'A genre: FUNK' },
 });
 C.defs('tabletop', [
-  { id: 'tabletop.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: ['tracks', 'tapeTable', 'bpm', 'key', 'scale', 'sections'], icon,
+  { id: 'tabletop.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: ['tracks', 'scenes', 'tapeTable', 'bpm', 'key', 'scale', 'sections'], icon,
     label: () => msg('tabletop-use'), tip: () => msg('tabletop-use-tip'),
     opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !!c.s.tracks[a.t ?? c.t] && (a.preset == null || T.START.some((/** @type {any} */ p) => p.id === a.preset)) && !crowded(c, a),
     whyNot: (/** @type {any} */ c, /** @type {any} */ a) => msg(!c.s.tracks[a.t ?? c.t] ? 'tabletop-why-no-track' : crowded(c, a) ? 'tabletop-why-tracks' : 'tabletop-why-no-preset'),
     gen: () => ({ preset: 'first' }),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      // (the players that the last start brought go, if nothing was written on them)
+      const gone = T.stands.brought(c.s).filter((/** @type {number} */ k) => k !== (a.t ?? c.t)).reverse(); if (gone.length) {
+        let s = c.s, to = a.t ?? c.t; const ops = []; for (const k of gone) { const l = E.removeTrack(s, k); s = O.applyAll(s, l); ops.push(...l); if (k < to) --to; }
+        return [...ops, ...C.get('tabletop.use').run({ ...c, s, t: to }, { ...a, t: to })];
+      }
       const t = a.t ?? c.t, p = T.START.find((/** @type {any} */ x) => x.id === (a.preset || 'first')), state = T.state(p, loop(c.s, p.things.some((/** @type {any} */ x) => x.kind === 'tape')));
       if (a.notes) state.from = 'KEYS';
       // (some tables bring something to play. A track that has notes of its own keeps them)

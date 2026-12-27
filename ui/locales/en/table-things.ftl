@@ -2125,3 +2125,5 @@ tablething-start-clockwork = Clockwork
 tablething-start-tape = Tape in the wind
 tablething-start-the-drop = Under a piano
 tablething-start-trombone-water = The drowning trombone
+tablething-start-everybody = Everybody
+tablething-start-trio-room = Trio in a room

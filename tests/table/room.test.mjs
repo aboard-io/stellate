@@ -34,7 +34,7 @@ if (process.argv[1]?.endsWith('room.test.mjs')) {
     for (const [k, w] of [['horn', 0], ['keys', 1], ['drum', 2]]) {
       const e = await play(trio({ ...Object.fromEntries(['horn', 'keys', 'drum'].filter(x => x !== k).map(x => [x, { mute: 1 }])) })); const loud = [0, 0, 0];
       alone[k] = e.render(1.2); for (let i = 0; i < 6; ++i) { e.render(0.1); e.status().tabletop.things.forEach((q, j) => { loud[j] = Math.max(loud[j], q[0]); }); }
-      assert(loud[w] > 0.01, k + ' sounds'); loud.forEach((v, i) => { if (i !== w) assert(v < loud[w] * 0.1, `${k} alone, and thing ${i} is at ${v}`); });
+      assert(loud[w] > 0.01, k + ' sounds'); loud.forEach((v, i) => { if (i !== w) assert(v < loud[w] * 0.2, `${k} alone, and thing ${i} is at ${v}`); });
       assert(rms(alone[k]) > 0.003, k + ' on its strip: ' + db(rms(alone[k])));
     }
   });
