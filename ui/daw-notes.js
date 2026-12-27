@@ -344,12 +344,19 @@ function notes(body, k0 = U.k, t0 = U.t) {
   // ---- one press, from down to up, is one edit (ui/kit/hold.js): with a second finger it has never been
   /** what a press does while it is held, and what lies where (ui/daw-note-space.js) */
   const { drag, louder } = space;
+  /** a note that a finger rests on is in the hand, however long, so its menu comes as the finger lifts, if it went nowhere: { t, x, y } where it came down */
+  let on = null;
+  const rested = e => {
+    const q = on;
+    on = null; delete cv.dataset.held;
+    return q && e && performance.now() - q.t > 500 && Math.hypot(e.clientX - q.x, e.clientY - q.y) <= 8 ? () => menuAt(q) : null;
+  };
   const pressed = (ev, does) => {
     const was = sel().slice();
     const off = window.S88Hold.start(ev, {
       move: e => space.off?.move?.(e),
-      end(e) { delete cv.dataset.held; space.letGo()?.(e); paint(); },
-      cancel() { delete cv.dataset.held; space.forget(); hands?.quit(); w88?.quit(); pick(was); paint(); },
+      end(e) { const m = rested(e); space.letGo()?.(e); if (m) setTimeout(m); else paint(); }, // (the finger is up for everybody first)
+      cancel() { rested(); space.forget(); hands?.quit(); w88?.quit(); pick(was); paint(); },
     });
     if (!off) return;
     space.hold({});
@@ -372,7 +379,10 @@ function notes(body, k0 = U.k, t0 = U.t) {
     if (w88 && w88.down(ctx, ev, w)) return;
     front();
     // (a finger that has written a note holds it, to draw it out for as long as it likes: no menu comes of that, ui/right-click.js)
-    if (ev.touch && i < 0 && !sung && tool() === hands.TOOL.PENCIL) cv.dataset.held = '';
+    if (ev.touch && !sung && [hands.TOOL.PENCIL, hands.TOOL.SELECT].includes(tool()) && (i >= 0 || tool() === hands.TOOL.PENCIL)) {
+      cv.dataset.held = '';
+      if (i >= 0) on = { t: ev.t, x: ev.clientX, y: ev.clientY };
+    }
     if (sung) sung.down(view, ev, w, i, 'ne' + (++count) + performance.now(), { drag, lasso, where, tool, snap }); else hands.down(ev, w, i, !!ev.touch);
   };
   window.S88Seen?.on(cv, 'notes', e => { const w = where(e); return { s: Math.round(w.s * 100) / 100, n: w.n }; });
@@ -382,12 +392,16 @@ function notes(body, k0 = U.k, t0 = U.t) {
     cv.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch' && !space.off && hands.over(ev)) draw(); });
     cv.addEventListener('pointerleave', () => { if (!space.off && hands.away()) draw(); });
   }
-  cv.addEventListener('contextmenu', ev => { ev.preventDefault(); if (cv.dataset.held != null) return; const w = where(ev), i = hit(w); if (sung) { sung.rightClick(view, ev, i); return draw(); }
+  cv.addEventListener('contextmenu', ev => { ev.preventDefault(); if (cv.dataset.held != null) return; if (sung) { sung.rightClick(view, ev, hit(where(ev))); return draw(); }
+    menuAt({ x: ev.clientX, y: ev.clientY });
+  });
+  const menuAt = ({ x, y }) => {
+    const w = where({ clientX: x, clientY: y }), i = hit(w);
     if (i >= 0 && !sel().includes(i)) run('sel.set', { idxs: [i] });
     draw();
     const c = snap() || 1, q = pat().notes[i];
-    menuOf?.(ctx, { x: ev.clientX, y: ev.clientY }, { note: i, s: q ? at(q) : Math.floor(w.s / c) * c, n: w.n });
-  });
+    menuOf?.(ctx, { x, y }, { note: i, s: q ? at(q) : Math.floor(w.s / c) * c, n: w.n });
+  };
   if (step) ruler.addEventListener('pointerdown', ev => { if (step.on && !ev.button) step.to(where(ev).s); });
   if (host) cv.addEventListener('keydown', ev => { front(); if (keys(ev)) { ev.preventDefault(); ev.stopPropagation(); } });
   if (sung) { sung.lent({ snap });
@@ -398,7 +412,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     const set = e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1, a = { s: (e.clientX - r.left) * z / sw(), v: clamp((1 - ((e.clientY - r.top) * z - 4) / (LOUD - 8)) * 127, 1, 127) }, b = last || a, l = Math.min(a.s, b.s), u = Math.max(a.s, b.s), to = [];
       pat().notes.forEach((n, i) => { const m = at(n); if (pick.length ? !pick.includes(i) : drum && n.n !== U.pad) return; if (Math.floor(l) <= m && m <= u) { const f = a.s === b.s ? 1 : clamp((m + 0.5 - b.s) / (a.s - b.s), 0, 1); to.push([i, { v: Math.round(b.v + (a.v - b.v) * f) }]); } }); if (to.length) run('notes.set', { to }, id); last = a; };
     set(ev); drag(ev, set); };
-  loud.addEventListener('pointerdown', onLoud);
+  loud.addEventListener('pointerdown', onLoud); loud.dataset.held = ''; // (a finger that rests on it has hold of it: no menu)
 
   // ---- fingers. One that moves scrolls, as anywhere. A tap does what the tool does, and so does a finger held still for a moment and
   // then moved. The brush, the eraser and a note that is chosen take it at once. Two only ever scroll: what the first began is taken back
@@ -410,7 +424,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     if (!q) return;
     held = null;
     clearTimeout(q.wait);
-    (q.on === cv ? onNotes : onLoud)({ currentTarget: q.on, pointerId: q.id, button: 0, clientX: q.x, clientY: q.y, touch: true, preventDefault() {} });
+    (q.on === cv ? onNotes : onLoud)({ currentTarget: q.on, pointerId: q.id, button: 0, clientX: q.x, clientY: q.y, t: q.t, touch: true, preventDefault() {} });
     if (up) window.S88Hold.finish(up);
   };
   const letBe = () => { if (held) clearTimeout(held.wait); held = null; };
@@ -427,7 +441,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
       return draw();
     }
     if (!on) return;
-    held = { id: ev.pointerId, on, x: ev.clientX, y: ev.clientY, wait: setTimeout(press, 240) };
+    held = { id: ev.pointerId, t: performance.now(), on, x: ev.clientX, y: ev.clientY, wait: setTimeout(press, 240) };
     // (a finger on a sung note takes it at once: two fingers move the page)
     if (on === loud || [3, 4, 8].includes(tool()) || (sung ? hit(where(ev)) >= 0 : sel().includes(hit(where(ev))) || hands.edge(where(ev), true) >= 0)) press();
   }, true);

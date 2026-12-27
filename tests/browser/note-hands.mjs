@@ -92,6 +92,7 @@ try {
       await e.p.keyboard.press('Escape'); await put([], 'roll.draw');
       { const [a, b] = await two([1.5, 65], [4.5, 65]); await drag(a, b, { hold: 900 }); assert.deepEqual(await has(), [[1, 65, 4]], 'a finger that has written a note holds it as long as it likes, and draws it out'); assert(!await e.p.locator('.nempop').count(), 'and no menu comes of it'); }
       await put(N([2, 64, 4]), 'roll.draw'); await e.touch('touchStart', [q]); await rest(700); await e.touch('touchEnd', []); await rest();
+      { await e.p.keyboard.press('Escape'); await put(N([2, 64, 2]), 'roll.draw'); const [a, b] = await two([2.5, 64], [6.5, 64]); await drag(a, b, { hold: 900 }); assert.deepEqual(await has(), [[6, 64, 2]], 'a note held for long is still in the hand'); assert(!await e.p.locator('.nempop').count()); await put(N([2, 64, 4]), 'roll.draw'); await e.touch('touchStart', [q]); await rest(700); await e.touch('touchEnd', []); await rest(); }
       const m = await e.p.locator('.nempop').boundingBox(); assert(m.x >= 0 && m.x + m.width <= 390 && m.y >= 0 && m.y + m.height <= 844, 'the menu is in the window: ' + JSON.stringify(m));
       await e.p.keyboard.press('Escape');
     } else {
