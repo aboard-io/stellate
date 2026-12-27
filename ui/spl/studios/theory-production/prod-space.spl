@@ -1,0 +1,20 @@
+# @title Space, stereo, and depth
+# @icon fx:HALL
+# @order 4
+# @about Panning width, mono low end, front-to-back reverb depth, and mono compatibility
+use "room"
+use "production"
+
+let room = {
+  title: "Space, stereo, and depth",
+  surface: "production",
+  lesson: [
+    pr_with(pr_set("Pan keys to one side", "Move Keys Pan left (between -75 and -35) to clear the center lane for kick, bass, and lead.", 2, "pan", -75, -35, -52, "Keeping low end and lead centered while spreading chords left or right gives every part its own acoustic seat.", "space"), [{track: 2, k: "pan", v: 0}]),
+    pr_with(pr_set("Keep bass centered", "Bring Bass Pan near center (between -10 and 10) so both speakers share the low-end energy evenly.", 1, "pan", -10, 10, 0, "Deep bass centered in mono sums cleanly on club rigs, vinyl, and phone speakers with maximum headroom.", "space"), [{track: 1, k: "pan", v: 45}]),
+    pr_set("Push keys back with reverb", "Raise Keys Reverb send between 25 and 50 to place chords behind the drier lead.", 2, "send", 25, 50, 36, "Dry sounds feel close to your face; wetter sounds step deeper into the room. Reverb builds front-to-back depth.", "space"),
+    pr_with(pr_set("Touch of space on lead", "Set Lead Reverb send between 14 and 32 so it glows in the room without washing out clarity.", 3, "send", 14, 32, 22, "Less reverb on the lead than the backing chords keeps the melody intelligible while still belonging to the same space.", "space"), [{track: 3, k: "send", v: 62}]),
+    pr_with(pr_set("Set stereo width", "Keep master Stereo width between 90 and 130% for an open stage that stays phase-safe.", 0, "width", 90, 130, 112, "Moderate stereo widening adds air, while extreme widening causes hollow phase cancellation when folded to mono.", "space"), [{track: 0, k: "width", v: 170}]),
+    pr_mono("Check in mono", "Press Check Mono to hear how your panned mix folds down to a single speaker. Verify the lead and snare stay clear.", "Mono checks expose phase cancellation, muddy bass build-up, and disappearing panned instruments immediately.", "space"),
+    pr_keep("Keep your spatial stage.", "space", "Great spatial mixes work in three dimensions: left-to-right pan, high-to-low EQ, and front-to-back reverb depth.")
+  ]
+}

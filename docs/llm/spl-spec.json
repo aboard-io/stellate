@@ -416,6 +416,17 @@
     }
   },
   "libraries": {
+    "acoustics": {
+      "uses": [],
+      "exports": [
+        "ac_at",
+        "ac_compare",
+        "ac_explore",
+        "ac_keep",
+        "ac_models",
+        "ac_range"
+      ]
+    },
     "beat": {
       "uses": [],
       "exports": [
@@ -2013,6 +2024,18 @@
         "pro_steps"
       ]
     },
+    "production": {
+      "uses": [],
+      "exports": [
+        "pr_ab",
+        "pr_balance",
+        "pr_keep",
+        "pr_mono",
+        "pr_set",
+        "pr_solo",
+        "pr_with"
+      ]
+    },
     "rhythm": {
       "uses": [
         "euclid"
@@ -2636,6 +2659,16 @@
     }
   },
   "commands": {
+    "acoustics.compare": [],
+    "acoustics.keep": [],
+    "acoustics.model": [
+      "name"
+    ],
+    "acoustics.play": [],
+    "acoustics.set": [
+      "k",
+      "value"
+    ],
     "arrange.locate": [
       "bar"
     ],
@@ -7263,6 +7296,20 @@
       "kind",
       "name"
     ],
+    "prod.bypass": [],
+    "prod.keep": [],
+    "prod.mono": [],
+    "prod.set": [
+      "k",
+      "value",
+      "track"
+    ],
+    "prod.solo": [
+      "track"
+    ],
+    "prod.track": [
+      "track"
+    ],
     "prog.chords": [
       "progression",
       "chords"
@@ -7765,6 +7812,7 @@
       "value"
     ],
     "room.next": [],
+    "room.nextLesson": [],
     "room.open": [
       "name",
       "genre"
@@ -7776,6 +7824,8 @@
       "step"
     ],
     "room.play": [],
+    "room.prevLesson": [],
+    "room.reset": [],
     "room.roll": [],
     "room.show": [],
     "room.stay": [],

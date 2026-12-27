@@ -251,8 +251,8 @@ function shelves(options, msg) {
   if (photos.some(named)) video.push(media(photos, 'photos', msg('library-photos')));
   const pictures = shelf('pictures', groups('pictures'), video.length ? () => video : null);
   if (pictures) pictures.total += sum(video);
-  // (the subjects of Music theory are folders in one)
-  const taught = groups('learn'), theory = taught.filter(f => f.within);
+  // (Learn's four parts, each a folder of its subjects)
+  const taught = groups('learn'), parts = [...new Set(taught.map(f => f.within || f.id))];
   const learn = shelf('learn', taught);
   if (learn) learn.children = () => {
     const base = 'lib/learn', made = f => folder(base + '/@' + f.id, folders.title(f.name), () => f.items.filter(named).map(e => item(base, e)), f.items.filter(named).length, f.icon);
@@ -262,7 +262,8 @@ function shelves(options, msg) {
       return folder(id, folders.title(f.name), () => [...all.filter(e => !e.src?.sectionId).map(e => item(base, e)),
         ...Array.from(group(pages, e => e.src.sectionId), ([key, items]) => family(id, key, items[0].src.section, items))], all.length, f.icon);
     };
-    return taught.filter(f => !f.within || f === theory[0]).map(f => f.within ? within(base + '/@learn.theory', folders.title(f.within), theory.map(made), 'mCOURSE') : isBook(f) ? bound(f) : made(f));
+    const one = f => isBook(f) ? bound(f) : made(f);
+    return parts.flatMap(name => { const list = taught.filter(f => (f.within || f.id) === name); return list[0].within ? within(base + '/@learn.' + name.toLowerCase(), folders.title(name), list.map(one)) : list.map(one); });
   };
   shelf('scripts', groups('scripts'));
   shelf('commands', groups('commands'));
