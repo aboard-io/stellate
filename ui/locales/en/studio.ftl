@@ -1103,6 +1103,8 @@ folder-classical-and-early = Classical and early
 folder-creatures-and-chaos = Creatures and chaos
 folder-dances-marches-and-brass = Dances, marches and brass
 folder-demo-songs = Demo songs
+# Songs that were made with their pictures.
+folder-films = Films
 # Distortion.
 folder-drive = Drive
 folder-drones = Drones

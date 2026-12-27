@@ -212,6 +212,7 @@ function shelves(options, msg) {
     .filter(f => named(f) && f.items.some(named));
   const sound = groups('sounds'), song = groups('songs');
   const scores = song.filter(f => f.items[0].src?.kind === 'repertoire');
+  const reels = song.filter(f => f.items[0].src?.kind === 'film');
   const list = [];
   // First what is made for the shelf, then its families as the library has them.
   function shelf(key, families, first) {
@@ -235,8 +236,8 @@ function shelves(options, msg) {
   shelf('effects', groups('effects'));
   shelf('parts', groups('parts'));
   const mine = song.find(f => f.name === 'Yours');
-  if (disks.some(named) || mine || scores.length) {
-    const all = shelf('songs', scores, () => songs(song, disks, msg));
+  if (disks.some(named) || mine || scores.length || reels.length) {
+    const all = shelf('songs', [...reels, ...scores], () => songs(song, disks, msg));
     all.total += disks.filter(named).length + (mine?.items.length || 0);
   }
   const styles = groups('genres');

@@ -132,6 +132,8 @@ A clip that follows the song's tempo is warped. `bpm` is its own tempo. Markers 
 | `FULL` | anything, and a whole mix | a phase vocoder with its phases locked to the peaks, begun again at each attack |
 | `REPITCH` | tape | speed and pitch together |
 
+**Tape speed** (`clip.speed`) plays a clip as a tape machine does at another speed: at half speed it is twice as long and an octave lower, at double speed half as long and an octave higher. It goes from a sixteenth of the speed to 16 times it, and makes the clip `REPITCH`. Backwards, loops, trims and fades stay as they are.
+
 `FULL` is what a clip has when it says nothing. `BEATS` and `FULL` want the attacks, so the page finds them by itself when a clip is locked to the tempo. The code is `Warp.cpp`; the edits are pure functions in `ui/os/doc/clips.js`.
 
 ### 44.10 What a recording says of itself

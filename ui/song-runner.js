@@ -76,8 +76,24 @@ async function play(/** @type {string} */ src) {
   let r; w.S88Doc.begin(); try { r = await w.S88Spl.run(src, w.S88App.splHost); } finally { w.S88Doc.end(); }
   if (!r.ok) return { ok: false, error: r.error, line: r.line || 0 };
   const song = JSON.parse(JSON.stringify(w.S88.song)), media = await recorded(w);
-  if (media.length) root.S88L.remapMedia(song, await root.S88.audioIn(media)); // (what it recorded is that page's: here it has numbers of its own)
+  if (media.length) { // (what it recorded is that page's: here it has numbers of its own)
+    const map = await root.S88.audioIn(media.map(small)), gone = media.filter((/** @type {any} */ m) => !map[m.id]);
+    if (gone.length) return { ok: false, error: 'There is no room for the recording ' + gone[0].name, line: 0 };
+    root.S88L.remapMedia(song, map);
+  }
   return { ok: true, song, out: r.out || [] };
+}
+/** a recording in 16 bits, as a loop of tape is carried: half the engine's memory, which does not grow for a recording. One that
+ * goes past full scale stays as it is @param {any} m */
+function small(m) {
+  if (m.pack || !Array.isArray(m.pcm)) return m;
+  const pcm = [];
+  for (const p of m.pcm) {
+    const x = new Float32Array(root.S88.fromBase64(p)), y = new Int16Array(x.length);
+    for (let i = 0; i < x.length; ++i) { if (!(Math.abs(x[i]) <= 1)) return m; y[i] = Math.min(32767, Math.round(x[i] * 32768)); }
+    pcm.push(root.S88.toBase64(y.buffer));
+  }
+  return { ...m, pack: 1, bits: 16, pcm };
 }
 /** the recordings that the clips of the hidden machine's song play, as a song's file carries them @param {any} w */
 async function recorded(w) {

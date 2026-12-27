@@ -146,6 +146,10 @@ function buildCatalog(sources) {
       raw: sg,
     });
   }
+  // (songs made with their pictures, ui/spl/films: each script is run when it is opened, and makes its own recordings)
+  for (const f of (idx.films || [])) {
+    byCat.songs.push({ uid: 'film:' + f.id, cat: 'songs', kind: 'film', id: f.id, name: f.name, title: f.name, badge: '', sub: '', about: String(f.about || ''), icon: f.icon || 'studioTape', path: f.path, splCat: 'films', tone: 'green', raw: f });
+  }
   for (const rp of (idx.repertoire || [])) {
     byCat.songs.push({
       uid: 'rep:' + (rp.id || rp.path),
