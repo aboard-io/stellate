@@ -179,7 +179,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
 
 // ------------------------------------------------------------------------------------------------ the table, running
 constexpr int KEPT = 16;       // places a round is kept at
-constexpr size_t BODY = 1024;  // the most a thing's body may be, in bytes
+constexpr size_t BODY = 2304;  // the most a thing's body may be, in bytes
 constexpr size_t ALBUM = 4u << 20; // for the bodies at all of those, in bytes
 constexpr uint32_t FLOWN = 128;   // blows on their way, a power of two
 

@@ -24,6 +24,7 @@
 //   t.rim, for what is a gear: { at (how far its rim has gone, in steps), sign (1 or -1, which way round), steps, r (cm), arm, teeth (the
 //   angle its teeth stand at when `at` is 0), pace, jam }; t.pins [[step, height]]; t.dice(n) the engine's own chance, 0..1
 //   t.lies [[what, over which key, how far along]] what is laid on it; t.more(i) the engine's other numbers of it, 0..255 (its more());
+//   t.body(i) its own i-th body as the engine has it, { x, y, z, tip, fast } in its own frame, or null while the engine says nothing
 //   t.roll the paper in a piano (T.holes gives its holes); t.stroke(secs) where a machine's arm is, 1 up and 0 as it lands
 //   t.keep an object of its own for what goes smoothly between them, and t.dt the seconds since it was last drawn
 //   t.taken the dial that a finger is choosing where many are crowded, for that one to be drawn lighter
@@ -215,6 +216,10 @@ function make(room, T) {
     return { v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: as ? as.told : n.slice(3), eased: i => e.v[i + 3] || 0,
       goes(i, j) { const rate = e.v[j + 3] || 0, key = i + '.' + j; let p = e.phase[key] || 0; if (e.stamp !== secs || !e.stamps?.[key]) { p += rate * dt; if (n.length && heard !== e.heard?.[key]) { let d = n[i + 3] - p; d -= Math.round(d); if (Math.abs(rate) < 6) p += d * 0.35; (e.heard ||= {})[key] = heard; } p -= Math.floor(p); e.phase[key] = p; (e.stamps ||= {})[key] = 1; e.stamp = secs; } return p; },
       /** a machine's stroke (machine::Works): 1 with its arm up, 0 as it lands; it takes `falls` seconds to come down */
+      body(i) { // its own i-th body, in its own frame: how far out, how high, how far aside, and how far its nose is up
+        const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot)[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
+        return { x: dx * c + dy * d, y: z + vz * s, z: dy * c - dx * d, tip: Math.atan2(2 * (qx * qz - qw * qy), Math.hypot(1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qw * qz))), fast: Math.hypot(vx, vy, vz) };
+      },
       stroke(falls) {
         const q = e.keep ||= {}, whole = n[6] || 0; if (q.word !== heard) { q.word = heard; q.left = n[5]; } else q.left = Math.max(0, (q.left ?? -1) - (again ? 0 : dt));
         if (!(n[5] >= 0)) return 1 - clamp(e.v[8] || 0, 0, 1); const f = Math.min(falls, whole * 0.4 || falls), l = q.left; if (l < f) return 1 - ((f - l) / f) ** 2;

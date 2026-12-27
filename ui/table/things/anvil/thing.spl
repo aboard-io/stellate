@@ -19,7 +19,11 @@ thing anvil v1
   solid box 0 -4.4 5.4 4 5 4
   solid box -8 -0.8 6 15 7.4 19
   solid box -2.6 0 88 6 2 88
-  price 0.5
+  body anvil
+  part box 0 0 -0.5 0.95 1.5 0.24 of castIron
+  part box 0 0 -0.28 0.5 0.75 0.42 of castIron
+  part box 0 0 0.14 0.66 1.7 0.36 of castIron
+  price 1
   control EVERY "Every" choice 0 5 "" "How often it falls."
   mark EVERY 0 "A bar"
   mark EVERY 20 "2 bars"

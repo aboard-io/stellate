@@ -111,6 +111,19 @@ grain and across it, toughness, friction, spring, and how rough it is. `made(Of:
 
 Mass, bounce, slide, the length of a blow, the pitch of a chip and what breaks all follow from those two lines. A new material is one line in each.
 
+## Machines that hit
+
+A machine never reckons a blow. It has a head on an arm (`Swing`) or a weight on a rope (`Drop`), both in [`table/Swing.h`](../src/stellate88/table/Swing.h), and says where it aims, how fast, and when it is to land.
+
+- **`Swing`**: a body on a hinge, with a weight at its other end, so that it neither gains nor loses on its way. `comes(w, which, seconds, speed, aim)` is called in every step while a stroke is
+  known to come. It finds the angle at which the head would touch, and lets go so that it is there on the beat. Afterwards a spring takes it back, and a stop keeps it from going over the top.
+- **`Drop`**: a body on a rope. It is wound up, let go as long before the beat as it takes to fall, and lands with whatever speed that gave it.
+- **What it says of itself**: `Bodies::hits(body, head)`: how sharp and how wide it is, and of what. `World::strikes` puts that together with what the contact was and tells the instrument
+  (`Thing::struck`, a `Blow`). So an instrument need not know what hit it, and what gets in the way is hit instead.
+- **Tiles**: a thing that knows its own surface better than its solids do (`Thing::face`: the grand, whose strings lie open) gets a tile in that surface where a head aims.
+
+In a look, `t.body(i)` is where the engine has the machine's own i-th body.
+
 ## Sound
 
 A strike has an impulse and a length, which is Hertz's: stiff, small and fast is short. Each side is then heard by its own modes, from its size and its material, and a

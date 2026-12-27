@@ -23,6 +23,60 @@ namespace airbed {
         { "suitcase", suitcase, 1 },
     };
 }
+namespace anvil {
+    enum { ANVIL };
+    inline const Part anvil[] = {
+        { { Solid::BOX, 0.f, 0.f, -0.5f, 0.95f, 1.5f, 0.24f }, Of::CAST_IRON },
+        { { Solid::BOX, 0.f, 0.f, -0.28f, 0.5f, 0.75f, 0.42f }, Of::CAST_IRON },
+        { { Solid::BOX, 0.f, 0.f, 0.14f, 0.66f, 1.7f, 0.36f }, Of::CAST_IRON },
+    };
+    inline const Form LIST[] = {
+        { "anvil", anvil, 3 },
+    };
+}
+namespace axe {
+    enum { AXE };
+    inline const Part axe[] = {
+        { { Solid::BOX, 0.f, 0.f, -3.2f, 11.f, 0.8f, 6.4f }, Of::SPRING_STEEL },
+    };
+    inline const Form LIST[] = {
+        { "axe", axe, 1 },
+    };
+}
+namespace boot {
+    enum { BOOT };
+    inline const Part boot[] = {
+        { { Solid::BOX, 0.f, 0.f, -4.f, 24.f, 9.f, 8.f }, Of::LEATHER },
+    };
+    inline const Form LIST[] = {
+        { "boot", boot, 1 },
+    };
+}
+namespace mallets {
+    enum { FELT, RUBBER, WOOD, BRASS, STEEL };
+    inline const Part felt[] = {
+        { { Solid::SPHERE, 0.f, 0.f, -1.2f, 1.2f }, Of::HAMMER_FELT },
+    };
+    inline const Part rubber[] = {
+        { { Solid::SPHERE, 0.f, 0.f, -0.9f, 0.9f }, Of::RUBBER },
+    };
+    inline const Part wood[] = {
+        { { Solid::SPHERE, 0.f, 0.f, -0.8f, 0.8f }, Of::BEECH },
+    };
+    inline const Part brass[] = {
+        { { Solid::SPHERE, 0.f, 0.f, -0.7f, 0.7f }, Of::BRASS },
+    };
+    inline const Part steel[] = {
+        { { Solid::SPHERE, 0.f, 0.f, -0.6f, 0.6f }, Of::SPRING_STEEL },
+    };
+    inline const Form LIST[] = {
+        { "felt", felt, 1 },
+        { "rubber", rubber, 1 },
+        { "wood", wood, 1 },
+        { "brass", brass, 1 },
+        { "steel", steel, 1 },
+    };
+}
 namespace marbles {
     enum { STAIR };
     inline const Part stair[] = {

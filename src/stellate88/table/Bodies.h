@@ -34,6 +34,9 @@ enum class Held : uint8_t { STILL, LED, FREE };                // it stays where
 constexpr int MOST_BODIES = 96;    // on one table, over the solids of the things that stand there
 constexpr int MOST_JOINTS = 96;
 
+// what a machine hits with: the instrument is told of the blow in these words (Thing::struck), and the engine says how hard, how fast, where and when
+struct Head { bool on = false; float sharp = 0, wide = 1, lies = 0; int with = 0; uint32_t n = 0; double last = -1; int on_ = -1; }; // (Blow has what each of them means)
+
 // what a body is doing now
 struct Moving {
     bool on = false, awake = false, alone = false, faces = false; // alone: one ball, which is reckoned finer than the rest. faces: Bodies::faces
@@ -41,8 +44,12 @@ struct Moving {
     int slot = -1, form = -1, kind = 0;                       // whose; which of its forms, for the picture
     Pose is;
     Vec v, spin;
+    float arm = 0;                                            // how long the arm is that it sits on
     float grams = 0, r = 0, drag = 0, bounce = -1, rolled = 0, lost = 0; // r: a ball's, else 0. drag: how much the wind has of it. bounce: its own, if not its stuff's
     const Form* like = nullptr;
+    float big = 1;                                            // so much larger than its form says
+    bool tile = false; int part = 0;                          // Bodies::tile, and in whose surface
+    Head head;
 };
 
 // Two that met. As whoever is told sees it: `body` is its own (or, where one of its solids was hit, `other` is)
@@ -69,7 +76,7 @@ public:
 
     // ---- a thing's own bodies. All of it for whoever's turn it is (World::self); places are on the table
     // its number, or -1 where there is no room. late: so many samples into this step
-    int put(const World& w, const Form& f, Pose at, Held how = Held::FREE, Vec v = {}, Vec spin = {}, float late = 0);
+    int put(const World& w, const Form& f, Pose at, Held how = Held::FREE, Vec v = {}, Vec spin = {}, float late = 0, float big = 1);
     int ball(const World& w, float r, float grams, Of of, Vec at, Vec v = {}, Vec spin = {}, float late = 0);
     void take(int body);
     void gather(int slot);                                    // all that are its own
@@ -82,6 +89,24 @@ public:
     void leaves(int body);                                    // it is out of the thing it came from, whose solids now stop it like anyone's
     void faces(int body);                                     // STILL or LED: everyone meets it, in the place of a solid that thing.spl says `moves` of
     void drags(int body, float how, float bounce = -1, int kind = 0); // what the wind has of it, how it bounces, what it is called in the picture
+    // ---- machines (Swing.h has an arm and a rope made of these)
+    void weighs(int body, float grams, float arm = 0);        // whatever its stuff would make of its size. arm: at the end of one so long, that is stiff and has a weight of its own
+    void balanced(int body, float gravity);                   // how much of the earth it feels: an arm with a weight at its other end, nothing
+    void upright(int body);                                   // it does not turn: a rope with a swivel, a rail
+    void hits(int body, const Head& h);                       // it is what a machine hits with. It does not meet the machine's other ones
+    void hinge(int body, Vec at, Vec axis);                   // to the table, as it is now: from here on that is no angle
+    void springs(int body, float hertz, float damping, float to, float least = -9); // of its hinge: so stiff, towards that angle. No hertz: it swings freely. least: a stop that it does not turn back over
+    void rope(int body, Vec from, float length);              // it hangs on one from there, no farther than that
+    void sleeps(int body);                                    // it lies or hangs still already
+    bool again(int body, int slot, double time, float secs);  // it hit that slot so short a time ago that this is the same blow, still going on: another edge of it
+    void loose(int body);                                     // neither of those
+    void flies(const World& w, int body, Pose at, Vec v, Vec spin); // at the engine's own next step it is there, and goes so
+    double ahead(const World& w) const;                       // seconds from the beginning of this step of the table's to that one of the engine's
+    bool touches(int body, Pose at) const;                    // if it stood there, would it be in something that does not give way
+    // A thing that knows its own surface better than its solids do (Thing::face) gets a tile in it where a machine aims: that is what the head meets there,
+    // and the solids of that slot let it by. slot: whose. The number of the tile, which is the machine's to take away
+    void past(int head, int slot);                            // and by those alone. -1: by nobody's
+    int tile(const World& w, int head, int slot, Vec at, Vec normal);
     void wake(Vec at, float far, float hop = 0);              // a knock there: what lies near wakes, and hops so fast
     // so much later, falling, it is there: how fast it has to leave
     static Vec reaches(Vec from, Vec to, float secs) { const Vec d = (to - from) * (1 / secs); return { d.x, d.y, d.z + 0.5f * G * secs }; }
@@ -112,11 +137,11 @@ private:
     // all that moves, over what the engine itself has: plain, and copied with it
     struct Now {
         Moving body[MOST_BODIES];
-        uint64_t id[MOST_BODIES] = {}, stand[25] = {};
+        uint64_t id[MOST_BODIES] = {}, joint[MOST_BODIES] = {}, stand[25] = {};
         Lead lead[MOST_BODIES];
         Stands stands[24];
         Waits wait[MOST_WAITS];
-        int waits = 0, many = 0, free = 0;
+        int waits = 0, many = 0, free = 0, high = 0;            // (high: past the last one that is there)
         long led = 0;                                         // the step of the table's in which that was
         double next = 0;                                      // when the next step of the engine's begins, seconds since the round did
         bool moving = false, fresh = true;
