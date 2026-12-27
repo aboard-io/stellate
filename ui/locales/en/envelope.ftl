@@ -21,6 +21,8 @@ envelope-free-idle = It moves nothing yet. Turn up Sweep on the filter, or add a
 
 ## The kinds. ADSR, DAHDSR, AD and MSEG are what musicians call them everywhere
 
+envelope-kind-natural = Natural
+envelope-about-natural = As the instrument plays it
 envelope-kind-adsr = ADSR
 envelope-about-adsr = Attack, decay, sustain, release
 envelope-kind-dahdsr = DAHDSR
@@ -45,6 +47,8 @@ envelope-release = Release
 envelope-attack-bend = Attack bend
 envelope-decay-bend = Decay bend
 # $value: a number of beats of the song, as 0.25
+# A handle, held or pointed at: "Attack: 120 ms"
+envelope-says = { $name }: { $value }
 envelope-beats = { $value } beats
 
 ## A drawn one

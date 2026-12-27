@@ -70,6 +70,15 @@ const lfoReady = (c, src, start) => {
   const i = LFO_SRC.indexOf(src), had = patchOf(c).lfo || []; if (!start || i < 0) return []; const list = had.slice(); while (list.length <= i) list.push(M.lfo({ div: LFO_DIV }));
   const next = M.lfo(Object.assign({}, list[i], O.clone(start))); if (!(Number(next.depth) > 0)) next.depth = 100; if (had[i]) return O.equal(had[i], next) ? [] : [O.set(PP(c).concat('lfo', i), next)]; list[i] = next; return [O.set(PP(c).concat('lfo'), list)];
 };
+/** a wave on a stage of an envelope that is NATURAL would move nothing: the envelope is laid over the instrument first @param {CommandCtx} c @param {string} dst @returns {any[]} */
+const envReady = (c, dst) => {
+  const m = /^(?:OP ([A-D])|AMP) ENV ([ADSR])$/.exec(dst); if (!m) return [];
+  return (patchOf(c).ops || []).flatMap((/** @type {any} */ o, /** @type {number} */ k) => {
+    if ((m[1] && k !== 'ABCD'.indexOf(m[1])) || D.envKind(o?.env, o) !== 'NATURAL') return [];
+    const all = D.envTouch(o, o.env, { [m[2].toLowerCase()]: D.envShown(o.env, o)[m[2].toLowerCase()] ?? 0, s: m[2] === 'D' ? 50 : 100 });
+    return Object.keys(all).filter(q => all[q] !== o.env[q]).map(q => O.set(PP(c).concat('ops', k, 'env', q), all[q]));
+  });
+};
 // mod.wire's source: a number, or its name (LFO 1, PATH 2 Y ...); -1 none
 const wireSrc = (/** @type {unknown} */ v) => typeof v === 'number' ? (Number.isInteger(v) && v > 0 && v < M.MOD_SRCS.length ? v : -1) : M.MOD_SRCS.indexOf(String(v).toUpperCase());
 const wireIssue = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
@@ -147,12 +156,13 @@ C.defs('mod', [
   // joining the two takes the amount, else the first free one. One op, one undo step
   // ONE: the only route to that destination, whatever moved it before, and an amount of 0 takes it out. LFO: what its LFO is to be
   // where it has none, or was not used; it is turned up if it was at 0. A route to the VECTOR turns the VECTOR on
+  // (an envelope stage of a sound that shapes its own notes moves nothing until the envelope is laid over it: os/core/envelope-kinds.js)
   { id: 'mod.wire', args: { src: 'int|str', dst: 'str', amt: 'num', one: 'bool?', lfo: 'obj?' }, writes: ['tracks'], label: 'WIRE A ROUTE', noIcon: 'a script', when: (c, a) => !wireIssue(c, a), whyNot: (c, a) => wireIssue(c, a),
     tip: 'A route from a script: a source, a destination and an amount, in a free slot',
     gen: (c, r) => ({ src: 'LFO ' + (1 + rnd(r, 2)), dst: M.DESTS[1 + rnd(r, M.DESTS.length - 1)].id, amt: rnd(r, 201) - 100 }),
     run: (c, a) => { const src = wireSrc(a.src), mod = patchOf(c).mod || [], have = mod.findIndex(m => !!m && (a.one || m.src === src) && dstId(m) === a.dst), k = have >= 0 ? have : freeSlot(c), P = PP(c).concat('mod');
       if (a.one && !+a.amt) return have >= 0 ? [O.remove(P, have)] : [];
-      const more = lfoReady(c, src, a.lfo).concat(!c.drum && (a.dst === 'VEC X' || a.dst === 'VEC Y') && +a.amt && !c.tr.vecOn ? [O.set(['tracks', c.t, 'vecOn'], 1)] : []);
+      const more = lfoReady(c, src, a.lfo).concat(!c.drum && (a.dst === 'VEC X' || a.dst === 'VEC Y') && +a.amt && !c.tr.vecOn ? [O.set(['tracks', c.t, 'vecOn'], 1)] : []).concat(+a.amt ? envReady(c, String(a.dst)) : []);
       const r = Object.assign({ via: 0 }, mod[k] || {}, { src, dst: a.dst, amt: Math.max(-100, Math.min(100, +a.amt)) });
       if (!patchOf(c).mod) return [O.set(P, /** @type {any} */ ([r])), ...more];
       return (k < mod.length ? O.equal(mod[k], r) ? [] : [O.set(P.concat(k), r)] : [O.insert(P, k, r)]).concat(more); } },

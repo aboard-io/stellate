@@ -49,10 +49,10 @@ const pile = (list, tall, phone) => {
   const lines = list.filter(e => isLine(e) && !ups.includes(e) && !many.includes(e) && !wide.includes(e));
   if (lines.length) {
     // (a shape with a height of its own, such as a filter, keeps it)
-    const high = q => q.units || 1, least = lines.reduce((n, q) => n + high(q), 0), shaped = lines.filter(q => q.rise && !q.units);
+    const high = q => q.units || 1, least = lines.reduce((n, q) => n + high(q), 0), shaped = lines.filter(q => q.rise && (!q.units || q.grows));
     let beside = phone ? 2 : Math.ceil(least / tall);
     // (a shape grows into the lines that would be empty, up to four. On a phone it is one line, as long as the card)
-    const free = tall * beside - least; for (const q of shaped) q.rise(phone ? 1 : 1 + Math.min(3, Math.floor(free / shaped.length)));
+    const free = tall * beside - least; for (const q of shaped) q.rise(phone ? high(q) : high(q) + Math.min(4 - high(q), Math.floor(free / shaped.length)));
     const all = lines.reduce((n, q) => n + (q.rise ? +q.style.getPropertyValue('--rise') : 1), 0), down = lines.map(q => q.rise ? +q.style.getPropertyValue('--rise') : 1);
     let rows = phone ? across(lines) : beside > 1 ? Math.ceil(all / beside) : all;
     // (nothing is cut in two by the foot of a column)
