@@ -5,7 +5,7 @@ import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch(), errors = [], bad = [];
 const check = async (what, work) => { try { await work(); console.log('ok   ' + what); } catch (e) { bad.push(what); console.log('FAIL ' + what + ': ' + String(e.message).split('\n').slice(0, 8).join(' ')); } };
-/** what the engine sends when it has written a note, as ui/bridge.js puts it in the song */
+/** what the engine sends when it has written a note (on a step of its own: the same note twice is one note), as ui/bridge.js puts it in the song */
 const record = (p, s) => p.evaluate(s => { const M = window.S88, song = JSON.parse(JSON.stringify(M.song)); song.tracks[0].patterns[0].notes.push(M.note({ s, n: 64, l: 1, v: 90 })); window.S88Doc.engineSong(song, 'RECORDED'); }, s);
 const undo = p => p.evaluate(() => window.S88C.exec('edit.undo'));
 try {
@@ -16,7 +16,7 @@ try {
 
   for (const [name, sel, path, dy] of [['a fader of the mixer', '[data-strip=t1] .rg.up', ['tracks', 1, 'level'], 1], ['the master', '[data-strip=master] .rg.up', ['master'], 1]]) await check(name, async () => {
     const was = await now(path); await p.waitForTimeout(400); const b = await p.locator(sel).first().boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
-    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + 12 * dy, { steps: 3 }); await record(p, 1); await p.mouse.move(x, y + 24 * dy, { steps: 3 }); await record(p, 2); await p.mouse.move(x, y + 36 * dy, { steps: 3 });
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + 12 * dy, { steps: 3 }); await record(p, was.notes + 1); await p.mouse.move(x, y + 24 * dy, { steps: 3 }); await record(p, was.notes + 2); await p.mouse.move(x, y + 36 * dy, { steps: 3 });
     assert.notEqual((await now(path)).v, was.v, 'heard as it turns'); await p.mouse.up(); await p.waitForTimeout(100); const end = await now(path); assert.equal(end.notes, was.notes + 2);
     await undo(p); let is = await now(path); assert.equal(is.v, was.v, 'the control is back at once'); assert.equal(is.notes, was.notes + 2, 'the notes stay');
     await undo(p); is = await now(path); assert.equal(is.notes, was.notes + 1); assert.equal(is.v, was.v); await undo(p); assert.equal((await now(path)).notes, was.notes, 'the notes go after it');
