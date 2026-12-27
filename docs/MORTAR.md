@@ -78,8 +78,8 @@ and back is most of that. It is priced at 400, against 480.
 
 ## Not known
 
-Nobody has heard it. The presets were set by measurement, and four pairs are close by that measure: Dry the room and Tight machine,
-Dusty break and Rumble under techno (on the club kit), Weight for house and Nobody notices, Tame the hats and Boom bap.
+Nobody has heard it. The presets were set by measurement: level, lows, middle, top and peaks against the dry kit. By that the
+closest pair is Tight machine and Dry the room on the room kit; on the club kit they are far apart.
 There is no Mac plug-in of it yet.
 
 The engine in `ui/` has to be built again before the page can sound it.
