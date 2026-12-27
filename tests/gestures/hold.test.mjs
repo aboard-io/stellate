@@ -31,7 +31,7 @@ function start(c) {
   const g = glass(['ui/kit/plain.js', 'ui/kit/hold.js', 'ui/mod-table.js', 'ui/mod-drag.js', 'ui/daw-devices.js'], {
     S88: M, S88App: window.S88App, S88Doc: D, S88L10n: window.S88L10n, S88C: { exec: act },
     innerWidth: 800, innerHeight: 600, MutationObserver: class { observe() {} disconnect() {} },
-    S88DawTracks: { toUp: x => x }, S88SynthIcons: { of: () => ({}) }, S88DawMixing: () => ({ goesTo() {} }),
+    S88DawRecord: { cards: () => [] }, S88DawTracks: { toUp: x => x }, S88SynthIcons: { of: () => ({}) }, S88DawMixing: () => ({ goesTo() {} }),
   });
   const { win, root, doc } = g, { h } = win.S88Plain;
   const r = { c, g, past, calls, taps: 0, says: [], hand: g.hand(c.by), second: g.hand('touch'), x: c.reverse ? 350 : 150, sign: c.reverse ? -1 : 1 };

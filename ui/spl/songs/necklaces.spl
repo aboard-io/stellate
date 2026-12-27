@@ -178,7 +178,7 @@ pattern(named(turned.answer), 48, walk(turned.answer, 3, five, 2, 2, 96))
 # ---- the pad: the chords, a bar each; it opens over the four bars
 voice(5, 0, "PAD", "Halo pad, sampled", 24, 0, [0, 30, 30])
 patch.value key="cut" value=84    # (a darker pad, its filter breathing open on each chord: HALO PAD has no filter
-patch.value key="fenv" value=24   #  envelope and an open filter, so ENV on PERFORM moved nothing)
+patch.value key="fenv" value=24   #  envelope and an open filter, so ENV moved nothing)
 pattern("CHORDS", 64, held(chords, 0, 78))
 lane("EQ HIGH", ramp(64, 50, 90))
 pattern.new

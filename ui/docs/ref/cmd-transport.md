@@ -10,7 +10,6 @@ The other commands come in groups:
 
 - `keys` plays notes on the selected track, as the keys of the computer do.
 - `follow` chooses whether the tracks move with the chords of the song.
-- `perform` takes out lanes that were recorded. A move can be recorded as an automation lane.
 - `play` works the play studios, such as the orbits, the garden and the duet. Most of these change only their studio, until a command such as `play.gardenCapture` writes the music into the song.
 - `jam` connects several players.
 
@@ -35,8 +34,6 @@ Table: Commands on this page
 | [`keys.octDown`](#keys-octdown) | Moves the computer keyboard down an octave, to 3 octaves below its usual place at most. |
 | [`keys.octUp`](#keys-octup) | Moves the computer keyboard up an octave, to 3 octaves above its usual place at most. |
 | [`keys.play`](#keys-play) | Plays a note on the selected track with the velocity you give, as the keyboard on the screen does. |
-| [`perform.clearLane`](#perform-clearlane) | Removes the automation lane of one control from the current pattern of a track. |
-| [`perform.clearTrack`](#perform-cleartrack) | Removes from the current pattern of a track every lane that a PERFORM control can record. |
 | [`play.duetAnswer`](#play-duetanswer) | Plays an answer to your phrase in the duet studio, in the style that is chosen. |
 | [`play.duetClear`](#play-duetclear) | Empties your phrase and the answer in the duet studio. |
 | [`play.duetKeep`](#play-duetkeep) | Writes your phrase and its answer into the current pattern of the selected track, in place of its notes. |
@@ -457,64 +454,6 @@ keys.play n=64 vel=70 tap=true
 The song does not change.
 
 See also: [`keys.note`](cmd-transport.md#keys-note).
-
-## perform.clearLane
-
-```text
-perform.clearLane k=TEXT t=WHOLE
-```
-
-Removes the automation lane of one control from the current pattern of a track.
-
-Table: Arguments of perform.clearLane
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | string | Yes |  |  | The control, such as `"CUTOFF"`. The names are those of `perform.gesture`. |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
-
-Errors: `NO LANE MOVES THIS CONTROL IN THIS PATTERN` when there is no such lane.
-
-```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-perform.clearLane t=1 k="CUTOFF"
-```
-
-```result
-song.tracks[1].patterns[0].lanes length: was 1, now 0
-```
-
-See also: [`perform.clearTrack`](cmd-transport.md#perform-cleartrack), [Automation](../automation.md).
-
-## perform.clearTrack
-
-```text
-perform.clearTrack t=WHOLE
-```
-
-Removes from the current pattern of a track every lane that a PERFORM control can record.
-
-Table: Arguments of perform.clearTrack
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
-
-Errors: `THE TRACK HAS NO RECORDED LANES IN THIS PATTERN` when there are none.
-
-```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.add dst="PAN"
-perform.clearTrack t=1
-```
-
-```result
-song.tracks[1].patterns[0].lanes length: was 2, now 0
-```
-
-See also: [`perform.clearLane`](cmd-transport.md#perform-clearlane), [Automation](../automation.md).
 
 ## play.duetAnswer
 

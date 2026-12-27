@@ -38,7 +38,7 @@ const PLACES = [
   ['chord-lesson', 'studio:chords-home', '.kb-w', '.kb-b', lesson(3)],
   ['colour-lesson', 'studio:colour-blend', '.co-white', '.co-black', lesson(5)],
   ['sight', 'learn:sight', '.sr-piano .white', '.sr-piano .black'],
-  ['playing', null, '.py-w', '.py-b', card('moves', 5)],
+  ['playing', null, '.py-w', '.py-b', card('sound', 5)],
   ['zones', null, '.kb-w', '.kb-b', card('sound', 2)],
 ];
 /** what is there: each black key against the two white ones it stands between */

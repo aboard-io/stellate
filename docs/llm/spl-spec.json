@@ -7169,22 +7169,6 @@
       "value",
       "light"
     ],
-    "perform.clearLane": [
-      "k",
-      "t",
-      "value"
-    ],
-    "perform.clearTrack": [
-      "t",
-      "value"
-    ],
-    "perform.smooth": [
-      "v",
-      "value"
-    ],
-    "perform.stop": [
-      "value"
-    ],
     "phrase.fugue": [],
     "phrase.move": [],
     "phrase.put": [],

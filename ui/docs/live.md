@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The editor **Perform** holds the tools for it. To open it, click the name of the song in the bar, and choose **Perform**.
+Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. Open **Studios** in the browser to find **Remix** and **Decks**. For keys and loops, select a track and open **Devices**.
 
 ## Purpose
 
@@ -13,9 +13,9 @@ Table: The tools for playing live
 | Tool | Where | Use it for |
 | --- | --- | --- |
 | Repeat | The bar | Repeating one part while you work or play. |
-| Moves | **Perform** | Bending the whole song, or one track, while you hold a button. |
-| Keys | **Perform** | [Playing the chosen track](midi.md#playing-from-the-keys) over the song. |
-| Looper | **Perform**, **Loops** | Recording a voice or an instrument in layers. |
+| Moves | **Remix** | Bending the whole song, or one track, while you hold a button. |
+| Keys | **Devices** | [Playing the chosen track](midi.md#playing-from-the-keys) over the song. |
+| Looper | **Devices**, **Loops** | Recording a voice or an instrument in layers. |
 | Remix | [The Remix room](#room:remix/in) | Starting the parts of the song in a new order. |
 | Decks | [The Decks room](#room:decks/in) | Mixing two songs. |
 | Picture | **Video** | Showing [the picture](video.md) to an audience. |
@@ -33,11 +33,11 @@ To repeat one part of the song:
 
 ## Bending the sound while it plays
 
-The first box of **Perform** has twelve moves. A move works while you hold it, and the song goes on as before when you let go.
+The twelve moves sit below the parts in **Remix**. A move works while you hold it, and the song goes on as before when you let go.
 
 To play a move:
 
-1. Click the name of the song in the bar, and choose **Perform**.
+1. Open [Remix](#room:remix/in) in **Studios**.
 2. Choose **Everything** or one track beside **What they move**.
 3. Press the play button in the bar.
 4. Hold **Filter drop**.
@@ -57,7 +57,7 @@ A loop is one round button. It always does the next thing: it records, plays or 
 
 To record a loop with two layers:
 
-1. Click the name of the song in the bar, and choose **Perform**.
+1. Select a track and open **Devices**. Scroll to **Loops**.
 2. Choose the track, or **Microphone**, in the menu **Record** of the box **Loops**.
 3. Choose **2 bars** in the menu **For**.
 4. Press the play button in the bar.
@@ -76,7 +76,7 @@ In the Remix room you start the parts of the song by hand, and the room writes d
 
 To record a remix:
 
-1. Press **Remix** in **Perform**.
+1. Open [Remix](#room:remix/in) in **Studios**.
    The room shows a column for each part, and a row for each track.
 2. Press **Record a remix**.
 3. Press the names of the parts in the order that you want.
@@ -92,7 +92,7 @@ The Decks room has two decks and a fader between them. Deck A has the song that 
 
 To mix a second song in:
 
-1. Press **Decks** in **Perform**.
+1. Open [Decks](#room:decks/in) in **Studios**.
    Deck A gets the song ready, and a number shows how much is done.
 2. Press **Choose a song** on deck B, and choose one.
    The songs you kept are in the list under **Yours**.

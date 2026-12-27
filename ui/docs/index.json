@@ -1440,7 +1440,7 @@
  {
   "name": "live",
   "title": "Playing live",
-  "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The editor Perform holds the tools for it. To open it, click the name of the song in the bar, and choose Perform.",
+  "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. Open Studios in the browser to find Remix and Decks. For keys and loops, select a track and open Devices.",
   "part": "studio",
   "group": "Recording and Playing",
   "number": "2.16",
@@ -20506,7 +20506,7 @@
   "group": "Commands",
   "number": "7.138",
   "path": "ref/cmd-transport",
-  "cells": 54,
+  "cells": 52,
   "heads": [
    {
     "id": "follow-adopt",
@@ -20575,14 +20575,6 @@
    {
     "id": "keys-play",
     "text": "keys.play"
-   },
-   {
-    "id": "perform-clearlane",
-    "text": "perform.clearLane"
-   },
-   {
-    "id": "perform-cleartrack",
-    "text": "perform.clearTrack"
    },
    {
     "id": "play-duetanswer",
@@ -23580,10 +23572,6 @@
     "text": "Console"
    },
    {
-    "id": "perform",
-    "text": "Perform"
-   },
-   {
     "id": "video",
     "text": "Video"
    },
@@ -24799,8 +24787,8 @@
     "sub": 1
    },
    {
-    "id": "perform",
-    "text": "Perform",
+    "id": "ramps-and-stutter",
+    "text": "Ramps and stutter",
     "sub": 1
    },
    {

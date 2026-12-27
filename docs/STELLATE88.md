@@ -153,7 +153,7 @@ Some subjects have a document of their own, which goes further than this one:
 | 2 | [The formant choir](machine/singing-and-samples.md#2-the-formant-choir) |  |
 | 3 | [The effects processor: three send effects](machine/mix.md#3-the-effects-processor-three-send-effects) | [3.1](machine/mix.md#31-the-chain-width-and-the-effects-processors-revisions) |
 | 4 | [Mangles](machine/song.md#4-mangles) |  |
-| 5 | [Perform](machine/song.md#5-perform) |  |
+| 5 | [Parameter ramps](machine/song.md#5-parameter-ramps) |  |
 | 6 | [The song as a picture of a floppy](machine/screens.md#6-the-song-as-a-picture-of-a-floppy) |  |
 | 7 | [The engine and its hosts](machine/screens.md#7-the-engine-and-its-hosts) |  |
 | 8 | [The genres and the composer](machine/composer.md#8-the-genres-and-the-composer) |  |
@@ -162,7 +162,7 @@ Some subjects have a document of their own, which goes further than this one:
 | 11 | [Scenes and sections](machine/song.md#11-scenes-and-sections) |  |
 | 12 | [The voice engine](machine/voices.md#12-the-voice-engine) |  |
 | 13 | [The memory map](machine/screens.md#13-the-memory-map) | [13.2](machine/screens.md#132-the-regions) |
-| 14 | [The strip's EQ and the PERFORM view](machine/mix.md#14-the-strips-eq-and-the-perform-view) | [14.1](machine/mix.md#141-the-strip-eq) [14.3](machine/mix.md#143-the-perform-commands) [14.4](machine/mix.md#144-river-plays-a-cube) |
+| 14 | [The strip's EQ](machine/mix.md#14-the-strips-eq) | [14.1](machine/mix.md#141-the-strip-eq) [14.4](machine/mix.md#144-river-plays-a-cube) |
 | 15 | [Everything modulatable](machine/song.md#15-everything-modulatable) | [15.1](machine/song.md#151-the-destinations) [15.2](machine/song.md#152-routes) [15.3](machine/song.md#153-on-the-screen-and-in-a-pattern) |
 | 16 | [How the band produces a song](machine/composer.md#16-how-the-band-produces-a-song) | [16.1](machine/composer.md#161-the-genres-mix-profile) |
 | 17 (used twice) | [SMART MIX](machine/mix.md#17-smart-mix) | [17.3](machine/mix.md#173-smart-mixs-eq-and-dynamics) |

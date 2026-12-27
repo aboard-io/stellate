@@ -192,7 +192,7 @@ const items = (g, el) => {
     { label: msg('song-menu-save-disk'), note: msg('song-menu-save-disk-note'), go: () => save(g) },
     { label: msg('song-menu-copy-link'), note: msg('song-menu-copy-link-note'), go: () => share(g) },
     '-',
-    ...[['chords', msg('tabs-chords')], ['moves', msg('tabs-perform')], ['video', msg('tabs-video')]].map(([tab, label]) => ({ label, go: () => A.nav.open(tab) })),
+    ...[['chords', msg('tabs-chords')], ['video', msg('tabs-video')]].map(([tab, label]) => ({ label, go: () => A.nav.open(tab) })),
     '-',
     { label: msg('song-menu-settings'), go: settings },
   ];

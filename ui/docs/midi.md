@@ -12,12 +12,12 @@ A browser must allow MIDI. Where it does not, the page has no button for a MIDI 
 
 ## Playing from the keys
 
-To play a track by hand, click the name of the song in the bar, and choose **Perform**. The box with the name of the track has the keys of the chosen track. Click a key, or use the letters of the computer.
+To play a track by hand, open **Devices**. The box with the name of the track has the keys of the chosen track. Click a key, or use the letters of the computer.
 
 To play the chosen track:
 
 1. Click the name of a track.
-2. Click the name of the song in the bar, and choose **Perform**.
+2. Open **Devices** and scroll to the keys or drum pads.
 3. Press **Play from the keys**.
    The keys show letters. A is C, S is D, and W is the black key between them.
 4. Press A, D and G together.
@@ -57,7 +57,7 @@ To write what you play into a part:
 
 1. Click the name of a part above the bars.
 2. Click the name of a track.
-3. Press **Play from the keys** in **Perform**.
+3. Press **Play from the keys** in **Devices**.
 4. Press **Record**.
    The part goes round, and the button says **Stop**.
 5. Play the notes.
@@ -82,7 +82,7 @@ To teach a setting:
 
 The same menu then has **Stop following**, with the number of the controller.
 
-To teach several, press **More** in the box with the keys in **Perform**, and then **Teach knobs**. Touch a setting on the page, move a knob on the controller, and go on with the next.
+To teach several, press **More** in the box with the keys in **Devices**, and then **Teach knobs**. Touch a setting on the page, move a knob on the controller, and go on with the next.
 
 ## Saving the notes as a MIDI file
 

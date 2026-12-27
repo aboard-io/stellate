@@ -95,7 +95,7 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 | `tone` and `strip`, surface-map.js:81–83, daw-parts.js:38–59 | Bands and rails | EQ, gate, compression and level | Form each | F1 C. Replace mute, solo and lamps with driven readouts. |
 | `bus` and `master`, surface-map.js:88–96 | Return and funnel | Return, desk gain, EQ, compressor, glue, tape, limiter, out | Form and Page | F1 C. Remove Balance and Export from map. Use actual ceiling instead of example wave. |
 | `mixing` desk, groups and sidechains, daw.js:330–345, daw-mixing.js:12–31 | Fader bank | Pan, group and routing lines | Desk, channels | F2 D. Keep bank scroll and selected channel outside drawer. |
-| `perform` keys, pads, recording, speech and loop, daw.js:355, daw-playing.js:59–105 | Hand and keys | Held notes and take state | Desk, perform | F1 D. Arm only by explicit action. Release held input on cancel and keep take state in host. |
+| Devices keys, pads, recording, speech and loop, daw.js:355, daw-playing.js:59–105 | Hand and keys | Held notes and take state | Desk, Devices | F1 D. Arm only by explicit action. Release held input on cancel and keep take state in host. |
 | `video` row, stage, layers, pictures, daw-rows.js:138–154, daw-video.js:47, :61, :107, :169 | Perforations | Scene spans and still | Time, scene and stage | F1 D. Use inert stills and keep scene selection across rebuilds. |
 
 ## Rooms

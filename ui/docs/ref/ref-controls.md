@@ -55,7 +55,6 @@ Table: The song menu
 | **Save as a disk** | Button | Saves a picture of a disk with the whole song inside it. |
 | **Copy a link** | Button | Copies a link that holds the whole song. |
 | **Chords** | Button | Opens the chords of the song in the editor. |
-| **Perform** | Button | Opens the pads and the scenes for playing the song live. |
 | **Video** | Button | Opens the video of the song in the editor. |
 | **Settings** | Menu | Holds **Language**, **Note names** and **Shortcuts**: the words on the screen, how notes are named, and the keys. |
 
@@ -163,7 +162,7 @@ Table: The editor
 | --- | --- | --- |
 | **Tabs** | Clip, Devices, Mixer | **Clip** shows the notes, **Devices** the instrument and its effects, and **Mixer** the strips of all tracks. |
 | **Fill the window** | ON, OFF | Gives the editor the whole height of the window. |
-| **Parts of the whole song** | Chords, Mix, Perform, Video | Chooses what of the whole song the editor shows, when it shows the song. |
+| **Parts of the whole song** | Chords, Mix, Video | Chooses what of the whole song the editor shows, when it shows the song. |
 | **Close** | Button | Closes the editor. The song then has the whole height of the window. |
 
 ## Sound
@@ -180,6 +179,10 @@ Table: Sound. The instrument
 | **All settings** | ON, OFF | Shows every box of the sound. It stays on for the other tracks until you press it again. |
 | **Its menu** | Menu | The three dots hold **Replace instrument**, **Edit sound**, **Save preset** and **Tuning**. |
 | **The instrument's name** | Button | Opens the face of the instrument. |
+| **Play from the keys** | ON, OFF | Plays the chosen track from the letters of the keyboard. |
+| **Letters’ loudness** | 1 to 127 | Sets how loud the letters play. |
+| **MIDI keyboard** | ON, OFF | Plays the chosen track from a MIDI keyboard. |
+| **Teach knobs** | ON, OFF | Pairs each setting you touch with the next MIDI knob you move. |
 
 Table: Sound. The shapes
 
@@ -345,6 +348,27 @@ Table: Sound. Lyrics
 | **Lyrics** | Text | Holds the words, a line for each phrase. |
 | **Clear** | Button | Takes the words out. |
 | **Apply** | Button | Puts the words on the notes of the track. |
+
+Table: Sound. Record
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Record** | ON, OFF | Records what you play into the pattern. |
+| **Click** | ON, OFF | Plays a click on every beat. |
+| **Straighten** | 0 to 100 | Sets how far a recorded note moves to the nearest step. |
+
+Table: Sound. Loops
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A loop** | Record, Play, Stop | Records a loop, then plays it and stops it. |
+| **What is recorded** | The track, Microphone | Chooses what goes into a loop. |
+| **Length of a new loop** | 1, 2 or 4 bars | Sets how long the next loop is. |
+| **Level** | 0 to 200 | Sets how loud the loop is. |
+| **Keeps** | 0 to 100 | Sets how much of the loop stays when you play over it. |
+| **Half as long** | Button | Halves the loop. |
+| **Twice as long** | Button | Doubles the loop. |
+| **Backwards** | ON, OFF | Plays the loop backwards. |
 
 ## Limits on the song
 
@@ -922,73 +946,6 @@ Table: Console. Groups and buses
 | **Add send bus** | Button | Adds a shared effect that tracks can send to. |
 | **Before the level** | ON, OFF | Sends the track to this bus before its level, so the send stays when the level goes down. |
 | **The level of a group** | 0 to 200 percent | Turns every track of the group up or down together. |
-
-## Perform
-
-This tab plays the song live: moves that you hold, an instrument to play, a recorder for what you play, and loops.
-
-Open it at `#moves`.
-
-Table: Perform. The moves
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Stutter** | Hold | Repeats a slice while you hold it. |
-| **Chop** | Hold | Cuts the sound up. |
-| **Reverse** | Hold | Plays the last bar backwards. |
-| **Shuffle** | Hold | Mixes the beats up. |
-| **Half time** | Hold | Plays at half the speed. |
-| **Scratch** | Hold | Moves the sound as a hand moves a record. |
-| **Filter drop** | Hold | Shuts the filter, and opens it when you let go. |
-| **Build** | Hold | Rises to a peak. |
-| **Echo out** | Hold | Lets the song trail away in echoes. |
-| **Brake** | Hold | Slows the song to a stop. |
-| **Spin back** | Hold | Winds the song back. |
-| **Breath** | Hold | Puts in a moment of silence. |
-| **Moves on** | Everything, or one track | Chooses what the moves act on. |
-
-Table: Perform. Play it live
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Remix** | Button | Opens the Remix room. |
-| **Decks** | Button | Opens the Decks room. |
-| **Tape** | Button | Opens the tape machine. |
-
-Table: Perform. Each box
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **More** | Button | Opens the rest of the controls of the box, and Less closes them. |
-
-Table: Perform. The instrument
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Play from the keys** | ON, OFF | Plays the chosen track from the letters of the keyboard. |
-| **Letters’ loudness** | 1 to 127 | Sets how loud the letters play. |
-| **MIDI keyboard** | ON, OFF | Plays the chosen track from a MIDI keyboard. |
-
-Table: Perform. Record
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Record** | ON, OFF | Records what you play into the pattern. |
-| **Click** | ON, OFF | Plays a click on every beat. |
-| **Straighten** | 0 to 100 | Sets how far a recorded note moves to the nearest step. |
-
-Table: Perform. Loops
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **A loop** | Record, Play, Stop | Records a loop, then plays it and stops it. |
-| **What is recorded** | The track, Microphone | Chooses what goes into a loop. |
-| **Length of a new loop** | 1, 2 or 4 bars | Sets how long the next loop is. |
-| **Level** | 0 to 200 | Sets how loud the loop is. |
-| **Keeps** | 0 to 100 | Sets how much of the loop stays when you play over it. |
-| **Half as long** | Button | Halves the loop. |
-| **Twice as long** | Button | Doubles the loop. |
-| **Backwards** | ON, OFF | Plays the loop backwards. |
 
 ## Video
 
@@ -1570,7 +1527,24 @@ Table: The Remix room
 | **A track** | ON, OFF | Chooses the track, for the sound that the moves act on. |
 | **Solo** | ON, OFF | Plays this track and no other. |
 | **Mute** | ON, OFF | Silences the track. |
-| **Moves on** | Everything, or one track | Chooses what the moves at the foot act on. They are the moves of [Perform](../live.md). |
+
+Table: The Remix room. The moves
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Stutter** | Hold | Repeats a slice while you hold it. |
+| **Chop** | Hold | Cuts the sound up. |
+| **Reverse** | Hold | Plays the last bar backwards. |
+| **Shuffle** | Hold | Mixes the beats up. |
+| **Half time** | Hold | Plays at half the speed. |
+| **Scratch** | Hold | Moves the sound as a hand moves a record. |
+| **Filter drop** | Hold | Shuts the filter, and opens it when you let go. |
+| **Build** | Hold | Rises to a peak. |
+| **Echo out** | Hold | Lets the song trail away in echoes. |
+| **Brake** | Hold | Slows the song to a stop. |
+| **Spin back** | Hold | Winds the song back. |
+| **Breath** | Hold | Puts in a moment of silence. |
+| **Moves on** | Everything, or one track | Chooses what the moves act on. |
 
 ## The Script room
 

@@ -432,7 +432,7 @@
     "chip.js",
     "notes.js", "note-make.js",
     "arrange.js",
-    "perform.js",
+    "remix.js",
     "sample.js",
     "audio.js",
     "clips.js",

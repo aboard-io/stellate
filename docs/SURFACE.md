@@ -106,7 +106,7 @@ the rest.
 Three places, from small to large. Use the smallest that holds it.
 
 1. **A module in an editor.** `S88Daw.plug('mix', g => [module, …])` from a file in the list in `ui/page.json`. The tabs are
-   `sound`, `effects`, `chords`, `mix`, `moves` (Perform) and `video`; the fields of a module are above `lay` in `ui/daw-grid.js`. Settings a
+   `sound`, `effects`, `chords`, `mix` and `video`; the fields of a module are above `lay` in `ui/daw-grid.js`. Settings a
    person needs less go in its `more`, which opens it sideways.
 2. **A room**, for an editor that wants the window: a line in `LIST` in `ui/rooms.js`, and a file that fills in
    `S88Rooms.made[KEY]`. `g.enter('room:KEY')` opens it, Escape closes it, and its address is `#room:KEY/in`. `ui/room-remix.js` is

@@ -90,7 +90,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `fxOrder` | list, 3 to 8 of 0 to 7 | 0, 0, 0 | The order in which the send effects run |
 | `fxPin` | 0 or 1 | 0 | Keeps the order of the send effects as set by hand |
 | `progs` | list, 1 to 64 objects | 1 | The chord sequences: see [Chord sequence](#chord-sequence) |
-| `perform` | object | none | The settings of live playing: see [Perform](#perform) |
+| `perform` | object | none | See [Ramps and stutter](#ramps-and-stutter) |
 | `seed` | whole number, 0 to 1,000,000,000 | 1 | The number that chance draws from. The same seed gives the same result |
 | `tables` | list, 0 to 64 objects | empty | Wavetables drawn in the song: see [Wavetable](#wavetable) |
 | `band` | any, or `null` | none | What the composer made the song from |
@@ -139,7 +139,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `bpm` | number, 1 to 1000 | 120 | The tempo at the point |
 | `to` | HOLD, LINE, LATE, EARLY | `HOLD` | How the tempo goes to the next point. HOLD stays and then jumps, LINE goes straight there, LATE moves most at the end, EARLY moves most at the start |
 
-### Perform
+### Ramps and stutter
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |

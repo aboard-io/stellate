@@ -68,7 +68,7 @@ try {
   };
   {
     const heights = new Set();
-    for (const [t, name] of [[0, 'sound'], [3, 'sound'], [4, 'effects'], [3, 'moves'], [3, 'video']]) {
+    for (const [t, name] of [[0, 'sound'], [3, 'sound'], [4, 'effects'], [3, 'video']]) {
       await p.evaluate(t => { window.S88Daw.ui.t = t; }, t); await tab(name); await settle(); await settle();
       const seen = await ev(grid);
       if (seen.sideways) heights.add(seen.height);
@@ -86,7 +86,7 @@ try {
       .filter(e => { const q = e.getBoundingClientRect(); return q.width && out(q); })
       .map(e => (c.querySelector('h3')?.textContent || 'card') + ': ' + (e.textContent || e.getAttribute('aria-label') || e.tagName).slice(0, 20));
   });
-  for (const id of ['chords', 'mix', 'moves', 'effects', 'sound']) { await tab(id); await settle(); assert.equal(await ev(() => document.documentElement.scrollWidth), 1740, id); assert.deepEqual(await ev(spills), [], id + ': all inside its card'); }
+  for (const id of ['chords', 'mix', 'effects', 'sound']) { await tab(id); await settle(); assert.equal(await ev(() => document.documentElement.scrollWidth), 1740, id); assert.deepEqual(await ev(spills), [], id + ': all inside its card'); }
   await same('looking changes nothing');
   // more opens sideways, on every sound: nothing is under the drawer's edge
   const flat = async why => { await settle(); assert(await ev(() => { const b = document.querySelector('.body'); return b.scrollHeight - b.clientHeight; }) < 2, why + ': sideways only'); assert.deepEqual(await ev(spills), [], why); };

@@ -86,7 +86,7 @@ The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold`
 | `scenes`, `sections`, `curScene` | lists, int | 1 to 64, 0 to 512, 0 to 63 | | [section 11](#11-scenes-and-sections) |
 | `progs` | list | 1 to 64 | one | the chord sequences, below |
 | `fx`, `fxOrder`, `fxPin` | lists, 0 or 1 | 3 slots | | the send effects, below |
-| `perform` | object | `smooth`, `stutter`, `stutterLen` 0 to 4 | STEP, 0, 2 | [section 5](#5-perform) |
+| `perform` | object | `smooth`, `stutter`, `stutterLen` 0 to 4 | STEP, 0, 2 | [section 5](#5-parameter-ramps) |
 | `seed` | int | 0 to 1e9 | 1 | the dice of chances and mangles |
 | `tables` | list | 64 | | drawn wavetables: `name`, up to 64 `frames`, `dims` |
 | `cubes`, `sampleLoops` | list, map | 16 cubes | | recorded cubes and the loop points of samples; see [the cube](../CUBE.md) |
@@ -451,7 +451,7 @@ The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left`, `
 
 The code is `src/stellate88/Mangles.cpp`, whose table is `M.MANGLES` on the screen. The tests are `tests/mangle.test.mjs`, `tests/commands/mangles.js` and, for an operator's chain, `tests/s88opmangle.cpp`.
 
-## 5. Perform
+## 5. Parameter ramps
 
 A performance move turns a control while the song plays, in time with it. The move ends on the beat or takes a set time to get there.
 
@@ -462,8 +462,6 @@ A performance move turns a control while the song plays, in time with it. The mo
 | 1/4, 1/2, 1 BAR, 2 BARS, 4 BARS, 8 BARS | glides over that long |
 
 The song's default is `perform.smooth`. The voices follow a move every 16 samples and the strips every sample, so a slow filter fade has no steps in it.
-
-The commands in `ui/os/app/perform.js` include `perform.stop` to stop moves and `perform.clearLane` and `perform.clearTrack` to remove recorded moves.
 
 ### Host parameters
 

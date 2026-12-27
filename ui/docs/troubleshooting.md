@@ -163,13 +163,13 @@ To find the error in a long script:
 
 ## MIDI that is not seen
 
-A MIDI keyboard plays the chosen track when it is turned on in **Perform**.
+A MIDI keyboard plays the chosen track when it is turned on in **Devices**.
 
 To play from a MIDI keyboard:
 
 1. Connect the keyboard to the computer.
 2. Click the name of the track that it is to play.
-3. Click the name of the song in the bar, and choose **Perform**.
+3. Open **Devices** and press **More** in the box with the keys.
 4. Turn on **MIDI keyboard**.
    The browser asks whether the page can use MIDI.
 5. Allow it.

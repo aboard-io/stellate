@@ -1,6 +1,6 @@
 {
  "about": "These commands start and stop the music, play notes and record. They also hold the small studios that you play by hand, and the jam room for several players.",
- "intro": "PLAY plays the song, section after section. **LOOP SCENE** plays one scene again and again, and recording goes into that scene. A change that is made while the music plays starts at the next bar, so that nothing stops on the way.\n\nThe other commands come in groups:\n\n- `keys` plays notes on the selected track, as the keys of the computer do.\n- `follow` chooses whether the tracks move with the chords of the song.\n- `perform` takes out lanes that were recorded. A move can be recorded as an automation lane.\n- `play` works the play studios, such as the orbits, the garden and the duet. Most of these change only their studio, until a command such as `play.gardenCapture` writes the music into the song.\n- `jam` connects several players.",
+ "intro": "PLAY plays the song, section after section. **LOOP SCENE** plays one scene again and again, and recording goes into that scene. A change that is made while the music plays starts at the next bar, so that nothing stops on the way.\n\nThe other commands come in groups:\n\n- `keys` plays notes on the selected track, as the keys of the computer do.\n- `follow` chooses whether the tracks move with the chords of the song.\n- `play` works the play studios, such as the orbits, the garden and the duet. Most of these change only their studio, until a command such as `play.gardenCapture` writes the music into the song.\n- `jam` connects several players.",
  "guide": [
   "first-song",
   "live",
@@ -186,27 +186,6 @@
    "example": "track.select t=2\nkeys.play n=64 vel=70 tap=true",
    "see": [
     "keys.note"
-   ]
-  },
-  "perform.clearLane": {
-   "about": "Removes the automation lane of one control from the current pattern of a track.",
-   "args": {
-    "k": "The control, such as `\"CUTOFF\"`. The names are those of `perform.gesture`."
-   },
-   "errors": "`NO LANE MOVES THIS CONTROL IN THIS PATTERN` when there is no such lane",
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nperform.clearLane t=1 k=\"CUTOFF\"",
-   "see": [
-    "perform.clearTrack",
-    "automation"
-   ]
-  },
-  "perform.clearTrack": {
-   "about": "Removes from the current pattern of a track every lane that a PERFORM control can record.",
-   "errors": "`THE TRACK HAS NO RECORDED LANES IN THIS PATTERN` when there are none",
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.add dst=\"PAN\"\nperform.clearTrack t=1",
-   "see": [
-    "perform.clearLane",
-    "automation"
    ]
   },
   "play.duetAnswer": {

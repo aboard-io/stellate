@@ -307,7 +307,7 @@
   },
   {
    "title": "Playing from the keys",
-   "about": "These keys play the chosen track while **Play from the keys** is on in the Perform tab, or **Keys** in the note editor. No other shortcut has a letter then.",
+   "about": "These keys play the chosen track while **Play from the keys** is on in **Devices**, or **Keys** in the note editor. No other shortcut has a letter then.",
    "keys": [
     [
      "A S D F G H J K L",

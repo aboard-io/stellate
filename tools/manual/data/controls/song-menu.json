@@ -74,11 +74,6 @@
    "about": "Opens the chords of the song in the editor."
   },
   {
-   "name": "Perform",
-   "range": "Button",
-   "about": "Opens the pads and the scenes for playing the song live."
-  },
-  {
    "name": "Video",
    "range": "Button",
    "about": "Opens the video of the song in the editor."
