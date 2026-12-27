@@ -8,6 +8,7 @@ mangle HARMONY
   copies = 1 + (dice(index) < CHANCE)
   size = digit(75432, (abs(INTERVAL * 2 - 9) - 1) / 2)
   by = pick(INTERVAL < 5, -size, size)
-  note = pick(copy, degrees(note, by), note)
+  across = note + pick(by < 0, 0 - octave, octave)
+  note = pick(copy, pick((size == 7) * (octave - 12), across, degrees(note, by)), note)
   vel = pick(copy, (vel * 85 + 50) / 100, vel)
 end

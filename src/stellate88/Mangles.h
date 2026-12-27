@@ -23,20 +23,20 @@ enum MangleType {
 // The note microcode (49, MANGLER DESIGN). Ops: as the VSE-88's pixel microcode's arithmetic (32-bit, wrapping; a division by 0 is 0,
 // MOD floored), and the music's: HASH a die 0..99, SNAP into the scale, DEG scale degrees up or down, TONE a chord tone;
 // EMIT a: more than one note of one (R[a] copies: while COPY + 1 < R[a], the note so far is sent and the program runs
-// again for the next copy); DIGIT a table of digits (digit b of a); FADE 1000 softened a% b times over (55).
+// again for the next copy); DIGIT a table of digits (digit b of a); FADE 1000 softened a% b times over (55), SEMIS key a moved by b half steps.
 enum NoteOp : uint8_t { NO_CONST, NO_IN, NO_ADD, NO_SUB, NO_MUL, NO_DIV, NO_MOD, NO_AND, NO_OR, NO_XOR, NO_SHL, NO_SHR, NO_MIN, NO_MAX, NO_ABS,
-    NO_LT, NO_EQ, NO_SEL, NO_HASH, NO_SNAP, NO_DEG, NO_TONE, NO_EMIT, NO_DIGIT, NO_FADE, NOTE_OPS };
+    NO_LT, NO_EQ, NO_SEL, NO_HASH, NO_SNAP, NO_DEG, NO_TONE, NO_EMIT, NO_DIGIT, NO_FADE, NO_SEMIS, NOTE_OPS };
 // IN's inputs: the note (a drum track's pad; a generator's -1), its velocity, where it starts and how long it is (in
 // twelfths of a step), its place among the bar's notes and how many there are (a generator: the step, the steps), the
 // bar, the steps a bar, the chord's root (0..11, at the note; a key modulo the octave's keys, where those are not twelve), its accent (0 or 1), the mangle's four settings (0..127),
-// which copy of the note this run is (0 the first: EMIT)
-enum NoteIn : uint8_t { NI_NOTE, NI_VEL, NI_START, NI_LEN, NI_INDEX, NI_COUNT, NI_BAR, NI_STEPS, NI_ROOT, NI_ACCENT, NI_K0, NI_COPY = NI_K0 + 4, NOTE_INS };
+// which copy of the note this run is (0 the first: EMIT), the number of keys in an octave
+enum NoteIn : uint8_t { NI_NOTE, NI_VEL, NI_START, NI_LEN, NI_INDEX, NI_COUNT, NI_BAR, NI_STEPS, NI_ROOT, NI_ACCENT, NI_K0, NI_COPY = NI_K0 + 4, NI_OCTAVE, NOTE_INS };
 // An empty string if a program is good, else why not; a song's design read (bad: ok false, so the mangle passes its notes)
 const char* noteVerify(const NoteProg& p);
 NoteProg noteProgFromJson(const Json& m);
 // One run (a copy: in[NI_COPY]): the inputs, the dice's salt, the scale and the chord at the note. out: note, velocity,
 // shift, length (R0..R3). True where an EMIT ended it: another copy follows
-bool noteRun(const NoteProg& p, const int32_t* in, uint32_t salt, int key, const std::vector<int>& scale, const Chord& ch, int32_t* out, int per = 12);
+bool noteRun(const NoteProg& p, const int32_t* in, uint32_t salt, int key, const std::vector<int>& scale, const Chord& ch, int32_t* out, const KeyOctave* oct);
 enum DevelopWord { DW_AGAIN, DW_UP, DW_SLOW, DW_HEAD, DW_FLIPPED, DW_BACKWARDS, DW_OCTAVES, DW_BUSIER, DW_SPARSER, DW_HALF, DW_PEDAL, DW_WALKS, DW_EIGHTHS,
     DW_GROWS, DW_LANDS, DW_CARRIES, DW_ANSWER, DW_SHORTER, DW_LATER, DW_LONGER, DW_DOUBLED, DW_PICKUP, DW_NOPICK, // (section 28: the band's other words)
     DW_PADS, DW_RINGS, DW_CHUGS, DW_PICKS, DW_HATS, DW_RIDE, DW_FILL, DW_STOPS, DW_OUT, DW_COUNT };

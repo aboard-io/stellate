@@ -1195,7 +1195,11 @@ M.scaleSteps = name => {
 };
 M.NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 /** where the tuning's octave is not twelve keys, how it lies on them (ui/os/music/octave.js); null: it is twelve. s: the song, none for the one that is open @type {S88Model['octave']} */
-M.octave = (s, tr) => { s ||= M.song; return s && (s.tuning || tr && tr.tuning) && M.octaveOf ? M.octaveOf(s, tr) : null; };
+M.octave = (s, tr) => {
+  s ||= M.song;
+  const o = s && (s.tuning || tr && tr.tuning) && M.octaveOf ? M.octaveOf(s, tr) : null;
+  return o?.per === 12 ? null : o; // a twelve-key destination is needed only when bringing chords across
+};
 /** keys to the octave of a song, or of a track of it: twelve, mostly @type {S88Model['perOctave']} */
 M.perOctave = (s, tr) => M.octave(s, tr)?.per || 12;
 M.noteName = (n, tr) => { const o = M.octave(M.song, tr); return o ? o.name(n) : M.NOTE_NAMES[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1); };
@@ -1736,7 +1740,10 @@ M.spellChord = (c, prev = [], low = 48, key, scale, song) => { // song: whose tu
   if (!p) return [];
   const per = song && M.octave(song)?.per || 12;
   low = clamp(low | 0, 0, 115);
-  const bassNote = low + (((p.bass - low) % per) + per) % per, pcs = /** @type {number[]} */ ([]);
+  let bassNote = low + (((p.bass - low) % per) + per) % per;
+  if (bassNote > 127) bassNote -= per;
+  if (bassNote < 0) return [];
+  const pcs = /** @type {number[]} */ ([]);
   for (const t of p.tones) { const pc = (((p.root + t) % per) + per) % per; if (!pcs.includes(pc)) pcs.push(pc); }
   const out = [];
   if (prev && prev.length) {

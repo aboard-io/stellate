@@ -256,6 +256,7 @@ const under = (list, s, i) => { const v = voiced(list, s)[i]; return !v ? null :
 /** The inversions for the whole list that ask the least of the bass, the first chord left as it is. A chord with notes, a slash or a
  *  held bass of its own is left alone: somebody chose it @param {any[]} list @param {any} s */
 const smooth = (list, s) => {
+  const o = M.octave(s);
   const free = (/** @type {number} */ i) => i > 0 && !list[i].bass && !list[i].voicing && !list[i].addBass && !H.pedalAt(list, i);
   /** @typedef {{ cost: number, low: number, inv: number, from: any }} Way */
   let ways = /** @type {Way[]} */ ([]);
@@ -263,8 +264,8 @@ const smooth = (list, s) => {
     const x = read(c, s), invs = x && free(i) ? x.tones.slice(0, 4).filter(t => t < 12).map((_, k) => k) : [c.inv || 0];
     ways = invs.map(inv => {
       const plain = inv === 0 ? 0 : inv === 2 && x && x.tones.length === 3 ? 5 : 2, ch = free(i) ? turned(c, inv) : c;
-      if (!ways.length) return { cost: 0, low: voiced([ch], s)[0].tones[0], inv, from: null };
-      return ways.map(w => { const low = H.nextBass(ch, s, w.low), d = Math.abs(low - w.low); return { cost: w.cost + d + (d > 7 ? 3 : 0) + plain, low, inv, from: w }; }).reduce((p, q) => q.cost < p.cost ? q : p);
+      if (!ways.length) return { cost: 0, low: H.voiced([ch], s)[0].tones[0], inv, from: null };
+      return ways.map(w => { const low = H.nextBass(ch, s, w.low), d = Math.abs(o ? o.pitch(low) - o.pitch(w.low) : low - w.low); return { cost: w.cost + d + (d > 7 ? 3 : 0) + plain, low, inv, from: w }; }).reduce((p, q) => q.cost < p.cost ? q : p);
     });
   });
   if (!ways.length) return [];

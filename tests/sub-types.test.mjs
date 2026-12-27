@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { H, engine, rms, SR } from './hosts-kit.mjs';
 await H.ready;
@@ -60,10 +61,11 @@ test('a song goes on where it was: the passes in the sections before', () => {
   assert.deepEqual([0, 1, 2, 3].map(i => E.playsBefore(s, T, i)), [0, 0, 3, 5]);
 });
 test('an export: the MIDI as played and as written has the picture of each time round, and the WAV is the same twice', async () => {
-  fresh([]); ok('sub.life', { k: 0, rule: 'B2/S/C3', seed: 5, fill: 12 }); await import('../ui/export-core.js'); const X = globalThis.S88Export, factory = createRequire(import.meta.url)('../ui/s88engine.js');
+  fresh([]); ok('sub.life', { k: 0, rule: 'B2/S/C3', seed: 5, fill: 12 }); await import('../ui/export-core.js'); const X = globalThis.S88Export;
+  const base = resolve(process.env.S88_ENGINE_DIR || new URL('../ui/', import.meta.url).pathname, 's88engine'), factory = createRequire(import.meta.url)(base + '.js');
   const s = JSON.parse(M.songForEngine(M.song)), sc = s.scenes[0]; s.tracks = s.tracks.slice(0, T + 1); Object.assign(s.tracks[T], { human: 0, div: 1, mangles: [], follow: 'OFF', clock: 'RESET' }); s.scenes = [{ ...sc, pats: s.tracks.map((_, i) => (i === T ? 0 : -1)) }]; s.sections = [{ scene: sc.id, bars: 3 }, { scene: sc.id, bars: 2 }]; s.bpm = 120; s.swing = 50;
-  const STEPS = 80, times = Float64Array.from({ length: STEPS + 1 }, (_, i) => i / 8), wasm = readFileSync(new URL('../ui/s88engine.wasm', import.meta.url)), want = []; s.sections.forEach((_, k) => TY.grown(s, T, s.tracks[T].patterns[0], k).forEach((l, i) => l.forEach(n => want.push([(k * 3 + i) * 16 + n.s, n.n].join(':')))));
-  const bytes = async f => Buffer.from(await new Blob(f.parts).arrayBuffer()), out = async midi => { const e = await X.openEngine(factory, { wasm: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.length) }, 48000); return X.render(e, { song: s, rate: 48000, format: '16', times, from: 0, to: STEPS, tail: 0, midi, mix: true, grown: [...s.tracks.keys()].map(t => (t === T ? s.sections.map((_, k) => TY.grown(s, T, s.tracks[T].patterns[0], k)) : null)) }); };
+  const STEPS = 80, times = Float64Array.from({ length: STEPS + 1 }, (_, i) => i / 8), wasm = readFileSync(base + '.wasm'), want = []; s.sections.forEach((_, k) => TY.grown(s, T, s.tracks[T].patterns[0], k).forEach((l, i) => l.forEach(n => want.push([(k * 3 + i) * 16 + n.s, n.n].join(':')))));
+  const bytes = async f => Buffer.from(await new Blob(f.parts).arrayBuffer()), out = async midi => { const e = await X.openEngine(factory, { program: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.length) }, 48000); return X.render(e, { song: s, rate: 48000, format: '16', times, from: 0, to: STEPS, tail: 0, midi, mix: true, grown: [...s.tracks.keys()].map(t => (t === T ? s.sections.map((_, k) => TY.grown(s, T, s.tracks[T].patterns[0], k)) : null)) }); };
   const on = b => { const l = []; let at = 14; while (at < b.length) { const end = at + 8 + b.readUInt32BE(at + 4); at += 8; let tick = 0; while (at < end) { let d = 0, c; do { c = b[at++]; d = d * 128 + (c & 127); } while (c & 128); tick += d; const st = b[at++]; if (st === 0xFF) { at++; at += 1 + b[at]; } else { const n = b[at++], v = st >> 5 === 6 ? 1 : b[at++]; if (st >> 4 === 9 && v) l.push([Math.round(tick / (b.readUInt16BE(12) / 4)), n].join(':')); } } } return l.sort(); };
   const a = await out('played'), b = await out('written'), midi = r => (r.midi.parts ? bytes(r.midi) : Buffer.from(r.midi.data || r.midi)); assert(want.length > 20);
   assert.deepEqual(on(await midi(b)), want.sort(), 'as written'); assert.deepEqual(on(await midi(a)), want, 'as played'); assert((await bytes(a.files[0])).equals(await bytes(b.files[0])), 'the same sound');

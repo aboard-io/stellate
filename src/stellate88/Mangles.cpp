@@ -336,7 +336,8 @@ static int32_t noteFade(int32_t a, int32_t b) {
     for (int64_t i = 0; i < n && f; ++i) f = (f * q + 50) / 100;
     return int32_t((f * 1000 + 32768) >> 16);
 }
-bool noteRun(const NoteProg& p, const int32_t* in, uint32_t salt, int key, const std::vector<int>& scale, const Chord& ch, int32_t* out, int per) {
+bool noteRun(const NoteProg& p, const int32_t* in, uint32_t salt, int key, const std::vector<int>& scale, const Chord& ch, int32_t* out, const KeyOctave* oct) {
+    const int per = oct ? oct->per : 12;
     int32_t R[NOTE_REGS] = {};
     if (p.gen) { R[0] = -1; R[1] = 100; R[2] = 0; R[3] = 12; }
     else { R[0] = in[NI_NOTE]; R[1] = in[NI_VEL]; R[2] = 0; R[3] = in[NI_LEN]; }
@@ -349,7 +350,7 @@ bool noteRun(const NoteProg& p, const int32_t* in, uint32_t salt, int key, const
         int32_t v = 0;
         switch (q.op) {
         case NO_CONST: v = q.imm; break;
-        case NO_IN: v = in[q.imm]; break;
+        case NO_IN: v = q.imm == NI_OCTAVE ? per : in[q.imm]; break;
         case NO_ADD: v = int32_t(ua + ub); break;
         case NO_SUB: v = int32_t(ua - ub); break;
         case NO_MUL: v = int32_t(ua * ub); break;
@@ -382,6 +383,11 @@ bool noteRun(const NoteProg& p, const int32_t* in, uint32_t salt, int key, const
             uint32_t x = a < 0 ? 0u - ua : ua;
             for (int k = lim(b, 0, 9); k > 0; --k) x /= 10;
             v = int32_t(x % 10);
+            break;
+        }
+        case NO_SEMIS: {
+            const int offset = oct && per != 12 ? oct->over(lim(a, -128, 255), lim(b, -256, 256), 0) : b;
+            v = int32_t(ua + uint32_t(offset));
             break;
         }
         case NO_FADE: v = noteFade(a, b); break;
@@ -418,10 +424,10 @@ int followTrack(const Song& s, const Track* tr, int n, const Chord& ch, const Ch
     return n + semis + liftD;
 }
 
-int unfollowTrack(const Song& s, int n, const Chord& ch, const Chord& home, int how) {
+int unfollowTrack(const Song& s, const Track* tr, int n, const Chord& ch, const Chord& home, int how) {
     if (how == FOLLOW_OFF) return n;
-    if (how == FOLLOW_TONES) return followTrack(s, nullptr, n, ch, home, how) == n ? n : -1;
-    const Scale sc = keysOf(s, nullptr);
+    if (how == FOLLOW_TONES) return followTrack(s, tr, n, ch, home, how) == n ? n : -1;
+    const Scale sc = keysOf(s, tr);
     const int per = sc.per, liftD = ch.lift - home.lift;
     int w = n - liftD - near6(pmod(ch.root - ch.lift, per) - pmod(home.root - home.lift, per), per);
     if (how == FOLLOW_DEGREE) {
@@ -429,7 +435,7 @@ int unfollowTrack(const Song& s, int n, const Chord& ch, const Chord& home, int 
         const int a = rootDegree(sc, ch, ia), b = rootDegree(sc, home, ib);
         if (ia && ib) w = sc.shift(n - liftD, b - a);
     }
-    return w >= 0 && w <= 127 && followTrack(s, nullptr, w, ch, home, how) == n ? w : -1;
+    return w >= 0 && w <= 127 && followTrack(s, tr, w, ch, home, how) == n ? w : -1;
 }
 
 namespace {
@@ -481,23 +487,38 @@ constexpr int maxVoices = maxTones + 3; // a chord's notes, its bass, the root d
 void chordVoicing(const Chord& ch, int low, int spread, int* out, int& n, int per) { // close, above low, opened by spread (out: room for maxVoices)
     n = 0;
     const int root = low + pmod(ch.root - low, per);
+    // On a wide keyboard the requested register may not fit. Keep the class if it has a key.
+    auto append = [&](int v) {
+        if (per != 12) {
+            if (v > 127) v = nearPc(127, v, per);
+            else if (v < 0) v = pmod(v, per);
+            if (v < 0 || v > 127) return;
+        }
+        out[n++] = v;
+    };
     if (ch.nv > 0) { // the composer's own voicing: its notes from the root, as written (the bass in it)
-        for (int k = 0; k < ch.nv && n < maxTones; ++k) out[n++] = std::clamp(root + ch.voicing[k], 0, 127);
+        for (int k = 0; k < ch.nv && n < maxTones; ++k) {
+            const int v = root + ch.voicing[k];
+            append(per == 12 ? clampNote(v) : v);
+        }
         std::sort(out, out + n);
     } else {
         for (int k = 0; k < ch.n && n < maxTones; ++k) {
             int v = root + ch.tones[k];
             while (v >= low + per + (k > 0 && ch.tones[k] > per ? per : 0) && ch.tones[k] <= per) v -= per; // fold into the octave
             v += per * ((k * spread) / 2);
-            out[n++] = v;
+            append(v);
         }
         std::sort(out, out + n);
-        if (ch.bass != ch.root && n < maxTones + 1) { int b = low + pmod(ch.bass - low, per) - per; out[n++] = std::max(0, b); }
+        if (ch.bass != ch.root && n < maxTones + 1) append(nearPc(low - 1, ch.bass, per));
     }
     // the root doubled below the lowest note, then the pedal under everything
-    auto under = [&](int pc) { int lo = 127; for (int k = 0; k < n; ++k) lo = std::min(lo, out[k]); int b = lo - 1 - pmod(lo - 1 - pc, per); return std::max(0, b); };
-    if (n > 0 && ch.addBass && n < maxVoices) { const int b = under(ch.root); out[n++] = b; }
-    if (n > 0 && ch.pedal >= 0 && n < maxVoices) { const int b = under(ch.pedal); out[n++] = b; }
+    auto under = [&](int pc) {
+        const int lo = std::min(127, *std::min_element(out, out + n)), b = nearPc(lo - 1, pc, per);
+        append(per == 12 ? std::max(0, b) : b);
+    };
+    if (n > 0 && ch.addBass && n < maxVoices) under(ch.root);
+    if (n > 0 && ch.pedal >= 0 && n < maxVoices) under(ch.pedal);
 }
 
 bool sameChord(const Chord& a, const Chord& b) {
@@ -527,7 +548,12 @@ void progression(const MangleDef& m, const MangleCtx& c, NoteList& io) {
     auto put = [&](const Chord& ch, float t, float len, float strum) {
         int v[maxVoices], n = 0;
         chordVoicing(ch, int(m.p[2]), int(m.p[3]), v, n, per);
-        if (c.mode == MODE_MONO) { v[0] = int(m.p[2]) + pmod((ch.pedal >= 0 ? ch.pedal : ch.bass) - int(m.p[2]), per); n = 1; } // (a mono track: the bass, or the pedal held)
+        if (c.mode == MODE_MONO) { // the bass, or the pedal held
+            const int low = int(m.p[2]);
+            v[0] = low + pmod((ch.pedal >= 0 ? ch.pedal : ch.bass) - low, per);
+            if (v[0] > 127) v[0] -= per;
+            n = v[0] < 0 ? 0 : 1;
+        }
         for (int k = 0; k < n; ++k) { MNote x; x.t = t + strum * float(k); x.len = len; x.n = int16_t(clampNote(v[k])); x.v = vel; io.add(x); }
     };
     switch (int(m.p[1])) {
@@ -693,7 +719,7 @@ void noteMangle(const NoteProg& p, const int32_t* k, const MangleCtx& c, NoteLis
     auto each = [&](const MNote& x0, uint32_t s, const Chord& ch) {
         for (int cp = 0; cp < NOTE_COPIES && tmp.n < NoteList::cap; ++cp) {
             in[NI_COPY] = cp;
-            const bool more = noteRun(p, in, s, sc.key, *sc.sc, ch, out);
+            const bool more = noteRun(p, in, s, sc.key, *sc.sc, ch, out, c.track ? c.track->oct.get() : c.song->oct.get());
             send(x0, cp);
             if (!more) break;
         }
@@ -860,8 +886,12 @@ void rewrite(const MangleDef& m, int si, const MangleCtx& c, NoteList& io, NoteL
                 const float end = x.t + std::max(0.f, x.len), gap = y.t - end;
                 if (y.t < end - 1e-4f) continue;            // overlapping: a chord, not a line
                 if (gap > m.p[0] + 1e-4f) break;            // too far (the rest are later still)
-                const int d = std::abs(int(y.n) - int(x.n));
-                if (!(rule == 2 || (rule == 1 && d <= 2) || d == 0)) continue;
+                if (rule != 2 && x.n != y.n) {
+                    if (rule == 0) continue;
+                    const auto* o = c.track->oct.get();
+                    const double distance = o && o->per != 12 ? o->pitch(y.n) - o->pitch(x.n) : y.n - x.n;
+                    if (std::abs(distance) > 2.0001) continue; // NEAR: within a tone
+                }
                 x.len = y.t + std::max(0.f, y.len) - x.t;
                 if (m.p[2] >= 0.5f) x.v = std::max(x.v, y.v);
                 gone[j] = true;
@@ -996,7 +1026,8 @@ void develop(int word, const MangleCtx& c, NoteList& io, NoteList& tmp) {
         if (dr || io.n == 0) return;
         const int beat = beatSteps(c), r = rootNear(c, lowest());
         const int third = c.chord.n > 1 ? c.chord.tones[1] : over(c, r, 4), fifth = c.chord.n > 2 ? c.chord.tones[2] : over(c, r, 7);
-        int ap = nearPc(r + fifth + perOf(c) / 2, c.next.root, perOf(c)) - 1;
+        const int next = nearPc(r + fifth + perOf(c) / 2, c.next.root, perOf(c));
+        const int ap = next + over(c, next, -1);
         const int notes[4] = { r, r + third, r + fifth, ap };
         const int beats = K / beat;
         for (int b = 0; b < beats; ++b) {
@@ -1131,7 +1162,12 @@ void develop(int word, const MangleCtx& c, NoteList& io, NoteList& tmp) {
         std::sort(ns, ns + m);
         static const int ARP[8] = { 0, 1, 2, 1, 2, 3, 2, 1 };
         const float e = float(K) / 8;
-        for (int k = 0; k < 8; ++k) { MNote x; x.t = float(k) * e; x.len = e; static const int OFF[8] = { 0, 7, 12, 7, 12, 19, 12, 7 }; x.n = int16_t(m > 1 ? ns[ARP[k] % m] : clampNote(ns[0] + over(c, ns[0], OFF[k]))); x.v = clampVel(firstVel() * (k % 2 ? 0.8f : 1)); tmp.add(x); }
+        const int fifth = over(c, ns[0], 7), per = perOf(c), offsets[] = { 0, fifth, per, per + fifth };
+        for (int k = 0; k < 8; ++k) {
+            MNote x; x.t = float(k) * e; x.len = e;
+            x.n = int16_t(m > 1 ? ns[ARP[k] % m] : clampNote(ns[0] + offsets[ARP[k]]));
+            x.v = clampVel(firstVel() * (k % 2 ? 0.8f : 1)); tmp.add(x);
+        }
         replace();
         return;
     }
@@ -1602,7 +1638,7 @@ Json adoptFollow(const Json& in, bool each) {
             if (loose.count(p)) continue;
             // (through mangles it cannot be undone; a SUB's other variants are not rewritten)
             if (P.len <= 0 || !P.mangles.empty() || !P.subs.empty()) { loose.insert(p); ok = each; continue; }
-            const Chord home = homeChord(s, scene);
+            const Chord home = chordOn(s, &tr, homeChord(s, scene));
             const long steps = long(std::lround(double(s.sections[si].bars * s.sections[si].repeat) * 16 / D));
             bool one = true;
             for (long k = 0; k < steps && one; ++k)
@@ -1611,7 +1647,7 @@ Json adoptFollow(const Json& in, bool each) {
                     if (e.s != int(k % P.len)) continue;
                     const long bars = long(std::floor(double(k) * D / 16 + 1e-9));
                     const double beat = double(bars) * 4 + std::floor(std::fmod(double(k) * D, 16) / 4 + 1e-6);
-                    const int w = unfollowTrack(s, e.n, chordAt(s, scene, beat), home, FOLLOW_DEGREE);
+                    const int w = unfollowTrack(s, &tr, e.n, chordOn(s, &tr, chordAt(s, scene, beat)), home, FOLLOW_DEGREE);
                     if (w < 0) { one = false; break; }
                     auto it = want.find({ p, int(ni) });
                     if (it == want.end()) want[{ p, int(ni) }] = w;

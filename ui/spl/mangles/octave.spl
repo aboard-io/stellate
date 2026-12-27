@@ -4,5 +4,5 @@ mangle OCTAVE
   knob CHANCE = 50
   knob OCTAVES = 1
   go = dice(index) < CHANCE
-  note = pick(go, note + OCTAVES * 12, note)
+  note = pick(go, note + OCTAVES * octave, note)
 end

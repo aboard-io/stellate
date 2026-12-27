@@ -805,11 +805,11 @@ void lifeFrom(Sub& u, const Json& j, int key, const std::string& scale, bool dru
     const std::string from = l["keys"].str("SCALE");
     const bool all = drums || from == "ALL";
     std::vector<int> steps = scaleSteps(scale);
+    const bool major = std::find(steps.begin(), steps.end(), 4) != steps.end();
+    if (oct != nullptr) steps = oct->steps;
     if (from == "FIVE" && steps.size() == 7) { // without its 4th and 7th, or, where it is minor, its 2nd and 6th (sub-life.js five)
-        const bool major = std::find(steps.begin(), steps.end(), 4) != steps.end();
-        if (oct != nullptr && oct->steps.size() == 7) steps = oct->steps;
         steps.erase(steps.begin() + (major ? 6 : 5)); steps.erase(steps.begin() + (major ? 3 : 1));
-    } else if (oct != nullptr) steps = oct->steps;
+    }
     const int per = oct != nullptr ? oct->per : 12, home = oct != nullptr ? oct->key : key;
     for (int n = u.lo; n <= u.hi; ++n) if (all || std::find(steps.begin(), steps.end(), ((n - home) % per + per) % per) != steps.end()) u.keys.push_back(uint8_t(n));
     if (u.keys.empty()) for (int n = u.lo; n <= u.hi; ++n) u.keys.push_back(uint8_t(n));

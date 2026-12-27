@@ -872,7 +872,7 @@ E.subTell = (u, notes) => TYPES.of(u).id === 'LINKS' && notes.some(n => E.subIns
 // the SUB back into plain notes: the shown variant stays, the others go, and its lines and groups with them
 // (a SUB that makes its own: the notes it plays when the pattern has played `plays` times)
 E.dissolveSub = (s, t, p, k, plays = 0) => { const q = s.tracks[t].patterns[p]; if (!q.subs || !q.subs[k]) return []; const y = TYPES.of(q.subs[k]);
-  if (y.own) return [O.set(NP(t, p), q.notes.concat(y.notes(s, drumOf(s, t), q.subs[k], plays).map((/** @type {Note} */ n) => M().note(n)))), q.subs.length === 1 ? O.set(SP(t, p), undefined) : O.remove(SP(t, p), k)];
+  if (y.own) return [O.set(NP(t, p), q.notes.concat(y.notes(s, drumOf(s, t), q.subs[k], plays, s.tracks[t]).map((/** @type {Note} */ n) => M().note(n)))), q.subs.length === 1 ? O.set(SP(t, p), undefined) : O.remove(SP(t, p), k)];
   const l = shownOf(q, k).filter(n => n.id || n.lines || n.group), plain = l.length ? [O.set(NP(t, p), changed(q, new Map(l.map(n => [n, { id: undefined, lines: undefined, group: undefined, place: undefined }]))))] : [];
   return plain.concat(q.subs.length === 1 ? [O.set(SP(t, p), undefined)] : [O.remove(SP(t, p), k)]); };
 // ---- a SUB's box resized or moved. The pattern's notes never move and never go: the box only decides which of them
@@ -900,7 +900,7 @@ E.resizeSub = (s, t, p, k, r, top = 127) => {
   const q = s.tracks[t].patterns[p], u = (q.subs || [])[k]; if (!u || E.sameRect(u, r) || !placeOk(q, k, r, top)) return [];
   const at = SP(t, p).concat(k), ops = RECT.filter(f => u[f] !== r[f]).map(f => O.set(at.concat(f), r[f]));
   const corner = u.s !== r.s || u.lo !== r.lo;
-  if (u.life && u.life.cells) ops.push(O.set(at.concat('life'), LIFE.rebase(s, drumOf(s, t), u, r)));
+  if (u.life && u.life.cells) ops.push(O.set(at.concat('life'), LIFE.rebase(s, drumOf(s, t), u, r, s.tracks[t])));
   rebase(u, r).forEach(x => { if (corner || x.dropped) ops.push(O.set(at.concat('vars', x.v, 'notes'), x.notes)); });
   return ops;
 };

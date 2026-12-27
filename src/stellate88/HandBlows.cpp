@@ -194,18 +194,16 @@ void begin(Mem m, const Ctl& c) {
         h.count = blows;
         for (int i = 0; i < blows; ++i) {
             Hit& q = hitsOf(m)[i];
-            // (one die after another: the order inside a call's brackets is the compiler's choice)
-            const float louder = 1.3f * roll(h.dice), later = i ? 5 * roll(h.dice) : 0, higher = .5f * roll(h.dice);
-            enter(h, q, b[i], louder, later, higher); q.blow = i; q.pan = .16f * roll(h.dice);
+            const float db = 1.3f * roll(h.dice), ms = i ? 5 * roll(h.dice) : 0, semis = .5f * roll(h.dice); // (one at a time: a call's arguments are worked out in the compiler's own order)
+            enter(h, q, b[i], db, ms, semis); q.blow = i; q.pan = .16f * roll(h.dice);
         }
     } else {                                   // each has other hands, stands elsewhere, and lands when they land
         h.count = std::clamp(int(1.5f + c.op->dens * .01f * (MOST - 1)), 1, MOST);
         const float less = -2.1f * s88m::log(float(h.count)) / .693147f;
         for (int i = 0; i < h.count; ++i) {
             Hit& q = hitsOf(m)[i];
-            const float louder = less + (i ? -1.5f + 2.5f * roll(h.dice) : 0);
-            const float later = i ? clip(c.posZ, 0, 1) * 130 * std::fabs(roll(h.dice)) : 0, higher = (i ? 4.2f : .9f) * roll(h.dice);
-            enter(h, q, b[0], louder, later, higher);
+            const float db = less + (i ? -1.5f + 2.5f * roll(h.dice) : 0), ms = i ? clip(c.posZ, 0, 1) * 130 * std::fabs(roll(h.dice)) : 0, semis = (i ? 4.2f : .9f) * roll(h.dice);
+            enter(h, q, b[0], db, ms, semis);
             q.pan = (h.count > 1 ? .75f : .08f) * roll(h.dice);
             if (blows > 1) q.again = int((b[1].ms + 9 * roll(h.dice)) * .001f * h.sr);
         }
@@ -235,7 +233,10 @@ float strike(Hands& h, Hit& q, float push) {
     if (q.t <= q.last) {
         for (const Touch& t : q.touch) if (q.t == t.at) { // each meets another spot of the palm or the plate, and wakes the high ones otherwise
             const Thing& a = THINGS[q.thing]; const bool first = &t == q.touch;
-            for (int i = 0; i < NRING; ++i) q.now[i] = q.size[i] * (first ? 1 : (1 + .6f * roll(h.dice)) * (a.ring[i].hz > 1000 && roll(h.dice) < 0 ? -1 : 1));
+            for (int i = 0; i < NRING; ++i) {
+                const float big = first ? 1 : 1 + .6f * roll(h.dice);
+                q.now[i] = q.size[i] * (big * (!first && a.ring[i].hz > 1000 && roll(h.dice) < 0 ? -1 : 1));
+            }
             if (a.rattle > 0 && !first) shift(h, q);
         }
         for (const Touch& t : q.touch) if (q.t >= t.at && q.t < t.at + t.len) x += t.size * (.5f - .5f * s88m::cos(2 * PI * (float(q.t - t.at) + .5f) / float(t.len)));

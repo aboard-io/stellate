@@ -119,15 +119,24 @@ bool romanChord(const std::string& tok, int key, const std::string& scale, Chord
 }
 } // namespace
 
-bool parseChord(const std::string& token, int key, const std::string& scale, Chord& out) {
+bool parseChord(const std::string& token, int key, const std::string& scale, Chord& out, const KeyOctave* oct) {
     if (token.empty()) return false;
     Chord c;
-    // a capital A-G followed by nothing roman is a chord name; I V v i are numerals
     const char f = token[0];
-    if (letterPc(f) >= 0 && std::isupper((unsigned char)f) && nameChord(token, c)) { out = c; return true; }
-    if (romanChord(token, key, scale, c)) { out = c; return true; }
-    if (letterPc(f) >= 0 && nameChord(std::string(1, char(std::toupper((unsigned char)f))) + token.substr(1), c)) { out = c; return true; }
-    return false;
+    // A capital letter takes precedence. Try a numeral before a lower-case letter (bV).
+    if (!(letterPc(f) >= 0 && std::isupper((unsigned char)f) && nameChord(token, c))) {
+        if (romanChord(token, key, scale, c)) {
+            out = oct ? oct->put(c, "", token) : c;
+            return true;
+        }
+        if (letterPc(f) < 0 || !nameChord(std::string(1, char(std::toupper((unsigned char)f))) + token.substr(1), c)) return false;
+    }
+    out = c;
+    if (oct) {
+        const size_t end = token.find_first_not_of("#b^v", 1), slash = token.find('/');
+        out = oct->put(c, token.substr(0, end), "", slash == std::string::npos ? "" : token.substr(slash + 1));
+    }
+    return true;
 }
 
 std::vector<Chord> parseProgression(const std::string& text, int key, const std::string& scale, const KeyOctave* oct) {
@@ -135,16 +144,7 @@ std::vector<Chord> parseProgression(const std::string& text, int key, const std:
     std::string tok;
     auto flush = [&]() {
         Chord c;
-        if (!tok.empty() && parseChord(tok, key, scale, c)) {
-            if (oct != nullptr) { // its root and bass as they are spelt
-                size_t i = 1;
-                while (i < tok.size() && std::strchr("#b^v", tok[i]) != nullptr) ++i;
-                const size_t sl = tok.find('/');
-                const bool named = tok[0] >= 'A' && tok[0] <= 'G';
-                c = oct->put(c, named ? tok.substr(0, i) : std::string(), "", named && sl != std::string::npos ? tok.substr(sl + 1) : std::string());
-            }
-            out.push_back(c);
-        }
+        if (parseChord(tok, key, scale, c, oct)) out.push_back(c);
         tok.clear();
     };
     for (char ch : text) {

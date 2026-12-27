@@ -47,9 +47,9 @@ function shift(song, track) {
   kept.unshift({ tuning, key, n: ref.n, hz: ref.hz, by }); kept.length = Math.min(kept.length, 8); return by;
 }
 /** the pitch a key sounds at on a track of the song: its tuning or the song's, at the song's reference. Null: it plays nothing. Drums keep their own pitches */
-function pitchOf(song, track, n) {
+function pitchOf(song, track, n, unrestricted = false) {
   if (track && track.mode === 3) return n;
-  const p = keyPitch((track && track.tuning) || song.tuning, song.key || 0, n); return p == null ? null : p + shift(song, track);
+  const t = (track && track.tuning) || song.tuning, p = keyPitch(unrestricted ? whole(t) : t, song.key || 0, n); return p == null ? null : p + shift(song, track);
 }
 /** how far every key of a track is moved from where its tuning alone puts it, in semitones: by the song's reference, or by the tuning's own */
 function moved(song, track) {
@@ -61,7 +61,7 @@ function placeOf(song, track, n) { const p = pitchOf(song, track, n), ref = song
 /** the note a song is tuned from and its pitch: { n, hz, own }. own: it was chosen; else it is A at 440, or where a tuning's first note stands */
 function reference(song, track) {
   const t = (track && track.tuning) || song.tuning;
-  if (track && ownRef(track.tuning)) return { n: Math.round(keyPitch(track.tuning, song.key || 0, track.tuning.ref)), hz: track.tuning.hz, own: true };
+  if (track && ownRef(track.tuning)) return { n: Math.round(noteOf(track.tuning.hz)), hz: track.tuning.hz, own: true };
   if (song.ref && song.ref.hz > 0) return { n: song.ref.n, hz: song.ref.hz, own: true };
   if (ownRef(t)) { const n = Math.round(noteOf(t.hz)); return { n, hz: t.hz, own: true }; }
   if (!t) return { n: 69, hz: 440, own: false };

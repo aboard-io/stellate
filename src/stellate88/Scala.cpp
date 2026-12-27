@@ -170,6 +170,8 @@ Json scala(const Json& args) {
                 break;
             }
             const auto m = Tunings::parseKBMData(text);
+            // A file has an explicit reference. Validate it before mapOf can supply a default.
+            require(m.tuningConstantNote >= 0 && m.tuningFrequency > 0, "Check the keyboard reference pitch.");
             j.set("keyed",0);
             j.set("root",m.middleNote);
             j.set("first",m.firstMidi);

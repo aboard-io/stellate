@@ -127,7 +127,7 @@ const rowLength=(/** @type {CommandCtx} */ c, /** @type {number} */ n)=>c.drum?E
 // B at 127: METRIC, SYNC, EUCLID k [turn], or PATTERN name (that pattern of the track: its hits on the same row)
 const RH = window.S88Rhythm;
 /** the row: a pad (the selected one), or a pitch (the one given, the pattern's lowest, or the key's root in octave 3) @param {CommandCtx} c @param {CommandArgs} a */
-const rhythmRow = (c, a) => c.drum ? clamp(a.pad != null ? a.pad | 0 : U.pad | 0, 0, M.padsOf(c.tr) - 1) : a.n != null ? clamp(a.n | 0, 0, 127) : c.pat.notes.length ? Math.min(...c.pat.notes.map(q => q.n)) : 48 + ((c.s.key || 0) % 12);
+const rhythmRow = (c, a) => c.drum ? clamp(a.pad != null ? a.pad | 0 : U.pad | 0, 0, M.padsOf(c.tr) - 1) : a.n != null ? clamp(a.n | 0, 0, 127) : c.pat.notes.length ? Math.min(...c.pat.notes.map(q => q.n)) : M.octave(c.s, c.tr)?.fromTwelve(48 + (c.s.key || 0)) ?? 48 + ((c.s.key || 0) % 12);
 /** @param {CommandCtx} c @param {number} row @param {Pattern} [pat] */
 const rowHits = (c, row, pat = c.pat) => { const n = c.drum ? E.padLength(pat, row) : pat.len; return [...new Set(pat.notes.filter(q => q.n === row && q.s < n).map(q => Math.round(q.s)))].sort((x, y) => x - y); };
 /** a corner: a pattern's by its name, as its hits on the row; else as written @param {CommandCtx} c @param {number} row @param {unknown} spec */
@@ -771,7 +771,7 @@ C.defs('notes', [
     whyNot: (c, a) => !subsOf(c)[a.k] ? 'No SUB ' + (a.k + 1) + ' here' : a.rule != null && !LIFE.ruleOf(a.rule) ? 'No rule ' + a.rule + '. Give a name (CONWAY) or a rule (B3/S23, W30)' : a.end != null && !LIFE.ENDS.includes(a.end) ? 'end is ' + LIFE.ENDS.join(', ') : a.keys != null && !LIFE.KEYS.includes(a.keys) ? 'keys is ' + LIFE.KEYS.join(', ') : 'No shape ' + a.shape,
     tip: 'Notes made by cells that live by a rule: the rule, the first picture (cells, or a shape by name, or a seed) and how cells become notes',
     gen: (c, r) => { const a = subArgs(c, r), R = window.S88Automata.RULES; return a && { ...a, rule: R[rnd(r, R.length)].rule, seed: rnd(r, 1000), most: 1 + rnd(r, 6), end: LIFE.ENDS[rnd(r, 3)] }; },
-    run: (c, a) => { U.roll.sub = a.k; U.roll.sel = []; return E.setLife(c.s, c.t, c.p, a.k, LIFE.asked(c.s, c.drum, subsOf(c)[a.k], a)); } },
+    run: (c, a) => { U.roll.sub = a.k; U.roll.sel = []; return E.setLife(c.s, c.t, c.p, a.k, LIFE.asked(c.s, c.drum, subsOf(c)[a.k], a, c.tr)); } },
   { id: 'sub.line', args: { k: 'int', from: 'list', to: 'list', when: 'str?', then: 'str?' }, writes: ['tracks.*.patterns'], label: 'LINE', noIcon: 'drawn between two notes', needs: needLines,
     when: (c, a) => !!inSub(c, a.k, a.from) && !!inSub(c, a.k, a.to) && oneOf(a.when, 'PLAYS,RESTS') && oneOf(a.then, 'PLAY,STOP'), whyNot: (c, a) => !oneOf(a.when, 'PLAYS,RESTS') ? 'when is PLAYS or RESTS' : !oneOf(a.then, 'PLAY,STOP') ? 'then is PLAY or STOP' : 'Give two notes of the SUB, each as [step, key]', tip: 'When the first note plays or rests, the second plays or stops', gen: (c, r) => { const x = two(c, r); return x && { ...x, when: r() < 0.5 ? 'PLAYS' : 'RESTS', then: r() < 0.5 ? 'PLAY' : 'STOP' }; },
     run: (c, a) => { U.roll.sub = a.k; return E.setLine(c.s, c.t, c.p, a.k, a.from, a.to, { when: a.when, then: a.then }); } },
