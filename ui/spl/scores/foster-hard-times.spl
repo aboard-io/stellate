@@ -16,7 +16,7 @@ let data = {
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
   ],
-  prog: {text: "i VI III VII", bars: 2},
+  prog: {text: "Eb Eb Cb Eb Eb Ab Eb Bb7 Eb", bars: 1},
   play: {
     amount: 50, phrases: [0, 52, 68, 96, 132, 160, 196, 228, 260, 288, 324, 354, 384, 384],
     tune: [[0, 1], [68, 0], [324, 1]],
@@ -25,15 +25,51 @@ let data = {
 
 # ---- chords: a degree of the key, its quality and its length in beats
 data.progs = [
-  {id: "p1", name: "HOME", chords: [{deg: "I", q: "MAJ", inv: 0, beats: 16}]},
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "Eb", q: "MAJ", inv: 0, beats: 4}, {root: "Eb", q: "MAJ", inv: 1, beats: 8},
+      {root: "Cb", q: "MAJ", inv: 0, beats: 1}, {root: "Eb", q: "MAJ", inv: 2, beats: 3},
+      {root: "Eb", q: "MAJ", inv: 0, beats: 8}, {root: "Ab", q: "MAJ", inv: 0, beats: 1},
+      {root: "Eb", q: "MAJ", inv: 2, beats: 3}, {root: "Bb", q: "7", inv: 0, beats: 1},
+      {root: "Eb", q: "MAJ", inv: 0, beats: 3},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "Eb", q: "MAJ", inv: 0, beats: 8}, {root: "Ab", q: "MAJ", inv: 0, beats: 1},
+      {root: "Eb", q: "MAJ", inv: 2, beats: 3}, {root: "Bb", q: "7", inv: 0, beats: 1},
+      {root: "Eb", q: "MAJ", inv: 0, beats: 3}, {root: "Eb", q: "MAJ", inv: 1, beats: 4},
+      {root: "Eb", q: "MAJ", inv: 0, beats: 1}, {root: "Ab", q: "MAJ", inv: 2, beats: 2},
+      {root: "Eb", q: "MAJ", inv: 0, beats: 4}, {root: "C", q: "M7", inv: 1, beats: 1},
+      {root: "Eb", q: "MAJ", inv: 0, beats: 2}, {root: "F", q: "7", inv: 0, beats: 1},
+      {root: "Bb", q: "MAJ", inv: 0, beats: 1},
+    ],
+  },
+  {
+    id: "p3", name: "BARS 17-23",
+    chords: [
+      {root: "C", q: "MIN", inv: 0, beats: 2}, {root: "Eb", q: "MAJ", inv: 0, beats: 6},
+      {root: "Ab", q: "MAJ", inv: 0, beats: 1}, {root: "Eb", q: "MAJ", inv: 2, beats: 3},
+      {root: "Bb", q: "7", inv: 0, beats: 1}, {root: "Eb", q: "MAJ", inv: 0, beats: 6},
+      {root: "C", q: "M7", inv: 1, beats: 1}, {root: "Eb", q: "MAJ", inv: 0, beats: 2},
+      {root: "Ab", q: "MAJ", inv: 2, beats: 2}, {root: "D", q: "MIN", inv: 1, beats: 1},
+      {root: "Eb", q: "MAJ", inv: 2, beats: 3},
+    ],
+  },
+  {
+    id: "p4", name: "BARS 24",
+    chords: [{root: "Bb", q: "7", inv: 0, beats: 1}, {root: "Eb", q: "MAJ", inv: 0, beats: 7}],
+  },
 ]
 
 # ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
 data.scenes = [
-  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0, 0]},
-  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1, 1, 1]},
-  {id: "s3", name: "BARS 17-23", color: "YELLOW", pats: [2, 2, 2]},
-  {id: "s4", name: "BARS 24", color: "GREEN", pats: [-1, 3, 3]},
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1, 1, 1], prog: "p2"},
+  {id: "s3", name: "BARS 17-23", color: "YELLOW", pats: [2, 2, 2], prog: "p3"},
+  {id: "s4", name: "BARS 24", color: "GREEN", pats: [-1, 3, 3], prog: "p4"},
 ]
 
 # ---- the song: its scenes in order

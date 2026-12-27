@@ -3,6 +3,7 @@
 // and the event counts tests/scores.test.mjs checks.
 //   node tools/import_midi.mjs --fetch [ID ...]    fetch the sources that build/repertoire-src/files does not have yet
 //   node tools/import_midi.mjs [ID ...]            import them all, or these, each checked by a round trip
+//   node tools/import_midi.mjs --chords [ID ...]   read the chords from the scripts themselves, including the printed editions
 //   node tools/import_midi.mjs --sounds [ID ...]   give the scripts the sounds and levels in the list, from what is written; needs no source
 //   node tools/import_midi.mjs --marks DIR     read the loudness marks of the LilyPond sources in DIR (ID.ly, or a folder ID) into tools/repertoire-dynamics.json
 //   node tools/import_midi.mjs --notes [ID ...]     read the notes, their joins, the tempo and the marks again; the sounds, the sends and the mix stay as they are
@@ -205,8 +206,8 @@ export const patchOf = (patches, p) => {
 const trackOf = (patches, p) => { if (p.playsInto) return { playsInto: p.playsInto }; const d = SOUNDS[p.sound] || { level: 70, send: 28 };
   return { level: p.level ?? d.level, pan: p.pan ?? 0, sends: [0, 0, p.send ?? d.send], patch: patchOf(patches, p) }; };
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const keyOf = s => { const m = /^([A-G])( flat| sharp)? (major|minor|dorian|phrygian|lydian|mixolydian|aeolian)$/i.exec(s || ''); if (!m) throw new Error('key: ' + s);
-  return { key: (KEYS.indexOf(m[1].toUpperCase()) + (/flat/i.test(m[2] || '') ? 11 : /sharp/i.test(m[2] || '') ? 1 : 0)) % 12, scale: m[3].toUpperCase() }; };
+const keyOf = s => { const m = /^([A-G])( flat| sharp)? (major|minor|harmonic minor|dorian|phrygian|lydian|mixolydian|aeolian)$/i.exec(s || ''); if (!m) throw new Error('key: ' + s);
+  return { key: (KEYS.indexOf(m[1].toUpperCase()) + (/flat/i.test(m[2] || '') ? 11 : /sharp/i.test(m[2] || '') ? 1 : 0)) % 12, scale: m[3].toUpperCase().replace('HARMONIC MINOR', 'HARMONIC MIN') }; };
 const r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000;
 
 /** one of the two lines that are written on one staff, each for singers of its own: where only one note sounds, both sing it */
@@ -266,13 +267,21 @@ export function heard(song) {
 // how long a score is as it is printed (its players' own breaths come on top: M.breathsOf)
 export function secondsOf(M, song) { const map = M.tempoMap({ ...song, play: undefined }), steps = song.sections.reduce((a, s) => a + s.bars * (s.repeat || 1), 0) * 16; return map ? map.secs : steps * 15 / song.bpm; }
 
+// The same reader as prog.find. A padded upbeat ends on the grid already.
+const padding = (up, bpm) => up > 0.01 && Number.isInteger(r3(up * STEP)) && up * 60 / bpm <= 3 ? Math.round(up * STEP) : 0;
+function readChords(song, pickup) {
+  const Q = globalThis.window.S88Piece, line = Q.findChords(song, pickup);
+  if (!line.length || song.tracks.some(t => t.follow !== 'OFF')) throw new Error(song.name + ': expected written notes, independent of the chords');
+  Object.assign(song, Q.withChords(song, line));
+}
+
 /** an entry and its score as the data song.put takes, with what the round trip compares */
 export function toSong(e, source, patches) {
   const marks = (MARKED[e.id] || {}).marks, sc = layOut(marks && marks.length ? played(source, marks) : source, e), { list, doubled } = trackNotes(sc, e), vel = written(list, sc, e), first = sc.bars[0];
   if (sc.bars.length > 1 && first.full && first.len > first.full + 1e-6) throw new Error(e.id + ': the first bar is too long');
   const up = sc.bars.length > 1 && first.full ? first.full - first.len : 0, factor = e.steady || !sc.tempos.length ? 0 : e.bpm / sc.tempos[0].bpm;
   // an upbeat starts part way into a bar, so the bar lines fall where the machine's do; a long wait for it is left out
-  const pad = up > 0.01 && Number.isInteger(r3(up * STEP)) && up * 60 / e.bpm <= 3 ? Math.round(up * STEP) : 0;
+  const pad = padding(up, e.bpm);
   const last = Math.max(...list.flat().map(x => (x.t + x.d) * STEP)) + pad, total = Math.ceil((last + 2) / 16) * 16;
   const jumps = new Set(); sc.bars.forEach((b, i) => { if (i && +b.label !== +sc.bars[i - 1].label + 1) jumps.add(i); });
   const at = cuts(sc.bars, pad, total, jumps), { key, scale } = keyOf(e.key);
@@ -300,7 +309,8 @@ export function toSong(e, source, patches) {
   const play = playOf(e, sc, list, pad);
   const data = { name: e.name, bpm: e.bpm, key, scale, id: 'score-' + e.id, meter: sc.meters.length ? { num: sc.meters[0].num, den: sc.meters[0].den } : undefined,
     ...(tempo.length > 1 ? { tempo } : {}), ...(play ? { play } : {}), fx: [{ type: 'OFF', p: [0, 0, 0, 0] }, { type: 'OFF', p: [0, 0, 0, 0] }, { type: 'HALL', p: e.room || [34, 8, 50, 75], ret: 62, sync: 0 }],
-    progs: [{ id: 'p1', name: 'HOME', chords: [{ deg: 'I', q: /major|lydian/i.test(e.key) ? 'MAJ' : 'MIN', inv: 0, beats: 16 }] }], tracks, scenes, sections }; // (the notes follow no chords: only the key's own is there)
+    tracks, scenes, sections };
+  readChords(data, up && !pad ? Math.round(first.len * STEP) : 0);
   if (tempo.length > 256) throw new Error(e.id + ': ' + tempo.length + ' tempo changes');
   return { data, events: eventsOf(src), doubled, bars: sc.bars.length, pad };
 }
@@ -333,7 +343,7 @@ async function main() {
       fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); console.log('fetched', e.id); await new Promise(d => setTimeout(d, 1000)); }
     return;
   }
-  if (argv.some(a => a.startsWith('--') && !['--sounds', '--marks', '--notes'].includes(a))) { console.log('see the head of this file'); process.exit(2); }
+  if (argv.some(a => a.startsWith('--') && !['--sounds', '--marks', '--notes', '--chords'].includes(a))) { console.log('see the head of this file'); process.exit(2); }
   if (argv.includes('--marks')) {
     const { align, whole } = await import('./lily_dynamics.mjs'), dir = ids[0], out = {}; if (!dir) throw new Error('--marks wants the folder of .ly files');
     for (const e of all) {
@@ -346,6 +356,34 @@ async function main() {
   }
   const H = createRequire(import.meta.url)('../tests/headless.js').boot(); await H.ready;
   const { S88SongSpl: Spl, S88: M } = globalThis.window, patches = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/presets/patches.json'), 'utf8')); let bad = 0;
+  if (argv.includes('--chords')) {
+    const { S88App: A, S88C: C, S88Spl: Run, S88Doc: Doc } = globalThis.window;
+    const load = async text => {
+      await C.exec('song.init', {}, { confirmed: true }); H.frames(1); Doc.begin();
+      try { const r = await Run.run(text, A.splHost); if (!r.ok) throw new Error(r.error); }
+      finally { Doc.end(); }
+      return M.song;
+    };
+    for (const entry of JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8'))) {
+      const { id, edition } = entry;
+      if (ids.length && !ids.includes(id)) continue;
+      const e = edition ? entry : all.find(x => x.id === id), f = path.join(OUT, id + '.spl'), was = fs.readFileSync(f, 'utf8');
+      const at = was.search(/^# .*: \d[\d.]* BPM, /m), song = structuredClone(await load(was));
+      if (at < 0) throw new Error(id + ': no header');
+      const [num, den] = e.meter.split('/').map(Number);
+      song.meter ??= { num, den };
+      if (!edition) Object.assign(song, keyOf(e.key));
+      const pickup = edition ? EDITIONS[id].pickup : e.pickup && !padding(num * 4 / den - e.pickup, e.bpm) ? e.pickup : 0;
+      readChords(song, (pickup || 0) * STEP);
+      const text = was.slice(0, at) + Spl.write(song, edition ? {} : { about: e.about });
+      const back = await load(text);
+      if (JSON.stringify(back.tracks) !== JSON.stringify(song.tracks) || JSON.stringify(back.sections) !== JSON.stringify(song.sections)
+        || JSON.stringify(back.progs) !== JSON.stringify(song.progs)) throw new Error(id + ': changed in the round trip');
+      fs.writeFileSync(f, text);
+    }
+    writeIndex(all);
+    process.exit(0);
+  }
   if (argv.includes('--sounds')) { // the notes stay as they are written: each part gets its sound and level from the list
     const { S88App: A, S88C: C, S88Spl: Run, S88Doc: Doc } = globalThis.window;
     for (const { id, about, edition } of JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8'))) {
@@ -366,7 +404,7 @@ async function main() {
       await C.exec('song.init', {}, { confirmed: true }); H.frames(1); Doc.begin(); let r; try { r = await Run.run(was, A.splHost); } finally { Doc.end(); }
       if (!r.ok || at < 0) { ++bad; console.log('FAIL', e.id, r.error); continue; }
       const song = JSON.parse(JSON.stringify(M.song)), notes = JSON.stringify(heard(song)), out = toSong(e, readScore(source, e), patches), made = Spl.build(out.data);
-      for (const k of ['sections', 'scenes', 'tempo', 'play']) if (made[k]) song[k] = made[k]; else delete song[k]; song.tracks.forEach((t, i) => { t.patterns = made.tracks[i].patterns; });
+      for (const k of ['sections', 'scenes', 'progs', 'prog', 'key', 'scale', 'tempo', 'play']) if (made[k] != null) song[k] = made[k]; else delete song[k]; song.tracks.forEach((t, i) => { t.patterns = made.tracks[i].patterns; });
       e.events = eventsNow(M, song, out);
       const v = made.tracks.flatMap(t => t.patterns.flatMap(p => p.notes.map(x => x.v))).sort((a, b) => a - b);
       const head = was.slice(0, at).split('\n').filter(l => !/^# (Dynamics|The edition prints)/.test(l)); if (MARKED[e.id]) head.splice(head.lastIndexOf('#'), 0, said(e.id));

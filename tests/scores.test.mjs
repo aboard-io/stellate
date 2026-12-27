@@ -34,16 +34,26 @@ for (const e of index) for (const k of ['title', 'composer', 'year', 'family', '
 
 // ---- the songs
 const H = createRequire(import.meta.url)('./headless.js').boot(); await H.ready;
-const { S88: M, S88App: A, S88C: C, S88Spl: Spl, S88Doc: Doc } = globalThis.window; let notes = 0, seconds = 0, n = 0;
-for (const e of list) {
+const { S88: M, S88App: A, S88C: C, S88Spl: Spl, S88Doc: Doc } = globalThis.window; let notes = 0, seconds = 0, n = 0, printed = 0;
+const editions = json('ui/spl/scores/index.json').filter(e => e.edition);
+for (const e of [...list, ...editions]) {
   if (only.length && !only.includes(e.id)) continue;
   const text = fs.readFileSync(at(`ui/spl/scores/${e.id}.spl`), 'utf8'), head = text.split('\n').slice(0, 5).join('\n');
   assert(text.length < 150 * 1024, e.id + ': ' + text.length + ' bytes');
-  for (const s of [e.title, e.composer, e.year, e.source, e.licence]) assert(head.includes(s), e.id + ': its head does not say ' + s);
+  if (!e.edition) for (const s of [e.title, e.composer, e.year, e.source, e.licence]) assert(head.includes(s), e.id + ': its head does not say ' + s);
   await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
   Doc.begin(); let r; try { r = await Spl.run(text, A.splHost); } finally { Doc.end(); }
   assert(r.ok, e.id + ': line ' + r.line + ': ' + r.error);
   const song = M.song, got = heard(song), steps = song.sections.reduce((a, s) => a + s.bars * (s.repeat || 1), 0) * 16;
+  assert(song.tracks.every(t => t.follow === 'OFF'), e.id + ': play the written notes');
+  assert.equal(song.meter.num + '/' + song.meter.den, e.meter, e.id);
+  for (const section of song.sections) {
+    const scene = song.scenes.find(x => x.id === section.scene), prog = song.progs.find(x => x.id === scene.prog);
+    assert(prog, e.id + ': no chords for ' + scene.name);
+    assert.equal(prog.chords.reduce((n, c) => n + c.beats * 4, 0), section.bars * 16 * (section.repeat || 1), e.id + ': chords out of step at ' + scene.name);
+  }
+  // The hand-entered editions have no imported source event counts.
+  if (e.edition) { assert.equal(song.tracks.length, e.tracks); ++printed; continue; }
   assert.equal(song.name, e.name); assert.equal(song.tracks.length, e.parts.length, e.id + ': tracks'); assert(song.tracks.length <= 8);
   for (const t of song.tracks) { assert(t.patterns.length >= 1 && t.patterns.length <= 64, e.id + ': patterns');
     for (const p of t.patterns) { assert(p.len <= 256, e.id + ': a pattern of ' + p.len); for (const x of p.notes) assert(x.s >= 0 && x.s < p.len && x.l > 0 && x.n >= 0 && x.n < 128 && x.v > 0 && x.v < 128, e.id + ': a note ' + JSON.stringify(x)); } }
@@ -59,4 +69,5 @@ for (const e of list) {
   notes += e.events.notes; seconds += e.events.seconds; ++n;
 }
 console.log(`${n} scores, ${notes} notes, ${Math.round(seconds / 60)} minutes: they run, and match their sources' counts`);
+if (printed) console.log(printed + ' hand-entered editions run with chords aligned to every section');
 process.exit(0);

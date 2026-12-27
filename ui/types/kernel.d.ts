@@ -412,6 +412,8 @@ declare var S88Schema: S88SchemaApi;
 declare var S88Edits: S88EditsApi;
 /** ui/os/doc/piece.js: the song as a written piece, in bars of its own metre, for two hands */
 interface S88PieceApi {
+  findChords(s: Song, pickup?: number): Chord[];
+  withChords(s: Song, chords: Chord[]): { scenes: Scene[]; progs: Prog[]; prog: { text: string; bars: number } };
   metre(s: any): { num: number; den: number; bar: number; beat: number; one: number }; unit(s: any): number; bars(s: any): number; long(s: any): number;
   hands(s: any, front?: number): { right: number; left: number }; notes(s: any, t: number, a: number, b: number): any[];
   put(s: any, parts: { t: number; notes: any[] }[], a: number, b: number): { ops: Op[]; why?: string };

@@ -73,6 +73,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   const scaleIn = () => button('h-scale', W.S88ScalePick.name(), e => W.S88ScalePick.open(e.currentTarget), { 'aria-label': msg('app-scale') + ': ' + W.S88ScalePick.name(), 'aria-haspopup': 'dialog' });
   /** what is wanted less often. On a phone the key is there too, and what a wider bar has room for */
   const more = e => menu(e.currentTarget, [
+    { label: W.S88C.labelOf('prog.find', {}), off: !W.S88C.when('prog.find', {}), go: () => act('prog.find', {}) },
     ...(size === 'phone' ? [h('div', { class: 'h-in-menu' }, keyIn(), scaleIn()), { label: msg('harmony-smooth-voices'), off: c.list.length < 2, go: smooth }, { label: msg('harmony-notes'), on: seen(), go: notes }, { label: msg('harmony-known-progressions'), note: '\u2026', go: () => progressions({ currentTarget: el.querySelector('[data-k=h-more]') }) }, '-'] : []),
     ...(g.enter ? [size !== 'tall' && { label: msg('harmony-fill-the-window'), go: () => g.enter('room:harmony') }, { label: msg('rooms-tuning'), go: () => g.enter('room:tuning') }, { label: msg('theory-title'), go: () => g.enter('room:theory') }] : [])], { label: msg('harmony-more') });
   const seen = () => st.notes ?? size === 'tall', notes = () => { st.notes = !seen(); paint(); };

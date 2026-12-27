@@ -7437,6 +7437,10 @@
       "p",
       "value"
     ],
+    "prog.find": [
+      "pickup",
+      "value"
+    ],
     "prog.keep": [
       "p",
       "value"
