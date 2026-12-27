@@ -130,6 +130,7 @@ A.worldExampleOps = (s, x) => {
     if (tuning) go(A.worldScaleOps(d, tuning, true));
     if (rawTune) go([O.set(['tuning'], rawTune)]);
   }
+  const placed = /** @type {number[]} */ ([]);
   for (let pi = 0; pi < q.parts.length; ++pi) {
     const part = q.parts[pi], raw = rawParts[pi] || {}, hasWords = !!raw.words;
     let t = d.tracks.findIndex((tr, i) => tr.mode < 2 && i > first && empty(tr));
@@ -138,7 +139,7 @@ A.worldExampleOps = (s, x) => {
       t = d.tracks.length;
       go(E.addTrack(d, { name: part.name, mode: 0 }));
     }
-    first = t;
+    first = t; placed.push(t);
     const trOps = [
       O.set(['tracks', t, 'name'], part.name),
       O.set(['tracks', t, 'mode'], 0),
@@ -181,6 +182,11 @@ A.worldExampleOps = (s, x) => {
     }
     go(E.replacePattern(d, t, d.tracks[t].cur || 0, /** @type {any} */ ({ len: q.len, notes })));
   }
+  // Part numbers belong to the example. The free tracks in a song need not be adjacent.
+  placed.forEach((t, i) => {
+    const to = placed[rawParts[i]?.playsInto];
+    if (to != null) go(E.playInto(d, t, to));
+  });
   if (alone) {
     go([O.set(['bpm'], x.bpm), ...d.sections.map((_, k) => O.set(['sections', k, 'bars'], Math.max(1, Math.ceil(q.len / 16))))]);
   }

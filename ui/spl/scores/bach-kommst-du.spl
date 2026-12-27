@@ -104,9 +104,7 @@ chorale.patterns = [
 ]
 
 # ---- 2 RIGHT HAND
-let right_hand = {
-  name: "RIGHT HAND", mode: "POLY", color: "SKY", level: 66, pan: 14, sends: [0, 0, 45], follow: "OFF",
-}
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "SKY", level: 66, sends: [0, 0, 45], follow: "OFF"}
 right_hand.patterns = [
   {name: "1-8", "len": 144, notes: [
     [0, "G4", 1, 69], [1, "B4", 1, 69], [2, "D5", 1, 69], [3, "B4", 1, 69], [4, "G4", 1, 69], [5, "F#4", 1, 69],
@@ -325,7 +323,7 @@ right_hand.patterns = [
 ]
 
 # ---- 3 LEFT HAND
-let left_hand = {name: "LEFT HAND", mode: "POLY", level: 66, pan: -14, sends: [0, 0, 45], follow: "OFF"}
+let left_hand = {name: "LEFT HAND", mode: "POLY", follow: "OFF", playsInto: "RIGHT HAND"}
 left_hand.patterns = [
   {name: "1-8", "len": 144, notes: [
     [0, "G3", 4, 69], [6, "E3", 4, 69], [12, "C3", 4, 69],
@@ -475,20 +473,7 @@ chorale.patch = {
 
 # RIGHT HAND
 right_hand.patch = {
-  name: "Pipe organ, model", "filter": 0, gain: -1.96, slop: 0,
-  ops: [
-    {
-      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-}
-
-# LEFT HAND
-left_hand.patch = {
-  name: "Pipe organ, model", "filter": 0, gain: -1.46, slop: 0,
+  name: "Pipe organ, model", "filter": 0, gain: -1.71, slop: 0,
   ops: [
     {
       "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",

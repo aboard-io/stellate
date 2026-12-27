@@ -154,7 +154,7 @@ const waltz = {
   /** a bar's tune @param {number} i @param {number} d */
   bar: (i, d) => { const out = /** @type {Tone[]} */ ([]); WALTZ[i][d].split(' ').forEach((w, q) => { if (w === '-') { const l = out[out.length - 1]; if (l) l.l += 4; return; } const p = w.split('.'); p.forEach((x, k) => out.push({ s: q * 4 + k * 4 / p.length, n: key(x), l: 4 / p.length, v: PLAIN })); }); return out; },
   score: (/** @type {State} */ v) => ({ bpm: 138, len: 96, parts: [{ name: 'RIGHT HAND', sound: 'Harpsichord, model', notes: v.bars.flatMap((/** @type {number} */ d, /** @type {number} */ i) => waltz.bar(i, d).map(q => ({ ...q, s: q.s + i * 12 }))) },
-    { name: 'LEFT HAND', sound: 'Harpsichord, model', notes: CHORDS.flatMap((c, i) => [{ s: i * 12, n: key(c[0]), l: 4, v: PLAIN }, ...(i === 7 ? [] : [4, 8].flatMap(s => c.slice(1).map(w => ({ s: i * 12 + s, n: key(w), l: 4, v: SOFT }))))]) }] }),
+    { name: 'LEFT HAND', playsInto: 0, sound: 'Harpsichord, model', notes: CHORDS.flatMap((c, i) => [{ s: i * 12, n: key(c[0]), l: 4, v: PLAIN }, ...(i === 7 ? [] : [4, 8].flatMap(s => c.slice(1).map(w => ({ s: i * 12 + s, n: key(w), l: 4, v: SOFT }))))]) }] }),
   facts: (/** @type {State} */ v) => ({ seed: v.seed, held: v.held.length, guess: v.guess, right: v.guess === 1679616 ? 1 : 0 }),
 };
 
@@ -239,6 +239,6 @@ root.S88Chance = {
   thing(kind, v, name) { const q = machines[kind].score(v.parts ? { ...v, one: 0 } : v); if (q.rhythm) return { ...q.rhythm, ...(name ? { name } : {}) };
     // (an example is whole bars, sixteen at most: gone round until it comes out even, or else a little silence at the end)
     const even16 = lcm(q.len, 16), len = even16 <= 256 ? even16 : Math.ceil(q.len / 16) * 16, times = even16 <= 256 ? len / q.len : 1, all = (/** @type {Tone[]} */ l) => range(times).flatMap(i => l.map(n => ({ ...n, s: n.s + i * q.len })));
-    return { name, kind: 'made by a rule', place: 'Mine', region: 'New', who: '', use: '', sure: 'own', source: [], bpm: q.bpm, marks: [], parts: q.parts.filter((/** @type {any} */ p) => p.notes.length).map((/** @type {any} */ p) => ({ name: p.name, sound: p.sound, text: text(all(p.notes), len) })) }; },
+    return { name, kind: 'made by a rule', place: 'Mine', region: 'New', who: '', use: '', sure: 'own', source: [], bpm: q.bpm, marks: [], parts: q.parts.filter((/** @type {any} */ p) => p.notes.length).map((/** @type {any} */ p) => ({ name: p.name, sound: p.sound, ...(p.playsInto != null ? { playsInto: p.playsInto } : {}), text: text(all(p.notes), len) })) }; },
 };
 })(typeof window !== 'undefined' ? window : globalThis);

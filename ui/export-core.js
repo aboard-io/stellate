@@ -115,9 +115,40 @@ function stepAt(times, t) {
   return lo + (t - times[lo]) / Math.max(1e-12, times[lo + 1] - times[lo]);
 }
 /** The song as it was played: the engine's own MIDI out, each event at its sample, on each part's channel. A pad plays the drum it is, and
- * a word goes to the note that sings it. evs: { t, frame, b } @param {any} sc the song as written, its parts by track @param {{t:number, frame:number, b:number[]}[]} evs @param {number} rate @param {ArrayLike<number>} times @param {number} from */
-function played(sc, evs, rate, times, from) {
+ * a word goes to the note that sings it.
+ * @param {any} song the original track routing
+ * @param {any} sc the song as written, its parts by track
+ * @param {{t:number, frame:number, b:number[]}[]} evs @param {number} rate @param {ArrayLike<number>} times @param {number} from */
+function played(song, sc, evs, rate, times, from) {
   const by = new Map(); for (const e of evs) { if (!by.has(e.t)) by.set(e.t, []); by.get(e.t).push(e); }
+  // MIDI out belongs to the instrument. Attribute a strike to the nearest written
+  // attack on that key, and keep its release with it. A unison sounds only once.
+  const owner = (/** @type {any} */ p) => song.tracks[p.t].playsInto;
+  for (const t of new Set(sc.parts.map(owner))) {
+    if (!(t >= 0) || !by.has(t)) continue;
+    const parts = sc.parts.filter((/** @type {any} */ p) => (p.t === t || owner(p) === t) && !p.drums && p.notes.length);
+    if (!parts.length) continue;
+    const keys = new Map(), held = new Map(), events = by.get(t);
+    by.delete(t);
+    for (const p of parts) {
+      if (!by.has(p.t)) by.set(p.t, []);
+      for (const n of p.notes) {
+        if (!keys.has(n.n)) keys.set(n.n, []);
+        keys.get(n.n).push({ at: n.t * 4, t: p.t });
+      }
+    }
+    for (const attacks of keys.values()) attacks.sort((/** @type {any} */ a, /** @type {any} */ b) => b.at - a.at);
+    for (const e of events) {
+      const status = e.b[0] & 0xF0, key = e.b[1], attacks = keys.get(key);
+      if (status === 0x90 && e.b[2] && attacks) {
+        const at = stepAt(times, times[from] + e.frame / rate) - from;
+        while (attacks.length > 1 && at > (attacks.at(-1).at + attacks.at(-2).at) / 2) attacks.pop();
+        held.set(key, attacks.at(-1).t);
+      }
+      if (status >= 0x80 && status <= 0xA0) by.get(held.get(key) ?? parts[0].t).push(e);
+      else for (const p of parts) by.get(p.t).push(e); // shared controls
+    }
+  }
   /** a stroke is a tick long at least, and the next of its key starts no sooner than it ends: in one tick a file has every end before every start */
   const apart = (/** @type {{at:number, o:number, b:number[]}[]} */ l) => { const last = new Map(); for (const x of l) if (x.o === 1 || x.o === 2) { const was = last.get(x.b[1]); x.at = Math.max(Math.round(x.at), was ? was.at + (was.o === 2 ? 1 : 0) : 0); last.set(x.b[1], x); } return l; };
   return need('S88MidiFile').heads(sc).map((/** @type {any} */ h) => {
@@ -148,7 +179,7 @@ const hands = (heard, list) => {
  * @param {ExportJob} job @param {{t:number, frame:number, b:number[]}[]} [evs] @param {number} [rate] */
 function noteFiles(job, evs = [], rate = 48000) {
   const S = need('S88Score'), MF = need('S88MidiFile'), MX = need('S88MusicXml'), name = safe(job.name || job.song.name), sc = S.fromSong(job.song, { from: job.from, to: job.to, grown: job.grown }), files = /** @type {{name:string, bytes:Uint8Array, type:string}[]} */ ([]), left = sc.left.slice(), end = sc.end * PPQ; sc.name = name; sc.tempos = temposOf(job.times, job.from, job.to);
-  const first = { name, events: MF.conductor(sc) }, tracks = job.midi === 'played' || job.musicxml === 'played' ? played(sc, evs, rate, job.times, job.from) : null, put = (/** @type {string} */ n, /** @type {Uint8Array} */ bytes) => files.push({ name: n, bytes, type: 'audio/midi' });
+  const first = { name, events: MF.conductor(sc) }, tracks = job.midi === 'played' || job.musicxml === 'played' ? played(job.song, sc, evs, rate, job.times, job.from) : null, put = (/** @type {string} */ n, /** @type {Uint8Array} */ bytes) => files.push({ name: n, bytes, type: 'audio/midi' });
   if (job.midi) { const list = job.midi === 'played' ? tracks : MF.tracks(sc); put(name + '.mid', MF.file([first, ...list], end)); if (job.split) list.forEach((/** @type {any} */ t, /** @type {number} */ i) => put('MIDI/' + String(sc.parts[i].t + 1).padStart(2, '0') + ' ' + safe(t.name, 'Track') + '.mid', MF.file([first, t], end))); }
   if (job.midi) { const wide = MF.wide(first.events.map((/** @type {any} */ e) => e.us || 0)); if (wide > 1) left.push('A MIDI file has no tempo under 3.6. In this one a beat is ' + wide + ' quarter notes, and lasts as long as in the song'); }
   if (job.musicxml) {

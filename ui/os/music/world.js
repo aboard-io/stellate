@@ -205,6 +205,7 @@ W.valid = x => {
         !Array.isArray(x.parts) || !integer(x.parts.length, 1, 8)) return false;
     for (const p of x.parts) {
       if (!dict(p) || !words([p.name, p.sound, p.text]) || !p.name || p.name.length > 16 || !p.sound ||
+          ('playsInto' in p && (!integer(p.playsInto, 0, x.parts.length - 1) || x.parts[p.playsInto]?.playsInto != null || x.parts[p.playsInto]?.sound !== p.sound)) ||
           ('tune' in p && (!Number.isFinite(p.tune) || Math.abs(p.tune) > 100))) return false;
     }
     const q = W.score(x);

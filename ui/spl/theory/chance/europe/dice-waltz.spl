@@ -40,7 +40,7 @@ name: "A waltz by dice",
   bpm: 132,
   parts: [
     {name: "RIGHT HAND", sound: "Harpsichord, model", text: join(right, " ")},
-    {name: "LEFT HAND", sound: "Harpsichord, model", text: join(left, " ")},
+    {name: "LEFT HAND", playsInto: 0, sound: "Harpsichord, model", text: join(left, " ")},
   ],
   marks: [
     {at: 0, len: 12, says: "One of six bars, by a throw"},

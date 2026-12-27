@@ -97,6 +97,7 @@ X.read = (bytes, file = '') => {
     const p = parts.get(key), n = { c, drums, note: /** @type {any} */ ({ t: e.t, d: 0, n: e.x, v: e.y }) }; p.notes.push(n.note); if (!open.has(id)) open.set(id, []); open.get(id).push(n);
   }
   for (const l of open.values()) for (const n of l) done(n, Math.max(n.note.t + 0.25, n.c.off.find((/** @type {number} */ x) => x > n.note.t) ?? end)); // (never let go)
+  /** @type {any[]} */
   const out = [...parts.values()].filter(p => p.notes.length).sort((a, b) => a.trk - b.trk || a.notes[0].t - b.notes[0].t).map((p, i, all) => {
     const c = p.c, q = info[p.trk], mates = all.filter(x => x.trk === p.trk), t0 = p.notes[0].t, close = Math.max(...p.notes.map((/** @type {any} */ n) => n.t + n.d)), line = (/** @type {number} */ n) => c.cc.get(n) || [], at = (/** @type {number[][]} */ l) => l.length ? last(l, t0, l[0][1]) : null;
     const said = !q.name || (format === 0 && count === 1) || mates.indexOf(p) > 0, sound = p.drums ? 'Drums' : p.program >= 0 && S ? S.GM[p.program].name : '', name = said ? q.inst && mates.length === 1 ? q.inst : sound || q.name || 'Part ' + (i + 1) : q.name;
@@ -104,8 +105,20 @@ X.read = (bytes, file = '') => {
     const vol = line(7), exp = line(11), both = [...new Set([...vol, ...exp].map(x => x[0]))].sort((a, b) => a - b).map(t => [t, Math.round(last(vol, t, vol.length ? vol[0][1] : 100) * last(exp, t, 127) / 127)]), moves = /** @type {Record<string, number[][]>} */ ({});
     for (const [dst, l] of /** @type {[string, number[][]][]} */ ([['LEVEL', both], ['PAN', line(10)], ['CUTOFF', line(74)], ['RESONANCE', line(71)], ['DECAY', line(75)], ['SEND C', line(91)], ['SEND B', line(93)], ['SEND A', line(94)]])) { const v0 = at(l), later = l.filter(x => x[0] > t0 + 1e-6 && x[0] < close); if (v0 != null && later.some(x => x[1] !== v0)) moves[dst] = [[0, v0], ...later]; }
     if (!p.drums) for (const n of p.notes) { const b = during(c.bend, n.t, n.d), z = during(c.key.get(n.n) || c.press, n.t, n.d); if (b) n.b = b; if (z) n.p = z; }
-    return { id: 'p' + i, trk: p.trk, name, program: p.drums && p.program < 0 ? 0 : p.program, drums: p.drums, level: at(both), pan: at(line(10)), sends: [at(line(94)), at(line(93)), at(line(91))], moves, notes: p.notes };
+    return { id: 'p' + i, trk: p.trk, port: q.port, bank: (at(line(0)) || 0) * 128 + (at(line(32)) || 0), name, program: p.drums && p.program < 0 ? 0 : p.program, drums: p.drums, level: at(both), pan: at(line(10)), sends: [at(line(94)), at(line(93)), at(line(91))], moves, notes: p.notes };
   });
+  // Our own files keep an explicit link even if the hands cross or have been renamed.
+  // The track number includes the conductor. A split file has no other track to point to.
+  if (format !== 2) {
+    const heads = new Set();
+    for (const p of out) {
+      const mark = info[p.trk].texts.find(x => /^STELLATE 88 plays into [0-9]+$/.test(x.s));
+      if (!mark || p.drums || heads.has(p)) continue;
+      const to = out.find(q => q.trk === Number(mark.s.split(' ').pop()));
+      if (to && to !== p && !to.drums && !to.into && to.program === p.program) { p.into = to.id; heads.add(to); }
+    }
+    if (S) S.linkHands(out, true);
+  }
   // ---- the words, on the part they are written with, else on the part whose notes start where they do
   info.forEach((q, k) => {
     const l = syllables(q.lyrics); if (!l.length) return; const mine = out.filter(p => p.trk === k && !p.drums), from = mine.length ? mine : out.filter(p => !p.drums), fits = from.map(p => ({ p, on: new Set(p.notes.map((/** @type {any} */ n) => Math.round(n.t * 16))) })).map(x => ({ p: x.p, hits: l.filter(y => x.on.has(Math.round(y.t * 16))).length - x.p.notes.length / 1e5 })).sort((a, b) => b.hits - a.hits)[0]; let lost = 0;
@@ -151,7 +164,9 @@ X.heads = sc => {
   let next = 0, drums = 0; return sc.parts.map((/** @type {any} */ p) => {
     let ch = 9, port = 0; if (p.drums) port = drums++; else { if (next % 16 === 9) ++next; port = next >> 4; ch = next % 16; ++next; }
     const cc = (/** @type {number} */ n, /** @type {number|null|undefined} */ v) => v == null ? [] : [{ at: 0, o: -1, b: [0xB0 | ch, n, clamp(Math.round(v), 0, 127)] }];
-    return { p, t: p.t, name: p.name, ch, port, keys: p.keys, events: [...(port ? [{ at: 0, o: -4, b: meta(0x21, [port]) }] : []), ...(p.sound ? [{ at: 0, o: -3, b: meta(4, utf(p.sound)) }] : []), { at: 0, o: -2, b: [0xC0 | ch, clamp(p.program, 0, 127)] }, ...(p.drums ? [] : from(p.tuned ?? sc.tuned ?? 0, ch)), ...cc(7, p.moves && p.moves.LEVEL ? p.moves.LEVEL[0][1] : p.level), ...cc(10, p.pan), ...cc(91, p.sends && p.sends[2]), ...cc(93, p.sends && p.sends[1]), ...cc(94, p.sends && p.sends[0])] };
+    const into = p.into ? sc.parts.findIndex((/** @type {any} */ q) => q.id === p.into) : -1;
+    const link = into < 0 ? [] : [{ at: 0, o: -3, b: meta(1, utf('STELLATE 88 plays into ' + (into + 1))) }];
+    return { p, t: p.t, name: p.name, ch, port, keys: p.keys, events: [...link, ...(port ? [{ at: 0, o: -4, b: meta(0x21, [port]) }] : []), ...(p.sound ? [{ at: 0, o: -3, b: meta(4, utf(p.sound)) }] : []), { at: 0, o: -2, b: [0xC0 | ch, clamp(p.program, 0, 127)] }, ...(p.drums ? [] : from(p.tuned ?? sc.tuned ?? 0, ch)), ...cc(7, p.moves && p.moves.LEVEL ? p.moves.LEVEL[0][1] : p.level), ...cc(10, p.pan), ...cc(91, p.sends && p.sends[2]), ...cc(93, p.sends && p.sends[1]), ...cc(94, p.sends && p.sends[0])] };
   });
 };
 const CC = /** @type {Record<string, number>} */ ({ LEVEL: 7, PAN: 10, CUTOFF: 74, RESONANCE: 71, DECAY: 75, 'SEND A': 94, 'SEND B': 93, 'SEND C': 91 });

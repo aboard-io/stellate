@@ -34,7 +34,7 @@ function lay() {
     A.roomSong(JSON.stringify(A.INIT.song()), null, { label: st.title }); U.track = 0;
     if (rec) { const got = A.worldRhythmOps(M.song, rec); if (got) { write(got.ops, rec.name); st.tracks = [got.t]; } }
     // (each part is laid with a note in it, or a part that says nothing yet would have no track)
-    else { const got = A.worldExampleOps(M.song, /** @type {any} */ ({ id: 'chance/mine/now', name: '', bpm: q.bpm, marks: [], parts: parts.map((/** @type {any} */ p) => ({ name: p.name, sound: p.sound, text: 'c4@16' })) })); if (got) write(got.ops, 'THE MACHINE'); st.tracks = parts.map((/** @type {any} */ p) => M.song.tracks.findIndex(t => t.name === p.name)); }
+    else { const got = A.worldExampleOps(M.song, /** @type {any} */ ({ id: 'chance/mine/now', name: '', bpm: q.bpm, marks: [], parts: parts.map((/** @type {any} */ p) => ({ name: p.name, sound: p.sound, ...(p.playsInto != null ? { playsInto: p.playsInto } : {}), text: 'c4@16' })) })); if (got) write(got.ops, 'THE MACHINE'); st.tracks = parts.map((/** @type {any} */ p) => M.song.tracks.findIndex(t => t.name === p.name)); }
   }
   // (a section is whole bars: the patterns go round in it as often as it takes to come out even)
   if (!rec) { let d = M.song; const ops = /** @type {Op[]} */ ([]); parts.forEach((/** @type {any} */ p, /** @type {number} */ i) => { const l = E.replacePattern(d, st.tracks[i], d.tracks[st.tracks[i]].cur || 0, /** @type {any} */ ({ len, notes: p.notes })); ops.push(...l); d = O.applyAll(d, l); }); write(ops.concat(M.song.sections.map((_, k) => O.set(['sections', k, 'bars'], Math.min(256, Q.lcm(len, 16) / 16)))), 'THE RULE CHANGED'); }

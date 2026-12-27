@@ -835,7 +835,7 @@ declare var S88ChordWhy: S88ChordWhyApi;
 
 // ======================================================================= world.js: window.S88World, the theory shelf
 /** a rhythm, a scale or a tuning of ui/spl/theory (docs/THEORY-PLAN.md has every field) */
-interface WorldPart { name: string; sound: string; text: string; tune?: number }
+interface WorldPart { playsInto?: number; name: string; sound: string; text: string; tune?: number }
 interface WorldThing {
   id: string; name: string; native?: string; said?: string; kind: string; place: string; region: string; who: string; use: string; varies?: string; sure: string; source: string[];
   pulses?: number; groups?: number[]; step?: number; triple?: boolean; ends?: boolean; tempo?: number; hands?: string[]; counts?: string[]; strokes?: string; hits?: Record<string, string[]>; lines?: Record<string, string>; late?: Record<string, number[]>; kit?: { name: string; from: string; level: number; by?: number }[];
