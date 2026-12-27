@@ -6,9 +6,9 @@ import { glass } from './glass.mjs';
 const { M, C } = await begin(), { S88App: A, S88Doc: D, S88L10n: L, S88Schema } = window;
 const t = 2, noop = () => {};
 let cards, calls = 0;
-const g = glass(['ui/kit/plain.js', 'ui/kit/hold.js', 'ui/mod-table.js', 'ui/mod-live.js',
+const g = glass(['ui/kit/frames.js', 'ui/kit/plain.js', 'ui/kit/hold.js', 'ui/mod-table.js', 'ui/mod-live.js',
   'ui/mod-drag.js', 'ui/mod-bar.js', 'ui/kit/lfo-shape.js', 'ui/daw-lfo.js', 'ui/daw-moving.js', 'ui/daw-moves.js', 'ui/daw-grid.js'], {
-  S88: M, S88App: A, S88Doc: D, S88L10n: L, S88C: C, S88Schema, S88Ops: window.S88Ops,
+  S88: M, S88App: A, S88Doc: D, S88L10n: L, S88C: C, S88Faults: { run: (f, ...a) => f(...a) }, S88Schema, S88Ops: window.S88Ops,
   S88Units: { number: String, percent: String, degrees: String, ms: String, seconds: String }, S88D: window.S88D, S88Daw: { plug: (_, f) => { cards = f; } }, S88EnvelopeBox: { places: () => [] },
   innerWidth: 1024, innerHeight: 768, devicePixelRatio: 1, setInterval: noop,
   matchMedia: () => ({ matches: false, addEventListener: noop }),
