@@ -37,7 +37,7 @@ function sheetOf(x, s) {
 /** the job a control does, which is its color: by its unit, then by its name */
 const jobOf = q => ({ ms: 'time', s: 'time', dB: 'level', ':1': 'level', Hz: 'tone', kHz: 'tone', st: 'pitch', ct: 'pitch' })[q.unit] || (/^(LENGTH|HOLD|BEND|AHEAD)$/.test(q.id) ? 'time' : /^(DEPTH)$/.test(q.id) ? 'level' : undefined);
 /** a number with no unit that is only a place on its knob: how much bite, say, and not 0 to 10 as on a panel */
-const bare = q => !q.unit && q.scale !== 'exp' && !(q.low === 0 && q.high === 10);
+const bare = q => !q.unit && !['exp', 'steps'].includes(q.scale) && !(q.low === 0 && q.high === 10);
 /** a length of the song that an effect takes, and what it comes out as where the tempo makes it longer than the effect can hold */
 const lengthOf = (x, name, nice, song) => { const heard = x && song ? M().heldTime(x.type, name, song.bpm, x.p) : name; return heard === name ? nice(name) : msg('fx-time-held', { time: nice(name), heard: nice(heard) }); };
 /** a setting's value in words */
@@ -51,6 +51,7 @@ function valueOf(q, v, nice) {
     return Math.round(r) + ' Hz';
   if (q.unit === 'Q') return +r.toFixed(2) + ' Q';
   if (q.unit === 'note') return M().noteName(Math.round(r));
+  if (q.scale === 'steps') return (String(Math.round(r)).replace('-', '−') + ' ' + q.unit).trim();
   const t = String(+big.toFixed(q.unit === '%' || size >= (q.unit === 'dB' ? 100 : 10) && more !== 'kHz' ? 0 : size >= 1 ? 1 : 2)).replace('-', '−');
   return q.unit === '%' || q.unit === ':1' || q.unit === 'x' ? t + q.unit : (t + ' ' + (more || q.unit)).trim();
 }
@@ -408,7 +409,7 @@ function face(host, o = {}) {
   // Reuse the ordinary controls for the selected band only. Keep a numbered
   // row for coincident points and for a thumb on a narrow screen.
   const lamp = !host.whole && add(onLamp(ctx));
-  const bank = sheet.picture?.kind === 'surgical', own = { furnace: root.S88Furnace, mortar: root.S88Mortar }[sheet.picture?.kind], parts = !!own; // (parts: it lays its settings out itself, ui/kit/fx-furnace.js, fx-mortar.js)
+  const bank = sheet.picture?.kind === 'surgical', own = { furnace: root.S88Furnace, mortar: root.S88Mortar, sawmill: root.S88Sawmill }[sheet.picture?.kind], parts = !!own; // (parts: it lays its settings out itself, ui/kit/fx-furnace.js, fx-mortar.js, fx-sawmill.js)
   const groups = bank || parts ? [] : sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice() }))
     .concat(host.whole ? [] : { label: '', knobs: ['mix'] });
   const row = h('div', { class: 'ff-set' });

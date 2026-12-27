@@ -33,10 +33,10 @@ struct TapGrSink;
 namespace post { struct Report; }
 namespace fxl {
 
-// the types of this library: INS_HALL16 .. INS_POST, FURNACE and MORTAR
-inline bool isLib(int t) { return (t >= INS_HALL16 && t <= INS_POST) || t == INS_FURNACE || t == INS_MORTAR; }
-constexpr int COUNT = INS_POST - INS_HALL16 + 3;
-inline int place(int t) { return t == INS_MORTAR ? COUNT - 1 : t == INS_FURNACE ? COUNT - 2 : t - INS_HALL16; } // (where one is kept)
+// the types of this library: INS_HALL16 .. INS_POST, FURNACE, MORTAR and SAWMILL
+inline bool isLib(int t) { return (t >= INS_HALL16 && t <= INS_POST) || t == INS_FURNACE || t == INS_MORTAR || t == INS_SAWMILL; }
+constexpr int COUNT = INS_POST - INS_HALL16 + 4;
+inline int place(int t) { return t == INS_SAWMILL ? COUNT - 1 : t == INS_MORTAR ? COUNT - 2 : t == INS_FURNACE ? COUNT - 3 : t - INS_HALL16; } // (where one is kept)
 
 struct Fx {
     virtual ~Fx() = default;
@@ -62,6 +62,7 @@ std::unique_ptr<Fx> makeAmp();          // (AmpFx.cpp)
 std::unique_ptr<Fx> makePost();         // (PostOffice.cpp)
 std::unique_ptr<Fx> makeFurnace();      // (Furnace.cpp)
 std::unique_ptr<Fx> makeMortar();       // (Mortar.cpp)
+std::unique_ptr<Fx> makeSawmill();      // (Sawmill.cpp)
 std::unique_ptr<Fx> make(int insType); // nullptr for a type not of this library
 
 // ---- for the tests: the parameters in their units

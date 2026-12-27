@@ -651,7 +651,7 @@
   /** @type {PictureKind[]} */ const PICTURES = ['taps', 'response', 'transfer', 'cycle', 'field'];
   /** @type {PictureRole[]} */ const ROLES = ['across', 'up', 'shade', 'width'];
   // the kinds a face draws from the sound as it plays, or from the settings: nothing is probed for these
-  /** @type {PictureKind[]} */ const DRAWN = ['dip', 'loudness', 'curve', 'harmonics', 'filter', 'contour', 'notes', 'surgical', 'furnace', 'mortar'];
+  /** @type {PictureKind[]} */ const DRAWN = ['dip', 'loudness', 'curve', 'harmonics', 'filter', 'contour', 'notes', 'surgical', 'furnace', 'mortar', 'sawmill'];
   const kindsSaid = PICTURES.concat(DRAWN).slice(0, -1).join(', ') + ' or ' + DRAWN[DRAWN.length - 1];
   // the jobs of the built-in effects (docs/PLUGIN-STANDARD.md, 5): a picture takes its family's color
   const FAMILIES = ['dynamics', 'eq', 'drive', 'echo', 'space', 'movement', 'stereo', 'pitch', 'grains', 'measure', 'synth'];
@@ -948,7 +948,7 @@
         if (started) throw bad(l.line, 'THE KNOBS, LINES AND STATES COME FIRST');
         const kind = m[1].toLowerCase(), n = word(m[2], l.line), v = m[3] == null ? NaN : +m[3];
         if (kind === 'knob') {
-          if (knobs.length >= 100) throw bad(l.line, '100 KNOBS AT MOST');
+          if (knobs.length >= 160) throw bad(l.line, '160 KNOBS AT MOST');
           const d = m[3] == null ? 50 : v; if (!(d >= 0 && d <= 100)) throw bad(l.line, 'A KNOB STARTS AT 0 TO 100');
           knobs.push(n); defaults.push(Math.round(d)); knobLines.push(l.line);
           face.controls.push({ label: n, scale: 'linear', low: 0, high: 100, unit: '', tip: '' });
