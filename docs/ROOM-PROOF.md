@@ -243,6 +243,22 @@ asks. No two are nearly alike. **All this is measured. Nobody has listened to th
 | `tape-loops/rust-canon` | A trombone is led onto a worn loop, and two heads answer it in thirds of a bar. | Move a play head a little way round the loop. |
 | `tape-loops/two-clocks-one-loop` | The tape goes by the song, and the bells beside it by a pendulum that does not. | Give the pendulum a length that agrees with the loop. |
 
+## The ready-made Tables in the open
+
+What has a cord to the way out has left the air, and no microphone hears it. A start keeps one only for a reason, written beside it as `"cord"` in its start.json; tools/table-things.mjs asks for it:
+
+- An electric clavichord with its lid off: Electric: what is heard is its pickup, and a pickup has a cord.
+- Trombone into the piano: In the open the strings answer 28 dB below the trombone. The cords hold the trombone down to 5% and leave the answer whole.
+- Drone clock: The needle plate throws the wheels from side to side. The air would make one sound of it, from one place.
+- Saxophone into the snare: Only the way in: what the track plays has no place on the Table, so no microphone hears it.
+- Tape in the wind: The tape machine is heard by its cord: untied, only the hiss of its motor is left in the air.
+- Under a piano: Its cord: in the open it is 5 dB too soft with the level full up and both microphones close.
+
+The others are as loud as they were by their cord, within 1 LU (tests/room/open.json), and a microphone moved by a metre is worth 1 dB or more
+(`node tools/room-proof.mjs open`, a minute). The two bands that are played by tracks are left out of the second: each player has a microphone of its own.
+
+`node tools/room_takes.mjs FOLDER` makes eight-second takes of the presets, equally loud and in no order, to be judged without knowing which is which.
+
 ## Known, and not mended
 
 - Nothing keeps a thing inside the walls: it can be moved, or stood when a room is made round a wide table, metres behind one. The engine moves its wall out, the page does not. *For room-home (ui/os/core/tabletop.js).*

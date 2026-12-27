@@ -2,8 +2,10 @@
 import { RELATIONS, TO_COME, KINDS } from './map.mjs';
 import { RULES } from './holds.mjs';
 import { list } from './scripts.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 const here = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')); // (caught.json: what `faults` said last)
+/** the starts that say why they have a cord to the way out */
+const starts = () => { const at = new URL('../../ui/table/things/', import.meta.url); return readdirSync(at).flatMap(d => (/\./.test(d) ? [] : readdirSync(new URL(d + '/', at)).filter(f => /^start.*\.json$/.test(f)).map(f => JSON.parse(readFileSync(new URL(`${d}/${f}`, at), 'utf8'))))).filter(s => s.cord); };
 
 const SORTS = ['struck', 'blown', 'bowed', 'electric', 'tape', 'optical', 'machine', 'loose', 'end'];
 export async function page(r, known) {
@@ -63,6 +65,17 @@ asks. No two are nearly alike. **All this is measured. Nobody has listened to th
 | preset | in a sentence | touch first |
 |---|---|---|
 ${list().map(p => `| \`${p.id}\` | ${p.about} | ${p.first} |`).join('\n')}
+
+## The ready-made Tables in the open
+
+What has a cord to the way out has left the air, and no microphone hears it. A start keeps one only for a reason, written beside it as \`"cord"\` in its start.json; tools/table-things.mjs asks for it:
+
+${starts().map(s => `- ${s.name}: ${s.cord}`).join('\n')}
+
+The others are as loud as they were by their cord, within 1 LU (tests/room/open.json), and a microphone moved by a metre is worth 1 dB or more
+(\`node tools/room-proof.mjs open\`, a minute). The two bands that are played by tracks are left out of the second: each player has a microphone of its own.
+
+\`node tools/room_takes.mjs FOLDER\` makes eight-second takes of the presets, equally loud and in no order, to be judged without knowing which is which.
 
 ## Known, and not mended
 

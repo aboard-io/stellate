@@ -5,6 +5,7 @@
 //   node tools/room-proof.mjs map             the map as a table a person can read: docs/ROOM-PROOF.md is written
 //   node tools/room-proof.mjs presets [PART OF A NAME]   the scripts of ui/spl/room: each run, played for eight bars, stopped; and no two nearly alike
 //   node tools/room-proof.mjs more [PART OF A NAME]   what the map does not say: refusals, rings of three, a slot used again, mute and solo, the tape backwards
+//   node tools/room-proof.mjs open [PART OF A NAME]   the ready-made Tables with no cord to the way out: as loud as before, and a microphone moved by a metre is heard
 //   node tools/room-proof.mjs waiting         presets written for parts that are not here yet: which can come in now
 //   node tools/room-proof.mjs run FILE.spl …  scripts, line by line, each held to the rules (what a walk left in tests/room/found/)
 //   node tools/room-proof.mjs faults          ten faults put in on purpose, one at a time, on a copy: which part catches each
@@ -19,7 +20,7 @@ import { performance } from 'node:perf_hooks';
 const ROOT = new URL('../', import.meta.url), here = p => fileURLToPath(new URL(p, ROOT)), { faults: KNOWN, stuck: STUCK } = JSON.parse(readFileSync(here('tests/room/known.json'), 'utf8'));
 const isKnown = (e, id) => KNOWN.find(k => k.rule === e.rule && new RegExp(k.says).test(e.says) && (!k.on || new RegExp(k.on).test(id || e.at?.[0] || '')));
 let RULES = {};
-const NAMES = { map: 'the map', edges: 'each relation once', more: 'refused, rings, used again', settings: 'every setting', commands: 'every command from nothing', kinds: 'every kind heard', starts: 'every start heard', walks: 'walks', scripts: 'presets', known: 'what is known' };
+const NAMES = { map: 'the map', edges: 'each relation once', more: 'refused, rings, used again', settings: 'every setting', commands: 'every command from nothing', kinds: 'every kind heard', starts: 'every start heard', walks: 'walks', scripts: 'presets', open: 'in the open', known: 'what is known' };
 
 // ---------------------------------------------------------------- one worker: its share of each part
 async function work({ part, of, parts, seed, long, secs, count, only }) {
@@ -43,6 +44,7 @@ async function work({ part, of, parts, seed, long, secs, count, only }) {
       }
       return { n, steps, tries, been: [...been] };
     },
+    async open() { const { check } = await import(new URL('tests/room/open.mjs', ROOT)), l = mine(m.T.START.filter(p => p.things?.length && p.id.includes(only || ''))), got = []; for (const p of l) { const r = await check(m, p); if (r.lufs != null || r.wrong.length) got.push({ id: p.id, ...r }); for (const e of r.wrong) out.faults.push({ part: 'open', of: p.id, rule: e.rule, says: e.says, script: [] }); } return { n: got.length, got }; },
     async scripts() { const { list, play } = await import(new URL('tests/room/scripts.mjs', ROOT)), l = mine(list().filter(p => p.id.includes(only || ''))), got = []; for (const p of l) { const r = await play(m, p); got.push(r); for (const e of r.wrong) { const k = isKnown(e, ''); if (k) out.known[k.id] = (out.known[k.id] || 0) + 1; else out.faults.push({ part: 'scripts', of: p.id, rule: e.rule, says: e.says, script: [] }); } } return { n: l.length, got }; },
     async known() { if (part) return { n: 0 }; const mended = []; for (const k of KNOWN) if (!(await runScript(m, k.script)).some(e => isKnown(e, k.script[(e.step || k.script.length) - 1].split(' ')[0])?.id === k.id)) mended.push(k.id); return { n: KNOWN.length, mended }; },
   };
@@ -100,6 +102,10 @@ async function main([form = 'quick', ...rest]) {
     for (const { a, b, by } of alike(l)) r.faults.push({ part: 'scripts', of: a, rule: 'alike', says: `${a} is nearly ${b} (${by.toFixed(2)} of 1)`, script: [] });
     console.log('first heard, the loudest moment, each bar in dB, right over left, what it costs of a core, two seconds after the stop, and what taking its idea away changes, in dB'); for (const p of l) if (p.print) console.log(`${p.id.padEnd(40)}${p.first.toFixed(2).padStart(6)} s${p.peak.toFixed(0).padStart(5)}  ${p.bars.map(x => String(Math.max(-99, x)).padStart(4)).join('')}${String(p.side).padStart(5)}${p.core.toFixed(0).padStart(5)} %${Math.max(-99, p.after).toFixed(0).padStart(5)}${(p.took == null ? '-' : p.took.toFixed(0)).padStart(5)}`);
     for (const f of r.faults) console.log(`WRONG  ${f.of}: ${RULES[f.rule] || f.rule}. ${f.says}`); console.log(`\n${l.length} presets, ${r.faults.length ? r.faults.length + ' wrong' : 'nothing is wrong'}, in ${s1(r.ms)}`); process.exitCode = r.faults.length ? 1 : 0; return;
+  }
+  if (form === 'open') {
+    const r = await all({ parts: ['open'], only: rest[0] }); console.log('how loud, how loud by its cord, the loudest moment, and what a metre changes, in dB'); for (const p of r.parts.open.got.sort((a, b) => (a.id < b.id ? -1 : 1))) if (p.lufs != null) console.log(`${p.id.padEnd(18)}${p.lufs.toFixed(1).padStart(7)}${String(p.was?.toFixed(1) ?? '').padStart(7)}${p.peak.toFixed(1).padStart(7)}${p.moves.toFixed(1).padStart(7)}`);
+    for (const f of r.faults) console.log(`WRONG  ${f.says}`); console.log(`\n${r.parts.open.got.length} in the open, ${r.faults.length ? r.faults.length + ' wrong' : 'nothing is wrong'}, in ${s1(r.ms)}`); process.exitCode = r.faults.length ? 1 : 0; return;
   }
   if (form === 'run') {
     const { room } = await import(new URL('tests/room/machine.mjs', ROOT)), m = await room(); let bad = 0;

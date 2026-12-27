@@ -6,4 +6,4 @@
     { "slot": 3, "kind": "fan", "x": 78, "y": 86, "turn": 225, "set": { "SPEED": 0, "AIR": 0 } }
   ],
   "mics": [[-34, 104, 45], [22, 112, 45]],
-  "strings": [[0, 0, 1, 0], [1, 0, 2, 0]] }
+  "strings": [[0, 0, 1, 0], [1, 0, 2, 0]], "cord": "Its cord: in the open it is 5 dB too soft with the level full up and both microphones close." }

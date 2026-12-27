@@ -575,6 +575,7 @@ const ACTS = {
 // ======================================================================= whole tables to start from
 const T = (/** @type {number} */ slot, /** @type {string} */ kind_, /** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ set = {}, turn = 0) => ({ slot, kind: kind_, x, y, turn, set });
 const starts = () => [
+  // (a cord to the way out: this one is there to show what a string does. The same fan in the open is the next)
   { id: 'first', name: msg('tabletop-start-first'), from: 'TRACK', things: [T(0, 'in', -46, 0), T(1, 'fan', 0, 0, { SPEED: 30, SWEEP: 50 }, 90), T(2, 'out', 44, 0)], strings: [[0, 0, 1, 0], [1, 0, 2, 0]] },
   { id: 'air', name: msg('tabletop-start-air'), from: 'TRACK', things: [T(0, 'in', -90, -40), T(1, 'fan', 30, -20, { SPEED: 16, NEAR: 100 }, 90), T(2, 'out', 60, 60)], strings: [[0, 0, 1, 0]] },
   ...(root.S88TableStarts || []), // (and what each thing brings: ui/table/things/NAME/start.json)
