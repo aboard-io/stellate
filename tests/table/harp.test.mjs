@@ -74,7 +74,7 @@ test('untied, it is heard by the two microphones, later and softer the farther o
   assert(a.loud > tied - 8 && a.loud < tied + 3); assert(a.loud - b.loud > 12 && a.loud - b.loud < 22); assert(Math.abs((b.first - a.first) - 340 / 343 * 480) < 90);
 });
 
-test('an untied speaker wakes the harp through the air, less from farther away', async () => {
+test('a speaker wakes the harp through the air, tied or not, less from farther away', async () => {
   const answer = async (x, HEARS = 100, tied = false) => {
     // The silent fan takes the keys. Read the harp alone, before the room microphones.
     const s = table([['harp', 0, 0, { ...PLAIN, HEARS }], ['in', x, 0],
@@ -87,7 +87,7 @@ test('an untied speaker wakes the harp through the air, less from farther away',
   const near = await answer(-30), far = await answer(-300);
   assert(near > far * 5 && far > 0, [near, far].join());
   assert.equal(await answer(-30, 0), 0);
-  assert.equal(await answer(-30, 100, true), 0);
+  assert(Math.abs(await answer(-30, 100, true) / near - 1) < 0.01);
 });
 
 test('water falling on the harp flattens its strings, a miss leaves them dry', async () => {

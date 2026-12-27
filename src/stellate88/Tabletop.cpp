@@ -13,6 +13,7 @@ namespace tabletop {
 // ------------------------------------------------------------------------------------------------ the song's text
 namespace {
 std::atomic<uint32_t> serials { 0 };
+uint32_t bits(float v) { uint32_t u; std::memcpy(&u, &v, sizeof u); return u; }
 float num(const Json& j, const char* k, float d) { return float(j[k].num(d)); }
 int kindOf(const std::string& id) {
     for (int k = 0; k < KINDS; ++k) if (id == KIND[k].id) return k;
@@ -87,7 +88,10 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         for (const Json& q : t["lies"].items()) { // [which, over which key, how far along]
             if (p.laid >= MOST_LAID) break;
             const float key = float(q[1].num(60)), at = float(q[2].num(50));
-            p.lies[p.laid++] = { q[0].integer(0), std::clamp(key, 0.f, 127.f), std::clamp(at, 0.f, 100.f) * 0.01f };
+            const int what = q[0].integer(0);
+            int nth = 0;
+            for (int i = 0; i < p.laid; ++i) nth += p.lies[i].what == what;
+            p.lies[p.laid++] = { what, std::clamp(key, 0.f, 127.f), std::clamp(at, 0.f, 100.f) * 0.01f, std::clamp(q[3].integer(nth), 0, 99) };
         }
         const Json& roll = t["roll"];
         if (roll["holes"].size()) { // [where, which key, how long, how hard], sorted
@@ -101,7 +105,8 @@ std::shared_ptr<const Spec> read(const std::string& text) {
                 p.roll.most = std::max(p.roll.most, h.len);
                 l.push_back(h);
             }
-            p.roll.holes = l.data(); p.roll.many = int(l.size()); p.roll.cut = s.serial;
+            p.roll.holes = l.data(); p.roll.many = int(l.size()); p.roll.cut = 2166136261u;
+            for (const Hole& h : l) for (uint32_t v : { bits(h.at), bits(h.len), bits(h.how), uint32_t(h.key) }) p.roll.cut = (p.roll.cut ^ v) * 16777619u + (v >> 16); // (the same holes, the same roll, whatever else of the song has changed)
             p.roll.length = std::clamp(num(roll, "length", 64), 1.f, 65536.f); p.roll.from = std::clamp(num(roll, "from", 0), 0.f, 65536.f);
             p.roll.parts = num(roll, "parts", -1); p.roll.again = roll["again"].integer(0) != 0;
         }
@@ -279,7 +284,7 @@ struct Unit::State {
             w.thing[i] = k && k->make ? made[i][k - KIND].load(std::memory_order_acquire) : nullptr;
             Air& a = w.air[i];
             a.open = k && k->out && !s.tied[i];
-            if (!a.open || first || k != was[i]) a.valid = 0;
+            if (first || k != was[i]) a.valid = 0;
             if (k == was[i] && !first) {
                 Put& p = w.put[i];
                 p.kind = k;
@@ -299,6 +304,7 @@ struct Unit::State {
             stand(s, i);
             if (w.thing[i] && !first) { w.thing[i]->reset(); start(i); }
         }
+        leads(s);
         const bool poured = s.grams != grams || s.pourX != pourX || s.pourY != pourY;
         grams = s.grams;
         pourX = s.pourX;
@@ -308,6 +314,13 @@ struct Unit::State {
             else if (poured) pour(s);
         }
         idle = 0;
+    }
+    // who does not hear each thing through the air: what it is tied to, and all that its own sound comes from by strings
+    void leads(const Spec& s) {
+        for (uint32_t& q : w.led) q = 0;
+        for (const String& q : s.strings) if (!q.belt) w.led[q.to] |= 1u << q.from;
+        for (int k = 0; k < s.things; ++k) for (int i = 0; i < s.things; ++i) if (w.led[i] >> k & 1) w.led[i] |= w.led[k];
+        for (const String& q : s.strings) if (!q.belt) w.led[q.from] |= 1u << q.to;
     }
     void stand(const Spec& s, int i) {
         w.put[i] = i < s.things ? s.put[i] : Put {};
@@ -330,7 +343,7 @@ struct Unit::State {
         for (auto& a : slack) for (auto& b : a) std::fill_n(b, STEP, 0.f);
         for (int m = 0; m < 2; ++m) mic[m] = s.mic[m];
         for (int i = 0; i < s.things; ++i) {
-            w.air[i].valid = 0;
+            w.air[i].valid = 0; w.air[i].mic = false;
             loud[i] = 0;
             if (w.thing[i]) w.thing[i]->reset();
         }
@@ -473,7 +486,7 @@ struct Unit::State {
         for (int i = 0; i < s.things; ++i) if (s.put[i].root == i && w.thing[i]) { w.self = i; w.rim[i] = {}; w.thing[i]->drive(w, w.rim[i].from, w.rim[i].to); }
         for (int i = 0; i < s.things; ++i) if (const int r = s.put[i].root; r != i) w.rim[i] = r < 0 ? World::Rim {} : World::Rim { w.rim[r].from * double(s.put[i].ratio), w.rim[r].to * double(s.put[i].ratio) };
         tellKnocks();
-        if (keeps && (dues || w.flying > 0)) hits(float(w.span / sr));
+        if (keeps && !w.silent && (dues || w.flying > 0)) hits(float(w.span / sr));
         for (int q = 0; q < s.many; ++q) { const int i = s.order[q]; if (Thing* t = w.thing[i]) { w.self = i; t->step(w); } }
         fall();
         ++w.now;
@@ -576,6 +589,8 @@ struct Unit::State {
     void sound(const Spec& s, float* L, float* R, int n) {
         w.into = into;
         w.samples = n;
+        w.hears = 0;
+        for (uint8_t& q : w.asked) q = 0;
         for (int q = 0; q < s.many; ++q) for (int e = 0; e < s.put[s.order[q]].kind->in; ++e) {
             std::fill_n(in[s.order[q]].l[e], n, 0.f); std::fill_n(in[s.order[q]].r[e], n, 0.f);
         }
@@ -612,8 +627,12 @@ struct Unit::State {
         }
         // Publish together, after every ear has read the same history.
         for (int i = 0; i < s.things; ++i) {
-            if (w.air[i].open) room(i, *s.put[i].kind, n, mixL, mixR);
+            Air& a = w.air[i];
+            if (!a.open) a.mic = false;
+            if (a.open || (w.hears & ~w.led[i] & ~(1u << i))) room(i, *s.put[i].kind, n, mixL, mixR);
+            else a.valid = 0; // (nobody listens: it costs nothing)
         }
+        w.hearing = w.hears;
         if (w.floor.ns > 0) {
             const World::Floor& q = w.floor;
             const float weight = std::min(1.f, s88m::pow(q.ns / 14, 0.4f)), how = 0.2f * s88m::pow(std::min(q.ns, 14.f), 0.45f);
@@ -643,7 +662,7 @@ struct Unit::State {
         w.samples = 0;
         w.nHits = 0;
     }
-    // The two room microphones: as late and as soft as it is far. 30 cm away it is as loud as by a string
+    // What sounds goes into the air, for whoever listens. The two room microphones hear what is untied: as late and as soft as it is far. 30 cm away it is as loud as by a string
     void room(int i, const Kind& k, int n, float* mixL, float* mixR) {
         Air& a = w.air[i];
         if (a.line.empty()) return;
@@ -654,8 +673,9 @@ struct Unit::State {
             const float cm = length(from - mic[m]);
             far[m] = a.delay(cm, sr);
             gain[m] = Air::level(cm);
-            if (!a.valid) { a.far[m] = far[m]; a.gain[m] = gain[m]; }
+            if (!a.mic) { a.far[m] = far[m]; a.gain[m] = gain[m]; }
         }
+        a.mic = a.open;
         for (int x = 0; x < n; ++x) {
             float v = 0;
             for (int e = 0; e < k.out; ++e)
@@ -663,7 +683,8 @@ struct Unit::State {
             const uint32_t at = w.next + uint32_t(x);
             a.line[at & mask] = std::isfinite(v) ? v : 0;
             a.valid = std::min(mask, a.valid + 1);
-            for (int m = 0; m < 2; ++m) {
+            a.still = std::fabs(v) < 1e-9f ? std::min(mask, a.still + 1) : 0;
+            if (a.open) for (int m = 0; m < 2; ++m) {
                 float& d = a.far[m];
                 float& g = a.gain[m];
                 d += std::clamp((far[m] - d) * 0.002f, -0.05f, 0.05f);
@@ -692,7 +713,7 @@ struct Unit::State {
         bool moved = false;
         for (int h = 0; h < HANDS; ++h) if (hands[h] != handWas[h]) { handWas[h] = hands[h]; moved = true; }
         if (moved) idle = 0;
-        if (clk.running && (!ran || std::fabs(clk.pos16 - expect) > 0.01)) { w.running = true; jump(s, clk.pos16, clk.inc16, hands); idle = 0; }
+        if (clk.running && (!ran || std::fabs(clk.pos16 - expect) > 0.01)) { w.running = true; keys(s, c); jump(s, clk.pos16, clk.inc16, hands); idle = 0; }
         else if (!clk.running && ran) idle = 0;
         w.running = clk.running;
         w.inc16 = clk.inc16 > 0 ? clk.inc16 : clk.bpm / 15 / sr;
@@ -748,9 +769,11 @@ struct Unit::State {
             i += m;
         }
     }
+    // which keys are down, for whom. A jump has to know it before it goes: what is not down now was let go on the way
+    void keys(const Spec& s, const FxCtx& c) { std::copy_n(c.down, 4, w.down); w.pedal = c.pedal; w.soft = c.soft; w.sostenuto = c.sostenuto; w.chosen = s.chosen; }
     // the notes struck at sample i, told to the chosen thing; how many samples there are to the next one
     int noted(const Spec& s, const FxCtx& c, int i, int most) {
-        if (i == 0) { std::copy_n(c.down, 4, w.down); w.pedal = c.pedal; w.soft = c.soft; w.sostenuto = c.sostenuto; w.chosen = s.chosen; }
+        if (i == 0) keys(s, c);
         if (i == 0 && s.chosen >= 0) if (Thing* t = w.thing[s.chosen]) { w.self = s.chosen; t->held(w, c.held); }
         if (!c.struck) return most;
         int next = most;
@@ -849,7 +872,15 @@ void Unit::report(Report& r) const {
         if (t->w.thing[i]) t->w.thing[i]->tell(r.told[i]);
     }
     r.whose = -1; r.many = 0;
-    for (int i = 0; i < t->w.things && r.whose < 0; ++i) if (t->w.thing[i]) if (const int n = t->w.thing[i]->more(r.more, MOST_MORE)) { r.whose = i; r.many = n; }
+    r.others = 0;
+    for (int i = 0; i < t->w.things; ++i) if (t->w.thing[i]) {
+        if (r.whose < 0) { if (const int n = t->w.thing[i]->more(r.more, MOST_MORE)) { r.whose = i; r.many = n; } continue; }
+        uint8_t own[MOST_MORE];
+        const int n = t->w.thing[i]->more(own, MOST_MORE);
+        if (n <= 0 || r.others + n + 2 > MOST_ALSO) continue;
+        r.also[r.others++] = uint16_t(i); r.also[r.others++] = uint16_t(n);
+        for (int k = 0; k < n; ++k) r.also[r.others++] = own[k];
+    }
     for (int i = 0; i < MOST_LOOSE; ++i) {
         const Loose& q = t->w.loose[i];
         const float v[6] = { q.on ? float(q.from) : -1.f, q.at.x, q.at.y, q.at.z, q.r, t->rolled[i] };

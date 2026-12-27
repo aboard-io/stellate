@@ -2,7 +2,7 @@
 //   node tests/table/guitar.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { standard, start, change, peak, note, near, rms, db, SR, instrument } from './harness.mjs';
+import { standard, start, change, peak, note, near, rms, db, SR, T, instrument, answers } from './harness.mjs';
 
 standard('guitar', { note: 45, silent: {}, air: true, edge: 12 });
 const guitar = instrument('guitar'), play = async (o, lies, n = 45) => (await start(guitar(o, lies), { notes: [[0, n, 16]] })).render(1.2), at = (b, from, to) => db(rms(b, from * SR, to * SR));
@@ -37,4 +37,18 @@ test('a hand plucks each string by itself, at the note it is held at, and nearer
 test('no two strokes are the same, and none is far from the others', async () => {
   const e = await start(guitar(), { notes: [0, 1, 2, 3, 4, 5].map(i => [i * 8, 45, 7, 90]) }), l = []; e.render(0.02); for (let i = 0; i < 6; ++i) { const b = e.render(1), s = []; for (const [f, t] of [[0.05, 0.35]]) for (const k of [1, 2, 3, 4, 5, 6, 8]) { let c = 0, d = 0; for (let j = f * SR; j < t * SR; ++j) { c += b.L[j] * Math.cos(2 * Math.PI * 110 * k * j / SR); d += b.L[j] * Math.sin(2 * Math.PI * 110 * k * j / SR); } s.push(10 * Math.log10(c * c + d * d)); } l.push(s); }
   const apart = l.slice(1).map((s, i) => s.reduce((q, v, k) => q + Math.abs(v - l[i][k]), 0) / s.length); assert(apart.every(d => d > 0.6 && d < 7), 'dB from one to the next, over seven partials: ' + apart.map(d => d.toFixed(1)));
+});
+
+// ---- what sounds near it: a loudspeaker 60 cm off plays half a second, and what is heard is what the guitar goes on with
+const rung = async (set, n, { lies, finger } = {}) => { const e = await answers('guitar', set, { notes: [[1, n, 4]], lies }); e.render(0.1); if (finger) e.call('tabletopHand', 0, 0, 0, 'FINGER', finger, 0.5, 0.6); e.render(0.4); const t = told(e).slice(6, 12); e.render(0.2); return [db(rms(e.render(0.4))), t]; };
+test('an open string answers what sounds near it at its own note, and is seen to; a palm, a cloth and a finger stop it', async () => {
+  const [open, seen] = await rung({}, 45), [beside] = await rung({}, 46), [palm, still] = await rung({ RING: 0 }, 45), [cloth] = await rung({}, 45, { lies: [['cloth', 40, 80]] }), [finger] = await rung({}, 45, { finger: 45 });
+  console.log(`  the A string goes on at ${open.toFixed(1)} dB; under a palm ${palm.toFixed(1)}, a cloth ${cloth.toFixed(1)}, a finger ${finger.toFixed(1)}`);
+  assert(open > -55 && open > beside + 12, `${open} ${beside}`); assert(palm < open - 25 && cloth < open - 20 && finger < open - 12, `${palm} ${cloth} ${finger}`); assert(seen[1] > 0.02 && seen[1] > 4 * still[1], `seen: ${seen} and ${still}`);
+});
+test('the capo stops them all, and they answer from there', async () => { const c = T.asked(T.dial(T.kind('guitar'), 'CAPO'), 1), [under] = await rung({ CAPO: c }, 45), [there] = await rung({ CAPO: c }, 46), [open] = await rung({}, 45); assert(under < open - 12 && there > open - 6, `${under} ${there} ${open}`); });
+test('a screw stays between its two strings when another is taken out, and the next goes where that one was', async () => {
+  const act = (s, id, a) => T.acts[id](s, { slot: 0, ...a }), lies = s => s.things[0].lies, one = guitar({}, [['screw', 5, 40], ['screw', 5, 40]]), left = act(one, 'lift', { one: 0 }), again = act(left, 'lay', { what: 'screw', key: 5, along: 40 });
+  const b = async s => (await start(s, { notes: [[0, 59, 16]] })).render(0.5), d = (x, y) => { let m = 0; for (let i = 0; i < x.L.length; ++i) m = Math.max(m, Math.abs(x.L[i] - y.L[i])); return m; };
+  const both = await b(one), stays = await b(left); assert(d(both, stays) < 1e-6, 'it is on G and B still: ' + d(both, stays)); assert.equal(JSON.stringify(lies(left)), '[["screw",5,40,1]]'); assert.equal(lies(again).map(q => q[3] ?? 'its own').sort().join(), '0,1');
 });

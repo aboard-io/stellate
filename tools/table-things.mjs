@@ -97,12 +97,18 @@ export const names = () => fs.readdirSync(FOLDER).filter(n => fs.existsSync(path
 export const load = name => {
   const q = parse(read(path.join(FOLDER, name, 'thing.spl')), name);
   try { const near = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').near; if (near) q.thing.near = near; } catch { /* (check says that it does not read) */ }
+  try { const sounds = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').sounds; if (sounds) q.mouth = sounds; } catch { /* (the same) */ }
   return q;
 };
 /** what is wrong with a near view, in words: { at: [x, HIGH, z], wide, high, from, down, phone: { the same, where a narrow screen wants another } } */
 const nearly = n => {
   const all = (q, some) => ['wide', 'high'].every(k => (some && q[k] == null) || q[k] > 0) && ((some && !q.at) || (Array.isArray(q.at) && q.at.length === 3 && q.at.every(Number.isFinite))) && ['from', 'down'].every(k => q[k] == null || Number.isFinite(q[k]));
   return all(n) && (!n.phone || all(n.phone, true)) ? '' : 'near is { "at": [x, HIGH, z], "wide": cm, "high": cm }, and if you like "from" and "down", in degrees, and "phone" with what differs there';
+};
+/** what is wrong with where it sounds from, in words: { at: [x, HIGH, z], r: cm, way: [x, HIGH, z], wide: degrees } */
+const loudly = s => {
+  const three = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
+  return three(s.at) && s.r > 0 && (s.wide == null && s.way == null || s.wide > 0 && s.wide <= 180 && three(s.way) && Math.hypot(...s.way) > 0) ? '' : 'sounds is { "at": [x, HIGH, z], "r": cm }, and if it points somewhere "way": [x, HIGH, z] and "wide": degrees';
 };
 const upper = s => s.split(/[-_]/).map(w => w[0].toUpperCase() + w.slice(1)).join('');
 const cId = s => s.replace(/-/g, '_');
@@ -148,6 +154,7 @@ export function check(name) {
     if (page.id !== 'table/' + name) say(`page.json's id is not table/${name}`);
     if (!page.sentence) say('page.json has no sentence');
     if (page.near && nearly(page.near)) say('page.json: ' + nearly(page.near));
+    if (page.sounds && loudly(page.sounds)) say('page.json: ' + loudly(page.sounds));
     if (!page.plain) {
       for (const k of ['chain', 'play', 'question', 'defines', 'strange', 'relatives']) if (!page[k]) say(`page.json has no ${k}`);
       if ((page.defines || []).length !== 3) say('page.json says three things that define it');
@@ -165,7 +172,7 @@ export function check(name) {
     else {
       if (!/^\/\/.*\n(\/\/.*\n)*/.exec(c)?.[0].includes('SPL')) say(`${file} does not begin by saying why it is not in SPL`);
       if (t.prints !== /\bw\.hit\(/.test(c)) say(t.prints ? `it says prints, and ${file} never calls hit()` : `${file} calls hit(), and thing.spl does not say prints`);
-      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Broken\.h|Press\.h|PianoScale\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
+      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
       for (const bad of ['rand(', 'std::random', 'time(', 'steady_clock']) if (new RegExp('\\b' + bad.replace('(', '\\(')).test(c)) say(`${file} uses ${bad}: chance comes from World::dice, so a take is the same twice`);
     }
   }
@@ -219,7 +226,7 @@ ${starts.map(row).join('\n')}
 
 /** The files, as they should be. */
 export function written() {
-  const list = names().map(n => load(n).thing), WAY = '// written by tools/table-things.mjs from ui/table/things/*/thing.spl. Change those, and run it again\n';
+  const all = names().map(load), list = all.map(q => q.thing), mouths = new Map(all.map(q => [q.thing, q.mouth])), WAY = '// written by tools/table-things.mjs from ui/table/things/*/thing.spl. Change those, and run it again\n';
   const starts = names().map(n => read(path.join(FOLDER, n, 'start.json'))).filter(Boolean).map(s => JSON.parse(s));
   const f = v => { const s = String(v); return /[.e]/.test(s) ? s + 'f' : s + '.f'; };
   const own = list.filter(t => t.dials.length);
@@ -230,11 +237,12 @@ export function written() {
   });
   const shifts = t => t.solids.reduce((n, _, i) => n | (t.gear?.rim.includes(i) ? 1 << i : 0), 0);
   const gears = t => { const g = t.gear, at = g && typeof g.steps === 'string' ? t.dials.findIndex(d => d.id === g.steps) : -1; return g ? `, { ${f(g.step)}, ${f(g.high)}, ${at < 0 ? f(g.steps) : '0.f'}, ${at}, ${shifts(t)}u, ${g.drives}, ${t.pins}, ${f(g.reach)} }` : ''; };
+  const mouth = t => { const m = mouths.get(t); if (!m) return ''; const [x, h, z] = m.way || [1, 0, 0], l = Math.hypot(x, h, z); return `${t.gear ? '' : ', {}'}, { true, { ${[m.at[0], m.at[2], m.at[1]].map(f).join(', ')} }, { ${[x / l, z / l, h / l].map(v => f(+v.toFixed(5))).join(', ')} }, ${f(m.r)}, ${f(m.wide || 0)} }`; };
   const shapes = list.map(t => [
     `inline const Solid ${cId(t.id)}_parts[] = {`, ...(t.solids.length ? parts(t) : ['    { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },']), '};',
   ].join('\n')).join('\n');
   const kinds = WAY + `#pragma once\n#include "World.h"\n${list.filter(t => t.native).map(t => `#include "${upper(t.native)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\n${shapes}\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
-    + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${t.native ? `[]() -> Thing* { return new ${upper(t.native)}(); }` : 'nullptr'}${gears(t)} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
+    + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${t.native ? `[]() -> Thing* { return new ${upper(t.native)}(); }` : 'nullptr'}${gears(t)}${mouth(t)} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
   return { ...wordsForTable(list, starts, WAY), [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
 }
 
