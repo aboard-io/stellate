@@ -9,14 +9,20 @@
     "chords": {
       "jobs": "Write a progression by hand and by typing, then change one chord, split one, swap two",
       "play": ["tools/compose/chords.cjs"]
+    },
+    "arrange": {
+      "jobs": "Turn an eight-bar loop into a whole song; move the chorus; make a drop",
+      "play": ["tools/compose/arrange.cjs"]
+    },
+    "automation": {
+      "jobs": "Open a filter over eight bars, then draw it again differently",
+      "play": ["tools/compose/automation.cjs"]
     }
   },
   "wanted": {
-    "arrange": "Turn an eight-bar loop into a whole song; move the chorus; make a drop",
     "drums": "Program a beat, vary bar four, add a fill, make it swing",
     "mix": "Get a rough mix, duck the bass under the kick, put a voice in a space",
     "sound": "Find a sound, change it to fit the song, make it move with an LFO",
-    "automation": "Open a filter over eight bars, then draw it again differently",
     "find": "Find a sound, a song or a command by a vague idea of it, and take it in",
     "words": "Write a verse, set it to a tune, change a line",
     "record": "Play a part in, keep the best take, mend its timing",

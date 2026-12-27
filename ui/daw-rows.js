@@ -82,6 +82,8 @@ function curve(o) {
   el.addEventListener('pointerdown', ev => { if (ev.button || ev.target.closest('.dotp') || ev.pointerType === 'touch') return; add(ev); });
   el.addEventListener('click', ev => { if (ev.pointerType === 'touch' && !ev.target.closest('.dotp')) { add(ev); o.done(); } });
   const add = ev => { const r = el.getBoundingClientRect(), b = clamp(Math.round((ev.clientX - r.left) / r.width * n / step) * step, 0, n), v = clamp(1 - ((ev.clientY - r.top) * o.h / r.height - 7) / (o.h - 14), 0, 1); let i = pts.findIndex(p => Math.abs(p.bar - b) < step * 0.6); if (i < 0) { i = pts.findIndex(p => p.bar > b); if (i < 0) i = pts.length; pts.splice(i, 0, { bar: b, val: v }); } else pts[i].val = v; all(); o.set(pts.map(q => ({ ...q })), 'add' + performance.now()); if (ev.type === 'pointerdown') hold(ev, i); };
+  // (where a bar and a value stand in it, for what looks from outside: a rehearsal's hand, tools/compose/song-desk.cjs)
+  el.at = { point: (bar, val) => ({ x: X(bar), y: Y(val) }), points: () => pts.map(q => ({ ...q })) };
   all(); return el;
 }
 
@@ -362,6 +364,7 @@ function laneRow(l, W, tall = 48, alone = false) {
   const row = curve({ w: W, h: tall, color: c, label, points: l.points || [], text, min: 1,
     at: (points, b) => AU.eval({ ...l, points }, b) ?? 0.5,
     set: (p, id) => act('auto.points', { id: l.id, points: AU.clean(p) }, id), done: paint });
+  row.dataset.lane = l.id;
   if (off || idle) row.style.opacity = 0.4;
   return { id: l.id, h: tall, head, row };
 }

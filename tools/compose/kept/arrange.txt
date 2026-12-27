@@ -1,0 +1,16 @@
+1440 by 900, a mouse
+  a loop made a song        done     motions  40  menus  9  typed 4  switches  35  scrolls  0  idle 16  refused 0  travel  8898   59 s
+    the mind changed        done     motions   4  menus  1  typed 0  switches   3  scrolls  0  idle  1  refused 0  travel   656    7 s
+  the chorus moved          done     motions   5  menus  2  typed 0  switches   4  scrolls  0  idle  2  refused 0  travel  1228    8 s
+    the mind changed        done     motions   6  menus  3  typed 0  switches   5  scrolls  0  idle  3  refused 0  travel  1662   10 s
+    once more at the end    done     motions   5  menus  2  typed 0  switches   4  scrolls  0  idle  2  refused 0  travel   953    8 s
+  a drop                    done     motions   6  menus  2  typed 0  switches   4  scrolls  0  idle  3  refused 0  travel  1059    8 s
+    the mind changed        done     motions   3  menus  0  typed 0  switches   0  scrolls  0  idle  0  refused 0  travel   384    4 s
+390 by 844, a finger
+  a loop made a song        done     motions  50  menus 15  typed 4  switches  41  scrolls  7  idle 19  refused 0  travel 11374   74 s
+    the mind changed        done     motions   7  menus  1  typed 0  switches   3  scrolls  2  idle  1  refused 0  travel   772    9 s
+  the chorus moved          done     motions   5  menus  2  typed 0  switches   4  scrolls  0  idle  2  refused 0  travel  1209    8 s
+    the mind changed        done     motions   6  menus  3  typed 0  switches   5  scrolls  0  idle  3  refused 0  travel  2117   10 s
+    once more at the end    done     motions   8  menus  2  typed 0  switches   4  scrolls  3  idle  2  refused 0  travel  1281   10 s
+  a drop                    done     motions   8  menus  2  typed 0  switches   4  scrolls  0  idle  3  refused 0  travel  1043   11 s
+    the mind changed        done     motions   6  menus  0  typed 0  switches   0  scrolls  0  idle  0  refused 0  travel   223    5 s
