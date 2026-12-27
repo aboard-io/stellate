@@ -83,6 +83,7 @@ public:
     InsertProc(const InsertProc&) = delete;
     InsertProc& operator=(const InsertProc&) = delete;
     ~InsertProc(); // (Insert.cpp)
+    void forget(); // (the message thread's: what the audio thread has done with since the effect was changed, freed)
     void letGo() {
         delete spare.exchange(nullptr);
         delete hostSpent.exchange(nullptr);

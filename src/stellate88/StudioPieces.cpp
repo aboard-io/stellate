@@ -98,13 +98,13 @@ void Studio::lookUp(Snapshot& s) {
     s.bank.turn = std::make_shared<const uint32_t>(now);
     songs.push_back(s.bank.turn);
     letGo();
-    dropKept();
     // (what was let go goes from this song's copy of the bank too)
     for (size_t i = 0; i < own.size() && i < s.bank.samples.size(); ++i) if (!own[i].data) s.bank.samples[i].data = nullptr;
 }
 
 // What no song uses any more, let go: all but the latest of it (and that too, when little is left for the songs)
 void Studio::letGo() {
+    dropKept(ONE_THREAD && !heap::fits(poolsSpare));
     const size_t most = heap::fits(3 * Pieces::IDLE) ? Pieces::IDLE : 0;
     const uint32_t now = songTurn();
     // the oldest song that is still held (one may play on while the next waits for its bar)

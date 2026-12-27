@@ -231,6 +231,13 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     delete mcNew.exchange(m, std::memory_order_acq_rel); // (one made before and not yet taken up: never seen, freed)
 }
 
+void InsertProc::forget() {
+    delete mcOld.exchange(nullptr, std::memory_order_acq_rel);
+    delete cvOld.exchange(nullptr, std::memory_order_acq_rel);
+    delete hostSpent.exchange(nullptr, std::memory_order_acq_rel);
+    if (NetInsert* q = net.load(std::memory_order_acquire)) q->forget();
+}
+
 uint64_t InsertProc::convKey(const InsertSlot& s) const {
     return (uint64_t(s.mode) + 1) * 1469598103934665603ull ^ (s.mode >= CONV_SAMPLE ? uint64_t(reinterpret_cast<uintptr_t>(s.irData.get())) + uint64_t(s.irRate) : 0) ^ uint64_t(sr);
 }

@@ -264,6 +264,13 @@ struct Resynth {
     std::array<float, numPartials> ratio {};
     std::array<std::array<float, numPartials>, rsMaxFrames> amp {};
 };
+// A name that is copied without making memory: the audio thread copies an insert's settings, and a voice's patch, to move them
+struct Name {
+    std::shared_ptr<const std::string> text;
+    Name& operator=(std::string s) { text = s.empty() ? nullptr : std::make_shared<const std::string>(std::move(s)); return *this; }
+    operator const std::string&() const { static const std::string none; return text ? *text : none; }
+    bool operator==(const char* s) const { return std::string_view(static_cast<const std::string&>(*this)) == s; }
+};
 struct Op {
     int type = OP_OFF, wave = 0;
     float pos = 0;
@@ -363,7 +370,7 @@ struct Op {
     // BUILT (docs/INSTRUMENT.md 11): inst, the user's own description (JSON text; empty: the library's at wave); built,
     // its pool of voices, given by the engine when the song reaches it (Built.h, off the audio thread); builtSlots, a
     // voice's price in the pool (the description's estimate)
-    std::string inst;
+    Name inst;
     std::shared_ptr<built::Pool> built;
     int builtSlots = 0;
     // NET (Net.h): its own patch as text (null: the shipped one at wave), what the engine made for it, a voice's price
@@ -475,13 +482,6 @@ constexpr int bypass = 80, trim = 88, zoom = 91, slope = 92;
 }
 constexpr int insertCapacity = surgical::slope + 8;
 struct InsertPlace; // (InsertPlace.h)
-// A name that is copied without making memory: the audio thread copies an insert's settings to move them
-struct Name {
-    std::shared_ptr<const std::string> text;
-    Name& operator=(std::string s) { text = s.empty() ? nullptr : std::make_shared<const std::string>(std::move(s)); return *this; }
-    operator const std::string&() const { static const std::string none; return text ? *text : none; }
-    bool operator==(const char* s) const { return std::string_view(static_cast<const std::string&>(*this)) == s; }
-};
 struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
                     int steps = 0xFFFF; float mix = 100; int mode = 0; int on = 1;
                     float gain = 0; // (spec 74) dB on a library insert's wet: its preset's loudness trim (s88level inserts)
@@ -564,7 +564,8 @@ struct PadStrip {
 enum N9PatchMode { N9P_OFF = 0, N9P_FM = 1, N9P_RING = 2, N9P_SUB = 3, N9P_EXCITE = 4, N9P_FOLD = 5, N9P_MASK = 6, N9P_COUNT = 7 };
 struct N9Patch { uint8_t mode = 0; float amt = 0; };
 
-struct Patch {
+// what a voice plays of a patch: all of it but the strip of the pad that it is
+struct PatchVoice {
     material::Settings body;
     std::string name = "INIT";
     int algo = ALGO_LAYER, filter = 1;
@@ -609,7 +610,6 @@ struct Patch {
     bool lfoUsed[4] = { true, true, false, false }; // LFO 3 and 4 run only when a route reads them (the dice as before)
     int cost = 0; // the slots a note of this patch takes from the engine's pool (OP_COST, section 22)
     Driver drv;   // ---- the music driver (section 24)
-    PadStrip strip; // ---- the MXA-88 desk: a kit pad's strip (section 35; a patch that is not a pad ignores it)
     ChipPatch chip; // ---- CHIP (section 63): macros, chip voices, the console mix (Chip.h)
     std::array<Path, numPaths> paths; // (docs/CUBE.md part two) its paths: npaths of them (JSON "paths")
     int npaths = 0;
@@ -617,6 +617,9 @@ struct Patch {
     struct TrackInput { int track = -1; N9Patch route {}; };
     std::array<TrackInput, numOps> n9Input {};
     bool n9MatAny = false;
+};
+struct Patch : PatchVoice {
+    PadStrip strip; // ---- the MXA-88 desk: a kit pad's strip (section 35; a patch that is not a pad ignores it)
 };
 // the patch's algorithm as it plays: a VOICE is always heard, wherever it sits (a singer is no FM modulator: in a
 // modulator's socket it still modulates its partner, and sings too)

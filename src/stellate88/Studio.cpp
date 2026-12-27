@@ -44,6 +44,7 @@ void Studio::publish(bool atBar) {
     if (!doc.isObject() || !editFits()) return;
     auto s = std::make_unique<Snapshot>();
     s->atBar = atBar;
+    nextKept();
     last.reset();
     const size_t before = heap::used();
     s->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(doc)))); // (a big thing for a small stack)

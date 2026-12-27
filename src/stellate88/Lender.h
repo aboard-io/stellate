@@ -41,6 +41,18 @@ public:
         }
     }
 
+    // the message thread's: each that nobody has now, for what it need not hold on to. How many are lent
+    template <class F> int resting(F each) {
+        int lent = 0;
+        for (int i = 0; i < MOST; ++i) {
+            uint8_t is = FREE;
+            if (!state[i].compare_exchange_strong(is, OURS, std::memory_order_acq_rel)) { lent += is == LENT; continue; }
+            each(piece[i]->thing);
+            state[i].store(FREE, std::memory_order_release);
+        }
+        return lent;
+    }
+
     // a piece for the voice whose `on` this is, kept at `at`: what it has already, or one that is free. False: there is none.
     // like: the one it would rather have (a machine that has its program already)
     template <class F> bool take(T*& at, const bool& on, F like) {

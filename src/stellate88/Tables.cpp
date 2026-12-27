@@ -298,7 +298,9 @@ WaveSet cubeWaveSet(const std::string& name, const std::string& cat, int pts, co
 }
 
 namespace {
-struct Kept { std::string mark; std::shared_ptr<const WaveSet> set; std::chrono::steady_clock::time_point held; }; // (held: when a unit was last seen to have it)
+// held: when a unit was last seen to have it. turn: the last song that asked for it
+struct Kept { std::string mark; std::shared_ptr<const WaveSet> set; std::chrono::steady_clock::time_point held; unsigned turn; };
+unsigned keptTurn = 0;
 std::mutex keptMutex;
 std::vector<Kept>& keptSets() { static std::vector<Kept> k; return k; } // (the last ones asked for, the newest at the end. The ROM's share its waves)
 constexpr size_t keptMost = 96;
@@ -308,7 +310,7 @@ std::string keepSet(const WaveSet& w) {
     if (w.frames < 1) return "";
     w.ensure(); if (!w.ready()) return "";
     const std::lock_guard<std::mutex> hold(keptMutex); auto& all = keptSets();
-    const auto newest = [&](size_t i) { std::rotate(all.begin() + long(i), all.begin() + long(i) + 1, all.end()); all.back().held = std::chrono::steady_clock::now(); return all.back().mark; };
+    const auto newest = [&](size_t i) { std::rotate(all.begin() + long(i), all.begin() + long(i) + 1, all.end()); all.back().held = std::chrono::steady_clock::now(); all.back().turn = keptTurn; return all.back().mark; };
     for (size_t i = 0; i < all.size(); ++i) if (all[i].set->mips == w.mips) return newest(i);
     uint64_t h = 1469598103934665603ull; const auto mix = [&](uint32_t v) { h = (h ^ v) * 1099511628211ull; };
     for (int a = 0; a < 3; ++a) mix(uint32_t(w.dims[a]));
@@ -316,7 +318,7 @@ std::string keepSet(const WaveSet& w) {
     std::string mark; for (int i = 60; i >= 0; i -= 4) mark += "0123456789abcdef"[(h >> i) & 15];
     for (size_t i = 0; i < all.size(); ++i) if (all[i].mark == mark) return newest(i); // (a drawn set, read again from the song)
     if (all.size() >= keptMost) all.erase(all.begin());
-    all.push_back({ mark, std::make_shared<const WaveSet>(w), std::chrono::steady_clock::now() });
+    all.push_back({ mark, std::make_shared<const WaveSet>(w), std::chrono::steady_clock::now(), keptTurn });
     return mark;
 }
 std::shared_ptr<const WaveSet> keptSet(const std::string& mark) {
@@ -326,12 +328,15 @@ std::shared_ptr<const WaveSet> keptSet(const std::string& mark) {
     return nullptr;
 }
 
-void dropKept() {
+void nextKept() { const std::lock_guard<std::mutex> hold(keptMutex); ++keptTurn; }
+
+void dropKept(bool atOnce) {
     const std::lock_guard<std::mutex> hold(keptMutex); auto& all = keptSets();
     const auto now = std::chrono::steady_clock::now();
     for (Kept& k : all) if (k.set.use_count() > 1) k.held = now;
-    // (ten seconds: a unit that sounds may still be fading out of it)
-    all.erase(std::remove_if(all.begin(), all.end(), [&](const Kept& k) { return now - k.held > std::chrono::seconds(10); }), all.end());
+    // (a unit that sounds has a hold of its own. These wait ten seconds for a song that comes back; or, when little is left, for
+    // no more than the units of the song that asked for them, which are made after it is read)
+    all.erase(std::remove_if(all.begin(), all.end(), [&](const Kept& k) { return atOnce ? k.set.use_count() == 1 && k.turn != keptTurn : now - k.held > std::chrono::seconds(10); }), all.end());
 }
 
 WaveSet makeWaveSet(const std::string& name, const std::string& cat, const std::vector<std::vector<float>>& frames, const int* dims) {

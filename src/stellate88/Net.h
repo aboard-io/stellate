@@ -61,6 +61,7 @@ struct Registry {
     void provision(Song& s, double sr, uint64_t clock); // (clock: the samples made so far)
     std::vector<int> silent; bool fewer = false; // (there was no memory left: the tracks that have no voice or instrument, and whether some have fewer)
     size_t lacked = 0;           // (and what all of those would take)
+    void letGo();                // (what only `kept` holds)
     bool others(uint64_t clock); // are there pools still that are in the song no more? (one that is quiet is let go)
 };
 

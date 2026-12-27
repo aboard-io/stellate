@@ -277,12 +277,17 @@ bool Engine::alone() {
 
 void Engine::collectGarbage() {
     Snapshot* s = nullptr;
-    while (retired.pop(s)) delete s;
+    while (retired.pop(s)) {
+        if (!songGone) forget(); // (before it goes: a note that began on a patch of it must not be the one to free it)
+        delete s;
+        songGone = true;
+    }
     Spent old;
     while (spent.pop(old)) old.end(old.part); // (Part.h)
     reclaim(roomNow);
     oscLib().needAsked();
     singersLetGo(); // (SingerTrack.cpp)
+    if (songGone && ++rounds % 8 == 0) songGone = !forget();
 }
 
 void Engine::swapIn() {

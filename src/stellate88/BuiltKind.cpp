@@ -283,11 +283,13 @@ Slot* Pool::claim(const void* owner, uint64_t now) {
     if (k <= 0) return nullptr;
     // a voice nobody holds, or whose holder has not played it for a while (its note stopped without giving it back:
     // the engine's voice taken for another sound), else the one taken longest ago
+    // (and of those, one that has not sounded since the last blocks: a held note is not cut for the end of another)
+    const auto still = [now](const Slot& s) { return now > s.used + 512; };
     Slot* best = nullptr;
     for (int i = 0; i < k; ++i) {
         Slot& s = slot[i];
         if (s.owner == nullptr || now > s.used + 4096) { best = &s; break; }
-        if (best == nullptr || s.taken < best->taken) best = &s;
+        if (best == nullptr || (still(s) != still(*best) ? still(s) : s.taken < best->taken)) best = &s;
     }
     best->owner = owner;
     best->gen++;
@@ -324,7 +326,7 @@ int voicesWanted(const Song& s, const std::string& key) {
         }
         for (const auto& l : tr.layers) layers = std::max(layers, in(l.patch) * numVoices);
         for (const auto& sd : tr.sounds) for (const auto& l : sd.layers) layers = std::max(layers, in(l.patch) * numVoices);
-        total += notes + layers + (notes < numVoices ? most * numGhosts : 0); // (of 32 the quietest is as good as gone)
+        total += notes + layers + most * numGhosts;
     }
     return std::min(maxVoices, total);
 }

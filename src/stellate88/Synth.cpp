@@ -205,7 +205,7 @@ static void driverTick(Engine::Voice& v, const Patch& P) {
 const Patch& Engine::primeVoice(Voice& v, const Patch& base, int t) {
     const Track& tr = cur->song.tracks[size_t(t)];
     TrackRt& rt = trk[size_t(t)];
-    *v.mp = base;
+    static_cast<PatchVoice&>(*v.mp) = base; // (not the strip, whose inserts would make memory here)
     v.mpBase = &base;
     v.genStarted = true;
     float gx[Track::maxGen];
@@ -895,7 +895,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     TrackRt& rt = trk[size_t(v.t)];
     if (v.gen) { // its own copy of the patch (again when the song's changed), moved below
         const Patch& base = basePatchOf(v);
-        if (v.mpBase != &base) { *v.mp = base; v.mpBase = &base; }
+        if (v.mpBase != &base) { static_cast<PatchVoice&>(*v.mp) = base; v.mpBase = &base; }
         v.genStarted = true;
     }
     const Patch& P = patchOf(v);

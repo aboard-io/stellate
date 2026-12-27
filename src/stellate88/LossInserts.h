@@ -25,6 +25,13 @@ public:
         bufR.assign(size_t(block), 0.f);
         ready.store(true, std::memory_order_release);
     }
+    // (one thread, or none that plays.) It is a megabyte: given back once the song has no insert here
+    void drop(LossMemory& m) {
+        if (!made()) return;
+        if (m.journal == &journal) m.journal = nullptr;
+        ready.store(false, std::memory_order_release);
+        journal = LossJournal(); bufL = {}; bufR = {};
+    }
     bool made() const { return ready.load(std::memory_order_acquire); }
     // the audio thread, before the looper's block: the memory writes to the journal while the loop has inserts
     void attach(LossMemory& m, bool on) {

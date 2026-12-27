@@ -261,7 +261,7 @@ void Engine::provisionSingers(Song& s) {
         tr.line = tr.men = nullptr;
         const Op* wanted = singerOf(tr.patch);
         for (const auto& sound : tr.sounds) if (wanted == nullptr) wanted = singerOf(sound.patch);
-        if (wanted == nullptr) continue;
+        if (wanted == nullptr) { singers->read[size_t(t)] = {}; continue; }
         tr.byMan = singsLow(*wanted);
         tr.mixed = wanted->mixed;
         if (cardFor(tr) == nullptr) continue;

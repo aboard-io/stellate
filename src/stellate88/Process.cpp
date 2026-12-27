@@ -1441,7 +1441,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const Patch& pNow = tr.sound(rt.snd);
             for (int k = 0; k < numOps; ++k) {
                 const Op& op = pNow.ops[size_t(k)];
-                if (op.type == OP_BUILT && op.inst.find("\"busFx\":1") != std::string::npos) { hasBfx = true; break; }
+                if (op.type == OP_BUILT && op.inst.text && op.inst.text->find("\"busFx\":1") != std::string::npos) { hasBfx = true; break; }
             }
             if (hasBfx) {
                 float* ring = &busChBuf[size_t(t * 2048)];

@@ -182,9 +182,9 @@ bool kitHasKick(const Track& tr) {
         for (const Op& o : P.ops) {
             if (o.type == OP_DRUM && (o.wave == DR_KICK808 || o.wave == DR_KICK909)) return true;
             if (o.type == OP_SAMPLE && hasWord(o.sampleName, { "KICK", "BD" })) return true;
-            if (o.type == OP_BUILT && !o.inst.empty()) {
+            if (o.type == OP_BUILT && o.inst.text) {
                 bool ok = false;
-                const Json ji = Json::parse(o.inst, &ok);
+                const Json ji = Json::parse(*o.inst.text, &ok);
                 if (ok && ji["parts"].isArray()) {
                     for (const Json& pt : ji["parts"].items()) {
                         if (pt["kind"].str("") != "ddsp") continue;

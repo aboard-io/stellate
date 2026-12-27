@@ -891,6 +891,9 @@ private:
     void tidy();
     bool lendMem(Voice& v, struct OpState& s); // a string's or a model's memory for an operator as its note starts: if none is free, the quietest voice's
     void sing(Voice& v, int k, bool released, const struct ChoirSetup& cs);
+    bool songGone = false;       // (the message thread's: what a song before this one had may still be held here and there)
+    uint32_t rounds = 0;
+    bool forget();               // (that, let go: Room.cpp. False: a note still sounds that may be of it)
     struct Lenders;              // (EngineImpl.h)
     std::unique_ptr<Lenders> lent;
     std::vector<Voice> ghosts; // numTracks * numGhosts

@@ -122,11 +122,12 @@ void look(Song& s, double sr) {
 
 Voice* Pool::claim(const void* owner, uint64_t now) {
     const int k = n.load(std::memory_order_acquire);
+    const auto still = [now](const Voice& v) { return now > v.used + 512; }; // (as in BuiltKind.cpp)
     Voice* best = nullptr;
     for (int i = 0; i < k; ++i) {
         Voice& v = voice[i];
         if (v.owner == nullptr || now > v.used + 4096) { best = &v; break; }
-        if (best == nullptr || v.taken < best->taken) best = &v;
+        if (best == nullptr || (still(v) != still(*best) ? still(v) : v.taken < best->taken)) best = &v;
     }
     if (best == nullptr) return nullptr;
     best->owner = owner; ++best->gen; best->used = best->taken = now;
@@ -205,9 +206,11 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
         if (now - p.seenAt > std::chrono::seconds(2)) { pools.erase(pools.begin() + long(i)); continue; } // (a snapshot not yet let go keeps it as long as it needs)
         still->push_back(pools[i]); ++i;
     }
-    kept.erase(std::remove_if(kept.begin(), kept.end(), [](const std::shared_ptr<Use>& u) { return u.use_count() == 1; }), kept.end());
+    letGo();
     for (auto& u : uses) { u->peers = still; kept.push_back(u); }
 }
+
+void Registry::letGo() { kept.erase(std::remove_if(kept.begin(), kept.end(), [](const std::shared_ptr<Use>& u) { return u.use_count() == 1; }), kept.end()); }
 
 bool Registry::others(uint64_t clock) {
     pools.erase(std::remove_if(pools.begin(), pools.end(), [&](const std::shared_ptr<Pool>& p) { return !p->inSong && p->used.load(std::memory_order_relaxed) + 4096 < clock; }), pools.end());
