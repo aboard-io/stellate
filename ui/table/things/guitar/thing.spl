@@ -20,7 +20,9 @@ thing guitar v1
   solid box 0 -2 0 30 20 8.4
   solid cylinder 0 -10 0 1.6 94.2
   solid box 0 -6 88 2.4 9.6 3.4
-  solid box 0 0 6.6 38 10 50
+  solid box 0 0 6.6 38 10 24.4
+  solid box 0 0 31 28 10 8
+  solid box 0 0 39 29 10 17.6
   solid box 0 5.4 21 17.6 1.6 36
   solid box 0 1.8 52.6 12.4 9 38
   solid box 0 1.8 90.4 15 8 17

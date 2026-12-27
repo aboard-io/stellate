@@ -20,7 +20,7 @@ const RESTS = 170, FAR = 7, ALONG = 44, WIDE = 43, PEDALS = ['SOFT', 'SOSTENUTO'
 /** @param {any} o */
 function make(o) {
   const { S88: M, S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, { h } = P, hands = new Map(), { run, stand, room } = o; let count = 0, picked = 0, pinch = null, bar = null, win = 0;
-  const pianos = () => (o.table()?.things || []).filter(t => stand.look(t.kind)?.touch), look = () => stand.look('piano');
+  const pianos = () => (o.table()?.things || []).filter(t => stand.look(t.kind)?.touch), look = (slot = bar?.slot) => stand.look(T.at(o.table(), slot)?.kind || 'piano'); // (the thing's own: a clavinet's keys are not where a grand's are)
   /** the piano under a point, and what of it: { t, q } */
   const under = xy => { for (const t of pianos()) { const q = stand.touch(t.slot, xy[0], xy[1]); if (q) return { t, q }; } return null; };
   const words = (what, key) => msg('tabletop-lying', { what: msg('tabletop-lays-' + what), note: M.noteName(key) });
@@ -29,7 +29,7 @@ function make(o) {
   const place = (g, xy) => { const q = stand.touch(g.slot, xy[0], xy[1], 'strings'); return q && { key: T.clamp(q.key, ...T.KEYS), along: Math.round(T.clamp(q.along, ...T.LAY) * 10) / 10 }; };
 
   // ---------------------------------------------------------------- near and far
-  const seen = (slot, ...a) => room.at(stand.spot(slot, look().spot(...a))), apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const seen = (slot, ...a) => room.at(stand.spot(slot, look(slot).spot(...a))), apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   /** whether a part is close enough to be played with a finger */
   const near = (slot, what) => (!stand.look(T.at(o.table(), slot)?.kind)?.spot ? true : what === 'pedal' ? apart(seen(slot, 'pedal', 'SOFT'), seen(slot, 'pedal', 'SOSTENUTO')) >= 40 : what === 'key' ? apart(seen(slot, 'key', 60), seen(slot, 'key', 62)) >= 24 : apart(seen(slot, 'string', 60), seen(slot, 'string', 61)) >= 12);
   const wide = slot => { void slot; return Math.min(124, room.state.w / WIDE * 2.35); };

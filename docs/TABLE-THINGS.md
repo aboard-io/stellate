@@ -209,6 +209,17 @@ said, `t.goes(i, j)` an angle that runs on smoothly, `t.loud` how loud it is. Wi
 it, a question to listen for, three things that define it (each with a dial that takes it away, and what is then measured),
 two strange presets, and its relatives.
 
+**The near view.** `near` in `page.json` is the place that a player touches, and how much of the thing is in sight there:
+
+    "near": { "at": [0.5, 35, 5.6], "wide": 25, "high": 31, "from": 0, "down": 12, "phone": { "wide": 20 } }
+
+`at` is a place on the thing as its look has it (`[x, HIGH, z]`, centimetres), and comes to stand in the middle of the picture. `wide` and `high` are
+how many centimetres about it are seen, whatever the size of the picture. `from` is the side it is seen from, in degrees: 0 from where its z
+goes to, 90 from where its x goes to, -90 from behind that, where one sits at the keys of a piano. Leave it out, and a look with `front` is seen from 0, one
+that `sits` from -90, and any other from where the eye is. `down` is from how high, in degrees (14 if it does not say). `phone` has what differs on a narrow picture.
+The camera goes there when the thing is opened alone and when it is pressed twice. A press outside it, or its name at the top, goes back.
+So choose the place where what plays it meets it, with the first grips in sight, and look at it at 1440 and at 390 pixels.
+
 `start.json`, if there is one, is a whole table that shows it at its best: `{ "id", "name", "from": "TRACK" or "KEYS", "things":
 [{ "slot", "kind", "x", "y", "turn", "set" }], "strings": [[from, end, to, end, level, belt]] }`. It joins the others under
 "Start from". Slots `in` and `out` are the way in and the way out.
@@ -261,8 +272,12 @@ many small ones.
 
 The nearest one to the finger, as it is seen, gets it. `ui/table/grip-hand.js` does the rest, for every instrument.
 
-Parts that stand nearer to one another on the picture than a fingertip is wide (44 px: pegs, seen from afar) need nothing of their own: the
-first tap on one goes closer until they are apart, and the next takes hold. tests/browser/instruments.mjs taps every such crowd at 390 px.
+Parts that stand nearer to one another on the picture than a fingertip is wide (44 px: pegs, screws, seen from afar) need nothing of their own: the
+first touch on one brings them closer under that finger until they are apart. The same finger moves on to the one it wants, which says its name
+(`t.taken` in the look: draw that one lighter), rests there a moment and has hold of it. tests/browser/near.mjs does that at 390 px.
+
+`wires(t)`, beside `grips`, lists the strings that a finger may pluck: `{ key, name, a: [x, y, z], b: [x, y, z] }`. A tap plucks the nearest. A finger that is
+drawn across them plucks each as it passes it, as hard as it is quick. The engine gets `hand(w, PLUCK, key, along, how)`, `along` from a to b, 0 to 1. `thing.spl` says `strings LOWEST HIGHEST`.
 
 A grip with `edge: true` is one that is worked while the other hand plays (the clavinet's mute). When the picture is so near that it is outside
 it, it stands at the left edge as a slider, for a second finger. For a thing with keys, what `touch` says of a key may have `vel` (how hard, 1 to 127) and `deep` (cm inside
