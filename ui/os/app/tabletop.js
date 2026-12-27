@@ -47,7 +47,7 @@ const bare = () => { const s = T.state(T.START.find((/** @type {any} */ p) => p.
 /** the track's sound goes through the table @param {number} t @param {any} state */
 const hosted = (t, state) => O.set(['tracks', t, 'host'], { id: ID, v: state.v, name: msg('tabletop-title').slice(0, 24), notes: 'KEYS', state });
 /** the thing whose hits are to be written down: the one asked for, or the first that has any @param {any} s @param {any} a */
-const printed = (s, a) => s.things.find((/** @type {any} */ x) => T.kind(x.kind).prints && (a.slot == null || x.slot === a.slot));
+const printed = (s, a) => s.things.find((/** @type {any} */ x) => T.kind(x.kind).prints && (a.slot == null || x.slot === T.slotFor(s, a.slot)));
 const LONGEST = 16; // bars: as many as one pattern holds
 const printNo = (/** @type {any} */ c, /** @type {any} */ a) => {
   const t = trackOf(c.s, a.t); if (t < 0) return NONE();
@@ -91,7 +91,7 @@ const wornOut = (/** @type {any} */ c, /** @type {any} */ a) => wheelOf(c, a.t, 
 /** a roll cut for a piano: of a track's notes, all through the song, or of notes as they are given ([at, note, long, how hard, ...] in
  *  sixteenths). { t, next } or { why } */
 const cutting = (/** @type {any} */ c, /** @type {any} */ a) => {
-  const t = trackOf(c.s, a.t); if (t < 0) return { why: NONE() }; const s = read(c.s, t), x = wheelOf(c, a.t, (/** @type {any} */ q) => plays_(q) && (a.slot == null || q.slot === a.slot)); if (!x) return { why: msg('tabletop-why-no-roll') };
+  const t = trackOf(c.s, a.t); if (t < 0) return { why: NONE() }; const s = read(c.s, t), x = wheelOf(c, a.t, (/** @type {any} */ q) => plays_(q) && (a.slot == null || q.slot === T.slotFor(s, a.slot))); if (!x) return { why: msg('tabletop-why-no-roll') };
   let roll = /** @type {any} */ (null);
   if (a.track != null) {
     const of = c.s.tracks[a.track]; if (!of || a.track === t) return { why: msg('tabletop-why-no-track') };
@@ -189,7 +189,7 @@ C.defs('tabletop', [
   act('light', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 100) })),
   act('from', { value: 'str' }, (_c, r) => ({ value: r() < 0.5 ? 'TRACK' : 'KEYS' }), { opts: () => [{ label: msg('tabletop-from-track'), value: 'TRACK' }, { label: msg('tabletop-from-keys'), value: 'KEYS' }] }),
   act('gesture', { slot: 'int|str', key: 'str', list: 'list' }, () => null, { noGen: true }),
-  { id: 'tabletop.print', args: { slot: 'int?', t: 'int?' }, writes: ['tracks'], icon, gen: () => null, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+  { id: 'tabletop.print', args: { slot: 'int|str?', t: 'int?' }, writes: ['tracks'], icon, gen: () => null, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-print'), tip: () => msg('tabletop-print-tip'),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !printNo(c, a), whyNot: printNo,
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
@@ -265,7 +265,7 @@ C.defs('tabletop', [
     } },
   act('forget', { slot: 'int|str?', key: 'str?' }, () => ({})),
   // ---- the paper in a player piano, and what has become of the piano (docs/TABLE.md)
-  { id: 'tabletop.roll', args: { slot: 'int?', track: 'int?', notes: 'list?', name: 'str?', length: 'num?', again: 'bool?', pedal: 'bool?', t: 'int?' }, writes: ['tracks'], icon, ...players,
+  { id: 'tabletop.roll', args: { slot: 'int|str?', track: 'int?', notes: 'list?', name: 'str?', length: 'num?', again: 'bool?', pedal: 'bool?', t: 'int?' }, writes: ['tracks'], icon, ...players,
     label: () => msg('tabletop-roll'), tip: () => msg('tabletop-roll-tip'),
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.track == null && a.notes == null || !cutting(c, a).why), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => cutting(c, a).why || '',
     gen: (/** @type {any} */ c, /** @type {any} */ r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, again: true, length: 16, notes: Array.from({ length: 8 }, (_, i) => [i * 2, 48 + Math.floor(r() * 24), 1.5, 90]).flat() }; },
