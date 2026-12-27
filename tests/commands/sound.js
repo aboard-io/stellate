@@ -52,8 +52,10 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
   };
   T['theory: sound: a time in one ear is that time, on either side'] = async () => {
     const A = window.S88App, C = window.S88C, start = JSON.stringify(M.song), play = (/** @type {number} */ secs) => { const x = { L: /** @type {number[]} */ ([]), R: /** @type {number[]} */ ([]) }; H.engAudio(secs, 0, 220, (/** @type {any} */ l, /** @type {any} */ r) => { x.L.push(...l); x.R.push(...r); }); return x; }, delay = async (/** @type {number} */ k, /** @type {any} */ a) => {
-      await C.exec('room.step', { k }); await C.exec('hear.set', a); assert(H.eng('setSong', [M.songForEngine()])); play(0.4); H.eng('play'); const x = play(0.3), top = Math.max(...x.L.map(Math.abs)), on = (/** @type {number[]} */ q) => q.findIndex(v => Math.abs(v) > top * 0.3); H.eng('stop'); play(0.3); return (on(x.L) - on(x.R)) / 48; };
-    try { await C.exec('room.open', { name: 'sound-sides' }); const right = await delay(1, { k: 'time', value: 500 }), left = await delay(3, { k: 'echo', value: 18 }); assert(Math.abs(right - 0.5) < 0.05, 'the left ear later by 0.5 ms: ' + right); assert(Math.abs(left + 18) < 0.2, 'the right ear later by 18 ms: ' + left); }
+      await C.exec('room.open', { name: 'sound-sides' }); await C.exec('room.step', { k }); await C.exec('hear.set', a);
+      // (the song the step made, heard outside the lesson: the setting is what the step asks for, so the room would go on to the next one while we listen)
+      const made = JSON.stringify(M.song); await C.exec('room.leave'); A.setSong(made); assert(H.eng('setSong', [M.songForEngine()])); play(0.4); H.eng('play'); play(0.3); H.eng('stop'); play(0.3); H.eng('play'); const x = play(0.3), top = Math.max(...x.L.map(Math.abs)), on = (/** @type {number[]} */ q) => q.findIndex(v => Math.abs(v) > top * 0.3); H.eng('stop'); play(0.3); return (on(x.L) - on(x.R)) / 48; };
+    try { const right = await delay(1, { k: 'time', value: 500 }), left = await delay(3, { k: 'echo', value: 18 }); assert(Math.abs(right - 0.5) < 0.05, 'the left ear later by 0.5 ms: ' + right); assert(Math.abs(left + 18) < 0.2, 'the right ear later by 18 ms: ' + left); }
     finally { if (window.S88State.U.room.id) C.exec('room.leave'); A.setSong(start); }
   };
   return T;
