@@ -94,7 +94,7 @@ const rail = (line, half, y0, y1) => {
 const taper = (m, share, lean, x) => { for (let k = 0; k < m.v.length; k += 8) if (m.v[k + 1] > 0) { m.v[k + 2] *= share; if (m.v[k] < 0) m.v[k] += lean; } void x; return m; };
 /** the bars of the plate: between the bass and the tenor, and at the two places above where the scale has a gap */
 const GAPS = [40, 73, 91], BARS = GAPS.map(k => {
-  const a = string(k), b = string(k + 1), x0 = b.x0 - 2, z0 = k === 40 ? (a.z0 + b.z0) / 2 + 1.5 : (a.z0 + b.z0) / 2, way = k === 40 ? (b.z1 - b.z0) / (b.x1 - b.x0) : 0.012; let x = x0; while (x < 124 && bend(x) - 10.5 > z0 + (x - x0) * way) x += 1;
+  const a = string(k), b = string(k + 1), x0 = b.x0 - 2, z0 = k === 40 ? (a.z0 + b.z0) / 2 + 3.35 /* (between the hammers of E2 and F2) */ : (a.z0 + b.z0) / 2, way = k === 40 ? (b.z1 - b.z0) / (b.x1 - b.x0) : 0.012; let x = x0; while (x < 124 && bend(x) - 10.5 > z0 + (x - x0) * way) x += 1;
   return { k, line: Array.from({ length: 49 }, (_, i) => { const u = i / 48; return [x0 + (x - x0) * u, z0 + (x - x0) * u * way]; }) };
 });
 const front = k => STRINGS[k - LOW], agraffe = (z, off = 0) => { const l = STRINGS; if (z <= l[0].z0) return l[0].x0 + off; for (let i = 1; i < l.length; ++i) if (z <= l[i].z0) { const t = (z - l[i - 1].z0) / (l[i].z0 - l[i - 1].z0); return l[i - 1].x0 + (l[i].x0 - l[i - 1].x0) * t + off; } return l.at(-1).x0 + off; };
@@ -126,17 +126,17 @@ const more = {
   hollow: K => K.join([K.box(38, 0.8, 146, 0.1), K.at(-88, 71, 0)]), rail: K => K.join([rail([[belly(-73) + 1.4, -73], [belly(73) + 1.4, 73]], 1.4, BOARD - 17, BOARD - 0.2)], [K.box(5, 2.2, 122, 0.2), K.at(-95, OVER - 9.6, 0)]),
   // ---- iron: the plate over the pins as far as the strings begin, the bars, the bar the treble goes under, a stud for every key below it
   web: K => { const m = { v: [], i: [] }, n = 72; for (let i = 0; i <= n; ++i) { const z = -73 + 146 * i / n, x = Math.min(agraffe(z, 0.9), STRIKE - 1.4); /* (clear of the hammers) */ for (const [p, y, N] of [[-114, 87, [0, 1, 0]], [x, 87, [0, 1, 0]], [x, 87, [1, 0, 0]], [x, 85.6, [1, 0, 0]]]) m.v.push(p, y, z, ...N, p / 40, z / 40); if (i) for (const e of [0, 2]) { const b = (i - 1) * 4 + e; m.i.push(b, b + 4, b + 1, b + 1, b + 4, b + 5); } } return m; },
-  bars: K => K.join(...BARS.map(b => [rail(b.line, b.k === 40 ? 0.85 : 0.95, u => { const [x, z] = b.line[Math.round(u * 48)]; return STRINGS.some(s => Math.hypot(s.x1 + 0.9 - x, s.z1 - z) < 3.4) ? OVER + 0.2 : BOARD + 1.6; }, u => (b.k === 40 ? OVER + 0.3 : OVER + 0.6 + 2 * Math.sin(Math.PI * clamp(u * 1.15, 0, 1)))) ]), [rail(LONG.slice(74 - 41).map(s => [s.x0 - 0.45, s.z0]), 0.5, OVER + 0.1, OVER + 1.9)]),
+  bars: K => K.join(...BARS.map(b => [rail(b.line, b.k === 40 ? 0.85 : 0.95, u => { const [x, z] = b.line[Math.round(u * 48)]; return STRINGS.some(s => Math.hypot(s.x1 + 0.9 - x, s.z1 - z) < 3.4) ? OVER + 0.2 : BOARD + 1.6; }, u => (b.k === 40 ? OVER + 0.3 : OVER + 0.6 + 2 * Math.sin(Math.PI * clamp(u * 1.15, 0, 1)))) ]), [rail([...LONG.slice(74 - 41).map(s => [s.x0 - 0.45, s.z0]), [STRINGS.at(-1).x0 - 0.45, 66]], 0.5, OVER + 0.1, OVER + 1.9)]),
   holds: K => K.join(...all.filter(k => k < 74).map(k => { const up = k < 41 ? 1.05 : 0.15; return [K.lathe([[0.55, 0], [0.55, 1.4 + up], [0.42, 2.5 + up], [0.001, 2.5 + up]], 8), K.at(front(k).x0, 87, front(k).z0)]; })),
   pins: K => K.join(...each((k, s) => { const [x, z] = pinAt(k, s); return [K.lathe([[0.33, 0], [0.33, 2.3], [0.24, 2.35], [0.24, 2.9], [0.001, 2.9]], 7), K.at(x, 86.9, z)]; })),
   // (what the strings are hitched to, behind the bridges: iron, clear of the board)
   apron: K => K.join(...[[LONG, 86.7], [SHORT, 88.8]].map(([l, y]) => {
     const m = { v: [], i: [] }, e = over(l, 0), at = (i, off) => { const s = l[clamp(i - 1, 0, l.length - 1)], d = lies(s); return [e[i][0] + Math.cos(d) * off(s.k), e[i][1] + Math.sin(d) * off(s.k)]; };
-    e.forEach((_, i) => { const a = at(i, () => 2.9), b = at(i, k => tail(k, 1) + 1.6); for (const [p, h, n] of [[a, y, [0, 1, 0]], [b, y, [0, 1, 0]], [a, y, [-1, 0, 0]], [a, y - 1, [-1, 0, 0]], [b, y, [1, 0, 0]], [b, y - 1, [1, 0, 0]]]) m.v.push(p[0], h, p[1], ...n, p[0] / 40, p[1] / 40); if (i) for (const f of [0, 2, 4]) { const c = (i - 1) * 6 + f; m.i.push(c, c + 1, c + 6, c + 6, c + 1, c + 7); } }); return [m];
+    e.forEach((_, i) => { const a = at(i, () => 2.9), b = at(i, k => tail(k, 1) + 1.6); for (const [p, h, n] of [[a, y, [0, 1, 0]], [b, y, [0, 1, 0]], [a, y, [-1, 0, 0]], [a, y - 1, [-1, 0, 0]], [b, y, [1, 0, 0]], [b, y - 1, [1, 0, 0]]]) m.v.push(p[0], h, p[1], ...n, p[0] / 40, p[1] / 40); if (i) for (const f of [0, 2, 4]) { const c = (i - 1) * 6 + f; m.i.push(...(f === 2 ? [c, c + 1, c + 6, c + 6, c + 1, c + 7] : [c, c + 6, c + 1, c + 1, c + 6, c + 7])); } }); return [m];
   })),
   hitch: K => K.join(...each((k, s, off) => { const q = string(k), e = tail(k, s), d = lies(q); return [K.lathe([[0.13, 0], [0.13, 1.7], [0.001, 1.8]], 6), K.at(q.x1 + Math.cos(d) * e, (k < 41 ? 88.6 : 86.4), q.z1 + Math.sin(d) * e + off)]; })),
   // ---- the bridges, of maple with a dark cap, and the pins that hold the strings on them
-  bridges: K => K.join([rail(over(LONG, 0.9), 1.5, BOARD - 0.2, OVER - 0.55)], [rail(over(SHORT, 1.1), 1.8, BOARD - 0.2, 90.9)]), caps: K => K.join([rail(over(LONG, 0.9), 1.42, OVER - 0.6, OVER - 0.05)], [rail(over(SHORT, 1.1), 1.7, 90.8, 91.45)]),
+  bridges: K => K.join([rail(over(LONG, 0.9), 1.5, BOARD - 0.2, OVER - 0.55)], [rail(over(SHORT, 1.1), 1.8, BOARD - 0.2, 90.9)]), caps: K => K.join([rail(over(LONG, 0.9), 1.42, OVER - 0.6, OVER - 0.05)], [rail(over(SHORT, 1.1), 1.7, 90.8, 91.53)]),
   studs: K => K.join(...each((k, s, off) => { const q = string(k), one = K.lathe([[0.09, 0], [0.09, 0.75], [0.001, 0.8]], 5); return [K.join([one, K.at(0, 0, 0.13 + thick(k) / 4)], [one, K.at(2, 0, Math.tan(lies(q)) * 2 - 0.13 - thick(k) / 4)]), K.at(q.x1 + 0.1, high(k, 1) - 0.35, q.z1 + off)]; })),
   // ---- the strings: near, every one as thick as it is; farther off one line for each key; and from right across the room every third
   ...Object.fromEntries([['copper', k => wound(k) > 0], ['steel', k => !wound(k)]].flatMap(([name, mine]) => [
@@ -241,7 +241,7 @@ S88TableLook('piano', {
     }
     if (away < 0.97) P.in({ y: EDGE[1] + away * 60, z: EDGE[0] - away * 40, roll: -a }, () => {
       const eye = t.eye || [0, 0, 300], seen = Math.cos(a) * (eye[1] - EDGE[1]) - Math.sin(a) * (eye[2] - EDGE[0]) > 0 && n !== 0 && px > 3.6, m = seen || away > 0.03 ? 'glass' : 'enamel', c = seen ? [0.16, 0.17, 0.19] : BLACK;
-      P.part('lid', m, c); P.in({ x: LEAF, y: 2.1 + 0.1 * leaf, tip: -Math.PI * leaf }, () => P.part('leaf', m, c)); if (away < 0.03) P.part('grip', 'enamel', 'blue', { x: HOLD[0], y: 0.8, z: HOLD[1] - EDGE[0] + 5.2 });
+      P.part('lid', m, c); P.in({ x: LEAF, y: 2.1 + 0.1 * leaf, tip: -Math.PI * leaf }, () => P.part('leaf', m, c)); if (away < 0.03) P.part('grip', 'enamel', 'blue', { x: HOLD[0], y: 0.8, z: HOLD[1] - EDGE[0] + 1.2, turn: -0.27 });
     });
     if (n === 1 || n === 2) { const l = (PROP[1] - EDGE[0]) * Math.sin(a); if (l > 6) P.part('prop', 'enamel', BLACK, { x: PROP[0], y: 99.4, z: PROP[1], roll: -a, size: [1.1, l / 69.2, 1.1] }); }
     if (n === 3) [-60, 0, 70].forEach(x => P.part('knuckle', 'enamel', 'blue', { x: x + (x === 0 ? HOLD[0] : 0), y: EDGE[1] + 0.8, z: EDGE[0] - 0.4 })); else P.part('hinge', 'metal', 'brass', { y: 0 });

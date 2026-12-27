@@ -76,7 +76,7 @@ let reading = {
   scale: [[0, 1, 3, 4, 6, 7, 9, 10], "mixolydian", "blues"],
   steps: {kick: [0], snare: [4, 12]},
   chords: "one",
-  has: ["kick", "slap bass", "guitar", "organ", "alto sax", "singer", "narrator"],
+  has: ["kick", "slap bass", "guitar", "organ", "alto sax", "singer", "speech synth"],
   lacks: ["string", "piano", "brass", "boom kick"],
   rhythm: "Straight, hard and quick; bells and drums from African records in patterns that turn round the bar.",
   melody: "Speech on two or three tones; the saxophone answers with leaps.",

@@ -14,7 +14,7 @@
 // Defines window.S88TablePiano.make({ run, says, hush, stand, room, table, choose, press, paint, kept }).
 (function (root) {
 'use strict';
-const RESTS = 170, FAR = 7, WIDE = 43, PEDALS = ['SOFT', 'SOSTENUTO', 'PEDAL'], LIDS = [0, 33.3, 66.7, 100]; // ms before a still finger is a resting one; px that are no longer still; px that a white key is wide, close by
+const RESTS = 170, FAR = 7, ALONG = 44, WIDE = 43, PEDALS = ['SOFT', 'SOSTENUTO', 'PEDAL'], LIDS = [0, 33.3, 66.7, 100]; // ms before a still finger is a resting one; px that are no longer still; px that a white key is wide, close by
 /** @param {any} o */
 function make(o) {
   const { S88: M, S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, { h } = P, hands = new Map(), { run, stand, room } = o; let count = 0, picked = 0, pinch = null, bar = null, win = 0;
@@ -84,13 +84,14 @@ function make(o) {
       if (g.is === 'lid') { if (far > FAR) g.moved = true; if (g.moved) lidTo(g, g.start + Math.round((g.from[1] - xy[1]) / 56)); return true; }
       if (g.is === 'key') { const q = stand.touch(g.slot, xy[0], xy[1]); if (far > FAR) g.moved = true; if (q && q.is === 'key' && q.key !== g.key) { o.press(g.key, false); g.key = q.key; o.press(g.key, true, null, g.vel); o.says(xy, M.noteName(g.key)); } return true; }
       if (g.is === 'string') {
-        const q = stand.touch(g.slot, xy[0], xy[1], 'strings'); if (!q) return true;
+        const q = stand.touch(g.slot, xy[0], xy[1], 'strings'), from = g.trail || was; if (!q) { g.trail = from; return true; } g.trail = null; // (over a gap: what is crossed there is plucked on the other side)
         if (g.rests) { if (q.key !== g.on.key) lift(g); g.rests = true; g.on = q; touch('finger', { slot: g.slot, key: q.key, along: Math.round(q.along), press: 60 }); o.says(xy, msg('tabletop-finger-on', { note: M.noteName(q.key) })); return true; }
+        if (far > FAR && far < ALONG && !g.moved && !g.far && q.key === g.on.key) { clearTimeout(g.wait); g.wait = setTimeout(() => rest(g), RESTS); return true; } // (along the string, or across it? A finger that goes far on one string rests on it)
         if (far > FAR && !g.moved) { g.moved = true; clearTimeout(g.wait); if (q.key === g.on.key && !g.far) { rest(g); return true; } if (!g.done) { g.done = true; pluck(g, g.on, 62); } }
         if (g.moved && (q.key !== g.on.key || far > FAR)) { // (each string on the way, as fast as it is passed)
-          const passed = [], steps = Math.min(48, Math.ceil(apart(was, xy) / 3)); let last = g.on;
+          const passed = [], steps = Math.min(48, Math.ceil(apart(from, xy) / 3)); let last = g.on;
           for (let i = 1; i <= steps; ++i) {
-            const p = stand.touch(g.slot, was[0] + (xy[0] - was[0]) * i / steps, was[1] + (xy[1] - was[1]) * i / steps, 'strings'); if (!p || p.key === last.key) continue;
+            const p = stand.touch(g.slot, from[0] + (xy[0] - from[0]) * i / steps, from[1] + (xy[1] - from[1]) * i / steps, 'strings'); if (!p || p.key === last.key) continue;
             const way = Math.sign(p.key - last.key), same = (p.key < 41) === (last.key < 41); // (the bass lies over the others: from one to the other nothing is between)
             for (let k = same ? last.key + way : p.key; k !== p.key; k += way) passed.push({ key: k, along: p.along }); passed.push(p); last = p;
           }

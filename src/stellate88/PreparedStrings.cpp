@@ -98,7 +98,7 @@ void Strings::provision(double rate) {
             q.keep[n] = 1;
             // (what comes over the bridge comes a sample late. Low down that is nothing. Near a quarter of the sample rate it would feed a
             // string instead of holding it, and with every damper up they would howl)
-            if (n < FAR) { const double hz = w / (2 * PI), t = std::clamp((6000 - hz) / 2500, 0.0, 1.0); q.far[n] = float(-h * o.epsR / o.force * t); }
+            if (n < FAR) { const double hz = w / (2 * PI), t = std::clamp((std::min(6000.0, sr / 4) - hz) / 2500, 0.0, 1.0); q.far[n] = float(-h * o.epsR / o.force * t); }
         }
         shape(q, float(d.x0), float(d.width), q.hit, q.chiHit, q.restHit);
         { // what reaches the air of a force on the bridge: a board is small beside a long wave
@@ -636,6 +636,7 @@ void Strings::control() {
     }
     if (++tick % 16) return;
     // what has died away is let alone
+    const int were = awake;
     awake = 0;
     bool under[KEYS] = {}; // (what is in the air over a string comes down on it, and is heard)
     for (const Part& p : part) if (p.n && p.moves && !p.both) {
@@ -672,6 +673,7 @@ void Strings::control() {
         }
         ++awake;
     }
+    if (!awake && were) ring = std::max(ring, 0.3); // (the board and the air run out after the last string)
     if (!awake) ring -= 256 * h;
 }
 
