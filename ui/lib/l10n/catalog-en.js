@@ -2911,11 +2911,13 @@ rack-whole-scale = Scale
 rack-whole-leads = Reset leads
 rack-whole-as-drawn = Controls as drawn
 rack-pictured-live = Live
-rack-bell-wood = Wood
-rack-bell-bell = Bell
+rack-bell-wood = Analogue
+rack-bell-bell = Digital
 rack-round-strings = Bends|Folds|Rings|Gates
 rack-pails-clock = { $rate } kHz
-rack-pails-count = { $count } pails
+rack-pails-count = { $count } stages
+rack-pails-bow = Bow
+rack-pails-breath = Breath
 rack-cube-waves = Wave cube
 rack-cube-before = Previous wave cube
 rack-cube-after = Next wave cube
@@ -3107,28 +3109,24 @@ panel-arm = Voice { $arm }: its filter, up to open it
 panel-tune = Tune: all eighteen oscillators back in tune
 panel-knock = Detune: all eighteen a little out of tune, another way each time
 panel-follow = How far the filter follows the keys
-panel-late = How far behind they walk
-panel-stride = How far to and fro
-panel-apart = How far to the sides
-panel-apart-word = apart
-panel-behind = ms behind
-panel-sharp = { $n } sharp
-panel-flat = { $n } flat
+panel-late = Delay: how late the copies are
+panel-stride = Depth: how far the delay moves to and fro
+panel-apart = Spread: how far left and right the copies stand
 panel-walkers = { $n ->
-    [0] Nobody walks beside it
-    [one] One walks beside it
-   *[other] { $n } walk beside it
+    [0] No chorus
+    [one] One copy beside the voice
+   *[other] { $n } copies beside the voice
   }
 panel-oscillator = Oscillator { $n }: the key it sounds
-panel-gate = The gate: how wide it opens, and how it sings
+panel-gate = Filter: cutoff across, peak up
 panel-gate-said = { $hz } Hz, peak { $n } of 10
-panel-share-all = All four on one key
-panel-share-shared = The four are shared out among the keys held
-panel-share-turn = Each new key gets the next of the four
-panel-shutter = The shutter at { $hz } Hz
-panel-vowel = All ten shutters as for { $vowel }
-panel-mic-none = Nothing in MIC: the shutters stand where they are put
-panel-mic = MIC moves the shutters
+panel-share-all = All four oscillators on one key
+panel-share-shared = All four oscillators shared out among the keys held
+panel-share-turn = Each new key gets the next oscillator
+panel-shutter = The band at { $hz } Hz
+panel-vowel = All ten bands as for { $vowel }
+panel-mic-none = Nothing in MIC: the bands stay where you set them
+panel-mic = MIC moves the bands
 `,
 `sextant-title = Sextant
 sextant-the = the Sextant

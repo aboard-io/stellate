@@ -2,11 +2,11 @@
 # Run from an empty machine: node tools/spl.js ui/spl/racks/vespers.spl
 # @icon T_OSC
 # @title Vespers
-# @about Every key you have, bowed at once, going round and round.
+# @about Every key you have, bowed at once, going round and round, and a slow vowel under it.
 use "classics"
 
 track.select track=1
-vespers(rack("VESPERS"), {tone: 4000})
-patch.value key="gain" value=1.00
+vespers(rack("VESPERS"), {tone: 4000, through: 0.3, chant: 0.6, chant_rate: 0.25, lag: 0.12, breath: 0.05})
+patch.value key="gain" value=0.30
 pattern.length value=32
 note.add notes=chords(48, [[0, 8, [-12, 0, 4, 7, 12]], [8, 4, [-15, 0, 4, 9]], [12, 4, [-17, -1, 2, 7, 11]], [16, 8, [-19, -3, 0, 5, 9]], [24, 8, [-17, -5, 2, 7, 11]]])

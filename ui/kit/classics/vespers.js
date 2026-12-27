@@ -1,45 +1,48 @@
-// VESPERS' panel (ui/kit/classic-lay.js, classic-hands.js): slate, and ten tall shutters with the light behind them. Each is a band of the sound, low
-// on the left. How far its slats are turned is how much of that band is let out, as the engine says; the light is how loud it is. What is in
-// MIC turns them; with nothing there they stand where the hand has pulled each cord, or CHANT says its vowels. The first pull of a cord
-// brings the shutters in, if SHUTTERS is down, and takes them out of the CHANT, or it would not be heard. (docs/CLASSICS.md)
+// VESPERS' panel (ui/kit/classic-lay.js, classic-hands.js): slate, and in it ten tubes of gas, each a band of the sound, low on the left (ui/kit/display.js,
+// docs/DISPLAYS.md). How far up a tube glows is how much of that band is let out, as the engine says; how brightly it glows is how loud it all
+// is. What is in MIC moves them; with nothing there they stand where the hand has put them, or CHANT says its vowels. The first pull of one
+// brings the bands in, if their LEVEL is down, and takes them out of the CHANT, or it would not be heard. (docs/CLASSICS.md)
 (function (root) {
 'use strict';
 const msg = (id, a) => root.S88L10n.t(id, a), CH = () => root.S88ClassicHands, SLATE = '#3d3a4f', DARK = '#1b1925', BONE = '#ddd5e4', GOLD = '#e0b45e', INK = 'rgba(236, 230, 244, 0.95)';
 const fades = (l, more) => l.map(([k, t]) => [k, t, { as: 'fader', h: 122, cap: GOLD, ...more }]);
 const PROGRAMS = 'vespers compline matins both chant mumble slats glass reeds tide disco bell drone sermon fault canticle'.split(' ').map(n => (n === 'vespers' ? n : 'vespers-' + n));
-// ---- the wall. A desk has the ten in a row, a phone in two rows of five; TOP to FOOT are the slats, CORD how far a cord goes
-const HZ = [200, 290, 425, 620, 905, 1300, 1900, 2800, 4100, 6000], SLATS = 9, desk = { TOP: 46, FOOT: 204, WIDE: 60, SIDE: 46, CORD: 146, at: i => [58 + 110 * i, 0] }, phone = { TOP: 44, FOOT: 172, WIDE: 32, SIDE: 28, CORD: 116, at: i => [32 + 72.5 * (i % 5), i < 5 ? 0 : 208] };
+// ---- the tubes. A desk has the ten in a row, a phone two rows of five; WIDE and TALL are a tube's, SIDE how far from its middle its handle stands, SAYS where its pitch is written
+const HZ = [200, 290, 425, 620, 905, 1300, 1900, 2800, 4100, 6000], DP = () => root.S88Display, desk = { SEEN: [13, 11, 1114, 222], WIDE: 44, TALL: 190, SIDE: 38, SAYS: 213, at: i => [52 + 110 * i, 6] }, phone = { SEEN: [13, 14, 354, 248], WIDE: 30, TALL: 102, SIDE: 30, SAYS: 117, at: i => [26 + 71 * (i % 5), i < 5 ? 3 : 126] };
 // (the shapes a throat makes, in ten bands: what the engine chants)
 const VOWELS = { AH: [0.3, 0.45, 0.6, 1, 0.95, 0.8, 0.25, 0.45, 0.25, 0.1], OH: [0.45, 0.7, 1, 0.8, 0.6, 0.25, 0.12, 0.25, 0.12, 0.05], OO: [0.8, 1, 0.6, 0.35, 0.3, 0.12, 0.1, 0.12, 0.06, 0.03], EE: [0.7, 1, 0.4, 0.12, 0.1, 0.2, 0.75, 0.95, 0.6, 0.3] };
-const arch = (D, w, top) => `M${-w / 2},${D.FOOT}V${top}C${-w / 2},${top - 18} ${-w / 4},${top - 28} 0,${top - 36}C${w / 4},${top - 28} ${w / 2},${top - 18} ${w / 2},${top}V${D.FOOT}Z`;
-const picture = D => HZ.map((hz, i) => `<g data-vs="${i}" transform="translate(${D.at(i)})"><path class="vs-stone" d="${arch(D, D.WIDE + (D === phone ? 10 : 16), D.TOP)}"/><path fill="#0d0c12" d="${arch(D, D.WIDE, D.TOP)}"/><path class="vs-light" d="${arch(D, D.WIDE, D.TOP)}"/>${Array.from({ length: SLATS }, () => `<rect class="vs-slat" x="${-D.WIDE / 2}" width="${D.WIDE}"/>`).join('')}<path class="vs-cord" d="M${D.SIDE},${D.FOOT - D.CORD}V${D.FOOT}"/>${CH().bead('data-vs-cord', 11, 'v')}<text x="${D === phone ? 6 : 0}" y="${D.FOOT + 24}">${hz}</text></g>`).join('');
+const picture = D => HZ.map((hz, i) => { const [x, y] = D.at(i); return `<g data-vs="${i}" transform="translate(${D.SEEN[0] + x},${D.SEEN[1] + y})"><g data-vs-cord><circle class="ch-reach" r="22"/>${DP().ring('v', 10, 'ch-bead')}</g><text x="0" y="${D.SAYS}">${hz}</text></g>`; }).join('');
+const board = (P, D, G) => { const [x, y, w, h] = D.SEEN, at = [G.box[0] + x, G.box[1] + y, w, h]; return P.plate(at[0] - 2, at[1] - 2, w + 4, h + 4, '#17151c', 'paint', 0, 'vs-board') + DP().screen(at, ' data-vs-tubes') + DP().shine(at, 'is-flat') + DP().house('window', at); };
 function alive(box, track, face, hand, G) {
-  const D = G.phone ? phone : desk, TALL = (D.FOOT - D.TOP) / SLATS, T = root.S88True, h = CH().of(box, track, face, hand), pace = T.pace(box), U = T.units(() => (T.sounds(track) ? { t: track } : null)), put = (e, a) => { for (const k in a) e.setAttribute(k, a[k]); }, lamp = box.querySelector('[data-vs-mic]'), through = () => ({ ...(h.val.through > 0 ? {} : { through: 0.8 }), ...(h.val.chant > 0 ? { chant: 0 } : {}) });
-  const win = [...box.querySelectorAll('[data-vs]')].map((g, i) => ({ k: 'shutter' + (i + 1), light: g.querySelector('.vs-light'), slats: [...g.querySelectorAll('.vs-slat')], cord: g.querySelector('[data-vs-cord]'), was: '' })), grips = win.map((w, i) => h.grip(w.cord, { y: { k: w.k, per: 1 / D.CORD, step: 0.01, key: 0.05 }, also: through, name: msg('panel-shutter', { hz: HZ[i] }), says: () => msg('panel-tenths', { n: (h.val[w.k] * 10).toFixed(1) }), home: { [w.k]: 0 } })); let mic = null;
-  const draw = (w, open, light) => { const v = Math.max(0, Math.min(1, open)), key = v.toFixed(3) + '|' + light.toFixed(2); if (key === w.was) return; w.was = key; const thick = TALL * (1 - 0.86 * v); w.slats.forEach((s, j) => put(s, { y: (D.TOP + TALL * (j + 0.5) - thick / 2).toFixed(2), height: thick.toFixed(2) })); put(w.light, { opacity: (0.16 + 0.84 * light).toFixed(2) }); };
+  const D = G.phone ? phone : desk, { low, high } = DP().gas(D.WIDE, D.TALL), GOES = low - high, T = root.S88True, h = CH().of(box, track, face, hand), U = T.units(() => (T.sounds(track) ? { t: track } : null)), lamp = box.querySelector('[data-vs-mic]'), through = () => ({ ...(h.val.through > 0 ? {} : { through: 0.8 }), ...(h.val.chant > 0 ? { chant: 0 } : {}) });
+  const [, , w, tall] = D.SEEN, lit = DP().view(box.querySelector('[data-vs-tubes]'), 'neon', { w, h: tall, wide: D.WIDE, tall: D.TALL, at: HZ.map((_, i) => D.at(i)) });
+  const bands = [...box.querySelectorAll('[data-vs-cord]')].map((cord, i) => ({ k: 'shutter' + (i + 1), cord })), grips = bands.map((q, i) => h.grip(q.cord, { y: { k: q.k, per: 1 / GOES, step: 0.01, key: 0.05 }, also: through, name: msg('panel-shutter', { hz: HZ[i] }), says: () => msg('panel-tenths', { n: (h.val[q.k] * 10).toFixed(1) }), home: { [q.k]: 0 } })); let mic = null, count = 0;
   const said = on => { if (on === mic) return; mic = on; lamp.classList.toggle('is-lit', on); lamp.title = msg(on ? 'panel-mic' : 'panel-mic-none'); };
-  const stand = () => { win.forEach(w => put(w.cord, { transform: `translate(${D.SIDE},${D.FOOT - D.CORD * h.val[w.k]})` })); grips.forEach(g => g.tell()); };
+  const stand = () => { ++count; bands.forEach(q => q.cord.setAttribute('transform', `translate(${D.SIDE},${(low - GOES * h.val[q.k]).toFixed(1)})`)); grips.forEach(g => g.tell()); };
   box.addEventListener('click', ev => { const b = ev.target.closest('[data-ch-act]'); if (!b) return; ev.stopPropagation(); const v = VOWELS[b.dataset.chAct]; h.put({ ...Object.fromEntries(v.map((x, i) => ['shutter' + (i + 1), x])), ...through() }, msg('panel-vowel', { vowel: b.dataset.chAct })); });
   stand(); said(false);
   const see = () => {
-    const moved = h.look(); if (moved) stand(); if (!pace.due(root.performance.now(), moved)) return; const s = T.sounds(track) ? U.said(face.name) || U.said('vespers') : null;
-    if (!s || s.length < 14) { win.forEach(w => draw(w, h.val[w.k], 0)); return; }
-    said(s[3] > 0); const light = Math.min(1, s[2] * 1.6) * (h.val.through > 0 ? 1 : 0.25); win.forEach((w, i) => draw(w, s[4 + i], light));
+    if (h.look()) stand(); const s = T.sounds(track) ? U.said(face.name) || U.said('vespers') : null, on = !!s && s.length >= 14; said(on && s[3] > 0);
+    // (at rest a tube only just glows, as far up as it is set; and so it does where nothing goes through the bands)
+    const light = on ? 0.16 + 0.84 * Math.min(1, s[2] * 1.7) * (h.val.through > 0 ? 1 : 0.6) : 0.16;
+    // (with nobody at a key: where the hand has them, and the vowel that CHANT begins with, by how much there is of each)
+    const c = h.val.chant, rest = (q, i) => Math.sqrt((1 - c) * h.val[q.k] ** 2 + c * VOWELS.AH[i] ** 2);
+    lit.tick(count + ' ' + on, on, cells => bands.forEach((q, i) => { cells[2 * i] = on ? s[4 + i] : rest(q, i); cells[2 * i + 1] = light; }), box.querySelector('.ch-grip.is-held') != null);
   };
-  see.pause = U.stop; return see;
+  see.pause = () => { U.stop(); lit.pause(); }; return see;
 }
-root.S88ClassicLay.define('vespers', { name: 'VESPERS', face: 'guide', ink: INK, knob: BONE, point: DARK, wheel: BONE, key: BONE, lit: GOLD, list: PROGRAMS, per: 8, tick: alive,
+root.S88ClassicLay.define('vespers', { name: 'VESPERS', face: 'guide', ink: INK, knob: BONE, point: DARK, wheel: BONE, key: BONE, lit: GOLD, made: true, list: PROGRAMS, per: 8, tick: alive,
   groups: {
     strings: ['STRINGS', fades([['strings16', '16'], ['strings8', '8'], ['strings4', '4']])], choirs: ['CHOIRS', fades([['men', 'MEN'], ['women', 'WOMEN']], { cap: BONE, w: 54 })],
-    shutters: ['THE SHUTTERS', [['through', 'SHUTTERS', { as: 'fader', h: 122, w: 74, cap: '#b9a7ea' }], ['speak', 'MIC'], ['lag', 'WEIGHT'], ['breath', 'BREATH']]], chant: ['CHANT', [['chant', 'CHANT'], ['chant_rate', 'VOWELS']]],
-    comes: ['HOW IT COMES', [['attack', 'ATTACK'], ['let_go', 'LET GO'], ['tone', 'TONE'], ['ensemble', 'ENSEMBLE'], ['ensemble_rate', 'ITS SPEED']]],
-    vibrato: ['VIBRATO', [['vibrato', 'DEPTH'], ['vibrato_rate', 'SPEED'], ['vibrato_wait', 'WAIT']]],
+    shutters: ['BANDS', [['through', 'LEVEL', { as: 'fader', h: 122, w: 74, cap: '#f08a5c' }], ['speak', 'MIC'], ['lag', 'SMOOTH'], ['breath', 'BREATH']]], chant: ['CHANT', [['chant', 'CHANT'], ['chant_rate', 'SPEED']]],
+    comes: ['SHAPE AND ENSEMBLE', [['attack', 'ATTACK'], ['let_go', 'RELEASE'], ['tone', 'TONE'], ['ensemble', 'ENSEMBLE'], ['ensemble_rate', 'SPEED']]],
+    vibrato: ['VIBRATO', [['vibrato', 'DEPTH'], ['vibrato_rate', 'SPEED'], ['vibrato_wait', 'DELAY']]],
     out: ['OUT', [['tune', 'TUNE'], ['volume', 'VOLUME', { r: 21 }]]], wheels: ['', [['bend', 'PITCH', { as: 'wheel', back: true, name: 'pitch wheel' }]]],
   },
   desk: { w: 1180, h: 724, draw: [20, 50, 1140, 246], areas: [[20, 312, 1140, 270, ['strings choirs shutters chant', 'comes vibrato out']], [24, 594, 112, 122, ['wheels']]], keys: { x: 144, y: 598, low: 24, high: 101, white: '#efe9f3', black: '#1b1925' } },
-  phone: { h: 420, room: 44, order: ['strings choirs', 'shutters', 'chant out', 'comes', 'vibrato wheels'] },
-  body: (P, face, G) => P.plate(0, 0, G.w, G.h, G.phone ? SLATE : DARK, 'satin', 2, 'cl-body') + (G.phone ? '' : P.plate(12, 304, G.w - 24, 282, SLATE, 'satin', 5, 'cl-raised') + P.plate(138, 592, 1024, 128, '#08070c', 'satin', 3, 'cl-inset'))
-    + CH().stage('vespers', G.box, picture(G.phone ? phone : desk)) + Object.keys(VOWELS).map((v, i) => CH().act(v, v, msg('panel-vowel', { vowel: v }), G.phone ? [10 + 76 * i, G.room, 70, 44] : [560 + 62 * i, 7, 56, 36])).join(''),
+  phone: { h: 276, room: 44, order: ['strings choirs', 'shutters', 'chant out', 'comes', 'vibrato wheels'] },
+  body: (P, face, G) => P.plate(0, 0, G.w, G.h, G.phone ? SLATE : DARK, 'paint', 2, 'cl-body') + (G.phone ? '' : P.plate(12, 304, G.w - 24, 282, SLATE, 'paint', 5, 'cl-raised') + P.plate(138, 592, 1024, 128, '#08070c', 'satin', 3, 'cl-inset'))
+    + board(P, G.phone ? phone : desk, G) + CH().stage('vespers', G.box, picture(G.phone ? phone : desk)) + Object.keys(VOWELS).map((v, i) => CH().act(v, v, msg('panel-vowel', { vowel: v }), G.phone ? [10 + 76 * i, G.room, 70, 44] : [560 + 62 * i, 7, 56, 36])).join(''),
   over: (P, face, o, G) => (G.phone ? P.jewel(350, G.room + 14, ' data-vs-mic', '#ff5a3c') : P.jewel(850, 18, ' data-vs-mic', '#ff5a3c')),
   print: (P, face, G) => P.word('MIC', ...(G.phone ? [350, G.room + 40] : [850, 42]), { size: G.phone ? 10.2 : 9.2 }) });
 })(typeof window !== 'undefined' ? window : globalThis);

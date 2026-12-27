@@ -3,7 +3,7 @@
 .r-score .size { display: inline-flex; gap: 6px }
 .r-score .pl-pick.sm { width: 60px } .r-score .rbar > .pl-pick { width: 122px } .r-score label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600 }
 .r-score .mid { display: flex; gap: 12px }
-.r-score .paper { position: relative; touch-action: pan-x; flex: 1; min-width: 0; overflow-x: auto; overflow-y: auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(24, 30, 34, .16); box-sizing: border-box; color: #17191b; outline-offset: -3px; display: grid; align-content: safe center }
+.r-score .paper { position: relative; touch-action: pan-x pan-y; flex: 1; min-width: 0; overflow-x: auto; overflow-y: auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(24, 30, 34, .16); box-sizing: border-box; color: #17191b; outline-offset: -3px; display: grid; align-content: safe center }
 .r-score .paper.empty { padding: 18px 24px }
 .r-score .sc-roll { grid-area: 1 / 1; position: relative }
 /* the clefs stay, over what goes by */

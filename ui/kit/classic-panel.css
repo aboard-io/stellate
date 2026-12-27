@@ -245,33 +245,5 @@
 .ch-follow .cd-notch { stroke: #d8b263; stroke-width: 1.6; }
 .ch-follow .cd-cap { fill: #d8b263; stroke: #1d080d; stroke-width: 1.4; } /* (on the panel, not on the glass: a cap as its other sliders have) */
 .cd-voice { cursor: pointer; outline: none; } .cd-voice:focus-visible rect { stroke: #ffc45e; stroke-width: 1.4; }
-.ch-promenade .pr-reach { fill: none; stroke: #6f5332; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
-.ch-promenade .pr-rail { fill: none; stroke: #f7f4ea; stroke-width: 3; }
-.ch-promenade .pr-board { stroke: #b08f62; stroke-width: 1; }
-.ch-promenade .pr-path { stroke: #6f5332; stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
-.ch-promenade .pr-one { fill: #1c2b33; }
-.ch-promenade .pr-one.is-first { fill: #c2442d; }
-.ch-promenade .pr-leg { fill: none; stroke: #1c2b33; stroke-width: 4; stroke-linecap: round; }
-.ch-promenade .pr-scale { stroke: #3e2f1c; stroke-width: 1.4; }
-.ch-promenade text { fill: #33250f; }
-.ch-turnstile { background: linear-gradient(#f3efe2, #ddd5c0); }
-.ch-turnstile .tn-key { fill: #fffdf6; stroke: #a39a83; stroke-width: 0.7; }
-.ch-turnstile .tn-key.is-black { fill: #2a2622; }
-.ch-turnstile .tn-key.is-down { fill: #ffb245; }
-.ch-turnstile .tn-way { fill: none; stroke-width: 6; stroke-linecap: round; }
-.ch-turnstile .tn-post { fill: #6b1b18; }
-.ch-turnstile .tn-leaf { fill: #3a3733; }
-.ch-turnstile .tn-out { fill: #ffb245; }
-.ch-turnstile text { fill: #3a2a20; }
-.ch-turnstile .tn-name { fill: #fff; font-size: 14px; pointer-events: none; }
-.ch-turnstile .tn-ring { stroke: #fff; stroke-width: 1.5; }
-.ch-turnstile .tn-stem { fill: none; stroke-width: 2.5; }
-.ch-turnstile .is-faint .tn-ring { opacity: .45; }
-.ch-vespers { background: linear-gradient(#24222f, #15131d); }
-.ch-vespers .vs-stone { fill: #46425a; }
-.ch-vespers .vs-light { fill: #ffcf7a; }
-.ch-vespers .vs-slat { fill: #8480a0; stroke: #0e0d14; stroke-width: 0.6; }
-.ch-vespers .vs-cord { stroke: #8f8aa6; stroke-width: 1.4; }
-.ch-vespers text { fill: #c9c3da; }
 /* what a step is being tuned to, over it */
 .cl-said { position: absolute; z-index: 5; transform: translate(-50%, -100%); padding: 1px 6px; border-radius: 4px; background: #111317; color: #f4efe2; font: 600 13px/1.4 var(--mono, monospace); pointer-events: none; }

@@ -52,7 +52,7 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | --- | --- | --- |
 | Field Case | the patch points of its own panel | its own |
 | Boom Machine, Club Machine, Mayfly, Sideboard, Jacquard, Looking Glass, Cascade | STRIKE, one for each drum. They have no PITCH and no GATE | OUT L, OUT R, and one for each drum |
-| Walnut (Model D) | CUTOFF, EMPHASIS, LEVEL, EXT IN | OUT, OSC 3 |
+| Walnut | CUTOFF, EMPHASIS, LEVEL, EXT IN | OUT, OSC 3 |
 | Quintet | CUTOFF, RESO, WHEEL, LEVEL | OUT L, OUT R, OSC B |
 | Chandelier | CUTOFF, EMPHASIS, WHEEL, LEVEL | OUT L, OUT R, OSC 3 |
 | Promenade | CUTOFF, RESO, LATE, LEVEL | OUT L, OUT R |
@@ -69,19 +69,19 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | Sextant | PHASE, BRIGHT, FEEDBACK, METAL, TIME, WHEEL, LEVEL | OUT, OP 1 to OP 6 |
 | Fourth Hand | CRANK, WOOD, LEVEL | TONGUE, PLUCK, BLOW, OUT L, OUT R |
 | STELLATE 85 | LEVEL | CHIP, FM, SPEECH, DRUMS, OUT L, OUT R |
-| DX7 | BRIGHT, FEEDBACK, LEVEL | OUT |
-| CZ-101 | BRIGHT, RING, LEVEL | OUT |
-| PPG Wave | WAVE, CUTOFF, RESO, LEVEL | OUT |
-| Prophet VS | CUTOFF, RESO, LEVEL | OUT |
-| K5 | LEVEL | OUT |
+| 6 Operator FM | BRIGHT, FEEDBACK, LEVEL | OUT |
+| Phase Distortion | BRIGHT, RING, LEVEL | OUT |
+| Wavetable + Filter | WAVE, CUTOFF, RESO, LEVEL | OUT |
+| 4 Corner Vector | CUTOFF, RESO, LEVEL | OUT |
+| 16 Harmonic Additive | LEVEL | OUT |
 | String Ensemble | LEVEL | OUT L, OUT R |
-| Juno-60 | PWM, CUTOFF, RESO, LEVEL | OUT L, OUT R |
-| System 55 | CUTOFF, REGEN, LEVEL | OUT |
-| VCS3 | CUTOFF, RESO, ACROSS, UP, LEVEL | OUT |
+| 6 Voice + Chorus | PWM, CUTOFF, RESO, LEVEL | OUT L, OUT R |
+| 3 Oscillator Modular | CUTOFF, REGEN, LEVEL | OUT |
+| Pin Matrix Synth | CUTOFF, RESO, ACROSS, UP, LEVEL | OUT |
 | Tonewheel Organ | CLICK, LEVEL | OUT L, OUT R |
-| Mellotron | TONE, LEVEL | OUT |
+| Tape Keyboard | TONE, LEVEL | OUT |
 | Radiophonic Bench | RING, SHIFT, LEVEL | OUT L, OUT R |
-| Ondes Martenot | TOUCH, CUTOFF, LEVEL | OUT L, OUT R |
+| Ring and Ribbon | TOUCH, CUTOFF, LEVEL | OUT L, OUT R |
 | Theremin | VIBRATO, TONE, LEVEL | OUT |
 | Light-Pen Sampler | CLOCK, CUTOFF, LEVEL | OUT |
 | West Distributor | LEVEL. Its own leads are inside it, on its drawing | OUT L, OUT R |

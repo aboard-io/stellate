@@ -5065,13 +5065,18 @@
     "fourth.add": [
       "kind",
       "teeth",
+      "what",
       "by",
       "at",
       "on",
       "x",
       "y",
       "to",
+      "far",
       "mesh",
+      "track"
+    ],
+    "fourth.back": [
       "track"
     ],
     "fourth.bare": [
@@ -5090,19 +5095,10 @@
     ],
     "fourth.clear": [],
     "fourth.keep": [],
-    "fourth.move": [
+    "fourth.notes": [
       "part",
-      "pin",
-      "turn",
-      "tongue",
-      "high",
-      "track"
-    ],
-    "fourth.pin": [
-      "part",
-      "turn",
-      "tongue",
-      "high",
+      "value",
+      "length",
       "track"
     ],
     "fourth.place": [
@@ -5113,22 +5109,22 @@
       "x",
       "y",
       "to",
+      "far",
       "mesh",
       "track"
     ],
     "fourth.play": [],
+    "fourth.plays": [
+      "part",
+      "plays",
+      "note",
+      "track"
+    ],
     "fourth.print": [
       "track"
     ],
     "fourth.put": [
       "value",
-      "track"
-    ],
-    "fourth.restep": [
-      "part",
-      "step",
-      "turn",
-      "high",
       "track"
     ],
     "fourth.set": [
@@ -5141,30 +5137,16 @@
       "value",
       "track"
     ],
-    "fourth.stairs": [
-      "part",
-      "value",
-      "track"
-    ],
     "fourth.step": [
       "part",
-      "turn",
-      "high",
+      "step",
+      "velocity",
+      "length",
       "track"
     ],
     "fourth.stop": [],
     "fourth.take": [
       "part",
-      "track"
-    ],
-    "fourth.unpin": [
-      "part",
-      "pin",
-      "track"
-    ],
-    "fourth.unstep": [
-      "part",
-      "step",
       "track"
     ],
     "fourth.use": [
