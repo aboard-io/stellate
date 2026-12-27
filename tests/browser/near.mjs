@@ -20,6 +20,12 @@ const one = async (preset, kind, crowd, strings, width, height) => {
   await p.waitForFunction(() => document.querySelector('.tb-title')); await still(); const near = await far(); await shot('near');
   const at = await p.evaluate(k => { const P = S88Table.page, t = S88App.tabletop().things.find(q => q.kind === k), xy = P.stand.gripAt(t.slot, S88Tabletop.kind(k).near.at), { w, h } = P.room.state; return [xy[0] / w, xy[1] / h]; }, kind);
   assert(Math.abs(at[0] - 0.5) < 0.12 && Math.abs(at[1] - 0.5) < 0.16, `${kind}: in the middle: ${at}`);
+  // ---- what is framed stands over the things to throw, and the name of what sounds out of sight beside them
+  const clear = await p.evaluate(k => {
+    const P = S88Table.page, t = S88App.tabletop().things.find(q => q.kind === k), n = S88Tabletop.kind(k).near, c = document.querySelector('.tb canvas').getBoundingClientRect(), tray = document.querySelector('.tb-tray').getBoundingClientRect();
+    return tray.top - c.top - P.stand.gripAt(t.slot, [n.at[0], n.at[1] - n.high / 2, n.at[2]])[1]; }, kind); if (phone) assert(clear > -8, `${kind}: ${clear} px between what is framed and what covers it`);
+  const over = await p.evaluate(async () => { const P = S88Table.page, was = P.stand.loud; P.stand.loud = () => 1; await new Promise(ok => setTimeout(ok, 600)); P.room.state.view.d += 1e-4; await new Promise(ok => setTimeout(ok, 2500)); const box = e => e.getBoundingClientRect(), names = [...document.querySelectorAll('.tb-marks .edge span')].map(box), them = [...document.querySelectorAll('.tb-tray button')].map(box).filter(b => b.width); P.stand.loud = was; return [names.length, names.some(a => them.some(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom))]; });
+  assert(over[0] > 0 && !over[1], `${kind}: names over the buttons: ${over}`);
   // ---- its name goes back, two presses come here again, and a press outside goes back too
   await p.locator('.tb-title').click(); await still(); const all = await far(); assert(all > near * 1.8, `${kind}: ${near} and all of it ${all}`); assert.equal(await title(), 0);
   const [x, y] = await canvas('P.stand.gripAt(s, [P.stand.size(s)[0] * 0.12, P.stand.size(s)[2] * 0.24, 6])'); await page.mouse.dblclick(x, y); await still(); assert(Math.abs(await far() / near - 1) < 0.05, `${kind}: pressed twice, ${await far()}`); assert.equal(await title(), 1);

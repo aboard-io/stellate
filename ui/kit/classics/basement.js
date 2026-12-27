@@ -5,7 +5,7 @@
 'use strict';
 const S = root.S88Scene, { f, clamp } = S, WALL = '#d9d2c3', BRICK = '#a5583c', INK = '#2b2620', NIGHT = '#3b3042', EARTH = '#4d3b2c', LIT = '#ffcf6b', BLIND = '#7c8a63', PALE = 'rgba(240, 232, 216, 0.94)', DOWN = ['1 DOWN', '2 DOWN', '2, THIN'];
 /** X the house's walls, ROOF its foot, H a floor's height, DEEP how much lower two flights are; TURNS of the pulse across its window; GRIP: the two places a blind's handle is, by turns */
-const desk = { X: [124, 446], ROOF: 42, H: 52, DEEP: 44, TURNS: 4, GRIP: [38, 92], KEY: 58 }, phone = { X: [84, 370], ROOF: 48, H: 84, DEEP: 54, TURNS: 3, GRIP: [38, 92], KEY: 42 };
+const desk = { X: [124, 446], ROOF: 42, H: 52, DEEP: 32, TURNS: 4, GRIP: [38, 92], KEY: 58 }, phone = { X: [84, 364], ROOF: 48, H: 84, DEEP: 54, TURNS: 3, GRIP: [38, 92], KEY: 42 };
 function scene(G) {
   const [, , w, h] = G.box, D = G.phone ? phone : desk, [X0, X1] = D.X, H = D.H, GROUND = D.ROOF + 3 * H, WIN = [X0 + 14, X1 - 14], ww = WIN[1] - WIN[0], deep = V => (Math.round(V.raw('sub_shape')) ? D.DEEP : 0), pane = H - 14;
   const rooms = V => [['noise', D.ROOF], ['saw', D.ROOF + H], ['pulse', D.ROOF + 2 * H], ['sub', GROUND + 6 + deep(V)]].map(([k, y]) => [k, y + 7]), roomOf = (V, k) => rooms(V).find(q => q[0] === k)[1];
@@ -21,7 +21,8 @@ function scene(G) {
     over: V => { const sh = shapes(V); return `<g clip-path="url(#bs-${G.phone ? 'p' : 'd'})">` + rooms(V).map(([k, y]) => { const v = V.raw(k), shut = pane * (1 - v); return `<path d="${drawWave(sh[k], y)}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><rect x="${WIN[0]}" y="${y}" width="${ww}" height="${f(shut)}" fill="${BLIND}"/><path d="${Array.from({ length: Math.floor(shut / 7) }, (_, i) => `M${WIN[0]},${f(y + 6 + 7 * i)}H${WIN[1]}`).join('')}" stroke="#000" stroke-opacity="0.3"/>`; }).join('') + '</g>' + [['WIND', 'noise'], ['SAW', 'saw'], ['PULSE', 'pulse']].map(([t, k]) => S.word(t, X0 - 20, roomOf(V, k) + pane / 2 + 5, '#f4ead4', 9.4, { anchor: 'end' })).join(''); },
     // (two neighbours' handles stand in two places, or one drawn up would lie on the one let down over it)
     grips: [...[['noise', 'Noise', 0], ['saw', 'Saw', 1], ['pulse', 'Pulse', 0], ['sub', 'Sub', 1]].map(([k, say, i]) => ({ id: k, say, y: k, hit: [24, 22], at: V => [WIN[1] - D.GRIP[i] + 14, roomOf(V, k) + pane * (1 - V.raw(k))], art: () => S.tab(42, 20, 'v'), to: (px, py, V) => ({ [k]: 1 - (py - roomOf(V, k)) / pane }) })),
-      { id: 'width', say: 'Pulse width', x: 'width', hit: [22, 22], at: V => [WIN[0] + ww / D.TURNS * (0.5 - 0.45 * V.raw('width')), roomOf(V, 'pulse') + pane / 2], art: () => S.bead('h', 12), to: px => ({ width: (0.5 - (px - WIN[0]) / (ww / D.TURNS)) / 0.45 }) },
+      // (with its blind shut nobody would hear it: the first pull opens it)
+      { id: 'width', say: 'Pulse width', x: 'width', hit: [22, 22], at: V => [WIN[0] + ww / D.TURNS * (0.5 - 0.45 * V.raw('width')), roomOf(V, 'pulse') + pane / 2], art: () => S.bead('h', 12), to: (px, py, V) => ({ width: (0.5 - (px - WIN[0]) / (ww / D.TURNS)) / 0.45, ...(V.raw('pulse') > 0.02 ? {} : { pulse: 0.7 }) }) },
       { id: 'down', say: 'How far down the sub is', y: 'sub_shape', step: { sub_shape: 1 }, words: { sub_shape: ['an octave', 'two octaves', 'two octaves, narrow'] }, hit: [36, 22], at: () => [D.KEY, GROUND + 6 + H / 2 + 6], art: V => S.key(72, 36, S.word(DOWN[Math.round(V.raw('sub_shape'))], 0, 5, INK, 9.4, { track: 0.04 })), press: V => ({ sub_shape: ((Math.round(V.raw('sub_shape')) + 1) % 3) / 2 }) }] });
 }
 const CAPS = { note: '#d9d2c3', accent: '#e8553a', on: '#ffcf6b', off: '#5a544a', rest: '#6a645a' }, line = { low: 24, octaves: 4, caps: CAPS };
@@ -29,9 +30,9 @@ root.S88ClassicLay.define('basement', { name: 'BASEMENT', face: 'geo', ink: INK,
   list: 'basement basement-stairs basement-damp basement-boiler basement-attic basement-lift basement-fuse basement-pipes basement-lodger basement-rain basement-stilts basement-party'.split(' '),
   groups: {
     filter: ['FILTER', [['cutoff', 'CUTOFF', { r: 18, R: 24 }], ['resonance', 'PEAK', { r: 18 }], ['env', 'ENVELOPE', { r: 18 }], ['lfo', 'SLOW'], ['keys', 'KEYS']]],
-    out: ['OUT', [['external', 'EXT'], ['volume', 'VOLUME', { r: 18 }]]],
+    out: ['OUT', [['volume', 'VOLUME', { r: 18 }]]],
     env: ['ENVELOPE', [['attack', 'ATTACK'], ['decay', 'DECAY'], ['sustain', 'SUSTAIN'], ['release', 'RELEASE'], ['start', 'STARTS', { names: ['KEY', 'FIRST', 'SLOW'] }], ['amp_gate', 'GATE', { as: 'key' }]]],
-    osc: ['OSCILLATOR', [['range', 'FEET', { names: ['16', '8', '4', '2'] }], ['width_by', 'WIDTH BY', { names: ['HAND', 'SLOW', 'ENV'] }], ['tune', 'TUNE'], ['glide', 'GLIDE']]],
+    osc: ['OSCILLATOR', [['range', 'FEET', { names: ['16', '8', '4', '2'] }], ['width_by', 'WIDTH BY', { names: ['HAND', 'SLOW', 'ENV'] }], ['tune', 'TUNE'], ['glide', 'GLIDE'], ['external', 'EXT']]],
     slow: ['SLOW', [['rate', 'RATE'], ['lfo_wave', 'WAVE', { names: ['TRI', 'SQUARE', 'DICE', 'NOISE'] }], ['pitch_lfo', 'PITCH']]],
     wheel: ['', [['bend', 'PITCH', { as: 'wheel', back: true, name: 'pitch wheel' }]]],
   },

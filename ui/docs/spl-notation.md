@@ -54,6 +54,26 @@ c#4
 
 The octave cannot be left out here. A number is accepted in place of a name by most functions that take a root.
 
+A command takes a name wherever it takes a note, in a list too. An argument that is a key takes a name with no octave.
+
+```spl alone
+track.select track=1
+pattern.clear
+song.modulate key="f#"
+note.add notes=[[0, "c4"], [4, "eb4"]]
+note.edit note=1 pitch="e4"
+for x in song.tracks[1].patterns[0].notes
+  say x.n
+end
+say song.key
+```
+
+```result
+60
+64
+6
+```
+
 ```text wrong
 use "pitch"
 say pitch("F#")
@@ -90,8 +110,9 @@ A phrase is a line of notes that shares each bar evenly among the words in it. F
 phrase = bar { "|" bar }
 bar    = { place }
 place  = item { suffix } | "_" | "!"
-item   = note | degree | rest | group | stack | turn
+item   = note | run | degree | rest | group | stack | turn
 note   = letter [ "#" | "b" ] [ octave ]
+run    = letter { letter | "#" | octave }
 degree = [ "-" ] digits
 rest   = "~" | "."
 group  = "[" bar "]"
@@ -107,16 +128,17 @@ Table: Words of a phrase
 | --- | --- |
 | `c4` | A note. Small and capital letters are the same. |
 | `e` | The same octave as the last one written. A phrase begins in octave 4. |
+| `gabc` | A run: four notes, a word each. A `b` after a letter is a flat here if the key of the song has that flat. In a word of its own, as in `eb`, it is always one. In [a song in one line](one-line.md) the key decides there too. |
 | `0`, `4`, `-1` | A degree of the scale of the song. 0 is the key, in the present octave. |
 | `~` or `.` | A rest |
 | `[a b]` | Both in the time of one word |
-| `[c4,e4,g4]` | All together |
+| `[c4,e4,g4]` | All together. The octave of the first note goes on after it. |
 | `<c e>` | One in each bar, in turn |
 | `c*3` | Three strokes in the time of one word |
 | `c@3` | The time of three words |
 | `c!3` | Three words of the same |
 | `c(3,8)` | Three strokes spread over eight places in the time of the word |
-| `_` | Makes the word before it one word longer |
+| `_` | Makes the word before it one word longer. First in a group or a bar, it holds the note before that: `c [_ d] e`. |
 | `!` alone | Repeats the word before it |
 | A bar line | The next bar begins |
 
@@ -178,7 +200,7 @@ Table: What the reader of phrases can report
 | `NOT A NOTE: X` | A word that is none of the forms above |
 | `A [ WITH NO ]`, `A < WITH NO >`, `A ( WITH NO )` | A bracket is not closed |
 | `A ] WITH NOTHING OPENED` | A bracket too many |
-| `_ WITH NOTHING BEFORE IT`, `! WITH NOTHING BEFORE IT` | The sign has no word to work on |
+| `_ WITH NOTHING BEFORE IT`, `! WITH NOTHING BEFORE IT` | The sign has no word to work on, or no note sounds before it |
 | `A NUMBER WANTED` | No number after `*`, `@` or in `( )` |
 | `(HITS, PLACES): HITS FROM 0 TO PLACES` | More strokes than places |
 | `OFF THE KEYBOARD` | A note below 0 or above 127 |

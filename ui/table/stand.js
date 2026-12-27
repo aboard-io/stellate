@@ -209,7 +209,7 @@ function make(room, T) {
   /** the engine's own chance (World::dice): what is worn is drawn as worn */
   const dice = (slot, n) => { let x = (Math.imul(state.seed, 7919) + Math.imul(slot, 104729) + n) >>> 0; x ^= x >>> 16; x = Math.imul(x, 0x7feb352d); x ^= x >>> 15; x = Math.imul(x, 0x846ca68b); x ^= x >>> 16; return ((x >>> 8) & 0xffffff) / 16777216; };
   const given = (t, dt) => {
-    const e = ease(t.slot, dt), k = kindOf(t), n = told(t.slot) || [], as = !n.length && t.worn && t.worn.length ? T.asWorn(t) : null; const again = e.drawn === secs; e.drawn = secs;
+    const e = ease(t.slot, dt), k = kindOf(t), n = told(t.slot) || [], as = !n.length && t.worn && t.worn.length ? T.asWorn(t) : null; const tells = as ? null : T.more(now, t.slot), again = e.drawn === secs; e.drawn = secs;
     return { v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: as ? as.told : n.slice(3), eased: i => e.v[i + 3] || 0,
       goes(i, j) { const rate = e.v[j + 3] || 0, key = i + '.' + j; let p = e.phase[key] || 0; if (e.stamp !== secs || !e.stamps?.[key]) { p += rate * dt; if (n.length && heard !== e.heard?.[key]) { let d = n[i + 3] - p; d -= Math.round(d); if (Math.abs(rate) < 6) p += d * 0.35; (e.heard ||= {})[key] = heard; } p -= Math.floor(p); e.phase[key] = p; (e.stamps ||= {})[key] = 1; e.stamp = secs; } return p; },
       /** a machine's stroke (machine::Works): 1 with its arm up, 0 as it lands; it takes `falls` seconds to come down */
@@ -219,7 +219,7 @@ function make(room, T) {
         const rest = Math.min(0.2, whole * 0.15), u = clamp((whole - l - rest) / Math.max(0.05, whole - f - rest), 0, 1); return whole > 0 ? u * u * (3 - 2 * u) : 1;
       },
       secs, still, chosen: state.chosen === t.slot, taken: taken?.slot === t.slot ? taken.dial : '', rim: rimOf(t, dt), pins: t.pins || [], dice: n_ => dice(t.slot, n_),
-      px: room.state.unit / Math.max(1, room.state.view.d), eye: within(t, room.eye()), slot: t.slot, roll: t.roll || null, lies: t.lies || [], keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : now?.more && now.more[0] === t.slot ? now.more[i + 1] : 0) || 0 };
+      px: room.state.unit / Math.max(1, room.state.view.d), eye: within(t, room.eye()), slot: t.slot, roll: t.roll || null, lies: t.lies || [], keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
   };
   const loud = slot => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
   let spots = [], step = 0.016; const gave = {};

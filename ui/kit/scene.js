@@ -5,6 +5,9 @@
 //     V('cutoff') is where a value stands, 0 to 1; V.raw('cutoff') what it is
 //     a grip is { id, say, x, y: the values it moves across and up, at(V): [x, y], art(V): drawn about its middle, to(px, py, V): { name: 0..1 },
 //       hit: how far round it a finger still finds it, press(V): { name: 0..1 } for a tap, always(V): what a pull sets beside }
+//     apart: two grips of a drawing that may meet ([id, id]) and how far from each other they stay, { of, by }: the one that is not in the hand steps aside
+//       across, and its art(V, shift) is told by how much. pressed(V): whether a key is on
+//   Every pull is held by ui/kit/hold.js: Escape or a second finger, and it is as if it had never been.
 //     least: half of the smallest place a grip has; edge: how far from the border its middle stays (15)
 //   What can be pulled is drawn in the one blue (bead, tab), and what is pressed is a cream key: nothing else in a drawing is that blue.
 //   Its value is over the finger while it is held, and in silence a pull plays a note, or nobody would hear what it does.
@@ -40,15 +43,20 @@ function audition(hand) {
 function sayer(box) {
   let el = null; return (t, x, y) => { if (!t) { if (el) el.remove(); el = null; return; } if (!el) { el = root.document.createElement('div'); el.className = 'cl-said'; el.setAttribute('aria-hidden', 'true'); box.append(el); } if (el.textContent !== t) el.textContent = t; const w = el.offsetWidth / 2 + 4; el.style.left = f(clamp(x, w, box.offsetWidth - w)) + 'px'; el.style.top = f(Math.max(26, y)) + 'px'; };
 }
+/** how far across B goes to be BY from A: to the side it is on, or to the other where there is no room between LO and HI */
+const clearOf = (a, b, by, lo, hi) => { const dy = b[1] - a[1]; if (Math.hypot(b[0] - a[0], dy) >= by) return 0; const need = Math.sqrt(Math.max(0, by * by - dy * dy)), way = b[0] < a[0] ? -1 : 1, x = [a[0] + way * need, a[0] - way * need].find(q => q >= lo && q <= hi); return x == null ? 0 : x - b[0]; };
 function make(def) {
-  const [X, Y, W, H] = def.box, L = def.least || 0, E = def.edge == null ? 15 : def.edge, gripsOf = V => (typeof def.grips === 'function' ? def.grips(V) : def.grips), stand = (g, V) => { const [x, y] = g.at(V); return [clamp(x, E, W - E), clamp(y, E, H - E)]; }, place = (g, V) => { const [x, y] = stand(g, V); return `translate(${f(x)},${f(y)})`; };
+  const [X, Y, W, H] = def.box, L = def.least || 0, E = def.edge == null ? 15 : def.edge, gripsOf = V => (typeof def.grips === 'function' ? def.grips(V) : def.grips), aside = new Map(), bare = (g, V) => { const [x, y] = g.at(V); return [clamp(x, E, W - E), clamp(y, E, H - E)]; }, shift = g => aside.get(g.id) || 0, stand = (g, V) => { const [x, y] = bare(g, V); return [x + shift(g), y]; };
+  /** of two that would lie on one another, the one that is not HELD steps aside. The one that is stays where the hand has it */
+  const settle = (list, V, held) => { if (!def.apart) return; const { of, by } = def.apart, one = list.find(g => g.id === (of.includes(held) ? held : of[0])), two = list.find(g => of.includes(g.id) && g !== one); if (!of.includes(held)) aside.delete(one.id); const a = stand(one, V), b = bare(two, V); aside.set(two.id, clearOf(a, b, by, E, W - E)); };
+  const place = (g, V) => { const [x, y] = stand(g, V); return `translate(${f(x)},${f(y)})`; };
   const reach = g => { const [a, b] = (Array.isArray(g.hit) ? g.hit : [g.hit || 26, g.hit || 26]).map(q => Math.max(L, q)); return `<rect class="sc-hit" x="${-a}" y="${-b}" width="${2 * a}" height="${2 * b}" rx="8"/>`; };
   const text = (face, g, V) => [g.x, g.y, ...(g.also || [])].filter(Boolean).map(n => { const q = inOf(face, n); return g.words && g.words[n] ? g.words[n][Math.round(V.raw(n) - q.lo)] : said(q, V.raw(n)); }).join(', ');
-  const grip = (face, g, V) => `<g class="sc-grip" data-sc="${g.id}" tabindex="0" role="${g.x || g.y ? 'slider' : 'button'}" aria-label="${esc(face.name + ' ' + g.say)}"${g.x || g.y ? ` aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(100 * V(g.x || g.y))}" aria-valuetext="${esc(text(face, g, V))}"` : ''} transform="${place(g, V)}"><title>${esc(g.say)}</title>${reach(g)}<g class="sc-look">${g.art(V)}</g></g>`;
-  const still = face => { const V = reader(face, -1), none = (def.eyes || []).map(() => null); return `<svg class="sc-scene" viewBox="0 0 ${W} ${H}" style="left:${X}px;top:${Y}px;width:${W}px;height:${H}px" role="group" aria-label="${esc(face.name)}"><g class="sc-art">${def.art(V)}</g><g class="sc-live">${def.live ? def.live(V, none, 0) : ''}</g><g class="sc-over">${def.over ? def.over(V) : ''}</g>${gripsOf(V).map(g => grip(face, g, V)).join('')}</svg>`; };
+  const grip = (face, g, V) => `<g class="sc-grip" data-sc="${g.id}" tabindex="0" role="${g.x || g.y ? 'slider' : 'button'}"${g.pressed ? ` aria-pressed="${!!g.pressed(V)}"` : ''} aria-label="${esc(face.name + ' ' + g.say)}"${g.x || g.y ? ` aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(100 * V(g.x || g.y))}" aria-valuetext="${esc(text(face, g, V))}"` : ''} transform="${place(g, V)}"><title>${esc(g.say)}</title>${reach(g)}<g class="sc-look">${g.art(V, shift(g))}</g></g>`;
+  const still = face => { const V = reader(face, -1), none = (def.eyes || []).map(() => null); settle(gripsOf(V), V, null); return `<svg class="sc-scene" viewBox="0 0 ${W} ${H}" style="left:${X}px;top:${Y}px;width:${W}px;height:${H}px" role="group" aria-label="${esc(face.name)}"><g class="sc-art">${def.art(V)}</g><g class="sc-live">${def.live ? def.live(V, none, 0) : ''}</g><g class="sc-over">${def.over ? def.over(V) : ''}</g>${gripsOf(V).map(g => grip(face, g, V)).join('')}</svg>`; };
   function tick(box, track, face, hand) {
     const sound = audition(hand), tell = sayer(box), svg = box.querySelector('.sc-scene'); if (!svg) return () => {}; const V = reader(face, track), art = svg.querySelector('.sc-art'), over = svg.querySelector('.sc-over'), alive = svg.querySelector('.sc-live'), els = new Map([...svg.querySelectorAll('.sc-grip')].map(e => [e.dataset.sc, e])), list = gripsOf(V); let held = null, was = null, count = 0;
-    const draw = () => { art.innerHTML = def.art(V); if (def.over) over.innerHTML = def.over(V); for (const g of list) { const e = els.get(g.id); e.setAttribute('transform', place(g, V)); e.querySelector('.sc-look').innerHTML = g.art(V); if (g.x || g.y) { e.setAttribute('aria-valuenow', Math.round(100 * V(g.x || g.y))); e.setAttribute('aria-valuetext', text(face, g, V)); } } };
+    const draw = () => { settle(list, V, held); art.innerHTML = def.art(V); if (def.over) over.innerHTML = def.over(V); for (const g of list) { const e = els.get(g.id); e.setAttribute('transform', place(g, V)); e.querySelector('.sc-look').innerHTML = g.art(V, shift(g)); if (g.pressed) e.setAttribute('aria-pressed', String(!!g.pressed(V))); if (g.x || g.y) { e.setAttribute('aria-valuenow', Math.round(100 * V(g.x || g.y))); e.setAttribute('aria-valuetext', text(face, g, V)); } } };
     /** NORMS, { name: 0..1 }, by the hand that is ID */
     const put = (norms, g, id) => {
       const set = {}; for (const [n, v] of Object.entries(norms)) { const q = inOf(face, n), step = g.step && g.step[n]; let x = fromNorm(q, v); if (step) x = Math.round(x / step) * step; if (Math.abs(x - V.raw(n)) < 1e-6 * (q.hi - q.lo)) continue; set[V.key(n)] = V.told(n, x); V.put(n, x); }
@@ -61,10 +69,11 @@ function make(def) {
     for (const g of list) {
       const el = els.get(g.id);
       root.S88Hold.over(el, ev => {
-        if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); el.classList.add('is-held'); const p = spot(ev), o = stand(g, V), off = [o[0] - p[0], o[1] - p[1]]; let moved = false; const id = ++count; held = g.id;
-        const move = e => { if (e.pointerId !== ev.pointerId) return; const q = spot(e); if (!moved && Math.hypot(q[0] - p[0], q[1] - p[1]) < 3) return; if (!moved) sound.on(); moved = true; if (g.to) put(g.to(clamp(q[0] + off[0], 0, W), clamp(q[1] + off[1], 0, H), V), g, id); over1(g); };
-        const up = e => { if (e.pointerId !== ev.pointerId) return; for (const t of ['pointermove', 'pointerup', 'pointercancel']) el.removeEventListener(t, t === 'pointermove' ? move : up); el.classList.remove('is-held'); held = null; sound.off(); tell(''); if (!moved && g.press && e.type === 'pointerup') put(g.press(V), g, id); };
-        el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+        if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); const p = spot(ev), o = stand(g, V), off = [o[0] - p[0], o[1] - p[1]]; let moved = false; const id = ++count;
+        const move = e => { const q = spot(e); if (!moved && Math.hypot(q[0] - p[0], q[1] - p[1]) < 3) return; if (!moved) sound.on(); moved = true; if (g.to) put(g.to(clamp(q[0] + off[0], 0, W) - shift(g), clamp(q[1] + off[1], 0, H), V), g, id); over1(g); };
+        const over = () => { el.classList.remove('is-held'); held = null; sound.off(); tell(''); };
+        if (!root.S88Hold.start(ev, { move, end: () => { over(); if (!moved && g.press) put(g.press(V), g, id); }, cancel: () => { over(); V.fresh(); draw(); } })) return;
+        el.classList.add('is-held'); held = g.id;
       });
       el.addEventListener('keydown', ev => {
         const big = ev.shiftKey ? 5 : 1, way = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1], PageUp: [0, 6], PageDown: [0, -6] }[ev.key];
@@ -93,5 +102,5 @@ const mark = way => (!way ? '' : WAYS[way] ? `<path class="sc-way" d="${WAYS[way
 const bead = (way, r = 13) => `<circle class="sc-bead" r="${r}"/>${mark(way)}`, tab = (w, h, way) => `<rect class="sc-bead" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${Math.min(w, h) / 2}"/>${mark(way)}`;
 const key = (w, h, inside = '', fill = '') => `<rect class="sc-key"${fill ? ` style="fill:${fill}"` : ''} x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="5"/>${inside}`;
 
-root.S88Scene = { audition, sayer, mark, bead, tab, key, make, knob, groups, titles, word, f, clamp };
+root.S88Scene = { clearOf, audition, sayer, mark, bead, tab, key, make, knob, groups, titles, word, f, clamp };
 })(typeof window !== 'undefined' ? window : globalThis);

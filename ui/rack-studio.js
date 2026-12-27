@@ -409,8 +409,9 @@ function barHtml(rack) {
   const info = state.data.racks.find(r => r.id === state.rack) || {};
   const about = info.about || '';
   const nice = name => (root.S88MusicLabels ? root.S88MusicLabels.sentence(name) : name);
+  const sameName = n => { const t = (cab && cab.patches.find(p => p.id === state.rack) || {}).title; return !!t && String(n).toLowerCase() === t.toLowerCase(); };
   const tracks = s.tracks
-    .map((t, i) => ((t.mode === 3 || t.mode === 4) && !root.S88RackTracks.rackOf(s, i) ? '' : opt(i, (i + 1) + ' ' + nice(t.name), i === state.track)))
+    .map((t, i) => ((t.mode === 3 || t.mode === 4) && !root.S88RackTracks.rackOf(s, i) ? '' : opt(i, i === state.track && sameName(t.name) ? msg('rack-studio-track') + ' ' + (i + 1) : (i + 1) + ' ' + nice(t.name), i === state.track)))
     .join('') + (s.tracks.length < (window.S88.MAX_TRACKS || 8) ? opt(NEW_TRACK, msg('rack-studio-new-track'), false) : '');
   const e = state.seen, nowRack = rackNow(), g = nowRack.graph;
   const cased = !!g.case, matrix = !!g.matrix;
@@ -420,8 +421,10 @@ function barHtml(rack) {
   const worn = R().lookOf(g, looks[0] && looks[0].style).name;
   const hasJuice = nowRack.whole.nodes.some(n => n.mod && !state.wholes.some(q => q.place && q.name === n.mod));
 
-  const patchBtn = `<button type="button" class="pl-b rkb-patch" data-rk-sel="patch" value="${esc(state.rack)}" aria-haspopup="dialog" aria-label="${esc(msg('rack-studio-patch') + (now ? ': ' + now.title : ''))}"><span>${esc(now ? now.title : msg('rack-studio-patch'))}</span><i aria-hidden="true">▾</i></button>`;
-  const trackPick = `<label class="rkb-lbl rkb-track"><span class="rkb-word">${esc(msg('rack-studio-track'))}</span><select class="pl-pick" data-rk-sel="track" aria-label="${esc(msg('rack-studio-track'))}" title="${esc(msg('rack-studio-track'))}">${tracks}</select></label>`;
+  // (the page's own heading has the name already: the key says what it opens, and a track that is called after it says only which it is)
+  const headed = !state.only && !state.cab && !(state.tab === 'eurorack' && !g.case) && !!now;
+  const patchBtn = `<button type="button" class="pl-b rkb-patch" data-rk-sel="patch" value="${esc(state.rack)}" aria-haspopup="dialog" aria-label="${esc(msg('rack-studio-patch') + (now ? ': ' + now.title : ''))}"><span>${esc(now && !headed ? now.title : msg('rack-studio-patch'))}</span><i aria-hidden="true">▾</i></button>`;
+  const trackPick = `<label class="rkb-lbl rkb-track">${sameName((s.tracks[state.track] || {}).name) ? '' : `<span class="rkb-word">${esc(msg('rack-studio-track'))}</span>`}<select class="pl-pick" data-rk-sel="track" aria-label="${esc(msg('rack-studio-track'))}" title="${esc(msg('rack-studio-track'))}">${tracks}</select></label>`;
   const addBtn = CP().buttons(['modules']);
   const makeBtn = !nowRack.at ? '' : `<button type="button" class="pl-b" data-rk-act="instrument">${esc(msg('rack-make'))}</button>`;
   const againBtn = `<button type="button" class="pl-b" data-rk-act="again" title="${esc(msg('rack-studio-start-again-tip'))}">${esc(msg('rack-studio-start-again'))}</button>`;

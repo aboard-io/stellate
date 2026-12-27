@@ -22,11 +22,15 @@ const beam = (P, name, material, colour, a, b, thick = 1) => {
 const placeAt = t => BRIDGE + 13.28 * Math.pow(2, (t.v('PLACE') / 100 - 0.5) * 2.4), capo = t => Math.round(t.at('CAPO') / 100 * 9), capoAt = t => fretAt(capo(t)) + 0.9, OFF = [0, 1.95, 6]; // (OFF: on the stand's foot, when it is not on the neck)
 /** the head leans back, and has a roller for each string: E, A, D up its left side and high E, B, G up its right */
 const LEAN = 0.2, SLOT = 1.72, row = i => (i < 3 ? i : 5 - i), side = i => (i < 3 ? -1 : 1), up = i => 5.2 + 3.6 * row(i), head = (x, y, z) => [x, NUT + y * Math.cos(LEAN) - z * Math.sin(LEAN) * -1, FRONT + 0.1 - y * Math.sin(LEAN) + z * Math.cos(LEAN)];
-const rollAt = i => side(i) * (2.45 - 0.62 * row(i)), peg = i => head(side(i) * 5.1, up(i), -1.5);
+const rollAt = i => side(i) * (2.45 - 0.62 * row(i)), peg = i => head(side(i) * 4.15, up(i), -3.7); // (a button stands behind the head, on the worm beside its plate)
 /** which two strings a screw is stuck between: the first between D and G, the next to one side of them and then to the other. The engine's (Guitar.h) */
 const GAPS = [2, 3, 1, 4, 0], gapOf = n => GAPS[n % 5];
+/** where the fingers that pluck stand: at PLACE, and no farther up than the middle of the shortest string (Guitar.cpp plucks no farther either) */
+const standsAt = t => { let y = placeAt(t); for (let i = 0; i < 6; ++i) { const held = t.told.length > 11 ? t.told[i] % 32 : 0; if (held > 1) y = Math.min(y, (BRIDGE + fretAt(held - 1)) / 2); } const k = t.keep; return (k.stands = k.stands == null || t.still ? y : k.stands + (y - k.stands) * Math.min(1, t.dt * 30)); };
 /** how the finger goes when it plucks, 0 to 1: across, and the string with it until it slips off */
-const SLIP = 0.3, REST = 0.44, RAIL = 4.4; // (RAIL: how far under them their rail is)
+const SLIP = 0.3, REST = 0.27, RAIL = 4.4; // (it is heard as it slips off. REST: how far beside its string it waits, so that no finger is in the next one. RAIL: how far under them their rail is)
+/** the rails of the fingers that stop the strings: one for each, a higher one for a string farther in, so that they pass each other */
+const railAt = i => [side(i) * (4.9 + 0.95 * row(i)), 7.1 + 0.75 * row(i)], RUNS = [44, 88.6];
 S88TableLook('guitar', {
   ends: { out: [[8, 9, 0]] }, front: true,
   shapes(K) {
@@ -57,14 +61,15 @@ S88TableLook('guitar', {
           [K.box(7.4, 2.6, 1.9, 0.3), K.at(0, 15.6, -0.95)], [K.box(4.4, 1, 1.9, 0.4), K.at(0, 17.1, -0.95)]])),
       plates: K.join(...onHead([-1, 1].map(s => [K.box(0.16, 11, 1.3, 0.05), K.at(s * 3.8, 8.8, -0.95)]))), roller: K.join([K.lathe([[0.001, -1.35], [0.5, -1.35], [0.5, 1.35], [0.001, 1.35]], 18), K.tip(PI / 2)]),
       board: K.join([K.box(5.7, NUT - HOLE - 5, 0.8, 0.1), K.at(0, (NUT + HOLE + 5) / 2, FRONT + 0.4)]), frets: K.join(...frets), nut: K.join([K.box(5.6, 0.5, 1.2, 0.1), K.at(0, NUT + 0.2, FRONT + 0.6)]),
-      string: K.lathe([[0.5, 0], [0.5, 1]], 8), button: K.join([K.box(1.7, 1.9, 0.95, 0.42), K.at(0, 0, -0.2)], [K.lathe([[0.22, -0.2], [0.22, 1.6]], 10), K.mul(K.at(-0.0, 0, 0), flat)]), gear: K.join([K.lathe([[0.001, -0.14], [0.62, -0.14], [0.62, 0.14], [0.001, 0.14]], 20), K.tip(PI / 2)]),
+      string: K.lathe([[0.5, 0], [0.5, 1]], 8), button: K.box(1.9, 2.1, 0.95, 0.42), worm: K.join([K.lathe([[0.2, 0.3], [0.2, 1.7], [0.3, 1.8], [0.3, 3.6], [0.2, 3.7]], 10), flat]), gear: K.join([K.lathe([[0.001, -0.14], [0.62, -0.14], [0.62, 0.14], [0.001, 0.14]], 20), K.tip(PI / 2)]),
       rail: K.join([K.box(16, 1.3, 1.3, 0.3)], ...[-1, 1].map(s => [K.box(1, 1, 5, 0.2), K.at(s * 7.8, 0, -2.4)])), feet: K.join(...[-1, 1].map(s => [K.box(1.7, 1.7, 0.45, 0.15), K.at(s * 7.8, 0, -5)])),
       // a finger that plucks: rubber, bent over its string from below, with a narrow nose that reaches a little past it
-      tip: K.join([K.tube([[0, -RAIL, 3.9], [0, 0.9 - RAIL, 4.1], [0, -1.5, 3.4], [0, -0.35, 2.1], [0, 0, 0.8]], 0.4, 12)], [K.lathe([[0.001, -0.22], [0.13, -0.17], [0.2, 0], [0.22, 0.4], [0.4, 0.95], [0.001, 1.2]], 18), flat]),
-      runs: K.join(...[-1, 1].flatMap(s => [[K.lathe([[0.001, 42.6], [0.4, 42.6], [0.4, 88.6], [0.001, 88.6]], 12), K.at(s * 5.3, 0, 7.1)], ...[88, 57.6].map(y => [K.box(2.9, 0.9, 0.9, 0.2), K.at(s * 4.2, y, 3.6)]), ...[88, 57.6].map(y => [K.box(0.9, 0.9, 4.2, 0.2), K.at(s * 5.3, y, 5.3)])])),
+      tip: K.join([K.tube([[0, -RAIL, 3.9], [0, 0.9 - RAIL, 4.1], [0, -1.5, 3.4], [0, -0.35, 2.1], [0, 0, 0.8]], 0.25, 12)], [K.lathe([[0.001, -0.22], [0.13, -0.17], [0.2, 0], [0.21, 0.4], [0.25, 0.8], [0.001, 1.0]], 18), flat]),
+      runs: K.join(...[0, 1, 2, 3, 4, 5].flatMap(i => { const [x, z] = railAt(i), s = side(i), leg = (y, from) => [K.box(0.5, 0.9, z - from, 0.1), K.at(x, y, (z + from) / 2)]; return [[K.lathe([[0.001, RUNS[0] - 0.6], [0.28, RUNS[0] - 0.5], [0.28, RUNS[1]], [0.001, RUNS[1] + 0.1]], 12), K.at(x, 0, z)], leg(RUNS[0], FRONT + 0.3), leg(57.6, 3.6), leg(88, 3.6)]; }),
+        ...[-1, 1].flatMap(s => [[K.box(2.9, 1.3, 0.35, 0.1), K.at(s * 5.85, RUNS[0], FRONT + 0.3)], ...[88, 57.6].map(y => [K.box(4.6, 0.9, 0.7, 0.2), K.at(s * 4.9, y, 3.6)])])),
       knob: K.join([K.lathe([[0.001, -1.4], [1.0, -1.3], [1.1, 0], [1.0, 1.3], [0.001, 1.4]], 22), K.tip(PI / 2)]),
-      sleeve: K.lathe([[0.4, -0.7], [0.85, -0.6], [0.85, 0.6], [0.4, 0.7]], 18), arm: K.lathe([[0.3, 0], [0.3, 1]], 10), cap: K.lathe(Array.from({ length: 11 }, (_, i) => { const a = -PI / 2 + PI * i / 10; return [Math.max(0.001, Math.cos(a) * 0.5), Math.sin(a) * 0.6]; }), 16),
-      capo: K.join([K.box(7.4, 1.1, 1, 0.35), K.at(0, 0, 0.9)], [K.box(1, 1.1, 5, 0.3), K.at(3.7, 0, -1.4)], [K.box(6, 1, 0.9, 0.3), K.at(1, 0, -3.6)]),
+      sleeve: K.lathe([[0.28, -0.6], [0.42, -0.5], [0.42, 0.5], [0.28, 0.6]], 18), arm: K.lathe([[0.3, 0], [0.3, 1]], 10), cap: K.lathe(Array.from({ length: 11 }, (_, i) => { const a = -PI / 2 + PI * i / 10; return [Math.max(0.001, Math.cos(a) * 0.5), Math.sin(a) * 0.6]; }), 16),
+      capo: K.join([K.box(7.4, 1.1, 1, 0.35), K.at(0, 0, 0.9)], [K.box(1, 1.1, 5, 0.3), K.at(3.7, 0, -1.4)], [K.box(6, 1, 0.9, 0.3), K.at(1, 0, -3.6)]), lever: K.join([K.box(0.8, 3.4, 1.4, 0.3), K.at(4.5, -1.1, 0.4)]), head: K.join([K.lathe([[0.001, 0.86], [0.64, 1.06], [0.64, 1.56], [0.001, 1.66]], 16), flat]), tag: K.join([K.box(1.6, 1.3, 1, 0.3), K.at(4.4, 0, 0)]),
       screw: K.join([K.lathe([[0.001, -1.8], [0.2, -1.4], [0.2, 0.9], [0.6, 1.1], [0.6, 1.5], [0.001, 1.6]], 16), flat], ...[0, 1, 2, 3, 4].map(i => [K.lathe([[0.2, 0], [0.34, 0.09], [0.2, 0.18]], 12), K.mul(K.at(0, 0, -1.2 + i * 0.4), flat)])),
       crack: K.tube([[0, 0, 0], [0.7, 1.9, 0], [0.1, 3.8, 0], [0.9, 6, 0], [0.4, 8.1, 0], [1, 10, 0]], 0.15, 5), ...Object.fromEntries([['curl', 0.045], ['curlPlain', 0.042]].map(([k, r]) => [k, K.tube(Array.from({ length: 24 }, (_, i) => { const u = i / 23, a = u * 8; return [Math.sin(a) * 1.4 * u, u * 8, 0.6 + 3.4 * u + Math.cos(a) * 1.4 * u]; }), r, 5)])),
       cloth: K.box(8, 1, 0.8, 0.3), dark: K.join([K.lathe([[1, 0], [1, 0.06], [0.001, 0.07]], 48), flat]), oring: K.join([ring(0.94, 1.1, 0.24), flat]), brick: K.box(6, 2.2, 2.6, 0.18), band: K.box(1.4, 2.3, 2.7, 0.1),
@@ -76,10 +81,10 @@ S88TableLook('guitar', {
     P.part('inside', 'wood', INSIDE); P.part('label', 'paper', [0.42, 0.36, 0.24], { x: 0, y: HOLE - 1.6, z: 0.45 - FRONT });
     P.part('bridge', 'lacquer', ROSE); P.part('saddle', 'paper', BONE); P.part('neck', 'lacquer', CEDAR); P.part('board', 'lacquer', EBONY); P.part('frets', 'metal', 'steel'); P.part('nut', 'paper', BONE); P.part('plates', 'metal', 'brass');
     P.part('tiesWound', 'metal', SILVER); P.part('tiesPlain', 'enamel', 'cream'); P.part('runs', 'metal', 'steel');
-    const y0 = placeAt(t), at = capo(t), screws = t.lies.filter(q => q[0] === 'screw').map(([, much, where], n) => ({ much, y: lies(where / 100)[1], gap: gapOf(n), r: 0.34 * (0.7 + much / 9) })); let sum = 0;
+    const at = capo(t), y0 = standsAt(t), screws = t.lies.filter(q => q[0] === 'screw').map(([, much, where, nth], n) => ({ much, y: lies(where / 100)[1], gap: gapOf(nth ?? n), r: 0.34 * (0.7 + much / 9) })); let sum = 0;
     for (let i = 0; i < 6; ++i) {
       const q = k.s[i], raw = t.told.length > 11 ? t.told[i] : 0, held = raw % 32, gone = (raw >> 9 & 1) > 0, plucks = Math.floor(raw / 32) % 8, swing = told ? t.told[6 + i] : 0; sum += swing;
-      if (plucks !== q.plucks) { if (q.plucks != null) { q.by = (raw >> 8 & 1) > 0; q.go = 0; if (!q.by) q.way = -q.way; } q.plucks = plucks; } q.go = Math.min(1, q.go + t.dt * 6.5);
+      if (plucks !== q.plucks) { if (q.plucks != null) { q.by = (raw >> 8 & 1) > 0; q.go = SLIP - 1e-3; if (!q.by) q.way = -q.way; } q.plucks = plucks; } else q.go = Math.min(1, q.go + t.dt * 6.5);
       if (held > 1) q.fret += (held - 1 - q.fret) * Math.min(1, t.dt * 40); q.on += ((held > 1 && held - 1 > at ? 1 : 0) - q.on) * Math.min(1, t.dt * 30);
       const wound = i < 3, material = wound ? 'metal' : 'enamel', colour = wound ? SILVER : 'cream', thick = THICK[i], stop = held > 1 ? held - 1 : at, end = stop ? fretAt(stop) : NUT, line = (a, b) => beam(P, 'string', material, colour, a, b, thick);
       // ---- the finger that plucks: from one side of its string to the other, the string along with it until it slips off its nose
@@ -94,18 +99,18 @@ S88TableLook('guitar', {
       const pts = marks.map(([y, dx, dz]) => [across(i, y) + dx, y, over(y) + dz]); line([across(i, BRIDGE), BRIDGE - 1.1, FRONT + 0.62], pts[0]); if (!gone) for (let j = 1; j < pts.length; ++j) line(pts[j - 1], pts[j]);
       const r = head(rollAt(i), up(i), -0.9), over_ = head(rollAt(i), up(i) - 0.12, -0.36); line(pts[pts.length - 1], over_);
       P.in({ x: side(i) * 2.9, y: r[1], z: r[2] }, () => { P.part('roller', 'paper', BONE, { x: -side(i) * 0.95, roll: -t.v(PEGS[i]) * 0.9 }); P.part('gear', 'metal', 'brass', { x: side(i) * 1.05, roll: -t.v(PEGS[i]) * 0.9 }); });
-      const b = peg(i), taken = t.taken === PEGS[i]; P.in({ x: b[0], y: b[1], z: b[2], roll: -LEAN }, () => P.part('button', 'lacquer', taken ? [0.45, 0.68, 1] : 'blue', { tip: t.v(PEGS[i]) * 1.2 }));
+      const b = peg(i), taken = t.taken === PEGS[i]; P.in({ x: b[0], y: b[1], z: b[2], roll: -LEAN }, () => { P.part('worm', 'metal', 'brass'); P.part('button', 'lacquer', taken ? [0.45, 0.68, 1] : 'blue', { tip: t.v(PEGS[i]) * 1.2 }); });
       P.part('tip', 'rubber', 'red', { x: across(i, stands) + aside, y: stands, z: over(stands) + 0.1 + (q.by ? 0 : 0.5 * Math.sin(PI * Math.max(0, (q.go - 0.6) / 0.4))) });
       // ---- and the one that stops it
-      const f = fretAt(Math.max(1, q.fret)) + 0.8, s = side(i), z = over(f) + 0.35 + (1 - q.on) * 1.6, slot = f + (i % 3 - 1) * 0.25; P.part('sleeve', 'metal', 'brass', { x: s * 5.3, y: slot, z: 7.1 });
-      beam(P, 'arm', 'metal', 'steel', [s * 5.3, slot, 7.1], [s * 5, slot, z + 1.4]); beam(P, 'arm', 'metal', 'steel', [s * 5, slot, z + 1.4], [across(i, f), f, z + 0.3]); P.part('cap', 'rubber', 'red', { x: across(i, f), y: f, z: z + 0.1 });
+      const f = fretAt(Math.max(1, q.fret)) + 0.8, z = over(f) + 0.35 + (1 - q.on) * 1.6, [x, rz] = railAt(i), top = rz + 1.1 + (1 - q.on) * 0.6; P.part('sleeve', 'metal', 'brass', { x, y: f, z: rz });
+      beam(P, 'arm', 'metal', 'steel', [x, f, rz], [x, f, top]); beam(P, 'arm', 'metal', 'steel', [x, f, top], [across(i, f), f, z + 0.3]); P.part('cap', 'rubber', 'red', { x: across(i, f), y: f, z: z + 0.1 });
     }
     P.in({ y: y0 - RAIL, z: FRONT + 5.4 }, () => { P.part('rail', 'wood', 'beech'); P.part('feet', 'felt', [0.14, 0.13, 0.13]); P.part('knob', 'rubber', 'blue', { x: 9.4 }); });
-    P.part('capo', 'rubber', 'blue', at ? { y: capoAt(t), z: over(NUT) - 0.4 } : { y: OFF[1], z: OFF[2] });
-    for (const s of screws) P.part('screw', 'enamel', 'blue', { x: (across(s.gap, s.y) + across(s.gap + 1, s.y)) / 2, y: s.y, z: over(s.y) + 0.3, size: 0.7 + s.much / 9 });
+    { const how = at ? { y: capoAt(t), z: over(NUT) - 0.4 } : { y: OFF[1], z: OFF[2], tip: PI }; P.part('capo', 'rubber', 'black', how); P.part('lever', 'rubber', 'blue', how); }
+    for (const s of screws) { const how = { x: (across(s.gap, s.y) + across(s.gap + 1, s.y)) / 2, y: s.y, z: over(s.y) + 0.3, size: 0.7 + s.much / 9 }; P.part('screw', 'metal', 'steel', how); P.part('head', 'enamel', 'blue', how); }
     for (let i = 0; told && i < 3; ++i) { const c = Math.floor(t.told[i] / 1024) % 256, h = c % 128; if (!h) continue; const y = Math.max(LOW + 3, Math.min(LOW + TALL - 13, h - 5)); P.part('crack', 'flat', 'black', { x: (c > 127 ? 1 : -1) * Math.max(6.5, wide((y + 5 - LOW) / TALL) * 0.66), y, z: FRONT + 0.2 }); }
     let bricks = 0; for (const [what, much, where] of t.lies) {
-      if (what === 'cloth') { const p = lies(where / 100); P.part('cloth', 'felt', 'blue', { y: p[1], z: p[2] - 0.45, size: [1, Math.max(0.5, much / 10), 0.8] }); }
+      if (what === 'cloth') { const p = lies(where / 100); const how = { y: p[1], z: p[2] - 0.45, size: [1, Math.max(0.5, much / 10), 0.8] }; P.part('cloth', 'felt', 'grey', how); P.part('tag', 'felt', 'blue', { ...how, size: [1, 1, 1] }); }
       else if (what === 'hole') { const p = front(where / 100), r = Math.min(much / 20, wide(1 - where / 100) * 0.9); P.part('dark', 'flat', 'black', { x: -7, y: p[1], z: p[2], size: [r, r, 1] }); P.part('oring', 'rubber', 'blue', { x: -7, y: p[1], z: p[2] - 0.05, size: [r, r, 1] }); }
       else if (what === 'brick') bricks += Math.round(much);
     }
@@ -115,11 +120,11 @@ S88TableLook('guitar', {
   },
   /** what a hand can take hold of: the plucking rail, the capo, the pegs, the box, and what lies on it */
   grips(t) {
-    const list = [{ dial: 'PLACE', at: [9.4, placeAt(t) - RAIL, FRONT + 5.4], by: [0, 24.7, 0] }, { dial: 'CAPO', tap: true, at: capo(t) ? [0, capoAt(t), FRONT + 1.4] : [OFF[0], OFF[1] + 0.6, OFF[2] + 1] }, { part: 0, along: 0.2, at: [-11, LOW + 11, FRONT], r: 30 }];
+    const list = [{ dial: 'PLACE', at: [9.4, standsAt(t) - RAIL, FRONT + 5.4], by: [0, 24.7, 0] }, { dial: 'CAPO', tap: true, at: capo(t) ? [4.5, capoAt(t) - 1.1, FRONT + 1] : [OFF[0] - 4.5, OFF[1] + 1.1, OFF[2] + 1] }, { part: 0, along: 0.2, at: [-11, LOW + 11, FRONT], r: 30 }];
     PEGS.forEach((dial, i) => list.push({ dial, at: peg(i), by: [0, 14, 0], r: 18 }));
-    let n = 0; t.lies.forEach((q, i) => {
+    let n = 0; t.lies.forEach((q, i) => { const nth = q[0] === 'screw' ? q[3] ?? n : 0; n += q[0] === 'screw';
       if (q[0] === 'brick') return list.push({ lies: i, at: [2, HOLE - 3, FRONT + 1], way: () => [2, HOLE - 3, FRONT + 1] });
-      const gap = q[0] === 'screw' ? gapOf(n++) : 0, way = q[0] === 'hole' ? f => { const p = front(f / 100); return [-7, p[1], p[2]]; } : q[0] === 'screw' ? f => { const p = lies(f / 100); return [(across(gap, p[1]) + across(gap + 1, p[1])) / 2, p[1], p[2] + 1]; } : f => lies(f / 100);
+      const gap = gapOf(nth), way = q[0] === 'hole' ? f => { const p = front(f / 100); return [-7, p[1], p[2]]; } : q[0] === 'screw' ? f => { const p = lies(f / 100); return [(across(gap, p[1]) + across(gap + 1, p[1])) / 2, p[1], p[2] + 1]; } : f => lies(f / 100);
       list.push({ lies: i, at: way(q[2]), way });
     });
     return list;

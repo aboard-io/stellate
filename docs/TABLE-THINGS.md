@@ -120,13 +120,22 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | `w.pos16`, `w.inc16`, `w.running` | the song's place in sixteenths, how far it goes in a sample, and whether it runs. What keeps to bars reads this |
 | `w.key`, `w.scale` | the song's key and scale |
 | `w.wind(p, w.self)` | the wind at a place, without your own body in the way. What stands between shelters |
-| `w.heard(p)` | In `play`, the first `n` samples of a mono block at point `p` in table centimetres. Only other untied sources sound here. As at the room microphones, distance softens and delays them. Allow at least one step for sound to arrive. |
+| `w.heard(p, gives)` | In `play`, the first `n` samples of what sounds at `p`, a place on the table: see [How a thing listens](#how-a-thing-listens) |
+| `w.me().place(p)` | a place on the thing, on the table |
 | `w.knock(how)` | you have struck the wood. The rest feel it, later and less |
 | `w.pour(x, y, grams)` | water comes down there. What stands there is `wetted`; `false` if nothing does |
 | `w.letGo(body)`, `w.takeBack(body)` | a loose thing goes to the table for good, or comes back. Sixteen at most, for everybody |
 | `w.blow(b)`, `w.spot(note, near, at)` | you hit what stands there; where one hits it for a note |
 | `w.hit(note, how, when)` | this could be written down as a note. `when` is samples into the step |
 | `w.dice(n)`, `w.drift(what, t)` | chance: the same number for the same question in the same song. There is no other |
+
+### How a thing listens
+
+1. In `play`: `const auto air = w.heard(w.me().place({ X, Y, HIGH }), GIVES);` is what sounds there, 1 as loud as by a string. Four places at most. Ask in every `play` or, with the dial shut, in none: where nobody asks, nothing is spent.
+2. It has everything on the table, tied or not, but what a string brings you already and what your own string plays. The microphones go on hearing only what is untied, so nothing is mixed twice.
+3. `GIVES` is the most of it that you give back: 0.25 if you do not say. Hold to it (the loudest answer to the loudest tone, against that tone), and no ring of things can howl: the table sees to the rest.
+4. What sounds may point: `"sounds": { "at": [x, HIGH, z], "r": 10.8, "way": [0, -1, 0], "wide": 45 }` in `page.json`, `r` the opening in cm, `wide` how many degrees off `way` its highs are half as loud. Without it, all round from its middle.
+5. Its test: `(await answers('NAME', { HEARS: 100 }, { at: [-60, 0], note: 48 })).render(1)` is the thing alone, beside a loudspeaker. Put it in the ring in `tests/table/hearing.test.mjs`. `quiet()` waits for what still rings.
 
 ## A blow: what a machine is to an instrument
 
@@ -141,7 +150,7 @@ every machine there is and every machine there will be.
 | `grams`, `speed` | how hard: what is behind it, and its centimetres a second as it lands. `joules()` is the two together |
 | `sharp` | how sharp: 0 as round as a ball, 1 a blade |
 | `wide`, `lies` | how many centimetres of it touch, and at what angle on the table a blade lies (`way` straight down) |
-| `with` | with what: `FELT RUBBER WOOD BRASS STEEL`, or a `WRENCH`, which does not hit: it turns whatever pin is there by `twist` quarter turns |
+| `with` | with what: `FELT RUBBER WOOD BRASS STEEL`, or a `WRENCH`, which does not hit: it turns whatever pin is there by `twist` quarter turns. With `press` it turns nothing yet: a finger puts that key down for so many seconds, without a sound |
 | `from`, `n`, `when` | whose it is, the stroke's own number for `World::some`, and how many samples into the step |
 | `high`, `reach` | from how high it comes down (what hangs over that is not met, so an arm goes in under an open lid), and how far one along the table goes on |
 | `met` | what it met: `World::blow` fills it in before the thing gets it. `met.at` is the place on the surface at its true height, `met.normal` which way that looks, `met.solid` which of the thing's solids, `met.part`, `.which` and `.along` which string, key or leg, for a thing that says so itself |
