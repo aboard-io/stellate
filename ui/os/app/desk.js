@@ -9,7 +9,6 @@ const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.flo
 const clone = o => JSON.parse(JSON.stringify(o));
 const GROUP_COL = ['t2', 't7'];
 A.GROUP_COL = GROUP_COL;
-U.mix = U.mix || /** @type {UiState['mix']} */ ({});
 // ======================================================================= the model
 const groups = (/** @type {Song | null | undefined} */ s) => (s && s.groups) || [];
 A.groups = () => groups(M.song);
@@ -130,7 +129,7 @@ const nextDoor = (x, map) => {
   const to = x.type === 'POST OFFICE' && x.p ? (x.p[6] || 0) - 1 : -1, k = to < 0 ? to : map(to);
   return k === to ? x : { ...x, p: x.p.map((/** @type {number} */ v, /** @type {number} */ i) => (i === 6 ? k + 1 : v)) };
 };
-A.remapKeys = window.S88Edits.keyRemap = (s, map) => A.remapInserts(s, y => {
+A.remapKeys = (s, map) => A.remapInserts(s, y => {
   const x = nextDoor(y, map);
   if (!(x.key >= 0)) return x;
   const k = map(x.key);

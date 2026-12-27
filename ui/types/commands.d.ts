@@ -107,6 +107,7 @@ interface S88CApi {
   /** where in the song a command that sets one place writes: 'tracks.$t.level' (several where its arguments choose; none for the others) */
   placeOf(id: string): string[];
   /** the commands that put a value at a place, best first: [id, args, what must be in front] */
+  /** where a command that holds a value puts it in the song now, or null */ markedPath(id: string): Path | null;
   settersOf(path: Path, value: any): [string, CommandArgs, FrontPlace][];
   range(id: string, args?: CommandArgs): CommandRange;
   getValue(id: string, args?: CommandArgs): any;

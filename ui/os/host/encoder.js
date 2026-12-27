@@ -253,8 +253,8 @@ function trimmed(file, lead, ms, moovFilePos) {
   return joinParts([file.subarray(0, moov.pos), newMoov, file.subarray(moov.end)]);
 }
 W.S88Host._trimMp4 = trimmed;
-window.S88Host.use({
-  encoder: async (/** @type {{ w: number, h: number, fps: number, rate: number, scale?: number, format?: string, asBlob?: boolean }} */ o) => {
+/** @type {any} */ (window).S88Encoder = {
+  open: async (/** @type {{ w: number, h: number, fps: number, rate: number, scale?: number, format?: string, asBlob?: boolean }} */ o) => {
     if (typeof W.VideoEncoder !== 'function' || typeof W.AudioEncoder !== 'function' || typeof W.VideoFrame !== 'function' || typeof W.AudioData !== 'function')
       return { why: 'This browser has no WebCodecs. A recent Chrome, Edge or Firefox renders films' };
     const reqFmt = o.format === 'mp4' || o.format === 'webm' ? o.format : 'auto';
@@ -455,5 +455,5 @@ window.S88Host.use({
       },
     };
   },
-});
+};
 })();

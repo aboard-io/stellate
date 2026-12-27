@@ -33,6 +33,8 @@ const script = (/** @type {string} */ src) => new Promise(resolve => {
   } catch (e) { resolve(false); }
 });
 window.S88Host.use({
+  /** films, by the browser's own codecs (os/host/encoder.js) */
+  encoder: (/** @type {any} */ o) => /** @type {any} */ (window).S88Encoder.open(o),
   hidden: () => !!document.hidden,
   script: (/** @type {string} */ src) => { let p = scripts.get(src); if (!p) scripts.set(src, p = script(src)); return p; },
   mic: async (/** @type {boolean} */ on) => {

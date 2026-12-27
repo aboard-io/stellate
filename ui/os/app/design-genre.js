@@ -916,14 +916,11 @@ const sketchSong = i => {
 A.designGenreHearing = () => HEARD ? { i: HEARD.i } : null;
 // (STOP, Escape and the transport's all-off end it; anything auditioning counts it; each frame, the end of the
 // sketch or another page ends it)
-{ const stop0 = A.auditionStop, ing0 = A.auditioning, watch0 = A.auditionWatch;
-  if (stop0) A.auditionStop = (/** @type {boolean} */ hush) => { const was = hearEnd(); return stop0(hush) || was; };
-  if (ing0) A.auditioning = () => !!HEARD || ing0();
-  A.auditionWatch = () => { if (watch0) watch0(); const h = HEARD; if (!h) return;
+A.auditions.push({ stop: hearEnd, on: () => !!HEARD, watch() { const h = HEARD; if (!h) return;
     if (!Doc.history.includes(h.entry)) { HEARD = null; const k = Doc.future.indexOf(h.entry); if (k >= 0) Doc.future.splice(k, 1); return; }
     // (the end of the sketch: stopped for a few frames running, since the engine may say STOPPED once as it starts)
     const playing = A.chart().state !== 'STOPPED'; if (playing) { h.ran = true; h.still = 0; } else if (h.ran) h.still = (h.still | 0) + 1;
-    if (whereHear() !== h.where || (h.still | 0) > 8) hearEnd(); }; }
+    if (whereHear() !== h.where || (h.still | 0) > 8) hearEnd(); } });
 
 // ======================================================================= NEW GENRE FROM THIS SONG
 // The open song read as a sketch: its arrangement's sections (a built song's units, VERSE 1/1 VERSE 1/2, one section

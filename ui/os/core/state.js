@@ -49,6 +49,11 @@ const SHAPE = {
   chip: { mac: 0, wave: 0 }, // CHIP (section 63): the macro in focus, the wave RAM's wave
   opFrom: /** @type {Record<string, string>} */ ({}), // SOUND (57.9): the operator sound each operator was last loaded from, by sound and operator: its radar's dotted outline
   tableFace: [0, 0, 0, 0], // SOUND: a TABLE operator's card shows its TONE (0) or its MORPH (1): X, Y, Z and MORPH's envelope (14.8)
+  // the picture's: the channel whose card shows, the view (os/app/video.js; photos: os/app/art.js, 43.37); the paint program's (os/app/paint.js);
+  // the animation's scene (0..3), its shape picked, the timeline's cursor in sixteenths (os/app/motion.js)
+  vid: { sel: 0, view: 11, cue: 0, clip: 0, lib: 0, libN: 0, photoCat: 0, photo: 0 },
+  paint: { slot: 0, frame: 0, tool: 'DRAW', fg: 1, bg: 0, brush: 1, mode: 0, opt: {} },
+  motion: { scene: 0, sel: 0, at: 0 },
   transport: null, // the transport's statechart state (ui/os/core/transport.js), set at start
   // HELP (the manual): the chapter shown, the command looked up (its row lit), the page it was opened from
 };

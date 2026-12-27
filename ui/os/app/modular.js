@@ -269,20 +269,22 @@ window.S88Doc.listeners.push((why, ops, recorded) => {
     keeps.set(recorded[0], keeps.get(ops[0]));
   }
 });
+// the rules of the song about racks (os/app/wakes.js asks them where there is one)
+/** @type {any} */ (A).rackRules = [
 // (a whole instrument in a song from before those had jacks has its plate as soon as it is read: S88Wholes.adopt)
-window.S88Doc.rules.push((was, song) => {
+(/** @type {any} */ was, /** @type {any} */ song) => {
   if (was?.micro === song.micro) return null;
   const old = (song.micro || []).flatMap((e, i) => { if (!e || !e.graph || e === was?.micro?.[i] || !Array.isArray(e.graph.nodes)) return []; const g = WH().adopt(e.graph); return g === e.graph ? [] : [O.set(['micro', i, 'graph'], g)]; });
   return old.length ? old : null;
-});
+},
 // A machine that is in no rack any more takes its beats with it, and one there is no room for is refused, whatever put it there.
-window.S88Doc.rules.push((was, song) => {
+(/** @type {any} */ was, /** @type {any} */ song) => {
   if (was && was.tracks === song.tracks && was.micro === song.micro || !song.tracks || !RK()) return null;
   const stale = song.tracks.flatMap((tr, t) => { if (!(/** @type {any} */ (tr)).units || was && was.tracks[t] === tr && was.micro === song.micro) return []; const k = WT().kept(song, t); return WT().prune(song, t, k ? k.g : { nodes: [] }, !k); });
   if (stale.length) return stale; const why = was ? WT().full(song) : ''; return why && !WT().full(was) ? { no: why } : null;
-});
+},
 // Whole graph edits and song imports also pass through the same face checks.
-window.S88Doc.rules.push((was, song) => {
+(/** @type {any} */ was, /** @type {any} */ song) => {
   if (was?.micro === song.micro) return null;
   const repairs = [];
   for (const [i, entry] of (song.micro || []).entries()) {
@@ -293,7 +295,8 @@ window.S88Doc.rules.push((was, song) => {
     repairs.push(O.set(['micro', i, 'graph', 'instrument'], undefined));
   }
   return repairs.length ? repairs : null;
-});
+},
+];
 C.defs('modular', [
   { id: 'rack.instrument', ...RACK, noIcon: 'a form',
     args: { name: 'str', family: 'str', slots: 'list?', module: 'str?', replace: 'bool?' },

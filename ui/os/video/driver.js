@@ -137,7 +137,8 @@ const on = () => { took(); return mod; };
 // the chip, where on() said it is in
 const chip = () => /** @type {VseChip} */ (mod);
 // PAINT's TEXT (43.18): the letters are the chip's own type, set where the chip is running
-{ const PT = window.S88App.paint; if (PT && PT.text) { PT.typeset = (f, size, str) => on() ? X.type(f, size, str) : null; PT.canType = () => !!on() && !!X.backend() && !!(/** @type {VseChip} */ (X.backend())).type; } }
+vid.typeset = (/** @type {number} */ f, /** @type {number} */ size, /** @type {string} */ str) => on() ? X.type(f, size, str) : null;
+vid.canType = () => !!on() && !!X.backend() && !!(/** @type {VseChip} */ (X.backend())).type;
 
 let textNow = Array(8).fill(''), titleNow = '', cartNow = -1, /** @type {Song | null} */ cartWarned = null;
 let diskNow = -1, /** @type {Song | null} */ diskWarned = null;

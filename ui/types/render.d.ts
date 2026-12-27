@@ -5,8 +5,14 @@ interface S88FilmEncoder {
 }
 interface S88HostApi { encoder(o: { w: number; h: number; fps: number; rate: number; scale?: number; format?: 'auto' | 'mp4' | 'webm'; asBlob?: boolean }): Promise<S88FilmEncoder | { why: string }>; }
 interface S88AppApi { render: any; }
-interface Window { S88Mkv: any; }
+interface Window { S88Mkv: any; S88Later?: S88LaterApi; }
+/** the scripts that wait until they are used (ui/later.js) */
+interface S88LaterApi {
+  ran(file: string): boolean; waits(file: string): boolean; need(file: string, by?: string): void;
+  knows(kind: string, id: string): boolean; bring(kind: string, id: string): void; brings(kind: string): void;
+  commands(o: { put(spec: any): void; get(id: string): any }): any;
+}
 interface S88OfflineEngine { rate: number; call(cmd: string, ...args: unknown[]): any; process(n: number): Float32Array[]; status(): any; free(): void; }
 interface S88WebApi { exportRoms?(): Promise<{ wasm: any; lib: any; tables: any; cards: any[] }>; offline?(rate: number): Promise<S88OfflineEngine>; }
-interface VidApi { restart(): void; notesOf(t: number, p: number): Note[] | null; snapshot?(): boolean; }
+interface VidApi { typeset(font: number, size: number, words: string): { w: number; h: number; mask: Uint8Array; width: number } | null; canType(): boolean; restart(): void; notesOf(t: number, p: number): Note[] | null; snapshot?(): boolean; }
 interface S88Model { offline?(rate: number): Promise<S88OfflineEngine>; }

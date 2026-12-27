@@ -22,7 +22,9 @@ const at = (/** @type {any} */ s, /** @type {(string | number)[]} */ path) => pa
 const put = (/** @type {any} */ s, /** @type {(string | number)[]} */ path, /** @type {any} */ v) => { at(s, path.slice(0, -1))[path[path.length - 1]] = v; };
 /** @type {Map<string, any>} */
 const labs = new Map();
-const lab = (/** @type {string} */ id) => { const l = labs.get(id); if (!l) throw new Error('no lab ' + id); return l; };
+// (a lab whose file waits is known by its name, and its file run when it is asked for: ui/later.js)
+const find = (/** @type {string} */ id) => { if (!labs.has(id)) root.S88Later?.bring('labs', id); return labs.get(id); };
+const lab = (/** @type {string} */ id) => { const l = find(id); if (!l) throw new Error('no lab ' + id); return l; };
 
 // ---------------------------------------------------------------- a setting
 /** a value as the setting keeps it: a number in its range, a typed text read ("3 s"), a choice's name found; undefined when it is none */
@@ -107,6 +109,6 @@ const page = (/** @type {string} */ id, /** @type {any} */ o) => {
 /** what only a screen can do for a lab, by name: a page gives it (screen(name, fn)), a command asks for it (screen(name)) and says why not where there is none */
 const screens = new Map(), screen = (/** @type {string} */ name, /** @type {any} */ fn) => { if (fn !== undefined) screens.set(name, fn); return screens.get(name) || null; };
 const define = (/** @type {any} */ l) => { labs.set(l.id, Object.assign({ keys: () => [], setting: () => null, acts: {} }, l)); return l; };
-root.S88LabStore = { define, get: (/** @type {string} */ id) => labs.get(id), all: () => [...labs.keys()], state, raw, base, change, ops, opsTo, follow, acts, run, page, screen, kept, nameOf, at, same, clone };
+root.S88LabStore = { define, get: find, all: () => { root.S88Later?.brings('labs'); return [...labs.keys()]; }, state, raw, base, change, ops, opsTo, follow, acts, run, page, screen, kept, nameOf, at, same, clone };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88LabStore;
 })(typeof window !== 'undefined' ? window : globalThis);

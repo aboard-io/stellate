@@ -340,6 +340,7 @@ module.exports = (H, assert) => {
       points: [{ bar: 0, val: 1 }, { bar: 1, val: 1 }] });
     window.S88Plain ||= {};
     require('../../ui/song-automation.js');
+    require('../../ui/chord-flow.js');
     require('../../ui/daw-rows.js');
     const rows = window.S88DawRows({});
     rows.run(0);

@@ -77,18 +77,20 @@
   addEventListener('pagehide', up.S88L10n.onChange(setLanguage), { once: true });
   up.S88L10n.el(document.querySelector('.wait'), 'room-opening');
   up.S88L10n.el(document.querySelector('title'), 'app-title');
-  for (const k of Object.getOwnPropertyNames(up)) if (/^(S88|__JUCE__)/.test(k) && !(k in window) && !/^S88(Surface|Finder|Daw|Kit|Icons|Plain|Controls|StudioLabs|SysModules|Shelf|GenrePicks)/.test(k)) window[k] = up[k];
+  for (const k of Object.getOwnPropertyNames(up)) if (/^(S88|__JUCE__)/.test(k) && !(k in window) && !/^S88(Surface|Finder|Daw|Kit|Icons|Plain|Controls|StudioLabs|SysModules|Shelf|GenrePicks)/.test(k)) { // (what waits until it is used waits here too: ui/later.js)
+    if (Object.getOwnPropertyDescriptor(up, k).get?.later) Object.defineProperty(window, k, { configurable: true, enumerable: true, get: () => up[k], set: value => Object.defineProperty(window, k, { value, writable: true, enumerable: true, configurable: true }) }); else window[k] = up[k]; }
   // (what a room hangs on the page's own objects is taken off again when it closes: the page has its handlers back, and the room is let go)
   const mine = v => v instanceof Object, seen = new Map(), look = (o, deep) => { if (!o || typeof o !== 'object' && typeof o !== 'function' || seen.has(o) || o === up || o.nodeType) return; const ks = Object.getOwnPropertyNames(o); if (ks.length > 800) return; const was = new Map(); seen.set(o, was);
-    for (const k of ks) { const d = Object.getOwnPropertyDescriptor(o, k); if (d && 'value' in d) { was.set(k, d.value); if (deep && k !== 'song') look(d.value, deep - 1); } } };
-  for (const k of Object.getOwnPropertyNames(up)) if (/^(S88|ensure|renderVse)/.test(k)) look(up[k], 2);
+    for (const k of ks) { const d = Object.getOwnPropertyDescriptor(o, k); if (d && 'value' in d) { was.set(k, d.value); if (deep && k !== 'song') look(d.value, deep - 1); } else if (d?.get?.later) was.set(k, d.get); } };
+  for (const k of Object.getOwnPropertyNames(up)) if (/^(S88|ensure|renderVse)/.test(k) && !Object.getOwnPropertyDescriptor(up, k).get?.later) look(up[k], 2);
+  const told = (file, names) => { for (const n of names) if (!n.includes('.')) look(up[n], 2); }; up.S88Later?.told.push(told); window.addEventListener('pagehide', () => { const l = up.S88Later?.told; if (l) l.splice(l.indexOf(told), 1); });
   // (what a lab's page draws for its commands goes with it: after that they say why not, where they would wait for a page that is gone)
   const store = up.S88LabStore, drawn = []; if (store) window.S88LabStore = { ...store, screen: (name, fn) => { if (fn !== undefined) drawn.push([name, fn]); return store.screen(name, fn); } };
   window.addEventListener('pagehide', () => { for (const [name, fn] of drawn) if (store.screen(name) === fn) store.screen(name, null); });
   const tops = new Set(Object.getOwnPropertyNames(up));
   window.addEventListener('pagehide', () => { for (const k of Object.getOwnPropertyNames(up)) if (!tops.has(k)) { const d = Object.getOwnPropertyDescriptor(up, k); if (d && d.configurable && mine(d.value)) delete up[k]; }
     for (const [o, was] of seen) { try { if (Array.isArray(o)) { for (let i = o.length; i--;) if (mine(o[i])) o.splice(i, 1); continue; } if (o instanceof up.Set || o instanceof up.Map) for (const x of [...o.keys()]) if (mine(x) || o instanceof up.Map && mine(o.get(x))) o.delete(x);
-      for (const k of Object.getOwnPropertyNames(o)) { const d = Object.getOwnPropertyDescriptor(o, k); if (!d || !d.writable || !mine(d.value)) continue; if (was.has(k)) o[k] = was.get(k); else delete o[k]; } } catch (e) { /* (a frozen one) */ } } });
+      for (const k of Object.getOwnPropertyNames(o)) { const d = Object.getOwnPropertyDescriptor(o, k); if (!d || !d.writable || !mine(d.value)) continue; if (was.has(k)) { const w = was.get(k); o[k] = w?.later ? w() : w; } else delete o[k]; } } catch (e) { /* (a frozen one) */ } } });
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
   // (what studios, labs, racks, courses and genres are drawn with. A new one's files go here)
   const DRAWN = [

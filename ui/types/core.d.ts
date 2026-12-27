@@ -364,7 +364,7 @@ interface UiState {
   channel?: Record<string, any>;
   vid?: { sel: number; view: number; cue: number; clip: number; lib: number;
     /** the photos' drawer and photo (43.37) */
-    photoCat: number; photo: number };
+    libN?: number; photoCat: number; photo: number };
   /** PAINT (43.18, ui/os/app/paint.js) */
   paint?: PaintUi;
   /** HELP: the chapter, the command looked up, the page it came from */

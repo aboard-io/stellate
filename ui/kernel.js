@@ -72,6 +72,10 @@ function lesson() {
     }
     delete root.__JUCE__;
     document.body.dataset.studio = '1';
+    // (its own commands wait until they are used, as the page's do: their text is the page's)
+    await load('later.js');
+    const files = root.S88Later.list({ packages });
+    root.S88Later.open({ files });
     await load('model.js');
     signal.throwIfAborted();
     if (web?.engine) {
@@ -101,9 +105,7 @@ function lesson() {
       await load('web-backend.js');
     }
     await load('bridge.js');
-    const files = packages.filter(p => !p.bootstrap && !p.lazy).flatMap(p =>
-      p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f));
-    await Promise.all(files.map(load));
+    await Promise.all(files.filter(f => !root.S88Later.waits(f)).map(load));
     signal.throwIfAborted();
     // A demo song would request a drum bank before the lesson was known.
     root.S88.song = root.S88Schema.migrate(root.S88.initSong(1));

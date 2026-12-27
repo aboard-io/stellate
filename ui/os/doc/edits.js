@@ -75,7 +75,7 @@ E.addTrack = (s, o = {}) => {
 E.keyRemap = null; // (the kernel calls up to no page: a page puts its logic in here)
 /** @param {Song} s @param {(t: number) => number} map @returns {Op[]} */
 const remapKeys = (s, map) => {
-  const ops = E.keyRemap ? E.keyRemap(s, map) : [];
+  const ops = E.keyRemap ? E.keyRemap(s, map) : window.S88App?.remapKeys ? window.S88App.remapKeys(s, map) : [];
   const song = /** @type {any} */ (s);
   const lanes = /** @type {any[]} */ (song.automation || []);
   const next = lanes.flatMap(l => {

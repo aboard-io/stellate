@@ -146,6 +146,7 @@
     "midi-file.js",
     "score-marks.js",
     "score-follow.js",
+    "rules.js",
     "musicxml.js"
    ]
   },
@@ -413,6 +414,7 @@
     "clips.js",
     "sung.js",
     "freeform-commands.js",
+    "spl-catalog.js",
     "design.js",
     "files.js",
     "shelves.js",
@@ -421,7 +423,6 @@
     "band.js",
     "words.js",
     "singers.js",
-    "spl-catalog.js",
     "video.js",
     "karaoke.js",
     "vid.js",
@@ -447,6 +448,7 @@
     "mpe.js",
     "capture.js",
     "freeze.js",
+    "wakes.js",
     "reference-math.js",
     "reference.js",
     "model-from.js",

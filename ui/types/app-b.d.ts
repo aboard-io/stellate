@@ -305,6 +305,7 @@ interface S88AppApi {
   /** the design tools, in the order the page shows them; ready is false for those still to come */
   DESIGN_TOOLS: { name: string; icon: string; ready: boolean; about: string }[];
   /** the factory patches NEW starts from */
+  splPatches: S88AppApi['DESIGN_FACTORY'];
   DESIGN_FACTORY: { name:string; about:string; knobs:string[]; nodes:unknown[][]; wires:unknown[][]; defaults?:number[] }[];
   studioPatches: Record<string,S88AppApi['STUDIOS'][number]['tools'][number]>;
   STUDIOS: { id:string; name: string; short: string; about: string; tools: { name: string; tip: string; about: string; knobs: string[]; defaults: number[]; nodes: [string, string, number, number, Record<string, number>][]; wires: [string, string | number, string, string | number][] }[]; keys: { name: string; tip: string; about: string; ops: (group: string) => [string, CommandArgs][] }[]; pieces: { name: string; file: string; about: string }[] }[]; studioGraph(f: S88AppApi['STUDIOS'][number]['tools'][number]): MicroGraph; // (THE STUDIOS, os/app/studios.js)

@@ -464,7 +464,7 @@ const text = [
   'window.S88App.splLibraries = {\n' + Object.entries(libraries).map(([name,lib]) =>
     '  '+JSON.stringify(name)+': '+JSON.stringify(lib)).join(',\n') + '\n};',
   'window.S88App.splMetadata = ' + JSON.stringify(metadata,null,2) + ';',
-  'window.S88App.DESIGN_FACTORY?.push(...' + rows(patches) + ');',
+  'window.S88App.splPatches = ' + rows(patches) + ';',
   'window.S88App.studioPatches = ' + JSON.stringify(studioPatches) + ';',
   'window.S88App.editorStudios = ' + JSON.stringify(editorStudios) + ';',
   'window.S88App.splStudios = ' + JSON.stringify(studios) + ';',

@@ -55,6 +55,8 @@ addEventListener('s88soundfailed', e => soundFailed(e.detail));
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; if (/\.mjs$/.test(src)) s.type = 'module'; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
   // (the words first. The page works without them, so a second failure only goes to the console)
   const words = ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js'].map(f => load('lib/l10n/' + f));
+  const later = ['later-index.js', 'later.js'].map(load);
+  await Promise.all(later); window.S88Later.open();
   const prelude = ['music-labels.js', 'model.js', 'keymaps.js', ...(window.__JUCE__ ? [] : ['midi-io.js', 'sound-buffer.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js']), 'bridge.js'].map(load); // (an app or a plug-in has an engine of its own)
   await Promise.all(words).catch(error => {
     let again = true;
@@ -66,10 +68,12 @@ addEventListener('s88soundfailed', e => soundFailed(e.detail));
   if (!soundError) window.S88L10n.el(document.querySelector('.loading'), 'app-loading');
   window.S88L10n.el(document.querySelector('title'), 'app-title');
   await Promise.all(prelude);
-  const man = await (await fetch('os/packages.json')).json();
-  await Promise.all(man.packages.filter(p => !p.bootstrap && !p.lazy).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f)).concat('sound-kinds.js', 'theory-phrases.js', 'kit/icons.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/hint.js', 'kit/hold.js', 'mod-table.js', 'mod-live.js', 'kit/pinch.js', 'kit/cube.js', 'kit/controls.js', 'kit/shape-box.js', 'kit/filter-box.js', 'kit/envelope-box.js', 'kit/fx-measure.js', 'kit/fx-pictures.js', 'kit/fx-shapes.js', 'kit/fx-face.js', 'kit/synth-icons.js', 'kit/drum-icons.js', 'export-core.js', 'song-automation.js', 'export-page.js', 'genre-qualities.js', 'daw-moves.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'new-school.js', 'video-engine.js', 'chord-flow.js', 'daw-rows.js', 'daw-grid.js', 'daw-settings.js', 'daw-parts.js', 'daw-words.js', 'lock-pick.js', 'daw-note-hands.js', 'daw-note-menu.js', 'daw-note-record.js', 'daw-notes.js', 'daw-sung.js', 'takes.js', 'kept-song.js', 'daw-performance.js', 'daw-hands.js', 'daw-tracks.js', 'daw-effects.js', 'daw.js', 'audition.js', 'browse.js', 'finder.js', 'rooms.js', 'daw-clips.js', 'daw-freeform.js', 'daw-mixing.js', 'daw-mixer.js', 'daw-devices.js', 'daw-plugins.js', 'daw-note-place.js', 'daw-writing.js', 'daw-moving.js', 'daw-lyrics.js', 'daw-voice.js', 'daw-playing.js', 'daw-files.js', 'daw-video.js', 'atlas-start.mjs', 'library-families.js', 'chapter.js', 'daw-marks.js', 'surface-pictures.js', 'surface-plan.js', 'surface-atlas.js', 'surface-near.js', 'surface-map.js', 'surface-places.js', 'kit/zoom.js', 'surface-bars.js', 'surface-where.js', 'feedback-notes.js', 'feedback-names.js', 'feedback-keep.js', 'feedback.js', 'surface-feedback.js', 'mod-drag.js', 'mod-bar.js', 'daw-dock.js', 'daw-bar.js', 'surface.js', 'midi-knobs.js', 'right-click.js', 'home.js').map(load));
+  // the song's commands, then the page's own scripts, in their order: ui/os/packages.json, ui/page.json. A file that waits
+  // (ui/later.js) is not among them: it is run when something in it is used
+  const [man, page] = await Promise.all(['os/packages.json', 'page.json'].map(async f => (await fetch(f)).json()));
+  await Promise.all(window.S88Later.list(man, page.files).filter(f => !window.S88Later.waits(f)).map(load));
   await window.S88App.ready();
-  await window.S88Surface.open(); window.S88Offline(); sessionStorage.removeItem('s88again');
+  await window.S88Surface.open(); window.S88Later.soon(); window.S88Offline(); sessionStorage.removeItem('s88again');
 })().catch(e => {
   if (soundError) return;
   // (a file that did not come: the page is asked for once more, quietly, so everything runs in its order; then it says so)

@@ -16,9 +16,7 @@ const MA = A.motion = /** @type {MotionApp} */ ({});
 MA.core = MO; MA.solid = SO; MA.lib = LIB;
 // ======================================================================= the screen's state (not the song's)
 // scene: the scene shown (0..3); sel: its shape picked; at: the timeline's cursor, in sixteenths
-const SHAPE = { scene: 0, sel: 0, at: 0 };
-St.SHAPE.motion = SHAPE;
-if (!U.motion) U.motion = Object.assign({}, SHAPE);
+const SHAPE = /** @type {{ scene: number, sel: number, at: number }} */ (/** @type {any} */ (St.SHAPE).motion); // (os/core/state.js)
 // Each draft owns a cursor. Only the synchronous command call sees it.
 // No editor state is installed across an await, even for imported SPL.
 let cursor = /** @type {typeof SHAPE | null} */ (null);
