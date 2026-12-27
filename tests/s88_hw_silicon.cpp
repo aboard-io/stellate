@@ -9,11 +9,13 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <thread>
 #include <vector>
 
 #if defined(__APPLE__) && !defined(__EMSCRIPTEN__) && __has_include(<os/workgroup.h>)
@@ -145,6 +147,8 @@ void testAudioGraphAlignmentAndWorkgroups() {
     check(anyRtConfigured, "Apple worker threads applied QOS_CLASS_USER_INTERACTIVE");
 #endif
 
+    // (work this small may all be done here before a worker is up: they are waited for)
+    for (int i = 0; i < 2000 && sync.joins.load() < 1; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(1));
     check(sync.joins.load() >= 1, "workgroup sync hook joined on workers");
 
     // Change notification triggers leave + rejoin.
