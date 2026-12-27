@@ -190,7 +190,7 @@ for (const phone of [false, true]) {
     // (a press: its settings)
     await chip.click();
     await p.waitForTimeout(400);
-    assert.ok(await p.locator('.draw .rg-strip.mine', { hasText: 'LFO 3' }).count(), 'LFO 3 is open');
+    assert.ok(await p.locator('.mvchip:is(.chosen, [aria-selected=true])', { hasText: '3' }).count(), 'LFO 3 is open');
   }
   assert.deepEqual(errors, []);
   await p.close();

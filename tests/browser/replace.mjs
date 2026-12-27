@@ -26,8 +26,8 @@ for (const phone of [false, true]) {
   assert.equal(await routes(), had + 1);
 
   if (!phone) {
-    const handle = p.locator('.lfos .mine .rg-shape [role=slider]').first();
-    const depth = p.locator('.lfos > [data-k$=".depth"]').first();
+    const handle = p.locator('.lfocard [data-k="lfoh.depth"]');
+    const depth = p.locator('.lfocard .rg[data-k$=".depth"]');
     const amount = async () => Number(await depth.getAttribute('aria-valuenow'));
     const v = await amount();
     await handle.press(v ? 'ArrowDown' : 'ArrowUp');

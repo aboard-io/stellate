@@ -7,9 +7,9 @@ const { M, C } = await begin(), { S88App: A, S88Doc: D, S88L10n: L, S88Schema } 
 const t = 2, noop = () => {};
 let cards, calls = 0;
 const g = glass(['ui/kit/plain.js', 'ui/kit/hold.js', 'ui/mod-table.js', 'ui/mod-live.js',
-  'ui/mod-drag.js', 'ui/mod-bar.js', 'ui/daw-moving.js', 'ui/daw-moves.js', 'ui/daw-grid.js'], {
+  'ui/mod-drag.js', 'ui/mod-bar.js', 'ui/kit/lfo-shape.js', 'ui/daw-lfo.js', 'ui/daw-moving.js', 'ui/daw-moves.js', 'ui/daw-grid.js'], {
   S88: M, S88App: A, S88Doc: D, S88L10n: L, S88C: C, S88Schema, S88Ops: window.S88Ops,
-  S88Units: { number: String }, S88Daw: { plug: (_, f) => { cards = f; } }, S88EnvelopeBox: { places: () => [] },
+  S88Units: { number: String, percent: String, degrees: String, ms: String, seconds: String }, S88D: window.S88D, S88Daw: { plug: (_, f) => { cards = f; } }, S88EnvelopeBox: { places: () => [] },
   innerWidth: 1024, innerHeight: 768, devicePixelRatio: 1, setInterval: noop,
   matchMedia: () => ({ matches: false, addEventListener: noop }),
   getComputedStyle: () => ({ paddingLeft: '0', paddingRight: '0', paddingTop: '0', paddingBottom: '0', getPropertyValue: () => '7.5px' }),
@@ -54,16 +54,18 @@ const grid = win.S88DawGrid(helpers), body = Object.assign(h('div'), { clientWid
 root.append(body);
 const mods = cards(helpers), waves = mods.find(m => m.id === 'lfos2'), routes = mods.find(m => m.id === 'routes2');
 grid.lay(body, [waves]);
-test('coarse grid sizes the LFO columns and rows together', () => {
-  const pile = body.querySelector('.lfos');
-  assert.equal(pile.style.getPropertyValue('grid-template-rows'), 'repeat(5, var(--unit))');
+test('the card is one LFO, large, and all of its settings stand beside it', () => {
+  assert.equal(body.querySelectorAll('.lf-pic').length, 1);
+  assert.equal(body.querySelector('.g-more'), null);
+  for (const k of ['phase', 'wait', 'delay', 'depth', 'skew', 'glide']) assert.ok(body.querySelector(`[data-k="tracks.2.patch.lfo.2.${k}"]`), k);
   assert.ok(parseFloat(body.style.gridTemplateColumns) >= 3 * 307.5);
 });
 test('via is active, while OFF and zero are idle and zero remains editable', () => {
   for (const [i, src] of win.S88Movers.LFOS.entries()) {
     assert.equal(chips.querySelector('[data-k="mover.' + src + '"]').classList.contains('idle'), i !== 2);
-    assert.equal(body.querySelector('[data-k=lfo' + i + ']').closest('.rg-strip').classList.contains('idle'), i !== 2);
   }
+  assert.equal(win.S88Moving.show(t, -1, 3), 'lfos2');
+  body.replaceChildren(); grid.lay(body, [cards(helpers).find(m => m.id === 'lfos2')]);
   assert.ok(body.querySelector('[data-k="tracks.2.patch.mod.1.amt"]'));
 });
 test('destinations and the selected source keep the spoken name', () => {
@@ -84,10 +86,8 @@ test('only the live LFO steps, and the last route going away stops the loop', ()
   M.lfoShapeAt = (...args) => { ++calls; return shape(...args); };
   try {
     live.start(helpers); g.wait(50);
-    assert.equal(live.marks.length, 1);
     calls = 0; g.wait(32); assert.equal(calls, 1);
     C.exec('mod.remove', { k: 2 }, { at: { track: t } }); bar.paint(); g.wait(100);
-    assert.equal(live.marks.length, 0);
     const frames = live.spent.n; g.wait(200); assert.equal(live.spent.n, frames);
   } finally { M.lfoShapeAt = shape; }
 });

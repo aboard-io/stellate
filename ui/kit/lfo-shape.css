@@ -1,0 +1,35 @@
+/* An LFO, large (ui/kit/lfo-shape.js), and its card (ui/daw-lfo.js). Measures are the grid's: docs/GRID.md. What moves is blue */
+.lf, .lf-stock { --c: #0b7fc4 } .lf { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--mod) * 2); min-height: 0; height: 100% }
+.lf.cubed { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) } .lf-cube { min-width: 0; min-height: 0; position: relative } .lf-cube > .pc-cube { position: absolute; inset: 0 }
+.lf-stock { display: grid; grid-template-columns: repeat(12, minmax(0, var(--unit))); grid-auto-rows: calc(var(--mod) * 5); gap: var(--mod); flex: 1; min-width: 0 }
+.pl .lf-stock > .pl-b { min-height: 0; height: 100%; padding: 0 calc(var(--mod) * 1); display: grid; place-items: center; border-radius: var(--mod); background: #fff; box-shadow: inset 0 0 0 1px #d3d9d9 }
+.pl .lf-stock > .pl-b:hover { box-shadow: inset 0 0 0 1px var(--c) } .pl .lf-stock > .pl-b[aria-checked=true] { background: #e3f1fa; box-shadow: inset 0 0 0 2px var(--c) }
+.lf-stock svg { width: 100%; height: calc(var(--mod) * 2.5); overflow: visible; fill: none; stroke: #59646a; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round } .lf-stock path { vector-effect: non-scaling-stroke } .lf-stock [aria-checked=true] svg { stroke: var(--c) }
+.lf-stock .cube svg { height: calc(var(--mod) * 3.5) }
+.lf-pic { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) calc(var(--mod) * 9); gap: calc(var(--mod) * 5); min-width: 0; min-height: 0; padding: calc(var(--mod) * 2) calc(var(--mod) * 2.5) calc(var(--mod) * 3) calc(var(--mod) * 1.5) }
+.lf-pic > .rg-shape { margin: 0; min-height: 0; background: linear-gradient(#e4e8e8, #e4e8e8) bottom / 100% 1px no-repeat, linear-gradient(#eef1f1, #eef1f1) top / 100% 1px no-repeat }
+.lf-pic path { vector-effect: non-scaling-stroke; fill: none } .lf-pic .a { fill: var(--c); opacity: .13 } .lf-way .l { stroke-width: 2.5 } .lf-note .l { stroke-width: 1.25 }
+.lf-pic .ghost { stroke: #1c1e21; stroke-width: 1.5; opacity: .75 } .lf-pic .whole { stroke: #8a979d; stroke-width: 1.25 } .lf-pic .zero { stroke: #cdd4d4; stroke-width: 1 } .lf-pic .turn { stroke: #b9c2c4; stroke-width: 1; stroke-dasharray: 3 4 }
+.lf-way.steps { cursor: crosshair }
+.lf-end { position: absolute; top: calc(100% + var(--mod) * .5); inset-inline-start: 0; padding-inline-start: calc(var(--mod) * 1.75); font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; color: var(--pl-ink); pointer-events: none }
+.lf-note > .lf-end { inset-inline: auto 0; padding: 0; font-weight: 500; color: var(--pl-soft) }
+/* what is taken hold of: a point, the ring that bends a line, and on the rails a mark of its own for each */
+.lf-pic .rg-shape i { width: calc(var(--mod) * 2); height: calc(var(--mod) * 2); margin: 0 0 calc(var(--mod) * -1) calc(var(--mod) * -1); background: #1d5bff; box-shadow: 0 0 0 2px #fff; z-index: 1 }
+.lf-pic .rg-shape i.bend { background: #fff; box-shadow: inset 0 0 0 2px #1d5bff, 0 0 0 1px #fff; width: calc(var(--mod) * 1.75); height: calc(var(--mod) * 1.75); margin: 0 0 calc(var(--mod) * -.875) calc(var(--mod) * -.875); cursor: ns-resize; z-index: 2 }
+.lf-pic .rg-shape i { touch-action: none } .lf-pic .rg-shape i.bend::before { inset: calc(var(--mod) * -.75) }
+.lf-pic .rg-shape i:is(.flag, .mid, .end, .top) { border-radius: 0; box-shadow: none; cursor: ew-resize; width: calc(var(--mod) * 2.5); height: calc(var(--mod) * 2.5); margin: 0 0 calc(var(--mod) * -2.5) calc(var(--mod) * -1.25) }
+.lf-pic i.flag { clip-path: polygon(50% 0, 100% 100%, 0 100%) } .lf-pic i.mid { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) }
+.lf-pic .rg-shape i.end { width: calc(var(--mod) * 1); margin-inline-start: calc(var(--mod) * -.5); border-radius: calc(var(--mod) * .5) }
+.lf-pic .rg-shape i.top { margin-bottom: 0; clip-path: polygon(0 0, 100% 0, 50% 100%) }
+.lf-pic .rg-shape i.deep { width: calc(var(--mod) * 2.5); height: calc(var(--mod) * 1); margin: 0 0 calc(var(--mod) * -.5) 0; border-radius: calc(var(--mod) * .5); box-shadow: 0 0 0 2px #fff; cursor: ns-resize }
+.lf-pic .rg-shape i:is(.wait, .delay) { cursor: ew-resize }
+.lf-pic .run { position: absolute; width: calc(var(--mod) * 1.5); height: calc(var(--mod) * 1.5); margin: 0 0 calc(var(--mod) * -.75) calc(var(--mod) * -.75); border-radius: 50%; background: #1c1e21; box-shadow: 0 0 0 2px #fff; pointer-events: none; text-decoration: none } .lf-pic .run[hidden] { display: none }
+.lf-pic > output { position: absolute; top: calc(var(--mod) * 2); inset-inline-start: 50%; transform: translateX(-50%); padding: calc(var(--mod) * .5) calc(var(--mod) * 1.5); border-radius: var(--round); background: #1c1e21; color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; pointer-events: none; z-index: 3 } .lf-pic > output:empty { display: none }
+.lf-tabs { display: flex; gap: var(--mod); --moves: #0b7fc4 } .pl .lf-tabs > .mvchip[aria-selected=true] { background: #e3f1fa; box-shadow: inset 0 0 0 2px var(--moves) }
+.lf-tabs svg { stroke-width: 2 } .lf-tabs path { vector-effect: non-scaling-stroke }
+.phone .lf, .phone .lf.cubed { height: auto; grid-template-columns: minmax(0, 1fr) } .phone .lf-stock { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: var(--tap) } .phone .lf-stock svg { height: calc(var(--mod) * 3.5) }
+.phone .lf-pic { grid-template-rows: calc(var(--mod) * 24) calc(var(--mod) * 9) } .phone .lf-cube { height: calc(var(--mod) * 32) }
+/* (the chip over the drawer whose LFO stands in the card) */
+.pl:has(.lfocard) .dockhead .mvchip.chosen { background: #e3f1fa; box-shadow: inset 0 0 0 2px var(--moves) }
+.phone .lf-tabs { flex: 1 } .phone .lf-tabs > .mvchip { flex: 1; min-height: var(--tap); height: var(--tap) }
+@media (pointer: coarse) { .lf-pic .rg-shape i::before { inset: calc(var(--mod) * -2.25) } .lf-pic .rg-shape i:is(.flag, .mid, .end, .top, .deep) { transform: scale(1.25) } }
