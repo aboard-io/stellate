@@ -108,7 +108,7 @@ S88TableLook('guitar', {
     }
     // (they lie on the back, inside, and are seen through the hole)
     for (let i = 0; i < Math.min(7, bricks); ++i) P.in({ x: (i % 2 ? 0.7 : -0.7) * 0.6, y: HOLE - 3 + (i % 3) * 2.35, z: FRONT - 2.3 + 0.3 * (i % 2) - (i > 2 ? 2.7 : 0) }, () => { P.part('brick', 'paper', [0.40, 0.11, 0.06]); if (i === 0) P.part('band', 'rubber', 'blue', { x: 2.2 }); });
-    P.light(0, HOLE, 18, 30, 'sound', told ? Math.min(0.4, sum * 0.4) : 0);
+    P.light(0, HOLE, 18, 30, 'sound', told ? Math.min(0.18, sum * 0.2) : 0);
   },
   /** what a hand can take hold of: the plucking rail, the capo, the pegs, the box, and what lies on it */
   grips(t) {

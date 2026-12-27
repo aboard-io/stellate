@@ -3,7 +3,7 @@
   "name": "A guitar, and then its pegs",
   "from": "KEYS",
   "things": [
-    {"slot": 0, "kind": "guitar", "x": 0, "y": 0, "turn": 350, "set": {"RING": 66}},
+    {"slot": 0, "kind": "guitar", "x": 0, "y": 0, "turn": 350, "set": {"RING": 66, "NAIL": 62}},
     {"slot": 1, "kind": "out", "x": 30, "y": 28}
   ],
   "strings": [[0, 0, 1, 0, 100, 0]],
