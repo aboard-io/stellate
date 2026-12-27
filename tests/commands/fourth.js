@@ -130,7 +130,7 @@ module.exports = (H, assert) => {
     async 'fourth: written as notes, as late and as loud as it plays, what is struck on a track of its own'() {
       run('use', { value: 'beat' }); C.exec('fourth.choose', { control: 'lock', value: 'OFF' }); const n = M.song.tracks.length, call = M.call, asked = [];
       // [at, meant, how, which, pin, lane, kind]: a pluck, a miss, a pluck a little late, a blow, its rattle, and one after the end
-      M.call = async (...a) => { asked.push(a); return [0.02, 0, 0.2, 0, 0, 4, 2, 0.02, 0, 0.01, 0, 1, 12, 3, 3.21, 3, 0.1, 0, 2, 3, 2, 4.05, 4, 400, 0, 2, 49, 4, 4.1, 4, 120, 0, 2, 49, 5, 8.05, 8, 40, 1, 2, 49, 4, 15.9, 16, 0.2, 0, 0, 4, 2]; };
+      M.call = async (...a) => { asked.push(a); const from = a[2] + 0.5; return [0.02, 0, 0.2, 0, 0, 4, 2, 0.02, 0, 0.01, 0, 1, 12, 3, 3.21, 3, 0.1, 0, 2, 3, 2, 4.05, 4, 400, 0, 2, 49, 4, 4.1, 4, 120, 0, 2, 49, 5, 8.05, 8, 40, 1, 2, 49, 4, 15.9, 16, 0.2, 0, 0, 4, 2].map((v, i) => (i % 7 < 2 ? v + from : v)); };
       try { await run('print'); } finally { M.call = call; }
       const low = of('box').low, got = t => M.song.tracks[t].patterns[0].notes.map(q => [q.s, q.o || 0, q.n]); assert.equal(asked[0][0], 'fourthHits'); assert.deepEqual(got(n), [[0, 2, low + 4], [3, 21, low + 3]]); assert.equal(M.song.tracks[n + 1].mode, 3); assert.deepEqual(got(n + 1), [[4, 5, 0], [8, 5, 1]], 'a kick, and a snare, each on a pad of its own');
       assert.deepEqual(Schema.validate(M.song), []); doc.undo(); assert.equal(M.song.tracks.length, n, 'one step');

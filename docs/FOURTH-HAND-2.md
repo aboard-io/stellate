@@ -161,7 +161,8 @@ A third reading had ten more. Each is now a rule that holds for many machines ma
 - **Left of the second reader's:** a clutch takes hold at once, with no slip, and ways and adders rub nothing; no machine to start
   from has a step wheel; the pitch lock is by semitones; below its steps the hammer's card has to be scrolled.
 - **A route reaches three places**, and the machine has the first: a rod or an LFO moves the track's first two effects.
-- **What is written is the first time round.** A step wheel that starts as it swings strikes a little less then than later.
+- **What is written is the round that goes on.** A step wheel that starts in the middle of its swing strikes a little less the first
+  time; the notes strike as later, and what comes just before the first step is struck with it when the song starts.
 - **In a rack** a part cannot be given to a track, and the box's notes are changed by numbers in the plain view. On a phone the
   card may lie in a corner of the panel that is out of sight; the plain view has all of it.
 - **Edit notes** from the lab puts the machine on a track first, and what is changed there is that track's machine, not the

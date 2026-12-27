@@ -71,14 +71,16 @@ test('what is written as notes is what an instrument is told: as many, as long, 
     const add = more => parts.push(F.part(kind, parts.length + 2, { teeth, by: between ? 2 : 1, at: 60 * parts.length, len, notes: some(r, len, 0.35).map(s => ({ s, l: r.of([1, 2, 3, 4.5]), v: r.to(50, 127), ...(kind === 'box' ? { n: 48 + r.to(0, 30) } : {}) })), ...more }));
     if (kind === 'hammer') whats.forEach((what, i) => add({ what, note: 36 + i })); else add({ low: 48 });
     const s = machine(parts, { lock: r.of(['OFF', 'SCALE', 'CHORD']) }), track = kind === 'hammer' ? { mode: 3, kit } : { patch: sine() };
-    // (heard: on a track beside it)
-    const told = plain(s); for (const p of told.parts) if (p.notes) p.voice = 0; const mine = beside(F.read(told), [track]), e = await engine(H.expand(mine)); e.call('play'); const heard = keys(e.render(8));
-    // (written: the same song without it, and what the command writes on that track)
+    // (written: what the command writes on a track of its own)
+    const told = plain(s); for (const p of told.parts) if (p.notes) p.voice = 0; const mine = beside(F.read(told), [track]), e = await engine(H.expand(mine));
     M.song = M.initSong(1); M.song.bpm = 120; M.song.labs = { fourth: s }; M.call = async (...a) => e.call(...a); const n = M.song.tracks.length;
     let notes; try { await does['fourth.print'].run({}, {}); notes = M.song.tracks[n].patterns[0]; } catch (x) { notes = { len: 128, notes: [], why: String(x) }; }
-    const g = M.initSong(1); g.bpm = 120; Object.assign(g.tracks[0], track, { sends: [0, 0, 0], groove: 0, human: 0, patterns: [notes] }); const q = await engine(g); q.call('play'); const wrote = keys(q.render(8)), tenths = Math.floor(Math.min(80, notes.len * 1.25)), [same, by] = alike(heard.slice(0, tenths), wrote.slice(0, tenths)); // (the first time round: a step wheel that starts as it swings has struck less then)
-    if (Math.max(...heard.flat()) < 1e-4 && !notes.notes.length) continue; // (nothing gets as far as striking: and nothing is written)
-    if (!(same > 0.97 && Math.abs(by) < 1)) odd.push(`${k} ${kind}, ${teeth} teeth${between && ' behind a ' + between}, ${s.lock}: alike ${same.toFixed(3)}, ${by.toFixed(1)} dB, ${notes.notes.length} notes`);
+    const g = M.initSong(1); g.bpm = 120; Object.assign(g.tracks[0], track, { sends: [0, 0, 0], groove: 0, human: 0, patterns: [notes] }); const q = await engine(g);
+    // (heard: on a track beside it, the second time round, as the pattern goes on: a step wheel may start in the middle of its swing)
+    const round = notes.len / 8, [heard, wrote] = [e, q].map(x => { x.call('play'); x.render(round); return keys(x.render(Math.min(8, round))); }), [same, by] = alike(heard, wrote);
+    if (Math.max(...heard.flat(), ...wrote.flat()) < 1e-4) continue; // (neither has anything there)
+    // (a sine struck again meets itself in another phase, for a tenth of a second: so not quite all of it)
+    if (!(same > 0.93 && Math.abs(by) < 1)) odd.push(`${k} ${kind}, ${teeth} teeth${between && ' behind a ' + between}, ${s.lock}: alike ${same.toFixed(3)}, ${by.toFixed(1)} dB, ${notes.notes.length} notes`);
   }
   assert.deepEqual(odd, []);
 });
