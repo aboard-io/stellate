@@ -41,10 +41,10 @@ To add a kind, add an entry to `KINDS` in `tools/content.mjs`.
 | `ui/west-distributor-dsp.js`, `ui/model-d-dsp.js` | Presets, and riffs to try them with | 5, 6 and 6 | Moved: `west.spl`, `model-d.spl` | Sounds and notes |
 | `ui/os/app/fork.js` | Forks | 5 | Moved: `forks.spl` | Sounds |
 | `ui/stoats/*.json` | STOATS' patterns, by family | 278 in 24 | Moved: [ui/spl/stoats](../ui/spl/stoats) | Rhythms, and what to listen for |
-| `ui/transitions/*.json` | Transitions | 25 | Moves | Steps in words |
-| `ui/wipes/*.json` | Wipes, as graphs | 372 in 63 | Moves | Pictures |
-| `ui/backdrops/*.json` | Backdrops | 13 | Moves | A picture and its settings |
-| `ui/loss/*.json` | Picture loss: panels | 7 | Moves | Controls, ranges and words |
+| `ui/transitions/*.json` | Transitions | 25 | Moved: [ui/spl/film](../ui/spl/film) | Steps in words |
+| `ui/wipes/*.json` | Wipes, as graphs | 372 in 63 | Moved: `wipes-*.spl` | Pictures |
+| `ui/backdrops/*.json` | Backdrops | 13 | Moved: `backdrops.spl` | A picture and its settings |
+| `ui/loss/*.json` | The Loss Studio's panels | 7 | Moved: `loss.spl` | Controls, ranges and words |
 | `ui/stellate.js` `LYRICS`, `IDIOMS` | Words to sing, and chord progressions, by style | 18, 23 | Moves | Written by a songwriter |
 | `ui/stellate.js` `DRUMMERS`, `STYLE_SOUND`, `MIX_PROFILES` | How a style is drummed, placed and mixed | 38, 39, 12 | Stays for now | Each row is read together with rules beside it (which genre a row is for is a search pattern in JavaScript). They could follow, once genres name their row |
 | `ui/stellate.js` `STYLE_RULES`, `STYLE_RX`, `BY_SOUND` | Which genre is which style | 38, 22 | Stays | Search patterns: code |

@@ -1,0 +1,71 @@
+# @title Backdrops
+# @about Moving pictures to put behind a video, in the order they are listed.
+# gen: which picture. speed and knobs: its settings, as its own panel has them, the knobs from 0 to 255. preset: which of the three presets
+# of that picture it stands for, when it does.
+let backdrops = {
+  "THE NEWS": {
+    icon: "vidGlobe",
+    about: "Let the globe turn for a bar before the headline arrives.",
+    preset: 1, gen: "GLOBE", speed: 30, knobs: [220, 150, 200, 180, 5],
+  },
+  "SUNRISE": {
+    icon: "vidSunrise",
+    about: "Fade the light in under a title. Try a dissolve that lasts two beats.",
+    preset: 1, gen: "FLARE", speed: 30, knobs: [8, 120, 1, 60, 12],
+  },
+  "SNOWFALL": {
+    icon: "vidSnow",
+    about: "Layer the white flecks over a darker scene with Screen.",
+    preset: 2, gen: "STARS", speed: 40, knobs: [255, 20, 0, 0, 1],
+  },
+  "SUNSET DRIVE": {
+    icon: "vidRoad",
+    about: "Watch where the road meets the sky. Place your lettering above the horizon.",
+    preset: 1, gen: "GRID", speed: 80, knobs: [10, 14, 1, 110, 1],
+  },
+  "WAVES": {
+    icon: "vidWaves",
+    about: "Mirror a second clip and watch the ribbons change direction.",
+    preset: 2, gen: "SWOOP", speed: 90, knobs: [3, 60, 4, 8, 6],
+  },
+  "LAVA LAMP": {
+    icon: "vidLava",
+    about: "Let the colours drift behind a still drawing.",
+    preset: 1, gen: "PLASMA", speed: 40, knobs: [2, 40, 60, 1, 1],
+  },
+  "TEST CARD": {
+    icon: "vidTest",
+    about: "Hold the bars for one beat before the opening shot.",
+    preset: 1, gen: "BARS", speed: 64, knobs: [0, 0, 0, 0, 1],
+  },
+  "WORN TAPE": {
+    icon: "vidTape",
+    about: "Cut to static for a beat. Does it make the next picture look sharper?",
+    preset: 2, gen: "NOISE", speed: 64, knobs: [2, 0, 40, 140, 0],
+  },
+  "HYPNO SPIRAL": {
+    icon: "vidSpiral",
+    about: "Try Bounce on the second clip to unwind the spiral.",
+    preset: 1, gen: "CYCLE", speed: 90, knobs: [6, 1, 3, 0, 0],
+  },
+  "DIAMOND": {
+    icon: "vidDiamond",
+    about: "Set a slow dissolve between two views of the turning diamond.",
+    preset: 2, gen: "CUBE", speed: 50, knobs: [2, 100, 170, 120, 2],
+  },
+  "FLOWER": {
+    icon: "vidFlower",
+    about: "Freeze the tunnel as it opens into petals.",
+    preset: 3, gen: "TUNNEL", speed: 60, knobs: [2, 1, 12, 3, 7],
+  },
+  "STADIUM": {
+    icon: "vidStadium",
+    about: "Lay the light beams over a dark stage and try Screen.",
+    preset: 1, gen: "LASER", speed: 90, knobs: [16, 200, 1, 255, 6],
+  },
+  "NIGHT ORBIT": {
+    icon: "vidGlobe",
+    about: "Place this small amber globe over a dark scene. Try Screen to let the picture show through the grid.",
+    gen: "GLOBE", speed: 16, knobs: [116, 184, 56, 120, 12],
+  },
+}

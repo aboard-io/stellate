@@ -104,7 +104,7 @@
       "ui/room.css", "ui/studio*", "ui/sys-*", "ui/clip*",
       "ui/export*", "ui/takes.js", "ui/video*", "ui/vse88*",
       "ui/clockin.js", "ui/sw.js", "ui/manifest*", "ui/_headers",
-      "ui/spl/studios/**", "ui/spl/panels/**", "ui/spl/pictures/**", "ui/wipes/**",
+      "ui/spl/studios/**", "ui/spl/panels/**", "ui/spl/pictures/**", "ui/wipes/**", "ui/spl/film/**",
       "ui/transitions/**", "ui/backdrops/**", "ui/photos/**", "src/vse88/**",
       "docs/STUDIO*", "docs/PICTURES.md", "tests/daw/**", "tests/browser/**",
       "tests/studio*", "tests/sub-lines*", "tests/clip*", "tests/cells*", "tests/export*",

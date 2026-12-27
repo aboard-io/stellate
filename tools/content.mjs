@@ -41,6 +41,10 @@ const generator = id => { const W = page.window; W.S88Styles ??= new Proxy({}, {
 const word = k => /^[A-Za-z_$][\w$]*$/.test(k) ? k : quoted(k), quoted = s => "'" + s.replace(/[\\']/g, '\\$&').replace(/\n/g, '\\n') + "'";
 /** a value in one line */
 export const js = v => Array.isArray(v) ? '[' + v.map(js).join(', ') + ']' : isMap(v) ? '{ ' + Object.entries(v).map(([k, x]) => word(k) + ': ' + js(x)).join(', ') + ' }' : typeof v === 'string' ? quoted(v) : JSON.stringify(v);
+/** a value as JSON a person can read: a line to each key of a thing and to each row of a table, and a row on one line (tools/spl_strings.mjs says which line a word is on) */
+const inLine = v => Array.isArray(v) ? '[' + v.map(inLine).join(', ') + ']' : isMap(v) ? '{' + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ': ' + inLine(x)).join(', ') + '}' : JSON.stringify(v);
+const laid = (v, pad = '') => '{\n' + Object.entries(v).map(([k, x]) => pad + '  ' + JSON.stringify(k) + ': ' + (Array.isArray(x) && typeof x[0] === 'object'
+  ? '[\n' + x.map(y => pad + '    ' + (isMap(y) && !y.op ? laid(y, pad + '    ') : inLine(y))).join(',\n') + '\n' + pad + '  ]' : inLine(x))).join(',\n') + '\n' + pad + '}';
 const L10N = "const msg = (root.S88L10n || require('../lib/l10n/' + 'index.js')).t; // (in two parts so that the type check of stellate.js does not follow it)\n";
 /** a script of the page that puts BODY's `name` on the page as S88... */
 const script = (about, global, name, body) => `// @ts-nocheck\n// ${about}\n(function (root) {\n'use strict';\n${body}root.${global} = ${name};\nif (typeof module !== 'undefined') module.exports = root.${global};\n})(typeof window !== 'undefined' ? window : globalThis);\n`;
@@ -131,6 +135,19 @@ const KINDS = [{
       // (a line to a pattern: the page reads it, a person reads the script)
       files['ui/stoats/' + id + '.json'] = JSON.stringify(head).slice(0, -1) + ',"patterns":[\n' + rows.map(p => JSON.stringify(p)).join(',\n') + '\n]}\n';
     }
+    return { files, items };
+  },
+}, {
+  id: 'film', about: 'Transitions, wipes, backdrops and the Loss Studio\'s panels (ui/spl/film). What is in a thing is looked over by npm run spl:index, which reads what is made here',
+  async make() {
+    const files = {}, items = {}, put = (at, kind, file, id, d, keys, more) => { const odd = Object.keys(d).find(k => !keys.split(' ').includes(k)), no = keys.split(' ').find(k => d[k] == null && !'preset pad variants'.includes(k));
+      if (odd || no) throw Error(lineOf(at, id) + ': ' + id + (odd ? ' has ' + odd + ', which is not one of ' + keys.replaceAll(' ', ', ') : ' has no ' + no)); const f = 'ui/' + kind + '/' + file + '.json';
+      if (files[f]) throw Error(lineOf(at, id) + ': there are two of ' + file); items[kind + ' ' + file] = more; files[f] = laid(more) + '\n'; };
+    for (const [name, d] of Object.entries(await left('film/transitions.spl', 'transitions'))) put('film/transitions.spl', 'transitions', slug(name), name, d, 'icon about slot colour pad steps', { name, ...d });
+    Object.entries(await left('film/backdrops.spl', 'backdrops')).forEach(([name, d], i) => put('film/backdrops.spl', 'backdrops', String(i + 1).padStart(2, '0') + '-' + slug(name), name, d, 'icon about preset gen speed knobs', { name, ...d }));
+    for (const [id, d] of Object.entries(await left('film/loss.spl', 'loss'))) put('film/loss.spl', 'loss', id, id, d, 'title about panel', d);
+    for (const f of scripts('film').filter(n => n.startsWith('wipes'))) for (const [id, d] of Object.entries(await left('film/' + f + '.spl', 'wipes'))) { const { title, about, family, name, tiles, variants, nodes } = d;
+      put('film/' + f + '.spl', 'wipes', String(d.slot).padStart(2, '0') + '-' + id, id, d, 'slot title family name about tiles variants nodes', { title, about, family, name, tiles, ...(variants ? { variants } : {}), nodes }); }
     return { files, items };
   },
 }];
