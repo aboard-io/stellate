@@ -25,8 +25,10 @@ mix them (a moon that drops balls, a swing in a garden, all of it). It opens wit
 - **Write notes** puts what was just played in the song as an ordinary pattern: one step of Undo.
 - **Play with the song** makes it the source of a track's notes, as the other sequencers do. It needs no room open for that,
   and what is exported has it too: sound, stems, MIDI, the score, film and projects.
-- **Flams** (40 ms): two notes that are closer than this and not together sound like a mistake, so the second is soft. **At once** (8): one more note
-  than this is left out. What a finger strums is always played.
+- **Flams** (60 ms): two notes that are closer than this and not together sound like a mistake, so the second is soft and a third is left out.
+  **At once** (8): one more note than this is left out.
+- A note struck again within 180 ms is the ring of the one before, so a ball that rattles to rest is one note. A hop that short rises 4 cm, a
+  seventh of the ball, and has under 1% of the energy of a fall from 5 m. A planet's marks and a finger's strokes are always played.
 - Its own voice is as loud as a song: -14 to -23 dB RMS over the starts, peaks under -1 (`tests/yard-level.test.mjs`).
 - When nothing moves any more it stops by itself. When a phone puts the sound to sleep it sleeps too, and goes on from there.
 - Notes keep to the app's own Lock. Its button is the same one a track has. In its own voice a lock that lies
