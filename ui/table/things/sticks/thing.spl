@@ -21,7 +21,9 @@ thing sticks v1
   solid box 1 -2.6 6 9 4.6 80
   solid cylinder 0 0 6 1.8 86
   solid box 2.6 0 84 8 24 11
-  price 0.7
+  body bead
+  part sphere 0 0 -0.55 0.55 of beech
+  price 1.3
   control WEAR "Wears" linear 0 100 "%" "How fast it wears out. 0 is never."
   control WORN "Worn" linear 0 100 "%" "How worn it is to begin with. Late, too hard, and beside the place."
   control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."

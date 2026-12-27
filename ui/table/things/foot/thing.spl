@@ -25,7 +25,11 @@ thing foot v1
   solid box 29 0 1.6 5 3 10
   solid box 27.6 5.7 0 8.6 1.2 13
   solid box 27.6 -5.7 0 8.6 1.2 13
-  price 0.5
+  body felt
+  part sphere 0 0 -2.4 2.4 of hammerFelt
+  body wood
+  part sphere 0 0 -2.4 2.4 of beech
+  price 0.8
   control WEAR "Wears" linear 0 100 "%" "How fast it wears out. 0 is never."
   control WORN "Worn" linear 0 100 "%" "How worn it is to begin with. Late, too hard, and beside the place."
   control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."
