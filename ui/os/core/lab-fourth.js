@@ -73,7 +73,7 @@ const MAKE = {
   rod: p => ({ when: round(clamp(p.when, 0, 1, 0)), to: degrees(p.to) }),
   cross: p => ({ slots: whole(p.slots, 3, 8, 4), out: whole(p.out, 8, 40, 16), when: round(clamp(p.when, 0, 1, 0.9375)), to: degrees(p.to) }),
   oval: p => ({ lean: clamp(p.lean, 0, 50, 20), out: whole(p.out, 8, 40, 16), when: round(clamp(p.when, 0, 1, 0)), to: degrees(p.to) }),
-  clutch: p => { const of = whole(p.of, 2, 16, 4); return { of, hold: whole(p.hold, 1, of - 1, 1), from: whole(p.from, 0, of - 1, of - 1), out: whole(p.out, 8, 40, 16) }; },
+  clutch: p => { const of = whole(p.of, 2, 16, 4); return { of, hold: whole(p.hold, 1, of - 1, 1), from: whole(p.from, 0, of - 1, of - 1), grip: clamp(p.grip, 5, 100, 50), out: whole(p.out, 8, 40, 16) }; },
   chain: p => ({ far: round(clamp(p.far, 14, 240, 40), 100), out: whole(p.out, 8, 40, 16), to: degrees(p.to) }),
   adder: p => ({ teeth2: whole(p.teeth2, 8, 40, 16), out: whole(p.out, 8, 40, 16), ...(Number.isInteger(p.chain) ? { chain: p.chain } : {}) }),
 };
@@ -228,7 +228,7 @@ const OWN = {
   rod: [['when', 'fourth-rod-when', 0, 1, 0.0625, 0, angle]],
   cross: [['slots', 'fourth-slots', 3, 8, 1, 4, count, INT], OUT, ['when', 'fourth-when', 0, 1, 0.0625, 0.9375, angle]],
   oval: [['lean', 'fourth-lean', 0, 50, 1, 20, percent], ['when', 'fourth-oval-when', 0, 1, 0.0625, 0, angle], OUT],
-  clutch: [['of', 'fourth-of', 2, 16, 1, 4, count, INT], ['hold', 'fourth-hold', 1, 15, 1, 1, count, INT], ['from', 'fourth-from', 0, 15, 1, 3, (/** @type {number} */ v) => String(Math.round(v) + 1), INT], OUT],
+  clutch: [['of', 'fourth-of', 2, 16, 1, 4, count, INT], ['hold', 'fourth-hold', 1, 15, 1, 1, count, INT], ['from', 'fourth-from', 0, 15, 1, 3, (/** @type {number} */ v) => String(Math.round(v) + 1), INT], ['grip', 'fourth-grip', 5, 100, 1, 50, percent], OUT],
   chain: [['far', 'fourth-far', 14, 240, 1, 40, (/** @type {number} */ v) => msg('fourth-mm', { value: v.toFixed(0) })], OUT],
   adder: [['teeth2', 'fourth-teeth2', 8, 40, 1, 16, count, INT], OUT],
 };

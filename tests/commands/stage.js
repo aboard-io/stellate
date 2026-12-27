@@ -51,5 +51,31 @@ module.exports = (H, assert) => {
     const s = S.migrate(JSON.parse(JSON.stringify(M.song))), kept = s.song || s; eq(kept.stage, M.song.stage); eq(kept.tracks[t].depth, A.stage.FRONT);
     C.exec('mix.ab', { v: 1 }); C.exec('stage.leave', { t }); C.exec('mix.ab', { v: 0 }); eq(tr(t).depth, A.stage.FRONT); // (the other mix has its own places)
   };
+  T['stage: a track that is frozen or bounced goes on standing where it stood'] = async () => {
+    const O = window.S88Ops, t = 2, media = A.printTake; let printed = null;
+    C.exec('stage.on'); C.exec('stage.place', { t, x: -40, depth: 80 });
+    Doc.dispatch([O.set(['tracks', t, 'place'], { render: 'PHONES', az: 90, el: 0, dist: 4 }), O.set(['tracks', t, 'patterns', 0, 'lanes'], [{ dst: 'DEPTH', vals: Array(tr(t).patterns[0].len).fill(60), play: 'LOOP', on: 1 }]),
+      O.set(['automation'], [{ id: 'far', target: { track: t, param: 'depth' }, points: [{ bar: 0, val: 0.2 }, { bar: 4, val: 0.9 }], on: 1 }])]);
+    eq(Doc.errors, []);
+    A.printTake = async song => { printed = song; return 41; };
+    try {
+      assert(await C.exec('track.freeze', { t }));
+      // (the take is the dry sound: its place, and a PLACE that is not heard on the stage, are not in it)
+      assert(!printed.stage?.on); assert(!printed.tracks[t].place || printed.tracks[t].place.render === 'OFF');
+      eq(printed.tracks[t].patterns[0].lanes, []); eq((printed.automation || []).length, 0);
+      const plays = () => JSON.parse(M.songForEngine()), now = plays();
+      eq([now.tracks[t].pan, now.tracks[t].depth, now.stage.on], [-40, 80, 1]); eq(now.tracks[t].patterns[0].lanes[0].dst, 'DEPTH'); eq(now.automation.length, 1);
+      C.exec('stage.place', { t, x: 10, depth: 15 }); assert(tr(t).freeze && !tr(t).freeze.stale); eq(plays().tracks[t].depth, 15);
+      // (off the stage its PLACE would be heard, and the take has none)
+      C.exec('stage.leave', { t }); assert(tr(t).freeze.stale); Doc.undo(); assert(!tr(t).freeze.stale);
+      C.exec('track.unfreeze', { t });
+      assert(await C.exec('track.bounceInPlace', { t })); eq([tr(t + 1).pan, tr(t + 1).depth], [10, 15]); Doc.undo();
+      // a kit whose drums stand apart is one sound once it is printed: it says so
+      const k = M.song.tracks.findIndex(x => x.mode === 3), [a] = A.stage.drums(M.song, k);
+      assert(await C.exec('track.freeze', { t: k })); C.exec('stage.place', { ...a, x: -50, depth: 5 }); assert(!tr(k).freeze);
+      assert(!C.when('track.freeze', { t: k }) && !C.when('track.bounceInPlace', { t: k })); assert(C.whyNot('track.freeze', { t: k }).length > 10);
+      C.exec('stage.on'); assert(await C.exec('track.freeze', { t: k })); C.exec('stage.on'); assert(!tr(k).freeze); // (off, they do not; on again, they do)
+    } finally { A.printTake = media; }
+  };
   return T;
 };

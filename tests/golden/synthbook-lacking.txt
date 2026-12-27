@@ -56,7 +56,6 @@ drum:CRASH
 drum:RIDE
 effect:ADVANCE NOTICE
 effect:AMP
-effect:AQUARIUM
 effect:AUTO-TALENT
 effect:AUTOPAN
 effect:BBD
@@ -86,14 +85,12 @@ effect:LIMITER
 effect:LO-FI
 effect:MAIL ECHO
 effect:MORTAR
-effect:MOTH
 effect:MULTIBAND
 effect:NOISE GATE
 effect:PHASER
 effect:PING-PONG
 effect:PING-PONG II
 effect:PITCH FIX
-effect:POST OFFICE
 effect:RESONATOR
 effect:REVERSE
 effect:ROOM
@@ -323,13 +320,10 @@ rack:boom
 rack:club
 rack:dronelab
 rack:eightyfive
-rack:fieldcase
 rack:fourthhand
 rack:orrery
-rack:quintet
 rack:sextant
 rack:silverfish
-rack:walnut
 rack:wavecube
 thing:airbed
 thing:anvil

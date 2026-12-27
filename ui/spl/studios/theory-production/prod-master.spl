@@ -1,19 +1,19 @@
-# @title Finishing and bus glue
+# @title Finishing the mix
 # @icon smartmix
 # @order 5
-# @about Gentle bus glue, harmonic drive, safe limiter ceiling, and final mono check
+# @about A little drive, a little glue, a limiter at the end, and two last checks
 use "room"
 use "production"
 
 let room = {
-  title: "Finishing and bus glue",
+  title: "Finishing the mix",
   surface: "production",
   lesson: [
-    pr_set("Warm drive on drums", "Add subtle Drive on Drums (between 12 and 32%) to gently round peaks and add harmonic weight.", 0, "drive", 12, 32, 22, "Gentle saturation adds upper harmonics that make drums feel bigger and denser without raising peak meter readings.", "master"),
-    pr_set("Apply gentle bus glue", "Raise master Bus glue between 18 and 42% so all four tracks breathe slightly together.", 0, "glue", 18, 42, 28, "Light mix-bus compression ties separate instruments into a single cohesive record.", "master"),
-    pr_with(pr_set("Set a safe limiter ceiling", "Set Limiter ceiling between -1.5 dB and -0.5 dB so true peaks never clip after digital conversion.", 0, "ceiling", -1.5, -0.5, -1, "Leaving about 1 dB below zero protects against inter-sample clipping when audio is encoded to AAC, MP3, or streamed.", "master"), [{track: 0, k: "ceiling", v: 0}]),
-    pr_mono("Final mono check", "Check the finished mix in mono to confirm the bass, snare, and lead hold together cleanly.", "A track that holds together in mono will stay solid on club rigs, phones, and distant rooms.", "master"),
-    pr_ab("Final A/B comparison", "Toggle Bypass A/B twice to make sure your processing improves tone and cohesion rather than just adding volume.", 0, 2, "Finishing touches should be subtle: clarity, balance, and translation matter far more than sheer loudness.", "master"),
-    pr_keep("Keep your finished master.", "master", "A great master respects headroom, translates in mono, and stays musical at every playback level.")
+    pr_with(pr_set("Warm the drums", "Press Solo to hear the drums alone. Raise Drums Drive to between 12 and 32%: they get thicker, not louder.", 0, "drive", 12, 32, 22, "Drive rounds off the tops of the wave, so the quiet part of each hit comes up closer to the loud part. Too much turns a drum to fuzz.", "master"), [{track: 0, k: "drive", v: 0}]),
+    pr_with(pr_set("Glue the band together", "Raise Bus glue to between 18 and 42%. When a drum hits, everything else dips slightly with it.", 0, "glue", 18, 42, 30, "This is one gentle compressor on the whole mix. Since all the parts move together, they sound more like one band.", "master"), [{track: 0, k: "glue", v: 0}]),
+    pr_with(pr_set("Set the ceiling", "The mix is turned up here until its peaks touch the top. Pull Limiter ceiling down to between −1.5 and −0.5 dB.", 0, "ceiling", -1.5, -0.5, -1, "Turning a mix into an MP3 or a stream can push its peaks up a little. About 1 dB of room keeps them from clipping, which is a harsh crackle.", "master"), [{track: 0, k: "gain", v: 4}, {track: 0, k: "ceiling", v: 0}]),
+    pr_with(pr_mono("Hear it on one speaker", "Press Check mono, then press it again to go back to stereo. Bass, snare and lead should all still be clear.", "Many phones and small speakers play left and right as one. A mix that holds up there holds up almost anywhere.", "master"), [{track: 0, k: "gain", v: -2}]),
+    pr_ab("Hear it with and without", "Press Bypass A/B twice: once for the mix with no drive, glue or limiter, once to bring them back.", 0, 2, "The louder of two mixes nearly always seems better. Listen for tone and togetherness, not for volume.", "master"),
+    pr_keep("Press Keep as my song to go on with this mix, or leave it here.", "master", "Finishing is small moves: a little drive, a little glue, and some room at the top.")
   ]
 }

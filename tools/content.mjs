@@ -209,7 +209,7 @@ const KINDS = [{
 }, {
   id: 'sounds', about: 'The pages of the Synth Book, a file to a section, and index.spl for the book (ui/spl/sounds; docs/SYNTH-BOOK.md). Every record of ui/synthbook/records is a page too, unless a page here has it',
   async make() {
-    const files = {}, items = {}, { sections, families, others, words = {} } = await left('sounds/index.spl', 'book'), there = scripts('sounds').filter(n => n !== 'index'), taken = new Map(), shelves = [];
+    const files = {}, items = {}, { sections, families, others, dials = {}, words = {} } = await left('sounds/index.spl', 'book'), there = scripts('sounds').filter(n => n !== 'index'), taken = new Map(), shelves = [];
     const odd = sections.find(n => !there.includes(n)) || there.find(n => !sections.includes(n)); if (odd) throw Error('ui/spl/sounds/index.spl: ' + odd + ' is a section without a script, or a script that is not in sections');
     const PAGE = 'title say sound of set dials input draw record history riff bpm'.split(' '), SOUND = /^(patches|models|racks|thing|page|ops?|effect|circuit|filter):.+/, WORKS = /^(effect|circuit|filter):/, INPUTS = ['voice', 'drums', 'chord', 'noise', 'track'], old = JSON.parse(read('ui/synthbook/index.json')).records;
     const recordOf = id => JSON.parse(read('ui/synthbook/records/' + id + '.json')), byRecord = new Map();
@@ -233,7 +233,7 @@ const KINDS = [{
       const own = byRecord.get(r.id), rec = recordOf(r.id), family = Object.keys(families).find(f => r.id.startsWith(f + '/')), s = shelves.find(x => x.id === (own ? own.split('/')[0] : others[r.id] || families[family]));
       if (!s) throw Error('ui/spl/sounds/index.spl: no section for the record ' + r.id); const name = own ? own.split('/')[1] : r.id.split('/').pop(), p = s.pages[name];
       if (p && !own) throw Error(lineOf(s.at, name) + ': ' + name + ' has the name of the record ' + r.id + ': give it as its record, or call it something else');
-      s.pages[name] = { title: nice(rec.title), say: rec.sentence + ' ' + rec.question, sound: rec.sound, record: r.id, ...(rec.set ? { set: rec.set } : {}), ...p, of: [...(rec.also || []), ...((p || {}).of || [])], dials: (p || {}).dials || dialsOf(rec) };
+      s.pages[name] = { title: nice(rec.title), say: rec.sentence + ' ' + rec.question, sound: rec.sound, record: r.id, ...(rec.set ? { set: rec.set } : {}), ...p, of: [...(rec.also || []), ...((p || {}).of || [])], dials: (p || {}).dials || dials[r.id] || dialsOf(rec) };
     }
     const index = shelves.map(({ id, name, kind, about, pages }) => {
       const all = Object.entries(pages).sort((a, b) => a[1].title.localeCompare(b[1].title)); items[id] = { name, kind, about };

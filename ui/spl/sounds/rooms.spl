@@ -12,7 +12,7 @@ let section = {
     },
     spring: {
       title: "Spring", sound: "effect:SPRING", input: "drums",
-      say: "A steel coil in a tin, shaken at one end and heard at the other. High notes run through it slower than low ones, and that is the drip. Hit it with a drum and then with a voice: only one of them suits it.",
+      say: "A steel coil in a tin, shaken at one end and heard at the other. Low notes run through it slower than high ones, and that is the drip. Hit it with a drum and then with a voice: only one of them suits it.",
       dials: {length: "Length", drip: "Drip", boing: "Bounce", mix: "Mix"},
       draw: [["spring", "length", "boing"]],
     },

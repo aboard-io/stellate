@@ -7,6 +7,7 @@
 //                                                        play: its own PLAY command, playing(): whether it sounds
 //                                                        add(): what of it goes in the open song (host.add), in place
 //                                                        of the whole lesson's song being kept
+//                                                        keeps: it has a button of its own that keeps the song
 //   c: { w, A, C, U, M, spec, h, kit, step(), ex(command, args), live(element, key, draw) }
 // paint() changes only what is different: nothing is rebuilt under a hand or the focus. Defines window.S88LessonRoom.
 (function (root) {
@@ -52,7 +53,7 @@ function plainSlider(host, spec, handlers = {}) {
   };
   return host;
 }
-/** @type {Record<string, (c: any) => { el: HTMLElement, paint: () => void, play?: string | (() => void), playing?: () => boolean, ownPlay?: boolean, close?: () => void, add?: () => any }>} */ const views = {};
+/** @type {Record<string, (c: any) => { el: HTMLElement, paint: () => void, play?: string | (() => void), playing?: () => boolean, ownPlay?: boolean, close?: () => void, add?: () => any, keeps?: boolean }>} */ const views = {};
 /** @type {any} */ let now = null;
 let wanted = '';
 /** the genre a room before this one asked for, taken once: in a room of its own this file is loaded again */
@@ -63,6 +64,27 @@ const sentence = (/** @type {any} */ s) => root.S88MusicLabels.sentence(String(s
 
 /** draw again only when the key changes @param {any} el @param {string} key @param {() => void} draw */
 const live = (el, key, draw) => { if (el._live !== key) { el._live = key; draw(); } };
+
+const NS = 'http://www.w3.org/2000/svg';
+/** an SVG element: s('text', { x, y, class }, 'words') */
+const svg = (/** @type {string} */ tag, /** @type {Record<string, any>} */ attrs, /** @type {any[]} */ ...kids) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null && v !== false) e.setAttribute(k, typeof v === 'number' ? String(Math.round(v * 10) / 10) : v);
+  e.append(...kids.flat(Infinity).filter(c => c != null && c !== false));
+  return e;
+};
+/** a picture drawn at the size it is seen at, so that its lettering is 12 px on a phone too: show(key, W => [height, name, shapes])
+ * draws it when the key or the width changes */
+function picture() {
+  const el = h('div.lr-pic'); let /** @type {any} */ make = null, key = '';
+  const again = () => {
+    const W = Math.round(el.clientWidth), k = W + '|' + key;
+    if (!make || W < 40) return;
+    live(el, k, () => { const [H, name, shapes] = make(W); el.replaceChildren(svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': name }, shapes)); });
+  };
+  const eye = new ResizeObserver(again); eye.observe(el);
+  return { el, show: (/** @type {string} */ k, /** @type {(W: number) => any[]} */ m) => { key = k; make = m; again(); }, close: () => eye.disconnect() };
+}
 
 const close = () => {
   if (!now) return; const n = now; now = null;
@@ -76,7 +98,7 @@ const close = () => {
   }
 };
 
-/** @param {Element} stage @param {{ id: string, title?: string, about?: string, genre?: string }} what @param {{ keep?: (song: any, name: string) => void, source?: () => void, add?: (what: any) => void, map?: (id: string) => Promise<{ next: { id: string, title: string } | null, open: () => void } | null>, enter?: (id: string) => void }} [host] */
+/** @param {Element} stage @param {{ id: string, title?: string, about?: string, genre?: string }} what @param {{ keep?: (song: any, name: string, stay?: boolean) => boolean | void, source?: () => void, add?: (what: any) => void, map?: (id: string) => Promise<{ next: { id: string, title: string } | null, open: () => void } | null>, enter?: (id: string) => void, order?: () => Record<string, string[]> | null }} [host] */
 function mount(stage, what, host = {}) {
   if (now && now.id === what.id && stage.contains(now.el)) return now.opened;
   close();
@@ -88,6 +110,7 @@ function mount(stage, what, host = {}) {
     if (now !== n) return;
     n.w = w;
     w.S88Host.use({ say: (/** @type {string} */ s) => { say.textContent = sentence(s); } });
+    if (host.order && host.enter) Object.assign(w.S88Host, { lessonOrder: host.order, enterLesson: host.enter });
     await w.S88C.exec('room.open', { name: what.id, genre: what.genre || wanted || left() }); wanted = '';
     if (now !== n) return;
     if (w.S88State.U.room.id !== what.id) throw new Error('The lesson did not open');
@@ -111,7 +134,7 @@ function build(n, what, host, say) {
   n.el.setAttribute('aria-label', title);
   const step = () => A.roomStep(), ex = (/** @type {string} */ id, /** @type {any} */ a) => C.exec(id, a || {});
   const c = {
-    w, A, C, U, M, spec, h, kit: k, step, ex, live,
+    w, A, C, U, M, spec, h, svg, picture, kit: k, step, ex, live, keep: host.keep ? (/** @type {boolean} */ stay) => !A.roomRefuses() && host.keep(JSON.parse(JSON.stringify(M.song)), sentence(spec.title), stay) : null,
     add: () => { if (host.add && view.add && !A.roomRefuses()) host.add(view.add()); },
     say: (/** @type {string} */ s) => { say.textContent = s; }
   };
@@ -122,11 +145,12 @@ function build(n, what, host, say) {
   // the top: where you are, and what to do with the whole of it
   const dots = h('ol.lr-dots', { 'aria-label': msg('lesson-room-steps') }, ...steps.map((/** @type {any} */ s, /** @type {number} */ i) => h('li', null, h('button', { type: 'button', title: sentence(s.goal), 'aria-label': msg('lesson-room-step', { index: i + 1, goal: sentence(s.goal) }), onclick: () => ex('room.step', { k: i }) }))));
   const framed = !!n.el.closest('.sys-ws-wrap'); // (its title and its script's button are there already)
-  const head = h('header.lr-head', null, ...(framed ? [] : [h('h2.lr-title', null, title)]), dots, h('div.lr-tools', null,
+  /** a button of the head that is only its picture */
+  const way = (/** @type {string} */ id, /** @type {string} */ art, /** @type {string} */ name) => { const b = h('button.lr-way', { type: 'button', title: msg(name), 'aria-label': msg(name), onclick: () => ex(id) }, drawIcon(art, 18)); b._id = id; return b; };
+  const ways = h('div.lr-ways', null, way('room.prevLesson', 'left', 'lesson-room-the-lesson-before'), way('room.nextLesson', 'right', 'lesson-room-the-lesson-after'), way('room.reset', 'undo', 'lesson-room-from-the-top'));
+  const head = h('header.lr-head', null, ...(framed ? [] : [h('h2.lr-title', null, title)]), dots, h('div.lr-tools', null, ways,
     ...(host.source && !framed ? [k.button(msg('lesson-room-edit-spl'), host.source, { title: msg('lesson-room-the-lesson-s-script') })] : []),
-    ...(host.keep && !view.add ? [k.button(msg('lesson-room-keep-as-my-song'), () => {
-      if (!A.roomRefuses()) host.keep(JSON.parse(JSON.stringify(M.song)), sentence(spec.title));
-    }, { title: msg('lesson-room-replace-the-open-song-with-the') })] : [])));
+    ...(c.keep && !view.add && !view.keeps ? [k.button(msg('lesson-room-keep-as-my-song'), () => c.keep(false), { title: msg('lesson-room-replace-the-open-song-with-the') })] : [])));
   // the step
   const count = h('span.lr-count', null), goal = h('h3.lr-goal', null), ask = h('p.lr-ask', null), why = h('p.lr-why', null), learned = h('p.lr-learned', null);
   const meter = h('div.lr-meter', { role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('span.lr-span', null), h('span.lr-at', null)), score = h('p.lr-score', null);
@@ -178,6 +202,7 @@ function build(n, what, host, say) {
       meter.children[1].style.cssText = span ? `left:${sc.at * 100}%` : `width:${sc.at * 100}%`;
       meter.setAttribute('aria-valuenow', String(Math.round(sc.at * 100))); meter.setAttribute('aria-valuetext', sentence(sc.text)); score.textContent = sentence(sc.text);
     });
+    live(ways, [...ways.children].map(b => C.when(/** @type {any} */ (b)._id)).join(), () => { for (const b of ways.children) /** @type {any} */ (b).disabled = !C.when(/** @type {any} */ (b)._id); });
     live(dots, R.step + ':' + R.done.join(), () => [...dots.children].forEach((li, i) => { li.className = R.done[i] ? 'is-done' : ''; const b = /** @type {HTMLElement} */ (li.firstElementChild); if (i === R.step && !fin) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }));
     live(bar, [fin, watching, R.won, R.goes, R.step, s && (s.show || []).length, !!R.busy].join(':'), () => {
       bar.hidden = false;

@@ -29,7 +29,7 @@
 .lf-dials .rg { height: 46px; font: 500 14px var(--sans); --mod: 6px; }
 .lf-out { display: block; width: 100%; height: 118px; margin-bottom: 10px; }
 .lf-ways { display: flex; flex-wrap: wrap; align-items: start; gap: 6px 14px; } .lf-ways .lf-seg { flex: 1 1 190px; }
-.lf-keys { position: relative; height: 116px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lf-keys { position: relative; height: 116px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .bk .lf-keys button { position: absolute; top: 0; height: 100%; border: 1.5px solid var(--bk-ink); border-radius: 0 0 6px 6px; background: #fffdf8; pointer-events: auto; }
 .bk .lf-keys .is-black { height: 62%; background: var(--bk-ink); z-index: 1; }
 .bk .lf-keys button.is-down { background: var(--gone); }
@@ -65,3 +65,7 @@
   .bk-contents section ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .is-on .sk.is-model [data-live] { stroke-width: 3px; opacity: 1; } }
+
+/* what went in and what comes out, as the picture above draws them */
+.bk [data-seg='dry']::before, .bk [data-seg='wet']::before { content: ''; display: inline-block; width: 16px; margin-right: 6px; vertical-align: middle; border-top: 2px dashed rgba(34, 30, 25, .6); }
+.bk [data-seg='wet']::before { border-top: 3px solid #b3341a; }

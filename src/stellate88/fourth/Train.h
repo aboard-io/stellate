@@ -45,6 +45,9 @@ constexpr double BOUNCE = 0.18;
 constexpr double BOARD = 6, SWELL = 0.06; // a bellows' board: its weight, and how much of a turn its cam takes to lift it, or let it down
 constexpr double DRAG = 0.06;           // what the rod rubs, as a torque
 constexpr double RUNOUT = 0.17;          // a wheel sits a hair off its middle: how much more, or less, a hammer is lifted as it goes round
+constexpr double SHUTS = 0.06;           // a clutch: how much of its driver's turn its spring takes to shut it
+constexpr double DRUMS = 0.02;           // what its drum weighs, on either side
+constexpr double HEART = 0.04, REACH = 1, NOTCH = 0.1; // its heart piece draws what it drives true: in how many seconds, from no more than how many mm; and where it falls in
 constexpr double HEARD = 0.004;          // a tongue bent less than this is not heard
 
 // a gear of N teeth, as a rim: its inertia about its own middle
@@ -100,7 +103,7 @@ inline double ratio(const Link& l, const double* rate) {
     return l.kind == OVAL ? rate[l.a] : rate[l.a] * l.ra / l.rb;
 }
 inline bool same(const Link& x, const Link& y) {
-    return x.kind == y.kind && x.slots == y.slots && x.hold == y.hold && x.ra == y.ra && x.rb == y.rb && x.when == y.when && x.ka == y.ka && x.kb == y.kb && x.lean == y.lean;
+    return x.kind == y.kind && x.slots == y.slots && x.hold == y.hold && x.ra == y.ra && x.rb == y.rb && x.when == y.when && x.ka == y.ka && x.kb == y.kb && x.lean == y.lean && x.grip == y.grip;
 }
 
 inline void Works::plan() {
@@ -124,6 +127,8 @@ inline void Works::plan() {
         const double all = l.kind == ADDER ? gives(l.a, arm * l.ka) + gives(l.b, arm * l.kb) + gives(l.to, arm) : ways(l.kind) ? gives(l.a, arm * steepest(l)) + gives(l.to, arm) : gives(l.a, l.ra) + gives(l.to, l.rb);
         l.stiff = std::min(STIFF, 0.35 / (DT * DT * std::max(1e-9, all)));
         l.soft = std::min(SOFT, 0.2 / (DT * std::max(1e-9, all)));
+        l.face = 0.2 / (DT * std::max(1e-9, all));
+        l.heart = std::min(l.stiff, l.face / HEART);
     }
     whole = wheel;
     rubs = AIR * PACE * PACE;
@@ -208,6 +213,10 @@ public:
         force = worked = 0;
         comb = combSpeed = 0;
         std::fill(load, load + ARBORS, 0.f);
+        std::fill(missed, missed + ARBORS, 0);
+        std::fill(slips, slips + ARBORS, false);
+        for (int i = 0; i < w.links; ++i) if (w.link[i].kind == CLUTCH) fast_[w.link[i].to] = holds(w.link[i]);
+        std::fill(rubbed, rubbed + ARBORS, 0.);
         find(w);
         for (int c = 0; c < CAMS; ++c) { double slope; hammer[c] = std::max(0., rise(w, c, slope)); hammerSpeed[c] = 0; }
     }
@@ -246,6 +255,13 @@ public:
         std::copy(turned, turned + ARBORS, angle);
         std::copy(fast, fast + ARBORS, speed);
         std::copy(bears, bears + ARBORS, load);
+        // (a clutch that is as it was goes on slipping)
+        {
+            int had[ARBORS]; bool did[ARBORS], was_[ARBORS]; double much[ARBORS];
+            std::copy(missed, missed + ARBORS, had); std::copy(slips, slips + ARBORS, did); std::copy(fast_, fast_ + ARBORS, was_); std::copy(rubbed, rubbed + ARBORS, much);
+            for (int i = 0; i < ARBORS; ++i) { const int o = i < w.arbors && f.goes[i] ? f.arbor[i] : -1; missed[i] = o >= 0 ? had[o] : 0; slips[i] = o >= 0 && did[o]; fast_[i] = o >= 0 && was_[o]; rubbed[i] = o >= 0 ? much[o] : 0; }
+            for (int i = 0; i < w.links; ++i) if (w.link[i].kind == CLUTCH && !f.goes[w.link[i].to]) fast_[w.link[i].to] = holds(w.link[i]);
+        }
         // what is owed, by the arbors that will say when it is over
         for (int k = 0; k < owes; ++k) {
             if (owe[k].arbor < 0) continue;
@@ -257,8 +273,9 @@ public:
         int kept = 0;
         for (int k = 0; k < events; ++k) {
             Event e = event[k];
-            const bool blow = e.kind == STRIKE || e.kind == RATTLE, wind = e.kind == BREATH || e.kind == SHUT;
-            int to = blow || wind ? -1 : e.wheel;
+            const bool blow = e.kind == STRIKE || e.kind == RATTLE, wind = e.kind == BREATH || e.kind == SHUT, rub = e.kind == SLIP || e.kind == GRIPS;
+            int to = blow || wind || rub ? -1 : e.wheel;
+            if (rub) for (int a = 0; a < w.arbors; ++a) if (f.goes[a] && f.arbor[a] == e.wheel) to = a;
             if (blow) for (int c = 0; c < CAMS; ++c) if (f.cam[c] == e.wheel) to = c;
             if (wind) for (int b = 0; b < BELLOWS; ++b) if (f.bellow[b] == e.wheel) to = b;
             if (to < 0) continue;
@@ -335,7 +352,7 @@ public:
     double energy(const Works& w) const {
         double e = 0.5 * w.wheel * (speed[0] * FIRST) * (speed[0] * FIRST) + 0.5 * combMass * combSpeed * combSpeed + (w.clamped ? 0 : 0.5 * w.stiff * comb * comb);
         for (int i = 0; i < w.arbors; ++i) e += 0.5 * w.weighs[i] * speed[i] * speed[i];
-        for (int i = 0; i < w.links; ++i) { double d, v; away(w.link[i], d, v); e += 0.5 * w.link[i].stiff * d * d; }
+        for (int i = 0; i < w.links; ++i) { double d, v; if (w.link[i].kind == CLUTCH) continue; away(w.link[i], d, v); e += 0.5 * w.link[i].stiff * d * d; }
         for (int c = 0; c < CAMS; ++c) e += HEAD * (0.5 * hammerSpeed[c] * hammerSpeed[c] + down(w, c) * hammer[c]);
         for (int b = 0; b < BELLOWS; ++b) e += 0.2 * BOARD * air[b];
         for (int q = 0; q < DISCS; ++q) if (w.disc[q].arbor >= 0) for (int i = 0; i < w.disc[q].pins; ++i) if (on[q][i] >= 0) { const double b = bent(w, q, i, angle[w.disc[q].arbor] / ROUND); if (b > 0) e += 0.5 * b * b; }
@@ -368,6 +385,7 @@ public:
         // the teeth
         for (int i = 0; i < w.links; ++i) {
             const Link& l = w.link[i];
+            if (l.kind == CLUTCH) { grips(w, l, when, turns); continue; }
             double d, v;
             const double slope = away(l, d, v);
             double push = l.stiff * d + l.soft * v;
@@ -556,7 +574,12 @@ public:
     void heard(int n) { n = std::min(n, events); std::copy(event + n, event + events, event); events -= n; }
 
 private:
-    static constexpr double ARM = 8;     // the length at which a cross and a differential push
+    static constexpr double ARM = 8;     // the length at which a cross, a clutch and a differential push
+    static constexpr double STOPS = 120. * 120.; // how hard a clutch's stop is, for the wheel that comes to it
+    int missed[ARBORS] = {};             // whole turns that what a clutch drives has not made
+    bool slips[ARBORS] = {}, fast_[ARBORS] = {}; // fast_: its heart piece is in the notch
+    bool holds(const Link& l) const { const double x = angle[l.a] / ROUND - l.when; return x - std::floor(x / l.slots) * l.slots < l.hold; }
+    double rubbed[ARBORS] = {};
     static constexpr double combMass = 2 / (90. * 90.); // (on a mounting of two tongues it swings 14 times a second)
     static double down(const Works& w, int c) { return WEIGHT + STOCK_SPRING * w.cam[c].spring; }
     // how far a link's teeth are pressed into one another, mm (0 in the play between them), and how fast; a cross's slope
@@ -576,6 +599,34 @@ private:
         v = speed[l.a] * l.ra - speed[l.to] * l.rb;
         if (l.kind == TEETH && d < 0) d = d < -PLAY ? d + PLAY : 0;
         return 0;
+    }
+    // A clutch. A spring shuts its faces at the start of the turns it holds for, and they rub: what they pass on is no more than the
+    // spring presses them, so a heavy train is late to come up to speed. A heart piece on the axle then draws it true, and falls into
+    // its notch: they turn as one, till what they drive is home, lets go, and stands on its stop. A load past the grip, and they slip again
+    void grips(const Works& w, const Link& l, double when, double* turns) {
+        const int a = l.a, to = l.to;
+        const double x = angle[a] / ROUND - l.when, c = std::floor(x / l.slots), in = x - c * l.slots;
+        double d = ROUND * (c * l.hold + std::min(in, double(l.hold)) - l.base - missed[to]) - angle[to];
+        if (d > 0.75 * ROUND) { ++missed[to]; d -= ROUND; } else if (d < -0.75 * ROUND) { --missed[to]; d += ROUND; } // (it knows where it is in a turn, and not in which)
+        const bool shut = in < l.hold, home = !shut && d <= 0;
+        const double rub = (speed[a] - speed[to]) * ARM;
+        double push;
+        if (home) fast_[to] = false;
+        if (home) push = std::min(0., STOPS * d * w.weighs[to] - 2 * std::sqrt(STOPS) * w.weighs[to] * speed[to]) / ARM; // (its stop: nothing of it reaches the driver)
+        else {
+            const double p = shut ? std::min(1., in / SHUTS) : 1, most = l.grip * p * p;
+            const double far = d * ARM, ahead = shut ? rub : -speed[to] * ARM;
+            if (!fast_[to] && std::fabs(far) < NOTCH && std::fabs(rub) < 0.15 * std::fabs(speed[a]) * ARM) fast_[to] = true;
+            push = fast_[to] ? l.stiff * far + l.soft * ahead : l.heart * std::clamp(far, -REACH, REACH) + l.face * ahead;
+            if (std::fabs(push) > most) { push = std::copysign(most, push); fast_[to] = false; }
+            turns[a] -= push * ARM;
+        }
+        turns[to] += push * ARM;
+        load[to] = float(std::max(std::fabs(push * ARM * w.rate[a]) / (w.pull * FIRST), load[to] * 0.997));
+        const double much = std::fabs(rub) / ARM, fast = std::max(1e-6, PACE / FIRST * std::fabs(w.rate[a]));
+        if (shut && !slips[to] && !fast_[to] && much > 0.1 * fast) { slips[to] = true; rubbed[to] = 0; say(when, when, w, 0, SLIP, much / (PACE / FIRST), 0, 0, to); }
+        else if (slips[to] && (!shut || fast_[to])) { slips[to] = false; say(when, when, w, 0, GRIPS, rubbed[to], 0, 0, to); }
+        if (slips[to]) rubbed[to] += std::fabs(push * rub) * DT;
     }
     // a hammer lands
     void blow(const Works& w, int c, double at, double v) {
