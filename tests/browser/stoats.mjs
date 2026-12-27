@@ -56,6 +56,12 @@ try {
     const mid = a => a.toSorted((x, y) => x - y)[a.length >> 1]; assert(sync.length >= 8, 'too few blows heard: ' + sync.length);
     assert(Math.abs(mid(sync.map(q => q.exact))) < 17, 'the blow is off by ' + sync.map(q => Math.round(q.exact))); assert(Math.abs(mid(sync.map(q => q.frame))) < 25, sync.map(q => Math.round(q.frame)).join());
     await p.click('[data-k=mine]'); await p.waitForFunction(() => !S88App.playing(), null, { timeout: 3000 });
+    // begun while something plays, it is heard, and not only said to be: stop and play in one moment
+    await p.click('[data-k=mine]'); await p.waitForFunction(() => S88App.playing()); await p.waitForTimeout(400); await p.click('[data-k=listen]');
+    const loud = await p.evaluate(async () => { const ac = S88Web.context(), a = ac.createAnalyser(), f = new Float32Array(a.fftSize); await new Promise(r => setTimeout(r, 700)); S88Web.output().connect(a); let m = 0; for (let i = 0; i < 60; ++i) { a.getFloatTimeDomainData(f); for (const v of f) m = Math.max(m, Math.abs(v)); await new Promise(r => setTimeout(r, 20)); } S88Web.output().disconnect(a); return m; });
+    assert(loud > 0.03, 'it says Listen and is silent: ' + loud); await p.click('[data-k=listen]'); await p.waitForFunction(() => !S88App.playing(), null, { timeout: 3000 });
+    // a mouse that wandered over the path before it pressed has not drawn on it
+    if (!phone) { await p.evaluate(() => S88C.exec('stoats.level', { id: 'four', again: true })); await p.waitForTimeout(400); const [ax, ay] = await centre('Kick', 1), [bx] = await centre('Kick', 6), clean = await row('maud'); await p.page.mouse.move(ax, ay); await p.page.mouse.move(bx, ay, { steps: 6 }); await p.page.mouse.down(); await p.page.mouse.move(bx + 2, ay + 1); await p.page.mouse.up(); await p.waitForTimeout(150); assert.equal(await row('maud'), clean.slice(0, 6) + 'x' + clean.slice(7)); }
     // a finger that rests, or Command with a click, makes a roll; a second press on a hit makes it loud
     await p.evaluate(() => S88C.exec('stoats.level', { id: 'four', again: true })); await p.waitForTimeout(400); const [kx, ky] = await centre('Kick', 2);
     if (phone) { const cdp = await p.page.context().newCDPSession(p.page); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: kx, y: ky }] }); await p.waitForTimeout(650); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }

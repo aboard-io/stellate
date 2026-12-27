@@ -370,20 +370,8 @@ async function perform(pair, use, page) {
   return page.exec(cmd, args, { confirmed: !!pair.keep });
 }
 
-// The editor owns the whole live song. A section can fill the height
-// before it is wide enough for Atlas to lock that section on its own.
-function gesture(commands, math) {
-  const normal = commands.all().get('lock.gesture');
-  return { ...normal, replaces: true, does(m, a) {
-    const n = !m.isLocked() && m.facing();
-    const song = n && n.id.startsWith('song/') && m.scene.of('song');
-    if (!song) return normal.does(m, a);
-    m.send({ type: 'zoom', ...a, facing: song.id, cover: math.faced(song, m.size) });
-  } };
-}
-
 const api = {
-  arrangement, genre, script, target, single, HIT, perform, gesture, editable, adjust, editor, put, instrument
+  arrangement, genre, script, target, single, HIT, perform, editable, adjust, editor, put, instrument
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.S88LibraryPreview = api;
