@@ -150,11 +150,17 @@ function make(id, q) {
       const now = c.now = performance.now(), { tr, pat } = D().pattern(o); c.playing = D().playing(); c.pat = pat;
       if (state.voice !== shown) { shown = c.voice = state.voice; box.querySelectorAll('[data-cl-leaf]').forEach(e => { e.hidden = e.dataset.clLeaf !== 'v' + shown; }); PT().show(box); c.dirty = true; }
       if (tr.kit !== kit) { kit = tr.kit; vals = new Map(D().params(o).map(p => [p.key, p])); c.dirty = true; } if (pat !== seen) { seen = pat; redrawn(); c.dirty = true; }
-      const raw = c.playing && root.S88.playSteps ? Math.floor(root.S88.playSteps[lane()]) : -1, s = raw >= 0 ? raw % pat.len : -1; if (s !== step) { step = c.step = s; c.dirty = true; if (s >= 0) for (const q of pat.notes) if (q.s === s) hits.set(q.n, now); }
+      const raw = c.playing && root.S88.playSteps ? Math.floor(root.S88.playSteps[lane()]) : -1, s = raw >= 0 ? raw % pat.len : -1;
+      if (s !== step) {
+        step = c.step = s;
+        c.dirty = true;
+        if (s >= 0 && !P0.byStep) for (const q of pat.notes) if (q.s === s) hits.set(q.n, now);
+      }
       if (state.struck && hits.get(state.struck.k) !== state.struck.at) { hits.set(state.struck.k, state.struck.at); state.struck = null; c.dirty = true; }
       if (!cv) { if (lit) { if (c.dirty) ++looks; c.dirty = false; lit.tick(looks, false, through, false); } return; }
       // (drawn only while something moves: a drum that rings, a hand, a step)
-      const alive = !c.still && [...hits.values()].some(t => now - t < 2600); if (lit) { if (c.dirty) ++looks; lit.tick(looks, alive, (...a) => P0.light.put(c, ...a), drag); }
+      const alive = !c.still && (P0.byStep && c.playing || [...hits.values()].some(t => now - t < 2600));
+      if (lit) { if (c.dirty) ++looks; lit.tick(looks, alive, (...a) => P0.light.put(c, ...a), drag); }
       if (!(c.dirty || drag || alive && !lit) || now - last < 30) return; last = now;
       if (now - looked > 700) { looked = now; const z = Math.min(3, Math.max(1, cv.getBoundingClientRect().width / pic.w * (root.devicePixelRatio || 1))); if (Math.abs(z - size) > .05) { size = z; cv.width = Math.round(pic.w * z); cv.height = Math.round(pic.h * z); c.zoom = z; c.fresh = true; } }
       c.dirty = false; g.setTransform(size, 0, 0, size, 0, 0); if (lit) { g.clearRect(0, 0, pic.w, pic.h); if (P0.light.over) P0.light.over(g, c); } else P0.draw(g, c); for (const h of hands()) (lit ? root.S88Display : root.S88DrumBench).hand(g, h.x, h.y, h.way, lit ? h.id === hot : h.held); c.fresh = false;

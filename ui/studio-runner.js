@@ -149,7 +149,7 @@ function makeFallbackGenre() {
     chords: ['i', 'VI', 'III', 'VII'],
     harmony: { chords: ['i', 'VI', 'III', 'VII'], rate: 1, mode: 'MINOR' },
     lead: 'x...x.x.x...x...',
-    theme: '',
+    theme: '', themes: ['', '', ''], subj: 'DOR', keys: 'STAB', follow: 'DEG',
     bars: 4,
     voices: ['BOOM', 'BASS', 'KEYS', 'LEAD'],
     parts: { drums: true, bass: true, chords: true, lead: true },
@@ -997,12 +997,20 @@ function renderSketch(container, spec, host, source) {
     wireChrome(container, spec, host, '');
     const view = container.querySelector('[data-sr-act="view_spl"]'), open = container.querySelector('[data-sk="open"]');
     if (view) { const v = view.cloneNode(true); view.replaceWith(v); v.addEventListener('click', source); }
-    if (open) open.addEventListener('click', () => { if (st.song && host && host.keepSong) host.keepSong(st.song, spec.title); });
+    if (open) open.addEventListener('click', async () => {
+      if (!st.song || !host?.keepSong) return;
+      const current = () => runtime.activeSpec === spec && open.isConnected;
+      open.disabled = true;
+      try {
+        await root.S88App.openRecorded(st, current, s => host.keepSong(s, spec.title));
+      } catch (e) { if (current()) { st.say = e.message; paint(); } }
+      finally { open.disabled = false; }
+    });
   };
   paint();
   root.S88Songs.run(spec.src).then(r => {
     if (runtime.activeSpec !== spec) return;
-    if (r.ok) { st.song = r.song; st.say = msg('studio-runner-tracks', { n: r.song.tracks.length }) + ', ' + root.S88Units.bpm(r.song.bpm); } else st.say = (r.line ? 'Line ' + r.line + ': ' : '') + root.S88MusicLabels.sentence(r.error);
+    if (r.ok) { st.song = r.song; st.media = r.media; st.say = msg('studio-runner-tracks', { n: r.song.tracks.length }) + ', ' + root.S88Units.bpm(r.song.bpm); } else st.say = (r.line ? 'Line ' + r.line + ': ' : '') + root.S88MusicLabels.sentence(r.error);
     paint();
   });
 }

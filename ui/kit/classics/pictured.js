@@ -76,7 +76,11 @@ function apart(list, s) {
 /** the panel under the hand, and moving */
 function alive(spec, box, track, face, G) {
   const pic = box.querySelector('.pc-pic'), canvas = pic && pic.querySelector('canvas'), g = !spec.glass && canvas && canvas.getContext('2d'); if (!canvas || !spec.glass && !g) return () => {};
-  const size = sizeOf(G), at0 = spec.glass ? (G.phone ? spec.glass.small : spec.glass.wide) : [0, 0], lit = spec.glass && DP().view(canvas, spec.glass.kind, { ...spec.glass.o, w: at0[2], h: at0[3] }), s = state(spec, settings(spec, face), size), head = root.S88Wholes.headOf(face.node), pace = T().pace(canvas), own = () => (T().sounds(track) ? { t: track } : null), wave = T().wave(own), level = T().level(own), word = pic.querySelector('.pc-is');
+  const size = sizeOf(G), at0 = spec.glass ? (G.phone ? spec.glass.small : spec.glass.wide) : [0, 0];
+  const lit = spec.glass && DP().view(canvas, spec.glass.kind, { ...spec.glass.o, w: at0[2], h: at0[3] });
+  const s = state(spec, settings(spec, face), size), head = root.S88Wholes.headOf(face.node);
+  const pace = T().pace(() => lit ? lit.canvas : canvas);
+  const own = () => (T().sounds(track) ? { t: track } : null), wave = T().wave(own), level = T().level(own), word = pic.querySelector('.pc-is');
   s.within = lit ? [at0[0] + 22, at0[1] + 22, at0[0] + at0[2] - 22, at0[1] + at0[3] - 22] : [24, 24, s.w - 24, s.h - 24];
   const key = k => head + '.i_' + k + '.v', list = new Map(); let entry = null, dirty = true, count = 0, stroke = 0, said = '', was = 0, held = null; // (HELD: where the hand has a handle, and how far that one stood aside when it was taken)
   /** the settings as the song has them */
@@ -133,8 +137,12 @@ function alive(spec, box, track, face, G) {
   }
   read(); look(); let asleep = false;
   const tick = () => {
+    if (lit && !lit.visible()) return;
     read(); const ts = root.performance.now(), dt = pace.due(ts, !!s.hold); if (!dt) return; const on = !!T().sounds(track); spec.eyes.forEach((k, i) => { s.seen[k] = face.seen ? face.seen[i] : null; });
-    const heard = on && s.seen[spec.eyes[0]] != null; s.dt = Math.min(.1, dt); s.still = T().still(); s.on = heard; s.bpm = M().song.bpm || 120; s.wave = heard ? wave.samples() : null; s.loud = heard ? level.rms() : 0; if (heard) s.t += s.dt;
+    const heard = on && s.seen[spec.eyes[0]] != null; s.dt = Math.min(.1, dt); s.still = T().still(); s.on = heard; s.bpm = M().song.bpm || 120;
+    s.wave = heard ? wave.samples() : null;
+    s.rate = wave.rate;
+    s.loud = heard ? level.rms() : 0; if (heard) s.t += s.dt;
     if (heard) was = ts; if (!heard && !dirty && !s.hold && ts - was > 1200 && lit) { lit.tick(count, false, pen => spec.draw(pen, s)); return; }
     if (!heard && !dirty && !s.hold && ts - was > 1200) { if (!asleep) { asleep = true; look(); } return; } asleep = false; look(); // (it draws while it sounds, a second after, and when it is moved)
   };

@@ -26,7 +26,11 @@ const opened = (g, ...song) => {
   g.leave?.();
   return true;
 };
-const put = (g, song, name) => { if (opened(g, song, name)) g.say(msg('files-is-open-undo-brings-the-last', { name: g.nice(M.song.name) })); };
+const put = (g, song, name) => {
+  if (!opened(g, song, name)) return false;
+  g.say(msg('files-is-open-undo-brings-the-last', { name: g.nice(M.song.name) }));
+  return true;
+};
 /** a film. (A .webm is as often a recording of sound: it is a film only when it is dropped on the video editor) */
 const isFilm = f => /\.(mp4|m4v|mov)$/i.test(f.name || '') || /^video\/(?!webm)/.test(f.type || '');
 const isSound = f => !isFilm(f) && (/\.(wav|wave|aiff?|aifc|flac|mp3|m4a|aac|ogg|oga|opus|webm|caf)$/i.test(f.name || '') || /^audio\/(?!.*midi?$)/.test(f.type || ''));
@@ -44,7 +48,13 @@ async function open(g, file) {
     if (/\.(scl|kbm)$/i.test(file.name)) { g.scala = { name: file.name, text: await file.text() }; return g.enter('room:tuning'); }
     if (/^image\/png$/.test(file.type) || /\.png$/i.test(file.name)) { const s = await L.songFromPNG(new Uint8Array(await file.arrayBuffer())); if (!s) throw new Error(msg('files-that-picture-has-no-song-in')); return put(g, typeof s === 'string' ? JSON.parse(s) : s); }
     if (/\.(json|s88)$/i.test(file.name)) { await need('takes.js').catch(() => {}); let s = JSON.parse(await file.text()); if (window.S88Takes) s = await window.S88Takes.open(s) || s; if (!s || !Array.isArray(s.tracks) || !s.tracks.length) throw new Error(msg('files-that-file-has-no-song-in')); return put(g, window.S88Schema.migrate(s)); }
-    if (/\.(spl|txt)$/i.test(file.name)) { await need('kernel.js', 'song-runner.js'); const r = await window.S88Songs.run(await file.text()); if (!r.ok) throw new Error(r.error); return put(g, r.song); }
+    if (/\.(spl|txt)$/i.test(file.name)) {
+      await need('kernel.js', 'song-runner.js');
+      const r = await window.S88Songs.run(await file.text());
+      if (!r.ok) throw new Error(r.error);
+      if (!r.media?.length) return put(g, r.song);
+      return await window.S88App.openRecorded(r, () => true, s => put(g, s));
+    }
     throw new Error(msg('files-stellate-can-t-open', { name: file.name }));
   } catch (e) { g.say(String(e.message || e)); }
 }

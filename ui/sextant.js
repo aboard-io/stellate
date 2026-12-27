@@ -78,7 +78,7 @@ const heardWord = (g, S) => { g.fillStyle = C.soft; g.font = FONT; g.textAlign =
 
 // ---------------------------------------------------------------- the page
 function make() {
-let page = null; const self = { mount, stop, see: t => page && page.see(t), get page() { return page; } };
+let page = null; const self = { mount, stop, pause: () => page?.pause(), see: t => page && page.see(t), get page() { return page; } };
 function stop() { if (!page) return; const p = page; page = null; p.off(); }
 function mount(el, host) {
   const small = !!host.small || !!host.plain && root.innerWidth < 700, HOME = 'loud'; if (page && page.small === small && (page.box.isConnected === false || host.move)) { page.move(el, host); return; } stop();
@@ -230,11 +230,25 @@ function mount(el, host) {
   // (on a phone, while it sounds: one picture at a time, those that can be seen, each as often as it changes to the eye)
   const turns = [{ c: plate, draw: drawPlate, each: 55, at: 0, on: true }, { c: spec, draw: drawSpec, each: 190, at: 0, on: true }, { c: env, draw: drawEnv, each: 110, at: 0, on: true }], looks = small && root.IntersectionObserver ? new root.IntersectionObserver(l => { for (const e of l) { const q = turns.find(q => q.c === e.target); if (q) q.on = e.isIntersecting; } }) : null; if (looks) for (const q of turns) looks.observe(q.c);
   const inTurn = t => { let q = null, late = 0; for (const x of turns) { const by = (t - x.at) / x.each; if (x.on && by >= 1 && by > late) { q = x; late = by; } } if (q) { q.at = t; q.draw(t); } else hot(t); if (!playing) lines.key = ''; }; /* (it has stopped: all of them once more, as they are at rest) */
-  page = { box, small, get state() { return s; }, times,
+  const pause = () => {
+    for (const q of lights.values()) q.d.pause();
+    lines.key = '';
+  };
+  const hidden = () => { if (root.document.hidden) pause(); };
+  root.document.addEventListener('visibilitychange', hidden);
+  page = { box, small, pause, get state() { return s; }, times,
     /** the rack drew its case again: the same page goes on in it */
     move(to, next) { rack = next.rack; hand = next.hand; to.append(box); fresh(); lines.key = ''; },
-    off() { off(); looks?.disconnect(); clearTimeout(quiet); for (const q of lights.values()) q.d.pause(); lights.clear(); box.remove(); },
-    see(t) { others(t); if (tilt && !drag) tilt.see(); if (!drag && !P.dragging) { const is = rack.st(); if (is !== s) { s = is; sums = null; if (JSON.stringify(s) !== seen) paint(); } } const key = JSON.stringify([seen, view, chosen, plate.offsetWidth, env.offsetWidth, plate.getBoundingClientRect().width, grip && grip.what + grip.k]); const busy = !!drag || !!playing || key !== lines.key || t - lines.at < 700; if (!busy) return; if (key !== lines.key) lines = { at: t, key }; last = t; if (!plate.offsetWidth) return; if (small && playing && !drag && !P.dragging && t - lines.at >= 700) { inTurn(t); return; } drawPlate(t); drawSpec(t); drawEnv(t); } };
+    off() {
+      root.document.removeEventListener('visibilitychange', hidden);
+      off(); looks?.disconnect(); clearTimeout(quiet);
+      pause(); lights.clear(); box.remove();
+    },
+    see(t) { others(t); if (tilt && !drag) tilt.see(); if (!drag && !P.dragging) { const is = rack.st(); if (is !== s) { s = is; sums = null; if (JSON.stringify(s) !== seen) paint(); } } const key = JSON.stringify([seen, view, chosen, plate.offsetWidth, env.offsetWidth, plate.getBoundingClientRect().width, grip && grip.what + grip.k]);
+      let busy = !!drag || !!playing || key !== lines.key || t - lines.at < 700;
+      for (const { d } of lights.values()) if (d.visible() && d.dirty) busy = true;
+      if (!busy) return;
+      if (key !== lines.key) lines = { at: t, key }; last = t; if (!plate.offsetWidth) return; if (small && playing && !drag && !P.dragging && t - lines.at >= 700) { inTurn(t); return; } drawPlate(t); drawSpec(t); drawEnv(t); } };
 }
 return self;
 }

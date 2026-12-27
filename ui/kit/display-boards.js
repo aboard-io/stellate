@@ -93,14 +93,39 @@ function many(/** @type {any} */ cv, /** @type {string} */ kind, /** @type {any}
 
 // ---- and where there is no WebGL2, on a plain canvas
 const rgb = (/** @type {number[]} */ t, a = 1) => `rgba(${t.map(v => Math.round(clamp(v) * 255)).join()},${clamp(a).toFixed(3)})`, tinted = (/** @type {number[]} */ t, /** @type {number} */ k) => `rgb(${t.map(v => Math.round(v * k)).join()})`;
+function pieces(/** @type {any} */ o) {
+  const paths = o.at.map(() => new root.Path2D());
+  for (let y = 0; y < o.h; y += 4) {
+    let from = 0, last = -1;
+    for (let x = 0; x < o.w; x += 4) {
+      let best = Infinity, k = 0;
+      for (let i = 0; i < o.at.length; i++) {
+        const [u, v] = o.at[i], d = (x - u) ** 2 + ((y - v) * (o.tall || 1)) ** 2;
+        if (d < best) { best = d; k = i; }
+      }
+      if (k === last) continue;
+      if (last >= 0) paths[last].rect(from, y, x - from, 4);
+      from = x;
+      last = k;
+    }
+    if (last >= 0) paths[last].rect(from, y, o.w - from, 4);
+  }
+  return paths;
+}
 function flat(/** @type {any} */ cv, /** @type {string} */ kind, /** @type {any} */ o) {
+  const paths = kind === 'panes' ? pieces(o) : null;
   const g = cv.getContext('2d'); if (!g) return null; const want = new Float32Array(kind === 'card' ? 2 * o.cols * o.rows : (o.at || []).length), lamp = { at: -1, on: 0 };
   const pen = { w: o.w, h: o.h, bar(/** @type {number} */ x, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ l, /** @type {number[]} */ ink) { g.fillStyle = rgb(ink, l); g.fillRect(x, o.base - h, w, h); }, mark(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ l, /** @type {number[]} */ ink) { g.fillStyle = rgb(ink, l); g.fillRect(x, y, w, h); }, pane(/** @type {number} */ x, /** @type {number} */ top, /** @type {number} */ foot) { g.fillStyle = '#c9d6d8'; g.fillRect(x - 1.5, top, 3, foot - top); },
     wire(/** @type {any} */ p, /** @type {any} */ heat, wide = 2) { g.lineCap = 'round'; g.lineWidth = wide; for (let i = 0; i + 3 < p.length; i += 2) { const h = heat[i / 2]; g.strokeStyle = `rgb(${Math.round(90 + 165 * clamp(h * 1.6))},${Math.round(80 + 140 * h * h)},${Math.round(74 + 100 * h * h * h)})`; g.beginPath(); g.moveTo(p[i], p[i + 1]); g.lineTo(p[i + 2], p[i + 3]); g.stroke(); } }, bead(/** @type {number} */ x, /** @type {number} */ y, size = 14) { g.fillStyle = '#d8d2c6'; g.beginPath(); g.arc(x, y, size * 0.36, 0, 7); g.fill(); } };
   const N = { still: false, frames: 0, dirty: true, tail: 0, off() {}, show(/** @type {any} */ put) {
-    const z = root.devicePixelRatio || 1; cv.width = Math.round(o.w * z); cv.height = Math.round(o.h * z); g.scale(z, z); g.fillStyle = kind === 'card' ? '#3c2b20' : '#0c0d0e'; g.fillRect(0, 0, o.w, o.h); ++N.frames; N.dirty = false; if (kind === 'bars' || kind === 'wires') { put(pen); return false; } want.fill(0); lamp.on = 0; put(want, lamp);
+    D.bench.fit(cv, g, o); g.fillStyle = kind === 'card' ? '#3c2b20' : '#0c0d0e'; g.fillRect(0, 0, o.w, o.h); ++N.frames; N.dirty = false; if (kind === 'bars' || kind === 'wires') { put(pen); return false; } want.fill(0); lamp.on = 0; put(want, lamp);
     if (kind === 'card') { for (let i = 0; i < o.cols * o.rows; ++i) if (want[2 * i] > 0.02) { const c = i % o.cols; g.fillStyle = lamp.on && c === lamp.at ? '#fff3cf' : want[2 * i + 1] ? '#ffcf7a' : '#e08a35'; g.fillRect(o.left + (c + 0.12) * o.cw, o.top + (Math.floor(i / o.cols) + 0.16) * o.rh, o.cw * 0.76, o.rh * 0.68); } return false; }
-    const s = 4; for (let y = 0; y < o.h; y += s) for (let x = 0; x < o.w; x += s) { let d = 1e9, k = 0; o.at.forEach((/** @type {number[]} */ q, /** @type {number} */ i) => { const e = (x - q[0]) ** 2 + ((y - q[1]) * (o.tall || 1)) ** 2; if (e < d) { d = e; k = i; } }); g.fillStyle = tinted(o.inks[k % o.inks.length], 0.3 + 0.6 * want[k]); g.fillRect(x, y, s, s); } return false; } };
+    for (let k = 0; k < paths.length; ++k) {
+      g.fillStyle = tinted(o.inks[k % o.inks.length], 0.3 + 0.6 * want[k]);
+      g.fill(paths[k]);
+    }
+    return false;
+  } };
   return N;
 }
 for (const [kind, make] of /** @type {any[]} */ ([['panes', panes], ['card', card], ['bars', (/** @type {any} */ cv, /** @type {any} */ o) => many(cv, 'bars', o)], ['wires', (/** @type {any} */ cv, /** @type {any} */ o) => many(cv, 'wires', o)]])) D.add(kind, make, (/** @type {any} */ cv, /** @type {any} */ o) => flat(cv, kind, o));
