@@ -137,6 +137,12 @@ const DOES = {
     const p = a.key ? HO().params(s, t).find((/** @type {any} */ o) => !o.main && o.node && (o.key === a.key || o.name === a.key)) : null; if (a.key && !p) return { why: msg('stand-why-no-such-knob') };
     return { ops: [O.set(['tracks', room(s), 'host', 'state'], T.state({ ...q, things: q.things.map((/** @type {any} */ o) => (o === x ? { ...x, knob: p ? p.key : '' } : o)) }, T.loop(s)))] };
   },
+  /** what the room's microphones hear, into the synth's own input, or not. An input that is shut is opened half */
+  hear(/** @type {any} */ c, /** @type {any} */ a) {
+    const s = c.s, q = read(s), slot = NAMES(s, a.slot), x = q && T.at(q, slot), t = x ? at(s, slot)[0] : null, g = t == null ? null : rackAt(s, t)?.graph; if (!g || !(x.hears || W().earOf(g))) return { why: msg('stand-why-no-ear') };
+    const on = a.on !== false, shut = on && HO().params(s, t).find((/** @type {any} */ p) => p.node && /^EXT/i.test(p.label || p.name) && p.value === p.min);
+    return { ops: [...(shut ? HO().setOps(s, t, shut.key, (shut.min + shut.max) / 2).ops : []), O.set(['tracks', room(s), 'host', 'state'], T.state({ ...q, things: q.things.map((/** @type {any} */ o) => (o === x ? { ...x, hears: on ? 1 : 0 } : o)) }, T.loop(s)))] };
+  },
   /** a synth's loudspeaker put somewhere else in the room, or turned */
   speaker(/** @type {any} */ c, /** @type {any} */ a) {
     const s = c.s, q = read(s), slot = NAMES(s, a.slot), x = q && T.at(q, slot); if (!x || x.kind !== SYNTH) return { why: msg('stand-why-no-speaker') };
@@ -145,20 +151,21 @@ const DOES = {
     return { ops: [O.set(['tracks', room(s), 'host', 'state'], T.state({ ...q, things: q.things.map((/** @type {any} */ o) => (o === x ? { ...x, horn } : o)) }, T.loop(s)))] };
   },
 };
-const does = (/** @type {'put' | 'add' | 'by' | 'leave' | 'speaker' | 'knob'} */ name, /** @type {any} */ args, /** @type {any} */ more) => ({
-  id: 'stand.' + name, args, writes: ['tracks', 'scenes'], icon, label: () => msg('stand-' + name), tip: () => msg('stand-' + name + '-tip'),
+const does = (/** @type {'put' | 'add' | 'by' | 'leave' | 'speaker' | 'knob' | 'hear'} */ name, /** @type {any} */ args, /** @type {any} */ more) => ({
+  id: 'stand.' + name, args, writes: ['tracks', 'scenes', 'micro', 'tables'], icon, label: () => msg('stand-' + name), tip: () => msg('stand-' + name + '-tip'),
   when: (/** @type {any} */ c, /** @type {any} */ a) => Object.keys(args).some(k => !args[k].endsWith('?') && a[k] == null) || !/** @type {any} */ (DOES[name](c, a)).why,
   whyNot: (/** @type {any} */ c, /** @type {any} */ a) => /** @type {any} */ (DOES[name](c, a)).why || '',
   run: (/** @type {any} */ c, /** @type {any} */ a) => { const ops = /** @type {any} */ (DOES[name](c, a)).ops; return ops && ops.length ? ops : null; }, ...more });
 const kinds = () => [...PLAYED, SYNTH].map(k => ({ label: T.kind(k).title, value: k })), some = (/** @type {any} */ c) => { const q = read(c.s); return q?.things.find((/** @type {any} */ x) => PLAYED.includes(x.kind))?.slot; };
 const SPOT = { x: 'num?', y: 'num?', turn: 'num?' }, WHO = { tip: 'The track, from 0. Without it, nobody' };
-C.about({ 'stand.put.kind': { tip: 'What it stands at: trombone. Without it, what is most like its sound' }, 'stand.speaker.slot': { tip: 'A synth by its name on the table: Synth, or its number' }, 'stand.speaker.x': { tip: 'Where in the room, in centimetres' }, 'stand.speaker.turn': { tip: 'Which way it faces, in degrees. 0 is the front of the room' }, 'stand.knob.slot': { tip: 'A synth by its name on the table: Synth, or its number' }, 'stand.knob.key': { tip: 'The knob, by its name on the panel. Without it, the rod moves how loud its loudspeaker is' }, 'stand.add.kind': { tip: 'What it is: trombone' }, 'stand.by.track': WHO, 'stand.by.fresh': { tip: 'True: a new track plays it' }, 'stand.by.slot': { tip: 'A thing by its name on the table: Trombone, or its number' } });
+C.about({ 'stand.put.kind': { tip: 'What it stands at: trombone. Without it, what is most like its sound' }, 'stand.speaker.slot': { tip: 'A synth by its name on the table: Synth, or its number' }, 'stand.speaker.x': { tip: 'Where in the room, in centimetres' }, 'stand.speaker.turn': { tip: 'Which way it faces, in degrees. 0 is the front of the room' }, 'stand.hear.slot': { tip: 'A synth by its name on the table: Synth, or its number' }, 'stand.hear.on': { tip: 'False: it hears the room no more' }, 'stand.knob.slot': { tip: 'A synth by its name on the table: Synth, or its number' }, 'stand.knob.key': { tip: 'The knob, by its name on the panel. Without it, the rod moves how loud its loudspeaker is' }, 'stand.add.kind': { tip: 'What it is: trombone' }, 'stand.by.track': WHO, 'stand.by.fresh': { tip: 'True: a new track plays it' }, 'stand.by.slot': { tip: 'A thing by its name on the table: Trombone, or its number' } });
 C.defs('stand', [
   does('put', { t: 'int?', kind: 'str?', ...SPOT }, { opts: kinds, gen: (/** @type {any} */ c) => { const t = c.s.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ k) => !cannot(c.s, k)); return t < 0 ? null : { t }; } }),
   does('add', { kind: 'str', ...SPOT }, { opts: () => kinds().filter(k => k.value !== SYNTH), gen: () => ({ kind: 'trombone' }), examples: [{ say: 'a trombone in the room', args: { kind: 'trombone' } }] }),
   does('by', { slot: 'int|str', track: 'int?', fresh: 'bool?' }, { needs: (/** @type {any} */ c) => (some(c) == null ? ['stand.add', { kind: 'trombone' }] : null), gen: (/** @type {any} */ c) => { const slot = some(c); return slot == null ? null : { slot }; } }),
   does('leave', { t: 'int?' }, { needs: (/** @type {any} */ c) => (c.s.tracks.some((/** @type {any} */ _, /** @type {number} */ k) => slotAt(c.s, k) >= 0) ? null : ['stand.add', { kind: 'trombone' }]), gen: (/** @type {any} */ c) => { const t = c.s.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ k) => slotAt(c.s, k) >= 0); return t < 0 ? null : { t }; } }),
   does('speaker', { slot: 'int|str', ...SPOT }, { gen: (/** @type {any} */ c) => { const x = read(c.s)?.things.find((/** @type {any} */ o) => o.kind === SYNTH); return x ? { slot: x.slot, x: x.x + 90 } : null; } }),
+  does('hear', { slot: 'int|str', on: 'bool?' }, { gen: (/** @type {any} */ c) => { const x = read(c.s)?.things.find((/** @type {any} */ o) => o.kind === SYNTH && !DOES.hear(c, { slot: o.slot }).why); return x ? { slot: x.slot } : null; } }),
   does('knob', { slot: 'int|str', key: 'str?' }, { gen: (/** @type {any} */ c) => { const x = read(c.s)?.things.find((/** @type {any} */ o) => o.kind === SYNTH && o.knob); return x ? { slot: x.slot } : null; } }),
 ]);
 

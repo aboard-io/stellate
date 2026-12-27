@@ -5,14 +5,14 @@
 const msg = root.S88L10n.t;
 /** @param {any} on what the page gives: its buttons, its sets, its slider and how it runs a command */
 const make = ({ btn, set, byDrag, run, say, choose }) => {
-  const { S88: M, S88App: A, S88Tabletop: T, S88Plain: P } = root, S = T.stands;
+  const { S88: M, S88C: C, S88App: A, S88Tabletop: T, S88Plain: P } = root, S = T.stands;
   const track = k => msg('stand-track', { name: M.song.tracks[k].name, index: k + 1 }), can = t => S.PLAYED.includes(t.kind) || t.kind === S.SYNTH;
   /** who plays thing T, and the menu that changes it. Null: nobody can */
   const at = t => {
     if (!can(t)) return null; const who = A.standBy(t.slot), names = who.map(track).join(', '), by = track_ => () => run('stand.by', { slot: t.slot, ...(track_ == null ? {} : { track: track_ }) });
     const menu = e => P.menu(e, [...M.song.tracks.map((_, k) => k).filter(k => who.includes(k) || !S.cannot(M.song, k) && (t.kind !== S.SYNTH || S.rackAt(M.song, k))).map(k => ({ label: track(k), on: who.includes(k), go: by(k) })), '-',
       ...t.kind === S.SYNTH ? [] : [{ label: msg('stand-new'), off: M.song.tracks.length >= A.maxTracks(), go: () => run('stand.by', { slot: t.slot, fresh: true }) }], { label: msg('stand-nobody'), on: !who.length, go: by(null) }], { label: msg('stand-by') });
-    return btn(who.length ? msg('stand-played', { name: names }) : msg('stand-nobody'), 'down', menu, { menu: true, k: 'who', tip: msg('stand-by-tip'), cls: 'tb-who' });
+    return btn(who.length ? msg('stand-played', { name: names }) : msg('stand-nobody'), 'down', menu, { menu: true, k: 'who', tip: msg('stand-by-tip') });
   };
   const SIZES = [['booth', 400, 300, 240], ['studio', 900, 700, 320], ['hall', 2000, 2600, 900], ['church', 3000, 4000, 1500]];
   /** the room, if this Table has one */
@@ -32,8 +32,10 @@ const make = ({ btn, set, byDrag, run, say, choose }) => {
   const hand = (slot, own) => A.standBy(slot)[0] ?? own;
   /** what a knob of the rack at a synth is called; and a rod turns another, from a menu */
   const knobs = slot => { const k = A.standBy(slot)[0]; return k == null ? [] : root.S88Hosts.params(M.song, k).filter(p => !p.main && p.node); }, knob = (slot, key) => knobs(slot).find(p => p.key === key)?.name || key;
-  const turns = t => (t.kind !== S.SYNTH || !t.knob && !knobs(t.slot).length ? null : btn(t.knob ? msg('stand-turns', { knob: knob(t.slot, t.knob) }) : msg('stand-turns-loud'), 'down', e => P.menu(e, [{ label: msg('stand-turns-loud'), on: !t.knob, go: () => run('stand.knob', { slot: t.slot }) }, '-', ...knobs(t.slot).map(p => ({ label: p.name, on: p.key === t.knob, go: () => run('stand.knob', { slot: t.slot, key: p.key }) }))], { label: msg('stand-knob') }), { menu: true, k: 'knob', tip: msg('stand-knob-tip'), cls: 'tb-who' }));
-  return { at, about, menu, hand, knob, turns };
+  const turns = t => (t.kind !== S.SYNTH || !t.knob && !knobs(t.slot).length ? null : btn(t.knob ? msg('stand-turns', { knob: knob(t.slot, t.knob) }) : msg('stand-turns-loud'), 'down', e => P.menu(e, [{ label: msg('stand-turns-loud'), on: !t.knob, go: () => run('stand.knob', { slot: t.slot }) }, '-', ...knobs(t.slot).map(p => ({ label: p.name, on: p.key === t.knob, go: () => run('stand.knob', { slot: t.slot, key: p.key }) }))], { label: msg('stand-knob') }), { menu: true, k: 'knob', tip: msg('stand-knob-tip') }));
+  /** whether a synth hears the room in its own input. Null: it has none */
+  const hears = t => (t.kind !== S.SYNTH || !t.hears && !C.when('stand.hear', { slot: t.slot }) ? null : btn(msg('stand-hear'), null, () => run('stand.hear', { slot: t.slot, on: !t.hears }), { on: !!t.hears, k: 'hears', tip: msg('stand-hear-tip') }));
+  return { at, about, menu, hand, knob, turns, hears };
 };
 root.S88TablePlayers = { make };
 })(typeof window !== 'undefined' ? window : globalThis);

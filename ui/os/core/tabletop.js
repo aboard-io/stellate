@@ -312,7 +312,7 @@ const WALLS = ['CURTAIN', 'WOOD', 'PLASTER', 'STONE'];
 const synthOf = (k, t) => {
   if (k.id !== 'synth') return {}; const n = (/** @type {any} */ q, /** @type {number} */ i, /** @type {number} */ d, /** @type {number} */ lo, /** @type {number} */ hi) => r1(clamp(num(q?.[i], d), lo, hi));
   const box = [n(t.box, 0, k.size[0], 5, 600), n(t.box, 1, k.size[1], 5, 300), n(t.box, 2, k.size[2], 2, 300)], h = t.horn;
-  return { box, horn: [n(h, 0, box[0] / 2 + HORN[0] / 2 + 6, -FAR, FAR), n(h, 1, -box[1] / 2 + HORN[1] / 2, -FAR, FAR), n(h, 2, 0, -180, 180)], ...(typeof t.knob === 'string' && t.knob ? { knob: t.knob.slice(0, 80) } : {}) };
+  return { box, horn: [n(h, 0, box[0] / 2 + HORN[0] / 2 + 6, -FAR, FAR), n(h, 1, -box[1] / 2 + HORN[1] / 2, -FAR, FAR), n(h, 2, 0, -180, 180)], ...(typeof t.knob === 'string' && t.knob ? { knob: t.knob.slice(0, 80) } : {}), ...(t.hears ? { hears: 1 } : {}) };
 };
 const state = (s, loop) => {
   s = s || {};
@@ -377,10 +377,11 @@ const leans = (s, t) => {
   const o = kind(best.kind), keys = [...new Set([o.main, ...o.handles.map((/** @type {any[]} */ q) => q[0]), ...o.dials.map((/** @type {any} */ q) => q.id)])].filter(id => { const q = dial(o, id); return q && (q.curve === 'linear' || q.curve === 'exp') && o.gear?.steps !== id; });
   const key = keys[Math.min(keys.length - 1, meant(dial(k, 'PUSHES'), value(t, 'PUSHES')))]; return key ? { slot: best.slot, key, x, y } : { slot: -1, key: '', x, y };
 };
-/** the knobs of racks that a rod turns: [{ t: whose rack, key }] @param {any} song */
+/** the racks in the room whose knob a rod turns, and those that hear the room: [{ t: whose rack, key, ear, room: the room's track }] @param {any} song */
 const rods = song => {
-  const raw = song.tracks.find((/** @type {any} */ x) => x?.host?.id === 'tabletop')?.host.state; if (!raw?.things?.some((/** @type {any} */ o) => o.knob)) return []; const s = state(raw), out = /** @type {any[]} */ ([]);
-  for (const o of s.things) { const on = leans(s, o), t = on?.knob ? song.tracks.findIndex((/** @type {any} */ x) => x.stands === on.slot) : -1; if (t >= 0 && !out.some(q => q.t === t)) out.push({ t, key: /** @type {any} */ (on).key }); }
+  const raw = song.tracks.find((/** @type {any} */ x) => x?.host?.id === 'tabletop')?.host.state; if (!raw?.things?.some((/** @type {any} */ o) => o.knob || o.hears)) return []; const room = song.tracks.findIndex((/** @type {any} */ x) => x?.host?.id === 'tabletop'), s = state(raw), out = /** @type {any[]} */ ([]);
+  for (const o of s.things) { const on = leans(s, o), t = on?.knob ? song.tracks.findIndex((/** @type {any} */ x) => x.stands === on.slot) : -1; if (t >= 0 && !out.some(q => q.t === t)) out.push({ t, key: /** @type {any} */ (on).key, room }); }
+  for (const o of s.things) if (o.hears) { const t = song.tracks.findIndex((/** @type {any} */ x) => x.stands === o.slot), had = out.find(q => q.t === t); if (had) had.ear = true; else if (t >= 0) out.push({ t, key: '', ear: true, room }); }
   return out;
 };
 const LEANS = 5; // cm: from how near the end of a rod reaches what it pushes

@@ -62,6 +62,13 @@ A belt, a crank or a spring drives the cam, as it does any wheel; a synth has no
 The song is not changed. The rod is heard one block later than it moves. A knob that makes another patch of the rack, and not only other numbers, is not turned, and a drum machine has no knob for a rod: there it moves the loudness.
 The first time takes 40 ms for a synth in one piece and 0.5 to 0.7 s for a full cabinet; after that 10 to 100 ms at each change of the rack. `tests/table/synth-rod.test.mjs`.
 
+## It hears the room
+
+A synth with an input for a sound of its own (EXT IN or IN: Walnut, Snapper, Basement, Cricket, Tandem, Brigade, Spindrift) can hear the room in it: `stand.hear { slot, on }`, or "Let it hear the room" where it is chosen.
+What goes in is the room's track, that is what the microphones hear, one block late. The song keeps one word at the thing (`hears`); the cord is put in as the patch is written for the engine (`eared` in `ui/os/core/hosts.js`), as a TRACK IN would have it, and is not drawn.
+An input knob that is shut is opened half, in the same step. Its own loudspeaker is in the room too, so it can howl: `tests/table/synth-ear.test.mjs` plays one with every level up for 8 seconds, and the sound stays bounded.
+A rack that has a cord in that input, or a TRACK IN, keeps what it has. Two instruments in one rack: neither hears.
+
 ## What it costs to draw
 
 One frame in ms, at one pixel to a pixel. There is no graphics card in the machine this was measured on: the processor draws. So only the proportions say something.
