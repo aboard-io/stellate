@@ -3,50 +3,43 @@
     "address": "#room:score/in",
     "do": [
       "wait:800",
-      "click:Drums",
-      "click:Bass",
-      "click:Text",
-      "eval:(()=>{const s=[...document.querySelectorAll('select')].find(s=>[...s.options].some(o=>/3 Verse/.test(o.text)));s.selectedIndex=2;s.dispatchEvent(new Event('change',{bubbles:true}));return 1})()",
-      "wait:500"
+      "eval:(async()=>{await S88Rooms.need('kernel.js','song-runner.js');const r=await S88Songs.run(await (await fetch('spl/scores/chopin-revolutionary.spl')).text());S88Daw.ui.t=0;S88Daw.ui.k=0;S88C.exec('song.load',{song:r.song,fresh:true});await new Promise(q=>setTimeout(q,900));S88C.exec('transport.locate',{bar:11});return 1})()",
+      "wait:1500"
     ],
     "part": "css=[data-in=room]",
     "pad": 0,
     "marks": [
       [
-        322,
+        20,
         126
       ],
       [
-        1058,
-        124
-      ],
-      [
-        1280,
+        1000,
         126
       ],
       [
-        1410,
+        1132,
         126
       ],
       [
-        1597,
+        1320,
         126
       ],
       [
-        1660,
+        1506,
         126
       ],
       [
-        346,
-        220
+        1598,
+        126
       ],
       [
-        1394,
-        270
+        1664,
+        126
       ],
       [
-        1394,
-        872
+        570,
+        290
       ]
     ],
     "size": [

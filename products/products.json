@@ -141,7 +141,7 @@
    "name": "Song",
    "does": "The song file: its schema, its edits, its SPL form, and note and score formats",
    "uses": [],
-   "files": ["ui/os/doc/**", "ui/os/music/**", "ui/os/core/**", "ui/model.js", "ui/song-runner.js", "ui/midi-io.js", "ui/vendor/**", "tests/third-party-web*", "tests/midi*", "tests/abc*", "tests/note*", "tests/score-read*", "tests/find-chords.test.mjs", "tests/tempo*", "tests/automata*", "tests/fixtures/life.json", "tools/life_fixture.mjs", "tests/fixtures/fold/**", "tests/fixtures/v2/**", "tests/fixtures/v3/**", "tests/fixtures/names.json", "tests/renamed*", "tests/core*", "tests/fixtures/v5/**"]
+   "files": ["ui/os/doc/**", "ui/os/music/**", "ui/os/core/**", "ui/model.js", "ui/song-runner.js", "ui/midi-io.js", "ui/vendor/**", "tests/third-party-web*", "tests/midi*", "tests/abc*", "tests/note*", "tests/score-read*", "tests/score-window*", "tests/find-chords.test.mjs", "tests/tempo*", "tests/automata*", "tests/fixtures/life.json", "tools/life_fixture.mjs", "tests/fixtures/fold/**", "tests/fixtures/v2/**", "tests/fixtures/v3/**", "tests/fixtures/names.json", "tests/renamed*", "tests/core*", "tests/fixtures/v5/**"]
   },
   "engine": {
    "kind": "shared",
