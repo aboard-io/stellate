@@ -1,0 +1,41 @@
+# @title Afterimage
+# @about A slow pad and a bell that slips against it, while stars open over a field of plasma and close again.
+# @icon vidWaves
+# 80 BPM, twelve bars. The bell's figure returns a little later each time. A part of the song has its own picture: move the
+# part, repeat it or take it away, and the picture goes with it.
+use "songs"
+
+song.name value="AFTERIMAGE"
+song.bpm value=80
+tracks(2)
+preset.load for="fx" slot=2 name="Small hall"
+
+setup(0, 0, "EMULSION", 40, [0, 0, 30])
+preset.load for="patch" name="Chorus pad" track=0
+track.follow track=0 value=0
+pattern("AMBER", 64, comp([[50, 57, 64], [53, 60, 64], [48, 55, 62], [46, 53, 60]], [[0, 16, 78]], 0))
+
+setup(1, 0, "DUST", 43, [0, 0, 48])
+preset.load for="patch" name="FM bell" track=1
+track.follow track=1 value=0
+pattern("SLIP", 64, line([[0, 76, 4], [6, 81, 3], [11, 72, 5], [17, 76, 4], [23, 81, 3], [28, 72, 5], [34, 74, 4], [40, 79, 3], [45, 72, 5], [51, 77, 5], [58, 74, 6]], 85))
+
+part(0, "NEGATIVE", 4, [0, -1])
+part(1, "PRINT", 4, [0, 0])
+again(2, 0, 4)
+
+# ---- the picture: moving patterns, and what plays them
+def moving(name, gen, layer, speed, light, blend)
+  let at = {x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, rx: 0, ry: 0, opacity: light}
+  return {kind: "VSE", name: name, gen: gen, speed: speed, layer: layer, blend: blend, react: "OPAC", ease: "LINEAR", start: at, end: copy(at)}
+end
+
+let plasma = moving("Plasma", "PLASMA", 3, 40, 65, "NORMAL")
+let last = copy(plasma)
+last.fadeOut = 4
+film.link film={master: {trails: 32, bloom: 0, vignette: 20, scan: false, guides: false, showLyrics: false}, scenes: [
+  {name: "NEGATIVE", bars: 4, bg: "#05060c", trans: {mode: "CUT", beats: 1}, objects: [plasma]},
+  {name: "PRINT", bars: 4, bg: "#05060c", trans: {mode: "IRIS OUT", beats: 4, soft: 40, border: 0}, objects: [copy(plasma), moving("Stars", "STARS", 2, 70, 90, "SCREEN")]},
+  {name: "NEGATIVE", bars: 4, bg: "#05060c", trans: {mode: "IRIS IN", beats: 4, soft: 40, border: 0}, objects: [last]},
+]}
+section.select section=0

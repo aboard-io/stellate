@@ -1,0 +1,44 @@
+# @title Return Path
+# @about A drum machine and a folding bass over a grid; the rhythm drops out into noise, and the grid comes back.
+# @icon vidGrid
+# 120 BPM, ten bars. The same two bars come back after the transmission breaks. A part of the song has its own picture: move
+# the part, repeat it or take it away, and the picture goes with it.
+use "songs"
+
+song.name value="RETURN PATH"
+song.bpm value=120
+tracks(3)
+
+drums(0, "SYNC", "Twelve-bit kit, sampled", 74, [0, 0, 0])
+pattern("LOCK", 32, drumbars([{K: "x.....x.x.......", S: "....x.......x...", H: "..x...x...x...x."}, {K: "x.......x..x....", S: "....x.......x.x.", H: "..x...x...x...xx"}]))
+
+setup(1, 1, "CARRIER", 76, [0, 0, 0])
+preset.load for="patch" name="FM bass" track=1
+track.follow track=1 value=0
+pattern("FOLD", 32, line([[0, 33, 3], [5, 45, 1], [7, 40, 3], [12, 43, 2], [16, 33, 4], [22, 36, 2], [26, 40, 2], [29, 31, 3]], 103))
+
+setup(2, 0, "RETURN", 42, [0, 0, 24])
+preset.load for="patch" name="FM bell" track=2
+track.follow track=2 value=0
+pattern("PING", 16, line([[2, 81, 2], [7, 76, 2], [10, 79, 2], [15, 84, 1]], 84))
+
+part(0, "LOCK", 2, [0, 0, -1])
+part(1, "RELAY", 4, [0, 0, 0])
+part(2, "FAULT", 2, [-1, -1, 0])
+again(3, 0, 2)
+
+# ---- the picture: moving patterns, and what plays them
+def moving(name, gen, layer, speed, light, blend, react)
+  let at = {x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, rx: 0, ry: 0, opacity: light}
+  return {kind: "VSE", name: name, gen: gen, speed: speed, layer: layer, blend: blend, react: react, ease: "LINEAR", start: at, end: copy(at)}
+end
+
+let grid = moving("Grid", "GRID", 3, 90, 100, "NORMAL", "OFF")
+let noise = moving("Noise", "NOISE", 2, 80, 52, "SCREEN", "OPAC")
+film.link film={master: {trails: 45, bloom: 0, vignette: 0, scan: true, guides: false, showLyrics: false}, scenes: [
+  {name: "LOCK", bars: 2, bg: "#04040a", trans: {mode: "CUT", beats: 1}, objects: [grid]},
+  {name: "RELAY", bars: 4, bg: "#04040a", trans: {mode: "CLOCK", beats: 2, soft: 20, border: 0}, objects: [copy(grid), moving("Cube", "CUBE", 2, 70, 94, "SCREEN", "OFF")]},
+  {name: "FAULT", bars: 2, bg: "#04040a", trans: {mode: "BLOCK HOLD", beats: 2, amount: 0.8}, objects: [copy(grid), noise]},
+  {name: "LOCK", bars: 2, bg: "#04040a", trans: {mode: "CHECKER", beats: 1, soft: 0, border: 0}, objects: [copy(grid)]},
+]}
+section.select section=0

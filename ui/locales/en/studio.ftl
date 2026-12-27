@@ -425,6 +425,8 @@ clip-control-fade-in = Fade in
 clip-control-fade-out = Fade out
 clip-control-level = Level
 clip-control-pitch = Pitch
+clip-control-speed = Tape speed
+clip-speed = × { $times }
 
 ## Clips
 
@@ -1104,6 +1106,8 @@ folder-christmas-carols = Christmas carols
 folder-classical-and-early = Classical and early
 folder-creatures-and-chaos = Creatures and chaos
 folder-demo-songs = Demo songs
+# Songs that were made with their pictures.
+folder-films = Films
 # Distortion.
 folder-drive = Drive
 folder-drones = Drones
@@ -4499,6 +4503,7 @@ visual-scene = Scene
 visual-scenes = Scenes of the video
 visual-second = Second strip
 visual-second-same = The same picture
+visual-every = Beats, then again
 visual-slant = Slant
 visual-speed = Speed
 visual-steps = Steps

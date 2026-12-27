@@ -59,6 +59,7 @@ const folderName = {
   'Grooves': () => msg('folder-grooves'),
   'Aging machines': () => msg('folder-aging-machines'),
   'Demo songs': () => msg('folder-demo-songs'),
+  Films: () => msg('folder-films'),
   'Bands': () => msg('folder-bands'),
   Traditional: () => msg('folder-traditional'),
   'Piano sonatas': () => msg('folder-piano-sonatas'),

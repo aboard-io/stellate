@@ -6690,5 +6690,35 @@
    "about": "Odd harmonics fade quickly. Compare the soft edge with a saw.",
    "icon": "oTABLE"
   }
+ ],
+ "films": [
+  {
+   "id": "afterimage",
+   "name": "AFTERIMAGE",
+   "path": "spl/films/afterimage.spl",
+   "about": "A slow pad and a bell that slips against it, while stars open over a field of plasma and close again.",
+   "icon": "vidWaves"
+  },
+  {
+   "id": "lunar-relay",
+   "name": "LUNAR RELAY",
+   "path": "spl/films/lunar-relay.spl",
+   "about": "Slow loops at half speed and backwards, and round shapes that leave light behind them on the film.",
+   "icon": "studioTape"
+  },
+  {
+   "id": "return-path",
+   "name": "RETURN PATH",
+   "path": "spl/films/return-path.spl",
+   "about": "A drum machine and a folding bass over a grid; the rhythm drops out into noise, and the grid comes back.",
+   "icon": "vidGrid"
+  },
+  {
+   "id": "switchyard",
+   "name": "SWITCHYARD",
+   "path": "spl/films/switchyard.spl",
+   "about": "Five loops on three tape decks, and hard shapes printed on film eight frames to the second.",
+   "icon": "studioTape"
+  }
  ]
 }
