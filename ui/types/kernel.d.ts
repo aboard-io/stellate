@@ -146,6 +146,8 @@ interface Song extends SongData { automation?: {target: { track?:number; module?
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
   clone<T>(x: T): T;
+  /** X made again as this page's own, where a room's page made it (a room that is held is never let go) */
+  ours<T>(x: T): T;
   get(doc: any, path: Path): any;
   apply<D>(doc: D, op: Op): D;
   invert(doc: any, op: Op): Op;

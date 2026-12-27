@@ -43,7 +43,7 @@ let genre = {
   percussion: {
     sound: "World kit, model", plays: "hand drums", player: "HAND DRUMS", level: -9,
   },
-  texture: {sound: "Dusty table", plays: "held", player: "ROOM", level: -10},
+  texture: {sound: "Dusty waves", plays: "held", player: "ROOM", level: -10},
   style: {sound: "breakbeat", mix: "DUBSTEP", glue: 6},
 }
 

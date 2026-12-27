@@ -693,7 +693,7 @@ function heardMove(ops) {
   Face.follow();
 }
 let due = 0;
-function paint() { if (due) return; due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); U.host(); }); }
+function paint() { wake(); if (due) return; due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); U.host(); }); }
 /** a time on the display: 3:07.5, and with hours when it has them: 26:03:07.5 */
 const clockTime = secs => { const t = Math.floor(secs * 10 + 1e-6), m = Math.floor(t / 600), s = (t % 600 / 10).toFixed(1).padStart(4, '0'); return m < 60 ? m + ':' + s : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ':' + s; };
 /** the same for the music of a room */
@@ -738,8 +738,17 @@ function seen(on = playing(), b = on ? barNow() : stopped()) {
   if (line) line.style.transform = `translateX(${Math.max(1, clamp(U.view === 'arrange' ? secs : b, 0, bars()) * U.ppb)}px)`;
   return secs;
 }
+// At rest nothing here moves, and nothing is looked at. A song that plays, a note, a hand and a page made again keep it awake, and
+// SLEEPS longer: the highest peak of a meter stays a moment, and falls
+const SLEEPS = 4000;
+let awake = 0, due1 = 0;
+const wake = () => { awake = performance.now(); due1 ||= requestAnimationFrame(frame); };
+for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove', 'scroll', 'resize', 'focus']) addEventListener(e, wake, { capture: true, passive: true });
+M.statusTo?.add(st => { if (st.voices > 0 || playing()) wake(); });
 function frame() {
-  requestAnimationFrame(frame); const on = playing(), b = on ? barNow() : stopped();
+  const on = playing(), b = on ? barNow() : stopped();
+  // (a picture that is being made moves by itself)
+  due1 = on || inHand || !U.shut && U.tab === 'video' || performance.now() - awake < SLEEPS ? requestAnimationFrame(frame) : 0;
   if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); const { run } = window.S88Faults; run(X.drawFrame, on ? b : 0); run(window.S88Controls.follow); run(window.S88ModelPictures.tick); run(N.tick); // (a fault in one is told, and the others and the clocks go on)
   if (on !== wasOn) { wasOn = on; if (!on) { X.rest(); stopTake(); } if (!P.dragging) paint(); }
   const secs = seen(on, b);

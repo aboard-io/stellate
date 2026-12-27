@@ -499,7 +499,7 @@ files: [
 {"file":"kit/envelope-box.js","lines":359,"hash":"12n60n21h8v","names":{"S88EnvelopeBox":"o"}},
 {"file":"kit/lfo-shape.js","lines":232,"hash":"11c6bkxmo7u","names":{"S88LfoShape":"o"}},
 {"file":"kit/fx-measure.js","lines":333,"hash":"1f05dtdv3jc","names":{"S88FxMeasure":"o"}},
-{"file":"kit/fx-pictures.js","lines":364,"hash":"2f95yqf00je","names":{"S88FxPictures":"o"}},
+{"file":"kit/fx-pictures.js","lines":367,"hash":"27m94rttem1","names":{"S88FxPictures":"o"}},
 {"file":"kit/fx-shapes.js","lines":1313,"hash":"8v1aa2sidd","names":{"S88FxShapes":"o"}},
 {"file":"export-core.js","lines":445,"hash":"2341rakn06q","names":{"S88Export":"o"}},
 {"file":"song-automation.js","lines":139,"hash":"z4x4ex4k55","names":{"S88Automation":"o"}},
