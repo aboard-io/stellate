@@ -791,6 +791,7 @@ https://github.com/pl-wnifc/humdrum-chopin-first-editions
 The editions that ask for a credit:
 - Prelude 24 in B minor, BWV 869 (Johann Sebastian Bach). Heikki Junes, Mutopia-2015/09/07-2049. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2049
+- Air from the Orchestral Suite No. 3, BWV 1068 (Johann Sebastian Bach), in "Air, with bricks". Jeff Covey, Mutopia-2008/10/28-242. CC BY-SA 4.0 (Mutopia Project).
 - Goldberg Variations: Aria, BWV 988 (Johann Sebastian Bach). JD Erickson, Mutopia-2013/01/22-979. CC BY-SA 3.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=979
 - Goldberg Variation 5, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/03/10-1406. CC BY-SA 3.0 (Mutopia Project).

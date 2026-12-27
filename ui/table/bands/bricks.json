@@ -10,7 +10,7 @@
   "mix": {
    "consoleDrive": 0,
    "consoleOn": 1,
-   "gain": 3,
+   "gain": 2,
    "monoBass": 1,
    "monoHz": 120,
    "width": 100,
@@ -63,7 +63,7 @@
   "d": 760,
   "h": 380,
   "walls": "WOOD",
-  "mix": 100
+  "mix": 90
  },
  "flings": [
   [54.46,0,-260,330,120,157.14,-228.57,175.86,3,1,0],
