@@ -46,17 +46,17 @@ try {
   // the right button has all of it in words, and adds a chord with a reason
   await at(1).click({ button: 'right', position: { x: 8, y: 8 } }); await item('Add chord after'); await settle(); assert.ok(await p.locator('.pl-pop [role^=menuitem]').count() >= 5); await p.locator('.pl-pop [role^=menuitem]').nth(1).click(); await settle(); assert.equal((await chords()).length, 5); await put('added');
   // a part always has one chord: the last is not taken out
-  await ev(() => { window.S88.song.progs[0].chords.splice(1); window.S88Daw.paint(); }); await settle(); await p.locator('.chd-n').nth(8).focus(); await p.keyboard.press('Delete'); await settle(); assert.equal((await chords()).length, 1); await ev(l => { window.S88.song.progs[0].chords = JSON.parse(l); window.S88Daw.paint(); }, before); await settle();
+  await ev(() => { window.S88Doc.dispatch([window.S88Ops.set(['progs', 0, 'chords'], window.S88.song.progs[0].chords.slice(0, 1))], { history: false }); window.S88Daw.paint(); }); await settle(); await p.locator('.chd-n').nth(8).focus(); await p.keyboard.press('Delete'); await settle(); assert.equal((await chords()).length, 1); await ev(l => { window.S88Doc.dispatch([window.S88Ops.set(['progs', 0, 'chords'], JSON.parse(l))], { history: false }); window.S88Daw.paint(); }, before); await settle();
   for (let i = 0; i < 4; i++) { await k('narrow').click(); await settle(); } await same('the chords are as they were');
   // the tempo: a point put on its line
   await lane('Tempo'); let r = await p.locator('.curve').first().boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + 12); await settle(); assert.equal(await ev(() => window.S88.song.tempo.length), 1); assert.ok(await ev(() => window.S88.song.tempo[0].bpm > window.S88.song.bpm)); await undo(); await same('a tempo point is one step'); await k('rows').click(); await item('Tempo'); await settle();
   // a pause in the tempo: its far end is a step, two points at one bar. One goes up and down, both go along, and it stays a step
   {
-    const was = await ev(() => { const s = window.S88.song, had = JSON.stringify(s.tempo) || ''; s.tempo = [{ bar: 0, bpm: 100, to: 'LINE' }, { bar: 3.75, bpm: 100, to: 'LINE' }, { bar: 4, bpm: 20, to: 'LINE' }, { bar: 4, bpm: 100, to: 'LINE' }]; window.S88Daw.paint(); return had; }); await settle();
+    const was = await ev(() => { const s = window.S88.song, had = JSON.stringify(s.tempo) || ''; window.S88Doc.dispatch([window.S88Ops.set(['tempo'], [{ bar: 0, bpm: 100, to: 'LINE' }, { bar: 3.75, bpm: 100, to: 'LINE' }, { bar: 4, bpm: 20, to: 'LINE' }, { bar: 4, bpm: 100, to: 'LINE' }])], { history: false }); window.S88Daw.paint(); return had; }); await settle();
     const dots = p.locator('.curve').first().locator('.dotp'), tempo = () => ev(() => window.S88.song.tempo.map(q => [q.bar, Math.round(q.bpm)]));
     [x, y] = await mid(dots.nth(3)); await drag(x, y, x, y + 14); let t = await tempo(); assert.deepEqual(t.map(q => q[0]), [0, 3.75, 4, 4]); assert.equal(t[2][1], 20); assert.ok(t[3][1] < 95, 'the speed after it: ' + t[3][1]);
     [x, y] = await mid(dots.nth(3)); await drag(x, y, x + ppb * 2, y); t = await tempo(); assert.deepEqual(t.map(q => q[0]), [0, 3.75, 6, 6], 'the step goes along whole'); assert.equal(t[2][1], 20);
-    await undo(); await undo(); await ev(had => { if (had) window.S88.song.tempo = JSON.parse(had); else delete window.S88.song.tempo; window.S88Daw.paint(); }, was); await settle();
+    await undo(); await undo(); await ev(had => { window.S88Doc.dispatch([window.S88Ops.set(['tempo'], had ? JSON.parse(had) : undefined)], { history: false }); window.S88Daw.paint(); }, was); await settle();
   }
   // the feel: drawn, and one step however long the drag
   await lane('Feel'); [x, y] = await mid(p.locator('.curve .dotp').first()); await drag(x, y, x, y - 18); assert.notEqual(await song(), start, 'the parts follow the line'); await undo(); await same('the feel is one step'); await k('rows').click(); await item('Feel'); await settle();
