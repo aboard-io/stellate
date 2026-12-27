@@ -1,10 +1,10 @@
-# @title Breaks & Resample
+# @title Breaks & Bass
 # @icon studioDnb
 # @about Fit a bass line around the snare hits in a drum break
 use "room"
 
 let room = {
-  title: "BREAKS AND RESAMPLE",
+  title: "BREAKS AND BASS",
   surface: "rack",
   setup: "racks/acid-pair",
   kit: "Boom kit",

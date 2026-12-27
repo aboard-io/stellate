@@ -87,7 +87,9 @@
   "a meter in words",
   "the sections that carry the song come first",
   "what each part is asked to write",
-  "a study is heard, counted, followed, changed and compared"
+  "a study is heard, counted, followed, changed and compared",
+  "drum counts follow the section",
+  "bass without a band example"
  ],
  "libraries/genres.test": [
   "its tempo, its key and its form",

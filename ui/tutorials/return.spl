@@ -19,9 +19,9 @@ let tutorial = {
     {
       goal: "Bring in the cello",
       why: "A3 sits a perfect fifth below E4, seven semitones. Use that open sound to leave the choice between A major and A minor until the piano returns.",
-      ask: "Press Show me for the cello on Lead. On row A3, hold down the first square of beat 3, the ninth square, then drag right to the end of the bar.",
+      ask: "Press Show me for the cello on Lead. On A3, drag from step 9 to the end of step 24. That’s four beats.",
       at: "notes 1 4", focus: ["tab:clip", "notes"],
-      check: {track: 4, notes: 1, from: 7, to: 11, below: 3},
+      check: {track: 4, notes: 1, on: [9], long: 16, below: 3},
       do: {say: "Write it for me", notes: [[9, "A3", 16]]},
       recap: "The cello comes in as the piano fades. An octave lower, A2 would still be in range, but A1 is below a standard cello’s lowest note, C2.",
     },

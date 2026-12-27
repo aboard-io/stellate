@@ -777,17 +777,10 @@
    ]
   },
   {
-   "id": "033a91ffd5",
-   "text": "In the example F♯ rises to G just as C falls to B. If your last G starts on beat 2, you’ll hear the strings change first.",
-   "at": [
-    "tutorials/minuet:135 map:recap"
-   ]
-  },
-  {
    "id": "0343ca3fb7",
    "text": "Play your ",
    "at": [
-    "libraries/genre-room:548 step(goal)"
+    "libraries/genre-room:559 step(goal)"
    ]
   },
   {
@@ -3107,6 +3100,13 @@
    ]
   },
   {
+   "id": "0c938c150d",
+   "text": "Press Show me, then Make this one different. Keep the first A1. Add A1 on 7 and 11, C2 on 15, then A1 on 19 and 23. Scroll right for G1 on 27 and 31.",
+   "at": [
+    "tutorials/drop:87 map:ask"
+   ]
+  },
+  {
    "id": "0c98ff82d1",
    "text": "Drag the TONE orb across the lattice",
    "at": [
@@ -3949,6 +3949,13 @@
     "games/stoats:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0f885c60fb",
+   "text": "On the first box tap steps 1, 3, 4, 7, 8, 11, 12 and 15.",
+   "at": [
+    "studios/acid-line:46 step(ask)"
+   ]
   },
   {
    "id": "0f8f17fbb8",
@@ -5388,13 +5395,6 @@
    ]
   },
   {
-   "id": "14f05af2cd",
-   "text": "Add a slide and an accent to the second line.",
-   "at": [
-    "studios/acid-line:106 step(ask)"
-   ]
-  },
-  {
    "id": "150b7d7b44",
    "text": "Where the bow meets the bar, the end or further in",
    "at": [
@@ -6279,13 +6279,6 @@
    ]
   },
   {
-   "id": "189e0e8fef",
-   "text": "Press Show me for the cello on Lead. On row A3, hold down the first square of beat 3, the ninth square, then drag right to the end of the bar.",
-   "at": [
-    "tutorials/return:22 map:ask"
-   ]
-  },
-  {
    "id": "18a8e2877e",
    "text": "Each column of eight pixels gets a different head start. Change 7 for a new shower.",
    "at": [
@@ -7152,6 +7145,13 @@
    ]
   },
   {
+   "id": "1c120611c8",
+   "text": "BREAKS AND BASS",
+   "at": [
+    "studios/breaks-resample:7 map:title"
+   ]
+  },
+  {
    "id": "1c1a681be0",
    "text": "Listen for the gap after each hit. Next you’ll shorten the time between pulses.",
    "at": [
@@ -7370,7 +7370,7 @@
    "id": "1cd4b22ca6",
    "text": "Your ",
    "at": [
-    "libraries/genre-room:552 step(recap)"
+    "libraries/genre-room:563 step(recap)"
    ]
   },
   {
@@ -8251,7 +8251,7 @@
    "id": "20209a8f01",
    "text": "Both takes use the same score. Compare how long the players hold the last note of a phrase.",
    "at": [
-    "libraries/genre-room:485 step(recap)"
+    "libraries/genre-room:495 step(recap)"
    ]
   },
   {
@@ -9024,6 +9024,14 @@
    "at": [
     "studios/dub-cartridge:49 draw_text(text)"
    ]
+  },
+  {
+   "id": "22eabc840b",
+   "text": "Breaks & Bass",
+   "at": [
+    "studios/breaks-resample:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "22fb76e46f",
@@ -9812,7 +9820,7 @@
    "id": "254a2ba031",
    "text": " song uses ",
    "at": [
-    "libraries/genre-room:552 step(recap)"
+    "libraries/genre-room:563 step(recap)"
    ]
   },
   {
@@ -10412,6 +10420,13 @@
    ]
   },
   {
+   "id": "279f7eefa5",
+   "text": "The octave jump keeps C clear. E♭ (D# on the keys) gives you the minor third. The low A# leads back up to C by a whole tone.",
+   "at": [
+    "studios/acid-line:49 because(why)"
+   ]
+  },
+  {
    "id": "27a0a48cd0",
    "text": "Tunes in numbers",
    "at": [
@@ -10760,7 +10775,7 @@
    "id": "294685e9e3",
    "text": "Tap the strong beats",
    "at": [
-    "libraries/genre-room:477 step(goal)"
+    "libraries/genre-room:487 step(goal)"
    ]
   },
   {
@@ -13013,13 +13028,6 @@
    "text": "Shape the brightness",
    "at": [
     "studios/cabinet:47 step(goal)"
-   ]
-  },
-  {
-   "id": "31305cb187",
-   "text": "Find two pairs of notes on adjacent steps with a change of pitch in each pair. Turn on SL under the second note of each pair.",
-   "at": [
-    "studios/acid-line:76 step(ask)"
    ]
   },
   {
@@ -16448,7 +16456,7 @@
    "id": "3cff7ffb46",
    "text": "Try the opening again",
    "at": [
-    "libraries/genre-room:486 step(goal)"
+    "libraries/genre-room:496 step(goal)"
    ]
   },
   {
@@ -17166,6 +17174,13 @@
    ]
   },
   {
+   "id": "4047be80f9",
+   "text": "On the second box turn on SL under 6 and 14. Turn on AC under 14.",
+   "at": [
+    "studios/acid-line:106 step(ask)"
+   ]
+  },
+  {
    "id": "404acff9e5",
    "text": "Listen below the hats. Can you still hear the beating in the lower part of the bass sound?",
    "at": [
@@ -17648,7 +17663,7 @@
    "id": "42047d670e",
    "text": "Count one bar",
    "at": [
-    "libraries/genre-room:472 step(goal)"
+    "libraries/genre-room:482 step(goal)"
    ]
   },
   {
@@ -20589,6 +20604,13 @@
    ]
   },
   {
+   "id": "4dfd2c3895",
+   "text": "Leave 5, 6, 9, 13 and 14 empty in the first line. On the second box put C3, D#3, C3, G3 and A#3 there.",
+   "at": [
+    "studios/acid-line:94 step(ask)"
+   ]
+  },
+  {
    "id": "4e0debef96",
    "text": "Dhamar: a cycle of 14 beats, 5 + 2 + 3 + 4.",
    "at": [
@@ -20944,6 +20966,13 @@
     "theory/werckmeister-3:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4f65fdedf7",
+   "text": "Tap a note, then a key. Raise step 4 an octave to C3. Put D#2 on 8, A#2 on 12 and A#1 on 15.",
+   "at": [
+    "studios/acid-line:52 step(ask)"
+   ]
   },
   {
    "id": "4f68b57b48",
@@ -21565,13 +21594,6 @@
    ]
   },
   {
-   "id": "5181c140a9",
-   "text": "It can be hard to hear the start of a low bass note under a kick. Play them together on beat 1, then put most of the new notes between kicks.",
-   "at": [
-    "tutorials/drop:86 map:why"
-   ]
-  },
-  {
    "id": "51973a39e7",
    "text": "Bohlen-Pierce: no octave: a twelfth in thirteen equal steps.",
    "at": [
@@ -21892,13 +21914,6 @@
    "text": "Kick, snare or hat",
    "at": [
     "studios/ear:18 earstep(goal)"
-   ]
-  },
-  {
-   "id": "5290934be8",
-   "text": "Press Show me for the bass in part 2, then Make this one different (on a phone it is in the menu of the length). Add or remove a note near the end of the bar.",
-   "at": [
-    "tutorials/acid:113 map:ask"
    ]
   },
   {
@@ -22761,6 +22776,13 @@
    "text": "Find the darkest",
    "at": [
     "studios/colour-voice:13 giving_sound(goal)"
+   ]
+  },
+  {
+   "id": "5574880784",
+   "text": "Check that C2 leads into C3 on steps 3–4 and D#2 on 7–8. Add missing notes. Turn on SL under 4 and 8.",
+   "at": [
+    "studios/acid-line:76 step(ask)"
    ]
   },
   {
@@ -24914,6 +24936,13 @@
    "max": 40
   },
   {
+   "id": "5d81368d7f",
+   "text": "C over the D bass gives you the seventh of D7. Let C4 fall a semitone to B3, the third of G major.",
+   "at": [
+    "tutorials/minuet:130 map:why"
+   ]
+  },
+  {
    "id": "5d82db156d",
    "text": "Write two groups of four chords. End on V, then close with V to I.",
    "at": [
@@ -25924,13 +25953,6 @@
    "max": 180
   },
   {
-   "id": "612ef3dcfa",
-   "text": "Try singing the last two notes as F♯ up to G, then as A down to G. Both land on the tonic, but the semitone from F♯ can make the arrival sound more definite than the whole tone from A.",
-   "at": [
-    "tutorials/minuet:112 map:why"
-   ]
-  },
-  {
    "id": "6136589d3c",
    "text": ". Where does it pause?",
    "at": [
@@ -26331,7 +26353,7 @@
    "id": "6296ad3baf",
    "text": "Raise BPM at the top past {b}. Tap only the strongest beats.",
    "at": [
-    "libraries/genre-room:478 step(ask)"
+    "libraries/genre-room:488 step(ask)"
    ],
    "vars": [
     "b"
@@ -26706,6 +26728,13 @@
    "text": "A choir on aah as a cube of waves.",
    "at": [
     "presets/voice:116 map:about"
+   ]
+  },
+  {
+   "id": "63f7c7070c",
+   "text": "Sing the first two jumps. Which takes you further from C2?",
+   "at": [
+    "studios/acid-line:54 step(recap)"
    ]
   },
   {
@@ -28724,6 +28753,13 @@
    ]
   },
   {
+   "id": "6b0b71288a",
+   "text": "Press Show me for the bass in part 2, then Make this one different (on a phone it is in the menu of the length). Replace the ending with D2, E2 and G2 on steps 14, 15 and 16.",
+   "at": [
+    "tutorials/acid:113 map:ask"
+   ]
+  },
+  {
    "id": "6b31417d49",
    "text": "Choose who plays in which line.",
    "at": [
@@ -30487,13 +30523,6 @@
    ]
   },
   {
-   "id": "712d8fbc40",
-   "text": "BREAKS AND RESAMPLE",
-   "at": [
-    "studios/breaks-resample:7 map:title"
-   ]
-  },
-  {
    "id": "7144e543db",
    "text": "it from a sine to a sawtooth. What comes in at FM bends it, through nothing and backwards.",
    "at": [
@@ -30620,7 +30649,7 @@
    "id": "71ab1429ef",
    "text": "Tap the pulse as you hum along with the tune.",
    "at": [
-    "libraries/genre-room:487 step(ask)"
+    "libraries/genre-room:497 step(ask)"
    ]
   },
   {
@@ -31265,6 +31294,13 @@
    "text": "EURO BELL",
    "at": [
     "libraries/euro-models:84 @module"
+   ]
+  },
+  {
+   "id": "741f6921c7",
+   "text": "Press Show me for the cello on Lead. On A3, drag from step 9 to the end of step 24. That’s four beats.",
+   "at": [
+    "tutorials/return:22 map:ask"
    ]
   },
   {
@@ -32240,13 +32276,6 @@
    "at": [
     "studios/sound-streams:15 one_way(label)",
     "studios/sound-streams:18 one_way(label)"
-   ]
-  },
-  {
-   "id": "77bd29511d",
-   "text": "The C an octave below your starting note is about 33 Hz, often weak on small speakers. For another pattern, press ROLL A LINE and edit the result.",
-   "at": [
-    "studios/acid-line:54 step(recap)"
    ]
   },
   {
@@ -34824,7 +34853,7 @@
    "id": "8181eddd66",
    "text": " track",
    "at": [
-    "libraries/genre-room:548 step(goal)"
+    "libraries/genre-room:559 step(goal)"
    ]
   },
   {
@@ -34869,13 +34898,6 @@
    "text": "Use all four players, and change on every note.",
    "at": [
     "studios/colour-klang:12 handing(ask)"
-   ]
-  },
-  {
-   "id": "81ab58d2a1",
-   "text": "Press Show me, then Make this one different. Keep the first note. Add at least six more, mostly halfway between kicks. Stay on A1, then use G1 near the end. Scroll right for the last notes.",
-   "at": [
-    "tutorials/drop:87 map:ask"
    ]
   },
   {
@@ -35730,13 +35752,6 @@
    "text": "Fingered electric bass, magnetic pickup.",
    "at": [
     "presets/recipes:15 map:about"
-   ]
-  },
-  {
-   "id": "84d6b2ba1e",
-   "text": "An extra note just before beat 1 shortens the gap. Removing one gives you a longer pause before the kick.",
-   "at": [
-    "tutorials/acid:117 map:recap"
    ]
   },
   {
@@ -36969,7 +36984,7 @@
    "id": "899093d4ee",
    "text": "{o}. At {b} beats a minute ({t}), count {m}.",
    "at": [
-    "libraries/genre-room:519 step(recap)"
+    "libraries/genre-room:529 step(recap)"
    ],
    "vars": [
     "o",
@@ -37164,13 +37179,6 @@
    "text": "VCA",
    "at": [
     "libraries/east:166 @module"
-   ]
-  },
-  {
-   "id": "8a227c8c71",
-   "text": "Press Show me, then Make this one different (on a phone it is in the menu of the length). Keep the first bar. Hold each later note in turn and drag it up or down to a new light row. End on G.",
-   "at": [
-    "tutorials/minuet:113 map:ask"
    ]
   },
   {
@@ -38940,7 +38948,7 @@
    "id": "9037944f05",
    "text": "Try counting the smaller divisions between taps. Which ones are harder to hear at this speed?",
    "at": [
-    "libraries/genre-room:479 step(recap)"
+    "libraries/genre-room:489 step(recap)"
    ]
   },
   {
@@ -39636,14 +39644,6 @@
     "pictures/spiral:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "92b7c06946",
-   "text": "Breaks & Resample",
-   "at": [
-    "studios/breaks-resample:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "92bb4d6bbd",
@@ -41594,7 +41594,7 @@
    "id": "9902489619",
    "text": "Listen through your sections, then press HEAR THE BAND to compare.",
    "at": [
-    "libraries/genre-room:550 step(ask)"
+    "libraries/genre-room:561 step(ask)"
    ]
   },
   {
@@ -42326,6 +42326,13 @@
    ]
   },
   {
+   "id": "9bee91138a",
+   "text": "Write one note per beat in bars 2 and 3. Use nearby light rows. In bar 4 play F#4 on step 37. Drag A4 from step 41 to the end.",
+   "at": [
+    "tutorials/minuet:62 map:ask"
+   ]
+  },
+  {
    "id": "9bf58089da",
    "text": "Hung tubes, struck and left to ring.",
    "at": [
@@ -42454,13 +42461,6 @@
    "text": "Which kicks get a landing now? Count ONE two THREE four.",
    "at": [
     "lessons/bounce:46 say"
-   ]
-  },
-  {
-   "id": "9c95ae04db",
-   "text": "Keep the opening and vary beat 4 so the line stays recognisable. Try adding a bass note with the last hat to emphasise the offbeat, or let the hat play alone for a lighter lead into beat 1.",
-   "at": [
-    "tutorials/acid:112 map:why"
    ]
   },
   {
@@ -42707,7 +42707,7 @@
    "id": "9d99cd59b8",
    "text": "Tap once at the start of each bar. Can you keep your place through the rests?",
    "at": [
-    "libraries/genre-room:474 step(recap)"
+    "libraries/genre-room:484 step(recap)"
    ]
   },
   {
@@ -43143,7 +43143,7 @@
    "id": "9f561177fd",
    "text": "Listen to the band play ",
    "at": [
-    "libraries/genre-room:517 step(ask)"
+    "libraries/genre-room:527 step(ask)"
    ]
   },
   {
@@ -44343,7 +44343,7 @@
    "id": "a3e40474ad",
    "text": "Compare two takes",
    "at": [
-    "libraries/genre-room:483 step(goal)"
+    "libraries/genre-room:493 step(goal)"
    ]
   },
   {
@@ -44791,13 +44791,6 @@
     "effects/band-shuffle:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "a57cb198ae",
-   "text": "If the parts are hard to separate, try the second one an octave higher. A pair of neighbouring steps at different pitches will give you room for a slide.",
-   "at": [
-    "studios/acid-line:96 step(recap)"
-   ]
   },
   {
    "id": "a5806cf25b",
@@ -46410,13 +46403,6 @@
    ]
   },
   {
-   "id": "aba93aa302",
-   "text": "Listen to the bass around the clap on beat 4. Which note did you add or take away?",
-   "at": [
-    "tutorials/acid:132 map:recap"
-   ]
-  },
-  {
    "id": "abac6024f5",
    "text": "Section {copy} has its own notes. Both sections still share instruments and volume.",
    "at": [
@@ -46797,6 +46783,13 @@
    ]
   },
   {
+   "id": "ad092b4f4d",
+   "text": "Listen for the two parts moving in opposite directions. F♯ rises to G as C falls to B.",
+   "at": [
+    "tutorials/minuet:135 map:recap"
+   ]
+  },
+  {
    "id": "ad17fb2332",
    "text": "Make room for the bridge",
    "at": [
@@ -46957,7 +46950,7 @@
    "id": "ad78b90c0f",
    "text": "On the next pass, start listening one beat before the change.",
    "at": [
-    "libraries/genre-room:482 step(recap)"
+    "libraries/genre-room:492 step(recap)"
    ]
   },
   {
@@ -47434,6 +47427,13 @@
     "pictures/spiral:73 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "af1e166273",
+   "text": "Press Show me, then Make this one different (in the length menu on a phone). Drag the notes in bars 2 and 3 to E5, D5, C5, then D5, A4, F#4. Remove both notes in bar 4. Drag G4 from step 37 to the end.",
+   "at": [
+    "tutorials/minuet:113 map:ask"
+   ]
   },
   {
    "id": "af23514c86",
@@ -48895,6 +48895,13 @@
    ]
   },
   {
+   "id": "b4b2929d5c",
+   "text": "You’re repeating C. The gaps leave room for a reply.",
+   "at": [
+    "studios/acid-line:48 step(recap)"
+   ]
+  },
+  {
    "id": "b4b7e1ea3e",
    "text": "Let the upper notes ring together so you hear the whole C major chord by the time you reach E. A piano’s sustain pedal lifts the dampers to let the strings ring. Here PEDAL imitates that by slowing the fade after release.",
    "at": [
@@ -48943,8 +48950,8 @@
    "text": "Hear ",
    "at": [
     "libraries/genre-ears:14 step(goal)",
-    "libraries/genre-room:470 step(goal)",
-    "libraries/genre-room:515 step(goal)"
+    "libraries/genre-room:480 step(goal)",
+    "libraries/genre-room:525 step(goal)"
    ]
   },
   {
@@ -49071,6 +49078,13 @@
    "text": "Jingles on a frame.",
    "at": [
     "presets/models:80 map:about"
+   ]
+  },
+  {
+   "id": "b545ba5259",
+   "text": "The higher notes help you pick out the reply. Listen for two short climbs.",
+   "at": [
+    "studios/acid-line:96 step(recap)"
    ]
   },
   {
@@ -50418,7 +50432,7 @@
    "id": "ba19ed1774",
    "text": "Hear the change",
    "at": [
-    "libraries/genre-room:480 step(goal)"
+    "libraries/genre-room:490 step(goal)"
    ]
   },
   {
@@ -51091,6 +51105,13 @@
    "text": "Turn it until the gaps read 2, 2, 1, 2, 2, 2, 1.",
    "at": [
     "studios/chance-even:15 reaching(ask)"
+   ]
+  },
+  {
+   "id": "bc6cd17aa2",
+   "text": "Listen for the rise from D to E to G, then the drop to low A as the pattern repeats.",
+   "at": [
+    "tutorials/acid:117 map:recap"
    ]
   },
   {
@@ -52869,13 +52890,6 @@
    ]
   },
   {
-   "id": "c2ff4c10e5",
-   "text": "Try G, a perfect fifth above C, to leave major or minor open. For a clear minor sound, go up three semitones from C to E♭ (D# on the keys). The lower A# gives you a whole tone back up to C.",
-   "at": [
-    "studios/acid-line:49 because(why)"
-   ]
-  },
-  {
    "id": "c3031cbcfb",
    "text": "Nyog cag: two players take every other note of one line.",
    "at": [
@@ -54154,13 +54168,6 @@
    ]
   },
   {
-   "id": "c7eb9913cc",
-   "text": "C over the D bass gives you the seventh of D7. Hold C as the bass moves to G and you may still hear tension. Let C4 fall a semitone to B3 to settle on the major third of the G chord.",
-   "at": [
-    "tutorials/minuet:130 map:why"
-   ]
-  },
-  {
    "id": "c7ebe6173b",
    "text": "Walnut Fourths",
    "at": [
@@ -54767,13 +54774,6 @@
    "text": "An octave under",
    "at": [
     "studios/words-overtone:15 comparing(goal)"
-   ]
-  },
-  {
-   "id": "ca089b7492",
-   "text": "On the first bass box, tap six or more steps. Leave steps 5, 9 and 13 to the kick.",
-   "at": [
-    "studios/acid-line:46 step(ask)"
    ]
   },
   {
@@ -56129,7 +56129,7 @@
    "id": "cf41e0162e",
    "text": "Source edition · ",
    "at": [
-    "libraries/genre-room:488 step(recap)"
+    "libraries/genre-room:498 step(recap)"
    ]
   },
   {
@@ -57147,13 +57147,6 @@
    ]
   },
   {
-   "id": "d2e96afc6e",
-   "text": "Write the next three bars, one note per beat until the last. Move mostly to nearby light rows. On beat 2 of the last bar, step 41, hold down the final note and drag for two beats.",
-   "at": [
-    "tutorials/minuet:62 map:ask"
-   ]
-  },
-  {
    "id": "d2ebe20338",
    "text": "Fuzz 2X",
    "at": [
@@ -57888,7 +57881,7 @@
    "id": "d57c2cfddc",
    "text": ". This version uses ",
    "at": [
-    "libraries/genre-room:471 step(recap)"
+    "libraries/genre-room:481 step(recap)"
    ]
   },
   {
@@ -58186,7 +58179,7 @@
    "id": "d67c46b353",
    "text": ". Open it in the editor to keep working on it.",
    "at": [
-    "libraries/genre-room:552 step(recap)"
+    "libraries/genre-room:563 step(recap)"
    ]
   },
   {
@@ -58262,6 +58255,13 @@
    "text": "The left hand stays. All six choices for a bar fit its chord, so no throw can go wrong.",
    "at": [
     "studios/chance-dice:12 doing(recap)"
+   ]
+  },
+  {
+   "id": "d6cdaa7c01",
+   "text": "Start with the kick, then follow the hats so each bass note comes through. C gives you the minor third above A.",
+   "at": [
+    "tutorials/drop:86 map:why"
    ]
   },
   {
@@ -59662,6 +59662,13 @@
    ]
   },
   {
+   "id": "dbe0321b2e",
+   "text": "Keep the opening so you recognise the line. Let the last three notes climb. The middle one catches the last hat.",
+   "at": [
+    "tutorials/acid:112 map:why"
+   ]
+  },
+  {
    "id": "dbe65f8050",
    "text": "Every triangle and pitch node is pure SPL in canvas_view",
    "at": [
@@ -60122,7 +60129,7 @@
    "id": "dd739de386",
    "text": "Set BPM at the top to less than {b}. Count {m}.",
    "at": [
-    "libraries/genre-room:473 step(ask)"
+    "libraries/genre-room:483 step(ask)"
    ],
    "vars": [
     "b",
@@ -61308,13 +61315,6 @@
    ]
   },
   {
-   "id": "e1d8768e86",
-   "text": "Tap a note, then a key under the steps. Use at least three pitches. Try two amber Cs an octave apart.",
-   "at": [
-    "studios/acid-line:52 step(ask)"
-   ]
-  },
-  {
    "id": "e1da445aa1",
    "text": "Four operators with a high bell at the front of each note.",
    "at": [
@@ -61334,6 +61334,13 @@
    "text": "It does not sound late. It sounds relaxed, and a little heavier.",
    "at": [
     "studios/rhythm-late:12 lagging(recap)"
+   ]
+  },
+  {
+   "id": "e1eed1093b",
+   "text": "Listen to the bass around the clap on beat 4. Can you hear where the climb begins?",
+   "at": [
+    "tutorials/acid:132 map:recap"
    ]
   },
   {
@@ -61724,6 +61731,13 @@
    "text": "Hear every note alike, then the last of each sign held.",
    "at": [
     "studios/writing-shape:16 compared(ask)"
+   ]
+  },
+  {
+   "id": "e38113ea77",
+   "text": "Sing F♯ up to G. That last semitone leads you home. Hold G for the whole bar so the tune comes to rest.",
+   "at": [
+    "tutorials/minuet:112 map:why"
    ]
   },
   {
@@ -63780,13 +63794,6 @@
    "max": 40
   },
   {
-   "id": "eaa3e7f901",
-   "text": "For now you’re repeating C, the root. Look for two pairs of notes on adjacent steps so you can try slides later.",
-   "at": [
-    "studios/acid-line:48 step(recap)"
-   ]
-  },
-  {
    "id": "eaa4f6a53f",
    "text": "A wah that opens as you play harder.",
    "at": [
@@ -64027,13 +64034,6 @@
    "max": 180
   },
   {
-   "id": "eb761298fc",
-   "text": "On the second bass box, press ROLL A LINE or tap in at least four notes where the first box rests.",
-   "at": [
-    "studios/acid-line:94 step(ask)"
-   ]
-  },
-  {
    "id": "eb7efe0762",
    "text": "G sharp, D",
    "at": [
@@ -64073,7 +64073,7 @@
    "id": "eb985cf4ee",
    "text": "Press ANOTHER. Listen for a change in the attack, the speed or how close the players sound.",
    "at": [
-    "libraries/genre-room:484 step(ask)"
+    "libraries/genre-room:494 step(ask)"
    ]
   },
   {
@@ -64146,7 +64146,7 @@
    "id": "ebd2a2ba2c",
    "text": "Write the ",
    "at": [
-    "libraries/genre-room:531 let goal"
+    "libraries/genre-room:541 let goal"
    ]
   },
   {
@@ -65690,7 +65690,7 @@
    "id": "f1cd3d69cb",
    "text": ". Pick out the drums, bass, keys and lead in turn. Mute one part to hear the others.",
    "at": [
-    "libraries/genre-room:517 step(ask)"
+    "libraries/genre-room:527 step(ask)"
    ]
   },
   {
@@ -66184,7 +66184,7 @@
    "id": "f33613ec13",
    "text": "Follow one part",
    "at": [
-    "libraries/genre-room:475 step(goal)"
+    "libraries/genre-room:485 step(goal)"
    ]
   },
   {

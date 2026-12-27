@@ -444,13 +444,18 @@ function rulesOf(g, part, pat, most) {
   }
   return { rules, also };
 }
-/** what the band does in the first bar of a section, for the words that ask you to write it: whether the kick and the
- * backbeat play, and how many notes the bass has, on which keys @param {string} k */
+/** First-bar drum grids and bass notes for this section's lesson. @param {string} k */
 const bandDoes = k => {
   const g = genreOf(U.room.genre), ex = examples[k] || [], bar = g ? g.pulse.steps : 16, kit = /** @type {{ name?: string }[]} */ (M.song.tracks[0].kit || []);
   const first = (/** @type {number} */ t) => ((ex[t] && ex[t].notes) || []).filter((/** @type {Note} */ q) => q.s < bar).sort((/** @type {Note} */ a, /** @type {Note} */ b) => a.s - b.s);
-  const lanes = first(0).map((/** @type {Note} */ q) => laneOf(String((kit[q.n] || {}).name || '').toUpperCase())), bass = first(1);
-  return { kick: lanes.includes('K'), back: lanes.includes('S') || lanes.includes('C'), bass: bass.length, keys: [...new Set(bass.map((/** @type {Note} */ q) => NOTE_WORDS[q.n % 12]))] };
+  const drums = /** @type {Record<string, string>} */ ({}), bass = first(1);
+  for (const q of first(0)) {
+    const lane = laneOf(String(kit[q.n]?.name || '').toUpperCase());
+    if (!lane) continue;
+    const row = drums[lane] || '.'.repeat(bar), i = Math.floor(q.s);
+    drums[lane] = row.slice(0, i) + 'x' + row.slice(i + 1);
+  }
+  return { drums, bass: bass.length, keys: [...new Set(bass.map((/** @type {Note} */ q) => NOTE_WORDS[q.n % 12]))] };
 };
 A.roomFit = () => { const s = A.roomStep(); return s && s.section && s.part != null ? fit(s.section, s.part) : null; };
 
@@ -516,9 +521,10 @@ A.roomPad = () => {
   const theirs = /** @type {Note[]} */ ((m.ex && m.ex.notes) || []);
   if (part === 0) {
     const kit = /** @type {{ name?: string }[]} */ (M.song.tracks[0].kit || []), rows = [];
-    for (const ln of Object.keys(g.drums || {})) {
+    const drums = theirs.length ? bandDoes(st.section).drums : g.drums || {};
+    for (const ln of new Set([...Object.keys(g.drums || {}), ...Object.keys(drums)])) {
       const n = kit.findIndex(q => laneOf(String(q.name || '').toUpperCase()) === ln);
-      if (n >= 0) rows.push({ label: LANE_WORDS[ln] || ln, n, root: ln === 'K', ref: !theirs.length || theirs.some(q => laneOf(String((kit[q.n] || {}).name || '').toUpperCase()) === ln) ? String(g.drums[ln]) : '' }); // (a drum the band leaves out here is not marked)
+      if (n >= 0) rows.push({ label: LANE_WORDS[ln] || ln, n, root: ln === 'K', ref: drums[ln] || '' });
     }
     return { drum: true, steps: Math.min(bar, m.pat.len || bar), beat, rows, notes };
   }
