@@ -25,9 +25,9 @@ const db = v => 20 * Math.log10(Math.max(1e-6, v));
 // ---- which picture
 const KIND = {};
 for (const [kind, names] of Object.entries({
-  taps: 'ECHO|PING-PONG|TAPE ECHO|FIR ECHO|PING-PONG II|MAIL ECHO|CLOUD|WEATHER',
+  taps: 'DELAYLAB|ECHO|PING-PONG|TAPE ECHO|FIR ECHO|PING-PONG II|MAIL ECHO|CLOUD|WEATHER',
   decay: 'HALL|PLATE|ROOM|GATED|SHIMMER|REVERSE|SPRING|CONVOLVER|HALL 16|TANK|SHOEBOX',
-  response: 'FILTERLAB|SURGICAL EQ|FILTER|MULTIMODE|WAH|FORMANT|EXCITER|RESONATOR|VOCODER|LO-FI|FLANGER|PHASER',
+  response: 'FREQLAB|FILTERLAB|SURGICAL EQ|FILTER|MULTIMODE|WAH|FORMANT|EXCITER|RESONATOR|VOCODER|LO-FI|FLANGER|PHASER',
   transfer: 'FUZZLAB|DRIVE|FUZZ|CRUSHER|TAPE|DIODE CLIP|AMP',
   level: 'LIMITLAB|COMPRESSOR|LIMITER|NOISE GATE|MULTIBAND|DE-ESSER',
   cycle: 'TREMOLO|AUTOPAN|ROTARY|TRANCE GATE|SPONSOR DUCK',
@@ -225,6 +225,13 @@ const MEASURE = {
     const free = { FLANGER: [0, 40], PHASER: [0, 30], BBD: [2, 60], FORMANT: [3, null] }[u.type], beats = R, F = 4096; let bpm = job.bpm;
     const moving = beats > 0 || (free && !(u.type === 'FORMANT' && !(u.p[3] > 0)));
     const v = Object.assign({}, u, { p: u.p.slice() });
+    if (u.type === 'FREQLAB') {
+      // Probe the wet sections. Mono noise cannot excite a Side detector.
+      v.mix=100;
+      v.p[108]=50; v.p[109]=v.p[208]=0;
+      for(let i=10;i<89;i+=10) v.p[i]=0;
+      for(let i=112;i<208;i+=3) v.p[i]=0;
+    }
     if (u.type === 'FILTERLAB') {
       // Solo the filter path. Probe both channels since the test noise
       // is mono and would leave a Side-only filter with no input.
@@ -245,7 +252,7 @@ const MEASURE = {
     for (let t = 0; t < T; ++t) {
       const at = T > 1 ? Math.round(t / T * secs * SR) : y.L.length - F;
       const a = spectrum(i => (y.L[at + i] || 0), 0), b = spectrum(i => (y.R[at + i] || 0), 0);
-      if (u.type === 'FILTERLAB') {
+      if (u.type === 'FILTERLAB' || u.type === 'FREQLAB') {
         const gain = k => 10 * Math.log10(Math.max(1e-9, (a[k] + b[k]) / (2 * inn[k])));
         curves.push(round3(hz.map(f => {
           const bin = f * F / SR, k = Math.floor(bin);
@@ -324,7 +331,7 @@ function remembers(play) {
 function measure(e, job) {
   const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 1, 1000), key: job.key, scale: job.scale };
   // A synced send stores the division separately. A format 5 insert reads P1.
-  if (u.send && u.sync && u.div != null && /^(ECHO|PING-PONG|TAPE ECHO)$/.test(u.type)) u.p[0] = u.div;
+  if (u.send && u.sync && u.div != null && /^(DELAYLAB|ECHO|PING-PONG|TAPE ECHO)$/.test(u.type)) u.p[0] = u.div;
   const play = (name, f, secs, v, bpm, beat) => b.play(v || u, bpm || j.bpm, beat ? { ...j, beat } : j, name, f, secs);
   let kind = kindOf(u); if (kind === 'transfer' && u.type === 'USER' && remembers(play)) kind = 'level';
   return Object.assign({ kind }, MEASURE[kind](play, u, j, round(u), b.take));

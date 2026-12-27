@@ -660,7 +660,11 @@ function frame(t) {
   if (p) { const size = p.spec.cvs.clientWidth + 'x' + p.xy.cvs.clientWidth; if (sounds || lab.shown !== r.key + size || lab.fresh) { lab.shown = sounds ? '' : r.key + size; again = 24; }
   if (sounds || again-- > 0) {
     const data = { mono: r.mono, l: r.l, r: r.r, bins: r.bins, sampleRate: r.ac.sampleRate }, info = S.analyzeFrame(data, 120, { nowMs: t });
-    S.render(p.wave.cvs, data, { mode: 'wave', info }); S.render(p.xy.cvs, data, { mode: 'xy', info });
+    if (due) {
+      const v=root.S88Bench.settings({set:{VOLTS:80}});
+      root.S88Beam.preview(p.wave.cvs,r.l,r.r,data.sampleRate,v);
+      root.S88Beam.preview(p.xy.cvs,r.l,r.r,data.sampleRate,{...v,MODE:100});
+    }
     if (due) { slow = t; S.render(p.spec.cvs, data, { mode: 'spec', info }); scroll(p.roll, r, t); partials(p.part, r, pal); }
     beating(p.beat, n, pal);
   } }

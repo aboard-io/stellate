@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import {source,preset} from '../tools/labs-audio.mjs';
 const {S88:M,S88FxFace:F,S88App:A}=window;
 const clips=await Promise.all([0,1,2].map(i=>source(i)));
-for(const type of ['FUZZLAB','FILTERLAB']) {
+for(const type of ['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB']) {
   const sheet=F.sheetOf(M.insert({type}),M.song), bank=[];
   let worst=0, top=-Infinity;
   for(const {name} of sheet.presets) {
-    const unit=preset(type,name), filter=type==='FILTERLAB';
+    const unit=preset(type,name), filter=type!=='FUZZLAB';
     if (filter) assert.equal(unit.p[sheet.lab.matrix-2],0,name);
     const results=clips.map(render=>{
       const {level,y}=render(unit,true);

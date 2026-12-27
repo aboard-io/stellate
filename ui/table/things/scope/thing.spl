@@ -1,0 +1,81 @@
+# @title Oscilloscope
+# @about Follow a sound in time or plot two sounds against one another.
+thing scope v1
+  stands 62 42 42
+  weighs 16300
+  solid box 0 0 0 62 42 42
+  price 0
+  in "Probe A"
+  in "Probe B"
+  knob TIME = 40
+  control TIME "Time / div" choice 0 10 "" "Ten squares across."
+  mark TIME 0 "0.1 ms"
+  mark TIME 10 "0.2 ms"
+  mark TIME 20 "0.5 ms"
+  mark TIME 30 "1 ms"
+  mark TIME 40 "2 ms"
+  mark TIME 50 "5 ms"
+  mark TIME 60 "10 ms"
+  mark TIME 70 "20 ms"
+  mark TIME 80 "50 ms"
+  mark TIME 90 "100 ms"
+  mark TIME 100 "200 ms"
+  knob VOLTS = 60
+  control VOLTS "Volts / div" choice 0 5 "" "Full scale is one volt peak."
+  mark VOLTS 0 "10 mV"
+  mark VOLTS 20 "20 mV"
+  mark VOLTS 40 "50 mV"
+  mark VOLTS 60 "100 mV"
+  mark VOLTS 80 "200 mV"
+  mark VOLTS 100 "500 mV"
+  knob LEVEL = 50
+  control LEVEL "Trigger level" linear -1 1 "V" "Start a sweep at this voltage."
+  knob SLOPE = 0
+  control SLOPE "Slope" choice 0 1 "" "Which way the wave crosses the level."
+  mark SLOPE 0 "Rising"
+  mark SLOPE 100 "Falling"
+  knob FROM = 0
+  control FROM "Trigger input" choice 0 1 "" "The sound that starts the sweep."
+  mark FROM 0 "A"
+  mark FROM 100 "B"
+  knob MODE = 0
+  control MODE "Trace" choice 0 4 "" "Chop alternates between the two beams."
+  mark MODE 0 "A"
+  mark MODE 25 "Chop"
+  mark MODE 50 "A + B"
+  mark MODE 75 "A − B"
+  mark MODE 100 "X–Y"
+  knob DECAY = 50
+  control DECAY "Phosphor" choice 0 2 "" "How long the light stays."
+  mark DECAY 0 "Short"
+  mark DECAY 50 "Medium"
+  mark DECAY 100 "Long"
+  knob SINGLE = 0
+  control SINGLE "Sweep" choice 0 1 "" "Auto runs freely if the level is out of reach."
+  mark SINGLE 0 "Auto"
+  mark SINGLE 100 "Single"
+  knob FIRST = 20
+  control FIRST "Cursor 1" linear 0 100 "%" "Put this on a crest."
+  knob LAST = 45
+  control LAST "Cursor 2" linear 0 100 "%" "Put this on the following crest."
+  knob CURSORS = 0
+  switch CURSORS "Cursors" "Read the interval and both voltages."
+  main TIME
+  handle TIME across
+  handle VOLTS up
+  group "Deflection" TIME VOLTS MODE DECAY
+  group "Trigger" LEVEL FROM SLOPE SINGLE
+  group "Measure" CURSORS FIRST LAST
+  preset "Steady wave" TIME 40
+  preset "Attack of a drum" TIME 60 LEVEL 54 DECAY 100
+  preset "Left against right" MODE 100 TIME 50 VOLTS 80
+  preset "Before and after an effect" MODE 25 VOLTS 80
+  preset "Two instruments against each other" MODE 100 DECAY 100
+  preset "Slow swell" TIME 100 DECAY 0 VOLTS 80
+  preset "One single hit" TIME 70 SINGLE 100 LEVEL 53
+  preset "Beating of two notes" TIME 90 MODE 50 DECAY 0 VOLTS 80
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "A probe leaves the sound where it was."
+  when alone "A reads the left of the mix and B the right."

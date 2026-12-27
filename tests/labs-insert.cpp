@@ -56,10 +56,10 @@ static void bypass() {
 }
 static void routes() {
     int flags=0;
-    for(int k=0;k<4;k++) for(int q:{int(DI_MIX),int(DI_KEYHP),0,157}) {
+    for(int type:{INS_FUZZLAB,INS_FREQLAB,INS_DELAYLAB}) for(int k=0;k<4;k++) for(int q:{int(DI_MIX),int(DI_KEYHP),0,157}) {
         auto t=std::make_unique<Track>();
         t->inserts.size(k+1);
-        auto& s=t->inserts[k]; s.type=INS_FUZZLAB;
+        auto& s=t->inserts[k]; s.type=type;
         if(q==157) {
             t->patterns.resize(1);
             auto& lane=t->patterns[0].lanes.emplace_back();
@@ -68,7 +68,7 @@ static void routes() {
         resolveDests(*t);
         flags+=t->labMoves && s.labReturn==(q==157);
     }
-    printf("1 lab destinations %d/16\n",flags); errors+=flags!=16;
+    printf("1 lab destinations %d/48\n",flags); errors+=flags!=48;
 }
 
 static void transitions(int type,int block,int sr,float mix) {
@@ -76,7 +76,7 @@ static void transitions(int type,int block,int sr,float mix) {
     auto song=std::make_unique<Song>();
     InsertSlot s; s.type=type;s.on=true;s.mix=mix;
     for(int k=0;k<insertKnobs(type);k++) s.p[k]=insertUnset(type,k);
-    s.p[9]=0;
+    if(type==INS_DELAYLAB) {s.p[11]=.5;s.p[12]=50;} else s.p[9]=0;
     if(type==INS_FUZZLAB) s.p[58]=0;
     ip->prepare(sr,true,true,true);ip->provisionPack(type);
     ip->provisionConv(s);ip->provisionMicro(s,*song);ip->atOnce();
@@ -104,8 +104,12 @@ static void transitions(int type,int block,int sr,float mix) {
         }
     };
     play(1000);
+    // On the echo let the delayed initial DC step arrive before measuring edits.
+    if(type==INS_DELAYLAB) {play(sr/10);step=0;zeros=0;}
     for(int count:{1,2,3,4,0,1}) {
         if(type==INS_LIMITLAB) s.p[150]=count%2*100;
+        else if(type==INS_DELAYLAB) {s.p[5]=count*17;s.p[4]=count%2*100;s.p[0]=count*15;}
+        else if(type==INS_FREQLAB) s.p[9]=count%2?8:23;
         else for(int j=0;j<4;j++) s.p[9+j*7]=j<count?4:0;
         play(sr/50);
     }
@@ -170,6 +174,9 @@ int main(){
         transitions(type,63,48000,100);
         transitions(type,1,96000,0);
     }
+    for(int type:{INS_FREQLAB,INS_DELAYLAB}) for(int sr:{48000,96000})
+        for(int block:{1,16,63,128,256}) for(float mix:{0.f,37.f})
+            transitions(type,block,sr,mix);
     bypass();
     auto x=render(63,false,8000), y=render(1,false,8000,M_PI/2);
     double low=1,high=0;

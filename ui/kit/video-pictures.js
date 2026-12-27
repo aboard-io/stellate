@@ -40,7 +40,18 @@ function make(id, over) {
 const told = key => root.S88App.filmStock.of(key)?.words || [];
 let photos = null, catalogue = null;
 async function things() {
-  if (catalogue) return catalogue;
+  const current = list => {
+    const table = root.S88?.song?.tracks.find(t => t.host?.id === 'tabletop');
+    const synths = table?.host.state.things.filter(q => q.kind === 'videosynth' || q.kind === 'scope') || [];
+    return synths.map(({slot,kind}) => kind === 'scope' ? {
+      id: 'CLIP:scope:' + slot, label: 'scope:' + slot, group: 'Clips', art: KINDS.CLIP[1],
+      words: ['oscilloscope','scope'], sub: '', line: WHAT.CLIP
+    } : ({
+      id: 'CLIP:synth:' + slot, label: 'synth:' + slot, group: 'Clips', art: KINDS.CLIP[1],
+      words: ['video','synth'], sub: '', line: WHAT.CLIP
+    })).concat(list);
+  };
+  if (catalogue) return current(catalogue);
   photos = photos || fetch('photos/index.json').then(r => (r.ok ? r.json() : [])).catch(() => []);
   const list = [], add = (id, label, group, words, first) => { const o = make(id); list.push({ id, label, group, art: iconOf(o), sub: '', words, first, line: WHAT[o.kind] || '' }); };
   let n = 0;
@@ -54,7 +65,7 @@ async function things() {
   for (const k of ['WAVE', 'BARSEQ']) add(k + ':', KINDS[k][0], 'The sound', ['scope', 'spectrum', 'music'], n++);
   const L = root.S88SolidLib;
   for (const s of (L ? L.items() : [])) add('SOLID3D:' + s.id, cap(s.name), 'Solids: ' + s.folder.toLowerCase(), [s.tags || '', '3d'], s.id === 'CREATURES/DUCK' ? n++ : null);
-  return (catalogue = list);
+  return current(catalogue = list);
 }
 const WHAT = { VSE: 'Fills the picture and moves by itself.', MOVING: 'Fills the picture and moves by itself.', CLIP: 'A short film, round and round.', PHOTO: 'Fills the picture.', SOLID3D: 'A solid thing that turns.', TEXT: 'Your own words.', LYRICS: 'The words the song sings, as it sings them.',
   WAVE: 'Draws the sound as it plays.', BARSEQ: 'Low notes at the left, high at the right.' };
@@ -72,7 +83,14 @@ const changes = () => VE().TRANS_MODES.map(m => ({ id: m.id, label: changeName(m
 
 // ---- a spec is a key (what is in the picture) and a way to draw it
 const seen = o => { const { id, name, ...rest } = o; return rest; };
-const sceneKey = sc => JSON.stringify([VE().W, sc.bg, (sc.layers || []).map(l => [l.mute, l.solo, l.blend, l.opacity]), (sc.objects || []).map(seen)]);
+// A desk reads the immutable score too (notes, automation, media and patch).
+let lastSong, songKey = 0;
+function deskKey(sc) {
+  if (!sc.objects?.some(o => o.kind === 'SCENE' || /^(?:scope|synth):/.test(o.clip) || o.fx?.some(f => /^(?:scope|synth):/.test(f.with?.clip)))) return 0;
+  if (root.S88.song !== lastSong) { lastSong = root.S88.song; songKey++; }
+  return songKey;
+}
+const sceneKey = sc => JSON.stringify([deskKey(sc), VE().W, sc.bg, (sc.layers || []).map(l => [l.mute, l.solo, l.blend, l.opacity]), (sc.objects || []).map(seen)]);
 const alone = (o, bg) => ({ bg: bg || '#16181d', bars: 4, layers: null, objects: [{ ...o, visible: true, at: 0, len: 0, layer: 0, blend: 'NORMAL', fadeIn: 0, fadeOut: 0, wipeIn: 'NONE' }] });
 // words, bars and stars are small in a scene: in a picture of their own they are large and in the middle of it
 function shown(o, fresh) {

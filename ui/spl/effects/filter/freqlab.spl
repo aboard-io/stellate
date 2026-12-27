@@ -1,0 +1,596 @@
+# Generated from libraries/labs by tools/spl_labs.mjs
+# @title Freqlab
+# @insert FREQLAB
+# @icon fx:FILTER
+# @about Add a point to cut a ring or lift a note. Let a second track move the curve.
+effect FREQLAB
+  about "Add a point to cut a ring or lift a note. Let a second track move the curve."
+  family eq
+  faceplate "Freqlab"
+  input B optional "Hears"
+  knob SHIFT = 50
+  control SHIFT "Shift" linear -12 12 "st"
+  knob AMOUNT = 50
+  control AMOUNT "Amount" linear 0 200 "%"
+  knob WIDTH = 42.857143
+  control WIDTH "Width" linear 25 200 "%"
+  knob RANGE = 50
+  control RANGE "Range" linear 0 200 "%"
+  knob ISOLATE = 0
+  control ISOLATE "Isolator" choice 0 1 ""
+  mark ISOLATE 0 "Off"
+  mark ISOLATE 100 "On"
+  knob LOWGAIN = 50
+  control LOWGAIN "Low" linear 0 200 "%"
+  knob MIDGAIN = 50
+  control MIDGAIN "Middle" linear 0 200 "%"
+  knob HIGHGAIN = 50
+  control HIGHGAIN "High" linear 0 200 "%"
+  knob SPLIT = 33
+  control SPLIT "Split" exp 100 800 "Hz"
+  knob KIND1 = 8
+  control KIND1 "Section" choice 0 13 ""
+  mark KIND1 0 "Off"
+  mark KIND1 8 "Bell"
+  mark KIND1 15 "Lo shelf"
+  mark KIND1 23 "Hi shelf"
+  mark KIND1 31 "Lo 12"
+  mark KIND1 38 "Lo 24"
+  mark KIND1 46 "Lo 48"
+  mark KIND1 54 "Hi 12"
+  mark KIND1 62 "Hi 24"
+  mark KIND1 69 "Hi 48"
+  mark KIND1 77 "Notch"
+  mark KIND1 85 "Tilt"
+  mark KIND1 92 "Predict"
+  mark KIND1 100 "Smooth"
+  knob SIDE1 = 0
+  control SIDE1 "Channel" choice 0 4 ""
+  mark SIDE1 0 "Stereo"
+  mark SIDE1 25 "Mid"
+  mark SIDE1 50 "Side"
+  mark SIDE1 75 "Left"
+  mark SIDE1 100 "Right"
+  knob FREQ1 = 38.795
+  control FREQ1 "Frequency" exp 20 18000 "Hz"
+  knob GAIN1 = 45.833333
+  control GAIN1 "Gain" linear -18 18 "dB"
+  knob Q1 = 21.934
+  control Q1 "Width" exp 0.35 20 "Q"
+  knob THRESH1 = 48
+  control THRESH1 "Threshold" linear -60 0 "dB"
+  knob SWING1 = 50
+  control SWING1 "Dynamic range" linear -18 18 "dB"
+  knob OPEN1 = 45
+  control OPEN1 "Attack" exp 1 100 "ms"
+  knob CLOSE1 = 54
+  control CLOSE1 "Release" exp 10 1000 "ms"
+  knob TRIGGER1 = 0
+  control TRIGGER1 "Detector" choice 0 1 ""
+  mark TRIGGER1 0 "Local"
+  mark TRIGGER1 100 "Hears"
+  knob KIND2 = 0
+  control KIND2 "Section" choice 0 13 ""
+  mark KIND2 0 "Off"
+  mark KIND2 8 "Bell"
+  mark KIND2 15 "Lo shelf"
+  mark KIND2 23 "Hi shelf"
+  mark KIND2 31 "Lo 12"
+  mark KIND2 38 "Lo 24"
+  mark KIND2 46 "Lo 48"
+  mark KIND2 54 "Hi 12"
+  mark KIND2 62 "Hi 24"
+  mark KIND2 69 "Hi 48"
+  mark KIND2 77 "Notch"
+  mark KIND2 85 "Tilt"
+  mark KIND2 92 "Predict"
+  mark KIND2 100 "Smooth"
+  knob SIDE2 = 0
+  control SIDE2 "Channel" choice 0 4 ""
+  mark SIDE2 0 "Stereo"
+  mark SIDE2 25 "Mid"
+  mark SIDE2 50 "Side"
+  mark SIDE2 75 "Left"
+  mark SIDE2 100 "Right"
+  knob FREQ2 = 30
+  control FREQ2 "Frequency" exp 20 18000 "Hz"
+  knob GAIN2 = 50
+  control GAIN2 "Gain" linear -18 18 "dB"
+  knob Q2 = 21.934
+  control Q2 "Width" exp 0.35 20 "Q"
+  knob THRESH2 = 48
+  control THRESH2 "Threshold" linear -60 0 "dB"
+  knob SWING2 = 50
+  control SWING2 "Dynamic range" linear -18 18 "dB"
+  knob OPEN2 = 45
+  control OPEN2 "Attack" exp 1 100 "ms"
+  knob CLOSE2 = 54
+  control CLOSE2 "Release" exp 10 1000 "ms"
+  knob TRIGGER2 = 0
+  control TRIGGER2 "Detector" choice 0 1 ""
+  mark TRIGGER2 0 "Local"
+  mark TRIGGER2 100 "Hears"
+  knob KIND3 = 0
+  control KIND3 "Section" choice 0 13 ""
+  mark KIND3 0 "Off"
+  mark KIND3 8 "Bell"
+  mark KIND3 15 "Lo shelf"
+  mark KIND3 23 "Hi shelf"
+  mark KIND3 31 "Lo 12"
+  mark KIND3 38 "Lo 24"
+  mark KIND3 46 "Lo 48"
+  mark KIND3 54 "Hi 12"
+  mark KIND3 62 "Hi 24"
+  mark KIND3 69 "Hi 48"
+  mark KIND3 77 "Notch"
+  mark KIND3 85 "Tilt"
+  mark KIND3 92 "Predict"
+  mark KIND3 100 "Smooth"
+  knob SIDE3 = 0
+  control SIDE3 "Channel" choice 0 4 ""
+  mark SIDE3 0 "Stereo"
+  mark SIDE3 25 "Mid"
+  mark SIDE3 50 "Side"
+  mark SIDE3 75 "Left"
+  mark SIDE3 100 "Right"
+  knob FREQ3 = 40
+  control FREQ3 "Frequency" exp 20 18000 "Hz"
+  knob GAIN3 = 50
+  control GAIN3 "Gain" linear -18 18 "dB"
+  knob Q3 = 21.934
+  control Q3 "Width" exp 0.35 20 "Q"
+  knob THRESH3 = 48
+  control THRESH3 "Threshold" linear -60 0 "dB"
+  knob SWING3 = 50
+  control SWING3 "Dynamic range" linear -18 18 "dB"
+  knob OPEN3 = 45
+  control OPEN3 "Attack" exp 1 100 "ms"
+  knob CLOSE3 = 54
+  control CLOSE3 "Release" exp 10 1000 "ms"
+  knob TRIGGER3 = 0
+  control TRIGGER3 "Detector" choice 0 1 ""
+  mark TRIGGER3 0 "Local"
+  mark TRIGGER3 100 "Hears"
+  knob KIND4 = 0
+  control KIND4 "Section" choice 0 13 ""
+  mark KIND4 0 "Off"
+  mark KIND4 8 "Bell"
+  mark KIND4 15 "Lo shelf"
+  mark KIND4 23 "Hi shelf"
+  mark KIND4 31 "Lo 12"
+  mark KIND4 38 "Lo 24"
+  mark KIND4 46 "Lo 48"
+  mark KIND4 54 "Hi 12"
+  mark KIND4 62 "Hi 24"
+  mark KIND4 69 "Hi 48"
+  mark KIND4 77 "Notch"
+  mark KIND4 85 "Tilt"
+  mark KIND4 92 "Predict"
+  mark KIND4 100 "Smooth"
+  knob SIDE4 = 0
+  control SIDE4 "Channel" choice 0 4 ""
+  mark SIDE4 0 "Stereo"
+  mark SIDE4 25 "Mid"
+  mark SIDE4 50 "Side"
+  mark SIDE4 75 "Left"
+  mark SIDE4 100 "Right"
+  knob FREQ4 = 50
+  control FREQ4 "Frequency" exp 20 18000 "Hz"
+  knob GAIN4 = 50
+  control GAIN4 "Gain" linear -18 18 "dB"
+  knob Q4 = 21.934
+  control Q4 "Width" exp 0.35 20 "Q"
+  knob THRESH4 = 48
+  control THRESH4 "Threshold" linear -60 0 "dB"
+  knob SWING4 = 50
+  control SWING4 "Dynamic range" linear -18 18 "dB"
+  knob OPEN4 = 45
+  control OPEN4 "Attack" exp 1 100 "ms"
+  knob CLOSE4 = 54
+  control CLOSE4 "Release" exp 10 1000 "ms"
+  knob TRIGGER4 = 0
+  control TRIGGER4 "Detector" choice 0 1 ""
+  mark TRIGGER4 0 "Local"
+  mark TRIGGER4 100 "Hears"
+  knob KIND5 = 0
+  control KIND5 "Section" choice 0 13 ""
+  mark KIND5 0 "Off"
+  mark KIND5 8 "Bell"
+  mark KIND5 15 "Lo shelf"
+  mark KIND5 23 "Hi shelf"
+  mark KIND5 31 "Lo 12"
+  mark KIND5 38 "Lo 24"
+  mark KIND5 46 "Lo 48"
+  mark KIND5 54 "Hi 12"
+  mark KIND5 62 "Hi 24"
+  mark KIND5 69 "Hi 48"
+  mark KIND5 77 "Notch"
+  mark KIND5 85 "Tilt"
+  mark KIND5 92 "Predict"
+  mark KIND5 100 "Smooth"
+  knob SIDE5 = 0
+  control SIDE5 "Channel" choice 0 4 ""
+  mark SIDE5 0 "Stereo"
+  mark SIDE5 25 "Mid"
+  mark SIDE5 50 "Side"
+  mark SIDE5 75 "Left"
+  mark SIDE5 100 "Right"
+  knob FREQ5 = 60
+  control FREQ5 "Frequency" exp 20 18000 "Hz"
+  knob GAIN5 = 50
+  control GAIN5 "Gain" linear -18 18 "dB"
+  knob Q5 = 21.934
+  control Q5 "Width" exp 0.35 20 "Q"
+  knob THRESH5 = 48
+  control THRESH5 "Threshold" linear -60 0 "dB"
+  knob SWING5 = 50
+  control SWING5 "Dynamic range" linear -18 18 "dB"
+  knob OPEN5 = 45
+  control OPEN5 "Attack" exp 1 100 "ms"
+  knob CLOSE5 = 54
+  control CLOSE5 "Release" exp 10 1000 "ms"
+  knob TRIGGER5 = 0
+  control TRIGGER5 "Detector" choice 0 1 ""
+  mark TRIGGER5 0 "Local"
+  mark TRIGGER5 100 "Hears"
+  knob KIND6 = 0
+  control KIND6 "Section" choice 0 13 ""
+  mark KIND6 0 "Off"
+  mark KIND6 8 "Bell"
+  mark KIND6 15 "Lo shelf"
+  mark KIND6 23 "Hi shelf"
+  mark KIND6 31 "Lo 12"
+  mark KIND6 38 "Lo 24"
+  mark KIND6 46 "Lo 48"
+  mark KIND6 54 "Hi 12"
+  mark KIND6 62 "Hi 24"
+  mark KIND6 69 "Hi 48"
+  mark KIND6 77 "Notch"
+  mark KIND6 85 "Tilt"
+  mark KIND6 92 "Predict"
+  mark KIND6 100 "Smooth"
+  knob SIDE6 = 0
+  control SIDE6 "Channel" choice 0 4 ""
+  mark SIDE6 0 "Stereo"
+  mark SIDE6 25 "Mid"
+  mark SIDE6 50 "Side"
+  mark SIDE6 75 "Left"
+  mark SIDE6 100 "Right"
+  knob FREQ6 = 70
+  control FREQ6 "Frequency" exp 20 18000 "Hz"
+  knob GAIN6 = 50
+  control GAIN6 "Gain" linear -18 18 "dB"
+  knob Q6 = 21.934
+  control Q6 "Width" exp 0.35 20 "Q"
+  knob THRESH6 = 48
+  control THRESH6 "Threshold" linear -60 0 "dB"
+  knob SWING6 = 50
+  control SWING6 "Dynamic range" linear -18 18 "dB"
+  knob OPEN6 = 45
+  control OPEN6 "Attack" exp 1 100 "ms"
+  knob CLOSE6 = 54
+  control CLOSE6 "Release" exp 10 1000 "ms"
+  knob TRIGGER6 = 0
+  control TRIGGER6 "Detector" choice 0 1 ""
+  mark TRIGGER6 0 "Local"
+  mark TRIGGER6 100 "Hears"
+  knob KIND7 = 0
+  control KIND7 "Section" choice 0 13 ""
+  mark KIND7 0 "Off"
+  mark KIND7 8 "Bell"
+  mark KIND7 15 "Lo shelf"
+  mark KIND7 23 "Hi shelf"
+  mark KIND7 31 "Lo 12"
+  mark KIND7 38 "Lo 24"
+  mark KIND7 46 "Lo 48"
+  mark KIND7 54 "Hi 12"
+  mark KIND7 62 "Hi 24"
+  mark KIND7 69 "Hi 48"
+  mark KIND7 77 "Notch"
+  mark KIND7 85 "Tilt"
+  mark KIND7 92 "Predict"
+  mark KIND7 100 "Smooth"
+  knob SIDE7 = 0
+  control SIDE7 "Channel" choice 0 4 ""
+  mark SIDE7 0 "Stereo"
+  mark SIDE7 25 "Mid"
+  mark SIDE7 50 "Side"
+  mark SIDE7 75 "Left"
+  mark SIDE7 100 "Right"
+  knob FREQ7 = 80
+  control FREQ7 "Frequency" exp 20 18000 "Hz"
+  knob GAIN7 = 50
+  control GAIN7 "Gain" linear -18 18 "dB"
+  knob Q7 = 21.934
+  control Q7 "Width" exp 0.35 20 "Q"
+  knob THRESH7 = 48
+  control THRESH7 "Threshold" linear -60 0 "dB"
+  knob SWING7 = 50
+  control SWING7 "Dynamic range" linear -18 18 "dB"
+  knob OPEN7 = 45
+  control OPEN7 "Attack" exp 1 100 "ms"
+  knob CLOSE7 = 54
+  control CLOSE7 "Release" exp 10 1000 "ms"
+  knob TRIGGER7 = 0
+  control TRIGGER7 "Detector" choice 0 1 ""
+  mark TRIGGER7 0 "Local"
+  mark TRIGGER7 100 "Hears"
+  knob KIND8 = 0
+  control KIND8 "Section" choice 0 13 ""
+  mark KIND8 0 "Off"
+  mark KIND8 8 "Bell"
+  mark KIND8 15 "Lo shelf"
+  mark KIND8 23 "Hi shelf"
+  mark KIND8 31 "Lo 12"
+  mark KIND8 38 "Lo 24"
+  mark KIND8 46 "Lo 48"
+  mark KIND8 54 "Hi 12"
+  mark KIND8 62 "Hi 24"
+  mark KIND8 69 "Hi 48"
+  mark KIND8 77 "Notch"
+  mark KIND8 85 "Tilt"
+  mark KIND8 92 "Predict"
+  mark KIND8 100 "Smooth"
+  knob SIDE8 = 0
+  control SIDE8 "Channel" choice 0 4 ""
+  mark SIDE8 0 "Stereo"
+  mark SIDE8 25 "Mid"
+  mark SIDE8 50 "Side"
+  mark SIDE8 75 "Left"
+  mark SIDE8 100 "Right"
+  knob FREQ8 = 90
+  control FREQ8 "Frequency" exp 20 18000 "Hz"
+  knob GAIN8 = 50
+  control GAIN8 "Gain" linear -18 18 "dB"
+  knob Q8 = 21.934
+  control Q8 "Width" exp 0.35 20 "Q"
+  knob THRESH8 = 48
+  control THRESH8 "Threshold" linear -60 0 "dB"
+  knob SWING8 = 50
+  control SWING8 "Dynamic range" linear -18 18 "dB"
+  knob OPEN8 = 45
+  control OPEN8 "Attack" exp 1 100 "ms"
+  knob CLOSE8 = 54
+  control CLOSE8 "Release" exp 10 1000 "ms"
+  knob TRIGGER8 = 0
+  control TRIGGER8 "Detector" choice 0 1 ""
+  mark TRIGGER8 0 "Local"
+  mark TRIGGER8 100 "Hears"
+  knob RATE1 = 46
+  control RATE1 "Rate 1" exp 0.02 20 "Hz"
+  knob WAVE1 = 0
+  control WAVE1 "Wave 1" choice 0 3 ""
+  mark WAVE1 0 "Sine"
+  mark WAVE1 33 "Triangle"
+  mark WAVE1 67 "Saw"
+  mark WAVE1 100 "Square"
+  knob PHASE1 = 0
+  control PHASE1 "Phase 1" linear 0 360 "°"
+  knob RATE2 = 46
+  control RATE2 "Rate 2" exp 0.02 20 "Hz"
+  knob WAVE2 = 0
+  control WAVE2 "Wave 2" choice 0 3 ""
+  mark WAVE2 0 "Sine"
+  mark WAVE2 33 "Triangle"
+  mark WAVE2 67 "Saw"
+  mark WAVE2 100 "Square"
+  knob PHASE2 = 0
+  control PHASE2 "Phase 2" linear 0 360 "°"
+  knob RATE3 = 46
+  control RATE3 "Rate 3" exp 0.02 20 "Hz"
+  knob WAVE3 = 0
+  control WAVE3 "Wave 3" choice 0 3 ""
+  mark WAVE3 0 "Sine"
+  mark WAVE3 33 "Triangle"
+  mark WAVE3 67 "Saw"
+  mark WAVE3 100 "Square"
+  knob PHASE3 = 0
+  control PHASE3 "Phase 3" linear 0 360 "°"
+  knob RATE4 = 46
+  control RATE4 "Rate 4" exp 0.02 20 "Hz"
+  knob WAVE4 = 0
+  control WAVE4 "Wave 4" choice 0 3 ""
+  mark WAVE4 0 "Sine"
+  mark WAVE4 33 "Triangle"
+  mark WAVE4 67 "Saw"
+  mark WAVE4 100 "Square"
+  knob PHASE4 = 0
+  control PHASE4 "Phase 4" linear 0 360 "°"
+  knob RISE1 = 24
+  control RISE1 "Rise 1" exp 1 2000 "ms"
+  knob FALL1 = 58
+  control FALL1 "Fall 1" exp 5 5000 "ms"
+  knob RISE2 = 24
+  control RISE2 "Rise 2" exp 1 2000 "ms"
+  knob FALL2 = 58
+  control FALL2 "Fall 2" exp 5 5000 "ms"
+  knob ATTACK = 30
+  control ATTACK "Rise" exp 1 1000 "ms"
+  knob RELEASE = 46
+  control RELEASE "Fall" exp 5 5000 "ms"
+  knob INPUT = 50
+  control INPUT "Input" linear -24 24 "dB"
+  knob OUTPUT = 50
+  control OUTPUT "Output" linear -18 18 "dB"
+  knob SAFE = 0
+  control SAFE "Safe clip" choice 0 1 ""
+  mark SAFE 0 "Off"
+  mark SAFE 100 "On"
+  knob EVEN = 0
+  control EVEN "Even" choice 0 1 ""
+  mark EVEN 0 "Off"
+  mark EVEN 100 "On"
+  knob ORDER = 0
+  knob SRC1 = 0
+  knob DST1 = 0
+  knob DEPTH1 = 50
+  control DEPTH1 "Depth 1" linear -100 100 "%"
+  knob SRC2 = 0
+  knob DST2 = 0
+  knob DEPTH2 = 50
+  control DEPTH2 "Depth 2" linear -100 100 "%"
+  knob SRC3 = 0
+  knob DST3 = 0
+  knob DEPTH3 = 50
+  control DEPTH3 "Depth 3" linear -100 100 "%"
+  knob SRC4 = 0
+  knob DST4 = 0
+  knob DEPTH4 = 50
+  control DEPTH4 "Depth 4" linear -100 100 "%"
+  knob SRC5 = 0
+  knob DST5 = 0
+  knob DEPTH5 = 50
+  control DEPTH5 "Depth 5" linear -100 100 "%"
+  knob SRC6 = 0
+  knob DST6 = 0
+  knob DEPTH6 = 50
+  control DEPTH6 "Depth 6" linear -100 100 "%"
+  knob SRC7 = 0
+  knob DST7 = 0
+  knob DEPTH7 = 50
+  control DEPTH7 "Depth 7" linear -100 100 "%"
+  knob SRC8 = 0
+  knob DST8 = 0
+  knob DEPTH8 = 50
+  control DEPTH8 "Depth 8" linear -100 100 "%"
+  knob SRC9 = 0
+  knob DST9 = 0
+  knob DEPTH9 = 50
+  control DEPTH9 "Depth 9" linear -100 100 "%"
+  knob SRC10 = 0
+  knob DST10 = 0
+  knob DEPTH10 = 50
+  control DEPTH10 "Depth 10" linear -100 100 "%"
+  knob SRC11 = 0
+  knob DST11 = 0
+  knob DEPTH11 = 50
+  control DEPTH11 "Depth 11" linear -100 100 "%"
+  knob SRC12 = 0
+  knob DST12 = 0
+  knob DEPTH12 = 50
+  control DEPTH12 "Depth 12" linear -100 100 "%"
+  knob SRC13 = 0
+  knob DST13 = 0
+  knob DEPTH13 = 50
+  control DEPTH13 "Depth 13" linear -100 100 "%"
+  knob SRC14 = 0
+  knob DST14 = 0
+  knob DEPTH14 = 50
+  control DEPTH14 "Depth 14" linear -100 100 "%"
+  knob SRC15 = 0
+  knob DST15 = 0
+  knob DEPTH15 = 50
+  control DEPTH15 "Depth 15" linear -100 100 "%"
+  knob SRC16 = 0
+  knob DST16 = 0
+  knob DEPTH16 = 50
+  control DEPTH16 "Depth 16" linear -100 100 "%"
+  knob SRC17 = 0
+  knob DST17 = 0
+  knob DEPTH17 = 50
+  control DEPTH17 "Depth 17" linear -100 100 "%"
+  knob SRC18 = 0
+  knob DST18 = 0
+  knob DEPTH18 = 50
+  control DEPTH18 "Depth 18" linear -100 100 "%"
+  knob SRC19 = 0
+  knob DST19 = 0
+  knob DEPTH19 = 50
+  control DEPTH19 "Depth 19" linear -100 100 "%"
+  knob SRC20 = 0
+  knob DST20 = 0
+  knob DEPTH20 = 50
+  control DEPTH20 "Depth 20" linear -100 100 "%"
+  knob SRC21 = 0
+  knob DST21 = 0
+  knob DEPTH21 = 50
+  control DEPTH21 "Depth 21" linear -100 100 "%"
+  knob SRC22 = 0
+  knob DST22 = 0
+  knob DEPTH22 = 50
+  control DEPTH22 "Depth 22" linear -100 100 "%"
+  knob SRC23 = 0
+  knob DST23 = 0
+  knob DEPTH23 = 50
+  control DEPTH23 "Depth 23" linear -100 100 "%"
+  knob SRC24 = 0
+  knob DST24 = 0
+  knob DEPTH24 = 50
+  control DEPTH24 "Depth 24" linear -100 100 "%"
+  knob SRC25 = 0
+  knob DST25 = 0
+  knob DEPTH25 = 50
+  control DEPTH25 "Depth 25" linear -100 100 "%"
+  knob SRC26 = 0
+  knob DST26 = 0
+  knob DEPTH26 = 50
+  control DEPTH26 "Depth 26" linear -100 100 "%"
+  knob SRC27 = 0
+  knob DST27 = 0
+  knob DEPTH27 = 50
+  control DEPTH27 "Depth 27" linear -100 100 "%"
+  knob SRC28 = 0
+  knob DST28 = 0
+  knob DEPTH28 = 50
+  control DEPTH28 "Depth 28" linear -100 100 "%"
+  knob SRC29 = 0
+  knob DST29 = 0
+  knob DEPTH29 = 50
+  control DEPTH29 "Depth 29" linear -100 100 "%"
+  knob SRC30 = 0
+  knob DST30 = 0
+  knob DEPTH30 = 50
+  control DEPTH30 "Depth 30" linear -100 100 "%"
+  knob SRC31 = 0
+  knob DST31 = 0
+  knob DEPTH31 = 50
+  control DEPTH31 "Depth 31" linear -100 100 "%"
+  knob SRC32 = 0
+  knob DST32 = 0
+  knob DEPTH32 = 50
+  control DEPTH32 "Depth 32" linear -100 100 "%"
+  knob CHANNEL = 0
+  control CHANNEL "Channel" choice 0 4 ""
+  mark CHANNEL 0 "Stereo"
+  mark CHANNEL 25 "Left"
+  mark CHANNEL 50 "Right"
+  mark CHANNEL 75 "Mid"
+  mark CHANNEL 100 "Side"
+  main SHIFT
+  picture filter
+  handle SHIFT across
+  handle AMOUNT up
+  live spectrum level
+  group "Path" ISOLATE LOWGAIN MIDGAIN HIGHGAIN SPLIT
+  group "Part 1" KIND1 SIDE1 FREQ1 GAIN1 Q1 THRESH1 SWING1 OPEN1 CLOSE1 TRIGGER1
+  group "Part 2" KIND2 SIDE2 FREQ2 GAIN2 Q2 THRESH2 SWING2 OPEN2 CLOSE2 TRIGGER2
+  group "Part 3" KIND3 SIDE3 FREQ3 GAIN3 Q3 THRESH3 SWING3 OPEN3 CLOSE3 TRIGGER3
+  group "Part 4" KIND4 SIDE4 FREQ4 GAIN4 Q4 THRESH4 SWING4 OPEN4 CLOSE4 TRIGGER4
+  group "Part 5" KIND5 SIDE5 FREQ5 GAIN5 Q5 THRESH5 SWING5 OPEN5 CLOSE5 TRIGGER5
+  group "Part 6" KIND6 SIDE6 FREQ6 GAIN6 Q6 THRESH6 SWING6 OPEN6 CLOSE6 TRIGGER6
+  group "Part 7" KIND7 SIDE7 FREQ7 GAIN7 Q7 THRESH7 SWING7 OPEN7 CLOSE7 TRIGGER7
+  group "Part 8" KIND8 SIDE8 FREQ8 GAIN8 Q8 THRESH8 SWING8 OPEN8 CLOSE8 TRIGGER8
+  group "Movement" RATE1 WAVE1 PHASE1 RATE2 WAVE2 PHASE2 RATE3 WAVE3 PHASE3 RATE4 WAVE4 PHASE4 RISE1 FALL1 RISE2 FALL2 ATTACK RELEASE INPUT OUTPUT SAFE EVEN ORDER
+  group "Routes 1" SRC1 DST1 DEPTH1 SRC2 DST2 DEPTH2 SRC3 DST3 DEPTH3 SRC4 DST4 DEPTH4 SRC5 DST5 DEPTH5 SRC6 DST6 DEPTH6 SRC7 DST7 DEPTH7 SRC8 DST8 DEPTH8
+  group "Routes 2" SRC9 DST9 DEPTH9 SRC10 DST10 DEPTH10 SRC11 DST11 DEPTH11 SRC12 DST12 DEPTH12 SRC13 DST13 DEPTH13 SRC14 DST14 DEPTH14 SRC15 DST15 DEPTH15 SRC16 DST16 DEPTH16
+  group "Routes 3" SRC17 DST17 DEPTH17 SRC18 DST18 DEPTH18 SRC19 DST19 DEPTH19 SRC20 DST20 DEPTH20 SRC21 DST21 DEPTH21 SRC22 DST22 DEPTH22 SRC23 DST23 DEPTH23 SRC24 DST24 DEPTH24
+  group "Routes 4" SRC25 DST25 DEPTH25 SRC26 DST26 DEPTH26 SRC27 DST27 DEPTH27 SRC28 DST28 DEPTH28 SRC29 DST29 DEPTH29 SRC30 DST30 DEPTH30 SRC31 DST31 DEPTH31 SRC32 DST32 DEPTH32
+  group "Routing" CHANNEL
+  preset "Clear mud" {}
+  preset "Soft air" {KIND1: 23, FREQ1: 78, GAIN1: 62, Q1: 12}
+  preset "Clear side bass" {KIND1: 38, SIDE1: 50, FREQ1: 39, GAIN1: 50, KIND2: 15, FREQ2: 19, GAIN2: 45}
+  preset "Room for the kick" {FREQ1: 21, GAIN1: 50, THRESH1: 32, SWING1: 30, OPEN1: 12, TRIGGER1: 100}
+  preset "Pull a ring" {KIND1: 77, FREQ1: 65, GAIN1: 50, Q1: 43}
+  preset "Three handles" {ISOLATE: 100, LOWGAIN: 56, MIDGAIN: 35, HIGHGAIN: 57, KIND1: 0}
+  preset "Warm the bow" {KIND1: 85, FREQ1: 64, GAIN1: 41, OUTPUT: 49}
+  preset "Bring out the pick" {FREQ1: 75, GAIN1: 65, Q1: 29, KIND2: 8, FREQ2: 44, GAIN2: 42}
+  preset "Light left hand" {KIND1: 15, FREQ1: 36, GAIN1: 32, Q1: 14}
+  preset "Find the note" {KIND1: 92, GAIN1: 81, Q1: 35}
+  preset "Round the bells" {KIND1: 100, FREQ1: 57, GAIN1: 70, Q1: 28}
+  preset "Thin window" {KIND1: 46, FREQ1: 37, GAIN1: 50, KIND2: 69, FREQ2: 79}
+  preset "Calm bright hits" {KIND1: 23, FREQ1: 76, GAIN1: 49, THRESH1: 24, SWING1: 34, OPEN1: 6, CLOSE1: 38}
+  preset "Low drum weight" {FREQ1: 18, GAIN1: 69, Q1: 30, KIND2: 8, FREQ2: 34, GAIN2: 37}
+  preset "Moving hollow" {KIND1: 77, FREQ1: 57, GAIN1: 50, Q1: 23, RATE1: 35, SRC1: 1, DST1: 11, DEPTH1: 63}
+  preset "Quiet centre" {SIDE1: 25, FREQ1: 55, GAIN1: 36, Q1: 8, KIND2: 23, SIDE2: 50, FREQ2: 73, GAIN2: 64}
+  native "FREQLAB"
+end

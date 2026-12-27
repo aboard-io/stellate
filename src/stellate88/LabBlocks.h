@@ -94,6 +94,12 @@ struct Movement {
     double before[4]{};
     bool begun[4]{};
     static int index(float v) { return int(std::clamp(v,0.f,100.f)+.5f); }
+    // Integers keep the original depth and Mix codes. A quarter step
+    // selects a field in the second bank without moving any old address.
+    static int destination(float v) {
+        const int k=index(v);
+        return v==k+.25f ? k+100 : k;
+    }
     static int used(const float* rows, bool follow=false) {
         int mask=0;
         for(int i=0;i<32;i++,rows+=3) {
@@ -164,18 +170,19 @@ struct Movement {
         double mix=0, depth[32]{};
         int dependencies[32]{}, queue[32], n=0;
         for(int i=0;i<32;i++) {
-            int code=index(rows[3*i]), k=index(rows[3*i+1]);
+            int code=index(rows[3*i]), k=destination(rows[3*i+1]);
             if(code%8 && code<64 && k>=64 && k<96) ++dependencies[k-64];
         }
         for(int i=0;i<32;i++) if(!dependencies[i]) queue[n++]=i;
         for(int j=0;j<n;j++) {
             int i=queue[j];
             auto q=rows+3*i;
-            int code=index(q[0]), k=index(q[1]), via=code/8;
+            int code=index(q[0]), k=destination(q[1]), via=code/8;
             if (!(code%8) || via>7) continue;
             double v = (missing&(1<<via)) ? 0 : !via ? 1 : via<=4 ? .5+.5*src[via] : src[via];
             const double amount=src[code%8]*v*std::clamp(2*q[2]-100+depth[i],-100.,100.);
-            if(k==99) mix+=amount*.01;
+            if(k>=100 && k-36<count && (k-36>=end || !steps[k-36])) values[k-36]+=amount;
+            else if(k==99) mix+=amount*.01;
             else if(k>=64 && k<96) {
                 depth[k-64]+=amount;
                 if(!--dependencies[k-64]) queue[n++]=k-64;

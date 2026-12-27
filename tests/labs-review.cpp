@@ -267,6 +267,28 @@ int main(int argc,char**){
         for(int i=0;i<512;i++)peak=std::max(peak,double(TruePeak::between(TruePeak::taps(),meter.push(a[i]))));
     }
     check("Ceiling bursts dBTP",20*log10(peak),peak<=db(-1.2)+1e-5 && peak>.7);
+    for(int type:{INS_FREQLAB,INS_DELAYLAB}) {
+        auto fx=fxl::makeLab(type);
+        fx->prepare(48000);
+        auto q=base();
+        for(int i=0;i<insertKnobs(type);i++) q[i]=lab::start(type,i);
+        for(bool full:{false,true}) {
+            if(full && type==INS_FREQLAB) for(int i=9;i<89;i+=10) {
+                q[i]=8; q[i+6]=30;
+            }
+            if(full && type==INS_DELAYLAB) {
+                for(int i=9;i<89;i+=5) {q[i]=100;q[i+4]=70;}
+                for(int i=5;i<9;i++) q[i]=float(i-4)*17;
+            }
+            const int price=cost(type,q.data());
+            fx->reset();
+            const auto begin=std::chrono::steady_clock::now();
+            for(int i=0;i<1024;i++) fx->process(q.data(),l,l,a,b,128,{});
+            const auto elapsed=std::chrono::duration<double,std::nano>(std::chrono::steady_clock::now()-begin).count();
+            printf("lab %d full %d price %d ns/sample %.2f\n",type,full,price,elapsed/(1024*128));
+            check("lab admitted",price,price<=1536);
+        }
+    }
     alias(true);alias(false);
     return errors?1:0;
 }

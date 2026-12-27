@@ -49,6 +49,7 @@ struct Fx {
     virtual const float* mixOffset() const { return nullptr; }
     virtual const float* lateDry(int) const { return nullptr; }
     // what its picture shows of the sound, 16 numbers at most (FURNACE: Furnace.h, METERS); how many
+    virtual void effective(float*,int) const {}
     virtual int meters(float*) const { return 0; }
     // is there more to come of it, however long it has been silent
     virtual bool waiting() const { return false; }

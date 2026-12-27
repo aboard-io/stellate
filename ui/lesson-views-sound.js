@@ -57,6 +57,25 @@ root.S88LessonRoom.views.sound = (/** @type {any} */ c) => {
     },
     pair(v, st) {
       const see = st.see || '', near = Math.abs(v.b - v.a) < 0.06, two = [{ hz: v.a, h: 0.72, c: C1, label: near ? hz(v.a) : msg('lesson-sound-hz', { n: Math.round(v.a * 10) / 10 }) }, { hz: v.b, h: 0.72, c: C2, square: true, label: near ? '' : msg('lesson-sound-hz', { n: Math.round(v.b * 10) / 10 }) }];
+      if (see === 'scope') {
+        const canvas=h('canvas.hr-pic',{role:'img','aria-label':root.S88Bench.kind().title});
+        const settings=root.S88Bench.settings({set:{MODE:v.split?100:0,TIME:40}});
+        let next=0,visible=false;
+        const hidden=()=>{if(document.hidden) deaf();};
+        const observer=new IntersectionObserver(([entry])=>{
+          visible=entry.isIntersecting;
+          if(!visible) deaf();
+        });
+        observer.observe(canvas);
+        document.addEventListener('visibilitychange',hidden);
+        return {el:canvas,close(){deaf();observer.disconnect();document.removeEventListener('visibilitychange',hidden);},tick(){
+          if (!visible||document.hidden) return deaf();
+          if (performance.now()<next) return;
+          next=performance.now()+40;
+          hark();
+          if(ear) root.S88Beam.preview(canvas,bufs[0],bufs[1],ear.of.context.sampleRate,settings);
+        }};
+      }
       if (see === 'waves') return trace(3, false, msg('lesson-sound-see-waves', { a: Math.round(v.a * 10) / 10, b: Math.round(v.b * 10) / 10 }), v);
       if (see === 'rough') { const r = Room.range('b'), pts = /** @type {number[][]} */ ([]), full = !!v.rich; let top = 0; for (let i = 0; i <= 320; ++i) { const f = r.lo * (r.hi / r.lo) ** (i / 320), q = Room.rough(v.a, f, full); top = Math.max(top, q); pts.push([f, q]); } const k = 0.8 / top;
         return { el: field({ lo: r.lo, hi: r.hi, log: 1, ticks: [v.a, v.a * 1.5, v.a * 2].filter(f => f <= r.hi), up: msg('lesson-sound-roughness'), curve: pts.map(q => [q[0], q[1] * k]), fill: 1, marks: [{ hz: v.b, h: Room.rough(v.a, v.b, full) * k, c: C2, label: msg('lesson-sound-hz', { n: Math.round(v.b * 10) / 10 }) }], label: msg('lesson-sound-see-rough', { a: Math.round(v.a), b: Math.round(v.b) }) }) }; }
@@ -115,10 +134,10 @@ root.S88LessonRoom.views.sound = (/** @type {any} */ c) => {
     const spec = () => { const v = Room.now().v[k], at = (/** @type {number} */ q) => log ? Math.round(Math.log(clamp(q, r.lo, r.hi) / r.lo) / Math.log(r.hi / r.lo) * 1000) : q, val = at(v); return { control: 'slider', lbl: '', lo: log ? 0 : r.lo, hi: log ? 1000 : r.hi, step: log ? 2 : r.by || 1, val, def: at(Room.now().from[k]), txt: txt(val), opts: { name, vertical: false, length: Math.min(420, Math.max(220, (el.clientWidth || 340) - 24)) } }; };
     root.S88LessonRoom.plainSlider(f, spec(), { update: (/** @type {number} */ p) => ex('hear.set', { k, value: to(p) }), format: txt }); return { f, name, paint: () => { const q = spec(); live(f, q.val + q.txt, () => f.updateInfoSpec(q)); } };
   };
-  return { el, add: () => Room.made(), close: () => { document.removeEventListener('keydown', key); deaf(); }, paint() {
+  return { el, add: () => Room.made(), close: () => { document.removeEventListener('keydown', key); pic?.close?.(); deaf(); }, paint() {
     const n = Room.now(), v = n.v, st = c.step() || {}, fin = !!U.room.finished, busy = U.room.phase === 'show'; if (!n.scene) return;
     const t = performance.now(); if (n.scene !== scene) { scene = n.scene; turn = 0; } if (scene === 'endless' && !v.mode && A.playing()) turn = (turn + v.speed / 60000 * Math.min(200, t - then) + 9) % 9; then = t;
-    live(box, [n.scene, JSON.stringify(v), U.room.step, fin, busy].join('|'), () => { pic = PICS[n.scene](v, st); box.replaceChildren(pic.el, ...(pic.key ? [h('p.hr-key', null, ...pic.key.map((/** @type {string[]} */ q) => h('span.' + q[0], null, h('i', null), q[1])))] : [])); if (pic.held) { const b = /** @type {any} */ (box.querySelector(`button[data-n="${pic.held}"]`)); if (b) b.focus(); } }); if (pic && pic.tick) pic.tick();
+    live(box, [n.scene, JSON.stringify(v), U.room.step, fin, busy].join('|'), () => { pic?.close?.(); pic = PICS[n.scene](v, st); box.replaceChildren(pic.el, ...(pic.key ? [h('p.hr-key', null, ...pic.key.map((/** @type {string[]} */ q) => h('span.' + q[0], null, h('i', null), q[1])))] : [])); if (pic.held) { const b = /** @type {any} */ (box.querySelector(`button[data-n="${pic.held}"]`)); if (b) b.focus(); } }); if (pic && pic.tick) pic.tick();
     const ways = !fin && st.pick || []; hide(picks, !ways.length);
     live(picks, [U.room.step, ways.length, busy, n.tried.join(), JSON.stringify(v)].join('|'), () => { const held = picks.contains(document.activeElement) ? [...picks.children].indexOf(/** @type {any} */ (document.activeElement)) : -1; picks.replaceChildren(...ways.map((/** @type {any} */ q, /** @type {number} */ i) => h('button.ry-drum.ry-pick' + (n.tried.includes(i) ? '.is-tried' : ''), { type: 'button', disabled: busy, 'aria-pressed': String(Object.keys(q.v).every(k => JSON.stringify(q.v[k]) === JSON.stringify(v[k]))), 'data-way': i, onclick: () => ex('hear.pick', { i }) }, q.label, n.tried.includes(i) ? h('span.hr-tick', { 'aria-label': msg('lesson-sound-was-heard') }, '✓') : null))); if (held >= 0 && picks.children[held]) /** @type {any} */ (picks.children[held]).focus(); });
     live(sets, [U.room.step, fin, el.clientWidth < 500].join(), () => { dials = fin ? [] : (st.move || []).map(dial); sets.replaceChildren(...dials.map(d => d.f)); }); hide(sets, !dials.length); dials.forEach(d => d.paint()); hide(hint, fin || !st.parts);

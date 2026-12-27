@@ -4,6 +4,12 @@ let section = {
   name: "Filters", kind: "effect",
   about: "They take part of a sound away, and lean on what is left.",
   pages: {
+    freqlab: {
+      title: "Freqlab", sound: "effect:FREQLAB", input: "chord",
+      say: "One bell takes a little out of the low middle. Raise Amount, then slide Shift to hear which notes sit in the hollow. Width lets you take out one note or a whole group.",
+      dials: {shift: "Shift", amount: "Amount", width: "Width", mix: "Mix"},
+      draw: [["peak", "shift", "width"]],
+    },
     "low-pass-ladder": {
       title: "Low-pass ladder", sound: "filter:LADDER 24", input: "chord",
       of: ["effect:MULTIMODE", "filter:LOW 24"],

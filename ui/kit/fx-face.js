@@ -256,7 +256,7 @@ function meterPlace(host) {
 /** the main picture, made by whichever file draws its kind */
 function picture(ctx, small, say) {
   const { host, sheet } = ctx, x = ctx.x;
-  if (!sheet.picture || !X().SHAPES[sheet.picture.kind]) return host.picture ? host.picture() : null;
+  if (!sheet.picture || !sheet.lab && !X().SHAPES[sheet.picture.kind]) return host.picture ? host.picture() : null;
   const modulated = k => {
     if (host.single || host.at.t == null) return false;
     if (ctx.moves.routes(k).length) return true;
@@ -277,6 +277,8 @@ function picture(ctx, small, say) {
     unit: more => { const p = ctx.full(); if (sheet.listen != null) p[sheet.listen] = 0; return { type: x().type, p, ...(sheet.rows.length && { rows: M().rowsOf(x()) }), mode: x().mode | 0, mix: x().mix ?? 100, bpm: Number(host.song().bpm) || 120, key: host.song().key || 0, scale: host.song().scale || 'MAJOR', ...(x().type === 'USER' && { micro: host.song().micro[x().prog] }), ...more }; },
     probe: (kind, p) => { const prog = x().type === 'USER' ? host.song().micro[x().prog] : (root.S88Micro.PORTED || {})[x().type]; return prog && root.S88Effect.probe ? root.S88Effect.probe(prog, p, kind, { bpm: Number(host.song().bpm) || 120, mix: x().mix ?? 100 }) : null; },
     key: () => { const s = host.song(), tones = M().scaleSteps(s.scale) || M().SCALES.MAJOR; return { root: s.key || 0, tones: tones.reduce((a, k) => a | 1 << (k % 12), 0) }; },
+    bar: () => { const m=host.song().meter; return m?.num && m.den && !m.unmetered ? 4*m.num/m.den : 4; },
+    recall: p => ctx.recall(p,{recall:0}),
     choose: i => ctx.choose?.(i), selected: () => ctx.selected ?? 0,
     cleared: () => ctx.cleared,
     other: () => ctx.other ?? -1, solo: b => ctx.solo?.(b),
@@ -606,7 +608,7 @@ function face(host, o = {}) {
     if (side.textContent !== label) side.textContent = label;
     const note = alerts.join(' · ');
     if (note !== warning.textContent) { warning.hidden = !note; warning.textContent = note; }
-    const s = t || ''; const d = { live: msg('fxface-live'), test: msg(sheet.lab ? (sheet.lab.kind === 'filter' ? 'labs-response' : 'labs-curve') : 'fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
+    const s = t || ''; const d = { live: msg('fxface-live'), test: msg(sheet.lab && sheet.lab.kind!=='delay' ? (['filter','eq'].includes(sheet.lab.kind) ? 'labs-response' : 'labs-curve') : 'fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
   const bubble = h('div', { class: 'ff-bubble', 'aria-hidden': 'true', hidden: true });
   // (the picture first, in every face: then what a band is set to, under the band)
   const main = h('div', { class: 'ff-main' }, pic && h('div', { class: 'ff-pic' }, pic), display,
@@ -649,7 +651,7 @@ function face(host, o = {}) {
   function presets(at) {
     const START = { p: sheet.params.map(q => q.def), rows: sheet.rows.map(r => r.text), values: Object.fromEntries(sheet.params.filter(q => q.k !== sheet.listen).map(q => [q.k, q.def])) };
     const x = ctx.x(), c = ctx.drafts;
-    menu(at, [heading(x, host.song(), sheet.name), ...(sheet.lab && !c ? root.S88Labs.library(ctx, status) : []), ...sheet.presets.map(p => ({ label: p.name, on: same(sheet, x, p), go: () => { applyPreset(p); } })),
+    menu(at, [heading(x, host.song(), sheet.name), host.at.pad==null && host.at.slot!=null && root.S88Bench?.item(host.at), ...(sheet.lab && !c ? root.S88Labs.library(ctx, status) : []), ...sheet.presets.map(p => ({ label: p.name, on: same(sheet, x, p), go: () => { applyPreset(p); } })),
       { label: msg('fxface-as-it-starts'), on: same(sheet, x, START), go: () => { if (sheet.lab) return ctx.recall(START.p, { mix: sheet.lab.mix }); const id = once(); ctx.lanes(START.rows, id); ctx.many(START.p, id); host.paint(); show(); } }, '-',
       ...(c ? [
         { label: msg('fxface-stop-comparing'), go: () => finish(true) },

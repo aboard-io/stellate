@@ -1,3 +1,4 @@
 {
+"delaylab": {"title":"Delaylab","sound":"effect:DELAYLAB","input":"drums","say":"One tap picks up the beat a dotted eighth later. Turn up Mix to hear it clearly. Feedback sends it round again and Duck pulls the repeats down under each new hit.","dials":{"time":"Time","feedback":"Feedback","damp":"Tone","duck":"Duck","mix":"Mix"},"draw":[["heads","time","feedback","duck"]]},
 "tape-echo": {"title":"Tape echo","sound":"effect:TAPE ECHO","input":"drums","say":"One head writes on a loop of tape and another reads it a little later. Send the reading back to the writing and it repeats, duller each time. The wow is the motor, which never runs quite true.","dials":{"time":"Time","feedback":"Again","tone":"Tone","wow":"Wow","mix":"Mix"},"draw":[["heads","time","feedback","wow"]]}
 }

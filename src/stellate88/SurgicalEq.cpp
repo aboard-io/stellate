@@ -491,6 +491,18 @@ float SurgicalEq::level(int b) const {
 }
 bool SurgicalEq::wet() const { return state->wet > 1e-6; }
 
+void SurgicalEq::section(int band, int kind, const float* p, double rate,
+                         float* l, float* r, const float* key, int frames) {
+    auto& node = state->bands[band];
+    Stereo audio[quantum];
+    for (int i=0;i<frames;i++) audio[i] = {l[i], r[i]};
+    node.run(p, kind, rate, audio, audio, key, frames, !node.active);
+    for (int i=0;i<frames;i++) {
+        l[i] = float(audio[i].l);
+        r[i] = float(audio[i].r);
+    }
+}
+
 void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float* right,
                          int frames, const float* key, int solo) {
     auto& s = *state;

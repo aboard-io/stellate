@@ -1,0 +1,41 @@
+# Written by tools/video-synth.mjs
+# @title Video synth
+# @about Patch waves, light and the sound of the song into a moving picture.
+thing videosynth v1
+  stands 56 34 11
+  weighs 7200
+  solid box 0 0 0 56 34 11
+  price 0
+  knob RATE = 22
+  control RATE "Cycles A" linear 0 100 "%" "Cycles A."
+  knob PHASE = 0
+  control PHASE "Phase A" linear 0 100 "%" "Phase A."
+  knob FREQ = 30
+  control FREQ "Cycles B" linear 0 100 "%" "Cycles B."
+  knob BEND = 18
+  control BEND "Phase from in" linear 0 100 "%" "Phase from in."
+  knob MIX = 86
+  control MIX "Amount" linear 0 100 "%" "Amount."
+  knob HUE = 8
+  control HUE "Phase" linear 0 100 "%" "Phase."
+  knob GAIN = 32
+  control GAIN "Return" linear 0 100 "%" "Return."
+  knob TURN = 54
+  control TURN "Turn" linear 0 100 "%" "Turn."
+  knob LIFT = 0
+  control LIFT "Lift by light" linear 0 100 "%" "Lift by light."
+  knob TWIST = 50
+  control TWIST "Twist" linear 0 100 "%" "Twist."
+  knob TEAR = 0
+  control TEAR "Tearing" linear 0 100 "%" "Tearing."
+  knob BLEED = 0
+  control BLEED "Colour bleed" linear 0 100 "%" "Colour bleed."
+  main RATE
+  group "Video synth" RATE PHASE FREQ BEND MIX HUE GAIN TURN LIFT TWIST TEAR BLEED
+  handle RATE up
+  handle PHASE across
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "Nothing."
+  when alone "Patch waves, light and the sound of the song into a moving picture."
