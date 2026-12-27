@@ -325,18 +325,20 @@ module.exports = (H, assert) => {
   };
 
   // ------------------------------------------------------------------ MIX: three inserts, strips that do not stretch
-  T['mix: A/B restores the order of the buses, keeps the lit mix through undo, and detaches on a new song'] = async () => {
+  // (one order in both mixes: a line over the song or an operator's way out names a bus by its place. The levels go with the buses)
+  T['mix: A/B keeps each bus its own level when the buses are moved, has one order in both, keeps the lit mix through undo, and detaches on a new song'] = async () => {
     const original = V.clone(M.song);
     try {
       await C.exec('song.init',{}, {confirmed:true});
       const ab = v => C.exec('mix.ab',{v});
-      const chain = () => [U.mix.ab.cur,M.song.buses.map(b => b.name)];
+      const level = (name,v) => window.S88App.editBy([O.set(['buses',M.song.buses.findIndex(b => b.name === name),'level'],v)],'Level');
+      const chain = () => [U.mix.ab.cur,...M.song.buses.map(b => b.name+b.level)];
       for (const name of ['A','B','C']) C.exec('bus.add',{name});
-      const start = M.song.buses.map(b => b.name);
+      ['A','B','C'].forEach((name,i) => level(name,10*(i+1)));
       ab(1);
-      const a = [0,start];
+      level('A',90);
       C.exec('bus.move',{from:0,to:2});
-      const b = [1,[start[1],start[2],start[0]]];
+      const b = [1,'B20','C30','A90'], a = [0,'B20','C30','A10'];
       assert.deepStrictEqual(chain(),b);
       ab(0); assert.deepStrictEqual(chain(),a);
       Doc.undo(); assert.deepStrictEqual(chain(),b);
@@ -345,10 +347,11 @@ module.exports = (H, assert) => {
       Doc.begin();
       try { ab(1); C.exec('bus.move',{from:1,to:2}); ab(0); } finally { Doc.end(); }
       Doc.collapse(h,'Compare');
-      assert.deepStrictEqual(chain(),a);
+      const a2 = [0,'B20','A10','C30'];
+      assert.deepStrictEqual(chain(),a2);
       Doc.undo(); assert.deepStrictEqual(chain(),a);
-      Doc.redo(); assert.deepStrictEqual(chain(),a);
-      ab(1); assert.deepStrictEqual(chain(),[1,[start[1],start[0],start[2]]]);
+      Doc.redo(); assert.deepStrictEqual(chain(),a2);
+      ab(1); assert.deepStrictEqual(chain(),[1,'B20','A90','C30']);
       C.exec('mix.abForget'); assert(!U.mix.ab);
       Doc.undo(); assert(!U.mix.ab);
       ab(0); Doc.load(original,{undoable:true}); assert(!U.mix.ab);
