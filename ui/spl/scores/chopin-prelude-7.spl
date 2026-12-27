@@ -1,0 +1,132 @@
+# Prelude in A major, Op. 28 No. 7
+# Frédéric Chopin (1810-1849), 1839
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=470
+# Licence: Public Domain (Mutopia Project). Encoded by Magnus Lewis-Smith, Mutopia-2015/01/17-470.
+# Dynamics: as printed in the score.
+#
+# PRELUDE IN A MAJOR: 100 BPM, A MAJOR, 2 tracks, 13 bars
+# Sixteen bars, one rhythm: a small mazurka with a single full chord near the end.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "PRELUDE IN A MAJOR", bpm: 100, key: 9, scale: "MAJOR", prog: {text: "C#m E7 D7 A A# Bm D A", bars: 1},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-chopin-prelude-7", meter: {"num": 3, den: 4},
+  play: {
+    amount: 50, phrases: [0, 24, 40, 64, 88, 120, 136, 176, 192, 192], tune: [[0, 0]],
+    loud: [[0, 54, 124, 54, 136, 70, 168, 54], [0, 54, 124, 54, 136, 70, 168, 54]],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "C#", q: "MIN", inv: 1, beats: 2}, {root: "E", q: "7", inv: 0, beats: 4},
+      {root: "D", q: "7", inv: 0, beats: 2}, {root: "A", q: "MAJ", inv: 0, beats: 4},
+      {root: "A#", q: "DIM", inv: 2, beats: 2}, {root: "B", q: "MIN", inv: 0, beats: 4},
+      {root: "D", q: "MAJ", inv: 0, beats: 2}, {root: "A", q: "MAJ", inv: 2, beats: 4},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "C#", q: "MIN", inv: 1, beats: 2}, {root: "E", q: "7", inv: 0, beats: 4},
+      {root: "D", q: "7", inv: 0, beats: 2}, {root: "A", q: "MAJ", inv: 0, beats: 2},
+      {root: "F#", q: "7", inv: 0, beats: 2}, {root: "Bb", q: "MIN", inv: 0, beats: 2},
+      {root: "B", q: "MIN", inv: 2, beats: 1}, {root: "B", q: "M7", inv: 2, beats: 1},
+      {root: "E", q: "7", inv: 0, beats: 2}, {root: "G#", q: "DIM", inv: 2, beats: 2},
+      {root: "A", q: "MAJ", inv: 2, beats: 1}, {root: "A", q: "MAJ", inv: 0, beats: 7},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1, 1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 6}, # BARS 1-8
+  {scene: "s2", bars: 7}, # BARS 9-16
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [0, "E4", 4, 54], [4, "C#5", 3, 54], [7, "D5", 1, 54], [8, "D4", 4, 54], [8, "G#4", 4, 54],
+    [8, "B4", 4, 54], [12, "D4", 4, 54], [12, "G#4", 4, 54], [12, "B4", 4, 54],
+    [16, "D4", 8, 54], [16, "G#4", 8, 54], [16, "B4", 8, 54], [24, "D5", 4, 54], [24, "F#5", 4, 54],
+    [28, "C5", 3, 54], [28, "D#5", 3, 54], [31, "C#5", 1, 54], [31, "E5", 1, 54],
+    [32, "C#5", 4, 54], [32, "A5", 4, 54], [36, "C#5", 4, 54], [36, "A5", 4, 54], [40, "C#5", 8, 54],
+    [40, "A5", 8, 54],
+    [48, "E4", 4, 54], [48, "C#5", 4, 54], [52, "C#4", 3, 54], [52, "A#4", 3, 54], [55, "D4", 17, 54],
+    [55, "B4", 1, 54], [56, "F#4", 4, 54], [56, "D5", 4, 54], [60, "F#4", 4, 54], [60, "D5", 4, 54],
+    [64, "F#4", 8, 54], [64, "D5", 8, 54], [72, "D4", 4, 54], [72, "G#4", 4, 54], [76, "D4", 3, 54],
+    [76, "G#4", 3, 54], [79, "C#4", 1, 54], [79, "A4", 1, 54],
+    [80, "C#4", 4, 54], [80, "C#5", 4, 54], [84, "C#4", 4, 54], [84, "C#5", 4, 54], [88, "C#4", 8, 54],
+    [88, "C#5", 8, 54],
+  ]},
+  {name: "9-16", "len": 112, notes: [
+    [0, "E4", 8, 54], [4, "G#4", 4, 54], [4, "C#5", 3, 54], [7, "D5", 1, 54], [8, "D4", 4, 54],
+    [8, "G#4", 4, 54], [8, "B4", 4, 54], [12, "D4", 4, 54], [12, "G#4", 4, 54], [12, "B4", 4, 54],
+    [16, "D4", 8, 54], [16, "G#4", 8, 54], [16, "B4", 8, 54], [24, "D5", 4, 54], [24, "F#5", 4, 54],
+    [28, "C5", 3, 54], [28, "D#5", 3, 54], [31, "C#5", 9, 58], [31, "E5", 9, 58],
+    [32, "A5", 4, 59], [32, "C#6", 4, 59], [36, "A5", 4, 65], [36, "C#6", 4, 65], [40, "A#4", 8, 70],
+    [40, "E5", 8, 70], [40, "A#5", 8, 70], [40, "C#6", 8, 70], [41, "C#5", 7.4, 70, {o: -40, fi: 1}],
+    [48, "A#4", 4, 66], [48, "C#5", 4, 66], [52, "A#4", 3, 64], [52, "C#5", 3, 64], [55, "B4", 1, 62],
+    [55, "D5", 1, 62], [56, "B4", 4, 62], [56, "F#5", 4, 62], [60, "A4", 4, 60], [60, "F#5", 4, 60],
+    [64, "G#4", 8, 58], [64, "F#5", 8, 58], [72, "D4", 4, 54], [72, "G#4", 4, 54], [76, "D4", 3, 54],
+    [76, "B4", 3, 54], [79, "C#4", 1, 54], [79, "A4", 0.55, 54],
+    [80, "A4", 0.45, 54, {o: -45}], [80, "A4", 16, 54], [80, "C#5", 4, 54], [80, "A5", 4, 54],
+    [84, "C#5", 4, 54], [84, "A5", 4, 54], [88, "C#5", 8, 54], [88, "A5", 8, 54],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
+}
+left_hand.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [4, "E2", 4, 50], [8, "E3", 4, 50], [8, "E4", 4, 50], [12, "E3", 4, 50], [12, "E4", 4, 50],
+    [16, "E3", 8, 50], [16, "E4", 8, 50], [28, "A2", 4, 50],
+    [32, "A3", 4, 50], [32, "E4", 4, 50], [36, "A3", 4, 50], [36, "E4", 4, 50], [40, "A3", 8, 50],
+    [40, "E4", 8, 50],
+    [52, "E2", 4, 50], [56, "E3", 4, 50], [56, "B3", 4, 50], [60, "E3", 4, 50], [60, "B3", 4, 50],
+    [64, "E3", 8, 50], [64, "B3", 8, 50], [76, "A1", 4, 50],
+    [80, "E3", 4, 50], [80, "A3", 4, 50], [80, "E4", 4, 50], [84, "E3", 4, 50], [84, "A3", 4, 50],
+    [84, "E4", 4, 50], [88, "E3", 8, 50], [88, "A3", 8, 50], [88, "E4", 8, 50],
+  ]},
+  {name: "9-16", "len": 112, notes: [
+    [4, "E2", 4, 50], [8, "E3", 4, 50], [8, "E4", 4, 50], [12, "E3", 4, 50], [12, "E4", 4, 50],
+    [16, "E3", 8, 50], [16, "E4", 8, 50], [28, "A2", 4, 50],
+    [32, "A3", 4, 55], [32, "E4", 4, 55], [32, "A4", 4, 55], [36, "A3", 4, 61], [36, "E4", 4, 61],
+    [36, "A4", 4, 61], [40, "F#3", 8, 66], [40, "C#4", 8, 66], [40, "E4", 8, 66], [40, "F#4", 8, 66],
+    [52, "B1", 4, 60], [56, "F#3", 4, 58], [56, "D4", 4, 58], [60, "F#3", 4, 56], [60, "B3", 4, 56],
+    [60, "D4", 4, 56],
+    [64, "E3", 8, 54], [64, "B3", 8, 54], [64, "D4", 8, 54], [76, "A1", 4, 50],
+    [80, "E3", 4, 50], [80, "A3", 4, 50], [80, "E4", 4, 50], [84, "A3", 4, 50], [84, "E4", 4, 50],
+    [88, "A3", 8, 50], [88, "E4", 8, 50],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

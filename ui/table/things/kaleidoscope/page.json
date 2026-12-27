@@ -1,0 +1,107 @@
+{ "shelf": "film",
+  "id": "table/kaleidoscope",
+  "sentence": "Press twice to look in. Turn the tube and let the glass tumble.",
+  "near": {
+    "at": [
+      0,
+      27,
+      14
+    ],
+    "wide": 18.6,
+    "high": 18.6,
+    "from": 0,
+    "down": 14,
+    "phone": {
+      "down": 11.46
+    }
+  },
+  "chain": {
+    "makes": "A blow on glass",
+    "shapes": "The bending modes of a bar",
+    "stands": "Kaleidoscope in a brass mount"
+  },
+  "play": {
+    "how": "Tap the glass or play a note.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        60,
+        1
+      ],
+      [
+        6,
+        67,
+        1
+      ],
+      [
+        10,
+        64,
+        1
+      ]
+    ]
+  },
+  "question": "How much of the ring survives a soft blow?",
+  "defines": [
+    {
+      "what": "A high note",
+      "listen": "Tap near the middle.",
+      "remove": {
+        "set": "PITCH",
+        "to": 0
+      },
+      "then": "The note falls.",
+      "measure": {
+        "of": "pitch",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A long tail",
+      "listen": "Tap near the middle.",
+      "remove": {
+        "set": "RING",
+        "to": 0
+      },
+      "then": "The sound dies early.",
+      "measure": {
+        "of": "decay time",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A bright attack",
+      "listen": "Tap near the middle.",
+      "remove": {
+        "set": "HARD",
+        "to": 0
+      },
+      "then": "The edge softens.",
+      "measure": {
+        "of": "brightness",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Six views",
+      "why": "Two mirrors set sixty degrees apart repeat the drum six times."
+    },
+    {
+      "name": "Parquet",
+      "why": "Each square shares an edge with its reflection."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/mirror",
+      "why": "Look into one flat mirror."
+    }
+  ],
+  "history": "A measured glockenspiel bar recast in glass.",
+  "care": "Strike the glass near its centre."
+}

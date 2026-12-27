@@ -613,11 +613,12 @@ function compilePage(spec, state) {
   const parts = [];
   const hw = (str, x, y, opts) => handWrite(str, x, y, { ...(opts || {}), classPrefix: 'sb' });
 
-  // Spiral notebook binding
-  parts.push(spiralSpineSvg(vbH + vbY));
+  // Spiral notebook binding. (Without sketching the sheet is a plain one: no binding, no stains, nothing crossed out)
+  const paper = !S88Sketch.plain;
+  if (paper) parts.push(spiralSpineSvg(vbH + vbY));
 
   // Background stains & masking tape
-  for (let i = 0; i < (spec.stains || []).length; i++) {
+  for (let i = 0; paper && i < (spec.stains || []).length; i++) {
     const st = spec.stains[i];
     if (st.kind === 'coffee') {
       parts.push(`<circle class="sb-coffee" cx="${f1(st.x)}" cy="${f1(st.y)}" r="${f1(st.r || 48)}"/>`);
@@ -858,11 +859,11 @@ function compilePage(spec, state) {
     const n = stRow.count || 16;
     const sw = stRow.w / n;
     const pat = (s.steps && s.steps[stRow.id]) || stRow.def || Array(n).fill(false);
-    const cols808 = ['#cf3a2a', '#e8802c', '#e9c53c', '#ebe7dc'];
+    const FOURS = ['#cf3a2a', '#e8802c', '#e9c53c', '#ebe7dc'];
     let els = '';
     for (let k = 0; k < n; k++) {
       const on = !!pat[k];
-      const fill = stRow.eightOhEight ? cols808[Math.floor(k / 4) % 4] : (stRow.color || '#d9381e');
+      const fill = stRow.fours ? FOURS[Math.floor(k / 4) % 4] : (stRow.color || '#d9381e');
       const bx = stRow.x + k * sw + 2.5;
       els += `<g class="sb-step ${on ? 'is-on' : ''}" data-sb-step="${esc(stRow.id)}:${k}">
         <rect x="${f1(bx)}" y="${stRow.y}" width="${f1(Math.max(10, sw - 5))}" height="${stRow.h || 34}" fill="${fill}" fill-opacity="${on ? '0.86' : '0.24'}" stroke="#16130f" stroke-width="1.5"/>
@@ -896,8 +897,8 @@ function compilePage(spec, state) {
   }
 
   // White-out smears, cross-outs, margin notes & curved arrows (drawn on top like real corrections!)
-  (spec.whiteouts || []).forEach((wo, i) => parts.push(whiteoutSvg(wo.x, wo.y, wo.w, wo.h, wo.text, { ...wo, seed: 1900 + i * 17 })));
-  (spec.crossouts || []).forEach((co, i) => parts.push(crossoutSvg(co.x, co.y, co.wrong, co.right, { ...co, seed: 2000 + i * 17 })));
+  if (paper) (spec.whiteouts || []).forEach((wo, i) => parts.push(whiteoutSvg(wo.x, wo.y, wo.w, wo.h, wo.text, { ...wo, seed: 1900 + i * 17 })));
+  if (paper) (spec.crossouts || []).forEach((co, i) => parts.push(crossoutSvg(co.x, co.y, co.wrong, co.right, { ...co, seed: 2000 + i * 17 })));
   (spec.notes || []).forEach((nt, i) => {
     parts.push(hw(nt.text, nt.x, nt.y, { size: nt.size || 9.8, italic: true, stroke: nt.color || '#2a241c', rotate: nt.rotate || -1.5, align: nt.align || 'start', seed: 2100 + i * 13 }));
     if (nt.arrow) {

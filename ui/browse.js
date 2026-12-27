@@ -396,7 +396,7 @@ async function make() {
   const cat = root.S88SysModules.buildCatalog({ libIndex: idx, labApps: root.S88StudioLabs.APPS, customGenres: [], courses: (scripts.courses || []).map(c => ({ id: c.id, title: c.name })), tutorials: idx.tutorials, genresCatalog: genres });
   const rank = new Map(cat.all.map(it => [it, Sh.rank(it)])), inOrder = cat.all.slice().sort((a, b) => rank.get(a) - rank.get(b)); // (what teaches, from easy to hard)
   for (const it of inOrder) { const at = Sh.place(it), top = at.node.split('.')[0], shelf = SHELVES.find(s => s[0] === top) ? top : { rack: 'racks', picture: 'pictures', lab: 'studios', studio: 'studios' }[it.kind] || ''; if (!shelf || it.kind === 'doc' || Sh.twin(it.uid)) continue;
-    const r = it.kind === 'rack' && (it.kit ? Lib.get('kits:' + it.kit) : racks.get(it.id)), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
+    const r = it.kind === 'rack' && (it.kit ? Lib.get('kits:' + it.kit) : racks.get(it.id)), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), ...(it.kind === 'repertoire' ? { set: at.set, no: it.raw.no || 0, plays: Sh.plays(it) } : null), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
   // (a whole room to begin with. The page has its name in the person's language, and its address is room/ID)
   for (const e of all) if (e.src?.kind === 'room') Object.assign(e, { table: e.src.id, name: msg((/^(first|air)$/.test(e.src.id) ? 'tabletop-start-' : 'tablething-start-') + e.src.id), hear: false, open: true });
   for (const i of worn) if (ids.has('aging:' + i.ref)) ids.set(i.id, ids.get('aging:' + i.ref));
@@ -407,7 +407,7 @@ async function make() {
   for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, menu: menus?.[c.id], about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),
       says: commandText[c.id]?.label() || (label ? g.nice(label) : ''), icon: '', src: c, use: doable(c), verb: msg('browse-do-it') }); }
   // (Learn and Studios are in the order of their tree, with its ids. within: the folder that a list stands in)
-  const KIN = new Map(Sh.TREE.filter(t => t.id === 'learn' || t.id === 'studios' || t.id === 'room').flatMap(t => t.kids.map((k, at) => [t.id + '.' + k.name, { id: k.id, icon: k.icon, within: k.within, at }])));
+  const KIN = new Map(Sh.TREE.filter(t => t.id === 'learn' || t.id === 'studios' || t.id === 'room').flatMap(t => t.kids.map((k, at) => [t.id + '.' + k.name, { id: k.id, icon: k.icon, within: k.within, sign: Sh.PART_ICON[k.within], at }])));
   shelves = SHELVES.map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items, ...KIN.get(id + '.' + n) })).sort((a, b) => KIN.has(id + '.' + a.name) && KIN.has(id + '.' + b.name) ? KIN.get(id + '.' + a.name).at - KIN.get(id + '.' + b.name).at : (b.name === 'Yours') - (a.name === 'Yours') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' || id === 'learn' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
   byId = ids;
   hay = null;
@@ -425,7 +425,7 @@ const straw = () => {
     // (a command is called by its label, and by its id where that is typed)
     const name = command && e.says ? e.says + ' ' + e.name : e.name;
     const l = [name, [Lib.keywords(e.item || {}), e.says, e.family, ...e.item?.tags || [], ...command && e.src.words || []].join(' '),
-      [e.about, raw.place, raw.tradition, raw.composer].join(' '), ' | ' + [e.shelf, e.family, e.says, ...e.item?.kind === 'grooves' ? ['beat', 'groove', 'loop'] : []].join(' | ') + ' | '].map(Words.fold);
+      [e.about, raw.place, raw.tradition, raw.composer, raw.set, e.plays].join(' '), ' | ' + [e.shelf, e.family, e.says, ...e.item?.kind === 'grooves' ? ['beat', 'groove', 'loop'] : []].join(' | ') + ' | '].map(Words.fold);
     hay.set(e, l);
     for (const w of (l[0] + ' ' + l[1]).match(/[a-z]{4,}/g) || []) vocab.add(w);
   }

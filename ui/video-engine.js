@@ -2474,7 +2474,7 @@ function waitAll(list, signal) {
 /** a frame of a film that is being made: every picture in it waited for, at the full size. Then drawn as any is */
 async function exactFrame(proj, opts, canvas) {
   const signal = opts && opts.signal;
-  if (signal && signal.aborted) { cancelExport(); return null; }
+  if (signal && signal.aborted) { if (opts.making) cancelExport(); return null; }
   setShape(proj.shape || 'WIDE');
   ensureBuffers(SIZES[0]);
   const audio = (opts && opts.audio) || { level: 0, bpm: 120 }, state = stateOf(proj, opts);
@@ -2488,7 +2488,8 @@ async function exactFrame(proj, opts, canvas) {
     rt.lastExactBar = bar;
   }
   const timeSec = secs((state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4));
-  const onAbort = () => cancelExport();
+  // (a picture that stands still stops waiting, and leaves a film that is being made at the same time alone)
+  const onAbort = () => { if (opts.making) cancelExport(); };
   if (signal) signal.addEventListener('abort', onAbort, { once: true });
   if (root.S88Footage && root.S88Footage.beginExact) root.S88Footage.beginExact();
   if (root.S88VideoGlitch && root.S88VideoGlitch.beginExact) root.S88VideoGlitch.beginExact();

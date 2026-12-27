@@ -1,0 +1,112 @@
+# The Entertainer, easy
+# Scott Joplin (1868-1917), 1902
+# Score: https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/the-entertainer-easy.musicxml
+# Licence: CC BY-SA 4.0 (Learn To Play). Encoded by Learn To Play contributors.
+# https://creativecommons.org/licenses/by-sa/4.0/ Its notes are written here as steps, under the same licence.
+# Written twice as long.
+# The edition prints no dynamics: the phrasing here is ours.
+#
+# THE ENTERTAINER, EASY: 132 BPM, C MAJOR, 2 tracks, 14 bars
+# The first tune of the rag, shared by the hands.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "THE ENTERTAINER, EASY", bpm: 132, scale: "MAJOR", prog: {text: "Dm Cm C Em7 Cm Am Am", bars: 2},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-easy-entertainer", meter: {"num": 4, den: 4},
+  play: {amount: 50, phrases: [12, 54, 76, 118, 140, 182, 208, 208], tune: [[12, 0]]},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "D", q: "MIN", inv: 0, beats: 8}, {root: "C", q: "MIN", inv: 0, beats: 4},
+      {root: "C", q: "MAJ", inv: 2, beats: 1}, {root: "E", q: "M7", inv: 1, beats: 3},
+      {root: "C", q: "MIN", inv: 0, beats: 8}, {root: "A", q: "MIN", inv: 1, beats: 4},
+      {root: "A", q: "MIN", inv: 0, beats: 4},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-13",
+    chords: [
+      {root: "A", q: "MIN", inv: 0, beats: 8}, {root: "C", q: "MIN", inv: 0, beats: 4},
+      {root: "C", q: "MAJ", inv: 2, beats: 1}, {root: "E", q: "M7", inv: 1, beats: 11},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-13", color: "SKY", pats: [1, 1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 6}, # BARS 9-13
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [18, "C5", 4, 78, {fi: 2}], [24, "C5", 4, 78], [30, "C5", 10, 78],
+    [42, "C5", 2, 78], [44, "D5", 2, 78], [46, "D#5", 2, 78, {fi: 4}],
+    [48, "E5", 2, 78], [50, "C5", 2, 78, {fi: 2}], [52, "D5", 2, 78], [54, "E5", 4, 78, {fi: 5}],
+    [58, "B4", 2, 78, {fi: 1}], [60, "D5", 4, 78],
+    [64, "C5", 8, 78],
+    [82, "C5", 4, 78, {fi: 2}], [88, "C5", 4, 78], [94, "C5", 14, 78],
+    [116, "C5", 2, 78, {fi: 2}], [118, "E5", 4, 78, {fi: 5}], [122, "D5", 2, 78, {fi: 3}], [124, "C5", 2, 78],
+  ]},
+  {name: "9-13", "len": 96, notes: [
+    [0, "D5", 8, 78, {fi: 3}],
+    [18, "C5", 4, 78, {fi: 2}], [24, "C5", 4, 78], [30, "C5", 10, 78],
+    [42, "C5", 2, 78], [44, "D5", 2, 78], [46, "D#5", 2, 78, {fi: 4}],
+    [48, "E5", 2, 78], [50, "C5", 2, 78, {fi: 2}], [52, "D5", 2, 78], [54, "E5", 4, 78, {fi: 5}],
+    [58, "B4", 2, 78, {fi: 1}], [60, "D5", 4, 78],
+    [64, "C5", 16, 78],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
+}
+left_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [12, "D4", 2, 69, {fi: 5}], [14, "D#4", 2, 69, {fi: 4}],
+    [16, "E4", 2, 69], [22, "E4", 2, 69], [28, "E4", 2, 69],
+    [32, "C4", 16, 69],
+    [48, "G4", 16, 69, {fi: 2}],
+    [76, "D4", 2, 69], [78, "D#4", 2, 69, {fi: 4}],
+    [80, "E4", 2, 69, {fi: 3}], [86, "E4", 2, 69], [92, "E4", 2, 69],
+    [96, "C4", 8, 69], [108, "A4", 2, 69, {fi: 1}], [110, "G4", 2, 69],
+    [112, "F#4", 2, 69, {fi: 3}], [114, "A4", 2, 69], [126, "A4", 2, 69],
+  ]},
+  {name: "9-13", "len": 96, notes: [
+    [12, "D4", 2, 69, {fi: 5}], [14, "D#4", 2, 69, {fi: 4}],
+    [16, "E4", 2, 69, {fi: 3}], [22, "E4", 2, 69], [28, "E4", 2, 69],
+    [32, "C4", 16, 69],
+    [48, "G4", 16, 69, {fi: 2}],
+    [64, "C4", 16, 69, {fi: 5}],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

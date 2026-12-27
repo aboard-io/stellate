@@ -86,6 +86,9 @@ struct FxCtx {
     int struckFrom = 0;                     // where among those samples this call begins
     const tabletop::Stand* stands = nullptr; // the tracks that play a thing of the Table each (docs/ROOM.md), and how many
     int standing = 0;
+    // the chord of any place of the song: its root in OUT, its tones as `chord` has them (0: there is none)
+    uint16_t (*chordAt)(const void* song, double pos16, int& root) = nullptr;
+    const void* chordOf = nullptr;
 };
 
 namespace pack {

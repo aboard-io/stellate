@@ -8,13 +8,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { createRequire } from 'node:module';
 
-const require = createRequire(import.meta.url);
 const ROOT = join(import.meta.dirname, '..');
 const UI = join(ROOT, 'ui');
-let _boot = null;
-async function getBoot() { if (!_boot) { _boot = require('./headless.js').boot(); await _boot.ready; } return _boot; }
+import * as kit from './hosts-kit.mjs';
+import { hearAll } from './lessons-heard.mjs';
+async function getBoot() { return kit.H; }
 
 function walkSpl(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap(e => {
@@ -188,7 +187,14 @@ test('S88Shelf organizes lessons into Composition, Acoustics, Production, Perfor
   assert.ok(comp.indexOf('learn:first') < comp.indexOf('course:drums') && comp.indexOf('course:drums') < comp.indexOf('course:harmony') && comp.indexOf('course:harmony') < comp.indexOf('course:counterpoint'), 'composition progression');
   assert.ok(acou.indexOf('studio:sound-partials') < acou.indexOf('studio:acoustics-strings') && acou.indexOf('studio:acoustics-strings') < acou.indexOf('studio:colour-voice') && acou.indexOf('studio:colour-voice') < acou.indexOf('studio:pitch-string'), 'acoustics progression');
   assert.ok(prod.indexOf('studio:mix') < prod.indexOf('studio:prod-gain') && prod.indexOf('studio:prod-gain') < prod.indexOf('studio:prod-eq') && prod.indexOf('studio:prod-eq') < prod.indexOf('studio:prod-dynamics') && prod.indexOf('studio:prod-dynamics') < prod.indexOf('studio:prod-space') && prod.indexOf('studio:prod-space') < prod.indexOf('studio:prod-master'), 'production progression');
-  assert.ok(perf.indexOf('learn:ear') < perf.indexOf('learn:sight') && perf.indexOf('learn:sight') < perf.indexOf('studio:piano-pedals') && perf.indexOf('studio:piano-pedals') < perf.indexOf('studio:dj'), 'performance progression');
+  assert.ok(perf.indexOf('learn:ear') >= 0 && perf.indexOf('learn:ear') < perf.indexOf('learn:hanon') && perf.indexOf('learn:hanon') < perf.indexOf('learn:sight') && perf.indexOf('learn:sight') < perf.indexOf('studio:dj'), 'performance progression');
+  // (what the list says of itself: every lesson once, building a sound with acoustics, the two halves of the drop together, words after what they name)
+  const all = Object.values(S.LEARN_ORDER).flatMap(l => [...l]), before = (l, ...ids) => ids.every((id, i) => l.indexOf(id) >= 0 && (!i || l.indexOf(ids[i - 1]) < l.indexOf(id)));
+  assert.equal(new Set(all).size, all.length, 'a lesson stands in one place');
+  assert.ok(['studio:sing-a-line', 'studio:horns', 'studio:piano-pedals'].every(x => acou.includes(x)), 'building a sound is acoustics');
+  assert.equal(prod.indexOf('tut:bigger'), prod.indexOf('tut:drop') + 1, 'the drop, then the drop made bigger');
+  assert.ok(prod.includes('tut:mirror') && !comp.includes('tut:mirror'), 'the video tutorial is not composition');
+  assert.ok(before(comp, 'studio:rhythm-pulse', 'course:drums') && before(comp, 'studio:chords-home', 'studio:chords-minor', 'learn:theory', 'learn:cof') && before(comp, 'studio:voices-round', 'course:counterpoint'), 'the ground before the course');
   assert.equal(S.TREE.find(t => t.id === 'studios').kids.some(k => k.id === 'studios.theory'), false, 'studios.theory removed');
   console.log(`lessons-all (4 categories): Composition=${comp.length}, Acoustics=${acou.length}, Production=${prod.length}, Performance=${perf.length}`);
 });
@@ -276,6 +282,8 @@ test('new Acoustics and Production lessons pass real checks and room.show restor
   await C.exec('room.step', { k: 5 });
   assert.equal(A.roomScore().ok, false);
   await C.exec('prod.mono');
+  assert.equal(A.roomScore().ok, false, 'one speaker alone is half of it');
+  await C.exec('prod.mono');
   assert.equal(A.roomScore().ok, true, 'prod-space mono check passes');
   await C.exec('room.step', { k: 6 });
   assert.equal(globalThis.window.S88.song.mix.width > 0, true, 'the mono check does not go on into the mix that is kept');
@@ -285,6 +293,8 @@ test('new Acoustics and Production lessons pass real checks and room.show restor
   await H.tick(3);
   await C.exec('room.step', { k: 4 });
   assert.equal(A.roomScore().ok, false);
+  await C.exec('prod.solo', { t: 1 });
+  assert.equal(A.roomScore().ok, false, 'the bass alone, and not yet the band');
   await C.exec('prod.solo', { t: 1 });
   assert.equal(A.roomScore().ok, true, 'prod-gain solo check passes');
   await C.exec('room.leave');
@@ -307,5 +317,101 @@ test('every step of the Acoustics and Production lessons is about a control its 
     }
     await C.exec('room.leave');
   }
+  assert.deepEqual(wrong, []);
+});
+
+test('the lesson before and after, and the lesson from its top', async () => {
+  const H = await getBoot(), C = globalThis.window.S88C, A = globalThis.window.S88App, U = globalThis.window.S88State.U, Host = globalThis.window.S88Host, was = Host.lessonOrder, went = [];
+  Host.lessonOrder = () => ({ 'learn.acoustics': ['studio:acoustics-strings', 'studio:acoustics-bowed', 'lab:synthbook'] });
+  try {
+    await C.exec('room.open', { name: 'acoustics-strings' }); await H.tick(3); await C.exec('room.reset'); await H.tick(3);
+    assert.equal(C.when('room.prevLesson'), false); await C.exec('room.nextLesson'); await H.tick(3); assert.equal(U.room.id, 'acoustics-bowed');
+    assert.equal(C.when('room.nextLesson'), false, 'only a studio opens here'); Host.enterLesson = id => went.push(id);
+    await C.exec('room.nextLesson'); await C.exec('room.prevLesson'); assert.deepEqual(went, ['lab:synthbook', 'studio:acoustics-strings'], 'the page goes to any lesson');
+    await C.exec('room.step', { k: 6 }); await C.exec('acoustics.set', { k: 'pos', value: 33 }); await C.exec('room.reset'); await H.tick(3);
+    assert.equal(U.room.step, 0); assert.deepEqual([A.acousticsRoom.now().vals.posY, A.roomScore().ok], [100, false], 'as it began');
+    assert.notEqual(A.acousticsRoom.now().vals.pos, 33);
+  } finally { if (was) Host.lessonOrder = was; else delete Host.lessonOrder; delete Host.enterLesson; await C.exec('room.leave'); }
+});
+
+test('every word the views of the ten lessons ask for is in the English file', () => {
+  const en = readFileSync(join(UI, 'locales/en/spl.ftl'), 'utf8'), has = new Set([...en.matchAll(/^([\w-]+) =/gm)].map(m => m[1])), missing = [];
+  for (const [f, stem] of [['lesson-views-acoustics.js', 'lesson-acoustics-'], ['lesson-views-production.js', 'lesson-production-']]) {
+    const src = readFileSync(join(UI, f), 'utf8');
+    for (const m of src.matchAll(/\bsay\('([\w-]+)'/g)) if (!/-$/.test(m[1]) && !has.has(stem + m[1])) missing.push(stem + m[1]);
+    for (const m of src.matchAll(/(?:aria-label|title)['"]?: '([^']+)'/g)) missing.push(f + ' says ' + m[1]);
+  }
+  assert.deepEqual(missing, []);
+});
+
+// ---- what a step says of the sound, in the sound: the song before and after its control is set, from the real engine
+/** [lesson, step, the part alone or the whole mix, what its words promise of A (before) and B (after)] */
+const PROMISES = [
+  ['acoustics-strings', 1, 0, 'thinner and brighter', (a, b) => b.bright > a.bright * 1.05],
+  ['acoustics-strings', 2, 0, 'rounder', (a, b) => b.bright < a.bright * 0.95],
+  ['acoustics-strings', 3, 0, 'dies almost at once', (a, b) => b.body < a.body - 20],
+  ['acoustics-strings', 4, 0, 'the notes run into each other', (a, b) => b.body > a.body + 10],
+  ['acoustics-bowed', 1, 0, 'much louder', (a, b) => b.level > a.level + 6],
+  ['acoustics-bowed', 2, 0, 'much quieter', (a, b) => b.level < a.level - 6],
+  ['acoustics-bowed', 3, 0, 'firmer and louder', (a, b) => b.level > a.level + 3],
+  ['acoustics-bowed', 4, 0, 'louder', (a, b) => b.level > a.level + 3],
+  ['acoustics-bowed', 5, 0, 'the gaps ring', (a, b) => b.tail > a.tail + 20],
+  ['acoustics-winds', 2, 0, 'louder and brighter', (a, b) => b.level > a.level + 6 && b.bright > a.bright * 1.2],
+  ['acoustics-winds', 3, 0, 'chokes', (a, b) => b.level < a.level - 20],
+  ['acoustics-winds', 4, 0, 'quiet and thin', (a, b) => b.level < a.level - 6 && b.bright > a.bright * 1.1],
+  ['acoustics-winds', 5, 0, 'small', (a, b) => b.level < a.level - 6],
+  ['acoustics-struck', 1, 0, 'brighter', (a, b) => b.bright > a.bright * 1.1],
+  ['acoustics-struck', 2, 0, 'darker', (a, b) => b.bright < a.bright * 0.95],
+  ['acoustics-struck', 3, 0, 'the chord builds up', (a, b) => b.body > a.body + 10],
+  ['acoustics-struck', 4, 0, 'much louder', (a, b) => b.level > a.level + 6],
+  ['acoustics-formants', 1, 0, 'both formants go down', (a, b) => b.bright < a.bright * 0.7],
+  ['acoustics-formants', 2, 0, 'smaller singers', (a, b) => b.bright > a.bright * 1.15],
+  ['prod-gain', 1, 'solo', 'quieter', (a, b) => b.level < a.level - 1.5],
+  ['prod-gain', 2, 'solo', 'quieter', (a, b) => b.level < a.level - 1.5],
+  ['prod-gain', 3, 'solo', 'quieter', (a, b) => b.level < a.level - 1.5],
+  ['prod-gain', 4, 'solo', 'quieter', (a, b) => b.level < a.level - 1],
+  ['prod-eq', 1, 'solo', 'less low end', (a, b) => b.low < a.low - 5],
+  ['prod-eq', 2, 'solo', 'keeps its depth, gives up the middle', (a, b) => b.bright < a.bright && b.low > a.low - 4],
+  ['prod-eq', 3, 'solo', 'the lift is heard to move up', (a, b) => b.bright > a.bright * 1.2],
+  ['prod-eq', 4, 'solo', 'less of the lift', (a, b) => b.bright < a.bright],
+  ['prod-eq', 5, 'solo', 'the hi-hat comes out', (a, b) => b.top > a.top + 1.5],
+  ['prod-dynamics', 1, 'solo', 'the hits are held', (a, b) => b.spread < a.spread - 3],
+  ['prod-dynamics', 2, 'solo', 'some loud and some soft', (a, b) => b.spread > a.spread + 0.5],
+  ['prod-dynamics', 3, 'solo', 'the snap gets past', (a, b) => b.peak > a.peak + 2],
+  ['prod-dynamics', 4, 'solo', 'loud and soft notes come together', (a, b) => b.spread < a.spread - 1],
+  ['prod-space', 1, 'solo', 'to the left', (a, b) => Math.abs(a.side) < 1.5 && b.side > a.side + 3],
+  ['prod-space', 2, 'solo', 'the same in both speakers', (a, b) => a.side < -3 && Math.abs(b.side) < 0.5],
+  ['prod-space', 3, 'solo', 'further into the room', (a, b) => b.side < a.side - 2.5 && b.tail > a.tail + 1],
+  ['prod-space', 4, 'solo', 'less of the hall', (a, b) => b.tail < a.tail - 2],
+  ['prod-space', 5, 0, 'less is lost on one speaker', (a, b) => b.lost < a.lost - 0.3],
+  ['prod-master', 1, 'solo', 'thicker, not louder', (a, b) => b.body > a.body + 1 && Math.abs(b.level - a.level) < 1],
+  ['prod-master', 2, 0, 'the loud moments dip', (a, b) => b.loud < a.loud - 0.2],
+  ['prod-master', 3, 0, 'the peaks stop a decibel lower', (a, b) => a.peak > -0.6 && b.peak < -0.8 && b.peak > -1.6],
+];
+test('what a step promises is heard in the engine', async () => {
+  const H = await getBoot(), { C, A, M, clone } = kit, wrong = [], of = (t, how) => { const s = clone(M.song); if (how) s.tracks.forEach((x, i) => { x.solo = i === t ? 1 : 0; }); return s; };
+  let open = ''; const songs = [];
+  for (const [id, k, how, says, holds] of PROMISES) {
+    if (open !== id) { await C.exec('room.open', { name: id }); await H.tick(3); await C.exec('room.reset'); await H.tick(3); open = id; }
+    await C.exec('room.step', { k: k - 1 }); await H.tick(2); const { to } = A.room().lesson[k - 1], a = of(to.track, how);
+    await C.exec(id.startsWith('ac') ? 'acoustics.set' : 'prod.set', { ...(to.track == null ? {} : { track: to.track }), k: to.k, value: to.v }); songs.push(a, of(to.track, how));
+  }
+  const at = await hearAll(songs);
+  PROMISES.forEach(([id, k, , says, holds], i) => { const [a, b] = at.slice(i * 2, i * 2 + 2); if (!holds(a, b)) wrong.push(`${id} ${k}: not "${says}" ` + JSON.stringify([a, b], (_, v) => typeof v === 'number' ? +v.toFixed(1) : v)); });
+  await C.exec('room.leave'); assert.deepEqual(wrong, []);
+});
+
+test('what is compared is as loud: instruments with each other, a mix with and without its EQ, compression and finish', async () => {
+  const H = await getBoot(), { C, A, M, clone } = kit, wrong = [], songs = [], sets = [];
+  for (const id of ['strings', 'bowed', 'winds', 'struck', 'formants']) {
+    await C.exec('room.open', { name: 'acoustics-' + id }); await H.tick(3); const k = A.room().lesson.findIndex(s => s.models); await C.exec('room.step', { k }); await H.tick(2); sets.push([id, songs.length, A.room().lesson[k].models.length]);
+    for (const name of A.room().lesson[k].models) { await C.exec('acoustics.model', { name }); songs.push(clone(M.song)); }
+  }
+  for (const id of ['eq', 'dynamics', 'master']) {
+    await C.exec('room.open', { name: 'prod-' + id }); await H.tick(3); await C.exec('room.step', { k: A.room().lesson.findIndex(s => s.check.pr_ab) }); await H.tick(2); sets.push([id, songs.length, 2, 0.7]); songs.push(clone(M.song));
+    await C.exec('prod.bypass'); songs.push(clone(M.song)); if (id === 'master' && M.song.mix.glue) wrong.push('the glue stays on in the bypass'); await C.exec('prod.bypass');
+  }
+  await C.exec('room.leave'); const at = await hearAll(songs);
+  for (const [id, i, n, most = 3] of sets) { const l = at.slice(i, i + n).map(x => x.level); if (Math.max(...l) - Math.min(...l) > most) wrong.push(id + ' ' + l.map(v => v.toFixed(1))); }
   assert.deepEqual(wrong, []);
 });

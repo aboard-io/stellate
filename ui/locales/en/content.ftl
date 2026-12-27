@@ -773,6 +773,12 @@ fourth-start-apart = Drifting apart
 # What stands on the Fourth Hand's plate to begin with.
 fourth-start-five = Five against eight
 # What stands on the Fourth Hand's plate to begin with.
+fourth-start-swing = Leaning on the beat
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-fourth = Every fourth bar
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-breath = Two breaths
+# What stands on the Fourth Hand's plate to begin with.
 fourth-start-empty = Empty plate
 # A sound of the SEXTANT.
 sextant-p-glass-tines = Glass Tines

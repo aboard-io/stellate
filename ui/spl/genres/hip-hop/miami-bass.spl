@@ -58,7 +58,7 @@ let reading = {
   rhythm: "The kick has the first beat and two or three more that fall in between; claps on two and four; hats without a rest. Once or twice all but the kick drops out.",
   melody: "Chants on two or three notes, a line and its answer.",
   harmony: "None to speak of: one tone, with a stab for colour.",
-  instruments: "TR-808, sampler, a synthesizer stab, voices, record player.",
+  instruments: "Drum machine with a long, deep kick, sampler, a synthesizer stab, voices, record player.",
   form: "Hook first and often, short verses that name dance moves, a passage of bass alone.",
   production: "Made for car speakers: the lowest octave as loud as it will go, the middle nearly empty.",
   who: "2 Live Crew, MC A.D.E., Amos Larkins, DJ Magic Mike, Maggotron; later 69 Boyz, Quad City DJ's, Tag Team",
@@ -67,7 +67,7 @@ let reading = {
   from: ["electro", "early hip-hop", "Caribbean sound systems"],
   led_to: ["funk carioca", "New Orleans bounce", "crunk"],
   hear: ["Bass Rock Express, MC A.D.E., 1985", "Whoot, There It Is, 95 South, 1993"],
-  articles: ["Miami bass", "Roland TR-808"],
+  articles: ["Miami bass"],
   sure: "well",
   own: ["95 South and DJ Magic Mike", "Sound systems as a source"],
 }

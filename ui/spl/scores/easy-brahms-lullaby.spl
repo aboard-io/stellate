@@ -1,0 +1,114 @@
+# Lullaby, easy
+# Johannes Brahms (1833-1897), 1868
+# Score: https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/brahms-lullaby-beginner.musicxml
+# Licence: CC BY-SA 4.0 (Learn To Play). Encoded by Learn To Play contributors.
+# https://creativecommons.org/licenses/by-sa/4.0/ Its notes are written here as steps, under the same licence.
+# Moved from E flat to C, with a plainer rhythm.
+# The edition prints no dynamics: the phrasing here is ours.
+#
+# LULLABY, EASY: 84 BPM, C MAJOR, 2 tracks, 13 bars
+# The cradle song, with the tune passed between the hands.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "LULLABY, EASY", bpm: 84, scale: "MAJOR", prog: {text: "C Em Am", bars: 2},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-easy-brahms-lullaby", meter: {"num": 3, den: 4},
+  play: {amount: 50, phrases: [8, 36, 56, 84, 104, 140, 156, 168, 204, 204], tune: [[8, 0], [156, 1]]},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "C", q: "MAJ", inv: 0, beats: 6}, {root: "E", q: "MIN", inv: 0, beats: 3},
+      {root: "A", q: "MIN", inv: 0, beats: 15},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-17",
+    chords: [
+      {root: "A", q: "MIN", inv: 0, beats: 3}, {root: "F", q: "MAJ", inv: 0, beats: 3},
+      {root: "C", q: "MAJ", inv: 0, beats: 3}, {root: "F", q: "MAJ", inv: 0, beats: 9},
+      {root: "C", q: "MAJ", inv: 0, beats: 3}, {root: "D", q: "MIN", inv: 0, beats: 7},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-17", color: "SKY", pats: [1, 1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 6}, # BARS 1-8
+  {scene: "s2", bars: 7}, # BARS 9-17
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [36, "C5", 4, 78, {fi: 3, w: "Ro-"}], [40, "B4", 4, 78, {fi: 2, w: "sen"}],
+    [44, "A4", 4, 78, {fi: 1, w: "be-"}],
+    [48, "A4", 8, 78, {fi: 1, w: "dacht,"}],
+    [84, "B4", 4, 78, {fi: 2, w: "un-"}], [92, "B4", 4, 78, {fi: 2, w: "die"}],
+  ]},
+  {name: "9-17", "len": 112, notes: [
+    [0, "C5", 8, 78, {fi: 3, w: "Deck':"}], [12, "C5", 8, 78, {fi: 3, w: "früh,"}],
+    [20, "A4", 2, 78, {fi: 1, w: "wenn"}],
+    [44, "A4", 4, 78, {fi: 1, w: "ge-"}],
+    [60, "C5", 8, 78, {fi: 3, w: "früh,"}],
+    [68, "A4", 2, 78, {fi: 1, w: "wenn"}],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
+}
+left_hand.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [8, "E4", 2, 69, {fi: 3, w: "Gu-"}], [10, "E4", 2, 69, {fi: 3, w: "ten"}],
+    [12, "G4", 4, 69, {fi: 1, w: "A-"}],
+    [16, "E4", 4, 69, {fi: 3, w: "bend,"}], [20, "E4", 4, 69, {fi: 3, w: "gut'"}],
+    [24, "G4", 8, 69, {fi: 1, w: "Nacht,"}],
+    [32, "E4", 4, 69, {fi: 3, w: "mit"}],
+    [56, "D4", 4, 69, {fi: 4, w: "mit"}], [60, "F4", 4, 69, {fi: 2, w: "Näg-"}],
+    [64, "D4", 4, 69, {fi: 4, w: "lein"}], [68, "D4", 4, 69, {fi: 4, w: "be-"}],
+    [72, "F4", 8, 69, {fi: 2, w: "steckt,"}],
+    [80, "D4", 4, 69, {fi: 4, w: "schlupf'"}], [88, "G4", 4, 69, {fi: 1, w: "ter"}],
+  ]},
+  {name: "9-17", "len": 112, notes: [
+    [8, "C4", 2, 69, {fi: 5, w: "Mor-"}], [10, "C4", 2, 69, {fi: 5, w: "gen"}],
+    [22, "F4", 2, 69, {fi: 2, w: "Gott"}], [24, "G4", 8, 69, {fi: 1, w: "will,"}],
+    [32, "E4", 2, 69, {fi: 3, w: "wirst"}], [34, "C4", 2, 69, {fi: 5, w: "du"}],
+    [36, "F4", 4, 69, {fi: 2, w: "wie-"}], [40, "G4", 4, 69, {fi: 1, w: "der"}],
+    [48, "G4", 8, 69, {fi: 1, w: "weckt,"}], [56, "C4", 2, 69, {fi: 5, w: "Mor-"}],
+    [58, "C4", 2, 69, {fi: 5, w: "gen"}],
+    [70, "F4", 2, 69, {fi: 2, w: "Gott"}], [72, "G4", 8, 69, {fi: 1, w: "will,"}],
+    [80, "E4", 2, 69, {fi: 3, w: "wirst"}], [82, "C4", 2, 69, {fi: 5, w: "du"}],
+    [84, "F4", 4, 69, {fi: 2, w: "wie-"}], [88, "E4", 4, 69, {fi: 3, w: "der"}],
+    [92, "D4", 4, 69, {fi: 4, w: "ge-"}],
+    [96, "C4", 12, 69, {fi: 5, w: "weckt."}],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

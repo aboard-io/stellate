@@ -2,33 +2,31 @@
 
 [Stellate](README.md) · [the cabinets](RACKS.md) · [studios as instruments](STUDIO-INSTRUMENTS.md) · [the modeller](MODELLER-GUIDE.md)
 
-Eleven whole instruments, each after a machine everyone knows, and some that are our own. The sounds are studied from the machines. The faces of WALNUT, QUINTET
-and ORRERY are their own. This page is the survey and the plan, and then the record of what
-was built, measured and left out.
+Whole instruments, each of a kind of circuit that has been played for forty years, and some that are our own. The sounds are studied from published
+figures and circuits. The faces of WALNUT, QUINTET and ORRERY are their own. This page is the survey and the plan, and then the record of what
+was built, measured and left out. Each is called what it is: no maker or model is named here, in the app or in the code.
 
-| Ours (working name) | Studied from | What it is here | State |
+| Ours | What it is, and its circuit ideas | What it is here | State |
 | --- | --- | --- | --- |
-| SILVERFISH | Roland TB-303 | a unit in a rack, on a MONO track | built |
-| BOOM MACHINE | Roland TR-808 | a DRUMS kit of 16 pads, each its circuit | built |
-| WALNUT | Moog Minimoog Model D | a unit in a rack, on a MONO track | built |
-| CLUB MACHINE | Roland TR-909 | a DRUMS kit of 11 pads, each its circuit | built |
-| QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | built |
-| FIELD CASE | ARP 2600 | a unit in a rack, on a MONO track, with cords | built |
-| ORRERY | Oberheim Matrix-12 | a unit in a rack, twelve voices | built |
-| CHANDELIER | Moog Memorymoog | a unit in a rack, six voices of three oscillators | built |
-| PROMENADE | Korg Polysix | a unit in a rack, six voices | built |
-| TURNSTILE | Korg Mono/Poly, Behringer Poly D | a unit in a rack, one for its track, four oscillators | built |
-| VESPERS | Roland VP-330, ARP/Eminent Solina | a unit in a rack, one for its track, every key at once | built |
+| SILVERFISH | one-oscillator bass line: a diode ladder, an accent that charges a capacitor, a slide | a unit in a rack, on a MONO track | built |
+| BOOM MACHINE | analogue drums: resonators rung by a trigger, six square waves for the metal | a DRUMS kit of 16 pads, each its circuit | built |
+| WALNUT | three oscillators, one voice: a mixer that drives a transistor ladder | a unit in a rack, on a MONO track | built |
+| CLUB MACHINE | analogue drums with metal read from a memory: a kick with a hard front | a DRUMS kit of 11 pads, each its circuit | built |
+| QUINTET | 5 voice: two oscillators each, the second and the envelope bending the first at audio rate, a choice of four filters | a unit in a rack, five voices | built |
+| FIELD CASE | three oscillators, one voice, with cords: everything is wired already, and a plug breaks the wire | a unit in a rack, on a MONO track, with cords | built |
+| ORRERY | 12 voice with a matrix: five envelopes, five LFOs, fifteen shapes of one filter | a unit in a rack, twelve voices | built |
+| CHANDELIER | 6 voice, three oscillators each: a ladder to a voice, and the third oscillator bends the rest | a unit in a rack, six voices of three oscillators | built |
+| PROMENADE | 6 voice + chorus: one oscillator and one under it, and delay lines that stand in for a second | a unit in a rack, six voices | built |
+| TURNSTILE | four oscillators, one filter: they are shared out among the keys | a unit in a rack, one for its track, four oscillators | built |
+| VESPERS | strings, choir and vocoder: every key divided from one clock, ten bands, a triple chorus of buckets | a unit in a rack, one for its track, every key at once | built |
 | DRONE LAB | our own drone room ([DRONE](DRONE.md)) | a unit in a rack, one for its track | built |
 | FOURTH HAND | our own clockwork ([FOURTH HAND](FOURTH-HAND.md)) | a unit in a rack, one for its track, turned by the song | built |
 | WAVE CUBE | our own wave cubes ([CUBE](CUBE.md)) | a unit in a rack, as many voices as the track has | built |
 
-Six monosynths came later: SNAPPER, BASEMENT, CRICKET, TANDEM, TAPROOT and TRIPHAMMER, in [the clones](CLONES.md).
+Six monosynths and five drum machines came later: [more synths and drums](CLONES.md). Four with voices of their own kind, ROUNDELAY, BRIGADE, SPINDRIFT and
+BELLWETHER: [COMPLEX VOICES](COMPLEX-VOICES.md).
 
-Five more drum machines, their circuits and what was measured of them: [CLONES](CLONES.md).
-
-The makers' names are in this document and that one only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
-operator already uses for its two families.
+BOOM and CLUB are the names the drum operator already uses for its two families.
 
 ## What was there
 
@@ -36,7 +34,7 @@ operator already uses for its two families.
 | --- | --- |
 | Ladder | `BLADDER`, `BPOLES`, `LADDER 24`, `ACID 24`. In tune and stable. The rack's saturates at its input only. It runs twice a sample, its curve averaged and its output filtered against aliasing |
 | Diode ladder | `BDIODE`, `DIODE 24`. The coupled ladder with one high-pass in its loop. No coupling round it, no input or output high-pass, no resonance that changes with the accent |
-| Prophet's filters | `OTA 24` is near one of them. The other, and the difference between them, is missing |
+| The five-voice's filters | `OTA 24` is near one of them. The other, and the difference between them, is missing |
 | Oscillators | `BVCO` has a saw, pulse and triangle with sync. No shapes of a real one: the bent triangle, the drooping square, the triangle and saw mixed |
 | `acid-box.spl`, `acid-pair.spl`, EURO ACID BOX | A saw, a filter, two envelopes. Accent is velocity, so there is no build-up, and no shortened decay. Glide is the track's |
 | Accent and slide | The song's notes have both, as marks. The engine's own synth counts accents in a row. A rack or a unit is told neither |
@@ -47,7 +45,7 @@ operator already uses for its two families.
 | Voice differences | `VoiceCard.h` has them for the engine's synth. A unit is told a seed that changes with each note, not which voice it is |
 | Units | 28 inputs at most. The two keyboards need more than 40 |
 | Semi-modular | The rack's jacks replace a wire when a cord goes in. Nothing puts the wire back when it comes out, and nothing on the panel says what was there |
-| Loops | Refused in a rack. The Model D's output into its own input is one |
+| Loops | Refused in a rack. WALNUT's output into its own input is one |
 | Panels | One layout for every rack: modules side by side. None drawn as a whole instrument |
 | JUICE | Works on a rack's voice. Our filters and mixers now do their own share, so it starts at 0 in these |
 
@@ -84,9 +82,9 @@ voice oversamples only the part that needs it.
 
 `Analog.h` has one four-stage filter, `FilterChip`, that can be any of the old ones. A `Chip` says how much is across a stage before
 it bends, how far to one side, how far a stage's output can go, how the way back bends, and how much of the bottom is kept as the
-resonance rises. Three are set: clean (CEM3320), round (SSM2040, whose stages stop at one volt, on one side first) and ORRERY's own
-(CEM3372, which keeps all of its bottom). Mixing its stages gives fifteen shapes. `StateFilter` is the two-pole filter of the
-Oberheim SEM: low through notch to high, and band. QUINTET has the clean, the round and both of the two-pole's. ORRERY has all of them.
+resonance rises. Three are set: clean, round (whose stages stop at one volt, on one side first) and ORRERY's own
+(which keeps all of its bottom). Mixing its stages gives fifteen shapes. `StateFilter` is the two-pole filter with
+its outputs mixed: low through notch to high, and band. QUINTET has the clean, the round and both of the two-pole's. ORRERY has all of them.
 
 | Measured (`tests/classics.cpp`, `chips`) | Here | Published |
 | --- | --- | --- |
@@ -314,35 +312,35 @@ figure turns as it beats. The fourth line is its filter. TUNE puts them all stra
 | KEY TRACK, a decay at A3 over the same at A5 | 2.0 |
 
 **PROMENADE.** One oscillator and one under it, a filter of four stages, one envelope, six voices. Then the ensemble: up to three copies, a few
-ms late, walking to and fro. Its delays are in each voice and keep the song's time, so six voices walk in step, and together are one
-chorus for all of them. On the panel the walkers stand at their own delay on a rule of ms, sharp as they come nearer and flat as they go.
+ms late, their delay moving to and fro. Its delays are in each voice and keep the song's time, so six voices move in step, and together are one
+chorus for all of them. On the panel each copy's wave begins as late as it is on a rule of ms, sharp as it catches up and flat as it falls behind.
 
 | Measured (`promenade`) | Here |
 | --- | --- |
 | What folds back of a saw at 2489 Hz | -96 dB |
-| A walker, LATE 6 and STRIDE 2 | 4.00 to 8.00 ms |
-| Two voices' walkers, apart | 0 |
+| A copy, DELAY 6 and DEPTH 2 | 4.00 to 8.00 ms |
+| Two voices' copies, apart | 0 |
 | 5 ms late, standing still: 200 Hz over 100 Hz | 46 dB, a comb |
 
 **TURNSTILE.** Four oscillators, one ladder, one contour of each kind. One key has all four, two have two each, four have one each.
-Or each new key goes to the next oscillator, or all go to the last. AGAIN strikes the contours at every key. On the panel the numbers of the oscillators stand at the keys they have,
-and all their ways go through one gate, as open as the filter is. How the four are handed out when keys come and go is our own rule.
+Or each new key goes to the next oscillator, or all go to the last. RESTART strikes the contours at every key. On the panel the numbers of the oscillators stand at the keys they have,
+and all of them go through the one filter: on the panel it cuts the partials of all four at one edge. How the four are handed out when keys come and go is our own rule.
 
 | Measured (`turnstile`) | Here |
 | --- | --- |
 | Oscillators on the first key, with one, two, four down | 4, 2, 1 |
-| A second key, filter shut meanwhile: how much louder with AGAIN | 3.7 times |
+| A second key, filter shut meanwhile: how much louder with RESTART | 3.7 times |
 
 **VESPERS.** Twelve tones of one clock, each halved for the octaves under it, so every key can be down. Strings at three
 footages, two choirs through narrow bands, three lines of buckets a third of a turn apart. Ten bands listen at MIC and ten
-answer, each two band-passes a little apart, and what is above 5 kHz in a voice goes straight through while a key is down, for the consonants. The panel is ten windows whose slats are as open as their bands are now. A hand can set them, or AH, OH, OO and EE do.
+answer, each two band-passes a little apart, and what is above 5 kHz in a voice goes straight through while a key is down, for the consonants. The panel is ten tubes that glow as far up as their bands are open now. A hand can set them, or AH, OH, OO and EE do.
 
 | Measured (`vespers`) | Here |
 | --- | --- |
 | Its octaves, off two to one | 0 |
 | What folds back at E7 | -68 dB |
 | Forty-nine keys, everything as it stands: peak | 1.40 |
-| A whistle at each band opens its own shutter most | 10 of 10 |
+| A whistle at each band opens its own band most | 10 of 10 |
 | MIC silent | nothing is let through |
 
 **What they cost**, in wasm, six keys held, track and master and all, the best of forty quarter seconds, three times over: CHANDELIER 12.6 to 13.2 % of one core, 15.6 to 17.9 with
@@ -355,7 +353,7 @@ Six voices of ten seconds, in six settings, are the same as before to the last b
 TURNSTILE has the same ladder, and is a fifth cheaper by itself.
 
 No service manual was read for these four: the pages that have them could not be opened from where they were made. The published behaviour is from extracts of
-reviews and manuals, listed in [CLONES.md](CLONES.md). How far the arms differ, the drive, the vowels, the delays and every loudness were chosen, and nobody has listened.
+reviews and manuals. How far the arms differ, the drive, the vowels, the delays and every loudness were chosen, and nobody has listened.
 
 **DRONE LAB.** Our own drone room as a unit (`src/stellate88/UnitDrone.cpp`): the instrument an insert plays, driven by the notes and the
 cords of a rack ([RACKS](RACKS.md), A lab is a unit with a state). Its waves are found as a wave cube's are, by their marks.

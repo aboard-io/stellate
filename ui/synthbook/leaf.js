@@ -23,7 +23,7 @@ async function drawer(page, turned = {}, share = () => null) {
   }
   if (page.sound.startsWith('thing:')) { const it = JSON.parse(await root.S88L.fetchText('synthbook/shapes/' + page.sound.slice(6) + '.json')); return { svg: (w, high) => { const wide = Math.min(w, 760); return S.svg(S.fit(it, wide, high || Math.round(Math.min(380, wide * 0.9))), { label }); } }; }
   const face = page.sound.startsWith('racks:') && (root.S88Classics?.defs || {})[page.sound.slice(6).replace(/-/g, '')];
-  if (face && face.controls) return { svg: w => S.svg(S.panel(face, Math.min(w, face.w), share), { label }) };
+  if (face?.controls?.length) return { svg: w => S.svg(S.panel(face, Math.min(w, face.w), share), { label }) };
   if (drawn || page.sound.startsWith('racks:') || /^kits:/.test(page.sound)) return { moves: true, svg: (w, _h, now, small) => S.svg(S.blocks(small ? [['wave', 0.7]] : [['wave', 0.7], ['filter', 0.6, 0.3], ['curve', 0.1, 0.5]], w, share, now), { label }) };
   const patch = (await Play().song(page, { set: turned, notes: [] })).tracks[0].patch, op = shaped(patch);
   if (op) return { model: true, svg: (w, high) => S.svg(S.model(op, patch, w, high, keyOf(page)), { label, cls: 'is-model' }), op };
@@ -116,12 +116,11 @@ function keysOf(page) {
   const mid = keyOf(page), low = clamp(Math.round((mid - 6) / 12) * 12, 12, 96), { whites, keys } = root.S88Keybed.lay(low, low + 12), names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const bed = h('div', { class: 'lf-keys', role: 'group', 'aria-label': msg('synthbook-keys') }, keys.slice().sort((a, b) => a.black - b.black).map(k => h('button', { type: 'button', class: k.black ? 'is-black' : '', 'data-n': k.n, 'aria-label': names[k.n % 12] + (Math.floor(k.n / 12) - 1), style: { left: k.x * 100 + '%', width: k.w * 100 + '%' } })));
   bed.style.setProperty('--whites', whites);
-  const held = new Map(), up = e => { const n = held.get(e.pointerId); if (n == null) return; held.delete(e.pointerId); run('key', { value: n, up: true }); }, on = (e, b) => { const n = +b.dataset.n; if (held.get(e.pointerId) === n) return; up(e); held.set(e.pointerId, n); run('key', { value: n }); };
-  bed.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || e.button) return; bed.setPointerCapture(e.pointerId); on(e, b); });
-  // (a finger drawn along the keys plays them one after another)
-  bed.addEventListener('pointermove', e => { if (!held.has(e.pointerId)) return; const b = document.elementFromPoint(e.clientX, e.clientY)?.closest('.lf-keys button'); if (b) on(e, b); });
-  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) bed.addEventListener(t, up);
-  bed.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !e.detail) { const n = +b.dataset.n; run('key', { value: n }); setTimeout(() => run('key', { value: n, up: true }), 500); } });
+  // (one finger: drawn along the keys it plays them one after another. One that only taps, or is on its way to scroll the page, is told apart by the hold)
+  let down = null; const at = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.lf-keys button'), up = () => { if (down != null) run('key', { value: down, up: true }); down = null; };
+  const on = b => { const n = b ? +b.dataset.n : down; if (n === down) return; up(); down = n; run('key', { value: n }); }, tapped = b => { if (!b) return; const n = +b.dataset.n; run('key', { value: n }); setTimeout(() => run('key', { value: n, up: true }), 500); };
+  root.S88Hold.over(bed, e => { if (!e.button && root.S88Hold.start(e, { move: q => on(at(q)), end: up, cancel: up })) on(at(e)); }, e => tapped(at(e)));
+  bed.addEventListener('click', e => { if (!e.detail) tapped(e.target.closest('button')); });
   return bed;
 }
 const seg = (name, list) => h('div', { class: 'lf-seg', role: 'group', 'aria-label': name }, list.map(([id, text, act]) => button('', text, act, { 'data-seg': id, 'aria-pressed': 'false' })));

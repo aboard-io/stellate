@@ -67,7 +67,7 @@ let reading = {
   rhythm: "A slow beat cut up as if it were a loop.",
   melody: "Long lines that hang over the bar, with notes from outside the key.",
   harmony: "Minor, with sevenths, and chords that hold for two bars.",
-  instruments: "Three guitars, bass, drums, Mellotron, electric piano, glockenspiel.",
+  instruments: "Three guitars, bass, drums, tape-replay keyboard, electric piano, glockenspiel.",
   form: "Two verses, a chorus, a still part where the choir rises, noise, and bells to end.",
   production: "Recorded in a country house, with its stairs and rooms for echo.",
   who: "Radiohead; before them the Velvet Underground, Roxy Music, David Bowie, Brian Eno, Pink Floyd",
@@ -79,5 +79,5 @@ let reading = {
   articles: ["Art rock", "OK Computer", "Paranoid Android"],
   sure: "well",
   own: ["Tempo in numbers"],
-  cannot: ["A Mellotron: a held choir stands for it"],
+  cannot: ["A tape-replay keyboard: a held choir stands for it"],
 }

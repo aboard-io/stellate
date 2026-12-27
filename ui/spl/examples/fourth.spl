@@ -1,33 +1,27 @@
 # The Fourth Hand by commands: a small waltz, built gear by gear. The first wheel has 16 teeth and one passes each sixteenth,
-# so a disc of 24 teeth turns once in two bars of three, and one of 12 once a bar. Give the small one 11: the two drift apart.
+# so a wheel of 24 teeth turns once in two bars of three, and one of 12 once a bar. Give the small one 11: the two drift apart.
 song.init
 song.name value="THE FOURTH HAND"
 song.bpm value=112
 song.meter beats=3 unit=4
 fourth.use value="empty"
-# a gear on the first wheel, a disc on that for the tune, and a gear beyond it to make room (at: degrees round the wheel it is set against)
-fourth.add kind="gear" teeth=24 by=1 at=41
-fourth.add kind="pins" teeth=24 by=2 at=84
-fourth.add kind="gear" teeth=36 by=2 at=10
-# the bass, once a bar, and a hammer over a drum
-fourth.add kind="pins" teeth=12 by=4 at=327
-fourth.add kind="cam" teeth=24 by=4 at=57 to=15
-fourth.bare
-fourth.set control="g5.low" value=48
-# the tune: up the chord, then down to the note that leads home. turn: where on the disc, 0 to 1. A higher pin speaks louder
-for pin in [[0, 7, 0.34], [4, 9, 0.2], [8, 11, 0.26], [12, 10, 0.32], [16, 8, 0.18], [20, 6, 0.24]]
-  fourth.pin part=3 turn=pin[0] / 24 tongue=pin[1] high=pin[2]
-end
-for pin in [[0, 0, 0.3], [4, 4, 0.12], [8, 4, 0.12]]
-  fourth.pin part=5 turn=pin[0] / 12 tongue=pin[1] high=pin[2]
-end
-# a new cam has one step, at its start: another, half way round
-fourth.step part=6 turn=0.5 high=0.16
+# a gear on the first wheel, and the music box on that (at: degrees round the wheel it is set against)
+fourth.add kind="gear" teeth=24 by=1 at=43
+fourth.add kind="box" teeth=24 by=2 at=30
+# its notes, as any pattern has them: the bass on each bar, the tune over it
+fourth.notes part=3 length=24 value=[{s: 0, n: 48, l: 6, v: 84}, {s: 0, n: 67, l: 2, v: 108}, {s: 4, n: 71, l: 2, v: 62}, {s: 8, n: 74, l: 2, v: 80},
+  {s: 12, n: 43, l: 6, v: 84}, {s: 12, n: 72, l: 2, v: 102}, {s: 16, n: 69, l: 2, v: 58}, {s: 20, n: 65, l: 2, v: 76}]
+# a gear beyond to make room, and on it a drum once a bar and hats between
+fourth.add kind="gear" teeth=36 by=3 at=14
+fourth.add kind="hammer" teeth=12 what="skin" by=4 at=44 to=15
+fourth.notes part=5 length=12 value=[{s: 0, v: 90}]
+fourth.add kind="hammer" teeth=12 what="hat" by=4 at=327 to=345
+fourth.notes part=6 length=12 value=[{s: 4, v: 60}, {s: 8, v: 44}]
 # an uneven tick, and a flywheel light enough to let it through: the notes between the beats come late, a lilt
 fourth.set control="drive.error" value=45
 fourth.set control="drive.fly" value=25
-# felt under the tongues shortens them
-fourth.set control="felt" value=15
-# kept: a track with the machine as its instrument
+# every note drawn to the song's scale
+fourth.choose control="lock" value="SCALE"
+# kept: a track with the machine as its instrument, and the box's notes as its pattern
 fourth.keep
 section.bars section=0 bars=16

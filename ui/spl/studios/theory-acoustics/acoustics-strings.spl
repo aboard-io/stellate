@@ -12,12 +12,12 @@ let room = {
   tempo: 92,
   models: ["Nylon guitar, model", "Steel guitar, model"],
   lesson: [
-    ac_at(ac_range("Pluck near the bridge", "Move Pluck down below a quarter. The note gets thinner and brighter.", "Nylon guitar, model", "posY", 0, 31, 12, "Near the bridge the string is hard to push aside, so the low partials get little and the high ones stand out.", "Where it is plucked"), {posY: 80}),
-    ac_at(ac_range("Pluck over the neck", "Move Pluck up above three quarters. The note gets rounder.", "Nylon guitar, model", "posY", 96, 127, 114, "Towards the middle the string moves freely, so the lowest partial gets most of the energy.", "Where it is plucked"), {posY: 16}),
+    ac_at(ac_range("Pluck near the bridge", "Move Pluck down below a quarter. The note gets thinner and brighter.", "Nylon guitar, model", "posY", 0, 31, 12, "Every note is many tones at once, called partials. Near the bridge the string is hard to push aside, so the low ones get little and the high ones stand out.", "Where it is plucked"), {posY: 80}),
+    ac_at(ac_range("Pluck over the neck", "Move Pluck up above three quarters. The note gets rounder.", "Nylon guitar, model", "posY", 96, 127, 114, "Towards the middle the string moves freely, so the lowest partials get most of the energy.", "Where it is plucked"), {posY: 16}),
     ac_at(ac_range("Mute the string", "Bring Decay down below a quarter. Each note dies almost at once.", "Nylon guitar, model", "damp", 0, 25, 10, "A hand resting on the strings soaks up their energy. That is palm muting.", "How long it rings"), {damp: 60}),
     ac_at(ac_range("Let it ring", "Raise Decay above three quarters. The notes run into each other.", "Steel guitar, model", "damp", 75, 100, 90, "With little to soak it up, a string can ring for many seconds.", "How long it rings"), {damp: 25}),
     ac_compare("Nylon and steel", "Play both guitars. Listen to the end of each note.", "Nylon guitar, model", ["Nylon guitar, model", "Steel guitar, model"], "Nylon loses its high partials quickly. Steel keeps more of them as the note fades.", "What the string is made of"),
     ac_explore("Shape your own guitar", "Move at least two controls, for a soft fingered sound or a bright one.", "Steel guitar, model", ["pos", "posY", "damp", "snap"], 2, "Pick, place, decay and body: four choices, and one string sounds like many guitars.", "Your guitar"),
-    ac_keep("Keep your guitar.", "Steel guitar, model", "What plucks the string, where, and what it is made of decide most of the sound.")
+    ac_keep("Press Add to my song to use this guitar in your own music, or leave it here.", "Steel guitar, model", "What plucks the string, where, and what it is made of decide most of the sound.")
   ]
 }

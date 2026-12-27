@@ -63,16 +63,16 @@ const drone = make('drone', {
     return { lfo, cube, place, hz, open, turns, node, insert, out, moved, blend, tick, bands: next(L.BANDS) };
   },
 });
-const F = () => root.S88Fourth, SEEN = 16, HAMMERS = 4, STEEL = 25; // (src/stellate88/fourth/Works.h)
+const F = () => root.S88Fourth, SEEN = 16, HAMMERS = 8, PARTS = 12, STEEL = 49; // (src/stellate88/fourth/Works.h)
 const fourth = make('fourth', {
   fresh: (/** @type {string} */ program) => F().start(program),
-  heard: (/** @type {any} */ s) => ({ fourth: F().spec(s) }),
+  heard: (/** @type {any} */ s) => ({ fourth: F().spec(s, null) }),
   menu: (/** @type {any} */ s) => [{ key: 'use', say: 'fourth-do-use', value: s.preset, choices: F().START.map((/** @type {any} */ p) => [p.id, p.name]) }],
   /** in the order of UnitFourth.cpp, says(), as a track's engine tells it (Studio.cpp, "fourth"); null while nobody turns it */
   told: (/** @type {ArrayLike<number>} */ f) => {
-    if (!f || !f.length) return null; const [on, turning, first, more, frames, events, arbors, combs, owed, stalled, out] = Array.prototype.slice.call(f, 0, 11), from = first / SEEN;
-    let i = 11; const next = (/** @type {number} */ n) => Array.prototype.slice.call(f, i, i += n), load = next(arbors), film = range(frames, () => [next(arbors), next(3 + HAMMERS)]);
-    return { on: on === 1, turning: turning === 1, pos: from + more, from, owed, stalled: stalled === 1, out, load, frames: film.flatMap((/** @type {any} */ x) => x[0]), parts: film.flatMap((/** @type {any} */ x) => x[1]), events: next(events * 7).map((/** @type {number} */ v, /** @type {number} */ k) => (k % 7 < 2 ? from + v : v)), ring: next(combs * STEEL), struck: next(HAMMERS) };
+    if (!f || !f.length) return null; const [on, turning, first, more, frames, events, arbors, rod, owed, stalled, out] = Array.prototype.slice.call(f, 0, 11), from = first / SEEN;
+    let i = 11; const next = (/** @type {number} */ n) => Array.prototype.slice.call(f, i, i += n), load = next(arbors), film = range(frames, () => [next(arbors), next(PARTS)]);
+    return { on: on === 1, turning: turning === 1, pos: from + more, from, owed, stalled: stalled === 1, out, load, frames: film.flatMap((/** @type {any} */ x) => x[0]), parts: film.flatMap((/** @type {any} */ x) => x[1]), events: next(events * 7).map((/** @type {number} */ v, /** @type {number} */ k) => (k % 7 < 2 ? from + v : v)), rod, ring: next(STEEL), struck: next(HAMMERS) };
   },
 });
 const E = () => root.S88Lab85, FOUR = 4, WAVE = 64; // (src/stellate88/UnitEighty.cpp)

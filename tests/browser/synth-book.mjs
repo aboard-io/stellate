@@ -49,6 +49,11 @@ async function book({ name, width, height, ...more }) {
   await p.mouse.move(k.x + k.width / 2, k.y + k.height - 12); await p.mouse.down();
   await p.waitForFunction(() => window.S88SynthbookDesk.sees()?.mono.some(v => Math.abs(v) > 0.003), null, { timeout: 60000 });
   await p.mouse.up(); assert.equal(await p.evaluate(() => window.S88SynthbookDesk.down.size), 0, 'it is let go');
+  // a finger that taps a key hears it, and lets it go by itself
+  if (name === 'phone') {
+    await p.touchscreen.tap(k.x + k.width / 2, k.y + k.height - 12); await p.waitForFunction(() => window.S88SynthbookDesk.down.size === 1);
+    await p.waitForFunction(() => window.S88SynthbookDesk.down.size === 0);
+  }
 
   // a sound of the library is put on the track, in one step (an effect and a model by itself: tests/commands/synth-book.js)
   assert.deepEqual(await p.evaluate(async () => {

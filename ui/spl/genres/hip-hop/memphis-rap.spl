@@ -42,7 +42,7 @@ let genre = {
 
 let reading = {
   defines: [
-    "Tuned cowbells of the 808 carry the tune",
+    "Tuned drum-machine cowbells carry the tune",
     "Triplet rap at double speed over a slow beat",
     "Samples or copies of horror-film music",
     "Cassette sound: dull, distorted, hissing",
@@ -58,7 +58,7 @@ let reading = {
   rhythm: "Slow boom machine with a thudding kick before three, plain hats; the voice moves in triplet sixteenths above it.",
   melody: "A cowbell riff of a few falling notes, and a hook on one pitch.",
   harmony: "One minor chord, with VI and V for the hook.",
-  instruments: "TR-808 with cowbell, cheap sampler and keyboard, four-track cassette machine.",
+  instruments: "Drum machine with a cowbell, cheap sampler and keyboard, four-track cassette machine.",
   form: "Hook, long verse, hook; loops, hardly any change.",
   production: "Made at home and copied from tape to tape: muffled, overdriven, voices doubled.",
   who: "DJ Spanish Fly, DJ Squeeky, DJ Zirk, Three 6 Mafia with DJ Paul and Juicy J, Tommy Wright III, Playa Fly, Gangsta Boo, Al Kapone",
@@ -70,5 +70,5 @@ let reading = {
   articles: ["Memphis rap", "Three 6 Mafia", "Phonk"],
   sure: "fairly",
   own: ["Both records' dates", "The cowbell as the tune"],
-  cannot: ["A tuned 808 cowbell: an FM bell stands for it"],
+  cannot: ["A tuned drum-machine cowbell: an FM bell stands for it"],
 }

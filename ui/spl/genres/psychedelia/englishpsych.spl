@@ -62,7 +62,7 @@ let reading = {
   rhythm: "Two in a bar, like a band on a pier.",
   melody: "Jumping, chatty lines with notes from outside the key.",
   harmony: "Major chords borrowed from other keys, a minor four, a step at a time downward.",
-  instruments: "Piano, bass that sings, drums, brass, Mellotron, voices.",
+  instruments: "Piano, bass that sings, drums, brass, tape-replay keyboard, voices.",
   form: "Verses and a chorus, a dream at another speed, and home for tea.",
   production: "Four tracks bounced together, automatic double tracking, tape speed changed.",
   who: "The Beatles, Pink Floyd with Syd Barrett, the Kinks, Small Faces, Traffic",
