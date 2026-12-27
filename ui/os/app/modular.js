@@ -26,6 +26,12 @@ const moduleOf = a => (A.splModules || []).find((/** @type {ModuleDef} */ m) => 
 /** the VOICE design on DESIGN, to add a module to @param {CommandCtx} c */
 const rackDesign = c => { const p = A.designProg(c.s); return p && p.tool === 'VOICE' ? p : null; };
 A.modularModules = () => /** @type {ModuleDef[]} */ (A.splModules || []);
+C.about({
+  'rack.wire.from': { tip: 'An output by the words on its panel: OSCILLATOR SAW' }, 'rack.wire.to': { tip: 'An input: VCA IN 1. The cable that is there goes' }, 'rack.wire.add': { tip: 'True: beside the cable that is there, and both are heard' },
+  'rack.unwire.at': { tip: 'An input: VCA IN 1' }, 'rack.param.name': { tip: 'A knob by the words on its panel: LADDER CUTOFF' }, 'rack.param.value': { tip: 'As the panel shows it' },
+  'rack.module.name': { tip: 'Its name' }, 'rack.module.from': { tip: 'An output that goes into it' }, 'rack.module.to': { tip: 'An input it goes into. What went there goes through it' }, 'rack.module.instead': { tip: 'A module that it takes the place, the cables and the knobs of' },
+  'rack.remove.name': { tip: 'Its name in the rack' }, 'rack.read.name': { tip: 'A module' },
+});
 C.defs('modular', [
   { id: 'op.modular', args: { k: 'int', name: 'str' }, label: (c, a) => { const r = A.modularRacks().find(x => x.id === a.name); return r ? r.title : 'MODULAR'; }, icon: 'T_OSC',
     tip: (c, a) => { const r = A.modularRacks().find(x => x.id === a.name); return 'Make operator ' + 'ABCD'[a.k | 0] + (r ? ' the modular synth ' + r.title : ' a modular synth'); },
@@ -118,7 +124,7 @@ const pulled = (c, a) => {
 };
 /** a module by its name in the drawer @param {CommandCtx} c @param {string} name */
 const titled = (c, name) => { const h = rackHere(c), l = h ? KS().seek(KS().shelves(h.g, { all: A.splModules || [], song: c.s }), name) : []; return l.length && KS().titleOf(l[0].d).toLowerCase().includes(name.trim().toLowerCase()) ? l[0].d : null; };
-const heard = new WeakMap();
+const heard = new WeakMap(), MOVES = 0.02; // (less than that is no movement one hears)
 /** where the sound of a patch stops (kept: a patch is not listened to twice) @param {any} g */
 const whySilent = g => { if (!heard.has(g)) heard.set(g, RK().why(g)); return heard.get(g); };
 /** the same in one sentence @param {any} w @param {any} g */
@@ -186,8 +192,13 @@ C.defs('modular', [
     examples: [{ say: 'what is in the first input of the VCA', args: { at: 'VCA IN 1' } }], when: (c, a) => !!rackHere(c) && !pulled(c, a).why, whyNot: (c, a) => rackHere(c) ? pulled(c, a).why || '' : 'The track plays no rack',
     gen: (c, r) => { const x = rackHere(c) && pick(r, RK().rackOf(/** @type {RackHere} */ (rackHere(c)).g).cables); return x ? { cords: [RK().cordOf(x)] } : null; },
     run: (c, a) => { const l = pulled(c, a).cords; return rackEdit(c, a, g => { for (const x of l) RK().unwire(g, NT(), x); }); } },
+  { id: 'rack.read', ...RACK, writes: [], args: { name: 'str?' }, label: 'READ THE RACK', noIcon: 'words', tip: 'The modules and the cables between them; with a name, the jacks and the knobs of that module', goes: true, walk: 'it only reads', words: ['show', 'list', 'jacks', 'knobs', 'cables', 'patch'],
+    examples: [{ say: 'what the filter has', args: { name: 'LADDER' } }], when: (c, a) => !!rackHere(c) && (!a.name || !!RK().moduleIn(panels(c, a), a.name).m), whyNot: (c, a) => rackHere(c) ? `There is no module ${a.name}. There is ${mods(c).map(m => m.name).join(', ')}` : 'The track plays no rack', gen: () => ({}),
+    run: (c, a) => { const r = panels(c, a), m = a.name && RK().moduleIn(r, a.name).m, names = (/** @type {string} */ dir) => m.jacks.filter((/** @type {any} */ j) => j.dir === dir).map((/** @type {any} */ j) => j.name).join(', ');
+      return /** @type {any} */ (m ? { in: names('in'), out: names('out'), knobs: m.knobs.map((/** @type {any} */ k) => `${k.name} ${shownAt({ knob: k, module: m.name }, /** @type {RackHere} */ (rackHere(c)).g)}`).join(', ') }
+        : { modules: r.modules.map(x => x.name).join(', '), cables: r.cables.map(x => `${x.a} ${x.from.name} > ${x.b} ${x.to.name}`) }); } },
   { id: 'rack.why', ...RACK, writes: [], args: {}, label: 'WHY IS IT SILENT?', icon: 'ear', tip: 'Follow the cables back from the way out, and say where the sound stops', goes: true, words: ['no sound', 'silent', 'quiet', 'broken', 'nothing', 'hear'], gen: () => null, walk: 'it only listens',
-    next: c => mend(c), run: c => { const h = /** @type {RackHere} */ (rackHere(c)), w = whySilent(h.g); Host.say(sayWhy(w, h.g)); const m = mend(c)[0]; return /** @type {any} */ (w ? { module: w.module, part: w.part, ...(m && !m.ask ? { mend: [m.command, m.args] } : {}) } : { sounds: true }); } },
+    next: c => mend(c), run: c => { const h = /** @type {RackHere} */ (rackHere(c)), w = whySilent(h.g); const o = w ? null : RK().hear(h.g, { secs: 2 }); Host.say(o ? msg('rack-why-' + (o.moves > MOVES ? 'moves' : 'still')) : sayWhy(w, h.g)); const m = mend(c)[0]; return /** @type {any} */ (w ? { module: w.module, part: w.part, ...(m && !m.ask ? { mend: [m.command, m.args] } : {}) } : { sounds: true }); } },
   // a module of the library (racks.json says which there are), or one written here (its SRC). SPOT: { row, x } in a case; else ROW, before BEFORE
   // EFFECT instead: an effect by its name, "HALL", as a module (os/core/rack-fx.js)
   { id: 'rack.module', ...RACK, args: { name: 'str?', def: 'obj?', effect: 'str?', from: 'str?', to: 'str?', instead: 'str?', row: 'int?', before: 'str?', spot: 'obj?', ...CORNER }, label: (c, a) => 'ADD ' + String(a.name || a.effect || (a.def || {}).title || 'A MODULE').toUpperCase(), icon: 'plus', tip: 'Add a module to the rack. It waits to be patched, or goes into the cord at TO, or in the place of another',
@@ -328,7 +339,7 @@ window.S88Doc.listeners.push((why, ops, recorded) => {
 });
 // ======================================================================= what a rack would do now
 C.hints('modular', c => {
-  const h = rackHere(c); if (!h || !h.g.case || U.page === 'notes' || WH().list(h.g).length) return [];
+  const h = rackHere(c); if (!h || !h.g.case || WH().list(h.g).length || !C.help.asked.slice(-3).some((/** @type {any} */ q) => /^(rack|op\.modular)/.test(q.command))) return []; // (to somebody at the rack)
   const l = /** @type {any[]} */ (mend(c)), r = RK().rackOf(h.g), used = new Set(r.cables.flatMap((/** @type {any} */ x) => [x.a, x.b])), name = (/** @type {any} */ m) => m.name;
   const loose = r.modules.filter((/** @type {any} */ m) => !used.has(name(m)) && m.jacks.length && name(m) !== 'KEYS').at(-1); if (l.length) return l;
   const vca = r.modules.find((/** @type {any} */ m) => m.jacks.some((/** @type {any} */ j) => j.dir === 'in' && j.wired && /^IN/.test(j.name)) && h.g.case.mods?.[name(m)]?.group === 'SHAPE');

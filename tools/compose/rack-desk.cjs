@@ -93,11 +93,15 @@ async function rack({ screen = 'desk', H } = {}) {
     /** the cable of an output, the same */
     take(a) { const f = place(a, 'out'); hand.reach('case', f); hand.press('case', f, keysOf); },
     /** the next module takes the place of this one */
-    swap(name) { hand.reach('case', { module: name }); hand.press('case', { module: name }, keysOf); button('Swap', view.x + 340, 8, () => { state.swap = name; }); },
+    swap(name) { hand.reach('case', { module: name }); hand.press('case', { module: name }, keysOf); button('Swap', view.x + 340, 8, () => { state.swap = name; state.typing = true; }); },
     /** a module, by its name in the drawer. Its name in the rack comes back */
     async add(name) {
-      button('Find a module', drawer.x + 100, drawer.y + 6); key('type ' + name.toLowerCase(), () => { state.q = name.toLowerCase(); state.list = 0; });
-      hand.reach('drawer', { card: name }); state.wait = null; const l = hand.press('drawer', { card: name }, keysOf); if (!l.ok) throw Error(name + ': ' + l.why);
+      // (the words are written, and Enter puts in the first they find; when that is another, the card is pressed)
+      if (!state.typing) button('Find a module', drawer.x + 100, drawer.y + 6);
+      state.q = name.toLowerCase(); state.list = 0; const first = found()[0], sure = first && K.titleOf(first.d) === name; state.wait = null;
+      key('type ' + state.q + (sure ? ', Enter' : ''), () => { if (sure) state.wait = add(first.d); });
+      if (!sure) { hand.reach('drawer', { card: name }); const l = hand.press('drawer', { card: name }, keysOf); if (!l.ok) throw Error(name + ': ' + l.why); }
+      state.typing = false;
       return after(await state.wait);
     },
     /** a cable from an output into an input: one drag where both are in sight, else a press, the way there, and a press */

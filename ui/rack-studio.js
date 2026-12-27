@@ -1010,7 +1010,7 @@ async function addModule(def, spot = null) {
     const held = state.pick, put = held ? R().along(state.rack3, held) : state.swap ? { instead: state.swap } : {}; state.pick = null; state.swap = '';
     const by = state.sel && !now.graph.case ? neighbours(state.sel) : null, next = by && by.row >= 0 ? by.rows[by.row][by.i + 1] : '', had = new Set(now.whole.nodes.map(n => n.mod)); root.S88App.rackError = '';
     if (await run('rack.module', { def, ...put, ...(spot ? { spot: { row: spot.row, x: spot.x } } : {}), ...(by && by.row >= 0 ? { row: by.row, ...(next ? { before: next } : {}) } : {}) }) === false) { say(sentence(root.S88App.rackError || 'It cannot be added'), true); return; }
-    const more = rackNow().whole.nodes.find(n => n.mod && !had.has(n.mod)); if (more) { state.sel = more.mod; say(held || put.instead ? '' : msg('rack-studio-module-added', { module: more.mod })); }
+    CP()?.found(); const more = rackNow().whole.nodes.find(n => n.mod && !had.has(n.mod)); if (more) { state.sel = more.mod; say(held || put.instead ? '' : msg('rack-studio-module-added', { module: more.mod })); }
   } finally { state.busy = false; draw(); const m = state.el.querySelector('[data-rk-module].is-sel'); if (m) m.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 }
 /** a patch, picked by its picture */
@@ -1074,7 +1074,7 @@ const ACTS = {
   cables: () => { state.cables = !state.cables; draw(); }, fit: () => { state.fit = state.fit === 'all' ? 'wide' : 'all'; draw(); }, in: () => nearer(state.scale * 1.25), out: () => nearer(state.scale / 1.25), full: () => nearer(1),
   undo: () => { finishTurn(); if (Doc().canUndo && Doc().canUndo()) { root.S88C.exec('edit.undo'); say(''); draw(); } },
   left: () => shift('left'), right: () => shift('right'), up: () => shift('up'), down: () => shift('down'),
-  swap: () => { state.swap = state.swap === state.sel ? '' : state.sel; if (state.swap) CP().open('modules'); say(state.swap ? msg('rack-studio-swap-which', { module: state.swap }) : ''); draw(); },
+  swap: () => { state.swap = state.swap === state.sel ? '' : state.sel; say(state.swap ? msg('rack-studio-swap-which', { module: state.swap }) : ''); if (state.swap) CP().ask(); else draw(); },
   mend: () => { const m = state.mend; if (m && edit('MEND', m[0], m[1])) state.ear = setTimeout(silent, 50); },
   remove: () => { const n = state.sel; state.sel = ''; if (!edit('REMOVE ' + n, 'rack.remove', { name: n }, n + ' taken out')) draw(); },
   run: () => { if (state.hold && state.key) { state.hold = false; letGo(); } else { state.hold = true; lean(0); press(baseNote(), 100); } running(); },

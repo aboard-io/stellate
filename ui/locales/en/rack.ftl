@@ -123,6 +123,8 @@ rack-studio-swap = Swap
 rack-studio-swap-which = Choose what takes the place of { $module }.
 # Why a rack makes no sound. $module and $part are words on the panels.
 rack-why-sounds = It sounds
+rack-why-moves = It sounds, and moves by itself
+rack-why-still = It sounds, and stands still
 rack-why-out = Nothing goes into OUT
 rack-why-module = No sound comes out of { $module }
 rack-why-cable = The sound stops at { $module }: nothing goes into { $part }
