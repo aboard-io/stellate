@@ -4,7 +4,8 @@
 //     pages, so an address inside them means what it meant);
 //   - the scripts that wait until they are used (ui/later.js) are in one file, parts.js, that the page keeps as text;
 //   - the small data a page asks for as it starts comes in packs (pack-*.bin), which its fetch() answers from. A pack that is not for the
-//     start comes when a file of it is first asked for, and each is let go soon after: a file asked for again is fetched by itself;
+//     start comes when a file of it is first asked for, and is let go soon after it is whole; those of the start go when the page
+//     says that it has started. A file asked for again is fetched by itself;
 //   - what each line of a joined file is in ui/ goes in faults.json, for ui/faults.js to tell a fault by, and in a source map beside it;
 //   - everything is in a few larger packs (offline-*.bin) that the service worker unpacks into its cache.
 // The separate files are in the build as well: what is fetched later, a Worker's scripts, and a browser that cannot
@@ -30,7 +31,8 @@ const PACKS = {
   sounds: /^drawers\/(genres|studies)\.bin$|^drawers\/(patches|kits|ops)\.(json|bin)$/,
   surface: /^docs\/(index|book)\.json$|^library-index\.json$|^presets\/library\.json$|^spl\/scripts\.json$|^spl\/scores\/index\.json$|^spl\/studios\/([\w-]+\/)?[\w-]+\.spl$/,
 };
-/** @type {Record<string, { js?: string, packs: string[], later?: string[] }>} */
+/** packs: what the page starts with, all of it read by then. later: when a file of it is asked for
+ * @type {Record<string, { js?: string, packs: string[], later?: string[] }>} */
 const PAGES = { 'index.html': { js: 'surface', packs: ['start'], later: ['sounds', 'surface'] }, 'room.html': { js: 'room', packs: ['studio'] }, 'script.html': { packs: ['start', 'sounds'] } };
 const LOAD = /const load = src => new Promise\(/, OFFLINE = 8 << 20;
 
@@ -84,28 +86,30 @@ function mapOf(file, text, rows) {
 
 /** the page's own fetch and script loader, in its head. @BUILD@ becomes the build's version.
  * @param {Record<string, string>} scripts script -> bundle @param {Record<string, string>} data file -> pack
- * @param {string[]} first the packs that come at once */
-const head = (scripts, data, first) => `<script>
-{ const scripts = ${JSON.stringify(scripts)}, data = ${JSON.stringify(data)}, v = '?v=@BUILD@', asked = {}, opened = {}, real = window.fetch.bind(window), base = new URL('./', location.href).href;
+ * @param {string[]} first the packs of the start: they come at once, and go when the page has started */
+export const head = (scripts, data, first) => `<script>
+{ const scripts = ${JSON.stringify(scripts)}, data = ${JSON.stringify(data)}, v = '?v=@BUILD@', asked = {}, opened = {}, whole = {}, first = ${JSON.stringify(first)}, real = window.fetch.bind(window), base = new URL('./', location.href).href;
   window.S88Bundle = (src, load) => { const b = scripts[src.replace(/\\?.*/, '')]; return b ? asked[b] || (asked[b] = load(b + v)) : load(src.replace(/\\?.*/, '') + v); };
-  // (a pack is read as it comes, each file of it told as soon as it is whole, and let go when it has been read: whoever wants it again keeps it, or asks the site)
+  // (a pack is read as it comes, each file of it told as soon as it is there. It is let go some time after all of it has come, or, one of
+  // the start's, when the page has started: whoever wants a file again keeps it, or asks the site)
+  const drop = f => { for (const k in data) if (data[k] === f) delete data[k]; delete opened[f]; };
   const open = f => opened[f] || (opened[f] = (async () => {
     const r = await real(f + v); if (!r.ok) return null;
     const from = r.body.pipeThrough(new DecompressionStream('gzip')).getReader(); let some = new Uint8Array(0);
     const take = async n => { const all = new Uint8Array(n); for (let at = 0; at < n;) { if (!some.length) { const x = await from.read(); if (x.done) throw new Error(f + ' ends early'); some = x.value; } const k = Math.min(n - at, some.length); all.set(some.subarray(0, k), at); some = some.subarray(k); at += k; } return all; };
     const list = JSON.parse(new TextDecoder().decode(await take(new DataView((await take(4)).buffer).getUint32(0, true)))), files = new Map(), tell = [];
     for (const [name] of list) files.set(name, new Promise(ok => tell.push(ok)));
-    (async () => { for (let i = 0; i < list.length; ++i) tell[i]([list[i][1], await take(list[i][2])]); })().catch(() => tell.forEach(ok => ok(null)));
-    setTimeout(() => { for (const k in data) if (data[k] === f) delete data[k]; delete opened[f]; }, 15000);
+    whole[f] = (async () => { for (let i = 0; i < list.length; ++i) tell[i]([list[i][1], await take(list[i][2])]); })().catch(() => tell.forEach(ok => ok(null)));
+    if (!first.includes(f)) whole[f].then(() => setTimeout(drop, 15000, f));
     return files; })().catch(() => null));
   if (typeof DecompressionStream === 'function') {
-    ${JSON.stringify(first)}.forEach(open);
+    first.forEach(open);
     window.fetch = async (what, how) => {
       const url = typeof what === 'string' || what instanceof URL ? new URL(what, document.baseURI).href.replace(/[?#].*/, '') : '', name = url.startsWith(base) ? url.slice(base.length) : '';
       if (Object.hasOwn(data, name) && !(how && how.method && how.method !== 'GET')) { const files = await open(data[name]), hit = files && await files.get(name); if (files) files.delete(name); if (hit) return new Response(hit[1], { headers: { 'Content-Type': hit[0] } }); }
       return real(what, how); };
-    // the page has read what it starts with: what nobody asked for goes too
-    window.S88FinishPacks = () => { for (const k in data) delete data[k]; for (const k in opened) delete opened[k]; };
+    // the page has read what it starts with: what nobody asked for of that goes too, once it has all come
+    window.S88FinishPacks = () => first.forEach(async f => { await opened[f]; await whole[f]; drop(f); });
   } }
 </script>
 `;
