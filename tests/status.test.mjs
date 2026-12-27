@@ -50,13 +50,13 @@ for (const f of pick) {
 // the things that have much to say, each on a track of its own
 const T = more => ({ mode: 0, patch: { ops: [{ type: 'OSC', level: 80 }] }, ...more });
 const oddities = {
-  'odd inserts': { tracks: ['AQUARIUM', 'MOTH', 'WEATHER', 'POST OFFICE', 'POST', 'DOOMED'].map(type => T({ inserts: [{ type, on: 1, mix: 100 }] })) },
+  'odd inserts': { tracks: ['AQUARIUM', 'WEATHER', 'POST OFFICE', 'POST', 'DOOMED'].map(type => T({ inserts: [{ type, on: 1, mix: 100 }] })) },
   'a name with "marks" and é': { name: 'a "b" é', tracks: [T({ name: 'é "' })] },
 };
 for (const [name, s] of Object.entries(oddities)) {
   call('setSong', JSON.stringify(s)); call('noteOn', 0, 60, 100); call('noteOn', 1, 60, 100); call('noteOn', 2, 60, 100);
   for (let i = 0; i < 8; ++i) { run(60); compare(`${name} ${i}`); }
-  const st = reader.status(); if (name === 'odd inserts') assert(st.aquarium[0] && st.moth[1] && st.weather[2] && (st.post[3] || st.post[4]), 'they have something to say');
+  const st = reader.status(); if (name === 'odd inserts') assert(st.aquarium[0] && st.weather[1] && (st.post[2] || st.post[3]), 'they have something to say');
 }
 call('loop', 0, 'REC'); call('tableAct', 'RECORD'); run(200); compare('the looper');
 

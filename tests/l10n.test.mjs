@@ -232,8 +232,8 @@ console.log('l10n: English patterns, web view, language changes, Intl and source
   assert.deepEqual(ids("function say(w) { msg(w); } list.forEach(say)"), [null]);
   // the first thing given is a control's key, and the second its words
   const button = "const button = (id, label) => h('button', { 'data-k': id }, label); button('keep', 'Keep it now')";
-  assert.ok(!scan('moth.js', button).found.some(x => x.text === 'keep'));
-  assert.ok(scan('moth.js', "const button = label => h('button', {}, label); button('Keep')").found.some(x => x.text === 'Keep'));
+  assert.ok(!scan('weather.js', button).found.some(x => x.text === 'keep'));
+  assert.ok(scan('weather.js', "const button = label => h('button', {}, label); button('Keep')").found.some(x => x.text === 'Keep'));
 }
 
 // A name in less and less room: whole, then shorter, then none, and never with dots.

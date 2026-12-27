@@ -695,23 +695,6 @@ Try making a shaker that keeps the rhythm of your hand.
 
 The board keeps playing when you close the room. A script uses [the lab commands](ref/cmd-labs.md).
 
-## The moth
-
-[The moth](#lab:moth) circles your brightest frequency and chews holes in it.
-Kit thinks the lamp is a button. Dad’s best jumper is a pullover.
-
-To wear thin spots in a sound:
-
-1. Choose a track under **On** and play a long chord. On a phone look under **More** for the track and presets.
-2. Read the knitting from low notes on the left to high ones on the right.
-   Silver stitches show where the sound is strongest. **Flutter** lets the wings shake the level and bend the pitch there.
-3. Drag the lamp across the jumper or hold an arrow key. Let go and Kit goes back to the sound.
-   Change chords and listen for the old notes coming through as the holes close.
-4. Start with **Brushed wool** on a voice. Try **Lace** on a drum loop.
-   **Appetite** cuts deeper, **Fray** nibbles the edges and **Mending** closes the holes sooner.
-
-The insert [MOTH](ref/ref-inserts.md) works with the room closed. A script uses [the insert commands](ref/cmd-insert.md).
-
 ## Third Copy
 
 [Third Copy](#lab:third-copy) is an office copier with a bar of your track on the glass. The dark marks are the sound:

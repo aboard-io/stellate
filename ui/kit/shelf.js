@@ -38,7 +38,7 @@ const STUDIO = lists({
   'studios.tape': 'lab:racks lab:tape-table lab:videotape lab:radiophonic studio:tape studio:tape-study studio:splice-study studio:grain-study studio:grain-keys studio:tool-tape-loop studio:tool-generation-loss studio:tool-grain-cloud studio:tool-wow-and-flutter',
   'studios.table': 'lab:table',
   'studios.mix': 'studio:mix studio:tool-echo-chamber studio:tool-plate',
-  'studios.experiments': 'lab:stoats lab:frogs lab:tide lab:purl lab:proof lab:fourth-hand lab:handwriting lab:post-office lab:weather lab:aquarium lab:moth lab:third-copy lab:advance-notice',
+  'studios.experiments': 'lab:stoats lab:frogs lab:tide lab:purl lab:proof lab:fourth-hand lab:handwriting lab:post-office lab:weather lab:aquarium lab:third-copy lab:advance-notice',
 });
 const PICTURE = lists({
   'pictures.patterns': 'brickwork chart diamonds lava marble munching-squares petals plasma pulse rings solid spiral sundown surf tunnel',
@@ -82,7 +82,7 @@ const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 's
   'lab:table': 'fx:SPACE', 'lab:post-office': 'fx:POST OFFICE',
   'lab:frogs': 'rx:BOUNCE', 'lab:tide': 'fx:TANK', 'lab:purl': 'grid16', 'lab:proof': 'studioFux',
   'lab:stoats': 'stoat', 'lab:handwriting': 'pencil',
-  'lab:weather': 'fx:CLOUD', 'lab:aquarium': 'fx:TANK', 'lab:moth': 'fx:FILTER',
+  'lab:weather': 'fx:CLOUD', 'lab:aquarium': 'fx:TANK',
   'lab:third-copy': 'noteCopy', 'lab:advance-notice': 'fx:REVERSE',
   'lab:controls': 'grid16',
   'lab:drone': 'studioOsc', 'lab:fourth-hand': 'gear', 'lab:visuals': 'vidWaves', 'lab:solar': 'vidGlobe', 'lab:life': 'grid16', 'lab:gravity': 'rx:BOUNCE', 'lab:garden': 'vidFlower', 'lab:subway': 'mixRoute', 'lab:bandstand': 'pBand', 'lab:racks': 'studioTape',

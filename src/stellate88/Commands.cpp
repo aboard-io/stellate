@@ -403,13 +403,6 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         command(k);
         return true;
     }
-    if (cmd == "mothLamp") {
-        const int track = I(0, -1), slot = I(1, -1), hz = I(2, -1);
-        if (track < 0 || track >= numTracks || slot < 0) return false;
-        if (hz && (hz < 63 || hz > 16000)) return false;
-        command({ C::MothLamp, track, slot, hz });
-        return true;
-    }
     if (cmd == "tapGlass") {
         const int track = I(0, -1), slot = I(1, -1);
         if (track < 0 || track >= numTracks || slot < 0) return false;

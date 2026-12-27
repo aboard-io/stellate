@@ -199,7 +199,7 @@ void insertTest() {
     check(peak(follow, sr, 200, 300) == 260, "follow");
     auto retuned = process(INS_PITCHFIX, 37, 100, 57, true);
     check(peak(retuned, sr, 200, 250) == 225, "tuning");
-    process(INS_MOTH, 128, 100);
+    process(INS_DRIVE, 128, 100);
     for (int i = 0; i < sr; ++i) x[i] = .3 * s88m::sin(tau * i * 220 / sr);
     auto unity = process(INS_PITCHFIX, 31, 100);
     check(std::equal(unity.begin() + delay + sr / 10, unity.end(), x.begin() + sr / 10), "already in tune");

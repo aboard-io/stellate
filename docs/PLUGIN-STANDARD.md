@@ -5,7 +5,7 @@ Everything that makes or changes sound in STELLATE is shown in one of two ways. 
 | | Built in | Experimental |
 | --- | --- | --- |
 | For | a job every producer has | an idea nobody asked for |
-| Examples | Compressor, Pump, EQ, Pitch fix, the bass, the piano | Stoats, The Moth, The Post Office |
+| Examples | Compressor, Pump, EQ, Pitch fix, the bass, the piano | Stoats, Weather, The Post Office |
 | Looks like | every other built-in | itself |
 | Shows | the sound, as a shape you can take hold of | a world, in which the sound can be seen |
 | Learned | once, for all of them | by playing with it |
@@ -242,7 +242,7 @@ The standard is tried before it is asked of everything. For each addition extend
 
 1. The shared parts: the face, the strip, the taps in the engine, the one list.
 2. **Pump**, all of it in SPL.
-3. **Compressor** and **Drive** made again. **Walnut** on the standard face, with its panel. **The Moth** with the head and the plain view.
+3. **Compressor** and **Drive** made again. **Walnut** on the standard face, with its panel.
 4. This page corrected by what was learned.
 5. The rest: spectrum and loudness, the reference track, the surgical EQ, Pitch fix, and every effect and instrument already here. The pages that now show movement nobody measured come first.
 6. **Stoats**, the first experiment built to section 6.

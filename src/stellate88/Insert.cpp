@@ -37,8 +37,6 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     for (auto& r : ring) r.assign(want ? size_t(sr * 3) : 0, 0);
     delete fixStore.exchange(nullptr);
     if (fixAsked.load()) fix.reset(new intone::Fix(int(sr)));
-    delete mothStore.exchange(nullptr);
-    if (mothAsked.load()) moth.reset(new Moth(sr));
     delete noticeStore.exchange(nullptr);
     if (noticeMade) { notices.reset(new AdvanceNotice(sr)); noticeMade = notices.get(); }
     delete aqStore.exchange(nullptr);
@@ -77,10 +75,6 @@ void InsertProc::provisionRing(int t) {
         if (!fixAsked.exchange(true)) fixStore.store(new intone::Fix(int(sr)));
         return;
     }
-    if (t == INS_MOTH) {
-        if (!mothAsked.exchange(true)) mothStore.store(new Moth(sr));
-        return;
-    }
     if (!insertRinged(t) || !ringOk || !ringLazy) return;
     if (t == INS_AQUARIUM && !aqAsked.exchange(true, std::memory_order_acq_rel))
         delete aqStore.exchange(new Aquarium(), std::memory_order_acq_rel);
@@ -93,7 +87,7 @@ void InsertProc::provisionRing(int t) {
 // the effects that run on the pack: past HARMONIZER, all but those that have a program of their own
 bool InsertProc::packed(int t) {
     switch (t) {
-    case INS_USER: case INS_CONVOLVER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER: case INS_AQUARIUM: case INS_MOTH: case INS_PITCHFIX: case INS_SURGICAL:
+    case INS_USER: case INS_CONVOLVER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER: case INS_AQUARIUM: case INS_PITCHFIX: case INS_SURGICAL:
     case INS_MULTIMODE: case INS_TEST_DELAY: return false;
     case INS_SHOEBOX: return true;
     default: return t >= INS_HARMONIZER && !fxl::isLib(t) && insertSendFx(t) == FX_OFF;
@@ -161,7 +155,7 @@ void InsertProc::PackSet::reset() {
 }
 
 void InsertProc::provisionPack(int t) {
-    if (t == INS_MOTH || t == INS_PITCHFIX || t == INS_SURGICAL) { provisionRing(t); return; } // pad strips too
+    if (t == INS_PITCHFIX || t == INS_SURGICAL) { provisionRing(t); return; } // pad strips too
     if (t == INS_DOUBLER || t == INS_MULTIMODE) { provisionLines(t); return; }
     if (fxl::isLib(t)) { provisionLib(t); return; }
     if (!packLazy || !packed(t)) return;
@@ -283,14 +277,7 @@ void InsertProc::provision(int t) {
 void InsertProc::restart() { if (host) host->restart(); }
 
 void InsertProc::reset() {
-    hand = 0;
     audition = -1;
-    if (type == INS_MOTH) {
-        if (moth) moth->reset();
-        type = INS_OFF;
-        wet = 0;
-        return;
-    }
     if (type == INS_AQUARIUM) {
         // Keep the tank in place across repeated resets. It tracks tape
         // validity itself. A different program still gets its usual reset.
@@ -494,27 +481,6 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         notices->process(s, L, R, n, lat);
         return;
     }
-    if (s.type == INS_MOTH || (type == INS_MOTH && s.type == INS_OFF)) {
-        const bool off = !s.on || s.type == INS_OFF;
-        if (off) {
-            hand = 0;
-            if (type != INS_MOTH) return;
-        }
-        if (!moth) moth.reset(mothStore.exchange(nullptr));
-        if (!moth) return;
-        if (type != INS_MOTH) {
-            moth->reset();
-            wet = 0;
-            lat = 0;
-            type = INS_MOTH;
-        }
-        clean = false;
-        moth->process(s, L, R, n, hand, wet);
-        if (off && wet == 0) type = INS_OFF;
-        return;
-    }
-    hand = 0;
-    if (type == INS_MOTH) type = INS_OFF;
     if (s.type == INS_EXT_HW) { // an effect outside the computer: nothing is sent out yet, so the sound passes as it is
         if (type != INS_EXT_HW) { reset(); type = INS_EXT_HW; }
         clean = false;

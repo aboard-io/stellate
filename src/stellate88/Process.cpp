@@ -317,12 +317,6 @@ void Engine::runCommand(const Command& c) {
             if (row != nullptr && row->has(k)) if (InsertProc* p = procOf((*row)[size_t(k)])) p->listen(c.d);
         }
         break;
-    case Command::MothLamp:
-        if (InsertProc* p = insertOf(c.a, c.b)) {
-            const InsertSlot& slot = cur->song.tracks[size_t(c.a)].inserts[size_t(c.b)];
-            if (!c.c || (slot.on && slot.type == INS_MOTH)) p->lamp(c.c);
-        }
-        break;
     case Command::TapGlass:
         if (InsertProc* p = insertOf(c.a, c.b)) {
             const InsertSlot& sl = cur->song.tracks[size_t(c.a)].inserts[size_t(c.b)];
@@ -1386,7 +1380,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         st.aquarium[t] = {};
         st.weather[t] = {};
-        st.moth[t] = {};
         const bool tWatch = tapBank.trackWatched(t);
         const TapPlace chanPl { TAP_PLACE_TRACK, int8_t(t), -1 };
         const bool chanWatch = tWatch && tapBank.placeWatched(chanPl);
@@ -1401,12 +1394,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const TapPlace insPl { TAP_PLACE_TRACK, int8_t(t), int16_t(k) };
             const bool insWatch = tWatch && tapBank.placeWatched(insPl);
             InsertProc* const ip = procOf(own); // (none for an empty slot)
-            if (ip != nullptr && !own.on && own.type == INS_MOTH) {
-                // The last few milliseconds of the cut close in place.
-                if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
-                ip->process(own, aL[t], aR[t], n, clk, 0);
-                if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
-            } else if (ip != nullptr && own.type == INS_PITCHFIX
+            if (ip != nullptr && own.type == INS_PITCHFIX
                        && !(ip->inPath(own, playing) && own.fits && !passedBy)) {
                 // Off, it goes on hearing, and leaves without a click.
                 InsertSlot off = own;
@@ -1452,10 +1440,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     if (slot.type == INS_AQUARIUM && st.aquarium[t].slot < 0) {
                         st.aquarium[t] = ip->aquariumNow();
                         st.aquarium[t].slot = k;
-                    }
-                    if (slot.type == INS_MOTH && st.moth[t].slot < 0) {
-                        st.moth[t] = ip->mothNow();
-                        st.moth[t].slot = k;
                     }
                     if (slot.type == INS_WEATHER && st.weather[t].slot < 0) {
                         st.weather[t] = ip->weatherNow();

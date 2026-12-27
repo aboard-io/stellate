@@ -195,18 +195,6 @@ template <class Out> void Studio::tell(Out& o) const {
         field(",\"seconds\":", w.seconds); field(",\"storm\":", w.storm); field(",\"elapsed\":", w.elapsed); field(",\"hat\":", w.hat);
         o += '}';
     });
-    tracks(",\"moth\":", [&](int t) { return s.moth[t].slot >= 0; }, [&](int t) {
-        const auto& m = s.moth[t];
-        field("{\"slot\":", m.slot); field(",\"light\":", m.light); field(",\"lamp\":", m.lamp); field(",\"flight\":", m.flight);
-        field(",\"wing\":", m.wing); field(",\"awake\":", m.awake); field(",\"wild\":", m.wild); field(",\"chew\":", m.chew);
-        field(",\"fray\":", m.fray); field(",\"bites\":", m.bites); field(",\"starts\":", m.starts);
-        list(",\"wool\":", m.wool, MothReport::ribs);
-        std::array<int, size_t(MothReport::places)> open {};
-        int n = 0;
-        for (int k = 0; k < MothReport::places; ++k) if (!(m.holes[k].depth < 0.001f)) open[size_t(n++)] = k;
-        o += ",\"holes\":"; o.rows(n, MothReport::places, [&](int i) { const auto& h = m.holes[open[size_t(i)]]; field("[", h.hz); more(h.depth); o += ']'; });
-        o += '}';
-    });
     // the Drone Lab sounding there: lfo [place, its value for each voice], cube [x, y, z] 0..1, hz, node and insert levels
     tracks(",\"drone\":", [&](int t) { return s.drone[t].on; }, [&](int t) {
         const drone::Report& d = s.drone[t];
@@ -403,7 +391,7 @@ bool Studio::resting() const {
     if (s.hostClock || s.clockIn || s.loopLearn || s.loopMonitor || s.inPeak > 0) return false;
     if (s.table.state != TS_EMPTY || (s.tabletopTrack >= 0 && s.tabletop.on)) return false;
     for (const LoopStatus& l : s.loops) if ((l.state != LP_EMPTY && l.state != LP_STOP) || l.pend >= 0) return false;
-    for (int t = 0; t < numTracks; ++t) if (s.pool[t] > 0 || s.drone[t].on || s.fourth[t].turning || s.post[t].on || s.aquarium[t].slot >= 0 || s.weather[t].slot >= 0 || s.moth[t].slot >= 0) return false;
+    for (int t = 0; t < numTracks; ++t) if (s.pool[t] > 0 || s.drone[t].on || s.fourth[t].turning || s.post[t].on || s.aquarium[t].slot >= 0 || s.weather[t].slot >= 0) return false;
     if (cubeJob || tapeSave || !loopLoading.empty() || waiting() || lacked || (tries > 0 && leftAll() > 0)) return false;
     return !eng->moving() && eng->hushed();
 }

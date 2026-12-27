@@ -164,7 +164,7 @@
 //   tabletopWorn(t, slot, thing) -> [what, which, how, ...]   how worn a piano is by now
 //   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do
 //   fourthTouch(t, slot or module, arbor or -1, radians, mm out) -> bool                           a finger on one of its wheels
-//   mothLamp(t, slot, hz) -> bool   The Moth's lamp, 63 to 16000 Hz, 0 for off     tapGlass(t, slot) -> bool   a tap on its glass
+//   tapGlass(t, slot) -> bool   a tap on its glass
 //   insertListen(owner, slot, place, on, which) -> bool   hear what one insert does (place 0: a track's, 1: a group's, 2: a pad's, SLOT its pad and WHICH its insert, 3: the master's)
 //   rackLook(serial, t, op, size, asks) -> true   asks what a rack's lamps read: it comes with the status, as `rack` (RackLook.h)
 //   tapWatch(place, index, slot, kind) -> {id, error?}   watch the sound at one place, for a scope or a meter

@@ -155,7 +155,7 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   // POST OFFICE (docs/POST-OFFICE.md, PostOffice.cpp): every note a letter, delivered late; thirteen settings
                   INS_POST,
                   // EXT HW: external hardware insert routed through IoMatrix send/return pair with ping latency
-                  INS_EXT_HW, INS_WEATHER, INS_AQUARIUM, INS_MOTH, INS_PITCHFIX,
+                  INS_EXT_HW, INS_WEATHER, INS_AQUARIUM, INS_PITCHFIX,
                   // ADVANCE NOTICE (docs/ADVANCE-NOTICE.md): what a lossy codec gets wrong, let through before each hit; six settings
                   INS_NOTICE, INS_SURGICAL,
                   // FURNACE (docs/FURNACE.md, Furnace.cpp): three stages of saturation and a loop round them
@@ -575,8 +575,6 @@ inline float insertUnset(int type, int q) {
     if (type == INS_PITCHFIX && q >= 0 && q < 8) return fix[q];
     constexpr float shadow[] = { 8, 55, 35, 50, 40, 50 };
     if (type == INS_NOTICE && q >= 0 && q < 6) return shadow[q];
-    constexpr float moth[] = { 46, 62, 38, 44 };
-    if (type == INS_MOTH && q >= 0 && q < 4) return moth[q];
     constexpr float tank[] = { 28, 24, 18, 54 };
     if (type == INS_AQUARIUM && q >= 0 && q < 4) return tank[q];
     if (type == INS_WEATHER) return q == 4 || q == 5 ? 1.f : 50.f;

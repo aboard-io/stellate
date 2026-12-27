@@ -112,7 +112,6 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     switch (t) {
     case INS_DRIVE: case INS_FUZZ: n += Need(10 * KB, 4 * KB); break;
     case INS_DOUBLER: case INS_MULTIMODE: n += kb(48, 18, sr); break;
-    case INS_MOTH: n += kb(105, 36, sr); break;
     case INS_PITCHFIX: n += kb(340, 210, sr); break;
     case INS_SURGICAL: n += kb(20, 17, sr); break;
     case INS_AQUARIUM: n += kb(8, 8, sr); break;

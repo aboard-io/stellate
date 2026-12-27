@@ -100,7 +100,7 @@ const char* const INSERT_NAMES[INS_COUNT] = { "OFF", "TRANCE GATE", "CHOPPER", "
                                               "PING-PONG II", "MAIL ECHO", "WIDER", "SPONSOR DUCK", "LAUGH TRACK", "VHS", "AUTO-TALENT", "SHOEBOX",
                                               "USER", "MULTIMODE", "CONVOLVER", "FIR ECHO", "BBD",
                                               "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP",
-                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE", "MORTAR", "SAWMILL", "CAMSHAFT" };
+                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE", "MORTAR", "SAWMILL", "CAMSHAFT" };
 // a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
 // CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
 // slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
@@ -228,7 +228,6 @@ const int INS_COST[INS_COUNT] = {
     0,   // EXT HW: external hardware insert routed through IoMatrix
     224, // WEATHER
     336, // AQUARIUM
-    336, // MOTH
     420, // PITCH FIX
     300, // ADVANCE NOTICE: hearing the hits, and the shadows spread over the time there is
     960, // SURGICAL EQ

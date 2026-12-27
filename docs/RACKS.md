@@ -511,7 +511,7 @@ ever given by its knob, a corner of a cube or a cord: MULTIMODE is heavy in some
 | EIGHT STRINGS, MAGNETIC TAPE, ONE CELL, THICK BASS | 1020 to 1150 |
 | CHAOS VOCODER, BAND SHUFFLE, DIODE CLIP | 750 to 890 |
 | FLOAT DELAY, AMP, CONVOLVER, SPRING, PITCH FIX | 410 to 610 |
-| FUZZ, HALL 16, SHIMMER, THREE COMBS, DIFFUSER, REVERSE, VOCODER, AQUARIUM, MOTH | 300 to 370 |
+| FUZZ, HALL 16, SHIMMER, THREE COMBS, DIFFUSER, REVERSE, VOCODER, AQUARIUM | 300 to 370 |
 | OTA FILTER, SHOEBOX, GRANULAR, DIODE WDF, EXCITER, PITCH RING, ROOM, DRIVE, ROTARY, LIMITER, WEATHER, ZDF LADDER | 220 to 290 |
 
 The other 54 are light. On a busy machine the four heaviest took 0.7 to 1 microsecond a sample each, so four together take under a

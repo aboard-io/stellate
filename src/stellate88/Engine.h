@@ -134,7 +134,6 @@ struct Command {
         FourthTouch,  // a finger on the Fourth Hand of a track's slot: c the arbor or -1, d hundredths of a mm out, x radians
         TableHand,    // a hand on a thing of the Table: a track, b its insert and the thing's slot << 8, c tabletop::Touch, d key << 10 | thousandths along, x how hard
         InsertListen, // a: track or group, b: slot or pad, c: place, d: on
-        MothLamp,     // track, slot, Hz (zero releases)
     } type = Play;
     int a = 0, b = 0, c = 0, d = 0;
     uint32_t u = 0;
@@ -279,7 +278,6 @@ struct Status {
     float lfoNow[numTracks][4][2] = {}; // each LFO on the newest voice: where it is in its cycle (0..1), its value (-1..1); lfoRun: a voice is playing
     bool lfoRun[numTracks] = {};
     AquariumReport aquarium[numTracks];
-    MothReport moth[numTracks];
     WeatherReport weather[numTracks];
     drone::Report drone[numTracks]; // (the Drone Lab on a track, while it sounds: Drone.h)
     tabletop::Report tabletop;      // (the Table, on the first track that has one: Tabletop.h)

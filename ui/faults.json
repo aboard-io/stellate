@@ -4,7 +4,6 @@
  "parts": [
   ["^stoats|/stoats|/spl-game|/games", "Stoats"],
   ["^aquarium|/aquarium", "the Aquarium"],
-  ["^moth|/moth", "the Moth"],
   ["^weather|/weather", "the Weather"],
   ["^handwriting|/handwriting", "Handwriting"],
   ["^post-office|/post-office", "the Post Office"],
