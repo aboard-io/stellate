@@ -218,11 +218,12 @@ const wearing = (/** @type {any} */ list) => {
 };
 /** a worn piano as its engine half would tell it (PreparedPiano's tell() and more()), for while no engine does: nothing has sounded yet @param {any} t */
 const asWorn = t => {
-  const many = KEYS[1] - KEYS[0] + 1, at_ = many + LAID + 3 + 11 /* (its pedals, and a bit for each key's blows: PreparedPiano.h) */, told = Array(10).fill(0), more = Array(at_ + 2 * many).fill(0);
+  const many = KEYS[1] - KEYS[0] + 1, at_ = many + LAID + 3 + 11 /* (its pedals, and a bit for each key's blows: PreparedPiano.h) */, told = Array(10).fill(0), more = Array(at_ + 3 * many).fill(0);
+  for (let i = 90 - KEYS[0]; i < many; ++i) more[at_ + 2 * many + i] = 15 << 4; // (after the wear, how far each key is down and its damper up: the top ones have none)
   for (const [what, which, how] of t.worn || []) {
     const a = at_ + which - KEYS[0], b = a + many, n = which < 29 ? 1 : which < 34 ? 2 : 3, to = Math.floor(how * 2.55 + 0.5), many_ = 2 ** n - 1;
     if (what === 'crack') told[1] = how / 100; else if (what === 'leg') told[2] |= to >= 255 ? 1 << which : 0;
-    else if (what === 'string') { const went = (how >= 8 ? how & 7 : 2 ** Math.min(3, how) - 1) & many_; more[a] |= went & 3; more[b] |= (went & 4) << 1; } else if (what === 'damper') more[a] |= 4; else if (what === 'hammer') more[a] |= 8;
+    else if (what === 'string') { const went = (how >= 8 ? how & 7 : 2 ** Math.min(3, how) - 1) & many_; more[a] |= went & 3; more[b] |= (went & 4) << 1; } else if (what === 'damper') { more[a] |= 4; more[b + many] = 15 << 4; } else if (what === 'hammer') more[a] |= 8;
     else if (what === 'fray') more[a] |= (to < 40 ? 0 : to < 110 ? 1 : to < 190 ? 2 : 3) << 4;
     else if (what.startsWith('tune')) { const far = Math.abs(how) * (what === 'tune' ? 0.7 + 0.3 * (n - 1) : +what[4] <= n ? 1 : 0), as = far < 12 ? 0 : far < 50 ? 1 : far < 160 ? 2 : 3; if (as > more[a] >> 6) more[a] = (more[a] & 63) | as << 6; }
     else if (what === 'felt') more[b] |= to >> 5; else if (what === 'wire') more[b] |= (how & 128) | (1 + Math.floor((how & 127) * 6 / 127)) << 4;
