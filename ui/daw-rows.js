@@ -353,6 +353,7 @@ function laneRow(l, W, tall = 48, alone = false) {
   const shapes = [['RISE', msg('rows-a-rise')], ['FALL', msg('rows-a-fall')],
     ['SWELL', msg('rows-up-and-back')], ['DROP', msg('rows-builds-then-drops')],
     ['WAVE', msg('rows-two-waves')]];
+  const partName = () => secName(U.k).replace(/ \d+$/, '');
   const options = e => menu(e.currentTarget, [
     { label: off ? msg('rows-turn-it-on') : msg('rows-turn-it-off'),
       go: () => act('auto.toggle', { id: l.id }) },
@@ -361,8 +362,9 @@ function laneRow(l, W, tall = 48, alone = false) {
       const points = AU.clean([{ bar: 0, val: v }, { bar: bars(), val: v }]);
       act('auto.points', { id: l.id, points });
     } },
-    { head: msg('rows-draw-it-as') },
-    ...shapes.map(([kind, label]) => ({ label, go: () => act('auto.preset', { id: l.id, kind }) })),
+    ...(window.S88C.when('auto.repeat', { id: l.id, k: U.k }) ? [{ label: msg('rows-same-in-each', { name: partName() }), go: () => act('auto.repeat', { id: l.id, k: U.k }) }] : []),
+    { head: msg('rows-draw-part-as', { name: partName() }) },
+    ...shapes.map(([kind, label]) => ({ label, go: () => act('auto.preset', { id: l.id, kind, k: U.k }) })),
     '-', { label: msg('app-remove'), bad: true, go: () => act('auto.remove', { id: l.id }) }
   ]);
   const head = h('div', { class: 'rh' + (whole(l) ? '' : ' sub') + (off || idle ? ' off' : ''), title: idle || null }, h('b', null, what), idle && h('small', null, msg('rows-off')),

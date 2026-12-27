@@ -48,6 +48,12 @@ const open = d => {
     // the second verse has the same
     ['the second verse too', () => {
       const by = AGAIN[0] - VERSE[0];
+      // (the menu of the line, if it has a word for it: what is said there is of the part that is chosen)
+      if (d.U.k !== 1) { d.rule({ part: 1 }); }
+      d.press('lane.' + id);
+      const all = d.items().find(q => /the same in each/i.test(q));
+      if (all) { d.pick(all); return near(lineOf(d), { ...Object.fromEntries(bumps), 23: 0.85, ...Object.fromEntries(bumps.map(([b, v]) => [b + by, v])), 39: 0.85 }); }
+      d.shut();
       point(d, id, AGAIN[0] - 0.25, 0.85);
       for (const [bar, v] of bumps) point(d, id, bar + by, v);
       return near(lineOf(d), { ...Object.fromEntries(bumps), 17: 0.85, 23: 0.85, ...Object.fromEntries(bumps.map(([b, v]) => [b + by, v])), 39: 0.85 });

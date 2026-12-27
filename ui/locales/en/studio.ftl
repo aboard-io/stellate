@@ -2347,7 +2347,7 @@ rows-comes-in-by = Comes in by
 rows-copy = Copy
 rows-drag-to-change-its-length = Drag to change its length
 rows-drag-to-move-press-twice-to = { $value }. Drag to move, press twice to remove
-rows-draw-it-as = Draw it as
+rows-draw-part-as = Draw { $name } as
 # A bar of music, a measure.
 rows-each-bar = Each bar
 rows-effect-number = effect { $index }
@@ -2380,6 +2380,7 @@ rows-react-size = Size
 rows-remove = Remove { $name }
 rows-repeat-section = Repeat part
 rows-rows = Rows
+rows-same-in-each = The same in each { $name }
 rows-scene-length = Scene length
 rows-script = Script
 # How much of a track goes to a shared effect, such as an echo.

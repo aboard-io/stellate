@@ -165,6 +165,31 @@ function presetPoints(kind, bars = totalBars()) {
   return [{ bar: 0, val: 0.25, curve: 'exp' }, { bar: bars, val: 0.95, curve: 'linear' }];
 }
 
+/** bars of one part @param {number} k */
+const spanOf = k => sectionSpans().find(q => q.k === k);
+/** the parts that go by one name, Verse and Verse 2, or play one scene: all but this one @param {number} k */
+function namesakes(k) {
+  const base = (/** @type {string} */ name) => name.replace(/( \d+|\/\d+| \*| [A-D])+$/, '').toUpperCase(), me = spanOf(k), secs = M.song.sections;
+  return me ? sectionSpans().filter(q => q.k !== k && (base(q.name) === base(me.name) || secs[q.k].scene === secs[k].scene)) : [];
+}
+/** how near two points of a line can be, in bars */
+const STEP = 0.25;
+/** A line with these points from bar `a` to bar `b`, and what it was on each side of them. Where it had nothing to say, it holds what
+ *  they begin or end with @param {AutoPoint[]} pts @param {number} a @param {number} b @param {AutoPoint[]} inner @returns {AutoPoint[]} */
+function drawIn(pts, a, b, inner) {
+  const line = /** @type {AutoLane} */ ({ points: cleanPoints(pts) }), side = (/** @type {number} */ bar) => ({ bar, val: evalAt(line, bar) ?? 0.5, curve: 'linear' });
+  const before = line.points.filter(p => p.bar < a - STEP / 2), after = line.points.filter(p => p.bar > b + STEP / 2);
+  if (before.length && before[before.length - 1].bar < a - STEP) before.push(side(a - STEP));
+  if (after.length && after[0].bar > b + STEP) after.unshift(side(b + STEP));
+  return cleanPoints([...before, ...inner, ...after]);
+}
+/** what a line does from bar `a` to bar `b`, counted from `a` @param {AutoLane} l @param {number} a @param {number} b @returns {AutoPoint[]} */
+function cut(l, a, b) {
+  const ends = [a, b].map(bar => ({ bar, val: evalAt(l, bar) ?? 0.5, curve: 'linear' })), inside = l.points.filter(p => p.bar > a + STEP / 2 && p.bar < b - STEP / 2);
+  const first = l.points.find(p => p.bar === a);
+  return [first || ends[0], ...inside, ends[1]].map(p => ({ ...p, bar: p.bar - a }));
+}
+
 /** The song's lanes, set as an edit that can be undone @param {AutoLane[]} list @param {string} label @param {string} [merge] */
 function put(list, label, merge) { window.S88Doc.dispatch([O.set(['automation'], list)], { label, merge }); }
 
@@ -357,9 +382,24 @@ C.defs('arrange', [
       pts[i] = Object.assign({}, pts[i], { curve: nextCurve });
       return Object.assign(l, { points: pts });
     }) },
-  { id: 'auto.preset', args: { id: 'str', kind: 'str' }, label: 'CURVE PRESET', icon: 'pMod', tip: 'Draw a whole shape across the song, such as RISE, FALL or SWELL',
-    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
-    run: (c, a) => editLane(String(a.id), l => Object.assign(l, { points: presetPoints(String(a.kind || 'RISE')) })) },
+  { id: 'auto.preset', args: { id: 'str', kind: 'str', k: 'int?' }, label: 'CURVE PRESET', icon: 'pMod', tip: 'Draw a shape such as RISE, FALL or SWELL, over one part or the whole song',
+    when: (c, a) => lanes().some(l => l.id === a.id) && (a.k == null || !!spanOf(a.k)), whyNot: (c, a) => lanes().some(l => l.id === a.id) ? 'No such part' : 'No such automation lane', gen: () => null,
+    run: (c, a) => editLane(String(a.id), l => {
+      const at = a.k == null ? null : spanOf(a.k), shape = presetPoints(String(a.kind || 'RISE'), at?.bars);
+      return Object.assign(l, { points: at ? drawIn(l.points, at.start, at.start + at.bars, shape.map(p => ({ ...p, bar: p.bar + at.start }))) : shape });
+    }) },
+  { id: 'auto.repeat', args: { id: 'str', k: 'int' }, label: 'THE SAME IN EACH', icon: 'pMod', tip: 'What this lane does in one part, in every other part of that name too',
+    when: (c, a) => !!lanes().find(l => l.id === a.id)?.points.length && namesakes(a.k).length > 0,
+    whyNot: (c, a) => { const l = lanes().find(q => q.id === a.id); return !l ? 'No such automation lane' : !l.points.length ? 'Nothing is drawn yet' : 'No other part has this name'; },
+    gen: () => { const l = lanes().find(q => q.points.length), at = l && sectionSpans().find(q => namesakes(q.k).length); return l && at ? { id: l.id, k: at.k } : null; },
+    run: (c, a) => editLane(String(a.id), l => {
+      const from = /** @type {any} */ (spanOf(a.k)), whole = cut(l, from.start, from.start + from.bars);
+      const points = namesakes(a.k).reduce((pts, to) => {
+        const some = to.bars < from.bars ? cut(/** @type {AutoLane} */ ({ points: whole }), 0, to.bars) : whole; // (a shorter one has its beginning)
+        return drawIn(pts, to.start, to.start + to.bars, some.map(p => ({ ...p, bar: p.bar + to.start })));
+      }, l.points);
+      return Object.assign(l, { points });
+    }) },
   { id: 'auto.clear', args: { id: 'str' }, label: 'FLATTEN', icon: 'del', tip: 'Flatten this automation lane back to a neutral horizontal line',
     when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
     run: (c, a) => editLane(String(a.id), l => Object.assign(l, { points: [{ bar: 0, val: 0.5, curve: 'linear' }, { bar: totalBars(), val: 0.5, curve: 'linear' }] })) },
