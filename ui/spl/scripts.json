@@ -486,6 +486,15 @@
    "icon": "fx:RING MOD"
   },
   {
+   "id": "sawmill",
+   "name": "SAWMILL",
+   "path": "spl/effects/modulation/sawmill.spl",
+   "about": "Hold the button: what you just heard goes round. Or let it cut a bar into slices and lay them in a new order.",
+   "folder": "modulation",
+   "makes": "SAWMILL",
+   "icon": "fx:SAWMILL"
+  },
+  {
    "id": "trance-gate",
    "name": "TRANCE GATE",
    "path": "spl/effects/modulation/trance-gate.spl",

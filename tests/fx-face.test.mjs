@@ -79,7 +79,7 @@ ok('Pitch fix gives the notes it draws, within 2 cents, 8 where it slides');
 // ---- a sound that is the engine's: its file has words and settings, and no sound
 const { NATIVE_FACES } = globalThis.S88Micro, face = `effect T\n  about "A test."\n  knob A = 10\n  faceplate "T"\n  native t\n  family pitch\n  control A "First" linear 0 100 "%" "One."\n`;
 assert.equal(E.sheet({ spl: face + 'end' }).native, 't'); assert.throws(() => E.from(face + '  left = left * 2\nend'), /in the engine/);
-assert.deepEqual(Object.keys(NATIVE_FACES).sort(), ['FURNACE', 'PITCH FIX', 'SURGICAL EQ', 'walnut']);
+assert.deepEqual(Object.keys(NATIVE_FACES).sort(), ['FURNACE', 'PITCH FIX', 'SAWMILL', 'SURGICAL EQ', 'walnut']);
 for (const [n, q] of Object.entries(NATIVE_FACES)) { const s = E.sheet(q); assert.ok(s.family && s.picture && s.presets.length >= 4 && s.out.length <= 6, n); }
 ok('a native effect has a file of words, and code in it is refused');
 

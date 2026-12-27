@@ -1312,6 +1312,7 @@ window.S88App.splFiles = {
     "plucked-string",
     "pump",
     "ring-mod",
+    "sawmill",
     "smoother",
     "sponsor-duck",
     "stiff-string",
@@ -3189,6 +3190,7 @@ window.S88App.splPaths = {
   "effects/patch-tremolo": "effects/modulation/patch-tremolo",
   "effects/pitch-ring": "effects/modulation/pitch-ring",
   "effects/ring-mod": "effects/modulation/ring-mod",
+  "effects/sawmill": "effects/modulation/sawmill",
   "effects/trance-gate": "effects/modulation/trance-gate",
   "effects/tremolo": "effects/modulation/tremolo",
   "effects/vhs": "effects/modulation/vhs",
@@ -3986,6 +3988,12 @@ window.S88App.splMetadata = {
     "insert": "RING MOD",
     "icon": "fx:RING MOD",
     "about": "Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs."
+  },
+  "effects/sawmill": {
+    "title": "Sawmill",
+    "insert": "SAWMILL",
+    "icon": "fx:SAWMILL",
+    "about": "Hold the button: what you just heard goes round. Or let it cut a bar into slices and lay them in a new order."
   },
   "effects/trance-gate": {
     "title": "Trance Gate",

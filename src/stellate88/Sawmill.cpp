@@ -316,7 +316,7 @@ private:
         const int m = (std::abs(s) - 1) % C; w.dir = s < 0 ? -1 : 1;
         if (m == j && s > 0 && st == 0) return w; // (its own: as it comes)
         w.rate = s88m::exp2(st / 12);
-        const bool gone = m < j || (m == j && s > 0 && st <= 0);
+        const bool gone = m < j; // (its own, turned or pitched: the last bar's. This one's has not been heard yet)
         const double src = L + (m - j) * len - (gone ? 0 : 16);
         const double x = sampleOf(src, q);
         if (!remembers(src) || x < double(from) || double(now) + 2 * w.len - x > double(N) - 0.04 * sr) { w.dir = 1; w.rate = 1; return w; } // (not held: as it comes)
@@ -410,7 +410,8 @@ private:
         }
         if (waitHand) { wait = FAR; waitHand = false; }
         if (!run.on || !run.hand) return;
-        if (pick(p[LETGO], 2) == 0) {
+        // (let go on the line itself, the piece that has just begun is not wanted)
+        if (pick(p[LETGO], 2) == 0 || q0 - run.at < std::min(0.02 * sr * inc, run.len / 4)) {
             const bool sounds = run.k > 0 || v[voices - 1].kind != COMES || v[voices - 1].close < FAR;
             run.on = false; run.lead = 0; lastTrig = q0;
             if (sounds && !(step.on && run.k == 0)) base(q0, true);

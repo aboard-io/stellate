@@ -135,7 +135,10 @@ static void pressed() { // a button that comes late plays at once what the line 
     }
     // on the line: it ends with a beat
     P p = plain(); p[LETGO] = 100; const Two o = run(p, in, s, 128, [&](P& q, int i) { q[HOLD] = i >= 48000 && i < 62000 ? 100 : 0; });
-    int last = 0; for (int i = 0; i < in.n(); ++i) if (o.l[size_t(i)] != in.l[size_t(i)]) last = i; check(std::fabs(last - k.sample(24)) < 700 || last < k.sample(24), "on the line it ends with the piece", last - k.sample(24));
+    const auto last = [&](const Two& x) { int at = 0; for (int i = 0; i < in.n(); ++i) if (x.l[size_t(i)] != in.l[size_t(i)]) at = i; return double(at); };
+    check(last(o) < k.sample(24) + 700, "at its end: it ends with the piece", last(o) - k.sample(24));
+    // let go on a line, as a lane does: no piece more
+    for (int late : { 0, 128, 512 }) { const int go = int(k.sample(20)) + late; const Two e = run(p, in, s, 128, [&](P& q, int i) { q[HOLD] = i >= 48000 && i < go ? 100 : 0; }); check(last(e) < go + 700, "let go on the line, it is over", last(e) - go); }
 }
 static void byItself() { // where the runs are, in a loop and from the middle
     for (double bpm : { 60.0, 120.0, 123.0, 174.3 }) { Play s; s.bpm = bpm; std::vector<std::vector<float>> m; const Two in = noise(48000 * 20); P p = plain(); p[EVERY] = list(6, EVERIES); p[OFFSET] = list(4, 64); p[LENGTH] = list(3, LENGTHS);
@@ -264,6 +267,17 @@ static void inSong() {
     const V loop = render(on, 0, blocks, 1), dry = render(off, 0, blocks, 1); double worst = 0; // (in the song: a loop of two bars. Each pass as the one before)
     worst = apart(loop, loop, 2 * bar, bar / 2, bar * 5 / 2); std::printf("a loop's pass against the one before: %.4f apart\n", worst); check(apart(loop, dry, 0, bar, end) > 0.2, "it is heard in a loop"); check(worst < 0.1, "each pass the same", worst);
 }
+static void lanes() { // the song's lanes reach its settings, the hundredth and past it too, in the first insert and in the third
+    std::string notes; for (int i = 0; i < 16; ++i) notes += std::string(i ? "," : "") + "{\"s\":" + std::to_string(i) + ",\"n\":" + std::to_string(40 + (i * 7) % 19) + ",\"l\":1,\"v\":100}";
+    std::string p; for (int q = 0; q < COUNT; ++q) p += (q ? "," : "") + std::to_string(int(q == PLAYS || q == CUT ? 100 : unset(q)));
+    const auto song = [&](int slot, const std::string& to) {
+        std::string ins, vals; for (int k = 0; k < slot; ++k) ins += "{\"type\":\"FILTER\",\"on\":0},"; for (int k = 0; k < 16; ++k) vals += (k ? "," : "") + std::string("5");
+        return "{\"v\":3,\"name\":\"T\",\"bpm\":123,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"A\",\"phase\":1,\"mode\":0,\"level\":80,\"pan\":0,\"inserts\":[" + ins + "{\"type\":\"SAWMILL\",\"mix\":100,\"p\":[" + p + "]}],\"patch\":{\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":0}}]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]" + (to.empty() ? "" : ",\"lanes\":[{\"dst\":\"" + to + "\",\"vals\":[" + vals + "],\"play\":\"LOOP\",\"on\":1}]") + "}]}],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"machine\":{\"dac\":\"CLEAN\"}}"; };
+    const int blocks = int(48000 * 240 / 123.0) * 3 / 128; int moved = 0, all = 0; double least = 9;
+    for (int slot : { 0, 2 }) { const V still = render(song(slot, ""), 0, blocks, 0);
+        for (int k : { 27, 28, 29, 99, 100, 101, 102, 105, 130, 153, 155 }) { const V x = render(song(slot, "INSERT " + std::to_string(slot + 1) + " P" + std::to_string(k)), 0, blocks, 0); double e = 0, t = 1e-12; for (size_t i = x.size() / 3; i < x.size(); ++i) { e += double(x[i] - still[i]) * double(x[i] - still[i]); t += double(still[i]) * double(still[i]); } const double d = std::sqrt(e / t); ++all; moved += d > 0.02; least = std::min(least, d); if (d <= 0.02) std::printf("insert %d P%d does not move: %g\n", slot + 1, k, d); } }
+    std::printf("lanes: %d of %d settings move the sound, the least by %.3f of it\n", moved, all, least); check(moved == all, "a lane reaches it", moved);
+}
 static void price() {
     using clock = std::chrono::steady_clock; Play s; const int n = 48000 * 4; const Two in = kit(s, n);
     const auto time = [&](const P& p, int type) { double best = 1e9; for (int r = 0; r < 5; ++r) { auto f = type == INS_SAWMILL ? fxl::makeSawmill() : fxl::make(type); f->prepare(48000); V x(128), y(128), a, b; double sum = 0; for (int i = 0; i + 128 <= n; i += 128) { a.assign(in.l.begin() + i, in.l.begin() + i + 128); b.assign(in.r.begin() + i, in.r.begin() + i + 128); FxCtx c; c.pos16 = i / 6000.0; c.inc16 = 1 / 6000.0; const auto t = clock::now(); f->process(p.p, a.data(), b.data(), x.data(), y.data(), 128, c); sum += std::chrono::duration<double, std::nano>(clock::now() - t).count(); } best = std::min(best, sum / n); } return best; };
@@ -276,7 +290,7 @@ static void memory() {
     std::printf("an insert slot without it: %zu bytes\n", sizeof(InsertSlot));
 }
 int main(int argc, char** argv) {
-    struct { const char* name; void (*go)(); } all[] = { { "bare", bare }, { "grid", grid }, { "lane", lane }, { "pressed", pressed }, { "byItself", byItself }, { "turns", turns }, { "pattern", pattern }, { "clicks", clicks }, { "whole", whole }, { "seeds", seeds }, { "blocks", blocks }, { "becomes", becomes }, { "ill", ill }, { "asleep", asleep }, { "inSong", inSong }, { "memory", memory }, { "price", price } };
+    struct { const char* name; void (*go)(); } all[] = { { "bare", bare }, { "grid", grid }, { "lane", lane }, { "pressed", pressed }, { "byItself", byItself }, { "turns", turns }, { "pattern", pattern }, { "clicks", clicks }, { "whole", whole }, { "seeds", seeds }, { "blocks", blocks }, { "becomes", becomes }, { "ill", ill }, { "asleep", asleep }, { "inSong", inSong }, { "lanes", lanes }, { "memory", memory }, { "price", price } };
     for (const auto& t : all) if (argc < 2 || !std::strcmp(argv[1], t.name)) { const int was = bad; t.go(); std::printf("%s %s\n", bad == was ? "ok" : "NOT", t.name); }
     std::printf(bad ? "%d FAILED\n" : "sawmill: all well\n", bad); return bad != 0;
 }

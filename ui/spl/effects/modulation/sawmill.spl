@@ -152,261 +152,261 @@ effect "SAWMILL"
   control DICE "Shuffle" linear 0 100 "%" "How often the dice play another slice. The first step stays."
 
   knob SLICE1 = 52
-  control SLICE1 "Slice 1" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE1 "Slice 1" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH1 = 50
-  control HIGH1 "Pitch 1" steps -24 24 "st" "How high the step plays."
+  control HIGH1 "Pitch 1" steps -24 24 "st" "Its pitch."
   knob LOUD1 = 100
-  control LOUD1 "Level 1" linear 0 100 "%" "How loud the step is."
+  control LOUD1 "Level 1" linear 0 100 "%" "Its level."
   knob OPEN1 = 100
-  control OPEN1 "Gate 1" linear 5 100 "%" "How much of the step is heard."
+  control OPEN1 "Gate 1" linear 5 100 "%" "Its length."
   knob SLICE2 = 53
-  control SLICE2 "Slice 2" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE2 "Slice 2" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH2 = 50
-  control HIGH2 "Pitch 2" steps -24 24 "st" "How high the step plays."
+  control HIGH2 "Pitch 2" steps -24 24 "st" "Its pitch."
   knob LOUD2 = 100
-  control LOUD2 "Level 2" linear 0 100 "%" "How loud the step is."
+  control LOUD2 "Level 2" linear 0 100 "%" "Its level."
   knob OPEN2 = 100
-  control OPEN2 "Gate 2" linear 5 100 "%" "How much of the step is heard."
+  control OPEN2 "Gate 2" linear 5 100 "%" "Its length."
   knob SLICE3 = 55
-  control SLICE3 "Slice 3" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE3 "Slice 3" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH3 = 50
-  control HIGH3 "Pitch 3" steps -24 24 "st" "How high the step plays."
+  control HIGH3 "Pitch 3" steps -24 24 "st" "Its pitch."
   knob LOUD3 = 100
-  control LOUD3 "Level 3" linear 0 100 "%" "How loud the step is."
+  control LOUD3 "Level 3" linear 0 100 "%" "Its level."
   knob OPEN3 = 100
-  control OPEN3 "Gate 3" linear 5 100 "%" "How much of the step is heard."
+  control OPEN3 "Gate 3" linear 5 100 "%" "Its length."
   knob SLICE4 = 56
-  control SLICE4 "Slice 4" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE4 "Slice 4" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH4 = 50
-  control HIGH4 "Pitch 4" steps -24 24 "st" "How high the step plays."
+  control HIGH4 "Pitch 4" steps -24 24 "st" "Its pitch."
   knob LOUD4 = 100
-  control LOUD4 "Level 4" linear 0 100 "%" "How loud the step is."
+  control LOUD4 "Level 4" linear 0 100 "%" "Its level."
   knob OPEN4 = 100
-  control OPEN4 "Gate 4" linear 5 100 "%" "How much of the step is heard."
+  control OPEN4 "Gate 4" linear 5 100 "%" "Its length."
   knob SLICE5 = 58
-  control SLICE5 "Slice 5" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE5 "Slice 5" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH5 = 50
-  control HIGH5 "Pitch 5" steps -24 24 "st" "How high the step plays."
+  control HIGH5 "Pitch 5" steps -24 24 "st" "Its pitch."
   knob LOUD5 = 100
-  control LOUD5 "Level 5" linear 0 100 "%" "How loud the step is."
+  control LOUD5 "Level 5" linear 0 100 "%" "Its level."
   knob OPEN5 = 100
-  control OPEN5 "Gate 5" linear 5 100 "%" "How much of the step is heard."
+  control OPEN5 "Gate 5" linear 5 100 "%" "Its length."
   knob SLICE6 = 59
-  control SLICE6 "Slice 6" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE6 "Slice 6" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH6 = 50
-  control HIGH6 "Pitch 6" steps -24 24 "st" "How high the step plays."
+  control HIGH6 "Pitch 6" steps -24 24 "st" "Its pitch."
   knob LOUD6 = 100
-  control LOUD6 "Level 6" linear 0 100 "%" "How loud the step is."
+  control LOUD6 "Level 6" linear 0 100 "%" "Its level."
   knob OPEN6 = 100
-  control OPEN6 "Gate 6" linear 5 100 "%" "How much of the step is heard."
+  control OPEN6 "Gate 6" linear 5 100 "%" "Its length."
   knob SLICE7 = 61
-  control SLICE7 "Slice 7" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE7 "Slice 7" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH7 = 50
-  control HIGH7 "Pitch 7" steps -24 24 "st" "How high the step plays."
+  control HIGH7 "Pitch 7" steps -24 24 "st" "Its pitch."
   knob LOUD7 = 100
-  control LOUD7 "Level 7" linear 0 100 "%" "How loud the step is."
+  control LOUD7 "Level 7" linear 0 100 "%" "Its level."
   knob OPEN7 = 100
-  control OPEN7 "Gate 7" linear 5 100 "%" "How much of the step is heard."
+  control OPEN7 "Gate 7" linear 5 100 "%" "Its length."
   knob SLICE8 = 63
-  control SLICE8 "Slice 8" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE8 "Slice 8" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH8 = 50
-  control HIGH8 "Pitch 8" steps -24 24 "st" "How high the step plays."
+  control HIGH8 "Pitch 8" steps -24 24 "st" "Its pitch."
   knob LOUD8 = 100
-  control LOUD8 "Level 8" linear 0 100 "%" "How loud the step is."
+  control LOUD8 "Level 8" linear 0 100 "%" "Its level."
   knob OPEN8 = 100
-  control OPEN8 "Gate 8" linear 5 100 "%" "How much of the step is heard."
+  control OPEN8 "Gate 8" linear 5 100 "%" "Its length."
   knob SLICE9 = 64
-  control SLICE9 "Slice 9" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE9 "Slice 9" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH9 = 50
-  control HIGH9 "Pitch 9" steps -24 24 "st" "How high the step plays."
+  control HIGH9 "Pitch 9" steps -24 24 "st" "Its pitch."
   knob LOUD9 = 100
-  control LOUD9 "Level 9" linear 0 100 "%" "How loud the step is."
+  control LOUD9 "Level 9" linear 0 100 "%" "Its level."
   knob OPEN9 = 100
-  control OPEN9 "Gate 9" linear 5 100 "%" "How much of the step is heard."
+  control OPEN9 "Gate 9" linear 5 100 "%" "Its length."
   knob SLICE10 = 66
-  control SLICE10 "Slice 10" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE10 "Slice 10" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH10 = 50
-  control HIGH10 "Pitch 10" steps -24 24 "st" "How high the step plays."
+  control HIGH10 "Pitch 10" steps -24 24 "st" "Its pitch."
   knob LOUD10 = 100
-  control LOUD10 "Level 10" linear 0 100 "%" "How loud the step is."
+  control LOUD10 "Level 10" linear 0 100 "%" "Its level."
   knob OPEN10 = 100
-  control OPEN10 "Gate 10" linear 5 100 "%" "How much of the step is heard."
+  control OPEN10 "Gate 10" linear 5 100 "%" "Its length."
   knob SLICE11 = 67
-  control SLICE11 "Slice 11" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE11 "Slice 11" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH11 = 50
-  control HIGH11 "Pitch 11" steps -24 24 "st" "How high the step plays."
+  control HIGH11 "Pitch 11" steps -24 24 "st" "Its pitch."
   knob LOUD11 = 100
-  control LOUD11 "Level 11" linear 0 100 "%" "How loud the step is."
+  control LOUD11 "Level 11" linear 0 100 "%" "Its level."
   knob OPEN11 = 100
-  control OPEN11 "Gate 11" linear 5 100 "%" "How much of the step is heard."
+  control OPEN11 "Gate 11" linear 5 100 "%" "Its length."
   knob SLICE12 = 69
-  control SLICE12 "Slice 12" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE12 "Slice 12" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH12 = 50
-  control HIGH12 "Pitch 12" steps -24 24 "st" "How high the step plays."
+  control HIGH12 "Pitch 12" steps -24 24 "st" "Its pitch."
   knob LOUD12 = 100
-  control LOUD12 "Level 12" linear 0 100 "%" "How loud the step is."
+  control LOUD12 "Level 12" linear 0 100 "%" "Its level."
   knob OPEN12 = 100
-  control OPEN12 "Gate 12" linear 5 100 "%" "How much of the step is heard."
+  control OPEN12 "Gate 12" linear 5 100 "%" "Its length."
   knob SLICE13 = 70
-  control SLICE13 "Slice 13" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE13 "Slice 13" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH13 = 50
-  control HIGH13 "Pitch 13" steps -24 24 "st" "How high the step plays."
+  control HIGH13 "Pitch 13" steps -24 24 "st" "Its pitch."
   knob LOUD13 = 100
-  control LOUD13 "Level 13" linear 0 100 "%" "How loud the step is."
+  control LOUD13 "Level 13" linear 0 100 "%" "Its level."
   knob OPEN13 = 100
-  control OPEN13 "Gate 13" linear 5 100 "%" "How much of the step is heard."
+  control OPEN13 "Gate 13" linear 5 100 "%" "Its length."
   knob SLICE14 = 72
-  control SLICE14 "Slice 14" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE14 "Slice 14" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH14 = 50
-  control HIGH14 "Pitch 14" steps -24 24 "st" "How high the step plays."
+  control HIGH14 "Pitch 14" steps -24 24 "st" "Its pitch."
   knob LOUD14 = 100
-  control LOUD14 "Level 14" linear 0 100 "%" "How loud the step is."
+  control LOUD14 "Level 14" linear 0 100 "%" "Its level."
   knob OPEN14 = 100
-  control OPEN14 "Gate 14" linear 5 100 "%" "How much of the step is heard."
+  control OPEN14 "Gate 14" linear 5 100 "%" "Its length."
   knob SLICE15 = 73
-  control SLICE15 "Slice 15" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE15 "Slice 15" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH15 = 50
-  control HIGH15 "Pitch 15" steps -24 24 "st" "How high the step plays."
+  control HIGH15 "Pitch 15" steps -24 24 "st" "Its pitch."
   knob LOUD15 = 100
-  control LOUD15 "Level 15" linear 0 100 "%" "How loud the step is."
+  control LOUD15 "Level 15" linear 0 100 "%" "Its level."
   knob OPEN15 = 100
-  control OPEN15 "Gate 15" linear 5 100 "%" "How much of the step is heard."
+  control OPEN15 "Gate 15" linear 5 100 "%" "Its length."
   knob SLICE16 = 75
-  control SLICE16 "Slice 16" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE16 "Slice 16" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH16 = 50
-  control HIGH16 "Pitch 16" steps -24 24 "st" "How high the step plays."
+  control HIGH16 "Pitch 16" steps -24 24 "st" "Its pitch."
   knob LOUD16 = 100
-  control LOUD16 "Level 16" linear 0 100 "%" "How loud the step is."
+  control LOUD16 "Level 16" linear 0 100 "%" "Its level."
   knob OPEN16 = 100
-  control OPEN16 "Gate 16" linear 5 100 "%" "How much of the step is heard."
+  control OPEN16 "Gate 16" linear 5 100 "%" "Its length."
   knob SLICE17 = 77
-  control SLICE17 "Slice 17" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE17 "Slice 17" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH17 = 50
-  control HIGH17 "Pitch 17" steps -24 24 "st" "How high the step plays."
+  control HIGH17 "Pitch 17" steps -24 24 "st" "Its pitch."
   knob LOUD17 = 100
-  control LOUD17 "Level 17" linear 0 100 "%" "How loud the step is."
+  control LOUD17 "Level 17" linear 0 100 "%" "Its level."
   knob OPEN17 = 100
-  control OPEN17 "Gate 17" linear 5 100 "%" "How much of the step is heard."
+  control OPEN17 "Gate 17" linear 5 100 "%" "Its length."
   knob SLICE18 = 78
-  control SLICE18 "Slice 18" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE18 "Slice 18" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH18 = 50
-  control HIGH18 "Pitch 18" steps -24 24 "st" "How high the step plays."
+  control HIGH18 "Pitch 18" steps -24 24 "st" "Its pitch."
   knob LOUD18 = 100
-  control LOUD18 "Level 18" linear 0 100 "%" "How loud the step is."
+  control LOUD18 "Level 18" linear 0 100 "%" "Its level."
   knob OPEN18 = 100
-  control OPEN18 "Gate 18" linear 5 100 "%" "How much of the step is heard."
+  control OPEN18 "Gate 18" linear 5 100 "%" "Its length."
   knob SLICE19 = 80
-  control SLICE19 "Slice 19" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE19 "Slice 19" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH19 = 50
-  control HIGH19 "Pitch 19" steps -24 24 "st" "How high the step plays."
+  control HIGH19 "Pitch 19" steps -24 24 "st" "Its pitch."
   knob LOUD19 = 100
-  control LOUD19 "Level 19" linear 0 100 "%" "How loud the step is."
+  control LOUD19 "Level 19" linear 0 100 "%" "Its level."
   knob OPEN19 = 100
-  control OPEN19 "Gate 19" linear 5 100 "%" "How much of the step is heard."
+  control OPEN19 "Gate 19" linear 5 100 "%" "Its length."
   knob SLICE20 = 81
-  control SLICE20 "Slice 20" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE20 "Slice 20" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH20 = 50
-  control HIGH20 "Pitch 20" steps -24 24 "st" "How high the step plays."
+  control HIGH20 "Pitch 20" steps -24 24 "st" "Its pitch."
   knob LOUD20 = 100
-  control LOUD20 "Level 20" linear 0 100 "%" "How loud the step is."
+  control LOUD20 "Level 20" linear 0 100 "%" "Its level."
   knob OPEN20 = 100
-  control OPEN20 "Gate 20" linear 5 100 "%" "How much of the step is heard."
+  control OPEN20 "Gate 20" linear 5 100 "%" "Its length."
   knob SLICE21 = 83
-  control SLICE21 "Slice 21" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE21 "Slice 21" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH21 = 50
-  control HIGH21 "Pitch 21" steps -24 24 "st" "How high the step plays."
+  control HIGH21 "Pitch 21" steps -24 24 "st" "Its pitch."
   knob LOUD21 = 100
-  control LOUD21 "Level 21" linear 0 100 "%" "How loud the step is."
+  control LOUD21 "Level 21" linear 0 100 "%" "Its level."
   knob OPEN21 = 100
-  control OPEN21 "Gate 21" linear 5 100 "%" "How much of the step is heard."
+  control OPEN21 "Gate 21" linear 5 100 "%" "Its length."
   knob SLICE22 = 84
-  control SLICE22 "Slice 22" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE22 "Slice 22" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH22 = 50
-  control HIGH22 "Pitch 22" steps -24 24 "st" "How high the step plays."
+  control HIGH22 "Pitch 22" steps -24 24 "st" "Its pitch."
   knob LOUD22 = 100
-  control LOUD22 "Level 22" linear 0 100 "%" "How loud the step is."
+  control LOUD22 "Level 22" linear 0 100 "%" "Its level."
   knob OPEN22 = 100
-  control OPEN22 "Gate 22" linear 5 100 "%" "How much of the step is heard."
+  control OPEN22 "Gate 22" linear 5 100 "%" "Its length."
   knob SLICE23 = 86
-  control SLICE23 "Slice 23" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE23 "Slice 23" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH23 = 50
-  control HIGH23 "Pitch 23" steps -24 24 "st" "How high the step plays."
+  control HIGH23 "Pitch 23" steps -24 24 "st" "Its pitch."
   knob LOUD23 = 100
-  control LOUD23 "Level 23" linear 0 100 "%" "How loud the step is."
+  control LOUD23 "Level 23" linear 0 100 "%" "Its level."
   knob OPEN23 = 100
-  control OPEN23 "Gate 23" linear 5 100 "%" "How much of the step is heard."
+  control OPEN23 "Gate 23" linear 5 100 "%" "Its length."
   knob SLICE24 = 88
-  control SLICE24 "Slice 24" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE24 "Slice 24" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH24 = 50
-  control HIGH24 "Pitch 24" steps -24 24 "st" "How high the step plays."
+  control HIGH24 "Pitch 24" steps -24 24 "st" "Its pitch."
   knob LOUD24 = 100
-  control LOUD24 "Level 24" linear 0 100 "%" "How loud the step is."
+  control LOUD24 "Level 24" linear 0 100 "%" "Its level."
   knob OPEN24 = 100
-  control OPEN24 "Gate 24" linear 5 100 "%" "How much of the step is heard."
+  control OPEN24 "Gate 24" linear 5 100 "%" "Its length."
   knob SLICE25 = 89
-  control SLICE25 "Slice 25" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE25 "Slice 25" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH25 = 50
-  control HIGH25 "Pitch 25" steps -24 24 "st" "How high the step plays."
+  control HIGH25 "Pitch 25" steps -24 24 "st" "Its pitch."
   knob LOUD25 = 100
-  control LOUD25 "Level 25" linear 0 100 "%" "How loud the step is."
+  control LOUD25 "Level 25" linear 0 100 "%" "Its level."
   knob OPEN25 = 100
-  control OPEN25 "Gate 25" linear 5 100 "%" "How much of the step is heard."
+  control OPEN25 "Gate 25" linear 5 100 "%" "Its length."
   knob SLICE26 = 91
-  control SLICE26 "Slice 26" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE26 "Slice 26" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH26 = 50
-  control HIGH26 "Pitch 26" steps -24 24 "st" "How high the step plays."
+  control HIGH26 "Pitch 26" steps -24 24 "st" "Its pitch."
   knob LOUD26 = 100
-  control LOUD26 "Level 26" linear 0 100 "%" "How loud the step is."
+  control LOUD26 "Level 26" linear 0 100 "%" "Its level."
   knob OPEN26 = 100
-  control OPEN26 "Gate 26" linear 5 100 "%" "How much of the step is heard."
+  control OPEN26 "Gate 26" linear 5 100 "%" "Its length."
   knob SLICE27 = 92
-  control SLICE27 "Slice 27" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE27 "Slice 27" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH27 = 50
-  control HIGH27 "Pitch 27" steps -24 24 "st" "How high the step plays."
+  control HIGH27 "Pitch 27" steps -24 24 "st" "Its pitch."
   knob LOUD27 = 100
-  control LOUD27 "Level 27" linear 0 100 "%" "How loud the step is."
+  control LOUD27 "Level 27" linear 0 100 "%" "Its level."
   knob OPEN27 = 100
-  control OPEN27 "Gate 27" linear 5 100 "%" "How much of the step is heard."
+  control OPEN27 "Gate 27" linear 5 100 "%" "Its length."
   knob SLICE28 = 94
-  control SLICE28 "Slice 28" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE28 "Slice 28" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH28 = 50
-  control HIGH28 "Pitch 28" steps -24 24 "st" "How high the step plays."
+  control HIGH28 "Pitch 28" steps -24 24 "st" "Its pitch."
   knob LOUD28 = 100
-  control LOUD28 "Level 28" linear 0 100 "%" "How loud the step is."
+  control LOUD28 "Level 28" linear 0 100 "%" "Its level."
   knob OPEN28 = 100
-  control OPEN28 "Gate 28" linear 5 100 "%" "How much of the step is heard."
+  control OPEN28 "Gate 28" linear 5 100 "%" "Its length."
   knob SLICE29 = 95
-  control SLICE29 "Slice 29" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE29 "Slice 29" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH29 = 50
-  control HIGH29 "Pitch 29" steps -24 24 "st" "How high the step plays."
+  control HIGH29 "Pitch 29" steps -24 24 "st" "Its pitch."
   knob LOUD29 = 100
-  control LOUD29 "Level 29" linear 0 100 "%" "How loud the step is."
+  control LOUD29 "Level 29" linear 0 100 "%" "Its level."
   knob OPEN29 = 100
-  control OPEN29 "Gate 29" linear 5 100 "%" "How much of the step is heard."
+  control OPEN29 "Gate 29" linear 5 100 "%" "Its length."
   knob SLICE30 = 97
-  control SLICE30 "Slice 30" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE30 "Slice 30" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH30 = 50
-  control HIGH30 "Pitch 30" steps -24 24 "st" "How high the step plays."
+  control HIGH30 "Pitch 30" steps -24 24 "st" "Its pitch."
   knob LOUD30 = 100
-  control LOUD30 "Level 30" linear 0 100 "%" "How loud the step is."
+  control LOUD30 "Level 30" linear 0 100 "%" "Its level."
   knob OPEN30 = 100
-  control OPEN30 "Gate 30" linear 5 100 "%" "How much of the step is heard."
+  control OPEN30 "Gate 30" linear 5 100 "%" "Its length."
   knob SLICE31 = 98
-  control SLICE31 "Slice 31" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE31 "Slice 31" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH31 = 50
-  control HIGH31 "Pitch 31" steps -24 24 "st" "How high the step plays."
+  control HIGH31 "Pitch 31" steps -24 24 "st" "Its pitch."
   knob LOUD31 = 100
-  control LOUD31 "Level 31" linear 0 100 "%" "How loud the step is."
+  control LOUD31 "Level 31" linear 0 100 "%" "Its level."
   knob OPEN31 = 100
-  control OPEN31 "Gate 31" linear 5 100 "%" "How much of the step is heard."
+  control OPEN31 "Gate 31" linear 5 100 "%" "Its length."
   knob SLICE32 = 100
-  control SLICE32 "Slice 32" steps -32 32 "" "Which slice plays. Below 0 it runs backwards, and 0 is nothing."
+  control SLICE32 "Slice 32" steps -32 32 "" "Below 0 backwards, 0 nothing."
   knob HIGH32 = 50
-  control HIGH32 "Pitch 32" steps -24 24 "st" "How high the step plays."
+  control HIGH32 "Pitch 32" steps -24 24 "st" "Its pitch."
   knob LOUD32 = 100
-  control LOUD32 "Level 32" linear 0 100 "%" "How loud the step is."
+  control LOUD32 "Level 32" linear 0 100 "%" "Its level."
   knob OPEN32 = 100
-  control OPEN32 "Gate 32" linear 5 100 "%" "How much of the step is heard."
+  control OPEN32 "Gate 32" linear 5 100 "%" "Its length."
 
   group "When" EVERY OFFSET LENGTH CHANCE VARY SEED
   group "Length" CHANGE AFTER UNTIL
