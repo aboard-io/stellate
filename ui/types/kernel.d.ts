@@ -225,9 +225,9 @@ interface S88DocApi {
   tried(): boolean; trying(): boolean; beneath<T>(work: () => T): T;
   /** each track's number, and its patterns', which stay with them */
   whos(): { id: number; patterns: number[] }[];
-  /** a run of commands: the look for changes made in place once at its start and once at its end (same: nothing was, so it is left out) */
-  begin(same?: boolean): void;
-  end(same?: boolean): void;
+  /** a run of commands: no step of undo is let go of until it ends */
+  begin(): void;
+  end(): void;
   /** (SPL, 53) the undo steps since history had `from`, made one */
   collapse(from: number, label: string): void;
   cancelRun(from:number, redo:HistoryEntry[]):void;
@@ -250,16 +250,19 @@ interface S88DocApi {
   standing(): { song: number; look: number };
   /** how many songs have been loaded */
   loads: number;
+  /** another song that something put in M.song comes in, as ops. False at once when it is the store's own */
   sync(label?: string): boolean;
   undo(): string | null;
   redo(): string | null;
   canUndo(): boolean;
   canRedo(): boolean;
+  /** the recorded operations that a listener has tied something to: a merge leaves them in their step */
+  noted: WeakSet<Op>;
   clearHistory(): void;
   fromEngine(ops: Op[], label?: string): boolean;
   engineSong(song: any, label?: string, take?: number): boolean;
-  shadowEquals(): boolean;
-  _shadow(): Song | null;
+  /** is M.song the song the store left there? */
+  knows(): boolean;
 }
 
 /** a SUB's box: steps s..s+len-1, rows lo..hi */
@@ -407,6 +410,8 @@ interface S88SchemaApi {
   def(n: SchemaNode): any;
   check(n: SchemaNode, v: any, path?: Path, errs?: string[]): string[];
   invariants(s: any, errs?: string[]): string[];
+  /** the same, of a song that nobody writes in: only what is new in it is looked at */
+  holds(s: any): string[];
   validate(song: any): string[];
   checkOp(doc: any, op: Op): string[];
   migrate(input: any): Song;

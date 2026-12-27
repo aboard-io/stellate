@@ -84,7 +84,7 @@ The third is kept, and `%4i` is the second. The songs that use it:
 
 ## What was measured
 
-The first 32 seconds of each, at 48 kHz: peaks from -9.7 to -1.0 dB, no sample over, loudness (RMS) from -16.9 to -23.4 dB. Single-sample jumps are at the starts of notes only: a drum's attack, and in the acid line the edges of its saw, 9 to 18 ms apart, which is its pitch. Nobody has listened to them.
+The first 30 seconds of each, at 48 kHz: peaks from -10.1 to -1.0 dB, no sample over, loudness (RMS) from -17.1 to -24.5 dB. Single-sample jumps are at the starts of notes only: a drum's attack, and in the acid line the edges of its saw, 9 to 18 ms apart, which is its pitch. Nobody has listened to them since the songs were changed.
 
 ## Left
 

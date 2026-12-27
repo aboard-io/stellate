@@ -108,6 +108,15 @@
    "icon": "fx:DRIVE"
   },
   {
+   "id": "furnace",
+   "name": "FURNACE",
+   "path": "spl/effects/drive/furnace.spl",
+   "about": "Heat a sound through up to three curves, then feed it back into itself.",
+   "folder": "drive",
+   "makes": "FURNACE",
+   "icon": "fx:FURNACE"
+  },
+  {
    "id": "fuzz-2x",
    "name": "FUZZ 2X",
    "path": "spl/effects/drive/fuzz-2x.spl",

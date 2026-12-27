@@ -42,7 +42,7 @@ module.exports = (H, assert) => {
     assert(A.playing(), 'the song plays already');
     const t = lead(), before = levels();
     const phrase = [{ s: 0, n: 60, l: 4, v: 100, w: 'oh' }, { s: 4, n: 60, l: 8, v: 100, w: 'lord' }];
-    M.song.tracks[t].patterns[0] = { ...M.song.tracks[t].patterns[0], len: 32, notes: phrase };
+    H.write(s => { s.tracks[t].patterns[0] = { ...s.tracks[t].patterns[0], len: 32, notes: phrase }; });
     playedTo(6);
     await heard([fader(t, 71)]);
     H.wait(400); await H.tick(3);
@@ -57,7 +57,7 @@ module.exports = (H, assert) => {
   T['band ears: no jump in loudness; it comes up slowly after'] = () => composed(async ({ asked, heard }) => {
     const t = lead(), gain = () => M.song.mix.gain;
     H.frames(1);
-    M.song.tracks[t].patterns.forEach(p => { p.notes = []; });
+    H.write(s => s.tracks[t].patterns.forEach(p => { p.notes = []; }));
     await heard([fader(t, 71), { op: 'set', path: ['mix', 'gain'], value: 4 }], { heard: { before: asked[0].opts.target - 6 } });
     assert.deepStrictEqual([M.song.tracks[t].level, gain()], [71, -2], 'as loud as it was');
     for (let s = 0; s < 4; ++s) { H.wait(1000); await H.tick(2); }

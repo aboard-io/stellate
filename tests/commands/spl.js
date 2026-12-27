@@ -127,7 +127,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(JSON.stringify(M.song),before);
       assert.strictEqual(U.track,3);
       assert.deepStrictEqual(Doc.history,past);assert.deepStrictEqual(Doc.future,future);
-      assert(Doc.shadowEquals());
+      assert(Doc.knows());
       Doc.redo();assert.strictEqual(M.song.swing,61);
       for (let i=0;i<205;i++) {Doc.seal(); C.exec('song.bpm',{value:137+i%2});}
       const full=Doc.history.slice();

@@ -226,7 +226,16 @@ function drawNotes(c, tr, p, x, w, y, ht, steps, style) {
   for (let o = 0; o < steps; o += p.len) for (const n of p.notes) { const q = o + n.s; if (q >= steps) continue; c.globalAlpha = 0.5 + n.v / 254; const pos = drum ? n.n : hi - n.n; c.fillRect(x + q * sw, y + pos * rh + (rh - nh) / 2, Math.max(1.4, drum ? Math.min(sw * 0.8, 5) : n.l * sw - 1), nh); }
   c.globalAlpha = 1;
 }
-const sized = (cv, w, ht) => { const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(ht * d); cv.style.width = w + 'px'; cv.style.height = ht + 'px'; const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, ht); return c; };
+/** a canvas to draw on, clean and W by HT. One of that size already keeps its store: a new one for each drawing of a drag is
+ * made, cleared and sent to the screen again */
+const sized = (cv, w, ht) => {
+  const d = Math.min(2, devicePixelRatio || 1), W = Math.round(w * d), H = Math.round(ht * d), c = cv.getContext('2d');
+  if (cv.width === W && cv.height === H && c.reset) c.reset(); else { cv.width = W; cv.height = H; }
+  if (cv.style.width !== w + 'px') cv.style.width = w + 'px';
+  if (cv.style.height !== ht + 'px') cv.style.height = ht + 'px';
+  c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, ht);
+  return c;
+};
 
 // ======================================================================= Arrange
 /** a sound's head beside its parts as buttons. The song has heads of its own (ui/daw-tracks.js) */
@@ -528,7 +537,7 @@ function padEffects(t, pad) {
 function padEffect(a, x, name, moves) {
   const P = fxAt(a), c = color(a.t), id = 'padfx' + a.t + '.' + a.slot;
   const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0;
-  if (x.type === 'SURGICAL EQ') return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(a, c), tools: fxTools(a, x, id, nice(x.type), moves) }) };
+  if (x.type === 'SURGICAL EQ' || x.type === 'FURNACE') return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(a, c), tools: fxTools(a, x, id, nice(x.type), moves) }) };
   return { id, name: nice(x.type) + ', ' + name, off: !on, actsW: 132, last: 1, sections: [{ w: [3, 3, 6], body: () => fxPic(a, c), list: [...fxKnobs(a, x), K(msg('daw-amount'), P.concat('mix'), { def: T.mix ?? 100, set: (value, m) => act('insert.mix', { ...a, value }, m) })] }],
     acts: [x.type === 'MULTIMODE' && modeOf(P, x), ...fxTools(a, x, id, nice(x.type), moves)] };
 }
@@ -761,13 +770,9 @@ function frame() {
   if (wasLive) {
     if (on && U.rec) { Live.keep(b); const e = $('.take'); if (e) e.textContent = msg('daw-recording-bars', { count: U.rec.bars.length }); } }
 }
-let saveTimer = 0;
-const flushSong = () => {
-  if (!saveTimer) return;
-  clearTimeout(saveTimer); saveTimer = 0;
-  window.S88KeptSong.put(X.plain());
-};
-const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(flushSong, 600); };
+// (the song is kept when no hand is on anything: ui/kept-song.js)
+const flushSong = () => { window.S88KeptSong.flush(); };
+const save = () => { window.S88KeptSong.soon(Doc.own, () => P.dragging || !!window.S88Hold?.held); };
 addEventListener('pagehide', flushSong);
 addEventListener('s88newer', flushSong);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushSong(); });
@@ -802,7 +807,7 @@ async function openPage() {
     if (was && (why === 'load' || why === 'undo' || why === 'redo' || ops.some(o => !o.path.length))) window.S88Hold.finish();
   });
   document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded, more) => { if (more?.played) return heardMove(ops); if (more?.look) { paint(); return Face.follow(); } if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); Face.follow(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
-  if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(() => X.plain(), 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));
+  if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(Doc.own, 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));
   // (a singer's card may come after the page, or not at all)
   M.onSingerCard = state => { if (state !== 'loading') paint(); };
   LENT = helpers(); TR = window.S88DawTracks(LENT); LENT.MX = window.S88DawMixer(LENT); LENT.DV = window.S88DawDevices(LENT); lendTo('kit/filter-box.js', 'S88FilterBox'); lendTo('kit/envelope-box.js', 'S88EnvelopeBox'); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); frame(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)

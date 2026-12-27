@@ -11,6 +11,7 @@
 // the STUDIOS page draws: these rooms, the loop studios (Acid, Pulse: their own player) and the editor studios.
 (function () {
 'use strict';
+const O = window.S88Ops;
 const A = window.S88App, C = window.S88C, M = window.S88, U = window.S88State.U, Doc = window.S88Doc, Host = window.S88Host;
 const L = window.S88L, P = window.S88Spl;
 
@@ -380,7 +381,9 @@ function endStep() {
 const focusPart = (k, part) => {
   const m = mineOf(k, part); if (!m.f || m.p < 0) return;
   if (A.selectTrack) A.selectTrack(part); U.track = part;
-  M.song.tracks[part].cur = m.p; U.arrange.at = Math.max(0, m.f.k); U.page = 'studios';
+  // (which pattern is in hand is no step of undo)
+  if (M.song.tracks[part].cur !== m.p) Doc.dispatch([O.set(['tracks', part, 'cur'], m.p)], { label: 'PATTERN', history: false });
+  U.arrange.at = Math.max(0, m.f.k); U.page = 'studios';
 };
 
 // ---- does your part fit the genre? Its rules, read from the genre: the drummer's lanes, the themes, the mode

@@ -257,7 +257,7 @@ Doc.listeners.push((why, applied, recorded) => {
     if (!next) return;
     const before = { ...ab };
     Object.assign(ab, next);
-    if (recorded[k]) replayMix.set(recorded[k], {owner:ab, before, after:next});
+    if (recorded[k]) { Doc.noted.add(recorded[k]); replayMix.set(recorded[k], {owner:ab, before, after:next}); }
   });
 });
 // ======================================================================= the commands

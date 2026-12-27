@@ -583,7 +583,7 @@ Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'S
 Object.assign(M.INS_COST, { // (section 71)
   'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236,
   'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568,
-  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, MOTH: 336, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960,
+  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, MOTH: 336, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960, FURNACE: 480,
 });
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
@@ -599,8 +599,16 @@ M.dspText = d => d.cap >= M.BUDGET.effects ? d.load + ' CYC' : Math.round(d.load
 /** a CONVOLVER's impulse length, seconds (a sample's: its length, 8 s at most; one not found: none) @param {any} x */
 M.convolverSecs = x => { const m = (x && x.mode) | 0; if (m < M.CONV_SAMPLE) return M.CONV_SECS[m] || 0;
   const S = (M.samples || []).find((/** @type {any} */ q) => q && (q.user ? q.name : (q.group || q.name)) === x.ir); return S && S.rate ? Math.min(8, (S.len != null ? S.len : (S.data || []).length) / S.rate) : 0; };
+/** FURNACE's price, by what is on (Furnace.cpp, cost) @param {number[]} p */
+M.furnaceCost = p => {
+  const at = (/** @type {number} */ k, /** @type {number} */ many) => Math.min(many - 1, Math.max(0, Math.round(p[k] / 100 * (many - 1)))), join = at(4, 7);
+  const n = [1, 3, 3, 3, 2, 2, 2][join], order = ['012', '021', '102', '120', '201', '210'][at(5, 6)];
+  let c = 180;
+  for (let i = 0; i < n; ++i) { const s = 9 + 11 * +order[i]; if (p[s] >= 50) c += [120, 300, 120, 120, 120, 120, 120, 120, 120, 120, 180, 170, 180][at(s + 1, 13)] + [0, 45, 45, 45, 45, 45, 45, 60, 110, 135][at(s + 5, 10)] + (join === 2 ? 70 : 0); }
+  return c + (join === 3 ? 175 : 0) + (p[42] > 0 || join === 6 ? 135 : 0) + (p[61] > 0 ? 30 : 0) + (Math.abs(p[54] - 50) > 0.05 || Math.abs(p[55] - 50) > 0.05 ? 100 : 0) + (Math.abs(p[1] - 50) > 0.01 ? 40 : 0);
+};
 // an insert's price: INS_COST, or a USER insert's program's (0 for none, or one the engine would refuse: Model.cpp insertCost)
-M.insertCost = (song, x) => { if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
+M.insertCost = (song, x) => { if (x && x.type === 'FURNACE') { const T = /** @type {any} */ (M.INSERT_TYPES.find((/** @type {any} */ t) => t.name === 'FURNACE')), p = /** @type {any} */ (x).p || []; return M.furnaceCost(T.params.map((/** @type {any} */ q, /** @type {number} */ k) => p[k] ?? q.def)); } if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
 // {load, bypassed, fits: [track][slot]}: the buses' first, then each insert in track order while it fits (the engine's dspLoad)
 M.dspLoad = song => {
   let load = 0, bypassed = 0;
@@ -617,7 +625,7 @@ M.ECHO_SYNC = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/
 const ECHO_BEATS = [0.25, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2, 4];
 // The longest time each effect's store holds, in seconds at 48 kHz. One in time with the song that is longer halves until
 // it fits, and stays in step (src/stellate88/Tempo.h, beatFits)
-const HOLDS = { 'POST OFFICE': 24, ECHO: 3.1 - 0.02 - 8 / 48000, 'PING-PONG': 3.1 - 0.02 - 8 / 48000, 'TAPE ECHO': 3.1 - 0.02 - 8 / 48000, CLOUD: 2, CHOPPER: 1.5, 'MAIL ECHO': (3 - 8 / 48000) / 6, 'PING-PONG II': 3 - 8 / 48000 };
+const HOLDS = { FURNACE: 1.2, 'POST OFFICE': 24, ECHO: 3.1 - 0.02 - 8 / 48000, 'PING-PONG': 3.1 - 0.02 - 8 / 48000, 'TAPE ECHO': 3.1 - 0.02 - 8 / 48000, CLOUD: 2, CHOPPER: 1.5, 'MAIL ECHO': (3 - 8 / 48000) / 6, 'PING-PONG II': 3 - 8 / 48000 };
 /** what a length of the song comes out as in an effect at a tempo: its own name, or a half, a quarter... of it
  * @param {string} type @param {string} name of the length: '1/4 DOT' @param {number} bpm @param {number[]} [p] the effect's settings */
 M.heldTime = (type, name, bpm, p) => {
@@ -865,6 +873,24 @@ M.INS_COST.BBD = 88;
     })
   });
 }
+// FURNACE (docs/FURNACE.md, src/stellate88/Furnace.h): its settings in their order, for good, and where each starts.
+// What they are called and mean is in ui/spl/effects/drive/furnace.spl
+{
+  const stage = ['STAGE', 'CURVE', 'AMOUNT', 'LEAN', 'LEVEL', 'FILTER', 'PLACE', 'FREQUENCY', 'RESONANCE', 'MORPH', 'BELL'];
+  const labels = ['DRIVE', 'TONE', 'PIVOT', 'TILT BACK', 'JOINED', 'ORDER', 'BALANCE', 'LOW ENDS', 'HIGH STARTS']
+    .concat(...[1, 2, 3].map(n => stage.map(name => name + ' ' + n)),
+      ['FEEDBACK', 'LOOP TIME', 'TIME', 'LENGTH', 'NOTE', 'LOOP FROM', 'LOOP TO', 'TURNED OVER', 'DIES AWAY', 'CLOSES UNDER', 'DIES IN', 'HELD AT', 'FOLLOW AMOUNT', 'FOLLOW FILTER', 'FOLLOW ATTACK', 'FOLLOW RELEASE', 'LISTEN FROM', 'LISTEN TO', 'THRESHOLD', 'RATIO', 'ATTACK', 'RELEASE', 'IGNORE BELOW', 'OUTPUT', 'SAFE CLIP', 'EVEN LOUDNESS']);
+  const starts = [25, 50, 59, 0, 0, 0, 50, 43, 43,
+    100, 8, 17, 50, 50, 0, 0, 70, 20, 50, 50,
+    100, 17, 20, 50, 50, 0, 0, 70, 20, 50, 50,
+    100, 0, 20, 50, 50, 0, 100, 80, 20, 50, 50,
+    0, 0, 70, 54, 50, 35, 70, 0, 100, 40, 50, 70, 50, 50, 50, 50, 0, 100, 60, 0, 60, 60, 30, 50, 100, 100];
+  M.INSERT_TYPES.push({
+    name: 'FURNACE', kind: 'drive', mix: 100, keyed: true,
+    get help() { return /** @type {any} */ (window).S88L10n?.t('furnace-about') || 'Up to three stages of saturation, with a loop round them.'; },
+    params: labels.map((label, k) => ({ id: label.toLowerCase().replace(/ (\d)$/, '$1').replace(/ /g, ''), label, min: 0, max: 100, def: starts[k] })),
+  });
+}
 // Each effect's SETTING cube (docs/CUBE.md, "Kernel cubes"): its three most musical settings, X, Y and Z, each
 // 'id rule' and, where the engine reads its 0..100 as a quantity, 'scale low high unit' as an SPL control says it
 // (the @insert SPL files and src/stellate88: Insert.cpp, Reverb.cpp, FxPack.cpp, FirEcho.cpp). The rule is the space the
@@ -873,6 +899,7 @@ M.INS_COST.BBD = 88;
 // 1 - 1/ratio), lin. No quantity: the setting's own 0..100, in %. An SPL effect says its own (`cube` in its program).
 M.FX_CUBE = {
   'SURGICAL EQ': ['frequency1 oct exp 20 18000 Hz', 'gain1 db linear -18 18 dB', 'width1 oct exp 0.35 20 Q'],
+  FURNACE: ['drive db linear -12 36 dB', 'amount1 db linear 0 48 dB', 'feedback lin linear 0 150 %'],
   AQUARIUM: ['sink lin', 'bubbles lin', 'hunger lin'],
   'PITCH FIX': ['speed lin linear 0 400 ms', 'amount lin', 'formant lin linear -12 12 st'],
   MOTH: ['flutter lin', 'appetite lin', 'fray lin'],

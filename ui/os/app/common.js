@@ -82,7 +82,6 @@ A.playStep = t => {
   const tr = M.song.tracks[t]; const ps = M.playSteps ? M.playSteps[t] : tr && /** @type {Track & { playStep?: number }} */ (tr).playStep; return A.playing() && ps != null && ps >= 0 ? ps : null; };
 // ======================================================================= the song: the kernel's store
 A.commit = () => { if (M.commit) M.commit(); };
-A.edited = () => { Doc.sync(); };
 // (undo and redo are the core's: os/app/song.js, A.undo and A.redo, read through V)
 A.canUndo = Doc.canUndo;
 A.canRedo = Doc.canRedo;

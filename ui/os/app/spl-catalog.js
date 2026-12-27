@@ -1032,6 +1032,7 @@ window.S88App.splFiles = {
     "folder",
     "folder-2x",
     "formant",
+    "furnace",
     "fuzz-2x",
     "half-squash",
     "key-swell",
@@ -2894,6 +2895,7 @@ window.S88App.splPaths = {
   "effects/exciter": "effects/drive/exciter",
   "effects/folder-2x": "effects/drive/folder-2x",
   "effects/folder": "effects/drive/folder",
+  "effects/furnace": "effects/drive/furnace",
   "effects/fuzz-2x": "effects/drive/fuzz-2x",
   "effects/half-squash": "effects/drive/half-squash",
   "effects/lo-fi": "effects/drive/lo-fi",
@@ -3483,6 +3485,12 @@ window.S88App.splMetadata = {
     "title": "Wavefolder",
     "icon": "fx:DRIVE",
     "about": "Raise Drive slowly. Listen for new harmonics each time the wave folds back."
+  },
+  "effects/furnace": {
+    "title": "Furnace",
+    "insert": "FURNACE",
+    "icon": "fx:FURNACE",
+    "about": "Heat a sound through up to three curves, then feed it back into itself."
   },
   "effects/fuzz-2x": {
     "title": "Fuzz 2X",

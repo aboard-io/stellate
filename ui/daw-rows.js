@@ -568,9 +568,9 @@ const forget = () => { for (const x of [hand, sent, moved, turned, holds]) x.cle
 function rest() { const all = [...hand.values()].map(([p, v, ...of]) => [p, p ? backTo(S(), p, v) : v, ...of]); forget(); const ops = all.filter(([p, v]) => p && O.get(S(), p.slice(0, -1)) != null && O.get(S(), p) !== v).map(([p, v]) => O.set(p, v)); if (ops.length) A.editBy(ops, 'LANES AT REST', null, { played: true }); for (const [p, v, t, key] of all) if (!p && S().tracks[t] && v != null) window.S88C.exec('track.knob', { t, key, value: v }, { played: true }); }
 /** what the lanes have moved the song's own settings to, as they play: [place in the song, value] */
 const played = () => sent;
-/** a copy of SONG as it is without what the lanes have moved */
+/** SONG as it is without what the lanes have moved. All else in it is the same objects */
 function rested(song, whole) {
-  let s = O.clone(song);
+  let s = song;
   for (const [path, value, t, key] of hand.values()) {
     if (value == null && !path) continue;
     if (!path && s.tracks[t]) {
@@ -604,8 +604,6 @@ window.S88Doc.listeners.push((why, ops, recorded, more) => {
   handDid(back ? ops : recorded || []);
   if (back) sent.clear();
 });
-/** the song to keep */
-const plain = () => O.clone(window.S88Doc.own());
 
 // ======================================================================= the video: its row, and its place in the drawer. Loaded when first shown
 let vid = 0, proj = null, vkey = ''; const V = { vid_sel_scene: 0, vid_sel_obj: '', vid_part: '', vid_dialog: '', zoom_row: 'video', vid_sync_playhead: true }, rt = {}, VE = () => window.S88VideoEngine, VP = () => window.S88VideoPictures, VA = o => window.S88Video.act(o);
@@ -673,7 +671,7 @@ const tempoLine = () => {
 const api = { chordsAlong, feelLine, tempoLine, scenes: () => vid === 2 ? project().scenes.map(q => ({ name: nice(q.name), bars: vBars(q) })) : [], hueOf, transMenu, curve, stretch, laneRow, sayWhat, sayLane, laneKey,
   /** the lines of a track: all of them, or with a pad those of that drum, or with -1 those that are no drum's */
   own: (t, pad) => lanes().filter(l => own(l) && (l.target.track | 0) === t && (pad == null || (l.target.pad ?? -1) === pad)),
-  run, rest, played, plain, videoMods, videoReady, drawFrame, film, laneMenu, laneFor, opened, show, isOn,
+  run, rest, played, videoMods, videoReady, drawFrame, film, laneMenu, laneFor, opened, show, isOn,
   /** the rows over the sounds, at this width */
   top: (W, ppb, all) => [(all || isOn('chords')) && S().progs.length && chordRow(W, ppb), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...(U.songLanesOff ? [] : lanes().filter(overOf).map(l => laneRow(l, W)))].filter(Boolean),
   under(t, W, pad = -1) {

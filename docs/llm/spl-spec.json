@@ -8698,6 +8698,11 @@
     "song.key": [
       "value"
     ],
+    "song.line": [
+      "text",
+      "name",
+      "value"
+    ],
     "song.load": [
       "song",
       "fresh",
@@ -10455,7 +10460,7 @@
       "value"
     ]
   },
-  "iconsCount": 413,
+  "iconsCount": 414,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -10497,6 +10502,7 @@
     "fx:FLANGER",
     "fx:FORMANT",
     "fx:FREQ SHIFT",
+    "fx:FURNACE",
     "fx:FUZZ",
     "fx:GATED",
     "fx:GRANULAR",
