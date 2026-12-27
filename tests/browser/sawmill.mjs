@@ -56,6 +56,7 @@ try {
     // the piece's end, the run's beginning and its end are dragged; one gesture, one Undo
     await drag(p, pic('size'), -(size.width > 700 ? 40 : 24), 0); let now = await settings(); assert(now[2] < start[2], 'a shorter piece'); assert.deepEqual(now.filter((_, k) => k !== 2), start.filter((_, k) => k !== 2)); await undo(); assert.deepEqual(await settings(), start);
     await drag(p, pic('from'), -(await p.locator('.ff .fs-sawmill').boundingBox()).width / 4, 0); now = await settings(); assert.equal(now[7], 3, 'a beat earlier'); await undo(); assert.deepEqual(await settings(), start);
+    { const e = await pic('size').boundingBox(); await p.mouse.move(e.x + e.width / 2, e.y + e.height / 2); await p.mouse.down(); await p.mouse.move(e.x + 60, e.y + 20, { steps: 4 }); assert.notDeepEqual(await settings(), start); await p.keyboard.press('Escape'); await p.mouse.up(); assert.deepEqual(await settings(), start, 'Escape puts it back'); }
     await set(7, 0); await drag(p, pic('to'), (await p.locator('.ff .fs-sawmill').boundingBox()).width / 4, 0); now = await settings(); assert.equal(now[8], 43, 'half a bar long'); await undo(); await undo(); assert.deepEqual(await settings(), start);
     for (const [k, i] of [['size', 2], ['from', 7], ['to', 8]]) { const e = pic(k), was = (await settings())[i]; await e.focus(); assert(await e.getAttribute('aria-label') && await e.getAttribute('aria-valuetext'), k); await e.press('ArrowUp'); assert((await settings())[i] > was); await undo(); }
     // the button: on while it is held, however it is let go
@@ -66,6 +67,7 @@ try {
     now = await settings(); await drag(p, pic('slice5'), 0, 0, pic('step2')); let then = await settings(); assert.equal(then[27 + 4], await p.evaluate(() => window.S88Sawmill.sliceAt(5)), 'the slice is on the step it was dragged to'); assert.equal(then.filter((v, k) => v !== now[k]).length, 1); await undo(); assert.deepEqual(await settings(), now);
     await drag(p, pic('step9'), 0, 0, pic('step4')); then = await settings(); assert.equal(then[27 + 12], now[27 + 32]); await undo();
     await drag(p, pic('slice3'), 0, -500); assert.deepEqual(await settings(), now, 'let go outside, nothing changes');
+    { const e = await pic('slice3').boundingBox(), to = await pic('step2').boundingBox(); await p.mouse.move(e.x + 20, e.y + 20); await p.mouse.down(); await p.mouse.move(to.x + 20, to.y + 20, { steps: 4 }); await p.keyboard.press('Escape'); await p.mouse.up(); assert.deepEqual(await settings(), now, 'Escape puts the slice back'); }
     await pic('step6').focus(); await p.keyboard.press('-'); assert.equal((await settings())[27 + 20], await p.evaluate(() => window.S88Sawmill.sliceAt(-6))); await key('p.' + (27 + 20)).waitFor(); await undo();
     await key('ready').selectOption({ index: 2 }); then = await settings(); assert.deepEqual(await p.evaluate(q => Array.from({ length: 16 }, (_, i) => window.S88Sawmill.slice(q[27 + 4 * i])), then), [1, 2, 3, 4, 3, 4, 3, 4, 5, 6, 7, 8, 7, 8, 15, 16]); await undo(); assert.deepEqual(await settings(), now);
     // nothing that moves asks for a layout: the lines go by a transform, the art stays the same

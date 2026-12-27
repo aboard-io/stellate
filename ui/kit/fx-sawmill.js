@@ -99,10 +99,11 @@ function shape(face) {
     };
     e.onpointerdown = ev => {
       if (ev.button) return;
-      ev.preventDefault(); e.setPointerCapture(ev.pointerId); e.focus({ preventScroll: true });
+      ev.preventDefault(); e.focus({ preventScroll: true });
       const id = 'sawmill.' + ++count, r = e.parentElement.getBoundingClientRect(), z = r.width / W || 1; let moved = false;
-      e.onpointermove = m => { if (!moved && Math.abs(m.clientX - ev.clientX) < 3) return; moved = true; const v = find((m.clientX - r.left) / z); if (v != null) put(k, v, id); e.dataset.read = face.value(k); };
-      e.onpointerup = e.onpointercancel = () => { e.onpointermove = e.onpointerup = e.onpointercancel = null; delete e.dataset.read; face.done(); };
+      const move = m => { if (!moved && Math.abs(m.clientX - ev.clientX) < 3) return; moved = true; const v = find((m.clientX - r.left) / z); if (v != null) put(k, v, id); e.dataset.read = face.value(k); };
+      const over = () => { delete e.dataset.read; face.done(); };
+      root.S88Hold.start(ev, { move, end: over, cancel: over });
     };
     grips.push([name, k, e]); return e;
   }
@@ -115,15 +116,15 @@ function shape(face) {
   function carried(e, over, tap) {
     e.onpointerdown = ev => {
       if (ev.button) return;
-      ev.preventDefault(); e.setPointerCapture(ev.pointerId); e.focus({ preventScroll: true });
+      ev.preventDefault(); e.focus({ preventScroll: true });
       const r = e.parentElement.getBoundingClientRect(), z = r.width / W || 1, i0 = e.firstChild; let to = -1, moved = false;
       const mark = i => { if (i === to) return; steps[to]?.removeAttribute('data-over'); steps[i]?.setAttribute('data-over', ''); to = i; };
-      e.onpointermove = m => {
+      const move = m => {
         const dx = (m.clientX - ev.clientX) / z, dy = (m.clientY - ev.clientY) / z; if (!moved && Math.hypot(dx, dy) < 6) return;
         moved = true; e.setAttribute('data-held', ''); i0.style.transform = `translate(${f1(dx)}px,${f1(dy - (m.pointerType === 'touch' ? 40 : 0))}px) scale(1.3)`; mark(stepUnder((m.clientX - r.left) / z, (m.clientY - r.top) / z - (m.pointerType === 'touch' ? 40 : 0)));
       };
-      const end = put_ => { e.onpointermove = e.onpointerup = e.onpointercancel = null; e.removeAttribute('data-held'); i0.style.transform = ''; const i = to; mark(-1); if (!put_) return; if (!moved) tap(); else if (i >= 0) over(i); };
-      e.onpointerup = () => end(true); e.onpointercancel = () => end(false);
+      const end = keep => { e.removeAttribute('data-held'); i0.style.transform = ''; const i = to; mark(-1); if (!keep) return; if (!moved) tap(); else if (i >= 0) over(i); };
+      root.S88Hold.start(ev, { move, end: () => end(true), cancel: () => end(false) });
     };
   }
   const give = (i, s) => { put(at(i, 0), sliceAt(s), 'sawmill.' + ++count); face.choose(i); face.done(); };
