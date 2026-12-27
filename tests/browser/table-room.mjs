@@ -31,7 +31,7 @@ try {
     // ---- another player, by the usual menu
     const m = await tracks(); await part('add').click(); await p.getByRole('menuitem', { name: 'Instruments' }).click(); await p.waitForTimeout(150); await p.getByText('Cello', { exact: true }).first().click(); await settled(); assert.equal(await tracks(), m + 1); assert.equal((await state()).things.at(-1).kind, 'cello'); await settled(); await shot('cello');
     // ---- everybody
-    await p.evaluate(() => { S88C.exec('tabletop.use', { t: S88App.tabletopTrack(), preset: 'everybody' }); S88Table.page.choose('', true); S88Table.page.room.state.shown = false; S88Table.page.room.all(true); }); await settled(); await settled(); await shot('everybody');
+    await p.evaluate(() => { S88C.exec('room.use', { t: S88App.tabletopTrack(), preset: 'everybody' }); S88Table.page.choose('', true); S88Table.page.room.state.shown = false; S88Table.page.room.all(true); }); await settled(); await settled(); await shot('everybody');
     // ---- the song: at the track's header it says so, and its menu takes it out
     await p.out(); await p.page.waitForTimeout(1200); await p.page.screenshot({ path: join(shots, `room-song-${width}.png`) });
     if (!phone) {

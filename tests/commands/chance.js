@@ -18,20 +18,20 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     const A = window.S88App, C = window.S88C, U = window.S88State.U, W = window.S88World, start = JSON.stringify(H.M.song), names = (A.splRooms || []).filter(n => /^chance-/.test(n)); assert.strictEqual(names.length, 10);
     try {
       for (const name of names) {
-        await C.exec('room.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(); assert(spec.lesson.length > 6 && spec.lesson.length < 10 && spec.lesson[spec.lesson.length - 1].keep, name);
+        await C.exec('studio.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(); assert(spec.lesson.length > 6 && spec.lesson.length < 10 && spec.lesson[spec.lesson.length - 1].keep, name);
         for (let k = 0; k < spec.lesson.length; ++k) {
           const s = spec.lesson[k], where = name + ' step ' + (k + 1) + ' (' + s.goal + ')', n = A.chanceRoom.now(); assert.strictEqual(U.room.step, k, where); assert(!A.roomMet(), where + ' is not done as it opens'); assert(s.recap && s.ask, where);
           for (const p of s.play || []) assert(p in n.knobs || p in m[n.kind].acts || ['seed', 'ask'].includes(p), where + ' has ' + p); assert(s.edit || H.M.song.tracks.some((/** @type {any} */ t) => t.patterns[0].notes.length), where + ' has music');
-          if (s.check.listened) { await C.exec('room.next'); continue; }
+          if (s.check.listened) { await C.exec('lesson.next'); continue; }
           if (s.keep) await C.exec('chance.keep'); else { assert((s.show || []).length > 1, where + ' can be shown'); await answer(s); }
-          const on = U.room.step !== k || !!U.room.finished; assert(on ? U.room.done[k] : A.roomMet(), where + ' is done by doing it: ' + JSON.stringify([A.roomScore(), A.chanceRoom.now().facts])); if (!on) A.roomTick(); if (U.room.won) await C.exec('room.next');
+          const on = U.room.step !== k || !!U.room.finished; assert(on ? U.room.done[k] : A.roomMet(), where + ' is done by doing it: ' + JSON.stringify([A.roomScore(), A.chanceRoom.now().facts])); if (!on) A.roomTick(); if (U.room.won) await C.exec('lesson.next');
         }
-        assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = A.chanceRoom.made(); C.exec('room.leave');
+        assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = A.chanceRoom.made(); C.exec('studio.leave');
         await C.exec('theory.use', { ...made, tempo: true }); const want = made.thing.parts ? made.thing.parts.length : 1; assert(want > 0 && H.M.song.tracks.filter((/** @type {any} */ t) => t.patterns[t.cur || 0].notes.length).length >= want, name + ' in the song'); const bad = window.S88Schema.validate(JSON.parse(JSON.stringify(H.M.song))); assert(!bad || bad === true || !bad.length, JSON.stringify(bad)); A.setSong(start);
         // (each step by itself, as it is when a lesson is taken up there)
-        await C.exec('room.open', { name }); for (let k = spec.lesson.length - 1; k >= 0; --k) { await C.exec('room.step', { k }); assert(!A.roomMet(), name + ' taken up at step ' + (k + 1)); } C.exec('room.leave');
+        await C.exec('studio.open', { name }); for (let k = spec.lesson.length - 1; k >= 0; --k) { await C.exec('lesson.step', { k }); assert(!A.roomMet(), name + ' taken up at step ' + (k + 1)); } C.exec('studio.leave');
       }
-    } finally { if (U.room.id) C.exec('room.leave'); A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); } void W;
+    } finally { if (U.room.id) C.exec('studio.leave'); A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); } void W;
   };
   return T;
 };

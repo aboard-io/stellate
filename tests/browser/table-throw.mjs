@@ -25,7 +25,7 @@ const one = async width => {
   const middle = async key => { const b = await p.locator(`.tb-tray [data-k="${key}"]`).boundingBox(); assert(b && b.width >= 44 && b.height >= 44, key + ' is as big as a finger: ' + JSON.stringify(b)); return [b.x + b.width / 2, b.y + b.height / 2]; };
   /** a place in the room, in the window */
   const at = (...q) => p.place(q => { const r = document.querySelector('.tb canvas').getBoundingClientRect(), a = S88Table.page.room.at(q); return [r.left + a[0], r.top + a[1]]; }, q);
-  await p.evaluate(() => { S88C.exec('tabletop.use', { t: 0, preset: 'piano-prepared' }); const t = S88App.tabletop().things.find(q => q.kind === 'piano'); S88C.exec('tabletop.move', { slot: t.slot, x: 0, y: 0 }); });
+  await p.evaluate(() => { S88C.exec('room.use', { t: 0, preset: 'piano-prepared' }); const t = S88App.tabletop().things.find(q => q.kind === 'piano'); S88C.exec('room.move', { slot: t.slot, x: 0, y: 0 }); });
   await p.waitForTimeout(phone ? 5000 : 4000);
   // ---- a tap
   await p.locator('.tb-tray [data-k="throwbrick"]').click(); await until('a tap throws the brick', () => S88App.tabletop().thrown?.length === 1);

@@ -9,8 +9,8 @@ pattern.double
 note.add notes=[[0, "D3", 32, 80], [0, "A3", 32, 80], [0, "D4", 32, 80]]
 section.bars section=0 bars=8
 # the room: the machine with its tape, and a television on head 1 and on head 3
-tabletop.use preset="videotape"
-tapeTable.from value=3
-tapeTable.arm value=0
+room.use preset="videotape"
+room.tape.from value=3
+room.tape.arm value=0
 # the second one reads the tape by head 4
-tabletop.set slot=4 key="HEAD" value=100
+room.set slot=4 key="HEAD" value=100

@@ -21,7 +21,7 @@ try {
     const blows = () => p.evaluate(() => S88.status.tabletop.more.slice(104, 115).join()); const c = await at(48); await p.mouse.move(...c); await p.mouse.down(); await rest(60); await p.mouse.up(); await till(48, 15); const was = await blows();
     assert.deepEqual(await key(48), [15, 15], 'down, and its damper up, with nobody at it'); assert((await key(50))[0] === 0); await shot('silent');
     // (its string rings, and nothing struck it)
-    await p.evaluate(() => S88C.exec('tabletop.pluck', { slot: 0, key: 48, along: 35, how: 70 })); await p.waitForFunction(() => (S88.status.tabletop.more[1 + 48 - 21] & 63) > 0, null, { timeout: 8000 }); assert.equal(await blows(), was); await shot('rings');
+    await p.evaluate(() => S88C.exec('room.pluck', { slot: 0, key: 48, along: 35, how: 70 })); await p.waitForFunction(() => (S88.status.tabletop.more[1 + 48 - 21] & 63) > 0, null, { timeout: 8000 }); assert.equal(await blows(), was); await shot('rings');
     await p.mouse.move(...await at(48)); await p.mouse.down(); await rest(60); await p.mouse.up(); await till(48, 0); await p.mouse.down(); await rest(60); await p.mouse.up(); await till(48, 15); await quiet.click(); await till(48, 0); assert.equal(await quiet.getAttribute('aria-pressed'), 'false');
     // ---- a key as ever, and the pedal
     await p.mouse.move(...await at(48)); await p.mouse.down(); await till(48, 15); assert.notEqual(await blows(), was, 'the hammer rose'); await p.mouse.up(); await till(48, 0);

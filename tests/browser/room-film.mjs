@@ -11,10 +11,10 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 await Promise.all([[1200, 844], [390, 844]].filter(q => !process.env.ONLY || +process.env.ONLY === q[0]).map(async ([width, height]) => {
   const p = await room(browser, 'room', { errors, viewport: { width, height }, hasTouch: width === 390 }), shot = name => p.page.screenshot({ path: join(shots, `room-film-${name}-${width}.png`) }), key = k => p.locator(`.tb [data-k="${k}"]`).first();
   const shown = () => p.evaluate(() => S88App.tabletop().things.filter(t => t.kind === 'screen').map(t => { const T = S88Tabletop, k = T.kind('screen'), q = S88VideoTape.picture({ slot: t.slot, still: false, v: id => T.meant(T.dial(k, id), T.value(t, id)) }), d = q.canvas.getContext('2d').getImageData(0, 0, q.canvas.width, q.canvas.height).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return { on: q.on, sum: s }; }));
-  await p.evaluate(() => S88C.exec('tabletop.use', { preset: 'videotape' })); await p.waitForFunction(() => S88Table.page.room.state.shown); assert.deepEqual((await shown()).map(q => q.on), [false, false], 'nothing on the tape: snow');
+  await p.evaluate(() => S88C.exec('room.use', { preset: 'videotape' })); await p.waitForFunction(() => S88Table.page.room.state.shown); assert.deepEqual((await shown()).map(q => q.on), [false, false], 'nothing on the tape: snow');
   // ---- recorded from the second bar on: that is where its picture begins too
-  await p.evaluate(async () => { await S88C.exec('tapeTable.bars', { value: 1 }); await S88C.exec('transport.play', {}); });
-  await p.waitForFunction(() => S88.transport.posSteps > 18); await p.evaluate(() => S88C.exec('tapeTable.record', {}));
+  await p.evaluate(async () => { await S88C.exec('room.tape.bars', { value: 1 }); await S88C.exec('transport.play', {}); });
+  await p.waitForFunction(() => S88.transport.posSteps > 18); await p.evaluate(() => S88C.exec('room.tape.record', {}));
   await p.waitForFunction(() => S88App.tapeNow().state === 'PLAY' && S88.song.tapeTable.took > 0); const took = await p.evaluate(() => S88.song.tapeTable.took); assert.equal(took % 4, 0, 'from a bar on: ' + took);
   await p.waitForFunction(() => { const l = S88App.tabletop().things.filter(t => t.kind === 'screen').map(t => S88VideoTape.picture({ slot: t.slot, still: false, v: id => ({ SHOWS: 0, HEAD: t.set.HEAD / 25 })[id] })); return l.every(q => q?.on); }); await p.waitForTimeout(600); await shot('two');
   const on = await shown(); assert.notEqual(on[0].sum, on[1].sum, 'two heads, two places on the tape');

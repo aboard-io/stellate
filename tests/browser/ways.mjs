@@ -23,7 +23,7 @@ try {
     }
   }
   // from inside a room too, and the decks' tile opens the decks
-  await x('room.open', { name: 'dj-decks' }); await p.waitForFunction(() => /decks/.test(document.querySelector('.room')?.textContent + location.hash) && document.body.classList.contains('roomed'));
+  await x('studio.open', { name: 'dj-decks' }); await p.waitForFunction(() => /decks/.test(document.querySelector('.room')?.textContent + location.hash) && document.body.classList.contains('roomed'));
   await x('go.arrange'); await p.waitForFunction(() => !document.body.classList.contains('roomed'));
   await p.evaluate(() => { window.S88Daw.ui.tab = 'notes'; window.S88Daw.ui.shut = false; window.S88Daw.paint(); });
   const arrive = async (address, at) => {

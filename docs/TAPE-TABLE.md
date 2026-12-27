@@ -27,29 +27,29 @@ It stands in the [Room](ROOM.md) as a thing among the others: **Start from**, **
 
 - **Length**: `cm`, the length of the path at true scale, one unit of the table to a centimetre. FREE, a lap is `cm / speed`. By
   BARS, the song's clock, it is rounded to whole beats (`pace`: how many centimetres go to a bar) and the tape runs a little faster or
-  slower to fit. The path sets the length; `tapeTable.bars` and `tapeTable.secs` draw the table out or in until the path agrees.
+  slower to fit. The path sets the length; `room.tape.bars` and `room.tape.secs` draw the table out or in until the path agrees.
 - **Nothing stands in anything else**: posts, logs, heads and a magnet's whole swing. What is moved gives way: a post or a log
   to the nearest clear floor, a head or a magnet along the tape. With no room anywhere it stays where it was. `S88TapePath.clear`
   sees to it in one place (`S88Doc.rules`), for a hand, a value, a script or a song brought in.
 - **The tape goes through nothing, itself least of all.** `way` keeps how it is threaded: every bend in its order, which side it takes
   and which layer it lies in where two stretches go round one thing. A thing dragged into the tape takes the tape with it, and what that
   meets as well. `S88TapePath` and `TapePath::make` find the same path: 400 random tables agree to 0.0001 cm.
-- **More tape**: pull a post out, or `tapeTable.more`, which folds it back and forth round new posts.
+- **More tape**: pull a post out, or `room.tape.more`, which folds it back and forth round new posts.
 - **An hour at most** (`tapeSecsMost`): 686 m at 19.05 cm/s. The sound is kept in 16 bits, in parts of 65536 frames, 4.7 bytes a
   frame with the wear: 13.5 MB a minute, 400 MB for half an hour, 810 MB for the hour. The page asks for the memory before
   it records, and says so if the device will not give it. If it runs out on the way, what was recorded stays and the rest is blank.
 - **A recorded loop whose length changes keeps its recording whole.** Longer, there is blank tape after it. Shorter, its end hangs
   unused, and is back when the loop is long enough again.
 - **Recording** starts on the next bar, or at once when the song is stopped. It takes the whole song, a track or nothing
-  (`tapeTable.from`). `tapeTable.chord` and `tapeTable.drone` make a held sound off line and put it on. With
-  `tapeTable.arm` the song records the loop itself, each time it passes that bar.
+  (`room.tape.from`). `room.tape.chord` and `room.tape.drone` make a held sound off line and put it on. With
+  `room.tape.arm` the song records the loop itself, each time it passes that bar.
 - **The splice**: the end runs on into what came just before the start, with weights set by how alike the two are, so a held
-  chord goes over it. `tapeTable.cut` is 5 ms to 2 s.
+  chord goes over it. `room.tape.cut` is 5 ms to 2 s.
 - The tape goes round with the song stopped (`always`), and falls back into place when the song starts or is moved.
 - **Hold** plays on and wears nothing. The logs and the magnets stand still too. **Start again** puts the recording back
   unworn. **Erase** wipes the tape and leaves it as worn as it is.
 
-- **Run on** (`tapeTable.later`) lets laps go by unheard, with their wear. With no head writing, the logs and magnets are stepped
+- **Run on** (`room.tape.later`) lets laps go by unheard, with their wear. With no head writing, the logs and magnets are stepped
   256 frames of tape at a time: twenty laps end as twenty laps waited for (0.4107 of the oxide left against 0.4108), and half an
   hour goes by in 7 seconds. With a record or an erase head on, every sample is worked out, eight times as fast as it sounds.
 
@@ -57,11 +57,11 @@ An export and the live sound come from the same code. Rendered in blocks of othe
 
 ## In time
 
-- **Two clocks** (`tapeTable.lock`). BARS is the song's: the loop is so many sixteenths long and its place is worked out from the song's,
+- **Two clocks** (`room.tape.lock`). BARS is the song's: the loop is so many sixteenths long and its place is worked out from the song's,
   so it cannot drift. FREE is its own. The page has it as one switch, **Clock: The song's, Its own**.
 - **What gives way is the motor.** Another tempo keeps the path and every length in beats, and turns the tape faster or slower. When the
   song jumps, the tape goes to its new place at once. What bends the tape for a moment (slack, a hammer, a hand) is pulled back slowly, by 2 % at most.
-- **A stretch** runs from one head or thing to the next. `tapeTable.section from=h0 to=h1 value=12` makes it three beats: the head goes
+- **A stretch** runs from one head or thing to the next. `room.tape.section from=h0 to=h1 value=12` makes it three beats: the head goes
   along the tape to there. Nothing is delayed: the length is the tape between them. `h0` is the first head and `t0` the first thing.
 - **It is kept.** `after` and `gap` on a head, or on a thing that stands beside the tape, say what it is kept from and by how many
   sixteenths. When the loop's length changes, `S88TapeTime.keep` puts it where that length is now, and what is kept from it goes along. A
@@ -69,9 +69,9 @@ An export and the live sound come from the same code. Rendered in blocks of othe
   that will not do either, the head stays where it is and the page says that it does not fit.
 - **Between two posts** the second is moved until the tape is that long. That is not kept: a post stays where it is put.
 - **Any length**: thirds, dotted lengths, 7 sixteenths, 13 beats. Three beats and four beats from the same head come round together every twelve.
-- **Snap** (`tapeTable.grid`, a beat to begin with): a head dragged stops at whole beats, a post where the loop is a whole number of
-  them. Shift lets it go anywhere. `tapeTable.even` makes the loop whole bars.
-- **What moves** keeps time as well (`tapeTable.every`, `tapeTable.rocks`): hammers, pinches, a lumpy wheel's strikes, a magnet's
+- **Snap** (`room.tape.grid`, a beat to begin with): a head dragged stops at whole beats, a post where the loop is a whole number of
+  them. Shift lets it go anywhere. `room.tape.even` makes the loop whole bars.
+- **What moves** keeps time as well (`room.tape.every`, `room.tape.rocks`): hammers, pinches, a lumpy wheel's strikes, a magnet's
   swing, a log's turns and the lean of the table.
 - **A mark** is a flag beside the tape that does nothing. A length can be counted from it.
 - Backwards, the lengths are the same and the order is the other way round.
@@ -113,7 +113,7 @@ rest. A **CAM** is a lumpy wheel, a **HAMMER** strikes, an **ARM** dances on its
 its creases are in the tape and click each lap. HAMMER and PINCH go in time with the song (`every`) or by their own seconds.
 
 - **The engine moves them** and the picture draws what it says (`moves`, `knocks`). A roll follows from the table, where the marble was
-  put and its flicks, each kept with the lap and place it came at (`tapeTable.flick`), so it is the same each time, exported or live.
+  put and its flicks, each kept with the lap and place it came at (`room.tape.flick`), so it is the same each time, exported or live.
 - **The loop closes**: each mover shifts the tape near itself, up to 150 cm away, by an amount that is drawn back to nothing. The motor
   holds the tape's mean place. What is held back lies slack before that place and runs through after it, so by BARS the tape is never
   early or late for good: after 20 laps it is on the song to the sample.
@@ -140,14 +140,14 @@ parabola, so the length of the loop counts them. Tape can go over other tape wit
 
 ## Backwards
 
-`tapeTable.back` turns the tape about. The motor slows it through nothing and up again, so the pitch falls and rises.
+`room.tape.back` turns the tape about. The motor slows it through nothing and up again, so the pitch falls and rises.
 
 - **Bars**: it comes up to speed just so quickly that a beat of the recording falls on a beat of the song. Turned forwards again, too.
 - **What goes by the way it runs**: the order of the heads, the side slack gathers on, the way a record head lays its sound, and bark. Six laps of
   pine leave 0.95 of the oxide with the grain and 0.87 against it. Laps count up both ways. A magnet, a hammer and a log's motor keep their own time.
 - **A take is always recorded forwards**, and turns about after if `back` is on.
 - **A LOSS head** listens to the play head the tape passes before it, whichever way it runs, and is silent with nothing lost between them.
-- **By hand** (`tapeTable.pull`): press the tape and it stands still, drag it and it follows. `[` and `]` pull it 2 cm. It wears as it goes. A pull is
+- **By hand** (`room.tape.pull`): press the tape and it stands still, drag it and it follows. `[` and `]` pull it 2 cm. It wears as it goes. A pull is
   not kept with the song as a flick is: what it leaves is the wear, and where the tape lies.
 
 ## The heads
@@ -162,30 +162,30 @@ parabola, so the length of the loop counts them. Tape can go over other tape wit
 
 ### What is wrong with them
 
-A head has a condition (`tapeTable.headState`), which sets the faults (`tapeTable.headSet`, kept in the head's `set`): worn, dirty, out of
+A head has a condition (`room.tape.headState`), which sets the faults (`room.tape.headSet`, kept in the head's `set`): worn, dirty, out of
 line, magnetised, loose, cracked, a side gone, hum, sides that leak into each other. A record or an erase head has its bias, a constant field in its place,
 an unsteady oscillator and drive. docs/TAPE-HEADS.md has the laws and what was measured.
 
 - **A tilt is on the tape**: what a crooked head recorded has its highs back when a head as crooked plays it.
-- **Oxide cakes on a head** that is dirty, from what the tape sheds, until it is cleaned (`tapeTable.clean`).
+- **Oxide cakes on a head** that is dirty, from what the tape sheds, until it is cleaned (`room.tape.clean`).
 - A head in good order costs nothing more than it did.
 
 ## The air
 
 `air` in the table has up to four loudspeakers, which play what the heads hear, and two microphones, which hear them. Each has a
-place in centimetres and a level, and a loudspeaker the way it faces. `tapeAir.speaker` and `tapeAir.mic` put one down, `Move`,
-`Level` and `Take` after either name change it, and `tapeAir.speakerTurn` turns a loudspeaker. The page does not draw them.
+place in centimetres and a level, and a loudspeaker the way it faces. `room.air.speaker` and `room.air.mic` put one down, `Move`,
+`Level` and `Take` after either name change it, and `room.air.speakerTurn` turns a loudspeaker. The page does not draw them.
 
 - **A path** runs from each loudspeaker to each microphone. Distance is delay (343 m a second), level (one over the distance) and a
   loss of treble. A loudspeaker is quieter behind than in front.
-- **Where it goes**: to a record head, to you by `tapeAir.hear`, and through `tapeAir.amp` straight back to the loudspeakers. That
+- **Where it goes**: to a record head, to you by `room.air.hear`, and through `room.air.amp` straight back to the loudspeakers. That
   last way is the one that howls, at a note the distance sets.
 - **It is held**: a limiter and a soft clip keep it in, the lows and any DC are cut, and a place that jumps is faded over.
 
 ## The room
 
 The studio stands on bays of 120 cm fixed to the floor. A longer loop uncovers more bays, and the walls between the eye and the tape
-sink away, so half an hour of tape has a hall. The ceiling's rails are always 240 cm up. `tapeTable.light` is its light.
+sink away, so half an hour of tape has a hall. The ceiling's rails are always 240 cm up. `room.tape.light` is its light.
 
 Centimetres, 0, 0 the middle. A thing is a POST, a log of one of eleven materials, a MAGNET, a MARBLE or another mover, 48 at most. The tape visits posts and logs
 in order, inside the loop or leaning on it from outside; `S88TapePath.settle` finds its way again after each move, and `carry`
@@ -212,7 +212,7 @@ The film has 25 pictures a second from the song's first beat, and a television s
 
 The optional fourth argument to `tableMap` requests magnetic strength in place of audio peak. Both formats return five bytes per bin. Oxide, roughness and dirt occupy the first four bytes. The picture uses the map to vary brightness, displace scan lines and draw dropouts: the damage is the sound's own, at the same place. With no tape under the head there is dim snow.
 
-**Keep a lap** (`tabletop.clip`) puts one lap as that television reads it into the film: 64 pictures, an 8 by 8 JPEG sheet in a CLIP object. The sound still comes from the song.
+**Keep a lap** (`room.clip`) puts one lap as that television reads it into the film: 64 pictures, an 8 by 8 JPEG sheet in a CLIP object. The sound still comes from the song.
 
 ## Numbers and places
 

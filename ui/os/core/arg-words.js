@@ -32,7 +32,7 @@ const OWN = {
   'sound.voice.k': 'voice', 'sound.voice.op': 'settings', 'sound.edit.p': 'sound', 'mod.add.g': 'group', 'op.put.op': 'settings',
   'op.model.inst': 'model', 'op.rackKnob.n': 'knob', 'op.partial.h': 'partial', 'op.rsPartial.h': 'partial', 'drv.ops.k': 'operator',
   'drv.row.i': 'row', 'drv.row.add.c': 'kind', 'drv.row.flag.bit': 'flag', 'voice.singerEngine.s': 'singer', 'voice.leg.k': 'leg',
-  'table.f': 'frame', 'table.harmonics.hs': 'levels', 'cube.harmonics.hs': 'levels', 'spl.compare.i': 'variation', 'spl.effect.k': 'setting', 'spl.voice.k': 'setting', 'spl.picture.j': 'setting', 'spl.open.ch': 'channel', 'take.use.i': 'take', 'tabletop.roll.track': 'from', 'table.put.dims': 'sides', 'morph.k': 'leg', 'filter.type.cut': 'cutoff',
+  'table.f': 'frame', 'table.harmonics.hs': 'levels', 'cube.harmonics.hs': 'levels', 'spl.compare.i': 'variation', 'spl.effect.k': 'setting', 'spl.voice.k': 'setting', 'spl.picture.j': 'setting', 'spl.open.ch': 'channel', 'take.use.i': 'take', 'room.roll.track': 'from', 'table.put.dims': 'sides', 'morph.k': 'leg', 'filter.type.cut': 'cutoff',
   'lfo.step.i': 'step', 'lfo.point.i': 'step', 'lfo.pointRemove.i': 'step', 'lfo.steps.n': 'steps', 'env.i': 'point',
   'path.n': 'path', 'paths.n': 'path', 'path.i': 'place', 'paths.k': 'place', 'paths.derive.k': 'times', 'paths.derive.ms': 'late', 'paths.derive.n': 'steps',
   'paths.addPlace.f': 'along', 'paths.record.k': 'operator', 'paths.fromMorph.k': 'operator', 'fm.slot.i': 'slot',
@@ -68,22 +68,22 @@ const OWN = {
   'design.genre.prog.i': 'chord', 'design.genre.prog.chord.q': 'kind', 'design.genre.var.add.n': 'amount', 'design.genre.var.add.w': 'weight',
   'design.genre.colour.insert': 'insert',
   // rooms, instruments of their own and what they play
-  'dnb.s': 'step', 'dnb.k': 'slice', 'dnb.i': 'block', 'room.melody.bars.n': 'bars', 'room.melody.half.h': 'half',
-  'room.chord.d': 'degree', 'room.chord.clear.i': 'chord', 'room.block.take.i': 'block', 'room.ear.pick.i': 'choice', 'room.step.k': 'step', 'room.part.t': 'part',
+  'dnb.s': 'step', 'dnb.k': 'slice', 'dnb.i': 'block', 'lesson.melody.bars.n': 'bars', 'lesson.melody.half.h': 'half',
+  'lesson.chord.d': 'degree', 'lesson.chord.clear.i': 'chord', 'lesson.block.take.i': 'block', 'lesson.ear.pick.i': 'choice', 'lesson.step.k': 'step', 'studio.part.t': 'part',
   'line.i': 'note', 'line.d': 'by', 'line.play.d': 'degree', 'line.low.d': 'degree', 'line.set.d': 'by',
   'changes.i': 'place', 'changes.version.i': 'version', 'changes.partial.k': 'partial', 'changes.hit.s': 'step',
   'hear.set.k': 'setting', 'hear.part.n': 'part', 'hear.pick.i': 'choice', 'tune.k': 'note', 'tune.hear.k': 'choice', 'tune.tell.k': 'choice',
   'verse.k': 'syllable', 'verse.pitch.j': 'part', 'signs.k': 'sign', 'signs.shift.k': 'shape', 'signs.write.k': 'place', 'signs.split.k': 'place', 'tape.i': 'piece',
   'play.storySelect.k': 'scene', 'play.storyMood.k': 'scene', 'play.storyCaption.k': 'scene', 'play.subwayStop.i': 'stop',
   'course.mend.k': 'mistake', 'model.n': 'note', 'keys.hear.ms': 'length',
-  'tapeTable.k': 'thing', 'tapeTable.flick.vx': 'speedX', 'tapeTable.flick.vy': 'speedY', 'tapeTable.pull.cm': 'length',
-  'tapeAir.speaker.k': 'speaker', 'tapeAir.mic.k': 'mic', 'tabletop.mic.k': 'mic', 'drone.v': 'voice', 'drone.k': 'effect', 'newSchool.k': 'cable', 'newSchool.i': 'slot',
-  'stoats.p': 'pattern', 'hand.p': 'pattern', 'fourth.plays.track': 'plays', 'tabletop.learn.track': 'from',
+  'room.tape.k': 'thing', 'room.tape.flick.vx': 'speedX', 'room.tape.flick.vy': 'speedY', 'room.tape.pull.cm': 'length',
+  'room.air.speaker.k': 'speaker', 'room.air.mic.k': 'mic', 'room.mic.k': 'mic', 'drone.v': 'voice', 'drone.k': 'effect', 'newSchool.k': 'cable', 'newSchool.i': 'slot',
+  'stoats.p': 'pattern', 'hand.p': 'pattern', 'fourth.plays.track': 'plays', 'room.learn.track': 'from',
   'rack.stage.k': 'stage', 'rack.module.def': 'module', 'op.modular.k': 'operator', 'cube.k': 'operator',
 };
-for (const id of ['headKind', 'headAt', 'headLevel', 'headPan', 'headState', 'headSet', 'clean']) OWN['tapeTable.' + id + '.k'] = 'head';
-for (const id of ['speakerMove', 'speakerLevel', 'speakerTake', 'speakerTurn']) OWN['tapeAir.' + id + '.k'] = 'speaker';
-for (const id of ['micMove', 'micLevel', 'micTake']) OWN['tapeAir.' + id + '.k'] = 'mic';
+for (const id of ['headKind', 'headAt', 'headLevel', 'headPan', 'headState', 'headSet', 'clean']) OWN['room.tape.' + id + '.k'] = 'head';
+for (const id of ['speakerMove', 'speakerLevel', 'speakerTake', 'speakerTurn']) OWN['room.air.' + id + '.k'] = 'speaker';
+for (const id of ['micMove', 'micLevel', 'micTake']) OWN['room.air.' + id + '.k'] = 'mic';
 for (const id of ['Pick', 'Note', 'Name', 'Title', 'Year', 'Cat', 'Licence']) OWN['vid.lib' + id + '.k'] = 'film';
 for (const id of ['Duplicate', 'Remove', 'Move', 'Skip', 'Bg', 'Pre', 'Random', 'Kind', 'Ad', 'Font', 'Look', 'Text', 'Crawl', 'Music', 'Secs', 'Length', 'Bars', 'Every', 'Wipe']) OWN['vid.box' + id + '.n'] = 'item';
 

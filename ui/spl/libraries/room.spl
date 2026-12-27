@@ -184,7 +184,7 @@ def fits(section, part)
   return {fits: [section, part]}
 end
 
-# you used a command since the step began: ran("room.another")
+# you used a command since the step began: ran("studio.another")
 def ran(command)
   return {ran: command}
 end

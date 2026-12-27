@@ -57,7 +57,7 @@ const stepCountOf = id => {
 
 /** Build a headless rehearsal stage. round=0 simulates pre-improvement graph (no room.nextLesson, no contextual hints). */
 function makeStage(round = 1) {
-  const withNext = round >= 1 && !!SC.get('room.nextLesson');
+  const withNext = round >= 1 && !!SC.get('lesson.nextLesson');
   const withHints = round >= 1;
   const init = {
     category: '', query: '', found: [], lessonId: '', step: 0, steps: 0,
@@ -109,10 +109,10 @@ function makeStage(round = 1) {
           const id = a.name.replace(/^(studio|course|learn):/, '');
           const prev = c.state.lessonId;
           pending.push(async () => {
-            if (SU.room.id) await SC.exec('room.leave');
-            await SC.exec('room.open', { name: id });
+            if (SU.room.id) await SC.exec('studio.leave');
+            await SC.exec('studio.open', { name: id });
             await H.tick(3);
-            if (SC.when('room.reset')) { await SC.exec('room.reset'); await H.tick(2); }
+            if (SC.when('lesson.reset')) { await SC.exec('lesson.reset'); await H.tick(2); }
           });
           return {
             set: { lessonId: id, step: 0, steps: stepCountOf(id), scoreOk: false, visited: [...c.state.visited, id], changedMind: prev && prev !== id ? c.state.changedMind + 1 : c.state.changedMind },
@@ -127,7 +127,7 @@ function makeStage(round = 1) {
         needs: () => [['open', { name: 'acoustics-strings' }]],
         does: c => {
           const prev = c.state.lessonId;
-          pending.push(async () => { if (SC.when('room.leave')) await SC.exec('room.leave'); await H.tick(2); });
+          pending.push(async () => { if (SC.when('studio.leave')) await SC.exec('studio.leave'); await H.tick(2); });
           return { set: { lessonId: '', step: 0, steps: 0, scoreOk: false }, back: prev ? [['open', { name: prev }]] : [] };
         },
       },
@@ -138,7 +138,7 @@ function makeStage(round = 1) {
         can: (c, a) => !c.state.lessonId ? 'Open a lesson first' : (a.k >= 0 && a.k < c.state.steps ? true : `Step ${a.k} out of range`),
         does: (c, a) => {
           const prev = c.state.step;
-          pending.push(async () => { if (SC.when('room.step', { k: a.k })) await SC.exec('room.step', { k: a.k }); await H.tick(2); });
+          pending.push(async () => { if (SC.when('lesson.step', { k: a.k })) await SC.exec('lesson.step', { k: a.k }); await H.tick(2); });
           return { set: { step: a.k, changedMind: a.k < prev ? c.state.changedMind + 1 : c.state.changedMind }, back: [['step', { k: prev }]] };
         },
       },
@@ -149,7 +149,7 @@ function makeStage(round = 1) {
         needs: c => !c.state.lessonId ? [['open', { name: 'fux' }]] : [],
         does: c => {
           const prev = c.state.step;
-          pending.push(async () => { if (SC.when('room.next')) await SC.exec('room.next'); await H.tick(2); });
+          pending.push(async () => { if (SC.when('lesson.next')) await SC.exec('lesson.next'); await H.tick(2); });
           return { set: { step: prev + 1 }, back: [['step', { k: prev }]] };
         },
       },
@@ -159,7 +159,7 @@ function makeStage(round = 1) {
         can: c => !c.state.lessonId ? 'Open a lesson first' : (c.state.step > 0 || 'Already on the first step'),
         does: c => {
           const prev = c.state.step;
-          pending.push(async () => { if (SC.when('room.back')) await SC.exec('room.back'); await H.tick(2); });
+          pending.push(async () => { if (SC.when('lesson.back')) await SC.exec('lesson.back'); await H.tick(2); });
           return { set: { step: prev - 1, changedMind: c.state.changedMind + 1 }, back: [['step', { k: prev }]] };
         },
       },
@@ -178,8 +178,8 @@ function makeStage(round = 1) {
           const next = list[idx + 1] || list[0];
           const id = next ? next.id.replace(/^(studio|course|learn):/, '') : c.state.lessonId;
           pending.push(async () => {
-            if (SC.when('room.nextLesson')) await SC.exec('room.nextLesson');
-            else if (next) { await SC.exec('room.leave'); await SC.exec('room.open', { name: id }); }
+            if (SC.when('lesson.nextLesson')) await SC.exec('lesson.nextLesson');
+            else if (next) { await SC.exec('studio.leave'); await SC.exec('studio.open', { name: id }); }
             await H.tick(3);
           });
           return { set: { lessonId: id, step: 0, steps: stepCountOf(id), visited: [...c.state.visited, id], changedMind: c.state.changedMind + 1 }, back: [['open', { name: c.state.lessonId }]] };
@@ -269,7 +269,7 @@ function makeStage(round = 1) {
   };
   const close = async () => {
     await flush();
-    if (SU.room.id && SC.when('room.leave')) await SC.exec('room.leave');
+    if (SU.room.id && SC.when('studio.leave')) await SC.exec('studio.leave');
     await H.tick(2);
     hand.close();
   };

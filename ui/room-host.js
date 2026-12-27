@@ -96,7 +96,7 @@ async function open(id, el, up) {
     else if (e.key === 'Escape' && !over) { e.preventDefault(); page.leave(); }
     else if (e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !on.matches('button, input, a, summary, [role]')) {
       e.preventDefault();
-      if (root.S88LessonRoom?.kernel) root.S88C.exec('room.play');
+      if (root.S88LessonRoom?.kernel) root.S88C.exec('studio.play');
       else g.play();
     }
   });

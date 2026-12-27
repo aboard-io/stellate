@@ -413,7 +413,7 @@
     "command": "(string) The name of the command"
    },
    "returns": "a check for a step",
-   "example": "use \"room\"\nsay ran(\"room.another\")",
+   "example": "use \"room\"\nsay ran(\"studio.another\")",
    "see": [
     "room:another",
     "room:played"

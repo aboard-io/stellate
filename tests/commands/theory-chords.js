@@ -32,25 +32,25 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     };
     try {
       for (const name of LESSONS) {
-        assert(names.includes(name), name + ' is in the list'); await C.exec('room.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(); assert(spec.lesson.length >= 7 && spec.lesson.length <= 9 && spec.lesson[spec.lesson.length - 1].keep, name + ' ends in something to keep'); assert(spec.lesson[spec.lesson.length - 2].check.changes.made, name + ' has a step of your own');
+        assert(names.includes(name), name + ' is in the list'); await C.exec('studio.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(); assert(spec.lesson.length >= 7 && spec.lesson.length <= 9 && spec.lesson[spec.lesson.length - 1].keep, name + ' ends in something to keep'); assert(spec.lesson[spec.lesson.length - 2].check.changes.made, name + ' has a step of your own');
         const was = [];
         for (k = 0; k < spec.lesson.length; ++k) {
           const s = step(), where = name + ' step ' + (k + 1) + ' (' + s.goal + ')'; assert.strictEqual(U.room.step, k, where); assert(!A.roomMet(), where + ' is not done as it opens'); assert(s.recap && s.ask, where + ' asks, and says what was learned');
           was.push(JSON.stringify(A.chordsRoom.now().places.map(p => p.word))); assert(H.M.song.tracks.some((/** @type {any} */ t) => t.name === 'CHORDS' && t.patterns[t.cur || 0].notes.length) || H.M.song.tracks.some((/** @type {any} */ t) => t.name === 'BASS' && t.patterns[t.cur || 0].notes.length), where + ' sounds');
-          await doIt(s); assert(A.roomMet(), where + ' is done by doing it: ' + JSON.stringify(A.roomScore()) + ' ' + JSON.stringify(A.chordsRoom.now().places.map(p => p.word))); A.roomTick(); if (U.room.won) await C.exec('room.next');
+          await doIt(s); assert(A.roomMet(), where + ' is done by doing it: ' + JSON.stringify(A.roomScore()) + ' ' + JSON.stringify(A.chordsRoom.now().places.map(p => p.word))); A.roomTick(); if (U.room.won) await C.exec('lesson.next');
         }
-        assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = A.chordsRoom.made(); C.exec('room.leave');
+        assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = A.chordsRoom.made(); C.exec('studio.leave');
         A.setSong(start); await C.exec('theory.use', { ...made }); const q = W.score(made.thing); for (const part of q.parts) assert(H.M.song.tracks.some((/** @type {any} */ t) => t.name === part.name && t.patterns[t.cur || 0].notes.length === part.notes.length), name + ': ' + part.name + ' in the song: ' + part.notes.length + ' notes, not ' + JSON.stringify(H.M.song.tracks.map((/** @type {any} */ t) => [t.name, t.patterns[t.cur || 0].notes.length]))); assert(q.len <= 256, name + ' fits');
         // taken up in the middle, by its number, a step has what the steps before it left
-        await C.exec('room.open', { name }); for (k of [3, spec.lesson.length - 1, 1]) { await C.exec('room.step', { k }); if (k < spec.lesson.length - 1) assert.strictEqual(JSON.stringify(A.chordsRoom.now().places.map(p => p.word)), was[k], name + ' step ' + (k + 1) + ' by itself'); } C.exec('room.leave');
+        await C.exec('studio.open', { name }); for (k of [3, spec.lesson.length - 1, 1]) { await C.exec('lesson.step', { k }); if (k < spec.lesson.length - 1) assert.strictEqual(JSON.stringify(A.chordsRoom.now().places.map(p => p.word)), was[k], name + ' step ' + (k + 1) + ' by itself'); } C.exec('studio.leave');
       }
-    } finally { if (U.room.id) C.exec('room.leave'); A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
+    } finally { if (U.room.id) C.exec('studio.leave'); A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
   };
   T['theory: the chords of an example sound together, and not a note at a time'] = async () => {
     const A = window.S88App, C = window.S88C, start = JSON.stringify(H.M.song), all = (await A.worldReady()).filter(x => /^harmony\/(everywhere|united-states|brazil|france)\//.test(x.id)); assert(all.length >= 15, 'the shelf has them: ' + all.length);
     const together = (/** @type {string} */ what) => { for (const t of H.M.song.tracks) { const l = t.patterns[t.cur || 0].notes; if (l.some((/** @type {any} */ a, /** @type {number} */ i) => l.some((/** @type {any} */ b, /** @type {number} */ j) => j > i && b.s === a.s))) assert.strictEqual(t.mode, 0, what + ': ' + t.name + ' plays many notes'); } };
-    try { for (const x of all) { A.setSong(JSON.stringify(A.INIT.song())); await C.exec('theory.use', { id: x.id }); together(x.id); } for (const name of LESSONS) { await C.exec('room.open', { name }); together(name); C.exec('room.leave'); } }
-    finally { if (window.S88State.U.room.id) C.exec('room.leave'); A.setSong(start); }
+    try { for (const x of all) { A.setSong(JSON.stringify(A.INIT.song())); await C.exec('theory.use', { id: x.id }); together(x.id); } for (const name of LESSONS) { await C.exec('studio.open', { name }); together(name); C.exec('studio.leave'); } }
+    finally { if (window.S88State.U.room.id) C.exec('studio.leave'); A.setSong(start); }
   };
   T['theory: the chord help says what a chord does where it stands, and names a thing on the shelf'] = async () => {
     await window.S88App.worldReady(); const say = window.S88ChordHelp.say, song = (/** @type {string[]} */ l, /** @type {any} */ more = {}) => ({ key: 0, scale: 'MAJOR', sections: [], progs: [{ id: 'a', chords: l.map(x => { const [deg, q] = x.split(':'); return { deg, q: q || (/^[b#]*[iv]+$/.test(deg) ? 'MIN' : 'MAJ'), inv: 0, beats: 4 }; }) }], ...more });

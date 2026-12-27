@@ -1,5 +1,5 @@
 // STELLATE 88 core: how what is printed on a screen is put into the film (A.labFilm): the Visual Lab's pictures, and a lap of the tape as
-// a television of the room reads it (tabletop.clip). No drawing: the pictures are made by ui/visual-lab.js and ui/videotape.js.
+// a television of the room reads it (room.clip). No drawing: the pictures are made by ui/visual-lab.js and ui/videotape.js.
 (function () {
 'use strict';
 const M = window.S88, O = window.S88Ops, A = /** @type {any} */ (window.S88App), copy = /** @type {any} */ (window).S88LabStore.clone;

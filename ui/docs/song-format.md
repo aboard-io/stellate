@@ -111,7 +111,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `lossDry` | whole number, 0 to 100 | 100 | How loud the song is under the Loss loops, in percent |
 | `loss` | list, 0 to 4 objects | empty | The four Loss loops: see [Loss loop](#loss-loop) |
 | `loops` | list, 0 to 4 objects | empty | The loops of the looper: see [Loop](#loop) |
-| `tapeTable` | object | none | The Tape Table: the loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md) |
+| `tapeTable` | object | none | The tape in the Room: the loop, its heads and what stands along the tape. See [Commands for the tape in the Room](ref/cmd-room-tape.md) |
 | `buses` | list, 0 to 16 objects | empty | The buses, none in a new song: see [Bus](#bus) |
 | `remix` | object | none | The transition that is played by hand: see [Hand transition](#hand-transition) |
 | `automation` | list, 0 to 64 objects | empty | Curves as long as the arrangement: see [Automation curve](#automation-curve) |

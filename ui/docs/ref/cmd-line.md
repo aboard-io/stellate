@@ -38,7 +38,7 @@ Table: Arguments of line.flip
 Needs: an open melody lesson.
 
 ```spl alone
-room.open name="melody-up-and-down"
+studio.open name="melody-up-and-down"
 line.flip way="over"
 ```
 
@@ -69,7 +69,7 @@ Table: Arguments of line.hear
 Needs: an open melody lesson.
 
 ```spl alone
-room.open name="melody-up-and-down"
+studio.open name="melody-up-and-down"
 line.hear part="LOW NOTE"
 ```
 
@@ -90,7 +90,7 @@ Says that the line goes in the open song. The button of the lesson puts it there
 Needs: an open melody lesson.
 
 ```spl alone
-room.open name="melody-up-and-down"
+studio.open name="melody-up-and-down"
 line.keep
 ```
 
@@ -116,8 +116,8 @@ Table: Arguments of line.lay
 Needs: an open melody lesson.
 
 ```spl alone
-room.open name="melody-phrase"
-room.step step=2
+studio.open name="melody-phrase"
+lesson.step step=2
 line.lay name="Call"
 ```
 
@@ -148,7 +148,7 @@ Table: Arguments of line.low
 Needs: an open melody lesson.
 
 ```spl alone
-room.open name="melody-up-and-down"
+studio.open name="melody-up-and-down"
 line.low degree=1
 ```
 
@@ -178,7 +178,7 @@ Table: Arguments of line.note
 Needs: an open melody lesson.
 
 ```spl alone
-room.open name="melody-up-and-down"
+studio.open name="melody-up-and-down"
 line.note note=1 by=3
 ```
 
@@ -203,7 +203,7 @@ Table: Arguments of line.pick
 Needs: an open melody lesson.
 
 ```spl alone
-room.open name="melody-contour"
+studio.open name="melody-contour"
 line.pick name="fall"
 ```
 
@@ -230,7 +230,7 @@ Table: Arguments of line.play
 Needs: an open melody lesson.
 
 ```spl alone
-room.open name="melody-up-and-down"
+studio.open name="melody-up-and-down"
 line.play degree=1
 ```
 
@@ -257,7 +257,7 @@ Table: Arguments of line.set
 Needs: an open melody lesson.
 
 ```spl alone
-room.open name="melody-up-and-down"
+studio.open name="melody-up-and-down"
 line.set what="slide" value=300
 ```
 
@@ -282,7 +282,7 @@ Table: Arguments of line.use
 Needs: an open melody lesson.
 
 ```spl alone
-room.open name="melody-up-and-down"
+studio.open name="melody-up-and-down"
 line.use id="scale/europe/dorian"
 ```
 

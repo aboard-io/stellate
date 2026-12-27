@@ -29,7 +29,7 @@ module.exports = (H, assert) => {
     },
     'stand: what is taken off the Table, or the Table itself, gives its players their own sound back, in one step'() {
       const n = M.song.tracks.length; run('stand.put', { t: 1, kind: 'trombone' }); const slot = A.standOf(1).slot, was = song();
-      run('tabletop.take', { slot }); assert(!M.song.tracks[1].host); doc.undo(); assert.equal(song(), was); run('tabletop.off'); assert(!M.song.tracks[1].host); doc.undo(); assert.equal(song(), was);
+      run('room.take', { slot }); assert(!M.song.tracks[1].host); doc.undo(); assert.equal(song(), was); run('room.off'); assert(!M.song.tracks[1].host); doc.undo(); assert.equal(song(), was);
       // (the room's track thrown away: until it is back they play their own)
       C.exec('track.remove', { t: n }, { confirmed: true }); assert.equal(M.song.tracks.length, n); assert.deepEqual(stands().filter(s => s >= 0), []); assert.equal(JSON.stringify(sent().tracks[1].patch.ops), JSON.stringify(M.song.tracks[1].patch.ops));
     },
@@ -42,18 +42,18 @@ module.exports = (H, assert) => {
       assert.deepEqual(Hosts.expand(s, false).tracks[n].patterns[0].notes.map(q => [q.s, q.n]), [[4, 37]]);
     },
     'stand: the room has a size, walls and one slider; a table without one is as it was'() {
-      run('tabletop.use', { t: 1 }); assert(!now().room); assert(!('room' in JSON.parse(T.spec(now())))); run('stand.add', { kind: 'piano' });
-      run('tabletop.room', { w: 2400, walls: 'STONE', mix: 80 }); assert.deepEqual({ ...now().room }, { w: 2400, d: 600, h: 300, walls: 'STONE', mix: 80 }); run('tabletop.room', { w: 9e9, walls: 'JELLY' }); assert.equal(now().room.w, 4000); assert.equal(now().room.walls, 'WOOD'); valid();
-      run('tabletop.room', { off: true }); assert(!now().room);
+      run('room.use', { t: 1 }); assert(!now().room); assert(!('room' in JSON.parse(T.spec(now())))); run('stand.add', { kind: 'piano' });
+      run('room.size', { w: 2400, walls: 'STONE', mix: 80 }); assert.deepEqual({ ...now().room }, { w: 2400, d: 600, h: 300, walls: 'STONE', mix: 80 }); run('room.size', { w: 9e9, walls: 'JELLY' }); assert.equal(now().room.w, 4000); assert.equal(now().room.walls, 'WOOD'); valid();
+      run('room.size', { off: true }); assert(!now().room);
     },
     'stand: a start with players brings their tracks, once, and one undo takes them all'() {
       for (const p of T.START.filter(q => q.players)) {
-        const was = song(), n = M.song.tracks.length; run('tabletop.use', { t: 0, preset: p.id }); assert.equal(M.song.tracks.length, n + p.players.length); valid();
+        const was = song(), n = M.song.tracks.length; run('room.use', { t: 0, preset: p.id }); assert.equal(M.song.tracks.length, n + p.players.length); valid();
         p.players.forEach((q, k) => { assert.equal(A.standOf(n + k).slot, q.slot); assert(M.song.tracks[n + k].patterns[0].notes.length > 3); }); assert(M.song.scenes.every(s => s.pats.slice(n).every(x => x === 0))); doc.undo(); assert.equal(song(), was);
       }
-      const n = M.song.tracks.length, mine = JSON.stringify(M.song.tracks.slice(1).map(x => x.patterns)); run('tabletop.use', { t: 0, preset: 'trio-room' }); const was = song(); run('tabletop.use', { t: 0, preset: 'everybody' });
+      const n = M.song.tracks.length, mine = JSON.stringify(M.song.tracks.slice(1).map(x => x.patterns)); run('room.use', { t: 0, preset: 'trio-room' }); const was = song(); run('room.use', { t: 0, preset: 'everybody' });
       assert.equal(M.song.tracks.length, n + 6, 'the trio has gone'); assert.equal(JSON.stringify(M.song.tracks.slice(1, n).map(x => x.patterns)), mine); valid(); doc.undo(); assert.equal(song(), was, 'one step');
-      C.exec('track.mute', { t: n }); doc.dispatch([window.S88Ops.set(['tracks', n, 'patterns', 0, 'notes'], [])], { label: 'x' }); run('tabletop.use', { t: 0, preset: 'everybody' }); assert.equal(M.song.tracks.length, n + 7, 'one that was written on stays');
+      C.exec('track.mute', { t: n }); doc.dispatch([window.S88Ops.set(['tracks', n, 'patterns', 0, 'notes'], [])], { label: 'x' }); run('room.use', { t: 0, preset: 'everybody' }); assert.equal(M.song.tracks.length, n + 7, 'one that was written on stays');
       assert(T.START.filter(q => q.players).length >= 2);
     },
   };

@@ -149,7 +149,7 @@ const put = (/** @type {{ s: number, n: number, l: number }[]} */ ns, /** @type 
   const out = []; for (const q of ns) { if (q.s >= s && q.s < s + l) continue; if (q.s < s && q.s + q.l > s) out.push({ s: q.s, n: q.n, l: s - q.s }); else out.push(q); }
   out.push({ s, n, l }); return out;
 };
-const touched = () => { if (U.room.phase === 'goal') C.exec('room.try'); U.room.touches++; };
+const touched = () => { if (U.room.phase === 'goal') C.exec('lesson.try'); U.room.touches++; };
 const hear = (/** @type {number} */ n) => { if (A.playing()) return; try { if (M.start) M.start(); M.noteOn(LEAD, n, 96); setTimeout(() => { try { M.noteOff(LEAD, n); } catch (e) { /* no engine */ } }, 260); } catch (e) { /* no engine */ } };
 /** the bed's bass and keys, BARS long, as notes: the root low on beats 1 and 3, the chord soft above, voiced close */
 const bedOps = (/** @type {number} */ bed, /** @type {boolean} */ minor) => {
@@ -273,7 +273,7 @@ const spanWords = (/** @type {number} */ d) => { const w = ['A UNISON', 'A SECON
 A.melodyCells = { BAR, CELL, CPB };
 
 C.defs('studios', [
-  { id: 'room.melody.tap', args: { s: 'int', n: 'int', l: 'int?' }, label: 'A NOTE', icon: 'pencil', tip: 'Put a note of the tune here, or take it out',
+  { id: 'lesson.melody.tap', args: { s: 'int', n: 'int', l: 'int?' }, label: 'A NOTE', icon: 'pencil', tip: 'Put a note of the tune here, or take it out',
     when: (c, a) => on() && a.s >= 0 && a.s < bars() * BAR && a.n > 0 && a.n < 128 && U.room.phase !== 'show', whyNot: () => 'Open the MELODY studio', gen: () => ({ s: 0, n: 64 }),
     run: (c, a) => {
       const ns = tune(), s = a.s | 0, n = a.n | 0, at = ns.findIndex(q => q.n === n && q.s <= s && s < q.s + q.l);
@@ -281,35 +281,35 @@ C.defs('studios', [
       if (at >= 0 && !(a.l > 0 && (a.l | 0) !== ns[at].l)) { mel.sel = -1; ns.splice(at, 1); return notesOps(ns); }
       const l = Math.max(1, Math.min(bars() * BAR - s, a.l > 0 ? a.l | 0 : CELL)); mel.sel = s; hear(n);
       return notesOps(put(ns, s, n, l)); } },
-  { id: 'room.melody.length', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'SHORTER' : 'LONGER', icon: 'right', tip: (c, a) => a.d < 0 ? 'Shorten the note you put in last by an eighth' : 'Hold the note you put in last an eighth longer',
+  { id: 'lesson.melody.length', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'SHORTER' : 'LONGER', icon: 'right', tip: (c, a) => a.d < 0 ? 'Shorten the note you put in last by an eighth' : 'Hold the note you put in last an eighth longer',
     when: () => on() && tune().some(q => q.s === mel.sel), whyNot: () => 'Put a note in first', gen: () => ({ d: 1 }),
     run: (c, a) => { const ns = tune(), q = ns.find(x => x.s === mel.sel); if (!q) return null; touched();
       const l = Math.max(1, Math.min(bars() * BAR - q.s, q.l + (a.d < 0 ? -CELL : CELL))); return notesOps(put(ns.filter(x => x !== q), q.s, q.n, l)); } },
-  { id: 'room.melody.step', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'NOTE DOWN' : 'NOTE UP', icon: 'up', tip: (c, a) => a.d < 0 ? 'Move the note you put in last down a row' : 'Move the note you put in last up a row',
+  { id: 'lesson.melody.step', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'NOTE DOWN' : 'NOTE UP', icon: 'up', tip: (c, a) => a.d < 0 ? 'Move the note you put in last down a row' : 'Move the note you put in last up a row',
     when: (c, a) => on() && (a.d === 1 || a.d === -1) && tune().some(q => q.s === mel.sel && q.dp + a.d >= LO_DP && q.dp + a.d <= HI_DP), whyNot: () => 'Put a note in first', gen: () => ({ d: 1 }),
     run: (c, a) => { const ns = tune(), q = ns.find(x => x.s === mel.sel); if (!q) return null; touched(); const n = pitch(q.dp + (a.d < 0 ? -1 : 1), bedOf().minor); hear(n);
       return notesOps(ns.map(x => x === q ? { s: q.s, n, l: q.l } : x)); } },
-  { id: 'room.melody.pick', args: { s: 'int' }, label: 'THIS NOTE', noIcon: 'a note', tip: 'Choose this note, to move or lengthen it',
+  { id: 'lesson.melody.pick', args: { s: 'int' }, label: 'THIS NOTE', noIcon: 'a note', tip: 'Choose this note, to move or lengthen it',
     when: (c, a) => on() && tune().some(q => q.s === a.s), whyNot: () => 'No note there', gen: () => ({ s: 0 }), run: (c, a) => { mel.sel = a.s | 0; } },
-  { id: 'room.melody.clear', args: {}, label: 'CLEAR', icon: 'eraser', tip: 'Take every note of the tune out. UNDO brings them back',
+  { id: 'lesson.melody.clear', args: {}, label: 'CLEAR', icon: 'eraser', tip: 'Take every note of the tune out. UNDO brings them back',
     when: () => on() && tune().length > 0, whyNot: () => 'No tune yet', gen: () => ({}), run: () => { touched(); mel.sel = -1; return notesOps([]); } },
-  { id: 'room.melody.roll', args: {}, label: 'ROLL A MOTIF', short: 'ROLL', icon: 'dice', tip: 'Two to four notes for bar 1 to start from. Roll again, or change them',
+  { id: 'lesson.melody.roll', args: {}, label: 'ROLL A MOTIF', short: 'ROLL', icon: 'dice', tip: 'Two to four notes for bar 1 to start from. Roll again, or change them',
     when: () => on(), whyNot: () => 'Open the MELODY studio', gen: () => ({}),
     run: () => { touched(); mel.rolls++; const ns = tune().filter(q => q.s >= BAR || q.s + q.l > BAR); mel.sel = -1; return notesOps(ns.filter(q => q.s >= BAR).concat(rollMotif(mel.rolls))); } },
-  { id: 'room.melody.copy', args: {}, label: 'COPY 1-4 TO 5-8', icon: 'dup', tip: 'Make the tune eight bars: bars 1 to 4 played again as 5 to 8',
+  { id: 'lesson.melody.copy', args: {}, label: 'COPY 1-4 TO 5-8', icon: 'dup', tip: 'Make the tune eight bars: bars 1 to 4 played again as 5 to 8',
     when: () => on() && tune().some(q => q.s < 4 * BAR), whyNot: () => 'Write bars 1 to 4 first', gen: () => ({}),
     run: () => { touched(); const ns = tune().filter(q => q.s < 4 * BAR), first = ns.map(q => ({ s: q.s, n: q.n, l: Math.min(q.l, 4 * BAR - q.s) })); mel.half = 0;
       return barsOps(8).concat(notesOps(first.concat(first.map(q => ({ s: q.s + 4 * BAR, n: q.n, l: q.l }))))); } },
-  { id: 'room.melody.bars', args: { n: 'int' }, label: (c, a) => a.n === 8 ? '8 BARS' : '4 BARS', noIcon: 'its number', tip: (c, a) => a.n === 8 ? 'Make the tune eight bars long' : 'Make the tune four bars long. Bars 5 to 8 are kept',
+  { id: 'lesson.melody.bars', args: { n: 'int' }, label: (c, a) => a.n === 8 ? '8 BARS' : '4 BARS', noIcon: 'its number', tip: (c, a) => a.n === 8 ? 'Make the tune eight bars long' : 'Make the tune four bars long. Bars 5 to 8 are kept',
     when: (c, a) => on() && (a.n === 4 || a.n === 8) && a.n !== bars(), whyNot: () => 'It is that long', on: (c, a) => bars() === a.n, gen: () => ({ n: 8 }),
     run: (c, a) => { touched(); mel.half = 0; return barsOps(a.n | 0); } },
-  { id: 'room.melody.half', args: { h: 'int' }, label: (c, a) => a.h ? 'BARS 5-8' : 'BARS 1-4', noIcon: 'its bars', tip: (c, a) => 'Write in bars ' + (a.h ? '5 to 8' : '1 to 4'),
+  { id: 'lesson.melody.half', args: { h: 'int' }, label: (c, a) => a.h ? 'BARS 5-8' : 'BARS 1-4', noIcon: 'its bars', tip: (c, a) => 'Write in bars ' + (a.h ? '5 to 8' : '1 to 4'),
     when: (c, a) => on() && bars() > 4 && (a.h === 0 || a.h === 1), whyNot: () => 'The tune is four bars', on: (c, a) => mel.half === a.h, gen: () => ({ h: 1 }),
     run: (c, a) => { mel.half = a.h | 0; } },
-  { id: 'room.melody.bed', args: {}, label: 'NEW BED', icon: 'chord', tip: () => 'Other chords under the same tune: ' + BEDS.map(b => b.map(d => NUM_MAJ[d]).join(' ')).join(', then '),
+  { id: 'lesson.melody.bed', args: {}, label: 'NEW BED', icon: 'chord', tip: () => 'Other chords under the same tune: ' + BEDS.map(b => b.map(d => NUM_MAJ[d]).join(' ')).join(', then '),
     when: () => on(), whyNot: () => 'Open the MELODY studio', gen: () => ({}),
     run: () => { touched(); const { bed, minor } = bedOf(); return bedOps((bed + 1) % BEDS.length, minor); } },
-  { id: 'room.melody.minor', args: {}, label: () => on() && bedOf().minor ? 'MAJOR' : 'MINOR', icon: 'chord', tip: () => on() && bedOf().minor ? 'The tune and its chords back in major' : 'The tune and its chords in the minor of the same home note',
+  { id: 'lesson.melody.minor', args: {}, label: () => on() && bedOf().minor ? 'MAJOR' : 'MINOR', icon: 'chord', tip: () => on() && bedOf().minor ? 'The tune and its chords back in major' : 'The tune and its chords in the minor of the same home note',
     when: () => on(), whyNot: () => 'Open the MELODY studio', on: () => on() && bedOf().minor, gen: () => ({}),
     run: () => { touched(); const { bed, minor } = bedOf(); return bedOps(bed, !minor).concat(notesOps(tune().map(q => ({ s: q.s, n: pitch(dpOf(q.n, minor), !minor), l: q.l })))); } },
 ]);

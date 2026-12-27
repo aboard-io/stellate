@@ -261,7 +261,7 @@ Table: Arguments of sdk.builder
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `fromRoom` | whole number | No | 0 or 1 |  | 1 starts from the studio that is open, if the builder can edit it. Without it, a layout is used. |
-| `fromPlay` | string | No | solar, subway, duet, garden, storyboard, pocket, bandstand, jam |  | The play studio to start from, by its short name. |
+| `fromPlay` | string | No | solar, subway, duet, garden, storyboard, pocket, jam |  | The play studio to start from, by its short name. |
 | `template` | string | No | HARMONY, CHIP, STAGE, TONNETZ, PENDULUM, BLANK |  | The layout to start from. Without it, `"HARMONY"`. |
 | `mode` | string | No | code, live |  | `"code"` opens the script beside the running studio, and `"live"` opens the running studio alone. Without it, the builder opens for design. |
 

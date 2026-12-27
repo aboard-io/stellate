@@ -1030,11 +1030,11 @@ Returns: a check for a step.
 
 ```spl alone
 use "room"
-say ran("room.another")
+say ran("studio.another")
 ```
 
 ```result
-{ran: "room.another"}
+{ran: "studio.another"}
 ```
 
 See also: [`another`](lib-room.md#another), [`played`](lib-room.md#played).

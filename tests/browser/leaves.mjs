@@ -60,7 +60,7 @@ async function use(id, visit, before) {
       assert.equal((await count()).guests, before.guests + 1);
       await f.evaluate(() => {
         const w = S88LessonRoom.kernel;
-        if (!w.S88App.playing()) return w.S88C.exec('room.play');
+        if (!w.S88App.playing()) return w.S88C.exec('studio.play');
       });
       await f.waitForFunction(() => S88LessonRoom.kernel.S88.status?.transport.playing);
     }

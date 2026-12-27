@@ -21,7 +21,7 @@ try {
     await p.waitForFunction(i => S88.status?.tabletop?.more?.[i] >> 4 === 15, ACTION + 20, { timeout: 20000 }); await p.waitForFunction(i => (S88.status.tabletop.more[i] & 63) > 0, 1 + note - 21, { timeout: 20000 });
     assert.equal(await more(ACTION + note - 21) & 15, 0, 'and the piano\'s own key is up'); await page.mouse.up();
     // a hand at the piano's own keys: now they are the piano's, and so is the bar
-    await p.evaluate(() => S88C.exec('tabletop.choose', { slot: 0 })); await p.locator('.tb-strip').waitFor(); await p.evaluate(() => S88C.exec('tabletop.choose', { slot: 1 })); await key.waitFor();
+    await p.evaluate(() => S88C.exec('room.choose', { slot: 0 })); await p.locator('.tb-strip').waitFor(); await p.evaluate(() => S88C.exec('room.choose', { slot: 1 })); await key.waitFor();
     await page.close(); console.log('ok  ', width);
   }));
   assert.deepEqual(errors, []);

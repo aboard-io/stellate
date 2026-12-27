@@ -258,7 +258,7 @@ C.defs('studios', [
     tip: 'Adjust an EQ band, compressor knob, fader, pan, send, drive, or master bus setting',
     when: (c, a) => mayMove(String(a.k)),
     whyNot: (c, a) => !mine() ? 'Open a production lesson first' : U.room.phase === 'show' ? 'Wait for the demonstration to finish' : !CONTROLS[String(a.k)] ? 'Unknown production control' : 'This step is about another control',
-    needs: () => mine() ? null : ['room.open', { name: 'prod-eq' }],
+    needs: () => mine() ? null : ['studio.open', { name: 'prod-eq' }],
     gen: () => { const s = step(), k = s && (s.move || [])[0]; return k ? { k, value: Math.round((CONTROLS[k].lo + CONTROLS[k].hi) / 2), track: s.track ?? 0 } : null; },
     run: (c, a) => { writeVal(a.track ?? st.track, String(a.k), +a.value); },
   },

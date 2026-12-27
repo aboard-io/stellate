@@ -8,6 +8,8 @@ The courses are `"counterpoint"`, `"harmony"`, `"bass"` and `"drums"`.
 
 A course starts a new song for its examples and tasks. The counterpoint course has 9 phases. Most of its phases have several **cantus** melodies: a cantus is a fixed tune on the cello, and you write a second line for the oboe against it. The course remembers your place, and `course.resume` goes back there.
 
+The commands that start with `lesson` work in the lesson of an open studio: they show a step, check it, and go on. Those with one more word, such as `lesson.melody.tap`, work only in the studio of that name.
+
 Table: Commands on this page
 
 | Command | What it does |
@@ -38,6 +40,38 @@ Table: Commands on this page
 | [`course.skip`](#course-skip) | Goes to the next phase without the check. |
 | [`course.stop`](#course-stop) | Leaves the course. |
 | [`course.visit`](#course-visit) | Goes to a phase and a cantus of the counterpoint course. |
+| [`lesson.back`](#lesson-back) | Goes to the step of the lesson before this one. |
+| [`lesson.backtrack`](#lesson-backtrack) | Goes back to the first bar of your line that still has a good way forward. |
+| [`lesson.block`](#lesson-block) | Adds a section to the end of the song in the form studio. |
+| [`lesson.block.take`](#lesson-block-take) | Takes a section out of the song in the form studio. |
+| [`lesson.chord`](#lesson-chord) | Puts a chord in the next empty place of the chords studio. |
+| [`lesson.chord.clear`](#lesson-chord-clear) | Takes a chord out of its place in the chords studio. |
+| [`lesson.chords.play`](#lesson-chords-play) | Plays the chords of the chords studio in a loop, or stops them. |
+| [`lesson.coach`](#lesson-coach) | Chooses how much help the counterpoint studio gives while you write. |
+| [`lesson.ear.pick`](#lesson-ear-pick) | Answers the question in the ear studio. |
+| [`lesson.ear.play`](#lesson-ear-play) | Plays the question in the ear studio, or plays it again. |
+| [`lesson.form.play`](#lesson-form-play) | Plays the sections of the form studio in your order, or stops them. |
+| [`lesson.hearFix`](#lesson-hearfix) | Plays your note in the counterpoint studio, and then a note that follows the rules. |
+| [`lesson.melody.bars`](#lesson-melody-bars) | Sets the length of the tune. |
+| [`lesson.melody.bed`](#lesson-melody-bed) | Puts the next set of chords under the tune. |
+| [`lesson.melody.clear`](#lesson-melody-clear) | Takes every note out of the tune. |
+| [`lesson.melody.copy`](#lesson-melody-copy) | Makes the tune 8 bars long and copies bars 1 to 4 into bars 5 to 8. |
+| [`lesson.melody.length`](#lesson-melody-length) | Makes the selected note longer or shorter by an eighth note. |
+| [`lesson.melody.minor`](#lesson-melody-minor) | Changes the tune and its chords from major to minor on the same home note, or back. |
+| [`lesson.melody.pick`](#lesson-melody-pick) | Selects a note of the tune, so that you can move it or change its length. |
+| [`lesson.melody.roll`](#lesson-melody-roll) | Writes two to four random notes in the first bar, as a start for the tune. |
+| [`lesson.melody.step`](#lesson-melody-step) | Moves the selected note up or down one step of the scale. |
+| [`lesson.melody.tap`](#lesson-melody-tap) | Puts a note in the tune of the melody studio. |
+| [`lesson.mix.set`](#lesson-mix-set) | Sets the control that this step of the mix studio is about, such as the level of the bass. |
+| [`lesson.next`](#lesson-next) | Goes to the next step of the lesson, whether or not this one is done. |
+| [`lesson.nextLesson`](#lesson-nextlesson) | The next lesson of this part of Learn. |
+| [`lesson.prevLesson`](#lesson-prevlesson) | The lesson before this one. |
+| [`lesson.reset`](#lesson-reset) | The whole lesson again from its first step, with everything as it began. |
+| [`lesson.show`](#lesson-show) | Makes the studio do the step of the lesson once, while you watch and listen. |
+| [`lesson.stay`](#lesson-stay) | Stay on this step, and hear it as long as you like. NEXT goes on. |
+| [`lesson.step`](#lesson-step) | Goes to one step of the lesson. |
+| [`lesson.try`](#lesson-try) | Ends the demonstration, so that you can try the step yourself. |
+| [`lesson.view`](#lesson-view) | Shows the lesson of the studio or hides it. |
 | [`voices.enter`](#voices-enter) | Says where a voice comes in. |
 | [`voices.hear`](#voices-hear) | Lets a voice be heard or leaves it out. |
 | [`voices.keep`](#voices-keep) | Puts the voices that you made in the song that you came from. |
@@ -490,10 +524,10 @@ Table: Arguments of course.place
 | `step` | whole number | Yes |  |  | The step, counted from 0. It must be one that the exercise uses, such as the start of a bar. |
 | `pitch` | whole number | Yes |  |  | The key number, from 0 to 127, where 60 is middle C. |
 
-Needs: the counterpoint studio, from `room.open name="fux"`.
+Needs: the counterpoint studio, from `studio.open name="fux"`.
 
 ```spl alone
-room.open name="fux"
+studio.open name="fux"
 course.place step=0 pitch=69
 ```
 
@@ -501,7 +535,7 @@ course.place step=0 pitch=69
 song.tracks[2].patterns[0].notes length: was 0, now 1
 ```
 
-See also: [`room.open`](cmd-room.md#room-open), [`course.check`](cmd-lesson.md#course-check), [Counterpoint](../counterpoint.md).
+See also: [`studio.open`](cmd-studio.md#studio-open), [`course.check`](cmd-lesson.md#course-check), [Counterpoint](../counterpoint.md).
 
 ## course.read
 
@@ -655,6 +689,669 @@ and 13 more changes
 ```
 
 See also: [`course.map`](cmd-lesson.md#course-map), [`course.skip`](cmd-lesson.md#course-skip).
+
+## lesson.back
+
+```text
+lesson.back
+```
+
+Goes to the step of the lesson before this one.
+
+Needs: a lesson that is past its first step.
+
+```spl alone
+studio.open name="acid-line"
+lesson.next
+lesson.back
+```
+
+The song does not change.
+
+See also: [`lesson.next`](cmd-lesson.md#lesson-next), [`lesson.step`](cmd-lesson.md#lesson-step).
+
+## lesson.backtrack
+
+```text
+lesson.backtrack
+```
+
+Goes back to the first bar of your line that still has a good way forward. It helps when no next note follows the rules.
+
+Needs: the counterpoint studio, and a line that has reached a dead end.
+
+This command has no example here. The example needs a line with a dead end, and a new exercise does not have one.
+
+See also: [`lesson.coach`](cmd-lesson.md#lesson-coach), [`lesson.hearFix`](cmd-lesson.md#lesson-hearfix), [Counterpoint](../counterpoint.md).
+
+## lesson.block
+
+```text
+lesson.block name=TEXT
+```
+
+Adds a section to the end of the song in the form studio.
+
+Table: Arguments of lesson.block
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The kind of section, such as `"VERSE"` or `"CHORUS"`. It must be one that the screen shows. |
+
+Needs: the form studio, from `studio.open name="form"`.
+
+```spl alone
+studio.open name="form"
+lesson.block name="VERSE"
+lesson.block name="CHORUS"
+```
+
+```result
+song.sections length: was 2, now 10
+```
+
+See also: [`lesson.block.take`](cmd-lesson.md#lesson-block-take), [`lesson.form.play`](cmd-lesson.md#lesson-form-play).
+
+## lesson.block.take
+
+```text
+lesson.block.take block=WHOLE
+```
+
+Takes a section out of the song in the form studio.
+
+Table: Arguments of lesson.block.take
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `block` | whole number | Yes |  |  | The section, counted from 0. |
+
+Needs: the form studio, with a section in the place.
+
+```spl alone
+studio.open name="form"
+lesson.block name="VERSE"
+lesson.block.take block=0
+```
+
+The song does not change.
+
+See also: [`lesson.block`](cmd-lesson.md#lesson-block).
+
+## lesson.chord
+
+```text
+lesson.chord degree=WHOLE
+```
+
+Puts a chord in the next empty place of the chords studio. The studio has 4 places.
+
+Table: Arguments of lesson.chord
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `degree` | whole number | Yes |  |  | The step of the scale, counted from 0, so 0 is the home chord, 3 is the fourth and 4 is the fifth. |
+
+Needs: the chords studio, from `studio.open name="chords"`.
+
+This command has no example here. The studio plays the chords as you put them in, which takes real time, and a script does not wait for it.
+
+See also: [`lesson.chord.clear`](cmd-lesson.md#lesson-chord-clear), [`lesson.chords.play`](cmd-lesson.md#lesson-chords-play), [`chords`](lib-classics.md#chords).
+
+## lesson.chord.clear
+
+```text
+lesson.chord.clear chord=WHOLE
+```
+
+Takes a chord out of its place in the chords studio.
+
+Table: Arguments of lesson.chord.clear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `chord` | whole number | Yes |  |  | The place, counted from 0 to 3. |
+
+Needs: a chord in the place.
+
+This command has no example here. The studio plays the chord when you put it in, and a script does not wait for that to finish.
+
+See also: [`lesson.chord`](cmd-lesson.md#lesson-chord).
+
+## lesson.chords.play
+
+```text
+lesson.chords.play
+```
+
+Plays the chords of the chords studio in a loop, or stops them.
+
+Needs: the chords studio, from `studio.open name="chords"`. Changes: what you hear, not the song.
+
+This command has no example here. The studio plays the chords in real time, and a script does not wait for it.
+
+See also: [`lesson.chord`](cmd-lesson.md#lesson-chord), [`studio.play`](cmd-studio.md#studio-play).
+
+## lesson.coach
+
+```text
+lesson.coach [mode=TEXT]
+```
+
+Chooses how much help the counterpoint studio gives while you write.
+
+Table: Arguments of lesson.coach
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `mode` | string | No |  |  | The help: `"guide"` shows good notes to choose, `"hint"` shows them only when there is a problem, and `"off"` shows none. Without it, the command goes to the next one. |
+
+Needs: a studio that is open. Changes: the screen, not the song.
+
+```spl alone
+studio.open name="fux"
+lesson.coach mode="hint"
+```
+
+The song does not change.
+
+See also: [`lesson.hearFix`](cmd-lesson.md#lesson-hearfix), [`lesson.backtrack`](cmd-lesson.md#lesson-backtrack), [Counterpoint](../counterpoint.md).
+
+## lesson.ear.pick
+
+```text
+lesson.ear.pick choice=WHOLE
+```
+
+Answers the question in the ear studio.
+
+Table: Arguments of lesson.ear.pick
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `choice` | whole number | Yes |  |  | The answer, counted from 0 in the order that the screen shows them. |
+
+Needs: a question that has finished playing. Changes: the lesson, not the song.
+
+This command has no example here. The question must play first, and that takes real time.
+
+See also: [`lesson.ear.play`](cmd-lesson.md#lesson-ear-play).
+
+## lesson.ear.play
+
+```text
+lesson.ear.play
+```
+
+Plays the question in the ear studio, or plays it again.
+
+Needs: the ear studio, from `studio.open name="ear"`. Changes: what you hear, not the song.
+
+This command has no example here. The question takes real time to play, so a script cannot run it at once.
+
+See also: [`lesson.ear.pick`](cmd-lesson.md#lesson-ear-pick).
+
+## lesson.form.play
+
+```text
+lesson.form.play
+```
+
+Plays the sections of the form studio in your order, or stops them.
+
+Needs: the form studio, with at least one section. Changes: what you hear, not the song.
+
+```spl alone
+studio.open name="form"
+lesson.block name="VERSE"
+lesson.form.play
+```
+
+The song does not change.
+
+See also: [`lesson.block`](cmd-lesson.md#lesson-block), [`studio.play`](cmd-studio.md#studio-play).
+
+## lesson.hearFix
+
+```text
+lesson.hearFix
+```
+
+Plays your note in the counterpoint studio, and then a note that follows the rules. Your line stays as it is.
+
+Needs: the counterpoint studio, from `studio.open name="fux"`. Changes: what you hear, not the song.
+
+```spl alone
+studio.open name="fux"
+lesson.hearFix
+```
+
+The song does not change.
+
+See also: [`lesson.coach`](cmd-lesson.md#lesson-coach), [`lesson.backtrack`](cmd-lesson.md#lesson-backtrack), [`course.mend`](cmd-lesson.md#course-mend).
+
+## lesson.melody.bars
+
+```text
+lesson.melody.bars bars=WHOLE
+```
+
+Sets the length of the tune. If you make it shorter, bars 5 to 8 are kept for later.
+
+Table: Arguments of lesson.melody.bars
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `bars` | whole number | Yes | 4 or 8 |  | The length in bars: 4 or 8. |
+
+Needs: the melody studio, from `studio.open name="melody"`.
+
+```spl alone
+studio.open name="melody"
+lesson.melody.bars bars=8
+```
+
+```result
+song.tracks[3].patterns[0].len: was 64, now 128
+song.sections[0].bars: was 4, now 8
+```
+
+See also: [`lesson.melody.copy`](cmd-lesson.md#lesson-melody-copy).
+
+## lesson.melody.bed
+
+```text
+lesson.melody.bed
+```
+
+Puts the next set of chords under the tune. The notes of the tune stay.
+
+Needs: the melody studio, from `studio.open name="melody"`.
+
+```spl alone
+studio.open name="melody"
+lesson.melody.bed
+```
+
+```result
+song.tracks[1].patterns[0].notes[2].n: was 41, now 45
+song.tracks[1].patterns[0].notes[3].n: was 41, now 45
+song.tracks[1].patterns[0].notes[4].n: was 43, now 38
+song.tracks[1].patterns[0].notes[5].n: was 43, now 38
+and 13 more changes
+```
+
+See also: [`lesson.melody.minor`](cmd-lesson.md#lesson-melody-minor), [`chords`](lib-classics.md#chords).
+
+## lesson.melody.clear
+
+```text
+lesson.melody.clear
+```
+
+Takes every note out of the tune. The chords stay.
+
+Needs: a tune with at least one note.
+
+```spl alone
+studio.open name="melody"
+lesson.melody.roll
+lesson.melody.clear
+```
+
+```result
+song.tracks[3].patterns[0].notes length: was 4, now 0
+```
+
+See also: [`lesson.melody.tap`](cmd-lesson.md#lesson-melody-tap), [`lesson.melody.roll`](cmd-lesson.md#lesson-melody-roll).
+
+## lesson.melody.copy
+
+```text
+lesson.melody.copy
+```
+
+Makes the tune 8 bars long and copies bars 1 to 4 into bars 5 to 8.
+
+Needs: a note in the first 4 bars.
+
+```spl alone
+studio.open name="melody"
+lesson.melody.roll
+lesson.melody.copy
+```
+
+```result
+song.tracks[3].patterns[0].len: was 64, now 128
+song.tracks[3].patterns[0].notes length: was 4, now 8
+song.sections[0].bars: was 4, now 8
+```
+
+See also: [`lesson.melody.bars`](cmd-lesson.md#lesson-melody-bars).
+
+## lesson.melody.length
+
+```text
+lesson.melody.length by=WHOLE
+```
+
+Makes the selected note longer or shorter by an eighth note.
+
+Table: Arguments of lesson.melody.length
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | whole number | Yes |  |  | The direction: 1 is longer and -1 is shorter. |
+
+Needs: a note, put in or selected.
+
+```spl alone
+studio.open name="melody"
+lesson.melody.roll
+lesson.melody.clear
+lesson.melody.tap step=0 pitch=64 length=4
+lesson.melody.length by=1
+```
+
+```result
+song.tracks[3].patterns[0].notes[0].l: was 4, now 6
+```
+
+See also: [`lesson.melody.step`](cmd-lesson.md#lesson-melody-step), [`lesson.melody.pick`](cmd-lesson.md#lesson-melody-pick).
+
+## lesson.melody.minor
+
+```text
+lesson.melody.minor
+```
+
+Changes the tune and its chords from major to minor on the same home note, or back.
+
+Needs: the melody studio, from `studio.open name="melody"`.
+
+```spl alone
+studio.open name="melody"
+lesson.melody.minor
+```
+
+```result
+song.tracks[2].patterns[0].name: was "BED 0 MAJOR", now "BED 0 MINOR"
+song.tracks[2].patterns[0].notes[0].n: was 52, now 51
+song.tracks[2].patterns[0].notes[3].n: was 52, now 51
+song.tracks[2].patterns[0].notes[7].n: was 57, now 56
+and 13 more changes
+```
+
+See also: [`lesson.melody.bed`](cmd-lesson.md#lesson-melody-bed), [`prog.parallel`](cmd-chord.md#prog-parallel).
+
+## lesson.melody.pick
+
+```text
+lesson.melody.pick step=WHOLE
+```
+
+Selects a note of the tune, so that you can move it or change its length.
+
+Table: Arguments of lesson.melody.pick
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | Yes |  |  | The step where the note starts, counted from 0. |
+
+Needs: a note that starts at the step. Changes: the screen, not the song.
+
+```spl alone
+studio.open name="melody"
+lesson.melody.roll
+lesson.melody.clear
+lesson.melody.tap step=0 pitch=64
+lesson.melody.pick step=0
+```
+
+The song does not change.
+
+See also: [`lesson.melody.step`](cmd-lesson.md#lesson-melody-step), [`lesson.melody.length`](cmd-lesson.md#lesson-melody-length).
+
+## lesson.melody.roll
+
+```text
+lesson.melody.roll
+```
+
+Writes two to four random notes in the first bar, as a start for the tune. Each call writes different notes.
+
+Needs: the melody studio, from `studio.open name="melody"`.
+
+```spl alone
+studio.open name="melody"
+lesson.melody.roll
+```
+
+```result
+song.tracks[3].patterns[0].notes length: was 0, now 4
+```
+
+See also: [`lesson.melody.tap`](cmd-lesson.md#lesson-melody-tap), [`lesson.melody.copy`](cmd-lesson.md#lesson-melody-copy), [`studio.roll`](cmd-studio.md#studio-roll).
+
+## lesson.melody.step
+
+```text
+lesson.melody.step by=WHOLE
+```
+
+Moves the selected note up or down one step of the scale.
+
+Table: Arguments of lesson.melody.step
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | whole number | Yes |  |  | The direction: 1 is up and -1 is down. |
+
+Needs: a note, put in or selected.
+
+```spl alone
+studio.open name="melody"
+lesson.melody.roll
+lesson.melody.clear
+lesson.melody.tap step=0 pitch=64
+lesson.melody.step by=1
+```
+
+```result
+song.tracks[3].patterns[0].notes[0].n: was 64, now 65
+```
+
+See also: [`lesson.melody.length`](cmd-lesson.md#lesson-melody-length), [`lesson.melody.pick`](cmd-lesson.md#lesson-melody-pick).
+
+## lesson.melody.tap
+
+```text
+lesson.melody.tap step=WHOLE pitch=WHOLE [length=WHOLE]
+```
+
+Puts a note in the tune of the melody studio. The same place a second time takes the note out.
+
+Table: Arguments of lesson.melody.tap
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | Yes |  |  | The step where the note starts, counted from 0. There are 16 in a bar. |
+| `pitch` | whole number | Yes |  |  | The key number, where 60 is middle C. |
+| `length` | whole number | No |  |  | The length in steps. Without it, the note is an eighth note, which is 2 steps. |
+
+Needs: the melody studio, from `studio.open name="melody"`.
+
+```spl alone
+studio.open name="melody"
+lesson.melody.roll
+lesson.melody.clear
+lesson.melody.tap step=0 pitch=64
+lesson.melody.tap step=4 pitch=67 length=4
+```
+
+```result
+song.tracks[3].patterns[0].notes length: was 1, now 2
+```
+
+See also: [`lesson.melody.pick`](cmd-lesson.md#lesson-melody-pick), [`lesson.melody.roll`](cmd-lesson.md#lesson-melody-roll), [`lesson.melody.clear`](cmd-lesson.md#lesson-melody-clear).
+
+## lesson.mix.set
+
+```text
+lesson.mix.set value=NUMBER
+```
+
+Sets the control that this step of the mix studio is about, such as the level of the bass.
+
+Table: Arguments of lesson.mix.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes |  |  | The value of the control. A fader goes from 0 to 100. |
+
+Needs: the mix studio, in a step with a control.
+
+```spl alone
+studio.open name="mix"
+lesson.mix.set value=50
+```
+
+```result
+song.tracks[0].level: was 0, now 50
+```
+
+See also: [`lesson.show`](cmd-lesson.md#lesson-show), [Mixing](../mixing.md).
+
+## lesson.next
+
+```text
+lesson.next
+```
+
+Goes to the next step of the lesson, whether or not this one is done. After the last step, the lesson ends.
+
+Needs: a studio that is open.
+
+```spl alone
+studio.open name="acid-line"
+lesson.next
+```
+
+The song does not change.
+
+See also: [`lesson.back`](cmd-lesson.md#lesson-back), [`lesson.step`](cmd-lesson.md#lesson-step), [`lesson.show`](cmd-lesson.md#lesson-show).
+
+## lesson.nextLesson
+
+```text
+lesson.nextLesson
+```
+
+The next lesson of this part of Learn.
+
+See also: [`lesson.mix.set`](cmd-lesson.md#lesson-mix-set), [`lesson.next`](cmd-lesson.md#lesson-next), [`lesson.prevLesson`](cmd-lesson.md#lesson-prevlesson), [`lesson.reset`](cmd-lesson.md#lesson-reset).
+
+## lesson.prevLesson
+
+```text
+lesson.prevLesson
+```
+
+The lesson before this one.
+
+See also: [`lesson.next`](cmd-lesson.md#lesson-next), [`lesson.nextLesson`](cmd-lesson.md#lesson-nextlesson), [`lesson.reset`](cmd-lesson.md#lesson-reset), [`lesson.show`](cmd-lesson.md#lesson-show).
+
+## lesson.reset
+
+```text
+lesson.reset
+```
+
+The whole lesson again from its first step, with everything as it began.
+
+See also: [`lesson.nextLesson`](cmd-lesson.md#lesson-nextlesson), [`lesson.prevLesson`](cmd-lesson.md#lesson-prevlesson), [`lesson.show`](cmd-lesson.md#lesson-show), [`lesson.stay`](cmd-lesson.md#lesson-stay).
+
+## lesson.show
+
+```text
+lesson.show
+```
+
+Makes the studio do the step of the lesson once, while you watch and listen.
+
+Needs: a step that has something to show. Changes: the song of the studio.
+
+This command has no example here. The demonstration takes several seconds to play, so a script cannot run it at once.
+
+See also: [`lesson.try`](cmd-lesson.md#lesson-try), [`lesson.view`](cmd-lesson.md#lesson-view).
+
+## lesson.stay
+
+```text
+lesson.stay
+```
+
+Stay on this step, and hear it as long as you like. NEXT goes on.
+
+See also: [`lesson.reset`](cmd-lesson.md#lesson-reset), [`lesson.show`](cmd-lesson.md#lesson-show), [`lesson.step`](cmd-lesson.md#lesson-step), [`lesson.try`](cmd-lesson.md#lesson-try).
+
+## lesson.step
+
+```text
+lesson.step step=WHOLE
+```
+
+Goes to one step of the lesson.
+
+Table: Arguments of lesson.step
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | Yes |  |  | The step of the lesson, counted from 0. |
+
+Needs: a lesson that has the step.
+
+```spl alone
+studio.open name="acid-line"
+lesson.step step=2
+```
+
+The song does not change.
+
+See also: [`lesson.next`](cmd-lesson.md#lesson-next), [`lesson.back`](cmd-lesson.md#lesson-back).
+
+## lesson.try
+
+```text
+lesson.try
+```
+
+Ends the demonstration, so that you can try the step yourself.
+
+Needs: a step that the studio is showing you. Changes: the lesson, not the song.
+
+This command has no example here. A studio that opens from a script starts with your turn, so there is nothing to end.
+
+See also: [`lesson.show`](cmd-lesson.md#lesson-show), [`lesson.next`](cmd-lesson.md#lesson-next).
+
+## lesson.view
+
+```text
+lesson.view
+```
+
+Shows the lesson of the studio or hides it. The studio stays as it is.
+
+Needs: a studio that is open. Changes: the screen, not the song.
+
+```spl alone
+studio.open name="acid-line"
+lesson.view
+```
+
+The song does not change.
+
+See also: [`lesson.show`](cmd-lesson.md#lesson-show), [`lesson.step`](cmd-lesson.md#lesson-step).
 
 ## voices.enter
 

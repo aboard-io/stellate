@@ -573,10 +573,10 @@ Three machines to take apart:
 In a script:
 
 ```spl
-tabletop.use preset="drums"
-tabletop.pattern name="FUNK"
-tabletop.pin slot=1 step=10 high=60
-tabletop.add kind="tongues" x=50 y=20
+room.use preset="drums"
+room.pattern name="FUNK"
+room.pin slot=1 step=10 high=60
+room.add kind="tongues" x=50 y=20
 ```
 
 ## Weather
@@ -913,4 +913,4 @@ The libraries have all of the functions: [room](ref/lib-room.md) for rooms, [sdk
 - [Racks](racks.md) for the modules of a rack
 - [Counterpoint](counterpoint.md) for the course on two voices
 - [Playing live](live.md) for the decks and the loops
-- [Commands for rooms](ref/cmd-room.md) for the whole list
+- [Commands for studios](ref/cmd-studio.md) for the whole list

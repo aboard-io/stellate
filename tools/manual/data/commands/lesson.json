@@ -1,6 +1,6 @@
 {
  "about": "The program teaches with courses. A course teaches a subject in phases, each with an example, a task and a check.",
- "intro": "The courses are `\"counterpoint\"`, `\"harmony\"`, `\"bass\"` and `\"drums\"`.\n\nA course starts a new song for its examples and tasks. The counterpoint course has 9 phases. Most of its phases have several **cantus** melodies: a cantus is a fixed tune on the cello, and you write a second line for the oboe against it. The course remembers your place, and `course.resume` goes back there.",
+ "intro": "The courses are `\"counterpoint\"`, `\"harmony\"`, `\"bass\"` and `\"drums\"`.\n\nA course starts a new song for its examples and tasks. The counterpoint course has 9 phases. Most of its phases have several **cantus** melodies: a cantus is a fixed tune on the cello, and you write a second line for the oboe against it. The course remembers your place, and `course.resume` goes back there.\n\nThe commands that start with `lesson` work in the lesson of an open studio: they show a step, check it, and go on. Those with one more word, such as `lesson.melody.tap`, work only in the studio of that name.",
  "guide": [
   "counterpoint",
   "play-acid",
@@ -210,10 +210,10 @@
     "s": "The step, counted from 0. It must be one that the exercise uses, such as the start of a bar.",
     "n": "The key number, from 0 to 127, where 60 is middle C."
    },
-   "needs": "the counterpoint studio, from `room.open name=\"fux\"`",
-   "example": "room.open name=\"fux\"\ncourse.place step=0 pitch=69",
+   "needs": "the counterpoint studio, from `studio.open name=\"fux\"`",
+   "example": "studio.open name=\"fux\"\ncourse.place step=0 pitch=69",
    "see": [
-    "room.open",
+    "studio.open",
     "course.check",
     "counterpoint"
    ]
@@ -388,6 +388,321 @@
    "why": "It works only inside a lesson about voices, which needs the screen.",
    "see": [
     "theory"
+   ]
+  },
+  "lesson.view": {
+   "about": "Shows the lesson of the studio or hides it. The studio stays as it is.",
+   "needs": "a studio that is open",
+   "changes": "the screen, not the song",
+   "example": "studio.open name=\"acid-line\"\nlesson.view",
+   "see": [
+    "lesson.show",
+    "lesson.step"
+   ]
+  },
+  "lesson.show": {
+   "about": "Makes the studio do the step of the lesson once, while you watch and listen.",
+   "needs": "a step that has something to show",
+   "changes": "the song of the studio",
+   "why": "The demonstration takes several seconds to play, so a script cannot run it at once.",
+   "example": "studio.open name=\"mix\"\nlesson.show",
+   "see": [
+    "lesson.try",
+    "lesson.view"
+   ]
+  },
+  "lesson.try": {
+   "about": "Ends the demonstration, so that you can try the step yourself.",
+   "needs": "a step that the studio is showing you",
+   "changes": "the lesson, not the song",
+   "why": "A studio that opens from a script starts with your turn, so there is nothing to end.",
+   "example": "lesson.try",
+   "see": [
+    "lesson.show",
+    "lesson.next"
+   ]
+  },
+  "lesson.next": {
+   "about": "Goes to the next step of the lesson, whether or not this one is done. After the last step, the lesson ends.",
+   "needs": "a studio that is open",
+   "example": "studio.open name=\"acid-line\"\nlesson.next",
+   "see": [
+    "lesson.back",
+    "lesson.step",
+    "lesson.show"
+   ]
+  },
+  "lesson.back": {
+   "about": "Goes to the step of the lesson before this one.",
+   "needs": "a lesson that is past its first step",
+   "example": "studio.open name=\"acid-line\"\nlesson.next\nlesson.back",
+   "see": [
+    "lesson.next",
+    "lesson.step"
+   ]
+  },
+  "lesson.step": {
+   "about": "Goes to one step of the lesson.",
+   "args": {
+    "k": "The step of the lesson, counted from 0."
+   },
+   "needs": "a lesson that has the step",
+   "example": "studio.open name=\"acid-line\"\nlesson.step step=2",
+   "see": [
+    "lesson.next",
+    "lesson.back"
+   ]
+  },
+  "lesson.coach": {
+   "about": "Chooses how much help the counterpoint studio gives while you write.",
+   "args": {
+    "mode": "The help: `\"guide\"` shows good notes to choose, `\"hint\"` shows them only when there is a problem, and `\"off\"` shows none. Without it, the command goes to the next one."
+   },
+   "needs": "a studio that is open",
+   "changes": "the screen, not the song",
+   "example": "studio.open name=\"fux\"\nlesson.coach mode=\"hint\"",
+   "see": [
+    "lesson.hearFix",
+    "lesson.backtrack",
+    "counterpoint"
+   ]
+  },
+  "lesson.hearFix": {
+   "about": "Plays your note in the counterpoint studio, and then a note that follows the rules. Your line stays as it is.",
+   "needs": "the counterpoint studio, from `studio.open name=\"fux\"`",
+   "changes": "what you hear, not the song",
+   "example": "studio.open name=\"fux\"\nlesson.hearFix",
+   "see": [
+    "lesson.coach",
+    "lesson.backtrack",
+    "course.mend"
+   ]
+  },
+  "lesson.backtrack": {
+   "about": "Goes back to the first bar of your line that still has a good way forward. It helps when no next note follows the rules.",
+   "needs": "the counterpoint studio, and a line that has reached a dead end",
+   "why": "The example needs a line with a dead end, and a new exercise does not have one.",
+   "example": "lesson.backtrack",
+   "see": [
+    "lesson.coach",
+    "lesson.hearFix",
+    "counterpoint"
+   ]
+  },
+  "lesson.ear.play": {
+   "about": "Plays the question in the ear studio, or plays it again.",
+   "needs": "the ear studio, from `studio.open name=\"ear\"`",
+   "changes": "what you hear, not the song",
+   "why": "The question takes real time to play, so a script cannot run it at once.",
+   "example": "lesson.ear.play",
+   "see": [
+    "lesson.ear.pick"
+   ]
+  },
+  "lesson.ear.pick": {
+   "about": "Answers the question in the ear studio.",
+   "args": {
+    "i": "The answer, counted from 0 in the order that the screen shows them."
+   },
+   "needs": "a question that has finished playing",
+   "changes": "the lesson, not the song",
+   "why": "The question must play first, and that takes real time.",
+   "example": "lesson.ear.pick choice=0",
+   "see": [
+    "lesson.ear.play"
+   ]
+  },
+  "lesson.mix.set": {
+   "about": "Sets the control that this step of the mix studio is about, such as the level of the bass.",
+   "args": {
+    "value": "The value of the control. A fader goes from 0 to 100."
+   },
+   "needs": "the mix studio, in a step with a control",
+   "example": "studio.open name=\"mix\"\nlesson.mix.set value=50",
+   "see": [
+    "lesson.show",
+    "mixing"
+   ]
+  },
+  "lesson.chord": {
+   "about": "Puts a chord in the next empty place of the chords studio. The studio has 4 places.",
+   "args": {
+    "d": "The step of the scale, counted from 0, so 0 is the home chord, 3 is the fourth and 4 is the fifth."
+   },
+   "needs": "the chords studio, from `studio.open name=\"chords\"`",
+   "why": "The studio plays the chords as you put them in, which takes real time, and a script does not wait for it.",
+   "example": "studio.open name=\"chords\"\nlesson.chord degree=0",
+   "see": [
+    "lesson.chord.clear",
+    "lesson.chords.play",
+    "chords"
+   ]
+  },
+  "lesson.chord.clear": {
+   "about": "Takes a chord out of its place in the chords studio.",
+   "args": {
+    "i": "The place, counted from 0 to 3."
+   },
+   "needs": "a chord in the place",
+   "why": "The studio plays the chord when you put it in, and a script does not wait for that to finish.",
+   "example": "lesson.chord.clear chord=0",
+   "see": [
+    "lesson.chord"
+   ]
+  },
+  "lesson.chords.play": {
+   "about": "Plays the chords of the chords studio in a loop, or stops them.",
+   "needs": "the chords studio, from `studio.open name=\"chords\"`",
+   "changes": "what you hear, not the song",
+   "why": "The studio plays the chords in real time, and a script does not wait for it.",
+   "example": "studio.open name=\"chords\"\nlesson.chords.play",
+   "see": [
+    "lesson.chord",
+    "studio.play"
+   ]
+  },
+  "lesson.block": {
+   "about": "Adds a section to the end of the song in the form studio.",
+   "args": {
+    "name": "The kind of section, such as `\"VERSE\"` or `\"CHORUS\"`. It must be one that the screen shows."
+   },
+   "needs": "the form studio, from `studio.open name=\"form\"`",
+   "example": "studio.open name=\"form\"\nlesson.block name=\"VERSE\"\nlesson.block name=\"CHORUS\"",
+   "see": [
+    "lesson.block.take",
+    "lesson.form.play"
+   ]
+  },
+  "lesson.block.take": {
+   "about": "Takes a section out of the song in the form studio.",
+   "args": {
+    "i": "The section, counted from 0."
+   },
+   "needs": "the form studio, with a section in the place",
+   "example": "studio.open name=\"form\"\nlesson.block name=\"VERSE\"\nlesson.block.take block=0",
+   "see": [
+    "lesson.block"
+   ]
+  },
+  "lesson.form.play": {
+   "about": "Plays the sections of the form studio in your order, or stops them.",
+   "needs": "the form studio, with at least one section",
+   "changes": "what you hear, not the song",
+   "example": "studio.open name=\"form\"\nlesson.block name=\"VERSE\"\nlesson.form.play",
+   "see": [
+    "lesson.block",
+    "studio.play"
+   ]
+  },
+  "lesson.melody.tap": {
+   "about": "Puts a note in the tune of the melody studio. The same place a second time takes the note out.",
+   "args": {
+    "s": "The step where the note starts, counted from 0. There are 16 in a bar.",
+    "n": "The key number, where 60 is middle C.",
+    "l": "The length in steps. Without it, the note is an eighth note, which is 2 steps."
+   },
+   "needs": "the melody studio, from `studio.open name=\"melody\"`",
+   "example": "studio.open name=\"melody\"\nlesson.melody.roll\nlesson.melody.clear\nlesson.melody.tap step=0 pitch=64\nlesson.melody.tap step=4 pitch=67 length=4",
+   "see": [
+    "lesson.melody.pick",
+    "lesson.melody.roll",
+    "lesson.melody.clear"
+   ]
+  },
+  "lesson.melody.pick": {
+   "about": "Selects a note of the tune, so that you can move it or change its length.",
+   "args": {
+    "s": "The step where the note starts, counted from 0."
+   },
+   "needs": "a note that starts at the step",
+   "changes": "the screen, not the song",
+   "example": "studio.open name=\"melody\"\nlesson.melody.roll\nlesson.melody.clear\nlesson.melody.tap step=0 pitch=64\nlesson.melody.pick step=0",
+   "see": [
+    "lesson.melody.step",
+    "lesson.melody.length"
+   ]
+  },
+  "lesson.melody.length": {
+   "about": "Makes the selected note longer or shorter by an eighth note.",
+   "args": {
+    "d": "The direction: 1 is longer and -1 is shorter."
+   },
+   "needs": "a note, put in or selected",
+   "example": "studio.open name=\"melody\"\nlesson.melody.roll\nlesson.melody.clear\nlesson.melody.tap step=0 pitch=64 length=4\nlesson.melody.length by=1",
+   "see": [
+    "lesson.melody.step",
+    "lesson.melody.pick"
+   ]
+  },
+  "lesson.melody.step": {
+   "about": "Moves the selected note up or down one step of the scale.",
+   "args": {
+    "d": "The direction: 1 is up and -1 is down."
+   },
+   "needs": "a note, put in or selected",
+   "example": "studio.open name=\"melody\"\nlesson.melody.roll\nlesson.melody.clear\nlesson.melody.tap step=0 pitch=64\nlesson.melody.step by=1",
+   "see": [
+    "lesson.melody.length",
+    "lesson.melody.pick"
+   ]
+  },
+  "lesson.melody.roll": {
+   "about": "Writes two to four random notes in the first bar, as a start for the tune. Each call writes different notes.",
+   "needs": "the melody studio, from `studio.open name=\"melody\"`",
+   "example": "studio.open name=\"melody\"\nlesson.melody.roll",
+   "see": [
+    "lesson.melody.tap",
+    "lesson.melody.copy",
+    "studio.roll"
+   ]
+  },
+  "lesson.melody.clear": {
+   "about": "Takes every note out of the tune. The chords stay.",
+   "needs": "a tune with at least one note",
+   "example": "studio.open name=\"melody\"\nlesson.melody.roll\nlesson.melody.clear",
+   "see": [
+    "lesson.melody.tap",
+    "lesson.melody.roll"
+   ]
+  },
+  "lesson.melody.copy": {
+   "about": "Makes the tune 8 bars long and copies bars 1 to 4 into bars 5 to 8.",
+   "needs": "a note in the first 4 bars",
+   "example": "studio.open name=\"melody\"\nlesson.melody.roll\nlesson.melody.copy",
+   "see": [
+    "lesson.melody.bars"
+   ]
+  },
+  "lesson.melody.bars": {
+   "about": "Sets the length of the tune. If you make it shorter, bars 5 to 8 are kept for later.",
+   "args": {
+    "n": "The length in bars: 4 or 8."
+   },
+   "ranges": {
+    "n": "4 or 8"
+   },
+   "needs": "the melody studio, from `studio.open name=\"melody\"`",
+   "example": "studio.open name=\"melody\"\nlesson.melody.bars bars=8",
+   "see": [
+    "lesson.melody.copy"
+   ]
+  },
+  "lesson.melody.bed": {
+   "about": "Puts the next set of chords under the tune. The notes of the tune stay.",
+   "needs": "the melody studio, from `studio.open name=\"melody\"`",
+   "example": "studio.open name=\"melody\"\nlesson.melody.bed",
+   "see": [
+    "lesson.melody.minor",
+    "chords"
+   ]
+  },
+  "lesson.melody.minor": {
+   "about": "Changes the tune and its chords from major to minor on the same home note, or back.",
+   "needs": "the melody studio, from `studio.open name=\"melody\"`",
+   "example": "studio.open name=\"melody\"\nlesson.melody.minor",
+   "see": [
+    "lesson.melody.bed",
+    "prog.parallel"
    ]
   }
  }

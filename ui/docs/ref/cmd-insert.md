@@ -212,7 +212,7 @@ song.micro[0].code length: was 51, now 53
 and 5 more changes
 ```
 
-See also: [`studio.put`](cmd-room.md#studio-put), [`insert.param`](cmd-insert.md#insert-param).
+See also: [`studio.put`](cmd-studio.md#studio-put), [`insert.param`](cmd-insert.md#insert-param).
 
 ## insert.fir
 
@@ -593,7 +593,7 @@ insert.prog track=2 slot=0 value=-1
 song.tracks[2].inserts[0].prog: was 0, now -1
 ```
 
-See also: [`studio.put`](cmd-room.md#studio-put), [`insert.add`](cmd-insert.md#insert-add).
+See also: [`studio.put`](cmd-studio.md#studio-put), [`insert.add`](cmd-insert.md#insert-add).
 
 ## insert.program
 

@@ -54,7 +54,7 @@ try {
     if (hit) { const before = JSON.stringify(await it()), c = await grip(['part']); await p.evaluate(() => { const was = S88.call; window.hits = []; S88.call = (n, ...a) => { if (n === 'tabletopHand') window.hits.push(a); return was.call(S88, n, ...a); }; }); await p.mouse.move(c[0], c[1]); await p.mouse.down(); await rest(400); await p.mouse.up(); await rest(200); const hits = await p.evaluate(() => window.hits); assert.equal(hits.length, 1, 'hit once'); assert.equal(hits[0][3], 'HIT'); assert(hits[0][6] > 0.5, 'hard: ' + hits[0]); assert.equal(JSON.stringify(await it()), before); }
     // ---- done to it, carried, taken away
     if (done) {
-      await p.evaluate(([s, [what, key, along]]) => S88C.exec('tabletop.lay', { slot: s, what, key, along }), [slot, done]); await rest(); const n = (await it()).lies.length - 1; assert.equal((await it()).lies[n][0], done[0]); await shot('done');
+      await p.evaluate(([s, [what, key, along]]) => S88C.exec('room.lay', { slot: s, what, key, along }), [slot, done]); await rest(); const n = (await it()).lies.length - 1; assert.equal((await it()).lies[n][0], done[0]); await shot('done');
       const c = await grip(['lies', n, done[2] - (done[3] || 6)]); await drag([c[0], c[1]], [c[2], c[3]]); const at = (await it()).lies[n][2]; assert(Math.abs(at - done[2]) > 1, 'carried to ' + at); await undo(); await undo(); assert.equal(((await it()).lies || []).length, n);
     }
     await p.evaluate(() => S88.play()); await p.waitForFunction(s => S88.status.tabletop?.things?.[s]?.[0] > 0.001, slot, { timeout: 15000 }); /* (it sounds: not at one moment, which may lie between two notes) */ await rest(2600); await shot('plays'); await p.evaluate(() => S88.stop());

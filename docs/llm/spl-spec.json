@@ -5742,6 +5742,69 @@
     "lane.smooth": [
       "lane"
     ],
+    "lesson.back": [],
+    "lesson.backtrack": [],
+    "lesson.block": [
+      "name"
+    ],
+    "lesson.block.take": [
+      "block"
+    ],
+    "lesson.chord": [
+      "degree"
+    ],
+    "lesson.chord.clear": [
+      "chord"
+    ],
+    "lesson.chords.play": [],
+    "lesson.coach": [
+      "mode"
+    ],
+    "lesson.ear.pick": [
+      "choice"
+    ],
+    "lesson.ear.play": [],
+    "lesson.form.play": [],
+    "lesson.hearFix": [],
+    "lesson.melody.bars": [
+      "bars"
+    ],
+    "lesson.melody.bed": [],
+    "lesson.melody.clear": [],
+    "lesson.melody.copy": [],
+    "lesson.melody.half": [
+      "half"
+    ],
+    "lesson.melody.length": [
+      "by"
+    ],
+    "lesson.melody.minor": [],
+    "lesson.melody.pick": [
+      "step"
+    ],
+    "lesson.melody.roll": [],
+    "lesson.melody.step": [
+      "by"
+    ],
+    "lesson.melody.tap": [
+      "step",
+      "pitch",
+      "length"
+    ],
+    "lesson.mix.set": [
+      "value"
+    ],
+    "lesson.next": [],
+    "lesson.nextLesson": [],
+    "lesson.prevLesson": [],
+    "lesson.reset": [],
+    "lesson.show": [],
+    "lesson.stay": [],
+    "lesson.step": [
+      "step"
+    ],
+    "lesson.try": [],
+    "lesson.view": [],
     "lfo.delay": [
       "lfo",
       "value"
@@ -7727,93 +7790,541 @@
       "by",
       "to"
     ],
-    "room.another": [],
-    "room.apply": [],
-    "room.back": [],
-    "room.backtrack": [],
-    "room.block": [
-      "name"
+    "room.add": [
+      "kind",
+      "x",
+      "y",
+      "turn",
+      "track"
     ],
-    "room.block.take": [
-      "block"
-    ],
-    "room.chord": [
-      "degree"
-    ],
-    "room.chord.clear": [
-      "chord"
-    ],
-    "room.chords.play": [],
-    "room.coach": [
-      "mode"
-    ],
-    "room.compare": [],
-    "room.copy": [],
-    "room.ear.pick": [
-      "choice"
-    ],
-    "room.ear.play": [],
-    "room.edit": [],
-    "room.example": [],
-    "room.floppy": [],
-    "room.form.play": [],
-    "room.fresh": [],
-    "room.genre": [
-      "name"
-    ],
-    "room.hearFix": [],
-    "room.leave": [],
-    "room.lesson": [],
-    "room.melody.bars": [
-      "bars"
-    ],
-    "room.melody.bed": [],
-    "room.melody.clear": [],
-    "room.melody.copy": [],
-    "room.melody.half": [
-      "half"
-    ],
-    "room.melody.length": [
-      "by"
-    ],
-    "room.melody.minor": [],
-    "room.melody.pick": [
-      "step"
-    ],
-    "room.melody.roll": [],
-    "room.melody.step": [
-      "by"
-    ],
-    "room.melody.tap": [
-      "step",
-      "pitch",
-      "length"
-    ],
-    "room.mix.set": [
+    "room.air.amp": [
       "value"
     ],
-    "room.next": [],
-    "room.nextLesson": [],
-    "room.open": [
+    "room.air.hear": [
+      "value"
+    ],
+    "room.air.mic": [
+      "x",
+      "y",
+      "turn"
+    ],
+    "room.air.micLevel": [
+      "mic",
+      "value"
+    ],
+    "room.air.micMove": [
+      "mic",
+      "x",
+      "y"
+    ],
+    "room.air.micTake": [
+      "mic"
+    ],
+    "room.air.speaker": [
+      "x",
+      "y",
+      "turn"
+    ],
+    "room.air.speakerLevel": [
+      "speaker",
+      "value"
+    ],
+    "room.air.speakerMove": [
+      "speaker",
+      "x",
+      "y"
+    ],
+    "room.air.speakerTake": [
+      "speaker"
+    ],
+    "room.air.speakerTurn": [
+      "speaker",
+      "value"
+    ],
+    "room.bars": [
+      "value",
+      "track"
+    ],
+    "room.bring": [
+      "preset",
+      "track"
+    ],
+    "room.carry": [
+      "slot",
+      "one",
+      "key",
+      "along",
+      "track"
+    ],
+    "room.choose": [
+      "slot",
+      "track"
+    ],
+    "room.clip": [
+      "slot",
+      "to"
+    ],
+    "room.cloth": [
+      "value",
+      "track"
+    ],
+    "room.finger": [
+      "slot",
+      "key",
+      "along",
+      "press",
+      "track"
+    ],
+    "room.forget": [
+      "slot",
+      "key",
+      "track"
+    ],
+    "room.from": [
+      "value",
+      "track"
+    ],
+    "room.gather": [
+      "one",
+      "track"
+    ],
+    "room.gesture": [
+      "slot",
+      "key",
+      "list",
+      "track"
+    ],
+    "room.hit": [
+      "slot",
+      "part",
+      "along",
+      "how",
+      "track"
+    ],
+    "room.inTime": [],
+    "room.lay": [
+      "slot",
+      "what",
+      "key",
+      "along",
+      "track"
+    ],
+    "room.learn": [
+      "from",
+      "bar",
+      "track"
+    ],
+    "room.level": [
+      "value",
+      "track"
+    ],
+    "room.lift": [
+      "slot",
+      "one",
+      "track"
+    ],
+    "room.light": [
+      "value",
+      "track"
+    ],
+    "room.make": [
+      "slot",
+      "part",
+      "of",
+      "one",
+      "track"
+    ],
+    "room.mend": [
+      "slot",
+      "track"
+    ],
+    "room.mic": [
+      "mic",
+      "x",
+      "y",
+      "z",
+      "track"
+    ],
+    "room.move": [
+      "slot",
+      "x",
+      "y",
+      "track"
+    ],
+    "room.off": [
+      "track"
+    ],
+    "room.pattern": [
       "name",
-      "genre"
+      "track"
     ],
-    "room.part": [
-      "part"
+    "room.pegs": [
+      "wheels",
+      "track"
     ],
-    "room.pick": [
-      "step"
+    "room.pin": [
+      "slot",
+      "step",
+      "high",
+      "track"
     ],
-    "room.play": [],
-    "room.prevLesson": [],
-    "room.reset": [],
-    "room.roll": [],
-    "room.show": [],
-    "room.stay": [],
-    "room.step": [
-      "step"
+    "room.pins": [
+      "slot",
+      "list",
+      "track"
     ],
-    "room.try": [],
+    "room.place": [
+      "things",
+      "mics",
+      "track"
+    ],
+    "room.pluck": [
+      "slot",
+      "key",
+      "along",
+      "how",
+      "track"
+    ],
+    "room.pour": [
+      "x",
+      "y",
+      "grams",
+      "track"
+    ],
+    "room.preset": [
+      "slot",
+      "name",
+      "track"
+    ],
+    "room.print": [
+      "slot",
+      "track"
+    ],
+    "room.printAll": [
+      "track"
+    ],
+    "room.read": [
+      "slot"
+    ],
+    "room.roll": [
+      "slot",
+      "from",
+      "notes",
+      "name",
+      "length",
+      "again",
+      "pedal",
+      "track"
+    ],
+    "room.scars": [
+      "slot",
+      "list",
+      "track"
+    ],
+    "room.set": [
+      "slot",
+      "key",
+      "value",
+      "track"
+    ],
+    "room.shift": [
+      "slot",
+      "x",
+      "y",
+      "track"
+    ],
+    "room.size": [
+      "width",
+      "by",
+      "height",
+      "walls",
+      "mix",
+      "off",
+      "track"
+    ],
+    "room.slide": [
+      "slot",
+      "step",
+      "to",
+      "high",
+      "track"
+    ],
+    "room.string": [
+      "string",
+      "value",
+      "track"
+    ],
+    "room.take": [
+      "slot",
+      "track"
+    ],
+    "room.tape.add": [
+      "kind",
+      "x",
+      "y",
+      "at",
+      "z"
+    ],
+    "room.tape.again": [],
+    "room.tape.always": [
+      "value"
+    ],
+    "room.tape.arm": [
+      "value"
+    ],
+    "room.tape.back": [
+      "value"
+    ],
+    "room.tape.bars": [
+      "value"
+    ],
+    "room.tape.chord": [
+      "value"
+    ],
+    "room.tape.clean": [
+      "head"
+    ],
+    "room.tape.clear": [],
+    "room.tape.cut": [
+      "value"
+    ],
+    "room.tape.dish": [
+      "value"
+    ],
+    "room.tape.dist": [
+      "thing",
+      "value"
+    ],
+    "room.tape.drone": [
+      "value"
+    ],
+    "room.tape.dub": [],
+    "room.tape.erase": [],
+    "room.tape.even": [],
+    "room.tape.every": [
+      "thing",
+      "value"
+    ],
+    "room.tape.feed": [
+      "value"
+    ],
+    "room.tape.flick": [
+      "thing",
+      "speedX",
+      "speedY"
+    ],
+    "room.tape.from": [
+      "value"
+    ],
+    "room.tape.grid": [
+      "value"
+    ],
+    "room.tape.headAt": [
+      "head",
+      "value"
+    ],
+    "room.tape.headKind": [
+      "head",
+      "value"
+    ],
+    "room.tape.headLevel": [
+      "head",
+      "value"
+    ],
+    "room.tape.headPan": [
+      "head",
+      "value"
+    ],
+    "room.tape.headSet": [
+      "head",
+      "what",
+      "value"
+    ],
+    "room.tape.headState": [
+      "head",
+      "value"
+    ],
+    "room.tape.height": [
+      "thing",
+      "value",
+      "snap"
+    ],
+    "room.tape.hiss": [
+      "value"
+    ],
+    "room.tape.hold": [
+      "value"
+    ],
+    "room.tape.keep": [
+      "value"
+    ],
+    "room.tape.later": [
+      "value"
+    ],
+    "room.tape.lean": [
+      "value"
+    ],
+    "room.tape.level": [
+      "value"
+    ],
+    "room.tape.light": [
+      "value"
+    ],
+    "room.tape.lock": [
+      "value"
+    ],
+    "room.tape.material": [
+      "thing",
+      "value"
+    ],
+    "room.tape.more": [
+      "value",
+      "folds"
+    ],
+    "room.tape.move": [
+      "thing",
+      "x",
+      "y",
+      "snap"
+    ],
+    "room.tape.on": [
+      "value"
+    ],
+    "room.tape.period": [
+      "thing",
+      "value"
+    ],
+    "room.tape.place": [
+      "thing",
+      "value"
+    ],
+    "room.tape.press": [
+      "thing",
+      "value"
+    ],
+    "room.tape.pull": [
+      "length",
+      "hold"
+    ],
+    "room.tape.record": [],
+    "room.tape.remove": [],
+    "room.tape.rock": [
+      "value"
+    ],
+    "room.tape.rocks": [
+      "value"
+    ],
+    "room.tape.rough": [
+      "thing",
+      "value"
+    ],
+    "room.tape.run": [
+      "value"
+    ],
+    "room.tape.secs": [
+      "value"
+    ],
+    "room.tape.section": [
+      "from",
+      "to",
+      "value"
+    ],
+    "room.tape.seed": [
+      "value"
+    ],
+    "room.tape.send": [
+      "slot",
+      "value"
+    ],
+    "room.tape.size": [
+      "thing",
+      "value"
+    ],
+    "room.tape.speed": [
+      "value"
+    ],
+    "room.tape.spin": [
+      "thing",
+      "value"
+    ],
+    "room.tape.strength": [
+      "thing",
+      "value"
+    ],
+    "room.tape.swing": [
+      "thing",
+      "value"
+    ],
+    "room.tape.take": [
+      "thing"
+    ],
+    "room.tape.tilt": [
+      "value"
+    ],
+    "room.tape.turn": [
+      "thing",
+      "value"
+    ],
+    "room.tape.use": [
+      "value"
+    ],
+    "room.tear": [
+      "slot",
+      "at",
+      "key",
+      "size",
+      "track"
+    ],
+    "room.throw": [
+      "what",
+      "slot",
+      "to",
+      "from",
+      "way",
+      "one",
+      "lies",
+      "track"
+    ],
+    "room.tie": [
+      "from",
+      "to",
+      "fromEnd",
+      "toEnd",
+      "level",
+      "belt",
+      "instead",
+      "track"
+    ],
+    "room.turn": [
+      "slot",
+      "value",
+      "track"
+    ],
+    "room.unpin": [
+      "slot",
+      "step",
+      "track"
+    ],
+    "room.unroll": [
+      "slot",
+      "track"
+    ],
+    "room.untie": [
+      "string",
+      "track"
+    ],
+    "room.use": [
+      "track",
+      "preset",
+      "notes"
+    ],
+    "room.wear": [
+      "slot",
+      "what",
+      "which",
+      "how",
+      "track"
+    ],
     "sample.audition": [
       "group"
     ],
@@ -8524,6 +9035,17 @@
       "value",
       "track"
     ],
+    "studio.another": [],
+    "studio.apply": [],
+    "studio.compare": [],
+    "studio.copy": [],
+    "studio.edit": [],
+    "studio.example": [],
+    "studio.floppy": [],
+    "studio.fresh": [],
+    "studio.genre": [
+      "name"
+    ],
     "studio.keys": [
       "name",
       "card",
@@ -8531,12 +9053,25 @@
       "track",
       "group"
     ],
+    "studio.leave": [],
+    "studio.open": [
+      "name",
+      "genre"
+    ],
+    "studio.part": [
+      "part"
+    ],
+    "studio.pick": [
+      "step"
+    ],
+    "studio.play": [],
     "studio.put": [
       "name",
       "card",
       "tool",
       "track"
     ],
+    "studio.roll": [],
     "sub.add": [
       "high",
       "length",
@@ -8798,283 +9333,6 @@
       "track"
     ],
     "synthbook.whole": [],
-    "tabletop.add": [
-      "kind",
-      "x",
-      "y",
-      "turn",
-      "track"
-    ],
-    "tabletop.bars": [
-      "value",
-      "track"
-    ],
-    "tabletop.bring": [
-      "preset",
-      "track"
-    ],
-    "tabletop.carry": [
-      "slot",
-      "one",
-      "key",
-      "along",
-      "track"
-    ],
-    "tabletop.choose": [
-      "slot",
-      "track"
-    ],
-    "tabletop.cloth": [
-      "value",
-      "track"
-    ],
-    "tabletop.finger": [
-      "slot",
-      "key",
-      "along",
-      "press",
-      "track"
-    ],
-    "tabletop.forget": [
-      "slot",
-      "key",
-      "track"
-    ],
-    "tabletop.from": [
-      "value",
-      "track"
-    ],
-    "tabletop.gather": [
-      "one",
-      "track"
-    ],
-    "tabletop.gesture": [
-      "slot",
-      "key",
-      "list",
-      "track"
-    ],
-    "tabletop.hit": [
-      "slot",
-      "part",
-      "along",
-      "how",
-      "track"
-    ],
-    "tabletop.inTime": [],
-    "tabletop.lay": [
-      "slot",
-      "what",
-      "key",
-      "along",
-      "track"
-    ],
-    "tabletop.learn": [
-      "from",
-      "bar",
-      "track"
-    ],
-    "tabletop.level": [
-      "value",
-      "track"
-    ],
-    "tabletop.lift": [
-      "slot",
-      "one",
-      "track"
-    ],
-    "tabletop.light": [
-      "value",
-      "track"
-    ],
-    "tabletop.make": [
-      "slot",
-      "part",
-      "of",
-      "one",
-      "track"
-    ],
-    "tabletop.mend": [
-      "slot",
-      "track"
-    ],
-    "tabletop.mic": [
-      "mic",
-      "x",
-      "y",
-      "z",
-      "track"
-    ],
-    "tabletop.move": [
-      "slot",
-      "x",
-      "y",
-      "track"
-    ],
-    "tabletop.off": [
-      "track"
-    ],
-    "tabletop.pattern": [
-      "name",
-      "track"
-    ],
-    "tabletop.pegs": [
-      "wheels",
-      "track"
-    ],
-    "tabletop.pin": [
-      "slot",
-      "step",
-      "high",
-      "track"
-    ],
-    "tabletop.pins": [
-      "slot",
-      "list",
-      "track"
-    ],
-    "tabletop.place": [
-      "things",
-      "mics",
-      "track"
-    ],
-    "tabletop.pluck": [
-      "slot",
-      "key",
-      "along",
-      "how",
-      "track"
-    ],
-    "tabletop.pour": [
-      "x",
-      "y",
-      "grams",
-      "track"
-    ],
-    "tabletop.preset": [
-      "slot",
-      "name",
-      "track"
-    ],
-    "tabletop.print": [
-      "slot",
-      "track"
-    ],
-    "tabletop.printAll": [
-      "track"
-    ],
-    "tabletop.read": [
-      "slot"
-    ],
-    "tabletop.roll": [
-      "slot",
-      "from",
-      "notes",
-      "name",
-      "length",
-      "again",
-      "pedal",
-      "track"
-    ],
-    "tabletop.room": [
-      "width",
-      "by",
-      "height",
-      "walls",
-      "mix",
-      "off",
-      "track"
-    ],
-    "tabletop.scars": [
-      "slot",
-      "list",
-      "track"
-    ],
-    "tabletop.set": [
-      "slot",
-      "key",
-      "value",
-      "track"
-    ],
-    "tabletop.shift": [
-      "slot",
-      "x",
-      "y",
-      "track"
-    ],
-    "tabletop.slide": [
-      "slot",
-      "step",
-      "to",
-      "high",
-      "track"
-    ],
-    "tabletop.string": [
-      "string",
-      "value",
-      "track"
-    ],
-    "tabletop.take": [
-      "slot",
-      "track"
-    ],
-    "tabletop.tear": [
-      "slot",
-      "at",
-      "key",
-      "size",
-      "track"
-    ],
-    "tabletop.throw": [
-      "what",
-      "slot",
-      "to",
-      "from",
-      "way",
-      "one",
-      "lies",
-      "track"
-    ],
-    "tabletop.tie": [
-      "from",
-      "to",
-      "fromEnd",
-      "toEnd",
-      "level",
-      "belt",
-      "instead",
-      "track"
-    ],
-    "tabletop.turn": [
-      "slot",
-      "value",
-      "track"
-    ],
-    "tabletop.unpin": [
-      "slot",
-      "step",
-      "track"
-    ],
-    "tabletop.unroll": [
-      "slot",
-      "track"
-    ],
-    "tabletop.untie": [
-      "string",
-      "track"
-    ],
-    "tabletop.use": [
-      "track",
-      "preset",
-      "notes"
-    ],
-    "tabletop.wear": [
-      "slot",
-      "what",
-      "which",
-      "how",
-      "track"
-    ],
     "take.use": [
       "take"
     ],
@@ -9122,260 +9380,6 @@
       "tool"
     ],
     "tape.wear": [
-      "value"
-    ],
-    "tapeAir.amp": [
-      "value"
-    ],
-    "tapeAir.hear": [
-      "value"
-    ],
-    "tapeAir.mic": [
-      "x",
-      "y",
-      "turn"
-    ],
-    "tapeAir.micLevel": [
-      "mic",
-      "value"
-    ],
-    "tapeAir.micMove": [
-      "mic",
-      "x",
-      "y"
-    ],
-    "tapeAir.micTake": [
-      "mic"
-    ],
-    "tapeAir.speaker": [
-      "x",
-      "y",
-      "turn"
-    ],
-    "tapeAir.speakerLevel": [
-      "speaker",
-      "value"
-    ],
-    "tapeAir.speakerMove": [
-      "speaker",
-      "x",
-      "y"
-    ],
-    "tapeAir.speakerTake": [
-      "speaker"
-    ],
-    "tapeAir.speakerTurn": [
-      "speaker",
-      "value"
-    ],
-    "tapeTable.add": [
-      "kind",
-      "x",
-      "y",
-      "at",
-      "z"
-    ],
-    "tapeTable.again": [],
-    "tapeTable.always": [
-      "value"
-    ],
-    "tapeTable.arm": [
-      "value"
-    ],
-    "tapeTable.back": [
-      "value"
-    ],
-    "tapeTable.bars": [
-      "value"
-    ],
-    "tapeTable.chord": [
-      "value"
-    ],
-    "tapeTable.clean": [
-      "head"
-    ],
-    "tapeTable.clear": [],
-    "tapeTable.cut": [
-      "value"
-    ],
-    "tapeTable.dish": [
-      "value"
-    ],
-    "tapeTable.dist": [
-      "thing",
-      "value"
-    ],
-    "tapeTable.drone": [
-      "value"
-    ],
-    "tapeTable.dub": [],
-    "tapeTable.erase": [],
-    "tapeTable.even": [],
-    "tapeTable.every": [
-      "thing",
-      "value"
-    ],
-    "tapeTable.feed": [
-      "value"
-    ],
-    "tapeTable.flick": [
-      "thing",
-      "speedX",
-      "speedY"
-    ],
-    "tapeTable.from": [
-      "value"
-    ],
-    "tapeTable.grid": [
-      "value"
-    ],
-    "tapeTable.headAt": [
-      "head",
-      "value"
-    ],
-    "tapeTable.headKind": [
-      "head",
-      "value"
-    ],
-    "tapeTable.headLevel": [
-      "head",
-      "value"
-    ],
-    "tapeTable.headPan": [
-      "head",
-      "value"
-    ],
-    "tapeTable.headSet": [
-      "head",
-      "what",
-      "value"
-    ],
-    "tapeTable.headState": [
-      "head",
-      "value"
-    ],
-    "tapeTable.height": [
-      "thing",
-      "value",
-      "snap"
-    ],
-    "tapeTable.hiss": [
-      "value"
-    ],
-    "tapeTable.hold": [
-      "value"
-    ],
-    "tapeTable.keep": [
-      "value"
-    ],
-    "tapeTable.later": [
-      "value"
-    ],
-    "tapeTable.lean": [
-      "value"
-    ],
-    "tapeTable.level": [
-      "value"
-    ],
-    "tapeTable.light": [
-      "value"
-    ],
-    "tapeTable.lock": [
-      "value"
-    ],
-    "tapeTable.material": [
-      "thing",
-      "value"
-    ],
-    "tapeTable.more": [
-      "value",
-      "folds"
-    ],
-    "tapeTable.move": [
-      "thing",
-      "x",
-      "y",
-      "snap"
-    ],
-    "tapeTable.on": [
-      "value"
-    ],
-    "tapeTable.period": [
-      "thing",
-      "value"
-    ],
-    "tapeTable.place": [
-      "thing",
-      "value"
-    ],
-    "tapeTable.press": [
-      "thing",
-      "value"
-    ],
-    "tapeTable.pull": [
-      "length",
-      "hold"
-    ],
-    "tapeTable.record": [],
-    "tapeTable.remove": [],
-    "tapeTable.rock": [
-      "value"
-    ],
-    "tapeTable.rocks": [
-      "value"
-    ],
-    "tapeTable.rough": [
-      "thing",
-      "value"
-    ],
-    "tapeTable.run": [
-      "value"
-    ],
-    "tapeTable.secs": [
-      "value"
-    ],
-    "tapeTable.section": [
-      "from",
-      "to",
-      "value"
-    ],
-    "tapeTable.seed": [
-      "value"
-    ],
-    "tapeTable.send": [
-      "slot",
-      "value"
-    ],
-    "tapeTable.size": [
-      "thing",
-      "value"
-    ],
-    "tapeTable.speed": [
-      "value"
-    ],
-    "tapeTable.spin": [
-      "thing",
-      "value"
-    ],
-    "tapeTable.strength": [
-      "thing",
-      "value"
-    ],
-    "tapeTable.swing": [
-      "thing",
-      "value"
-    ],
-    "tapeTable.take": [
-      "thing"
-    ],
-    "tapeTable.tilt": [
-      "value"
-    ],
-    "tapeTable.turn": [
-      "thing",
-      "value"
-    ],
-    "tapeTable.use": [
       "value"
     ],
     "tempo.clear": [],
@@ -10294,17 +10298,6 @@
     ],
     "vid.zoom": [
       "layer",
-      "value"
-    ],
-    "videotape.clear": [],
-    "videotape.keep": [
-      "to"
-    ],
-    "videotape.put": [
-      "value"
-    ],
-    "videotape.set": [
-      "control",
       "value"
     ],
     "visualLab.add": [
