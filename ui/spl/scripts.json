@@ -1173,7 +1173,7 @@
    "name": "MINUET",
    "path": "spl/lines/minuet.spl",
    "about": "Two voices in G. The first strain stops on D, the second begins there and comes home.",
-   "line": "G 120 3/4 AABB;harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|5 3# 1|4_.|864|7[67]4|[54][32]1|0_.;cello:0|&-1*6|-3 / -3|-4#|-7 -6_|-3|-4|-5|-4 -6 -3|-7"
+   "line": "G 120 3/4 AABB;harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|53#1|4_.|864|7[67]4|[54][32]1|0_.;cello:0|&-1*6|-3 / -3|-4#|-7-6_|-3|-4|-5|-4-6-3|-7"
   },
   {
    "id": "phases",
@@ -1187,7 +1187,7 @@
    "name": "ROUND",
    "path": "spl/lines/round.spl",
    "about": "An old round for four voices. &2*3: the same again two bars later, three times.",
-   "line": "C 112;music:0120|&|234_|&|[45][43]20|&|0 -3 0_|& &2*3"
+   "line": "C 112;music:0120|&|234_|&|[45][43]20|&|0-30_|& &2*3"
   },
   {
    "id": "samba",
