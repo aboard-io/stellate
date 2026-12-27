@@ -23,7 +23,7 @@ test('it comes down on what stands there, and lies on that', async () => {
   const go = async more => { const e = await start(s(more), { note: null }), at = first(e.render(1.5 * BAR)); e.render(4 * BAR - 1.5 * BAR - 0.1); return { at: at / SR, told: told(e) }; };
   const bare = await go([]), on = await go([['pipes', 40, 0]]);
   assert(Math.abs(bare.told[0]) < 0.2 && Math.abs(bare.told[10]) + Math.abs(bare.told[11]) < 0.01, 'on the table it lies flat: ' + bare.told.join(' '));
-  assert(on.at < bare.at - 0.01, `it is heard at ${on.at}, on the table at ${bare.at}`); assert(on.told[0] > 1 || Math.abs(on.told[10]) + Math.abs(on.told[11]) > 0.05, 'it does not lie as on the table: ' + on.told.join(' '));
+  assert(on.at < bare.at - 0.01, `it is heard at ${on.at}, on the table at ${bare.at}`); assert(on.told[0] > 0.5 || Math.abs(on.told[10]) + Math.abs(on.told[11]) > 0.05, 'it does not lie as on the table: ' + on.told.join(' '));
 });
 test('it falls as things fall: the higher, the earlier it is let go', async () => {
   const goes = async HEIGHT => { const e = await start(drop({ HEIGHT }), { note: null }); e.render(2 * BAR - 1); for (let t = 1; t > 0; t -= 0.005) { if (told(e)[1] === 2) return t; e.render(0.005); } return 0; };

@@ -217,15 +217,21 @@ What it does not do:
 
 ## Not gone over yet
 
-Each of these still has sums of its own where the engine should be asked:
+The piano that falls is the engine's now: it is let go of so that it is down on the beat, 290 kg of it, and what it lands on, how hard and how it lies then is what the engine says. From 40 cm
+and more it is heard within a sample of the beat; from 15 cm 0.3 ms early, which is as near as the engine lets two things come before it stops them. It is drawn as it lies.
 
-| What | Where |
-| --- | --- |
-| The piano that falls: its fall, and its landing | `TheDrop.h` |
-| The suitcase on the air bed | `Airbed.h` (its marbles are the engine's) |
-| How a stick bounces on the snare, and what jumps on its skin | `Snare.h` |
-| The ball while it is on its elastic. Off it, it is the engine's | `Ball.h` |
-| How a cello and a guitar split | `Broken.h` |
-| The chatter after a blow on a piano's case, on the table's boards and in a machine's works | `Rough.h`: how hard and when is the engine's, but the small touches that follow are made up. What should follow are the touches of the parts that are really loose |
+The small touches that were made up after every blow are gone: a touch that is heard is one that the engine told of.
+
+These still have sums of their own:
+
+| What | Where | Why |
+| --- | --- | --- |
+| The suitcase on the air bed | `Airbed.h` (its marbles are the engine's) | It lies on air, whose pressure is the bed's and changes with every note. The engine has no gas. It could have the suitcase, with that pressure as a push: left to do |
+| A stick on the snare that bounces under a hand, and the coins on its skin | `Snare.h` | The skin moves a thousand times a second and the engine steps five hundred: it cannot follow it. The stick alone could be the engine's: left to do |
+| The ball while it is on its elastic | `Ball.h` | Left to do. Off it, it is the engine's |
+| How a cello and a guitar split | `Broken.h` | They have no boards yet, as the piano has (`body` in thing.spl, Bonds.h): left to do |
+| What rattles on a piano's case after a hard blow, or in a machine's works | `Rough.h` | Slats, screws, flaps: too many and too small for 96 bodies. How hard and when is the engine's, how they hop is worked out |
+| Which hammer, key or damper comes off, and which string a leg strikes | `PianoLife.h` | A chance, by how hard the blow was. Each would need a joint of its own, 88 of each: too much for the audio thread |
+| Where a marble is sent after each bar | `Marbles.h` | On purpose: it keeps the song's beat. From bar to bar it falls as the engine says |
 
 A machine's works (cranks, wheels, winding) follow the song's clock and stay as they are.

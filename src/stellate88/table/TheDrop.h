@@ -7,8 +7,8 @@
 // along at once, and every hammer is thrown at its string. The board and the iron plate are struck with them. What was
 // ringing before rings on.
 //
-// The fall. z is a plain function of the time left until the bar line: z = h (1 - (t / T)^2), T = sqrt(2 h / g). The place it
-// lands on is the song's (LANDS), or the first bar line there is time for after it was let go by hand.
+// The fall is the bodies' engine's (Bodies.h): until then it is led, and then let go of, sqrt(2 h / g) before the bar line. When it lands, on what,
+// how hard and how often is what the engine tells (met). The bar is the song's (LANDS), or the first there is time for after it was let go by hand.
 #pragma once
 #include "World.h"
 #include "../BodyField.h"

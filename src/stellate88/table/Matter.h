@@ -97,8 +97,8 @@ constexpr Stuff made(Of of) {
 // ---- of two that touch
 // how stiff the place is that both make: 1 / E' = (1 - n^2) / E of the one, and of the other. dyn a square centimetre. Wood is hit across its grain
 inline float both(const Stuff& a, const Stuff& b) { return 1e10f / ((1 - a.poisson * a.poisson) / (a.stiff * a.across) + (1 - b.poisson * b.poisson) / (b.stiff * b.across)); }
-// how much of the speed comes back: whichever gives more has more of the say
-inline float bounces(float a, const Stuff& of, float b, const Stuff& on) { return (a / of.stiff + b / on.stiff) / (1 / of.stiff + 1 / on.stiff); }
+// how much of the speed comes back: whichever gives more has more of the say, and wood gives across its grain
+inline float bounces(float a, const Stuff& of, float b, const Stuff& on) { const float x = 1 / (of.stiff * of.across), y = 1 / (on.stiff * on.across); return (a * x + b * y) / (x + y); }
 // how long a blow lasts, seconds (Hertz): grams behind it, the radius of what is round there, cm, and how fast they meet
 inline float lasts(float grams, float r, float speed, const Stuff& a, const Stuff& b) {
     const float e = both(a, b);

@@ -30,6 +30,7 @@ HAND(begin) void begin() {
     if (!round_) round_ = roundHull();
     b3WorldDef d = b3DefaultWorldDef();
     d.gravity = { 0, 0, -981 }; d.maximumLinearSpeed = 1e4f; d.restitutionThreshold = 8; d.contactSpeed = 100; d.workerCount = 1;
+    if (b3World_IsValid(world)) b3DestroyWorld(world);
     world = b3CreateWorld(&d);
     all.clear(); belted = false;
     b3BodyDef top = b3DefaultBodyDef(); top.position = { 0, 0, -20 };

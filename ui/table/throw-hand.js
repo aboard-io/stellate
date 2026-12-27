@@ -37,7 +37,7 @@ const look = {
       if (what === 'brick') { P.part('brick', 'card', CLAY); P.part('band', 'rubber', B); } else if (what === 'ball') { P.part('ball', 'damperFelt', [0.50, 0.56, 0.10]); P.part('seam', 'rubber', B); } else if (what === 'coin') { P.part('coin', 'bronze', 'copper'); P.part('rim', 'enamel', B); }
       else if (what === 'mallet') { P.part('handle', 'beech'); P.part('wrap', 'rubber', B); P.part('maul', 'beech'); P.part('hoop', 'brass'); } else { P.part('haft', 'beech'); P.part('grip', 'rubber', B); P.part('blade', 'springSteel'); } };
     const now = rows(), late = Math.max(0, Math.min(0.06, t.late || 0)), list = state.thrown || [];
-    if (now.length) for (const [, slot, which, x, y, z, qx, qy, qz, qw, vx, vy, vz] of now) { if (!(held && held.one === -2 - slot)) one(KINDS[which], { x: x + vx * late, y: z + vz * late, z: y + vy * late, q: Throw.turned({ x: qx, y: qy, z: qz, w: qw }) }); }
+    if (now.length) for (const [, slot, which, x, y, z, qx, qy, qz, qw, vx, vy, vz] of now) { if (!(held && held.one === -2 - slot)) one(KINDS[which], { x: x + vx * late, y: Math.max(Math.min(z, 1), z + vz * late - (vx || vy || vz ? 490.5 * late * late : 0)), z: y + vy * late, q: Throw.turned({ x: qx, y: qy, z: qz, w: qw }) }); }
     else list.forEach((/** @type {any} */ q, /** @type {number} */ i) => { const p = held && held.one === i ? null : T.lying(state, q); if (p) one(q[0], p); });
     if (held && held.at) one(held.what, held.at);
   },
