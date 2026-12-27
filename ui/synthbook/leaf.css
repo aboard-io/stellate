@@ -29,7 +29,7 @@
 .lf-dials .rg { height: 46px; font: 500 14px var(--sans); --mod: 6px; }
 .lf-out { display: block; width: 100%; height: 118px; margin-bottom: 10px; }
 .lf-ways { display: flex; flex-wrap: wrap; align-items: start; gap: 6px 14px; } .lf-ways .lf-seg { flex: 1 1 190px; }
-.lf-keys { position: relative; height: 116px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lf-keys { position: relative; height: 116px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .bk .lf-keys button { position: absolute; top: 0; height: 100%; border: 1.5px solid var(--bk-ink); border-radius: 0 0 6px 6px; background: #fffdf8; pointer-events: auto; }
 .bk .lf-keys .is-black { height: 62%; background: var(--bk-ink); z-index: 1; }
 .bk .lf-keys button.is-down { background: var(--gone); }
