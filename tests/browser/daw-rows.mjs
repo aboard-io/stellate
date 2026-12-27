@@ -22,31 +22,35 @@ try {
   await k('tn2').click(); await p.getByRole('button', { name: 'Filter drop' }).click(); await settle(); assert.equal(await ev(() => window.S88.song.sections[2].transition.mode), 'FILTER DROP');
   assert.equal(await ev(() => window.S88App.playing()), true, 'it is heard'); await p.locator('.pl-pop [aria-label="Transition length"] button').nth(3).click(); await settle(); assert.equal(await ev(() => window.S88.song.sections[2].transition.length), '2 BARS');
   await p.getByRole('button', { name: 'Remove', exact: true }).click(); await settle(); assert.equal(await ev(() => window.S88.song.sections[2].transition), null); await k('play').click(); await settle(); for (let i = 0; i < 3; i++) await undo(); await same('three steps');
-  // the chords' row. While it is too narrow for one at a time, a press opens the editor at the chord that lies under the hand
+  // the chords' row: each chord on its bars, however far out the song is, and a press opens the editor at the one that lies under the hand
   const chords = () => ev(() => window.S88.song.progs[0].chords), before = JSON.stringify(await chords()), put = async why => { await undo(); assert.equal(JSON.stringify(await chords()), before, why); };
-  assert.ok(await p.locator('.chd.many').count() > 0); let c0 = await p.locator('.chd.many').first().boundingBox();
-  await p.mouse.click(c0.x + ppb * 2.5, c0.y + 10); await p.locator('.r-harmony .h-slot.on[data-i="2"]').waitFor(); assert.equal(await p.locator('.r-harmony').count(), 1, 'the one editor');
+  const lane1 = await p.locator('.xrow.chords').boundingBox(), third = await ev(() => { let at = 0; const l = window.S88.song.progs[0].chords; for (const c of l.slice(0, 2)) at += c.beats; return (at + l[2].beats / 2) / 4; });
+  await p.mouse.click(lane1.x + ppb * third, lane1.y + 10); await p.locator('.r-harmony .h-slot.on[data-i="2"]').waitFor(); assert.equal(await p.locator('.r-harmony').count(), 1, 'the one editor');
   // made wider, each is a thing of its own. (a round of them that is in sight, in the part with the most of them)
-  for (let i = 0; i < 4; i++) { await k('wide').click(); await settle(); } assert.equal(await p.locator('.chd.many').count(), 0); assert.ok(await p.locator('.chd').count() > 20);
-  const lane0 = await p.locator('.xrow.chords').boundingBox(), one = await ev(() => { const all = [...document.querySelectorAll('.chd-n')].map(e => ({ id: e.dataset.k, r: e.getBoundingClientRect() })), len = window.S88.song.progs[0].chords.length;
+  for (let i = 0; i < 4; i++) { await k('wide').click(); await settle(); } 
+  // (the blocks are where the clips under them are: a part's first chord begins with the part's clip)
+  assert.ok(await p.locator('.chd').count() > 4); assert.deepEqual(await ev(() => { const x = e => e.getBoundingClientRect().left, of = k => document.querySelector(`[data-k="ch${k}.0"]`); return window.S88.song.sections.map((_, k) => [of(k), document.querySelector(`[data-k="sec${k}"]`)]).filter(q => q[0] && q[1] && Math.abs(x(q[0]) - x(q[1])) > 1.01).length; }), 0);
+  const lane0 = await p.locator('.xrow.chords').boundingBox(), one = await ev(() => { const all = [...document.querySelectorAll('.chd')].map(e => ({ id: e.dataset.k, r: e.getBoundingClientRect() })), len = window.S88.song.progs[0].chords.length;
     return all.find(q => +q.id.split('.')[1] % len === 0 && q.r.left > 620 && q.r.left + q.r.width * 6 < innerWidth).id; }), [part, nth] = one.slice(2).split('.').map(Number), at = i => k('ch' + part + '.' + (nth + i));
   assert.ok(lane0.height >= 28); const r0 = await at(0).boundingBox(), r2 = await at(2).boundingBox(), beat = r0.width / 4;
-  // its right edge, dragged: longer, and one step. A chord along the others: another place. With Alt, a copy
-  await drag(r0.x + r0.width - 4, r0.y + 10, r0.x + r0.width - 4 + beat * 3, r0.y + 10); assert.equal((await chords())[0].beats, JSON.parse(before)[0].beats + 3); assert.match(await p.locator('.toast, .pl-toast, [role=status]').allInnerTexts().then(l => l.join(' ')), /parts|not heard/); await put('a length is one step');
-  await drag(r0.x + 12, r0.y + 10, r2.x + r2.width - 12, r0.y + 10); assert.equal((await chords())[2].deg, JSON.parse(before)[0].deg); await put('a move is one step');
-  await p.keyboard.down('Alt'); await drag(r0.x + 12, r0.y + 10, r2.x + r2.width - 12, r0.y + 10); await p.keyboard.up('Alt'); assert.equal((await chords()).length, 5); await put('a copy is one step');
+  // the line after it, dragged: longer, the next one shorter, and one step. With Alt the rest go along. A chord along the others: another place. With Alt, a copy
+  await drag(r0.x + r0.width - 4, r0.y + 10, r0.x + r0.width - 4 + beat * 3, r0.y + 10); { const b = JSON.parse(before), l = await chords(); assert.equal(l[0].beats, b[0].beats + 3); assert.equal(l[1].beats, b[1].beats - 3); assert.deepEqual(l.slice(2), b.slice(2)); } assert.match(await p.locator('.toast, .pl-toast, [role=status]').allInnerTexts().then(l => l.join(' ')), /parts|not heard/); await put('a line is one step');
+  await p.keyboard.down('Alt'); await drag(r0.x + r0.width - 4, r0.y + 10, r0.x + r0.width - 4 + beat * 3, r0.y + 10); await p.keyboard.up('Alt'); { const b = JSON.parse(before), l = await chords(); assert.equal(l[0].beats, b[0].beats + 3); assert.deepEqual(l.slice(1), b.slice(1)); } await put('and so is a length');
+  await drag(r0.x + r0.width, r0.y + 10, r0.x + 1, r0.y + 10); assert.equal((await chords()).length, 3); await put('a line on the other end takes the chord out');
+  await p.mouse.dblclick(r0.x + beat * 2, r0.y + 10); await settle(); assert.deepEqual((await chords()).map(c => c.beats).slice(0, 2), [2, JSON.parse(before)[0].beats - 2]); await put('pressed twice it is two');
+  await drag(r0.x + 12, r0.y + 10, r2.x + 16, r0.y + 10); assert.equal((await chords())[2].deg, JSON.parse(before)[0].deg); await put('a move is one step');
+  await p.keyboard.down('Alt'); await drag(r0.x + 12, r0.y + 10, r2.x + 16, r0.y + 10); await p.keyboard.up('Alt'); assert.equal((await chords()).length, 5); await put('a copy is one step');
   // up: turned, one inversion at a time, and never past the last
   await drag(r0.x + 12, r0.y + 10, r0.x + 12, r0.y - 16); assert.equal((await chords())[0].inv, 1); await put('a turn is one step');
-  // pressed, it is the one in the editor; then its own way out, and the keys
-  await at(1).click({ position: { x: 8, y: 8 } }); await p.locator('.r-harmony .h-slot.on[data-i="1"]').waitFor();
-  await k('wide').click(); await settle(); await p.locator('.chd-x').nth(1).dispatchEvent('click'); await settle(); assert.equal((await chords()).length, 3); await put('taken out'); await k('narrow').click(); await settle();
-  await at(1).focus(); await p.keyboard.press('Shift+ArrowRight'); await settle(); assert.equal((await chords())[1].beats, 5); await put('longer by a key');
+  // pressed, it is the one in the editor; then the keys
+  const on = async (i, o) => { const r = await at(i).boundingBox(); await p.mouse.click(r.x + 12, r.y + 10, o); }; await on(1); await p.locator('.r-harmony .h-slot.on[data-i="1"]').waitFor();
+  await at(1).focus(); await p.keyboard.press('Shift+ArrowRight'); await settle(); assert.deepEqual((await chords()).map(c => c.beats).slice(1, 3), [5, 3]); await put('longer by a key');
   await at(1).focus(); await p.keyboard.press('Alt+ArrowRight'); await settle(); assert.equal((await chords())[2].deg, JSON.parse(before)[1].deg); await put('moved by a key');
   await at(1).focus(); await p.keyboard.press('Delete'); await settle(); assert.equal((await chords()).length, 3); await put('taken out by a key');
   // the right button has all of it in words, and adds a chord with a reason
-  await at(1).click({ button: 'right', position: { x: 8, y: 8 } }); await item('Add chord after'); await settle(); assert.ok(await p.locator('.pl-pop [role^=menuitem]').count() >= 5); await p.locator('.pl-pop [role^=menuitem]').nth(1).click(); await settle(); assert.equal((await chords()).length, 5); await put('added');
+  await on(1, { button: 'right' }); await item('Add chord after'); await settle(); assert.ok(await p.locator('.pl-pop [role^=menuitem]').count() >= 5); await p.locator('.pl-pop [role^=menuitem]').nth(1).click(); await settle(); assert.equal((await chords()).length, 5); await put('added');
   // a part always has one chord: the last is not taken out
-  await ev(() => { window.S88.song.progs[0].chords.splice(1); window.S88Daw.paint(); }); await settle(); await p.locator('.chd-n').nth(8).focus(); await p.keyboard.press('Delete'); await settle(); assert.equal((await chords()).length, 1); await ev(l => { window.S88.song.progs[0].chords = JSON.parse(l); window.S88Daw.paint(); }, before); await settle();
+  await ev(() => { window.S88.song.progs[0].chords.splice(1); window.S88Daw.paint(); }); await settle(); await p.locator('.chd').nth(3).focus(); await p.keyboard.press('Delete'); await settle(); assert.equal((await chords()).length, 1); await ev(l => { window.S88.song.progs[0].chords = JSON.parse(l); window.S88Daw.paint(); }, before); await settle();
   for (let i = 0; i < 4; i++) { await k('narrow').click(); await settle(); } await same('the chords are as they were');
   // the tempo: a point put on its line
   await lane('Tempo'); let r = await p.locator('.curve').first().boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + 12); await settle(); assert.equal(await ev(() => window.S88.song.tempo.length), 1); assert.ok(await ev(() => window.S88.song.tempo[0].bpm > window.S88.song.bpm)); await undo(); await same('a tempo point is one step'); await k('rows').click(); await item('Tempo'); await settle();

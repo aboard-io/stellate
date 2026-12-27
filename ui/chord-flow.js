@@ -243,8 +243,10 @@ function edge(ev, k, i, view, lap = 0) {
     const push = q.altKey, all = push ? Infinity : to; let at;
     // (the end of a progression that goes round: every round ends with it, and the one in the hand stays under the hand)
     const want = last ? (seen + zero + dx / wide) / (lap + 1) : seen + dx / wide, most = last ? view.along ? Math.max(line, room / (lap + 1)) : 256 : push ? 256 : all - H.LEAST;
-    if (want <= from) at = list.length > 1 ? from : line;
-    else if (want >= all) at = all;
+    // (at either end, or as near to it as a hand can tell: there one of the two is gone)
+    const hair = Math.min(5 / wide, (line - from) / 2);
+    if (want <= from + hair) at = list.length > 1 ? from : line;
+    else if (want >= all - Math.min(hair, (all - line) / 2)) at = all;
     else if (seen < line && dx >= 0) at = line; // (the part ends before this chord does: it is as long as it was)
     else if (last) at = near(k, want, wide, view, { from: from + H.LEAST, to: most, own: line });
     else at = near(k, want + zero, wide, view, { from: from + H.LEAST + zero, to: most + zero, own: line + zero }) - zero;
