@@ -50,7 +50,7 @@ function make(id, q) {
       list.forEach((t, j) => (phone ? knob(t, name, 55 + 90 * (j % 4), yK + 76 * (j >> 2), { r: 18, w: 86, leaf: 'v' + k, ...(t === 'LEVEL' ? { cap: q.level } : {}) }) : knob(t, name, 712 + 84 * j, yK + 28, { r: 21, w: 82, leaf: 'v' + k })));
     });
     const yL = phone ? yK + 128 : yV + 30, row = Math.max(9, Math.min(17, Math.floor(134 / n))), H = yL + (phone ? 270 : 14 + n * row + 6 + 28 + 68), K = q.keys, bx = phone ? 10 : 668, by = phone ? 102 : 118, bw = phone ? 360 : 508, bh = phone ? 44 : 32, side = phone ? 46 : 40;
-    return { face: q.face, w: W, h: H, ink: q.ink, laneInk: q.laneInk || q.ink, controls, voices, phone,
+    return { face: q.face, w: W, h: H, ink: q.ink, laneInk: q.laneInk || q.ink, controls, voices, long: phone,
       body: P => P.plate(0, 0, W, H, q.case, q.finish || 'satin', 2, 'cl-body') + (q.trim ? q.trim(P, W, H, phone) : '') + `<div class="db-pic" data-db-pic style="left:${pic.x}px;top:${pic.y}px;width:${pic.w}px;height:${pic.h}px"><canvas aria-hidden="true"></canvas><svg class="pt-ink" aria-hidden="true">${P0.print ? P0.print(P, pic.w, pic.h, phone) : ''}</svg></div>`,
       print: P => P.word(q.title, phone ? 12 : 26, phone ? 28 : 33, { size: phone ? 11 : 14, track: .34, anchor: 'start', pen: 2.1, wide: q.wide || 1.1 }) + says.map(([t, x, y, size]) => P.word(t, x, y, { size, track: .1 })).join(''),
       run: phone ? [{ x: 10, y: 42, what: 'start', cap: K, label: '' }, { x: 72, y: 42, what: 'stop', cap: K, label: '' }] : [{ x: 664, y: 50, what: 'start', cap: K, label: 'START' }, { x: 730, y: 50, what: 'stop', cap: K, label: 'STOP' }], led: phone ? null : { x: 808, y: 50, w: 124, h: 48 },

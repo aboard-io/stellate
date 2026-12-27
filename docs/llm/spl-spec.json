@@ -1223,6 +1223,20 @@
         "wave_cube"
       ]
     },
+    "modular/complex": {
+      "uses": [
+        "racks",
+        "classics"
+      ],
+      "exports": [
+        "bellwether",
+        "brigade",
+        "complex_voice",
+        "roundelay",
+        "roundelays",
+        "spindrift"
+      ]
+    },
     "modular/east": {
       "uses": [
         "racks"

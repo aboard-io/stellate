@@ -1,0 +1,12 @@
+# SPINDRIFT PLATE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/spindrift-plate.spl
+# @icon T_OSC
+# @title Spindrift Plate
+# @about One blow on a sheet of metal.
+use "complex"
+
+track.select t=1
+spindrift(rack("SPINDRIFT PLATE"), {breath: 0, strike: 1, colour: 0.8, stiff: 0.7, ring: 6, top: 0.75, second: 8.3, ring2: 5, meet: 0.25, answer: 0.2, mix: 0.5, sustain: 0, release: 4})
+patch.value key="gain" value=-0.60
+pattern.len value=32
+note.add notes=chords(48, [[0, 8, [0]], [8, 6, [7]], [14, 2, [3]], [16, 14, [-5]]])

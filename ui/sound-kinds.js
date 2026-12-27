@@ -114,9 +114,11 @@ async function clip(i) {
 }
 /** the bar after the last of the CLIPS */
 const endOf = (s, clips) => { const K = root.S88Clips, T = root.S88Takes, clock = K.clock(s, M().tempoMap(s)), take = { rate: id => (T.info(id) || {}).rate || 48000, len: id => (T.info(id) || {}).frames || 0 }; return Math.ceil(Math.max(0, ...clips.map(c => (T.info(c.media) ? K.geo(c, take, clock).end : c.at))) / 16 - 1e-6) * 16; };
+/** a rack's script and its libraries, where there is no rack page to read them (the Synth Book) */
+const PLAIN = { ready: async () => {}, fetchText: path => root.S88L.fetchText(path), lib: async n => await root.S88L.fetchText('spl/libraries/' + n + '.spl') || root.S88L.fetchText('spl/libraries/modular/' + n + '.spl') };
 /** a rack built from its script; the notes it brings are left out */
 async function rackOf(i) {
-  const RS = root.S88RackStudio; await RS.ready(); const b = await root.S88Racks.run(await RS.fetchText('spl/racks/' + i.ref + '.spl'), { lib: RS.lib }); if (!b.ok) throw new Error(i.name + ': ' + b.error);
+  const RS = root.S88RackStudio || PLAIN; await RS.ready(); const b = await root.S88Racks.run(await RS.fetchText('spl/racks/' + i.ref + '.spl'), { lib: RS.lib }); if (!b.ok) throw new Error(i.name + ': ' + b.error);
   return { built: b.built[0] };
 }
 /** library item I for track T, as what `sound.put` takes: a function of the song as it is when it is put there */

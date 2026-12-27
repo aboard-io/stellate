@@ -210,6 +210,16 @@
   "tracks": 8
  },
  {
+  "file": "canon-at-the-well.json",
+  "name": "CANON AT THE WELL",
+  "kind": "showcase",
+  "about": "A minute in E minor for the four complex voices: a string of pails, a round in fifths, a tune that begins as wood and ends as a bell, and breath in two combs that follows it a bar behind.",
+  "bpm": 84,
+  "bars": 22,
+  "length": "1:03",
+  "tracks": 4
+ },
+ {
   "file": "band-bossa.json",
   "name": "BOSSA BAND",
   "kind": "band",

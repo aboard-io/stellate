@@ -39,7 +39,7 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 (`tests/rack-whole.test.mjs`). There are four kinds, and one way to use them:
 
 - a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`, `wavecube`,
-  and the six [monosynths](CLONES.md): `snapper`, `basement`, `cricket`, `tandem`, `taproot`, `triphammer`);
+  and the six [monosynths](CLONES.md): `snapper`, `basement`, `cricket`, `tandem`, `taproot`, `triphammer`, and the [four complex voices](COMPLEX-VOICES.md));
 - a **patch**: a MODEL with `unit: 'rack'`, `whole: 'dx7'` and the patch in `inner`. A knob inside is named by its path,
   `dx7>op2.ph`. The drawn page's settings are in `sheet`.
 - a **track**: a MODEL whose unit is `track` (`boom`, `club`, `mayfly`, `sideboard`, `jacquard`, `glass`, `cascade`). It is a whole drum track of the engine, with its kit and its own beat,
@@ -61,6 +61,10 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | Orrery | CUTOFF, RESO, FM, WHEEL, LEVEL | OUT L, OUT R |
 | Silverfish | CUTOFF, RESO, ACCENT, LEVEL | OUT |
 | Wave Cube | X, Y, Z, LEVEL | OUT |
+| Bellwether | CROSS, FM IN, FOLD, INDEX, LEVEL | OUT, FREE, LOCKED |
+| Roundelay | ROUND, SPIN, LEVEL | OUT L, OUT R, ONE, TWO, THREE |
+| Brigade | IN, BOW, PLACE, LEVEL | OUT L, OUT R, RING, SECOND |
+| Spindrift | IN, BREATH, GRIP, SECOND, LEVEL | OUT L, OUT R, FIRST, OTHER |
 | Drone Lab | CUBE X, CUBE Y, CUBE Z, FEEDBACK, DRIVE, SPACE, LEVEL | OUT L, OUT R |
 | Fourth Hand | CRANK, WOOD, LEVEL | TONGUE, PLUCK, BLOW, OUT L, OUT R |
 | STELLATE 85 | LEVEL | CHIP, FM, SPEECH, DRUMS, OUT L, OUT R |

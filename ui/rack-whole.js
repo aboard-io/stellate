@@ -19,8 +19,8 @@ const of = (g, rack, t = -1, tr = null) => W().list(g).flatMap(x => {
   const module = rack.modules.find(m => m.name === x.name), west = x.whole.lab === 'west', page = !west && x.whole.page ? LB().pageOf(x.whole.page) : null, spec = x.whole.page ? null : CL().defs[x.whole.unit]; if (!module || !west && !page && !spec) return [];
   return [{ name: x.name, whole: x.whole, node: x.node, unit: x.whole.id, module, spec, page, west, keys: page ? page.spec.keys : spec && (spec.keys || (spec.line || {}).pegs), graph: g }];
 });
-/** the only thing in a rack that has no case: { …face }, or null */
-const alone = (g, rack, t) => { const l = g.matrix || g.case ? [] : of(g, rack, t); return l.length === 1 && !rack.modules.some(m => m.name !== l[0].name && m.name !== 'KEYS' && m.name !== 'OUT') ? l[0] : null; };
+/** the only thing in a rack that has no case: { …face }, or null. NARROW: laid out for a phone, where it has such a layout */
+const alone = (g, rack, t, narrow = false) => { const l = g.matrix || g.case ? [] : of(g, rack, t); const q = l.length === 1 && !rack.modules.some(m => m.name !== l[0].name && m.name !== 'KEYS' && m.name !== 'OUT') ? l[0] : null; return q && narrow && q.spec && q.spec.phone ? { ...q, spec: { ...q.spec, ...q.spec.phone } } : q; };
 const plain = { chapter: '', year: '', subtitle: '', badge: '' }; // (a panel has its name on it, and not the page's notes)
 /** its own panel, at its own size */
 const own = (face, o) => face.west

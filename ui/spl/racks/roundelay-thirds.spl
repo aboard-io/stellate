@@ -1,0 +1,12 @@
+# ROUNDELAY THIRDS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/roundelay-thirds.spl
+# @icon T_OSC
+# @title Roundelay Thirds
+# @about Not tuned as whole numbers: what they do to one another beats and turns.
+use "complex"
+
+track.select t=1
+roundelay(rack("ROUNDELAY THIRDS"), {play: 1, step1: 0, step2: 4, step3: 8, just: 0, mod12: 0.3, ring23: 0.35, mod31: 0.3, spin: 0.5, beats: 6, fold1: 0.2, fold2: 0.2, fold3: 0.2, attack: 0.3, decay: 3, sustain: 0.7, release: 1.5})
+patch.value key="gain" value=-3.10
+pattern.len value=32
+note.add notes=chords(48, [[0, 14, [0]], [16, 14, [-2]]])

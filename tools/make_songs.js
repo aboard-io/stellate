@@ -13,7 +13,7 @@ const CHECK = process.argv.includes('--check');
 const KINDS = {
   demo: ['river', 'new-river'],
   showcase: ['acid-jam', 'trance-gate', 'choir', 'hymn', 'euclid', 'fifty-hertz', 'channel-88', 'karaoke-mall', 'necklaces', 'fugue', 'acid-line', 'matrix-room', 'matrix-motor',
-    'six-in-a-room', 'quarterly-results', 'fugue-stellate', 'turnstile', 'first-light', 'night-shift'],
+    'six-in-a-room', 'quarterly-results', 'fugue-stellate', 'turnstile', 'first-light', 'night-shift', 'canon-at-the-well'],
   band: ['band-bossa', 'band-afrobeat', 'band-jazz', 'band-acid-house', 'chant-beat', 'band-river-road'],
   extra: ['general-midi'],
   template: ['init'],
@@ -47,6 +47,7 @@ const ABOUT = {
   'turnstile': 'A dance track sung by people who are not singing: one shout played up and down the keys, a gang on the off-beat, a stadium in the break, a stamping press for a clap. No recordings: all of it is the WILD kind.',
   'first-light': 'A tune said by birds: the birdsong library turns a melody into rises, falls and trills. A bird blows a cello\'s string, a swarm holds the chord, and a harp plays the tune plainly.',
   'night-shift': 'A works at night: gears for the bass, a press for the time, steam on the off-beat, a brake with the tune, a shout into a bell, and a press given a mouth.',
+  'canon-at-the-well': 'A minute in E minor for the four complex voices: a string of pails, a round in fifths, a tune that begins as wood and ends as a bell, and breath in two combs that follows it a bar behind.',
   'band-river-road': 'The band\'s DREAM POP from a lyric of RIVER\'s, its transitions suggested by ARRANGE, sung as karaoke over a starfield.',
   'general-midi': 'THE GM CARD: its drum kit, a fingered bass, a grand piano, strings and a flute, five of its 128 programs. An extra: opening it puts the card in, 9 MB fetched then.',
   'init': 'An empty song: four tracks, an INIT kit and INIT sounds.',
