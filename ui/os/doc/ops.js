@@ -14,6 +14,16 @@ const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 /** @type {S88OpsApi['clone']} */
 const clone = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
 O.clone = clone;
+// What a room's page made (ui/room.html) holds that whole page for as long as anything here keeps it: a log of commands, a step to undo.
+// So plain lists and objects from another page are made again as this page's own. The rest, and what is ours already, is left as it is
+const plain = (/** @type {any} */ x) => { if (Array.isArray(x)) return true; const p = x && typeof x === 'object' ? Object.getPrototypeOf(x) : null; return !!p && Object.getPrototypeOf(p) === null && Object.prototype.hasOwnProperty.call(p, 'isPrototypeOf'); };
+/** @type {(x: any, deep: number) => any} */
+const again = (x, deep) => {
+  if (!plain(x) || deep > 40) return x;
+  if (Array.isArray(x)) return Array.from(x, v => again(v, deep + 1));
+  /** @type {Record<string, any>} */ const out = {}; for (const k of Object.keys(x)) out[k] = again(x[k], deep + 1); return out;
+};
+O.ours = x => x instanceof Object || !plain(x) ? x : again(x, 0);
 O.get = (doc, path) => { let o = doc; for (const k of path) { if (o == null) return undefined; o = o[k]; } return o; };
 /** @param {any} op @param {string} why @returns {never} */
 const fail = (op, why) => { throw new Error('op ' + op.op + ' ' + JSON.stringify(op.path) + ': ' + why); };
