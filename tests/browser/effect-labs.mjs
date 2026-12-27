@@ -1,7 +1,7 @@
 // node tests/browser/effect-labs.mjs
 import assert from 'node:assert/strict';
 // Worklet module fetches can bypass page.route. Serve the actual files at the origin.
-process.env.S88_ENGINE_DIR = 'build/mine';
+process.env.S88_ENGINE_DIR = 'ui';
 const { chromium, home } = await import('./site.mjs');
 const b = await chromium.launch(), errors = [];
 async function shoot(type, width, height) {
