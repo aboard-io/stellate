@@ -305,7 +305,7 @@ inline const Solid singwheel_parts[] = {
 inline const Solid snare_parts[] = {
     { Solid::CYLINDER, 0.f, -1.f, 0.f, 21.3f, 60.f },
     { Solid::CYLINDER, 0.f, 0.f, 57.4f, 19.6f, 17.8f },
-    { Solid::BOX, -19.f, 4.f, 58.8f, 3.f, 2.2f, 6.f },
+    { Solid::BOX, -14.f, 14.f, 59.f, 4.4f, 4.4f, 9.f },
     { Solid::CYLINDER, -34.f, 21.f, 0.f, 7.f, 2.6f },
     { Solid::CYLINDER, -34.f, 21.f, 0.f, 1.5f, 86.f },
     { Solid::CYLINDER, 34.f, 21.f, 0.f, 7.f, 2.6f },
