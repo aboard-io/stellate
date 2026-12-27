@@ -39,7 +39,7 @@ const doing = (/** @type {any} */ c, /** @type {string} */ name, /** @type {any}
   const there = trackOf(c.s, a.t), first = there < 0 && a.t == null && ['add', 'bring'].includes(name), t = first ? c.t : there; if (t < 0 || !c.s.tracks[t]) return { why: NONE() };
   const s = first ? bare() : read(c.s, t), by = { ...a };
   for (const k of ['slot', 'from', 'to']) if (typeof a[k] === 'string' && name !== 'from' && (name === 'tie' || k === 'slot')) { by[k] = T.slotFor(s, a[k]); if (by[k] == null) return { why: msg('tabletop-why-no-name', { name: a[k], names: s.things.map((/** @type {any} */ x) => T.called(s, x)).join(', ') }) }; }
-  const next = T.acts[name](s, by, loop(c.s, a.kind === 'tape'));
+  const next = T.acts[name](s, by, loop(c.s, a.kind === 'tape' || (name === 'bring' && !!T.START.find((/** @type {any} */ p) => p.id === a.preset)?.things.some((/** @type {any} */ x) => x.kind === 'tape'))));
   return typeof next === 'string' ? { why: next } : { t, next, first };
 };
 /** a table with nothing on it but the way in and the way out: what the first thing is stood on */
@@ -65,7 +65,7 @@ const act = (name, args, gen, more = {}) => ({
   when: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) >= 0 || ['add', 'bring'].includes(name)) && (Object.keys(args).some(k => !String(args[k]).endsWith('?') && a[k] == null) || !doing(c, name, a).why),
   whyNot: (/** @type {any} */ c, /** @type {any} */ a) => doing(c, name, a).why || '',
   gen: (/** @type {any} */ c, /** @type {any} */ r) => { const a = gen(c, r); return a && Object.keys(args).every(k => String(args[k]).endsWith('?') || a[k] != null) ? a : null; }, // (nothing there to do it to: nothing)
-  run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = doing(c, name, a); return d.next ? [...(name === 'take' ? T.stands.left(c.s, d.next) : []), ...strung(c, d.next), d.first ? hosted(d.t, d.next) : O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; }, ...more });
+  run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = doing(c, name, a); if (d.next && !d.first && O.equal(d.next, c.s.tracks[d.t].host.state)) return []; /* (it is so already: nothing to undo) */ return d.next ? [...(name === 'take' ? T.stands.left(c.s, d.next) : []), ...strung(c, d.next), d.first ? hosted(d.t, d.next) : O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; }, ...more });
 /** hits as the engine gives them, as notes @param {any} hits @param {number} len @param {(n: number) => number} as */
 const notesOf = (hits, len, as = n => n) => { // (a hit in the last half step is the next round's first)
   const list = []; for (let i = 0; i + 2 < (hits?.length || 0); i += 3) { const at = hits[i], q = Math.floor(at + 0.5); if (q < len) list.push(M.note({ s: q, o: Math.round((at - q) * 100), n: as(hits[i + 1]), l: 1, v: Math.round(20 + 107 * hits[i + 2]) })); } return list;

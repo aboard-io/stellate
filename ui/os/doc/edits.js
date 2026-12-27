@@ -200,7 +200,9 @@ E.removeTrack = (s, i) => {
   if (s.tracks.length <= 1 || !s.tracks[i]) return [];
   /** @param {number} t */
   const map = t => t === i ? -1 : t > i ? t - 1 : t;
-  return remapKeys(s, map).concat(remapInto(s, map), remapNames(s, map), remapScenes(s, map), [O.remove(['tracks'], i)]);
+  // (the track that is the room goes: who stood in it plays its own sound again)
+  const alone = s.tracks[i].host?.id === 'tabletop' ? s.tracks.flatMap((x, k) => (x.host?.id === 'stand' ? [O.set(['tracks', k, 'host'], null)] : [])) : [];
+  return alone.concat(remapKeys(s, map), remapInto(s, map), remapNames(s, map), remapScenes(s, map), [O.remove(['tracks'], i)]);
 };
 // A copied voice must have a private program and table, even for layered racks.
 /** @param {any} s @param {any} copy @returns {Op[] | null} */
@@ -234,6 +236,7 @@ E.duplicateTrack = (s, i) => {
   // (the tracks' names for each other first: the copy is of the track as it is after that)
   const names = remapKeys(s, map).concat(remapInto(s, map), remapNames(s, map)), c = clone(O.applyAll(s, names).tracks[i]);
   delete c.voiceOf; // (a copy of an echo is a track like any other)
+  if (c.host?.id === 'tabletop') c.host = null; // (a song has one room: the copy plays its own sound)
   const designs = copyDesigns(s, c);
   if (!designs) return [];
   c.name = (c.name.slice(0, 22) + ' 2'); c.midiCh = Math.min(16, s.tracks.length + 1);
