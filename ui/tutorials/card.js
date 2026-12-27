@@ -339,7 +339,7 @@ function basics() {
   const [title, detail, action, result] = [
     ['Tracks play together', 'Stellate is a music studio. Read a song from left to right. Each row is a track for one sound. Here, drums and bass play together.', 'Hide the bass', 'Only the drums are left. You can change one track without changing the others.'],
     ['Bars count time', 'A beat is the pulse you tap along to. A bar is a group of beats. Count four beats in each bar of this example.', 'Count in three', 'In 3/4, count 1, 2, 3 and start again. There are still two bars here.'],
-    ['Patterns repeat', 'A pattern is a short set of notes or drum hits on one track. Here the same one-bar drum pattern, A, repeats in bar 2.', 'Change pattern A', 'Both bars changed because they share a pattern. In Notes, choose Make this one different to edit just one.'],
+    ['Patterns repeat', 'A pattern is a short set of notes or drum hits on one track. Here the same one-bar drum pattern, A, repeats in bar 2.', 'Change pattern A', 'Both bars changed because they share a pattern. In Notes, choose Make unique to edit just one.'],
     ['Parts shape the song', 'A part is a stretch of the song that includes all tracks. Here the verse lasts two bars. Add a chorus after it.', 'Add a chorus', 'The chorus uses the same drum pattern and brings in bass. Read across for what changes, down for what plays together.']
   ][i];
   const row = (name, cells, kind) => H('div', { class: 'tour-row ' + kind }, H('b', null, name), cells.map(x => H('span', x === '–' ? { class: 'silent', 'aria-label': msg('card-silent') } : null, x)));

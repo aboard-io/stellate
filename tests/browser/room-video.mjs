@@ -378,13 +378,12 @@ try {
         await mouse.down();
         await mouse.move(x + 30, y);
         await r.page.keyboard.press('Escape');
-        await r.page.locator('.room').waitFor({ state: 'detached' });
         await mouse.move(x + 60, y);
         const stuck = await r.evaluate(() => window.S88Plain.dragging);
         await mouse.up();
-        await r.evaluate(() => { window.S88Plain.dragging = false; });
-        await r.enter('room:video');
         assert.equal(!!stuck, false, name);
+        // (the room stays: Escape is of what was held. A second one goes out)
+        assert.equal(await r.page.locator('.room').count(), 1, name + ': the room stays');
       }
     },
     'a shelf that comes late leaves Find alone': async () => {

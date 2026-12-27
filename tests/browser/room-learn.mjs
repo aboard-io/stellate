@@ -16,8 +16,8 @@ try {
   await enter('course:bass'); await page.waitForSelector('.r-learn .gpad svg'); const steps = () => page.evaluate(() => [window.S88Doc.history.length, window.S88.song.tracks.reduce((a, t) => a + t.patterns.length, 0)]), was = await steps();
   await page.focus('.r-learn .gpad'); await page.keyboard.press('Enter'); assert.equal(await page.locator('.r-learn .n').count(), 1, 'Enter writes a note'); await K('lundo').click(); assert.equal(await page.locator('.r-learn .n').count(), 0, 'Take back');
   const more = async name => { await K('lmore').click(); await page.locator('.pl-pop').getByText(name).first().click(); };
-  await more('Show the answer'); await page.getByText('Model answer.',{exact:false}).first().waitFor(); assert.ok(!await page.evaluate(()=>S88Learn.state.progress.done['bass:0'])); await K('mine').click(); await page.waitForFunction(() => !document.querySelector('.r-learn .now').hidden); await K('mine').click();
-  await more('Put it in the song'); assert.deepEqual(await steps(), [was[0] + 1, was[1] + 2], 'one step: the chords and the bass'); await undo(); assert.equal((await steps())[1], was[1], 'undone');
+  await more('Show answer'); await page.getByText('Model answer.',{exact:false}).first().waitFor(); assert.ok(!await page.evaluate(()=>S88Learn.state.progress.done['bass:0'])); await K('mine').click(); await page.waitForFunction(() => !document.querySelector('.r-learn .now').hidden); await K('mine').click();
+  await more('Put in song'); assert.deepEqual(await steps(), [was[0] + 1, was[1] + 2], 'one step: the chords and the bass'); await undo(); assert.equal((await steps())[1], was[1], 'undone');
 
   await enter('learn:cof'); await K('cf0.7').click(); const key = () => page.evaluate(() => window.S88.song.key), k0 = await key(); await K('setkey').click(); assert.equal(await key(), 7); await undo(); assert.equal(await key(), k0);
   await enter('learn:ear'); await K('hear').click(); await K('an0').click(); assert.match(await page.locator('.r-learn .said').innerText(), /^(Yes|That was not)/);

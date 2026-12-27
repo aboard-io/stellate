@@ -18,10 +18,12 @@ for (const [name, width, height] of [['desk', 1280, 860], ['phone', 390, 844]]) 
     await f.waitForFunction(() => window.S88LessonRoom.kernel.S88App.lineRooms.words.at() > 0, null, { timeout: 30000 });
     // tapped with the strong syllables as they are heard, by the page's own clock
     await K(() => { const R = window.S88LessonRoom.kernel.S88App.lineRooms.words; let was = null; window.beats = setInterval(() => { const at = R.at(); if (at == null) return; for (const q of R.targets('strong').at) if (was != null && was <= at && q > was && q <= at) { const b = document.querySelector('.ry-pad'); if (b) { b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); } } was = at; }, 8); });
-    await f.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.step === 1, null, { timeout: 40000 }); await K(() => clearInterval(window.beats));
+    await f.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.won, null, { timeout: 40000 }); await K(() => clearInterval(window.beats)); // (who goes on tapping is let go on: the next step comes when the hand rests)
+    await f.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.step === 1, null, { timeout: 40000 });
     // the line dragged back by two steps
     const b = await f.locator('.wl-b[data-k="3"]').first().boundingBox(), lane = await f.locator('.wl-lane').first().boundingBox(), w = lane.width / (name === 'desk' ? 32 : 16); await page.mouse.move(b.x + b.width / 2, b.y + 20); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 - w * 1, b.y + 20, { steps: 4 }); await page.mouse.move(b.x + b.width / 2 - w * 2, b.y + 20, { steps: 4 }); await page.mouse.up();
-    await f.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.step === 2, null, { timeout: 9000 });
+    await f.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.won, null, { timeout: 9000 }); // (then it is heard to its end)
+    await f.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.step === 2, null, { timeout: 40000 });
     // a syllable raised with the arrow keys, and the focus stays on it
     await to(3); await page.waitForTimeout(300); await f.locator('.wl-b[data-k="3"]').first().focus(); await page.keyboard.press('ArrowUp'); await f.waitForFunction(() => window.S88LessonRoom.kernel.S88App.roomScore() && window.S88LessonRoom.kernel.S88App.roomScore().ok || window.S88LessonRoom.kernel.S88State.U.room.won); assert.equal(await K(() => document.activeElement.dataset.k), '3');
     await to(6); await f.locator('.wl-b[data-k="1"]').first().click(); await f.locator('.wl-word').fill('wa-'); await page.keyboard.press('Enter'); await f.waitForFunction(() => window.S88LessonRoom.kernel.S88App.lineRooms.words.now().voices[0].cells[1].w === 'wa-');

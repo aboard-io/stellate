@@ -52,7 +52,7 @@ let tutorial = {
     {
       goal: "Leave out the piano",
       why: "Leave the first two beats silent to bring the cello to the front without turning it up. On beat 3 you’ll hear the bow stroke on its own where you heard it under the piano before.",
-      ask: "Press Show me for Keys in part 2. Press Make this one different (in the menu of the length on a phone). Press the note, then Remove.",
+      ask: "Press Show me for Keys in part 2. Press Make unique (in the menu of the length on a phone). Press the note, then Remove.",
       at: "notes 2 3", focus: ["tab:clip", "notes", "only"],
       check: [{part: 1, track: 3, silent: false}, {part: 2, track: 3, silent: true}, {part: 2, track: 4, silent: false}],
       do: {say: "Do it for me", own: true, notes: []},
@@ -68,7 +68,7 @@ let tutorial = {
     {
       goal: "Try major and minor",
       why: "Save the third for beat 4 so the return starts just like the opening. C4 gives you a minor third above A3. Raise it a semitone to C♯4 and you’ll hear A major over the same bass.",
-      ask: "Press Show me for Keys in part 3, then Make this one different. Write C4 at the start of beat 4, the thirteenth square. Then try C#4 instead, and keep the one you like.",
+      ask: "Press Show me for Keys in part 3, then Make unique. Write C4 at the start of beat 4, the thirteenth square. Then try C#4 instead, and keep the one you like.",
       at: "notes 3 3", focus: ["tab:clip", "notes", "only"],
       check: [{part: 3, track: 3, notes: 1, from: 13, to: 16}, {part: 3, track: 3, own: true}],
       do: {say: "Write it for me", own: true, notes: [[1, "E4", 16], [13, "C4", 8, 84]]},

@@ -487,13 +487,6 @@
    ]
   },
   {
-   "id": "0215f9dd32",
-   "text": "Press Show me. Press Make this one different before adding notes (on a phone it is in the menu of the length). Tap the first square of the third part on a tinted A row.",
-   "at": [
-    "tutorials/bigger:63 map:ask"
-   ]
-  },
-  {
    "id": "021664151e",
    "text": "fires it at MODE 0. PULSE is the last tenth of each period, so a sequencer it moves plays its first stage first.",
    "at": [
@@ -1644,6 +1637,13 @@
    "text": "Patch a cable from 266 UNCERTAINTY FLUCT 1 to 259 COMPLEX 1 FM CV.",
    "at": [
     "studios/west-200:74 step(ask)"
+   ]
+  },
+  {
+   "id": "07075e3924",
+   "text": "Press Show me for Keys in part 3, then Make unique. Write C4 at the start of beat 4, the thirteenth square. Then try C#4 instead, and keep the one you like.",
+   "at": [
+    "tutorials/return:71 map:ask"
    ]
   },
   {
@@ -3107,13 +3107,6 @@
    ]
   },
   {
-   "id": "0c938c150d",
-   "text": "Press Show me, then Make this one different. Keep the first A1. Add A1 on 7 and 11, C2 on 15, then A1 on 19 and 23. Scroll right for G1 on 27 and 31.",
-   "at": [
-    "tutorials/drop:87 map:ask"
-   ]
-  },
-  {
    "id": "0c98ff82d1",
    "text": "Drag the TONE orb across the lattice",
    "at": [
@@ -4311,13 +4304,6 @@
    ]
   },
   {
-   "id": "10d12228b9",
-   "text": "Press Show me for Bass in the middle part. Press Make this one different (on a phone it is in the menu of the length). Press the bass note, then Remove.",
-   "at": [
-    "tutorials/drop:51 map:ask"
-   ]
-  },
-  {
    "id": "10d2104cdc",
    "text": "Short, long, long: this foot is said fa-u-lon. Three of them and a shorter one make motaqareb, the metre of the whole Shahnameh.",
    "at": [
@@ -5241,6 +5227,13 @@
    "text": "Frozen grain buffer, glistening modal bells.",
    "at": [
     "presets/recipes:97 map:about"
+   ]
+  },
+  {
+   "id": "145f39c32c",
+   "text": "Press Show me, then Make unique. Hold the notes of the last three bars and drag them to E2, D2, then G2.",
+   "at": [
+    "tutorials/minuet:122 map:ask"
    ]
   },
   {
@@ -6478,13 +6471,6 @@
    "text": "Follow a violin and a cello as they move together and apart.",
    "at": [
     "lessons/voices:1 @study"
-   ]
-  },
-  {
-   "id": "197bc029b5",
-   "text": "Press Show me, then Make this one different. Hold the notes of the last three bars and drag them to E2, D2, then G2.",
-   "at": [
-    "tutorials/minuet:122 map:ask"
    ]
   },
   {
@@ -10231,13 +10217,6 @@
    "text": "WEST 277 DELAY",
    "at": [
     "libraries/west200-shapers:193 @module"
-   ]
-  },
-  {
-   "id": "26cab8d742",
-   "text": "Press Show me for Drums in the middle part. Press Make this one different. Press ⋯ beside the kick and choose Clear the row.",
-   "at": [
-    "tutorials/drop:60 map:ask"
    ]
   },
   {
@@ -14115,6 +14094,13 @@
    ]
   },
   {
+   "id": "34d22fa588",
+   "text": "Press Show me. Press Make unique before adding notes (on a phone it is in the menu of the length). Tap the first square of the third part on a tinted A row.",
+   "at": [
+    "tutorials/bigger:63 map:ask"
+   ]
+  },
+  {
    "id": "34da76ee9d",
    "text": "Where the fingers go",
    "at": [
@@ -15429,6 +15415,13 @@
    "text": "THE SEVENTH",
    "at": [
     "courses/harmony:139 phase(title)"
+   ]
+  },
+  {
+   "id": "393f812c62",
+   "text": "Press Show me, then Make unique. Keep the first A1. Add A1 on 7 and 11, C2 on 15, then A1 on 19 and 23. Scroll right for G1 on 27 and 31.",
+   "at": [
+    "tutorials/drop:87 map:ask"
    ]
   },
   {
@@ -17347,13 +17340,6 @@
    "text": "Pick one held note. Does it blend into the new chord or stand out more clearly?",
    "at": [
     "studios/melody:46 tunehear(recap)"
-   ]
-  },
-  {
-   "id": "4061f028ef",
-   "text": "Press Show me for the guitar in part 1. Press Make this one different (in the menu of the length on a phone). Press each note, then Remove, or use the button below to clear them all.",
-   "at": [
-    "tutorials/rock:115 map:ask"
    ]
   },
   {
@@ -28124,6 +28110,13 @@
    ]
   },
   {
+   "id": "67f33d8500",
+   "text": "Press Show me for Drums in the middle part. Press Make unique. Press ⋯ beside the kick and choose Clear the row.",
+   "at": [
+    "tutorials/drop:60 map:ask"
+   ]
+  },
+  {
    "id": "67f7a524a3",
    "text": "the note; F CV 1 and F CV 2 open it by octaves. RES past 1 and it sings. The amplifier opens by GAIN and by A CV 1",
    "at": [
@@ -28827,13 +28820,6 @@
    ]
   },
   {
-   "id": "6a80b831eb",
-   "text": "Press Show me to open the devices of Bass. While the song plays, drag the Cutoff point on the Filter a long way left and back.",
-   "at": [
-    "tutorials/acid:97 map:ask"
-   ]
-  },
-  {
    "id": "6a838b3616",
    "text": "Take the working out away.",
    "at": [
@@ -29023,13 +29009,6 @@
    "text": "String resonance decay",
    "at": [
     "instruments/supersaw-board:17 control(tip)"
-   ]
-  },
-  {
-   "id": "6b0b71288a",
-   "text": "Press Show me for the bass in part 2, then Make this one different (on a phone it is in the menu of the length). Replace the ending with D2, E2 and G2 on steps 14, 15 and 16.",
-   "at": [
-    "tutorials/acid:113 map:ask"
    ]
   },
   {
@@ -31327,6 +31306,13 @@
    ]
   },
   {
+   "id": "731a37a577",
+   "text": "Press Show me for Bass in the middle part. Press Make unique (on a phone it is in the menu of the length). Press the bass note, then Remove.",
+   "at": [
+    "tutorials/drop:51 map:ask"
+   ]
+  },
+  {
    "id": "7328c63814",
    "text": "Borrowed the other way: a major chord to end a minor piece. European church music did it long ago, and the name for it is a Picardy third.",
    "at": [
@@ -31754,6 +31740,13 @@
    "text": "A recorded palm-muted electric guitar with an echo.",
    "at": [
     "presets/guitar:303 map:about"
+   ]
+  },
+  {
+   "id": "74d9030b0e",
+   "text": "Press Show me for the third part, then Make unique. Add open hats on row 5, Club open, halfway between kicks. Start in the third square and repeat every four squares.",
+   "at": [
+    "tutorials/drop:78 map:ask"
    ]
   },
   {
@@ -37068,6 +37061,13 @@
    ]
   },
   {
+   "id": "88a9c09244",
+   "text": "Press Show me, then Make unique. Hold the notes of the last three bars and drag them to C4, C4, then B3.",
+   "at": [
+    "tutorials/minuet:131 map:ask"
+   ]
+  },
+  {
    "id": "88b4950d09",
    "text": "Hold a strong word",
    "at": [
@@ -38550,13 +38550,6 @@
     "libraries/studios:152 map:labels"
    ],
    "max": 14
-  },
-  {
-   "id": "8d9caf7c95",
-   "text": "Press Show me, then Make this one different. Hold the notes of the last three bars and drag them to C4, C4, then B3.",
-   "at": [
-    "tutorials/minuet:131 map:ask"
-   ]
   },
   {
    "id": "8d9ee41228",
@@ -42505,6 +42498,13 @@
    "text": "The reese has high frequencies that can cover the hats and the sharp start of the snare. Lowering the filter cutoff reduces those frequencies.",
    "at": [
     "studios/drum-and-bass:184 because(why)"
+   ]
+  },
+  {
+   "id": "9b9a9d3f30",
+   "text": "Press Show me for the bass in part 2, then Make unique (on a phone it is in the menu of the length). Replace the ending with D2, E2 and G2 on steps 14, 15 and 16.",
+   "at": [
+    "tutorials/acid:113 map:ask"
    ]
   },
   {
@@ -47734,13 +47734,6 @@
    "max": 140
   },
   {
-   "id": "af1e166273",
-   "text": "Press Show me, then Make this one different (in the length menu on a phone). Drag the notes in bars 2 and 3 to E5, D5, C5, then D5, A4, F#4. Remove both notes in bar 4. Drag G4 from step 37 to the end.",
-   "at": [
-    "tutorials/minuet:113 map:ask"
-   ]
-  },
-  {
    "id": "af23514c86",
    "text": "Major sounds bright, minor darker. One note makes the difference: the middle one, the third, a half step lower in minor.",
    "at": [
@@ -51854,13 +51847,6 @@
    ]
   },
   {
-   "id": "be09cf173c",
-   "text": "Press Show me for Keys in part 3, then Make this one different. Write C4 at the start of beat 4, the thirteenth square. Then try C#4 instead, and keep the one you like.",
-   "at": [
-    "tutorials/return:71 map:ask"
-   ]
-  },
-  {
    "id": "be13ffcaa7",
    "text": "Pentatonic",
    "at": [
@@ -54852,6 +54838,13 @@
    "text": "French has no strong syllable in every word. The weight falls on the end of the phrase, and Au clair de la lune holds its long notes there.",
    "at": [
     "studios/words-stress:16 beating(recap)"
+   ]
+  },
+  {
+   "id": "c904c06320",
+   "text": "Press Show me to open the devices of Bass. While the song plays, drag the Cutoff point on the Filter a long way left and back.",
+   "at": [
+    "tutorials/acid:97 map:ask"
    ]
   },
   {
@@ -59442,13 +59435,6 @@
    ]
   },
   {
-   "id": "d917e2bf9a",
-   "text": "Press Show me for the third part, then Make this one different. Add open hats on row 5, Club open, halfway between kicks. Start in the third square and repeat every four squares.",
-   "at": [
-    "tutorials/drop:78 map:ask"
-   ]
-  },
-  {
    "id": "d919229809",
    "text": "Add the bass and the tenor to the lead.",
    "at": [
@@ -62594,6 +62580,13 @@
    "max": 40
   },
   {
+   "id": "e4cfbce9d5",
+   "text": "Press Show me for Keys in part 2. Press Make unique (in the menu of the length on a phone). Press the note, then Remove.",
+   "at": [
+    "tutorials/return:55 map:ask"
+   ]
+  },
+  {
    "id": "e4df7ab42d",
    "text": "Follow the line under the beats to mix from A to B.",
    "at": [
@@ -64297,6 +64290,13 @@
    "text": "The example includes both kinds of parallel motion. Choose Show to locate them.",
    "at": [
     "courses/harmony:84 card(text)"
+   ]
+  },
+  {
+   "id": "ea8ef56983",
+   "text": "Press Show me for the guitar in part 1. Press Make unique (in the menu of the length on a phone). Press each note, then Remove, or use the button below to clear them all.",
+   "at": [
+    "tutorials/rock:115 map:ask"
    ]
   },
   {
@@ -66364,6 +66364,13 @@
    "text": "Listen to two adjacent notes. Can you hear a dip in brightness between them?",
    "at": [
     "studios/acid-line:72 step(recap)"
+   ]
+  },
+  {
+   "id": "f24f97631d",
+   "text": "Press Show me, then Make unique (in the length menu on a phone). Drag the notes in bars 2 and 3 to E5, D5, C5, then D5, A4, F#4. Remove both notes in bar 4. Drag G4 from step 37 to the end.",
+   "at": [
+    "tutorials/minuet:113 map:ask"
    ]
   },
   {
@@ -69237,13 +69244,6 @@
    "text": "A recorded violin with late vibrato.",
    "at": [
     "presets/strings:22 map:about"
-   ]
-  },
-  {
-   "id": "fcebdefb6c",
-   "text": "Press Show me for Keys in part 2. Press Make this one different (in the menu of the length on a phone). Press the note, then Remove.",
-   "at": [
-    "tutorials/return:55 map:ask"
    ]
   },
   {

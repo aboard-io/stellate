@@ -122,7 +122,7 @@ function beginner() {
   const hold = (from, to, row) => pull([from, row], [to, row]);
   /** a phone has less room over the notes: this is in the menu of the length */
   const different = async () => {
-    if (await k('different').isVisible()) return press('Make this one different', k('different'));
+    if (await k('different').isVisible()) return press('Make unique', k('different'));
     // (a lesson says once where it is on a phone)
     if (!told) { assert.ok(says.includes('menu of the length'), 'the text does not say where it is on a phone: ' + says); told = true; }
     await go(k('length')); await rest(200);
@@ -247,7 +247,7 @@ function beginner() {
         assert.match(says, /the Cutoff point/); await drag([x, y], [x - 70, y]); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 130, n.y + n.height / 2]);
       }, '.draw .rg-strip i[data-song="tracks.1.patch.cut"]'],
       ['Copy the first part', parts(1), add],
-      ['Vary the bass ending', async () => { await different(); await tap([15], 40); }, '[data-k=different]'],
+      ['Vary the bass ending', async () => { await different(); await tap([15], 40); }, only],
       ['Balance the mix', balance, '[data-k="mx.menu"]'],
       ['Listen across the change', hear(9)],
     ],

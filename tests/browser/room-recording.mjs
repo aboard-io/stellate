@@ -16,8 +16,8 @@ try {
   await p.locator('.r-recording input[type=file]').setInputFiles({ name: 'Beats.wav', mimeType: 'audio/wav', buffer: wav }); await p.waitForFunction(() => window.S88.song.tracks.at(-1).clips.length === 1);
   await key('Find its tempo').click(); await p.waitForFunction(() => window.S88.song.tracks.at(-1).clips[0].lock === 1, null, { timeout: 15000 }); let c = (await clips())[0]; assert.ok(Math.abs(c.bpm - 120) < 0.5, 'its tempo is found'); assert.equal(c.at, 0);
   const b = await p.locator('.rec-view canvas').boundingBox(), px = b.width / 256, drag = async (x0, y, x1) => { await p.mouse.move(b.x + x0, b.y + y); await p.mouse.down(); await p.mouse.move(b.x + (x0 + x1) / 2, b.y + y, { steps: 3 }); await p.mouse.move(b.x + x1, b.y + y, { steps: 3 }); await p.mouse.up(); };
-  let was = await steps(); await drag(80, 250, 80 + 32 * px); assert.equal((await clips())[0].at, 32, 'moved two bars'); assert.equal(await steps(), was + 1, 'a drag is one step');
-  await drag(64 * px, 250, 56 * px); assert.ok(Math.abs((await clips())[0].len - rate * 3) < 4, 'its end trimmed by two beats'); await drag(32 * px + 9, 53, 32 * px + 50); assert.ok((await clips())[0].fadeIn > rate / 4, 'faded in');
+  let was = await steps(); await drag(80, 120, 80 + 32 * px); assert.equal((await clips())[0].at, 32, 'moved two bars'); assert.equal(await steps(), was + 1, 'a drag is one step');
+  await drag(64 * px, 120, 56 * px); assert.ok(Math.abs((await clips())[0].len - rate * 3) < 4, 'its end trimmed by two beats'); await drag(32 * px + 9, 53, 32 * px + 50); assert.ok((await clips())[0].fadeIn > rate / 4, 'faded in');
   await p.mouse.click(b.x + 44 * px, b.y + 12); await p.keyboard.press('s'); await p.keyboard.press('r'); c = await clips(); assert.equal(c.length, 2, 'split'); assert.equal(c[1].rev, 1, 'turned round');
   was = await steps(); await p.evaluate(() => window.S88C.exec('edit.undo')); await p.evaluate(() => window.S88C.exec('edit.undo')); assert.equal((await clips()).length, 1, 'undone');
   // it is heard: every other row silent

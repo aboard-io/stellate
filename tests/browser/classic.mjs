@@ -475,7 +475,7 @@ try {
   await tabIs(q, 'devices');
   await q.locator('.dv [data-card]').first().waitFor();
   const cards = await q.evaluate(() => [...document.querySelectorAll('.dv [data-card]')].map(e => e.dataset.card.replace(/\d.*$/, '')));
-  assert.equal(cards.filter(x => !x.startsWith('lyrics'))[0], 'device', cards.join()); assert.ok(cards[0].startsWith('lyrics'), 'the words first: ' + cards.join()); assert.equal(cards.at(-1), 'channelt', cards.join());
+  assert.equal(cards.filter(x => !x.startsWith('lyrics'))[0], 'device', cards.join()); assert.ok(cards[0].startsWith('lyrics'), 'the words first: ' + cards.join()); assert.deepEqual(cards.slice(cards.indexOf('channelt')), ['channelt', 'keys', 'record', 'loops'], cards.join()); // (last of the sound; then what plays it)
   const effects = t => song(q, `s.tracks[${t}].inserts.filter(x => x?.type && x.type !== 'OFF').map(x => x.type + (x.on === false || x.on === 0 || x.bypass ? ' off' : '')).join()`);
   await k(q, 'tr1').dblclick();
   await until(() => S88Surface.page.g.U.t === 1 && document.querySelector('[data-card^=device1]'));
@@ -574,7 +574,7 @@ try {
   await q.evaluate(() => S88Surface.visit('mix'));
   await tabIs(q, 'mixer');
   await k(q, 'mx.menu').click();
-  assert.deepEqual(await q.locator('.pl-pop [role=menuitem]').allTextContents(), ['Console', 'Balance levels', 'Add group', 'Add shared effect']);
+  assert.deepEqual(await q.locator('.pl-pop [role=menuitem]').allTextContents(), ['Console', 'Balance levels', 'Compare from here', 'Add group', 'Add shared effect']);
   await q.keyboard.press('Escape');
   await q.locator('.mxst [data-k="tr2.mute"]').click();
   await until(() => [...document.querySelectorAll('[data-k="tr2.mute"]')].length === 2 && [...document.querySelectorAll('[data-k="tr2.mute"]')].every(e => e.getAttribute('aria-pressed') === 'true'));

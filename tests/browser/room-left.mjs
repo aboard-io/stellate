@@ -84,11 +84,11 @@ await page.locator('.finder input').first().click();
 await page.keyboard.type('bass');
 await stays(p, 'a word is written in the browser');
 await page.locator('#daw [data-in=bar] [data-k=song]').click();
-await page.getByRole('menuitem', { name: 'Settings' }).click();
-await page.getByRole('menu', { name: 'Settings' }).waitFor();
-await stays(p, 'Settings are open');
+await page.getByRole('menuitem', { name: 'Language…' }).click();
+await page.getByRole('menu', { name: 'Language' }).waitFor();
+await stays(p, 'the languages are open');
 await page.keyboard.press('Escape');
-await stays(p, 'Settings are put away');
+await stays(p, 'the languages are put away');
 await page.locator('.fb [data-k=feedback]').last().click();
 await page.locator('.fb-strip [data-k=feedback-whole]').click();
 await page.locator('.fb-sheet textarea').fill('A comment');
@@ -125,7 +125,6 @@ for (const [id, name] of [['manual.acid', 'a chapter'], ['song:acid-line', 'a so
   await again(p);
   await page.locator('.finder input').first().fill('acid line');
   await page.locator(`.finder [data-id="${id}"]`).click();
-  await page.locator('.finder').getByRole('button', { name: 'Open', exact: true }).click();
   await gone(p, name + ' is opened from the browser');
   if (await page.locator('.room').count()) await page.keyboard.press('Escape');
 }
@@ -140,7 +139,7 @@ for (const file of ['', ...FILES]) {
   const was = await page.evaluate(() => window.S88.song.id), what = file ? 'the file ' + path.basename(file) : 'a new song';
   if (file) {
     const chooser = page.waitForEvent('filechooser');
-    await ofMenu(/^Open a file/);
+    await ofMenu(/^Open file/);
     await (await chooser).setFiles(file);
   } else await ofMenu(/^New song/);
   await page.waitForFunction(id => window.S88.song.id !== id, was);

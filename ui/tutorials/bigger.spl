@@ -60,7 +60,7 @@ let tutorial = {
     {
       goal: "Place the stab",
       why: "Try A3, two octaves above the bass note A1. You’ll hear the same A much higher up, where it’s easier to pick out the chord.",
-      ask: "Press Show me. Press Make this one different before adding notes (on a phone it is in the menu of the length). Tap the first square of the third part on a tinted A row.",
+      ask: "Press Show me. Press Make unique before adding notes (on a phone it is in the menu of the length). Tap the first square of the third part on a tinted A row.",
       at: "notes 3 3", focus: ["tab:clip", "notes", "only"],
       check: [{part: 1, track: 3, silent: true}, {part: 2, track: 3, silent: true}, {part: 3, track: 3, on: [1]}],
       do: {say: "Write one for me", own: true, notes: [[1, "A3", 3, 112]]},

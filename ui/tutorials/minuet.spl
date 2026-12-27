@@ -110,7 +110,7 @@ let tutorial = {
     {
       goal: "Answer on G",
       why: "Sing F♯ up to G. That last semitone leads you home. Hold G for the whole bar so the tune comes to rest.",
-      ask: "Press Show me, then Make this one different (in the length menu on a phone). Drag the notes in bars 2 and 3 to E5, D5, C5, then D5, A4, F#4. Remove both notes in bar 4. Drag G4 from step 37 to the end.",
+      ask: "Press Show me, then Make unique (in the length menu on a phone). Drag the notes in bars 2 and 3 to E5, D5, C5, then D5, A4, F#4. Remove both notes in bar 4. Drag G4 from step 37 to the end.",
       at: "notes 2 3", focus: ["tab:clip", "notes", "only"],
       check: {part: 2, track: 3, changed: 2, on: [1, 5, 9, 37], off: [41], long: 12, in_key: true, own: true, ends: ["G"]},
       do: {say: "Write one for me", own: true, notes: [[1, "G4", 4], [5, "B4", 4], [9, "D5", 4], [13, "E5", 4], [17, "D5", 4], [21, "C5", 4], [25, "D5", 4], [29, "A4", 4], [33, "F#4", 4], [37, "G4", 12]]},
@@ -119,7 +119,7 @@ let tutorial = {
     {
       goal: "End the bass on G",
       why: "From D2 up to G2 is a perfect fourth. That move from the fifth note of the scale to the tonic helps make the ending sound final.",
-      ask: "Press Show me, then Make this one different. Hold the notes of the last three bars and drag them to E2, D2, then G2.",
+      ask: "Press Show me, then Make unique. Hold the notes of the last three bars and drag them to E2, D2, then G2.",
       at: "notes 2 2", focus: ["tab:clip", "notes", "only"],
       check: {part: 2, track: 2, changed: 2, own: true, in_key: true, ends: ["G"]},
       do: {say: "Write it for me", own: true, notes: [[1, "G2", 12], [13, "E2", 12], [25, "D2", 12], [37, "G2", 12]]},
@@ -128,7 +128,7 @@ let tutorial = {
     {
       goal: "Resolve C to B",
       why: "C over the D bass gives you the seventh of D7. Let C4 fall a semitone to B3, the third of G major.",
-      ask: "Press Show me, then Make this one different. Hold the notes of the last three bars and drag them to C4, C4, then B3.",
+      ask: "Press Show me, then Make unique. Hold the notes of the last three bars and drag them to C4, C4, then B3.",
       at: "notes 2 4", focus: ["tab:clip", "notes", "only"],
       check: {part: 2, track: 4, changed: 2, own: true, in_key: true, ends: ["B"]},
       do: {say: "Write it for me", own: true, notes: [[1, "D4", 12, 74], [13, "C4", 12, 74], [25, "C4", 12, 74], [37, "B3", 12, 74]]},

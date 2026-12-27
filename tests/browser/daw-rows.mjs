@@ -60,15 +60,15 @@ try {
   }
   // the feel: drawn, and one step however long the drag
   await lane('Feel'); [x, y] = await mid(p.locator('.curve .dotp').first()); await drag(x, y, x, y - 18); assert.notEqual(await song(), start, 'the parts follow the line'); await undo(); await same('the feel is one step'); await k('rows').click(); await item('Feel'); await settle();
-  // the bass's level, drawn: a flat line at what it is, one point pulled down
+  // the bass's level, drawn: a line with nothing on it until a point is drawn, and that pulled down
   const was = await ev(() => window.S88.song.tracks[1].level);
   // (its own button, in its head: a track that has no line yet asks what is to move)
   await k('tr1.lanes').click(); await p.getByRole('menuitem', { name: 'Level', exact: true }).click(); await settle();
-  const pts = () => ev(() => window.S88.song.automation.at(-1).points.map(q => [q.bar, Math.round(q.val * 100)])); assert.deepEqual((await pts()).map(q => q[1]), [Math.round(was), Math.round(was)]);
-  [x, y] = await mid(p.locator('.curve .dotp').first()); await drag(x, y, x, y + 60); assert.equal((await pts())[0][1], 0); const drawn = await song();
+  const pts = () => ev(() => window.S88.song.automation.at(-1).points.map(q => [q.bar, Math.round(q.val * 100)])); assert.deepEqual(await pts(), []);
+  r = await p.locator('.curve').first().boundingBox(); await drag(r.x + 3, r.y + r.height / 2, r.x + 3, r.y + r.height / 2 + 60); await drag(r.x + ppb * 8, r.y + r.height / 2, r.x + ppb * 8, r.y + 8); assert.equal((await pts())[0][1], 0); assert.equal((await pts()).length, 2); const drawn = await song();
   await ev(() => { window.steps = 0; window.S88Doc.listeners.push((w, o, rec) => { if (rec && rec.length) window.steps++; }); }); await k('start').click(); await k('play').click(); await p.waitForFunction(() => window.S88App.playing()); await p.waitForTimeout(1200);
   assert.ok(await ev(() => window.S88.song.tracks[1].level) < was, 'it moves'); await k('play').click(); await p.waitForTimeout(400); assert.equal(await ev(() => window.S88.song.tracks[1].level), was, 'and comes back'); assert.equal(await ev(() => window.steps), 0, 'with no step of undo'); assert.ok(await song() === drawn);
-  assert.ok(await ev(() => window.S88ExportPage.plan(window.S88.song, { mix: true, tail: 0 }).auto.length) > 5, 'export plays it'); await undo(); await undo(); await same('a lane is two steps');
+  assert.ok(await ev(() => window.S88ExportPage.plan(window.S88.song, { mix: true, tail: 0 }).auto.length) > 5, 'export plays it'); for (let i = 0; i < 3; i++) await undo(); await same('a line and each of its points is a step');
   // the video: composed to fit, a scene stretched, something taken out of it, undone
   await lane('Video'); await k('vs1').waitFor({ timeout: 30000 }); assert.equal(await p.locator('.vsc').count(), await ev(() => window.S88.song.sections.length));
   // (its edge is dragged on its lane. A press on it opens the video over the song)

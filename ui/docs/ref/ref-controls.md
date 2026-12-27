@@ -607,7 +607,7 @@ Table: Notes
 | **Snap** | Bar, Beat, Half beat, Triplets, Step, Half step, Off | Sets the grid that a note moves on. |
 | **Zoom** | Zoom out, Zoom in, Fit | Shows more or fewer steps of the pattern. |
 | **Pattern length** | 1, 2 or 4 bars, Twice as long | Sets how long the pattern is before it repeats. Twice as long has the notes again in the second half. |
-| **Make this one different** | Button | Gives the chosen part notes of its own, when other parts play the same ones. |
+| **Make unique** | Button | Gives the chosen part notes of its own, when other parts play the same ones. |
 | **Transforms** | ON, OFF | Opens the changes that go bar by bar. |
 | **Rules** | ON, OFF | Opens the rules and lanes that change what plays. |
 | **SUB** | ON, OFF | Opens the boxes of notes that differ each time round. |

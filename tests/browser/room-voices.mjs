@@ -28,7 +28,7 @@ for (const [name, width, height] of [['desk', 1280, 860], ['phone', 390, 844]]) 
   await tidy(); await shot('write'); const n0 = await K(() => window.S88LessonRoom.kernel.S88App.roomScore().have), cell = f.locator('.vx-cell[tabindex="0"]').first(); await cell.focus(); const k0 = await K(() => document.activeElement.dataset.k); await page.keyboard.press('ArrowRight'); const k1 = await K(() => document.activeElement.dataset.k); assert.notEqual(k0, k1, 'the arrows walk the places');
   await page.keyboard.press('Enter'); await page.waitForTimeout(300); assert.equal(await K(() => document.activeElement.dataset.k), k1, 'the focus stays where it was'); assert(typeof n0 === 'number');
   // a note held, with a real press on the pad
-  await go('voices-drone'); await playing(); const pad = f.locator('.ry-pad').first(); await pad.scrollIntoViewIfNeeded(); await pad.hover(); await page.mouse.down(); await on(1); await page.mouse.up(); await shot('held');
+  await go('voices-drone'); await playing(); const pad = f.locator('.ry-pad').first(); await pad.scrollIntoViewIfNeeded(); await pad.hover(); await page.mouse.down(); await f.waitForFunction(() => /8 of 8 seconds held/.test(document.body.innerText), null, { timeout: 30000 }); await shot('held'); await page.mouse.up(); await on(1); // (it counts once the hand lets go)
   // another piece
   await to(4); await f.locator('[data-piece="harmony/europe/iso"]').click(); await on(5); await tidy();
   // the second voice brought in at bar 3, with the F key

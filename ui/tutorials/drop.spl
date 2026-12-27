@@ -48,7 +48,7 @@ let tutorial = {
     {
       goal: "Take out the bass",
       why: "Listen for what gives beat 1 its weight. Take away the sustained A1 but keep the kick for now, so you can hear how much low sound comes from the drum alone.",
-      ask: "Press Show me for Bass in the middle part. Press Make this one different (on a phone it is in the menu of the length). Press the bass note, then Remove.",
+      ask: "Press Show me for Bass in the middle part. Press Make unique (on a phone it is in the menu of the length). Press the bass note, then Remove.",
       at: "notes 2 2", focus: ["tab:clip", "notes", "only"],
       check: [{part: 1, track: 2, silent: false}, {part: 2, track: 2, silent: true}, {part: 3, track: 2, silent: false}],
       do: {say: "Do it for me", own: true, notes: []},
@@ -57,7 +57,7 @@ let tutorial = {
     {
       goal: "Clear the kick row",
       why: "If you keep the kick under the snare roll, you can follow the beat all the way through. Take it out for two bars and the return of that low thump will mark the drop.",
-      ask: "Press Show me for Drums in the middle part. Press Make this one different. Press ⋯ beside the kick and choose Clear the row.",
+      ask: "Press Show me for Drums in the middle part. Press Make unique. Press ⋯ beside the kick and choose Clear the row.",
       at: "notes 2 1", focus: ["tab:clip", "drum:1", "fill:1", "only"],
       check: [{part: 1, track: 1, drum: 1, silent: false}, {part: 2, track: 1, drum: 1, silent: true}, {part: 3, track: 1, drum: 1, silent: false}],
       do: {say: "Do it for me", own: true, drum: 1, notes: []},
@@ -75,7 +75,7 @@ let tutorial = {
     {
       goal: "Add open hats",
       why: "The open hi-hat rings between kicks. Saving it for Verse 3 gives you a new high sound to pick out as soon as the beat returns.",
-      ask: "Press Show me for the third part, then Make this one different. Add open hats on row 5, Club open, halfway between kicks. Start in the third square and repeat every four squares.",
+      ask: "Press Show me for the third part, then Make unique. Add open hats on row 5, Club open, halfway between kicks. Start in the third square and repeat every four squares.",
       at: "notes 3 1", focus: ["tab:clip", "drum:5", "only"],
       check: [{part: 3, track: 1, drum: 5, on: [3, 7, 11, 15, 19, 23, 27, 31], own: true}, {part: 3, track: 1, drum: 1, on: [1, 5, 9, 13, 17, 21, 25, 29]}],
       do: {say: "Write it for me", own: true, drum: 5, notes: [3, 7, 11, 15, 19, 23, 27, 31]},
@@ -84,7 +84,7 @@ let tutorial = {
     {
       goal: "Write the drop bass line",
       why: "Start with the kick, then follow the hats so each bass note comes through. C gives you the minor third above A.",
-      ask: "Press Show me, then Make this one different. Keep the first A1. Add A1 on 7 and 11, C2 on 15, then A1 on 19 and 23. Scroll right for G1 on 27 and 31.",
+      ask: "Press Show me, then Make unique. Keep the first A1. Add A1 on 7 and 11, C2 on 15, then A1 on 19 and 23. Scroll right for G1 on 27 and 31.",
       at: "notes 3 2", focus: ["tab:clip", "notes", "only"],
       check: {part: 3, track: 2, on: [1], notes: 7, between: 5, own: true, pitches: 2},
       do: {say: "Write one for me", own: true, notes: [[1, "A1", 4, 112], [7, "A1", 2], [11, "A1", 2], [15, "C2", 2], [19, "A1", 2], [23, "A1", 2], [27, "G1", 2], [31, "G1", 2]]},
