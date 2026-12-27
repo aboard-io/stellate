@@ -249,17 +249,17 @@ const play = (part, qi, S, o) => {
   }
   if (q.whole) { const src = Math.max(0, qi - (q.whole.back || 1)); return changed(play(part, src, S, o), q.whole, 1, T, o); }
   const oct = Math.floor((low.low + 11 - o.key) / 12) - 1 + ((part.sets.oct || [0])[0]), nb = q.bars.length;
-  const parsed = /** @type {any[]} */ ([]), first = own(low, part.sets); let last = first;
+  const parsed = /** @type {any[]} */ ([]), first = own(low, part.sets); let last = first, on = false;
   // (a number after a name carries on from bar to bar. Steps count from the part's own octave)
-  const readBar = (/** @type {any} */ b, from = last) => { const end = /** @type {any} */ ({}); let items; const tied = /^\s*_/.test(b.text); try { items = parse(tied ? b.text.replace(/^[\s_]+/, x => '.'.repeat(x.replace(/\s/g, '').length) + ' ') : b.text, { oct: from, home: oct, key: o.key, scale: o.scale, end }); } catch (e) { const x = /** @type {any} */ (e); return fails(b.text, x); } last = end.oct; if (tied) /** @type {any} */ (items).tied = true; return items; };
-  for (const b of q.bars) parsed.push('again' in b ? null : readBar(b));
+  const readBar = (/** @type {any} */ b, from = last, after = on) => { const end = /** @type {any} */ ({}); let items; try { items = parse(b.text, { after, lead: true, oct: from, home: oct, key: o.key, scale: o.scale, end }); } catch (e) { const x = /** @type {any} */ (e); return fails(b.text, x); } last = end.oct; on = end.on; return items; };
+  for (const b of q.bars) { parsed.push('again' in b ? null : readBar(b)); if ('again' in b) on = true; }
   /** @type {LNote[][]} */ const bars = []; let turn = 0, stroke = 0, held = /** @type {LNote[]} */ ([]);
   for (let b = 0; b < S; ++b) {
     const def = q.bars[b % nb], t0 = b * B, now = only(b), other = now.filter(e => e.q && e.q.bars.some((/** @type {any} */ x) => x.text)).pop(), beat = now.reduce((a, e) => e.q?.x || a, q.x); let ns = /** @type {LNote[]} */ ([]);
     if (now.some(e => e.ring)) { for (const x of q.x ? [] : bars.flatMap((l, k) => l.filter(x => k * B + x.s + x.l >= t0 - .01))) x.l += B; bars.push([]); continue; }
     if ('again' in def && !other) { const g = def.again, from = b - (g.back || 1); if (from < 0 && !qi && b < nb) no('&' + (g.back || '') + ' looks ' + (g.back || 1) + (g.back === 1 || !g.back ? ' bar' : ' bars') + ' back, and only ' + b + (b === 1 ? ' stands' : ' stand') + ' before it.', ['&' + (g.back || '')]); const src = from >= 0 ? bars[from] : qi || part.sections.length > 1 ? play(part, Math.max(0, qi - 1), S, o).filter(x => x.s >= T + from * B && x.s < T + (from + 1) * B).map(x => Object.assign({}, x, { s: x.s - T - from * B })) : []; ns = changed(src, g, 1, B, o).map(x => Object.assign({}, x)); held = []; bars.push(ns); continue; }
-    const items = other ? readBar(other.q.bars[0], first) : parsed[b % nb], c = Math.floor(b / nb); const kept = turn; if (nb === 1 && !b || nb > 1 || other) turn = 0;
-    if (!beat) { const r = PH.play(items, t0, B, c); ns = r.map((/** @type {LNote} */ x) => ({ s: x.s, n: x.n, l: x.l, ...(x.f ? { f: 1 } : {}) })); held = []; if (items.tied && b) { const to = ns.length ? Math.min(...ns.map(x => x.s)) : B; for (let k = b - 1, reach = to; k >= 0; --k) { const was = bars[k].filter(x => Math.round(x.s + x.l) >= B); for (const x of was) x.l += reach; if (was.length || bars[k].length) break; reach += B; } } }
+    const items = other ? readBar(other.q.bars[0], first, true) : parsed[b % nb], c = Math.floor(b / nb); const kept = turn; if (nb === 1 && !b || nb > 1 || other) turn = 0;
+    if (!beat) { const r = PH.play(items, t0, B, c); ns = r.filter((/** @type {any} */ x) => !x.tie).map((/** @type {LNote} */ x) => ({ s: x.s, n: x.n, l: x.l, ...(x.f ? { f: 1 } : {}) })); held = []; const tie = r.find((/** @type {any} */ x) => x.tie); if (tie) bars.forEach((l, k) => { for (const x of l) if (Math.abs(k * B + x.s + x.l - t0) < .01) x.l += tie.l; }); }
     else {
       const fl = flat(items);
       for (let t = 0; t < B; ++t) {
@@ -267,7 +267,8 @@ const play = (part, qi, S, o) => {
         // (a note sounds until the next stroke; one held by _ or @ through the strokes it takes)
         for (const x of held) if (!(/** @type {any} */ (x).more)) x.l = t0 + t - /** @type {any} */ (x).t;
         const going = held.filter(x => /** @type {any} */ (x).more > 0); if (going.length) { for (const x of going) --/** @type {any} */ (x).more; held = going; continue; }
-        held = []; if (!fl.length) continue; const it = fl[turn++ % fl.length];
+        const before = held; held = []; if (!fl.length) continue; const it = fl[turn++ % fl.length];
+        if (it.node.k === 'tie') { held = before; for (const x of held) /** @type {any} */ (x).more = it.w - 1; continue; }
         for (const k of keysOf(it.node, c, t0 + t, n0)) { const x = /** @type {any} */ ({ s: t, ...k, l: B - t, t: t0 + t, more: it.w - 1, ...(hard ? { a: 1 } : {}) }); ns.push(x); held.push(x); }
       }
     }
@@ -288,8 +289,8 @@ const keysOf = (nd, c, t, n) => nd.k === 'note' ? [nd.f ? { n: nd.n, f: 1 } : { 
 /** the slip that is easiest to make with names: b after c5 is b5, a seventh up, where the b beside it was meant. Said, not refused @param {Section} q @param {any} p @param {any} cx @returns {string[]} */
 const jump = (q, p, cx) => {
   let oct = own(p.sound, p.sets), was = /** @type {any} */ (null);
-  for (const b of q.bars) { if ('again' in b) continue; const end = /** @type {any} */ ({}); let its; try { its = parse(b.text.replace(/^[\s_]+/, ''), { oct, key: cx.key, scale: cx.scale, end }); } catch (e) { return []; } oct = end.oct;
-    for (const it of flat(its)) { const nd = it.node; if (nd.k !== 'note' || !nd.f) { if (nd.k !== 'rest') was = null; continue; }
+  for (const b of q.bars) { if ('again' in b) continue; const end = /** @type {any} */ ({}); let its; try { its = parse(b.text, { after: true, lead: true, oct, key: cx.key, scale: cx.scale, end }); } catch (e) { return []; } oct = end.oct;
+    for (const it of flat(its)) { const nd = it.node; if (nd.k !== 'note' || !nd.f) { if (nd.k !== 'rest' && nd.k !== 'tie') was = null; continue; }
       if (was && !nd.o && Math.abs(nd.n - was.n) > 9) { const nm = (/** @type {number} */ n) => PH.name(n, cx.key, cx.scale), up = nd.n > was.n; return [nm(nd.n).replace(/-?\d/, '') + ' after ' + nm(was.n) + ' is ' + nm(nd.n) + ', a seventh ' + (up ? 'up' : 'down') + ': a number carries on. For the one beside it write ' + nm(nd.n + (up ? -12 : 12)) + '.']; }
       was = nd; } }
   return [];

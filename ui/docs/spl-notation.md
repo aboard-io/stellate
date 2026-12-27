@@ -130,13 +130,13 @@ Table: Words of a phrase
 | `0`, `4`, `-1` | A degree of the scale of the song. 0 is the key, in the present octave. |
 | `~` or `.` | A rest |
 | `[a b]` | Both in the time of one word |
-| `[c4,e4,g4]` | All together |
+| `[c4,e4,g4]` | All together. The octave of the first note goes on after it. |
 | `<c e>` | One in each bar, in turn |
 | `c*3` | Three strokes in the time of one word |
 | `c@3` | The time of three words |
 | `c!3` | Three words of the same |
 | `c(3,8)` | Three strokes spread over eight places in the time of the word |
-| `_` | Makes the word before it one word longer |
+| `_` | Makes the word before it one word longer. First in a group or a bar, it holds the note before that: `c [_ d] e`. |
 | `!` alone | Repeats the word before it |
 | A bar line | The next bar begins |
 
@@ -198,7 +198,7 @@ Table: What the reader of phrases can report
 | `NOT A NOTE: X` | A word that is none of the forms above |
 | `A [ WITH NO ]`, `A < WITH NO >`, `A ( WITH NO )` | A bracket is not closed |
 | `A ] WITH NOTHING OPENED` | A bracket too many |
-| `_ WITH NOTHING BEFORE IT`, `! WITH NOTHING BEFORE IT` | The sign has no word to work on |
+| `_ WITH NOTHING BEFORE IT`, `! WITH NOTHING BEFORE IT` | The sign has no word to work on, or no note sounds before it |
 | `A NUMBER WANTED` | No number after `*`, `@` or in `( )` |
 | `(HITS, PLACES): HITS FROM 0 TO PLACES` | More strokes than places |
 | `OFF THE KEYBOARD` | A note below 0 or above 127 |

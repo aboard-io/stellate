@@ -22,7 +22,7 @@ Table: What stands before the first part
 | `126` | The tempo. |
 | `3/4` | The metre. |
 | `AABA` | The sections in their order. A small letter is that section without its drums. `A4` is `AAAA`. |
-| `<Am F C G>` | The harmony, a chord a bar. `<Am!2 F G>` has two bars of the first. See [Harmony](#harmony). |
+| `<Am F C G>` | The harmony, a chord a bar. It sounds only where a part plays [steps](#notes-as-steps), as in `comp:[0,2,4]`. `<Am!2 F G>` has two bars of the first. See [Harmony](#harmony). |
 | `swing60` | Swing, from 50 (even) to 75. |
 | `bars4` | Sections of 4 bars. Otherwise a section is as long as its longest part or its harmony, and 8 bars at least: twelve chords make twelve bars. |
 
@@ -40,10 +40,21 @@ Table: Notes by name
 | `c e g e\|a g f _` | Two bars |
 | `c [d e] g` | `d` and `e` share one place |
 | `[c,e,g]` | A chord. `[c,e,g]\|[f,a,c5]` is a chord a bar. |
-| `c . e _` | `.` or `~` is a rest, each `_` holds the note before it for one more place, over a bar line too: `c _ _ e\|_ g`. |
+| `c . e _` | `.` or `~` is a rest, each `_` holds the note before it for one more place. |
 | `f#` `eb` `bb` | A half step up or down |
 | `<c e g>` | One of them each time round |
 | `c5` | The octave. `c4` is the middle c. |
+
+Table: Longer notes, chords and rests, in 4/4
+
+| Written | What it plays |
+| --- | --- |
+| `c _ e _` | Two half notes |
+| `c [_ d] e f` | A dotted quarter and an eighth, then two quarters. A `_` that comes first in a bracket holds the note before the bracket. |
+| `c d e f\|_ g a b` | A tie: the `f` goes on over the bar line for one more beat. `\|[_ g]` ties it for half a beat. |
+| `[c,e,g]\|[f,a,c5]` | Two chords, each held for a bar |
+| `c e g e\|.` | A bar of music, then a bar of rest in this part |
+| `[c,e,c5] d` | The number in a chord holds to the end of the chord. After it the octave of its first note goes on, so this `d` is `d4`. |
 
 A plain letter is a plain note in every key: an `e` in `Cm` is e, and its e flat is `eb`. So a natural needs no sign.
 
@@ -56,7 +67,7 @@ Table: The octave a part begins in
 | 2 | `bass` `acid` `sub` `reese` `upright` `cello` `drone` `gong` |
 | 3 | `horn` `tanpura` `sitar` |
 | 5 | `flute` `music` |
-| 4 | All the others |
+| 4 | All the others: `tune`, `piano`, `violin`, `pad` and the rest |
 
 A `b` after a letter is its flat in a word of its own: `eb`, `ab`, `bb`. Where more is written together, the key decides: a flat if the key has that flat, else the note `b`. So `gabc` in G is four notes, and `bbag` in F begins with b flat. A space always makes it clear, as in `ga bc`, or `a b` in C minor. There is no `h`.
 

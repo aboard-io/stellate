@@ -113,6 +113,19 @@ await test('a part that joins finds the chords the line had, the ones out of the
   await C.exec('song.line', { text: 'Am 126 <Am E7 Dm!2>;bass:0' }); await C.exec('song.line', { text: 'organ:[0,2,4]' }); const all = One.read('Am 126 <Am E7 Dm!2>;bass:0;organ:[0,2,4]'), v = M.song.tracks[1]; assert(all.ok);
   assert.deepEqual(v.patterns[0].notes.filter(x => x.s < 64).map(x => x.n), One.made(all).parts[1].notes.filter((/** @type {any} */ x) => x.s < 64).map((/** @type {any} */ x) => x.n));
 });
+await test('a _ that begins a bracket holds the note before it, over a bar line and under a rhythm too', () => {
+  const long = (/** @type {string} */ t, end = 2) => notes(t).filter((/** @type {any} */ x) => x.s < end * 16).map((/** @type {any} */ x) => x.s + ':' + x.n + '+' + Math.round(x.l)).join(' ');
+  assert.equal(long('D;violin:f# [_ e] e _', 1), long('D;violin:[f# _ _ e]@2 e _', 1), 'a dotted quarter and an eighth');
+  const over = notes('C;violin:c d e f|[_ g] a b _'), whole = notes('C;violin:c d e f|. a b _'); const f = over.find((/** @type {any} */ x) => x.s === 12), g = over.find((/** @type {any} */ x) => x.s === 18), f0 = whole.find((/** @type {any} */ x) => x.s === 12);
+  assert.equal(g.n, 67); assert.equal(Math.round(f.l - f0.l), 2, 'an eighth longer, over the bar line');
+  assert.equal(on('C;violin:c e [_ g] x8', 2), on('C;violin:c e _ g x8', 2), 'under a rhythm it takes a stroke');
+  for (const t of ['[_ e] c', 'c . [_ e] c', '. | [_ e]', '[_ d,f] c']) assert.throws(() => { const r = One.read('C;violin:' + t); if (!r.ok) throw new Error(r.error); One.made(r); }, /NOTHING BEFORE IT/i, t);
+});
+await test('after a chord the octave of its first note carries on', () => {
+  const at = (/** @type {string} */ t, /** @type {number} */ s) => notes(t).filter((/** @type {any} */ x) => x.s === s).map((/** @type {any} */ x) => x.n).join();
+  assert.equal(at('Dm 3/4 bars4;pad:[d,f,a,c5]|.|[d,f,a,c5]|.', 24), '62,65,69,72', 'the second chord is the first again');
+  assert.equal(at('C;violin:[c,e5] d', 8), '62'); assert.equal(at('C;violin:[[c,e5] d]', 8), '62', 'in a bracket too'); assert.equal(at('C;violin:[c5,e] d', 8), '74'); assert.equal(at('C;violin:[c e5] d', 8), '74', 'a bracket that is no chord carries on as ever');
+});
 await test('what is wrong says what would have worked', () => {
   no('C;violin:c h', /no h here.*b/); no('C;violin:c4|a9', /c-1 to g9/); no('G 100 d4 g4 b4', /stand in a part/); no('C;violin:c42', /octave, one digit/); no('C;violin:do re', /"do" is no note/); no('C <Cxyz>;bass:0', /no chord that is known/); no('C <am>;bass:0', /Am/); no('C <Hm>;bass:0', /no h/); no('C <C\/E>;bass:0'.replace('\\', ''), /bass:e/); no('C <C5>;bass:0', /no third/); no('Cpen <Am>;bass:0', /small letters/);
   no('Am;bass:0 xQ', /x8 on the beat/); no('Am;bazz:0', /No sound is called.*bass/); no('Am;drums:q8', /k kick/); no('Am;bass:0 q', /a rest is/); no('Am;bass:&2', /Write the music first/); no('Am;piano:t*9', /%8/); no('Am;bass:0 cut900', /0 to 100/); no('Am;foo', /colon/); no('Am;bass:0 %4', /needs a word/); no('Am;bass:0 %4stay', /cannot stand/); no('Am;bass,drums:0', /a part for each/);

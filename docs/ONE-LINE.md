@@ -31,7 +31,7 @@ The owner heard all fifteen and wrote: "The fifteen songs are great but let me u
 
 1. Letters written together are a note each: `gabc`, `f#gab`. Anywhere the line takes a digit it takes a name.
 2. A `b` after a letter is its flat in a word of its own (`eb`, `bb4`). In a longer word, and in `[ab]`, the key decides: a flat where the key has that flat, else the note `b`.
-3. A number after a name is its octave, one digit, and carries on until another. A part, a section and a word after `%` begin in the part's own octave, the same in every key. Phrases in scripts have the same rule, from octave 4.
+3. A number after a name is its octave, one digit, and carries on until another. A part, a section and a word after `%` begin in the part's own octave, the same in every key. After a chord it is the octave of the chord's first note, so the same chord can be written the same way twice. Phrases in scripts have the same rule, from octave 4.
 4. A name is the note that sounds. The harmony and the closed voicing of `pad` move steps only. A move that is written (`+2`, `&+1`, `%4i`) moves both.
 5. Steps count from the part's own octave, whatever name stands before them.
 6. `<Am F C G>`: a capital is that chord and no other. The steps of the bar are bent to it, so `E` in `Am` has its g sharp in every part. A small letter or a number is a root, with the key's own chord.
@@ -56,6 +56,8 @@ Nearest is shorter. But it plays `c c g g a a g`, a bass of `c g` and the chord 
 ### Two newcomers with the page alone
 
 They wrote ten lines: Twinkle in two keys, two blues, rounds, a walking bass under `Am F C G E`, a tune in C minor with both b flat and b. Nine gave the notes they expected, note for note. One left out the name of the part, and the error blamed the key: now it says that notes stand in a part. Both looked for the octave each sound begins in. It moved with the key then. Now it does not, and the page has the table. A pianist asked whether the key signature applies to a plain `e`: the page now says no.
+
+Two more wrote five lines each. Both put a dotted note as `f# [_ e]`, which was refused: now a `_` that begins a bracket holds the note before it. One wrote `[d,f,a,c5]` twice and got the second an octave up, since the 5 carried on: now it does not. The page has a table of long notes, ties, held chords and bars of rest.
 
 ## The songs
 
