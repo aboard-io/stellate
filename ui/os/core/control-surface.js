@@ -113,7 +113,7 @@ function rows() {
 /** The note a pad plays. One pad to the right is the next note of the song's scale, one row up is a fourth, so any chord
  * shape fits under a hand and no pad is out of key. @param {number} k from the bottom left @param {Any} c */
 function noteOf(k, c) {
-  const scale = M.SCALES[c.s.scale] || M.SCALES.CHROMATIC, cols = columns(), fourth = Math.max(1, scale.findIndex((/** @type {number} */ s) => s >= 5));
+  const scale = M.scaleSteps(c.s.scale) || M.SCALES.CHROMATIC, cols = columns(), fourth = Math.max(1, scale.findIndex((/** @type {number} */ s) => s >= 5));
   const degree = k % cols + Math.floor(k / cols) * fourth, low = c.mono ? 36 : 48;
   const n = low + (c.s.key | 0) + 12 * (U.oct + Math.floor(degree / scale.length)) + scale[degree % scale.length];
   return n >= 0 && n <= 127 ? n : null;

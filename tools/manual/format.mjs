@@ -17,6 +17,7 @@ function type(n) {
     case 'int': return n.bool ? '0 or 1' : n.min <= -Number.MAX_SAFE_INTEGER ? 'whole number' : n.min === n.max ? String(n.min) : `whole number, ${num(n.min)} to ${num(n.max)}`;
     case 'num': return `number, ${num(n.min)} to ${num(n.max)}`;
     case 'str': return `text, up to ${num(n.max)} characters`;
+    case 'kind': return `one of ${n.list.length} names, or its notes over the root, "0 4 7 10"`;
     case 'enum': return n.list.length > 12 ? `one of ${n.list.length} names` : n.list.join(', ');
     case 'arr': {
       const c = n.min === n.max ? `list of ${num(n.max)}` : n.max >= 2147483647 ? 'list, no fixed length' : `list, ${num(n.min)} to ${num(n.max)}`, i = n.item;

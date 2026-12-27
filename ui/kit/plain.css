@@ -146,3 +146,12 @@
 .lock-row { display: flex; gap: 6px; flex: 1 1 auto; align-items: center; min-width: 0 }
 .lock-b { min-width: 0; flex: 0 1 auto } .lock-b small { color: var(--pl-soft); font-size: 14px; font-weight: 500 } .lock-b > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis }
 .pl .pl-pop > button.lock-own { flex-wrap: wrap; row-gap: 0 } .pl-pop > button.lock-own em { flex: 1 0 100%; font-style: normal; font-weight: 500; font-size: 14px; color: var(--pl-soft); white-space: normal }
+/* the key and the scale (ui/scale-pick.js) */
+.sc-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 3px 6px 6px }
+.sc-form { display: flex; gap: 6px; padding: 3px 6px }
+.sc-form .pl-in { flex: 1; min-width: 0 }
+.sc-says { margin: 0; padding: 0 6px 6px; min-height: 24px; font-size: 14px; color: #4c5657 }
+.sc-list { padding: 0 6px }
+.sc-list h4 { margin: 12px 0 3px; font: 600 14px/18px var(--sans, system-ui); color: #4c5657 }
+.sc-names { display: flex; flex-wrap: wrap; gap: 3px 6px }
+@media (pointer: coarse) { .sc-keys .pl-b, .sc-names .pl-b, .sc-form > * { min-height: var(--tap) } }

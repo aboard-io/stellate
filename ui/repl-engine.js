@@ -2076,20 +2076,32 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         push('out', 'Euclid(' + nHits + ', ' + nSteps + ') on ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + ': ' + mask);
         return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
       }
+      // any scale, by name or by its notes, as ops
+      const scaleRead = text => {
+        const up = text.trim().toUpperCase();
+        if (SCALE_NAMES.includes(up)) return [O().set(['scale'], up)];
+        const r = root.S88Scale && root.S88Scale.read(text, song());
+        if (!r || r.error) return null;
+        const x = { name: r.name, steps: r.steps.map(v => v * 100), period: 1200 }, W = root.S88World;
+        return [O().set(['scale'], W.nearest(x, root.S88.SCALES)), ...(r.steps.some(v => v % 1) ? [O().set(['tuning'], W.tuning(x))] : [])];
+      };
       if (cmd === 'key') {
         const idx = keyIdx(args[0]);
         if (idx < 0) { push('err', 'Usage: key <C..B> [scale]'); return { prefill: null, adjust: { kind: 'harmony' } }; }
         const ops = [O().set(['key'], idx)];
         const sc = args.slice(1).join(' ').toUpperCase();
-        if (sc && SCALE_NAMES.includes(sc)) ops.push(O().set(['scale'], sc));
+        const any = sc && scaleRead(args.slice(1).join(' '));
+        if (any) ops.push(...any);
+        else if (sc) { push('err', 'No such scale: ' + args.slice(1).join(' ')); return { prefill: null, adjust: { kind: 'harmony' } }; }
         host.dispatch(ops, 'REPL KEY ' + KEY_NAMES[idx]);
         push('out', 'Key set to ' + KEY_NAMES[idx] + (sc ? ' ' + sc : '') + '.');
         return { prefill: null, adjust: { kind: 'harmony' } };
       }
       if (cmd === 'scale') {
         const sc = restStr.toUpperCase();
-        if (!SCALE_NAMES.includes(sc)) { push('err', 'Scales: ' + SCALE_NAMES.join(', ')); return { prefill: null, adjust: { kind: 'harmony' } }; }
-        host.dispatch([O().set(['scale'], sc)], 'REPL SCALE ' + sc);
+        const any = scaleRead(restStr);
+        if (!any) { push('err', root.S88Scale ? root.S88Scale.read(restStr, song()).error : 'Scales: ' + SCALE_NAMES.join(', ')); return { prefill: null, adjust: { kind: 'harmony' } }; }
+        host.dispatch(any, 'REPL SCALE ' + sc);
         push('out', 'Scale set to ' + sc + '.');
         return { prefill: null, adjust: { kind: 'harmony' } };
       }

@@ -55,7 +55,7 @@ H.fifths=s=>{
 // the degrees a numeral counts: the song's scale when it has seven notes, else the major scale's (as the engine reads
 // them, src/stellate88/Chords.cpp; a pentatonic or blues song's chords were read here in MINOR, there in MAJOR)
 /** @param {KeyScale} s */
-const SCALE = s => { const sc = M.SCALES && M.SCALES[String(s.scale)]; return sc && sc.length === 7 ? sc : [0, 2, 4, 5, 7, 9, 11]; };
+const SCALE = s => { const sc = M.scaleSteps && M.scaleSteps(String(s.scale)); return sc && sc.length === 7 ? sc : [0, 2, 4, 5, 7, 9, 11]; };
 // the chord's root pitch class in a song
 H.rootPc = (ch, s) => {
   if (ch.root) {
@@ -116,8 +116,8 @@ H.scaleTriads = s => {
 // use the degree offsets in chordOf. For other collections test complete
 // shapes in the same order as the Chords palette. Never add a stray fifth.
 H.rollPitches=(root,s,kind)=>{
-  if (!M.SCALES || !M.chordOf) return [];
-  const scale=M.SCALES[s.scale], step=((root-s.key)%12+12)%12;
+  if (!M.scaleSteps || !M.chordOf) return [];
+  const scale=M.scaleSteps(s.scale) || [], step=((root-s.key)%12+12)%12;
   if (kind==='NOTE' || kind==='POWER' || kind==='OCTAVE') return M.chordOf(root,s,kind);
   if (!scale.includes(step)) return [];
   if (scale.length===7) return M.chordOf(root,s,kind);
@@ -288,7 +288,7 @@ const degreeOf = (rel, s) => {
   return acc + H.DEGREES[Math.max(0, d)];
 };
 H.place = (ch, s) => {
-  const q = qualityOf(ch), on = ON_LATTICE[q], z = on ? on[0] : OFF_LATTICE[q] ?? (H.family && H.intervals(q).includes(3) && !H.intervals(q).includes(4) ? 1 : 0);
+  const q = qualityOf(ch), on = ON_LATTICE[q], z = on ? on[0] : OFF_LATTICE[q] ?? (H.intervals(q).includes(3) && !H.intervals(q).includes(4) ? 1 : 0);
   const [x, y] = H.latticeOf(H.rootPc(ch, s) - (s.key || 0));
   /** @type {HarmonyPlace} */
   const e = { at: [x, y, z], beats: ch.beats != null ? ch.beats : 4 };
@@ -370,7 +370,7 @@ H.pointPlace = pt => [mod(Math.round(pt[0] * 3 / 128), 3), mod(Math.round(pt[1] 
 /** @param {number} from @param {number} to */
 H.frameShift = (from, to) => { const d = mod(to - from, 12); return d > 6 ? d - 12 : d; };
 H.modulateNote = (n, a, b) => {
-  const sa = M.SCALES && a.scale ? M.SCALES[a.scale] : null, sb = M.SCALES && b.scale ? M.SCALES[b.scale] : null, dk = H.frameShift(a.key || 0, b.key || 0);
+  const sa = M.scaleSteps && a.scale ? M.scaleSteps(a.scale) : null, sb = M.scaleSteps && b.scale ? M.scaleSteps(b.scale) : null, dk = H.frameShift(a.key || 0, b.key || 0);
   if (!sa || !sb || sa.length !== sb.length) return n + dk;
   const r = mod(n - (a.key || 0), 12); let d = sa.indexOf(r);
   if (d < 0) d = sa.indexOf(mod(r - 1, 12)); // (a note between two of the scale's: the degree below it, the semitone kept)
@@ -397,7 +397,7 @@ H.modulateChord = (ch, a, b) => {
 // the frame a named move goes to: UP and DOWN a fifth, RELATIVE (the same notes, the place an R flip from home, in the
 // mode those notes make from there), PARALLEL (the same home, major for a minor mode, minor for a major one)
 H.frameMove = (s, mv) => {
-  const key = s.key || 0, scale = s.scale || 'MAJOR', sc = (M.SCALES && M.SCALES[scale]) || [0, 2, 4, 5, 7, 9, 11], minor = sc.includes(3) && !sc.includes(4);
+  const key = s.key || 0, scale = s.scale || 'MAJOR', sc = (M.scaleSteps && M.scaleSteps(scale)) || [0, 2, 4, 5, 7, 9, 11], minor = sc.includes(3) && !sc.includes(4);
   if (mv === 'UP') return { key: mod(key + 7, 12), scale };
   if (mv === 'DOWN') return { key: mod(key + 5, 12), scale };
   if (mv === 'PARALLEL') return { key, scale: minor ? 'MAJOR' : 'MINOR' };

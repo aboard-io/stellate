@@ -68,7 +68,7 @@ const ROWS = new Set(['steps', 'vals', 'padSteps', 'padMute', 'padSolo', 'v', 'p
 function how(/** @type {Any} */ s, /** @type {string} */ k, /** @type {Any} */ o = {}) {
   const t = s.t, num = t === 'int' || t === 'num', read = o.list || (LISTS[k] && LISTS[k](o.owner)), named = (/** @type {Any} */ x) => nice(x) || 'None';
   if (read && num) { const choices = read.slice(0, s.max + 1).map(named); return { control: 'chosen', def: s.def, choices, text: (/** @type {Any} */ v) => choices[v] ?? String(v) }; }
-  if (t === 'enum') { const words = typeof s.list[0] === 'string'; return { control: 'chosen', def: s.def, values: s.list, choices: s.list.map((/** @type {Any} */ x) => words ? named(x) : String(x)), text: (/** @type {Any} */ v) => words ? named(v) : String(v) }; }
+  if (t === 'enum' || t === 'kind') { const words = typeof s.list[0] === 'string'; return { control: 'chosen', def: s.def, values: s.list, choices: s.list.map((/** @type {Any} */ x) => words ? named(x) : String(x)), text: (/** @type {Any} */ v) => words ? named(v) : String(v) }; }
   if (s.bool || (t === 'int' && s.min === 0 && s.max === 1)) return { control: 'switched', def: s.def ?? 0, text: (/** @type {Any} */ v) => v ? 'On' : 'Off' };
   if (num && ROWS.has(k) && s.max === 65535) return { control: 'steps', def: s.def, bits: true, count: 16, text: () => '' }; // (sixteen steps, a bit each)
   if (num) {

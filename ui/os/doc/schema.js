@@ -394,7 +394,7 @@ function build(M) {
   }));
   S.song = obj({
     v: int(1, 4, 4), name: str(24, 'UNTITLED'), id: str(64, ''), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),
-    scale: oneOf(M.SCALE_NAMES, 'MINOR'), meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory, tuning: nul(S.tuning), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
+    scale: { t: 'kind', list: M.SCALE_NAMES, def: 'MINOR', ok: (/** @type {any} */ v) => typeof v === 'string' && !!M.scaleSteps(v) }, meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory, tuning: nul(S.tuning), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
     // the score player (docs/SCORE-PLAYER.md): how much, where the phrases begin, who has the tune from where, and a part's printed swells
     play: nul(obj({ amount: num(0, 100, 50), phrases: arr(num(0, 160000, 0), 0, 1024), tune: arr(arr(num(0, 160000, 0), 2, 2), 0, 1024), loud: arr(arr(num(0, 160000, 0), 0, 4096), 0, maxT) })),
     scenes: arr(S.scene, 1, 64), sections: arr(S.section, 0, 512), markers: arr(S.marker, 0, 512), curScene: int(0, 63, 0), fx: arr(fx, 3, maxFx),
@@ -549,7 +549,7 @@ function build(M) {
       v.forEach((x, i) => S.check(n.item, x, path.concat(i), errs));
       return errs;
     }
-    if (!typeOk(n, v)) errs.push(path.join('.') + ': ' + show(v) + (n.t === 'enum' ? ' is not one of ' + show(n.list) : n.t === 'str' ? ` (text up to ${n.max})` : ` (${n.t} ${n.min} to ${n.max})`));
+    if (!typeOk(n, v)) errs.push(path.join('.') + ': ' + show(v) + (n.t === 'enum' ? ' is not one of ' + show(n.list) : n.t === 'kind' ? ' is no name and no notes written out, as in 0 4 7' : n.t === 'str' ? ` (text up to ${n.max})` : ` (${n.t} ${n.min} to ${n.max})`));
     return errs;
   };
   // what must hold across fields: references point at things that are there

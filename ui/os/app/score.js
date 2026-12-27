@@ -183,7 +183,9 @@ function readKey(text) {
   const m = /^\s*([A-Ga-g])(#|b)?\s*(m|min|minor|maj|major|[a-z ]+)?\s*$/.exec(text), c = m && Acc.chord(m[1].toUpperCase() + (m[2] || ''));
   if (!m || !c) return null;
   const word = (m[3] || 'major').trim().toUpperCase(), scale = /^(M|MIN|MINOR)$/.test(word) ? 'MINOR' : /^MAJ/.test(word) ? 'MAJOR' : word;
-  return M.SCALE_NAMES.includes(scale) ? { key: c.root, scale } : null;
+  if (M.SCALE_NAMES.includes(scale)) return { key: c.root, scale };
+  const r = S88Scale.read(m[3]);
+  return r.steps && r.steps.every(v => v % 1 === 0) ? { key: c.root, scale: S88Scale.kept(r.steps) } : null;
 }
 const readMeter = (/** @type {string} */ text) => { const m = /^\s*(\d+)\s*\/\s*(1|2|4|8|16)\s*$/.exec(text); return m && +m[1] >= 1 && +m[1] <= 32 ? { num: +m[1], den: +m[2] } : null; };
 /** @param {Args} a */
@@ -300,7 +302,7 @@ function rubs(s) {
 }
 /** four chords to begin over, in the key @param {any} s */
 function begins(s) {
-  const k = keyOf(s), l = P.scaleOf(0, k.scale).length === 7 && M.SCALES[s.scale]?.length === 7 ? Acc.inKey(k.key, k.scale).map((/** @type {any} */ c) => c.name) : [], minor = l[0]?.endsWith('m');
+  const k = keyOf(s), l = P.scaleOf(0, k.scale).length === 7 && M.scaleSteps(s.scale)?.length === 7 ? Acc.inKey(k.key, k.scale).map((/** @type {any} */ c) => c.name) : [], minor = l[0]?.endsWith('m');
   // (a minor key goes home from the major chord on its fifth)
   const four = l.length ? (minor ? [l[0], l[5], l[3], l[4].replace(/m$/, '')] : [l[0], l[3], l[4], l[0]]) : [];
   return four.length ? Array.from({ length: Q.bars(s) }, (_, b) => four[b % 4]).join(' ') : ''; }

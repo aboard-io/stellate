@@ -12,9 +12,14 @@ const S = () => M.song, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const NS = 'http://www.w3.org/2000/svg', VOICES = ['#a93a38', '#b8740a', '#27855a', '#1b7d90', '#3566bf', '#7350bd', '#b83e80'];
 const svg = (tag, o, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(o || {})) e.setAttribute(k, v); e.append(...kids.flat()); return e; };
 const KIND = W.S88L10n.table(() => ({
-  MAJ: msg('harmony-kind-major'), MIN: msg('harmony-kind-minor'), 7: '7', MAJ7: msg('harmony-kind-major-7'), M7: msg('harmony-kind-minor-7'),
-  DIM: msg('harmony-kind-dim'), M7B5: msg('harmony-kind-half-dim'), AUG: msg('harmony-kind-aug'), SUS2: msg('harmony-kind-sus-2'), SUS4: msg('harmony-kind-sus-4'),
-  M6: msg('harmony-kind-minor-6'), ADD9: msg('harmony-kind-add-9'), MIN9: msg('harmony-kind-minor-9'), 5: msg('harmony-kind-fifth')
+  MAJ: msg('harmony-kind-major'), MIN: msg('harmony-kind-minor'), DIM: msg('harmony-kind-dim'), AUG: msg('harmony-kind-aug'), 5: msg('harmony-kind-fifth'),
+  SUS2: msg('harmony-kind-sus-2'), SUS4: msg('harmony-kind-sus-4'), '0 3.5 7': msg('harmony-kind-neutral'), '0 3.5 7 10.5': msg('harmony-kind-neutral-7')
+}));
+/** a kind on its button: the plain ones in words, the rest by the symbol a chart has */
+const KIND_NAME = k => KIND[k] || H.suffix(k);
+const FAMILY = W.S88L10n.table(() => ({
+  triads: msg('harmony-family-triads'), sus: msg('harmony-family-sus'), sixths: msg('harmony-family-sixths'), sevenths: msg('harmony-family-sevenths'),
+  stacked: msg('harmony-family-stacked'), altered: msg('harmony-family-altered'), stacks: msg('harmony-family-stacks')
 }));
 const FOLLOW = W.S88L10n.table(() => ([msg('harmony-follow-as-written'), msg('harmony-follow-in-the-scale'), msg('harmony-follow-by-semitones'), msg('harmony-follow-chord-notes')]));
 /** what a chord is offered for, and the colour of that */
@@ -65,7 +70,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   const parts = () => { const n = {}; return S().sections.map((_, k) => { const t = g.secName(k); n[t] = (n[t] || 0) + 1; return [k, t + (n[t] > 1 ? ' ' + n[t] : '')]; }); };
   const partIn = () => select(msg('harmony-part'), 'h-part', parts(), g.U.k, v => { g.U.k = +v; A.U.arrange.at = +v; A.chordLoop.stop(); st.told = ''; Object.assign(F.chosen, { p: F.of().p, sel: 0 }); g.paint(); });
   const keyIn = () => select(msg('harmony-key'), 'h-key', M.NOTE_NAMES.map((t, j) => [j, t]), S().key || 0, v => act('song.modulate', { key: +v, scale: S().scale }));
-  const scaleIn = () => select(msg('harmony-scale'), 'h-scale', M.SCALE_NAMES.map(t => [t, g.nice(t)]), S().scale || 'MAJOR', v => act('song.modulate', { key: S().key || 0, scale: v }));
+  const scaleIn = () => button('h-scale', W.S88ScalePick.name(), e => W.S88ScalePick.open(e.currentTarget), { 'aria-label': msg('app-scale') + ': ' + W.S88ScalePick.name(), 'aria-haspopup': 'dialog' });
   /** what is wanted less often. On a phone the key is there too, and what a wider bar has room for */
   const more = e => menu(e.currentTarget, [
     ...(size === 'phone' ? [h('div', { class: 'h-in-menu' }, keyIn(), scaleIn()), { label: msg('harmony-smooth-voices'), off: c.list.length < 2, go: smooth }, { label: msg('harmony-notes'), on: seen(), go: notes }, { label: msg('harmony-known-progressions'), note: '\u2026', go: () => progressions({ currentTarget: el.querySelector('[data-k=h-more]') }) }, '-'] : []),
@@ -179,11 +184,19 @@ W.S88Rooms.made.harmony = async (el, g) => {
       h('div', { class: 'h-long' }, more1(-1), P.range({ id: 'long', label: msg('harmony-length'), value: n, min: 1, max: Math.max(16, n), step: 1, def: 4, color: '#7350bd', format: lasts, set: (v, id) => { F.beats(c.k, i, v, id); look(); redraw(); }, done: () => g.paint() }), more1(1)),
       lowest(ch));
   };
+  /** the kinds of chord by family, and a field for any other: 7b9#11, or its notes, 0 4 7 10 */
+  const kinds = (ch, p) => {
+    const q = String(ch.q || 'MAJ'), own = !H.KIND_GROUPS.some(f => f.kinds.includes(q)), put = v => act('chord.kind', { p, i, q: v });
+    const says = h('p', { class: 'h-says', role: 'status' }), field = h('input', { class: 'pl-in', type: 'text', 'data-k': 'kind-text', value: own ? H.suffix(q) : '', placeholder: '7b9#11', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': msg('harmony-any-kind') });
+    return h('div', { class: 'h-kinds', role: 'group', 'aria-label': msg('harmony-kind') },
+      H.KIND_GROUPS.map(f => h('section', null, h('h4', null, FAMILY[f.id]), h('div', null, f.kinds.map(k => button('q' + k, KIND_NAME(k), () => put(k), { class: 'pl-b' + (q === k ? ' on' : ' pl-q'), 'aria-pressed': String(q === k) }))))),
+      h('form', { class: 'h-any', onsubmit: e => { e.preventDefault(); const v = field.value.trim(), why = W.S88C.whyNot('chord.kind', { p, i, q: v }); if (why) says.textContent = why; else put(v); } }, h('label', null, msg('harmony-any-kind'), field), h('button', { class: 'pl-b' }, msg('scale-use')), says));
+  };
   /** what it is made of: its kind, and what lies under it */
   const made = () => {
     const ch = now(); if (!ch) return null;
     const p = c.p, set = (cmd, o) => act(cmd, { p, i, ...o }), names = H.rootNames(S()), run = H.pedalRuns(c.list)[i];
-    return h('section', { class: 'rcard h-made', 'aria-label': msg('harmony-kind-of-chord') }, h('h3', null, msg('harmony-kind-of-chord')), h('div', { class: 'h-kinds', role: 'group', 'aria-label': msg('harmony-kind') }, H.QUALS.map((q, v) => button('q' + q, KIND[q] || g.nice(q), () => set('chord.q', { value: v }), { class: 'pl-b' + (ch.q === q ? ' on' : ' pl-q'), 'aria-pressed': String(ch.q === q) }))),
+    return h('section', { class: 'rcard h-made', 'aria-label': msg('harmony-kind-of-chord') }, h('h3', null, msg('harmony-kind-of-chord')), kinds(ch, p),
       h('div', { class: 'h-low' }, h('label', null, msg('harmony-another-bass'), select(msg('harmony-bass-note'), 'bass', [[-1, msg('harmony-as-it-is')]].concat(names.map((t, v) => [v, t])), ch.bass ? H.rootPc({ root: ch.bass }, S()) : -1, v => set('chord.bass', { value: +v }))),
         h('label', null, msg('harmony-held-under-the-rest'), select(msg('harmony-held-bass'), 'pedal', [['', msg('harmony-none')]].concat(names.map((t, v) => [v, t])), run ? H.rootPc({ root: run }, S()) : '', v => set('chord.pedal', v === '' ? { note: null } : { note: +v, span: c.list.length - i })))),
       h('div', { class: 'h-acts' }, button('low', msg('harmony-root-below'), () => set('chord.addBass', {}), { 'aria-pressed': String(!!ch.addBass) }), ch.voicing && button('auto', msg('harmony-place-for-me'), () => set('chord.voicing', { notes: null }))));

@@ -31,7 +31,7 @@ const find = (song, bar) => {
 };
 const UP = [['V7', 7, '7'], ['V', 7, 'MAJ'], ['IV', 5, 'MAJ']];
 /** whether every note of a chord is one of the song's scale @param {any} song @param {{ r: number, q: string }} c */
-const within = (song, c) => { const api = /** @type {any} */ (root).S88, tones = api && api.chordTones && api.chordTones(c.q), all = api && api.SCALES && api.SCALES[String(song.scale || 'MAJOR')]; return !!tones && !!all && tones.every((/** @type {number} */ t) => all.includes(mod(c.r + t))); };
+const within = (song, c) => { const api = /** @type {any} */ (root).S88, tones = api && api.chordTones && api.chordTones(c.q), all = api && api.SCALES && api.scaleSteps(String(song.scale || 'MAJOR')); return !!tones && !!all && tones.every((/** @type {number} */ t) => all.includes(mod(c.r + t))); };
 /** @param {any} song @param {number | { p: number, i: number, turns?: boolean }} where */
 const say = (song, where) => {
   const at = typeof where === 'number' ? find(song, where) : where, turns = typeof where === 'number' || where.turns !== false, l = at && song.progs && song.progs[at.p] ? song.progs[at.p].chords : null; if (!at || !l || !l[at.i]) return null;

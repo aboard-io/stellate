@@ -377,11 +377,13 @@ interface SchemaBase { def?: any; nullable?: boolean; bool?: boolean }
 interface NumNode extends SchemaBase { t: 'int' | 'num'; min: number; max: number }
 interface StrNode extends SchemaBase { t: 'str'; max: number }
 interface EnumNode extends SchemaBase { t: 'enum'; list: any[] }
+/** a name of a list, or anything else that ok() says is one: a chord's kind, a scale */
+interface KindNode extends SchemaBase { t: 'kind'; list: any[]; ok(v: any): boolean }
 interface ObjNode extends SchemaBase { t: 'obj'; fields: Record<string, SchemaNode>; req?: string[]; open?: boolean; /** what each entry of an open one is, whatever its name */ each?: SchemaNode }
 interface ArrNode extends SchemaBase { t: 'arr'; item: SchemaNode; min: number; max: number }
 interface AnyNode extends SchemaBase { t: 'any' }
 interface OrNode extends SchemaBase { t: 'or'; alts: SchemaNode[] }
-type SchemaNode = NumNode | StrNode | EnumNode | ObjNode | ArrNode | AnyNode | OrNode;
+type SchemaNode = NumNode | StrNode | EnumNode | KindNode | ObjNode | ArrNode | AnyNode | OrNode;
 /** ui/os/doc/schema.js: window.S88Schema. The nodes by name (S.song, S.track, S.note ...) and what reads them. */
 interface S88SchemaApi {
   song: SchemaNode; VERSION: number;

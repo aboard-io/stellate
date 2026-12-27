@@ -1158,16 +1158,29 @@ M.SCALES = {
   'PENTA MINOR': [0, 3, 5, 7, 10], BLUES: [0, 3, 5, 6, 7, 10], HIJAZ: [0, 1, 4, 5, 7, 8, 10], SHUR: [0, 1, 3, 5, 7, 8, 10], HOMAYUN: [0, 1, 4, 5, 7, 8, 10], CHAHARGAH: [0, 1, 4, 5, 7, 8, 11], PELOG: [0, 1, 3, 7, 8], CHROMATIC: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
 };
 M.SCALE_NAMES = Object.keys(M.SCALES);
+/** @type {Map<string, number[] | null>} */
+const written = new Map();
+/** a scale's keys over the key: one of the names, or any scale written out, "0 1 4 5 7 8 11" (ui/os/music/scales.js). null: neither
+ * @param {any} name @returns {number[] | null} */
+M.scaleSteps = name => {
+  const t = String(name ?? '');
+  if (Object.hasOwn(M.SCALES, t)) return M.SCALES[t];
+  if (written.has(t)) return written.get(t) ?? null;
+  const l = /^0( \d+)+$/.test(t) ? t.split(' ').map(Number) : null, ok = l && l.every((v, i) => v < 12 && (!i || v > l[i - 1])) ? l : null;
+  if (written.size > 500) written.clear();
+  written.set(t, ok);
+  return ok;
+};
 M.NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 M.noteName = n => M.NOTE_NAMES[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1);
-M.inScale = (note, st) => M.SCALES[st.scale].includes(((note - st.key) % 12 + 12) % 12);
+M.inScale = (note, st) => (M.scaleSteps(st.scale) || M.SCALES.MAJOR).includes(((note - st.key) % 12 + 12) % 12);
 M.snapToScale = (note, st) => { for (let d = 0; d < 12; ++d) { if (M.inScale(note - d, st)) return note - d; if (M.inScale(note + d, st)) return note + d; } return note; };
 M.CHORDS = ['NOTE', 'TRIAD', 'SEVENTH', 'SUS', 'OPEN', 'OCTAVE', 'POWER'];
 M.chordOf = (root, st, kind) => { // stacked within the scale
   if (kind === 'NOTE') return [root];
   if (kind === 'OCTAVE') return [root, root + 12];
   if (kind === 'POWER') return [root, root + 7];
-  const sc = M.SCALES[st.scale]; if (sc.length < 7) return [root, root + 7];
+  const sc = M.scaleSteps(st.scale) || M.SCALES.MAJOR; if (sc.length < 7) return [root, root + 7];
   const deg = sc.indexOf(((root - st.key) % 12 + 12) % 12); if (deg < 0) return [root];
   const pick = (/** @type {number} */ n) => { const d = deg + n, o = Math.floor(d / 7); return root + (sc[d % 7] + o * 12 - sc[deg]); };
   return /** @type {Record<string, number[]>} */ ({ TRIAD: [0, 2, 4], SEVENTH: [0, 2, 4, 6], SUS: [0, 3, 4], OPEN: [0, 4, 9] })[kind].map(pick);
@@ -1647,7 +1660,7 @@ M.degreeRoot = (d, key, scale) => {
   while (i < d.length && (d[i] === 'b' || d[i] === '#')) { acc += d[i] === '#' ? 1 : -1; ++i; }
   const body = d.slice(i), hit = ROMANS.find(([r]) => body.toUpperCase().startsWith(r));
   if (!hit) return null;
-  const sc = M.SCALES[scale] && M.SCALES[scale].length === 7 ? M.SCALES[scale] : M.SCALES.MAJOR;
+  const own = M.scaleSteps(scale), sc = own && own.length === 7 ? own : M.SCALES.MAJOR;
   return { root: (((key + sc[hit[1] - 1] + acc) % 12) + 12) % 12, minor: body[0] === body[0].toLowerCase(), used: i + hit[0].length };
 };
 const keyOf = (/** @type {number} */ v) => Math.floor(v + 0.5); // (between two keys: the nearest, the upper of two; the engine's Chords.cpp has the same)

@@ -305,6 +305,7 @@
         "atspeed",
         "axis_wrapped",
         "backwards",
+        "because",
         "before",
         "between",
         "bigknob",
@@ -347,6 +348,7 @@
         "hold",
         "knobrange",
         "lfo_bent",
+        "line",
         "listen",
         "listened",
         "locked",
@@ -410,6 +412,7 @@
         "under",
         "unpatched",
         "voicepart",
+        "voices",
         "worn",
         "write",
         "writestep"
@@ -775,7 +778,8 @@
         "sent_names",
         "study_room",
         "tempo_words",
-        "weight"
+        "weight",
+        "why_for"
       ]
     },
     "genres": {
@@ -2012,6 +2016,7 @@
         "atspeed",
         "axis_wrapped",
         "backwards",
+        "because",
         "before",
         "between",
         "bigknob",
@@ -2054,6 +2059,7 @@
         "hold",
         "knobrange",
         "lfo_bent",
+        "line",
         "listen",
         "listened",
         "locked",
@@ -2117,6 +2123,7 @@
         "under",
         "unpatched",
         "voicepart",
+        "voices",
         "worn",
         "write",
         "writestep"
@@ -3004,6 +3011,55 @@
       "to",
       "value"
     ],
+    "chalk.change": [
+      "list",
+      "by",
+      "up",
+      "wide",
+      "flip",
+      "back",
+      "copy",
+      "t",
+      "value"
+    ],
+    "chalk.draw": [
+      "strokes",
+      "t",
+      "value"
+    ],
+    "chalk.new": [
+      "kind",
+      "name",
+      "lock",
+      "value"
+    ],
+    "chalk.remove": [
+      "list",
+      "t",
+      "value"
+    ],
+    "chalk.rub": [
+      "path",
+      "wide",
+      "high",
+      "t",
+      "value"
+    ],
+    "chalk.save": [
+      "t",
+      "value"
+    ],
+    "chalk.set": [
+      "how",
+      "hide",
+      "t",
+      "value"
+    ],
+    "chalk.straighten": [
+      "value",
+      "list",
+      "t"
+    ],
     "chance.do": [
       "name",
       "at",
@@ -3198,6 +3254,12 @@
       "d",
       "i",
       "p",
+      "value"
+    ],
+    "chord.kind": [
+      "i",
+      "p",
+      "q",
       "value"
     ],
     "chord.move": [
@@ -4894,28 +4956,40 @@
       "seed",
       "value"
     ],
+    "fourth.add": [
+      "kind",
+      "teeth",
+      "value"
+    ],
     "fourth.bare": [
-      "wheel",
+      "part",
+      "value"
+    ],
+    "fourth.chain": [
+      "part",
+      "from",
       "value"
     ],
     "fourth.keep": [
       "value"
     ],
     "fourth.move": [
-      "wheel",
+      "part",
       "pin",
-      "at",
+      "turn",
       "tongue",
-      "drum",
       "high",
       "value"
     ],
     "fourth.pin": [
-      "wheel",
-      "at",
+      "part",
+      "turn",
       "tongue",
-      "drum",
       "high",
+      "value"
+    ],
+    "fourth.place": [
+      "part",
       "value"
     ],
     "fourth.play": [
@@ -4925,12 +4999,42 @@
       "t",
       "value"
     ],
+    "fourth.restep": [
+      "part",
+      "step",
+      "turn",
+      "high",
+      "value"
+    ],
+    "fourth.sound": [
+      "part",
+      "value"
+    ],
+    "fourth.stairs": [
+      "part",
+      "value"
+    ],
+    "fourth.step": [
+      "part",
+      "turn",
+      "high",
+      "value"
+    ],
     "fourth.stop": [
       "value"
     ],
+    "fourth.take": [
+      "part",
+      "value"
+    ],
     "fourth.unpin": [
-      "wheel",
+      "part",
       "pin",
+      "value"
+    ],
+    "fourth.unstep": [
+      "part",
+      "step",
       "value"
     ],
     "fourth.use": [
@@ -6404,6 +6508,17 @@
       "words",
       "value"
     ],
+    "note.arp": [
+      "every",
+      "n",
+      "octaves",
+      "s",
+      "seed",
+      "to",
+      "v",
+      "way",
+      "value"
+    ],
     "note.chord": [
       "l",
       "n",
@@ -6454,6 +6569,11 @@
     ],
     "notes.set": [
       "to",
+      "value"
+    ],
+    "notes.shape": [
+      "line",
+      "idxs",
       "value"
     ],
     "notes.svg": [
@@ -7215,6 +7335,18 @@
       "state",
       "value"
     ],
+    "pointer.log": [
+      "most",
+      "value"
+    ],
+    "pointer.play": [
+      "log",
+      "value"
+    ],
+    "pointer.show": [
+      "way",
+      "value"
+    ],
     "post.bell": [
       "t",
       "value"
@@ -7389,6 +7521,11 @@
     "prog.wander": [
       "p",
       "seed",
+      "value"
+    ],
+    "prog.write": [
+      "text",
+      "p",
       "value"
     ],
     "rack.apart": [
@@ -7834,6 +7971,10 @@
       "op",
       "value"
     ],
+    "scale.write": [
+      "text",
+      "value"
+    ],
     "scene.delete": [
       "i",
       "value"
@@ -7859,6 +8000,67 @@
     ],
     "scene.rename": [
       "i",
+      "value"
+    ],
+    "score.begin": [
+      "meter",
+      "key",
+      "bpm",
+      "bars",
+      "sound",
+      "name",
+      "value"
+    ],
+    "score.change": [
+      "how",
+      "by",
+      "value"
+    ],
+    "score.chord": [
+      "bars",
+      "chords",
+      "style",
+      "value"
+    ],
+    "score.copy": [
+      "to",
+      "times",
+      "step",
+      "into",
+      "rest",
+      "value"
+    ],
+    "score.hear": [
+      "bars",
+      "over",
+      "value"
+    ],
+    "score.quicken": [
+      "each",
+      "beat",
+      "value"
+    ],
+    "score.read": [],
+    "score.shade": [
+      "from",
+      "to",
+      "arch",
+      "every",
+      "accent",
+      "value"
+    ],
+    "score.under": [
+      "bars",
+      "chords",
+      "style",
+      "value"
+    ],
+    "score.write": [
+      "bar",
+      "right",
+      "left",
+      "notes",
+      "t",
       "value"
     ],
     "sdk.builder": [
@@ -8041,6 +8243,18 @@
     "sel.all": [
       "value"
     ],
+    "sel.arp": [
+      "every",
+      "octaves",
+      "seed",
+      "to",
+      "way",
+      "value"
+    ],
+    "sel.chord": [
+      "shape",
+      "value"
+    ],
     "sel.copy": [
       "value"
     ],
@@ -8081,6 +8295,10 @@
       "dl",
       "value"
     ],
+    "sel.louder": [
+      "by",
+      "value"
+    ],
     "sel.move": [
       "dn",
       "ds",
@@ -8099,9 +8317,16 @@
       "value"
     ],
     "sel.paste": [
+      "at",
       "value"
     ],
     "sel.quantize": [
+      "value"
+    ],
+    "sel.repeat": [
+      "every",
+      "to",
+      "shape",
       "value"
     ],
     "sel.reverse": [
@@ -8112,11 +8337,18 @@
       "idxs",
       "value"
     ],
+    "sel.slide": [
+      "value"
+    ],
     "sel.split": [
       "value"
     ],
     "sel.stretch": [
       "dl",
+      "value"
+    ],
+    "sel.strum": [
+      "by",
       "value"
     ],
     "sel.time": [
@@ -9100,6 +9332,10 @@
     "track.groove": [
       "value"
     ],
+    "track.hand": [
+      "hand",
+      "value"
+    ],
     "track.human": [
       "value"
     ],
@@ -9117,6 +9353,14 @@
       "value"
     ],
     "track.level": [
+      "t",
+      "value"
+    ],
+    "track.lock": [
+      "to",
+      "pull",
+      "grid",
+      "time",
       "t",
       "value"
     ],

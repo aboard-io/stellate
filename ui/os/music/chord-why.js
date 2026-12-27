@@ -46,7 +46,7 @@ const name = (ch, s) => {
 };
 /** so many semitones over home, as this key writes a chord @param {any} s @param {number} r @param {string} q @param {string} [as] its degree, when it is known */
 const chord = (s, r, q, as) => {
-  const all = M.SCALES[s.scale || 'MAJOR'], sc = all && all.length === 7 ? all : M.SCALES.MAJOR, at = mod(r);
+  const all = M.scaleSteps(s.scale || 'MAJOR'), sc = all && all.length === 7 ? all : M.SCALES.MAJOR, at = mod(r);
   let d = sc.indexOf(at), sign = '';
   // (sharp or flat, by the side of the key it lies on in the circle of fifths: F# and C#m, but Bb and Fm in C)
   const major = H.fifths(s).pairs[0].pc, near = family(q) === 'dim' ? 1 : family(q) === 'minor' ? 3 : 0, sharp = as === '#' || mod((mod((s.key || 0) + at) + near - major) * 7) < 7;
@@ -132,9 +132,9 @@ const at = (list, s, i, o = {}) => {
     if (all && facts.bass.by === 0) return say('again', 'colour');
     if (all) return say('under', 'colour', { from: facts.bass.from, to: facts.bass.to });
     if (V[b].pedal != null && V[i].pedal === V[b].pedal) return say('held', 'colour', { bass: facts.bass.to });
-    if (SUS.includes(p.q) && x.pc === p.pc && third(x)) return say('settles', 'home', { from: p.keys[1].name, to: third(x)?.name });
+    if (H.family(p.q).sus && x.pc === p.pc && third(x)) return say('settles', 'home', { from: p.keys[1].name, to: third(x)?.name });
   }
-  if (SUS.includes(x.q)) {
+  if (H.family(x.q).sus) {
     const hung = x.keys[1];
     if (y && y.pc === x.pc && third(y)) return say(p && p.has.has(hung.pc) ? 'waits' : 'hangs', 'tension', { note: hung.name, to: third(y)?.name });
     return say('open', 'colour', { note: hung.name });
@@ -192,7 +192,7 @@ const at = (list, s, i, o = {}) => {
 };
 /** whether home is minor: as the list has it, and else as the scale does @param {any} s @param {any[]} [list] */
 const minorHome = (s, list = []) => {
-  const homes = list.map(c => read(c, s)).filter(x => x && x.r === 0 && (x.family === 'major' || x.family === 'minor')), l = M.SCALES[s.scale || 'MAJOR'] || M.SCALES.MAJOR;
+  const homes = list.map(c => read(c, s)).filter(x => x && x.r === 0 && (x.family === 'major' || x.family === 'minor')), l = M.scaleSteps(s.scale || 'MAJOR') || M.SCALES.MAJOR;
   return homes.length ? homes.filter(x => x && x.family === 'minor').length * 2 > homes.length : l.includes(3) && !l.includes(4);
 };
 /** the scale's own chord on a pitch class, as a degree, or null @param {any} s @param {number} pc */

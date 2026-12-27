@@ -156,6 +156,8 @@ The chords of the harmony lessons, and what a chord does where it stands.
 - `automata.js`
 - `world.js`
 - `line.js` (`S88Line`): a melody in the notes of a scale: reading it, its bends and ornaments, its shape, a scale's phrases
+- `chord-kinds.js` (into `S88Chords`): every kind of chord from its symbol or its notes, and its symbol from its notes
+- `scales.js` (`S88Scale`): every scale by name or by its notes, however it is written, and its name from its notes
 - `accompany.js` (`S88Accompany`): chords for a tune, ways to play them under it, and quicker notes between long ones
 - `chance.js`
 

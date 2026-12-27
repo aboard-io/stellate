@@ -342,7 +342,7 @@ const drawChoices=M.CHORDS.map((label,i)=>({
 // The shape picker can stay open while the song changes key.
 const rollOptions=(/** @type {CommandCtx} */ c)=>{
   if (c.mono) return drawChoices.slice(0,1);
-  const song=KS(c.s), scale=M.SCALES[song.scale];
+  const song=KS(c.s), scale=M.scaleSteps(song.scale) || M.SCALES.MAJOR;
   if (scale.length===7) return drawChoices;
   const H=window.S88Chords, names=H.rootNames(song);
   return drawChoices.map(choice=>{
@@ -366,7 +366,7 @@ function drawHint(pitches) {
   if (!pitches.length) {
     const choice=rollOptions(C.ctx())[U.roll.chord];
     if (choice?.disabled) return 'No fit. Choose another shape.';
-    return M.SCALES[KS(M.song).scale].length===7 ? 'Choose a root in the scale.' : 'Try a root on '+choice.hint;
+    return M.scaleSteps(KS(M.song).scale)?.length===7 ? 'Choose a root in the scale.' : 'Try a root on '+choice.hint;
   }
   const name=window.S88Chords, root=pitches[0];
   const tones=pitches.map(p=>p-root);

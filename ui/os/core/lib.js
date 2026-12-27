@@ -298,7 +298,7 @@ L.localBake = (song, t, pi) => {
     switch (m.type) {
       case 'EUCLID': { const st = p.steps || 16, k = Math.min(p.hits || 0, st); let a = 0;
         for (let i = 0; i < len; ++i) { const j = ((i - (p.rot || 0)) % st + st) % st; const hit = Math.floor((j + 1) * k / st) !== Math.floor(j * k / st); if (hit) { a++; notes.push({ s: i, n: drum ? (p.note || 0) % 8 : (p.note || 60), l: 1, v: p.accent && a % p.accent === 0 ? 127 : (p.vel || 100), p: 100, c: 0, r: 1, o: 0 }); } } break; }
-      case 'ACID': { notes = notes.filter(() => false); const sc = M.SCALES[String(song.scale)] || [0, 2, 3, 5, 7, 8, 10], root = 36 + (song.key || 0);
+      case 'ACID': { notes = notes.filter(() => false); const sc = M.scaleSteps(String(song.scale)) || [0, 2, 3, 5, 7, 8, 10], root = 36 + (song.key || 0);
         for (let i = 0; i < Math.min(len, p.steps || 16); ++i) if (R() * 100 < (p.density || 70)) { const deg = Math.floor(R() * sc.length * (p.range || 1)); notes.push({ s: i, n: root + sc[deg % sc.length] + 12 * Math.floor(deg / sc.length), l: 1, v: 100, p: 100, c: 0, r: 1, o: 0, g: R() * 100 < (p.slide || 0) ? 1 : 0, a: R() * 100 < (p.accent || 0) ? 1 : 0 }); } break; }
       case 'SLIDE': notes.forEach(n => { n.g = R() * 100 < (p.slide || 0) ? 1 : 0; n.a = R() * 100 < (p.accent || 0) ? 1 : 0; }); break;
       case 'OCTAVE': if (!drum) notes.forEach(n => { if (R() * 100 < (p.chance || 0)) n.n += 12 * (p.range || 1); }); break;
