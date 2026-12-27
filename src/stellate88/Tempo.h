@@ -69,6 +69,7 @@ inline double swayedAt(double at, double swing, int div, float shuffle) {
 // which a loop of its bars comes back to; the swing; and how late the sound is that the effect is given
 struct SongGrid {
     double from = 0, start = 0, length = 0; // the transport's place where the loop began, the song's there, the loop's length (0: none)
+    double bar = 16; // (sixteenths. Every song says 16 as yet: whoever counts bars counts these)
     double swing = 50; float shuffle = 0; int swingDiv = 16;
     int late = 0; // samples
     double place(double pos16) const {

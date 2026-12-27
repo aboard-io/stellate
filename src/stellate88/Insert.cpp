@@ -578,9 +578,9 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (ctx) c = *ctx;
         else { c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = clk.running; }
         c.seed = seed; c.late = clk.grid.late;
-        c.from16 = clk.grid.length > 0 ? clk.grid.start : 0; c.turn16 = std::max(0., clk.grid.length);
+        c.grid = &clk.grid; // (all who go by the song's steps ask this one)
         if (type == INS_FURNACE) c.side = key;
-        if (type == INS_CAMSHAFT) { c.grid = &clk.grid; c.cams = s.cams.get(); }
+        if (type == INS_CAMSHAFT) c.cams = s.cams.get();
         pack(s, L, R, n, clk, c, target, wk, tapSink);
         if (s.type == INS_OFF && wet < 1e-4f) type = INS_OFF;
         return;

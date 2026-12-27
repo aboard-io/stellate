@@ -62,6 +62,7 @@ static Two drums(double secs, double sr = 48000, double loud = 0.3) {
 }
 static double bin(const V& v, int from, int n, double hz, double sr) { double re = 0, im = 0; for (int i = 0; i < n; ++i) { const double w = 0.5 - 0.5 * std::cos(2 * M_PI * i / n), p = 2 * M_PI * hz * i / sr; re += w * double(v[size_t(from + i)]) * std::cos(p); im += w * double(v[size_t(from + i)]) * std::sin(p); } return std::sqrt(re * re + im * im) * 4 / n; }
 
+static P low(double percent, double midi, double ring);
 static void off() {
     const Two in = drums(0.5);
     for (int k = 0; k < 2; ++k) { InsertSlot s = fresh(); if (k) s.mix = 0; else s.type = INS_OFF; const Two o = slot(s, in); check(!std::memcmp(o.l.data(), in.l.data(), size_t(in.n()) * 4) && !std::memcmp(o.r.data(), in.r.data(), size_t(in.n()) * 4), "off is bit for bit"); }
@@ -69,6 +70,11 @@ static void off() {
     for (int i = 0; i + 128 <= in.n(); i += 128) { s.mix = i < 9000 ? 100 : 0; pr.process(s, &o.l[size_t(i)], &o.r[size_t(i)], 128, k, 1); }
     for (int i = 0; i < in.n() - 128; ++i) if (o.l[size_t(i)] != in.l[size_t(i)]) last = i;
     check(last < 9000 + 9600, "off again within 0.2 s", last);
+    // turned right down while a kick rings, and up again a second later: what nobody heard is over
+    { InsertProc q; q.prepare(48000); q.provisionLib(INS_MORTAR); InsertSlot l = fresh(); { P p = low(80, 33, 4); std::copy_n(p.p, 10, l.p); } Clock c; double most = 0; bool rang = false;
+      for (int i = 0; i < 48000 * 2; i += 128) { V a(128), b(128); for (int j = 0; j < 128 && i < 9600; ++j) a[size_t(j)] = b[size_t(j)] = float(std::sin(2 * M_PI * 55 * (i + j) / 48000) * std::exp(-(i + j) / 4000.)) * 0.8f;
+          l.mix = i < 12000 || i > 60000 ? 100 : 0; q.process(l, a.data(), b.data(), 128, c, 1); if (i > 11000 && i < 12000) rang = rang || rms(a) > 1e-4; if (i > 60200) most = std::max(most, rms(a)); }
+      check(rang && most < 1e-6, "an old kick does not come back with the mix", most); }
     const Two z = run(full(), Two(48000)); check(rms(z.l) == 0 && rms(z.r) == 0, "silence in, silence out", rms(z.l));
 }
 static void lateness() {

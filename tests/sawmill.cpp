@@ -37,7 +37,7 @@ static double dB(double x) { return 20 * std::log10(x + 1e-12); }
 
 // where the song is at each sample: a tempo that stands, or turns; a start anywhere; a loop
 struct Play {
-    double sr = 48000, bpm = 120, start = 0; double from = 0, turn = 0; std::function<double(double)> lane; // (lane: the tempo at a second)
+    double sr = 48000, bpm = 120, start = 0; double from = 0, turn = 0, origin = 0; std::function<double(double)> lane; // (lane: the tempo at a second)
     double tempo(int i) const { return lane ? lane(double(i / 64 * 64) / sr) : bpm; }
     double inc(int i) const { return tempo(i) / 60 * 4 / sr; }
 };
@@ -50,7 +50,7 @@ static Two run(P p, const Two& in, const Play& s, int block = 128, const Turn& t
     for (int i = 0; i < in.n();) {
         int n = std::min(block, in.n() - i); if (s.lane) n = std::min(n, 64 - i % 64); // (the engine cuts a block where the tempo turns)
         if (turn) turn(p, i);
-        FxCtx c; c.pos16 = k.at[size_t(i)]; c.inc16 = s.inc(i); c.bpm = s.tempo(i); c.running = true; c.seed = 5; c.from16 = s.from; c.turn16 = s.turn;
+        FxCtx c; c.pos16 = k.at[size_t(i)]; c.inc16 = s.inc(i); c.bpm = s.tempo(i); c.running = true; c.seed = 5; SongGrid grid; grid.from = s.origin; grid.start = s.from; grid.length = s.turn; c.grid = &grid;
         std::copy_n(&in.l[size_t(i)], n, a.data()); std::copy_n(&in.r[size_t(i)], n, b.data());
         was = made; f->process(p.p, a.data(), b.data(), &o.l[size_t(i)], &o.r[size_t(i)], n, c); check(made == was, "nothing is made as it plays");
         if (seen) { std::vector<float> m(METERS); f->meters(m.data()); m.push_back(float(i)); seen->push_back(m); }
@@ -146,6 +146,10 @@ static void byItself() { // where the runs are, in a loop and from the middle
     Play loop = s; loop.from = 64; loop.turn = 48; run(p, in, loop, 32, nullptr, &m); const Clocked k(s, in.n());
     int wrong = 0, on = 0; for (const auto& x : m) { const double q = k.at[size_t(x.back())], at = std::fmod(q, 48); const bool should = at > 18.1 && at < 23.8, isn = at < 15.9 || at > 24.1; if (x[2] == 1) ++on; if ((should && x[2] != 1) || (isn && x[2] == 1)) ++wrong; }
     std::printf("runs in a loop at %g: %d wrong of %d\n", bpm, wrong, on); check(wrong == 0 && on > 500, "a loop's runs are where the song has them", wrong);
+    // a loop that began when the transport was already at 16 (SongGrid.from): the song is at 64 there, and the runs are where they were
+    Play late = loop; late.start = late.origin = 16; m.clear(); run(p, in, late, 32, nullptr, &m); const Clocked kl(late, in.n());
+    wrong = on = 0; for (const auto& x : m) { const double at = std::fmod(kl.at[size_t(x.back())] - 16, 48); if (x[2] == 1) { ++on; if (at < 15.9 || at > 24.1) ++wrong; } }
+    check(wrong == 0 && on > 500, "and so when it began later", wrong);
     // from the middle of a run: from its next line on the same cut as ever
     Play mid = s; mid.start = 16 + 1.3; P r = plain(); r[EVERY] = list(4, EVERIES); r[OFFSET] = 0; r[LENGTH] = list(5, LENGTHS); r[SIZE] = list(10, SIZES);
     const Two o = run(r, in, mid); const Clocked km(mid, in.n()); const double line = km.sample(22), g = line - km.sample(18); check(std::fabs(shift(o, in, int(line) + 2000, int(std::lround(g))) - g) <= 1, "started in the middle, it is on the grid", g); }
@@ -239,7 +243,7 @@ static void ill() { // a NaN, an infinity, a huge number; settings that are none
     Dice d; auto f = fxl::makeSawmill(); f->prepare(48000); double top = 0; const Two t = kit(s, 256 * 40);
     for (int r = 0; r < 4000; ++r) {
         P p; if (r % 3 == 0) for (int q = 0; q < COUNT; ++q) p[q] = float(d() * 100); p[HOLD] = d() < 0.3 ? 100 : 0;
-        FxCtx c; const double bpm = 10 + d() * 600; c.inc16 = bpm / 60 * 4 / 48000; c.pos16 = d() < 0.2 ? d() * 4000 - 100 : r * 0.02; c.late = d() < 0.1 ? 5000 : 0; if (d() < 0.3) { c.from16 = 32; c.turn16 = 16 * (1 + int(d() * 4)); }
+        FxCtx c; const double bpm = 10 + d() * 600; c.inc16 = bpm / 60 * 4 / 48000; c.pos16 = d() < 0.2 ? d() * 4000 - 100 : r * 0.02; c.late = d() < 0.1 ? 5000 : 0; SongGrid grid; if (d() < 0.3) { grid.start = 32; grid.length = 16 * (1 + int(d() * 4)); } c.grid = &grid;
         const int n = 1 + int(d() * 256); V a(t.l.begin() + (r % 40) * 256, t.l.begin() + (r % 40) * 256 + n), b = a, x(256), y(256); f->process(p.p, a.data(), b.data(), x.data(), y.data(), n, c); for (int i = 0; i < n; ++i) { if (!std::isfinite(x[size_t(i)])) { check(false, "always a number", r); return; } top = std::max(top, double(std::fabs(x[size_t(i)]))); }
     }
     std::printf("4000 blocks of anything: the loudest %.2f\n", top); check(top < 40, "never far too loud", top); // (+12 dB of LEVEL, and what goes over)

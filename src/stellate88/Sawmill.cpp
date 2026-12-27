@@ -186,7 +186,7 @@ private:
     int64_t resume = 0, since = 0; // (after a wait: when what gave way has gone)
     bool writing = true, dirty = false, fresh = true, held = false;
     // ---- the song's place. q: sixteenths that only go on (a jump by whole bars is taken out: moved)
-    double pos0 = 0, q0 = 0, inc = 1e-4, wanted = 0, moved = 0, loopFrom = 0, loopLong = 0;
+    double pos0 = 0, q0 = 0, inc = 1e-4, wanted = 0, moved = 0, origin = 0, loopFrom = 0, loopLong = 0; // (the last three: SongGrid)
     int64_t nextLine = 0, lineOf[ROOM]; double lineAt[ROOM] = {};
     // ---- what sounds
     static constexpr int VOICES = 4;
@@ -200,7 +200,7 @@ private:
     // ------------------------------------------------------------ the song's lines
     void place(const FxCtx& c, int n) {
         const double late = c.late * c.inc16;
-        inc = std::max(1e-7, c.inc16); pos0 = c.pos16 - late; loopFrom = c.from16; loopLong = c.turn16;
+        inc = std::max(1e-7, c.inc16); pos0 = c.pos16 - late; const SongGrid g = c.grid ? *c.grid : SongGrid(); origin = g.from; loopFrom = g.start; loopLong = std::max(0., g.length);
         const double off = pos0 - wanted;
         if (fresh) { moved = 0; jump(); }
         else if (std::fabs(off) > 0.05) {
@@ -233,7 +233,7 @@ private:
         if (L + 2 * d <= end + EPS) { wait = L; waitEnd = end; waitLen = d; waitHand = false; }
     }
     /** the place in the song: a loop begins again */
-    double song(double q) const { const double at = q + moved; return loopLong > 0 ? loopFrom + at - std::floor(at / loopLong + EPS) * loopLong : at; }
+    double song(double q) const { const double at = q + moved - origin; return loopFrom + (loopLong > 0 ? at - std::floor(at / loopLong + EPS) * loopLong : at); }
     /** the last line of a grid at a place, or the next. A bar begins it again */
     static double line(double q, double grid, bool next = false) {
         const double bar = std::floor(q / 16 + EPS) * 16, in = q - bar;
