@@ -78,16 +78,16 @@ S88TableLook('clavinet', {
   },
   draw(P, t) {
     const q = t.keep, ease = (k, to, rate) => { const was = q[k] ?? to; return (q[k] = was + (to - was) * Math.min(1, t.dt * rate)); }, shaken = t.told.length > 3 && !t.still ? t.eased(2) * 0.12 * Math.sin(t.secs * 47) : 0, ivory = [0.70, 0.665, 0.575];
-    P.part('legs', 'metal', 'steel'); P.part('feet', 'rubber', 'black');
+    P.part('legs', 'springSteel'); P.part('feet', 'rubber');
     P.in({ y: LEGS + shaken }, () => {
-      P.part('case', 'rubber', [0.022, 0.022, 0.025]); P.part('facing', 'wood', 'walnut'); P.part('trim', 'metal', 'steel'); P.part('slip', 'wood', 'walnut', { x: -19, y: 9.9 }); P.part('rail', 'wood', 'beech'); P.part('posts', 'steel', 'brass'); P.part('panel', 'enamel', [0.024, 0.024, 0.028]); P.part('prop', 'metal', 'steel');
-      P.part('harp', 'oxide', [0.10, 0.105, 0.11]); P.part('bridge', 'wood', 'beech'); P.part('anvil', 'metal', [0.50, 0.51, 0.54]); P.part('machines', 'steel', 'steel'); P.part('hitch', 'steel', 'steel'); P.part('hinge', 'metal', [0.42, 0.43, 0.46]); P.part('springs', 'steel', 'steel');
-      P.part('wound', 'metal', 'copper'); P.part('plain', 'steel', 'steel'); P.part('yarn', 'felt', [0.46, 0.03, 0.04]); P.part('wool', 'felt', [0.32, 0.02, 0.03]); P.part('pickup', 'enamel', 'black'); P.part('brackets', 'metal', 'steel'); P.part('screws', 'steel', 'brass'); P.part('poles', 'steel', 'steel');
+      P.part('case', 'rubber', [0.022, 0.022, 0.025]); P.part('facing', 'walnut'); P.part('trim', 'springSteel'); P.part('slip', 'walnut', null, { x: -19, y: 9.9 }); P.part('rail', 'beech'); P.part('posts', 'brass'); P.part('panel', 'enamel', [0.024, 0.024, 0.028]); P.part('prop', 'springSteel');
+      P.part('harp', 'oxide', [0.10, 0.105, 0.11]); P.part('bridge', 'beech'); P.part('anvil', 'aluminium', [0.50, 0.51, 0.54]); P.part('machines', 'springSteel'); P.part('hitch', 'springSteel'); P.part('hinge', 'springSteel', [0.42, 0.43, 0.46]); P.part('springs', 'springSteel');
+      P.part('wound', 'copper'); P.part('plain', 'springSteel'); P.part('yarn', 'yarn', [0.46, 0.03, 0.04]); P.part('wool', 'yarn', [0.32, 0.02, 0.03]); P.part('pickup', 'enamel', 'black'); P.part('brackets', 'springSteel'); P.part('screws', 'brass'); P.part('poles', 'springSteel');
       const tips = t.at('TIP') / 100, rubber = [0.05 + 0.20 * tips, 0.05 + 0.11 * tips, 0.052 + 0.03 * tips]; // (black when new, brown and shining when it is old)
       for (let i = 0; i < KEYS; ++i) {
         const k = LOW + i, raw = t.more(i), down = !!(raw & 64), dip = ease('k' + i, down ? 1 : 0, down ? 60 : 24 - 12 * tips), wide = ease('w' + i, (raw & 63) / 63, (raw & 63) / 63 > (q['w' + i] || 0) ? 40 : 14), bk = isBlack(k), z = across(k), o = { x: HINGE, y: TOP, tip: dip * DIP };
-        P.part(bk ? 'black' : 'white' + k % 12, bk ? 'dark' : 'enamel', bk ? [0.02, 0.02, 0.023] : ivory, { ...o, z: keyAt(k) });
-        P.part('channel', 'metal', [0.46, 0.47, 0.50], { ...o, z }); P.part('tip', 'rubber', rubber, { ...o, y: TOP + hangs(k) - 0.06 - GAP, z });
+        P.part(bk ? 'black' : 'white' + k % 12, 'ivorySubstitute', bk ? [0.02, 0.02, 0.023] : ivory, { ...o, z: keyAt(k) });
+        P.part('channel', 'aluminium', [0.46, 0.47, 0.50], { ...o, z }); P.part('tip', 'rubber', rubber, { ...o, y: TOP + hangs(k) - 0.06 - GAP, z });
         if (wide < 0.012) continue; const w = 0.24 * Math.pow(wide, 0.6), l = long(k);
         P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: ANVIL, y: OVER + 0.05, z, turn: -slant(k), size: [l, 1, w], glow: 0.25 + 1.5 * Math.min(1, wide * 1.6), how: [Math.min(1, 0.1 / w)] });
       }
@@ -97,8 +97,8 @@ S88TableLook('clavinet', {
       // ---- at the right the mute: the slider, its rod, and the felt that it presses on the strings, squeezed the more the further in
       const m = t.at('MUTE') / 100, tall = 1 - 0.5 * Math.max(0, m - 0.06), low = OVER + 0.04 + 0.5 * (1 - Math.min(1, m / 0.06)) - 0.1 * m, x = slide(t);
       P.part('slot', 'flat', 'black', { x: SLIDE[0] + RUN / 2, y: SLIDE[1] - 0.52, z: SLIDE[2] }); P.part('knob', 'enamel', ivory, { x, y: SLIDE[1] - 0.5, z: SLIDE[2] }); P.part('stripe', 'enamel', 'blue', { x, y: SLIDE[1] - 0.5, z: SLIDE[2] });
-      P.part('felt', 'felt', [0.30, 0.29, 0.27], { x: MUTED, y: low, z: 2.5, size: [1, tall, 1] }); P.part('holder', 'metal', 'steel', { x: MUTED, y: low + 0.7 * tall, z: 0 });
-      const from = [x, 13.2], to = [MUTED, low + 0.7 * tall + 0.2]; P.part('rod', 'metal', 'steel', { x: from[0], y: from[1], z: 46.6, tip: Math.atan2(to[1] - from[1], to[0] - from[0]), size: [Math.max(0.1, Math.hypot(to[0] - from[0], to[1] - from[1])), 1, 1] });
+      P.part('felt', 'damperFelt', [0.30, 0.29, 0.27], { x: MUTED, y: low, z: 2.5, size: [1, tall, 1] }); P.part('holder', 'springSteel', null, { x: MUTED, y: low + 0.7 * tall, z: 0 });
+      const from = [x, 13.2], to = [MUTED, low + 0.7 * tall + 0.2]; P.part('rod', 'springSteel', null, { x: from[0], y: from[1], z: 46.6, tip: Math.atan2(to[1] - from[1], to[0] - from[0]), size: [Math.max(0.1, Math.hypot(to[0] - from[0], to[1] - from[1])), 1, 1] });
       P.light(8, OVER + 5, 10, 40, 'sound', t.loud * 0.2);
     });
   },
