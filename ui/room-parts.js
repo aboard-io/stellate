@@ -45,20 +45,22 @@ const GROUPS = {
   'post-office': ['post-office-art.js', 'post-office.js'],
   stoats: ['stoats-art.js', 'stoats-land.js', 'stoats-easel.js', 'stoats-stage.js', 'stoats-book.js', 'stoats-coach.js', 'stoats-shelf.js', 'stoats.js'],
   'ant-farm': ['ant-farm-art.js', 'ant-farm.js'],
-  handwriting: ['tuning-ui.js', 'lock-pick.js', 'handwriting-art.js', 'handwriting.js', 'handwriting-sheet.js', 'handwriting-room.js'],
+  lock: ['tuning-ui.js', 'lock-pick.js'],
+  handwriting: ['handwriting-art.js', 'handwriting.js', 'handwriting-sheet.js', 'handwriting-room.js'],
   fork: ['fork-sound.js', 'fork-art.js', 'fork.js'],
   moth: ['moth-art.js', 'moth.js'],
   'third-copy': ['third-copy-art.js', 'third-copy.js'],
   'advance-notice': ['advance-notice-art.js', 'advance-notice.js'],
   aquarium: ['aquarium-art.js', 'aquarium.js'],
   unruly: ['unruly-art.js', 'unruly.js'], // (frogs, tide, purl and proof)
+  yard: ['yard-art.js', 'yard.js'],
   'bad-translator': ['bad-translator-art.js', 'bad-translator.js'],
   weather: ['weather-art.js', 'weather.js'],
   controls: ['controls-screen.js', 'controls-panel.js'],
   table: [], // (its things are files of their own: things())
 };
 /** @type {Record<string, string[]>} */
-const NEEDS = { drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], tape: ['print'], buchla: ['labs', 'rack'],
+const NEEDS = { handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], tape: ['print'], buchla: ['labs', 'rack'],
   track: ['studio'], table: ['tape', 'previews'], 'post-office': ['ink'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
 /** @type {Record<string, string[]>} */
 const STYLES = {
@@ -69,10 +71,10 @@ const STYLES = {
   table: ['kit/plain.css', 'tape-table.css', 'table/table.css'],
   controls: ['kit/plain.css', 'controls-panel.css'],
 };
-for (const k of ['post-office', 'stoats', 'ant-farm', 'handwriting', 'fork', 'moth', 'third-copy', 'advance-notice', 'aquarium', 'unruly', 'bad-translator', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
+for (const k of ['post-office', 'stoats', 'ant-farm', 'handwriting', 'fork', 'moth', 'third-copy', 'advance-notice', 'aquarium', 'unruly', 'yard', 'bad-translator', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
 /** the groups of a lab that has not one of its own name */
 const LABS = /** @type {Record<string, string[]>} */ ({ 'fourth-hand': ['fourth'], 'stellate-85': ['eightyfive'], 'tape-table': ['tape'], videotape: ['tape'], 'west-distributor': ['rack'], 'model-d': ['modeld'], 'buchla-100': ['buchla'],
-  frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], film: ['benches'], glitch: ['benches'], radiophonic: ['benches'], 'chord-harp': ['benches'], graphical: ['benches'] });
+  motion: ['yard'], frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], film: ['benches'], glitch: ['benches'], radiophonic: ['benches'], 'chord-harp': ['benches'], graphical: ['benches'] });
 const FACES = /** @type {Record<string, string>} */ ({ fourth: 'fourth', s85: 'eightyfive', drone: 'drone', frame: 'studio' });
 const VIDEO = ['film', 'glitch', 'graphical', 'videotape', 'tape-table'];
 

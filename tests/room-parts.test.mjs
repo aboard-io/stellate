@@ -27,5 +27,5 @@ for (const id of VIDEO) assert.ok(of('lab:' + id).length > 1, id);
 // (what a script gives by a hook has no name to look for: the commands of the labs that print have the film from ui/videotape.js)
 for (const id of VIDEO) assert.ok(whole(of('lab:' + id)).includes('print'), id + ' has no film to print on');
 const size = id => whole(of(id)).flatMap(g => GROUPS[g]).reduce((n, f) => n + read(f).length, 0);
-for (const [id, most] of Object.entries({ 'rack:acid-box': 1_300_000, 'studio:mix': 400_000, 'lab:drone': 700_000, 'lab:solar': 420_000 })) assert.ok(size(id) <= most, `${id} brings ${size(id)} characters of scripts, more than ${most}`);
+for (const [id, most] of Object.entries({ 'rack:acid-box': 1_300_000, 'studio:mix': 400_000, 'lab:drone': 700_000, 'lab:motion': 420_000 })) assert.ok(size(id) <= most, `${id} brings ${size(id)} characters of scripts, more than ${most}`);
 console.log('room-parts: ok');

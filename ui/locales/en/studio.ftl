@@ -3767,41 +3767,21 @@ studio-labs-a-loop-of-tape-strung-over = A loop of tape strung over bark, past a
 studio-labs-a-stack-of-detuned-saws-under = A stack of detuned saws under a break.
 studio-labs-acid-box = Acid box
 studio-labs-across-pan-front-louder = Across: pan. Front: louder
-studio-labs-add-ball = Add ball
 studio-labs-add-to-track = Add to track
 studio-labs-add-to-video = Add to video
-studio-labs-adds-the-bass-keys-and-lead = Adds the bass, keys and lead to the song as a pattern
 studio-labs-adds-the-route-to-the-song = Adds the route to the song as a pattern of chords
 studio-labs-adds-these-effects-to-the-chosen = Adds these effects to the chosen track
 studio-labs-an-8-bit-studio-of-its = An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.
 studio-labs-back-one = Back one
 # How many balls there are, of the most there can be.
-studio-labs-balls-of = { $count } of { $most }
 # $notes is a list of note names. Space is the space bar.
-studio-labs-balls-playing =
-    { $count ->
-        [0] No balls. The arrow keys move, Space drops one
-        [one] { $count } ball, playing { $notes }. The arrow keys move, Space drops one
-       *[other] { $count } balls, playing { $notes }. The arrow keys move, Space drops one
-    }
-studio-labs-balls-that-play-a-note-when = Balls that play a note when they bounce, and pendulums that swing in different counts.
-studio-labs-beats-and-note = { $count ->
-    [one] { $count } BEAT, { $note }
-   *[other] { $count } BEATS, { $note }
-    }
 # How long a pendulum takes to swing there and back.
-studio-labs-beats-there-and-back = { $count ->
-    [one] { $count } beat there and back
-   *[other] { $count } beats there and back
-    }
 studio-labs-blue-jazz = Blue jazz
 studio-labs-brush = Brush
 studio-labs-buchla-100 = West Coast modular
 studio-labs-cabinet-55-drone = Cabinet 55 drone
 studio-labs-cells-that-live-by-a-rule = Cells that live by a rule, played as notes: Life, and fifty more.
-studio-labs-chord = Chord
 studio-labs-chord-harp = Chord harp
-studio-labs-chords = Chords
 studio-labs-chords-as-stations-ride-a-line = Chords as stations: ride a line, or make a route of your own.
 # Takes everything out of the picture, the garden or the route.
 studio-labs-clear = Clear
@@ -3814,12 +3794,10 @@ studio-labs-digital = Digital
 # What makes a track sound old: a gramophone record.
 studio-labs-disc = Disc
 studio-labs-dnb-rig = DnB rig
-studio-labs-drag-across-the-strings-to-strum = Drag across the strings to strum.
 studio-labs-draw-a-score-play-a-bank = Draw a score, play a bank of partials and set discs turning in different rhythms.
 studio-labs-drone-lab = Drone Lab
 studio-labs-each-track-stands-here-once-the = Each track stands here once the song has one.
 studio-labs-east-coast = East Coast
-studio-labs-every-ring-another-count = Every ring another count
 studio-labs-few-bits-the-wave-in-steps = Few bits: the wave in steps.
 # Paints the whole picture in one colour.
 studio-labs-fill = Fill
@@ -3827,27 +3805,19 @@ studio-labs-film = Film
 studio-labs-film-lab = Film Lab
 studio-labs-find-a-picture = Find a picture
 studio-labs-four-held-voices-twelve-lfos-a = Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.
-studio-labs-four-rings-of-different-lengths-turning = Four rings of different lengths turning round one chord.
 studio-labs-full-screen = Full screen
 # $weather is the time of day: dawn. $plants is a list of studio-labs-garden-plant.
-studio-labs-garden = Garden, { $weather }. { $plants }. The arrow keys move, Space plants
-studio-labs-garden-empty = Garden, { $weather }. Nothing planted. The arrow keys move, Space plants
 # What is planted, a stone or a reed, and the note it plays.
-studio-labs-garden-plant = { $kind } { $note }
-studio-labs-garden-pocket = Garden & pocket
 studio-labs-gives-the-chosen-track-this-cutoff = Gives the chosen track this cutoff and resonance
 studio-labs-glitch-lab = Glitch Lab
 studio-labs-gold-pop = Gold pop
 studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
 studio-labs-graphical-sound = Graphical sound
-studio-labs-gravity-pendulum = Gravity & pendulum
 studio-labs-green-lift = Green lift
 studio-labs-hand-drawn-mono-synth-of-1970 = A hand-drawn mono synth of 1970: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.
 studio-labs-hand-drawn-west-coast-quadraphonic-modular = Hand-drawn West Coast quadraphonic modular synth: 12-input dual mixer, 4x5 spatial distributor, quad voltage source & live color signal flow.
 studio-labs-harmonic-subway = Harmonic Subway
-studio-labs-harp-strings = Harp strings
 studio-labs-hold-a-chord-and-sweep-across = Hold a chord and sweep across the strings to record a pattern.
-studio-labs-in-steps = In steps
 studio-labs-keep-in-song = Keep in song
 studio-labs-lifelab = LifeLab
 # A line of an underground railway.
@@ -3856,30 +3826,18 @@ studio-labs-loss-is-on = { $name } is on the chosen track. Undo takes it off
 studio-labs-make-a-track-sound-old = Make a track sound old
 studio-labs-make-a-track-sound-old-or = Make a track sound old, or open a modular rack.
 studio-labs-model-d-sketch = 3 oscillator mono
-studio-labs-next-ball = Next ball
 studio-labs-no-picture-has-that-in-its = No picture has that in its name.
 # How many notes sound in one turn of a ring.
-studio-labs-notes = Notes
 studio-labs-one-saw-a-filter-near-singing = One saw, a filter near singing, and accents.
 studio-labs-open-its-script = Open its script
 studio-labs-open-rack = Open rack
 studio-labs-open-the-script-of = Open the script of { $name }
 studio-labs-opens-the-rack-as-a-script = Opens the rack as a script
 # How long a pendulum takes, and the note it plays.
-studio-labs-pendulum = { $count ->
-    [one] { $count } beat plays { $note }
-   *[other] { $count } beats plays { $note }
-    }
-studio-labs-pendulum-off = { $count ->
-    [one] { $count } beat plays { $note }, off
-   *[other] { $count } beats plays { $note }, off
-    }
 # $list is a list of studio-labs-pendulum and studio-labs-pendulum-off.
-studio-labs-pendulums = Pendulums: { $list }
 studio-labs-picture = Picture
 # What a screen reader says of the moving picture. $name is its name, $palette its colours: heat, mono.
 studio-labs-picture-now = { $name }, { $palette } colours. The arrow keys move its centre
-studio-labs-plant-notes-for-fireflies-to-find = Plant notes for fireflies to find, or play a harp and four chords.
 studio-labs-play-a-scene-through-two-heads = Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.
 studio-labs-play-twelve-touch-plates-or-patch = Play twelve touch plates or patch a sequencer into a pair of oscillators.
 # A player on a stage. $pan is C, L20 or R20: the middle, the left or the right.
@@ -3892,13 +3850,7 @@ studio-labs-racks = Racks
 studio-labs-radiophonic-workshop = Radiophonic workshop
 studio-labs-reading-the-list-of-pictures = Reading the list of pictures.
 # A ring of $steps steps, $hits of which sound.
-studio-labs-ring = { $name } { $hits ->
-    [one] { $hits } note
-   *[other] { $hits } notes
-    } in { $steps }
-studio-labs-ring-off = { $name } off
 # $rings is a list of studio-labs-ring and studio-labs-ring-off. $chord is the name of a chord.
-studio-labs-rings = Rings round the chord { $chord }: { $rings }. Space changes the chord
 # The sound of a room.
 studio-labs-room = Room
 studio-labs-rounded-and-duller = Rounded and duller.
@@ -3909,16 +3861,11 @@ studio-labs-scratch-two-strips-of-film-slip = Scratch two strips of film, slip t
 studio-labs-script = Script
 # A heading over the knobs that bend a picture.
 studio-labs-shape = Shape
-studio-labs-shuffle = Shuffle
-studio-labs-silences-it-or-lets-it-play = Silences it, or lets it play
-studio-labs-solar-system = Solar system
 studio-labs-stage-the-arrow-keys-move-a = Stage. The arrow keys move a player: across for pan, up for quieter
-studio-labs-start-over = Start over
 studio-labs-stations = Stations
 studio-labs-stellate-85 = STELLATE 85
 studio-labs-straighten = Straighten
 # A string of a harp, by its note.
-studio-labs-string = String { $note }
 studio-labs-synthbook = Synthbook
 studio-labs-tape = Tape
 studio-labs-tape-racks = Tape & racks
@@ -3928,7 +3875,6 @@ studio-labs-ten-moving-pictures-to-shape-a = Ten moving pictures to shape, a pix
 studio-labs-the-bandstand = The Bandstand
 studio-labs-three-oscillators-and-pink-noise-through = Three oscillators and pink noise through a bank of fixed filters.
 # What is planted with a press.
-studio-labs-tool = Tool
 studio-labs-two-banks-of-filters-a-drone = Two banks of filters: a drone that talks.
 studio-labs-undo = Undo
 studio-labs-use-its-filter = Use its filter
@@ -3936,11 +3882,9 @@ studio-labs-videotape-lab = Videotape Lab
 studio-labs-visual-lab = Visual Lab
 # Plays the picture called $name.
 studio-labs-watch = Watch { $name }
-studio-labs-weather = Weather
 studio-labs-west-200 = West 200
 studio-labs-west-distributor = West Distributor
 studio-labs-west-vocoder = West vocoder
-studio-labs-which-swing = Which swing
 studio-labs-whole-picture = Whole picture
 studio-labs-your-tracks-on-a-stage-left = Your tracks on a stage: left and right is pan, front and back is level.
 

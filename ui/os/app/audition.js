@@ -95,10 +95,11 @@ function hold(owner, tried) {
   if (tried && (!tried.pat || M.song.tracks[tried.t]?.patterns[tried.p] !== tried.pat))
     tried = null;
   if (!tried && preview?.owner !== owner) return;
-  preview = tried && !recording() && !globalThis.document?.hidden
+  preview = tried && !recording() && (tried.always || !globalThis.document?.hidden)
     ? { ...tried,owner,tuning:tuning(M.song,tried.t) } : null;
   M.commit?.();
 }
+// (ALWAYS: it is no room's, and goes on when the page is not seen: ui/os/app/yard-stand.js)
 // A room that STAYS on a pattern goes on through its edits and Undo: play() reads the song as it is then.
 function current({ t,p,pat,tuning:was,stays }) {
   if (stays) return !!M.song.tracks[t];
@@ -108,7 +109,7 @@ M.previewing = owner => !!preview && (!owner || preview.owner === owner);
 M.stopPreview = () => { if (preview) hold(preview.owner); };
 M.previewPattern = song => {
   if (!preview || song !== M.song) return song;
-  if (current(preview) && !recording() && !globalThis.document?.hidden) {
+  if (current(preview) && !recording() && (preview.always || !globalThis.document?.hidden)) {
     try { return preview.play(song); }
     catch (error) { (window.S88Faults || console).error('a preview', error); }
   }
