@@ -71,6 +71,8 @@ bool chordFromJson(const Json& j, int key, const std::string& scale, Chord& out,
     Chord c;
     bool minor = false;
     int q = qualityIndex(j["q"].str(""));
+    const std::vector<int> own = q < 0 ? notesWritten(j["q"].str(""), maxTones) : std::vector<int>();
+    if (own.size() > 1) q = -3;
     // Fixed roots in saved studio drafts may include an empty degree.
     const std::string d = j["deg"].str("");
     if (!d.empty()) {
@@ -85,9 +87,12 @@ bool chordFromJson(const Json& j, int key, const std::string& scale, Chord& out,
         if (c.root < 0) return false;
     } else return false;
     if (q != -2) {
-        if (q < 0) q = minor ? 1 : 0;
-        c.n = QN[q];
-        for (int k = 0; k < c.n; ++k) c.tones[k] = QT[q][k];
+        if (q == -3) { c.n = int(own.size()); std::copy(own.begin(), own.end(), c.tones); }
+        else {
+            if (q < 0) q = minor ? 1 : 0;
+            c.n = QN[q];
+            std::copy(QT[q], QT[q] + c.n, c.tones);
+        }
         c.bass = c.root;
         const int inv = std::clamp(j["inv"].integer(0), 0, c.n - 1);
         if (inv > 0) c.bass = (c.root + c.tones[inv]) % 12;
@@ -95,7 +100,7 @@ bool chordFromJson(const Json& j, int key, const std::string& scale, Chord& out,
     if (j["bass"].isString()) { const int b = notePc(j["bass"].str()); if (b >= 0) c.bass = b; }
     // as the composer voices it: the notes (semitones from the root), the root doubled below, a pedal (its own chord's;
     // Model.cpp carries it over the chords its span reaches)
-    for (const auto& v : j["voicing"].items()) if (c.nv < 6 && v.isNumber()) c.voicing[c.nv++] = std::clamp(v.integer(0), -48, 48);
+    for (const auto& v : j["voicing"].items()) if (c.nv < maxTones && v.isNumber()) c.voicing[c.nv++] = std::clamp(v.integer(0), -48, 48);
     c.addBass = j["addBass"].integer(0) != 0;
     if (j["pedal"].isObject() && j["pedal"]["note"].isString()) c.pedal = notePc(j["pedal"]["note"].str());
     const int tr = std::clamp(j["tr"].integer(0), -12, 12);
@@ -117,10 +122,10 @@ Json chordToJson(const std::string& tok, int beats) {
         if (sl != std::string::npos) { bass = rest.substr(sl + 1); rest = rest.substr(0, sl); }
         static const std::map<std::string, const char*> M = {
             { "", "MAJ" }, { "maj", "MAJ" }, { "m", "MIN" }, { "min", "MIN" }, { "-", "MIN" }, { "7", "7" }, { "maj7", "MAJ7" }, { "M7", "MAJ7" },
-            { "m7", "M7" }, { "min7", "M7" }, { "dim", "DIM" }, { "o", "DIM" }, { "dim7", "DIM" }, { "m7b5", "M7B5" }, { "\xC3\xB8", "M7B5" },
+            { "m7", "M7" }, { "min7", "M7" }, { "dim", "DIM" }, { "o", "DIM" }, { "dim7", "0 3 6 9" }, { "m7b5", "M7B5" }, { "\xC3\xB8", "M7B5" },
             { "\xC3\xB8" "7", "M7B5" }, { "aug", "AUG" }, { "+", "AUG" }, { "sus2", "SUS2" }, { "sus4", "SUS4" }, { "sus", "SUS4" },
-            { "7sus4", "SUS4" }, { "6", "6" }, { "m6", "M6" }, { "9", "9" }, { "maj9", "MAJ7" }, { "add9", "ADD9" }, { "m9", "MIN9" },
-            { "mmaj7", "MIN" }, { "11", "11" }, { "13", "13" }, { "5", "5" } };
+            { "7sus4", "0 5 7 10" }, { "6", "6" }, { "m6", "M6" }, { "9", "9" }, { "maj9", "0 4 7 11 14" }, { "add9", "ADD9" }, { "m9", "MIN9" },
+            { "mmaj7", "0 3 7 11" }, { "11", "11" }, { "13", "13" }, { "5", "5" } };
         auto it = M.find(rest);
         if (it != M.end() && (bass.empty() || notePc(bass) >= 0)) {
             o.set("root", tok.substr(0, i));
@@ -150,7 +155,8 @@ Json chordToJson(const std::string& tok, int beats) {
     if (suf == "add6") suf = "6";
     if (seventh && suf.empty()) suf = "7";
     const char* q = minor ? "MIN" : "MAJ";
-    if (suf == "o" || suf == "\xC2\xB0" || suf == "dim" || suf == "o7" || suf == "\xC2\xB0" "7" || suf == "dim7") q = "DIM";
+    if (suf == "o" || suf == "\xC2\xB0" || suf == "dim") q = "DIM";
+    else if (suf == "o7" || suf == "\xC2\xB0" "7" || suf == "dim7") q = "0 3 6 9";
     else if (suf == "\xC3\xB8" || suf == "\xC3\xB8" "7" || suf == "m7b5") q = "M7B5";
     else if (suf == "+" || suf == "aug") q = "AUG";
     else if (suf == "7") q = minor ? "M7" : "7";
@@ -171,8 +177,8 @@ Json chordToJson(const std::string& tok, int beats) {
 int spellChord(const Chord& c, const int* prev, int nprev, int low, int* out) {
     low = std::clamp(low, 0, 115);
     const int bassNote = low + ((c.bass - low) % 12 + 12) % 12;
-    int pcs[6], np = 0;
-    for (int k = 0; k < std::min(c.n, 6); ++k) {
+    int pcs[maxTones], np = 0;
+    for (int k = 0; k < c.n; ++k) {
         const int pc = ((c.root + c.tones[k]) % 12 + 12) % 12;
         bool have = false;
         for (int q = 0; q < np; ++q) have = have || pcs[q] == pc;

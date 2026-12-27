@@ -16,7 +16,7 @@ const of = tr => ({ to: tr?.snap === 0 ? 'free' : 'key', pull: 100, grid: 1, tim
 
 // ======================================================================= the chord of the moment
 /** the scale's own triad on the key, where a song has no chords */
-const tonic = s => { const l = M().SCALES[s.scale] || M().SCALES.MAJOR, at = i => l[i % l.length] + 12 * Math.floor(i / l.length); return { root: s.key || 0, bass: s.key || 0, tones: [0, at(2), at(4)], lift: 0 }; };
+const tonic = s => { const l = M().scaleSteps(s.scale) || M().SCALES.MAJOR, at = i => l[i % l.length] + 12 * Math.floor(i / l.length); return { root: s.key || 0, bass: s.key || 0, tones: [0, at(2), at(4)], lift: 0 }; };
 const progOf = (s, sc) => (s.progs || []).find(p => p.id === sc?.prog) || (s.progs || [])[0];
 const seen = new WeakMap(); // (a list of parts never changes: another song has another)
 /** every stretch of the song with its chord: [{ from, to, chord, home }]. After the end the last part goes on */
@@ -42,13 +42,13 @@ const chordAt = (s, step) => { const l = chords(s); return l.find(q => step < q.
 // ======================================================================= FOLLOW: what a written key sounds as (Mangles.cpp, followTrack)
 const near6 = x => { const v = mod(x, 12); return v > 5 ? v - 12 : v; };
 function shift(s, n, d) {
-  const l = M().SCALES[s.scale] || M().SCALES.MAJOR, rel = n - (s.key || 0), o = Math.floor(rel / 12), pc = rel - 12 * o, i = l.filter(x => x <= pc).length - 1;
+  const l = M().scaleSteps(s.scale) || M().SCALES.MAJOR, rel = n - (s.key || 0), o = Math.floor(rel / 12), pc = rel - 12 * o, i = l.filter(x => x <= pc).length - 1;
   const g = o * l.length + i + d, u = Math.floor(g / l.length);
   return (s.key || 0) + 12 * u + l[g - u * l.length] + pc - l[i];
 }
 /** which step of the scale a chord stands on, -3 to 3; null: on none of them */
 function degree(s, ch) {
-  const l = M().SCALES[s.scale] || M().SCALES.MAJOR, i = l.indexOf(mod(ch.root - ch.lift - (s.key || 0), 12));
+  const l = M().scaleSteps(s.scale) || M().SCALES.MAJOR, i = l.indexOf(mod(ch.root - ch.lift - (s.key || 0), 12));
   return i < 0 ? null : i > Math.floor(l.length / 2) ? i - l.length : i;
 }
 /** the key a note of a track sounds as at a step: a track that follows the chords moves with them */

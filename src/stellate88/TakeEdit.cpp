@@ -56,7 +56,7 @@ template <class Read, class Write> bool renderEffect(long n, const EffectSpec& f
     ctx.tune = fx.tuning;
     ctx.running = true;
     ctx.keyPc = ((fx.key % 12) + 12) % 12;
-    ctx.scale = pack::scaleMask(fx.scale);
+    ctx.scale = pack::scaleMask(scaleSteps(fx.scale));
     Clock clk;
     clk.bpm = fx.bpm;
     clk.sr = sr;

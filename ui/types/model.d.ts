@@ -322,7 +322,7 @@ interface S88Model {
   paramSet(song: any, i: number, v: number): void;
 
   // scales and chords
-  SCALES: Record<string, number[]>; SCALE_NAMES: string[]; NOTE_NAMES: string[];
+  SCALES: Record<string, number[]>; SCALE_NAMES: string[]; scaleSteps(name: any): number[] | null; NOTE_NAMES: string[];
   noteName(n: number): string;
   inScale(note: number, st: { key: number; scale: string }): boolean;
   snapToScale(note: number, st: { key: number; scale: string }): number;
@@ -379,7 +379,7 @@ interface S88Model {
   tableFrameAt(set: { dims: number[] }, x: number, y: number, z: number): number;
 
   // chord sequences (song version 3)
-  CHORD_QUALITIES: string[]; CHORD_TONES: Record<string, number[]>; CHORD_QUALITY_NAMES: Record<string, string>;
+  CHORD_QUALITIES: string[]; CHORD_TONES: Record<string, number[]>; chordTones(q: any): number[] | null; CHORD_QUALITY_NAMES: Record<string, string>;
   degreeRoot(d: string, key: number, scale: string): { root: number; minor: boolean; used: number } | null;
   chordKeys(ch:ChordLike,s:KeyScale):{pc:number;name:string;interval:number}[];
   chordPcs(c: ChordLike | null | undefined, key?: number, scale?: string): ChordPcs | null;

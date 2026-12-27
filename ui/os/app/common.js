@@ -185,7 +185,7 @@ A.chords = () => {
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 // pitch classes of a chord symbol: a Roman numeral in the song's scale, or a chord name
 A.chordNotes = sym => {
-  const s = M.song, sc = M.SCALES[s.scale || 'MINOR'] || M.SCALES.MINOR;
+  const s = M.song, sc = M.scaleSteps(s.scale || 'MINOR') || M.SCALES.MINOR;
   const m = /^(b|#)?([ivIV]+)(.*)$/.exec(sym);
   if (m && ROMAN.includes(m[2].toUpperCase())) {
     const deg = ROMAN.indexOf(m[2].toUpperCase()), acc = m[1] === 'b' ? -1 : m[1] === '#' ? 1 : 0;
@@ -258,7 +258,7 @@ A.presetOps = (cx, rec) => {
 
 // THE LIBRARY: the factory's drum patterns and its genres' themes (the band's, ui/stellate.js), the themes in the song's
 // key and scale (docs/STELLATE88.md 50)
-A.patternLibrary = () => { L.loadPresets('library'); const b = L.band(); return b && typeof b.library === 'function' ? /** @type {PickRec[]} */ (/** @type {unknown} */ (b.library(M.song.key, M.SCALES[M.song.scale || 'MINOR'] || M.SCALES.MINOR))) : []; };
+A.patternLibrary = () => { L.loadPresets('library'); const b = L.band(); return b && typeof b.library === 'function' ? /** @type {PickRec[]} */ (/** @type {unknown} */ (b.library(M.song.key, M.scaleSteps(M.song.scale || 'MINOR') || M.SCALES.MINOR))) : []; };
 // the factory patches' operators of a kind, each an OPERATOR SOUND named for its patch (a second of the same kind in one
 // patch: its letter after the name); the same operator twice offered once
 /** @type {Map<string, PickRec[]>} */

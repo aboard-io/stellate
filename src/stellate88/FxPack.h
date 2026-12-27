@@ -73,7 +73,7 @@ namespace pack {
 // interval (a third is three or four semitones) in the key and scale; on a chord track, a target off the chord moved a
 // semitone onto it. Returns the shift in semitones.
 int harmonyShift(int note, int semis, int keyPc, uint16_t scale, uint16_t chord);
-uint16_t scaleMask(const std::string& name);
+uint16_t scaleMask(const std::vector<int>& steps);
 } // namespace pack
 
 // a parameter's glide across a block: from where the last block left it to where this one is going

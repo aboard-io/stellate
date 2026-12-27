@@ -64,13 +64,15 @@
     "S88ChordHelp",
     "S88ChordWhy",
     "S88Chance",
-    "S88Accompany"
+    "S88Accompany",
+    "S88Scale"
    ],
    "uses": [
     "engine"
    ],
    "files": [
     "theory.js",
+    "chord-kinds.js",
     "phrase.js",
     "counterpoint.js",
     "harmony.js",
@@ -80,6 +82,7 @@
     "abc.js",
     "automata.js",
     "world.js",
+    "scales.js",
     "line.js",
     "changes.js",
     "chord-help.js",

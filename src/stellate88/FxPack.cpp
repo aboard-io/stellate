@@ -64,9 +64,9 @@ void Svf::set(double hz, double q, double sr) {
 }
 
 namespace pack {
-uint16_t scaleMask(const std::string& name) {
+uint16_t scaleMask(const std::vector<int>& steps) {
     uint16_t m = 0;
-    for (int s : scaleSteps(name)) m = uint16_t(m | (1u << (((s % 12) + 12) % 12)));
+    for (int s : steps) m = uint16_t(m | (1u << (((s % 12) + 12) % 12)));
     return m ? m : uint16_t(0xAB5);
 }
 

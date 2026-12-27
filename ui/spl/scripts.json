@@ -1181,7 +1181,7 @@
    "id": "fourth",
    "name": "FOURTH",
    "path": "spl/examples/fourth.spl",
-   "about": "The Fourth Hand by commands: a small waltz, pinned by hand. A wheel of 24 teeth turns once in two bars of three."
+   "about": "The Fourth Hand by commands: a small waltz, built gear by gear. The first wheel has 16 teeth and one passes each sixteenth,"
   },
   {
    "id": "fugue",
@@ -1306,7 +1306,7 @@
    "id": "acid-line",
    "name": "ACID LINE",
    "path": "spl/studios/acid-line.spl",
-   "about": "Build the beat, write a bass line that squelches, then answer it",
+   "about": "Write two bass lines that take turns over a house beat",
    "icon": "studioAcid"
   },
   {
@@ -1327,21 +1327,21 @@
    "id": "breaks-resample",
    "name": "BREAKS & RESAMPLE",
    "path": "spl/studios/breaks-resample.spl",
-   "about": "Shape a resonant bassline and set its accents against a break",
+   "about": "Fit a bass line around the snare hits in a drum break",
    "icon": "studioDnb"
   },
   {
    "id": "build-instrument",
    "name": "BUILD INSTRUMENT",
    "path": "spl/studios/build-instrument.spl",
-   "about": "Build a hybrid instrument from a wavefolder, FM and a low-pass gate",
+   "about": "Shape a ringing synth sound with a wavefolder, frequency modulation and a low-pass gate",
    "icon": "studioWest200"
   },
   {
    "id": "cabinet",
    "name": "CABINET",
    "path": "spl/studios/cabinet.spl",
-   "about": "Patch the big cabinet from one oscillator to its sequencer and filter bank",
+   "about": "Connect the oscillators, filters and sequencer to build a repeating synth line",
    "icon": "studioCabinet"
   },
   {
@@ -1362,21 +1362,21 @@
    "id": "cubes",
    "name": "CUBES",
    "path": "spl/studios/cubes.spl",
-   "about": "Move a point through a cube of waves, then of chords and of drums",
+   "about": "Explore how the cube changes a sound, a chord sequence and a drum pattern",
    "icon": "cube16"
   },
   {
    "id": "dj",
    "name": "DJ",
    "path": "spl/studios/dj.spl",
-   "about": "Two records and a mixer, to match the tempo, swap the bass and cross over",
+   "about": "Match two records by ear and mix from deck A to deck B",
    "icon": "clipSpin"
   },
   {
    "id": "drum-and-bass",
    "name": "DRUM AND BASS",
    "path": "spl/studios/drum-and-bass.spl",
-   "about": "Chop a break and make it roll, put a reese under it, then switch to half-time",
+   "about": "Rearrange a drum break, add two bass parts and switch to half-time",
    "icon": "studioDnb"
   },
   {
@@ -1397,7 +1397,7 @@
    "id": "east-coast",
    "name": "EAST COAST",
    "path": "spl/studios/east-coast.spl",
-   "about": "Patch oscillators through a ladder filter and envelopes in a big black modular",
+   "about": "Shape the sound of two oscillators with a filter and add vibrato",
    "icon": "studioEast"
   },
   {
@@ -1460,7 +1460,7 @@
    "id": "horns",
    "name": "HORNS & BREATH",
    "path": "spl/studios/horns.spl",
-   "about": "Sculpt brass flare, breath pressure, warm horn chorus and expressive vibrato",
+   "about": "Use a synth to try the attack, tuning and vibrato of a brass section",
    "icon": "studioCabinet"
   },
   {
@@ -1474,14 +1474,14 @@
    "id": "melody",
    "name": "MELODY",
    "path": "spl/studios/melody.spl",
-   "about": "Write a tune someone could sing back, over four chords going round",
+   "about": "Write an eight-bar tune over a repeating chord sequence",
    "icon": "studioMelody"
   },
   {
    "id": "mix",
    "name": "MIX",
    "path": "spl/studios/mix.spl",
-   "about": "Bring a band's song up from silence, one fader at a time",
+   "about": "Build a mix from silence and check each part against the drums",
    "icon": "pMix"
   },
   {
@@ -1509,7 +1509,7 @@
    "id": "piano-pedals",
    "name": "PIANO & PEDALS",
    "path": "spl/studios/piano-pedals.spl",
-   "about": "Shape piano lid brightness, hammer strike, sympathetic decay and sustain pedal release",
+   "about": "Use a synth to hear how piano notes fade, overlap and change with the pedal",
    "icon": "studioMelody"
   },
   {
@@ -1530,7 +1530,7 @@
    "id": "sing-a-line",
    "name": "SING A LINE",
    "path": "spl/studios/sing-a-line.spl",
-   "about": "Sculpt vocal formants, throat timbre, expressive glide and harmonic choir shimmer",
+   "about": "Shape six synth notes into a phrase you can sing",
    "icon": "oVOICE"
   },
   {
@@ -1558,7 +1558,7 @@
    "id": "tape",
    "name": "TAPE",
    "path": "spl/studios/tape.spl",
-   "about": "A phrase on tape: slow it, turn it round, cut, splice, loop, echo and wear it",
+   "about": "Edit a recorded phrase with tape speed, cuts, loops and echo",
    "icon": "studioReel"
   },
   {
@@ -2538,14 +2538,14 @@
    "id": "west-200",
    "name": "WEST 200",
    "path": "spl/studios/west-200.spl",
-   "about": "Patch the cream cabinet from one complex oscillator to a patch that plays itself",
+   "about": "Build a five-step sequence with a separate bass part",
    "icon": "studioWest200"
   },
   {
    "id": "west-coast",
    "name": "WEST COAST",
    "path": "spl/studios/west-coast.spl",
-   "about": "Bend sines into timbre and strike it through a low pass gate in a cream modular",
+   "about": "Turn a simple wave into a struck sound with a low-pass gate",
    "icon": "studioWest"
   }
  ],
@@ -2932,7 +2932,7 @@
    "id": "fourth-hand",
    "name": "FOURTH HAND",
    "path": "spl/racks/fourth-hand.spl",
-   "about": "A going watch that plays: two pin wheels, a steel comb that gives, and a hammer over a drum.",
+   "about": "A clockwork that plays: gears that mesh and drive each other, pins that pluck steel combs, and hammers over a drum and a bell.",
    "icon": "T_OSC"
   },
   {
