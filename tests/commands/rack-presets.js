@@ -38,6 +38,16 @@ module.exports = (H, assert) => {
     Doc.undo(); Doc.undo(); Doc.undo(); assert.equal(JSON.stringify(M.song), before, 'closed again'); assert.equal(JSON.stringify(M.songForEngine(M.song)), played); assert(!K.kept('Test open'));
     assert(await C.exec('instrument.import', { src: file })); assert.deepEqual([is(1).name, is(1).of, graph(1).nodes.length > g.nodes.length], ['Test open', 'sb-juno60', true]); tidy();
   };
+  T['rack preset: any knob takes an LFO or a line, in one step'] = async () => {
+    await first(); await C.exec('instrument.load', { id: 'rack:sb-juno60' }); const A = window.S88App, at = key => 'tracks.1.host:' + key, free = K.params(M.song, 1).filter(p => p.slot < 0 && !p.why), before = JSON.stringify(M.song), steps = Doc.history.length;
+    const to = A.destAt(at(free[0].key)); assert.deepEqual([to.id, to.key], ['RACK 1', free[0].key]);
+    assert.notEqual(C.exec('mod.wire', { src: 2, dst: to.id, amt: 25, key: to.key }), false); assert.equal(Doc.history.length, steps + 1, 'one step'); assert.equal(K.knob(M.song, 1, free[0].key).slot, 0); assert.equal(Math.round(K.knob(M.song, 1, free[0].key).value * 100), Math.round(free[0].value * 100), 'the knob stays where it is');
+    assert(M.song.tracks[1].patch.mod.some(m => m.dst === 'RACK 1' && m.amt === 25)); Doc.undo(); assert.equal(JSON.stringify(M.song), before);
+    // the twelve places are lent: what nothing moves makes room, and what is moved keeps its own
+    C.exec('mod.wire', { src: 2, dst: 'RACK 1', amt: 25, key: free[0].key }); for (const p of free.slice(1, 14)) { const d = A.destAt(at(p.key)); if (d?.key) { const r = K.assignOps(M.song, 1, p.key); assert(!r.error); window.S88Doc.dispatch(r.ops, {}); } }
+    assert.equal(K.knob(M.song, 1, free[0].key).slot, 0, 'the one an LFO moves is not taken away');
+    C.exec('auto.add', { track: 1, param: 'host:' + free[3].key }); assert(K.knob(M.song, 1, free[3].key).slot >= 0, 'a line moves it');
+  };
   T['rack preset: what goes on which track'] = async () => {
     await first(); assert.equal(await C.exec('instrument.load', { id: 'rack:orrery', t: 0 }), false, 'a drum track plays pads'); const n = M.song.tracks.length;
     assert(await C.exec('instrument.add', { id: P.list('boom')[0].id })); assert.deepEqual([M.song.tracks[n].mode, is(n).of, is(n).changed], [3, 'boom', false]);
