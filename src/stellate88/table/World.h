@@ -50,7 +50,10 @@ struct Put {
         const float c = s88m::cos(turn), s = s88m::sin(turn);
         return { (p.x - x) * c + (p.y - y) * s, (p.y - y) * c - (p.x - x) * s, p.z };
     }
-    Vec table(Vec l) const { const float c = s88m::cos(turn), s = s88m::sin(turn); return { x + l.x * c - l.y * s, y + l.x * s + l.y * c, l.z }; }
+    Vec place(Vec p) const { // (and back: from its own centimetres to the table's)
+        const float c = s88m::cos(turn), s = s88m::sin(turn);
+        return { x + p.x * c - p.y * s, y + p.x * s + p.y * c, p.z };
+    }
     Contact touch(const Loose& q) const {
         Contact hit;
         const Vec p = local(q.at);
@@ -82,17 +85,18 @@ struct Reel {
 
 struct Knock { int due = 0, to = -1; float how = 0; int deep = 0; };
 
-// One delay line per untied source, shared by the room microphones and any listening thing.
+// One delay line per source, shared by the room microphones, which hear the untied ones, and every listening thing.
 struct Air {
     std::vector<float> line;
     float far[2] = {}, gain[2] = {};
-    uint32_t valid = 0;
-    bool open = false;
+    uint32_t valid = 0, still = 0;   // how much of it is written, and for how long nothing was
+    bool open = false, mic = false;  // no string leads from it, so the microphones hear it; and they have begun to
 
     float delay(float cm, double sr) const {
         return std::min(cm * float(sr / 34300), float(line.size() - STEP * 2));
     }
-    static float level(float cm) { return 30 / std::max(30.f, cm); }
+    // 30 cm off it is as loud as by a string. A microphone comes no nearer; an ear does, down to the size of what sounds
+    static float level(float cm, float size = 30) { return 30 / std::max(size, cm); }
     float sample(uint32_t next, float delay_) const {
         const uint32_t back = uint32_t(delay_), mask = uint32_t(line.size() - 1);
         if (back == 0 || back > valid) return 0;
@@ -101,6 +105,10 @@ struct Air {
             + (back < valid ? line[(next - back - 1) & mask] * f : 0);
     }
 };
+
+// What one ear has of one source: how late, how loud, how much of its highs. They glide, so a thing that is carried past does not click
+struct Ear { bool on = false; float far = 0, gain = 0, clear = 1, low = 0; };
+constexpr int MOST_EARS = 4;      // places at which one thing may listen
 
 class World {
 public:
@@ -253,25 +261,52 @@ public:
         return sum;
     }
 
-    // In play() only. A step at least for the sound to arrive, so even the first
-    // thing to play hears the last one, however the host splits the step.
-    std::array<float, STEP> heard(Vec p) const {
+    // ---- air: the sound at a place on the table, from all that sounds but whoever asks. In play() only, and in every play() or in none.
+    // What is tied is heard too; not what a string leads to whoever asks, which it has already, nor what its own string plays.
+    // gives: the most of what it hears that it gives back, 1 all of it. What listens and is heard by others that listen is let through so far that
+    // a trip round any ring of them, however they stand and are set, comes back at three quarters at the most: it dies.
+    // A step at least for the sound to arrive, so it is the same whoever plays first, however the host splits the step.
+    std::array<float, STEP> heard(Vec p, float gives = 0.25f) {
         std::array<float, STEP> out {};
-        if (silent) return out;
-        int sources = 0;
+        if (silent || self < 0 || asked[self] >= MOST_EARS) return out;
+        Ear* ear = ears[self][asked[self]++];
+        hears |= 1u << self;
+        struct { float far, gain, clear; } to[MOST_THINGS];
+        float round = 0;
         for (int i = 0; i < things; ++i) {
             const Air& a = air[i];
-            if (i == self || !a.open) continue;
-            ++sources;
-            if (!a.valid) continue;
-            const float cm = length(source(i) - p);
-            const float d = std::max(float(STEP), a.delay(cm, sr)), g = Air::level(cm);
-            for (int x = 0; x < samples; ++x)
-                out[x] += g * a.sample(next, d - float(x));
+            if (i == self || (led[i] >> self & 1) || !a.valid) { ear[i].on = false; to[i].gain = 0; continue; }
+            const Bell& m = put[i].kind->bell;
+            const Vec way = p - source(i);
+            const float cm = length(way);
+            to[i] = { std::max(float(STEP), a.delay(cm, sr)), Air::level(cm, size(i)), 1 };
+            if (m.wide > 0 && cm > m.r) { // (off to the side the highs go first. In the mouth itself there is no side)
+                const Vec d = put[i].place(m.way) - put[i].place({});
+                const float c = std::clamp(dot(way, d) / cm, -0.9999f, 1.f), off = 2 * s88m::atan(std::sqrt((1 - c) / (1 + c))) * 57.29578f / m.wide;
+                to[i].clear = 1 - (1 - s88m::exp2(-off * off)) * (1 - m.r * m.r / (cm * cm));
+            }
+            if (hearing >> i & 1) round += to[i].gain;
         }
-        // A listener hears an average. Even coherent sources cannot
-        // multiply the gain of a trip through the room.
-        if (sources > 1) for (float& x : out) x /= float(sources);
+        const float most = 0.75f / std::max(0.01f, gives), less = round > most ? most / round : 1.f;
+        for (int i = 0; i < things; ++i) {
+            if (!(to[i].gain > 0)) continue;
+            const Air& a = air[i];
+            Ear& e = ear[i];
+            if (hearing >> i & 1) to[i].gain *= less;
+            const float far = to[i].far, gain = to[i].gain, clear = to[i].clear;
+            if (!e.on || a.still > uint32_t(std::max(e.far, far)) + 512) e = { true, far, gain, clear, 0 }; // (it has been silent: nothing to glide)
+            if (a.still > uint32_t(far) + 512) continue;
+            const float corner = put[i].kind->bell.wide > 0 ? std::min(1.f, 34300 / (put[i].kind->bell.r * float(sr))) : 1.f; // (what is longer than round the mouth goes round it)
+            for (int x = 0; x < samples; ++x) {
+                e.far += std::clamp((far - e.far) * 0.002f, -0.05f, 0.05f);
+                e.gain += (gain - e.gain) * 0.002f;
+                e.clear += (clear - e.clear) * 0.002f;
+                const float v = a.sample(next, e.far - float(x));
+                e.low += corner * (v - e.low);
+                out[x] += e.gain * (e.low + e.clear * (v - e.low));
+            }
+            settle(e.low);
+        }
         return out;
     }
 
@@ -449,10 +484,20 @@ public:
 
     // ---- the table's own, below here
     Air air[MOST_THINGS];
+    Ear ears[MOST_THINGS][MOST_EARS][MOST_THINGS];
+    uint8_t asked[MOST_THINGS] = {}; // how many places each has listened at by now, in these samples
+    uint32_t hears = 0, hearing = 0; // who has listened in these samples, and who did in the last
+    uint32_t led[MOST_THINGS] = {};  // who has each by a string already, or leads to it: a bit each
     uint32_t next = 0;
     int samples = 0;
+    // how large what sounds is: nearer than that it grows no louder
+    float size(int i) const {
+        const Kind& k = *put[i].kind;
+        return std::clamp(k.bell.on ? k.bell.r : 0.5f * std::min(k.w, k.d), 3.f, 30.f);
+    }
     Vec source(int i) const {
         const Put& p = put[i];
+        if (p.kind->bell.on) return p.place(p.kind->bell.at);
         const float out = p.kind->gear.rim ? p.arm() + (p.kind->gear.pins ? 8.f : 3.5f) : 0.f; // (what a wheel's hammer strikes stands beyond its rim)
         return { p.x + s88m::cos(p.turn) * out, p.y + s88m::sin(p.turn) * out, p.kind->h * 0.6f };
     }

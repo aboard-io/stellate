@@ -159,9 +159,9 @@ alone? "Nothing" is an answer, but it is said in the declaration. So things work
   a cloth or one switch stops them. They never carry a track: tidying the table must not remix the song.
 - Things that turn can be joined by a belt.
 
-**Hearing.** A thing tied to the way out keeps its level wherever it stands. An untied thing sounds through the air.
-The two microphones and any listening thing hear it later and more softly from farther away. Hold a string to hear what it carries.
-A Harp answers the average of the other untied sources at its strings’ fundamentals. Each string loses part of
+**Hearing.** A thing tied to the way out keeps its level wherever it stands. An untied thing is heard by the two microphones,
+later and more softly from farther away. A thing that listens hears both, tied or not, the same way, and louder from very near. Hold a string to hear what it carries.
+A Harp answers what sounds near it at its strings’ fundamentals. Each string loses part of
 its vibration every sample and takes in at most that much from the room. At full HEARS the combined answer
 returns at most three quarters of the strongest sound that arrived. A wired signal still drives the bridge directly.
 

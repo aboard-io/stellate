@@ -61,7 +61,7 @@ struct Mouth {
         }
         age += w.dt;
         if (!held) since = std::min(9.f, since + w.dt);
-        const float to = held ? breath * (0.55f + 0.45f * vel) * shape() : 0;
+        const float to = held ? (mine && w.breath >= 0 ? w.breath : breath) * (0.55f + 0.45f * vel) * shape() : 0;
         air += (to - air) * std::min(1.f, w.dt * (held ? 45 : 14));
         World::settle(air);
         return other;
@@ -97,8 +97,8 @@ struct Blown {
         const bool mine = &v == &voice[now];
         c.op = &op; c.sr = sr; c.n = n; c.note = v.note; c.wave = op.wave;
         c.key = 440 * s88m::exp2(double(v.note - 69) / 12);
-        c.hz = c.key * s88m::exp2(double(cents(m)) / 1200);
-        c.pos = std::clamp(breath * m.shape(), 0.f, 1.f); c.posY = lip; c.posZ = z;
+        c.hz = c.key * s88m::exp2(double(cents(m) + 100 * w.bend) / 1200); // (a player bends it with the lips, or the slide)
+        c.pos = std::clamp((w.breath >= 0 ? w.breath : breath) * m.shape(), 0.f, 1.f); c.posY = lip; c.posZ = z;
         c.vel = least + (1 - least) * m.vel; c.held = v.held; c.touch = 1;
         c.seed = c.dice = c.who = m.who; c.played = played; c.struck = struck; c.deeds = deeds;
         c.running = w.running; c.beat = w.pos16 / 4; c.clock = double(w.now) * double(w.dt);

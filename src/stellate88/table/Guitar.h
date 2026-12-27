@@ -176,7 +176,7 @@ public:
         if (part != PICK && part != STOPS) return false;
         int s = 0; while (s + 1 < STRINGS && note >= OPEN[s + 1]) ++s; // (cm from the bridge, which is 23 cm up: look.js)
         const float up = part == PICK ? 13.28f * s88m::exp2((w.put[me].dial[D::PLACE] * 0.01f - 0.5f) * 2.4f) : 65 * s88m::exp2(-float(std::clamp(note - OPEN[s], 0, FRETS)) / 12);
-        to = float(OPEN[s]); at = w.put[me].table({ (float(s) - 2.5f) * 1.1f, 5.8f, 23 + up });
+        to = float(OPEN[s]); at = w.put[me].place({ (float(s) - 2.5f) * 1.1f, 5.8f, 23 + up });
         return true;
     }
     void knocked(World& w, float how) override { if (!w.silent) hit(w, 30, 160 * how, 0, 0.7f, 0); }

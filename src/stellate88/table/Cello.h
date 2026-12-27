@@ -234,7 +234,7 @@ public:
         while (note >= 0 && note < OPEN[0]) note += 12;
         const int s = note < 0 ? 1 : stringOf(note); // (the bow's frog, right of the strings; the neck, where that note is: look.js)
         to = float(OPEN[s]);
-        at = w.put[me].table(part == BOW ? Vec { 35, 15, 45 + 0.152f * w.put[me].dial[D::PLACE] } : Vec { (float(s) - 1.5f) * 0.9f, 4, 41 + 69 * s88m::exp2(-float(std::max(0, note - OPEN[s])) / 12) });
+        at = w.put[me].place(part == BOW ? Vec { 35, 15, 45 + 0.152f * w.put[me].dial[D::PLACE] } : Vec { (float(s) - 1.5f) * 0.9f, 4, 41 + 69 * s88m::exp2(-float(std::max(0, note - OPEN[s])) / 12) });
         return true;
     }
     void knocked(World& w, float how) override { if (!w.silent) hit(w, 30, 160 * how, 0, 0.7f, 0); }

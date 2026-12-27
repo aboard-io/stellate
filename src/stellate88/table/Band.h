@@ -11,38 +11,19 @@
 // too soft at a place for anybody to hear is not worked out. That is decided at the beginning of a step, by the samples alone, so a take is
 // the same in blocks of any size.
 #pragma once
+#include "Room.h"
 #include "World.h"
 #include "../FxPack.h"
 
 namespace s88 {
 namespace tabletop {
 
-// one player: the track's notes, and where its near microphone's sound goes (added to it)
-struct Stand {
-    int slot = -1;
-    const StruckNotes* notes = nullptr;
-    float pedal = 0, soft = 0, bend = 0, breath = -1; // breath: -1, as the thing has it
-    bool sostenuto = false, mute = false;
-    float *L = nullptr, *R = nullptr;
-};
-
-// what the walls give back of a sound, and over how many hertz they swallow it
-struct Wall { const char* id; float back, dull; };
-constexpr Wall WALLS[] = { { "CURTAIN", 0.22f, 900 }, { "WOOD", 0.55f, 3200 }, { "PLASTER", 0.74f, 6500 }, { "STONE", 0.88f, 9500 } };
-struct RoomIs {
-    bool on = false;
-    float w = 800, d = 600, h = 300; // cm: across, from front to back, and high. The middle of the floor is the Table's 0, 0
-    int walls = 1;
-    float mix = 50;                  // 0 the near microphones alone, 50 all, 100 the pair alone
-    float near() const { return std::min(1.f, (100 - mix) * 0.02f); }
-    float pair() const { return std::min(1.f, mix * 0.02f); }
-};
-
 class Band {
 public:
     static constexpr float NEAR = 30, BESIDE = 0.5f; // cm to its own instrument; what a microphone that is turned away takes in
     static constexpr float LEAST = 3e-5f;            // -90 dB: under it nothing is worked out
-    static constexpr float EAR = 0.05f, FULL = 0.5f; // how much of what is in the air moves a thing, and what it can be at the most
+    static constexpr float EAR = 10.f, FULL = 5.f; // how much of what is in the air moves a thing, and what it can be at the most
+    static constexpr float GIVES = 2;               // what it may give back of that (World::heard)
     static constexpr int SIDES = 5;
 
     void provision(double sr_) { sr = sr_; fall = float(s88m::exp(-1 / (0.05 * sr))); }
@@ -142,13 +123,9 @@ public:
     }
     bool hears(int i) const { return listens[i] > 0; }
     bool still(int i) const { return reach[i] == 0; } // nothing comes to it that anybody would hear
-    // what thing i hears, put into where sound is led to it. A step ago at the latest
-    void ears(const World& w, int i, float* l, float* r, int n) const {
-        float sum[STEP] = {};
-        for (int j = 0; j < w.things; ++j) if (reach[i] >> j & 1) {
-            const float d = std::max(float(STEP), far[i][j]), g = gain[i][j];
-            for (int x = 0; x < n; ++x) sum[x] += g * w.air[j].sample(w.next, d - float(x));
-        }
+    // what thing i hears (World::heard, as every thing that listens by itself: so no ring of them grows), put into where sound is led to it
+    void ears(World& w, int i, float* l, float* r, int n) const {
+        const auto sum = w.heard(w.source(i), GIVES);
         for (int x = 0; x < n; ++x) { const float v = sum[x] * listens[i], y = v / (1 + std::fabs(v) / FULL); l[x] += y; r[x] += y; }
     }
     // what thing j has just said (Air has it by now): how loud it was, for the next step

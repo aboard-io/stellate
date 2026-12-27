@@ -221,7 +221,7 @@ public:
         }
     }
     bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q); return true; }
-    bool grip(const World& w, int me, Limb part, int, Vec& at, float&) const override { if (part != DRUMHEAD) return false; at = w.put[me].table({ 0, HALF, HIGH }); return true; }
+    bool grip(const World& w, int me, Limb part, int, Vec& at, float&) const override { if (part != DRUMHEAD) return false; at = w.put[me].place({ 0, HALF, HIGH }); return true; }
     void hand(World& w, Touch what, int, float at, float how) override { if (what == HIT) { altered(w); blow(w, 0.2f + 0.75f * how, 0.25f, std::clamp(at, 0.f, 1.f), 1, 0, true); } }
     void knocked(World& w, float how) override { for (int i = 0; i < many; ++i) if (b.coin[i].up <= 0) b.coin[i].way = 80 * how; ++b.blows; if (!w.silent) shell.hit(0.2f * how, 0, 0.7f, 0, b.blows); }
 

@@ -286,8 +286,8 @@ public:
         return n;
     }
     bool grip(const World& w, int me, Limb part, int, Vec& at, float& to) const override {
-        if (part == DRUMHEAD) at = w.put[me].table({ 0, 0, HIGH });
-        else if (part == WIRES) { to = w.put[me].dial[D::WIRES]; at = w.put[me].table({ -14.1f, 14.1f, 64 }); }
+        if (part == DRUMHEAD) at = w.put[me].place({ 0, 0, HIGH });
+        else if (part == WIRES) { to = w.put[me].dial[D::WIRES]; at = w.put[me].place({ -14.1f, 14.1f, 64 }); }
         else return false;
         return true;
     }

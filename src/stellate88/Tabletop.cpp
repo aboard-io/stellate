@@ -296,7 +296,7 @@ struct Unit::State {
             w.thing[i] = k && k->make ? made[i][k - KIND].load(std::memory_order_acquire) : nullptr;
             Air& a = w.air[i];
             a.open = k && k->out && !s.tied[i];
-            if (!a.open || first || k != was[i]) a.valid = 0;
+            if (first || k != was[i]) a.valid = 0;
             if (k == was[i] && !first) {
                 Put& p = w.put[i];
                 p.kind = k;
@@ -316,6 +316,7 @@ struct Unit::State {
             stand(s, i);
             if (w.thing[i] && !first) { w.thing[i]->reset(); start(i); }
         }
+        leads(s);
         const bool poured = s.grams != grams || s.pourX != pourX || s.pourY != pourY;
         grams = s.grams;
         pourX = s.pourX;
@@ -325,6 +326,13 @@ struct Unit::State {
             else if (poured) pour(s);
         }
         idle = 0;
+    }
+    // who does not hear each thing through the air: what it is tied to, and all that its own sound comes from by strings
+    void leads(const Spec& s) {
+        for (uint32_t& q : w.led) q = 0;
+        for (const String& q : s.strings) if (!q.belt) w.led[q.to] |= 1u << q.from;
+        for (int k = 0; k < s.things; ++k) for (int i = 0; i < s.things; ++i) if (w.led[i] >> k & 1) w.led[i] |= w.led[k];
+        for (const String& q : s.strings) if (!q.belt) w.led[q.from] |= 1u << q.to;
     }
     void stand(const Spec& s, int i) {
         w.put[i] = i < s.things ? s.put[i] : Put {};
@@ -348,7 +356,7 @@ struct Unit::State {
         for (auto& a : slack) for (auto& b : a) std::fill_n(b, STEP, 0.f);
         for (int m = 0; m < 2; ++m) mic[m] = s.mic[m];
         for (int i = 0; i < s.things; ++i) {
-            w.air[i].valid = 0;
+            w.air[i].valid = 0; w.air[i].mic = false;
             loud[i] = 0;
             if (w.thing[i]) w.thing[i]->reset();
         }
@@ -599,6 +607,8 @@ struct Unit::State {
     void sound(const Spec& s, float* L, float* R, int n) {
         w.into = into;
         w.samples = n;
+        w.hears = 0;
+        for (uint8_t& q : w.asked) q = 0;
         for (int q = 0; q < s.many; ++q) for (int e = 0; e < s.put[s.order[q]].kind->in; ++e) {
             std::fill_n(in[s.order[q]].l[e], n, 0.f); std::fill_n(in[s.order[q]].r[e], n, 0.f);
         }
@@ -640,8 +650,12 @@ struct Unit::State {
         }
         // Publish together, after every ear has read the same history.
         for (int i = 0; i < s.things; ++i) {
-            if (w.air[i].open) hear(i, *s.put[i].kind, n, mixL, mixR);
+            Air& a = w.air[i];
+            if (!a.open) a.mic = false;
+            if (a.open || (w.hears & ~w.led[i] & ~(1u << i))) hear(i, *s.put[i].kind, n, mixL, mixR);
+            else a.valid = 0; // (nobody listens: it costs nothing)
         }
+        w.hearing = w.hears;
         if (room.on || w.band) {
             for (int i = 0; i < s.things; ++i) if (w.air[i].open) band.said(w, i, n);
             band.near(w, room, s.level, block, n);
@@ -678,7 +692,7 @@ struct Unit::State {
         w.samples = 0;
         w.nHits = 0;
     }
-    // The two room microphones: as late and as soft as it is far. 30 cm away it is as loud as by a string
+    // What sounds goes into the air, for whoever listens. The two room microphones hear what is untied: as late and as soft as it is far. 30 cm away it is as loud as by a string
     void hear(int i, const Kind& k, int n, float* mixL, float* mixR) {
         Air& a = w.air[i];
         if (a.line.empty()) return;
@@ -689,8 +703,9 @@ struct Unit::State {
             const float cm = length(from - mic[m]);
             far[m] = a.delay(cm, sr);
             gain[m] = Air::level(cm);
-            if (!a.valid) { a.far[m] = far[m]; a.gain[m] = gain[m]; }
+            if (!a.mic) { a.far[m] = far[m]; a.gain[m] = gain[m]; }
         }
+        a.mic = a.open;
         for (int x = 0; x < n; ++x) {
             float v = 0;
             for (int e = 0; e < k.out; ++e)
@@ -698,7 +713,8 @@ struct Unit::State {
             const uint32_t at = w.next + uint32_t(x);
             a.line[at & mask] = std::isfinite(v) ? v : 0;
             a.valid = std::min(mask, a.valid + 1);
-            for (int m = 0; m < 2; ++m) {
+            a.still = std::fabs(v) < 1e-9f ? std::min(mask, a.still + 1) : 0;
+            if (a.open) for (int m = 0; m < 2; ++m) {
                 float& d = a.far[m];
                 float& g = a.gain[m];
                 d += std::clamp((far[m] - d) * 0.002f, -0.05f, 0.05f);

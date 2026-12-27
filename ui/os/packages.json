@@ -522,6 +522,7 @@
     "aquarium.js",
     "moth.js",
     "tabletop.js",
+    "stand.js",
     "audition.js",
     "controls.js",
     "ant-farm.js",

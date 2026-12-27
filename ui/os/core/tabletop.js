@@ -583,14 +583,19 @@ if (H) H.define({ id: 'tabletop', v: VERSION, title: 'THE TABLE', about: msg('ta
     return { tracks: [tr], keys: [(/** @type {number} */ n) => n] };
   } });
 
+/** of a kit that has one, only the snare is played on the drum in the room */
+const SNARE = /SNARE|CAIXA|\bSD\b/i;
 // a track that stands at one thing of the song's Table and plays it: a player in the room (docs/ROOM.md). Its sound is what the near
 // microphone hears, which the engine puts where the track's own would be: so it has none of its own here, only its notes and its effects
 if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-about'), face: 'frame', frame: { kind: 'lab', id: 'table' }, parts: 1, ownMod: true,
   fresh: () => ({ slot: 0 }), presets: () => [], params: () => [], set() {}, slots: [],
   build: (/** @type {any} */ raw, /** @type {any} */ o) => {
-    const M = root.S88, was = o.song.tracks[o.t] || {}, env = { a: 0, d: 100, s: 100, r: 60 }, own = (was.inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF');
+    // (where there is no such thing, or no Table, it plays its own sound; and where somebody stands already it plays as a second hand)
+    const slot = raw?.slot | 0, all = o.song.tracks, there = all.find((/** @type {any} */ x) => x.host?.id === 'tabletop')?.host.state; if (!there?.things?.some((/** @type {any} */ x) => x.slot === slot)) return null;
+    const M = root.S88, was = all[o.t] || {}, env = { a: 0, d: 100, s: 100, r: 60 }, own = (was.inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF');
+    const first = all.findIndex((/** @type {any} */ x) => x.host?.id === 'stand' && (x.host.state?.slot | 0) === slot), snare = was.mode === 3 && was.kit?.some((/** @type {any} */ p) => SNARE.test(p?.name));
     const tr = M.newTrack(o.t, { name: was.name || 'PLAYER', mode: 1, patch: M.patch({ name: 'PLAYER', filter: 0, cut: 127, res: 0, level: 0, glide: 0, ops: [M.op({ type: 'OSC', level: 0, vel: 0, env })] }), out: 0, follow: 'OFF' });
-    return { tracks: [{ ...tr, level: 80, pan: 0, stands: raw?.slot | 0, inserts: own.length ? own : tr.inserts }], keys: [(/** @type {number} */ n) => n] };
+    return { tracks: [{ ...tr, level: 80, pan: 0, ...(first < o.t ? { playsInto: first } : { stands: slot }), inserts: own.length ? own : tr.inserts }], keys: [was.mode === 3 ? (/** @type {number} */ n) => (snare && !SNARE.test(was.kit[n]?.name) ? null : 36 + n) : (/** @type {number} */ n) => n] };
   } });
 
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it

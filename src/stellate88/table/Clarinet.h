@@ -181,8 +181,8 @@ public:
         return true;
     }
     bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
-        if (part == MOUTH) at = w.put[me].table({ 0, 0, 84 });
-        else if (part == STOPS) { to = 0; at = w.put[me].table({ 0, 3, note < 0 ? 40.f : 4 + fingering(note).out }); }
+        if (part == MOUTH) at = w.put[me].place({ 0, 0, 84 });
+        else if (part == STOPS) { to = 0; at = w.put[me].place({ 0, 3, note < 0 ? 40.f : 4 + fingering(note).out }); }
         else return false;
         return true;
     }
