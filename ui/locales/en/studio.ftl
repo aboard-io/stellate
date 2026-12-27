@@ -3806,7 +3806,6 @@ library-photos = Photos
 studio-labs-22-hand-drawn-synthesizers-in-an = What makes each instrument sound like itself, and 27 machines drawn by hand, from 1920 to 1990. Hold a thing away and listen.
 studio-labs-a-folded-wave-through-a-low = A folded wave through a low-pass gate.
 studio-labs-a-ladder-filter-and-quick-envelopes = A ladder filter and quick envelopes: basses and leads.
-studio-labs-a-loop-of-tape-strung-over = A loop of tape strung over bark, past a magnet and four heads. It wears a little every lap.
 studio-labs-a-stack-of-detuned-saws-under = A stack of detuned saws under a break.
 studio-labs-acid-box = Acid box
 studio-labs-across-pan-front-louder = Across: pan. Front: louder
@@ -3858,7 +3857,6 @@ studio-labs-make-a-track-sound-old-or = Make a track sound old, or open a modula
 studio-labs-one-saw-a-filter-near-singing = One saw, a filter near singing, and accents.
 studio-labs-open-rack = Open rack
 studio-labs-opens-the-rack-as-a-script = Opens the rack as a script
-studio-labs-play-a-scene-through-two-heads = Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.
 # A player on a stage. $pan is C, L20 or R20: the middle, the left or the right.
 studio-labs-press-a-station-to-begin-a = Press a station to begin a route.
 studio-labs-pressed-level-as-from-across-a = Pressed level, as from across a room.
@@ -3878,13 +3876,11 @@ studio-labs-stellate-85 = STELLATE 85
 studio-labs-synthbook = Synthbook
 studio-labs-tape = Tape
 studio-labs-tape-racks = Tape & racks
-studio-labs-tape-table = Tape Table
 studio-labs-a-picture-and-what-is-done-to-it = A picture, and what is done to it: film, tears, bends. For the song’s video.
 studio-labs-three-oscillators-and-pink-noise-through = Three oscillators and pink noise through a bank of fixed filters.
 # What is planted with a press.
 studio-labs-two-banks-of-filters-a-drone = Two banks of filters: a drone that talks.
 studio-labs-use-its-filter = Use its filter
-studio-labs-videotape-lab = Videotape Lab
 studio-labs-visual-lab = Visual Lab
 studio-labs-west-200 = West 200
 studio-labs-west-vocoder = West vocoder
@@ -4069,10 +4065,8 @@ tape-table-a-beat-more = A beat more
 tape-table-a-drone = A drone
 tape-table-a-drone-from-the-drone-lab = A drone from the Drone Lab…
 tape-table-a-held-chord = A held chord
-tape-table-a-loop-of-tape-runs-over = A loop of tape runs over bark, stone and rust, is knocked by marbles, and wears a little every lap.
 tape-table-a-sound-for-the-tape = A sound for the tape
 tape-table-add-a-sound = Add a sound
-tape-table-add-to-the-table = Add to the table
 # After which other head or post this one stands.
 tape-table-after = After
 tape-table-after-what = After what
@@ -4085,11 +4079,9 @@ tape-table-by-hand = By hand
 tape-table-clean = Clean
 tape-table-clock = Clock
 tape-table-condition = Condition
-tape-table-did-not-open = It did not open: { $error }
 # $length is a length of time.
 tape-table-does-not-fit = It does not fit there: { $length }
 tape-table-drag-up-and-down = Drag up and down
-tape-table-drone-lab = Drone Lab
 tape-table-erase = Erase
 tape-table-fault = Fault
 # Sends a marble rolling.
@@ -4097,7 +4089,6 @@ tape-table-flick = Flick
 tape-table-folds-back-and-forth = Folds, back and forth
 # A stretch of tape, from one thing on the table to the next: Head 1 to Post 2.
 tape-table-from-to = { $from } to { $to }
-tape-table-getting-the-table-ready = Getting the table ready
 # How high a post stands or a weight hangs, then the length of the whole tape.
 tape-table-hangs = { $height } cm up { $length }
 # A tape head: the magnet that records or plays the tape.
@@ -4117,10 +4108,6 @@ tape-table-laps = { $count ->
     [one] { $count } lap
    *[other] { $count } laps
     }
-# $length is in metres, $time in minutes and seconds.
-tape-table-length-free = { $length } of tape, { $time } a lap. The path sets the length.
-# $speed is in centimetres a second.
-tape-table-length-song = { $length } of tape, { $time } a lap. The motor follows the song: { $speed } cm a second.
 # A length that was kept is kept no more.
 tape-table-let-it-go = Let it go
 tape-table-let-laps-go-by-unheard = Let laps go by unheard
@@ -4140,11 +4127,9 @@ tape-table-more-tape = More tape
 tape-table-not-kept = Not kept
 tape-table-nothing = Nothing
 tape-table-nothing-on-the-tape-yet = Nothing on the tape yet
-tape-table-on-the-table = On the table
 tape-table-one-long-run = One long run
 tape-table-overdub = Overdub
 tape-table-own-time = Own time
-tape-table-play-the-song = Play the song
 # The posts the tape goes round.
 tape-table-posts = Posts
 # The posts the tape goes round.
@@ -4152,12 +4137,8 @@ tape-table-posts-count = { $count ->
     [one] { $count } post
    *[other] { $count } posts
     }
-tape-table-put-the-table-away = Put the table away
 tape-table-record = Record
-tape-table-record-a-chord = Record a chord
 tape-table-record-a-chord-or-a-drone = Record a chord or a drone on the tape
-tape-table-record-a-slow-walk-of-chords = Record a slow walk of chords
-tape-table-record-the-song = Record the song
 # What this head records.
 tape-table-records = Records
 tape-table-rocks-every = Rocks every
@@ -4169,8 +4150,6 @@ tape-table-snap = Snap
 tape-table-snap-to = Snap to
 tape-table-something-wrong-with-it = Something wrong with it
 tape-table-start-again = Start again
-tape-table-starting-tables = Starting tables
-tape-table-stop-the-song = Stop the song
 tape-table-stopped = Stopped
 # A stretch of tape and how long it lasts.
 tape-table-stretch = { $from } to { $to }: { $length }
@@ -4179,20 +4158,11 @@ tape-table-stretch-kept = { $from } to { $to }: { $length }, kept
 tape-table-stretch-kept-say = { $from } to { $to }, { $length }, kept
 tape-table-stretch-off = { $from } to { $to }: { $length }. It should be { $kept }, and something stands in the way
 tape-table-stretch-say = { $from } to { $to }, { $length }
-tape-table-table = Table
 tape-table-take-away = Take away
 tape-table-take-the-tape-off = Take the tape off
 # The loop of tape itself, chosen on the table.
 tape-table-tape = Tape
-tape-table-tape-table = Tape Table
-tape-table-the-picture-needs-webgl-2-everything = The picture needs WebGL 2. Everything below still works.
 tape-table-the-song = The song
-tape-table-the-song-has-no-effects-on = The song has no effects on
-tape-table-the-starting-tables = The starting tables
-tape-table-the-table-comma-and-period-choose = The table. Comma and period choose what is on it, the arrows move it, Page Up and Page Down raise and lower a post or what hangs, brackets turn a log or pull the tape, plus and minus zoom, 0 shows it all, Enter goes to what is chosen
-tape-table-the-tape-could-not-be-brought = The tape could not be brought over
-tape-table-the-tape-table-is-in-your = The Tape Table is in your song
-tape-table-the-tape-table-is-out-of = The Tape Table is out of your song
 tape-table-the-whole-loop = The whole loop
 tape-table-time = Time
 # A track of the song with no name, by its number.
@@ -4200,8 +4170,6 @@ tape-table-track = Track { $index }
 tape-table-turn-when-the-song-is-stopped = Turn when the song is stopped
 tape-table-turning = Turning
 tape-table-up-and-down = Up and down
-tape-table-videotape = Videotape
-tape-table-view = View
 tape-table-what-it-is-counted-from = What it is counted from
 tape-table-what-it-records = What it records
 # Rounds the loop to a whole number of bars.

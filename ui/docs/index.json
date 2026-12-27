@@ -15344,7 +15344,7 @@
   "group": "Commands",
   "number": "7.117",
   "path": "ref/cmd-labs",
-  "cells": 141,
+  "cells": 126,
   "heads": [
    {
     "id": "chalk-change",
@@ -15639,92 +15639,8 @@
     "text": "drone.wire"
    },
    {
-    "id": "filmlab-choose",
-    "text": "filmLab.choose"
-   },
-   {
-    "id": "filmlab-clear",
-    "text": "filmLab.clear"
-   },
-   {
-    "id": "filmlab-keep",
-    "text": "filmLab.keep"
-   },
-   {
-    "id": "filmlab-mark",
-    "text": "filmLab.mark"
-   },
-   {
-    "id": "filmlab-movie",
-    "text": "filmLab.movie"
-   },
-   {
-    "id": "filmlab-open",
-    "text": "filmLab.open"
-   },
-   {
-    "id": "filmlab-put",
-    "text": "filmLab.put"
-   },
-   {
-    "id": "filmlab-set",
-    "text": "filmLab.set"
-   },
-   {
-    "id": "filmlab-sheet",
-    "text": "filmLab.sheet"
-   },
-   {
-    "id": "filmlab-source",
-    "text": "filmLab.source"
-   },
-   {
-    "id": "filmlab-unmark",
-    "text": "filmLab.unmark"
-   },
-   {
     "id": "game-make",
     "text": "game.make"
-   },
-   {
-    "id": "glitchlab-choose",
-    "text": "glitchLab.choose"
-   },
-   {
-    "id": "glitchlab-clear",
-    "text": "glitchLab.clear"
-   },
-   {
-    "id": "glitchlab-keep",
-    "text": "glitchLab.keep"
-   },
-   {
-    "id": "glitchlab-movie",
-    "text": "glitchLab.movie"
-   },
-   {
-    "id": "glitchlab-open",
-    "text": "glitchLab.open"
-   },
-   {
-    "id": "glitchlab-put",
-    "text": "glitchLab.put"
-   },
-   {
-    "id": "glitchlab-set",
-    "text": "glitchLab.set"
-   },
-   {
-    "id": "glitchlab-setwipe",
-    "text": "glitchLab.setWipe"
-   },
-   {
-    "id": "glitchlab-sheet",
-    "text": "glitchLab.sheet"
-   },
-   {
-    "id": "glitchlab-source",
-    "text": "glitchLab.source"
    },
    {
     "id": "hand-lane",
@@ -15867,6 +15783,10 @@
     "text": "synthbook.clear"
    },
    {
+    "id": "synthbook-feed",
+    "text": "synthbook.feed"
+   },
+   {
     "id": "synthbook-hear",
     "text": "synthbook.hear"
    },
@@ -15883,12 +15803,24 @@
     "text": "synthbook.keep"
    },
    {
+    "id": "synthbook-key",
+    "text": "synthbook.key"
+   },
+   {
     "id": "synthbook-note",
     "text": "synthbook.note"
    },
    {
     "id": "synthbook-open",
     "text": "synthbook.open"
+   },
+   {
+    "id": "synthbook-page",
+    "text": "synthbook.page"
+   },
+   {
+    "id": "synthbook-past",
+    "text": "synthbook.past"
    },
    {
     "id": "synthbook-play",
@@ -15911,6 +15843,10 @@
     "text": "synthbook.set"
    },
    {
+    "id": "synthbook-sketch",
+    "text": "synthbook.sketch"
+   },
+   {
     "id": "synthbook-stop",
     "text": "synthbook.stop"
    },
@@ -15919,24 +15855,16 @@
     "text": "synthbook.strange"
    },
    {
+    "id": "synthbook-turn",
+    "text": "synthbook.turn"
+   },
+   {
+    "id": "synthbook-use",
+    "text": "synthbook.use"
+   },
+   {
     "id": "synthbook-whole",
     "text": "synthbook.whole"
-   },
-   {
-    "id": "videotape-clear",
-    "text": "videotape.clear"
-   },
-   {
-    "id": "videotape-keep",
-    "text": "videotape.keep"
-   },
-   {
-    "id": "videotape-put",
-    "text": "videotape.put"
-   },
-   {
-    "id": "videotape-set",
-    "text": "videotape.set"
    },
    {
     "id": "visuallab-add",
@@ -19576,7 +19504,7 @@
   "group": "Commands",
   "number": "7.137",
   "path": "ref/cmd-tabletop",
-  "cells": 38,
+  "cells": 39,
   "heads": [
    {
     "id": "tabletop-add",
@@ -19597,6 +19525,10 @@
    {
     "id": "tabletop-choose",
     "text": "tabletop.choose"
+   },
+   {
+    "id": "tabletop-clip",
+    "text": "tabletop.clip"
    },
    {
     "id": "tabletop-cloth",

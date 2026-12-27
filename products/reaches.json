@@ -39,7 +39,6 @@
  "ui/synthbook/page.js -> modeler S88ModelShapes",
  "ui/synthbook/play.js -> studio S88Audition",
  "ui/synthbook/play.js -> studio S88SoundKinds",
- "ui/tape-table.js -> studio S88VideoTape",
  "ui/tutorials/card.js -> studio S88Rooms",
  "ui/tutorials/card.js -> studio S88Surface",
  "ui/tutorials/card.js -> studio S88Video",

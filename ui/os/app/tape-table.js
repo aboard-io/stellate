@@ -1,7 +1,7 @@
 // STELLATE 88 core: THE TAPE TABLE's commands (docs/TAPE-TABLE.md). A loop of tape strung round posts and logs, four heads
 // on it, and what wears it. The song keeps it as song.tapeTable; the engine turns and wears the tape (src/stellate88/
 // TapeTable.h) and says how it is in M.tapeTable. The path is ui/os/core/tape-path.js: every command that moves a post or a
-// log finds the tape's way round them again. No drawing: the page is ui/tape-table.js.
+// log finds the tape's way round them again. No drawing: the page is the room's (ui/table/tape.js).
 (function () {
 'use strict';
 const M = window.S88, A = /** @type {any} */ (window.S88App), C = window.S88C, O = window.S88Ops, Host = window.S88Host;

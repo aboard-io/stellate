@@ -159,14 +159,14 @@ To watch the video with the song:
 
 ## Film and tape
 
-Three studios make pictures and sound for a video. They are on the shelf **Studios** of the Library.
+Two places make pictures and sound for a video. **Visual Lab** is on the shelf **Studios** of the Library, and **Videotape** on the shelf **Room**.
 
 Table: The studios for pictures
 
 | Studio | What it does |
 | --- | --- |
 | [Visual Lab](#lab:visuals/in) | Takes one picture and changes it, step by step: scratches, slips, burns, tears, freezes and bends. |
-| [Videotape Lab](#lab:videotape/in) | Records a loop on tape and plays it with two heads. It needs a browser with WebGL 2. |
+| [Videotape](#room/videotape) in the Room | A loop of tape has the sound and the picture, and both wear. Televisions show what the heads read. It needs a browser with WebGL 2. |
 
 To make a scene in the **Visual Lab**:
 

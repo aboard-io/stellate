@@ -20,7 +20,7 @@ Table: The kinds of studio
 | Desk | Panels, pads and pictures that play your open song. | Dub Cartridge |
 | Loop studio | A drum kit and up to two bass lines, sized for a phone. | Acid, Pulse |
 | Study | A script that makes a small piece with tape and grains. | Tape Study |
-| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Tape Table](#tape-table), [The Table](#the-table), [Stellate 85](#stellate-85) |
+| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [The Table](#the-table), [Stellate 85](#stellate-85) |
 
 Table: The groups on the shelf Studios
 
@@ -330,7 +330,6 @@ Table: The labs and their commands
 | Lab | Commands start with |
 | --- | --- |
 | West Distributor | `west.` |
-| Videotape Lab | `videotape.` |
 | Visual Lab | `visualLab.` |
 | New School | `newSchool.` |
 | Synthbook | `synthbook.` |
@@ -353,9 +352,9 @@ The Tape Table is a loop of tape in a studio. It runs over bark, stone and rust,
 
 To make a first loop:
 
-1. Open Tape Table from **Tape, grain and echo** in the studios.
-2. Choose a table, such as **Bark**.
-3. Choose **Record a chord**.
+1. Open **Room** and choose **Start from**, **Tape loops**.
+2. Choose one, such as **Bark**.
+3. Press the tape, and choose a chord under **Add a sound**.
    The tape turns, and the chord comes round again and again.
 
 The tape starts by itself. Where the brown is thin, the tape has lost its high notes. Where it is clear, the sound has gone.

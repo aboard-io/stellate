@@ -15,9 +15,7 @@ const APPS = [
     get about() { return msg('fourth-about'); } },
   { id: 'radiophonic', get title() { return msg('studio-labs-radiophonic-workshop'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-cut-and-splice-sounds-on-three'); } },
   { id: 'chord-harp', get title() { return msg('studio-labs-chord-harp'); }, cat: 'Play', col: 'amber', get about() { return msg('studio-labs-hold-a-chord-and-sweep-across'); } },
-  { id: 'videotape', get title() { return msg('studio-labs-videotape-lab'); }, cat: 'LABS', col: 'violet', get about() { return msg('studio-labs-play-a-scene-through-two-heads'); } },
   { id: 'table', cat: 'LABS', col: 'red', get title() { return msg('tabletop-title'); }, get about() { return msg('tabletop-about'); } },
-  { id: 'tape-table', get title() { return msg('studio-labs-tape-table'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-a-loop-of-tape-strung-over'); } },
   { id: 'controls', cat: 'Play', col: 'blue',
     get title() { return msg('controls-title'); },
     get about() { return msg('controls-about'); } },
@@ -142,7 +140,6 @@ function stopLabs(keep = '') {
   const labs = {
     workshop: root.S88Workshop,
     'drone': root.S88DroneLab,
-    'tape-table': root.S88TapeTable,
     unruly: ['frogs', 'tide', 'purl', 'proof'].includes(keep) ? null : root.S88Unruly, // (one page for the four)
     'stoats': root.S88Stoats,
     'motion': root.S88YardRoom,
@@ -245,7 +242,6 @@ function mountStudioStage(container, appId, host) {
     root.S88StudioRunner.mountRoom(container, (host && host.getActiveRoom) ? host.getActiveRoom() : {}, host);
   }
   else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
-  else if (id === 'tape-table' || id === 'videotape') root.S88TapeTable.mount(container, Object.assign({}, host, { video: id === 'videotape', file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
   else if (['frogs', 'tide', 'purl', 'proof'].includes(id)) root.S88Unruly.mount(container, id, host); // (ui/unruly.js)
   else if (id === 'stoats') root.S88Stoats.mount(container, host);
   else if (id === 'handwriting') root.S88Handwriting.mount(container, host);

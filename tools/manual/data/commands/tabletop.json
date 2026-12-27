@@ -315,6 +315,19 @@
     "tabletop.gesture"
    ]
   },
+  "tabletop.clip": {
+   "about": "Keeps one lap of the tape, as a television reads it by its head, as a clip of 64 pictures in the song's film.",
+   "args": {
+    "slot": "The television's place in the list, as `song.tracks[t].host.state.things` has it.",
+    "to": "The scene of the film, counted from 1. Leave it out for the first."
+   },
+   "needs": "a television that reads the tape by a head, a recorded loop that plays, and a page with a screen",
+   "changes": "the film: a clip more in the scene",
+   "example": "tabletop.use track=0 preset=\"videotape\"\ntabletop.set slot=3 key=\"HEAD\" value=50",
+   "see": [
+    "tapeTable.record"
+   ]
+  },
   "tabletop.bring": {
    "about": "Stands all the things of a starting table beside what is on the Table already. This is how the clockwork drum machine joins other things.",
    "args": {

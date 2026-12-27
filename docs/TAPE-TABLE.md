@@ -3,7 +3,7 @@
 A loop of tape that runs over bark, stone and rust, is knocked by marbles and hammers, with four heads on it, in a studio with a ceiling. It wears a little
 every lap. The path of the tape is the length of the loop, up to an hour of it, and one zoom goes from the bark to the whole.
 
-It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole song's tabs on the DAW page.
+It stands in the [Room](ROOM.md) as a thing among the others: **Start from**, **Tape loops**, or `#room/bark`.
 
 | Part | File |
 | --- | --- |
@@ -18,10 +18,10 @@ It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole
 | Lengths in beats and bars, and what is kept to them | `ui/os/core/tape-time.js`, `ui/os/app/tape-sections.js` |
 | What stands in the room, and the view of it | `ui/tape-room.js` |
 | The studio round it, and its light | `ui/tape-studio.js` |
-| The videotape beside it | `ui/videotape.js` |
-| The hand, and the settings under the picture | `ui/tape-table.js`, `ui/tape-table.css` |
+| What a television reads from it | `ui/videotape.js`, `ui/table/things/screen/` |
+| The hand, and the settings under the picture | `ui/table/tape.js`, `ui/table/page.js`, `ui/tape-table.css` |
 | A script | `ui/spl/examples/tape-table.spl` |
-| Tests | `tests/s88tape.cpp`, `tests/s88tapeheads.cpp`, `tests/s88tapeair.cpp`, `tests/tape-heads.test.mjs`, `tests/commands/tape-table.js`, `tests/commands/tape-air.js`, `tests/browser/tape-table.mjs` |
+| Tests | `tests/s88tape.cpp`, `tests/s88tapeheads.cpp`, `tests/s88tapeair.cpp`, `tests/tape-heads.test.mjs`, `tests/commands/tape-table.js`, `tests/commands/tape-air.js`, `tests/browser/room-tape.mjs`, `tests/browser/room-film.mjs` |
 
 ## The loop
 
@@ -204,13 +204,19 @@ finer, for the stretch in view), the logs' `turns`, the magnets' `swings`, the l
 With the keyboard, `,` and `.` go from one thing to the next, the arrows move it, `[` and `]` turn a log, and Delete takes a
 thing away. Page Up and Page Down raise and lower what holds the tape. With the tape chosen, `[` and `]` pull it. With less movement asked for, the view jumps in place of gliding and there is no dust.
 
-## Videotape Lab
+## Videotape
 
-Open `#/open/lab/videotape` or press **Videotape** on the table. Choose a starting table, then record a chord or the song. Pick a source scene. Each monitor reads the source at the reel position minus its selected head position, wrapping at one lap. A and B are video taps at those positions regardless of the head's audio mode.
+A **Television** (`ui/table/things/screen/`) shows the song's picture, a camera's film, or what a head reads from the tape (`HEAD`). **Start from**, **Videotape** has two of them.
 
-The optional fourth argument to `tableMap` requests magnetic strength in place of audio peak. Both formats return five bytes per bin. Oxide, roughness and dirt occupy the first four bytes. The picture uses the map to vary brightness, displace scan lines and draw dropouts. Hold stops further damage. Start again restores the clean recording.
+The film has 25 pictures a second from the song's first beat, and a television shows the one before. No picture is kept on the tape: `tapeTable.took` is the beat at which its recording began, so a place on the loop says which picture was filmed there (`beatOn` in `ui/videotape.js`). It is noted as the tape is recorded, without a step of undo. What the television gets is the reel's position less the head's.
 
-**Keep clip** samples one lap of the mix at 64 points with the current wear map, head positions and mix setting. It places an 8 by 8 JPEG frame sheet in a CLIP object on the source scene. It plays over that scene's duration. This is a picture print. The audio still comes from the song. A later print is a separate object.
+The optional fourth argument to `tableMap` requests magnetic strength in place of audio peak. Both formats return five bytes per bin. Oxide, roughness and dirt occupy the first four bytes. The picture uses the map to vary brightness, displace scan lines and draw dropouts: the damage is the sound's own, at the same place. With no tape under the head there is dim snow.
+
+**Keep a lap** (`tabletop.clip`) puts one lap as that television reads it into the film: 64 pictures, an 8 by 8 JPEG sheet in a CLIP object. The sound still comes from the song.
+
+## Numbers and places
+
+Each part of the tape has a number (`no`) that never shifts, and a place in its list. The commands' `thing` and `head` are numbers. The first four heads and the parts of a table just laid out are numbered by their places.
 
 ## In the song
 

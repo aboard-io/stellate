@@ -19,6 +19,7 @@ Table: Commands on this page
 | [`tabletop.bring`](#tabletop-bring) | Stands all the things of a starting table beside what is on the Table already. |
 | [`tabletop.carry`](#tabletop-carry) | Moves what lies on a piano's strings, along its string or to another. |
 | [`tabletop.choose`](#tabletop-choose) | Gives the notes of the track to this thing. |
+| [`tabletop.clip`](#tabletop-clip) | Keeps one lap of the tape, as a television reads it by its head, as a clip of 64 pictures in the song's film. |
 | [`tabletop.cloth`](#tabletop-cloth) | Lays a cloth on the Table, or takes it off. |
 | [`tabletop.finger`](#tabletop-finger) | Rests a finger on a string of a piano. |
 | [`tabletop.forget`](#tabletop-forget) | Forgets moves that were kept, of one dial, of one thing, or all of them. |
@@ -57,7 +58,7 @@ Table: Commands on this page
 | [`tabletop.string`](#tabletop-string) | Sets how much of the sound a string carries. |
 | [`tabletop.take`](#tabletop-take) | Takes a thing off the Table. |
 | [`tabletop.tear`](#tabletop-tear) | Tear a hole in the paper: every note under it plays at once. Torn right across, the roll ends there. |
-| [`tabletop.throw`](#tabletop-throw) | Drag it over the Table and let go, or throw it. Tap: at what is chosen. |
+| [`tabletop.throw`](#tabletop-throw) | Drag it over the room and let go, or throw it. Tap: at what is chosen. |
 | [`tabletop.tie`](#tabletop-tie) | Draws a string that leads the sound of one thing into another, or a belt between two that turn. |
 | [`tabletop.turn`](#tabletop-turn) | Turns a thing where it stands. |
 | [`tabletop.unpin`](#tabletop-unpin) | Takes the peg out of a wheel at a step. |
@@ -211,7 +212,35 @@ tabletop.choose slot=1
 
 The song does not change.
 
-See also: [`tabletop.bring`](cmd-tabletop.md#tabletop-bring), [`tabletop.carry`](cmd-tabletop.md#tabletop-carry), [`tabletop.cloth`](cmd-tabletop.md#tabletop-cloth), [`tabletop.finger`](cmd-tabletop.md#tabletop-finger).
+See also: [`tabletop.bring`](cmd-tabletop.md#tabletop-bring), [`tabletop.carry`](cmd-tabletop.md#tabletop-carry), [`tabletop.clip`](cmd-tabletop.md#tabletop-clip), [`tabletop.cloth`](cmd-tabletop.md#tabletop-cloth).
+
+## tabletop.clip
+
+```text
+tabletop.clip slot=WHOLE|TEXT [to=WHOLE]
+```
+
+Keeps one lap of the tape, as a television reads it by its head, as a clip of 64 pictures in the song's film.
+
+Table: Arguments of tabletop.clip
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | Yes |  |  | The television's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `to` | whole number | No |  |  | The scene of the film, counted from 1. Leave it out for the first. |
+
+Needs: a television that reads the tape by a head, a recorded loop that plays, and a page with a screen. Changes: the film: a clip more in the scene.
+
+```spl alone
+tabletop.use track=0 preset="videotape"
+tabletop.set slot=3 key="HEAD" value=50
+```
+
+```result
+song.tracks[0].host.state.things[3].set.HEAD: was 25, now 50
+```
+
+See also: [`tapeTable.record`](cmd-loop.md#tapetable-record).
 
 ## tabletop.cloth
 
@@ -239,7 +268,7 @@ tabletop.cloth value=true
 song.tracks[0].host.state.cloth: was 0, now 1
 ```
 
-See also: [`tabletop.carry`](cmd-tabletop.md#tabletop-carry), [`tabletop.choose`](cmd-tabletop.md#tabletop-choose), [`tabletop.finger`](cmd-tabletop.md#tabletop-finger), [`tabletop.forget`](cmd-tabletop.md#tabletop-forget).
+See also: [`tabletop.choose`](cmd-tabletop.md#tabletop-choose), [`tabletop.clip`](cmd-tabletop.md#tabletop-clip), [`tabletop.finger`](cmd-tabletop.md#tabletop-finger), [`tabletop.forget`](cmd-tabletop.md#tabletop-forget).
 
 ## tabletop.finger
 
@@ -1246,7 +1275,7 @@ See also: [`tabletop.string`](cmd-tabletop.md#tabletop-string), [`tabletop.take`
 tabletop.throw what=TEXT [slot=WHOLE|TEXT] [to=LIST] [from=LIST] [way=LIST] [one=WHOLE] [lies=LIST] [track=WHOLE]
 ```
 
-Drag it over the Table and let go, or throw it. Tap: at what is chosen.
+Drag it over the room and let go, or throw it. Tap: at what is chosen.
 
 Table: Arguments of tabletop.throw
 

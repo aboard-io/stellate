@@ -6,7 +6,7 @@ import { chromium, home } from './site.mjs';
 import { whole } from './room.mjs';
 /** what the page could open before there was a Song view (at a9303e00b): the rooms, by where g.enter was called */
 const ROOMS = ['video', ...['compose', 'decks', 'export', 'face', 'harmony', 'model', 'neuron', 'recording', 'reference', 'remix', 'score', 'script', 'theory', 'tuning'].map(k => 'room:' + k)];
-const FAVOURITES = ['lab:tape-table', 'lab:drone', 'lab:stoats', 'lab:fourth-hand'];
+const FAVOURITES = ['lab:drone', 'lab:stoats', 'lab:fourth-hand'];
 const b = await chromium.launch(), errors = [];
 /** where one is in the song, and what the hand had chosen */
 const song = p => p.evaluate(() => { const l = document.querySelector('.arr'), g = window.S88Surface.page.g; return { t: g.U.t, k: g.U.k, tab: g.U.tab, shut: g.U.shut, zoom: g.U.ppb,
@@ -80,7 +80,7 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
     assert.equal((await song(page)).t, 2);
   }
   // ---- an address from before opens the thing itself
-  for (const id of ['moves', 'perform', 'video', 'room:harmony/in', 'room:remix', 'lab:tape-table/in']) {
+  for (const id of ['moves', 'perform', 'video', 'room:harmony/in', 'room:remix', 'room/in']) {
     const expected = ['moves', 'perform'].includes(id) ? 'room:remix' : id.replace('/in', '');
     await page.goto('about:blank'); await page.goto(home('#' + id)); await whole(page);
     await page.waitForFunction(i => window.S88Surface.app.state.front === i, expected, { timeout: 20000 }).catch(() => { throw new Error(`${of}: #${id} opens something else`); });
