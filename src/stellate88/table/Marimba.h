@@ -103,7 +103,7 @@ class Marimba : public Thing {
     void shaken(World& w, int bar, float joules) {
         const float worn = w.dial(D::CORDS) * 0.01f;
         if (worn <= 0 || b.fall[bar] > 0) return;
-        b.loose[bar] = std::min(1.f, b.loose[bar] + s88m::pow(worn, 1.2f) * joules / 0.54f * (0.7f + 0.6f * w.dice(b.blows * 53u + uint32_t(bar))));
+        b.loose[bar] = std::min(1.f, b.loose[bar] + std::min(0.6f, s88m::pow(worn, 1.2f) * joules / 0.4f * (0.7f + 0.6f * w.dice(b.blows * 53u + uint32_t(bar))))); // (no one blow takes it off)
         if (b.loose[bar] >= 1) b.fall[bar] = 1e-6f;
     }
     void falling(World& w, int bar) {
@@ -132,7 +132,7 @@ class Marimba : public Thing {
 public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
-    void provision(double rate) override { sr = rate; bars.prepare(rate, 10); deeds.assign(BARS, Deeds {}); frame.provision(rate, SHAPE, 8); air.provision(rate, AIR, 4); brass.provision(rate, SHEET, 5); }
+    void provision(double rate) override { sr = rate; bars.prepare(rate, 8); deeds.assign(BARS, Deeds {}); frame.provision(rate, SHAPE, 8); air.provision(rate, AIR, 4); brass.provision(rate, SHEET, 5); }
     void reset() override { bars.rest(); frame.rest(); air.rest(); brass.rest(); }
     void begin(World&) override { b = {}; }
     void seam(World&) override { std::fill_n(b.loose, BARS, 0.f); std::fill_n(b.fall, BARS, 0.f); } // (somebody has put the bars back)

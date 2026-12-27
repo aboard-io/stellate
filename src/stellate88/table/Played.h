@@ -54,9 +54,11 @@ struct Played {
         float gain = 1, fade = 1, mouth = 1;
         bool goes = false;                            // it was struck again, and dies away
         uint32_t born = 0;
+        float peak = 1; int since = 0;                // the most it gave lately, and for how many steps that is
         int wait = 0;                                 // samples until it begins, or until it begins to go
         Blow how;
     };
+    static constexpr float FAINT = 2.5e-4f;
     std::vector<Slot> slots;
     Tails tails;
     Op op;
@@ -76,6 +78,10 @@ struct Played {
         c.mouth = s.mouth; c.deeds = s.how.deeds;
         return c;
     }
+    void leaves(Slot& s) {
+        const kind::Ctl c = ctl(s, STEP);
+        tails.take(s.what, [&](int k) { if (k % STEP == 0) s.model->block({ s.buf, s.st }, c); return s.model->tick({ s.buf, s.st }, 0) * s.gain * s.fade; });
+    }
     // force 0..1; hz may lie between two keys; n: the stroke's own number
     void strike(const kind::Model& model, int what, float note, float force, const Blow& how, uint32_t n) {
         const auto some = [&](uint32_t k) { return World::some(n * 31u + k * 977u) * 2 - 1; };
@@ -86,8 +92,7 @@ struct Played {
         if (!to) return;
         const int wait = std::clamp(int(how.when), 0, STEP - 1);
         if (to->model && to->fade > 1e-3f) {
-            Slot& s = *to; const kind::Ctl c = ctl(s, STEP);
-            tails.take(s.what, [&](int k) { if (k % STEP == 0) s.model->block({ s.buf, s.st }, c); return s.model->tick({ s.buf, s.st }, 0) * s.gain * s.fade; });
+            leaves(*to);
         }
         std::memset(to->st, 0, sizeof to->st);
         std::memset(to->buf, 0, sizeof to->buf);
@@ -95,7 +100,7 @@ struct Played {
         to->how.hard = std::clamp(how.hard + 0.10f * some(1), 0.f, 1.f);
         to->how.place = std::clamp(how.place + 0.12f * some(2), 0.f, 1.f);
         to->model = &model; to->what = what; to->hz = World::hertz(note); to->note = int(std::floor(note + 0.5f));
-        to->gain = how.gain; to->fade = 1; to->mouth = how.mouth; to->goes = false; to->born = ++born; to->wait = wait;
+        to->gain = how.gain; to->fade = 1; to->mouth = how.mouth; to->goes = false; to->born = ++born; to->wait = wait; to->peak = 1; to->since = 0;
         kind::Ctl c = ctl(*to, STEP);
         c.vel = std::clamp(force, 0.02f, 1.f);
         c.seed = c.dice = n | 1u;
@@ -109,7 +114,14 @@ struct Played {
     }
     // before each step's first sample
     void block() {
+        int many = 0; for (const Slot& s : slots) many += s.model != nullptr;
         for (Slot& s : slots) if (s.model) {
+            // (72 dB under the loudest for forty milliseconds: nobody hears the rest, and it costs as much as the beginning)
+            // Under many others it is lost sooner, and is let down as one that is taken is
+            if (++s.since >= 120) {
+                if (s.peak < (many > 5 ? 5 * FAINT : FAINT)) { if (s.peak > FAINT) leaves(s); s.model = nullptr; --many; continue; }
+                s.peak = 0; s.since = 0;
+            }
             if (s.fade < 1e-4f || s.model->done({ s.buf, s.st })) { s.model = nullptr; continue; }
             s.model->block({ s.buf, s.st }, ctl(s, STEP));
         }
@@ -121,7 +133,9 @@ struct Played {
         for (Slot& s : slots) if (s.model) {
             if (s.wait > 0) { --s.wait; if (!s.goes) continue; }
             else if (s.goes) s.fade *= dies;
-            each(s.what, s.model->tick({ s.buf, s.st }, 0) * s.gain * s.fade);
+            const float y = s.model->tick({ s.buf, s.st }, 0) * s.gain * s.fade;
+            s.peak = std::max(s.peak, std::fabs(y));
+            each(s.what, y);
         }
         tails.tick(each);
     }

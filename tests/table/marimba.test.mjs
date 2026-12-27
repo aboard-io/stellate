@@ -31,7 +31,7 @@ test('the slide shuts the tube of every bar that rings, not only of the last', a
 test('more bars than it has voices: none is cut off with a click', async () => {
   const edge = b => { let d = 0; for (let i = 2; i < b.L.length; ++i) d = Math.max(d, Math.abs(b.L[i] - 2 * b.L[i - 1] + b.L[i - 2])); return d; };
   const go = async many => { const e = await start(marimba({ HARD: 0, RING: 100, TUBES: 0 }), { note: null }); for (let i = 0; i < many; ++i) { e.call('tabletopHand', 0, 0, 0, 'HIT', 0, (i * 2 + 0.5) / 37, 0.9); e.render(0.02); } e.render(0.1); e.call('noteOn', 0, 72, 5); return edge(e.render(0.02)); };
-  const full = await go(10), free = await go(9); assert(full < free * 1.7 + 0.001, `${full}, with a place free ${free}`);
+  const full = await go(8), free = await go(7); assert(full < free * 1.7 + 0.001, `${full}, with a place free ${free}`);
 });
 // ---- cords under steel. The machine stands at the player's side and finds its bars by their notes (Mallets.h)
 const steel = (set, bars = 8) => { const K = T.kind('mallets'), s = marimba(set), dials = { TEETH: 4, OCTAVE: 4, DEGREE: 1, REACH: 60, HEADS: 4, FORCE: 620, NOISE: 0, COUNT: 16, GEAR: 5 }; return T.state({ ...s, bars, things: [...s.things, { slot: 2, kind: 'mallets', x: 0, y: 66, turn: 270, set: Object.fromEntries(Object.entries(dials).map(([id, v]) => [id, T.asked(T.dial(K, id), v)])), pins: [[0, 10], [4, 10], [8, 10], [12, 10]] }] }); };
