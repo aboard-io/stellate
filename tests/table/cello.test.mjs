@@ -2,7 +2,7 @@
 //   node tests/table/cello.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { standard, start, peak, note, near, level, rms, SR, instrument } from './harness.mjs';
+import { standard, start, peak, note, near, level, rms, db, SR, T, instrument, answers } from './harness.mjs';
 
 standard('cello', { note: 48, silent: {}, air: true, edge: 12, near: 0.01 });
 const cello = instrument('cello'), go = async (o, lies, n = 48) => { const b = (await start(cello({ VIBRATO: 0, ...o }, lies), { note: n })).render(1.4); return [note(b, 1), level(b)]; };
@@ -43,4 +43,17 @@ test('each tooth of the saw is heard as it goes by, as many as are drawn', async
 });
 test('a hand plucks a string by itself, and the bow has the one it is on', async () => {
   for (const n of [36, 43, 50, 57]) { const e = await start(cello(), { note: null }); e.render(0.2); assert.equal(e.call('tabletopHand', 0, 0, 0, 'PLUCK', n, 0.7, 0.8), true); near(note(e.render(1), 0.3), n, 0.1, 'open ' + n); assert(told(e)[4 + [36, 43, 50, 57].indexOf(n)] > 0.003, 'its picture has it'); }
+});
+
+// ---- what sounds near it: a loudspeaker 60 cm off plays half a second, and what is heard is what the cello goes on with
+const rung = async (set, n, { lies, finger } = {}) => { const e = await answers('cello', set, { notes: [[1, n, 4]], lies }); e.render(0.1); if (finger) e.call('tabletopHand', 0, 0, 0, 'FINGER', finger, 0.5, 0.6); e.render(0.4); const t = told(e).slice(4, 8); e.render(0.2); return [db(rms(e.render(0.4))), t]; }, A = T.asked(T.dial(T.kind('cello'), 'PEGA'), -2);
+test('an open string answers what sounds near it at its own note, and is seen to; a finger and the mute stop it', async () => {
+  const [open, seen] = await rung({}, 57), [beside] = await rung({}, 58), [finger, still] = await rung({}, 57, { finger: 57 }), [mute] = await rung({ MUTE: 100 }, 57), [slack] = await rung({ PEGA: A }, 57), [low] = await rung({ PEGA: A }, 55);
+  console.log(`  the A string goes on at ${open.toFixed(1)} dB; under a finger ${finger.toFixed(1)}, with the mute ${mute.toFixed(1)}, let down ${slack.toFixed(1)}`);
+  assert(open > -55 && open > beside + 12, `${open} ${beside}`); assert(finger < open - 12 && mute < open - 25, `${finger} ${mute}`); assert(slack < open - 12 && low > open - 8, `let down two: ${slack}, and at its new note ${low}`); assert(seen[3] > 0.02 && seen[3] > 4 * still[3], `seen: ${seen} and ${still}`);
+});
+test('a plucked string that is plucked again does not click, and a pencil is on it too', async () => {
+  const pull = (e, n) => e.call('tabletopHand', 0, 0, 0, 'PLUCK', n, 0.9, 0.9), edge = b => { let d = 0; for (let i = 1; i < b.L.length; ++i) d = Math.max(d, Math.abs(b.L[i] - b.L[i - 1])); return d; };
+  const e = await start(cello(), { note: null }); e.render(0.2); pull(e, 36); const first = edge(e.render(0.02)); let most = 0; for (let i = 0; i < 8; ++i) { e.render(0.05 + 0.0037 * i); pull(e, 36); most = Math.max(most, edge(e.render(0.0027))); } assert(most < first * 1.6, `from one sample to the next ${most}, and at first ${first}`);
+  const one = async lies => { const q = await start(cello({}, lies), { note: null }); q.render(0.2); pull(q, 43); return q.render(0.6); }, a = await one([]), b = await one([['pencil', 14, 40]]); let d = 0; for (let i = 0; i < a.L.length; ++i) d = Math.max(d, Math.abs(a.L[i] - b.L[i])); assert(d > 0.02, 'the pencil: ' + d);
 });
