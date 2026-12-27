@@ -72,7 +72,7 @@ function make(o) {
     /** what lies on the strings of a piano, for its panel: each by name, and the one in hand with where it is */
     set(t, { btn, set, byDrag }) {
       const list = t.lies, one = Math.min(picked, list.length - 1), it = list[one], k = T.kind(t.kind);
-      const lay = at => P.menu(at, k.lays.map(what => ({ label: msg('tabletop-lays-' + what), note: msg('tabletop-lays-' + what + '-tip'), go: () => { const free = [60, 48, 55, 67, 63, 52, 72, 43, 58, 75, 40, 70].find(n => !list.some(q => Math.abs(q[1] - n) < 2)) ?? 60; picked = list.length; run('tabletop.lay', { slot: t.slot, what, key: free, along: 34 }); } })), { label: msg('tabletop-lay') });
+      const lay = at => P.menu(at, k.lays.map(what => ({ label: msg('tabletop-lays-' + what), go: () => { const free = [60, 48, 55, 67, 63, 52, 72, 43, 58, 75, 40, 70].find(n => !list.some(q => Math.abs(q[1] - n) < 2)) ?? 60; picked = list.length; run('tabletop.lay', { slot: t.slot, what, key: free, along: 34 }); } })), { label: msg('tabletop-lay') });
       const e = set(msg('tabletop-on-strings'), ...list.map((q, i) => btn(words(q[0], q[1]), null, () => { picked = i; o.paint(); }, { on: i === one, k: 'lies' + i })),
         btn(msg('tabletop-lay'), 'plus', lay, { menu: true, k: 'lay', off: list.length >= T.LAID }),
         it ? byDrag(msg('tabletop-lies-string'), it[1], ...T.KEYS, v => M.noteName(Math.round(v)), (key, g) => run('tabletop.carry', { slot: t.slot, one, key }, g), { def: 60 }) : null,

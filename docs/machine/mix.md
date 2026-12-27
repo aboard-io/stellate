@@ -70,7 +70,7 @@ SHIMMER has a pitch shifter for each side and a soft, dark tail. ENSEMBLE has fo
 
 Tests: `tests/s88fxchain.cpp`, and `MIX: the effects chain` in `tests/commands/tests.js`.
 
-## 14. The strip's EQ and the PERFORM view
+## 14. The strip's EQ
 
 ### 14.1 The strip EQ
 
@@ -92,12 +92,6 @@ Every track, group and pad strip has an EQ, and so does the master. It has a low
 A flat EQ is bypassed, so it leaves the samples untouched. EQ LOW, EQ MID, EQ MID FREQ and EQ HIGH can be automated. The cuts and the second bell have no lane. A band at rest does not run.
 
 The commands are `track.eq`, `track.eqCut` and `track.eqOn`, with `group.eq`, `pad.eq` and `mix.eq` for the others. Code: `src/stellate88/Eq.h`, `Eq.cpp`. Test: `tests/s88eq.cpp`.
-
-### 14.3 The PERFORM commands
-
-`perform.smooth` sets how quickly a control reaches its new value. The Studio’s FINAL MIX row has the automation buttons.
-
-Code: `ui/os/app/arrange.js`, `ui/os/app/perform.js`. Tests are in `tests/commands/tests.js`.
 
 ### 14.4 RIVER plays a cube
 

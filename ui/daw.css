@@ -66,9 +66,6 @@ body.pl { background: var(--pl-ground) }
 .pl .mp { --screen-bg: #f4f6f6; --b1: 0; --ink: #1c1e21; --sans: "Avenir Next", system-ui, sans-serif; --red: #d23b1e; --amber: #eaa21c; --blue: #3566bf; height: 100%; border: 0; border-radius: 6px } 
 .micset { display: grid; gap: 12px; align-content: start; height: 100%; font-size: 14px } .micset b { font-weight: 600 } .micfar { font-weight: 500; color: var(--pl-soft); font-variant-numeric: tabular-nums } .micset p { margin: 0; color: var(--pl-soft) } .micset .pl-seg { justify-self: start } .pl .micset .pl-seg button { padding: 0 12px }
 .strip.on { background: var(--tint) }
-.moves { display: grid; grid-template-columns: repeat(6, minmax(108px, 1fr)); gap: 12px; flex: 1; grid-auto-rows: 1fr }
-.pl .move { border-radius: 12px; font-size: 18px; font-weight: 600; background: linear-gradient(#fff, #e6e9e9); box-shadow: var(--pl-lift); touch-action: none; user-select: none; -webkit-user-select: none; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center }
-.move small { font-weight: 500; font-size: 14px; color: var(--pl-soft) } .pl .move.on { background: var(--pl-hot); color: #fff; box-shadow: var(--pl-sunk) } .move.on small { color: #fff }
 .none { margin: auto; text-align: center; color: var(--pl-soft); font-size: 14px; max-width: 420px } .none .pl-b { margin-top: 12px; color: var(--pl-ink) }
 
 .say { position: fixed; z-index: 60; display: grid; place-items: center start; box-sizing: border-box; padding: 2px 12px; overflow: hidden; background: #24292e; color: #fff; border-radius: 12px; font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer }
@@ -116,7 +113,7 @@ body.pl { background: var(--pl-ground) }
   .grid .head { grid-template-columns: 24px 1fr } .grid .head .keys { display: none }
   .pl .pl-seg button { padding: 0 6px }
   .body { padding: 3px 12px 12px } .body.stack { flex-direction: column } .side { width: 100%; flex-direction: row; flex-wrap: wrap; overflow: visible } .roll { min-height: 228px }
-  .moves { grid-template-columns: repeat(3, 1fr); flex: none } .move small, .recbar .take:not(.live) { display: none } .grid .head { gap: 2px 6px } .hide-s { display: none !important }
+  .recbar .take:not(.live) { display: none } .grid .head { gap: 2px 6px } .hide-s { display: none !important }
 }
 /* a wave's shape and time (ui/daw-moves.js) */
 .mvlines { display: grid; gap: var(--mod); width: 100% } .mvpop { display: grid; gap: var(--mod); width: var(--six); padding: var(--mod) calc(var(--mod) * 2) calc(var(--mod) * 2) } .wv { background: #f7f8f8; border-radius: 6px; overflow: hidden }
@@ -177,7 +174,6 @@ body.pl { background: var(--pl-ground) }
 .grid-lay { display: grid; grid-auto-flow: column; grid-template-rows: minmax(0, 1fr); gap: 12px; overflow: auto hidden; scroll-snap-type: x proximity; scroll-padding: 20px } .grid-lay.phone { grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: max-content; overflow: hidden auto; align-content: start }
 .grid-lay.rows { display: flex; flex-flow: row wrap; overflow: hidden auto; scroll-snap-type: none; align-content: start }
 .grid-lay.rows > * { min-height: var(--g-h) } .grid-lay.rows > .g-mod { max-width: 100%; overflow: auto hidden }
-.grid-lay.rows > .moves { grid-auto-rows: minmax(0, 1fr) }
 /* (a module wider than the window: its sections go down, and it is as high as they need) */
 #daw .grid-lay.rows > .g-mod.deep { flex-wrap: wrap; row-gap: 12px; overflow: visible } .g-mod.deep > .g-sec { max-width: 100%; overflow-x: auto }
 .grid-lay.beyond { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent) }

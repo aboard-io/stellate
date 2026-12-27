@@ -1,11 +1,11 @@
 // Every room, studio and lab is reached from the song by a hand in two presses, Browser's Studios and its name, on a desk and on a
 // phone; it is a window with its name at the left and one Close, the bar that plays stays where it is, and closing it is back where
-// one was in the song. Perform has its doors, and a track's menu has the track's own rooms. node tests/browser/run.mjs doors
+// one was in the song. A track's menu has the track's own rooms. node tests/browser/run.mjs doors
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 import { whole } from './room.mjs';
-/** what the page could open before there was a Song view (at a9303e00b): the rooms, by where g.enter was called, and Perform's doors */
-const ROOMS = ['moves', 'video', ...['compose', 'decks', 'export', 'face', 'harmony', 'model', 'neuron', 'recording', 'reference', 'remix', 'score', 'script', 'theory', 'tuning'].map(k => 'room:' + k)];
+/** what the page could open before there was a Song view (at a9303e00b): the rooms, by where g.enter was called */
+const ROOMS = ['video', ...['compose', 'decks', 'export', 'face', 'harmony', 'model', 'neuron', 'recording', 'reference', 'remix', 'score', 'script', 'theory', 'tuning'].map(k => 'room:' + k)];
 const FAVOURITES = ['lab:tape-table', 'lab:table', 'lab:drone', 'lab:stoats', 'lab:fourth-hand'];
 const b = await chromium.launch(), errors = [];
 /** where one is in the song, and what the hand had chosen */
@@ -72,14 +72,6 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
     if (phone) await page.locator('[data-k="dock.tracks"]').click();
     await back(id);
   }
-  // ---- Perform, from the menu of the song, and its three doors
-  for (const door of ['remix', 'decks', 'tape']) {
-    await page.locator('.bar .song').click(); await page.getByRole('menuitem', { name: /^Perform/ }).click();
-    await page.locator(`[data-k=door${door}]`).click(); await page.waitForFunction(() => document.querySelector('.room'));
-    await page.locator('.za-f:has(.room) > .za-h button[data-key=close]').click(); await page.locator('.room').waitFor({ state: 'detached' });
-    assert.equal((await front(page)).id, 'moves', of + ': a door of Perform closes to Perform');
-    await page.locator('.za-f[data-place=moves] .za-h button[data-key=close]').click();
-  }
   // ---- and from the track it plays on
   if (!phone) {
     await page.locator('.head').nth(2).locator('[data-k$=more], .more, [aria-haspopup=menu]').last().click();
@@ -88,10 +80,11 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
     assert.equal((await song(page)).t, 2);
   }
   // ---- an address from before opens the thing itself
-  for (const id of ['moves', 'video', 'room:harmony/in', 'room:remix', 'lab:tape-table/in']) {
+  for (const id of ['moves', 'perform', 'video', 'room:harmony/in', 'room:remix', 'lab:tape-table/in']) {
+    const expected = ['moves', 'perform'].includes(id) ? 'room:remix' : id.replace('/in', '');
     await page.goto('about:blank'); await page.goto(home('#' + id)); await whole(page);
-    await page.waitForFunction(i => window.S88Surface.app.state.front === i, id.replace('/in', ''), { timeout: 20000 }).catch(() => { throw new Error(`${of}: #${id} opens something else`); });
-    assert(await page.evaluate(i => document.querySelector(`.za-f[data-place="${i}"]`).innerText.trim().length > 3, id.replace('/in', '')), `${of}: #${id} is empty`);
+    await page.waitForFunction(i => window.S88Surface.app.state.front === i, expected, { timeout: 20000 }).catch(() => { throw new Error(`${of}: #${id} opens something else`); });
+    assert(await page.evaluate(i => document.querySelector(`.za-f[data-place="${i}"]`).innerText.trim().length > 3, expected), `${of}: #${id} is empty`);
   }
   await page.close();
 }

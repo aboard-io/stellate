@@ -306,7 +306,7 @@ function choose(t) {
   if (U.t !== t) { U.t = t; U.pad = 0; U.sel = []; }
   if (U.mark?.t !== t) U.mark = null;
   A.U.track = t;
-  if (['chords', 'moves', 'video'].includes(U.tab)) U.tab = 'sound';
+  if (['chords', 'video'].includes(U.tab)) U.tab = 'sound';
   paint();
 }
 /** the part whose clip of this track is open under the song: the one there is, or else the one at the playhead, or the next */

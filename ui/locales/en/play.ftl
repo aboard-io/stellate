@@ -112,22 +112,17 @@ playing-next-record = Record
 playing-play = Play
 playing-play-from-a-midi-keyboard-on = Play from a MIDI keyboard on this computer
 playing-play-from-the-keys = Play from the keys
-playing-play-it-live = Play it live
 playing-record = Record
 # Stands before a menu of what is recorded: the microphone, a track.
 playing-record-from = Record
 playing-redo = Redo
-playing-start-the-song-s-parts-by = Start the song’s parts by hand, and mix them
 playing-stop = Stop
 playing-straighten = Straighten
-playing-tape-room = Tape
 # "Heads" are the magnetic heads of a tape machine.
-playing-tape-room-about = A loop of tape, a magnet and four heads
 playing-teach-knobs = Teach knobs
 playing-this-part-has-no-room-for = This part has no room for more notes
 playing-touch-a-knob-on-the-page = Touch a setting on the page, then move a knob on your MIDI controller. It
     follows from then on
-playing-two-songs-and-a-fader-between = Two songs, and a fader between them
 playing-undo = Undo
 playing-what-is-recorded = What is recorded
 playing-what-you-play-is-written-into = What you play is written into { $part } as it goes round.

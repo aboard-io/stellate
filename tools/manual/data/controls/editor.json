@@ -17,7 +17,7 @@
   },
   {
    "name": "Parts of the whole song",
-   "range": "Chords, Mix, Perform, Video",
+   "range": "Chords, Mix, Video",
    "about": "Chooses what of the whole song the editor shows, when it shows the song.",
    "sometimes": true
   },

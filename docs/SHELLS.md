@@ -20,7 +20,6 @@ An id is an address: `#t1.notes` opens the notes of the second track.
 | Whole song | `whole` | none of its own; its parts are the four below |
 | Chords | `chords` | the chord row |
 | Mix | `mix` | the strips and the master |
-| Perform | `moves` | the performance controls |
 | Video | `video` | the scenes |
 | Rooms | `room:KEY` | what `ui/rooms.js` mounts |
 | Library | `library` | the finder |
@@ -35,7 +34,7 @@ An id is an address: `#t1.notes` opens the notes of the second track.
 | The song | the main part, always | the main part | a place on the map |
 | Notes; instrument and effects | the part under the song: Clip, Devices | a screen: Clip, Devices | grown from its own place |
 | Mixer | the same part, or the whole window | a screen | grown from its own place |
-| Chords, console, perform, video | the same part, with a cross; from the song's menu, the console from the mixer's | a screen | grown from its own place |
+| Chords, console, video | the same part, with a cross; from the song's menu, the console from the mixer's | a screen | grown from its own place |
 | A room | over the song and the part under it; the bar stays | a screen | grown from its own place |
 | Library | the side, shown and hidden with B | a screen: Browser | its shelves are on the map, under the studios |
 | Song menu, key menu, shell | a menu | a menu | a menu |
@@ -58,7 +57,7 @@ used for them. Whoever has learnt where Effects is finds it there in every song.
 
 | Across, as the sound flows | Down, by kind |
 | --- | --- |
-| Clips, Sound, Effects, Mix, Returns, Master | the rows of the whole song (Parts, Chords, Perform, Video), then a straight row for each track, then Studios, Library and Manual |
+| Clips, Sound, Effects, Mix, Returns, Master | the rows of the whole song (Parts, Chords, Video), then a straight row for each track, then Studios, Library and Manual |
 
 - All clips are on one ruler of bars. The automation of a track is under its notes, on the same bars.
 - A track is one row from its clips to its channel. The lines to Returns and Master are the sends and the outputs of the song.
@@ -110,7 +109,7 @@ Done, in this order:
 
 1. The library vendored at a fixed release, with `tools/atlas-vendor.mjs` to check it.
 2. The plug-in: the tree, the kinds with their bodies, the bar and the shells.
-3. The song, the note editor and the drums, instrument, effects, movement, chords, mix, perform and video in all three shells.
+3. The song, the note editor and the drums, instrument, effects, movement, chords, mix, Remix and video in all three shells.
 4. The rooms, the studios, the manual and the library as places in them.
 5. What they replace, taken out: the plane of cards (its lock and its zoom), the drawer, and `daw.html`.
 6. The map of the library joined the one map. Its shelves are folders there, and a thing opens in its place.

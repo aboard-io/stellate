@@ -125,7 +125,7 @@ const known = id => { const S = root.S88Surface, b = id.replace(/\/in$/, ''); re
 const track = (n, what) => { const c = root.S88.song.tracks.length; return first('t' + (Math.min(c, Math.max(1, +n || 1)) - 1) + '.' + what, 't' + (Math.min(c, Math.max(1, +n || 1)) - 1) + '.play', 'song'); }, notes = (t, k) => track(t, 'p' + (Math.min(root.S88.song.sections.length, Math.max(1, +k || 1)) - 1));
 function address(href) {
   const m = /^#\/([^?]*)(?:\?(.*))?$/.exec(String(href || '')); if (!m) return null; const [a, b = '', c = ''] = decodeURIComponent(m[1]).split('/').filter(Boolean), q = new URLSearchParams(m[2] || ''), rows = /^(\d+)\.(\w+)/.exec(q.get('rows') || ''), over = (q.get('over') || '').split('/');
-  if (over[0]) { const [o, x, y] = over; return o === 'export' ? 'room:export/in' : o === 'transforms' ? notes(x, y) : o === 'notes' ? notes(y, x) : o === 'motif' || o === 'compose' ? 'room:compose/in' : o === 'chords' ? 'chords' : o === 'style' ? first('genres') : o === 'meter' ? 'master.out' : o === 'perform' || o === 'clips' ? 'song' : null; }
+  if (over[0]) { const [o, x, y] = over; return o === 'export' ? 'room:export/in' : o === 'transforms' ? notes(x, y) : o === 'notes' ? notes(y, x) : o === 'motif' || o === 'compose' ? 'room:compose/in' : o === 'chords' ? 'chords' : o === 'style' ? first('genres') : o === 'meter' ? 'master.out' : o === 'perform' || o === 'clips' ? 'room:remix/in' : null; }
   if (rows) return rows[2] === 'sound' ? track(rows[1], 'sound') : /ops|lanes/.test(rows[2]) ? notes(rows[1], 1) : 'song'; if (/ops|lanes/.test(q.get('view') || '')) return notes(+b || root.S88Surface.page.g.U.t + 1, 1);
   switch (a) {
     case undefined: case 'overview': return 'song'; case 'track': return track(b, 'sound'); case 'video': return 'video'; case 'score': return 'room:score/in'; case 'rack': return first('racks');
@@ -140,7 +140,7 @@ function address(href) {
 }
 function follow(href, g) {
   const to = address(href); if (!to) return false; const lesson = /^#\/open\/course\/(\w+)\/(\d+)/.exec(href); quiet();
-  const go = () => { root.S88Surface.visit(to); if (/over=(perform|clips)/.test(href)) { root.S88Surface.visit('moves'); } };
+  const go = () => root.S88Surface.visit(to);
   if (lesson) root.S88Rooms.need('learn-engine.js').then(() => { const p = root.S88Learn.state.progress; (p.at = p.at || {})[lesson[1]] = lesson[2] - 1; root.S88Learn.saveProgress(); go(); }); else go(); return true;
 }
 root.S88PlaneCells = { dress, address, follow };

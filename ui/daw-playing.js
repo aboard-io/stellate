@@ -1,6 +1,4 @@
-// THE DRAWER, MORE OF IT: keys to play with, recording what is played, the looper, and the two rooms for playing live (Perform).
-// Modules for the DAW page's grid (docs/DAW.md), plugged in with S88Daw.plug.
-//   Play it live   two pictures, each a way in: the song's parts as buttons (Remix), two songs on two decks (Decks), a loop of tape (Tape)
+// Keys, recording and the looper in the sound editor (ui/daw-grid.js).
 //   Keys           the chosen sound's keys, or a drum kit's pads, for a finger, a mouse, or the computer's letters. The letters
 //                  play only while the lamp Play from the keys is lit, so they never fight the page's own. What is played can
 //                  be recorded into the chosen part, which goes round while it is
@@ -24,7 +22,6 @@ document.head.append(h('style', null, `
 .py-loops { display: grid; grid-template-columns: minmax(0, 1fr) 168px; gap: 14px } .py-rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center } .phone .py-loops { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 8px; align-content: center } .phone .py-ring { padding: 4px 2px } .phone .py-ring svg { max-width: 66px } .phone .py-side { display: grid; grid-template-columns: minmax(58px, auto) minmax(0, 1fr); gap: 6px 10px; align-items: center }
 .pl .py-ring { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; border-radius: 14px; padding: 10px 2px; font-size: 13px; font-weight: 700 } .pl .py-ring[aria-pressed=true] { background: #eceeee } .py-ring svg { width: 100%; max-width: 112px } .py-ring small { font-size: 12px; font-weight: 500; color: var(--pl-soft); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis }
 .py-side { display: flex; flex-direction: column; gap: 8px; justify-content: center; font-size: 13px } .py-side .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } .pl .py-side .pl-b { min-height: 32px; font-size: 13px } .pl .py-side .pl-seg { width: 100% } .pl .py-side .pl-seg button { flex: 1; padding: 0 4px; min-height: 30px; font-size: 13px }
-.pl .py-room { width: 100%; border-radius: 13px; background: linear-gradient(#fff, #eceeee); box-shadow: var(--pl-lift); display: flex; align-items: center; gap: 14px; padding: 8px 14px; text-align: left; min-height: 0; overflow: hidden } .pl .py-room:hover { background: #fff } .py-room svg { flex: 0 1 auto; height: 100%; max-height: 92px; width: 40% } .py-room b { display: block; font-size: 16px; color: var(--pl-ink) } .py-room span { font-size: 13px; color: var(--pl-soft); line-height: 1.3 } .py-rooms { display: flex; flex-direction: column; gap: 12px } .py-rooms > * { flex: 1 1 0 }
 `));
 
 // ======================================================================= notes held
@@ -185,7 +182,7 @@ let mute = false;
 
 /** for the bar's Record (ui/daw-tracks.js), and for the note editor's own keys (ui/daw-note-record.js) */
 window.S88DawRecord = { on: () => recording() || !!counting, notes(g) { G = g; if (!recording() && !counting) for (const f of starts) f(); return record(); }, began(f) { starts.push(f); },
-  use(g) { G = g; }, K, typing, shift, base, letGo, counting: () => counting, told, listen(f) { ears.push(f); },
+  cards, use(g) { G = g; }, K, typing, shift, base, letGo, counting: () => counting, told, listen(f) { ears.push(f); },
   /** what is only sounded, and not played by a hand */ aside(f) { mute = true; try { return f(); } finally { mute = false; } },
   keys: (t, W, c) => drum(t) ? pads(t, W, c) : piano(t, W, c) };
 
@@ -224,13 +221,8 @@ function loopBody() {
   const arcs = [...rings.querySelectorAll('.arc')]; let seen = false; const tick = () => { if (!box.isConnected) { if (!seen) requestAnimationFrame(() => box.isConnected && tick()); return; } seen = true; if (state() !== was && !P.dragging) return G.paint(); arcs.forEach((a, i) => { const q = A.loopOf(i), p = q.state === 'EMPTY' || q.state === 'ARMED' ? 0 : clamp(A.loopProgress(i) || 0, 0, 1); a.setAttribute('stroke-dasharray', `${p * RING} ${RING}`); }); requestAnimationFrame(tick); }; requestAnimationFrame(tick); return box;
 }
 
-// ======================================================================= the modules
-const PIC = { remix: () => { const c = ['#b8740a', '#cf5522', '#27855a', '#1b7d90']; let s = ''; for (let y = 0; y < 4; ++y) for (let x = 0; x < 5; ++x) s += `<rect x="${x * 24 + 1}" y="${y * 20 + 1}" width="21" height="17" rx="4" fill="${c[y]}" opacity="${(x * 3 + y * 5) % 4 ? 0.95 : 0.2}"/>`; return `<svg viewBox="0 0 120 80" aria-hidden="true">${s}</svg>`; },
-  decks: () => `<svg viewBox="0 0 120 80" aria-hidden="true">${[30, 90].map((x, i) => `<circle cx="${x}" cy="31" r="28" fill="#24272b"/><circle cx="${x}" cy="31" r="21" fill="none" stroke="#4a4f55"/><circle cx="${x}" cy="31" r="15" fill="none" stroke="#4a4f55"/><circle cx="${x}" cy="31" r="9" fill="${i ? '#1b7d90' : '#cf5522'}"/><circle cx="${x}" cy="31" r="1.8" fill="#fff"/>`).join('')}<path d="M24 72H96" stroke="#b9c0c0" stroke-width="5" stroke-linecap="round"/><rect x="52" y="64" width="16" height="15" rx="4" fill="#1c1e21"/></svg>`,
-  tape: () => `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M30 57H90M8 26L22 70H98L112 26" fill="none" stroke="#8a4a24" stroke-width="3"/>${[30, 90].map(x => `<circle cx="${x}" cy="30" r="26" fill="#d9dede"/><circle cx="${x}" cy="30" r="18" fill="#8a4a24"/><circle cx="${x}" cy="30" r="9" fill="#d9dede"/><circle cx="${x}" cy="30" r="2.5" fill="#24272b"/>`).join('')}<rect x="48" y="60" width="24" height="16" rx="3" fill="#24272b"/></svg>` };
-window.S88Daw.plug('moves', g => {
-  G = g; const { U, nice, color, act } = g, t = U.t, tr = S().tracks[t], name = nice(tr.name), c = color(t), rec = recording(), list = [], lamp = g.Z.lamp;
-  if (g.enter) { const door = (id, title, words, to) => h('button', { type: 'button', class: 'py-room', 'data-k': 'door' + id, onclick: () => { letGo(); g.enter(to || 'room:' + id); } }, h('span', { style: { display: 'contents' }, html: PIC[id]() }), h('span', null, h('b', null, title), words)); list.push({ id: 'live', name: msg('playing-play-it-live'), sections: [{ w: [3, 3, 4], body: () => h('div', { class: 'py-rooms' }, door('remix', msg('rooms-remix'), msg('playing-start-the-song-s-parts-by')), door('decks', msg('rooms-decks'), msg('playing-two-songs-and-a-fader-between')), door('tape', msg('playing-tape-room'), msg('playing-tape-room-about'), 'lab:tape-table')) }] }); }
+function cards(g) {
+  G = g; const { U, nice, color } = g, t = U.t, tr = S().tracks[t], name = nice(tr.name), c = color(t), rec = recording(), list = [], lamp = g.Z.lamp;
   if (plays(t)) { const letters = lamp(msg('playing-play-from-the-keys'), K.type, g.Z.LIGHT.in, { 'data-k': 'playkeys', 'data-letters': '', title: msg('playing-keyboard-hint', { name, mode: drum(t) ? 'drums' : 'notes' }), onclick: () => { typing(!K.type); g.paint(); } });
     const step = (d, w, ic) => h('button', { type: 'button', class: 'pl-b', 'aria-label': w, onclick: () => shift(d) }, icon(ic, 13)), oct = !drum(t) && h('span', { class: 'py-oct' }, step(-1, msg('playing-control-an-octave-down'), 'back1'), window.S88MusicLabels.noteName(base(t), true, S().tracks[t]), step(1, msg('playing-control-an-octave-up'), 'fwd'));
     list.push({ id: 'keys', name, acts: [oct, letters], actsW: oct ? 236 : 146, sections: [{ w: [5, 7, 9], body: W => drum(t) ? pads(t, W, c) : piano(t, W, c) }],
@@ -242,5 +234,5 @@ window.S88Daw.plug('moves', g => {
   list.push({ id: 'loops', name: msg('playing-loops'), sections: [{ w: [6, 6, 7], body: loopBody }], more: () => [{ name: msg('playing-loop', { index: (k + 1) }), off: !l.frames, list: [knob({ id: 'lpl', label: msg('playing-level'), min: 0, max: 200, def: 100, value: l.level ?? 100, hue: 'level', shape: 'cap', color: c, format: v => Units.percent(v), set: v => C.exec('loop.level', { k, value: v }), done: g.paint }), knob({ id: 'lpf', label: msg('playing-keeps'), min: 0, max: 100, def: 100, value: l.fade ?? 100, hue: 'time', shape: 'cap', color: c, format: v => Units.percent(v), about: msg('playing-how-much-of-what-is-there'), set: v => C.exec('loop.fade', { k, value: v }), done: g.paint }),
     h('div', { class: 'g-list' }, [[msg('playing-control-half-as-long'), 'loop.half'], [msg('playing-control-twice-as-long'), 'loop.double']].map(([x, id]) => h('button', { type: 'button', class: 'pl-b', disabled: !C.when(id, { k }), onclick: () => { C.exec(id, { k }); g.paint(); } }, x)), lamp(msg('playing-backwards'), !!l.rev, g.Z.LIGHT.solo, { disabled: !C.when('loop.reverse', { k }), onclick: () => { C.exec('loop.reverse', { k }); g.paint(); } }))] }] });
   return list;
-});
+}
 })();

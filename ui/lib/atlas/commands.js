@@ -114,10 +114,21 @@ function part(t = tongue()) {
     const at = col.y > m.top - 1 ? v.y + (col.y - m.top) / v.z - m.top / z : v.y + y / v.z - y / z;
     return { set: fly(c, { z, x: v.x + col.x / v.z - col.left / z, y: at }) };
   }
-  const along = (/** @type {number} */ way) => (/** @type {Ctx} */ c) => {
-    const l = c.world.beside(c.state.lock.id), i = l.findIndex((/** @type {any} */ q) => q.here), n = i < 0 ? null : l[i + way], set = n && swap(c, n.id);
-    return set ? { set, say: t`${n.name}, open` } : { say: way > 0 ? t`This is the last one` : t`This is the first one` };
-  };
+  const along = (/** @type {number} */ way) =>
+    (/** @type {Ctx} */ c, { words = '' } = {}) => {
+      const list = c.world.beside(c.state.lock.id);
+      const i = list.findIndex((/** @type {any} */ q) => q.here);
+      const match = words.trim().toLowerCase();
+      if (i >= 0) for (let k = i + way; list[k]; k += way) {
+        const n = list[k];
+        if (match && !n.name.toLowerCase().includes(match)) continue;
+        const set = swap(c, n.id);
+        if (set) return { set, say: t`${n.name}, open` };
+        break;
+      }
+      if (match) return { say: t`No later name contains ${words}` };
+      return { say: way > 0 ? t`This is the last one` : t`This is the first one` };
+    };
 
   /** @type {Record<string, { touch: string, keys?: string | string[], doc: string, input?: any, can?: (c: Ctx, a: any) => any, does: (c: Ctx, a: any) => any }>} */ const commands = {
     // ---- the eye
@@ -181,7 +192,10 @@ function part(t = tongue()) {
     'lock.close': { touch: 'view', doc: 'Closes what is open and goes back to the map', can: inLock, does: c => ({ set: lock(c, { type: 'close' }) }) },
     'lock.swap': { touch: 'bar', doc: 'Opens another thing in place of what is open, with no way out and in between', input: takes({ id }, ['id']),
       can: (c, a) => { const o = isOpen(c); return o !== true ? o : !!swap(c, a.id) || t`That cannot be opened from here`; }, does: (c, a) => ({ set: swap(c, a.id), say: t`${c.world.known(a.id).name}, open` }) },
-    'lock.next': { touch: 'bar', keys: 'Alt+ArrowRight', doc: 'Opens the next thing beside the one that is open', can: isOpen, does: along(1) },
+    'lock.next': { touch: 'bar', keys: 'Alt+ArrowRight',
+      doc: 'Opens the next thing beside the one that is open',
+      input: takes({ words: str({ description: 'Only names containing this text, ignoring case' }) }),
+      can: isOpen, does: along(1) },
     'lock.before': { touch: 'bar', keys: 'Alt+ArrowLeft', doc: 'Opens the thing before the one that is open', can: isOpen, does: along(-1) },
     'lock.gesture': { touch: 'view', doc: 'A zoom gesture so far, for the lock to judge: its whole factor, and whether it has ended', input: takes({ factor: num({ exclusiveMinimum: 0, maximum: 1e6 }), ended: bool, edge: bool }, ['factor']), can: ready,
       does(c, a) {

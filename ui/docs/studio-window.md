@@ -17,7 +17,7 @@ Table: The bar, from left to right
 | Control | Function |
 | --- | --- |
 | The button at the left | Shows and hides [the browser](#the-browser). B does the same. |
-| The name of the song | Opens the menu of the song: [open, keep, rename, export](files.md), and **Chords**, **Perform** and **Video**. |
+| The name of the song | Opens the menu of the song: [open, keep, rename, export](files.md), and **Chords** and **Video**. |
 | **Back to start** | Puts the play line at the first bar. Return does the same. |
 | **Stop**, **Play** | Stop and start the song. Space does both. |
 | **Record** | Records on the track whose dot is lit. R does the same. |
@@ -96,7 +96,7 @@ Table: The rooms
 | --- | --- | --- |
 | **Finish the mix** | [The loudness and tone](reference.md) of the finished song. | |
 | **Model a recording** | [An instrument](model-recording.md) made from a recording of single notes. | **Model a recording**, among **All settings** in the **Devices** tab |
-| **Remix**, **Decks** | [Playing live](live.md), with one song or two. | **Remix** and **Decks** in **Perform** |
+| **Remix**, **Decks** | [Playing live](live.md), with one song or two. | [Remix](#room:remix/in) and [Decks](#room:decks/in) in **Studios** |
 | **Video** | [Cutting the video](video.md). | **Edit** in **Video** |
 | **Export** | [Sound, notes and video](exporting.md) as files. | **Export…** in the menu of the song |
 | **Score** | [The notes on staves](score.md). | **More**, then **Score**, in the **Clip** tab |

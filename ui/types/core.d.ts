@@ -97,7 +97,6 @@ interface S88DefsApi {
   filterCurve(type: number, cut?: number, res?: number, shape?: number): (x: number) => number; filterArt(type: number, cut?: number, res?: number, shape?: number): (p: number) => number;
   envFn(e: { a?: number, d?: number, s?: number, r?: number }): (p: number) => number; soundArt(patch: any, cycles?: number): (p: number) => number; lfoArt(shape: number, L?: Partial<Lfo> | null): (p: number) => number; lfoPoints(L: Partial<Lfo>): number[][] | null; eqArt(e: any): (p: number) => number; settingArt(key: string, v: number): ((p: number, t: number) => number) | null;
   LFO_DIVS: string[]; SYNCS: string[];
-  SMOOTH: string[]; SMOOTH_SHORT: string[]; SMOOTH_TIP: string[];
   TRACK_PARAMS: string[];
   /** a track's host parameter's number */
   param(t: number, k: string): number;
@@ -247,10 +246,8 @@ declare var S88L: S88LibApi;
 
 /** a rectangle dragged out: x0, y0, x1, y1 */
 type DragBox = [number, number, number, number];
-/** the PERFORM page's REMIX */
+/** transition settings */
 interface RemixUi { mode: string | null; len: number; hold: number; target: number; mix: number; seed: number; t0: number; seen?: number; bars: number; slice: number; amount: number; edit: number }
-/** a gesture being recorded on PERFORM */
-interface MotionUi { param: string; t0: number; pts: unknown[]; from: number; step0: number }
 /** the screen's state (S88State.U): what shows and where, the selection, the tools */
 interface UiState {
   /** the notes chosen in a recording (ui/os/app/sung.js): of which clip, and their numbers */
@@ -276,7 +273,7 @@ interface UiState {
   /** a control surface: what it has, where it is, what the hands hold (ui/os/core/control-surface.js) */
   controls: { knobs: number; pads: number; steps: number; path: string; page: number; shows: string; row: number; bar: number; mode: string;
     held: number[]; down: { k: number; n: number }[]; grip: number; said: string; spoke: number };
-  arrange: { at: number; view: number; stopBar?: number | null };
+  arrange: { at: number; stopBar?: number | null };
   table: {
     set: number; frame: number; tool: number; harm: number[]; view: number; aim: boolean;
     page: number; fresh: boolean; layer: number; zNow: number;
@@ -293,10 +290,7 @@ interface UiState {
     /** the desk's (desk.js): the strip selected, A/B's two mixes */
     sel: { t?: number; pad?: number; g?: number } | null; ab: { cur: number; other: DeskMix } | null;
   };
-  perform: {
-    held: Record<string, number>; targets: Record<string, number>; remix: RemixUi;
-    motion: MotionUi | null; set: number; slide: number; open: number;
-  };
+  remix: RemixUi;
   band: {
     genre: string | null; seed: number; amount: number; sort: string; desc: number; q: string;
     members: number[]; length: string; lyric: string; dice?: boolean; hold?: BandScoreHold;

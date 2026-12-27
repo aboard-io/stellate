@@ -1469,7 +1469,7 @@ const topics = [
   ['Voice','pVoice','voice words'],
   ['Sample','pSample','sample zone tape audio'],
   ['Mix','pMix','mix fx insert mod lfo lane morph'],
-  ['Perform','pPerform','perform transport band aud midi'],
+  ['Playing','pPerform','transport band aud midi'],
   ['Video','pVid','vid'],
   ['Motion','cube16','motion solid'],
   ['Paint','pencil','paint'],

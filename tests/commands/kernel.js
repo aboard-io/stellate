@@ -6,7 +6,6 @@
 const fs = require('fs'), path = require('path');
 module.exports = (H, assert) => {
   const { M, K, V, U, D, L, P, G } = H;
-  const VIEWS = () => V.pages.concat([{ key: 'perform' }]); // every page, and ARRANGE's PERFORM view
   const O = window.S88Ops, S = window.S88Schema, E = window.S88Edits, Doc = window.S88Doc, C = window.S88C, X = window.S88Transport, St = window.S88State;
   const T = {};
   const R = path.join(__dirname, '../../ui/');
@@ -198,7 +197,7 @@ module.exports = (H, assert) => {
   T['registry: every clickable thing on every page is a command (the hit-region layer is instrumented)'] = async () => {
     K.cmdless.clear();
     const states = [() => V.selectTrack(M.song.tracks.findIndex(t => t.mode === 3)), () => V.selectTrack(M.song.tracks.findIndex(t => t.mode === 0)), () => { V.selectTrack(M.song.tracks.findIndex(t => t.mode === 1)); U.roll.view = 1; }];
-    for (const st of states) for (const p of VIEWS()) { st(); H.page(p.key); C.exec('sel.all'); H.frames(1); U.roll.sel = []; }
+    for (const st of states) for (const p of V.pages) { st(); H.page(p.key); C.exec('sel.all'); H.frames(1); U.roll.sel = []; }
     U.roll.view = 0;
     assert.deepStrictEqual([...K.cmdless], [], 'regions that name no command');
   };

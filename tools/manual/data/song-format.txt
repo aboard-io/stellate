@@ -93,7 +93,7 @@ fx = The send effects, A to H, three in a new song: see [Send effect](#send-effe
 fxOrder = The order in which the send effects run
 fxPin = Keeps the order of the send effects as set by hand
 progs = The chord sequences: see [Chord sequence](#chord-sequence)
-perform = The settings of live playing: see [Perform](#perform)
+perform = See [Ramps and stutter](#ramps-and-stutter)
 seed = The number that chance draws from. The same seed gives the same result
 tables = Wavetables drawn in the song: see [Wavetable](#wavetable)
 band = What the composer made the song from
@@ -140,7 +140,7 @@ bpm = The tempo at the point
 to = How the tempo goes to the next point. HOLD stays and then jumps, LINE goes straight there, LATE moves most at the end, EARLY moves most at the start
 @@end
 
-### Perform
+### Ramps and stutter
 
 @@ perform
 smooth = How a control moves to a new value. JUMP moves at once, STEP moves on the next sixteenth, and the others take that length

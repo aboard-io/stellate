@@ -385,7 +385,11 @@ function work(tab, box, only = '') {
   const color1 = color(U.t), body = h('div', { class: 'body' + (tab === 'notes' ? ' stack' : ''), 'data-scroll': tab, style: { '--c': color1, '--tint': tint(color1) } });
   box.replaceChildren(body);
   if (tab === 'notes') N.notes(body);
-  else D.lay(body, withPlugs(({ sound, effects, mix, moves, video: X.videoMods })[tab](), tab).filter(q => !only || q.id === only), { wraps: tab === 'moves' || tab === 'video' || body.clientHeight >= 480 });
+  else {
+    const list = withPlugs(({ sound, effects, mix, video: X.videoMods })[tab](), tab);
+    if (tab === 'sound') list.push(...window.S88DawRecord.cards(LENT));
+    D.lay(body, list.filter(q => !only || q.id === only), { wraps: tab === 'video' || body.clientHeight >= 480 });
+  }
 }
 /** modules another file adds to a tab (ui/daw-mixing.js and its like): plug('mix', (g) => [modules]). They come after the tab's own, in the order they are plugged */
 const PLUGS = {}, plug = (tab, fn) => { (PLUGS[tab] = PLUGS[tab] || []).push(fn); }, plugged = tab => (PLUGS[tab] || []).flatMap(f => f(LENT) || []).filter(Boolean); let LENT = null;
@@ -631,30 +635,6 @@ function mix(strips = true, shared = strips) {
 }
 const balance = async () => { const was = S(); say(msg('daw-listening')); await C.exec('mix.smart'); if (S() === was) return say(msg('daw-it-s-already-balanced')); say(msg('daw-balanced-undo-brings-your-levels-back')); };
 
-// ======================================================================= Perform: moves held while the song plays
-const MOVES = window.S88L10n.table(() => [
-  ['STUTTER', msg('daw-perform-stutter'), msg('daw-perform-stutter-about')],
-  ['CHOPPER', msg('daw-perform-chopper'), msg('daw-perform-chopper-about')],
-  ['REVERSE', msg('daw-perform-reverse'), msg('daw-perform-reverse-about')],
-  ['SHUFFLE', msg('daw-perform-shuffle'), msg('daw-perform-shuffle-about')],
-  ['HALF TIME', msg('daw-perform-half-time'), msg('daw-perform-half-time-about')],
-  ['SCRATCH', msg('daw-perform-scratch'), msg('daw-perform-scratch-about')],
-  ['FILTER DROP', msg('daw-perform-filter-drop'), msg('daw-perform-filter-drop-about')],
-  ['BUILD', msg('daw-perform-build'), msg('daw-perform-build-about')],
-  ['ECHO OUT', msg('daw-perform-echo-out'), msg('daw-perform-echo-out-about')],
-  ['BRAKE', msg('daw-perform-brake'), msg('daw-perform-brake-about')],
-  ['BACKSPIN', msg('daw-perform-backspin'), msg('daw-perform-backspin-about')],
-  ['BREATH', msg('daw-perform-breath'), msg('daw-perform-breath-about')]
-]);
-/** moves held while the song plays */
-function moves() {
-  return [{ w: [6, 8, 99], tall: true, whole: true, el: h('div', { class: 'moves' }, MOVES.map(([m, n, about], i) => { let on = false; const b = h('button', { type: 'button', class: 'move', 'data-held': '', 'data-k': 'mv' + i, 'aria-label': msg('daw-hold-it-while-the-song-plays', { value: n, about }) }, n, h('small', null, about));
-    const go = () => { if (on) return; if (!playing()) { say(msg('daw-play-the-song-then-hold-a')); return; } on = true; b.classList.add('on'); if (M.flush) M.flush(); M.remix(m, { hold: 1, target: U.only ? U.t : -1 }); }, end = () => { if (!on) return; on = false; b.classList.remove('on'); M.remixStop(); };
-    b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); go(); }); b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } }); b.addEventListener('keyup', end); b.addEventListener('blur', end); return b; })) },
-    { id: 'moveson', name: msg('daw-what-they-move'), sections: [{ w: [3, 3, 3], body: h('div', { class: 'g-list words' }, choice(msg('daw-moves-on'), [[false, msg('daw-everything')], [true, nice(cur().name)]], !!U.only, v => { U.only = v; paint(); }), h('p', null, msg('daw-hold-a-move-while-the-song'))) }] }];
-}
-
-
 // ======================================================================= painting: the page made again from the song, the place in it kept
 function keep(f) {
   // (the drawer lies under an open room, and can hold a thing of the same name: each is found again where it was)
@@ -818,7 +798,7 @@ const scriptStop = at => {
   menu(at, [{ label: msg('macro-stop'), go: () => ask(at, msg('script-name'), '', keep) },
     { label: msg('macro-cancel'), go: () => { C.exec('macro.cancel'); paint(); } }], { label: msg('macro-stop') });
 };
-const helpers = () => ({ get TR() { return TR; }, scriptStop, balance, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, tempoNumber, tempoText, tempoNow, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : stopped(), seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, putEffect, effectMenu, sharedMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffects, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
+const helpers = () => ({ get TR() { return TR; }, scriptStop, balance, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, tempoNumber, tempoText, tempoNow, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : stopped(), seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, putEffect, effectMenu, sharedMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffects, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false, /** into a room, where the page has rooms */ enter: room => LENT && LENT.enter && LENT.enter(room) };
 })();

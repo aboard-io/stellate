@@ -204,7 +204,7 @@
   "kit/keybed.js",
   "daw-lyrics.js",
   "os/doc/limits.js",
-  "os/app/perform.js",
+  "os/app/remix.js",
   "os/core/filter-curves.js",
   "os/app/sound.js",
   "os/app/mix.js",

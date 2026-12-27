@@ -21,7 +21,7 @@ const views = new Map(); // the places that say where in them one is, by id: { r
 // ======================================================================= the places
 let shape = '', extra = null; // (extra: a studio, a lesson or a chapter that is open, and is not in the list of rooms)
 /** the rooms of the song in the order they are wanted in: to play it, to write it, its sounds, and to finish it; and a picture of each */
-const ROOM_ICONS = { moves: 'hand', remix: 'grid16', decks: 'clipSpin', compose: 'pencil', harmony: 'chord', score: 'mCOURSE', theory: 'vidGlobe', tuning: 'studioWest',
+const ROOM_ICONS = { remix: 'grid16', decks: 'clipSpin', compose: 'pencil', harmony: 'chord', score: 'mCOURSE', theory: 'vidGlobe', tuning: 'studioWest',
   recording: 'singer', model: 'studioCabinet', face: 'synth:OSC', neuron: 'cube16', reference: 'pMix', video: 'vidWaves', export: 'studioTape', io: 'mixRoute', script: 'studyCode' };
 const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
 /** all there is to go to. Studios, racks and lessons are there once the library is read, and chapters once the manual is */
@@ -96,7 +96,7 @@ addEventListener('wheel', e => { pointed = e.clientX; }, { capture: true, passiv
 addEventListener('touchmove', e => { if (e.touches.length === 2) pointed = (e.touches[0].clientX + e.touches[1].clientX) / 2; }, { capture: true, passive: true });
 
 /** the editors that lie over the song and the dock, and what the dock was at before */
-const ABOVE = ['moves', 'video'];
+const ABOVE = ['video'];
 let under = null;
 // ---- where the hand is: what the keys are for. Every one that listens to a key for the clips, the notes or an instrument asks here
 let hand = 'song';
@@ -622,7 +622,7 @@ function sideTurn(on) {
   if (finder.shut) finder.open(null); else app.run('place.open', { id: 'library' });
   if (over) app.run('place.open', { id: over });
 }
-/** the window that lies over the song: a room, a studio, or Perform or Video. What is put beside it gives the front back, so that
+/** the window that lies over the song: a room, a studio, or Video. What is put beside it gives the front back, so that
  *  Escape is still the window's */
 const windowed = () => covered() || (ABOVE.includes(editing()) ? editing() : '');
 /** the browser as it was left, or, in a wide window that has not had it yet, open */
@@ -817,7 +817,10 @@ async function later(hash, go) {
   address();
   return there;
 }
+// Old bookmarks, including a card or a map view of the retired page.
+const destination = hash => /^(?:map\/)?(?:at\/|in\/)?(?:moves|perform)(?:\/in)?(?:@|&|$)/.test(hash) ? 'room:remix/in' : hash;
 function reach(hash) {
+  hash = destination(hash);
   sought = null;
   if (hash === 'map') return shell('map');
   if (/^map\//.test(hash)) return toWorld('#' + hash);
@@ -828,6 +831,7 @@ function reach(hash) {
   return seek(hash);
 }
 function visit(address) {
+  address = destination(address);
   const there = seek(address);
   return there !== false || whole ? there : later(address, () => seek(address));
 }
@@ -1221,9 +1225,6 @@ function newPlugin() {
   for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'group', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
     { draw: { glance: draw }, bare: true });
-  // (Perform is a page of the song's, and stands among the rooms)
-  Object.assign(editors.moves, { color: '#e9e2cb', sign: 'M5 20V5h14v15zM15 12v1' });
-  editors.moves.draw = { glance: pen => drawn.sign(pen, ROOM_ICONS.moves) };
   return {
     name: 'stellate/studio', version: '1.0.0', api: 1, about: 'The studio: the song, its editors, the rooms and the library',
     tokens: { color: drawn.colors() },
@@ -1268,7 +1269,7 @@ const finderPage = () => ({
   dirty() { bar(); address(); },
   /** the rooms that the song has, as the list of studios shows them */
   rooms() {
-    const all = [{ id: 'moves', name: msg('tabs-perform') }, ...roomList().map(r => r.id === 'room:video' ? { ...r, id: 'video' } : r)];
+    const all = roomList().map(r => r.id === 'room:video' ? { ...r, id: 'video' } : r);
     const order = Object.keys(ROOM_ICONS), key = r => r.id.replace('room:', ''), at = r => (order.indexOf(key(r)) + 1) || order.length + 1;
     return all.sort((a, b) => at(a) - at(b)).map(r => ({ ...r, icon: ROOM_ICONS[key(r)] || 'studioOsc', go: () => visit(r.id) }));
   },

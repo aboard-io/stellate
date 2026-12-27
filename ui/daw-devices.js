@@ -132,6 +132,7 @@ function drag(box, at) {
 
 function draw(box) {
   const c = U.bus ? INK : color(U.t), body = h('div', { class: 'body dv', 'data-scroll': 'dev' + (U.bus || U.t), style: { '--c': c, '--tint': g.tint(c) } }), list = cards();
+  if (!U.bus) list.push(...W.S88DawRecord.cards(g));
   box.replaceChildren(body);
   // (a control that is asked for: its card has all of its controls out)
   if (U.seek) for (const q of list.filter(Boolean)) if ((q.sections || []).some(s => (s.list || []).some(e => e?.dataset?.k === U.seek))) U.open.add(q.id);

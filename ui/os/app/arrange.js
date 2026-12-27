@@ -12,7 +12,7 @@ const X = window.S88Transport;
 const clamp = Host.clamp;
 const A = window.S88App;
 /** @type {[string, string, string][]} */
-const VIEWS = [['ARRANGE', 'pSong', 'The song: scenes, sections and the patterns each track plays'], ['PERFORM', 'pPerform', 'Play the song live: launch scenes, move each track\'s bars'],
+const VIEWS = [['ARRANGE', 'pSong', 'The song: scenes, sections and the patterns each track plays'],
   ['FORM', 'cube16', 'The song\'s form: each scene a place, the sections a path through them']];
 /** @param {number} k @param {number} t @param {number} [pattern] */
 function openNotes(k, t, pattern) {
@@ -222,7 +222,7 @@ const hasSec = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!
 const sceneName = (/** @type {Song} */ s, /** @type {number} */ k) => (E.sceneOf(s, k) || {}).name || '?';
 const soundName = (/** @type {Song} */ s, /** @type {number} */ t, /** @type {number} */ v) => { const tr = s.tracks[t] || {}; return v > 0 ? ((tr.sounds || [])[v - 1] || {}).name || 'SOUND ' + (v + 1) : (tr.patch && tr.patch.name) || tr.name || 'ITS OWN SOUND'; };
 C.need('arrange.section', hasSec, 'a section of the song (k)');
-// each TRANSITION mode's picture (PERFORM's pads draw the same)
+// each TRANSITION mode's picture (Remix pads draw the same)
 /** @type {Record<string, string>} */
 const TX_ICON = Object.fromEntries(M.TRANSITIONS.map(t => [t.name, t.icon]));
 TX_ICON.SPL = 'pencil';
@@ -384,7 +384,7 @@ C.defs('arrange', [
     run: (c, a) => { const sc = c.s.scenes[a.i]; U.arrange.at = a.k;
       if (a.add) { const like = c.s.sections.find(x => x.scene === sc.id); return E.addSection(c.s, a.k, sc.id, like ? like.bars : 4); }
       return c.s.sections[a.k].scene === sc.id ? [] : [O.set(['sections', a.k, 'scene'], sc.id)]; } },
-  // PERFORM's map (the FORM's scenes, fixed places): a tap on a scene goes there; with TAKE recording, the scenes gone to
+  // the scene map (the FORM's scenes, fixed places): a tap on a scene goes there; with TAKE recording, the scenes gone to
   // and the bars between are the take, and the take ends as the song's form (its sections), one undo step
   { id: 'form.go', args: { i: 'int' }, label: 'GO TO THE SCENE', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], tip: (c, a) => 'Go to ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + (TAKE.on ? ', the next place of the take' : ''),
     gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null,
@@ -403,7 +403,6 @@ C.defs('arrange', [
       U.arrange.at=a.k;
       if (!a.show) return;
       // The next frame clamps against the new song, even on the first visit.
-      U.arrange.view=0;
       Host.go('arrange');
     } },
   { id: 'section.add', args: { at: 'int?', bars: 'int?', blank: 'bool?', name: 'str?' }, label: 'ADD PART', short: 'ADD PART', icon: 'plus', tip: (c, a) => a.blank ? 'A new scene here where every track rests, on its neighbour\'s chords' : 'Capture the current patterns for four bars after this section. Muted tracks rest', when: c => E.sceneRoom(c.s) && c.s.sections.length < 512, whyNot: c => E.sceneRoom(c.s) ? '' : E.SCENES_FULL, gen: (c, r) => r() < 0.5 ? {} : { at: rnd(r, c.s.sections.length + 1), bars: 1 + rnd(r, 8), blank: r() < 0.5 },
@@ -582,7 +581,7 @@ A.formOf = s => {
     (/** @type {number} */ v) => !lit.length || v < 8 ? 'NONE' : M.noteName(Math.round(hi - lo < 1 ? lo : lo + (v - 16) / 111 * (hi - lo)))];
   return { at, places, barMs, fmt, parts: n };
 };
-// the take (PERFORM's map): the scenes gone to and the bar each began, while TAKE records
+// the take (the scene map): the scenes gone to and the bar each began, while TAKE records
 /** @type {{ on: boolean, list: { i: number, bar: number | null }[] }} */
 const TAKE = { on: false, list: [] };
 let formWanders = 0; // (form.wander with no seed: another walk each time)
