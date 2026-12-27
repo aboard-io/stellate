@@ -103,10 +103,10 @@ function part(text, s, bar, out) {
   line = line.replace(between, line.includes('|') ? ' ' : ' | ').replace(/\|+/g, ' | ').replace(/(^|\s)\((?=\S)/g, '$1 ( ').replace(/(\S)\)(?=\*\d|\s|$)/g, '$1 )');
   for (let n = 0; ; ++n) {
     const g = /(^|\s)\(\s([^()]*)\s\)(?:\*(\d+))?(?=\s|$)/.exec(line); if (!g) break;
-    const times = Math.max(1, Math.min(64, +(g[3] || 1))), and = lined ? ' | ' : ' '; if (n > 64 || line.length * times > 20000) return ['That repeats too many times.', g[2]];
+    const times = Math.max(1, Math.min(64, +(g[3] || 1))), and = lined ? ' | ' : ' '; if (n > 64 || line.length * times > 20000) return ['Too many repeats. Shorten the group or use fewer repeats.', g[2]];
     line = line.slice(0, g.index) + and + Array(times).fill(g[2]).join(and) + and + line.slice(g.index + g[0].length);
   }
-  const open = /(?:^|\s)([()])(?:\s|\*|$)/.exec(line); if (open) return ['A bracket has no other half. Write (C Am)*2.', open[1]];
+  const open = /(?:^|\s)([()])(?:\s|\*|$)/.exec(line); if (open) return ['A bracket is missing. To repeat chords, type (C Am)*2.', open[1]];
   /** a bar's words; shared: they lie in one bar @type {{ words: string[], shared: boolean }[]} */ const cells = [], words = (/** @type {string} */ x) => x.replace(/[\[\]]/g, ' ').trim().split(/\s+/).filter(Boolean);
   if (lined) for (const x of line.split('|')) cells.push({ words: words(x), shared: true });
   else for (const x of line.match(/\[[^\]]*\]|[^\s\[\]]+/g) || []) { const last = cells[cells.length - 1]; if (x === '/' && last) { last.words.push(x); last.shared = true; } else if (x === '\u0001' && last) last.words.push(x); else cells.push({ words: words(x), shared: x[0] === '[' }); }
@@ -114,23 +114,23 @@ function part(text, s, bar, out) {
     /** @type {{ c: Chord, w: number }[]} */ const l = [];
     for (const word of cell) {
       // (a stroke is one more beat of the chord before it)
-      if (word === '/') { if (!l.length) return ['/ is one more beat of the chord before it, and there is none yet.', word]; l[l.length - 1].w += 1; continue; }
+      if (word === '/') { if (!l.length) return ['There’s no chord to extend. Type a chord before / to hold it for another beat.', word]; l[l.length - 1].w += 1; continue; }
       if (word === '\u0001') { if (l.length) l[l.length - 1].w += 1; continue; }
       const [, name, share, times] = /^(.*?)(?:@(\d+(?:\.\d+)?))?(?:\*(\d+))?$/.exec(word) || [], w = share ? +share : 1, many = times ? +times : 1;
-      if (!(w > 0) || !(many > 0) || many > 64) return [`${word} has no length. Use @ or * with a number, for example Am@2 or Am*2.`, word];
+      if (!(w > 0) || !(many > 0) || many > 64) return [`${word} has an invalid length or repeat count. Type Am@2 for length or Am*2 for repeats.`, word];
       if (name === '%') {
-        if (!out.length) return ['% repeats the bar before, and there is none yet.', word];
-        if (shared && cell.length > 1) return ['% stands for a whole bar. Put it between bar lines.', word];
+        if (!out.length) return ['There’s no bar to repeat. Type a bar of chords before %.', word];
+        if (shared && cell.length > 1) return ['% repeats a whole bar. Type it on its own between bar lines.', word];
         for (let i = 0; i < many; ++i) out.push(out[out.length - 1].map(c => ({ ...c })));
         continue;
       }
       const c = one(name, s);
-      if (!c) return [`${name || word} is not a chord. Write C, Am, F#m7, Gsus4 or C/E, or a degree such as vi.`, word];
+      if (!c) return [`${name || word} is not a chord symbol I can read. Type C, Am, F#m7, Gsus4 or C/E, or use a scale degree like vi.`, word];
       for (let i = 0; i < many; ++i) l.push({ c: { ...c }, w });
     }
     if (!l.length) continue;
     const all = shared ? l.reduce((v, x) => v + x.w, 0) : 1, put = l.map(x => ({ ...x.c, beats: Math.round(x.w / all * bar * 4) / 4 }));
-    if (put.some(c => c.beats < 0.25)) return ['There are too many chords in one bar.', cell[0]];
+    if (put.some(c => c.beats < 0.25)) return ['A chord is too short to play. Use fewer chords in this bar or give it more time.', cell[0]];
     // (thirds of a bar do not come out in sixteenths: the last one takes what is left)
     if (shared) put[put.length - 1].beats += bar - put.reduce((v, c) => v + c.beats, 0);
     if (shared) out.push(put); else out.push(...put.map(c => [c]));
@@ -154,7 +154,7 @@ function read(text, s, { bar = 4 } = {}) {
     if (i % 2) { if (bits[i]) names.push({ name: bits[i], from: out.flat().length }); continue; }
     const wrong = part(bits[i], s, bar, out); if (wrong) return { chords: [], bars: 0, error: own(wrong[0]), word: own(wrong[1]), at: src.indexOf(own(wrong[1])) };
   }
-  const chords = out.flat(); if (chords.length > 512) return { chords: [], bars: 0, error: 'A progression can have up to 512 chords.', word: '', at: 0 };
+  const chords = out.flat(); if (chords.length > 512) return { chords: [], bars: 0, error: 'Too many chords. Shorten the progression to 512 chords or fewer.', word: '', at: 0 };
   return { chords, bars: chords.reduce((v, c) => v + (c.beats || 0), 0) / bar, ...(names.length && { parts: names.map((x, i) => ({ ...x, to: names[i + 1]?.from ?? chords.length })) }) };
 }
 
