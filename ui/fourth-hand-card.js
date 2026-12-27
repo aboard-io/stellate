@@ -81,7 +81,7 @@ root.S88FourthCard = (/** @type {any} */ g) => {
     let at = 0; const p = () => find(id), note = (/** @type {number} */ i) => p().notes.find((/** @type {any} */ n) => n.s === i) || null, set = (/** @type {number} */ i, /** @type {any} */ more) => g.act('step', { part: id, step: i, ...more });
     const done = (/** @type {any} */ f) => (/** @type {any[]} */ ...a) => { f(...a); g.settle(); };
     row = root.S88StepRow.make({
-      size: () => p().len, many: F.LONGEST, short: true, note, at: () => at, go: (/** @type {number} */ i) => { at = i; }, key: () => JSON.stringify([p().len, p().notes]),
+      size: () => p().len, many: F.LONGEST, short: true, scrolls: true, note, at: () => at, go: (/** @type {number} */ i) => { at = i; }, key: () => JSON.stringify([p().len, p().notes]),
       label: () => msg('fourth-steps-of', { part: nameOf(p()) }), says: (/** @type {number} */ i, /** @type {any} */ x) => msg('fourth-step-n', { n: i + 1 }) + ', ' + (x ? Math.round(x.v / 1.27) + '%' : msg('fourth-step-off')),
       now: () => g.stepOf(id), begin: () => g.done, press: done((/** @type {number} */ i) => set(i, { v: note(i) ? 0 : 95 })), put: done((/** @type {number} */ i, /** @type {boolean} */ on) => set(i, { v: on ? 95 : 0 })),
       level: done((/** @type {number} */ i, /** @type {number} */ v) => set(i, { v })), ...(p().kind === 'bellows' ? { long: done((/** @type {number} */ i, /** @type {number} */ l) => set(i, { l: Math.min(l, p().len - i) })) } : {}),
@@ -111,7 +111,7 @@ root.S88FourthCard = (/** @type {any} */ g) => {
   const part = (/** @type {any} */ p) => {
     row = null;
     return [h('div', { class: 'fh-head' }, h('div', null, h('h3', null, nameOf(p)), h('p', { class: 'fh-comes' }, g.comes(p))), fold(), shut()),
-      p.kind === 'hammer' && bodies(p), (p.kind === 'hammer' || p.kind === 'bellows') && stepRow(p.id),
+      (p.kind === 'hammer' || p.kind === 'bellows') && stepRow(p.id), p.kind === 'hammer' && bodies(p),
       p.kind === 'box' && !g.rack && up() && button(msg('fourth-edit-notes'), 'notes', notes, { k: 'notes', cls: 'fh-main' }),
       p.kind === 'box' && !g.rack && up() && g.track() == null && h('p', { class: 'fh-comes' }, msg('fourth-edit-notes-track')),
       F.writes(p) && plays(p), p.kind === 'rod' && joins(p), rows(ownKeys(p)),

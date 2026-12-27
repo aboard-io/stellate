@@ -134,6 +134,24 @@ A second reader's fourteen were looked at too. Six were mended above. Then:
 - The step row shows its lines, and a finger scrolls past it. The weight is taken anywhere on its brass. A second box is refused
   before it is carried. The rod's tab is there on every track that it can move.
 
+A third reading had ten more. Each is now a rule that holds for many machines made by dice, in `tests/fourth-hand-many.test.mjs`
+(`SEED=7` for others), and not only for the reader's example:
+
+- **Every step strikes once**, on 160 cams. One still in the air when the next step comes is struck there and then. A roll had given
+  42 blows for 32 steps, or none.
+- **Nothing is heard of a part that is gone**, on 72: taken out, set apart, or put in another's place. A bellows had sung for ever.
+- **A hammer strikes the pad it is given**, on kits of 4 to 16 pads.
+- **What is written as notes is what an instrument is told**, on 24, by sound: the engine says when each note is over, how loud it
+  is and which chord it stands in. Clutches, step wheels and oval gears count in how long it takes to come round. A key played again
+  comes up first, as in a pattern; it had sounded twice. A bellows whose wheel has stood for a beat is out of breath.
+- **A turn given whole is what is there after**: Clear, Put back, another machine. An edit still keeps what had no room.
+- **Use on ... puts in the machine that is open**, as it is. An empty track gets its tune; a track with a tune keeps its own, and
+  neither says Edited.
+- **The rod finds the effect it is on**, whatever places are empty before it. All of a track's effects are heard, not two.
+- **The sound and the song hold the same** in whatever order things load while others are changed.
+- On a phone the steps come first on the card, all in view, and the card takes half the screen, not two thirds. A finger scrolls over
+  them and writes nothing; held on a hit it sets how hard, and along the row it paints.
+
 ## What is not done
 
 - **The strummer and the marble** are left out. A strummer is a box whose notes are close together; a marble was dice with a
@@ -141,14 +159,15 @@ A second reader's fourteen were looked at too. Six were mended above. Then:
 - **The rod** moves the controls of its own track, and of tracks that have no machine of their own, only when the machine is a
   track's instrument. In a rack or in the lab it turns and moves nothing.
 - **Left of the second reader's:** a clutch takes hold at once, with no slip, and ways and adders rub nothing; no machine to start
-  from has a step wheel; a box put on a track with notes has that track's, and so shows its badge at once; the pitch lock is by
-  semitones; on a phone the hammer's card is long, and has to be scrolled.
+  from has a step wheel; the pitch lock is by semitones; below its steps the hammer's card has to be scrolled.
+- **A route reaches three places**, and the machine has the first: a rod or an LFO moves the track's first two effects.
+- **What is written is the first time round.** A step wheel that starts as it swings strikes a little less then than later.
 - **In a rack** a part cannot be given to a track, and the box's notes are changed by numbers in the plain view. On a phone the
   card may lie in a corner of the panel that is out of sight; the plain view has all of it.
 - **Edit notes** from the lab puts the machine on a track first, and what is changed there is that track's machine, not the
   lab's.
 - Seen in Chromium only, drawn by software: 17 to 22 ms a frame at 1440 by 720. Not measured on a phone, nor in another browser.
-- `tests/browser/pulse-phone.mjs` fails here, and did before this work.
+- `tests/browser/pulse-phone.mjs` and the command test `labs: what a hand does` fail here, and did before this work.
 - The plain view keeps a list of notes of its own, for those who cannot use the editor.
 - **Nobody has listened** since the drums were changed. Loudness, peaks and timing are measured. How it sounds is for an ear:
   `WAV=1 node tests/fourth-hand.test.mjs` writes each machine to `build/watch`, 18 s of each.

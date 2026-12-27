@@ -36,12 +36,12 @@ const chord = (/** @type {any} */ p, /** @type {number} */ step) => {
   for (let k = p.low; out.length < p.voices && k < 120; ++k) if (all.includes(M_(k))) out.push(k);
   return out;
 };
-/** what it does between two sixteenths of the song: [{ at, meant, how, part (its id), pin (its id there), lane, kind }], kind 2 a pluck, 3 a miss, 4 a blow, 5 its rattle, 6 the bellows up, 7 down
+/** what it does between two sixteenths of the song: [{ at, meant, how, part (its id), pin (its id there), lane, kind }], kind 2 a pluck, 3 a miss, 4 a blow, 5 its rattle, 6 the bellows up, 7 down, 8 a pluck's or a blow's note is over; 7 and 8 have the MEANT of what they end
  * @param {any} s @param {number} from @param {number} to */
 const happens = (s, from, to) => Promise.resolve(M.call('fourthHits', F.spec(s), from, to)).then((/** @type {any} */ l) => {
   const out = [], P = F.plate(s), list = (/** @type {string} */ kind) => P.order.filter((/** @type {any} */ v) => v.kind === kind), box = list('box'), hammers = list('hammer'), airs = list('bellows');
   for (let i = 0; i + 6 < (l?.length || 0); i += 7) {
-    const kind = l[i + 6], w = (kind > 5 ? airs : kind > 3 ? hammers : box)[l[i + 3]];
+    const kind = l[i + 6], w = (kind === 6 || kind === 7 ? airs : kind === 4 || kind === 5 || (kind === 8 && l[i + 5] === F.TONGUES) ? hammers : box)[l[i + 3]];
     if (kind >= 2 && w) out.push({ at: l[i], meant: l[i + 1], how: l[i + 2], part: w.id, pin: l[i + 4], lane: l[i + 5], kind });
   }
   return out;
@@ -82,17 +82,21 @@ A.labCommands('fourth', { track: true, what: msg('fourth-the') }, [
   { id: 'fourth.print', args: { t: 'int?' }, ...words('print'), icon: 'down', writes: ['tracks', 'scenes'], gen: () => null, when: (/** @type {any} */ c, /** @type {any} */ a) => !printNo(c, a), whyNot: printNo,
     run: (/** @type {any} */ _c, /** @type {any} */ a) => {
       const song = M.song, s = st(a.t), whole = F.bars(s), len = Math.min(LONGEST, Math.ceil(whole)) * 16, low = (F.boxOf(s) || { low: 48 }).low;
-      return happens(s, -0.5, len).then((/** @type {any[]} */ all) => {
+      const comb = s.comb;
+      return happens(s, -0.5, len + 64).then((/** @type {any[]} */ all) => {
         if (M.song !== song) throw new Error(msg('fourth-why-changed'));
         /** @type {any[][]} */ const lists = [[], [], []];
         const struck = [...new Set(s.parts.filter((/** @type {any} */ p) => p.kind === 'hammer').map((/** @type {any} */ p) => p.what))];
         for (const e of all) {
           const q = Math.floor(Math.max(0, e.at) + 0.5), k = e.kind === 2 ? 0 : e.kind === 4 ? 1 : e.kind === 6 ? 2 : -1, p = F.find(s, e.part);
           if (k < 0 || !p || e.meant < -1e-6 || q >= len) continue;
+          // (as an instrument that it plays is told of it, FourthHand.cpp posts(): as loud, as long, and of the chord where its pin stands)
+          const over = all.find((/** @type {any} */ x) => x.kind === (k === 2 ? 7 : 8) && x.part === e.part && x.pin === e.pin && x.meant === e.meant && x.at >= e.at);
+          const lasts = Math.max(0.01, Math.min(256, Math.round(((over ? over.at : len) - e.at) * 100) / 100)), stands = Math.max(0, e.at - e.meant > 0.25 ? e.at : e.meant) + 1e-6;
           const o = Math.max(-50, Math.min(50, Math.round((e.at - q) * 100))), put = (/** @type {number} */ key, /** @type {number} */ l, /** @type {number} */ v) => lists[k].push(M.note({ s: q, o, n: key, l, v: Math.round(Math.max(1, Math.min(127, v))) }));
-          if (k === 0) put(drawn(s, low + e.lane, q), 2, 20 + 360 * e.how);
-          else if (k === 1) put(struck.indexOf(p.what), 1, 18 + e.how / 4);
-          else for (const key of chord(p, q)) put(key, Math.max(1, Math.round((p.notes[e.pin] || { l: 4 }).l * W.S88FourthPlate.round(F.plate(s), F.plate(s).parts.get(p.id)) / p.len)), 40 + 80 * e.how);
+          if (k === 0) put(drawn(s, low + e.lane, stands), lasts, 127 * (e.how * (comb.held ? 1 : (1 + comb.stiff) / comb.stiff) + comb.gap) / 0.4);
+          else if (k === 1) put(struck.indexOf(p.what), 1, 127 * Math.sqrt(e.how / 640));
+          else for (const key of chord(p, stands)) put(key, lasts, 127 * (0.25 + 0.6 * e.how));
         }
         if (!lists.some(l => l.length)) throw new Error(msg('fourth-why-silent'));
         /** @type {any[]} */ let ops = []; const patterns = (/** @type {any[]} */ notes) => [{ ...E.newPattern('A', len), notes }];

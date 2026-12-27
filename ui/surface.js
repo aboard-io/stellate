@@ -586,6 +586,9 @@ function useRoom() {
   const kernel = w && ((w.S88LoopStudio || {}).kernel || (w.S88LessonRoom || {}).kernel);
   const made = kernel && structuredClone(kernel.S88.song);
   if (made) delete made.s85;
+  // (one whose state is the song's own says what it is set to)
+  const open = !made && e.host.open?.();
+  if (open) { B.use({ ...e, now: () => structuredClone(open) }, g.U.t); return; }
   B.use(made ? { ...e, now: () => ({ play: 0, song: made }) } : e, g.U.t);
 }
 /** the bar, the head of the dock and what a room has beside its name, as they are now */

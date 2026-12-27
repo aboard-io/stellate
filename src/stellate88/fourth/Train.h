@@ -214,8 +214,8 @@ public:
     // the pins and steps that come next, for where the wheels are. What a pin held it holds no more
     void find(const Works& w) {
         for (int q = 0; q < DISCS; ++q) { std::fill(on[q], on[q] + PINS, int8_t(-1)); findPins(w, q, false); }
-        for (int c = 0; c < CAMS; ++c) { thrown[c] = -1; findStep(w, c, w.cam[c].arbor >= 0 && w.rate[w.cam[c].arbor] == 0); }
-        for (int b = 0; b < BELLOWS; ++b) { full[b] = false; findLift(w, b, false); }
+        for (int c = 0; c < CAMS; ++c) { thrown[c] = -1; loose[c] = bounced[c] = false; findStep(w, c, w.cam[c].arbor >= 0 && w.rate[w.cam[c].arbor] == 0); }
+        for (int b = 0; b < BELLOWS; ++b) { full[b] = false; still[b] = 0; findLift(w, b, false); }
     }
 
     // The plate is another, WAS until now, and the train goes on. Whose arbor, hammer and bellows each is, it knows by their
@@ -429,9 +429,8 @@ public:
                 hammer[c] += hammerSpeed[c] * DT;
                 if (hammer[c] <= 0) {
                     const double f = std::clamp(was / std::max(1e-12, was - hammer[c]), 0., 1.), v = -hammerSpeed[c];
-                    if (v > 15 && thrown[c] >= 0) {
-                        const uint32_t key = bounced[c] ? 0 : owed(w, -1, when + f / STEPS + 1);
-                        say(when + f / STEPS, thrownAt[c], w, m.arbor, bounced[c] ? RATTLE : STRIKE, v, thrown[c], DRUM, c, key, float(lean(w, m.arbor, c + 0.25)));
+                    if (v > 15 && thrown[c] >= 0 && (loose[c] || bounced[c])) { // (one lifted a little and let down again was not thrown)
+                        blow(w, c, when + f / STEPS, v);
                     }
                     loose[c] = false;
                     hammer[c] = 0;
@@ -499,8 +498,12 @@ public:
             if (m.arbor < 0 || !m.falls) continue;
             const double is = (angle[m.arbor] + speed[m.arbor] * DT) / ROUND;
             for (int n = 0; n < m.falls && edge(w, c, turn[c], step_[c]) <= is; ++n) {
-                if (loose[c]) { if (++step_[c] == m.falls) { step_[c] = 0; ++turn[c]; } continue; } // (it is in the air yet: that step has nothing to let go)
-                loose[c] = hammer[c] > 0;
+                // (still in the air from the step before: that one is struck here, as hard as it would have been, and this one has it now)
+                const double g = down(w, c);
+                if (loose[c]) blow(w, c, when, std::sqrt(hammerSpeed[c] * hammerSpeed[c] + 2 * g * std::max(0., hammer[c])));
+                const double top = LEVER * m.fall[step_[c]].high * (1 + RUNOUT * lean(w, m.arbor, c)) - LEVER * HAMMER_GAP;
+                if (top > 0) { hammer[c] = top; hammerSpeed[c] = 0; bounced[c] = false; }
+                loose[c] = top > 0;
                 thrown[c] = m.fall[step_[c]].id;
                 thrownAt[c] = double(turn[c]) + m.fall[step_[c]].turn;
                 if (++step_[c] == m.falls) { step_[c] = 0; ++turn[c]; }
@@ -522,6 +525,9 @@ public:
                 full[b] = true;
                 if (++cam_[b] == m.falls) { cam_[b] = 0; ++puff[b]; }
             }
+            // (its wheel stands, behind a clutch or set apart: in a beat it is out of breath, for whoever holds the note)
+            still[b] = speed[m.arbor] * FIRST > 0.015 * PACE * std::fabs(w.rate[m.arbor]) && speed[m.arbor] > 1e-9 ? 0 : std::min(still[b] + 1, 4 * STEPS);
+            if (full[b] && still[b] == 4 * STEPS) { full[b] = false; say(when, when, w, 0, SHUT, 0, 0, 0, b, breath[b]); }
             if (full[b] && ends[b] <= is) { full[b] = false; say(when + (is > was ? std::clamp((ends[b] - was) / (is - was), 0., 1.) : 1) / STEPS, ends[b], w, m.arbor, SHUT, 0, 0, 0, b, breath[b]); }
         }
         // the notes that have lasted as long as they are written, by the wheel that has them
@@ -570,6 +576,12 @@ private:
         v = speed[l.a] * l.ra - speed[l.to] * l.rb;
         if (l.kind == TEETH && d < 0) d = d < -PLAY ? d + PLAY : 0;
         return 0;
+    }
+    // a hammer lands
+    void blow(const Works& w, int c, double at, double v) {
+        const int a = w.cam[c].arbor;
+        const uint32_t key = bounced[c] ? 0 : owed(w, -1, at + 1);
+        say(at, thrownAt[c], w, a, bounced[c] ? RATTLE : STRIKE, v, thrown[c], DRUM, c, key, float(lean(w, a, c + 0.25)));
     }
     // where a step of a cam lets go, in its arbor's turns: before its moment by as long as the hammer falls
     static double edge(const Works& w, int c, long t, int i) {
@@ -681,6 +693,7 @@ private:
     long pass[DISCS] = {}, turn[CAMS] = {}, puff[BELLOWS] = {};
     int cam_[BELLOWS] = {};              // the bellows' next step
     double ends[BELLOWS] = {};
+    int still[BELLOWS] = {};             // how long its wheel has stood
     bool full[BELLOWS] = {};             // it is up, and has yet to come down
     int next[DISCS] = {}, step_[CAMS] = {};
     int8_t on[DISCS][PINS] = {};         // the tongue a pin has, or -1

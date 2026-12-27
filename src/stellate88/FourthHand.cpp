@@ -1,6 +1,7 @@
 // THE FOURTH HAND (docs/FOURTH-HAND.md): the machine in an insert. The movement goes a step at a time just ahead of the sound,
 // and each thing that happens is heard on its own sample.
 #include "FourthHand.h"
+#include <map>
 #include "FxPack.h"
 #include "Insert.h"
 #include "Json.h"
@@ -391,14 +392,14 @@ struct Unit::State {
         int kept = 0;
         for (int k = 0; k < keyed; ++k) {
             Key q = keys[k];
-            bool goes = begun && (q.src != 0 || s.to == q.to);
+            bool goes = begun && (q.src != 0 || (s.to == q.to && s.works.disc[0].arbor >= 0 && s.works.disc[0].pins));
             if (q.src > 0) { int to = -1; for (int c = 0; c < CAMS; ++c) if (begun && from.cam[c] == q.src - 1) to = c; goes = to >= 0 && s.anvil[to].to == q.to; q.src = to + 1; }
             if (q.src < 0) { int to = -1; for (int b = 0; b < BELLOWS; ++b) if (begun && from.bellow[b] == -1 - q.src) to = b; goes = to >= 0 && same(s, to); q.src = -1 - to; }
             if (goes) keys[kept++] = q; else if (gone < KEYS) left[gone++] = q;
         }
         keyed = kept;
-        for (int b = 0; b < BELLOWS; ++b) if (!same(s, b) || works.bellow[b].arbor < 0) {
-            for (Reed& o : reed[b]) o.goal = 0;
+        for (int b = 0; b < BELLOWS; ++b) if (!begun || from.bellow[b] < 0 || !same(s, b) || s.works.bellow[b].arbor < 0 || !s.works.bellow[b].falls) {
+            for (Reed& o : reed[b]) o.goal = 0; // (whoever breathed here is gone, though the next has the same keys)
             airs[b] = { s.bellow[b].to, s.bellow[b].low, s.bellow[b].voices };
         }
         if (s.to >= 0) for (Tongue& t : steel) t.held = false;
@@ -741,7 +742,10 @@ struct Unit::State {
             Unit::Note some[REEDS];
             const int most = posts(s, c, drawn(s, c, e), at, some);
             for (int q = 0; q < most; ++q) {
-                if (out + KEYS >= Unit::NOTES || keyed == KEYS) break; // (room is kept to let all of them go)
+                if (out + KEYS + 1 >= Unit::NOTES) break; // (room is kept to let all of them go)
+                // (a key that is down is pressed again: it comes up first, and is held for as long as the new note says, as in a pattern)
+                for (int d = 0; d < keyed; ++d) if (keys[d].to == some[q].to && keys[d].note == some[q].note) { off(keys[d], at); keys[d] = keys[--keyed]; break; }
+                if (keyed == KEYS) break;
                 notes[out++] = some[q];
                 keys[keyed++] = { e.key, some[q].to, some[q].note, e.kind == PLUCK ? 0 : e.kind == STRIKE ? e.wheel + 1 : -1 - e.wheel };
             }
@@ -885,6 +889,7 @@ void Unit::report(Report& r) const {
 std::vector<Event> happens(const Spec& s, double from16, double to16) {
     std::vector<Event> out;
     const auto t = std::make_unique<Train>();
+    std::map<uint32_t, Event> open; // (what is over says whose it was)
     const Hand none;
     t->begin(s.works, long(std::floor(from16 * STEPS)) - Train::warm(s.works) * STEPS);
     while (double(t->at) / STEPS < to16 + 0.5 && out.size() < 40000) {
@@ -892,7 +897,17 @@ std::vector<Event> happens(const Spec& s, double from16, double to16) {
         if (t->events < Train::QUEUE / 2 && t->at % STEPS) continue;
         // (one that falls between two steps may yet be told: the last few wait)
         int n = 0;
-        for (; n < t->events && t->event[n].at < double(t->at - 1) / STEPS; ++n) if (t->event[n].kind != OVER && t->event[n].at >= from16 && t->event[n].at < to16) out.push_back(t->event[n]);
+        for (; n < t->events && t->event[n].at < double(t->at - 1) / STEPS; ++n) {
+            Event e = t->event[n];
+            if (e.kind == PLUCK || e.kind == STRIKE || e.kind == BREATH) open[e.key] = e;
+            else if (e.kind == OVER || e.kind == SHUT) {
+                const auto o = open.find(e.key);
+                if (o == open.end()) continue;
+                e.pin = o->second.pin; e.lane = o->second.lane; e.wheel = o->second.wheel; e.meant = o->second.meant;
+                open.erase(o);
+            }
+            if (e.at >= from16 && e.at < to16) out.push_back(e);
+        }
         t->heard(n);
     }
     return out;

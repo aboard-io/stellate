@@ -153,23 +153,37 @@ const plates = new WeakMap(), plate = (/** @type {any} */ s) => { if (!plates.ha
 // ---------------------------------------------------------------- on a track, the box's notes are the track's first pattern
 const sheet = (/** @type {any} */ tr) => tr && tr.patterns && tr.patterns[0] || null;
 /** the state of a track's machine, with its box as the pattern has it @param {any} s @param {any} tr */
-const from = (s, tr, song = M().song) => {
-  // (put on the very track that a part played, that part has its own sound again: a machine cannot play itself)
-  for (const q of s.parts) if (q.voice != null && song && song.tracks[q.voice] === tr) delete q.voice;
+const from = (s, tr) => {
   const p = sheet(tr), box = p && boxOf(s);
   if (box) { box.len = whole(p.len, 1, SHEET, 16); box.notes = turnOf(p.notes, box.len, 'box'); }
   return s;
 };
+/** put on a track: { state, ops }, the state as it is there. A part that played this very track has its own sound again, since a machine
+ * cannot play itself. The box has the tune that the track has, as if it had come with it; a track with none, or with what another
+ * Fourth Hand played, is given the box's @param {any} o @param {any} tr @param {number} t */
+const mounts = (o, tr, t) => {
+  const O = root.S88Ops, s = read(Store.clone(o)), p = sheet(tr), box = p && boxOf(s), ops = /** @type {any[]} */ ([]);
+  for (const q of s.parts) if (q.voice === t) delete q.voice;
+  if (!box) return { state: s, ops };
+  if (p.notes.length && (tr.host || {}).id !== ID) { from(s, tr); box.came = Store.clone(box.notes); box.cameLen = box.len; }
+  else ops.push(O.set(['tracks', t, 'patterns', 0, 'notes'], box.notes.map((/** @type {any} */ n) => M().note(n))), O.set(['tracks', t, 'patterns', 0, 'len'], box.len));
+  return { state: s, ops };
+};
+/** the acts that give a turn whole: what the box had no room for goes too, or it would come in where there is room again */
+const WHOLE = ['use', 'put', 'bare', 'back'];
 /** the ops that write its box in the pattern: only what is another than the box had there. A note that the box could not take, or
  * that stands past its turn's end, stays in the pattern; and one that has not changed keeps all that the editor gave it
- * @param {any} s @param {any} tr @param {number} t */
-const into = (s, tr, t) => {
+ * @param {any} s @param {any} tr @param {number} t @param {string} [act] what was done */
+const into = (s, tr, t, act = '') => {
   const O = root.S88Ops, p = sheet(tr), box = p && boxOf(s);
   if (!box) return [];
   const had = /** @type {[any, any][]} */ ([]), len = whole(p.len, 1, SHEET, 16), ops = [];
   const was = turnOf(p.notes, len, 'box', (x, n) => had.push([x, n]));
-  if (!Store.same(was, box.notes) && !Store.same(was.filter(n => n.s < box.len), box.notes)) {
-    const taken = new Set(had.map(([x]) => x)), rest = p.notes.filter((/** @type {any} */ x) => !taken.has(x) || x.s >= box.len);
+  // (a list of notes with none of those that were there is another turn; with some of them it is an edit)
+  const other = act === 'notes' && !box.notes.some((/** @type {any} */ n) => was.some(y => Store.same(y, n)));
+  const all = (other || WHOLE.includes(act)) && (!Store.same(was, box.notes) || len !== box.len);
+  if (all || (!Store.same(was, box.notes) && !Store.same(was.filter(n => n.s < box.len), box.notes))) {
+    const taken = new Set(had.map(([x]) => x)), rest = all ? [] : p.notes.filter((/** @type {any} */ x) => !taken.has(x) || x.s >= box.len);
     const notes = box.notes.map((/** @type {any} */ n) => {
       const k = had.findIndex(([, y]) => Store.same(y, n));
       return k < 0 ? M().note(n) : had.splice(k, 1)[0][0];
@@ -451,10 +465,12 @@ const keep = (s, g, O, E) => {
 const bars = (/** @type {any} */ s) => {
   const P = plate(s);
   let n = 16, d = 1; // (the least that is a whole number of each: of n/d and a/b it is lcm(n b, a d) / d b)
+  // (a clutch, a step wheel, oval gears: they come round with what drives them, a clutch in as many of its turns as it counts)
+  const ways = ['clutch', 'cross', 'oval'];
   for (const v of P.order) {
-    const r = P.arbors[v.out].rate;
-    if (!r || !(v.p.notes && v.p.notes.length)) continue;
-    const a = n * r.n, b = r.d * d, x = a / gcd(a, b) * b, y = d * r.n, g = gcd(x, y);
+    const way = ways.includes(v.kind), r = P.arbors[way ? v.arbor : v.out].rate, of = v.kind === 'clutch' ? v.p.of : 1;
+    if (!r || !(way || (v.p.notes && v.p.notes.length))) continue;
+    const a = n * r.n, b = r.d * d * of, x = a / gcd(a, b) * b, y = d * r.n, g = gcd(x, y);
     n = x / g; d = y / g;
     if (n / d > 1e6) return Infinity;
   }
@@ -462,7 +478,7 @@ const bars = (/** @type {any} */ s) => {
 };
 const gcd = (/** @type {number} */ a, /** @type {number} */ b) => { while (b) [a, b] = [b, a % b]; return a || 1; };
 root.S88Fourth = {
-  ID, TONGUES, PINS, STEPS, LONGEST, SHEET, TEETH, KINDS, SOUNDS, LOCKS, START, SET, OWN, crank: CRANK,
+  ID, TONGUES, PINS, STEPS, LONGEST, SHEET, TEETH, KINDS, SOUNDS, LOCKS, START, SET, OWN, crank: CRANK, mounts,
   start, read, find, part: fresh, plate, boxOf, changed, writes, own, settings, setting, lockName, noteName, swing, inWay, voices, seat, spec, track, song, told, keep, held, bars, from,
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Fourth;

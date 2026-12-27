@@ -15,7 +15,7 @@ P.start = async () => {
   /** @type {any} */ const job = {}; P.busy = job; P.say = ''; tell();
   /** @type {any} */ let engine = null;
   try {
-    /** @type {any} */ const run = { status: null, heard: 0, pending: 0, turn: 0, sent: new Set(), bpm: bpm(), at: F.seat(state()), song: shape() };
+    /** @type {any} */ const run = { status: null, heard: 0, pending: 0, turn: 0, waits: false, sent: new Set(), bpm: bpm(), at: F.seat(state()), song: shape() };
     engine = await root.S88Web.engine({ status: (/** @type {any} */ s) => { run.status = s; run.heard = performance.now(); }, failed: () => { if (P.run === run) { P.run = null; P.say = root.S88L10n.t('fourth-sound-stopped'); tell(); } } });
     if (P.busy !== job) { engine.dispose(); return false; } // (stopped while it loaded)
     const ac = engine.context, song = F.song(state()), gain = ac.createGain(); song.bpm = run.bpm;
@@ -62,13 +62,17 @@ function send() {
   r.pending = 0;
   const now = shape(), s = state();
   if (!same(now, r.song)) {
-    const g = F.song(s), mine = ++r.turn;
-    g.bpm = r.bpm = bpm(); r.song = now; r.at = F.seat(s);
-    // (what another sound is made of is there before the song that has it)
-    const go = () => { if (P.run === r && r.turn === mine) r.engine.call('setSong', JSON.stringify(g)); };
-    needs(r.engine, g, r.sent).then(go, e => { (root.S88Faults || console).error('a sound did not come', e); go(); });
+    const mine = ++r.turn; r.song = now; r.waits = true;
+    // (what another sound is made of is there before the song that has it. The song is made when it goes: what was changed as that loaded is in it)
+    const go = () => {
+      if (P.run !== r || r.turn !== mine) return;
+      const g = F.song(state()); g.bpm = r.bpm = bpm(); r.at = F.seat(state()); r.waits = false;
+      r.engine.call('setSong', JSON.stringify(g));
+    };
+    needs(r.engine, F.song(s), r.sent).then(go, e => { (root.S88Faults || console).error('a sound did not come', e); go(); });
     return;
   }
+  if (r.waits) return; // (its song is on the way, and has this in it)
   /** @type {any[]} */ const v = F.told(s, r.at);
   if (r.bpm !== bpm()) v.push([['bpm'], r.bpm = bpm()]);
   r.engine.call('setValues', v);

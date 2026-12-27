@@ -7,6 +7,16 @@ import { chromium } from './site.mjs';
 import { room } from './room.mjs';
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errors = [], DIR = process.env.SHOTS;
 
+/** the button of the room */
+async function used([width, height]) {
+  const phone = width === 390, p = await room(browser, 'lab:fourth-hand', { errors, viewport: { width, height }, hasTouch: phone, deviceScaleFactor: 1 }), page = p.page, rest = (ms = 400) => page.waitForTimeout(ms);
+  // ---- the room's own button: the machine that is open goes on the track in hand, as it is, with its tune, and it is not Edited
+  await p.evaluate(() => { S88C.exec('fourth.use', { value: 'beat' }); S88C.exec('fourth.set', { control: 'board', value: 17 }); }); await rest();
+  const v = await page.evaluate(() => { const t = S88.song.tracks.length; S88C.exec('track.add', { mode: 0 }); S88App.U.track = t; S88Surface.page.g.U.t = t; S88Surface.page.g.paint(); return t; }); await rest(600);
+  await page.getByRole('button', { name: /^Use on/ }).first().click(); await page.waitForFunction(t => S88.song.tracks[t].host, v, { timeout: 15000 }); await rest(900);
+  assert.deepEqual(await page.evaluate(t => { const s = S88LabStore.state('fourth', t), F = S88Fourth, b = F.boxOf(s), o = F.boxOf(F.start('beat')); return [s.board, s.parts.map(q => q.kind).join(), b.notes.length, F.changed(b), S88.song.tracks[t].patterns[0].notes.length] .concat([F.start('beat').parts.map(q => q.kind).join(), o.notes.length]); }, v).then(([board, kinds, n, edited, written, want, m]) => [board, kinds === want, n === m, edited, written === m]), [17, true, true, false, true]);
+  await page.close();
+}
 async function at([width, height]) {
   const phone = width === 390, p = await room(browser, 'lab:fourth-hand', { errors, viewport: { width, height }, hasTouch: phone, deviceScaleFactor: phone ? 2 : 1 }), page = p.page, rest = (ms = 400) => page.waitForTimeout(ms);
   const shot = name => DIR && page.screenshot({ path: join(DIR, `fourth-track-${name}-${width}.png`) });
@@ -34,6 +44,6 @@ async function at([width, height]) {
   assert.equal(await page.evaluate(t => S88.song.tracks[t].host.state.parts.find(q => q.kind === 'bellows').voice, t), t + 1, 'the part plays the new track'); await page.close();
 }
 try {
-  const done = await Promise.allSettled([[390, 844], [1440, 900]].filter(q => !process.env.ONLY || q[0] === +process.env.ONLY).map(at)); for (const q of done) if (q.status === 'rejected') console.error(q.reason);
+  const done = await Promise.allSettled([[390, 844], [1440, 900]].filter(q => !process.env.ONLY || q[0] === +process.env.ONLY).flatMap(q => [at(q), used(q)])); for (const q of done) if (q.status === 'rejected') console.error(q.reason);
   assert.deepEqual(errors, []); assert(done.every(q => q.status === 'fulfilled')); console.log('fourth hand on a track ok');
 } finally { await browser.close(); }

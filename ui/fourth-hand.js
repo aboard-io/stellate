@@ -448,7 +448,7 @@ function mount(el, host = {}) {
       root.S88App.fourthHappens(s, 0, n).then(l => {
         if (about !== key || !page || page.box !== box) return;
         missing = [l.filter(e => e.kind === 3).length, l.filter(e => e.kind < 4).length]; tally();
-      }).catch(() => {});
+      }).catch(() => { if (about === key) { about = ''; missing = null; tally(); } }); // (what was found of another plate is not said of this one)
     }, 260);
   };
   function tally() {

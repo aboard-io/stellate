@@ -57,6 +57,14 @@ async function at([width, height]) {
   assert(await part('zoom').isVisible(), 'the foot is not covered');
   if (phone) {
     const tall = async () => (await p.locator('.fh-card').boundingBox()).height, t0 = await tall();
+    // (a finger that scrolls over the steps changes none of them, from each of them, up or down; held on a hit it sets how hard; along the row it paints)
+    const cdp = await p.page.context().newCDPSession(p.page), steps = async () => JSON.stringify((await state()).parts.find(q => q.id === hammer).notes), cell = i => p.place(i => { const r = document.querySelectorAll('.fh .lp-step')[i].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, i);
+    const finger = async (from, by, wait = 0) => { const send = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await send('touchStart', ...from); await rest(wait); for (let k = 1; k <= 10; ++k) { await send('touchMove', from[0] + by[0] * k / 10, from[1] + by[1] * k / 10); await rest(16); } await send('touchEnd'); await rest(200); };
+    const before = await steps(), top = () => p.evaluate(() => document.querySelector('.fh-card').scrollTop); let most = 0;
+    for (let i = 0; i < 16; ++i) { await finger(await cell(i), [i % 3 - 1, i % 2 ? 60 : -60]); most = Math.max(most, await top()); assert.equal(await steps(), before, 'a scroll from step ' + (i + 1) + ' wrote something'); await p.evaluate(() => { document.querySelector('.fh-card').scrollTop = 0; }); await rest(60); }
+    assert(most > 20, 'and it scrolls: ' + most);
+    const hit = (await state()).parts.find(q => q.id === hammer).notes[0]; await finger(await cell(hit.s), [0, 40], 420); const soft = (await state()).parts.find(q => q.id === hammer).notes.find(n => n.s === hit.s); assert(soft && soft.v < hit.v, 'held and drawn down it is softer'); assert.equal(await top(), 0, 'and the card stood still');
+    const free = [1, 2, 3].filter(i => !JSON.parse(before).some(n => n.s === i))[0], painted = JSON.parse(await steps()).length; const c1 = await cell(free), c2 = await cell(free + 1); await finger(c1, [c2[0] - c1[0], 0]); assert(JSON.parse(await steps()).length > painted, 'along the row it paints');
     await part('fold').click(); await rest(); assert(await tall() < 90, 'folded'); await part('fold').click(); await rest(); assert(Math.abs(await tall() - t0) < 2, 'and open');
   }
   // ---- given an instrument made of samples, the lab by itself is heard with it

@@ -4,35 +4,11 @@
 //   node tests/fourth-hand.test.mjs          WAV=1 writes them to build/watch
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = f => join(root, 'ui', f), require = createRequire(import.meta.url);
-const ctx = vm.createContext({ console, setTimeout, clearTimeout, performance, S88L10n: require(ui('lib/l10n/index.js')) });
-ctx.window = ctx;
-for (const f of ['model.js', 'os/doc/ops.js', 'os/doc/names.js', 'os/music/automata.js', 'os/doc/sub-life.js', 'os/doc/sub-types.js', 'os/doc/schema.js', 'os/doc/edits.js',
-  'os/core/rack-tracks.js', 'os/core/hosts.js', 'os/core/lab-store.js', 'os/core/fourth-plate.js', 'os/core/lab-fourth.js', 'os/core/host-studios.js'])
-  vm.runInContext(readFileSync(ui(f), 'utf8'), ctx, { filename: f });
-const F = ctx.S88Fourth, H = ctx.S88Hosts, M = ctx.S88, O = ctx.S88Ops, E = ctx.S88Edits;
-const dir = process.env.S88_ENGINE_DIR ? resolve(root, process.env.S88_ENGINE_DIR) : ui(''), S88Engine = require(join(dir, 's88engine.js')), wasmBinary = readFileSync(join(dir, 's88engine.wasm')), SR = 48000, N = 128;
+import { ctx, root, F, H, M, O, E, SR, N, engine, level } from './fourth-kit.mjs';
 
-async function engine(song, rate = SR) {
-  const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
-  const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
-  m._s88_init(rate, N);
-  const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
-  const render = secs => {
-    const n = Math.ceil(secs * SR / N), L = new Float32Array(n * N), R = new Float32Array(n * N), at = f => (f() >> 2);
-    for (let k = 0; k < n; ++k) { m._s88_process(N); L.set(m.HEAPF32.subarray(at(m._s88_out_left), at(m._s88_out_left) + N), k * N); R.set(m.HEAPF32.subarray(at(m._s88_out_right), at(m._s88_out_right) + N), k * N); }
-    return { L, R };
-  };
-  assert.equal(call('setSong', JSON.stringify(song)), true); call('transport', { mode: 'PATTERN' });
-  return { call, render, status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))) };
-}
-const level = ({ L, R }) => { let s = 0; for (let i = 0; i < L.length; ++i) s += L[i] ** 2 + R[i] ** 2; return 10 * Math.log10(s / (2 * L.length) + 1e-12); };
 const peak = ({ L, R }) => [L, R].reduce((a, b) => b.reduce((x, y) => Math.max(x, Math.abs(y)), a), 0);
 const changed = (id, more) => { const s = JSON.parse(JSON.stringify(F.start(id))); for (const k in more) Object.assign(s[k], more[k]); return F.read(s); };
 const played = async (s, secs, bpm = 110) => { const g = F.song(s); g.bpm = bpm; const e = await engine(g); e.call('play'); return { ...e.render(secs), e }; };

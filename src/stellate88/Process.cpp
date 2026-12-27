@@ -1274,7 +1274,9 @@ void Engine::fourthAhead(const Due* due, int nd, int nFf, double p0, int n) {
         }
         Posted* free = nullptr;
         for (Posted& q : posted) if (q.whose == nullptr) { free = &q; break; }
-        if (free == nullptr || numLive + 2 > maxLive) continue;
+        if (free == nullptr || numLive + 3 > maxLive) continue;
+        // (one that another machine holds comes up too, and goes down again)
+        for (const Posted& q : posted) if (q.whose != nullptr && q.to == a.to && q.note == a.note) { pushLive(sampleClock + uint64_t(a.in), ev::OFF, a.to, a.note, 64, NOTE_POSTED); break; }
         *free = { a.whose, fourthRound, a.to, a.note };
         pushLive(sampleClock + uint64_t(a.in), ev::ON, a.to, a.note, a.vel, NOTE_POSTED);
     }

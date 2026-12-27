@@ -80,7 +80,7 @@
   .fh-lock { flex: 1 1 100%; order: 9; } .fh-lock > span { display: none; } .fh-lock .pl-seg { flex: 1; } .fh .fh-lock .pl-seg button { flex: 1; padding: 0 3px; }
   .fh-tray { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px; } .fh .fh-bit { padding: 3px 0; min-height: 60px; } .fh-bit canvas { width: 40px; height: 40px; }
   .fh-say { padding: 6px; gap: 6px; } .fh-line { font-size: 14px; line-height: 18px; }
-  .fh-card { position: static; width: 100%; max-height: 66%; border-radius: 12px 12px 0 0; }
+  .fh-card { position: static; width: 100%; max-height: 50%; border-radius: 12px 12px 0 0; }
   .fh .fh-fold { display: inline-flex; } .fh-card.folded > :not(.fh-head) { display: none; }
 }
 

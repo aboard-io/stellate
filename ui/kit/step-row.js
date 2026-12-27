@@ -9,13 +9,14 @@
 //   says(i, note)   a step's own words                 label()        the row's
 //   key()           what it is drawn by: another, and it is drawn again
 //   at(), go(i)     the step in hand; another one is   begin()        a hand changes several things: gives what ends that
+//   scrolls         it stands in what a finger scrolls: up and down goes to that. A hit held a moment is set up and down
 //   first(i), keys(e, i)   before a press; a key of its owner's: true, it was one
 (function (/** @type {any} */ root) {
 'use strict';
-const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), FAR = 8;
+const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), FAR = 8, HOLD = 280;
 function make(/** @type {any} */ o) {
   const doc = root.document, box = doc.createElement('div'), many = o.many || 16;
-  box.className = 'lp-steps is-drum'; box.setAttribute('role', 'group');
+  box.className = 'lp-steps is-drum' + (o.scrolls ? ' scrolls' : ''); box.setAttribute('role', 'group');
   /** @type {any} */ let hand = null; let drawn = '', lit = -2;
   const from = () => (o.from ? o.from() : 0), cols = () => (box.clientWidth > 560 ? 16 : 8);
   const cells = Array.from({ length: many }, (_, j) => {
@@ -35,18 +36,22 @@ function make(/** @type {any} */ o) {
     if (e.button || hand) return;
     e.preventDefault(); if (o.first) o.first();
     const i = under(e), x = o.note(i);
-    hand = { i, x: e.clientX, y: e.clientY, was: x && { ...x }, mode: '', last: i };
-    const over = () => { const h = hand; hand = null; if (h.drop) h.drop(); return h; };
-    if (!root.S88Hold.start(e, { move, cancel() { over(); paint(true); }, end() { const h = over(); if (!h.mode) o.press(h.i); paint(true); } })) hand = null;
+    hand = { i, x: e.clientX, y: e.clientY, was: x && { ...x }, mode: '', last: i, finger: !!o.scrolls && e.pointerType === 'touch' };
+    // (a finger on one that scrolls: only a hit that is held a moment is in the hand, and the page stands still for it)
+    const h0 = hand; if (h0.finger && x) h0.timer = setTimeout(() => { if (hand === h0 && !h0.mode) { h0.ready = true; cells[i - from()]?.classList.add('held-down'); } }, HOLD);
+    const over = () => { const h = hand; hand = null; clearTimeout(h.timer); for (const c of cells) c.classList.remove('held-down'); if (h.drop) h.drop(); return h; };
+    if (!root.S88Hold.start(e, { move, cancel() { over(); paint(true); }, end() { const h = over(); if (!h.mode && !h.ready) o.press(h.i); paint(true); } })) hand = null;
   });
   const move = (/** @type {PointerEvent} */ e) => {
     const g = hand; if (!g) return;
     const dx = e.clientX - g.x, dy = g.y - e.clientY;
     if (!g.mode) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < FAR) return;
+      if (g.finger && !g.ready && Math.abs(dy) >= Math.abs(dx)) { g.mode = 'scroll'; clearTimeout(g.timer); return; }
       g.mode = g.was && Math.abs(dy) > Math.abs(dx) ? 'level' : g.was && o.long ? 'long' : 'paint';
       g.drop = o.begin && o.begin(); o.go(g.i);
     }
+    if (g.mode === 'scroll') return;
     const i = under(e);
     if (g.mode === 'level') level(g.i, g.was.v + dy * 1.3);
     else if (g.mode === 'long') o.long(g.i, Math.max(1, i - g.i + 1));
@@ -57,6 +62,7 @@ function make(/** @type {any} */ o) {
     }
     paint(true);
   };
+  if (o.scrolls) box.addEventListener('touchmove', (/** @type {TouchEvent} */ e) => { if (hand && (hand.ready || (hand.mode && hand.mode !== 'scroll'))) e.preventDefault(); }, { passive: false });
   // (the keyboard, or a screen reader)
   box.addEventListener('click', (/** @type {MouseEvent} */ e) => {
     const j = cells.indexOf(/** @type {any} */ (/** @type {Element} */ (e.target).closest('button')));
