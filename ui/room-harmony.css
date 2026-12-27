@@ -39,6 +39,7 @@
 .h-edge:hover::after, .h-edge:focus-visible::after { opacity: .9 }
 .pl .h-add { position: absolute; top: 0; height: 100%; width: 36px; min-width: 36px; padding: 0 !important; border-radius: 6px; display: grid; place-items: center; border: 1px dashed var(--pl-soft); color: var(--pl-soft); background: none }
 .h-past { position: absolute; top: 0; bottom: 0; pointer-events: none; border-inline-start: 3px solid #b3260a; background: repeating-linear-gradient(135deg, #b3260a 0 3px, #fff 3px 6px) bottom / 100% 6px no-repeat }
+.r-harmony.low .h-past { background-size: 100% 3px }
 .h-slot.past:not(.on) .h-ch { opacity: .6 }
 .pl 
 /* the notes under the chords */
@@ -55,7 +56,7 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 
 
 /* the modules: a name and its tools on one line, and what is in it under that. One without room is folded to its name */
-.h-mods { display: flex; gap: 6px; min-width: 0 }
+.h-mods { display: flex; gap: 6px; min-width: 0 } .h-two { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px }
 .r-harmony .h-mod { flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; padding: 6px 12px 12px }
 .h-mod > header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 30px; min-width: 0 }
 .h-mod > header h3 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; outline: none }
@@ -64,12 +65,12 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 .pl .h-tools > .pl-q:not(.pl-tool) { min-height: 24px; padding: 0 6px !important; margin-inline-end: -6px; color: var(--hc) }
 .pl .h-tools .pl-seg { padding: 3px } .pl .h-tools .pl-seg button { min-height: 24px; padding: 0 12px; font-size: 14px }
 .h-in { flex: 1; min-height: 0; min-width: 0 }
-.h-in.h-side { overflow: auto hidden; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px } .h-in.h-side::-webkit-scrollbar { display: none }
+.h-in.h-side { scroll-snap-type: x proximity; scroll-padding-inline: 12px; overflow: auto hidden; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px } .h-in.h-side::-webkit-scrollbar { display: none }
 .h-in.beyond, .h-line.beyond { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent) }
 .h-in.beyond-l, .h-line.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px); mask-image: linear-gradient(90deg, transparent, #000 24px) }
 :is(.h-in, .h-line).beyond.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 36px), transparent) }
-.pl .h-spine { flex: none; width: calc(var(--mod) * 5); min-width: 0; min-height: 0; height: 100%; padding: 0 !important; border-radius: 6px; background: #fff; box-shadow: 0 1px 3px rgba(24, 30, 34, .16); font-size: 14px }
-.pl .h-spine:hover { background: #ebeeee } .h-spine > span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap }
+.pl .h-spine { flex: none; flex-direction: column; justify-content: center; gap: 6px; width: calc(var(--mod) * 5); min-width: 0; min-height: 0; height: 100%; padding: 0 !important; border-radius: 6px; background: #fff; box-shadow: 0 1px 3px rgba(24, 30, 34, .16); font-size: 14px }
+.pl .h-spine:hover { background: #ebeeee } .h-spine > span:first-child { color: var(--pl-soft) } .h-spine > span + span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap }
 .h-pile { grid-auto-columns: var(--six) } .r-harmony.phone .h-pile { grid-template-columns: minmax(0, 1fr) }
 .h-stack { display: flex; flex-direction: column; gap: 12px; height: 100% } .h-stack > .h-pile { flex: none }
 .pl .h-pile > label { box-shadow: inset 0 0 0 1px #d8dddd } .pl .h-who .h-pile > label { box-shadow: inset 0 0 0 1px #d8dddd, inset 3px 0 0 var(--c) }
@@ -79,7 +80,7 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 .pl .h-lows button { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 3px; min-width: 0; padding: 0; border-radius: 6px; background: #f4f6f6; box-shadow: inset 0 0 0 1px #d8dddd; line-height: var(--line) }
 .pl .h-lows button:hover { background: #e4e8e8 }
 .h-lows b { font-size: 14px; font-weight: 700 } .h-lows small { font-size: 12px; color: var(--pl-soft) }
-.pl .h-lows .best::after { content: ""; position: absolute; inset: auto 6px 3px; height: 3px; border-radius: 3px; background: #27855a }
+.pl .h-lows .best::after { content: ""; position: absolute; inset: 3px 3px auto auto; width: 6px; height: 6px; border-radius: 50%; background: #27855a }
 .pl .h-lows [aria-pressed=true], .pl .h-kinds .on, .pl .h-fit.on { background: var(--hc); color: #fff; box-shadow: none }
 .h-lows [aria-pressed=true] small, .h-fit.on small { color: #fff } .pl .h-lows [aria-pressed=true].best::after { background: #9fe3bd }
 .h-about { font-size: 14px; line-height: 18px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); align-self: start }
@@ -88,7 +89,7 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 
 /* its kind */
 .h-kinds { display: flex; gap: 12px; height: 100% }
-.h-kinds section { flex: none } .h-kinds h4 { font-size: 12px; font-weight: 600; color: var(--pl-soft); white-space: nowrap }
+.h-kinds section { flex: none; scroll-snap-align: start } .h-kinds h4 { font-size: 12px; font-weight: 600; color: var(--pl-soft); white-space: nowrap }
 .h-kinds section > div { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-auto-columns: max-content; gap: 3px }
 .pl .h-kinds .pl-b { min-height: 30px; min-width: 30px; padding: 0 6px !important; border-radius: 3px; font-size: 14px }
 .pl .h-kinds .pl-b:not(.on) { background: #f4f6f6; box-shadow: none } .pl .h-kinds .pl-b:not(.on):hover { background: #e4e8e8 }
@@ -103,12 +104,15 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 /* a chord that could follow: what it is, what it is for, and why */
 .h-cards { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); grid-auto-columns: minmax(192px, 1fr); gap: 6px; height: 100% }
 .r-harmony.phone .h-cards { grid-auto-flow: row; grid-template-columns: 1fr 1fr } .r-harmony.phone .h-what { display: block } .r-harmony.phone .h-what i { display: block }
-.h-card { position: relative; min-width: 0; border-radius: 6px; background: #f4f6f6; display: flex } .h-card:hover { background: #e9eded }
+.h-card { scroll-snap-align: start; position: relative; min-width: 0; border-radius: 6px; background: #f4f6f6; display: flex } .h-card:hover { background: #e9eded }
 .pl .h-take { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; padding: 6px 6px 6px 12px; border-radius: 6px; text-align: start; font-size: 14px; line-height: 18px; background: none; border-inline-start: 3px solid var(--c); overflow: hidden }
 .h-what { display: flex; align-items: baseline; gap: 6px; padding-inline-end: 30px; white-space: nowrap } .h-what b { font-size: 18px; line-height: 24px } .h-what i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--c); overflow: hidden; text-overflow: ellipsis }
 .h-take strong { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none }
+.h-take strong.two { white-space: normal }
 .h-rest { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; color: var(--pl-soft) }
 .pl .h-try { position: absolute; right: 3px; top: 3px }
+
+.h-why { max-width: 300px; padding: 0 12px 6px; font-size: 14px; line-height: 18px } .h-why p { margin: 0 0 6px } .h-why p:first-child { font-weight: 600 }
 
 /* the pictures */
 .h-over { position: relative } .h-names { position: relative; height: 24px } .h-names b { position: absolute; padding-inline-start: 3px; font-size: 12px; line-height: 18px; font-weight: 600; color: var(--pl-soft); white-space: nowrap } .h-names .on { color: var(--hc) }
@@ -144,6 +148,6 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
   .h-turns { width: 45px; margin-block: 0 } .h-turns.beside { width: 93px }
   .h-edge { width: 24px } .pl .h-add { width: 45px }
   .h-mod > header { height: var(--line) } .pl .h-tools .pl-seg { padding-block: 0 }
-  .pl .h-kinds .pl-b, .pl .h-tools .pl-seg button, .pl .h-tools > .pl-q:not(.pl-tool), .pl .h-any .pl-b, .h-any .pl-in, .pl .h-fit { min-height: var(--tap); min-width: var(--tap) }
+  .pl .h-bar > .pl-b, .pl .h-kinds .pl-b, .pl .h-tools .pl-seg button, .pl .h-tools > .pl-q:not(.pl-tool), .pl .h-any .pl-b, .h-any .pl-in, .pl .h-fit { min-height: var(--tap); min-width: var(--tap) }
   .h-what { padding-inline-end: 42px } .pl .h-try { right: 0; top: 0 } .pl .h-link { display: block; min-height: var(--tap) }
 }

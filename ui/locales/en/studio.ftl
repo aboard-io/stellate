@@ -1301,7 +1301,7 @@ harmony-beats = { $count ->
 harmony-best-is = Try { $chord }.
 harmony-borrowed-from = Borrowed from { $name }
 # What a press on a chord does.
-harmony-changes = Change { $chord }
+harmony-changes = Replace { $chord }
 harmony-chord-hands = Press to listen. Drag sideways to move or up and down to invert. Right-click for more.
 # One chord, on a tab.
 harmony-chord = Chord
@@ -1314,8 +1314,8 @@ harmony-circle-of-fifths = Circle of fifths
 harmony-different-chords-for = Different chords for { $part }
 # What a press on a chord does, in one word each.
 harmony-does-add = Add
-harmony-does-change = Change
-harmony-does-hear = Hear
+harmony-does-change = Replace
+harmony-does-hear = Preview
 harmony-does-hears-it = Only hear it
 harmony-edge = Drag to make it longer or shorter
 harmony-effect-away = Move on
@@ -1384,7 +1384,7 @@ harmony-family-stacked = Ninths up
 harmony-family-altered = Altered
 harmony-family-stacks = Fourths and fifths
 harmony-family-clusters = Clusters
-harmony-known-progressions = Known progressions
+harmony-known-progressions = Progressions
 harmony-lattice = Lattice
 harmony-lattice-of-fifths-and-thirds = Lattice of fifths and thirds
 harmony-leads-best = smoothest

@@ -28,6 +28,7 @@ for (const [w, h, touch] of [[1440, 900], [1280, 720], [1024, 768], [390, 844, t
       }
       return out; });
     assert.deepEqual(bad, [], at + what);
+    if (touch) assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.r-harmony :is(button, select, input)')].map(e => [e.dataset.k, e.getBoundingClientRect()]).filter(([, r]) => r.width && (r.width < 44 || r.height < 44)).map(([k, r]) => [k, r.width, r.height])), [], at + what + ': a finger can press each');
   };
   await whole('as it opens'); await reach('as it opens');
   if (dir) await page.screenshot({ path: `${dir}/chord-dock-${w}.png` });
@@ -47,6 +48,9 @@ for (const [w, h, touch] of [[1440, 900], [1280, 720], [1024, 768], [390, 844, t
   // added, from the ones that are offered; and one Undo takes it out
   await press(key('ch0')); if (await key('open-next').count()) await press(key('open-next'));
   await press(key('n0')); assert.equal((await chords()).length, 5, at + 'added'); await whole('five chords'); await undo(); await page.waitForTimeout(150); assert.equal(JSON.stringify(await chords()), first);
+  // all of the reason, where a finger rests or the right button is pressed, with what can be done with it
+  await key('n1').evaluate(e => e.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await page.locator('.pl-pop .h-why p').nth(1).waitFor(); if (dir) await page.screenshot({ path: `${dir}/chord-dock-${w}-why.png` });
+  await press(page.locator('.pl-pop button', { hasText: 'Replace' })); assert.equal((await chords()).length, 4, at + 'put in its place'); assert.notEqual(JSON.stringify(await chords()), first); await undo(); await page.waitForTimeout(150);
   // turned, by the sign on it and by its lowest note, and that is said on the chord
   await press(key('ch1')); await press(ed.locator('.h-turns button:not(:disabled)').first()); assert.ok((await chords())[1].inv > 0, at + 'turned'); assert.match(await ed.locator('.h-slot.on small').innerText(), /inversion/); await whole('a turned chord'); await undo(); await page.waitForTimeout(150);
   if (await key('open-chord').count()) await press(key('open-chord'));
