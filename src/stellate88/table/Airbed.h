@@ -6,8 +6,9 @@
 //               go sharp when they are blown hard and flat as the air goes, and under a third of a kilopascal they say nothing
 //
 // The chest is worked out in litres and kilopascals. Air over what just fills it stretches it: STRETCH litres to a
-// kilopascal. What goes out goes as the root of the pressure (Bernoulli). A suitcase on it is a mass on that spring: it sinks,
-// it bobs some three times a second, and while it sinks it holds the pressure up, as the weights on an organ's bellows do.
+// kilopascal. What goes out goes as the root of the pressure (Bernoulli). A suitcase on it is a body of the
+// engine's (Bodies.h) that the pressure pushes up at its four corners, each by how deep it lies: it sinks, it bobs some three times a second, it leans
+// where something lands on it, and while it sinks it holds the pressure up, as the weights on an organ's bellows do.
 #pragma once
 #include "World.h"
 #include "../Bore.h"
@@ -31,7 +32,8 @@ class Airbed : public Thing {
     struct Body {
         float air = 0;                      // litres over what just fills it
         float kpa = 0, was = 0;             // its pressure now, and a step ago
-        float sunk = 0, fall = 0;           // the suitcase: cm down, cm a second
+        float sunk = 0;                     // the suitcase: cm down in its middle
+        float up = 0, kg = 0; int calm = 0, fresh = 0;         // what pushed it up when it came to rest; what it weighs
         float bag = 0, foot = 0;            // litres in the regulator; the foot, 0 up, 1 down
         float slosh = 0, sloshV = 0;        // the air going to and fro in the tubes after a blow
         float taut = 0, wet = 0;            // as TAUT was a step ago; grams of water in the valves
@@ -149,7 +151,7 @@ public:
     }
 
     // ---- the five questions
-    void knocked(World&, float how) override { b.sloshV += 9 * how; if (b.sunk > 0) b.fall += 25 * how; }
+    void knocked(World& w, float how) override { b.sloshV += 9 * how; if (b.top[2] >= 0) w.bodies->push(b.top[2], { 0, 0, -25 * how * w.bodies->of(b.top[2]).grams }, w.bodies->of(b.top[2]).is.at); }
     void wetted(World&, float grams) override { b.wet = std::min(60.f, b.wet + std::max(0.f, grams)); }
     // out of the plug comes a jet: as fast as the pressure drives it at the hole, slower as it widens
     Vec blows(World& w, Vec p) const override {
@@ -164,8 +166,17 @@ public:
     }
     // what falls on it bounces as high as the bed is hard, rolls down to where the suitcase is, and may find the filling valve
     void builds(World& w) override {
-        for (int i = 0; i < 3; ++i) if (i < 2 || w.dial(D::LOAD) >= LIGHT) { b.top[i] = w.bodies->put(w, forms::airbed::LIST[i], lies(w, i), Held::LED); w.bodies->faces(b.top[i]); }
+        for (int i = 0; i < 2; ++i) { b.top[i] = w.bodies->put(w, forms::airbed::LIST[i], lies(w, i), Held::LED); w.bodies->faces(b.top[i]); }
+        if (w.dial(D::LOAD) >= LIGHT) packed(w);
         b.springy = -1;
+    }
+    void packed(World& w) { // the suitcase is put there, as deep as it lies by now
+        if ((b.top[2] = w.bodies->put(w, forms::airbed::LIST[2], lies(w, 2))) < 0) return;
+        b.fresh = 1; w.bodies->faces(b.top[2]); w.bodies->drags(b.top[2], 0, 0.1f); w.bodies->weighs(b.top[2], b.kg = 1000 * w.dial(D::LOAD));
+    }
+    bool met(World& w, const Strike& s) override { // (the floor, through the bed)
+        if (s.body == b.top[2] && s.slot < 0 && s.other < 0 && !s.rub && s.speed > 12) w.knock(std::min(0.5f, s.grams * s.speed * 1e-3f / 3000));
+        return false;
     }
     bool fills(const World& w, const Loose& q) const { // (the valve is open, and as wide as three fingers)
         const Vec p = w.me().local(q.at);
@@ -244,16 +255,34 @@ private:
 
     void suitcase(World& w, float dt) {
         const float kg = w.dial(D::LOAD);
-        if (kg < LIGHT) { b.sunk = std::max(0.f, b.sunk - 40 * dt); b.fall = 0; return; }
-        const float presses = pressure() * CASE * std::clamp(b.sunk / EDGE, 0.f, 1.f) * 1000;         // newtons
-        const float loss = 0.2f * std::sqrt(kg * CASE * CASE * 1e6f / STRETCH); // (a tenth of what would stop it bobbing)
-        b.fall += (981 - 100 * presses / kg - loss / kg * b.fall) * dt;
-        b.sunk = std::max(0.f, b.sunk + b.fall * dt);
-        if (b.sunk >= SINK) { // the floor, through the bed
-            if (b.fall > 12) w.knock(std::min(0.5f, kg * b.fall / 3000));
-            b.sunk = SINK;
-            b.fall = std::min(0.f, -0.15f * b.fall);
+        if (kg < LIGHT) { b.sunk = std::max(0.f, b.sunk - 40 * dt); return; }
+        const int n = b.top[2];
+        if (!w.bodies->there(n)) return;
+        const Moving& m = w.bodies->of(n);
+        const float c = s88m::cos(w.me().turn), t = s88m::sin(w.me().turn), most = pressure() * CASE * 0.25f * 1e8f;  // dyn, for a quarter of it
+        const float loss = 50 * std::sqrt(kg * CASE * CASE * 1e6f / STRETCH);                                          // (a tenth of what would stop it bobbing: dyn for a cm a second, a quarter of it)
+        const float secs = dt + (b.kg > 0 && b.fresh ? float(w.bodies->ahead(w)) : 0.f); b.fresh = 0; // (just put there, it has fallen for so long already)
+        const Vec home = w.me().place({ CASE_X + 1.6f, CASE_Y, 0 });
+        Vec push, about_; float up = 0, sunk = 0;
+        for (int i = 0; i < 4; ++i) {
+            const Vec corner { i & 1 ? 14.f : -14.f, i & 2 ? 15.f : -15.f, 0 }, arm = along(m.is.turn, corner), at = m.is.at + arm, v = m.v + cross(m.spin, arm);
+            const float deep = TOP - at.z; sunk += 0.25f * deep;
+            if (deep <= 0) continue;
+            const float hold = std::min(1.f, deep / EDGE);
+            // (the rubber holds it where it lies: it gives a little to a side, and swings back)
+            const Vec off = at - home - Vec { corner.x * c - corner.y * t, corner.x * t + corner.y * c, 0 };
+            const Vec f { (-60 * off.x - 4 * v.x) * hold * m.grams, (-60 * off.y - 4 * v.y) * hold * m.grams, std::max(0.f, most * hold - loss * hold * v.z) };
+            push = push + f; about_ = about_ + cross(arm, f); up += f.z;
         }
+        b.sunk = std::clamp(sunk, 0.f, SINK);
+        if (b.kg != 1000 * kg) { b.calm = 0; w.bodies->weighs(n, b.kg = 1000 * kg); }
+        // (at rest the engine puts it to sleep, and it costs nothing until the air or somebody moves it)
+        if (!m.awake) {
+            if (!b.calm) { b.calm = 1; b.up = up; }
+            if (std::fabs(up - b.up) < 0.001f * m.grams * 981) return;
+        }
+        b.calm = 0;
+        w.bodies->push(n, push * secs, m.is.at, about_ * secs);
     }
 
     // in, out by the plug, and put back
@@ -308,20 +337,20 @@ private:
 
     // ---- its top, as it lies by now: 0 and 1 the panels from its ends down to the suitcase, 2 the suitcase
     Pose lies(const World& w, int i) const {
-        const float high = TOP - low(), sag = std::min(b.sunk, high - 1);
+        const float high = TOP - low(), sag = std::clamp(b.sunk - low(), 0.f, high - 1);
         const Turn way = about({ 0, 0, 1 }, w.me().turn);
-        if (i == 2) return { w.me().place({ -7.4f, CASE_Y, high - sag }), way };
+        if (i == 2) return { w.me().place({ CASE_X + 1.6f, CASE_Y, TOP - b.sunk }), way };
         const float tip = sag / (i ? LONG + CASE_Y : LONG - CASE_Y);
         return { w.me().place({ 0, i ? -LONG : LONG, high }), after(way, about({ 1, 0, 0 }, i ? -tip : tip)) };
     }
     void tops(World& w) {
         if (const bool has = b.top[2] >= 0; has != (w.dial(D::LOAD) >= LIGHT)) {
             if (has) { w.bodies->take(b.top[2]); b.top[2] = -1; }
-            else if ((b.top[2] = w.bodies->put(w, forms::airbed::LIST[2], lies(w, 2), Held::LED)) >= 0) w.bodies->faces(b.top[2]);
+            else packed(w);
         }
         if (std::fabs(low() - b.down[0]) + std::fabs(b.sunk - b.down[1]) > 0.002f) {
             b.down[0] = low(); b.down[1] = b.sunk;
-            for (int i = 0; i < 3; ++i) if (b.top[i] >= 0) w.bodies->lead(b.top[i], lies(w, i));
+            for (int i = 0; i < 2; ++i) if (b.top[i] >= 0) w.bodies->lead(b.top[i], lies(w, i));
         }
         if (const float spring = 0.3f + 0.45f * std::min(1.f, b.kpa); std::fabs(spring - b.springy) > 0.01f) {
             b.springy = spring;

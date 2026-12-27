@@ -577,11 +577,12 @@ namespace airbed {
     };
     inline const Part suitcase[] = {
         { { Solid::BOX, 0.f, 0.f, 0.f, 37.9f, 40.8f, 11.8f }, Of::LEATHER },
+        { { Solid::BOX, 0.f, 0.f, -2.f, 34.f, 36.f, 2.f }, Of::RUBBER },
     };
     inline const Form LIST[] = {
         { "head", head, 1 },
         { "foot", foot, 1 },
-        { "suitcase", suitcase, 1 },
+        { "suitcase", suitcase, 2 },
     };
 }
 namespace anvil {
@@ -602,6 +603,19 @@ namespace axe {
     };
     inline const Form LIST[] = {
         { "axe", axe, 1 },
+    };
+}
+namespace ball {
+    enum { DRUM, BAT };
+    inline const Part drum[] = {
+        { { Solid::CYLINDER, 0.f, 0.f, 0.f, 9.5f, 12.f }, Of::BEECH },
+    };
+    inline const Part bat[] = {
+        { { Solid::CYLINDER, 0.f, 0.f, 0.f, 7.8f, 1.f }, Of::BEECH },
+    };
+    inline const Form LIST[] = {
+        { "drum", drum, 1 },
+        { "bat", bat, 1 },
     };
 }
 namespace boot {

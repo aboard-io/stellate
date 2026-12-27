@@ -66,7 +66,7 @@ inline const Kind KIND[KINDS] = {
       axe_of, forms::axe::LIST, 1, true, false },
     { "ball", dials::ball::LIST, 7, 20.f, 20.f, 40.f, 1900.f, 0, 1,
       ball_parts, 5, []() -> Thing* { return new Ball(); }, {}, {},
-      ball_of, nullptr, 0, true, false },
+      ball_of, forms::ball::LIST, 2, true, false },
     { "boot", dials::boot::LIST, 10, 19.f, 19.f, 64.f, 4200.f, 0, 1,
       boot_parts, 5, []() -> Thing* { return new Boot(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f }, {},
       boot_of, forms::boot::LIST, 1, true, false },

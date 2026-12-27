@@ -109,7 +109,7 @@ public:
     void lead(int body, Pose to) { if (!there(body) || !fine(to.at) || !fine(to.turn)) return; Lead& q = now->lead[body]; q.to = to; q.on = true; } // LED: where it is at this step. Told in every step in which it moves
     void sends(int body, Vec v, Vec spin);                    // from now on
     void sends(const Strike& s, Vec v);                       // from that blow on, whatever the blow itself had made of it
-    void push(int body, Vec impulse, Vec at);
+    void push(int body, Vec impulse, Vec at, Vec turns = {}); // turns: and a twist, of its own
     void thrown(int body, int what, float most = 0);          // Thrown.h. most: it does not bounce better than so, whatever it lands on
     int under(int body, int deep = 0) const;                  // the slot of what it lies on, -1 where that is the table
     void leaves(int body);                                    // it is out of the thing it came from, whose solids now stop it like anyone's

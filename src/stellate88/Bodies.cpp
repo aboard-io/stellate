@@ -320,11 +320,12 @@ void Bodies::sends(const Strike& s, Vec v_) {
     b3Body_SetTransform(b3LoadBodyId(now->id[s.body]), b(m.is.at), b(m.is.turn));
     sends(s.body, v_ + Vec { 0, 0, 0.0005f * G }, m.spin);
 }
-void Bodies::push(int n, Vec impulse, Vec at) {
-    if (!there(n) || !fine(impulse) || !fine(at)) return;
+void Bodies::push(int n, Vec impulse, Vec at, Vec turns) {
+    if (!there(n) || !fine(impulse) || !fine(at) || !fine(turns)) return;
     Turned turn(engine->arena);
     const b3BodyId body = b3LoadBodyId(now->id[n]);
     b3Body_ApplyLinearImpulse(body, b(impulse), b(at), true);
+    if (dot(turns, turns) > 0) b3Body_ApplyAngularImpulse(body, b(turns), true);
     now->body[n].v = v(b3Body_GetLinearVelocity(body)); now->body[n].spin = v(b3Body_GetAngularVelocity(body)); now->body[n].awake = now->moving = true;
 }
 void Bodies::thrown(int n, int what, float most) {
