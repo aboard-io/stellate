@@ -385,8 +385,7 @@ function create(host) {
 
   function scaleOf(s) {
     const nm = String((s && s.scale) || 'MAJOR').toUpperCase();
-    const tbl = M().SCALES;
-    return (tbl && tbl[nm]) || nm;
+    return M().scaleSteps?.(nm) || nm;
   }
 
   // a note's length in steps, to a hundredth (one gated short sounds for part of a step)

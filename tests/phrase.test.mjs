@@ -133,4 +133,22 @@ if (failures) { console.log(failures + ' FAILED'); process.exit(1); }
   const r = P.cascade([{ s: 0, n: 120, l: 1, v: 100 }], { count: 32, end: 256, step: [2], every: [1], key: 0, scale: 'MAJOR' }), q = P.cascade([{ s: 0, n: 60, l: 1, v: 100 }], { count: 32, end: 256, step: [1], every: [1], fade: 90 });
   check(r.notes.every(x => x.n <= 127) && r.added === 2 && q.added === 2, 'a cascade ends at the top of the keyboard and at silence: ' + r.added + ', ' + q.added);
 }
+// a scale of any number of notes: every step up and down, and back, is a note of it, an octave after as many steps as it has
+{ const FIVE = [0, 3, 5, 7, 10], ALL = Array.from({ length: 12 }, (_, i) => i);
+  for (const sc of [FIVE, [0, 2, 4, 6, 8, 10], [0, 1, 3, 4, 6, 7, 9, 10], ALL, P.SCALES.MAJOR, [0, 7]]) for (const key of [0, 5, 11]) {
+    const row = Array.from({ length: 4 * sc.length + 1 }, (_, i) => P.stepBy(60 + key, i - 2 * sc.length, key, sc)), all = J(sc) + ' from ' + key;
+    check(row.every((n, i) => sc.includes((n - key + 120) % 12) && (!i || n > row[i - 1])) && row[0] === 36 + key && row[sc.length] === 48 + key && row.at(-1) === 84 + key, 'step by step through ' + all + ': ' + J(row.slice(0, 6)));
+    check(row.every((n, i) => P.stepBy(n, 2 * sc.length - i, key, sc) === 60 + key), 'and back to where it began: ' + all);
+    const ns = row.filter(n => n < 128).slice(0, 16).map((n, s) => ({ s, n, l: 1 })), t = P.write(ns, { mode: 'interval', key, scale: sc, steps: 16 }), b = P.read(t, { mode: 'interval', key, scale: sc });
+    check(b.ok && J(sn(b)) === J(ns.map(x => [x.s, x.n, x.l])), 'written in its steps and read again: ' + t);
+  }
+  check(J(P.read('0 1 2 3 4 5 -1 -5', { key: 0, scale: FIVE }).notes.map(x => x.n)) === '[60,63,65,67,70,72,58,48]', 'numbers in a scale of five');
+  check(J(P.invert([{ s: 0, n: 60, l: 4 }, { s: 4, n: 63, l: 4 }, { s: 8, n: 72, l: 4 }], 0, FIVE).map(x => x.n)) === '[60,58,48]', 'upside down in a scale of five');
+  check(J(P.harmonize([{ s: 0, n: 67, l: 4 }], 2, 0, FIVE).map(x => x.n)) === '[67,72]' && P.stepBy(60, -1, 0, ALL) === 59, 'two steps above; a step of twelve is a semitone');
+  const f = P.fugue(P.read('c4 [eb f] g [f eb]').notes, { voices: 3, key: 0, scale: FIVE }), notes = f.voices.flat();
+  check(notes.length > 20 && notes.every(x => [...FIVE].includes(x.n % 12)) && f.voices[1][0].n === 67 && f.voices.map(v => v.at(-1).n % 12).join() === '0,3,0', 'a fugue on five notes: in them, answered a fifth up, home at the end: ' + J(f.voices.map(v => v.at(-1).n)));
+  // written out, as a song keeps one that has no name
+  check(J(P.scaleOf(2, '0 1 4 5 7 8 11')) === '[1,2,3,6,7,9,10]' && P.stepBy(60, 1, 0, '0 1 4 5 7 8 11') === 61, 'a scale written out: ' + J(P.scaleOf(2, '0 1 4 5 7 8 11')));
+  check(J(P.scaleOf(0, 'nonsense')) === J(P.SCALES.MAJOR) && J(P.scaleOf(0)) === J(P.SCALES.MAJOR), 'what is no scale is major');
+}
 if (failures) { console.log(failures + ' FAILED'); process.exit(1); }

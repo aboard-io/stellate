@@ -189,7 +189,7 @@ const check = o => {
     if (a.s + a.l < x.s) { leapsInRow = 0; continue; }
     if (!ad) { mark(x.s, 'cp', 'repeat', sp === 4 ? 'THE SAME NOTE STRUCK AGAIN: HOLD IT OVER, OR MOVE' : 'THE SAME NOTE AGAIN: A LINE MOVES'); leapsInRow = 0; continue; }
     if (ad === 6) mark(x.s, 'cp', 'leap', 'A TRITONE LEAP: OUT OF THE STYLE, AND HARD TO SING');
-    else if (ad === 3 && Math.abs(deg(x.n) - deg(a.n)) === 1) mark(x.s, 'cp', 'leap', 'AN AUGMENTED SECOND: OUT OF THE STYLE, AND HARD TO SING');
+    else if (ad === 3 && pcs.length === 7 && Math.abs(deg(x.n) - deg(a.n)) === 1) mark(x.s, 'cp', 'leap', 'AN AUGMENTED SECOND: OUT OF THE STYLE, AND HARD TO SING');
     else if (ad > 12) mark(x.s, 'cp', 'leap', 'A LEAP WIDER THAN AN OCTAVE');
     else if (ad >= 9 && ad <= 11) mark(x.s, 'cp', 'leap', 'A LEAP OF ' + name(ad) + ': TOO WIDE FOR A STRICT LINE');
     else if (ad === 8 && d < 0) mark(x.s, 'cp', 'leap', 'A MINOR SIXTH DOWN: A SIXTH IS LEAPT ONLY UPWARD');

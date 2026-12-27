@@ -635,15 +635,15 @@ interface S88PhraseApi {
   rows(notes: PNote[], o?: { key?: number, from?: number, steps?: number }): string[];
   tname(n: number): string;
   transpose(ns: PNote[], by: number): PNote[];
-  diatonic(ns: PNote[], by: number, key: number, scale: string): PNote[];
-  invert(ns: PNote[], key: number, scale: string): PNote[];
+  diatonic(ns: PNote[], by: number, key: number, scale: string | number[]): PNote[];
+  invert(ns: PNote[], key: number, scale: string | number[]): PNote[];
   retro(ns: PNote[], from: number, steps: number): PNote[];
-  harmonize(ns: PNote[], by: number, key: number, scale: string): PNote[];
-  stepBy(n: number, by: number, key: number, scale: string): number;
+  harmonize(ns: PNote[], by: number, key: number, scale: string | number[]): PNote[];
+  stepBy(n: number, by: number, key: number, scale: string | number[]): number;
   scaleOf(key: number | string | number[], scale?: string | number[]): number[];
   name(n: number, key?: number, scale?: string | number[]): string;
   /** a fugue from a figure: a voice each, the length in steps, what it did in words */
-  fugue(subject: PNote[], o?: { voices?: number, key?: number, scale?: string, upto?: number }): { voices: PNote[][], len: number, plan: string[], stage: number, ends: number[] }; FUGUE_STAGES: string[];
+  fugue(subject: PNote[], o?: { voices?: number, key?: number, scale?: string | number[], upto?: number }): { voices: PNote[][], len: number, plan: string[], stage: number, ends: number[] }; FUGUE_STAGES: string[];
   /** notes at random inside bounds that move over the phrase (a tendency mask) */
   cloud(o: { steps: number, bar?: number, grid?: number, seed?: number, hits: number[], pitch: number[][], vel: number[][], hold: number[][], weight?: string[], key?: number, scale?: string | number[] | null }): (PNote & { v: number })[];
   /** one thing of each note filled in from a first value to a last */
