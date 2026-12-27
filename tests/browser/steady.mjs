@@ -36,17 +36,29 @@ const tabs = () => page.evaluate(async () => { for (const t of ['notes', 'device
 for (let i = 0; i < 2; ++i) await tabs(); const d0 = await there(); for (let i = 0; i < 5; ++i) await tabs(); const dock = more(d0, await there());
 say('5 times round the dock', dock); assert.ok(dock.mb < 2 && dock.nodes < 800 && dock.listeners < 800, 'the dock leaves something behind');
 
-// a room is let go when it is closed
-for (const room of ['rack:west-208', 'lab:weather', 'studio:chance-bells']) {
+// a room in a frame is let go when it is closed, one of each kind, and used: a press in the middle of it and a few keys
+const kinds = process.argv.slice(2).filter(x => x.includes(':') && !/^http/.test(x));
+for (const room of kinds.length ? kinds : ['rack:west-208', 'sys:eurorack', 'lab:weather', 'studio:chance-bells']) {
   await page.evaluate(() => { window.LEFT = []; });
   for (let i = 0; i < 2; ++i) {
     await page.evaluate(r => { location.hash = '#' + r + '/in'; }, room);
     // (yes or no: the element itself, handed over, would hold the room)
-    await page.waitForFunction(() => !!document.querySelector('iframe')?.contentWindow?.document.querySelector('#room > *'), null, { timeout: 20000 }); await wait(800);
-    await page.evaluate(() => { window.LEFT.push(new WeakRef(document.querySelector('iframe').contentWindow.document)); location.hash = '#song'; }); await wait(900);
+    await page.waitForFunction(() => !!document.querySelector('iframe')?.contentWindow?.document.querySelector('#room > *'), null, { timeout: 20000 }); await wait(500);
+    const b = await page.evaluate(() => { const r = document.querySelector('iframe').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await page.mouse.click(b[0], b[1]); for (const k of ['a', 'd', 'ArrowRight']) await page.keyboard.press(k); await wait(250);
+    await page.evaluate(() => { window.LEFT.push(new WeakRef(document.querySelector('iframe').contentWindow.document)); location.hash = '#song'; }); await wait(800);
+    if (await page.evaluate(() => !!document.querySelector('iframe'))) wrong.push(room + ' did not close');
   }
-  await there(); const alive = await page.evaluate(() => window.LEFT.filter(x => x.deref()).length);
-  say(room, alive ? alive + ' of 2 still there' : 'let go'); assert.equal(alive, 0, room + ' is still there after it was closed');
+  // (what it had asked the engine for, such as a tape to be made, may still be on its way: a room is there until that is done)
+  let alive = 2; await page.mouse.move(700, 20); for (let i = 0; alive && i < 8; ++i) { if (i) await wait(1000); await there(); alive = await page.evaluate(() => window.LEFT.filter(x => x.deref()).length); }
+  say(room, alive ? alive + ' of 2 still there' : 'let go'); if (alive) wrong.push(room + ' is still there after it was closed');
+}
+
+// and so is one that the page draws itself
+const inside = async room => { await page.evaluate(r => { location.hash = '#' + r; }, room); await page.waitForFunction(() => !!document.querySelector('.nroom > *'), null, { timeout: 20000 }); await wait(500); await page.evaluate(() => { location.hash = '#song'; }); await wait(500); };
+if (!kinds.length) for (const room of ['room:theory']) {
+  await inside(room); await inside(room); const r0 = await there(); await inside(room); await inside(room); const left = more(r0, await there());
+  say(room, left); if (left.nodes > 300 || left.listeners > 200) wrong.push(room + ' leaves something behind');
 }
 assert.deepEqual(wrong, []);
 console.log('ok   the page stays as it is'); await browser.close();
