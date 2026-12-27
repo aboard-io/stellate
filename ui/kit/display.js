@@ -23,6 +23,7 @@
 //         pen.mote = [how much dust, when]; pen.part(x, y, w, h) a nozzle
 //     'plates'  sheets of clear acrylic on their edges, lit from the foot (o.lean, o.thick): pen.plate(x, foot, wide, tall, up, level, [r, g, b]), cut at UP of its height, 0 to 1. A later
 //         one stands before an earlier. pen.part(x, y, w, h) a length of the rail that they stand in
+//     'panes', 'card', 'bars' and 'wires' are in ui/kit/display-boards.js
 //     d.still = true: no afterglow, for a person who asks for less motion. d.off(): given back
 //   S88Display.view(canvas, kind, o)         the same on a panel: { tick(key, moving, put, free), pause() }, drawn only when there is something to draw
 //   S88Display.bulbs(canvas, { w, h, at: [[x, y], …], size })    small lamps with a thread that warms and cools: { show(levels, secs) }
@@ -124,8 +125,19 @@ const texture = (/** @type {any} */ gl, /** @type {any[]} */ of, smooth = true, 
  * @param {any} cv @param {any} o @param {(gl: any) => any} build @param {(gl: any, it: any, pass: any, arg: any, secs: number, N: any) => boolean} paint @param {number=} tail how many seconds what was there can still be seen */
 function glass(cv, o, build, paint, tail = 0) {
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); if (!gl) return null;
-  let it = /** @type {any} */ (null), lost = false; const N = { still: false, frames: 0, dirty: true, broken: false, tail, show, off, gl }; // (BROKEN: this browser cannot make the glass after all, and nothing was drawn)
-  const away = (/** @type {Event} */ e) => { e.preventDefault(); lost = true; }, back = () => { lost = false; it = null; N.dirty = true; }; cv.addEventListener('webglcontextlost', away); cv.addEventListener('webglcontextrestored', back);
+  let it = /** @type {any} */ (null), lost = -1; const N = { still: false, frames: 0, dirty: true, broken: false, tail, show, off, gl }; // (BROKEN: this browser cannot make the glass after all, and nothing was drawn)
+  function missing() {
+    it = null;
+    N.dirty = true;
+    const now = root.performance.now();
+    if (lost < 0) lost = now;
+    N.broken = now - lost >= 1000;
+    return false;
+  }
+  const away = (/** @type {Event} */ e) => { e.preventDefault(); missing(); };
+  const back = () => { lost = -1; it = null; N.dirty = true; N.broken = false; };
+  cv.addEventListener('webglcontextlost', away);
+  cv.addEventListener('webglcontextrestored', back);
   // (as many pixels as the screen has there, and no more than a large phone's screen: past that nobody sees it)
   let room = [o.w * (root.devicePixelRatio || 1), o.h * (root.devicePixelRatio || 1)]; const told = new root.ResizeObserver((/** @type {any[]} */ [q]) => { const d = root.devicePixelRatio || 1, b = q.contentRect; if (b.width) { room = [b.width * d, b.height * d]; N.dirty = true; } }); told.observe(cv);
   function sized() { const k = Math.min(1, Math.sqrt((o.most || 1.5e6) / (room[0] * room[1]))), w = Math.max(8, Math.round(room[0] * k)), h = Math.max(8, Math.round(room[1] * k)); if (Math.abs(cv.width - w) < 2 && Math.abs(cv.height - h) < 2 && it) return; cv.width = w; cv.height = h; if (it) it.sized?.(); N.dirty = true; }
@@ -137,7 +149,21 @@ function glass(cv, o, build, paint, tail = 0) {
     gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
   function show(/** @type {any} */ arg, secs = 0.033) {
-    if (lost || gl.isContextLost()) return false; sized(); if (!it) try { it = build(gl); } catch (e) { N.broken = true; root.S88Faults?.warn('a display', e); return false; } ++N.frames; N.dirty = false; return paint(gl, it, pass, arg, Math.min(0.5, secs), N);
+    if (lost >= 0 || gl.isContextLost()) return missing();
+    sized();
+    if (!it) {
+      try { it = build(gl); }
+      catch (e) {
+        if (gl.isContextLost()) return missing();
+        N.broken = true;
+        root.S88Faults?.warn('a display', e);
+        return false;
+      }
+      if (gl.isContextLost()) return missing();
+    }
+    ++N.frames;
+    N.dirty = false;
+    return paint(gl, it, pass, arg, Math.min(0.5, secs), N);
   }
   function off() { told.disconnect(); cv.removeEventListener('webglcontextlost', away); cv.removeEventListener('webglcontextrestored', back); gl.getExtension('WEBGL_lose_context')?.loseContext(); }
   return N;
@@ -289,7 +315,14 @@ function neon(cv, o) {
 }
 
 // ======================================================================= flat, where there is no WebGL2
+function fit(/** @type {any} */ cv, /** @type {any} */ g, /** @type {any} */ o) {
+  const z = root.devicePixelRatio || 1, w = Math.round(o.w * z), h = Math.round(o.h * z);
+  if (cv.width !== w) cv.width = w;
+  if (cv.height !== h) cv.height = h;
+  g.setTransform(z, 0, 0, z, 0, 0);
+}
 function flat(/** @type {any} */ cv, /** @type {string} */ kind, /** @type {any} */ o) {
+  if (MORE.has(kind)) return MORE.get(kind).flat(cv, o);
   const g = cv.getContext('2d'); if (!g) return null; const L = LOOK[kind], board = kind === 'flips', cellsOf = kind === 'leds' || kind === 'grid' || board, want = cellsOf && new Float32Array(o.cols * o.rows * 2), PAPER = L && L.paper || '#05080a', sw = new Float32Array(512), dot = o.dot || 1.7, rgb = (/** @type {number[]} */ t, /** @type {number} */ a) => `rgba(${t.map(v => Math.round(255 * v)).join()},${clamp(a).toFixed(3)})`;
   const draw = (/** @type {any} */ p, /** @type {number} */ level, /** @type {any} */ q = {}) => { g.strokeStyle = lit(level); g.lineWidth = 2 * (q.wide || L.wide); g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); if (q.shut) g.closePath(); g.stroke(); };
   const lit = (/** @type {number} */ a) => (kind === 'mask' ? rgb(pen.ink, a) : rgb(L.ink || L.tint, a)); const pen = /** @type {any} */ ({ w: o.w, h: o.h, dot, glow: 1, ink: WHITE, air: [0, 0, 0], mote: [0, 0, 0], part() {}, beam(/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ level, /** @type {number[]} */ ink) { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, rgb(ink, 1)); q.addColorStop(clamp(level, 0.02, 1), rgb(ink, 0)); g.strokeStyle = q; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); },
@@ -297,13 +330,15 @@ function flat(/** @type {any} */ cv, /** @type {string} */ kind, /** @type {any}
     area(/** @type {any} */ p, /** @type {number} */ foot, level = .3) { g.fillStyle = lit(level); g.beginPath(); g.moveTo(p[0], foot); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.lineTo(p[p.length - 2], foot); g.fill(); }, rod: (/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ wide, /** @type {number} */ level, /** @type {number[]} */ ink) => { g.lineCap = 'round'; for (const [c, w] of [['#2a2e30', wide], [rgb(ink, level), wide * 0.7]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 + 0.01, y1); g.stroke(); } }, keep: (/** @type {string} */ _n, /** @type {any} */ _k, /** @type {() => void} */ put) => put(), line: (/** @type {any} */ p, l = 1, /** @type {any} */ q) => draw(p, l, q), trace: (/** @type {any} */ p, l = 1, /** @type {any} */ q) => draw(p, l, q), dot_(/** @type {number} */ x, /** @type {number} */ y, l = 1, wide = 1) { g.fillStyle = lit(l); g.fillRect(x - wide, y - wide, 2 * wide, 2 * wide); }, point: (/** @type {number} */ x, /** @type {number} */ y, l = 1, w = 1) => pen.dot_(x, y, l, w),
     cut(/** @type {any} */ p, /** @type {number} */ foot) { g.fillStyle = PAPER; g.beginPath(); g.moveTo(p[0], foot); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.lineTo(p[p.length - 2], foot); g.fill(); },
     word(/** @type {string} */ t, /** @type {number} */ x, /** @type {number} */ y, l = 1, /** @type {any} */ q = {}) { const w = dots(t), d = L && kind !== 'vector' && kind !== 'mask' ? dot : (q.size || 10) / 7, x0 = x - (q.at === 'middle' ? w.wide / 2 : q.at === 'end' ? w.wide : 0) * d; for (const [c, r] of w) pen.dot_(x0 + (c + 0.5) * d, y + (r - 6.5) * d, l, d / 2); } });
-  const N = { still: false, frames: 0, dirty: true, tail: 0, off() {}, show(/** @type {any} */ put) { const z = root.devicePixelRatio || 1; cv.width = Math.round(o.w * z); cv.height = Math.round(o.h * z); g.scale(z, z); g.fillStyle = PAPER; g.fillRect(0, 0, o.w, o.h); ++N.frames; N.dirty = false; if (!cellsOf) { put(pen); return false; } want.fill(0); sw.fill(0); put(want, sw); if (board) { const a = o.w / o.cols, b = o.h / o.rows; for (let i = 0; i < o.cols * o.rows; ++i) { g.fillStyle = want[i] > 0.5 ? `rgb(${o.inks[Math.min(o.inks.length - 1, Math.floor(i / o.cols))]})` : '#17181a'; g.beginPath(); g.arc((i % o.cols + 0.5) * a, (Math.floor(i / o.cols) + 0.5) * b, a * 0.42, 0, 7); g.fill(); } return false; } const a = o.w / o.cols, b = (o.tall || o.h) / o.rows, C = kind === 'leds' ? [[1, 0.2, 0.1], [0.4, 1, 0.2]] : [[0.3, 1, 0.85], [1, 0.5, 0.2]], of = (/** @type {any} */ v, /** @type {number} */ i) => { const a = clamp(v[i]), b = clamp(v[i + 1]), m = Math.max(a, b); return rgb(C[0].map((c, j) => (m ? Math.min(1, (c * a + C[1][j] * b) / m) : c)), 0.1 + 0.9 * m); }; for (let i = 0; i < o.cols * o.rows; ++i) { g.fillStyle = of(want, 2 * i); g.fillRect((i % o.cols + 0.15) * a, (Math.floor(i / o.cols) + 0.15) * b, a * 0.7, b * 0.7); } (o.segments || []).forEach((/** @type {any} */ d, /** @type {number} */ i) => { g.fillStyle = g.strokeStyle = of(sw, 2 * (i + 1)); g.lineWidth = d.pen || 0; if (d.pen) g.stroke(new root.Path2D(d.d)); else g.fill(new root.Path2D(d)); }); return false; } };
+  const N = { still: false, frames: 0, dirty: true, tail: 0, off() {}, show(/** @type {any} */ put) { fit(cv, g, o); g.fillStyle = PAPER; g.fillRect(0, 0, o.w, o.h); ++N.frames; N.dirty = false; if (!cellsOf) { put(pen); return false; } want.fill(0); sw.fill(0); put(want, sw); if (board) { const a = o.w / o.cols, b = o.h / o.rows; for (let i = 0; i < o.cols * o.rows; ++i) { g.fillStyle = want[i] > 0.5 ? `rgb(${o.inks[Math.min(o.inks.length - 1, Math.floor(i / o.cols))]})` : '#17181a'; g.beginPath(); g.arc((i % o.cols + 0.5) * a, (Math.floor(i / o.cols) + 0.5) * b, a * 0.42, 0, 7); g.fill(); } return false; } const a = o.w / o.cols, b = (o.tall || o.h) / o.rows, C = kind === 'leds' ? [[1, 0.2, 0.1], [0.4, 1, 0.2]] : [[0.3, 1, 0.85], [1, 0.5, 0.2]], of = (/** @type {any} */ v, /** @type {number} */ i) => { const a = clamp(v[i]), b = clamp(v[i + 1]), m = Math.max(a, b); return rgb(C[0].map((c, j) => (m ? Math.min(1, (c * a + C[1][j] * b) / m) : c)), 0.1 + 0.9 * m); }; for (let i = 0; i < o.cols * o.rows; ++i) { g.fillStyle = of(want, 2 * i); g.fillRect((i % o.cols + 0.15) * a, (Math.floor(i / o.cols) + 0.15) * b, a * 0.7, b * 0.7); } (o.segments || []).forEach((/** @type {any} */ d, /** @type {number} */ i) => { g.fillStyle = g.strokeStyle = of(sw, 2 * (i + 1)); g.lineWidth = d.pen || 0; if (d.pen) g.stroke(new root.Path2D(d.d)); else g.fill(new root.Path2D(d)); }); return false; } };
   return N;
 }
 
+/** kinds that another file adds (ui/kit/display-boards.js): MADE(cv, o), or null, and FLAT(cv, o), where there is no WebGL2 */
+const MORE = /** @type {Map<string, any>} */ (new Map()), add = (/** @type {string} */ kind, /** @type {any} */ made, /** @type {any} */ flat) => { MORE.set(kind, { made, flat }); };
 /** @param {string} kind @param {any} cv @param {any} o */
 function make(kind, cv, o) {
-  let d = null; try { d = kind === 'leds' || kind === 'grid' ? cells(cv, kind, o) : kind === 'flips' ? flips(cv, o) : kind === 'pipes' || kind === 'haze' || kind === 'plates' ? things(cv, kind, o) : kind === 'neon' ? neon(cv, o) : tube(cv, kind, o); } catch (e) { root.S88Faults?.warn('a display', e); }
+  let d = null; try { d = MORE.has(kind) ? MORE.get(kind).made(cv, o) : kind === 'leds' || kind === 'grid' ? cells(cv, kind, o) : kind === 'flips' ? flips(cv, o) : kind === 'pipes' || kind === 'haze' || kind === 'plates' ? things(cv, kind, o) : kind === 'neon' ? neon(cv, o) : tube(cv, kind, o); } catch (e) { root.S88Faults?.warn('a display', e); }
   return d || flat(cv, kind, o);
 }
 
@@ -312,10 +347,33 @@ function make(kind, cv, o) {
 function view(/** @type {any} */ cv, /** @type {string} */ kind, /** @type {any} */ o) {
   const T = root.S88True, pace = T.pace(() => cv); let d = /** @type {any} */ (null), was = /** @type {any} */ (null), plain = false, fading = true, timer = 0, until = 0, then = -1e9; const wait = root.matchMedia?.('(pointer: coarse)').matches ? 47 : 0; // (on a phone twenty a second, unless a hand is moving it: its battery is small, and so is the glass)
   // (its context is given back when it has not been looked at for a while: a browser has a few of them, and they are for everybody)
-  const free = () => { if (!d) return; d.off(); d = null; const n = cv.cloneNode(); cv.replaceWith(n); cv = n; };
-  return { get canvas() { return cv; }, get frames() { return d ? d.frames : 0; }, pause() { root.clearTimeout(timer); timer = root.setTimeout(free, 1500); },
+  const free = () => {
+    timer = 0;
+    if (!d) return;
+    d.off();
+    d = null;
+    T.forget(cv);
+    const n = cv.cloneNode();
+    cv.replaceWith(n);
+    cv = n;
+  };
+  const pause = () => {
+    if (d && !timer) timer = root.setTimeout(free, 1500);
+  };
+  const visible = () => {
+    if (!T.seen(cv, false)) { pause(); return false; }
+    if (timer) { root.clearTimeout(timer); timer = 0; }
+    return true;
+  };
+  return { pause, visible, get canvas() { return cv; },
+    get frames() { return d ? d.frames : 0; },
+    get dirty() { return !d || d.dirty; },
     tick(/** @type {any} */ key, /** @type {boolean} */ moving, /** @type {any} */ put, hand = false) {
-      if (timer) { root.clearTimeout(timer); timer = 0; } if (!cv.isConnected || d && key === was && !moving && !fading && !d.dirty || !hand && key === was && root.performance.now() - then < wait) return 0; const secs = pace.due(root.performance.now(), hand || key !== was); if (!secs) return 0;
+      if (!visible()) return 0;
+      if (d && key === was && !moving && !fading && !d.dirty) return 0;
+      if (!hand && key === was && root.performance.now() - then < wait) return 0;
+      const secs = pace.due(root.performance.now(), hand || key !== was);
+      if (!secs) return 0;
       if (!d) { d = plain ? flat(cv, kind, o) : make(kind, cv, o); if (!d) return 0; cv.dataset.dpKind = kind; } const now = then = root.performance.now(); d.still = T.still(); if (moving || key !== was || d.dirty) until = now + (d.still ? 0 : d.tail * 1000); was = key;
       // (what moved is drawn once more when it has stopped, as it is then, and until the glow of where it was has gone)
       const draw = (/** @type {any[]} */ ...a) => put(...a, secs); let more = d.show(draw, secs);
@@ -365,5 +423,5 @@ function hand(/** @type {any} */ g, /** @type {number} */ x, /** @type {number} 
   if (lit) { for (const [k, a] of [[1.95, 0.16], [1.45, 0.26], [1, 1]]) { g.globalAlpha = a; round(k); g.fill(); } g.strokeStyle = '#fff'; }
   g.lineWidth = lit ? 2 : 1.8; round(1); g.stroke(); g.lineWidth = lit ? 1.9 : 1.6; g.stroke(new root.Path2D(WAYS[w])); g.restore();
 }
-root.S88Display = { make, view, bulbs, gas, house, screen, shine, dots, ring, tab, slide, slot, cap, hand, strokes, FRAME, WAYS };
+root.S88Display = { add, bench: { fit, glass, program, texture, picture, shaders: SHADERS, HEAD, QUAD, NOISE }, make, view, bulbs, gas, house, screen, shine, dots, ring, tab, slide, slot, cap, hand, strokes, FRAME, WAYS };
 })(typeof window !== 'undefined' ? window : globalThis);

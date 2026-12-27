@@ -1,0 +1,51 @@
+use "path" as P
+use "movement" as M
+use "lab-presets" as B
+
+# A stable slot for each field, even when a part is folded away or moves.
+export def make(block, front, parts, joins, recipes)
+  if not (len(front) == 4)
+    fail "Check len(front) == 4"
+  end
+  let fields = front + [["JOIN", "Path", 0, joins],
+                        ["CUT", "Split", 39, "exp", 30, 3000, "Hz"],
+                        ["BALANCE", "Balance", 50, "linear", -100, 100, "%"],
+                        ["MID", "Middle", 50, "exp", 100, 8100, "Hz"],
+                        ["TOP", "Top", 60, "exp", 300, 16000, "Hz"]]
+  let paths = []
+  for j in 0..len(joins)
+    push(paths, P.path(j, len(parts)))
+  end
+  for part in parts
+    if not (len(part) == 7)
+      fail "Check len(part) == 7"
+    end
+    fields = fields + part
+  end
+  let sources = len(fields)
+  fields = fields + M.movement()
+  fields = fields + [["INPUT", "Input", 50, "linear", -24, 24, "dB"],
+                     ["OUTPUT", "Output", 50, "linear", -18, 18, "dB"],
+                     ["SAFE", "Safe clip", 100, ["Off", "On"]],
+                     ["EVEN", "Even", 100, ["Off", "On"]],
+                     ["ORDER", "Order", 0, "index"]]
+  if not (block == "drive")
+    fields[len(fields) - 2][2] = 0
+  end
+  let matrix = len(fields)
+  fields = fields + M.routes() + [["CHANNEL", "Channel", 0, ["Stereo", "Left", "Right", "Mid", "Side"]]]
+  if block == "dynamics"
+    fields[matrix-3][2] = 0
+    fields = fields + [["CEILING", "Wet ceiling", 0, ["Off","On"]],
+                       ["TOPDB", "Ceiling", 90, "linear", -12, 0, "dB"]]
+  end
+  if block == "drive"
+    fields = fields + [["RETURN", "Return", 0, "linear", 0, 95, "%"],
+                       ["TUNE", "Tune", 78, "exp", 1, 1000, "Hz"],
+                       ["POLARITY", "Polarity", 0, ["Normal", "Inverted"]]]
+  end
+  if not (len(fields) <= 160)
+    fail "Check len(fields) <= 160"
+  end
+  return {block: block, fields: fields, paths: paths, sources: sources, matrix: matrix, bank: B.expand(fields, recipes)}
+end

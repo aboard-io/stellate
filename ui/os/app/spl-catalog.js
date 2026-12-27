@@ -409,6 +409,12 @@ window.S88App.splFiles = {
     "trance-gate",
     "turnstile"
   ],
+  "films": [
+    "afterimage",
+    "lunar-relay",
+    "return-path",
+    "switchyard"
+  ],
   "examples": [
     "answer",
     "chord-harp",
@@ -1263,6 +1269,7 @@ window.S88App.splFiles = {
     "ensemble",
     "exciter",
     "filter",
+    "filterlab",
     "flanger",
     "float-delay",
     "folder",
@@ -1270,8 +1277,10 @@ window.S88App.splFiles = {
     "formant",
     "furnace",
     "fuzz-2x",
+    "fuzzlab",
     "half-squash",
     "key-swell",
+    "limitlab",
     "line-enhancer",
     "lo-fi",
     "look-comp",
@@ -1389,7 +1398,13 @@ window.S88App.splFiles = {
     "euro-tools",
     "euro-units",
     "euro-voices",
+    "films",
+    "filterlab",
+    "filters",
     "fm",
+    "follow-band",
+    "frame",
+    "fuzzlab",
     "games",
     "genre-ears",
     "genre-room",
@@ -1400,7 +1415,10 @@ window.S88App.splFiles = {
     "hundred",
     "instrument",
     "intervals",
+    "lab-parts",
+    "lab-presets",
     "lesson",
+    "limitlab",
     "line",
     "lists",
     "mangles",
@@ -1413,12 +1431,14 @@ window.S88App.splFiles = {
     "motif-pitch",
     "motif-scale",
     "motif-time",
+    "movement",
     "music",
     "neon",
     "notes",
     "palettes",
     "panels",
     "parts",
+    "path",
     "pitch",
     "presets",
     "pro-compose",
@@ -3145,6 +3165,7 @@ window.S88App.splPaths = {
   "effects/folder": "effects/drive/folder",
   "effects/furnace": "effects/drive/furnace",
   "effects/fuzz-2x": "effects/drive/fuzz-2x",
+  "effects/fuzzlab": "effects/drive/fuzzlab",
   "effects/half-squash": "effects/drive/half-squash",
   "effects/lo-fi": "effects/drive/lo-fi",
   "effects/magnetic-tape": "effects/drive/magnetic-tape",
@@ -3157,6 +3178,7 @@ window.S88App.splPaths = {
   "effects/de-esser": "effects/dynamics/de-esser",
   "effects/duck": "effects/dynamics/duck",
   "effects/key-swell": "effects/dynamics/key-swell",
+  "effects/limitlab": "effects/dynamics/limitlab",
   "effects/look-comp": "effects/dynamics/look-comp",
   "effects/mortar": "effects/dynamics/mortar",
   "effects/noise-gate": "effects/dynamics/noise-gate",
@@ -3166,6 +3188,7 @@ window.S88App.splPaths = {
   "effects/transient": "effects/dynamics/transient",
   "effects/diode-wdf": "effects/filter/diode-wdf",
   "effects/filter": "effects/filter/filter",
+  "effects/filterlab": "effects/filter/filterlab",
   "effects/formant": "effects/filter/formant",
   "effects/line-enhancer": "effects/filter/line-enhancer",
   "effects/lowpass": "effects/filter/lowpass",
@@ -3217,6 +3240,16 @@ window.S88App.splPaths = {
   "instruments/sub-organ-brass": "instruments/hybrids/sub-organ-brass",
   "instruments/supersaw-board": "instruments/hybrids/supersaw-board",
   "instruments/talking-acid": "instruments/hybrids/talking-acid",
+  "libraries/filterlab": "libraries/labs/filterlab",
+  "libraries/filters": "libraries/labs/filters",
+  "libraries/follow-band": "libraries/labs/follow-band",
+  "libraries/frame": "libraries/labs/frame",
+  "libraries/fuzzlab": "libraries/labs/fuzzlab",
+  "libraries/lab-parts": "libraries/labs/lab-parts",
+  "libraries/lab-presets": "libraries/labs/lab-presets",
+  "libraries/limitlab": "libraries/labs/limitlab",
+  "libraries/movement": "libraries/labs/movement",
+  "libraries/path": "libraries/labs/path",
   "libraries/cabinet-control": "libraries/modular/cabinet-control",
   "libraries/cabinet-filters": "libraries/modular/cabinet-filters",
   "libraries/cabinet-sequence": "libraries/modular/cabinet-sequence",
@@ -3392,6 +3425,7 @@ window.S88App.splLibraries = {
   "dsp": {"funcs":{},"fields":{},"uses":[]},
   "effects": {"funcs":{"effect_build":["p"],"turn_on":["t","slot","name","amount"],"turn":["name","amount"]},"fields":{},"uses":[]},
   "euclid": {"funcs":{"euclid":["steps","n","rot"],"onsets":["steps","n","rot"],"picture":["steps","n","rot"]},"fields":{},"uses":[]},
+  "films": {"funcs":{"loops":["t","studies"],"found":["t","name","gain"],"metal":["t"],"sweep":["t"],"pulses":["t"],"printed":["t"],"deck":["name"],"echo":["decks","time","feedback","level"],"tape":["t","media","name","bar","steps","s"],"score":["decks","tapes","bars","cues","fade"],"found_sounds":["t"],"negative":["k","bg","s"],"strip":["k","frames"],"mark":["f","tool","wide","xs","ys"],"drawn_line":["f","tool","wide","x"],"contact":["s"],"fault":["how","amount","drive","chance"],"words":["title","line","colour","wide","at","long","fade"],"still":["x","y","w","h","opacity"]},"fields":{"strip":["kind","name","scene","every"],"mark":["tool","wide","at","x","y"],"still":["x","y","w","h","scale","rot","rx","ry","opacity"]},"uses":["songs","hundred"]},
   "fm": {"funcs":{"char_code":["c"],"name10":["s"],"op6":["o"],"fm6":["v"],"ratios4":[],"op4":["o"],"fm4":["v"],"fm_patch":["p","kind","numbers"]},"fields":{},"uses":["presets"]},
   "games": {"funcs":{"game_build":["text"]},"fields":{},"uses":[]},
   "genre-ears": {"funcs":{"listen_room":["g"]},"fields":{},"uses":["genre-room"]},
@@ -3404,6 +3438,16 @@ window.S88App.splLibraries = {
   "hear": {"funcs":{"setting":["goal","ask","k","lo","hi","to","recap"],"measuring":["goal","ask","k","what","lo","hi","to","recap"],"choosing":["goal","ask","on","recap"],"switching":["goal","ask","part","n","recap"],"comparing":["goal","ask","ways","recap"],"matching":["goal","ask","hz","recap"],"pulsing":["goal","ask","on","n","recap"],"sweeping":["goal","ask","k","by","to","recap"],"shaping":["goal","ask","ks","n","recap"],"carrying":["ask","recap"],"starts":["s","scene","v"],"one_way":["label","v"],"also":["s","ks"],"with_tones":["s"],"with_ways":["s","ways"],"between":["s","k","lo","hi"],"showing":["s","what"]},"fields":{"switching":["set","goal","ask","parts","show","check","recap"],"comparing":["set","goal","ask","pick","show","check","recap"],"matching":["set","goal","ask","move","to","show","check","recap"],"pulsing":["set","goal","ask","show","check","recap"],"shaping":["set","goal","ask","move","show","check","recap"],"carrying":["set","goal","ask","keep","show","check","recap"],"one_way":["label","v"]},"uses":[]},
   "instrument": {"funcs":{"instrument":["name"],"part":["i","id","kind","values","fitted"],"tuned":["i","id","kind","values","ratio"],"excite":["i","x","port"],"between":["i","x","up","down"],"tie":["i","a","b","area"],"chest":["i","x","ports","areas"],"unison":["i","x","ports"],"bridge":["i","board","strings"],"radiate":["i","r","to"],"play":["i","exciters","dampers","soft","loud","release"],"control":["i","name","tip","value","moves"],"move":["p","param","lo","hi","curve"],"shape":["name"],"lane":["i","name","p","points"],"shapes":["i","name","p","points"],"chain":["i","ids"],"kit":["name"],"zone":["k","lo","hi","inst","pitchHz"],"keys_for":["i","lo","hi"],"json":["x"]},"fields":{"instrument":["instrument","parts","joins","radiate","play","controls","lanes"],"move":["part","param","lo","hi","curve"],"shape":["lane"],"kit":["instrument","gain","zones","range"]},"uses":[]},
   "intervals": {"funcs":{"tonalquality":["steps","span"]},"fields":{},"uses":[]},
+  "filterlab": {"funcs":{"layout":[]},"fields":{},"uses":["frame","filters"]},
+  "filters": {"funcs":{"types":[],"solvers":[],"choice":["i"],"section":["n","start","side","offset","edge"]},"fields":{},"uses":[]},
+  "follow-band": {"funcs":{},"fields":{},"uses":[]},
+  "frame": {"funcs":{"make":["block","front","parts","joins","recipes"]},"fields":{},"uses":["path","movement","lab-presets"]},
+  "fuzzlab": {"funcs":{"layout":[]},"fields":{},"uses":["frame","lab-parts"]},
+  "lab-parts": {"funcs":{"bends":[],"stage":["n","start"]},"fields":{},"uses":[]},
+  "lab-presets": {"funcs":{"expand":["fields","recipes"]},"fields":{},"uses":[]},
+  "limitlab": {"funcs":{"section":["n","start"],"layout":[]},"fields":{},"uses":["frame"]},
+  "movement": {"funcs":{"movement":[],"routes":[]},"fields":{},"uses":[]},
+  "path": {"funcs":{"path":["mode","many"]},"fields":{},"uses":[]},
   "lesson": {"funcs":{"lesson":["title"],"step":["title"],"play":["how"],"notesof":["t"]},"fields":{},"uses":["pitch"]},
   "line": {"funcs":{"singing":["goal","ask","notes","recap"],"hearing":["goal","ask","secs","recap"],"moving":["goal","ask","at","recap"],"shaping":["goal","ask","shape","way","recap"],"leaping":["goal","ask","n","way","recap"],"leaving":["goal","ask","which","recap"],"waiting":["goal","ask","note","n","recap"],"holding":["goal","ask","among","note","recap"],"rescaling":["goal","ask","among","to","recap"],"pitching":["goal","ask","note","lo","hi","recap"],"laying":["goal","ask","pieces","order","recap"],"sliding":["goal","ask","i","from","recap"],"slowing":["goal","ask","i","from","lo","hi","recap"],"gracing":["goal","ask","i","among","is","recap"],"speeding":["goal","ask","lo","hi","recap"],"players":["goal","ask","which","recap"],"trailing":["goal","ask","lo","hi","recap"],"picking":["goal","ask","among","shape","recap"],"making":["goal","ask","n","recap"],"keeping":["ask","recap"],"begins":["s","id","line"],"with_line":["s","line"],"with_second":["s","line","sound"],"on":["s","sound"],"over":["s","note","sound"],"starting":["s","name","value"],"also":["s","name","value"]},"fields":{"singing":["set","goal","ask","keys","show","check","recap"],"hearing":["set","goal","ask","show","check","recap"],"moving":["set","goal","ask","move","show","check","recap"],"shaping":["set","goal","ask","move","way","show","check","recap"],"leaping":["set","goal","ask","move","way","show","check","recap"],"leaving":["set","goal","ask","press","show","check","recap"],"waiting":["set","goal","ask","press","show","check","recap"],"holding":["set","goal","ask","lows","show","check","recap"],"rescaling":["set","goal","ask","scales","show","check","recap"],"pitching":["set","goal","ask","pitch","show","check","recap"],"laying":["set","goal","ask","pieces","show","check","recap"],"sliding":["set","goal","ask","press","from","show","check","recap"],"slowing":["set","goal","ask","slideBar","show","check","recap"],"gracing":["set","goal","ask","press","graces","show","check","recap"],"speeding":["set","goal","ask","rateBar","show","check","recap"],"players":["set","goal","ask","players","show","check","recap"],"trailing":["set","goal","ask","players","behindBar","show","check","recap"],"picking":["set","goal","ask","blind","shapes","show","check","recap"],"making":["set","goal","ask","move","show","check","recap"],"keeping":["set","goal","ask","keep","show","check","recap"]},"uses":[]},
   "lists": {"funcs":{"unique":["xs"],"tally":["xs","v"],"wrap_at":["xs","i"],"rotate_list":["xs","k"],"flatten":["xs"],"lerp":["a","b","t"],"pad_left":["x","n","ch"],"pad_right":["x","n","ch"]},"fields":{},"uses":[]},
@@ -3765,6 +3809,12 @@ window.S88App.splMetadata = {
     "icon": "fx:FUZZ",
     "about": "Lower Fuzz, then raise Bias. Listen for a brighter edge as the two halves of the wave become uneven."
   },
+  "effects/fuzzlab": {
+    "title": "Fuzzlab",
+    "insert": "FUZZLAB",
+    "icon": "fx:DRIVE",
+    "about": "Mix bends and grit across the bands of a sound."
+  },
   "effects/half-squash": {
     "title": "Half Squash",
     "factory": "19",
@@ -3832,6 +3882,12 @@ window.S88App.splMetadata = {
     "icon": "fx:TRANSIENT",
     "about": "Shorten Test hold to hear the release. Lower Velocity to hear a softer strike."
   },
+  "effects/limitlab": {
+    "title": "Limitlab",
+    "insert": "LIMITLAB",
+    "icon": "fx:LIMITER",
+    "about": "Set the threshold and timing, then shape a band or duck it from another track. Ceiling limits the wet path."
+  },
   "effects/look-comp": {
     "title": "Look Comp",
     "factory": "14",
@@ -3885,6 +3941,12 @@ window.S88App.splMetadata = {
     "insert": "FILTER",
     "icon": "fx:FILTER",
     "about": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge."
+  },
+  "effects/filterlab": {
+    "title": "Filterlab",
+    "insert": "FILTERLAB",
+    "icon": "fx:FILTER",
+    "about": "Sweep two filters together or split a sound between them."
   },
   "effects/formant": {
     "title": "Formant",
@@ -4140,6 +4202,26 @@ window.S88App.splMetadata = {
     "icon": "fx:VINYL",
     "about": "Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns."
   },
+  "films/afterimage": {
+    "title": "Afterimage",
+    "about": "A slow pad and a bell that slips against it, while stars open over a field of plasma and close again.",
+    "icon": "vidWaves"
+  },
+  "films/lunar-relay": {
+    "title": "Lunar Relay",
+    "about": "Slow loops at half speed and backwards, and round shapes that leave light behind them on the film.",
+    "icon": "studioTape"
+  },
+  "films/return-path": {
+    "title": "Return Path",
+    "about": "A drum machine and a folding bass over a grid; the rhythm drops out into noise, and the grid comes back.",
+    "icon": "vidDiamond"
+  },
+  "films/switchyard": {
+    "title": "Switchyard",
+    "about": "Five loops on three tape decks, and hard shapes printed on film eight frames to the second.",
+    "icon": "studioTape"
+  },
   "instruments/gm-128": {
     "title": "GM-128 Universal Synth",
     "about": "General MIDI 128 instrument loader built with BUILT v2 (change prog 0..127 for any GM sound)."
@@ -4199,6 +4281,10 @@ window.S88App.splMetadata = {
   "libraries/dsp": {
     "title": "DSP Building Blocks",
     "about": "Composable sample-rate DSP modules usable via use \"dsp\" as dsp and | pipes."
+  },
+  "libraries/follow-band": {
+    "title": "Follow band",
+    "about": "Band-limit the outside key or the unprocessed input before the shared envelope."
   },
   "loss/digital": {
     "title": "Digital memory",

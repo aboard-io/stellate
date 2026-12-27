@@ -2,11 +2,22 @@
 // The file is read as text and never run. tools/import_midi.mjs uses it for a score that has no MIDI file beside it, and for where
 // the repeats of one that has are; `node tools/lily_notes.mjs FILE.ly FILE.mid` holds the two against each other.
 import Marks from '../ui/os/doc/score-marks.js';
-import { parse } from './lily_dynamics.mjs';
+import { parse, sounding } from './lily_dynamics.mjs';
 
 const FEEL = [0, 2, 4, 5, 7, 9, 11], NAMES = 'CDEFGAB';
 const midi = q => 48 + 12 * q.o + FEEL[q.s] + q.a;
 const GRACE = 9 / 40; // (how long LilyPond plays a grace note, of what is written: it comes before the beat)
+
+/** a staff's notes with their ornaments, dots and rolled chords played @param {any[]} notes @param {{ t: number, f: number }[]} keys the
+ *  signatures, in fifths @param {{ quarter?: number, above?: boolean }} o */
+export const sounded = (notes, keys, o) => notes.flatMap(({ orn, roll, dot, wedge, ten, ...x }) => {
+    if (roll) { const late = Math.min(0.045 / (o.quarter || 0.6) * 4, x.d / 3) * roll; x.t += late; x.d -= late; }
+    if (dot || wedge) return [{ ...x, d: x.d * Marks.length({ dot, wedge, ten }) }];
+    if (!orn) return [x];
+    const sign = /^(mordent|turn|prall)$/.test(orn) ? orn : orn === 'reverseturn' ? 'back turn' : 'trill';
+    return Marks.ornament({ ...x, at: x.t, orn: sign }, { quarter: o.quarter || 0.6, above: o.above, fifths: (keys.filter(k => k.t <= x.t + 1e-6).pop() || { f: 0 }).f })
+      .map(y => ({ t: y.at, d: y.d, n: y.n, v: y.soft ? 76 : 80, ...(x.fi && !y.under ? { fi: x.fi } : {}) })).map((y, i) => (x.w && !i ? { ...y, w: x.w } : y));
+  });
 
 /** one \score as { parts: [{ id, name, notes: [{ t, d, n, v }] }], tempos, meters, key, pickup, order, end }, times in quarter notes
  *  @param {any} score @param {{ unfold?: boolean, plain?: boolean, quarter?: number, above?: boolean }} [o] unfold: its repeats played
@@ -24,7 +35,7 @@ export function notesOf(score, o = {}) {
   }
   const sung = new Map(), top = new Map();
   const unfold = !!o.unfold, keys = [];
-  const staves = new Map(), meters = [], tempos = [], turns = []; const bars = []; let key = '', pickup = 0, count = 0, chord = null, ornaments = 0, down = 0, from = 0;
+  const staves = new Map(), meters = [], tempos = [], turns = []; const bars = []; let key = '', pickup = 0, count = 0, chord = null, ornaments = 0, down = 0, from = 0, loose = null; const free = [];
   const staff = (name, made) => { const id = name || '#' + ++count; if (!staves.has(id)) staves.set(id, { name, notes: [], open: new Map(), made: Infinity }); const s = staves.get(id); if (made && s.made === Infinity) s.made = ++count; return s; };
   const first = staff('', false), firstMade = () => [...staves.values()].sort((a, b) => a.made - b.made)[0];
   const put = (s, t, d, n, tie, more) => {
@@ -56,6 +67,7 @@ export function notesOf(score, o = {}) {
       case 'position': if (t < 1e-6) from = m.at; return t;
       case 'time': if (by !== 1) { let num = m.num * by, den = m.den; while (den > 4 && Math.abs(num / 2 - Math.round(num / 2)) < 1e-6) { num /= 2; den /= 2; } num = Math.round(num); if (!meters.some(x => Math.abs(x.t - t) < 1e-6)) meters.push({ t, num, den }); return t; } // (a staff in triplets of its own: its bar is as long as the others')
         if (!meters.some(x => Math.abs(x.t - t) < 1e-6)) meters.push({ t, num: m.num, den: m.den }); return t;
+      case 'free': if (m.on) { if (loose === null) loose = t; } else if (loose !== null) { if (t > loose + 1e-6 && !free.some(x => Math.abs(x.b - t) < 1e-6)) free.push({ a: loose, b: t }); loose = null; } return t; // (a cadenza: its bar is as long as it is)
       case 'tempo': if (!tempos.some(x => Math.abs(x.t - t) < 1e-6)) tempos.push({ t, bpm: m.bpm }); return t;
       case 'bar': bars.push(t); return t;
       case 'partial': if (t < 1e-6) pickup = m.d; return t;
@@ -65,26 +77,22 @@ export function notesOf(score, o = {}) {
         const volta = m.kind === 'volta', alt = o.once && volta ? (m.alt || []).slice(-1) : m.alt || [], n = volta && !c.un ? 1 : m.n, turn = { a: t, b: 0, n: m.n, alts: [] };
         for (let k = 0; k < n; ++k) { t = walk(m.m, t, by, c); if (!k) turn.b = t; if (alt.length && (c.un || !volta)) t = walk(alt[Math.max(0, k - (m.n - alt.length))], t, by, c); }
         if (alt.length && volta && !c.un) for (const x of alt) { const a = t; t = walk(x, t, by, c); turn.alts.push([a, t]); }
-        if (volta && !c.un && m.n > 1 && !turns.some(x => Math.abs(x.a - turn.a) < 1e-6)) turns.push(turn);
+        if (volta && !c.un && m.n > 1 && sounding(m) && !turns.some(x => Math.abs(x.a - turn.a) < 1e-6)) turns.push(turn);
         return t;
       }
       default: return t;
     }
   };
-  const end = walk(score.m, 0, 1, { staff: first, un: unfold });
-  meters.sort((a, b) => a.t - b.t); for (let i = meters.length - 1; i > 0; --i) if (meters[i].num === meters[i - 1].num && meters[i].den === meters[i - 1].den) meters.splice(i, 1);
+  let end = walk(score.m, 0, 1, { staff: first, un: unfold });
+  const last = Math.max(0, ...[...staves.values()].flatMap(s => s.notes.map(x => x.t + x.d))); if (last && end > last + 16) end = last; // (a line of tempos or pedals that says too many bars)
+  for (const x of free) if (!meters.some(m => Math.abs(m.t - x.b) < 1e-6)) { const m = meters.filter(m => m.t < x.b).sort((a, b) => b.t - a.t)[0] || { num: 4, den: 4 }; meters.push({ t: x.b, num: m.num, den: m.den }); }
+  const afresh = m => free.some(x => Math.abs(x.b - m.t) < 1e-6);
+  meters.sort((a, b) => a.t - b.t); for (let i = meters.length - 1; i > 0; --i) if (meters[i].num === meters[i - 1].num && meters[i].den === meters[i - 1].den && !afresh(meters[i])) meters.splice(i, 1);
   if (from && !pickup) { const m = meters[0] || { num: 4, den: 4 }; pickup = Math.max(0, m.num * 4 / m.den - from); } // (an upbeat said by where in the bar it begins)
   // the bar lines the engraver wrote are where the metre has them, or a length or a pitch was read wrong
-  const line = t => { let at = pickup, m = meters[0] || { t: 0, num: 4, den: 4 }, k = 0; for (;;) { while (meters[k + 1] && meters[k + 1].t <= at + 1e-6) m = meters[++k]; if (at >= t - 1e-3) return Math.abs(at - t) < 1e-3; at += m.num * 4 / m.den; } };
-  const off = [...new Set(bars.filter(t => t > 1e-6 && !line(t)).map(t => Math.round(t * 100) / 100))];
-  if (!o.plain) for (const s of staves.values()) s.notes = s.notes.flatMap(({ orn, roll, dot, wedge, ten, ...x }) => {
-    if (roll) { const late = Math.min(0.045 / (o.quarter || 0.6) * 4, x.d / 3) * roll; x.t += late; x.d -= late; }
-    if (dot || wedge) return [{ ...x, d: x.d * Marks.length({ dot, wedge, ten }) }];
-    if (!orn) return [x];
-    const sign = /^(mordent|turn|prall)$/.test(orn) ? orn : orn === 'reverseturn' ? 'back turn' : 'trill';
-    return Marks.ornament({ ...x, at: x.t, orn: sign }, { quarter: o.quarter || 0.6, above: o.above, fifths: (keys.filter(k => k.t <= x.t + 1e-6).pop() || { f: 0 }).f })
-      .map(y => ({ t: y.at, d: y.d, n: y.n, v: y.soft ? 76 : 80, ...(x.fi && !y.under ? { fi: x.fi } : {}) })).map((y, i) => (x.w && !i ? { ...y, w: x.w } : y));
-  });
+  const line = t => { let at = pickup, m = meters[0] || { t: 0, num: 4, den: 4 }, k = 0; for (;;) { while (meters[k + 1] && meters[k + 1].t <= at + 1e-6) m = meters[++k]; if (at >= t - 1e-3) return Math.abs(at - t) < 1e-3; at += m.num * 4 / m.den; if (meters[k + 1] && meters[k + 1].t < at - 1e-6 && afresh(meters[k + 1])) at = meters[k + 1].t; } };
+  const off = [...new Set(bars.filter(t => t > 1e-6 && !line(t) && !free.some(x => t > x.a + 1e-6 && t < x.b - 1e-6)).map(t => Math.round(t * 100) / 100))];
+  if (!o.plain) for (const s of staves.values()) s.notes = sounded(s.notes, keys, o);
   const parts = [...staves.values()].filter(s => s.notes.length).sort((a, b) => a.made - b.made).map((s, i) => ({ id: String(i), name: s.name, notes: s.notes.sort((a, b) => a.t - b.t || a.n - b.n) }));
   const r = x => Math.round(x * 1e4) / 1e4; let order = null;
   if (turns.length) { // the spans played, one after the other. A repeat inside another is not known here
@@ -93,7 +101,7 @@ export function notesOf(score, o = {}) {
       const stop = x.alts.length ? x.alts.at(-1)[1] : x.b;
       for (let k = 0; k < x.n; ++k) { const alt = x.alts[Math.max(0, k - (x.n - x.alts.length))]; order.push([k ? x.a : at, x.b]); if (alt) order.push(alt); }
       at = stop; }
-    if (at < end - 1e-6) order.push([at, end]);
+    if (at < end - 1e-6 && at < last - 1e-3) order.push([at, end]);
     const joined = []; for (const [a, b] of order) { const l = joined.at(-1); if (l && Math.abs(l[1] - a) < 1e-6) l[1] = b; else joined.push([a, b]); }
     order = joined.map(([a, b]) => r(a) + '-' + r(b)).join();
   }

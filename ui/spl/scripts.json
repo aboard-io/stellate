@@ -126,6 +126,15 @@
    "icon": "fx:FUZZ"
   },
   {
+   "id": "fuzzlab",
+   "name": "FUZZLAB",
+   "path": "spl/effects/drive/fuzzlab.spl",
+   "about": "Mix bends and grit across the bands of a sound.",
+   "folder": "drive",
+   "makes": "FUZZLAB",
+   "icon": "fx:DRIVE"
+  },
+  {
    "id": "half-squash",
    "name": "HALF SQUASH",
    "path": "spl/effects/drive/half-squash.spl",
@@ -231,6 +240,15 @@
    "icon": "fx:TRANSIENT"
   },
   {
+   "id": "limitlab",
+   "name": "LIMITLAB",
+   "path": "spl/effects/dynamics/limitlab.spl",
+   "about": "Set the threshold and timing, then shape a band or duck it from another track. Ceiling limits the wet path.",
+   "folder": "dynamics",
+   "makes": "LIMITLAB",
+   "icon": "fx:LIMITER"
+  },
+  {
    "id": "look-comp",
    "name": "LOOK COMP",
    "path": "spl/effects/dynamics/look-comp.spl",
@@ -309,6 +327,15 @@
    "about": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge.",
    "folder": "filter",
    "makes": "FILTER",
+   "icon": "fx:FILTER"
+  },
+  {
+   "id": "filterlab",
+   "name": "FILTERLAB",
+   "path": "spl/effects/filter/filterlab.spl",
+   "about": "Sweep two filters together or split a sound between them.",
+   "folder": "filter",
+   "makes": "FILTERLAB",
    "icon": "fx:FILTER"
   },
   {
@@ -6689,6 +6716,36 @@
    "path": "spl/voices/triangle.spl",
    "about": "Odd harmonics fade quickly. Compare the soft edge with a saw.",
    "icon": "oTABLE"
+  }
+ ],
+ "films": [
+  {
+   "id": "afterimage",
+   "name": "AFTERIMAGE",
+   "path": "spl/films/afterimage.spl",
+   "about": "A slow pad and a bell that slips against it, while stars open over a field of plasma and close again.",
+   "icon": "vidWaves"
+  },
+  {
+   "id": "lunar-relay",
+   "name": "LUNAR RELAY",
+   "path": "spl/films/lunar-relay.spl",
+   "about": "Slow loops at half speed and backwards, and round shapes that leave light behind them on the film.",
+   "icon": "studioTape"
+  },
+  {
+   "id": "return-path",
+   "name": "RETURN PATH",
+   "path": "spl/films/return-path.spl",
+   "about": "A drum machine and a folding bass over a grid; the rhythm drops out into noise, and the grid comes back.",
+   "icon": "vidDiamond"
+  },
+  {
+   "id": "switchyard",
+   "name": "SWITCHYARD",
+   "path": "spl/films/switchyard.spl",
+   "about": "Five loops on three tape decks, and hard shapes printed on film eight frames to the second.",
+   "icon": "studioTape"
   }
  ]
 }

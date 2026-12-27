@@ -56,10 +56,54 @@ const place = (/** @type {CommandCtx} */ c, /** @type {number} */ id, /** @type 
   return fitted(c, [O.set(T, clips(c).concat([cl]))]);
 };
 // the takes the history points at (the song's, and every song an undo or a redo can bring back), the rest let go
-A.audioGc = () => { if (!M.audioGc) return; const Doc = window.S88Doc, ids = new Set(L.mediaOf(M.song)), re = /"(?:media|firstMedia|latestMedia|worn)":(\d+)/g;
-  for (const e of (Doc.history || []).concat(Doc.future || [])) { const s = JSON.stringify(e); let m; while ((m = re.exec(s))) ids.add(+m[1]); }
-  M.audioGc([...ids]); };
-if (window.S88Doc) window.S88Doc.listeners.push(why => { if (why === 'load') setTimeout(A.audioGc, 0); });
+let importing = false, pending = false;
+A.audioGc = () => {
+  if (importing) { pending = true; return; }
+  if (!M.audioGc) return;
+  pending = false;
+  const Doc = window.S88Doc, ids = new Set(L.mediaOf(M.song));
+  const re = /"(?:media|firstMedia|latestMedia|worn)":(\d+)/g;
+  for (const e of Doc.history.concat(Doc.future)) {
+    const s = JSON.stringify(e);
+    let m;
+    while ((m = re.exec(s))) ids.add(+m[1]);
+    for (const op of (e.ops || []).concat(e.inv || [])) {
+      if (op.op === 'set' && /^(media|firstMedia|latestMedia|worn)$/.test(String(op.path.at(-1))))
+        ids.add(op.value);
+    }
+  }
+  return M.audioGc([...ids]);
+};
+window.S88Doc?.listeners.push((why, ops) => {
+  if (why === 'load' || M.takes?.length && ops.some(op => !op.path.length)) setTimeout(A.audioGc, 0);
+});
+
+let imports = Promise.resolve(false);
+A.openRecorded = ({ song, media }, current, open) => {
+  if (!media?.length) return Promise.resolve(current() && open(song));
+  const accept = async () => {
+    if (!current()) return false;
+    await /** @type {any} */ (window).S88Takes?.ready();
+    if (!current()) return false;
+    importing = true;
+    let opened = false;
+    try {
+      const map = await M.audioIn(media);
+      const missing = media.find(m => !map[m.id]);
+      if (missing) throw Error('There is no room for the recording ' + missing.name);
+      opened = current() && open(L.remapMedia(O.clone(song), map));
+      return opened;
+    } finally {
+      importing = false;
+      if (!opened || pending) {
+        await A.audioGc();
+        await M.refreshTakes();
+      }
+    }
+  };
+  imports = imports.then(accept, accept);
+  return imports;
+};
 /** A clip's fixed notes (docs/PITCH.md) after an edit that moves the take's frames. A note the edit goes through is let go.
  * @param {any[]} notes @param {string} op @param {number} from @param {number} to @param {number} grown how much longer the take is */
 A.sungMoved = (notes, op, from, to, grown) => {

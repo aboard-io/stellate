@@ -344,6 +344,21 @@ test('every word the views of the ten lessons ask for is in the English file', (
   assert.deepEqual(missing, []);
 });
 
+test('Show me changes the song itself, so that it is heard, and gives the song back', async () => {
+  const H = await getBoot(), { C, A, M } = kit, wrong = [], song = () => JSON.stringify(M.song.tracks.map(({ patterns, ...t }) => t)) + JSON.stringify(M.song.mix);
+  for (const id of ['strings', 'bowed', 'winds', 'struck', 'formants'].map(x => 'acoustics-' + x).concat(['gain', 'eq', 'dynamics', 'space', 'master'].map(x => 'prod-' + x))) {
+    await C.exec('room.open', { name: id }); await H.tick(3); await C.exec('room.reset'); await H.tick(3);
+    for (const [k, s] of A.room().lesson.entries()) {
+      if (!s.show?.length) continue;
+      await C.exec('room.step', { k }); await H.tick(2); const was = song(), seen = new Set(); let ok = false, over = false;
+      const showing = C.exec('room.show'); Promise.resolve(showing).then(() => { over = true; });
+      for (let i = 0; i < 400 && !over; i++) { await H.wait(50); await H.tick(1); seen.add(song()); ok ||= !!A.roomScore()?.ok; }
+      if (seen.size < 2) wrong.push(`${id} ${k + 1}: nothing is heard to change`); if (s.to && !ok) wrong.push(`${id} ${k + 1}: it does not show the answer`); if (song() !== was) wrong.push(`${id} ${k + 1}: the song is not given back`);
+    }
+  }
+  await C.exec('room.leave'); assert.deepEqual(wrong, []);
+});
+
 // ---- what a step says of the sound, in the sound: the song before and after its control is set, from the real engine
 /** [lesson, step, the part alone or the whole mix, what its words promise of A (before) and B (after)] */
 const PROMISES = [

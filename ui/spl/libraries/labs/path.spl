@@ -1,0 +1,23 @@
+# Ordered stereo operations. Each branch starts with its own copy of the input.
+# The host takes dry before this list and mixes against the matched reference.
+export def path(mode, many)
+  let ops = ["input"]
+  if mode >= 2
+    push(ops, "split")
+  end
+  for i in 0..many
+    push(ops, f"part{i}")
+  end
+  if mode >= 2
+    push(ops, "sum")
+  end
+  if mode == 1
+    push(ops, "parallel")
+  end
+  push(ops, "output")
+  return ops
+end
+
+export dsp blend(dry, wet, amount)
+  return dry * (1 - amount) + wet * amount
+end

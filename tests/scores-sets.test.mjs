@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { readKern } from '../tools/kern.mjs';
 import { notesOf, scoresOf } from '../tools/lily_notes.mjs';
 
 const need = createRequire(import.meta.url), json = f => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
@@ -26,11 +27,11 @@ const WTC = 'The Well-Tempered Clavier, Book I';
 /** a prelude or a fugue of each: [number, key, BWV] */
 const pairs = list => list.map(([kind, n, key, bwv]) => `${{ P: 'Prelude', F: 'Fugue' }[kind]} ${n} in ${key}, BWV ${bwv}`);
 const both = (n, key, bwv, minor) => [['P', n, key, bwv], ['F', n, minor || key, bwv]], sonata = (op, ...mv) => mv.map(m => `Sonata in ${op}: ${m}`);
+const KEYS = 'C major,C minor,C sharp major,C sharp minor,D major,D minor,E flat major,E flat minor,E major,E minor,F major,F minor,F sharp major,F sharp minor,G major,G minor,A flat major,G sharp minor,A major,A minor,B flat major,B flat minor,B major,B minor'.split(',');
 const SETS = {
   'Bach, Johann Sebastian': {
-    [WTC]: pairs([...both(1, 'C major', 846), ...both(2, 'C minor', 847), ...both(3, 'C sharp major', 848), ...both(4, 'C sharp minor', 849), ...both(5, 'D major', 850), ...both(6, 'D minor', 851), ...both(8, 'E flat minor', 853, 'D sharp minor'), ['P', 9, 'E major', 854], ...both(10, 'E minor', 855), ...both(11, 'F major', 856),
-      ...both(12, 'F minor', 857), ...both(15, 'G major', 860), ...both(16, 'G minor', 861), ...both(17, 'A flat major', 862), ...both(20, 'A minor', 865), ...both(24, 'B minor', 869)]),
-    'The Well-Tempered Clavier, Book II': pairs([...both(1, 'C major', 870), ...both(2, 'C minor', 871), ['P', 6, 'D minor', 875]]),
+    [WTC]: pairs(KEYS.flatMap((k, i) => both(i + 1, k, 846 + i, i === 7 ? 'D sharp minor' : k))),
+    'The Well-Tempered Clavier, Book II': pairs(KEYS.flatMap((k, i) => both(i + 1, i === 7 ? 'D sharp minor' : k, 870 + i))),
     'Goldberg Variations': ['Goldberg Variations: Aria', ...Array.from({ length: 30 }, (_, i) => 'Goldberg Variation ' + (i + 1))].map(x => x + ', BWV 988') },
   'Beethoven, Ludwig van': {
     'Piano sonatas': [...sonata('F minor, Op. 2 No. 1', 'Allegro', 'Adagio', 'Menuetto', 'Prestissimo'), ...sonata('C minor, Op. 13', 'Grave, Allegro di molto e con brio', 'Adagio cantabile', 'Rondo'), ...sonata('C sharp minor, Op. 27 No. 2', 'Adagio sostenuto', 'Allegretto', 'Presto agitato'),
@@ -38,9 +39,10 @@ const SETS = {
       ...sonata('G major, Op. 79', 'Presto alla tedesca', 'Andante', 'Vivace'), ...sonata('E minor, Op. 90', 'With liveliness', 'Not too fast, and very singing')],
     'Bagatelles and other piano pieces': ['Fur Elise, WoO 59', 'Minuet in E flat major, WoO 82', 'Rondo a capriccio in G major, Op. 129'] },
   'Chopin, Frédéric': {
-    Nocturnes: ['B flat minor, Op. 9 No. 1', 'E flat major, Op. 9 No. 2', 'B major, Op. 9 No. 3', 'D flat major, Op. 27 No. 2', 'E minor, Op. 72 No. 1'].map(x => 'Nocturne in ' + x),
+    Nocturnes: ['B flat minor, Op. 9 No. 1', 'E flat major, Op. 9 No. 2', 'B major, Op. 9 No. 3', 'F major, Op. 15 No. 1', 'F sharp major, Op. 15 No. 2', 'G minor, Op. 15 No. 3', 'C sharp minor, Op. 27 No. 1', 'D flat major, Op. 27 No. 2', 'B major, Op. 32 No. 1', 'A flat major, Op. 32 No. 2', 'G minor, Op. 37 No. 1', 'G major, Op. 37 No. 2',
+      'C minor, Op. 48 No. 1', 'F sharp minor, Op. 48 No. 2', 'F minor, Op. 55 No. 1', 'E flat major, Op. 55 No. 2', 'B major, Op. 62 No. 1', 'E major, Op. 62 No. 2', 'E minor, Op. 72 No. 1', 'C sharp minor, B. 49'].map(x => 'Nocturne in ' + x),
     Preludes: [...'C major,A minor,G major,E minor,D major,B minor,A major,F sharp minor,E major,C sharp minor,B major,G sharp minor,F sharp major,E flat minor,D flat major,B flat minor,A flat major,F minor,E flat major,C minor,B flat major,G minor,F major,D minor'.split(',').map((k, i) => `Prelude in ${k}, Op. 28 No. ${i + 1}`), 'Prelude in C sharp minor, Op. 45'] },
-  'Mendelssohn, Felix': { 'Songs Without Words': ['Song Without Words in E major, Op. 19 No. 1', 'Song Without Words in F sharp minor, Op. 19 No. 5', 'Venetian Gondola Song, Op. 19 No. 6', 'Venetian Gondola Song, Op. 30 No. 6', 'Folk Song, Op. 53 No. 5', 'Song Without Words in F major, Op. 85 No. 1', 'Song Without Words in C major, Op. 102 No. 3'] },
+  'Mendelssohn, Felix': { 'Songs Without Words': ['Song Without Words in E major, Op. 19 No. 1', 'Hunting Song, Op. 19 No. 3', 'Song Without Words in F sharp minor, Op. 19 No. 5', 'Venetian Gondola Song, Op. 19 No. 6', 'Song Without Words in E flat major, Op. 30 No. 1', 'Venetian Gondola Song, Op. 30 No. 6', 'Folk Song, Op. 53 No. 5', 'Song Without Words in F major, Op. 85 No. 1', 'Song Without Words in C major, Op. 102 No. 3'] },
 };
 const books = (base, list) => list.map(([n, name]) => base.replace('#', n) + name), keys = (list, of) => list.map(([n, key]) => of(n, key));
 const BEGIN = {
@@ -115,4 +117,20 @@ test('fingers and words that are printed are on their notes', () => {
   assert.match(said('twinkle-twinkle'), /fi: 1, w: "Twin/); // both from one page
   const words = [...said('in-der-ferne').matchAll(/\bw: "([^"]*)"/g)].map(x => x[1]).join(' ').replace(/- /g, '');
   assert.equal(words, 'Nun leb wohl, du kleine Gasse, nun ade du stilles Dach! Vater, Mutter sahn mir traurig, und die Liebste sah mir nach, und die Liebste sah mir nach.');
+});
+
+test('LilyPond written by hand: names for looks, cadenzas, endings inside a repeat', () => {
+  const page = (text, o) => notesOf(scoresOf(text)[0], o), pitches = (text, o) => page(text, o).parts[0].notes.map(x => x.n);
+  assert.deepEqual(pitches("shift = \\tweak NoteColumn.force-hshift 0.1 \\etc small = \\markup \\tiny \\natural tune = { c'4 \\shift d' } \\score { \\new Staff \\tune }"), [60, 62]);
+  assert.deepEqual(pitches("\\score { \\new Staff { \\repeat volta 2 { c'4 \\alternative { { d'4 } { e'4 } } } } }", { unfold: true }), [60, 62, 60, 64]);
+  const free = page("\\score { \\new Staff { \\time 3/4 c'2. | \\cadenzaOn d'1 d'1 \\cadenzaOff \\bar \"|\" e'2. | f'2. | } }"); assert.deepEqual(free.off, []); assert.equal(free.end, 17);
+  assert.deepEqual(page("\\score { \\new Staff { \\magnifyMusic 0.7 { c'4 d' } \\after 4 \\p e'2 } }").parts[0].notes.map(x => [x.t, x.d, x.n]), [[0, 1, 60], [1, 1, 62], [2, 2, 64]]);
+});
+test('Humdrum is read: voices, ties, tuplets, grace notes, upbeats and bars of their own length', () => {
+  const rows = (...l) => readKern(l.join('\n').replace(/ {2,}/g, '\t'), { plain: true }), of = p => p.notes.map(x => [+x.t.toFixed(3), +x.d.toFixed(3), x.n]);
+  const s = rows('**kern  **kern  **dynam', '*staff2  *staff1  *staff1', '*k[f#]  *k[f#]  *', '*G:  *G:  *', '*M2/4  *M2/4  *', '*MM60  *MM60  *', '4r  4dd  p', '=1  =1  =1', '*  *^  *', '2GG 2G  4b-  [2g  <', '.  12a  .  .', '.  12b  .  .', '.  12cc#  .  .', '=2  =2  =2  =2', '.  8qdd  .  .', '4C  4ee  4g]  [', '4D  4r  4f  f', '*  *v  *v  *', '==  ==  ==', '*-  *-  *-');
+  assert.deepEqual(of(s.parts[0]).filter(x => x[1] > .2), [[0, 1, 74], [1, 3, 67], [1, 1, 70], [2, .333, 69], [2.333, .333, 71], [2.667, .333, 73], [3, 1, 76], [4, 1, 65]]);
+  assert.deepEqual(of(s.parts[1]), [[1, 2, 43], [1, 2, 55], [3, 1, 48], [4, 1, 50]].toSorted((a, b) => a[0] - b[0] || a[2] - b[2]));
+  assert.equal(s.parts[0].notes.filter(x => x.grace).length, 1); assert.deepEqual([s.key, s.pickup, s.tempos[0].bpm, s.off.length], ['G major', 1, 60, 0]); assert.deepEqual(s.marks.map(m => m[1]), ['p', '<', '!', 'f']);
+  const long = rows('**kern', '*M2/4', '2c', '=1', '2d', '4e', '=2', '2f', '=='); assert.deepEqual([long.off.length, long.fresh, long.end], [0, [5], 7]);
 });

@@ -83,7 +83,7 @@ float* turnPlace(Song& s, const TurnKey& k) {
     case MIX_TRK_PAN: return t ? &t->pan : nullptr;
     case MIX_TRK_DEPTH: return t && t->depth >= 0 ? &t->depth : nullptr; // (one that is not on the stage has no place to move)
     case MIX_BUS_DEPTH: return g && g->depth >= 0 ? &g->depth : nullptr;
-    case MIX_STAGE: { float* const at[4] = { &s.stage.size, &s.stage.walls, &s.stage.ear, &s.stage.mix }; return s.stage.here && k.c >= 0 && k.c < 4 ? at[k.c] : nullptr; }
+    case MIX_STAGE: { float* const at[5] = { &s.stage.size, &s.stage.walls, &s.stage.ear, &s.stage.mix, &s.stage.level }; return s.stage.here && k.c >= 0 && k.c < 5 ? at[k.c] : nullptr; }
     case MIX_TRK_WIDTH: return t ? &t->width : nullptr;
     case MIX_TRK_SEND: return t && snd ? &t->sends[k.c] : nullptr;
     case MIX_TRK_VEC_X: return t ? &t->vecX : nullptr;
@@ -107,6 +107,7 @@ float* turnPlace(Song& s, const TurnKey& k) {
 // ---- what goes in steps. The effects' lists (ui/model.js has the same: tests/turns.test.mjs holds the two together), and
 // those that move how late the effect is: every way through the desk is measured again for each of its values
 bool knobSteps(int type, int q) {
+    if (isLab(type)) return lab::steps(type, q);
     if (type == INS_FURNACE) return furnace::steps(q);
     if (type == INS_MORTAR) return mortar::steps(q);
     if (type == INS_SAWMILL) return sawmill::steps(q);

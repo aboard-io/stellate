@@ -28,6 +28,32 @@ test('every step strikes once, whatever the wheel, the spring and how hard', asy
   assert.deepEqual(odd.slice(0, 12), [], odd.length + ' in all');
 });
 
+test('behind a clutch the song has the same blows, played to or begun near', async () => {
+  // (with a weight that can pull them: a train that stalls is another matter. None lost, none more. Three hard hammers on small wheels hold it back for some steps as it takes hold: there they may be a step or so apart)
+  const e = await engine(M.initSong(1)), odd = [];
+  for (let k = 0; k < 40; ++k) {
+    const r = dice(9500 + k), teeth = r.of([8, 16, 32]), len = r.of([8, 16]), hold = r.to(1, 3), parts = [F.part('clutch', 2, { teeth: 16, by: 1, at: 42, of: 4, hold, from: r.to(0, 3), out: 16 }), ...['skin', 'snare', 'hat'].slice(0, r.to(1, 3)).map((what, i) => F.part('hammer', 3 + i, { teeth, by: 2, at: 60 * i, what, len, notes: some(r, len, 0.4).map(q => ({ s: q, v: r.to(50, 127) })) }))];
+    const s = F.read({ ...F.start('empty'), drive: { fly: 65, error: 0, weight: 8 }, parts }), from = 64 + r.to(0, 60), hits = (a, b) => { const l = e.call('fourthHits', F.spec(s), a, b), o = []; for (let i = 0; i < l.length; i += 7) if (l[i + 6] === 4 && l[i] >= from + 1 && l[i] < from + 31) o.push([l[i], l[i + 3], l[i + 4]]); return o; };
+    const all = hits(0, from + 32), near = hits(from, from + 32); if (all.length !== near.length || all.some((x, i) => !near.some(y => y[1] === x[1] && y[2] === x[2] && Math.abs(y[0] - x[0]) < 1.5))) odd.push(`${k}: ${parts.length - 1} hammers of ${teeth}, from ${from}: ${all.length} and ${near.length}`);
+  }
+  assert.deepEqual(odd, []);
+});
+
+test('a step wheel comes to its place and stays: a pin that is clear of its stops plucks once a turn, however heavy the wheel', async () => {
+  const e = await engine(M.initSong(1)), odd = [];
+  for (let k = 0; k < 60; ++k) {
+    const r = dice(9000 + k), slots = r.to(3, 8), teeth = r.of([8, 12, 16]), out = r.of([8, 16, 24, 40]), box = out, when = r(), len = 32, all = Array.from({ length: 10 }, (_, i) => ({ s: i * 3, n: 48 + 4 * i, l: 2, v: r.to(50, 120) }));
+    // (a heavy disc runs a little past its stop: a twentieth of a turn at most)
+    const base = ctx.S88FourthPlate.star(-when, slots), off = n => { const x = (n.s / len + base) * slots - 0.5; return Math.abs(x - Math.round(x)) / slots; }, notes = all.filter(n => off(n) > 0.05);
+    const s = F.read({ ...F.start('empty'), drive: { fly: 65, error: 0, weight: 5 }, parts: [F.part('cross', 2, { teeth, by: 1, at: 42, to: 0, slots, out, when }), F.part('box', 3, { teeth: box, by: 2, at: 0, len, notes })] });
+    const turn = teeth * slots * box / out, l = e.call('fourthHits', F.spec(s), turn, turn * 3 - 1e-3), by = {}; let wide = Infinity;
+    for (let i = 0; i < l.length; i += 7) if (l[i + 6] === 2) (by[l[i + 4]] ||= []).push(l[i]);
+    for (const [pin, at] of Object.entries(by)) for (let i = 1; i < at.length; ++i) wide = Math.min(wide, at[i] - at[i - 1]);
+    const n = Object.values(by).flat().length; if (wide < turn * 0.8 || Math.abs(n - 2 * notes.length) > 1) odd.push(`${k}: ${slots} slots, ${teeth}, ${out} to ${box}: ${n} of ${2 * notes.length}, nearest ${wide.toFixed(2)} of ${turn.toFixed(1)}`);
+  }
+  assert.deepEqual(odd, []);
+});
+
 test('a part taken away as it sounds: nothing of it is heard a few seconds after', async () => {
   const loud = [];
   for (let k = 0; k < 72; ++k) {
@@ -129,11 +155,17 @@ test('a route to an effect of the track finds that effect, wherever it stands am
 });
 
 test('the rod is heard in the effect it is on, the first or the ninth', async () => {
-  const g = beside(F.start('breath'), [{}]), rows = async (at, amt) => {
+  const g = beside(F.start('breath'), [{}]), rows = async (at, amt, lab = false) => {
     const x = plain(g), tr = x.tracks[1]; tr.inserts = Array.from({ length: 9 }, (_, i) => M.insert({ type: 'FILTER', mix: i === at ? 50 : 0, p: [30, 50, 0, 0] })); tr.patch = M.patch({ mod: [{ src: 30, dst: `INSERT ${at + 1} MIX`, amt }] });
+    if (lab) tr.inserts[at] = M.insert({ type: 'FUZZLAB', mix: 50 });
     const e = await engine(H.expand(x)); e.call('play'); return e.render(6).L;
   };
-  for (const at of [0, 1, 2, 3, 5, 8]) { const [off, on] = [await rows(at, 0), await rows(at, 100)]; let d = 0, all = 0; for (let i = 0; i < off.length; ++i) { d += (on[i] - off[i]) ** 2; all += off[i] ** 2; } assert(d > 1e-3 * all && all > 0, `effect ${at + 1}: ${10 * Math.log10(d / all)} dB`); }
+  for (const [at, lab] of [[0], [1], [2], [3], [5], [8], [8, true]]) {
+    const off = await rows(at, 0, lab), on = await rows(at, 100, lab);
+    let d = 0, all = 0;
+    for (let i = 0; i < off.length; ++i) { d += (on[i] - off[i]) ** 2; all += off[i] ** 2; }
+    assert(d > 1e-3 * all && all > 0, `${lab ? 'Fuzzlab' : 'Filter'} in slot ${at + 1}: ${10 * Math.log10(d / all)} dB`);
+  }
 });
 
 test('the engine and the document hold the same, whatever loads in whatever order while whatever is changed', async () => {

@@ -222,6 +222,8 @@ function piece(s, secs) {
 function cut(s, film, from, to) {
   const L = lookOf(s.film?.look) || fits(s).look, tall = film.shape === 'TALL', { title, end } = saysOf(s), bpm = s.bpm || 120; let at = 0;
   const spans = film.scenes.map((/** @type {any} */ sc) => { const q = { sc, at, bars: sc.bars }; at += sc.bars; return q; }), of = (/** @type {number} */ bar) => spans.find((/** @type {any} */ q) => bar < q.at + q.bars) || spans.at(-1);
+  // (scenes after the song's last bar are there to be printed into the others, and are never come to)
+  at = Math.min(at, parts(s).reduce((/** @type {number} */ n, /** @type {any} */ p) => n + p.bars, 0) || at);
   if (from <= 0 && to >= at) return film;
   const say = (/** @type {string} */ id, /** @type {string} */ text, /** @type {number} */ bar) => {
     const q = of(bar), beats = q.bars * 4, start = (bar - q.at) * 4, len = id === 'last' ? (to - bar) * 4 : Math.min(beats - start, wordsLast(text, bpm) + 2); if (!text || !q) return;
@@ -282,8 +284,23 @@ function held(film, to, bars) {
   while (i < film.scenes.length - 1 && at + (film.scenes[i].bars || 4) < to - 1e-6) at += film.scenes[i++].bars || 4;
   const q = film.scenes[i], end = (to - at) * 4;
   q.objects = q.objects.filter((/** @type {any} */ o) => (o.at || 0) < end - 1e-6);
-  for (const o of q.objects) if (o.len > 0 && (o.at || 0) + o.len >= end - 1e-6) { o.len = 0; o.fadeOut = 0; }
-  q.bars = Math.max(q.bars || 4, to - at + more); film.scenes.length = i + 1; return more;
+  q.bars = Math.max(q.bars || 4, to - at + more);
+  const finish = end + bars * 4;
+  for (const o of q.objects) {
+    const start = o.at || 0;
+    if (o.len > 0 && start + o.len < end - 1e-6) continue;
+    o.len = o.fadeOut && finish < q.bars * 4 - 1e-6 ? finish - start : 0;
+  }
+  // (but a scene that is printed into one of these is kept)
+  const byId = new Map(film.scenes.map((/** @type {any} */ s) => [s.id, s]));
+  const keep = new Set(film.scenes.slice(0, i + 1));
+  const add = (/** @type {string} */ id) => { if (id && byId.has(id)) keep.add(byId.get(id)); };
+  for (const scene of keep) for (const o of scene.objects) {
+    add(o.scene);
+    for (const f of o.fx || []) add(f.with?.scene);
+  }
+  film.scenes = film.scenes.filter((/** @type {any} */ s) => keep.has(s));
+  return more;
 }
 Object.assign(A.film, { MASTER: { trails: 0, bloom: 24, vignette: 30, scan: false, guides: true, showLyrics: false }, LOOKS, lookOf, fits, kickOf, parts, piece, cut, held, made, over, mine });
 })();

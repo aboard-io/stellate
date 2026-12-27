@@ -3,7 +3,7 @@
 // using their genuine engine parameters (pos, posY, posZ, damp, snap, breath, cons). All edits go through S88Ops/S88C.
 (function () {
 'use strict';
-const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, L = window.S88L;
+const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, E = window.S88Edits, L = window.S88L;
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
 const copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 const wait = (/** @type {number} */ ms) => A.roomWait(ms);
@@ -77,7 +77,7 @@ function applyModel(/** @type {string} */ modelName, /** @type {Record<string, n
   st.vals = {};
   for (const [k] of M.kindFields(op)) if (PARAMS[k]) st.vals[k] = clamp(Number(op[k] ?? (PARAMS[k].hi / 2)), PARAMS[k].lo, PARAMS[k].hi);
   // (mode 0: a track that plays notes. The new song's first track is drums, which would play its pads)
-  Doc.dispatch([O.set(['tracks', 0, 'mode'], 0), O.set(['tracks', 0, 'patch'], patch),
+  A.roomDispatch([O.set(['tracks', 0, 'mode'], 0), O.set(['tracks', 0, 'patch'], patch),
     O.set(['tracks', 0, 'name'], modelName.replace(/, model$/, '').toUpperCase().slice(0, 12))], { label: 'ACOUSTICS ' + modelName });
 }
 
@@ -87,14 +87,14 @@ function applyParam(/** @type {string} */ k, /** @type {number} */ v) {
   const val = clamp(Math.round(v), p.lo, p.hi);
   st.vals[k] = val;
   if (st.from[k] !== val) st.moved.add(k);
-  Doc.dispatch([O.set(['tracks', 0, 'patch', 'ops', 0, k], val)], { label: 'ACOUSTICS ' + k.toUpperCase() });
+  A.roomDispatch([O.set(['tracks', 0, 'patch', 'ops', 0, k], val)], { label: 'ACOUSTICS ' + k.toUpperCase() });
 }
 
 function writePhrase(/** @type {string} */ tune) {
   if (st.tune === tune) return;
   st.tune = tune;
   const notes = PHRASES[tune].map(([n, s, l]) => M.note({ n, s, l, v: 98 }));
-  Doc.dispatch([O.set(['tracks', 0, 'patterns', 0], { name: tune.toUpperCase().slice(0, 12), len: 64, notes, mangles: [], lanes: [] }),
+  A.roomDispatch([O.set(['tracks', 0, 'patterns', 0], { name: tune.toUpperCase().slice(0, 12), len: 64, notes, mangles: [], lanes: [] }),
     O.set(['tracks', 0, 'cur'], 0), O.set(['tracks', 0, 'level'], 92), O.set(['tracks', 0, 'pan'], 0), O.set(['tracks', 0, 'sends'], [])], { label: 'ACOUSTICS PHRASE' });
 }
 

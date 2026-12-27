@@ -1,0 +1,68 @@
+// node tests/browser/effect-labs.mjs
+import assert from 'node:assert/strict';
+// Worklet module fetches can bypass page.route. Serve the actual files at the origin.
+process.env.S88_ENGINE_DIR = 'ui';
+const { chromium, home } = await import('./site.mjs');
+const b = await chromium.launch(), errors = [];
+async function shoot(type, width, height) {
+  const p = await b.newPage({ viewport: { width, height }, hasTouch: width < 500 });
+  p.setDefaultTimeout(8000);
+  p.on('pageerror', err => { errors.push(err.message); console.error(String(err.stack).slice(0,420)); });
+  await p.goto(home());
+  await p.waitForFunction(() => window.S88Surface?.whole && !!window.S88Web, null, { timeout: 45000 });
+  await p.evaluate(()=>window.S88Web.ready());
+  const t = await p.evaluate(type => {
+    const t = S88.song.tracks.findIndex(x => x.mode === 0), g = S88Surface.page.g;
+    while (S88.song.tracks[t].inserts?.length && S88C.exec('insert.remove',{t,slot:0}) !== false);
+    S88C.exec('insert.add',{ t, type });
+    Object.assign(g.U,{t,tab:'effects',shut:false});
+    g.paint();
+    return t;
+  }, type);
+  await p.waitForFunction(async ({t,type})=>{
+    const song=JSON.parse(await S88.call('getSong'));
+    return song.tracks[t]?.inserts?.[0]?.type===type;
+  },{t,type},{polling:150});
+  const shot = async name => {
+    await p.waitForTimeout(400);
+    await p.screenshot({ path: 'build/shots/' + type.toLowerCase() + '-' + width + '-' + name + '.png' });
+  };
+  try {
+    await p.locator('[data-k="tracks.' + t + '.inserts.0.open"]').first().click();
+    await p.locator('.lab .rg').first().waitFor();
+    await shot('preset');
+    const lab=p.locator('.ff:has(.lab)');
+    if (type==='FILTERLAB') {
+      assert.ok(await lab.locator('.lab-front .rg b').filter({hasText:'Resonance'}).evaluate(e=>e.scrollWidth<=e.clientWidth));
+      await lab.locator('.fs-grip[data-song$=".18"]').click();
+    } else if (type==='LIMITLAB') await lab.locator('.lab-tabs button').filter({hasText:'B ·'}).click();
+    else await lab.locator('.lab-marks button').nth(1).click();
+    await lab.locator('.lab-tabs [aria-pressed=true]').filter({hasText:'B ·'}).waitFor();
+    for (const target of [lab.locator('.fs-grip:visible').first(),lab.locator('.lab-front .rg').first()]) {
+      const from=await lab.locator('.lab-waves button').nth(2).boundingBox(), to=await target.boundingBox();
+      await p.mouse.move(from.x+from.width/2,from.y+from.height/2);
+      await p.mouse.down();
+      await p.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:10});
+      await p.mouse.up();
+      assert.equal(await p.evaluate(t=>{
+        const x=S88.song.tracks[t].inserts[0];
+        return x.p[S88.LABS[x.type].matrix];
+      },t),3);
+      await p.evaluate(()=>S88Doc.undo());
+    }
+    await p.locator('.ff-wider').click();
+    await p.locator('.lab-pane.matrix').waitFor();
+    await p.locator('.lab-pane.matrix button').filter({ hasText: 'Add route' }).click();
+    await p.locator('.lab-wire').first().waitFor();
+    await shot('matrix');
+    assert.equal(await p.locator('.ff-body').evaluate(e => e.scrollWidth>e.clientWidth+1),false);
+    await p.locator('.lab-wire button').filter({ hasText: 'Remove' }).first().click();
+    assert.equal(await p.locator('.lab-wire').count(),0);
+    console.log('ok   '+type+' '+width);
+  } catch (e) { await shot('error'); throw e; }
+  finally { await p.close(); }
+}
+try {
+  for (const type of ['FUZZLAB','FILTERLAB','LIMITLAB']) for (const [w,h] of [[1440,900],[390,844]]) await shoot(type,w,h);
+  assert.deepEqual(errors,[]);
+} finally { await b.close(); }

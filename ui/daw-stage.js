@@ -178,7 +178,7 @@ function moving(floor, marks) {
 }
 
 // ======================================================================= the room, at the side
-const ROOM = { size: v => msg('stage-wide', { value: Math.round(4.2 * 10 ** (v / 100)) }) };
+const ROOM = { size: v => msg('stage-wide', { value: Math.round(4.2 * 10 ** (v / 100)) }), level: v => W.S88Units.db((v - 50) * 0.24, { sign: true, places: 1 }) };
 function setting(k) {
   return range({ id: 'stage.' + k, song: 'stage.' + k, label: msg('stage-' + k), about: msg(`stage-${k}-tip`), min: 0, max: 100, def: St.DEFAULTS[k], value: St.of()[k], color: INK, disabled: !S().stage,
     format: ROOM[k] || (v => W.S88Units.percent(v)), set: (v, drag) => { act('stage.' + k, { value: Math.round(v) }, drag); if (view) room(view.box); }, done: paint });

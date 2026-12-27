@@ -48,7 +48,7 @@ enum DestField {
     F_OP_FROM, // Neural 9's patch matrix: how much of operator sub reaches operator op (a connection the patch has)
     F_RACK,    // (docs/STUDIO-INSTRUMENTS.md) a rack's RACK 1..12 (op: 0..11): KNOBs 5 to 16 of the patch's LIVE design
     F_T_PADDRUM, // a pad's DRUM operators (op: the pad; sub: 0 TUNE, 1 TONE, 2 SNAP, 3 DECAY), added to each one's own as it sounds (Synth.cpp, Kernel::Drum)
-    F_T_STAGE, // THE STAGE (Stage.h): op 0 the strip's own DEPTH; 1..4 the stage's SIZE, WALLS, LISTENER, MIX, song-wide as FX A P1 is
+    F_T_STAGE, // THE STAGE (Stage.h): op 0 the strip's own DEPTH; 1..5 the stage's SIZE, WALLS, LISTENER, MIX, LEVEL, song-wide as FX A P1 is
     F_T_BUSPLACE, F_T_PADDEPTH, // where a bus stands (op: the bus; sub: 0 PAN, 1 DEPTH), song-wide; a pad's DEPTH (op: the pad)
     F_T_VID    // the VSE-88's channels (op: the channel 0..3, sub: FADER ZOOM X Y ROT X ROT Y ROT Z SPEED): moved, not kept; summed over the tracks into the status (vidMod), the picture adds it
 };
@@ -58,7 +58,7 @@ int padMutePad(int dest);  // the pad a PAD n MUTE destination mutes; -1: anothe
 int padStripDest(int pad); // PAD n LEVEL's index; PAN, SEND A, B and C are the four after it
 int sendDest(int bus);    // SEND A.. for a bus (0..)
 int fxpDest(int bus);     // FX A P1 for a bus; its P2 to P4 are the three after it
-int stageDest(int k);     // DEPTH, then STAGE SIZE, WALLS, LISTENER, MIX
+int stageDest(int k);     // DEPTH, then STAGE SIZE, WALLS, LISTENER, MIX, LEVEL
 int busPlaceDest(int bus); // BUS A PAN for a bus; its DEPTH is the one after it
 int padDepthDest(int pad); // PAD n DEPTH's index
 int padDrumDest(int pad);  // PAD n TUNE's index; TONE, SNAP and DECAY are the three after it

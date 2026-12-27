@@ -715,6 +715,9 @@ program, which only opens them:
   https://creativecommons.org/licenses/by-sa/2.5/
   https://creativecommons.org/licenses/by-sa/3.0/
   https://creativecommons.org/licenses/by-sa/4.0/
+The Chopin Institute's: First Editions of Fryderyk Chopin's Music. Copyright 2017-2021 The Fryderyk Chopin Institute
+(https://nifc.pl). Website: https://chopinscores.org. Digital scores:
+https://github.com/pl-wnifc/humdrum-chopin-first-editions
 The editions that ask for a credit:
 - Prelude 24 in B minor, BWV 869 (Johann Sebastian Bach). Heikki Junes, Mutopia-2015/09/07-2049. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2049
@@ -994,3 +997,151 @@ The editions that ask for a credit:
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=692
 - Album for the Young: Italian Sailors' Song (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-688. CC BY-SA 2.5 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=688
+- Prelude 7 in E flat major, BWV 852 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 7 in E flat major, BWV 852 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 9 in E major, BWV 854 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 13 in F sharp major, BWV 858 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 13 in F sharp major, BWV 858 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 14 in F sharp minor, BWV 859 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 14 in F sharp minor, BWV 859 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 18 in G sharp minor, BWV 863 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 18 in G sharp minor, BWV 863 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 19 in A major, BWV 864 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 19 in A major, BWV 864 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 21 in B flat major, BWV 866 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 21 in B flat major, BWV 866 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 22 in B flat minor, BWV 867 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 22 in B flat minor, BWV 867 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 23 in B major, BWV 868 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 23 in B major, BWV 868 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 3 in C sharp major, BWV 872 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 3 in C sharp major, BWV 872 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 4 in C sharp minor, BWV 873 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 4 in C sharp minor, BWV 873 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 5 in D major, BWV 874 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 5 in D major, BWV 874 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 6 in D minor, BWV 875 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 7 in E flat major, BWV 876 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 7 in E flat major, BWV 876 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 8 in D sharp minor, BWV 877 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 8 in D sharp minor, BWV 877 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 9 in E major, BWV 878 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 9 in E major, BWV 878 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 10 in E minor, BWV 879 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 10 in E minor, BWV 879 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 11 in F major, BWV 880 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 11 in F major, BWV 880 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 12 in F minor, BWV 881 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 12 in F minor, BWV 881 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 13 in F sharp major, BWV 882 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 13 in F sharp major, BWV 882 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 14 in F sharp minor, BWV 883 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 14 in F sharp minor, BWV 883 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 15 in G major, BWV 884 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 15 in G major, BWV 884 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 16 in G minor, BWV 885 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 16 in G minor, BWV 885 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 17 in A flat major, BWV 886 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 17 in A flat major, BWV 886 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 18 in G sharp minor, BWV 887 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 18 in G sharp minor, BWV 887 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 19 in A major, BWV 888 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 19 in A major, BWV 888 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 20 in A minor, BWV 889 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 20 in A minor, BWV 889 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 21 in B flat major, BWV 890 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 21 in B flat major, BWV 890 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 22 in B flat minor, BWV 891 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 22 in B flat minor, BWV 891 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 23 in B major, BWV 892 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 23 in B major, BWV 892 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 24 in B minor, BWV 893 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 24 in B minor, BWV 893 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Nocturne in C sharp minor, Op. 27 No. 1 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-27/tree/63a56fb1b4927d23afc8b23fc1e1558c3815955e
+- Nocturne in G minor, Op. 37 No. 1 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-37/tree/6c2f75e740238ab4cbaa929624ab6bcf83379bc8
+- Nocturne in G major, Op. 37 No. 2 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-37/tree/6c2f75e740238ab4cbaa929624ab6bcf83379bc8
+- Nocturne in C minor, Op. 48 No. 1 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-48/tree/3aac119d7e051864b767cd892445906170a7fcc9
+- Nocturne in F sharp minor, Op. 48 No. 2 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-48/tree/3aac119d7e051864b767cd892445906170a7fcc9
+- Nocturne in F minor, Op. 55 No. 1 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-55/tree/a4c1c531c3394507cdfb676527264296b34b3ecf
+- Nocturne in E flat major, Op. 55 No. 2 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-55/tree/a4c1c531c3394507cdfb676527264296b34b3ecf
+- Nocturne in B major, Op. 62 No. 1 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-62/tree/eba7cba20127ec68d09bf80698041375b7b16136
+- Nocturne in E major, Op. 62 No. 2 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-62/tree/eba7cba20127ec68d09bf80698041375b7b16136
+- Nocturne in F major, Op. 15 No. 1 (Frédéric Chopin). Jędrzej Mróz and Mateusz Mrugas. CC BY 4.0 (The Fryderyk Chopin Institute).
+  https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/015-1b-Sm-001.krn
+- Nocturne in F sharp major, Op. 15 No. 2 (Frédéric Chopin). Jędrzej Mróz, Tomasz Sierawski and Wojciech Jakubiak-Danek. CC BY 4.0 (The Fryderyk Chopin Institute).
+  https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/015-1a-BH-002.krn
+- Nocturne in G minor, Op. 15 No. 3 (Frédéric Chopin). Jędrzej Mróz, Emilia Ziętek and Zofia Niedbalska. CC BY 4.0 (The Fryderyk Chopin Institute).
+  https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/015-1a-BH-003.krn
+- Nocturne in B major, Op. 32 No. 1 (Frédéric Chopin). Andrzej Kubiczek. CC BY 4.0 (The Fryderyk Chopin Institute).
+  https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/032-1-W-001.krn
+- Nocturne in A flat major, Op. 32 No. 2 (Frédéric Chopin). Andrzej Kubiczek. CC BY 4.0 (The Fryderyk Chopin Institute).
+  https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/032-1-W-002.krn

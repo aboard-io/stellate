@@ -670,7 +670,11 @@ const sendPlayed = () => {
   const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text);
   // (too large for the engine's memory: what is there is the song before, so the next change is not sent as a place in this one)
   const refused = () => { sent = null; M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true); };
-  void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, refused);
+  void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, () => {
+    // A rejected transport (including a failed worklet boot) never returned
+    // a memory refusal. The backend reports its own startup error.
+    sent = null;
+  });
   if (wasPreview && !sentPreview) void sentFull.then(() => { cleanSince = tapeClock(); });
   sent = song && (song.v || 0) >= 3 ? song : null;
 };
@@ -1205,8 +1209,9 @@ M.wakeFrom = w => { if (web && web.wakeFrom) web.wakeFrom(w); };
 let rate = 48000;
 M.sampleRate = () => rate;
 M.stepSamples = () => M.sampleRate() * 60 / (T.bpm || M.song.bpm || 120) / 4;
-M.play = () => call('play');
-M.stop = () => call('stop');
+// (stopped from now, as `asked` says: a play in the same moment must not find the song still playing, and so do nothing)
+M.play = () => { delete asked.playing; return call('play'); };
+M.stop = () => { T.playing = false; asked.playing = { v: false, until: performance.now() + 250 }; return call('stop'); };
 // (a studio of several parts takes the note in each: os/core/hosts.js. What the first says is the answer)
 /** @type {(cmd: string, t: number, note: number, vel?: number, ...more: number[]) => any} */
 const toParts = (cmd, t, note, vel, ...more) => { const H = /** @type {any} */ (M).hosts, list = H ? H.keysOf(t, note, vel) : [[t, note, vel]]; let r; list.forEach((/** @type {any[]} */ [i, n, v], /** @type {number} */ k) => { const x = vel === undefined ? call(cmd, i, n) : call(cmd, i, n, vel === 0 ? 0 : v, ...more); if (!k) r = x; }); return r; };

@@ -42,25 +42,59 @@ function split(c, s, T, C) {
   out[0].fadeIn = Math.min(c.fadeIn || 0, out[0].len); out[out.length - 1].fadeOut = Math.min(c.fadeOut || 0, out[out.length - 1].len);
   return out;
 }
+function fades(c, all, first = 'fadeIn') {
+  const n = tidy(c), last = first === 'fadeIn' ? 'fadeOut' : 'fadeIn';
+  if (n[first]) n[first] = Math.min(n[first], all);
+  if (n[last]) n[last] = Math.min(n[last], all - (n[first] || 0));
+  return n;
+}
 /** its start moved to a step, what it plays staying where it is */
 function trimStart(c, s, T, C) {
   const g = geo(c, T, C); s = Math.max(0, s);
-  if (g.loops > 1) { const n = clamp(Math.round((s - c.at) / (g.steps / g.loops)), 0, g.loops - 1); return tidy({ ...c, at: g.place(n * g.len + 1e-7), loops: g.loops - n }); }
+  if (g.loops > 1) {
+    const n = clamp(Math.round((s - c.at) / (g.steps / g.loops)), 0, g.loops - 1);
+    const loops = g.loops - n;
+    return fades({ ...c, at: g.place(n * g.len + 1e-7), loops }, g.len * loops, 'fadeOut');
+  }
   const room = c.rev ? g.all - g.from - g.len : g.from, v = clamp(Math.round(g.at(s)), -room, g.len - 1), at = g.place(v);
   if (at < 0) return c;
-  return tidy({ ...c, at, len: g.len - v, from: c.rev ? g.from : g.from + v, fadeIn: Math.min(c.fadeIn || 0, g.len - v), fadeOut: Math.min(c.fadeOut || 0, g.len - v) });
+  return fades({ ...c, at, len: g.len - v, from: c.rev ? g.from : g.from + v },
+    g.len - v, 'fadeOut');
 }
 /** its end moved to a step (a looped one: so many passes) */
 function trimEnd(c, s, T, C) {
   const g = geo(c, T, C);
-  if (g.loops > 1) return tidy({ ...c, loops: clamp(Math.round((s - c.at) / (g.steps / g.loops)), 1, 64) });
+  if (g.loops > 1) {
+    const loops = clamp(Math.round((s - c.at) / (g.steps / g.loops)), 1, 64);
+    return fades({ ...c, loops }, loops * g.len);
+  }
   const room = c.rev ? g.from : g.all - g.from - g.len, v = clamp(Math.round(g.at(s)), 1, g.len + room), d = v - g.len;
-  return tidy({ ...c, len: v, from: c.rev ? g.from - d : g.from, fadeIn: Math.min(c.fadeIn || 0, v), fadeOut: Math.min(c.fadeOut || 0, v) });
+  return fades({ ...c, len: v, from: c.rev ? g.from - d : g.from }, v);
 }
 /** what it plays moved under it by so many frames */
 function slip(c, frames, T, C) { const g = geo(c, T, C), from = clamp(Math.round(g.from + frames), 0, g.all - g.len); return keep(c, tidy({ ...c, from, len: g.len })); }
 // (warped, a slip changes how long the same frames last: the clip keeps its place)
 const keep = (was, c) => ({ ...c, at: was.at });
+/** how fast the recording goes by: 1 as it was made, 0.5 half as fast (under a changing tempo, the clip's own mean) */
+function speed(c, T, C) { const g = geo(c, T, C); return g.len * g.loops / g.rate / Math.max(1e-9, C.secs(g.end) - C.secs(c.at)); }
+/** the same clip as tape at that speed: it starts where it did, and its pitch goes with it */
+function atSpeed(c, v, T, C) {
+  const g = geo(c, T, C);
+  if (!(g.len > 0)) return c;
+  const q = (g.lock ? g.passQ : g.steps / g.loops) * speed(c, T, C) / v;
+  const marks = g.lock && c.marks?.length > 1
+    ? c.marks.map(([f, beat]) => [f, beat * q / g.passQ])
+    : [[g.from, 0], [g.from + g.len, q]];
+  // Warp.cpp drops a marker outside these limits.
+  for (let i = 0; i < marks.length; ++i) {
+    const [f, beat] = marks[i];
+    if (!(i < 4096 && f >= 0 && f < 1e9 && Math.abs(beat) < 1e6)) return c;
+    if (!i) continue;
+    const df = f - marks[i - 1][0], dq = beat - marks[i - 1][1];
+    if (!(df >= 1 && dq >= 1e-4 && df / dq >= 50 && df / dq <= 1e6)) return c;
+  }
+  return tidy({ ...c, lock: 1, mode: 'REPITCH', marks });
+}
 const move = (c, s) => ({ ...c, at: Math.max(0, s) });
 /** a of two clips that meet or overlap, b after it: both faded across what they share, or across ms where they only meet */
 function crossfade(a, b, ms, T, C) {
@@ -191,6 +225,6 @@ function readWav(buf) {
   }
   return null;
 }
-const api = { clock, geo, split, trimStart, trimEnd, slip, move, crossfade, addMark, moveMark, dropMark, withMarks, straighten, fit, compOf, choose, compClips, flatten, readWav, tidy };
+const api = { clock, geo, fades, split, trimStart, trimEnd, slip, move, speed, atSpeed, crossfade, addMark, moveMark, dropMark, withMarks, straighten, fit, compOf, choose, compClips, flatten, readWav, tidy };
 root.S88Clips = api; if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

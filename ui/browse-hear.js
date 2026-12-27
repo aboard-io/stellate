@@ -71,7 +71,10 @@ function chosen() {
 }
 /** { song, at }: the song to play, and the bar it begins at. LOOP: how many steps long, where it goes round with the song */
 async function make(e) {
-  if (whole(e)) { const song = await how.sample(e); return { song, at: telling(song) }; }
+  if (whole(e)) {
+    const r = e.shelf === 'songs' ? await how.songOf(e) : { song: await how.sample(e) };
+    return { ...r, at: telling(r.song) };
+  }
   const put = how.on(e);
   if (put) {
     const s = chosen();
@@ -128,14 +131,14 @@ async function hear(e, own, gain = 1, soft = false) {
   pointing = soft;
   tell();
   try {
-    const { song, at = 0, loop = 0 } = own ? { song: own } : await made(e);
+    const { song, media, at = 0, loop = 0 } = own ? { song: own } : await made(e);
     if (mine !== turn) return;
     // (what goes round with the song begins where the song is in it)
     const when = g.playing() && !own ? async () => {
       const { ms, step } = await beat();
       return loop ? { ms, bar: step % loop / 16 } : { ms };
     } : null;
-    if (!await page().play(e.id + '#' + mine, song, [], at, gain, when) && mine === turn)
+    if (!await page().play(e.id + '#' + mine, song, media, at, gain, when) && mine === turn)
       throw new Error(msg('browse-will-not-play', { name: e.name }));
     if (mine === turn) quiet = setTimeout(stop, whole(e) ? WHOLE : SHORT);
   } catch (x) {

@@ -278,7 +278,7 @@ function makeObject(kind, layerIdx, overrides) {
   } else if (k === 'MOVING') {
     Object.assign(base, { name: 'Plasma', pic: 'plasma', palette: 'STELLATE', speed: 55, slant: 50, bend: 50, along: 0, px: 50, py: 50, start: makePose({ w: 100, h: 100 }), end: makePose({ w: 100, h: 100 }) });
   } else if (k === 'SCENE') {
-    Object.assign(base, { scene: '', start: makePose({ w: 100, h: 100 }), end: makePose({ w: 100, h: 100 }) });
+    Object.assign(base, { scene: '', every: 0, start: makePose({ w: 100, h: 100 }), end: makePose({ w: 100, h: 100 }) });
   } else if (k === 'TEXT') {
     base.name = 'Title';
     base.start = makePose({ x: 50, y: 80, w: 80, h: 20, scale: 94, opacity: 0 });
@@ -498,6 +498,7 @@ function normalizeObject(o) {
   res.rev = !!res.rev;
   res.loop = LOOPS.includes(res.loop) ? res.loop : 'LOOP';
   res.fit = clamp(Number(res.fit) || 0, 0, 256);
+  if (kind === 'SCENE') res.every = clamp(Number(res.every) || 0, 0, 1024);
   res.at = Math.max(0, Number(res.at) || 0);
   res.len = Math.max(0, Number(res.len) || 0);
   res.skip = Number(res.skip) || 0;
@@ -1808,7 +1809,8 @@ function settled(f, cv, level) {
   for (const q of spec?.knobs || []) { const v = f.set?.[q.id] ?? q.default; n.set[q.id] = q.choices ? v : put(q.id, v, q.min, q.max); }
   return n;
 }
-/** another scene of the film as a picture, going round by itself. One that is in it is not drawn: a scene cannot be in itself */
+const around = (beat, every) => (beat % every + every) % every;
+/** another scene of the film as a picture, going round by itself: all of it, or its first beats (every). One that is in it is not drawn: a scene cannot be in itself */
 function drawInner(g, obj, p, w, h, audio, nowMs) {
   const film = rt.film || root.S88Video?.project?.(), at = (film?.scenes || []).findIndex(x => x.id === obj.scene), sc = film?.scenes[at];
   g.fillStyle = '#080a0c'; g.fillRect(0, 0, w, h);
@@ -1816,7 +1818,7 @@ function drawInner(g, obj, p, w, h, audio, nowMs) {
   const q = rt.q, was = [rt.fx, rt.low, rt.step, rt.was], inner = rt.inner && rt.inner.q === q && rt.inner.c.width === Math.round(W * q) && rt.inner.c.height === Math.round(H * q) ? rt.inner : (rt.inner = { q, ...sheet() });
   [rt.fx, rt.low, rt.step, rt.was] = inner.keeps || [null, null, null, null]; rt.inside = true;
   const bars = Math.max(1, sc.bars || 4), before = film.scenes.slice(0, at).reduce((n, x) => n + Math.max(1, x.bars || 4), 0), per = 240 / ((audio && audio.bpm) || 120);
-  try { renderSceneTo(ground(inner).ctx, { ...sc, objects: (sc.objects || []).filter(o => o.kind !== 'SCENE') }, (((p.beat || 0) / 4 / bars) % 1 + 1) % 1, audio, nowMs, null, false, { start: before, secs: b => b * per }); }
+  try { renderSceneTo(ground(inner).ctx, { ...sc, objects: (sc.objects || []).filter(o => o.kind !== 'SCENE') }, around(p.beat || 0, obj.every > 0 ? Math.min(obj.every, bars * 4) : bars * 4) / 4 / bars, audio, nowMs, null, false, { start: before, secs: b => b * per }); }
   finally { inner.keeps = [rt.fx, rt.low, rt.step, rt.was]; [rt.fx, rt.low, rt.step, rt.was] = was; rt.inside = false; }
   g.drawImage(inner.c, 0, 0, w, h);
 }

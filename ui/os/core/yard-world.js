@@ -11,7 +11,7 @@
 // Defines window.S88YardWorld.
 (function (/** @type {any} */ root) {
 'use strict';
-const Y = root.S88Yard, K = root.S88SeqKit; if (!Y) return; const { KINDS, FIELDS, WORLD } = Y, STEPS = 120, DT = 1 / 240, WIDE = Y.WIDE / 10, HIGH = Y.HIGH / 10, QUIET = 0.5, APART = 10, LOOSE = 12;
+const Y = root.S88Yard, K = root.S88SeqKit; if (!Y) return; const { KINDS, FIELDS, WORLD } = Y, STEPS = 120, DT = 1 / 240, WIDE = Y.WIDE / 10, HIGH = Y.HIGH / 10, QUIET = 0.5, APART = 10, LOOSE = 12, TOGETHER = 6, SOFT = 0.4, HARD_BLOW = 13, USUAL_BLOW = 9, AGAIN = 180;
 /** @type {any} */ let R = null; /** @type {Promise<boolean> | null} */ let coming = null;
 // (it is a module and it waits for its own WebAssembly: a page with none of these things asks for nothing)
 const ready = () => coming || (coming = import(root.document ? new URL('lib/rapier/rapier.js', root.document.baseURI).href : '../../lib/rapier/rapier.js') // (with no page, from beside this file)
@@ -71,21 +71,21 @@ const make = first => {
   const MADE = /** @type {Record<string, string[]>} */ ({ ball: [], swing: ['long'], planet: ['wide', 'hits', 'steps'], fly: [], flower: ['y'], stone: [], string: ['long'] }), like = (/** @type {any} */ t) => MADE[t.kind].map(f => near(val(t, f), 1)).join();
 
   // ---------------------------------------------------------------- what is heard
-  const sound = (/** @type {any} */ q, /** @type {number} */ power, more = 0, /** @type {any} */ at = null) => {
-    if (n - q.last < (q.t.kind === 'planet' ? 2 : APART)) return; q.last = n; const p = at || q.body.translation(), loud = val(q.t, 'loud') / 100 * own('loud') * (0.4 + 0.6 * Math.min(1, power / 9)); q.rings = n; if (loud < 1) return;
-    out.push({ b: n / STEPS, id: q.t.id, d: Math.round(val(q.t, 'note')) + more, v: clamp(Math.round(loud), 1, 127), len: own('len') / 100, low: Math.round(own('low')), x: p.x, y: p.y });
+  const sound = (/** @type {any} */ q, /** @type {number} */ power, more = 0, /** @type {any} */ at = null, hand = false) => {
+    if (n - q.last < (q.t.kind === 'planet' ? 2 : APART)) return; q.last = n; const p = at || q.body.translation(), loud = val(q.t, 'loud') / 100 * own('loud') * (0.3 + 0.7 * Math.min(1, power / HARD_BLOW)); q.rings = n; if (loud < 1) return;
+    out.push({ b: n / STEPS, id: q.t.id, d: Math.round(val(q.t, 'note')) + more, v: clamp(Math.round(loud), 1, 127), len: own('len') / 100, low: Math.round(own('low')), x: p.x, y: p.y, ...(hand && { hand }), ...(q.t.kind === 'planet' && { grid: true }) });
   };
   const hit = (/** @type {any} */ a, /** @type {any} */ b) => {
     if (b.part === 'fly' || b.part === 'needle' || (b.part === 'ball' || b.part === 'bob') && a.part !== 'ball' && a.part !== 'bob') [a, b] = [b, a]; // (a is what moves)
     if (a.part === 'needle') { if (a.q !== b.q) return; if (b.part === 'low') sound(a.q, Math.hypot(...a.q.v)); else if (b.part === 'mark') met(a.q); return; }
-    if (a.part === 'fly') { if (b.part === 'scent' || b.part === 'hard') sound(b.q, 6); return; }
+    if (a.part === 'fly') { if (b.part === 'scent' || b.part === 'hard') sound(b.q, USUAL_BLOW); return; }
     // (how hard: what the blow did to how it goes)
     const v = speedOf(a.q), u = b.q.v ? speedOf(b.q) : [0, 0], blow = Math.max(Math.hypot(v[0] - a.q.v[0], v[1] - a.q.v[1]), b.part === 'ball' || b.part === 'bob' ? Math.hypot(u[0] - b.q.v[0], u[1] - b.q.v[1]) : 0) / 1.6; if (blow < QUIET) return;
     if (b.part === 'hard' || b.part === 'head') sound(b.q, blow); else if (b.part === 'ball' || b.part === 'bob') { sound(a.q, blow); sound(b.q, blow); }
     else if (b.part === 'floor' && s.ground !== 'quiet') { const x = a.q.body.translation().x; sound(a.q, blow, s.ground === 'place' ? Math.round(x / WIDE * 14) - Math.round(val(a.q.t, 'note')) : 0); }
   };
   const rim = (/** @type {any} */ q) => { const p = q.body.translation(), a = angle(q.body.rotation()); return { x: p.x - q.wide * Math.sin(a), y: p.y + q.wide * Math.cos(a) }; };
-  const met = (/** @type {any} */ q) => { const at = rim(q), i = q.count++, up = (i % Math.round(val(q.t, 'chord'))) * 2, each = Math.round(val(q.t, 'drops')); sound(q, 6, up, at); if (each && i % each === 0) come.push({ q, at, up, a: angle(q.body.rotation()) }); };
+  const met = (/** @type {any} */ q) => { const at = rim(q), i = q.count++, up = (i % Math.round(val(q.t, 'chord'))) * 2, each = Math.round(val(q.t, 'drops')); sound(q, USUAL_BLOW, up, at); if (each && i % each === 0) come.push({ q, at, up, a: angle(q.body.rotation()) }); };
 
   // ---------------------------------------------------------------- a step
   const tend = () => {
@@ -126,7 +126,7 @@ const make = first => {
     },
     /** what can be held: { key }, where a hand is in metres */
     hold(/** @type {string} */ key, /** @type {number} */ x, /** @type {number} */ y) { hand = all.has(key) && all.get(key).body.isDynamic() ? { key, x: clamp(x, 0, WIDE), y: clamp(y, 0, HIGH) } : null; return !!hand; }, drop() { hand = null; },
-    strum(/** @type {string | number} */ id, power = 6) { const q = all.get(String(id)); if (q) sound(q, power, 0, q.t.kind === 'planet' ? rim(q) : null); },
+    strum(/** @type {string | number} */ id, power = USUAL_BLOW) { const q = all.get(String(id)); if (q) sound(q, power, 0, q.t.kind === 'planet' ? rim(q) : null, true); },
     /** where everything is, for a picture: metres and radians. since: beats since it was last heard */
     poses: () => [...all.values()].map(q => { const p = q.t.kind === 'planet' ? rim(q) : q.body.translation(), a = angle(q.body.rotation()); return { key: q.key, id: q.t.id, kind: q.born != null ? 'loose' : q.t.kind, t: q.t, x: p.x, y: p.y, a, at: q.at || null, long: q.long, wide: q.wide, r: q.r, v: q.body.isDynamic() ? speedOf(q) : [0, 0], since: (n - q.rings) / STEPS }; }),
     /** nothing moves, and nothing will */
@@ -136,7 +136,7 @@ const make = first => {
 };
 
 // ---------------------------------------------------------------- from the start, and kept
-/** @type {{ name: string, w: any }[]} */ let kept = []; const QUIETLY = new Set(['tempo', 'follow', 'bars', 'track', 'voice', 'stand', 'lock', 'preset', 'tight']);
+/** @type {{ name: string, w: any }[]} */ let kept = []; const QUIETLY = new Set(['near', 'most', 'tempo', 'follow', 'bars', 'track', 'voice', 'stand', 'lock', 'preset', 'tight']);
 const taped = (/** @type {any} */ s) => {
   const name = JSON.stringify(Object.entries(s).filter(([k]) => !QUIETLY.has(k))); let is = kept.find(q => q.name === name); if (!is) { is = { name, w: make(s) }; kept.unshift(is); for (const q of kept.splice(3)) q.w.free(); } else if (kept[0] !== is) kept = [is, ...kept.filter(q => q !== is)];
   return is.w;
@@ -148,10 +148,31 @@ let job = 0; const warm = (/** @type {any} */ s, /** @type {number} */ beats, /*
 };
 /** when a note that falls at b is played: the next place of the grid, when there is one */
 const tight = (/** @type {any} */ s, /** @type {number} */ b) => (s.tight ? Math.ceil((b - 0.03) * s.tight) / s.tight : b);
+/** what is heard of all that is struck. It is a function that is given the notes in their order, each at q.at, with how long a beat is in ms: the
+ * note, or null for one that is left out. A hand's own are always played, as it plays them. Of the others:
+ * - A note struck again within AGAIN is the ring of the one before, however long the rattle goes on. A hop that takes 180 ms leaves the ground at
+ *   0.9 m/s and rises 4 cm, a seventh of the ball that makes it: nobody sees it leave, and under 1% is left of what it fell with from 5 m.
+ *   A planet's own marks are not that: they are where they were put
+ * - Of two so close that they sound like a mistake (near), and not together, the second is soft; a third is left out
+ * - No more are held at once than it is set to (most) */
+const shaper = () => {
+  /** @type {number[]} */ let held = []; /** @type {any[]} */ let close = []; const rang = /** @type {Map<number, any>} */ (new Map());
+  // (planets come to their marks a step or two late: two of them that close are on one place)
+  const together = (/** @type {any} */ a, /** @type {any} */ b, /** @type {number} */ ms) => (b.at - a.at) * ms <= TOGETHER || b.at - a.at <= 0.025 && a.grid && b.grid;
+  return (/** @type {any} */ s, /** @type {any} */ q, /** @type {number} */ ms) => {
+    const before = rang.get(q.d); rang.set(q.d, q); held = held.filter(end => end > q.at + 1e-6); close = close.filter(x => (q.at - x.at) * ms < s.near);
+    if (!q.hand) {
+      if (before && (q.at - before.at) * ms < AGAIN && !(q.grid && before.grid && q.id === before.id)) return null;
+      if (held.length >= s.most) return null;
+    }
+    const apart = close.filter(x => !together(x, q, ms)); if (!q.hand && apart.some((x, i) => i && !together(apart[0], x, ms))) return null;
+    held.push(q.at + q.len); close.push(q); return q.hand || !apart.length ? q : { ...q, v: Math.max(1, Math.round(q.v * SOFT)) };
+  };
+};
 /** steps of the pattern to a beat @param {any} e @param {any} song */
 const perBeat = (e, song) => e.beat * ((song.meter && song.meter.den) || 4) / 4;
 /** @param {any} s @param {any} e @param {any[]} events @param {number} len in steps @param {any} song @param {(step: number, key: number) => any} [lock] */
-const notes = (s, e, events, len, song, lock) => { const per = perBeat(e, song), bent = new Map(); return K.finish(events.map(q => { const at = Math.floor(tight(s, q.b) * per + 0.5), k = K.key(e, q.d, q.low); const to = lock ? lock(at, k) : { n: k }; if (to.x) bent.set(at + '/' + to.n, to.x); return { s: at, l: Math.max(0.25, q.len * per), v: q.v, n: to.n }; }), e, len).map((/** @type {any} */ q) => (bent.has(q.s + '/' + q.n) ? { ...q, x: bent.get(q.s + '/' + q.n) } : q)); };
-/** @type {any} */ const W = { on: false, ready, make: (/** @type {any} */ s) => make(s), tape, warm, notes, tight, perBeat, value, marks, STEPS }; root.S88YardWorld = W;
+const notes = (s, e, events, len, song, lock) => { const per = perBeat(e, song), bent = new Map(); const keep = shaper(), ms = 60000 / ((s.follow && song.bpm) || s.tempo); /* (on a pattern's steps nothing is nearly together) */ return K.finish(events.filter(q => keep({ ...s, near: 0 }, { ...q, at: tight(s, q.b) }, ms)).map(q => { const at = Math.floor(tight(s, q.b) * per + 0.5), k = K.key(e, q.d, q.low); const to = lock ? lock(at, k) : { n: k }; if (to.x) bent.set(at + '/' + to.n, to.x); return { s: at, l: Math.max(0.25, q.len * per), v: q.v, n: to.n }; }), e, len).map((/** @type {any} */ q) => (bent.has(q.s + '/' + q.n) ? { ...q, x: bent.get(q.s + '/' + q.n) } : q)); };
+/** @type {any} */ const W = { on: false, ready, make: (/** @type {any} */ s) => make(s), tape, warm, notes, tight, shaper, perBeat, value, marks, STEPS }; root.S88YardWorld = W;
 if (typeof module !== 'undefined' && module.exports) module.exports = W;
 })(typeof window !== 'undefined' ? window : globalThis);

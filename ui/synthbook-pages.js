@@ -247,7 +247,7 @@ const PAGES = [
     fixed: { 'patch/gain': 1.5 },
     wire: { osc1: 'osc1.fine/v -2 2', osc2: 'osc2.fine/v -2 2', osc3: 'osc3.fine/v -7 1', ring: 'ringmod.level/amt 0 2.4', cutoff: 'filter.cut/b 0.6 50 log', res: 'filter.ladder/res 0 1.1', trap: 'trapezoid.d/v 40 4000 log', 'joy.x': 'joystick.x/v -1 1', 'joy.y': 'joystick.y/v -1 1',
       // (noise is soft, and the third oscillator slow: each is pushed further)
-      ...pinWires('pins', (r, c) => +([0.6, 0.8, 0.8, 0.5, 0.35, 0.35, 1.2, 0.8][c - 1] * (r === 4 && c > 4 ? 3 : 1)).toFixed(3), 8, 8, (r, c) => `matrix.r${r}c${c}/b`) },
+      ...pinWires('pins', (r, c) => +([0.6, 0.8, 0.8, 0.5, 0.5, 0.35, 1.2, 0.8][c - 1] * (r === 4 && c > 4 ? 3 : 1)).toFixed(3), 8, 8, (r, c) => `matrix.r${r}c${c}/b`) },
     spec: {
       seed: 203, badge: 'CH. II · PIN MATRIX',
       stains: [{ kind: 'coffee', x: 964, y: 80, r: 42 }],
