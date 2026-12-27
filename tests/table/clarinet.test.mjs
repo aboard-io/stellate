@@ -51,3 +51,20 @@ test('a hard blow breaks it for this round, a soft one does not, and a jump back
   e.render(7.4 - first); const was = told(e); assert(off(e)); e.render(0.85); const again = off(e); assert(again === 0 || first < 0.3, 'whole again in the next round: ' + again);
   e.call('locate', { bar: 3 }); e.render(1.9); assert(off(e), 'and broken where it had been broken'); near(told(e)[10], was[10], 1.01, 'the same way');
 });
+
+// ---- round 3
+const run = async (notes, at = {}) => { const e = await start(horn(at), { notes, bpm: 60 }); return async () => { e.render(0.25); return told(e); }; }, bit = k => 2 ** k;
+test('every key is some note\'s: those a player takes from the note he comes from', async () => {
+  const after = async (a, b, c) => { const go = await run([[0, a, 1], [1, b, 1], ...(c ? [[2, c, 1]] : [])]); let q; for (let i = 0; i < (c ? 3 : 2); ++i) q = await go(); return q[0]; };
+  assert(await after(56, 57) & bit(17), 'B from B flat: the fork'); assert(await after(58, 61) & bit(16), 'E flat from C: the sliver'); assert(await after(63, 64) & bit(18), 'F sharp from F: two at the side');
+  assert(await after(67, 68) & bit(19), 'B flat from A'); assert(await after(67, 65, 67) & bit(20), 'a shake from G to A');
+});
+test('where the air gets out is read from the fingers: over the clarinet by the first hole under the vent, and in a rest at the top', async () => {
+  const go = await run([[0, 83, 1], [4, 50, 1]], { WATER: 22 }); near((await go())[9], 23.6, 0.3, 'MIDI 83'); await go(); await go(); const rest = await go(); near(rest[9], 43, 0.3, 'all fingers up'); near(rest[4], 0, 0.1, 'no water over that');
+  // (and the next low note finds the pipe full, up to where the water stands outside)
+  const e = await start(horn({ WATER: 22, BREATH: 60 }), { notes: [[0, 50, 1], [16, 50, 8]], bpm: 60 }); e.render(3.95); let most = 0; for (let i = 0; i < 12; ++i) { e.render(0.02); most = Math.max(most, told(e)[4]); } assert(most > 6, 'he has water to push out: ' + most);
+});
+test('the next round begins with it whole', async () => {
+  const k = T.kind('anvil'), set = Object.fromEntries(Object.entries({ EVERY: 1, AT: 50, NOISE: 0, REACH: 55, HIGH: 62, WEIGHT: 40 }).map(([d, x]) => [d, T.asked(T.dial(k, d), x)])), e = await start(T.state(table([['clarinet', 0, 0], ['out', 190, 0], ['anvil', -55, 0, set]], [[0, 0, 1, 0, 100, 0]], { from: 'KEYS', bars: 2 })), { note: null });
+  let hurt = 0, whole = 0; for (let i = 0; i < 80; ++i) { e.render(0.05); hurt = Math.max(hurt, Math.floor(told(e)[11]), told(e)[10]); } for (let i = 0; i < 2; ++i) { e.render(0.05); whole = Math.floor(told(e)[11]) + told(e)[10]; } assert(hurt > 0, 'it was hurt'); assert.equal(whole, 0, 'and is whole');
+});

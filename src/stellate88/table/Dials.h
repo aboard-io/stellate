@@ -120,7 +120,7 @@ struct chimes {
     };
 };
 struct clarinet {
-    enum { BREATH, LIPS, REED, HUM, PARTS, WATER, LOUD };
+    enum { BREATH, LIPS, REED, HUM, PARTS, WATER, LOUD, HEARS };
     static constexpr Dial LIST[] = {
         { "BREATH", LINEAR, 0.f, 100.f, 82.f },
         { "LIPS", LINEAR, 0.f, 100.f, 39.f },
@@ -129,10 +129,11 @@ struct clarinet {
         { "PARTS", CHOICE, 0.f, 3.f, 0.f },
         { "WATER", LINEAR, -6.f, 52.f, 0.f },
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 50.f },
     };
 };
 struct clavinet {
-    enum { SOFT, MEDIUM, TREBLE, BRILLIANT, BOTH, OTHER, MUTE, TIP, KNOCK, LOUD };
+    enum { SOFT, MEDIUM, TREBLE, BRILLIANT, BOTH, OTHER, MUTE, TIP, YARN, HEARS, KNOCK, LOUD };
     static constexpr Dial LIST[] = {
         { "SOFT", CHOICE, 0.f, 1.f, 100.f },
         { "MEDIUM", CHOICE, 0.f, 1.f, 100.f },
@@ -142,6 +143,8 @@ struct clavinet {
         { "OTHER", CHOICE, 0.f, 1.f, 0.f },
         { "MUTE", LINEAR, 0.f, 100.f, 0.f },
         { "TIP", LINEAR, 0.f, 100.f, 50.f },
+        { "YARN", CHOICE, 0.f, 1.f, 100.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 100.f },
         { "KNOCK", LINEAR, 0.f, 100.f, 50.f },
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
     };
@@ -308,13 +311,14 @@ struct marbles {
     };
 };
 struct marimba {
-    enum { PLACE, HARD, RING, TUBES, CORDS, LOUD };
+    enum { PLACE, HARD, RING, TUBES, CORDS, HEARS, LOUD };
     static constexpr Dial LIST[] = {
         { "PLACE", LINEAR, 0.f, 100.f, 50.f },
         { "HARD", LINEAR, 0.f, 100.f, 45.f },
         { "RING", LINEAR, 0.f, 100.f, 50.f },
         { "TUBES", LINEAR, 0.f, 100.f, 100.f },
         { "CORDS", LINEAR, 0.f, 100.f, 35.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 100.f },
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
     };
 };
@@ -328,6 +332,18 @@ struct needleplate {
         { "WIDE", LINEAR, 0.f, 100.f, 70.f },
         { "DEEP", LINEAR, 0.f, 100.f, 60.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
+    };
+};
+struct paper {
+    enum { KIND, TAUT, GAP, FAR, TEARS, HEARS, LOUD };
+    static constexpr Dial LIST[] = {
+        { "KIND", CHOICE, 0.f, 3.f, 33.3f },
+        { "TAUT", EXP, 40.f, 900.f, 45.f },
+        { "GAP", EXP, 0.01f, 1.f, 30.f },
+        { "FAR", EXP, 1.f, 60.f, 25.f },
+        { "TEARS", LINEAR, 0.f, 100.f, 20.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 60.f },
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct pegwheel {
@@ -407,6 +423,19 @@ struct quills {
         { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
     };
 };
+struct saxophone {
+    enum { BREATH, LIPS, REED, GROWL, PARTS, WATER, HEARS, LOUD };
+    static constexpr Dial LIST[] = {
+        { "BREATH", LINEAR, 0.f, 100.f, 80.f },
+        { "LIPS", LINEAR, 0.f, 100.f, 32.f },
+        { "REED", LINEAR, 0.f, 100.f, 50.f },
+        { "GROWL", LINEAR, 0.f, 100.f, 0.f },
+        { "PARTS", CHOICE, 0.f, 3.f, 0.f },
+        { "WATER", LINEAR, 0.f, 34.f, 0.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 50.f },
+        { "LOUD", EXP, 0.4f, 6.4f, 50.f },
+    };
+};
 struct singwheel {
     enum { COUNT, LEATHER, PRESS, SINGS, DEGREE, OCTAVE, APART, RING, LEVEL, TOUCHES };
     static constexpr Dial LIST[] = {
@@ -423,15 +452,17 @@ struct singwheel {
     };
 };
 struct snare {
-    enum { PLACE, STICK, ROLL, TIGHT, LUG, WIRES, RING, LOUD };
+    enum { PLACE, STICK, ROLL, TIGHT, LUG, LEVER, WIRES, RING, HEARS, LOUD };
     static constexpr Dial LIST[] = {
         { "PLACE", LINEAR, 0.f, 100.f, 25.f },
         { "STICK", LINEAR, 0.f, 100.f, 50.f },
         { "ROLL", LINEAR, 0.f, 100.f, 0.f },
         { "TIGHT", LINEAR, -14.f, 14.f, 50.f },
         { "LUG", LINEAR, 0.f, 100.f, 0.f },
+        { "LEVER", CHOICE, 0.f, 1.f, 100.f },
         { "WIRES", LINEAR, 0.f, 100.f, 50.f },
         { "RING", LINEAR, 0.f, 100.f, 50.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 100.f },
         { "LOUD", EXP, 0.2f, 3.2f, 50.f },
     };
 };
@@ -476,7 +507,7 @@ struct tongues {
     };
 };
 struct trombone {
-    enum { BREATH, LIPS, SLIDE, MUTE, PARTS, WATER, HAMMER, SWING, WHEEL, LOUD };
+    enum { BREATH, LIPS, SLIDE, MUTE, PARTS, WATER, HAMMER, SWING, WHEEL, LOUD, HEARS };
     static constexpr Dial LIST[] = {
         { "BREATH", LINEAR, 0.f, 100.f, 60.f },
         { "LIPS", LINEAR, 0.f, 100.f, 50.f },
@@ -488,6 +519,7 @@ struct trombone {
         { "SWING", LINEAR, 0.f, 100.f, 60.f },
         { "WHEEL", CHOICE, 0.f, 3.f, 0.f },
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 50.f },
     };
 };
 struct tuner {

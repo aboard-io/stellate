@@ -90,7 +90,10 @@ function make(o) {
       if (g.is === 'roll') { paper.move(g, xy, far); return true; }
       if (g.went) return true; // (the picture went under the finger, and not the finger over the picture)
       if (g.is === 'lid') { if (far > FAR) g.moved = true; if (g.moved) lidTo(g, g.start + Math.round((g.from[1] - xy[1]) / 56)); return true; }
-      if (g.is === 'key') { const q = stand.touch(g.slot, xy[0], xy[1]); if (far > FAR) g.moved = true; if (q && q.is === 'key' && q.key !== g.key && !(q.deep < ROLLS)) { o.press(g.key, false); g.key = q.key; o.press(g.key, true, null, g.vel); o.says(xy, M.noteName(g.key)); } return true; }
+      if (g.is === 'key') { if (far > FAR) g.moved = true; // (each key on the way, however fast the finger went: those it only passed are let go a moment after)
+        const steps = T.clamp(Math.ceil(apart(was, xy) / 5), 1, 64), from = g.key;
+        for (let i = 1; i <= steps; ++i) { const q = stand.touch(g.slot, was[0] + (xy[0] - was[0]) * i / steps, was[1] + (xy[1] - was[1]) * i / steps); if (!q || q.is !== 'key' || q.key === g.key || q.deep < ROLLS) continue; const last = g.key; if (last === from) o.press(last, false); else setTimeout(() => { if (![...hands.values()].some(x => x.is === 'key' && x.key === last)) o.press(last, false); }, 50); g.key = q.key; o.press(g.key, true, null, g.vel); }
+        if (g.key !== from) o.says(xy, M.noteName(g.key)); return true; }
       if (g.is === 'string') {
         const q = stand.touch(g.slot, xy[0], xy[1], 'strings'), from = g.trail || was; if (!q) { g.trail = from; return true; } g.trail = null; // (over a gap: what is crossed there is plucked on the other side)
         if (g.rests) { if (q.key !== g.on.key) lift(g); g.rests = true; g.on = q; touch('finger', { slot: g.slot, key: q.key, along: Math.round(q.along), press: 60 }); o.says(xy, msg('tabletop-finger-on', { note: M.noteName(q.key) })); return true; }

@@ -241,6 +241,11 @@ So choose the place where what plays it meets it, with the first grips in sight,
 `start.json`, if there is one, is a whole table that shows it at its best: `{ "id", "name", "from": "TRACK" or "KEYS", "things":
 [{ "slot", "kind", "x", "y", "turn", "set" }], "strings": [[from, end, to, end, level, belt]] }`. It joins the others under
 "Start from". Slots `in` and `out` are the way in and the way out.
+More of them are `start-NAME.json` beside it, each a table of its own. `"brings"` may say `bpm`, `key`, `scale`, and `patch`: a whole sound
+that the track then has, for a table that hears it. It has to be the project's own.
+
+**A thing that both plays and listens** asks `sung(w)` (`Rung.h`) in `key()`: where the track's own sound plays on the Table, its notes are that
+sound's, and nobody strikes the thing with them.
 
 ## An instrument on the Table
 
@@ -272,10 +277,10 @@ put there on purpose (a hole, a dent) is in `lies`, and is still there at the st
 where, what shakes the player's lips. `kind::Ctl::deeds` points to it, or to nothing. With nothing the model is, to the last bit, the
 one that the presets play: `tools/engine-same.mjs` holds the build before and the build after against each other, note by note. A model reads what applies to it and ignores the rest.
 
-Parts to start from: `Walls` in `Deeds.h` puts holes, dents and masses on a delay line, whether a tube's or a string's. `Rung.h` is a body that rings
+Parts to start from: `Walls` in `Deeds.h` puts holes, dents and masses on a delay line, whether a tube's or a string's. `Bore.h` is a tube that nobody blows, and what it answers to a sound from outside. `Rung.h` is a body that rings
 when it is hit, and `Fizz` in it is air coming up through water. `Played.h` strikes the measured bars, and hands each its `Deeds`. A skin
 (`Struck.h`) takes no `Deeds`: it is given to every blow, so a changed copy of it is the changed drum (`table/Snare.h`). Six stand as examples:
-`Trombone.h`, `Clarinet.h`, `Cello.h`, `Guitar.h`, `Snare.h`, `Marimba.h`. One with a place for each note says where in `spot()`, and another
+`Trombone.h`, `Clarinet.h`, `Saxophone.h`, `Cello.h`, `Guitar.h`, `Snare.h`, `Marimba.h`. One with a place for each note says where in `spot()`, and another
 machine's mallets then find it.
 
 **What it gives back.** `tell()` for the twelve numbers its picture needs (how far the slide is out, where the bow is), and `more()` for
