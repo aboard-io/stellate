@@ -353,7 +353,7 @@ try {
   {
   const q = await open({ viewport: { width: 1440, height: 900 } });
   const at = () => q.evaluate(() => S88Surface.page.g.where()), until = (f, a) => q.waitForFunction(f, a, { timeout: 15000 });
-  const level = () => q.evaluate(() => Math.max(...[...document.querySelectorAll('.head[data-t] .lvl')].map(e => +e.style.getPropertyValue('--m') || 0)));
+  const level = () => q.evaluate(() => Math.max(...[...document.querySelectorAll('.head[data-t] .lvl')].map(e => e.loud || 0)));
   // (what the song is said to be, without a menu)
   for (const [id, words] of [['start', /./], ['tempo-menu', /101/], ['metre-menu', /4\/4/], ['key-menu', /B major/]]) assert.match(await k(q, id).evaluate(e => e.textContent + (e.getAttribute('aria-label') || '')), words);
   assert.equal(await q.locator('.bar .lvl').count() > 0, true, 'and how loud all of it is');
@@ -361,7 +361,7 @@ try {
   // the clocks, the playhead and the meters go and stop together
   await q.evaluate(() => S88Surface.page.g.goBar(4));
   await q.keyboard.press('Space');
-  await until(() => Math.max(...[...document.querySelectorAll('.head[data-t] .lvl')].map(e => +e.style.getPropertyValue('--m') || 0)) > 0.05);
+  await until(() => Math.max(...[...document.querySelectorAll('.head[data-t] .lvl')].map(e => e.loud || 0)) > 0.05);
   await until(() => S88Surface.page.g.where() > 4.4);
   await q.keyboard.press('Space');
   await until(() => !S88Surface.page.g.playing());
@@ -377,7 +377,7 @@ try {
     port1.onmessage = () => {
       if (![...document.querySelectorAll('.bar .pos')].every(e => e.textContent)) blank.push('a clock');
       if (![...document.querySelectorAll('.surface .head2')].every(e => e.style.transform)) blank.push('the playhead');
-      if (![...document.querySelectorAll('.lvl')].every(e => e.style.getPropertyValue('--m'))) blank.push('a meter');
+      if (![...document.querySelectorAll('.lvl')].every(e => e.loud != null)) blank.push('a meter');
       if (window.blank === blank) requestAnimationFrame(() => port2.postMessage(0));
     };
     port2.postMessage(0);

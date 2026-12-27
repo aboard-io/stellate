@@ -286,8 +286,6 @@ body { background: #f4f3ee }
 .pl .near-add, .near.pl .near-add { width: 100%; height: 100%; display: grid; place-items: center; pointer-events: auto; border-radius: 6px; background: #fbfbf9; color: var(--pl-soft); box-shadow: 0 0 0 1px #d8dcda }
 .near.pl .near-add:hover { color: var(--pl-ink) }
 .near-card.strip .lvl { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 3px }
-.near-card.strip .lvl::after { clip-path: inset(0 calc(100% - var(--m, 0) * 100%) 0 0); background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
-.near-card.strip .lvl::before { inset-block: 0; right: auto; left: calc(var(--p, 0) * 100% - 1px); width: 2px; height: auto }
 .near-card.master .lvl { width: 6px; margin-inline-start: 6px }
 .near-card.master { display: flex; justify-content: center; padding: 18px 0; background: #fbfbf9; border-radius: 6px }
 @media (pointer: coarse) {
