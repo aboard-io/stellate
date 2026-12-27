@@ -166,6 +166,8 @@ a step. Without that its fourth bounce is 2.5 ms late, with it 0.1.
 | Put back from a picture | goes on to the same bits |
 | A brick that lands anyhow, six times | what is told of its blows adds up to what they took from it, within 4.2 % |
 | A post knocked off its plate | the pieces weigh what it weighed, and they and the brick have 46 J of the blow's 66 |
+| In blocks of 1, 37, 128 and 512 samples | the same to the last bit |
+| A piano broken, written down, and undone | whole again |
 | Memory asked for while it plays | none |
 | A room of six instruments, a gong, eight machines and three wheels, 13 to 14 bodies free | movement takes 0.6 to 3 % of a core in WebAssembly. With six more things thrown in, 3.5 % at the most |
 
