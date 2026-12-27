@@ -261,16 +261,19 @@ const setIn = (g, name, a) => {
   const put = (/** @type {RackJack | undefined} */ f, /** @type {RackJack | undefined} */ t, add = false) => { if (f && t && !clash(f, t)) wire(g, NT, { from: f.node, out: f.port, to: t.node, in: t.port, ...(add ? { add: 1 } : {}) }); };
   if (a.instead) {
     const { m: was } = moduleIn(rack, a.instead); if (!was) return `There is no module ${a.instead}`;
-    const like = (/** @type {RackJack} */ j) => me.jacks.find(x => x.dir === j.dir && x.name === j.name) || (wayOf(was, j.dir) === j ? way[j.dir] : undefined);
+    const like = (/** @type {RackJack} */ j) => me.jacks.find(x => x.dir === j.dir && x.name === j.name) || (wayOf(was, j.dir) === j || j.dir === 'out' && !/GATE|TRIG/.test(j.name) ? way[j.dir] : undefined); // (a wave it has no such output for is still its sound)
     for (const c of rack.cables) if (c.b === was.name && c.a !== was.name) put(c.from, like(c.to), true); else if (c.a === was.name && c.b !== was.name) { put(like(c.from), c.to, true); unwire(g, NT, cordOf(c)); }
     for (const k of was.knobs) { const q = me.knobs.find(x => x.name === k.name); if (q) param(g, NT, { id: q.node, name: q.param, value: k.value }); }
     const at = g.case && K().places(g).list.find((/** @type {any} */ q) => q.name === was.name); removeModule(g, was.name); if (at) K().move(g, name, at.row, at.x);
     return '';
   }
-  const f = a.from ? named(rack, a.from, 'out') : null, t = a.to ? named(rack, a.to, 'in') : null; if (f?.why || t?.why) return f?.why || t?.why || '';
+  const all = { modules: rack.modules.filter(m => m !== me) }, f = a.from ? named(all, a.from, 'out') : null, t = a.to ? named(all, a.to, 'in') : null; // (not into itself)
+  if (f?.why || t?.why) return f?.why || t?.why || '';
   if (f && !way.in || t && !way.out) return `${name} has no ${f && !way.in ? 'in' : 'out'}put`;
   if (f) put(f.jack, way.in);
   if (t) { const there = passes(me) ? cablesAt(rack, t.jack) : []; for (const c of there) { unwire(g, NT, cordOf(c)); if (!f) put(c.from, way.in, true); } put(way.out, t.jack, true); }
+  // (an envelope nobody starts is no envelope: the key does)
+  const key = rack.modules.find(m => m.name === 'KEYS')?.jacks.find(j => j.dir === 'out' && j.name === 'GATE'); if (t && !f && key && way.in?.name === 'GATE' && !cablesAt(rackOf(g), way.in).length) put(key, way.in);
   return '';
 };
 

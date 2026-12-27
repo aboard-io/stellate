@@ -5,7 +5,7 @@
 const fs = require('fs'), w = s => process.stdout.write(s + '\n');
 /** what a guest is told of a command: what has no tip is a page's own business @param {any} C @param {string} id @param {string[]} [skip] */
 function about(C, id, skip = []) {
-  const a = C.help.about(id), l = [`${id}  ${a.doc || a.tip || C.describe(id, {}).tip}`];
+  const a = C.help.about(id), l = [`${id}  ${id === 'edit.undo' ? 'Take back the last step' : a.doc || a.tip || C.describe(id, {}).tip}`];
   for (const q of C.argsOf(id, {}, { now: false })) if (q.tip && !skip.includes(q.name)) l.push(`    ${q.name}${q.optional ? '?' : ''}: ${q.type}. ${q.tip}${q.min != null ? ` (${q.min} to ${q.max})` : ''}${q.choices ? ' [' + q.choices.map(x => (x && x.value) ?? x).join(', ') + ']' : ''}`);
   for (const x of a.examples || []) l.push(`    e.g. ${x.say}: ${JSON.stringify(x.args || x.input)}`);
   return l.join('\n');

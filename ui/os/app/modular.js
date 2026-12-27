@@ -343,8 +343,11 @@ C.hints('modular', c => {
   const l = /** @type {any[]} */ (mend(c)), r = RK().rackOf(h.g), used = new Set(r.cables.flatMap((/** @type {any} */ x) => [x.a, x.b])), name = (/** @type {any} */ m) => m.name;
   const loose = r.modules.filter((/** @type {any} */ m) => !used.has(name(m)) && m.jacks.length && name(m) !== 'KEYS').at(-1); if (l.length) return l;
   const vca = r.modules.find((/** @type {any} */ m) => m.jacks.some((/** @type {any} */ j) => j.dir === 'in' && j.wired && /^IN/.test(j.name)) && h.g.case.mods?.[name(m)]?.group === 'SHAPE');
-  if (loose) return [{ command: 'rack.wire', args: { from: name(loose) }, ask: ['to'], why: `${name(loose)} has no cable` }];
   const has = (/** @type {string} */ g) => r.modules.find((/** @type {any} */ m) => h.g.case.mods?.[name(m)]?.group === g), f = has('FILTER');
+  if (loose) { // (what moves things goes to the filter, an envelope to the level)
+    const cv = (/** @type {any} */ m) => m && m.jacks.some((/** @type {any} */ j) => j.dir === 'in' && j.name === 'CV 1') ? `${name(m)} CV 1` : '', to = /^ENVELOPE/.test(name(loose)) ? cv(vca) : /LFO/.test(name(loose)) ? cv(f || vca) : '';
+    return [{ command: 'rack.wire', args: { from: name(loose), ...(to && { to }) }, ...(to ? {} : { ask: ['to'] }), why: `${name(loose)} has no cable` }];
+  }
   if (!f && vca) l.push({ command: 'rack.module', args: { name: 'LADDER', to: name(vca) }, why: 'A filter would give the tone a shape' });
   if (vca && !r.modules.some((/** @type {any} */ m) => /^ENVELOPE/.test(name(m)))) l.push({ command: 'rack.module', args: { name: 'ENVELOPE', to: `${name(vca)} CV 1` }, why: 'It starts and stops with the key. An envelope would shape each note' });
   if (f && !r.modules.some((/** @type {any} */ m) => /LFO/.test(name(m)))) l.push({ command: 'rack.module', args: { name: 'LFO', to: `${name(f)} CV 1` }, why: 'Nothing moves by itself' });
