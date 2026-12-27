@@ -297,7 +297,7 @@ files: [
 {"file":"table/solid.js","lines":156,"hash":"r7zi9gk6qq","names":{"S88TableSolid":"o"}},
 {"file":"west-distributor-dsp.js","lines":902,"hash":"1myb94rhczw","names":{"S88WestDistributorDsp":"o"}},
 {"file":"synthbook-pages.js","lines":766,"hash":"2dvujp0cmkz","names":{"S88SynthbookPages":"o"}},
-{"file":"song-automation.js","lines":139,"hash":"z4x4ex4k55","names":{"S88Automation":"o"}},
+{"file":"song-automation.js","lines":139,"hash":"jlxkxypaos","names":{"S88Automation":"o"}},
 {"file":"new-school.js","lines":81,"hash":"1ne10mw5ut5","names":{"S88NewSchool":"o"}},
 {"file":"stellate-85-voices.js","lines":248,"hash":"6uutqkver5","names":{"S88S85":"o"}},
 {"file":"os/core/command-graph.js","lines":2741,"hash":"25hv2cj7e7r","names":{"S88CommandGraph":"o"}},

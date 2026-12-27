@@ -31,9 +31,11 @@ test('each setting goes to its place in the drum', async () => {
   assert.deepEqual(at('cutoff', 40), [[['tracks', 0, 'kit', 1, 'cut'], 40]]);
   assert.deepEqual(at('pitch', 48), [[['tracks', 0, 'kit', 1, 'note'], 48]]);
   assert.ok(at('decay', 50).every(([path, v]) => path.at(-1) === 'd' && v > 0));
+  assert.equal(AU.goes(s, line(1, 'sendB')), null, 'a bus that the song does not have');
+  s.buses = [M.newBus(0), M.newBus(1)];
   const [[path, strip]] = at('sendB', 30);
   assert.deepEqual(path, ['tracks', 0, 'kit', 1, 'strip']);
-  assert.deepEqual(strip.sends, [0, 30, 0]);
+  assert.deepEqual(strip.sends, [0, 30]);
   s.tracks[0].kit[1].strip = { ...M.PAD_STRIP_DEFAULTS(), pan: 20 };
   assert.deepEqual(at('level', 60), [[['tracks', 0, 'kit', 1, 'strip', 'level'], 60]]);
   assert.equal(AU.goes(s, line(40, 'level')), null, 'a drum the kit does not have');
