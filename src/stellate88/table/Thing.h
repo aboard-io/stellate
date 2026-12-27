@@ -57,10 +57,26 @@ struct Loose {
     int still = 0;                    // steps it has not moved
 };
 
+// A blow (docs/TABLE-THINGS.md, "A blow"): what a machine is to an instrument, and all that either knows of the other. World::blow brings it
+enum With { FELT, RUBBER, WOOD, BRASS, STEEL, WRENCH }; // (a wrench does not hit: it turns the pin that is there)
+struct Blow {
+    Vec at;                           // where it lands, on the table. As low as it reaches: what stands lower is missed
+    Vec way { 0, 0, -1 };             // which way it goes, of length 1
+    float grams = 20, speed = 150;    // what is behind it, and how fast it lands
+    float sharp = 0;                  // 0 as round as a ball, 1 a blade
+    float wide = 1, lies = 0;         // how much of it touches, cm, and at what angle on the table a blade lies
+    int with = FELT;
+    float twist = 0;                  // WRENCH: so many quarter turns, tighter or looser
+    int from = -1;                    // whose
+    uint32_t n = 0;                   // the stroke's own number, for chance
+    float when = 0;                   // samples into the step
+    float joules() const { return 0.5e-7f * grams * speed * speed; }
+};
+
 class World;
 
 enum Touch { PLUCK, FINGER };       // (a finger with no weight is one lifted off)
-constexpr int MOST_MORE = 72;
+constexpr int MOST_MORE = 160;
 
 class Thing {
 public:
@@ -89,6 +105,10 @@ public:
     // how far its lever pushes what it leans on (Put::push), in a dial's 0..100, up or down. A pure look
     virtual float leans(const World&) const { return 0; }
     virtual bool meets(World&, Loose&) { return false; } // a loose body reached it: true if it has dealt with that
+
+    // ---- hit by a machine
+    virtual bool struck(World&, const Blow&) { return false; } // true if it has dealt with that. If not, it comes as a loose body and as a knock
+    virtual bool spot(const World&, int, int, Vec&) const { return false; } // (its slot, a note) where on the table one hits it for that. false: it has none
 
     // ---- played
     virtual void key(World&, int, float) {}          // a note struck on the track, and how hard, 0..1
