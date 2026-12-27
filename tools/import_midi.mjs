@@ -1,4 +1,4 @@
-// Public-domain scores as editable songs: a Standard MIDI File (or MusicXML, plain or .mxl) and its entry in
+// Printed scores as editable songs: a Standard MIDI File (or MusicXML, plain or .mxl, or LilyPond) and its entry in
 // tools/repertoire.json in, ui/spl/scores/ID.spl out (written by ui/os/doc/song-spl.js), with ui/spl/scores/index.json
 // and the event counts tests/scores.test.mjs checks.
 //   node tools/import_midi.mjs --fetch [ID ...]    fetch the sources that build/repertoire-src/files does not have yet
@@ -6,6 +6,7 @@
 //   node tools/import_midi.mjs --chords [ID ...]   read the chords from the scripts themselves, including the printed editions
 //   node tools/import_midi.mjs --sounds [ID ...]   give the scripts the sounds and levels in the list, from what is written; needs no source
 //   node tools/import_midi.mjs --marks DIR     read the loudness marks of the LilyPond sources in DIR (ID.ly, or a folder ID) into tools/repertoire-dynamics.json
+//   node tools/import_midi.mjs --marks . [ID ...]   the same for the scores whose source is LilyPond, from that source
 //   node tools/import_midi.mjs --notes [ID ...]     read the notes, their joins, the tempo and the marks again; the sounds, the sends and the mix stay as they are
 //   node tools/import_midi.mjs --inspect FILE      what a source file holds: parts, notes, meters, tempos, repeats
 // An entry's own choices, all optional but `parts` and `bpm`:
@@ -24,11 +25,20 @@
 //   leave     source parts not used (an organ stop's octave doublings), and why in `note`
 //   note      a sentence on what differs from the printed score, kept in the script
 //   movement  MusicXML only: which movement of the file, from 1
-//   norepeat  MusicXML only: true leaves the repeats out
+//   norepeat  MusicXML and LilyPond: true leaves the repeats out
+//   score     LilyPond only: which \score of the file, from 0. Without it, the first that is meant to be played
+//   with      LilyPond only: the files beside it that it includes and that have notes
+//   beginner  the folder for beginners it is in, not its composer's: Folk songs, Nursery rhymes, Christmas carols or Easy pieces
+//   words     LilyPond only: { voice, text, beams, timed, once }: which voice sings, the names of its words in the file ("A+B" one
+//             after the other, a list for a second time round), whether a beam joins notes on a syllable, whether the words have
+//             lengths of their own, and whether a repeat has none. The words of a song in the folder for beginners are written under its notes
+//   set, no   the set of pieces it is one of (its folder in the library) and its place there; ui/kit/shelf.js has the sets
 // The files are data from elsewhere: they are parsed here and never run.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { parse, whole } from './lily_dynamics.mjs';
+import { notesOf, scoresOf, wordsOf } from './lily_notes.mjs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -135,7 +145,21 @@ function readPrint(text, e) {
   const sc = MusicXml.read(text, e.id, { movement: e.movement, norepeat: e.norepeat, printed: true, quarter: e.bpm ? 60 / e.bpm : undefined, above: +e.year < 1800 });
   return { ...sc, printed: true, expressive: sc.parts.some(p => p.marks) };
 }
+const isLily = e => /\.i?ly$/.test(e.member || e.file || '');
+/** a LilyPond source as one text, with the files beside it in its zip that it includes */
+function lilyText(file, e) {
+  const buf = fs.readFileSync(file); if (buf[0] !== 0x50 || buf[1] !== 0x4B) return whole(buf.toString('utf8'), n => (e.with || []).includes(n) ? fs.readFileSync(path.join(path.dirname(file), e.id, n), 'utf8') : null);
+  return whole(unzipFile(buf, e.member).toString('utf8'), n => { try { return unzipFile(buf, n).toString('utf8'); } catch { return null; } });
+}
+/** a LilyPond score, its repeats and its ornaments played; trills of before 1800 begin on the note above */
+export function readLily(text, e) {
+  const from = e.score == null ? scoresOf(text)[0] : parse(text).scores[e.score], sc = notesOf(from, { unfold: !e.norepeat, quarter: e.bpm ? 60 / e.bpm : undefined, above: +e.year < 1800, plain: e.plain, ...(e.words ? { words: e.words, syllables: [].concat(e.words.text).map(l => l.split('+').flatMap(n => wordsOf(text, n, e.words.timed))) } : {}) });
+  if (sc.said) { const { slots, words, lost } = sc.said; if (lost || (!e.words.timed && words.some(n => n !== slots))) console.log(e.id + ': ' + slots + ' notes for words, ' + words + ' syllables' + (lost ? ', ' + lost + ' lost' : '')); }
+  if (!sc.meters.length) sc.meters.push({ t: 0, num: 4, den: 4 }); // (as LilyPond has it where the file says none)
+  return { ...sc, end: Math.max(...sc.parts.flatMap(p => p.notes.map(x => x.t + x.d))), pickup: undefined, order: undefined };
+}
 export function readScore(file, e = {}) {
+  if (isLily(e)) return readLily(lilyText(file, e), e);
   let buf = fs.readFileSync(file); if (buf[0] === 0x50 && buf[1] === 0x4B) buf = unzipFile(buf, e.member);
   return buf.toString('latin1', 0, 4) === 'MThd' ? readMidi(buf) : readPrint(buf.toString('utf8'), e);
 }
@@ -212,8 +236,9 @@ const r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000
 
 /** one of the two lines that are written on one staff, each for singers of its own: where only one note sounds, both sing it */
 const lineOf = (notes, line) => notes.filter(x => {
-  const beside = notes.filter(y => y !== x && Math.min(x.t + x.d, y.t + y.d) - Math.max(x.t, y.t) > 0.1);
-  return !beside.length || (line === 'top') === beside.every(y => y.n < x.n);
+  const beside = notes.filter(y => y !== x && !y.grace && Math.min(x.t + x.d, y.t + y.d) - Math.max(x.t, y.t) > 0.1);
+  // two voices on one key: a note of each line, or of the upper one where it strikes the key that the lower one holds
+  return !beside.length || (line === 'top' ? beside.every(y => y.n <= x.n) : beside.some(y => y.n > x.n || (y.n === x.n && y.t > x.t - 0.004)));
 });
 
 /** the entry's tracks: which source notes each plays. A note doubled in one track (two voices on one key) is one note */
@@ -224,12 +249,13 @@ function trackNotes(sc, e) {
       const m = /^([^<>=]+)(<|>=)?(\d+)?$/.exec(f), src = sc.parts.find(q => q.id === m[1]); if (!src) throw new Error(e.id + ': no part ' + f);
       used.add(m[1]); return m[2] ? src.notes.filter(x => m[2] === '<' ? x.n < +m[3] : x.n >= +m[3]) : src.notes;
     }).map(x => ({ ...x, n: p.pitch ?? x.n + (p.shift || 0) })).sort((a, b) => a.t - b.t || a.n - b.n || b.d - a.d);
-    const out = [], last = new Map();
-    for (const x of p.line ? lineOf(notes, p.line) : notes) {
+    const out = [], last = new Map(), line = p.line ? lineOf(notes, p.line) : notes;
+    if (p.line === 'top') for (const x of notes) if (x.w && !line.includes(x)) { const over = line.find(y => Math.abs(y.t - x.t) < 0.004); if (over) over.w ||= x.w; } // (sung by a voice that is under another here)
+    for (const x of line) {
       const h = last.get(x.n);
-      if (h && Math.abs(h.t - x.t) < 0.004) { h.d = Math.max(h.d, x.d); h.v = Math.max(h.v, x.v); ++doubled; continue; }
+      if (h && Math.abs(h.t - x.t) < 0.004) { h.d = Math.max(h.d, x.d); h.v = Math.max(h.v, x.v); if (x.w) h.w = x.w; if (x.fi && !h.fi) h.fi = x.fi; ++doubled; continue; }
       if (h && h.t + h.d > x.t) h.d = x.t - h.t; // struck again while it sounds: the first one ends there
-      const y = { ...x }; out.push(y); last.set(x.n, y);
+      const y = { ...x }; if (p.line === 'under') delete y.w; out.push(y); last.set(x.n, y);
     }
     return out;
   });
@@ -286,7 +312,7 @@ export function toSong(e, source, patches) {
   const jumps = new Set(); sc.bars.forEach((b, i) => { if (i && +b.label !== +sc.bars[i - 1].label + 1) jumps.add(i); });
   const at = cuts(sc.bars, pad, total, jumps), { key, scale } = keyOf(e.key);
   const label = (a, b) => { const inside = sc.bars.filter(q => pad + (q.t + q.len) * STEP > a + 0.01 && pad + q.t * STEP < b - 0.01); const x = inside[0], y = inside[inside.length - 1]; return x ? (x === y ? x.label : x.label + '-' + y.label) : 'END'; };
-  const src = list.map(notes => notes.map(x => ({ at: x.t * STEP + pad, n: x.n, l: x.d * STEP })));
+  const src = list.map(notes => notes.map(x => ({ at: x.t * STEP + pad, n: x.n, l: x.d * STEP, ...(x.fi ? { fi: x.fi } : {}), ...(x.w && e.beginner ? { w: x.w } : {}) })));
   const tracks = e.parts.map((p, i) => {
     return { name: p.name.slice(0, 24), mode: 'POLY', color: COLOR[i % 8], follow: 'OFF', ...trackOf(patches, p), patterns: [] };
   });
@@ -296,7 +322,7 @@ export function toSong(e, source, patches) {
   for (let w = 0; w + 1 < at.length; ++w) {
     const a = at[w], b = at[w + 1], name = label(a, b);
     const pats = src.map((notes, i) => {
-      const mine = []; notes.forEach((x, k) => { const q = r2(x.at); if (q < a || q >= b) return; const s = Math.min(b - a - 1, Math.max(0, Math.ceil(q - a - 0.5))), o = r2((q - a - s) * 100), l = Math.max(0.01, r3(x.l)); mine.push({ s, n: x.n, l, v: vel[i][k], ...(o ? { o } : {}), ...(joins[i][k] ? { j: joins[i][k] } : {}) }); });
+      const mine = []; notes.forEach((x, k) => { const q = r2(x.at); if (q < a || q >= b) return; const s = Math.min(b - a - 1, Math.max(0, Math.ceil(q - a - 0.5))), o = r2((q - a - s) * 100), l = Math.max(0.01, r3(x.l)); mine.push({ s, n: x.n, l, v: vel[i][k], ...(o ? { o } : {}), ...(joins[i][k] ? { j: joins[i][k] } : {}), ...(x.fi ? { fi: x.fi } : {}), ...(x.w ? { w: x.w } : {}) }); });
       if (!mine.length) return -1;
       const id = JSON.stringify([b - a, mine]), had = tracks[i].patterns.findIndex(p => p.id === id); if (had >= 0) return had;
       tracks[i].patterns.push({ id, name, len: b - a, notes: mine }); return tracks[i].patterns.length - 1;
@@ -316,16 +342,24 @@ export function toSong(e, source, patches) {
 }
 
 // ===================================================================== the command line
-const extOf = e => /\.zip$/.test(e.file) ? '.zip' : /\.mxl$/.test(e.file) ? '.mxl' : /\.(musicxml|xml)$/.test(e.file) ? '.xml' : '.mid';
+const extOf = e => /\.zip$/.test(e.file) ? '.zip' : /\.ly$/.test(e.file) ? '.ly' : /\.mxl$/.test(e.file) ? '.mxl' : /\.(musicxml|xml)$/.test(e.file) ? '.xml' : '.mid';
 const clock = s => Math.floor(Math.round(s) / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
 const eventsNow = (M, song, made) => ({ notes: made.events.reduce((a, t) => a + t.length, 0), doubled: made.doubled, bars: made.bars, steps: song.sections.reduce((a, s) => a + s.bars, 0) * 16,
   seconds: Math.round(secondsOf(M, song) * 10) / 10, onsets: hashOf(made.events), strokes: strokesOf(song) });
 const spaced = v => Array.isArray(v) ? '[' + v.map(spaced).join(', ') + ']' : v && typeof v === 'object' ? '{' + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ': ' + spaced(x)).join(', ') + '}' : JSON.stringify(v);
 const writeList = all => fs.writeFileSync(LIST, '[\n' + all.map(e => '  ' + spaced(e)).join(',\n') + '\n]\n');
+/** what an edition's licence asks for: where it is, and that this script, made from it, is under the same */
+const deedOf = e => { const m = /^CC (BY(?:-SA)?) (\d\.\d)/.exec(e.licence); return m && 'https://creativecommons.org/licenses/' + m[1].toLowerCase() + '/' + m[2] + '/'; };
+const shareAlike = e => deedOf(e) ? ['# ' + deedOf(e) + ' Its notes are written here as steps' + (/-SA/.test(e.licence) ? ', under the same licence.' : '.')] : [];
+/** ui/CREDITS.txt has a section for the scores, whose list of those that ask for a credit is written here */
+function writeCredits(all) {
+  const f = path.join(ROOT, 'ui/CREDITS.txt'), was = fs.readFileSync(f, 'utf8'), from = 'The editions that ask for a credit:\n', a = was.indexOf(from); if (a < 0) throw new Error('ui/CREDITS.txt has no list of the scores');
+  fs.writeFileSync(f, was.slice(0, a) + from + all.filter(e => e.events && deedOf(e)).map(e => '- ' + e.title + ' (' + e.composer + '). ' + e.encoder + '. ' + e.licence + '.\n  ' + e.source + '\n').join(''));
+}
 /** the list a page reads. (Those transcribed by hand from a printed edition, not imported, keep their places at the end) */
 function writeIndex(all) {
   const kept = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')).filter(e => e.edition);
-  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify([...all.filter(e => e.events).map(e => ({ id: e.id, title: e.title, composer: e.composer, year: e.year, family: e.family, key: e.key, meter: e.meter, bpm: e.bpm, bars: e.events.bars, tracks: e.parts.length, length: clock(e.events.seconds), about: e.about, licence: e.licence, source: e.source })), ...kept], null, 1) + '\n');
+  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify([...all.filter(e => e.events).map(e => ({ id: e.id, title: e.title, composer: e.composer, year: e.year, family: e.family, key: e.key, meter: e.meter, bpm: e.bpm, bars: e.events.bars, tracks: e.parts.length, length: clock(e.events.seconds), about: e.about, licence: e.licence, credit: e.encoder.replace(/, Mutopia-.*/, ''), source: e.source, ...(e.beginner ? { beginner: e.beginner } : {}), ...(e.set ? { set: e.set } : {}), ...(e.no ? { no: e.no } : {}) })), ...kept], null, 1) + '\n');
 }
 async function main() {
   const argv = process.argv.slice(2), ids = argv.filter(a => !a.startsWith('--'));
@@ -338,18 +372,22 @@ async function main() {
   const all = JSON.parse(fs.readFileSync(LIST, 'utf8')), todo = all.filter(e => !ids.length || ids.includes(e.id));
   fs.mkdirSync(SRC, { recursive: true }); fs.mkdirSync(OUT, { recursive: true });
   if (argv.includes('--fetch')) {
-    for (const e of todo) { const f = path.join(SRC, e.id + extOf(e)); if (fs.existsSync(f)) continue;
-      const r = await fetch(e.file, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; score-fetch/1.0)' } }); if (!r.ok) { console.log(e.id, r.status); continue; }
-      fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); console.log('fetched', e.id); await new Promise(d => setTimeout(d, 1000)); }
+    const wanted = todo.flatMap(e => [[e.id, path.join(SRC, e.id + extOf(e)), e.file], ...(e.with || []).map(n => [e.id, path.join(SRC, e.id, n), new URL(n, e.file).href])]);
+    for (const [id, f, url] of wanted) { if (fs.existsSync(f)) continue; fs.mkdirSync(path.dirname(f), { recursive: true });
+      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; score-fetch/1.0)' } }); if (!r.ok) { console.log(id, r.status); continue; }
+      fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); console.log('fetched', id); await new Promise(d => setTimeout(d, 1000)); }
     return;
   }
   if (argv.some(a => a.startsWith('--') && !['--sounds', '--marks', '--notes', '--chords'].includes(a))) { console.log('see the head of this file'); process.exit(2); }
   if (argv.includes('--marks')) {
-    const { align, whole } = await import('./lily_dynamics.mjs'), dir = ids[0], out = {}; if (!dir) throw new Error('--marks wants the folder of .ly files');
+    const { align } = await import('./lily_dynamics.mjs'), dir = ids[0], out = {}; if (!dir) throw new Error('--marks wants the folder of .ly files');
+    const agree = (e, texts) => { const { fit, marks } = align(texts, readScore(path.join(SRC, e.id + extOf(e)), { ...e, plain: true }), e); out[e.id] = { fit: Math.round(fit * 1000) / 1000, marks: marks || [] }; console.log(e.id.padEnd(30), fit.toFixed(3), marks ? marks.length + ' marks' : 'does not agree'); };
+    if (dir === '.') for (const e of all) if (isLily(e) && (ids.length < 2 || ids.includes(e.id))) agree(e, [lilyText(path.join(SRC, e.id + extOf(e)), e)]);
     for (const e of all) {
+      if (dir === '.') break;
       const one = path.join(dir, e.id + '.ly'), box = path.join(dir, e.id), files = fs.existsSync(one) ? [one] : fs.existsSync(box) ? fs.readdirSync(box, { recursive: true }).map(String).filter(f => /ly[a-z]?$/.test(f)).map(f => path.join(box, f)).filter(f => fs.statSync(f).isFile()) : []; if (!files.length) continue;
-      const read = n => { const f = files.find(x => path.basename(x) === n); return f ? fs.readFileSync(f, 'utf8') : null; }, { fit, marks } = align(files.filter(f => f.endsWith('.ly')).map(f => whole(fs.readFileSync(f, 'utf8'), read)), readScore(path.join(SRC, e.id + extOf(e)), e), e);
-      out[e.id] = { fit: Math.round(fit * 1000) / 1000, marks: marks || [] }; console.log(e.id.padEnd(30), fit.toFixed(3), marks ? marks.length + ' marks' : 'does not agree');
+      const read = n => { const f = files.find(x => path.basename(x) === n); return f ? fs.readFileSync(f, 'utf8') : null; };
+      agree(e, files.filter(f => f.endsWith('.ly')).map(f => whole(fs.readFileSync(f, 'utf8'), read)));
     }
     const was = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/repertoire-dynamics.json'), 'utf8')); Object.assign(was.pieces, out);
     fs.writeFileSync(path.join(ROOT, 'tools/repertoire-dynamics.json'), '{\n "about": ' + JSON.stringify(was.about) + ',\n "pieces": {\n' + Object.entries(was.pieces).map(([k, v]) => '  ' + JSON.stringify(k) + ': ' + JSON.stringify(v)).join(',\n') + '\n }\n}\n'); return;
@@ -418,12 +456,12 @@ async function main() {
       want.forEach((x, k) => { const y = got[i][k]; if (x[0] !== y[0] || x[1] !== y[1] || Math.abs(x[2] - y[2]) > 1) throw new Error('track ' + i + ', note ' + k + ': ' + y + ' for ' + x); }); });
     if (!MARKED[e.id] && !source.expressive && new Set(source.parts.flatMap(p => p.notes.map(x => x.v))).size < 5) throw new Error('its source has no loudness: read the marks from the printed score with --marks first');
     const secs = secondsOf(M, song), about = e.about;
-    const head = ['# ' + e.title, '# ' + e.composer + ' (' + e.dates + '), ' + e.year, '# Score: ' + e.source, '# Licence: ' + e.licence + '. Encoded by ' + e.encoder + '.', ...(e.note ? ['# ' + e.note] : []), ...(MARKED[e.id] ? [said(e.id)] : []), '#'];
+    const head = ['# ' + e.title, '# ' + e.composer + ' (' + e.dates + '), ' + e.year, '# Score: ' + e.source, '# Licence: ' + e.licence + '. Encoded by ' + e.encoder + '.', ...shareAlike(e), ...(e.note ? ['# ' + e.note] : []), ...(MARKED[e.id] ? [said(e.id)] : []), '#'];
     const text = head.join('\n') + '\n' + Spl.write(song, { about }); fs.writeFileSync(path.join(OUT, e.id + '.spl'), text);
     e.events = eventsNow(M, song, made);
     console.log(e.id.padEnd(30), String(e.events.notes).padStart(5), 'notes', String(made.bars).padStart(4), 'bars', String(song.sections.length).padStart(3), 'sections', String(song.scenes.length).padStart(3), 'scenes', clock(secs), Math.round(text.length / 1024) + ' KB', made.doubled ? made.doubled + ' doubled' : '');
   } catch (x) { ++bad; console.log('FAIL', e.id, x.message); }
-  writeList(all); writeIndex(all);
+  writeList(all); writeIndex(all); writeCredits(all);
   process.exit(bad ? 1 : 0);
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
