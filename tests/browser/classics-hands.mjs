@@ -11,10 +11,14 @@ const JOBS = {
   chandelier: async q => {
     await q.pull('[data-cd-arm="2"] [data-cd-lean="1"]', 24, 0, 'lean32', v => v > 10); await q.pull('[data-cd-arm="4"] [data-cd-drop]', 0, 20, 'arm5', v => v < -3); await q.key('[data-cd-arm="0"] [data-cd-lean="0"]', 'ArrowRight', 'lean11', 1);
     const leans = () => q.p.evaluate(() => S88Hosts.params(S88.song, S88RackStudio.state.track).filter(x => /i_lean/.test(x.node)).map(x => x.value)), was = await leans(), d = await q.depth(); await q.p.click('[data-ch-act="tune"]'); assert((await leans()).every(v => v === 0), 'all eighteen upright'); await q.p.click('[data-ch-act="knock"]'); assert(new Set(await leans()).size > 6, 'knocked'); assert.equal(await q.depth(), d + 2); await q.undo(); await q.undo(); assert.deepEqual(await leans(), was);
+    // KEYS is one slider over the unit's two switches: a third, two thirds, both
+    const keys = async () => await q.val('key_third') + 2 * await q.val('key_two'); assert.equal(await keys(), 3); await q.pull('[data-cd-keys]', -88, 0, 'key_two', v => v === 0, async () => assert.equal(await keys(), 1)); await q.pull('[data-cd-keys]', -44, 0, 'key_third', v => v === 0, async () => assert.equal(await keys(), 2));
     const lit = () => q.p.evaluate(() => [...document.querySelectorAll('[data-cd-arm]')].filter(a => [...a.querySelectorAll('[data-cd-flame]')].some(f => f.getAttribute('opacity') === '1')).length); assert.equal(await lit(), 0, 'dark at rest'); await q.play([48, 55, 60]); assert.equal(await lit(), 3, 'three keys, three arms'); await q.shot('chandelier'); await q.rest(); assert.equal(await lit(), 0, 'and out again');
   },
   promenade: async q => {
-    await q.pull('[data-pr-late]', 80, 0, 'late', v => v > 6.5); await q.pull('[data-pr-stride]', 40, 0, 'stride', v => v > 2.5); await q.pull('[data-pr-apart]', 0, -14, 'apart', v => v < 0.6);
+    await q.pull('[data-pr-late]', 80, 0, 'late', v => v > 6.5); await q.pull('[data-pr-stride]', 40, 0, 'stride', v => v > 2.5);
+    const x = s => q.p.locator(s + ' .ch-bead').boundingBox().then(b => b.x + b.width / 2), px = await q.p.evaluate(() => { const b = document.querySelector('.ch-promenade svg'); return b.getBoundingClientRect().width / b.viewBox.baseVal.width; }); assert(Math.abs(await x('[data-pr-stride]') - await x('[data-pr-late]') - 25.8 * px * await q.val('stride')) < 1.5, 'the handle of the stride is where the walk ends');
+    await q.pull('[data-pr-apart]', 0, -14, 'apart', v => v < 0.6);
     const at = () => q.p.evaluate(() => document.querySelector('[data-pr-walker="0"]').getAttribute('transform')), a = await at(); await q.wait(300); assert.equal(await at(), a, 'nobody walks when nothing sounds'); await q.play([48]); const b = await at(); await q.wait(400); assert.notEqual(await at(), b, 'they walk while it sounds'); await q.shot('promenade'); await q.rest();
     const d = await q.depth(); await q.p.click('[data-cl-pick$="i_walkers.v"][data-to="3"]'); await q.wait(150); assert.equal(await q.p.evaluate(() => [...document.querySelectorAll('[data-pr-walker]')].filter(g => g.getAttribute('visibility') === 'visible').length), 3); assert.equal(await q.depth(), d + 1); await q.undo();
   },
@@ -25,7 +29,9 @@ const JOBS = {
   },
   vespers: async q => {
     assert.equal(await q.val('through'), 0); await q.pull('[data-vs="0"] [data-vs-cord]', 0, -40, 'shutter1', v => v > 0.5, async () => assert.equal(await q.val('through'), 0.8, 'the first pull brings the shutters in')); assert.equal(await q.val('through'), 0, 'and one step back takes them out'); const d = await q.depth(); await q.p.click('[data-ch-act="EE"]'); assert.equal(await q.val('shutter8'), 0.95); assert.equal(await q.depth(), d + 1);
-    const light = () => q.p.evaluate(() => Math.max(...[...document.querySelectorAll('.vs-light')].map(e => +e.getAttribute('opacity')))); await q.wait(150); assert(await light() < 0.11, 'dark at rest'); await q.play([48, 55, 60, 64]); assert(await light() > 0.2, 'light behind them'); await q.shot('vespers'); await q.undo();
+    // CHANT has the shutters: a hand takes them back, or it would not be heard
+    const chant = v => q.p.evaluate(v => { const t = S88RackStudio.state.track, x = S88Hosts.params(S88.song, t).find(x => x.node?.endsWith('.i_chant')); S88C.exec('track.knobs', { t, set: { [x.key]: v * (x.scale || 1) } }, { label: 'chant' }); }, v); await chant(1); await q.wait(200); await q.pull('[data-vs="0"] [data-vs-cord]', 0, -40, 'chant', v => v === 0); await q.undo();
+    const light = () => q.p.evaluate(() => Math.max(...[...document.querySelectorAll('.vs-light')].map(e => +e.getAttribute('opacity')))); await q.wait(150); assert(await light() < 0.17, 'dim at rest'); await q.play([48, 55, 60, 64]); assert(await light() > 0.3, 'light behind them'); await q.shot('vespers'); await q.undo();
   },
 };
 /** on a phone the drawing is laid another way: one pull there of each */
