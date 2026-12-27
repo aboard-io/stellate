@@ -24,7 +24,7 @@ Devices, Effects, Dynamics.
 | Punch | Attack, Sustain | Followers compared in dB, so no threshold: a quiet hit is shaped as a loud one |
 | Top | Crunch, Damp | Crunch bends only the middle and the top. Damp is a gentle shelf at 5 kHz: all of it is 13 dB off at 12 kHz |
 | Low note | Under, Note, In key, Ring | Woken by a kick, below |
-| Glue | Glue, Hold | 2.5:1 with a soft knee, 27 ms to take hold. It hears the kit before the low note is added, and little under 90 Hz. It makes up 6 dB at most |
+| Glue | Glue, Threshold | 2.5:1 with a soft knee, 27 ms to take hold. It hears the kit before the low note is added, and little under 90 Hz. It makes up 6 dB at most, as slowly as it takes |
 | End | Out, Mix | A clip that starts at 0.7 and never passes 0 dB. The dry sound waits as long as the wet one |
 
 ## How it tells a kick from a bass
@@ -38,18 +38,21 @@ two lengths.
 4. The first sound after silence, with an edge, may pass on less. If it is still as loud 0.12 s later and has not fallen, it was a
    bass, and the note lets go.
 
-The next kick may come 60 ms after the start of the last.
+The next kick may come 60 ms after the start of the last. In a roll, where the last one still rings, it is known by its pitch: far
+higher at once, then falling evenly for five half turns.
 
 ## How the note stays with the kick
 
-It starts at the pitch and the phase the kick has just then, as loud as that kick's low end, times Under. Ring ends it: at that time
+It starts at the pitch and the phase the kick has just then, as loud as that kick's low end, times Under. Drive bends it as it bends the kit. Ring ends it: at that time
 there is none left.
 
 1. **While the kick's low end is there, the note turns with it.** Its pitch and phase are put right each time the kick's low end goes
    through nothing, so on a long kick it is not yet at Note.
 2. **When the note is the higher of the two,** the kick steps aside under 150 Hz and the note slides to its own pitch in 22 ms.
+   Only what the two sides have in common steps aside, as much at each as the kick stands there: a wide bass stays.
 3. **When a drum of several tones comes back half a turn round,** the note steps back in 2 ms, turns, and returns.
-4. **When what is there does not die away,** it is no kick, and the note no longer follows it.
+4. **When the kick is cut off,** the note goes to its own pitch after 1.6 half turns with nothing.
+5. **When what is there does not die away,** it is no kick, and the note no longer follows it.
 
 ## Measured
 
@@ -57,11 +60,13 @@ there is none left.
 | --- | --- | --- |
 | Beats on our kits | 204 of 216 kicks, about 26 ms after they start | 3 |
 | Pads alone | 98 of 99 kicks | 60 of 1056 others, nearly all a hand drum or world kit's bass drum; 36 of 171 toms |
-| 44 basses alone, about 528 notes | | 61, most of them first notes out of silence. 17 let go |
-| Kits under a loud bass | 167 of 315 kicks | 14 |
+| 44 basses alone, about 528 notes | | 61, most of them first notes out of silence. 15 let go |
+| Kits under a loud bass | 160 of 315 kicks | 15 |
 | Six kicks 80, 120 or 160 ms apart | All, and none let go | |
 | A kick 20 to 65 ms after a thump that is none | 35 of 36 | |
-| A 55 Hz tone cut in, 24 phases | | 8, let go after 0.12 s |
+| Six kicks 80 ms apart, each still ringing at 0.59 | All | |
+| Tones of 30 to 130 Hz cut in, 24 phases each | | 154 of 624, let go after 0.12 s if they stay as loud |
+| 450 sweeps at 48, 88.2, 96 and 192 kHz | 374 at each rate | |
 
 So on a whole mix it leaves the bass alone and misses about half of the kicks. It belongs on the kit.
 
@@ -70,8 +75,11 @@ So on a whole mix it leaves the bass alone and misses about half of the kicks. I
 | Off, or Mix 0 | The sound bit for bit |
 | Late | 4 samples (3.75) at 44.1 and 48 kHz, 2 (2.13) at 96. The engine makes up for it |
 | The low note | 6 cents off at most once it is free, silent before its kick and after Ring |
-| The low end with the note, against the kick alone: 2592 pairs of a falling sine and a note | Never more than 0.5 dB less |
-| The same, 12 of our kits' kicks, two notes at Under 50 | Ten never more than 1 dB less. Two drums whose own tones beat (room, standard): down to 5.6 dB less for about 20 ms, 4 to 10 dB under their top |
+| The low end with the note, against the kick alone: 2592 pairs of a falling sine and a note | Never less |
+| The same, kicks of 30 to 40 Hz | Never less |
+| A bass only at the sides, with the note | 0.0 dB less |
+| The note's third overtone | None without Drive, -15 dB at 9 dB of it |
+| The same, 12 of our kits' kicks, two notes at Under 50 | Eight never less. Four drums whose own tones beat: room 5.0 dB less at the worst, jazz 3.3, standard 2.7, twelve-bit 1.2, each for a moment |
 | The glue, with the note and without | 0.00 dB apart |
 | Drive, any kind and amount, six kits | -0.7 to 0 LU on average. One kit: about 1 at 12 dB, up to 4 at 36 dB |
 | Crunch, all of it | 0.3 LU on average, one kit up to 0.5 |
@@ -85,14 +93,16 @@ So on a whole mix it leaves the bass alone and misses about half of the kicks. I
 
 | Nanoseconds a stereo sample, one core | MORTAR | FURNACE |
 | --- | ---: | ---: |
-| Nothing on | 44 to 82 | 57 to 74 |
+| Nothing on | 44 to 85 | 57 to 74 |
 | As it starts | 82 to 114 | 152 to 188 |
-| Everything on | 152 to 185 | 324 to 412, three stages and a loop |
+| Everything on | 152 to 209 | 322 to 412, three stages and a loop |
 
 So it is under half of the dearest FURNACE, but about 0.6 of one as it starts: more than was asked. Going up to four times the rate
 and back is most of that. It is priced at 400, against 480.
 
 ## Not known
+
+A long, falling 808 is a kick by every sign it goes by, so it wakes the note. Put MORTAR on the kit, before such a bass joins.
 
 Nobody has heard it. The presets were set by measurement: level, lows, middle, top and peaks against the dry kit. By that the
 closest pair is Tight machine and Dry the room on the room kit; on the club kit they are far apart.

@@ -9,7 +9,7 @@
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), f1 = v => (Math.round(v * 10) / 10).toString();
 const db = v => 20 * Math.log10(Math.max(1e-6, v)), gain = d => Math.pow(10, d / 20);
 const draw = (cls, d) => `<path class="${cls}" d="${d}"/>`, line = pts => pts.map((q, i) => (i ? 'L' : 'M') + f1(q[0]) + ' ' + f1(q[1])).join('');
-const IDS = ['KIND', 'DRIVE', 'ATTACK', 'SUSTAIN', 'CRUNCH', 'DAMP', 'UNDER', 'NOTE', 'KEY', 'RING', 'GLUE', 'HOLD', 'OUTPUT'];
+const IDS = ['KIND', 'DRIVE', 'ATTACK', 'SUSTAIN', 'CRUNCH', 'DAMP', 'UNDER', 'NOTE', 'KEY', 'RING', 'GLUE', 'THRESHOLD', 'OUTPUT'];
 
 // ---- one hit, half a millisecond at a time
 const DT = 0.0005, STEPS = 2400, LOUDEST = 0.5; // (its front stands at -6 dBFS)
@@ -35,24 +35,24 @@ function hit(v) {
     const tail = clamp(db((e3 + eps) / (e1 + eps)), 0, v.SUSTAIN < 0 ? 36 : 24);
     const punch = v.ATTACK * (1 - Math.exp(-Math.max(0, Math.log((e1 + eps) / (e2 + eps))) / 0.7)) + v.SUSTAIN / 24 * tail;
     let y = drive(a) * gain(punch);
-    if (v.GLUE) { const want = down(db(y) - v.HOLD); gr += (want - gr) * (want < gr ? up : back); y *= gain(gr - Math.max(-6, down(-18 - v.HOLD))); }
+    if (v.GLUE) { const want = down(db(y) - v.THRESHOLD); gr += (want - gr) * (want < gr ? up : back); y *= gain(gr - Math.max(-6, down(-18 - v.THRESHOLD))); }
     out[i] = y * gain(v.OUTPUT) / LOUDEST;
   }
   return out;
 }
 /** how high the low note stands, S seconds after it began: from 1 to nothing at its end */
-const rings = (s, ring) => (s >= ring ? 0 : (Math.exp(-5 * s / ring) - Math.exp(-5)) / (1 - Math.exp(-5)));
+const rings = (s, ring) => (s < 0 || s >= ring ? 0 : (Math.exp(-5 * s / ring) - Math.exp(-5)) / (1 - Math.exp(-5)));
 
 function shape(face) {
   const { sheet, small } = face, X = root.S88FxShapes, q = id => sheet.params.find(x => x.id === id);
   const values = (p = face.p()) => Object.fromEntries(IDS.map(id => [id, X.real(q(id), p[q(id).k] ?? q(id).def)]));
-  const LONG = 4, SOON = 0.03, LOW = -36, HIGH = 11, FULL = 1.5; // the axes: seconds, more room for what comes soon; dB; the note against the kick
+  const LONG = 4, SOON = 0.03, WOKEN = 0.026, LOW = -36, HIGH = 11, FULL = 1.5; // the axes: seconds, more room for what comes soon; when the note begins; dB; the note against the kick
   const far = Math.log(1 + LONG / SOON), at01 = t => Math.log(1 + Math.max(0, t) / SOON) / far, time = u => SOON * (Math.exp(clamp(u, 0, 1) * far) - 1);
   let W = 1, up = 1, under = 1;
   const handles = small ? [] : [...sheet.picture.handles, { k: q('RING').k, role: 'across' }].map(n => ({ k: n.k, role: n.role, id: sheet.params[n.k].id }));
   for (const n of handles) n.drag = (dx, dy, v) => {
     const s = sheet.params[n.k], r = X.real(s, v);
-    if (n.id === 'RING') return X.knobAt(s, time(at01(r) + dx / W));
+    if (n.id === 'RING') return X.knobAt(s, Math.max(0.05, time(at01(r + WOKEN) + dx / W) - WOKEN));
     if (n.id === 'UNDER') return X.knobAt(s, r + dy / under * FULL * 100);
     return X.knobAt(s, r - dy / up * (HIGH - LOW));
   };
@@ -80,7 +80,7 @@ function shape(face) {
     const shut = pts => line(pts) + `L${f1(left + W)} ${f1(base)}L${left} ${f1(base)}Z`;
     if (!small) for (const [t, name] of [[0.01, '10 ms'], [0.1, '100 ms'], [1, '1 s']]) out.push(draw('fs-grid', `M${f1(px(t))} ${head}V${f1(ht - foot)}`), `<text x="${f1(px(t))}" y="${ht - 7}" text-anchor="middle">${name}</text>`);
     // the note: a lobe for each half of a turn, while there is room to draw one
-    const hz = 440 * Math.pow(2, (v.NOTE - 69) / 12), level = v.UNDER / 100, tone = t => { const a = level * rings(t, v.RING), wide = W / far / (t + SOON) / (2 * hz); const drawn = clamp((wide - 3) / 6, 0, 1); return ty(a * (1 - drawn * (1 - Math.abs(Math.sin(2 * Math.PI * hz * t))))); };
+    const hz = 440 * Math.pow(2, (v.NOTE - 69) / 12), level = v.UNDER / 100, tone = t => { const a = level * rings(t - WOKEN, v.RING), wide = W / far / (t + SOON) / (2 * hz); const drawn = clamp((wide - 3) / 6, 0, 1); return ty(a * (1 - drawn * (1 - Math.abs(Math.sin(2 * Math.PI * hz * t))))); };
     const fine = Array.from({ length: Math.round(W * 2) + 1 }, (_, i) => time(i / (W * 2))), low = level > 0 && fine.map(t => [px(t), tone(t)]);
     const live = (word === 'live' || word === 'test') && now?.in.length;
     if (live) {
@@ -98,9 +98,9 @@ function shape(face) {
     out.push(draw('fs-floor', `M${left} ${f1(base)}H${f1(left + W)}`));
     for (const n of handles) {
       if (n.id === 'ATTACK') at[n.role + n.k] = [px(0.0045), py(db(of(0.0045)))];
-      if (n.id === 'SUSTAIN') at[n.role + n.k] = [px(0.22), Math.min(base - 10, py(db(of(0.22))))];
-      if (n.id === 'UNDER') at[n.role + n.k] = [px(0.034), Math.max(base + 16, ty(level * rings(0.034, v.RING)))];
-      if (n.id === 'RING' && level > 0) at[n.role + n.k] = [px(v.RING), base + 16];
+      if (n.id === 'SUSTAIN') at[n.role + n.k] = [px(0.22), Math.min(base - (level > 0 && Math.abs(px(v.RING + WOKEN) - px(0.22)) < 44 ? 44 : 10), py(db(of(0.22))))];
+      if (n.id === 'UNDER') at[n.role + n.k] = [px(0.034), Math.max(base + 16, ty(level * rings(0.034 - WOKEN, v.RING)))];
+      if (n.id === 'RING' && level > 0) at[n.role + n.k] = [px(v.RING + WOKEN), base]; // (where the note ends)
     }
     // each is named where it is held, on the side with room
     for (const n of handles) { const p = at[n.role + n.k]; if (p) { const end = p[0] > left + W - 90; out.push(`<text class="mo-name" x="${f1(p[0] + (end ? -15 : 15))}" y="${f1(p[1] + 5)}"${end ? ' text-anchor="end"' : ''}>${sheet.params[n.k].label}</text>`); } }
@@ -116,7 +116,7 @@ function board({ sheet, h, control, shown }) {
   return { row: h('div', { class: 'mo-parts' }, groups.map(g => h('section', { 'aria-label': words(sheet, g) }, h('h3', null, words(sheet, g)), h('div', { class: 'mo-set' }, g.knobs.map(k => add(control(k)))))) ) };
 }
 // (which part a setting is in: the file's own groups, whose names it gives)
-const GROUP = { KIND: 0, DRIVE: 0, ATTACK: 1, SUSTAIN: 1, CRUNCH: 2, DAMP: 2, UNDER: 3, NOTE: 3, KEY: 3, RING: 3, GLUE: 4, HOLD: 4, OUTPUT: 5 };
+const GROUP = { KIND: 0, DRIVE: 0, ATTACK: 1, SUSTAIN: 1, CRUNCH: 2, DAMP: 2, UNDER: 3, NOTE: 3, KEY: 3, RING: 3, GLUE: 4, THRESHOLD: 4, OUTPUT: 5 };
 const words = (sheet, g) => { const own = sheet.groups.find(z => z.knobs.some(k => g.knobs.includes(k))); return own ? own.label : ''; };
 
 root.S88Mortar = { shape, board, hit, rings, came, DT };

@@ -927,7 +927,7 @@
     "KEY": "Take the song's key, where it is nearest to the note. Off at 0, on at 100.",
     "RING": "How long the note rings, from 50 ms to 4 s. Then it is silent.",
     "GLUE": "A light compressor over all of it. Off at 0, on at 100.",
-    "HOLD": "Where the glue starts to hold, from −40 to 0 dB.",
+    "THRESHOLD": "The level where the glue takes hold, from −40 to 0 dB.",
     "OUTPUT": "How loud it comes out."
    },
    "see": [

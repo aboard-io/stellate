@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
         };
         for (int k = 0; k < KINDS; ++k) for (int db : { 3, 6, 12, 18, 24, 36 }) { P p = none(); p[KIND] = float(50 * k); p[DRIVE] = float(db / 0.36); row(("kind " + std::to_string(k) + " " + std::to_string(db) + " dB").c_str(), p); }
         for (int c : { 20, 50, 100 }) { P p = none(); p[CRUNCH] = float(c); row(("crunch " + std::to_string(c)).c_str(), p); }
-        for (int c : { 20, 40, 60, 80, 100 }) { P p = none(); p[GLUE] = 100; p[HOLD] = float(c); row(("glue " + std::to_string(c)).c_str(), p); }
+        for (int c : { 20, 40, 60, 80, 100 }) { P p = none(); p[GLUE] = 100; p[THRESHOLD] = float(c); row(("glue " + std::to_string(c)).c_str(), p); }
         for (int c : { 0, 25, 75, 100 }) { P p = none(); p[ATTACK] = float(c); row(("attack " + std::to_string(c)).c_str(), p); p = none(); p[SUSTAIN] = float(c); row(("sustain " + std::to_string(c)).c_str(), p); }
         for (int c : { 20, 50, 100 }) { P p = none(); p[UNDER] = float(c); row(("under " + std::to_string(c)).c_str(), p); }
         row("as it starts", P());
@@ -84,7 +84,7 @@ int main(int argc, char** argv) {
         if (FILE* h = std::fopen(argv[3], "wb")) { for (size_t i = 0; i < o.l.size(); ++i) { const float b[2] = { o.l[i], o.r[i] }; std::fwrite(b, 4, 2, h); } std::fclose(h); }
     } else if (what == "hits") { // (a hit of 1 kHz, as the picture on its face draws one: tests/fixtures/mortar-hits.json)
         Two in; const int at = 48000; for (int i = 0; i < 48000 * 3; ++i) { const double s = double(i - at) / 48000, e = s < 0 ? 0 : s < .001 ? s / .001 : .55 * std::exp(-(s - .001) / .016) + .45 * std::exp(-(s - .001) / .12); const float x = float(.5 * e * std::sin(2 * M_PI * 1000 * s)); in.l.push_back(x); in.r.push_back(x); }
-        const std::vector<std::vector<std::pair<int, float>>> sets = { {}, { { ATTACK, 90 } }, { { ATTACK, 10 } }, { { SUSTAIN, 90 } }, { { SUSTAIN, 15 } }, { { KIND, 0 }, { DRIVE, 33 } }, { { KIND, 50 }, { DRIVE, 33 } }, { { KIND, 100 }, { DRIVE, 66 } }, { { GLUE, 100 }, { HOLD, 40 } }, { { KIND, 50 }, { DRIVE, 20 }, { ATTACK, 70 }, { SUSTAIN, 70 }, { GLUE, 100 }, { HOLD, 50 } } };
+        const std::vector<std::vector<std::pair<int, float>>> sets = { {}, { { ATTACK, 90 } }, { { ATTACK, 10 } }, { { SUSTAIN, 90 } }, { { SUSTAIN, 15 } }, { { KIND, 0 }, { DRIVE, 33 } }, { { KIND, 50 }, { DRIVE, 33 } }, { { KIND, 100 }, { DRIVE, 66 } }, { { GLUE, 100 }, { THRESHOLD, 40 } }, { { KIND, 50 }, { DRIVE, 20 }, { ATTACK, 70 }, { SUSTAIN, 70 }, { GLUE, 100 }, { THRESHOLD, 50 } } };
         std::printf("[");
         for (size_t k = 0; k < sets.size(); ++k) {
             P p = none(); for (auto [q, v] : sets[k]) p[q] = v;

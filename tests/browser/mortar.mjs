@@ -48,6 +48,11 @@ try {
     // live, the picture is the hit alone: none that is only reckoned, and none before it. Each dot has its name
     assert.equal(await p.locator('.ff .fs-mortar .fs-rule').count(), 0); assert.equal(await p.locator('.ff .fs-mortar .fs-in').count(), 1);
     assert.deepEqual((await p.locator('.ff .fs-mortar .mo-name').allTextContents()).sort(), ['Attack', 'Ring', 'Sustain', 'Under']);
+    // the end of the note is held where it ends, on the line; and with Listen on nothing else says that it sounds
+    assert(await p.evaluate(() => { const r = document.querySelector('.ff .fs-mortar [data-k$=".RING"]').getBoundingClientRect(), f = document.querySelector('.ff .fs-mortar .fs-floor').getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - f.top) < 2; }));
+    const word = p.locator('.ff .ff-word'), listen = key('listen'); assert.equal(await word.isVisible(), true);
+    await p.evaluate(() => { const M = window.S88, call = M.call.bind(M); M.call = (n, ...a) => (n === 'insertListen' ? true : call(n, ...a)); });
+    await listen.click(); assert.equal(await listen.getAttribute('aria-pressed'), 'true'); assert.equal(await word.isVisible(), false); await listen.click(); assert.equal(await word.isVisible(), true);
     // a desk shows every setting at once; on a phone the low note's are the first under the picture
     const tops = await p.locator('.mo-parts section').evaluateAll(es => es.map(e => [e.getAttribute('aria-label'), e.getBoundingClientRect().top, e.getBoundingClientRect().bottom]));
     if (touch) assert.equal([...tops].sort((a, b) => a[1] - b[1])[0][0], 'Low note'); else assert(tops.every(z => z[2] <= size.height), JSON.stringify(tops));
@@ -59,6 +64,7 @@ try {
     assert.deepEqual(ids, [...Array(13).keys()].map(k => 'p.' + k).concat('mix'));
     const small = await p.locator('.fs-mortar .fs-grip:visible' + (touch ? ', .mo-parts [role=slider]:visible, .mo-parts button:visible' : '')).evaluateAll((es, least) => es.map(e => [e.dataset.k, e.getBoundingClientRect()]).filter(([, r]) => r.width < least || r.height < least).map(([k, r]) => [k, r.width, r.height]), touch ? 44 : 30);
     assert.deepEqual(small, []); assert(await p.locator('.ff').evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+    const cut = await p.locator('.mo-parts *').evaluateAll(es => es.filter(e => e.clientWidth > 1 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis').map(e => e.textContent)); assert.deepEqual(cut, []); // (every name whole)
     const kind = key('p.' + KIND + ':50'); await kind.scrollIntoViewIfNeeded(); await kind.click(); assert.equal((await settings())[KIND], 50);
     assert.match(await key('p.' + NOTE).getAttribute('aria-valuetext') || '', /^[A-G]#?\d$/); assert.match(await key('p.' + DRIVE).getAttribute('aria-valuetext') || '', /dB$/);
     if (touch) { await p.setViewportSize({ width: 320, height: 640 }); await p.waitForTimeout(200); assert(await p.locator('.ff').evaluate(e => e.scrollWidth <= e.clientWidth + 1)); }
