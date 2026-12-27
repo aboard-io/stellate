@@ -13,6 +13,7 @@ const GROUPS = {
   base: ['kernel.js', 'song-runner.js', 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/picker.js', 'kit/cube.js', 'drag-lock.js', 'kit/labs.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/hold.js', 'kit/controls.js',
     'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'room-host.js'],
   studio: ['kit/sdk-panels.js', 'kit/sdk-canvas.js', 'studio-runner.js'],
+  steps: ['kit/step-row.js'],
   loop: ['loop-studio.js'],
   // (a lesson on a rack asks for the rack as well: ui/lesson-room.js)
   lesson: ['spl-bridge.js', 'learn-engine.js', 'kit/done.js', 'lesson-room.js', 'lesson-views.js', 'lesson-views-rack.js', 'lesson-views-decks.js', 'lesson-views-notes.js', 'theory-ring.js',
@@ -20,7 +21,7 @@ const GROUPS = {
     'lesson-views-voices.js', 'kit/course.js'],
   drones: ['drone-tubes.js', 'drone-desk.js', 'drone-machine.js'],
   drone: ['drone-lab.js', 'scope-engine.js'],
-  fourth: ['fourth-hand-teeth.js', 'fourth-hand-art.js', 'fourth-hand.js'],
+  fourth: ['kit/pinch.js', 'fourth-hand-teeth.js', 'fourth-hand-metal.js', 'fourth-hand-struck.js', 'fourth-hand-art.js', 'fourth-hand-card.js', 'fourth-hand.js'],
   sextant: ['sextant.js'],
   eightyfive: ['stellate-85.js'],
   print: ['videotape.js'], // (it hands the film to the commands of every lab that prints on it)
@@ -58,10 +59,11 @@ const GROUPS = {
   table: [], // (its things are files of their own: things())
 };
 /** @type {Record<string, string[]>} */
-const NEEDS = { drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], tape: ['print'], buchla: ['labs', 'rack'],
+const NEEDS = { loop: ['steps'], fourth: ['steps'], drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], tape: ['print'], buchla: ['labs', 'rack'],
   track: ['studio'], table: ['tape', 'previews'], 'post-office': ['ink'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
 /** @type {Record<string, string[]>} */
 const STYLES = {
+  steps: ['kit/step-row.css'],
   loop: ['kit/lesson-loop.css'],
   lesson: ['kit/lesson.css', 'kit/lesson-rack.css', 'kit/lesson-decks.css', 'kit/lesson-notes.css', 'theory-ring.css', 'kit/lesson-rhythm.css', 'kit/lesson-voices.css', 'kit/lesson-pitch.css', 'kit/lesson-melody.css',
     'kit/lesson-chords.css', 'kit/lesson-colour.css', 'kit/lesson-chance.css', 'kit/lesson-sound.css', 'kit/lesson-words.css', 'kit/lesson-writing.css'],

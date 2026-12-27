@@ -45,7 +45,7 @@ async function mount(el, t) {
   def = a.id;
   wrote = JSON.stringify(a.host.state);
   el.replaceChildren();
-  el.style.cssText = 'padding: 14px; box-sizing: border-box';
+  el.style.cssText = a.def.face === 'fourth' ? '' : 'padding: 14px; box-sizing: border-box'; // (a bench goes to the edges)
   // The parent document outlives this window, including a late mount.
   const heard = () => Promise.resolve().then(() => { if (!gone) refresh(); });
   root.addEventListener('pagehide', () => {

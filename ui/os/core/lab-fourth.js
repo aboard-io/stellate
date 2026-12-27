@@ -158,7 +158,7 @@ for (const x of [
   dial('drive.fly', ['drive', 'fly'], 'fourth-fly', 0, 100, 1, 55, percent),
   dial('drive.error', ['drive', 'error'], 'fourth-error', 0, 190, 1, 0, v => msg('fourth-error-is', { degrees: Math.round(v), swing: swing(v).toFixed(0) })),
   dial('comb.gap', ['comb', 'gap'], 'fourth-gap', 0, 0.3, 0.005, 0.04, v => msg('fourth-mm', { value: v.toFixed(2) })),
-  dial('comb.stiff', ['comb', 'stiff'], 'fourth-stiff', 0.5, 20, 0.1, 4, v => msg('fourth-tongues', { value: v < 10 ? v.toFixed(1) : String(Math.round(v)) })),
+  dial('comb.stiff', ['comb', 'stiff'], 'fourth-stiff', 0.5, 20, 0.1, 4, v => (v < 10 ? v.toFixed(1) : String(Math.round(v)))),
   dial('comb.held', ['comb', 'held'], 'fourth-held', 0, 1, 1, 0, onoff, { int: true }),
   dial('felt', ['felt'], 'fourth-felt', 0, 100, 1, 5, percent), dial('board', ['board'], 'fourth-board', 0, 100, 1, 50, percent), dial('level', ['level'], 'fourth-level', 0, 100, 1, 66, percent),
 ]) SET[x.id] = x;
