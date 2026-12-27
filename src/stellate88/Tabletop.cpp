@@ -415,10 +415,12 @@ struct Unit::State {
         Put& p = w.put[i];
         if (!to.kind) return;
         p.x += (to.x - p.x) * k; p.y += (to.y - p.y) * k; p.turn += (to.turn - p.turn) * k;
+        bool held = false; // (one of the hands is on it: asked once, and not for each dial)
+        if (hands) for (int h = 0; h < HANDS; ++h) held = held || s.hand[h].thing == i;
         for (int d = 0; d < to.kind->many; ++d) {
             float want = s.raw[i][d];
             if (w.running && s.laned[i] >> d & 1) for (const Lane& l : s.lanes) if (l.thing == i && l.dial == d) want = laneAt(l, w.pos16, want);
-            if (hands) for (int h = 0; h < HANDS; ++h) if (s.hand[h].thing == i && s.hand[h].dial == d) want = std::clamp(want + (hands[h] - 50) * 2, 0.f, 100.f);
+            if (held) for (int h = 0; h < HANDS; ++h) if (s.hand[h].thing == i && s.hand[h].dial == d) want = std::clamp(want + (hands[h] - 50) * 2, 0.f, 100.f);
             float& at = raw[i][d];
             if (at == want) continue;
             const Dial& q = to.kind->dials[d];

@@ -13,6 +13,7 @@ class Tuner : public Thing {
     static constexpr int MOST = 96;
     struct Body { machine::Works works; float along = 0, out = 0; } b;
     machine::Clatter iron;
+    machine::Looks looks;
     float next = 0, angle = 0; // (for the picture)
     struct Row { Pin pin[MOST]; Vec at[MOST]; int many = 0; } row; // the pins under its rail, from one end to the other, and where they are for it
     void look(const World& w) {
@@ -45,7 +46,7 @@ public:
     void provision(double rate) override { iron.provision(rate, 0.8f); }
     void reset() override { iron.reset(); }
     void begin(World& w) override { b = Body(); look(w); int pin; const Vec at = place(w, 0, pin); b.along = at.y; b.out = at.x; }
-    void seam(World&) override {}
+    void seam(World&) override { b.works.seam(); }
     void turned(World&, float rev) override { b.works.turned(rev); }
     float turns() const override { return b.works.shaft.rev; }
     void drive(World& w, double& from, double& to) override { b.works.drive(w, from, to); }
@@ -54,7 +55,7 @@ public:
         iron.step(w);
         const float whole = b.works.whole;
         next = twist(w, b.works.strokes); angle = std::fmod(round(w, b.works.strokes) * 0.25f, 1.f);
-        if ((w.now & 255) == 0) { look(w); const Vec at = machine::before(w.me(), b.out, b.along, 1); b.works.looks(w, at, machine::Works::joint(w, at, OVER)); if (row.many > 1) b.works.roof = row.at[0].z; }
+        if (looks.now(w, 256)) { look(w); const Vec at = machine::before(w.me(), b.out, b.along, 1); b.works.looks(w, at, machine::Works::joint(w, at, OVER)); if (row.many > 1) b.works.roof = row.at[0].z; }
         if (b.works.left < 0 || whole - b.works.left > std::min(0.25f, whole * 0.25f)) { // (once its wrench is off the last one)
             int pin; const Vec to = place(w, b.works.strokes, pin);
             const float k = std::min(1.f, w.dt * std::max(9.f, whole > 0 ? 24 / whole : 0.f));

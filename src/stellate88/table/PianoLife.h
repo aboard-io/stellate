@@ -40,8 +40,10 @@ public:
         }
         if (b.wear.falls(w.dt)) lands(w, b, s, much);
         // (the strings hear how worn they are, four keys a step: some milliseconds, and it is the same wherever a take began)
-        for (int i = 0; i < (fresh ? KEYS : 4); ++i) { next = (next + 1) % KEYS; s.ruin.worn(s, LOW + next, b.wear.told(next)); }
-        fresh = false;
+        // (nobody listens on the way to a place in the song: they are told all of it once, when somebody does)
+        if (w.silent) fresh = true;
+        else for (int i = 0; i < (fresh ? KEYS : 4); ++i) { next = (next + 1) % KEYS; s.ruin.worn(s, LOW + next, b.wear.told(next)); }
+        if (!w.silent) fresh = false;
         b.roll.step(w, paper, w.dial(D::PAPER), w.dial(D::CATCHES) > 0,
             [&](int key, float how) {
                 if (key < LOW || key >= LOW + KEYS) return;
@@ -49,7 +51,7 @@ public:
                 b.wear.played(key - LOW, how, much, ++b.blows);
             },
             [&](float how) { if (!w.silent) s.ruin.tap(s, how); });
-        s.ruin.cracked(s, b.wear.crack);
+        if (!w.silent) s.ruin.cracked(s, b.wear.crack);
         rested(w, p, b);
     }
     // the keys that are down: the player's, the paper's, and those that something lies on

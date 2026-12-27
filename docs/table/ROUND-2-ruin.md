@@ -51,6 +51,28 @@ To listen: `S88_ENGINE_DIR=build/mine node tools/listen/piano-machines.mjs`. `dr
 | --- | --- |
 | a cancelled drag of the paper leaves its speed behind; two fingers fight over it | mended: one finger has it, and lets go of it whatever ends the touch. The drag itself is tested in the browser, the second finger and the cancel are not |
 
+## The second reviewer
+
+| | | |
+| --- | --- | --- |
+| 1 | a key past the end of the paper | was mended in the first commit |
+| 2 | an axe goes back before its rail begins | mended. Tested. The tuner's could not: it counts from nothing |
+| 3 | too many spots in a clarinet or trombone | not so: `Deeds::MOST` is 12, and so is `MOST_LAID` (`Deeds.h`, `Thing.h`). The one spot more, the marbles', asks first |
+| 4 | a loop adds up the ruin, and a jump does not | mended: a round begins as the song says, as [TABLE.md](../TABLE.md) has it, and so do the machines' slips. Tested |
+| 5 | a jump does work that nobody hears | mended: the strings, the lid's and the arms' heights are caught up once. 1.26 s to 0.73 s for bar 60 of the waltz. Most of what is left is the Table's own dials (`aim`) |
+| 5 | a long pedal hole makes the roll slow | was mended in the first commit |
+| 6 | a second soft blow | was mended: four may press at once. Only a fifth folds up the oldest |
+| 7 | a blow goes through the lid | was mended: the lid is hit and sounds. It cannot break |
+| 8 | the waltz's mallets miss their notes | mended: they and the axe have changed places, and all that have pins find theirs. One that finds none no longer says its note. Tested |
+| 9 | broken strings are ribbons | was mended |
+| 10, 11 | blue tools, no clockwork | was mended |
+| 12 | the tuner's beam; pins not seen | mended: over the desk; pins are drawn as soon as the strings are. It finds pins whether they are drawn or not |
+| 13 | the paper stops after a cancel; the anvil falls at -1 | was mended |
+| 13 | across on the boot turns its toe | mended: how far it reaches |
+| 13 | on a phone the camera's buttons lie over the paper | left: they are `page.js`'s |
+| the tray | takes the pointer itself | mended: a throw goes through `ui/kit/hold.js`, so Escape or a second finger puts it back. Tested. The piano's keys (many fingers), its strip (only the view) and the second finger's own control in `page.js` stay as they are, and are counted in `tools/pointer-places.json` |
+| wild enough? | tanks that crack, pieces that fly off | not done. An instrument that wants to break answers `Thing::struck` (TABLE-THINGS.md, "A blow"), and can use `w.pour`, `w.letGo` and `w.knockAt` |
+
 ## What was heard
 
 | | what is done | measured |

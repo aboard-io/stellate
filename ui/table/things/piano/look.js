@@ -216,7 +216,8 @@ S88TableLook('piano', {
     P.part('web', 'metal', IRON); P.part('bars', 'metal', IRON); P.part('apron', 'metal', IRON); P.part('bridges', 'wood', [0.46, 0.27, 0.12]); P.part('caps', 'dark', [0.045, 0.04, 0.036]); P.part('hollow', 'dark', [0.02, 0.018, 0.016]); P.part('rail', 'wood', [0.30, 0.16, 0.07]); P.part('rest', 'enamel', BLACK);
     P.part('rods', 'metal', 'brass'); P.part('stays', 'enamel', BLACK);
     P.part('cloth', 'felt', [0.10, 0.012, 0.018], { x: BACK + 0.2, y: LAP + 0.4 });
-    if (near) { P.part('holds', 'metal', 'brass'); P.part('pins', 'steel', 'steel'); P.part('hitch', 'steel', 'steel'); P.part('studs', 'steel', 'steel'); }
+    if (mid) P.part('pins', 'steel', 'steel');
+    if (near) { P.part('holds', 'metal', 'brass'); P.part('hitch', 'steel', 'steel'); P.part('studs', 'steel', 'steel'); }
     const which = near ? '' : mid ? 'One' : 'Few'; P.part('copper' + which, 'metal', [0.52, 0.235, 0.12]); P.part('steel' + which, 'steel', 'steel');
 
     const foot = [0, 1, 2].map(i => ease('foot' + i, t.more(KEYS + 12 + i) / 255, 24)), over_ = foot[0] * 0.28; // (the soft pedal moves keys and hammers to the right)

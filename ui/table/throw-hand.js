@@ -49,20 +49,23 @@ const look = {
 const ICON = { brick: 'M3 8h18v9H3zM8 11v3M12 11v3M16 11v3', ball: 'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M6 6.500c4 3 4 8 0 11M18 6.500c-4 3-4 8 0 11', coin: 'M12 12m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M12 9v6', mallet: 'M11 3h9v7h-9zM13 10L4 21', axe: 'M5 21L16 5M11 4c4-3 8-1 10 4l-7 4z' };
 /** @param {any} o { run, room, stand, table, solids, says, hush, chosen, paint, host } */
 function make(o) {
-  const T = root.S88Tabletop, C = root.S88C, P = root.S88Plain, { h } = P, msg = root.S88L10n.t, { room } = o; let g = /** @type {any} */ (null); load();
+  const T = root.S88Tabletop, C = root.S88C, P = root.S88Plain, { h } = P, msg = root.S88L10n.t, { room } = o; let g = /** @type {any} */ (null), let_go = -1; load();
   /** over what is under the finger, as high as a hand carries: [x, y, z] */
   const over = (/** @type {number[]} */ xy) => { const s = o.table(); let z = 14, p = room.floor(xy[0], xy[1], z); for (let i = 0; p && i < 3; ++i) { const up = roofOf(T, s, p[0], p[1]) + 13; if (Math.abs(up - z) < 1) break; z = i < 2 ? up : Math.max(z, up); p = room.floor(xy[0], xy[1], z); } return p && [p[0], p[1], z]; };
   const carry = (/** @type {number[]} */ xy) => { const p = over(xy); if (!p || !g) return; const now = secs(); if (!g.z) g.z = p[2]; g.z += (p[2] - g.z) * 0.4; const f = room.floor(xy[0], xy[1], g.z) || p; g.trail.push([now, f[0], f[1]]); while (g.trail.length > 2 && now - g.trail[0][0] > 0.09) g.trail.shift(); held = { what: g.what, one: g.one, at: { x: f[0], y: g.z, z: f[1], q: g.q } }; };
-  const away = () => { g = null; held = null; box.classList.remove('takes'); room.held(false); P.dragging = false; o.hush(); o.paint(); };
+  const away = () => { if (g) let_go = g.id; g = null; held = null; box.classList.remove('takes'); room.held(false); P.dragging = false; o.hush(); o.paint(); };
   const inTray = (/** @type {any} */ ev) => { const r = box.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; };
   const name = (/** @type {string} */ what) => msg('tabletop-throws-' + what);
-  const start = (/** @type {any} */ ev, /** @type {string} */ what, /** @type {number} */ one, /** @type {any} */ e, /** @type {any} */ q) => { g = { what, one, q: q || poseOf(what), trail: [], from: [ev.clientX, ev.clientY], z: 0, id: ev.pointerId }; e.setPointerCapture(ev.pointerId); ev.preventDefault(); };
+  // (one finger has it: Escape, a second finger or a call that comes in puts it back, as if it had not been taken. ui/kit/hold.js)
+  const start = (/** @type {any} */ ev, /** @type {string} */ what, /** @type {number} */ one, /** @type {any} */ e, /** @type {any} */ q) => { let_go = -1; if (!root.S88Hold.start(ev, { waits: true, end: end_, cancel: away })) return false; g = { what, one, q: q || poseOf(what), trail: [], from: [ev.clientX, ev.clientY], z: 0, id: ev.pointerId }; e.setPointerCapture(ev.pointerId); ev.preventDefault(); return true; };
   const move = (/** @type {any} */ ev) => {
     if (!g || ev.pointerId !== g.id) return false; if (!g.moved && Math.hypot(ev.clientX - g.from[0], ev.clientY - g.from[1]) < 7) return true; if (!g.moved) { g.moved = true; P.dragging = true; room.held(true); if (g.one >= 0) box.classList.add('takes'); }
     const r = o.stage.getBoundingClientRect(), xy = [ev.clientX - r.left, ev.clientY - r.top]; carry([xy[0], xy[1] - (ev.pointerType === 'touch' ? 34 : 0)]); if (held) o.says(xy, name(g.what)); return true; // (over the finger, not under it)
   };
-  const end = (/** @type {any} */ ev) => {
-    if (!g || ev.pointerId !== g.id) return false; const was = g, back = inTray(ev), now = held; away(); if (ev.type !== 'pointerup') return true;
+  /** what the canvas asks when a finger goes up: was it ours? */
+  const end = (/** @type {any} */ ev) => { if (let_go !== ev.pointerId) return false; let_go = -1; return true; };
+  const end_ = (/** @type {any} */ ev) => {
+    if (!g) return true; let_go = g.id; const was = g, back = inTray(ev), now = held; away(); if (ev.type !== 'pointerup') return true;
     if (!was.moved) { if (was.one < 0) lob(was.what); return true; } if (back || !now) { if (was.one >= 0) o.run('tabletop.gather', { one: was.one }); return true; }
     const a = was.trail[0], b = was.trail.at(-1), dt = Math.max(0.016, b[0] - a[0]), late = secs() - b[0] > 0.08; let vx = late ? 0 : (b[1] - a[1]) / dt, vy = late ? 0 : (b[2] - a[2]) / dt; const l = Math.hypot(vx, vy), f = Math.min(1, 900 / Math.max(1, l)); vx *= f; vy *= f;
     o.run('tabletop.throw', { what: was.what, from: [now.at.x, now.at.z, now.at.y].map(r2), way: [vx, vy, l > 60 ? 40 + Math.min(l, 900) * 0.16 : 0].map(r2), ...(was.one >= 0 ? { one: was.one } : {}) }); return true;
@@ -70,7 +73,7 @@ function make(o) {
   /** a tap: at what is chosen, or what is in the middle */
   const lob = (/** @type {string} */ what) => { const s = o.table(), slot = o.chosen() ?? s.things.find((/** @type {any} */ t) => !T.plain(t.kind))?.slot; o.run('tabletop.throw', { what, ...(slot == null ? {} : { slot }) }); };
   const svg = (/** @type {string} */ d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-  const pieces = KINDS.map(what => { const e = h('button', { type: 'button', class: 'tb-throw', title: msg('tabletop-throw-tip'), 'aria-label': msg('tabletop-throw-one', { what: name(what) }), 'data-k': 'throw' + what, html: svg(ICON[what]) }); e.addEventListener('pointerdown', (/** @type {any} */ ev) => { if (!ev.button && !g) start(ev, what, -1, e, null); }); e.addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, end); e.addEventListener('click', (/** @type {any} */ ev) => { if (ev.detail === 0) lob(what); }); return e; });
+  const pieces = KINDS.map(what => { const e = h('button', { type: 'button', class: 'tb-throw', title: msg('tabletop-throw-tip'), 'aria-label': msg('tabletop-throw-one', { what: name(what) }), 'data-k': 'throw' + what, html: svg(ICON[what]) }); e.addEventListener('pointerdown', (/** @type {any} */ ev) => { if (!ev.button && !g) start(ev, what, -1, e, null); }); e.addEventListener('pointermove', move); e.addEventListener('click', (/** @type {any} */ ev) => { if (ev.detail === 0) lob(what); }); return e; });
   const clear = h('button', { type: 'button', class: 'tb-throw bin', title: msg('tabletop-gather-tip'), 'aria-label': msg('tabletop-gather'), 'data-k': 'gather', onclick: () => o.run('tabletop.gather', {}), html: svg('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13') });
   const box = h('div', { class: 'tb-tray', role: 'group', 'aria-label': msg('tabletop-throw') }, pieces, clear); void C;
   return {
@@ -79,7 +82,7 @@ function make(o) {
     begin(/** @type {any} */ ev, /** @type {number[]} */ xy, /** @type {any} */ canvas) {
       const s = o.table(); if (g || ev.button || ev.altKey || !s?.thrown?.length) return false; let best = -1, d = ev.pointerType === 'touch' ? 24 : 12;
       s.thrown.forEach((/** @type {any} */ q, /** @type {number} */ i) => { const p = placed(T, s, q); if (!p) return; const a = room.at([p.x, p.y, p.z]); if (!(a[2] > 0.5)) return; for (const c of [[0, 0, 0], ...Throw.corners(q[0])]) { const v = spun(p.q, c), b = room.at([p.x + v[0] * 0.7, p.y + v[1] * 0.7, p.z + v[2] * 0.7]), l = Math.hypot(b[0] - xy[0], b[1] - xy[1]); if (l < d) { d = l; best = i; } } });
-      if (best < 0) return false; start(ev, s.thrown[best][0], best, canvas, placed(T, s, s.thrown[best])?.q); return true;
+      return best >= 0 && start(ev, s.thrown[best][0], best, canvas, placed(T, s, s.thrown[best])?.q);
     }, move, end, busy: () => !!g || !!flying(),
     off() { g = null; held = null; },
   };
