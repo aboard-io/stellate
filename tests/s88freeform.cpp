@@ -79,16 +79,14 @@ void testHelpersAndCeilings() {
 
     // 4. Ceilings & legacy parameter index stability (0..272)
     static_assert(numTracks == 32, "numTracks lifted to 32");
-    static_assert(numFx == 8, "numFx lifted to 8");
+    static_assert(numBuses == 16, "a song has sixteen buses at most");
     char id[32], nm[32];
     expect(std::string(paramInfo(240, id, nm).id) == "master", "legacy index 240 is master");
-    expect(std::string(paramInfo(241, id, nm).id) == "returnA", "legacy index 241 is returnA");
-    expect(std::string(paramInfo(269, id, nm).id) == "masterEqLow", "legacy index 269 is masterEqLow");
-    expect(std::string(paramInfo(272, id, nm).id) == "masterEqHigh", "legacy index 272 is masterEqHigh");
+    expect(std::string(paramInfo(P_BUS, id, nm).id) == "b1_level" && std::string(paramInfo(P_MEQ - 1, id, nm).id) == "b16_vca", "a level, a pan and a VCA for each bus");
+    expect(std::string(paramInfo(P_MEQ, id, nm).id) == "masterEqLow", "the master EQ after them");
+    expect(std::string(paramInfo(numLegacyParams - 1, id, nm).id) == "masterEqHigh", "masterEqHigh is the last before the tracks from 17 on");
     expect(paramIndex("t17_level") >= numLegacyParams, "t17_level appended after legacy params");
     expect(paramIndex("t32_level") >= numLegacyParams, "t32_level exists");
-    expect(paramIndex("returnD") >= numLegacyParams && paramIndex("returnH") >= numLegacyParams, "returnD..H exist");
-    expect(paramIndex("g1_vca") >= numLegacyParams && paramIndex("g4_vca") >= numLegacyParams, "g1..g4 VCA params exist");
 
     // 5. TempoMap round-trip across a tempo ramp 60 -> 180 BPM
     Song s;
@@ -107,14 +105,14 @@ void testSimultaneousPlaybackAndVca() {
     constexpr double sr = 48000.0;
     constexpr int block = 128;
 
-    // Build a 20-track song JSON with 6 send FX buses and a tempo ramp 60 -> 180 BPM over 4 bars
+    // Build a 20-track song JSON with six sends of version 4 and a tempo ramp 60 -> 180 BPM over 4 bars
     std::string j = R"({
         "v": 4, "name": "FREEFORM TEST", "bpm": 60, "key": 0, "scale": "MAJOR", "master": 90,
         "tempo": [{"bar": 0, "bpm": 60, "to": "LINE"}, {"bar": 4, "bpm": 180, "to": "HOLD"}],
         "groups": [{"name": "STACK", "level": 100, "pan": 0, "vca": 50, "sends": [0,0,0,0,0,0]}],
         "fx": [
             {"type": "OFF", "ret": 0}, {"type": "OFF", "ret": 0}, {"type": "OFF", "ret": 0},
-            {"type": "OFF", "ret": 50}, {"type": "OFF", "ret": 50}, {"type": "OFF", "ret": 50}
+            {"type": "HALL", "ret": 0}, {"type": "OFF", "ret": 50}, {"type": "OFF", "ret": 50}
         ],
         "fxOrder": [0,1,2,3,4,5],
         "tracks": [)";
@@ -148,7 +146,7 @@ void testSimultaneousPlaybackAndVca() {
                     {"id":"fa3","name":"B","start":0.3,"dur":0.8,"gainDb":-6,"fadeIn":0.05,"fadeOut":0.05,"fadeCurve":"EQUAL","media":2}
                 ]})";
         } else if (t == 18) {
-            // Track 19 (index 18, > 16!) routed through VCA group 1 (vca = 50%)
+            // Track 19 (index 18, > 16!) routed through the VCA of bus 1 (vca = 50%)
             j += R"({"name":"T19 VCA","mode":4,"free":1,"freeKind":"AUDIO","timeBase":"SECONDS","level":100,"vca":1,
                 "patterns":[{"name":"A","len":16,"notes":[]}],
                 "freeClips":[{"id":"fa18","name":"VcaTone","start":0.0,"dur":1.0,"gainDb":0,"media":2}]})";
@@ -175,8 +173,8 @@ void testSimultaneousPlaybackAndVca() {
     expect(snap->song.markers.size() == 1 && snap->song.markers[0].name == "HIT", "markers parsed");
     expect(snap->song.tracks[1].free && snap->song.tracks[1].freeKind == FREE_MIDI && snap->song.tracks[1].timeBase == TB_SECONDS, "track 1 free SECONDS MIDI");
     expect(snap->song.tracks[2].free && snap->song.tracks[2].freeKind == FREE_AUDIO && snap->song.tracks[2].timeBase == TB_BEATS, "track 2 free BEATS AUDIO");
-    expect(snap->song.tracks[0].sends[3] == 20.0f && ((snap->song.tracks[0].sendPre >> 3) & 1), "extended send D & sendPre bit 3");
-    expect(snap->song.tracks[18].vca == 1 && snap->song.groups[0].vca == 50.0f, "VCA group assigned");
+    expect(snap->song.nBuses == 2 && snap->song.tracks[0].sends[1] == 20.0f && ((snap->song.tracks[0].sendPre >> 1) & 1), "the group is the first bus and send D the second, with what is sent to it and from where");
+    expect(snap->song.tracks[18].vca == 1 && snap->song.buses[0].vca == 50.0f, "VCA group assigned");
 
     MediaStore store;
     Media m1; m1.id = 1; m1.kind = MEDIA_AUDIO; m1.take = makeSineTake(sr, 4.0, 440.0, 0.4f);

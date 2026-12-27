@@ -1,6 +1,6 @@
 {
- "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.",
- "intro": "Tracks, groups, sends and zones are counted from 0. A song has 1 to 32 tracks and up to 4 groups. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.\n\nA command with the argument `t` acts on that track, selected or not. A track command without it, such as `track.human`, acts on the selected track, so use `track.select` first. Where a value is one of a list of names, give the name: `track.div value=\"1/8\"`.\n\nA command that starts with `group` needs a group, and one that starts with `zone` needs a zone. Add them with `group.add` and `zone.add`. A zone sends some of the keys of a keyboard to one track. With no zones, a keyboard plays the selected track or the track on its MIDI channel.",
+ "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks and the buses, tune them, and connect them to keyboards and other equipment.",
+ "intro": "Tracks, buses, sends and zones are counted from 0. A song has 1 to 32 tracks and up to 16 buses. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.\n\nA command with the argument `t` acts on that track, selected or not. A track command without it, such as `track.human`, acts on the selected track, so use `track.select` first. Where a value is one of a list of names, give the name: `track.div value=\"1/8\"`.\n\nA track plays into a bus with `track.out` and sends some of its sound to one with `track.send`. A command that starts with `bus` needs a bus, and one that starts with `zone` needs a zone. Add them with `bus.add` and `zone.add`. A new song has no buses. A zone sends some of the keys of a keyboard to one track. With no zones, a keyboard plays the selected track or the track on its MIDI channel.",
  "guide": [
   "mixing",
   "sound",
@@ -9,10 +9,10 @@
  ],
  "args": {
   "t": "The track, counted from 0.",
-  "g": "The group, counted from 0.",
+  "g": "The bus, counted from 0.",
   "z": "The zone, counted from 0.",
   "p": "The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D.",
-  "k": "The send effect: 0 is A, 1 is B and 2 is C."
+  "k": "The bus it goes to, counted from 0."
  },
  "commands": {
   "track.capture": {
@@ -54,20 +54,28 @@
     "track.unfreeze"
    ]
   },
-  "group.add": {
-   "about": "Adds a group: a mixer strip that several tracks go through on their way to the master. Its name is SUB 1, SUB 2 and so on, and its level is 80.",
-   "changes": "the song's list of groups. No track goes to the group until `track.out` sends it there",
-   "needs": "fewer than 4 groups in the song",
-   "example": "group.add\ntrack.out t=0 value=1\ntrack.out t=4 value=1\nsay song.groups[0].name",
+  "bus.add": {
+   "about": "Adds a bus: a mixer strip that tracks play into or send to, on its way to the master. Without arguments it has no effect on it.",
+   "args": {
+    "type": "An effect to start with, such as `\"HALL\"`. All of its sound goes through the effect.",
+    "name": "The name. Without it, the name is that of the effect, or Bus 1, Bus 2 and so on.",
+    "preset": "The settings of the effect, as a preset has them."
+   },
+   "ranges": {
+    "type": "the name of an insert"
+   },
+   "changes": "the song's list of buses. No track goes to the bus until `track.out` or `track.send` sends it there",
+   "needs": "fewer than 16 buses in the song",
+   "example": "bus.add type=\"HALL\"\ntrack.send t=2 k=0 value=40\nsay song.buses[0].name",
    "see": [
     "track.out",
-    "group.rename",
-    "group.level",
+    "track.send",
+    "insert.add",
     "mixing"
    ]
   },
-  "group.eq": {
-   "about": "Sets one control of the EQ of a group.",
+  "bus.eq": {
+   "about": "Sets one control of the EQ of a bus.",
    "args": {
     "band": "`\"low\"`, `\"mid\"` and `\"high\"` are the gains of the three bands. `\"midF\"` is the frequency of the middle band, and `\"cut\"` is the low cut, which removes what is below it.",
     "value": "For a gain, 64 is 0 dB, 0 is -15 dB and 127 is +15 dB. For `\"midF\"`, 0 is 200 Hz and 127 is 8 kHz. For `\"cut\"`, 0 is off and 127 is 500 Hz."
@@ -76,104 +84,107 @@
     "band": "low, mid, midF, high, cut",
     "value": "0 to 127"
    },
-   "example": "group.add\ngroup.eq g=0 band=\"low\" value=80",
+   "example": "bus.add\nbus.eq g=0 band=\"low\" value=80",
    "see": [
-    "group.eqOn",
+    "bus.eqOn",
     "track.eq",
     "mixing"
    ]
   },
-  "group.eqOn": {
-   "about": "Turns the EQ of a group on or off. Its settings are kept while it is off.",
-   "example": "group.add\ngroup.eq g=0 band=\"low\" value=80\ngroup.eqOn g=0",
+  "bus.eqOn": {
+   "about": "Turns the EQ of a bus on or off. Its settings are kept while it is off.",
+   "example": "bus.add\nbus.eq g=0 band=\"low\" value=80\nbus.eqOn g=0",
    "see": [
-    "group.eq",
+    "bus.eq",
     "track.eqOn"
    ]
   },
-  "group.level": {
-   "about": "Sets the fader of a group.",
+  "bus.level": {
+   "about": "Sets the fader of a bus.",
    "args": {
     "value": "The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence."
    },
-   "example": "group.add\ngroup.level g=0 value=70",
+   "example": "bus.add\nbus.level g=0 value=70",
    "see": [
-    "group.pan",
-    "group.mute",
+    "bus.pan",
+    "bus.mute",
     "track.level"
    ]
   },
-  "group.mute": {
-   "about": "Silences a group, or plays it again if it was silent. The tracks in the group keep their own sends to the effects.",
-   "example": "group.add\ngroup.mute g=0",
+  "bus.mute": {
+   "about": "Silences a bus, or plays it again if it was silent. The tracks that play into it keep their own sends.",
+   "example": "bus.add\nbus.mute g=0",
    "see": [
-    "group.solo",
+    "bus.solo",
     "track.mute"
    ]
   },
-  "group.pan": {
-   "about": "Places a group between left and right.",
+  "bus.pan": {
+   "about": "Places a bus between left and right.",
    "args": {
     "value": "-100 is full left, 0 is the center and 100 is full right."
    },
-   "example": "group.add\ngroup.pan g=0 value=-20",
+   "example": "bus.add\nbus.pan g=0 value=-20",
    "see": [
-    "group.level",
+    "bus.level",
     "track.pan"
    ]
   },
-  "group.remove": {
-   "about": "Removes a group and sends its tracks to the master. The groups after it move down by one number, and their tracks stay with them.",
-   "example": "group.add\ntrack.out t=0 value=1\ngroup.remove g=0",
+  "bus.remove": {
+   "about": "Removes a bus. What played into it goes to the master, and what was sent to it is not sent. The buses after it move down by one number, and their tracks stay with them.",
+   "example": "bus.add\ntrack.out t=0 value=1\nbus.remove g=0",
    "see": [
-    "group.add",
+    "bus.add",
     "track.out"
    ]
   },
-  "group.rename": {
-   "about": "Renames a group. The name is written in capitals.",
+  "bus.rename": {
+   "about": "Renames a bus.",
    "args": {
-    "value": "The new name. Only the first 16 characters are kept, and an empty name becomes GROUP."
+    "value": "The new name. Only the first 24 characters are kept."
    },
-   "example": "group.add\ngroup.rename g=0 value=\"DRUMS\"",
+   "example": "bus.add\nbus.rename g=0 value=\"DRUMS\"",
    "see": [
-    "group.add",
+    "bus.add",
     "track.rename"
    ]
   },
-  "group.select": {
-   "about": "Selects a group in the mixer, so that its insert effects show.",
-   "example": "group.add\ngroup.select g=0",
+  "bus.select": {
+   "about": "Selects a bus in the mixer, so that its insert effects show.",
+   "example": "bus.add\nbus.select g=0",
    "see": [
-    "group.add",
+    "bus.add",
     "insert.add"
    ]
   },
-  "group.send": {
-   "about": "Sets how much of a group goes to a send effect.",
+  "bus.send": {
+   "about": "Sets how much of a bus goes to another bus.",
    "args": {
-    "value": "The amount. 0 sends nothing."
+    "value": "The amount. 0 sends nothing.",
+    "k": "The bus it goes to, counted from 0."
    },
-   "example": "group.add\ngroup.send g=0 k=2 value=30",
+   "example": "bus.add\nbus.add type=\"HALL\"\nbus.send g=0 k=1 value=30",
    "see": [
-    "group.sendPre",
-    "track.send",
-    "effects"
+    "bus.sendPre",
+    "track.send"
    ]
   },
-  "group.sendPre": {
-   "about": "Changes a send of a group between before and after its fader. A send before the fader stays up when the group is turned down.",
-   "example": "group.add\ngroup.sendPre g=0 k=2",
+  "bus.sendPre": {
+   "about": "Changes a send of a bus between before and after its fader. A send before the fader stays up when the bus is turned down.",
+   "example": "bus.add\nbus.add type=\"HALL\"\nbus.sendPre g=0 k=1",
    "see": [
-    "group.send",
+    "bus.send",
     "track.sendPre"
-   ]
+   ],
+   "args": {
+    "k": "The bus it goes to, counted from 0."
+   }
   },
-  "group.solo": {
-   "about": "Solos a group, or stops soloing it. Other solos stay on.",
-   "example": "group.add\ngroup.solo g=0",
+  "bus.solo": {
+   "about": "Solos a bus, or stops soloing it. Other solos stay on.",
+   "example": "bus.add\nbus.solo g=0",
    "see": [
-    "group.mute",
+    "bus.mute",
     "track.solo"
    ]
   },
@@ -399,7 +410,7 @@
    "see": [
     "track.eqCut",
     "track.eqOn",
-    "group.eq",
+    "bus.eq",
     "mixing"
    ]
   },
@@ -500,7 +511,7 @@
    "see": [
     "track.pan",
     "track.mute",
-    "group.level",
+    "bus.level",
     "mixing"
    ]
   },
@@ -588,27 +599,27 @@
    ]
   },
   "track.auxOut": {
-   "about": "Chooses where an aux output of a track's rack goes: with the rack's main output, or to a group of its own.",
+   "about": "Chooses where an aux output of a track's rack goes: with the rack's main output, or to a bus of its own.",
    "args": {
     "k": "The output, 0 to 3: AUX OUT 1 to 4 in the rack.",
-    "value": "0 is the main output of the rack, 1 is the first group, 2 the second, and so on. The number after the last group adds a group and sends the output to it."
+    "value": "0 is the main output of the rack, 1 is the first bus, 2 the second, and so on. The number after the last bus adds a bus and sends the output to it."
    },
-   "example": "group.add\ntrack.auxOut t=1 k=0 value=1",
+   "example": "bus.add\ntrack.auxOut t=1 k=0 value=1",
    "see": [
     "track.out",
-    "group.add",
+    "bus.add",
     "racks"
    ]
   },
   "track.out": {
-   "about": "Chooses where a track goes: straight to the master, or through a group.",
+   "about": "Chooses where a track goes: straight to the master, or through a bus.",
    "args": {
-    "value": "0 is the master, 1 is the first group, 2 the second, and so on. The number after the last group adds a group and sends the track to it."
+    "value": "0 is the master, 1 is the first bus, 2 the second, and so on. The number after the last bus adds a bus and sends the track to it."
    },
-   "example": "track.out t=0 value=1\ntrack.out t=4 value=1",
+   "example": "bus.add\ntrack.out t=0 value=1\ntrack.out t=4 value=1",
    "see": [
-    "group.add",
-    "group.remove",
+    "bus.add",
+    "bus.remove",
     "mixing"
    ]
   },
@@ -621,7 +632,7 @@
    "see": [
     "track.width",
     "track.level",
-    "group.pan"
+    "bus.pan"
    ]
   },
   "track.para": {
@@ -682,7 +693,7 @@
    "see": [
     "track.role",
     "pattern.name",
-    "group.rename"
+    "bus.rename"
    ]
   },
   "track.role": {
@@ -709,23 +720,23 @@
    ]
   },
   "track.send": {
-   "about": "Sets how much of a track goes to a send effect.",
+   "about": "Sets how much of a track goes to a bus.",
    "args": {
     "value": "The amount. 0 sends nothing."
    },
-   "example": "track.send t=2 k=0 value=40",
+   "example": "bus.add type=\"HALL\"\ntrack.send t=2 k=0 value=40",
    "see": [
     "track.sendPre",
-    "fx.type",
-    "effects"
+    "bus.add",
+    "mixing"
    ]
   },
   "track.sendPre": {
    "about": "Changes a send of a track between before and after its fader. A send before the fader stays up when the track is turned down.",
-   "example": "track.send t=2 k=0 value=40\ntrack.sendPre t=2 k=0",
+   "example": "bus.add type=\"HALL\"\ntrack.send t=2 k=0 value=40\ntrack.sendPre t=2 k=0",
    "see": [
     "track.send",
-    "group.sendPre"
+    "bus.sendPre"
    ]
   },
   "track.snap": {
@@ -741,7 +752,7 @@
    "example": "track.solo t=1",
    "see": [
     "track.mute",
-    "group.solo"
+    "bus.solo"
    ]
   },
   "track.tuning": {
@@ -1003,23 +1014,23 @@
     "zone.add"
    ]
   },
-  "group.drums": {
+  "bus.drums": {
    "about": "Sends the drum tracks that have no bus to a bus of their own, named DRUMS, with a compressor on it.",
    "args": {
     "t": "One drum track to send to the bus. Without it, every drum track that has no bus."
    },
-   "needs": "a drum track that goes to the master, and room for a group when the song has no drum bus",
-   "changes": "the groups, and the output of the drum tracks",
-   "errors": "`group.drums REFUSED` when every drum track has a bus, or the song has 4 groups already.",
-   "notes": "When a drum bus is there, the drums go to it and no group is added.",
-   "example": "group.drums\nsay song.groups[0].name",
+   "needs": "a drum track that goes to the master, and room for a bus when the song has no drum bus",
+   "changes": "the buses, and the output of the drum tracks",
+   "errors": "`bus.drums REFUSED` when every drum track has a bus, or the song has 16 buses already.",
+   "notes": "When a drum bus is there, the drums go to it and no bus is added.",
+   "example": "bus.drums\nsay song.buses[0].name",
    "see": [
-    "group.studio",
+    "bus.studio",
     "track.out"
    ]
   },
-  "group.fbLoop": {
-   "about": "Sets how much of the group goes round again in its feedback loop. A limiter holds the loop.",
+  "bus.fbLoop": {
+   "about": "Sets how much of the bus goes round again in its feedback loop. A limiter holds the loop.",
    "args": {
     "value": "How much, in percent. 0 is none."
    },
@@ -1029,40 +1040,40 @@
    "units": {
     "value": "%"
    },
-   "needs": "a group",
-   "changes": "the field `fbLoop` of the group",
-   "example": "group.add\ngroup.fbLoop g=0 value=30\nsay song.groups[0].fbLoop",
+   "needs": "a bus",
+   "changes": "the field `fbLoop` of the bus",
+   "example": "bus.add\nbus.fbLoop g=0 value=30\nsay song.buses[0].fbLoop",
    "see": [
-    "group.level",
-    "group.add"
+    "bus.level",
+    "bus.add"
    ]
   },
-  "group.out": {
-   "about": "Sets where a group plays into: the master, or a group after it.",
+  "bus.out": {
+   "about": "Sets where a bus plays into: the master, or another bus.",
    "args": {
-    "value": "0 is the master. 1 is the first group, 2 the second, and so on. It is a group after this one."
+    "value": "0 is the master. 1 is the first bus, 2 the second, and so on."
    },
    "ranges": {
-    "value": "0, or a group after this one"
+    "value": "0, or a bus that does not come back to this one"
    },
-   "needs": "a group",
-   "changes": "the field `out` of the group",
-   "errors": "`group.out REFUSED` when the value is this group or one before it.",
-   "example": "group.add\ngroup.add\ngroup.out g=0 value=2\nsay song.groups[0].out",
+   "needs": "a bus",
+   "changes": "the field `out` of the bus",
+   "errors": "`bus.out REFUSED` when the value is this bus, or one that already goes to it.",
+   "example": "bus.add\nbus.add\nbus.out g=0 value=2\nsay song.buses[0].out",
    "see": [
     "track.out",
-    "group.add"
+    "bus.add"
    ]
   },
-  "group.studio": {
-   "about": "Puts three buses in place of the groups there are: DRUMS, BASS and MUSIC. Each track is sent to its own.",
-   "changes": "the groups, and the output of every track",
-   "notes": "The groups that were there are lost. `edit.undo` brings them back.",
-   "example": "group.studio\nsay song.groups[2].name",
+  "bus.studio": {
+   "about": "Adds three buses, DRUMS, BASS and MUSIC. Each track is sent to its own.",
+   "changes": "the buses, and the output of every track",
+   "example": "bus.studio\nsay song.buses[2].name",
    "see": [
-    "group.drums",
-    "group.add"
-   ]
+    "bus.drums",
+    "bus.add"
+   ],
+   "needs": "room for three buses"
   },
   "track.dynamics": {
    "about": "Sets how far apart the loud and soft notes of the track are.",
@@ -1221,25 +1232,25 @@
    ]
   },
   "track.vca": {
-   "about": "Makes the level of a track follow the VCA fader of a group. The track can go anywhere in the mix.",
+   "about": "Makes the level of a track follow the VCA fader of a bus. The track can go anywhere in the mix.",
    "args": {
     "t": "The track, counted from 0. Left out, it is the selected track.",
-    "value": "The group, counted from 1. 0 is none."
+    "value": "The bus, counted from 1. 0 is none."
    },
-   "needs": "a group, from `group.add`",
-   "example": "group.add\ntrack.vca t=1 value=1",
+   "needs": "a bus, from `bus.add`",
+   "example": "bus.add\ntrack.vca t=1 value=1",
    "see": [
-    "group.vca"
+    "bus.vca"
    ]
   },
-  "group.vca": {
-   "about": "Sets the VCA fader of a group. It turns the levels of the tracks that follow it up and down together.",
+  "bus.vca": {
+   "about": "Sets the VCA fader of a bus. It turns the levels of the tracks that follow it up and down together.",
    "args": {
-    "g": "The group, counted from 0.",
+    "g": "The bus, counted from 0.",
     "value": "The level in percent. 100 leaves the tracks as they are."
    },
-   "needs": "a group, from `group.add`",
-   "example": "group.add\ntrack.vca t=1 value=1\ngroup.vca g=0 value=80",
+   "needs": "a bus, from `bus.add`",
+   "example": "bus.add\ntrack.vca t=1 value=1\nbus.vca g=0 value=80",
    "see": [
     "track.vca"
    ]
@@ -1389,6 +1400,32 @@
    "see": [
     "tuning.import",
     "tuning.write"
+   ]
+  },
+  "bus.move": {
+   "about": "Moves a bus to another place among the buses. What plays into it or sends to it stays with it.",
+   "args": {
+    "from": "The bus, counted from 0.",
+    "to": "Its new place, counted from 0."
+   },
+   "example": "bus.add type=\"ECHO\"\nbus.add type=\"HALL\"\nbus.move from=1 to=0\nsay song.buses[0].name",
+   "see": [
+    "bus.add",
+    "track.move"
+   ]
+  },
+  "bus.color": {
+   "about": "Sets the colour of a bus.",
+   "args": {
+    "value": "The colour, by name."
+   },
+   "ranges": {
+    "value": "RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE, PINK"
+   },
+   "example": "bus.add\nbus.color g=0 value=\"TEAL\"",
+   "see": [
+    "bus.rename",
+    "bus.add"
    ]
   }
  }

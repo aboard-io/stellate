@@ -193,7 +193,6 @@
     "BOING": "Drives the springs harder and adds a ring at 110 Hz, as when the tank is kicked."
    },
    "see": [
-    "effects:SPRING",
     "inserts:PLATE",
     "inserts:ROOM"
    ]
@@ -207,7 +206,6 @@
     "BALANCE": "Sets the balance between the drum at 0 and the horn at 100."
    },
    "see": [
-    "effects:ROTARY",
     "inserts:TREMOLO"
    ]
   },
@@ -298,7 +296,6 @@
     "TONE": "Sets how bright the chorus is, from 3 to 12 kHz."
    },
    "see": [
-    "effects:SPACE",
     "inserts:DOUBLER",
     "inserts:WIDER"
    ]
@@ -326,7 +323,6 @@
     "DAMPING": "Makes the highs of the ring die away sooner, which is darker."
    },
    "see": [
-    "effects:RESONATOR",
     "filters"
    ]
   },
@@ -365,7 +361,6 @@
     "WIDTH": "Sets how wide the reverb is."
    },
    "see": [
-    "effects:HALL",
     "inserts:HALL 16",
     "inserts:PLATE"
    ]
@@ -379,7 +374,6 @@
     "WIDTH": "Sets how wide the reverb is."
    },
    "see": [
-    "effects:PLATE",
     "inserts:TANK"
    ]
   },
@@ -392,7 +386,6 @@
     "WIDTH": "Sets how wide the reverb is."
    },
    "see": [
-    "effects:ROOM",
     "inserts:CONVOLVER"
    ]
   },
@@ -405,7 +398,6 @@
     "WIDTH": "Sets how wide the reverb is."
    },
    "see": [
-    "effects:GATED",
     "inserts:REVERSE"
    ]
   },
@@ -418,7 +410,6 @@
     "WIDTH": "Sets how wide the reverb is."
    },
    "see": [
-    "effects:SHIMMER",
     "inserts:SHOEBOX"
    ]
   },
@@ -431,7 +422,6 @@
     "WIDTH": "Sets how wide the swell is."
    },
    "see": [
-    "effects:REVERSE",
     "inserts:GATED"
    ]
   },
@@ -444,7 +434,6 @@
     "WOW": "Bends the pitch of the repeats up and down slowly."
    },
    "see": [
-    "effects:ECHO",
     "inserts:TAPE ECHO",
     "inserts:CLOUD"
    ]
@@ -458,7 +447,6 @@
     "SPREAD": "Sets how far to the sides the repeats are. At 0 they are all in the middle."
    },
    "see": [
-    "effects:PING-PONG",
     "inserts:PING-PONG II"
    ]
   },
@@ -471,7 +459,6 @@
     "WOW": "Sets how unsteady the tape is."
    },
    "see": [
-    "effects:TAPE ECHO",
     "inserts:TAPE",
     "inserts:BBD"
    ]
@@ -485,7 +472,6 @@
     "TONE": "Sets how bright the copies are, from 2 to 18 kHz."
    },
    "see": [
-    "effects:ENSEMBLE",
     "inserts:SPACE",
     "inserts:BBD"
    ]
@@ -499,7 +485,6 @@
     "MANUAL": "Sets the delay the sweep moves around, from 1 to 7 ms."
    },
    "see": [
-    "effects:FLANGER",
     "inserts:PHASER",
     "inserts:BBD"
    ]
@@ -513,7 +498,6 @@
     "STAGES": "Sets the number of stages, from 2 to 10 in steps of 2. Two stages make one notch."
    },
    "see": [
-    "effects:PHASER",
     "inserts:FLANGER",
     "filters"
    ]

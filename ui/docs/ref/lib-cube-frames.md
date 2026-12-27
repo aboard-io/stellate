@@ -8,7 +8,7 @@ The cube-frames library makes and mixes single cycles of a wave. A frame is a li
 use "cube-frames"
 ```
 
-The [cube](lib-cube.md) library brings this one in, so a script that uses "cube" has these functions too. Give a frame to [`cube`](lib-cube.md#cube) as a corner, or write a set of frames with `table.put`.
+The [cube](lib-cube.md) library brings this one in, so a script that uses "cube" has these functions too. Give a frame to [`cube`](lib-cube.md#cube) as a corner, or write a set of frames with `cube.put`.
 
 A function that takes a frame also takes a name for one. The names are "sine", "saw", "triangle" and "square". The name of a function of your own works too, if it takes nothing and returns a frame.
 
@@ -165,7 +165,7 @@ Returns: a list of 256 numbers.
 ```spl alone
 use "cube-frames"
 let rough = layer("sine", noise_wave(0.2, 7))
-table.put name="ROUGH" frames=[sine(), gain(rough, 0.8)] dims=[2, 1, 1]
+cube.put name="ROUGH" frames=[sine(), gain(rough, 0.8)] dims=[2, 1, 1]
 say song.tables[0].name + ": " + len(song.tables[0].frames) + " frames"
 ```
 
@@ -257,7 +257,7 @@ Errors: `harmonics: a list of 1 to 64 levels, the fundamental first` when the li
 ```spl alone
 use "cube-frames"
 let organ = harmonics([1, 0.8, 0.6, 0.5, 0, 0.3])
-table.put name="PIPES" frames=[sine(), organ] dims=[2, 1, 1]
+cube.put name="PIPES" frames=[sine(), organ] dims=[2, 1, 1]
 say len(organ)
 ```
 
@@ -265,7 +265,7 @@ say len(organ)
 256
 ```
 
-See also: [`fold`](lib-cube-frames.md#fold), [`sine`](lib-cube-frames.md#sine), [`table.put`](cmd-table.md#table-put).
+See also: [`fold`](lib-cube-frames.md#fold), [`sine`](lib-cube-frames.md#sine), [`cube.put`](cmd-table.md#cube-put).
 
 ## curve
 
@@ -385,5 +385,5 @@ say len(cube_frame("triangle", "my frame"))
 
 ## Related topics
 
-- [Cubes](../cubes.md)
+- [Wave cubes](../cubes.md)
 - [The sound of a track](../sound.md)

@@ -69,7 +69,7 @@
   "wavecube": {
    "about": "Makes a picture of one wave cube with a point to drag. The square moves the point in X and Y, and the rail beside it moves Z.",
    "params": {
-    "table": "(string) The name of a wave set, such as \"SAW\", \"FM\" or \"VOWELS\"",
+    "table": "(string) The name of a wave cube, such as \"SAW\", \"FM\" or \"VOWELS\"",
     "x": "(whole number) The starting place on X, 0 to 127",
     "y": "(whole number) The starting place on Y, 0 to 127",
     "z": "(whole number) The starting place on Z, 0 to 127",

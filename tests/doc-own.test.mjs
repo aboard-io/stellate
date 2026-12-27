@@ -20,7 +20,7 @@ const put = (song, path, value) => {
 };
 const edits = list => { for (const [path, v] of list) put(doc, path, v); return true; };
 const CALLS = {
-  settings: () => ({ songVersion: 4, mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000 }),
+  settings: () => ({ songVersion: 5, mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000 }),
   setSong: text => { doc = JSON.parse(text); return true; }, replaceSong: text => CALLS.setSong(text),
   setValues: edits, editSong: edits,
   ownSong: text => { own = text === null ? null : JSON.parse(text); return true; },

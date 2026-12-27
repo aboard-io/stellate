@@ -10,7 +10,7 @@ const BLUE = '#0b7fc4', CUBE = 13, DRAWN = 11, AXES = ['pos', 'posY', 'posZ'], L
 /** the shapes to begin from, in the order that they are looked for */
 const STOCK = () => [[0, 'sine'], [1, 'triangle'], [2, 'up'], [3, 'down'], [4, 'square'], [10, 'rise'], [9, 'bounce'], [7, 'smooth'], [6, 'hold'], ['line', 'line'], ['steps', 'steps'], [CUBE, 'cube']];
 const LINE = [[0, -100, 0], [250, 60, 40], [500, -20, 0], [750, 100, -40], [1000, -100, 40]], RUNS = ['note', 'once', 'free', 'shared'];
-const nameOfSet = (g, name) => (/^LFO (\w+)$/.test(name) ? msg('lfo-cube-' + name.slice(4).toLowerCase()) : g.nice(name));
+const nameOfSet = (g, name) => ((name === 'LFO SHAPES' || M.SLOW[name]) ? msg('lfo-cube-' + name.slice(4).toLowerCase()) : g.nice(name));
 
 W.S88DawLfo = (g, o) => {
   const { X, t, pad, run, hear, paint, routes, dst } = o, at0 = ['tracks', t, ...(pad >= 0 ? ['kit', pad] : ['patch'])];
@@ -27,7 +27,7 @@ W.S88DawLfo = (g, o) => {
   const plot = Shape.plot({ name: msg('moving-wave', { index: i + 1 }), song, lfo: () => lfo(i), bpm: () => M.song.bpm, run: (id, args, merge) => { act(id, args, merge); follow(); }, done: () => { hear(); paint(); },
     morph: () => { const at = cubed && W.S88ModLive.cube(path); return at ? Object.fromEntries(AXES.map((k, n) => [k, at[n]])) : null; },
     live: used(i) && (time => W.S88ModLive.lfo(t, pad, i, time)) });
-  const set = cubed && ([...D.tableSets(M.song)].find(q => q.name === l.table)), rom = cubed && (M.TABLE_ROM.find(q => q.name === l.table) || { dims: W.S88App.tableDims(set || { frames: [1] }), get frames() { return set?.frames || []; } });
+  const sets = cubed && D.tableSets(M.song), rom = cubed && sets.find(q => q.name === l.table);
   const cube = cubed && W.S88Controls.cube({ id: song + '.cube', label: msg('daw-place-in', { name: nameOfSet(g, l.table) }), color: BLUE, set: rom, point: AXES.map(k => l[k] || 0),
     live: () => (used(i) ? W.S88ModLive.cube(path) : null), far: () => W.S88ModLive.cubeFar(path), set3: (v, id) => { put(Object.fromEntries(AXES.map((k, n) => [k, v[n]])), id); plot.redraw(); follow(); }, done: then(() => {}) });
   /** the shape that is chosen: 'line' and 'steps' are the two that a hand draws */
@@ -61,7 +61,7 @@ W.S88DawLfo = (g, o) => {
     line('phase', msg('lfo-phase'), { icon: 'triangle', max: 360, format: v => Units.degrees(v) }),
     line('wait', msg('lfo-wait'), { max: LONGEST, step: 10, format: ms }), line('delay', msg('lfo-fade'), { max: LONGEST, step: 10, format: ms })];
   const ways = M.SLOW[l.table]?.[0], dims = rom?.dims || [1, 1, 1];
-  const cubes = cubed && [...new Set([...Object.keys(M.SLOW), 'LFO SHAPES', ...(M.song.tables || []).map(q => q.name), l.table])];
+  const cubes = cubed && [...new Set([...sets.map(q => q.name), l.table])];
   const wave = [
     ...(cubed ? [list(msg('moves-which-cube'), 'table', cubes.map(n => nameOfSet(g, n)), cubes.indexOf(l.table), n => put({ table: cubes[n], shape: CUBE })),
       ...AXES.map((k, n) => dims[n] > 1 && line(k, ways ? msg('lfo-way', { axis: 'XYZ'[n], name: msg('lfo-way-' + ways[n].toLowerCase()) }) : 'XYZ'[n], { max: 127, does: (v, m) => put({ [k]: v }, m), format: v => Units.percent(v / 1.27) }))] : []),

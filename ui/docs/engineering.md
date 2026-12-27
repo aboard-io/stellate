@@ -24,7 +24,7 @@ The specification is in numbered sections, and the source refers to them by numb
 | --- | --- |
 | `docs/machine/song.md` | The song, field by field, and the budget of voices and memory |
 | `docs/machine/voices.md` | How a note becomes sound: operators, filters, envelopes and modulation |
-| `docs/machine/mix.md` | Inserts, strips, groups, send effects and the main mix |
+| `docs/machine/mix.md` | Inserts, strips, buses and the main mix |
 | `docs/machine/singing-and-samples.md` | The singers, wave cubes, samples and key zones |
 | `docs/machine/recording.md` | Recording, MIDI, clock and the looper |
 | `docs/machine/composer.md` | The composer, the genres and the presets |

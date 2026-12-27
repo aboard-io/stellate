@@ -35,7 +35,7 @@ const put = (song, path, value) => {
   if (value === undefined) delete o[path.at(-1)]; else o[path.at(-1)] = copy(value);
 };
 const CALLS = {
-  settings: () => ({ songVersion: 4, mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000 }),
+  settings: () => ({ songVersion: 5, mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000 }),
   setSong: text => { engine = JSON.parse(text); playing = ctx.S88Doc?.standing().song; return true; },
   replaceSong: text => { engine = JSON.parse(text); return true; },
   setValues: edits => { for (const [path, v] of edits) put(engine, path, v); return true; },

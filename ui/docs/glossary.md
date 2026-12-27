@@ -24,7 +24,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Bar, the | The row of buttons at the top of the window. [The window](studio-window.md#the-bar) |
 | Beat | The pulse of the music. The tempo is the number of beats in a minute. |
 | Break | A short part of a record in which only the drums play, often cut up for new rhythms. [Samples](samples.md) |
-| Bus | A path in the mixer that carries the sound of several tracks. [Mixing](mixing.md#grouping-tracks-on-a-bus) |
+| Bus | A channel in the mixer for the sound of several tracks, with effects of its own. [Mixing](mixing.md#adding-a-bus) |
 | Cell | A box in this manual with a script that you can run and change. [Documents that play](documents.md) |
 | Cent | A hundredth of a semitone. [Tunings](tunings.md) |
 | Channel, of MIDI | A number from 1 to 16 on a message, which says who should read it. [MIDI](midi.md) |
@@ -41,7 +41,6 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Console | The place where you type commands. [The Library](library.md#reading-and-changing-a-script) |
 | Convolution | Combining a sound with a short recording of a room, so that it seems to be in the room. [Effects](effects-rack.md#special-reverb) |
 | Counterpoint | Writing two or more melodies that sound well together. [Counterpoint](counterpoint.md) |
-| Cube | A set of waves arranged in three directions, through which a sound can move. [Cubes](cubes.md) |
 | Cue | A picture placed at a bar of the song. [Video](video.md) |
 | Cutoff | The frequency at which a filter begins to remove sound. [Filters](filters.md) |
 | Cycle, of effects | The unit of the processing that effects share. [Memory](memory.md#processing-for-effects) |
@@ -70,7 +69,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Flanger | An effect that adds a very short moving delay, which makes a sweeping sound. |
 | FM | Frequency modulation: one wave moves the pitch of another so fast that the tone changes. [The sound of a track](sound.md#one-wave-that-bends-another) |
 | Formant | A peak in the sound of a voice that makes a vowel. [Filters](filters.md#vowel-filters) |
-| Frame | One wave of a wavetable, or one picture of a film. |
+| Frame | One wave of a wave cube, or one picture of a film. |
 | Frequency | The number of vibrations in a second, in hertz. A higher frequency is a higher pitch. |
 | Function | A named piece of a script that you can call. [Functions](spl-functions.md) |
 | Fundamental | The lowest partial of a tone, which gives its pitch. |
@@ -80,7 +79,6 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Glide | A slide in pitch from one note to the next. [Tracks](tracks.md#one-note-at-a-time-and-glide) |
 | Grain | A piece of sound of a few hundredths of a second. |
 | Granular synthesis | Making a sound from many grains. |
-| Group | Several tracks that go through one bus. [Mixing](mixing.md#grouping-tracks-on-a-bus) |
 
 ## H to L
 
@@ -176,13 +174,13 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Section | A named stretch of a song that plays a scene for some bars. The screen calls it a part. [Arranging a song](timeline.md#patterns-scenes-and-sections) |
 | Seed | A number that fixes the results of chance, so that they are the same each time. [Music that writes itself](generative.md#chance-and-seeds) |
 | Semitone | The smallest interval on a piano, a twelfth of an octave. |
-| Send | A control that gives a part of the sound to a shared effect. [Mixing](mixing.md#sharing-an-effect-between-tracks) |
+| Send | A control that gives a part of the sound to a bus. [Mixing](mixing.md#sharing-an-effect-between-tracks) |
 | Sidechain | A second sound that an effect listens to. [Mixing](mixing.md#lowering-one-track-when-another-plays) |
 | Slice | One piece of a sample that has been cut. [Samples](samples.md#cutting-a-sample-into-slices) |
 | Solo | To hear one track alone. [Tracks](tracks.md#muting-and-soloing) |
 | SPL | The language of STELLATE scripts. [The SPL language](spl.md) |
 | Split | A keyboard divided between two sounds. [MIDI](midi.md#splitting-the-keyboard) |
-| Stem | A recording of one track or one group. [Exporting](exporting.md#exporting-each-sound) |
+| Stem | A recording of one track or one bus. [Exporting](exporting.md#exporting-each-sound) |
 | Step | The unit of time in a pattern, a sixteenth of a whole note at first. [About this manual](about-manual.md) |
 | Studio | A small instrument or desk with a screen of its own. [Studios and rooms](studios.md) |
 | Studio, the | The product where you arrange, write notes, mix and export. [The seven products](products.md#studio) |
@@ -213,7 +211,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Voice leading | Moving from chord to chord so that each voice moves a short distance. [Chords](chords.md#moving-one-voice-of-a-chord) |
 | Voicing | The order and the octaves of the notes of a chord. |
 | Waveform | The shape of one cycle of a wave. [Waves](ref/ref-waves.md) |
-| Wavetable | A row of waves through which a sound can move. [The sound of a track](sound.md#a-wave-from-numbers) |
+| Wave cube | Waves that blend as a point moves. A row uses X, a plane uses two directions and a full cube uses three. [Wave cubes](cubes.md) |
 | Wet | The sound of the effect alone. The opposite is dry. |
 | Zero crossing | A point where a wave passes through zero. A cut there makes no click. |
 | Zone | A range of keys that plays one track. [MIDI](midi.md#splitting-the-keyboard) |

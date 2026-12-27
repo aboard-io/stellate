@@ -160,6 +160,11 @@ const FX_CHIP_MAP = [
   [/echo|delay|ping-pong|tape echo/i, 'echo'],
   [/drive|crunch|amp|saturat|fuzz|dist|overdriv/i, 'crunch'],
 ];
+/** the first bus holding a reverb, and the first holding an echo (-1: none) */
+function returnsOf(song) {
+  const at = re => (song.buses || []).findIndex(b => (b.inserts || []).some(x => x && x.on !== 0 && re.test(x.type)));
+  return { rev: at(/HALL|PLATE|ROOM|GATED|SHIMMER|SPRING|REVERB|CHAMBER|CATHEDRAL/i), del: at(/ECHO|PING-PONG|DELAY/i) };
+}
 function chipsFromInsertsAndSends(song) {
   const chips = [];
   const add = nm => {
@@ -167,8 +172,7 @@ function chipsFromInsertsAndSends(song) {
       if (re.test(String(nm || '')) && !chips.includes(chip)) chips.push(chip);
     }
   };
-  for (const fx of song.fx || []) if (fx && fx.type && fx.type !== 'OFF') add(fx.type);
-  for (const tr of song.tracks || []) for (const ins of tr.inserts || []) if (ins && ins.on !== 0 && ins.type && ins.type !== 'OFF') add(ins.type);
+  for (const x of [...(song.buses || []), ...(song.tracks || [])]) for (const ins of x.inserts || []) if (ins && ins.on !== 0 && ins.type && ins.type !== 'OFF') add(ins.type);
   return chips.slice(0, 6); // keep chains musical & snappy
 }
 
@@ -245,7 +249,7 @@ function toAlsScore(song, opts = {}) {
   if (Math.min(...all) < 20 || Math.max(...all) > 999) left.push('The tempo goes outside 20 to 999, which is as far as a Live set goes: there the set plays at 20 or at 999');
   const tracks = song.tracks || [];
   const tempoMap = M && typeof M.tempoMap === 'function' ? M.tempoMap(song) : null;
-  const chips = chipsFromInsertsAndSends(song);
+  const chips = chipsFromInsertsAndSends(song), returns = returnsOf(song);
 
   // Precompute per-track metadata & drum maps (keep every drum track distinct)
   let sawDrum = false;
@@ -260,8 +264,8 @@ function toAlsScore(song, opts = {}) {
     const strip = {
       level: clamp((tr.level == null ? 80 : tr.level) / 100, 0, 1.5),
       pan: clamp((tr.pan || 0) / 100, -1, 1),
-      rev: clamp((((tr.sends || [])[2]) || 0) / 100, 0, 1),
-      del: clamp((((tr.sends || [])[0]) || 0) / 100, 0, 1),
+      rev: clamp((((tr.sends || [])[returns.rev]) || 0) / 100, 0, 1),
+      del: clamp((((tr.sends || [])[returns.del]) || 0) / 100, 0, 1),
     };
     const key = tr.mode === 3 ? (!sawDrum ? (sawDrum = true, 'drums') : ('drums_' + t)) : ('t' + t);
     return { t, tr, skip: isAudio || !!tr.mute, key, chair, instr, tone, syn, dmap, strip };
@@ -439,7 +443,7 @@ function toAlsScore(song, opts = {}) {
     for (const lane of song.automation || []) {
       if (!lane || lane.on === 0 || lane.on === false || !lane.target || !Array.isArray(lane.points) || !lane.points.length) continue;
       const mod = lane.target.module, prm = lane.target.param;
-      const mapped = prm === 'level' ? 'level' : prm === 'pan' ? 'pan' : (prm === 'cutoff' || prm === 'cut') ? 'cutoff' : prm === 'sendA' ? 'send.del' : prm === 'sendC' ? 'send.rev' : null;
+      const mapped = prm === 'level' ? 'level' : prm === 'pan' ? 'pan' : (prm === 'cutoff' || prm === 'cut') ? 'cutoff' : mod || !/^send[A-P]$/.test(prm) ? null : prm.charCodeAt(4) - 65 === returns.del ? 'send.del' : prm.charCodeAt(4) - 65 === returns.rev ? 'send.rev' : null;
       if (!mapped) continue;
       const pts = [];
       for (let q = 0; q <= Math.round(beats); q++) {

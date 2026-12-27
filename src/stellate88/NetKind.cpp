@@ -108,7 +108,7 @@ void look(Song& s, double sr) {
         }
         return heavy;
     };
-    for (int g = 0; g < s.nGroups && g < numGroups; ++g) racks(s.groups[size_t(g)].inserts);
+    for (int g = 0; g < s.nBuses && g < numBuses; ++g) racks(s.buses[size_t(g)].inserts);
     racks(s.mix.inserts);
     for (int t = 0; t < s.nTracks && t < numTracks; ++t) {
         Track& tr = s.tracks[size_t(t)];

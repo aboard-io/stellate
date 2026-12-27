@@ -26,6 +26,7 @@ Table: Commands on this page
 | [`auto.preset`](#auto-preset) | Replaces the points of a song lane with a common shape over the whole song. |
 | [`auto.rec`](#auto-rec) | Turns the recording of movements on or off. |
 | [`auto.remove`](#auto-remove) | Deletes a song lane. |
+| [`auto.repeat`](#auto-repeat) | What this lane does in one part, in every other part of that name too. |
 | [`auto.toggle`](#auto-toggle) | Turns a song lane off, or on again. |
 | [`lane.add`](#lane-add) | Adds a lane to the pattern of the selected track. |
 | [`lane.automate`](#lane-automate) | Adds a lane for a setting of a track to its current pattern, if the pattern has no such lane, and selects the lane. |
@@ -49,7 +50,7 @@ Table: Commands on this page
 ## auto.add
 
 ```text
-auto.add [track=WHOLE] [pad=WHOLE] [param=TEXT] [module=TEXT] [label=TEXT] [lo=NUMBER] [hi=NUMBER] [name=TEXT] [points=LIST]
+auto.add [track=WHOLE] [g=WHOLE] [pad=WHOLE] [param=TEXT] [module=TEXT] [label=TEXT] [lo=NUMBER] [hi=NUMBER] [name=TEXT] [points=LIST]
 ```
 
 Adds a song lane for a setting. It starts with a rise over the whole song. If the song has a lane for the same setting, no second one is added.
@@ -59,6 +60,7 @@ Table: Arguments of auto.add
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. Without it, the lane is for the selected track. The settings of the whole song do not use it. |
+| `g` | whole number | No |  |  |  |
 | `pad` | whole number | No |  |  | The pad of a drum track, 0 to 7, when the lane is for one drum alone. Without it, the lane is for the whole track. |
 | `param` | string | No |  |  | The setting. For a track: `"cutoff"`, `"res"`, `"drive"`, `"fenv"`, `"glide"`, `"width"`, `"level"`, `"pan"` or `"send"`. For the song: `"bpm"`, `"swing"`, `"master"`, `"vid.hue"` or `"vid.bright"`. Without it, the setting is `"cutoff"`. |
 | `module` | string | No |  |  | The part of the song the lane is in when it is no track: `"master"`, a bus or a send. |
@@ -256,7 +258,7 @@ See also: [`auto.point`](cmd-automation.md#auto-point), [`auto.preset`](cmd-auto
 ## auto.preset
 
 ```text
-auto.preset id=TEXT kind=TEXT
+auto.preset id=TEXT kind=TEXT [k=WHOLE]
 ```
 
 Replaces the points of a song lane with a common shape over the whole song.
@@ -267,6 +269,7 @@ Table: Arguments of auto.preset
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The song lane, such as `"a1"`. |
 | `kind` | string | Yes |  |  | The shape: `"RISE"`, `"FALL"`, `"SWELL"`, `"DROP"` or `"WAVE"`. Any other word gives RISE. |
+| `k` | whole number | No |  |  |  |
 
 ```spl alone
 auto.add track=2 param="send"
@@ -327,6 +330,23 @@ song.automation length: was 1, now 0
 ```
 
 See also: [`auto.clear`](cmd-automation.md#auto-clear), [`auto.toggle`](cmd-automation.md#auto-toggle).
+
+## auto.repeat
+
+```text
+auto.repeat id=TEXT k=WHOLE
+```
+
+What this lane does in one part, in every other part of that name too.
+
+Table: Arguments of auto.repeat
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The song lane, such as `"a1"`. |
+| `k` | whole number | Yes |  |  |  |
+
+See also: [`auto.rec`](cmd-automation.md#auto-rec), [`auto.remove`](cmd-automation.md#auto-remove), [`auto.toggle`](cmd-automation.md#auto-toggle).
 
 ## auto.toggle
 

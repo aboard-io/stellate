@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { root, M, Doc, Hosts, O, clone, init, mountRack, engine } from './hosts-kit.mjs';
 const require = createRequire(import.meta.url), ui = f => new URL('ui/' + f, root), text = f => readFileSync(ui(f), 'utf8'), buf = f => { const b = readFileSync(ui(f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 for (const f of ['export-core.js', 'export-page.js']) new Function('window', 'globalThis', text(f))(window, window);
-const X = window.S88Export, factory = require(ui('s88engine.js').pathname), roms = { wasm: buf('s88engine.wasm'), tables: { json: text('tables.json'), buf: buf('tables.wav') } };
+const X = window.S88Export, built = (process.env.S88_ENGINE_DIR ? process.cwd() + '/' + process.env.S88_ENGINE_DIR : ui('').pathname) + '/s88engine', factory = require(built + '.js'), roms = { program: readFileSync(built + '.wasm'), tables: { json: text('tables.json'), buf: buf('tables.wav') } };
 // (the page's own: ui/daw-rows.js, for straight lines)
 const height = (l, bar) => { const p = l.points; for (let i = 0; i + 1 < p.length; ++i) if (bar <= p[i + 1].bar) return Math.max(0, Math.min(1, p[i].val + (p[i + 1].val - p[i].val) * Math.max(0, bar - p[i].bar) / (p[i + 1].bar - p[i].bar))); return p[p.length - 1].val; };
 const tools = { eval: height, params: [{ id: 'master', lo: 0, hi: 100 }], engineParam: () => -1 };
@@ -15,7 +15,7 @@ const lane = (t, key, ...points) => ({ id: 'a' + key, on: 1, target: { track: t,
 const render = async song => { const job = window.S88ExportPage.plan(song, { mix: true, tail: 0, format: '32f' }, tools); assert.ok(!job.error, job.error); const e = await X.openEngine(factory, roms, 48000), r = await X.render(e, job), b = await new Blob(r.files[0].parts).arrayBuffer(); return { job, x: new Float32Array(b.slice(b.byteLength - r.files[0].frames * 8)).filter((_, i) => !(i & 1)) }; };
 const rms = (x, a, b) => { let s = 0; const from = Math.floor(a * 48000), to = Math.floor(b * 48000); for (let i = from; i < to; ++i) s += x[i] * x[i]; return Math.sqrt(s / (to - from)); }, db = v => 20 * Math.log10(v + 1e-9);
 /** 4 bars at 120: 8 seconds, one held note on track 0 */
-const base = async () => { await init(1); const s = clone(M.song); s.bpm = 120; s.mix = Object.assign(M.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, limiter: 0, dither: 0 }); s.fx.forEach(f => { f.type = 'OFF'; f.ret = 0; }); s.sections = [{ ...s.sections[0], bars: 4, repeat: 1 }]; s.tracks[0].patterns[0].len = 64; s.tracks[0].patterns[0].notes = [M.note({ s: 0, n: 50, l: 64, v: 100 })]; Doc.load(s); };
+const base = async () => { await init(1); const s = clone(M.song); s.bpm = 120; s.mix = Object.assign(M.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, limiter: 0, dither: 0 }); s.buses = []; s.sections = [{ ...s.sections[0], bars: 4, repeat: 1 }]; s.tracks[0].patterns[0].len = 64; s.tracks[0].patterns[0].notes = [M.note({ s: 0, n: 50, l: 64, v: 100 })]; Doc.load(s); };
 
 test('the Drone Lab: VOICE 1 LEVEL drawn from full to nothing is in the file, along its curve, and as live play has it', async () => {
   await base(); const D = window.S88DroneVoices, st = D.state({ space: 0, voices: [{ level: 100, cube: 'ORGAN CUBE' }, { level: 0 }, { level: 0 }, { level: 0 }], lfos: [] }); Doc.dispatch(Hosts.mountOps(M.song, 0, 'drone', { state: st }), { label: 'D' });

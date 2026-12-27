@@ -24,6 +24,7 @@ Table: Commands on this page
 | [`tabletop.forget`](#tabletop-forget) | Forgets moves that were kept, of one dial, of one thing, or all of them. |
 | [`tabletop.from`](#tabletop-from) | Chooses whether the track's own sound is played into the Table, or only its notes. |
 | [`tabletop.gesture`](#tabletop-gesture) | Keeps the moves of a dial with their places in the song, so that they are made again each time. |
+| [`tabletop.inTime`](#tabletop-intime) | Puts the tape and the clockwork on the song’s clock, and the loop at the nearest whole bars. |
 | [`tabletop.lay`](#tabletop-lay) | Lays something on a piano's strings, or stands it between them. |
 | [`tabletop.learn`](#tabletop-learn) | Pegs the wheels with one bar of a drum track. |
 | [`tabletop.level`](#tabletop-level) | Sets how loud the whole Table is. |
@@ -42,6 +43,7 @@ Table: Commands on this page
 | [`tabletop.preset`](#tabletop-preset) | Sets all the dials of a thing at once. |
 | [`tabletop.print`](#tabletop-print) | Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track. |
 | [`tabletop.printAll`](#tabletop-printall) | Writes what every hammer strikes in one round as notes on a new drum track, each at its own place and as hard as it was struck. |
+| [`tabletop.read`](#tabletop-read) | The things, the strings between them and what is not in time; with a name, the dials of that thing. |
 | [`tabletop.set`](#tabletop-set) | Sets one dial of a thing. |
 | [`tabletop.shift`](#tabletop-shift) | Moves a toothed wheel and every wheel that turns with it, so the train stays together. |
 | [`tabletop.slide`](#tabletop-slide) | Slides a peg round its wheel, earlier or later. |
@@ -177,7 +179,7 @@ See also: [`tabletop.lay`](cmd-tabletop.md#tabletop-lay), [`tabletop.lift`](cmd-
 ## tabletop.choose
 
 ```text
-tabletop.choose slot=WHOLE [t=WHOLE]
+tabletop.choose slot=WHOLE|TEXT [t=WHOLE]
 ```
 
 Gives the notes of the track to this thing.
@@ -186,7 +188,7 @@ Table: Arguments of tabletop.choose
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
@@ -318,7 +320,7 @@ See also: [`tabletop.choose`](cmd-tabletop.md#tabletop-choose).
 ## tabletop.gesture
 
 ```text
-tabletop.gesture slot=WHOLE key=TEXT list=LIST [t=WHOLE]
+tabletop.gesture slot=WHOLE|TEXT key=TEXT list=LIST [t=WHOLE]
 ```
 
 Keeps the moves of a dial with their places in the song, so that they are made again each time. Moves kept before between the first and the last place are replaced.
@@ -327,7 +329,7 @@ Table: Arguments of tabletop.gesture
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `key` | string | Yes |  |  | The dial's name in capitals. |
 | `list` | list | Yes |  |  | Places and values by turns: a place in sixteenths from the start of the song, then the dial from 0 to 100. |
 | `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
@@ -344,6 +346,16 @@ song.tracks[0].host.state.gestures: added [[1,"SPEED",[0,20,16,80,32,20]]]
 ```
 
 See also: [`tabletop.forget`](cmd-tabletop.md#tabletop-forget).
+
+## tabletop.inTime
+
+```text
+tabletop.inTime
+```
+
+Puts the tape and the clockwork on the song’s clock, and the loop at the nearest whole bars.
+
+See also: [`tabletop.from`](cmd-tabletop.md#tabletop-from), [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture), [`tabletop.lay`](cmd-tabletop.md#tabletop-lay), [`tabletop.learn`](cmd-tabletop.md#tabletop-learn).
 
 ## tabletop.lay
 
@@ -533,7 +545,7 @@ See also: [`tabletop.untie`](cmd-tabletop.md#tabletop-untie).
 ## tabletop.move
 
 ```text
-tabletop.move slot=WHOLE x=NUMBER y=NUMBER [t=WHOLE]
+tabletop.move slot=WHOLE|TEXT x=NUMBER y=NUMBER [t=WHOLE]
 ```
 
 Moves a thing. Nothing can stand in anything else, so it goes to the nearest free place.
@@ -542,7 +554,7 @@ Table: Arguments of tabletop.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `x` | number | Yes |  |  | Centimetres to the right of the middle. |
 | `y` | number | Yes |  |  | Centimetres towards you from the middle. |
 | `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
@@ -655,7 +667,7 @@ See also: [`tabletop.pins`](cmd-tabletop.md#tabletop-pins), [`tabletop.pattern`]
 ## tabletop.pin
 
 ```text
-tabletop.pin slot=WHOLE step=NUMBER [high=NUMBER] [t=WHOLE]
+tabletop.pin slot=WHOLE|TEXT step=NUMBER [high=NUMBER] [t=WHOLE]
 ```
 
 Puts a peg into a wheel at a step. A peg already there gets the new height. The higher the peg, the farther the hammer falls and the harder it strikes.
@@ -664,7 +676,7 @@ Table: Arguments of tabletop.pin
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The wheel's slot. |
+| `slot` | whole number or string | Yes |  |  | The wheel's slot. |
 | `step` | number | Yes |  |  | Which step, counted from 0. A peg can stand between two steps: `4.3` is a little late. |
 | `high` | number | No |  |  | How high the peg is, from 1 to 100. 80 if you leave it out. |
 | `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
@@ -804,7 +816,7 @@ See also: [`tabletop.place`](cmd-tabletop.md#tabletop-place), [`tabletop.pluck`]
 ## tabletop.preset
 
 ```text
-tabletop.preset slot=WHOLE name=TEXT [t=WHOLE]
+tabletop.preset slot=WHOLE|TEXT name=TEXT [t=WHOLE]
 ```
 
 Sets all the dials of a thing at once.
@@ -813,7 +825,7 @@ Table: Arguments of tabletop.preset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `name` | string | Yes |  |  | One of the thing's presets, such as `Slow and close`. |
 | `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
@@ -890,10 +902,26 @@ song.scenes[0].pats length: was 8, now 9
 
 See also: [`tabletop.print`](cmd-tabletop.md#tabletop-print), [`tabletop.learn`](cmd-tabletop.md#tabletop-learn).
 
+## tabletop.read
+
+```text
+tabletop.read [slot=WHOLE|TEXT]
+```
+
+The things, the strings between them and what is not in time; with a name, the dials of that thing.
+
+Table: Arguments of tabletop.read
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | No |  |  |  |
+
+See also: [`tabletop.print`](cmd-tabletop.md#tabletop-print), [`tabletop.printAll`](cmd-tabletop.md#tabletop-printall), [`tabletop.set`](cmd-tabletop.md#tabletop-set), [`tabletop.shift`](cmd-tabletop.md#tabletop-shift).
+
 ## tabletop.set
 
 ```text
-tabletop.set slot=WHOLE key=TEXT value=NUMBER [t=WHOLE]
+tabletop.set slot=WHOLE|TEXT key=TEXT value=NUMBER [t=WHOLE]
 ```
 
 Sets one dial of a thing. Every dial goes from 0 to 100, whatever its own unit is.
@@ -902,7 +930,7 @@ Table: Arguments of tabletop.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `key` | string | Yes |  |  | The dial's name in capitals, such as `SPEED`. |
 | `value` | number | Yes |  |  | From 0 to 100. |
 | `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
@@ -923,7 +951,7 @@ See also: [`tabletop.preset`](cmd-tabletop.md#tabletop-preset), [`tabletop.gestu
 ## tabletop.shift
 
 ```text
-tabletop.shift slot=WHOLE x=NUMBER y=NUMBER [t=WHOLE]
+tabletop.shift slot=WHOLE|TEXT x=NUMBER y=NUMBER [t=WHOLE]
 ```
 
 Moves a toothed wheel and every wheel that turns with it, so the train stays together. If something is in the way, it goes as far as there is room.
@@ -932,7 +960,7 @@ Table: Arguments of tabletop.shift
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The slot of any wheel in the train. |
+| `slot` | whole number or string | Yes |  |  | The slot of any wheel in the train. |
 | `x` | number | Yes |  |  | Centimetres to the right of the middle, for that wheel. |
 | `y` | number | Yes |  |  | Centimetres towards you from the middle, for that wheel. |
 | `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
@@ -957,7 +985,7 @@ See also: [`tabletop.move`](cmd-tabletop.md#tabletop-move).
 ## tabletop.slide
 
 ```text
-tabletop.slide slot=WHOLE step=NUMBER to=NUMBER [high=NUMBER] [t=WHOLE]
+tabletop.slide slot=WHOLE|TEXT step=NUMBER to=NUMBER [high=NUMBER] [t=WHOLE]
 ```
 
 Slides a peg round its wheel, earlier or later. It stops for no step, so it is how one blow is made to lean.
@@ -966,7 +994,7 @@ Table: Arguments of tabletop.slide
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The wheel's slot. |
+| `slot` | whole number or string | Yes |  |  | The wheel's slot. |
 | `step` | number | Yes |  |  | Where the peg is, counted from 0. |
 | `to` | number | Yes |  |  | Where it goes. Past the last step it comes round to the first. |
 | `high` | number | No |  |  | A new height, from 1 to 100. Leave it out to keep the old one. |
@@ -1017,7 +1045,7 @@ See also: [`tabletop.tie`](cmd-tabletop.md#tabletop-tie).
 ## tabletop.take
 
 ```text
-tabletop.take slot=WHOLE [t=WHOLE]
+tabletop.take slot=WHOLE|TEXT [t=WHOLE]
 ```
 
 Takes a thing off the Table. What was led into it is led on to where it led.
@@ -1026,7 +1054,7 @@ Table: Arguments of tabletop.take
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
@@ -1047,7 +1075,7 @@ See also: [`tabletop.add`](cmd-tabletop.md#tabletop-add).
 ## tabletop.tie
 
 ```text
-tabletop.tie from=WHOLE to=WHOLE [fromEnd=WHOLE] [toEnd=WHOLE] [level=NUMBER] [belt=TRUE] [t=WHOLE]
+tabletop.tie from=WHOLE|TEXT to=WHOLE|TEXT [fromEnd=WHOLE] [toEnd=WHOLE] [level=NUMBER] [belt=TRUE] [instead=WHOLE|TEXT] [t=WHOLE]
 ```
 
 Draws a string that leads the sound of one thing into another, or a belt between two that turn. A string that comes back round to where it began is heard a moment late, so that it cannot run away.
@@ -1056,12 +1084,13 @@ Table: Arguments of tabletop.tie
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `from` | whole number | Yes |  |  | The slot of the thing it leads from. |
-| `to` | whole number | Yes |  |  | The slot of the thing it leads to. |
+| `from` | whole number or string | Yes |  |  | The slot of the thing it leads from. |
+| `to` | whole number or string | Yes |  |  | The slot of the thing it leads to. |
 | `fromEnd` | whole number | No |  |  | Which of its ways out, counted from 0. |
 | `toEnd` | whole number | No |  |  | Which of the other's ways in, counted from 0. |
 | `level` | number | No |  |  | How much it carries, from 0 to 100. |
 | `belt` | true or false | No |  |  | `true` for a belt. |
+| `instead` | whole number or string | No |  |  |  |
 | `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
@@ -1081,7 +1110,7 @@ See also: [`tabletop.untie`](cmd-tabletop.md#tabletop-untie), [`tabletop.string`
 ## tabletop.turn
 
 ```text
-tabletop.turn slot=WHOLE value=NUMBER [t=WHOLE]
+tabletop.turn slot=WHOLE|TEXT value=NUMBER [t=WHOLE]
 ```
 
 Turns a thing where it stands. A fan blows the way it looks.
@@ -1090,7 +1119,7 @@ Table: Arguments of tabletop.turn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `value` | number | Yes |  |  | Degrees, from 0 to 359. At 0 it looks to the right, at 90 towards you. |
 | `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
@@ -1108,7 +1137,7 @@ See also: [`tabletop.move`](cmd-tabletop.md#tabletop-move).
 ## tabletop.unpin
 
 ```text
-tabletop.unpin slot=WHOLE step=NUMBER [t=WHOLE]
+tabletop.unpin slot=WHOLE|TEXT step=NUMBER [t=WHOLE]
 ```
 
 Takes the peg out of a wheel at a step.
@@ -1117,7 +1146,7 @@ Table: Arguments of tabletop.unpin
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The wheel's slot. |
+| `slot` | whole number or string | Yes |  |  | The wheel's slot. |
 | `step` | number | Yes |  |  | The peg's step, counted from 0. |
 | `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 

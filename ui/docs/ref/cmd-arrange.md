@@ -328,7 +328,7 @@ song.tracks[5].patterns[0].lanes length: was 0, now 3
 song.tracks[5].place: added {"render":"PHONES"}
 ```
 
-See also: [`place.orbit`](cmd-arrange.md#place-orbit), [`place.still`](cmd-arrange.md#place-still), [Cubes](../cubes.md).
+See also: [`place.orbit`](cmd-arrange.md#place-orbit), [`place.still`](cmd-arrange.md#place-still), [Wave cubes](../cubes.md).
 
 ## place.render
 
@@ -997,7 +997,7 @@ See also: [`scene.launch`](cmd-arrange.md#scene-launch), [`arrange.locate`](cmd-
 ## section.move
 
 ```text
-section.move k=WHOLE to=WHOLE
+section.move k=WHOLE to=WHOLE [copy=TRUE]
 ```
 
 Moves a section to another place in the song.
@@ -1008,6 +1008,7 @@ Table: Arguments of section.move
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The section, counted from 0. |
 | `to` | whole number | Yes |  |  | The new place, counted from 0. |
+| `copy` | true or false | No |  |  |  |
 
 ```spl alone
 section.add

@@ -1,9 +1,8 @@
-// The DSP-88's chain and its big-sound tools (docs/STELLATE88.md 3.1, 22.8; branch s88-fxchain).
-//   1. the order: reverbs last (stable), a bad fxOrder read as A B C
-//   2. the feeds' math: through a linear master, a slot's output reaches the next by FEED/100 exactly (linear in the
-//      feed); an OFF slot in the chain is passed over; the last slot feeds nothing
-//   3. old songs: feeds 0 (missing), and any order renders the same, bit for bit, as A B C; every demo song
-//   4. FEED A..C move by a lane (status feedNow); TRACK WIDTH: 100 untouched, 0 mono, 200 the mono sum unchanged
+// The buses' chain and the big-sound tools (docs/STELLATE88.md 3.1, 22.8; branch s88-fxchain).
+//   1. the order: a bus after what plays into it or sends to it; a circle is cut
+//   2. a bus into a bus: a send at N is N/100 of it exactly; the echo of a song of version 4 that fed its hall
+//   3. the demo songs: their buses in another order sound the same
+//   4. TRACK WIDTH: 100 untouched, 0 mono, 200 the mono sum unchanged
 //   5. FUZZ: dense harmonics, bounded, its TONE moves the centroid, quiet at rest (the expander), little aliasing
 //   6. DOUBLER: MIX 0 is the track; a mono part comes out wide (low correlation) at about the same loudness
 //   7. REVERSE: an impulse swells to the gate and stops
@@ -168,15 +167,15 @@ uint64_t hashOf(const Stereo& s) {
 }
 
 const char* SAW = "{\"name\":\"SAW\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":120}}]}";
-// a song of one track playing a saw on the beat, its sends, the slots; a linear master (nothing but its level)
-Json chainSong(const std::string& sends, const std::string& fx, const std::string& order, const std::string& lanes = "") {
+// a song of one track playing a saw on the beat, its sends, the buses (or a song of version 4's `fx`); a linear master (nothing but its level)
+Json chainSong(const std::string& sends, const std::string& buses, const std::string& order = "", bool four = false) {
     std::string notes;
     for (int s = 0; s < 16; s += 4) notes += std::string(notes.empty() ? "" : ",") + "{\"s\":" + std::to_string(s) + ",\"n\":" + std::to_string(48 + s) + ",\"l\":1,\"v\":100}";
     return parsed(std::string("{\"v\":3,\"name\":\"C\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":1,") +
                   "\"tracks\":[{\"name\":\"T\",\"mode\":0,\"level\":80,\"pan\":0,\"follow\":\"OFF\",\"sends\":" + sends + ",\"patch\":" + SAW +
-                  ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]" + lanes + "}]}]," +
+                  ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]}]}]," +
                   "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":8}]," +
-                  "\"fx\":" + fx + (order.empty() ? "" : ",\"fxOrder\":" + order) +
+                  (four ? "\"fx\":" : "\"buses\":") + buses + (order.empty() ? "" : ",\"fxOrder\":" + order) +
                   ",\"machine\":{\"dac\":\"CLEAN\"},\"mix\":{\"gain\":0,\"monoBass\":0,\"comp\":0,\"glue\":0,\"tape\":0,\"limiter\":0,\"bits\":16}}");
 }
 } // namespace
@@ -184,79 +183,47 @@ Json chainSong(const std::string& sends, const std::string& fx, const std::strin
 int main() {
     // ================================================================ 1. the order
     {
-        FxSlot fx[numFx];
-        int o[numFx];
-        fx[0].type = FX_HALL; fx[1].type = FX_PINGPONG; fx[2].type = FX_OFF;
-        reverbLastOrder(fx, o);
-        check(o[0] == 1 && o[1] == 2 && o[numFx - 1] == 0, "reverbs last: HALL PING-PONG OFF -> B C .. A");
-        fx[0].type = FX_ROOM; fx[1].type = FX_ECHO; fx[2].type = FX_SHIMMER;
-        reverbLastOrder(fx, o);
-        check(o[0] == 1 && o[numFx - 2] == 0 && o[numFx - 1] == 2, "reverbs last, stable: ROOM ECHO SHIMMER -> B .. A C");
-        fx[0].type = FX_ECHO; fx[1].type = FX_ENSEMBLE; fx[2].type = FX_REVERSE;
-        reverbLastOrder(fx, o);
-        check(o[0] == 0 && o[1] == 1 && o[numFx - 1] == 2, "already in order: ECHO ENSEMBLE REVERSE stays A B .. C");
-        const Song a = songFromJson(parsed("{\"v\":3,\"tracks\":[{}],\"fxOrder\":[0,0,1]}")), b = songFromJson(parsed("{\"v\":3,\"tracks\":[{}],\"fxOrder\":[2,0,1],\"fxPin\":1}"));
-        check(a.fxOrder[0] == 0 && a.fxOrder[1] == 1 && a.fxOrder[2] == 2 && b.fxOrder[0] == 2 && b.fxOrder[1] == 0 && b.fxOrder[2] == 1 && b.fxPin == 1,
-              "fxOrder: a permutation is read, anything else is A B C");
-        const Song c = songFromJson(parsed("{\"v\":3,\"tracks\":[{}],\"fx\":[{\"type\":\"HALL\"},{\"type\":\"ECHO\",\"feed\":140},{\"type\":\"OFF\"}]}"));
-        check(c.fx[0].feed == 0 && c.fx[1].feed == 100 && c.tracks[0].width == 100, "missing: feed 0, width 100; a feed is clamped to 100");
+        auto at = [](const std::string& buses) { const Song s = songFromJson(parsed("{\"v\":5,\"tracks\":[{}],\"buses\":" + buses + "}")); std::string o; for (int k = 0; k < s.nBuses; ++k) o += char('A' + s.busOrder[k]); return o; };
+        check(at("[{},{},{}]") == "ABC", "buses that have nothing to do with each other: their own order");
+        check(at("[{},{\"sends\":[50]},{\"out\":2}]") == "CBA", "C plays into B and B sends to A: C, B, A");
+        check(at("[{\"out\":2},{\"out\":1}]") == "AB", "a circle is cut where its first stands");
+        const Song s = songFromJson(parsed("{\"v\":5,\"tracks\":[{}],\"buses\":[{\"out\":2},{\"out\":1,\"sends\":[0,140,20]},{}]}"));
+        check(s.outOfBus(0) == 2 && s.outOfBus(1) == 0, "and what would close it goes to the master");
+        check(s.buses[1].sends[1] == 0 && s.buses[1].sends[2] == 20 && s.tracks[0].width == 100, "a bus sends nothing to itself; missing: width 100");
+        const Song old = songFromJson(parsed("{\"v\":4,\"tracks\":[{}],\"fx\":[{\"type\":\"HALL\"},{\"type\":\"ECHO\",\"feed\":140},{\"type\":\"OFF\"}],\"fxOrder\":[1,0,2]}"));
+        check(old.nBuses == 2 && old.buses[1].sends[0] > 0 && ((old.buses[1].sendPre >> 0) & 1) && old.busOrder[0] == 1, "version 4: an effect that fed the next is a bus that sends to it");
     }
 
     Rig rig;
-    // ================================================================ 2. the feeds' math
+    // ================================================================ 2. a bus into a bus
     {
-        const std::string order = "[1,0,2]"; // ECHO (B) into HALL (A)
-        auto fx = [](int feed) { return "[{\"type\":\"HALL\",\"p\":[60,20,50,80],\"ret\":60},{\"type\":\"ECHO\",\"p\":[50,45,50,10],\"ret\":50,\"sync\":1,\"div\":5,\"feed\":" + std::to_string(feed) + "},{\"type\":\"OFF\"}]"; };
-        const Stereo o0 = rig.render(chainSong("[0,60,0]", fx(0), order), 3), o100 = rig.render(chainSong("[0,60,0]", fx(100), order), 3), o35 = rig.render(chainSong("[0,60,0]", fx(35), order), 3);
-        const Stereo dry = rig.render(chainSong("[0,0,0]", fx(0), order), 3);
-        double err = 0, big = 0;
+        // HALL (A), and an ECHO (B) that sends to it
+        auto buses = [](int send, int level = 50) { return "[{\"level\":60,\"inserts\":[{\"type\":\"HALL\",\"p\":[60,20,50,80],\"mix\":100}]},{\"level\":" + std::to_string(level) + ",\"sends\":[" + std::to_string(send) + "],\"sendPre\":[1],\"inserts\":[{\"type\":\"ECHO\",\"p\":[5,45,50,10],\"mix\":100}]}]"; };
+        const Stereo o0 = rig.render(chainSong("[0,60]", buses(0)), 3), o100 = rig.render(chainSong("[0,60]", buses(100)), 3), o35 = rig.render(chainSong("[0,60]", buses(35)), 3);
+        const Stereo dry = rig.render(chainSong("[]", buses(0)), 3);
+        double err = 0, big = 0, echo = 0;
         for (size_t i = 0; i < o0.L.size(); ++i) {
             const double want = o0.L[i] + 0.35 * (double(o100.L[i]) - o0.L[i]);
             err = std::max(err, std::fabs(want - o35.L[i]));
             big = std::max(big, std::fabs(double(o100.L[i]) - o0.L[i]));
+            echo = std::max(echo, std::fabs(double(o0.L[i]) - dry.L[i]));
         }
-        check(big > 0.01, "FEED 100: the echo is heard through the hall (the hall's part peaks at " + f2(big) + ")");
-        check(err < 2e-5 * std::max(1.0, big) + 1e-6, "the feed is linear: FEED 35 is 0.35 of FEED 100's part, within " + std::to_string(err));
-        double hallAlone = 0;
-        for (size_t i = 0; i < o0.L.size(); ++i) hallAlone = std::max(hallAlone, std::fabs(double(o0.L[i]) - dry.L[i]));
-        check(hallAlone > 0.01, "FEED 0: the echo returns alone (no send to the hall)");
-        // the order the other way (HALL into ECHO): the echo's feed goes nowhere (it is last)
-        const Stereo last = rig.render(chainSong("[0,60,0]", fx(100), "[0,1,2]"), 3);
-        check(hashOf(last) == hashOf(o0), "the last slot feeds nothing: ECHO last with FEED 100 is FEED 0");
-        // an OFF slot in the chain is passed over: A ECHO feeds C HALL past B OFF
-        auto fx2 = [](int feed) { return "[{\"type\":\"ECHO\",\"p\":[50,45,50,10],\"ret\":50,\"sync\":1,\"div\":5,\"feed\":" + std::to_string(feed) + "},{\"type\":\"OFF\"},{\"type\":\"HALL\",\"p\":[60,20,50,80],\"ret\":60}]"; };
-        const Stereo skip = rig.render(chainSong("[60,0,0]", fx2(80), "[0,1,2]"), 3), direct = rig.render(chainSong("[60,0,0]", fx2(80), "[0,2,1]"), 3), none = rig.render(chainSong("[60,0,0]", fx2(0), "[0,1,2]"), 3);
-        check(hashOf(skip) == hashOf(direct) && hashOf(skip) != hashOf(none), "an OFF slot is passed over: A > OFF > C is A > C");
-        // a track sending to the middle slot goes through it and on: B ECHO (sent to) > C HALL, A (first, PLATE) not fed
-        const std::string fx3 = "[{\"type\":\"PLATE\",\"p\":[50,50,20,80],\"ret\":0,\"feed\":100},{\"type\":\"ECHO\",\"p\":[50,45,50,10],\"ret\":0,\"sync\":1,\"div\":5,\"feed\":100},{\"type\":\"HALL\",\"p\":[60,20,50,80],\"ret\":60}]";
-        const Stereo through = rig.render(chainSong("[0,60,0]", fx3, "[0,1,2]"), 3);
+        check(big > 0.01, "a send at 100: the echo is heard through the hall (the hall's part peaks at " + f2(big) + ")");
+        check(err < 2e-5 * std::max(1.0, big) + 1e-6, "a send is linear: 35 is 0.35 of 100's part, within " + std::to_string(err));
+        check(echo > 0.01, "a send at 0: the echo is heard alone");
+        const Stereo through = rig.render(chainSong("[0,60]", buses(100, 0)), 3);
         double hall = 0;
         for (size_t i = 0; i < through.L.size(); ++i) hall = std::max(hall, std::fabs(double(through.L[i]) - dry.L[i]));
-        check(hall > 0.005, "a send to B goes through B and on into C (only C returns, and it is heard)");
-        // the reach SMART MIX reckons with (Model.h fxReach, fxReturnPower)
-        {
-            Song c = songFromJson(chainSong("[0,60,0]", fx3, "[0,1,2]"));
-            double reach[numFx][numFx];
-            fxReach(c, reach);
-            check(reach[0][0] == 1 && reach[0][1] == 1 && reach[0][2] == 1 && reach[1][2] == 1 && reach[2][0] == 0 && reach[1][0] == 0, "reach: A > B > C at FEED 100 each, nothing backwards");
-            c.fx[0].feed = 50; c.fx[1].feed = 50;
-            fxReach(c, reach);
-            check(std::fabs(reach[0][1] - 0.25) < 1e-12 && std::fabs(reach[0][2] - 0.0625) < 1e-12 && std::fabs(reach[1][2] - 0.25) < 1e-12, "reach: FEED 50 is a quarter of the power, each step");
-            c.fx[1].type = FX_OFF;
-            fxReach(c, reach);
-            check(std::fabs(reach[0][2] - 0.25) < 1e-12 && reach[0][1] == 0 && reach[1][1] == 0, "reach: an OFF slot is passed over");
-            const float sends[3] = { 40, 30, 20 };
-            Song old = songFromJson(chainSong("[0,0,0]", "[{\"type\":\"HALL\",\"ret\":60},{\"type\":\"ECHO\",\"ret\":50},{\"type\":\"ROOM\",\"ret\":30}]", ""));
-            double want = 0;
-            for (int k = 0; k < numFx; ++k) want += std::pow(sends[k] / 100, 2) * std::pow(old.fx[size_t(k)].ret / 100 * 1.4, 2);
-            check(fxReturnPower(old, sends, false) == want, "no feeds: the returns' power is SMART MIX's old sum, exactly");
-            old.fx[1].feed = 100; old.fxOrder[0] = 1; old.fxOrder[1] = 0; old.fxOrder[2] = 2; // ECHO > HALL > ROOM
-            check(fxReturnPower(old, sends, true) > fxReturnPower(songFromJson(chainSong("[0,0,0]", "[{\"type\":\"HALL\",\"ret\":60},{\"type\":\"ECHO\",\"ret\":50},{\"type\":\"ROOM\",\"ret\":30}]", "")), sends, true),
-                  "an echo feeding the hall: more reaches the reverbs");
-        }
+        check(hall > 0.005, "sent before the fader, with the echo's fader down: only the hall is heard");
+        // a song of version 4 whose echo fed the hall: past a slot that is OFF as well
+        auto four = [](int feed) { return "[{\"type\":\"ECHO\",\"p\":[50,45,50,10],\"ret\":50,\"sync\":1,\"div\":5,\"feed\":" + std::to_string(feed) + "},{\"type\":\"OFF\"},{\"type\":\"HALL\",\"p\":[60,20,50,80],\"ret\":60}]"; };
+        const Stereo skip = rig.render(chainSong("[60,0,0]", four(80), "[0,1,2]", true), 3), direct = rig.render(chainSong("[60,0,0]", four(80), "[0,2,1]", true), 3), none = rig.render(chainSong("[60,0,0]", four(0), "[0,1,2]", true), 3);
+        check(hashOf(skip) == hashOf(direct) && hashOf(skip) != hashOf(none), "version 4: an OFF slot is passed over");
+        const Stereo last = rig.render(chainSong("[60,0,0]", four(100), "[2,1,0]", true), 3);
+        check(hashOf(last) == hashOf(none), "version 4: the last slot feeds nothing");
     }
 
-    // ================================================================ 3. old songs: no feeds, any order: the same, bit for bit
+    // ================================================================ 3. songs without a feed, in any order: the same, bit for bit
     {
         Rig lib(true);
         const std::string ui = S88_UI_DIR;
@@ -282,15 +249,9 @@ int main() {
         check(old > 0 && same == old, "every old demo song (no feeds) renders the same in any chain order: " + std::to_string(same) + " of " + std::to_string(old));
     }
 
-    // ================================================================ 4. FEED by a lane; TRACK WIDTH
+    // ================================================================ 4. TRACK WIDTH
     {
-        const std::string fx = "[{\"type\":\"HALL\",\"p\":[60,20,50,80],\"ret\":60},{\"type\":\"ECHO\",\"p\":[50,45,50,10],\"ret\":50,\"sync\":1,\"div\":5,\"feed\":10},{\"type\":\"OFF\"}]";
-        const std::string lane = ",\"lanes\":[{\"dst\":\"FEED B\",\"vals\":[127,127,127,127,127,127,127,127,127,127,127,127,127,127,127,127],\"play\":\"LOOP\",\"on\":1}]";
-        rig.render(chainSong("[0,60,0]", fx, "[1,0,2]", lane), 1);
-        const Status st = rig.e().status();
-        check(std::fabs(st.feedNow[1] - 100) < 0.5 && std::fabs(st.feedNow[0]) < 1e-6, "a lane on FEED B moves the chain's feed (to " + f2(st.feedNow[1]) + ")");
-        check(destIndex("FEED A") > 0 && destIndex("FEED C") == destIndex("FEED A") + 2 && destIndex("TRACK WIDTH") == destIndex("FEED A") + 3 &&
-              destIndex("FEED A") > destIndex("PAD 8 MUTE") && destIndex("TRACK WIDTH") == destIndex("FEED C") + 1 && destIndex("FX A P1") == destIndex("TRACK WIDTH") + 1 && destIndex("INSERT 1 KEY HP") == destIndex("FX C P4") + 1, "FEED A..C and TRACK WIDTH are destinations, appended (the indexes before them hold; the send slots' parameters after, section 37)");
+        check(destIndex("TRACK WIDTH") > destIndex("PAD 8 MUTE") && destIndex("FX A P1") == destIndex("TRACK WIDTH") + 1 && destIndex("INSERT 1 KEY HP") == destIndex("FX C P4") + 1, "TRACK WIDTH is a destination, then the buses' effects'");
         // WIDTH on the strip
         Stereo in = chord(1, 0.3);
         for (size_t i = 0; i < in.R.size(); ++i) in.R[i] = float(in.L[i] * 0.6 + 0.2 * std::sin(2 * M_PI * 3000 * double(i) / SR)); // a stereo part
@@ -308,8 +269,7 @@ int main() {
         check(sumErr < 1e-5, "WIDTH 200: the mono sum (L+R) unchanged (within " + std::to_string(sumErr) + ")");
         check(c200 < cIn - 0.05, "WIDTH 200: wider (L/R correlation " + f2(cIn) + " -> " + f2(c200) + ")");
         // and in a song, width 100 is the strip as it was (the golden renders hold it too)
-        const std::string fxOff = "[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]";
-        Json a = chainSong("[0,0,0]", fxOff, ""), b = a;
+        Json a = chainSong("[]", "[]"), b = a;
         b.find("tracks")->at(0).set("width", 100);
         check(hashOf(rig.render(a, 1)) == hashOf(rig.render(b, 1)), "WIDTH 100 in a song: the strip untouched, bit for bit");
     }

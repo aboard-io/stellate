@@ -335,12 +335,12 @@ module.exports = (H,assert) => {
         A.printTake = async () => { throw new Error('worker failed'); };
         assert.equal(await C.exec('track.freeze',{ t:2 }),false);
         assert.equal(M.song,snap);
-        // Group solo must be cleared in printSource; playsInto hand muted when target frozen.
+        // A bus's solo must be cleared in printSource; playsInto hand muted when target frozen.
         fresh();
-        C.exec('group.add');
-        D.dispatch([O.set(['groups',0,'solo'],1),O.set(['tracks',1,'playsInto'],2)]);
+        C.exec('bus.add');
+        D.dispatch([O.set(['buses',0,'solo'],1),O.set(['tracks',1,'playsInto'],2)]);
         const src = A.printSource(M.song,2);
-        assert.equal(src.groups[0].solo,0);
+        assert.equal(src.buses[0].solo,0);
         assert.equal(src.tracks[2].out || 0,0);
         A.printTake = async () => 401;
         assert(await C.exec('track.freeze',{ t:2 }));

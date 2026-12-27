@@ -257,10 +257,10 @@ async function check(viewport) {
   assert(await lib.locator('.where-in').isVisible());
 
   await find('tape echo');
-  const inserts = () => p.evaluate(() => JSON.stringify([window.S88.song.tracks[3].inserts, window.S88.song.fx]));
+  const inserts = () => p.evaluate(() => JSON.stringify([window.S88.song.tracks[3].inserts, window.S88.song.buses]));
   const dry = await inserts();
   await lib.locator('.found [data-id^="inserts:"], .found [data-id^="fx:"]').first().click();
-  await p.waitForFunction(dry => JSON.stringify([window.S88.song.tracks[3].inserts, window.S88.song.fx]) !== dry, dry);
+  await p.waitForFunction(dry => JSON.stringify([window.S88.song.tracks[3].inserts, window.S88.song.buses]) !== dry, dry);
   await p.evaluate(() => { if (window.S88Surface.finder.shut) window.S88Surface.finder.open(null, ''); });
   await find('piano');
   await shot('search');

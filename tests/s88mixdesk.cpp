@@ -1,5 +1,5 @@
 // The MXA-88 desk (docs/STELLATE88.md section 35): the sidechain KEY (another track, a kit's pad, the key's
-// high-pass), the NOISE GATE, pre-fader sends, the polarity, the two GROUP buses (their inserts, level, mute, solo), a
+// high-pass), the NOISE GATE, pre-fader sends, the polarity, the two bus buses (their inserts, level, mute, solo), a
 // DRUMS track's pad strips (each pad's insert, EQ, level, pan and sends, into the drum track's own strip), the master
 // EQ, the phase meter, MONO, the host parameters and the destinations. And the rule: a song that uses none of it, or
 // spells out every default, plays sample for sample as before.
@@ -119,15 +119,15 @@ int main() {
         const std::string plain = song({ drumTrack(), sineTrack("BASS", 36, ",\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[50,50,50,50]}]") }, "", HALL);
         const std::string spelt = song({ drumTrack(",\"out\":0,\"sendPre\":[0,0,0],\"phase\":0", { "{\"level\":100,\"pan\":0,\"sends\":[0,0,0],\"sendPre\":[0,0,0],\"insert\":null,\"eq\":null}" }),
                                          sineTrack("BASS", 36, ",\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[50,50,50,50],\"key\":-1,\"keyPad\":-1,\"keyHp\":0}]") },
-                                       ",\"groups\":[],\"mix\":{\"eq\":{\"on\":1,\"low\":64,\"mid\":64,\"high\":64}}", HALL);
+                                       ",\"buses\":[],\"mix\":{\"eq\":{\"on\":1,\"low\":64,\"mid\":64,\"high\":64}}", HALL);
         const Out a = render(plain, 2), b = render(spelt, 2);
         check(same(a, b), "every desk default spelt out: sample for sample the song without them");
-        // a GROUP that no track uses changes nothing
+        // a bus that no track uses changes nothing
         const Out c = render(song({ drumTrack(), sineTrack("BASS", 36, ",\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[50,50,50,50]}]") },
-                                  ",\"groups\":[{\"name\":\"VOX\",\"level\":30,\"inserts\":[{\"type\":\"DRIVE\"}]}]", HALL), 2);
+                                  ",\"buses\":[{\"name\":\"VOX\",\"level\":30,\"inserts\":[{\"type\":\"DRIVE\"}]}]", HALL), 2);
         double most = 0; // (its inserts may be late, and then every track goes through a line: sums in another order)
         for (size_t i = 0; i < a.L.size(); ++i) most = std::max({ most, std::fabs(double(a.L[i]) - c.L[i]), std::fabs(double(a.R[i]) - c.R[i]) });
-        check(a.L.size() == c.L.size() && most < 2e-7, "a GROUP no track goes to: in time, and the same to a float's last bit");
+        check(a.L.size() == c.L.size() && most < 2e-7, "a bus no track goes to: in time, and the same to a float's last bit");
     }
     // ---------------------------------------------------------------- the KEY: the bass ducked by the kick
     {
@@ -231,23 +231,23 @@ int main() {
         for (size_t i = 0; i < one.t[0].size(); ++i) neg = neg && inv.t[0][i] == -one.t[0][i];
         check(neg, "the polarity inverted: the track's output, sample for sample, negated");
     }
-    // ---------------------------------------------------------------- GROUPs
+    // ---------------------------------------------------------------- buses
     {
-        const std::string g = ",\"groups\":[{\"name\":\"VOX\",\"level\":100},{\"name\":\"GTR\",\"level\":0}]";
+        const std::string g = ",\"buses\":[{\"name\":\"VOX\",\"level\":100},{\"name\":\"GTR\",\"level\":0}]";
         const Out direct = render(song({ sineTrack("A", 57), drumTrack() }), 2);
         const Out viaG = render(song({ sineTrack("A", 57, ",\"out\":1"), drumTrack() }, g), 2);
         const Out viaG2 = render(song({ sineTrack("A", 57, ",\"out\":2"), drumTrack() }, g), 2);
-        check(diffDb(direct.L, viaG.L) < -100, "a track through a GROUP at level 100: the master hears it as before (" + std::to_string(diffDb(direct.L, viaG.L)) + " dB)");
+        check(diffDb(direct.L, viaG.L) < -100, "a track through a bus at level 100: the master hears it as before (" + std::to_string(diffDb(direct.L, viaG.L)) + " dB)");
         const Out drumsOnly = render(song({ sineTrack("A", 57, ",\"mute\":1"), drumTrack() }), 2);
-        check(diffDb(drumsOnly.L, viaG2.L) < -100, "through a GROUP at level 0: only the drums are left");
-        const Out mutedG = render(song({ sineTrack("A", 57, ",\"out\":1"), drumTrack() }, ",\"groups\":[{\"name\":\"VOX\",\"level\":100,\"mute\":1}]"), 2);
-        check(std::fabs(db(rms(mutedG.L)) - db(rms(viaG2.L))) < 0.1, "a GROUP muted mutes its tracks");
-        const Out soloG = render(song({ sineTrack("A", 57, ",\"out\":1"), drumTrack() }, ",\"groups\":[{\"name\":\"VOX\",\"level\":100,\"solo\":1}]"), 2);
-        check(rms(soloG.t[1]) == 0 && rms(soloG.L) > 1e-3, "a GROUP soloed: its tracks play, the others are cut");
-        const Out comp = render(song({ sineTrack("A", 57, ",\"out\":1"), drumTrack(",\"out\":1") }, ",\"groups\":[{\"name\":\"BUS\",\"level\":100,\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[30,80,10,40],\"mix\":100}]}]"), 2);
-        check(comp.st.mix.groupGr[0] > 1 && comp.st.mix.groupPeak[0] > 0, "a GROUP's COMPRESSOR works on what its tracks sum to (" + std::to_string(comp.st.mix.groupGr[0]) + " dB)");
-        const Out sendG = render(song({ sineTrack("A", 57, ",\"out\":1") }, ",\"groups\":[{\"name\":\"VOX\",\"level\":0,\"sends\":[100,0,0],\"sendPre\":[1,0,0]}]", HALL), 2);
-        check(rms(sendG.L) > 1e-3, "a GROUP's own pre-fader send feeds the HALL with its fader down");
+        check(diffDb(drumsOnly.L, viaG2.L) < -100, "through a bus at level 0: only the drums are left");
+        const Out mutedG = render(song({ sineTrack("A", 57, ",\"out\":1"), drumTrack() }, ",\"buses\":[{\"name\":\"VOX\",\"level\":100,\"mute\":1}]"), 2);
+        check(std::fabs(db(rms(mutedG.L)) - db(rms(viaG2.L))) < 0.1, "a bus muted mutes its tracks");
+        const Out soloG = render(song({ sineTrack("A", 57, ",\"out\":1"), drumTrack() }, ",\"buses\":[{\"name\":\"VOX\",\"level\":100,\"solo\":1}]"), 2);
+        check(rms(soloG.t[1]) == 0 && rms(soloG.L) > 1e-3, "a bus soloed: its tracks play, the others are cut");
+        const Out comp = render(song({ sineTrack("A", 57, ",\"out\":1"), drumTrack(",\"out\":1") }, ",\"buses\":[{\"name\":\"BUS\",\"level\":100,\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[30,80,10,40],\"mix\":100}]}]"), 2);
+        check(comp.st.mix.busDyn[0] > 1 && comp.st.mix.busPeak[0] > 0, "a bus's COMPRESSOR works on what its tracks sum to (" + std::to_string(comp.st.mix.busDyn[0]) + " dB)");
+        const Out sendG = render(song({ sineTrack("A", 57, ",\"out\":1") }, ",\"buses\":[{\"name\":\"VOX\",\"level\":0,\"sends\":[100,0,0],\"sendPre\":[1,0,0]}]", HALL), 2);
+        check(rms(sendG.L) > 1e-3, "a bus's own pre-fader send feeds the HALL with its fader down");
     }
     // ---------------------------------------------------------------- pad strips
     {
@@ -307,17 +307,17 @@ int main() {
     // ---------------------------------------------------------------- the host parameters and the destinations
     {
         char a[32], b[32];
-        check(paramIndex("g1_level") == P_GROUP && paramIndex("g2_sendC") == P_GROUP + GP_COUNT + GP_SENDC && paramIndex("masterEqHigh") == P_MEQ + EP_HIGH, "the GROUPs' and the master EQ's host parameters, appended");
+        check(paramIndex("b1_level") == P_BUS && paramIndex("b2_vca") == P_BUS + BP_COUNT + BP_VCA && paramIndex("masterEqHigh") == P_MEQ + EP_HIGH, "the buses' and the master EQ's host parameters, appended");
         check(std::string(paramInfo(numLegacyParams - 1, a, b).name) == "MASTER EQ HIGH" && paramIndex("t1_mute") == P_MUTE, "the mutes after them");
-        Song s = songFromJson(Json::parse(song({ sineTrack("A", 57) }, ",\"groups\":[{\"name\":\"VOX\"}]")));
-        paramToSong(s, P_GROUP + GP_LEVEL, 42);
+        Song s = songFromJson(Json::parse(song({ sineTrack("A", 57) }, ",\"buses\":[{\"name\":\"VOX\"}]")));
+        paramToSong(s, P_BUS + BP_LEVEL, 42);
         paramToSong(s, P_MEQ + EP_LOW, 30);
-        check(s.groups[0].level == 42 && paramFromSong(s, P_GROUP + GP_LEVEL) == 42 && s.mix.eq.low == 30, "a GROUP's LEVEL and the master EQ from the host");
-        Json j = Json::parse(song({ sineTrack("A", 57) }, ",\"groups\":[{\"name\":\"VOX\"}]"));
-        paramToJson(j, P_GROUP + GP_SENDB, 33);
-        paramToJson(j, P_GROUP + GP_COUNT + GP_LEVEL, 50); // (no second group: nothing)
+        check(s.buses[0].level == 42 && paramFromSong(s, P_BUS + BP_LEVEL) == 42 && s.mix.eq.low == 30, "a bus's LEVEL and the master EQ from the host");
+        Json j = Json::parse(song({ sineTrack("A", 57) }, ",\"buses\":[{\"name\":\"VOX\"}]"));
+        paramToJson(j, P_BUS + BP_PAN, 33);
+        paramToJson(j, P_BUS + BP_COUNT + BP_LEVEL, 50); // (no second bus: nothing)
         paramToJson(j, P_MEQ + EP_MID, 70);
-        check(paramFromJson(j, P_GROUP + GP_SENDB) == 33 && !j["groups"][size_t(1)].isObject() && paramFromJson(j, P_MEQ + EP_MID) == 70, "and into the song's JSON");
+        check(paramFromJson(j, P_BUS + BP_PAN) == 33 && !j["buses"][size_t(1)].isObject() && paramFromJson(j, P_MEQ + EP_MID) == 70, "and into the song's JSON");
         // (the desk's, then each later block appended after it in turn: FILTER SHAPE, section 50; PLACE's three, 67; a USER
         // insert's P5..P16, 73; VIDEO's four channels; a cube operator's ORIGIN X..Z, docs/CUBE.md; Neural 9's matrix, OP A FROM B on;
         // a rack's twelve; a kit's pads 9 to 16, each pad's DRUM operators; and the second filter's five)
@@ -332,12 +332,12 @@ int main() {
     // ---------------------------------------------------------------- SMART MIX reads the desk by rule (it never renders)
     {
         auto est = [&](const std::string& j) { return smart::analyze(songFromJson(Json::parse(j))); };
-        // through a GROUP at level 40: 6 dB under one at 80; a GROUP muted: nothing
-        const std::string g40 = song({ drumTrack(), sineTrack("PAD", 69, ",\"out\":1") }, ",\"groups\":[{\"name\":\"G\",\"level\":40}]");
-        const std::string gm = song({ drumTrack(), sineTrack("PAD", 69, ",\"out\":1") }, ",\"groups\":[{\"name\":\"G\",\"level\":80,\"mute\":1}]");
-        const std::string g80 = song({ drumTrack(), sineTrack("PAD", 69, ",\"out\":1") }, ",\"groups\":[{\"name\":\"G\",\"level\":80}]");
+        // through a bus at level 40: 6 dB under one at 80; a bus muted: nothing
+        const std::string g40 = song({ drumTrack(), sineTrack("PAD", 69, ",\"out\":1") }, ",\"buses\":[{\"name\":\"G\",\"level\":40}]");
+        const std::string gm = song({ drumTrack(), sineTrack("PAD", 69, ",\"out\":1") }, ",\"buses\":[{\"name\":\"G\",\"level\":80,\"mute\":1}]");
+        const std::string g80 = song({ drumTrack(), sineTrack("PAD", 69, ",\"out\":1") }, ",\"buses\":[{\"name\":\"G\",\"level\":80}]");
         const double dg = est(g40).tracks[1].ruleDb - est(g80).tracks[1].ruleDb;
-        check(std::fabs(dg - 20 * std::log10(0.5)) < 0.01 && est(gm).tracks[1].ruleDb < -90, "SMART MIX: a GROUP's level and mute (" + std::to_string(dg) + " dB)");
+        check(std::fabs(dg - 20 * std::log10(0.5)) < 0.01 && est(gm).tracks[1].ruleDb < -90, "SMART MIX: a bus's level and mute (" + std::to_string(dg) + " dB)");
         const std::string own = song({ drumTrack(), sineTrack("BASS", 33) });
         check(est(own).tracks[1].ruleDb == est(song({ drumTrack(), sineTrack("BASS", 33) })).tracks[1].ruleDb, "SMART MIX: a song without the desk as before");
     }

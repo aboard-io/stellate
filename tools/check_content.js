@@ -162,7 +162,7 @@ let index = []; try { index = J('songs/index.json'); } catch (e) { if (songs.len
 index.forEach(e => { if (!songs.includes(e.file)) err('songs/index.json', 'no file ' + e.file); });
 songs.forEach(f => {
   const s = J('songs/' + f), w = 'song ' + f;
-  if (s.v !== 4) err(w, 'v is not 4'); // (the song's version, ui/os/doc/schema.js)
+  if (s.v !== 4 && s.v !== 5) err(w, 'v is not 4 or 5'); // (the song's version, ui/os/doc/schema.js)
   rng(w, 'bpm', s.bpm, 1, 1000); rng(w, 'swing', s.swing, 50, 75); rng(w, 'key', s.key, 0, 11);
   if (!SCALES.includes(s.scale)) err(w, 'scale ' + s.scale);
   if (!Array.isArray(s.tracks) || s.tracks.length < 1 || s.tracks.length > 8) err(w, 'tracks: 1..8 (docs/STELLATE88.md 22)');

@@ -68,7 +68,7 @@ check(r0.ms < secs * 1000 * 0.5, 'fast enough: under half of realtime on one cor
   const e = await engine(sr);
   e.call('setSong', demo);
   const s = JSON.parse(e.call('getSong'));
-  check(s.v === 4 && s.tracks.length === 9 && s.name === 'RIVER', 'getSong: RIVER, 9 tracks, version 4');
+  check(s.v === 5 && s.tracks.length === 9 && s.name === 'RIVER', 'getSong: RIVER, 9 tracks, version 5');
   const b = e.call('bake', 0, 0);
   check(Array.isArray(b) && b.length > 0, 'bake returns the notes');
   check(e.call('launchScene', 0) === true && JSON.parse(e.call('getSong')).curScene === 0, 'launchScene');
@@ -109,15 +109,15 @@ check(r0.ms < secs * 1000 * 0.5, 'fast enough: under half of realtime on one cor
   const dSame = engDests.length === M.DESTS.length && engDests.every((d, i) => JSON.stringify(d) === JSON.stringify(M.DESTS[i]));
   if (!dSame) engDests.forEach((d, i) => { if (JSON.stringify(d) !== JSON.stringify(M.DESTS[i])) console.log('     dest ' + i + ': engine ' + JSON.stringify(d) + ', model.js ' + JSON.stringify(M.DESTS[i])); });
   check(dSame, `model.js M.DESTS is the engine's destination table (${engDests.length}: everything modulatable)`);
-  check(same && M.NUM_PARAMS === 522, `model.js M.PARAMS is the engine's (${M.NUM_PARAMS} host parameters + ${M.PARAMS.length - M.NUM_PARAMS} perform targets)`);
+  check(same && M.NUM_PARAMS === 538, `model.js M.PARAMS is the engine's (${M.NUM_PARAMS} host parameters + ${M.PARAMS.length - M.NUM_PARAMS} perform targets)`);
   // M.paramGet reads what the engine reads
   e.call('setSong', demo);
   const st = JSON.parse(e.m.UTF8ToString(e.m._s88_status(0)));
   const song = M.migrateSong(JSON.parse(demo));
   M.song = song;
   check(st.params.length === M.NUM_PARAMS && st.params.every((v, i) => Math.abs(v - M.paramGet(song, i)) < 0.01), 'status params agree with M.paramGet');
-  // song version 4: the engine says so; render gives the notes; a chord spelled the same in the engine and in model.js
-  check(e.call('settings').songVersion === 4, 'settings: the engine reads song version 4');
+  // song version 5: the engine says so; render gives the notes; a chord spelled the same in the engine and in model.js
+  check(e.call('settings').songVersion === 5, 'settings: the engine reads song version 5');
   const r = e.call('render', 0, 0, 2);
   check(Array.isArray(r), `render(t, p): the notes (${Array.isArray(r) ? r.length : r})`);
   e.call('setSong', JSON.stringify({ v: 3, name: 'C', key: 9, scale: 'MINOR', tracks: [{ name: 'A', patterns: [{ name: 'A', len: 16, notes: [] }] }], scenes: [{ id: 's1', pats: [0] }], sections: [{ scene: 's1', bars: 1 }] }));

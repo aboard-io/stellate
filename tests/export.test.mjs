@@ -75,13 +75,13 @@ check(X.crc32(new TextEncoder().encode('123456789')) === 0xCBF43926, 'the checks
 
 // ---------------------------------------------------------------- a song
 const own = JSON.parse(read('songs/init.json').toString()), patch = extra => ({ ...JSON.parse(JSON.stringify(own.tracks[1].patch)), ...extra });
-const song = { v: 4, name: 'Test: song', bpm: 96, swing: 50, key: 0, scale: 'MINOR', master: 80, seed: 7, meter: { num: 4, den: 4 },
+const song = { v: 5, name: 'Test: song', bpm: 96, swing: 50, key: 0, scale: 'MINOR', master: 80, seed: 7, meter: { num: 4, den: 4 },
   tracks: [
     { name: 'BASS', mode: 1, level: 80, patch: patch(), patterns: [{ name: 'A', len: 16, notes: [{ s: 0, n: 36, l: 3, v: 100 }, { s: 4, n: 43, l: 2, v: 80 }, { s: 10, n: 39, l: 4, v: 110 }] }] },
-    { name: 'KEYS / É', mode: 0, level: 70, pan: -30, sends: [40, 20, 0], out: 1, patch: patch({ slop: 0 }), patterns: [{ name: 'A', len: 32, notes: [{ s: 0, n: 60, l: 8, v: 90 }, { s: 0, n: 63, l: 8, v: 90 }, { s: 16, n: 67, l: 12, v: 70 }] }] },
-    { name: 'LEAD', mode: 0, level: 60, pan: 40, sends: [0, 60, 0], patch: patch(), patterns: [{ name: 'A', len: 16, notes: [{ s: 2, n: 72, l: 2, v: 100 }, { s: 6, n: 75, l: 2, v: 100 }], mangles: [{ type: 'ARP', on: true }] }] }],
-  groups: [{ name: 'BUS', level: 90, pan: 10, inserts: [{ type: 'COMPRESSOR', on: 1 }] }],
-  scenes: [{ id: 's1', name: 'A', pats: [0, 0, 0] }], sections: [{ scene: 's1', bars: 4 }], fx: [{ type: 'ECHO', ret: 60 }, { type: 'REVERB', ret: 60 }, { type: 'OFF' }] };
+    { name: 'KEYS / É', mode: 0, level: 70, pan: -30, sends: [0, 40], out: 1, patch: patch({ slop: 0 }), patterns: [{ name: 'A', len: 32, notes: [{ s: 0, n: 60, l: 8, v: 90 }, { s: 0, n: 63, l: 8, v: 90 }, { s: 16, n: 67, l: 12, v: 70 }] }] },
+    { name: 'LEAD', mode: 0, level: 60, pan: 40, sends: [0, 60], patch: patch(), patterns: [{ name: 'A', len: 16, notes: [{ s: 2, n: 72, l: 2, v: 100 }, { s: 6, n: 75, l: 2, v: 100 }], mangles: [{ type: 'ARP', on: true }] }] }],
+  buses: [{ name: 'BUS', level: 90, pan: 10, inserts: [{ type: 'COMPRESSOR', on: 1 }] }, { name: 'Echo', level: 60, inserts: [{ type: 'ECHO', on: 1 }] }],
+  scenes: [{ id: 's1', name: 'A', pats: [0, 0, 0] }], sections: [{ scene: 's1', bars: 4 }] };
 const ctxM = () => { const w = {}; new Function('window', 'fetch', read('model.js').toString())(w, () => Promise.reject(new Error('none'))); return w.S88; };
 const table = (bpm, steps) => Float64Array.from({ length: steps + 1 }, (_, i) => i * 15 / bpm);
 const job = o => ({ song, rate: 48000, format: '32f', times: table(96, 64), from: 0, to: 64, tail: 0, meter: song.meter, ...o });
@@ -95,7 +95,7 @@ check(mix.rate === 48000 && mix.frames === Math.round(r.seconds * 48000) && r.se
 const files = Object.fromEntries(await Promise.all(r.stems.files.map(async f => [f.name, wav(await joined(f))]))), pre = wav(await joined(r.stems.pre));
 { let worst = 0; for (let c = 0; c < 2; ++c) for (let i = 0; i < pre.frames; ++i) { let v = -pre.x[c][i]; for (const n of r.stems.adds) v += files[n].x[c][i]; worst = Math.max(worst, Math.abs(v)); }
   check(worst < 1e-5 && Object.values(files).every(f => f.frames === mix.frames) && r.stems.adds.length === 4, `the stems (${r.stems.adds.map(n => n.slice(6, -4)).join(', ')}) add up to the mix before the master, within ${dB(worst).toFixed(0)} dB`);
-  check(files['Stems/In groups/02 KEYS É.wav'] && !r.stems.adds.includes('Stems/In groups/02 KEYS É.wav'), 'a track in a group is there apart, and not counted twice'); }
+  check(files['Stems/In buses/02 KEYS É.wav'] && !r.stems.adds.includes('Stems/In buses/02 KEYS É.wav'), 'a track in a bus is there apart, and not counted twice'); }
 
 // live: the engine as the page runs it, a block of 128 at a time with the status taken 30 times a second, PLAY pressed
 // at some moment after the song was set
@@ -150,18 +150,18 @@ for (const wait of [401, 1024]) {
   check(apart(she.x, other.x) > -10 && other.left.some(w => /Singer did not load.*HER/.test(w)), 'and without her card it is another voice, and the file says so: ' + other.left.join()); }
 // what a score has the hands do is on the page, though the notes come back by MIDI, which has no word for it
 { const n = (s, key, j, l = 3) => ({ s, n: key, l, v: 90, ...(j ? { j } : {}) }), notes = [n(0, 60, 0), n(4, 64, 4), n(8, 67, 12), n(12, 67, 8)];
-  const s = { ...song, tracks: [{ ...song.tracks[1], out: 0, patterns: [{ name: 'A', len: 16, notes }] }], groups: [], scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 1 }] };
+  const s = { ...song, tracks: [{ ...song.tracks[1], out: 0, patterns: [{ name: 'A', len: 16, notes }] }], buses: [], scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 1 }] };
   const how = async as => { const q = await run({ song: s, times: table(96, 16), to: 16, musicxml: as }); return globalThis.S88MusicXml.read(new TextDecoder().decode(q.notes.at(-1).bytes)).parts[0].notes.map(x => x.how || 0).join(); };
   const a = await how('written'), b = await how('played'); check(a === '0,4,12,8' && b === a, 'pizz. and con sord. on the page, as written ' + a + ' and as played ' + b); }
 
 // the folder
 { const b = new Uint8Array(await new Blob(X.folder(r, job({ stems: true, midi: 'played' }))).arrayBuffer()), dir = mkdtempSync(join(tmpdir(), 's88zip-')), p = join(dir, 'x.zip'); writeFileSync(p, b);
   const q = spawnSync('python3', ['-I', '-c', 'import zipfile,sys\nz=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None\nprint("\\n".join(z.namelist()))', p], { encoding: 'utf8' });
-  if (q.error) console.log('     (no python here: the zip not read by it)'); else { const l = q.stdout.trim().split('\n'); check(q.status === 0 && l.includes('Test song/Test song.mid') && l.includes('Test song/Stems/In groups/02 KEYS É.wav') && l.includes('Test song/Tempo.txt') && l.length === 10, 'python opens the zip and its sums agree: ' + l.length + ' files ' + q.stderr.slice(-200)); }
+  if (q.error) console.log('     (no python here: the zip not read by it)'); else { const l = q.stdout.trim().split('\n'); check(q.status === 0 && l.includes('Test song/Test song.mid') && l.includes('Test song/Stems/In buses/02 KEYS É.wav') && l.includes('Test song/Tempo.txt') && l.length === 10, 'python opens the zip and its sums agree: ' + l.length + ' files ' + q.stderr.slice(-200)); }
   rmSync(dir, { recursive: true }); }
 
 // with latency: an oversampled insert on one track (PDC) and the limiter. Taken off, so bar 1 is still at 0
-{ const plain = { ...song, tracks: [song.tracks[0]], groups: [] }, withIt = { ...plain, mix: { ...ctxM().MIX_DEFAULTS(), limiter: 1 } };
+{ const plain = { ...song, tracks: [song.tracks[0]], buses: [] }, withIt = { ...plain, mix: { ...ctxM().MIX_DEFAULTS(), limiter: 1 } };
   const a = await run({ song: { ...plain, mix: { ...ctxM().MIX_DEFAULTS(), limiter: 0, comp: 0, tape: 0, glue: 0 } }, stems: true }), b = await run({ song: withIt, stems: true });
   const first = w => { const p = loud(w) * 0.05; return w.x[0].findIndex(v => Math.abs(v) > p); }, x = first(wav(await joined(a.files[0]))), y = first(wav(await joined(b.files[0]))), z = first(wav(await joined(b.stems.pre)));
   check(Math.abs(x - y) <= 24 && Math.abs(x - z) <= 3 && Math.abs(x - y) <= 3 && b.late > 0, `the mix (${b.late} samples late in the engine) and the stems start together: ${x}, ${y}, ${z}`); }

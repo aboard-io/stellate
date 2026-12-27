@@ -363,7 +363,7 @@ insert.add t=2 type="SPRING"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`SPRING`](ref-effects.md#spring), [`PLATE`](ref-inserts.md#plate), [`ROOM`](ref-inserts.md#room).
+See also: [`PLATE`](ref-inserts.md#plate), [`ROOM`](ref-inserts.md#room).
 
 ## ROTARY
 
@@ -387,7 +387,7 @@ insert.add t=2 type="ROTARY"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`ROTARY`](ref-effects.md#rotary), [`TREMOLO`](ref-inserts.md#tremolo).
+See also: [`TREMOLO`](ref-inserts.md#tremolo).
 
 ## WAH
 
@@ -554,7 +554,7 @@ insert.add t=2 type="SPACE"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`SPACE`](ref-effects.md#space), [`DOUBLER`](ref-inserts.md#doubler), [`WIDER`](ref-inserts.md#wider).
+See also: [`DOUBLER`](ref-inserts.md#doubler), [`WIDER`](ref-inserts.md#wider).
 
 ## TAPE
 
@@ -602,7 +602,7 @@ insert.add t=2 type="RESONATOR"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`RESONATOR`](ref-effects.md#resonator), [Filters](../filters.md).
+See also: [Filters](../filters.md).
 
 ## LO-FI
 
@@ -674,7 +674,7 @@ insert.add t=2 type="HALL"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`HALL`](ref-effects.md#hall), [`HALL 16`](ref-inserts.md#hall-16), [`PLATE`](ref-inserts.md#plate).
+See also: [`HALL 16`](ref-inserts.md#hall-16), [`PLATE`](ref-inserts.md#plate).
 
 ## PLATE
 
@@ -698,7 +698,7 @@ insert.add t=2 type="PLATE"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`PLATE`](ref-effects.md#plate), [`TANK`](ref-inserts.md#tank).
+See also: [`TANK`](ref-inserts.md#tank).
 
 ## ROOM
 
@@ -722,7 +722,7 @@ insert.add t=2 type="ROOM"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`ROOM`](ref-effects.md#room), [`CONVOLVER`](ref-inserts.md#convolver).
+See also: [`CONVOLVER`](ref-inserts.md#convolver).
 
 ## GATED
 
@@ -746,7 +746,7 @@ insert.add t=2 type="GATED"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`GATED`](ref-effects.md#gated), [`REVERSE`](ref-inserts.md#reverse).
+See also: [`REVERSE`](ref-inserts.md#reverse).
 
 ## SHIMMER
 
@@ -770,7 +770,7 @@ insert.add t=2 type="SHIMMER"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`SHIMMER`](ref-effects.md#shimmer), [`SHOEBOX`](ref-inserts.md#shoebox).
+See also: [`SHOEBOX`](ref-inserts.md#shoebox).
 
 ## REVERSE
 
@@ -794,7 +794,7 @@ insert.add t=2 type="REVERSE"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`REVERSE`](ref-effects.md#reverse), [`GATED`](ref-inserts.md#gated).
+See also: [`GATED`](ref-inserts.md#gated).
 
 ## ECHO
 
@@ -818,7 +818,7 @@ insert.add t=2 type="ECHO"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`ECHO`](ref-effects.md#echo), [`TAPE ECHO`](ref-inserts.md#tape-echo), [`CLOUD`](ref-inserts.md#cloud).
+See also: [`TAPE ECHO`](ref-inserts.md#tape-echo), [`CLOUD`](ref-inserts.md#cloud).
 
 ## PING-PONG
 
@@ -842,7 +842,7 @@ insert.add t=2 type="PING-PONG"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`PING-PONG`](ref-effects.md#ping-pong), [`PING-PONG II`](ref-inserts.md#ping-pong-ii).
+See also: [`PING-PONG II`](ref-inserts.md#ping-pong-ii).
 
 ## TAPE ECHO
 
@@ -866,7 +866,7 @@ insert.add t=2 type="TAPE ECHO"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`TAPE ECHO`](ref-effects.md#tape-echo), [`TAPE`](ref-inserts.md#tape), [`BBD`](ref-inserts.md#bbd).
+See also: [`TAPE`](ref-inserts.md#tape), [`BBD`](ref-inserts.md#bbd).
 
 ## ENSEMBLE
 
@@ -890,7 +890,7 @@ insert.add t=2 type="ENSEMBLE"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`ENSEMBLE`](ref-effects.md#ensemble), [`SPACE`](ref-inserts.md#space), [`BBD`](ref-inserts.md#bbd).
+See also: [`SPACE`](ref-inserts.md#space), [`BBD`](ref-inserts.md#bbd).
 
 ## FLANGER
 
@@ -914,7 +914,7 @@ insert.add t=2 type="FLANGER"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`FLANGER`](ref-effects.md#flanger), [`PHASER`](ref-inserts.md#phaser), [`BBD`](ref-inserts.md#bbd).
+See also: [`PHASER`](ref-inserts.md#phaser), [`BBD`](ref-inserts.md#bbd).
 
 ## PHASER
 
@@ -938,7 +938,7 @@ insert.add t=2 type="PHASER"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`PHASER`](ref-effects.md#phaser), [`FLANGER`](ref-inserts.md#flanger), [Filters](../filters.md).
+See also: [`FLANGER`](ref-inserts.md#flanger), [Filters](../filters.md).
 
 ## PING-PONG II
 

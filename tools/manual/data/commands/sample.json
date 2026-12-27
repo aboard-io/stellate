@@ -173,7 +173,7 @@
    "about": "Records two bars of the song's output into a new sample, from the start of the next bar.",
    "example": "sample.resample",
    "see": [
-    "table.cube",
+    "cube.capture",
     "audio.record",
     "samples#your-own"
    ]

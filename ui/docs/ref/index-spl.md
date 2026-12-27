@@ -141,6 +141,7 @@ This index lists every function, library function, command and block word of SPL
 - [auto.preset](cmd-automation.md#auto-preset), Automation commands
 - [auto.rec](cmd-automation.md#auto-rec), Automation commands
 - [auto.remove](cmd-automation.md#auto-remove), Automation commands
+- [auto.repeat](cmd-automation.md#auto-repeat), Automation commands
 - [auto.toggle](cmd-automation.md#auto-toggle), Automation commands
 - [AUX OUT](words-dsp.md#aux-out), Sound program nodes
 - [auxout](lib-euro-shapers.md#auxout), The euro-shapers library
@@ -175,9 +176,11 @@ This index lists every function, library function, command and block word of SPL
 - [band.sliderCross](cmd-band.md#band-slidercross), Band and composer commands
 - [band.sliderHold](cmd-band.md#band-sliderhold), Band and composer commands
 - [band.sliderLayer](cmd-band.md#band-sliderlayer), Band and composer commands
+- [band.sliderPick](cmd-band.md#band-sliderpick), Band and composer commands
 - [band.sliderReset](cmd-band.md#band-sliderreset), Band and composer commands
 - [band.sliderSeed](cmd-band.md#band-sliderseed), Band and composer commands
 - [band.sliderTarget](cmd-band.md#band-slidertarget), Band and composer commands
+- [band.sliderTune](cmd-band.md#band-slidertune), Band and composer commands
 - [band.undo](cmd-band.md#band-undo), Band and composer commands
 - [BANDPASS](words-dsp.md#bandpass), Sound program nodes
 - [bands](lib-broadcast.md#bands), The broadcast library
@@ -245,6 +248,26 @@ This index lists every function, library function, command and block word of SPL
 - [bridge](lib-instrument.md#bridge), The instrument library
 - [buckets](lib-euro-sound.md#buckets), The euro-sound library
 - [build](lib-parts.md#build), The parts library
+- [bus.add](cmd-track.md#bus-add), Track, bus and zone commands
+- [bus.color](cmd-track.md#bus-color), Track, bus and zone commands
+- [bus.drums](cmd-track.md#bus-drums), Track, bus and zone commands
+- [bus.eq](cmd-track.md#bus-eq), Track, bus and zone commands
+- [bus.eqOn](cmd-track.md#bus-eqon), Track, bus and zone commands
+- [bus.fbLoop](cmd-track.md#bus-fbloop), Track, bus and zone commands
+- [bus.level](cmd-track.md#bus-level), Track, bus and zone commands
+- [bus.move](cmd-track.md#bus-move), Track, bus and zone commands
+- [bus.mute](cmd-track.md#bus-mute), Track, bus and zone commands
+- [bus.out](cmd-track.md#bus-out), Track, bus and zone commands
+- [bus.pan](cmd-track.md#bus-pan), Track, bus and zone commands
+- [bus.remove](cmd-track.md#bus-remove), Track, bus and zone commands
+- [bus.rename](cmd-track.md#bus-rename), Track, bus and zone commands
+- [bus.select](cmd-track.md#bus-select), Track, bus and zone commands
+- [bus.send](cmd-track.md#bus-send), Track, bus and zone commands
+- [bus.sendPre](cmd-track.md#bus-sendpre), Track, bus and zone commands
+- [bus.solo](cmd-track.md#bus-solo), Track, bus and zone commands
+- [bus.studio](cmd-track.md#bus-studio), Track, bus and zone commands
+- [bus.vca](cmd-track.md#bus-vca), Track, bus and zone commands
+- [buses](lib-songs.md#buses), The songs library
 - [BUTTER](words-dsp.md#butter), Sound program nodes
 - [button](lib-panels.md#button), The panels library
 - [buttons](lib-euro-sequence.md#buttons), The euro-sequence library
@@ -394,12 +417,14 @@ This index lists every function, library function, command and block word of SPL
 - [chord.inv](cmd-chord.md#chord-inv), Chord and progression commands
 - [chord.invert](cmd-chord.md#chord-invert), Chord and progression commands
 - [chord.kind](cmd-chord.md#chord-kind), Chord and progression commands
+- [chord.line](cmd-chord.md#chord-line), Chord and progression commands
 - [chord.move](cmd-chord.md#chord-move), Chord and progression commands
 - [chord.pedal](cmd-chord.md#chord-pedal), Chord and progression commands
 - [chord.q](cmd-chord.md#chord-q), Chord and progression commands
 - [chord.remove](cmd-chord.md#chord-remove), Chord and progression commands
 - [chord.root](cmd-chord.md#chord-root), Chord and progression commands
 - [chord.semitone](cmd-chord.md#chord-semitone), Chord and progression commands
+- [chord.split](cmd-chord.md#chord-split), Chord and progression commands
 - [chord.suggest](cmd-chord.md#chord-suggest), Chord and progression commands
 - [chord.triad](cmd-chord.md#chord-triad), Chord and progression commands
 - [chord.voicing](cmd-chord.md#chord-voicing), Chord and progression commands
@@ -550,11 +575,37 @@ This index lists every function, library function, command and block word of SPL
 - [ctl](lib-euro-tools.md#ctl), The euro-tools library
 - [cube](lib-cube.md#cube), The cube library
 - [cube_as](lib-cube.md#cube-as), The cube library
-- [cube.make](cmd-op.md#cube-make), Operator commands
-- [cube.path](cmd-op.md#cube-path), Operator commands
-- [cube.rec](cmd-op.md#cube-rec), Operator commands
-- [cube.try](cmd-op.md#cube-try), Operator commands
-- [cube.wander](cmd-op.md#cube-wander), Operator commands
+- [cube.addFrame](cmd-table.md#cube-addframe), Wave cube commands
+- [cube.addRow](cmd-table.md#cube-addrow), Wave cube commands
+- [cube.aim](cmd-table.md#cube-aim), Wave cube commands
+- [cube.aimAt](cmd-table.md#cube-aimat), Wave cube commands
+- [cube.capture](cmd-table.md#cube-capture), Wave cube commands
+- [cube.copy](cmd-table.md#cube-copy), Wave cube commands
+- [cube.delete](cmd-table.md#cube-delete), Wave cube commands
+- [cube.delFrame](cmd-table.md#cube-delframe), Wave cube commands
+- [cube.draw](cmd-table.md#cube-draw), Wave cube commands
+- [cube.drawFrame](cmd-table.md#cube-drawframe), Wave cube commands
+- [cube.dupFrame](cmd-table.md#cube-dupframe), Wave cube commands
+- [cube.frame](cmd-table.md#cube-frame), Wave cube commands
+- [cube.frameOp](cmd-table.md#cube-frameop), Wave cube commands
+- [cube.harmonics](cmd-table.md#cube-harmonics), Wave cube commands
+- [cube.make](cmd-table.md#cube-make), Wave cube commands
+- [cube.morphTo](cmd-table.md#cube-morphto), Wave cube commands
+- [cube.moveFrame](cmd-table.md#cube-moveframe), Wave cube commands
+- [cube.new](cmd-table.md#cube-new), Wave cube commands
+- [cube.open](cmd-table.md#cube-open), Wave cube commands
+- [cube.path](cmd-table.md#cube-path), Wave cube commands
+- [cube.place](cmd-table.md#cube-place), Wave cube commands
+- [cube.playFrom](cmd-table.md#cube-playfrom), Wave cube commands
+- [cube.put](cmd-table.md#cube-put), Wave cube commands
+- [cube.rec](cmd-table.md#cube-rec), Wave cube commands
+- [cube.rename](cmd-table.md#cube-rename), Wave cube commands
+- [cube.reshape](cmd-table.md#cube-reshape), Wave cube commands
+- [cube.set](cmd-table.md#cube-set), Wave cube commands
+- [cube.shape](cmd-table.md#cube-shape), Wave cube commands
+- [cube.try](cmd-table.md#cube-try), Wave cube commands
+- [cube.use](cmd-table.md#cube-use), Wave cube commands
+- [cube.wander](cmd-table.md#cube-wander), Wave cube commands
 - [cubed](lib-euro-cube.md#cubed), The euro-cube library
 - [cubemix](lib-euro-cube.md#cubemix), The euro-cube library
 - [cubeshow](lib-room.md#cubeshow), The room library
@@ -1138,17 +1189,6 @@ This index lists every function, library function, command and block word of SPL
 - [functions248](lib-west200-generators.md#functions248), The west200-generators library
 - [functions281](lib-west200-control.md#functions281), The west200-control library
 - [fx](lib-presets.md#fx), The presets library
-- [fx.add](cmd-mix.md#fx-add), Mixer commands
-- [fx.boost](cmd-mix.md#fx-boost), Mixer commands
-- [fx.div](cmd-mix.md#fx-div), Mixer commands
-- [fx.feed](cmd-mix.md#fx-feed), Mixer commands
-- [fx.init](cmd-mix.md#fx-init), Mixer commands
-- [fx.order](cmd-mix.md#fx-order), Mixer commands
-- [fx.param](cmd-mix.md#fx-param), Mixer commands
-- [fx.ret](cmd-mix.md#fx-ret), Mixer commands
-- [fx.reverbLast](cmd-mix.md#fx-reverblast), Mixer commands
-- [fx.sync](cmd-mix.md#fx-sync), Mixer commands
-- [fx.type](cmd-mix.md#fx-type), Mixer commands
 
 ## G
 
@@ -1216,23 +1256,6 @@ This index lists every function, library function, command and block word of SPL
 - [groove](lib-presets.md#groove), The presets library
 - [groove](lib-writing.md#groove), The writing library
 - [groove.save](cmd-transport.md#groove-save), Transport and performance commands
-- [group.add](cmd-track.md#group-add), Track, group and zone commands
-- [group.drums](cmd-track.md#group-drums), Track, group and zone commands
-- [group.eq](cmd-track.md#group-eq), Track, group and zone commands
-- [group.eqOn](cmd-track.md#group-eqon), Track, group and zone commands
-- [group.fbLoop](cmd-track.md#group-fbloop), Track, group and zone commands
-- [group.level](cmd-track.md#group-level), Track, group and zone commands
-- [group.mute](cmd-track.md#group-mute), Track, group and zone commands
-- [group.out](cmd-track.md#group-out), Track, group and zone commands
-- [group.pan](cmd-track.md#group-pan), Track, group and zone commands
-- [group.remove](cmd-track.md#group-remove), Track, group and zone commands
-- [group.rename](cmd-track.md#group-rename), Track, group and zone commands
-- [group.select](cmd-track.md#group-select), Track, group and zone commands
-- [group.send](cmd-track.md#group-send), Track, group and zone commands
-- [group.sendPre](cmd-track.md#group-sendpre), Track, group and zone commands
-- [group.solo](cmd-track.md#group-solo), Track, group and zone commands
-- [group.studio](cmd-track.md#group-studio), Track, group and zone commands
-- [group.vca](cmd-track.md#group-vca), Track, group and zone commands
 - [growing](lib-changes.md#growing), The changes library
 - [guide](lib-course.md#guide), The course library
 - [guide_steps](lib-step-compose.md#guide-steps), The step-compose library
@@ -1313,6 +1336,7 @@ This index lists every function, library function, command and block word of SPL
 - [insert.add](cmd-insert.md#insert-add), Insert commands
 - [insert.bypass](cmd-insert.md#insert-bypass), Insert commands
 - [insert.copy](cmd-insert.md#insert-copy), Insert commands
+- [insert.div](cmd-insert.md#insert-div), Insert commands
 - [insert.duration](cmd-insert.md#insert-duration), Insert commands
 - [insert.fir](cmd-insert.md#insert-fir), Insert commands
 - [insert.gate](cmd-insert.md#insert-gate), Insert commands
@@ -1328,6 +1352,7 @@ This index lists every function, library function, command and block word of SPL
 - [insert.prog](cmd-insert.md#insert-prog), Insert commands
 - [insert.program](cmd-insert.md#insert-program), Insert commands
 - [insert.remove](cmd-insert.md#insert-remove), Insert commands
+- [insert.sync](cmd-insert.md#insert-sync), Insert commands
 - [insert.type](cmd-insert.md#insert-type), Insert commands
 - [insert.wander](cmd-insert.md#insert-wander), Insert commands
 - [Inside the library](lib-gm-bank.md#inside-the-library), The gm-bank library
@@ -1519,6 +1544,7 @@ This index lists every function, library function, command and block word of SPL
 - [library.hear](cmd-view.md#library-hear), View and page commands
 - [library.hush](cmd-view.md#library-hush), View and page commands
 - [library.keep](cmd-view.md#library-keep), View and page commands
+- [library.point](cmd-view.md#library-point), View and page commands
 - [library.use](cmd-view.md#library-use), View and page commands
 - [life.cell](cmd-labs.md#life-cell), Lab commands
 - [life.cells](cmd-labs.md#life-cells), Lab commands
@@ -1664,16 +1690,16 @@ This index lists every function, library function, command and block word of SPL
 - [membrane](lib-parts.md#membrane), The parts library
 - [meter](lib-genres.md#meter), The genres library
 - [meter_words](lib-genre-room.md#meter-words), The genre-room library
-- [midi.clock](cmd-track.md#midi-clock), Track, group and zone commands
-- [midi.clockIn](cmd-track.md#midi-clockin), Track, group and zone commands
-- [midi.learn](cmd-track.md#midi-learn), Track, group and zone commands
-- [midi.move](cmd-track.md#midi-move), Track, group and zone commands
-- [midi.mpe](cmd-track.md#midi-mpe), Track, group and zone commands
-- [midi.mpeBend](cmd-track.md#midi-mpebend), Track, group and zone commands
-- [midi.offset](cmd-track.md#midi-offset), Track, group and zone commands
-- [midi.port](cmd-track.md#midi-port), Track, group and zone commands
-- [midi.source](cmd-track.md#midi-source), Track, group and zone commands
-- [midi.web](cmd-track.md#midi-web), Track, group and zone commands
+- [midi.clock](cmd-track.md#midi-clock), Track, bus and zone commands
+- [midi.clockIn](cmd-track.md#midi-clockin), Track, bus and zone commands
+- [midi.learn](cmd-track.md#midi-learn), Track, bus and zone commands
+- [midi.move](cmd-track.md#midi-move), Track, bus and zone commands
+- [midi.mpe](cmd-track.md#midi-mpe), Track, bus and zone commands
+- [midi.mpeBend](cmd-track.md#midi-mpebend), Track, bus and zone commands
+- [midi.offset](cmd-track.md#midi-offset), Track, bus and zone commands
+- [midi.port](cmd-track.md#midi-port), Track, bus and zone commands
+- [midi.source](cmd-track.md#midi-source), Track, bus and zone commands
+- [midi.web](cmd-track.md#midi-web), Track, bus and zone commands
 - [min](functions.md#min), Built-in functions
 - [MIN](words-dsp.md#min), Sound program nodes
 - [MIN](words-note.md#min), Note program nodes
@@ -1928,6 +1954,7 @@ This index lists every function, library function, command and block word of SPL
 
 ## O
 
+- [OCTAVE](words-note.md#octave), Note program nodes
 - [octaves](lib-matrix.md#octaves), The matrix library
 - [octin](lib-euro.md#octin), The euro library
 - [of_these](lib-changes.md#of-these), The changes library
@@ -2317,12 +2344,12 @@ This index lists every function, library function, command and block word of SPL
 - [players_of](lib-parts.md#players-of), The parts library
 - [playing](lib-changes.md#playing), The changes library
 - [pluck](lib-parts.md#pluck), The parts library
-- [plugin.bypass](cmd-track.md#plugin-bypass), Track, group and zone commands
-- [plugin.freeze](cmd-track.md#plugin-freeze), Track, group and zone commands
-- [plugin.load](cmd-track.md#plugin-load), Track, group and zone commands
-- [plugin.macro](cmd-track.md#plugin-macro), Track, group and zone commands
-- [plugin.remove](cmd-track.md#plugin-remove), Track, group and zone commands
-- [plugin.state](cmd-track.md#plugin-state), Track, group and zone commands
+- [plugin.bypass](cmd-track.md#plugin-bypass), Track, bus and zone commands
+- [plugin.freeze](cmd-track.md#plugin-freeze), Track, bus and zone commands
+- [plugin.load](cmd-track.md#plugin-load), Track, bus and zone commands
+- [plugin.macro](cmd-track.md#plugin-macro), Track, bus and zone commands
+- [plugin.remove](cmd-track.md#plugin-remove), Track, bus and zone commands
+- [plugin.state](cmd-track.md#plugin-state), Track, bus and zone commands
 - [plusbeats](lib-music.md#plusbeats), The music library
 - [pocket_play](lib-sdk.md#pocket-play), The sdk library
 - [point](lib-cube.md#point), The cube library
@@ -2360,6 +2387,7 @@ This index lists every function, library function, command and block word of SPL
 - [prog.chords](cmd-chord.md#prog-chords), Chord and progression commands
 - [prog.dup](cmd-chord.md#prog-dup), Chord and progression commands
 - [prog.fifth](cmd-chord.md#prog-fifth), Chord and progression commands
+- [prog.find](cmd-chord.md#prog-find), Chord and progression commands
 - [prog.keep](cmd-chord.md#prog-keep), Chord and progression commands
 - [prog.lay](cmd-chord.md#prog-lay), Chord and progression commands
 - [prog.library](cmd-chord.md#prog-library), Chord and progression commands
@@ -2546,6 +2574,7 @@ This index lists every function, library function, command and block word of SPL
 - [room.play](cmd-room.md#room-play), Room and studio commands
 - [room.roll](cmd-room.md#room-roll), Room and studio commands
 - [room.show](cmd-room.md#room-show), Room and studio commands
+- [room.stay](cmd-room.md#room-stay), Room and studio commands
 - [room.step](cmd-room.md#room-step), Room and studio commands
 - [room.try](cmd-room.md#room-try), Room and studio commands
 - [ROOT](words-note.md#root), Note program nodes
@@ -2686,6 +2715,7 @@ This index lists every function, library function, command and block word of SPL
 - [sel.time](cmd-select.md#sel-time), Selection commands
 - [sel.toggle](cmd-select.md#sel-toggle), Selection commands
 - [sel.velocity](cmd-select.md#sel-velocity), Selection commands
+- [SEMITONES](words-note.md#semitones), Note program nodes
 - [SEND](words-dsp.md#send), Sound program nodes
 - [sendbar](lib-studio.md#sendbar), The studio library
 - [seq208](lib-west200-control.md#seq208), The west200-control library
@@ -3009,31 +3039,6 @@ This index lists every function, library function, command and block word of SPL
 - [tabla](lib-world.md#tabla), The world library
 - [tabla_strokes](lib-world.md#tabla-strokes), The world library
 - [TABLE](words-dsp.md#table), Sound program nodes
-- [table.addFrame](cmd-table.md#table-addframe), Wavetable commands
-- [table.aim](cmd-table.md#table-aim), Wavetable commands
-- [table.aimAt](cmd-table.md#table-aimat), Wavetable commands
-- [table.copy](cmd-table.md#table-copy), Wavetable commands
-- [table.cube](cmd-table.md#table-cube), Wavetable commands
-- [table.delete](cmd-table.md#table-delete), Wavetable commands
-- [table.delFrame](cmd-table.md#table-delframe), Wavetable commands
-- [table.draw](cmd-table.md#table-draw), Wavetable commands
-- [table.drawFrame](cmd-table.md#table-drawframe), Wavetable commands
-- [table.dupFrame](cmd-table.md#table-dupframe), Wavetable commands
-- [table.frame](cmd-table.md#table-frame), Wavetable commands
-- [table.frameOp](cmd-table.md#table-frameop), Wavetable commands
-- [table.harmonics](cmd-table.md#table-harmonics), Wavetable commands
-- [table.morphTo](cmd-table.md#table-morphto), Wavetable commands
-- [table.moveFrame](cmd-table.md#table-moveframe), Wavetable commands
-- [table.new](cmd-table.md#table-new), Wavetable commands
-- [table.newCube](cmd-table.md#table-newcube), Wavetable commands
-- [table.open](cmd-table.md#table-open), Wavetable commands
-- [table.place](cmd-table.md#table-place), Wavetable commands
-- [table.playFrom](cmd-table.md#table-playfrom), Wavetable commands
-- [table.put](cmd-table.md#table-put), Wavetable commands
-- [table.rename](cmd-table.md#table-rename), Wavetable commands
-- [table.set](cmd-table.md#table-set), Wavetable commands
-- [table.shape](cmd-table.md#table-shape), Wavetable commands
-- [table.use](cmd-table.md#table-use), Wavetable commands
 - [tabletop.add](cmd-tabletop.md#tabletop-add), Table commands
 - [tabletop.bars](cmd-tabletop.md#tabletop-bars), Table commands
 - [tabletop.bring](cmd-tabletop.md#tabletop-bring), Table commands
@@ -3044,6 +3049,7 @@ This index lists every function, library function, command and block word of SPL
 - [tabletop.forget](cmd-tabletop.md#tabletop-forget), Table commands
 - [tabletop.from](cmd-tabletop.md#tabletop-from), Table commands
 - [tabletop.gesture](cmd-tabletop.md#tabletop-gesture), Table commands
+- [tabletop.inTime](cmd-tabletop.md#tabletop-intime), Table commands
 - [tabletop.lay](cmd-tabletop.md#tabletop-lay), Table commands
 - [tabletop.learn](cmd-tabletop.md#tabletop-learn), Table commands
 - [tabletop.level](cmd-tabletop.md#tabletop-level), Table commands
@@ -3062,6 +3068,7 @@ This index lists every function, library function, command and block word of SPL
 - [tabletop.preset](cmd-tabletop.md#tabletop-preset), Table commands
 - [tabletop.print](cmd-tabletop.md#tabletop-print), Table commands
 - [tabletop.printAll](cmd-tabletop.md#tabletop-printall), Table commands
+- [tabletop.read](cmd-tabletop.md#tabletop-read), Table commands
 - [tabletop.set](cmd-tabletop.md#tabletop-set), Table commands
 - [tabletop.shift](cmd-tabletop.md#tabletop-shift), Table commands
 - [tabletop.slide](cmd-tabletop.md#tabletop-slide), Table commands
@@ -3215,64 +3222,64 @@ This index lists every function, library function, command and block word of SPL
 - [touch](lib-parts.md#touch), The parts library
 - [touch112](lib-hundred.md#touch112), The hundred library
 - [track_knob](lib-sdk.md#track-knob), The sdk library
-- [track.add](cmd-track.md#track-add), Track, group and zone commands
-- [track.addFree](cmd-track.md#track-addfree), Track, group and zone commands
-- [track.addPreset](cmd-track.md#track-addpreset), Track, group and zone commands
-- [track.autoMode](cmd-track.md#track-automode), Track, group and zone commands
-- [track.auxOut](cmd-track.md#track-auxout), Track, group and zone commands
-- [track.bounceInPlace](cmd-track.md#track-bounceinplace), Track, group and zone commands
-- [track.capture](cmd-track.md#track-capture), Track, group and zone commands
-- [track.clock](cmd-track.md#track-clock), Track, group and zone commands
-- [track.dac](cmd-track.md#track-dac), Track, group and zone commands
-- [track.div](cmd-track.md#track-div), Track, group and zone commands
-- [track.drums](cmd-track.md#track-drums), Track, group and zone commands
-- [track.dup](cmd-track.md#track-dup), Track, group and zone commands
-- [track.dynamics](cmd-track.md#track-dynamics), Track, group and zone commands
-- [track.eq](cmd-track.md#track-eq), Track, group and zone commands
-- [track.eqCut](cmd-track.md#track-eqcut), Track, group and zone commands
-- [track.eqOn](cmd-track.md#track-eqon), Track, group and zone commands
-- [track.follow](cmd-track.md#track-follow), Track, group and zone commands
-- [track.freeze](cmd-track.md#track-freeze), Track, group and zone commands
-- [track.groove](cmd-track.md#track-groove), Track, group and zone commands
-- [track.hand](cmd-track.md#track-hand), Track, group and zone commands
-- [track.human](cmd-track.md#track-human), Track, group and zone commands
-- [track.knob](cmd-track.md#track-knob), Track, group and zone commands
-- [track.knobs](cmd-track.md#track-knobs), Track, group and zone commands
-- [track.lang](cmd-track.md#track-lang), Track, group and zone commands
-- [track.level](cmd-track.md#track-level), Track, group and zone commands
-- [track.lock](cmd-track.md#track-lock), Track, group and zone commands
-- [track.lyric](cmd-track.md#track-lyric), Track, group and zone commands
-- [track.mic](cmd-track.md#track-mic), Track, group and zone commands
-- [track.midiCh](cmd-track.md#track-midich), Track, group and zone commands
-- [track.midiLocal](cmd-track.md#track-midilocal), Track, group and zone commands
-- [track.midiOutCh](cmd-track.md#track-midioutch), Track, group and zone commands
-- [track.midiPort](cmd-track.md#track-midiport), Track, group and zone commands
-- [track.mode](cmd-track.md#track-mode), Track, group and zone commands
-- [track.move](cmd-track.md#track-move), Track, group and zone commands
-- [track.mute](cmd-track.md#track-mute), Track, group and zone commands
-- [track.out](cmd-track.md#track-out), Track, group and zone commands
-- [track.pan](cmd-track.md#track-pan), Track, group and zone commands
-- [track.para](cmd-track.md#track-para), Track, group and zone commands
-- [track.paraTrig](cmd-track.md#track-paratrig), Track, group and zone commands
-- [track.phase](cmd-track.md#track-phase), Track, group and zone commands
-- [track.playsInto](cmd-track.md#track-playsinto), Track, group and zone commands
-- [track.remove](cmd-track.md#track-remove), Track, group and zone commands
-- [track.rename](cmd-track.md#track-rename), Track, group and zone commands
-- [track.role](cmd-track.md#track-role), Track, group and zone commands
-- [track.select](cmd-track.md#track-select), Track, group and zone commands
-- [track.send](cmd-track.md#track-send), Track, group and zone commands
-- [track.sendPre](cmd-track.md#track-sendpre), Track, group and zone commands
-- [track.setTimeBase](cmd-track.md#track-settimebase), Track, group and zone commands
-- [track.shuffle](cmd-track.md#track-shuffle), Track, group and zone commands
-- [track.snap](cmd-track.md#track-snap), Track, group and zone commands
-- [track.solo](cmd-track.md#track-solo), Track, group and zone commands
-- [track.studio](cmd-track.md#track-studio), Track, group and zone commands
-- [track.tuning](cmd-track.md#track-tuning), Track, group and zone commands
-- [track.unfreeze](cmd-track.md#track-unfreeze), Track, group and zone commands
-- [track.vca](cmd-track.md#track-vca), Track, group and zone commands
-- [track.width](cmd-track.md#track-width), Track, group and zone commands
-- [track.word](cmd-track.md#track-word), Track, group and zone commands
-- [track.wordsFrom](cmd-track.md#track-wordsfrom), Track, group and zone commands
+- [track.add](cmd-track.md#track-add), Track, bus and zone commands
+- [track.addFree](cmd-track.md#track-addfree), Track, bus and zone commands
+- [track.addPreset](cmd-track.md#track-addpreset), Track, bus and zone commands
+- [track.autoMode](cmd-track.md#track-automode), Track, bus and zone commands
+- [track.auxOut](cmd-track.md#track-auxout), Track, bus and zone commands
+- [track.bounceInPlace](cmd-track.md#track-bounceinplace), Track, bus and zone commands
+- [track.capture](cmd-track.md#track-capture), Track, bus and zone commands
+- [track.clock](cmd-track.md#track-clock), Track, bus and zone commands
+- [track.dac](cmd-track.md#track-dac), Track, bus and zone commands
+- [track.div](cmd-track.md#track-div), Track, bus and zone commands
+- [track.drums](cmd-track.md#track-drums), Track, bus and zone commands
+- [track.dup](cmd-track.md#track-dup), Track, bus and zone commands
+- [track.dynamics](cmd-track.md#track-dynamics), Track, bus and zone commands
+- [track.eq](cmd-track.md#track-eq), Track, bus and zone commands
+- [track.eqCut](cmd-track.md#track-eqcut), Track, bus and zone commands
+- [track.eqOn](cmd-track.md#track-eqon), Track, bus and zone commands
+- [track.follow](cmd-track.md#track-follow), Track, bus and zone commands
+- [track.freeze](cmd-track.md#track-freeze), Track, bus and zone commands
+- [track.groove](cmd-track.md#track-groove), Track, bus and zone commands
+- [track.hand](cmd-track.md#track-hand), Track, bus and zone commands
+- [track.human](cmd-track.md#track-human), Track, bus and zone commands
+- [track.knob](cmd-track.md#track-knob), Track, bus and zone commands
+- [track.knobs](cmd-track.md#track-knobs), Track, bus and zone commands
+- [track.lang](cmd-track.md#track-lang), Track, bus and zone commands
+- [track.level](cmd-track.md#track-level), Track, bus and zone commands
+- [track.lock](cmd-track.md#track-lock), Track, bus and zone commands
+- [track.lyric](cmd-track.md#track-lyric), Track, bus and zone commands
+- [track.mic](cmd-track.md#track-mic), Track, bus and zone commands
+- [track.midiCh](cmd-track.md#track-midich), Track, bus and zone commands
+- [track.midiLocal](cmd-track.md#track-midilocal), Track, bus and zone commands
+- [track.midiOutCh](cmd-track.md#track-midioutch), Track, bus and zone commands
+- [track.midiPort](cmd-track.md#track-midiport), Track, bus and zone commands
+- [track.mode](cmd-track.md#track-mode), Track, bus and zone commands
+- [track.move](cmd-track.md#track-move), Track, bus and zone commands
+- [track.mute](cmd-track.md#track-mute), Track, bus and zone commands
+- [track.out](cmd-track.md#track-out), Track, bus and zone commands
+- [track.pan](cmd-track.md#track-pan), Track, bus and zone commands
+- [track.para](cmd-track.md#track-para), Track, bus and zone commands
+- [track.paraTrig](cmd-track.md#track-paratrig), Track, bus and zone commands
+- [track.phase](cmd-track.md#track-phase), Track, bus and zone commands
+- [track.playsInto](cmd-track.md#track-playsinto), Track, bus and zone commands
+- [track.remove](cmd-track.md#track-remove), Track, bus and zone commands
+- [track.rename](cmd-track.md#track-rename), Track, bus and zone commands
+- [track.role](cmd-track.md#track-role), Track, bus and zone commands
+- [track.select](cmd-track.md#track-select), Track, bus and zone commands
+- [track.send](cmd-track.md#track-send), Track, bus and zone commands
+- [track.sendPre](cmd-track.md#track-sendpre), Track, bus and zone commands
+- [track.setTimeBase](cmd-track.md#track-settimebase), Track, bus and zone commands
+- [track.shuffle](cmd-track.md#track-shuffle), Track, bus and zone commands
+- [track.snap](cmd-track.md#track-snap), Track, bus and zone commands
+- [track.solo](cmd-track.md#track-solo), Track, bus and zone commands
+- [track.studio](cmd-track.md#track-studio), Track, bus and zone commands
+- [track.tuning](cmd-track.md#track-tuning), Track, bus and zone commands
+- [track.unfreeze](cmd-track.md#track-unfreeze), Track, bus and zone commands
+- [track.vca](cmd-track.md#track-vca), Track, bus and zone commands
+- [track.width](cmd-track.md#track-width), Track, bus and zone commands
+- [track.word](cmd-track.md#track-word), Track, bus and zone commands
+- [track.wordsFrom](cmd-track.md#track-wordsfrom), Track, bus and zone commands
 - [trackin](lib-euro-cube.md#trackin), The euro-cube library
 - [tracks](lib-songs.md#tracks), The songs library
 - [tradition](lib-genres.md#tradition), The genres library
@@ -3333,12 +3340,12 @@ This index lists every function, library function, command and block word of SPL
 - [tunestep](lib-room.md#tunestep), The room library
 - [tuning_apart](lib-scoring.md#tuning-apart), The scoring library
 - [tuning_to](lib-voicing.md#tuning-to), The voicing library
-- [tuning.carry](cmd-track.md#tuning-carry), Track, group and zone commands
-- [tuning.export](cmd-track.md#tuning-export), Track, group and zone commands
-- [tuning.import](cmd-track.md#tuning-import), Track, group and zone commands
-- [tuning.kbm](cmd-track.md#tuning-kbm), Track, group and zone commands
-- [tuning.set](cmd-track.md#tuning-set), Track, group and zone commands
-- [tuning.write](cmd-track.md#tuning-write), Track, group and zone commands
+- [tuning.carry](cmd-track.md#tuning-carry), Track, bus and zone commands
+- [tuning.export](cmd-track.md#tuning-export), Track, bus and zone commands
+- [tuning.import](cmd-track.md#tuning-import), Track, bus and zone commands
+- [tuning.kbm](cmd-track.md#tuning-kbm), Track, bus and zone commands
+- [tuning.set](cmd-track.md#tuning-set), Track, bus and zone commands
+- [tuning.write](cmd-track.md#tuning-write), Track, bus and zone commands
 - [turn](lib-effects.md#turn), The effects library
 - [turn](lib-euro.md#turn), The euro library
 - [turn](lib-matrix-systems.md#turn), The matrix-systems library
@@ -3379,6 +3386,7 @@ This index lists every function, library function, command and block word of SPL
 - [unpatched](lib-room.md#unpatched), The room library
 - [UP](words-dsp.md#up), Sound program nodes
 - [upper](functions.md#upper), Built-in functions
+- [usual](lib-songs.md#usual), The songs library
 
 ## V
 
@@ -3710,7 +3718,9 @@ This index lists every function, library function, command and block word of SPL
 - [words.pron](cmd-words.md#words-pron), Lyric commands
 - [words.section](cmd-words.md#words-section), Lyric commands
 - [words.set](cmd-words.md#words-set), Lyric commands
+- [words.shift](cmd-words.md#words-shift), Lyric commands
 - [words.track](cmd-words.md#words-track), Lyric commands
+- [words.tune](cmd-words.md#words-tune), Lyric commands
 - [words.unpron](cmd-words.md#words-unpron), Lyric commands
 - [words.voices](cmd-words.md#words-voices), Lyric commands
 - [worn](lib-room.md#worn), The room library
@@ -3733,16 +3743,16 @@ This index lists every function, library function, command and block word of SPL
 
 - [Z1](words-dsp.md#z1), Sound program nodes
 - [zone](lib-instrument.md#zone), The instrument library
-- [zone.add](cmd-track.md#zone-add), Track, group and zone commands
-- [zone.ch](cmd-track.md#zone-ch), Track, group and zone commands
-- [zone.clear](cmd-track.md#zone-clear), Track, group and zone commands
-- [zone.hi](cmd-track.md#zone-hi), Track, group and zone commands
-- [zone.learn](cmd-track.md#zone-learn), Track, group and zone commands
-- [zone.lo](cmd-track.md#zone-lo), Track, group and zone commands
-- [zone.pedal](cmd-track.md#zone-pedal), Track, group and zone commands
-- [zone.remove](cmd-track.md#zone-remove), Track, group and zone commands
-- [zone.thru](cmd-track.md#zone-thru), Track, group and zone commands
-- [zone.tr](cmd-track.md#zone-tr), Track, group and zone commands
-- [zone.track](cmd-track.md#zone-track), Track, group and zone commands
-- [zone.vhi](cmd-track.md#zone-vhi), Track, group and zone commands
-- [zone.vlo](cmd-track.md#zone-vlo), Track, group and zone commands
+- [zone.add](cmd-track.md#zone-add), Track, bus and zone commands
+- [zone.ch](cmd-track.md#zone-ch), Track, bus and zone commands
+- [zone.clear](cmd-track.md#zone-clear), Track, bus and zone commands
+- [zone.hi](cmd-track.md#zone-hi), Track, bus and zone commands
+- [zone.learn](cmd-track.md#zone-learn), Track, bus and zone commands
+- [zone.lo](cmd-track.md#zone-lo), Track, bus and zone commands
+- [zone.pedal](cmd-track.md#zone-pedal), Track, bus and zone commands
+- [zone.remove](cmd-track.md#zone-remove), Track, bus and zone commands
+- [zone.thru](cmd-track.md#zone-thru), Track, bus and zone commands
+- [zone.tr](cmd-track.md#zone-tr), Track, bus and zone commands
+- [zone.track](cmd-track.md#zone-track), Track, bus and zone commands
+- [zone.vhi](cmd-track.md#zone-vhi), Track, bus and zone commands
+- [zone.vlo](cmd-track.md#zone-vlo), Track, bus and zone commands

@@ -34,6 +34,7 @@ Table: Commands on this page
 | [`library.hear`](#library-hear) | Plays something from the library and leaves the song as it is. |
 | [`library.hush`](#library-hush) | Stops what `library.hear` plays. |
 | [`library.keep`](#library-keep) | Saves the pattern in your library, beside the drum patterns and themes that come with STELLATE. |
+| [`library.point`](#library-point) | Whether a thing of the library is heard as the pointer or the arrow keys come to its name, on or off. |
 | [`library.use`](#library-use) | Puts a sound, a kit or an effect from the library on a track. |
 | [`machine.archive`](#machine-archive) | Adds a set of old recorded voices and dance hits to the samples of the song, or takes it out. |
 | [`machine.dac`](#machine-dac) | Sets the converter of the song, the stage that gives a sound its last color. |
@@ -430,7 +431,7 @@ See also: [`sound.keep`](cmd-sound.md#sound-keep).
 ## library.hear
 
 ```text
-library.hear id=TEXT
+library.hear id=TEXT [point=TRUE]
 ```
 
 Plays something from the library and leaves the song as it is. The same one again stops it.
@@ -440,6 +441,7 @@ Table: Arguments of library.hear
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | Its id or its name. |
+| `point` | true or false | No |  |  |  |
 
 Needs: the page, open.
 
@@ -487,10 +489,26 @@ The song does not change.
 
 See also: [`groove.save`](cmd-transport.md#groove-save).
 
+## library.point
+
+```text
+library.point [on=TRUE]
+```
+
+Whether a thing of the library is heard as the pointer or the arrow keys come to its name, on or off.
+
+Table: Arguments of library.point
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `on` | true or false | No |  |  |  |
+
+See also: [`library.hush`](cmd-view.md#library-hush), [`library.keep`](cmd-view.md#library-keep), [`library.use`](cmd-view.md#library-use).
+
 ## library.use
 
 ```text
-library.use id=TEXT [t=WHOLE] [pad=WHOLE] [clip=WHOLE]
+library.use id=TEXT [t=WHOLE] [pad=WHOLE] [clip=WHOLE] [add=TRUE]
 ```
 
 Puts a sound, a kit or an effect from the library on a track. A song becomes the song, and a genre writes a new one.
@@ -503,8 +521,9 @@ Table: Arguments of library.use
 | `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 | `pad` | whole number | No |  |  | Put the sound on this pad of a drum track, counted from 0. |
 | `clip` | whole number | No |  |  | Put a recording in the place of this clip of an audio track, counted from 0. |
+| `add` | true or false | No |  |  |  |
 
-> **Note:** Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, shared effects, mangles and grooves. The rest are made by the page.
+> **Note:** Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, effects for buses, mangles and grooves. The rest are made by the page.
 
 ```spl alone
 library.use id="patches:poly-synth" t=1

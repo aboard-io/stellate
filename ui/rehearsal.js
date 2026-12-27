@@ -26,7 +26,7 @@ const fxOf = (/** @type {any[]} */ l) => (l || []).filter(f => !asleep(f)).map(f
 /** what each track's sounds are made of, and the song's effects @param {any} s @returns {{tracks: string[][], fx: string[]}} */
 X.soundsOf = s => ({
   tracks: s.tracks.map((/** @type {any} */ t) => [...new Set([t.patch, ...(t.kit || []), ...(t.sounds || []).map((/** @type {any} */ x) => x.patch)].flatMap(soundOf).concat(fxOf(t.inserts)))]),
-  fx: fxOf(s.fx) });
+  fx: (s.buses || []).flatMap((/** @type {any} */ b) => fxOf(b.inserts)) });
 /** the notes that strike each track's sounds: its first (or a middle C, for a hand), and one for each pad of
  * a kit @param {any} s @returns {[number, number][]} */
 X.strikes = s => s.tracks.flatMap((/** @type {any} */ t, /** @type {number} */ k) => {

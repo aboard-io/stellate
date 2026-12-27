@@ -2,8 +2,12 @@
 .mxwrap { height: 100%; box-sizing: border-box; display: flex; gap: 6px; padding: 6px 6px 6px; background: #e4e7e6 }
 .mxwrap.small { display: block; overflow: hidden auto }
 .mxwrap > .body { flex: 1; min-width: 0; height: auto }
-.mxall { flex: 8 1 0; min-width: 0; display: flex; gap: 3px; overflow: auto hidden; overscroll-behavior: contain }
-.mxlast { flex: none; display: flex; gap: 3px; padding-inline-start: 6px; border-inline-start: 1px solid #aeb6b7; max-width: 60%; overflow: auto hidden }
+.mxall, .mxbuses { display: flex; gap: 3px; overflow: auto hidden; overscroll-behavior: contain }
+.mxall { flex: 0 1000 auto; min-width: 45% } /* (the tracks give way first: they scroll) */
+/* (the tracks, the buses and the master stand apart. The buses give way first, down to one of them and a half) */
+.mxbuses { flex: 0 1 auto; min-width: min(40%, 126px) } .mxbuses, .mxlast { padding-inline-start: 6px; border-inline-start: 1px solid #aeb6b7 }
+.mxlast { flex: none; display: flex } .mxbuses:not(:has(.mxst)) { min-width: 0; flex: none }
+.pl .mxbus { flex: none; width: 48px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0 !important; border-radius: 6px; font-weight: 600; background: #eef0ef }
 
 .mxst { flex: 1 0 108px; max-width: 126px; width: 108px; min-width: 0; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #f8f9f8; border-radius: 6px; overflow: hidden; cursor: default }
 .mxlast .mxst { flex: none }
@@ -22,6 +26,7 @@
 .mxi .rg > b { padding-inline-start: 6px } .mxi .rg > output { display: none } .mxi .rg::after { content: attr(data-short); position: relative; margin-inline-start: 3px; font-weight: 700; font-variant-numeric: tabular-nums }
 .pl .mxi.off .rg { color: var(--pl-soft) }
 .pl .mxadd { width: 100%; height: 24px; display: grid; place-items: center; border-radius: 3px; color: var(--pl-soft) }
+.pl .mxadd:has(span) { display: flex; align-items: center; justify-content: center; gap: 3px; font-weight: 600 }
 .pl .mxadd:hover { background: #e4e9e9; color: var(--pl-ink) }
 .mxr.snd { padding: 1px 0; border-bottom: 1px solid #d5dada }
 .mxs { display: grid; align-items: center; height: 30px }
@@ -33,7 +38,8 @@
 .mxst .keys small { font-size: 12px; font-weight: 600; color: var(--pl-soft) }
 .pl .mxst .keys .hb { width: 24px; height: 24px }
 .mxst > .mxf { flex: 1 1 90px; min-height: 0; display: flex; justify-content: center; gap: 6px; padding: 3px 6px }
-.mxf .marks { position: relative; width: 18px }
+.mxf .marks { position: relative; width: 18px; container-type: size }
+@container (max-height: 92px) { .mxf .marks i:nth-child(even) { display: none } }
 .mxf .marks i { position: absolute; right: 0; bottom: calc(10px + (100% - 20px) * var(--n)); transform: translateY(50%); font: 500 12px/1 "Avenir Next", Avenir, system-ui, sans-serif; color: #5f676b; white-space: nowrap }
 .pl .mxf .rg.up { height: 100%; min-height: 0 }
 .mxf .lvl { width: 6px; margin: 12px 0 }
@@ -53,6 +59,7 @@
 .pl .mxgo button[aria-pressed=true] { background: var(--c); color: #fff }
 .mxwrap .lines { display: block; overflow: visible; margin: -6px -6px }
 .lines hr { height: 6px; margin: 0; border: 0; background: #d3d9d9 }
+.pl .lines .mxbus { height: auto; flex-direction: row; background: none }
 .pl .lines > .pl-b { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; padding: 0 12px !important; border-radius: 0; border-bottom: 1px solid #d3d9d9; font-weight: 600 }
 .mxln { position: relative; box-sizing: border-box; height: 60px; display: grid; grid-template: var(--tap) 3px / 48px minmax(0, 1fr) var(--tap) var(--tap); gap: 3px 6px; align-content: center; align-items: center; padding-inline: 12px 6px; background: var(--pl-face); border-bottom: 1px solid #d3d9d9 }
 .mxln::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6px; background: var(--c) }
@@ -129,3 +136,14 @@
 /* a track of notes only among the devices: where they go, and the way there */
 .dvmidi { display: grid; gap: 12px; align-content: start; padding: 6px 0 } .pl .dvmidi .midito { height: 36px; font-size: 14px } .pl .dvmidi > .pl-b { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px }
 @media (pointer: coarse) { .pl .dvmidi :is(.midito, .pl-b) { height: var(--tap); min-height: var(--tap) } }
+/* a rack, a drawn synth or a drum machine: its presets over it, and its panel whole (ui/daw-racks.js) */
+.rp-head { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 } .rp-head h3 { flex: 0 1 auto; min-width: 0 }
+.rp-bar { display: inline-flex; align-items: center; gap: 3px; min-width: 0 }
+.pl .rp-bar .rp-name { min-width: 0; max-width: 210px; gap: 6px; background: #fff; box-shadow: inset 0 0 0 1px #d8dddd } .rp-name span:not([aria-hidden]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rp-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c) }
+.pl .rp-panel.fc-panel { position: relative; flex: 1 1 0; width: 100%; height: 100%; min-height: 0; border-radius: 6px; overflow: hidden; background: none; box-shadow: none }
+.rp-panel > .rp-face { position: absolute; inset: 0 } .rp-face .rk-view { overflow: hidden !important; display: grid; place-content: center }
+.pl .rp-panel.small.fc-panel { flex: none } .phone .rp-card .g-in.down > .g-body { flex: none !important } .pl .rp-near { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: end; padding: 6px; background: none; box-shadow: none; border: 0 }
+.rp-near > b { min-height: 36px; display: flex; align-items: center; gap: 6px; padding-inline: 9px 12px; border-radius: 6px; font-size: .875rem; font-weight: 600; background: rgba(255, 255, 255, .94); color: var(--pl-ink); box-shadow: 0 1px 3px rgba(24, 30, 34, .4) }
+.phone .rp-card .g-sec > header { height: auto; flex-wrap: wrap } .phone .rp-head { display: contents } .phone .rp-head h3 { flex: 1 1 0 } .phone .rp-card .g-acts { order: 1 }
+.pl .phone .rp-bar { flex: 1 1 100%; order: 2 } .pl .phone .rp-bar .pl-b { min-width: var(--tap); min-height: var(--tap) } .pl .phone .rp-bar .rp-name { flex: 1; max-width: none }

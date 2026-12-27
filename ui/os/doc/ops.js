@@ -14,6 +14,24 @@ const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 /** @type {S88OpsApi['clone']} */
 const clone = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
 O.clone = clone;
+// What a room's page made (ui/room.html) holds that whole page for as long as anything here keeps it: a log of commands, a step to undo.
+// So plain lists and objects from another page, or with any of it in them, are made again as this page's own. What is ours is left as it is
+const plain = (/** @type {any} */ x) => { if (Array.isArray(x)) return true; const p = x && typeof x === 'object' ? Object.getPrototypeOf(x) : null; return !!p && Object.getPrototypeOf(p) === null && Object.prototype.hasOwnProperty.call(p, 'isPrototypeOf'); };
+/** @type {(x: any, deep: number) => any} */
+const again = (x, deep) => {
+  if (!plain(x) || deep > 40) return x;
+  if (Array.isArray(x)) return Array.from(x, v => again(v, deep + 1));
+  /** @type {Record<string, any>} */ const out = {}; for (const k of Object.keys(x)) out[k] = again(x[k], deep + 1); return out;
+};
+/** is there anything of another page in it, however deep? @type {(x: any, seen: Set<any>) => boolean} */
+const lent = (x, seen) => {
+  if (!x || typeof x !== 'object' || seen.has(x) || !plain(x)) return false;
+  if (!(x instanceof Object)) return true;
+  seen.add(x);
+  if (Array.isArray(x)) { for (const v of x) if (v && typeof v === 'object' && lent(v, seen)) return true; } else for (const k in x) { const v = x[k]; if (v && typeof v === 'object' && lent(v, seen)) return true; }
+  return false;
+};
+O.ours = x => (x && typeof x === 'object' && lent(x, new Set()) ? again(x, 0) : x);
 O.get = (doc, path) => { let o = doc; for (const k of path) { if (o == null) return undefined; o = o[k]; } return o; };
 /** @param {any} op @param {string} why @returns {never} */
 const fail = (op, why) => { throw new Error('op ' + op.op + ' ' + JSON.stringify(op.path) + ': ' + why); };
@@ -39,7 +57,7 @@ const setIn = (doc, path, value) => {
   if (!path.length) return value;
   const parent = path.slice(0, -1), k = path[path.length - 1];
   return update(doc, parent, 0, c => {
-    if (Array.isArray(c)) { const grows = typeof k === 'number' && typeof value === 'number' && k > c.length && k < 64 && c.length && c.every(x => typeof x === 'number'); // (a list of numbers, the sends: the ones between are 0)
+    if (Array.isArray(c)) { const grows = typeof k === 'number' && typeof value === 'number' && k > c.length && k < 64 && (c.length || /^send/.test(String(parent[parent.length - 1]))) && c.every(x => typeof x === 'number'); // (a list of numbers, the sends: the ones between are 0)
       if (typeof k !== 'number' || k < 0 || (k > c.length && !grows)) throw new Error('no index ' + k); if (value === undefined) throw new Error('cannot remove an array index with set'); const out = c.slice(); while (grows && out.length < k) out.push(0); out[k] = value; return out; }
     if (!isObj(c)) throw new Error('not an object at ' + JSON.stringify(parent));
     const out = Object.assign({}, c); if (value === undefined) delete out[k]; else out[k] = value; return out;

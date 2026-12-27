@@ -37,5 +37,7 @@ op.value k=0 key="dens" value=60
 op.value k=0 key="detune" value=60
 op.value k=0 key="pw" value=90
 score("DUST", 64, [[8, 72, 20, 90], [40, 79, 20, 84]])
-track.send t=2 k=2 value=40
+bus.add type="HALL"
+bus.level g=0 value=70
+track.send t=2 k=0 value=40
 say "GRAIN KEYS: " + len(song.tracks) + " TRACKS, THE CHOIR AND THE BELL FROM THE KEYS"

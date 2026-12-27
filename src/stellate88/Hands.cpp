@@ -93,8 +93,8 @@ void Engine::noteOffLayer(int t, int j, int note, int rvel, uint32_t own) {
 bool Engine::handMuted(int t) const {
     const Song& S = cur->song;
     const Track& tr = S.tracks[size_t(t)];
-    const int hold = trk[size_t(t)].muteHold, og = S.outOf(S.tracks[size_t(playsOn[t])]);
-    return (hold >= 0 ? hold != 0 : tr.mute != 0) || (anySolo && !tr.solo && !(og > 0 && S.groups[size_t(og - 1)].solo));
+    const int hold = trk[size_t(t)].muteHold;
+    return (hold >= 0 ? hold != 0 : tr.mute != 0) || (anySolo && !tr.solo && !trackLeads[playsOn[t]]);
 }
 
 // one string a key: a MONO instrument, or one blown, has its own stack of the keys held (press and lift)

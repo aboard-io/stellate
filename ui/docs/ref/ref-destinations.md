@@ -435,13 +435,23 @@ Table: Controls of TRACK/MIX
 | **EQ MID** | 0 to 127 | Moves **EQ MID**. |
 | **EQ MID FREQ** | 0 to 127 | Moves **EQ MID FREQ**. |
 | **EQ HIGH** | 0 to 127 | Moves **EQ HIGH**. |
-| **FEED A** | 0 to 100 | Moves **FEED A**. |
-| **FEED B** | 0 to 100 | Moves **FEED B**. |
-| **FEED C** | 0 to 100 | Moves **FEED C**. |
 | **TRACK WIDTH** | 0 to 200 | Moves **TRACK WIDTH**. |
 | **TRACK AZIMUTH** | -180 to 180 | Moves **TRACK AZIMUTH**. |
 | **TRACK ELEVATION** | -90 to 90 | Moves **TRACK ELEVATION**. |
 | **TRACK DISTANCE** | 0.5 to 50 | Moves **TRACK DISTANCE**. |
+| **SEND D** | 0 to 100 | Moves **SEND D**. |
+| **SEND E** | 0 to 100 | Moves **SEND E**. |
+| **SEND F** | 0 to 100 | Moves **SEND F**. |
+| **SEND G** | 0 to 100 | Moves **SEND G**. |
+| **SEND H** | 0 to 100 | Moves **SEND H**. |
+| **SEND I** | 0 to 100 | Moves **SEND I**. |
+| **SEND J** | 0 to 100 | Moves **SEND J**. |
+| **SEND K** | 0 to 100 | Moves **SEND K**. |
+| **SEND L** | 0 to 100 | Moves **SEND L**. |
+| **SEND M** | 0 to 100 | Moves **SEND M**. |
+| **SEND N** | 0 to 100 | Moves **SEND N**. |
+| **SEND O** | 0 to 100 | Moves **SEND O**. |
+| **SEND P** | 0 to 100 | Moves **SEND P**. |
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`lane.add`](cmd-automation.md#lane-add), [Mixing](../mixing.md).
 
@@ -951,7 +961,7 @@ See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Chip sounds and the music d
 
 ## EFFECTS
 
-Moves the controls of the three effect slots that all tracks share. P1 to P4 are the controls in the order the effect shows them.
+Moves the first effect of a bus: FX A is on the first bus, FX B on the second, and so on. P1 to P4 are its controls, in the order the effect shows them.
 
 Table: Controls of EFFECTS
 
@@ -969,8 +979,60 @@ Table: Controls of EFFECTS
 | **FX C P2** | 0 to 100 | Moves **FX C P2**. |
 | **FX C P3** | 0 to 100 | Moves **FX C P3**. |
 | **FX C P4** | 0 to 100 | Moves **FX C P4**. |
+| **FX D P1** | 0 to 100 | Moves **FX D P1**. |
+| **FX D P2** | 0 to 100 | Moves **FX D P2**. |
+| **FX D P3** | 0 to 100 | Moves **FX D P3**. |
+| **FX D P4** | 0 to 100 | Moves **FX D P4**. |
+| **FX E P1** | 0 to 100 | Moves **FX E P1**. |
+| **FX E P2** | 0 to 100 | Moves **FX E P2**. |
+| **FX E P3** | 0 to 100 | Moves **FX E P3**. |
+| **FX E P4** | 0 to 100 | Moves **FX E P4**. |
+| **FX F P1** | 0 to 100 | Moves **FX F P1**. |
+| **FX F P2** | 0 to 100 | Moves **FX F P2**. |
+| **FX F P3** | 0 to 100 | Moves **FX F P3**. |
+| **FX F P4** | 0 to 100 | Moves **FX F P4**. |
+| **FX G P1** | 0 to 100 | Moves **FX G P1**. |
+| **FX G P2** | 0 to 100 | Moves **FX G P2**. |
+| **FX G P3** | 0 to 100 | Moves **FX G P3**. |
+| **FX G P4** | 0 to 100 | Moves **FX G P4**. |
+| **FX H P1** | 0 to 100 | Moves **FX H P1**. |
+| **FX H P2** | 0 to 100 | Moves **FX H P2**. |
+| **FX H P3** | 0 to 100 | Moves **FX H P3**. |
+| **FX H P4** | 0 to 100 | Moves **FX H P4**. |
+| **FX I P1** | 0 to 100 | Moves **FX I P1**. |
+| **FX I P2** | 0 to 100 | Moves **FX I P2**. |
+| **FX I P3** | 0 to 100 | Moves **FX I P3**. |
+| **FX I P4** | 0 to 100 | Moves **FX I P4**. |
+| **FX J P1** | 0 to 100 | Moves **FX J P1**. |
+| **FX J P2** | 0 to 100 | Moves **FX J P2**. |
+| **FX J P3** | 0 to 100 | Moves **FX J P3**. |
+| **FX J P4** | 0 to 100 | Moves **FX J P4**. |
+| **FX K P1** | 0 to 100 | Moves **FX K P1**. |
+| **FX K P2** | 0 to 100 | Moves **FX K P2**. |
+| **FX K P3** | 0 to 100 | Moves **FX K P3**. |
+| **FX K P4** | 0 to 100 | Moves **FX K P4**. |
+| **FX L P1** | 0 to 100 | Moves **FX L P1**. |
+| **FX L P2** | 0 to 100 | Moves **FX L P2**. |
+| **FX L P3** | 0 to 100 | Moves **FX L P3**. |
+| **FX L P4** | 0 to 100 | Moves **FX L P4**. |
+| **FX M P1** | 0 to 100 | Moves **FX M P1**. |
+| **FX M P2** | 0 to 100 | Moves **FX M P2**. |
+| **FX M P3** | 0 to 100 | Moves **FX M P3**. |
+| **FX M P4** | 0 to 100 | Moves **FX M P4**. |
+| **FX N P1** | 0 to 100 | Moves **FX N P1**. |
+| **FX N P2** | 0 to 100 | Moves **FX N P2**. |
+| **FX N P3** | 0 to 100 | Moves **FX N P3**. |
+| **FX N P4** | 0 to 100 | Moves **FX N P4**. |
+| **FX O P1** | 0 to 100 | Moves **FX O P1**. |
+| **FX O P2** | 0 to 100 | Moves **FX O P2**. |
+| **FX O P3** | 0 to 100 | Moves **FX O P3**. |
+| **FX O P4** | 0 to 100 | Moves **FX O P4**. |
+| **FX P P1** | 0 to 100 | Moves **FX P P1**. |
+| **FX P P2** | 0 to 100 | Moves **FX P P2**. |
+| **FX P P3** | 0 to 100 | Moves **FX P P3**. |
+| **FX P P4** | 0 to 100 | Moves **FX P P4**. |
 
-See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Send effects](ref-effects.md), [Mixing](../mixing.md).
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [Mixing](../mixing.md).
 
 ## VIDEO
 

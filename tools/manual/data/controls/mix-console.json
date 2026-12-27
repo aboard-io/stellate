@@ -1,6 +1,6 @@
 {
  "title": "Console",
- "about": "**Console**, in the menu of the mixer, opens the desk, the last stage of the song, and the ways between the tracks, the groups and the shared effects.",
+ "about": "**Console**, in the menu of the mixer, opens the desk, the last stage of the song, and the ways from the tracks through the buses to the master.",
  "address": "#mix",
  "do": [
   "click:More for the mixer",
@@ -29,36 +29,22 @@
    "part": "Where it goes",
    "name": "Goes to",
    "range": "Menu",
-   "about": "Sends the track to the master or to a group. You can drag it there too.",
+   "about": "Sends the track to the master or to a bus. You can drag it there too.",
    "on": "/ goes to /"
   },
   {
    "part": "Where it goes",
-   "name": "A group",
+   "name": "A bus",
    "range": "Menu",
-   "about": "Renames the group, or takes it away.",
-   "on": "/^Group \\d+$/",
+   "about": "Opens the menu of the bus, with its name, its colour and its place.",
+   "on": "/^(Bus \\d+|Ping-pong|Ensemble|Hall)$/",
    "sometimes": true
   },
   {
    "part": "Where it goes",
-   "name": "New group",
+   "name": "New bus",
    "range": "Button",
-   "about": "Makes a group. Drag tracks to it to turn them up and down together."
-  },
-  {
-   "part": "Shared effects",
-   "name": "Order",
-   "range": "Drag",
-   "about": "Changes the order of the shared effects.",
-   "on": "/, \\d of \\d/"
-  },
-  {
-   "part": "Shared effects",
-   "name": "Into the next",
-   "range": "0 to 100",
-   "about": "Sets how much of one shared effect goes on into the next.",
-   "on": "/ into /"
+   "about": "Makes a bus. Drag tracks to it to turn them up and down together."
   },
   {
    "part": "Master",
@@ -203,36 +189,6 @@
    "about": "Hides the steps under a very soft noise."
   },
   {
-   "part": "Groups and buses",
-   "name": "The group that this track’s level follows",
-   "range": "None, or a group",
-   "about": "Puts the chosen track in a group whose one level moves all of them.",
-   "sometimes": true
-  },
-  {
-   "part": "Groups and buses",
-   "name": "Add send bus",
-   "range": "Button",
-   "about": "Adds a shared effect that tracks can send to.",
-   "sometimes": true
-  },
-  {
-   "part": "Groups and buses",
-   "name": "Before the level",
-   "range": "ON, OFF",
-   "about": "Sends the track to this bus before its level, so the send stays when the level goes down.",
-   "on": "/^Bus [A-Z] before the level$/",
-   "sometimes": true
-  },
-  {
-   "part": "Groups and buses",
-   "name": "The level of a group",
-   "range": "0 to 200 percent",
-   "about": "Turns every track of the group up or down together.",
-   "on": "/, all levels$/",
-   "sometimes": true
-  },
-  {
    "part": "Master, More",
    "name": "Curve",
    "range": "Points",
@@ -261,6 +217,22 @@
    "name": "Width",
    "range": "0 to 200 percent",
    "about": "Makes the song narrower or wider. At 0 all of it is in the middle."
+  },
+  {
+   "part": "VCA",
+   "name": "A bus",
+   "range": "0 to 200 percent",
+   "about": "Turns the tracks that follow this bus up or down, wherever they play.",
+   "on": "/^(Bus \\d+|Ping-pong|Ensemble|Hall)$/",
+   "sometimes": true
+  },
+  {
+   "part": "VCA",
+   "name": "Level follows",
+   "range": "None, or a bus",
+   "about": "Lets one fader turn the chosen track with others.",
+   "on": "/^The bus whose VCA/",
+   "sometimes": true
   }
  ]
 }

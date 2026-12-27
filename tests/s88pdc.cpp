@@ -1,6 +1,6 @@
 // PDC, the delay compensation (docs/STELLATE88.md section 69), and ramped knobs (1r):
 //   - two tracks playing the same note, one through a pure delay (INS_TEST_DELAY, a known latency) and its polarity
-//     turned: they cancel at the master, at a GROUP, and at a send's return (a GROUP's latency, its tracks' sends);
+//     turned: they cancel at the master, at a bus, and at a send's return (a bus's latency, its tracks' sends);
 //     with PDC off they do not;
 //   - a KEY: a NOISE GATE after the delay, keyed by another track, opens as that track is heard;
 //   - the host is told the delay (latencySamples: the PDC's and the limiter's lookahead);
@@ -48,12 +48,12 @@ std::string song(const std::vector<std::string>& tracks, const std::string& extr
     return "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + t + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats +
            "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":" + fx + ",\"machine\":{\"dac\":\"CLEAN\"}" + extra + "}";
 }
-// a group with no insert, or one (its first slot made the test delay by `late`)
-const char* GROUPS = ",\"groups\":[{\"name\":\"G1\",\"level\":100,\"pan\":0,\"inserts\":[{\"type\":\"FILTER\",\"on\":0}]}]";
+// a bus with no insert, or one (its first slot made the test delay by `late`)
+const char* BUS = ",\"buses\":[{\"name\":\"G1\",\"level\":100,\"pan\":0,\"inserts\":[{\"type\":\"FILTER\",\"on\":0}]}]";
 
 struct Out { std::vector<float> L, R; std::vector<std::vector<float>> t; int latency = 0, total = 0; Status st; };
 
-// renders `secs` of the song with the slots named (track t's insert k, or GROUP g's: t = -1 - g) made the test delay
+// renders `secs` of the song with the slots named (track t's insert k, or bus g's: t = -1 - g) made the test delay
 struct Late { int t, k, n; };
 Out render(const std::string& js, double secs, const std::vector<Late>& late, bool pdc = true, int changeAt = -1, int changeTo = 0) {
     Studio studio;
@@ -162,19 +162,19 @@ int main() {
         size_t o0 = onset(on.t[0], 0), o1 = onset(on.t[1], 0);
         check(o0 == o1 && o0 > size_t(N), "each track's own output in time with the other (onsets " + std::to_string(o0) + ", " + std::to_string(o1) + ")");
     }
-    // ---------------------------------------------------------------- a GROUP: the tracks into it
+    // ---------------------------------------------------------------- a bus: the tracks into it
     {
-        const Out on = render(song({ sineTrack("A", 45, ",\"phase\":1,\"out\":1"), sineTrack("B", 45, ",\"out\":1") }, GROUPS), 1.5, { { 0, 0, N } });
+        const Out on = render(song({ sineTrack("A", 45, ",\"phase\":1,\"out\":1"), sineTrack("B", 45, ",\"out\":1") }, BUS), 1.5, { { 0, 0, N } });
         const double c = cancelDb(on, 1);
-        check(c < -100, "both into a GROUP, A late: they meet at the GROUP and cancel (" + std::to_string(c) + " dB)");
+        check(c < -100, "both into a bus, A late: they meet at the bus and cancel (" + std::to_string(c) + " dB)");
     }
-    // ---------------------------------------------------------------- a GROUP late, a track beside it
+    // ---------------------------------------------------------------- a bus late, a track beside it
     {
-        const Out on = render(song({ sineTrack("A", 45, ",\"phase\":1,\"out\":1"), B }, GROUPS), 1.5, { { -1, 0, N } });
+        const Out on = render(song({ sineTrack("A", 45, ",\"phase\":1,\"out\":1"), B }, BUS), 1.5, { { -1, 0, N } });
         const double c = cancelDb(on, 1);
-        check(c < -100 && on.st.pdcGroup[0] == N, "a GROUP " + std::to_string(N) + " samples late, a track straight to the master: they cancel there (" + std::to_string(c) + " dB)");
+        check(c < -100 && on.st.pdcBus[0] == N, "a bus " + std::to_string(N) + " samples late, a track straight to the master: they cancel there (" + std::to_string(c) + " dB)");
     }
-    // ---------------------------------------------------------------- the sends: a late track's, a late GROUP's tracks'
+    // ---------------------------------------------------------------- the sends: a late track's, a late bus's tracks'
     {
         const char* ECHO = "[{\"type\":\"ECHO\",\"ret\":100,\"p\":[40,30,50,100]},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]";
         // (the strips at 0: what is heard is the sends alone, taken before the faders)
@@ -185,9 +185,9 @@ int main() {
         const double c = db(rms(on.L, size_t(0.5 * SR))), d = db(rms(off.L, size_t(0.5 * SR)));
         check(c < -100 && d > -40, "two sends into an ECHO, one late: they cancel at its return (" + std::to_string(c) + " dB; off: " + std::to_string(d) + " dB)");
         const std::string ga = fix(sineTrack("A", 45, ",\"phase\":1,\"out\":1,\"level\":0,\"sends\":[80,0,0],\"sendPre\":[1,0,0]"));
-        const Out g = render(song({ ga, fix(b) }, GROUPS, ECHO), 2, { { -1, 0, N } });
+        const Out g = render(song({ ga, fix(b) }, BUS, ECHO), 2, { { -1, 0, N } });
         const double e = db(rms(g.L, size_t(0.5 * SR)));
-        check(e < -100, "a GROUP late, its track's send held to meet the other track's at the return (" + std::to_string(e) + " dB)");
+        check(e < -100, "a bus late, its track's send held to meet the other track's at the return (" + std::to_string(e) + " dB)");
     }
     // ---------------------------------------------------------------- a KEY: the gate opens as the key is heard
     {
@@ -390,8 +390,8 @@ int main() {
         const long a = where(true), b = where(false);
         check(b == SPIKE && b - a == N, "an AUDIO take's frames the PDC's delay earlier on the song (spike at " + std::to_string(a) + "; off: " + std::to_string(b) + ")");
     }
-    {   // the meters: a track into a GROUP (early of the output by the late track straight to the master) moves when heard
-        const std::string js = song({ sineTrack("A", 45), sineTrack("B", 57, ",\"out\":1") }, GROUPS);
+    {   // the meters: a track into a bus (early of the output by the late track straight to the master) moves when heard
+        const std::string js = song({ sineTrack("A", 45), sineTrack("B", 57, ",\"out\":1") }, BUS);
         auto rise = [&](bool pdc) {
             long meter = -1;
             play(js, 60, { { 0, 0, N } }, pdc, [](Engine& e) { e.command({ Command::Play }); }, [&](Engine& e, int b) {

@@ -2315,6 +2315,7 @@
         "arp",
         "bassline",
         "beat",
+        "buses",
         "changes",
         "changes_named",
         "comp",
@@ -2340,7 +2341,8 @@
         "singer",
         "slide",
         "sub",
-        "tracks"
+        "tracks",
+        "usual"
       ]
     },
     "step-compose": {
@@ -2750,6 +2752,7 @@
     ],
     "auto.add": [
       "track",
+      "g",
       "pad",
       "param",
       "module",
@@ -2940,6 +2943,87 @@
     ],
     "beat.use": [
       "id",
+      "value"
+    ],
+    "bus.add": [
+      "type",
+      "name",
+      "preset",
+      "value"
+    ],
+    "bus.color": [
+      "g",
+      "value"
+    ],
+    "bus.drums": [
+      "t",
+      "value"
+    ],
+    "bus.eq": [
+      "band",
+      "g",
+      "value"
+    ],
+    "bus.eqOn": [
+      "g",
+      "value"
+    ],
+    "bus.fbLoop": [
+      "g",
+      "value"
+    ],
+    "bus.level": [
+      "g",
+      "value"
+    ],
+    "bus.move": [
+      "from",
+      "to",
+      "value"
+    ],
+    "bus.mute": [
+      "g",
+      "value"
+    ],
+    "bus.out": [
+      "g",
+      "value"
+    ],
+    "bus.pan": [
+      "g",
+      "value"
+    ],
+    "bus.remove": [
+      "g",
+      "value"
+    ],
+    "bus.rename": [
+      "g",
+      "value"
+    ],
+    "bus.select": [
+      "g",
+      "value"
+    ],
+    "bus.send": [
+      "g",
+      "k",
+      "value"
+    ],
+    "bus.sendPre": [
+      "g",
+      "k",
+      "value"
+    ],
+    "bus.solo": [
+      "g",
+      "value"
+    ],
+    "bus.studio": [
+      "value"
+    ],
+    "bus.vca": [
+      "g",
       "value"
     ],
     "cell.clear": [
@@ -3276,6 +3360,12 @@
       "q",
       "value"
     ],
+    "chord.line": [
+      "at",
+      "i",
+      "p",
+      "value"
+    ],
     "chord.move": [
       "i",
       "p",
@@ -3295,6 +3385,7 @@
       "value"
     ],
     "chord.remove": [
+      "fill",
       "i",
       "p",
       "value"
@@ -3307,6 +3398,12 @@
     ],
     "chord.semitone": [
       "d",
+      "i",
+      "p",
+      "value"
+    ],
+    "chord.split": [
+      "at",
       "i",
       "p",
       "value"
@@ -3616,21 +3713,121 @@
       "cantus",
       "value"
     ],
+    "cube.addFrame": [
+      "value"
+    ],
+    "cube.addRow": [
+      "k",
+      "axis",
+      "row",
+      "value"
+    ],
+    "cube.aim": [
+      "off",
+      "value"
+    ],
+    "cube.aimAt": [
+      "f",
+      "value"
+    ],
+    "cube.capture": [
+      "value"
+    ],
+    "cube.copy": [
+      "value"
+    ],
+    "cube.delete": [
+      "value"
+    ],
+    "cube.delFrame": [
+      "value"
+    ],
+    "cube.draw": [
+      "data",
+      "f",
+      "value"
+    ],
+    "cube.drawFrame": [
+      "f",
+      "value"
+    ],
+    "cube.dupFrame": [
+      "value"
+    ],
+    "cube.frame": [
+      "f",
+      "value"
+    ],
+    "cube.frameOp": [
+      "kind",
+      "value"
+    ],
+    "cube.harmonics": [
+      "f",
+      "hs",
+      "value"
+    ],
     "cube.make": [
       "script",
+      "value"
+    ],
+    "cube.morphTo": [
+      "f",
+      "value"
+    ],
+    "cube.moveFrame": [
+      "value"
+    ],
+    "cube.new": [
+      "value"
+    ],
+    "cube.open": [
+      "t",
       "value"
     ],
     "cube.path": [
       "k",
       "value"
     ],
+    "cube.place": [
+      "x",
+      "y",
+      "value"
+    ],
+    "cube.playFrom": [
+      "f",
+      "value"
+    ],
+    "cube.put": [
+      "name",
+      "frames",
+      "dims",
+      "value"
+    ],
     "cube.rec": [
       "id",
+      "value"
+    ],
+    "cube.rename": [
+      "value"
+    ],
+    "cube.reshape": [
+      "size",
+      "value"
+    ],
+    "cube.set": [
+      "value"
+    ],
+    "cube.shape": [
+      "name",
       "value"
     ],
     "cube.try": [
       "name",
       "lfo",
+      "value"
+    ],
+    "cube.use": [
       "value"
     ],
     "cube.wander": [
@@ -5136,50 +5333,6 @@
       "i",
       "value"
     ],
-    "fx.add": [
-      "value"
-    ],
-    "fx.boost": [
-      "k",
-      "value"
-    ],
-    "fx.div": [
-      "k",
-      "value"
-    ],
-    "fx.feed": [
-      "k",
-      "value"
-    ],
-    "fx.init": [
-      "k",
-      "value"
-    ],
-    "fx.order": [
-      "from",
-      "to",
-      "value"
-    ],
-    "fx.param": [
-      "j",
-      "k",
-      "value"
-    ],
-    "fx.ret": [
-      "k",
-      "value"
-    ],
-    "fx.reverbLast": [
-      "value"
-    ],
-    "fx.sync": [
-      "k",
-      "value"
-    ],
-    "fx.type": [
-      "k",
-      "value"
-    ],
     "game.make": [
       "text",
       "value"
@@ -5216,75 +5369,6 @@
       "value"
     ],
     "groove.save": [
-      "value"
-    ],
-    "group.add": [
-      "value"
-    ],
-    "group.drums": [
-      "t",
-      "value"
-    ],
-    "group.eq": [
-      "band",
-      "g",
-      "value"
-    ],
-    "group.eqOn": [
-      "g",
-      "value"
-    ],
-    "group.fbLoop": [
-      "g",
-      "value"
-    ],
-    "group.level": [
-      "g",
-      "value"
-    ],
-    "group.mute": [
-      "g",
-      "value"
-    ],
-    "group.out": [
-      "g",
-      "value"
-    ],
-    "group.pan": [
-      "g",
-      "value"
-    ],
-    "group.remove": [
-      "g",
-      "value"
-    ],
-    "group.rename": [
-      "g",
-      "value"
-    ],
-    "group.select": [
-      "g",
-      "value"
-    ],
-    "group.send": [
-      "g",
-      "k",
-      "value"
-    ],
-    "group.sendPre": [
-      "g",
-      "k",
-      "value"
-    ],
-    "group.solo": [
-      "g",
-      "value"
-    ],
-    "group.studio": [
-      "value"
-    ],
-    "group.vca": [
-      "g",
       "value"
     ],
     "hand.lane": [
@@ -5377,6 +5461,14 @@
       "pad",
       "g",
       "value"
+    ],
+    "insert.div": [
+      "value",
+      "slot",
+      "t",
+      "pad",
+      "g",
+      "loss"
     ],
     "insert.duration": [
       "t",
@@ -5487,6 +5579,14 @@
       "loss",
       "value"
     ],
+    "insert.sync": [
+      "slot",
+      "t",
+      "pad",
+      "g",
+      "loss",
+      "value"
+    ],
     "insert.type": [
       "slot",
       "t",
@@ -5501,6 +5601,10 @@
       "seed",
       "value"
     ],
+    "instrument.add": [
+      "id",
+      "value"
+    ],
     "instrument.assign": [
       "t",
       "key",
@@ -5510,6 +5614,21 @@
       "t",
       "cc",
       "key",
+      "value"
+    ],
+    "instrument.export": [
+      "t",
+      "value"
+    ],
+    "instrument.import": [
+      "src",
+      "t",
+      "fresh",
+      "value"
+    ],
+    "instrument.load": [
+      "id",
+      "t",
       "value"
     ],
     "instrument.notes": [
@@ -5526,9 +5645,29 @@
       "key",
       "value"
     ],
+    "instrument.rename": [
+      "name",
+      "to",
+      "value"
+    ],
+    "instrument.save": [
+      "t",
+      "value"
+    ],
+    "instrument.saveAs": [
+      "name",
+      "t",
+      "replace",
+      "value"
+    ],
     "instrument.state": [
       "t",
       "state",
+      "value"
+    ],
+    "instrument.step": [
+      "by",
+      "t",
       "value"
     ],
     "io.bus.add": [
@@ -6384,6 +6523,7 @@
       "amt",
       "one",
       "lfo",
+      "key",
       "value"
     ],
     "model.begin": [
@@ -7705,6 +7845,9 @@
       "x",
       "value"
     ],
+    "rack.open": [
+      "value"
+    ],
     "rack.param": [
       "node",
       "name",
@@ -8992,99 +9135,6 @@
       "value"
     ],
     "synthbook.whole": [
-      "value"
-    ],
-    "table.addFrame": [
-      "value"
-    ],
-    "table.aim": [
-      "value"
-    ],
-    "table.aimAt": [
-      "f",
-      "value"
-    ],
-    "table.copy": [
-      "value"
-    ],
-    "table.cube": [
-      "value"
-    ],
-    "table.delete": [
-      "value"
-    ],
-    "table.delFrame": [
-      "value"
-    ],
-    "table.draw": [
-      "data",
-      "f",
-      "value"
-    ],
-    "table.drawFrame": [
-      "f",
-      "value"
-    ],
-    "table.dupFrame": [
-      "value"
-    ],
-    "table.frame": [
-      "f",
-      "value"
-    ],
-    "table.frameOp": [
-      "kind",
-      "value"
-    ],
-    "table.harmonics": [
-      "f",
-      "hs",
-      "value"
-    ],
-    "table.morphTo": [
-      "f",
-      "value"
-    ],
-    "table.moveFrame": [
-      "value"
-    ],
-    "table.new": [
-      "value"
-    ],
-    "table.newCube": [
-      "size",
-      "value"
-    ],
-    "table.open": [
-      "t",
-      "value"
-    ],
-    "table.place": [
-      "x",
-      "y",
-      "value"
-    ],
-    "table.playFrom": [
-      "f",
-      "value"
-    ],
-    "table.put": [
-      "name",
-      "frames",
-      "dims",
-      "value"
-    ],
-    "table.rename": [
-      "value"
-    ],
-    "table.set": [
-      "value"
-    ],
-    "table.shape": [
-      "name",
-      "value"
-    ],
-    "table.use": [
       "value"
     ],
     "tabletop.inTime": [

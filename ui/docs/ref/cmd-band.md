@@ -33,9 +33,11 @@ Table: Commands on this page
 | [`band.sliderCross`](#band-slidercross) | Moves the point where one layer is halfway to the target genre. |
 | [`band.sliderHold`](#band-sliderhold) | Holds a slider layer where it stands so the main slider does not move it, or releases it back to follow the main slider. |
 | [`band.sliderLayer`](#band-sliderlayer) | Sets one layer of the genre slider to its own position and holds it there independently of the main slider. |
+| [`band.sliderPick`](#band-sliderpick) | Every layer as in the original. Let go of the ones that may cross. |
 | [`band.sliderReset`](#band-sliderreset) | Returns the genre slider to 0, releases all held layers and restores the starting song unchanged to the bit. |
 | [`band.sliderSeed`](#band-sliderseed) | Sets the seed used by the genre slider so the same song, target and seed always give the same result. |
 | [`band.sliderTarget`](#band-slidertarget) | Sets the target genre for the genre slider, and an optional second genre mixed into it. |
+| [`band.sliderTune`](#band-slidertune) | The tune stays note for note while everything round it moves. |
 | [`band.undo`](#band-undo) | Takes back the last new song or mix that the band made. |
 
 ## band.another
@@ -554,6 +556,16 @@ and 13 more changes
 
 See also: [`band.slider`](cmd-band.md#band-slider), [`band.sliderHold`](cmd-band.md#band-sliderhold), [`band.sliderReset`](cmd-band.md#band-sliderreset).
 
+## band.sliderPick
+
+```text
+band.sliderPick
+```
+
+Every layer as in the original. Let go of the ones that may cross.
+
+See also: [`band.sliderHold`](cmd-band.md#band-sliderhold), [`band.sliderLayer`](cmd-band.md#band-sliderlayer), [`band.sliderReset`](cmd-band.md#band-sliderreset), [`band.sliderSeed`](cmd-band.md#band-sliderseed).
+
 ## band.sliderReset
 
 ```text
@@ -631,6 +643,22 @@ band.sliderTarget genre="JAZZ" blend="DASTGAH" mix=50
 The song does not change.
 
 See also: [`band.slider`](cmd-band.md#band-slider), [`band.sliderLayer`](cmd-band.md#band-sliderlayer), [`band.sliderReset`](cmd-band.md#band-sliderreset).
+
+## band.sliderTune
+
+```text
+band.sliderTune [on=TRUE]
+```
+
+The tune stays note for note while everything round it moves.
+
+Table: Arguments of band.sliderTune
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `on` | true or false | No |  |  |  |
+
+See also: [`band.sliderSeed`](cmd-band.md#band-sliderseed), [`band.sliderTarget`](cmd-band.md#band-slidertarget), [`band.undo`](cmd-band.md#band-undo).
 
 ## band.undo
 

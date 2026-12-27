@@ -145,10 +145,15 @@ function toXml(song, opts = {}) {
 </MetaData>
 `;
 
-  // Sends / returns
-  const sendFx = (song.fx || []).slice(0, 3);
-  const sendIds = sendFx.map(() => id('send_'));
+  const buses = song.buses || [], busIds = buses.map(() => id('ch_bus_'));
   const masterChId = id('ch_master_');
+  /** what a track or a bus sends, and where it goes */
+  const sendsOf = strip => {
+    const list = (strip.sends || []).slice(0, busIds.length).map((v, k) => v > 0 ?
+      `\n          <Send id="${id('s_')}" destination="${busIds[k]}" type="${strip.sendPre?.[k] ? 'pre' : 'post'}" volume="${r4(clamp(v / 100, 0, 1.5))}" />` : '').join('');
+    return list ? '\n        <Sends>' + list + '\n        </Sends>' : '';
+  };
+  const outOf = strip => busIds[(strip.out || 0) - 1] || masterChId;
 
   const structure = [];
   const lanesXml = [];
@@ -163,18 +168,16 @@ function toXml(song, opts = {}) {
       </Channel>
     </Track>`);
 
-  // Send return effect tracks
-  sendFx.forEach((fx, s) => {
-    const chId = id('ch_fx_');
-    const nm = fx && fx.type && fx.type !== 'OFF' ? fx.type : 'Send ' + 'ABC'[s];
-    structure.push(`    <Track id="${id('tr_fx_')}" name="${xmlEsc(nm)}" contentType="audio" role="effect">
-      <Channel id="${chId}" idref="${sendIds[s]}" role="effect" audioChannels="2" destination="${masterChId}">
-        <Volume value="${r4(clamp((fx && fx.ret != null ? fx.ret : 60) / 100, 0, 1.5))}" unit="linear" />
-        <Pan value="0.5" unit="normalized" />
-        <Mute value="false" />
+  // The buses
+  buses.forEach((bus, k) => {
+    const fed = tracks.some(t => (t.out || 0) === k + 1) || buses.some(b => (b.out || 0) === k + 1);
+    structure.push(`    <Track id="${id('tr_bus_')}" name="${xmlEsc(bus.name || 'Bus ' + (k + 1))}" contentType="audio" color="${HEX_COLOR[Math.max(0, COLORS.indexOf(bus.color))]}">
+      <Channel id="${busIds[k]}" role="${fed ? 'submix' : 'effect'}" audioChannels="2" destination="${outOf(bus)}" solo="${bus.solo ? 'true' : 'false'}">
+        <Volume value="${levelToLinear(bus.level ?? 100)}" unit="linear" />
+        <Pan value="${panToUnit(bus.pan)}" unit="normalized" />
+        <Mute value="${bus.mute ? 'true' : 'false'}" />${sendsOf(bus)}
       </Channel>
     </Track>`);
-    sendIds[s] = chId;
   });
 
   // Song tracks
@@ -185,17 +188,14 @@ function toXml(song, opts = {}) {
     const isAudio = tr.mode === 4;
     const colIdx = Math.max(0, COLORS.indexOf(tr.color || COLORS[t % 8]));
     const color = HEX_COLOR[colIdx >= 0 ? colIdx : (t % 8)];
-    const sends = (tr.sends || []).slice(0, sendIds.length).map((sv, s) =>
-      sv > 0 ? `\n          <Send id="${id('s_')}" destination="${sendIds[s]}" type="post" volume="${r4(clamp(sv / 100, 0, 1.5))}" />` : ''
-    ).join('');
     const contentType = isAudio ? 'audio' : 'notes';
     const role = isAudio ? 'regular' : isDrums ? 'regular' : 'instrument';
 
     structure.push(`    <Track id="${trId}" name="${xmlEsc(tr.name || ('Track ' + (t + 1)))}" contentType="${contentType}" color="${color}" loaded="true">
-      <Channel id="${chId}" role="${role}" audioChannels="2" destination="${masterChId}" solo="${tr.solo ? 'true' : 'false'}">
+      <Channel id="${chId}" role="${role}" audioChannels="2" destination="${outOf(tr)}" solo="${tr.solo ? 'true' : 'false'}">
         <Volume value="${levelToLinear(tr.level)}" unit="linear" />
         <Pan value="${panToUnit(tr.pan)}" unit="normalized" />
-        <Mute value="${tr.mute ? 'true' : 'false'}" />${sends ? '\n        <Sends>' + sends + '\n        </Sends>' : ''}
+        <Mute value="${tr.mute ? 'true' : 'false'}" />${sendsOf(tr)}
       </Channel>
     </Track>`);
 
@@ -412,7 +412,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
     const ch = child(t, 'Channel');
     const role = (ch && ch.attrs.role) || t.attrs.role || 'regular';
     if (role === 'master') continue;
-    if (role === 'effect') { sendChannels.push({ track: t, ch }); continue; }
+    if ((role === 'effect' || role === 'submix') && sendChannels.length < 16) { sendChannels.push({ track: t, ch }); continue; }
     regularTracks.push({ track: t, ch });
   }
   const sendIndexById = new Map();
@@ -435,6 +435,14 @@ function parseProjectXml(projectXml, metadataXml = '') {
   };
   walkLanes(rootLanes);
 
+  const sendsIn = el => {
+    const sends = sendChannels.map(() => 0), sendPre = sends.slice();
+    for (const s of kids(el, 'Send')) {
+      const k = sendIndexById.get(s.attrs.destination);
+      if (k != null) { sends[k] = clamp(Math.round(attrNum(s, 'volume', 0) * 100), 0, 100); sendPre[k] = s.attrs.type === 'pre' ? 1 : 0; }
+    }
+    return { sends, sendPre };
+  };
   // Collect all note & audio events, determine song length in bars
   let maxBeat = beatsPerBar * 4;
   const parsedTracks = regularTracks.slice(0, 16).map(({ track, ch }, i) => {
@@ -443,11 +451,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
     const panEl = ch ? child(ch, 'Pan') : null;
     const muteEl = ch ? child(ch, 'Mute') : null;
     const sendsEl = ch ? child(ch, 'Sends') : null;
-    const sends = [0, 0, 0];
-    for (const s of kids(sendsEl, 'Send')) {
-      const idx = sendIndexById.get(s.attrs.destination);
-      if (idx != null && idx < 3) sends[idx] = clamp(Math.round(attrNum(s, 'volume', 0) * 100), 0, 100);
-    }
+    const { sends, sendPre } = sendsIn(sendsEl), out = (sendIndexById.get(ch?.attrs.destination) ?? -1) + 1;
     const rawClips = clipsByTrackId.get(tid) || [];
     const notes = [];
     const audioRefs = [];
@@ -482,7 +486,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
       pan: unitToPan(attrNum(panEl, 'value', 0.5)),
       mute: muteEl ? (muteEl.attrs.value === 'true' ? 1 : 0) : 0,
       solo: ch ? (ch.attrs.solo === 'true' ? 1 : 0) : 0,
-      sends,
+      sends, sendPre, out,
       contentType: track.attrs.contentType || (audioRefs.length && !notes.length ? 'audio' : 'notes'),
       isDrums,
       notes,
@@ -541,6 +545,8 @@ function parseProjectXml(projectXml, metadataXml = '') {
       mute: pt.mute,
       solo: pt.solo,
       sends: pt.sends,
+      ...(pt.sendPre.some(Boolean) ? { sendPre: pt.sendPre } : {}),
+      ...(pt.out ? { out: pt.out } : {}),
       follow: 'OFF',
       div: 1,
       patterns: pats.length ? pats : [{ name: 'A', len: 16, notes: [] }],
@@ -560,13 +566,15 @@ function parseProjectXml(projectXml, metadataXml = '') {
   const audioRefs = tracksOut.flatMap((t, i) => t._audioRefs.map(a => ({ ...a, track: i })));
   const cleanTracks = tracksOut.map(({ _grid, _notesCount, _audioRefs, ...rest }) => rest);
 
-  const fxOut = sendChannels.slice(0, 3).map(sc => {
-    const type = String(sc.track.attrs.name || 'HALL').toUpperCase();
-    const vol = sc.ch ? child(sc.ch, 'Volume') : null;
-    const known = ['HALL', 'PLATE', 'ROOM', 'GATED', 'ECHO', 'PING-PONG', 'ENSEMBLE', 'FLANGER', 'PHASER', 'CRUSHER', 'DRIVE', 'TAPE ECHO'];
-    return { type: known.includes(type) ? type : 'HALL', p: [50, 50, 50, 50], ret: clamp(Math.round(attrNum(vol, 'value', 0.6) * 100), 0, 100), sync: 0 };
+  const KNOWN = ['HALL', 'PLATE', 'ROOM', 'GATED', 'ECHO', 'PING-PONG', 'ENSEMBLE', 'FLANGER', 'PHASER', 'CRUSHER', 'DRIVE', 'TAPE ECHO'];
+  const buses = sendChannels.map((sc, k) => {
+    const title = String(sc.track.attrs.name || 'Bus ' + (k + 1)), type = title.toUpperCase(), part = tag => sc.ch ? child(sc.ch, tag) : null;
+    return {
+      name: title.slice(0, 24), level: linearToLevel(attrNum(part('Volume'), 'value', 1)), pan: unitToPan(attrNum(part('Pan'), 'value', 0.5)),
+      mute: part('Mute')?.attrs.value === 'true' ? 1 : 0, solo: sc.ch?.attrs.solo === 'true' ? 1 : 0, out: (sendIndexById.get(sc.ch?.attrs.destination) ?? -1) + 1,
+      ...sendsIn(part('Sends')), inserts: KNOWN.includes(type) ? [{ type, on: 1, mix: 100 }] : [],
+    };
   });
-  while (fxOut.length < 3) fxOut.push({ type: 'OFF', p: [50, 50, 50, 50], ret: 50, sync: 0 });
 
   const song = {
     name: name.slice(0, 24),
@@ -575,8 +583,9 @@ function parseProjectXml(projectXml, metadataXml = '') {
     scale: 'MAJOR',
     meter: { num, den },
     ...(tempos.length > 1 ? { tempo: thinned(tempos, 256) } : {}),
-    fx: fxOut,
-    tracks: cleanTracks.length ? cleanTracks : [{ name: 'Track 1', color: 'ORANGE', mode: 0, level: 80, pan: 0, sends: [0, 0, 0], patterns: [{ name: 'A', len: 16, notes: [] }] }],
+    v: 5,
+    buses,
+    tracks: cleanTracks.length ? cleanTracks : [{ name: 'Track 1', color: 'ORANGE', mode: 0, level: 80, pan: 0, sends: [], patterns: [{ name: 'A', len: 16, notes: [] }] }],
     scenes: scenes.length ? scenes : [{ id: 's1', name: 'A', color: 'ORANGE', pats: [0] }],
     sections: sections.length ? sections : [{ scene: 's1', bars: 4, repeat: 1 }],
   };

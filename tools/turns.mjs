@@ -20,13 +20,13 @@ const env = { a: 5, d: 10, s: 100, r: 50 }, osc = o => ({ type: 'OSC', wave: 2, 
 /** two saws, a fifth apart and a little to each side; or two sines */
 export const held = (kind = 'chord', more = {}) => ({ name: 'HELD', algo: 11, filter: 0, cut: 90, res: 40, fshape: 64, keytrack: 0, fenv: 0, drive: 0, slop: 0, width: 0, level: 80, accent: 0,
   ops: [osc({ hz: 440, pan: -45, wave: kind === 'tone' ? 0 : 2 }), osc({ hz: 660, pan: 45, wave: kind === 'tone' ? 0 : 2 }), { type: 'OFF' }, { type: 'OFF' }], ...more });
-export const song = (track = {}, more = {}) => ({ v: 4, name: 'HELD', bpm: 120, seed: 7, key: 9, scale: 'MINOR', master: 70, mix: { limiter: 0, comp: 0, monoBass: 0, dither: 0, glue: 0, tape: 0, consoleOn: 0 },
-  tracks: [{ name: 'HELD', mode: 0, level: 80, pan: 0, sends: [0, 0, 0], inserts: [], patch: held(), patterns: [{ name: 'A', len: 128, notes: [{ s: 0, n: 57, l: 128, v: 100 }] }], ...track }],
+export const song = (track = {}, more = {}) => ({ v: 5, name: 'HELD', bpm: 120, seed: 7, key: 9, scale: 'MINOR', master: 70, mix: { limiter: 0, comp: 0, monoBass: 0, dither: 0, glue: 0, tape: 0, consoleOn: 0 },
+  tracks: [{ name: 'HELD', mode: 0, level: 80, pan: 0, sends: [], inserts: [], patch: held(), patterns: [{ name: 'A', len: 128, notes: [{ s: 0, n: 57, l: 128, v: 100 }] }], ...track }],
   scenes: [{ id: 's', name: 'S', pats: [0] }], sections: [{ scene: 's', bars: 8 }], ...more });
 
 /** every setting of a mix and a sound that goes from one end to the other without a step: { name, song, path, lo, hi } */
 export function settings(M) {
-  const out = [], add = (name, s, path, lo, hi, o = {}) => out.push({ name, song: s, path, lo, hi, ...o });
+  const bus = more => ({ ...M.newBus(0), ...more }), out = [], add = (name, s, path, lo, hi, o = {}) => out.push({ name, song: s, path, lo, hi, ...o });
   const smooth = q => !q.list;
   for (const T of M.INSERT_TYPES) {
     if (T.idle || ['OFF', 'USER', 'SURGICAL EQ', 'PITCH FIX'].includes(T.name)) continue;
@@ -51,22 +51,20 @@ export function settings(M) {
     if (!new RegExp(`^\\s*control ${k} "[^"]*" (linear|exp|powers)`, 'm').test(prog.spl)) return;
     add(`SPL ${name} ${k}`, song({ inserts: [{ type: 'USER', prog: 0, p: Array.from({ length: 16 }, (_, q) => prog.defaults[q] ?? 50), mix: 100, on: 1 }] }, { micro: [prog] }), ['tracks', 0, 'inserts', 0, 'p', i], 0, 100);
   });
-  for (const [type, names] of Object.entries(M.FX_PARAMS)) {
-    if (type === 'OFF' || !names) continue;
-    const S = () => song({ sends: [100, 0, 0], level: 40 }, { fx: [{ type, p: [50, 50, 50, 50], ret: 90, sync: 0 }, { type: 'OFF', p: [50, 50, 50, 50], ret: 0 }, { type: 'OFF', p: [50, 50, 50, 50], ret: 0 }] });
-    const listed = (M.PACK[type] || M.LIB_INSERTS?.[type])?.params || [];
-    names.forEach((n, i) => { if (n && !listed[i]?.list) add(`send ${type} ${n}`, S(), ['fx', 0, 'p', i], 0, 100); });
-    if (type === 'HALL') { add('send RETURN', S(), ['fx', 0, 'ret'], 0, 100); add('track SEND', S(), ['tracks', 0, 'sends', 0], 0, 100); }
+  { // a bus that the track is sent to, with an effect on it
+    const x = { type: 'PHASER', p: M.INSERT_TYPES.find(T => T.name === 'PHASER').params.map(q => q.def), mix: 100, on: 1 }, S = () => song({ sends: [100], level: 40 }, { buses: [bus({ inserts: [x] })] });
+    M.INSERT_TYPES.find(T => T.name === 'PHASER').params.forEach((q, i) => { if (smooth(q)) add('bus PHASER ' + q.label, S(), ['buses', 0, 'inserts', 0, 'p', i], q.min ?? 0, q.max ?? 100); });
+    add('track SEND', S(), ['tracks', 0, 'sends', 0], 0, 100);
   }
   const EQ = { low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0, mid2: 64, mid2F: 70, mid2Q: 51, top: 0 }, moved = { low: 100, mid: 105, high: 20, mid2: 25, cut: 40, top: 60, on: 1 };
   for (const k of Object.keys(EQ)) {
     const up = k.startsWith('mid2') ? 'mid2' : k.startsWith('low') ? 'low' : k.startsWith('high') ? 'high' : k.startsWith('mid') ? 'mid' : k, e = { ...EQ, on: 1, [up]: moved[up] };
     add('track EQ ' + k, song({ eq: { ...e } }), ['tracks', 0, 'eq', k], 0, 127); add('master EQ ' + k, song({}, { mix: { ...song().mix, eq: { ...e } } }), ['mix', 'eq', k], 0, 127);
   }
-  add('group EQ mid', song({ out: 1 }, { groups: [{ ...M.GROUP_DEFAULTS(0), eq: { ...EQ, on: 1, mid: 105 } }] }), ['groups', 0, 'eq', 'mid'], 0, 127);
+  add('bus EQ mid', song({ out: 1 }, { buses: [bus({ eq: { ...EQ, on: 1, mid: 105 } })] }), ['buses', 0, 'eq', 'mid'], 0, 127);
   for (const [k, lo, hi] of [['level', 0, 127], ['pan', -100, 100], ['width', 0, 200], ['vecX', 0, 100], ['vecY', 0, 100]]) add('track ' + k.toUpperCase(), song(k.startsWith('vec') ? { vecOn: 1, vecX: 50, vecY: 50 } : {}), ['tracks', 0, k], lo, hi);
-  for (const [k, lo, hi] of [['level', 0, 127], ['pan', -100, 100], ['vca', 0, 100]]) add('group ' + k.toUpperCase(), song({ out: 1, vca: k === 'vca' ? 1 : 0 }, { groups: [{ ...M.GROUP_DEFAULTS(0) }] }), ['groups', 0, k], lo, hi);
-  add('group WIDER WIDTH', song({ out: 1 }, { groups: [{ ...M.GROUP_DEFAULTS(0), inserts: [{ type: 'WIDER', p: [70, 40, 0, 30], mix: 100, on: 1 }] }] }), ['groups', 0, 'inserts', 0, 'p', 0], 0, 100);
+  for (const [k, lo, hi] of [['level', 0, 127], ['pan', -100, 100], ['vca', 0, 100]]) add('bus ' + k.toUpperCase(), song({ out: 1, vca: k === 'vca' ? 1 : 0 }, { buses: [bus()] }), ['buses', 0, k], lo, hi);
+  add('bus WIDER WIDTH', song({ out: 1 }, { buses: [bus({ inserts: [{ type: 'WIDER', p: [70, 40, 0, 30], mix: 100, on: 1 }] })] }), ['buses', 0, 'inserts', 0, 'p', 0], 0, 100);
   add('master WIDER WIDTH', song({}, { mix: { ...song().mix, inserts: [{ type: 'WIDER', p: [70, 40, 0, 30], mix: 100, on: 1 }] } }), ['mix', 'inserts', 0, 'p', 0], 0, 100);
   for (const [k, lo, hi, o] of [['gain', -24, 12], ['width', 0, 200], ['monoHz', 40, 300, { monoBass: 1 }], ['glue', 0, 100], ['tape', 0, 100], ['ceiling', -12, 0, { limiter: 1 }], ['consoleDrive', 0, 100, { consoleOn: 1 }],
     ['busThr', -40, 0, { bus: 1 }], ['busRatio', 1.5, 10, { bus: 1, busThr: -30 }], ['busMake', 0, 12, { bus: 1 }], ['busMix', 0, 100, { bus: 1, busThr: -30 }], ['busHp', 20, 300, { bus: 1, busThr: -30 }]])

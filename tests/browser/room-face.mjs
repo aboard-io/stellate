@@ -15,7 +15,7 @@ try {
   await p.locator('[data-k="instrument.menu"]').click(); await p.getByRole('menuitem', { name: /^Open / }).first().click(); await room.waitFor(); await p.waitForFunction(() => document.querySelectorAll('.r-face svg.mp .mp-grab').length > 0);
 
   // a modelled instrument: the pair of microphones
-  await p.waitForTimeout(700); await room.getByRole('button', { name: 'Put up two microphones' }).click(); assert.equal(await ev(() => window.S88.song.tracks[2].patch.micPair), 1); await undo(); assert.ok(await song() === was, 'undone');
+  await p.waitForTimeout(700); await room.getByRole('button', { name: 'Use two microphones' }).click(); assert.equal(await ev(() => window.S88.song.tracks[2].patch.micPair), 1); await undo(); assert.ok(await song() === was, 'undone');
 
   // a rack: its real panel, and a knob by its module
   await use('rack:cabinet-15'); await p.waitForFunction(() => document.querySelectorAll('.r-face .rk-mod').length > 5, null, { timeout: 30000 }); was = await song(); await room.locator('[data-k=knobs]').click(); const knob = room.locator('.fc-strip [role=slider]').first(); await knob.focus(); await p.keyboard.press('ArrowUp'); await p.waitForTimeout(200); assert.ok(await song() !== was, 'the knob turned'); await undo(); assert.ok(await song() === was, 'undone');

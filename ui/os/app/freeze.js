@@ -38,15 +38,15 @@ M.playFrozen = s => {
       return !s.tracks[t]?.freeze || !belongs(l,t) || mixer(l);
     }) };
 };
-// The stem tap is after the strip, before groups. Route to master (out 0)
-// so PDC aligns to pdc.total, and clear track & group solos so key inputs play.
+// The stem tap is after the strip, before the buses. Route to master (out 0)
+// so PDC aligns to pdc.total, and clear track and bus solos so key inputs play.
 A.printSource = (s,t) => {
   const tr = s.tracks[t], tracks = s.tracks.slice();
   tracks[t] = { ...tr, freeze:undefined, mute:0, solo:0, level:100, pan:0, vca:0, out:0,
     patterns:lanes(tr,false) };
-  const groups = s.groups?.map(g => g.solo ? { ...g, solo:0 } : g);
+  const buses = s.buses?.map(g => g.solo ? { ...g, solo:0 } : g);
   return { ...s, tracks:tracks.map(x => x.solo ? { ...x, solo:0 } : x),
-    ...(groups ? { groups } : {}),
+    ...(buses ? { buses } : {}),
     automation:(s.automation || []).filter(l => !belongs(l,t) || !mixer(l)) };
 };
 const sameRef = (a,b,ia,ib) => ia === ib || (ia >= 0 && ib >= 0 && a && b && b.tracks[ib] === a.tracks[ia]);
