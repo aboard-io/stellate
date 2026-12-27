@@ -658,6 +658,8 @@ function arrange(box) {
   const picture = (id, a, b) => { const { cv, of, draw } = pictures.get(id); kept(rows, id, [cv, a, b, ppb, rh, dense, ...of], () => { draw(a, b - a); return cv; }); };
   /** the scroll has come near an end of what is drawn: the pictures go on ahead of it, some each frame. What is there is still right */
   const along = x => {
+    // (a zoom, and a page made again, put the scroll where it is already: that is no hand that goes somewhere)
+    if (Math.abs(x - view.at) < 1) { if (!covers(x)) show(x); return; }
     const back = x < view.at; view.at = x;
     if (view.next) { if (x >= view.next.from && covers(x)) return; if (x >= view.next.from && (x + room <= view.next.to || view.next.to >= wide)) return view.next.rest(); return show(x); }
     if (!covers(x)) return show(x);

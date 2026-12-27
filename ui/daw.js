@@ -119,7 +119,7 @@ const lendBar = what => {
   inHand = A.lent = lent;
   paintBar();
   // (painting the bar paints the room too, which says again that it changed: only what is new is painted)
-  const changed = () => { const now = state(); if (now !== shown) { shown = now; paintBar(); } };
+  const changed = () => { const now = state(); if (now !== shown) { shown = now; window.S88Frames.stir(); paintBar(); } };
   return { changed, wrote() { mine = newest(); }, end() { if (inHand === lent) { inHand = A.lent = null; paintBar(); } } };
 };
 /** a part goes round only while it is recorded into (ui/daw-playing.js): U.loop. The loop on the ruler is TR's */
@@ -805,7 +805,7 @@ function frame() {
   if (wasLive) {
     if (on && U.rec) { Live.keep(b); const e = $('.take'); if (e) e.textContent = msg('daw-recording-bars', { count: U.rec.bars.length }); } }
   // (a picture that is being made moves by itself, and so does what a room plays)
-  return on || P.dragging || falling || !!inHand || !U.shut && U.tab === 'video';
+  return on || P.dragging || falling || !!inHand?.playing() || !U.shut && U.tab === 'video';
 }
 /** a sound wakes it too: one from a keyboard, or a tail */
 const sounds = st => { if (st.transport.playing || st.voices > 0 || st.masterLR?.some(v => v > 1e-4)) window.S88Frames.stir(); };

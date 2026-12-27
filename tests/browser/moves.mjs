@@ -47,6 +47,23 @@ try {
     await page.evaluate(() => { TOLD.late = 0; S88Surface.page.g.play(); }); await wait(600); assert.ok(secs > 1.5, `after four seconds it says ${at[0]}, at the step ${at[1]}`);
   });
 
+  await check('a room that has the bar costs no frames while its music is stopped, and its clock goes when it plays', async () => {
+    const got = await page.evaluate(async () => {
+      const rest = ms => new Promise(r => setTimeout(r, ms)), { g } = S88Surface.page; let on = false, from = 0, n = 0;
+      const lent = g.lendBar({ bpm: 120, metre: { num: 4, den: 4 }, playing: () => on, play() {}, steps: () => (on ? (performance.now() - from) * 8 / 1000 : 0) }), off = S88Frames.each(() => { ++n; return false; });
+      await rest(5000); n = 0; await rest(2000); const idle = n; on = true; from = performance.now(); lent.changed(); await rest(1000); const says = document.querySelector('.clock').textContent; on = false; lent.changed(); lent.end(); off(); return { idle, says };
+    });
+    assert.ok(got.idle <= 4, got.idle + ' frames in two seconds'); assert.match(got.says, /^0:0(0\.[5-9]|1\.)/);
+  });
+  await check('a box that is in front again is known to be with the first frame after a rest', async () => {
+    const got = await page.evaluate(async () => {
+      const rest = ms => new Promise(r => setTimeout(r, ms)), e = document.querySelector('.surface .lvl'), box = e.parentElement; S88Frames.sees(e); box.style.visibility = 'hidden'; S88Frames.stir(); await rest(300); const hidden = S88Frames.sees(e);
+      // (just after the look that a page at rest has once a second)
+      await rest(2500); await new Promise(r => { const off = S88Frames.each(() => { off(); r(); return false; }); }); await rest(1700); let slept = 0; const off = S88Frames.each(() => { ++slept; return false; }); await rest(1100); const was = slept; while (slept === was) await rest(5); off();
+      box.style.visibility = ''; S88Frames.stir(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); return { hidden, now: S88Frames.sees(e) };
+    });
+    assert.deepEqual(got, { hidden: false, now: true });
+  });
   await check('a meter that comes back into view has no peak of before', async () => {
     const got = await page.evaluate(async () => {
       const rest = ms => new Promise(r => setTimeout(r, ms)), e = document.querySelector('.surface .head .lvl') || document.querySelector('.surface .lvl'), line = e.querySelector('.lvl-top'), high = () => Number(line.style.opacity || 0) && 100 - Math.abs(parseFloat(line.style.transform.match(/-?[\d.]+(?=%)/)?.[0] || 0));
@@ -79,10 +96,13 @@ try {
       g.U.shut = true; g.U.zoom = 6; g.paint(); await next(); await next(); v.scrollLeft = 0; await next(); await next(); let most = 0, was = all().map(c => c.style.left);
       const step = async x => { v.scrollLeft = x; await next(); const now = all().map(c => c.style.left); most = Math.max(most, now.filter((l, i) => l !== was[i]).length); was = now; };
       const right = async at => { const is = seen(); g.U.from = v.scrollLeft / g.barWide(v.parentElement); g.U.zoom = 5; g.paint(); await next(); await next(); g.U.zoom = 6; g.paint(); await next(); await next(); const fresh = seen(); is.forEach((x, i) => { const a = x.split(','), b = fresh[i].split(','), off = a.map((q, k) => Math.abs(q - b[k])).filter(Boolean); if (off.length > 40 || Math.max(0, ...off) > 40) wrong.push(`${at}, the track ${i}: ${off.length} are others, by ${Math.max(...off.slice(0, 999))}`); }); was = all().map(c => c.style.left); };
+      // (a zoom is no scroll: the pictures stay as they were made)
+      let zoomed = 0; v.scrollLeft = 1500; await next(); await next(); for (const z of [5.5, 5, 5.5, 6]) { g.U.zoom = z; g.paint(); await next(); await next(); const l = all().map(c => c.style.left).join(); for (let i = 0; i < 12; ++i) await next(); if (l !== all().map(c => c.style.left).join()) ++zoomed; }
+      v.scrollLeft = 0; await next(); await next(); was = all().map(c => c.style.left);
       let x = 0; for (const [n, by] of [[70, 40], [30, -40], [9, 40], [40, -25], [60, 40]]) { for (let i = 0; i < 12; ++i) await step(x = Math.max(0, x + Math.sign(by))); for (let i = 0; i < n; ++i) await step(x = Math.max(0, x + by)); await right(x); x = v.scrollLeft; }
-      g.U.zoom = 1; g.paint(); return { most, wrong, of: all().length };
+      g.U.zoom = 1; g.paint(); return { most, wrong, zoomed, of: all().length };
     });
-    assert.deepEqual(got.wrong, []); assert.ok(got.most > 0 && got.most <= Math.ceil(got.of / 4), got.most + ' of ' + got.of + ' in one frame');
+    assert.deepEqual(got.wrong, []); assert.equal(got.zoomed, 0, 'drawn again after a zoom'); assert.ok(got.most > 0 && got.most <= Math.ceil(got.of / 4), got.most + ' of ' + got.of + ' in one frame');
   });
 
   await page.evaluate(() => { const t = S88Surface.page.g.U.t = 2; S88C.exec('mod.add', { t }); S88Doc.dispatch([S88Ops.set(['tracks', t, 'patch', 'mod'], [{ src: S88Movers.LFOS[0], dst: 'CUTOFF', amt: 60 }]), S88Ops.set(['tracks', t, 'patch', 'lfo', 0], S88.lfo({ rate: 60, depth: 100 }))], { label: 'WAVE' }); S88Surface.visit('t2.sound'); }); await wait(1500);

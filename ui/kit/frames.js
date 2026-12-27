@@ -75,7 +75,8 @@ function alone(e) {
 /** all at once and before anything is moved, or the page would be laid out for each of them. At rest nobody is asked what is shown */
 function ask(now) {
   if (now - asked < ASKS) return;
-  asked = now;
+  // (after a rest the first frame asks: what was hidden can be in front again)
+  asked = now < until ? now : -ASKS;
   for (const [box, b] of boxes) if (!box.isConnected) { boxes.delete(box); watch.unobserve(box); } else if (now < until) b.shown = box.checkVisibility?.({ visibilityProperty: true }) ?? true;
 }
 /** px: a line at the edge of its box is seen whole */
