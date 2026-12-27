@@ -262,6 +262,11 @@ So choose the place where what plays it meets it, with the first grips in sight,
 `start.json`, if there is one, is a whole table that shows it at its best: `{ "id", "name", "from": "TRACK" or "KEYS", "things":
 [{ "slot", "kind", "x", "y", "turn", "set" }], "strings": [[from, end, to, end, level, belt]] }`. It joins the others under
 "Start from". Slots `in` and `out` are the way in and the way out.
+More of them are `start-NAME.json` beside it, each a table of its own. `"brings"` may say `bpm`, `key`, `scale`, and `patch`: a whole sound
+that the track then has, for a table that hears it. It has to be the project's own.
+
+**A thing that both plays and listens** asks `sung(w)` (`Rung.h`) in `key()`: where the track's own sound plays on the Table, its notes are that
+sound's, and nobody strikes the thing with them.
 
 ## An instrument on the Table
 

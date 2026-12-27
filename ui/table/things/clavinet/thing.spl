@@ -10,6 +10,8 @@ thing clavinet v1
   knob OTHER = 0
   knob MUTE = 0
   knob TIP = 50
+  knob YARN = 100
+  knob HEARS = 100
   knob KNOCK = 50
   knob LOUD = 50
   native clavinet
@@ -24,11 +26,12 @@ thing clavinet v1
   solid box -7.5 -50.6 66.4 24 18.4 10.4
   solid box -7.5 50.6 66.4 24 18.4 10.4
   solid box 18.9 0 66.4 1.4 120 8.4
+  solid box -9 45.2 74.6 5 1.8 4
   solid cylinder -15.2 -56 0 3.6 60
   solid cylinder -15.2 56 0 3.6 60
   solid cylinder 15.2 -56 0 3.6 60
   solid cylinder 15.2 56 0 3.6 60
-  price 4
+  price 5
   control SOFT "Soft" choice 0 1 "" "The first tone switch: the warm bottom of the strings."
   mark SOFT 0 "Up"
   mark SOFT 100 "Down"
@@ -49,22 +52,27 @@ thing clavinet v1
   mark OTHER 100 "Over"
   control MUTE "Mute" linear 0 100 "%" "The slider at the right. It presses a felt on the strings, until only a short thud of the note is left."
   control TIP "Age of the tips" linear 0 100 "%" "New rubber is hard and bright. Old rubber is soft, and sticks to the string as the key goes up."
+  control YARN "Yarn" choice 0 1 "" "The band of yarn that stops the strings. Off, all sixty ring on, and answer what they hear."
+  mark YARN 0 "Off"
+  mark YARN 100 "On"
+  control HEARS "Hears" linear 0 100 "%" "How much its free strings take of what sounds beside them, or comes by a string. Near its own loudspeaker, and loud, it howls."
   control KNOCK "Knock" linear 0 100 "%" "The tip on the anvil, and its going."
   control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the clavinet is on the table."
   main MUTE
-  preset "A clavinet" SOFT 100 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 0 OTHER 0 MUTE 0 TIP 50 KNOCK 50
-  preset "Both, for funk" SOFT 0 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 100 OTHER 0 MUTE 0 TIP 30 KNOCK 55
-  preset "Against each other" SOFT 100 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 100 OTHER 100 MUTE 0 TIP 50 KNOCK 50
-  preset "Half muted" SOFT 0 MEDIUM 100 TREBLE 100 BRILLIANT 0 BOTH 0 OTHER 0 MUTE 40 TIP 60 KNOCK 70
-  preset "Fifty years in an attic" SOFT 100 MEDIUM 100 TREBLE 0 BRILLIANT 0 BOTH 0 OTHER 0 MUTE 15 TIP 100 KNOCK 80
+  preset "A clavinet" SOFT 100 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 0 OTHER 0 MUTE 0 TIP 50 YARN 100 KNOCK 50
+  preset "Both, for funk" SOFT 0 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 100 OTHER 0 MUTE 0 TIP 30 YARN 100 KNOCK 55
+  preset "Against each other" SOFT 100 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 100 OTHER 100 MUTE 0 TIP 50 YARN 100 KNOCK 50
+  preset "Half muted" SOFT 0 MEDIUM 100 TREBLE 100 BRILLIANT 0 BOTH 0 OTHER 0 MUTE 40 TIP 60 YARN 100 KNOCK 70
+  preset "Fifty years in an attic" SOFT 100 MEDIUM 100 TREBLE 0 BRILLIANT 0 BOTH 0 OTHER 0 MUTE 15 TIP 100 YARN 100 KNOCK 80
   group "Tone switches" BRILLIANT TREBLE MEDIUM SOFT
   group "The pickups" BOTH OTHER LOUD
-  group "The strings" MUTE TIP KNOCK
+  group "The strings" MUTE YARN HEARS TIP KNOCK
+  in "What its strings hear"
   out "The clavinet"
   handle MUTE up
   handle LOUD across
   when knocked "What rings is shaken, and the strings that nobody plays knock against their yarn."
   when blown "Nothing. Its strings are heard by magnets, and a wind moves none of them."
   when wet "The rubber tips go soft and stick, until they have dried."
-  when tied "Its sound goes along the string to what it is tied to. It has no way in: only fingers, balls and blows reach its strings."
+  when tied "What comes by the string sets going the strings that are free: those whose keys are held, or all of them with the yarn off."
   when alone "Silent. The yarn holds every string."
