@@ -47,4 +47,15 @@ const get = (x, o) => { const r = T.read(x, o); assert.equal(r.error, undefined,
   C.exec('tuning.write', { text: 'harmonics 8-16', where: 'lock' }, { at }); assert.equal(M.song.tracks[t].lock.steps.length, 8); assert.equal(M.song.tracks[t].lock.to, 'typed');
   assert.match(window.S88App.keyMapText(M.song), /440\.000000/); assert.deepEqual(Doc.errors, []); void U; ok('put on the song, a track or the lock, each one step to undo');
 }
+{ // what a review found: each failed before
+  const N = globalThis.window.S88Score, clear = () => { while (Doc.canUndo()) C.exec('edit.undo'); };
+  const r = T.read('hz 268 308 357 401 465 538 key 60 = 268'); assert.ok(!r.error, r.error); assert.deepEqual([r.t.ref, r.t.hz], [60, 268]); ok('pitches measured in hertz, with a key named for one of them');
+  for (const [text, name] of [['just', /JUST/], ['1/4 comma meantone', /./], ['19 equal on the key', /19 EQUAL/]]) { clear(); C.exec('tuning.write', { text, where: 'song' }); const t = M.song.tuning; assert.match(t.name, name); C.exec('scale.write', { text: 'D dorian' }); assert.deepEqual(M.song.tuning?.scale, t.scale, text + ' and a new scale'); C.exec('theory.clear', { what: 'scale' }); assert.deepEqual(M.song.tuning?.scale, t.scale, text + ' and no scale'); C.exec('theory.clear', { what: 'tuning' }); assert.equal(M.song.tuning ?? null, null); }
+  ok('a tuning that was chosen stays when the scale is changed or let go of');
+  clear(); const tr = M.song.tracks.findIndex(x => x.mode === 0), at = { track: tr }, hz = k => 440 * 2 ** ((T.pitchOf(M.song, M.song.tracks[tr], k) - 69) / 12);
+  C.exec('tuning.write', { text: '19 equal key 69 = 220', where: 'track' }, { at }); const a = T.keyNear({ ...M.song.tracks[tr].tuning, ref: -1 }, 0, 69); C.exec('tuning.write', { text: 'A=432', where: 'track' }, { at }); assert.ok(Math.abs(hz(a) - 432) < 1e-6, 'A is at ' + hz(a)); ok('a track that has a reference takes another on the same key');
+  clear(); const tuned = () => N.fromSong(M.song).tuned ?? 0, near = (x, y, why) => assert.ok(Math.abs(x - y) < 1e-6, why + ': ' + x + ', not ' + y);
+  C.exec('tuning.write', { text: '19 equal key 69 = 415' }); { const t = M.song.tuning; near(tuned(), T.pitchOf(M.song, null, 60) - T.pitchOf({ ...M.song, tuning: { ...t, ref: -1 } }, null, 60), 'a tuning with a reference of its own'); assert.ok(Math.abs(tuned()) > 0.1); }
+  clear(); C.exec('tuning.write', { text: '19 equal A=415' }); near(tuned(), T.shift(M.song, null), '19 equal at 415'); clear(); C.exec('song.ref', { n: 69, hz: 415 }); near(tuned(), 12 * Math.log2(415 / 440), 'twelve at 415'); clear(); assert.equal(N.fromSong(M.song).tuned, undefined); C.exec('tuning.write', { text: '19 equal key 69 = 415', where: 'track' }, { at }); { const p = N.fromSong(M.song).parts.find(x => x.t === tr); near(p.tuned, T.moved(M.song, M.song.tracks[tr]), 'a track by itself'); const h = (globalThis.window.S88MidiFile || N).heads(N.fromSong(M.song)).find(x => x.t === tr); assert.ok(h.events.some(e => e.b[1] === 100 && e.b[2] === 1), 'and its channel says it'); } ok('a MIDI file says how far the keys are moved, in any tuning');
+}
 process.exit(0);

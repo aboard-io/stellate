@@ -36,4 +36,14 @@ const off = (patch, key, song, as = 0, o = {}) => { const want = T.pitchOf(song,
     for (const [k31, k12] of [[91, 72], [29, 48]]) { const a = hear(p, k31, song, { secs: 0.4, skip: 0 }), b = hear(p, k12, { key: 0 }, { secs: 0.4, skip: 0 }); let far = 0, most = 0; a.forEach((v, i) => { far = Math.max(far, Math.abs(v - b[i])); most = Math.max(most, Math.abs(b[i])); }); assert.ok(most > 0.001 && far < most / 1000, `${name} ${k31}: ${far} of ${most}`); }
   ok('C5 in 31 is the same recording, piano string and FM key as C5 in twelve');
 }
+{ // the reference moves the same key on the page and in the engine, where a tuning leaves keys out
+  const A415 = { n: 69, hz: 415 }, WHITE = '9/8 5/4 4/3 3/2 5/3 15/8 white keys';
+  for (const [line, ref, keys] of [['12 equal only keys 72-127', A415, [72, 76]], ['19 equal only keys 80-127', A415, [80, 90]], [WHITE, { n: 70, hz: 466 }, [60, 69, 71]], [WHITE, { n: 61, hz: 280 }, [60, 62, 67]], ['7 equal keys . 0 . 1 . 2 3', { n: 60, hz: 256 }, [61, 63, 66]]])
+    for (const k of keys) { const song = { key: 0, tuning: T.read(line).t, ref }, want = T.pitchOf(song, null, k), got = pitch(hear(KINDS.wave, k, song), want); assert.ok(Math.abs(got - want) < 0.01, `${line}, ${ref.n} at ${ref.hz}, key ${k}: page ${want.toFixed(3)}, engine ${got.toFixed(3)}`); }
+  // (the key it starts from, or the one its pitch is given to, may be a key that plays nothing)
+  for (const line of ['7 equal keys . 0 . 1 . 2 3', '7 equal keys 0 . 1 . . 2 3 key 61 = 280', WHITE + ' key 70 = 466']) for (const k of [61, 62, 63, 66, 69]) { const song = { key: 0, tuning: T.read(line).t }, want = T.pitchOf(song, null, k); if (want == null) continue; const got = pitch(hear(KINDS.wave, k, song), want); assert.ok(Math.abs(got - want) < 0.01, `${line}, key ${k}: page ${want.toFixed(3)}, engine ${got.toFixed(3)}`); }
+  // A at 415 with only the upper keys tuned: they are where A at 415 has them, not an A put on the lowest key there is
+  assert.ok(Math.abs(T.pitchOf({ key: 0, tuning: T.read('12 equal only keys 72-127').t, ref: A415 }, null, 72) - (72 + 12 * Math.log2(415 / 440))) < 1e-6);
+  ok('a reference moves the same keys on the page and in the engine, where a tuning leaves keys out');
+}
 process.exit(0);

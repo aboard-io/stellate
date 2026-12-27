@@ -284,7 +284,9 @@ C.defs('global', [
       const th = /** @type {NonNullable<Song['theory']>} */ ({ rhythm: '', scale: '', tuning: '', guide: '', ...c.s.theory });
       const all = !a.what, ops = /** @type {Op[]} */ ([]);
       if (all || a.what === 'rhythm') { th.rhythm = ''; if (c.s.meter) ops.push(O.set(['meter'], null)); }
-      if (all || a.what === 'scale' || a.what === 'tuning') { th.tuning = ''; if (a.what !== 'tuning') th.scale = ''; if (c.s.tuning) ops.push(O.set(['tuning'], null)); }
+      // (a tuning that came with the scale goes with it; one that was chosen stays)
+      if (all || a.what === 'tuning' || a.what === 'scale' && ofScale(c.s)) { th.tuning = ''; if (c.s.tuning) ops.push(O.set(['tuning'], null)); }
+      if (all || a.what === 'scale') th.scale = '';
       if (all) delete th.example;
       return ops.concat(c.s.theory ? [remember(th)] : []); } },
   { id: 'theory.guide', place: 'theory.guide', placeArg: 'id', args: { id: 'str?' }, label: 'A TIMELINE AS A GUIDE', icon: 'ruler', tip: 'Show where a timeline falls, a clave or a bell, behind the drum editor\'s steps, to write against. Nothing is played. With no name, no guide',

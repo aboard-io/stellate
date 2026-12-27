@@ -28,11 +28,12 @@ function keyPitch(tuning, songKey, n) {
   const c = of(n), ref = tuning.ref >= 0 && tuning.hz > 0 ? of(tuning.ref) : null;
   return c == null ? null : ref == null ? at + c / 100 : noteOf(tuning.hz) + (c - ref) / 100;
 }
+const whole = t => t && (t.first != null || t.last != null) ? { ...t, first: 0, last: 127 } : t;
 const ownRef = t => !!t && t.ref >= 0 && t.hz > 0;
-/** the key that sounds nearest a note, before any reference moves it */
+/** the key that sounds nearest a note, before any reference moves it. Keys left out by `only keys` count: the tuning goes on past its edge, so an A of 415 is where it is however few keys there are. Keys that play nothing do not */
 function keyNear(tuning, songKey, note) {
-  let best = -1, off = Infinity;
-  for (let k = 0; k < 128; ++k) { const p = keyPitch(tuning, songKey, k); if (p != null && Math.abs(p - note) < off) { best = k; off = Math.abs(p - note); } }
+  let best = -1, off = Infinity; const all = whole(tuning);
+  for (let k = 0; k < 128; ++k) { const p = keyPitch(all, songKey, k); if (p != null && Math.abs(p - note) < off) { best = k; off = Math.abs(p - note); } }
   return best;
 }
 /** how far the song's reference moves every key, in semitones. The last few are kept: it is asked for every note drawn */
@@ -42,13 +43,18 @@ function shift(song, track) {
   const tuning = (track && track.tuning) || song.tuning || null, key = song.key || 0;
   if (!tuning) return noteOf(ref.hz) - ref.n;
   const was = kept.find(x => x.tuning === tuning && x.key === key && x.n === ref.n && x.hz === ref.hz); if (was) return was.by;
-  const k = keyNear(tuning, key, ref.n), by = k < 0 ? 0 : noteOf(ref.hz) - keyPitch(tuning, key, k);
+  const k = keyNear(tuning, key, ref.n), by = k < 0 ? 0 : noteOf(ref.hz) - keyPitch(whole(tuning), key, k);
   kept.unshift({ tuning, key, n: ref.n, hz: ref.hz, by }); kept.length = Math.min(kept.length, 8); return by;
 }
 /** the pitch a key sounds at on a track of the song: its tuning or the song's, at the song's reference. Null: it plays nothing. Drums keep their own pitches */
 function pitchOf(song, track, n) {
   if (track && track.mode === 3) return n;
   const p = keyPitch((track && track.tuning) || song.tuning, song.key || 0, n); return p == null ? null : p + shift(song, track);
+}
+/** how far every key of a track is moved from where its tuning alone puts it, in semitones: by the song's reference, or by the tuning's own */
+function moved(song, track) {
+  const t = (track && track.tuning) || song.tuning; if (!ownRef(t)) return shift(song, track);
+  const all = whole(t), key = song.key || 0, k = keyNear(all, key, 60); return k < 0 ? 0 : keyPitch(all, key, k) + shift(song, track) - keyPitch({ ...all, ref: -1 }, key, k);
 }
 /** the same, where the reference's note keeps its place (A is 69 whatever its pitch): what a sheet of notes is drawn by */
 function placeOf(song, track, n) { const p = pitchOf(song, track, n), ref = song.ref; return p == null || !ref || !(ref.hz > 0) || (track && track.mode === 3) ? p : p - (noteOf(ref.hz) - ref.n); }
@@ -243,7 +249,7 @@ function read(text, { key = 0, now = null } = {}) {
       return { t, ref, name: t ? t.name : 'EQUAL', only: true };
     }
     x = x.replace(/^[\s,;]+|[\s,;]+$/g, m => ' '.repeat(m.length));
-    const b = body(x, repeat); if (b.first) { first = b.first; const n = Math.max(0, Math.min(127, Math.round(noteOf(first)))); if (own.root == null && !own.keyed) own.root = n; if (!ref && own.ref == null) ref = { n: own.root ?? n, hz: Math.round(first * 1000) / 1000 }; if (Math.abs(ref.n - noteOf(ref.hz)) > 12) ref = null; }
+    const b = body(x, repeat); if (b.first) { first = b.first; const n = Math.max(0, Math.min(127, Math.round(noteOf(first)))); if (own.root == null && !own.keyed) own.root = n; if (!ref && own.ref == null) ref = { n: own.root ?? n, hz: Math.round(first * 1000) / 1000 }; if (ref && Math.abs(ref.n - noteOf(ref.hz)) > 12) ref = null; }
     if (b.twelve && !wide && !Object.keys(own).some(k => k !== 'root' && k !== 'keyed')) return { t: null, ref, name: 'EQUAL' };
     const base = b.book && b.book.t ? { ...b.book.t, name: b.name } : { name: b.name || 'OWN', scale: b.scale };
     if (b.book && repeat) base.scale = closed(base.scale.slice(0, -1), repeat);
@@ -303,7 +309,7 @@ function facts(t) {
   return { n, turn, even, step: turn / n, least: Math.min(...steps), most: Math.max(...steps), whole, keys, octave: oct, ratios: sc.every(c => ratioOf(c)), repeat: ratioOf(turn) };
 }
 
-const api = { read, write, facts, named, likely, ratioOf, keyPitch, keyNear, shift, pitchOf, placeOf, reference, noteOf, hzOf, noteName, equal,
+const api = { read, write, facts, named, likely, ratioOf, keyPitch, keyNear, shift, moved, pitchOf, placeOf, reference, noteOf, hzOf, noteName, equal,
   /** the tunings that have names: [{ name, t, tip, also? }], t null for twelve equal (ui/os/core/defs.js fills it) */
   library: () => /** @type {any[]} */ ([]) };
 root.S88TuningLine = /** @type {any} */ (api);

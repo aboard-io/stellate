@@ -29,7 +29,7 @@ const wrong = (c, a) => {
   const r = read(c, a); return r.error || (where === 'lock' && r.t && r.t.scale.length > 128 ? 'The lock holds 128 lines.' : '');
 };
 /** a track's own reference, as its own tuning keeps one: the key that sounds nearest the note, and its pitch @param {any} t @param {{ n: number, hz: number }} ref @param {number} key */
-const ownRef = (t, ref, key) => ({ ...(t || { name: 'EQUAL', scale: T.equal(12, 1200), keyed: 1 }), ref: T.keyNear(t, key, ref.n), hz: ref.hz });
+const ownRef = (t, ref, key) => ({ ...(t || { name: 'EQUAL', scale: T.equal(12, 1200), keyed: 1 }), ref: T.keyNear({ ...t, ref: -1, hz: 0 }, key, ref.n), hz: ref.hz }); // (as it is without the reference it may have)
 /** a reference worth keeping: none where the keys would be as they are without it @param {any} tuning @param {{ n: number, hz: number }} r */
 const keptRef = (tuning, r) => (tuning || Math.abs(r.hz - T.hzOf(r.n)) > 0.001 ? r : null);
 const saidRef = (/** @type {{ n: number, hz: number }} */ r) => M.noteName(r.n).replace(/-?\d+$/, '') + ' = ' + Math.round(r.hz * 100) / 100 + ' Hz';

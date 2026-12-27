@@ -784,7 +784,7 @@ interface S88TuningLineApi {
   write(t: any): string;
   facts(t: any): { n: number; turn: number; even: boolean; step: number; least: number; most: number; whole: boolean; keys: number; octave: number; ratios: boolean; repeat: [number, number] | null };
   named(name: string): any; likely(name: string): string[]; ratioOf(c: number, off?: number): [number, number] | null;
-  keyPitch(t: any, key: number, n: number): number | null; keyNear(t: any, key: number, note: number): number;
+  keyPitch(t: any, key: number, n: number): number | null; keyNear(t: any, key: number, note: number): number; moved(song: any, track: any): number;
   shift(s: any, tr?: any): number; pitchOf(s: any, tr: any, n: number): number | null; placeOf(s: any, tr: any, n: number): number | null;
   reference(s: any, tr?: any): { n: number; hz: number; own: boolean };
   noteOf(hz: number): number; hzOf(n: number): number; noteName(n: number): string; equal(n: number, turn: number): number[];
