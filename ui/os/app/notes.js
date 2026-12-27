@@ -116,6 +116,8 @@ const noteAt = (/** @type {Note} */ n) => n.s + (n.o || 0) / 100;
 /** a note's fields as given, each in its range: what notes.set may write @param {CommandCtx} c @param {any} x */
 const fieldsGiven = (c, x) => { const all = /** @type {any} */ (noteFields(x)), f = /** @type {Record<string, number>} */ ({}); for (const k of Object.keys(NOTE_RANGE)) if (all[k] != null) f[k] = all[k];
   if ('x' in x) /** @type {any} */ (f).x = all.x || {};  if (Number.isFinite(x.n)) f.n = clamp(Math.round(x.n), 0, hiNote(c)); if (Number.isFinite(x.s)) f.s = clamp(Math.round(x.s), 0, E.gridLength(c.pat, c.drum) - 1); return f; };
+/** how long pattern.double makes it @param {CommandCtx} c @param {CommandArgs} a */
+const longer = (c, a) => a.to ?? c.pat.len * 2;
 /** a drum row's hits, in place of those it had @param {CommandCtx} c @param {number} pad @param {Note[]} hits */
 const rowWrite = (c, pad, hits) => { const ops = E.removeNotes(c.s, c.t, c.p, c.pat.notes.map((n, i) => n.n === pad ? i : -1).filter(i => i >= 0)); return A.selectAfterEdit(c, ops.concat(E.addNotes(ops.length ? O.applyAll(c.s, ops) : c.s, c.t, c.p, hits)), []); };
 // the step the playhead is on (the playhead itself moves smoothly between steps; a note starts on a whole step)
@@ -422,10 +424,15 @@ C.defs('notes', [
       return L.saveUser('library', name, { name, mode, kind: mode === 3 ? 'DRUMS' : 'THEME', pattern: A.clone(c.pat) }).then(() => { Host.say('Kept ' + name + ' in the library'); }); } },
   { id: 'pattern.name', args: {}, label: 'PATTERN NAME', noIcon: 'text', tip: 'Rename the pattern', value: { path: c => ['tracks', c.t, 'patterns', c.p, 'name'] }, gen: (c, r) => ({ value: 'P' + rnd(r, 99) }) },
   { id: 'pattern.len', args: {}, label: 'STEPS', short: 'STEPS', noIcon: 'a number', tip: 'Pattern length in steps', value: { path: c => ['tracks', c.t, 'patterns', c.p, 'len'], also: (c, a, v) => E.setPatternLength(c.s, c.t, c.p, v).slice(1) }, gen: (c, r) => ({ value: 1 + rnd(r, 64) }) },
-  { id: 'pattern.double', args: {}, writes: ['tracks.*.patterns'], label: 'DOUBLE', short: 'DOUBLE', icon: 'noteRepeat', whyNot: 'A pattern holds 256 steps at most', when: c => c.pat.len <= 128, tip: 'Make the pattern twice as long, with its notes again in the second half', gen: () => ({}),
-    run: c => { const ops = E.setPatternLength(c.s, c.t, c.p, c.pat.len * 2), d = O.applyAll(c.s, ops), l = /** @type {any} */ (c.pat).spans;
-      if (l) ops.push(O.set(['tracks', c.t, 'patterns', c.p, 'spans'], l.concat(l.map((/** @type {any} */ q) => ({ ...q, s: q.s + c.pat.len }))))); // (the clips in it, twice too)
-      return ops.concat(E.addNotes(d, c.t, c.p, c.pat.notes.filter(n => n.s < c.pat.len).map(n => /** @type {Note} */ (Object.assign({}, n, { s: n.s + c.pat.len, id: 0, lines: [] }))))); } },
+  { id: 'pattern.double', args: { to: 'int?' }, writes: ['tracks.*.patterns'], label: 'DOUBLE', short: 'DOUBLE', icon: 'noteRepeat', whyNot: (c, a) => a.to != null && a.to <= c.pat.len ? 'The pattern is as long as that already' : 'A pattern holds 256 steps at most',
+    when: (c, a) => longer(c, a) <= 256 && longer(c, a) > c.pat.len, tip: 'Make the pattern twice as long, or as long as you say, with its notes going round again', gen: () => ({}),
+    run: (c, a) => {
+      // (each time round begins as many steps later: once, when it is twice as long)
+      const was = c.pat.len, to = longer(c, a), ops = E.setPatternLength(c.s, c.t, c.p, to), d = O.applyAll(c.s, ops), turns = Array.from({ length: Math.ceil(to / was) - 1 }, (_, i) => (i + 1) * was);
+      const l = /** @type {any} */ (c.pat).spans; // (the clips in it, again too)
+      if (l) ops.push(O.set(['tracks', c.t, 'patterns', c.p, 'spans'], l.concat(turns.flatMap(by => l.map((/** @type {any} */ q) => ({ ...q, s: q.s + by })).filter((/** @type {any} */ q) => q.s < to)))));
+      return ops.concat(E.addNotes(d, c.t, c.p, turns.flatMap(by => c.pat.notes.filter(n => n.s < was && n.s + by < to).map(n => /** @type {Note} */ (Object.assign({}, n, { s: n.s + by, id: 0, lines: [] }))))));
+    } },
   // a track's feel (the engine's humanize and groove, Mangles.cpp humanizeNote): HUMAN drifts each note's time and
   // velocity a little, the same on every play; GROOVE plays the whole track late (+) or early (-), half a step at most
   { id: 'track.human', args: {}, label: 'HUMAN', short: 'HUMAN', noIcon: 'a number', tip: 'How loosely the track plays: each note a little off in time and level',

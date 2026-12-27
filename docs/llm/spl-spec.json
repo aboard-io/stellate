@@ -4655,6 +4655,11 @@
       "v",
       "value"
     ],
+    "drum.fillIn": [
+      "pad",
+      "beats",
+      "value"
+    ],
     "drum.hit": [
       "a",
       "f",
@@ -4666,6 +4671,11 @@
     ],
     "drum.length": [
       "pad",
+      "value"
+    ],
+    "drum.other": [
+      "pad",
+      "by",
       "value"
     ],
     "drum.pad": [
@@ -7182,6 +7192,7 @@
       "value"
     ],
     "pattern.double": [
+      "to",
       "value"
     ],
     "pattern.dup": [

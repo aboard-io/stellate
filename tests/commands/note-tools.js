@@ -25,6 +25,16 @@ module.exports = (H, assert) => {
     C.exec('pattern.double'); assert.strictEqual(C.ctx().pat.len, 32); assert.strictEqual(list().length, 10);
     C.exec('drum.clear', { pad: 1 }); assert.deepStrictEqual(show('s', 'n'), [[5, 2], [21, 2]]); assert(!C.can('drum.clear', { pad: 1 }));
   };
+  T['note tools: a drum fills in, has another sound, and its pattern goes round again in four bars'] = async () => {
+    const t = drums(); on(t, [{ s: 0, n: 0 }, { s: 14, n: 3 }]);
+    C.exec('pattern.double', { to: 64 }); assert.strictEqual(C.ctx().pat.len, 64); assert.deepStrictEqual(show('s', 'n').filter(x => x[1] === 3).map(x => x[0]), [14, 30, 46, 62]); assert(!C.can('pattern.double', { to: 64 }));
+    C.exec('drum.fillIn', { pad: 1, beats: 1 }); const end = list().filter(n => n.s >= 60).sort((a, b) => a.s - b.s);
+    assert.deepStrictEqual(end.map(n => n.n), [1, 1, 1, 1]); assert(end.every((n, i) => !i || n.v > end[i - 1].v)); assert.strictEqual(list().filter(n => n.n === 3).length, 3);
+    assert(!C.can('drum.fillIn', { pad: 1, beats: 17 }));
+    const was = JSON.stringify(M.song.tracks[t].kit[1]), note = M.song.tracks[t].kit[1].note; C.exec('drum.other', { pad: 1 });
+    assert.notStrictEqual(JSON.stringify(M.song.tracks[t].kit[1]), was); assert.strictEqual(M.song.tracks[t].kit[1].note, note);
+    C.exec('edit.undo'); assert.strictEqual(JSON.stringify(M.song.tracks[t].kit[1]), was);
+  };
   T['note tools: notes set, written, moved round the end, stamped, humanized, tied and spread in time'] = async () => {
     on(pitched(), [{ s: 0, n: 60, l: 2 }, { s: 6, n: 64 }, { s: 14, n: 67 }]);
     C.exec('notes.set', { to: [[0, { p: 50, o: -10 }], [2, { rv: 90, n: 200 }]] }); assert.deepStrictEqual(show('p', 'o', 'n'), [[50, -10, 60], [100, 0, 64], [100, 0, 127]]);

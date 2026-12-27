@@ -1879,6 +1879,9 @@ notes-copy = Copy
 notes-cut = Cut
 notes-delete = Delete
 notes-doesn-t-play-in = { $name } doesn’t play in { $part }.
+# Buttons beside the name of a drum's sound: the same drum from the kit before, or the one after.
+notes-drum-sound-before = Previous sound
+notes-drum-sound-next = Next sound
 notes-drum-grid = Drum grid
 notes-duplicate = Duplicate
 notes-eraser = Eraser
@@ -1890,6 +1893,9 @@ notes-fill-every-2-beats = Fill every 2 beats
 notes-fill-every-2-steps = Fill every 2 steps
 notes-fill-every-beat = Fill every beat
 notes-fill-every-step = Fill every step
+# This drum takes the last beat of the pattern, louder and louder. Nothing else is hit there.
+notes-fill-last-2-beats = Roll the last 2 beats
+notes-fill-last-beat = Roll the last beat
 notes-fill-shift-or-clear = Fill, shift or clear { $value }
 notes-fill-window = Fill the window with the notes
 notes-fit = Fit

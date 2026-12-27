@@ -21,7 +21,7 @@ const steps = (d, n, bar, want) => {
 const bars = (d, n, want, name, from = 0, to = 1e9) => RUN(d.pat().len / 16).slice(from, to).map((b, i) => (same(d.of(n, (from + i) * 16, (from + i + 1) * 16), want) ? '' : `${name} in bar ${from + i + 1}: ${want}, and there is ${d.of(n, (from + i) * 16, (from + i + 1) * 16)}`));
 const v = (d, s, n) => d.at(s, n)?.v ?? 0;
 /** bar four has to be a bar of its own: the pattern is made as long as that */
-const four = d => { while (d.pat().len < 64) d.length('double'); };
+const four = d => d.length(4);
 
 const JOBS = [
   ['a beat, then another kick', async (d, step) => {
@@ -40,7 +40,7 @@ const JOBS = [
     else for (const s of [2, 6, 10, 14]) d.loud([[s, 70]]);
     d.key('space', 'transport.stop');
     return [...bars(d, K.kick, [0, 7, 10], 'kick'), ...bars(d, K.snare, [4, 12], 'snare'), ...bars(d, K.hat, EVEN, 'hat'),
-      Math.max(...[2, 6, 10, 14].map(s => v(d, s, K.hat))) < Math.min(...[0, 4, 8, 12].map(s => v(d, s, K.hat))) - 15 ? '' : 'the hats are all as loud'];
+      Math.max(...[2, 6, 10, 14].map(s => v(d, s, K.hat))) < Math.min(...[0, 4, 8, 12].map(s => v(d, s, K.hat))) - 30 ? '' : 'the hats are all as loud'];
   }],
   ['bar four is another, then nearly the same again', async (d, step) => {
     given(d, 1);
@@ -60,14 +60,14 @@ const JOBS = [
     given(d, 4);
     step('two beats of snare that grow, with nothing else');
     const fill = (from, to) => {
-      if (d.offered(K.snare, 'notes-fill-in')) return d.row(K.snare, 'notes-fill-in', { beats: (to - from + 1) / 4 });
+      if (d.offered(K.snare, 'notes-fill-last-beat')) return d.row(K.snare, to - from > 4 ? 'notes-fill-last-2-beats' : 'notes-fill-last-beat');
       d.brush(from, to, K.snare); d.pad(K.snare); d.loud([[from, 50], [to, 122]]);
       for (const n of [K.kick, K.hat]) for (const s of d.of(n, from, to + 1)) d.hit(from + s, n);
     };
     fill(56, 63);
     step('only the last beat');
     // (what it covered comes back: one step of undo is one press, and as many as there were)
-    if (d.offered(K.snare, 'notes-fill-in')) fill(60, 63);
+    if (d.offered(K.snare, 'notes-fill-last-beat')) { d.undo(); fill(60, 63); }
     else {
       for (const s of [56, 57, 58, 59]) d.hit(s, K.snare);
       d.hit(56, K.kick); d.hit(56, K.hat); d.hit(58, K.hat);
@@ -104,11 +104,11 @@ const JOBS = [
     d.row(K.hat, 'notes-fill-every-beat');
     step('four bars, and toms at the end that grow');
     four(d);
-    if (d.offered(K.tom, 'notes-fill-in')) d.row(K.tom, 'notes-fill-in', { beats: 1 });
+    if (d.offered(K.tom, 'notes-fill-last-beat')) d.row(K.tom, 'notes-fill-last-beat');
     else { d.brush(60, 63, K.tom); d.pad(K.tom); d.loud([[60, 55], [63, 120]]); for (const s of d.of(K.hat, 60, 64)) d.hit(60 + s, K.hat); }
     d.hit(0, K.crash);
     step('the hats twice as often after all');
-    if (d.offered(K.hat, 'notes-fill-in')) { d.row(K.hat, 'notes-fill-every-2-steps'); d.row(K.tom, 'notes-fill-in', { beats: 1 }); }
+    if (d.offered(K.hat, 'notes-fill-last-beat')) { d.row(K.hat, 'notes-fill-every-2-steps'); d.row(K.tom, 'notes-fill-last-beat'); }
     else { d.row(K.hat, 'notes-fill-every-2-steps'); for (const s of [60, 62]) d.hit(s, K.hat); }
     const first = d.song().tracks[0].patterns[0].notes, l = RUN(4).map(i => v(d, 60 + i, K.tom));
     return [first.length === 12 ? '' : 'the first part is not as it was', ...bars(d, K.kick, [0], 'kick'), ...bars(d, K.snare, [8], 'snare'), ...bars(d, K.hat, EVEN, 'hat', 0, 3), ...bars(d, K.hat, EVEN.slice(0, 6), 'hat', 3),

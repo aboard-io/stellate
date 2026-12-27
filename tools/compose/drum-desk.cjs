@@ -80,28 +80,32 @@ async function drumDesk() {
     brush(from, to, n) { d.tool('brush'); hand.reach('notes', { s: from, n }); hand.reach('notes', { s: to, n }); return hand.drag('notes', { s: from, n }, { s: to, n }); },
     /** a drum is chosen by its name */
     pad(n) { if (U.pad === n) return null; hand.reach('rows', { n }); return hand.press('rows', { n }); },
+    /** the menu of a row is opened, if it is not open yet */
+    menu(n) { if (hand.log.at(-1)?.on.startsWith('over ' + n)) return; hand.reach('rows', { n }); hand.press('rows', { n, menu: 1 }); },
     /** what the menu of a row has */
     offers: n => Kit.row(n, { beat: 4, bar, cycle: false, notes: pat().notes, len: E.padLength(pat(), n), song: S(), t: U.t }).filter(q => q !== '-'),
     offered: (n, word, args = {}) => d.offers(n).some(q => q.word === word && Object.entries(args).every(([k, v]) => q.args[k] === v)),
     row(n, word, args = {}) {
-      hand.reach('rows', { n }); hand.press('rows', { n, menu: 1 });
+      d.menu(n);
       const l = d.offers(n), i = l.findIndex(q => q.word === word && Object.entries(args).every(([k, v]) => q.args[k] === v)), r = rows().indexOf(n) * RH() - top;
-      return choose('row', ROLL.x - 10, Math.min(500, ROLL.y + r), i, word, () => run(l[i].command, l[i].args));
+      return choose('row', ROLL.x - 10, Math.min(500, ROLL.y + r) + (Kit.over ? 70 : 0), i, word, () => run(l[i].command, l[i].args));
     },
     /** the loudness of the chosen drum's hits, drawn in the lane: [[step, loudness], ...] */
     loud(l) { const p = l.map(([q, v]) => ({ s: q, v })); for (const q of p) hand.reach('loudness', q); return p.length < 2 ? hand.press('loudness', p[0]) : hand.drag('loudness', p[0], p.at(-1), undefined, p.slice(1, -1)); },
-    /** the menu of the pattern's length: its bars, or twice as long with the notes */
-    length(what) { press('Length', ROLL.x + 420, BAR); return choose('Length', ROLL.x + 420, BAR, what === 'double' ? 4 : 1, String(what), () => what === 'double' ? run('pattern.double') : run('pattern.len', { value: what * bar })); },
-    /** the swing stands in the menu of the tempo */
-    swing(v) { press('Tempo', 560, 8); const f = x => (x - 50) / 25; return slide('Swing', 560, 130, f(S().swing || 50), f(v), (x, id) => run('song.swing', { value: Math.round(50 + x * 25) }, id)); },
+    /** the menu of the pattern's length, in bars */
+    length(n) { const l = Kit.lengths({ bar, drum: true, pat: pat() }), i = l.findIndex(q => q.bars === n); press('Length', ROLL.x + 420, BAR); return choose('Length', ROLL.x + 420, BAR, i, n + ' bars', () => run(l[i].command, l[i].args)); },
+    /** the swing stands in the menu of the tempo, which stays while it is dragged */
+    swing(v) { if (hand.log.at(-1)?.on !== 'Swing') press('Tempo', 560, 8); const f = x => (x - 50) / 25; return slide('Swing', 560, 130, f(S().swing || 50), f(v), (x, id) => run('song.swing', { value: Math.round(50 + x * 25) }, id)); },
     /** how loud one drum is: its row under the kit, above the notes */
     level(n, v) {
+      if (Kit.over) { d.menu(n); const q = Kit.over(n)[0], f = A.padStrip(tr(), n).level / 100; return slide(`over ${n}: level`, ROLL.x, 540, f, v / 100, (x, id) => run(q.command, { t: U.t, ...q.args, value: Math.round(x * 100) }, id)); }
       if (!d.opened) { press('Drums of the kit', 40, 130, () => { d.opened = true; }); }
       const now = A.padStrip(tr(), n).level;
-      return slide('level of ' + names[n], 60, 180 + n * 42, now / 125, v / 125, (x, id) => run('pad.level', { t: U.t, pad: n, value: Math.round(x * 125) }, id));
+      return slide('level of ' + names[n], 60, 180 + n * 42, now / 100, v / 100, (x, id) => run('pad.level', { t: U.t, pad: n, value: Math.round(x * 100) }, id));
     },
     /** another sound for one drum: from the shelf of sounds, which is another place (ui/browse.js usePart) */
     sound(n, find) {
+      if (Kit.over) { d.menu(n); const q = Kit.over(n)[1]; return press(`over ${n}: next sound`, ROLL.x + 190, 580, () => run(q.command, { ...q.args, by: 1 })); }
       d.pad(n); press('Sounds', 1380, 60); press('Search', 1100, 110); d.typed(find);
       const k = kits.find(q => q.name !== 'Room kit, sampled' && /sampled/.test(q.name)).kit[n];
       press('a sound of it', 1100, 210); press('Use it', 1300, 210, () => C.exec('sound.put', { sound: { patch: O.clone(k) }, name: k.name }, { at: { track: U.t, pad: n } }));

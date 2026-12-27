@@ -529,6 +529,7 @@
     "console-macros.js",
     "console-compose.js",
     "score.js",
+    "drums.js",
     "pointer.js",
     "console-teach.js",
     "console-inspect.js",
