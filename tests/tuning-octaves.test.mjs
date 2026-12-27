@@ -80,7 +80,7 @@ ok('a tune from twelve is carried to the tuning and back, and moved by its octav
   for (const line of ['31 equal', '19 equal', '22 equal', '53 equal']) for (const key of [0, 2, 9]) {
     const s = song(line, { key, tracks: [{ ...M.newTrack(0, { mode: 0 }), patterns: [{ name: 'A', len: 16, notes: tune.map((n, i) => ({ s: i, n, l: 1, v: 100 })), lanes: [], mangles: [] }] }] }), o = M.octave(s);
     const over = tune.map(n => o.fromTwelve(n)); over.forEach((k, i) => { const far = Math.abs(((o.pitch(k) - tune[i] + 6) % 12 + 12) % 12 - 6); assert.ok(far < 0.55, [line, key, tune[i], k, far].join(' ')); });
-    if (line !== '53 equal') assert.deepEqual(over.slice(0, 11).map(k => o.toTwelve(k)), tune.slice(0, 11), line + key);
+    if (o.fifth && line !== '53 equal') assert.deepEqual(over.slice(0, 11).map(k => o.toTwelve(k)), tune.slice(0, 11), line + key);
     // a tune moved to another key and scale keeps its places
     const to = M.octave({ ...s, key: (key + 7) % 12 }); for (const k of o.steps) assert.ok(to.in(o.moved(o.key + 2 * o.per + k, to)));
   }

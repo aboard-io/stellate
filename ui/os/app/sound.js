@@ -311,7 +311,7 @@ C.defs('sound', [
     tip: c => 'This track\'s converter. SONG is the song\'s, now ' + (((c.s || {}).machine || {}).dac || 'CLEAN'),
     value: { path: c => ['tracks', c.t, 'dac'], show: v => Math.max(0, ['SONG'].concat(D.DAC_MODES).indexOf(v || 'SONG')), unshow: i => ['SONG'].concat(D.DAC_MODES)[i] || 'SONG', choices: () => ['SONG'].concat(D.DAC_MODES) },
     gen: (c, r) => ({ value: ['SONG'].concat(D.DAC_MODES)[rnd(r, 4)] }) },
-  { id: 'track.tuning', args: { value: 'int' }, label: 'THE TRACK\'S TUNING', short: 'TUNING', noIcon: 'a choice', requires: ['track', '!drum'], tip: c => 'This track\'s tuning. SONG is the song\'s, now ' + ((c.s.tuning || {}).name || 'EQUAL'),
+  { id: 'track.tuning', args: { value: 'int' }, label: 'THE TRACK\'S TUNING', short: 'TUNING', noIcon: 'a choice', requires: ['track', '!drum'], whyNot: c => c.drum ? 'Drums keep their own pitches: each pad has a pitch of its own' : 'Choose a track first', tip: c => 'This track\'s tuning. SONG is the song\'s, now ' + ((c.s.tuning || {}).name || 'EQUAL'),
     opts: c => A.tuningOpts(c.tr.tuning, { label: 'SONG: ' + ((c.s.tuning || {}).name || (M.mts ? 'MTS-ESP' : 'EQUAL')), tip: 'The song\'s tuning (on CHORDS)' }), // (it knows its choices: any surface lists them)
     get: c => c.tr.tuning ? A.tuningAt(c.tr.tuning) : 0, gen: (c, r) => ({ value: rnd(r, D.TUNINGS.length) }), // (0 SONG, then the built-ins after EQUAL, then an imported one)
     run: (c, a) => { if (a.value >= D.TUNINGS.length) return []; const t = a.value === 0 ? null : JSON.parse(JSON.stringify(D.TUNINGS[a.value].t));

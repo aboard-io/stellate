@@ -11,6 +11,13 @@ const WHERE = ['song', 'track', 'lock'];
 const there = (/** @type {CommandCtx} */ c, /** @type {Args} */ a) => (a.where === 'track' && c.tr && c.tr.tuning) || c.s.tuning || null;
 /** the tracks whose octave is not twelve keys, with how it lies on them: every one, or T alone @param {CommandCtx} c @param {Args} a @returns {{ t: number, o: S88OctaveOf }[]} */
 const tuned = (c, a) => c.s.tracks.flatMap((tr, t) => { const o = tr.mode === 3 || tr.mode === 4 || a.t != null && a.t !== t ? null : M.octave(c.s, tr); return o && o.per !== 12 && tr.patterns.some(p => p.notes.length) ? [{ t, o }] : []; });
+/** the tracks that no tuning reaches, and why: 'drums' (a pad has its own pitch), 'audio' (a recording is as it was played), 'fixed' (a sound
+ * whose pitch does not follow the keys), 'out' (another instrument plays them) @param {any} s @returns {{ t: number, why: string }[]} */
+A.untuned = s => s.tracks.flatMap((/** @type {any} */ tr, /** @type {number} */ t) => {
+  const ops = (tr.patch?.ops || []).filter((/** @type {any} */ o) => o.type !== 'OFF' && o.level > 0);
+  const why = tr.mode === 3 ? 'drums' : tr.mode === 4 || tr.freeKind === 'AUDIO' ? 'audio' : tr.midiPort > 0 && !tr.midiLocal && tr.midiLocal != null ? 'out' : ops.length && ops.every((/** @type {any} */ o) => o.fixed || o.keytrack === 0) ? 'fixed' : '';
+  return why && tr.patterns.some((/** @type {any} */ p) => p.notes.length || p.lanes?.length || p.clips?.length) || why === 'audio' || why === 'out' ? [{ t, why }] : [];
+});
 /** a line as it would be put there @param {CommandCtx} c @param {Args} a @returns {any} */
 const read = (c, a) => T.read(a.text, { key: c.s.key || 0, now: there(c, a) });
 /** why a line cannot be put there, or nothing @param {CommandCtx} c @param {Args} a */

@@ -3,7 +3,7 @@
 import { createRequire } from 'node:module';
 const need = createRequire(import.meta.url);
 export const H = need('./headless.js').boot(); await H.ready;
-const RATE = 48000, { S88: M } = globalThis.window, engine = await need('../tools/spl-engine.js')(RATE);
+export const RATE = 48000, { S88: M } = globalThis.window, engine = await need('../tools/spl-engine.js')(RATE);
 
 const held = { a: 5, d: 1000, s: 100, r: 60 }, op = o => M.op({ level: 60, env: held, ...o });
 /** one of each way a sound is made: a wave, a recording, a model of an instrument, a voice */

@@ -472,6 +472,7 @@ public:
     // thread, before process(), each block. It plays where neither the song nor the track has a tuning of its own
     // (the local tuning wins, as MTS-ESP asks), and never on a DRUMS track.
     void setHostTuning(const double* hz, const char* name = nullptr);
+    int reg(int t, int note) const; // the half step nearest to what a key sounds at: which recording, string or fret it is. The key itself where an octave is twelve
     const float* keyTable(int t) const; // the 128 pitches of track t's keys when it is not in equal temperament at A 440, or null
     double keyPitch(int t, double n) const; // a key's pitch on track t, as a fractional note: its tuning, the DAW's, or n
     // outs: main L/R; trackOuts: 2 * numTracks channels (L/R per track) or nullptr

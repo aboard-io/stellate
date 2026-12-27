@@ -7,7 +7,7 @@ const NAMES = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G shar
 document.head.append(h('style', null, `
 .py-keys { position: relative; display: flex; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 8px; overflow: hidden; background: #2a2d31; padding: 3px 3px 0 }
 .pl .py-w { flex: 1; min-width: 0; margin: 0 1px; border-radius: 0 0 7px 7px; background: linear-gradient(#e9ecec, #fff 22%); box-shadow: 0 -5px 0 #dfe3e3 inset; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; padding: 0 0 12px; font-size: 12px; font-weight: 600; color: var(--pl-soft) } .pl .py-w b, .pl .py-b b { font-size: 13px; font-weight: 700; color: var(--pl-ink) }
-.pl .py-t { padding: 0 0 9px; font-size: 12px; white-space: nowrap } .pl .py-t.dark { height: 64%; align-self: flex-start; background: linear-gradient(#5a5f65, #34373b 22%); box-shadow: none } .pl .py-t.dark b { color: #fff } .pl .py-t span { writing-mode: vertical-rl }
+.pl .py-t { padding: 0 0 9px; font-size: 12px; white-space: nowrap } .pl .py-t.dark { height: 64%; align-self: flex-start; background: linear-gradient(#5a5f65, #34373b 22%); box-shadow: none } .pl .py-t.dark b { color: #fff } .pl .py-keys .py-w.py-t { flex-direction: column; justify-content: flex-end } .pl .py-t b { line-height: 1 } .pl .py-t span { writing-mode: vertical-rl; line-height: 1 }
 .pl .py-b { position: absolute; top: 3px; height: calc((100% - 3px) * 0.64); border-radius: 0 0 6px 6px; background: linear-gradient(#17191c, #43484d 88%, #2a2d31); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 0 8px } .pl .py-b b { color: #fff }
 `));
 

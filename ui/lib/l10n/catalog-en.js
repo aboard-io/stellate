@@ -6658,6 +6658,12 @@ tuning-from-how = Type a pitch in hertz, such as 432, or a note and its pitch, s
 tuning-carry = Move the notes to the nearest pitches
 tuning-carry-back = Back to twelve keys
 tuning-carry-why = An octave is a different number of keys here, so a tune written on twelve keys comes out squeezed or stretched. Move its notes and it is the same tune, in this tuning.
+tuning-stays = { $why ->
+    [drums] Not retuned: { $names }. Each drum pad has a pitch of its own.
+    [audio] Not retuned: { $names }. A recording sounds as it was played; its own Pitch moves it.
+    [out] Not retuned: { $names }. Another instrument plays it, with its own tuning. Save this one as Scala and open it there.
+   *[other] Not retuned: { $names }. Its sound is one pitch on every key.
+}
 tuning-line = Type a tuning
 tuning-line-write = Tune
 tuning-line-how = Try 19 equal, 13 of 3/1, 9/8 5/4 4/3 3/2 5/3 15/8, harmonics 8-16, fifths 696.6 x12, meantone or A=415.

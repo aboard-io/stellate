@@ -16,4 +16,24 @@ const off = (patch, key, song, as = 0, o = {}) => { const want = T.pitchOf(song,
 { // equal temperament at 440 is not touched
   const a = hear(KINDS.wave, 60, {}), b = hear(KINDS.wave, 60, { ref: { n: 69, hz: 440 } }); assert.ok(a.every((v, i) => v === b[i])); ok('440 is the same to the last sample');
 }
+{ // ten odd tunings, five keys of each from C3 to C5, on each way a sound is made. What a sound is off by itself, at the plain pitch nearest to it, is taken off
+  const TEN = ['19 equal', '31 equal', '53 equal', '5 equal', '13 of 3/1', 'harmonics 8-16', '9/8 5/4 4/3 3/2 5/3 15/8 2/1', 'fifths 696.6 x12', '88 cents', '7 equal A=432'], own = {};
+  const at = (patch, key, song) => { const want = T.pitchOf(song, null, key); return { want, got: pitch(hear(patch, key, song, { secs: 0.8 }), want) }; };
+  for (const [name, p] of Object.entries({ ...KINDS, machine: { ops: [M.op({ type: 'VOICE', engine: 3, voiceType: 4, choir: 1, level: 60, env })] } })) { let far = 0, where = ''; const all = [];
+    for (const line of TEN) { const r = T.read(line), song = { key: 0, tuning: r.t, ...(r.ref ? { ref: r.ref } : {}) }; assert.ok(r.t, line);
+      for (const low of [48, 53, 58, 63, 69]) { let key = 0; for (let k = 1; k < 128; ++k) if (Math.abs(T.pitchOf(song, null, k) - low) < Math.abs(T.pitchOf(song, null, key) - low)) key = k;
+        // the plain sound: the nearest half step of twelve, moved to the same pitch by the reference alone
+        const { want, got } = at(p, key, song), near = Math.round(want), ref = { n: 69, hz: 440 * 2 ** ((want - near) / 12) }, id = name + want.toFixed(4), plain = own[id] ??= at(p, near, { ref }), sung = name === 'singer', c = (sung ? got - want : got - plain.got - (want - plain.want)) * 100; all.push(c);
+        if (Math.abs(c) > Math.abs(far)) { far = c; where = line + ' key ' + key; } } }
+    const mean = all.reduce((x, y) => x + y, 0) / all.length; console.log('     ' + name.padEnd(10) + 'at most ' + Math.abs(far).toFixed(2) + ' cents off, ' + mean.toFixed(2) + ' on average over ' + all.length + (where ? '; ' + where : ''));
+    // (she sings as a person does, up to some 15 cents about the note, in twelve too: her middle is what is asked)
+    assert.ok(name === 'singer' ? Math.abs(mean) < 3 && Math.abs(far) < 30 : Math.abs(far) < 1, name + ' ' + far.toFixed(2) + ' ' + where); }
+  ok('ten odd tunings, on a wave, a recording, a model and a machine voice to a cent, and a singer about the note');
+}
+{ // a key that sounds C5 takes the recording, the strings and the registers that C5 takes in twelve
+  const song = { key: 0, tuning: T.read('31 equal').t };
+  for (const [name, p] of Object.entries({ recording: KINDS.recording, piano: { ops: [M.op({ type: 'PIANO', level: 60, env })] }, fm: { ops: [M.op({ type: 'FM6', ...M.opTypeDefaults('FM6'), level: 60, env })] } }))
+    for (const [k31, k12] of [[91, 72], [29, 48]]) { const a = hear(p, k31, song, { secs: 0.4, skip: 0 }), b = hear(p, k12, { key: 0 }, { secs: 0.4, skip: 0 }); let far = 0, most = 0; a.forEach((v, i) => { far = Math.max(far, Math.abs(v - b[i])); most = Math.max(most, Math.abs(b[i])); }); assert.ok(most > 0.001 && far < most / 1000, `${name} ${k31}: ${far} of ${most}`); }
+  ok('C5 in 31 is the same recording, piano string and FM key as C5 in twelve');
+}
 process.exit(0);

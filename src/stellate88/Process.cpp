@@ -749,6 +749,11 @@ const float* Engine::keyTable(int t) const {
     return tr.retuned ? tr.tune.data() : hostTuned && tr.mode != 3 ? hostTune.data() : nullptr;
 }
 
+int Engine::reg(int t, int note) const {
+    if (t < 0 || t >= numTracks || cur->song.tracks[size_t(t)].oct == nullptr) return note;
+    return std::clamp(int(std::lround(cur->song.tracks[size_t(t)].tuned(note))), 0, 127);
+}
+
 double Engine::keyPitch(int t, double n) const {
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.retuned || !hostTuned || tr.mode == 3) return tr.tuned(n);

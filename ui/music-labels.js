@@ -173,7 +173,7 @@ function microtonalLabel(midiNote, tuning, baseKey) {
   const hasMap = Array.isArray(tuning.map) && tuning.map.length > 0;
   const isStandard12 = !hasMap && n === 12 && sc.every((c, i) => Math.abs(c - (i + 1) * 100) < 0.5);
   if (isStandard12) return null;
-  // (an octave of other than twelve keys: spelt by its fifths, or else by the nearest half step and the cents from it)
+  // (an octave of other than twelve keys: spelt by its fifths, or else named from the nearest half step, with the cents from it)
   const keys = root.S88?.octave?.({ tuning, key: baseKey, scale: 'MAJOR' }) || null, spelt = !!keys?.fifth;
 
   const turn = sc[n - 1] || 1200;
@@ -211,7 +211,7 @@ function microtonalLabel(midiNote, tuning, baseKey) {
   const sign = offset > 0 ? '+' : offset < 0 ? '\u2212' : '';
   const centTxt = Math.abs(offset) >= 2 ? sign + Math.abs(offset) + '\u00a2' : '';
   const degNum = deg + 1;
-  const label = spelt ? keyed(keys, midiNote) : n === 12 && !hasMap || keys
+  const label = keys ? keyed(keys, midiNote) + (!spelt && centTxt ? ' ' + centTxt : '') : n === 12 && !hasMap
     ? pcName + accidental + (centTxt ? ' ' + centTxt : '')
     : msg('tuning-degree-name', { degree: String(degNum) + accidental, cents: centTxt ? ' ' + centTxt : '' });
   const name = tuning.name || msg('tuning-custom');
@@ -219,7 +219,7 @@ function microtonalLabel(midiNote, tuning, baseKey) {
   const title = centTxt
     ? msg('tuning-key-offset', { name, degree: degNum, steps: n, cents, offset: centTxt, note: pcName })
     : msg('tuning-key', { name, degree: degNum, steps: n, cents });
-  if (spelt) return { label, degree: degNum, steps: n, cents, offset, accidental, note: pcName, unmapped: false, title: noteName(midiNote, true, { tuning }) + '. ' + title };
+  if (keys) return { label, degree: degNum, steps: n, cents, offset, accidental, note: pcName, unmapped: false, title: noteName(midiNote, true, { tuning }) + '. ' + title };
   return { label, degree: degNum, steps: n, cents, offset, accidental, note: pcName,
     unmapped: false, title };
 }

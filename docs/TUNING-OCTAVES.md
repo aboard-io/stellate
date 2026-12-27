@@ -9,38 +9,40 @@ decided, and what still counts in twelve on purpose.
 
 ### The engine (src/stellate88)
 
+The lines are those of commit 93962f792, before anything was changed.
+
 | Where | What it does | In 31 equal |
 |---|---|---|
-| Mangles.cpp `Scale` (degOf, note, in, snap, shift) | scale degrees, SNAP, DEG, HARMONY, ACID, THEME | the scale starts again a third up, and most keys are "in" it |
-| Mangles.cpp near6, nearPc, rootNear | the nearest key with a chord's root | a root in no octave at all |
-| Mangles.cpp chordShift, followNote, followTrack, unfollowTrack, rootDegree | a track follows the chords | moved by the wrong distance |
-| Mangles.cpp chordVoicing | PROGRESSION: close, spread, bass, pedal, doubled root | clusters, a bass a third below |
-| Mangles.cpp progression, acid, theme, OCTAVE, DEVELOP's OCTAVES, PEDAL and ARP words, chance octave, arpTick | "+ 12" for an octave, "+ 7" for a fifth | a third, a tone and a bit |
-| Mangles.cpp NO_TONE, NI_ROOT | a USER mangle's chord tone and root | as above |
-| Mangles.cpp lowestOf, turned, turnChord, buildBar's root test | C/E and other turned chords | the wrong note is moved |
-| Chords.cpp notePc, degreeRoot, chordFromJson, spellChord; Harmony.cpp nameChord, romanChord | chords read as half steps | a triad is a cluster |
-| Song3.cpp chordAt | the key's own chord when none is written | the same |
+| Mangles.cpp `Scale` (degOf, note, in, snap, shift) (Mangles.cpp:256,260,267,269,270) | scale degrees, SNAP, DEG, HARMONY, ACID, THEME | the scale starts again a third up, and most keys are "in" it |
+| Mangles.cpp near6, nearPc, rootNear (Mangles.cpp:277,285,286) | the nearest key with a chord's root | a root in no octave at all |
+| Mangles.cpp chordShift, followNote, followTrack, unfollowTrack, rootDegree (Mangles.cpp:289,302,313,389,409) | a track follows the chords | moved by the wrong distance |
+| Mangles.cpp chordVoicing (Mangles.cpp:468) | PROGRESSION: close, spread, bass, pedal, doubled root | clusters, a bass a third below |
+| Mangles.cpp progression, acid, theme, OCTAVE, DEVELOP's OCTAVES, PEDAL and ARP words, chance octave, arpTick (Mangles.cpp:20,39,64,82,121,260,467,497,546,578,1537) | "+ 12" for an octave, "+ 7" for a fifth | a third, a tone and a bit |
+| Mangles.cpp NO_TONE, NI_ROOT (Mangles.cpp:363,691) | a USER mangle's chord tone and root | as above |
+| Mangles.cpp lowestOf, turned, turnChord, buildBar's root test (Mangles.cpp:286,1301,1306,1351,1397) | C/E and other turned chords | the wrong note is moved |
+| Chords.cpp notePc, degreeRoot, chordFromJson, spellChord; Harmony.cpp nameChord, romanChord (Chords.cpp:31,51,67,177; Harmony.cpp:36,76) | chords read as half steps | a triad is a cluster |
+| Song3.cpp chordAt (Song3.cpp:84) | the key's own chord when none is written | the same |
 | Model.cpp lifeInto | a LIFE sub's keys, those in the scale | the wrong keys |
-| Commands.cpp spell, noteEval | what the page asks to be spelt | the same |
-| Process.cpp songCtx, Sequencer.cpp e.chord, Synth.cpp and Micro.cpp setScale, FxPack.cpp scaleMask | twelve bits: which half steps the scale and the chord have, for effects and programs | see "What stays in twelve" |
-| SingerTrack.cpp harmonies, Speech.cpp harmonies and snap | a pitch in half steps, after the tuning | right as it is: they work on pitches, not keys |
+| Commands.cpp spell, noteEval (Commands.cpp:731,783) | what the page asks to be spelt | the same |
+| Process.cpp songCtx, Sequencer.cpp e.chord, Synth.cpp and Micro.cpp setScale, FxPack.cpp scaleMask (Process.cpp:1165; Sequencer.cpp:516; Synth.cpp:235; FxPack.cpp:67) | twelve bits: which half steps the scale and the chord have, for effects and programs | see "What stays in twelve" |
+| SingerTrack.cpp harmonies, Speech.cpp harmonies and snap (Speech.cpp:58,380) | a pitch in half steps, after the tuning | right as it is: they work on pitches, not keys |
 
 ### The page (ui)
 
 | Where | What it does | In 31 equal |
 |---|---|---|
-| model.js noteName, inScale, snapToScale, chordOf | names, the scale's rows, snapping, stamped chords | C# for a key 39 cents above C; stamps are clusters |
-| model.js notePc, degreeRoot, chordPcs, chordKeys, spellChord | the twin of Chords.cpp | the same as the engine's |
-| os/music/theory.js noteName, voice leading, voicings, lattice, inversions | the harmony room | chords in the wrong keys |
-| os/doc/lock.js | the scale and chord lock's lines, chord-tone names | the lines are in the wrong rows |
-| os/app/notes.js | transpose with snap, chord stamps, highlights, octave commands | moved by twelve keys, not an octave |
-| daw-notes.js, daw-note-place.js, daw-note-menu.js, daw-note-space.js | the note grid: black rows, the line under each C, names, drag by an octave, the rows it opens on | black and white rows where there are none; an octave drag lands on a third |
-| kit/keybed.js, daw-playing.js, daw-note-record.js | keys on the screen, an octave up and down | the shift is not an octave |
-| os/doc/sub-life.js | the twin of lifeInto | the same |
+| model.js noteName, inScale, snapToScale, chordOf (model.js:1196,1197,1198,1200) | names, the scale's rows, snapping, stamped chords | C# for a key 39 cents above C; stamps are clusters |
+| model.js notePc, degreeRoot, chordPcs, chordKeys, spellChord (model.js:1675,1679,1689,1703,1719) | the twin of Chords.cpp | the same as the engine's |
+| os/music/theory.js noteName, voice leading, voicings, lattice, inversions (theory.js:90,147,328) | the harmony room | chords in the wrong keys |
+| os/doc/lock.js (lock.js:19,43,45,47,91) | the scale and chord lock's lines, chord-tone names | the lines are in the wrong rows |
+| os/app/notes.js (notes.js:56,126,336) | transpose with snap, chord stamps, highlights, octave commands | moved by twelve keys, not an octave |
+| daw-notes.js, daw-note-place.js, daw-note-menu.js, daw-note-space.js (daw-notes.js:166,179,315; daw-note-place.js:46; daw-note-menu.js:90; daw-note-space.js:14,15) | the note grid: black rows, the line under each C, names, drag by an octave, the rows it opens on | black and white rows where there are none; an octave drag lands on a third |
+| kit/keybed.js, daw-playing.js, daw-note-record.js (keybed.js:11; daw-playing.js:42,43,77; daw-note-record.js:145) | keys on the screen, an octave up and down | the shift is not an octave |
+| os/doc/sub-life.js (sub-life.js:25) | the twin of lifeInto | the same |
 | os/music/scales.js | reading a scale | reads half steps, which is right: see the design |
-| os/app/chords.js `chord.root`, `prog.transpose`; theory.js rootNames | twelve roots to choose from | the roots between them cannot be chosen |
-| music-labels.js microtonalLabel | a key's name in a tuning, the nearest half step and its cents | right, but C half sharp is better than C# -61c |
-| os/app/melody.js, rooms.js (ear and bass lessons), karaoke.js; os/doc/musicxml.js, note-score.js, score-marks.js | lessons and printed music, written for twelve | see "What stays in twelve" |
+| os/app/chords.js `chord.root`, `prog.transpose`; theory.js rootNames (chords.js:36,521) | twelve roots to choose from | the roots between them cannot be chosen |
+| music-labels.js microtonalLabel (music-labels.js:158) | a key's name in a tuning, the nearest half step and its cents | right, but C half sharp is better than C# -61c |
+| os/app/melody.js, rooms.js (ear and bass lessons), karaoke.js; os/doc/musicxml.js, note-score.js, score-marks.js (rooms.js:27,448,460) | lessons and printed music, written for twelve | see "What stays in twelve" |
 
 ## The design
 
@@ -75,6 +77,10 @@ under a lead in 31 plays the same C minor.
 twelve and then heard in 31 is squeezed into a smaller range, so the tuning room offers to bring it over: *Move the notes to
 the nearest pitches* (`tuning.carry`). Notes of the scale go to its notes, the others by their spelling, and one that would be
 off the keyboard comes in by octaves. *Back to twelve keys* moves each to the nearest half step again. Both are one step to undo.
+
+**Which recording, which string.** A model asks which key it is to choose its recording, its string, its fret or its register.
+`Engine::reg` (Process.cpp) answers with the half step nearest to what sounds, so C5 in 31 is played as C5 is in twelve. With twelve
+keys it is the key itself.
 
 **The keyboard is 128 keys.** In 31 equal that is a little over four octaves, C2 to E6; in 53, two and a half. A track's octave
 knob (COARSE in a sound) reaches the rest.

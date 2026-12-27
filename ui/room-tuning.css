@@ -11,6 +11,7 @@
 .t-mid { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; display: flex; flex-direction: column } .t-mid b, .t-mid span { align-self: center; background: rgba(255, 255, 255, .85); border-radius: 6px; padding: 0 6px } .t-mid b { font-size: 24px } .t-mid span { color: var(--pl-soft) }
 .t-table { display: grid; gap: 6px; max-height: 612px; overflow-y: auto } .t-row { display: grid; grid-template-columns: var(--unit) minmax(0, 1fr) 48px; gap: 6px; align-items: center } .pl .t-row .pl-b { justify-content: center; min-width: 0; min-height: var(--unit); padding: 0 } .pl .t-row.on .pl-b { background: var(--pl-ink); color: #fff; box-shadow: none } .t-ratio { color: var(--pl-soft); font-size: 14px; white-space: nowrap }
 /* the note it starts on */
+.t-say.t-stay { margin: 9px 0 }
 .t-carry { display: flex; flex-wrap: wrap; gap: 8px; margin: 9px 0 } .t-carry p { flex: 1 0 100%; margin: 0; color: var(--pl-soft); font-size: 14px }
 .t-home { display: flex; align-items: center; gap: 12px; margin: 6px 0; font-weight: 600; font-size: 14px }
 /* the typed line, and what the song is tuned from, in the width they are given */
