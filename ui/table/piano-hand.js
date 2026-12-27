@@ -49,7 +49,7 @@ function make(o) {
   const rest = g => { if (g.rests || !g.on) return; g.rests = true; touch('finger', { slot: g.slot, key: g.on.key, along: Math.round(g.on.along), press: 60 }); o.says(g.at, msg('tabletop-finger-on', { note: M.noteName(g.on.key) })); };
   const lift = g => { if (g.rests) touch('finger', { slot: g.slot, key: g.on.key, along: Math.round(g.on.along), press: 0 }); g.rests = false; };
   const pluck = (g, q, how) => touch('pluck', { slot: g.slot, key: q.key, along: Math.round(q.along), how });
-  const paper = root.S88PianoRoll.make(o), drop = g => { clearTimeout(g.wait); clearInterval(g.pulls); lift(g); if (g.is === 'key') o.press(g.key, false); if (g.pedal) { back(g.pedal); g.pedal = null; } };
+  const paper = root.S88PianoRoll.make(o), drop = g => { clearTimeout(g.wait); if (g.is === 'roll') paper.free(g); lift(g); if (g.is === 'key') o.press(g.key, false); if (g.pedal) { back(g.pedal); g.pedal = null; } };
   const ears = slot => { if (o.table().chosen !== slot) run('tabletop.choose', { slot }); };
   /** a pedal goes down; what is done when it is let go is in up() */
   const down = (slot, key, id) => { const was = T.value(T.at(o.table(), slot), key) > 50; if (!was) run('tabletop.set', { slot, key, value: 100 }, id); return { slot, key, id, was, t0: performance.now() }; };
@@ -68,7 +68,8 @@ function make(o) {
       if (q.is === 'wood' && !near(t.slot, 'key') && !near(t.slot, 'string')) return false; // (from far off, the case is what it is moved by)
       const g = { ...q, slot: t.slot, from: xy, at: xy, last: xy, far, q, t0: performance.now(), id: 'pn' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); if (q.is === 'wood') { g.is = 'pan'; return true; }
       if (plays) ears(t.slot);
-      if (g.is === 'roll') { g.at0 = q.at; paper.begin(g, xy); } else if (g.is === 'key') { g.vel = q.vel ?? Math.round(52 + 62 * (q.how ?? 0.6)); o.press(g.key, true, null, g.vel); o.says(xy, M.noteName(g.key)); }
+      if (g.is === 'roll' && [...hands.values()].some(x => x !== g && x.is === 'roll' && x.slot === g.slot)) g.is = 'rests'; // (one finger has the paper, and not two)
+      else if (g.is === 'roll') { g.at0 = q.at; paper.begin(g, xy); } else if (g.is === 'key') { g.vel = q.vel ?? Math.round(52 + 62 * (q.how ?? 0.6)); o.press(g.key, true, null, g.vel); o.says(xy, M.noteName(g.key)); }
       else if (g.is === 'string') { g.on = q; if (far) { pluck(g, q, 62); g.done = true; } else g.wait = setTimeout(() => rest(g), RESTS); }
       else if (g.is === 'pedal') { g.pedal = down(t.slot, g.key, g.id); o.says(xy, T.dial(T.kind(t.kind), g.key).name); }
       else if (g.is === 'lid') { g.start = LIDS.reduce((b, v, i) => (Math.abs(v - T.value(t, 'LID')) < Math.abs(LIDS[b] - T.value(t, 'LID')) ? i : b), 0); g.now = LIDS[g.start]; }
@@ -102,7 +103,7 @@ function make(o) {
         }
         return true;
       }
-      if (g.is === 'pedal' || (far < FAR && !g.moved)) return true; g.moved = true; P.dragging = true; const p = place(g, xy), t = T.at(o.table(), g.slot);
+      if (g.is === 'pedal' || g.is === 'rests' || (far < FAR && !g.moved)) return true; g.moved = true; P.dragging = true; const p = place(g, xy), t = T.at(o.table(), g.slot);
       if (g.is === 'tray') {
         if (!p) { o.says(xy, msg('tabletop-lays-' + g.what)); return true; }
         if (run('tabletop.lay', { slot: g.slot, what: g.what, ...p }, g.id) === false) { hands.delete(ev.pointerId); return true; }

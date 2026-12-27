@@ -4,16 +4,18 @@
 // Defines window.S88PianoRoll.make(o) with what S88TablePiano.make is given, and of it say, keep and worn.
 (function (root) {
 'use strict';
-const ACROSS = 50, FAR = 7; // cm: a tear from here on is all of it. px that are no longer still
+const ACROSS = 20, STARTS = 2.2, FAR = 7; // cm: a tear from here on is all of it; from here on it is one. px that are no longer still
 /** @param {any} o */
 function make(o) {
   const { S88: M, S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, { h } = P, { run, stand } = o, PAPER = () => T.dial(T.kind('piano'), 'PAPER');
+  const now_ = g => { const t = T.at(o.table(), g.slot); return t && T.value(t, 'PAPER'); }, mine = g => { const v = now_(g); return v == null || Math.abs(v - g.set) < 0.51; };
   /** as fast as the finger has gone lately (a centimetre is a sixteenth): 1 with the song, 0 held */
   const pull = g => {
+    if (g.set != null && !mine(g)) { clearInterval(g.pulls); g.set = null; g.lost = true; return; } // (its dial was turned meanwhile: the last who takes it has it)
     const now = performance.now(), dt = Math.max(1, now - g.when), took = g.ran / dt * 1000, per = Math.max(20, M.song.bpm || 120) / 15; g.when = now; g.ran = 0; g.goes += (took / per - g.goes) * 0.6;
     const v = Math.abs(g.goes) < 0.04 ? 0 : T.clamp(g.goes, -2, 2), value = Math.round(T.asked(PAPER(), v) * 2) / 2; if (value === g.set) return; g.set = value; run('tabletop.set', { slot: g.slot, key: 'PAPER', value }, g.id); o.keep?.(g.slot, 'PAPER', value);
   };
-  const free = g => { clearInterval(g.pulls); if (g.set == null) return; const value = PAPER().rest; g.set = null; run('tabletop.set', { slot: g.slot, key: 'PAPER', value }, g.id); o.keep?.(g.slot, 'PAPER', value); };
+  const free = g => { clearInterval(g.pulls); if (g.set == null || !mine(g)) { g.set = null; return; } const value = g.had; g.set = null; run('tabletop.set', { slot: g.slot, key: 'PAPER', value }, g.id); o.keep?.(g.slot, 'PAPER', value); };
   /** where in the paper a place on it is, in sixteenths */
   const place = (g, at) => { const t = T.at(o.table(), g.slot); return t?.roll ? T.clamp((o.worn(g.slot)?.told[4] ?? 0) + at, 0, t.roll.length) : 0; };
   /** a MIDI file, as a roll for the piano in this slot */
@@ -29,14 +31,15 @@ function make(o) {
     say('strings', Array.from({ length: many }, (_, i) => root.S88PianoLife.gone(n.more, i)).reduce((a, b) => a + b, 0)); say('hammers', sum(v => v >> 3 & 1)); say('dampers', sum(v => v >> 2 & 1)); say('legs', [0, 1, 2].filter(i => n.told[2] >> i & 1).length); if (n.told[1] > 0.02) l.push(msg('tabletop-left-board', { much: root.S88Units.percent(n.told[1] * 100) })); return l;
   };
   return {
-    begin(g, xy) { Object.assign(g, { when: g.t0, ran: 0, goes: 1, on: g.q, set: null }); g.pulls = setInterval(() => pull(g), 50); pull(g); o.says(xy, msg('tabletop-roll-held')); o.room.held(true); },
+    /** what is let go in any way, a call that comes in too: the paper is not held by a hand that has gone */ free,
+    begin(g, xy) { Object.assign(g, { when: g.t0, ran: 0, goes: 1, on: g.q, set: null, had: now_(g) ?? PAPER().rest }); g.pulls = setInterval(() => pull(g), 50); pull(g); o.says(xy, msg('tabletop-roll-held')); o.room.held(true); },
     move(g, xy, far) {
       const q = stand.touch(g.slot, xy[0], xy[1]); if (!q || q.is !== 'roll') return; if (far > FAR) { g.moved = true; P.dragging = true; }
-      const wide = Math.abs(q.across - g.across), along = Math.abs(q.at - g.at0); if (!g.tears && wide > 6 && wide > along * 1.6) { g.tears = true; g.place = place(g, g.on.at); free(g); }
+      const wide = Math.abs(q.across - g.across), along = Math.abs(q.at - g.at0); if (!g.tears && !g.lost && wide > STARTS && wide > along * 1.6) { g.tears = true; g.place = place(g, g.on.at); free(g); }
       if (g.tears) { g.wide = Math.max(g.wide || 0, wide); g.key2 = q.key; o.says(xy, msg(g.wide > ACROSS ? 'tabletop-tear-off' : 'tabletop-tear')); return; }
       g.ran -= q.at - g.on.at; g.on = q; // (toward the lower spool is on)
     },
-    end(g, done) { free(g); if (g.tears && done) run('tabletop.tear', { slot: g.slot, at: Math.round(g.place * 100) / 100, key: Math.round((g.key + (g.key2 ?? g.key)) / 2), size: g.wide > ACROSS ? 100 : Math.round(T.clamp(g.wide * 1.5, 8, 95)) }); },
+    end(g, done) { free(g); if (g.tears && done) run('tabletop.tear', { slot: g.slot, at: Math.round(g.place * 100) / 100, key: Math.round((g.key + (g.key2 ?? g.key)) / 2), size: g.wide > ACROSS ? 100 : Math.round(T.clamp((g.wide / 0.2822 - 3) / 0.48, 8, 95)) }); },
     /** all that is broken, as one word: the page draws the panel again when it is another */ ruin: t => left(t).join(),
     /** its paper, and what has become of it */
     sets(t, { btn, set }) {
