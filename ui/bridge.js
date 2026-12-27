@@ -941,7 +941,9 @@ function onStatus(raw) {
   if (st.left || M.left?.length) { M.left = st.left || []; M.onLeft?.(M.left); }
   if ((st.grown || 0) !== (M.grown || 0)) { M.grown = st.grown || 0; if (M.grown) M.onGrown?.(M.grown); }
   M.onStatus && M.onStatus(st);
+  for (const f of M.statusTo) f(st);
 }
+M.statusTo = new Set(); // (who else hears each status. A room's window takes itself off as it goes: ui/kit/rack-lamps.js)
 onEvent('s88status', onStatus);
 
 // ------------------------------------------------------------------ the AUDIO track (docs/STELLATE88.md section 44)

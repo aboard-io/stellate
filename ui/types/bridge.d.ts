@@ -134,6 +134,8 @@ interface S88Model {
   onSongChanged?: (song: Song) => void;
   onRecord?: () => void;
   onStatus?: (st: EngineStatus) => void;
+  /** who else hears each status: a room's window adds itself, and takes itself off as it goes */
+  statusTo: Set<(st: EngineStatus) => void>;
   left?: EngineLeft[];
   onLeft?: (list: EngineLeft[], now?: boolean) => void;
   grown?: number; onGrown?: (mb: number) => void;

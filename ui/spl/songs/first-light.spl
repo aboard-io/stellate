@@ -14,7 +14,57 @@ let data = {
     {type: "HALL", p: [90, 35, 45, 90], ret: 80, sync: 0},
   ],
 }
-data.progs = [{id: "p1", name: "ALL", home: {deg: "I", q: "MAJ", inv: 0, beats: 4}, chords: [{deg: "I", q: "MAJ", inv: 0, beats: 4}]}]
+data.progs = [
+  {id: "p1", name: "DARK", chords: [
+    {root: "D", q: "MAJ", inv: 0, beats: 4},
+    {root: "A", q: "SUS4", inv: 1, beats: 4},
+    {root: "B", q: "M7", inv: 1, beats: 4},
+    {root: "G", q: "MAJ", inv: 2, beats: 2},
+    {root: "A", q: "SUS4", inv: 1, beats: 2}
+  ]},
+  {id: "p2", name: "ONE", chords: [
+    {root: "D", q: "MAJ", inv: 0, beats: 4},
+    {root: "A", q: "SUS4", inv: 0, beats: 4},
+    {root: "B", q: "M7", inv: 0, beats: 4},
+    {root: "G", q: "MAJ", inv: 0, beats: 2},
+    {root: "A", q: "SUS4", inv: 0, beats: 2}
+  ]},
+  {id: "p3", name: "SAID", chords: [
+    {root: "D", q: "MAJ", inv: 0, beats: 4},
+    {root: "A", q: "SUS4", inv: 0, beats: 4},
+    {root: "B", q: "M7", inv: 0, beats: 2},
+    {root: "B", q: "MIN", inv: 0, beats: 2},
+    {root: "G", q: "MAJ", inv: 0, beats: 2},
+    {root: "A", q: "SUS4", inv: 0, beats: 2},
+    {root: "D", q: "MAJ", inv: 0, beats: 4},
+    {root: "A", q: "SUS4", inv: 0, beats: 4},
+    {root: "B", q: "M7", inv: 0, beats: 2},
+    {root: "B", q: "MIN", inv: 0, beats: 2},
+    {root: "G", q: "MAJ", inv: 0, beats: 2},
+    {root: "A", q: "SUS4", inv: 0, beats: 2}
+  ]},
+  {id: "p4", name: "PLAIN", chords: [
+    {root: "D", q: "MAJ", inv: 0, beats: 4},
+    {root: "A", q: "SUS4", inv: 0, beats: 4},
+    {root: "B", q: "M7", inv: 0, beats: 4},
+    {root: "G", q: "MAJ", inv: 0, beats: 2},
+    {root: "A", q: "SUS4", inv: 0, beats: 2}
+  ]},
+  {id: "p5", name: "ALL", chords: [
+    {root: "D", q: "MAJ", inv: 0, beats: 4},
+    {root: "D", q: "MAJ", inv: 2, beats: 1},
+    {root: "A", q: "SUS4", inv: 0, beats: 3},
+    {root: "B", q: "M7", inv: 0, beats: 4},
+    {root: "A", q: "0 5 7 10", inv: 3, beats: 2},
+    {root: "A", q: "SUS4", inv: 0, beats: 2},
+    {root: "D", q: "MAJ", inv: 0, beats: 4},
+    {root: "D", q: "MAJ", inv: 2, beats: 1},
+    {root: "A", q: "SUS4", inv: 0, beats: 3},
+    {root: "B", q: "M7", inv: 0, beats: 4},
+    {root: "A", q: "0 5 7 10", inv: 3, beats: 2},
+    {root: "A", q: "SUS4", inv: 0, beats: 2}
+  ]}
+]
 
 let tune = [
   ["D6", 4], ["F#6", 2], ["A6", 2], ["B6", 4], ["A6", 4], ["F#6", 2], ["E6", 2], ["D6", 4], ["E6", 4], ["A5", 4],
@@ -69,10 +119,10 @@ harp.patterns = [{name: "PLAINLY", len: 64, notes: plain}]
 # ---- scenes: wren, thrush, far bird, cello, swarm, harp
 data.scenes = [
   {id: "s1", name: "DARK", color: "SKY", pats: [-1, -1, 0, -1, 0, -1], prog: "p1"},
-  {id: "s2", name: "ONE", color: "GREEN", pats: [2, 0, 0, 0, 0, -1], prog: "p1"},
-  {id: "s3", name: "SAID", color: "GREEN", pats: [0, 0, -1, 0, 0, -1], prog: "p1"},
-  {id: "s4", name: "PLAIN", color: "YELLOW", pats: [2, -1, 0, 0, 0, 0], prog: "p1"},
-  {id: "s5", name: "ALL", color: "RED", pats: [1, 1, 0, 0, 0, 0], prog: "p1"},
+  {id: "s2", name: "ONE", color: "GREEN", pats: [2, 0, 0, 0, 0, -1], prog: "p2"},
+  {id: "s3", name: "SAID", color: "GREEN", pats: [0, 0, -1, 0, 0, -1], prog: "p3"},
+  {id: "s4", name: "PLAIN", color: "YELLOW", pats: [2, -1, 0, 0, 0, 0], prog: "p4"},
+  {id: "s5", name: "ALL", color: "RED", pats: [1, 1, 0, 0, 0, 0], prog: "p5"},
 ]
 data.sections = [
   {scene: "s1", bars: 4}, {scene: "s2", bars: 4}, {scene: "s3", bars: 8}, {scene: "s4", bars: 4}, {scene: "s5", bars: 8}, {scene: "s2", bars: 4},
