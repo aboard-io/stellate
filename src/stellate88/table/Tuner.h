@@ -1,5 +1,6 @@
 // A clockwork that tunes (ui/table/things/tuner). In C++ and not in SPL because it reaches into another thing. It puts its wrench on a
 // pin, turns it, plucks the string to hear, and is satisfied one turn too late. It has no ear, only a cam.
+// What has keys and dampers it opens as a tuner does: a finger puts the string's key down before the wrench turns, without a sound, and holds it.
 // The pins are the instrument's own (World::pins): it goes along them one by one. Where there are none it turns the air at even places.
 #pragma once
 #include "Machine.h"
@@ -11,7 +12,8 @@ class Tuner : public Thing {
     using D = dials::tuner;
     static constexpr float RAIL = 26, OVER = 6, ARM = 8; // (ARM: how much farther out or in than it is set its beam will go for a pin)
     static constexpr int MOST = 96;
-    struct Body { machine::Works works; float along = 0, out = 0; } b;
+    struct Body { machine::Works works; float along = 0, out = 0; int pressed = -1; float held = 0; Vec key; } b; // (pressed: for which stroke; held: for how long yet; key: where)
+    static constexpr float BEFORE = 0.32f;           // seconds
     machine::Clatter iron;
     machine::Looks looks;
     float next = 0, angle = 0; // (for the picture)
@@ -37,8 +39,8 @@ class Tuner : public Thing {
         return pin >= 0 ? row.at[i] : Vec { w.dial(D::REACH), (float(i) - float(many - 1) / 2) * 1.318f, 1 };
     }
     // how far round it has gone before stroke n, in quarters, and how much that one is: never quite the same
-    static float round(const World& w, int n) { return w.dial(D::TWIST) * (float(n % 4096) + 0.2f * w.dice(uint32_t(n) * 17u)); }
-    static float twist(const World& w, int n) { return round(w, n + 1) - round(w, n); }
+    static double round(const World& w, int n) { return double(w.dial(D::TWIST)) * (double(n) + 0.2 * w.dice(uint32_t(n) * 17u)); }
+    static float twist(const World& w, int n) { return float(round(w, n + 1) - round(w, n)); }
 
 public:
     void* body() override { return &b; }
@@ -46,7 +48,7 @@ public:
     void provision(double rate) override { iron.provision(rate, 0.8f); }
     void reset() override { iron.reset(); }
     void begin(World& w) override { b = Body(); look(w); int pin; const Vec at = place(w, 0, pin); b.along = at.y; b.out = at.x; }
-    void seam(World&) override { b.works.seam(); }
+    void seam(World&) override { b.works.seam(); b.pressed = -1; }
     void turned(World&, float rev) override { b.works.turned(rev); }
     float turns() const override { return b.works.shaft.rev; }
     void drive(World& w, double& from, double& to) override { b.works.drive(w, from, to); }
@@ -54,12 +56,30 @@ public:
     void step(World& w) override {
         iron.step(w);
         const float whole = b.works.whole;
-        next = twist(w, b.works.strokes); angle = std::fmod(round(w, b.works.strokes) * 0.25f, 1.f);
+        next = twist(w, b.works.strokes); angle = float(std::fmod(round(w, b.works.strokes) * 0.25, 1.0));
         if (looks.now(w, 256)) { look(w); const Vec at = machine::before(w.me(), b.out, b.along, 1); b.works.looks(w, at, machine::Works::joint(w, at, OVER)); if (row.many > 1) b.works.roof = row.at[0].z; }
         if (b.works.left < 0 || whole - b.works.left > std::min(0.25f, whole * 0.25f)) { // (once its wrench is off the last one)
             int pin; const Vec to = place(w, b.works.strokes, pin);
             const float k = std::min(1.f, w.dt * std::max(9.f, whole > 0 ? 24 / whole : 0.f));
             b.along += (to.y - b.along) * k; b.out += (to.x - b.out) * k;
+        }
+        // its finger, before the stroke. What has no keys has no such place (World::spot)
+        if (b.held > 0) b.held = std::max(0.f, b.held - w.dt);
+        if (const int n = b.works.strokes; b.works.left > 0 && b.works.left <= (whole > 0 ? std::min(BEFORE, whole * 0.6f) : BEFORE) && b.pressed != n) {
+            b.pressed = n;
+            look(w);
+            int pin; const Vec to = place(w, n, pin);
+            Vec key;
+            bool there = false; // (the keys lie on this side of the pins, and well under them)
+            for (int i = 0; i < 3 && pin >= 0 && !there; ++i) there = w.spot(row.pin[pin].key, machine::before(w.me(), to.x - 16 * float(i), to.y, 0), key) && key.z > 0 && key.z < row.at[pin].z - 5;
+            if (there) {
+                Blow o;
+                o.at = machine::before(w.me(), to.x, to.y, 1); o.high = machine::Works::joint(w, o.at, OVER);
+                o.with = WRENCH; o.key = row.pin[pin].key; o.string = row.pin[pin].string; o.n = uint32_t(n) * 6151u + w.seed + 1;
+                b.held = o.press = b.works.left + (whole > 0 ? std::clamp(whole * 0.8f, 0.2f, 2.f) : 2.f);
+                w.blow(o);
+                const Vec l = w.me().local(key); b.key = { l.x, l.y, key.z };
+            } else b.held = 0;
         }
         b.works.step(w, machine::every(2, w.dial(D::EVERY), w.dial(D::THREES)), 0, w.dial(D::LOOSE) * 0.01f, w.dial(D::WAITS) > 0, [&](int n, int at) {
             Blow o;
@@ -78,7 +98,9 @@ public:
     }
     void play(World& w, const Sound&, Sound& out, int n) override { iron.play(w, out, n, w.dial(D::NOISE) * 0.01f); }
     bool quiet() const override { return b.works.still() && iron.quiet(); }
-    int tell(float* to) const override { b.works.tell(to); to[7] = b.along; to[8] = angle; to[9] = next; to[10] = b.out; return 11; } // and where on its rail it is; how far round its wrench stands, in turns; how far it will turn, in quarters; how far out its beam is
+    int tell(float* to) const override { b.works.tell(to); to[7] = b.along; to[8] = angle; to[9] = next; to[10] = b.out; to[11] = finger(); return 12; } // and where on its rail it is; how far round its wrench stands, in turns; how far it will turn, in quarters; how far out its beam is; and its finger
+    // in one number: whether it is down, and where: how far out, aside, and under the pins, cm
+    float finger() const { return float(int(b.held > 0) | int(std::clamp(b.key.x, 0.f, 63.5f) * 2) << 1 | int(std::clamp(b.key.y + 32, 0.f, 63.75f) * 4) << 8 | int(std::clamp(b.works.roof - b.key.z, 0.f, 31.f) + 0.5f) << 16); }
 };
 
 } // namespace tabletop
