@@ -14,8 +14,10 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), LOW = 21, KEYS = 88,
 const FEET = [[-114, -67.4], [-114, 67.4], [99, -26]], LEG = 62;
 // how far a corner goes down that has lost its leg: in front the pedals stop it, and behind nothing does before the table
 const DROPS = [11, 11, LEG - 12], lean = /** @type {any} */ ({});
-/** the paper: its middle [along, high], how it leans, how far apart its holes are */
-const DESK = [-97.6, 101.4], TIP = 1, APART = 0.8, WIDE = 73, over = k => (k > 1 ? (k - LOW - (KEYS - 1) / 2) * APART : k ? -35.7 : 35.7), HALF = 5.6;
+/** the paper: its middle [along, high], how it leans, how far apart its holes are (nine to an inch, as on any roll of eighty-eight notes), how wide it is, how far it goes from the bar to a spool, and how thick a spool is empty and full */
+const DESK = [-97.6, 101.4], TIP = 1, APART = 0.2822, WIDE = 28.6, SIDE = WIDE / 2, over = k => (k > 1 ? (k - LOW - (KEYS - 1) / 2) * APART : k ? -13.5 : 13.5), HALF = 6.4, CORE = 1.1, FULL = 2.6;
+/** a spool with so much paper on it, of so long a roll: how thick it is, and how far round it has gone to get it */
+const wound = (much, all) => { const k = (FULL * FULL - CORE * CORE) / Math.max(1, all), r = Math.sqrt(CORE * CORE + k * clamp(much, 0, all)); return [r, 2 / k * (r - CORE)]; };
 const PAPER = [0.80, 0.71, 0.52], BLACK = [0.012, 0.012, 0.014];
 
 // ---------------------------------------------------------------- shapes
@@ -30,19 +32,22 @@ const shapes = {
   tuft: K => K.join(...Array.from({ length: 7 }, (_, i) => [K.box(0.05, 0.75, 0.05, 0.01), K.mul(K.at((i - 3) * 0.12, 0.2, 0), K.mul(K.tip((i - 3) * 0.32), K.roll(Math.sin(i * 4) * 0.7)))])),
   crack: K => K.sheet((u, v) => [u, 0, (u * 7.3 % 1 < 0.5 ? u * 7.3 % 1 : 1 - u * 7.3 % 1) * 0.12 - 0.03 + (v - 0.5) * 0.09 * Math.sin(Math.PI * Math.min(1, u * 1.02))], 60, 1, 0.02),
   // the paper goes from the upper spool over a brass bar with a hole for every key, down to the lower one
-  desk: K => K.join([K.box(12.6, 0.5, 75.6, 0.2), K.at(0, -0.75, 0)], ...[-1, 1].map(q => [K.box(15.4, 2.6, 1, 0.3), K.at(0, -0.1, q * 38.5)]), ...[-1, 1].map(q => [K.box(3.2, 5, 1.4, 0.2), K.at(-4, -2.6, q * 38.5)])),
-  bar: K => K.box(0.9, 0.5, WIDE, 0.15), pipes: K => K.join(...[0, 1, ...Array.from({ length: KEYS }, (_, i) => LOW + i)].map(k => [K.box(0.3, 0.02, 0.36, 0.005), K.at(0, 0, over(k))])), sheetOf: K => K.box(1, 0.05, 1, 0.01), hole: K => K.box(1, 0.012, 1, 0.004),
+  desk: K => K.join([K.box(9.2, 0.6, WIDE + 1.4, 0.2), K.at(0, -1, 0)], ...[-1, 1].flatMap(q => [[K.box(19.6, 1.3, 0.9, 0.3), K.at(0, -1.7, q * (SIDE + 1.5))], [K.box(2.6, 5, 1.2, 0.2), K.at(-6.4, -4, q * (SIDE + 1.5))], [K.box(2.2, 2.4, 0.9, 0.2), K.at(-6.4, -1.5, q * (SIDE + 1.5))], [K.box(2.2, 2.4, 0.9, 0.2), K.at(6.4, -1.5, q * (SIDE + 1.5))]])),
+  // what winds it: a wheel on the lower spool, one on a shaft under the desk that turns it, and the crank it all goes by
+  wheel: K => K.join([K.gear(6, 1.9, -0.25, 0.25), K.roll(Math.PI / 2)]), pinion: K => K.join([K.gear(3, 0.95, -0.25, 0.25), K.roll(Math.PI / 2)], [K.join([K.lathe([[0.3, -1.2], [0.3, 1.2]], 12), K.roll(Math.PI / 2)]), K.at(0, 0, -0.8)]),
+  bar: K => K.box(0.9, 0.5, WIDE, 0.15), pipes: K => K.join(...[0, 1, ...Array.from({ length: KEYS }, (_, i) => LOW + i)].map(k => [K.box(0.34, 0.02, 0.16, 0.005), K.at(0, 0, over(k))])), sheetOf: K => K.box(1, 0.03, 1, 0.01), hole: K => K.box(1, 0.012, 1, 0.004),
   rag: K => K.sheet((u, v) => [u * (1 + 0.5 * Math.sin(v * 41) * Math.sin(v * 17)), 0.02 + 0.5 * u * u, v - 0.5], 3, 70, 0.04),
   spool: K => K.join([K.lathe([[1, -0.5], [1, 0.5]], 32), K.roll(Math.PI / 2)]),
-  flange: K => K.join(...[-1, 1].map(q => [K.join([K.lathe([[0.001, -0.18], [2.2, -0.18], [2.2, 0.18], [0.001, 0.18]], 32), K.roll(Math.PI / 2)], ...[0, 1, 2].map(i => [K.box(3.2, 0.34, 0.42, 0.05), K.tip(i * Math.PI / 3)])), K.at(0, 0, q * 36.9)])),
+  flange: K => K.join(...[-1, 1].map(q => [K.join([K.lathe([[0.001, -0.12], [3, -0.12], [3.1, 0], [3, 0.12], [0.001, 0.12]], 40), K.roll(Math.PI / 2)], [K.join([K.lathe([[0.35, -1.3], [0.35, 1.3]], 14), K.roll(Math.PI / 2)]), K.at(0, 0, q * 1)], ...[0, 1, 2, 3].map(i => [K.box(0.7, 0.32, 0.7, 0.1), K.at(2 * Math.cos(i * Math.PI / 2), 2 * Math.sin(i * Math.PI / 2), 0)])), K.at(0, 0, q * (SIDE + 0.35))])),
+  knob: K => K.join([K.lathe([[0.001, -0.8], [1, -0.8], [1.15, -0.6], [1.15, 0.6], [1, 0.8], [0.001, 0.8]], 10), K.mul(K.at(0, 0, SIDE + 3), K.roll(Math.PI / 2))]),
 };
 const more = (K, name, given) => {
   if (shapes[name]) return shapes[name](K); const [what, a, b] = name.split('-'); if (a === undefined) return given(name);
   const m = once(what, given); if (!m || m === 'wait') return m;
   if (a === 'body') return part(m, (...p) => isLeg(...p) < 0); if (a.startsWith('leg')) return part(m, (...p) => isLeg(...p) === +a[3]);
-  // eight keys' strings, as many of each as there still are: two bits a key for how many went
+  // eight keys' strings, those of each that there still are: three bits a key for which went
   const look = root.S88TableStand.LOOKS.piano, one = what.endsWith('One'), copper = what.startsWith('copper'), mine = look.STRINGS.filter(s => !copper || look.wound(s.k)), all = mine.flatMap(s => Array.from({ length: one ? 1 : look.strings(s.k) }, (_, j) => [s.k - LOW, j, look.strings(s.k)]));
-  return some(m, all.length, all.flatMap(([i, j, n], at) => { const gone = Math.floor(+b / 4 ** (i % 8)) % 4; return (i >> 3) === +a && (one ? gone < n : j < n - gone) ? [at] : []; }));
+  return some(m, all.length, all.flatMap(([i, j, n], at) => { const went = Math.floor(+b / 8 ** (i % 8)) % 8; return (i >> 3) === +a && (one ? went < 2 ** n - 1 : !(went >> j & 1)) ? [at] : []; }));
 };
 
 // ---------------------------------------------------------------- on what legs
@@ -52,14 +57,16 @@ const stands = (t, q) => {
 };
 const level = (slot, up) => { const l = lean[slot]; return !l ? up : h => { const a = up(h); return a && up(h + l[0] + l[1] * a[0] + l[2] * a[1]); }; };
 
-const whole_ = { hammer: true, damper: true, gone: 0, bare: 0 };
+/** which of a key's strings went, a bit each; and how many */
+const lost = (a, b) => (a & 3) | (b & 8) >> 1, many = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1);
+const whole_ = { hammer: true, damper: true, gone: 0, went: 0, bare: 0 };
 function stand(look, P, t) {
-  const q = t.keep, l = stands(t, q), off = FEET.some((_, i) => q['leg' + i] > 0), worn = i => t.more(WORN + i), worse = i => t.more(WORSE + i);
-  lean[t.slot] = l[0] || l[1] || l[2] ? l : null; let any = false; for (let i = 0; i < KEYS && !any; ++i) any = (worn(i) & 3) > 0;
+  const q = t.keep, l = stands(t, q), off = FEET.some((_, i) => q['leg' + i] > 0), worn = i => t.more(WORN + i), worse = i => t.more(WORSE + i), went = i => lost(worn(i), worse(i));
+  lean[t.slot] = l[0] || l[1] || l[2] ? l : null; let any = false; for (let i = 0; i < KEYS && !any; ++i) any = went(i) > 0;
   /** what is drawn whole while it is whole */
   const own = Object.create(P); own.part = (name, material, colour, o) => {
     if (off && (name === 'case' || name === 'brass')) { P.part(name + '-body', material, colour, o); FEET.forEach((_, i) => { if (!(q['leg' + i] > 0)) P.part(name + '-leg' + i, material, colour, o); }); return; }
-    if (any && /^(steel|copper)(One)?$/.test(name)) { for (let g = 0; g < 11; ++g) { if (name[0] === 'c' && g > 2) break; let mask = 0; for (let i = 0; i < 8; ++i) mask += (worn(g * 8 + i) & 3) * 4 ** i; P.part(name + '-' + g + '-' + mask, material, colour, o); } return; }
+    if (any && /^(steel|copper)(One)?$/.test(name)) { for (let g = 0; g < 11; ++g) { if (name[0] === 'c' && g > 2) break; let mask = 0; for (let i = 0; i < 8; ++i) mask += went(g * 8 + i) * 8 ** i; P.part(name + '-' + g + '-' + mask, material, colour, o); } return; }
     P.part(name, material, colour, o);
   };
   own.in = (o, f) => P.in(o, f); own.light = (...a) => P.light(...a);
@@ -67,7 +74,7 @@ function stand(look, P, t) {
   if (off) FEET.forEach(([x, z], i) => { const f = q['leg' + i]; if (!(f > 0)) return; const w = Math.min(1, f * 1.5), way = i === 2 ? [1, 0.2] : [-0.2, Math.sign(z)]; P.in({ x: x + way[0] * 12 * w, y: 6.4 * w, z: z + way[1] * 12 * w, tip: i === 2 ? -w * 1.5 : 0, roll: i === 2 ? 0 : Math.sign(z) * w * 1.5 }, () => P.in({ x: -x, z: -z }, () => { P.part('case-leg' + i, 'enamel', BLACK); P.part('brass-leg' + i, 'metal', 'brass'); })); });
   const life = {
     /** what is left of a key: its hammer, its damper, how many strings are gone, how bare its felt is */
-    key: k => { const w = worn(k - LOW), b = worse(k - LOW) & 15; return w || b ? { hammer: !(w & 8), damper: !(w & 4), gone: w & 3, bare: b / 15 } : whole_; },
+    key: k => { const w = worn(k - LOW), b = worse(k - LOW) & 15; return w || b ? { hammer: !(w & 8), damper: !(w & 4), gone: many(lost(w, b)), went: lost(w, b), bare: (b & 7) / 7 } : whole_; },
     /** all that is there only when something is broken, and the paper */
     rest(px) {
       const crack = t.told[1] || 0;
@@ -88,21 +95,23 @@ function paper(P, t, q) {
   const T = root.S88Tabletop, r = q.of === t.roll ? q.holes : (q.of = t.roll, q.holes = T.holes(t.roll)); let at = t.told[4] || 0; const goes = t.told[5] || 0;
   if (q.at == null || Math.abs(q.at - at) > 3 || t.still) q.at = at; else q.at += (at - q.at) * Math.min(1, t.dt * 24); at = q.at; const ends = r.again || r.parts < 0 ? 9 : r.parts - at, off = t.told[6] > 0;
   P.in({ x: DESK[0], y: DESK[1], tip: TIP }, () => {
-    P.part('desk', 'enamel', BLACK); const far = clamp(at / Math.max(1, r.length), 0, 1), low = 0.9 + 0.8 * far, high = 0.9 + 0.8 * (1 - far);
-    for (const [x, w] of [[-6.6, low], [6.6, high]]) P.in({ x, y: 0.1, tip: at / 1.6 }, () => { P.part('flange', 'enamel', 'blue'); P.part('spool', 'paper', [0.72, 0.62, 0.42], { size: [w, w, 71] }); });
-    P.part('bar', 'metal', 'brass', { y: -0.2 }); P.part('pipes', 'flat', [0.03, 0.02, 0.02], { y: 0.06 });
+    // (each spool goes round as fast as the paper leaves it or comes to it: the thin one faster. The paper lies on the top of both)
+    P.part('desk', 'enamel', BLACK); const all = Math.max(1, r.length), [low, on_] = wound(at, all), [high, from_] = wound(all - at, all);
+    for (const [x, w, a] of [[-HALF, low, on_], [HALF, high, -from_]]) P.in({ x, y: 0.1 - w, tip: a }, () => { P.part('flange', 'metal', 'brass'); P.part('knob', 'enamel', 'blue'); P.part('spool', 'paper', [0.72, 0.62, 0.42], { size: [w, w, WIDE - 0.4] }); });
+    P.in({ x: -HALF, y: 0.1 - low, z: -SIDE - 2.2 }, () => { P.part('wheel', 'metal', 'brass', { tip: on_ }); P.part('pinion', 'steel', 'steel', { x: 2.02, y: -2.02, tip: -on_ * 2 + 0.13 }); });
+    P.part('bar', 'metal', 'brass', { y: -0.2 }); P.part('pipes', 'flat', [0.03, 0.02, 0.02], { y: 0.05 });
     const top = Math.min(HALF, ends), bottom = off ? HALF : -HALF; if (top > bottom) { P.part('sheetOf', 'paper', PAPER, { x: (top + bottom) / 2, y: 0.1, size: [top - bottom, 1, WIDE] }); if (top < HALF) P.part('rag', 'paper', PAPER, { x: top - 0.1, y: 0.1, size: [0.7, 1, WIDE] }); }
-    if (off && Math.abs(goes) > 0.05) P.part('rag', 'paper', PAPER, { x: -6.4, y: low, tip: 1.2 + Math.sin(at * 3.7) * 0.9, size: [2.6, 1, WIDE] });
+    if (off && Math.abs(goes) > 0.05) P.part('rag', 'paper', PAPER, { x: -HALF, y: 0.1, tip: 1.2 + Math.sin(at * 3.7) * 0.9, size: [2.6, 1, WIDE] });
     const l = r.holes, show = by => {
-      let lo = 0, hi = l.length; while (lo < hi) { const m = (lo + hi) >> 1; if (l[m][0] < at + by - 5.5 - 64) lo = m + 1; else hi = m; }
-      for (let i = lo, n = 0; i < l.length && n < 200; ++i) { const [a, k, long, v] = l[i], from = Math.max(-5.5, a - at - by), to = Math.min(top, a + long - at - by); if (from >= HALF) break; if (to - from < 0.05) continue; ++n; const on = from <= 0 && to > 0; P.part('hole', 'flat', on ? [0.9, 0.42, 0.12] : [0.05, 0.03, 0.025], { x: (from + to) / 2, y: 0.135, z: over(k), size: [to - from, 1, k > 1 ? 0.36 + 0.24 * v / 127 : 0.9], glow: on ? 1.6 : 1 }); }
+      let lo = 0, hi = l.length; while (lo < hi) { const m = (lo + hi) >> 1; if (l[m][0] < at + by - HALF - 64) lo = m + 1; else hi = m; }
+      for (let i = lo, n = 0; i < l.length && n < 200; ++i) { const [a, k, long, v] = l[i], from = Math.max(-HALF, a - at - by), to = Math.min(top, a + long - at - by); if (from >= HALF) break; if (to - from < 0.05) continue; ++n; const on = from <= 0 && to > 0; P.part('hole', 'flat', on ? [0.9, 0.42, 0.12] : [0.05, 0.03, 0.025], { x: (from + to) / 2, y: 0.122, z: over(k), size: [to - from, 1, k > 1 ? 0.15 + 0.08 * v / 127 : 0.36], glow: on ? 1.6 : 1 }); }
     };
     if (!off) { show(0); if (r.again) { show(r.length); show(-r.length); } }
   });
 }
 const under = up => { // (where the line of sight goes through the slope of the desk)
   const a = up(DESK[1]), b = up(DESK[1] + 10); if (!a || !b) return null; const sx = (b[0] - a[0]) / 10, sz = (b[1] - a[1]) / 10, u = (a[0] - DESK[0]) / (Math.cos(TIP) - sx * Math.sin(TIP)), z = a[1] + sz * u * Math.sin(TIP);
-  return Math.abs(u) < 8.4 && Math.abs(z) < 38.5 ? { is: 'roll', at: u, key: clamp(Math.round(z / APART + LOW + (KEYS - 1) / 2), LOW, LOW + KEYS - 1), across: z } : null;
+  return Math.abs(u) < 9.6 && Math.abs(z) < SIDE + 4 ? { is: 'roll', at: u, key: clamp(Math.round(z / APART + LOW + (KEYS - 1) / 2), LOW, LOW + KEYS - 1), across: z } : null;
 };
 
 /** the lid as boxes [x, y, z (its middle), long, thick, deep, how it leans]; 0 shut, 1 and 2 open on its short and its long prop, 3 off */
@@ -111,5 +120,7 @@ const roofs = (look, lid) => {
   for (let x = lid ? -86 : -118; x < 134; x += 20) { const w = Math.min(20, 137 - x), deep = look.bend(x + w / 2) + 78.4; if (deep < 4) continue; out.push([x + w / 2, 100.6 + Math.sin(a) * deep / 2, -78.4 + Math.cos(a) * deep / 2, w, 1.8, deep, -a]); }
   return out;
 };
-root.S88PianoLife = { stand, more, level, paper: under, roofs, WORN, WORSE, desk: DESK, over };
+/** the piano on the legs it has: { lean, gone(one of its solids) }, for what is thrown at it. off: a bit for each leg that went */
+const hangs = off => { const t = { told: [0, 0, off], dt: 0 }, l = stands(t, Object.fromEntries(FEET.map((_, i) => ['leg' + i, off >> i & 1]))); return { lean: off ? l : null, gone: q => q[3] < 9 && FEET.some((f, i) => off >> i & 1 && Math.hypot(q[1] - f[0], q[2] - f[1]) < 1) }; };
+root.S88PianoLife = { hangs, gone: (more, i) => many(lost(more[WORN + i] || 0, more[WORSE + i] || 0)), stand, more, level, paper: under, roofs, WORN, WORSE, desk: DESK, over };
 })();

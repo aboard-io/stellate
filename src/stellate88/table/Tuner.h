@@ -8,7 +8,7 @@ namespace tabletop {
 
 class Tuner : public Thing {
     using D = dials::tuner;
-    static constexpr float RAIL = 26;
+    static constexpr float RAIL = 26, OVER = 6;
     struct Body { machine::Works works; float along = 0; } b;
     machine::Clatter iron;
     // it goes back and forth over its row, so many strokes to a string
@@ -31,10 +31,11 @@ public:
     void step(World& w) override {
         iron.step(w);
         b.along += (along(w, b.works.strokes) - b.along) * std::min(1.f, w.dt * 9);
-        if ((w.now & 255) == 0) b.works.looks(w, machine::before(w.me(), w.dial(D::REACH), b.along, 1));
+        if ((w.now & 255) == 0) { const Vec at = machine::before(w.me(), w.dial(D::REACH), b.along, 1); b.works.looks(w, at, machine::Works::joint(w, at, OVER)); }
         b.works.step(w, machine::every(2, w.dial(D::EVERY), w.dial(D::THREES)), 0, w.dial(D::LOOSE) * 0.01f, w.dial(D::WAITS) > 0, [&](int n, int at) {
             Blow o;
             o.at = machine::before(w.me(), w.dial(D::REACH), along(w, n), 1);
+            o.high = machine::Works::joint(w, o.at, OVER);
             o.with = WRENCH; o.twist = w.dial(D::TWIST) * (0.8f + 0.4f * w.dice(uint32_t(n) * 17u)); o.grams = 90; o.speed = 30;
             o.n = uint32_t(n) * 6151u + w.seed; o.when = float(at);
             w.blow(o);

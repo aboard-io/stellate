@@ -83,6 +83,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             p.pin[p.pins][0] = at;
             p.pin[p.pins++][1] = std::clamp(float(q[1].num(80)), 1.f, 100.f) * 0.01f;
         }
+        for (int a = 1; a < p.pins; ++a) for (int c = a; c > 0 && p.pin[c][0] < p.pin[c - 1][0]; --c) std::swap(p.pin[c], p.pin[c - 1]); // (in their order: Pins.h looks only at those beside it)
         for (const Json& q : t["lies"].items()) { // [which, over which key, how far along]
             if (p.laid >= MOST_LAID) break;
             const float key = float(q[1].num(60)), at = float(q[2].num(50));
@@ -100,7 +101,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
                 p.roll.most = std::max(p.roll.most, h.len);
                 l.push_back(h);
             }
-            p.roll.holes = l.data(); p.roll.many = int(l.size());
+            p.roll.holes = l.data(); p.roll.many = int(l.size()); p.roll.cut = s.serial;
             p.roll.length = std::clamp(num(roll, "length", 64), 1.f, 65536.f); p.roll.from = std::clamp(num(roll, "from", 0), 0.f, 65536.f);
             p.roll.parts = num(roll, "parts", -1); p.roll.again = roll["again"].integer(0) != 0;
         }

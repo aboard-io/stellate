@@ -100,6 +100,84 @@ public:
         return 101.5f + out * std::tan(lean);
     }
 
+    // how high a part's upper side is over the floor, the piano standing level
+    static float height(const Put& p, float x, float y, const Place& on) {
+        switch (on.part) {
+        case KEY: { const int n = on.key % 12; return n == 1 || n == 3 || n == 6 || n == 8 || n == 10 ? 75.2f : 74; }
+        case STRING: return on.key < 41 ? 90.1f + 1.5f * on.along : OVER;
+        case SOUNDBOARD: return 84.6f;
+        case PLATE: return inside(x, y, 13) ? 91 : 88;
+        case PINS: return 89.8f;
+        case TOPLID: return SHUT;
+        default: {
+            float top = -1;
+            p.each([&](const Solid& part, float out) { top = std::max(top, part.roof({ x - out, y, 0 })); });
+            return top > 0 ? top : 100.6f;
+        }
+        }
+    }
+    // what a line meets on it, as it stands by now: on the legs it has, its lid where that is
+    bool face(const World& w, int me, Vec from, Vec way, float far, Met& m) const override {
+        const Put& p = w.put[me];
+        const PianoLife::Hang hang = PianoLife::hangs(b.life);
+        const int now_ = lid(w, me);
+        const float c = s88m::cos(p.turn), s_ = s88m::sin(p.turn);
+        const Vec o = p.local(from), go { way.x * c + way.y * s_, way.y * c - way.x * s_, way.z };
+        const auto found = [&](Vec at_, const Place& on, Vec n) {
+            n.x -= hang.x * n.z; n.y -= hang.y * n.z;
+            n = n * (1 / std::max(1e-6f, length(n)));
+            m.on = true; m.at = from + way * dot(at_ - o, go); m.normal = { n.x * c - n.y * s_, n.x * s_ + n.y * c, n.z };
+            m.part = on.part; m.along = on.along;
+            m.which = on.part == LEGS ? PianoLife::leg(at_) : on.key;
+        };
+        if (go.z < -0.7f) for (int over = now_ < 3; over >= 0; --over) { // (its lid, if it comes from over that; then what lies open)
+            float d = (o.z - 101) / -go.z, top = 0;
+            Place on; Vec n { 0, 0, 1 };
+            bool any = true;
+            for (int i = 0; i < 4 && any; ++i) {
+                const Vec q = o + go * d;
+                if (over && now_ == 0) { on = part({ q.x, q.y, 90 }, 0); if (on.part != TOPLID) { any = false; break; } top = SHUT; }
+                else if (over) {
+                    top = roof(q.x, q.y, now_); on = { TOPLID };
+                    if (top < 0) { any = false; break; }
+                    n = { 0, now_ == 1 ? -0.231f : -0.7265f, 1 };
+                } else {
+                    on = part({ q.x, q.y, 90 }, 3);
+                    if (!on.part) { any = false; break; }
+                    top = height(p, q.x, q.y, on);
+                }
+                d = (o.z - top - hang.at(q.x, q.y)) / -go.z;
+            }
+            if (!any || d < -0.5f) continue;
+            if (d > far) return true;
+            found(o + go * d, on, n);
+            return true;
+        }
+        if (go.z < -0.7f) return true;
+        // along the table: on until it is in a leg that is there, in the lyre, or in the wall
+        for (float d = 0; d <= far + 1e-3f; d += 0.5f) {
+            const Vec q = o + go * d;
+            const float z = q.z - hang.at(q.x, q.y);
+            if (z < 61.8f) {
+                for (int i = 0; i < Wear::LEGS; ++i) {
+                    const float x = q.x - PianoLife::FEET[i][0], y = q.y - PianoLife::FEET[i][1], half = z < 8 ? 5.5f : 6.8f;
+                    if (b.life.wear.leg[i] == 255 || std::max(std::fabs(x), std::fabs(y)) > half) continue;
+                    found(q, { LEGS }, std::fabs(x) > std::fabs(y) ? Vec { std::copysign(1.f, x), 0, 0 } : Vec { 0, std::copysign(1.f, y), 0 });
+                    m.which = i;
+                    return true;
+                }
+                if (z > 3 && std::fabs(q.x + 98) < 8 && std::fabs(q.y) < 19.5f) { found(q, { LEGS }, go * -1.f); m.which = -1; return true; }
+                continue;
+            }
+            if (z > 101 || !inside(q.x, q.y)) continue;
+            const float in = 2; // (which wall: the nearest)
+            const Vec n = q.y < -78 + in ? Vec { 0, -1, 0 } : q.x < -137 + in ? Vec { -1, 0, 0 } : q.x > 137 - in ? Vec { 1, 0, 0 } : Vec { (bend(q.x - 1) - bend(q.x + 1)) / 2, 1, 0 };
+            found(q, { CASE }, n);
+            return true;
+        }
+        return true;
+    }
+
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void provision(double sr) override {
@@ -116,6 +194,7 @@ public:
     }
     void reset() override {
         s.reset(); life.reset(); blow.reset();
+        for (Due& q : due) q.at = -1;
         for (auto& row : off) std::fill(std::begin(row), std::end(row), 0.f);
         low[0] = low[1] = 0; std::fill(iX, iX + IRON, 0.f); box[0][0] = box[0][1] = box[1][0] = box[1][1] = 0;
         std::fill(iY1, iY1 + IRON, 0.f); std::fill(iY2, iY2 + IRON, 0.f); rings = 0;
@@ -133,6 +212,7 @@ public:
         const bool mine = w.chosen == w.self; // (the track's notes and pedals are its own)
         for (int i = 0; i < p.laid; ++i) list[i] = { p.lies[i].what, p.lies[i].key, p.lies[i].at };
         s.lay(list, p.laid);
+        for (Due& q : due) if (q.at >= 0) q.at = 0; // (a step that was cut short)
         life.step(w, b.life, s);
         foot[0] = std::max({ w.dial(D::SOFT) * 0.01f, mine ? w.soft : 0.f, life.soft(b.life) });
         foot[1] = std::max(w.dial(D::SOSTENUTO) * 0.01f, mine && w.sostenuto ? 1.f : 0.f);
@@ -214,6 +294,10 @@ public:
         }
         if (at_.part != KEY && at_.part < CASE && how > 0.25f) s.shake(how * 0.6f); // (what lies loose hears of it)
     }
+    // a blow that is still to sound: at its own sample, and not at the step's first
+    struct Due { int at = -1; float push = 0, hard = 0; Place on; float grams = 0, speed = 0, sharp = 0, wide = 1, y = 0; } due[12];
+    void lands(const Due& q) { blow.wood(q.push, q.hard); if (q.push > 0.05f) blow.room(0.5f); hit(q.on, q.grams, q.speed, q.sharp, q.wide, q.y, 0.86f); }
+    void land(const Due& q) { for (Due& d : due) if (d.at < 0) { d = q; return; } lands(q); }
     // what falls on it: on its strings, or on whatever part is there
     bool meets(World& w, Loose& q) override {
         const Vec p = w.me().local(q.at);
@@ -225,21 +309,23 @@ public:
     }
     // hit by a machine: docs/TABLE-THINGS.md, "A blow"
     bool struck(World& w, const Blow& q) override {
-        const Vec p = w.me().local(q.at);
+        // (what World found, on the piano as it hangs; or, asked with no more than a place, what is there)
+        const bool met = q.met.on && q.met.part > NOTHING && q.met.slot == w.self;
+        const Vec p = w.me().local(met ? q.met.at : q.at);
         if (!inside(p.x, p.y, -3)) return false;
         const int now_ = lid(w);
         // (level, it meets the wall that it comes to. From above, whatever is there: an open lid first)
         const bool wall = std::fabs(q.way.z) < 0.45f && (p.z < 68 || !inside(p.x, p.y, 8));
         const float up = roof(p.x, p.y, now_);
-        const Place at_ = wall ? Place { p.z < 60 ? LEGS : CASE } : up > 0 && p.z > up - 4 ? Place { TOPLID } : part({ p.x, p.y, std::max(p.z, 61.f) }, now_);
+        const Place at_ = met ? Place { Part(q.met.part), q.met.part == LEGS ? -1 : q.met.which, q.met.along } : wall ? Place { p.z < 60 ? LEGS : CASE } : up > 0 && p.z > up - 4 ? Place { TOPLID } : part({ p.x, p.y, std::max(p.z, 61.f) }, now_);
         if (!at_.part) return false;
         harm(w, at_, q, p);
         if (q.with == WRENCH) return true;
-        if (w.unheard(int(q.when))) return true;
+        const int when = std::clamp(int(q.when), 0, STEP - 1);
+        if (w.unheard(when)) return true;
         // (what is heavy lies on what it hits, and its strings do not swing the more for it: PianoBlow.h has the rest of its weight)
         const float push = q.grams * q.speed * 1e-5f;
-        blow.wood(push, q.with >= BRASS ? 0.9f : q.with == WOOD ? 0.6f : 0.15f); if (push > 0.05f) blow.room(0.5f);
-        hit(at_, at_.part == STRING ? std::min(q.grams, 26 + 5 * across(q, w.me().turn) / 1.4f) * (q.with >= WOOD ? 1.f : 0.35f) : std::min(q.grams, 3e5f / std::max(1.f, q.speed)), at_.part == STRING ? std::min(q.speed, 420.f) : q.speed, q.with >= BRASS ? (at_.part == STRING ? 0.3f + 0.25f * q.sharp : std::max(0.5f, q.sharp)) : q.with == WOOD ? 0.4f : 0.1f, across(q, w.me().turn), p.y, 0.86f); // (hard by the bridge a string does not give, and would only bang)
+        land({ when, push, q.with >= BRASS ? 0.9f : q.with == WOOD ? 0.6f : 0.15f, at_, at_.part == STRING ? std::min(q.grams, 26 + 5 * across(q, w.me().turn) / 1.4f) * (q.with >= WOOD ? 1.f : 0.35f) : std::min(q.grams, 3e5f / std::max(1.f, q.speed)), at_.part == STRING ? std::min(q.speed, 420.f) : q.speed, q.with >= BRASS ? (at_.part == STRING ? 0.3f + 0.25f * q.sharp : std::max(0.5f, q.sharp)) : q.with == WOOD ? 0.4f : 0.1f, across(q, w.me().turn), p.y }); // (hard by the bridge a string does not give, and would only bang)
         return true;
     }
     // what a blow does to it that lasts
@@ -280,7 +366,12 @@ public:
         float hears[STEP], loud = w.dial(D::LOUD);
         for (int i = 0; i < n; ++i) hears[i] = 0.5f * (in.l[0][i] + in.r[0][i]);
         float *l = out.l[0], *r = out.r[0];
-        s.play(l, r, n, hears);
+        for (int from = 0; from < n;) {
+            int to = n;
+            for (Due& q : due) if (q.at >= 0) { if (q.at <= w.into + from) { const Due now_ = q; q.at = -1; lands(now_); } else to = std::min(to, q.at - w.into); }
+            s.play(l + from, r + from, to - from, hears + from);
+            from = to;
+        }
         if (s.ruin.loud()) blow.room(0.5f);
         blow.play(l, r, n, loud);
         if (rings > 0) { // the plate
@@ -315,7 +406,7 @@ public:
             at = (at + 1) & (BACK - 1);
         }
     }
-    bool quiet() const override { return life.quiet(b.life) && blow.quiet() && s.quiet() && rings <= 0; }
+    bool quiet() const override { for (const Due& q : due) if (q.at >= 0) return false; return life.quiet(b.life) && blow.quiet() && s.quiet() && rings <= 0; }
     int tell(float* to) const override { // how loud its strings are, all of them together
         float all = 0;
         for (int i = 0; i < KEYS; ++i) all += s.level(LOW + i);

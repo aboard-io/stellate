@@ -268,7 +268,7 @@ C.defs('tabletop', [
   act('gather', { one: 'int?' }, () => null, { noGen: true }),
   act('unroll', { slot: 'int' }, c => { const slot = slotOf(c, rolled_); return slot == null ? null : { slot }; }, players),
   act('tear', { slot: 'int', at: 'num', key: 'int?', size: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, rolled_); return t ? { slot: t.slot, at: r() * t.roll.length, key: 40 + Math.floor(r() * 40), size: 10 + Math.floor(r() * 60) } : null; }, players),
-  act('wear', { slot: 'int', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...players, opts: () => T.WORN.map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
+  act('wear', { slot: 'int', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...players, opts: () => T.WORN.filter((/** @type {string} */ w) => !/\d/.test(w)).map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
   act('mend', { slot: 'int?' }, c => { const slot = slotOf(c, plays_); return slot == null ? null : { slot }; }, players),
   act('scars', { slot: 'int?', list: 'list?' }, () => null, { ...players, noGen: true,
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wornOut(c, a) && (!!a.list || !!M.call), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wornOut(c, a) ? msg('tabletop-why-no-wear') : msg('tabletop-why-no-engine')),

@@ -8,24 +8,38 @@ const root = /** @type {any} */ (window), Throw = root.S88TableThrow, { load, KI
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v)), r2 = (/** @type {number} */ v) => Math.round(v * 100) / 100;
 Throw.roofs = (/** @type {any} */ t) => { const l = root.S88TableStand?.LOOKS.piano; return l && t.kind === 'piano' ? root.S88PianoLife.roofs(l, clamp(Math.round(root.S88Tabletop.value(t, 'LID') / 100 * 3), 0, 3)) : []; };
 
+Throw.hangs = (/** @type {any} */ t) => { const now = root.S88?.status?.tabletop?.things?.[t.slot], off = now ? now[5] : root.S88Tabletop.asWorn(t).told[2]; return root.S88PianoLife.hangs(off | 0); };
+
 // ======================================================================= the picture
 /** @type {any} */ let flight = null, /** @type {any} */ held = null;
 const secs = () => performance.now() / 1000, matrix = (/** @type {any} */ p, /** @type {any} */ q) => { const { x, y, z, w } = q; return new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y), 0, 2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x), 0, 2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y), 0, p.x, p.y, p.z, 1]); };
 /** where the one that flies is by now, or null when it lies */
 const flying = () => { if (!flight) return null; const f = (secs() - flight.t0) * 60, p = flight.path, n = p.length / 7, i = Math.floor(f); if (i >= n - 1) { flight = null; return null; } const u = f - i, at = (/** @type {number} */ e) => p[i * 7 + e] + (p[i * 7 + 7 + e] - p[i * 7 + e]) * u; let d = 0; for (let e = 3; e < 7; ++e) d += p[i * 7 + e] * p[i * 7 + 7 + e]; const s = d < 0 ? -1 : 1, q = [3, 4, 5, 6].map(e => p[i * 7 + e] * (1 - u) + s * p[i * 7 + 7 + e] * u), l = Math.hypot(...q) || 1; return { x: at(0), y: at(1), z: at(2), q: { x: q[0] / l, y: q[1] / l, z: q[2] / l, w: q[3] / l } }; };
+/** burnt clay: three holes right through it, and no face of it quite even */
+const clay = () => {
+  const m = { v: /** @type {number[]} */ ([]), i: /** @type {number[]} */ ([]) }, W = 21.5, H = 6.5, D = 10.2, R0 = 1.75, N = 32, some = (/** @type {number} */ n) => { const s = Math.sin(n * 127.1) * 43758.5; return s - Math.floor(s) - 0.5; }; let n = 0;
+  const put = (/** @type {number[]} */ p, /** @type {number[]} */ q, u = 0, v = 0) => { const a = [0, 1, 2].map(k => q[k] + some(++n) * 0.34), l = Math.hypot(...a); m.v.push(...p, a[0] / l, a[1] / l, a[2] / l, u, v); return m.v.length / 8 - 1; }, four = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ c, /** @type {number} */ d) => m.i.push(a, b, c, c, b, d);
+  for (const x of [-W / 3, 0, W / 3]) for (const s of [-1, 1]) for (let i = 0, was = null; i <= N; ++i) { // (the faces about the holes, and the holes)
+    const a = i / N * Math.PI * 2, c = Math.cos(a), z = Math.sin(a), far = 1 / Math.max(Math.abs(c) / (W / 6), Math.abs(z) / (D / 2)), row = [put([x + c * far, s * H / 2, z * far], [0, s, 0]), put([x + c * (R0 + 0.25), s * H / 2, z * (R0 + 0.25)], [0, s, 0]), put([x + c * R0, s * (H / 2 - 0.25), z * R0], [-c, s, -z]), put([x + c * R0, 0, z * R0], [-c, 0, -z])]; if (was) for (let k = 0; k < 3; ++k) four(was[k], was[k + 1], row[k], row[k + 1]); was = row;
+  }
+  for (const s of [-1, 1]) for (const [far, wide, end] of [[D / 2, W, 0], [W / 2, D, 1]]) for (let i = 0, was = null, k = Math.round(wide); i <= k; ++i) { const row = [0, 1, 2, 3, 4].map(j => { const e = (i / k - 0.5) * wide, y = (j / 4 - 0.5) * H, o = s * (far + (i && i < k && j && j < 4 ? some(i * 9 + j + s) * 0.09 : 0)); return put(end ? [o, y, e] : [e, y, o], end ? [s, 0, 0] : [0, 0, s]); }); if (was) for (let j = 0; j < 4; ++j) four(was[j], was[j + 1], row[j], row[j + 1]); was = row; }
+  return m;
+};
+const CLAY = [0.36, 0.115, 0.062];
 const look = {
   shapes: (/** @type {any} */ K) => ({
-    brick: K.join([K.box(21.5, 6.5, 10.2, 0.5), K.at(0, 0, 0)]), holes: K.join(...[-6, 0, 6].map(x => [K.lathe([[0.001, 3.27], [1.6, 3.27], [1.6, 3.2]], 24), K.at(x, 0, 0)])),
+    brick: clay(), band: K.join(...[-1, 1].flatMap(s => [[K.box(3.4, 0.12, 10.5, 0.05), K.at(3.58, s * 3.27, 0)], [K.box(3.4, 6.7, 0.12, 0.05), K.at(3.58, 0, s * 5.17)]])),
     ball: K.lathe(Array.from({ length: 25 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 24; return [Math.max(0.0005, Math.cos(a) * 3.3), Math.sin(a) * 3.3]; }), 40), seam: K.tube(Array.from({ length: 81 }, (_, i) => { const a = i / 80 * K.TAU, b = 0.44, p = [Math.cos(a) + b * Math.cos(3 * a), Math.sin(a) - b * Math.sin(3 * a), 2 * Math.sqrt(b) * Math.sin(2 * a)], l = 3.3 / Math.hypot(...p); return p.map(v => v * l); }), 0.13, 6),
     coin: K.lathe([[0.001, -0.1], [1.2, -0.1], [1.25, -0.06], [1.25, 0.06], [1.2, 0.1], [1.05, 0.1], [1, 0.06], [0.001, 0.06]], 40),
     handle: K.join([K.tube([[-19, 0, 0], [6, 0, 0]], 0.8, 14)]), maul: K.join([K.lathe([[0.001, -5.25], [2.7, -5.25], [3.1, -4.6], [3.1, 4.6], [2.7, 5.25], [0.001, 5.25]], 36), K.mul(K.at(8.5, 0, 0), K.roll(Math.PI / 2))]), hoop: K.join(...[-1, 1].map(q => [K.lathe([[3.05, -0.5], [3.2, -0.5], [3.2, 0.5], [3.05, 0.5]], 36), K.mul(K.at(8.5, 0, q * 3.7), K.roll(Math.PI / 2))])),
-    haft: K.join([K.tube(Array.from({ length: 24 }, (_, i) => { const u = i / 23; return [-30 + 47 * u, 0, 0.9 * Math.sin(u * 5.4)]; }), 1.15, 14)]),
-    blade: (() => { const m = K.box(1, 1, 1, 0.02); for (let i = 0; i < m.v.length; i += 8) { const u = m.v[i + 2] + 0.5; m.v[i] = 18 + m.v[i] * (6.2 + 7 * u * u); m.v[i + 1] *= 2.7 * (1 - 0.93 * u); m.v[i + 2] = -5.5 + 14 * u; } return m; })(),
+    wrap: K.join([K.lathe([[0.95, -5], [1.02, -4.8], [1.02, 4.8], [0.95, 5]], 20), K.mul(K.at(-13, 0, 0), K.tip(Math.PI / 2))]), rim: K.lathe([[1.27, -0.08], [1.3, 0], [1.27, 0.08], [1.2, 0.11], [1.2, -0.11], [1.27, -0.08]], 40),
+    grip: K.join([K.tube(Array.from({ length: 10 }, (_, i) => { const u = i / 9 * 0.42; return [-30.2 + 47 * u, 0, 0.9 * Math.sin(u * 5.4)]; }), 1.32, 14)]), haft: K.join([K.tube(Array.from({ length: 24 }, (_, i) => { const u = i / 23; return [-30 + 47 * u, 0, 0.9 * Math.sin(u * 5.4)]; }), 1.15, 14)]),
+    blade: (() => { const m = K.box(1, 1, 1, 0.02); for (let i = 0; i < m.v.length; i += 8) { const u = m.v[i + 2] + 0.5; m.v[i] = 18 + m.v[i] * (6.2 + 6.2 * u * u); m.v[i + 1] *= 2.7 * (1 - 0.93 * u); m.v[i + 2] = -5.5 + 14 * u; } return m; })(),
   }),
   draw(/** @type {any} */ P, /** @type {any} */ t) {
     const { T, state, frame } = t, one = (/** @type {string} */ what, /** @type {any} */ p) => { P.M = frame(matrix(p, p.q)); const B = 'blue';
-      if (what === 'brick') { P.part('brick', 'rubber', B); P.part('holes', 'flat', [0.02, 0.03, 0.06]); } else if (what === 'ball') { P.part('ball', 'felt', B); P.part('seam', 'rubber', 'cream'); } else if (what === 'coin') P.part('coin', 'enamel', B);
-      else if (what === 'mallet') { P.part('handle', 'wood', [0.56, 0.36, 0.18]); P.part('maul', 'enamel', B); P.part('hoop', 'metal', 'brass'); } else { P.part('haft', 'enamel', B); P.part('blade', 'steel', 'steel'); } };
+      if (what === 'brick') { P.part('brick', 'felt', CLAY); P.part('band', 'rubber', B); } else if (what === 'ball') { P.part('ball', 'felt', [0.50, 0.56, 0.10]); P.part('seam', 'rubber', B); } else if (what === 'coin') { P.part('coin', 'metal', 'copper'); P.part('rim', 'enamel', B); }
+      else if (what === 'mallet') { P.part('handle', 'wood', [0.56, 0.36, 0.18]); P.part('wrap', 'rubber', B); P.part('maul', 'wood', 'beech'); P.part('hoop', 'metal', 'brass'); } else { P.part('haft', 'wood', 'beech'); P.part('grip', 'rubber', B); P.part('blade', 'steel', 'steel'); } };
     const now = flying(), list = state.thrown || []; list.forEach((/** @type {any} */ q, /** @type {number} */ i) => { if (held && held.one === i) return; const p = now && flight && i === list.length - 1 ? now : placed(T, state, q); if (p) one(q[0], p); });
     if (held && held.at) one(held.what, held.at);
   },

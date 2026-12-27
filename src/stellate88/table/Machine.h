@@ -54,7 +54,9 @@ struct Works {
     bool still() const { return shaft.still() && sprung <= 0 && hit < 1e-3f; }
     // the rim and how fast it goes; seconds until it strikes, -1 not known, and how many there are between two; which it will be; the last, dying; how high what it hits stands
     int tell(float* to) const { shaft.tell(to); to[2] = left; to[3] = whole; to[4] = float(strokes % 65536); to[5] = hit; to[6] = roof; return 7; }
-    void looks(const World& w, Vec at) { roof = w.roof(at); } // (now and then: it is only for the picture)
+    // from how high an arm comes down whose joint stands `over` what is highest there: under an open lid, if there is room
+    static float joint(const World& w, Vec at, float over) { return std::max(38.f, w.roof(at)) + over; }
+    void looks(const World& w, Vec at, float high = 1e4f) { Blow b; b.at = { at.x, at.y, 0 }; b.high = high; const Met m = w.meet(b); roof = m.on ? m.at.z : 0; } // (now and then: it is only for the picture)
 };
 
 // in what a machine counts: so many sixteenths, or three quarters of that where the song goes in three

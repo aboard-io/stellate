@@ -143,6 +143,11 @@ every machine there is and every machine there will be.
 | `wide`, `lies` | how many centimetres of it touch, and at what angle on the table a blade lies (`way` straight down) |
 | `with` | with what: `FELT RUBBER WOOD BRASS STEEL`, or a `WRENCH`, which does not hit: it turns whatever pin is there by `twist` quarter turns |
 | `from`, `n`, `when` | whose it is, the stroke's own number for `World::some`, and how many samples into the step |
+| `high`, `reach` | from how high it comes down (what hangs over that is not met, so an arm goes in under an open lid), and how far one along the table goes on |
+| `met` | what it met: `World::blow` fills it in before the thing gets it. `met.at` is the place on the surface at its true height, `met.normal` which way that looks, `met.solid` which of the thing's solids, `met.part`, `.which` and `.along` which string, key or leg, for a thing that says so itself |
+
+`w.meet(b)` asks the same without hitting anything, and `w.blow(b, -2, &met)` hands it to whoever hit. **Use `met.at` and not `at.z`**: a machine aims at 1 cm over the table
+and lands on whatever is on the way. A thing whose shape is not its solids (one that leans, opens or has lost a part) answers `face()`; `PreparedPiano.h` is the example.
 
 **The machine** calls `w.blow(b)` from its `step`. It gets the slot of what it hit, or -1: the table, or the air. `w.spot(note, near, at)`
 asks what stands at `near` where one hits it for a note. `true`, and `at` is the place: that is how a row of mallets finds its notes.
