@@ -316,6 +316,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `midiLocal` | 0 or 1 | 1 | Plays the track here as well as by MIDI |
 | `console` | 0 or 1 | 0 | The console stage of the track |
 | `follow` | OFF, DEGREE, SEMITONE, CHORD TONES | `DEGREE` | How the notes follow the chords. A drum track does not follow |
+| `still` | 0 or 1 | 0 | With follow OFF: 1 keeps the notes as they are written when a hand changes the chords. 0 lets the change move them |
 | `inserts` | list, 0 to 10,000,000 objects | empty | The effects of the track, in series: see [Insert](#insert) |
 | `decay` | number, 0 to 100 | 50 | One control over the decays of the sound. 50 leaves them as they are |
 | `dac` | SONG, LADDER, CLEAN, 8-BIT | `SONG` | The converter of the track. SONG uses the song's |

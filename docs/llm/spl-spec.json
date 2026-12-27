@@ -5153,6 +5153,9 @@
     "follow.none": [
       "value"
     ],
+    "follow.written": [
+      "value"
+    ],
     "fork.chord": [
       "cents",
       "to",

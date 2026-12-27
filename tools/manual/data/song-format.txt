@@ -332,6 +332,7 @@ lang = The language of the words: English, Latin or Japanese
 wordsFrom = The track whose words this track sings. -1 is its own
 manyVoices = What the track makes of more than one note at a time, when it sings: see [More than one voice](#more-than-one-voice)
 voiceOf = The track whose echo or hum this one is. Its notes are made from the notes of that track. -1 is nobody's
+still = With follow OFF: 1 keeps the notes as they are written when a hand changes the chords. 0 lets the change move them
 playsInto = The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too
 eq = The equalizer: see [Equalizer](#equalizer)
 lossSends = The amounts to the four Loss loops

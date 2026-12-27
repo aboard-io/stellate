@@ -1362,6 +1362,8 @@ harmony-follow-by-semitones = By semitones
 # The notes of the chord that is playing.
 harmony-follow-chord-notes = Chord notes
 harmony-follow-in-the-scale = In the scale
+# The notes play as they are drawn, and a chord that is changed moves what is drawn.
+harmony-follow-notes = Move the notes
 harmony-hear-them-round = Loop chords
 harmony-held-bass = Held bass
 harmony-held-under = { $how ->
@@ -1409,6 +1411,12 @@ harmony-length = Length
 harmony-length-of = Length of { $name }
 harmony-make-every-sound-follow = Make every sound follow
 harmony-more = More about chords
+# A part whose own notes already change with the chords, and that follows the chords as well, so that it is moved twice.
+harmony-moved-twice = { $count ->
+    [one] { $names } already plays these chords and is moved again.
+   *[other] { $names } already play these chords and are moved again.
+}
+harmony-play-what-is-written = Play what’s written
 harmony-moves = { $way ->
     [up] { $from } up { $far } to { $to }
    *[down] { $from } down { $far } to { $to }

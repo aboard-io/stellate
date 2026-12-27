@@ -40,7 +40,7 @@ Table: Commands on this page
 ## fourth.add
 
 ```text
-fourth.add kind=TEXT [teeth=WHOLE] [by=WHOLE] [at=NUMBER] [on=WHOLE] [x=NUMBER] [y=NUMBER] [to=NUMBER] [t=WHOLE]
+fourth.add kind=TEXT [teeth=WHOLE] [by=WHOLE] [at=NUMBER] [on=WHOLE] [x=NUMBER] [y=NUMBER] [to=NUMBER] [mesh=TRUE] [t=WHOLE]
 ```
 
 Puts a new part on the plate, against a wheel, on its shaft, or free. If other teeth are in its way it goes round the wheel to the nearest place that is clear. Without a place it takes the first that is.
@@ -57,6 +57,7 @@ Table: Arguments of fourth.add
 | `x` | number | No |  |  | Millimetres from the left of the plate, to lay it down with nothing to turn it. |
 | `y` | number | No |  |  | Millimetres from the top. |
 | `to` | number | No |  |  | For a hammer, the direction its drum or bell lies in, in degrees. |
+| `mesh` | true or false | No |  |  |  |
 | `t` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 > **Note:** A plate holds 16 parts. Of these, 4 can be discs, 4 hammers, 2 step wheels, 2 adders and 1 a chord cam.
@@ -264,7 +265,7 @@ See also: [`fourth.move`](cmd-fourth.md#fourth-move), [`fourth.unpin`](cmd-fourt
 ## fourth.place
 
 ```text
-fourth.place part=WHOLE [by=WHOLE] [at=NUMBER] [on=WHOLE] [x=NUMBER] [y=NUMBER] [to=NUMBER] [t=WHOLE]
+fourth.place part=WHOLE [by=WHOLE] [at=NUMBER] [on=WHOLE] [x=NUMBER] [y=NUMBER] [to=NUMBER] [mesh=TRUE] [t=WHOLE]
 ```
 
 Moves a part to another wheel, another shaft or another side of the same wheel. The parts it turns go with it.
@@ -280,6 +281,7 @@ Table: Arguments of fourth.place
 | `x` | number | No |  |  | Millimetres from the left of the plate, to lay it down with nothing to turn it. |
 | `y` | number | No |  |  | Millimetres from the top. |
 | `to` | number | No |  |  | For a hammer, the direction its drum or bell lies in, in degrees. |
+| `mesh` | true or false | No |  |  |  |
 | `t` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone

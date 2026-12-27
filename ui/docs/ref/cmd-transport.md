@@ -20,6 +20,7 @@ Table: Commands on this page
 | [`follow.adopt`](#follow-adopt) | Makes a track follow the chords of the song, and rewrites its notes so that it sounds the same as before where it can. |
 | [`follow.all`](#follow-all) | Makes every melodic track follow the chords of the song. |
 | [`follow.none`](#follow-none) | Makes every track play its notes as they are written, whatever the chords of the song are. |
+| [`follow.written`](#follow-written) | Tracks whose notes play the chords already are not moved by them again. |
 | [`groove.save`](#groove-save) | Saves the current pattern of the selected track as a groove in the presets. |
 | [`jam.accept`](#jam-accept) | Uses a code from another player to connect the two computers. |
 | [`jam.join`](#jam-join) | Opens a jam room, or enters one with the same name. |
@@ -145,6 +146,16 @@ OFF
 ```
 
 See also: [`follow.all`](cmd-transport.md#follow-all), [`track.follow`](cmd-track.md#track-follow).
+
+## follow.written
+
+```text
+follow.written
+```
+
+Tracks whose notes play the chords already are not moved by them again.
+
+See also: [`follow.all`](cmd-transport.md#follow-all), [`follow.none`](cmd-transport.md#follow-none).
 
 ## groove.save
 

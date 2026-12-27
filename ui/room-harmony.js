@@ -22,7 +22,7 @@ const FAMILY = W.S88L10n.table(() => ({
   triads: msg('harmony-family-triads'), sus: msg('harmony-family-sus'), sixths: msg('harmony-family-sixths'), sevenths: msg('harmony-family-sevenths'),
   stacked: msg('harmony-family-stacked'), altered: msg('harmony-family-altered'), stacks: msg('harmony-family-stacks'), clusters: msg('harmony-family-clusters')
 }));
-const FOLLOW = W.S88L10n.table(() => ([msg('harmony-follow-as-written'), msg('harmony-follow-in-the-scale'), msg('harmony-follow-by-semitones'), msg('harmony-follow-chord-notes')]));
+const FOLLOW = W.S88L10n.table(() => ([msg('harmony-follow-as-written'), msg('harmony-follow-in-the-scale'), msg('harmony-follow-by-semitones'), msg('harmony-follow-chord-notes'), msg('harmony-follow-notes')]));
 /** what a chord is offered for, and the colour of that */
 const EFFECT = W.S88L10n.table(() => ({
   home: [msg('harmony-effect-home'), '#27855a'], away: [msg('harmony-effect-away'), '#3566bf'], tension: [msg('harmony-effect-tension'), '#a93a38'],
@@ -192,11 +192,13 @@ W.S88Rooms.made.harmony = async (el, g) => {
     const w = Why.at(c.list, S(), i, c), all = Why.inversions(c.list, S(), i, c), on = all.find(v => v.on), best = all.find(v => v.best), under = Why.under(c.list, S(), i), V = H.voiced(c.list, S())[i];
     // (what follows plays the lowest note; what does not is named, only when there is such a note to play)
     const off = (V.notes[0] - H.voicingRoot(ch, S())) % M.perOctave(S()) !== 0 ? still() : [], unheard = off.length > 0 && msg('harmony-as-written', { count: off.length, names: listed(off.map(t => g.nice(S().tracks[t].name))) });
+    const moved = W.S88ChordMove.doubled(S()), twice = moved.length > 0 && msg('harmony-moved-twice', { count: moved.length, names: listed(moved.map(t => g.nice(S().tracks[t].name))) });
     const does = w ? [[msg(w.head, w.a) + '.', msg(w.says, w.a)]] : [], facts = w ? factsOf(w.facts).join(', ') : '';
     const low = under ? ['', msg('harmony-held-under', { note: under.note, how: under.how })] : on ? [on.name + '.', msg(on.why.says, on.why.a)] : ['', msg(ch.voicing ? 'harmony-own-notes' : 'harmony-own-bass', { note: M.octave(S())?.name(V.tones[0], false) ?? Why.members(ch, S()).find(k => k.pc === V.tones[0] % 12)?.name ?? ch.bass ?? '' })];
     const better = best && on && best !== on && !under && [msg('harmony-best-is', { chord: best.name }), msg(best.why.says, best.why.a)];
     const said = [...(ch.inv || under || !on ? [low, ...does] : [...does, low]), better, facts && ['', facts]].filter(Boolean);
-    return h('div', { class: 'h-about', style: { '--lines': lines }, title: [unheard, ...said.map(x => x.filter(Boolean).join(' '))].filter(Boolean).join('\n') },
+    return h('div', { class: 'h-about', style: { '--lines': lines }, title: [twice, unheard, ...said.map(x => x.filter(Boolean).join(' '))].filter(Boolean).join('\n') },
+      twice && h('p', { class: 'h-still' }, button('twice', msg('harmony-play-what-is-written'), () => act('follow.written', {}), { class: 'h-link', title: twice }), ' ', twice),
       unheard && h('p', { class: 'h-still' }, button('still', msg('harmony-make-every-sound-follow'), () => act('follow.adopt', {}), { class: 'h-link', title: unheard }), ' ', unheard),
       said.map(([b, t]) => h('p', null, b && h('b', null, b + ' '), h('span', null, t))));
   };
@@ -280,7 +282,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
     body: w => { const starts = F.starts(c.list), wide = Math.max((w - 24) / Math.max(1, c.total), ...c.list.map(x => (g.wideOf(name(x), 12) * 1.08 + 9) / (x.beats || 4)));
       return h('div', { class: 'h-over' }, h('div', { class: 'h-names', 'aria-hidden': 'true', style: { width: c.total * wide + 'px' } }, c.list.map((x, j) => h('b', { class: j === i ? 'on' : '', style: { left: starts[j] * wide + 'px' } }, name(x)))), voices(wide, starts, Math.max(60, R.high - 24))); } });
   const followMod = () => { const q = S(), off = A.unfollowing(q), l = q.tracks.map((t, j) => t.mode === 3 || t.mode === 4 ? null : h('label', { class: 'fld', style: { '--c': g.color(j) }, title: msg('harmony-how-follows-the-chords', { name: g.nice(t.name) }) }, h('b', null, g.nice(t.name)),
-      select(msg('harmony-how-follows-the-chords', { name: g.nice(t.name) }), 'fo' + j, FOLLOW.map((x, v) => [v, x]), Math.max(0, A.FOLLOWS.indexOf(t.follow || 'DEGREE')), v => { if (+v === 1 && t.follow === 'OFF') act('follow.adopt', { t: j }); else act('track.follow', { t: j, value: +v }); }))).filter(Boolean), w = linesWide(l.length);
+      select(msg('harmony-how-follows-the-chords', { name: g.nice(t.name) }), 'fo' + j, [4, 1, 2, 3, 0].map(v => [v, FOLLOW[v]]), Math.max(0, A.FOLLOWS.indexOf(A.followOf(t))), v => { if (+v === 1 && t.follow === 'OFF') act('follow.adopt', { t: j }); else act('track.follow', { t: j, value: +v }); }))).filter(Boolean), w = linesWide(l.length);
     return { id: 'follow', name: msg('harmony-follow'), label: msg('harmony-how-each-sound-follows'), least: R.six + 24, want: w, side: true, cls: 'h-who', body: () => pile(l), tools: off.length > 0 && button('all', msg('harmony-make-every-sound-follow'), () => act('follow.adopt', {}), { class: 'pl-b pl-q' }) }; };
 
   // ================================================================= side by side

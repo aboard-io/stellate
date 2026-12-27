@@ -21,8 +21,13 @@ const playingNow = () => chart().state !== 'STOPPED';
 const sceneName = (/** @type {number} */ i) => (M.song.scenes[i] || {}).name || 'the scene';
 // ======================================================================= the frame's commands
 const QW = 'awsedftgyhujkolp';
-const FOLLOWS = ['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'];
-const FOLLOW_TIP = ['Play the notes as written', 'Move the notes with the chord, within the scale', 'Transpose the notes by the chord root', 'Move each note to the nearest chord tone'];
+// (NOTES: played as written, and the chords, changed by a hand, move what is written: os/doc/chord-move.js. OFF: they do not. In the song
+// both are follow OFF, the second with `still`)
+const FOLLOWS = ['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES', 'NOTES'];
+A.followOf = tr => (tr.mode === 3 ? 'OFF' : (tr.follow || 'DEGREE') === 'OFF' && !tr.still ? 'NOTES' : tr.follow || 'DEGREE');
+const followOps = (/** @type {Song} */ s, /** @type {number} */ t, /** @type {string} */ v) => { const tr = s.tracks[t], still = v === 'OFF' && tr.mode !== 3 ? 1 : 0, follow = v === 'NOTES' ? 'OFF' : v;
+  return [...((tr.follow || 'DEGREE') === follow ? [] : [O.set(['tracks', t, 'follow'], follow)]), ...((tr.still || 0) === still ? [] : [O.set(['tracks', t, 'still'], still)])]; };
+const FOLLOW_TIP = ['Play the notes as written', 'Move the notes with the chord, within the scale', 'Transpose the notes by the chord root', 'Move each note to the nearest chord tone', 'Play the notes as written, and move them when a chord changes'];
 A.FOLLOWS = FOLLOWS;
 A.FOLLOW_TIP = FOLLOW_TIP;
 // a DRUMS track's pads, muted and soloed live (track.padMute, track.padSolo: bit n is pad n), as a drum machine drops one
@@ -82,7 +87,7 @@ const adoptOps = (s, out, only) => {
   (out && out.progs || []).forEach((q, k) => { const pr = (s.progs || [])[k]; if (pr && q && q.home && !pr.home) ops.push(O.set(['progs', k, 'home'], q.home)); });
   return ops;
 };
-A.unfollowing = (/** @type {Song} */ s) => s.tracks.map((t, i) => t.mode !== 3 && (t.follow || 'DEGREE') === 'OFF' ? i : -1).filter(i => i >= 0);
+A.unfollowing = (/** @type {Song} */ s) => s.tracks.map((t, i) => t.mode !== 3 && A.followOf(t) === 'OFF' ? i : -1).filter(i => i >= 0);
 // a key of the keyboards, through the KEY ZONES (the engine's keyIn; an engine without it: live on the track)
 /** @param {number} t @param {number} n @param {number} vel */
 const keyDown = (t, n, vel) => { if (M.keyIn) M.keyIn(t, n, vel); else M.liveNoteOn(t, n, vel); };
@@ -161,16 +166,19 @@ C.defs('global', [
   { id: 'pad.solo', args: { pad: 'int', t: 'int' }, label: 'SOLO A PAD', icon: 'solo', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padSolo', a.pad), requires: ['pad'], writes: ['tracks.*.padSolo', 'tracks.*.solo'], needs: padNeeds, gen: padGen, run: padAlone,
     tip: (c, a) => (A.padBit(c.s.tracks[a.t], 'padSolo', a.pad) ? 'Stop soloing ' : 'Solo ') + A.padName(c.s.tracks[a.t], a.pad) + ': nothing else in the song is heard' },
   // (a drum track follows nothing: OFF is all it takes, so a script can set every track's FOLLOW the same way)
-  { id: 'track.follow', args: { t: 'int', value: 'int' }, label: 'FOLLOW THE CHORDS', icon: 'follow', when: (c, a) => !!c.s.tracks[a.t] && a.value >= 0 && a.value < 4 && (c.s.tracks[a.t].mode !== 3 || a.value === 0),
-    whyNot: (c, a) => c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 ? 'A drum track follows nothing: its FOLLOW is OFF' : '', on: (c, a) => !!c.s.tracks[a.t] && (c.s.tracks[a.t].follow || 'DEGREE') !== 'OFF',
-    tip: (c, a) => a.value != null ? FOLLOW_TIP[a.value] : 'Follow the chords: ' + ((c.s.tracks[a.t] || c.tr).follow || 'DEGREE'),
-    gen: (c, r) => { const ts = c.s.tracks.map((t, i) => t.mode !== 3 ? i : -1).filter(i => i >= 0); return ts.length ? { t: ts[Math.floor(r() * ts.length)], value: Math.floor(r() * 4) } : null; },
-    run: (c, a) => { const v = FOLLOWS[a.value]; return (c.s.tracks[a.t].follow || 'DEGREE') === v ? [] : [O.set(['tracks', a.t, 'follow'], v)]; } },
+  { id: 'track.follow', args: { t: 'int', value: 'int' }, label: 'FOLLOW THE CHORDS', icon: 'follow', when: (c, a) => !!c.s.tracks[a.t] && a.value >= 0 && a.value < FOLLOWS.length && (c.s.tracks[a.t].mode !== 3 || a.value === 0),
+    whyNot: (c, a) => c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 ? 'A drum track follows nothing: its FOLLOW is OFF' : '', on: (c, a) => !!c.s.tracks[a.t] && A.followOf(c.s.tracks[a.t]) !== 'OFF',
+    tip: (c, a) => a.value != null ? FOLLOW_TIP[a.value] : 'Follow the chords: ' + A.followOf(c.s.tracks[a.t] || c.tr),
+    gen: (c, r) => { const ts = c.s.tracks.map((t, i) => t.mode !== 3 ? i : -1).filter(i => i >= 0); return ts.length ? { t: ts[Math.floor(r() * ts.length)], value: Math.floor(r() * FOLLOWS.length) } : null; },
+    run: (c, a) => followOps(c.s, a.t, FOLLOWS[a.value]) },
+  // who drew the chord changes and then follows the chords too is moved twice: such tracks play what is written from here on
+  { id: 'follow.written', args: {}, label: 'PLAY WHAT IS WRITTEN', icon: 'follow', when: c => window.S88ChordMove.doubled(c.s).length > 0, whyNot: 'No track is moved twice',
+    tip: 'Tracks whose notes play the chords already are not moved by them again', gen: () => ({}), run: c => window.S88ChordMove.doubled(c.s).flatMap((/** @type {number} */ t) => followOps(c.s, t, 'NOTES')) },
   { id: 'follow.adopt', args: { t: 'int?' }, label: (c, a) => a.t == null ? 'MAKE THE TRACKS FOLLOW' : 'FOLLOW THE CHORDS', icon: 'follow',
-    when: (c, a) => !!M.call && (a.t == null ? A.unfollowing(c.s).length > 0 : !!c.s.tracks[a.t] && c.s.tracks[a.t].mode !== 3 && (c.s.tracks[a.t].follow || 'DEGREE') === 'OFF'),
+    when: (c, a) => (a.t == null ? A.unfollowing(c.s).length > 0 : !!M.call && !!c.s.tracks[a.t] && c.s.tracks[a.t].mode !== 3 && (c.s.tracks[a.t].follow || 'DEGREE') === 'OFF'),
     tip: (c, a) => a.t == null ? 'Every pitched track follows the chords' : (c.s.tracks[a.t] || c.tr).name + ' follows the chords',
     gen: (c, r) => { const u = A.unfollowing(c.s); return !u.length ? null : r() < 0.5 ? {} : { t: u[Math.floor(r() * u.length)] }; },
-    run: (c, a) => Promise.resolve(M.call('adoptFollow', JSON.stringify(c.s), 1)).then(out => {
+    run: (c, a) => a.t == null ? A.unfollowing(c.s).flatMap(t => followOps(c.s, t, 'NOTES')) : Promise.resolve(M.call('adoptFollow', JSON.stringify(c.s), 1)).then(out => {
       if (typeof out === 'string') { try { out = JSON.parse(out); } catch (e) { out = null; } }
       const ops = out && out.tracks ? adoptOps(M.song, out, a.t) : [];
       const done = new Set(ops.filter(o => o.path.length === 3 && o.path[2] === 'follow').map(o => /** @type {number} */ (o.path[1]))), want = a.t == null ? A.unfollowing(M.song) : [a.t];

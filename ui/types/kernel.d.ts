@@ -88,7 +88,7 @@ interface Track {
   patterns: Pattern[]; cur?: number; div?: number; groove?: number; human?: number; shuffle?: number; snap?: number; midiCh?: number; midiPort?: number; midiOutCh?: number; midiLocal?: number; console?: number; follow?: string;
   insert?: any; inserts?: any[]; decay?: number; dac?: string; tuning?: any; para?: string; paraTrig?: string; place?: Partial<PlaceSettings>; role?: string; sounds?: Sound[];
   /** the track whose instrument its notes play (-1 or none: its own) */
-  playsInto?: number;
+  playsInto?: number; still?: number;
   lang?: string; wordsFrom?: number;
   /** more than one note at a time on a track that sings, and the track whose echo or hum this one is (os/app/singers.js) */
   manyVoices?: ManyVoices; voiceOf?: number;
@@ -453,6 +453,7 @@ declare var S88Clips: Record<string, (...a: any[]) => any>;
 declare var S88Sung: Record<string, any>;
 /** the lines a pitch is drawn to (ui/os/doc/lock.js), and what is drawn on the sheet as notes (chalk.js) */
 declare var S88Lock: Record<string, any>;
+declare var S88ChordMove: { after(was: Song, is: Song): Op[]; doubled(s: Song): number[]; goes(tr: Track): boolean };
 declare var S88Chalk: Record<string, any>;
 declare var S88Doc: S88DocApi;
 declare var S88Automata: S88AutomataApi;

@@ -1211,6 +1211,7 @@
 "pad.mute": "Track > Sound > Pad strip > Mute a pad",
 "pad.solo": "Track > Sound > Pad strip > Solo a pad",
 "track.follow": "Track > Timing > Follows chords",
+"follow.written": "Play > Listen > Play what is written",
 "follow.adopt": "Play > Listen > Adopt chords",
 "track.rename": "Track > Name > Name",
 "track.add": "Track > Add track",

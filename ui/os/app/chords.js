@@ -149,7 +149,7 @@ A.hearNotes = (notes, s) => {
   releaseChord=release;
 };
 // who follows the chords: said when one changes, so it is clear what moved
-A.followers = s => { const n = s.tracks.filter(t => t.mode !== 3 && (t.follow || 'DEGREE') !== 'OFF').map(t => t.name); return n.length > 3 ? n.length + ' TRACKS FOLLOW THE NEW CHORD' : n.length ? (n.length > 1 ? n.slice(0, -1).join(', ') + ' AND ' + n[n.length - 1] : n[0]) + (n.length > 1 ? ' FOLLOW' : ' FOLLOWS') + ' THE NEW CHORD' : 'NO TRACK FOLLOWS THE CHORDS'; };
+A.followers = s => { const n = s.tracks.filter(t => t.mode !== 3 && A.followOf(t) !== 'OFF').map(t => t.name); return n.length > 3 ? n.length + ' TRACKS FOLLOW THE NEW CHORD' : n.length ? (n.length > 1 ? n.slice(0, -1).join(', ') + ' AND ' + n[n.length - 1] : n[0]) + (n.length > 1 ? ' FOLLOW' : ' FOLLOWS') + ' THE NEW CHORD' : 'NO TRACK FOLLOWS THE CHORDS'; };
 // a chord put in the place of another, heard as it is voiced there
 const putChord = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a, /** @type {Chord} */ ch) => { const chs = PS(c.s)[a.p].chords.slice(); if (O.equal(chs[a.i], ch)) return []; chs[a.i] = ch;
   const v = H.voiced(chs, c.s)[a.i]; A.hearNotes(v && v.notes && v.notes.length ? v.notes : H.spell(ch, c.s, 60), c.s); return sync(c.s, [O.set(CP(a.p, a.i), ch)]); };
@@ -667,12 +667,12 @@ C.defs('global', [
   // ---- who follows the chords, every track at once
   { id: 'follow.all', args: {}, label: 'ALL FOLLOW', icon: 'follow', when: c => A.unfollowing(c.s).length > 0, whyNot: 'Every pitched track follows already',
     needs: c => { const t = A.followCount(c.s).pitched[0]; return t != null ? ['track.follow', { t, value: 0 }] : null; },
-    tip: 'Every pitched track follows the chords, sounding as it does now', gen: () => ({}),
-    run: (c, a) => typeof M.call === 'function' && A.unfollowing(c.s).length ? /** @type {RunnableCommand} */ (C.get('follow.adopt')).run(c, {}) : A.unfollowing(c.s).map(t => O.set(['tracks', t, 'follow'], 'DEGREE')) },
+    tip: 'Every pitched track goes with the chords, sounding as it does now', gen: () => ({}),
+    run: c => /** @type {RunnableCommand} */ (C.get('follow.adopt')).run(c, {}) },
   { id: 'follow.none', args: {}, label: 'NONE FOLLOW', icon: 'del', when: c => A.followCount(c.s).following > 0, whyNot: 'No track follows the chords',
     needs: c => { const t = A.followCount(c.s).pitched[0]; return t != null ? ['track.follow', { t, value: 1 }] : null; },
     tip: 'No track follows the chords: each plays its notes as written', gen: () => ({}),
-    run: c => { const ts = A.followCount(c.s).pitched.filter(t => (c.s.tracks[t].follow || 'DEGREE') !== 'OFF'); Host.say(ts.length + (ts.length === 1 ? ' track plays' : ' tracks play') + ' as written now'); return ts.map(t => O.set(['tracks', t, 'follow'], 'OFF')); } },
+    run: c => { const ts = A.followCount(c.s).pitched.filter(t => A.followOf(c.s.tracks[t]) !== 'OFF'); Host.say(ts.length + (ts.length === 1 ? ' track plays' : ' tracks play') + ' as written now'); return ts.flatMap(t => [O.set(['tracks', t, 'follow'], 'OFF'), O.set(['tracks', t, 'still'], 1)]); } },
   // ---- the song's scale: any of them, every chord and note moved into it (song.modulate)
   { id: 'song.mode', args: { value: 'int' }, label: (c, a) => M.SCALE_NAMES[a.value] || 'A SCALE', icon: 'scale', when: (c, a) => a.value >= 0 && a.value < M.SCALE_NAMES.length, whyNot: 'One of the scales the machine knows (A.scaleList)',
     on: (c, a) => (c.s.scale || 'MAJOR') === M.SCALE_NAMES[a.value], tip: (c, a) => 'The song in ' + M.NOTE_NAMES[c.s.key || 0] + ' ' + (M.SCALE_NAMES[a.value] || '') + ', its chords and notes moved into it',
