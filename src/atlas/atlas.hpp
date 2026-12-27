@@ -404,8 +404,8 @@ inline void strips(const double* weights, std::size_t n, Rect box, Rect* out, do
             const double t = a / len;
             double s = 0.0;
             for (std::size_t q = done; q < j; ++q) {
-                const double l = scratchG[scratchOrder[q]] * k / t;
-                s += detail::jsMax(l / t, t / l);
+                const double l = scratchG[scratchOrder[q]] * k / t, high = down ? l / t : t / l;
+                s += high > 1.0 ? 1.2 * high : 1.0 / high; // (a tall box is as bad as one that is wider by a fifth: a word has no room in it)
             }
             return s / static_cast<double>(j - done);
         };
