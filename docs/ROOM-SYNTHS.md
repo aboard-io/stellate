@@ -19,34 +19,26 @@ strip into the room from its place, and the microphones and the other instrument
 
 ## The picture
 
-1. `ui/room/synth-panel.js` draws the rack's page once, where nobody sees it, and **measures** it: each knob, slider, switch, button, key, jack, lamp and cord, with its colour, its model and what it sets.
-2. It **photographs** the page twice, from the same HTML and CSS: small with everything on it, and large and bare.
-3. `ui/room/synth.js` builds the case from `box`, lays a picture on the panel, and puts **bodies** on it: the ten knobs (the same profiles as `tools/blender/parts.py`), caps, levers, jacks, lamps, keys, cords.
+`S88SynthLook.make(rack, patch)` (`ui/room/synth-look*.js`) makes the whole body from the rack's own data: case, plates, lettering, knobs, sliders, switches, jacks, cords, lamps, screens and keys.
+It is solid from the first frame, and no page is photographed for it. `ui/room/synth.js` stands it in the room: it fits it to `box`, says what each knob is set to, which keys are down and how bright each lamp is, and sets the loudspeaker beside it.
 
-| | What is drawn |
-| --- | --- |
-| Far | The case, the small picture, the keys, the loudspeaker |
-| Near (the three largest on the screen) | The large bare picture, and a body for every part. All knobs of one shape are one draw call |
-
-One panel is done at a time and a frame is let through between the steps. Two tracks with the same rack share a picture. The keys of an instrument with a keyboard lie before
-its panel, which slopes; without one it is a desk's wedge; a cabinet stands up.
-
-A material of its own, `PRINT` (100), is the picture on a solid thing: `room.picture(canvas)` in `ui/tape-room.js`.
+- It is life-size: Taproot is 119 cm wide, 74 deep and 38 high. `caseOf` in `ui/os/app/stand.js` keeps the size of each instrument in one piece in a table, so that a script without a page gives the same. `tests/table/synth-size.test.mjs` compares it with the bodies of all racks, and writes it again with `--write`.
+- How much is drawn goes by how far each synth is itself, and only the one in front has everything. Knobs of one shape are one draw call.
+- What a page has and its data has not (the caps and buttons that a drawing puts on its panel) becomes a small body where the page has it, once the synth is near (`moreOf`).
 
 ## Every one of them
 
 ![Six racks in the room](room/synths-all.webp)
 
-`node tests/browser/run.mjs room-synths` goes through every rack of `ui/spl/racks.json` and every drum machine (490 in all, about 40 s), measures each, and says what cannot be shown and why. All 490 stand in the room.
-51 of them stand there **flat**, a picture with no solid knob, since their own page is a drawing: the sextant's 32, the pages of the Synth Book, the drone lab, the fourth hand, the west distributor and the STELLATE 85.
-The case is an estimate from the rack's data and agrees with its page to 15 %; what a cabinet does not fill is closed with a plain plate.
+`node tests/browser/run.mjs room-synths` goes through every rack of `ui/spl/racks.json` and every drum machine (490 in all, about 45 s) and compares each body with its own page. All 490 stand in the room, and no knob of a page is without a body.
+In an instrument in one piece every knob is within 6 px of where its page has it. In 36 racks of modules some are further off: eight cabinets, eleven of the hundred, seven with a matrix, ten of the west. There a display or a small button may be a little beside its place; the knobs themselves are right, since the hand asks the body.
 
 ## Alive
 
-![Taproot as it plays](room/synths-alive.webp)
+![Turnstile with three keys down](room/synths-alive.webp)
 
 `ui/room/synth-live.js` keeps one synth alive, the nearest. Its own page runs where nobody sees it, with its own displays and lamps. A display that has drawn is copied onto its glass; a lamp in the
-room is as bright as the lamp there. So the room knows of no display by name, and a new one is alive as soon as its page is. The others show their pictures, their knobs and their keys.
+room is as bright as the lamp there. So the room knows of no display by name, and a new one is alive as soon as its page is. The others keep the last picture of their displays, or what their body draws there, and have their knobs and their keys. Where the page is on the body is worked out from the knobs that both have.
 
 `ui/room/synth-hand.js` is the hand. A knob, a slider or a lever is `track.knob`, one step of undo to a gesture; two taps put it back to where it began. A key sounds while it is held, and is down whoever plays it.
 Everything else (a button, a step, a program, a drawing) is a press at the same place of the live page. `node tests/browser/run.mjs room-synth-hand` tries each of them.
@@ -73,14 +65,17 @@ A rack that has a cord in that input, or a TRACK IN, keeps what it has. Two inst
 
 One frame in ms, at one pixel to a pixel. There is no graphics card in the machine this was measured on: the processor draws. So only the proportions say something.
 
-| | No synth | One | Six | Twenty | One of them near |
-| --- | --- | --- | --- | --- | --- |
-| 390 px | 140 | 128 | 109 | 114 | 274 to 340 |
-| 1440 px | 494 | 548 | 408 | 419 | 996 to 1384 |
+| | No synth | One | Six | Twenty |
+| --- | --- | --- | --- | --- |
+| 390 px, all in view | 155 | 164 | 147 | 252 |
+| 390 px, one of them near | | 589 | 728 | 711 |
+| 1440 px, all in view | 547 | 605 | 479 | 800 |
+| 1440 px, one of them near | | 1567 | 1759 | 2184 |
 
-The page's own work is 0.8 to 1.8 ms of each frame, with any number. A near one costs twice to three times a far one, since it fills the picture; a piano as near took 2059. A large picture that nobody has looked at for eight seconds is dropped.
+The page's own work is 2 to 4 ms of a frame with six, and 7 to 8 with twenty. (A table that stood here before said that twenty cost no more than one. It was wrong: the script that measured had put only one or two of them in the room.)
 
 ## What is not there
 
+- On a phone the whole synth is in the picture, and its legends can be read only after coming closer.
 - A drawing that is not a canvas (an SVG on a page) stands still in the room.
 - The pins of a matrix and the cords of a cabinet are changed on the rack's own page, not in the room.

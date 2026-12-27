@@ -8,7 +8,7 @@
 const black = [.008,.009,.012], rubber = [.016,.017,.021], ivory = [.82,.78,.66], nickel = [.57,.59,.61];
 const clip = x => Math.min(1, Math.max(0, x)), tau = Math.PI * 2;
 const paint = (hex, fallback = rubber) => /^#[0-9a-f]{6}$/i.test(hex) ?
-  [1,3,5].map(i => .005 + .86 * (parseInt(hex.slice(i,i+2),16)/255) ** 2.2) : fallback;
+  [1,3,5].map(i => .005 + .6 * (parseInt(hex.slice(i,i+2),16)/255) ** 2.2) : fallback;
 const pale = c => .21*c[0] + .72*c[1] + .07*c[2] > .2;
 const read = (values, k) => values instanceof Map ? values.get(k) : values instanceof Set ? +values.has(k) : values?.[k];
 const amount = (q, state) => {
@@ -306,6 +306,7 @@ function make(rackId, patch) {
   const inputs = Object.fromEntries(dials.filter(q=>q.node).map(q=>[q.node.split('.i_').pop(),q]));
   const get = (state,name,def) => inputs[name] ? amount(inputs[name],state) : def;
   function display(P,state,q,far) {
+    if (state.live) return; // (the thing has put the real picture on this glass)
     const {x,z,w,h,id,tint} = q, values = read(state.lamps,id);
     const line = (x1,z1,x2,z2,thick) => {
       const dx=x2-x1, dz=z2-z1;
@@ -314,7 +315,7 @@ function make(rackId, patch) {
     };
     if (p.steps && !values) {
       const n = p.steps, step = .92*w/n, peg = p.low != null;
-      for (const note of p.notes) {
+      for (const note of state.notes || p.notes) {
         const i = peg ? note.n-p.low : note.s;
         if (i < 0 || i >= n || note.s >= 16) continue;
         const row = peg ? note.s : span ? 15 - 15*(note.n-low)/span : 7.5;
@@ -430,7 +431,7 @@ function make(rackId, patch) {
       P.in(deck, () => {
         send(P,face); send(P,far ? fine : detail);
         if (far) send(P,picture);
-        else { if (px*scale >= .34) send(P,silk); if (px*scale >= .51) send(P,lettering); }
+        else { if (px*scale >= .26) send(P,silk); if (px*scale >= .38) send(P,lettering); }
         controlsOn(sloping);
         for (const q of screens) display(P,state,q,far);
       });
@@ -446,7 +447,9 @@ function make(rackId, patch) {
       if (owner && P.list) for (let i = first; i < P.list.length; ++i) if (P.list[i][6] === owner) P.list[i][6] = group;
     } finally { current = prev; }
   }
-  return { size:[width,depth,high+Math.max(1,...controls.map(q=>q.r*1.5))], spots,parts,draw,far:(P,state)=>draw(P,state,true),speaker:point(sx,.2,sz) };
+  // For a hand and for the real displays: where the deck lies, how a pixel of the panel goes to it, and what stands there.
+  const lies = { y:lip,z:footZ,roll:angle,length,scale,wide,end,margin,plates:p.plates,controls,keys:active,modular:!!p.modular };
+  return { lies,size:[width,depth,high+Math.max(1,...controls.map(q=>q.r*1.5))], spots,parts,draw,far:(P,state)=>draw(P,state,true),speaker:point(sx,.2,sz) };
 }
-root.S88SynthLook = { make, more };
+root.S88SynthLook = { paint, make, more };
 })(typeof window !== 'undefined' ? window : globalThis);

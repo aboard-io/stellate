@@ -1,7 +1,7 @@
 // THE SYNTH THAT IS NEAR IS ALIVE (docs/ROOM-SYNTHS.md): its own page goes on, whole and with its hands bound to it, where nobody sees it.
 // Its displays draw there as they do on the rack's page, and each new picture is put on the glass in the room; its lamps are lit there, and
 // the bodies in the room are as bright; a press in the room is a press there. So nothing here knows of a display, a step or a program.
-//   tend(slot, song, t, q, room)   once for each picture that is drawn of the nearest one: Q is its measured panel. Gives what is alive of it, or null
+//   tend(slot, song, t, q, room)   once for each picture that is drawn of the nearest one: Q is its body. Gives what is alive of it, or null
 //     .lamp(i) 0..1, .glass(i) a texture, of part I of the panel
 //   press(slot, x, y)              a hand at a place of its page, in px: { move(x, y), end(), cancel() }, or null: there is nothing there
 //   kept(slot)                     what its glass last showed, when another is the nearest
@@ -16,8 +16,8 @@ const canvases = q => { if (q.glasses.every(e => e.el.isConnected)) return; cons
 /** what canvas E shows now, onto its glass in the room */
 function copy(q, e) {
   if (!e.el.width || !e.el.height) return; let list = shown.get(q.slot); if (!list || list.room !== q.room) shown.set(q.slot, list = Object.assign([], { room: q.room })); let from = e.el;
-  // (one that is not a window has the panel behind it: the two together are what is seen)
-  if (!e.window && q.set.near) { const s = q.set.near.width / q.set.p.w, c = e.both ||= doc.createElement('canvas'), w = Math.max(1, Math.round(e.w * s)), h = Math.max(1, Math.round(e.h * s)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.drawImage(q.set.near, (e.x - e.w / 2) * s, (e.y - e.h / 2) * s, w, h, 0, 0, w, h); g.drawImage(e.el, 0, 0, w, h); from = c; }
+  // (one that is not a window has the panel behind it, which is of one colour there)
+  if (!e.window) { const c = e.both ||= doc.createElement('canvas'), { width: w, height: h } = e.el; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.fillStyle = q.set.look.lies.plates.findLast(p => Math.abs(e.x - p[0] - p[2] / 2) < p[2] / 2 && Math.abs(e.y - p[1] - p[3] / 2) < p[3] / 2)?.[4] || '#101113'; g.fillRect(0, 0, w, h); g.drawImage(e.el, 0, 0); from = c; }
   const p = list[e.i]; if (p && p.tex) p.again(from); else list[e.i] = q.room.picture(from); q.wake();
 }
 function begin(slot, song, t, set, room, wake) {

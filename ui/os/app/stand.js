@@ -25,16 +25,17 @@ const stands = (/** @type {number} */ slot, /** @type {any} */ name, start = '')
 /** the tracks that stand where there is nothing any more play their own sound again. next: the Table as it will be, or null @param {any} s @param {any} next @returns {any[]} */
 const left = (s, next) => s.tracks.flatMap((/** @type {any} */ _, /** @type {number} */ k) => { const q = slotAt(s, k); return q >= 0 && !(next && T.at(next, q)) ? [away(s, k)] : []; });
 
-// ---- a synth: how large its rack is, so that a song says the same with a page or without one. The picture is made to fit it (ui/room/synth.js)
-/** cm to a pixel of a panel. The panels are drawn a little small: their keys are two centimetres wide, their large knobs nearly three */
-const CM = 0.05, DEEP = 24, WIDE = /** @type {Record<string, number>} */ ({ cabinet: 134, hundred: 234 });
-/** how wide and high the panel of a rack is, in its own pixels, and whether it is a cabinet that stands upright: [w, h, tall] @param {any} g */
-const panelOf = g => {
-  const own = g.case ? [] : W().list(g); if (own.length === 1) return [own[0].whole.w, own[0].whole.h, false]; if (g.case) return [56 + 14.55 * g.case.hp, 39 + 433 * g.case.rows, true];
-  // (a module of a cabinet or of the hundred is about as wide as the next; one of the others, as what is on it. The page fills its rows evenly)
-  const kind = String(g.nodes.find((/** @type {any} */ n) => n.face)?.face || '').split(':')[0], all = A.rackOf(g).modules, n = 1 + Math.max(0, ...all.map((/** @type {any} */ m) => m.row | 0));
-  const wide = all.reduce((/** @type {number} */ w, /** @type {any} */ m) => w + (WIDE[kind] || 30 + 14 * m.knobs.length + 5 * m.jacks.length), 0) / n;
-  return g.matrix ? [1392, 20 + 691 * n, true] : [Math.max(420, Math.min(1900, 30 + wide)), 48 + 400 * n, true];
+// ---- a synth: how large its rack is, so that a song says the same with a page or without one. The body is ui/room/synth-look.js's, and fitted to it
+/** an instrument in one piece: its case in cm, as its body is made. `node tests/table/synth-size.test.mjs --write` writes it; one that is not here yet goes by its page */
+const WIDE = /** @type {Record<string, number>} */ ({ cabinet: 134, hundred: 145 });
+const SIZE = /** @type {Record<string, number[]>} */ ({basement:[66.6,42.8,13], bellwether:[66,42.4,14.4], brigade:[66,42.4,14.4], chandelier:[118.7,74.5,37.8], cricket:[118.7,74.3,38.3], dronelab:[73.7,70.1,21.7], fieldcase:[126.8,71.7,35.6], fourthhand:[66,49.7,16.7], walnut:[89,66.2,36.8], orrery:[129.5,88.5,48.1], promenade:[118.7,74.5,37.9], quintet:[129.5,64.6,36], roundelay:[66,42.4,14.4], k5:[41.2,38.3,17.7], cz101:[41.2,38.3,17.7], dx7:[41.2,38.3,17.8], solina:[41.2,38.3,17.5], juno60:[41.2,38.3,17.5], mellotron:[41.2,38.3,17.7], ondes:[43.3,40.7,19.1], ppg:[41.2,38.3,17.8], radiophonic:[41.2,38.3,18.3], sampler:[66,49.6,16.8], system55:[41.2,38.3,18], theremin:[44.8,40.7,18.9], tonewheel:[41.2,38.3,17.6], vcs3:[41.2,38.3,17.7], prophetvs:[41.2,38.3,17.8], sextant:[66,42.4,14.9], silverfish:[40.7,26.2,10.7], snapper:[66,42.4,14.7], spindrift:[66,42.4,14.4], eightyfive:[56.1,55.4,18.1], tandem:[118.7,74.3,37.4], taproot:[118.7,74.3,38.1], triphammer:[118.7,74.3,37.7], turnstile:[118.7,74.5,37.9], vespers:[118.7,74.5,37.9], wavecube:[55.6,40.5,14.7], west:[64.9,49.7,16.5], boom:[67.1,38.7,14], club:[67.1,42.6,14.9], mayfly:[67.7,41.8,15.5], sideboard:[67.1,43.7,18.6], jacquard:[67.1,40.6,14], glass:[67.1,43.7,18], cascade:[67.1,41,17.4]});
+/** the case of a rack that is no such thing: modules in rows, on a slope that is the steeper the higher it is @param {any} g @returns {number[]} */
+const caseOfModules = g => {
+  const kind = String(g.nodes.find((/** @type {any} */ n) => n.face)?.face || '').split(':')[0], all = A.rackOf(g).modules, rows = 1 + Math.max(0, ...all.map((/** @type {any} */ m) => m.row | 0)), keys = all.some((/** @type {any} */ m) => /\bKEYBOARD\b/.test(m.name));
+  // (a module of a cabinet or of the hundred is about as wide as the next; one of the others, as what is on it)
+  const px = g.case ? 14.55 * g.case.hp : g.matrix ? 1370 : Math.max(...Array.from({ length: rows }, (_, k) => all.filter((/** @type {any} */ m) => (m.row | 0) === k).reduce((/** @type {number} */ w, /** @type {any} */ m) => w + (WIDE[kind] || (kind === 'west' ? 34 + 5.8 * (m.knobs.length + m.jacks.length) : 30 + 14 * m.knobs.length + 5 * m.jacks.length)), 0)));
+  const cm = g.case ? 0.508 / 14.55 : 0.052, wide = px * cm, tall = (g.matrix ? 379 * rows - 12 : 384 * rows - 14) * cm, a = Math.min(1.28, 0.46 + tall * 0.013), long = tall + Math.min(5.8, wide * 0.13) + (keys ? 3.2 : 0.65), cheek = wide > 38 ? 1.55 : 0.55;
+  return [wide + 2 * cheek, (keys ? 15.4 : 4.7) + long * Math.cos(a) + 6, (keys ? 5.65 : 4.6) + long * Math.sin(a) + 1.5];
 };
 const W = () => /** @type {any} */ (window).S88Wholes, HO = () => /** @type {any} */ (window).S88Hosts;
 /** the instrument of track t that can stand there as itself: { graph } its rack, { machine } its drum machine, or null @param {any} s @param {number} t */
@@ -43,10 +44,10 @@ const rackAt = (s, t) => {
   if (a.kind === 'drums') { const machine = W().ALL.find((/** @type {any} */ w) => w.machine === a.machine.id); return machine ? { machine } : null; }
   const graph = a.kind === 'rack' && s.micro?.[a.design]?.graph; return graph ? { graph } : null;
 };
-/** its case: [wide, deep, high] in cm. One with keys or knobs on a slope is a desk's, a cabinet stands up @param {any} s @param {number} t */
+/** its case: [wide, deep, high] in cm @param {any} s @param {number} t */
 const caseOf = (s, t) => {
-  const r = rackAt(s, t); if (!r) return null; const [w, h, tall] = r.machine ? [r.machine.w, r.machine.h, false] : panelOf(r.graph), r1 = (/** @type {number} */ v) => Math.round(v * 10) / 10;
-  return tall ? [r1(w * CM + 3), DEEP, r1(h * CM + 3)] : [r1(w * CM + 3), r1(h * CM * 0.82 + 6), r1(h * CM * 0.5 + 6)];
+  const r = rackAt(s, t); if (!r) return null; const own = r.machine ? [{ whole: r.machine }] : r.graph.case || r.graph.matrix ? [] : W().list(r.graph), w = own.length === 1 ? own[0].whole : null;
+  return (w ? SIZE[w.id] || [w.w * 0.055 + 3, w.h * 0.055 + 8, 17] : caseOfModules(r.graph)).map((/** @type {number} */ v) => Math.round(v * 10) / 10);
 };
 
 // ---- where a band stands: the piano behind, the rest before it, the pair of microphones in front of all
@@ -186,7 +187,7 @@ const players = (s, p) => {
   }
   return ops;
 };
-T.stands = { SYNTH, DEEP, rackAt, caseOf, left, players, brought, at, slotAt, cannot, PLAYED, ID };
+T.stands = { SYNTH, rackAt, caseOf, left, players, brought, at, slotAt, cannot, PLAYED, ID };
 /** who plays what is at a slot, and what a track stands at: { slot, name } or null */
 A.standBy = (/** @type {number} */ slot) => at(M.song, slot);
 A.standOf = (/** @type {number} */ t) => { const slot = slotAt(M.song, t), q = slot >= 0 && read(M.song), x = q && T.at(q, slot); return x ? { slot, name: T.called(q, x) } : null; };

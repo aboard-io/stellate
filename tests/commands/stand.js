@@ -62,7 +62,7 @@ module.exports = (H, assert) => {
       const r = await A.splRun(read('taproot')); assert(r.ok, r.error); const t = M.song.tracks.findIndex((_, k) => Hosts.at(M.song, k)?.kind === 'rack'), was = song(), rack = JSON.stringify(M.song.tracks[t].patch), n = M.song.tracks.length;
       run('stand.put', { t, kind: 'synth' }); valid(); assert.equal(M.song.tracks.length, n + 1, 'the room'); assert(!M.song.tracks[t].host); assert.equal(JSON.stringify(M.song.tracks[t].patch), rack);
       const slot = A.standOf(t).slot, x = T.at(now(), slot); assert.equal(x.kind, 'synth'); assert.deepEqual(A.standBy(slot), [t]); assert.equal(sent().tracks[t].stands, slot); assert.equal(Hosts.at(M.song, t).kind, 'rack', 'its knobs are its own still');
-      assert.equal(x.box.length, 3); assert(x.box[0] > 40 && x.box[0] < 90); assert(!C.can('stand.put', { t, kind: 'synth' }), 'it stands there already'); assert(JSON.parse(T.spec(now())).things.some(q => q.box && q.horn));
+      assert.equal(x.box.length, 3); assert(x.box[0] > 100 && x.box[0] < 140); assert(!C.can('stand.put', { t, kind: 'synth' }), 'it stands there already'); assert(JSON.parse(T.spec(now())).things.some(q => q.box && q.horn));
       doc.undo(); assert.equal(song(), was, 'one step'); doc.redo();
       const there = song(); run('stand.speaker', { slot, x: 200, y: -50, turn: 90 }); valid(); assert.deepEqual([...T.at(now(), slot).horn].map(Math.round), [Math.round(200 - x.x), Math.round(-50 - x.y), 90]); doc.undo(); assert.equal(song(), there);
       const key = Hosts.main(M.song, t)[0]; run('track.knobs', { t, set: { [key.key]: key.min } }); assert.equal(Hosts.main(M.song, t)[0].value, key.min); doc.undo(); assert.equal(song(), there);

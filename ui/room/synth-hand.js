@@ -7,7 +7,6 @@
 (function (/** @type {any} */ root) {
 'use strict';
 const LONG = 170, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); // px from one end of a knob to the other
-const SOLID = new Set(['knob', 'fader', 'lever', 'slide', 'paddle']);
 function make(o) {
   const { S88C: C, S88Tabletop: T, S88RoomSynth: Y, S88RoomLive: L } = root, { stand, room, run } = o, M = root.S88, hands = new Map(); let count = 0, pressed = [0, -1];
   const synths = () => (o.table()?.things || []).filter(t => t.kind === 'synth'), trackOf = slot => T.stands.at(M.song, slot)[0];
@@ -18,7 +17,6 @@ function make(o) {
   };
   /** is something else before it, a microphone or another instrument? */
   const hidden = (xy, slot, d) => { const got = room.pick(xy[0], xy[1], 3); if (!got || got.id === 'g' + slot) return false; if (got.id[0] === 'm') return true; if (got.id[0] !== 'g') return false; const k = +got.id.slice(1), e = stand.eye(k); return !!e && Math.hypot(...e) < d && stand.sees(k, xy[0], xy[1]); };
-  const paramOf = (slot, e) => { const t = trackOf(slot), v = Y.values(t); return v && v.of.get(e.node + '|' + e.param); };
   const say = (xy, p, v) => o.says(xy, p.label + ' ' + (p.names && p.names[Math.round(v - p.min)] || Math.round(v * (Math.abs(v) < 10 ? 100 : 10)) / (Math.abs(v) < 10 ? 100 : 10) + (p.unit ? ' ' + p.unit : '')));
   const strike = (g, n, how) => { const t = trackOf(g.slot); if (t == null) return; quiet(g); const live = !!M.transport?.rec; if (M.start) M.start(); M[live ? 'liveNoteOn' : 'noteOn'](t, n, how); g.note = { t, n, live }; Y.finger(g.slot, n, true); };
   const quiet = g => { const n = g.note; if (n) M[n.live ? 'liveNoteOff' : 'noteOff'](n.t, n.n); if (n) Y.finger(g.slot, n.n, false); g.note = null; };
@@ -30,18 +28,18 @@ function make(o) {
       const { t, q } = hit, g = { slot: t.slot, q, from: xy, at: xy, id: 'sy' + (++count) + Math.round(performance.now()) };
       if (q.key) { strike(g, q.key.note, hard(q.key)); o.says(xy, q.key.name); }
       else {
-        const e = q.part && SOLID.has(q.part.is) && q.part.node != null ? q.part : null; g.p = e && paramOf(t.slot, e); if (g.p) { g.e = e; g.value = g.p.value; g.start = root.S88RoomPanel.along(g.p.value, g.p); if (e.is !== 'knob' && e.is !== 'fader') g.tap = true; }
-        else { g.press = L.press(t.slot, q.at[0], q.at[1], touch); if (!g.press) return false; }
+        g.p = q.part && !q.part.flat ? q.p : null; if (g.p) { g.e = q.part; g.value = g.p.value; g.start = root.S88RoomPanel.along(g.p.value, g.p); g.tap = q.part.kind === 'switch'; }
+        else { g.press = q.at && L.press(t.slot, q.at[0], q.at[1], touch); if (!g.press) return false; const on = Y.place(t.slot, stand.line(t.slot, xy[0], xy[1])); g.off = on && [q.at[0] - on[0], q.at[1] - on[1]]; }
         if (g.p) say(xy, g.p, g.value); else if (g.press.name) o.says(xy, g.press.name);
       }
       hands.set(ev.pointerId, g); ev.preventDefault(); if (!g.q.key) { room.held(true); root.S88Plain.dragging = true; } if (o.table().chosen !== g.slot) run('tabletop.choose', { slot: g.slot }); return true;
     },
-    has: id => hands.has(id), over: xy => { const h = under(xy, false); return !!h && !!(h.q.key || h.q.part && h.q.part.is !== 'jack' && h.q.part.is !== 'lamp'); },
+    has: id => hands.has(id), over: xy => { const h = under(xy, false); return !!h && !!(h.q.key || h.q.part); },
     move(ev, xy) {
       const g = hands.get(ev.pointerId); if (!g) return false; g.at = xy; if (far(xy, g.from) > 4) g.moved = true;
       if (g.q.key) { const h = under(xy, false), k = h && h.t.slot === g.slot && h.q.key; if (k && k.note !== g.note?.n) { strike(g, k.note, hard(k)); o.says(xy, k.name); } else if (!k) quiet(g); return true; }
-      if (g.press) { const at = Y.place(g.slot, stand.line(g.slot, xy[0], xy[1])); if (at) g.press.move(at[0], at[1]); if (g.moved && g.press.says()) o.says(xy, g.press.name + ' ' + g.press.says()); return true; }
-      if (g.tap || !g.moved) return true; const way = g.e.is === 'fader' && g.e.lies ? xy[0] - g.from[0] : g.from[1] - xy[1], long = g.e.is === 'fader' && !g.e.matrix ? Math.max(40, (g.e.lies ? g.e.to[0] - g.e.from[0] : g.e.from[1] - g.e.to[1]) * g.q.px) : LONG;
+      if (g.press) { const at = Y.place(g.slot, stand.line(g.slot, xy[0], xy[1])); if (at && g.off) g.press.move(at[0] + g.off[0], at[1] + g.off[1]); if (g.moved && g.press.says()) o.says(xy, g.press.name + ' ' + g.press.says()); return true; }
+      if (g.tap || !g.moved) return true; const way = g.e.across ? xy[0] - g.from[0] : g.from[1] - xy[1], long = g.e.travel ? Math.max(40, g.e.travel * g.q.px) : LONG;
       const u = clamp(g.start + way / long * (ev.shiftKey ? 0.2 : 1), 0, 1), p = g.p; put(g, p.curve === 'log' && p.min > 0 ? p.min * (p.max / p.min) ** u : p.min + (p.max - p.min) * u); say(xy, p, g.value); return true;
     },
     end(ev) {
