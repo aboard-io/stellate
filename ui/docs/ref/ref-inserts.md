@@ -2104,9 +2104,9 @@ Table: Controls of CAMSHAFT
 | **AGAIN** | 0 to 100 | 50 | After how long the dice fall the same again. 1 bar, 2 bars, 4 bars, 8 bars or Never at 0, 25, 50, 75 or 100. |
 | **LEVEL** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
 | **LEVEL STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
-| **LEVEL AMOUNT** | 0 to 100 | 85 | How far a rest closes the sound. |
+| **LEVEL AMOUNT** | 0 to 100 | 80 | How far a rest closes the sound. |
 | **FILTER** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
-| **FILTER STEPS** | 0 to 100 | 10 | After how many steps the lane begins again. |
+| **FILTER STEPS** | 0 to 100 | 20 | After how many steps the lane begins again. |
 | **FILTER AMOUNT** | 0 to 100 | 50 | How far the steps open the filter. |
 | **CRUSH** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
 | **CRUSH STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
@@ -2115,7 +2115,7 @@ Table: Controls of CAMSHAFT
 | **PITCH STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
 | **PITCH AMOUNT** | 0 to 100 | 100 | How much of each step the pitch takes. |
 | **PAN** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
-| **PAN STEPS** | 0 to 100 | 3 | After how many steps the lane begins again. |
+| **PAN STEPS** | 0 to 100 | 20 | After how many steps the lane begins again. |
 | **PAN AMOUNT** | 0 to 100 | 60 | How far to the sides. |
 | **ECHO** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
 | **ECHO STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
@@ -2126,7 +2126,7 @@ Table: Controls of CAMSHAFT
 | **LONG** | 0 to 100 | 79 | How much of a step the level stays open. |
 | **RISE** | 0 to 100 | 0 | How softly the level opens. |
 | **FALL** | 0 to 100 | 40 | How softly the level closes. |
-| **KIND** | 0 to 100 | 33 | What the filter lets through. Low 12, Low 24, Band or High at 0, 33, 67 or 100. |
+| **KIND** | 0 to 100 | 0 | What the filter lets through. Low 12, Low 24, Band or High at 0, 33, 67 or 100. |
 | **CUTOFF** | 0 to 100 | 50 | Where the filter stands on a rest. The steps open it from here. |
 | **EDGE** | 0 to 100 | 25 | How sharp the filter sounds at its cutoff. |
 | **SLIDE** | 0 to 100 | 30 | How long the filter takes to the next step. |
@@ -2139,7 +2139,7 @@ Table: Controls of CAMSHAFT
 | **WIDE** | 0 to 100 | 80 | How far the repeats go from side to side. |
 | **SIZE** | 0 to 100 | 50 | How large the room is, and how long it rings. |
 | **DAMP** | 0 to 100 | 45 | How soon the room loses its top. |
-| **OUTPUT** | 0 to 100 | 75 | Volume out. |
+| **OUTPUT** | 0 to 100 | 47 | Volume out. |
 
 ```spl alone
 track.select track=2

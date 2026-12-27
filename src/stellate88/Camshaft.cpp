@@ -41,7 +41,12 @@ inline double smooth(double u) { return u * u * u * (u * (u * 6 - 15) + 10); }
 struct Way {
     double was = 0, base = 0, slope = 0, now = 0;
     int left = 0, len = 1;
-    void go(double to, int n) { if (std::fabs(now - to) > 1e-12) { was = now; len = left = std::max(1, n); } base = to; slope = 0; }
+    void go(double to, int n) { if (std::fabs(now - to) > 1e-9) { was = now; len = left = std::max(1, n); } else left = 0; base = to; slope = 0; }
+    // its aim is moved: a ramp that is on its way goes on, as long as it would have, so what is turned all the time still arrives
+    void aim(double to, int n) {
+        const double s = left > 0 ? smooth(1 - double(left) / len) : 1;
+        if (s < 0.8) { was = (now - to * s) / (1 - s); base = to; } else go(to, n);
+    }
     void snap(double to) { base = now = to; slope = 0; left = 0; }
     bool moves() const { return left > 0 || slope > 0 || slope < 0; }
     double next(int n = 1) {
@@ -56,16 +61,16 @@ struct Way {
 struct Bender {
     std::vector<float> ring[2], low;
     size_t mask = 0, w = 0, lowMask = 0, lw = 0;
-    double sr = 48000, d = 0, old = 0, r = 1, oldRate = 1, alike = 1;
-    int fade = 0, fadeLen = 1, coarse = 8, part = 0, heard = 0; // heard: how much of what is in the ring is the sound just before
+    double sr = 48000, d = 0, old = 0, r = 1, rate = 1, oldRate = 1, alike = 1; // (rate: the head goes at, as the leap it is in began)
+    int fade = 0, fadeLen = 1, whole = 1, coarse = 8, part = 0, heard = 0; // heard: how much of what is in the ring is the sound just before
     float sum = 0;
     static size_t room(double sr) { size_t n = 1; while (double(n) < 0.13 * sr) n *= 2; return n; }
     void prepare(double rate) {
-        sr = rate; coarse = std::max(1, int(std::lround(sr / 6000))); fadeLen = std::max(8, int(0.008 * sr));
+        sr = rate; coarse = std::max(1, int(std::lround(sr / 6000))); whole = fadeLen = std::max(8, int(0.008 * sr));
         for (auto& c : ring) c.assign(room(sr), 0.f);
         low.assign(1024, 0.f); mask = ring[0].size() - 1; lowMask = low.size() - 1; reset();
     }
-    void reset() { for (auto& c : ring) std::fill(c.begin(), c.end(), 0.f); std::fill(low.begin(), low.end(), 0.f); w = lw = 0; d = old = 0; r = oldRate = 1; fade = part = 0; sum = 0; heard = int(mask); } // (silence is what was before)
+    void reset() { for (auto& c : ring) std::fill(c.begin(), c.end(), 0.f); std::fill(low.begin(), low.end(), 0.f); w = lw = 0; d = old = 0; r = rate = oldRate = 1; fade = part = 0; sum = 0; heard = int(mask); } // (silence is what was before)
     void apart() { heard = 0; } // (it was not run)
     bool still() const { return fade <= 0 && !(d > 0) && std::fabs(r - 1) < 1e-9; }
     void push(float a, float b) {
@@ -78,7 +83,7 @@ struct Bender {
         if (back < 2) { const float a = ring[c][i & mask]; return a + (ring[c][(i + 1) & mask] - a) * f; }
         return cubicAt(ring[c], mask + 1, i & mask, f);
     }
-    void leap(double to, double same) { old = d; oldRate = d > 0 ? r : 1; d = to; fade = fadeLen; alike = same; }
+    void leap(double to, double same) { old = d; oldRate = d > 0 ? std::min(rate, 1 + d / fadeLen) : 1; d = to; rate = r; fade = fadeLen; alike = same; } // (the one that is left may come up to the sound itself, no further)
     // the place from lo to hi samples back that is most like the one the head is at
     double likest(double lo, double hi) {
         const int from = int(d / coarse), a = std::max(0, int(lo / coarse)), b = int(hi / coarse), len = 72;
@@ -89,10 +94,10 @@ struct Bender {
             for (int k = 0; k < len; ++k) { const float p = low[(lw - size_t(from + k)) & lowMask], q = low[(lw - size_t(g + k)) & lowMask]; x += p * q; e += q * q; }
             const double s = double(x) / std::sqrt(e0 * double(e)); if (s > best) { best = s; at_ = g; }
         }
-        const int base = int(d); double fine = -2; int where = at_ * coarse;
+        const int base = int(d), window = int(0.006 * sr), skip = std::max(1, coarse / 4); double fine = -2; int where = at_ * coarse; // (as long at any rate)
         for (int g = std::max(int(lo), at_ * coarse - coarse); g <= at_ * coarse + coarse; ++g) {
             float x = 0, e = 1e-12f, f = 1e-12f;
-            for (int k = 0; k < 288; k += 2) {
+            for (int k = 0; k < window; k += skip) {
                 const size_t i = (w - size_t(base + k)) & mask, j = (w - size_t(g + k)) & mask;
                 const float p = ring[0][i] + ring[1][i], q = ring[0][j] + ring[1][j]; x += p * q; e += q * q; f += p * p;
             }
@@ -103,13 +108,17 @@ struct Bender {
     }
     void run(float* L, float* R, int n, double semis) {
         r = std::fabs(semis) < 1e-5 ? 1 : s88m::exp2(semis / 12);
-        const double close = std::max(0.0, r - 1) * fadeLen + 4, far = 0.045 * sr;
-        if (r > 1 && !(d > 0) && fade <= 0 && heard < close + 0.045 * sr) r = 1; // (nothing to go back to yet)
+        // going up it comes closer by r - 1 a sample. It leaps before it is at the sound itself, which would be heard unshifted, and so
+        // far back that it is not there again when the leap is over. More than an octave up it leaps in less time
+        const int swift = std::max(8, int(whole / std::max(1.0, r - 1)));
+        const double comes = std::max(0.0, r - 1) * swift, close = comes + 4, far = 0.045 * sr, least = close + comes + 0.002 * sr, most = least + 0.03 * sr;
+        if (r > 1 && !(d > 0) && fade <= 0 && heard < most + 0.014 * sr) r = 1; // (nothing to go back to yet)
         heard = std::min(heard + n, int(mask));
         for (int i = 0; i < n; ++i) {
             push(L[i], R[i]);
             if (fade <= 0) {
-                if (r > 1) { if (d < close) { const double to = likest(close + 0.002 * sr, close + 0.032 * sr); leap(to, alike); } }
+                fadeLen = r > 1 ? swift : whole;
+                if (r > 1) { if (d < close) { const double to = likest(least, most); leap(to, alike); } }
                 else if (r < 1) { if (d > far) { const double to = likest(0.002 * sr, 0.034 * sr); leap(to, alike); } }
                 else if (d > 0) leap(0, 0.5);
             }
@@ -121,7 +130,8 @@ struct Bender {
                 old = std::clamp(old + 1 - oldRate, 0.0, double(mask) - 8); --fade;
             }
             L[i] = a; R[i] = b;
-            if (d > 0 || r < 1) d = std::clamp(d + 1 - r, r > 1 ? 2.0 : 0.0, double(mask) - 8);
+            if (fade <= 0 || r < rate) rate = r; // (faster only once the leap is over: it has left room for no more)
+            if (d > 0 || rate < 1) d = std::clamp(d + 1 - rate, rate > 1 ? 2.0 : 0.0, double(mask) - 8);
         }
     }
 };
@@ -142,13 +152,13 @@ struct Crush {
 };
 
 // ---- what it starts with
-const char* const TEXT[LANES] = {
-    "100_ 100 . 80 . 95_ 95 . 100_ 100 . 70 85 . 100/ 60",
-    "20/ 60 35/ 80 25",
+const char* const TEXT[LANES] = { // (the beats stand: full, open and in the middle)
+    "100_ 100 85 . 100_ 100 90 60 100_ 100 85 . 100_ 100 90 .",
+    "100 60 80 40 90 50 75 30",
     "",
     ". . . . . . . . . . . . . . 7?60 .",
-    "-40 40 0",
-    ". . . . . . . . . . . . 90 . . .",
+    "0 -40 30 -30 0 40 -30 30",
+    ". . . . . . . . . . . . . . 70 .",
     "" };
 std::shared_ptr<const Rows> made() { auto r = std::make_shared<Rows>(); for (int l = 0; l < LANES; ++l) readRow(TEXT[l], l, r->at[size_t(l)]); return r; }
 const std::shared_ptr<const Rows> START = made(); // (before the audio begins)
@@ -156,7 +166,7 @@ const std::shared_ptr<const Rows> START = made(); // (before the audio begins)
 struct Set { // the settings, in their units
     double grid = 1, swing = 1, amount[LANES] = {}, share = 0.6, rate = 2000;
     float levels = 8;
-    int length[LANES] = {}, rise = 1, fall = 1, slide = 1, kind = 0, tune = 0, time = 0, seed = 0; long again = 0;
+    int length[LANES] = {}, rise = 1, fall = 1, slide = 1, kind = 0, tune = 0, time = 0, seed = 0, again = 0; // (again: the bars after which the dice fall as they fell, 0 never)
     bool on[LANES] = {};
 };
 
@@ -170,15 +180,16 @@ class Camshaft final : public fxl::Fx {
     bool used[LANES] = {};
     // made when a lane first asks for them, off the audio thread, and taken up on it
     std::atomic<Bender*> newBend { nullptr }; std::atomic<Echo*> newEcho { nullptr }; std::atomic<fxl::Fx*> newRoom { nullptr };
-    std::atomic<bool> asked[3] = {};
+    std::atomic<bool> asked[3] = {}, ready[3] = {}; // (being made; made)
     std::unique_ptr<Bender> bend; std::unique_ptr<Echo> echo; std::unique_ptr<fxl::Fx> room;
     // where it is
-    double from = 0, to = 0, shuts = 0, due = 0; long step = 0; bool placed = false, shut = false, asleep = true, clean = true;
+    HeardClock heardAt; double from = 0, to = 0, shuts = 0, held_ = 0; long step = 0; bool placed = false, shut = false, asleep = true, clean = true;
     int left = 0, quiet = 0, echoQuiet = 0, roomQuiet = 0; bool echoes = false, rooms = false;
     Way lane[LANES], filterIn, crushIn, depth, slow[SLOWS]; // (those that glide to where they are turned)
+    struct Line { bool on = false; double a = 0, b = 0; } line[LANES]; // a step that glides: from and to
     isd::Filter filter; int kindNow = -1; double cutNow = -1, edgeNow = -1;
     Crush crush;
-    int base = 60; unsigned lost = 0;
+    int base = 60; unsigned lost = 0; uint32_t songSeed = 0; double bar = 16; // (the song's: SongGrid)
     float echoAs[4] = {}; int echoTime = -1; double echoBpm = 0;
     float gl = 1, gr = 1, said[METERS] = {};
 
@@ -189,16 +200,20 @@ public:
         if (bend) bend->prepare(sr);
         if (echo) echo->prepare(sr, ECHO_SECS);
         if (room) room->prepare(sr);
+        if (Bender* b = newBend.load()) b->prepare(sr); // (those that wait to be taken up as well)
+        if (Echo* e = newEcho.load()) e->prepare(sr, ECHO_SECS);
+        if (fxl::Fx* t = newRoom.load()) t->prepare(sr);
+        heardAt.forget();
         clean = false; reset();
     }
     void provision(const InsertSlot& slot) override {
         const Rows& r = slot.cams ? *slot.cams : *START;
         const auto wants = [&](int k, bool yes) { return yes && !asked[k].exchange(true); };
-        if (wants(0, r.has(PITCH))) { auto* b = new Bender(); b->prepare(sr); newBend.store(b, std::memory_order_release); }
-        if (wants(1, r.has(ECHO))) { auto* e = new Echo(); e->prepare(sr, ECHO_SECS); const float q[4] = {}; e->set(FX_PINGPONG, q, 1, 0, 120); newEcho.store(e, std::memory_order_release); }
-        if (wants(2, r.has(ROOM))) { auto t = fxl::make(INS_TANK); t->prepare(sr); t->reset(); newRoom.store(t.release(), std::memory_order_release); }
+        if (wants(0, r.has(PITCH))) { auto* b = new Bender(); b->prepare(sr); newBend.store(b, std::memory_order_release); ready[0] = true; }
+        if (wants(1, r.has(ECHO))) { auto* e = new Echo(); e->prepare(sr, ECHO_SECS); const float q[4] = {}; e->set(FX_PINGPONG, q, 1, 0, 120); newEcho.store(e, std::memory_order_release); ready[1] = true; }
+        if (wants(2, r.has(ROOM))) { auto t = fxl::make(INS_TANK); t->prepare(sr); t->reset(); newRoom.store(t.release(), std::memory_order_release); ready[2] = true; }
     }
-    bool provided(const InsertSlot& slot) const override { const Rows& r = slot.cams ? *slot.cams : *START; return (asked[0] || !r.has(PITCH)) && (asked[1] || !r.has(ECHO)) && (asked[2] || !r.has(ROOM)); }
+    bool provided(const InsertSlot& slot) const override { const Rows& r = slot.cams ? *slot.cams : *START; return (ready[0] || !r.has(PITCH)) && (ready[1] || !r.has(ECHO)) && (ready[2] || !r.has(ROOM)); }
     void reset() override {
         if (clean) return;
         if (bend) bend->reset();
@@ -206,10 +221,10 @@ public:
         if (room && rooms) room->reset();
         echoes = rooms = false; filter.reset(); crush.reset(); kindNow = -1;
         placed = false; asleep = true; clean = true; left = quiet = echoQuiet = roomQuiet = 0; lost = 0;
-        for (Way& l : lane) l.snap(0);
+        for (int l = 0; l < LANES; ++l) { lane[l].snap(0); line[l] = {}; }
         filterIn.snap(0); crushIn.snap(0); gl = gr = 1; std::fill_n(said, METERS, 0.f);
     }
-    void missed() override { reset(); }
+    void missed() override { reset(); heardAt.forget(); }
     bool waiting() const override { return !asleep; }
     int meters(float* dst) const override { std::copy_n(said, METERS, dst); return METERS; }
 
@@ -222,45 +237,51 @@ public:
         if (turned || !have || std::memcmp(last, p, sizeof last) != 0 || seen != rows) { std::copy_n(p, COUNT, last); read(p); turned = true; have = true; seen = rows; }
         static const SongGrid plain;
         const SongGrid& g = c.grid != nullptr ? *c.grid : plain;
-        const double inc = c.inc16, first = c.pos16 + (AHEAD * sr - g.late) * inc;
-        const bool jumped = placed && std::fabs(first - due) > 4 * inc;
-        due = first + n * inc;
+        if (std::fabs(g.bar - bar) > SAME) { bar = std::max(1.0, g.bar); turned = true; }
+        if (c.seed != songSeed) { songSeed = c.seed; turned = true; }
+        heardAt.begin(g, c.pos16, c.inc16, c.bpm, sr, c.running, asleep, xl, xr, n);
         float peak = 0, loud = 0; int i = 0;
         while (i < n) {
             if (asleep) { // (up to the sound that wakes it)
-                int k = i; while (k < n && std::fabs(xl[k]) < HUSH && std::fabs(xr[k]) < HUSH) ++k;
+                int k = i; while (k < n && !(std::fabs(xl[k]) >= HUSH) && !(std::fabs(xr[k]) >= HUSH)) ++k;
                 std::fill(yl + i, yl + k, 0.f); std::fill(yr + i, yr + k, 0.f); i = k;
                 if (i >= n) break;
                 asleep = false; clean = false; placed = false; left = quiet = 0;
             }
-            const double q = g.place(first + i * inc);
-            if (left <= 0 || (i == 0 && (turned || jumped))) { // a run of samples is planned, whatever block it falls in
-                if (!placed || q < from - SAME || q >= to - SAME || (i == 0 && (turned || jumped))) arrive(g, q, c, !placed || (jumped && i == 0 && quiet > sr / 100), jumped && i == 0);
-                if (!shut && q >= shuts - SAME) { shut = true; lane[LEVEL].go(0, s.fall); }
+            const bool hop = placed && ((i == 0 && heardAt.jumped) || i == heardAt.fresh);
+            if (left <= 0 || hop || (i == 0 && turned)) { // a run of samples is planned, whatever block it falls in
+                const double inc = heardAt.inc(i), ahead = AHEAD * sr * inc; double q = heardAt.place(g, i, ahead);
+                if (placed && !hop && q < held_ && held_ - q < ahead) q = held_; // (slower from here on: what is ahead is less far, and no step begins twice)
+                const bool snap = !placed || (hop && quiet > sr / 100);
+                if (!placed || hop || q < from - SAME || q >= to - SAME) arrive(g, q, inc, c, snap, hop, true); else if (i == 0 && turned) arrive(g, q, inc, c, false, false, false);
+                if (!shut && q >= shuts - SAME) { shut = true; line[LEVEL].on = false; lane[LEVEL].go(0, s.fall); }
                 if (used[PITCH]) tuned(c);
                 const auto until = [&](double at) { return int(std::min(1e6, std::max(1.0, std::ceil((at - SAME - q) / inc - 1e-6)))); };
-                left = std::min(TICK, until(to)); if (!shut) left = std::min(left, until(shuts));
+                left = std::min({ TICK, until(to), until(q + heardAt.seam(g, i, ahead)), std::max(1, heardAt.until(i)) }); if (!shut) left = std::min(left, until(shuts));
+                held_ = q + left * inc;
+                for (int l = 0; l < LANES; ++l) if (line[l].on) lane[l].slope = (line[l].a + (line[l].b - line[l].a) * std::min(1.0, (held_ - from) / (to - from)) - lane[l].base) / left;
                 plan(left);
             }
             const int m = std::min(left, n - i); left -= m;
-            for (int k = 0; k < m; ++k) { const float a = xl[i + k], b = xr[i + k]; yl[i + k] = a; yr[i + k] = b; peak = std::max(peak, std::max(std::fabs(a), std::fabs(b))); }
+            for (int k = 0; k < m; ++k) { const float a = sane(xl[i + k]), b = sane(xr[i + k]); yl[i + k] = a; yr[i + k] = b; peak = std::max(peak, std::max(std::fabs(a), std::fabs(b))); }
             run(yl + i, yr + i, m, c);
-            float in = 0; for (int k = 0; k < m; ++k) { in = std::max(in, std::max(std::fabs(xl[i + k]), std::fabs(xr[i + k]))); loud = std::max(loud, std::max(std::fabs(yl[i + k]), std::fabs(yr[i + k]))); }
+            float in = 0; for (int k = 0; k < m; ++k) { in = std::max(in, std::max(std::fabs(sane(xl[i + k])), std::fabs(sane(xr[i + k])))); loud = std::max(loud, std::max(std::fabs(yl[i + k]), std::fabs(yr[i + k]))); }
             quiet = in < float(HUSH) ? quiet + m : 0;
             i += m;
             if (left == 0 && quiet > int(0.2 * sr) && !echoes && !rooms) reset();
         }
-        say(g, first + n * inc - AHEAD * sr * inc, peak, loud, n);
+        say(g, heardAt.place(g, n), peak, loud, n);
     }
 
 private:
     static constexpr double ECHO_SECS = 1.6;
+    static float sane(float x) { return x > -16 && x < 16 ? x : 0; } // (one bad sample would stay in the filter for good)
     void read(const float* p) {
         s.grid = sixteenths(p[GRID]); s.swing = u01(double(p[SWING])); s.seed = int(std::lround(p[SEED]));
-        constexpr int BARS[AGAINS] = { 1, 2, 4, 8, 0 }; s.again = long(std::lround(BARS[pick(p[AGAIN], AGAINS)] * 16 / s.grid));
+        constexpr int BARS[AGAINS] = { 1, 2, 4, 8, 0 }; s.again = BARS[pick(p[AGAIN], AGAINS)];
         for (int l = 0; l < LANES; ++l) {
             const float* q = p + LANE + l * EACH; s.on[l] = q[ON] >= 50; s.length[l] = length(q[LENGTH]); s.amount[l] = u01(double(q[AMOUNT]));
-            used[l] = s.on[l] && rows->has(l) && (l != PITCH || bend) && (l != ECHO || echo) && (l != ROOM || room);
+            used[l] = s.on[l] && rows->has(l, s.length[l]) && (l != PITCH || bend) && (l != ECHO || echo) && (l != ROOM || room);
         }
         const auto ms = [&](double x) { return std::max(1, int(x * 0.001 * sr)); };
         s.share = lin(double(p[LONG]), 0.05, 1); s.rise = ms(lg(double(p[RISE]), 3, 300)); s.fall = ms(lg(double(p[FALL]), 4, 600));
@@ -268,14 +289,32 @@ private:
         s.rate = lg(double(p[RATE]), 500, 24000); s.levels = float(s88m::exp2(lin(double(p[BITS]), 2, 11)));
         s.tune = pick(p[TUNE], TUNES);
         s.time = pick(p[TIME], numEchoSync);
-        const double goes[SLOWS] = { s88m::log2(lg(double(p[CUTOFF]), 40, 16000)), 0.92 * u01(double(p[EDGE])), u01(double(p[BACK])), u01(double(p[TONE])), u01(double(p[WIDE])), u01(double(p[SIZE])), u01(double(p[DAMP])), s88m::pow(10.0, lin(double(p[OUTPUT]), -12, 12) / 20) };
-        const auto soon = [&](Way& w, double x) { if (!have) w.snap(x); else if (std::fabs(x - w.base) > 1e-9) w.go(x, ms(12)); };
+        const double goes[SLOWS] = { s88m::log2(lg(double(p[CUTOFF]), 40, 16000)), 0.92 * u01(double(p[EDGE])), u01(double(p[BACK])), u01(double(p[TONE])), u01(double(p[WIDE])), u01(double(p[SIZE])), u01(double(p[DAMP])), makeUp() * s88m::pow(10.0, lin(double(p[OUTPUT]), -12, 12) / 20) };
+        const auto soon = [&](Way& w, double x) { if (!have) w.snap(x); else if (std::fabs(x - w.base) > 1e-9) w.aim(x, ms(12)); };
         for (int k = 0; k < SLOWS; ++k) soon(slow[k], goes[k]);
         soon(depth, used[LEVEL] ? s.amount[LEVEL] : 0);
     }
+    // what the level's own steps take away is given back, up to 6 dB: so a lane of rests is no quieter than one without, and to turn the
+    // lane off is no leap. By the pattern alone (its steps, their chance, the gate), never by what comes in
+    double makeUp() const {
+        if (!used[LEVEL]) return 1;
+        const auto& row = rows->at[LEVEL]; const int len = s.length[LEVEL]; const double depth = s.amount[LEVEL], shut_ = (1 - depth) * (1 - depth); double sum = 0;
+        for (int a = 0; a < len;) {
+            int b = a; while (b < len - 1 && row[size_t(b)].tied) ++b;
+            const double open = 1 - depth * (1 - worth(LEVEL, double(row[size_t(a)].much), FxCtx())), next = 1 - depth * (1 - worth(LEVEL, double(row[size_t((b + 1) % len)].much), FxCtx()));
+            const bool glides = row[size_t(b)].glides; const double full = glides ? (open * open + open * next + next * next) / 3 : open * open * s.share + shut_ * (1 - s.share), chance = row[size_t(a)].likely * 0.01;
+            sum += (b - a + 1) * (full * chance + shut_ * (1 - chance)); a = b + 1;
+        }
+        return std::clamp(std::sqrt(double(len) / std::max(1e-9, sum)), 1.0, 2.0);
+    }
     double bound(const SongGrid& g, long n) const { const double at = double(n) * s.grid; return onThird(s.grid) ? at : at + (g.swayed(at) - at) * s.swing; }
     static bool onThird(double x) { return std::fabs(x * 8 - std::round(x * 8)) > 1e-6; }
-    long number(const SongGrid& g, double q) const { long n = long(std::floor(q / s.grid + 1e-6)); while (bound(g, n) > q + SAME) --n; return n; }
+    long number(const SongGrid& g, double q) const { long n = long(std::floor(q / s.grid + 1e-6)); while (bound(g, n) > q + SAME) --n; while (bound(g, n + 1) <= q + SAME) ++n; return n; }
+    // the number that a step's dice are thrown for: counted from the first step of its round, which begins with a bar
+    long thrown(long n) const {
+        if (s.again <= 0) return n;
+        const double all = s.again * bar; return n - long(std::ceil(std::floor(double(n) * s.grid / all + 1e-9) * all / s.grid - 1e-6));
+    }
     // a run of steps held together: where it is in the lane, and what it is worth
     struct Held { int a, b; double much; };
     Held held(int l, long n) const {
@@ -284,7 +323,7 @@ private:
         while (h.a > 0 && row[size_t(h.a - 1)].tied) --h.a;
         while (h.b < len - 1 && row[size_t(h.b)].tied) ++h.b;
         const Step& first = row[size_t(h.a)]; const long at = n - (k - h.a);
-        h.much = falls(s.seed, l, s.again > 0 ? mod(at, s.again) : at, first.likely) ? double(first.much) : 0;
+        h.much = falls(int(uint32_t(s.seed) + songSeed * 0x9E3779B1u), l, thrown(at), first.likely) ? double(first.much) : 0;
         return h;
     }
     double worth(int l, double much, const FxCtx& c) const {
@@ -307,34 +346,35 @@ private:
         if (s.tune) return;
         const int is = c.lowest >= 0 ? c.lowest : c.note >= 0 ? c.note : 60 + c.keyPc;
         if (is == base) return;
-        base = is; Way& w = lane[PITCH]; const Held h = held(PITCH, step); const bool line = w.slope > 0 || w.slope < 0;
-        if (!line) w.go(worth(PITCH, h.much, c), std::max(1, int(0.002 * sr)));
+        base = is; if (!line[PITCH].on) lane[PITCH].aim(worth(PITCH, held(PITCH, step).much, c), std::max(1, int(0.002 * sr)));
     }
-    // a step begins, or something was changed within one (jumped: it is another than the one that was due)
-    void arrive(const SongGrid& g, double q, const FxCtx& c, bool snap, bool jumped) {
+    // a step begins, or something was turned within one: what is on its way goes on, and only what has another aim now turns to it
+    // (hop: it is another step than the one that was due)
+    void arrive(const SongGrid& g, double q, double inc, const FxCtx& c, bool snap, bool hop, bool begins) {
         step = number(g, q); from = bound(g, step); to = bound(g, step + 1); placed = true; lost = 0;
-        const double each = 1 / std::max(1e-12, c.inc16); // (samples to a sixteenth)
         const int quick = std::max(1, int(AHEAD * sr));
         for (int l = 0; l < LANES; ++l) {
-            Way& w = lane[l];
-            double x = l == LEVEL ? 1 : 0, slope = 0; int time = quick; bool begins = false;
+            Way& w = lane[l]; Line& way = line[l];
+            double x = l == LEVEL ? 1 : 0; int time = quick; way.on = false;
             if (l == LEVEL) shut = true;
             if (used[l]) {
                 const auto& row = rows->at[size_t(l)]; const int k = int(mod(step, s.length[l]));
                 const Held h = held(l, step); const bool glides = row[size_t(h.b)].glides;
-                begins = k == h.a; x = worth(l, h.much, c);
+                x = worth(l, h.much, c);
                 if (std::fabs(row[size_t(h.a)].much) > 0 && !(std::fabs(h.much) > 0)) lost |= 1u << l;
                 const double a = bound(g, step - (k - h.a)), b = bound(g, step + 1 + (h.b - k));
                 if (l == LEVEL) {
                     shuts = a + (b - a) * s.share; shut = !(h.much > 0) || glides || s.share > 0.995;
                     if (!shut && q >= shuts - SAME) { shut = true; x = 0; }
-                    time = jumped ? quick : x > w.now ? s.rise : s.fall;
-                } else if (l == FILTER) time = s.slide;
-                else if (l == PITCH) time = std::max(1, int(s.tune == 2 && !jumped ? 0.5 * (b - a) * each : 0.002 * sr));
-                if (glides && k == h.b) { slope = (worth(l, held(l, step + 1).much, c) - x) / ((to - from) * each); x += slope * (q - from) * each; }
+                    time = hop ? quick : x > w.now ? s.rise : s.fall;
+                } else if (l == FILTER) time = begins ? s.slide : quick;
+                else if (l == PITCH) time = int(s.tune == 2 && !hop && begins ? std::clamp(0.5 * (b - a) / inc, 1.0, 60 * sr) : std::max(1.0, 0.002 * sr));
+                if (glides && k == h.b) { way = { true, x, worth(l, held(l, step + 1).much, c) }; x += (way.b - x) * std::clamp((q - from) / (to - from), 0.0, 1.0); }
             }
-            if (snap) w.snap(x); else if (begins || jumped || std::fabs(x - w.base) > 1e-6) w.go(x, time); else w.base = x;
-            w.slope = slope;
+            if (snap) w.snap(x);
+            else if (hop) w.go(x, time);
+            else if (std::fabs(x - w.base) > (way.on ? 1e-6 : 1e-9)) { if (begins) w.go(x, time); else w.aim(x, time); }
+            w.slope = 0;
         }
         if (snap) { filterIn.snap(used[FILTER]); crushIn.snap(used[CRUSH] && lane[CRUSH].base > 0); depth.snap(depth.base); for (Way& w : slow) w.snap(w.base); }
     }
@@ -346,7 +386,7 @@ private:
         const int quick = std::max(1, int(AHEAD * sr));
         for (int k = CUT; k < LAST; ++k) slow[k].next(n);
         now.bends = bend && (used[PITCH] || !bend->still() || lane[PITCH].moves()); now.semis = lane[PITCH].next(n);
-        now.crushes = used[CRUSH] && (lane[CRUSH].base > 0 || lane[CRUSH].slope > 0);
+        now.crushes = used[CRUSH] && (lane[CRUSH].base > 0 || lane[CRUSH].slope > 0 || line[CRUSH].on);
         if (now.crushes != (crushIn.base > 0.5)) crushIn.go(now.crushes, quick);
         const double x = now.crushes ? lane[CRUSH].next(n) : lane[CRUSH].now;
         if (now.crushes) { now.speed = std::min(1.0, s88m::exp2(x * s88m::log2(s.rate / sr))); now.levels = float(s88m::exp2((1 - x) * 14)) * s.levels; } else if (!(crushIn.now > 0)) lane[CRUSH].next(n);
@@ -403,8 +443,8 @@ private:
         }
         for (int i = 0; i < n; ++i) { const float g = float(slow[LAST].next()); L[i] = (L[i] + wl[i]) * g; R[i] = (R[i] + wr[i]) * g; }
     }
-    void say(const SongGrid& g, double raw, float in, float loud, int n) {
-        const double q = g.place(raw); const long k = number(g, q); const double a = bound(g, k), b = bound(g, k + 1);
+    void say(const SongGrid& g, double q, float in, float loud, int n) {
+        const long k = number(g, q); const double a = bound(g, k), b = bound(g, k + 1);
         said[0] = float(mod(k, 1 << 22)); said[1] = float((q - a) / std::max(1e-9, b - a));
         for (int l = 0; l < LANES; ++l) said[2 + l] = used[l] ? float(lane[l].now) : 0;
         said[9] = float(lost); said[10] = float(b - a); said[11] = asleep ? 0.f : 1.f;
@@ -440,8 +480,8 @@ const char* startText(int lane) { return TEXT[lane]; }
 
 float unset(int q) {
     constexpr float AT[COUNT] = { 40, 100, 7, 50,
-        100, 47, 85,   100, 10, 50,   100, 47, 100,   100, 47, 100,   100, 3, 60,   100, 47, 70,   100, 47, 70,
-        79, 0, 40,   33, 50, 25, 30,   40, 40,   0,   38, 45, 45, 80,   50, 45,   75 };
+        100, 47, 80,   100, 20, 50,   100, 47, 100,   100, 47, 100,   100, 20, 60,   100, 47, 70,   100, 47, 70,
+        79, 0, 40,   0, 50, 25, 30,   40, 40,   0,   38, 45, 45, 80,   50, 45,   47 };
     return q < 0 || q >= COUNT ? 0 : AT[q];
 }
 bool steps(int q) {

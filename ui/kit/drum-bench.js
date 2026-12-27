@@ -5,16 +5,19 @@
 //
 //   B.make(id, { face, ink, case, finish, level, knob, point, on, keys, colours, step(i): how far a step stands down, picture or card })
 //     picture: { h, small: its heights; print(P, w, h, phone): letters over it;
-//                draw(g, c): on a canvas; grab(c, x, y): a press, that gives back { move(x, y), up() } or nothing }
+//                draw(g, c): on a canvas; hands(c): what can be dragged now, [{ x, y, way, id }], drawn blue here and nothing else is;
+//                grab(c, h, x, y): hand H is taken: gives back { move(x, y): it is to stand there, up(): it has been moved }; near(h, x, y): H is under a finger that is not on it
+//                tap(c, x, y): a press on what is no hand. A finger that goes on from there scrolls the page }
 //     card: [[id, word, tip, run(c)]]: the pattern is a card with a hole a hit, and these are done to all of it
 //     c is { w, h, phone, place, now (ms), voice, state, step, playing, pat, dirty, hit(k): ms since drum k was last struck,
 //            knob(voice, label): its value, set(list, label, merge): [[voice, label, value]], run(id, args, how), pick(k), beats, beat(): the one that is in }
-//   B.hand(g, x, y, way, held)   what can be dragged in a picture: blue, and nothing else is. WAY is 'up', 'across' or 'both'
+//   B.hand(g, x, y, way, held)   what can be dragged in a picture. WAY is 'up', 'across' or 'both'
+//   B.letters(g, face, t, x, y, ink)   a word on a canvas, in the machine's own letters, its middle at X, Y
 (function (root) {
 'use strict';
 const D = () => root.S88ClassicDrums, CL = () => root.S88Classics, PT = () => root.S88Parts, BK = () => root.S88DrumBeats, msg = (k, a) => root.S88L10n.t(k, a), word = (t, x, y, o) => root.S88ClassicLine.word(t, x, y, o);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), f = v => String(Math.round(v * 100) / 100), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), still = () => root.S88True.still();
-const PRINT = 9.2, KNOB = [13, 24.5], TAU = Math.PI * 2; // (a capital's height: letters of 12 px and more on the screen)
+const PRINT = 10.2, KNOB = [13, 24.5], TAU = Math.PI * 2, REACH = 24; // (a capital's height: letters of 14 px)
 /** a word in the middle of a place so wide: set closer, and then narrower, until it is in it */
 const fit = (t, x, y, w, o = {}) => { const size = o.size || PRINT, at = (track, wide) => root.S88Type.draw(t, { size, track, wide }).w; let track = .14, wide = o.wide || 1; if (at(track, wide) > w) track = .1; if (at(track, wide) > w) wide = Math.max(.6, wide * w / at(track, wide)); return word(t, x, y, { size, track, wide, anchor: o.anchor || 'middle', pen: 1.15 }); };
 /** a flat key with its word on it @param {any} o */
@@ -27,15 +30,20 @@ function hand(g, x, y, way = 'both', held = false) {
   if (way !== 'across') { g.moveTo(x, y - 6); g.lineTo(x, y + 6); for (const s of [-1, 1]) { g.moveTo(x - 2.6, y + s * 3.4); g.lineTo(x, y + s * 6); g.lineTo(x + 2.6, y + s * 3.4); } } if (way !== 'up') { g.moveTo(x - 6, y); g.lineTo(x + 6, y); for (const s of [-1, 1]) { g.moveTo(x + s * 3.4, y - 2.6); g.lineTo(x + s * 6, y); g.lineTo(x + s * 3.4, y + 2.6); } }
   g.stroke(); g.restore();
 }
+const cut = new Map(); // (a word's lines, made once)
+function letters(g, face, t, x, y, ink) {
+  let q = cut.get(face + t); if (!q) { const d = / d="([^"]*)"/.exec(root.S88Type.use(face, () => word(t, 0, 4.6, { size: 9.2, track: .1 }))); cut.set(face + t, q = new Path2D(d ? d[1] : '')); }
+  g.save(); g.translate(x, y); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 1.25; g.strokeStyle = ink; g.stroke(q); g.restore();
+}
 
 // ---- where everything stands, 1200 wide and 380
 function plan(phone, q, voices) {
   const n = voices + 1, P = q.picture, card = !!q.card;
   if (phone) {
     const cols = n === 9 ? 3 : n > 15 ? 4 : 5, rows = Math.ceil(n / cols), beat = { x: 10, y: 14, w: 276, h: 44 }, swing = [330, 12], pic = P && { x: 10, y: 86, w: 360, h: P.small }, tw = 360 / cols; let y = card ? 86 : pic.y + pic.h + 12;
-    const at = { w: 380, beat, swing, pic, book: { x: 10, y: 64, w: 360, h: 474 } }; if (card) { at.halves = { x: 10, y, w: 360, h: 44 }; at.card = { x: 3, y: y + 50, w: 374, h: 586, left: 22, cw: 44, top: 7, rh: 44 }; at.acts = { x: 10, y: y + 644, w: 360, h: 44 }; y += 700; }
-    const tiles = () => { at.tiles = { x: 10, y, w: tw, h: 49, cols, gap: 5 }; y += rows * 49 + 5; }, edit = () => { at.modes = { x: 10, y, w: 73, h: 44, across: 5 }; y += 52; if (!card) { at.steps = { x: 10, y, cw: 45, h: 50, row: 68, per: 8, gap: .5 }; y += 2 * 68 + 4; } at.pattern = { x: 10, y, h: 44, w: [44, 46, 44, 92, 58, 66] }; y += 60; };
-    if (card) { edit(); tiles(); } else { tiles(); edit(); } at.name = { x: 14, y: y + 14 }; at.knobs = { x: 10, y: y + 32, w: 90, h: 86, across: 4 }; at.h = y + 32 + 2 * 86 + 4; return at;
+    const at = { w: 380, beat, swing, pic, book: { x: 10, y: 64, w: 360, h: 474 } }; if (card) { at.tiles = { x: 6, y, w: 368 / 7, h: 49, cols: 7, gap: 5, short: true }; y += 2 * 49 + 3; at.halves = { x: 2, y, w: 376, h: 44 }; at.card = { x: 3, y: y + 50, w: 374, h: 586, left: 22, cw: 44, top: 7, rh: 44 }; at.acts = { x: 10, y: y + 644, w: 360, h: 44 }; y += 700; }
+    const tiles = () => { at.tiles = { x: 10, y, w: tw, h: 49, cols, gap: 5 }; y += rows * 49 + 5; }, edit = () => { at.modes = { x: 10, y, w: 73, h: 44, across: 5 }; y += 52; if (!card) { at.steps = { x: 10, y, cw: 45, h: 50, row: 68, per: 8, gap: .5 }; y += 2 * 68 + 4; } at.pattern = { x: 10, y, h: 44, w: card ? [44, 74, 44, 104, 0, 82] : [44, 46, 44, 92, 58, 66] }; y += 60; };
+    if (!card) tiles(); edit(); at.name = { x: 14, y: y + 14 }; at.knobs = { x: 10, y: y + 32, w: 90, h: 86, across: 4 }; at.h = y + 32 + 2 * 86 + 4; return at;
   }
   if (card) return { w: 1200, h: 602, beat: { x: 916, y: 24, w: 260, h: 40 }, book: { x: 776, y: 70, w: 400, h: 412 }, card: { x: 24, y: 24, w: 866, h: 496, left: 142, cw: 44.5, top: 7, rh: 37 }, name: { x: 918, y: 98 }, knobs: { x: 910, y: 118, w: 90, h: 92, across: 3 }, modes: { x: 916, y: 340, w: 132, h: 42, across: 2 }, swing: [1114, 438], acts: { x: 24, y: 540, w: 400, h: 38 }, pattern: { x: 472, y: 540, h: 38, w: [40, 60, 40, 118, 80, 80] } };
   const cols = n > 10 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / cols), h = P.h, y = 24 + h + 16, e = y + rows * 50 + 12;
@@ -44,33 +52,33 @@ function plan(phone, q, voices) {
 
 // ---- the pattern, all of it drawn again when it changes: the drums, what a press does, the steps or the card, and which pattern it is
 function steps(o) {
-  const X = D(), q = o.bench, at = o.at, phone = o.fold === 8, state = X.stateOf(o), { tr, p, pat } = X.pattern(o), V = o.machine.voices, all = X.read(pat, root.S88.padsOf(tr)), pages = Math.ceil(pat.len / 16); if (state.voice >= V.length) state.voice = 0; state.page = clamp(state.page, 0, pages - 1);
+  const X = D(), q = o.bench, at = o.at, phone = o.fold === 8, state = X.stateOf(o), { tr, p, pat } = X.pattern(o), V = o.machine.voices, all = X.read(pat, root.S88.padsOf(tr)), pages = Math.ceil(pat.len / 16); if (state.voice >= V.length) state.voice = 0; state.page = clamp(state.page, 0, pages - 1); if (state.half && state.page * 16 + 8 >= pat.len) state.half = 0;
   const from = state.page * 16, V0 = state.voice < 0 ? null : V[state.voice], mine = V0 ? all[state.voice] : null, name = V0 ? V0[0] : 'ACCENT', ink = [], out = [], K = q.keys;
   const small = (x, y, w, h, attr, t, label, more = {}) => out.push(key({ x, y, w, h, attr, t, name: label, cap: K, ink: on(K), ...more })), hit = (k, i) => (k < 0 ? X.accented(pat, i) || state.wait.has(i) : !!all[k][i]), hard = (k, i) => !!(k >= 0 && all[k][i] && all[k][i].a), said = (nm, k, i) => esc([`${nm} step ${i + 1}`, hard(k, i) ? 'accented' : '', ...(k < 0 ? [] : X.extras(pat, k, i, all[k][i]))].filter(Boolean).join(', '));
   // the drums: a press is heard, and takes it in hand
   if (at.tiles) { const T = at.tiles; [-1, ...(q.card ? [...o.order].reverse() : o.order)].forEach((k, i) => {
-    const w = T.w - T.gap, h = T.h - T.gap, nm = k < 0 ? 'ACCENT' : V[k][0], cap = k < 0 ? q.level : K, m = (w - 12) / 16; let marks = ''; if (!q.card) for (let c = 0; c < 16 && from + c < pat.len; ++c) { const is = hit(k, from + c); marks += `<rect x="${f(6 + c * m + .6)}" y="${is ? h - 13 : h - 9}" width="${f(m - 1.2)}" height="${is ? 7 : 2}"${is ? '' : ` opacity="${c % 4 ? .28 : .55}"`}/>`; }
-    out.push(`<button type="button" class="db-tile" data-cl-voice="${k}" aria-pressed="${k === state.voice}" aria-label="${esc(nm)}" title="${esc(nm + ': hear it, and set its steps')}" style="left:${f(T.x + T.gap / 2 + i % T.cols * T.w)}px;top:${f(T.y + Math.floor(i / T.cols) * T.h)}px;width:${f(w)}px;height:${h}px;--cap:${cap}"><svg class="pt-ink" aria-hidden="true" style="--pt-ink:${on(cap)}">${marks ? `<g class="db-marks" fill="${on(cap)}">${marks}</g>` : ''}${fit(nm, w / 2, q.card ? h / 2 + 4.6 : h / 2 + 1, w - 8)}</svg></button>`);
+    const w = T.w - T.gap, h = T.h - T.gap, nm = k < 0 ? 'ACCENT' : V[k][0], t = T.short ? (k < 0 ? 'AC' : V[k][1]) : nm, cap = k < 0 ? q.level : K, m = (w - 12) / 16; let marks = ''; if (!q.card) for (let c = 0; c < 16 && from + c < pat.len; ++c) { const is = hit(k, from + c); marks += `<rect x="${f(6 + c * m + .6)}" y="${is ? h - 13 : h - 9}" width="${f(m - 1.2)}" height="${is ? 7 : 2}"${is ? '' : ` opacity="${c % 4 ? .28 : .55}"`}/>`; }
+    out.push(`<button type="button" class="db-tile" data-cl-voice="${k}" aria-pressed="${k === state.voice}" aria-label="${esc(nm)}" title="${esc(nm + ': hear it, and set its steps')}" style="left:${f(T.x + T.gap / 2 + i % T.cols * T.w)}px;top:${f(T.y + Math.floor(i / T.cols) * T.h)}px;width:${f(w)}px;height:${h}px;--cap:${cap}"><svg class="pt-ink" aria-hidden="true" style="--pt-ink:${on(cap)}">${marks ? `<g class="db-marks" fill="${on(cap)}">${marks}</g>` : ''}${fit(t, w / 2, q.card ? h / 2 + 5.1 : h / 2 + 1, w - 8)}</svg></button>`);
   }); }
   X.MODES.forEach((m, i) => { const M = at.modes, is = state.mode === m; small(M.x + i % M.across * M.w, M.y + Math.floor(i / M.across) * (M.h + 6), M.w - 4, M.h, `data-cl-mode="${m}"`, X.modeWord(m).toUpperCase(), X.modeWord(m), { press: is, on: is, tip: msg('drum-mode-' + m + '-tip'), ...(is ? { cap: q.on, ink: '#1b1c20' } : {}) }); });
   const hole = (k, i, cls, box, inner = '') => { const there = i < pat.len, lit = there && hit(k, i); out.push(`<button type="button" class="${cls}${lit ? ' is-on' : ''}${there && hard(k, i) ? ' is-hard' : ''}${k === state.voice ? ' is-mine' : ''}" data-cl-step="${i}"${q.card ? ` data-cl-pad="${k}"` : ''} aria-pressed="${lit}" aria-label="${said(k < 0 ? 'ACCENT' : V[k][0], k, i)}"${there ? '' : ' disabled'} style="${box}"><i data-cl-lamp="${i}" data-on="0"></i>${inner}</button>`); };
-  const signs = (k, i, w, h, colour) => { const l = k >= 0 && i < pat.len && all[k][i] ? X.extras(pat, k, i, all[k][i]) : []; return l.length ? `<svg class="pt-ink" aria-hidden="true" style="--pt-ink:${colour}">${l.map((t, j) => fit(t, w / 2, h / 2 + 4.6 + (j - (l.length - 1) / 2) * 12, w - 6)).join('')}</svg>` : ''; };
+  const signs = (k, i, w, h, colour) => { const l = k >= 0 && i < pat.len && all[k][i] ? X.extras(pat, k, i, all[k][i]) : [], most = Math.floor((h - 1) / 12); if (l.length > most) l.splice(0, 2, l[0][0] + l[1]); /* (a flam that is rolled too: one line) */ return l.length ? `<svg class="pt-ink" aria-hidden="true" style="--pt-ink:${colour}">${l.map((t, j) => fit(t, w / 2, h / 2 + 4.6 + (j - (l.length - 1) / 2) * 12, w - 6)).join('')}</svg>` : ''; };
   if (q.card) { // (a page of the card on a phone is eight steps, so that a hole is as large as a finger)
-    const C = at.card, per = phone ? 8 : 16, half = phone ? clamp(state.half || 0, 0, 1) : 0, first = from + half * 8; let print = ''; out.push(`<div class="db-card" style="left:${C.x}px;top:${C.y}px;width:${C.w}px;height:${C.h}px"></div>`);
+    const C = at.card, per = phone ? 8 : 16, half = phone ? state.half || 0 : 0, first = from + half * 8; let print = ''; out.push(`<div class="db-card" style="left:${C.x}px;top:${C.y}px;width:${C.w}px;height:${C.h}px"></div>`);
     [...o.order, -1].forEach((k, r) => {
       const nm = k < 0 ? 'ACCENT' : V[k][0], y = C.y + C.top + r * C.rh, mineIs = k === state.voice; if (mineIs) out.push(`<div class="db-line" style="left:${C.x}px;top:${f(y)}px;width:${C.w}px;height:${C.rh}px"></div>`);
       if (phone) print += fit(k < 0 ? 'AC' : V[k][1], C.x + C.left / 2 + 1, y + C.rh / 2 + 4.6, C.left - 3); else out.push(`<button type="button" class="db-row" data-cl-voice="${k}" aria-pressed="${mineIs}" aria-label="${esc(nm)}" title="${esc(nm + ': hear it')}" style="left:${C.x + 2}px;top:${f(y)}px;width:${C.left - 4}px;height:${C.rh}px"><svg class="pt-ink" aria-hidden="true" style="--pt-ink:#3c3427">${fit(nm, C.left - 16, C.rh / 2 + 4.6, C.left - 26, { anchor: 'end' })}</svg></button>`);
       for (let c = 0; c < per; ++c) { const i = first + c; hole(k, i, `db-hole${c % 4 ? '' : ' is-beat'}`, `left:${f(C.x + C.left + c * C.cw)}px;top:${f(y)}px;width:${f(C.cw)}px;height:${C.rh}px;--p:${k >= 0 && i < pat.len && all[k][i] ? (all[k][i].was.p ?? 100) / 100 : 1}`, signs(k, i, C.cw, C.rh, '#2b2013')); }
     }); ink.push(`<g style="--pt-ink:#3c3427">${print}</g>`);
-    if (phone) { const H = at.halves, tabs = Math.ceil(pat.len / 8), w = H.w / tabs; for (let i = 0; i < tabs; ++i) { const is = i === state.page * 2 + half; small(H.x + i * w + 1.5, H.y, w - 3, H.h, `data-db-half="${i}"`, tabs > 4 ? String(i * 8 + 1) : `${i * 8 + 1}-${Math.min(pat.len, i * 8 + 8)}`, `Steps ${i * 8 + 1} to ${Math.min(pat.len, i * 8 + 8)}`, { press: is, on: is, ...(is ? { cap: q.on, ink: '#1b1c20' } : {}) }); } }
+    if (phone) { const H = at.halves, tabs = Math.ceil(pat.len / 8), w = H.w / tabs; for (let i = 0; i < tabs; ++i) { const is = i === state.page * 2 + half; small(H.x + i * w + 1, H.y, w - 2, H.h, `data-db-half="${i}"`, tabs > 4 ? String(i * 8 + 1) : `${i * 8 + 1}-${Math.min(pat.len, i * 8 + 8)}`, `Steps ${i * 8 + 1} to ${Math.min(pat.len, i * 8 + 8)}`, { press: is, on: is, ...(is ? { cap: q.on, ink: '#1b1c20' } : {}) }); } }
     q.card.forEach(([k, t, tip], i) => { const A = at.acts, w = A.w / q.card.length; small(A.x + i * w + 2, A.y, w - 4, A.h, `data-db-do="${k}"`, t, tip); });
   } else { const S = at.steps; for (let c = 0; c < 16; ++c) {
     const i = from + c, w = S.cw - 2 * S.gap, x = S.x + c % S.per * S.cw, y = S.y + Math.floor(c / S.per) * S.row + (q.step && !phone ? q.step(c) : 0);
     hole(state.voice, i, 'db-step', `left:${f(x + S.gap)}px;top:${f(y)}px;width:${f(w)}px;height:${S.h}px;--cap:${q.colours[c >> 2]}`, signs(state.voice, i, w, S.h - 8, '#1b1c20')); if (c % 4 === 0 && i < pat.len) ink.push(word(String(i + 1), x + S.cw / 2, y + S.h + 13, { size: PRINT, pen: 1.15 }));
   } }
-  const G = at.pattern, last = p >= tr.patterns.length - 1, put = [0]; G.w.forEach((w, i) => put.push(put[i] + w + (i > 2 ? 4 : 0))); const px = i => G.x + put[i], ar = G.w[0];
-  small(px(0), G.y, G.w[0], G.h, 'data-cl-do="pat-"', '', 'The pattern before', { d: way(ar, G.h, -1), off: p < 1 }); ink.push(fit(tr.patterns.length > 1 ? `${pat.name} ${p + 1}/${tr.patterns.length}` : pat.name, px(1) + G.w[1] / 2, G.y + G.h / 2 + 4.6, G.w[1] - 4)); small(px(2), G.y, G.w[2], G.h, last ? 'data-cl-do="new"' : 'data-cl-do="pat+"', '', last ? 'A new pattern' : 'The next pattern', { d: last ? `M${ar / 2},${G.h / 2 - 5}v10m-5,-5h10` : way(ar, G.h, 1) });
-  small(px(3) + 4, G.y, G.w[3], G.h, 'data-cl-do="len"', pat.len + ' STEPS', pat.len + ' steps', { tip: 'Press for the next of 8, 12, 16, 24, 32, 48 and 64' }); small(px(4) + 4, G.y, G.w[4], G.h, 'data-cl-do="page"', `${from + 1}-${Math.min(pat.len, from + 16)}`, `Steps ${from + 1} to ${Math.min(pat.len, from + 16)}`, { off: pages < 2 }); small(px(5) + 4, G.y, G.w[5], G.h, 'data-cl-do="clear"', 'CLEAR', 'Clear ' + name);
+  const G = at.pattern, last = p >= tr.patterns.length - 1, put = [0]; G.w.forEach((w, i) => put.push(put[i] + w + (i > 2 && w ? 4 : 0))); const px = i => G.x + put[i], ar = G.w[0];
+  small(px(0), G.y, G.w[0], G.h, 'data-cl-do="pat-"', '', 'The pattern before', { d: way(ar, G.h, -1), off: p < 1 }); ink.push(fit(tr.patterns.length > 1 ? `${pat.name} ${p + 1}/${tr.patterns.length}` : pat.name, px(1) + G.w[1] / 2, G.y + G.h / 2 + 5.1, G.w[1] - 4)); small(px(2), G.y, G.w[2], G.h, last ? 'data-cl-do="new"' : 'data-cl-do="pat+"', '', last ? 'A new pattern' : 'The next pattern', { d: last ? `M${ar / 2},${G.h / 2 - 5}v10m-5,-5h10` : way(ar, G.h, 1) });
+  small(px(3) + 4, G.y, G.w[3], G.h, 'data-cl-do="len"', pat.len + ' STEPS', pat.len + ' steps', { tip: 'Press for the next of 8, 12, 16, 24, 32, 48 and 64' }); if (G.w[4]) small(px(4) + 4, G.y, G.w[4], G.h, 'data-cl-do="page"', `${from + 1}-${Math.min(pat.len, from + 16)}`, `Steps ${from + 1} to ${Math.min(pat.len, from + 16)}`, { off: pages < 2 }); small(px(5) + 4, G.y, G.w[5], G.h, 'data-cl-do="clear"', 'CLEAR', 'Clear ' + name);
   return `<div class="cl-lane cl-drums db-lane${q.card ? ' has-card' : ''}" style="left:0;top:0;width:${at.w}px;height:${at.h}px;--lit:${q.on};--pt-ink:${q.ink}" role="group" aria-label="The pattern's steps">${out.join('')}<svg class="pt-ink" aria-hidden="true">${ink.join('')}</svg></div>`;
 }
 
@@ -109,19 +117,30 @@ function make(id, q) {
       run: (cmd, args, how) => D().run(o, cmd, args, how), pick: k => { const b = box.querySelector(`[data-cl-voice="${k}"]`); if (b) b.click(); },
       beat: () => beatOf(m, D().pattern(o).pat), put: (b, merge) => D().run(o, 'drum.beat', b, { label: msg('drum-beats'), ...(merge ? { merge } : {}) }) };
     const redrawn = () => { const b = box.querySelector('[data-db="book"]'), t = beatNow(o); if (b && b.dataset.is !== t) { b.dataset.is = t; b.classList.toggle('is-asking', empty(o)); b.setAttribute('aria-label', msg('drum-beats') + ': ' + t); b.querySelector('svg').innerHTML = root.S88Type.use(q.face, () => fit(t, b.offsetWidth / 2, b.offsetHeight / 2 + PRINT / 2, b.offsetWidth - 8)); } const i = c.beat(); book.querySelectorAll('.db-page').forEach((e, j) => e.classList.toggle('is-on', j === i)); };
-    const put = i => { const l = c.beats, b = l[(i + l.length) % l.length]; c.put(BK().read(m, b)); c.state.page = 0; };
+    const put = i => { const l = c.beats, b = l[(i + l.length) % l.length]; c.put(BK().read(m, b)); D().turnTo(state, 0); };
     box.classList.toggle('is-phone', phone);
     box.addEventListener('click', ev => {
       const b = ev.target.closest('[data-db],[data-db-beat],[data-db-do],[data-db-half]'); if (!b) { if (!book.hidden) book.hidden = true; return; } const d = b.dataset;
-      if (d.db === 'book') { book.hidden = !book.hidden; if (!book.hidden) (book.querySelector('.is-on') || book.firstElementChild).focus({ preventScroll: true }); } else if (d.dbBeat != null) { put(+d.dbBeat); book.hidden = true; } else if (d.db) { const i = c.beat(); put(i < 0 ? (d.db === 'next' ? 0 : -1) : i + (d.db === 'next' ? 1 : -1)); } else if (d.dbHalf != null) { state.page = d.dbHalf >> 1; state.half = d.dbHalf & 1; state.redraw(); } else { const k = q.card.find(x => x[0] === d.dbDo); if (k) { k[3](c); c.dirty = true; } }
+      if (d.db === 'book') { book.hidden = !book.hidden; if (!book.hidden) (book.querySelector('.is-on') || book.firstElementChild).focus({ preventScroll: true }); } else if (d.dbBeat != null) { put(+d.dbBeat); book.hidden = true; } else if (d.db) { const i = c.beat(); put(i < 0 ? (d.db === 'next' ? 0 : -1) : i + (d.db === 'next' ? 1 : -1)); } else if (d.dbHalf != null) { D().turnTo(state, d.dbHalf * 8); state.redraw(); } else { const k = q.card.find(x => x[0] === d.dbDo); if (k) { k[3](c); c.dirty = true; } }
     });
     book.addEventListener('keydown', ev => { const l = [...book.children], i = l.indexOf(document.activeElement); if (ev.key === 'Escape') { book.hidden = true; box.querySelector('[data-db="book"]').focus({ preventScroll: true }); } else { const by = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 10, ArrowLeft: -10 }[ev.key]; if (!by) return; const e = l[clamp(i + by, 0, l.length - 1)]; e.focus({ preventScroll: true }); } ev.preventDefault(); ev.stopPropagation(); });
-    if (cv) cv.addEventListener('pointerdown', ev => {
-      if (ev.button) return; const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * pic.w, (e.clientY - r.top) / r.height * pic.h]; }; let took = null; const over = () => { drag = false; c.dirty = true; };
-      // (held before it changes anything: Escape or a second finger, and none of it has been)
-      if (!root.S88Hold.start(ev, { move: e => { if (!took?.move) return; took.move(...at(e)); c.dirty = true; }, end: () => { took?.up?.(); over(); }, cancel: over })) return;
-      c.grip = Date.now(); took = P0.grab && P0.grab(c, ...at(ev)); c.dirty = true; if (!took) return; ev.preventDefault(); cv.setPointerCapture(ev.pointerId); drag = true;
-    });
+    const hands = () => (P0.hands ? P0.hands(c) : []), spot = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * pic.w, (e.clientY - r.top) / r.height * pic.h]; };
+    /** the hand under a finger: the blue itself before anything that lies beside it */
+    const under = (x, y) => { const l = hands(), far = h => Math.hypot(h.x - x, h.y - y), best = l.filter(h => far(h) < REACH).sort((a, b) => far(a) - far(b))[0]; return best || l.find(h => P0.near && P0.near(h, x, y)); };
+    if (cv) {
+      cv.hands = hands; // (for a test to find them)
+      let taken = false; // (what goes up here was no tap)
+      cv.addEventListener('touchstart', ev => { if (ev.touches.length === 1 && under(...spot(ev.touches[0]))) ev.preventDefault(); }, { passive: false }); // (off a hand, a finger scrolls)
+      cv.addEventListener('pointermove', ev => { if (!drag) cv.style.cursor = under(...spot(ev)) ? 'grab' : 'pointer'; });
+      cv.addEventListener('pointerdown', ev => {
+        taken = false; if (ev.button) return; const [x, y] = spot(ev), h = under(x, y); if (!h) return; taken = true;
+        let took = null, moved = false; const over = () => { drag = false; cv.style.cursor = ''; c.dirty = true; };
+        // (held before it changes anything: Escape or a second finger, and none of it has been)
+        if (!root.S88Hold.start(ev, { move: e => { const [u, v] = spot(e); if (!took || !moved && Math.hypot(u - x, v - y) < 2) return; moved = true; took.move(h.x + u - x, h.y + v - y); c.dirty = true; }, end: () => { if (moved) took?.up?.(); over(); }, cancel: over })) return;
+        c.grip = Date.now(); ev.preventDefault(); cv.setPointerCapture(ev.pointerId); drag = true; cv.style.cursor = 'grabbing'; took = P0.grab(c, h, x, y); c.dirty = true;
+      });
+      cv.addEventListener('click', ev => { if (taken) { taken = false; return; } if (P0.tap) { P0.tap(c, ...spot(ev)); c.dirty = true; } });
+    }
     return () => {
       const now = c.now = performance.now(), { tr, pat } = D().pattern(o); c.playing = D().playing(); c.pat = pat;
       if (state.voice !== shown) { shown = c.voice = state.voice; box.querySelectorAll('[data-cl-leaf]').forEach(e => { e.hidden = e.dataset.clLeaf !== 'v' + shown; }); PT().show(box); c.dirty = true; }
@@ -132,10 +151,10 @@ function make(id, q) {
       // (drawn only while something moves: a drum that rings, a hand, a step)
       const alive = !c.still && [...hits.values()].some(t => now - t < 2600); if (!(c.dirty || drag || alive) || now - last < 30) return; last = now;
       if (now - looked > 700) { looked = now; const z = Math.min(3, Math.max(1, cv.getBoundingClientRect().width / pic.w * (root.devicePixelRatio || 1))); if (Math.abs(z - size) > .05) { size = z; cv.width = Math.round(pic.w * z); cv.height = Math.round(pic.h * z); c.zoom = z; c.fresh = true; } }
-      c.dirty = false; g.setTransform(size, 0, 0, size, 0, 0); P0.draw(g, c); c.fresh = false;
+      c.dirty = false; g.setTransform(size, 0, 0, size, 0, 0); P0.draw(g, c); for (const h of hands()) hand(g, h.x, h.y, h.way, h.held); c.fresh = false;
     };
   }
   const wide = spec(false); wide.small = spec(true); CL().define(id, wide);
 }
-root.S88DrumBench = { make, steps, beatOf, hand };
+root.S88DrumBench = { make, steps, beatOf, hand, letters };
 })(typeof window !== 'undefined' ? window : globalThis);

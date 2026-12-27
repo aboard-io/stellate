@@ -8,8 +8,9 @@
 //     draw(g, s)     the picture on canvas G. S: { w, h, small, v: the settings by name, seen: the eyes by name (null in silence), on: it
 //                    sounds, wave: its last 512 samples at 12000 a second, loud, t: seconds the sound has gone on, dt, still, bpm, hold, keep }
 //                    KEEP is the drawing's own memory from one picture to the next
-//     grips(s)       what can be moved: [{ id, name, x, y, glyph, keys: [input, input], drag(p, from, v) -> { input: value } }], P and FROM on
-//                    the picture (go by what is between them: a handle too near another stands a little aside), V the settings as they were when it was taken hold of
+//     grips(s)       what can be moved: [{ id, name, x, y, glyph, loose, keys: [input, input], drag(p, from, v) -> { input: value } }], P and FROM on
+//                    the picture (go by what is between them: a handle too near another stands a little aside), V the settings as they were when it was taken hold of.
+//                    A handle's values move it as far as the hand moved. LOOSE: they cannot, so while it is held it is under the hand, on a thread, and then goes back to its place
 //     picks          one of several, along the top: { k: input, words: [...] }
 //     live(s)        whether what is drawn now is measured, or a drawing of the settings: it says LIVE when it is
 //   S88Pictured.fold(x)       the folder's curve (src/stellate88/Coast.h), for a picture of a wave
@@ -49,7 +50,7 @@ function define(unit, spec) {
     const q = spec.picks, k = q && face.module.knobs.find(x => x.node.endsWith('.i_' + q.k)); if (!k) return ''; const now = Math.round(k.value);
     return `<div class="pc-picks" role="group" aria-label="${esc(face.name + ' ' + q.name)}">${q.words.map((t, i) => `<button type="button" class="pc-pick${i === now ? ' is-in' : ''}" data-cl-pick="${k.node}.${k.param}" data-to="${i}" aria-pressed="${i === now}">${esc(t)}</button>`).join('')}</div>`;
   };
-  root.S88ClassicLay.define(unit, { name: '', noName: true, face: 'geo', ink: spec.word, knob: spec.cap, point: spec.point, eyes: spec.eyes, groups: spec.groups,
+  root.S88ClassicLay.define(unit, { name: '', noName: true, face: 'geo', ink: spec.word, knob: spec.cap, point: spec.point, key: '#f4efe6', keyInk: '#26201c', lit: spec.cap, litInk: spec.point, eyes: spec.eyes, groups: spec.groups,
     desk: { w: WHOLE[0], h: WHOLE[1], draw: [0, 0, ...WIDE], areas: [[X, 20, WHOLE[0] - X - 16, WHOLE[1] - 36, spec.desk]] }, phone: { h: spec.tall, order: spec.order },
     body: (P, face, G) => { const [, , w, h] = G.box, url = print(spec, face, sizeOf(G));
       return P.plate(0, 0, G.w, G.h, spec.plate, 'satin', 6, 'cl-body') + `<div class="pc-pic${G.phone ? ' is-small' : ''}" data-near style="left:0;top:0;width:${w}px;height:${h}px;background:${spec.back}${url ? ` url(${url}) 0 0/100% 100%` : ''}"><canvas aria-hidden="true"></canvas><span class="pc-is" hidden style="color:${spec.ink}">${esc(msg('rack-pictured-live'))}</span>${picks(face)}</div>`; },
@@ -69,7 +70,7 @@ function apart(list, s) {
 function alive(spec, box, track, face, G) {
   const pic = box.querySelector('.pc-pic'), canvas = pic && pic.querySelector('canvas'), g = canvas && canvas.getContext('2d'); if (!g) return () => {};
   const size = sizeOf(G), s = state(spec, settings(spec, face), size), head = root.S88Wholes.headOf(face.node), pace = T().pace(canvas), own = () => (T().sounds(track) ? { t: track } : null), wave = T().wave(own), level = T().level(own), word = pic.querySelector('.pc-is');
-  const key = k => head + '.i_' + k + '.v', list = new Map(); let entry = null, dirty = true, stroke = 0, said = '', was = 0;
+  const key = k => head + '.i_' + k + '.v', list = new Map(); let entry = null, dirty = true, stroke = 0, said = '', was = 0, held = null; // (HELD: where the hand has a handle, and how far that one stood aside when it was taken)
   /** the settings as the song has them */
   const read = () => { const at = H().at(M().song, track), e = at && M().song.micro[at.design]; if (!e || e === entry) return; entry = e; list.clear(); for (const p of H().params(M().song, track)) if (p.key.startsWith(head + '.i_')) { const k = p.key.slice(head.length + 3, -2); list.set(k, p); s.v[k] = p.value / p.scale; } dirty = true; };
   const text = k => { const p = list.get(k); return p ? CL().read({ dataset: { rkNode: head + '.i_' + k, rkParam: 'v' }, closest: () => box }, p.value) || String(p.value) : ''; };
@@ -82,16 +83,16 @@ function alive(spec, box, track, face, G) {
   // ---- the handles
   const grips = new Map(), bubble = root.document.createElement('output'); bubble.className = 'pc-says'; bubble.hidden = true; pic.append(bubble);
   const tell = q => { bubble.textContent = q.keys.map(k => say(k) + ' ' + text(k)).join('   '); bubble.hidden = false; bubble.style.left = clamp(q.x, 84, s.w - 84) + 'px'; bubble.style.top = (q.y < 74 ? q.y + 34 : q.y - 58) + 'px'; };
-  const hush = () => { bubble.hidden = true; s.hold = ''; dirty = true; };
+  const hush = () => { bubble.hidden = true; s.hold = ''; held = null; dirty = true; };
   const place = p => { const r = pic.getBoundingClientRect(), k = r.width / s.w || 1; return { x: (p.clientX - r.left) / k, y: (p.clientY - r.top) / k }; };
   function make(q) {
     const el = root.document.createElement('div'); el.className = 'pc-grip'; el.dataset.pc = q.id;
     el.innerHTML = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11"/><path d="${q.glyph || 'M-4,0H4M0,-4V4'}"/></svg>` + q.keys.map((k, i) => `<span role="slider" tabindex="0" data-pc-key="${k}" aria-label="${esc(face.name + ' ' + say(k))}" aria-orientation="${i ? 'horizontal' : 'vertical'}"></span>`).join(''); pic.append(el);
     const hold = { el, q };
     el.addEventListener('pointerdown', ev => {
-      if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); const done = () => { el.classList.remove('is-held'); read(); look(); hush(); }; if (!root.S88Hold.start(ev, { move: e => move(e), end: done, cancel: done })) return; read(); ++stroke; el.querySelector('span').focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); el.classList.add('is-held'); s.hold = q.id; const from = place(ev), v0 = { ...s.v }, at = { x: hold.q.x, y: hold.q.y }; tell(hold.q);
+      if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); const done = () => { el.classList.remove('is-held'); read(); look(); hush(); }; if (!root.S88Hold.start(ev, { move: e => move(e), end: done, cancel: done })) return; read(); ++stroke; el.querySelector('span').focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); el.classList.add('is-held'); s.hold = q.id; const from = place(ev), v0 = { ...s.v }, at = { x: hold.q.x, y: hold.q.y }; held = { x: at.x, y: at.y, by: [at.x - hold.q.own[0], at.y - hold.q.own[1]] }; tell(hold.q);
       const past = root.S88Doc ? root.S88Doc.history : []; let most = 0; // (another song, or an Undo, comes in the middle: the hand lets go)
-      const move = e => { if (s.hold !== q.id) return; if (past.length < most) { root.S88Hold.finish(e); return; } const p = place(e); put(hold.q.drag({ x: at.x + p.x - from.x, y: at.y + p.y - from.y }, at, v0, s), q.id); most = past.length; look(); tell(hold.q); };
+      const move = e => { if (s.hold !== q.id) return; if (past.length < most) { root.S88Hold.finish(e); return; } const p = place(e); held.x = at.x + p.x - from.x; held.y = at.y + p.y - from.y; put(hold.q.drag({ x: held.x, y: held.y }, at, v0, s), q.id); most = past.length; look(); tell(hold.q); };
     });
     el.addEventListener('keydown', ev => {
       const k = ev.target.dataset && ev.target.dataset.pcKey; if (!k || !list.has(k)) return; const i = inputOf(spec.unit, k), log = i.log && i.lo > 0, u = v => (log ? Math.log(v / i.lo) / Math.log(i.hi / i.lo) : (v - i.lo) / (i.hi - i.lo)), back = x => (log ? i.lo * (i.hi / i.lo) ** x : i.lo + (i.hi - i.lo) * x);
@@ -110,12 +111,14 @@ function alive(spec, box, track, face, G) {
     box_.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') end(true); if (ev.key === 'Escape') end(false); }); box_.addEventListener('blur', () => end(true));
   }
   function settle() {
-    for (const q of apart(spec.grips(s), s)) { let h = grips.get(q.id); if (!h) grips.set(q.id, h = make(q)); h.q = q; h.el.style.transform = `translate(${(q.x - 23).toFixed(1)}px,${(q.y - 23).toFixed(1)}px)`; h.el.querySelectorAll('span').forEach(e => { const k = e.dataset.pcKey, i = inputOf(spec.unit, k), t = text(k); if (e.getAttribute('aria-valuetext') !== t) { e.setAttribute('aria-valuemin', i.lo); e.setAttribute('aria-valuemax', i.hi); e.setAttribute('aria-valuenow', +s.v[k].toPrecision(4)); e.setAttribute('aria-valuetext', t); } }); }
+    const l = spec.grips(s); for (const q of l) { q.own = [q.x, q.y]; if (s.hold !== q.id || !held) continue; if (!q.loose) { q.x += held.by[0]; q.y += held.by[1]; continue; } q.x = held.x; q.y = held.y;
+      g.save(); g.beginPath(); g.moveTo(...q.own); g.lineTo(q.x, q.y); g.lineWidth = 2; g.setLineDash([2, 5]); g.lineCap = 'round'; g.strokeStyle = spec.ink; g.stroke(); g.restore(); }
+    for (const q of apart(l, s)) { let h = grips.get(q.id); if (h && h.q.keys.join() !== q.keys.join()) { h.el.remove(); h = null; } /* (it moves something else now) */ if (!h) grips.set(q.id, h = make(q)); h.q = q; h.el.style.transform = `translate(${(q.x - 23).toFixed(1)}px,${(q.y - 23).toFixed(1)}px)`; h.el.querySelectorAll('span').forEach(e => { const k = e.dataset.pcKey, i = inputOf(spec.unit, k), t = text(k); if (e.getAttribute('aria-valuetext') !== t) { e.setAttribute('aria-valuemin', i.lo); e.setAttribute('aria-valuemax', i.hi); e.setAttribute('aria-valuenow', +s.v[k].toPrecision(4)); e.setAttribute('aria-valuetext', t); } }); }
   }
   /** the picture, now */
   function look() {
     const dense = Math.min(3, Math.max(1, pic.getBoundingClientRect().width / s.w * (root.devicePixelRatio || 1))), W = Math.round(s.w * dense), Hh = Math.round(s.h * dense); if (canvas.width !== W || canvas.height !== Hh) { canvas.width = W; canvas.height = Hh; }
-    g.setTransform(W / s.w, 0, 0, Hh / s.h, 0, 0); g.clearRect(0, 0, s.w, s.h); spec.draw(g, s); g.setTransform(1, 0, 0, 1, 0, 0); settle(); dirty = false;
+    g.setTransform(W / s.w, 0, 0, Hh / s.h, 0, 0); g.clearRect(0, 0, s.w, s.h); spec.draw(g, s); settle(); g.setTransform(1, 0, 0, 1, 0, 0); dirty = false;
     const now = spec.live(s) ? 'live' : 'settings'; if (now !== said) { said = now; pic.dataset.now = now; word.hidden = now !== 'live'; }
   }
   read(); look(); let asleep = false;

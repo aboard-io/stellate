@@ -69,7 +69,7 @@ inline double swayedAt(double at, double swing, int div, float shuffle) {
 // which a loop of its bars comes back to; the swing; and how late the sound is that the effect is given
 struct SongGrid {
     double from = 0, start = 0, length = 0; // the transport's place where the loop began, the song's there, the loop's length (0: none)
-    double bar = 16; // (sixteenths. Every song says 16 as yet: whoever counts bars counts these)
+    double bar = 16; // a bar of the song's metre, in sixteenths, counted from the song's start (Song::bar): a waltz 12, 7/8 14
     double swing = 50; float shuffle = 0; int swingDiv = 16;
     int late = 0; // samples
     double place(double pos16) const {
@@ -77,6 +77,71 @@ struct SongGrid {
         return length > 0 && q >= 0 ? start + (q - std::floor(q / length + 1e-9) * length) : start + q;
     }
     double swayed(double at) const { return swayedAt(at, swing, swingDiv, shuffle); }
+    double seam(double pos16) const { // the sixteenths from the transport's place to the loop's seam (no loop: far off)
+        const double q = pos16 - from;
+        return length > 0 ? q >= 0 ? length - (q - std::floor(q / length + 1e-9) * length) : -q : 1e9;
+    }
+};
+
+// Where in the song the sound is that an effect is given, sample by sample. The sound may be late (SongGrid::late), and it was made
+// at the tempo of then: the lines the transport went along are kept, and it is found on them across any change of tempo.
+// When the transport stands, a clock of its own begins at the song's first step with the sound that wakes it, at the song's tempo.
+// It goes on until nothing has come in for a beat: the next sound begins it again. (No memory is asked for.)
+class HeardClock {
+public:
+    static constexpr double BEAT = 4, HUSH = 1e-6; // sixteenths; what is silence
+    bool jumped = false; // the block begins at another place than the last one ended at
+    int fresh = -1;      // the sample of the block at which its own clock begins (-1: none)
+    void forget() { begun = false; many = 0; stands = false; }
+    // before each block. asleep: nothing sounds in the effect. l and r: what comes in
+    void begin(const SongGrid& g, double pos16, double inc16, double bpm, double sr, bool running, bool asleep, const float* l, const float* r, int n) {
+        const double inc = inc16 > 0 ? inc16 : bpmIn(bpm) / 15 / sr, was = begun ? place(g, size) : 0;
+        const double went = begun && stands ? raw(size) : was;
+        start += size; size = n; fresh = -1; late = g.late; jumped = false;
+        if (running) {
+            jumped = begun && (stands || std::fabs(pos16 - due) > 4 * inc);
+            if (jumped || !begun) many = 0;
+            const Line& at = line[last];
+            if (many == 0 || std::fabs(at.inc - inc) > inc * 1e-12 || std::fabs(at.pos + double(start - at.from) * at.inc - pos16) > 1e-7) {
+                last = (last + 1) % LINES; many = std::min(many + 1, LINES); line[last] = { start, pos16, inc };
+            }
+            due = pos16 + n * inc; stands = false;
+        }
+        else {
+            if (!begun || !stands) silent = begun && !asleep ? 0 : 1e18; // (what sounds as the transport stops goes on from its place)
+            own = went; step = inc; stands = true;
+            for (int i = 0; i < n; ++i) {
+                if (std::fabs(l[i]) < HUSH && std::fabs(r[i]) < HUSH) { ++silent; continue; }
+                if (silent * inc >= BEAT) fresh = i;
+                silent = 0;
+            }
+        }
+        begun = true;
+    }
+    // sample i's place on the transport's line, and in the song; a sample's length there
+    double raw(int i) const {
+        if (stands) return fresh >= 0 && i >= fresh ? (i - fresh) * step : own + i * step;
+        const Line& at = line[of(i)]; return at.pos + double(start + i - late - at.from) * at.inc;
+    }
+    double inc(int i) const { return stands ? step : line[of(i)].inc; }
+    double place(const SongGrid& g, int i, double ahead = 0) const { const double q = raw(i) + ahead; return stands ? q : g.place(q); }
+    double seam(const SongGrid& g, int i, double ahead = 0) const { return stands ? 1e9 : g.seam(raw(i) + ahead); }
+    int until(int i) const { // the samples from i on one line
+        if (stands) return fresh > i ? fresh - i : 1 << 30;
+        const int k = of(i); return k == last ? 1 << 30 : int(line[(k + 1) % LINES].from + late - start - i);
+    }
+    bool still() const { return stands; }
+
+private:
+    struct Line { long long from = 0; double pos = 0, inc = 0; };
+    static constexpr int LINES = 128;
+    Line line[LINES]; int last = 0, many = 0;
+    long long start = 0; int size = 0, late = 0; bool begun = false, stands = false;
+    double due = 0, own = 0, step = 0, silent = 1e18;
+    int of(int i) const { // the line sample i was made on: the newest that had begun then
+        int k = last; for (int j = 1; j < many && line[k].from > start + i - late; ++j) k = (k + LINES - 1) % LINES;
+        return k;
+    }
 };
 
 enum TempoTo { TEMPO_STEP = -1, TEMPO_HOLD, TEMPO_LINE, TEMPO_LATE, TEMPO_EARLY, TEMPO_TO_COUNT }; // STEP: an older map's point

@@ -85,6 +85,7 @@ private:
         clk.bpm = song.bpm;
         clk.sr = sr;
         clk.running = true;
+        clk.grid.bar = song.bar;
         FxCtx c = ctx;
         c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = true;
         int late = 0;

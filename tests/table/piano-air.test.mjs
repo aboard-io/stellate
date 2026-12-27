@@ -28,9 +28,9 @@ test('less with the lid shut, and from across the table', async () => {
 test('anything can do it: a clarinet, a snare, and what the track plays', async () => {
   for (const [kind, what, note] of [['clarinet', {}, 58], ['snare', {}, 60], ['in', {}, 53]]) { const [a, b] = (await Promise.all([beside({ PEDAL: 100 }, { kind, what, note, at: [0, 75, 0], more: kind === 'in' ? { from: 'SOUND', chosen: 0 } : {} }), beside({}, { kind, what, note, at: [0, 75, 0], more: kind === 'in' ? { from: 'SOUND', chosen: 0 } : {} })])).map(b => lev(b, 1.8, 2.3)); console.log(`  ${kind} ${a.toFixed(1)}, pedal up ${b.toFixed(1)} dB`); assert(a > -85 && a - b > 12, kind); }
 });
-test('pianos and harps that all hear each other fall silent, at every lid and level', async () => {
+test('pianos, harps, a cello and a guitar that all hear each other fall silent, at every lid and level', async () => {
   await Promise.all([[0, 100], [66.7, 100], [100, 50]].map(async ([LID, LOUD]) => {
-    const piano = { PEDAL: 100, LID, LOUD }, harp = { HEARS: 100, RINGS: 100, WEIGHT: 0, KEYS: 0 }, s = table([['piano', 0, 0, piano], ['piano', 0, 160, piano, 180], ['harp', 60, 80, harp], ['harp', -90, 85, harp], ['in', 150, 80], ['out', 0, -190]], [[0, 0, 5, 0], [1, 0, 5, 0]], { from: 'SOUND', chosen: 0 });
+    const piano = { PEDAL: 100, LID, LOUD }, harp = { HEARS: 100, RINGS: 100, WEIGHT: 0, KEYS: 0 }, s = table([['piano', 0, 0, piano], ['piano', 0, 160, piano, 180], ['harp', 60, 80, harp], ['harp', -90, 85, harp], ['cello', 105, 60, { LOUD: 100, RING: 100 }], ['guitar', -110, 45, { LOUD: 100, RING: 100 }], ['in', 150, 80], ['out', 0, -190]], [[0, 0, 5, 0], [1, 0, 5, 0]], { from: 'SOUND', chosen: 0 });
     const e = await start(T.state(s), { notes: [[0, 46, 4]] }), a = e.render(1), b = e.render(2), c = e.render(3); assert(peak(a) > 1e-4 && peak(a) < 4); assert(rms(c) < rms(b) * 0.7, `lid ${LID}: ${db(rms(b)).toFixed(1)}, then ${db(rms(c)).toFixed(1)} dB`);
   }));
 });

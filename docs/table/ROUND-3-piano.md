@@ -136,7 +136,7 @@ A trombone in the bend of the piano, its bell over the strings, B flat, F and B 
 
 - With both strings to the way out full up, the ring is 45 to 50 dB under the horn: there, and small. In the start the piano is miked closer, so that one hears it in every rest.
 - What the track plays through the way in does it too: a speaker beside the piano.
-- **Nothing runs away.** Two pianos, two harps and a speaker that all hear each other, everything open and as loud as it goes, at three lids: they fall silent.
+- **Nothing runs away.** Two pianos, two harps, a cello, a guitar and a speaker that all hear each other, everything open and as loud as it goes, at three lids: they fall silent.
 - **Price:** none that could be measured, with the ears and without.
 - **The older starts** (the waltz, the vindictive piano) are within 0.3 dB of what they were, in the bars that were measured: the waltz 16 to 47, the vindictive piano 0 to 31.
 
