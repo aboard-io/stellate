@@ -88,6 +88,8 @@ headless (`tests/core.test.mjs`).
   their starting points, and its shapes, as numbers.
 - **`S88TapePath`** is the way of the Tape Table's tape (docs/TAPE-TABLE.md): one closed line, threaded and pulled tight round its posts
   and logs, over its hooks, and never through anything. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `clear(table, was)`. The commands and the picture share it.
+- **`S88Ending`** (ending.js) says how long what was made in a lesson is heard once a step is done: to the end of the time round, once
+  more whole, and on to the next step on a bar line; a busy hand is waited for. Pure: `long`, `next`, `read`.
 - **`S88TapeTime`** is the Tape Table in time: the stretches of the loop as lengths of music, and a head kept so many sixteenths after
   another, by where it stands.
 - **`S88Path`** draws an effect's signal path from what `S88Effect.read` made of it (spec 74.3): `graph(read)`, its boxes,

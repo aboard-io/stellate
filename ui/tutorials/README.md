@@ -1,6 +1,8 @@
 # Tutorials
 
-A tutorial is a small card that stays on the page while the person works. It asks for one thing at a time, and the person does it with the real controls, on the open song. The card reads the song itself, so any way of doing a step counts, and Undo takes it back. What the step talks about has a ring round it when it is on the screen, and **Show me** goes there.
+A tutorial is a small card that stays on the page while the person works. It asks for one thing at a time, and the person does it with the real controls, on the open song. The card reads the song itself, so any way of doing a step counts. A step that is done stays done, also after Undo. What the step talks about has a ring round it when it is on the screen, and **Show me** goes there.
+
+When a step is done, the thing the person did is marked in its own colour, on the beats, and the `recap` is read out and shown. The music finishes its round and is heard once more whole, 4 to 12 seconds, and the next step comes on a bar line. If nothing plays there is a short pause, long enough to read the `recap`. **Next** goes on at once and **Stay** stays. The card also waits while something is held, a menu is open, a name is being typed or the song is still being changed. [ending.js](../os/core/ending.js) says how long, and [done.js](../kit/done.js) draws the mark. The learning rooms use both.
 
 [The return](return.spl), [A big drop](drop.spl), [A much bigger drop](bigger.spl), [Acid house](acid.spl), [Rock](rock.spl), [Minuet](minuet.spl) and [One picture](mirror.spl) are the ones that ship. Each is in the Library, under Learn. [card.js](card.js) reads and shows them.
 

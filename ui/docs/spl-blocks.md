@@ -163,7 +163,7 @@ A detail that is repeated is reported as `Duplicate @title`, and one of the wron
 
 ## Tutorials
 
-A tutorial is a card beside the song. It asks for one thing at a time, and the person does it with the real controls. The card reads the song to see whether the step is done, so any way of doing it counts.
+A tutorial is a card beside the song. It asks for one thing at a time, and the person does it with the real controls. The card reads the song to see whether the step is done, so any way of doing it counts. When it is done, the card lets the music go round once more before the next step comes.
 
 The file is a script that gives a map to the name `tutorial`. It runs no commands.
 

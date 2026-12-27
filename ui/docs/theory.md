@@ -113,9 +113,11 @@ To do a lesson:
 3. Press the large pad in time with the drum, or press F on the keyboard.
    The line above the pad shows whether you were early or late, and by how many thousandths of a second.
 4. Go on until the lesson says that the step is done.
-   The next step appears by itself, with a sentence on what you heard.
+   A ring goes out from the thing you did, and a sentence says what you heard. The music finishes its round and plays once more, so you hear what you made. Then the next step comes, on a bar line.
 5. Press **Add to my song** at the last step.
    The rhythm that you made is on a drum track of your song.
+
+Press **Next** to go on at once, or **Stay** to keep playing with what you made. While you go on changing things, the lesson waits. A step that is done stays done, also after **Undo**.
 
 You can press **Skip**, or any mark in the row at the top, and take the steps in any order. **Show me** does a step once and puts everything back. The lesson opens at the step where you left it.
 

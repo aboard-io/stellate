@@ -23,7 +23,7 @@ for (const [name, width, height] of [['desk', 1280, 860], ['phone', 390, 844]]) 
   assert(Math.abs((await now()).move) < 6, 'the ring moves the note: ' + (await now()).move);
   // and to the very place with the arrow keys
   const dial = f.locator('.pt [role=slider], .pt input[type=range]').first(); await dial.focus(); for (let i = 0; i < 30 && Math.abs((await now()).move) > 1; ++i) await page.keyboard.press((await now()).move > 0 ? 'ArrowLeft' : 'ArrowRight');
-  await at(1); assert(await K(() => document.querySelector('.lr-learned').textContent.length > 10), 'what was learned is said'); await shot('2');
+  await f.waitForFunction(() => document.querySelector('.lr-learned').textContent.length > 10 && document.querySelector('.lr-count svg'), null, { timeout: 30000 }); await at(1); await shot('2'); // (said, with its sign, while what was done is heard; then the next step comes by itself)
   // bars by the number keys
   await enter('seven'); await to(0); await K(() => /** @type {HTMLElement} */ (document.activeElement)?.blur()); await enter('sevens'); for (const k of '12345678') { await page.keyboard.press(k); await page.waitForTimeout(60); } await at(1); await shot('bars');
   // a string touched where it rings

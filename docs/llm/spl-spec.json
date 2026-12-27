@@ -7985,6 +7985,9 @@
     "room.show": [
       "value"
     ],
+    "room.stay": [
+      "value"
+    ],
     "room.step": [
       "k",
       "value"
