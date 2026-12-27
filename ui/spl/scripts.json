@@ -6711,7 +6711,7 @@
    "name": "RETURN PATH",
    "path": "spl/films/return-path.spl",
    "about": "A drum machine and a folding bass over a grid; the rhythm drops out into noise, and the grid comes back.",
-   "icon": "vidGrid"
+   "icon": "vidDiamond"
   },
   {
    "id": "switchyard",

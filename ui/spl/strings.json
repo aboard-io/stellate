@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10247,
+ "count": 10319,
  "strings": [
   {
    "id": "001698d357",
@@ -3302,6 +3302,14 @@
    "at": [
     "studios/chords-borrowed:13 landing(recap)"
    ]
+  },
+  {
+   "id": "0c6483c6d3",
+   "text": "Afterimage",
+   "at": [
+    "films/afterimage:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "0c6b48b339",
@@ -13002,6 +13010,14 @@
    ]
   },
   {
+   "id": "2ccdfaafd9",
+   "text": "Lunar Relay",
+   "at": [
+    "films/lunar-relay:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2cd478c99e",
    "text": "One oscillator bends another at the speed of sound, and the filter as well.",
    "at": [
@@ -17872,6 +17888,13 @@
    "max": 40
   },
   {
+   "id": "3bbb98cb3a",
+   "text": "G D7/B G D7/B G E7 Am D7 G Bb",
+   "at": [
+    "scores/chopin-nocturne-op37-2:15 map:text"
+   ]
+  },
+  {
    "id": "3bc4b63a79",
    "text": "Sextant Reed Stove",
    "at": [
@@ -21671,6 +21694,13 @@
    "max": 12
   },
   {
+   "id": "4941299fea",
+   "text": "G F# Em7 D7 G D D",
+   "at": [
+    "scores/bach-wtc2-fugue-15:14 map:text"
+   ]
+  },
+  {
    "id": "4941921020",
    "text": "A sine that falls into its note like a long kick drum and rings on.",
    "at": [
@@ -22023,6 +22053,14 @@
     "backdrops/04-sunset-drive:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4acee7c2dc",
+   "text": "Return Path",
+   "at": [
+    "films/return-path:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "4ad0c56fce",
@@ -22675,6 +22713,13 @@
     "sounds/dynamics:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4d007ea964",
+   "text": "Gm C Ebmaj7 Gm A D Cm F7 Dm Cm Bb D7 Gm A Eb/D A D7 Gm F",
+   "at": [
+    "scores/chopin-nocturne-op37-1:15 map:text"
+   ]
   },
   {
    "id": "4d058472ad",
@@ -29801,6 +29846,14 @@
     "lines/phases:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6422f9cccf",
+   "text": "Switchyard",
+   "at": [
+    "films/switchyard:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6423e65ba9",
@@ -37600,6 +37653,13 @@
    "text": "All at once",
    "at": [
     "studios/chords-sliding:11 choosing(goal)"
+   ]
+  },
+  {
+   "id": "7dfa5b5913",
+   "text": "Bm Em D Bm7/C# C#7 F#m",
+   "at": [
+    "scores/bach-wtc2-fugue-24:14 map:text"
    ]
   },
   {
@@ -47815,6 +47875,13 @@
    ]
   },
   {
+   "id": "a073a1eb3f",
+   "text": "F Gm/F C7/F F G# Fm C A D D Gm C7 F",
+   "at": [
+    "scores/bach-wtc2-prelude-11:15 map:text"
+   ]
+  },
+  {
    "id": "a075215865",
    "text": "Finishing the mix",
    "at": [
@@ -55998,6 +56065,14 @@
    ]
   },
   {
+   "id": "bbae3a1231",
+   "text": "Five loops on three tape decks, and hard shapes printed on film eight frames to the second.",
+   "at": [
+    "films/switchyard:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bbaefaa82e",
    "text": "Change three notes. Keep mostly to steps, and come home.",
    "at": [
@@ -59997,6 +60072,13 @@
    ]
   },
   {
+   "id": "c92d40b43c",
+   "text": "G#m D#7/G# G#m D#7 G#m D# G#m D#7/G# G#m D#7 G#m D# G#m C# F#maj7 Bmaj7 G#m7 E# A# B D G",
+   "at": [
+    "scores/bach-wtc2-prelude-18:16 map:text"
+   ]
+  },
+  {
    "id": "c933d61813",
    "text": "A flute is soft when it is low, and is easily covered. High up it is heard above everyone.",
    "at": [
@@ -60648,6 +60730,14 @@
    "text": "A resistor and a capacitor feed two opposing diodes. Each diode limits one half of the wave.",
    "at": [
     "effects/diode-wdf:6 about"
+   ]
+  },
+  {
+   "id": "cb59d00faa",
+   "text": "LUNAR RELAY",
+   "at": [
+    "films/lunar-relay:82 words(title)",
+    "films/lunar-relay:83 words(title)"
    ]
   },
   {
@@ -63612,6 +63702,14 @@
    ]
   },
   {
+   "id": "d50fc03664",
+   "text": "Slow loops at half speed and backwards, and round shapes that leave light behind them on the film.",
+   "at": [
+    "films/lunar-relay:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d51122206a",
    "text": "CABINET 961 INTERFACE",
    "at": [
@@ -65241,6 +65339,14 @@
    ]
   },
   {
+   "id": "da8a9fc65d",
+   "text": "A slow pad and a bell that slips against it, while stars open over a field of plasma and close again.",
+   "at": [
+    "films/afterimage:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "da92bee036",
    "text": "With no half step to lean on, home is where you come back to most often.",
    "at": [
@@ -65812,6 +65918,14 @@
    "at": [
     "lessons/bell:27 say"
    ]
+  },
+  {
+   "id": "dc3f801176",
+   "text": "A drum machine and a folding bass over a grid; the rhythm drops out into noise, and the grid comes back.",
+   "at": [
+    "films/return-path:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "dc40662f12",
@@ -70388,6 +70502,14 @@
    "text": "A wah that opens as you play harder.",
    "at": [
     "presets/inserts:483 map:about"
+   ]
+  },
+  {
+   "id": "eaa90ac64a",
+   "text": "SWITCHYARD",
+   "at": [
+    "films/switchyard:86 words(title)",
+    "films/switchyard:87 words(title)"
    ]
   },
   {
