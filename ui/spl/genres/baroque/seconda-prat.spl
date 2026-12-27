@@ -49,7 +49,7 @@ let reading = {
   ],
   tempo: [46, 80],
   meter: ["4/4"],
-  scale: ["harmonic minor", "minor"],
+  scale: ["harmonic minor", "minor", [0, 2, 3, 5, 7, 8, 10, 11]],
   chords: "many",
   has: ["singer", "theorbo", "pipe organ", "bass viol", "bass"],
   lacks: ["drum kit", "piano", "harpsichord"],
