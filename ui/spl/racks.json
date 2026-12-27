@@ -3262,6 +3262,7 @@
   }
  ],
  "libs": {
+  "acoustics": "acoustics.spl",
   "beat": "beat.spl",
   "birdsong": "birdsong.spl",
   "broadcast": "broadcast.spl",
@@ -3338,6 +3339,7 @@
   "pitch": "pitch.spl",
   "presets": "presets.spl",
   "pro-compose": "pro-compose.spl",
+  "production": "production.spl",
   "rhythm": "rhythm.spl",
   "river-form": "river-form.spl",
   "room": "room.spl",

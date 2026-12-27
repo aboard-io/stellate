@@ -21,7 +21,7 @@ root.S88LessonRoom.views.rhythm = (/** @type {any} */ c) => {
   document.addEventListener('keydown', key);
   const dial = (/** @type {string} */ lbl, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {() => number} */ get, /** @type {(v: number) => void} */ put, /** @type {(v: number) => string} */ txt) => {
     const f = h('div.ln-dial', null), spec = () => { const v = Math.round(get()); return { control: 'slider', lbl: '', lo, hi, step: 1, val: v, def: lo, txt: txt(v), opts: { name: lbl, vertical: false, length: Math.min(340, Math.max(220, (el.clientWidth || 340) - 40)) } }; };
-    root.S88HwControls.attachControl(f, spec(), { update: (/** @type {number} */ v) => put(v), format: txt }); return { f, lbl, paint: () => { const s = spec(); live(f, s.val + s.txt, () => f.updateInfoSpec(s)); } };
+    root.S88LessonRoom.plainSlider(f, spec(), { update: (/** @type {number} */ v) => put(v), format: txt }); return { f, lbl, paint: () => { const s = spec(); live(f, s.val + s.txt, () => f.updateInfoSpec(s)); } };
   };
   return { el, add: () => Room.made(), close: () => document.removeEventListener('keydown', key), paint() {
     const n = Room.now(), r = n.thing, s = c.step() || {}, fin = !!U.room.finished, busy = U.room.phase === 'show', at = Room.at(); if (!r) return;

@@ -113,7 +113,7 @@ root.S88LessonRoom.views.sound = (/** @type {any} */ c) => {
   const dial = (/** @type {string} */ k) => {
     const name = msg('lesson-sound-k-' + k.toLowerCase()), r = Room.range(k), log = !!r.log, to = (/** @type {number} */ p) => log ? r.lo * (r.hi / r.lo) ** (p / 1000) : p, txt = (/** @type {number} */ p) => fine(k, to(p)) || SAY[r.unit](to(p)), f = h('div.ln-dial', { 'data-k': k }, null);
     const spec = () => { const v = Room.now().v[k], at = (/** @type {number} */ q) => log ? Math.round(Math.log(clamp(q, r.lo, r.hi) / r.lo) / Math.log(r.hi / r.lo) * 1000) : q, val = at(v); return { control: 'slider', lbl: '', lo: log ? 0 : r.lo, hi: log ? 1000 : r.hi, step: log ? 2 : r.by || 1, val, def: at(Room.now().from[k]), txt: txt(val), opts: { name, vertical: false, length: Math.min(420, Math.max(220, (el.clientWidth || 340) - 24)) } }; };
-    root.S88HwControls.attachControl(f, spec(), { update: (/** @type {number} */ p) => ex('hear.set', { k, value: to(p) }), format: txt }); return { f, name, paint: () => { const q = spec(); live(f, q.val + q.txt, () => f.updateInfoSpec(q)); } };
+    root.S88LessonRoom.plainSlider(f, spec(), { update: (/** @type {number} */ p) => ex('hear.set', { k, value: to(p) }), format: txt }); return { f, name, paint: () => { const q = spec(); live(f, q.val + q.txt, () => f.updateInfoSpec(q)); } };
   };
   return { el, add: () => Room.made(), close: () => { document.removeEventListener('keydown', key); deaf(); }, paint() {
     const n = Room.now(), v = n.v, st = c.step() || {}, fin = !!U.room.finished, busy = U.room.phase === 'show'; if (!n.scene) return;
