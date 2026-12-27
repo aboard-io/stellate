@@ -14,7 +14,7 @@
 'use strict';
 const getJson = f => window.S88L ? window.S88L.fetchJSON(f) : fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null); // (read once for the whole page)
 /** files needed by some entries only, loaded when one is first used */
-const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => root.S88Later?.waits(f) ? root.S88Later.need(f) : got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
+const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => root.S88Later?.waits(f) || got.has(f) ? null : root.S88Later?.sure()).then(() => root.S88Later?.waits(f) ? root.S88Later.need(f) : got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
 
 const SHELVES = [
   ['sounds', 'Sounds', 'pSound', 'Instruments and drum kits'], ['effects', 'Effects', 'fx:HALL', 'For one sound, or shared by all'], ['parts', 'Parts', 'T_TABLE', 'What sounds and patterns are made of'],

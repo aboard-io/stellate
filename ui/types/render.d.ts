@@ -11,6 +11,7 @@ interface S88LaterApi {
   ran(file: string): boolean; waits(file: string): boolean; need(file: string, by?: string): void; gently(files: string[]): Promise<void>;
   knows(kind: string, id: string): boolean; bring(kind: string, id: string): void; brings(kind: string): void;
   commands(o: { put(spec: any): void; get(id: string): any }): any;
+  hash(s: string): string; old: boolean; onNewer: null | (() => void); newer(what?: string): Error; same(): Promise<boolean>; sure(): Promise<void>; joins(of?: string): Promise<void>; guard(w: any): void;
 }
 interface S88OfflineEngine { rate: number; call(cmd: string, ...args: unknown[]): any; process(n: number): Float32Array[]; status(): any; free(): void; }
 interface S88WebApi { exportRoms?(): Promise<{ program: any; lib: any; tables: any; cards: any[] }>; offline?(rate: number): Promise<S88OfflineEngine>; }

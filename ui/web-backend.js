@@ -724,7 +724,7 @@ async function withCompute(work) {
   clearTimeout(computeRest);
   try { return await work(await computeEngine()); } finally { --computeUsers; computeLeave(); }
 }
-const computeEngine = () => compute || (compute = new Promise((resolve, reject) => {
+const computeEngine = () => compute || (compute = Promise.resolve(window.S88Later?.sure()).then(() => new Promise((resolve, reject) => {
   if (typeof Worker === 'undefined') return reject(new Error('no Worker'));
   const w = new Worker('compute.js');
   w.onmessage = e => {
@@ -744,7 +744,7 @@ const computeEngine = () => compute || (compute = new Promise((resolve, reject) 
     reject(new Error(error));
   };
   w.postMessage({ type: 'init', rate: ctx ? ctx.sampleRate : 48000, program });
-}).catch(e => { log.warn('the second engine did not start, so SMART MIX stays in the first', e); compute = Promise.resolve(null); return null; }));
+})).catch(e => { log.warn('the second engine did not start, so SMART MIX stays in the first', e); compute = Promise.resolve(null); return null; }));
 // One recording in the worker at a time. Transfer the parts one by one so
 // there is never a second copy of a long take on the page's heap.
 let sungQueue = Promise.resolve();

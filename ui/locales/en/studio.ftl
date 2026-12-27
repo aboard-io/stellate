@@ -28,7 +28,8 @@
 
 ## App
 
-app-a-newer-one-is-ready = A newer { -short-brand } is ready. Reload to use it
+app-a-newer-one-is-ready = A newer { -short-brand } is ready
+app-reload = Reload
 app-a-question = A question
 app-add = Add
 app-all = All { $n }

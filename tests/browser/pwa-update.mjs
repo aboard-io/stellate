@@ -5,7 +5,7 @@ import {root,serve} from './site.mjs';
 import {phone,arrived,ask,sounds,done} from './loop-page.mjs';
 
 const current=/VERSION = '(\w+)'/.exec(readFileSync(root+'dist/web/sw.js','utf8'))[1], old='1111111111111111'; let version=old;
-const site=await serve(root+'dist/web',(path,data)=>/(index|script|room)\.html$|\/$|sw\.js$/.test(path)?Buffer.from(data.toString().replaceAll(current,version)):data);
+const site=await serve(root+'dist/web',(path,data)=>/(index|script|room)\.html$|\/$|sw\.js$|build\.txt$/.test(path)?Buffer.from(data.toString().replaceAll(current,version)):data);
 const context=await phone(), tab=await context.newPage(), build=()=>tab.evaluate(()=>document.documentElement.dataset.build), button=name=>page.locator('.lp').getByRole('button',{name,exact:true});
 await tab.goto(site+'?studio=acid'); const page=await arrived(tab,'acid'); await tab.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:90000}); assert.equal(await build(),old);
 await button('Section').tap(); await button('Copy section').tap(); await button('Play').tap(); assert.ok(await sounds(page)>.01);

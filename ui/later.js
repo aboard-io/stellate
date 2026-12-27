@@ -10,12 +10,14 @@
 //   S88Later.fetch()       the files' text brought in and kept, so that they run with no network and no wait
 //   S88Later.commands(o)   for the registry (os/core/commands.js): the commands of the files that wait
 //   S88Later.told          fn(file, names) after each has run     log: what ran, when, how long, and what asked for it
+//   S88Later.sure()        asked before something of the site's is run late (a script, a worker): throws when the site has another release
+//   S88Later.same()        whether it has this page's     newer() it has not: the page says so (onNewer), and this is the error to throw
 //   S88Later.place(line)   the file and line of a line of a script the page ran itself, where the browser gives it no name (ui/faults.js)
 (function (root) {
 'use strict';
 /** keeps: what it puts in a list by name (S88LabStore, S88Hosts), found by bring */
-/** @typedef {{ keeps?: Record<string, string[]>, file: string, lines: number, names: Record<string, string>, with?: string[], needs?: string[], about?: number, commands?: [string, string, number, any][] }} Part */
-/** @typedef {{ shapes: string[], order: string[], files: Part[], next?: string[], pack?: { file: string, size: number, at: Record<string, [number, number]> } }} Index */
+/** @typedef {{ keeps?: Record<string, string[]>, hash?: string, file: string, lines: number, names: Record<string, string>, with?: string[], needs?: string[], about?: number, commands?: [string, string, number, any][] }} Part */
+/** @typedef {{ shapes: string[], order: string[], files: Part[], late?: [string, string][], next?: string[], pack?: { file: string, size: number, at: Record<string, [number, number, string]> } }} Index */
 const I = /** @type {Index | undefined} */ (root.S88LaterIndex), doc = root.document;
 let all = I ? I.files : [], parts = new Map(all.map(p => [p.file, p])); const state = /** @type {Map<string, 'runs' | 'ran'>} */ (new Map());
 const log = /** @type {{ file: string, at: number, ms: number, by: string }[]} */ ([]), told = /** @type {((file: string, names: string[]) => void)[]} */ ([]);
@@ -27,12 +29,36 @@ let run = /** @type {((file: string) => void) | null} */ (null), text = /** @typ
 const own = /** @type {Map<string, string>} */ (new Map());
 /** a part that did not come: whoever asked says so in plain words, and it may be asked for again */
 const missing = (/** @type {string} */ file, /** @type {any} */ why) => Object.assign(new Error(file + ' did not come' + (why ? ': ' + why : '')), { part: file });
+// AN OPEN PAGE IS OF ONE RELEASE. The index says what each text was when it was written, and a text that is another is not run: a new
+// release has come to the site since. A page served from ui/ while somebody works on it is told from that by the index that is there now:
+// if that one has not the text either, a file was only edited, and it runs
+/** what a text is, in a few letters (two sums of 32 bits) @param {string} s */
+const hash = s => {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; ++i) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+};
+const build = doc?.documentElement?.dataset?.build || 'dev', built = build !== 'dev', edited = /** @type {Set<string>} */ (new Set());
+/** the text that FILE has on the site now, all at once (null: it did not come) */
+const nowAt = (/** @type {string} */ file) => { const r = new XMLHttpRequest(); r.open('GET', here + file, false); try { r.send(); } catch (e) { return null; } return r.status && (r.status < 200 || r.status > 299) ? null : r.responseText; };
+/** what an index says that each file is */
+const rows = (/** @type {string} */ t) => new Map([...t.matchAll(/^(?:\{"file":|\[)"([^"]+)",(?:.*?"hash":)?"(\w+)"/gm)].map(m => [m[1], m[2]]));
+/** JS, if it is the text that the index means by FILE */
+const fits = (/** @type {string} */ file, /** @type {string} */ js, want = parts.get(file)?.hash) => {
+  const is = want && hash(js); if (is === want || !want) return js;
+  if (built || rows(nowAt('later-index.js') || '').get(file) === is) throw Later.newer(file);
+  if (!edited.has(file)) { edited.add(file); root.console?.info(file + ' is not as ui/later-index.js has it: node tools/later.mjs'); }
+  return js;
+};
+let asking = /** @type {Promise<boolean> | null} */ (null);
 /** the page that a room is in has them already */
 const above = () => { try { return root.parent !== root && root.parent.S88Later || null; } catch (e) { return null; } };
 const read = (/** @type {string} */ file) => {
-  const kept = Later.text(file) ?? above()?.text(file); if (kept != null) return kept;
+  const at = I?.pack?.at[file], whole = Later.text(file); if (whole != null) return fits(file, whole, at && text ? at[2] : undefined);
+  const theirs = above()?.text(file); if (theirs != null && (!built || !at || hash(theirs) === at[2])) return theirs;
   const r = new XMLHttpRequest(); r.open('GET', here + file + tag, false); try { r.send(); } catch (e) { throw missing(file, 'no connection'); }
-  if (r.status && (r.status < 200 || r.status > 299) || !r.responseText) throw missing(file, r.status); return r.responseText;
+  if (r.status && (r.status < 200 || r.status > 299) || !r.responseText) throw missing(file, r.status); return fits(file, r.responseText);
 };
 const bring = async () => {
   if (!I || run || above()) return;
@@ -45,9 +71,8 @@ const bring = async () => {
 // there tells a fault in it by the page's name and the script's own line, so each is given lines of its own: place)
 let named = /** @type {boolean | null} */ (null), lines = 1000, done = ''; const places = /** @type {[number, string][]} */ ([]);
 const write = (/** @type {string} */ js, /** @type {string} */ name) => { const s = doc.createElement('script'); s.textContent = js + '\n//# sourceURL=' + here + name; doc.head.append(s); s.remove(); };
-const evaluate = (/** @type {string} */ file) => {
-  if (run) { run(file); return; }
-  const js = read(file);
+const evaluate = (/** @type {string} */ file, /** @type {string | undefined} */ js) => {
+  if (run || js == null) { run?.(file); return; }
   if (named == null) { named = false; Later.probe = (/** @type {string} */ stack) => { named = /later-probe/.test(stack); }; write('S88Later.probe(new Error().stack)', 'later-probe.js'); }
   let pad = ''; if (!named) { places.push([lines, file]); pad = '\n'.repeat(lines); lines += js.split('\n').length + 1; }
   done = ''; write(pad + js + '\n;S88Later.did(' + JSON.stringify(file) + ')', file);
@@ -97,9 +122,12 @@ const need = (/** @type {string} */ file, by = '') => {
   const p = parts.get(file); if (!p || state.has(file)) return;
   const all = (p.with || [file]).filter(f => !state.has(f)), t = now();
   for (const f of all) state.set(f, 'runs');
+  // (all of them are here, and of this release, before the first is run)
+  const js = /** @type {Map<string, string>} */ (new Map());
   ++deep; try {
-    for (const f of all) { const t1 = now(); try { evaluate(f); } catch (e) { for (const g of all) if (state.get(g) === 'runs') state.delete(g); if (/** @type {any} */ (e).part) say(); throw e; } state.set(f, 'ran'); own.delete(f); log.push({ file: f, at: Math.round(t1), ms: Math.round((now() - t1) * 10) / 10, by: Later.trace ? by + ' ' + String(new Error().stack).split('\n').filter(l => /:\d+/.test(l) && !/later\.js/.test(l)).slice(0, 3).map(l => l.trim().replace(/https?:\/\/[^/]*\/|\?[^:]*|\/.*\/ui\//g, '')).join(' < ') : by }); }
-  } finally { --deep; }
+    if (!run) for (const f of all) js.set(f, read(f));
+    for (const f of all) { const t1 = now(); evaluate(f, js.get(f)); state.set(f, 'ran'); own.delete(f); log.push({ file: f, at: Math.round(t1), ms: Math.round((now() - t1) * 10) / 10, by: Later.trace ? by + ' ' + String(new Error().stack).split('\n').filter(l => /:\d+/.test(l) && !/later\.js/.test(l)).slice(0, 3).map(l => l.trim().replace(/https?:\/\/[^/]*\/|\?[^:]*|\/.*\/ui\//g, '')).join(' < ') : by }); }
+  } catch (e) { for (const g of all) if (state.get(g) === 'runs') state.delete(g); if (/** @type {any} */ (e).part && !/** @type {any} */ (e).newer) say(); throw e; } finally { --deep; }
   for (const f of all) for (const tell of told) tell(f, Object.keys(/** @type {Part} */ (parts.get(f)).names));
 };
 
@@ -139,7 +167,7 @@ const Later = root.S88Later = {
   brings: (/** @type {string} */ kind) => { for (const p of all) if (p.keeps?.[kind]) need(p.file, 'all the ' + kind); },
   /** say in the log what asked, by its line */ trace: false,
   open: (/** @type {{ run?: (file: string) => void, files?: string[] }} */ o = {}) => {
-    if (!I) return; run = o.run || null;
+    if (!I) return; run = o.run || null; if (!run && doc) above()?.joins?.(build);
     if (o.files) { all = all.filter(p => o.files?.includes(p.file)); parts = new Map(all.map(p => [p.file, p])); }
     for (const p of all) for (const [name, kind] of Object.entries(p.names)) Object.assign(node(name), { file: p.file, kind });
     if (o.files) for (const k of tree.keys()) if (Object.hasOwn(root, k) && tree.get(k)?.file) delete root[k]; // (a room has the page's by that name)
@@ -151,9 +179,10 @@ const Later = root.S88Later = {
   gently: async files => { for (const f of files) if (!Later.ran(f)) { await new Promise(r => setTimeout(r)); need(f, 'gently'); } },
   /** the song is on screen: the text of what waits is brought in when the page has nothing to do. Resolves then, or when it did not come */
   soon: () => new Promise(come => {
+    Later.guard(root);
     const idle = (/** @type {() => void} */ go) => (root.requestIdleCallback || root.setTimeout)(go, root.requestIdleCallback ? { timeout: 6000 } : 250);
     idle(async () => {
-      try { await Later.fetch(); } catch (e) { root.S88Faults?.warn('the parts of the page that wait', e); return; } finally { come(null); }
+      try { await Later.fetch(); } catch (e) { if (await Later.same()) root.S88Faults?.warn('the parts of the page that wait', e); return; } finally { come(null); }
       // then those that the first touch of a sound, a note or a fader is sure to use, one at a time
       for (const f of I?.next || []) if (!Later.ran(f)) { await new Promise(r => idle(() => r(null))); try { need(f, 'next'); } catch (e) { return; } }
     });
@@ -162,6 +191,33 @@ const Later = root.S88Later = {
    *  the middle of something comes from the network alone. Elsewhere there is nothing to wait for */
   kept: async () => { if (I?.pack && (root.navigator?.serviceWorker?.controller || root.__JUCE__ || !/^http/.test(root.location.protocol))) await Later.fetch().catch(() => {}); },
   text: (/** @type {string} */ file) => { const at = I?.pack?.at[file]; return at && text ? new TextDecoder().decode(text.subarray(at[0], at[0] + at[1])) : own.get(file) ?? null; },
+  hash, /** there is another release on the site */ old: false, /** what the page does about it @type {null | (() => void)} */ onNewer: null,
+  newer: (what = '') => {
+    const up = above(); if (up?.newer) return up.newer(what);
+    Later.old = true; Later.onNewer?.();
+    return Object.assign(new Error(root.S88L10n?.t('app-a-newer-one-is-ready') || 'A newer version is ready'), { part: what || 'the page', newer: true });
+  },
+  // (asked after a thing has come, it tells of that thing: a site only goes forward. Those that come together are asked for once. The
+  // built site says which release it is in build.txt; ui/ has the index, which stays as it is while a file is only edited)
+  same: () => {
+    const up = above(); if (up?.same) return up.same();
+    if (!I || run || root.__JUCE__ || !/^http/.test(root.location?.protocol || '')) return Promise.resolve(true);
+    if (Later.old) return Promise.resolve(false);
+    return asking ||= new Promise(r => setTimeout(r, 5)).then(() => { asking = null; return root.fetch(here + (built ? 'build.txt' : 'later-index.js'), { cache: 'no-store' }); }).then(r => r.ok ? r.text() : '').then(t => {
+      const of = built ? /^[0-9a-f]{16}$/m.exec(t)?.[0] : [...rows(t).values()].join(), is = !of || of === (built ? build : [...(I.late || []).map(l => l[1]), ...I.files.map(p => p.hash)].join());
+      if (!is) Later.newer(); return is;
+    }).catch(() => true);
+  },
+  sure: async () => { if (!await Later.same()) throw Later.newer(); },
+  /** a page in a frame of this one, a room or the page of the scripts, says which release it is of: another's does not go on */
+  joins: async (/** @type {string | undefined} */ of) => { if (built ? of !== build : !await Later.same()) throw Later.newer(); },
+  /** what the program of a page asks for late, a script of a language or of the engine, is of this release or is not had @param {any} w */
+  guard: w => {
+    if (!built || !I || run || root.__JUCE__) return;
+    const get = w.fetch.bind(w), sound = w.AudioWorklet?.prototype, add = sound?.addModule;
+    w.fetch = async (/** @type {any} */ what, /** @type {any} */ how) => { const r = await get(what, how); if (/\.spl(\?|$)/.test(r.url)) await Later.sure(); return r; }; // (what a pack of this release has has no address)
+    if (add) sound.addModule = async function (/** @type {any[]} */ ...a) { await Later.sure(); return add.apply(this, a); };
+  },
   fetch: () => coming || (coming = bring().catch(e => { coming = null; throw e; })),
   place: (/** @type {number} */ line) => { for (let i = places.length; i--;) if (line > places[i][0]) return { file: places[i][1], line: line - places[i][0] }; return null; },
 };
