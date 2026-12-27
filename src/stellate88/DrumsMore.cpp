@@ -88,7 +88,8 @@ void look(DrumState& s, const DrumParams& p, bool first) {
     case DR_SB_RIM: env(0, .0002, hit); env(1, .012 / T20 * D); s.g[0] = ring(s, 0, 1720 * T, .011 * D, .0002, sr); s.g[1] = ring(s, 1, 540 * T, .012 * D, .0002, sr) * float(tone * 1.4); break;
     case DR_SB_CLAVES: env(0, .0002, hit); env(1, .032 / T20 * D); s.g[0] = ring(s, 0, 2350 * T, .032 * D, .0002, sr); break;
     case DR_SB_HAT: env(0, .045 / T20 * D, hit); tuneTo(s, 0, 7800 * T * (.6 + .8 * tone), 1.4, sr); s.g[0] = .0012f; break;
-    case DR_SB_CYMBAL:
+    case DR_SB_CYMBAL: // (a little of METAL's three notes is under its noise)
+        for (int i = 0; i < 3; ++i) { const double f[3] = { 892, 1214, 1669 }; s.inc[i] = f[i] * T / sr; if (first) s.ph[i] = frac(f[i] * T * std::max(0., s.at)); }
         env(0, .28 / T20 * D, hit); env(1, .09 / T20, hit); tuneTo(s, 0, 3650 * T, 5, sr); tuneTo(s, 1, 5400 * T, 6, sr); tuneTo(s, 2, 8300 * T, 4, sr); s.g[0] = float(1.5 * (1 - tone)); s.g[1] = float(.2 + .9 * tone); s.g[2] = .002f;
         break;
     case DR_SB_MARACAS: env(0, .036 / T20 * D, hit); tuneTo(s, 0, 6400 * T * (.6 + .8 * tone), 1.8, sr); s.g[0] = float(.003 + .010 * (1 - snap)); break;
@@ -136,7 +137,7 @@ inline float hiss(DrumState& s) { return noise(s.rng) * float(s.step); }
 inline float lean(DrumState& s, float in, double sr, float bend) {
     if (s.tick % 4 == 1) tuneTo(s, 0, s.g[2] * (1 + s.g[5] * std::min(2.2f, s.g[7])) * bend, s.g[3], sr);
     const float y = pass(s, 0, in, BAND);
-    s.g[7] += (std::fabs(y) - s.g[7]) * (std::fabs(y) > s.g[7] ? .05f : float(14 / sr));
+    s.g[7] += (std::fabs(y) - s.g[7]) * (std::fabs(y) > s.g[7] ? float(2400 / sr) : float(14 / sr));
     return y;
 }
 
@@ -220,7 +221,7 @@ float glass(DrumState& s, const DrumParams& p, float bend, float& amp) {
     if (s.tick == 0) {
         static const float len[DR_LG_RIDE - DR_LG_KICK + 1] = { .42f, .30f, .32f, .050f, .34f, .70f, .16f, .34f, .32f, .16f, .30f, 1.25f, 1.35f };
         s.m[0] = fall(len[p.model - DR_LG_KICK] / T20 * p.decay, p.sr); // (the amplifier after it, which is all a hat's length is)
-        s.g[0] = std::round(127.f / float(s88m::exp2(double(p.grit) * 4.5))); // (GRIT takes bits away)
+        s.g[0] = std::max(1.f, std::round(127.f / float(s88m::exp2(double(p.grit) * 4.5)))); // (GRIT takes bits away)
         if (filtered(p.model)) tuneTo(s, 24, lerpLog(500, 9000, p.tone) * (.35 + .65 * s.e[0]) * (1 + .4 * p.accent), .75, p.sr);
     }
     // the steps this sample passes. Each is a corner, rounded so that the images of it are the clock's and not our own
@@ -266,7 +267,7 @@ float moreDrums(DrumState& s, const DrumParams& p, float pm) {
         case DR_SB_RIM: y = swing(pass(s, 0, s.e[0] * s.g[0], BAND) + pass(s, 1, s.e[0] * s.g[1], BAND)); amp = s.e[1]; break;
         case DR_SB_CLAVES: y = pass(s, 0, s.e[0] * s.g[0], BAND); amp = s.e[1]; break;
         case DR_SB_HAT: y = pass(s, 0, hiss(s), HIGH) * s.e[0] * up(s.g[0]); amp = s.e[0]; break;
-        case DR_SB_CYMBAL: case DR_JQ_CYMBAL: { const float n = hiss(s); y = ((pass(s, 0, n, BAND) + pass(s, 1, n, BAND)) * s.e[0] * s.g[0] + pass(s, 2, n, BAND) * (p.model == DR_SB_CYMBAL ? s.e[0] * .7f + s.e[1] * .4f : s.e[0] * .5f + s.e[1] * .6f) * s.g[1]) * up(s.g[2]); amp = s.e[0]; break; }
+        case DR_SB_CYMBAL: case DR_JQ_CYMBAL: { float n = hiss(s); if (p.model == DR_SB_CYMBAL) { float m = 0; for (int i = 0; i < 3; ++i) { turn(s.ph[i], s.inc[i]); m += pulse(s.ph[i], s.inc[i]); } n = .8f * n + .25f * m; } y = ((pass(s, 0, n, BAND) + pass(s, 1, n, BAND)) * s.e[0] * s.g[0] + pass(s, 2, n, BAND) * (p.model == DR_SB_CYMBAL ? s.e[0] * .7f + s.e[1] * .4f : s.e[0] * .5f + s.e[1] * .6f) * s.g[1]) * up(s.g[2]); amp = s.e[0]; break; }
         case DR_SB_MARACAS: case DR_JQ_SHAKER: y = pass(s, 0, hiss(s), BAND) * s.e[0] * up(s.g[0]); amp = s.e[0]; break;
         case DR_SB_COWBELL: turn(s.ph[0], s.inc[0] * bend); turn(s.ph[1], s.inc[1] * bend); y = pass(s, 0, swing((pulse(s.ph[0], s.inc[0] * bend) + pulse(s.ph[1], s.inc[1] * bend)) * .6f) * (s.e[0] + s.e[1]), BAND); amp = std::max(s.e[0], s.e[1]); break;
         case DR_SB_TAMB: { // two shakes of the jingles, the second after 26 ms
@@ -289,7 +290,7 @@ float moreDrums(DrumState& s, const DrumParams& p, float pm) {
         }
         case DR_CS_CLOSED: case DR_CS_OPEN: case DR_CS_CYMBAL: {
             float m = 0; for (int i = 0; i < 6; ++i) { turn(s.ph[i], s.inc[i]); m += pulse(s.ph[i], s.inc[i]); }
-            if (s.tick % 8 == 1) tuneTo(s, 0, std::min(17000.f, s.g[0] * (1 + s.g[1] * s.e[1])), 1.8, sr);
+            if (s.tick % 8 == 1) tuneTo(s, 0, std::min(17000.f, s.g[0] * (1 + s.g[1] * s.e[1])), 1.8 * s88m::exp2(2.6 * p.grit), sr); // (GRIT: how sharply the band rings)
             y = pass(s, 1, pass(s, 0, m / 4 * s.g[2] + hiss(s) * s.g[3], BAND), HIGH) * s.e[0] * up(.0005f) * 1.4f; amp = s.e[0]; break;
         }
         default: break;

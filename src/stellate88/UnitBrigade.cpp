@@ -79,13 +79,13 @@ struct Brigade : Unit {
     /** what one time round leaves of a sound at V radians a sample */
     double kept(double v, double k, double foot) const { const double q = 1 - k, l = a.leaves(v); return s88m::pow(l * l * stay, 1 + squeeze.to) * k / std::sqrt(1 + q * q - 2 * q * s88m::cos(v)) * v / std::sqrt(v * v + foot * foot); }
     void start(const NoteOn& n) override {
-        vel = n.vel; if (n.slur && held) return; if (level < 2e-4) { dice.seed(n.seed); sway = .5 * dice.part(); }
+        vel = n.vel; if (n.slur && held) return; if (level < 2e-4) { dice.seed(n.seed); sway = .5 * dice.part(); } if (level < 2e-3) fresh = true; // (nothing sounds: it does not slide from the last key)
         held = true; blow = 1; quiet = 0;
     }
     void control(const Block& c) override {
         const float* in = c.in; const bool f = fresh; fresh = false; held = c.held;
         pitch.set(s88m::log2(std::clamp(c.hz * s88m::exp2(in[Tune] / 12.0), 16., .11 * sr)), f); if (std::fabs(pitch.to - pitch.v) < 1e-7) pitch.v = pitch.to;
-        const double hz = s88m::exp2(pitch.run(.09)), W = TAU * hz / sr, T = sr / hz, half = in[Over] >= .5f ? .5 : 1, touch = 1 - in[Touch] * (1 - vel); side = half < 1 ? -1 : 1; w = W; hz_ = hz;
+        const double hz = s88m::exp2(pitch.run(step(.00353, sr / c.n))), W = TAU * hz / sr, T = sr / hz, half = in[Over] >= .5f ? .5 : 1, touch = 1 - in[Touch] * (1 - vel); side = half < 1 ? -1 : 1; w = W; hz_ = hz;
         // how many pails, and no more than four ticks a sample: past that the clock is far above hearing, and more of them change nothing
         count.set(in[Count_], f); int want = int(std::floor(s88m::exp2(5 + 5. * count.run(.1)) * half + .5)); tone.set(in[Tone], f); const double wants = std::min(3 * s88m::exp2(4.2 * tone.run(.1) * (.55 + .45 * touch)), .21 * sr / hz), room = std::max(2., T * half - 5.4 / (wants * W)); if (want > 4 * room) want = a.n <= 4.2 * room && a.n >= 3 * room && !f ? int(a.n) : int(3.8 * room);
         if (f) a.n = std::clamp(want, 4, Pails::MOST); else a.count(want);

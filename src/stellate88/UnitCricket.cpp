@@ -30,7 +30,7 @@ struct Cricket : MonoUnit {
     }
     void end(const float* in, float* o) override {
         if (tick == 0) move(false); tick = (tick + 1) & 3; inc1 += (to1 - inc1) * .3; inc2 += (to2 - inc2) * .3; g += (gTo - g) * .4;
-        const double w = dice.draw(), a = v1.run(), b = v2.run(), wa = is1.run(), wb = is2.run(), n = no.run() * w, q = damp.run(), x = ext.run() * soft(in[In_]), L = mix[0].run(), B = mix[1].run(), H = mix[2].run(), e = e2.run(); f.room = bat.run(); double y[2];
+        const double w = white_(), a = v1.run(), b = v2.run(), wa = is1.run(), wb = is2.run(), n = no.run() * w, q = damp.run(), x = ext.run() * soft(in[In_]), L = mix[0].run(), B = mix[1].run(), H = mix[2].run(), e = e2.run(); f.room = bat.run(); double y[2];
         for (int i = 0; i < 2; ++i) {
             const double sa = s1.run(inc1, 16), pa = p1.run(inc1, wide), sb = s2.run(inc2, 16), pb = p2.run(inc2, .5); // (both of each run on, so that a wave can be changed under a note)
             f.run(.75 * in_.run(a * (sa + (pa - sa) * wa) + b * (sb + (pb - sb) * wb) + n + x) + 1e-5 * w, g, q); y[i] = 1.2 * soft(1.7 * e * (L * f.low + B * f.band + H * f.high));

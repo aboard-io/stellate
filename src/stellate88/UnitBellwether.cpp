@@ -41,7 +41,7 @@ struct Bellwether : Unit {
         const double touch = 1 - in[Touch] * (1 - vel), hz = std::max(8., c.hz * s88m::exp2(in[Tune] / 12.0));
         inc.set(std::min(.4, hz / sr) / 4, fresh); ra.set(in[WestRatio], fresh); rd.set(in[Ratio], fresh); place.set(in[Hand], fresh);
         // (what would come round again past the top of four times the rate is not asked for: Carson's rule, with room for the tail)
-        auto most = [&](double r) { return .6 * std::max(0., (3.5 * sr / hz - 1) / std::max(.05, r) - 4); };
+        auto most = [&](double r) { return .6 * std::max(0., (3.5 * std::min(sr, 48000.) / hz - 1) / std::max(.05, r) - 4); };
         a.set(std::min(9 * sq(West) * touch, most(in[WestRatio])), fresh); d.set(std::min(14 * sq(Index) * touch, most(in[Ratio])), fresh);
         cross.to = in[Cross]; const double x = fresh ? cross.to : cross.v, spread = 1 + a.to * sine(.25 + .25 * x) * ra.to + d.to * sine(.25 * x) * std::max(rest, bite) * rd.to;
         fold.set(std::min(in[Timbre] * (.45 + .55 * touch), std::max(0., .25 * s88m::log2(12000 / (hz * spread)))), fresh); // (nor a fold so deep that its own corners would: the wider what goes into it already is, the less)

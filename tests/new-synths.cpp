@@ -25,7 +25,7 @@ double db(double x) { return 20 * std::log10(std::fabs(x) + 1e-12); }
 
 /** a unit and whoever plays it: the clock, the keys that are down, the note it has */
 struct Desk {
-    const unit::Decl* d; double sr; std::unique_ptr<unit::Unit> u; std::vector<float> in; StruckNotes keys; double hz = 440, vel = 0; bool held = false; long long n = 0; Wave x;
+    const unit::Decl* d; double sr; std::unique_ptr<unit::Unit> u; std::vector<float> in; StruckNotes keys; double hz = 440, vel = 0; bool held = false; long long n = 0; Wave x; std::function<float(long long)> mic; // (what goes into its jack MIC)
     Desk(const char* name, double rate, const Set& set = {}) : d(unit::find(name)), sr(rate) { std::string why; u = d->make(*d, Json(), sr, &why); for (const auto& i : d->in) in.push_back(set.count(i.name) ? set.at(i.name) : i.def); }
     void turn(const std::string& name, float v) { const int i = d->findIn(name); if (i >= 0) in[size_t(i)] = v; }
     void down(int key, float v = .8f, bool slur = false) {
@@ -35,7 +35,7 @@ struct Desk {
     void run(double secs) {
         float out[unit::maxOut] = {}; for (const long long to = n + llround(secs * sr / 16) * 16; n < to; n += 16) {
             unit::Block b; b.in = in.data(); b.hz = hz; b.held = held; b.vel = float(vel); b.n = 16; b.song.time = n / sr; b.song.beat = 2 * b.song.time; b.song.step = 2 / sr; b.song.running = true; b.song.struck = &keys; u->control(b);
-            for (int i = 0; i < 16; ++i) { u->end(in.data(), out); x.push_back(out[0]); }
+            for (int i = 0; i < 16; ++i) { if (mic) in[size_t(d->findIn("mic"))] = mic(n + i); u->end(in.data(), out); x.push_back(out[0]); }
         }
     }
     void again() { u->reset(); keys = StruckNotes(); held = false; n = 0; vel = 0; hz = 440; x.clear(); }
@@ -137,9 +137,35 @@ void low() {
         const double d = db(tone(k.x, 48000, .4, 1.6, 3 * hz) / tone(k.x, 48000, .4, 1.6, 4 * hz)); check(std::fabs(d) < 6, "low vespers, key " + std::to_string(key) + ", " + foot + ": its third harmonic over its fourth, dB", d, "within 6: it sounds in its own octave");
     }
 }
+// a voice that has been still is struck again, far from its last key: it does not slide from there
+void still() {
+    for (const char* name : { "brigade", "spindrift", "bellwether", "roundelay" }) if (wanted(std::string("still ") + name)) {
+        const Set set = { { "release", .05f }, { "ring", .3f }, { "ring2", .3f }, { "wobble", 0 }, { "spread", 0 }, { "sway", 0 } }; Desk a(name, 48000, set), b(name, 48000, set); a.down(45); a.run(.1); a.up(45); a.run(1.5); b.run(1.6); const size_t from = a.x.size(); a.down(81); a.run(.05); b.down(81); b.run(.05);
+        double e = 0, f = 0; for (size_t i = from; i < a.x.size(); ++i) { e += (a.x[i] - b.x[i]) * double(a.x[i] - b.x[i]); f += double(b.x[i]) * b.x[i]; } check(e < .06 * f, std::string("still ") + name + ", A5 long after A2, and A5 at once: they differ by, dB", 10 * std::log10((e + 1e-20) / (f + 1e-20)), "under -12");
+    }
+}
+// a noise is as loud whatever the rate, in what can be heard of it
+void noises() {
+    struct N { const char* unit; Set set; }; const N all_[] = { { "snapper", { { "wave1", 3 }, { "vol1", 1 }, { "vol2", 0 } } }, { "basement", { { "noise", 1 }, { "saw", 0 }, { "pulse", 0 }, { "sub", 0 } } }, { "cricket", { { "noise", 1 }, { "vol1", 0 }, { "vol2", 0 } } }, { "triphammer", { { "noise", 1 }, { "vol1", 0 }, { "vol2", 0 } } } };
+    for (const N& q : all_) if (wanted(std::string("noise ") + q.unit)) { double l[3]; const double R[3] = { 48000, 44100, 96000 }; for (int r = 0; r < 3; ++r) { Desk k(q.unit, R[r], q.set); k.down(60); k.run(2); k.x = ears(k.x, R[r]); l[r] = rms(k.x, R[r], .02, 2); }
+        const double a = db(l[1] / l[0]), b = db(l[2] / l[0]), w = std::fabs(a) > std::fabs(b) ? a : b; check(l[0] > 1e-3 && std::fabs(w) < 1, std::string("noise ") + q.unit + ", by the rate", w, "within 1 dB of 48 kHz"); }
+}
+// an S at the string machine's MIC: it is heard while a key is down, and only then
+void speech() {
+    if (!wanted("speech vespers")) return; double l[2]; for (int held : { 0, 1 }) {
+        Desk k("vespers", 48000, { { "strings16", 0 }, { "strings8", 0 }, { "strings4", 0 }, { "through", 1 }, { "ensemble", 0 }, { "breath", 0 } }); for (uint64_t& w : k.u->plugged) w = ~0ull; k.mic = [](long long n) { return .4f * float(std::sin(2 * 3.14159265358979 * 8500 * n / 48000.)); };
+        if (held) k.down(48); k.run(1); l[held] = tone(k.x, 48000, .4, 1, 8500);
+    }
+    check(db(l[1]) > -40, "speech vespers, 8.5 kHz at MIC, a key down, dB", db(l[1]), "over -40"); check(db(l[0]) < -90, "speech vespers, no key down, dB", db(l[0]), "under -90");
+}
+// how loud a key is, by KEYS
+void lean() {
+    if (!wanted("keys sextant")) return; double l[2][2]; for (int on : { 0, 1 }) for (int hi : { 0, 1 }) { Desk k("sextant", 48000, { { "keys", on ? -.5f : 0.f } }); k.down(hi ? 84 : 60); k.run(.5); l[on][hi] = rms(k.x, 48000, .05, .5); }
+    check(std::fabs(db(l[1][0] / l[0][0])) < .1, "keys sextant, at -.5 middle C moves by, dB", db(l[1][0] / l[0][0]), "under .1"); check(std::fabs(db(l[1][1] / l[0][1]) + 6) < .3, "keys sextant, at -.5 two octaves up moves by, dB", db(l[1][1] / l[0][1]), "-6");
+}
 void sane() {
     if (!wanted("sane spindrift")) return; Desk k("spindrift", 48000), was("spindrift", 48000); const int i = k.d->findIn("in"); for (Desk* q : { &k, &was }) { q->down(57); q->run(.3); } k.in[size_t(i)] = NAN; k.run(.002); k.in[size_t(i)] = 0; k.run(.6); was.run(.6); const double d = db(rms(k.x, 48000, .6, .88) / rms(was.x, 48000, .6, .88));
     check(std::fabs(d) < 3, "sane spindrift, 0.3 s after a value that is no number, dB from one that had none", d, "within 3");
 }
 } // namespace
-int main(int argc, char** argv) { if (argc > 1 && !std::strcmp(argv[1], "all")) { all = true; if (argc > 2) only = argv[2]; } else if (argc > 1) only = argv[1]; reset(); clicks(); rates(); chord(); low(); sane(); std::printf("%d failed\n", failures); return failures != 0; }
+int main(int argc, char** argv) { if (argc > 1 && !std::strcmp(argv[1], "all")) { all = true; if (argc > 2) only = argv[2]; } else if (argc > 1) only = argv[1]; reset(); clicks(); rates(); chord(); low(); still(); noises(); speech(); lean(); sane(); std::printf("%d failed\n", failures); return failures != 0; }

@@ -31,7 +31,7 @@ struct Triphammer : MonoUnit {
     void move(bool now) { slide(); const double e = bp.run(), p = pitch - 2 + stepPitch; to1 = stepOf(p + f1 + drift[0].at() / 1200 + e1 * e); to2 = stepOf(p + f2 + drift[1].at() / 1200 + e2 * e); baseTo = cut + eF * bf.run(); if (now) { inc1 = to1; inc2 = to2; base = baseTo; } }
     void end(const float*, float* o) override {
         if (tick == 0) move(false); tick = (tick + 1) & 3; inc1 += (to1 - inc1) * .4; inc2 += (to2 - inc2) * .4; base += (baseTo - base) * .4;
-        const double w = dice.draw(), x1 = v1.run(), x2 = v2.run(), n = no.run() * w, kk = k.run(), m = fm.run(), q = nm.run(), h = hi.run(), g = gOf(std::min(14.4, base + q * w)); double y[2];
+        const double w = white_(), x1 = v1.run(), x2 = v2.run(), n = no.run() * w, kk = k.run(), m = fm.run(), q = nm.run(), h = hi.run(), g = gOf(std::min(14.4, base + q * w)); double y[2];
         shut += ((held ? 1 : 0) - shut) * (held ? inK : outK); const double e = bl.run() * shut;
         for (int i = 0; i < 2; ++i) {
             const double A = a.run(inc1, .5), B = b.run(m > 1e-4 ? inc2 * s88m::exp2(m * was) : inc2, .5, sync && a.wrapped, a.at); was = A;

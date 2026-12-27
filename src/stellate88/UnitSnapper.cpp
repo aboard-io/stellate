@@ -13,8 +13,8 @@ struct Snapper : MonoUnit {
     enum { Tune, Bend, Glide, Wave1, Foot1, Width, Vol1, Wave2, Foot2, Freq2, Vol2, Ring, HpCut, HpPeak, LpCut, LpPeak, Keys, HpEnv, LpEnv, HpLfo, LpLfo, Hold, A2, D2, S2, R2, Wait1, A1, R1, PitchEnv, Rate, Shape, PitchLfo, Drive, Late, Volume, Ext, In_ };
     Vco a, b; Slow lfo; Contour env; PairHigh hp; PairLow lp; Lead mixDc; int w1 = 1, w2 = 0;
     Slew v1, v2, ring, kh, kl, vol, drive, ext; double incA = 0, incB = 0, toA = 0, toB = 0, gh = 0, gl = 0, ghTo = 0, glTo = 0, width = .5, cutH = 5, cutL = 13, up2 = 0, foot1 = 1;
-    double e1 = 0, wait = 0, waited = 0, atk1 = 1, rel1 = 1, held2 = 0, hold = 0, lfoStep = 0, pink = 0, seenH = 0, seenL = 0, lfoNow = 0; bool late = false, keep = false;
-    void reset() override { anew(*this); rest(); a = b = Vco(); a.ph = .3; b.ph = .7; drift[0].reset(11, 2); drift[1].reset(23, 2); lfo = Slow(); lfo.d.r = 5; env = Contour(); env.over = 1.4; hp.reset(); lp.reset(); mixDc.set(0, TAU * 5, 2 * sr); mixDc.s = 0; e1 = waited = held2 = 0; pink = 0; }
+    double e1 = 0, wait = 0, waited = 0, atk1 = 1, rel1 = 1, held2 = 0, hold = 0, lfoStep = 0, pink = 0, seenH = 0, seenL = 0, lfoNow = 0, pinkK = .3; bool late = false, keep = false;
+    void reset() override { anew(*this); rest(); a = b = Vco(); a.ph = .3; b.ph = .7; drift[0].reset(11, 2); drift[1].reset(23, 2); lfo = Slow(); lfo.d.r = 5; env = Contour(); env.over = 1.4; hp.reset(); lp.reset(); mixDc.set(0, TAU * 5, 2 * sr); mixDc.s = 0; e1 = waited = held2 = 0; pink = 0; pinkK = 1 - s88m::exp(-17120.4 / sr); }
     void start(const NoteOn& n) override { if (!n.slur || !gate) { env.at = Contour::Up; waited = 0; keep = true; if (!gate) e1 = 0; } gate = true; quiet = 0; }
     void control(const Block& c) override {
         const float* in = c.in; told(c, double(in[Tune]) + in[Bend], in[Glide]);
@@ -43,7 +43,7 @@ struct Snapper : MonoUnit {
     void end(const float* in, float* o) override {
         if (tick == 0) move(false); tick = (tick + 1) & 3;
         incA += (toA - incA) * .3; incB += (toB - incB) * .3; gh += (ghTo - gh) * .4; gl += (glTo - gl) * .4;
-        const double w = dice.draw(), va = v1.run(), vb = v2.run(), vr = ring.run(), k1 = kh.run(), k2 = kl.run(), dr = drive.run(), e = env.v, last = (late ? .8 : .9) * e / std::sqrt(std::max(.7, dr)), x = ext.run() * soft(in[In_] * 1.); pink += (w - pink) * .3; double y[2];
+        const double w = white_(), va = v1.run(), vb = v2.run(), vr = ring.run(), k1 = kh.run(), k2 = kl.run(), dr = drive.run(), e = env.v, last = (late ? .8 : .9) * e / std::sqrt(std::max(.7, dr)), x = ext.run() * soft(in[In_] * 1.); pink += (w - pink) * pinkK; double y[2];
         for (int i = 0; i < 2; ++i) {
             const double A = a.run(incA, w1 == 2 ? width : .5), B = b.run(incB, w2 == 2 ? .22 : .5), one = w1 == 3 ? 1.6 * pink : A;
             const double m = mixDc.run(va * one + vb * B + vr * A * B + x) * dr + 2e-5 * w; // (and what every amplifier hisses, which is what they start to sing from)

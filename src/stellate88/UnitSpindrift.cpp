@@ -63,7 +63,7 @@ struct Spindrift : Unit {
         ph = lp = hp = hit = struck = quiet = lick = 0; vel = shake = 1; held = false; fresh = true;
     }
     void start(const NoteOn& n) override {
-        vel = n.vel; if (n.slur && held) return; if (a.loud + b.loud < 1e-3) { dice.seed(n.seed); ph = 0; }
+        vel = n.vel; if (n.slur && held) return; if (a.loud + b.loud < 1e-3) { dice.seed(n.seed); ph = 0; fresh = true; } // (nothing sounds: it does not slide from the last key)
         held = true; env.at = 1; hit = 1; struck = 1; quiet = 0;
     }
     void control(const Block& c) override {

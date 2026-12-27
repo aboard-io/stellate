@@ -44,7 +44,7 @@ struct Taproot : MonoUnit {
     static double width(int w) { return w == 2 ? .18 : .5; }
     void end(const float*, float* o) override {
         if (tick == 0) move(false); tick = (tick + 1) & 3; for (int i = 0; i < 2; ++i) inc[i] += (to[i] - inc[i]) * .3; g += (gTo - g) * .4;
-        double l[6]; for (int i = 0; i < 6; ++i) l[i] = lv[i].run(); const double kk = k.run(), w = dice.draw(); double y[2];
+        double l[6]; for (int i = 0; i < 6; ++i) l[i] = lv[i].run(); const double kk = k.run(), w = white_(); double y[2];
         shut += ((held ? 1 : 0) - shut) * (held ? inK : outK); const double e = loud.run() * shut;
         for (int j = 0; j < 2; ++j) {
             double m = 1e-5 * w; for (int i = 0; i < 2; ++i) { Vco& a = v[i]; a.saw = wave[i] == 0; a.pulse = wave[i] != 0; m += l[i] * a.run(inc[i], width(wave[i])); }
