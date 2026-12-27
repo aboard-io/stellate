@@ -195,3 +195,4 @@
 .rk-set-body { display: flex; flex-direction: column; gap: 12px; }
 .rk-set-lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .rk-set-lines li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px; border-radius: 6px; background: #fff; }
+.rk-mod .rk-lab { position: absolute; z-index: 2; top: 2px; right: 13px; height: 25px; padding: 0 5px; border-radius: 4px; font-size: 11px; font-weight: 700; background: var(--ink); color: var(--paper); cursor: pointer }

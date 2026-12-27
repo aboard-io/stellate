@@ -1117,6 +1117,7 @@ interface RackFx {
 }
 /** every effect as a module of a rack */
 interface S88RackFxApi {
+  front(m: any): any; labSlot(g: any, mod: string, edit?: any): any;
   KINDS: [string, string][]; HEAVY: number; MOST: number; FULL: string; CROWDED: string; isFx(unit: any): boolean;
   of(name: string): RackFx | null; ofNode(n: any): RackFx | null; all(song?: any): RackFx[];
   add(g: MicroGraph, a: any): string; unit(n: any): any; slot(n: any, o?: any): any;

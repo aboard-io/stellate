@@ -358,6 +358,49 @@ void Studio::handsAt(const Json& edits) {
     }
 }
 
+// Validate a complete row on the control thread. A rejected load or
+// multi-knob edit must leave the document and the sounding plan together.
+static bool admittedLab(const Json& slot) {
+    const int type=insertTypeIndex(slot["type"].str("OFF"));
+    if(!isLab(type)) return true;
+    float p[insertCapacity]{};
+    for(int k=0;k<insertKnobs(type);k++) {
+        p[k]=float(slot["p"][size_t(k)].num(insertUnset(type,k)));
+        if(!(p[k]>=0 && p[k]<=100)) return false;
+    }
+    if(lab::cost(type,p)>1536) return false;
+    const int offset=lab::matrixOf(type);
+    for(int row=0;row<32;row++) {
+        unsigned seen=0;
+        for(int j=row;j>=0 && j<32;) {
+            const float* r=p+offset+3*j;
+            int source=int(r[0]+.5f);
+            if(source>=64 || !(source%8)) break;
+            if(seen&(1u<<j)) return false;
+            seen|=1u<<j;
+            j=int(r[1]+.5f)-64;
+        }
+    }
+    return true;
+}
+static bool admittedRow(const Json& row) {
+    for(const auto& slot:row.items()) if(!admittedLab(slot)) return false;
+    return true;
+}
+static bool admittedDocument(const Json& doc) {
+    if(!admittedRow(doc["mix"]["inserts"])) return false;
+    for(auto name:{"tracks","buses","loss"}) for(const auto& tr:doc[name].items()) {
+        if(!admittedRow(tr["inserts"])) return false;
+        auto kit=[](const Json& sound) {
+            for(const auto& pad:sound["kit"].items()) if(!admittedRow(pad["strip"]["inserts"])) return false;
+            return true;
+        };
+        if(!kit(tr)) return false;
+        for(const auto& sound:tr["sounds"].items()) if(!kit(sound)) return false;
+    }
+    return true;
+}
+
 bool Studio::setValues(const Json& edits) {
     if (!doc.isObject() || !edits.isArray()) return false;
     // every path first: there, a value where a value is (no new keys, no new array items)
@@ -403,6 +446,18 @@ bool Studio::setValues(const Json& edits) {
         if (TurnKey k; inPatch && e[size_t(1)].isNumber() && turnOf(path, k)) turned.push_back(k);
         if (!inPatch) patchOnly = false;
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
+    }
+    // Replan latency and storage before the new choice or Return is audible.
+    if(mixOnly && last) for(const Command& m:mixCmds) {
+        const InsertRow* row=nullptr;
+        if(m.a==MIX_TRK_INS_P && m.b>=0 && m.b<last->nTracks) row=&last->tracks[m.b].inserts;
+        if(m.a==MIX_BUS_INS_P && m.b>=0 && m.b<last->nBuses) row=&last->buses[m.b].inserts;
+        if(m.a==MIX_MST_INS_P) row=&last->mix.inserts;
+        if(row && row->has(m.c)) {
+            const auto& x=(*row)[m.c];
+            if(isLab(x.type) && (lab::steps(x.type,m.d) || m.d==157 || m.d==3))
+                return editSong(edits);
+        }
     }
     if (!mixOnly) handsAt(edits); // (a mix move says it to the engine itself)
     if (videoOnly) { // the document kept in step, the engine's song as it is (a VIDEO fader's drag read the song each step)
@@ -515,6 +570,30 @@ static bool heard(const Json& path) {
 // the time a whole song took. False, and nothing changed: a place that is not there (the page sends the song whole)
 bool Studio::editSong(const Json& edits) {
     if (!doc.isObject() || !edits.isArray() || doc["v"].integer(0) < songFormat) return false;
+    // Check individual edits as a group without copying a song for a slider.
+    std::vector<std::pair<const Json*,Json>> changed;
+    for(const auto& e:edits.items()) {
+        const auto& path=e[size_t(0)];
+        const Json* at=&doc;
+        for(size_t j=0;j<path.size();++j) {
+            const auto& key=path[j];
+            at=key.isString()?&(*at)[key.str()]:&(*at)[size_t(key.integer(-1))];
+            if(key.str("")!="inserts") continue;
+            if(j+1==path.size()) {if(!admittedRow(e[size_t(1)])) return false;break;}
+            if(j+2==path.size()) {if(!admittedLab(e[size_t(1)])) return false;break;}
+            at=&(*at)[size_t(path[j+1].integer(-1))];
+            if(path[j+2].str("")!="p" || !isLab(insertTypeIndex((*at)["type"].str("")))) break;
+            auto it=std::find_if(changed.begin(),changed.end(),[&](const auto& v){return v.first==at;});
+            if(it==changed.end()) {changed.emplace_back(at,*at);it=changed.end()-1;}
+            if(j+3==path.size()) it->second.set("p",e[size_t(1)]);
+            else if(auto p=it->second.find("p")) {
+                const auto k=size_t(path[j+3].integer(-1));
+                if(k<p->size()) p->at(k)=e[size_t(1)];
+            }
+            break;
+        }
+    }
+    for(const auto& entry:changed) if(!admittedLab(entry.second)) return false;
     // the last step's parent, or null: walked again for each change, as one may have moved or replaced what the next is in
     auto parent = [this](const Json& path) -> Json* {
         Json* j = &doc;
@@ -616,7 +695,7 @@ bool Studio::opened(const Json& j) {
 
 bool Studio::setSong(Json j) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
-    if (!opened(j)) return false;
+    if (!admittedDocument(j) || !opened(j)) return false;
     // a version 1 song is read as one (songFromJson migrates it each time); the screen migrates its copy (M.loadSong)
     const Json old = change(std::move(j));
     publish();
@@ -628,7 +707,7 @@ bool Studio::setSong(Json j) {
 
 bool Studio::replaceSong(Json j) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
-    if (!opened(j)) return false;
+    if (!admittedDocument(j) || !opened(j)) return false;
     const Json old = change(std::move(j));
     publish(true);
     loopsFromSong(old);

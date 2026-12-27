@@ -51,7 +51,7 @@ const stepsOf = (/** @type {Partial<Lfo>} */ L) => Array.isArray(L.steps) && L.s
 const unitOf = m => M.routeUnit ? M.routeUnit(m && m.dst != null ? m.dst : 'OFF') : { show: a => a, unshow: v => v, min: -100, max: 100, step: 1, fmt: v => C.fmt.signed(Math.round(v)), unit: '%' };
 // List higher insert destinations only where the insert has that knob.
 /** @type {(id: string, t?: number) => boolean} */
-const destShown = (id, t) => { const m = /^INSERT (\d+) P(\d+)$/.exec(id); if (!m || +m[2] <= 4) return true; const tr = M.song && M.song.tracks[t != null ? t : U.track], x = tr && A.inserts(tr)[+m[1] - 1]; return !!x && D.insertParams(x, M.song).length >= +m[2]; };
+const destShown = (id, t) => { const m = /^INSERT (\d+) P(\d+)$/.exec(id); if (!m || +m[2] <= 4) return true; const tr = M.song && M.song.tracks[t != null ? t : U.track], x = tr && A.inserts(tr)[+m[1] - 1]; return !!x && !M.LABS[x.type]?.fields[+m[2]-1]?.[3] && D.insertParams(x, M.song).length >= +m[2]; };
 A.destShown = destShown;
 const groupDests = (/** @type {number} */ g) => (GROUPS()[g] || { dsts: [] }).dsts.filter(id => destShown(id)).concat(GROUPS()[g]?.id === 'INSERTS' ? M.furtherDests(M.song?.tracks[U.track]) : []);
 /** @type {Record<string, string>} */
@@ -84,7 +84,9 @@ const wireSrc = (/** @type {unknown} */ v) => typeof v === 'number' ? (Number.is
 const wireIssue = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
   if (!c.tr || c.tr.mode === 4) return 'Only a track with a sound has routes';
   if (wireSrc(a.src) <= 0) return 'No source ' + a.src + ': ' + M.MOD_SRCS.slice(1, 5).join(', ') + ' ...';
-  if (!(M.destOf && M.destOf(a.dst))) return 'No destination ' + a.dst;
+  const part = /^INSERT (\d+) P(\d+)$/.exec(a.dst);
+  const x = part && A.inserts(c.tr)[+part[1]-1];
+  if (!(M.destOf && M.destOf(a.dst)) || (part && x && M.LABS[x.type]?.fields[+part[2]-1]?.[3])) return 'No destination ' + a.dst;
   if (typeof a.amt !== 'number' || !Number.isFinite(a.amt)) return 'The amount is a number, -100 to 100';
   const src = wireSrc(a.src), have = (patchOf(c).mod || []).some(m => !!m && m.src === src && dstId(m) === a.dst);
   return have || freeSlot(c) >= 0 ? '' : 'Every route is taken';

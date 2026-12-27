@@ -27,9 +27,9 @@ const KIND = {};
 for (const [kind, names] of Object.entries({
   taps: 'ECHO|PING-PONG|TAPE ECHO|FIR ECHO|PING-PONG II|MAIL ECHO|CLOUD|WEATHER',
   decay: 'HALL|PLATE|ROOM|GATED|SHIMMER|REVERSE|SPRING|CONVOLVER|HALL 16|TANK|SHOEBOX',
-  response: 'SURGICAL EQ|FILTER|MULTIMODE|WAH|FORMANT|EXCITER|RESONATOR|VOCODER|LO-FI|FLANGER|PHASER',
-  transfer: 'DRIVE|FUZZ|CRUSHER|TAPE|DIODE CLIP|AMP',
-  level: 'COMPRESSOR|LIMITER|NOISE GATE|MULTIBAND|DE-ESSER',
+  response: 'FILTERLAB|SURGICAL EQ|FILTER|MULTIMODE|WAH|FORMANT|EXCITER|RESONATOR|VOCODER|LO-FI|FLANGER|PHASER',
+  transfer: 'FUZZLAB|DRIVE|FUZZ|CRUSHER|TAPE|DIODE CLIP|AMP',
+  level: 'LIMITLAB|COMPRESSOR|LIMITER|NOISE GATE|MULTIBAND|DE-ESSER',
   cycle: 'TREMOLO|AUTOPAN|ROTARY|TRANCE GATE|SPONSOR DUCK',
   drift: 'VHS|VINYL', pitch: 'PITCH FIX|HARMONIZER|FREQ SHIFT|RING MOD',
   field: 'WIDER|DOUBLER|SPACE|ENSEMBLE', hits: 'CHOPPER|TRANSIENT|GRANULAR|LAUGH TRACK|ADVANCE NOTICE|USER',
@@ -109,7 +109,7 @@ function bench(e) {
   };
   const song = (u, bpm, job, id, n) => {
     const ins = u ? { type: u.type, p: u.p, mode: u.mode || 0, mix: u.mix == null ? 100 : u.mix, gain: u.gain || 0, sync: u.sync, div: u.div, steps: u.steps == null ? 0xffff : u.steps, on: 1, key: job.beat ? 1 : -1, keyPad: -1, fir: u.fir, rows: u.rows, ir: u.ir, prog: u.micro ? 0 : -1 } : null;
-    return { v: 3, bpm, key: job.key || 0, scale: job.scale || 'MAJOR', master: 20, mix: MIX, micro: u && u.micro ? [u.micro] : [],
+    return { v: 5, buses: [], bpm, key: job.key || 0, scale: job.scale || 'MAJOR', master: 20, mix: MIX, micro: u && u.micro ? [u.micro] : [],
       scenes: [{ id: 'A', name: 'A', pats: [0] }], sections: [{ scene: 0, bars: 64, repeat: 1 }], 
       ...(job.beat && { scenes: [{ id: 'A', name: 'A', pats: [0, 0] }] }),
       tracks: [{ mode: 4, level: 100, pan: 0, inserts: ins ? [ins] : [], clips: id > 0 ? [{ media: id, at: 0, len: n, lock: 0 }] : [] },
@@ -225,6 +225,17 @@ const MEASURE = {
     const free = { FLANGER: [0, 40], PHASER: [0, 30], BBD: [2, 60], FORMANT: [3, null] }[u.type], beats = R, F = 4096; let bpm = job.bpm;
     const moving = beats > 0 || (free && !(u.type === 'FORMANT' && !(u.p[3] > 0)));
     const v = Object.assign({}, u, { p: u.p.slice() });
+    if (u.type === 'FILTERLAB') {
+      // Solo the filter path. Probe both channels since the test noise
+      // is mono and would leave a Side-only filter with no input.
+      v.p[42] = 50;
+      v.p[43] = v.p[44] = v.p[142] = 0;
+      for (let k = 46; k < 142; k += 3) {
+        const dest = Math.round(v.p[k+1]);
+        if (dest === 42 || dest === 99) v.p[k] = 0; // Output or Mix
+      }
+      v.mix = 100;
+    }
     if (!beats && free && free[1] != null) v.p[free[0]] = free[1]; // (a free rate: a quick round shows the same ground as a slow one)
     if (beats && beats * 60 / bpm > 3) bpm = Math.min(300, beats * 20); // (what keeps the song's time is the same shape at any tempo)
     const x = flatNoise(), secs = beats ? Math.min(12, beats * 60 / bpm) : moving ? 1.6 : 0.5, T = moving ? 16 : 1;
@@ -234,6 +245,15 @@ const MEASURE = {
     for (let t = 0; t < T; ++t) {
       const at = T > 1 ? Math.round(t / T * secs * SR) : y.L.length - F;
       const a = spectrum(i => (y.L[at + i] || 0), 0), b = spectrum(i => (y.R[at + i] || 0), 0);
+      if (u.type === 'FILTERLAB') {
+        const gain = k => 10 * Math.log10(Math.max(1e-9, (a[k] + b[k]) / (2 * inn[k])));
+        curves.push(round3(hz.map(f => {
+          const bin = f * F / SR, k = Math.floor(bin);
+          const t = Math.log(bin / k) / Math.log((k + 1) / k);
+          return clamp(gain(k) * (1 - t) + gain(k + 1) * t, -60, 36);
+        })));
+        continue;
+      }
       curves.push(hz.map((f, i) => { const lo = i ? Math.sqrt(hz[i - 1] * f) : f, hi = i < n - 1 ? Math.sqrt(hz[i + 1] * f) : f, k0 = Math.max(1, Math.floor(lo * F / SR + 0.5)), k1 = Math.max(k0, Math.floor(hi * F / SR - 0.5)); let p = 0; for (let k = k0; k <= k1; ++k) p = Math.max(p, (a[k] + b[k]) / 2 / inn[k]); return Math.round(clamp(10 * Math.log10(Math.max(1e-9, p)), -60, 36) * 10) / 10; }));
     }
     return { hz: hz.map(Math.round), curves, beats: beats || 0 };
@@ -303,6 +323,8 @@ function remembers(play) {
 /** job: { type, p, mode, mix, send, sync, div, steps, fir, micro, picture, bpm, key, scale } -> { kind, ... } */
 function measure(e, job) {
   const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 1, 1000), key: job.key, scale: job.scale };
+  // A synced send stores the division separately. A format 5 insert reads P1.
+  if (u.send && u.sync && u.div != null && /^(ECHO|PING-PONG|TAPE ECHO)$/.test(u.type)) u.p[0] = u.div;
   const play = (name, f, secs, v, bpm, beat) => b.play(v || u, bpm || j.bpm, beat ? { ...j, beat } : j, name, f, secs);
   let kind = kindOf(u); if (kind === 'transfer' && u.type === 'USER' && remembers(play)) kind = 'level';
   return Object.assign({ kind }, MEASURE[kind](play, u, j, round(u), b.take));

@@ -180,6 +180,7 @@
 "insert.bypass": "Track > Effect > On",
 "insert.type": "Track > Effect > Type",
 "insert.mix": "Track > Effect > Mix",
+"insert.lab": "Track > Effect > Lab",
 "insert.param": "Track > Effect",
 "insert.sync": "Track > Effect > Sync",
 "insert.div": "Track > Effect > In time",

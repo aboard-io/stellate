@@ -107,6 +107,7 @@ float* turnPlace(Song& s, const TurnKey& k) {
 // ---- what goes in steps. The effects' lists (ui/model.js has the same: tests/turns.test.mjs holds the two together), and
 // those that move how late the effect is: every way through the desk is measured again for each of its values
 bool knobSteps(int type, int q) {
+    if (isLab(type)) return lab::steps(type, q);
     if (type == INS_FURNACE) return furnace::steps(q);
     if (type == INS_MORTAR) return mortar::steps(q);
     if (type == INS_SAWMILL) return sawmill::steps(q);

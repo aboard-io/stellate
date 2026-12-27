@@ -435,6 +435,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Film and tape](../video.md#film-and-tape), Video
 - [FILTER](ref-destinations.md#filter), Modulation destinations
 - [FILTER](ref-inserts.md#filter), Insert effects
+- [Filterlab](../filterlab.md)
 - [Filters](../effects.md#filters), The effect block
 - [Filters](../filters.md)
 - [Filters](ref-filters.md)
@@ -496,6 +497,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Functions that run commands](../spl-functions.md#functions-that-run-commands), Functions
 - [FURNACE](ref-inserts.md#furnace), Insert effects
 - [FUZZ](ref-inserts.md#fuzz), Insert effects
+- [Fuzzlab](../fuzzlab.md)
 
 ## G
 
@@ -589,6 +591,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## K
 
 - [Keep it](../model-recording.md#keep-it), Model a recording
+- [Keeping the low notes clear](../fuzzlab.md#keeping-the-low-notes-clear), Fuzzlab
 - [Keeping what you made](../studios.md#keeping-what-you-made), Studios and rooms
 - [Keeping what you played](../midi.md#keeping-what-you-played), MIDI
 - [Key zone](../song-format.md#key-zone), The song format
@@ -760,6 +763,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Moving and repeating](../timeline.md#moving-and-repeating), Arranging a song
 - [Moving notes](../sung-notes.md#moving-notes), Putting a voice in tune
 - [Moving one drum of a kit](../automation.md#moving-one-drum-of-a-kit), Automation
+- [Moving one filter](../filterlab.md#moving-one-filter), Filterlab
 - [Moving one voice of a chord](../chords.md#moving-one-voice-of-a-chord), Chords and voices
 - [Moving the cutoff with an envelope](../filters.md#moving-the-cutoff-with-an-envelope), Filters
 - [Moving through the places](../access.md#moving-through-the-places), Using STELLATE by keyboard
@@ -1320,7 +1324,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The part menu](ref-controls.md#the-part-menu), Controls
 - [The parts library](lib-parts.md)
 - [The parts of the manual](../about-manual.md#the-parts-of-the-manual), About this manual
+- [The path](../fuzzlab.md#the-path), Fuzzlab
 - [The path of the sound](../mixing.md#the-path-of-the-sound), Mixing
+- [The picture](../filterlab.md#the-picture), Filterlab
 - [The picture on an effect](../pictures.md#the-picture-on-an-effect), Pictures
 - [The pictures in the Library](../pictures.md#the-pictures-in-the-library), Pictures
 - [The pitch library](lib-pitch.md)

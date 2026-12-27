@@ -77,7 +77,7 @@ private:
     Reverb verb;
     std::vector<float> out;
     double sr = 48000;
-    int block = 0, quiet = 0;
+    int block = 0, quiet = 0, roomAt = 0;
     float now[5] = {}, rt = 0, hf = 0;
     std::vector<float> ahead[2]; // what waits to go into it
     int w = 0;

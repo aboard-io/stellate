@@ -23,11 +23,42 @@ const list = FX.all();
 /** the settings of effect D as the engine is given them, where they start */
 const starts = d => Object.fromEntries(d.settings.map(q => [q.port, q.def * (q.by || 1)]));
 
+test('lab front, Mix and the full board address the same rack ports', async () => {
+  for (const type of Object.keys(M.LABS)) {
+    const {graph}=await effect(type);
+    const m=R.rackOf(graph).modules.find(m=>m.name==='FX');
+    assert.equal(FX.front(m).knobs.length,5);
+    const x=FX.labSlot(graph,'FX'), wires=clone(graph.wires);
+    assert.deepEqual(x.p,M.insert({type}).p);
+    x.p[1]=70; x.p[16]=32; x.p[M.LABS[type].matrix+96]=75; x.mix=47;
+    assert.ok(FX.labSlot(graph,'FX',x));
+    assert.deepEqual(FX.labSlot(graph,'FX'),x);
+    assert.deepEqual(graph.wires,wires);
+    assert.equal(FX.front(R.rackOf(graph).modules.find(m=>m.name==='FX')).knobs[1].value,70);
+  }
+});
+
+test('the effect labs run on a rack cord', async () => {
+  for (const type of Object.keys(M.LABS)) {
+    const x = await effect(type), song = await mount(x), e = await playing(song);
+    const net=Net.netOf(x.entry), slot=net.slots.find(s=>s.unit==='fx:lab');
+    assert.equal(slot.config.lab,type);
+    assert.deepEqual(slot.config.p,M.insert({type}).p);
+    assert.equal(Units.get('fx:lab').in.length,12);
+    const check = e.call('net.check', JSON.stringify(net));
+    assert(check.ok, check.why);
+    e.call('noteOn', 1, 45, 110);
+    const on = e.stereo(.5);
+    assert(sane(on) && loud(on) > .004, type);
+  }
+});
+
 test('every effect there is: the inserts but the three that are none and the one that waits by the tempo, and the factory\'s programs', () => {
   const none = window.S88.INSERT_TYPES.map(t => t.name).filter(n => !FX.of(n));
   assert.deepEqual(none.sort(), ['ADVANCE NOTICE', 'EXT HW', 'OFF', 'USER']);
   assert.equal(list.length, window.S88.INSERT_TYPES.length - 4 + Object.keys(MC.OWN).length);
   for (const d of list) { assert(FX.KINDS.some(k => k[0] === d.kind), d.name + ' is on no shelf: ' + d.kind); 
+    if(M.LABS[d.name]) { assert(Units.get('fx:lab')); continue; }
     const u = Units.get(d.unit); assert(u, d.unit); for (const q of d.settings) assert(u.in.some(i => i.name === q.port), d.name + ' ' + q.port);
     assert(d.about.length > 5, d.name); assert(!d.settings.some(q => !q.name), d.name); }
 });
@@ -81,7 +112,7 @@ test('a rack holds four heavy effects, by the engine\'s count as by its own, and
   const e = await engine(M.song), slot = n => ({ name: 's' + n, unit: 'fx:SPRING', level: 1 }), net = k => JSON.stringify({ v: 2, slots: Array.from({ length: k }, (_, n) => slot(n)), cables: [] });
   assert.equal(e.call('net.check', net(4)).ok, true); assert.match(e.call('net.check', net(5)).why, /4 heavy/);
   // (each effect alone, five times over: the engine refuses where the rack does)
-  for (const d of list) { const s = FX.slot({ unit: d.unit, p: {}, config: d.program ? { program: d.program } : null }), set = starts(d);
+  for (const d of list) { const s = FX.slot({ unit: d.unit, p: {}, config: d.program ? { program: d.program } : null }), set = M.LABS[d.name] ? {} : starts(d);
     const k = e.call('net.check', JSON.stringify({ v: 2, slots: Array.from({ length: 5 }, (_, n) => ({ name: 's' + n, level: 1, ...s, set })), cables: [] }));
     assert.equal(!k.ok, FX.slotsOf(d.cost(0)) >= FX.HEAVY, d.name + ' ' + k.why); }
 });
@@ -106,7 +137,7 @@ test('one of the song\'s own is a module too, with its program in it', async () 
   const own = { ...clone(MC.OWN['MID SIDE']), name: 'MY OWN', tool: 'MUSIC EFFECT' }; assert(!FX.of('MY OWN'));
   assert.equal(FX.all({ micro: [own] }).at(-1).name, 'MY OWN'); const g = clone((await run('')).graph);
   assert.equal(Net.add(g, { unit: 'fx:MY OWN', mod: 'OWN', id: 'own', x: 0, y: 0, config: { program: own } }), '');
-  await init(3); M.song.micro = [own]; const d = FX.defs(M.song).at(-1), put = await R.addModule(clone((await run('')).graph), d, 0, lib);
+  await init(3); assert.ok(Doc.load({ ...M.song, micro: [own] })); const d = FX.defs(M.song).at(-1), put = await R.addModule(clone((await run('')).graph), d, 0, lib);
   assert.equal(d.kind, 'yours'); assert(put.ok, put.error); assert(put.graph.nodes.some(n => n.config && n.config.program.name === 'MY OWN'));
   R.wire(g, MC.NODES, { from: g.nodes.find(n => n.mod === 'OWN' && n.type === 'MODEL OUT').id, out: 0, to: g.nodes.find(n => n.type === 'OUT').id, in: 0 }); const e = R.entry(g, 'T'); assert(!e.error, e.error); assert.equal(Net.netOf(e).slots.find(q => q.config && q.config.program).config.program.name, 'MY OWN');
   assert.match(Net.add(g, { unit: 'fx:NOTHING', mod: 'NO', id: 'no', x: 0, y: 0 }), /no effect called/);
@@ -116,9 +147,12 @@ test('every panel: its parts on it, in sections with names, a knob for each sett
   for (const d of FX.defs()) {
     const r = await R.addModule(g0, d, 0, lib), e = FX.of(d.title.slice(5)); assert(r.ok, d.title + ': ' + r.error);
     const p = K.places(r.graph).list[0], m = K.faces(r.graph).modules[0], look = K.panel(m, k => R.dial(k, r.graph.nodes.find(n => n.id === k.node).type, m.name));
-    assert(p.hp >= 4 && p.hp <= 42 && p.plus > 0 && p.group === 'EFFECT', d.title + ' ' + p.hp + ' HP');
+    // Wide native panels show the whole bank. Labs keep their remaining controls on the board.
+    const wide = { 'SURGICAL EQ': 68, FURNACE: 49, SAWMILL: 99 }[e.name];
+    assert(wide ? p.hp === wide : p.hp >= 4 && p.hp <= 42, d.title + ' ' + p.hp + ' HP');
+    assert(p.hp <= g0.case.hp && p.plus > 0 && p.group === 'EFFECT', d.title);
     for (const c of look.cells) assert(c.x >= -1 && c.x + c.w <= look.w + 1 && c.y + c.h <= K.BODY + 1, d.title + ' ' + c.part.name + ' is on its panel');
-    assert.equal(m.jacks.length + m.knobs.length, look.cells.length + look.tables.reduce((n, t) => n + t.rows.reduce((q, w) => q + w.cells.filter(Boolean).length, 0), 0), d.title + ' shows all its parts');
+    assert.equal(m.jacks.length + FX.front(m).knobs.length, look.cells.length + look.tables.reduce((n, t) => n + t.rows.reduce((q, w) => q + w.cells.filter(Boolean).length, 0), 0), d.title + ' shows all its parts');
     assert.equal(m.knobs.length, e.settings.length + (e.mix == null ? 0 : 1) + (e.modes ? 1 : 0), d.title);
     for (const k of m.knobs) assert(k.dial, d.title + ' ' + k.name);
     for (const word of ['CV IN', 'SOUND IN', 'SOUND OUT']) assert(JSON.stringify(look.marks).includes(word), d.title + ' ' + word);

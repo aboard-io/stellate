@@ -71,6 +71,7 @@ function setOut(c, boxes, x, y, w, cells, marks) {
 function layout(m, dialOf, o = {}) {
   const EDGE = o.pad == null ? 4 : o.pad, face = o.face || {}, staged = !!(face.lamps && face.lamps.some((/** @type {any} */ l) => l[1] === 'stage')), top = staged ? 25 : BANK, marks = /** @type {any[]} */ ([]), posts = /** @type {number[]} */ ([]), cells = /** @type {any[]} */ ([]);
   const FULL = o.cell ? BODY - 2 : BODY + 2;
+  if (m.fx) m=root.S88RackFx.front(m);
   const parts = m.knobs.map((/** @type {any} */ k) => { const d = dialOf(k); return { kind: d.kind, name: k.name, knob: k, dial: d, size: d.kind === 'knob' && o.size ? o.size(k) : 'sm' }; }).concat(m.jacks.map((/** @type {any} */ j) => ({ kind: 'jack', name: j.name, jack: j, lit: !!(face.lamps && face.lamps.some((/** @type {any} */ l) => l[0].test(j.name) && l[1] !== 'set')) })));
   const groups = new Map();
   for (const p of parts) {
@@ -302,7 +303,8 @@ const titleOf = (/** @type {any} */ d) => d.title.replace(/^(EURO|CABINET|MATRIX
 const encased = (/** @type {any} */ g) => !!(g && (g.case || window.S88Wholes.list(g).length && !g.matrix));
 /** every module for a rack: the catalogue's (ALL) and, for a case, the WHOLES, its own and every effect @param {any} g @param {{ all: any[], wholes?: any[], song?: any }} o */
 const shelves = (g, { all, wholes = [], song }) => !encased(g) ? all
-  : wholes.concat(all).filter(d => d.lib !== 'east').concat([...new Set(Object.values(g.case && g.case.own || {}))].flatMap(src => own(String(src)).defs)).concat(window.S88RackFx.defs(song));
+  : wholes.concat(all).filter(d => d.lib !== 'east').concat([...new Set(Object.values(g.case && g.case.own || {}))].flatMap(src => own(String(src)).defs)).concat(window.S88RackFx.defs(song)
+      .filter(d => !window.S88.labReplaces(titleOf(d))));
 /** those that have every word of Q, the one with that very name first, then those with it in theirs: [{ d, i }], I its place in LIST. TELL: more words of a module, as its shelf's name
  * @param {any[]} list @param {string} q @param {{ group?: string, kind?: string, tell?: (d: any) => string }} [o] */
 const seek = (list, q, { group = '', kind = '', tell = () => '' } = {}) => {
