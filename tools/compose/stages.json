@@ -13,6 +13,14 @@
     "find": {
       "jobs": "Find a sound, a song or a command by a vague idea of it, and take it in",
       "play": ["tools/compose/finder.cjs"]
+    },
+    "first": {
+      "jobs": "Open the app for the first time and have eight bars playing",
+      "play": ["tools/compose/first.cjs"]
+    },
+    "learning": {
+      "jobs": "Do a first lesson knowing nothing, then use it in a song of one's own",
+      "play": ["tools/compose/learning.cjs"]
     }
   },
   "wanted": {
@@ -26,8 +34,6 @@
     "remix": "Take a song from one genre toward another",
     "live": "Play a set live from clips and a controller",
     "patching": "Patch a voice from an empty rack; find why it is silent",
-    "table": "Lay a tape loop on the table, set a clockwork to it, get it in time",
-    "learning": "Do a first lesson knowing nothing, then use it in a song of one's own",
-    "first": "Open the app for the first time and have eight bars playing"
+    "table": "Lay a tape loop on the table, set a clockwork to it, get it in time"
   }
 }
