@@ -1,4 +1,4 @@
-/* The benches (ui/workshop.js): the Film and Glitch Labs, the three of ui/sound-workshops.js. The rest is kit/labs.css. */
+/* The benches (ui/workshop.js): the three of ui/sound-workshops.js. The rest is kit/labs.css. */
 .ws output { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ws-pick { display: grid; gap: 6px; min-width: 0; } .ws-pick > b { font: inherit; }
 .lab-bar > .ws-pick { grid-auto-flow: column; align-items: center; gap: 6px; }

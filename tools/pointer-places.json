@@ -1,4 +1,5 @@
 {
+ "ui/visual-lab.js": 1,
  "ui/advance-notice.js": 1,
  "ui/atlas-page.js": 1,
  "ui/atlas-time.js": 1,
@@ -69,7 +70,6 @@
  "ui/mod-drag.js": 1,
  "ui/model-d.js": 2,
  "ui/moth.js": 1,
- "ui/optical-labs.js": 1,
  "ui/os/core/lab-store.js": 1,
  "ui/post-office.js": 1,
  "ui/rack-case.js": 1,

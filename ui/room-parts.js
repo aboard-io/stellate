@@ -36,7 +36,8 @@ const GROUPS = {
     'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js',
     'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js'],
   labs: ['kit/life.js', 'life-lab.js', 'workshop.js', 'studio-labs.js'],
-  benches: ['optical-labs.js', 'sound-workshops.js'],
+  benches: ['sound-workshops.js'],
+  visuals: ['visual-lab.js'],
   buchla: ['buchla-100.js'],
   track: ['track-studio.js'],
   previews: ['sys-previews.js', 'kit/genre-picks.js'],
@@ -58,7 +59,7 @@ const GROUPS = {
   table: [], // (its things are files of their own: things())
 };
 /** @type {Record<string, string[]>} */
-const NEEDS = { drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], tape: ['print'], buchla: ['labs', 'rack'],
+const NEEDS = { drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'], buchla: ['labs', 'rack'],
   track: ['studio'], table: ['tape', 'previews'], 'post-office': ['ink'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
 /** @type {Record<string, string[]>} */
 const STYLES = {
@@ -68,13 +69,14 @@ const STYLES = {
   synthbook: ['synthbook/page.css'],
   table: ['kit/plain.css', 'tape-table.css', 'table/table.css'],
   controls: ['kit/plain.css', 'controls-panel.css'],
+  visuals: ['visual-lab.css'],
 };
 for (const k of ['post-office', 'stoats', 'ant-farm', 'handwriting', 'fork', 'moth', 'third-copy', 'advance-notice', 'aquarium', 'unruly', 'bad-translator', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
 /** the groups of a lab that has not one of its own name */
 const LABS = /** @type {Record<string, string[]>} */ ({ 'fourth-hand': ['fourth'], 'stellate-85': ['eightyfive'], 'tape-table': ['tape'], videotape: ['tape'], 'west-distributor': ['rack'], 'model-d': ['modeld'], 'buchla-100': ['buchla'],
-  frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], film: ['benches'], glitch: ['benches'], radiophonic: ['benches'], 'chord-harp': ['benches'], graphical: ['benches'] });
+  frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], radiophonic: ['benches'], 'chord-harp': ['benches'], graphical: ['benches'] });
 const FACES = /** @type {Record<string, string>} */ ({ fourth: 'fourth', s85: 'eightyfive', drone: 'drone', frame: 'studio' });
-const VIDEO = ['film', 'glitch', 'graphical', 'videotape', 'tape-table'];
+const VIDEO = ['visuals', 'graphical', 'videotape', 'tape-table'];
 
 /** @param {string} id @returns {string[]} */
 const of = id => {

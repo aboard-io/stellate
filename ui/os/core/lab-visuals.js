@@ -60,6 +60,8 @@ const source = (/** @type {any} */ o) => {
   if (o?.grade) n.grade = copy(o.grade);
   return Object.assign(n, movers(o?.moves));
 };
+/** the steps of a look, whole */
+const stepsOf = (/** @type {any} */ p) => p.steps.map((/** @type {any} */ f) => step(copy(f)));
 const read = (/** @type {any} */ o) => {
   const t = o?.thing || {}, h = o?.home;
   return { thing: { ...source(t), fx: (Array.isArray(t.fx) ? t.fx : []).filter((/** @type {any} */ f) => f && typeof f.type === 'string').slice(0, MOST).map(step) }, home: h && Number.isInteger(h.i) && typeof h.id === 'string' ? { i: h.i, id: h.id } : null, to: Math.round(num(o?.to, 0, 512, 0)) };
@@ -137,7 +139,7 @@ const acts = {
   unmark(s, a) { const f = there(s, a.step); if (!f?.marks?.length) return 'There is no mark on it'; f.marks.pop(); if (!f.marks.length) delete f.marks; },
   look(s, a) {
     const p = PRESETS.find(q => q.id === a.value || q.name === a.value); if (!p) return 'There is no look called ' + a.value;
-    s.thing = { ...source(p.picture ? { kind: 'MOVING', ...p.picture } : s.thing), fx: p.steps.map((/** @type {any} */ f) => step(copy(f))) };
+    s.thing = { ...source(p.picture ? { kind: 'MOVING', ...p.picture } : s.thing), fx: stepsOf(p) };
   },
 };
 /** what a hand did that is no setting, found again: another picture, a step in, out or about, a switch, a mark, a mover */
@@ -155,5 +157,5 @@ const rest = (/** @type {any} */ was, /** @type {any} */ is) => {
   return l;
 };
 Store.define({ id: 'visualLab', title: 'VISUAL LAB', fresh: () => read(null), read, setting, keys, acts, rest });
-root.S88VisualLab = { KINDS, TOOLS, MOST, MARKS, PRESETS, source, step, knobs, own, moverAt };
+root.S88VisualLab = { KINDS, TOOLS, MOST, MARKS, PRESETS, source, step, stepsOf, knobs, own, moverAt };
 })(typeof window !== 'undefined' ? window : globalThis);

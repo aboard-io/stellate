@@ -49,10 +49,6 @@ test('APPS catalog includes all expected studios and experimental labs', () => {
   }
 });
 
-test('VISUAL_MODES (10) are valid (the drone\'s presets: tests/drone-lab.test.mjs)', () => {
-  assert.equal(SL.VISUAL_MODES.length, 10);
-});
-
 test('euclidSteps produces exact Bjorklund Euclidean step counts', () => {
   assert.equal(SL.euclidSteps(5, 8, 0).length, 5);
   assert.equal(SL.euclidSteps(3, 8, 0).length, 3);

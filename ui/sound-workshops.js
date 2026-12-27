@@ -127,7 +127,7 @@ builders.radiophonic=(el,host)=>{
       const data=render(); if(!data)return;
       const C=command('radiophonic.keep'); if(C)C.exec('radiophonic.keep',{name:cueName.value.trim()}); else Takes.keep((cueName.value.trim()||'Workshop')+' · '+(data.length/rate).toFixed(2)+' s',data);
       build();info.textContent=msg('sound-workshops-ready',{name:Takes.list.at(-1).name});
-    }),button(msg('sound-workshops-film-lab'),()=>location.hash='#/open/lab/film'),button(msg('sound-workshops-glitch-lab'),()=>location.hash='#/open/lab/glitch'),
+    }),
       h('span',{},msg('sound-workshops-choose-kept-loops-on-any-deck'))),
     h('span',{},msg('sound-workshops-bbc-radiophonic-workshop-study-a-lift')),
     mixScope,three);

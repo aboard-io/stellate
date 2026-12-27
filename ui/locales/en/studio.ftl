@@ -3824,7 +3824,6 @@ studio-labs-few-bits-the-wave-in-steps = Few bits: the wave in steps.
 # Paints the whole picture in one colour.
 studio-labs-fill = Fill
 studio-labs-film = Film
-studio-labs-film-lab = Film Lab
 studio-labs-find-a-picture = Find a picture
 studio-labs-four-held-voices-twelve-lfos-a = Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.
 studio-labs-four-rings-of-different-lengths-turning = Four rings of different lengths turning round one chord.
@@ -3836,7 +3835,6 @@ studio-labs-garden-empty = Garden, { $weather }. Nothing planted. The arrow keys
 studio-labs-garden-plant = { $kind } { $note }
 studio-labs-garden-pocket = Garden & pocket
 studio-labs-gives-the-chosen-track-this-cutoff = Gives the chosen track this cutoff and resonance
-studio-labs-glitch-lab = Glitch Lab
 studio-labs-gold-pop = Gold pop
 studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
 studio-labs-graphical-sound = Graphical sound
@@ -3904,7 +3902,6 @@ studio-labs-room = Room
 studio-labs-rounded-and-duller = Rounded and duller.
 studio-labs-route = Route
 studio-labs-save-png = Save PNG
-studio-labs-scratch-two-strips-of-film-slip = Scratch two strips of film, slip their registration and make a contact print.
 # Opens the text the rack is made of.
 studio-labs-script = Script
 # A heading over the knobs that bend a picture.
@@ -3923,8 +3920,7 @@ studio-labs-synthbook = Synthbook
 studio-labs-tape = Tape
 studio-labs-tape-racks = Tape & racks
 studio-labs-tape-table = Tape Table
-studio-labs-tear-rows-freeze-blocks-and-smear = Tear rows, freeze blocks and smear a picture into the next scene.
-studio-labs-ten-moving-pictures-to-shape-a = Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.
+studio-labs-a-picture-and-what-is-done-to-it = A picture, and what is done to it: film, tears, bends. For the song’s video.
 studio-labs-the-bandstand = The Bandstand
 studio-labs-three-oscillators-and-pink-noise-through = Three oscillators and pink noise through a bank of fixed filters.
 # What is planted with a press.
@@ -4630,8 +4626,6 @@ sound-workshops-clear-take = Clear take
 sound-workshops-could-not-decode-this-recording = Could not decode this recording.
 sound-workshops-discs-added-to-video-scene-1 = Discs added to video scene 1 · Keep notes to play the glow
 sound-workshops-draw-from-left-to-right-height = Draw from left to right. Height selects pitch. Draw over a mark to erase it. Harmonics play at exact ratios here and round to the nearest semitone in the song.
-sound-workshops-film-lab = Film Lab
-sound-workshops-glitch-lab = Glitch Lab
 sound-workshops-keep-discs-in-video = Keep discs in video
 sound-workshops-keep-mix = Keep mix
 # Puts the notes into the song.
@@ -4660,7 +4654,6 @@ visual-amount = Amount
 visual-bar = The bar
 visual-beat = The beat
 visual-bend = Bend
-visual-choose = Choose…
 visual-clips = Clips
 visual-colours = Colours
 # How far what moves a setting takes it.
@@ -4671,11 +4664,13 @@ visual-tool-carmine = Carmine
 visual-tool-ink = Ink
 visual-tool-punch = Punch
 visual-tool-scratch = Scratch
+visual-lfos = LFOs
 # $track is a track, $number one of its four LFOs.
 visual-lfo-of = { $track }: LFO { $number }
 visual-level = The sound
 # $name is a line of automation.
 visual-line-of = Line: { $name }
+visual-lines = Automation
 visual-looks = Looks
 # $name is a setting. A list of what can move it.
 visual-moves = What moves { $name }
@@ -4684,7 +4679,6 @@ visual-new = New
 # A list of scenes: a scene that is not there yet.
 visual-new-scene = New scene
 visual-nothing = Nothing
-visual-nothing-to-draw = Nothing is being drawn on
 visual-notes-of = { $track }: notes
 visual-open-video = Open the video
 # The same step, with other chances.
@@ -4699,8 +4693,6 @@ visual-picture = Picture
 visual-picture-now = { $name }. { $steps }
 visual-play = Play
 visual-put = Put in the video
-# $name is a scene of the video.
-visual-put-in = It is in { $name }
 visual-scene = Scene
 visual-scenes = Scenes of the video
 visual-second = Second strip
@@ -4708,6 +4700,8 @@ visual-second-same = The same picture
 visual-slant = Slant
 visual-speed = Speed
 visual-steps = Steps
+visual-tools = Tools
+visual-tracks = Tracks
 visual-unmark = Take the last mark off
 visual-update = Update the video
 # A button of the Video room, for the picture that is chosen.
