@@ -87,7 +87,7 @@ const { screen } = require('./screen.cjs'), { say } = require('./house.cjs'), lo
       s.button('row', () => {}); await g.enter('course:drums'); await s.settle();
       const one = [...[0, 4, 8, 12].map(x => '0.' + x), ...[4, 12].map(x => '2.' + x), ...[2, 6, 10, 14].map(x => '3.' + x)];
       for (const k of one) await s.tap('st' + k);
-      if (s.what('every bar')) await s.tap('every bar');
+      if (has('every')) await s.tap('every');
       else for (const b of [1, 2, 3]) { await s.tap('Bar:' + b); for (const k of one) await s.tap('st' + k); }
       if (!has('next')) return 'the lesson does not say that it is right: ' + s.doc.querySelector('.said')?.textContent;
       if (has('put')) await s.tap('put'); else { await s.tap('lmore'); await s.tap('Put it in'); }

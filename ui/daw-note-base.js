@@ -70,10 +70,11 @@ return {
     }
     return h('div', { class: 'nech' }, out);
   },
-  /** one thing that would help, or null @param {(hand: string, bar?: number) => void} [write] where notes are typed @param {() => void} front */
-  offer(front, write) {
+  /** one thing that would help, or null @param {(hand: string, bar?: number) => void} [write] where notes are typed @param {() => void} front
+   *  @param {boolean} hands two hands of a piece are here: what is for a score helps them */
+  offer(front, write, hands) {
     front();
-    const q = C.help.next({ most: 4 }).find(x => /^(score|pointer)\./.test(x.command) && (!x.ask?.length || write && HANDS.includes(x.ask[0])));
+    const q = C.help.next({ most: 4 }).find(x => (hands ? /^(score|pointer|library)\./ : /^library\./).test(x.command) && (!x.ask?.length || write && HANDS.includes(x.ask[0])));
     if (!q) return null;
     const label = C.labelOf(q.command, q.args), name = /[a-z]/.test(label) ? label.replace(/IN BARS?/, w => w.toLowerCase()) : label.charAt(0) + label.slice(1).toLowerCase();
     return h('div', { class: 'neof', role: 'group', 'aria-label': msg('notes-write-next') },

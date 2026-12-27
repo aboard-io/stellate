@@ -91,6 +91,27 @@ const lively = l => (l || []).filter(x => x && x.type !== 'OFF');
 const adds = (s, t, l) => { const have = lively(s.tracks[t].inserts); return [O.set(['tracks', t, 'inserts'], have.concat(l))]; };
 /** the ops that put a built circuit M at the end of sound T, set to P */
 const circuitOps = (m, t, p) => s => { const mc = (s.micro || []).slice(); let n = mc.findIndex(x => x && x.name === m.name && x.spl === m.spl); if (n < 0) { if (mc.length >= 64) throw new Error(msg('browse-song-is-full-of-effects', { most: 64 })); n = mc.push(m) - 1; } return [O.set(['micro'], mc), ...adds(s, t, [M.insert({ type: 'USER', prog: n, p: (p && p.length === (m.knobs || []).length ? p : m.defaults || [50, 50, 50, 50]).slice(0, 16) })])]; };
+const written = (s, t, k) => !!s.tracks[t].patterns[g.patAt(k, t)]?.notes.length;
+/** Where a groove goes, which is a beat and its bass line: the one that fits it on the track in front, and the other where nothing
+ *  is written yet. A line of one's own is not written over while the drums still wait for a beat. */
+function groovePlaces(s, t, k) {
+  if (s.tracks[t].mode === 4) return [s.tracks.findIndex(tr => tr.mode === 3)].filter(n => n >= 0 && g.patAt(k, n) >= 0);
+  const drums = s.tracks.findIndex((tr, n) => tr.mode === 3 && g.patAt(k, n) >= 0 && !written(s, n, k));
+  if (s.tracks[t].mode !== 3) return drums < 0 ? [t] : written(s, t, k) ? [drums] : [drums, t];
+  const bass = s.tracks.findIndex((tr, n) => tr.mode < 3 && /bass/i.test(tr.name) && g.patAt(k, n) >= 0 && !written(s, n, k));
+  return bass < 0 ? [t] : [t, bass];
+}
+/** the ops of a groove in part K, and the tracks it is on. A song with no note yet takes its tempo too */
+async function grooveOps(t, i, k) {
+  const x = Lib.named(await presets('grooves'), i.name), s = M.song, half = n => (s.tracks[n].mode === 3 ? x.drums : x.bass);
+  const on = groovePlaces(s, t, k).filter(half);
+  if (!on.length) throw new Error(msg('browse-has-no-bass-line', { name: i.name })); // (one that somebody kept can be a beat alone)
+  const empty = !s.tracks.some(tr => tr.clips?.length || tr.patterns.some(p => p.notes.length));
+  const ops = on.flatMap(n => root.S88Edits.replacePattern(s, n, g.patAt(k, n), O.clone(half(n))));
+  if (x.swing >= 50 && x.swing <= 75) ops.push(O.set(['swing'], x.swing));
+  if (empty && x.bpm) ops.push(O.set(['bpm'], x.bpm));
+  return { on, ops };
+}
 /** the ops of a part of a sound or of a pattern, on sound T and its pattern P, as a function of the song */
 async function partOps(t, i, p, whole) {
   if (i.kind === 'effects') return circuitOps(await circuit(i), t);
@@ -98,7 +119,6 @@ async function partOps(t, i, p, whole) {
   if (i.kind === 'chains') { const c = await chainOf(i), ins = await presets('inserts'), fx = await presets('fx'), sound = c.sound && Lib.items().find(x => x.name === (c.sound.patch || c.sound.kit) && x.kind === (c.sound.kit ? 'kits' : 'patches')), put = whole && sound ? await SK.itemOps(t, sound) : () => [];
     return s => put(s).concat(O.set(['tracks', t, 'inserts'], c.inserts.map(n => Lib.named(ins, n)).filter(Boolean).map(x => M.insert(x.insert))), O.set(['tracks', t, 'width'], c.width ?? 100), ...c.fx.flatMap((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? [O.set(['fx', k], { ...s.fx[k], ...f, ret: f.ret || 70, feed: (c.feeds || [])[k] || 0 })] : []; }), O.set(['tracks', t, 'sends'], (s.tracks[t].sends || [0, 0, 0]).map((v, k) => (c.fx[k] ? c.sends[k] : v)))); }
   if (i.kind === 'mangles') { const x = Lib.named(await presets('mangles'), i.name); return () => [O.set(['tracks', t, 'patterns', p, 'mangles'], O.clone(x.mangles || []))]; }
-  if (i.kind === 'grooves') { const x = Lib.named(await presets('grooves'), i.name); return s => { const q = s.tracks[t].mode === 3 ? x.drums : x.bass; if (!q) throw new Error(msg('browse-has-no-bass-line', { name: i.name })); return root.S88Edits.replacePattern(s, t, p, O.clone(q)).concat(x.swing >= 50 && x.swing <= 75 ? [O.set(['swing'], x.swing)] : []); }; } // (its drums on the drums, its bass on any other sound)
   if (i.kind === 'ops') { const x = Lib.named(await presets('ops'), i.name); return s => { const tr = s.tracks[t]; if (tr.mode === 3 || tr.mode === 4) throw new Error(msg('browse-not-the-drums')); const k = whole ? 0 : Math.max(0, SK.mainOp(tr.patch)); return whole ? [O.set(['tracks', t, 'patch'], M.patch({ name: i.name.slice(0, 24), algo: 11, ops: [O.clone(x.op)] }))] : [O.set(['tracks', t, 'patch', 'ops', k], M.op(O.clone(x.op)))]; }; }
   if (i.kind === 'recipes') { await need('spl-bridge.js'); await root.S88SplBridge.ensureReady(); const x = root.S88SplBridge.meta.n9Recipes.find(q => q.name === i.ref); if (!x) throw new Error(msg('browse-is-not-here', { name: i.name })); const op = await recipeOp(x); return s => { if (s.tracks[t].mode === 3 || s.tracks[t].mode === 4) throw new Error(msg('browse-not-the-drums')); return [O.set(['tracks', t, 'patch'], M.patch({ name: i.name.slice(0, 24), algo: 11, cut: 127, ops: [op] }))]; }; }
 }
@@ -289,9 +309,11 @@ async function use(e, t, at = {}) {
       const p = inPart ? g.patAt(g.U.k, t) : 0;
       if (p < 0) throw new Error(msg('browse-rests-here',
         { track: g.nice(tr.name), part: g.secName(g.U.k) }));
-      const f = await partOps(t, i, p);
-      if (!current() || !g.edit(f(M.song), 'USE ' + e.name.toUpperCase())) return false;
-      const names = { name: e.name, track: g.nice(tr.name) };
+      const groove = i.kind === 'grooves' && await grooveOps(t, i, g.U.k);
+      const ops = groove ? groove.ops : (await partOps(t, i, p))(M.song);
+      if (!current() || !g.edit(ops, 'USE ' + e.name.toUpperCase())) return false;
+      const on = (groove ? groove.on : [t]).map(n => g.nice(M.song.tracks[n].name));
+      const names = { name: e.name, track: new Intl.ListFormat(root.S88L10n.lang()).format(on) };
       g.say(inPart ? msg('browse-is-on-in-part', { ...names, part: g.secName(g.U.k) })
         : msg('browse-is-on', names));
       if (!g.playing()) g.hearSoon(t);

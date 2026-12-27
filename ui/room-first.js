@@ -53,7 +53,8 @@ function songFor(g, style, draft, order, mute) {
     return t;
   });
   s.scenes = parts.map((_,i) => ({...s.scenes[0],id:'s'+(i+1),name:i?'B':'A',color:i?'BLUE':'GREEN',pats:rows.map(()=>i)}));
-  s.sections = order.map(i=>({scene:s.scenes[i].id,bars:style.triple?3:2}));
+  // (four bars of the metre each, three of four beats being four of three: A and B are a song of eight)
+  s.sections = order.map(i=>({scene:s.scenes[i].id,bars:style.triple?3:4}));
   return s;
 }
 root.S88First = function (el,g,reading) {
@@ -99,7 +100,7 @@ root.S88First = function (el,g,reading) {
       [msg('first-change-the-harmony'), msg('first-keep-the-melody-pick-a-different'), msg('first-a-new-colour-at-the-end'), msg('first-choose-a-different-chord-for-the'), 'advanced-topics/voicings'],
       [msg('first-what-does-the-bass-do'), msg('first-the-bass-is-the-low-line'), msg('first-listen-from-the-bottom-up'), msg('first-place-at-least-two-bass-notes'), 'make-basslines/make-basslines'],
       [style.triple?msg('first-shape-the-dance'):msg('first-give-it-a-groove'), style.rhythm, style.triple?msg('first-accent-a-melody-note'):msg('first-add-a-pulse-of-your-own'), style.triple?msg('first-tap-a-note-to-make-it'):msg('first-place-at-least-one-hit-leave'), 'make-beats/make-beats'],
-      [msg('first-turn-a-loop-into-sections'), msg('first-a-pattern-is-a-bit-of', { bars: style.triple ? 4 : 2 }), msg('first-write-an-answer'), msg('first-change-at-least-one-note-in'), 'song-structure/song-structure'],
+      [msg('first-turn-a-loop-into-sections'), msg('first-a-pattern-is-a-bit-of', { bars: 4 }), msg('first-write-an-answer'), msg('first-change-at-least-one-note-in'), 'song-structure/song-structure'],
       [msg('first-decide-how-to-end'), msg('first-listen-to-a-followed-by-b'), msg('first-your-arrangement'), msg('first-the-editor-opens-a-new-song'), 'song-structure/song-structure']
     ];
     const [title,body,task,hint,url] = lessons[i];
@@ -132,8 +133,8 @@ root.S88First = function (el,g,reading) {
         const start = since = performance.now();
         pulse = setInterval(()=>{
           const tick = Math.floor((performance.now()-start)*song.bpm/30000);
-          const board = stage.querySelector('.first-grid'), bars = order.length*(style.triple?24:16);
-          const section = order[Math.floor(tick%bars/(style.triple?24:16))];
+          const board = stage.querySelector('.first-grid'), bars = order.length*(style.triple?24:32);
+          const section = order[Math.floor(tick%bars/(style.triple?24:32))];
           for (const row of stage.querySelectorAll('.first-row')) {
             const active = !b || row===board?.firstChild || (section===0)===(row.firstChild.textContent==='A' && row.children[1].tagName==='SPAN');
             for (const [index,cell] of Array.from(row.children).entries())

@@ -54,9 +54,10 @@ const BARS = 8;
       // (what is offered first in an empty song, by the page's own help)
       const offered = C.help.next({ most: 4 });
       if (log) say('   offered: ' + (offered.map(h => h.command + ' ' + JSON.stringify(h.args) + ': ' + h.why).join(' | ') || 'nothing'));
-      const loop = offered.find(h => /band|groove|genre/.test(h.command));
-      if (loop) { s.button('offer', () => {}); await C.exec(loop.command, loop.args, { confirmed: true }); await s.settle(); return; }
+      const loop = offered.find(h => !h.ask?.length && /beat|genre/i.test(h.why));
+      if (loop) { s.rows++; s.button('offer', () => {}); await C.exec(loop.command, loop.args, { confirmed: true }); await s.settle(); return; }
       await fetch('beat', e => /Grooves/.test(e.family));
+      if (S().tracks[1].patterns.some(p => p.notes.length)) return;
       s.button('track bass', () => { g.U.t = 1; });
       await fetch('bass line', e => /Grooves/.test(e.family));
     },
