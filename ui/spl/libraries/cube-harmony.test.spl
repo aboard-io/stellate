@@ -20,8 +20,8 @@ test "a numeral counts in the song's key"
   expect harmony_name_pc("H") fails "A to G"
 end
 
-test "every place on the lattice is a chord, and that chord's place is where it was" for x in range(3),
-  y in range(4), z in range(2)
+test "every place on the lattice is a chord, and that chord's place is where it was" for x in 0..3,
+  y in 0..4, z in 0..2
   let c = chord_at([x, y, z])
   expect place_of(c).at is [x, y, z]
 end

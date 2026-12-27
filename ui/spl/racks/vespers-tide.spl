@@ -5,8 +5,8 @@
 # @about Very slow both ways.
 use "classics"
 
-track.select t=1
+track.select track=1
 vespers(rack("VESPERS TIDE"), {strings16: 0.6, strings8: 0.6, strings4: 0, tone: 1300, attack: 2.6, let_go: 5, ensemble: 1, ensemble_rate: 0.45})
 patch.value key="gain" value=3.80
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 12, [-12, 3, 7, 10]], [16, 12, [-16, -4, 3, 12]]])

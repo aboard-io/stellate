@@ -26,7 +26,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `in1` to `in4` and `cv1` to `cv4`, and outputs `out1` to `out4`",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"WOOD\")\nlet keyb = keys218(r, \"KEYS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet lp = gates292(r, \"GATES\")\nset(\"gates.lpg1\", \"fall\", 150)\npatch(osc.out, lp.in1)\npatch(keyb.pulse, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"WOOD\")\nlet keyb = keys218(r, \"KEYS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet lp = gates292(r, \"GATES\")\nset(\"gates.lpg1\", \"fall\", 150)\npatch(osc.out, lp.in1)\npatch(keyb.pulse, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
    "see": [
     "west200-shapers:gates208",
     "west:gate",
@@ -41,7 +41,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `in1`, `in2`, `cv1` and `cv2`, and outputs `out1` and `out2`",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"PLUCK\")\nlet osc = complex208(r, \"OSC\")\nlet env = envelope208(r, \"ENV\", 0.001, 0.05)\nlet lp = gates208(r, \"GATES\")\npatch(osc.out, lp.in1)\npatch(env.out, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"PLUCK\")\nlet osc = complex208(r, \"OSC\")\nlet env = envelope208(r, \"ENV\", 0.001, 0.05)\nlet lp = gates208(r, \"GATES\")\npatch(osc.out, lp.in1)\npatch(env.out, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
    "see": [
     "west200-shapers:gates292",
     "west200-cabinet:suitcase208"
@@ -54,7 +54,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `input`, `freq` in octaves and `q`, and outputs `band`, `low` and `high`",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"VOWEL SWEEP\")\nlet osc = complex259(r, \"COMPLEX\")\nlet env = envelope208(r, \"ENV\", 0.4, 0.8)\nlet filt = filter291(r, \"FILTER\")\npatch(osc.modsaw, filt.input)\npatch(env.out, filt.freq)\npatch(filt.band, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"VOWEL SWEEP\")\nlet osc = complex259(r, \"COMPLEX\")\nlet env = envelope208(r, \"ENV\", 0.4, 0.8)\nlet filt = filter291(r, \"FILTER\")\npatch(osc.modsaw, filt.input)\npatch(env.out, filt.freq)\npatch(filt.band, r.out)\nplay(r, 300)",
    "see": [
     "west200-generators:filters291",
     "east:ladder"
@@ -68,7 +68,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `input`, `shift` at 500 Hz a unit, and `carrier`. The outputs are `up`, `down` and `out`, the input multiplied by the carrier",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"BELL\")\nlet osc = complex259(r, \"COMPLEX\")\nlet sh = shifter285(r, \"SHIFTER\")\nset(\"shifter.shift\", \"b\", 37)\npatch(osc.out, sh.input)\npatch(sh.up, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"BELL\")\nlet osc = complex259(r, \"COMPLEX\")\nlet sh = shifter285(r, \"SHIFTER\")\nset(\"shifter.shift\", \"b\", 37)\npatch(osc.out, sh.input)\npatch(sh.up, r.out)\nplay(r, 300)",
    "see": [
     "cabinet-filters:shifter1630",
     "west:balanced"
@@ -82,7 +82,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: the input `input` and the outputs `out`, `odd` and `even`. The odd bands are 1, 3, 5 and so on. The entry `cv` is a list of sixteen inputs, one for each level. The entry `env` is a list of sixteen outputs, the loudness of each band",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"ODD BANDS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet spec = spectral296(r, \"BANDS\")\npatch(osc.modsaw, spec.input)\npatch(spec.odd, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"ODD BANDS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet spec = spectral296(r, \"BANDS\")\npatch(osc.modsaw, spec.input)\npatch(spec.odd, r.out)\nplay(r, 300)",
    "see": [
     "west200-generators:comb295",
     "cabinet-filters:filterbank914"
@@ -96,7 +96,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: the input `input` and the output `out`",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"ECHO\")\nlet osc = complex259(r, \"COMPLEX\")\nlet env = envelope208(r, \"ENV\", 0.001, 0.1)\nlet lp = gates292(r, \"GATES\")\nlet dly = delay277(r, \"DELAY\")\npatch(osc.out, lp.in1)\npatch(env.out, lp.cv1)\npatch(lp.out1, dly.input)\npatch(dly.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"ECHO\")\nlet osc = complex259(r, \"COMPLEX\")\nlet env = envelope208(r, \"ENV\", 0.001, 0.1)\nlet lp = gates292(r, \"GATES\")\nlet dly = delay277(r, \"DELAY\")\npatch(osc.out, lp.in1)\npatch(env.out, lp.cv1)\npatch(lp.out1, dly.input)\npatch(dly.out, r.out)\nplay(r, 300)",
    "see": [
     "west200-cabinet:norepeats",
     "insert.add"
@@ -110,7 +110,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `in1` to `in4`, and the output `out`",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"SPRING MIX\")\nlet duo = osc258(r, \"DUAL\")\nlet mix = mixer207(r, \"MIXER\")\npatch(duo.outa, mix.in1)\npatch(duo.outb, mix.in2)\npatch(mix.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"SPRING MIX\")\nlet duo = osc258(r, \"DUAL\")\nlet mix = mixer207(r, \"MIXER\")\npatch(duo.outa, mix.in1)\npatch(duo.outb, mix.in2)\npatch(mix.out, r.out)\nplay(r, 300)",
    "see": [
     "cabinet-filters:reverb905",
     "west:mix3",

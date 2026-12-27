@@ -640,13 +640,11 @@ export function parse(source) {
       };
     }
 
-    // repeat expr [as i] ... end
+    // repeat expr ... end
     if (t0.type === 'kw' && t0.value === 'repeat') {
-      const asIdx = toks.findIndex((t, idx) => idx > 0 && t.type === 'kw' && t.value === 'as');
-      const countToks = asIdx > 0 ? toks.slice(1, asIdx) : toks.slice(1);
-      const { expr: count } = parseExpr(countToks, 0, diagnostics);
-      const varName = asIdx > 0 ? toks[asIdx + 1]?.value || null : null;
-      if (asIdx > 0) checkReservedName(toks[asIdx + 1], diagnostics);
+      const asTok = toks.find((t, idx) => idx > 0 && t.type === 'kw' && t.value === 'as');
+      if (asTok) diagnostics.push({ severity: 'error', code: 'E_SYN_REPEAT_AS', message: 'repeat n does it n times. To count as it goes: for i in 0..n', line: asTok.line, col: asTok.col, endCol: asTok.endCol });
+      const { expr: count } = parseExpr(toks.slice(1), 0, diagnostics);
       const { body, stoppedBy } = parseBlock(['end'], inEffect);
       if (!stoppedBy) {
         diagnostics.push({
@@ -661,7 +659,6 @@ export function parse(source) {
       return {
         kind: 'RepeatStmt',
         count,
-        varName,
         body,
         span: { line: t0.line, col: t0.col, endLine: stoppedBy?.line || last.line, endCol: stoppedBy?.endCol || last.endCol },
       };

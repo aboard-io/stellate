@@ -39,7 +39,7 @@ Returns: `none`.
 use "lesson"
 lesson("A HOUSE BEAT")
 step("THE KICK")
-track.select t=0
+track.select track=0
 note.add notes=map([0, 4, 8, 12], kick)
 def kick(s)
   return {s: s, n: 0, l: 1, v: 110}
@@ -74,8 +74,8 @@ Returns: `none`.
 ```spl alone
 use "lesson"
 step("PUT A CLAP ON 2 AND 4")
-track.select t=0
-note.add notes=[{s: 4, n: 2, l: 1, v: 100}, {s: 12, n: 2, l: 1, v: 100}]
+track.select track=0
+note.add notes=[[4, 2], [12, 2]]
 ```
 
 ```result
@@ -131,8 +131,8 @@ Returns: a list of notes, or `none` when there is no such track.
 
 ```spl alone
 use "lesson"
-track.select t=1
-note.add notes=[{s: 0, n: 36, l: 2, v: 100}]
+track.select track=1
+note.add notes=[[0, "C2", 2]]
 for note in notesof(1)
   say note.n
 end

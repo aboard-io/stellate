@@ -18,12 +18,12 @@ def seq960(r, name, rate)
   let at = []
   let n = ""
   for k in [1, 2, 3, 4, 5, 6, 7, 8]
-    let sw = node(m, "play" + str(k), "NUMBER", {}, {}, {v: "PLAY " + str(k)})
+    let sw = node(m, f"play{k}", "NUMBER", {}, {}, {v: f"PLAY {k}"})
     set(sw, "v", 1)
     if k == 1
       n = sw
     else
-      let c = node(m, "at" + str(k), "C+", {}, {}, {})
+      let c = node(m, f"at{k}", "C+", {}, {}, {})
       wire(n, c, 0)
       wire(sw, c, 1)
       at = at + [n]
@@ -54,7 +54,7 @@ def seq960(r, name, rate)
   for k in [1, 2, 3, 4, 5, 6, 7, 8]
     let next = ""
     if k < 8
-      next = node(m, "past" + str(k + 1), "GREATER", {}, {}, {})
+      next = node(m, f"past{k + 1}", "GREATER", {}, {}, {})
       wire(steps, next, 0)
       wire(at[k - 1], next, 1)
     end
@@ -65,7 +65,7 @@ def seq960(r, name, rate)
     if k == 8
       f = "A"
     end
-    let gate = formula(m, "stage" + str(k), f, {out: "STAGE " + str(k)})
+    let gate = formula(m, f"stage{k}", f, {out: f"STAGE {k}"})
     if k > 1
       wire(prev, gate, 0)
     end
@@ -73,7 +73,7 @@ def seq960(r, name, rate)
       wire(next, gate, 1)
     end
     j.stages = j.stages + [jack(gate, 0)]
-    let on = node(m, "on" + str(k), "CONTROL", {}, {}, {})
+    let on = node(m, f"on{k}", "CONTROL", {}, {}, {})
     wire(gate, on, 0)
     for row in rows as q
       let g = node(m, lower(row) + str(k), "Cx", {}, {}, {b: row + str(k)})
@@ -84,9 +84,9 @@ def seq960(r, name, rate)
       else
         let outs = {}
         if k == 8
-          outs = {v: "ROW " + row}
+          outs = {v: f"ROW {row}"}
         end
-        let s = node(m, lower(row) + "s" + str(k), "C+", {}, outs, {})
+        let s = node(m, f"{lower(row)}s{k}", "C+", {}, outs, {})
         wire(accs[q], s, 0)
         wire(g, s, 1)
         accs[q] = s
@@ -95,7 +95,7 @@ def seq960(r, name, rate)
     prev = next
   end
   for row in rows as q
-    j["row" + lower(row)] = jack(accs[q], 0)
+    j[f"row{lower(row)}"] = jack(accs[q], 0)
   end
   # the clock: a gate each stage, RATE times a second, started again by RESET
   let clk = node(m, "clk", "VCO", {}, {}, {})
@@ -198,7 +198,7 @@ def mixercp3(r, name)
   let m = module(r, name)
   let gs = []
   for k in [1, 2, 3, 4]
-    let g = node(m, "g" + str(k), "GAIN", {in: "IN " + str(k)}, {}, {amt: "LEVEL " + str(k)})
+    let g = node(m, f"g{k}", "GAIN", {in: f"IN {k}"}, {}, {amt: f"LEVEL {k}"})
     set(g, "amt", 0.5)
     gs = gs + [g]
   end
@@ -229,10 +229,10 @@ def attenuators995(r, name)
   let j = {}
   for k in [1, 2, 3]
     let n = str(k)
-    let g = node(m, "g" + n, "GAIN", {in: "IN " + n}, {out: "OUT " + n}, {amt: "LEVEL " + n})
+    let g = node(m, f"g{n}", "GAIN", {in: f"IN {n}"}, {out: f"OUT {n}"}, {amt: f"LEVEL {n}"})
     set(g, "amt", 0.5)
-    j["in" + n] = jack(g, 0)
-    j["out" + n] = jack(g, 0)
+    j[f"in{n}"] = jack(g, 0)
+    j[f"out{n}"] = jack(g, 0)
   end
   return j
 end
@@ -245,9 +245,9 @@ def multiple(r, name)
   let first = node(m, "o1", "GAIN", {in: "IN"}, {out: "OUT 1"}, {})
   let j = {input: jack(first, 0), out1: jack(first, 0)}
   for k in [2, 3, 4]
-    let g = node(m, "o" + str(k), "GAIN", {}, {out: "OUT " + str(k)}, {})
+    let g = node(m, f"o{k}", "GAIN", {}, {out: f"OUT {k}"}, {})
     wire(first, g, 0)
-    j["out" + str(k)] = jack(g, 0)
+    j[f"out{k}"] = jack(g, 0)
   end
   return j
 end
@@ -261,9 +261,9 @@ def matrix984(r, name)
   let ins = []
   let j = {}
   for a in ["A", "B", "C", "D"]
-    let i = node(m, "in" + lower(a), "GAIN", {in: "IN " + a}, {}, {})
+    let i = node(m, f"in{lower(a)}", "GAIN", {in: f"IN {a}"}, {}, {})
     ins = ins + [i]
-    j["in" + lower(a)] = jack(i, 0)
+    j[f"in{lower(a)}"] = jack(i, 0)
   end
   for o in [1, 2, 3, 4]
     let acc = ""
@@ -279,15 +279,15 @@ def matrix984(r, name)
       else
         let outs = {}
         if k == 3
-          outs = {out: "OUT " + str(o)}
+          outs = {out: f"OUT {o}"}
         end
-        let s = node(m, "s" + str(o) + lower(a), "ADD", {}, outs, {})
+        let s = node(m, f"s{o}{lower(a)}", "ADD", {}, outs, {})
         wire(acc, s, 0)
         wire(g, s, 1)
         acc = s
       end
     end
-    j["out" + str(o)] = jack(acc, 0)
+    j[f"out{o}"] = jack(acc, 0)
   end
   return j
 end

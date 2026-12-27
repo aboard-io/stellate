@@ -20,7 +20,7 @@ const text = () => JSON.stringify(M.song.tracks[T].patch.lfo[0]), lfo = () => M.
 function start(c) {
   const s = A.INIT.song(), had = { shape: 1, depth: 60, rate: 60, div: c.time === 'synced' ? 5 : 0, phase: 90, glide: 20, skew: 10, uni: c.up ? 1 : 0, wait: 300, delay: 500, once: c.runs === 'once' ? 1 : 0 };
   s.tracks[T].patch.lfo = [0, 1, 2, 3].map(() => M.lfo(c.kind === 'drawn' ? { ...had, shape: 11, pts: [[0, -80, 0], [300, 70, 40], [700, -20, -30]] } : had)); Doc.load(s);
-  const g = glass(['ui/kit/hold.js', 'ui/kit/plain.js', 'ui/kit/lfo-shape.js'], { S88: M, S88D: D, S88L10n: L, S88Units: Units, S88Doc: Doc });
+  const g = glass(['ui/kit/frames.js', 'ui/kit/hold.js', 'ui/kit/plain.js', 'ui/kit/lfo-shape.js'], { S88: M, S88D: D, S88L10n: L, S88Units: Units, S88Doc: Doc });
   const run = (id, args, merge) => C.exec(id, { k: 0, ...args }, { at: { track: T }, ...merge && { merge } }), p = g.win.S88LfoShape.plot({ name: 'LFO 1', song: `tracks.${T}.patch.lfo.0`, lfo, run, bpm: () => 120 });
   g.root.append(p.el); const [way, note] = p.el.querySelectorAll('.rg-shape'); way.box = WAY; note.box = NOTE; way.clientWidth = W; way.clientHeight = H; p.redraw();
   const at = id => p.el.querySelectorAll('i').find(e => e.dataset.k === 'lfoh.' + id);

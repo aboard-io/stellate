@@ -192,7 +192,7 @@ C.defs('vid', [
     when: c => can(c) && nCyc(c) < PT.CYCLES, whyNot: c => !can(c) ? FULL : 'A picture has four cycles at most', gen: c => can(c) && nCyc(c) < PT.CYCLES ? {} : null,
     run: c => { const u = PT.ui(), l = PT.cyclesOf(c.s); let lo = Math.min(u.fg, u.bg), hi = Math.max(u.fg, u.bg); if (hi === lo) { hi = Math.min(255, lo + 15); lo = hi - 15; }
       PT.cycleUi().sel = l.length; return PT.cycleOps(c.s, l.concat([{ lo, hi, rate: 8, beat: 0, rev: 0, on: 1 }])); } },
-  { id: 'paint.cycleDel', needs: cycNeeds, args: { k: 'int?' }, label: 'REMOVE THE CYCLE', short: '- CYCLE', icon: 'del', tip: 'Take the cycle shown out of the picture',
+  { id: 'paint.cycleRemove', needs: cycNeeds, args: { k: 'int?' }, label: 'REMOVE THE CYCLE', short: '- CYCLE', icon: 'del', tip: 'Take the cycle shown out of the picture',
     when: (c, a) => kOf(c, a) >= 0 && kOf(c, a) < nCyc(c), whyNot: 'The picture has no cycles', gen: (c, r) => nCyc(c) ? { k: rnd(r, nCyc(c)) } : null,
     run: (c, a) => { const k = kOf(c, a), l = PT.cyclesOf(c.s).filter((q, j) => j !== k); PT.cycleUi().sel = Math.max(0, Math.min(k, l.length - 1)); return PT.cycleOps(c.s, l); } },
   { id: 'paint.cycleSet', needs: cycNeeds, args: { k: 'int?', key: 'str', value: 'int' }, label: (c, a) => (CYK[a.key] || ['A SETTING'])[0], noIcon: 'a number or a choice',

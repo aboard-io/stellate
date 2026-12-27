@@ -60,7 +60,7 @@ Table: Commands on this page
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
 | [`track.div`](#track-div) | Sets how long each step of the selected track is. |
 | [`track.drums`](#track-drums) | Shows or hides a row for each drum of a kit, under its track and in the mixer. |
-| [`track.dup`](#track-dup) | Copies the selected track, or track `t`, with its sound, patterns and mixer settings. |
+| [`track.duplicate`](#track-duplicate) | Copies the selected track, or track `t`, with its sound, patterns and mixer settings. |
 | [`track.dynamics`](#track-dynamics) | Sets how far apart the loud and soft notes of the track are. |
 | [`track.eq`](#track-eq) | Sets one control of the EQ of a track. |
 | [`track.eqCut`](#track-eqcut) | Sets the low cut of a track, which removes the sound below a frequency. |
@@ -147,7 +147,7 @@ Needs: fewer than 16 buses in the song. Changes: the song's list of buses. No tr
 
 ```spl alone
 bus.add type="HALL"
-track.send t=2 k=0 value=40
+track.send track=2 send=0 value=40
 say song.buses[0].name
 ```
 
@@ -160,7 +160,7 @@ See also: [`track.out`](cmd-track.md#track-out), [`track.send`](cmd-track.md#tra
 ## bus.color
 
 ```text
-bus.color g=WHOLE value=TEXT
+bus.color bus=WHOLE value=TEXT
 ```
 
 Sets the colour of a bus.
@@ -169,12 +169,12 @@ Table: Arguments of bus.color
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | string | Yes | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE, PINK |  | The colour, by name. |
 
 ```spl alone
 bus.add
-bus.color g=0 value="TEAL"
+bus.color bus=0 value="TEAL"
 ```
 
 The song does not change.
@@ -184,7 +184,7 @@ See also: [`bus.rename`](cmd-track.md#bus-rename), [`bus.add`](cmd-track.md#bus-
 ## bus.drums
 
 ```text
-bus.drums [t=WHOLE]
+bus.drums [track=WHOLE]
 ```
 
 Sends the drum tracks that have no bus to a bus of their own, named DRUMS, with a compressor on it.
@@ -193,7 +193,7 @@ Table: Arguments of bus.drums
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | One drum track to send to the bus. Without it, every drum track that has no bus. |
+| `track` | whole number | No |  |  | One drum track to send to the bus. Without it, every drum track that has no bus. |
 
 Needs: a drum track that goes to the master, and room for a bus when the song has no drum bus. Changes: the buses, and the output of the drum tracks.
 
@@ -215,7 +215,7 @@ See also: [`bus.studio`](cmd-track.md#bus-studio), [`track.out`](cmd-track.md#tr
 ## bus.eq
 
 ```text
-bus.eq band=TEXT g=WHOLE value=WHOLE
+bus.eq band=TEXT bus=WHOLE value=WHOLE
 ```
 
 Sets one control of the EQ of a bus.
@@ -225,12 +225,12 @@ Table: Arguments of bus.eq
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `band` | string | Yes | low, mid, midF, high, cut |  | `"low"`, `"mid"` and `"high"` are the gains of the three bands. `"midF"` is the frequency of the middle band, and `"cut"` is the low cut, which removes what is below it. |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | whole number | Yes | 0 to 127 |  | For a gain, 64 is 0 dB, 0 is -15 dB and 127 is +15 dB. For `"midF"`, 0 is 200 Hz and 127 is 8 kHz. For `"cut"`, 0 is off and 127 is 500 Hz. |
 
 ```spl alone
 bus.add
-bus.eq g=0 band="low" value=80
+bus.eq bus=0 band="low" value=80
 ```
 
 ```result
@@ -242,7 +242,7 @@ See also: [`bus.eqOn`](cmd-track.md#bus-eqon), [`track.eq`](cmd-track.md#track-e
 ## bus.eqOn
 
 ```text
-bus.eqOn g=WHOLE
+bus.eqOn bus=WHOLE
 ```
 
 Turns the EQ of a bus on or off. Its settings are kept while it is off.
@@ -251,12 +251,12 @@ Table: Arguments of bus.eqOn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 
 ```spl alone
 bus.add
-bus.eq g=0 band="low" value=80
-bus.eqOn g=0
+bus.eq bus=0 band="low" value=80
+bus.eqOn bus=0
 ```
 
 ```result
@@ -268,7 +268,7 @@ See also: [`bus.eq`](cmd-track.md#bus-eq), [`track.eqOn`](cmd-track.md#track-eqo
 ## bus.fbLoop
 
 ```text
-bus.fbLoop g=WHOLE value=NUMBER
+bus.fbLoop bus=WHOLE value=NUMBER
 ```
 
 Sets how much of the bus goes round again in its feedback loop. A limiter holds the loop.
@@ -277,14 +277,14 @@ Table: Arguments of bus.fbLoop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | How much, in percent. 0 is none. |
 
 Needs: a bus. Changes: the field `fbLoop` of the bus.
 
 ```spl alone
 bus.add
-bus.fbLoop g=0 value=30
+bus.fbLoop bus=0 value=30
 say song.buses[0].fbLoop
 ```
 
@@ -297,7 +297,7 @@ See also: [`bus.level`](cmd-track.md#bus-level), [`bus.add`](cmd-track.md#bus-ad
 ## bus.level
 
 ```text
-bus.level g=WHOLE value=NUMBER
+bus.level bus=WHOLE value=NUMBER
 ```
 
 Sets the fader of a bus.
@@ -306,12 +306,12 @@ Table: Arguments of bus.level
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence. |
 
 ```spl alone
 bus.add
-bus.level g=0 value=70
+bus.level bus=0 value=70
 ```
 
 ```result
@@ -351,7 +351,7 @@ See also: [`bus.add`](cmd-track.md#bus-add), [`track.move`](cmd-track.md#track-m
 ## bus.mute
 
 ```text
-bus.mute g=WHOLE
+bus.mute bus=WHOLE
 ```
 
 Silences a bus, or plays it again if it was silent. The tracks that play into it keep their own sends.
@@ -360,11 +360,11 @@ Table: Arguments of bus.mute
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 
 ```spl alone
 bus.add
-bus.mute g=0
+bus.mute bus=0
 ```
 
 ```result
@@ -376,7 +376,7 @@ See also: [`bus.solo`](cmd-track.md#bus-solo), [`track.mute`](cmd-track.md#track
 ## bus.out
 
 ```text
-bus.out g=WHOLE value=WHOLE
+bus.out bus=WHOLE value=WHOLE
 ```
 
 Sets where a bus plays into: the master, or another bus.
@@ -385,7 +385,7 @@ Table: Arguments of bus.out
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | whole number | Yes | 0, or a bus that does not come back to this one |  | 0 is the master. 1 is the first bus, 2 the second, and so on. |
 
 Needs: a bus. Changes: the field `out` of the bus.
@@ -395,7 +395,7 @@ Errors: `bus.out REFUSED` when the value is this bus, or one that already goes t
 ```spl alone
 bus.add
 bus.add
-bus.out g=0 value=2
+bus.out bus=0 value=2
 say song.buses[0].out
 ```
 
@@ -408,7 +408,7 @@ See also: [`track.out`](cmd-track.md#track-out), [`bus.add`](cmd-track.md#bus-ad
 ## bus.pan
 
 ```text
-bus.pan g=WHOLE value=NUMBER
+bus.pan bus=WHOLE value=NUMBER
 ```
 
 Places a bus between left and right.
@@ -417,12 +417,12 @@ Table: Arguments of bus.pan
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | number | Yes | -100 to 100 |  | -100 is full left, 0 is the center and 100 is full right. |
 
 ```spl alone
 bus.add
-bus.pan g=0 value=-20
+bus.pan bus=0 value=-20
 ```
 
 ```result
@@ -434,7 +434,7 @@ See also: [`bus.level`](cmd-track.md#bus-level), [`track.pan`](cmd-track.md#trac
 ## bus.remove
 
 ```text
-bus.remove g=WHOLE
+bus.remove bus=WHOLE
 ```
 
 Removes a bus. What played into it goes to the master, and what was sent to it is not sent. The buses after it move down by one number, and their tracks stay with them.
@@ -443,12 +443,12 @@ Table: Arguments of bus.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 
 ```spl alone
 bus.add
-track.out t=0 value=1
-bus.remove g=0
+track.out track=0 value=1
+bus.remove bus=0
 ```
 
 ```result
@@ -464,7 +464,7 @@ See also: [`bus.add`](cmd-track.md#bus-add), [`track.out`](cmd-track.md#track-ou
 ## bus.rename
 
 ```text
-bus.rename g=WHOLE value=TEXT
+bus.rename bus=WHOLE value=TEXT
 ```
 
 Renames a bus.
@@ -473,12 +473,12 @@ Table: Arguments of bus.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | string | Yes |  |  | The new name. Only the first 24 characters are kept. |
 
 ```spl alone
 bus.add
-bus.rename g=0 value="DRUMS"
+bus.rename bus=0 value="DRUMS"
 ```
 
 ```result
@@ -490,7 +490,7 @@ See also: [`bus.add`](cmd-track.md#bus-add), [`track.rename`](cmd-track.md#track
 ## bus.select
 
 ```text
-bus.select g=WHOLE
+bus.select bus=WHOLE
 ```
 
 Selects a bus in the mixer, so that its insert effects show.
@@ -499,11 +499,11 @@ Table: Arguments of bus.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 
 ```spl alone
 bus.add
-bus.select g=0
+bus.select bus=0
 ```
 
 The song does not change.
@@ -513,7 +513,7 @@ See also: [`bus.add`](cmd-track.md#bus-add), [`insert.add`](cmd-insert.md#insert
 ## bus.send
 
 ```text
-bus.send g=WHOLE k=WHOLE value=NUMBER
+bus.send bus=WHOLE send=WHOLE value=NUMBER
 ```
 
 Sets how much of a bus goes to another bus.
@@ -522,14 +522,14 @@ Table: Arguments of bus.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
-| `k` | whole number | Yes |  |  | The bus it goes to, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
+| `send` | whole number | Yes |  |  | The bus it goes to, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The amount. 0 sends nothing. |
 
 ```spl alone
 bus.add
 bus.add type="HALL"
-bus.send g=0 k=1 value=30
+bus.send bus=0 send=1 value=30
 ```
 
 ```result
@@ -541,7 +541,7 @@ See also: [`bus.sendPre`](cmd-track.md#bus-sendpre), [`track.send`](cmd-track.md
 ## bus.sendPre
 
 ```text
-bus.sendPre g=WHOLE k=WHOLE
+bus.sendPre bus=WHOLE send=WHOLE
 ```
 
 Changes a send of a bus between before and after its fader. A send before the fader stays up when the bus is turned down.
@@ -550,13 +550,13 @@ Table: Arguments of bus.sendPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
-| `k` | whole number | Yes |  |  | The bus it goes to, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
+| `send` | whole number | Yes |  |  | The bus it goes to, counted from 0. |
 
 ```spl alone
 bus.add
 bus.add type="HALL"
-bus.sendPre g=0 k=1
+bus.sendPre bus=0 send=1
 ```
 
 ```result
@@ -568,7 +568,7 @@ See also: [`bus.send`](cmd-track.md#bus-send), [`track.sendPre`](cmd-track.md#tr
 ## bus.solo
 
 ```text
-bus.solo g=WHOLE
+bus.solo bus=WHOLE
 ```
 
 Solos a bus, or stops soloing it. Other solos stay on.
@@ -577,11 +577,11 @@ Table: Arguments of bus.solo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 
 ```spl alone
 bus.add
-bus.solo g=0
+bus.solo bus=0
 ```
 
 ```result
@@ -614,7 +614,7 @@ See also: [`bus.drums`](cmd-track.md#bus-drums), [`bus.add`](cmd-track.md#bus-ad
 ## bus.vca
 
 ```text
-bus.vca g=WHOLE value=NUMBER
+bus.vca bus=WHOLE value=NUMBER
 ```
 
 Sets the VCA fader of a bus. It turns the levels of the tracks that follow it up and down together.
@@ -623,15 +623,15 @@ Table: Arguments of bus.vca
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | number | Yes | 0 to 200 |  | The level in percent. 100 leaves the tracks as they are. |
 
 Needs: a bus, from `bus.add`.
 
 ```spl alone
 bus.add
-track.vca t=1 value=1
-bus.vca g=0 value=80
+track.vca track=1 value=1
+bus.vca bus=0 value=80
 ```
 
 ```result
@@ -643,7 +643,7 @@ See also: [`track.vca`](cmd-track.md#track-vca).
 ## midi.clock
 
 ```text
-midi.clock p=WHOLE
+midi.clock port=WHOLE
 ```
 
 Turns the MIDI clock on a port on or off. With the clock on, equipment on the port follows the tempo and the transport.
@@ -652,12 +652,12 @@ Table: Arguments of midi.clock
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  | The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D. |
+| `port` | whole number | Yes |  |  | The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D. |
 
 Changes: the setup of this computer, not the song.
 
 ```spl alone
-midi.clock p=0
+midi.clock port=0
 ```
 
 The song does not change.
@@ -689,7 +689,7 @@ See also: [`midi.source`](cmd-track.md#midi-source), [`midi.web`](cmd-track.md#m
 ## midi.learn
 
 ```text
-midi.learn at=TEXT cc=WHOLE
+midi.learn at=TEXT controller=WHOLE
 ```
 
 Makes a knob or a fader of the song follow a knob on a MIDI controller. One controller moves one thing.
@@ -699,11 +699,11 @@ Table: Arguments of midi.learn
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `at` | string | Yes |  |  | The place of the setting in the song, such as `"tracks.2.level"`. A knob of a studio or a rack on a track is written `"tracks.2.host:NAME"`. |
-| `cc` | whole number | Yes | −1 to 127 |  | The number of the controller. Below 0, the setting follows none. |
+| `controller` | whole number | Yes | −1 to 127 |  | The number of the controller. Below 0, the setting follows none. |
 
 ```spl alone
-midi.learn at="tracks.2.level" cc=20
-midi.move cc=20 v=64
+midi.learn at="tracks.2.level" controller=20
+midi.move controller=20 value=64
 say song.tracks[2].level
 ```
 
@@ -716,7 +716,7 @@ See also: [`midi.move`](cmd-track.md#midi-move), [`zone.add`](cmd-track.md#zone-
 ## midi.move
 
 ```text
-midi.move cc=WHOLE v=NUMBER
+midi.move controller=WHOLE value=NUMBER
 ```
 
 Does what turning a MIDI controller does. The setting that follows the controller moves.
@@ -725,14 +725,14 @@ Table: Arguments of midi.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cc` | whole number | Yes | 0 to 127 |  | The number of the controller. |
-| `v` | number | Yes | 0 to 127 |  | Where the controller is. |
+| `controller` | whole number | Yes | 0 to 127 |  | The number of the controller. |
+| `value` | number | Yes | 0 to 127 |  | Where the controller is. |
 
 Needs: a setting that follows the controller.
 
 ```spl alone
-midi.learn at="tracks.1.pan" cc=21
-midi.move cc=21 v=100
+midi.learn at="tracks.1.pan" controller=21
+midi.move controller=21 value=100
 say song.tracks[1].pan
 ```
 
@@ -797,7 +797,7 @@ See also: [`midi.mpe`](cmd-track.md#midi-mpe), [Modulation](../modulation.md), [
 ## midi.offset
 
 ```text
-midi.offset p=WHOLE [value=NUMBER]
+midi.offset port=WHOLE [value=NUMBER]
 ```
 
 Sends everything on a MIDI port later or earlier, to make up for equipment that is slow or fast to answer.
@@ -806,13 +806,13 @@ Table: Arguments of midi.offset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  | The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D. |
+| `port` | whole number | Yes |  |  | The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D. |
 | `value` | number | No | -100 to 200 ms |  | The time in milliseconds. A negative number is earlier. Without it, 0. |
 
 Changes: the setup of this computer, not the song.
 
 ```spl alone
-midi.offset p=0 value=-12
+midi.offset port=0 value=-12
 ```
 
 The song does not change.
@@ -822,7 +822,7 @@ See also: [`midi.clock`](cmd-track.md#midi-clock), [`midi.port`](cmd-track.md#mi
 ## midi.port
 
 ```text
-midi.port p=WHOLE [value=WHOLE]
+midi.port port=WHOLE [value=WHOLE]
 ```
 
 Chooses the MIDI output of the computer that a port sends to.
@@ -831,7 +831,7 @@ Table: Arguments of midi.port
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  | The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D. |
+| `port` | whole number | Yes |  |  | The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D. |
 | `value` | whole number | No |  |  | 0 is none, and the outputs of the computer follow from 1. A name works too. Without it, 0. |
 
 Changes: the setup of this computer, not the song.
@@ -883,7 +883,7 @@ See also: [`midi.port`](cmd-track.md#midi-port), [`track.midiCh`](cmd-track.md#t
 ## plugin.bypass
 
 ```text
-plugin.bypass t=WHOLE slot=WHOLE
+plugin.bypass track=WHOLE slot=WHOLE
 ```
 
 Turns a plug-in off, or on again. The song keeps this. It does not change the sound yet.
@@ -892,14 +892,14 @@ Table: Arguments of plugin.bypass
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
 
 Needs: a plug-in, from `plugin.load`.
 
 ```spl alone
-plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-plugin.bypass t=1 slot=0
+plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.bypass track=1 slot=0
 ```
 
 ```result
@@ -911,7 +911,7 @@ See also: [`plugin.remove`](cmd-track.md#plugin-remove).
 ## plugin.freeze
 
 ```text
-plugin.freeze t=WHOLE slot=WHOLE frozen=TRUE|WHOLE [frozenMediaId=WHOLE]
+plugin.freeze track=WHOLE slot=WHOLE frozen=TRUE|WHOLE [frozenMediaId=WHOLE]
 ```
 
 Marks a plug-in to play from a frozen recording. Nothing makes the recording yet.
@@ -920,7 +920,7 @@ Table: Arguments of plugin.freeze
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
 | `frozen` | true or false or whole number | Yes |  |  | `true` for the recording, `false` for the plug-in. |
 | `frozenMediaId` | whole number | No |  |  | The recording, by its number. |
@@ -928,8 +928,8 @@ Table: Arguments of plugin.freeze
 Needs: a plug-in, from `plugin.load`.
 
 ```spl alone
-plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-plugin.freeze t=1 slot=0 frozen=true
+plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.freeze track=1 slot=0 frozen=true
 ```
 
 ```result
@@ -942,7 +942,7 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 ## plugin.load
 
 ```text
-plugin.load t=WHOLE [slot=WHOLE] plugin=MAP
+plugin.load track=WHOLE [slot=WHOLE] plugin=MAP
 ```
 
 Puts the name of a CLAP, AU or VST3 plug-in on a track. The song keeps this. It does not change the sound yet.
@@ -951,12 +951,12 @@ Table: Arguments of plugin.load
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | No |  |  | The place of the plug-in on its track, from 0 to 3. Left out, it is the next free place. |
 | `plugin` | map | Yes |  |  | The plug-in: its `pluginId`, `name`, `vendor`, `format` and `bundlePath`. |
 
 ```spl alone
-plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
 say song.tracks[1].extPlugins[0].name
 ```
 
@@ -969,7 +969,7 @@ See also: [`plugin.remove`](cmd-track.md#plugin-remove).
 ## plugin.macro
 
 ```text
-plugin.macro t=WHOLE slot=WHOLE index=WHOLE value=NUMBER
+plugin.macro track=WHOLE slot=WHOLE index=WHOLE value=NUMBER
 ```
 
 Sets one of the eight macro knobs of a plug-in. The song keeps this. It does not change the sound yet.
@@ -978,7 +978,7 @@ Table: Arguments of plugin.macro
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
 | `index` | whole number | Yes |  |  | The macro, from 0 to 7. |
 | `value` | number | Yes |  |  | The position of the knob, from 0 to 1. |
@@ -986,8 +986,8 @@ Table: Arguments of plugin.macro
 Needs: a plug-in, from `plugin.load`.
 
 ```spl alone
-plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-plugin.macro t=1 slot=0 index=0 value=0.8
+plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.macro track=1 slot=0 index=0 value=0.8
 ```
 
 ```result
@@ -999,7 +999,7 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 ## plugin.remove
 
 ```text
-plugin.remove t=WHOLE slot=WHOLE
+plugin.remove track=WHOLE slot=WHOLE
 ```
 
 Takes a plug-in off a track.
@@ -1008,14 +1008,14 @@ Table: Arguments of plugin.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
 
 Needs: a plug-in, from `plugin.load`.
 
 ```spl alone
-plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-plugin.remove t=1 slot=0
+plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.remove track=1 slot=0
 ```
 
 ```result
@@ -1027,7 +1027,7 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 ## plugin.state
 
 ```text
-plugin.state t=WHOLE slot=WHOLE state=TEXT
+plugin.state track=WHOLE slot=WHOLE state=TEXT
 ```
 
 Notes how a plug-in is, such as live, missing or crashed.
@@ -1036,15 +1036,15 @@ Table: Arguments of plugin.state
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
 | `state` | string | Yes |  |  | `"Empty"`, `"Live"`, `"Frozen"`, `"Crashed"`, `"Loading"` or `"Missing"`. |
 
 Needs: a plug-in, from `plugin.load`.
 
 ```spl alone
-plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-plugin.state t=1 slot=0 state="Missing"
+plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.state track=1 slot=0 state="Missing"
 ```
 
 ```result
@@ -1056,7 +1056,7 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 ## track.add
 
 ```text
-track.add [mode=WHOLE] [kind=TEXT] [apart=TRUE]
+track.add [mode=WHOLE] [kind=TEXT] [apart=TRUE] [name=TEXT]
 ```
 
 Adds a track at the end of the song and selects it. Its name is its kind and its number, such as `POLY 8`.
@@ -1068,13 +1068,14 @@ Table: Arguments of track.add
 | `mode` | whole number | No | 0, 1, 3, 4 |  | The kind of track: 0 is POLY, which plays chords, 1 is MONO, which plays one note at a time, 3 is a drum track with eight pads, and 4 is an AUDIO track for recordings. |
 | `kind` | string | No | KEYS, DRUMS, VOICE |  | A track with a sound of its own ready: `"KEYS"` is a grand piano, `"DRUMS"` the drum kit the song has or eight pads, and `"VOICE"` a singer with words. It is used in place of `mode`. |
 | `apart` | true or false | No |  |  | `true` leaves the new track out of every scene, so no section plays it yet. |
+| `name` | string | No |  |  | What to call it. |
 
 Needs: fewer than 32 tracks in the song.
 
 Errors: `track.add REFUSED` when the song has 32 tracks, or when `kind` is not one of the three.
 
 ```spl alone
-track.select t=7
+track.select track=7
 track.remove
 track.add mode=1
 ```
@@ -1084,12 +1085,12 @@ song.tracks length: was 7, now 8
 song.scenes[0].pats length: was 7, now 8
 ```
 
-See also: [`track.addPreset`](cmd-track.md#track-addpreset), [`track.dup`](cmd-track.md#track-dup), [`track.remove`](cmd-track.md#track-remove), [`track.mode`](cmd-track.md#track-mode).
+See also: [`track.addPreset`](cmd-track.md#track-addpreset), [`track.duplicate`](cmd-track.md#track-duplicate), [`track.remove`](cmd-track.md#track-remove), [`track.mode`](cmd-track.md#track-mode).
 
 ## track.addFree
 
 ```text
-track.addFree [freeKind=TEXT] [timeBase=TEXT] [fps=NUMBER] [name=TEXT]
+track.addFree [kind=TEXT] [timeBase=TEXT] [fps=NUMBER] [name=TEXT]
 ```
 
 Adds a free track. Its clips stand anywhere along the song, off the grid and outside the scenes.
@@ -1098,7 +1099,7 @@ Table: Arguments of track.addFree
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `freeKind` | string | No |  |  | What its clips hold: `"MIDI"` for notes, `"AUDIO"` for recordings. |
+| `kind` | string | No |  |  | What its clips hold: `"MIDI"` for notes, `"AUDIO"` for recordings. |
 | `timeBase` | string | No |  |  | What its times are counted in: `"SECONDS"`, `"BEATS"` or `"SMPTE"`. |
 | `fps` | number | No |  |  | The frames in a second, for SMPTE. |
 | `name` | string | No |  |  | The name of the track. |
@@ -1106,7 +1107,7 @@ Table: Arguments of track.addFree
 Needs: fewer than 32 tracks in the song.
 
 ```spl alone
-track.addFree freeKind="MIDI" timeBase="BEATS"
+track.addFree kind="MIDI" timeBase="BEATS"
 free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
 say song.tracks[song.tracks.length - 1].name
 ```
@@ -1138,7 +1139,7 @@ Needs: fewer than 32 tracks in the song.
 > **Note:** A name that is not in the library adds nothing, and no error is given.
 
 ```spl alone
-track.select t=7
+track.select track=7
 track.remove
 track.addPreset kind="patch" name="SUB BASS"
 ```
@@ -1153,7 +1154,7 @@ See also: [`track.add`](cmd-track.md#track-add), [`preset.load`](cmd-sound.md#pr
 ## track.autoMode
 
 ```text
-track.autoMode [t=WHOLE] autoMode=TEXT
+track.autoMode [track=WHOLE] mode=TEXT
 ```
 
 Keeps a word for how the track's fader would write automation. The song stores it, and nothing records from it yet.
@@ -1162,11 +1163,11 @@ Table: Arguments of track.autoMode
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
-| `autoMode` | string | Yes |  |  | `"READ"`, `"TOUCH"`, `"LATCH"` or `"WRITE"`. |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `mode` | string | Yes |  |  | `"READ"`, `"TOUCH"`, `"LATCH"` or `"WRITE"`. |
 
 ```spl alone
-track.autoMode t=0 autoMode="READ"
+track.autoMode track=0 mode="READ"
 ```
 
 ```result
@@ -1178,7 +1179,7 @@ See also: [`track.addFree`](cmd-track.md#track-addfree).
 ## track.auxOut
 
 ```text
-track.auxOut k=WHOLE t=WHOLE value=NUMBER
+track.auxOut output=WHOLE track=WHOLE value=NUMBER
 ```
 
 Chooses where an aux output of a track's rack goes: with the rack's main output, or to a bus of its own.
@@ -1187,13 +1188,13 @@ Table: Arguments of track.auxOut
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The output, 0 to 3: AUX OUT 1 to 4 in the rack. |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `output` | whole number | Yes |  |  | The output, 0 to 3: AUX OUT 1 to 4 in the rack. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 16 |  | 0 is the main output of the rack, 1 is the first bus, 2 the second, and so on. The number after the last bus adds a bus and sends the output to it. |
 
 ```spl alone
 bus.add
-track.auxOut t=1 k=0 value=1
+track.auxOut track=1 output=0 value=1
 ```
 
 ```result
@@ -1205,7 +1206,7 @@ See also: [`track.out`](cmd-track.md#track-out), [`bus.add`](cmd-track.md#bus-ad
 ## track.bounceInPlace
 
 ```text
-track.bounceInPlace [t=WHOLE] [from=WHOLE] [to=WHOLE]
+track.bounceInPlace [track=WHOLE] [from=WHOLE] [to=WHOLE]
 ```
 
 Put the sound on a new audio track beside the original. Mute the original track. Without a range, take the whole song.
@@ -1214,7 +1215,7 @@ Table: Arguments of track.bounceInPlace
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `from` | whole number | No |  |  | First bar, counting from 1. |
 | `to` | whole number | No |  |  | Last bar to include, counting from 1. |
 
@@ -1225,7 +1226,7 @@ See also: [`track.freeze`](cmd-track.md#track-freeze), [`track.unfreeze`](cmd-tr
 ## track.capture
 
 ```text
-track.capture [t=WHOLE] [tempo=TEXT] [bar=WHOLE]
+track.capture [track=WHOLE] [tempo=TEXT] [bar=WHOLE]
 ```
 
 Keep the notes played on this track in the last five minutes. While stopped, leave out `tempo` to get the suggested beats per minute and the first beat in milliseconds.
@@ -1234,7 +1235,7 @@ Table: Arguments of track.capture
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `tempo` | string | No |  |  | Use "use", "half" or "double" for the suggested tempo, or "keep" to stay at the song tempo. |
 | `bar` | whole number | No |  |  | Where to start when stopped, counting from 0. Without it, the chosen part. |
 
@@ -1257,8 +1258,8 @@ Table: Arguments of track.clock
 | `value` | string | Yes | RESET, FREE | RESET | `"RESET"` starts the pattern again from its first step. `"FREE"` lets it carry on, so that a pattern of an odd length keeps moving against the others. |
 
 ```spl alone
-track.select t=2
-pattern.len value=12
+track.select track=2
+pattern.length value=12
 track.clock value="FREE"
 ```
 
@@ -1266,7 +1267,7 @@ track.clock value="FREE"
 song.tracks[2].clock: added "FREE"
 ```
 
-See also: [`track.div`](cmd-track.md#track-div), [`pattern.len`](cmd-pattern.md#pattern-len).
+See also: [`track.div`](cmd-track.md#track-div), [`pattern.length`](cmd-pattern.md#pattern-length).
 
 ## track.dac
 
@@ -1283,7 +1284,7 @@ Table: Arguments of track.dac
 | `value` | string | Yes | SONG, LADDER, CLEAN, 8-BIT | SONG | `"SONG"` uses the converter of the song. `"LADDER"` is a little warm and grainy, with 16 bits at 39 kHz. `"CLEAN"` adds nothing, and `"8-BIT"` has 8 bits at 32 kHz. |
 
 ```spl alone
-track.select t=0
+track.select track=0
 track.dac value="8-BIT"
 ```
 
@@ -1310,7 +1311,7 @@ Table: Arguments of track.div
 > **Note:** At 1/8 a pattern takes twice as long to play as at 1/16.
 
 ```spl alone
-track.select t=3
+track.select track=3
 track.div value="1/8"
 ```
 
@@ -1318,12 +1319,12 @@ track.div value="1/8"
 song.tracks[3].div: was 1, now 0
 ```
 
-See also: [`pattern.len`](cmd-pattern.md#pattern-len), [`track.clock`](cmd-track.md#track-clock), [`track.groove`](cmd-track.md#track-groove).
+See also: [`pattern.length`](cmd-pattern.md#pattern-length), [`track.clock`](cmd-track.md#track-clock), [`track.groove`](cmd-track.md#track-groove).
 
 ## track.drums
 
 ```text
-track.drums t=WHOLE [on=TRUE]
+track.drums track=WHOLE [on=TRUE]
 ```
 
 Shows or hides a row for each drum of a kit, under its track and in the mixer.
@@ -1332,7 +1333,7 @@ Table: Arguments of track.drums
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `on` | true or false | No |  |  | `true` shows the rows and `false` hides them. Without it, the command changes from one to the other. |
 
 Needs: a track in DRUMS.
@@ -1343,27 +1344,27 @@ This command has no example here. It opens rows on the page, so there is nothing
 
 See also: [`pad.mute`](cmd-drum.md#pad-mute), [`pad.solo`](cmd-drum.md#pad-solo), [`track.mode`](cmd-track.md#track-mode).
 
-## track.dup
+## track.duplicate
 
 ```text
-track.dup [t=WHOLE]
+track.duplicate [track=WHOLE]
 ```
 
 Copies the selected track, or track `t`, with its sound, patterns and mixer settings. The copy goes after it and becomes the selected track.
 
-Table: Arguments of track.dup
+Table: Arguments of track.duplicate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track to copy. Without it, the selected one. |
+| `track` | whole number | No |  |  | The track to copy. Without it, the selected one. |
 
 Needs: fewer than 32 tracks in the song.
 
 ```spl alone
-track.select t=7
+track.select track=7
 track.remove
-track.select t=1
-track.dup
+track.select track=1
+track.duplicate
 ```
 
 ```result
@@ -1371,7 +1372,7 @@ song.tracks length: was 7, now 8
 song.scenes[0].pats length: was 7, now 8
 ```
 
-See also: [`track.add`](cmd-track.md#track-add), [`track.move`](cmd-track.md#track-move), [`pattern.dup`](cmd-pattern.md#pattern-dup).
+See also: [`track.add`](cmd-track.md#track-add), [`track.move`](cmd-track.md#track-move), [`pattern.duplicate`](cmd-pattern.md#pattern-duplicate).
 
 ## track.dynamics
 
@@ -1390,7 +1391,7 @@ Table: Arguments of track.dynamics
 Changes: the field `dynamics` of the selected track.
 
 ```spl alone
-track.select t=2
+track.select track=2
 track.dynamics value=60
 say song.tracks[2].dynamics
 ```
@@ -1404,7 +1405,7 @@ See also: [`sel.velocity`](cmd-select.md#sel-velocity), [`track.level`](cmd-trac
 ## track.eq
 
 ```text
-track.eq band=TEXT t=WHOLE value=NUMBER
+track.eq band=TEXT track=WHOLE value=NUMBER
 ```
 
 Sets one control of the EQ of a track.
@@ -1414,14 +1415,14 @@ Table: Arguments of track.eq
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `band` | string | Yes | low, lowF, mid, midF, midQ, high, highF, mid2, mid2F, mid2Q, top |  | `"low"`, `"mid"`, `"mid2"` and `"high"` are the gains of the four bands. `"lowF"`, `"midF"`, `"mid2F"` and `"highF"` are their frequencies. `"midQ"` and `"mid2Q"` are how narrow the two middle bands are. `"top"` is a high cut. |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 127 |  | For a gain, 64 is 0 dB, 0 is -15 dB and 127 is +15 dB. For a frequency, 0 to 127 is 20 to 500 Hz for the low band, 200 Hz to 8 kHz for the middle ones and 1.5 to 16 kHz for the high one. For the high cut, 0 is off and 127 is 2 kHz. |
 
 Errors: `track.eq REFUSED` when `band` is not one of the names.
 
 ```spl alone
-track.eq t=2 band="low" value=50
-track.eq t=2 band="high" value=76
+track.eq track=2 band="low" value=50
+track.eq track=2 band="high" value=76
 ```
 
 ```result
@@ -1433,7 +1434,7 @@ See also: [`track.eqCut`](cmd-track.md#track-eqcut), [`track.eqOn`](cmd-track.md
 ## track.eqCut
 
 ```text
-track.eqCut t=WHOLE value=WHOLE
+track.eqCut track=WHOLE value=WHOLE
 ```
 
 Sets the low cut of a track, which removes the sound below a frequency.
@@ -1442,11 +1443,11 @@ Table: Arguments of track.eqCut
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | whole number | Yes | 0 to 127 |  | 0 is off, 64 is 100 Hz and 127 is 500 Hz. |
 
 ```spl alone
-track.eqCut t=3 value=64
+track.eqCut track=3 value=64
 ```
 
 ```result
@@ -1458,7 +1459,7 @@ See also: [`track.eq`](cmd-track.md#track-eq), [`track.eqOn`](cmd-track.md#track
 ## track.eqOn
 
 ```text
-track.eqOn t=WHOLE
+track.eqOn track=WHOLE
 ```
 
 Turns the EQ of a track on or off. Its settings are kept while it is off.
@@ -1467,11 +1468,11 @@ Table: Arguments of track.eqOn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
-track.eq t=2 band="low" value=50
-track.eqOn t=2
+track.eq track=2 band="low" value=50
+track.eqOn track=2
 ```
 
 ```result
@@ -1483,7 +1484,7 @@ See also: [`track.eq`](cmd-track.md#track-eq), [`track.eqCut`](cmd-track.md#trac
 ## track.follow
 
 ```text
-track.follow t=WHOLE value=WHOLE
+track.follow track=WHOLE value=WHOLE
 ```
 
 Chooses how the notes of a track follow the chord track of the song.
@@ -1492,13 +1493,13 @@ Table: Arguments of track.follow
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | whole number | Yes | 0 to 3: OFF, DEGREE, SEMITONE, CHORD TONES |  | 0 plays the notes as they are written. 1 moves them with the chord inside the scale. 2 transposes them by the root of the chord, and 3 moves each one to the nearest tone of the chord. |
 
 Errors: `A DRUM TRACK FOLLOWS NOTHING: ITS FOLLOW IS OFF` when a drum track is given 1 to 3.
 
 ```spl alone
-track.follow t=1 value=3
+track.follow track=1 value=3
 ```
 
 ```result
@@ -1510,7 +1511,7 @@ See also: [`track.snap`](cmd-track.md#track-snap), [`chords`](lib-classics.md#ch
 ## track.freeze
 
 ```text
-track.freeze [t=WHOLE]
+track.freeze [track=WHOLE]
 ```
 
 Render a track with its inserts and EQ. A take plays in its place. The fader, pan and sends still work. Run again to bring an old take up to date.
@@ -1519,7 +1520,7 @@ Table: Arguments of track.freeze
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 
 This command has no example here. Rendering needs the open song and its recordings.
 
@@ -1540,7 +1541,7 @@ Table: Arguments of track.groove
 | `value` | number | Yes | -100 to 100 | 0 | How late: 100 is half a step. A negative number is early. |
 
 ```spl alone
-track.select t=1
+track.select track=1
 track.groove value=15
 ```
 
@@ -1581,7 +1582,7 @@ Table: Arguments of track.human
 | `value` | number | Yes | 0 to 100 | 0 | The amount. 0 plays exactly what is written. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 track.human value=25
 ```
 
@@ -1594,7 +1595,7 @@ See also: [`track.groove`](cmd-track.md#track-groove), [`rhythm.feel`](cmd-patte
 ## track.knob
 
 ```text
-track.knob t=WHOLE key=TEXT value=NUMBER
+track.knob track=WHOLE key=TEXT value=NUMBER
 ```
 
 Sets a knob of the instrument on a track, when the instrument is a studio or a rack.
@@ -1603,17 +1604,17 @@ Table: Arguments of track.knob
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `key` | string | Yes |  |  | The knob. In the Drone Lab, `v1.level` is the level of voice 1. `weight` is how long a change takes. `travel.store` keeps the sound as A to D. `travel.to` starts a move to one of them. |
 | `value` | number | Yes |  |  | The value, in the units of the knob. For `travel.store` and `travel.to`, 1 to 4 is A to D. |
 
 ```spl alone
-track.studio t=0 id="drone"
-track.knob t=0 key="travel.store" value=1
-track.knob t=0 key="v1.level" value=20
-track.knob t=0 key="travel.store" value=2
-track.knob t=0 key="travel.time" value=600
-track.knob t=0 key="travel.to" value=1
+track.studio track=0 id="drone"
+track.knob track=0 key="travel.store" value=1
+track.knob track=0 key="v1.level" value=20
+track.knob track=0 key="travel.store" value=2
+track.knob track=0 key="travel.time" value=600
+track.knob track=0 key="travel.to" value=1
 ```
 
 ```result
@@ -1626,7 +1627,7 @@ See also: [`track.studio`](cmd-track.md#track-studio).
 ## track.knobs
 
 ```text
-track.knobs t=WHOLE set=MAP
+track.knobs track=WHOLE set=MAP
 ```
 
 Sets several knobs of the instrument of a track in one step, when the instrument is a studio or a rack.
@@ -1635,7 +1636,7 @@ Table: Arguments of track.knobs
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `set` | map | Yes |  |  | The knobs, a map from the name of each to its value, as `track.knob` takes them. |
 
 Needs: a track whose instrument is a studio, with those knobs. Changes: the settings of the instrument.
@@ -1643,8 +1644,8 @@ Needs: a track whose instrument is a studio, with those knobs. Changes: the sett
 Errors: `track.knobs REFUSED` when the track has no studio, or a knob has no such name.
 
 ```spl alone
-track.studio t=0 id="drone"
-track.knobs t=0 set={"v1.level": 20, "weight": 500}
+track.studio track=0 id="drone"
+track.knobs track=0 set={"v1.level": 20, "weight": 500}
 ```
 
 ```result
@@ -1671,7 +1672,7 @@ Table: Arguments of track.lang
 Needs: a melodic track.
 
 ```spl alone
-track.select t=6
+track.select track=6
 track.lang value="LA"
 ```
 
@@ -1684,7 +1685,7 @@ See also: [`track.wordsFrom`](cmd-track.md#track-wordsfrom), [`words.set`](cmd-w
 ## track.level
 
 ```text
-track.level t=WHOLE value=NUMBER
+track.level track=WHOLE value=NUMBER
 ```
 
 Sets the fader of a track.
@@ -1693,11 +1694,11 @@ Table: Arguments of track.level
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence. |
 
 ```spl alone
-track.level t=2 value=65
+track.level track=2 value=65
 ```
 
 ```result
@@ -1709,7 +1710,7 @@ See also: [`track.pan`](cmd-track.md#track-pan), [`track.mute`](cmd-track.md#tra
 ## track.lock
 
 ```text
-track.lock [to=TEXT] [pull=NUMBER] [grid=NUMBER] [time=NUMBER] [t=WHOLE]
+track.lock [to=TEXT] [pull=NUMBER] [grid=NUMBER] [time=NUMBER] [track=WHOLE]
 ```
 
 Chooses the lines that notes are drawn to on a track, in the note editor and on the sheet of the Handwriting room.
@@ -1722,10 +1723,10 @@ Table: Arguments of track.lock
 | `pull` | number | No |  |  | How strongly pitch goes to the lines, 0 to 100. |
 | `grid` | number | No |  |  | The grid for time, in sixteenths, 0.25 to 16. |
 | `time` | number | No |  |  | How strongly the starts of marks go to the grid, 0 to 100. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 track.lock to="chord" pull=80
 ```
 
@@ -1752,7 +1753,7 @@ Table: Arguments of track.lyric
 Needs: a track that is not DRUMS. Changes: the field `lyric` of the selected track.
 
 ```spl alone
-track.select t=6
+track.select track=6
 track.lyric value="oh river"
 say song.tracks[6].lyric
 ```
@@ -1766,7 +1767,7 @@ See also: [`track.word`](cmd-track.md#track-word), [`words.flow`](cmd-words.md#w
 ## track.mic
 
 ```text
-track.mic value=TEXT [near=NUMBER] [t=WHOLE]
+track.mic value=TEXT [near=NUMBER] [track=WHOLE]
 ```
 
 Chooses the microphone that a track is heard through. The song is mixed again so that it sits as the microphone hears it.
@@ -1777,14 +1778,14 @@ Table: Arguments of track.mic
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | Yes |  |  | The name of the microphone: `"Ribbon"`, `"Large condenser"`, `"Small omni"`, `"Stage dynamic"`, `"Carbon"` or `"Direct"`. `"OFF"` leaves the track to the console. |
 | `near` | number | No |  |  | How near the microphone is, 0 to 30. Without it, the distance the microphone is made for. |
-| `t` | whole number | No |  |  | The track. Without it, the selected track. |
+| `track` | whole number | No |  |  | The track. Without it, the selected track. |
 
 Changes: the field `mic` of the track, and the mix that follows from it.
 
 Errors: `track.mic REFUSED` when no microphone has that name.
 
 ```spl alone
-track.mic t=2 value="Ribbon" near=2
+track.mic track=2 value="Ribbon" near=2
 say song.tracks[2].mic
 ```
 
@@ -1797,7 +1798,7 @@ See also: [`mix.console`](cmd-mix.md#mix-console), [`mix.era`](cmd-mix.md#mix-er
 ## track.midiCh
 
 ```text
-track.midiCh t=WHOLE value=NUMBER
+track.midiCh track=WHOLE value=NUMBER
 ```
 
 Sets the MIDI channel that plays a track. The track hears the notes on that channel that no zone takes, and the program changes.
@@ -1806,11 +1807,11 @@ Table: Arguments of track.midiCh
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 16 |  | The channel. 0 is off. |
 
 ```spl alone
-track.midiCh t=2 value=5
+track.midiCh track=2 value=5
 ```
 
 ```result
@@ -1822,7 +1823,7 @@ See also: [`zone.ch`](cmd-track.md#zone-ch), [`track.midiOutCh`](cmd-track.md#tr
 ## track.midiLocal
 
 ```text
-track.midiLocal t=WHOLE
+track.midiLocal track=WHOLE
 ```
 
 Chooses whether STELLATE plays a track itself while the track sends its notes to other equipment. Each call changes it from on to off, or back.
@@ -1831,13 +1832,13 @@ Table: Arguments of track.midiLocal
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 Changes: the field `midiLocal` of the track, where 0 leaves the notes to the equipment.
 
 ```spl alone
-track.midiPort t=5 value="A"
-track.midiLocal t=5
+track.midiPort track=5 value="A"
+track.midiLocal track=5
 ```
 
 ```result
@@ -1849,7 +1850,7 @@ See also: [`track.midiPort`](cmd-track.md#track-midiport), [`track.midiOutCh`](c
 ## track.midiOutCh
 
 ```text
-track.midiOutCh t=WHOLE value=NUMBER
+track.midiOutCh track=WHOLE value=NUMBER
 ```
 
 Sets the MIDI channel on which a track sends its notes. A track that has none set uses its own number, so track 0 sends on channel 1.
@@ -1858,12 +1859,12 @@ Table: Arguments of track.midiOutCh
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 1 to 16 |  | The channel. |
 
 ```spl alone
-track.midiPort t=5 value="A"
-track.midiOutCh t=5 value=3
+track.midiPort track=5 value="A"
+track.midiOutCh track=5 value=3
 ```
 
 ```result
@@ -1875,7 +1876,7 @@ See also: [`track.midiPort`](cmd-track.md#track-midiport), [`track.midiCh`](cmd-
 ## track.midiPort
 
 ```text
-track.midiPort t=WHOLE value=NUMBER
+track.midiPort track=WHOLE value=NUMBER
 ```
 
 Chooses the MIDI port on which a track sends its notes.
@@ -1884,11 +1885,11 @@ Table: Arguments of track.midiPort
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | OFF, A, B, C, D |  | The port. `"OFF"` sends nothing. |
 
 ```spl alone
-track.midiPort t=5 value="A"
+track.midiPort track=5 value="A"
 ```
 
 ```result
@@ -1900,7 +1901,7 @@ See also: [`midi.port`](cmd-track.md#midi-port), [`track.midiOutCh`](cmd-track.m
 ## track.mode
 
 ```text
-track.mode v=WHOLE
+track.mode mode=WHOLE
 ```
 
 Changes the kind of the selected track. A track that becomes a drum track gets a drum kit if it has none.
@@ -1909,13 +1910,13 @@ Table: Arguments of track.mode
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 3 |  | 0 is POLY, with up to 32 voices. 1 is MONO, with one note at a time and glide. 2 is a drum track with eight pads, and 3 is an audio track. |
+| `mode` | whole number | Yes | 0 to 3 |  | 0 is POLY, with up to 32 voices. 1 is MONO, with one note at a time and glide. 2 is a drum track with eight pads, and 3 is an audio track. |
 
 > **Note:** The numbers are not those of `track.add`, where a drum track is 3. The song keeps them as in `track.add`, with 4 for audio.
 
 ```spl alone
-track.select t=3
-track.mode v=1
+track.select track=3
+track.mode mode=1
 ```
 
 ```result
@@ -1948,12 +1949,12 @@ say song.tracks[1].name
 PERC
 ```
 
-See also: [`track.dup`](cmd-track.md#track-dup), [`track.remove`](cmd-track.md#track-remove).
+See also: [`track.duplicate`](cmd-track.md#track-duplicate), [`track.remove`](cmd-track.md#track-remove).
 
 ## track.mute
 
 ```text
-track.mute t=WHOLE
+track.mute track=WHOLE
 ```
 
 Silences a track, or plays it again if it was silent.
@@ -1962,10 +1963,10 @@ Table: Arguments of track.mute
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
-track.mute t=4
+track.mute track=4
 ```
 
 ```result
@@ -1977,7 +1978,7 @@ See also: [`track.solo`](cmd-track.md#track-solo), [`track.level`](cmd-track.md#
 ## track.out
 
 ```text
-track.out t=WHOLE value=NUMBER
+track.out track=WHOLE value=NUMBER
 ```
 
 Chooses where a track goes: straight to the master, or through a bus.
@@ -1986,13 +1987,13 @@ Table: Arguments of track.out
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 16 |  | 0 is the master, 1 is the first bus, 2 the second, and so on. The number after the last bus adds a bus and sends the track to it. |
 
 ```spl alone
 bus.add
-track.out t=0 value=1
-track.out t=4 value=1
+track.out track=0 value=1
+track.out track=4 value=1
 ```
 
 ```result
@@ -2004,7 +2005,7 @@ See also: [`bus.add`](cmd-track.md#bus-add), [`bus.remove`](cmd-track.md#bus-rem
 ## track.pan
 
 ```text
-track.pan t=WHOLE value=NUMBER
+track.pan track=WHOLE value=NUMBER
 ```
 
 Places a track between left and right.
@@ -2013,11 +2014,11 @@ Table: Arguments of track.pan
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | -100 to 100 |  | -100 is full left, 0 is the center and 100 is full right. |
 
 ```spl alone
-track.pan t=4 value=-35
+track.pan track=4 value=-35
 ```
 
 ```result
@@ -2043,7 +2044,7 @@ Table: Arguments of track.para
 Needs: a track in POLY.
 
 ```spl alone
-track.select t=3
+track.select track=3
 track.para value="PARA"
 ```
 
@@ -2070,7 +2071,7 @@ Table: Arguments of track.paraTrig
 Needs: a selected track in POLY, with `track.para` at PARA or DIVIDE.
 
 ```spl alone
-track.select t=3
+track.select track=3
 track.para value="PARA"
 track.paraTrig value="FIRST"
 ```
@@ -2084,7 +2085,7 @@ See also: [`track.para`](cmd-track.md#track-para).
 ## track.phase
 
 ```text
-track.phase t=WHOLE
+track.phase track=WHOLE
 ```
 
 Inverts the polarity of a track, or puts it back. Use it when two tracks with the same source cancel each other.
@@ -2093,10 +2094,10 @@ Table: Arguments of track.phase
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
-track.phase t=1
+track.phase track=1
 ```
 
 ```result
@@ -2108,7 +2109,7 @@ See also: [`track.width`](cmd-track.md#track-width), [`track.eq`](cmd-track.md#t
 ## track.playsInto
 
 ```text
-track.playsInto [t=WHOLE] value=NUMBER
+track.playsInto [track=WHOLE] value=NUMBER
 ```
 
 Makes the notes of a track play another track's instrument, as the two hands of a pianist play one piano. The track has no sound of its own then: it uses the sound, the level and the effects of the other track.
@@ -2117,14 +2118,14 @@ Table: Arguments of track.playsInto
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track. The selected one when it is left out. |
+| `track` | whole number | No |  |  | The track. The selected one when it is left out. |
 | `value` | number | Yes | 0 to 8 |  | 0 gives the track its own instrument again. 1 is the first track, 2 the second, and so on: one more than the number in `t`. The name of a track works too. |
 
 Needs: two melodic tracks or two drum tracks, and a track that plays its own instrument to play into.
 
 ```spl alone
-track.playsInto t=3 value=3
-say song.tracks[3].name + " plays into " + song.tracks[2].name
+track.playsInto track=3 value=3
+say f"{song.tracks[3].name} plays into {song.tracks[2].name}"
 ```
 
 ```result
@@ -2136,7 +2137,7 @@ See also: [`track.mute`](cmd-track.md#track-mute), [`track.out`](cmd-track.md#tr
 ## track.remove
 
 ```text
-track.remove [t=WHOLE]
+track.remove [track=WHOLE]
 ```
 
 Removes the selected track, or track `t`, with its patterns and sound. The tracks after it move down by one number.
@@ -2145,12 +2146,12 @@ Table: Arguments of track.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track to remove. Without it, the selected one. |
+| `track` | whole number | No |  |  | The track to remove. Without it, the selected one. |
 
 Needs: two tracks or more, because a song keeps at least one.
 
 ```spl alone
-track.select t=7
+track.select track=7
 track.remove
 ```
 
@@ -2159,12 +2160,12 @@ song.tracks length: was 8, now 7
 song.scenes[0].pats length: was 8, now 7
 ```
 
-See also: [`track.add`](cmd-track.md#track-add), [`track.dup`](cmd-track.md#track-dup).
+See also: [`track.add`](cmd-track.md#track-add), [`track.duplicate`](cmd-track.md#track-duplicate).
 
 ## track.rename
 
 ```text
-track.rename t=WHOLE value=TEXT
+track.rename track=WHOLE value=TEXT
 ```
 
 Renames a track.
@@ -2173,11 +2174,11 @@ Table: Arguments of track.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | string | Yes |  |  | The new name. Only the first 24 characters are kept. |
 
 ```spl alone
-track.rename t=2 value="EPIANO"
+track.rename track=2 value="EPIANO"
 ```
 
 ```result
@@ -2189,7 +2190,7 @@ See also: [`track.role`](cmd-track.md#track-role), [`pattern.name`](cmd-pattern.
 ## track.role
 
 ```text
-track.role t=WHOLE value=NUMBER
+track.role track=WHOLE value=NUMBER
 ```
 
 Tells the automatic mixer what part a track plays.
@@ -2198,11 +2199,11 @@ Table: Arguments of track.role
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | string | Yes | AUTO, DRUMS, BASS, LEAD, VOICE, PAD, KEYS, OTHER |  | The part. `"AUTO"` lets the mixer work it out. |
 
 ```spl alone
-track.role t=5 value="LEAD"
+track.role track=5 value="LEAD"
 ```
 
 ```result
@@ -2214,7 +2215,7 @@ See also: [`track.level`](cmd-track.md#track-level), [Mixing](../mixing.md).
 ## track.select
 
 ```text
-track.select t=WHOLE
+track.select track=WHOLE
 ```
 
 Selects a track. The commands that have no argument for a track act on the selected one, and the editors show it.
@@ -2223,12 +2224,12 @@ Table: Arguments of track.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 Errors: `track.select REFUSED` when the song has no track `t`.
 
 ```spl alone
-track.select t=2
+track.select track=2
 pattern.name value="VERSE"
 ```
 
@@ -2241,7 +2242,7 @@ See also: [`pattern.launch`](cmd-pattern.md#pattern-launch), [`track.add`](cmd-t
 ## track.send
 
 ```text
-track.send k=WHOLE t=WHOLE value=NUMBER
+track.send send=WHOLE track=WHOLE value=NUMBER
 ```
 
 Sets how much of a track goes to a bus.
@@ -2250,13 +2251,13 @@ Table: Arguments of track.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The bus it goes to, counted from 0. |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `send` | whole number | Yes |  |  | The bus it goes to, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The amount. 0 sends nothing. |
 
 ```spl alone
 bus.add type="HALL"
-track.send t=2 k=0 value=40
+track.send track=2 send=0 value=40
 ```
 
 ```result
@@ -2268,7 +2269,7 @@ See also: [`track.sendPre`](cmd-track.md#track-sendpre), [`bus.add`](cmd-track.m
 ## track.sendPre
 
 ```text
-track.sendPre k=WHOLE t=WHOLE
+track.sendPre send=WHOLE track=WHOLE
 ```
 
 Changes a send of a track between before and after its fader. A send before the fader stays up when the track is turned down.
@@ -2277,13 +2278,13 @@ Table: Arguments of track.sendPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The bus it goes to, counted from 0. |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `send` | whole number | Yes |  |  | The bus it goes to, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
 bus.add type="HALL"
-track.send t=2 k=0 value=40
-track.sendPre t=2 k=0
+track.send track=2 send=0 value=40
+track.sendPre track=2 send=0
 ```
 
 ```result
@@ -2295,7 +2296,7 @@ See also: [`track.send`](cmd-track.md#track-send), [`bus.sendPre`](cmd-track.md#
 ## track.setTimeBase
 
 ```text
-track.setTimeBase [t=WHOLE] timeBase=TEXT [fps=NUMBER] [convert=TRUE]
+track.setTimeBase [track=WHOLE] timeBase=TEXT [fps=NUMBER] [convert=TRUE]
 ```
 
 Sets what the times of a free track are counted in.
@@ -2304,13 +2305,13 @@ Table: Arguments of track.setTimeBase
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
 | `timeBase` | string | Yes |  |  | `"SECONDS"`, `"BEATS"` or `"SMPTE"`. |
 | `fps` | number | No |  |  | The frames in a second, for SMPTE. |
 | `convert` | true or false | No |  |  | `true` keeps every clip where it sounds now. |
 
 ```spl alone
-track.addFree freeKind="MIDI" timeBase="BEATS"
+track.addFree kind="MIDI" timeBase="BEATS"
 free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
 track.setTimeBase timeBase="SECONDS" convert=true
 ```
@@ -2339,7 +2340,7 @@ Table: Arguments of track.shuffle
 | `value` | number | Yes | 0 to 100 | 0 | How late: 100 is half a sixteenth. |
 
 ```spl alone
-track.select t=1
+track.select track=1
 track.shuffle value=33
 ```
 
@@ -2358,7 +2359,7 @@ track.snap
 Turns the scale snap of the selected track on or off. With it on, notes that are drawn or moved in the note editor stay in the scale of the song.
 
 ```spl alone
-track.select t=2
+track.select track=2
 track.snap
 ```
 
@@ -2371,7 +2372,7 @@ See also: [`track.follow`](cmd-track.md#track-follow), [`song.scale`](cmd-song.m
 ## track.solo
 
 ```text
-track.solo t=WHOLE
+track.solo track=WHOLE
 ```
 
 Solos a track, or stops soloing it. While any track is soloed, the tracks that are not are silent.
@@ -2380,10 +2381,10 @@ Table: Arguments of track.solo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
-track.solo t=1
+track.solo track=1
 ```
 
 ```result
@@ -2395,7 +2396,7 @@ See also: [`track.mute`](cmd-track.md#track-mute), [`bus.solo`](cmd-track.md#bus
 ## track.studio
 
 ```text
-track.studio t=WHOLE id=TEXT [preset=TEXT] [state=MAP] [name=TEXT]
+track.studio track=WHOLE id=TEXT [preset=TEXT] [state=MAP] [name=TEXT]
 ```
 
 Gives a track a studio as its instrument, such as the Drone Lab. The notes of the track then play it.
@@ -2404,14 +2405,14 @@ Table: Arguments of track.studio
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `id` | string | Yes |  |  | The studio: `"drone"` for the Drone Lab, or `"s85"` for Stellate 85. |
 | `preset` | string | No |  |  | One of the ready sounds of the studio, in capitals. Without it, the studio starts with its first sound. |
 | `state` | map | No |  |  | Everything the studio is set to, as it keeps it. It is used in place of `preset`. |
 | `name` | string | No |  |  | The name of the track. Without it, the track keeps its own. |
 
 ```spl alone
-track.studio t=0 id="drone" preset="BRONZE SHADOW"
+track.studio track=0 id="drone" preset="BRONZE SHADOW"
 ```
 
 ```result
@@ -2438,7 +2439,7 @@ Table: Arguments of track.tuning
 Needs: a melodic track.
 
 ```spl alone
-track.select t=3
+track.select track=3
 track.tuning value="JUST"
 ```
 
@@ -2451,7 +2452,7 @@ See also: [`tuning.set`](cmd-track.md#tuning-set), [`song.tuning`](cmd-song.md#s
 ## track.unfreeze
 
 ```text
-track.unfreeze [t=WHOLE]
+track.unfreeze [track=WHOLE]
 ```
 
 Return to the original notes, clips and effects. Keep changes made to the mix.
@@ -2460,7 +2461,7 @@ Table: Arguments of track.unfreeze
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 
 This command has no example here. It needs a frozen track.
 
@@ -2469,7 +2470,7 @@ See also: [`track.freeze`](cmd-track.md#track-freeze).
 ## track.vca
 
 ```text
-track.vca t=WHOLE value=WHOLE
+track.vca track=WHOLE value=WHOLE
 ```
 
 Makes the level of a track follow the VCA fader of a bus. The track can go anywhere in the mix.
@@ -2478,14 +2479,14 @@ Table: Arguments of track.vca
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. Left out, it is the selected track. |
 | `value` | whole number | Yes |  |  | The bus, counted from 1. 0 is none. |
 
 Needs: a bus, from `bus.add`.
 
 ```spl alone
 bus.add
-track.vca t=1 value=1
+track.vca track=1 value=1
 ```
 
 ```result
@@ -2497,7 +2498,7 @@ See also: [`bus.vca`](cmd-track.md#bus-vca).
 ## track.width
 
 ```text
-track.width t=WHOLE value=NUMBER
+track.width track=WHOLE value=NUMBER
 ```
 
 Sets how wide a track is between left and right.
@@ -2506,11 +2507,11 @@ Table: Arguments of track.width
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 200 |  | 0 is mono, 100 leaves the sound as it is and 200 is twice as wide. |
 
 ```spl alone
-track.width t=3 value=150
+track.width track=3 value=150
 ```
 
 ```result
@@ -2536,7 +2537,7 @@ Table: Arguments of track.word
 Needs: a track that is not DRUMS. Changes: the field `word` of the selected track.
 
 ```spl alone
-track.select t=6
+track.select track=6
 track.lyric value="oh river"
 track.word value=1
 say song.tracks[6].word
@@ -2565,9 +2566,9 @@ Table: Arguments of track.wordsFrom
 Needs: a melodic track.
 
 ```spl alone
-track.select t=5
+track.select track=5
 track.wordsFrom value=7
-say "LEAD sings the words of " + song.tracks[6].name
+say f"LEAD sings the words of {song.tracks[6].name}"
 ```
 
 ```result
@@ -2579,7 +2580,7 @@ See also: [`track.lang`](cmd-track.md#track-lang), [`words.set`](cmd-words.md#wo
 ## tuning.carry
 
 ```text
-tuning.carry [back=TRUE] [t=WHOLE]
+tuning.carry [back=TRUE] [track=WHOLE]
 ```
 
 Moves notes written on twelve keys to the keys of the tuning that sound nearest, so the tune stays the same.
@@ -2589,12 +2590,12 @@ Table: Arguments of tuning.carry
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `back` | true or false | No |  |  | Moves them the other way, to the nearest key of twelve. |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, every track with notes. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, every track with notes. |
 
 Needs: a tuning whose octave is not twelve keys. Changes: the notes of the patterns.
 
 ```spl alone
-phrase.put t=2 bar=1 bars=1 text="c4@8 g4@8"
+phrase.put track=2 bar=1 bars=1 text="c4@8 g4@8"
 tuning.write text="31 equal"
 tuning.carry
 ```
@@ -2668,7 +2669,7 @@ See also: [`tuning.import`](cmd-track.md#tuning-import), [`tuning.write`](cmd-tr
 ## tuning.set
 
 ```text
-tuning.set [t=MAP] where=TEXT
+tuning.set [tuning=MAP] where=TEXT
 ```
 
 Sets a tuning from a list of cents, for the song or for the selected track.
@@ -2677,13 +2678,13 @@ Table: Arguments of tuning.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | map | No |  |  | The tuning: a map with `name`, a string, `scale`, the steps above the root in cents with the octave as the last one, and `root`, the key that the scale starts on. |
+| `tuning` | map | No |  |  | The tuning: a map with `name`, a string, `scale`, the steps above the root in cents with the octave as the last one, and `root`, the key that the scale starts on. |
 | `where` | string | Yes | song, track |  | `"track"` for the selected track, or `"song"` for the whole song. |
 
 > **Note:** The map is not checked. Give `scale` its full list, or the tuning has no effect.
 
 ```spl alone
-tuning.set where="song" t={name: "FIVE EQUAL", scale: [240, 480, 720, 960, 1200], root: 60}
+tuning.set where="song" tuning={name: "FIVE EQUAL", scale: [240, 480, 720, 960, 1200], root: 60}
 ```
 
 ```result
@@ -2730,9 +2731,9 @@ Adds a zone that plays the selected track. The first zone has the whole keyboard
 Needs: fewer than 8 zones.
 
 ```spl alone
-track.select t=1
+track.select track=1
 zone.add
-track.select t=5
+track.select track=5
 zone.add
 say song.zones
 ```
@@ -2746,7 +2747,7 @@ See also: [`zone.lo`](cmd-track.md#zone-lo), [`zone.hi`](cmd-track.md#zone-hi), 
 ## zone.ch
 
 ```text
-zone.ch z=WHOLE value=NUMBER
+zone.ch zone=WHOLE value=NUMBER
 ```
 
 Sets the MIDI channel that a zone listens to.
@@ -2755,12 +2756,12 @@ Table: Arguments of zone.ch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | 0 to 16 |  | The channel. 0 is every channel. |
 
 ```spl alone
 zone.add
-zone.ch z=0 value=2
+zone.ch zone=0 value=2
 ```
 
 ```result
@@ -2793,7 +2794,7 @@ See also: [`zone.remove`](cmd-track.md#zone-remove), [`zone.add`](cmd-track.md#z
 ## zone.hi
 
 ```text
-zone.hi z=WHOLE value=NUMBER
+zone.hi zone=WHOLE value=NUMBER
 ```
 
 Sets the highest key of a zone. If the lowest key is above it, the lowest key moves down to it.
@@ -2802,12 +2803,12 @@ Table: Arguments of zone.hi
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | 0 to 127 |  | The key. 60 is middle C. |
 
 ```spl alone
 zone.add
-zone.hi z=0 value=59
+zone.hi zone=0 value=59
 ```
 
 ```result
@@ -2819,7 +2820,7 @@ See also: [`zone.lo`](cmd-track.md#zone-lo), [`zone.learn`](cmd-track.md#zone-le
 ## zone.learn
 
 ```text
-zone.learn z=WHOLE end=TEXT
+zone.learn zone=WHOLE end=TEXT
 ```
 
 Waits for a key, and makes it the lowest or the highest key of a zone. A second call for the same end stops waiting.
@@ -2828,12 +2829,12 @@ Table: Arguments of zone.learn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `end` | string | Yes | lo, hi |  | `"lo"` for the lowest key, or `"hi"` for the highest. |
 
 ```spl alone
 zone.add
-zone.learn z=0 end="hi"
+zone.learn zone=0 end="hi"
 ```
 
 The song does not change.
@@ -2843,7 +2844,7 @@ See also: [`zone.lo`](cmd-track.md#zone-lo), [`zone.hi`](cmd-track.md#zone-hi).
 ## zone.lo
 
 ```text
-zone.lo z=WHOLE value=NUMBER
+zone.lo zone=WHOLE value=NUMBER
 ```
 
 Sets the lowest key of a zone. If the highest key is below it, the highest key moves up to it.
@@ -2852,12 +2853,12 @@ Table: Arguments of zone.lo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | 0 to 127 |  | The key. 60 is middle C. |
 
 ```spl alone
 zone.add
-zone.lo z=0 value=48
+zone.lo zone=0 value=48
 ```
 
 ```result
@@ -2869,7 +2870,7 @@ See also: [`zone.hi`](cmd-track.md#zone-hi), [`zone.learn`](cmd-track.md#zone-le
 ## zone.pedal
 
 ```text
-zone.pedal z=WHOLE
+zone.pedal zone=WHOLE
 ```
 
 Chooses whether the sustain pedal holds the notes of a zone. Each call changes it from on to off, or back. It is on in a new zone.
@@ -2878,11 +2879,11 @@ Table: Arguments of zone.pedal
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 
 ```spl alone
 zone.add
-zone.pedal z=0
+zone.pedal zone=0
 ```
 
 ```result
@@ -2894,7 +2895,7 @@ See also: [`zone.track`](cmd-track.md#zone-track), [`zone.add`](cmd-track.md#zon
 ## zone.remove
 
 ```text
-zone.remove z=WHOLE
+zone.remove zone=WHOLE
 ```
 
 Removes one zone. The zones after it move down by one number.
@@ -2903,11 +2904,11 @@ Table: Arguments of zone.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 
 ```spl alone
 zone.add
-zone.remove z=0
+zone.remove zone=0
 ```
 
 ```result
@@ -2919,7 +2920,7 @@ See also: [`zone.clear`](cmd-track.md#zone-clear), [`zone.add`](cmd-track.md#zon
 ## zone.thru
 
 ```text
-zone.thru z=WHOLE value=NUMBER
+zone.thru zone=WHOLE value=NUMBER
 ```
 
 Sends the keys that are played in a zone to a MIDI port as well, with the pedal and the pressure.
@@ -2928,12 +2929,12 @@ Table: Arguments of zone.thru
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | OFF, A, B, C, D |  | The port: `"OFF"`, `"A"`, `"B"`, `"C"` or `"D"`. The channel is the output channel of the zone's track. |
 
 ```spl alone
 zone.add
-zone.thru z=0 value="A"
+zone.thru zone=0 value="A"
 ```
 
 ```result
@@ -2945,7 +2946,7 @@ See also: [`track.midiOutCh`](cmd-track.md#track-midioutch), [`midi.port`](cmd-t
 ## zone.tr
 
 ```text
-zone.tr z=WHOLE value=NUMBER
+zone.tr zone=WHOLE value=NUMBER
 ```
 
 Transposes the keys of a zone before they reach the track.
@@ -2954,14 +2955,14 @@ Table: Arguments of zone.tr
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | -48 to 48 |  | The number of semitones. A negative number is lower. |
 
 > **Note:** In a zone that plays a drum track, the lowest key plays the first pad.
 
 ```spl alone
 zone.add
-zone.tr z=0 value=-12
+zone.tr zone=0 value=-12
 ```
 
 ```result
@@ -2973,7 +2974,7 @@ See also: [`zone.lo`](cmd-track.md#zone-lo), [`zone.track`](cmd-track.md#zone-tr
 ## zone.track
 
 ```text
-zone.track z=WHOLE value=NUMBER
+zone.track zone=WHOLE value=NUMBER
 ```
 
 Chooses the track that a zone plays.
@@ -2982,12 +2983,12 @@ Table: Arguments of zone.track
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | 0 to 8 |  | The track, counted from 0. |
 
 ```spl alone
 zone.add
-zone.track z=0 value=1
+zone.track zone=0 value=1
 ```
 
 ```result
@@ -2999,7 +3000,7 @@ See also: [`zone.add`](cmd-track.md#zone-add), [`track.select`](cmd-track.md#tra
 ## zone.vhi
 
 ```text
-zone.vhi z=WHOLE value=NUMBER
+zone.vhi zone=WHOLE value=NUMBER
 ```
 
 Sets the hardest velocity that a zone plays. Harder notes pass it by, so two zones on the same keys can play two sounds.
@@ -3008,12 +3009,12 @@ Table: Arguments of zone.vhi
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | 1 to 127 |  | The velocity. If the softest one is above it, the softest one moves down to it. |
 
 ```spl alone
 zone.add
-zone.vhi z=0 value=90
+zone.vhi zone=0 value=90
 ```
 
 ```result
@@ -3025,7 +3026,7 @@ See also: [`zone.vlo`](cmd-track.md#zone-vlo), [`zone.add`](cmd-track.md#zone-ad
 ## zone.vlo
 
 ```text
-zone.vlo z=WHOLE value=NUMBER
+zone.vlo zone=WHOLE value=NUMBER
 ```
 
 Sets the softest velocity that a zone plays. Softer notes pass it by.
@@ -3034,12 +3035,12 @@ Table: Arguments of zone.vlo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | 1 to 127 |  | The velocity. If the hardest one is below it, the hardest one moves up to it. |
 
 ```spl alone
 zone.add
-zone.vlo z=0 value=91
+zone.vlo zone=0 value=91
 ```
 
 ```result

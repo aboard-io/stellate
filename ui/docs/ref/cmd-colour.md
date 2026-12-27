@@ -133,7 +133,7 @@ Needs: a lesson in form or sound colour, open. Changes: the lesson, not the song
 
 ```spl alone
 room.open name="colour-voice"
-room.step k=3
+room.step step=3
 let heard = song.tracks[1].patch.name
 colour.guess name=heard
 say song.tracks[1].patch.name != heard
@@ -325,7 +325,7 @@ Needs: a lesson in form or sound colour, open. Changes: the lesson's own song. T
 
 ```spl alone
 room.open name="colour-voice"
-room.step k=6
+room.step step=6
 colour.sound part="OBOE" name="Harp, model"
 ```
 

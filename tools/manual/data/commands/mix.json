@@ -9,7 +9,7 @@
  "commands": {
   "mix.flat": {
    "about": "Puts every track back to a level of 80, in the centre, with no sends.",
-   "example": "track.level t=1 value=100\ntrack.pan t=2 value=-30\nmix.flat",
+   "example": "track.level track=1 value=100\ntrack.pan track=2 value=-30\nmix.flat",
    "see": [
     "mix.smart",
     "track.level"
@@ -33,7 +33,7 @@
    "about": "Makes room for a sung lead. While the voice sings, each part with chords or a tune goes down 4 dB at 2.5 kHz and 3 dB at 800 Hz. The voice itself comes up a little. When the voice rests, nothing changes.",
    "notes": "A song that Compose writes with a sung lead has this already.",
    "needs": "a track that sings words",
-   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 8}] words=\"stay\"\nop.kind k=0 type=\"VOICE\"\nmix.voiceRoom",
+   "example": "track.select track=6\nnote.add notes=[[0, \"C4\", 8]] words=\"stay\"\nop.kind operator=0 type=\"VOICE\"\nmix.voiceRoom",
    "see": [
     "mix.smart",
     "voice.phrasing",
@@ -54,7 +54,7 @@
     "v": "The mix to hear: 0 is A and 1 is B."
    },
    "notes": "The mix that you leave is kept as you left it.",
-   "example": "mix.ab v=0\nmix.ab v=1\ntrack.level t=1 value=100\nmix.ab v=0",
+   "example": "mix.ab mix=0\nmix.ab mix=1\ntrack.level track=1 value=100\nmix.ab mix=0",
    "see": [
     "mix.abForget",
     "mix.smart"
@@ -63,7 +63,7 @@
   "mix.abForget": {
    "about": "Keeps the mix that you hear and forgets the other one.",
    "needs": "two mixes, from `mix.ab`",
-   "example": "mix.ab v=0\nmix.ab v=1\nmix.abForget",
+   "example": "mix.ab mix=0\nmix.ab mix=1\nmix.abForget",
    "see": [
     "mix.ab"
    ]
@@ -218,7 +218,7 @@
     "places": "A list of at least 2 places, `{x, y, z, t}`. The `x` goes from left to right, `y` is how near the track is, which sets its level, and `z` is the first send. Each is from 0 to 127. The `t` is the time in milliseconds."
    },
    "errors": "The pattern has 32 lanes, which is the most it holds.",
-   "example": "track.select t=5\nmix.path places=[{x: 10, y: 60, z: 20, t: 0}, {x: 64, y: 100, z: 60, t: 1000}, {x: 117, y: 60, z: 20, t: 2000}]",
+   "example": "track.select track=5\nmix.path places=[{x: 10, y: 60, z: 20, t: 0}, {x: 64, y: 100, z: 60, t: 1000}, {x: 117, y: 60, z: 20, t: 2000}]",
    "see": [
     "mix.wander",
     "place.path"
@@ -230,7 +230,7 @@
     "seed": "A number that chooses the path. The same seed gives the same path, and without it each call gives a new one."
    },
    "errors": "The pattern has 32 lanes, which is the most it holds.",
-   "example": "track.select t=5\nmix.wander seed=4",
+   "example": "track.select track=5\nmix.wander seed=4",
    "see": [
     "mix.path",
     "place.orbit"
@@ -327,7 +327,7 @@
    "needs": "a track with a free insert, when `t` is given",
    "changes": "the inserts of the track, or the first bus",
    "errors": "`mix.aging REFUSED` when `id` is not one of the seven, the track does not exist, or its inserts are all taken.",
-   "example": "mix.aging id=\"tape\" t=2\nsay song.tracks[2].inserts[0].type",
+   "example": "mix.aging id=\"tape\" track=2\nsay song.tracks[2].inserts[0].type",
    "see": [
     "insert.add"
    ]

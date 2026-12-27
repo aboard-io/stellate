@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 module.exports = (H, assert) => {
   const { M } = H, C = window.S88C, A = window.S88App, T = {};
-  const on = (t, notes, len = 16) => { A.U.track = t; A.U.roll.editCell = { k: 0, t, p: 0, existing: true }; A.U.page = 'notes'; C.exec('pattern.len', { value: len }); C.exec('sel.all'); C.exec('sel.delete'); C.exec('note.add', { notes: notes.map(n => Object.assign({ s: 0, n: 60, l: 1 }, n)) }); };
+  const on = (t, notes, len = 16) => { A.U.track = t; A.U.roll.editCell = { k: 0, t, p: 0, existing: true }; A.U.page = 'notes'; C.exec('pattern.length', { value: len }); C.exec('sel.all'); C.exec('sel.remove'); C.exec('note.add', { notes: notes.map(n => Object.assign({ s: 0, n: 60, l: 1 }, n)) }); };
   const list = () => C.ctx().pat.notes, show = (...f) => list().map(n => f.map(k => n[k])), pitched = () => M.song.tracks.findIndex(t => t.mode === 0), drums = () => M.song.tracks.findIndex(t => t.mode === 3);
   T['note tools: each tool and the grid are commands'] = async () => {
     for (const [id, v] of [['roll.select', 1], ['roll.brush', 3], ['roll.line', 8], ['roll.eraser', 4], ['roll.scissors', 5], ['roll.glue', 6], ['roll.loudness', 7], ['roll.draw', 0]]) { C.exec(id); assert.strictEqual(A.U.roll.tool, v); }

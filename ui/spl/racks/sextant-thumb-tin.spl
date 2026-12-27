@@ -5,6 +5,6 @@
 # @about Tongues of tin on a box, played with the thumbs.
 use "classics"
 
-track.select t=1
+track.select track=1
 sextant(rack("SEXTANT THUMB TIN"), "thumb-tin", {})
-note.add notes=[{s: 0, n: 48, l: 2, v: 92}, {s: 2, n: 60, l: 2, v: 76}, {s: 4, n: 67, l: 2, v: 84}, {s: 7, n: 64, l: 2, v: 72}, {s: 10, n: 72, l: 2, v: 90}, {s: 13, n: 67, l: 2, v: 70}]
+note.add notes=[[0, "C3", 2, 92], [2, "C4", 2, 76], [4, "G4", 2, 84], [7, "E4", 2, 72], [10, "C5", 2, 90], [13, "G4", 2, 70]]

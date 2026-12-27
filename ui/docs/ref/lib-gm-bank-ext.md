@@ -69,8 +69,8 @@ Returns: (map) The instrument, ready for `design.instrument`.
 
 ```spl alone
 use "gm-bank-ext"
-track.select t=2
-design.instrument inst=_gm_reed_pipe(8, 1, "MY ALTO SAX")
+track.select track=2
+design.instrument instrument=_gm_reed_pipe(8, 1, "MY ALTO SAX")
 ```
 
 ```result
@@ -102,8 +102,8 @@ Returns: (map) The instrument, ready for `design.instrument`.
 
 ```spl alone
 use "gm-bank-ext"
-track.select t=2
-design.instrument inst=_gm_synth_lead(1, "SAW LEAD")
+track.select track=2
+design.instrument instrument=_gm_synth_lead(1, "SAW LEAD")
 ```
 
 ```result
@@ -135,8 +135,8 @@ Returns: (map) The instrument, ready for `design.instrument`.
 
 ```spl alone
 use "gm-bank-ext"
-track.select t=2
-design.instrument inst=_gm_synth_pad(1, "WARM PAD")
+track.select track=2
+design.instrument instrument=_gm_synth_pad(1, "WARM PAD")
 ```
 
 ```result
@@ -169,8 +169,8 @@ Returns: (map) The instrument, ready for `design.instrument`.
 
 ```spl alone
 use "gm-bank-ext"
-track.select t=2
-design.instrument inst=_gm_fx_ethnic_perc(13, 0, "SITAR")
+track.select track=2
+design.instrument instrument=_gm_fx_ethnic_perc(13, 0, "SITAR")
 ```
 
 ```result

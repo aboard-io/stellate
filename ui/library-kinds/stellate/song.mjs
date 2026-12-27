@@ -160,9 +160,9 @@ function built(source) {
   const loop = source.commands.find(c => c.word === 'for' && c.args[2] === 'voices');
   const variable = word(loop?.args[0]);
   const loads = source.commands.some(c => c.deep && c.word === 'preset.load' &&
-    c.sets.for === 'patch' && c.sets.t?.says === variable + '[0]' && c.sets.name?.says === variable + '[1]');
+    c.sets.for === 'patch' && c.sets.track?.says === variable + '[0]' && c.sets.name?.says === variable + '[1]');
   const renames = source.commands.some(c => c.deep && c.word === 'track.rename' &&
-    c.sets.t?.says === variable + '[0]' && c.sets.value?.says === variable + '[2]');
+    c.sets.track?.says === variable + '[0]' && c.sets.value?.says === variable + '[2]');
   if (variable && loads && renames) {
     for (const row of list(source.lets.voices).filter(Array.isArray)) {
       const [index, sound, name] = row;

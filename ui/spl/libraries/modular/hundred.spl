@@ -62,7 +62,7 @@ def clock140(r, name)
   wire(part, high, 1)
   let j = {cv: jack(cv, 0), reset: jack(reset, 0), pulses: jack(high, 0)}
   for q in [["odd", 1], ["even", 2]]
-    let on = node(m, q[0] + "stage", "STAGE", {}, {}, {})
+    let on = node(m, f"{q[0]}stage", "STAGE", {}, {}, {})
     let gate = node(m, q[0], "AND", {}, {out: upper(q[0])}, {})
     set(on, "stage", q[1])
     wire(steps, on, 0)
@@ -112,11 +112,11 @@ def oscillators158(r, name)
   for q in [["A", 1, 0.23], ["B", 1.5, 0]]
     let l = q[0]
     let p = lower(l)
-    let osc = node(m, "osc" + p, "VCO", {pitch: "PITCH " + l, fm: "FM " + l}, {}, {hz: "FREQ " + l})
-    let sine = node(m, "sine" + p, "DRIVE", {}, {}, {})
-    let cv = node(m, "wavecv" + p, "CONTROL", {in: "WAVE CV " + l}, {}, {})
-    let wave = node(m, "wave" + p, "C+", {}, {}, {b: "WAVE " + l})
-    let mix = node(m, "out" + p, "MIX", {}, {out: "OUT " + l}, {})
+    let osc = node(m, f"osc{p}", "VCO", {pitch: f"PITCH {l}", fm: f"FM {l}"}, {}, {hz: f"FREQ {l}"})
+    let sine = node(m, f"sine{p}", "DRIVE", {}, {}, {})
+    let cv = node(m, f"wavecv{p}", "CONTROL", {in: f"WAVE CV {l}"}, {}, {})
+    let wave = node(m, f"wave{p}", "C+", {}, {}, {b: f"WAVE {l}"})
+    let mix = node(m, f"out{p}", "MIX", {}, {out: f"OUT {l}"}, {})
     set(osc, "hz", q[1])
     design.dial id=osc name="hz" unit="x" low=0.25 high=5.01 kind="knob"
     set(osc, "fmamt", 2)
@@ -127,10 +127,10 @@ def oscillators158(r, name)
     wire(osc, mix, 1)
     wire(cv, wave, 0)
     wire(wave, mix, 2)
-    j["pitch" + p] = jack(osc, 1)
-    j["fm" + p] = jack(osc, 2)
-    j["wave" + p] = jack(cv, 0)
-    j["out" + p] = jack(mix, 0)
+    j[f"pitch{p}"] = jack(osc, 1)
+    j[f"fm{p}"] = jack(osc, 2)
+    j[f"wave{p}"] = jack(cv, 0)
+    j[f"out{p}"] = jack(mix, 0)
   end
   return j
 end
@@ -146,14 +146,14 @@ def modulation111(r, name)
   let j = {}
   set(one, "v", 1)
   for l in ["1", "2"]
-    let a = node(m, "in" + l, "MULT", {a: "IN " + l, b: "BY " + l}, {}, {})
-    let g = node(m, "out" + l, "GAIN", {}, {out: "OUT " + l}, {amt: "DEPTH " + l})
+    let a = node(m, f"in{l}", "MULT", {a: f"IN {l}", b: f"BY {l}"}, {}, {})
+    let g = node(m, f"out{l}", "GAIN", {}, {out: f"OUT {l}"}, {amt: f"DEPTH {l}"})
     wire(one, a, 1)
     wire(a, g, 0)
     turns(g, "amt", 1, "%", 0, 100)
-    j["in" + l] = jack(a, 0)
-    j["by" + l] = jack(a, 1)
-    j["out" + l] = jack(g, 0)
+    j[f"in{l}"] = jack(a, 0)
+    j[f"by{l}"] = jack(a, 1)
+    j[f"out{l}"] = jack(g, 0)
   end
   return j
 end
@@ -194,10 +194,10 @@ def gate110(r, name)
   let levels = []
   set(one, "v", 1)
   for l in ["1", "2"] as k
-    let cv = node(m, "cv" + l, "GAIN", {in: "CV " + l}, {}, {})
-    let level = node(m, "level" + l, "GAIN", {in: "LEVEL " + l}, {}, {})
-    let open = node(m, "open" + l, "MULT", {}, {}, {})
-    let g = node(m, "gate" + l, "MULT", {a: "IN " + l}, {out: "OUT " + l}, {})
+    let cv = node(m, f"cv{l}", "GAIN", {in: f"CV {l}"}, {}, {})
+    let level = node(m, f"level{l}", "GAIN", {in: f"LEVEL {l}"}, {}, {})
+    let open = node(m, f"open{l}", "MULT", {}, {}, {})
+    let g = node(m, f"gate{l}", "MULT", {a: f"IN {l}"}, {out: f"OUT {l}"}, {})
     if k == 0
       wire(one, level, 0)
     else
@@ -209,10 +209,10 @@ def gate110(r, name)
     wire(cv, open, 0)
     wire(level, open, 1)
     wire(open, g, 1)
-    j["in" + l] = jack(g, 0)
-    j["cv" + l] = jack(cv, 0)
-    j["level" + l] = jack(level, 0)
-    j["out" + l] = jack(g, 0)
+    j[f"in{l}"] = jack(g, 0)
+    j[f"cv{l}"] = jack(cv, 0)
+    j[f"level{l}"] = jack(level, 0)
+    j[f"out{l}"] = jack(g, 0)
   end
   return j
 end
@@ -228,12 +228,12 @@ def mixer106(r, name)
   let sums = ["", ""]
   turns(master, "v", 0.8, "%", 0, 100)
   for l in ["1", "2", "3", "4"]
-    let g = node(m, "g" + l, "GAIN", {in: "IN " + l}, {}, {amt: "LEVEL " + l})
-    let p = node(m, "p" + l, "PAN", {}, {}, {pan: "PAN " + l})
+    let g = node(m, f"g{l}", "GAIN", {in: f"IN {l}"}, {}, {amt: f"LEVEL {l}"})
+    let p = node(m, f"p{l}", "PAN", {}, {}, {pan: f"PAN {l}"})
     turns(g, "amt", 0.8, "%", 0, 100)
     turns(p, "pan", 0, "%", -100, 100)
     wire(g, p, 0)
-    j["in" + l] = jack(g, 0)
+    j[f"in{l}"] = jack(g, 0)
     for side in [0, 1]
       if sums[side] == ""
         sums[side] = [p, side]
@@ -273,22 +273,22 @@ def sequencer123(r, name)
   wire(reset, seq, 2)
   for l in ["A", "B", "C"]
     let names = {}
-    for k in range(8)
-      names["v" + str(k + 1)] = l + str(k + 1)
+    for k in 0..8
+      names[f"v{k + 1}"] = l + str(k + 1)
     end
-    let row = node(m, lower(l), "ROW", {}, {v: "ROW " + l}, names)
-    for k in range(8)
+    let row = node(m, lower(l), "ROW", {}, {v: f"ROW {l}"}, names)
+    for k in 0..8
       if l == "A"
-        turns(row, "v" + str(k + 1), 0, "st", 0, 24)
+        turns(row, f"v{k + 1}", 0, "st", 0, 24)
       else
-        turns(row, "v" + str(k + 1), 0.5, "%", 0, 100)
+        turns(row, f"v{k + 1}", 0.5, "%", 0, 100)
       end
     end
     wire(seq, row, 0)
-    j["row" + lower(l)] = jack(row, 0)
+    j[f"row{lower(l)}"] = jack(row, 0)
   end
-  for k in range(8)
-    let g = node(m, "stage" + str(k + 1), "STAGE", {}, {out: "STAGE " + str(k + 1)}, {})
+  for k in 0..8
+    let g = node(m, f"stage{k + 1}", "STAGE", {}, {out: f"STAGE {k + 1}"}, {})
     set(g, "stage", k + 1)
     wire(seq, g, 0)
     j.stages = j.stages + [jack(g, 0)]
@@ -383,7 +383,7 @@ def study(r, c, s)
   let rows = [["a", 12], ["b", 100], ["c", 100]]
   for q in rows as i
     for v in s.rows[i] as k
-      set("123sequencer." + q[0], "v" + str(k + 1), v / q[1])
+      set(f"123sequencer.{q[0]}", f"v{k + 1}", v / q[1])
     end
   end
   set("140clock.tempo", "v", s.tempo)

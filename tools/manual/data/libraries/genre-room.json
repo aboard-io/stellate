@@ -342,7 +342,7 @@
     "g": "(map) The record of the study. Its `title`, `author`, `listen`, `question`, `answer`, `returnCue`, `instrument` and `edition` supply the words, and `cue` is the measure to play from"
    },
    "returns": "a map for `room`",
-   "example": "use \"genre-room\"\nlet g = {name: \"STUDY\", title: \"Little Prelude\", author: \"J. S. Bach\", instrument: \"piano\", edition: \"my own\",\n  bpm: 80, meter: \"34\", pulse: {steps: 12, beat: 4, starts: [0, 4, 8]}, cue: 9,\n  listen: \"Listen to both hands.\", question: \"Which hand leads?\", answer: \"They take turns.\", returnCue: \"Hear the opening return.\"}\nfor s in study_room(g).lesson\n  say s.goal + \": \" + s.ask\nend",
+   "example": "use \"genre-room\"\nlet g = {name: \"STUDY\", title: \"Little Prelude\", author: \"J. S. Bach\", instrument: \"piano\", edition: \"my own\",\n  bpm: 80, meter: \"34\", pulse: {steps: 12, beat: 4, starts: [0, 4, 8]}, cue: 9,\n  listen: \"Listen to both hands.\", question: \"Which hand leads?\", answer: \"They take turns.\", returnCue: \"Hear the opening return.\"}\nfor s in study_room(g).lesson\n  say f\"{s.goal}: {s.ask}\"\nend",
    "see": [
     "genre-room:genre_room",
     "genre-ears:listen_room",

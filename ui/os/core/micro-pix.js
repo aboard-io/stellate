@@ -291,26 +291,26 @@
       if (trace && node) trace.node=node;
       return {ok:false,error:e,prog:null,cost:0};
     };
-    if (!graph || !Array.isArray(graph.nodes)) return err('NO GRAPH');
+    if (!graph || !Array.isArray(graph.nodes)) return err('There is no graph');
     const nodes = new Map();
     for (const n of graph.nodes) {
-      if (!n || !NODES[n.type]) return err('A NODE OF NO KNOWN TYPE: ' + (n && n.type));
-      if (nodes.has(n.id)) return err('TWO NODES CALLED ' + n.id);
+      if (!n || !NODES[n.type]) return err('A node of no known type: ' + (n && n.type));
+      if (nodes.has(n.id)) return err('Two nodes called ' + n.id);
       nodes.set(n.id, n);
     }
     const outs = graph.nodes.filter(n => n.type === 'OUT');
-    if (outs.length !== 1) return err(outs.length ? 'ONE OUT AT MOST' : 'NO OUT',outs[1]?.id);
+    if (outs.length !== 1) return err(outs.length ? 'One OUT at most' : 'There is no OUT',outs[1]?.id);
     const feeds = new Map(); // 'id:i' -> the node feeding that input
     for (const w of graph.wires || []) {
       const a = nodes.get(w.from), b = nodes.get(w.to);
       if (!a || !b) {
-        if (!trace || !b) return err('A CABLE TO NOWHERE');
+        if (!trace || !b) return err('A cable to nowhere');
         const guess=window.S88Spl.nearby(w.from,[...nodes.keys()]);
         return err(b.id+'.'+w.in+' reads missing node "'+w.from+'".'+(guess?' Try "'+guess+'".':''),b.id);
       }
       const i = typeof w.in === 'number' ? w.in : NODES[b.type].ins.findIndex(q => q[0] === w.in);
-      if (i < 0 || i >= NODES[b.type].ins.length || !NODES[a.type].outs.length) return err('A CABLE TO NO SOCKET',b.id);
-      if (feeds.has(b.id + ':' + i)) return err('TWO CABLES INTO ' + b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase());
+      if (i < 0 || i >= NODES[b.type].ins.length || !NODES[a.type].outs.length) return err('A cable to no socket',b.id);
+      if (feeds.has(b.id + ':' + i)) return err('Two cables into ' + b.type + "'s " + NODES[b.type].ins[i][0]);
       feeds.set(b.id + ':' + i, a);
     }
     // the order: what OUT needs, each before what reads it; a loop is refused (a pixel has no past)
@@ -320,7 +320,7 @@
       if (state.get(n.id) === 2) return;
       if (state.get(n.id) === 1) {
         if (trace) trace.node=n.id;
-        throw new Error('A LOOP: A PIXEL CANNOT READ WHAT IT BECOMES');
+        throw new Error('A loop: a pixel cannot read what it becomes');
       }
       state.set(n.id, 1);
       NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(n.id + ':' + i); if (f) visit(f); });
@@ -328,14 +328,14 @@
     };
     try { visit(outs[0]); } catch (e) { return err(/** @type {Error} */ (e).message); }
     const fit=order.find(n=>n.type==='FIT' && (want!=='WIPE' || feeds.get(outs[0].id+':0')!==n));
-    if (fit) return err('CONNECT FIT DIRECTLY TO A WIPE OUTPUT',fit.id);
+    if (fit) return err('Connect FIT directly to a WIPE output',fit.id);
     const reads = order.some(n => n.type === 'READ' || n.type === 'BOX2');
     const box=order.find(n=>n.type==='BOX2' && feeds.get(outs[0].id+':0')!==n);
-    if (box) return err('CONNECT BOX2 DIRECTLY TO OUT',box.id);
+    if (box) return err('Connect BOX2 directly to OUT',box.id);
     const kind = want === 'WIPE' ? 'WIPE' : reads ? 'FX' : 'GEN';
     if (kind === 'WIPE') {
       const bad = order.find(n => ['TIME', 'NOTE', 'SPEED', 'SEED', 'SETTING', 'ROLL', 'READ', 'BOX2'].includes(n.type));
-      if (bad) return err('A WIPE IS DRAWN ONCE: IT READS NO ' + bad.type,bad.id);
+      if (bad) return err('A WIPE is drawn once: it reads no ' + bad.type,bad.id);
     }
     // registers: one a node's value, given back once the last node to read it has; R0 the last
     const P = (/** @type {MicroNode} */ n, /** @type {string} */ nm) => { const d = NODES[n.type].params.find(q => q[0] === nm); const v = n.p && n.p[nm] != null ? +n.p[nm] : d ? d[1] : 0; return Math.round(d ? clamp(v, d[2], d[3]) : v); };
@@ -344,10 +344,10 @@
     /** @type {number[][]} */ const px = [];
     const free = Array.from({ length: REGS - 1 }, (_, i) => REGS - 1 - i); // (R1..R15; R0 for the end)
     const regOf = new Map();
-    const take = () => { const r = free.pop(); if (r == null) throw new Error('TOO MANY VALUES AT ONCE: 15 AT MOST'); return r; };
+    const take = () => { const r = free.pop(); if (r == null) throw new Error('Too many values at once: 15 at most'); return r; };
     const emit = (/** @type {string} */ op, /** @type {number} */ d, a = 0, b = 0, imm = 0) => {
       if (px.length >= MAX) {
-        if (!trace) throw new Error('MORE THAN 64 STEPS');
+        if (!trace) throw new Error('More than 64 steps');
         const problem=trace.node+' needs step '+(MAX+1)+' of '+MAX+'. ';
         // Each unwired, nonzero input costs a CONST. A reachable fixed
         // NUMBER with that value can supply it without another instruction.
@@ -570,14 +570,14 @@
     return variants.map((ns,i)=>{
       const label=variants.length>1 && tiles[i] ? tiles[i] : '';
       return ['# @title '+(label||w.title),'# @about '+w.about,'','design.tool value=4',
-        'design.pixel name='+JSON.stringify(label||w.name)+' wipe=true nodes=[',ns.map(line).join(',\n'),']','vid.sel ch=0','design.use',''].join('\n');
+        'design.pixel name='+JSON.stringify(label||w.name)+' wipe=true nodes=[',ns.map(line).join(',\n'),']','vid.sel layer=0','design.use',''].join('\n');
     });
   }
   // A backdrop is data (ui/backdrops/NN-name.json: name, icon, about, preset?, gen, speed, knobs, seed?); Script
   // shows it as the one command that makes the scene
   /** @param {{ name: string, about?: string, gen: string, speed: number, knobs: number[], seed?: number }} d */
   function backdropScript(d) {
-    return (d.about ? '# @about '+d.about+'\n\n' : '')+'vid.backdrop name='+JSON.stringify(d.name)+' gen='+JSON.stringify(d.gen)+' speed='+Number(d.speed)+
+    return (d.about ? '# @about '+d.about+'\n\n' : '')+'vid.backdrop name='+JSON.stringify(d.name)+' generator='+JSON.stringify(d.gen)+' speed='+Number(d.speed)+
       ' knobs=['+d.knobs.map(Number).join(', ')+']'+(d.seed!=null ? ' seed='+Number(d.seed) : '')+'\n';
   }
   // The Script command and the catalogue accept the same VSE register values.

@@ -2,17 +2,17 @@
 use "gm-bank"
 
 test "{name} plays a note" for name in scripts("instruments")
-  track.select t=2
-  run_script("instruments/" + name)
+  track.select track=2
+  run_script(f"instruments/{name}")
   let s = sound(1, [[0, "C3", 12]])
   expect s.broken is 0
   expect s.peak < 1.5
   expect s.loudness > -50
 end
 
-test "General MIDI program {program} plays a note" for program in range(128)
-  track.select t=2
-  design.instrument inst=gm_program(program)
+test "General MIDI program {program} plays a note" for program in 0..128
+  track.select track=2
+  design.instrument instrument=gm_program(program)
   let s = sound(1, [[0, "C4", 12]], 0.2)
   expect s.broken is 0
   expect s.peak between 0.01 and 1.5

@@ -41,7 +41,7 @@ for (const [s, pad] of [[0, 0], [4, 1], [8, 0], [12, 1]]) press('drum.hit', { pa
 press('drum.hit', { pad: 2, s: 15 });
 press('edit.undo');
 const beat = stop('Backbeat');
-assert.doesNotMatch(beat, /s=15|edit.undo/);
+assert.doesNotMatch(beat, /step=15|edit.undo/);
 assert.equal(beat.match(/drum.hit/g).length, 4);
 assert.match(beat, /here.track/);
 console.log(beat);
@@ -78,7 +78,7 @@ press('insert.add', { t: other, type: 'FUZZ' });
 await replay('Heat', () => assert.deepEqual(C.ctx().tr.inserts.map(x => x.type), ['FUZZ', ...effects]));
 
 // What cannot be done at the end takes back all that was done before it.
-press('macro.edit', { name: 'Heat then not', text: chain + 'insert.add t=chosen slot=0 type="FUZZ"\n' });
+press('macro.edit', { name: 'Heat then not', text: chain + 'insert.add track=chosen slot=0 type="FUZZ"\n' });
 press('track.level', { t: other, value: 55 });
 press('edit.undo');
 const before = song(), history = D.history.slice(), redo = D.future.slice();
@@ -118,7 +118,7 @@ assert.ok(found.items.some(x => x.id === 'spl:mine/Level'));
 press('sel.set', { idxs: [0] });
 press('macro.start');
 press('note.edit', { i: 0, n: 64 });
-assert.match(stop('Pitch'), /i=chosen_notes\[0\]/);
+assert.match(stop('Pitch'), /note=chosen_notes\[0\]/);
 press('sel.set', { idxs: [1] });
 await replay('Pitch', () => assert.equal(C.ctx().pat.notes[1].n, 64));
 
@@ -140,7 +140,7 @@ assert.equal(shelf.bound('L'), 'Level');
 assert.ok(C.whyNot('macro.key', { name: 'Quiet', key: 'L' }));
 press('macro.edit', { name: 'Level', text: beat });
 assert.equal(shelf.get('Level'), beat);
-press('macro.delete', { name: 'Level' });
+press('macro.remove', { name: 'Level' });
 assert.equal(shelf.bound('L'), undefined);
 assert.equal(shelf.get('Level'), undefined);
 assert.ok(C.whyNot('macro.run', { name: 'Level' }));
@@ -217,7 +217,7 @@ await roundTrip('Selections', () => {
 // The next edit follows the copies, even on a destination with more notes.
 C.front({ track: other, notes: [0] });
 await roundTrip('Copies', () => {
-  press('sel.dup');
+  press('sel.duplicate');
   press('sel.velocity', { v: 46 });
 });
 C.front({ track: t });
@@ -228,7 +228,7 @@ press('edit.undo');
 
 C.front({ track: other });
 await roundTrip('Send B', () => press('track.send', { t: other, k: 1, value: 31 }));
-assert.doesNotMatch(shelf.get('Send B'), /k=here.tracks/);
+assert.doesNotMatch(shelf.get('Send B'), /send=here.tracks/);
 await roundTrip('Sidechain', () => {
   press('insert.add', { t: other, type: 'COMPRESSOR' });
   const at = { t: other, slot: 1 };
@@ -259,7 +259,7 @@ await roundTrip('New tracks', () => {
   const fresh = add(0);
   press('track.level', { t: fresh, value: 23 });
   press('patch.value', { key: 'res', value: 28 });
-  press('track.dup');
+  press('track.duplicate');
   press('track.pan', { t: fresh + 1, value: 49 });
   press('edit.undo');
   press('edit.undo');
@@ -299,7 +299,7 @@ press('edit.undo');
 
 // A nested run is refused, including recursion. The outer edits roll back.
 for (const child of ['Voice', 'Again']) {
-  press('macro.edit', { name: 'Again', text: 'track.level t=here.track value=12\nmacro.run name=' + JSON.stringify(child) });
+  press('macro.edit', { name: 'Again', text: 'track.level track=here.track value=12\nmacro.run name=' + JSON.stringify(child) });
   const prior = song(), undo = D.history.slice(), future = D.future.slice();
   const result = await C.run('macro.run', { name: 'Again' });
   assert.equal(result.ok, false);

@@ -2,37 +2,59 @@
 
 <!-- language -->
 
-An error message names the line at which a script stopped and the reason. This chapter lists the messages of the language, in the order in which a run can meet them. Each has a script that causes it, the message, and what to change.
+A script that is wrong stops at a line and says what is wrong there. This chapter has the messages you meet most, each with a script that causes it.
 
 ## How to read a message
 
-A message has the form `Line N: MESSAGE`. Lines are counted from 1. For a statement on several lines, the number is that of the line in which the mistake was found.
+A message is `Line N:` and a sentence. The sentence names the word as you wrote it, and says what would work when the program knows. A name with a slip in it is answered with the nearest name there is:
 
-Words of the script appear in capital letters in most messages, whatever they are in the script. `NO NAME C4` is about the name `c4`. In this chapter, `X` in a heading stands for such a word.
+```text wrong
+let counter = 1
+say countr
+```
 
-Only one error is reported in a run, because the script stops there. Correct it and run the script again. The [verifier](spl-tools.md#the-verifier) reports several at once.
+```result
+Line 2: There is no name countr. Did you mean counter?
+```
 
-What becomes of the song is described in [When a script fails](spl-evaluation.md#when-a-script-fails).
+A message from inside a library ends with the library and its line, after your own line. The first number is where to look:
 
-## Errors in reading words
+```text wrong
+use "pitch"
+say pitch("F#")
+```
 
-These come first, while the text is divided into words. [Lexical structure](spl-lexical.md) has the rules.
+```result
+Line 2: Give the octave after the name, as in F#3 or Bb4. Check F# (in pitch, line 23)
+```
 
-### `WHAT IS X?`
+Only one error is told in a run, because the script stops there. To see everything that looks wrong at once, use [`spl lint`](spl-tools.md). What becomes of the song is in [When a script fails](spl-evaluation.md#when-a-script-fails).
 
-`X` is a sign that SPL does not have, or the beginning of a line that is not a statement. Remove the sign. For a line that should print a value, put `say` in front. For a function, add the brackets.
+## Words and brackets
+
+These are found before anything runs.
+
+A line begins with a command, a word of SPL or a function. To print a value, put `say` in front.
 
 ```text wrong
 tempo 120
 ```
 
 ```result
-Line 1: WHAT IS TEMPO?
+Line 1: What is tempo? The command is song.bpm
 ```
 
-### `Add " at the end of the text`
+Some words of other languages are known, and answered with SPL's.
 
-A string has no closing quote on its line. Add the quote. A string cannot go on to the next line: use `\n` for a line break.
+```text wrong
+let ok = 1 > 0 && 2 > 1
+```
+
+```result
+Line 1: In SPL it is and: a > 1 and b > 1
+```
+
+A text ends on the line where it begins. For a line break inside it, write `\n`.
 
 ```text wrong
 say "one bar
@@ -42,9 +64,7 @@ say "one bar
 Line 1: Add " at the end of the text.
 ```
 
-### `Add ) to close (`
-
-A round, square or curly bracket is still open at the end of the script. The line in the message is that of the open bracket. Close it.
+The line told is that of the open bracket.
 
 ```text wrong
 let a = [1, 2
@@ -55,200 +75,36 @@ let b = 3
 Line 1: Add ] to close [
 ```
 
-### `Remove the extra )`
-
-A closing bracket has no partner. Remove it, or add the opening one.
+Two things stand side by side with nothing between them.
 
 ```text wrong
-say max(1, 2))
+let n = 1 2
 ```
 
 ```result
-Line 1: Remove the extra )
+Line 1: This does not belong at the end of the line: 2
 ```
 
-### `Use ] instead of )`
-
-A bracket is closed by one of another kind. The message gives the line of the opening bracket.
-
 ```text wrong
-say [1, 2)
+let n = 4 +
 ```
 
 ```result
-Line 1: Use ] instead of ) to close [ on line 1
+Line 1: Something is missing at the end of this line
 ```
 
-## Errors in expressions
+## Blocks and names
 
-These are found before the script runs. [Expressions](spl-expressions.md) has the rules.
-
-### `AN EXPRESSION ENDS TOO SOON`
-
-A value is missing at the end of a line: after `=`, after an operator, or after a word such as `say`, `if` or `in`. Write the value, or continue the line inside brackets.
+Every `if`, `for`, `while`, `repeat` and `def` has its own `end`.
 
 ```text wrong
-let tempo =
+if 1 > 0
+  say 1
 ```
 
 ```result
-Line 1: AN EXPRESSION ENDS TOO SOON
+Line 1: This if has no end
 ```
-
-### `MORE THAN WANTED`
-
-The statement was complete and more words followed. Common causes are two values with no operator between them, a letter after a number, and a second statement on the line.
-
-```text wrong
-let a = 1 2
-```
-
-```result
-Line 1: MORE THAN WANTED: 2
-```
-
-### `WANTED X`
-
-A sign that belongs to a form is missing: `:` in a map or a conditional, `,` between items, or a closing bracket. Add it at that place.
-
-```text wrong
-say {a 1}
-```
-
-```result
-Line 1: WANTED :
-```
-
-### `A MAP'S NAMES ARE WORDS OR STRINGS`
-
-A name in a map literal is a number or another sign. Put it in quotes. To use a name that is worked out, set the part afterwards: `m[n] = v`.
-
-```text wrong
-let names = {60: "C4"}
-```
-
-```result
-Line 1: A MAP'S NAMES ARE WORDS OR "STRINGS"
-```
-
-### `NO NAME __proto__`
-
-Three names cannot be used in a map: `__proto__`, `prototype` and `constructor`. Choose another.
-
-```text wrong
-let m = {"constructor": 1}
-```
-
-```result
-Line 1: NO NAME constructor
-```
-
-### `WANTED A NAME OR [ AFTER ?.`
-
-Nothing that can be read follows `?.`. Write a name or an index after it.
-
-```text wrong
-let m = {}
-say m?.
-```
-
-```result
-Line 2: WANTED A NAME OR [ AFTER ?.
-```
-
-### `X IS A RESERVED WORD, NOT A NAME`
-
-A word of the language stands where a value is wanted. Use another name.
-
-```text wrong
-say end
-```
-
-```result
-Line 1: END IS A RESERVED WORD, NOT A NAME
-```
-
-### `CALL WANTS A FUNCTION`
-
-`call` has no values in its brackets. Give it the name of a function first.
-
-```text wrong
-say call()
-```
-
-```result
-Line 1: CALL WANTS A FUNCTION: call(f, ...)
-```
-
-### `MAP WANTS (LIST, FN)`
-
-`map`, `filter`, `find`, `any` or `all` has the wrong number of values. Give a list and the name of a function.
-
-```text wrong
-say map([1, 2])
-```
-
-```result
-Line 1: MAP WANTS (LIST, FN)
-```
-
-## Errors in statements
-
-These are found before the script runs. [Statements](spl-statements.md) and [Functions](spl-functions.md) have the rules.
-
-### `LET WANTS A NAME`
-
-What follows `let` is not a plain name. A part of a map is set without `let`.
-
-```text wrong
-let note.v = 80
-```
-
-```result
-Line 1: LET WANTS A NAME
-```
-
-### `LET WANTS =`
-
-The sign `=` is missing after the name.
-
-```text wrong
-let tempo 120
-```
-
-```result
-Line 1: LET WANTS =
-```
-
-### `X IS A RESERVED WORD: PICK ANOTHER NAME`
-
-A word of the language is used as a name. [Reserved words](spl-lexical.md#reserved-words) lists them.
-
-```text wrong
-let in = 3
-```
-
-```result
-Line 1: IN IS A RESERVED WORD: PICK ANOTHER NAME
-```
-
-### `X IS RESERVED (ONE OF SPL'S OWN FUNCTIONS)`
-
-A function, a parameter or a `for` variable has the name of a built-in function. Choose another name.
-
-```text wrong
-for index in [1, 2]
-  say index
-end
-```
-
-```result
-Line 1: INDEX IS RESERVED (ONE OF SPL'S OWN FUNCTIONS): PICK ANOTHER NAME
-```
-
-### `END WITH NOTHING TO END`
-
-There are more lines with `end` than blocks. Remove one, or add the line that begins the block.
 
 ```text wrong
 say 1
@@ -256,356 +112,22 @@ end
 ```
 
 ```result
-Line 2: END WITH NOTHING TO END
+Line 2: This end has nothing to end
 ```
 
-### `IF WITHOUT END`
-
-A block has no `end`. The first word is that of the block: `IF`, `REPEAT`, `FOR`, `WHILE`, `DEF`, `EFFECT` or `MANGLE`. The line is the one that begins it.
+To count, go through a range.
 
 ```text wrong
-if song.bpm > 100
-  say "fast"
-```
-
-```result
-Line 1: IF WITHOUT END
-```
-
-### `ELSE WITHOUT IF`
-
-There is no open `if`, or the `if` has an `else` already.
-
-```text wrong
-else
-  say 1
+for i in 4
+  say i
 end
 ```
 
 ```result
-Line 1: ELSE WITHOUT IF
+Line 1: for goes through a list, a text or a map
 ```
 
-### `ELIF WITHOUT IF`
-
-There is no open `if`, or the line comes after its `else`. Put every `elif` before the `else`.
-
-```text wrong
-if true
-  say 1
-else
-  say 2
-elif false
-  say 3
-end
-```
-
-```result
-Line 5: ELIF WITHOUT IF
-```
-
-### `REPEAT N, OR REPEAT N AS A NAME`
-
-Something other than `as` and a name follows the count.
-
-```text wrong
-repeat 4 times
-  say 1
-end
-```
-
-```result
-Line 1: REPEAT N, OR REPEAT N AS A NAME
-```
-
-### `FOR WANTS A NAME`
-
-What follows `for` is not a plain name.
-
-```text wrong
-for 3 in [1, 2]
-end
-```
-
-```result
-Line 1: FOR WANTS A NAME: FOR X IN XS
-```
-
-### `FOR X IN XS`
-
-The word `in` is missing after the name.
-
-```text wrong
-for x of [1, 2]
-  say x
-end
-```
-
-```result
-Line 1: FOR X IN XS
-```
-
-### `FOR X IN XS, OR FOR X IN XS AS I`
-
-Something other than `as` and a name follows the list.
-
-```text wrong
-for x in [1, 2] by 2
-  say x
-end
-```
-
-```result
-Line 1: FOR X IN XS, OR FOR X IN XS AS I
-```
-
-### `AS WANTS A NAME`
-
-What follows `as` is not a plain name.
-
-```text wrong
-for x in [1, 2] as 3
-  say x
-end
-```
-
-```result
-Line 1: AS WANTS A NAME
-```
-
-### `BREAK OUTSIDE A LOOP`
-
-`break` is not inside a `repeat`, `for` or `while` of the same function. To stop a function, use `return`.
-
-```text wrong
-if song.bpm > 100
-  break
-end
-```
-
-```result
-Line 2: BREAK OUTSIDE A LOOP
-```
-
-### `CONTINUE OUTSIDE A LOOP`
-
-The same, for `continue`.
-
-```text wrong
-continue
-```
-
-```result
-Line 1: CONTINUE OUTSIDE A LOOP
-```
-
-### `DEF WANTS A NAME`
-
-No plain name follows `def`.
-
-```text wrong
-def 3()
-end
-```
-
-```result
-Line 1: DEF WANTS A NAME
-```
-
-### `DEF F(A, B)`
-
-The brackets after the name of a function are missing, or two parameters have no comma between them.
-
-```text wrong
-def louder
-  return 1
-end
-```
-
-```result
-Line 1: DEF F(A, B)
-```
-
-### `A FUNCTION'S INPUTS ARE NAMES`
-
-A parameter is not a plain name. A default value goes after its name, as in `by = 10`.
-
-```text wrong
-def louder(10)
-  return 10
-end
-```
-
-```result
-Line 1: A FUNCTION'S INPUTS ARE NAMES
-```
-
-### `X TWICE`
-
-Two parameters have the same name.
-
-```text wrong
-def add(n, n)
-  return n
-end
-```
-
-```result
-Line 1: N TWICE
-```
-
-### `X IS MADE TWICE`
-
-Two functions of the script have the same name. Rename one.
-
-```text wrong
-def f()
-  return 1
-end
-def f()
-  return 2
-end
-```
-
-```result
-Line 4: F IS MADE TWICE
-```
-
-### `RETURN OUTSIDE A FUNCTION`
-
-`return` is not inside a `def`. To print a value, use `say`.
-
-```text wrong
-return 4
-```
-
-```result
-Line 1: RETURN OUTSIDE A FUNCTION
-```
-
-### `USE GOES AT THE TOP`
-
-`use` is inside a block. Move it to the top of the script.
-
-```text wrong
-if true
-  use "euclid"
-end
-```
-
-```result
-Line 2: USE GOES AT THE TOP
-```
-
-### `USE "A-LIBRARY"`
-
-What follows `use` is not a string, or the string is not a name of small letters, digits and hyphens.
-
-```text wrong
-use euclid
-```
-
-```result
-Line 1: USE "A-LIBRARY"
-```
-
-### `THE SONG CHANGES BY ITS COMMANDS, NOT BY =`
-
-A part of `song` or `here` is assigned. Use the [command](spl-commands.md) for that setting.
-
-```text wrong
-song.tracks[0].name = "KIT"
-```
-
-```result
-Line 1: THE SONG CHANGES BY ITS COMMANDS, NOT BY =
-```
-
-### `A COMMAND'S ARGUMENTS ARE NAME=VALUE`
-
-A value after a command has no name. Most commands with one setting call it `value`.
-
-```text wrong
-song.bpm 96
-```
-
-```result
-Line 1: A COMMAND'S ARGUMENTS ARE NAME=VALUE
-```
-
-### `NO ARGUMENT X`
-
-An argument has one of the three names that no map can have.
-
-```text wrong
-song.bpm __proto__=1
-```
-
-```result
-Line 1: NO ARGUMENT __proto__
-```
-
-## Errors while loading libraries
-
-These come after the text is read and before the first statement. [Modules](spl-modules.md) has the rules.
-
-### `NO LIBRARY X`
-
-No library has the name. The [library reference](ref/lib-theory.md) lists them.
-
-```text wrong
-use "rythm"
-```
-
-```result
-Line 1: NO LIBRARY RYTHM
-```
-
-## Errors about names and functions
-
-These come when a statement is reached.
-
-### `NO NAME X`
-
-The name has no value yet. When a name of nearly the same spelling exists, the message proposes it. Inside a function, a name of the script is not known: give it to the function in the brackets.
-
-```text wrong
-let counter = 1
-say countr
-```
-
-```result
-Line 2: NO NAME COUNTR. Did you mean counter?
-```
-
-### `NO NAME X here`
-
-The name differs from one of the script in capital letters only. Write it in the same way.
-
-```text wrong
-let Total = 1
-say total
-```
-
-```result
-Line 2: NO NAME TOTAL here. A function sees what it is given: put it in the brackets
-```
-
-### `NO NAME X: LET MAKES ONE`
-
-A value is given to a name that was never made. Use `let` the first time.
-
-```text wrong
-tempo = 120
-```
-
-```result
-Line 1: NO NAME TEMPO: LET MAKES ONE
-```
-
-### `X IS ALREADY A NAME: SET IT WITHOUT LET`
-
-`let` is used a second time for a name. Remove the word `let`.
+A name is made with `let` once, and set without it after that.
 
 ```text wrong
 let n = 1
@@ -613,24 +135,30 @@ let n = 2
 ```
 
 ```result
-Line 2: N IS ALREADY A NAME: SET IT WITHOUT LET
+Line 2: n is already a name: set it without let
 ```
 
-### `NO FUNCTION X`
-
-No function has the name. The `use` line of its library may be missing. A command takes no brackets: write `song.init`, not `song.init()`.
-
 ```text wrong
-say euclid(8, 3, 0)
+n = 2
 ```
 
 ```result
-Line 1: NO FUNCTION EUCLID
+Line 1: There is no name n. Make it with let
 ```
 
-### `F TAKES 2, GOT 1`
+A function does not see the names of the script around it.
 
-A function made with `def` was called with another number of values than it has parameters.
+```text wrong
+let total = 4
+def half()
+  return total / 2
+end
+say half()
+```
+
+```result
+Line 3: There is no name total
+```
 
 ```text wrong
 def add(a, b)
@@ -640,158 +168,57 @@ say add(1)
 ```
 
 ```result
-Line 4: ADD TAKES 2, GOT 1. Try add(a, b)
+Line 4: add takes 2, not 1. Try add(a, b)
 ```
 
-### `CALL WANTS A FUNCTION'S NAME, NOT X`
-
-The first value of `call` is not the name of a function made with `def`. A built-in function cannot be called in this way.
-
 ```text wrong
-say call(3)
+say 1
+use "theory"
 ```
 
 ```result
-Line 1: CALL WANTS A FUNCTION'S NAME, NOT 3
+it runs
 ```
 
-### `MAP WANTS A FUNCTION'S NAME`
-
-The second value of `map`, `filter`, `find`, `any` or `all` is not the name of a function.
-
 ```text wrong
-say map([1, 2], 3)
+use "rythm"
 ```
 
 ```result
-Line 1: MAP WANTS A FUNCTION'S NAME
+Line 1: There is no library rythm. Did you mean rhythm?
 ```
 
-### `MAP WANTS A LIST`
+## Values
 
-The first value of `map`, `filter`, `find`, `any` or `all` is not a list.
+[Types and values](spl-types.md) has the rules.
 
-```text wrong
-say map(5, abs)
-```
-
-```result
-Line 1: MAP WANTS A LIST
-```
-
-### `MAP RUNS NO FUNCTION THAT RUNS A COMMAND: F`
-
-The function given to `map` or a relation of it runs a command, itself or through another function. Use a `for` loop.
-
-```text wrong
-def fast(n)
-  song.bpm value=n
-end
-map([100, 120], fast)
-```
-
-```result
-Line 4: MAP RUNS NO FUNCTION THAT RUNS A COMMAND: FAST
-```
-
-### `CALL RUNS NO FUNCTION THAT RUNS A COMMAND: F`
-
-The same, for `call`. Call the function by its name.
-
-```text wrong
-def fast(n)
-  song.bpm value=n
-end
-call(fast, 120)
-```
-
-```result
-Line 4: CALL RUNS NO FUNCTION THAT RUNS A COMMAND: FAST
-```
-
-## Errors about values
-
-These come when a statement is reached. [Types and values](spl-types.md) has the rules.
-
-### `X WANTS NUMBERS`
-
-An operator or a number function was given something else. `X` is the operator or the function. A common cause is a part that does not exist, which gives `none`.
+A part that a map does not have is `none`. This is the usual way to meet it.
 
 ```text wrong
 say song.tempo_ + 1
 ```
 
 ```result
-Line 1: + WANTS NUMBERS
+Line 1: + wants numbers, not none
 ```
-
-### `MINUS WANTS A NUMBER`
-
-A minus sign stands before something that is not a number.
-
-```text wrong
-say -"3"
-```
-
-```result
-Line 1: MINUS WANTS A NUMBER
-```
-
-### `DIVIDED BY 0`
-
-The right side of `/` or `%` is 0.
-
-```text wrong
-say 16 % 0
-```
-
-```result
-Line 1: DIVIDED BY 0
-```
-
-### `NOT A NUMBER: X`
-
-`num` was given a text that is not a number.
 
 ```text wrong
 say num("12 bars")
 ```
 
 ```result
-Line 1: NOT A NUMBER: 12 bars
+Line 1: This is no number: 12 bars
 ```
 
-### `REPEAT WANTS A NUMBER, 0 OR MORE`
-
-The count of a `repeat` is negative, or is not a number.
-
 ```text wrong
-repeat "4"
-  say 1
-end
+say 16 % 0
 ```
 
 ```result
-Line 1: REPEAT WANTS A NUMBER, 0 OR MORE
+Line 1: This divides by 0
 ```
 
-### `FOR WANTS A LIST, A STRING OR A MAP`
-
-`for` was given a number, a boolean or `none`. To count, use `range`.
-
-```text wrong
-for i in 4
-  say i
-end
-```
-
-```result
-Line 1: FOR WANTS A LIST, A STRING OR A MAP
-```
-
-### `NO PLACE 2 IN A LIST OF 2`
-
-A place that does not exist is set. Places are counted from 0. To add an item, use `push`.
+Places are counted from 0. To add to a list, use `push`.
 
 ```text wrong
 let xs = [1, 2]
@@ -799,38 +226,8 @@ xs[2] = 3
 ```
 
 ```result
-Line 2: NO PLACE 2 IN A LIST OF 2
+Line 2: There is no place 2 in a list of 2
 ```
-
-### `A LIST'S PLACES ARE WHOLE NUMBERS`
-
-The index of a list is a fraction or a string. Use `floor`.
-
-```text wrong
-let xs = [1, 2]
-xs[0.5] = 3
-```
-
-```result
-Line 2: A LIST'S PLACES ARE WHOLE NUMBERS
-```
-
-### `ONLY A LIST OR A MAP HAS PARTS TO SET`
-
-A part of a string, a number, a boolean or `none` is set.
-
-```text wrong
-let name = "kick"
-name[0] = "K"
-```
-
-```result
-Line 2: ONLY A LIST OR A MAP HAS PARTS TO SET
-```
-
-### `NOTHING AT X`
-
-A part in the middle of an assignment does not exist. Make it first, as in `m.a = {}`.
 
 ```text wrong
 let m = {}
@@ -838,197 +235,88 @@ m.a.b = 1
 ```
 
 ```result
-Line 2: NOTHING AT A
+Line 2: There is nothing at a
 ```
-
-### `NO SUCH PART: X`
-
-A part has one of the three names that no map can have.
-
-```text wrong
-let m = {}
-m["constructor"] = 1
-```
-
-```result
-Line 2: NO SUCH PART: constructor
-```
-
-### `SLICE WANTS A LIST OR A STRING`
-
-`slice` was given another type.
-
-```text wrong
-say slice(5, 1)
-```
-
-```result
-Line 1: SLICE WANTS A LIST OR A STRING
-```
-
-### `JOIN WANTS A LIST`
-
-`join` was given another type.
-
-```text wrong
-say join("abc", ",")
-```
-
-```result
-Line 1: JOIN WANTS A LIST
-```
-
-### `KEYS WANTS A MAP`
-
-`keys` was given another type.
-
-```text wrong
-say keys([1, 2])
-```
-
-```result
-Line 1: KEYS WANTS A MAP
-```
-
-### `PUSH WANTS A LIST`
-
-`push` was given another type first. The list comes before the item.
-
-```text wrong
-push(60, [])
-```
-
-```result
-Line 1: PUSH WANTS A LIST
-```
-
-### `POP WANTS A LIST`
-
-`pop` was given another type.
-
-```text wrong
-pop("abc")
-```
-
-```result
-Line 1: POP WANTS A LIST
-```
-
-### `SORT WANTS A LIST`
-
-`sort` was given another type.
-
-```text wrong
-say sort("cba")
-```
-
-```result
-Line 1: SORT WANTS A LIST
-```
-
-### `SUM WANTS A LIST OF NUMBERS`
-
-`sum` was given another type, or a list with something other than numbers.
-
-```text wrong
-say sum([1, "2"])
-```
-
-```result
-Line 1: SUM WANTS A LIST OF NUMBERS
-```
-
-### `RANGE WANTS NUMBERS`
-
-`range` was given something else, or a distance of 0.
-
-```text wrong
-say range(0, 10, 0)
-```
-
-```result
-Line 1: RANGE WANTS NUMBERS
-```
-
-### `SEED WANTS A NUMBER`
-
-`seed` was given another type.
-
-```text wrong
-seed("a")
-```
-
-```result
-Line 1: SEED WANTS A NUMBER
-```
-
-### `RANDINT WANTS NUMBERS`
-
-`randint` was given another type.
-
-```text wrong
-say randint("a", 2)
-```
-
-```result
-Line 1: RANDINT WANTS NUMBERS
-```
-
-### `PICK WANTS A LIST WITH SOMETHING IN IT`
-
-`pick` was given another type or an empty list. Test the length first.
 
 ```text wrong
 say pick([])
 ```
 
 ```result
-Line 1: PICK WANTS A LIST WITH SOMETHING IN IT
+Line 1: pick wants a list with something in it
 ```
 
-### `FORMAT WANTS A STRING AND A MAP`
+## Commands
 
-`format` was given other types.
+[Commands in a script](spl-commands.md) has the rules.
 
 ```text wrong
-say format("{n} bars", 4)
+song.temp value=96
 ```
 
 ```result
-Line 1: FORMAT WANTS A STRING AND A MAP
+Line 1: There is no command song.temp
 ```
 
-### `Use a whole number from 0 to 100 for this knob`
-
-`knobvalue` was given a text that it cannot read for a control without units.
-
 ```text wrong
-say knobvalue({}, "5 ms")
+pattern.length track=2 value=32
 ```
 
 ```result
-Line 1: Use a whole number from 0 to 100 for this knob.
+Line 1: pattern.length takes no track. It takes value
 ```
 
-### `Use LOW to HIGH in quotes`
-
-`knobvalue` was given a value outside the range of the control, or in another unit. The message gives the range.
-
 ```text wrong
-say knobvalue({label: "CUTOFF", low: 20, high: 20000, unit: "Hz", scale: "exp"}, "5 ms")
+track.select
 ```
 
 ```result
-Line 1: CUTOFF. Use 20Hz to 20000Hz in quotes or a whole number from 0 to 100.
+Line 1: track.select needs track=: the track, from 0
 ```
 
-## Errors about limits
+```text wrong
+track.level 70
+```
+
+```result
+Line 1: track.level is given its value by name: track.level value=70
+```
+
+A track is named or numbered.
+
+```text wrong
+track.select track="BAS"
+```
+
+```result
+Line 1: track.select: there is no track "BAS". Did you mean "BASS"?
+```
+
+A command that cannot be done now says why.
+
+```text wrong
+preset.load for="patch" name="NO SUCH SOUND" track=2
+```
+
+```result
+Line 1: preset.load cannot run here: There is no patch called NO SUCH SOUND
+```
+
+The song is read as a map, and changed by commands alone.
+
+```text wrong
+song.bpm = 120
+```
+
+```result
+Line 1: The song changes by its commands, not by =: song.bpm value=120
+```
+
+## Limits
 
 A run has [limits](spl-evaluation.md#limits), so that a mistake cannot stop the program.
 
-### `MORE THAN 50000000 STEPS`
-
-The run is too long. The usual cause is a `while` whose test never becomes false. A line at a console has a smaller number in the message.
+The usual cause is a `while` whose test never becomes false.
 
 ```text wrong
 let n = 1
@@ -1038,12 +326,10 @@ end
 ```
 
 ```result
-Line 2: MORE THAN 50000000 STEPS
+Line 2: This takes more than 50000000 steps. Is there a loop that does not end?
 ```
 
-### `MORE THAN 5000 COMMANDS`
-
-Too many commands in one run. Give one command a longer list.
+Give one command a longer list.
 
 ```text wrong
 repeat 5001
@@ -1052,25 +338,10 @@ end
 ```
 
 ```result
-Line 2: MORE THAN 5000 COMMANDS
+Line 2: This takes more than 5000 commands
 ```
 
-### `REPEAT 1048576 AT MOST`
-
-The count of a `repeat` is too large.
-
-```text wrong
-repeat 2000000
-end
-```
-
-```result
-Line 1: REPEAT 1048576 AT MOST
-```
-
-### `CALLS 256 DEEP AT MOST`
-
-Functions call one another more than 256 deep. A function that calls itself needs a case in which it does not.
+A function that calls itself needs a case in which it does not.
 
 ```text wrong
 def f(n)
@@ -1080,140 +351,7 @@ f(0)
 ```
 
 ```result
-Line 2: CALLS 256 DEEP AT MOST
-```
-
-### `A STRING OF 65536 AT MOST`
-
-`+` would make a longer string.
-
-```text wrong
-let s = "x"
-repeat 17
-  s = s + s
-end
-```
-
-```result
-Line 3: A STRING OF 65536 AT MOST
-```
-
-### `A LIST OF 65536 AT MOST`
-
-A list would be longer.
-
-```text wrong
-say len(range(70000))
-```
-
-```result
-Line 1: A LIST OF 65536 AT MOST
-```
-
-### `A LIST OF 0 TO 65536`
-
-`list` was given a length outside these limits.
-
-```text wrong
-say list(-1, 0)
-```
-
-```result
-Line 1: A LIST OF 0 TO 65536
-```
-
-### `FILL GOES 32 DEEP AT MOST`
-
-A map given to `fill` has more than 32 maps inside one another.
-
-```text wrong
-let a = {}
-let b = a
-repeat 40
-  b.x = {}
-  b = b.x
-end
-say fill(a, a)
-```
-
-```result
-Line 7: FILL GOES 32 DEEP AT MOST
-```
-
-## Errors of commands
-
-[Commands in a script](spl-commands.md) has the rules.
-
-### `NO COMMAND X`
-
-No command that a script can give has the name. A near spelling follows when there is one.
-
-```text wrong
-song.temp value=96
-```
-
-```result
-Line 1: NO COMMAND song.temp
-```
-
-### `X: TAKES NO Y`
-
-The command has no argument with that name. When the name is `t`, select the track first with `track.select`.
-
-```text wrong
-pattern.len t=2 value=32
-```
-
-```result
-Line 1: PATTERN.LEN: TAKES NO T
-```
-
-### `X: NEEDS Y`
-
-An argument that the command must have is missing.
-
-```text wrong
-track.select
-```
-
-```result
-Line 1: TRACK.SELECT: NEEDS T
-```
-
-### `X: Y IS V, NOT T`
-
-The value of an argument has the wrong type. `INT` is a whole number, `NUM` a number, `STR` a string, `BOOL` true or false, `OBJ` a map.
-
-```text wrong
-track.select t="BASS"
-```
-
-```result
-Line 1: TRACK.SELECT: T IS "BASS", NOT INT
-```
-
-### `X REFUSED`
-
-The command cannot be done now. The reason follows when the command gives one. [Refusal](spl-commands.md#refusal) lists what to check when it does not.
-
-```text wrong
-preset.load for="patch" name="NO SUCH SOUND" t=2
-```
-
-```result
-Line 1: preset.load REFUSED
-```
-
-### `X ASKS FOR A VALUE: GIVE IT VALUE=`
-
-The command asks for a text when it is clicked. In a script, give it as `value`.
-
-```text wrong
-track.rename t=2
-```
-
-```result
-Line 1: track.rename ASKS FOR A VALUE: GIVE IT VALUE=
+Line 2: Functions call each other 256 deep at most
 ```
 
 ## Errors of a tutorial file
@@ -1341,23 +479,6 @@ let tutorial = {title: "One", song: "mine", about: "One step.", finish: "Done.",
 ```result
 song is "yours", or left out for a new song.
 ```
-
-## Messages without an example
-
-These depend on something outside the script.
-
-Table: Other messages
-
-| Message | Cause and remedy |
-| --- | --- |
-| `LIBRARY X, LINE N: MESSAGE` | A library has a mistake at its line N. Correct the library. |
-| `LIBRARY X DOES MORE THAN DEF AND USE` | A library has a statement that is not `def` or `use`. Move it into a function. |
-| `128 LIBRARIES AT MOST` | Too many libraries, counting those that others load. |
-| `MESSAGE (IN F, LINE N)` | The function `f` of a library stopped at its line N. The message in front is that of the function. |
-| `CALLS TOO DEEP` | An expression has too many brackets or calls inside one another for the browser. Divide it into several statements. |
-| Any other text | A `fail` in the script or in a library, or a [block](spl-blocks.md) with a reader of its own. |
-
-Libraries write their messages in ordinary sentences, such as `Start with A to G, as in C4. Check H2`. The page of each function lists them.
 
 ## Related topics
 

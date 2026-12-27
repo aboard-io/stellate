@@ -24,6 +24,6 @@ design.pixel name="CYCLE" knobs=["RINGS"] nodes=[
   ["out", "OUT", 750, 180, {"v": "sum"}]
 ]
 design.rename value="RINGS"
-design.control k=0 start=12 label="Density" unit="%" tip="Raise the density to pack more rings into the same space."
-vid.sel ch=0
+design.control knob=0 start=12 label="Density" unit="%" tip="Raise the density to pack more rings into the same space."
+vid.sel layer=0
 design.use

@@ -7,7 +7,7 @@ import {chromium, root, studio} from '../browser/site.mjs';
 
 const file = f => readFileSync(root + 'ui/spl/' + f, 'utf8');
 // a preset on the second track, playing four notes
-const line = name => `song.init\ntrack.select t=1\npreset.load for="patch" name=${JSON.stringify(name)} t=1\nnote.add notes=[{s: 0, n: 48, l: 3}, {s: 4, n: 53, l: 3}, {s: 8, n: 58, l: 3}, {s: 12, n: 63, l: 3}]\n`;
+const line = name => `song.init\ntrack.select track=1\npreset.load for="patch" name=${JSON.stringify(name)} track=1\nnote.add notes=[{s: 0, n: 48, l: 3}, {s: 4, n: 53, l: 3}, {s: 8, n: 58, l: 3}, {s: 12, n: 63, l: 3}]\n`;
 const MADE = {
   composer: 'band.newSong genre="HOUSE"\n',
   rack: file('racks/east.spl'),

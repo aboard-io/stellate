@@ -7,8 +7,8 @@ use "racks"
 # the row's knobs as names: rowknobs("A", 8) is {v1: "A1", v2: "A2" ...}, for a node's KNOBS
 def rowknobs(letter, stages)
   let names = {}
-  for k in range(stages)
-    names["v" + str(k + 1)] = letter + str(k + 1)
+  for k in 0..stages
+    names[f"v{k + 1}"] = letter + str(k + 1)
   end
   return names
 end
@@ -16,9 +16,9 @@ end
 # a gate a stage, STAGE 1 up to STAGES, read off the STEPS node SEQ. Returns their jacks
 def stagegates(m, seq, stages)
   let gates = []
-  for k in range(stages)
+  for k in 0..stages
     let n = str(k + 1)
-    let g = node(m, "stage" + n, "STAGE", {}, {out: "STAGE " + n}, {})
+    let g = node(m, f"stage{n}", "STAGE", {}, {out: f"STAGE {n}"}, {})
     set(g, "stage", k + 1)
     wire(seq, g, 0)
     gates = gates + [jack(g, 0)]
@@ -56,8 +56,8 @@ def sequencer960(r, name, rate)
   let shift = node(m, "shift", "GAIN", {in: "SHIFT"}, {}, {})
   let reset = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
   let knobs = fill({timing: "TIMING"}, rowknobs("C", 8))
-  for k in range(8)
-    knobs["play" + str(k + 1)] = "PLAY " + str(k + 1)
+  for k in 0..8
+    knobs[f"play{k + 1}"] = f"PLAY {k + 1}"
   end
   let seq = node(m, "seq", "STEPS", {}, {v: "ROW C"}, knobs)
   let a = node(m, "a", "ROW", {}, {v: "ROW A"}, rowknobs("A", 8))
@@ -72,7 +72,7 @@ def sequencer960(r, name, rate)
     wire(seq, part, 0)
   end
   return {ratecv: pace.cv, shift: jack(shift, 0), reset: jack(reset, 0), rowa: jack(a, 0), rowb: jack(b, 0), rowc: jack(seq, 1),
-          clock: jack(clock, 0), stages: stagegates(m, seq, 8), seq: seq}
+    clock: jack(clock, 0), stages: stagegates(m, seq, 8), seq: seq}
 end
 
 # @module CABINET 962 SWITCH
@@ -94,9 +94,9 @@ def shift962(r, name)
   let sum = ""
   for g in gates as k
     let n = str(k + 1)
-    let through = node(m, "in" + n, "MULT", {a: "IN " + n}, {}, {})
+    let through = node(m, f"in{n}", "MULT", {a: f"IN {n}"}, {}, {})
     wire(g.id, through, 1)
-    j["in" + n] = jack(through, 0)
+    j[f"in{n}"] = jack(through, 0)
     if sum == ""
       sum = through
     else
@@ -104,7 +104,7 @@ def shift962(r, name)
       if k == 2
         outs = {out: "OUT"}
       end
-      let s = node(m, "sum" + n, "ADD", {}, outs, {})
+      let s = node(m, f"sum{n}", "ADD", {}, outs, {})
       wire(sum, s, 0)
       wire(through, s, 1)
       sum = s
@@ -133,23 +133,23 @@ def triggers993(r, name)
   let j = {trig1: jack(t1, 0), trig2: jack(t2, 0)}
   let envs = []
   wire(key, t1, 0)
-  for k in range(3)
+  for k in 0..3
     let n = str(k + 1)
-    let from = node(m, "from" + n, "MIX", {}, {out: "T OUT " + n}, {x: "FROM " + n})
-    let e = node(m, "env" + n, "GAIN", {in: "ENV " + n}, {}, {})
+    let from = node(m, f"from{n}", "MIX", {}, {out: f"T OUT {n}"}, {x: f"FROM {n}"})
+    let e = node(m, f"env{n}", "GAIN", {in: f"ENV {n}"}, {}, {})
     set(from, "x", 0)
     wire(t1, from, 0)
     wire(t2, from, 1)
     envs = envs + [e]
-    j["tout" + n] = jack(from, 0)
-    j["env" + n] = jack(e, 0)
+    j[f"tout{n}"] = jack(from, 0)
+    j[f"env{n}"] = jack(e, 0)
   end
-  for v in range(2)
+  for v in 0..2
     let out = str(v + 1)
     let sum = ""
     for e in envs as k
       let n = str(k + 1)
-      let on = node(m, "e" + n + "v" + out, "GAIN", {}, {}, {amt: "E" + n + " TO V" + out})
+      let on = node(m, f"e{n}v{out}", "GAIN", {}, {}, {amt: f"E{n} TO V{out}"})
       set(on, "amt", 0)
       if k == v
         set(on, "amt", 1)
@@ -160,15 +160,15 @@ def triggers993(r, name)
       else
         let outs = {}
         if k == 2
-          outs = {out: "CV OUT " + out}
+          outs = {out: f"CV OUT {out}"}
         end
-        let s = node(m, "s" + n + "v" + out, "ADD", {}, outs, {})
+        let s = node(m, f"s{n}v{out}", "ADD", {}, outs, {})
         wire(sum, s, 0)
         wire(on, s, 1)
         sum = s
       end
     end
-    j["cv" + out] = jack(sum, 0)
+    j[f"cv{out}"] = jack(sum, 0)
   end
   return j
 end
@@ -181,11 +181,11 @@ def multiples994(r, name)
   let j = {}
   for l in ["A", "B"]
     let p = lower(l)
-    let first = node(m, p + "1", "GAIN", {in: "IN " + l}, {out: l + " 1"}, {})
-    j["in" + p] = jack(first, 0)
-    j[p + "1"] = jack(first, 0)
+    let first = node(m, f"{p}1", "GAIN", {in: f"IN {l}"}, {out: f"{l} 1"}, {})
+    j[f"in{p}"] = jack(first, 0)
+    j[f"{p}1"] = jack(first, 0)
     for n in ["2", "3"]
-      let g = node(m, p + n, "GAIN", {}, {out: l + " " + n}, {})
+      let g = node(m, p + n, "GAIN", {}, {out: f"{l} {n}"}, {})
       wire(first, g, 0)
       j[p + n] = jack(g, 0)
     end

@@ -29,7 +29,7 @@
     "label": "(string) The words beside the control"
    },
    "returns": "a map with `value`, the number now",
-   "example": "use \"controls\"\nlet octaves = slider(\"oct\", \"Octaves\", -2, 2, 1)\nsay \"Up \" + octaves.value + \" octave\"\nsay octaves",
+   "example": "use \"controls\"\nlet octaves = slider(\"oct\", \"Octaves\", -2, 2, 1)\nsay f\"Up {octaves.value} octave\"\nsay octaves",
    "see": [
     "controls:choice",
     "widgets:knob",
@@ -44,7 +44,7 @@
     "label": "(string) The words beside the control"
    },
    "returns": "a map with `value`, a list of 1 and 0",
-   "example": "use \"controls\"\nlet gate = steps(\"gate\", \"Gate\", [1, 0, 1, 1])\nfor on in gate.value as i\n  say \"Step \" + i + \": \" + on\nend",
+   "example": "use \"controls\"\nlet gate = steps(\"gate\", \"Gate\", [1, 0, 1, 1])\nfor on in gate.value as i\n  say f\"Step {i}: {on}\"\nend",
    "see": [
     "widgets:stepgrid",
     "controls:slider"
@@ -59,7 +59,7 @@
     "label": "(string) The words beside the control"
    },
    "returns": "a map with `value`, the place of the chosen name, and `selected`, the name itself",
-   "example": "use \"controls\"\nlet wave = choice(\"wave\", \"Wave\", [\"SINE\", \"SAW\", \"SQUARE\"], 1)\nsay wave.selected + \" is number \" + wave.value",
+   "example": "use \"controls\"\nlet wave = choice(\"wave\", \"Wave\", [\"SINE\", \"SAW\", \"SQUARE\"], 1)\nsay f\"{wave.selected} is number {wave.value}\"",
    "see": [
     "controls:slider",
     "controls:field"
@@ -74,7 +74,7 @@
     "label": "(string) The words beside the control"
    },
    "returns": "a map with `value`, the text now",
-   "example": "use \"controls\"\nlet name = field(\"name\", \"Name\", 24, \"MARA\")\nsay \"HELLO \" + name.value",
+   "example": "use \"controls\"\nlet name = field(\"name\", \"Name\", 24, \"MARA\")\nsay f\"HELLO {name.value}\"",
    "see": [
     "controls:choice"
    ]

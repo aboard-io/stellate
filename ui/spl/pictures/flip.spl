@@ -16,5 +16,5 @@ design.pixel name="FLIP" nodes=[
   ["rd", "READ", 510, 80, {"x": "x", "y": "yp"}],
   ["out", "OUT", 630, 80, {"v": "rd"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use

@@ -128,7 +128,7 @@ def lanes(m)
   for k in m
     n = max(n, len(m[k]))
   end
-  repeat min(n, 16) as i
+  for i in 0..min(n, 16)
     for c in "KSCHOTRB" as j
       if has(m, c)
         let ch = m[c][i]

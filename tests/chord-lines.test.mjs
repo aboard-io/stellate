@@ -27,7 +27,7 @@ const run = (id, args) => C.exec(id, { p: 0, ...args });
   ok('split at a beat; taken out with the rest on their bars, or closed');
 }
 { // in a script
-await put(4, 4, 4, 4); await window.S88Spl.run('chord.line p=0 i=1 at=7\nchord.split p=0 i=2 at=10\nchord.remove p=0 i=0 fill=true', A.splHost);
+await put(4, 4, 4, 4); await window.S88Spl.run('chord.line progression=0 chord=1 at=7\nchord.split progression=0 chord=2 at=10\nchord.remove progression=0 chord=0 fill=true', A.splHost);
   near(at(), [0, 7, 10, 12]); ok('the same in a script');
 }
 { // the row: every chord where the tracks have that beat, part after part and round after round; a chord that its part ends says so

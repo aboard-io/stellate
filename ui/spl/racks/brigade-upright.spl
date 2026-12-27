@@ -5,8 +5,8 @@
 # @about A soft low string, damped.
 use "complex"
 
-track.select t=1
+track.select track=1
 brigade(rack("BRIGADE UPRIGHT"), {pails: 0.4, tone: 0.35, ring: 2.2, hard: 0.15, grit: 0.15, breath: 0.4, hiss: 0.05, droop: 0.2, second: 0.15, place: 0.5, release: 0.12})
 patch.value key="gain" value=0.40
-pattern.len value=16
+pattern.length value=16
 note.add notes=acid(28, "0 . . 0 7 . 10 . 12 . . 10 7 . 3 5")

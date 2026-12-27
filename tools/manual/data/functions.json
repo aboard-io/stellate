@@ -150,7 +150,7 @@
    },
    "returns": "a number above 0. A power above about 709 gives `Infinity`, and one below about -745 gives 0",
    "errors": "`EXP WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
-   "example": "say exp(0)\nfor i in range(4)\n  say round(127 * exp(-i))\nend\nsay exp(1000)",
+   "example": "say exp(0)\nfor i in 0..4\n  say round(127 * exp(-i))\nend\nsay exp(1000)",
    "see": [
     "log",
     "pow"
@@ -552,7 +552,7 @@
   },
   "range": {
    "about": "Returns a list of numbers at equal distances. The end is never in the list, so `range(16)` holds 0 to 15.",
-   "syntax": "range(to)\nrange(from, to)\nrange(from, to, step)",
+   "syntax": "0..to\nfrom..to\nfrom..to by step",
    "params": {
     "from": "(number) The first number. With one value given, the list starts at 0.",
     "to": "(number) The end, which is not in the list.",
@@ -561,7 +561,7 @@
    "returns": "a list of numbers. It is empty when `from` is at or past `to`",
    "errors": "`RANGE WANTS NUMBERS` when a value is not a number, or when `step` is 0. It gives `A LIST OF 65536 AT MOST` when the list is longer than that",
    "notes": "To count down, give a step below 0: `range(4, 0)` is empty, and `range(4, 0, -1)` is not.",
-   "example": "say range(4)\nsay range(0, 16, 4)\nsay range(4, 0, -1)\nsay range(4, 0)\nsay range(0, 1, 0.25)",
+   "example": "say 0..4\nsay 0..16 by 4\nsay 4..0 by -1\nsay 4..0\nsay 0..1 by 0.25",
    "see": [
     "list",
     "len",
@@ -632,7 +632,7 @@
    "returns": "a number from -1 to 1",
    "errors": "`SIN WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
    "notes": "SPL has no name for pi. `atan2(0, -1)` returns it.",
-   "example": "let turn = 2 * atan2(0, -1)\nfor step in range(4)\n  say round(64 + 40 * sin(turn * step / 4))\nend\nsay sin(90)",
+   "example": "let turn = 2 * atan2(0, -1)\nfor step in 0..4\n  say round(64 + 40 * sin(turn * step / 4))\nend\nsay sin(90)",
    "see": [
     "cos",
     "tan",

@@ -24,9 +24,9 @@ song.name value="MINUET"
 song.bpm value=96
 song.key value=7
 song.scale value="MAJOR"
-track.select t=2
-preset.load for="patch" name="Harpsichord, sampled" t=2
-pattern.len value=12
+track.select track=2
+preset.load for="patch" name="Harpsichord, sampled" track=2
+pattern.length value=12
 note.add notes=line([[0, 74, 4], [4, 71, 4], [8, 79, 4]], 88)
 ```
 
@@ -37,13 +37,13 @@ Count ONE two three. The highest note is on three.
 The strings hold two notes for all three beats. The cello plays one low note on each beat. Both patterns have 12 steps too.
 
 ```spl
-track.select t=3
-preset.load for="patch" name="String section, sampled" t=3
-pattern.len value=12
+track.select track=3
+preset.load for="patch" name="String section, sampled" track=3
+pattern.length value=12
 note.add notes=line([[0, 67, 12], [0, 71, 12]], 64)
-track.select t=1
-preset.load for="patch" name="Cello, sampled" t=1
-pattern.len value=12
+track.select track=1
+preset.load for="patch" name="Cello, sampled" track=1
+pattern.length value=12
 note.add notes=line([[0, 43, 4], [4, 50, 4], [8, 50, 4]], 84)
 ```
 
@@ -54,8 +54,8 @@ Listen for the low G of the cello on ONE.
 Three bars of the ruler have 48 steps, and so do four turns of the dance. A section of three bars therefore ends where a turn ends.
 
 ```spl
-say "3 bars are " + 3 * 16 + " steps, and 4 turns are " + 4 * 12
-section.bars k=0 bars=3
+say f"3 bars are {3 * 16} steps, and 4 turns are {4 * 12}"
+section.bars section=0 bars=3
 ```
 
 Count through the point where the section starts again. The count of three goes on. Change `bars=3` to `bars=4` and run the cell again. The section now ends one beat into a turn, and the count breaks at the join.
@@ -65,14 +65,14 @@ Count through the point where the section starts again. The count of three goes 
 This cell gives the harpsichord a second pattern and puts it in a section of its own, between two sections with the first pattern.
 
 ```spl
-track.select t=2
+track.select track=2
 pattern.new
-pattern.len value=12
+pattern.length value=12
 note.add notes=line([[0, 76, 2], [2, 74, 2], [4, 72, 2], [6, 71, 2], [8, 69, 4]], 88)
 part(0, "TURN", 3, [-1, 0, 0, 0, -1, -1, -1, -1])
 part(1, "ANSWER", 3, [-1, 0, 1, 0, -1, -1, -1, -1])
 part(2, "TURN AGAIN", 3, [-1, 0, 0, 0, -1, -1, -1, -1])
-section.select k=0
+section.select section=0
 ```
 
 Listen for the falling line of the middle section, and count three across the joins.

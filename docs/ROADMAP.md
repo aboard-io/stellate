@@ -15,7 +15,7 @@
 - Thirty-two tracks, eight sends, four VCA groups, parallel track rendering, and 1.36 s delay compensation.
 - Twenty Mac plug-ins (VST3, AU, app) with packager, remover, rehearsal signing; Mac and iPhone builds compile again ([TARGETS.md](TARGETS.md)).
 - Video editor with nine cutting commands, sixteen glitch effects, ten wipes, and GPU picture shaders ([GLITCH.md](GLITCH.md)).
-- SPL v2 (pipes, lambdas, modules, CLI/LSP) and tests written in SPL ([SPL-V2.md](SPL-V2.md), [SPL-TESTS.md](SPL-TESTS.md)).
+- SPL as one language: one spelling, a formatter, a linter, and tests written in SPL ([SPL.md](SPL.md), [SPL-TESTS.md](SPL-TESTS.md)).
 - Learn and Compose start, and Fluent localization across eleven locales ([LANGUAGES.md](LANGUAGES.md)).
 - Bit-exact math across browser and native, faster microcode, vendored offline libraries, and rebuilt browser engine.
 

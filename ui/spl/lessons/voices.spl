@@ -12,16 +12,16 @@ step("An upward line")
 song.init
 song.name value="TWO VOICES"
 song.bpm value=76
-track.select t=2
-track.rename t=2 value="CELLO"
-preset.load for="patch" name="Cello, model" t=2
+track.select track=2
+track.rename track=2 value="CELLO"
+preset.load for="patch" name="Cello, model" track=2
 note.add notes=pulse([48, 50, 52, 53], 0, 4, 4, 84)
 say "Sing C, D, E, F with the cello. Trace its climb with one hand."
 
 step("Together")
-track.select t=3
-track.rename t=3 value="VIOLIN"
-preset.load for="patch" name="Violin, model" t=3
+track.select track=3
+track.rename track=3 value="VIOLIN"
+preset.load for="patch" name="Violin, model" track=3
 note.add notes=pulse([60, 62, 64, 65], 0, 4, 4, 78)
 say "The violin plays the same line one octave higher. Can you sing just the lower part?"
 say "The two lines keep the same distance. That is parallel motion."
@@ -33,7 +33,7 @@ say "Trace the cello up and the violin down. When are they closest?"
 say "The players move in opposite directions. Musicians call this contrary motion."
 
 step("One voice waits")
-note.edit i=2 l=8
-note.remove i=3
+note.edit note=2 length=8
+note.remove note=3
 say "The violin holds C as the cello climbs from E to F. Hear oblique motion."
 say "Choose SHOW. Write a violin line with a leap and a held note. Decide where the two players come closest."

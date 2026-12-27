@@ -1,7 +1,7 @@
 # What holds for every piece in the scores.
 
 test "{id} plays" for id in scripts("scores")
-  run_script("scores/" + id)
+  run_script(f"scores/{id}")
   let s = sound(4, none, 0)
   expect s.broken is 0
   expect s.silent is false

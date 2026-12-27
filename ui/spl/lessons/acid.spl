@@ -26,43 +26,43 @@ song.name value="ACID LESSON"
 song.bpm value=126
 song.key value=0
 song.scale value="MINOR"
-track.select t=1
-track.rename t=1 value="ACID"
-preset.load for="patch" name="Acid bass" t=1
-phrase.put t=1 bar=1 text="c2 ~ ~ ~"
+track.select track=1
+track.rename track=1 value="ACID"
+preset.load for="patch" name="Acid bass" track=1
+phrase.put track=1 bar=1 text="c2 ~ ~ ~"
 say "Listen to the low C. Leave a little space after it and count four beats."
-# @try step.pitch s=0 n=38
+# @try step.pitch step=0 pitch=38
 
 step("A LINE")
 # @view steps
 let first = firstpitch(notesof(1), 36)
-phrase.put t=1 bar=1 bars=1 style="intervals" text=notename(first) + " = +12 -12 +3 -3 +12 -5 -7 = +10 +2 -12 +3 +2 +2"
+phrase.put track=1 bar=1 bars=1 style="intervals" text=f"{notename(first)} = +12 -12 +3 -3 +12 -5 -7 = +10 +2 -12 +3 +2 +2"
 say "Listen for the jumps of an octave. Tap the pulse under the faster notes."
 say "Try switching a gate off. Can you keep the beat through the gap?"
 
 step("THE ACID MANGLE")
-track.select t=1
+track.select track=1
 if mangleat(1, "ACID") < 0
   mangle.add type="ACID"
 end
-mangle.param i=mangleat(1, "ACID") k="seed" value=7
-mangle.param i=mangleat(1, "ACID") k="density" value=40
+mangle.param slot=mangleat(1, "ACID") setting="seed" value=7
+mangle.param slot=mangleat(1, "ACID") setting="density" value=40
 say "Acid fills gaps as the pattern repeats. Listen for a new rhythm."
-# @try mangle.param i=0 k="seed" value=12
+# @try mangle.param slot=0 setting="seed" value=12
 
 step("SLIDE AND ACCENT")
-track.select t=1
+track.select track=1
 if mangleat(1, "SLIDE") < 0
   mangle.add type="SLIDE"
 end
-mangle.param i=mangleat(1, "SLIDE") k="slide" value=40
-mangle.param i=mangleat(1, "SLIDE") k="accent" value=35
+mangle.param slot=mangleat(1, "SLIDE") setting="slide" value=40
+mangle.param slot=mangleat(1, "SLIDE") setting="accent" value=35
 say "A slide joins pitches. An accent sharpens the attack. Try each one."
-# @try step.slide s=2
-# @try step.accent s=0
+# @try step.slide step=2
+# @try step.accent step=0
 
 step("THE FILTER MOVING")
-track.select t=1
+track.select track=1
 let moving = false
 for l in song.tracks[1].patterns[here.pattern].lanes
   if l.dst == "CUTOFF"
@@ -74,23 +74,23 @@ if not moving
 end
 say "The filter opens over one bar. When does the line sound brightest?"
 say "In Chicago, Phuture took an early tape of Acid Tracks to DJ Ron Hardy at the Music Box."
-# @try lane.set j=0 s=4 v=120
+# @try lane.set lane=0 step=4 value=120
 
 step("DRUMS UNDER IT")
-track.select t=0
+track.select track=0
 if len(notesof(0)) == 0
-  preset.load for="kit" name="Boom kit" t=0
+  preset.load for="kit" name="Boom kit" track=0
   beat("FOUR", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x.", O: "..............x."}, 104, 78, 122, 1)
 end
 say "Clap on two and four. Can you keep that pulse while you follow the bass?"
-# @try track.select t=1
+# @try track.select track=1
 
 step("A SONG")
 part(0, "ACID ALONE", 4, [-1, song.tracks[1].cur, -1, -1, -1, -1, -1, -1])
 part(1, "ACID", 8, [song.tracks[0].cur, song.tracks[1].cur, -1, -1, -1, -1, -1, -1])
 again(2, 0, 2)
-track.select t=1
+track.select track=1
 play("song")
 # @beats 56
 say "The drums enter after four bars. When do they drop out?"
-# @try section.bars k=1 bars=16
+# @try section.bars section=1 bars=16

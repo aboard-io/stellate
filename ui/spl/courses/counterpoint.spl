@@ -13,22 +13,22 @@ song.name value="COUNTERPOINT"
 song.bpm value=80
 song.key value=0
 song.scale value="MAJOR"
-track.select t=1
-track.mode v=1
-preset.load for="patch" name="Cello, model" t=1
-track.rename t=1 value="CANTUS"
-track.select t=2
-track.mode v=1
-preset.load for="patch" name="Oboe, model" t=2
-track.rename t=2 value="LINE"
-track.select t=3
-track.mode v=1
-preset.load for="patch" name="Cello, model" t=3
-track.rename t=3 value="EX CANTUS"
-track.select t=5
-track.mode v=1
-preset.load for="patch" name="Oboe, model" t=5
-track.rename t=5 value="EX LINE"
+track.select track=1
+track.mode mode=1
+preset.load for="patch" name="Cello, model" track=1
+track.rename track=1 value="CANTUS"
+track.select track=2
+track.mode mode=1
+preset.load for="patch" name="Oboe, model" track=2
+track.rename track=2 value="LINE"
+track.select track=3
+track.mode mode=1
+preset.load for="patch" name="Cello, model" track=3
+track.rename track=3 value="EX CANTUS"
+track.select track=5
+track.mode mode=1
+preset.load for="patch" name="Oboe, model" track=5
+track.rename track=5 value="EX LINE"
 # the cantus of the examples, and of the tasks: a note a unit (half a bar), eight units, four bars
 let theme = "c4 d4 f4 e4 g4 f4 d4 c4"
 let given = "c4 e4 d4 g4 f4 e4 d4 c4"

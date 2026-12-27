@@ -5,8 +5,8 @@
 # @about A tap in the forge.
 use "monos"
 
-track.select t=1
+track.select track=1
 triphammer(rack("TRIPHAMMER DRIP"), {vol1: 0, vol2: 0, noise: 0.02, resonance: 1, cutoff: 900, filter_env: -0.18, filter_decay: 0.05, decay: 0.12, keys: 1, force_mod: 1, force2: 0, force4: 0, force5: 0.5, force6: 0, force8: 0.8, force1: 0.9, force3: 0.4, force7: 0.6})
 patch.value key="gain" value=4.00
-pattern.len value=16
+pattern.length value=16
 note.add notes=acid(60, "0 - - - - - - - - - - - - - - -")

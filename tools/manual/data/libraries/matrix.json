@@ -7,7 +7,7 @@
  "functions": {
   "matrixrack": {
    "about": "Gives a rack its lines, and five colors of panel to choose from.",
-   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, way.in1])\nplay(r, 300)",
+   "example": "use \"matrix-systems\"\ntrack.select track=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, way.in1])\nplay(r, 300)",
    "see": [
     "racks:rack",
     "design.matrix",
@@ -46,7 +46,7 @@
     "line": "(whole number) The line, 1 to 10. 0 switches the sliders off",
     "jacks": "(list) The jacks"
    },
-   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.filter, way.in1])\nplay(r, 300)",
+   "example": "use \"matrix-systems\"\ntrack.select track=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.filter, way.in1])\nplay(r, 300)",
    "see": [
     "matrix:control",
     "design.slider"
@@ -58,7 +58,7 @@
     "line": "(whole number) The line, 1 to 10. 0 switches the sliders off",
     "jacks": "(list) The jacks"
    },
-   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet e = envelopes1003(r, \"ENVELOPES\")\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.filter, way.in1])\ncontrol(1, [e.env1, f.fcv1])\nplay(r, 300)",
+   "example": "use \"matrix-systems\"\ntrack.select track=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet e = envelopes1003(r, \"ENVELOPES\")\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.filter, way.in1])\ncontrol(1, [e.env1, f.fcv1])\nplay(r, 300)",
    "see": [
     "matrix:sound",
     "design.slider"
@@ -70,7 +70,7 @@
     "row": "(whole number) The row of the upper cabinet, counted from 0",
     "line": "(whole number) The line, 1 to 10"
    },
-   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"TWO CABINETS\")\nlet c = maincabinet(r)\nsequencewing(r, c)\nplainvoice(c, [c.osc1.saw])\nlinked(0, \"below\", 3)\ncontrol(3, [c.seq.rowa, c.osc1.fm2])\nplay(r, 300)",
+   "example": "use \"matrix-systems\"\ntrack.select track=2\nlet r = rack(\"TWO CABINETS\")\nlet c = maincabinet(r)\nsequencewing(r, c)\nplainvoice(c, [c.osc1.saw])\nlinked(0, \"below\", 3)\ncontrol(3, [c.seq.rowa, c.osc1.fm2])\nplay(r, 300)",
    "see": [
     "design.link",
     "matrix-systems:sequencewing"

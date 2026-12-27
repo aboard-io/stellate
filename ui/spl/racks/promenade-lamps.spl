@@ -5,8 +5,8 @@
 # @about They come on one by one along the front.
 use "classics"
 
-track.select t=1
+track.select track=1
 promenade(rack("PROMENADE LAMPS"), {saw: 0, pulse: 1, width: 0.4, width_depth: 0.4, width_rate: 0.3, sub: 0.3, octave: 2, cutoff: 450, resonance: 0.4, env_amount: 0.25, attack: 0.02, decay: 1.6, sustain: 0.1, let_go: 1.8, walkers: 3, late: 14, stride: 2, pace: 0.35, company: 1})
 patch.value key="gain" value=-6.50
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 3, [0]], [2, 3, [7]], [4, 3, [12]], [6, 3, [16]], [8, 3, [19]], [10, 3, [23]], [12, 4, [19]], [16, 3, [-3]], [18, 3, [4]], [20, 3, [9]], [22, 3, [16]], [24, 3, [21]], [26, 3, [19]], [28, 4, [16]]])

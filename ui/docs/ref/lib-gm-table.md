@@ -126,7 +126,7 @@ Returns: (list of maps) 128 maps, each with `prog`, `name`, `label`, `family`, `
 ```spl alone
 use "gm-table"
 let models = filter(gm_table(), g => g.source == "model")
-say str(len(models)) + " physical models"
+say f"{len(models)} physical models"
 ```
 
 ```result
@@ -154,7 +154,7 @@ Returns: (map) The entry for that program.
 ```spl alone
 use "gm-table"
 let e = gm_entry(0)
-say e.source + ": " + e.preset
+say f"{e.source}: {e.preset}"
 ```
 
 ```result

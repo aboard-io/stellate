@@ -18,7 +18,7 @@ end
 # two numbers from one finger: .x across and .y up, each 0 to 100
 def xypad(key, xlabel, ylabel, x, y)
   let at = setting(key, [x, y])
-  return {kind: "xy", key: key, label: xlabel + " and " + ylabel, xlabel: xlabel, ylabel: ylabel, value: at, x: at[0], y: at[1]}
+  return {kind: "xy", key: key, label: f"{xlabel} and {ylabel}", xlabel: xlabel, ylabel: ylabel, value: at, x: at[0], y: at[1]}
 end
 
 # rows of steps to switch on and off: ROWS their names, INITIAL a line of x and . for each. .value is a list of lines

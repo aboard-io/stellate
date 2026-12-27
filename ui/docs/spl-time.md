@@ -18,7 +18,7 @@ A step can be divided. A note at `s: 0.5` starts half a step after the first. A 
 
 ```spl alone
 let notes = []
-repeat 6 as i
+for i in 0..6
   push(notes, {s: i * 4 / 3, n: 60 + i, l: 1, v: 100})
 end
 say notes[1]
@@ -43,7 +43,7 @@ Table: From one count to another
 
 ```spl alone
 def place(s)
-  return "bar " + (floor(s / 16) + 1) + ", beat " + (floor(s % 16 / 4) + 1) + ", step " + (s % 4 + 1)
+  return f"bar {floor(s / 16) + 1}, beat {floor(s % 16 / 4) + 1}, step {s % 4 + 1}"
 end
 say place(0)
 say place(22)
@@ -64,7 +64,7 @@ def step_seconds()
 end
 song.bpm value=120
 say step_seconds()
-say 32 * step_seconds() + " seconds for two bars"
+say f"{32 * step_seconds()} seconds for two bars"
 ```
 
 ```result
@@ -100,9 +100,9 @@ To write in another meter, choose the length of the patterns. A pattern in 3/4 h
 
 ```spl
 song.init
-track.select t=0
-pattern.len value=12
-note.add notes=[{s: 0, n: 0, v: 110}, {s: 4, n: 3, v: 80}, {s: 8, n: 3, v: 80}]
+track.select track=0
+pattern.length value=12
+note.add notes=[[0, 0, 1, 110], [4, 3, 1, 80], [8, 3, 1, 80]]
 say song.tracks[0].patterns[0].len
 ```
 
@@ -123,7 +123,7 @@ def meet(a, b)
   return n
 end
 say meet(16, 12)
-say meet(16, 7) / 16 + " bars"
+say f"{meet(16, 7) / 16} bars"
 ```
 
 ```result
@@ -143,12 +143,12 @@ let steps_ = slider("steps_", "Length of the second pattern", 3, 16, 7)
 ```spl
 song.init
 song.bpm value=110
-track.select t=0
-note.add notes=[{s: 0, n: 0}, {s: 8, n: 0}]
-preset.load for="patch" name="Synth pluck" t=2
-track.select t=2
-pattern.len value=steps_.value
-note.add notes=[{s: 0, n: 72, l: 1, v: 110}, {s: 2, n: 67, l: 1, v: 80}]
+track.select track=0
+note.add notes=[[0, 0], [8, 0]]
+preset.load for="patch" name="Synth pluck" track=2
+track.select track=2
+pattern.length value=steps_.value
+note.add notes=[[0, "C5", 1, 110], [2, "G4", 1, 80]]
 ```
 
 ## Lanes
@@ -167,13 +167,13 @@ Table: How a lane goes on
 
 ## Sections
 
-A section plays one scene for a number of bars. `section.bars k=0 bars=8` sets it. A pattern shorter than the section repeats, and one longer than the section is cut at its end.
+A section plays one scene for a number of bars. `section.bars section=0 bars=8` sets it. A pattern shorter than the section repeats, and one longer than the section is cut at its end.
 
 ```spl alone
-section.bars k=0 bars=4
+section.bars section=0 bars=4
 let section_ = song.sections[0]
 let pattern_ = song.tracks[2].patterns[0]
-say section_.bars * 16 / pattern_.len + " times"
+say f"{section_.bars * 16 / pattern_.len} times"
 ```
 
 ```result
@@ -194,8 +194,8 @@ Table: What moves a note in time
 | Human | Each note of a track, by a small amount that differs from note to note | [`track.human`](ref/cmd-track.md#track-human) |
 
 ```spl alone
-track.select t=0
-note.add notes=[{s: 4, n: 1, v: 110, o: 12}]
+track.select track=0
+note.add notes=[[4, 1, 1, 110, {o: 12}]]
 song.swing value=58
 track.groove value=-10
 say song.tracks[0].patterns[0].notes[0].o
@@ -212,7 +212,7 @@ Positions between steps can also be written directly, as `s: 4.12`. Prefer `o` f
 A few commands take a length as text, such as `"1/8"`, `"dotted 1/8"`, `"2 beats"` or `"6 steps"`. [`loop.length`](ref/cmd-loop.md#loop-length) is one.
 
 ```spl alone
-loop.length k=0 value="2 beats"
+loop.length loop=0 value="2 beats"
 say here.tapeTimes["2 beats"]
 say here.tapeTimes["dotted 1/8"]
 ```
@@ -225,11 +225,11 @@ say here.tapeTimes["dotted 1/8"]
 A text that the command cannot read is refused with a list of what it can.
 
 ```text wrong
-loop.length k=0 value="a while"
+loop.length loop=0 value="a while"
 ```
 
 ```result
-Line 1: CHOOSE 1 TO 64 STEPS. TRY "1/8", "3 BEATS" OR "2 BARS". USE "FREE" TO STOP BY HAND.
+Line 1: Choose 1 to 64 steps. Try "1/8", "3 beats" or "2 bars". Use "Free" to stop by hand.
 ```
 
 ## Related topics
