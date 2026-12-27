@@ -94,6 +94,20 @@ try {
     });
     assert.ok(got.marks > 0, 'something is marked'); assert.ok(got.most <= 1, got.most + ' timers at once');
   });
+  await check('nothing is written again that is as it was', async () => {
+    const got = await page.evaluate(async () => {
+      const { g } = S88Surface.page, same = {}, eye = new MutationObserver(l => { for (const m of l) if (m.oldValue === m.target.getAttribute(m.attributeName)) { const k = m.attributeName + ' of ' + (m.target.className.baseVal ?? m.target.className); same[k] = (same[k] || 0) + 1; } });
+      g.play(); await new Promise(r => setTimeout(r, 1000)); eye.observe(document.body, { subtree: true, attributes: true, attributeOldValue: true }); await new Promise(r => setTimeout(r, 1500)); eye.disconnect(); g.play(); await new Promise(r => setTimeout(r, 500));
+      return Object.entries(same).filter(([, n]) => n > 10);
+    });
+    assert.deepEqual(got, []);
+  });
+  await check('another track in the place of one does not go on with its LFO', async () => {
+    const [before, after] = await page.evaluate(async () => {
+      const past = () => S88ModLive.lfo(2, -1, 0, performance.now()), is = past()?.phase, tr = S88.song.tracks[2]; S88Doc.dispatch([S88Ops.set(['tracks', 2], { ...tr, name: 'ANOTHER' })], { label: 'ANOTHER' }); return [is, past()?.phase];
+    });
+    assert.ok(before > 0.001, 'it was somewhere: ' + before); assert.equal(after, 0); await wait(300);
+  });
   await check('the dot of the large LFO has its own look', async () => {
     await page.evaluate(() => S88Moving.show(2, -1, 0)); await page.waitForSelector('.lf-pic .run', { state: 'attached' }); await wait(600);
     const s = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.lf-pic .run'), '::before'); return [c.backgroundColor, c.width, c.boxShadow]; });

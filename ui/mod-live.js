@@ -67,7 +67,9 @@ function shape(l, p, held) {
 function sound(t, pad, now) {
   const key = t + '.' + pad, p = V.sound({ t, pad });
   let s = sounds.get(key);
-  if (!s) sounds.set(key, s = { at: now, l: [0, 1, 2, 3].map(() => ({ phase: 0, value: 0, held: [0.4, -0.5], past: new Array(HISTORY).fill(0), step: 0 })) });
+  // (another track that has come to this place has not been where this one was)
+  const name = M.song.tracks[t]?.name;
+  if (!s || s.name !== name) sounds.set(key, s = { name, at: now, l: [0, 1, 2, 3].map(() => ({ phase: 0, value: 0, held: [0.4, -0.5], past: new Array(HISTORY).fill(0), step: 0 })) });
   const routes = M.song.tracks[t]?.mode === 4 ? null : p?.mod;
   if (s.at === now && s.made && routes === s.routes) return s.l;
   if (!s.made || routes !== s.routes) {
