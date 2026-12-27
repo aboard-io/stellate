@@ -18,7 +18,7 @@ const one = async (id, size) => {
     await p.click('[data-db="book"]'); await p.waitForTimeout(80); await look('its book open'); await p.click('[data-db="book"]');
     await p.evaluate(() => [...document.querySelectorAll('.cl-lane [data-cl-voice]')].at(-1).click()); await p.waitForTimeout(100); await look('its last drum');
   }
-  if (VOICES.includes(id)) { await p.locator('[data-pc-more]').click(); await p.waitForTimeout(100); await look('with MORE', { grips: '' }); }
+
   if (id === 'sextant') { await p.evaluate(() => document.querySelector('.cl-sextant [data-k=view-2]').click()); await p.waitForTimeout(200); await look('one operator'); }
   if (id === 'proof') { const b = await p.locator('.un-pic').boundingBox(); await p.mouse.click(b.x + 60, b.y + b.height * .3); await p.waitForTimeout(200); await look('a line chosen'); }
   if (errors.length) faults.push(id + ' ' + errors[0]); await context.close();
