@@ -289,7 +289,7 @@ effect "FURNACE"
   handle LEAN1 across
   live level
 
-  preset "Warm a bass" { DRIVE: "3dB", CURVE1: "Valve", AMOUNT1: "10dB", LEAN1: "20%", FILTER1: "Low", WHERE1: "After", FREQ1: "4500Hz", RES1: 10 }
+  preset "Warm a bass" { CURVE1: "Tape", AMOUNT1: "7dB", LEAN1: "12%", FILTER1: "Low", WHERE1: "After", FREQ1: "3000Hz", RES1: 0 }
   preset "Glue the drums" { JOIN: "In a row", AMOUNT1: "8dB", CURVE2: "Soft", AMOUNT2: "4dB", ON3: "Off", SQUEEZE: "-20dB", RATIO: "3:1", ATTACK: "20ms", RELEASE: "90ms", KEYLOW: "110Hz" }
   preset "Dirty a break" { JOIN: "In a row", CURVE1: "Diode", AMOUNT1: "18dB", LEAN1: "30%", CURVE2: "Bits", AMOUNT2: "12dB", ON3: "Off", FILTER2: "Low", WHERE2: "After", FREQ2: "7500Hz", RATIO: "4:1", SQUEEZE: "-22dB", OUTPUT: "-3dB" }
   preset "Bite on a voice" { TONE: "3dB", PIVOT: "900Hz", UNTILT: "On", CURVE1: "Diode", AMOUNT1: "14dB", LEAN1: "25%", FILTER1: "Bell", FREQ1: "2400Hz", BELL1: "5dB", RES1: 15 }
@@ -297,15 +297,15 @@ effect "FURNACE"
   preset "Bass on a phone" { JOIN: "Bands", LOW: "140Hz", HIGH: "3000Hz", CURVE1: "Full rec", AMOUNT1: "9dB", CURVE2: "Valve", AMOUNT2: "16dB", LEVEL2: "3dB", CURVE3: "Soft", AMOUNT3: "3dB" }
   preset "Howl in key" { CURVE1: "Tape", AMOUNT1: "12dB", FEED: "104%", CLOCK: "Played", LOOPHIGH: "3000Hz", DIE: "0.4s", HOLD: "-20dB" }
   preset "Broken radio" { TONE: "4dB", JOIN: "In a row", CURVE1: "Hard", AMOUNT1: "16dB", FILTER1: "Band", FREQ1: "1300Hz", RES1: 28, CURVE2: "Noise", AMOUNT2: "18dB", FILTER2: "Band", WHERE2: "After", FREQ2: "1500Hz", RES2: 15, LEVEL2: "9dB", ON3: "Off", OUTPUT: "2dB" }
-  preset "Wreck it" { JOIN: "In a row", CURVE1: "Fold", AMOUNT1: "18dB", LEAN1: "35%", CURVE2: "Glass", AMOUNT2: "20dB", CURVE3: "Hard", AMOUNT3: "12dB", FILTER3: "Low", FREQ3: "5000Hz", FEED: "35%", MS: "23ms", SQUEEZE: "-24dB", RATIO: "6:1", OUTPUT: "-4dB" }
+  preset "Wreck it" { JOIN: "In a row", CURVE1: "Fold", AMOUNT1: "10dB", LEAN1: "35%", CURVE2: "Glass", AMOUNT2: "12dB", CURVE3: "Hard", AMOUNT3: "8dB", FILTER3: "Low", FREQ3: "5000Hz", FEED: "18%", MS: "23ms", LOOPLOW: "300Hz", SQUEEZE: "-18dB", RATIO: "3:1", OUTPUT: "-4dB" }
   preset "Tape on the whole mix" { CURVE1: "Tape", AMOUNT1: "4dB", LEAN1: "6%", RATIO: "1.5:1", SQUEEZE: "-18dB", ATTACK: "40ms", RELEASE: "200ms" }
-  preset "Loud and safe" { DRIVE: "3dB", JOIN: "In a row", CURVE1: "Soft", AMOUNT1: "6dB", CURVE2: "Tape", AMOUNT2: "4dB", ON3: "Off", RATIO: "4:1", SQUEEZE: "-20dB", ATTACK: "8ms", OUTPUT: "3dB" }
+  preset "Loud and safe" { JOIN: "In a row", CURVE1: "Soft", AMOUNT1: "4dB", CURVE2: "Tape", AMOUNT2: "3dB", ON3: "Off", RATIO: "4:1", SQUEEZE: "-20dB", ATTACK: "8ms", OUTPUT: "3dB" }
   preset "Fuzz in three bands" { JOIN: "Bands", LOW: "220Hz", HIGH: "2500Hz", CURVE1: "Tape", AMOUNT1: "12dB", CURVE2: "Hard", AMOUNT2: "26dB", LEAN2: "20%", CURVE3: "Soft", AMOUNT3: "8dB", LEVEL3: "-4dB", OUTPUT: "-3dB" }
   preset "Grit on the top only" { JOIN: "Bands", LOW: "250Hz", HIGH: "2200Hz", ON1: "Off", ON2: "Off", CURVE3: "Diode", AMOUNT3: "18dB", LEAN3: "30%", LEVEL3: "-1dB" }
   preset "Heavy low end" { JOIN: "Bands", LOW: "160Hz", HIGH: "2500Hz", CURVE1: "Valve", AMOUNT1: "12dB", LEVEL1: "3dB", ON2: "Off", ON3: "Off", OUTPUT: "-2dB" }
   preset "Ringing metal" { CURVE1: "Fold", AMOUNT1: "14dB", FILTER1: "Comb", FREQ1: "330Hz", RES1: 72, MORPH1: 35, WHERE1: "Before" }
-  preset "Dirty echo" { JOIN: "Echo", CURVE1: "Soft", AMOUNT1: "3dB", CURVE2: "Tape", AMOUNT2: "18dB", LEVEL2: "-5dB", FILTER2: "Band", FREQ2: "1200Hz", RES2: 8, FEED: "45%", CLOCK: "In time", LENGTH: "1/8 dot", LOOPLOW: "180Hz", LOOPHIGH: "4500Hz", GATE: "Off" }
-  preset "Dub that will not stop" { CURVE1: "Tape", AMOUNT1: "10dB", FEED: "78%", CLOCK: "In time", LENGTH: "1/4 dot", LOOPLOW: "200Hz", LOOPHIGH: "2500Hz", GATE: "Off", HOLD: "-10dB" }
+  preset "Dirty echo" { JOIN: "Echo", CURVE1: "Soft", AMOUNT1: "3dB", CURVE2: "Tape", AMOUNT2: "14dB", LEVEL2: "-12dB", FILTER2: "Band", FREQ2: "900Hz", RES2: 0, FEED: "30%", CLOCK: "In time", LENGTH: "1/8 dot", LOOPLOW: "250Hz", LOOPHIGH: "3000Hz", GATE: "Off" }
+  preset "Dub that will not stop" { CURVE1: "Tape", AMOUNT1: "10dB", FEED: "64%", CLOCK: "In time", LENGTH: "1/4 dot", LOOPLOW: "200Hz", LOOPHIGH: "2500Hz", GATE: "Off", HOLD: "-10dB" }
   preset "Plucked string" { CURVE1: "Soft", AMOUNT1: "6dB", FEED: "92%", CLOCK: "Played", LOOPHIGH: "6000Hz", GATE: "Off", HOLD: "-14dB" }
   preset "Worn keys" { JOIN: "In a row", CURVE1: "Tape", AMOUNT1: "12dB", CURVE2: "Bits", AMOUNT2: "9dB", FILTER2: "Low", WHERE2: "After", FREQ2: "4500Hz", RES2: 12, ON3: "Off", LEAN1: "20%" }
   preset "Piano through glass" { JOIN: "Parallel", CURVE1: "Soft", AMOUNT1: "5dB", CURVE2: "Glass", AMOUNT2: "16dB", LEVEL2: "-3dB", ON3: "Off", FILTER2: "Smear", FREQ2: "900Hz", RES2: 40 }
