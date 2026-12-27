@@ -73,9 +73,10 @@ int main(int argc, char** argv) {
         check(pool.slots <= 256 && pool.slots > 240 && pool.stolen > 0, "operators 256: shared by the tracks, the rest taken");
         const Heavy open = heavy(""), empty = heavy(",\"limits\":{}"), sixteen = heavy(",\"limits\":{}", 16);
         std::printf("     free: %d notes, %d operators, %d taken; on 16 tracks %d notes\n", open.voices, open.slots, open.stolen, sixteen.voices);
-        check(open.voices == 8 * 24 && open.slots == 8 * 24 * 2 && open.stolen == 0, "no limits: every note sounds, none taken");
+        // (since 2026-12-26 a song has room for as many voices as its tracks are likely to hold, sixteen each and 32 over, 256 at the most: Room.cpp)
+        check(open.voices == 8 * 16 + 32 && open.slots == open.voices * 2 && open.stolen == 8 * 24 - open.voices, "no limits: as many notes as the song has room for, each one taken counted once");
         check(open.out == empty.out, "and limits {} is the same, bit for bit");
-        check(sixteen.voices == 16 * 24 && sixteen.stolen == 0, "and on sixteen tracks");
+        check(sixteen.voices == 256 && sixteen.stolen == 16 * 24 - 256, "and on sixteen tracks, 256");
         const Heavy few = heavy(",\"limits\":{\"voices\":5}"), one = heavy(",\"limits\":{\"voices\":1}"), ops = heavy(",\"limits\":{\"operators\":7}");
         check(few.voices == 5 && one.voices == 1 && few.stolen > 0, "voices 5, and 1: never more sound at once");
         check(ops.slots <= 7 && ops.slots >= 6, "operators 7: three notes of two");

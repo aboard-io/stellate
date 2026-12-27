@@ -893,7 +893,7 @@ private:
     size_t leftSum_ = 0, leftBrief_ = 0;
     static void needWaves(const Song& s);
     void reclaim(const Room& r); // and no more, but for those in use
-    bool seat(int place);        // a voice at this place, made ready if there is none (false: there are no more)
+    bool seat(int place, bool counted = true);        // a voice at this place, made ready if there is none (false: there are no more)
     void letGo(Voice& v);        // everything it has borrowed, back
     void voicesUp(bool any);     // fours of voices at rest go back to the pool: those of the song before, or any
     void tidy();

@@ -201,7 +201,7 @@ size_t Engine::placeOf(const Voice& v) {
     return size_t(((layers ? numTracks : 0) + v.t) * numVoices + (layers ? v.slot - numVoices : v.slot));
 }
 
-bool Engine::seat(int place) {
+bool Engine::seat(int place, bool counted) {
     const auto fresh = [](Voice& v, int at) {
         const int run = at / numVoices;
         v.t = run % numTracks; v.slot = at % numVoices + (run < numTracks ? 0 : numVoices);
@@ -210,7 +210,7 @@ bool Engine::seat(int place) {
     if (voices.seat(place, fresh)) return true;
     voicesUp(true); // (fours whose voices all rest go to where one is needed)
     if (voices.seat(place, fresh)) return true;
-    ++trk[size_t(place / numVoices % numTracks)].stolen;
+    if (counted) ++trk[size_t(place / numVoices % numTracks)].stolen; // (one that looks through a track's places counts its note once)
     return false;
 }
 

@@ -729,12 +729,14 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         if (!seat(t * numVoices + vi)) return -1;
     } else if (tr.mode == MODE_POLY) {
         double best = 1e300;
+        bool full = false;
         for (int i = 0; i < numVoices; ++i) {
             const Voice& v = vs[i];
-            if (!v.on) { if (!seat(t * numVoices + i)) continue; vi = i; best = 0; break; } // (no more voices to be had: one of the track's own)
+            if (!v.on) { if (!seat(t * numVoices + i, false)) { full = true; continue; } vi = i; best = 0; break; } // (no more voices to be had: one of the track's own)
             const double s = (v.held ? 4 : 0) + (v.fadeStep > 0 ? -8 : 0) + double(audibility(v)) + double(v.age) * 1e-12;
             if (s < best) { best = s; vi = i; }
         }
+        if (full && best != 0) ++trk[size_t(t)].stolen; // (a note is taken, this one or the one it takes the voice of)
         if (best > 1e299) return -1; // (it has none, and there is none for it)
     }
     // a circuit kept running (KEEP) is struck again as it stands. One of several players is another matter: only one who has just let
@@ -1013,12 +1015,14 @@ int Engine::pressLayer(int t, int j, int note, int vel, int flags, int snd, int 
     retire(t, j, note);
     int vi = 0;
     double best = 1e300;
+    bool full = false;
     for (int i = 0; i < numVoices; ++i) {
         const Voice& v = voiceAt(t, numVoices + i);
-        if (!v.on) { if (!seat((numTracks + t) * numVoices + i)) continue; vi = i; best = 0; break; }
+        if (!v.on) { if (!seat((numTracks + t) * numVoices + i, false)) { full = true; continue; } vi = i; best = 0; break; }
         const double s = (v.held ? 4 : 0) + (v.fadeStep > 0 ? -8 : 0) + double(audibility(v)) + double(v.age) * 1e-12;
         if (s < best) { best = s; vi = i; }
     }
+    if (full && best != 0) ++trk[size_t(t)].stolen;
     if (best > 1e299) return -1;
     makeRoom(t, P.cost, numTracks * numVoices + t * numVoices + vi);
     Voice& v = voiceAt(t, numVoices + vi);
