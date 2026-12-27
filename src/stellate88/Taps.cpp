@@ -554,6 +554,14 @@ bool TapBank::placeWatched(TapPlace place) const {
     return false;
 }
 
+int TapBank::slotsWatched(int kind, int index) const {
+    int most = 0;
+    if (const Pool* p = blockActive ? poolPtr.load(std::memory_order_relaxed) : nullptr)
+        for (int i = 0; i < nBlockSlots; ++i)
+            if (const TapPlace& at = p->slots[blockSlots[i]].place; at.kind == kind && at.index == index) most = std::max(most, at.slot + 1);
+    return most;
+}
+
 bool TapBank::placeNeedsGr(TapPlace place) const {
     if (!blockActive) return false;
     Pool* p = poolPtr.load(std::memory_order_relaxed);

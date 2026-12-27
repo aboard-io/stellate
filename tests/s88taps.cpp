@@ -78,7 +78,7 @@ std::unique_ptr<Song> makeToneSong(int nTracks = 2) {
         tr.basePan = 0;
         tr.mute = 0;
         tr.solo = 0;
-        tr.nInserts = 0;
+        tr.inserts.size(0);
         tr.out = 0;
         tr.eq.on = 0;
         // Pure sine patch at unity envelope (ALGO_LAYER: all operators are carriers)
@@ -247,7 +247,7 @@ void testThreeBands() {
         const int hz[] = { 60, 900, 10000 };
         s->micro.push_back(makeSineSourceProg(hz[band], 0.7f));
         auto& tr = s->tracks[0];
-        tr.nInserts = 2;
+        tr.inserts.size(2);
         tr.inserts[0].type = INS_USER;
         tr.inserts[0].prog = 0;
         auto& mb = tr.inserts[1];
@@ -275,7 +275,7 @@ void testPlaceChanges() {
     auto s = makeToneSong();
     s->micro.push_back(makeLiveGrSplProg());
     auto& tr = s->tracks[1];
-    tr.nInserts = 1;
+    tr.inserts.size(1);
     tr.inserts[0].on = 1;
     tr.inserts[0].type = INS_USER;
     tr.inserts[0].prog = 0;
@@ -294,12 +294,12 @@ void testPlaceChanges() {
         }
     };
     check(-9.5f, 0);
-    tr.nInserts = 2;
+    tr.inserts.size(2);
     std::swap(tr.inserts[0], tr.inserts[1]);
     check(0, -9.5f);
     tr.inserts[1].type = INS_OFF;
     check(0, 0);
-    tr.nInserts = 0;
+    tr.inserts.size(0);
     check(0, 0);
     s->nTracks = 1;
     check(0, 0);
@@ -497,7 +497,7 @@ void testPitchOnTrack() {
     auto song = makeToneSong(1);
     song->micro.push_back(makeSineSourceProg(446, .4f));
     auto& tr = song->tracks[0];
-    tr.nInserts = 2;
+    tr.inserts.size(2);
     tr.inserts[0].type = INS_USER;
     tr.inserts[0].prog = 0;
     tr.inserts[1].type = INS_PITCHFIX;
@@ -555,7 +555,7 @@ void testLevelAndSpectrumSharedFft() {
     eng->prepare(48000, 256);
     auto sp = makeToneSong(2); Song& s = *sp;
     s.micro.push_back(makeSineSourceProg(1000.0, 0.5f)); // -6.02 dBFS 1 kHz sine
-    s.tracks[0].nInserts = 2;
+    s.tracks[0].inserts.size(2);
     s.tracks[0].inserts[0].type = INS_USER;
     s.tracks[0].inserts[0].prog = 0;
     s.tracks[0].inserts[0].on = 1;
@@ -612,7 +612,7 @@ void testAllDynamicsGainAndHits() {
     {
         auto sp = makeToneSong(2); Song& s = *sp;
         s.micro.push_back(makeSineSourceProg(440.0, 0.5f)); // -6 dBFS
-        s.tracks[0].nInserts = 2;
+        s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& comp = s.tracks[0].inserts[1];
         comp.type = INS_COMPRESSOR; comp.on = 1; comp.mix = 100;
@@ -645,7 +645,7 @@ void testAllDynamicsGainAndHits() {
         auto sp = makeToneSong(2); Song& s = *sp;
         s.micro.push_back(makeSineSourceProg(440.0, 0.0005f)); // -66 dBFS (under gate thr)
         s.micro.push_back(makeSineSourceProg(440.0, 0.5f));    // -6 dBFS (over gate thr)
-        s.tracks[0].nInserts = 2;
+        s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& ng = s.tracks[0].inserts[1];
         ng.type = INS_NGATE; ng.on = 1; ng.mix = 100;
@@ -677,7 +677,7 @@ void testAllDynamicsGainAndHits() {
     {
         auto sp = makeToneSong(2); Song& s = *sp;
         s.micro.push_back(makeSineSourceProg(440.0, 0.8f));
-        s.tracks[0].nInserts = 2;
+        s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& lim = s.tracks[0].inserts[1];
         lim.type = INS_LIMITER; lim.on = 1; lim.mix = 100;
@@ -699,7 +699,7 @@ void testAllDynamicsGainAndHits() {
     {
         auto sp = makeToneSong(2); Song& s = *sp;
         s.micro.push_back(makeSineSourceProg(80.0, 0.7f));
-        s.tracks[0].nInserts = 2;
+        s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& mb = s.tracks[0].inserts[1];
         mb.type = INS_MULTIBAND; mb.on = 1; mb.mix = 100;
@@ -725,7 +725,7 @@ void testAllDynamicsGainAndHits() {
     {
         auto sp = makeToneSong(2); Song& s = *sp;
         s.micro.push_back(makeSineSourceProg(7000.0, 0.8f));
-        s.tracks[0].nInserts = 2;
+        s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& ds = s.tracks[0].inserts[1];
         ds.type = INS_DEESSER; ds.on = 1; ds.mix = 100;
@@ -748,7 +748,7 @@ void testAllDynamicsGainAndHits() {
         auto sp = makeToneSong(2); Song& s = *sp;
         s.micro.push_back(makeSineSourceProg(440.0, 0.25f));
         s.micro.push_back(makeLiveGrSplProg());
-        s.tracks[0].nInserts = 2;
+        s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         s.tracks[0].inserts[1].type = INS_USER; s.tracks[0].inserts[1].prog = 1; s.tracks[0].inserts[1].on = 1; s.tracks[0].inserts[1].mix = 100;
         installSong(*eng, s);
@@ -774,12 +774,12 @@ void testAllDynamicsGainAndHits() {
     {
         auto sp = makeToneSong(2); Song& s = *sp;
         s.micro.push_back(makeSineSourceProg(220.0, 0.9f));
-        s.tracks[0].nInserts = 1;
+        s.tracks[0].inserts.size(1);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         s.tracks[0].out = 1; // into Group 0
         s.tracks[0].sends[0] = 80;
         s.groups[0].level = 100;
-        s.groups[0].nInserts = 1;
+        s.groups[0].inserts.size(1);
         s.groups[0].inserts[0].type = INS_COMPRESSOR; s.groups[0].inserts[0].on = 1; s.groups[0].inserts[0].mix = 100;
         s.groups[0].inserts[0].p[0] = 50; s.groups[0].inserts[0].p[1] = 70; s.groups[0].inserts[0].p[2] = 5; s.groups[0].inserts[0].p[3] = 20;
         s.fx[0].type = FX_HALL; s.fx[0].ret = 60;
@@ -809,7 +809,7 @@ void testAlignedKeyAndTrackHits() {
     // Track 0: slot 0 = INS_TEST_DELAY(256 samples), slot 1 = INS_COMPRESSOR keyed by track 1 (key = 1)
     // Track 1: plays a burst of 512 samples right from sample 0
     s.micro.push_back(makeSineSourceProg(440.0, 0.5f, true)); // burst for first 512 samples
-    s.tracks[0].nInserts = 2;
+    s.tracks[0].inserts.size(2);
     s.tracks[0].inserts[0].type = INS_TEST_DELAY;
     s.tracks[0].inserts[0].on = 1;
     s.tracks[0].inserts[0].mix = 100;
@@ -824,7 +824,7 @@ void testAlignedKeyAndTrackHits() {
     s.tracks[0].inserts[1].p[3] = 20;
     // Track 1 has the burst in slot 0? Note: keyTap reads Track 1 BEFORE Track 1's inserts!
     // So drive Track 1 with a real noteOn so keyBuf[1] gets Track 1's voice!
-    s.tracks[1].nInserts = 0;
+    s.tracks[1].inserts.size(0);
 
     auto snap = std::make_unique<Snapshot>();
     snap->song = s;
@@ -865,7 +865,7 @@ void testCapAndBitIdenticalAndParallel() {
 
     auto sp = makeToneSong(4); Song& s = *sp;
     for (int t = 0; t < 4; ++t) {
-        s.tracks[size_t(t)].nInserts = 2;
+        s.tracks[size_t(t)].inserts.size(2);
         s.tracks[size_t(t)].inserts[0].type = INS_COMPRESSOR; s.tracks[size_t(t)].inserts[0].on = 1; s.tracks[size_t(t)].inserts[0].mix = 100;
         s.tracks[size_t(t)].inserts[0].p[0] = 55; s.tracks[size_t(t)].inserts[0].p[1] = 60;
         s.tracks[size_t(t)].inserts[1].type = (t % 2 == 0) ? INS_MULTIBAND : INS_LIMITER;
@@ -954,7 +954,7 @@ void testConcurrentLifecycleAndSlowReader() {
     auto eng = std::make_unique<Engine>();
     eng->prepare(48000, 256);
     auto sp = makeToneSong(4); Song& s = *sp;
-    s.tracks[0].nInserts = 1;
+    s.tracks[0].inserts.size(1);
     s.tracks[0].inserts[0].type = INS_COMPRESSOR; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
     s.tracks[0].inserts[0].p[0] = 50; s.tracks[0].inserts[0].p[1] = 75;
     s.mix.glue = 60; s.mix.limiter = 1;
@@ -1002,7 +1002,7 @@ void run32TrackBenchmark() {
     eng->prepare(48000, 128);
     auto sp = makeToneSong(32); Song& s = *sp;
     for (int t = 0; t < 32; ++t) {
-        s.tracks[size_t(t)].nInserts = 2;
+        s.tracks[size_t(t)].inserts.size(2);
         s.tracks[size_t(t)].inserts[0].type = INS_COMPRESSOR;
         s.tracks[size_t(t)].inserts[0].on = 1;
         s.tracks[size_t(t)].inserts[0].mix = 100;
@@ -1076,7 +1076,7 @@ void dumpSamplePacketBase64() {
     eng->prepare(48000, 256);
     auto sp = makeToneSong(2); Song& s = *sp;
     s.micro.push_back(makeSineSourceProg(1000.0, 0.5f));
-    s.tracks[0].nInserts = 2;
+    s.tracks[0].inserts.size(2);
     s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
     auto& comp = s.tracks[0].inserts[1];
     comp.type = INS_COMPRESSOR; comp.on = 1; comp.mix = 100;

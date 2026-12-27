@@ -95,12 +95,12 @@ Need rackNeed(const graph::Program& p, double sr) {
     return n;
 }
 
-Need insertNeed(const InsertSlot& s, const Song& song, double sr, bool pad) {
+Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     Need n(sizeof(InsertProc) + 2 * KB, sizeof(InsertProc));
     const int t = s.type;
     if (t == INS_OFF || t > INS_COUNT) return t == INS_OFF ? Need() : n;
-    if (insertRinged(t) && !pad) n += kb(620, 300, sr);
-    if (insertSendFx(t) != FX_OFF && !pad) n += sendNeed(insertSendFx(t), sr);
+    if (insertRinged(t)) n += kb(620, 300, sr);
+    if (insertSendFx(t) != FX_OFF) n += sendNeed(insertSendFx(t), sr);
     if (fxl::isLib(t)) n += libNeed(t, sr);
     else if (InsertProc::packed(t)) n += packNeed(t, sr);
     if (insertCanLate(s, song, sr)) n += Need(size_t(PdcLine::room(insertMostLate(s, song, sr))) * 2 * sizeof(float), 256 * KB);

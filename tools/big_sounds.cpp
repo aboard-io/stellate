@@ -194,7 +194,7 @@ int main(int argc, char** argv) {
             const Measures m = measure(r);
             const Song model = songFromJson(song);
             int bypassed = 0;
-            const int load = dspLoad(model, nullptr, &bypassed);
+            const int load = dspLoad(model, &bypassed);
             const int cost = kit ? 0 : model.tracks[0].patch.cost;
             std::printf("%-16s %-5s %7.1f %6.1f %6.2f %7.1f %6.1f %6.1f %5.2f %6.3f %6.2f %6d %5d%s\n", name.c_str(), wet ? "CHAIN" : "dry", m.lufs, m.tp, m.corr, std::max(-99.0, m.sideDb), m.mono, m.crest, m.fill,
                         m.flat, m.t30, kit ? r.st.slots : cost, load, bypassed ? " OVER" : "");

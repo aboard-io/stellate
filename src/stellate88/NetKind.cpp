@@ -95,10 +95,9 @@ static int lateOf(const s88::Patch& p, double sr) {
     return late;
 }
 void look(Song& s, double sr) {
-    const auto racks = [&](auto& of, int n) {
+    const auto racks = [&](InsertRow& row) {
         int heavy = 0;
-        for (int k = 0; k < n; ++k) {
-            InsertSlot& is = of.inserts[size_t(k)];
+        for (InsertSlot& is : row) {
             is.netLate = 0;
             if (is.type != INS_USER || !is.net || is.net->empty()) continue;
             const Checked c = check(*is.net);
@@ -109,10 +108,11 @@ void look(Song& s, double sr) {
         }
         return heavy;
     };
-    for (int g = 0; g < s.nGroups && g < numGroups; ++g) racks(s.groups[size_t(g)], s.groups[size_t(g)].nInserts);
+    for (int g = 0; g < s.nGroups && g < numGroups; ++g) racks(s.groups[size_t(g)].inserts);
+    racks(s.mix.inserts);
     for (int t = 0; t < s.nTracks && t < numTracks; ++t) {
         Track& tr = s.tracks[size_t(t)];
-        tr.netHeavy = racks(tr, tr.nInserts);
+        tr.netHeavy = racks(tr.inserts);
         int late = lateOf(tr.patch, sr);
         for (const auto& d : tr.sounds) { late = std::min(late, lateOf(d.patch, sr)); for (const auto& l : d.layers) late = std::min(late, lateOf(l.patch, sr)); }
         for (const auto& l : tr.layers) late = std::min(late, lateOf(l.patch, sr));

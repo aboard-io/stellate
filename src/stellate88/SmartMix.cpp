@@ -242,7 +242,7 @@ Parts analyze(const Song& s, double maxSecs) {
             for (size_t b = b0; b < b1; ++b) pt.beats[b] = 1;
         };
         double gainDb = 0; // (the strip's inserts as a manual prints them; an AUDIO clip's own gain)
-        for (int q = 0; q < tr.nInserts; ++q) if (tr.inserts[size_t(q)].on) gainDb += insertLevelDb(tr.inserts[size_t(q)]);
+        for (const InsertSlot& s : tr.inserts) if (s.on) gainDb += insertLevelDb(s);
         if (tr.mode == MODE_AUDIO) { // (section 44: no notes; it plays where its clips are)
             const double sps = B / 4;
             double g = 0, n = 0;

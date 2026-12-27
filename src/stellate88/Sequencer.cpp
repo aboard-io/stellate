@@ -726,11 +726,11 @@ void Engine::applyLanes(int t, int pat, int local, int pass, double at, double l
             for (const LaneDef& l : P.lanes) {
                 if (!l.on) continue;
                 const bool perf = performanceLane(l.dst);
-                const bool dest = l.dst == LD_DEST && l.dest > 0 && size_t(l.dest) < rt.glane.size() && padMutePad(l.dest) < 0;
+                const bool dest = l.dst == LD_DEST && l.dest > 0 && rt.hasDest(l.dest) && padMutePad(l.dest) < 0;
                 const bool isFirst = perf && !firstSeen;
                 if (perf) firstSeen = true;
                 if (l.shape == LS_STEP || (!perf && !dest) || rt.nShp >= 32) continue;
-                float old = perf ? rt.lane[l.dst] : rt.glane[size_t(l.dest)];
+                float old = perf ? rt.lane[l.dst] : rt.laneOf(l.dest);
                 for (int q = 0; q < nWas; ++q) if (was[q].dst == l.dst && was[q].dest == (perf ? -1 : l.dest)) old = was[q].cur;
                 const int v = laneValue(l, local, pass, P.len);
                 const float c0 = v >= 0 ? float(v) : old;
@@ -741,7 +741,7 @@ void Engine::applyLanes(int t, int pat, int local, int pass, double at, double l
                 if (l2 >= P.len) { l2 = 0; ++p2; }
                 const int v1 = laneValue(l, l1, p1, P.len), v2 = laneValue(l, l2, p2, P.len);
                 TrackRt::Shaped& s = rt.shp[rt.nShp];
-                s.dst = int8_t(l.dst); s.dest = int16_t(perf ? -1 : l.dest); s.shape = uint8_t(l.shape); s.k = float(l.intensity);
+                s.dst = int8_t(l.dst); s.dest = perf ? -1 : l.dest; s.shape = uint8_t(l.shape); s.k = float(l.intensity);
                 s.cur = c0; s.prev = old >= 0 ? old : c0; s.next = v1 >= 0 ? float(v1) : c0; s.next2 = v2 >= 0 ? float(v2) : s.next;
                 if (isFirst) rt.firstShp = rt.nShp;
                 ++rt.nShp;
@@ -752,17 +752,18 @@ void Engine::applyLanes(int t, int pat, int local, int pass, double at, double l
     for (float& v : next) v = -1;
     int first = -1;
     if (tr.nGenV > 0 || tr.genT || tr.nCodeLane > 0) { // a lane on any other destination (Dests.h): its value, held at -1, gone when it is
-        std::vector<float>& g = rt.glane;
-        int16_t keep[64];
+        int keep[64];
         int nk = 0;
         if (pat >= 0 && pat < int(tr.patterns.size()))
             for (const LaneDef& l : tr.patterns[size_t(pat)].lanes) {
-                if (!l.on || l.dst != LD_DEST || l.dest <= 0 || size_t(l.dest) >= g.size()) continue;
+                if (!l.on || l.dst != LD_DEST || l.dest <= 0 || !rt.hasDest(l.dest)) continue;
                 const int v = laneValue(l, local, pass, tr.patterns[size_t(pat)].len);
-                if (v >= 0) g[size_t(l.dest)] = float(v);
-                if (nk < 64) keep[nk++] = int16_t(l.dest);
+                if (v >= 0) rt.laneOf(l.dest) = float(v);
+                if (nk < 64) keep[nk++] = l.dest;
             }
-        for (size_t d = 0; d < g.size(); ++d) if (g[d] >= 0 && std::find(keep, keep + nk, int16_t(d)) == keep + nk) g[d] = -1;
+        const auto rest = [&](std::vector<float>& g, int first) { for (size_t d = 0; d < g.size(); ++d) if (g[d] >= 0 && std::find(keep, keep + nk, first + int(d)) == keep + nk) g[d] = -1; };
+        rest(rt.glane, 0);
+        if (rt.more) rest(rt.more->glane, int(rt.glane.size()));
     }
     if (pat >= 0 && pat < int(tr.patterns.size())) {
         const Pattern& P = tr.patterns[size_t(pat)];
@@ -804,7 +805,7 @@ void Engine::shapeLanes(int t, double at16) {
     for (int i = 0; i < rt.nShp; ++i) {
         const TrackRt::Shaped& s = rt.shp[i];
         const float v = laneShaped(s.shape, s.k, s.prev, s.cur, s.next, s.next2, x);
-        if (s.dest >= 0) { if (size_t(s.dest) < rt.glane.size()) rt.glane[size_t(s.dest)] = v; }
+        if (s.dest >= 0) { if (rt.hasDest(s.dest)) rt.laneOf(s.dest) = v; }
         else { rt.lane[s.dst] = v; decay = decay || s.dst == LD_DECAY; }
         if (i == rt.firstShp) rt.laneNow = int(v + 0.5f); // NOLINT(bugprone-incorrect-roundings): a lane's value, never negative
     }

@@ -39,15 +39,17 @@ Run generations(const Song& song, const std::vector<int16_t>& dry, int count, in
     std::vector<uint64_t> mem(Looper::bytes(FRAMES) / 8 + 1);
     lp.setBuffers(0, mem.data(), FRAMES);
     lp.load(0, dry.data(), FRAMES, STEPS, 0, false, 1);
-    InsertProc procs[maxInserts];
-    const LossRoute& r = song.loss[0];
-    for (int k = 0; k < r.nInserts; ++k) {
-        procs[k].prepare(SR, true, true, true);
-        procs[k].provisionRing(r.inserts[size_t(k)].type);
-        procs[k].provisionPack(r.inserts[size_t(k)].type);
+    LossRoute r = song.loss[0];
+    for (int k = 0; k < r.inserts.size(); ++k) {
+        InsertSlot& s = r.inserts[size_t(k)];
+        auto p = std::make_unique<InsertProc>();
+        p->prepare(SR, true, true, true);
+        p->provisionRing(s.type);
+        p->provisionPack(s.type);
+        s.at = std::make_shared<InsertPlace>();
+        s.at->proc.put(1, std::move(p));
+        s.at->proc.take();
     }
-    InsertProc* chained[maxInserts];
-    for (int k = 0; k < maxInserts; ++k) chained[k] = &procs[k];
     LossInserts chain;
     chain.make(block);
     Looper::Ctx c;
@@ -65,9 +67,9 @@ Run generations(const Song& song, const std::vector<int16_t>& dry, int count, in
     FxCtx ctx;
     for (long done = 0; done < long(count + 1) * FRAMES + 2;) {
         c.n = int(std::min<long>(block, long(count + 1) * FRAMES + 2 - done));
-        chain.attach(lp.memory(0), r.nInserts > 0);
+        chain.attach(lp.memory(0), r.inserts.size() > 0);
         lp.process(c, nullptr, nullptr, ol, orr);
-        chain.run(lp.memory(0), l, r.inserts.data(), r.nInserts, chained, song, ctx, SR, 7);
+        chain.run(lp.memory(0), l, r.inserts, song, ctx, SR, 7);
         c.p0 += c.n / c.sps;
         done += c.n;
         // a generation is read once the next pass has given back what the inserts still held (two blocks on)
@@ -122,9 +124,9 @@ std::string f3(double v) { char b[32]; std::snprintf(b, sizeof b, "%.4f", v); re
 int main() {
     // the song's route
     const Song none = songFromJson(Json::parse("{\"v\":4,\"loss\":[{\"on\":1,\"copy\":2}]}"));
-    check(none.loss[0].nInserts == 0, "a loss route without \"inserts\" has none");
+    check(none.loss[0].inserts.size() == 0, "a loss route without \"inserts\" has none");
     const Song filt = songWith("{\"type\":\"FILTER\",\"p\":[75,10,0,50],\"mode\":0},{\"type\":\"OFF\"}");
-    check(filt.loss[0].nInserts == 2 && filt.loss[0].inserts[0].type == INS_FILTER, "a loss route reads its inserts with the slots' own reader");
+    check(filt.loss[0].inserts.size() == 2 && filt.loss[0].inserts[0].type == INS_FILTER, "a loss route reads its inserts with the slots' own reader");
 
     // exact without, growing with
     const auto dry = sine(2000, .5);

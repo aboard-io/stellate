@@ -20,6 +20,7 @@
 #include "Prof.h"
 #include "Fx.h"
 #include "Insert.h"
+#include "InsertPlace.h"
 #include "Drone.h"
 #include "Tabletop.h"
 #include "FourthHand.h"
@@ -44,6 +45,7 @@
 #include "RackLook.h"
 #include <atomic>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -170,6 +172,7 @@ enum MixField : int {
     MIX_GRP_INS_MIX,
     MIX_GRP_INS_ON,
     MIX_GRP_INS_P,
+    MIX_MST_INS_MIX, MIX_MST_INS_ON, MIX_MST_INS_P, // (the master's; b: 0)
     MIX_FX_RET,
     MIX_FX_FEED,
     MIX_FX_P,
@@ -308,7 +311,6 @@ struct Status {
     bool pdcOn = true;
     bool lowLatencyOn = false;
     double lowLatencyLimitMs = 0.0;
-    uint8_t lowLatencyBypassed[numTracks][maxInserts] = {};
 };
 
 // For tests: the notes the engine starts, in order (pos16 is the transport's, -1 for a live note while stopped)
@@ -318,7 +320,7 @@ struct StrokeLogEntry { uint64_t at; int t, n; touch::Stroke hit; };
 
 // the strips of pads 9 to 16 of a track (Engine::padMore): what pads 1 to 8 have in the engine's own arrays
 struct PadMore {
-    struct Lane { Part<InsertProc> ins; StripEq eq; TrackStrip strip; isd::Converter conv; float dc[4] = {}; };
+    struct Lane { StripEq eq; TrackStrip strip; isd::Converter conv; float dc[4] = {}; };
     Lane at[maxPads - minPads];
     std::vector<float> buf, key; // (maxPads - minPads) * 2 * maxBlock: their voices when split; * maxBlock: when keyed, mono
     int conv = -1;               // the converter model they run (-1: not set yet)
@@ -343,11 +345,15 @@ public:
     int singersKept() const;    // how many singers' lines there are
     void prepareSingers();   // THE SINGER's card has come, or the rate changed (not on the audio thread while it plays)
     void collectGarbage();
+    void turned(const Song& S, const Command& c); // (Parts.cpp)
     bool command(const Command& c) { return commands.push(c); }
     bool popRecord(RecordEvent& e) { return records.pop(e); }
     Status status() const; // a copy of the last block's status (not for the audio thread)
     double sampleRate() const { return sr; }
-    bool insertResting(int t, int k) const { const InsertProc* p = inserts[t][k].get(); return p != nullptr && p->resting(); }
+    // ---- the message thread, of the song handed over last: a track's row of inserts, where they stand (InsertPlace.h)
+    int insertCount(int t) const { return int(rows.track[size_t(t)].size()); }
+    const InsertPlace* insertPlace(int t, int k) const { const Row& r = rows.track[size_t(t)]; return k >= 0 && k < int(r.size()) ? r[size_t(k)].get() : nullptr; }
+    bool insertResting(int t, int k) const { const InsertPlace* q = insertPlace(t, k); const InsertProc* p = q != nullptr ? q->proc.get() : nullptr; return p != nullptr && p->resting(); }
     bool cpu(CpuReport& out) const { return prof.read(out); } // MEMORY's CPU (Prof.h): the last second's report
     // the output's latency, to report to the host: the PDC's delay now (section 69) and the limiter's lookahead (MXA-88)
     int latencySamples() const { return pdcTotal.load(std::memory_order_relaxed) + master.latency(); }
@@ -602,7 +608,6 @@ private:
     // from 8 up is only ever asked for where padsMade says it is there (padSplit and padKeyMask hold no other)
     int padsMade(int t) const { return padMore[t].get() != nullptr ? maxPads : minPads; }
     PadMore::Lane& padLane(int t, int p) { return padMore[t].get()->at[p - minPads]; }
-    Part<InsertProc>& padIn(int t, int p) { return p < minPads ? padIns[t][p] : padLane(t, p).ins; }
     StripEq& padEq(int t, int p) { return p < minPads ? padEqs[t][p] : padLane(t, p).eq; }
     TrackStrip& padStrip(int t, int p) { return p < minPads ? padStrips[t][p] : padLane(t, p).strip; }
     isd::Converter& padConv(int t, int p) { return p < minPads ? padConvs[t][p] : padLane(t, p).conv; }
@@ -946,7 +951,19 @@ private:
     TrackTrim trim;  // ---- MXA-88 (Mix.h, Master.h)
     Master master;
     float peaks[numTracks] = {};
-    Part<InsertProc> inserts[numTracks][maxInserts];
+    // ---- the inserts: a place for each effect the song has (InsertPlace.h), and no more. The song that plays points at them;
+    // rows is the message thread's list of the newest song's, by which the next one's find where they stood
+    using Row = std::vector<std::shared_ptr<InsertPlace>>;
+    struct Rows { Row track[numTracks], group[numGroups], loop[numLoops], master, pad[numTracks][maxPads]; } rows;
+    void seat(Song& S, bool atOnce);
+    std::shared_ptr<ExternalHostSlot> outsideOf(const InsertSlot& s) const;
+    void seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce);
+    template <class F> static void eachInsert(Song& S, F f); // every row of the song: its slots (Parts.cpp)
+    void resetPads(int t) { Track& tr = cur->song.tracks[size_t(t)]; if (tr.mode == MODE_DRUMS) for (int g = 0; g <= int(tr.sounds.size()); ++g) for (Patch& p : tr.kitOf(g)) resetRow(p.strip.inserts); }
+    static bool resetRow(InsertRow& r) { for (InsertSlot& s : r) if (InsertProc* p = procOf(s)) p->reset(); return true; }
+    InsertProc* insertOf(int t, int k) { return cur != nullptr && t >= 0 && t < cur->song.nTracks && cur->song.tracks[size_t(t)].inserts.has(k) ? procOf(cur->song.tracks[size_t(t)].inserts[size_t(k)]) : nullptr; }
+    struct Outside { int t, k; std::shared_ptr<ExternalHostSlot> slot; };
+    std::vector<Outside> outsideWaits; // (a plug-in named before its slot is there)
     // STOP pressed (AllOff): a track's USER inserts (designs: THE STUDIOS' oscillators sound with no note) quiet and
     // cleared until the track starts a note, or PLAY; the groups' until any track does
     bool insHush[numTracks] = {};
@@ -964,9 +981,7 @@ private:
     LedFilter led;             // the output's LED low-pass (section 68)
     OutputLimit outLimit;      // the output at song.limits' rate and bits
     // ---- the MXA-88 desk (section 35)
-    Part<InsertProc> groupIns[numGroups][maxInserts];
     // ---- the Loss Studio's loops' inserts (LossInserts.h): run over each generation as it is copied
-    Part<InsertProc> lossIns[numLoops][maxInserts];
     LossInserts lossChain[numLoops];
     StripEq groupEqs[numGroups];
     TrackStrip groupStrips[numGroups];
@@ -1032,7 +1047,6 @@ private:
     RackOuts::Voice* auxVoice(const Voice& v);      // a voice's part of them (nullptr: its track has none)
     bool auxTail(int t, int i0, int i1);            // their high-pass and converter; true while the main output has the end of a cut note
     void mixAux(int t, float* const* sl, float* const* sr2, const float* color, int n); // into their GROUPs
-    Part<InsertProc> padIns[numTracks][8];           // (no CHOPPER: no ring)
     StripEq padEqs[numTracks][8];
     TrackStrip padStrips[numTracks][8];
     isd::Converter padConvs[numTracks][8];      // a split pad's own converter (the chip's ladder: its individual output)
@@ -1064,7 +1078,6 @@ private:
     AudioGraph graph;
     std::atomic<bool> parallelOn { false };
     std::array<std::vector<std::unique_ptr<VoiceBlock>>, kMaxDagWorkers + 1> workerVblocks;
-    std::array<std::array<std::shared_ptr<ExternalHostSlot>, maxInserts>, numTracks> extInsertSlots {};
     std::array<std::shared_ptr<ExternalHostSlot>, numTracks> extInstSlots {};
     std::atomic<bool> extAny { false }; // (a slot was ever set: until then the audio thread does not look, as reading one takes a lock)
     int64_t extPlayFrame = 0;
@@ -1075,9 +1088,8 @@ private:
     float* stem(int k, int ch, int n) { return stemBuf != nullptr && n <= stemStride ? stemBuf + size_t(k * 2 + ch) * size_t(stemStride) : nullptr; }
     // ---- PDC (section 69): the delays that line the paths up, made off the audio thread when a song first has an
     // insert with latency (setSnapshot), then kept. Before each track's strip; before each GROUP's strip; a GROUP's
-    // tracks' sends (they leave before the GROUP's own latency); each keyed slot's KEY (track t: [t], GROUP g:
-    // [numTracks + g]); a DRUMS track's kit (its own voices at [t][maxPads], each split pad at [t][p]); the loops to the master
-    Part<PdcLine> pdcTrack[numTracks], pdcGroup[numGroups], pdcGroupSend[numGroups][numFx], pdcKey[numTracks + numGroups][maxInserts];
+    // tracks' sends (they leave before the GROUP's own latency); each keyed slot's KEY (InsertPlace::key); a DRUMS track's kit (its own voices at [t][maxPads], each split pad at [t][p]); the loops to the master
+    Part<PdcLine> pdcTrack[numTracks], pdcGroup[numGroups], pdcGroupSend[numGroups][numFx];
     Part<PdcLine> pdcPad[numTracks][maxPads + 1], pdcLoop;
     std::vector<float> pdcSendBuf; // numGroups * numFx * 2 * maxBlock: a GROUP's tracks' sends, on their way to the sends
     std::vector<float> insertDry; // shared scratch for monitoring and delayed bypass
@@ -1101,13 +1113,16 @@ private:
     std::atomic<uint64_t> newest { 0 }; // the song handed over last (Snapshot::serial)
     uint64_t partsDone = 0;             // (the audio thread's) the song whose parts are all in
     Fifo<Spent, 64> spent;             // (on their way to be freed)
-    bool runs(const Part<InsertProc>& p, const InsertSlot& s) { return p && p->inPath(s, playing); }
-    bool trackInsertRuns(int t, int k, const InsertSlot& s);
-    void pdcPlan(const Song& S, const bool (*fits)[maxInserts]); // (Process.cpp, at the block's start: pdc)
+    bool runs(const InsertSlot& s) const { InsertProc* p = procOf(s); return p != nullptr && p->inPath(s, playing); }
+    bool trackInsertRuns(const InsertSlot& s) const;
+    bool padRuns(int t, const InsertSlot& s) const { return s.type != INS_OFF && runs(s) && !(insHush[t] && s.type == INS_USER); }
+    uint32_t padDice(int t, int p, int k) const { return hash32(cur->song.seed, uint32_t(t), 0x9AD0u + uint32_t(p) + 0x100u * uint32_t(k)); }
+    int padLate(int t, const InsertRow& r) const { int late = 0; for (const InsertSlot& s : r) if (padRuns(t, s)) late += insertLatency(s, cur->song, sr); return late; }
+    void pdcPlan(const Song& S); // (Process.cpp, at the block's start: pdc)
     // this block's plan: each track's latency through its pads and inserts (trackLat), the delay before its strip
     // (trackComp), the GROUPs' (their input's, their inserts'), the delay of a GROUP's tracks' sends, the output's
     // on: the lines are made and run (each written, even at no delay); comp: PDC is on (off: each line glides to none)
-    struct PdcPlan { bool on = false, comp = false; int padLat[numTracks] = {}, trackLat[numTracks] = {}, trackComp[numTracks] = {}, auxComp[numTracks][auxOuts] = {}, groupIn[numGroups] = {}, groupLat[numGroups] = {}, groupComp[numGroups] = {}, groupSend[numGroups] = {}, total = 0; };
+    struct PdcPlan { bool on = false, comp = false; int padLat[numTracks] = {}, trackLat[numTracks] = {}, trackComp[numTracks] = {}, auxComp[numTracks][auxOuts] = {}, groupIn[numGroups] = {}, groupLat[numGroups] = {}, groupComp[numGroups] = {}, groupSend[numGroups] = {}, total = 0, master = 0; };
     PdcPlan pdc;
     // the meters as heard (Pdc.h MeterLag): each track's, its split pads', its inserts' reduction, each GROUP's reduction
     static constexpr int lagK = numTracks * (2 + maxPads) + numGroups;

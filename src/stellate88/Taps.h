@@ -44,12 +44,12 @@ enum TapKind : uint8_t {
 struct TapPlace {
     uint8_t kind = TAP_PLACE_MASTER;
     int8_t index = 0; // track (0..31), group (0..3), fx (0..7), or 0 for master
-    int8_t slot = -1; // insert slot (0..2), or -1 for whole channel/fx/master
+    int16_t slot = -1; // insert slot (0, 1 ...), or -1 for whole channel/fx/master
     bool operator==(const TapPlace& o) const {
         return kind == o.kind && index == o.index && slot == o.slot;
     }
     uint32_t pack() const {
-        return uint32_t(kind) | (uint32_t(uint8_t(index)) << 8) | (uint32_t(uint8_t(slot)) << 16);
+        return uint32_t(kind) | (uint32_t(uint8_t(index)) << 8) | (uint32_t(uint16_t(slot)) << 16);
     }
 };
 
@@ -218,6 +218,7 @@ public:
     }
     inline bool masterWatched() const { return blockActive && blockMaster; }
     bool placeWatched(TapPlace place) const;
+    int slotsWatched(int kind, int index) const; // one more than the last insert slot watched there, or 0
     bool placeNeedsGr(TapPlace place) const;
     bool placeNeedsKey(TapPlace place) const;
     bool placeNeedsHits(TapPlace place) const;

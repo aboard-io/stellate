@@ -174,7 +174,7 @@ std::vector<DestDef> build() {
         for (const Row& r : OP_ROWS) put(r, g + " " + r.id, g, k, r.code ? r.code + k : 0);
     }
     for (const Row& r : ROWS) put(r, r.id, r.group, r.op, r.code);
-    for (int i = 0; i < maxInserts; ++i) { // the inserts: their four parameters and their mix
+    for (int i = 0; i < destsTabled; ++i) { // the inserts: their four parameters and their mix
         const std::string g = "INSERT " + std::to_string(i + 1);
         for (int q = 0; q < 4; ++q) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_INS, 0, q, 0, false, "INSERT" }, g + " P" + std::to_string(q + 1), "INSERTS", i, 0);
         put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_INSMIX, 0, 0, 0, false, "INSERT" }, g + " MIX", "INSERTS", i, 0);
@@ -202,7 +202,7 @@ std::vector<DestDef> build() {
         for (int q = 0; q < 4; ++q) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_FXP, 0, q, 0, false, "" }, std::string("FX ") + char('A' + k) + " P" + std::to_string(q + 1), "EFFECTS", k, 0);
     // the MXA-88 desk (section 35; appended, the indexes above hold): each insert's key high-pass, and a DRUMS track's
     // pad strips: each pad's LEVEL, PAN and SEND A..C
-    for (int i = 0; i < maxInserts; ++i)
+    for (int i = 0; i < destsTabled; ++i)
         put({ "", "", DS_TRACK, DC_LIN, 0, 127, F_T_KEYHP, 0, 0, 0, false, "KEY" }, "INSERT " + std::to_string(i + 1) + " KEY HP", "INSERTS", i, 0);
     auto padStrip = [&](int k) {
         const std::string g = "PAD " + std::to_string(k + 1);
@@ -219,7 +219,7 @@ std::vector<DestDef> build() {
     put({ "", "", DS_TRACK, DC_LIN, -90, 90, F_T_PLACE, 0, 0, 0, false, "" }, "TRACK ELEVATION", "TRACK/MIX", 1, 0);
     put({ "", "", DS_TRACK, DC_LIN, 0.5f, 50, F_T_PLACE, 0, 0, 0, false, "" }, "TRACK DISTANCE", "TRACK/MIX", 2, 0);
     // (spec 73) a USER insert's knobs 5 to 16 (spec 72), each insert's twelve (appended, the indexes above hold)
-    for (int i = 0; i < maxInserts; ++i)
+    for (int i = 0; i < destsTabled; ++i)
         for (int q = 4; q < 16; ++q) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_INS, 0, q, 0, false, "USER" }, "INSERT " + std::to_string(i + 1) + " P" + std::to_string(q + 1), "INSERTS", i, 0);
     // VIDEO (appended, the indexes above hold): the picture moved by the same routes and lanes as the sound (Paul,
     // 2026-12-12: "I should be able to send mods to video as well as to audio"). Each an offset from the channel's own
@@ -260,7 +260,7 @@ std::vector<DestDef> build() {
     put({ "", "", DS_VOICE, DC_LIN, 0, 127, F_FSHAPE2, 0, 0, 0, false, "FILTER2" }, "FILTER 2 SHAPE", "FILTER", 0, 0);
     put({ "", "", DS_VOICE, DC_LIN, -24, 24, F_PUSH, 0, 0, 0, false, "FILTER2" }, "FILTER 2 PUSH", "FILTER", 0, 0);
     // Append so the destinations of existing songs keep their numbers.
-    for (int i = 0; i < maxInserts; ++i)
+    for (int i = 0; i < destsTabled; ++i)
         for (int q = 16; q < insertCapacity; ++q)
             put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_INS, 0, q, 0, false, "INSERT" },
                 "INSERT " + std::to_string(i + 1) + " P" + std::to_string(q + 1), "INSERTS", i, 0);
@@ -276,8 +276,47 @@ const std::vector<DestDef>& dests() {
 int destIndex(const std::string& id) {
     const auto& d = dests();
     for (size_t i = 0; i < d.size(); ++i) if (d[i].id == id) return int(i);
-    return -1;
+    return id.rfind("INSERT ", 0) == 0 ? destInsert(id) : -1;
 }
+
+const int destsAnInsert = insertCapacity + 2;
+
+const DestDef& destAt(int d) {
+    static const std::vector<DestDef> more = [] {
+        std::vector<DestDef> m(size_t(destsAnInsert), dests()[size_t(insertDest(0, 0))]);
+        for (int q = 0; q < insertCapacity; ++q) m[size_t(q)].sub = q;
+        m[insertCapacity] = dests()[size_t(insertDest(0, DI_MIX))];
+        m[insertCapacity + 1] = dests()[size_t(insertDest(0, DI_KEYHP))];
+        for (DestDef& x : m) x.id.clear();
+        return m;
+    }();
+    const auto& t = dests();
+    if (d <= 0) return t[0];
+    return size_t(d) < t.size() ? t[size_t(d)] : more[(size_t(d) - t.size()) % size_t(destsAnInsert)];
+}
+
+int insertDest(int slot, int part) {
+    static const int p1 = destIndex("INSERT 1 P1"), p5 = destIndex("INSERT 1 P5"), p17 = destIndex("INSERT 1 P17"), hp = destIndex("INSERT 1 KEY HP"), end = int(dests().size());
+    if (slot >= destsTabled) return end + (slot - destsTabled) * destsAnInsert + (part >= 0 ? part : part == DI_MIX ? insertCapacity : insertCapacity + 1);
+    if (part == DI_KEYHP) return hp + slot;
+    if (part == DI_MIX) return p1 + slot * 5 + 4;
+    return part < 4 ? p1 + slot * 5 + part : part < 16 ? p5 + slot * 12 + part - 4 : p17 + slot * (insertCapacity - 16) + part - 16;
+}
+
+int destInsert(const std::string& id) {
+    std::string s;
+    for (char c : id) if (c != ' ' && c != '_') s += char(std::toupper(static_cast<unsigned char>(c)));
+    int slot = 0, part = 0, end = 0;
+    if (s.size() > 20 || std::sscanf(s.c_str(), "INSERT%6d%n", &slot, &end) != 1 || slot < 1) return -1;
+    const std::string rest = s.substr(size_t(end));
+    if (rest == "MIX") return insertDest(slot - 1, DI_MIX);
+    if (rest == "KEYHP") return insertDest(slot - 1, DI_KEYHP);
+    end = 0;
+    if (std::sscanf(rest.c_str(), "P%3d%n", &part, &end) != 1 || size_t(end) != rest.size() || part < 1 || part > insertCapacity) return -1;
+    return insertDest(slot - 1, part - 1);
+}
+
+int destSlot(int d) { const int n = int(dests().size()); return d < n ? -1 : destsTabled + (d - n) / destsAnInsert; }
 
 int padMuteDest(int pad) {
     static const int first = destIndex("PAD 1 MUTE"), more = destIndex("PAD 9 MUTE");
@@ -493,10 +532,15 @@ void resolveDests(Track& tr) {
     tr.genT = false;
     tr.nCodeLane = 0;
     tr.genSimd = true;
+    tr.moreDests = 0;
     auto slotOf = [&](int d) -> int {
-        if (d <= 0 || size_t(d) >= dests().size()) return -1;
-        const DestDef& D = dests()[size_t(d)];
+        if (d <= 0) return -1;
+        const DestDef& D = destAt(d);
         if (D.code || D.field == F_T_PADMUTE) return -1; // (a pad's mute: the sequencer reads its lane, Sequencer.cpp)
+        if (const int k = destSlot(d); k >= 0) { // (one the track has not got moves nothing)
+            if (!tr.inserts.has(k)) return -1;
+            tr.moreDests = std::max(tr.moreDests, (k - destsTabled + 1) * destsAnInsert);
+        }
         if (D.scope == DS_TRACK) { tr.genT = true; return -1; }
         for (int j = 0; j < tr.nGenV; ++j) if (tr.genV[j] == d) return j;
         if (tr.nGenV >= Track::maxGen) return -1;
@@ -520,7 +564,7 @@ void resolveDests(Track& tr) {
         for (LaneDef& l : P.lanes) {
             l.slot = -1;
             if (l.dst != LD_DEST || !l.on) continue;
-            if (dests()[size_t(l.dest)].code) { bool have = false; for (int j = 0; j < tr.nCodeLane; ++j) have = have || tr.codeLane[j] == l.dest; if (!have && tr.nCodeLane < 8) tr.codeLane[tr.nCodeLane++] = int16_t(l.dest); }
+            if (destAt(l.dest).code) { bool have = false; for (int j = 0; j < tr.nCodeLane; ++j) have = have || tr.codeLane[j] == l.dest; if (!have && tr.nCodeLane < 8) tr.codeLane[tr.nCodeLane++] = int16_t(l.dest); }
             else l.slot = slotOf(l.dest);
         }
     refreshLayers(tr); // (the layers' routes: the track's patch's, as slotted here)

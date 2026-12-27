@@ -372,11 +372,26 @@ struct Engine::TrackRt : LiveRt {
     // everything modulatable: a lane's value per destination (Dests.h; < 0 none), and the track destinations' routes:
     // their sum from the most recent voice (newestAge) and glided
     std::vector<float> glane, tx, txM, txN;
+    // and those past the table (destAt): INSERT 4 and on, as far as the track's routes and lanes reach
+    struct Moves {
+        std::vector<float> glane, tx, txM, txN;
+        explicit Moves(size_t n) : glane(n, -1.f), tx(n, 0.f), txM(n, 0.f), txN(n, 0.f) {}
+        void follow(const Moves& o) {
+            const size_t n = std::min(tx.size(), o.tx.size());
+            for (auto v : { &Moves::glane, &Moves::tx, &Moves::txM, &Moves::txN }) std::copy_n((o.*v).begin(), n, (this->*v).begin());
+        }
+    };
+    Part<Moves> more;
+    bool hasDest(int d) const { return d >= 0 && (size_t(d) < tx.size() || (more && size_t(d) - tx.size() < more->tx.size())); }
+    float& laneOf(int d) { return size_t(d) < glane.size() ? glane[size_t(d)] : more->glane[size_t(d) - glane.size()]; }
+    float laneOf(int d) const { return size_t(d) < glane.size() ? glane[size_t(d)] : more->glane[size_t(d) - glane.size()]; }
+    float& routed(int d) { return size_t(d) < tx.size() ? tx[size_t(d)] : more->tx[size_t(d) - tx.size()]; }
+    float glided(int d) const { return size_t(d) < txN.size() ? txN[size_t(d)] : more->txN[size_t(d) - txN.size()]; }
     uint64_t newestAge = 0;
     int laneNow = -1;
     // its shaped lanes (a shape other than STEP) on the step playing: where each writes (dst, or LD_DEST's dest), its
     // shape and intensity, the levels about it; the step's start and length (sixteenths). firstShp: the LANE source's
-    struct Shaped { int8_t dst = 0; int16_t dest = -1; uint8_t shape = 0; float k = 50, prev = 0, cur = 0, next = 0, next2 = 0; };
+    struct Shaped { int8_t dst = 0; int dest = -1; uint8_t shape = 0; float k = 50, prev = 0, cur = 0, next = 0, next2 = 0; };
     Shaped shp[32];
     int nShp = 0, firstShp = -1;
     double stepAt = 0, stepLen = 1;
@@ -462,5 +477,15 @@ struct Engine::TrackRt : LiveRt {
         uint64_t newest = 0; // (the age of the newest key's voice: it sets the filter)
     } para;
 };
+
+// every row of a song's inserts: f(the row, whose it is). whose says the track (0..), -1 - g a GROUP, and otherwise the
+// two below; a pad's row is asked for apart (eachPadRow), as its kits share one
+enum : int { ON_MASTER = -100, ON_LOOP = -200 };
+template <class F> void Engine::eachInsert(Song& S, F f) {
+    for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) f(S.tracks[size_t(t)].inserts, t);
+    for (int g = 0; g < std::min(numGroups, S.nGroups); ++g) f(S.groups[size_t(g)].inserts, -1 - g);
+    f(S.mix.inserts, ON_MASTER);
+    for (int l = 0; l < numLoops; ++l) f(S.loss[size_t(l)].inserts, ON_LOOP - l);
+}
 
 } // namespace s88

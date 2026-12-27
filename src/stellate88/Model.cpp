@@ -369,7 +369,7 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     if (is.type == INS_USER && ins["drone"].isString()) is.drone = drone::read(ins["drone"].str());
     if (is.type == INS_USER && ins["tabletop"].isString()) is.tabletop = tabletop::read(ins["tabletop"].str());
     if (is.type == INS_USER && ins["fourth"].isString()) is.fourth = fourth::read(ins["fourth"].str());
-    if (is.type == INS_CONVOLVER) { is.ir = ins["ir"].str(""); if (is.ir.size() > 64) is.ir.resize(64); }
+    if (is.type == INS_CONVOLVER) is.ir = ins["ir"].str("").substr(0, 64);
     is.extHwSend = inum(ins, "extHwSend", -1);
     is.extHwRet = inum(ins, "extHwRet", -1);
     is.extHwLat = std::clamp(inum(ins, "extHwLat", 0), 0, PDC_CAP - 1);
@@ -393,8 +393,8 @@ void padStripFrom(const Json& j, PadStrip& s) {
     s.level = clampf(num(j, "level", 100), 0, 127);
     s.pan = clampf(num(j, "pan", 0), -100, 100);
     for (int k = 0; k < 3; ++k) { s.sends[k] = clampf(float(j["sends"][size_t(k)].num(0)), 0, 100); if (j["sendPre"][size_t(k)].integer(0)) s.sendPre |= 1 << k; }
-    const Json& ij = j["insert"];
-    if (ij.isObject()) insertSlotFrom(ij, s.insert);
+    if (j["inserts"].isArray()) { for (const Json& ij : j["inserts"].items()) if (ij.isObject()) insertSlotFrom(ij, s.inserts.add()); }
+    else if (j["insert"].isObject()) insertSlotFrom(j["insert"], s.inserts.add()); // (a kit of one effect a pad)
     eqFrom(j["eq"], s.eq);
 }
 
@@ -717,6 +717,7 @@ bool laneDstFrom(const Json& d, const std::vector<MangleDef>& mangles, LaneDef& 
     // any other destination (Dests.h): the lane writes its value across the range
     const auto& D = dests();
     for (size_t k = 1; k < D.size(); ++k) if (q == squash(D[k].id)) { l.dst = LD_DEST; l.dest = int(k); return true; }
+    if (const int d = destInsert(q); d > 0) { l.dst = LD_DEST; l.dest = d; return true; } // (INSERT 4 and on)
     return false;
 }
 
@@ -1368,7 +1369,7 @@ Patch patchFromJson(const Json& j) {
             q.amt = num(r, "amt", 0);
             const Json& d = r["dst"]; // a name (Dests.h), or an old number (M.MOD_DSTS)
             q.dst = d.isString() ? std::max(0, destIndex(d.str())) : destOfNumber(std::clamp(d.integer(0), 0, numModDsts - 1));
-            q.code = dests()[size_t(q.dst)].code;
+            q.code = destAt(q.dst).code;
         }
         for (const Route& r : p.mod)
             if (r.amt != 0 && r.dst != 0)
@@ -1404,7 +1405,7 @@ Patch patchFromJson(const Json& j) {
         // (a connection turned down to nothing is kept where a route opens it: OP B FROM A)
         auto routed = [&](int src, int dst) {
             for (const Route& r : p.mod) {
-                const DestDef& d = dests()[size_t(r.dst)];
+                const DestDef& d = destAt(r.dst);
                 if (r.src > 0 && r.amt != 0 && d.field == F_OP_FROM && d.op == dst && d.sub == src) return true;
             }
             return false;
@@ -1497,8 +1498,7 @@ void resolveTables(Song& s, const TableRom* rom) {
     auto moves = [&](const Patch& P, const Track& tr, int k, int a, bool own) {
         static const int CODE[3] = { 5, 21, 22 }, LANE[3] = { LD_TABLEX, LD_TABLEY, LD_TABLEZ };
         auto hits = [&](int d) {
-            if (d <= 0 || size_t(d) >= dests().size()) return false;
-            const DestDef& D = dests()[size_t(d)];
+            const DestDef& D = destAt(d);
             return (!own && D.code == CODE[a]) || ((D.field == F_OP_X + a || D.field == F_OP_OX + a) && D.op == k);
         };
         for (const auto& r : P.mod) if (r.src != 0 && r.amt != 0 && hits(r.dst)) return true;
@@ -1658,25 +1658,22 @@ int insertCost(const Song& s, const InsertSlot& is) {
     return is.type >= 0 && is.type < INS_COUNT ? INS_COST[is.type] : 0; // (INS_TEST_DELAY, past the tables: none)
 }
 
-int dspLoad(const Song& s, bool (*fits)[maxInserts], int* bypassed) {
+int dspLoad(const Song& s, int* bypassed) {
     int load = 0, off = 0;
     const int cap = effectsPool(s);
     for (int k = 0; k < numFx; ++k) load += FX_COST[std::clamp(s.fx[size_t(k)].type, 0, FX_COUNT - 1)];
     for (int g = 0; g < s.nGroups && g < numGroups; ++g) {
         const GroupBus& G = s.groups[size_t(g)];
-        for (int k = 0; k < G.nInserts; ++k) {
-            if (G.inserts[size_t(k)].on && G.inserts[size_t(k)].type != INS_OFF) load += insertCost(s, G.inserts[size_t(k)]);
-        }
+        for (const InsertSlot& is : G.inserts) if (is.on && is.type != INS_OFF) load += insertCost(s, is);
     }
-    for (int t = 0; t < numTracks; ++t)
-        for (int k = 0; k < maxInserts; ++k) {
-            const Track& tr = s.tracks[size_t(t)];
-            const bool on = t < s.nTracks && k < tr.nInserts && tr.inserts[size_t(k)].on && tr.inserts[size_t(k)].type != INS_OFF;
-            const int c = on ? insertCost(s, tr.inserts[size_t(k)]) : 0;
-            const bool ok = load + c <= cap;
-            if (on && !ok) ++off;
-            if (ok) load += c;
-            if (fits) fits[t][k] = ok;
+    for (const InsertSlot& is : s.mix.inserts) if (is.on && is.type != INS_OFF) load += insertCost(s, is);
+    for (int t = 0; t < s.nTracks; ++t)
+        for (const InsertSlot& is : s.tracks[size_t(t)].inserts) {
+            const bool on = is.on && is.type != INS_OFF;
+            const int c = on ? insertCost(s, is) : 0;
+            is.fits = load + c <= cap;
+            if (on && !is.fits) ++off;
+            if (is.fits) load += c;
         }
     if (bypassed) *bypassed = off;
     return load;
@@ -2044,11 +2041,9 @@ static void readTrack(Song& s, const Json& j, int t) {
             sp.air = inum(sj, "air", 1) ? 1 : 0;
         }
     }
-    // inserts: up to three in series; an older song's single insert is the first (none if it is OFF)
+    // inserts, in series; an older song's single insert is the first (none if it is OFF)
     auto insertFrom = [&](const Json& ins) {
-        if (!ins.isObject() || tr.nInserts >= maxInserts) return;
-        insertSlotFrom(ins, tr.inserts[size_t(tr.nInserts)]);
-        ++tr.nInserts;
+        if (ins.isObject()) insertSlotFrom(ins, tr.inserts.add());
     };
     if (tj["inserts"].isArray()) for (const auto& ins : tj["inserts"].items()) insertFrom(ins);
     else if (tj["insert"].isObject() && insertTypeIndex(tj["insert"]["type"].str("OFF")) != INS_OFF) insertFrom(tj["insert"]);
@@ -2267,8 +2262,7 @@ Song songFromJson(const Json& j0) {
         r.tape.flutter = std::clamp(entry["flutter"].integer(10), 0, 100);
         r.tape.dropout = std::clamp(entry["dropout"].integer(0), 0, 100);
         r.tape.seed = std::clamp(entry["seed"].integer(88), 0, 65535);
-        r.nInserts = 0;
-        for (const auto& ins : entry["inserts"].items()) if (ins.isObject() && r.nInserts < maxInserts) insertSlotFrom(ins, r.inserts[size_t(r.nInserts++)]);
+        for (const auto& ins : entry["inserts"].items()) if (ins.isObject()) insertSlotFrom(ins, r.inserts.add());
         s.lossActive |= r.on;
     }
     tapeFromJson(s, j["tapeTable"]);
@@ -2402,7 +2396,7 @@ Song songFromJson(const Json& j0) {
         for (int k = 0; k < numFx; ++k) { g.sends[k] = clampf(float(gj["sends"][size_t(k)].num(0)), 0, 100); if (gj["sendPre"][size_t(k)].integer(0)) g.sendPre |= 1 << k; }
         g.mute = inum(gj, "mute", 0) ? 1 : 0;
         g.solo = inum(gj, "solo", 0) ? 1 : 0;
-        for (const auto& ins : gj["inserts"].items()) if (ins.isObject() && g.nInserts < maxInserts) insertSlotFrom(ins, g.inserts[size_t(g.nInserts++)]);
+        for (const auto& ins : gj["inserts"].items()) if (ins.isObject()) insertSlotFrom(ins, g.inserts.add());
         eqFrom(gj["eq"], g.eq);
         ++s.nGroups;
     }
@@ -2425,6 +2419,7 @@ Song songFromJson(const Json& j0) {
         m.bits = std::clamp(inum(mx, "bits", m.bits), 4, 16);
         m.dither = inum(mx, "dither", m.dither) ? 1 : 0;
         eqFrom(mx["eq"], m.eq); // the master EQ (section 35; missing: flat)
+        for (const auto& ins : mx["inserts"].items()) if (ins.isObject()) insertSlotFrom(ins, m.inserts.add());
     }
     { // the machine: "dac": "LADDER" | "CLEAN" | "8-BIT" (or 0, 1, 2); missing, CLEAN
         const Json& dj = j["machine"]["dac"];

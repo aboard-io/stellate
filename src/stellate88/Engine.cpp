@@ -39,6 +39,9 @@ Engine::Engine() : lent(std::make_unique<Lenders>()), ghosts(size_t(numTracks * 
         rt.txM.assign(dests().size(), 0.f);
         rt.txN.assign(dests().size(), 0.f);
     }
+    (void)destAt(int(dests().size())); // (its tables are made here, and not as a song plays)
+    (void)insertDest(0, 0);
+    (void)scaleSteps("MAJOR");
 }
 
 Engine::~Engine() {
@@ -78,8 +81,10 @@ void Engine::workerBlocks() {
 }
 
 void Engine::setExternalInsertSlot(int t, int k, std::shared_ptr<ExternalHostSlot> slot) {
-    if (t < 0 || t >= numTracks || k < 0 || k >= maxInserts) return;
-    std::atomic_store_explicit(&extInsertSlots[size_t(t)][size_t(k)], std::move(slot), std::memory_order_release);
+    if (t < 0 || t >= numTracks || k < 0) return;
+    outsideWaits.erase(std::remove_if(outsideWaits.begin(), outsideWaits.end(), [&](const Outside& o) { return o.t == t && o.k == k; }), outsideWaits.end());
+    if (k < insertCount(t)) std::atomic_store_explicit(&rows.track[t][size_t(k)]->outside, std::move(slot), std::memory_order_release);
+    else if (slot) outsideWaits.push_back({ t, k, std::move(slot) }); // (its slot is not here yet)
     extAny.store(true, std::memory_order_release);
 }
 
@@ -90,8 +95,15 @@ void Engine::setExternalInstrumentSlot(int t, std::shared_ptr<ExternalHostSlot> 
 }
 
 std::shared_ptr<ExternalHostSlot> Engine::externalInsertSlot(int t, int k) const {
-    if (!extAny.load(std::memory_order_acquire) || t < 0 || t >= numTracks || k < 0 || k >= maxInserts) return {};
-    return std::atomic_load_explicit(&extInsertSlots[size_t(t)][size_t(k)], std::memory_order_acquire);
+    if (t < 0 || t >= numTracks || k < 0) return {};
+    if (k < insertCount(t)) return std::atomic_load_explicit(&rows.track[t][size_t(k)]->outside, std::memory_order_acquire);
+    for (const Outside& o : outsideWaits) if (o.t == t && o.k == k) return o.slot;
+    return {};
+}
+
+std::shared_ptr<ExternalHostSlot> Engine::outsideOf(const InsertSlot& s) const {
+    if (!extAny.load(std::memory_order_acquire) || !s.at) return {};
+    return std::atomic_load_explicit(&s.at->outside, std::memory_order_acquire);
 }
 
 std::shared_ptr<ExternalHostSlot> Engine::externalInstrumentSlot(int t) const {
@@ -197,7 +209,9 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         s->serial = newest.load(std::memory_order_relaxed) + 1;
         newest.store(s->serial, std::memory_order_release); // (first: the audio thread takes up no part until this song is the one it plays)
         if (cur != nullptr && (cur->song.name != s->song.name || cur->song.seed != s->song.seed)) remixAsked = 0; // (another song)
-        dropParts(s->song, ONE_THREAD && !s->atBar && (cur == nullptr || !playing || cur->song.name != s->song.name || cur->song.seed != s->song.seed)); // (Parts.cpp)
+        const bool atOnce = ONE_THREAD && !s->atBar && (cur == nullptr || !playing || cur->song.name != s->song.name || cur->song.seed != s->song.seed);
+        seat(s->song, atOnce);      // (Parts.cpp)
+        dropParts(s->song, atOnce);
         left_.clear();
         coming_ = s->coming.fits() ? s->coming : Need(); // (if not even they fit, the notes have what there is)
         leftSum_ = s->coming.bytes - coming_.bytes;
@@ -224,13 +238,14 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
 }
 
 void Engine::testLatency(int t, int k, int samples) {
-    if (cur == nullptr || k < 0 || k >= maxInserts) return;
+    if (cur == nullptr || k < 0) return;
     Song& S = cur->song;
     if (t >= numTracks || -1 - t >= numGroups) return;
-    InsertSlot& s = t >= 0 ? S.tracks[size_t(t)].inserts[size_t(k)] : S.groups[size_t(-1 - t)].inserts[size_t(k)];
-    int& nIns = t >= 0 ? S.tracks[size_t(t)].nInserts : S.groups[size_t(-1 - t)].nInserts;
+    InsertRow& row = t >= 0 ? S.tracks[size_t(t)].inserts : S.groups[size_t(-1 - t)].inserts;
+    if (!row.has(k)) row.size(k + 1);
+    InsertSlot& s = row[size_t(k)];
     s.type = INS_TEST_DELAY; s.on = 1; s.mix = 100; s.p[0] = float(samples);
-    nIns = std::max(nIns, k + 1);
+    seat(S, false);
     dropParts(S, false);
     makeParts(S);
     partsDone = 0;
@@ -241,16 +256,17 @@ bool Engine::pdcSong(const Song& S) const {
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         const Track& tr = S.tracks[size_t(t)];
         if (tr.netLate > 0) return true; // (a rack whose effects are late)
-        for (int k = 0; k < std::min(maxInserts, tr.nInserts); ++k) {
-            if (insertCanLate(tr.inserts[size_t(k)], S, sr)) return true;
-            if (auto es = externalInsertSlot(t, k); es && es->effectiveLatencySamples() > 0) return true;
+        for (const InsertSlot& s : tr.inserts) {
+            if (insertCanLate(s, S, sr)) return true;
+            if (auto es = outsideOf(s); es && es->effectiveLatencySamples() > 0) return true;
         }
-        auto kitLate = [&](const std::vector<Patch>& kit) { for (const Patch& p : kit) if (insertCanLate(p.strip.insert, S, sr)) return true; return false; };
+        auto kitLate = [&](const std::vector<Patch>& kit) { for (const Patch& p : kit) for (const InsertSlot& s : p.strip.inserts) if (insertCanLate(s, S, sr)) return true; return false; };
         if (kitLate(tr.kit)) return true;
         for (const auto& pr : tr.sounds) if (kitLate(pr.kit)) return true;
     }
     for (int g = 0; g < std::min(numGroups, S.nGroups); ++g)
-        for (int k = 0; k < std::min(maxInserts, S.groups[size_t(g)].nInserts); ++k) if (insertCanLate(S.groups[size_t(g)].inserts[size_t(k)], S, sr)) return true;
+        for (const InsertSlot& s : S.groups[size_t(g)].inserts) if (insertCanLate(s, S, sr)) return true;
+    for (const InsertSlot& s : S.mix.inserts) if (insertCanLate(s, S, sr)) return true;
     return false;
 }
 
@@ -1037,15 +1053,11 @@ void Engine::allOff() {
     for (auto& v : ghosts) v.on = false;
 }
 void Engine::hushInserts() {
-    for (int t = 0; t < numTracks; ++t) {
-        insHush[t] = true;
-        for (auto& f : inserts[t]) if (f) f->reset();
-        for (auto& f : padIns[t]) if (f) f->reset();
-        if (PadMore* m = padMore[t].get()) for (auto& l : m->at) if (l.ins) l.ins->reset();
-    }
+    for (int t = 0; t < numTracks; ++t) insHush[t] = true;
     groupHush = true;
-    for (auto& g : groupIns) for (auto& f : g) if (f) f->reset();
-    for (auto& g : lossIns) for (auto& f : g) if (f) f->reset();
+    if (cur == nullptr) return;
+    eachInsert(cur->song, [](InsertRow& r, int) { resetRow(r); });
+    for (int t = 0; t < cur->song.nTracks; ++t) resetPads(t);
 }
 // every line in the mix that keeps a past, cleared (Process.cpp: a NaN that got past the stages' own checks). The delays
 // the PDC holds stay as they are, and so do the takes and loops
@@ -1066,7 +1078,7 @@ void Engine::healAll() {
     for (auto& q : pdcTrack) wipe(q);
     for (auto& q : pdcGroup) wipe(q);
     for (auto& r : pdcGroupSend) for (auto& q : r) wipe(q);
-    for (auto& r : pdcKey) for (auto& q : r) wipe(q);
+    if (cur != nullptr) eachInsert(cur->song, [&](InsertRow& r, int) { for (InsertSlot& s : r) if (s.at) wipe(s.at->key); });
     for (auto& r : pdcPad) for (auto& q : r) wipe(q);
     wipe(pdcLoop);
     lossReturn.resetDC();
@@ -1138,19 +1150,20 @@ void Engine::deskMasks() {
     };
     for (int t = 0; t < S.nTracks; ++t) {
         const Track& tr = S.tracks[size_t(t)];
-        for (int k = 0; k < tr.nInserts; ++k) key(tr.inserts[size_t(k)]);
+        for (const InsertSlot& s : tr.inserts) key(s);
         if (tr.mode != MODE_DRUMS) continue;
         const TrackRt& rt = trk[size_t(t)];
         const std::vector<Patch>& kit = tr.kitOf(rt.snd);
         for (int p = 0; p < padsMade(t) && p < int(kit.size()); ++p) {
             const PadStrip& ps = kit[size_t(p)].strip;
-            key(ps.insert);
+            for (const InsertSlot& s : ps.inserts) key(s);
             bool moved = false; // a lane or a route on the pad's strip splits it too
             if (tr.genT) for (int q = 0; q < 5; ++q) { const size_t d = size_t(padStripDest(p) + q); moved = moved || rt.glane[d] >= 0 || rt.tx[d] != 0 || rt.txN[d] != 0; }
             if (!ps.pass() || moved || ((tr.lentPads >> p) & 1)) padSplit[t] |= 1 << p;
         }
     }
-    for (int g = 0; g < S.nGroups; ++g) for (int k = 0; k < S.groups[size_t(g)].nInserts; ++k) key(S.groups[size_t(g)].inserts[size_t(k)]);
+    for (int g = 0; g < S.nGroups; ++g) for (const InsertSlot& s : S.groups[size_t(g)].inserts) key(s);
+    for (const InsertSlot& s : S.mix.inserts) key(s);
 }
 
 // The bowed strings' wood (Wood.h). A patch that is one bowed string plays its whole voice into it, so the voice's filter and

@@ -141,7 +141,7 @@ int main() {
         le.testLatency(0, 0, LONG_LAT);
         for (int b = 0; b < 4; ++b) le.process(L.data(), R.data(), nullptr, BLOCK);
         const Status lst = le.status();
-        check(lst.lowLatencyOn && lst.lowLatencyBypassed[0][0] == 1 && lst.pdcTotal == 0,
+        check(lst.lowLatencyOn && le.insertPlace(0, 0)->passedBy.load() && lst.pdcTotal == 0,
               "Low Latency Mode bypasses high-latency insert on armed track");
     }
 
