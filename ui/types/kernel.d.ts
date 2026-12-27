@@ -212,7 +212,8 @@ interface S88DocApi {
   rules: ((was: Song | null, is: Song, ops?: Op[]) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
   listeners: ((why: string, applied: Op[], recorded: Op[], more?: DocNews) => void)[];
-  rules: ((was: any, is: any) => any)[];
+  /** what must hold, whoever changed it: the song before (null: just loaded), after, the ops between, and what the edit was given with */
+  rules: ((was: any, is: any, ops?: any, o?: any) => any)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
   load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean; source?: 'remote' }): boolean;
   ensure(): void;

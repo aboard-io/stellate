@@ -272,7 +272,7 @@ files: [
 {"file":"os/doc/note-score.js","lines":383,"hash":"1u511orp919","names":{"S88Score":"o"}},
 {"file":"os/doc/midi-file.js","lines":195,"hash":"21eebpogl1f","names":{"S88MidiFile":"o"}},
 {"file":"os/doc/score-marks.js","lines":308,"hash":"1ddo1g5nrob","names":{"S88ScoreMarks":"o"}},
-{"file":"os/doc/chord-move.js","lines":152,"hash":"2annithjwlh","names":{"S88ChordMove":"o"}},
+{"file":"os/doc/chord-move.js","lines":154,"hash":"1xdx38wx4mm","names":{"S88ChordMove":"o"}},
 {"file":"os/doc/musicxml.js","lines":509,"hash":"1z0qcrsecu2","names":{"S88MusicXml":"o"}},
 {"file":"alike.js","lines":167,"hash":"ogjc4uvm49","names":{"S88Alike":"o"}},
 {"file":"consoles.js","lines":285,"hash":"10rnkeystj5","names":{"S88Consoles":"o"}},

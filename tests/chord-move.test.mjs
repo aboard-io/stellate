@@ -91,4 +91,25 @@ test('a chord of five beats: under every chord a note of it', async () => {
   const s = M.song, tr = s.tracks[KEYS]; for (const n of pat().notes) assert(L.chordFor(s, tr, n.s).tones.some(x => (x + L.chordFor(s, tr, n.s).root - n.n) % 12 === 0), `${n.n} at ${n.s} of ${pat().len}`); assert.equal(pat().len, 68);
 });
 test('beside a track As written, a new one still plays what is drawn', async () => { begin([], 32); await C.run('track.follow', { t: KEYS, value: 0 }); C.exec('track.add', { kind: 'KEYS' }); assert.equal(A.followOf(M.song.tracks.at(-1)), 'NOTES'); });
+
+// ---- and what the mending of those broke (the second reading)
+const fill = n => { const full = M.song.tracks[KEYS].patterns; A.editBy([O.set(['tracks', KEYS, 'patterns'], Array.from({ length: n }, (_, i) => O.clone(full[i] || full[0])))], 'FULL'); }, draw = notes => A.editBy([O.set(['tracks', KEYS, 'patterns', 0, 'notes'], notes)], 'DRAW');
+test('a chord dragged all the way round and back brings a long pattern back whole', async () => {
+  begin([one(60, 240)], 256); A.editBy([O.set(['sections', 0, 'bars'], 32)], 'LONG'); await write('C C C'); const had = drawn();
+  for (const pc of [7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5, 0]) { await C.run('chord.triad', { p: 0, i: 0, pc }); assert(drawn().length > 0); }
+  assert.deepEqual(drawn(), had); assert.equal(pat().len, 256);
+});
+test('with no room for a copy, what lies past the end is still there', async () => {
+  begin([one(), one(73, 20), one(81, 255)], 256); A.editBy([O.set(['tracks', KEYS, 'patterns', 0, 'len'], 16)], 'SHORT'); fill(64); await chord(0, 2);
+  assert.deepEqual(pat().notes.slice(-2).map(n => n.n), [73, 81]);
+});
+test('somebody else’s chord comes with their notes, and is not worked out again', () => {
+  begin([one()], 64); window.S88Doc.dispatch([O.set(['progs', 0, 'chords', 0], { ...O.clone(M.song.progs[0].chords[0]), deg: 'V' })], { source: 'remote', history: false }); assert.deepEqual(drawn(), [[0, 60]]);
+});
+test('back past a drawing, what is there is what was drawn then', async () => { begin([one(62)], 64); draw([one(60)]); await chord(0, 2); window.S88Doc.undo(); window.S88Doc.undo(); assert.deepEqual(drawn(), [[0, 62]]); await chord(3, 2); assert.deepEqual(drawn(), [[0, 62]]); });
+test('three parts of the song and room for one more pattern: all of them, or none', async () => {
+  begin([one()], 64); part('two', 'P2'); { const s = M.song; A.editBy([O.insert(['progs'], 2, { ...O.clone(s.progs[0]), id: 'P3' }), O.insert(['scenes'], 2, { ...O.clone(s.scenes[0]), id: 'three', name: 'THREE', prog: 'P3' }), O.insert(['sections'], 1, { scene: 'two', bars: 4 }), O.insert(['sections'], 2, { scene: 'three', bars: 4 })], 'PARTS'); }
+  fill(63); const text = M.song.scenes.map((q, i) => `${q.name}: ${'DEB'[i]}`).join(' // '); await write(text); const s = M.song; assert.deepEqual(s.scenes.map(q => s.tracks[KEYS].patterns[q.pats[KEYS]].notes[0].n), [60, 60, 60]); assert.deepEqual(s.scenes.map(q => s.progs.find(p => p.id === q.prog).chords.length), [1, 1, 1], 'and the chords are written');
+});
+test('a name in between does not make a chord forget where its notes came from', async () => { begin([one()], 64); await chord(0, 6); await C.run('prog.rename', { p: 0, value: 'RENAMED' }); await chord(0, 0); assert.deepEqual(drawn(), [[0, 60]]); });
 test.after(() => setTimeout(() => process.exit(), 50));

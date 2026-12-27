@@ -16,7 +16,7 @@
 (function (root) {
 'use strict';
 const O = () => root.S88Ops, L = () => root.S88Lock, mod = (x, n) => ((x % n) + n) % n;
-const LONGEST = 256, BETTER = .15; // (steps in a pattern; how much more of the notes must fit for them to be moved)
+const LONGEST = 256, MOST = 64, BETTER = .15; // (steps in a pattern; patterns in a track; how much more of the notes must fit for them to be moved)
 const stepOf = tr => root.S88._internal.DIV_STEPS[tr.div ?? 1] || 1; // sixteenths in a step
 /** whether the chords take a track's notes along */
 const goes = tr => tr.mode < 3 && (tr.follow || 'DEGREE') === 'OFF' && !tr.still && tr.clock !== 'FREE';
@@ -47,7 +47,7 @@ function fits(notes, ch, per) {
 }
 
 /** how many sixteenths the chords of a place take before they come round */
-const turnOf = (s, place) => (place.prog?.chords || []).reduce((n, c) => n + (c.beats || 4) * 4, 0);
+const turnOf = place => (place.prog?.chords || []).reduce((n, c) => n + (c.beats || 4) * 4, 0);
 
 /** the notes of a pattern under the chords, from the notes as they were written and the chords they were written over:
  *  { len, notes } or null where they stay. SRC: { len, notes, over: the chord at each step } */
@@ -73,54 +73,56 @@ function under(s, tr, src, place) {
   const all = []; for (let k = 0; k < passes; ++k) all.push(pass(k));
   // as few times round as say it all
   let round = 1; while (round < passes && !all.every((x, k) => same(x, all[k % round]))) ++round;
-  // (they never meet inside of a pattern: then it is as long as the chords are, and begins again with them)
-  let len = round * src.len; if (len > LONGEST) { const ch = lock.chords(s, tr), long = turnOf(s, place) / D; len = ch.length && long > 0 && long % 1 === 0 ? long : 0; if (!len || len > LONGEST) return null; }
+  // (they never meet inside of a pattern: then it is as long as the chords are, once or more often, and begins again with them. Never
+  // so short that a note is left out)
+  let len = round * src.len; if (len > LONGEST) { const long = turnOf(place) / D; len = long > 0 && long % 1 === 0 ? long * Math.ceil(src.len / long) : 0; if (!len || len > LONGEST) return null; }
   const notes = []; for (let k = 0; k * src.len < len; ++k) src.notes.forEach((n, i) => { const s = n.s + k * src.len; if (s < len) notes.push({ ...n, s, n: all[k][i] }); });
   return { len, notes };
 }
 
-/** the notes as the hand left them, by the pattern they are in now: { out: what was made of them, src } */
+/** the notes as the hand left them, by the pattern they are in now: { out: what was made of them, prog: over these chords, src } */
 let kept = new Map();
 const keyOf = (t, p) => t + ':' + p, sum = p => p.len + JSON.stringify(p.notes);
 const forget = () => { if (kept.size) kept = new Map(); };
 
 /** the ops that take the notes along after an edit of the chords */
 function after(was, s) {
-  const lock = L(), ops = [], old = places(was), place = places(s), next = new Map();
+  const lock = L(), ops = [], old = places(was), place = places(s), next = new Map(kept);
   s.tracks.forEach((tr, t) => {
     if (!goes(tr)) return;
     const D = stepOf(tr), byPattern = new Map();
     // each scene by itself: they may play one pattern over different chords
     s.scenes.forEach((sc, k) => {
-      const p = sc.pats?.[t], pat = tr.patterns[p], own = progOf(s, sc), changed = heardOf(own) !== heardOf(progOf(was, was.scenes[k])); if (!pat || !pat.notes.length) return;
-      const list = byPattern.get(p) || byPattern.set(p, []).get(p), stays = { k, made: null }, at0 = place.get(sc.id);
+      const p = sc.pats?.[t], pat = tr.patterns[p], own = progOf(s, sc), over = heardOf(progOf(was, was.scenes[k])), prog = heardOf(own), changed = prog !== over; if (!pat || !pat.notes.length) return;
+      const list = byPattern.get(p) || byPattern.set(p, []).get(p), at0 = place.get(sc.id);
       // (a part of the song that is not laid down anywhere goes with one that is, over the same chords)
-      if (!changed || turns(pat)) { list.push(stays); return; }
-      if (!at0) { list.push({ k, prog: own.id, idle: true }); return; }
+      if (!changed || turns(pat)) { list.push({ k, made: null }); return; }
+      if (!at0) { list.push({ k, prog, idle: true }); return; }
       const at = { ...at0, prog: own };
-      const known = kept.get(keyOf(t, p)), fresh = !known || known.out !== sum(pat);
+      const known = kept.get(keyOf(t, p)), fresh = !known || known.out !== sum(pat) || known.prog !== over;
       const src = fresh ? { len: pat.len, notes: pat.notes.filter(n => n.s < pat.len), over: Array.from({ length: Math.max(1, pat.len) }, (_, q) => lock.chordFor(was, tr, (old.get(sc.id) || at).at + q * D)) } : known.src;
       // (what is not only notes keeps its length: words, variants, lanes and a score are laid along it)
       const bare = !(pat.subs || []).length && !(pat.lanes || []).length && !(pat.srcs || []).length && !tr.lyric && !(tr.voice && tr.words) && !src.notes.some(n => n.c);
       const made = under(s, tr, src, at), whole = made && (bare || made.len === pat.len && src.len === pat.len && made.notes.every((n, i) => squares(pat, n) === squares(pat, src.notes[i])));
       // (what lies past the end is not heard, and stays there)
       const past = pat.notes.filter(n => n.s >= pat.len);
-      list.push(whole ? { k, src, prog: own.id, apart: past.length > 0 && made.len > pat.len, made: made.len > pat.len ? made : { len: made.len, notes: made.notes.concat(past.filter(n => n.s >= made.len)) } } : stays);
+      list.push(whole ? { k, src, prog, apart: past.length > 0 && made.len > pat.len, made: made.len > pat.len ? made : { len: made.len, notes: made.notes.concat(past.filter(n => n.s >= made.len)) } } : { k, src, prog, made: null });
     });
     let many = tr.patterns.length;
     for (const [p, list] of byPattern) {
       const pat = tr.patterns[p], forms = [], asIs = q => !q.made || q.made.len === pat.len && same(q.made.notes, pat.notes);
-      for (const q of list) if (!q.idle) { let f = forms.find(x => asIs(x) && asIs(q) || same(x.made, q.made)); if (!f) forms.push(f = { ...q, ks: [] }); f.src = f.src || q.src; f.ks.push(q.k); }
+      for (const q of list) if (!q.idle) { let f = forms.find(x => asIs(x) && asIs(q) || same(x.made, q.made)); if (!f) forms.push(f = { ...q, ks: [] }); if (!f.src) Object.assign(f, { src: q.src, prog: q.prog }); f.ks.push(q.k); }
       for (const q of list) if (q.idle) { let f = forms.find(f => f.prog === q.prog) || forms.find(asIs); if (!f && forms.length) forms.push(f = { made: null, ks: [] }); f?.ks.push(q.k); }
       // (whoever keeps the notes keeps the pattern; so does what lies past the end of it)
-      forms.sort((a, b) => Number(asIs(b)) - Number(asIs(a))); if (forms[0]?.apart && many < 64) forms.unshift({ made: null, ks: [] });
+      forms.sort((a, b) => Number(asIs(b)) - Number(asIs(a))); if (forms[0]?.apart) forms.unshift({ made: null, ks: [] });
+      // (room for all of them, or everything stays: half of it would be another part's music)
+      if (many + forms.length - 1 > MOST) { const q = list.find(x => x.src); if (q) next.set(keyOf(t, p), { out: sum(pat), src: q.src, prog: q.prog }); continue; }
       forms.forEach((f, j) => {
-        if (asIs(f)) { if (f.src) next.set(keyOf(t, p), { out: sum(pat), src: f.src }); return; }
+        if (asIs(f)) { if (f.src) next.set(keyOf(t, p), { out: sum(pat), src: f.src, prog: f.prog }); return; }
         let to = p;
-        if (j && many < 64) { to = many++; ops.push(O().insert(['tracks', t, 'patterns'], to, { ...O().clone(pat), len: f.made.len, notes: O().clone(f.made.notes) })); for (const k of f.ks) ops.push(O().set(['scenes', k, 'pats', t], to)); }
-        else if (!j) { if (f.made.len !== pat.len) ops.push(O().set(['tracks', t, 'patterns', p, 'len'], f.made.len)); if (!same(f.made.notes, pat.notes)) ops.push(O().set(['tracks', t, 'patterns', p, 'notes'], O().clone(f.made.notes))); }
-        else return;
-        next.set(keyOf(t, to), { out: sum(f.made), src: f.src });
+        if (j) { to = many++; ops.push(O().insert(['tracks', t, 'patterns'], to, { ...O().clone(pat), len: f.made.len, notes: O().clone(f.made.notes) })); for (const k of f.ks) ops.push(O().set(['scenes', k, 'pats', t], to)); }
+        else { if (f.made.len !== pat.len) ops.push(O().set(['tracks', t, 'patterns', p, 'len'], f.made.len)); if (!same(f.made.notes, pat.notes)) ops.push(O().set(['tracks', t, 'patterns', p, 'notes'], O().clone(f.made.notes))); }
+        next.set(keyOf(t, to), { out: sum(f.made), src: f.src, prog: f.prog });
       });
     }
   });
