@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), H = require('./headless').boot(); await H.ready;
 const w = globalThis.window, A = w.S88App, M = w.S88, C = w.S88C, One = A.oneLine; await One.ready();
 /** each line's record: its characters. A shorter one takes its place; a longer one is refused */
-const RECORDS = { acid: 90, blues: 107, drone: 66, dub: 118, fugue: 106, gamelan: 85, jungle: 84, lofi: 97, maths: 104, minuet: 157, phases: 44, round: 51, samba: 100, techno: 126, waltz: 91 };
+const RECORDS = { acid: 90, blues: 107, drone: 66, dub: 118, fugue: 106, gamelan: 85, jungle: 84, lofi: 97, maths: 104, minuet: 156, phases: 55, round: 51, samba: 100, techno: 126, waltz: 91 };
 /** the notes outside the scale that are meant: the raised fourth that turns the minuet to D, the blue third */
 const OUTSIDE = { minuet: [1], blues: [0, 5, 7] };
 let n = 0; const test = async (/** @type {string} */ name, /** @type {() => any} */ fn) => { await fn(); ++n; console.log('ok   ' + name); };
@@ -52,7 +52,21 @@ await test('a comma gives each voice its sound, and a part can come in inside a 
 });
 await test('harmony moves every part, a small letter leaves the drums out, sections alike are one', () => {
   assert.deepEqual(notes('Am <0534>;bass:0').slice(0, 4).map((/** @type {any} */ x) => x.n), [33, 41, 38, 40]); assert.deepEqual(notes('Am <0534>;piano:0 stay').slice(0, 3).map((/** @type {any} */ x) => x.n), [69, 69, 69]); C.exec('song.init', {}, { confirmed: true });
-  const s = One.build(get('Am AaA;bass:0;drums:k8'), 'X'); assert.deepEqual(s.sections.map((/** @type {any} */ x) => x.scene), ['s1', 's2', 's1']); assert.equal(s.scenes[1].pats[1], -1); assert.equal(s.tracks[0].patterns[0].len, 16);
+  const s = One.build(get('Am AaA;bass:0;drums:k8'), 'X'); assert.deepEqual(s.sections.map((/** @type {any} */ x) => x.scene), ['s1', 's2', 's1']); assert.equal(s.scenes[1].pats[1], -1); assert.equal(s.tracks[0].patterns[0].len, 64, 'it comes round every four bars');
+});
+await test('played with others: the tune in front, accents by the metre, no two alike, the octave the second time', () => {
+  const r = get('F 168 3/4 AA;up:0;comp:.[2,4][2,4];violin:424|7_6'), role = Object.fromEntries(r.tracks.map((/** @type {any} */ t) => [t.name, t.role])); assert.deepEqual(role, { up: 'bass', comp: 'under', violin: 'tune', 'violin high': 'octave' });
+  const s = One.build(r, 'X'), level = (/** @type {string} */ n) => s.tracks.find((/** @type {any} */ t) => t.name === n).level; assert(level('Comp') < 0.6 * level('Violin')); assert(level('Violin high') < 0.5 * level('Violin'));
+  const v = r.tracks[2].secs[0].notes; assert(v[0].v > v[1].v && v[0].v > v[2].v, 'the first beat is strongest'); for (let i = 1; i < v.length; ++i) assert.notEqual(v[i].v, v[i - 1].v);
+  assert.equal(r.tracks[3].secs[0].notes.length, 0); assert.equal(r.tracks[3].secs[1].notes.length, v.length); assert.equal(JSON.stringify(get('F 168 3/4 AA;up:0;comp:.[2,4][2,4];violin:424|7_6').tracks[2].secs), JSON.stringify(r.tracks[2].secs), 'the same each time');
+  assert.deepEqual(get('C AA;bass:0;violin:0242 plain').tracks.map((/** @type {any} */ t) => t.name), ['bass', 'violin']);
+});
+await test('a round: an octave for each voice, and who comes in stands out', () => {
+  const r = get('C;music:0120 &2*2'), s = One.build(r, 'X'); assert.deepEqual(One.made(r).parts.map((/** @type {any} */ p) => p.notes[0].n), [72, 60, 84]); assert.deepEqual(One.made(get('C;music:0120 &2+0')).parts.map((/** @type {any} */ p) => p.notes[0].n), [72, 72], 'a move that is written is kept');
+  const lane = s.automation.find((/** @type {any} */ a) => a.target.track === 0); assert.equal(lane.target.param, 'level'); assert(lane.points.at(-1).val < lane.points[0].val);
+});
+await test('echo and room have a bus to go to, one for the song', () => {
+  const s = One.build(get('C;stab:0;skank:0 room0..50;bass:0'), 'X'); assert.equal(s.buses.length, 2); for (const t of s.tracks.slice(0, 2)) assert(t.sends[0] > 0); const lane = s.automation[0]; assert.deepEqual([lane.target.param, lane.target.k], ['send', 1]);
 });
 await test('a part alone joins the open song, one Undo, and the rest stays', async () => {
   await C.exec('song.line', { text: 'Am 126 <0534> AaA;bass:0x8;drums:k8' }); const was = JSON.stringify(M.song); await C.exec('song.line', { text: 'violin:024' });

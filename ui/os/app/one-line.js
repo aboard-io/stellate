@@ -44,7 +44,15 @@ const open = s => {
 const read = text => OL.read(text, { scales: M.SCALE_NAMES, sound, song: open(M.song) });
 const ready = () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k)));
 
-const PARAM = /** @type {Record<string, { param: string, k?: number }>} */ ({ cut: { param: 'cutoff' }, res: { param: 'res' }, drive: { param: 'drive' }, vol: { param: 'level' }, pan: { param: 'pan' }, echo: { param: 'send', k: 0 }, room: { param: 'send', k: 2 } });
+const PARAM = /** @type {Record<string, { param: string, k?: number }>} */ ({ cut: { param: 'cutoff' }, res: { param: 'res' }, drive: { param: 'drive' }, vol: { param: 'level' }, pan: { param: 'pan' }, echo: { param: 'send' }, room: { param: 'send' } });
+/** how loud a part is beside the tune, of its own level */
+const BESIDE = /** @type {Record<string, number>} */ ({ tune: 1.25, under: 0.5, bass: 0.7, octave: 0.4 });
+/** the bus with an echo or a room, made when the song has none @param {any} s @param {'echo' | 'room'} k @returns {number} */
+const busFor = (s, k) => {
+  const at = s.buses.findIndex((/** @type {any} */ b) => window.S88SendsToBuses.kindOf(b) === (k === 'echo' ? 'echo' : 'space')); if (at >= 0) return at;
+  if (s.buses.length >= M.MAX_BUSES) throw fail('The song has as many buses as it can hold, and none with ' + (k === 'echo' ? 'an echo' : 'a room') + '. Leave ' + k + ' out, or take a bus away.', k);
+  s.buses = s.buses.concat([Object.assign(A.busWith(s, { preset: k === 'echo' ? { type: 'ECHO', p: [50, 40, 50, 20], sync: 1, div: 3 } : { type: 'HALL', p: [60, 20, 50, 80] } }), { level: k === 'echo' ? 60 : 70 })]); return s.buses.length - 1;
+};
 const COLOURS = ['RED', 'ORANGE', 'YELLOW', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PINK'];
 const title = (/** @type {string} */ t) => t[0].toUpperCase() + t.slice(1);
 /** the harmony as a row of chords, so that the song shows it @param {number[]} h @param {any} cx */
@@ -63,9 +71,11 @@ const build = (r, name) => {
   } else rows = r.sections.map((/** @type {any} */ x) => { const sc = s.scenes.find((/** @type {any} */ q) => q.id === s.sections[x.k].scene); return { base: sc, bars: x.bars, pats: sc.pats.slice() }; });
   for (const t of r.tracks) {
     const nm = title(t.name).slice(0, 24), old = whole ? -1 : s.tracks.findIndex((/** @type {any} */ x) => x.name.toLowerCase() === nm.toLowerCase()), i = old < 0 ? s.tracks.length : old, S = t.sound, sets = t.sets, get = (/** @type {string} */ k, /** @type {number} */ d) => sets[k] ? sets[k][0] : d;
+    s.buses = s.buses || []; const sends = /** @type {number[]} */ ([]), into = /** @type {Record<string, number>} */ ({}); for (const k of /** @type {('echo' | 'room')[]} */ (['echo', 'room'])) if (sets[k] || S[k]) { into[k] = busFor(s, k); while (sends.length <= into[k]) sends.push(0); sends[into[k]] = get(k, S[k] || 0); }
+    const level = sets.vol || sets.plain ? get('vol', S.level || 80) : Math.min(100, Math.round((S.level || 80) * (BESIDE[t.role] || 1)));
     if (i >= 32) throw fail('A song has 32 tracks at most.', '');
     const tr = O.clone(blank), patterns = /** @type {any[]} */ ([]), ids = new Map();
-    Object.assign(tr, { name: nm, color: whole || old < 0 ? COLOURS[i % 8] : s.tracks[i].color, midiCh: i % 16 + 1, follow: 'OFF', mode: S.kit ? 3 : t.poly ? 0 : S.mono ? 1 : 0, level: get('vol', S.level || 80), pan: get('pan', t.voices > 1 ? Math.round((t.voice / (t.voices - 1) - 0.5) * 70) : S.pan || 0), sends: [get('echo', S.echo || 0), 0, get('room', S.room || 0)] });
+    Object.assign(tr, { name: nm, color: whole || old < 0 ? COLOURS[i % 8] : s.tracks[i].color, midiCh: i % 16 + 1, follow: 'OFF', mode: S.kit ? 3 : t.poly ? 0 : S.mono ? 1 : 0, level, pan: get('pan', t.voices > 1 ? Math.round((t.voice / (t.voices - 1) - 0.5) * 70) : S.pan || 0), sends });
     if (S.kit) { tr.kit = S.rec.kit.slice(0, M.MAX_PADS).map((/** @type {any} */ p, /** @type {number} */ k) => M.patch(Object.assign({ note: 36 + k }, O.clone(p)))); while (tr.kit.length < M.MIN_PADS) tr.kit.push(Object.assign(A.INIT.patch(), { name: 'PAD ' + (tr.kit.length + 1), note: 36 + tr.kit.length })); }
     else { tr.patch = L.patchFrom(S.rec); for (const k of ['cut', 'res', 'drive']) if (sets[k]) { tr.patch[k] = sets[k][0]; } }
     rows.forEach((row, k) => {
@@ -78,7 +88,9 @@ const build = (r, name) => {
     tr.patterns = patterns.length ? patterns : [O.clone(blank.patterns[0])]; s.tracks[i] = tr;
     s.automation = (s.automation || []).filter((/** @type {any} */ a) => old < 0 || a.target.track !== i);
     const bars = rows.reduce((a, x) => a + x.bars, 0) * B / 16;
-    for (const [k, v] of Object.entries(sets)) if (v.length > 1 && PARAM[k]) { const ids2 = new Set(s.automation.map((/** @type {any} */ a) => a.id)); let n = 1; while (ids2.has('a' + n)) ++n; s.automation.push({ id: 'a' + n, name: (nm + ' ' + k).toUpperCase().slice(0, 24), target: { track: i, label: k.toUpperCase(), ...PARAM[k] }, mode: 'override', on: 1, points: v.map((x, j) => ({ bar: +(bars * j / (v.length - 1)).toFixed(2), val: k === 'pan' ? (x + 100) / 200 : x / 100, curve: 'linear' })) }); }
+    const lane = (/** @type {string} */ k, /** @type {number[][]} */ points) => { const ids2 = new Set(s.automation.map((/** @type {any} */ a) => a.id)); let n = 1; while (ids2.has('a' + n)) ++n; s.automation.push({ id: 'a' + n, name: (nm + ' ' + k).toUpperCase().slice(0, 24), target: { track: i, label: k.toUpperCase(), ...PARAM[k], ...(into[k] != null ? { k: into[k] } : {}) }, mode: 'override', on: 1, points: points.map(([bar, val]) => ({ bar: +bar.toFixed(2), val, curve: 'linear' })) }); };
+    for (const [k, v] of Object.entries(sets)) if (v.length > 1 && PARAM[k] && !(t.role === 'octave' && k === 'vol')) lane(k, v.map((x, j) => [bars * j / (v.length - 1), k === 'pan' ? (x + 100) / 200 : x / 100]));
+    if (t.ride) lane('vol', t.ride.map((/** @type {number[]} */ [bar, x]) => [bar * B / 16, +(x * level / 100).toFixed(3)]));
   }
   // the scenes: a section that plays the same as another is the same scene
   const scenes = /** @type {any[]} */ ([]), by = new Map(), used = new Set(), sections = /** @type {any[]} */ ([]), old = whole ? [] : s.scenes;

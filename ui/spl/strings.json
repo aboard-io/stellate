@@ -12664,6 +12664,13 @@
    "max": 180
   },
   {
+   "id": "2fb4903ba9",
+   "text": "Edor 144 AA;marimba:0145610541652xF &.0625*2;up:0|5|3|4",
+   "at": [
+    "lines/phases:3 song.line text="
+   ]
+  },
+  {
    "id": "2fb58cbcbd",
    "text": "A choir and two bells played from the keys as clouds of grains.",
    "at": [
@@ -22239,6 +22246,13 @@
     "clip-mangles/12-crop:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "529cea1da3",
+   "text": "G 120 3/4 AABB;harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|53#1|4_.|864|7[67]4|[54][32]1|0_.;harp:0|&-1*6|-3 / -3|-4#|-7-6_|-3|-4|-5|-4-6-3|-7",
+   "at": [
+    "lines/minuet:3 song.line text="
+   ]
   },
   {
    "id": "52b4a62ef4",
@@ -41616,13 +41630,6 @@
    ]
   },
   {
-   "id": "9788f9d916",
-   "text": "Edor 144 AA;marimba:0145610541652xF &.0625*2",
-   "at": [
-    "lines/phases:3 song.line text="
-   ]
-  },
-  {
    "id": "978a186a22",
    "text": "Orrery Vespers",
    "at": [
@@ -48693,13 +48700,6 @@
    "text": "Four notes later, all is smooth. The line did not change, only the wait.",
    "at": [
     "studios/chance-round:12 reaching(recap)"
-   ]
-  },
-  {
-   "id": "b1c669e616",
-   "text": "G 120 3/4 AABB;harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|53#1|4_.|864|7[67]4|[54][32]1|0_.;cello:0|&-1*6|-3 / -3|-4#|-7-6_|-3|-4|-5|-4-6-3|-7",
-   "at": [
-    "lines/minuet:3 song.line text="
    ]
   },
   {
