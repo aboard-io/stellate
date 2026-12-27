@@ -50,6 +50,12 @@ interface S88AppApi {
     slotName(s: Song, k: number): string; selects(ds: CommandSpec[]): CommandSpec[];
     bind<X extends object = {}>(id: string, args: CommandArgs, extra?: X): CommandBinding & X; CHCOL: string[];
   }; // (vid.js)
+  /** the pictures a film is made of, by their words (film-stock.js). A key is c. (a clip), p. (a photo) or g. (a pattern) and its name */
+  filmStock: {
+    all: { key: string; light: number; words: string[] }[]; of(key: string): { key: string; light: number; words: string[] } | undefined;
+    key(thing: any): string; thing(key: string): any; lightOf(scene: any, thing: any): number | null;
+    find(typed: string, list: any[]): any[]; unknown(thing: any): string; KINDS: string[]; MODES: string[];
+  };
   /** the film of the song (film.js): whether it follows the music, a thing one place forward or back, and a scene as the song has it */
   film: {
     linked(s: Song): boolean; order(shot: any, id: any, dir: number): boolean; shotAt(s: Song, i: number | CommandArgs): any;
