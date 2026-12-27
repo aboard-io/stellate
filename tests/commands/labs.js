@@ -79,7 +79,7 @@ module.exports = (H, assert) => {
     for (const [id, args] of [['add', { type: 'SMELL' }], ['source', { kind: 'CLIP', of: 'nothing' }], ['mark', { step: 1, x: [1], y: [1] }], ['moves', { control: '1.how', by: 'BEAT' }], ['moves', { control: '1.amount', by: 'MOON' }], ['shift', { step: 1, to: 9 }]]) assert.strictEqual(C.exec('visualLab.' + id, args), false, id);
     // a film of its own gets a new scene; it is made again in its place, and opened from there
     ops0([O.set(['film'], { scenes: [{ id: 's1', name: 'ONE', bars: 4, objects: [{ id: 'o1', kind: 'TEXT', name: 'Words', text: 'HI', layer: 0 }] }] })]);
-    await run('visualLab.keep'); valid(); assert.strictEqual(F.count(), 2); const h = st().home; assert.strictEqual(h.i, 1); assert.deepStrictEqual(F.shot(1).objects[0].fx.map(f => f.type), types());
+    await run('visualLab.keep'); valid(); assert.strictEqual(F.count(), 2); const { i, id } = st().home, h = { i, id }; assert.strictEqual(i, 1); assert.deepStrictEqual(F.shot(1).objects[0].fx.map(f => f.type), types());
     await run('visualLab.set', { control: '1.amount', value: 77 }); await run('visualLab.keep'); assert.strictEqual(F.count(), 2); assert.strictEqual(F.shot(1).objects[0].fx[0].amount, 77);
     await run('visualLab.look', { value: 'lamp' }); assert.strictEqual(st().thing.pic, 'lava'); await run('visualLab.open', h); assert.strictEqual(st().thing.fx[0].amount, 77); assert(!C.can('visualLab.open', { i: 0, id: 'o1' }));
     await run('film.fxMove', { i: 1, id: h.id, slot: 0, to: 3 }); assert.strictEqual(F.shot(1).objects[0].fx[3].type, 'TEAR');
@@ -87,6 +87,42 @@ module.exports = (H, assert) => {
     ops0([O.set(['film'], null)]); await run('visualLab.new'); await run('visualLab.keep', { to: 1 }); valid(); assert.strictEqual(F.count(), M.song.sections.length); assert(F.shot(0).objects.some(o => o.id === st().home.id)); H.undo(); assert(!F.shot(0).objects.some(o => /^look/.test(o.id)));
     for (const p of W.S88VisualLab.PRESETS) { await run('visualLab.look', { value: p.id }); assert.strictEqual(types().length, p.steps.length, p.id); assert(p.name && !/^visual-/.test(p.name), p.id); }
     function ops0(o) { Doc.dispatch(o, { label: 'x' }); valid(); }
+  };
+  // a film alone, of these scenes; or one that follows the music (null)
+  const strip = scenes => Doc.dispatch([O.set(['film'], scenes && { linked: false, scenes: scenes.map((objects, i) => ({ id: 's' + (i + 1), name: 'S' + i, bars: 4, bg: '#000000', trans: { mode: 'CUT', beats: 1 }, objects })) })], { label: 'x' });
+  T['labs: the Visual Lab writes only over the picture it opened: never over one with the same id in another scene, nor one changed there since'] = async () => {
+    const F = W.S88App.labFilm, can = (a = {}) => C.when('visualLab.keep', a), shot1 = more => ({ id: 'shot1', kind: 'CLIP', name: 'Cat', clip: 'cat', layer: 3, ...more }), film = i => S.clone(F.shot(i).objects);
+    strip([[shot1()], [shot1({ clip: 'dog' })], [shot1()]]); await run('visualLab.open', { i: 0, id: 'shot1' }); assert(can()); await run('visualLab.add', { type: 'TEAR' });
+    // its scene goes to another place, and it is found there; then the picture is taken out
+    await run('film.move', { i: 0, to: 2 }); assert.strictEqual(W.S88App.visualLab.home().i, 2); await run('film.thingRemove', { i: 2, id: 'shot1' }); const was = [film(0), film(1), film(2)];
+    assert(!can()); assert(/gone from the video/.test(C.whyNot('visualLab.keep'))); assert.strictEqual(C.exec('visualLab.keep'), false); assert.deepStrictEqual([film(0), film(1), film(2)], was, 'nothing else is written over');
+    await run('visualLab.keep', { to: 0 }); assert.strictEqual(F.count(), 4); await run('visualLab.keep'); assert.strictEqual(F.count(), 4, 'and that one is its own from now on');
+    // changed in the video since: the lab has an older one
+    strip([[shot1()]]); await run('visualLab.open', { i: 0, id: 'shot1' }); await run('film.thingSet', { i: 0, id: 'shot1', set: { rate: 2 } }); assert(!can());
+    // following the music, every scene has a shot1, and is called by its place
+    strip(null); const i = [...Array(F.count()).keys()].find(k => F.shot(k).objects.some(o => o.id === 'shot1' && ['CLIP', 'PHOTO', 'VSE'].includes(o.kind))); assert(i != null);
+    await run('visualLab.open', { i, id: 'shot1' }); await run('visualLab.add', { type: 'TEAR' }); const all = () => [...Array(F.count()).keys()].map(film), before = all(); await run('visualLab.keep'); const after = all();
+    after.forEach((l, k) => l.forEach((o, n) => { if (k !== i || o.id !== 'shot1') assert.deepStrictEqual(o, before[k][n]); else assert.strictEqual(o.fx.at(-1).type, 'TEAR'); })); assert(can(), 'found again');
+    await run('film.thingRemove', { i, id: 'shot1' }); assert(!can()); await run('visualLab.new'); assert(!can(), 'which scene has to be said'); assert(can({ to: 1 }));
+  };
+  T['labs: the Visual Lab gives a picture back as it got it, of every kind, with all that the video reads in it; and one with a step more differs in that step alone'] = async () => {
+    const F = W.S88App.labFilm, look = { clipLook: 'DUOTONE', fold: true, color: '#ff8800', grade: { light: 20, hue: -30 } }, place = { layer: 2, visible: true, blend: 'SCREEN', react: 'SCALE', fadeIn: 1, fadeOut: 2, wipeIn: 'LEFT', ease: 'EASE IN', at: 1, len: 3, keys: [{ at: 1, scale: 120 }], start: { x: 40, w: 60 }, end: { x: 60, rot: 9 }, patch: [{ track: 0, signal: 'FALL', port: 'SCALE', amount: 20 }] };
+    const kinds = [{ kind: 'CLIP', clip: 'cat', ...look, from: .2, to: 1.5, rate: 2, rev: true, loop: 'PING', fit: 8, skip: .3, skipB: 4 }, { kind: 'CLIP', clip: 'cat', tapePrint: 'data:image/jpeg;base64,AAAA', loopBars: 2, ...look }, { kind: 'CLIP', clip: 'cat', clipFps: 24, clipRev: true, clipPing: true, clipBeat: true }, { kind: 'PHOTO', photo: 'the-moon.png', ...look },
+      { kind: 'VSE', gen: 'PLASMA', speed: 90, color: '#22ff88', grade: { warm: 40 }, seed: 7, note: 60, k: [1, 2, 3], pixGen: 'x', style: 'WIRE' }, { kind: 'MOVING', pic: 'lava', palette: 'VAPOR', speed: 10, slant: 20, bend: 30, along: 40, px: 50, py: 60, moves: { slant: { by: 'BEAT', deep: 30 } }, grade: { fade: 9 } }, { kind: 'SCENE', scene: 's1', grade: { fade: 9 } }];
+    // (steps that do not say everything: what is left out is what the video takes, not what a new step has)
+    const fx = [{ type: 'TEAR' }, { type: 'CHROMA', amount: 30 }, { type: 'MIRROR', amount: 20, drive: 'RISE', off: true }, { type: 'STRIPS', amount: 40, with: { kind: 'PHOTO', photo: 'the-moon.png', ...look } }];
+    for (const t of kinds) for (const o of [{ id: 'a', name: 'A', ...place, ...t, fx }, { id: 'a', name: 'A', ...t }]) {
+      const say = o.kind + (o.tapePrint ? ' printed' : '') + (o.keys ? '' : ' bare'); strip([[], [o]]); const was = S.clone(F.shot(1).objects[0]);
+      await run('visualLab.open', { i: 1, id: 'a' }); await run('visualLab.keep'); assert.deepStrictEqual(F.shot(1).objects[0], was, say);
+      await run('visualLab.add', { type: 'GATE' }); await run('visualLab.keep'); const is = F.shot(1).objects[0]; assert.strictEqual(is.fx.length, (was.fx || []).length + 1);
+      for (const k of Object.keys(was)) if (k !== 'fx') assert.deepStrictEqual(is[k], was[k], say + ': ' + k);
+      for (const k of Object.keys(is)) if (!(k in was) && k !== 'fx') assert(k === 'rate' && [1, 2].includes(is[k]), say + ': ' + k + ' came');
+      (was.fx || []).forEach((f, n) => { const g = is.fx[n], d = { amount: 50, a: 50, b: 50, seed: 1, drive: 'HELD' }; for (const k of new Set([...Object.keys(f), ...Object.keys(g)])) if (k !== 'set' && !(k === 'with' && f.with)) assert.deepStrictEqual(g[k], f[k] ?? d[k], say + ', ' + f.type + ': ' + k); if (f.with) for (const k of Object.keys(f.with)) assert.deepStrictEqual(g.with[k], f.with[k], k); });
+    }
+  };
+  T['labs: the Visual Lab opens with marks from a file that are not whole: places stay in pairs, 0 to 100, and what is no place is left out'] = async () => {
+    const read = marks => S.get('visualLab').read({ thing: { kind: 'CLIP', clip: 'cat', fx: [{ type: 'SCRATCH', marks }] } }).thing.fx[0].marks, m = (x, y) => ({ tool: 'INK', wide: 2, at: 0, x, y });
+    assert.deepStrictEqual(read([m([10, null, 30, 400], [1, 2, '3', -4]), m('abc', [1]), m({ a: 1 }, 5), null, m([1], []), m([NaN, 7], [1, 8])]).map(q => [q.x, q.y]), [[[10, 100], [1, 0]], [[7], [8]]]); assert.strictEqual(read('abc'), undefined);
   };
   T['labs: New School is patched by commands: six cables at most, each with a track, a signal and a socket that are there'] = async () => {
     const src = require('fs').readFileSync(require('path').join(__dirname, '../../ui/spl/examples/new-school.spl'), 'utf8'), r = await W.S88Spl.run(src, W.S88App.splHost); assert(r.ok, r.error); await H.tick(2);

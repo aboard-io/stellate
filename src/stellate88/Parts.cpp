@@ -368,6 +368,8 @@ void Engine::takeParts() {
     Song& S = cur->song;
     bool all = true;
     // (an effect taken off while it plays fades out first, so nothing clicks)
+    const auto stand = [&](auto& p, auto each) { const bool made = p.coming() != nullptr; all &= take(p); if (made && !p.due() && p && sampleClock > 0) each(*p.get()); };
+    const auto joins = [](StageSource& q) { q.join(); };
     const auto insert = [&](Part<InsertProc>& p, bool run) { all &= take(p, run && playing && p.leaving() && p && p->fading()); };
     for (int t = 0; t < numTracks; ++t) {
         if (t < S.nTracks && S.tracks[size_t(t)].mode == MODE_DRUMS)
@@ -378,15 +380,15 @@ void Engine::takeParts() {
         all &= take(rackOuts[t]);
         all &= take(paraLines[t]);
         all &= take(places[t]);
-        all &= take(stagers[t]);
-        all &= take(stagePads[t]);
+        stand(stagers[t], joins);
+        stand(stagePads[t], [](StagePads& q) { for (auto& at : q.at) at.join(); });
         all &= take(trk[size_t(t)].layers);
         all &= take(trk[size_t(t)].piano);
         all &= take(trk[size_t(t)].board);
     }
     eachInsert(S, [&](InsertRow& r, int whose) { for (InsertSlot& s : r) insert(s.at->proc, whose > ON_LOOP); });
     for (auto& r : busRuns) all &= take(r);
-    for (int k = 0; k < numBuses; ++k) all &= take(stagers[numTracks + k]);
+    for (int k = 0; k < numBuses; ++k) stand(stagers[numTracks + k], joins);
     all &= take(stageRoom);
     for (auto& o : opOuts) all &= take(o);
     all &= take(tableSplice, tableSplice.leaving() && table.active());

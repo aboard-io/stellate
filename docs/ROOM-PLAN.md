@@ -65,6 +65,27 @@ Owns `ui/table/things/synth/`, `ui/room/synth*.js`, `src/stellate88/table/Synth.
   bar, has a camera that shows it best, and says what to touch first. Not a hundred shuffles of the same ten.
 - **The testing strategy**, below. Owns `tests/room/`, `tools/room-proof.mjs`, `ui/spl/room/`.
 
+## Settled after a reading of the plan (this goes before what stands above)
+
+1. **How many.** Today's 24 things (`ui/os/core/tabletop.js`, `src/stellate88/table/Thing.h`, the 32-bit masks of hearing and sleep in `Tabletop.cpp`) become **64**,
+   the masks 64 bits wide. *Synths* does this first of all, in a commit of its own, and pushes it. A thing too many is refused with a reason, never dropped at loading.
+2. **Whose patch.** A synth's patch stays where it is, on its track, with its rack, its addresses, lanes and commands. The thing `synth` holds only what
+   belongs to a body: place, turn, the loudspeaker's level. The track says at which thing it stands, as a player does, but it keeps its own instrument: a track may now
+   *stand and sound*. Its own strip hears the synth direct; the room hears the loudspeaker. So nothing about patches is new, and a synth without a track is a silent one.
+3. **The tape** is one path, `song.tapeTable`, with one solver of the path. Every part of it (post, head, log, magnet) gets an id that never shifts, can be chosen,
+   moved, aimed at by a camera and driven by a machine as a thing can, and does not count towards the 64.
+4. **Names.** `room.tape.*` for what is `tapeTable.*` today, `lesson.*` for lessons, `studio.*` for the other rooms' `room.*`. The sampler's `tape.*` stays.
+5. **Film has 25 pictures a second**, counted from the song's first beat. Movement is worked out apart from drawing: `snapshot(frame)` gives where everything is,
+   without the screen's clock and without chance, and `render(snapshot, eye, target)` draws it from any eye, with that eye's own culling, complete, without the marks of choosing.
+   Playing, jumping and exporting ask for the same frames. *Camera* makes both; they stand in place of `view()`. They work with the page closed.
+6. **Feedback**: a television shows frame n - 1. All cameras draw to new targets, then all are exchanged at once. After a jump the last eight are drawn again. Asking twice for a frame gives the same
+   picture. What is on videotape is the frame that was being filmed when that bit of tape went by the record head: worked out from the song, not kept as pictures, with the wear laid over it.
+7. **Glass**: what is seen in a mirror is the scene drawn again from behind it, cut at the mirror's edge, two bounces at most. Coloured light on the floor is worked out from the panes, not from the picture.
+8. **Synths on a phone.** One solid for the case. Knobs are found by arithmetic, not by the physics engine, and become bodies only while something touches them. One mesh to a cap, instanced;
+   lettering in an atlas; near and far in batches of their own. Lamps follow the engine's readings and are not worked out twice.
+9. **Proof.** After every command only the cheap things are checked. Going back and playing again are checked at the end of a walk and wherever sound or film was touched. Added to what is tried: what must be refused;
+   rings of three and more devices; a slot used again after its thing was taken away; mute and solo; the tape backwards; a jump in the middle of feedback; what stands before a mirror; ten minutes on a phone.
+
 ## Testing through the graph
 
 There are some sixty kinds of thing. Every pair in every order cannot be tried, and need not be: a thing knows the room and no other thing. So test the

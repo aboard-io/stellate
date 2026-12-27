@@ -13,14 +13,15 @@ const GROUPS = {
   base: ['kernel.js', 'song-runner.js', 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/picker.js', 'kit/cube.js', 'drag-lock.js', 'kit/labs.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/hold.js', 'kit/controls.js',
     'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'room-host.js'],
   studio: ['kit/sdk-panels.js', 'kit/sdk-canvas.js', 'studio-runner.js'],
+  steps: ['kit/step-row.js'],
   loop: ['loop-studio.js'],
   // (a lesson on a rack asks for the rack as well: ui/lesson-room.js)
   lesson: ['spl-bridge.js', 'learn-engine.js', 'kit/done.js', 'lesson-room.js', 'lesson-views.js', 'lesson-views-rack.js', 'lesson-views-decks.js', 'lesson-views-notes.js', 'theory-ring.js',
     'lesson-views-rhythm.js', 'lesson-views-words.js', 'lesson-views-writing.js', 'lesson-views-sound.js', 'lesson-views-chance.js', 'lesson-views-colour.js', 'lesson-views-chords.js', 'lesson-views-melody.js', 'lesson-views-pitch.js',
-    'lesson-views-voices.js', 'kit/course.js'],
+    'lesson-views-voices.js', 'lesson-views-acoustics.js', 'lesson-views-production.js', 'kit/course.js'],
   drones: ['drone-tubes.js', 'drone-desk.js', 'drone-machine.js'],
   drone: ['drone-lab.js', 'scope-engine.js'],
-  fourth: ['fourth-hand-teeth.js', 'fourth-hand-art.js', 'fourth-hand.js'],
+  fourth: ['kit/pinch.js', 'fourth-hand-teeth.js', 'fourth-hand-metal.js', 'fourth-hand-struck.js', 'fourth-hand-art.js', 'fourth-hand-card.js', 'fourth-hand.js'],
   sextant: ['sextant.js'],
   eightyfive: ['stellate-85.js'],
   print: ['videotape.js'], // (it hands the film to the commands of every lab that prints on it)
@@ -54,10 +55,11 @@ const GROUPS = {
   table: [], // (its things are files of their own: things())
 };
 /** @type {Record<string, string[]>} */
-const NEEDS = { handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
+const NEEDS = { loop: ['steps'], fourth: ['steps'], handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
   track: ['studio'], table: ['tape', 'previews'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
 /** @type {Record<string, string[]>} */
 const STYLES = {
+  steps: ['kit/step-row.css'],
   loop: ['kit/lesson-loop.css'],
   lesson: ['kit/lesson.css', 'kit/lesson-rack.css', 'kit/lesson-decks.css', 'kit/lesson-notes.css', 'theory-ring.css', 'kit/lesson-rhythm.css', 'kit/lesson-voices.css', 'kit/lesson-pitch.css', 'kit/lesson-melody.css',
     'kit/lesson-chords.css', 'kit/lesson-colour.css', 'kit/lesson-chance.css', 'kit/lesson-sound.css', 'kit/lesson-words.css', 'kit/lesson-writing.css'],
@@ -83,7 +85,7 @@ const of = id => {
 };
 /** the groups NAMES use, and they themselves, what is used first @param {string[]} names @returns {string[]} */
 const whole = names => { const l = /** @type {string[]} */ ([]), add = (/** @type {string} */ n) => { if (l.includes(n)) return; for (const x of NEEDS[n] || []) add(x); l.push(n); }; for (const n of ['base', ...names]) add(n); return l; };
-const things = () => ['table/hands.js', 'table/stand.js', 'room/synth-panel.js', 'room/synth-live.js', 'room/synth.js', 'room/synth-hand.js', 'table/works.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js', ...root.S88Tabletop.THINGS.map((/** @type {{ id: string }} */ t) => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/grip-hand.js', 'table/players.js', 'table/page.js'];
+const things = () => ['table/hands.js', 'table/stand.js', 'room/synth-panel.js', 'room/synth-live.js', 'room/synth.js', 'room/synth-hand.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js', ...root.S88Tabletop.THINGS.map((/** @type {{ id: string }} */ t) => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/grip-hand.js', 'table/players.js', 'table/page.js'];
 const asked = /** @type {Map<string, Promise<void>>} */ (new Map());
 const style = (/** @type {string} */ href) => new Promise(ok => { const l = root.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; root.document.head.append(l); });
 const group = (/** @type {string} */ n) => { if (!asked.has(n)) asked.set(n, Promise.all([...(STYLES[n] || []).map(style), ...(n === 'table' ? things() : GROUPS[n]).map(f => root.S88RoomParts.load(f))]).then(() => {})); return asked.get(n); };

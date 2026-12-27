@@ -1,0 +1,107 @@
+{
+  "id": "table/glasswheel",
+  "sentence": "A gear turns six panes above the keys. Press twice to see through them.",
+  "near": {
+    "at": [
+      0,
+      128,
+      0
+    ],
+    "wide": 48,
+    "high": 46,
+    "from": 0,
+    "down": 31,
+    "phone": {
+      "down": 25.27
+    }
+  },
+  "chain": {
+    "makes": "A blow on glass",
+    "shapes": "The bending modes of a bar",
+    "stands": "Glass wheel in a brass mount"
+  },
+  "play": {
+    "how": "Tap the glass or play a note.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        60,
+        1
+      ],
+      [
+        6,
+        67,
+        1
+      ],
+      [
+        10,
+        64,
+        1
+      ]
+    ]
+  },
+  "question": "How much of the ring survives a soft blow?",
+  "defines": [
+    {
+      "what": "A high note",
+      "listen": "Tap near the middle.",
+      "remove": {
+        "set": "PITCH",
+        "to": 0
+      },
+      "then": "The note falls.",
+      "measure": {
+        "of": "pitch",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A long tail",
+      "listen": "Tap near the middle.",
+      "remove": {
+        "set": "RING",
+        "to": 0
+      },
+      "then": "The sound dies early.",
+      "measure": {
+        "of": "decay time",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A bright attack",
+      "listen": "Tap near the middle.",
+      "remove": {
+        "set": "HARD",
+        "to": 0
+      },
+      "then": "The edge softens.",
+      "measure": {
+        "of": "brightness",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Wash",
+      "why": "Thin panes leave the hammers clear."
+    },
+    {
+      "name": "Deep colour",
+      "why": "Thicker glass deepens the shadows on the keys."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/pane",
+      "why": "See the same colours at rest."
+    }
+  ],
+  "history": "A measured glockenspiel bar recast in glass.",
+  "care": "Strike the glass near its centre."
+}

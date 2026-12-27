@@ -13,7 +13,7 @@ const GENRE_ICON = { 'House and techno': 'studioPulse', 'Breaks and bass': 'stud
   'Classical and early': 'studyNotes', Screen: 'filmFront' };
 const TREE = [
   { id: 'all', name: 'Everything', icon: 'folder', kids: [] },
-  { id: 'songs', name: 'Songs', icon: 'pSong', kids: [['songs.demo', 'Demo songs', 'pSong'], ['songs.band', 'Bands', 'pBand'], ['songs.scores', 'Scores', 'studyNotes']] },
+  { id: 'songs', name: 'Songs', icon: 'pSong', kids: [['songs.demo', 'Demo songs', 'pSong'], ['songs.band', 'Bands', 'pBand'], ['songs.beginner', 'Beginner', 'studyNotes'], ['songs.scores', 'Scores', 'studyNotes']] },
   { id: 'studios', name: 'Studios', icon: 'studioOsc', kids: [['studios.play', 'Things to play with', 'vidGlobe'], ['studios.beats', 'Beats and lines', 'studioPulse'], ['studios.tunes', 'Melody and harmony', 'studioMelody'],
     ['studios.tape', 'Tape, grain and echo', 'studioTape'], ['studios.table', 'The Table, in 3D', 'fx:SPACE'], ['studios.experiments', 'Experiments', 'studioFlask']] },
   { id: 'racks', name: 'Racks', icon: 'T_OSC', kids: [['racks.whole', 'Whole instruments', 'piano'], ['racks.play', 'To start with', 'studioAcid'], ['racks.cabinet', 'Cabinets', 'studioCabinet'], ['racks.matrix', 'Matrix Cabinet', 'grid16'], ['racks.eurorack', 'Eurorack', 'mixRoute'], ['racks.coast', 'East and west', 'studioWest'],
@@ -27,9 +27,9 @@ const TREE = [
   { id: 'learn', name: 'Learn', icon: 'mCOURSE', kids: [
     ['learn.start', 'First steps', 'hand', 'Composition'], ['learn.writing', 'Writing it down', 'studyNotes', 'Composition'], ['learn.rhythm', 'Rhythm', 'metro', 'Composition'], ['learn.melody', 'Melody', 'studioMelody', 'Composition'],
     ['learn.words', 'Words', 'shText', 'Composition'], ['learn.harmony', 'Harmony and bass', 'chord', 'Composition'], ['learn.voices', 'Voices together', 'singer', 'Composition'], ['learn.form', 'Form', 'pSong', 'Composition'], ['learn.chance', 'Chance', 'dice', 'Composition'],
-    ['learn.hearing', 'How we hear', 'speaker', 'Acoustics'], ['learn.instruments', 'Real instruments', 'T_PHYS', 'Acoustics'], ['learn.colour', 'Colour', 'T_BRASS', 'Acoustics'], ['learn.pitch', 'Pitch and tuning', 'pTable', 'Acoustics'], ['learn.sounds', 'Synth Book', 'studioOsc', 'Acoustics'],
-    ['learn.mix', 'Mixing', 'pMix', 'Production'], ['learn.styles', 'Make a style', 'pBand', 'Production'], ['learn.tape', 'Tape and grain', 'studioTape', 'Production'],
-    ['learn.ear', 'Listening', 'speaker', 'Performance'], ['learn.keys', 'Read and play', 'piano', 'Performance'], ['learn.live', 'Voice, horns and decks', 'pPerform', 'Performance'],
+    ['learn.hearing', 'How we hear', 'speaker', 'Acoustics'], ['learn.instruments', 'Real instruments', 'T_PHYS', 'Acoustics'], ['learn.colour', 'Colour', 'T_BRASS', 'Acoustics'], ['learn.pitch', 'Pitch and tuning', 'pTable', 'Acoustics'], ['learn.sounds', 'Synth Book', 'studioOsc', 'Acoustics'], ['learn.build', 'Build a sound', 'T_OSC', 'Acoustics'],
+    ['learn.mix', 'Mixing', 'pMix', 'Production'], ['learn.styles', 'Make a style', 'pBand', 'Production'], ['learn.tape', 'Tape and video', 'studioTape', 'Production'],
+    ['learn.ear', 'Listening', 'speaker', 'Performance'], ['learn.keys', 'Read and play', 'piano', 'Performance'], ['learn.live', 'Decks', 'pPerform', 'Performance'],
     ['learn.docs', 'The manual', 'studyCode']] },
   { id: 'genres', name: 'Genres', icon: 'pBand', kids: [['genres.yours', 'Yours', 'pencil'], ...SHELVES.map(([n]) => ['genres.' + slug(n), n, GENRE_ICON[n] || 'pBand'])] },
 ].map(t => ({ ...t, kids: t.kids.map(([id, name, icon, within = '']) => ({ id, name, icon, within })) }));
@@ -41,25 +41,25 @@ const STUDIO = lists({
   'studios.play': 'lab:motion lab:life lab:subway lab:stellate-85 lab:drone lab:controls lab:visuals',
   'studios.beats': 'studio:acid studio:pulse studio:loss studio:perform-desk studio:dub-cartridge studio:synth-drop-lab',
   'studios.tunes': 'studio:chord-compass studio:harmony-lab studio:tonnetz-lattice lab:chord-harp',
-  'studios.tape': 'lab:tape-table lab:videotape lab:radiophonic lab:racks studio:grain-keys studio:tool-tape-loop studio:tool-wow-and-flutter studio:tool-generation-loss studio:tool-grain-cloud studio:tool-echo-chamber studio:tool-plate',
+  'studios.tape': 'lab:tape-table lab:videotape lab:radiophonic lab:racks studio:grain-keys studio:tape-study studio:splice-study studio:grain-study studio:tool-tape-loop studio:tool-wow-and-flutter studio:tool-generation-loss studio:tool-grain-cloud studio:tool-echo-chamber studio:tool-plate',
   'studios.table': 'lab:table',
   'studios.experiments': 'lab:stoats lab:frogs lab:tide lab:purl lab:proof lab:fourth-hand lab:handwriting lab:weather lab:third-copy lab:advance-notice',
 });
 // What teaches, in the order it is taught. A lesson no list names stands last in its folder's subject (ui/spl/studios/theory-SUBJECT).
 const LESSONS = {
-  'learn.start': 'learn:first tut:rock tut:minuet tut:mirror tut:return tut:bigger',
-  'learn.writing': 'learn:notation studio:writing-shape studio:writing-fingers studio:writing-numbers studio:writing-names studio:writing-beats studio:writing-skeleton '
-    + 'studio:writing-picture studio:writing-chart',
-  'learn.rhythm': 'course:drums studio:rhythm-pulse studio:rhythm-swing studio:rhythm-clave studio:rhythm-bell studio:rhythm-three-two studio:rhythm-tintal '
+  'learn.start': 'learn:first tut:return tut:rock tut:minuet',
+  'learn.writing': 'studio:writing-shape studio:writing-fingers studio:writing-numbers studio:writing-names studio:writing-beats studio:writing-skeleton '
+    + 'studio:writing-picture learn:notation',
+  'learn.rhythm': 'studio:rhythm-pulse studio:rhythm-swing course:drums studio:rhythm-clave studio:rhythm-bell studio:rhythm-three-two studio:rhythm-tintal '
     + 'studio:rhythm-aksak studio:rhythm-usul studio:rhythm-iqa studio:rhythm-colotomy studio:rhythm-polymetre studio:rhythm-late',
-  'learn.melody': 'studio:melody studio:melody-up-and-down studio:melody-rest studio:melody-phrase studio:melody-contour studio:melody-bhupali studio:melody-desh '
+  'learn.melody': 'studio:melody-up-and-down studio:melody-rest studio:melody-phrase studio:melody-contour studio:melody studio:melody-bhupali studio:melody-desh '
     + 'studio:melody-rast studio:melody-jins studio:melody-gusheh studio:melody-bend studio:melody-ornaments studio:melody-two-ways',
   'learn.words': 'studio:words-stress studio:words-melisma studio:words-tone studio:words-aruz studio:words-break studio:words-overtone studio:words-lining '
     + 'studio:words-flow',
-  'learn.harmony': 'learn:theory learn:chords learn:cof course:harmony course:bass studio:chords-home studio:chords-three studio:chords-minor studio:chords-leading '
-    + 'studio:chords-sevenths studio:chords-twelve studio:chords-two-five studio:chords-borrowed studio:chords-one studio:chords-sliding studio:chords-bossa '
-    + 'studio:chords-spectrum',
-  'learn.voices': 'course:counterpoint studio:voices-drone studio:voices-octaves studio:voices-organum studio:voices-against studio:voices-round studio:voices-georgia '
+  'learn.harmony': 'studio:chords-home studio:chords-three studio:chords-minor studio:chords-leading learn:theory studio:chords-sevenths learn:chords studio:writing-chart '
+    + 'learn:cof studio:chords-twelve studio:chords-two-five studio:chords-borrowed studio:chords-one studio:chords-sliding studio:chords-bossa course:harmony '
+    + 'course:bass studio:chords-spectrum',
+  'learn.voices': 'studio:voices-drone studio:voices-octaves studio:voices-organum studio:voices-against studio:voices-round course:counterpoint studio:voices-georgia '
     + 'studio:voices-central-africa studio:voices-kotekan studio:voices-sardinia studio:voices-bulgaria studio:voices-answer studio:voices-close',
   'learn.form': 'learn:form studio:form-again studio:form-verse studio:form-rondo studio:form-sonata studio:form-alap studio:form-montuno studio:form-wasla '
     + 'studio:form-drop studio:genres',
@@ -73,18 +73,20 @@ const LESSONS = {
   'learn.pitch': 'studio:pitch-string studio:pitch-fifth studio:pitch-five studio:pitch-seven studio:pitch-twelve studio:pitch-third studio:pitch-comma studio:pitch-wolf '
     + 'studio:pitch-equal studio:pitch-gamelan studio:pitch-sevens studio:pitch-no-octave',
   'learn.sounds': 'lab:synthbook',
+  'learn.build': 'studio:sing-a-line studio:horns studio:piano-pedals',
   'learn.mix': 'studio:mix studio:prod-gain studio:prod-eq studio:prod-dynamics studio:prod-space studio:prod-master',
-  'learn.styles': 'tut:acid tut:drop studio:acid-line studio:drum-and-bass studio:breaks-resample',
-  'learn.tape': 'studio:tape studio:tape-study studio:splice-study studio:grain-study',
+  'learn.styles': 'tut:acid studio:acid-line tut:drop tut:bigger studio:drum-and-bass studio:breaks-resample',
+  'learn.tape': 'studio:tape tut:mirror',
   'learn.ear': 'learn:ear studio:genre-ears',
-  'learn.keys': 'learn:sight learn:hanon learn:notebook studio:piano-pedals',
-  'learn.live': 'studio:sing-a-line studio:horns studio:dj',
+  'learn.keys': 'learn:hanon learn:sight learn:notebook',
+  'learn.live': 'studio:dj',
 };
 for (const [id, node] of lists(LESSONS)) STUDIO.set(id, node);
 const LIST = Object.fromEntries(Object.entries(LESSONS).map(([node, ids]) => [node, ids.split(' ')]));
 /** the four parts of Learn, each as one list: what comes after a lesson (room.nextLesson) */
 const LEARN_ORDER = {};
 for (const k of TREE.find(t => t.id === 'learn').kids) if (k.within) (LEARN_ORDER['learn.' + slug(k.within)] ||= []).push(...LIST[k.id]);
+const PART_ICON = { Composition: 'studyNotes', Acoustics: 'T_PHYS', Production: 'pMix', Performance: 'pPerform' };
 /** the part of Learn a subject is in: 'learn.composition' */
 const part = node => { const k = NODES.get(node); return k && k.within ? 'learn.' + slug(k.within) : ''; };
 const FOLDER = { sound: 'hearing', acoustics: 'instruments', production: 'mix' };
@@ -98,11 +100,20 @@ const PICTURE = lists({
   'pictures.wipes': 'wipe-cascade wipe-chevron wipe-ribbons flip kaleidoscope mirror',
 });
 const GALLERY = { '1980s Loops': 'pictures.loops', 'Optical Toys': 'pictures.toys', '1980s Broadcast': 'pictures.titles' };
-// a score by what plays it
+// a score by what plays it: its icon, and a word it is found by
 const SCORES = [['For voices', 'RENAISSANCE SONG|CHOIR|HYMN|SONG|JAPANESE TRADITIONAL', 'singer'], ['For keyboard', 'HARPSICHORD|PIANO CLASSICAL|PIANO ROMANTIC|IMPRESSIONIST|RAGTIME|CHARACTER PIECE', 'T_PIANO'], ['For organ', 'ORGAN', 'T_ADD'],
   ['For strings', 'STRING QUARTET|CHAMBER', 'T_PHYS'], ['For lute and guitar', 'LUTE AND GUITAR', 'T_GUITAR'], ['Dances, marches and brass', 'RENAISSANCE DANCE|BAROQUE DANCE|ROMANTIC DANCE|FIDDLE DANCE|MARCH|BRASS', 'T_BRASS']]
   .flatMap(([head, list, icon]) => list.split('|').map(f => ({ f, head, icon })));
 const SCORE = new Map(SCORES.map(x => [x.f, x]));
+// ... and its place: a folder for its composer, by surname, and in that one for each set or kind of piece, in this order. A composer
+// with no set has the pieces themselves. (index.json says which set a score is of, and `no` its place there)
+const SURNAME = { Traditional: 'Traditional', 'Josquin des Prez': 'Josquin des Prez', 'Joseph Bologne, Chevalier de Saint-Georges': 'Saint-Georges, Joseph Bologne' };
+const SETS = ['The Well-Tempered Clavier, Book I', 'The Well-Tempered Clavier, Book II', 'Goldberg Variations', 'Piano sonatas', 'Bagatelles and other piano pieces', 'Nocturnes', 'Preludes', 'Songs Without Words', 'Other works',
+  // (the books of the beginner's folder, the easiest first)
+  'First pieces', 'Czerny: Exercises, Op. 821', 'Notebook for Anna Magdalena Bach', 'Burgmüller: 25 Studies, Op. 100', 'Schumann: Album for the Young', 'Tchaikovsky: Album for the Young', 'Handel: Aylesford pieces', 'Clementi: Lessons, Op. 42', 'Sonatinas', 'Songs of Japan'];
+// ... but one for beginners is in a folder of theirs, by what it is
+const BEGINNER = ['Folk songs', 'Nursery rhymes', 'Christmas carols', 'Easy pieces'];
+const surname = who => SURNAME[who] || (/^Anonymous/.test(who) ? 'Traditional' : String(who || '').replace(/^(.+) (\S+)$/, '$2, $1'));
 const TRADITION = new Map(SHELVES.flatMap(([name, list]) => list.split(',').map(t => /** @type {[string, string]} */ ([t, name]))));
 
 /** the racks that are one instrument each, with its own face (os/core/rack-whole.js) */
@@ -113,7 +124,7 @@ function place(it) {
   const at = (node, head = '') => ({ node, head });
   switch (it.kind) {
     case 'song': return at((it.raw && it.raw.kind) === 'band' ? 'songs.band' : 'songs.demo');
-    case 'repertoire': { const s = SCORE.get(String((it.raw && it.raw.family) || '').toUpperCase()); return s ? at('songs.scores', s.head) : at('more'); }
+    case 'repertoire': { const s = SCORE.get(String((it.raw && it.raw.family) || '').toUpperCase()); return s ? { ...(it.raw.beginner ? at('songs.beginner', it.raw.beginner) : at('songs.scores', surname(it.raw.composer))), set: it.raw.set || '' } : at('more'); }
     case 'custom_genre': return at('genres.yours');
     case 'genre': { const n = TRADITION.get(String((it.raw && it.raw.tradition) || '').toUpperCase()); return at(n ? 'genres.' + slug(n) : 'more'); }
     case 'eurorack': return at('racks.play');
@@ -158,6 +169,9 @@ function icon(it) {
   return KIND_ICON[it.kind] || '';
 }
 
+/** what plays a score, in a word or two */
+const plays = it => (it.kind === 'repertoire' && SCORE.get(String((it.raw && it.raw.family) || '').toUpperCase()) || { head: '' }).head;
+
 /** the kinds that are rooms: each has a photograph, and so has a whole instrument, and the rack that others are presets of */
 const HEAD = /^(acid-box|acid-pair|dnb-rig|east|west|cabinet-\d+|east-coast|west-(200|208|cabinet|coast|suitcase)|eurorack|matrix-cabinet|hundred|walnut)$/;
 const ROOMS = new Set(['eurorack', 'lab', 'studio', 'learn_studio', 'ear', 'cof', 'course']), pictured = it => ROOMS.has(it.kind) || it.kind === 'rack' && (WHOLE.test(it.id) || HEAD.test(it.id));
@@ -167,7 +181,7 @@ const thumb = it => it.kind + '-' + it.id;
 // names come in capitals; they read better without
 const NAMED = { 'sys:eurorack': 'Stellate Rack', 'learn:chords': 'Chords', 'learn:form': 'Song form', 'learn:ear': 'Ear training', 'learn:cof': 'Circle of fifths',
   'course:counterpoint': 'Counterpoint', 'song:init': 'Empty song', 'lab:racks': 'Make it old', 'rack:dnb-rig': 'DnB rig' };
-const KEEP = new Set('DJ TV UK SA US NY LA FM VHS OTA WDF ZDF MIDI R&B EDM IDM EBM II III IV SPL MC 2X MPB NYC CCM AOR HI-NRG FM'.split(' ')), SMALL = new Set('a an and at by de del di do du en for in la le of on or the to y e'.split(' '));
+const KEEP = new Set('DJ TV EQ UK SA US NY LA FM VHS OTA WDF ZDF MIDI R&B EDM IDM EBM II III IV SPL MC 2X MPB NYC CCM AOR HI-NRG FM'.split(' ')), SMALL = new Set('a an and at by de del di do du en for in la le of on or the to y e'.split(' '));
 function nice(s) {
   s = String(s || ''); if (/[a-z]/.test(s)) return s;
   return s.split(' ').map((w, i) => (KEEP.has(w) ? w : i && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w.toLowerCase().replace(/(^|[-/(.+])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()))).join(' ');
@@ -187,20 +201,21 @@ function detail(it) {
 // ================================================================== the list
 /** a room listed under two kinds is shown once: the lessons are in Learn, the rack in Racks */
 const TWIN = new Set(['studio:chords', 'studio:form', 'studio:fux', 'studio:ear']);
+const byComposer = (a, b) => BEGINNER.indexOf(a.at.head) - BEGINNER.indexOf(b.at.head) || (a.at.head === 'Traditional') - (b.at.head === 'Traditional') || a.at.head.localeCompare(b.at.head, 'en') || SETS.indexOf(a.at.set) - SETS.indexOf(b.at.set) || (a.raw.no || 0) - (b.raw.no || 0);
 let shelf = [], from = null; /** @type {Map<string, any>} */ let byUid = new Map();
 function take(catalog) {
   const all = catalog.all; const key = all.length + '|' + (all[0] && all[0].uid) + '|' + all.reduce((n, x) => n + (x.kind === 'custom_genre' ? x.title.length : 0), 0) + '|' + !!(all.find(x => x.kind === 'genre') || { raw: {} }).raw.tradition;
   if (from === key) return false;
-  from = key; byUid = new Map(); const order = new Map([...NODES.keys(), 'more'].map((k, i) => [k, i])), score = new Map(SCORES.map((s, i) => [s.head, i]));
+  from = key; byUid = new Map(); const order = new Map([...NODES.keys(), 'more'].map((k, i) => [k, i]));
   for (const it of all) {
     if (TWIN.has(it.uid) || byUid.has(it.uid)) continue;
     const at = place(it);
     byUid.set(it.uid, Object.assign({}, it, { at, top: at.node === 'more' ? 'all' : NODES.get(at.node).top, label: title(it), note: detail(it), n: byUid.size,
       hay: [title(it), it.id, /^wave-cube(?:-|$)/.test(it.id) ? 'wavetable' : '', it.sub, it.about, it.group, (NODES.get(at.node) || MORE).name, it.raw && it.raw.composer, it.raw && it.raw.tradition, it.raw && it.raw.place].join(' ').toLowerCase() }));
   }
-  shelf = [...byUid.values()].sort((a, b) => order.get(a.at.node) - order.get(b.at.node) || (score.get(a.at.head) || 0) - (score.get(b.at.head) || 0) || rank(a) - rank(b) || a.n - b.n);
+  shelf = [...byUid.values()].sort((a, b) => order.get(a.at.node) - order.get(b.at.node) || (/^songs\.(scores|beginner)$/.test(a.at.node) ? byComposer(a, b) : 0) || rank(a) - rank(b) || a.n - b.n);
   return true;
 }
-root.S88Shelf = { TREE, LEARN_ORDER, part, has: id => NODES.has(id), place, rank, icon, pictured, thumb, title, nice, detail, twin: uid => TWIN.has(uid), take, items: () => shelf };
+root.S88Shelf = { TREE, LEARN_ORDER, PART_ICON, part, has: id => NODES.has(id), SETS, BEGINNER, place, rank, icon, plays, pictured, thumb, title, nice, detail, twin: uid => TWIN.has(uid), take, items: () => shelf };
 if (typeof module !== 'undefined') module.exports = root.S88Shelf;
 })(typeof window !== 'undefined' ? window : globalThis);

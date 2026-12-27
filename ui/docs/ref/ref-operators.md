@@ -687,7 +687,7 @@ See also: [`sound.edit`](cmd-sound.md#sound-edit), [`PHYS`](ref-operators.md#phy
 
 Computes guitars, basses, a harp and other plucked strings, each with its own body or pickup.
 
-Models: NYLON, STEEL, ELECTRIC, BASS, PICKED BASS, UPRIGHT, HARP, UKULELE, BANJO, SITAR, MANDOLIN, OUD, KOTO, DULCIMER, MUTED, HARMONICS, FRETLESS, SLAP, POP, SHAMISEN, PIPA, BIWA, GUQIN, GUZHENG, QANUN, BOUZOUKI, TRES, CAVAQUINHO, CHARANGO, SAZ, THEORBO, CELLO, DOBRO, PEDAL STEEL, TUMBI.
+Models: NYLON, STEEL, ELECTRIC, BASS, PICKED BASS, UPRIGHT, HARP, UKULELE, BANJO, SITAR, MANDOLIN, OUD, KOTO, DULCIMER, MUTED, HARMONICS, FRETLESS, SLAP, POP, SHAMISEN, PIPA, BIWA, GUQIN, GUZHENG, QANUN, BOUZOUKI, TRES, CAVAQUINHO, CHARANGO, SAZ, THEORBO, CELLO, RESONATOR, PEDAL STEEL, TUMBI.
 
 Table: Controls of GUITAR
 
@@ -719,7 +719,7 @@ See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articula
 
 Computes electric pianos, a harpsichord, mallet instruments and bells from the way each one vibrates.
 
-Models: TINE, REED, PIANET, CLAVINET, HARPSICHORD, STAGE GRAND, MARIMBA, VIBES, XYLOPHONE, GLOCK, CELESTA, CROTALES, CHIMES, MUSIC BOX, KALIMBA, STEEL PAN, UPRIGHT, GRAND.
+Models: TINE, REED, PLUCKED REED, CLAV, HARPSICHORD, STAGE GRAND, MARIMBA, VIBES, XYLOPHONE, GLOCK, CELESTA, CROTALES, CHIMES, MUSIC BOX, KALIMBA, STEEL PAN, UPRIGHT, GRAND.
 
 Table: Controls of STRUCK
 
@@ -729,7 +729,7 @@ Table: Controls of STRUCK
 | **PLECTRUM** (HARPSICHORD) | 0 to 127 | Sets the hardness of the quill that plucks the string. |
 | **MALLET** (10 models) | 0 to 127 | Sets the hardness of the mallet, from soft yarn to hard plastic. |
 | **PLACE** | 0 to 127 | Sets where the instrument is struck or plucked. |
-| **PICKUP** (TINE, REED, PIANET) | 0 to 127 | Sets the place of the pickup, from mellow in line with the tine or reed to barking beside it. |
+| **PICKUP** (TINE, REED, PLUCKED REED) | 0 to 127 | Sets the place of the pickup, from mellow in line with the tine or reed to barking beside it. |
 | **STIFF** (5 models) | 0 to 127 | Sets the stiffness of the strings, which pulls their partials sharp. |
 | **TUBE** (MARIMBA, VIBES, XYLOPHONE, CELESTA) | 0 to 127 | Opens the resonator tubes under the bars, from shut to open. |
 | **DECAY** | 0 to 127 | Sets how long the instrument rings. A value of 50 is as measured. |
@@ -738,10 +738,10 @@ Table: Controls of STRUCK
 | **TREMOLO** (TINE, REED) | 0 to 127 | Sets the depth of the built-in tremolo. At 0 it is off. |
 | **4 FOOT** (HARPSICHORD) | 0 to 127 | Adds a second set of strings an octave higher. |
 | **OUT OF TUNE** (UPRIGHT, GRAND) | 0 to 127 | Sets how far the strings of each piano key have slipped apart, from tuned to honky-tonk. |
-| **PICKUPS** (CLAVINET) | 0 to 127 | Chooses the pickups of a clavinet: 0 the one under the strings, 25 the one over them, 50 both, 75 one against the other. |
-| **ROCKERS** (CLAVINET) | 0 to 127 | Chooses which of the four tone switches of a clavinet are down. At 0 all four are, and nothing is taken away. At 100 none is, and it is silent. |
-| **MUTE** (CLAVINET) | 0 to 127 | Slides the mute against the strings of a clavinet, from free to a dry knock. |
-| **TIP** (CLAVINET) | 0 to 127 | Sets the age of the rubber tip under each key of a clavinet. New rubber is hard and bright. Old rubber is soft, and sticks to the string as the key goes up. |
+| **PICKUPS** (CLAV) | 0 to 127 | Chooses the pickups of a clav: 0 the one under the strings, 25 the one over them, 50 both, 75 one against the other. |
+| **ROCKERS** (CLAV) | 0 to 127 | Chooses which of the four tone switches of a clav are down. At 0 all four are, and nothing is taken away. At 100 none is, and it is silent. |
+| **MUTE** (CLAV) | 0 to 127 | Slides the mute against the strings of a clav, from free to a dry knock. |
+| **TIP** (CLAV) | 0 to 127 | Sets the age of the rubber tip under each key of a clav. New rubber is hard and bright. Old rubber is soft, and sticks to the string as the key goes up. |
 
 ```spl alone
 track.select track=2

@@ -247,6 +247,16 @@ struct geneva {
         { "HAMMER", SWITCH, 0.f, 1.f, 100.f },
     };
 };
+struct glasswheel {
+    enum { PITCH, RING, HARD, TURN, THICK };
+    static constexpr Dial LIST[] = {
+        { "PITCH", LINEAR, 60.f, 96.f, 50.f },
+        { "RING", LINEAR, 0.f, 100.f, 76.f },
+        { "HARD", LINEAR, 0.f, 100.f, 62.f },
+        { "TURN", LINEAR, 0.f, 360.f, 4.f },
+        { "THICK", LINEAR, 0.3f, 2.f, 45.f },
+    };
+};
 struct gong {
     enum { UP, HAND, STROKES, DEGREE, OCTAVE, PLACE, HARD, RING, LEVEL };
     static constexpr Dial LIST[] = {
@@ -299,6 +309,19 @@ struct harp {
         { "HEARS", LINEAR, 0.f, 100.f, 50.f },
     };
 };
+struct kaleidoscope {
+    enum { PITCH, RING, HARD, TURN, MIRRORS, SLIP, BITS, LENGTH };
+    static constexpr Dial LIST[] = {
+        { "PITCH", LINEAR, 60.f, 96.f, 50.f },
+        { "RING", LINEAR, 0.f, 100.f, 76.f },
+        { "HARD", LINEAR, 0.f, 100.f, 62.f },
+        { "TURN", LINEAR, 0.f, 360.f, 4.f },
+        { "MIRRORS", CHOICE, 2.f, 4.f, 50.f },
+        { "SLIP", LINEAR, 0.f, 100.f, 64.f },
+        { "BITS", CHOICE, 0.f, 16.f, 57.f },
+        { "LENGTH", LINEAR, 17.f, 30.f, 62.f },
+    };
+};
 struct kick {
     enum { PLACE, BEATER, BURY, PILLOW, FRONT, TIGHT, LUG, RING, LOUD };
     static constexpr Dial LIST[] = {
@@ -311,6 +334,15 @@ struct kick {
         { "LUG", LINEAR, 0.f, 100.f, 0.f },
         { "RING", LINEAR, 0.f, 100.f, 50.f },
         { "LOUD", EXP, 0.2f, 3.2f, 50.f },
+    };
+};
+struct lens {
+    enum { PITCH, RING, HARD, POWER };
+    static constexpr Dial LIST[] = {
+        { "PITCH", LINEAR, 60.f, 96.f, 50.f },
+        { "RING", LINEAR, 0.f, 100.f, 76.f },
+        { "HARD", LINEAR, 0.f, 100.f, 62.f },
+        { "POWER", LINEAR, -1.f, 2.f, 52.f },
     };
 };
 struct mainspring {
@@ -370,6 +402,15 @@ struct marimba {
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
     };
 };
+struct mirror {
+    enum { PITCH, RING, HARD, TILT };
+    static constexpr Dial LIST[] = {
+        { "PITCH", LINEAR, 60.f, 96.f, 50.f },
+        { "RING", LINEAR, 0.f, 100.f, 76.f },
+        { "HARD", LINEAR, 0.f, 100.f, 62.f },
+        { "TILT", LINEAR, -16.f, 16.f, 63.f },
+    };
+};
 struct needleplate {
     enum { COUNT, TIMES, SECOND, SLIP, WIDE, DEEP, LEVEL };
     static constexpr Dial LIST[] = {
@@ -380,6 +421,16 @@ struct needleplate {
         { "WIDE", LINEAR, 0.f, 100.f, 70.f },
         { "DEEP", LINEAR, 0.f, 100.f, 60.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
+    };
+};
+struct pane {
+    enum { PITCH, RING, HARD, COLOUR, THICK };
+    static constexpr Dial LIST[] = {
+        { "PITCH", LINEAR, 60.f, 96.f, 50.f },
+        { "RING", LINEAR, 0.f, 100.f, 76.f },
+        { "HARD", LINEAR, 0.f, 100.f, 62.f },
+        { "COLOUR", LINEAR, 0.f, 360.f, 49.f },
+        { "THICK", LINEAR, 0.3f, 2.f, 45.f },
     };
 };
 struct paper {
@@ -462,6 +513,15 @@ struct pipes {
         { "DEGREE", CHOICE, 1.f, 7.f, 0.f },
         { "OCTAVE", CHOICE, 3.f, 5.f, 0.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 78.f },
+    };
+};
+struct prism {
+    enum { PITCH, RING, HARD, SPREAD };
+    static constexpr Dial LIST[] = {
+        { "PITCH", LINEAR, 60.f, 96.f, 50.f },
+        { "RING", LINEAR, 0.f, 100.f, 76.f },
+        { "HARD", LINEAR, 0.f, 100.f, 62.f },
+        { "SPREAD", LINEAR, 0.f, 100.f, 48.f },
     };
 };
 struct quills {

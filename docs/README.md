@@ -59,7 +59,7 @@ These are not part of the manual. They say how the program is built, and why.
 | [The sound's buffer](SOUND-BUFFER.md) | Gaps in the sound, how they are counted, and what the page does about them |
 | [Cubes](CUBE.md) | Sounds with three directions |
 | [Four complex voices](COMPLEX-VOICES.md) | Bellwether, Roundelay, Brigade and Spindrift: what each does, its face, what was measured |
-| [The clones](CLONES.md) | Which well-known synthesizers have been rebuilt elsewhere, and which we have |
+| [More synths and drum machines](CLONES.md) | Six monosynths, five drum machines and the kinds of polyphonic synth: what each is, its circuits, what was measured |
 | [The cabinets](RACKS.md) | The big modular systems, and every panel in them |
 | [Listening tests](LISTENING-TESTS.md) | Compare models with recordings by ear, and the score that goes with it |
 | [What else can be a model](MODEL-EVERYTHING.md) | Consoles, players, rooms, genres and SPL as models: what each needs and how it would be judged |

@@ -283,7 +283,7 @@ Seven printed dances come with the notes worked out by bar, in [repertoire](../u
 | [Musette](../ui/spl/repertoire/musette.spl) | The low held notes change under the tune | [The same notebook, BWV Anh. 126](https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=30), [Mutopia 79](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=79) |
 | [Slip Jig](../ui/spl/repertoire/slip-jig.spl) | Three groups of three. The first is dotted and the others are even | [Ryan's Mammoth Collection, 1883, p. 136](https://s9.imslp.org/files/imglnks/usimg/a/a6/IMSLP893209-PMLP1405808-ryans-mammoth-collection.pdf#page=136), typed in from the print |
 
-These are studies with cues. The Library's [scores](../ui/spl/scores) are 108 whole public-domain pieces, brought in by [another tool](#import-a-score).
+These are studies with cues. The Library's [scores](../ui/spl/scores) are whole pieces in the public domain, a folder for each composer and one for beginners, brought in by [another tool](#import-a-score).
 
 ## A score you can roll
 
@@ -293,7 +293,9 @@ The [176 bars](../ui/scores/waltz-1793.json) are from the [Simrock print of the 
 
 ## Import a score
 
-For a whole piece from MIDI, add it to [tools/repertoire.json](../tools/repertoire.json) with its source, licence and hash. Then `node tools/import_midi.mjs --fetch ID` gets the file, `--inspect FILE` says what is in it, and `node tools/import_midi.mjs ID` writes `ui/spl/scores/ID.spl` and checks it note by note. These use the network and write files, and we did not run them for this guide.
+For a whole piece from MIDI, MusicXML or LilyPond, add it to [tools/repertoire.json](../tools/repertoire.json) with its source, licence and hash. Then `node tools/import_midi.mjs --fetch ID` gets the file, `--inspect FILE` says what is in it, and `node tools/import_midi.mjs ID` writes `ui/spl/scores/ID.spl` and checks it note by note. These use the network and write files, and we did not run them for this guide.
+
+`set` and `no` in its entry are its folder in the Library and its place there. `beginner` puts it in the folder for beginners. A new folder has its name in [ui/kit/shelf.js](../ui/kit/shelf.js).
 
 For a study with bars in an order you choose, use MusicXML and [import_study.py](../tools/import_study.py). It needs [uv](https://docs.astral.sh/uv/) and a score file of your own in place of `mazurka.mxl`, and so the first line here was not run for this guide.
 
