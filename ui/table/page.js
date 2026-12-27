@@ -252,7 +252,7 @@ function mount(el, host) {
     paintHandles(); paintKeys(); was = M.song; stamp = key(); if (focus) { const l = [...box.querySelectorAll('[data-k]')].filter(x => x.dataset.k === focus), e = l[nth] || l[0]; if (e) e.focus({ preventScroll: true }); }
   }
   /** begin with a whole table, and look at it */
-  const begin_ = preset => { sel = ''; run('tabletop.use', { t: here(), preset }); laid(); if (room) { room.state.shown = false; nearTo = -1; inner = []; room.all(true); opens = true; } paint(); };
+  const begin_ = preset => { sel = ''; run('tabletop.use', { t: here(), preset }); laid(); if (room) { room.state.shown = false; nearTo = -1; inner = []; room.all(true); opens = T.START.find(p => p.id === preset) || true; } paint(); };
   const PREVIEW = T.state(T.START[0]), bare = s => { const t = s && taped(); return t ? { ...t.tape, light: s.light } : { things: [], heads: [], way: [], light: s ? s.light : 80 }; };
   const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, A.tapeNow()?.state]);
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
@@ -485,8 +485,12 @@ function mount(el, host) {
     if (!live) return; if (!box.isConnected) { stop(); return; } wants = root.requestAnimationFrame(frame); if (document.hidden) return;
     if (M.song !== was) { was = M.song; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } } if (!room || stage.hidden) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs; const s = table(), n = M.status?.tabletop;
-    // (a thing that stands alone is opened near: a moment after all of it was seen. And the size of the picture may change under it)
-    if (opens && room.state.shown && s && stand.hasNear(onlyOne())) { opens = false; nearer(onlyOne(), true); } else if (opens && s && onlyOne() < 0) opens = false; else if (nearTo >= 0 && inner.length === 1 && nearAt !== sized()) nearer(nearTo, true);
+    // A start may name the thing to look through. Otherwise come close only to a lone instrument.
+    if (opens && s) {
+      const slot = opens.nearSlot ?? onlyOne();
+      if (slot < 0) opens = false;
+      else if (room.state.shown) { opens = false; nearer(slot, true); }
+    } else if (nearTo >= 0 && inner.length === 1 && nearAt !== sized()) nearer(nearTo, true);
     if (nearTo >= 0 && !room.state.goal && room.state.view.d > nearD * 2.6) { nearTo = -1; inner = []; soon(); } // (gone away from it by hand)
     shove(dt); tapeNow(ms); breaks(ms); room.still(calm.matches); stand.now(s ? n : null, secs, dt, calm.matches); pins(s);
     if (!stirs(n, ms)) return; room.draw(secs);

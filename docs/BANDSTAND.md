@@ -22,7 +22,7 @@ group does, so the group is what is offered. A bus that is only sent to has no p
 
 | | |
 |---|---|
-| Further back | softer, as 1 / r; the treble that the air takes; narrower; a little later; more room against what comes straight |
+| Further back | softer, as 1 / r; the treble that the air takes (more for each row than for the listener's own steps); narrower, and hard to a side no wider than stays on that side; a little later; more room against what comes straight |
 | To a side | the bass a little softer at the far ear and the treble much; the bass later there, by up to 0.55 ms |
 | The walls | one echo each from the left, the right and the back |
 | The room | one for all (`Reverb`), which gets the same from everyone wherever they stand |
@@ -58,7 +58,11 @@ song without a stage pays nothing. It has not been measured on a phone. `build/c
 ## What it does not do
 
 - The room and nothing else of it goes into the mix or the stage's bus: a stem of one track has its place and its walls, and no room.
-- A sound's own place (PLACE) is not heard while its track stands on the stage.
+- A sound's own place (PLACE) is not heard while its track, or a drum of its kit, stands on the stage.
+- A frozen or bounced track is printed with no place and stands where it stood: its pan and depth, and their lines, stay live. An LFO or
+  an envelope of the track itself on its depth or on a setting of the stage stops while it is frozen; one on its pan is in the print.
+- A kit whose drums stand at places of their own can't be frozen or bounced: a print is one sound. A frozen kit thaws when they come on.
+- Undo of the very first Stage while the song plays takes its parts away at once, and cuts what the room still holds.
 
 ![The stage beside the strips](bandstand/mixer-1440.jpg)
 

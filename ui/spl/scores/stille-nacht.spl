@@ -11,14 +11,10 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "STILLE NACHT", bpm: 66, key: 10, scale: "MAJOR", id: "score-stille-nacht", meter: {"num": 6, den: 8},
-  mix: {glue: 30, tape: 20},
+  name: "STILLE NACHT", bpm: 66, key: 10, scale: "MAJOR", prog: {text: "Bb F7 Bb Eb Bb Eb Bb", bars: 2},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-stille-nacht", meter: {"num": 6, den: 8},
   play: {amount: 50, phrases: [0, 24, 48, 78, 96, 114, 144, 168, 192, 222, 240, 258, 288, 288], tune: [[0, 0]]},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
-  ],
-  prog: {text: "Bb F7 Bb Eb Bb Eb Bb", bars: 2},
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats
@@ -60,15 +56,13 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 6},  # BARS 1-8
-  {scene: "s2", bars: 6},  # BARS 9-16
-  {scene: "s3", bars: 7},  # BARS 17-24
+  {scene: "s1", bars: 6}, # BARS 1-8
+  {scene: "s2", bars: 6}, # BARS 9-16
+  {scene: "s3", bars: 7}, # BARS 17-24
 ]
 
 # ---- 1 SOPRANO
-let soprano = {
-  name: "SOPRANO", mode: "POLY", color: "ORANGE", level: 70, pan: -14, sends: [0, 0, 28], follow: "OFF",
-}
+let soprano = {name: "SOPRANO", mode: "POLY", color: "ORANGE", level: 70, pan: -14, sends: [28], follow: "OFF"}
 soprano.patterns = [
   {name: "1-8", "len": 96, notes: [
     [0, "F4", 3, 78], [3, "G4", 1, 78], [4, "F4", 2, 78], [6, "D4", 6, 78], [12, "F4", 3, 78],
@@ -105,7 +99,7 @@ soprano.patterns = [
 ]
 
 # ---- 2 ALTO
-let alto = {name: "ALTO", mode: "POLY", color: "SKY", level: 70, pan: -5, sends: [0, 0, 28], follow: "OFF"}
+let alto = {name: "ALTO", mode: "POLY", color: "SKY", level: 70, pan: -5, sends: [28], follow: "OFF"}
 alto.patterns = [
   {name: "1-8", "len": 96, notes: [
     [0, "D4", 3, 78], [3, "D#4", 1, 78], [4, "D4", 2, 78], [6, "A#3", 6, 78], [12, "D4", 3, 78],
@@ -142,7 +136,7 @@ alto.patterns = [
 ]
 
 # ---- 3 TENOR
-let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 5, sends: [0, 0, 28], follow: "OFF"}
+let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 5, sends: [28], follow: "OFF"}
 tenor.patterns = [
   {name: "1-8", "len": 96, notes: [
     [0, "A#3", 4, 78], [4, "A#3", 2, 78], [6, "F3", 6, 78], [12, "A#3", 4, 78],
@@ -177,7 +171,7 @@ tenor.patterns = [
 ]
 
 # ---- 4 BASS
-let bass = {name: "BASS", mode: "POLY", level: 70, pan: 14, sends: [0, 0, 28], follow: "OFF"}
+let bass = {name: "BASS", mode: "POLY", level: 72, pan: 14, sends: [28], follow: "OFF"}
 bass.patterns = [
   {name: "1-8", "len": 96, notes: [
     [0, "A#2", 4, 78], [4, "A#2", 2, 78], [6, "A#2", 6, 78], [12, "A#2", 4, 78],
@@ -242,7 +236,7 @@ alto.patch = {
 
 # TENOR
 tenor.patch = {
-  name: "Viola, model", "filter": 0, gain: -3.99, slop: 0, player: 58,
+  name: "Viola, model", "filter": 0, gain: -5.19, slop: 0, player: 100, handling: 29,
   ops: [
     {
       "type": "PHYS", wave: 10, pos: 98, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",

@@ -20,6 +20,7 @@
 #include "Flywheel.h"
 #include "Foot.h"
 #include "Geneva.h"
+#include "Glass.h"
 #include "Gong.h"
 #include "Guitar.h"
 #include "Harp.h"
@@ -52,7 +53,7 @@
 
 namespace s88 {
 namespace tabletop {
-constexpr int KINDS = 49;
+constexpr int KINDS = 55;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); }, {}, {},
@@ -108,6 +109,9 @@ inline const Kind KIND[KINDS] = {
     { "geneva", dials::geneva::LIST, 14, 46.f, 56.f, 32.f, 4200.f, 0, 1,
       geneva_parts, 3, []() -> Thing* { return new Geneva(); }, { 3.6f, 13.f, 0.f, 0, 7u, false, true, 9.2f }, {},
       geneva_of, nullptr, 0, false, false },
+    { "glasswheel", dials::glasswheel::LIST, 5, 51.f, 51.f, 151.f, 7600.f, 0, 1,
+      glasswheel_parts, 2, []() -> Thing* { return new Glass(); }, { 3.6f, 16.f, 44.f, -1, 0u, false, false, 9.2f }, {},
+      glasswheel_of, nullptr, 0, false, false },
     { "gong", dials::gong::LIST, 9, 30.f, 73.f, 105.f, 60000.f, 0, 1,
       gong_parts, 8, []() -> Thing* { return new Gong(); }, {}, {},
       gong_of, nullptr, 0, false, false },
@@ -120,9 +124,15 @@ inline const Kind KIND[KINDS] = {
     { "in", nullptr, 0, 14.f, 12.f, 20.f, 1800.f, 0, 1,
       in_parts, 1, nullptr, {}, {},
       in_of, nullptr, 0, false, false },
+    { "kaleidoscope", dials::kaleidoscope::LIST, 8, 42.f, 42.f, 38.f, 3200.f, 0, 1,
+      kaleidoscope_parts, 1, []() -> Thing* { return new Glass(); }, { 3.6f, 16.f, 36.f, -1, 0u, false, false, 9.2f }, {},
+      kaleidoscope_of, nullptr, 0, false, false },
     { "kick", dials::kick::LIST, 9, 66.f, 70.f, 57.f, 9000.f, 1, 1,
       kick_parts, 13, []() -> Thing* { return new Kick(); }, {}, {},
       kick_of, nullptr, 0, false, false },
+    { "lens", dials::lens::LIST, 4, 35.f, 14.f, 40.f, 4200.f, 0, 1,
+      lens_parts, 2, []() -> Thing* { return new Glass(); }, {}, {},
+      lens_of, nullptr, 0, false, false },
     { "mainspring", dials::mainspring::LIST, 5, 13.f, 13.f, 27.f, 1900.f, 0, 1,
       mainspring_parts, 1, []() -> Thing* { return new Mainspring(); }, { 3.6f, 6.f, 10.f, -1, 0u, true, false, 9.2f }, {},
       mainspring_of, nullptr, 0, false, false },
@@ -135,12 +145,18 @@ inline const Kind KIND[KINDS] = {
     { "marimba", dials::marimba::LIST, 7, 142.f, 78.f, 98.f, 26000.f, 1, 1,
       marimba_parts, 14, []() -> Thing* { return new Marimba(); }, {}, {},
       marimba_of, nullptr, 0, false, false },
+    { "mirror", dials::mirror::LIST, 4, 46.f, 12.f, 39.f, 4600.f, 0, 1,
+      mirror_parts, 2, []() -> Thing* { return new Glass(); }, {}, {},
+      mirror_of, nullptr, 0, false, false },
     { "needleplate", dials::needleplate::LIST, 7, 18.f, 18.f, 17.f, 1600.f, 1, 1,
       needleplate_parts, 1, []() -> Thing* { return new Needleplate(); }, { 3.6f, 6.f, 0.f, 0, 0u, false, false, 9.2f }, {},
       needleplate_of, nullptr, 0, false, false },
     { "out", nullptr, 0, 9.f, 6.f, 5.f, 600.f, 1, 0,
       out_parts, 1, nullptr, {}, {},
       out_of, nullptr, 0, false, false },
+    { "pane", dials::pane::LIST, 5, 46.f, 12.f, 39.f, 3800.f, 0, 1,
+      pane_parts, 2, []() -> Thing* { return new Glass(); }, {}, {},
+      pane_of, nullptr, 0, false, false },
     { "paper", dials::paper::LIST, 7, 16.f, 34.f, 108.f, 2600.f, 1, 1,
       paper_parts, 6, []() -> Thing* { return new Sheet(); }, {}, {},
       paper_of, nullptr, 0, false, false },
@@ -159,6 +175,9 @@ inline const Kind KIND[KINDS] = {
     { "pipes", dials::pipes::LIST, 11, 27.f, 27.f, 149.f, 5200.f, 0, 1,
       pipes_parts, 4, []() -> Thing* { return new Pipes(); }, {}, {},
       pipes_of, nullptr, 0, false, false },
+    { "prism", dials::prism::LIST, 4, 40.f, 16.f, 36.f, 10800.f, 0, 1,
+      prism_parts, 2, []() -> Thing* { return new Glass(); }, {}, {},
+      prism_of, nullptr, 0, false, false },
     { "quills", dials::quills::LIST, 12, 68.f, 27.f, 30.f, 1900.f, 0, 1,
       quills_parts, 7, []() -> Thing* { return new Quills(); }, {}, {},
       quills_of, nullptr, 0, false, false },

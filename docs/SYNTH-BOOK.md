@@ -18,6 +18,10 @@ sliders, and what comes out.
 9. `node tools/content.mjs`, `node tools/synthbook.mjs pages`, then `node tests/synthbook-pages.test.mjs rooms/hall`, which plays it.
 10. Look at it, at 390 and at 1440 pixels, sketched and plain: `#lab:synthbook/in@rooms/hall`.
 
+What a page says a slider does is measured: `tests/synthbook-facts.test.mjs` plays the page with the slider down and up. A page that
+says "raise it and it gets duller" gets a row there. The dials of a record's page come from what the record takes away; where those are not
+to be turned on its drawing, `dials` in `ui/spl/sounds/index.spl` names others, and a dial that is not there fails the test.
+
 One file to a section, so two people can write in two sections at once. Commit the script, `ui/synthbook/pages/` and
 `tests/golden/synthbook-lacking.txt`. If two branches clash in a made file, take either and run step 9 again.
 

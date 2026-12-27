@@ -6,8 +6,8 @@ let section = {
   pages: {
     "sung-vowel": {
       title: "A vowel from grains", sound: "op:FORMANT.FOF",
-      say: "A burst for every beat of the voice, and four small bells in each burst: that is all a sung vowel needs. Move the vowel and hear a mouth open. Make the head smaller and a child is singing.",
-      dials: {vowel: "Vowel", size: "Size of the head", edge: "Edge"},
+      say: "A burst for every beat of the voice, and five small bells in each burst: that is all a sung vowel needs. Move the vowel and hear a mouth open. Turn the smallness of the head up and a child is singing; turn it down and it is a giant.",
+      dials: {vowel: "Vowel", size: "Smallness of the head", edge: "Edge"},
       draw: [["wave", "edge"], ["peaks", "vowel", "size"]],
       riff: "A3- C4- D4 C4 A3-",
     },

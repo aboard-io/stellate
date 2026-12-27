@@ -1,0 +1,87 @@
+# The Holly and the Ivy
+# Traditional (unknown), 1911
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=644
+# Licence: Public Domain (Mutopia Project). Encoded by Geoffrey Lehr, Mutopia-2005/12/23-644.
+# The edition prints no dynamics: the phrasing here is ours.
+#
+# THE HOLLY AND THE IVY: 126 BPM, F MAJOR, 1 tracks, 13 bars
+# An English carol, here the tune alone.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "THE HOLLY AND THE IVY", bpm: 126, key: 5, scale: "MAJOR", prog: {text: "F G Am", bars: 5},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-holly-and-ivy", meter: {"num": 3, den: 4},
+  play: {amount: 50, phrases: [8, 20, 56, 86, 104, 116, 152, 182, 200, 200], tune: []},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 0-7",
+    chords: [
+      {root: "F", q: "MAJ", inv: 0, beats: 18}, {root: "G", q: "0 5 7 10", inv: 0, beats: 3},
+      {root: "A", q: "MIN", inv: 0, beats: 3},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 8-16",
+    chords: [
+      {root: "A", q: "MIN", inv: 0, beats: 6}, {root: "F", q: "MAJ", inv: 0, beats: 12},
+      {root: "G", q: "0 5 7 10", inv: 0, beats: 3}, {root: "A", q: "MIN", inv: 0, beats: 7},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 0-7", color: "ORANGE", pats: [0], prog: "p1"},
+  {id: "s2", name: "BARS 8-16", color: "SKY", pats: [1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 6}, # BARS 0-7
+  {scene: "s2", bars: 7}, # BARS 8-16
+]
+
+# ---- 1 MELODY
+let melody = {name: "MELODY", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+melody.patterns = [
+  {name: "0-7", "len": 96, notes: [
+    [8, "F4", 4, 78], [12, "F4", 2, 78], [14, "F4", 2, 78],
+    [16, "F4", 4, 78], [20, "D5", 4, 78], [24, "C5", 4, 78], [28, "A4", 6, 78],
+    [34, "F4", 2, 78], [36, "F4", 2, 78], [38, "F4", 2, 78], [40, "F4", 4, 78], [44, "D5", 4, 78],
+    [48, "C5", 8, 78], [56, "C5", 2, 78], [58, "A#4", 2, 78], [60, "A4", 2, 78], [62, "G4", 2, 78],
+    [64, "F4", 4, 78], [68, "A4", 2, 78], [70, "A4", 2, 78], [72, "D4", 2, 78], [74, "D4", 2, 78],
+    [76, "C4", 4, 78],
+    [80, "F4", 2, 78], [82, "G4", 2, 78], [84, "A4", 2, 78], [86, "A#4", 2, 78], [88, "A4", 4, 78],
+    [92, "G4", 4, 78],
+  ]},
+  {name: "8-16", "len": 112, notes: [
+    [0, "F4", 8, 78], [8, "F4", 4, 78], [12, "F4", 2, 78], [14, "F4", 2, 78],
+    [16, "F4", 4, 78], [20, "D5", 4, 78], [24, "C5", 4, 78], [28, "A4", 6, 78],
+    [34, "F4", 2, 78], [36, "F4", 2, 78], [38, "F4", 2, 78], [40, "F4", 4, 78], [44, "D5", 4, 78],
+    [48, "C5", 8, 78], [56, "C5", 2, 78], [58, "A#4", 2, 78], [60, "A4", 2, 78], [62, "G4", 2, 78],
+    [64, "F4", 4, 78], [68, "A4", 4, 78], [72, "D4", 2, 78], [74, "D4", 2, 78], [76, "C4", 4, 78],
+    [80, "F4", 2, 78], [82, "G4", 2, 78], [84, "A4", 2, 78], [86, "A#4", 2, 78], [88, "A4", 4, 78],
+    [92, "G4", 4, 78],
+    [96, "F4", 8, 78],
+  ]},
+]
+
+# ---- the sounds
+# MELODY
+melody.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [melody]
+song.put value=data

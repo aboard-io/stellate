@@ -1692,7 +1692,7 @@
    "id": "acoustics-struck",
    "name": "STRUCK BARS, BELLS AND PIANO",
    "path": "spl/studios/theory-acoustics/acoustics-struck.spl",
-   "about": "What the hammer does, how long things ring, and why a bell sounds out of tune",
+   "about": "What the hammer does, how long things ring, and why a bell seems to have a note it does not make",
    "folder": "theory-acoustics",
    "icon": "T_PIANO"
   },
@@ -2300,39 +2300,39 @@
    "id": "prod-dynamics",
    "name": "DYNAMICS AND COMPRESSION",
    "path": "spl/studios/theory-production/prod-dynamics.spl",
-   "about": "Threshold, ratio, attack transient shaping, and gain-matched A/B listening",
+   "about": "What a compressor does: which notes it catches, how firmly, and how soon",
    "folder": "theory-production",
    "icon": "fx:COMPRESSOR"
   },
   {
    "id": "prod-eq",
-   "name": "EQUALIZATION AND MASKING",
+   "name": "EQ AND MASKING",
    "path": "spl/studios/theory-production/prod-eq.spl",
-   "about": "Carve low-mid mud, separate bass and keys, add lead presence, and A/B every move",
+   "about": "Two parts in the same range hide each other: cut one, then lift the other",
    "folder": "theory-production",
    "icon": "eqBands"
   },
   {
    "id": "prod-gain",
-   "name": "GAIN STAGING AND BALANCE",
+   "name": "GAIN AND BALANCE",
    "path": "spl/studios/theory-production/prod-gain.spl",
-   "about": "Headroom, foundation balance, and avoiding clipping before reaching for EQ or compression",
+   "about": "Set the faders first: room at the top, and every part in its place",
    "folder": "theory-production",
    "icon": "pMix"
   },
   {
    "id": "prod-master",
-   "name": "FINISHING AND BUS GLUE",
+   "name": "FINISHING THE MIX",
    "path": "spl/studios/theory-production/prod-master.spl",
-   "about": "Gentle bus glue, harmonic drive, safe limiter ceiling, and final mono check",
+   "about": "A little drive, a little glue, a limiter at the end, and two last checks",
    "folder": "theory-production",
    "icon": "smartmix"
   },
   {
    "id": "prod-space",
-   "name": "SPACE, STEREO, AND DEPTH",
+   "name": "SPACE, STEREO AND DEPTH",
    "path": "spl/studios/theory-production/prod-space.spl",
-   "about": "Panning width, mono low end, front-to-back reverb depth, and mono compatibility",
+   "about": "Left and right, near and far, and what is left on one speaker",
    "folder": "theory-production",
    "icon": "fx:HALL"
   },
@@ -5649,7 +5649,7 @@
    "id": "vespers",
    "name": "VESPERS",
    "path": "spl/racks/vespers.spl",
-   "about": "Every key you have, bowed at once, going round and round.",
+   "about": "Every key you have, bowed at once, going round and round, and a slow vowel under it.",
    "icon": "T_OSC"
   },
   {

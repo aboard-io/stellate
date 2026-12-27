@@ -1,0 +1,110 @@
+# Waga Koiwa
+# Traditional (unknown), 1895
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1973
+# Licence: Public Domain (Mutopia Project). Encoded by patrick stanistreet, Mutopia-2014/07/27-1973.
+# Dynamics: as printed in the score.
+#
+# WAGA KOIWA: 120 BPM, B PHRYGIAN, 1 tracks, 21 bars
+# A popular song from a Japanese collection of 1895, marked Allegro moderato. Its tune uses six different notes.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "WAGA KOIWA", bpm: 120, key: 11, scale: "PHRYGIAN", prog: {text: "C Fmaj7 F Em", bars: 1},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-japan-waga-koiwa", meter: {"num": 4, den: 4},
+  play: {amount: 50, phrases: [0, 32, 72, 116, 136, 162, 200, 216, 264, 318, 332, 332], tune: []},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "F", q: "MAJ7", inv: 0, beats: 4},
+      {root: "F", q: "MAJ", inv: 0, beats: 4}, {root: "E", q: "MIN", inv: 0, beats: 20},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "B", q: "MIN", inv: 0, beats: 4}, {root: "F", q: "MAJ", inv: 0, beats: 4},
+      {root: "A", q: "MIN", inv: 0, beats: 8}, {root: "C", q: "MAJ", inv: 0, beats: 4},
+      {root: "A", q: "MIN", inv: 0, beats: 4}, {root: "F", q: "MAJ", inv: 0, beats: 8},
+    ],
+  },
+  {
+    id: "p3", name: "BARS 17-21",
+    chords: [
+      {root: "F", q: "MAJ", inv: 0, beats: 4}, {root: "D", q: "MIN", inv: 0, beats: 4},
+      {root: "E", q: "MIN", inv: 0, beats: 4}, {root: "B", q: "MIN", inv: 0, beats: 8},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1], prog: "p2"},
+  {id: "s3", name: "BARS 17-21", color: "YELLOW", pats: [2], prog: "p3"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 8}, # BARS 9-16
+  {scene: "s3", bars: 5}, # BARS 17-21
+]
+
+# ---- 1 KOTO
+let koto = {name: "KOTO", mode: "POLY", color: "ORANGE", level: 70, sends: [28], follow: "OFF"}
+koto.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "E5", 8, 92], [8, "C5", 4, 92], [12, "B4", 4, 92],
+    [16, "A4", 4, 92], [20, "F4", 4, 92], [24, "A4", 4, 92], [28, "E4", 3, 92], [31, "C5", 1, 92],
+    [32, "C5", 4, 92], [36, "C5", 4, 92], [40, "B4", 3, 92], [43, "A4", 1, 92], [44, "F4", 2, 92],
+    [46, "A4", 2, 92],
+    [48, "E4", 4, 92], [52, "E4", 3, 92], [55, "C4", 1, 92], [56, "B3", 4, 92], [60, "B4", 3, 92],
+    [63, "D5", 1, 92],
+    [64, "E5", 4, 92], [68, "E4", 4, 92], [72, "E4", 8, 92], [72, "E5", 8, 92],
+    [84, "E5", 4, 92], [88, "E5", 8, 92],
+    [96, "E4", 4, 92], [100, "E5", 4, 92], [104, "E5", 2, 92], [106, "D5", 2, 92], [108, "B4", 2, 92],
+    [110, "D5", 2, 92],
+    [112, "E5", 4, 92], [116, "F5", 6, 92], [122, "F5", 2, 92], [124, "E5", 4, 92],
+  ]},
+  {name: "9-16", "len": 128, notes: [
+    [0, "D5", 2, 92], [2, "E5", 2, 92], [4, "D5", 2, 92], [6, "B4", 2, 92], [8, "D5", 4, 92], [12, "E5", 4, 92],
+    [16, "F5", 8, 92], [24, "E5", 4, 92], [28, "C5", 2, 92], [30, "C5", 2, 92],
+    [32, "E5", 2, 92], [34, "F5", 2, 92], [36, "E5", 2, 92], [38, "C5", 2, 92], [40, "B4", 2, 92],
+    [42, "C5", 2, 92], [44, "A4", 2, 92], [46, "F4", 2, 92],
+    [48, "A4", 4, 92], [52, "B4", 4, 92], [56, "E4", 4, 92], [60, "C5", 2, 92], [62, "C5", 2, 92],
+    [64, "C5", 4, 92], [68, "B4", 4, 92], [72, "C4", 4, 92], [76, "E4", 2, 92], [78, "E4", 2, 92],
+    [80, "C4", 2, 92], [82, "B3", 2, 92], [84, "A4", 2, 92], [86, "B4", 2, 92], [88, "C5", 4, 92],
+    [92, "B4", 2, 92], [94, "C5", 2, 92],
+    [96, "A4", 4, 92], [100, "F4", 4, 92], [104, "E4", 4, 92], [108, "A4", 3, 92], [111, "F4", 1, 92],
+    [112, "F4", 2, 92], [114, "F4", 2, 92], [116, "E4", 2, 92], [118, "B4", 1, 92], [119, "B4", 1, 92],
+    [120, "B4", 2, 92], [122, "B4", 2, 92], [124, "E4", 2, 92], [126, "C4", 2, 92],
+  ]},
+  {name: "17-21", "len": 80, notes: [
+    [0, "E4", 2, 92], [2, "C4", 2, 92], [4, "B3", 4, 92], [8, "E4", 2, 92], [10, "D4", 2, 92],
+    [12, "D4", 8, 92],
+    [20, "E4", 4, 92], [24, "F4", 4, 92], [28, "D4", 4, 92],
+    [32, "B3", 4, 92], [40, "E4", 4, 92], [44, "C4", 2, 92], [46, "C4", 2, 92],
+    [50, "A4", 2, 92], [52, "B4", 2, 92], [54, "B4", 2, 92], [58, "B4", 2, 92], [62, "C5", 2, 92],
+    [64, "B4", 4, 92], [68, "E4", 4, 92], [72, "B3", 4, 92], [72, "B4", 4, 92],
+  ]},
+]
+
+# ---- the sounds
+# KOTO
+koto.patch = {
+  name: "Koto, model", "filter": 0, gain: 6.84, slop: 0, player: 50, handling: 20,
+  ops: [
+    {"type": "GUITAR", wave: 12, pos: 64, vel: 0, cons: 40, table: "", posY: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [koto]
+song.put value=data

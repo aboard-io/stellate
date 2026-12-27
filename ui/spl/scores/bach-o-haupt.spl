@@ -10,16 +10,13 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "O HAUPT VOLL BLUT", bpm: 60, key: 2, id: "score-bach-o-haupt", meter: {"num": 4, den: 4},
-  mix: {glue: 30, tape: 20},
+  name: "O HAUPT VOLL BLUT", bpm: 60, key: 2,
+  prog: {text: "Dm Bb F E F Gm7 C F A Dm A7 Dm Bb F E F Gm7 C F A Dm A7", bars: 1},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-bach-o-haupt", meter: {"num": 4, den: 4},
   play: {
     amount: 50, phrases: [12, 48, 76, 112, 140, 156, 204, 220, 268, 268], tune: [[12, 0], [140, 1], [204, 0]],
   },
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
-  ],
-  prog: {text: "Dm Bb F E F Gm7 C F A Dm A7 Dm Bb F E F Gm7 C F A Dm A7", bars: 1},
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats
@@ -53,7 +50,7 @@ data.progs = [
       {root: "C", q: "MAJ", inv: 2, beats: 1}, {root: "D", q: "M7", inv: 1, beats: 1},
       {root: "G", q: "MAJ", inv: 0, beats: 1}, {root: "C", q: "MAJ", inv: 0, beats: 1},
       {root: "F", q: "MAJ7", inv: 0, beats: 1}, {root: "G", q: "MIN", inv: 0, beats: 1},
-      {root: "F", q: "MAJ", inv: 1, beats: 2}, {root: "C", q: "MAJ", inv: 0, beats: 1},
+      {root: "F", q: "MAJ", inv: 1, beats: 1}, {root: "C", q: "MAJ", inv: 0, beats: 2},
     ],
   },
   {id: "p3", name: "BARS 16", chords: [{root: "F", q: "MAJ", inv: 0, beats: 4}]},
@@ -68,15 +65,13 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 8},  # BARS 0-7
-  {scene: "s2", bars: 8},  # BARS 8-15
-  {scene: "s3", bars: 1},  # BARS 16
+  {scene: "s1", bars: 8}, # BARS 0-7
+  {scene: "s2", bars: 8}, # BARS 8-15
+  {scene: "s3", bars: 1}, # BARS 16
 ]
 
 # ---- 1 SOPRANO
-let soprano = {
-  name: "SOPRANO", mode: "POLY", color: "ORANGE", level: 70, pan: -14, sends: [0, 0, 28], follow: "OFF",
-}
+let soprano = {name: "SOPRANO", mode: "POLY", color: "ORANGE", level: 70, pan: -14, sends: [28], follow: "OFF"}
 soprano.patterns = [
   {name: "0-7", "len": 128, notes: [
     [12, "A4", 4, 78],
@@ -104,7 +99,7 @@ soprano.patterns = [
 ]
 
 # ---- 2 ALTO
-let alto = {name: "ALTO", mode: "POLY", color: "SKY", level: 70, pan: -5, sends: [0, 0, 28], follow: "OFF"}
+let alto = {name: "ALTO", mode: "POLY", color: "SKY", level: 70, pan: -5, sends: [28], follow: "OFF"}
 alto.patterns = [
   {name: "0-7", "len": 128, notes: [
     [12, "F4", 4, 78],
@@ -135,7 +130,7 @@ alto.patterns = [
 ]
 
 # ---- 3 TENOR
-let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 5, sends: [0, 0, 28], follow: "OFF"}
+let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 5, sends: [28], follow: "OFF"}
 tenor.patterns = [
   {name: "0-7", "len": 128, notes: [
     [12, "D4", 4, 78],
@@ -164,15 +159,15 @@ tenor.patterns = [
 ]
 
 # ---- 4 BASS
-let bass = {name: "BASS", mode: "POLY", level: 70, pan: 14, sends: [0, 0, 28], follow: "OFF"}
+let bass = {name: "BASS", mode: "POLY", level: 72, pan: 14, sends: [28], follow: "OFF"}
 bass.patterns = [
   {name: "0-7", "len": 128, notes: [
-    [14, "C4", 2, 78],
+    [12, "D4", 4, 78], [14, "C4", 2, 78],
     [16, "A#3", 4, 78], [20, "A3", 4, 78], [24, "G3", 4, 78], [28, "F3", 4, 78],
     [32, "A#2", 4, 78], [36, "C3", 4, 78], [40, "F3", 4, 78], [44, "C#3", 4, 78],
     [48, "D3", 2, 78], [50, "E3", 2, 78], [52, "F3", 2, 78], [54, "G3", 2, 78], [56, "A3", 4, 78],
     [60, "A2", 4, 78],
-    [64, "D3", 12, 78], [78, "C4", 2, 78],
+    [64, "D3", 12, 78], [76, "D4", 4, 78], [78, "C4", 2, 78],
     [80, "A#3", 4, 78], [84, "A3", 4, 78], [88, "G3", 4, 78], [92, "F3", 4, 78],
     [96, "A#2", 4, 78], [100, "C3", 4, 78], [104, "F3", 4, 78], [108, "C#3", 4, 78],
     [112, "D3", 2, 78], [114, "E3", 2, 78], [116, "F3", 2, 78], [118, "G3", 2, 78], [120, "A3", 4, 78],
@@ -186,8 +181,8 @@ bass.patterns = [
     [64, "D3", 12, 78], [76, "B2", 4, 78],
     [80, "C3", 4, 78], [84, "C4", 2, 78], [86, "B3", 2, 78], [88, "A3", 4, 78], [92, "G3", 4, 78],
     [96, "F3", 4, 78], [100, "G3", 4, 78], [104, "C3", 4, 78], [108, "F3", 4, 78],
-    [112, "G3", 4, 78], [116, "A3", 2, 78], [118, "A#3", 2, 78], [122, "A#3", 1, 78], [123, "A3", 1, 78],
-    [124, "C3", 4, 78],
+    [112, "G3", 4, 78], [116, "A3", 2, 78], [118, "A#3", 2, 78], [120, "C4", 4, 78], [122, "A#3", 1, 78],
+    [123, "A3", 1, 78], [124, "C3", 4, 78],
   ]},
   {name: "16", "len": 16, notes: [
     [0, "F3", 12, 78],
@@ -225,7 +220,7 @@ alto.patch = {
 
 # TENOR
 tenor.patch = {
-  name: "Viola, model", "filter": 0, gain: -7.99, slop: 0, player: 58,
+  name: "Viola, model", "filter": 0, gain: -9.19, slop: 0, player: 100, handling: 29,
   ops: [
     {
       "type": "PHYS", wave: 10, pos: 98, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",

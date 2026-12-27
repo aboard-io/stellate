@@ -187,6 +187,11 @@ inline const Solid geneva_parts[] = {
     { Solid::BOX, 1.5f, 0.f, 12.f, 26.f, 4.f, 18.f },
     { Solid::BOX, -0.8f, 14.5f, 8.f, 15.f, 4.4f, 8.f, 50.f },
 };
+inline const Of glasswheel_of[] = { Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid glasswheel_parts[] = {
+    { Solid::CYLINDER, 0.f, -4.f, 16.f, 2.f, 113.f },
+    { Solid::BOX, 0.f, -2.f, 105.f, 46.f, 11.f, 46.f },
+};
 inline const Of gong_of[] = { Of::BEECH, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::BRONZE, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL };
 inline const Solid gong_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 29.6f, 62.6f, 38.f },
@@ -222,6 +227,10 @@ inline const Of in_of[] = { Of::WALNUT, Of::WALNUT };
 inline const Solid in_parts[] = {
     { Solid::BOX, 0.05f, 0.f, 0.f, 13.1f, 12.1f, 20.1f },
 };
+inline const Of kaleidoscope_of[] = { Of::BEECH, Of::BEECH };
+inline const Solid kaleidoscope_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 13.f, 21.f, 36.f, 25.f },
+};
 inline const Of kick_of[] = { Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY };
 inline const Solid kick_parts[] = {
     { Solid::BOX, 0.f, 0.f, 21.6f, 57.4f, 47.4f, 13.6f, 0.f, 0.f },
@@ -237,6 +246,11 @@ inline const Solid kick_parts[] = {
     { Solid::BOX, 3.f, 24.f, 0.f, 12.6f, 9.f, 8.f },
     { Solid::BOX, 2.f, -28.f, 0.f, 27.f, 15.f, 13.f },
     { Solid::BOX, 3.f, 26.f, 0.f, 5.6f, 13.f, 33.f },
+};
+inline const Of lens_of[] = { Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid lens_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 26.f, 14.f, 4.f },
+    { Solid::BOX, 0.f, 0.f, 4.f, 35.f, 7.f, 36.f },
 };
 inline const Of mainspring_of[] = { Of::BRASS, Of::BRASS };
 inline const Solid mainspring_parts[] = {
@@ -274,6 +288,11 @@ inline const Solid marimba_parts[] = {
     { Solid::BOX, -65.6f, 20.4f, 43.f, 3.8f, 2.8f, 45.f },
     { Solid::BOX, -65.6f, -1.f, 75.f, 3.8f, 46.f, 12.4f },
 };
+inline const Of mirror_of[] = { Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid mirror_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 46.f, 12.f, 3.f },
+    { Solid::BOX, 0.f, 0.f, 3.f, 46.f, 12.f, 36.f },
+};
 inline const Of needleplate_of[] = { Of::BRASS, Of::BRASS };
 inline const Solid needleplate_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 6.f, 8.8f, 10.6f },
@@ -281,6 +300,11 @@ inline const Solid needleplate_parts[] = {
 inline const Of out_of[] = { Of::BRASS, Of::BRASS };
 inline const Solid out_parts[] = {
     { Solid::BOX, -0.3f, 0.f, 0.f, 9.8f, 6.5f, 5.8f },
+};
+inline const Of pane_of[] = { Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid pane_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 46.f, 12.f, 3.f },
+    { Solid::BOX, 0.f, 0.f, 3.f, 44.f, 3.f, 36.f },
 };
 inline const Of paper_of[] = { Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL };
 inline const Solid paper_parts[] = {
@@ -382,6 +406,11 @@ inline const Solid pipes_parts[] = {
     { Solid::BOX, -11.4f, 0.f, 0.f, 1.6f, 2.2f, 45.f },
     { Solid::CYLINDER, 0.f, 0.f, 1.8f, 9.4f, 146.f },
     { Solid::CYLINDER, 10.3f, 0.f, 1.7f, 1.7f, 1.8f },
+};
+inline const Of prism_of[] = { Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid prism_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 40.f, 16.f, 3.f },
+    { Solid::BOX, 0.f, 0.f, 3.f, 36.f, 14.f, 33.f },
 };
 inline const Of quills_of[] = { Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT };
 inline const Solid quills_parts[] = {

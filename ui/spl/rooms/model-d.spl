@@ -1,5 +1,5 @@
 # @title Patches for a three-oscillator bass
-# @about The Model D's presets, each with a phrase that shows it.
+# @about Presets for a three-oscillator bass synthesizer, each with a phrase that shows it.
 # A knob is from 0 to 1. riff: [the key as a MIDI number, how long in seconds], one after another.
 let presets = {
   lucky: {

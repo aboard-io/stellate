@@ -60,9 +60,9 @@ root.S88SynthbookMonos = () => [
     plots: [{ kind: 'filter', x: 790, y: 296, w: 254, h: 100, color: PLUM, get label() { return msg('synthbook-taproot-plot'); } }] }),
   page(32, 'triphammer', '2018', INK, {
     riff: [48, 48, 43, 50], beat: 4, bpm: 116, low: 36, high: 60, fixed: { 'patch/gain': 3, run: 0, noise: 0.05, vol1: 0.8, ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => [['pitch' + i, 0], ['force' + i, 1]])) },
-    wire: { tune2: 'freq2 -12 36', level2: 'vol2 0 1', bent: 'fm 0 1', noise: 'noise 0 0.3', drop: 'env1 0 1; triphammer.i_env2/v 0 1', fall: 'pitch_decay 0.01 0.6 log', cutoff: 'cutoff 80 9000 log', res: 'resonance 0 0.7', env: 'filter_env 0 1', decay: 'decay 0.05 2 log' } }, {
+    wire: { tune2: 'freq2 -12 36', level2: 'vol2 0 1', bent: 'fm 0 1', noise: 'noise 0 0.6', drop: 'env1 0 1; triphammer.i_env2/v 0 1', fall: 'pitch_decay 0.01 0.6 log', cutoff: 'cutoff 80 9000 log', res: 'resonance 0 0.7', env: 'filter_env 0 1', decay: 'decay 0.05 2 log' } }, {
     stains: [{ kind: 'smudge', x: 960, y: 92, r: 30 }],
-    knobs: [knob('tune2', 0, 0, 0, 0.55, BLUE, 'freq-b'), knob('level2', 0, 1, 0, 0.55, BLUE, 'osc-2'), knob('bent', 0, 2, 0, 0.8, PLUM, 'fm-index'), knob('noise', 0, 0, 1, 0.1, INK, 'noiz'), knob('drop', 1, 0, 0, 0.8, AMBER, 'pitch', 27), knob('fall', 1, 1, 0, 0.6, AMBER, 'fall'),
+    knobs: [knob('tune2', 0, 0, 0, 0.55, BLUE, 'freq-b'), knob('level2', 0, 1, 0, 0.55, BLUE, 'osc-2'), knob('bent', 0, 2, 0, 0.8, PLUM, 'fm-index'), knob('noise', 0, 0, 1, 0.05, INK, 'noiz'), knob('drop', 1, 0, 0, 0.8, AMBER, 'pitch', 27), knob('fall', 1, 1, 0, 0.6, AMBER, 'fall'),
       knob('cutoff', 2, 0, 0, 0.78, RED, 'cutoff', 27), knob('res', 2, 1, 0, 0.1, RED, 'reso'), knob('env', 1, 0, 1, 0.4, GREEN, 'env-mod'), knob('decay', 1, 1, 1, 0.55, GREEN, 'decay')],
     plots: [{ kind: 'filter', x: 790, y: 296, w: 254, h: 100, color: INK, get label() { return msg('synthbook-triphammer-plot'); } }] }),
 ];

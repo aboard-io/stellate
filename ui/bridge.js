@@ -162,7 +162,7 @@
 //   tabletopLies(t, slot, number) -> null while it flies, [] when it is gone, or [on which slot, x, y, z, how it lies x, y, z, w]
 //   tabletopWorn(t, slot, thing) -> [what, which, how, ...]   how worn a piano is by now
 //   tabletopBroken(t, slot, thing) -> [form, parts, bonds, bonds, about, x, y, z, qx, qy, qz, qw, ...]   what of it is broken by now
-//   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do
+//   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do (kind 7, 8: over, MEANT of what began. 9, 10: a clutch slips, and holds)
 //   fourthTouch(t, slot or module, arbor or -1, radians, mm out) -> bool                           a finger on one of its wheels
 //   insertListen(owner, slot, place, on, which) -> bool   hear what one insert does (place 0: a track's, 1: a group's, 2: a pad's, SLOT its pad and WHICH its insert, 3: the master's)
 //   rackLook(serial, t, op, size, asks) -> true   asks what a rack's lamps read: it comes with the status, as `rack` (RackLook.h)

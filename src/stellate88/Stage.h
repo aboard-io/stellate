@@ -32,6 +32,8 @@ class StageSource {
 public:
     void prepare(double sr);
     void reset();
+    // made while a song sounds: it has what goes through it from now on, so it steps up from the plain sound and does not begin at its place
+    void join();
     // L and R put at PAN (-100..100) and DEPTH (0 front .. 100 back), or left as they are (on: false; it goes from one to
     // the other in 20 ms). feed: what the room is to have of it, before the strip's fader; late: so many samples after it
     // came (where the strip is made to wait for others)
@@ -66,6 +68,7 @@ public:
     explicit StageRoom(double sr, int block) { prepare(sr, block); }
     void prepare(double sr, int block);
     void reset();
+    void restart(); // at PLAY: its drift where a new one starts, so a song replays the same; the tail rings on
     // the settings as they are this block, before the sources; and, after them, the room into L and R
     void begin(const float set[4], int n);
     void finish(float* L, float* R, int n);

@@ -1,6 +1,6 @@
 """What a display stands in, and what the panels round it are made of, on the bench of parts.py (its light, camera and materials).
 
-  zsh tools/blender/display.sh OUT [part ...]      parts: tube scope window lens glass bulb edge well cap paint moulded walnut hammered   (none: all of them)
+  zsh tools/blender/display.sh OUT [part ...]      parts: tube scope window lens glass bulb edge well cap paint moulded walnut hammered flip neon nozzle rail   (none: all of them)
 
 A housing is one square picture that is cut in nine (CSS border-image): its corners stay, its sides are drawn out, so a desk and a phone
 share it. Its middle is the glass, black, and what is seen in the glass near the frame is in it: what is light there is laid over the
@@ -164,6 +164,64 @@ def make_bulb():
     write_png(OUT + '/dp-bulb.png', np.concatenate(row, 1))
 
 
+# ------------------------------------------------------------------ a dot that is turned over, and a tube of gas
+def glow(name, power=1.0):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (power, power, power, 1); nt.links.new(e.outputs[0], [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'][0].inputs[0]); return m
+
+
+def make_flip():
+    """One dot of a board of discs that a magnet turns over, in nine steps from its black side to its painted one. Two pictures in one: in red the light on the paint,
+    which is any colour, in green all else (the board, the black side, the thin edge)."""
+    U, N = 10.0, 9; row = []
+    for i in range(N):
+        s = clear(); camera(s, U, U, 6); board = material('board', (0.012, 0.012, 0.013), 0.55, spec=0.4); black = material('dark side', (0.020, 0.020, 0.021), 0.42, spec=0.45); paint = material('paint', (0.80, 0.80, 0.80), 0.55, spec=0.25)
+        add(s, 'back', sheet(60, 60), board, (0, 0, -3.4), smooth=False); wall = [(U, U, 0.6, -3.4), (U, U, 0.6, -0.4), (U - 0.35, U - 0.35, 0.6, -0.1), (U - 0.9, U - 0.9, 4.0, -0.1), (U - 1.1, U - 1.1, 4.1, -0.5), (U - 1.1, U - 1.1, 4.1, -3.4)]; add(s, 'cell', loft(wall, False), board)
+        # the disc: round, with two corners cut away where the magnet's posts stand; it turns on the other diagonal
+        R, T = 4.15, 0.34; pts = [(R * math.cos(a), R * math.sin(a)) for a in (2 * math.pi * k / 72 for k in range(72)) if abs(abs(math.sin(a - math.pi / 4)) - 1) > 0.045 or True]; cut = lambda x, y: (x, y) if abs(-x + y) / math.sqrt(2) < 3.45 else tuple(c * 3.45 / (abs(-x + y) / math.sqrt(2)) for c in (x, y)); pts = [cut(*q) for q in pts]
+        for z, m, name in ((T / 2, paint, 'face'), (-T / 2, black, 'side')):
+            bm = bmesh.new(); vs = [bm.verts.new((x, y, z)) for x, y in pts]; bm.faces.new(vs if z > 0 else vs[::-1]); o = add(s, name, bm, m, smooth=False)
+            o.rotation_mode = 'AXIS_ANGLE'; o.rotation_axis_angle = (math.pi * (1 - i / (N - 1)) + (0.10 if 0 < i < N - 1 else 0), math.sqrt(0.5), math.sqrt(0.5), 0)
+        bm = bmesh.new(); ring_ = [[bm.verts.new((x, y, z)) for x, y in pts] for z in (-T / 2, T / 2)]
+        for k in range(len(pts)): j = (k + 1) % len(pts); bm.faces.new((ring_[0][k], ring_[0][j], ring_[1][j], ring_[1][k]))
+        o = add(s, 'rim', bm, black); o.rotation_mode = 'AXIS_ANGLE'; o.rotation_axis_angle = (math.pi * (1 - i / (N - 1)) + (0.10 if 0 < i < N - 1 else 0), math.sqrt(0.5), math.sqrt(0.5), 0)
+        for k in (-1, 1): add(s, 'post', lathe(bend([(0.62, -3.4, 0, 0), (0.62, -0.2, 0, 0.2), (0.05, -0.2, 0, 0)]), 32), material('iron', (0.30, 0.29, 0.28), 0.4, 1.0), (-k * 3.9, k * 3.9, 0))
+        img = shoot(s, f'flip-{i}')[..., :3].mean(-1)
+        for q in s.objects:
+            if q.type == 'MESH': q.data.materials[0] = glow('on') if q.name.startswith('face') else glow('off', 0.0)
+        m = np.clip(shoot(s, f'flip-mask-{i}', denoise=False)[..., :3].mean(-1), 0, 1); l = tone(img); row.append(np.stack([l * m, l * (1 - m), np.zeros_like(l)], -1))
+    write_png(OUT + '/dp-flip.png', np.concatenate(row, 1))
+
+
+def make_neon():
+    """A tube of gas that glows as far up as the current is strong: clear glass with a round end, a wire down its middle and a collar at its foot, lying in a black trough. Its middle is drawn out to any length."""
+    w, h = 32, 128; s = clear(); camera(s, w, h, 4); s.cycles.max_bounces = 14; R = 8.2; y0, y1 = -h / 2 + 11, h / 2 - 9
+    board = material('trough', (0.010, 0.010, 0.012), 0.5, spec=0.4); add(s, 'trough', loft([(w - 5, h - 3, 12, -9), (w - 5, h - 3, 12, -0.6), (w - 3.6, h - 1.6, 12.6, 0)], False), board); add(s, 'floor', loft([(w - 4.4, h - 2.4, 12.2, -9.4), (w - 4.4, h - 2.4, 12.2, -8.6)]), board)
+    def along(o, at=(0, 0, 0)): o.rotation_euler[0] = -math.pi / 2; o.location = at; return o
+    glass = bpy.data.materials.new('envelope'); glass.use_nodes = True; b = glass.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (1, 1, 1, 1); b.inputs['Roughness'].default_value = 0.0; b.inputs['IOR'].default_value = 1.16; b.inputs['Transmission Weight'].default_value = 1
+    dome = [(R * math.cos(a), y1 - R + R * math.sin(a), 0) for a in (math.radians(6 * i) for i in range(15))] + [(0.05, y1, 0)]; along(add(s, 'envelope', lathe([(0.05, y0, 0), (R - 1, y0, 0), (R, y0 + 1, 0)] + dome, 96), glass), (0, 0, -0.5))
+    steel = material('steel', (0.55, 0.54, 0.52), 0.28, 1.0); along(add(s, 'collar', lathe([(0.05, y0 + 2, 0), (5.6, y0 + 2, 0), (5.9, y0 + 2.6, 0), (5.9, y0 + 9, 0), (5.4, y0 + 9.6, 0), (0.6, y0 + 9.6, 0)], 72), steel), (0, 0, -0.5)); along(add(s, 'wire', lathe([(0.75, y0 + 4, 0), (0.75, y1 - 5, 0), (0.05, y1 - 4.4, 0)], 24), material('wire', (0.10, 0.095, 0.09), 0.45, 1.0)), (0, 0, -0.5))
+    along(add(s, 'foot', lathe([(R + 1.6, y0 - 6, 0), (R + 1.6, y0 + 0.4, 0), (R + 1.1, y0 + 1, 0), (R - 0.4, y0 + 1, 0)], 72), material('ceramic', (0.55, 0.53, 0.50), 0.55)), (0, 0, -0.5))
+    img = shoot(s, 'neon'); write_png(OUT + '/dp-neon.png', over(img, np.zeros(img.shape[:2])))
+
+
+def make_nozzle():
+    """What a beam comes out of: a short turned barrel that lies on the board and points to the right, ribbed so that it stays cool, with a lens in its end."""
+    w, h = 26, 14; s = clear(); camera(s, w, h, 8); s.cycles.max_bounces = 10
+    p = plate_under(s, 300); p.location = (0, 0, -4.6); steel = material('barrel', (0.40, 0.41, 0.42), 0.26, 1.0); black = material('hood', (0.035, 0.035, 0.037), 0.42, 0.7); ribs = [(0.05, -10.5, 0, 0), (3.4, -10.5, 0, 0.5)]
+    for i in range(5): z = -9 + 2 * i; ribs += [(4.4, z, 0, 0.25), (4.4, z + 1.1, 0, 0.25), (3.5, z + 1.1, 0, 0.15), (3.5, z + 2, 0, 0.15)]
+    def along(o): o.rotation_euler[1] = math.pi / 2; return o
+    body = along(add(s, 'barrel', lathe(bend(ribs + [(3.9, 1, 0, 0.3), (3.9, 6.2, 0, 0.4), (0.05, 6.2, 0, 0)]), 96), steel)); hood = along(add(s, 'hood', lathe(bend([(3.0, 6, 0, 0), (3.0, 9.4, 0, 0.4), (1.9, 9.4, 0, 0.2), (1.9, 6.4, 0, 0), (0.05, 6.4, 0, 0)]), 96), black))
+    shade = shade_of(s, p, [body, hood], 'nozzle'); write_png(OUT + '/dp-nozzle.png', over(shoot(s, 'nozzle'), 0.8 * shade))
+
+
+def make_rail():
+    """What holds a sheet by its front corner: a milled block with a slit, and the screw that shuts it."""
+    w, h = 16, 18; s = clear(); camera(s, w, h, 8); p = plate_under(s, 300); alu = material('block', (0.16, 0.165, 0.17), 0.36, 1.0); steel = material('screw', (0.62, 0.62, 0.63), 0.24, 1.0); dark = material('slit', (0.01, 0.01, 0.01), 0.6)
+    block = add(s, 'block', loft([(10.6, 12.6, 1.0, 0), (10.6, 12.6, 1.0, 3.4), (9.8, 11.8, 0.7, 3.9)]), alu, smooth=False); slit = add(s, 'slit', loft([(2.2, 5.0, 0.2, 3.6), (2.2, 5.0, 0.2, 3.96)]), dark, (0, 3.6, 0), smooth=False)
+    screw = add(s, 'screw', lathe(bend([(2.5, 3.8, 0, 0), (2.5, 4.9, 0, 0.4), (0.05, 5.0, 0, 0)]), 64), steel, (0, -2.4, 0)); cross = [add(s, 'cross', loft([(a, b, 0.1, 4.9), (a, b, 0.1, 5.06)]), dark, (0, -2.4, 0), smooth=False) for a, b in ((2.9, 0.55), (0.55, 2.9))]
+    shade = shade_of(s, p, [block, slit, screw] + cross, 'rail'); write_png(OUT + '/dp-rail.png', over(shoot(s, 'rail'), shade))
+
+
 # ------------------------------------------------------------------ what is of any colour
 def relief(name, make, size, px, foot=0, floor=None, gain=1.0):
     """A thing in one grey, as what its shape does to the light: white and black to lay over any colour (its own flat top: nothing), and its shade on what it stands on.
@@ -239,5 +297,5 @@ def make_walnut():
     tile('dp-walnut', height, (384, 192), 1024 / 384, 0.30, 0.36, 0.085, np.clip(colour, 0.05, 1), coat=0.25)
 
 
-DP = dict(tube=make_tube, scope=make_scope, window=make_window, lens=make_lens, glass=make_glass, bulb=make_bulb, edge=make_edge, well=make_well, cap=make_cap, paint=make_paint, moulded=make_moulded, walnut=make_walnut, hammered=make_hammered)
+DP = dict(tube=make_tube, scope=make_scope, window=make_window, lens=make_lens, glass=make_glass, bulb=make_bulb, edge=make_edge, well=make_well, cap=make_cap, paint=make_paint, moulded=make_moulded, walnut=make_walnut, hammered=make_hammered, flip=make_flip, nozzle=make_nozzle, rail=make_rail, neon=make_neon)
 for k in WANT or DP: DP[k]()

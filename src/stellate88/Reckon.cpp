@@ -120,7 +120,7 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     case INS_USER:
         if (s.drone) n += kb(9400, 1240, sr);        // (both its sides, its echo and its hall)
         else if (s.tabletop) { n += kb(4096, 720, sr); if (tabletop::goes(*s.tabletop)) n += Need(tabletop::Bodies::needs(false), tabletop::Bodies::needs(true)); } // (its things, each made once, and what goes about among them)
-        else if (s.fourth) n += kb(80, 64, sr);
+        else if (s.fourth) n += kb(140, 96, sr);
         else if (s.net) {
             if (const graph::Checked c = graph::check(*s.net); c.ok) {
                 n += rackNeed(*c.prog, sr);

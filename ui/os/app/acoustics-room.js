@@ -17,13 +17,24 @@ const PARAMS = /** @type {Record<string, { lo: number, hi: number }>} */ ({
   damp: { lo: 0, hi: 100 }, snap: { lo: 0, hi: 100 }, cons: { lo: 0, hi: 100 }, breath: { lo: 0, hi: 100 },
 });
 
+const msg = /** @type {any} */ (window).S88L10n.t;
+
+/** what is played, [key, 16th, length]: a tune for each family, and one for a step that needs its own (the step's `tune`) */
 const PHRASES = /** @type {Record<string, number[][]>} */ ({
   plucked: [[40, 0, 12], [47, 12, 10], [52, 22, 10], [55, 32, 12], [59, 44, 10], [64, 54, 10]],
-  bowed: [[48, 0, 16], [55, 16, 16], [51, 32, 16], [58, 48, 16]],
+  bowed: [[55, 0, 16], [62, 16, 16], [60, 32, 16], [67, 48, 16]], // (what a violin and a cello can both play)
+  open: [[67, 0, 4], [74, 16, 4], [69, 32, 4], [74, 48, 4]], // (short, an octave over an open string: what rings on is heard in the gaps)
   winds: [[60, 0, 10], [62, 10, 6], [64, 16, 10], [67, 26, 12], [65, 38, 10], [64, 48, 16]],
   struck: [[60, 0, 8], [64, 8, 8], [67, 16, 8], [72, 24, 16], [67, 40, 8], [64, 48, 16]],
+  chord: [[48, 0, 62], [60, 8, 54], [64, 16, 46], [67, 24, 38], [72, 32, 30]], // (every key held, so that nothing but DECAY ends a note)
   formants: [[57, 0, 16], [60, 16, 16], [64, 32, 16], [62, 48, 16]],
 });
+/** dB on an instrument's gain, so that those a lesson compares are as loud as each other (tests/lessons-all.test.mjs) */
+const TRIM = /** @type {Record<string, number>} */ ({
+  'Violin, model': 2.8, 'Clarinet, model': 2, 'Flute, model': 4, 'Trumpet, model': 12, 'French horn, model': 5,
+  'Marimba, model': 3, 'Tubular bells, model': 1, 'Choir aahs, model': -8, 'Choir oohs, model': -9.5,
+});
+const plain = (/** @type {string} */ model) => msg('lesson-acoustics-m-' + model.replace(/, model$/, '').toLowerCase().replace(/ /g, '-'));
 
 const st = {
   family: 'plucked',
@@ -33,6 +44,7 @@ const st = {
   compared: /** @type {Set<string>} */ (new Set()),
   moved: /** @type {Set<string>} */ (new Set()),
   kept: false,
+  tune: '',
   was: -1,
 };
 
@@ -41,7 +53,8 @@ const fields = () => M.kindFields(M.song.tracks[0]?.patch?.ops?.[0]).filter((/**
 /** one control as the instrument calls it */
 const param = (/** @type {string} */ k) => {
   const f = fields().find((/** @type {any[]} */ x) => x[0] === k), name = f ? String(f[1]) : k;
-  return PARAMS[k] ? { ...PARAMS[k], label: name.charAt(0) + name.slice(1).toLowerCase(), hint: f ? String(f[2]) : '' } : null;
+  const word = name.toLowerCase(), whose = word === 'lip' && /Flute/.test(st.model) ? 'flute' : st.family;
+  return PARAMS[k] && f ? { ...PARAMS[k], label: msg('lesson-acoustics-k-' + word), hint: msg(`lesson-acoustics-h-${whose}-${word}`) } : null;
 };
 
 const toPct = (/** @type {string} */ k, /** @type {number} */ v) => {
@@ -52,7 +65,7 @@ const toPct = (/** @type {string} */ k, /** @type {number} */ v) => {
 function findPatch(/** @type {string} */ name) {
   const p = L.presetNamed('patches', name);
   if (!p || !p.patch) throw new Error('No instrument called ' + name);
-  return copy(p.patch);
+  return { ...copy(p.patch), gain: (p.patch.gain || 0) + (TRIM[name] || 0) };
 }
 
 /** the instrument's own settings, with the step's over them. Nothing it does not have is written */
@@ -77,43 +90,38 @@ function applyParam(/** @type {string} */ k, /** @type {number} */ v) {
   Doc.dispatch([O.set(['tracks', 0, 'patch', 'ops', 0, k], val)], { label: 'ACOUSTICS ' + k.toUpperCase() });
 }
 
-function writePhrase(/** @type {string} */ family) {
-  const notes = (PHRASES[family] || PHRASES.plucked).map(([n, s, l]) => M.note({ n, s, l, v: 98 }));
-  const pat = { name: family.toUpperCase().slice(0, 12), len: 64, notes, mangles: [], lanes: [] };
-  Doc.dispatch([
-    O.set(['tracks', 0, 'patterns', 0], pat),
-    O.set(['tracks', 0, 'cur'], 0),
-    O.set(['tracks', 0, 'level'], 92),
-    O.set(['tracks', 0, 'pan'], 0),
-    O.set(['tracks', 0, 'sends'], [0, 0, 18]),
-  ], { label: 'ACOUSTICS PHRASE' });
+function writePhrase(/** @type {string} */ tune) {
+  if (st.tune === tune) return;
+  st.tune = tune;
+  const notes = PHRASES[tune].map(([n, s, l]) => M.note({ n, s, l, v: 98 }));
+  Doc.dispatch([O.set(['tracks', 0, 'patterns', 0], { name: tune.toUpperCase().slice(0, 12), len: 64, notes, mangles: [], lanes: [] }),
+    O.set(['tracks', 0, 'cur'], 0), O.set(['tracks', 0, 'level'], 92), O.set(['tracks', 0, 'pan'], 0), O.set(['tracks', 0, 'sends'], [])], { label: 'ACOUSTICS PHRASE' });
 }
 
+const counted = (/** @type {string} */ what, /** @type {number} */ have, /** @type {number} */ need) => ({ ...A.roomCount(have, need, ''), text: msg('lesson-acoustics-score-' + what, { n: String(Math.min(have, need)), all: String(need) }) });
 function scoreOf(/** @type {any} */ c) {
   if (!c) return null;
   if (c.ac_within) {
     const { k, lo, hi } = c.ac_within;
-    const p = param(k);
-    if (!p) return null;
+    const p = param(k), asked = step()?.model;
+    if (!p || (asked && asked !== st.model)) return null; // (another instrument's control of the same place is another control)
     const v = st.vals[k] ?? 0;
     const norm = (/** @type {number} */ x) => clamp((x - p.lo) / (p.hi - p.lo || 1), 0, 1);
     const ok = v >= lo && v <= hi;
-    return A.roomMeter(`${p.label}: ${toPct(k, v)}% (want ${toPct(k, lo)}-${toPct(k, hi)}%)`, norm(v), norm(lo), norm(hi), ok);
+    return A.roomMeter(msg('lesson-acoustics-aim', { what: p.label, now: String(toPct(k, v)), lo: String(toPct(k, lo)), hi: String(toPct(k, hi)) }), norm(v), norm(lo), norm(hi), ok);
   }
-  if (c.ac_compared) return A.roomCount(st.compared.size, c.ac_compared, 'MODELS HEARD');
-  if (c.ac_moved) return A.roomCount(st.moved.size, c.ac_moved, 'CONTROLS SHAPED');
-  if (c.ac_kept) return st.kept ? A.roomCount(1, 1, 'KEPT') : null;
+  if (c.ac_compared) return counted('heard', st.compared.size, c.ac_compared);
+  if (c.ac_moved) return counted('moved', st.moved.size, c.ac_moved);
+  if (c.ac_kept) return st.kept ? { ...A.roomCount(1, 1, ''), text: msg('lesson-beat-added') } : null;
   return undefined;
 }
 
 A.acousticsRoom = {
   param,
   now: () => ({ family: st.family, model: st.model, vals: { ...st.vals }, from: { ...st.from }, compared: [...st.compared], moved: [...st.moved], kept: st.kept, pct: (/** @type {string} */ k) => toPct(k, st.vals[k] ?? 0) }),
-  modelsOf: () => {
-    const s = step(), r = A.room();
-    const list = (s && s.models) || (r && r.models) || [st.model];
-    return list.includes(st.model) ? list : [st.model, ...list];
-  },
+  plain,
+  /** the instruments to choose from: those the step compares, or the one it is about */
+  modelsOf: () => /** @type {string[]} */ (step()?.models || [st.model]),
   made: () => ({ bpm: M.song.bpm, len: 64, tracks: M.song.tracks.slice(0, 1).map(copy) }),
 };
 
@@ -125,27 +133,27 @@ const mayMove = (/** @type {string} */ k) => {
 C.defs('studios', [
   {
     id: 'acoustics.set', args: { k: 'str', value: 'num' }, label: 'ACOUSTIC CONTROL', noIcon: 'a slider',
-    tip: 'Shape a physical parameter of the modeled instrument (pos, posY, posZ, damp, snap, cons, breath)',
+    tip: 'Move the control this step is about',
     when: (c, a) => mayMove(String(a.k)),
-    whyNot: (c, a) => !mine() ? 'Open an acoustics lesson first' : U.room.phase === 'show' ? 'Wait for the demonstration to finish' : !(String(a.k) in st.vals) ? 'This instrument has no such control' : 'This step focuses on different controls',
+    whyNot: (c, a) => !mine() ? 'Open an acoustics lesson first' : U.room.phase === 'show' ? 'Wait for the demonstration to finish' : !(String(a.k) in st.vals) ? 'This instrument has no such control' : 'This step is about another control',
     needs: () => mine() ? null : ['room.open', { name: 'acoustics-strings' }],
     gen: () => { const s = step(), k = s && (s.move || [])[0]; return k ? { k, value: PARAMS[k] ? Math.round((PARAMS[k].lo + PARAMS[k].hi) / 2) : 50 } : null; },
     run: (c, a) => { applyParam(String(a.k), +a.value); },
   },
   {
     id: 'acoustics.model', args: { name: 'str' }, label: (c, a) => String(a.name || 'MODEL').toUpperCase(), noIcon: 'its name',
-    tip: 'Switch to another physically modeled instrument to compare its spectrum and attack',
+    tip: 'Hear the tune on this instrument',
     when: (c, a) => mine() && U.room.phase !== 'show' && !!a.name && A.acousticsRoom.modelsOf().includes(String(a.name)),
-    whyNot: () => !mine() ? 'Open an acoustics lesson first' : 'Choose one of the models offered in this lesson',
+    whyNot: () => !mine() ? 'Open an acoustics lesson first' : 'Choose an instrument of this step',
     needs: () => mine() ? null : ['room.open', { name: 'acoustics-strings' }],
     gen: () => { const list = A.acousticsRoom.modelsOf(); return list.length ? { name: list[0] } : null; },
     run: (c, a) => { applyModel(String(a.name)); },
   },
   {
     id: 'acoustics.compare', args: {}, label: 'NEXT MODEL', icon: 'fwd',
-    tip: 'Step to the next modeled instrument in this lesson to compare timbre',
+    tip: 'Hear the tune on the next instrument of this step',
     when: () => mine() && U.room.phase !== 'show' && A.acousticsRoom.modelsOf().length > 1,
-    whyNot: () => !mine() ? 'Open an acoustics lesson first' : 'Only one model is loaded in this step',
+    whyNot: () => !mine() ? 'Open an acoustics lesson first' : 'This step has one instrument',
     gen: () => ({}),
     run: () => {
       const list = A.acousticsRoom.modelsOf();
@@ -154,16 +162,16 @@ C.defs('studios', [
     },
   },
   {
-    id: 'acoustics.play', args: {}, label: () => A.playing() ? 'STOP' : 'PLAY NOTE', icon: 'play',
-    tip: 'Play or stop the acoustic test phrase',
+    id: 'acoustics.play', args: {}, label: () => A.playing() ? 'STOP' : 'PLAY', icon: 'play',
+    tip: 'Play the tune, or stop it',
     when: () => mine(),
     whyNot: () => 'Open an acoustics lesson first',
     gen: () => ({}),
     run: () => { if (A.playing()) C.exec('transport.stop'); else C.exec('transport.play'); },
   },
   {
-    id: 'acoustics.keep', args: {}, label: 'KEEP INSTRUMENT', icon: 'check',
-    tip: 'Keep the instrument you shaped, and finish the lesson',
+    id: 'acoustics.keep', args: {}, label: 'ADD TO MY SONG', icon: 'check',
+    tip: 'Put the instrument, as you have made it, in the song you came from',
     when: () => mine(),
     whyNot: () => 'Open an acoustics lesson first',
     gen: () => ({}),
@@ -187,8 +195,9 @@ A.roomKinds.acoustics = /** @type {any} */ ({
     st.moved = new Set();
     st.kept = false;
     st.was = -1;
-    writePhrase(st.family);
+    st.tune = '';
     const first = room.lesson[0];
+    writePhrase(first.tune || st.family);
     applyModel((first && first.model) || (room.models && room.models[0]) || 'Nylon guitar, model', first && first.start);
     st.from = { ...st.vals };
     U.room.track = 0;
@@ -197,19 +206,18 @@ A.roomKinds.acoustics = /** @type {any} */ ({
   keep() {
     const was = {
       family: st.family, model: st.model, vals: copy(st.vals), from: copy(st.from),
-      compared: new Set(st.compared), moved: new Set(st.moved), kept: st.kept, was: st.was,
+      compared: new Set(st.compared), moved: new Set(st.moved), kept: st.kept, was: st.was, tune: st.tune,
     };
     return () => {
       st.family = was.family; st.model = was.model; st.vals = was.vals; st.from = was.from;
-      st.compared = was.compared; st.moved = was.moved; st.kept = was.kept; st.was = was.was;
+      st.compared = was.compared; st.moved = was.moved; st.kept = was.kept; st.was = was.was; st.tune = was.tune;
     };
   },
   step() {
     const k = U.room.step, l = A.room().lesson, s = l[k];
     if (!s) return;
-    if (!(s.keep && k === st.was + 1 && st.moved.size)) {
-      applyModel(s.model || st.model, s.start);
-    }
+    if (!(s.keep && k === st.was + 1)) applyModel(s.model || st.model, s.start); // (what was made goes on into the step that keeps it)
+    writePhrase(s.tune || st.family);
     st.from = { ...st.vals };
     st.moved = new Set();
     st.kept = false;
@@ -235,7 +243,7 @@ A.roomKinds.acoustics = /** @type {any} */ ({
     const s = step();
     if (x.do === 'compare') {
       for (const m of A.acousticsRoom.modelsOf()) {
-        U.room.said = m.replace(/, model$/, '');
+        U.room.said = plain(m);
         applyModel(m);
         await wait(x.ms || 1400);
         if (!mine()) return true;

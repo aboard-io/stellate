@@ -653,6 +653,12 @@ private:
     void emitLive(int t, int lay, NoteList& list, int fromStage, uint64_t at, int key, int src);
     void arpTicks(int n);
     void arpTicksOf(int t, int lay, double c0, double c1);
+    void fourthAhead(const Due* due, int nd, int nFf, double p0, int n); // the Fourth Hands' works go on, and what they play on other tracks is pressed (FourthHand.h)
+    static uint16_t fourthChord(const void* engine, double pos16, int& root);
+    float rod[numTracks] = {};           // where their rod is, -1 to 1: a source of the track it is on, as an LFO is
+    struct Posted { const void* whose = nullptr; uint32_t round = 0; int16_t to = 0; uint8_t note = 0; } posted[256]; // the keys they hold on other tracks
+    struct PostAsk { const void* whose; int in, turn; int16_t to; uint8_t note, vel; } postAsk[512];
+    uint32_t fourthRound = 0;
     void pushLive(uint64_t at, uint8_t type, int t, int note, int vel, int flags, int lay = -1, uint32_t own = HAND, int src = 0);
     void liveCtx(int t, MangleCtx& c) const;
     const std::vector<MangleDef>& liveMangles(int t) const;
