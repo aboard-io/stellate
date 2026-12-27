@@ -39,8 +39,12 @@
     "tag": "4",
     "hash": "fad3c65895d8bbc5"
   },
+  "sound-ahead.js": {
+    "tag": "3",
+    "hash": "6d9c66f4c32164b5"
+  },
   "worklet.js": {
-    "tag": "22",
-    "hash": "1cbd5235a75ea2b1"
+    "tag": "23",
+    "hash": "308e018390499a81"
   }
 }

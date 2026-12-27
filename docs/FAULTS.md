@@ -33,6 +33,9 @@ block times for the reporting interval.
 - **gap** estimates missed sound from a sustained rise above 3 ms in the least
   clock delay over two quarters of a second. A changed output buffer can look
   like a gap. A device click after the browser finished rendering can be invisible.
+- **dry** counts blocks that were not ready where the page makes the sound ahead
+  (Safari, `docs/SOUND-BUFFER.md`). Its amount is the ms of sound missed. A slow
+  block there is one that took longer than all that was ready.
 - **slow** counts late blocks, with the longest run, peak time and the call just
   before that peak. A 1 ms clock can round a close call up.
 - **silence** counts runs of zero or invalid blocks between loud blocks during

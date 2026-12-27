@@ -8,6 +8,7 @@
    "exports": [
     "S88",
     "S88Boot",
+    "S88Ahead",
     "S88SoundBuffer",
     "S88SoundCarry",
     "S88Rehearsal",
@@ -19,6 +20,7 @@
     "model.js",
     "midi-io.js",
     "sound-buffer.js",
+    "sound-ahead.js",
     "sound-carry.js",
     "rehearsal.js",
     "web-backend.js",

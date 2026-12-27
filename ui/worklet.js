@@ -120,7 +120,7 @@ class Glitch {
 // All times here are ms. Only report() makes objects, between blocks.
 class GlitchMeter {
   gap = new Glitch(); slow = new Glitch();
-  silence = new Glitch(); jump = new Glitch();
+  silence = new Glitch(); jump = new Glitch(); dry = new Glitch(); // (dry: none was ready, ui/sound-ahead.js)
   left = new StepMeter(); right = new StepMeter();
   blocks = 0; total = 0; peak = 0; sent = -Infinity;
   run = 0; call = ''; callMs = 0; playing = false;
@@ -131,7 +131,7 @@ class GlitchMeter {
 
   /** @param {number} rate */
   constructor(rate) {
-    this.budget = 128000 / rate;
+    this.budget = this.most = 128000 / rate; // (most: what a block may take, which is more where the sound is made ahead)
     this.wait = .03 * rate;
   }
 
@@ -174,7 +174,7 @@ class GlitchMeter {
   time(wall, ms) {
     this.total += ms; ++this.blocks;
     this.peak = Math.max(ms, this.peak);
-    if (ms > this.budget) {
+    if (ms > this.most) {
       const s = this.slow;
       const blocks = Math.max(s.blocks, ++this.run);
       if (s.add(ms, wall, blocks)) {
@@ -217,9 +217,9 @@ class GlitchMeter {
     this.sent = wall;
     const avg = this.total / this.blocks, peak = this.peak;
     this.total = this.peak = this.blocks = 0;
-    if (!(this.gap.count || this.slow.count || this.jump.count || this.silence.count)) return;
+    if (!(this.gap.count || this.slow.count || this.jump.count || this.silence.count || this.dry.count)) return;
     const items = [];
-    for (const kind of /** @type {const} */ (['gap', 'slow', 'silence', 'jump'])) {
+    for (const kind of /** @type {const} */ (['gap', 'dry', 'slow', 'silence', 'jump'])) {
       if (this[kind].count) {
         items.push({ kind, ...this[kind] });
         this[kind].count = this[kind].amount = this[kind].blocks = 0;
@@ -230,7 +230,7 @@ class GlitchMeter {
 }
 
 class S88Processor extends AudioWorkletProcessor {
-  /** @param {{ processorOptions: { program: WebAssembly.Module, rehearsal?: Rehearsal, over?: SharedArrayBuffer, memory?: number, turns?: boolean } }} options */
+  /** @param {{ processorOptions: { program: WebAssembly.Module, rehearsal?: Rehearsal, over?: SharedArrayBuffer, memory?: number, turns?: boolean, ahead?: boolean } }} options */
   constructor({ processorOptions: said }) {
     super();
     /** @type {S88EngineModule | null} */
@@ -254,7 +254,8 @@ class S88Processor extends AudioWorkletProcessor {
     this.wall = 0;
     this.turns = !!said.turns;
     // Only the main output has a page to take the log.
-    this.meter = this.turns && !said.rehearsal ? new GlitchMeter(sampleRate) : null;
+    this.ahead = !!said.ahead; // (made ahead, in a worker: ui/sound-ahead.js, which has the audio's own clock)
+    this.meter = (this.turns || this.ahead) && !said.rehearsal ? new GlitchMeter(sampleRate) : null;
     this.dueWall = 0;
     this.sweeps = 0;
     this.dust = /** @type {Uint8Array | null} */ (null);
@@ -542,7 +543,7 @@ class S88Processor extends AudioWorkletProcessor {
     if (!m || !out || !out[0]) return true;
     const n = out[0].length, t0 = globalThis.__s88now();
     const meter = this.meter;
-    if (meter) meter.clock(t0, currentTime * 1000);
+    if (meter && !this.ahead) meter.clock(t0, currentTime * 1000);
     this.behind = Math.min(this.behind, t0 / 1000 - currentTime);
     if (this.rehearsal && !this.rehearse(n)) { this.letGo(); return false; }
     // the microphone, when the page has connected it (section 44: the AUDIO track's recorder); mono is both sides

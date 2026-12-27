@@ -83,7 +83,7 @@ export function open(dir = folder()) {
 
 // Only readings and short names. No extra fields, arguments or song data.
 function glitch(r) {
-  if (!['gap', 'slow', 'silence', 'jump'].includes(r?.kind)
+  if (!['gap', 'dry', 'slow', 'silence', 'jump'].includes(r?.kind)
       || !Number.isSafeInteger(r.count) || r.count < 1 || !Number.isFinite(r.amount)
       || !Number.isFinite(r.ms) || !Number.isFinite(Date.parse(r.time))) return null;
   const row = { kind: r.kind, time: new Date(r.time).toISOString(), scrolling: r.scrolling === true };

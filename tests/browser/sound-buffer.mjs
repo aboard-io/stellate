@@ -3,7 +3,7 @@
 // recordings are in it. A Play while it is prepared, or a failure, and the first engine goes on.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await browser.newPage(), errors = [];
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--disable-audio-output'] }), p = await browser.newPage(), errors = [];
 p.on('pageerror', e => errors.push(e.message));
 const until = (f, arg = null, ms = 20000) => p.waitForFunction(f, arg, { timeout: ms }), rest = () => until(() => !S88SoundCarry.atWork(S88.status));
 /** the loudest sample there is, once something is heard: within two bars @returns {Promise<number>} */
