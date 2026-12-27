@@ -15,7 +15,7 @@ test('nothing is mixed twice: what is tied comes out as it did, whoever listens'
   same(await go([['harp', 0, 0, harp()]]), await go([]));
 });
 // ---- all that listen, in a ring where each hears all of the others. One short note, and then it dies
-const RING = ['harp', 'cello', 'guitar', 'harp', 'guitar', 'cello'];
+const RING = ['harp', 'cello', 'trombone', 'clarinet', 'guitar', 'paper'];
 const ring = (set, turned = false, strings = []) => { const l = RING.map((k, i) => [k, 34 * Math.cos(i * Math.PI / 3), 34 * Math.sin(i * Math.PI / 3), T.kind(k).dials.some(d => d.id === 'HEARS') ? { ...set, HEARS: 100 } : { LOUD: 100, RING: set.RINGS }, i * 60]); return table([['in', -110, 0], ...(turned ? l.reverse() : l), ['fan', 0, -240, { SPEED: 0, AIR: 0 }]], strings, { chosen: l.length + 1 }); };
 test('they stay stable when all of them hear each other, at every setting, whatever order they sound in', async () => {
   const jobs = []; for (const v of [0, 50, 100]) for (const turned of [false, true]) jobs.push([v, turned]);

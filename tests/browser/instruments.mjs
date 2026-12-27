@@ -10,7 +10,7 @@ const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 
 // each: its table; its kind; what is drawn; a choice; where it is hit (or null); something done to it
 const ALL = [['trombone-water', 'trombone', 'SLIDE', 'MUTE', true, ['marble', 12, 50]],
   ['clavinet-funk', 'clavinet', 'MUTE', 'OTHER', true, null],
-  ['clarinet-water', 'clarinet', 'WATER', 'PARTS', true, ['marble', 8, 50]],
+  ['clarinet-water', 'clarinet', 'WATER', 'PARTS', true, ['marble', 8, 50, 25]],
   ['cello-saw', 'cello', 'PLACE', 'BOW', true, ['pencil', 10, 40]],
   ['guitar-screw', 'guitar', 'PLACE', 'CAPO', true, ['screw', 2, 40]],
   ['snare-coins', 'snare', 'PLACE', null, true, ['coin', 10, 40, 30]],

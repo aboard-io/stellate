@@ -293,7 +293,7 @@ put there on purpose (a hole, a dent) is in `lies`, and is still there at the st
 where, what shakes the player's lips. `kind::Ctl::deeds` points to it, or to nothing. With nothing the model is, to the last bit, the
 one that the presets play: `tools/engine-same.mjs` holds the build before and the build after against each other, note by note. A model reads what applies to it and ignores the rest.
 
-Parts to start from: `Walls` in `Deeds.h` puts holes, dents and masses on a delay line, whether a tube's or a string's. `Rung.h` is a body that rings
+Parts to start from: `Walls` in `Deeds.h` puts holes, dents and masses on a delay line, whether a tube's or a string's. `Bore.h` is a tube that nobody blows, and what it answers to a sound from outside. `Rung.h` is a body that rings
 when it is hit, and `Fizz` in it is air coming up through water. `Played.h` strikes the measured bars, and hands each its `Deeds`. A skin
 (`Struck.h`) takes no `Deeds`: it is given to every blow, so a changed copy of it is the changed drum (`table/Snare.h`). Six stand as examples:
 `Trombone.h`, `Clarinet.h`, `Cello.h`, `Guitar.h`, `Snare.h`, `Marimba.h`. One with a place for each note says where in `spot()`, and another

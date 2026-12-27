@@ -4,7 +4,7 @@
 //
 //   Mouth   what he is doing: which note, how hard, how long, and how much air goes through him now. It is movement: it stands in the
 //           thing's body, is kept with it and comes back with a jump, and the water and the fingers go by it, never by the sound
-//   Blown   what is heard of it. Two horns, for a note that is begun afresh while the last one still rings out of the other
+//   Blown   what is heard of it. Three horns, for notes that are begun afresh while the last ones still ring out of the others
 //
 // How a note begins and ends is his:
 //   a key pressed while another is down      a slur: the fingers move, the breath goes on, no tongue
@@ -12,6 +12,7 @@
 //   a key after a rest                       a breath of its own: soft ones let in by the air, strong ones by the tongue
 //   no key any more                          a short note is stopped by the tongue, a long one runs out with the breath
 #pragma once
+#include "Bore.h"
 #include "World.h"
 #include "../Deeds.h"
 #include "../Kinds.h"
@@ -31,13 +32,15 @@ struct Mouth {
     float air = 0;           // what goes through him now, 0..1: BREATH, how hard the key was struck, and how the breath comes and goes
     uint32_t count = 0;      // the notes he has played in this round
     uint32_t who = 1;        // this one's dice
+    float blind = 0;         // s that a jump has taken so far, in which nobody could tell him which keys are down; under 0: it is over, and he is told in a moment
+    static constexpr float MOST_BLIND = 1; // (he does not blow on a guess for longer: through bars of rest it emptied the tank)
 
     float toss(uint32_t k) const { return World::some(who * 2654435761u + k * 7919u) * 2 - 1; } // -1..1, for this note
     static bool down(const World& w, int n) { return w.down[n >> 5] >> (n & 31) & 1; }
 
     // a key goes down, at this very sample
     void key(World& w, int n, float hard) {
-        how = !held && since > GAP ? FRESH : held && n != note && down(w, note) ? SLURRED : TONGUED;
+        blind = 0; how = !held && since > GAP ? FRESH : held && n != note && down(w, note) ? SLURRED : TONGUED;
         w.down[n >> 5] |= 1u << (n & 31);
         note = n; vel = std::clamp(hard, 0.05f, 1.f); held = 1; age = 0;
         who = (uint32_t(n) * 131u + uint32_t(w.now) * 7919u + w.seed) | 1u; ++count;
@@ -49,15 +52,20 @@ struct Mouth {
         const float sway = 0.022f * s88m::sin(t * (4.1f + toss(3)) + 3 * toss(4)) + 0.014f * s88m::sin(t * (10.3f + 2 * toss(5)) + 3 * toss(6));
         return 0.95f + swell - tired + sway * std::min(1.f, 3 * t);
     }
-    // once a step. mine: the track's keys are his. In a jump nobody knows which keys are down, and he goes on as he was
+    static int highest(const World& w) { for (int n = 127; n >= 0; --n) if (down(w, n)) return n; return -1; }
+    // once a step. mine: the track's keys are his. In a jump nobody knows which keys are down, and for a while he goes on as he was. The first
+    // step after it still has the keys of the place he came from: he looks at the next one's
     // true: he plays another note now, joined to the last
     bool step(const World& w, bool mine, float breath) {
         bool other = false;
-        if (held && !w.silent && !(mine && down(w, note))) {
-            int next = -1;
-            for (int n = 127; mine && n >= 0 && next < 0; --n) if (down(w, n)) next = n;
-            if (next < 0) { held = 0; since = 0; }
-            else { note = next; how = SLURRED; age = 0; ++count; other = true; }
+        if (w.silent) { blind = std::max(0.f, blind) + w.dt; if (held && blind > MOST_BLIND) { held = 0; since = 0; } }
+        else if (blind > 0) blind = -1;
+        else {
+            const int next = !mine ? -1 : held && down(w, note) ? note : held || blind < 0 ? highest(w) : -1;
+            if (next < 0) { if (held) { held = 0; since = 0; } }
+            else if (!held) { note = next; how = FRESH; held = 1; age = 0; ++count; } // (it is held where the song goes on, and he had let go)
+            else if (next != note) { note = next; how = SLURRED; age = 0; ++count; other = true; }
+            blind = 0;
         }
         age += w.dt;
         if (!held) since = std::min(9.f, since + w.dt);
@@ -75,7 +83,9 @@ struct Blown {
         bool on = false, held = false;
         int note = 60;       // its own: the other horn is on the next one already
         float left = 1;      // 1, or less and less: it was taken over by the next
-    } voice[2];
+        float last = 0;      // what it gave last
+    } voice[3];
+    float ends = 0, endsBy = 0.99f; // what a horn still gave when it was taken away for another note, on its way to nothing in 3 ms
     int now = 0;             // which of them he blows
     const kind::Model* model = nullptr;
     Op op;
@@ -88,9 +98,19 @@ struct Blown {
     uint32_t played = 0;
     const Deeds* deeds = nullptr;
 
-    void provision(double rate) { sr = rate; rest(); }
-    void rest() { for (Voice& v : voice) { v.on = v.held = false; v.left = 1; } played = 0; now = 0; }
-    bool on() const { return voice[0].on || voice[1].on; }
+    // ---- what sounds into it: as it is blown it goes into the model's own open end, and it pulls at the lips. When nobody blows, the tube alone answers (Bore.h)
+    static constexpr float GIVES = 0.5f;
+    Bore bore;
+    float far[Deeds::STEP] = {}, takes = 1, blows = 0; // (takes: how loud its own waves are beside what is heard on the table. At 4 two horns on full cords howl)
+    // air: what is heard at its open end. sung: what a string brings to the mouthpiece. shut: water stands before it
+    float answers(const Mouth& m, int at, float air, float sung, float shut) {
+        blows += (std::min(1.f, 12 * m.air) - blows) * 0.002f;
+        far[at] = blows * takes * air;
+        return bore.tick((1 - blows) * ((1 - shut) * air + sung));
+    }
+    void provision(double rate) { sr = rate; endsBy = float(1 - 1 / (0.003 * rate)); rest(); }
+    void rest() { for (Voice& v : voice) { v.on = v.held = false; v.left = 1; v.last = 0; } played = 0; now = 0; ends = 0; std::fill_n(far, Deeds::STEP, 0.f); blows = 0; bore.rest(); }
+    bool on() const { for (const Voice& v : voice) if (v.on) return true; return false; }
     const void* st() const { return voice[now].on ? voice[now].st : nullptr; }
     kind::Ctl ctl(const World& w, const Mouth& m, const Voice& v, int n, bool struck) const {
         kind::Ctl c;
@@ -118,8 +138,13 @@ struct Blown {
         if (over) {
             if (v->on) { // (it rings on, stopped, while the other begins)
                 v->held = false; model->block({ v->buf, v->st }, ctl(w, m, *v, STEP, false));
-                now ^= 1; v = &voice[now];
+                const auto worth = [&](int k) { return k == now ? 2.f : voice[k].on ? voice[k].left : -1.f; };
+                int to = 0;
+                for (int k = 1; k < 3; ++k) if (worth(k) < worth(to)) to = k;
+                now = to; v = &voice[now];
+                if (v->on) ends += v->last;
             }
+            v->last = 0;
             std::memset(v->st, 0, sizeof v->st); std::memset(v->buf, 0, sizeof v->buf);
             v->on = v->held = true; v->left = 1; v->note = m.note;
             model->start({ v->buf, v->st }, ctl(w, m, *v, 0, true));
@@ -146,9 +171,11 @@ struct Blown {
         for (Voice& q : voice) if (q.on) {
             const float y = model->tick({ q.buf, q.st }, &q == &voice[now] ? pm : 0.f);
             if (&q != &voice[now]) q.left *= 1 - 22 / float(sr);
-            sum += y * q.left;
+            q.last = y * q.left;
+            sum += q.last;
         }
-        return sum;
+        ends = std::fabs(ends) < 1e-7f ? 0.f : ends * endsBy;
+        return sum + ends;
     }
     // what is louder than the rest of the table can carry gives way, softly
     static float top(float v) { const float a = std::fabs(v); return a < 0.8f ? v : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), v); }

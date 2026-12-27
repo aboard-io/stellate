@@ -28,6 +28,7 @@
 #include "Marbles.h"
 #include "Marimba.h"
 #include "Needleplate.h"
+#include "Sheet.h"
 #include "Pegwheel.h"
 #include "Pendulum.h"
 #include "PreparedPiano.h"
@@ -294,6 +295,12 @@ inline const Solid needleplate_parts[] = {
 inline const Solid out_parts[] = {
     { Solid::BOX, -0.3f, 0.f, 0.f, 9.8f, 6.5f, 5.8f },
 };
+inline const Solid paper_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 0.f, 9.f, 2.f },
+    { Solid::CYLINDER, 1.6f, -14.6f, 2.f, 1.f, 104.f },
+    { Solid::CYLINDER, 1.6f, 14.6f, 2.f, 1.f, 104.f },
+    { Solid::BOX, 0.f, 0.f, 74.f, 2.4f, 28.f, 28.f },
+};
 inline const Solid pegwheel_parts[] = {
     { Solid::CYLINDER, 8.2f, 0.f, 0.f, 7.4f, 14.f },
     { Solid::BOX, 17.4f, 0.f, 0.f, 2.4f, 4.f, 13.f },
@@ -503,7 +510,7 @@ inline const Solid vibraphone_parts[] = {
     { Solid::BOX, 17.2f, 0.f, 0.f, 2.f, 30.f, 66.f },
     { Solid::CYLINDER, 21.6f, 0.f, 60.f, 2.8f, 14.f },
 };
-constexpr int KINDS = 47;
+constexpr int KINDS = 48;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -523,7 +530,7 @@ inline const Kind KIND[KINDS] = {
       cello_parts, 14, []() -> Thing* { return new Cello(); }, {}, { true, { 0.f, 7.f, 45.f }, { 0.f, 1.f, 0.f }, 15.f, 90.f } },
     { "chimes", dials::chimes::LIST, 8, 27.f, 27.f, 95.f, 4200.f, 0, 1,
       chimes_parts, 5, []() -> Thing* { return new Chimes(); } },
-    { "clarinet", dials::clarinet::LIST, 7, 26.f, 24.f, 90.f, 9000.f, 1, 1,
+    { "clarinet", dials::clarinet::LIST, 8, 26.f, 24.f, 90.f, 9000.f, 2, 1,
       clarinet_parts, 36, []() -> Thing* { return new Clarinet(); } },
     { "clavinet", dials::clavinet::LIST, 10, 39.f, 120.f, 76.f, 31000.f, 0, 1,
       clavinet_parts, 11, []() -> Thing* { return new Clavinet(); } },
@@ -563,6 +570,8 @@ inline const Kind KIND[KINDS] = {
       needleplate_parts, 1, []() -> Thing* { return new Needleplate(); }, { 3.6f, 6.f, 0.f, 0, 0u, false, false, 9.2f } },
     { "out", nullptr, 0, 9.f, 6.f, 5.f, 600.f, 1, 0,
       out_parts, 1, nullptr },
+    { "paper", dials::paper::LIST, 7, 16.f, 34.f, 108.f, 2600.f, 1, 1,
+      paper_parts, 4, []() -> Thing* { return new Sheet(); } },
     { "pegwheel", dials::pegwheel::LIST, 9, 36.f, 19.f, 17.f, 1500.f, 0, 1,
       pegwheel_parts, 3, []() -> Thing* { return new Pegwheel(); }, { 3.6f, 17.f, 0.f, 0, 7u, false, true, 9.2f } },
     { "pendulum", dials::pendulum::LIST, 11, 40.f, 14.f, 44.f, 1500.f, 0, 1,
@@ -593,7 +602,7 @@ inline const Kind KIND[KINDS] = {
       the_drop_parts, 9, []() -> Thing* { return new TheDrop(); } },
     { "tongues", dials::tongues::LIST, 9, 28.f, 28.f, 14.f, 2300.f, 0, 1,
       tongues_parts, 4, []() -> Thing* { return new Tongues(); } },
-    { "trombone", dials::trombone::LIST, 10, 86.f, 38.f, 178.f, 220000.f, 1, 1,
+    { "trombone", dials::trombone::LIST, 11, 86.f, 38.f, 178.f, 220000.f, 2, 1,
       trombone_parts, 28, []() -> Thing* { return new Trombone(); }, {}, { true, { 7.f, 0.f, 115.f }, { 0.f, 0.f, -1.f }, 10.8f, 45.f } },
     { "tuner", dials::tuner::LIST, 8, 19.f, 30.f, 130.f, 3100.f, 0, 1,
       tuner_parts, 4, []() -> Thing* { return new Tuner(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f } },

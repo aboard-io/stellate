@@ -10,6 +10,7 @@ const PI = Math.PI, RIM = 115, BOW = 66, BORE = 274, TOP = 142, ARCH = 169, IN =
 const LEAN = 43 * PI / 180, PIN = [-1.8, 140.5, 12.7], ASIDE = 0.4376, BACK = 0.505;
 // the wheel: where it stands, how far out its two pins are, and what its rods go to
 const HUB = [18, 163, -14.5], CRANK = 7, VALVE = [EDGE - 4, H + 9];
+const TAG = [11, 6.9, 9.2, 6.3, 8.4]; // how far out in front the blue of each mute is
 const out = semis => BORE * 0.5 * (Math.pow(2, semis / 12) - 1), wide = x => 10.8 * Math.pow(1 + Math.max(0, x) / 2.2, -0.7);
 const arc = (cx, cy, r, from, to, n = 18) => Array.from({ length: n + 1 }, (_, i) => { const a = from + (to - from) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, 0]; });
 /** the middle of the tube, f of the way from the lips to the rim of the bell, with the slide so many cm out: [x, y, z] */
@@ -28,11 +29,12 @@ const live = (t, id, i, most, speed) => {
 // what blows have done to it, as the engine says it (Trombone.h, tell): the joints that let go, the hole in the tank, the worst dent
 const hurt = t => { const n = t.told.length > 10 ? Math.floor(t.told[9] / 1000) : 0, d = t.told.length > 10 ? Math.floor(t.told[10]) : 0; return { off: n & 3, leak: n >> 2 ? (n >> 2) * 10 - 5 : 0, dent: (d >> 5) * 10, at: (d & 31) / 31 }; };
 const parts = t => Math.round(t.at('PARTS') / 100 * 3) | hurt(t).off, mute = t => Math.round(t.at('MUTE') / 25), pulled = t => out(Math.max(0, live(t, 'SLIDE', 0, 99, 14)));
-const face = t => RIM + live(t, 'WATER', 6, 26, 60), swing = t => (t.told.length > 5 && t.v('HAMMER') > 0 && parts(t) % 2 === 0 ? t.stroke(0.085) : 1) * BACK;
+// (the tank is only filled as the dial goes up: its lowest six centimetres, where the bell is well clear of it, fill it from its foot)
+const face = t => { const w = live(t, 'WATER', 6, 26, 60); return w > -4 ? RIM + w : 7 + Math.max(0, w + 10) / 6 * (RIM - 11); }, swing = t => (t.told.length > 5 && t.v('HAMMER') > 0 && parts(t) % 2 === 0 ? t.stroke(0.085) : 1) * BACK;
 /** a place on the haft, so far from its pin, as it is swung */
 const haft = (far, a) => { const x = Math.sin(a) * far, y = -Math.cos(a) * far, Y = y * Math.cos(ASIDE), z = y * Math.sin(ASIDE), c = Math.cos(LEAN), s = Math.sin(LEAN); return [PIN[0] + x * c - Y * s, PIN[1] + x * s + Y * c, PIN[2] + z]; };
 S88TableLook('trombone', {
-  ends: { in: [[-22, 157, -4]], out: [[40.4, 6, 12]] }, front: true,
+  ends: { in: [[-22, 157, -4], [40.4, 12, 8]], out: [[40.4, 6, 12]] }, front: true,
   shapes(K) {
     const side = K.roll(PI / 2), glass = [-1, 1].flatMap(s => [[K.box(W, H, 0.5, 0.15), K.at(0, H / 2, s * D / 2)], [K.box(0.5, H, D, 0.15), K.at(s * W / 2, H / 2, 0)]]), r1 = (OUT - IN) / 2, r2 = (BELL - OUT) / 2;
     // the bell, from its rim up: outside, over the rolled rim, and inside again
@@ -63,8 +65,8 @@ S88TableLook('trombone', {
       disc: K.join([K.lathe([[7.6, -0.7], [9, -0.7], [9.15, 0], [9, 0.7], [7.6, 0.7], [7.6, -0.7]], 64), side], ...[0, 1, 2].map(i => [K.box(15.6, 1.4, 0.8, 0.2), K.roll(0), K.tip(i * PI / 3)]).map(([m, , q]) => [m, q]), [K.lathe([[0.001, -1], [1.7, -1], [1.7, 1], [0.001, 1]], 28), side]), rim_: K.join([K.tube(arc(0, 0, 9.3, 0, 2 * PI, 60), 0.42, 10)]),
       knob: K.join([K.lathe([[0.001, 0], [0.75, 0], [0.75, 1.5], [0.95, 1.6], [0.95, 2.1], [0.001, 2.1]], 20), side]), rod: K.lathe([[0.34, 0], [0.34, 1]], 12), tele: K.lathe([[0.36, -0.2], [0.62, 0], [0.62, 13], [0.36, 13.3]], 16), eye: K.join([K.lathe([[0.7, -0.35], [1.15, -0.3], [1.15, 0.3], [0.7, 0.35], [0.7, -0.35]], 22), side]), shaft: K.join([K.lathe([[0.45, HUB[2] - 1], [0.45, 13]], 14), side]), crank: K.join([K.box(0.9, 7, 0.7, 0.2), K.at(0, 3, 0)], [K.lathe([[0.001, -0.8], [1.1, -0.8], [1.1, 0.8], [0.001, 0.8]], 20), side]),
       bracket: K.join([K.box(1.4, 1.4, 3.6, 0.3), K.at(HUB[0], HUB[1], HUB[2] - 1.6)]), board: K.box(W + 1, 178, 0.8, 0.3), behind: K.box(W - 1.4, 1, 0.1, 0.02), line: K.join(...[-1, 1].flatMap(q => [[K.box(W + 0.5, 0.32, 0.12, 0.03), K.at(0, 0, q * (D / 2 + 0.32))], [K.box(0.12, 0.32, D + 0.5, 0.03), K.at(q * (W / 2 + 0.32), 0, 0)]])),
-      // where a mute goes: a ring of rubber on the rim, with three springs that would hold it
-      socket: K.join([K.tube(arc(0, 0, 11.05, 0, 2 * PI, 60), 0.3, 10), side], ...[0, 1, 2].map(i => [K.box(0.5, 2.6, 1.5, 0.15), K.mul(K.turn(PI / 2 + i * PI * 2 / 3), K.at(11.3, 0.4, 0))])),
+      // where a mute goes: a clip on the rim. And the tag that one is taken out by
+      socket: K.join([K.box(2.6, 1.7, 0.45, 0.18), K.at(0, 0.5, 11.35)], [K.box(2.6, 0.4, 1.8, 0.15), K.at(0, -0.55, 10.6)]), tag: K.join([K.box(2.6, 1.9, 0.5, 0.2)], [K.box(1.2, 0.8, 1.6, 0.2), K.at(0, 0, -0.9)]),
       valve: K.join([K.lathe([[0.8, 0], [0.8, 5], [0.001, 5]], 18), K.tip(-PI / 2)], [K.lathe([[0.9, 0], [0.9, 7], [1.1, 7.2]], 18), K.at(5.6, -5, 0)]), riser: K.lathe([[0.9, 1.6], [0.9, H + 4.4]], 18), wheel: K.join([K.lathe([[2.1, -0.45], [2.7, 0], [2.1, 0.45]], 32)], [K.box(4.6, 0.6, 0.7, 0.2)], [K.box(0.7, 0.6, 4.6, 0.2)]),
       ball: K.lathe(Array.from({ length: 17 }, (_, i) => { const a = -PI / 2 + PI * i / 16; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; }), 20), ring: K.lathe([[1.0, -0.16], [1.3, -0.16], [1.3, 0.16], [1.0, 0.16]], 24), dark: K.lathe([[0.001, 0.02], [1, 0.02], [1, 0]].reverse(), 20),
       sight: K.lathe([[1.35, -1], [1.35, 1]], 24), collar: K.lathe([[1.0, -0.7], [1.55, -0.5], [1.55, 0.5], [1.0, 0.7]], 24), squeezed: K.lathe([[1.02, -2.2], [0.9, -1], [0.55, 0], [0.9, 1], [1.02, 2.2]], 24), rag: K.lathe([[0.3, -1], [1.0, -0.8], [0.85, -0.3], [1.05, 0.1], [0.8, 0.5], [0.95, 0.9], [0.3, 1]], 14),
@@ -89,14 +91,14 @@ S88TableLook('trombone', {
       P.part('brace', 'brass', null, { x: (IN + OUT) / 2, y: TOP - 5 }); P.part('cuff', 'brass', null, { x: IN, y: TOP - 5 }); P.part('cuff', 'brass', null, { x: OUT, y: TOP - 5 }); P.part('lock', 'springSteel', null, { x: IN, y: TOP - 8.4 });
       P.in({ y: slide ? low : BOW }, () => {
         for (const x of [IN, OUT]) { P.part('sleeve', 'brass', null, { x, size: [1, 66, 1] }); P.part('cuff', 'brass', null, { x, y: 65 }); }
-        P.part('bow', 'brass', null, { x: (IN + OUT) / 2 }); P.part('spit', 'springSteel', null, { x: (IN + OUT) / 2 }); P.part('grip', 'rubber', 'blue', { x: (IN + OUT) / 2, y: 58 });
+        P.part('bow', 'brass', null, { x: (IN + OUT) / 2 }); P.part('spit', 'springSteel', null, { x: (IN + OUT) / 2 }); P.part('grip', 'rubber', slide ? 'blue' : 'black', { x: (IN + OUT) / 2, y: 58 });
         if (slide) P.part('arm', 'springSteel', null, { x: (IN + OUT) / 2, y: 58 });
       });
     });
     P.in({ y: bell ? shake * 0.4 : sunk }, () => {
       P.part('tube', 'brass', null, { x: OUT, y: TOP - 1, size: [1.04, ARCH - TOP + 1, 1.04] }); P.part('arch', 'brass', null, { x: (OUT + BELL) / 2, y: ARCH }); P.part('joints', 'springSteel', null, { x: (OUT + BELL) / 2, y: ARCH }); P.part('weight', 'brass', null, { x: OUT + 2.4, y: ARCH - 8.5, z: -2.6 }); P.part('stay', 'brass', null, { y: ARCH - 14 }); P.part('ferrule', 'rubber', 'blue', { x: OUT, y: TOP + 2 });
       P.part('bell', 'brass', null, { x: BELL, y: RIM, how: blur });
-      const m = mute(t); if (m === 0 && bell) P.part('socket', 'rubber', 'blue', { x: BELL, y: RIM - 0.1 }); if (m === 1) P.part('straight', 'paper', 'blue', { x: BELL, y: RIM }); if (m === 2) P.part('cupmute', 'paper', 'blue', { x: BELL, y: RIM }); if (m === 3) P.part('harmon', 'metal', 'blue', { x: BELL, y: RIM }); if (m === 4) { P.part('plunger', 'rubber', 'blue', { x: BELL, y: RIM - 1 }); P.part('stick', 'beech', null, { x: BELL, y: RIM - 1 }); }
+      const m = mute(t); if (m === 0 && bell) P.part('socket', 'rubber', 'blue', { x: BELL, y: RIM - 0.1 }); if (m === 1) P.part('straight', 'aluminium', null, { x: BELL, y: RIM }); if (m === 2) P.part('cupmute', 'paper', [0.50, 0.13, 0.09], { x: BELL, y: RIM }); if (m === 3) P.part('harmon', 'copper', null, { x: BELL, y: RIM }); if (m === 4) { P.part('plunger', 'rubber', [0.42, 0.13, 0.08], { x: BELL, y: RIM - 1 }); P.part('stick', 'beech', null, { x: BELL, y: RIM - 1 }); } if (m) P.part('tag', 'rubber', 'blue', { x: BELL, y: RIM - 4, z: TAG[m] });
     });
     // ---- what hands have done to it, on the tube where it was done. Where something is inside there is a glass sleeve to see it
     const harm = hurt(t); for (const [what, much, where, blow] of harm.dent ? [...t.lies, ['dent', harm.dent, harm.at * 100, true]] : t.lies) {
@@ -114,9 +116,9 @@ S88TableLook('trombone', {
     }
     // ---- the hammer, on its bar. Drawn back it is out of the way of the bell, and without a bell it hangs there
     P.part('gantry', 'springSteel'); P.in({ x: PIN[0], y: PIN[1], z: PIN[2], tip: LEAN, roll: ASIDE }, () => { P.part('pin', 'brass'); P.in({ tip: swing(t) }, () => { P.part('haft', 'beech'); P.part('sleeve_', 'rubber', 'blue'); P.part('head', 'springSteel'); }); });
-    // ---- the wheel: one pin draws the slide's arm up as the other shuts the valve. When the breath bursts out it kicks the valve over
+    // ---- the wheel. Each rod slides in a tube with a spring in it, so it gives where the two ends come nearer: one pin draws the slide's arm up as the other shuts the valve. When the breath bursts out it kicks the valve over
     const want = told ? (t.told[9] % 1) / 0.99 : 0, d = want - (k.wheel ?? want); k.wheel = (((k.wheel ?? want) + (d - Math.round(d)) * Math.min(1, t.dt * 14)) % 1 + 1) % 1; const spun = 2 * PI * k.wheel + 0.45, kick = told && !t.still ? Math.max(0, Math.min(1, (t.eased(8) - 0.7) / 2)) : 0;
-    const link = (x0, y0, x1, y1, z) => { const l = Math.hypot(x1 - x0, y1 - y0), tip = Math.atan2(y1 - y0, x1 - x0) - PI / 2; P.in({ x: x0, y: y0, z, tip }, () => { P.part('eye', 'springSteel'); P.part('rod', 'springSteel', null, { y: 0.9, size: [1, Math.max(0.1, l - 1.8), 1] }); if (l > 26) P.part('tele', 'brass', null, { y: l * 0.45 }); P.part('eye', 'springSteel', null, { y: l }); }); };
+    const link = (x0, y0, x1, y1, z) => { const l = Math.hypot(x1 - x0, y1 - y0), tip = Math.atan2(y1 - y0, x1 - x0) - PI / 2; P.in({ x: x0, y: y0, z, tip }, () => { P.part('eye', 'springSteel'); P.part('rod', 'springSteel', null, { y: 0.9, size: [1, Math.max(0.1, l - 1.8), 1] }); { const s = Math.min(1, l / 34); P.part('tele', 'brass', null, { y: l * 0.45, size: [1, s, 1] }); } P.part('eye', 'springSteel', null, { y: l }); }); };
     P.part('bracket', 'springSteel'); P.in({ x: HUB[0], y: HUB[1], z: HUB[2] + 0.4, tip: spun }, () => { P.part('disc', 'iron'); P.part('rim_', 'rubber', 'blue'); for (const q of [-1, 1]) P.part('knob', 'springSteel', null, { x: q * CRANK, z: 0.5 }); });
     const lever = -0.5 + (high - RIM) * 0.028 - 0.8 * kick + (kick > 0 ? 0.12 * Math.sin(t.secs * 40) * kick : 0), top = [VALVE[0] - Math.sin(lever) * 6, VALVE[1] + Math.cos(lever) * 6]; P.part('shaft', 'springSteel', null, { x: VALVE[0], y: VALVE[1] }); P.in({ x: VALVE[0], y: VALVE[1], z: HUB[2] + 1.6, tip: lever }, () => P.part('crank', 'brass'));
     link(HUB[0] + Math.cos(spun) * CRANK, HUB[1] + Math.sin(spun) * CRANK, top[0], top[1], HUB[2] + 2.4); if (slide) link(HUB[0] - Math.cos(spun) * CRANK, HUB[1] - Math.sin(spun) * CRANK, (IN + OUT) / 2 + 1.6, low + 58, HUB[2] + 2.4);
@@ -127,17 +129,17 @@ S88TableLook('trombone', {
     if (k.air) k.air = k.air.filter(q => { q.y += t.dt * 34; if (q.y > high - q.r) return false; for (const [dx, dy, s] of [[0, 0, 1], [1.4, -2.2, 0.5], [-1.1, -3.6, 0.35]]) if (q.y + dy > RIM - 1) P.part('ball', 'steel', [0.86, 0.95, 0.97], { x: q.x + dx + 0.4 * Math.sin(q.y * 0.6), y: q.y + dy, z: q.z, size: [q.r * s * 1.25, q.r * s * 0.8, q.r * s * 1.25] }); return true; });
     P.light(BELL, RIM - 6, 0, 34, 'sound', Math.min(0.5, tone * 0.6));
     // (clear water has no colour of its own on a picture: what is behind it takes it, as a white bath does)
-    P.part('behind', 'enamel', [0.36, 0.66, 0.68], { x: CX, y: 1.7 + (high - 1.7) / 2, z: -D / 2 + 0.75, size: [1, high - 1.7, 1] });
+    P.part('behind', 'enamel', [0.56, 0.67, 0.64], { x: CX, y: 1.7 + (high - 1.7) / 2, z: -D / 2 + 0.75, size: [1, high - 1.7, 1] });
     if (harm.leak) { P.part('crack', 'enamel', [0.92, 0.97, 0.98], { x: CX + 14, y: harm.leak, z: D / 2 + 0.5, size: [1.6, 1.6, 1] }); if (high > harm.leak + 0.6) P.part('guide', 'steel', [0.80, 0.93, 0.95], { x: CX + 14, y: 1.7, z: D / 2 + 1.6, size: [1.2, harm.leak - 1.7, 1.2] }); }
-    P.part('tank', 'glass', [0.94, 0.98, 0.97], { x: CX }); P.part('line', 'enamel', [0.55, 0.88, 0.90], { x: CX, y: high, glow: 0.5 }); P.part('water', 'glass', [0.10, 0.52, 0.56], { glow: 0.3, x: CX, y: 1.7 + (high - 1.7) / 2, size: [1.035, high - 1.7, 1.05] }); // (just outside the glass: of what is clear only the nearest is seen)
-    P.part('face', 'water', [0.30, 0.95, 1], { x: CX, y: high, tip: told && !t.still ? Math.max(-0.03, Math.min(0.03, 0.006 * Math.min(4, t.eased(7) - 1) + 0.01 * tone * Math.sin(t.secs * 9))) : 0, how: [0, 0, 24] });
+    P.part('tank', 'glass', [0.94, 0.98, 0.97], { x: CX }); P.part('line', 'enamel', [0.70, 0.86, 0.86], { x: CX, y: high, glow: 0.5 }); P.part('water', 'glass', [0.20, 0.44, 0.44], { glow: 0.3, x: CX, y: 1.7 + (high - 1.7) / 2, size: [1.035, high - 1.7, 1.05] }); // (just outside the glass: of what is clear only the nearest is seen)
+    P.part('face', 'water', [0.55, 0.86, 0.88], { x: CX, y: high, tip: told && !t.still ? Math.max(-0.03, Math.min(0.03, 0.006 * Math.min(4, t.eased(7) - 1) + 0.01 * tone * Math.sin(t.secs * 9))) : 0, how: [0, 0, 24] });
   },
   /** what a hand can take hold of: the slide, the hammer, the mute, the joint that takes it apart, the tap, and what was put in it */
   grips(t) {
     const whole = parts(t), far = pulled(t), slide = whole === 0 || whole === 1, bell = whole === 0 || whole === 2, list = [];
     if (slide) list.push({ dial: 'SLIDE', at: [(IN + OUT) / 2, BOW - far + 58, 1], by: [0, -out(6.02), 0] });
     list.push({ dial: 'WATER', at: [EDGE - 3, H + 11.6, 13], by: [0, 34, 0] }, { dial: 'PARTS', tap: true, at: [OUT, bell ? TOP + 2 : TOP + 2 - RIM + 2.4, 1] }, { dial: 'WHEEL', tap: true, at: [HUB[0], HUB[1] + 9.3, HUB[2] + 1] }, { dial: 'HAMMER', tap: true, at: haft(9, swing(t)) });
-    if (bell) list.push({ dial: 'MUTE', tap: true, at: [BELL, RIM - (mute(t) ? 4 : 0), 11], r: 26 });
+    if (bell) list.push({ dial: 'MUTE', tap: true, at: [BELL, RIM - (mute(t) ? 4 : 0), TAG[mute(t)]], r: 26 });
     if (bell) list.push({ part: 0, along: 0.15, at: [BELL + 3, RIM + 9, 4], r: 34 });
     t.lies.forEach((q, i) => list.push({ lies: i, at: along(q[2] / 100, slide ? far : 0), way: f => along(f / 100, slide ? far : 0) }));
     return list;

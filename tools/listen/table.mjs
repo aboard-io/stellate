@@ -11,7 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { start, T, SR } from '../../tests/table/harness.mjs';
 
-const ALL = ['trombone', 'clarinet', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'clavinet'], [which = 'all', folder = 'build/listen/table'] = process.argv.slice(2), to = resolve(folder), BPM = 120, MOST = 18.9; mkdirSync(to, { recursive: true });
+const ALL = ['trombone', 'clarinet', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'clavinet', 'paper'], [which = 'all', folder = 'build/listen/table'] = process.argv.slice(2), to = resolve(folder), BPM = 120, MOST = 18.9; mkdirSync(to, { recursive: true });
 /** half the rate: a windowed sinc under 11 kHz, every second sample */
 const half = x => { const N = 48, h = Array.from({ length: 2 * N + 1 }, (_, i) => { const n = i - N, w = 0.42 + 0.5 * Math.cos(Math.PI * n / N) + 0.08 * Math.cos(2 * Math.PI * n / N), f = 11000 / SR; return w * (n ? Math.sin(2 * Math.PI * f * n) / (Math.PI * n) : 2 * f); }); return Float32Array.from({ length: x.length >> 1 }, (_, i) => { let s = 0; for (let k = 0; k <= 2 * N; ++k) s += h[k] * (x[2 * i + k - N] || 0); return s; }); };
 /** made as loud as the others and written down */
