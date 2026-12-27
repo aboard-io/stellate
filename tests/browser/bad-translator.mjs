@@ -10,7 +10,7 @@ await mkdir(shots,{ recursive:true });
 const browser = await chromium.launch({ args:['--autoplay-policy=no-user-gesture-required'] });
 const errors = [];
 try {
-  for (const width of [390,1280]) {
+  for (const width of [390,1440]) {
     const phone = width === 390;
     const p = await room(browser,'lab:bad-translator',{
       errors, viewport:{ width,height:820 }, isMobile:phone, hasTouch:phone,
@@ -32,10 +32,11 @@ try {
       const bar = [...document.querySelectorAll('.bt-bar button')]
         .map(e => e.getBoundingClientRect()).filter(b => b.width);
       const people = [...document.querySelectorAll('.bt-person')].map(e => e.getBoundingClientRect());
+      const tap = matchMedia('(pointer: coarse)').matches ? 44 : 42; // (var(--tap), docs/GRID.md)
       return [document.documentElement.scrollWidth <= innerWidth,
         document.documentElement.scrollHeight <= innerHeight, stage.height > innerHeight*.7,
-        bar.length,bar.every(r => r.width >= 44 && r.height >= 44 && r.bottom <= stage.top),
-        people.every(r => r.width >= 44 && r.height >= 44 && r.bottom <= stage.bottom)];
+        bar.length,bar.every(r => r.width >= tap && r.height >= tap && r.bottom <= stage.top),
+        people.every(r => r.width >= tap && r.height >= tap && r.bottom <= stage.bottom)];
     });
     assert.deepEqual(size,[true,true,true,phone ? 4 : 6,true,true]);
     // It opens on a tune, and only the room hears it.

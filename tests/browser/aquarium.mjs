@@ -63,13 +63,18 @@ try {
     await p.evaluate(() => { S88.start(); S88.flush(); });
     await p.waitForFunction(() => !!S88.status);
     if (await p.evaluate(() => Array.isArray(S88.status.aquarium))) {
-      const note = await p.evaluate(t => S88.song.tracks[t].mode === 3 ? 36 : 60, t);
-      await p.evaluate(([t, note]) => S88.noteOn(t, note, 112), [t, note]);
-      await p.waitForFunction(t => S88.status.aquarium[t]?.fish.some(f => f.rise > 0), t);
+      // (the room opens on River's VOICE, a recording: no key plays it, so the tank goes to a track that has keys)
+      const keyed = await p.evaluate(() => S88.song.tracks.findIndex(x => x.mode < 3)), named = await p.evaluate(k => S88.song.tracks[k].name, keyed);
+      if (phone && !await part('track').isVisible()) await part('more').tap();
+      await part('track').click();
+      await p.getByRole('menuitemradio', { name: named, exact: true }).click();
+      await p.waitForFunction(k => document.querySelector('.aq').dataset.track === String(k), keyed);
+      await p.evaluate(([t]) => S88.noteOn(t, 60, 112), [keyed]);
+      await p.waitForFunction(t => S88.status.aquarium[t]?.fish.some(f => f.rise > 0), keyed);
       await shot('live-');
-      await p.evaluate(([t, note]) => S88.noteOff(t, note), [t, note]);
+      await p.evaluate(([t]) => S88.noteOff(t, 60), [keyed]);
       await glass.press('Enter');
-      await p.waitForFunction(t => S88.status.aquarium[t]?.shut > 0, t);
+      await p.waitForFunction(t => S88.status.aquarium[t]?.shut > 0, keyed);
     } else console.log('Rebuild the web engine for the live aquarium checks.');
     await p.close();
   }
