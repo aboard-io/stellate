@@ -50,3 +50,12 @@ test('from its keys it is the same to the last digit in blocks of any size, with
   const go = async blocks => (await start(piano([['bolt', 48, 31], ['coin', 48, 50]]), { note: 48 })).render(3, blocks), a = await go([128]);
   assert(peak(a) > 0.01); same(a, await go([64])); same(a, await go([128, 32, 256, 16]));
 });
+
+test('it holds a chord whatever the track\u2019s own sound would do with one, and each key comes up by itself', async () => {
+  const e = await start(piano(), { note: null }), down = () => Array.from(e.status().tabletop.more.slice(1, 50)).flatMap((b, i) => (b & 64 ? [36 + i] : []));
+  for (const n of [48, 55, 64, 71]) { e.call('noteOn', 0, n, 70); e.render(0.02); }
+  assert.deepEqual(down(), [48, 55, 64, 71]); e.render(0.5);
+  e.call('noteOff', 0, 55); e.render(0.05); assert.deepEqual(down(), [48, 64, 71]);
+  for (const n of [71, 48, 64]) e.call('noteOff', 0, n); e.render(0.05); assert.deepEqual(down(), []);
+  e.call('noteOn', 0, 60, 90); e.render(0.05); e.call('stop'); e.render(0.05); assert.deepEqual(down(), [], 'nothing hangs when the song is stopped');
+});

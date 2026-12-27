@@ -29,6 +29,7 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
     const int vi = shared(t) ? handOn(t, -1, note, vel, flags, snd, u, ut, lead) : press(t, note, vel, flags, snd, u, ut, lead);
     if (const int in = playsOn[t]; vi >= 0) {
         trk[size_t(in)].struck.add(std::max(0, blockPos), voices[size_t(in * numVoices + vi)].note, false, voices[size_t(in * numVoices + vi)].vel);
+        trk[size_t(in)].struck.open(note, striking.own);
         if (tapBank.trackWatched(in)) {
             const double at = playing ? pos16 : free16 + blockPos / s16();
             tapBank.recordTrackHit(in, at, clampf(float(vel) / 127.f, 0.f, 1.f));
@@ -75,6 +76,7 @@ void Engine::postOff(int t, int note) {
 
 void Engine::noteOff(int t, int note, int rvel, uint32_t own) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
+    trk[size_t(playsOn[t])].struck.close(note, own, own == ANYONE);
     if (shared(t)) handOff(t, -1, note, rvel, own); else lift(t, note, rvel, own);
 }
 

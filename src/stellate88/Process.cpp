@@ -1254,9 +1254,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (tr.inserts.size() > 0) {
             uint64_t best = 0;
             tctx.pedal = std::max(rt.lane[LD_SUSTAIN] / 127.f, rt.pedal); tctx.soft = std::max(rt.lane[LD_SOFT] / 127.f, rt.soft);
+            std::copy_n(rt.struck.down, 4, tctx.down);
             for (int i = 0; i < numVoices; ++i) {
                 const Voice& v = voices[size_t(t * numVoices + i)];
-                if (v.on && v.held && v.fadeStep <= 0 && !v.pedalWaiting && v.note >= 0 && v.note < 128) tctx.down[v.note >> 5] |= 1u << (v.note & 31);
                 if (v.on && v.held && v.fadeStep <= 0) { tctx.held = true; if (tctx.lowest < 0 || v.note < tctx.lowest) tctx.lowest = v.note; }
                 if (v.age > best) {
                     best = v.age;
@@ -2210,7 +2210,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     const uint64_t end = sampleClock + uint64_t(n);
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;
     for (;;) {
-        while (di < nd && (due[di].type & 7) == ev::OFF && struckOver(due[di])) ++di; // (nothing happens there: the span is not cut for it)
+        while (di < nd && (due[di].type & 7) == ev::OFF && struckOver(due[di])) { if (due[di].layer < 0) trk[size_t(playsOn[due[di].t])].struck.close(due[di].note, due[di].own, false); ++di; } // (nothing happens there but its key: the span is not cut for it)
         const int nextDue = di < nd ? due[di].off : n;
         const int nextMidi = mj < numMidi ? std::clamp(midi[mj].offset - outBase0, 0, n - 1) : n;
         const int nextFf = fi < nFf ? std::clamp(ffMidiBuf[size_t(fi)].offset, 0, n - 1) : n;

@@ -42,6 +42,12 @@ struct StruckNotes {
     int n = 0;
     void add(int at, int note, bool byPost, float vel = 0.8f) { now[n < MOST ? n++ : MOST - 1] = { at, int16_t(note), byPost, vel }; }
     void settle() { if (n > 0) was = now[n - 1]; n = 0; }
+    // The keys that are down, a bit each: by the notes themselves and not by the track's voices, for a thing with strings of
+    // its own holds a chord whatever the track's patch would do with it. A key goes up when the stroke that last put it down ends
+    uint32_t down[4] = {}, own[128] = {};
+    void open(int note, uint32_t by) { down[note >> 5 & 3] |= 1u << (note & 31); own[note & 127] = by; }
+    void close(int note, uint32_t by, bool any) { if (any || own[note & 127] == by) down[note >> 5 & 3] &= ~(1u << (note & 31)); }
+    void none() { for (uint32_t& d : down) d = 0; }
     const One& newest(int at) const { const One* q = &was; for (int k = 0; k < n && now[k].at <= at; ++k) q = &now[k]; return *q; }
 };
 
