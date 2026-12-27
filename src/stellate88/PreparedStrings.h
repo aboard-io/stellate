@@ -72,6 +72,7 @@ public:
     // iron: on the plate, which gives the board little
     void thump(float push, bool iron = false);
 
+    static constexpr float LEADS = 9;                // newtons on the bridge from a sound of 1 that is led to it
     void play(float* L, float* R, int n, const float* in = nullptr); // adds to them. in: a sound that shakes the bridge
     bool quiet() const { return awake == 0 && ring <= 0; }
 

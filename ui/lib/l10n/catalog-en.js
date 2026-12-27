@@ -13741,6 +13741,7 @@ tablething-start-paper-trombone = Trombone into paper
 tablething-start-crossing = Five wheels that cross
 tablething-start-piano-prepared = Piano in 3D, prepared
 tablething-start-picks-guitar = Six picks and ten fingers
+tablething-start-trombone-piano = Trombone into the piano
 tablething-start-water-and-glass = Water and glass
 tablething-start-saxophone-snare = Saxophone into a snare
 tablething-start-drone-clock = Drone clock

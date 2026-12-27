@@ -52,6 +52,8 @@ function make(o) {
   const lift = g => { if (g.rests) touch('finger', { slot: g.slot, key: g.on.key, along: Math.round(g.on.along), press: 0 }); g.rests = false; };
   const pluck = (g, q, how) => touch('pluck', { slot: g.slot, key: q.key, along: Math.round(q.along), how });
   const paper = root.S88PianoRoll.make(o), drop = g => { clearTimeout(g.wait); if (g.is === 'roll') paper.free(g); lift(g); if (g.is === 'key') o.press(g.key, false); if (g.pedal) { back(g.pedal); g.pedal = null; } };
+  /** another instrument has the keys (a trombone beside the piano): then its notes are shown. A machine that has been chosen leaves the piano its own */
+  const another = () => { const s = o.table(), t = s && T.at(s, s.chosen), k = t && T.kind(t.kind); return !!(k?.near && k.dials.some(d => d.id === 'LOUD') && !stand.look(t.kind).works); };
   const ears = slot => { if (o.table().chosen !== slot) run('tabletop.choose', { slot }); };
   /** a pedal goes down; what is done when it is let go is in up() */
   const down = (slot, key, id) => { const was = T.value(T.at(o.table(), slot), key) > 50; if (!was) run('tabletop.set', { slot, key, value: 100 }, id); return { slot, key, id, was, t0: performance.now() }; };
@@ -70,7 +72,7 @@ function make(o) {
       if (!hit) return false; const { t, q } = hit, what = q.is === 'lies' || q.is === 'tray' ? 'string' : q.is, plays = q.is === 'key' || q.is === 'string' || q.is === 'pedal', far = plays && !near(t.slot, what);
       if (q.is === 'wood' && !near(t.slot, 'key') && !near(t.slot, 'string')) return false; // (from far off, the case is what it is moved by)
       const g = { ...q, slot: t.slot, from: xy, at: xy, last: xy, far, q, t0: performance.now(), id: 'pn' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); if (q.is === 'wood') { g.is = 'pan'; return true; }
-      if (plays) ears(t.slot);
+      if (plays && q.is !== 'pedal') ears(t.slot); // (a foot on the pedal leaves the keys to whoever has them)
       if (g.is === 'roll' && [...hands.values()].some(x => x !== g && x.is === 'roll' && x.slot === g.slot)) g.is = 'rests'; // (one finger has the paper, and not two)
       else if (g.is === 'roll') { g.at0 = q.at; paper.begin(g, xy); } else if (g.is === 'key' && silent && !q.vel) { g.is = 'rests'; const was = open.has(g.key); o.press(g.key, !was, null, SLOWLY); if (was) open.delete(g.key); else open.set(g.key, t.slot); o.says(xy, msg(was ? 'tabletop-key-up' : 'tabletop-key-open', { note: M.noteName(g.key) })); }
       else if (g.is === 'key') { g.vel = q.vel ?? Math.round(52 + 62 * (q.how ?? 0.6)); o.press(g.key, true, null, g.vel); o.says(xy, M.noteName(g.key)); }
@@ -138,7 +140,7 @@ function make(o) {
     // ---------------------------------------------------------------- under the picture: the whole keyboard, small, with what is seen of it; and the pedals
     /** @returns {HTMLElement | null} */
     bar() {
-      const t = pianos().find(x => stand.look(x.kind).works); if (!t) return (bar = null); if (bar && bar.slot === t.slot) return bar.e;
+      const t = pianos().find(x => stand.look(x.kind).works); if (!t || another()) { if (bar) { win = 0; room.window(null); } return (bar = null); } if (bar && bar.slot === t.slot) return bar.e;
       const k = look(), end = 61.1, at = z => (z + end) / (2 * end) * 100, keys = Array.from({ length: k.KEYS }, (_, i) => k.LOW + i);
       const pic = keys.filter(n => k.isBlack(n)).map(n => `<rect x="${at(k.keyAt(n) - 0.62).toFixed(2)}" width="1" height="62"/>`).join('') + keys.filter(n => !k.isBlack(n) && n > k.LOW).map(n => `<rect x="${at(k.keyAt(n) - 1.2).toFixed(2)}" width=".12" height="100" opacity=".5"/>`).join('');
       const glass = h('i'), strip = h('div', { class: 'tb-strip', role: 'slider', tabindex: 0, 'aria-label': msg('tabletop-keyboard'), title: msg('tabletop-keyboard-tip'), 'aria-valuemin': k.LOW, 'aria-valuemax': k.LOW + k.KEYS - 1, 'data-k': 'strip' }, h('b', { html: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${pic}</svg>` }), glass);

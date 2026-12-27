@@ -800,7 +800,7 @@ void Strings::play(float* L, float* R, int n, const float* in) {
     for (int t = 0; t < n; ++t) {
         if (sub == 0) control();
         if (++sub >= 16) sub = 0;
-        float led = in ? in[t] * 9 : 0;
+        float led = in ? in[t] * LEADS : 0;
         if (pushed != 0) { led += pushed; pushed *= pushFall; if (std::fabs(pushed) < 1e-3f) pushed = 0; }
         led += ruin.push(gX);
         const float works = rush > 1e-4f || land > 1e-4f || tY1 != 0 ? feet() : 0;
