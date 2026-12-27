@@ -98,6 +98,7 @@ function draw() {
   el.classList.toggle('small', small);
   el.classList.toggle('mid', !small && wide < 1100);
   g.keep(() => el.replaceChildren(left, middle, right));
+  W.S88Feedback.told(el);
 }
 return {
   draw,

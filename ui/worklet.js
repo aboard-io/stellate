@@ -10,7 +10,8 @@
 //   worklet -> main: {type: 'ready'}  {type: 'result', id, json}  {type: 'spent', list}: the buffers of what was put in, done with
 //                    {type: 'need', list: [[id, file, at, bytes], ...]}: pieces of the files the song reads (src/stellate88/Pieces.h)
 //                    {type: 'status', text, wall, behind}: about 30 a second, its JSON's bytes; the wall's clock here, and the least the sound was
-//                    behind it since the last, both in seconds (ui/sound-buffer.js counts the gaps from them)
+//                    behind it since the last, both in seconds (ui/sound-buffer.js counts the gaps from them). After {type: 'rest'}
+//                    it is one a second, until anything else is told
 //                    {type: 'heard', tracks}: a rehearsal's (ui/rehearsal.js), in place of the status: the tracks that have sounded
 //                    {type: 'midiout', frame, ev: Int32Array (3 a message: frame in the block, port << 8 | bytes,
 //                    b0 << 16 | b1 << 8 | b2)}: MIDI out, a block's; {type: 'clockin', lock, bpm, playing} with the status
@@ -297,6 +298,8 @@ class S88Processor extends AudioWorkletProcessor {
         if (this.m) this.tidy();
         return;
       }
+      this.rests = e.data.type === 'rest';
+      if (this.rests || e.data.type === 'awake') return;
       if(this.m)try{this.take(e.data);}catch(x){/** @type {any} */ (globalThis).S88Faults?.post(this.port,x,'the engine\'s '+(e.data.cmd||e.data.type));throw x;}
       else this.waiting.push(e.data);
     };
@@ -608,7 +611,7 @@ class S88Processor extends AudioWorkletProcessor {
       }
     }
     this.frames += n;
-    if (this.frames >= sampleRate / 30) { // the status, as the plugin's editor sends it; the tape's picture every so often
+    if (this.frames >= sampleRate / (this.rests ? 1 : 30)) { // the status, as the plugin's editor sends it; the tape's picture every so often
       this.frames = 0;
       this.wall = t0 / 1000;
       if (!this.turns) this.tidy();

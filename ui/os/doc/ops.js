@@ -104,10 +104,11 @@ O.equal = (a, b) => {
   }
   return typeof a === 'number' && typeof b === 'number' && isNaN(a) && isNaN(b);
 };
+// (nearly all of a song is as it was. That is seen first, for it takes no paths: a sixth of the time)
 O.diff = (a, b, path = [], out = []) => {
   if (a === b) return out;
   if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length === b.length) { for (let i = 0; i < a.length; ++i) if (a[i] !== b[i]) O.diff(a[i], b[i], path.concat(i), out); return out; } // (what is the same is not walked, and needs no path)
+    if (a.length === b.length) { for (let i = 0; i < a.length; ++i) if (!O.equal(a[i], b[i])) O.diff(a[i], b[i], path.concat(i), out); return out; }
     let p = 0; while (p < a.length && p < b.length && O.equal(a[p], b[p])) p++;
     let s = 0; while (s < a.length - p && s < b.length - p && O.equal(a[a.length - 1 - s], b[b.length - 1 - s])) s++;
     // the same count in the middle: recurse there; otherwise one splice
@@ -115,7 +116,7 @@ O.diff = (a, b, path = [], out = []) => {
     return out;
   }
   if (isObj(a) && isObj(b)) {
-    for (const k in b) { if (b[k] === undefined) continue; if (a[k] === undefined) out.push({ op: 'set', path: path.concat(k), value: clone(b[k]) }); else if (a[k] !== b[k]) O.diff(a[k], b[k], path.concat(k), out); }
+    for (const k in b) { if (b[k] === undefined) continue; if (a[k] === undefined) out.push({ op: 'set', path: path.concat(k), value: clone(b[k]) }); else if (!O.equal(a[k], b[k])) O.diff(a[k], b[k], path.concat(k), out); }
     for (const k in a) if (a[k] !== undefined && b[k] === undefined) out.push({ op: 'set', path: path.concat(k), value: undefined });
     return out;
   }

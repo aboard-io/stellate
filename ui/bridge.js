@@ -448,8 +448,9 @@ const alike = (x, y) => {
   if (x === y) return true;
   if (!x || !y || typeof x !== 'object' || typeof y !== 'object' || Array.isArray(x) !== Array.isArray(y)) return false;
   if (Array.isArray(x)) return x.length === y.length && x.every((v, i) => alike(v, y[i]));
-  const has = (/** @type {any} */ o) => Object.keys(o).filter(k => o[k] !== undefined), ky = has(y);
-  return has(x).length === ky.length && ky.every(k => alike(x[k], y[k]));
+  for (const k in x) if (x[k] !== undefined && !alike(x[k], y[k])) return false;
+  for (const k in y) if (y[k] !== undefined && x[k] === undefined) return false;
+  return true;
 };
 /** what is another value in B, song A having been sent. CURS is given the patterns that the engine plays already: they are not sent
  * @type {(a: any, b: any, curs?: [(string | number)[], any][]) => [(string | number)[], any][] | null} */
@@ -525,14 +526,15 @@ const songEdits = (a, b) => {
 };
 /** @type {any} */ (M).placesBetween = songEdits; // (for the tests)
 // A status queued before this edit still has the previous parameter values.
-// (Nor is the first one after its answer believed: the engine takes a song at its next block, and that one can be from before it.)
-let sentRevision = 0, receivedRevision = 0, wholeRevision = 0, toldRevision = 0;
+let sentRevision = 0, receivedRevision = 0, wholeRevision = 0;
+/** the first status after the engine has an edit may have been made before it: its values are not the engine's own changes */
+let early = false;
 /** @param {string} cmd @param {unknown} data */
 async function sendEdit(cmd, data) {
   const revision = ++sentRevision;
   if (cmd === 'setSong' || cmd === 'replaceSong') wholeRevision = revision;
   try { return await call(cmd, data); }
-  finally { receivedRevision = Math.max(receivedRevision, revision); }
+  finally { receivedRevision = Math.max(receivedRevision, revision); early = true; }
 }
 // Keep reads closed until the engine acknowledges the restoration, even
 // when a room closes between the request and the reply.
@@ -931,9 +933,9 @@ function onStatus(raw) {
   M.rec = st.resample ? { armed: st.resample === 1, on: st.resample === 2 } : null;
   if (st.tape) { M.tape.envelope = Float32Array.from(st.tape); M.tape.secs = st.tapeSecs || 0; M.tape.len = Math.round(M.tape.secs * M.sampleRate()); }
   // (while the original is heard beside a changed song, the engine's values are the original's: they are not written here)
-  const settled = toldRevision === receivedRevision; toldRevision = receivedRevision;
-  if (settled && !commitTimer && sentRevision === receivedRevision && !privatePlayback() && !M.monitorSong?.())
+  if (!early && !commitTimer && sentRevision === receivedRevision && !privatePlayback() && !M.monitorSong?.())
     applyParams(st.params);
+  early = false;
   if (T.rec) recordedAt = performance.now();
   if (songVersion >= 0 && st.songVersion !== songVersion && !privatePlayback())
     fetchSong('RECORDED').then(() => { M.onRecord && M.onRecord(); });

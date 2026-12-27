@@ -299,7 +299,7 @@ body.pl { background: var(--pl-ground) }
 .sung-actions .pl-b { flex: 1; padding: 0 6px !important; white-space: normal }
 .sung-actions [hidden] { display: none }
 .sung-head > span, .sung-making { color: var(--pl-soft); font-size: 12px }
-.sung-head:has(button[hidden]) > span { visibility: hidden }
+.sung-head.plain > span { visibility: hidden }
 .sung-set { min-width: 0 }
 .sung-set > span { display: flex; align-items: center; justify-content: space-between; font-weight: 600 }
 .sung-set input.pl-in { width: 60px; height: 30px; padding: 0 3px; text-align: center; font-variant-numeric: tabular-nums }

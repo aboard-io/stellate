@@ -11,7 +11,7 @@
 .lf-pic path { vector-effect: non-scaling-stroke; fill: none } .lf-pic .a { fill: var(--c); opacity: .13 } .lf-way .l { stroke-width: 2.5 } .lf-note .l { stroke-width: 1.25 }
 .lf-pic .ghost { stroke: #1c1e21; stroke-width: 1.5; opacity: .75 } .lf-pic .whole { stroke: #8a979d; stroke-width: 1.25 } .lf-pic .zero { stroke: #cdd4d4; stroke-width: 1 } .lf-pic .turn { stroke: #b9c2c4; stroke-width: 1; stroke-dasharray: 3 4 }
 .lf-pic .veil { fill: #fff; opacity: .55 } .lf-pic.turning .whole { stroke: #3c474c; stroke-width: 2 } .lf-pic.turning .lf-way .l { opacity: .45 }
-.lf-pic .hint { position: absolute; width: calc(var(--mod) * 2); height: calc(var(--mod) * 2); margin: 0 0 calc(var(--mod) * -1) calc(var(--mod) * -1); border-radius: 50%; background: #1d5bff; opacity: .4; pointer-events: none; text-decoration: none } .lf-pic .hint[hidden] { display: none } .lf-way:has(.hint:not([hidden])) { cursor: copy }
+.lf-pic .hint { position: absolute; width: calc(var(--mod) * 2); height: calc(var(--mod) * 2); margin: 0 0 calc(var(--mod) * -1) calc(var(--mod) * -1); border-radius: 50%; background: #1d5bff; opacity: .4; pointer-events: none; text-decoration: none } .lf-pic .hint[hidden] { display: none } .lf-way.adds { cursor: copy }
 .lf-way.steps { cursor: crosshair }
 .lf-end { position: absolute; top: calc(100% + var(--mod) * .5); inset-inline-start: 0; padding-inline-start: calc(var(--mod) * 1.75); font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; color: var(--pl-ink); pointer-events: none }
 .lf-note > .lf-end { inset-inline: auto 0; padding: 0; font-weight: 500; color: var(--pl-soft) }

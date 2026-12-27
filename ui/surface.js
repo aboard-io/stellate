@@ -220,16 +220,19 @@ function seen() {
 }
 /** a body that is drawn again after each change to the song, but not while it is covered */
 function body(box, draw, more = {}) {
-  let rests = false, late = false;
+  let rests = false, late = false, drawn = '';
+  const size = () => box.clientWidth + ' ' + box.clientHeight;
   const self = {
     paint() {
       if (rests || !box.clientWidth) { late = true; return; }
       late = false;
       draw();
+      drawn = size();
       seen();
       if (goals.has(more.id)) queueMicrotask(() => land(more.id));
     },
-    resize() { g.keep(self.paint); },
+    // (the first word of its size comes when it has been drawn at that)
+    resize() { if (late || size() !== drawn) g.keep(self.paint); },
     rest() { rests = true; },
     wake() { rests = false; if (late) g.keep(self.paint); },
     ...more,
@@ -257,7 +260,7 @@ function song(region) {
   const box = pane(region, ''), surface = () => box.querySelector('.surface');
   const draw = () => {
     g.U.from = Math.min(g.U.from, bars.last(box));
-    box.replaceChildren(...g.arrange(box));
+    P.fill(box, g.arrange(box));
     surface().scrollLeft = g.U.from * g.barWide(box);
     g.holdName(surface());
     wholeRows(surface());
@@ -752,13 +755,17 @@ function address() {
 // ---- where one is in a place, written once it has been the same for a moment. An address that was followed stays as it was
 // given until a hand moves something: it may say more than a small window can show
 let looked = '', landed = null, stirred = -999;
-for (const e of ['wheel', 'touchmove']) addEventListener(e, () => { stirred = performance.now(); }, { capture: true, passive: true });
+for (const e of ['wheel', 'touchmove', 'scroll']) addEventListener(e, () => { stirred = performance.now(); }, { capture: true, passive: true });
+let settledAt = 0;
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (landed && ready) landed.now ??= '#' + Where.join(here()); }, { capture: true, passive: true });
 const goals = new Map(); // (the views that are still to be gone to, by the ids of their places)
-function settled() {
-  if (document.hidden || still || waiting || sought || !ready || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
+function settled(at) {
+  if (at - settledAt < 120) return;
+  settledAt = at;
+  if (still || waiting || sought || !S88Surface.whole || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
   if (room) named();
   const now = '#' + Where.join(here());
-  if (now !== looked) { looked = now; return; }
+  if (now !== looked) { looked = now; return true; }
   if (landed) {
     landed.now ??= now;
     if (landed.now === now) return;
@@ -767,7 +774,6 @@ function settled() {
   if (location.hash === now || decodeURI(location.hash) === now) return;
   try { history.replaceState(history.state, '', now); } catch { /* (a page that may not) */ }
 }
-setInterval(settled, 125);
 /** a room that has moved on to another thing is called by the name of that */
 function named() {
   const id = shown(), name = id === room.id ? room.name : B.get(id).name;
@@ -843,7 +849,7 @@ function visit(address) {
 }
 function seek(address) {
   // (a song or a sound that came in the address)
-  if (/^[sp]=/.test(address)) { W.S88DawFiles.link(g, '#' + address).then(() => settled()); return true; }
+  if (/^[sp]=/.test(address)) { W.S88DawFiles.link(g, '#' + address).then(() => W.S88Frames.stir()); return true; }
   const q = Where.split(address || ''), at = decodeURIComponent(q.at);
   let id = decodeURIComponent(q.place);
   if (/\/in$/.test(id)) {
@@ -1382,6 +1388,7 @@ async function start() {
   still = false;
   S88Surface.ready = ready = true;
   address();
+  W.S88Frames.each(settled);
   M.statusTo.add(keptNow); // (what was played comes with the engine's word of it)
   W.S88L10n.onChange(renew);
   KM()?.onChange(({ preset }) => KM().announce(msg('app-shortcut-announcement', { preset })));

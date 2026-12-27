@@ -407,8 +407,12 @@ function dress(el) {
     ...(any ? [button('list', '', e => { if (now?.kind === 'list') shut(); else list(e.currentTarget); },
       open_ || !answers ? h('b', null, root.S88L10n.number(open_)) : icon('tick', 14),
       { 'aria-label': says, title: says, 'aria-expanded': String(now?.kind === 'list'), class: 'pl-b' + (answers ? ' told' : '') })] : []));
+  told(el.closest('.bar'));
   if (at) (el.querySelector(`[data-k="${at}"]`) || el.firstElementChild).focus({ preventScroll: true });
 }
+/** a bar whose icon has the list beside it says so. (Not by :has() in the style: with that, Chrome and Safari work out the whole page
+ *  again whenever anything is put anywhere on it) */
+const told = bar => bar?.classList.toggle('noted', !!bar.querySelector('.fb .pl-b + .pl-b'));
 Object.assign(root.S88Plain.ICONS, { tick: 'M5 12.500l4.500 4.500L19 7' });
 const paint = () => { for (const el of document.querySelectorAll('.fb')) dress(el); };
 Keep.onChange(paint);
@@ -435,7 +439,7 @@ function use(p) {
 }
 
 root.S88Feedback = {
-  use, buttons, choose, list, shut, add, change, visit,
+  use, buttons, told, choose, list, shut, add, change, visit,
   get open() { return now?.kind || ''; },
   notes: () => Keep.notes,
   load: Keep.load,

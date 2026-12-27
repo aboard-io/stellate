@@ -416,6 +416,7 @@ const part = (body, t) => {
       tune.textContent = tuneWord();
       restore.textContent = restoreWord();
       restore.hidden = !notes.some(N.edited);
+      restore.closest('.sung-head').classList.toggle('plain', restore.hidden);
       rows.forEach(update => update(notes));
     };
     sync();

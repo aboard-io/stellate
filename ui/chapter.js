@@ -73,7 +73,7 @@ function follow(box, name, go) {
 function show(box, at) { const e = at && box.querySelector('[data-at="' + root.CSS.escape(at) + '"]'); if (!e) return false; e.scrollIntoView({ block: 'start', inline: 'start' }); return true; }
 let engine = null;
 async function search(q, index) {
-  const S = await (engine || (engine = Promise.all([root.S88Rooms.need('doc-search.js'), fetch('docs/search.json').then(r => r.json())]).then(([, s]) => root.S88DocSearch.make(index, s)).catch(e => { engine = null; throw e; })));
+  const S = await (engine || (engine = Promise.all([root.S88Rooms.need('doc-search.js'), fetch('docs/search.json').then(r => r.json())]).then(([, s]) => root.S88DocSearch.gently(index, s)).catch(e => { engine = null; throw e; })));
   return S.find(q, { limit: 60 }).list.map(x => ({ name: index[x.at].name, title: x.title, head: x.head, at: x.id }));
 }
 root.S88Chapter = { ready, prose, inline, follow, show, search, leads };
