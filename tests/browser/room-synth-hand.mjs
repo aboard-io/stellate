@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const browser = await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 /** each on a page of its own, side by side */
 const on = async (id,test) => {
-const errors = [], page = await room(browser,'lab:table',{errors}), m = page.mouse;
+const errors = [], page = await room(browser,'room',{errors}), m = page.mouse;
 /** a rack near the eye, its own page alive behind it */
 const near = async id => {
   await page.evaluate(async id=>{

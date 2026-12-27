@@ -5,8 +5,7 @@ import { room } from './room.mjs';
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try {
   const errors=[],width=Number(process.env.WIDTH)||1280;
-  const p=await room(browser,'lab:table',{errors,viewport:{width,height:820},hasTouch:width<600});
-  await p.locator('[data-k="plate-room"]').first().click();
+  const p=await room(browser,'room/plate-room',{errors,viewport:{width,height:820},hasTouch:width<600});
   await p.waitForFunction(()=>S88App.tabletop()?.things.some(t=>t.kind==='rack'));
   await p.evaluate(()=>S88Table.page.room.all(true));
   await p.waitForTimeout(1800);

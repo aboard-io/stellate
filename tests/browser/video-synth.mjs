@@ -9,9 +9,9 @@ try {
     const phone=width===390;
     const page=await browser.newPage({viewport:{width,height:phone?844:900},hasTouch:phone,isMobile:phone});
     page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(site+'#lab:table/in@drum-petals');
+    await page.goto(site+'#room/drum-petals');
     await whole(page);
-    const p=held(page,'lab:table');
+    const p=held(page,'room');
     await p.ready();
     await p.waitForFunction(()=>S88App.tabletop()?.things.some(t=>t.kind==='videosynth'));
     await p.waitForFunction(()=>S88Table.page.room.state.guests.optics?.some(o=>

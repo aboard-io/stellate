@@ -4,9 +4,8 @@ import { room } from './room.mjs';
 
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
-  const errors=[],p=await room(browser,'lab:table',{errors,viewport:{width:1050,height:780}});
+  const errors=[],p=await room(browser,'room/trio-room',{errors,viewport:{width:1050,height:780}});
   const rack=p.locator('.tb-rack').first();
-  await p.locator('[data-k="trio-room"]').first().click();
   await rack.waitFor();
   const owner=await p.evaluate(()=>S88App.tabletopTrack());
   const chain=t=>p.evaluate(t=>JSON.parse(JSON.stringify(S88App.inserts(S88.song.tracks[t]))),t);

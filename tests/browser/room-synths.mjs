@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 const S88 = k => /^[a-z0-9]+$/.test(k)&&!['cabinet','hundred','west','eurorack','module'].includes(k); // (not one of modules in rows)
 const SHARDS = 3, browser = await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const one = async shard => {
-  const errors = [], page = await room(browser,'lab:table',{errors});
+  const errors = [], page = await room(browser,'room',{errors});
   const list = await page.evaluate(async([shard,SHARDS])=>{
     await S88RoomParts.need('table'); await S88RoomPanel.ready(); const stage = document.createElement('div'); stage.className = 'rs-stage is-near'; stage.style.cssText = 'position:fixed;left:-30000px;top:0;width:6000px;height:4000px;overflow:hidden;contain:strict'; document.body.append(stage);
     const racks = (await (await fetch('spl/racks.json')).json()).racks.map(r=>r.id), kits = await (await fetch('presets/kits.json')).json();

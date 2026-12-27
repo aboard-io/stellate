@@ -11,7 +11,7 @@ import { list } from '../room/scripts.mjs';
 
 const W = 760, H = 700, errors = [], wrong = [], shown = [], todo = list().filter(p => new RegExp(process.env.ONLY || '').test(p.id)), launch = () => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const worker = async () => {
-  const browser = await launch(), p = await room(browser, 'lab:table', { errors, viewport: { width: W, height: H }, deviceScaleFactor: process.env.SHOTS ? 1 : 0.5 });
+  const browser = await launch(), p = await room(browser, 'room', { errors, viewport: { width: W, height: H }, deviceScaleFactor: process.env.SHOTS ? 1 : 0.5 });
   /** two pictures: how bright, how even, how much of it burnt out, and how much differs from the one to the other */
   const facts = (...two) => p.evaluate(async l => { const of = async b => { const i = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()), c = new OffscreenCanvas(190, 150), g = c.getContext('2d'); g.drawImage(i, 0, 0, 190, 150); const d = g.getImageData(0, 0, 190, 150).data, o = []; for (let k = 0; k < d.length; k += 4) o.push((d[k] + d[k + 1] + d[k + 2]) / 765); return o; }; const [a, b] = await Promise.all(l.map(of)), n = a.length, mid = a.reduce((x, y) => x + y) / n; return { mid, even: Math.sqrt(a.reduce((s, v) => s + (v - mid) ** 2, 0) / n), burnt: a.filter(v => v > 0.985).length / n, moved: a.filter((v, i) => Math.abs(v - b[i]) > 0.03).length / n }; }, two.map(b => b.toString('base64')));
   let before = null;

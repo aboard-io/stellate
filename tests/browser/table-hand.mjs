@@ -22,7 +22,7 @@ const VIEW = { runs: [''], view: true }, WANT = {
 
 const one = async (width, places) => {
   const browser = await launch(); // (each its own: a browser draws all of its pages with one core)
-  const phone = width === 390, p = await room(browser, 'lab:table', { errors, viewport: { width, height: phone ? 844 : 900 }, deviceScaleFactor: process.env.SHOTS ? 1 : 0.35, /* (the picture is not looked at, and it is drawn without a graphics card) */ hasTouch: phone }), { mouse, keyboard } = p.page, cdp = phone ? await p.page.context().newCDPSession(p.page) : null;
+  const phone = width === 390, p = await room(browser, 'room', { errors, viewport: { width, height: phone ? 844 : 900 }, deviceScaleFactor: process.env.SHOTS ? 1 : 0.35, /* (the picture is not looked at, and it is drawn without a graphics card) */ hasTouch: phone }), { mouse, keyboard } = p.page, cdp = phone ? await p.page.context().newCDPSession(p.page) : null;
   const touch = (type, ...l) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: l.map((q, id) => ({ x: q[0], y: q[1], id })) }), wait = ms => p.page.waitForTimeout(ms), off = (a, x, y) => [a[0] + x, a[1] + y];
   await p.evaluate(() => {
     const run = (id, a) => { const why = S88C.whyNot?.(id, a); if (S88C.exec(id, a) === false) throw new Error(id + ': ' + why); };

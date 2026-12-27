@@ -45,7 +45,7 @@ const films = async () => {
 };
 /** a table with a camera on it, opened as anybody opens it */
 const open = async (preset, width, height) => {
-  const page = await paged(width, height, preset); await page.goto(site + '#lab:table/in@' + preset); await whole(page); const f = await (await page.waitForSelector('.room iframe')).contentFrame(); await f.waitForFunction(() => window.S88Table?.page?.stand && window.S88RoomCamera?.live()?.on.cameras().length);
+  const page = await paged(width, height, preset); await page.goto(site + '#room/' + preset); await whole(page); const f = await (await page.waitForSelector('.room iframe')).contentFrame(); await f.waitForFunction(() => window.S88Table?.page?.stand && window.S88RoomCamera?.live()?.on.cameras().length);
   await page.waitForTimeout(3000); await page.screenshot({ path: join(shots, `${preset}-${width}.png`) }); await page.close();
 };
 try { await films(); await open('glass-wheel', 390, 844); await open('glass-tube', 1440, 900); assert.deepEqual(errors, []); console.log('ok   cameras, as pictures'); } finally { await browser.close(); }
