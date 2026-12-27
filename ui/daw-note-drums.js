@@ -10,7 +10,9 @@ const E = window.S88Edits, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)),
 const fit = ({ drum, touch, room, free, grid, bar, rows }) => {
   // (a finger wants wide steps, but a whole bar is seen at first: its beats are what one reads it by)
   const step = Math.min((drum ? 22 : 14) * (touch ? 1.8 : 1), free / bar);
-  return { x: Math.max(free / grid, step), y: drum ? clamp(Math.floor(room / rows), touch ? 38 : 28, touch ? 46 : 40) : touch ? 26 : 15 }; // (a finger needs more room than a pointer)
+  // (four bars are seen whole where a pointer can still hit a step as narrow as a melody's: bar four is what one goes to and fro for)
+  const whole = !touch && free / grid >= 14;
+  return { x: whole ? free / grid : Math.max(free / grid, step), y: drum ? clamp(Math.floor(room / rows), touch ? 38 : 28, touch ? 46 : 40) : touch ? 26 : 15 }; // (a finger needs more room than a pointer)
 };
 
 /** what stands over the menu of a drum's row, and leaves it open: how loud the drum is, and the same drum from the kit before or after */

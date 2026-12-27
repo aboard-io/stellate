@@ -17,18 +17,19 @@ module.exports = (H, assert) => {
 
   T['live: a clip plays alone, another joins at the bar, one is thought better of, and one goes'] = () => timed(at => {
     const { i, ts: [a, b, c] } = part(), mutes = M.song.tracks.map(t => t.mute), steps = Doc.canUndo();
-    C.exec('live.clip', { t: a, i }); H.T.playing = true; assert.deepStrictEqual(plays(), [a]);
+    C.exec('live.clip', { t: a, i }); H.T.playing = false; A.live.tick(); assert(M.song.tracks[b].mute, 'it waits for the engine'); H.T.playing = true; assert.deepStrictEqual(plays(), [a]);
     at(1.5); C.exec('live.clip', { t: b, i }); C.exec('live.clip', { t: c, i }); C.exec('live.clip', { t: c, i });
     assert.deepStrictEqual(plays(), [a], 'not before the bar'); assert.deepStrictEqual([A.live.state(a, i), A.live.state(b, i), A.live.state(c, i)], ['on', 'next', '']);
     at(2); assert.deepStrictEqual(plays(), [a, b]); assert(!M.song.tracks[b].mute && M.song.tracks[c].mute);
     at(2.5); C.exec('live.clip', { t: a, i }); assert.strictEqual(A.live.state(a, i), 'off'); at(3); assert.deepStrictEqual(plays(), [b]);
     H.T.playing = false; at(3); assert.deepStrictEqual(M.song.tracks.map(t => t.mute), mutes, 'each mute is as it was'); assert.strictEqual(Doc.canUndo(), steps, 'nothing to undo');
   });
-  T['live: what was taken away stays away in the next part, until it is pressed again'] = () => timed(at => {
+  T['live: a part comes whole, and pressed again while it waits, without what was taken away'] = () => timed(at => {
     const { i, ts } = part(), next = part(i + 1);
     C.exec('live.scene', { i }); H.T.playing = true; at(1.5); const gone = next.ts.find(t => ts.includes(t));
-    C.exec('live.clip', { t: gone, i }); at(2.5); C.exec('live.scene', { i: next.i }); at(3); assert.deepStrictEqual(plays(), next.ts.filter(t => t !== gone));
+    C.exec('live.clip', { t: gone, i }); at(2.5); C.exec('live.scene', { i: next.i }); C.exec('live.scene', { i: next.i }); at(3); assert.deepStrictEqual(plays(), next.ts.filter(t => t !== gone));
     at(3.5); C.exec('live.scene', { i: next.i }); at(4); assert.deepStrictEqual(plays(), next.ts);
+    at(4.5); C.exec('live.clip', { t: gone, i: next.i }); at(5.5); C.exec('live.scene', { i }); at(6); assert.deepStrictEqual(plays(), ts);
   });
   T['live: a track muted by hand stays muted, and its clip brings it back at the bar'] = () => timed(at => {
     const { i, ts } = part(); C.exec('track.mute', { t: ts[0] });
@@ -39,8 +40,9 @@ module.exports = (H, assert) => {
   T['live: the end waits for the bar, can be taken back, and rings for a bar'] = () => timed(at => {
     const { i, ts } = part(); assert(!C.can('live.end')); C.exec('live.scene', { i }); H.T.playing = true;
     at(1.5); C.exec('live.end'); C.exec('live.end'); at(2); assert.deepStrictEqual(plays(), ts);
-    at(2.5); C.exec('live.end'); at(3); assert.deepStrictEqual(plays(), []); assert(A.live.now());
-    at(4); assert.strictEqual(A.live.now(), null);
+    at(2.5); C.exec('live.end'); C.exec('live.clip', { t: ts[1], i }); at(3); assert.deepStrictEqual(plays(), [ts[1]], 'all but one'); at(4.5); assert(A.live.now());
+    C.exec('live.end'); at(5); assert.deepStrictEqual(plays(), []); assert(A.live.now());
+    at(6); assert.strictEqual(A.live.now(), null);
   });
   T['live: the clips are on the pads of a controller, and the parts on its steps'] = () => timed(at => {
     V.open({ knobs: 8, pads: 32, steps: 16 }); assert(V.send({ type: 'padsMode', mode: 'clips' }));

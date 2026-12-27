@@ -20,7 +20,7 @@ const HAND = LIVE ? {
   'hand.menu': 'Open the menu of a drum\'s row, which says what is in it, or choose one: { drum, choose? }',
   'hand.undo': 'Undo: {}',
 };
-const FAMILY = LIVE ? /^live\.|^track\.(mute|solo|level)$|^transport\.(play|stop)$/ : /^drum\.|^pattern\.(double|len|clear)$|^song\.(swing|bpm)$|^pad\.level$/;
+const FAMILY = LIVE ? /^live\.|^track\.(mute|solo|level)$|^transport\.stop$/ : /^drum\.|^pattern\.(double|len|clear)$|^song\.(swing|bpm)$|^pad\.level$/;
 (async () => {
   const d = LIVE ? await require('./live-desk.cjs').liveDesk() : await require('./drum-desk.cjs').drumDesk(), { C } = d;
   const nice = window.S88Settings.nice, song = () => window.S88.song, tr = () => song().tracks[d.U.t], A = window.S88App;
@@ -38,16 +38,18 @@ const FAMILY = LIVE ? /^live\.|^track\.(mute|solo|level)$|^transport\.(play|stop
     process.exit();
   }
   /** the pattern as rows: a hit is x, a soft one o, a loud one X */
-  const rows = () => { const p = d.pat(); return tr().kit.flatMap((k, n) => { const l = p.notes.filter(q => q.n === n); return l.length ? [`     ${nice(k.name).padEnd(10)} ${Array.from({ length: p.len }, (_, s) => { const q = l.find(x => x.s === s); return (s && s % 16 === 0 ? '|' : '') + (q ? (q.v > 110 ? 'X' : q.v < 80 ? 'o' : 'x') : '.'); }).join('')}`] : []; }).join('\n') || '     empty'; };
+  const rows = () => { const p = d.pat(); return tr().kit.flatMap((k, n) => { const l = p.notes.filter(q => q.n === n); return l.length ? [`     ${nice(k.name).padEnd(10)} ${Array.from({ length: p.len }, (_, s) => { const q = l.find(x => x.s === s); return (s && s % 16 === 0 ? '|' : '') + (q ? (q.v > 110 || q.a ? 'X' : q.v < 80 ? 'o' : 'x') : '.'); }).join('')}`] : []; }).join('\n') || '     empty'; };
   const does = LIVE ? {
     'wait': a => { d.pass(Math.max(0, +a.bars || 0)); }, 'hand.pads': a => d.box.mode(a.mode),
-    'hand.pad': a => { const v = d.box.view(), k = v.pads.findIndex(p => p && p.kind === 'clip' && p.t === a.t && p.i === a.i); return k < 0 ? { ok: false, why: v.mode === 'clips' ? 'That clip is not on the pads now' : 'The pads do not play clips now' } : d.box.pad(k); },
-    'hand.step': a => { const k = d.box.view().steps.findIndex(p => p && p.i === a.i); return k < 0 ? { ok: false, why: 'That part is not on the buttons now' } : d.box.step(k); },
+    'hand.pad': a => { const v = d.box.view(), k = v.pads.findIndex(p => p && p.kind === 'clip' && p.t === a.t && p.i === a.i); return k < 0 ? { ok: false, why: v.mode === 'clips' ? 'That clip is not on the pads now' : 'The pads do not play clips now' } : (d.box.pad(k), { ok: true, said: d.box.view().said }); },
+    'hand.step': a => { const k = d.box.view().steps.findIndex(p => p && p.i === a.i); return k < 0 ? { ok: false, why: 'That part is not on the buttons now' } : (d.box.step(k), { ok: true, said: d.box.view().said }); },
     'hand.knob': a => { const k = d.box.view().knobs[a.k]; if (!k) return { ok: false, why: 'Nothing on that knob' }; d.box.turn(a.k, a.by); return { ok: true, said: `${d.box.view().track.name}: ${k.name} ${d.box.view().knobs[a.k].text}` }; },
   } : {
-    'hand.hit': a => d.hit(a.step, a.drum), 'hand.brush': a => { for (let s = a.from; s <= a.to; s += a.every || 1) d.hit(s, a.drum); }, 'hand.loud': a => d.loud(a.points), 'hand.pad': a => d.pad(a.drum), 'hand.undo': () => d.undo(),
+    'hand.hit': a => (a.step == null || a.drum == null ? { ok: false, why: 'Give the step and the drum' } : d.hit(a.step, a.drum)), 'hand.brush': a => { for (let s = a.from; s <= a.to; s += a.every || 1) d.hit(s, a.drum); }, 'hand.loud': a => d.loud(a.points), 'hand.pad': a => { d.pad(a.drum); return { ok: true, said: `${nice(tr().kit[A.U.pad].name)} is in front` }; }, 'hand.undo': () => C.run('edit.undo'),
     'hand.menu': a => { const l = d.offers(a.drum).filter(q => q !== '-'), say = q => window.S88L10n.t(q.word), q = l.find(x => say(x) === a.choose); if (a.choose == null) return { ok: true, said: 'The menu has: Level, Next sound, ' + l.map(say).join(', ') }; if (!q) return { ok: false, why: `The menu has no ${a.choose}` }; d.row(a.drum, q.word); },
   };
+  /** what plays, by the names of the patterns (a number read as silence) */
+  const heardAs = pats => (pats ? pats.map((p, t) => (p < 0 ? '' : `${global.S88.song.tracks[t].name} ${global.S88.song.tracks[t].patterns[p].name}`)).filter(Boolean).join(', ') || 'nothing' : 'stopped');
   if (LIVE) d.box.join();
   const { steps } = JSON.parse(fs.readFileSync(file, 'utf8')); let bad = 0, i = 0;
   for (const [id, args = {}] of steps) {
@@ -56,10 +58,10 @@ const FAMILY = LIVE ? /^live\.|^track\.(mute|solo|level)$|^transport\.(play|stop
     if (!r.ok) ++bad;
     if (LIVE) d.pass(id === 'wait' ? 1e-3 : 0.1);
     const next = C.help.next({ most: 2 }).map(q => `${q.command} ${JSON.stringify(q.args || {})}: ${q.why}`), l = LIVE && A.live.now();
-    const now = LIVE ? `     bar ${(d.barNow() + 1).toFixed(1)}, heard: ${d.name(d.heard.at(-1)?.pats)}${l?.was ? '. From the next bar: ' + d.name(l.pats) : ''}` : song() !== was ? rows() : '     nothing changed';
+    const now = LIVE ? `     bar ${(d.barNow() + 1).toFixed(1)}, heard: ${heardAs(d.heard.at(-1)?.pats)}${l?.was ? '. From the next bar: ' + heardAs(l.pats) : ''}` : song() !== was ? rows() : '     nothing changed';
     w(`${++i}. ${id} ${JSON.stringify(args)}\n   ${r.ok ? (typeof r.gave === 'string' && r.gave) || r.said || 'done' : 'NO: ' + r.why}\n${now}${next.length ? '\n   suggests ' + next.join('\n   suggests ') : ''}`);
   }
-  if (LIVE) { w('\nWHAT WAS HEARD'); for (const q of d.heard) w(`  bars ${q.from.toFixed(1)} to ${q.to.toFixed(1)}: ${d.name(q.pats)}`); }
+  if (LIVE) { w('\nWHAT WAS HEARD'); for (const q of d.heard) w(`  bars ${(q.from + 1).toFixed(1)} to ${(q.to + 1).toFixed(1)}: ${heardAs(q.pats)}`); }
   else w(`\nTHE PATTERN, ${d.pat().len} steps, swing ${song().swing || 50}\n${rows()}`);
   w(`\n${steps.length} steps, ${bad} refused`);
   process.exit();

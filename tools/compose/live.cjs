@@ -18,9 +18,6 @@ const clips = d => { if (d.box.view().mode !== 'clips') d.box.mode('clips'); ret
 const pad = (d, t, i) => { const k = d.box.view().pads.findIndex(p => p && p.kind === 'clip' && p.t === t && p.i === i); if (k >= 0) d.box.pad(k); return k >= 0; };
 const part = (d, i) => { const s = d.box.view().steps.findIndex(p => p && p.i === i); if (s >= 0) d.box.step(s); return s >= 0; };
 
-/** a part, all of it: what the hand took away stays away until it is pressed again */
-const whole = (d, press) => { press(); if (d.Live.now()?.away?.length) press(); };
-
 const JOBS = [
   ['up from the drums, one sound at a time', async (d, step) => {
     step('the drums alone');
@@ -39,7 +36,7 @@ const JOBS = [
     away(d, DRUMS, VERSE); away(d, BASS, VERSE); d.fresh(2);
     step('the build: no, the chorus, still without them');
     const high = [KEYS, PAD, 7];
-    d.part(BUILD); d.part(CHORUS);
+    d.part(BUILD); d.part(CHORUS); if (d.Live.now()?.away?.length) d.part(CHORUS);
     d.until(2);
     step('all of the chorus');
     if (d.Live.state) d.part(CHORUS); else { add(d, DRUMS, CHORUS); add(d, BASS, CHORUS); }
@@ -74,13 +71,13 @@ const JOBS = [
   }],
   // held back until the others are done with
   ['a drop: a bar of nearly nothing, then all of it at once', async (d, step) => {
-    d.box.join(); d.part(BUILD); d.hand.clear(); d.until(2);
+    d.box.join(); d.part(BUILD); const has = clips(d); d.hand.clear(); d.fresh(2);
     step('all but the texture goes, for one bar');
-    const has = clips(d), go = [DRUMS, BASS, KEYS, PAD];
-    for (const t of go) if (has) pad(d, t, BUILD); else d.mute(t);
+    const go = [DRUMS, BASS, KEYS, PAD];
+    if (has) { d.box.act('end'); pad(d, TEXTURE, BUILD); } else for (const t of go) d.mute(t);
     d.until(1, 0.95);
     step('the peak, whole');
-    if (has) whole(d, () => part(d, PEAK)); else { d.part(PEAK); for (const t of go) d.mute(t); }
+    if (has) part(d, PEAK); else { d.part(PEAK); for (const t of go) d.mute(t); }
     d.until(2);
     step('not so much of it: without the singer');
     if (has) pad(d, SINGER, PEAK); else d.mute(SINGER);

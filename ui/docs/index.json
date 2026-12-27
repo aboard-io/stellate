@@ -15196,7 +15196,7 @@
   "group": "Commands",
   "number": "7.111",
   "path": "ref/cmd-drum",
-  "cells": 27,
+  "cells": 30,
   "heads": [
    {
     "id": "dnb-block",
@@ -15239,6 +15239,10 @@
     "text": "drum.fill"
    },
    {
+    "id": "drum-fillin",
+    "text": "drum.fillIn"
+   },
+   {
     "id": "drum-hit",
     "text": "drum.hit"
    },
@@ -15247,8 +15251,16 @@
     "text": "drum.length"
    },
    {
+    "id": "drum-other",
+    "text": "drum.other"
+   },
+   {
     "id": "drum-pad",
     "text": "drum.pad"
+   },
+   {
+    "id": "drum-pulse",
+    "text": "drum.pulse"
    },
    {
     "id": "drum-shift",

@@ -141,6 +141,8 @@ function padAt(k, c = C.ctx(), p = null) {
 // ======================================================================= steps
 /** how long the row of steps is: the pad's in front, or the pattern's @param {Any} c */
 const lengthOf = c => !c.pat ? 0 : c.drum ? E.padLength(c.pat, U.pad) : c.mono ? c.pat.len : 0;
+/** the page of clips that a part is on @param {number} i */
+const pageOf = i => Math.max(0, Math.floor(root.S88App.live.list().indexOf(i) / Math.max(1, Math.ceil(U.controls.pads / columns()))));
 const barsOf = (/** @type {Any} */ c) => U.controls.mode === 'clips' ? Math.max(1, Math.ceil(root.S88App.live.list().length / Math.max(1, Math.ceil(U.controls.pads / columns())))) : Math.max(1, U.controls.steps ? Math.ceil(lengthOf(c) / U.controls.steps) : 1);
 /** the command step S of the bar in front is, with its arguments, or null @param {number} s @param {Any} [c] */
 function stepAt(s, c = C.ctx()) {
@@ -246,5 +248,5 @@ function open(declared) {
   return { surface, view, send, lights: () => changes(last, lights(view()), surface.lights.maxPerFrame) };
 }
 
-root.S88ControlSurface = { LAYOUTS, MOST, HOME, declare, open, view, send, say, where, rows, lights, changes, page, knobAt, padAt, stepAt, barsOf, placeOf, valueAt, turned };
+root.S88ControlSurface = { LAYOUTS, MOST, HOME, declare, open, view, send, say, where, rows, lights, changes, page, knobAt, padAt, stepAt, barsOf, pageOf, placeOf, valueAt, turned };
 })();

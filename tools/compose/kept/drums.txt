@@ -7,10 +7,10 @@ done  a beat, then another kick                                  15       11    
     the kick is moved                                             3                                                     3
       help: pattern.double, song.swing, drum.other
     the hats breathe: loud on the beat                            3                                   1                 5
-done  bar four is another, then nearly the same again            11        4        2        0        0     1942       13
+done  bar four is another, then nearly the same again             9        4        0        0        0     1533       11
     four bars of it                                               2                                                     3
       help: drum.pulse
-    bar four: no second kick, an open hat, a soft snare           7                                                     7
+    bar four: no second kick, an open hat, a soft snare           5                                                     6
       help: drum.pulse, drum.fillIn
     the kick comes back, and the soft snare goes                  2                                                     3
       help: pointer.show
@@ -24,4 +24,4 @@ done  it swings, and one drum sounds other and softer            10        7    
       help: pattern.double
     another snare                                                 2                                   1                 4
     the hats lower, and then a little higher                      4                                   1                 6
-all                                                              42       27        2        0        5     7825       58
+all                                                              40       27        0        0        5     7416       56

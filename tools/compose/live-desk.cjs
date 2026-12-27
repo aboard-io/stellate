@@ -57,7 +57,8 @@ async function liveDesk() {
   };
   let told = null;
   /** the hand has done something: what it asked for is done, and the time that it took goes by */
-  const did = line => { const l = hand.log, mine = l.slice(l.indexOf(told) + 1); told = l.at(-1); const long = seconds(mine) / bars; tell(); if (eng.on) pass(long); return line; };
+  const did = line => { const l = hand.log, k = l.indexOf(told); told = l.at(-1); const long = (seconds(l.slice(Math.max(0, k))) - (k < 0 ? 0 : seconds([l[k]]))) / bars; // (what was done before says how far it is)
+    tell(); if (eng.on) pass(long); return line; };
   const press = (name, x, y, does, wide = 42) => { hand.put(name, { box: () => ({ x, y, w: wide, h: 36 }), down: () => does?.() }); return did(hand.press(name)); };
 
   // ---- the grid: the parts across, the sounds down

@@ -201,7 +201,7 @@ C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
     run(c, a) { letGo(); C.front({ track: a.t }); U.controls.bar = 0; if (!U.controls.path.startsWith('Track')) go(S.HOME); else { U.controls.page = 0; U.controls.row = 0; } } },
   { id: 'controls.pads', args: { mode: 'str' }, noIcon: 'a choice in words', label: () => msg('controls-pads'), tip: () => msg('controls-pads-tip'),
     when: (c, a) => MODES.includes(a.mode), whyNot: () => msg('controls-bad-mode'), gen: (c, r) => ({ mode: MODES[pick(r, 3)] }),
-    run(c, a) { letGo(); if ((a.mode === 'clips') !== (U.controls.mode === 'clips')) U.controls.bar = 0; U.controls.mode = a.mode; } },
+    run(c, a) { letGo(); if ((a.mode === 'clips') !== (U.controls.mode === 'clips')) U.controls.bar = a.mode === 'clips' ? S.pageOf(/** @type {Any} */ (window).S88App.live.now()?.part ?? -1) : 0; U.controls.mode = a.mode; } },
   { id: 'controls.octave', args: { by: 'int' }, icon: 'up', label: () => msg('controls-octave'), tip: () => msg('controls-octave-tip'), gen: (c, r) => ({ by: r() < 0.5 ? -1 : 1 }),
     run(c, a) { letGo(); C.exec(a.by > 0 ? 'keys.octUp' : 'keys.octDown'); } },
   { id: 'controls.where', args: {}, noIcon: 'a sentence', label: () => msg('controls-where-am-i'), tip: () => msg('controls-where-am-i-tip'), gen: () => ({}),

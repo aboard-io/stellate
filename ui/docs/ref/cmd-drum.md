@@ -343,6 +343,37 @@ say len(song.tracks[0].patterns[0].notes)
 
 See also: [`drum.euclid`](cmd-drum.md#drum-euclid), [`drum.clear`](cmd-drum.md#drum-clear).
 
+## drum.fillIn
+
+```text
+drum.fillIn pad=WHOLE [beats=WHOLE]
+```
+
+Puts a roll on the last beats of the pattern, louder and louder. It takes the place of every hit there, on all the drums.
+
+Table: Arguments of drum.fillIn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+| `beats` | whole number | No | 1 to the beats of the pattern |  | How many beats. The default is 1. |
+
+Needs: a drum track. Changes: the hits of the pattern.
+
+Errors: `drum.fillIn REFUSED` when the pattern has fewer beats.
+
+```spl alone
+track.select t=0
+drum.fillIn pad=1 beats=1
+say len(song.tracks[0].patterns[0].notes)
+```
+
+```result
+4
+```
+
+See also: [`drum.fill`](cmd-drum.md#drum-fill).
+
 ## drum.hit
 
 ```text
@@ -405,6 +436,37 @@ song.tracks[0].patterns[0].padSteps: added [0,0,0,12,0,0,0,0]
 
 See also: [`drum.hit`](cmd-drum.md#drum-hit), [`pattern.len`](cmd-pattern.md#pattern-len), [Drum kits](../drum-kits.md).
 
+## drum.other
+
+```text
+drum.other pad=WHOLE [by=WHOLE]
+```
+
+Puts the same drum of another kit in the place of this one. What it plays and how loud it is stays.
+
+Table: Arguments of drum.other
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+| `by` | whole number | No |  |  | How many kits to go on. -1 goes back. The default is 1. |
+
+Needs: a drum track. Changes: the sound of the pad.
+
+Errors: `drum.other REFUSED` when no other kit has the drum.
+
+```spl alone
+track.select t=0
+drum.other pad=1
+say len(song.tracks[0].patterns[0].notes)
+```
+
+```result
+0
+```
+
+See also: [`drum.sound`](cmd-drum.md#drum-sound), [`pad.level`](cmd-drum.md#pad-level).
+
 ## drum.pad
 
 ```text
@@ -431,6 +493,37 @@ drum.pad pad=0 tap=true
 The song does not change.
 
 See also: [`sound.pad`](cmd-sound.md#sound-pad), [`drum.sound`](cmd-drum.md#drum-sound).
+
+## drum.pulse
+
+```text
+drum.pulse pad=WHOLE
+```
+
+Makes the hits of a pad loud on the beat and soft between the beats.
+
+Table: Arguments of drum.pulse
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+
+Needs: a drum track, and a pad with hits. Changes: the velocity of the hits.
+
+Errors: `drum.pulse REFUSED` when the pad has no hits.
+
+```spl alone
+track.select t=0
+drum.fill pad=3 every=2
+drum.pulse pad=3
+say song.tracks[0].patterns[0].notes[0].v > song.tracks[0].patterns[0].notes[1].v
+```
+
+```result
+true
+```
+
+See also: [`drum.velocity`](cmd-drum.md#drum-velocity), [`drum.accent`](cmd-drum.md#drum-accent).
 
 ## drum.shift
 
