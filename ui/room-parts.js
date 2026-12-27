@@ -24,7 +24,7 @@ const GROUPS = {
   sextant: ['sextant.js'],
   eightyfive: ['stellate-85.js'],
   print: ['videotape.js'], // (it hands the film to the commands of every lab that prints on it)
-  tape: ['tape-studio.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'tape-table.js'],
+  tape: ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'tape-table.js'],
   paper: ['kit/sketch-paper.js'],
   sketch: ['west-distributor.js', 'synthbook-sheet.js'],
   modeld: ['model-d-dsp.js', 'model-d.js'],
