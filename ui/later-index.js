@@ -213,7 +213,7 @@ files: [
 {"file":"os/music/chord-help.js","lines":71,"hash":"jisdl58abf","names":{"S88ChordHelp":"o"}},
 {"file":"os/music/chord-habits.js","lines":111,"hash":"2cp3mkxsfsa","names":{"S88ChordHabits":"o"}},
 {"file":"os/music/chance.js","lines":245,"hash":"uhdqpq5tfz","names":{"S88Chance":"o"}},
-{"file":"os/music/chord-line.js","lines":188,"hash":"zta728n68r","names":{"S88Chords.read":"f","S88Chords.write":"f","S88Chords.symbol":"f","S88Chords.keep":"f","S88Chords.one":"f"}},
+{"file":"os/music/chord-line.js","lines":188,"hash":"19p77apghxh","names":{"S88Chords.read":"f","S88Chords.write":"f","S88Chords.symbol":"f","S88Chords.keep":"f","S88Chords.one":"f"}},
 {"file":"os/music/find-chords.js","lines":229,"hash":"1a2drg7zixh","names":{"S88Chords.readHarmony":"f"}},
 {"file":"os/music/tuning-line.js","lines":328,"hash":"1rvmuzdj2po","names":{"S88TuningLine":"o"}},
 {"file":"os/music/octave.js","lines":196,"hash":"4qx248q0a6","names":{"S88Octave":"o","S88.octaveOf":"f"}},
