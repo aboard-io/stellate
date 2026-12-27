@@ -48,7 +48,7 @@ const HOMES = {
   'Track > Moth': 'moth', 'Track > Copier': 'copier', 'Track > Shadow': 'notice', 'Track > Post office': 'post',
   'Track > Handwriting': 'hand', 'Track > Handwriting > Sketch': 'chalk', 'Track > Fork': 'fork',
   'Track > Tone': 'eq', 'Track > Place in the room': 'place',
-  'Track > Pattern': 'pattern', 'Track > Pattern > Note': 'note', 'Track > Pattern > Step': 'step', 'Track > Pattern > Drums': 'drum rhythm groove dnb', 'Track > Pattern > Chosen notes': 'sel', 'Track > Pattern > Notes': 'notes phrase', 'Track > Pattern > Tools': 'roll',
+  'Track > Pattern': 'pattern', 'Track > Pattern > Note': 'note', 'Track > Pattern > Step': 'step', 'Track > Pattern > Drums': 'drum rhythm groove dnb', 'Track > Pattern > Chosen notes': 'sel', 'Track > Pattern > Notes': 'notes phrase', 'Song > Piece': 'score', 'Track > Pattern > Tools': 'roll',
   'Track > Pattern > Lane': 'lane', 'Track > Pattern > Sub': 'sub', 'Track > Pattern > Mangle': 'mangle', 'Track > Pattern > Words': 'words', 'Track > Clip': 'clip audio sung', 'Track > Free clip': 'free', 'Track > Plug-in': 'plugin', 'Track > Clip > Takes': 'comp',
   Mix: 'mix', 'Mix > Whole song': 'reference', 'Mix > Effect': 'fx', 'Mix > Bus': 'group', 'Mix > Console': 'console',
   Song: 'song edit', 'Song > File': 'file files disk init', 'Song > Tempo change': 'tempo', 'Song > Limits': 'limits', 'Song > Machine': 'machine memory', 'Song > Tuning': 'tuning',

@@ -109,6 +109,8 @@ headless (`tests/core.test.mjs`).
 | Files | For |
 | --- | --- |
 | `state.js`, `defs.js`, `commands.js`, `transport.js` | What is in front, the tables, the commands, play and stop |
+| `command-graph.js` | S88CommandGraph: the command-graph package of Zoom Atlas as one script. Made by `tools/atlas-vendor.mjs` |
+| `ask.js` | `C.run`, `C.heard`, `C.hints` and `C.help`: a command asked for and answered in words, and the help |
 | `spl-test.js` | S88SplTest: tests written in SPL. What judges an `expect`, makes up values for a test that holds for any, runs a test and says what went wrong |
 | `spl.js`, `spl-fmt.js`, `spl-effect.js`, `spl-bands.js`, `spl-path.js`, `spl-mangle.js` | SPL: the language, formatter, effects, their signal path, mangles |
 | `micro.js`, `micro-frame.js`, `micro-note.js`, `micro-pix.js` | The microcode of effects, notes and pictures |

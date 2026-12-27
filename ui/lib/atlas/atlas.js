@@ -3,7 +3,7 @@
 // events into those, draws what the model gives, and puts a locked thing's elements over the canvas, at a scale of 1 and on whole pixels. MIT
 //   const map = create(el, { source, traits: s => ({ width, height, scroll, zoom }), mount: (node, box) => ({ close() }) })
 import { createWheelClassifier } from '../surface/camera.js';
-import * as C from './commands.js';
+import { guided } from './commands.js';
 import * as GL from './gl.js';
 import * as A from './math.js';
 import * as Model from './model.js';
@@ -13,9 +13,9 @@ const REST = 180;
 const under = (list, over, names) => over.length ? [...list.slice(0, names), ...over.filter(q => !q.top), ...list.slice(names), ...over.filter(q => q.top)] : list;
 /** @typedef {import('./index').View} View */
 /** @param {HTMLElement} el @param {{ source: any, traits?: (n: any, text?: boolean) => import('./index').LockTraits | null, mount?: (n: any, box: HTMLElement, map: any) => { close?: () => void, scale?: () => boolean } | void, words?: Record<string, string>, top?: number, foot?: () => number, address?: boolean | ((hash: string) => void), plain?: boolean, draw?: (canvas: HTMLCanvasElement, o: any) => any, layer?: string,
- *   moved?: (m: any) => void, ground?: string, icon?: (like: string) => string, look?: any, likes?: any[], commands?: any[], only?: (source: any, found: any) => any, told?: (words: string) => void, hosted?: boolean, history?: { readonly canUndo: boolean, undo(): void }, looks?: (now: any, failed: boolean) => void, over?: (shown: any[], size: { w: number, h: number }, map: any, list: any[]) => any[] }} o
+ *   moved?: (m: any) => void, ground?: string, icon?: (like: string) => string, look?: any, likes?: any[], use?: any[], engine?: () => any, t?: any, only?: (source: any, found: any) => any, told?: (words: string) => void, hosted?: boolean, over?: (shown: any[], size: { w: number, h: number }, map: any, list: any[]) => any[] }} o
  * hosted: the page shows what is opened, in elements of its own, over the map. The map only goes there and back, and takes no focus. mount says that it has arrived.
- * looks, history: the page keeps what is shown and how, and what was changed (model.js)
+ * use, engine: plug-ins of the page's own, or the engine that has the map in it (model.js)
  * icon: the sign of a kind of thing, a path in a square of 24. look: a theme made ready (src/look/compile.js); without one, ground says which. told: hears what is said. over: more to draw, over the map (marks.js) */
 function create(el, o) {
   const words = Object.assign({ close: 'Close', letGo: 'Let go to leave', map: 'Map' }, o.words), top = o.top || 0, still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -25,7 +25,7 @@ function create(el, o) {
   let asked = false, next = 0, shut = false, begun = false, due = false, drawn = /** @type {any[]} */ ([]), start = /** @type {any} */ (null); /** what is mounted in the lock @type {any} */ let mounted = null;
   /** nobody sees the map: it arrives where it is going, then nothing is drawn, and a frame that was asked for meanwhile comes when it is seen again */ let resting = false, owed = false, letGo = 0;
   const wake = () => { if (resting && !m.moving) { owed = true; return; } if (!asked && !shut) { asked = true; next = requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
-  const m = Model.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, ground: o.ground, icon: o.icon, look: o.look, likes: o.likes, commands: o.commands, only: o.only, history: o.history, looks: o.looks, still: () => still.matches, woke: () => wake(), moved: () => { due = true; wake(); if (o.moved) o.moved(api); }, say: (/** @type {string} */ t) => { say.textContent = t; if (o.told) o.told(t); },
+  const m = Model.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, ground: o.ground, icon: o.icon, look: o.look, likes: o.likes, use: o.use, engine: o.engine, hosted: o.hosted, t: o.t, only: o.only, still: () => still.matches, woke: () => wake(), moved: () => { due = true; wake(); if (o.moved) o.moved(api); }, say: (/** @type {string} */ t) => { say.textContent = t; if (o.told) o.told(t); },
     lock: { begin(/** @type {any} */ L) { unmount(); box.replaceChildren(); el.classList.remove('locked'); el.classList.add('locking'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.n.name); put(L.a); }, move: put, arrive, swap(/** @type {any} */ L) { unmount(); box.setAttribute('aria-label', L.n.name); arrive(L); }, leave() { unmount(); box.replaceChildren(); box.style.transition = ''; hint.hidden = true; el.classList.remove('locked'); el.classList.add('locking'); if (!o.hosted) el.focus({ preventScroll: true }); }, land() { unmount(); box.hidden = true; box.replaceChildren(); hint.hidden = true; el.classList.remove('locking', 'locked'); }, pull, edge: () => !(mounted && mounted.scale) || mounted.scale() } });
   /** what the canvas has now @type {any} */ let worn = o.look;
   /** The look of the frame that is to be drawn. Its fonts change the widths of words, so that frame is made again
@@ -35,7 +35,7 @@ function create(el, o) {
     worn = look;
     draw.look?.({ paints: look.names, type: look.type });
   }
-  const run = (/** @type {string} */ id, /** @type {any} */ a) => {
+  const run = (/** @type {string} */ id, /** @type {any} */ a = {}) => {
     if (id === 'eye.zoom' && typeof o.address === 'function') due = true;
     return m.run(id, a, performance.now());
   };
@@ -97,7 +97,8 @@ function create(el, o) {
         // the start, but carry the point from the most recent midpoint.
         const z = A.clamp(two.z * two.f, m.floor, 1e13);
         const to = A.pinch(m.view, point(two.prevA), point(two.prevB), point(a), point(b), z, z);
-        run('eye.look', C.guided(m, to, (a.x + b.x) / 2, (a.y + b.y) / 2));
+        const q = guided(m.see, to, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        run('eye.look', { x: q.x, y: q.y, z: q.z, free: !!q.mapPoint });
       }
       two.prevA = a;
       two.prevB = b;
@@ -127,7 +128,7 @@ function create(el, o) {
     if (!inn) { if (mouse) run('eye.notch', { n: -Math.sign(e.deltaY), ...p }); else run('eye.zoom', { factor: f, ...p }); } zoomed(wheelF, false); };
   const classify = createWheelClassifier();
   /** a key does the command that says it is its key. In a locked thing only Escape is the map's */
-  const key = (/** @type {KeyboardEvent} */ e) => { if (e.defaultPrevented || /** @type {HTMLElement} */ (e.target).closest('input, textarea, select') && e.key !== 'Escape') return; if ((m.isLocked() || m.going()) && e.key !== 'Escape') return; if (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) return; const c = C.byKey(m.commands, C.keyOf(e)); if (!c || m.L && e.key !== 'Escape') return; e.preventDefault(); if (run(c.id) === false && m.why) say.textContent = m.why; };
+  const key = (/** @type {KeyboardEvent} */ e) => { if (e.defaultPrevented || /** @type {HTMLElement} */ (e.target).closest('input, textarea, select') && e.key !== 'Escape') return; if ((m.isLocked() || m.going()) && e.key !== 'Escape') return; if (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) return; const c = m.byKey(e); if (!c || m.L && e.key !== 'Escape') return; e.preventDefault(); if (run(c) === false && m.why) say.textContent = m.why; };
 
   // ---- the address: where, and whether it is locked. A lock is a step of its own, so that Back undoes it
   let wrote = '', browser = false;
@@ -215,9 +216,9 @@ function create(el, o) {
       if (a) goTo(a, true);
       return !!a;
     },
-    lock: m.lock, commands: m.commands, el,
+    lock: m.lock, get commands() { return m.commands; }, can: m.can, el,
     /** goes to a thing, and is there when this is @param {string} id @param {{ now?: boolean, lock?: boolean, share?: number, ms?: number }} [q] */ async go(id, q = {}) { if (run('eye.go', { id, now: q.now || q.ms === 0, open: q.lock, share: q.share }) === false) return false; for (let i = 0; i < 900 && m.moving && !shut; ++i) await new Promise(r => requestAnimationFrame(r)); return !shut && !!m.scene.of(id) || m.lock.id === id; },
-    fly: (/** @type {View} */ v) => m.fly(v), home: () => run('eye.home'), out: () => run('back'), act: (/** @type {any} */ e) => { if (e.type === 'close') return run('lock.close'); return m.send(e); }, look: (/** @type {View} */ v) => run('eye.look', v), settle,
+    fly: (/** @type {View} */ v) => m.tell('map:eye.fly', { x: v.x, y: v.y, z: v.z }), home: () => run('eye.home'), out: () => run('back'), look: (/** @type {View} */ v) => run('eye.look', { x: v.x, y: v.y, z: v.z }), settle,
     /** Rest while something else is in front. After a while the graphics processor lets go of the pictures too @param {boolean} on */
     rest(on) {
       if (resting === on) return;

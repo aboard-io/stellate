@@ -12,7 +12,7 @@ type CommandArgs = Record<string, any>;
 /** a field of a command that is a constant or a function of the context */
 type Lazy<T> = T | ((ctx: CommandCtx, args: CommandArgs) => T);
 /** what running a command gives back: ops (one undo step), a promise of them, or an effect's result */
-type CommandResult = { bpm:number; first:number } | Op[] | Promise<any> | { files: string[] } | boolean | string | null | undefined | void;
+type CommandResult = { right?: string; left?: string } | { bpm:number; first:number } | Op[] | Promise<any> | { files: string[] } | boolean | string | null | undefined | void;
 
 /** a command (C.def): every action a person can take */
 interface CommandSpec {
@@ -61,18 +61,44 @@ interface CommandSpec {
   placeArg?: string;
   /** it takes no value: it turns its place over (its `on` tells which way it is) */
   toggles?: boolean;
+  /** what else people call it (C.help.find) */
+  words?: string[];
+  examples?: { say: string; args: CommandArgs }[];
+  /** what goes well after it, best first */
+  next?(ctx: CommandCtx, args: CommandArgs): CommandHint[];
+  /** commands that it does a row of at once */
+  spares?: string[];
+  /** it only goes about: nothing in the song changes */
+  goes?: boolean;
   /** what it may be given: name -> 'int' | 'num' | 'bool' | 'str' | 'fn' | 'obj' | 'list' | 'null' | 'any', joined by '|', '?' when optional */
   args?: Record<string, string>;
   [k: string]: any;
 }
 /** what is in front, for the commands that act on it (C.front) */
 interface FrontPlace { track?: number; pattern?: number | null; pad?: number; op?: number; section?: number; notes?: number[] }
+/** something to do now, and why; ask: the arguments that only a person can give */
+interface CommandHint { command: string; args?: CommandArgs; ask?: string[]; why: string }
+/** what was asked for from outside, refused or done (C.heard) */
+interface CommandAsked { command: string; args: CommandArgs; ok: boolean; changed: boolean; why?: string; said?: string; back?: boolean }
+/** how a command ended (C.run): no is never without why; try: what would make it possible, or the names nearest to it */
+interface CommandAnswer { ok: boolean; changed: boolean; said?: string; why?: string; try?: [string, CommandArgs][]; gave?: any }
+/** the help of the command-graph package (ui/lib/command-graph/index.d.ts has it whole) */
+interface CommandHelp {
+  find(text: string, o?: { most?: number }): { id: string; label: string; doc: string; example?: { say: string; args: CommandArgs } }[];
+  about(id: string, args?: CommandArgs): any;
+  way(id: string, args?: CommandArgs): [string, CommandArgs][] | null;
+  next(o?: { most?: number }): CommandHint[];
+  friction(asked?: CommandAsked[]): any;
+  asked: CommandAsked[]; hush(hint: CommandHint): void; clear(): void; close(): void;
+}
 /** how a command is run (C.exec) */
 interface ExecOpts { confirmed?: boolean; merge?: string | null; at?: FrontPlace | null; label?: string; history?: boolean;
   /** the song playing itself (a lane of automation), not something done: no undo step, and not in C.ran */
   played?: boolean; expect?: (ops: Op[]) => boolean;
   /** it is only tried: heard, but no step, not saved and told to nobody, until S88Doc.tried takes it off */
-  trial?: boolean }
+  trial?: boolean;
+  /** C.run asks for the answer whoever listens */
+  answer?: boolean }
 /** a need (C.need): a condition a command can name in its requires */
 interface NeedSpec { name: string; test(ctx: CommandCtx, args: CommandArgs): any; says: string }
 /** a command's range for a control (C.range) */
@@ -102,6 +128,13 @@ interface S88CApi {
   keyName(k: string): string;
   whyNot(id: string, args?: CommandArgs): string;
   exec(id: string, args?: CommandArgs, o?: ExecOpts): any;
+  /** ask for a command and hear how it went, in words; group: several asked for as one step to undo (ui/os/core/ask.js) */
+  run(id: string, args?: CommandArgs, o?: ExecOpts & { group?: string }): Promise<CommandAnswer>;
+  /** told of all that is asked for from outside, refused or done; what it gives stops that */
+  heard(f: (q: CommandAsked) => void): () => void;
+  /** what a family would do as things stand, best first */
+  hints(family: string, f: (ctx: CommandCtx) => CommandHint[]): void;
+  help: CommandHelp;
   /** what is in front; with a place, that put in front first */
   front(to?: FrontPlace): Required<FrontPlace>;
   /** where in the song a command that sets one place writes: 'tracks.$t.level' (several where its arguments choose; none for the others) */

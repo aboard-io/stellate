@@ -1,7 +1,7 @@
 // @ts-check
 // A SOURCE THAT GIVES ITS CHILDREN A PAGE AT A TIME, from a function of yours. What it gives is looked at before it is used, and
 // what is not right is said with what to write. No page of a browser in it. MIT
-import { AtlasError, fault, told } from '../core/faults.js';
+import { FaultError as AtlasError, fault, told } from '../../../command-graph/faults.js';
 /** @typedef {import('../../../../../types/data.js').Source} Source */
 /** @typedef {import('../../../../../types/data.js').Page} Page */
 /** @typedef {import('../../../../../types/data.js').PageAsked} PageAsked */

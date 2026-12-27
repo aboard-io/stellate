@@ -1,0 +1,29 @@
+{
+  "name": "command-graph",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Commands as data: undo, a log that plays again, and proofs of every state.",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./page": {
+      "types": "./page.d.ts",
+      "default": "./page.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "types": "tsc -p ."
+  }
+}

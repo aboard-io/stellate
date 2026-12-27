@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "strict": true, "exactOptionalPropertyTypes": true, "noUncheckedIndexedAccess": true, "noImplicitOverride": true, "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true, "noPropertyAccessFromIndexSignature": true, "noUnusedLocals": true, "noUnusedParameters": true, "useUnknownInCatchVariables": true,
+    "allowJs": true, "checkJs": true, "noEmit": true, "skipLibCheck": false,
+    "target": "esnext", "module": "nodenext", "moduleResolution": "nodenext", "lib": ["esnext", "dom", "dom.iterable"], "types": []
+  },
+  "files": ["index.js", "page.js", "index.d.ts", "page.d.ts"]
+}

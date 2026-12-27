@@ -1,7 +1,7 @@
 // @ts-check
 // IS A THEME GOOD? It is tried on every kind of thing, at each depth, in each state and mode. Each answer says where, what was
 // found, what was wanted and what to write in its place, for a person or a program. No page in it. MIT
-import { AtlasError, fault, words } from '../core/faults.js';
+import { FaultError as AtlasError, fault, words } from '../../../command-graph/faults.js';
 import { PARTS } from '../core/look.js';
 import { BLIND, apart, atLight, lab, ratio, seenBy } from './color.js';
 import { NEED, STATE, compile } from './compile.js';

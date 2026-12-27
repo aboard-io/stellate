@@ -3,7 +3,7 @@
 // gives chunks: a thing and what is in it to some depth, with its places. Here they become things and pages. A chunk that
 // changed is fetched again, and what is not as it was in it is told. No page of a browser in it. MIT
 import { create } from '../../source-http.js';
-import { AtlasError, fault, told } from '../core/faults.js';
+import { FaultError as AtlasError, fault, told } from '../../../command-graph/faults.js';
 
 /** @typedef {import('../../../../../types/data.js').Source} Source */
 /** @typedef {import('../../../../../types/data.js').Item} Item */

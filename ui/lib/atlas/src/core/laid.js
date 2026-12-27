@@ -15,7 +15,7 @@ import { MOST, read } from './data.js';
  * @typedef {{ id: string, from: number, to: number | null }} Part */
 
 /** what no id of a thing has in it */ const CUT = '\n';
-const COLOR = '#8a8f98', number = (/** @type {number} */ n) => n.toLocaleString('en');
+const COLOR = '#8a8f98';
 const idOf = (/** @type {Part} */ p) => `${p.id}${CUT}${p.from}${CUT}${p.to ?? ''}`;
 /** what a range is of, or null for what is a thing @param {string} id @returns {Part | null} */
 function rangeOf(id) {
@@ -47,12 +47,12 @@ const within = r => {
 
 /** @param {Source} source @param {{ layouts?: Record<string, Layout>, layout?: (up: Thing | null) => string | undefined,
  *  aspect?: number, color?: (t: Thing) => string, kind?: (t: Thing) => string, size?: (t: Thing) => number | undefined,
- *  reads?: (t: Thing) => boolean, name?: string }} [o] layout: the name of the one for what
+ *  reads?: (t: Thing) => boolean, name?: string, number?: (n: number) => string }} [o] number: how one is written. layout: the name of the one for what
  *  is in a thing, when it is not to be the last that fits. kind: the kind that a thing is of, when it does not say it itself.
  *  size: the weight of a thing, from its kind. reads: whether its kind makes a page of it. aspect: the width of everything over its height. name: what everything
  *  is called until the source has said it */
 function laid(source, o = {}) {
-  const all = o.layouts || OWN, color = o.color || (t => /^#[0-9a-f]{6}$/i.test(t.data?.color) ? t.data.color : COLOR);
+  const number = o.number || (n => n.toLocaleString('en')), all = o.layouts || OWN, color = o.color || (t => /^#[0-9a-f]{6}$/i.test(t.data?.color) ? t.data.color : COLOR);
   const kindOf = o.kind || (t => t.kind);
   const weightOf = (/** @type {Thing} */ t) => { const v = o.size?.(t); return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : t.size; };
   /** the width of each over its height, which what is in it is laid for @type {Map<string, number>} */
@@ -212,4 +212,4 @@ function hash(s) {
   return (h >>> 0).toString(16);
 }
 
-export { laid, rangeOf, rangesOf, thingOf };
+export { COLOR, laid, rangeOf, rangesOf, thingOf };

@@ -29,32 +29,20 @@ A size is the number of words in the article. The page "About this map" in the s
 
 ## Time
 
-`ui/atlas-time.html` has one axis, which is time, and it alone is zoomed. How long a year is on it goes by how long ago it was:
-`s = -log(1 + (end of this year - t) / 300)`. A decade is as good as even, and over all of time every power of ten has as much room as the next, so
-that people and writing are not a line at the end of a blank. It is one scale for everything, so a moment has one place. Events are named one by one where they fit. Where they do not, they are gathered by a step of the calendar: "312 events, 1789 to 1799", with
+`ui/atlas-time.html` has one axis, which is time, and it alone is zoomed. A year has the same length everywhere, so a moment has one place.
+Events are named one by one where they fit. Where they do not, they are gathered by a step of the calendar: "312 events, 1789 to 1799", with
 names from all through it, those most is written about first, and how many more there are.
-
-Where one window has so much in it that its last year is three times as long as its first, no steps of one length fit, and they are uneven:
-a billion years, a hundred million, and so on to AD 1 and 1500 (`ago`), or three in each of those (`ago3`). Those too low to say anything are
-told with the next. They are always reckoned from all of them, so that moving joins no others.
 
 - `ui/lib/atlas/when.js` has time as a number (years, 0 is 1 BC), the steps of the axis from 5 billion years to a minute, and dates in words.
 - `ui/lib/atlas/time.js` has the view, what is drawn where, and the commands. It draws nothing.
 - `tools/atlas/spaces/time.mjs` answers what is between two moments, by steps of one unit.
 
-Of an article that tells by the date (a timeline, a year, a decade or a century, a history) `gather` reads every line of its lists and tables
-(`tools/atlas/spaces/history.mjs`), and keeps the links of each. What a line leaves out of its date is taken from the headings it stands under, and
-from the page: "July 20" under 1969, "44" under the first century BC. Nothing else is filled in. A line whose date cannot be completed, or does
-not fit under its headings, is left out, and so are births and deaths, which the person's own article tells. A line of such a list or table is an event by its place, however short; out of prose it
-has to be a sentence.
-
 A date is kept as it was given. An event known only to its year is not put on the first of January: when days are shown it is in the foot of
-the page, under "Some time in 1789". What went on from one year to another has the date it began. "Between 1914 and 1918" is all of that, "late
-18th century" is its second half, and "40,000 years ago" is right to two places.
+the page, under "Some time in 1789".
 
 ## The timeline as a table of history
 
-- **The subjects stand side by side**, as in a printed one, under headings that are held at the top. There are only those that there were: Earth and life first, then science (tools), arts, settlements, and states and belief with writing. Where one comes to be, there is a new line of headings; over all of time, where there is no room for that, they are all at the top. A window too narrow for them has them under one another in each box, each with its name.
+- **The subjects stand side by side**, as in a printed one, under headings that are held at the top. There are only those that there were: Earth and life first, then science (tools), arts, settlements, and states and belief with writing. Where one comes to be, there is a new line of headings. A window too narrow for them has them under one another in each box, each with its name.
 - **Text is wrapped**, and is put in as many lines as there is room for. What is known only to its day stays in sight as long as the day does.
 - **Zooming in goes to what there is.** What is pointed at, or else what is near and has much in it, comes a little nearer to the hand with each step; from blank time one is led to the nearest event. Moving up and down is never touched.
 - **What an event is about** is told from its own words, and from the first sentence of its article (`tools/atlas/spaces/subjects.mjs`). On 300 events that another reader sorted, the two agreed on 223.

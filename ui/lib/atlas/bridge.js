@@ -37,7 +37,6 @@ Object.assign(globalThis, {
   S88AtlasTalkView: parts.talkView,
   S88AtlasPeople: parts.peopleView,
   S88AtlasTerm: parts.term,
-  S88AtlasDensity: parts.density,
   S88AtlasTime: parts.time,
   S88AtlasWhen: parts.when,
   S88AtlasLibrary: parts.library,

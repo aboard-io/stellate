@@ -21,7 +21,7 @@
 // window.S88Phrase.
 (function (root) {
 'use strict';
-const BAR = 16;
+const BAR = 16, SIXTEEN = 16; // (steps in a bar of 4/4. o.bar: another metre's, 12 in 3/4)
 const LETTER = /** @type {Record<string, number>} */ ({ c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 });
 const SHARP = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b'], FLAT = ['c', 'db', 'd', 'eb', 'e', 'f', 'gb', 'g', 'ab', 'a', 'bb', 'b'];
 const FLAT_KEYS = new Set([5, 10, 3, 8, 1, 6]); // (F Bb Eb Ab Db Gb: written with flats)
@@ -128,9 +128,10 @@ const bars = text => { const out = []; let depth = 0, cur = ''; for (const ch of
  * turn, < > moving on each time round); or where it fails, and why.
  * o.unit: each place is so many steps (2: an eighth) and the line runs on over the bars; a | goes on to the next bar line.
  * Outside brackets *4 is then four places, not one shared by four, and (3,8) eight
- * @param {string} text @param {{ oct?: number, key?: number, scale?: string, bars?: number, mode?: string, unit?: number }} [o]
+ * @param {string} text @param {{ oct?: number, key?: number, scale?: string, bars?: number, mode?: string, unit?: number, bar?: number }} [o]
  * @returns {{ ok: boolean, notes: PNote[], steps: number, error?: string, at?: number, bar?: number, warn: string[] }} */
 const read = (text, o = {}) => {
+  const BAR = o.bar || SIXTEEN;
   const bs = bars(text), want = Math.max(1, Math.min(256, o.bars || bs.length)); const notes = /** @type {PNote[]} */ ([]), warn = /** @type {string[]} */ ([]);
   /** @type {Item[][]} */ const parsed = [];
   // (a bar goes on from the one before: its octave, and in intervals the note it ended on)
@@ -147,7 +148,7 @@ const read = (text, o = {}) => {
       for (const e of ev) { const s = Math.round(e.t), s1 = Math.round(e.t + e.d); if (Math.abs(e.t - s) > 1e-6 || Math.abs(e.t + e.d - s1) > 1e-6) off = true; notes.push({ s, n: e.n, l: Math.max(1, s1 - s) }); }
       at += span;
     }
-    if (off) warn.push('ROUNDED TO THE STEP: A BAR HAS 16');
+    if (off) warn.push('ROUNDED TO THE STEP: A BAR HAS ' + BAR);
     notes.sort((a, b) => a.s - b.s || a.n - b.n);
     return { ok: true, notes, steps: Math.ceil(at), warn };
   }
@@ -156,7 +157,7 @@ const read = (text, o = {}) => {
     for (const e of ev) { const s0 = e.t * BAR, s1 = (e.t + e.d) * BAR, s = Math.round(s0), l = Math.max(1, Math.round(s1) - s);
       if (Math.abs(s0 - s) > 1e-6 || Math.abs(s1 - Math.round(s1)) > 1e-6) off = true; if (s < BAR) notes.push({ s: b * BAR + s, n: e.n, l: Math.min(l, BAR - s) }); }
   }
-  if (off) warn.push('ROUNDED TO THE STEP: A BAR HAS 16');
+  if (off) warn.push('ROUNDED TO THE STEP: A BAR HAS ' + BAR);
   notes.sort((a, b) => a.s - b.s || a.n - b.n);
   return { ok: true, notes, steps: want * BAR, warn };
 };
@@ -166,8 +167,9 @@ const read = (text, o = {}) => {
  * note taking more than one place @n, a chord [c,e,g], a rest ~; an octave only where it changes
  * (o.mode 'interval': each note from the one before; with o.scale, in steps of it where both notes are on it)
  * o.unit: written to be read with the same unit: places of that length, or the bar in one [ ] where they cannot say it
- * @param {PNote[]} notes @param {{ key?: number, from?: number, steps?: number, mode?: string, scale?: string, unit?: number }} [o] */
+ * @param {PNote[]} notes @param {{ key?: number, from?: number, steps?: number, mode?: string, scale?: string, unit?: number, bar?: number }} [o] */
 const write = (notes, o = {}) => {
+  const BAR = o.bar || SIXTEEN, WAYS = BAR === SIXTEEN ? [1, 2, 4, 8, 16] : BAR % 3 ? [1, 2, 4, 5, 7, 8, 10, 14, 16, BAR] : [3, 1, 2, 4, 6, 12, 24, BAR];
   const key = o.key || 0, from = o.from || 0, ns = notes.filter(x => x.s >= from && (o.steps == null || x.s < from + o.steps));
   const end = o.steps != null ? from + o.steps : Math.max(from + 1, ns.reduce((e, x) => Math.max(e, x.s + x.l), from));
   const nbars = Math.max(1, Math.ceil((end - from) / BAR)); let oct = 4; /** @type {string[]} */ const out = [];
@@ -201,11 +203,11 @@ const write = (notes, o = {}) => {
       return ts;
     };
     /** the best way to share [a, a + len) among 2 to 16 places @param {number} a @param {number} len @returns {Tok[] | null} */
-    function group(a, len) { /** @type {Tok[] | null} */ let b = null; for (const k of [2, 4, 8, 16]) { if (k > len) break; const r = places(a, len, k); if (r && (!b || cost(r) < cost(b))) b = r; } return b; }
+    function group(a, len) { /** @type {Tok[] | null} */ let b = null; for (const k of BAR % 3 ? [2, 4, 8, 16] : [2, 3, 4, 6, 12]) { if (k > len) break; const r = places(a, len, k); if (r && (!b || cost(r) < cost(b))) b = r; } return b; }
     /** how hard a way is to read: a word, a chord, an @ (a rest's less), a group (one inside another more) @param {Tok[]} ts @param {number} [depth] @returns {number} */
     function cost(ts, depth = 0) { return ts.reduce((c, t) => c + 1 + (t.k === 'g' ? 3 + 2 * depth + cost(t.items, depth + 1) : 2 + (t.k === 'n' && inBar.filter(x => x.s === starts[t.j]).length > 1 ? 4 : 0) + (t.m > 1 ? (t.k === 'r' ? 2 : 5) : 0)), 0); }
     /** @type {Tok[]} */ let best = []; let bestCost = Infinity;
-    for (const k of [1, 2, 4, 8, 16]) { const r = places(0, BAR, k); if (r && cost(r) < bestCost) { best = r; bestCost = cost(r); } } // (16 always works: a start a step)
+    for (const k of WAYS) { const r = places(0, BAR, k); if (r && cost(r) < bestCost) { best = r; bestCost = cost(r); } } // (16 always works: a start a step)
     const unitPlaces = o.unit ? places(0, BAR, BAR / o.unit) : null; if (unitPlaces) best = unitPlaces;
     /** @param {Tok[]} ts @returns {string} */
     const say = ts => ts.map(t => {

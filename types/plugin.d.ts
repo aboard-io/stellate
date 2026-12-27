@@ -153,6 +153,8 @@ export interface Join {
   much?: number;
   /** it is there, and steps back behind the others */
   faint?: boolean;
+  /** it goes whichever way the other thing is, with a point at its end, and round what stands between, or behind it */
+  any?: boolean;
   /** along the gap beside what it comes from, under whatever stands between, and in at the foot of where it goes */
   under?: boolean;
   /** what goes through it now, 0 to 1 */

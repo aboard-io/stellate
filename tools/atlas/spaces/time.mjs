@@ -47,10 +47,8 @@ export function moments(events, articles) {
     }
     const name = a.title.replace(/ \([^)]*\)$/, ''), said = e.text.startsWith(name + ': ')
       ? e.text.slice(name.length + 2) : e.text;
-    // (out of prose an event is a sentence: it has words that are not names. A line of a list or a table of a
-    // page that tells by the date is one by its place, however short, if it has words at all)
-    if (e.listed && !/\p{L}{2}/u.test(said)) continue;
-    if (e.kind === 'happened' && !e.listed && e.text !== name &&
+    // (what a list tells is an event when it is a sentence: it has words that are not names)
+    if (e.kind === 'happened' && e.text !== name &&
       (said.length < 30 || (said.match(/(?:^|\s)[a-z]{2,}/g) || []).length < 4)) continue;
     const key = Math.round(e.from * 366) + '|' + said.slice(0, 60);
     if (had.has(key)) continue;
@@ -82,8 +80,10 @@ export function stepsOf(all) {
   /** @param {{ unit: string, from: number, to: number, like?: string }} q @returns {{ unit: string, steps:
    * Step[], loose: Moment[] } | null} */
   const steps = q => {
-    const u = W.unit(q.unit);
-    if (!u || !u.bin || !(q.to > q.from)) return null;
+    const u = W.UNITS.find((/** @type {any} */ x) => x.id === q.unit && x.bin);
+    if (!u || !(q.to > q.from)) return null;
+    // (a step is wider than it is said to be in a leap year, and a month has 31 days)
+    const least = u.years * 1.03;
     /** @type {Step[]} */ const out = [];
     let i = first(W.floor(q.from, u) < q.from ? W.next(W.floor(q.from, u), u) : q.from);
     const end = first(q.to);
@@ -91,8 +91,6 @@ export function stepsOf(all) {
       const at = W.floor(all[i].from + 1e-9 * Math.min(1, u.years), u), next = W.next(at, u);
       /** @type {Step} */
       const s = { from: at, to: next, n: 0, counts: SUBJECTS.map(() => 0), mid: 0, some: [], rest: 0 };
-      // (a step is wider than it is said to be in a leap year, and a month has 31 days)
-      const least = u.edges ? next - at : u.years * 1.03;
       /** @type {Moment[]} */ const l = [];
       const start = i;
       for (; i < all.length && all[i].from < next - 1e-9 * Math.min(1, u.years); ++i) {
@@ -149,7 +147,7 @@ export function stepsOf(all) {
   /** What is only known to within more than a step, and could be anywhere here: "some time in 1789" @param
    * {{ at: number, unit: string, like?: string }} q */
   const loose = q => {
-    const u = W.unit(q.unit);
+    const u = W.UNITS.find((/** @type {any} */ x) => x.id === q.unit);
     if (!u) return null;
     /** @type {Map<string, { from: number, to: number, n: number, some: Moment[] }>} */ const by = new Map();
     for (let i = first(q.at - longest - 1); i < all.length && all[i].from <= q.at; ++i) {

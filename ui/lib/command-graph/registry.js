@@ -2,19 +2,21 @@
 // EVERYTHING THAT CAN BE DONE, BY NAME. Each plug-in's names are inside it: `done` in acme/review is `acme/review:done`
 // outside. A name or a key has one owner. Two of them is an error that names both, unless the later one says that it
 // takes the place of the other. MIT
-import { AtlasError, fault, near } from './faults.js';
-import { plain } from './json.js';
-/** @typedef {import('../../../../../types/command.js').Command} Command */
-/** @typedef {import('../../../../../types/command.js').Effect} Effect */
-/** @typedef {import('../../../../../types/fault.js').Fault} Fault */
+import { FaultError, fault, near } from './faults.js';
+import { plain, wrong } from './json.js';
+/** @typedef {import('./index.js').Command} Command */
+/** @typedef {import('./index.js').Effect} Effect */
+/** @typedef {import('./index.js').Fault} Fault */
 /** the library's own plug-in has no name, and so its commands have no prefix
  * @typedef {{ name: string, needs?: readonly string[], replaces?: readonly string[], state?: any,
- *   settings?: Record<string, any>, commands?: Record<string, Command>, effects?: Record<string, Effect>,
+ *   local?: boolean, passing?: boolean, settings?: Record<string, any>, commands?: Record<string, Command>, effects?: Record<string, Effect>,
  *   kinds?: Record<string, any>, [more: string]: any }} Part */
-/** @typedef {{ id: string, owner: string, name: string, command: Command, keys: readonly string[] }} Entry */
+/** local: its keys are for when what it shows has the focus. They are in no list of all keys, and in nobody's way.
+ * passing: its state is where one is, and not what one has made. To undo gives back what was made, and leaves one where one is
+ * @typedef {{ id: string, owner: string, name: string, command: Command, keys: readonly string[] }} Entry */
 
 const TOUCH = ['bar', 'more', 'tap', 'view', 'inner'];
-const COMMAND = ['doc', 'label', 'pressed', 'input', 'keys', 'touch', 'replaces', 'can', 'does'], EFFECT = ['doc', 'input', 'does'];
+const COMMAND = ['doc', 'label', 'pressed', 'input', 'keys', 'touch', 'replaces', 'can', 'does', 'words', 'examples', 'needs', 'next', 'spares', 'goes'], EFFECT = ['doc', 'input', 'does'];
 const SETTING = ['doc', 'type', 'default', 'choices', 'least', 'most', 'address'];
 const SETTING_TYPES = ['boolean', 'number', 'text', 'choice'];
 const SAFE_NAME = /^[a-zA-Z0-9._-]+$/;
@@ -100,6 +102,14 @@ function register(parts, wanted = {}) {
       for (const k of Object.keys(c || {})) if (!COMMAND.includes(k)) {
         bad('command.option', place, `"${k}" is not something a command has`, COMMAND.join(', '), near(k, COMMAND) || 'leave it out');
       }
+      const help = /** @type {any} */ (c || {});
+      for (const k of ['needs', 'next']) if (help[k] !== undefined && typeof help[k] !== 'function') bad('command.' + k, place, `${k} is not a function`, 'a function that gives a list', k === 'needs' ? `needs: ctx => [['open', {}]]` : `next: ctx => [{ command: 'close', why: '…' }]`);
+      for (const k of ['words', 'spares']) if (help[k] !== undefined && !(Array.isArray(help[k]) && help[k].every((/** @type {any} */ w) => typeof w === 'string'))) bad('command.' + k, place, `${k} is not a list of text`, 'a list of text', `${k}: ['…']`);
+      if (c?.examples !== undefined && !Array.isArray(c.examples)) bad('command.examples', place, 'examples is not a list', 'a list', `examples: [{ say: '…', args: {} }]`);
+      else for (const x of c?.examples || []) {
+        const why = typeof x?.say !== 'string' || !x.say ? 'it does not say what it is for' : wrong(c.input || { type: 'object' }, x.args ?? {});
+        if (why) bad('command.examples', place, why, 'an input that the command takes, and what it is for', `examples: [{ say: '…', args: {} }]`);
+      }
       // (another's command is taken by the same short name: replaces: ['acme/review:done'] with a `done` of its own)
       // (or the command says it itself, and then it may have another name)
       const said = c?.replaces, taken = said && commands.has(said) ? said
@@ -140,7 +150,7 @@ function register(parts, wanted = {}) {
 
   // ---- keys: a person's own come first, and are not a conflict
   /** @type {Map<string, string>} */ const keys = new Map();
-  const seen = new Set();
+  const seen = new Set(), apart = new Map(parts.filter(p => p.local).map(p => [p.name, new Map()]));
   const list = (/** @type {any} */ k) => k == null ? [] : typeof k === 'string' ? [k] : [...k];
   for (const id of Object.keys(wanted)) if (!commands.has(id)) {
     const n = near(id, commands.keys());
@@ -149,17 +159,17 @@ function register(parts, wanted = {}) {
   for (const own of [true, false]) for (const e of commands.values()) {
     if (Object.hasOwn(wanted, e.id) !== own || seen.has(e.id)) continue;
     seen.add(e.id);
-    const got = [];
+    const got = [], mine = apart.get(e.owner) || keys;
     for (const k of list(own ? wanted[e.id] : e.command?.keys)) {
-      const was = keys.get(k);
+      const was = mine.get(k);
       if (was && !own && Object.hasOwn(wanted, was)) continue;
       if (was) bad('key.twice', `${e.owner || 'the library'} commands.${e.name}.keys`, `${k} is the key of ${was} too`, 'one command for a key',
         `another key, or keys: { '${e.id}': null } in the options`);
-      else { keys.set(k, e.id); got.push(k); }
+      else { mine.set(k, e.id); got.push(k); }
     }
     for (const q of commands.values()) if (q.id === e.id) q.keys = Object.freeze(got);
   }
-  if (faults.length) throw new AtlasError(faults);
+  if (faults.length) throw new FaultError(faults);
 
   /** a command, by what it is called in a plug-in, or by its whole name @param {string} name @param {string} [from]
    * @returns {Entry | null} */
@@ -167,9 +177,4 @@ function register(parts, wanted = {}) {
   return { commands, effects, kinds, settings, states, keys, find };
 }
 
-/** One key as it is written in a list. Mod is Ctrl, and Command on a Mac. Shift is said with Mod and with keys of no letter
- * @param {{ key: string, ctrlKey?: boolean, metaKey?: boolean, altKey?: boolean, shiftKey?: boolean }} e */
-const keyOf = e => (e.ctrlKey || e.metaKey ? 'Mod+' : '') + (e.altKey ? 'Alt+' : '')
-  + (e.shiftKey && (e.key.length > 1 || e.ctrlKey || e.metaKey) ? 'Shift+' : '') + (e.key.length === 1 ? e.key.toUpperCase() : e.key);
-
-export { full, keyOf, last, register };
+export { full, last, register };

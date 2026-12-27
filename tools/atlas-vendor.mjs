@@ -12,7 +12,7 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const RECORD = 'ui/lib/atlas/RELEASE.json';
 const WHOLE = [
-  /^ui\/lib\/atlas\//, /^ui\/lib\/surface\/camera\.js$/, /^ui\/vendor\/tlo\//, /^ui\/atlas(-page|-time)?\.(html|css|js)$/,
+  /^ui\/lib\/atlas\//, /^ui\/lib\/command-graph\//, /^ui\/lib\/surface\/camera\.js$/, /^ui\/vendor\/tlo\//, /^ui\/atlas(-page|-time)?\.(html|css|js)$/,
   /^types\//, /^tools\/atlas\//, /^tests\/atlas\//, /^tests\/fixtures\/(atlas|kinds)\//, /^docs\/LIBRARY\.md$/
 ];
 /** the programs that show the library off stay with it, and so does how its tests are served */
@@ -32,6 +32,15 @@ export function release() {
 export function changed() {
   const { files } = release() || { files: {} };
   return Object.keys(files).filter(f => !fs.existsSync(at(f)) || sum(fs.readFileSync(at(f))) !== files[f]);
+}
+
+/** The command graph as a plain script: STELLATE's commands are scripts that load in order, in a page and in node (ui/os/packages.json) */
+export async function script() {
+  const { rolldown } = await import('rolldown');
+  const made = await rolldown({ input: at('ui/lib/command-graph/index.js') });
+  const { output: [{ code }] } = await made.generate({ format: 'iife', name: 'S88CommandGraph' });
+  const to = code.replace(/^var S88CommandGraph = /m, 'window.S88CommandGraph = ');
+  fs.writeFileSync(at('ui/os/core/command-graph.js'), '// MADE by tools/atlas-vendor.mjs from ui/lib/command-graph (Zoom Atlas, MIT). Do not change it here.\n' + to);
 }
 
 /** @param {string} from the library's folder */
@@ -67,6 +76,7 @@ if (process.argv[1] && import.meta.filename === fs.realpathSync(process.argv[1])
     process.exitCode = bad.length ? 1 : 0;
   } else if (from) {
     const r = vendor(path.resolve(from));
+    await script();
     console.log(`Zoom Atlas ${r.version} at ${r.commit.slice(0, 12)}: ${r.count} files${r.gone.length ? ', ' + r.gone.length + ' taken away' : ''}`);
   } else {
     console.log('node tools/atlas-vendor.mjs <folder of the library> | --check');

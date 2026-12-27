@@ -617,8 +617,8 @@ declare var S88Chords: S88ChordsApi;
 type PNote = { s: number, n: number, l: number };
 interface S88PhraseRead { ok: boolean; notes: PNote[]; steps: number; error?: string; at?: number; bar?: number; warn: string[] }
 interface S88PhraseApi {
-  read(text: string, o?: { oct?: number, key?: number, scale?: string | number[], bars?: number, mode?: 'interval', unit?: number }): S88PhraseRead;
-  write(notes: PNote[], o?: { key?: number, from?: number, steps?: number, mode?: 'interval', unit?: number, scale?: string | number[] }): string;
+  read(text: string, o?: { oct?: number, key?: number, scale?: string | number[], bars?: number, bar?: number, mode?: 'interval', unit?: number }): S88PhraseRead;
+  write(notes: PNote[], o?: { key?: number, from?: number, steps?: number, bar?: number, mode?: 'interval', unit?: number, scale?: string | number[] }): string;
   readTracker(text: string): S88PhraseRead;
   writeTracker(notes: PNote[], o?: { key?: number, from?: number, steps?: number }): string;
   rows(notes: PNote[], o?: { key?: number, from?: number, steps?: number }): string[];
@@ -629,8 +629,8 @@ interface S88PhraseApi {
   retro(ns: PNote[], from: number, steps: number): PNote[];
   harmonize(ns: PNote[], by: number, key: number, scale: string): PNote[];
   stepBy(n: number, by: number, key: number, scale: string): number;
-  scaleOf(scale: string | number[]): number[];
-  name(n: number): string;
+  scaleOf(key: number | string | number[], scale?: string | number[]): number[];
+  name(n: number, key?: number, scale?: string | number[]): string;
   /** a fugue from a figure: a voice each, the length in steps, what it did in words */
   fugue(subject: PNote[], o?: { voices?: number, key?: number, scale?: string, upto?: number }): { voices: PNote[][], len: number, plan: string[], stage: number, ends: number[] }; FUGUE_STAGES: string[];
   /** notes at random inside bounds that move over the phrase (a tendency mask) */
@@ -642,6 +642,16 @@ interface S88PhraseApi {
   CASCADE_MAX: number;
 }
 declare var S88Phrase: S88PhraseApi;
+
+// ======================================================================= accompany.js: window.S88Accompany, what goes under a tune
+interface AccChord { root: number; tones: number[]; name: string; bass?: number }
+interface S88AccompanyApi {
+  STYLES: string[]; chord(word: string): AccChord | null; chords(text: string): { bars: AccChord[][]; error?: string }; inKey(key: number, scale: string): AccChord[];
+  harmonise(tune: any[], o: { from: number; bars: number; bar: number; beat: number; key: number; scale: string }): AccChord[][];
+  under(bars: AccChord[][], o: { from: number; bar: number; beat: number; style?: string; low?: number; tune?: any[]; key: number; scale: string }): any[];
+  quicken(notes: any[], o: { each: number; key: number; scale: string; only?: (n: any) => boolean }): any[];
+}
+declare var S88Accompany: S88AccompanyApi;
 
 // ======================================================================= counterpoint.js: window.S88Counterpoint, two lines by the old rules
 type CPNote = { s: number, n: number, l: number };

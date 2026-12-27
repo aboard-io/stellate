@@ -3,7 +3,7 @@
 // is one whole number, found by its kind, its color, its depth, its state and how open it is, and a row under that number has
 // every color of it. A row is made when it is first asked for; after that a frame reads and works nothing out. No page. MIT
 import { smooth } from '../../math.js';
-import { AtlasError, fault } from '../core/faults.js';
+import { FaultError as AtlasError, fault } from '../../../command-graph/faults.js';
 import { isColor, lab, lum, mix, ratio, readable } from './color.js';
 import { STEPS } from '../core/label.js';
 import { CODE, FILLS, INKS, STATES, defineTheme, faultsOf, rulesOf, themeOf, whole } from './theme.js';

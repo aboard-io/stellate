@@ -1,8 +1,8 @@
 // @ts-check
 // IS A PLUG-IN WELL MADE? What can be seen of it alone: its name, its parts, and that each has what it needs. What depends on
 // the others in the list, such as a name that two have, is seen when an atlas is made of them. MIT
-import { AtlasError, fault, near } from './faults.js';
-import { register } from './registry.js';
+import { FaultError as AtlasError, fault, near } from '../../../command-graph/faults.js';
+import { register } from '../../../command-graph/registry.js';
 import { rulesOf } from '../look/theme.js';
 /** @typedef {import('../../../../../types/plugin.js').Plugin} Plugin */
 

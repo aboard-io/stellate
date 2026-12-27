@@ -1,6 +1,6 @@
 // @ts-check
 // WHAT WENT WRONG: a code, a place, what was found, what was wanted, and what to write in its place. MIT
-/** @typedef {import('../../../../../types/fault.js').Fault} Fault */
+/** @typedef {import('./index.js').Fault} Fault */
 
 /** @param {string} code @param {string} at @param {string} found @param {string} wanted @param {string} repair
  * @param {unknown} [cause] @returns {Fault} */
@@ -10,11 +10,11 @@ const fault = (code, at, found, wanted, repair, cause) =>
 /** One fault as text, for a person or a log @param {Fault} f */
 const words = f => `${f.code}  ${f.at}  ${f.found}\n  Wanted: ${f.wanted}\n  Write:  ${f.repair}`;
 
-class AtlasError extends Error {
+class FaultError extends Error {
   /** @param {readonly Fault[]} faults */
   constructor(faults) {
     super(faults.map(words).join('\n'));
-    this.name = 'AtlasError';
+    this.name = 'FaultError';
     this.faults = faults;
   }
 }
@@ -32,13 +32,11 @@ function near(name, names) {
 function steps(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; ++i) {
-    const next = [i];
-    for (let j = 1; j <= b.length; ++j) {
-      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    }
+    let left = i;
+    const next = row.map((up, j) => left = j ? Math.min(up + 1, left + 1, /** @type {number} */ (row[j - 1]) + (a[i - 1] === b[j - 1] ? 0 : 1)) : i);
     row = next;
   }
-  return row[b.length];
+  return /** @type {number} */ (row.at(-1));
 }
 
 /** what somebody threw, in words @param {unknown} e */
@@ -46,6 +44,6 @@ const told = e => e instanceof Error ? e.message || e.name : String(e);
 
 /** what was thrown, as a fault. One that is a fault already stays as it is
  * @param {unknown} e @param {(found: string) => Fault} otherwise */
-const faultOf = (e, otherwise) => e instanceof AtlasError && e.faults.length ? e.faults[0] : otherwise(told(e));
+const faultOf = (e, otherwise) => e instanceof FaultError && e.faults.length ? e.faults[0] : otherwise(told(e));
 
-export { AtlasError, fault, faultOf, near, told, words };
+export { FaultError, fault, faultOf, near, told, words };

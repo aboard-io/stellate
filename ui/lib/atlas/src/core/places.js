@@ -1,8 +1,10 @@
 // @ts-check
 // WHAT IS SO, WHICHEVER SHELL SHOWS IT: what is chosen, what is open and who opened it, the question that is asked, the
 // settings. These are the library's own commands. They are a plug-in like any other, but for its name, which is ''. MIT
-import { near } from './faults.js';
-import { same } from './json.js';
+import { MOVES } from '../../commands.js';
+import { near } from '../../../command-graph/faults.js';
+import { same } from '../../../command-graph/json.js';
+import { tongue } from '../../../command-graph/tongue.js';
 /** @typedef {import('../../../../../types/shell.js').OpenPlace} OpenPlace */
 /** `seen` is the same places as `open`, the one that was in front last at the end. `open` keeps its order, as tabs do
  * @typedef {{ chosen: string | null, front: string | null, open: readonly OpenPlace[], seen: readonly string[], asked: any,
@@ -12,7 +14,7 @@ import { same } from './json.js';
 const id = { type: 'string', minLength: 1, maxLength: 2000 }, text = { type: 'string', maxLength: 2000 };
 /** @param {Record<string, any>} properties @param {string[]} [required] @returns {any} */
 const takes = (properties, required = []) => ({ type: 'object', properties, required });
-const VISITS = 100, KEEP = 'Keep it open', LOSE = 'Close without saving';
+const VISITS = 100;
 /** what a map shows and how, before anything was done */
 const LOOK = Object.freeze({ layer: '', scope: null, calm: 'lit', links: false, ground: 'paper', one: false, quiet: false, like: '', turn: '', follow: null });
 /** what a person has done to a shell, before anything was done */
@@ -30,12 +32,14 @@ const shellNow = (s, name = s.shell) => ({ name, ...FRESH, ...s.shells[name] });
 /** a visit, to come back to @param {Own} s */
 const visit = s => [...s.visits, { front: s.front, open: s.open, seen: s.seen, chosen: s.chosen }].slice(-VISITS);
 /** The places that go away have work that is not saved: it is asked, and only then done
- * @param {Own} s @param {readonly string[]} gone @param {readonly [string, any]} again @param {(id: string) => any} thing */
-function held(s, gone, again, thing) {
+ * @param {Own} s @param {readonly string[]} gone @param {readonly [string, any]} again @param {(id: string) => any} thing
+ * @param {import('../../../command-graph/tongue.js').Tongue} t */
+function held(s, gone, again, thing, t) {
   const l = gone.filter(p => s.holds[p]?.length);
   if (!l.length) return null;
   const why = l.map(p => `${thing(p)?.name || p}: ${s.holds[p].map(h => h.why).join(', ')}`).join('. ');
-  return { set: { asked: { id: 0, text: why, answers: [KEEP, LOSE], safe: KEEP, then: { [LOSE]: [again] } } } };
+  const keep = t`Keep it open`, lose = t`Close without saving`;
+  return { set: { asked: { id: 0, text: why, answers: [keep, lose], safe: keep, then: { [lose]: [again] } } } };
 }
 /** without these. The focus goes to what opened the one in front, or to the newest that is still open
  * @param {Own} s @param {readonly string[]} gone */
@@ -54,33 +58,35 @@ function without(s, gone) {
   return { open, seen: front === null ? seen : [...seen.filter(p => p !== front), front], front, holds: Object.fromEntries(Object.entries(s.holds).filter(([p]) => !gone.includes(p))) };
 }
 
-/** what is wrong with a setting value, or '' @param {Map<string, any>} settings @param {string} name @param {any} value */
-function wrongSetting(settings, name, value) {
+/** what is wrong with a setting value, or '' @param {Map<string, any>} settings @param {string} name @param {any} value
+ * @param {import('../../../command-graph/tongue.js').Tongue} [t] */
+function wrongSetting(settings, name, value, t = tongue()) {
   const q = settings.get(name);
-  if (!q) { const n = near(name, settings.keys()); return `There is no setting ${name}. ` + (n ? `Did you mean ${n}?` : 'See the settings of the plug-ins'); }
+  if (!q) { const n = near(name, settings.keys()); return t`There is no setting ${name}. ` + (n ? t`Did you mean ${n}?` : t`See the settings of the plug-ins`); }
   const what = { boolean: 'boolean', number: 'number', text: 'string', choice: 'string' }[/** @type {'text'} */ (q.type)];
-  if (typeof value !== what) return `${name} takes ${q.type === 'choice' ? 'one of ' + q.choices.join(', ') : q.type === 'boolean' ? 'true or false' : 'a ' + q.type}`;
-  if (q.type === 'choice' && !q.choices.includes(value)) return `${name} is one of ${q.choices.join(', ')}`;
+  if (typeof value !== what) return t`${name} takes ${q.type === 'choice' ? t`one of ${q.choices.join(', ')}` : q.type === 'boolean' ? t`true or false` : q.type === 'number' ? t`a number` : t`a text`}`;
+  if (q.type === 'choice' && !q.choices.includes(value)) return t`${name} is one of ${q.choices.join(', ')}`;
   if (q.type === 'number' && (!Number.isFinite(value) || value < (q.least ?? -Infinity) || value > (q.most ?? Infinity))) {
-    const low = q.least !== undefined ? `from ${q.least}` : '', high = q.most !== undefined ? `${low ? 'to' : 'up to'} ${q.most}` : '';
-    return `${name} goes ${[low, high].filter(Boolean).join(' ') || 'as a number'}`;
+    const low = q.least !== undefined ? t`from ${q.least}` : '', high = q.most !== undefined ? low ? t`to ${q.most}` : t`up to ${q.most}` : '';
+    return t`${name} goes ${[low, high].filter(Boolean).join(' ') || t`as a number`}`;
   }
   return '';
 }
 
 /** @param {{ shells: () => Record<string, any>, settings: () => Map<string, any>, up: (id: string) => string | null, shell: string,
- *   lenses?: () => Map<string, any>, called?: (shell: string) => string, may?: (id: string) => boolean }} o called: what a person calls a shell. may: whether there may be such a thing, though it is not loaded */
+ *   lenses?: () => Map<string, any>, called?: (shell: string) => string, may?: (id: string) => boolean, t?: import('../../../command-graph/tongue.js').Tongue }} o t: how a sentence is said. called: what a person calls a shell. may: whether there may be such a thing, though it is not loaded */
 function places(o) {
+  const t = o.t || tongue();
   const there = (/** @type {any} */ ctx, /** @type {string} */ p) => !!ctx.thing(p) || !!o.may?.(p);
-  const here = (/** @type {any} */ ctx, /** @type {string} */ p) => there(ctx, p) || `There is no "${p}" here. Give the id of a thing that is there`;
-  const isOpen = (/** @type {any} */ ctx, /** @type {string} */ p) => ctx.open.some((/** @type {any} */ q) => q.id === p) || `${ctx.thing(p)?.name || p} is not open. Open it first`;
+  const here = (/** @type {any} */ ctx, /** @type {string} */ p) => there(ctx, p) || t`There is no "${p}" here. Give the id of a thing that is there`;
+  const isOpen = (/** @type {any} */ ctx, /** @type {string} */ p) => ctx.open.some((/** @type {any} */ q) => q.id === p) || t`${ctx.thing(p)?.name || p} is not open. Open it first`;
   const known = (/** @type {string} */ name) => {
     const l = Object.keys(o.shells()), n = near(name, l);
-    return l.includes(name) || `There is no shell ${name}. ` + (n ? `Did you mean ${n}?` : `Give one of ${l.join(', ')}`);
+    return l.includes(name) || t`There is no shell ${name}. ` + (n ? t`Did you mean ${n}?` : t`Give one of ${l.join(', ')}`);
   };
   const region = (/** @type {any} */ ctx, /** @type {any} */ a, /** @type {string} */ can) => {
     const l = Object.entries(o.shells()[a.shell || ctx.state.shell]?.regions || {}).filter(([, r]) => !can || /** @type {any} */ (r)[can]).map(([k]) => k);
-    return l.includes(a.region) || `${a.region} is not a part of this shell that ${can === 'drag' ? 'has another size' : can === 'folds' ? 'folds' : 'has tabs'}. ` + (l.length ? `Give one of ${l.join(', ')}` : 'It has none');
+    return l.includes(a.region) || t`${a.region} is not a part of this shell that ${can === 'drag' ? t`has another size` : can === 'folds' ? t`folds` : t`has tabs`}. ` + (l.length ? t`Give one of ${l.join(', ')}` : t`It has none`);
   };
   const change = (/** @type {Own} */ s, /** @type {any} */ a, /** @type {(k: any) => any} */ f) => {
     const name = a.shell || s.shell, { name: _, ...k } = shellNow(s, name);
@@ -101,7 +107,7 @@ function places(o) {
     },
     'choose.out': {
       doc: 'Chooses what the chosen thing is in', label: 'Out by one', keys: '[', touch: 'tap',
-      can: ctx => ctx.chosen === null ? 'Nothing is chosen. Choose a thing first' : o.up(ctx.chosen) !== null || 'This is everything',
+      can: ctx => ctx.chosen === null ? t`Nothing is chosen. Choose a thing first` : o.up(ctx.chosen) !== null || t`This is everything`,
       does: ctx => ({ set: { chosen: o.up(/** @type {string} */ (ctx.chosen)) } }),
     },
     'place.open': {
@@ -121,7 +127,7 @@ function places(o) {
         if (was) return s.front === a.id ? { set } : { set: { ...set, seen, visits: visit(s) } };
         const old = a.instead && s.open.find(p => p.id === a.instead);
         if (old) {
-          const q = held(s, [a.instead], ['place.instead', a], ctx.thing);
+          const q = held(s, [a.instead], ['place.instead', a], ctx.thing, t);
           if (q) return q;
           // (it stands where the other stood, and goes back to where that one goes back to)
           return { set: { ...set, open: s.open.map(p => p === old ? { ...old, id: a.id } : p.by === old.id ? { ...p, by: a.id, returnTo: p.returnTo.place === old.id ? { place: a.id, control: null } : p.returnTo } : p),
@@ -139,10 +145,10 @@ function places(o) {
     'place.close': {
       doc: 'Closes an open place, the one in front when nothing is said. It asks first when there is work in it that is not saved', label: 'Close',
       keys: 'Mod+Alt+W', touch: 'bar', input: takes({ id }),
-      can: (ctx, a) => a.id !== undefined ? isOpen(ctx, a.id) : ctx.front !== null || 'Nothing is open in front. Say which place',
+      can: (ctx, a) => a.id !== undefined ? isOpen(ctx, a.id) : ctx.front !== null || t`Nothing is open in front. Say which place`,
       does(ctx, a) {
         const s = /** @type {Own} */ (ctx.state), p = /** @type {string} */ (a.id ?? s.front);
-        return held(s, [p], ['place.shut', { ids: [p] }], ctx.thing) || { run: [['place.shut', { ids: [p] }]] };
+        return held(s, [p], ['place.shut', { ids: [p] }], ctx.thing, t) || { run: [['place.shut', { ids: [p] }]] };
       },
     },
     'place.shut': {
@@ -151,15 +157,15 @@ function places(o) {
     },
     'place.back': {
       doc: 'Goes back to what was open before', label: 'Back', keys: 'Alt+ArrowLeft', touch: 'bar',
-      can: ctx => ctx.state.visits.length > 0 || 'This is where it began',
+      can: ctx => ctx.state.visits.length > 0 || t`This is where it began`,
       does: ctx => ({ run: [['place.visit', { at: ctx.state.visits.length - 1 }]] }),
     },
     'place.visit': {
       doc: 'Goes back to a visit', touch: 'inner', input: takes({ at: { type: 'integer', minimum: 0 }, sure: { type: 'boolean' } }, ['at']),
-      can: (ctx, a) => !!ctx.state.visits[a.at] || 'There was no such visit',
+      can: (ctx, a) => !!ctx.state.visits[a.at] || t`There was no such visit`,
       does(ctx, a) {
         const s = /** @type {Own} */ (ctx.state), v = s.visits[a.at];
-        const q = !a.sure && held(s, s.open.map(p => p.id).filter(p => !v.open.some((/** @type {any} */ n) => n.id === p)), ['place.visit', { ...a, sure: true }], ctx.thing);
+        const q = !a.sure && held(s, s.open.map(p => p.id).filter(p => !v.open.some((/** @type {any} */ n) => n.id === p)), ['place.visit', { ...a, sure: true }], ctx.thing, t);
         if (q) return q;
         const open = v.open.filter((/** @type {any} */ p) => there(ctx, p.id)), ids = open.map((/** @type {any} */ p) => p.id);
         const seen = v.seen.filter((/** @type {string} */ p) => ids.includes(p));
@@ -173,7 +179,7 @@ function places(o) {
         settings: { type: 'object', additionalProperties: true }, sure: { type: 'boolean' } }, ['open']),
       does(ctx, a) {
         const s = /** @type {Own} */ (ctx.state), ids = [...new Set(/** @type {string[]} */ (a.open))].filter(p => there(ctx, p));
-        const q = !a.sure && held(s, s.open.map(p => p.id).filter(p => !ids.includes(p)), ['place.set', { ...a, sure: true }], ctx.thing);
+        const q = !a.sure && held(s, s.open.map(p => p.id).filter(p => !ids.includes(p)), ['place.set', { ...a, sure: true }], ctx.thing, t);
         if (q) return q;
         const kept = s.open.filter(p => ids.includes(p.id)), front = a.front !== undefined && ids.includes(a.front) ? a.front : null;
         const open = [...kept, ...ids.filter(p => !kept.some(k => k.id === p)).map(p => ({ id: p, by: null, returnTo: { place: null, control: null } }))];
@@ -217,7 +223,7 @@ function places(o) {
     'map.look': {
       doc: 'Changes what a map shows, and how', touch: 'inner',
       input: takes({ set: { type: 'object', properties: Object.fromEntries(Object.keys(LOOK).map(k => [k, {}])) }, failed: { type: 'boolean', description: 'it could not be shown, and is as it was: there is nothing to take back' } }, ['set']),
-      can: (ctx, a) => Object.keys(a.set).some(k => !same(ctx.state.look[k], a.set[k])) || 'The map shows that already',
+      can: (ctx, a) => Object.keys(a.set).some(k => !same(ctx.state.look[k], a.set[k])) || t`The map shows that already`,
       does(ctx, a) {
         const was = ctx.state.look, set = { look: { ...was, ...a.set } };
         return a.failed ? { set } : { set, back: [['map.look', { set: Object.fromEntries(Object.keys(a.set).filter(k => k in was).map(k => [k, was[k]])) }]] };
@@ -227,23 +233,23 @@ function places(o) {
       doc: 'Colors things by what a lens measures, or by their kind again when none is named', label: 'Color by', touch: 'more', input: takes({ name: text }),
       can(ctx, a) {
         const l = [...o.lenses?.().keys() || []], n = a.name && near(a.name, l);
-        if (!a.name || l.includes(a.name)) return (ctx.state.look.layer || '') !== (a.name || '') || 'The colors say that already';
-        return `There is no lens ${a.name}. ` + (n ? `Did you mean ${n}?` : l.length ? `Give one of ${l.join(', ')}` : 'No plug-in has one');
+        if (!a.name || l.includes(a.name)) return (ctx.state.look.layer || '') !== (a.name || '') || t`The colors say that already`;
+        return t`There is no lens ${a.name}. ` + (n ? t`Did you mean ${n}?` : l.length ? t`Give one of ${l.join(', ')}` : t`No plug-in has one`);
       },
       does(ctx, a) {
         const q = a.name && o.lenses?.().get(a.name);
-        return { run: [['map.look', { set: { layer: a.name || '' } }]], say: q ? `Colored by ${q.name}: from ${q.ends[0]} to ${q.ends[1]}` : 'Colored by kind' };
+        return { run: [['map.look', { set: { layer: a.name || '' } }]], say: q ? t`Colored by ${q.name}: from ${q.ends[0]} to ${q.ends[1]}` : t`Colored by kind` };
       },
     },
     'ask': {
       doc: 'Asks a question that must be answered', touch: 'inner',
       input: takes({ id: { type: 'integer' }, text, answers: { type: 'array', items: { ...text, minLength: 1 }, minItems: 1, maxItems: 6 }, safe: text }, ['id', 'text', 'answers', 'safe']),
-      can: (ctx, a) => ctx.state.asked ? 'Another question is asked already' : a.answers.includes(a.safe) || 'The safe answer must be one of the answers',
+      can: (ctx, a) => ctx.state.asked ? t`Another question is asked already` : a.answers.includes(a.safe) || t`The safe answer must be one of the answers`,
       does: (ctx, a) => ({ set: { asked: { ...a, then: {} } } }),
     },
     'ask.answer': {
       doc: 'Answers the question that is asked', label: 'Answer', touch: 'view', input: takes({ answer: text }, ['answer']),
-      can: (ctx, a) => !ctx.state.asked ? 'Nothing is asked' : ctx.state.asked.answers.includes(a.answer) || `Give one of ${ctx.state.asked.answers.join(', ')}`,
+      can: (ctx, a) => !ctx.state.asked ? t`Nothing is asked` : ctx.state.asked.answers.includes(a.answer) || t`Give one of ${ctx.state.asked.answers.join(', ')}`,
       does: (ctx, a) => ({ set: { asked: null }, run: ctx.state.asked.then[a.answer] || [] }),
     },
     'place.instead': {
@@ -255,9 +261,9 @@ function places(o) {
       does: (ctx, a) => ({ set: { holds: Object.fromEntries(Object.entries(ctx.state.holds).filter(([p]) => p !== a.id)) } }),
     },
     'setting.set': {
-      doc: 'Changes a setting', label: 'Change a setting', touch: 'more', input: takes({ name: { ...text, minLength: 1 }, value: {} }, ['name', 'value']),
-      can: (ctx, a) => wrongSetting(o.settings(), a.name, a.value) || true,
-      does: (ctx, a) => ({ set: { settings: { ...ctx.state.settings, [a.name]: a.value } } }),
+      doc: 'Changes a setting. Without a value it is as it was at first', label: 'Change a setting', touch: 'more', input: takes({ name: { ...text, minLength: 1 }, value: {} }, ['name']),
+      can: (ctx, a) => a.value !== undefined ? wrongSetting(o.settings(), a.name, a.value, t) || true : a.name in ctx.state.settings || t`It is as it was at first`,
+      does(ctx, a) { const { [a.name]: _, ...rest } = ctx.state.settings; return { set: { settings: a.value === undefined ? rest : { ...rest, [a.name]: a.value } } }; },
     },
     // ---- the shell is a person's own, and is in no address and no undo
     'shell.use': {
@@ -294,7 +300,13 @@ function places(o) {
   };
   return { name: '', state, commands, settings: { type: { doc: 'The size of all type', type: 'number', default: 1, least: 1, most: 4 } } };
 }
-/** while a question is asked, only its answer is taken @param {Own} own @param {string} command */
-const refuseAsked = (own, command) => own.asked && command !== 'ask.answer' ? `First answer this: ${own.asked.text}` : '';
+/** what a command sees of all this. Done again, it is done to what was chosen then, whatever is chosen now @param {Own} own */
+const sees = own => ({ place: placeOf(own), chosen: own.chosen, front: own.front, open: own.open, look: own.look, settings: own.settings });
+const keeps = ['chosen'], GOING = { 'choose': ['choose', 'choose.out'], 'eye.at': ['eye.at'], ...MOVES };
+/** what an engine must know of all this: ui/lib/command-graph/engine.js */
+const rules = Object.freeze({ sees, keeps, moves: GOING });
+/** while a question is asked, only its answer is taken @param {Own} own @param {string} command
+ * @param {import('../../../command-graph/tongue.js').Tongue} [t] */
+const refuseAsked = (own, command, t = tongue()) => own.asked && command !== 'ask.answer' ? t`First answer this: ${own.asked.text}` : '';
 
-export { KEEP, LOSE, placeOf, places, refuseAsked, shellNow, wrongSetting };
+export { placeOf, places, refuseAsked, rules, shellNow, wrongSetting };

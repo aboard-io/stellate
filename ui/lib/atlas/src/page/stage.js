@@ -2,7 +2,7 @@
 // THE STAGE (decision 17 of docs/LIBRARY.md). Each open place and each view is one element, a child of the stage from when it
 // is mounted until it is closed. It is never moved in the page and never made again: only where it stands, how large it is
 // and whether it is seen changes. So the caret, the scroll and the sound go on through every change of shell. MIT
-import { plain } from '../core/json.js';
+import { plain } from '../../../command-graph/json.js';
 import { uniqueId, SIGNS, h, renew, sign, stops } from './dom.js';
 /** @typedef {import('../core/shell.js').Box} Box */
 /** @typedef {{ key: string, place: string | null, view: string | null, el: HTMLElement, head: HTMLElement, box: HTMLElement, body: any, box0: Box | null,

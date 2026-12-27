@@ -136,8 +136,7 @@ try {
       await p.evaluate(() => time.run('time.home'));
       await p.waitForFunction(() => !time.moving);
       await p.mouse.move(box.x + box.width / 2, box.y + box.height * y);
-      // (to about a month: closer than a day there is only what is known to the hour)
-      for (let n = 0; n < 17; ++n) {
+      for (let n = 0; n < 30; ++n) {
         await p.keyboard.down('Control');
         await p.mouse.wheel(0, -60);
         await p.keyboard.up('Control');

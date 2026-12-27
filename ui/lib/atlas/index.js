@@ -32,7 +32,6 @@ export * as talk from './talk.js';
 export * as talkView from './talk-view.js';
 export * as peopleView from './people-view.js';
 export * as term from './term.js';
-export * as density from './density.js';
 export * as time from './time.js';
 export * as when from './when.js';
 export * as library from './src/index.js';
