@@ -12,8 +12,8 @@ let section = {
     },
     "worn-bits": {
       title: "Fewer steps", sound: "effect:CRUSHER", input: "drums",
-      say: "The wave is drawn again with a coarse pencil: fewer heights to choose from, and fewer moments. Take the bits down and quiet sounds turn to gravel. Take the rate down and false notes appear above the true ones.",
-      dials: {bits: "Bits", rate: "Rate", drive: "Drive", tone: "Tone"},
+      say: "The wave is drawn again with a coarse pencil: fewer heights to choose from, and fewer moments. Turn up the bits lost and quiet sounds turn to gravel. Turn up the moments skipped and false notes appear that nobody played.",
+      dials: {bits: "Bits lost", rate: "Moments skipped", drive: "Drive", tone: "Tone"},
       draw: [["steps", "bits", "rate"]],
     },
   },

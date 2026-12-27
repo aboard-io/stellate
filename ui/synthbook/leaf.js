@@ -23,7 +23,7 @@ async function drawer(page, turned = {}, share = () => null) {
   }
   if (page.sound.startsWith('thing:')) { const it = JSON.parse(await root.S88L.fetchText('synthbook/shapes/' + page.sound.slice(6) + '.json')); return { svg: (w, high) => { const wide = Math.min(w, 760); return S.svg(S.fit(it, wide, high || Math.round(Math.min(380, wide * 0.9))), { label }); } }; }
   const face = page.sound.startsWith('racks:') && (root.S88Classics?.defs || {})[page.sound.slice(6).replace(/-/g, '')];
-  if (face && face.controls) return { svg: w => S.svg(S.panel(face, Math.min(w, face.w), share), { label }) };
+  if (face?.controls?.length) return { svg: w => S.svg(S.panel(face, Math.min(w, face.w), share), { label }) };
   if (drawn || page.sound.startsWith('racks:') || /^kits:/.test(page.sound)) return { moves: true, svg: (w, _h, now, small) => S.svg(S.blocks(small ? [['wave', 0.7]] : [['wave', 0.7], ['filter', 0.6, 0.3], ['curve', 0.1, 0.5]], w, share, now), { label }) };
   const patch = (await Play().song(page, { set: turned, notes: [] })).tracks[0].patch, op = shaped(patch);
   if (op) return { model: true, svg: (w, high) => S.svg(S.model(op, patch, w, high, keyOf(page)), { label, cls: 'is-model' }), op };

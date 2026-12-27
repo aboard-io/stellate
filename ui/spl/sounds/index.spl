@@ -47,6 +47,16 @@ let book = {
     "synth/analog/triphammer": "skins",
     "synth/digital/glass": "skins",
   },
+  # the dials of a record's page, where what the record takes away is not to be turned on its drawing
+  dials: {
+    "synth/analog/five-voice-poly-mod": {cutoff: "Cutoff", res: "Resonance", fEnv: "Envelope to filter", pmFlt: "Poly-mod to filter", pmFreq: "Poly-mod to pitch"},
+    "synth/prehistory/ondes": {touche: "Touch", cutoff: "Timbre", spPalme: "Speaker with strings", spReson: "Speaker with springs", ring: "Ring"},
+    "synth/prehistory/theremin": {vibDepth: "Vibrato depth", vibRate: "Vibrato rate", tone: "Tone", vol: "Volume"},
+    "synth/modular/west-distributor": {
+      "dial1.speed/hz": "Speed of the first dial", "dial2.speed/hz": "Speed of the second dial", "dial3.speed/hz": "Speed of the third dial",
+      "dial4.speed/hz": "Speed of the fourth dial", "mixer.m12/amt": "Folded wave", "generators.shake/amt": "FM depth",
+    },
+  },
   words: {
     drawings: {
       res: "Resonance", env: "Envelope to filter", envMod: "Envelope to filter", fEnv: "Envelope to filter", envAmt: "Envelope to filter", sub: "Sub-octave", mod: "Ensemble",
