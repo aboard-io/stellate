@@ -40,7 +40,11 @@ A.CLIP_SETTINGS = SETTINGS;
 const settled = (clip, set, real) => {
   const o = { ...clip };
   for (const k in set) { const r = SETTINGS[k]; if (!r) throw new Error('a clip has no ' + k); o[k] = Array.isArray(r) ? clamp(Number(set[k]) || 0, r[0], r[1]) : r === 'text' ? String(set[k]).slice(0, 40) : set[k]; }
-  if (real && ('fadeIn' in set || 'fadeOut' in set)) { const g = K.geo(o, T, clock(M.song)), all = g.len * g.loops; if ('fadeIn' in set) o.fadeIn = Math.min(o.fadeIn, all - (set.fadeOut == null ? o.fadeOut || 0 : 0)); if ('fadeOut' in set) o.fadeOut = Math.min(o.fadeOut, all - (o.fadeIn || 0)); }
+  if (real && ('loops' in set || 'fadeIn' in set || 'fadeOut' in set)) {
+    const g = K.geo(o, T, clock(M.song));
+    const first = 'fadeIn' in set && !('fadeOut' in set) ? 'fadeOut' : 'fadeIn';
+    return K.fades(o, g.len * g.loops, first);
+  }
   return K.tidy(o);
 };
 /** @type {(c: CommandCtx, a: CommandArgs) => any} */ const compAt = (c, a) => comps(c).find(x => x.id === a.id);
@@ -65,6 +69,15 @@ C.defs('audio', [
   { ...base, id: 'clip.duplicate', args: { ...one, grid: 'num?' }, label: 'DUPLICATE CLIP', icon: 'dup', when: free, tip: 'The same clip again, after this one, on the grid if one is given', run: (c, a) => { const x = clipAt(c, a), end = take(x.media) ? K.geo(x, T, clock(c.s)).end : x.at + 16, n = { ...x, at: a.grid ? Math.ceil((end - 1e-6) / a.grid) * a.grid : end }; return put(c, clips(c).concat([n]), n); } },
   { ...base, id: 'clip.remove', args: one, label: 'DELETE CLIP', short: 'REMOVE', icon: 'trash', when: free, tip: 'Take a clip off the track. Its recording stays, for Undo', run: (c, a) => put(c, clips(c).filter((_, i) => i !== kOf(c, a))) },
   { ...base, id: 'clip.reverse', args: one, label: 'REVERSE CLIP', icon: 'flip', when: free, on: (c, a) => !!(clipAt(c, a) || {}).rev, tip: 'Play a clip backwards. The recording is not changed', run: (c, a) => { const x = clipAt(c, a); return change(c, a, { ...x, rev: x.rev ? 0 : 1 }); } },
+  { ...base, id: 'clip.speed', args: { ...one, value: 'num' }, label: 'CLIP SPEED', icon: 'studioTape', when: (c, a) => {
+      if (!known(c, a)) return false;
+      const x = clipAt(c, a);
+      return a.value == null || a.value >= 1 / 16 && a.value <= 16
+        && K.atSpeed(x, a.value, T, clock(c.s)) !== x;
+    },
+    whyNot: (c, a) => known(c, a) ? 'That speed is outside the range for this clip' : WHY(c, a),
+    tip: 'Play a clip slower or faster, as tape does: its pitch goes with it. 1 is as recorded, 0.5 half as fast and an octave down', gen: () => ({ value: 0.5 }),
+    run: (c, a) => change(c, a, K.atSpeed(clipAt(c, a), clamp(a.value, 1 / 16, 16), T, clock(c.s))) },
   { ...base, id: 'clip.mute', args: one, label: 'MUTE CLIP', icon: 'mute', when: free, on: (c, a) => !!(clipAt(c, a) || {}).mute, tip: 'Silence one clip', run: (c, a) => { const x = clipAt(c, a); return change(c, a, { ...x, mute: x.mute ? 0 : 1 }); } },
   { ...base, id: 'clip.set', args: { ...one, set: 'obj' }, label: 'EDIT CLIP', noIcon: 'settings', when: (c, a) => free(c, a) && !!a.set && Object.keys(a.set).every(k => SETTINGS[k]), tip: 'Settings of a clip: its name, gain (dB), pitch (semitones), loops, fades (frames) and their curve, its tempo (bpm) and whether it keeps to the song\'s (lock), its warp mode, grain and flux, its colour, its attacks (hits)', gen: (c, r) => ({ set: { gain: -Math.floor(r() * 12) } }),
     run: (c, a) => change(c, a, settled(clipAt(c, a), a.set, !!take(clipAt(c, a).media))) },

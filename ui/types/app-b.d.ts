@@ -105,7 +105,9 @@ interface S88AppApi {
   toArrange(): void; // (audio.js)
   AUDIO_TOOLS: AudioTool[]; // (audio.js)
   /** the takes no song in the history points at, let go */
-  audioGc(): void; // (audio.js)
+  openRecorded(result: { song: any, media?: TakeFile[] }, current: () => boolean,
+    open: (song: any) => boolean): Promise<boolean>;
+  audioGc(): Promise<any> | void; // (audio.js)
   sungMoved(notes: any[], op: string, from: number, to: number, grown: number): any[]; // (audio.js)
   audioParts: {
     rateOf(cl: { media: number } | null | undefined): number; TOOLS: AudioTool[]; st(): UiState['audio']; takeOf(id: number): Take | undefined;

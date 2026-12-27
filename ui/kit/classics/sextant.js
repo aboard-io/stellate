@@ -20,9 +20,22 @@ const keysOf = (track, face, box) => { const key = root.S88Wholes.headOf(face.no
   return { get: () => (p() || { value: 0 }).value, set: (v, n) => { root.S88Keep?.stale(box); root.S88C.exec('track.knobs', { t: track, set: { [key]: v } }, { label: face.name + ' ' + msg('sextant-keys'), merge: 'sextant keys ' + track + ' ' + n }); const at = root.S88Hosts.at(root.S88.song, track); if (at) root.S88RackStudio.state.seen = root.S88.song.micro[at.design]; } }; };
 const live = small => (box, track, face, hand) => {
   if (!hand || !F()) return () => {};
-  const M = page(track + ' ' + face.name); let held = false; const rack = LF().hold(track, face, hand, { id: ID, busy: () => held }), push = rack.push, done = rack.done; rack.push = (s, on) => { held = on; push(s, on); }; rack.done = () => { held = false; done(); };
+  const id = track + ' ' + face.name, M = page(id); let held = false; const rack = LF().hold(track, face, hand, { id: ID, busy: () => held }), push = rack.push, done = rack.done; rack.push = (s, on) => { held = on; push(s, on); }; rack.done = () => { held = false; done(); };
   M.mount(box.querySelector('.sx-in'), { rack, hand, small, sounds: () => !!root.S88True.sounds(track), keys: keysOf(track, face, box), move: !!M.page }); const pic = box.querySelector('.sx-still'); if (pic) pic.remove();
-  const pace = root.S88True.pace(box), see = () => { const t = root.performance.now(); if (pace.due(t, held)) M.see(t); }; see.pause = () => rack.stop(); return see;
+  const pace = root.S88True.pace(box), see = () => {
+    if (!root.S88True.seen(box)) { M.pause(); return; }
+    const t = root.performance.now();
+    if (pace.due(t, held)) M.see(t);
+  };
+  see.pause = () => {
+    rack.stop();
+    if (box.isConnected) M.pause();
+    else if (made.get(id) === M) {
+      M.stop();
+      made.delete(id);
+    }
+  };
+  return see;
 };
 const GROUPS = () => [...[1, 2, 3, 4, 5, 6].map(n => ({ id: 'op' + n, title: msg('sextant-group-op', { op: n }), keys: X().OP.map(q => 'op' + n + '.' + q[0]) })),
   { id: 'voice', title: msg('sextant-group-voice'), keys: ['algorithm', 'feedback', 'sync', 'transpose', 'smooth'] }, { id: 'lfo', title: msg('sextant-group-lfo'), keys: X().ALLV.filter(q => q[0].startsWith('lfo.')).map(q => q[0]) }, { id: 'pitch', title: msg('sextant-group-pitch'), keys: X().ALLV.filter(q => q[0].startsWith('pitch.')).map(q => q[0]) }];

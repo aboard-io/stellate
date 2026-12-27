@@ -134,6 +134,7 @@ has only its own sound, and the box's notes are in the plain view.
 | `five` | Wheels of 10 and 16 teeth: five against eight |
 | `swing` | Ovals lean on the beat |
 | `fourth` | A clutch lets a fill in each fourth bar |
+| `harp` | A step wheel rolls a chord at each half bar |
 | `breath` | Two bellows breathe chords, and a rod is there to be joined to a control |
 | `empty` | The movement alone |
 

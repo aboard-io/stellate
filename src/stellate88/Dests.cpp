@@ -289,6 +289,7 @@ std::vector<DestDef> build() {
         put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_BUSPLACE, 0, 1, 0, false, "STAGE" }, g + " DEPTH", "EFFECTS", k, 0);
     }
     for (int k = 0; k < maxPads; ++k) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_PADDEPTH, 0, 0, 0, false, "DRUMS" }, "PAD " + std::to_string(k + 1) + " DEPTH", "PADS", k, 0);
+    put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_STAGE, 0, 0, 0, false, "STAGE" }, "STAGE LEVEL", "EFFECTS", 5, 0);
     return d;
 }
 } // namespace
@@ -368,7 +369,7 @@ int padStripDest(int pad) {
     return pad < 8 ? first + std::max(pad, 0) * 5 : more + (std::min(pad, maxPads - 1) - 8) * 5;
 }
 
-int stageDest(int k) { static const int first = destIndex("DEPTH"); return first + k; }
+int stageDest(int k) { static const int first = destIndex("DEPTH"), level = destIndex("STAGE LEVEL"); return k == 5 ? level : first + k; }
 int busPlaceDest(int bus) { static const int first = destIndex("BUS A PAN"); return first + bus * 2; }
 int padDepthDest(int pad) { static const int first = destIndex("PAD 1 DEPTH"); return first + std::clamp(pad, 0, maxPads - 1); }
 
