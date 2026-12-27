@@ -334,7 +334,7 @@ interface UiState {
   cubeSel: Record<string, number>;
   /** the cube laid over the page large (cube.focus, EXPAND), by its id; null: none */
   cubeFocus: string | null; cubeGallery?: number; cubeRec: Record<string, number>; pathAxis: number; pathEdit: number;
-  room: { won: number; id: string; title: string; genre: string; tab: string; ab: number; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; keys: number; tries: number; done: boolean[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; sel: number; rolls: number; progs: Record<number, number>; praise: string; pre: number; paused: number; coach?: string };
+  room: { won: number; goes: number; part: number; cheer: number; hand: number; id: string; title: string; genre: string; tab: string; ab: number; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; keys: number; tries: number; done: boolean[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; sel: number; rolls: number; progs: Record<number, number>; praise: string; pre: number; paused: number; coach?: string };
   course: { open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number };
   /** KEY ZONES (59): the zone end the next key sets (LEARN; seen: the engine's last key when it was armed), Web MIDI on */
   midi: { tab: number; out: string[]; offset: number[]; clock: number[]; src: number; clockIn: string; web?: number };
@@ -875,6 +875,11 @@ interface S88WorldApi {
   trackOf(song: Song): number; trackName(r: WorldThing): string;
 }
 declare var S88World: S88WorldApi;
+
+/** ui/os/core/ending.js: window.S88Ending, how long what was made in a lesson is heard before the next step */
+interface EndingAt { pos?: number | null; loop?: number; bar?: number; bpm?: number; read?: number; heard?: boolean }
+interface EndingWait { left: number; all: number; part: number; go: boolean; held: boolean; now: number; key: string }
+declare var S88Ending: { long(o: EndingAt): number; next(w: EndingWait | null, o: EndingAt & { now: number; playing?: boolean; held?: boolean; edits?: any }): EndingWait; read(s: string): number };
 /** any scale, by name or by its notes (ui/os/music/scales.js) */
 interface S88ScaleRead { steps: number[]; name: string; period?: number; key?: number; id?: string; error?: undefined; word?: undefined }
 interface S88KnownScale { name: string; group: string; steps: number[]; id?: string }

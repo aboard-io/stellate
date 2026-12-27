@@ -34,7 +34,7 @@ const close = () => {
     if (C?.when('room.leave')) C.exec('room.leave');
   } finally {
     try { n.view?.close?.(); }
-    finally { n.kernel.close(); n.el.remove(); }
+    finally { n.unwatch(); n.kernel.close(); n.el.remove(); }
   }
 };
 
@@ -45,7 +45,7 @@ function mount(stage, what, host = {}) {
   const say = h('p.lr-say', { role: 'status' }, msg('lesson-room-getting-the-instruments-ready'));
   const el = h('section.lr', { 'aria-label': what.title || what.id }, say);
   stage.replaceChildren(el);
-  const n = now = { id: what.id, el, kernel: root.S88Kernel.open({ sound: true }), raf: 0, w: null, view: null, opened: null };
+  const n = now = { id: what.id, el, kernel: root.S88Kernel.open({ sound: true }), raf: 0, w: null, view: null, opened: null, unwatch: root.S88Done.watch() };
   n.opened = n.kernel.ready.then(async (/** @type {any} */ w) => {
     if (now !== n) return;
     n.w = w;
@@ -96,7 +96,8 @@ function build(n, what, host, say) {
   const on = k.button('', () => { if (after && after.next && host.enter) host.enter(after.next.id); }, { main: true }), map = k.button(msg('lesson-room-all-lessons'), () => { if (after) after.open(); }); on.hidden = map.hidden = true;
   /** @type {any} */ let after = null; // (the subject this lesson is one of: the lesson after it, and the map it is on)
   if (host.map) host.map(what.id).then(x => { if (now !== n || !x) return; after = x; bar._live = ''; }).catch(() => { /* (it is on no map) */ });
-  const bar = h('div.lr-bar', null, play, show, back, next, on, map);
+  const stay = k.button(msg('lesson-room-stay'), () => ex('room.stay'), { title: msg('lesson-room-stay-here-until-you-press') });
+  const bar = h('div.lr-bar', null, play, show, stay, back, next, on, map);
   const body = h('div.lr-body.lr-' + spec.surface, null, view.el);
   say.textContent = M.libraryLoaded ? '' : msg('lesson-room-the-samples-are-still-loading');
   if (!M.libraryLoaded) { const was = M.onLibrary; M.onLibrary = () => { if (was) was(); if (now === n && /still loading/.test(say.textContent || '')) say.textContent = ''; }; }
@@ -104,19 +105,26 @@ function build(n, what, host, say) {
 
   // a new step is read first: where its words have gone off the top (a phone, after the hands were busy below), the page goes
   // back to them, once the hand that finished the step before has let go
-  let held = false, told = U.room.step + ':' + !!U.room.finished;
-  n.el.addEventListener('pointerdown', () => { held = true; }, true);
-  for (const e of ['pointerup', 'pointercancel']) n.el.addEventListener(e, () => { held = false; }, true);
+  let told = U.room.step + ':' + !!U.room.finished;
   const tell = () => {
-    const at = U.room.step + ':' + !!U.room.finished; if (at === told || held || U.room.phase === 'show') return;
+    const at = U.room.step + ':' + !!U.room.finished; if (at === told || root.S88Done.held() || U.room.phase === 'show') return;
     told = at; if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start', behavior: root.S88Kit.reduced?.() ? 'auto' : 'smooth' });
   };
 
+  // A step is done: it is said where it was done and on the card, and the music plays on (hearOut, in os/app/rooms.js)
+  let cheers = U.room.cheer;
+  const cheer = () => {
+    if (U.room.cheer === cheers) return; cheers = U.room.cheer;
+    const bar = w.S88Piece.metre(M.song).bar / 4, bpm = M.song.bpm, at = A.playing() && M.heardSteps ? M.heardSteps() : null, D = root.S88Done;
+    D.mark({ bpm, at: meter, next: at == null ? null : (4 - at % 4) * 15000 / bpm });
+    if (U.room.step >= steps.length - 1) D.whole({ bpm, bar, over: view.el.getBoundingClientRect(), things: D.made(view.el) });
+  };
   const top = () => {
     const R = U.room, s = step(), fin = !!R.finished, watching = R.phase === 'show', sc = fin || watching || !steps.length ? null : A.roomScore();
-    live(count, fin + ':' + R.step, () => {
+    live(count, fin + ':' + R.step + ':' + !!R.won, () => {
       count.textContent = fin || !steps.length ? '' :
         msg('lesson-room-step-of', { step: R.step + 1, steps: steps.length });
+      if (R.won || fin) count.append(root.S88Done.tick(18), msg('lesson-room-done'));
       goal.textContent = fin ? msg('lesson-room-finished', { name: title }) : s ? sentence(s.goal) : '';
       card.hidden = !steps.length;
     });
@@ -131,25 +139,28 @@ function build(n, what, host, say) {
       meter.setAttribute('aria-valuenow', String(Math.round(sc.at * 100))); meter.setAttribute('aria-valuetext', sentence(sc.text)); score.textContent = sentence(sc.text);
     });
     live(dots, R.step + ':' + R.done.join(), () => [...dots.children].forEach((li, i) => { li.className = R.done[i] ? 'is-done' : ''; const b = /** @type {HTMLElement} */ (li.firstElementChild); if (i === R.step && !fin) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }));
-    live(bar, [fin, watching, R.won, R.step, s && (s.show || []).length, !!R.busy].join(':'), () => {
+    live(bar, [fin, watching, R.won, R.goes, R.step, s && (s.show || []).length, !!R.busy].join(':'), () => {
       bar.hidden = false;
       back.disabled = !R.step || fin;
       play.hidden = !!view.ownPlay;
-      show.hidden = fin || !s || !(s.show || []).length;
+      stay.hidden = !R.goes;
+      show.hidden = fin || !!R.goes || !s || !(s.show || []).length;
       show.disabled = watching || !!R.busy;
       next.hidden = !steps.length;
       next.set(fin ? msg('lesson-room-start-again') : R.step >= steps.length - 1 && (R.won || !after) ? msg('lesson-room-finish') : R.won ? msg('lesson-room-next') : msg('lesson-room-skip'));
       map.hidden = !after || !fin; on.hidden = !after || !fin || !after.next; if (after && after.next) on.set(msg('lesson-room-the-next-lesson', { name: after.next.title })); next.classList.toggle('lab-main', on.hidden); next.classList.toggle('is-won', !!R.won);
     });
+    live(next, R.goes ? String(Math.round(R.part * 200)) : '', () => { next.style.setProperty('--part', R.goes ? R.part.toFixed(3) : '0'); });
     live(play, String(sounding()), () => play.set(sounding() ? msg('app-stop') : msg('app-play'), sounding() ? 'stop' : 'play'));
   };
   const frame = () => {
     if (now !== n) return;
     n.raf = requestAnimationFrame(frame);
     if (!n.el.isConnected) return close();
+    U.room.hand = root.S88Done.held() ? 1 : 0;
     w.S88Host.nextFrame(); A.beat(w.S88Host.now()); // (what the commands keep for a frame is asked again)
     if (A.room() && A.room() !== spec) { if (view.close) view.close(); cancelAnimationFrame(n.raf); return build(n, what, host, say); } // (another genre: another lesson)
-    top(); view.paint(); tell();
+    top(); view.paint(); cheer(); tell();
   };
   frame();
   // (which step it is, and of which genre, is in the address: HOUSE.3)

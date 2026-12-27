@@ -895,6 +895,7 @@ lesson-text-your-own = Your own
 # To the step before.
 lesson-room-all-lessons = All lessons
 lesson-room-back = Back
+lesson-room-done = Done
 lesson-room-edit-spl = Edit SPL
 # The lesson called $name is done.
 lesson-room-finish = Finish
@@ -909,6 +910,9 @@ lesson-room-show-me = Show me
 # To the next step, without doing this one.
 lesson-room-skip = Skip
 lesson-room-start-again = Start again
+# Keep this step of a lesson open, instead of going on to the next one.
+lesson-room-stay = Stay
+lesson-room-stay-here-until-you-press = Stay on this step until you press Next
 lesson-room-step = Step { $index }: { $goal }
 # Which step of the lesson this is.
 lesson-room-step-of = { $step } of { $steps }
@@ -1958,6 +1962,7 @@ spl-word-write = Write one sample into a delay line (once per sample).
 card-again = Again
 card-back = Back
 card-close-the-tutorial = Close the tutorial
+card-done = Done
 card-dismiss-and-don-t-show-again = Dismiss and don’t show again
 card-drag-to-move-it = Drag to move it
 card-fold-the-card = Fold the card
@@ -1972,6 +1977,8 @@ card-show-me = Show me
 card-silent = Silent
 card-skip = Skip
 card-skip-for-now = Skip for now
+# Keep this step of a tutorial open, instead of going on to the next one.
+card-stay = Stay
 card-start-in-a-new-song = Start in a new song
 card-start-tutorial = Start tutorial
 card-take-the-tour = Take the tour
