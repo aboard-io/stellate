@@ -77,7 +77,7 @@ A genre is one small SPL program in [ui/spl/genres](../ui/spl/genres). Its lines
 - **Up to six more players** beside the four.
 - **Metres as they are counted**, such as `"2+2+2+3/8"`.
 - **Dials** say how it is played. They are described below.
-- **Returns** say what each player does when a part comes back: [How a part comes back](GENRES.md#how-a-part-comes-back). What was heard of them is in [GOOD-SONG.md](GOOD-SONG.md#stage-two-steps-1-to-4).
+- **Returns** say what each player does when a part comes back: [How a part comes back](GENRES.md#how-a-part-comes-back). What was heard of them is in [GOOD-SONG.md](GOOD-SONG.md#stage-two-steps-1-to-4-and-6).
 
 One table of fields, in [genre-spl.js](../ui/genre-spl.js), says how each is written, read, checked, offered as you type and compared with the parent. The Studio's genre page, the source browser, the REPL and the tools all use it. `node tools/genres.js` runs the scripts and writes `ui/genres.json`; `--check` fails if the two differ. The move changed no song at three seeds in 463 genres. 48 changed on purpose, where the swing now comes from the script, and 5 went back to one chord.
 
