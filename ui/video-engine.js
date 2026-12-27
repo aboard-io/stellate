@@ -2558,6 +2558,8 @@ function sceneReady(sc, frac = 0.45) {
   }
   return ok && beats > 0;
 }
+/** a sound for the line that draws one, in a picture where nothing plays */
+const HUM = Float32Array.from({ length: 512 }, (_, i) => 0.6 * Math.sin(i / 512 * Math.PI) * Math.sin(i * 0.09));
 /** draw a scene as it is at `frac` of its length, its clock at `sec`. false: a picture it needs has not come yet */
 function still(canvas, sc, frac, sec, cv) {
   if (!sceneReady(sc, frac)) return false;
@@ -2568,7 +2570,7 @@ function still(canvas, sc, frac, sec, cv) {
   try {
     const g = canvas.getContext('2d');
     if ((sc.objects || []).some(o => o.kind === 'VSE')) { rt.vseLastTick = -1e9; rt.vseLastGen = ''; }
-    renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: null, bpm: 120, cv }, sec * 1000, null, false);
+    renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: HUM, bpm: 120, cv }, sec * 1000, null, false);
   } finally { rt.timeSec = was; rt.vseLastTick = tick; rt.vseLastGen = ''; rt.still = wasStill; }
   return true;
 }

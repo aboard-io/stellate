@@ -141,8 +141,8 @@ function make(s) {
   const jumps = (/** @type {number} */ amount) => [{ ...kick, port: 'SCALE', amount }];
   /** pictures one after another: lengths in beats */
   const cuts = (/** @type {string} */ role, /** @type {number[]} */ lens, /** @type {(k: number) => any} */ more, read = false) => { let at = 0, by = ''; return lens.map((len, k) => { const o = more(k), one = picture(by = next(role, o.by || by, read), o), last = k === lens.length - 1; const q = { ...one, id: 'shot' + (k + 1), at, len: last ? 0 : len }; at += len; return q; }); };
-  /** quiet pictures: each fades into the next, on two layers in turn */
-  const fades = (/** @type {string} */ role, /** @type {number} */ beats, /** @type {any} */ o, read = false) => cuts(role, bars(beats, still), () => o, read).map((q, k, l) => ({ ...q, len: k < l.length - 1 ? q.len + 2 : 0, ...(k % 2 ? { layer: 2, fadeIn: 2, fadeOut: k < l.length - 1 ? 2 : 0 } : {}) }));
+  /** quiet pictures, one after another at the back: each fades in over the one before, which stays until it is there */
+  const fades = (/** @type {string} */ role, /** @type {number} */ beats, /** @type {any} */ o, read = false) => cuts(role, bars(beats, still), () => o, read).map((q, k, l) => ({ ...q, len: k < l.length - 1 ? q.len + 2 : 0, ...(k ? { fadeIn: 2 } : {}) }));
   const near = (/** @type {number} */ a, /** @type {number} */ z) => moves({ scale: a }, { scale: z });
   const wave = () => ({ ...THING, id: 'line', kind: 'WAVE', name: 'The sound', layer: 1, blend: 'SCREEN', style: 'NEON', color: L.pal[1], at: 0, len: 0, ...moves({ y: tall ? 84 : 82, w: 100, h: tall ? 10 : 18, opacity: 70 }, {}) });
   const words = (/** @type {string} */ id, /** @type {string} */ text, /** @type {any} */ o) => ({ ...wordsOf(L, tall, id, text), ...o });

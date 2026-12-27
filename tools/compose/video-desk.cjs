@@ -29,7 +29,7 @@ const fills = o => ['VSE', 'CLIP', 'PHOTO', 'BOX', 'SOLID'].includes(o.kind) && 
 const seen = (sc, o, beat) => o.visible !== false && !((sc.layers || [])[o.layer] || {}).mute && (o.at || 0) <= beat + 1e-6 && (!o.len || o.at + o.len > beat + 1e-6);
 /** what a picture is, so that two can be told apart */
 const looks = o => [o.kind, o.clip && o.kind === 'CLIP' ? o.clip + '@' + (o.from || 0) : o.kind === 'PHOTO' ? o.photo : o.kind === 'VSE' ? o.gen : '', o.clipLook, o.tapePrint ? o.tapePrint.length : ''].join(' ');
-const behind = (sc, beat) => sc.objects.filter(o => fills(o) && seen(sc, o, beat)).sort((a, b) => a.layer - b.layer)[0];
+const behind = (sc, beat) => sc.objects.filter(o => fills(o) && !(o.kind === 'BOX' && o.start.opacity < 90) && seen(sc, o, beat)).reverse().sort((a, b) => a.layer - b.layer)[0]; // (of two on a layer the later one is over the other)
 const follows = o => (o.react && o.react !== 'OFF') || (o.patch || []).some(r => r.amount);
 const words = o => String(o.text || '').trim().split(/\s+/).filter(Boolean).length;
 const light = hex => { const n = parseInt(String(hex).slice(1), 16) || 0, f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); };
@@ -69,7 +69,7 @@ function lacks(song, film, VE = {}) {
   // (no picture stands longer than two bars or five seconds and a bit, and the last bar has one)
   let was = '', since = 0;
   for (let b = 0; b < all * BEATS; ++b) {
-    const q = l.find(x => b < (x.at + x.bars) * BEATS), sc = q || l.at(-1), o = q && behind(sc, b - sc.at * BEATS), now = o ? looks(o) + o.color : '';
+    const q = l.find(x => b < (x.at + x.bars) * BEATS), sc = q || l.at(-1), o = q && behind(sc, b - sc.at * BEATS), now = o && /^(shot|half)\d/.test(o.id) ? looks(o) + o.color : ''; // (what a hand put there stands as long as the hand likes)
     if (now !== was) { was = now; since = b; } else if (now && (b - since) === Math.ceil(Math.max(BEATS * 2, 5.4 / beat))) out.push(`one picture for longer than ${((b - since) * beat).toFixed(1)} s from bar ${since / BEATS + 1}`);
   }
   if (l.at(-1)?.objects.some(o => o.visible !== false && o.kind === 'BOX' && o.end.opacity > 90 && fills({ ...o, start: o.end }) && light(o.color) < .02 && spans(l.at(-1), o)[1] >= l.at(-1).bars * BEATS)) out.push('it is black before the music ends');
