@@ -1117,7 +1117,25 @@ bool done(kind::Mem m) { return noteOf(m).phase == 2; }
 // taken): what moves into the new note is taken out of it, and the rest of it dies under the finger as before. The
 // other strings' and the box's modes move whole (nothing touched them); the string's own partials at the same pitch
 // keep a share (the finger rests on the string a moment before it lets go: the highs go), at their own phase, so no
-// two plucks of a ringing string are the same. Partials the new length has no place for stay behind and die
+// two plucks of a ringing string are the same. Partials the new length has no place for stay behind and die.
+// A note is worked out CHUNK samples at a time, so the string stands as it will be when what is already worked out has been
+// heard. What moves is turned back by as much, sounds in the new note from now, and is taken out of what the old one still
+// has to play: left there, it was heard twice for those samples, once ahead of itself, a tick at the pluck
+void unheard(Note& l, float (&moved)[CHUNK]) { // MOVED taken out of what L has yet to play, through all that comes after its modes
+    float s1[NBOX] = {}, s2[NBOX] = {}, k1 = 0, k2 = 0, dx = 0, dy = 0;
+    for (int t = l.at; t < l.nOut; ++t) {
+        float y = moved[t - l.at];
+        if (l.box)
+            for (int m = 0; m < NBOX; ++m) { const float o = l.xA2[m] * y + s1[m]; s1[m] = l.xA1[m] * (y - o) + s2[m]; s2[m] = y - l.xA2[m] * o; y = o; }
+        if (l.pickup) { const float p = l.pickB0 * y + l.pickA1 * k1 + l.pickA2 * k2; k2 = k1; k1 = p; y = p; }
+        if (l.pedK > 0) y *= l.ped;
+        const float hp = y - dx + l.dcA * dy; dx = y; dy = hp;
+        l.out[t] -= hp;
+    }
+    if (l.box) for (int m = 0; m < NBOX; ++m) { l.xS1[m] -= s1[m]; l.xS2[m] -= s2[m]; }
+    if (l.pickup) { l.pickY1 -= k1; l.pickY2 -= k2; }
+    l.dcX -= dx; l.dcY -= dy;
+}
 void inherit(float* mem, float* was, float* live) {
     Note& n = *reinterpret_cast<Note*>(mem);
     Note& o = *reinterpret_cast<Note*>(was);
@@ -1125,6 +1143,8 @@ void inherit(float* mem, float* was, float* live) {
     if (o.phase != 1 || n.phase != 1 || o.sr != n.sr || o.nM <= 0 || o.nM > MAXM) return;
     settle(o); if (l) settle(*l);
     part(o); if (l) part(*l); // (the finger takes the struck string's part, not what the others picked up)
+    const int ahead = std::clamp(o.nOut - o.at, 0, CHUNK);
+    float moved[CHUNK] = {};
     float ang[MAXM], heard = 1e-20f; // (the loudest a partial's swing is heard, squared)
     if (n.nHit > 0) for (int j = 0; j < n.nStr; ++j) heard = std::max(heard, n.fed[j] * n.fed[j] + n.top[j] * n.top[j]);
     for (int j = 0; j < n.nM; ++j) ang[j] = float(s88m::atan2(double(n.pi[j]), double(n.pr[j])));
@@ -1144,6 +1164,10 @@ void inherit(float* mem, float* was, float* live) {
             n.zr[best] = n.zi[best] = 0; n.pr[best] = o.pr[j]; n.pi[best] = o.pi[j]; n.dmp[best] = o.dmp[j]; n.turn[best] = o.turn[j]; n.fed[best] = n.top[best] = 0; n.part[best] = 0; ang[best] = a;
         }
         float gr = keep * o.zr[j], gi = keep * o.zi[j];
+        for (int t = ahead; t-- > 0;) { // (back by a sample: over the pole)
+            const float pr = n.pr[best], pi = n.pi[best], d = 1 / (pr * pr + pi * pi), r = (gr * pr + gi * pi) * d;
+            gi = (gi * pr - gr * pi) * d; gr = r; moved[t] += gr;
+        }
         if (n.nHit > 0 && best < n.nStr) { // (the new pluck's modes are its swing: the old one's sound is turned back into that)
             const float wr = n.fed[best], wi = n.top[best], d = std::max(wr * wr + wi * wi, 0.01f * heard), r = (gr * wr + gi * wi) / d;
             gi = (gi * wr - gr * wi) / d; gr = r;
@@ -1151,6 +1175,7 @@ void inherit(float* mem, float* was, float* live) {
         n.zr[best] += gr; n.zi[best] += gi;
         if (l) { l->zr[j] -= keep * o.zr[j]; l->zi[j] -= keep * o.zi[j]; }
     }
+    if (l && ahead > 0) unheard(*l, moved);
     pad(n);
     float l0 = 0; for (int j = 0; j < n.nM; ++j) l0 += (std::fabs(n.zr[j]) + std::fabs(n.zi[j])) * loudness(n, j);
     n.level0 = std::max(n.level0, l0);

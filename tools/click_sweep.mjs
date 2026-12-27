@@ -3,12 +3,15 @@
 // by sound, and answers 1 if anything does.
 //   node tools/click_sweep.mjs                 all of it, some minutes
 //   node tools/click_sweep.mjs melody/ chords- only the things and lessons whose names have one of these in them
+//   node tools/click_sweep.mjs --part 0/4      every fourth of them, for one core of four
 //   S88_ENGINE_DIR=build/heap node ...         with an engine of your own
 import { createRequire } from 'node:module';
 import { readdirSync } from 'node:fs';
 import { heard } from './clicks.mjs';
 
-const want = process.argv.slice(2), wanted = (/** @type {string} */ id) => !want.length || want.some(w => id.includes(w));
+const want = process.argv.slice(2), cut = want.indexOf('--part'), [part, parts] = cut < 0 ? [0, 1] : want.splice(cut, 2)[1].split('/').map(Number);
+let nth = 0; // (a lesson is one: its steps share their tracks)
+const wanted = (/** @type {string} */ id) => (!want.length || want.some(w => id.includes(w))) && nth++ % parts === part;
 const H = createRequire(import.meta.url)('../tests/headless.js').boot(); await H.ready;
 const W = /** @type {any} */ (globalThis).window, A = W.S88App, M = W.S88, seen = new Map(), by = new Map();
 let things = 0, bad = 0;
