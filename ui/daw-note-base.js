@@ -1,7 +1,8 @@
 // THE BASE, in the note editor (ui/daw-notes.js): what a piece for two hands is written over, and adjusted.
 //   row     the chord of each bar, over that bar, under its number. A press gives another one, or another way to play it, and the
 //           left hand follows (score.chord). Those that have the tune's notes say so
-//   offer   one line over the grid: what would help now, and why (C.help.next). A press does it, and the cross puts it away
+//   begin   a new piece: its metre, key and length, in one small form (score.begin)
+//   offer   one button beside the tools: what would help now, and why (C.help.next). A press does it, and the cross puts it away
 // All that is done here is the graph's (ui/os/app/score.js, ui/os/app/pointer.js). Defines window.S88DawNoteBase.
 (function () {
 'use strict';
@@ -10,12 +11,33 @@ document.head.append(h('style', null, `
 .nech { position: absolute; left: 0; top: 20px; height: var(--nech); width: 100%; border-top: 1px solid #d0d5d5 }
 .pl .nech button { position: absolute; top: 1px; bottom: 1px; min-height: 0; padding: 0 6px; border: 0; border-radius: 3px; background: #fff; box-shadow: inset 0 0 0 1px #aab1b2; color: #1c1e21; font: inherit; font-size: 14px; font-weight: 700; line-height: 1; text-align: start; white-space: nowrap; overflow: clip; cursor: pointer } .nech span { position: sticky; left: calc(var(--kw) + 6px) }
 .pl .nech button:hover { box-shadow: inset 0 0 0 2px #1c1e21 } .pl .nech button:focus-visible { outline: 3px solid var(--pl-hot); outline-offset: -2px }
+.pl-pop .nenew { display: grid; gap: 12px; padding: 6px 12px 12px; font-size: 14px } .nenew > :is(div, label) { display: grid; grid-template-columns: 54px 1fr; align-items: center; gap: 12px; font-weight: 600 } .nenew .pl-seg button { min-width: 48px } .nenew > .pl-b { justify-self: end; padding: 0 18px }
 .neof { display: flex; align-items: center; gap: 3px } .nebar > .neof { flex: 1 1 210px; min-width: 0; max-width: 540px }
 .pl .neof .do { flex: 1 1 0; min-width: 0; max-width: 360px; min-height: 36px; padding: 0 12px 0 9px; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 6px; align-items: center; align-content: center; text-align: start; line-height: 1.2 }
 .neof .do > :first-child { grid-area: 1 / 1 / 3 / 2 } .neof .do > :is(b, span) { grid-column: 2 } .neof .do > :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .neof .do > b { font-size: 14px; font-weight: 600 } .neof .do > span { font-size: 12px; font-weight: 500; color: #4a5052 }
 .pl .neof .off { flex: none; min-width: 30px; min-height: 36px; padding: 0 6px; display: grid; place-items: center }
 @media (max-width: 820px) { .neof { flex: none } .pl .neof .do { max-width: none; min-height: var(--tap); padding-block: 6px } .pl .neof .off { min-width: var(--tap); min-height: var(--tap) } .neof .do > span { white-space: normal; font-size: 13px } }`));
 
+/** a new piece for two hands @param {any} g @param {any} el what it is asked from */
+function begin(g, el) {
+  const now = { meter: '3/4', key: 'G', bars: '8' }, form = h('form', { class: 'nenew', onsubmit: async e => {
+    e.preventDefault(); P.closeMenu();
+    const r = await C.run('score.begin', { ...now, bars: +now.bars });
+    if (!r.ok) return g.say?.(r.why);
+    window.S88Surface.visit('t0.notes', 0);
+  } });
+  const one = (name, label, list) => h('div', null, h('span', null, label), P.choice(label, list.map(v => [v, v]), now[name], v => { now[name] = v; draw(name + v); }));
+  const KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'F', 'Bb', 'Eb', 'Ab', 'Db'], MINOR = ['Am', 'Em', 'Bm', 'F#m', 'C#m', 'G#m', 'D#m', 'Dm', 'Gm', 'Cm', 'Fm', 'Bbm'];
+  const keys = (label, list) => h('optgroup', { label }, list.map(k => h('option', { value: k, selected: k === now.key }, k)));
+  const draw = at => {
+    form.replaceChildren(one('meter', msg('notes-base-metre'), ['4/4', '3/4', '2/4', '6/8']),
+      h('label', null, h('span', null, msg('notes-base-key')), h('select', { class: 'pl-pick', 'data-k': 'new:key', onchange: e => { now.key = e.target.value; } }, keys(msg('notes-base-major'), KEYS), keys(msg('notes-base-minor'), MINOR))),
+      one('bars', msg('notes-base-bars'), ['8', '16', '32']), h('button', { class: 'pl-b', 'data-k': 'new:begin' }, msg('notes-base-begin')));
+    if (at) [...form.querySelectorAll('button')].find(b => b.dataset.k.endsWith(':' + at.replace(/^(meter|bars)/, '')))?.focus();
+  };
+  draw();
+  P.menu(el, [{ head: msg('notes-base-new') }, form], { label: msg('notes-base-new') });
+}
 const coarse = () => matchMedia('(pointer: coarse)').matches;
 window.S88DawNoteBase = g => {
 const S = () => M.song, ask = async (id, args) => { const r = await C.run(id, args); if (!r.ok) g.say?.(r.why); g.paint(); return r; };
@@ -56,4 +78,5 @@ return {
   },
 };
 };
+window.S88DawNoteBase.begin = begin;
 })();
