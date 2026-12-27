@@ -22,7 +22,7 @@ try {
     assert(!html.includes('@BUILD@'), page);
   }
   // the sounds are asked for as they are: there is no packed copy to ask for
-  assert.match(fs.readFileSync(path.join(out, 'model.js'), 'utf8'), /const romStamp = '';/);
+  assert.match(fs.readFileSync(path.join(out, 'model.js'), 'utf8'), /const PARTS = [^;]*\(null\); \/\* @ROM \*\//);
   assert.equal(make(), '', 'nothing changed, so nothing is made');
   const old = new Date(2000, 0, 1); fs.utimesSync(out + '.json', old, old);
   assert.match(make(), /^build: pages/, 'a page is newer than the folder');

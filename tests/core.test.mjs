@@ -64,7 +64,7 @@ check(b.kind === 'choice' && b.opts[0] === '—' && b.value === 0, 'BASS: none f
 C.act('chord.bass', { p: 0, i: 0 }, b.opts.indexOf('E'));
 check(M.song.progs[0].chords[0].bass === 'E' && C.describe('chord.bass', { p: 0, i: 0 }).text === 'E', 'a bass note by its place (the command takes the note)');
 const n = C.describe('chord.beats', { p: 0, i: 0 });
-check(n.kind === 'number' && n.min === 1 && n.max === 64, 'LENGTH: a number, 1 to 64');
+check(n.kind === 'number' && n.min === 0.25 && n.max === 64, 'LENGTH: a number, a quarter of a beat to 64');
 C.act('chord.beats', { p: 0, i: 0 }, 6);
 check(M.song.progs[0].chords[0].beats === 6, 'its length set');
 // what cannot run says why; what asks, asks the host (headless: no answer, nothing done)
@@ -76,7 +76,7 @@ C.act('prog.rename', { p: 0, value: 'VERSE' });
 check(M.song.progs[0].name === 'VERSE', 'and with one, renames');
 // the song's own values: TEMPO a number, KEY a choice
 const bpm = C.describe('song.bpm'); C.act('song.bpm', {}, 133);
-check(bpm.kind === 'number' && bpm.min === 20 && M.song.bpm === 133 && C.describe('song.bpm').text === '133', 'TEMPO: a number, set');
+check(bpm.kind === 'number' && bpm.min === 1 && M.song.bpm === 133 && C.describe('song.bpm').text === '133', 'TEMPO: a number, set');
 const key = C.describe('song.key'); C.act('song.key', {}, key.opts.indexOf('F#'));
 check(key.kind === 'choice' && C.describe('song.key').text === 'F#', 'KEY: a choice, set by its place');
 // undo is the kernel's, any surface's

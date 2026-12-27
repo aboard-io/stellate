@@ -36,16 +36,24 @@ const sandbox = {
     setItem: (k, v) => storage.set(k, String(v)),
     removeItem: k => storage.delete(k),
   },
-  S88: {
-    SCALE_NAMES: ['MAJOR', 'MINOR', 'DORIAN', 'PHRYGIAN', 'LYDIAN', 'MIXOLYDIAN', 'LOCRIAN', 'HARMONIC MINOR', 'MELODIC MINOR'],
-  },
+  URLSearchParams,
+  location: { search: '', hash: '' },
+  navigator: {},
+  performance,
+  addEventListener() {},
+  fetch: () => Promise.reject(new Error('no network')),
 };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 const ctx = vm.createContext(sandbox);
 
+loadScript(ctx, 'ui/model.js');
 loadScript(ctx, 'ui/os/core/spl.js');
 loadScript(ctx, 'ui/os/music/theory.js');
+loadScript(ctx, 'ui/os/music/chord-kinds.js');
+loadScript(ctx, 'ui/os/music/chord-line.js');
+loadScript(ctx, 'ui/os/music/tuning-line.js');
+loadScript(ctx, 'ui/os/core/defs.js'); // (the tunings with names)
 loadScript(ctx, 'ui/os/music/phrase.js');
 loadScript(ctx, 'ui/os/doc/ops.js');
 loadScript(ctx, 'ui/repl-engine.js');

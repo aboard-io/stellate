@@ -98,7 +98,7 @@ assert.equal(api.t('export-summary', {
 assert.ok(api.t('app-use-on', { name: 'صوت' }).includes('\u2068صوت\u2069'));
 assert.equal(storage['s88.lang'], 'en');
 assert.deepEqual(changes, ['ar-XB', 'en-XA']);
-assert.match(api.t('notes-pattern-bars', { count: 1 }), /One bar/);
+assert.match(api.t('notes-pattern-bars', { count: 1 }), /1\S* bar$/);
 assert.match(api.t('notes-pattern-bars', { count: 2 }), /bars/);
 assert.equal(api.t('voice-open-face', { kind: 'rack' }), 'Open the rack');
 assert.equal(api.t('voice-open-face', { kind: 'unknown' }), 'Open the studio');

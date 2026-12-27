@@ -146,7 +146,7 @@ async function testWorkletAndWebBackend(useSab) {
     performance: { now: () => nowMs },
     AudioWorkletProcessor: class { constructor() { this.port = { onmessage: null, postMessage: () => {}, close: () => {} }; } },
     registerProcessor: (_name, Ctor) => { workletCtx._Ctor = Ctor; },
-    S88Engine: async () => makeMockWasm(),
+    S88Engine: { of: async () => makeMockWasm() },
     console,
   });
   vm.runInContext(fs.readFileSync(path.join(UI, 'worklet.js'), 'utf8'), workletCtx, { filename: 'worklet.js' });
@@ -161,7 +161,7 @@ async function testWorkletAndWebBackend(useSab) {
     atob: s => Buffer.from(s, 'base64').toString('binary'),
     btoa: s => Buffer.from(s, 'binary').toString('base64'),
     TextDecoder, TextEncoder,
-    setTimeout: (fn) => { Promise.resolve().then(fn); return 1; },
+    setTimeout: (fn, ms) => { if (!(ms >= 5000)) Promise.resolve().then(fn); return 1; }, // (a start that takes too long is given up: not here)
     clearTimeout: () => {},
     setInterval: (fn, ms) => { const id = nextIv++; intervals.set(id, { fn, ms }); return id; },
     clearInterval: id => { intervals.delete(id); },
@@ -173,7 +173,7 @@ async function testWorkletAndWebBackend(useSab) {
     location: { search: '', hash: '' },
     navigator: {},
     URLSearchParams,
-    fetch: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(16), text: async () => '[]', json: async () => [] }),
+    fetch: async () => ({ ok: true, arrayBuffer: async () => new Uint8Array([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]).buffer, text: async () => '[]', json: async () => [] }),
     addEventListener: () => {},
     removeEventListener: () => {},
     AudioContext: class {
@@ -216,8 +216,9 @@ async function testWorkletAndWebBackend(useSab) {
   for (const f of ['sound-carry.js', 'web-backend.js']) vm.runInContext(fs.readFileSync(path.join(UI, f), 'utf8'), pageCtx, { filename: f });
   vm.runInContext(fs.readFileSync(path.join(UI, 'bridge.js'), 'utf8'), pageCtx, { filename: 'bridge.js' });
 
-  // Wait for worklet ready + M.ready
-  for (let i = 0; i < 20; ++i) await Promise.resolve();
+  // Wait for worklet ready + M.ready (the page compiles the engine's program, which is true work and not only a promise)
+  for (let i = 0; i < 1000 && !workletProc; ++i) await new Promise(setImmediate);
+  for (let i = 0; i < 200; ++i) await Promise.resolve();
   assert.equal(pageCtx.S88Web.tapMode(), useSab ? 'sab' : 'transfer');
 
   const M = pageCtx.S88;

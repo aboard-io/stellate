@@ -5,7 +5,8 @@ import vm from 'node:vm';
 import { head, pack } from '../tools/targets/web-bundle.mjs';
 
 const files = { 'start.bin': ['a.json', 'b.json'], 'later.bin': ['c.json', 'd.json', 'e.json'] }, data = Object.fromEntries(Object.entries(files).flatMap(([p, l]) => l.map(f => [f, p])));
-const settle = async () => { for (let i = 0; i < 40; ++i) await new Promise(r => setImmediate(r)); };
+// (a pack is unpacked beside the page, on a thread that a busy machine may keep waiting)
+const settle = async () => { for (let i = 0; i < 4; ++i) { await new Promise(r => setTimeout(r, 15)); for (let k = 0; k < 10; ++k) await new Promise(r => setImmediate(r)); } };
 /** a page: what it asked the site for, its clock, and the rest of a pack that was held back */
 function page() {
   const asked = [], rest = {}, timers = []; let at = 0;
