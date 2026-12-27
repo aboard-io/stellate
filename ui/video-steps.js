@@ -56,12 +56,15 @@ const STEPS = {
       else { g.ellipse(x, y, r, r * .7, key, 0, 7); g.fill(); }
     }
     // what a hand scratched, each on its own place of the strip, with the unsteadiness of a hand on every frame
-    for (const m of f.marks || []) {
-      const at = (part - m.at + 1) % 1; if (s.hold < 100 && at > s.hold / 100) continue;
-      const wx = (hash(n * 5 + m.x[0]) - .5) * 1.6, wy = (hash(n * 9 + m.y[0]) - .5) * 1.6;
+    for (const m of Array.isArray(f.marks) ? f.marks : []) {
+      const at = (part - (m?.at || 0) + 1) % 1; if (s.hold < 100 && at > s.hold / 100) continue;
+      // (a song from a file can have anything here: only a place that is said both across and down is drawn)
+      const l = Array.isArray(m?.x) && Array.isArray(m.y) ? m.x.map((x, i) => [x, m.y[i]]).filter(p => p.every(Number.isFinite)) : []; if (!l.length) continue;
+      const wx = (hash(n * 5 + l[0][0]) - .5) * 1.6, wy = (hash(n * 9 + l[0][1]) - .5) * 1.6;
       g.globalAlpha = k; g.strokeStyle = INKS[m.tool] || INKS.SCRATCH; g.lineWidth = m.wide;
-      g.beginPath(); g.moveTo(m.x[0] * W / 100 + wx - .01, m.y[0] * H / 100 + wy);
-      m.x.forEach((x, i) => g.lineTo(x * W / 100 + wx, m.y[i] * H / 100 + wy)); g.stroke();
+      g.beginPath(); g.moveTo(l[0][0] * W / 100 + wx - .01, l[0][1] * H / 100 + wy);
+      for (const [x, y] of l) g.lineTo(x * W / 100 + wx, y * H / 100 + wy);
+      g.stroke();
     }
     return true;
   },
