@@ -27,13 +27,15 @@ const ROOM = { w: 800, d: 600, h: 300, walls: 'WOOD', mix: 50 }, MICS = [[-34, 2
 const SPOTS = /** @type {Record<string, number[]>} */ ({ piano: [40, -130], clavinet: [-200, -120], trombone: [-190, 40], clarinet: [-90, 110], cello: [-60, 40], guitar: [100, 120], snare: [200, 60], marimba: [220, -150], vibraphone: [230, 150] });
 /** a table with nothing on it, and the room about it */
 const empty = () => T.state({ from: 'KEYS', things: [], strings: [], mics: MICS, chosen: -1, room: ROOM });
+/** what answers keys only when a switch of its own is on has it on when somebody plays it: pipes burn by themselves until then @param {any} q @param {number} slot */
+const answers = (q, slot) => { const x = T.at(q, slot), d = T.kind(x.kind).dials.find((/** @type {any} */ o) => o.id === 'KEYS' && o.curve === 'switch'); return d && !(T.value(x, 'KEYS') > 0) ? /** @type {any} */ (T.acts.set(q, { slot, key: 'KEYS', value: 100 })) : q; };
 /** kind stood in the room: { next, slot } or { why } @param {any} s @param {string} kind @param {any} a */
 const stood = (s, kind, a) => {
   const spot = SPOTS[kind] || [0, 60], was = s || empty(), next = T.acts.add(was.room ? was : { ...was, room: ROOM }, { kind, x: a.x ?? spot[0], y: a.y ?? spot[1], turn: a.turn }, []);
   if (typeof next === 'string') return { why: next };
   const slot = next.things.at(-1).slot;
   // (untied: what a string leads to the song no microphone hears. And what the Table's own track plays, it still plays)
-  return { slot, next: T.state({ ...next, strings: next.strings.filter((/** @type {any} */ q) => q[0] !== slot && q[2] !== slot), chosen: s && s.chosen >= 0 ? s.chosen : slot }) };
+  return { slot, next: T.state({ ...answers(next, slot), strings: next.strings.filter((/** @type {any} */ q) => q[0] !== slot && q[2] !== slot), chosen: s && s.chosen >= 0 ? s.chosen : slot }) };
 };
 /** the Table's state set, on its track or on a new one that is the room's @param {any} s @param {any} next @returns {any[]} */
 const kept = (s, next) => {
@@ -82,7 +84,7 @@ const DOES = {
     if (slotAt(s, a.track) !== slot) ops.push(O.set(['tracks', a.track, 'host'], stands(slot, T.called(q, x))));
     // (a string would take it from the microphones; and there is a room as soon as somebody stands in it)
     const out = q.things.find((/** @type {any} */ o) => o.kind === 'out')?.slot, strings = q.strings.filter((/** @type {any} */ o) => !(o[0] === slot && o[2] === out));
-    if (strings.length !== q.strings.length || !q.room) ops.unshift(O.set(['tracks', room(s), 'host', 'state'], T.state({ ...q, strings, room: q.room || ROOM }, T.loop(s))));
+    if (strings.length !== q.strings.length || !q.room || answers(q, slot) !== q) ops.unshift(O.set(['tracks', room(s), 'host', 'state'], T.state({ ...answers(q, slot), strings, room: q.room || ROOM }, T.loop(s))));
     return { ops };
   },
   /** track a.t plays its own sound again. What it stood at stays, and listens */
