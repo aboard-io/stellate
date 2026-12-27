@@ -9,30 +9,43 @@ inline float frame(int mode, FrameRef d, double p, double rate, size_t end, int 
 }
 // One sampler for scalar voices and looping SIMD lanes. Preserve reverse,
 // fractional loop endpoints, slices and the one-shot release transition.
-inline float pcm(OpState& s, const Op& o, const VoiceBlock& b, int k, int u, float pm) {
-    float w = 0;
-    const Sample* sm = b.smp[k];
-    if (sm == nullptr || !sm->data || sm->length() < 2) return 0; // (its frames on their way: it waits where it is)
-    const FrameRef d = sm->data->data();
-    const double end = std::min(s.end, double(sm->length()));
-    double p = s.sp[u];
-    const double rate = b.srate[k][u];
-    const bool loops = sm->loop >= 0 && o.slice == -1 && sm->loop < int(end) - 1;
-    if (o.rev) {
-        if (p <= s.st0) { w = 0; if (u == 0 && sm->loop < 0) { s.done = true; s.st = 0; } }
-        else { w = frame(o.interp, d, std::max(0.0, p), rate, size_t(end), -1); s.sp[u] = p - rate; }
-    } else {
-        // the loop is [loop, end): it comes round when the read point reaches its end (it came round a
-        // sample early, so every loop played a sample short: a single-cycle loop of 36 samples 17 cents
-        // sharp, of 145 samples 5; a 7000-sample organ loop a quarter of a cent).
-        if (loops ? p >= end : p >= end - 1) {
-            if (!loops) { if (u == 0) { s.done = true; s.st = 0; } return 0; }
-            p = sm->loop + std::fmod(p - end, std::max(1.0, end - sm->loop));
-        }
-        if (p < 0) p = 0; // FM can push the read point backwards
-        w = frame(o.interp, d, p, rate, size_t(end), loops ? sm->loop : -1); // (INTERP, section 62)
-        s.sp[u] = p + rate * (1 + pm * 0.04);
+// open() finds for a control block what is the same for each of its samples.
+struct PcmRead {
+    FrameRef d {};
+    double end = 0, st0 = 0, span = 1;
+    size_t last = 0;
+    int loop = -1, mode = 0;
+    bool ready = false, loops = false, rev = false;
+    void open(const OpState& s, const Op& o, const Sample* sm) {
+        ready = sm != nullptr && sm->data && sm->length() >= 2; // (its frames on their way: it waits where it is)
+        if (!ready) return;
+        d = sm->data->data();
+        end = std::min(s.end, double(sm->length()));
+        last = size_t(end);
+        loop = sm->loop; loops = loop >= 0 && o.slice == -1 && loop < int(end) - 1;
+        span = std::max(1.0, end - loop);
+        st0 = s.st0; mode = o.interp; rev = o.rev != 0;
     }
-    return w;
-}
+    float tick(OpState& s, int u, double rate, float pm) const {
+        float w = 0;
+        if (!ready) return 0;
+        double p = s.sp[u];
+        if (rev) {
+            if (p <= st0) { w = 0; if (u == 0 && loop < 0) { s.done = true; s.st = 0; } }
+            else { w = frame(mode, d, std::max(0.0, p), rate, last, -1); s.sp[u] = p - rate; }
+        } else {
+            // the loop is [loop, end): it comes round when the read point reaches its end (it came round a
+            // sample early, so every loop played a sample short: a single-cycle loop of 36 samples 17 cents
+            // sharp, of 145 samples 5; a 7000-sample organ loop a quarter of a cent).
+            if (loops ? p >= end : p >= end - 1) {
+                if (!loops) { if (u == 0) { s.done = true; s.st = 0; } return 0; }
+                p = loop + std::fmod(p - end, span);
+            }
+            if (p < 0) p = 0; // FM can push the read point backwards
+            w = frame(mode, d, p, rate, last, loops ? loop : -1); // (INTERP, section 62)
+            s.sp[u] = p + rate * (1 + pm * 0.04);
+        }
+        return w;
+    }
+};
 } // namespace s88::n9

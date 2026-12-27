@@ -1547,6 +1547,10 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                 for (int q = 0; q < tm.n; ++q)
                     for (int j = 0; j < n; ++j) tm.w[q][j] = w0[q] + (w1[q] - w0[q]) * (float(j + 1) / float(n));
             }
+            if (ws->gen == GEN_NONE && b.program[k] == Kernel::Table) {
+                if (!tm.still) for (int q = 0; q < tm.n; ++q) b.fr[k][q] = ws->read(tm.frame[q], tm.lvl[q]);
+                else for (int q = 0; q < tc[k].n; ++q) b.fr[k][q] = ws->read(tc[k].frame[q], mip[k]);
+            }
             s.tOn = true;
             s.tws = ws;
             for (int a = 0; a < 3; ++a) s.tpt[a] = pt[a];

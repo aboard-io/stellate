@@ -41,6 +41,7 @@ struct VoiceBlock {
     // boundary, the trilinear corners changing and a mip level changing are all continuous). still: tc and mip as ever
     struct TableMix { bool still = true; int n = 0; int frame[16]; int lvl[16]; float w[16][eng::CTL]; };
     TableMix tmx[4];
+    WaveSet::Frame fr[4][16]; // (a stored set's: the frames of tc, or of tmx when it moved, found)
     const Sample* smp[4];
     int plD[4]; // PLUCK: integer delay, allpass coefficient, loop gain and loop filter
     float plC[4], plG[4], plS[4], plBow[4];
@@ -308,7 +309,6 @@ inline float plainWave(int wv, double r, double dt, double pw, double bb) {
 inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBlock& b, float pm, float fbk, int j, bool& wrapped) {
     const double (&inc)[4][8] = b.inc;
     const float *wp = b.wp, *pwv = b.pwv, *pdAmt = b.pdAmt, *nk = b.nk, *fbScale = b.fbScale;
-    const int* mip = b.mip;
     const Corners* tc = b.tc;
     float w = 0;
     if (b.program[k] == n9::Kernel::Analog && isNoiseWave(wv)) return noiseWave(s, wv, inc[k][u], nk[k], b.dens[k], b.sr); // (section 31)
@@ -361,10 +361,10 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     case n9::Kernel::FM: w = fsin(p); s.fy2[u] = s.fy1[u]; s.fy1[u] = w; break;
     case n9::Kernel::PhaseDistortion: w = pdWave(wv, p, pdAmt[k]); break;
     case n9::Kernel::Table: {
-        const WaveSet* ws = o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0];
         const Corners& c = tc[k];
         const VoiceBlock::TableMix& tm = b.tmx[k];
         if (b.gen[k] != GEN_NONE) { // a generated set: each frame worked out as the oscillator it is, mixed as stored frames are
+            const WaveSet* ws = o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0];
             const int nx = std::max(1, ws->dims[0]), g = b.gen[k];
             const double wd = b.gw[k];
             float nz = 0; // (a meta cube's generator: one sample of noise, toned, whichever corners ask for it)
@@ -395,10 +395,11 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
             if (b.sub[k] > 0) w += b.sub[k] * subWave(s, u, inc[k][u]);
             break;
         }
-        if (!tm.still) { w = 0; for (int q = 0; q < tm.n; ++q) w += ws->at(tm.frame[q], tm.lvl[q], p) * tm.w[q][j]; }
-        else if (c.n == 1) w = ws->at(c.frame[0], mip[k], p);
-        else if (c.n == 2) { const float a = ws->at(c.frame[0], mip[k], p); w = a + (ws->at(c.frame[1], mip[k], p) - a) * c.w[1]; }
-        else { w = 0; for (int q = 0; q < c.n; ++q) w += ws->at(c.frame[q], mip[k], p) * c.w[q]; }
+        const WaveSet::Frame* fr = b.fr[k];
+        if (!tm.still) { w = 0; for (int q = 0; q < tm.n; ++q) w += fr[q].at(p) * tm.w[q][j]; }
+        else if (c.n == 1) w = fr[0].at(p);
+        else if (c.n == 2) { const float a = fr[0].at(p); w = a + (fr[1].at(p) - a) * c.w[1]; }
+        else { w = 0; for (int q = 0; q < c.n; ++q) w += fr[q].at(p) * c.w[q]; }
         break;
     }
     default: return 0;
@@ -447,11 +448,10 @@ inline float syncedWave(OpState& s, const Op& o, int wv, int k, int u, const Voi
         if (sine) return fsin(q);
         if (b.program[k] == n9::Kernel::PhaseDistortion) return pdWave(wv, q, b.pdAmt[k]);
         if (analog) return oscLib().wave(wv, b.mip[k], q, b.shp[k]);
-        const WaveSet* ws = o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0];
         const VoiceBlock::TableMix& tm = b.tmx[k];
         float w = 0;
-        if (tm.still) for (int c = 0; c < b.tc[k].n; ++c) w += ws->at(b.tc[k].frame[c], b.mip[k], q) * b.tc[k].w[c];
-        else for (int c = 0; c < tm.n; ++c) w += ws->at(tm.frame[c], tm.lvl[c], q) * tm.w[c][j];
+        if (tm.still) for (int c = 0; c < b.tc[k].n; ++c) w += b.fr[k][c].at(q) * b.tc[k].w[c];
+        else for (int c = 0; c < tm.n; ++c) w += b.fr[k][c].at(q) * tm.w[c][j];
         return w;
     };
     float w = shape(p);

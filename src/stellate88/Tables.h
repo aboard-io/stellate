@@ -85,6 +85,20 @@ struct WaveSet {
         i &= n - 1;
         return t[i] + (t[(i + 1) & (n - 1)] - t[i]) * f;
     }
+    // that frame at that level, found once for as long as a voice reads it
+    struct Frame {
+        const float* t = nullptr;
+        int mask = 0;
+        double n = 0;
+        float at(double phase) const { // (as WaveSet::at, to the bit)
+            const double x = phase * n;
+            int i = int(x);
+            const float f = float(x - i);
+            i &= mask;
+            return t[i] + (t[(i + 1) & mask] - t[i]) * f;
+        }
+    };
+    Frame read(int frame, int l) const { l = stored(frame, l); const int n = size(l); return { level(frame, l), n - 1, double(n) }; }
     int frameAt(int x, int y, int z) const { return x + dims[0] * (y + dims[1] * z); }
     // a frame's lattice point (x, y, z), each in 0..dims-1
     void latticeOf(int frame, float* p) const {
