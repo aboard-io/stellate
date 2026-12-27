@@ -638,7 +638,7 @@ try {
         })
       );
     }, film64);
-    await d.waitForFunction(() => /own:/.test(JSON.stringify(window.S88.song.film || {})), null, {
+    await d.waitForFunction(() => /own:/.test(JSON.stringify([window.S88.song.film, window.S88.song.sections])), null, {
       timeout: 30000,
     });
     assert.equal(await d.locator('.v-what').textContent(), 'Dropped');
