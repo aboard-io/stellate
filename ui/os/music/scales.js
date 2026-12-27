@@ -72,8 +72,8 @@ function read(text, song = M.song) {
   // (by name, a key in front of it or not: D dorian)
   const byName = (/** @type {string} */ t) => {
     const p = plain(t.replace(/\b(scale|mode of limited transposition|ascending|descending|illustrative|idealized|collection)\b/gi, '')).replace(/^messiaen (?:mode )?(\d)$/, 'messiaen $1'), k = BY.get(p), w = shelved(song, t.trim()), m = /^(?:(\d+)(?:st|nd|rd|th)? mode of (.+)|(?:mode )(\d+) of (.+)|(.+?) mode (\d+))$/.exec(p);
-    if (k) return { steps: k.steps.slice(), name: k.name };
-    if (w) return w;
+    // (Shur is Phrygian on the keys; the shelf has Shur itself, at its own pitches)
+    if (w && (!k || plain(k.name) !== p)) return w; if (k) return { steps: k.steps.slice(), name: k.name };
     const kin = KINS.find(q => q[0].test(p)), bare = kin && BY.get(p.replace(kin[0], ''));
     if (bare) return { steps: bare.steps.slice(), name: bare.name };
     if (m) { const n = +(m[1] || m[3] || m[6]), of = /** @type {any} */ (byName(m[2] || m[4] || m[5])); if (of && n >= 1 && n <= of.steps.length) { const steps = of.steps.map((/** @type {number} */ _, /** @type {number} */ i) => { const v = of.steps[(i + n - 1) % of.steps.length] - of.steps[n - 1]; return Math.round((v < 0 ? v + 12 : v) * 100) / 100; }); return { steps, name: called(steps) || of.name + ', mode ' + n }; } }
@@ -81,8 +81,9 @@ function read(text, song = M.song) {
   };
   // (as books write it: "Melodic minor (jazz)", "Miyako-bushi / In", "Insen (Japan)": the first part that is a name)
   const parts = /^\s*0[\s,]|\d\/\d/.test(src) ? [] : [src.replace(/\([^)]*\)/g, ' '), ...src.split(/[()/,;]|\bor\b/)].map(t => t.trim()).filter(t => t.length > 1);
-  const named = byName(src) || parts.map(byName).find(Boolean); if (named) return named;
-  const keyed = /^([A-Ga-g])([#b]?)\s+(.{3,})$/.exec(src), rest = keyed && (byName(keyed[3]) || (/^[\d{]/.test(keyed[3]) ? /** @type {any} */ (read(keyed[3], song)) : null)); if (keyed && rest?.error) return rest; if (keyed && rest) return { ...rest, key: mod(LETTERS[keyed[1].toUpperCase()] + signs(keyed[2])) };
+  const inParts = (/** @type {string} */ t) => byName(t) || t.split(/[()/,;]|\bor\b/).map(x => x.trim()).filter(x => x.length > 1).map(byName).find(Boolean), whole = byName(src); if (whole) return whole;
+  const keyed = /^([A-Ga-g])([#b]?)\s+(.{3,})$/.exec(src), rest = keyed && (inParts(keyed[3]) || (/^[\d{]/.test(keyed[3]) ? /** @type {any} */ (read(keyed[3], song)) : null)); if (keyed && rest?.error) return rest; if (keyed && rest) return { ...rest, key: mod(LETTERS[keyed[1].toUpperCase()] + signs(keyed[2])) };
+  const named = parts.map(byName).find(Boolean); if (named) return named;
   const words = src.replace(/[{}[\]()]/g, ' ').split(/[\s,;|]+|(?<=[\da-zA-Z])\s*[-\u2013]\s*(?=[\da-zA-Z#])/).filter(Boolean), nums = words.map(Number), some = (/** @type {number[]} */ l, extra = {}) => {
     const steps = l.map(v => Math.round(v * 10000) / 10000); if (steps.length < 2) return wrong('A scale has two notes or more.');
     if (steps.length > 48) return wrong('A scale can have up to 48 notes.'); return { steps, name: called(steps) || 'My scale', ...extra };

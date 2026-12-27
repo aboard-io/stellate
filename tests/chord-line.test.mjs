@@ -78,4 +78,14 @@ for (let k = 0; k < 5000; ++k) {
 assert((await C.run('prog.write', { p: 0, text: 'Ebmaj9 Bb13sus4 Bb7b9 Cm11 Eb7sus4 D\\C' })).ok); assert.equal(T.write(now(), C4, { bar: 3 }), 'Ebmaj9 Bb13sus4 Bb7b9 Cm11 Eb7sus4 D\\C');
 assert.deepEqual(window.S88Schema.check(window.S88Schema.song, M.song).filter(e => /prog/.test(e)), []); assert.deepEqual(M.chordPcs(now()[2]).tones, [0, 4, 7, 10, 13]);
 assert.equal(T.family('0 3 6 9').name, 'dim'); assert(T.family('0 4 8 10 15').dominant); assert(!T.family('0 5 7 10').minor);
+// one bar shared by its chords stays one bar, however it was drawn; a figure turns a numeral's triad; a flat seventh is the plain one
+const long = t => T.read(t, C4).chords.map(c => c.beats).join(' '), kinds = t => T.read(t, C4).chords.map(c => M.chordTones(c.q).join(' ') + ' ' + (c.inv || 0)).join(' | ');
+for (const t of ['[C G]', '| C G |']) { assert.equal(long(t), '2 2', t); assert.equal(long(T.write(T.read(t, C4).chords, C4)), '2 2'); } assert.equal(long('| C | G |'), '4 4');
+assert.equal(kinds('I6 vi6 viio6 V65 Iadd6 C6 V6/9'), '0 4 7 1 | 0 3 7 1 | 0 3 6 1 | 0 4 7 10 1 | 0 4 7 9 0 | 0 4 7 9 0 | 0 4 7 9 14 0'); assert.equal(T.symbol({ deg: 'IV', q: T.parseKind('6') }, C4), 'IVadd6');
+assert.equal(kinds('C(add\u266d7) C(b7) C(add7) Cm(add#7)'), '0 4 7 10 0 | 0 4 7 10 0 | 0 4 7 10 0 | 0 3 7 11 0'); assert.match(T.read('Cconstructor', C4).error, /not a chord/); assert.equal(T.parseKind('constructor'), null);
+// two notes that fall on one key are one: the bass is the one that was asked for
+{ const c = T.read('C{0,3.5,4,7,10}/G', C4).chords[0]; assert.equal(M.chordPcs(c, 0, 'MAJOR').bass, 7); assert.deepEqual(T.intervals(c.q), M.chordPcs(c, 0, 'MAJOR').tones); }
+// a kind set as a musician writes it (M7 is major), and a voicing of as many notes as the engine holds
+assert((await C.run('chord.kind', { p: 0, i: 0, q: 'M7' })).ok); assert.equal(now()[0].q, 'MAJ7'); assert((await C.run('chord.kind', { p: 0, i: 0, q: 'm7' })).ok); assert.equal(now()[0].q, 'M7');
+assert((await C.run('chord.kind', { p: 0, i: 0, q: '{0,1,2,3,4,5,6,7}' })).ok); assert((await C.run('chord.voicing', { p: 0, i: 0, notes: [40, 48, 50, 53, 57, 60, 64, 67, 71] })).ok); assert.equal(now()[0].voicing.length, 9);
 console.log('chord-line: read, written, and kept'); process.exit(0);

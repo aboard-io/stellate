@@ -153,6 +153,6 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
   .h-turns { width: 45px; margin-block: 0 }
   .h-edge { width: 24px }
   .pl .h-add { width: 45px }
-  .pl .h-kinds .pl-b, .pl .h-foot .pl-b { min-height: var(--tap) }
+  .pl .h-kinds .pl-b, .pl .h-foot .pl-b { min-height: var(--tap); min-width: var(--tap) }
   .h-what { padding-inline-end: 48px }
 }

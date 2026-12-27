@@ -37,4 +37,14 @@ for (const x of W.all('scale')) if (W.fits(x)) assert.equal(M.scaleSteps(W.neare
 assert((await C.run('scale.write', { text: 'raga marwa' })).ok); assert.equal(R.name(M.song.scale, M.song), 'Marwa');
 // a line of chords by degree in a scale of one's own
 assert((await C.run('scale.write', { text: 'C 0 1 4 5 7 8 11' })).ok); assert.deepEqual([now().key, now().scale], [0, 'CHAHARGAH']); assert((await C.run('prog.write', { p: 0, text: 'I bII V7b9' })).ok); assert.equal(T.write(M.song.progs[0].chords, M.song, { bar: 4 }).split(' ').length, 3);
+// a tuning that came with a scale goes with it; one chosen by itself stays
+assert((await C.run('scale.write', { text: 'Quarter tones' })).ok); assert.equal(now().tuning.scale.length, 24); assert((await C.run('scale.write', { text: 'Major' })).ok); assert.equal(now().tuning, null);
+assert((await C.run('tuning.write', { text: '19 EDO', where: 'song' })).ok); const kept = JSON.stringify(now().tuning); assert((await C.run('scale.write', { text: 'dorian' })).ok); assert.equal(JSON.stringify(now().tuning), kept); assert((await C.run('tuning.write', { text: '12 EDO', where: 'song' })).ok);
+// typed or picked, Shur is Shur; a key before a name with brackets is heard; the name somebody chose is the name it has
+assert((await C.run('scale.write', { text: 'Shur' })).ok); assert.equal(R.name(M.song.scale, M.song), 'Shur'); assert(now().tuning);
+assert((await C.run('scale.write', { text: 'D major (Ionian)' })).ok); assert.deepEqual([now().key, now().scale, now().tuning], [2, 'MAJOR', null]);
+for (const t of ['Bhairav thaat', 'mela 29']) { assert((await C.run('scale.write', { text: 'C ' + t })).ok); assert.match(R.name(M.song.scale, M.song), /^(Bhairav thaat|Dheerasankarabharanam)$/); assert.deepEqual(S.validate(M.song), []); }
+assert((await C.run('scale.write', { text: 'Major' })).ok); assert.equal(R.name(M.song.scale, M.song), 'Major');
+// a step of the scale is a step of this scale
+{ const s = structuredClone(M.song); s.scale = '0 1 4 5 6 8 11'; assert.equal(window.S88Phrase.stepBy(60, 1, 0, M.scaleSteps(s.scale)), 61); }
 console.log('scales: read, kept and moved to'); process.exit(0);

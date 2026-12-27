@@ -28,6 +28,9 @@ const BASE = /** @type {[RegExp, (o: any) => void][]} */ ([
   [/^(dom)(?=\d)/, () => {}]
 ]);
 
+/** a seventh with a sign on it: C7's is flat as it stands, so b7 is that one, #7 the major one and bb7 the diminished one @param {string} sign @param {boolean} major */
+const sevenAt = (sign, major) => (!sign ? major ? 11 : 10 : /^(bb|dim)$/.test(sign) ? 9 : /^(b|-)$/.test(sign) ? 10 : 11);
+
 /** the notes of a chord's kind as somebody writes it after the letter, or null @param {string} text @returns {number[] | null} */
 function parse(text) {
   let s = plain(String(text ?? '')).replace(/\s+/g, '');
@@ -36,7 +39,7 @@ function parse(text) {
     const l = set[1].split(/[,;:_]/).map(Number); if (l.length < 2 || l.length > 12 || l.some(v => !(v >= 0 && v < 1e5))) return null;
     const over = set[1].includes(':') ? l.map(v => cents(v / l[0])) : l; return over[0] === 0 && over.every(v => v >= 0 && v <= 48) ? sorted(over) : null;
   }
-  if (STACKS[s.toLowerCase()]) return STACKS[s.toLowerCase()].slice();
+  if (Object.hasOwn(STACKS, s.toLowerCase())) return STACKS[s.toLowerCase()].slice();
   if (/^(harmonic7(th)?|harm7|7harm(onic)?)$/.test(s)) return sorted([0, 12 * Math.log2(5 / 4), 12 * Math.log2(3 / 2), 12 * Math.log2(7 / 4)]);
   s = s.replace(/[(),[\]]/g, '|').replace(/6\/9/g, '69').replace(/\|+/g, '|');
   const o = { third: /** @type {number | null} */ (4), fifth: [7], seventh: /** @type {number | null} */ (null), nine: /** @type {number[]} */ ([]), more: /** @type {number[]} */ ([]), without: new Set(), major: false, dim: 0, seven: 10, sus: false };
@@ -61,11 +64,11 @@ function parse(text) {
     if ((m = /^alt/.exec(s))) { o.fifth = [8]; if (o.seventh == null) o.seventh = 10; o.nine = [15]; s = s.slice(3); continue; }
     if ((m = /^(?:maj|Maj|M|\^)(7|9|11|13)?/.exec(s))) { o.major = true; o.seventh = null; stack(+(m[1] || 7)); s = s.slice(m[0].length); continue; }
     if ((m = /^(?:no|omit|drop)\.?(3|5|7|9|11)(?:rd|th)?/.exec(s))) { o.without.add(+m[1]); s = s.slice(m[0].length); continue; }
-    if ((m = /^add\.?([b#]*)(13|11|10|15|12|2|3|4|6|7|8|9)/.exec(s))) { o.more.push(AT[+m[2]] + lift(m[1]) + (m[2] === '7' && o.major ? 1 : 0)); s = s.slice(m[0].length); continue; }
+    if ((m = /^add\.?([b#]*)(13|11|10|15|12|2|3|4|6|7|8|9)/.exec(s))) { o.more.push(m[2] === '7' ? sevenAt(m[1], o.major) : AT[+m[2]] + lift(m[1])); s = s.slice(m[0].length); continue; }
     if ((m = /^(bb|##|b|#|-|\+|aug|dim)(5|6|7|9|11|13)(?!\d)/.exec(s))) {
       const up = lift(m[1]), at = +m[2], v = AT[at] + up; s = s.slice(m[0].length);
       if (at === 5) { if (fifths++) o.fifth.push(v); else o.fifth = [v]; }
-      else if (at === 7) o.seventh = v; else if (at === 9) { if (nines++) o.nine.push(v); else o.nine = [v]; }
+      else if (at === 7) o.seventh = sevenAt(m[1], false); else if (at === 9) { if (nines++) o.nine.push(v); else o.nine = [v]; }
       else if (at === 11) { if (!elevens++) o.more = o.more.filter(x => x !== 17); o.more.push(v); }
       else if (at === 13) { if (!thirteens++) o.more = o.more.filter(x => x !== 21); o.more.push(v); } else o.more.push(v);
       continue;
@@ -136,9 +139,10 @@ function family(q) {
 
 /** the common ones, by what they are: a menu's groups. Every other is typed */
 const KIND_GROUPS = /** @type {{ id: string, kinds: string[] }[]} */ ([
-  ['triads', ['', 'm', 'dim', 'aug', '5', '(b5)']], ['sus', ['sus4', 'sus2', 'sus2sus4', '7sus4', '9sus4', '7sus4b9']], ['sixths', ['6', 'm6', '6/9', 'm6/9', 'add9', 'madd9', 'add11']],
-  ['sevenths', ['7', 'maj7', 'm7', 'm(maj7)', 'm7b5', 'dim7', '7#5', 'maj7#5']], ['stacked', ['9', 'maj9', 'm9', '11', 'maj11', 'm11', '13', 'maj13', 'm13']],
-  ['altered', ['7b9', '7#9', '7b5', '7#11', '7b13', '7#5#9', '7b9b13', '13b9', '13#11', 'maj7#11', 'maj9#11']], ['stacks', ['quartal', 'quintal', 'cluster', 'n', 'n7']]
+  ['triads', ['', 'm', 'dim', 'aug', '(b5)', 'n']], ['sus', ['sus4', 'sus2', 'sus2sus4', '7sus4', '7sus2', '9sus4', '13sus4', '7sus4b9']],
+  ['sixths', ['6', 'm6', '6/9', 'm6/9', 'add2', 'add4', 'add9', 'madd9', 'add11']],
+  ['sevenths', ['7', 'maj7', 'm7', 'm(maj7)', 'm7b5', 'dim7', '7#5', 'maj7#5', 'n7']], ['stacked', ['9', 'maj9', 'm9', '11', 'maj11', 'm11', '13', 'maj13', 'm13']],
+  ['altered', ['7b9', '7#9', '7b5', '7#11', '7b13', '7alt', '7b9#11', '7b9b13', '13b9', '13#11', 'maj7#11', 'maj9#11']], ['stacks', ['5', 'quartal', 'quintal']], ['clusters', ['cluster', '{0,1,2,3}', '{0,2,4}', 'whole']]
 ].map(([id, l]) => ({ id, kinds: /** @type {string[]} */ (l).map(s => /** @type {string} */ (parseKind(s))) })));
 
 Object.assign(root.S88Chords, { kindOf, parseKind, suffix, family, KIND_GROUPS });

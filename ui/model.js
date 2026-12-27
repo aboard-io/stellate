@@ -1670,7 +1670,7 @@ M.chordPcs = (c, key = (M.song && M.song.key) || 0, scale = (M.song && M.song.sc
   let root, minor = false;
   if (c.deg) { const d = M.degreeRoot(c.deg, key, scale); if (!d) return null; root = d.root; minor = d.minor; }
   else { root = notePc(c.root); if (root < 0) return null; }
-  const q = c.q && M.chordTones(c.q) ? c.q : minor ? 'MIN' : 'MAJ', tones = /** @type {number[]} */ (M.chordTones(q)).map(keyOf);
+  const q = c.q && M.chordTones(c.q) ? c.q : minor ? 'MIN' : 'MAJ', tones = [...new Set(/** @type {number[]} */ (M.chordTones(q)).map(keyOf))]; // (two notes on one key are one, as in the engine)
   const inv = clamp((c.inv || 0) | 0, 0, tones.length - 1);
   let bass = inv > 0 ? (root + tones[inv]) % 12 : root;
   if (c.bass && notePc(c.bass) >= 0) bass = notePc(c.bass);

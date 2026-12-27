@@ -2155,7 +2155,7 @@ static void readProgs(Song& s, const Json& j) {
         cs.id = q["id"].str("");
         cs.name = q["name"].str("");
         for (const auto& cj : q["chords"].items()) {
-            if (cs.chords.size() >= 256) break;
+            if (cs.chords.size() >= 512) break; // (as many as the page takes)
             Chord c;
             double beats = 4;
             if (!chordFromJson(cj, s.key, s.scale, c, beats)) continue;

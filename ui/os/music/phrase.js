@@ -34,7 +34,7 @@ const SCALES = /** @type {Record<string, number[]>} */ ({ MAJOR: [0, 2, 4, 5, 7,
 const name = (n, key = 0, scale) => { const sc = Array.isArray(scale) ? scale : SCALES[String(scale || '').toUpperCase()], home = sc && sc.includes(3) && !sc.includes(4) ? key + 3 : key;
   return (FLAT_KEYS.has(((home % 12) + 12) % 12) ? FLAT : SHARP)[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1); };
 /** the pitch classes of a key's scale, low to high from C (a scale by its name, or its seven intervals) @param {number} key @param {string | number[]} [scale] */
-const scaleOf = (key, scale) => (Array.isArray(scale) && scale.length === 7 ? scale : SCALES[String(scale || 'MAJOR').toUpperCase()] || SCALES.MAJOR).map(i => (key + i) % 12).sort((a, b) => a - b);
+const scaleOf = (key, scale) => (Array.isArray(scale) && scale.length > 1 ? scale : SCALES[String(scale || 'MAJOR').toUpperCase()] || SCALES.MAJOR).map(i => (key + i) % 12).sort((a, b) => a - b);
 /** a note moved by steps of the scale (a note off the scale: from the one below, the difference kept) @param {number} n @param {number} by @param {number} key @param {string} [scale] */
 const stepBy = (n, by, key, scale) => {
   const pcs = scaleOf(key, scale); let base = n; while (!pcs.includes(((base % 12) + 12) % 12)) --base;

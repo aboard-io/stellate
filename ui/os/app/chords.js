@@ -79,7 +79,7 @@ const WALKS = { P: 'PARALLEL', L: 'LEADING TONE', R: 'RELATIVE', UP: 'A FIFTH UP
 /** @type {Record<string, string>} */
 const KEY_MOVES = { UP: 'A FIFTH UP', DOWN: 'A FIFTH DOWN', RELATIVE: 'TO THE RELATIVE', PARALLEL: 'TO THE PARALLEL' };
 /** a kind of chord as it is said, by symbol, short name or notes @param {any} q */
-const kindIn = q => typeof q !== 'string' ? null : M.chordTones(q) ? H.kindOf(/** @type {number[]} */ (M.chordTones(q))) : H.parseKind(q);
+const kindIn = q => { if (typeof q !== 'string') return null; const said = /^0 /.test(q) ? null : H.parseKind(q), t = said ? null : M.chordTones(q); return said || t && H.kindOf(t); }; // (as a musician writes it first: M7 is a major seventh, though the song's own short name for a minor one)
 const frameTo = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => a.move ? H.frameMove(s, a.move) : { key: a.key != null ? clamp(a.key | 0, 0, 11) : s.key || 0, scale: a.scale || s.scale || 'MAJOR' };
 const placeOf = (/** @type {any} */ e) => /** @type {HarmonyPlace} */ (Array.isArray(e) ? { at: e, beats: 4 } : e);
 const pathProblem = (/** @type {any} */ path) => !Array.isArray(path) || !path.length ? 'A path is a list of places' : path.length > 512 ? 'A sequence holds 512 chords at most'
@@ -353,13 +353,13 @@ const chordIn = x => {
   ch.q = typeof x.q === 'string' && M.chordTones(x.q) ? x.q : root ? 'MAJ' : /^[b#]?[iv]/.test(deg) ? 'MIN' : 'MAJ';
   if (deg) ch.deg = deg.replace(/[iv]+/, (/** @type {string} */ m) => m.toUpperCase());
   ch.beats = clamp(Math.round((+x.beats || 4) * 4) / 4, 0.25, 256);
-  ch.inv = clamp((x.inv | 0), 0, 3);
+  ch.inv = clamp((x.inv | 0), 0, 11);
   if (typeof x.bass === 'string' && /^[A-G][#b]?$/.test(x.bass)) ch.bass = x.bass;
   if (x.tr) ch.tr = clamp(x.tr | 0, -12, 12);
   if (x.addBass || x.add_bass) ch.addBass = 1;
   const pd = x.pedal && typeof x.pedal === 'object' ? x.pedal : typeof x.pedal === 'string' ? { note: x.pedal, span: x.span } : null;
   if (pd && typeof pd.note === 'string' && /^[A-G][#b]?$/.test(pd.note)) ch.pedal = { note: pd.note, span: clamp((pd.span | 0) || 1, 1, 512) };
-  if (Array.isArray(x.voicing) && x.voicing.length && x.voicing.every((/** @type {unknown} */ v) => typeof v === 'number' && Number.isFinite(v))) ch.voicing = x.voicing.slice(0, 8).map((/** @type {number} */ v) => clamp(Math.round(v), -48, 48));
+  if (Array.isArray(x.voicing) && x.voicing.length && x.voicing.every((/** @type {unknown} */ v) => typeof v === 'number' && Number.isFinite(v))) ch.voicing = x.voicing.slice(0, 12).map((/** @type {number} */ v) => clamp(Math.round(v), -48, 48));
   return ch;
 };
 
@@ -555,8 +555,8 @@ C.defs('global', [
       A.chordLoop.stop(); if (A.chordLoop.start(a.p)) Host.say('LOOP: ' + (PS(c.s)[a.p].name || 'CHORDS') + ' round and round'); } },
   // ---- one chord: its notes (VOICES: dragged), the root doubled below, a pedal under it, moved by a semitone or a fifth
   { id: 'chord.voicing', args: { i: 'int', p: 'int', notes: 'list|null' }, writes: ['progs', 'prog'], label: (c, a) => a.notes ? 'VOICE THE CHORD' : 'RESET VOICING', icon: (c, a) => a.notes ? 'piano' : 'init',
-    requires: ['chords.chord'], when: (c, a) => a.notes == null || (Array.isArray(a.notes) && a.notes.length > 0 && a.notes.length <= 8 && a.notes.every((/** @type {unknown} */ n) => typeof n === 'number' && n >= 0 && n <= 127)),
-    whyNot: 'The notes are 1 to 8 keys, 0 to 127, or none to reset', tip: (c, a) => a.notes ? 'Keep these notes as the chord\'s voicing' : 'Back to the voice leading: AUTO',
+    requires: ['chords.chord'], when: (c, a) => a.notes == null || (Array.isArray(a.notes) && a.notes.length > 0 && a.notes.length <= 12 && a.notes.every((/** @type {unknown} */ n) => typeof n === 'number' && n >= 0 && n <= 127)),
+    whyNot: 'The notes are 1 to 12 keys, 0 to 127, or none to reset', tip: (c, a) => a.notes ? 'Keep these notes as the chord\'s voicing' : 'Back to the voice leading: AUTO',
     gen: withArgs(chordArgs, r => r() < 0.3 ? { notes: null } : { notes: [48 + rnd(r, 12), 60 + rnd(r, 12), 64 + rnd(r, 12)] }),
     run: (c, a) => { const ch = PS(c.s)[a.p].chords[a.i];
       if (!a.notes) return ch.voicing ? setChord(c, a, { voicing: '' }) : [];
