@@ -7,7 +7,7 @@ const msg = W.S88L10n.t, M = W.S88, A = W.S88App, H = W.S88Chords, { h } = W.S88
 const NS = 'http://www.w3.org/2000/svg';
 const s = (tag, o, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(o || {})) if (v != null && v !== false) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v === true ? '' : v); e.append(...kids.flat(2).filter(x => x != null && x !== false)); return e; };
 /** the place a kind of chord has in the pictures: a major, a minor or a diminished triad */
-const FAMILY = { MIN: 'MIN', M7: 'MIN', M6: 'MIN', MIN9: 'MIN', DIM: 'DIM', M7B5: 'DIM' }, family = q => FAMILY[q] || 'MAJ';
+const family = q => { const f = window.S88Chords.family(q); return f.dim ? 'DIM' : f.minor ? 'MIN' : 'MAJ'; };
 /** a mark that is pressed: by mouse, touch or keyboard */
 const pressed = (e, go) => { e.addEventListener('click', go); e.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); go(ev); } }); return e; };
 

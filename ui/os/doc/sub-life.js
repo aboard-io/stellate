@@ -15,7 +15,7 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {numb
 /** @type {{ [k: string]: any }} */ const DEFAULTS = { rule: 'B3/S23', seed: 1, fill: 30, wrap: 1, end: 'AGAIN', every: 1, step: 1, keys: 'SCALE', most: 4, join: 1, v: 100, flat: 0, fresh: 0 };
 const ENDS = ['AGAIN', 'NEW', 'HOLD'], KEYS = ['SCALE', 'FIVE', 'ALL'];
 const of = (/** @type {any} */ u) => Object.assign({}, DEFAULTS, u.life || {});
-const scaleOf = (/** @type {any} */ s) => (root.S88 && root.S88.SCALES && root.S88.SCALES[(s && s.scale) || 'MAJOR']) || [0, 2, 4, 5, 7, 9, 11];
+const scaleOf = (/** @type {any} */ s) => (root.S88 && root.S88.SCALES && root.S88.scaleSteps((s && s.scale) || 'MAJOR')) || [0, 2, 4, 5, 7, 9, 11];
 
 /** five notes of a seven-note scale: without its 4th and 7th, or, where it is minor, its 2nd and 6th (Model.cpp's) */
 const five = (/** @type {number[]} */ sc) => (sc.length !== 7 ? sc : sc.filter((/** @type {any} */ _, /** @type {number} */ i) => (sc.includes(4) ? i !== 3 && i !== 6 : i !== 1 && i !== 5)));

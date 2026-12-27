@@ -41,7 +41,7 @@ const HOMES = {
   'Track > Sound > Filter': 'filter', 'Track > Sound > LFO': 'lfo', 'Track > Sound > Route': 'mod', 'Track > Sound > Driver': 'drv', 'Track > Sound > Chip': 'chip', 'Track > Sound > Path': 'path', 'Track > Sound > Pad strip': 'pad',
   'Track > Sound > Rack': 'rack instrument', 'Track > Effect': 'insert', 'Track > Weather': 'weather',
   'Track > Aquarium': 'aquarium',
-  'Track > Ant farm': 'ants', 'Track > Bad translator': 'mishear', 'Song > Theory': 'theory',
+  'Track > Ant farm': 'ants', 'Track > Bad translator': 'mishear', 'Song > Theory': 'theory scale',
   'Song > Theory > Hearing': 'hear', 'Song > Theory > Pitch': 'tune', 'Song > Theory > Melody': 'line',
   'Song > Theory > Harmony': 'changes', 'Song > Theory > Voices': 'voices', 'Song > Theory > Sound colour': 'colour',
   'Song > Theory > Words': 'verse', 'Song > Theory > Writing': 'signs', 'Song > Theory > Chance': 'chance',

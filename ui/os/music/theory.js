@@ -15,14 +15,14 @@ H.QUALS = (M.CHORD_QUALITIES && M.CHORD_QUALITIES.length ? M.CHORD_QUALITIES.map
 /** @type {Record<string, number[]>} */
 const IV = { MAJ: [0, 4, 7], MIN: [0, 3, 7], 7: [0, 4, 7, 10], MAJ7: [0, 4, 7, 11], M7: [0, 3, 7, 10], DIM: [0, 3, 6], M7B5: [0, 3, 6, 10], AUG: [0, 4, 8], SUS2: [0, 2, 7], SUS4: [0, 5, 7],
   6: [0, 4, 7, 9], M6: [0, 3, 7, 9], 9: [0, 4, 7, 10, 14], ADD9: [0, 4, 7, 14], MIN9: [0, 3, 7, 10, 14], 11: [0, 4, 7, 10, 14, 17], 13: [0, 4, 7, 10, 14, 21], 5: [0, 7] };
-H.intervals = q => (q != null && IV[q]) || IV.MAJ;
+H.intervals = q => (q != null && (M.chordTones ? M.chordTones(q)?.map(v => Math.floor(v + 0.5)) : IV[q])) || IV.MAJ; // (the keys they lie on)
 /** @type {Record<string,string>} */
 const qualities = { MAJ:'major', MIN:'minor', DIM:'diminished', AUG:'augmented', '7':'dominant 7th',
   M7:'minor 7th', MAJ7:'major 7th', M7B5:'half-diminished 7th', DIM7:'diminished 7th',
   SUS2:'suspended 2nd', SUS4:'suspended 4th', '6':'major 6th', M6:'minor 6th',
   '9':'dominant 9th', ADD9:'add 9', MIN9:'minor 9th', '11':'dominant 11th',
   '13':'dominant 13th', '5':'power chord' };
-H.qualityName = q => qualities[q] || q;
+H.qualityName = q => qualities[q] || (H.suffix ? H.suffix(q) : q);
 H.DEGREES = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 H.ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 // A signature is a signed count of fifths from C. Spell each letter once,
@@ -55,7 +55,7 @@ H.fifths=s=>{
 // the degrees a numeral counts: the song's scale when it has seven notes, else the major scale's (as the engine reads
 // them, src/stellate88/Chords.cpp; a pentatonic or blues song's chords were read here in MINOR, there in MAJOR)
 /** @param {KeyScale} s */
-const SCALE = s => { const sc = M.SCALES && M.SCALES[String(s.scale)]; return sc && sc.length === 7 ? sc : [0, 2, 4, 5, 7, 9, 11]; };
+const SCALE = s => { const sc = M.scaleSteps && M.scaleSteps(String(s.scale)); return sc && sc.length === 7 ? sc : [0, 2, 4, 5, 7, 9, 11]; };
 // the chord's root pitch class in a song
 H.rootPc = (ch, s) => {
   if (ch.root) {
@@ -97,7 +97,7 @@ H.noteName=(n,s,spelling)=>{
 // look up the actual collection and keep the chosen root explicit.
 const triadTypes=['MAJ','MIN','DIM','AUG'];
 /** @param {number[]} scale @param {number} step @param {string} q */
-const fitsScale=(scale,step,q)=>(M.CHORD_TONES?.[q] || H.intervals(q)).every(n=>scale.includes((step+n)%12));
+const fitsScale=(scale,step,q)=>H.intervals(q).every(n=>scale.includes((step+n)%12));
 H.scaleTriads = s => {
   const key=s.key??0, steps=M.SCALES?.[s.scale||'MAJOR'];
   if (!steps) return [];
@@ -116,18 +116,21 @@ H.scaleTriads = s => {
 // use the degree offsets in chordOf. For other collections test complete
 // shapes in the same order as the Chords palette. Never add a stray fifth.
 H.rollPitches=(root,s,kind)=>{
-  if (!M.SCALES || !M.chordOf) return [];
-  const scale=M.SCALES[s.scale], step=((root-s.key)%12+12)%12;
+  if (!M.scaleSteps || !M.chordOf) return [];
+  const scale=M.scaleSteps(s.scale) || [], step=((root-s.key)%12+12)%12;
   if (kind==='NOTE' || kind==='POWER' || kind==='OCTAVE') return M.chordOf(root,s,kind);
   if (!scale.includes(step)) return [];
   if (scale.length===7) return M.chordOf(root,s,kind);
   const types=kind==='SEVENTH'?['MAJ7','M7','7','M7B5']:kind==='SUS'?['SUS4']:triadTypes;
   const q=types.find(q=>fitsScale(scale,step,q));
   if (!q) return [];
-  const tones=M.CHORD_TONES?.[q] || H.intervals(q);
+  const tones=H.intervals(q);
   return (kind==='OPEN'?[0,tones[2],tones[1]+12]:tones).map(offset=>root+offset);
 };
-H.name = (ch, s) => { const r = ch.root ? ch.root : (ch.deg || 'I'), q = ch.q || 'MAJ'; const qs = /** @type {Record<string, string>} */ ({ MAJ: '', MIN: 'm', M7: 'm7', M7B5: 'm7b5', MAJ7: 'maj7', DIM: 'dim', AUG: '+', M6: 'm6', MIN9: 'm9', ADD9: 'add9' })[q]; return r + (qs != null ? qs : q.toLowerCase()) + (ch.inv ? ' /' + ch.inv : '') + (ch.bass ? '/' + ch.bass : ''); };
+H.name = (ch, s) => {
+  const q = ch.q || 'MAJ', known = /** @type {Record<string, string>} */ ({ MAJ: '', MIN: 'm', M7: 'm7', M7B5: 'm7b5', MAJ7: 'maj7', DIM: 'dim', AUG: '+', M6: 'm6', MIN9: 'm9', ADD9: 'add9' })[q];
+  return (ch.root || ch.deg || 'I') + (known ?? (H.suffix ? H.suffix(q) : q.toLowerCase())) + (ch.inv ? ' /' + ch.inv : '') + (ch.bass ? '/' + ch.bass : '');
+};
 // the notes of a chord (MIDI), near `near` (the middle of the last chord), voice-led: each tone the octave closest
 // ---- the chord as the composer voices it (all optional, an old song has none of them): voicing, explicit notes in
 // semitones from the chord's root placed at C4 (the root at 60 + its pitch class, 0..11, the lift (tr) included), the
@@ -213,7 +216,7 @@ H.voiceLead = (chords, s) => H.voiced(chords, s).map(v => v.notes);
 H.voicingOf = (ch, notes, s) => {
   const ns = notes.map(n => Math.max(0, Math.min(127, Math.round(n)))).sort((a, b) => a - b);
   if (!ns.length) return { voicing: null };
-  const r = soundingRoot(ch, s), tones = (M.CHORD_TONES && ch.q && M.CHORD_TONES[ch.q]) || H.intervals(ch.q), pcs = tones.map(t => mod(r + t, 12));
+  const r = soundingRoot(ch, s), tones = H.intervals(ch.q), pcs = tones.map(t => mod(r + t, 12));
   const own = ns.map(n => mod(n, 12)), close = ns.length === new Set(pcs).size && ns[ns.length - 1] - ns[0] < 12 && pcs.every(pc => own.includes(pc)) && new Set(own).size === own.length;
   if (close && !ch.bass) { const k = pcs.indexOf(own[0]); if (k >= 0 && k <= 3) return { inv: k, voicing: null }; }
   const base = H.voicingRoot(ch, s);
@@ -285,7 +288,7 @@ const degreeOf = (rel, s) => {
   return acc + H.DEGREES[Math.max(0, d)];
 };
 H.place = (ch, s) => {
-  const q = qualityOf(ch), on = ON_LATTICE[q], z = on ? on[0] : OFF_LATTICE[q] != null ? OFF_LATTICE[q] : 0;
+  const q = qualityOf(ch), on = ON_LATTICE[q], z = on ? on[0] : OFF_LATTICE[q] ?? (H.intervals(q).includes(3) && !H.intervals(q).includes(4) ? 1 : 0);
   const [x, y] = H.latticeOf(H.rootPc(ch, s) - (s.key || 0));
   /** @type {HarmonyPlace} */
   const e = { at: [x, y, z], beats: ch.beats != null ? ch.beats : 4 };
@@ -367,7 +370,7 @@ H.pointPlace = pt => [mod(Math.round(pt[0] * 3 / 128), 3), mod(Math.round(pt[1] 
 /** @param {number} from @param {number} to */
 H.frameShift = (from, to) => { const d = mod(to - from, 12); return d > 6 ? d - 12 : d; };
 H.modulateNote = (n, a, b) => {
-  const sa = M.SCALES && a.scale ? M.SCALES[a.scale] : null, sb = M.SCALES && b.scale ? M.SCALES[b.scale] : null, dk = H.frameShift(a.key || 0, b.key || 0);
+  const sa = M.scaleSteps && a.scale ? M.scaleSteps(a.scale) : null, sb = M.scaleSteps && b.scale ? M.scaleSteps(b.scale) : null, dk = H.frameShift(a.key || 0, b.key || 0);
   if (!sa || !sb || sa.length !== sb.length) return n + dk;
   const r = mod(n - (a.key || 0), 12); let d = sa.indexOf(r);
   if (d < 0) d = sa.indexOf(mod(r - 1, 12)); // (a note between two of the scale's: the degree below it, the semitone kept)
@@ -394,7 +397,7 @@ H.modulateChord = (ch, a, b) => {
 // the frame a named move goes to: UP and DOWN a fifth, RELATIVE (the same notes, the place an R flip from home, in the
 // mode those notes make from there), PARALLEL (the same home, major for a minor mode, minor for a major one)
 H.frameMove = (s, mv) => {
-  const key = s.key || 0, scale = s.scale || 'MAJOR', sc = (M.SCALES && M.SCALES[scale]) || [0, 2, 4, 5, 7, 9, 11], minor = sc.includes(3) && !sc.includes(4);
+  const key = s.key || 0, scale = s.scale || 'MAJOR', sc = (M.scaleSteps && M.scaleSteps(scale)) || [0, 2, 4, 5, 7, 9, 11], minor = sc.includes(3) && !sc.includes(4);
   if (mv === 'UP') return { key: mod(key + 7, 12), scale };
   if (mv === 'DOWN') return { key: mod(key + 5, 12), scale };
   if (mv === 'PARALLEL') return { key, scale: minor ? 'MAJOR' : 'MINOR' };

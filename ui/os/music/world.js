@@ -131,9 +131,13 @@ W.tuning = x => {
   if (at.every((c, i) => Math.abs(c - i * 100) < 0.5)) return null;
   return { name, scale: at.slice(1).concat(1200), keyed: 1 };
 };
-// the engine's own scale that shares most keys with this one: what its snapping and its chords go by. Where two have the same
-// keys (SHUR and PHRYGIAN), the one of its name
-W.nearest = (x, scales) => { const mine = new Set(W.keys(x)), name = String(x.name).toUpperCase(); if (Object.hasOwn(scales, name) && scales[name].join() === [...mine].join()) return name; let best = 'CHROMATIC', bestD = 99; for (const [name, l] of Object.entries(scales)) { if (l.length > 11) continue; const d = l.filter(k => !mine.has(k)).length + [...mine].filter(k => !l.includes(k)).length; if (d < bestD) { best = name; bestD = d; } } return best; };
+// the scale as a song keeps it: the short name of these very keys (its own name first: SHUR and PHRYGIAN have the same), or
+// the keys themselves, "0 1 4 5 7 8 11". One that has no octave of twelve keys goes by all of them
+W.nearest = (x, scales) => {
+  if (!W.fits(x)) return 'CHROMATIC';
+  const keys = W.keys(x).join(), name = String(x.name).toUpperCase(), is = (/** @type {string} */ n) => scales[n].join() === keys;
+  return Object.hasOwn(scales, name) && is(name) ? name : Object.keys(scales).find(is) || keys.replace(/,/g, ' ');
+};
 // a degree (1 the first note, 8 of a seven-note scale the first an octave up, 0 the last one below) as semitones from the key
 W.degree = (x, d) => { const keys = W.fits(x) ? W.keys(x) : (x.steps || []).map((_, i) => i), n = keys.length, k = d - 1, o = Math.floor(k / n); return keys[((k % n) + n) % n] + o * (W.fits(x) ? 12 : n); };
 W.degreeOf = (x, semis) => { const k = ((semis % 12) + 12) % 12, i = W.keys(x).indexOf(k); return i + 1; };

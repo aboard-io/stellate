@@ -271,8 +271,8 @@ struct Scale {
 };
 // the key at this bar: the song's, raised by the chord track's lift (prog.lift) from its bar on
 inline int liftOf(const MangleCtx& c) { return c.chord.lift; } // a lifted chord: the key goes up with it
-Scale scaleOf(const MangleCtx& c) { return { pmod(c.song->key + liftOf(c), 12), &scaleSteps(c.song->scale) }; }
-Scale baseScale(const MangleCtx& c) { return { c.song->key, &scaleSteps(c.song->scale) }; } // the song's key, unlifted
+Scale scaleOf(const MangleCtx& c) { return { pmod(c.song->key + liftOf(c), 12), &c.song->steps }; }
+Scale baseScale(const MangleCtx& c) { return { c.song->key, &c.song->steps }; } // the song's key, unlifted
 
 inline int near6(int s) { s = pmod(s, 12); return s > 5 ? s - 12 : s; }
 inline int clampNote(int n) { return std::clamp(n, 0, 127); }
@@ -311,7 +311,7 @@ int followNote(const MangleCtx& c, int n, int how, float t = 0) { // how 0 DEGRE
 
 // the scale degree a chord's root is on (before its lift), wrapped to the nearest; whether it is in the scale
 int rootDegree(const Song& s, const Chord& ch, bool& in) {
-    const Scale sc { s.key, &scaleSteps(s.scale) };
+    const Scale sc { s.key, &s.steps };
     int r0 = 0, rem = 0;
     const int g = sc.degOf(pmod(ch.root - ch.lift, 12) + 60, rem) - sc.degOf(s.key + 60, r0);
     in = rem == 0;
@@ -401,7 +401,7 @@ int followTrack(const Song& s, int n, const Chord& ch, const Chord& home, int ho
     if (how == FOLLOW_DEGREE) {
         bool ia = true, ib = true;
         const int a = rootDegree(s, ch, ia), b = rootDegree(s, home, ib);
-        if (ia && ib) return Scale { s.key, &scaleSteps(s.scale) }.shift(n, a - b) + liftD;
+        if (ia && ib) return Scale { s.key, &s.steps }.shift(n, a - b) + liftD;
     }
     return n + semis + liftD;
 }
@@ -414,7 +414,7 @@ int unfollowTrack(const Song& s, int n, const Chord& ch, const Chord& home, int 
     if (how == FOLLOW_DEGREE) {
         bool ia = true, ib = true;
         const int a = rootDegree(s, ch, ia), b = rootDegree(s, home, ib);
-        if (ia && ib) w = Scale { s.key, &scaleSteps(s.scale) }.shift(n - liftD, b - a);
+        if (ia && ib) w = Scale { s.key, &s.steps }.shift(n - liftD, b - a);
     }
     return w >= 0 && w <= 127 && followTrack(s, w, ch, home, how) == n ? w : -1;
 }
@@ -464,26 +464,27 @@ void euclid(const MangleDef& m, const MangleCtx& c, NoteList& io) {
     }
 }
 
-void chordVoicing(const Chord& ch, int low, int spread, int* out, int& n) { // close, above low, opened by spread (out: room for 8)
+constexpr int maxVoices = maxTones + 3; // a chord's notes, its bass, the root doubled and what is held
+void chordVoicing(const Chord& ch, int low, int spread, int* out, int& n) { // close, above low, opened by spread (out: room for maxVoices)
     n = 0;
     const int root = low + pmod(ch.root - low, 12);
     if (ch.nv > 0) { // the composer's own voicing: its notes from the root, as written (the bass in it)
-        for (int k = 0; k < ch.nv && n < 6; ++k) out[n++] = std::clamp(root + ch.voicing[k], 0, 127);
+        for (int k = 0; k < ch.nv && n < maxTones; ++k) out[n++] = std::clamp(root + ch.voicing[k], 0, 127);
         std::sort(out, out + n);
     } else {
-        for (int k = 0; k < ch.n && n < 6; ++k) {
+        for (int k = 0; k < ch.n && n < maxTones; ++k) {
             int v = root + ch.tones[k];
             while (v >= low + 12 + (k > 0 && ch.tones[k] > 12 ? 12 : 0) && ch.tones[k] <= 12) v -= 12; // fold into the octave
             v += 12 * ((k * spread) / 2);
             out[n++] = v;
         }
         std::sort(out, out + n);
-        if (ch.bass != ch.root && n < 6) { int b = low + pmod(ch.bass - low, 12) - 12; out[n++] = std::max(0, b); }
+        if (ch.bass != ch.root && n < maxTones + 1) { int b = low + pmod(ch.bass - low, 12) - 12; out[n++] = std::max(0, b); }
     }
     // the root doubled below the lowest note, then the pedal under everything
     auto under = [&](int pc) { int lo = 127; for (int k = 0; k < n; ++k) lo = std::min(lo, out[k]); int b = lo - 1 - pmod(lo - 1 - pc, 12); return std::max(0, b); };
-    if (n > 0 && ch.addBass && n < 8) { const int b = under(ch.root); out[n++] = b; }
-    if (n > 0 && ch.pedal >= 0 && n < 8) { const int b = under(ch.pedal); out[n++] = b; }
+    if (n > 0 && ch.addBass && n < maxVoices) { const int b = under(ch.root); out[n++] = b; }
+    if (n > 0 && ch.pedal >= 0 && n < maxVoices) { const int b = under(ch.pedal); out[n++] = b; }
 }
 
 bool sameChord(const Chord& a, const Chord& b) {
@@ -509,7 +510,7 @@ void progression(const MangleDef& m, const MangleCtx& c, NoteList& io) {
     const uint8_t vel = uint8_t(m.p[4]);
     const int K = c.steps, beat = beatSteps(c);
     auto put = [&](const Chord& ch, float t, float len, float strum) {
-        int v[8], n = 0;
+        int v[maxVoices], n = 0;
         chordVoicing(ch, int(m.p[2]), int(m.p[3]), v, n);
         if (c.mode == MODE_MONO) { v[0] = int(m.p[2]) + pmod((ch.pedal >= 0 ? ch.pedal : ch.bass) - int(m.p[2]), 12); n = 1; } // (a mono track: the bass, or the pedal held)
         for (int k = 0; k < n; ++k) { MNote x; x.t = t + strum * float(k); x.len = len; x.n = int16_t(clampNote(v[k])); x.v = vel; io.add(x); }
@@ -533,7 +534,7 @@ void progression(const MangleDef& m, const MangleCtx& c, NoteList& io) {
     case 4: put(chordAtT(0), 0, float(K) - 0.1f, 0); break;                                                   // PAD
     default: {                                                                                                 // ARP
         for (int st = 0; st < K; ++st) {
-            int v[8], n = 0;
+            int v[maxVoices], n = 0;
             chordVoicing(chordAtT(st), int(m.p[2]), int(m.p[3]), v, n);
             if (n == 0) continue;
             MNote x; x.t = float(st); x.len = 0.8f; x.n = int16_t(clampNote(v[st % n])); x.v = vel; io.add(x);

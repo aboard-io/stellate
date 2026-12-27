@@ -74,8 +74,16 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 .h-lows i { color: #157a43; font-weight: 700 }
 .pl .h-lows [aria-pressed=true], .pl .h-kinds .on, .pl .h-fit.on { background: var(--hc); color: #fff; box-shadow: none }
 .h-lows [aria-pressed=true] :is(small, i), .h-fit.on small { color: #fff }
-.h-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 3px 6px }
-.pl .h-kinds .pl-b { min-height: 30px; padding: 0 3px !important; font-size: 14px; min-width: 0 }
+.h-kinds { display: grid; gap: 6px }
+.h-kinds section { display: grid; grid-template-columns: 84px 1fr; gap: 6px; align-items: start }
+.h-kinds h4 { margin: 0; font: 600 14px/18px var(--sans, system-ui); padding-top: 6px; color: #4c5657 }
+.h-kinds section > div { display: flex; flex-wrap: wrap; gap: 3px }
+.h-any { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.h-any label { display: flex; gap: 6px; align-items: center; flex: 1; min-width: 200px }
+.h-any .pl-in { flex: 1; min-width: 90px }
+.h-says { margin: 0; flex-basis: 100% }
+.h-says:empty { display: none }
+.pl .h-kinds .pl-b { min-height: 30px; padding: 0 6px !important; font-size: 14px; min-width: 36px }
 .pl .h-kinds .pl-b:not(.on) { background: #f4f6f6 }
 .pl .h-kinds .pl-b:not(.on):hover { background: #e4e8e8 }
 .h-low { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; align-items: end }

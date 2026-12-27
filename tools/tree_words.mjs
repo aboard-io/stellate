@@ -38,7 +38,7 @@ export function names(window) {
   const walkSch = (s, at) => {
     if (!s) return;
     if (s.t === 'or') { s.alts.forEach(a => walkSch(a, at)); return; }
-    if (s.t === 'enum' && Array.isArray(s.list)) for (const x of s.list) if (typeof x === 'string') add(T.nice(x), 'Choice for ' + at);
+    if ((s.t === 'enum' || s.t === 'kind') && Array.isArray(s.list)) for (const x of s.list) if (typeof x === 'string') add(T.nice(x), 'Choice for ' + at);
     if (s.t === 'obj') for (const [k, v] of Object.entries(s.fields)) walkSch(v, at ? at + '.' + k : k);
     if (s.t === 'arr') walkSch(s.item, at + '.#');
   };

@@ -424,7 +424,7 @@ const compiler = () => {
   return false;
 };
 /** @type {WeakMap<object, Map<string, string>>} */ const texts = new WeakMap();
-const scaleOf = (/** @type {any} */ song) => { const s = M() && M().SCALES && M().SCALES[song.scale]; return { scale: s ? s.reduce((/** @type {number} */ b, /** @type {number} */ n) => b | (1 << (n % 12)), 0) : 0xFFF, key: song.key | 0 }; };
+const scaleOf = (/** @type {any} */ song) => { const s = M() && M().SCALES && M().scaleSteps(song.scale); return { scale: s ? s.reduce((/** @type {number} */ b, /** @type {number} */ n) => b | (1 << (n % 12)), 0) : 0xFFF, key: song.key | 0 }; };
 const textOf = (/** @type {any} */ song, /** @type {any} */ e, effect = false, /** @type {any} */ op = null) => {
   if (!compiler()) return '';
   const v = op && op.env && e.graph.nodes.some((/** @type {any} */ n) => n.inner) ? op.env : null, hand = v ? { a: v.a, d: v.d, s: v.s, r: v.r, vel: op.vel ?? 50 } : null;

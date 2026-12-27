@@ -653,18 +653,20 @@ struct Word {
 // tones: semitones above the root, tones[0] = 0. As the composer voices it (all optional in the song): nv notes of an
 // explicit voicing, semitones from the root (the whole chord as it sounds); addBass, the root doubled below; pedal, a
 // held bass's pitch class (-1 none), set on every chord its span reaches when the sequence is read (Model.cpp)
-struct Chord { int root = 0, bass = 0, n = 0; int tones[6] = {}; int lift = 0; int nv = 0; int voicing[6] = {}; bool addBass = false; int pedal = -1; };
+constexpr int maxTones = 12; // the most notes a chord has
+struct Chord { int root = 0, bass = 0, n = 0; int tones[maxTones] = {}; int lift = 0; int nv = 0; int voicing[maxTones] = {}; bool addBass = false; int pedal = -1; };
 // "i VI III VII" (Roman numerals in the key and scale), or "Dm7 Bb C/E F#m7b5" (names). Unknown tokens are skipped.
 std::vector<Chord> parseProgression(const std::string& text, int key, const std::string& scale);
 bool parseChord(const std::string& token, int key, const std::string& scale, Chord& out);
-// Song version 3's chord: { deg: 'ii' | root: 'D', q: 'M7', inv: 0, bass?: 'F', beats: 4, tr?: 0 } (CHORD_QUALITIES)
+// Song version 3's chord: { deg: 'ii' | root: 'D', q: 'M7', inv: 0, bass?: 'F', beats: 4, tr?: 0 }. q is one of
+// CHORD_QUALITIES or, for any other chord there is, its notes over the root: "0 4 7 10 13" (ui/os/music/chord-kinds.js)
 constexpr int numQualities = 18;
 extern const char* const CHORD_QUALITIES[numQualities]; // MAJ MIN 7 MAJ7 M7 DIM M7B5 AUG SUS2 SUS4 6 M6 9 ADD9 MIN9 11 13 5
 bool chordFromJson(const Json& j, int key, const std::string& scale, Chord& out, double& beats);
 Json chordToJson(const std::string& token, int beats); // an old token ('ii7', 'Dm7/A') as a version 3 chord ({} if unknown)
 // The notes of a chord: its bass at or above `low`, the rest above it, each tone placed nearest the previous voicing's
 // upper notes (smooth voice leading) or, with none, in close position from the inversion. out[0] is the bass.
-int spellChord(const Chord& c, const int* prev, int nprev, int low, int* out); // out: room for 7
+int spellChord(const Chord& c, const int* prev, int nprev, int low, int* out); // out: room for maxTones + 1
 
 // a track's follow: OFF, DEGREE (in the scale; the default), SEMITONE (the riff's shape), CHORD TONES (each note to the nearest)
 enum FollowMode { FOLLOW_OFF, FOLLOW_DEGREE, FOLLOW_SEMITONE, FOLLOW_TONES };
@@ -1144,6 +1146,7 @@ struct Song {
     double swing = 50;
     int swingDiv = 16, key = 0;
     std::string scale = "MAJOR";
+    std::vector<int> steps { 0, 2, 4, 5, 7, 9, 11 }; // the scale's notes over the key, read once: what plays asks here
     std::array<float, 128> tune {}; bool retuned = false; // the song's tuning (song.tuning, 2b.4), each key a fractional note; for the sends' effects
     Tracks tracks; // the song's nTracks
     int nTracks = 8;
@@ -1250,8 +1253,11 @@ int patchCost(const Patch& p); // the slots one note of the patch takes (OP_COST
 Json foldTracks(const Json& v3, int most = numTracks);
 // Points every TABLE operator at its set: the song's own by name, then the ROM, then the ROM's first.
 void resolveTables(Song& s, const TableRom* rom);
-// the song's scale as semitones from the key (MAJOR when unknown), for the choir's TRIAD
-const std::vector<int>& scaleSteps(const std::string& name);
+// a scale as semitones from the key: one of the names, or any scale written out, "0 1 4 5 7 8 11" (MAJOR when neither).
+// It makes a list, so nothing that plays calls it: Song::steps is the song's
+std::vector<int> scaleSteps(const std::string& name);
+// notes over a root written out, "0 3.5 7": at most `most`, each on its nearest key, from 0 up; empty: it is a name, or wrong
+std::vector<int> notesWritten(const std::string& s, size_t most);
 int fxTypeIndex(const std::string& name);
 int insertTypeIndex(const std::string& name);
 bool mangleFromJson(const Json& j, int key, const std::string& scale, MangleDef& out); // Mangles.cpp

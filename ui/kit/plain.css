@@ -163,3 +163,12 @@
 .tu-from .tu-chips .pl-b { min-width: 0; padding-inline: 4px }
 .tu-from .ch-says { margin: 0; font-size: 13px; line-height: 18px; color: #4a5554 }
 @media (max-width: 640px) { .ch-line label { grid-template-columns: minmax(0, 1fr); gap: 3px } .ch-line .ch-type { font-size: 16px } }
+/* the key and the scale (ui/scale-pick.js) */
+.sc-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 3px 6px 6px }
+.sc-form { display: flex; gap: 6px; padding: 3px 6px }
+.sc-form .pl-in { flex: 1; min-width: 0 }
+.sc-says { margin: 0; padding: 0 6px 6px; min-height: 24px; font-size: 14px; color: #4c5657 }
+.sc-list { padding: 0 6px }
+.sc-list h4 { margin: 12px 0 3px; font: 600 14px/18px var(--sans, system-ui); color: #4c5657 }
+.sc-names { display: flex; flex-wrap: wrap; gap: 3px 6px }
+@media (pointer: coarse) { .sc-keys .pl-b, .sc-names .pl-b, .sc-form > * { min-height: var(--tap) } }

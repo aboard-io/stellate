@@ -55,5 +55,17 @@ function from(o) {
   };
   draw(); return box;
 }
-root.S88TuningUi = { line, from, short, says };
+const run = (id, args, merge) => root.S88C.exec(id, args, merge ? { merge } : {});
+/** the song's tuning typed as a line, in a menu of its own. enter: what opens the tuning room, where the page has one */
+function typing(el) {
+  const { menu, closeMenu } = root.S88Plain, at = el.isConnected ? el : document.querySelector('[data-k=key-menu]') || document.querySelector('[data-k=song]') || document.body;
+  menu(at, [line({ where: 'song', now: song().tuning, put: text => run('tuning.write', { text, where: 'song' }), done: closeMenu }), ...api.enter ? [{ label: msg('tuning-open-room'), go: () => api.enter() }] : []], { label: msg('tuning-title') });
+  requestAnimationFrame(() => document.querySelector('.tu-type')?.focus());
+}
+/** the part of the key's menu that is about pitch: the reference, and the tuning by its name */
+const section = el => [{ head: msg('tuning-from') }, from({ act: run, done: () => { const e = document.querySelector('[data-k=key-menu] small'); if (e) e.textContent = short(song()); } }),
+  { label: msg('tuning-title') + '\u2026', note: song().tuning ? nice(song().tuning.name) : msg('tuning-twelve-equal'), go: () => typing(el) }];
+const nice = t => t.charAt(0) + t.slice(1).toLowerCase();
+const api = { line, from, short, says, typing, section, enter: /** @type {null | (() => void)} */ (null) };
+root.S88TuningUi = api;
 })(window);

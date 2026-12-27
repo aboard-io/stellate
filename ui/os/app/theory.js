@@ -41,6 +41,18 @@ A.worldRhythmOps = (s, r, keepTempo, made) => {
   }
   return { ops, t };
 };
+/** a scale as somebody writes it (os/music/scales.js), as ops: the song moved to it, and its cents where they lie between the keys
+ * @param {any} c @param {string} text @returns {Op[]} */
+A.scaleOps = (c, text) => {
+  const r = /** @type {any} */ (S88Scale.read(text, c.s)), s = c.s, key = r.key ?? s.key ?? 0, move = /** @type {any} */ (C.get('song.modulate'));
+  const x = /** @type {any} */ (r.id ? W.inSong(s, r.id) || W.get(r.id) : { id: '', name: '', steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 });
+  const between = r.steps.some((/** @type {number} */ v) => v % 1), th = { rhythm: '', tuning: '', ...s.theory, scale: r.id ? x.id : '' };
+  if (between) x.name ||= r.steps.map((/** @type {number} */ v) => Math.round(v * 100) / 100).join(' ').slice(0, 24).replace(/ [\d.]*$/, (/** @type {string} */ t) => r.steps.join(' ').length > 24 ? '' : t);
+  const ops = /** @type {Op[]} */ (move.run(c, { key, scale: W.nearest(x, M.SCALES) }));
+  if (between) ops.push(O.set(['tuning'], W.tuning(x)), O.set(['theory'], { ...th, tuning: '' }));
+  else { if (/** @type {any} */ (s.tuning)?.keyed && !s.theory?.tuning) ops.push(O.set(['tuning'], null)); if (s.theory || r.id) ops.push(r.id ? remember(th, x) : O.set(['theory'], th)); }
+  return ops;
+};
 /** @param {Song} s @param {WorldThing} x @param {boolean} [tuningOnly] @returns {Op[]} */
 A.worldScaleOps = (s, x, tuningOnly) => [...(tuningOnly ? [] : [O.set(['scale'], W.nearest(x, M.SCALES))]), O.set(['tuning'], W.tuning(x)),
   remember({ rhythm: '', scale: '', ...s.theory,
@@ -252,6 +264,12 @@ C.defs('global', [
       Host.say(kind === 'example' ? x.name + ' is in the song' : 'The song is in ' + x.name); if (a.play) setTimeout(() => { if (!A.playing || !A.playing()) C.exec('transport.play'); }, 0);
       return ops;
     } },
+  { id: 'scale.write', args: { text: 'str' }, label: 'WRITE A SCALE', icon: 'pencil', words: ['scale', 'mode', 'raga', 'maqam', 'custom scale', 'type'],
+    tip: 'Put the song in any scale: by its name, or by its notes. The notes and chords move with it',
+    examples: [{ say: 'a mode, on a key', args: { text: 'D dorian' } }, { say: 'by its notes, in semitones over the key', args: { text: '0 1 4 5 7 8 11' } }, { say: 'with notes between the keys', args: { text: '0 2 3.5 5 7 9 10.5' } }, { say: 'by its degrees', args: { text: '1 2 b3 4 5 6 b7' } }, { say: 'a mode of any scale', args: { text: 'harmonic minor mode 5' } }],
+    spares: ['song.scale', 'song.modulate'], when: (c, a) => !S88Scale.read(a.text, c.s).error, whyNot: (c, a) => S88Scale.read(a.text, c.s).error || '',
+    gen: (c, r) => { const l = S88Scale.all(); return { text: r() < 0.7 ? l[Math.floor(r() * l.length)].name : ['D dorian', '0 2 3.5 5 7 9 10.5', '1 2 b3 4 5 6 b7', '0 1 4 5 7 8 11'][Math.floor(r() * 4)] }; },
+    run: (c, a) => A.scaleOps(c, a.text) },
   { id: 'theory.clear', args: { what: 'str?' }, label: 'LET GO OF THE THEORY', icon: 'trash', tip: 'Leave a rhythm\'s cycle, a scale or a tuning: rhythm, scale, tuning, or all of them. The notes stay', requires: undefined,
     when: (c, a) => a.what == null || ['rhythm', 'scale', 'tuning'].includes(a.what), whyNot: 'It lets go of a rhythm, a scale or a tuning', gen: (c, r) => ({ what: ['rhythm', 'scale', 'tuning'][Math.floor(r() * 3)] }),
     run: (c, a) => {

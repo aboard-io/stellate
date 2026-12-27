@@ -5,48 +5,87 @@
 //   C@3 F | Am@2        @ is its share of the bar; with no bar line, how many bars
 //   Am*2  (C Am)*2      again                         %             the bar before, again
 //   C [Am F] G          a bar that two share, as in the notes of the REPL
-//   C/E  Fmaj7 Bm7b5 Gsus4 Dadd9                      a lowest note, and every kind the chords have
+//   C/E  Fmaj7 Bm7b5 G7(b9,#11) C{0,1,2}              a lowest note, and any kind there is (chord-kinds.js)
+//   V7/V  viio7/ii  Ger6  N6  V65                     a chord borrowed for the next one, and the old names
+//   1 5 6- 4   Do Lam Fa Sol   D\\C                     numbers, as sung, and one chord over another
 // And as people jot them down: Verse: C - Am - F - G (x2) // Chorus: F / G / | C, with beats as C(3) or as strokes.
 // Adds to window.S88Chords: read, write, symbol.
 (function (root) {
 'use strict';
 const H = root.S88Chords, mod = (/** @type {number} */ n) => ((n % 12) + 12) % 12;
-/** each kind: as it is written, after a letter and after a degree, and how else it is typed. The first that fits is meant
- * @type {[string, string, string, RegExp][]} */
-const KINDS = [
-  ['M7B5', 'm7b5', 'm7b5', /^(m7b5|m7-5|ø7?|h7?|min7b5)$/], ['DIM', 'dim', 'o', /^(dim|o|°)$/], ['AUG', 'aug', '+', /^(aug|\+|#5)$/],
-  ['MAJ7', 'maj7', 'maj7', /^(maj7|Maj7|M7|ma7|\^7?|Δ7?|△7?)$/], ['MIN9', 'm9', '9', /^(m9|min9|-9)$/], ['M7', 'm7', '7', /^(m7|min7|-7)$/], ['M6', 'm6', '6', /^(m6|min6|-6)$/],
-  ['ADD9', 'add9', 'add9', /^(add9|\(add9\)|add2|2)$/], ['SUS2', 'sus2', 'sus2', /^sus2$/], ['SUS4', 'sus4', 'sus4', /^sus4?$/],
-  ['13', '13', '13', /^13$/], ['11', '11', '11', /^11$/], ['9', '9', '9', /^9$/], ['7', '7', '7', /^(7|dom7)$/], ['6', '6', '6', /^6$/], ['5', '5', '5', /^5$/],
-  ['MIN', 'm', '', /^(m|min|-)$/], ['MAJ', '', '', /^(maj|M)?$/],
-];
-/** kinds that people write and the chords do not have: the nearest that they do */
-const NEAR = /** @type {[RegExp, string][]} */ ([[/^(m|min|-)(11|13)$/, 'm9'], [/^(maj|M|Δ)(9|11|13)$/, 'maj7'], [/^(7|9|13)sus4?$/, 'sus4'], [/^(dim7|o7|°7)$/, 'dim'], [/^m(maj|M|Δ)7$/, 'm'], [/^(aug7|7#5|\+7)$/, 'aug'], [/^(6\/?9|69)$/, '6'], [/^(7|9|13)[b#(].*$/, '7']]);
-const SMALL = ['MIN', 'M7', 'M6', 'MIN9', 'DIM', 'M7B5'], /** @type {Record<string, string>} */ LESS = { MAJ: 'MIN', 7: 'M7', 6: 'M6', 9: 'MIN9' };
-const kind = (/** @type {string} */ s) => KINDS.find(k => k[3].test(s))?.[0];
-const tonesOf = (/** @type {Chord} */ c) => root.S88?.CHORD_TONES?.[c.q || 'MAJ'] || H.intervals(c.q);
+/** what a chord is after its letter is chord-kinds.js's: any kind there is. Here: the letter, the degree, and the note under it */
+const DEG = '[b#]?(?:VII|III|VI|IV|II|V|I|vii|iii|vi|iv|ii|v|i)';
+const tonesOf = (/** @type {Chord} */ c) => (root.S88.chordTones(c.q || 'MAJ') || [0, 4, 7]).map((/** @type {number} */ v) => Math.floor(v + 0.5));
+const SOL = /** @type {Record<string, string>} */ ({ Do: 'C', Re: 'D', 'R\u00e9': 'D', Mi: 'E', Fa: 'F', Sol: 'G', La: 'A', Si: 'B' });
+/** the chord of the sixth degree lowered, that leads to the fifth: Italian, French, German */ const SIXTH = /** @type {Record<string, string>} */ ({ It: '0 4 10', Fr: '0 4 6 10', Ger: '7' });
+/** a name's letter and its sign: C, F#, Bb; as sung, Do Re Mi; and H, the B of Germany @param {string} w @returns {[string, string] | null} */
+const letter = w => {
+  const sung = /^(Do|R[e\u00e9]|Mi|Fa|Sol|La|Si)([#b]?)(?![a-z]*[A-Z]?[iu])(.*)$/.exec(w), n = /^([A-Ha-h])([#b]?)(.*)$/.exec(w);
+  if (sung && H.parseKind(sung[3]) && !(n && H.parseKind(n[3]))) return [SOL[sung[1]] + sung[2], sung[3]];
+  return n && [n[1].toUpperCase().replace('H', 'B') + n[2], n[3]];
+};
+// (Do7 alone is D\u00b07. Where its line sings the other names, it is Do)
+/** the kind over a small numeral, whose third is small: ii7 is a minor seventh. What says its third itself stays @param {string} t */
+const small = t => (/^[(]*(m(?!aj)|min|-|o|dim|\u00b0|\u00f8|\u00d8|h|n|sus|5|aug|\+|\{)/.test(t) ? H.parseKind(t) : H.parseKind('m' + t));
+/** a degree so many semitones over home, as the key writes it @param {number} r @param {KeyScale} s @param {boolean} [up] */
+const degreeAt = (r, s, up) => {
+  for (const sign of up ? ['', '#', 'b'] : ['', 'b', '#']) for (const d of H.DEGREES) if (mod(H.rootPc({ deg: sign + d }, s) - (s.key || 0)) === mod(r)) return sign + d;
+  return 'I';
+};
+/** figures under a numeral: V65 is V7 with its third lowest @type {Record<string, [number, string]>} */
+const FIGURES = { 64: [2, ''], 65: [1, '7'], 43: [2, '7'], 42: [3, '7'] };
 
 /** one chord as it is typed, with no length, or null @param {string} word @param {KeyScale} s @returns {Chord | null} */
 function one(word, s) {
-  const [, name, low] = /^(.*?)(?:\/([A-Ga-g][#b♯♭]?))?$/.exec(word.replace(/♯/g, '#').replace(/♭/g, 'b')) || [], d = /^([b#]?)([iv]+|[IV]+)(.*)$/.exec(name), n = /^([A-Ga-g])([#b]?)(.*)$/.exec(name);
-  /** @type {Chord | null} */ let c = null;
+  const w = own(word).replace(/\u266f/g, '#').replace(/\u266d/g, 'b');
+  // (two chords at once: the first over the second)
+  const two = w.split('\\'); if (two.length === 2) {
+    const a = one(two[0], s), b = one(two[1], s); if (!a || !b) return null;
+    const under = tonesOf(b), from = mod(H.rootPc(a, s) - H.rootPc(b, s)), up = under[under.length - 1] < 12 ? 12 : 24, all = [...under, ...tonesOf(a).map((/** @type {number} */ v) => v + from + (from > 0 || up > 12 ? up : 12))];
+    return all.length <= 12 && Math.max(...all) <= 48 ? { ...b, q: H.kindOf(all) } : null;
+  }
+  const six = /^(It|Fr|Ger)\+?6$/.exec(w); if (six) return { deg: degreeAt(8, s), q: SIXTH[six[1]], beats: 4, inv: 0 };
+  if (/^N6?$/.test(w)) return { deg: degreeAt(1, s), q: 'MAJ', beats: 4, inv: w === 'N6' ? 1 : 0 };
+  const cut = /^(.*?)(?:\/([A-Ha-h][#b]?|DEG))?$/.source.replace('DEG', DEG), [, name, low] = new RegExp(cut).exec(w) || [];
+  const d = new RegExp('^(' + DEG + ')(.*)$').exec(name), num = /^([b#]?)([1-7])(?!\d*x)(.*)$/.exec(name);
+  /** @type {Chord | null} */ let c = null; let inv = 0;
   // (a degree goes first: no chord's letter is an I or a V)
-  if (d && H.DEGREES.includes(d[2].toUpperCase())) { const q = kind(d[3]), small = d[2] === d[2].toLowerCase(); if (q) c = { deg: d[1] + d[2].toUpperCase(), q: small && LESS[q] || q, beats: 4 }; }
-  else if (n) { const q = kind(n[3]); if (q) c = { root: n[1].toUpperCase() + n[2], q, beats: 4 }; }
+  if (d) {
+    const fig = /^(maj|M|o|dim|h|\u00f8)?(64|65|43|42)$/.exec(d[2]), rest = fig ? (fig[1] || '') + FIGURES[fig[2]][1] : d[2], low = /[iv]/.test(d[1]), q = low ? small(rest) : H.parseKind(rest); if (fig) inv = FIGURES[fig[2]][0];
+    if (q) c = { deg: d[1].replace(/[iv]+/, x => x.toUpperCase()), q, beats: 4 };
+  } else if (num) {
+    // (numbers, as bands in Nashville write them: a bare one is the key's own chord there)
+    const deg = num[1] + H.DEGREES[+num[2] - 1], q = num[3] ? H.parseKind(num[3]) : num[1] ? 'MAJ' : H.diatonic(deg, s); if (q) c = { deg, q, beats: 4 };
+  } else { const n = letter(name), q = n && H.parseKind(n[1]); if (n && q) c = { root: n[0], q, beats: 4 }; }
   if (!c) return null;
-  c.inv = 0;
-  if (low) {
-    const bass = low[0].toUpperCase() + low.slice(1), up = mod(H.rootPc({ root: bass }, s) - H.rootPc(c, s)), at = tonesOf(c).map(mod).indexOf(up);
+  c.inv = inv;
+  if (low && new RegExp('^' + DEG + '$').test(low)) {
+    // (V7/V: the chord that is V7 where V is home; its degrees are a major key's, or a minor one's under a small numeral)
+    if (!c.deg) return null;
+    const home = { key: H.rootPc({ deg: low.replace(/[iv]+/, x => x.toUpperCase()) }, s), scale: /[iv]/.test(low) ? 'HARMONIC MIN' : 'MAJOR' }, r = H.rootPc({ deg: c.deg }, home) - (s.key || 0), f = H.family(c.q);
+    c.deg = degreeAt(r, s, f.dim || f.dominant);
+  } else if (low) {
+    const bass = (low[0].toUpperCase().replace('H', 'B')) + low.slice(1), up = mod(H.rootPc({ root: bass }, s) - H.rootPc(c, s)), at = tonesOf(c).map(mod).indexOf(up);
     // (a note of the chord: the chord turned. Any other: a bass under it)
     if (at > 0 && at < 4) c.inv = at; else if (at) c.bass = bass;
   }
   return c;
 }
+/** two chords, one over the other, where that says it shorter: D\\C @param {Chord} c @param {string} q @param {KeyScale} s */
+function stacked(c, q, s) {
+  const t = tonesOf(c), over = t.slice(-3), kind = H.kindOf(over.map((/** @type {number} */ v) => v - over[0])), under = H.kindOf(t.slice(0, -3)); if (t.length < 5 || !['MAJ', 'MIN', 'DIM', 'AUG'].includes(kind) || over[0] < 12) return '';
+  const w = H.rootNames(s)[mod(H.rootPc(c, s) + over[0])] + H.suffix(kind) + '\\' + c.root + H.suffix(under); return one(w, s)?.q === q ? w : '';
+}
 /** a chord as it is written @param {Chord} c @param {KeyScale} s */
 function symbol(c, s) {
-  const small = !!c.deg && !c.root && /^[b#]?[iv]/.test(c.deg), q = c.q || (small ? 'MIN' : 'MAJ'), k = KINDS.find(x => x[0] === String(q)) || KINDS[KINDS.length - 1];
-  const low = c.bass || (c.inv && !c.voicing && tonesOf(c)[c.inv] != null ? H.rootNames(s)[mod(H.rootPc(c, s) + tonesOf(c)[c.inv])] : '');
-  return (c.root ? c.root + k[1] : String(c.deg || 'I')[SMALL.includes(k[0]) ? 'toLowerCase' : 'toUpperCase']().replace(/^B/, 'b') + k[2]) + (low ? '/' + low : '');
+  const least = !!c.deg && !c.root && /^[b#]?[iv]/.test(c.deg), q = String(c.q || (least ? 'MIN' : 'MAJ')), as = H.suffix(q), f = H.family(q), low = c.bass || (c.inv && !c.voicing && tonesOf(c)[c.inv] != null ? H.rootNames(s)[mod(H.rootPc(c, s) + tonesOf(c)[c.inv])] : '');
+  let word = c.root ? c.root + as : '';
+  if (c.root && !low && /add.*add|^\{/.test(as)) word = stacked(c, q, s) || word;
+  if (!word) {
+    const deg = String(c.deg || 'I'), tail = as === 'm7b5' ? as : as.startsWith('dim') ? 'o' + as.slice(3) : as.replace(/^m(?!aj)/, ''), lower = (f.minor || f.dim) && small(tail) === q;
+    word = (lower ? deg.toLowerCase() + tail : deg.toUpperCase().replace(/^B/, 'b') + as);
+  }
+  return word + (low ? '/' + low : '');
 }
 
 /** the bars of one part of a line, put after those before it; or what is wrong, and with which word
@@ -82,8 +121,7 @@ function part(text, s, bar, out) {
         for (let i = 0; i < many; ++i) out.push(out[out.length - 1].map(c => ({ ...c })));
         continue;
       }
-      const c = one(name, s), m = c ? null : /^([A-Ga-g][#b]?|[b#]?(?:[iv]+|[IV]+))([^/]*)/.exec(name), near = m && NEAR.find(([x]) => x.test(m[2]));
-      if (near && m) return [`${name} is not among the chords yet. ${m[1]}${near[1]} is the nearest.`, word];
+      const c = one(name, s);
       if (!c) return [`${name || word} is not a chord. Write C, Am, F#m7, Gsus4 or C/E, or a degree such as vi.`, word];
       for (let i = 0; i < many; ++i) l.push({ c: { ...c }, w });
     }
@@ -96,19 +134,22 @@ function part(text, s, bar, out) {
   }
   return null;
 }
+const OWN = /(?<=[^\s(|])(?:(\()|\{)((?<=\()\s*(?:[b#+\u266d\u266f\u0394^-]|no|omit|add|maj|M|sus|alt|\d+[,/])[^()]*|(?<=\{)[^{}]*)(?:(?<=\([^(]*)\)|\})/g;
+const own = (/** @type {string} */ t) => t.replace(/[\u0002-\u0004]/g, x => ',()'[x.charCodeAt(0) - 2]);
 /** The chords of a line, each with its beats, or what is wrong and where. bar: the beats of a bar. parts: those that are named in it
  * @param {string} text @param {KeyScale} s @param {{ bar?: number }} [o]
  * @returns {{ chords: Chord[], bars: number, parts?: { name: string, from: number, to: number }[], error?: string, word?: string, at?: number }} */
 function read(text, s, { bar = 4 } = {}) {
-  const src = String(text || ''), chord = (/** @type {string} */ x) => !!one(x, s);
-  let line = src.replace(/\n/g, ' // ').replace(/[Δ△]7?/g, 'maj7').replace(/♯/g, '#').replace(/♭/g, 'b').replace(/\|:/g, ' ( ').replace(/:\|/g, ' )*2 ');
+  // (what stands in a chord's own brackets is the chord's: C7(b9,#11), C(no3), C{0,1,2})
+  const src = String(text || ''), whole = src.replace(OWN, (_, a, x, b) => (a ? '\u0003' : '{') + x.replace(/\s*[,;]\s*|(?<=\d)\s+(?=\d)/g, '\u0002').replace(/\s+/g, '') + (a ? '\u0004' : '}')), chord = (/** @type {string} */ x) => !!one(x, s);
+  let line = (/(^|[\s|(])(R[e\u00e9]|Mi|Fa|Sol|La|Si)(?![a-z]*[iu])/.test(whole) ? whole.replace(/(^|[\s|(])Do/g, '$1C') : whole).replace(/\n/g, ' // ').replace(/♯/g, '#').replace(/♭/g, 'b').replace(/\|:/g, ' ( ').replace(/:\|/g, ' )*2 ');
   // (names of parts, and where one ends: Verse: [A] //)
   line = line.replace(/(^|\s)(?:\[([A-Za-z][\w ]*)\]:?(?=\s|$)|([A-Za-z][\w ]{0,15}):(?=\s|$))/g, (all, gap, a, b) => { const l = String(a || '').trim().split(/\s+/); return a && l.length > 1 && l.every(chord) ? all : `${gap}\n${(a || b).trim()}\n`; }).replace(/(^|\s)\/\/(?=\s|$)/g, '$1\n\n');
   /** @type {Chord[][]} */ const out = [], /** @type {{ name: string, from: number }[]} */ names = [], bits = line.split('\n');
   // (each part by itself: one has bar lines, and the next may not)
   for (let i = 0; i < bits.length; ++i) {
     if (i % 2) { if (bits[i]) names.push({ name: bits[i], from: out.flat().length }); continue; }
-    const wrong = part(bits[i], s, bar, out); if (wrong) return { chords: [], bars: 0, error: wrong[0], word: wrong[1], at: src.indexOf(wrong[1]) };
+    const wrong = part(bits[i], s, bar, out); if (wrong) return { chords: [], bars: 0, error: own(wrong[0]), word: own(wrong[1]), at: src.indexOf(own(wrong[1])) };
   }
   const chords = out.flat(); if (chords.length > 512) return { chords: [], bars: 0, error: 'A progression can have up to 512 chords.', word: '', at: 0 };
   return { chords, bars: chords.reduce((v, c) => v + (c.beats || 0), 0) / bar, ...(names.length && { parts: names.map((x, i) => ({ ...x, to: names[i + 1]?.from ?? chords.length })) }) };

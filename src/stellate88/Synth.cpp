@@ -250,7 +250,7 @@ static void choirSetup(ChoirSetup& cs, const Op& o, const Patch& P, int note, co
     cs.voice = &voiceOf(o);
     cs.note = note;
     cs.key = song.key;
-    cs.scale = &scaleSteps(song.scale);
+    cs.scale = &song.steps;
     cs.detune = o.detune;
     cs.rate = P.speech.rate;
     cs.size = P.speech.size;
@@ -559,7 +559,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
                 // (DRIFT: each note its own wander, from the voice and the track's stream as it stands, read and not
                 // drawn from, so nothing else the note throws changes and a render repeats; QUANT: the song's scale)
                 s.live->setVoice(hash32(seeds[size_t(t)], uint32_t(vix), 0xD71Fu));
-                s.live->setScale(pack::scaleMask(cur->song.scale), cur->song.key);
+                s.live->setScale(pack::scaleMask(cur->song.steps), cur->song.key);
                 { const float none[12] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; s.live->setLive(none, nullptr, bpm, 0, 0, playing); } // (its own from the first control block on)
                 s.live->setNote(1, v.vel); // (THE RACKS: GATE held, VELOCITY the note's; GATE falls at release)
                 s.liveX = s.liveY = 0; s.liveG = -1; s.juice.reset(); s.liveWide = false;

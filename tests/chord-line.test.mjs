@@ -23,7 +23,7 @@ assert.deepEqual(beats('Cm (2) Ab (2)'), [8, 8]); assert.deepEqual(of('|: C | F 
 assert.deepEqual(beats('F#m — D —'), [8, 8]); assert.deepEqual(beats('C - - - | F - G -'), [4, 2, 2]);
 const song = T.read('Verse: F#m — D — // Chorus: A | E | Bm D', C4); assert.deepEqual(song.parts, [{ name: 'Verse', from: 0, to: 2 }, { name: 'Chorus', from: 2, to: 6 }]); assert.equal(song.bars, 7);
 assert.deepEqual(T.read('[A] C F [B] G', C4).parts.map(p => p.name), ['A', 'B']); assert.equal(T.read('V: (C5 F5)x2 // C: G5 C5', C4).bars, 6);
-assert.match(T.read('C Ebmaj9', C4).error, /Ebmaj7 is the nearest/); assert.match(T.read('(C Am', C4).error, /bracket/);
+assert.match(T.read('(C Am', C4).error, /bracket/);
 const low = T.read('C/E C/G C/D G7/F', C4).chords; assert.deepEqual(low.map(c => [c.inv, c.bass]), [[1, undefined], [2, undefined], [0, 'D'], [3, undefined]]);
 
 // every kind, by letter and by degree, there and back
@@ -35,7 +35,7 @@ for (const [t, bar] of [['C Am F G', 4], ['C | Am F | G@3 D', 4], ['C@2 Am', 4],
   const a = T.read(t, C4, { bar }).chords, b = T.read(T.write(a, C4, { bar }), C4, { bar }).chords; assert.deepEqual(b, a, t + ' > ' + T.write(a, C4, { bar }));
 }
 // what is wrong is named, with its place, and nothing is guessed
-for (const [t, word, at] of [['C Hm F', 'Hm', 2], ['C Am@x', 'Am@x', 2], ['% C', '%', 0], ['C Xzz', 'Xzz', 2]]) { const r = T.read(t, C4); assert.deepEqual([r.word, r.at, r.chords.length], [word, at, 0], t); assert(r.error); }
+for (const [t, word, at] of [['C Jm F', 'Jm', 2], ['C Am@x', 'Am@x', 2], ['% C', '%', 0], ['C Xzz', 'Xzz', 2]]) { const r = T.read(t, C4); assert.deepEqual([r.word, r.at, r.chords.length], [word, at, 0], t); assert(r.error); }
 assert.equal(T.read('', C4).chords.length, 0);
 
 // the command: in the song's bars, with what a hand had made kept, one step to undo, and what goes with it
@@ -44,8 +44,8 @@ assert((await C.run('prog.write', { p: 0, text: 'C Am F G' })).ok);
 await C.exec('chord.pedal', { p: 0, i: 1, note: 'E' }); const held = now()[1].pedal; assert(held);
 assert((await C.run('prog.write', { p: 0, text: 'Dm C Am F G' })).ok);
 assert.deepEqual(now()[2].pedal, held, 'the held bass stays with its chord'); assert(!now()[1].pedal);
-const before = JSON.stringify(now()), no = await C.run('prog.write', { p: 0, text: 'C Hm' });
-assert.equal(no.ok, false); assert.match(no.why, /Hm is not a chord/); assert.equal(JSON.stringify(now()), before);
+const before = JSON.stringify(now()), no = await C.run('prog.write', { p: 0, text: 'C Jm' });
+assert.equal(no.ok, false); assert.match(no.why, /Jm is not a chord/); assert.equal(JSON.stringify(now()), before);
 assert((await C.run('prog.write', { p: 0, text: 'C F G C' })).ok);
 assert.equal(C.help.next({ most: 1 })[0].command, 'prog.loop'); assert(C.help.find('type a chord progression').slice(0, 3).some(x => x.id === 'prog.write'));
 
@@ -58,4 +58,24 @@ await C.run('scene.rename', { i: 0, value: 'Verse' }); await C.run('section.add'
 const lineOfPart = name => T.write(M.song.progs.find(p => p.id === M.song.scenes.find(x => x.name.toLowerCase() === name).prog).chords, M.song, { bar: 3 });
 assert.equal((await C.run('prog.write', { text: 'V: Em C // C: G D' })).ok, true); assert.deepEqual([lineOfPart('verse'), lineOfPart('chorus')], ['Em C', 'G D']);
 assert.match((await C.run('prog.write', { text: 'Coda: G' })).why, /no part called Coda/); assert.deepEqual([lineOfPart('verse'), lineOfPart('chorus')], ['Em C', 'G D']);
+// every kind of chord there is. What people write, and the notes it has: the lists two others drew up unseen, and the odd cases
+const notesOf = w => { const r = T.read(w, C4); assert(!r.error, w + ': ' + r.error); assert.equal(r.chords.length, 1, w); return M.chordTones(r.chords[0].q).join(' '); };
+for (const line of `Cmaj9 0 4 7 11 14|C\u03949 0 4 7 11 14|C\u0394 0 4 7 11|C-7 0 3 7 10|Cm(maj7) 0 3 7 11|C-\u03947 0 3 7 11|Cdim7 0 3 6 9|C\u00b07 0 3 6 9|C\u00f8 0 3 6 10|C\u00f89 0 3 6 10 14|Ch7 0 3 6 10|C+7 0 4 8 10
+C6/9 0 4 7 9 14|C69#11 0 4 7 9 14 18|Cm6/9 0 3 7 9 14|C7sus4 0 5 7 10|C9sus4 0 5 7 10 14|C13sus4 0 5 7 10 14 21|C7sus4b9 0 5 7 10 13|Csus2sus4 0 2 5 7|C7b5 0 4 6 10|C7#5 0 4 8 10|C7b9 0 4 7 10 13|C7(b9) 0 4 7 10 13
+C7#9 0 4 7 10 15|C7b5#9 0 4 6 10 15|C7(b9,#11) 0 4 7 10 13 18|C7(#11, b9) 0 4 7 10 13 18|C13b9#11 0 4 7 10 13 18 21|C7(b9,#9) 0 4 7 10 13 15|C7alt 0 4 8 10 15|Cm11 0 3 7 10 14 17|Cm13 0 3 7 10 14 21|Cmaj9#11 0 4 7 11 14 18
+C(no3) 0 7|C7(no3) 0 7 10|C(b5) 0 4 6|C7-5 0 4 6 10|Cadd2 0 2 4 7|Cadd9 0 4 7 14|Cm(add9) 0 3 7 14|Cadd11 0 4 7 17|C5(add8) 0 7 12|Cquartal 0 5 10 15|Ccluster 0 1 2|C{0,1,6} 0 1 6|C{0 1 6} 0 1 6|Cn 0 3.5 7|C{4:5:6:7} 0 3.86 7.02 9.69
+D\\C 0 4 7 14 18 21|F#\\C 0 4 7 18 22 25|Lam 0 3 7|Do7 0 3 6 9|Dom7 0 3 7 10|Sol 0 4 7|R\u00e9m7 0 3 7 10`.split(/[|\n]/)) { const [, w, l] = /^(\S+(?: b9\)| 1 6\})?) (.*)$/.exec(line); assert.equal(notesOf(w), l, w); }
+// as degrees: borrowed for the next chord, the old names, figures, and numbers
+assert.deepEqual(of('V7/V viio7/ii Ger6 It6 N6 V65 I64 V7b9 iiø7 iim7b5').map(x => x.split(' ')[0]), ['II7', '#io7', 'bVI7', 'bVI7(no5)', 'bII/F', 'V7/B', 'I/G', 'V7b9', 'iim7b5', 'iim7b5']);
+assert.deepEqual(of('1 5 6- 4 | 1maj7 b7').map(x => x.split(' ')[0]), ['I', 'V', 'vi', 'IV', 'Imaj7', 'bVII']); assert.deepEqual(of('Do Lam Fa Sol7'), ['C 4', 'Am 4', 'F 4', 'G7 4']); assert.deepEqual(of('Hm F#7').map(x => x.split(' ')[0]), ['Bm', 'F#7']);
+// whatever notes a chord has, what is written of it is read as the same notes: 5000 by chance, by letter and by degree
+let dice = 88; const roll = n => (dice = (dice * 1103515245 + 12345) & 0x7fffffff) % n;
+for (let k = 0; k < 5000; ++k) {
+  const q = T.kindOf([0, ...Array.from({ length: 1 + roll(7) }, () => 1 + roll(k % 3 ? 22 : 40))]); if (!M.chordTones(q)) continue;
+  for (const c of [{ root: 'Bb', q }, { deg: 'II', q }]) { const t = T.symbol(c, C4), r = T.read(t + ' F', C4), [b] = r.chords; assert(b, q + ' as ' + t + ': ' + r.error); assert.deepEqual([b.root, b.deg, b.q], [c.root, c.deg, q], t); }
+}
+// the song keeps it, plays it and says what it is
+assert((await C.run('prog.write', { p: 0, text: 'Ebmaj9 Bb13sus4 Bb7b9 Cm11 Eb7sus4 D\\C' })).ok); assert.equal(T.write(now(), C4, { bar: 3 }), 'Ebmaj9 Bb13sus4 Bb7b9 Cm11 Eb7sus4 D\\C');
+assert.deepEqual(window.S88Schema.check(window.S88Schema.song, M.song).filter(e => /prog/.test(e)), []); assert.deepEqual(M.chordPcs(now()[2]).tones, [0, 4, 7, 10, 13]);
+assert.equal(T.family('0 3 6 9').name, 'dim'); assert(T.family('0 4 8 10 15').dominant); assert(!T.family('0 5 7 10').minor);
 console.log('chord-line: read, written, and kept'); process.exit(0);

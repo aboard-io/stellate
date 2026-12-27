@@ -199,7 +199,7 @@ int harmonized(const Op& o, const Song& s, float* notes) {
     case HM_FIFTHS: notes[0] = n + 7; notes[1] = n; notes[2] = n - 5; return 3;
     case HM_SPREAD: notes[0] = n + 12; notes[1] = n; notes[2] = n - 12; return 3;
     case HM_TRIAD: {
-        const std::vector<int>& steps = scaleSteps(s.scale);
+        const std::vector<int>& steps = s.steps;
         const int m = int(steps.size()), pc = ((int(std::lround(n)) - s.key) % 12 + 12) % 12;
         if (m == 0) return 1;
         int on = 0;

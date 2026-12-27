@@ -15,8 +15,7 @@ const M = window.S88, H = window.S88Chords;
 /** names in a sentence: C, E and G @param {string[]} l @returns {string} */
 const listed = l => { const words = /** @type {any} */ (root).S88L10n; return words ? words.list(l) : l.join(', '); };
 const mod = (/** @type {number} */ n) => ((n % 12) + 12) % 12;
-const DOMINANT = ['7', '9', '11', '13'], SMALL = ['MIN', 'M7', 'M6', 'MIN9'], DIM = ['DIM', 'M7B5'], SUS = ['SUS2', 'SUS4'];
-const family = (/** @type {string} */ q) => SMALL.includes(q) ? 'minor' : DIM.includes(q) ? 'dim' : SUS.includes(q) || q === '5' ? 'open' : 'major';
+const family = (/** @type {string} */ q) => H.family(q).name;
 const NOTE = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }), LETTERS = 'CDEFGAB';
 const STEP = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
@@ -43,14 +42,14 @@ const members = (ch, s) => {
 const name = (ch, s) => {
   const keys = members(ch, s), pcs = M.chordPcs(ch, s.key || 0, s.scale || 'MAJOR'); if (!pcs || !keys.length) return ch.deg || ch.root || '';
   const under = pcs.bass === pcs.root ? '' : '/' + (keys.find(k => k.pc === pcs.bass)?.name ?? ch.bass ?? M.NOTE_NAMES[pcs.bass]);
-  return keys[0].name + (M.CHORD_QUALITY_NAMES[pcs.q] ?? '') + under;
+  return keys[0].name + H.suffix(pcs.q) + under;
 };
 /** so many semitones over home, as this key writes a chord @param {any} s @param {number} r @param {string} q @param {string} [as] its degree, when it is known */
 const chord = (s, r, q, as) => {
-  const all = M.SCALES[s.scale || 'MAJOR'], sc = all && all.length === 7 ? all : M.SCALES.MAJOR, at = mod(r);
+  const all = M.scaleSteps(s.scale || 'MAJOR'), sc = all && all.length === 7 ? all : M.SCALES.MAJOR, at = mod(r);
   let d = sc.indexOf(at), sign = '';
   // (sharp or flat, by the side of the key it lies on in the circle of fifths: F# and C#m, but Bb and Fm in C)
-  const major = H.fifths(s).pairs[0].pc, near = q === 'DIM' || q === 'M7B5' ? 1 : family(q) === 'minor' ? 3 : 0, sharp = as === '#' || mod((mod((s.key || 0) + at) + near - major) * 7) < 7;
+  const major = H.fifths(s).pairs[0].pc, near = family(q) === 'dim' ? 1 : family(q) === 'minor' ? 3 : 0, sharp = as === '#' || mod((mod((s.key || 0) + at) + near - major) * 7) < 7;
   for (const way of sharp ? [-1, 1] : [1, -1]) if (d < 0) { d = sc.indexOf(mod(at + way)); sign = way < 0 ? '#' : 'b'; }
   return { deg: sign + STEP[Math.max(0, d)], q, inv: 0, beats: 4 };
 };
@@ -61,7 +60,7 @@ const read = (ch, s) => {
   const pcs = ch && M.chordPcs(ch, s.key || 0, s.scale || 'MAJOR'); if (!pcs) return null;
   const has = new Set(pcs.tones.map(t => mod(pcs.root + t)));
   return { ch, q: pcs.q, pc: pcs.root, r: mod(pcs.root - (s.key || 0)), bass: pcs.bass, tones: pcs.tones, has, keys: members(ch, s), family: family(pcs.q), name: name(ch, s),
-    /** without its bass @type {string} */ plain: name({ ...ch, inv: 0, bass: undefined }, s), seven: DOMINANT.includes(pcs.q) };
+    /** without its bass @type {string} */ plain: name({ ...ch, inv: 0, bass: undefined }, s), seven: H.family(pcs.q).dominant && !H.family(pcs.q).sus };
 };
 /** @typedef {NonNullable<ReturnType<typeof read>>} Read */
 const inScale = (/** @type {Read} */ x, /** @type {any} */ s) => [...x.has].every(pc => M.inScale(pc, { key: s.key || 0, scale: s.scale || 'MAJOR' }));
@@ -133,9 +132,9 @@ const at = (list, s, i, o = {}) => {
     if (all && facts.bass.by === 0) return say('again', 'colour');
     if (all) return say('under', 'colour', { from: facts.bass.from, to: facts.bass.to });
     if (V[b].pedal != null && V[i].pedal === V[b].pedal) return say('held', 'colour', { bass: facts.bass.to });
-    if (SUS.includes(p.q) && x.pc === p.pc && third(x)) return say('settles', 'home', { from: p.keys[1].name, to: third(x)?.name });
+    if (H.family(p.q).sus && x.pc === p.pc && third(x)) return say('settles', 'home', { from: p.keys[1].name, to: third(x)?.name });
   }
-  if (SUS.includes(x.q)) {
+  if (H.family(x.q).sus) {
     const hung = x.keys[1];
     if (y && y.pc === x.pc && third(y)) return say(p && p.has.has(hung.pc) ? 'waits' : 'hangs', 'tension', { note: hung.name, to: third(y)?.name });
     return say('open', 'colour', { note: hung.name });
@@ -193,7 +192,7 @@ const at = (list, s, i, o = {}) => {
 };
 /** whether home is minor: as the list has it, and else as the scale does @param {any} s @param {any[]} [list] */
 const minorHome = (s, list = []) => {
-  const homes = list.map(c => read(c, s)).filter(x => x && x.r === 0 && (x.family === 'major' || x.family === 'minor')), l = M.SCALES[s.scale || 'MAJOR'] || M.SCALES.MAJOR;
+  const homes = list.map(c => read(c, s)).filter(x => x && x.r === 0 && (x.family === 'major' || x.family === 'minor')), l = M.scaleSteps(s.scale || 'MAJOR') || M.SCALES.MAJOR;
   return homes.length ? homes.filter(x => x && x.family === 'minor').length * 2 > homes.length : l.includes(3) && !l.includes(4);
 };
 /** the scale's own chord on a pitch class, as a degree, or null @param {any} s @param {number} pc */
@@ -269,7 +268,7 @@ const smooth = (list, s) => {
 };
 
 // ======================================================================= chords worth offering
-/** the chords with a seventh, or more */ const RICH = new Set(['7', 'M7', 'MAJ7', 'M7B5', '9', 'MIN9', '11', '13']);
+/** a seventh, or more */ const rich = (/** @type {any} */ q) => H.family(q).rich;
 /** how much less a chord is worth that is richer, or barer, than those it stands among */ const OTHER = 2.5;
 /** how many chords to offer, and how many of one kind of effect */ const MOST = 8, ALIKE = 3;
 const KINDS = ['home', 'away', 'tension', 'surprise', 'colour'];
@@ -280,9 +279,9 @@ const ROOTS = [1, 1.6, 2, 1.6, 2, 3, 0.6, 2.2, 1.6, 2, 1.6, 1.2];
 const candidates = (s, p, y) => {
   const key = s.key || 0, own = H.scaleTriads(s).map(t => ({ r: mod(H.rootPc(t, s) - key), q: String(t.q) })), minor = minorHome(s, p ? [p.ch] : []), out = /** @type {[any, number][]} */ ([]);
   const add = (/** @type {number} */ r, /** @type {string} */ q, /** @type {number} */ worth, sign = '') => out.push([chord(s, r, q, sign), worth]);
-  const fits = (/** @type {number} */ r, /** @type {string} */ q) => M.CHORD_TONES[q].every(t => M.inScale(mod(key + r + t), { key, scale: s.scale || 'MAJOR' }));
+  const fits = (/** @type {number} */ r, /** @type {string} */ q) => H.intervals(q).every(t => M.inScale(mod(key + r + t), { key, scale: s.scale || 'MAJOR' }));
   // (a triad that neither the major nor the minor scale has is what makes a mode sound like itself)
-  const plain = minor ? M.SCALES.MINOR : M.SCALES.MAJOR, special = (/** @type {number} */ r, /** @type {string} */ q) => !M.CHORD_TONES[q].every(t => plain.includes(mod(r + t)));
+  const plain = minor ? M.SCALES.MINOR : M.SCALES.MAJOR, special = (/** @type {number} */ r, /** @type {string} */ q) => !H.intervals(q).every(t => plain.includes(mod(r + t)));
   for (const t of own) { add(t.r, t.q, (t.q === 'MAJ' || t.q === 'MIN' ? 4 : 1.5) + (special(t.r, t.q) && t.q !== 'DIM' ? 1.6 : 0)); for (const q of ['MAJ7', 'M7']) if (fits(t.r, q)) add(t.r, q, 2.6); }
   add(7, '7', 4.4); if (minor) { add(7, 'MAJ', 2.4); add(5, 'MAJ', 2); add(1, 'MAJ', 1.6); add(2, 'M7B5', 2.4); } else { add(5, 'MIN', 3); add(10, 'MAJ', 3); add(8, 'MAJ', 2.8); add(3, 'MAJ', 2.2); }
   // (a chord that pulls on one of the scale's own: strongest when that one comes next)
@@ -304,14 +303,14 @@ const offers = (list, s, i, o = {}) => {
   const where = o.set ? i : i + 1, rest = o.set ? list.filter((_, j) => j !== i) : list, now = o.set ? list[i] : list[i], beats = (now && now.beats) || 4;
   const put = (/** @type {any} */ c) => [...rest.slice(0, where), c, ...rest.slice(where)], shape = put({ deg: 'I', q: 'MAJ', beats }), { b, n } = around(shape, where, o.turns);
   const p = b < 0 ? null : read(shape[b], s), y = n < 0 ? null : read(shape[n], s), was = o.set && now ? read(now, s) : null, key = s.key || 0;
-  const sevens = rest.filter(c => RICH.has(String(read(c, s)?.q))).length * 2 > rest.length;
+  const sevens = rest.filter(c => rich(read(c, s)?.q)).length * 2 > rest.length;
   const seen = new Set(), sound = (/** @type {Read} */ x) => x.pc + ':' + x.q; for (const c of [p, was, o.set ? null : y]) if (c) seen.add(sound(c));
   const found = [];
   for (const [c, worth] of candidates(s, p, y)) {
     const x = read(c, s); if (!x || seen.has(sound(x))) continue; seen.add(sound(x));
     const l = put({ ...c, beats }), why = at(l, s, where, o); if (!why) continue;
     let score = worth + (p ? ROOTS[mod(x.pc - p.pc)] : x.r === 0 ? 3 : 0) + (y ? ROOTS[mod(y.pc - x.pc)] * 0.7 : 0) + (inScale(x, s) ? 0.6 : 0);
-    if (rest.length) score -= RICH.has(String(x.q)) === sevens ? 0 : OTHER; // (plain chords go on plain, and sevenths as sevenths)
+    if (rest.length) score -= rich(x.q) === sevens ? 0 : OTHER; // (plain chords go on plain, and sevenths as sevenths)
     if (why.facts) score += why.facts.shared.length * 0.3; // (a chord that keeps something is easier to follow)
     found.push({ chord: l[where], why, score, turn: null, name: '' });
   }

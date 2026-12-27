@@ -172,12 +172,7 @@ const tempoMenu = el => {
 };
 /** the way to the shelf of rhythms, scales and tunings (ui/room-theory.js), at the end of a menu */
 const theoryDoor = (kind, label) => (LENT && LENT.enter ? ['-', { label, go: () => { window.S88Rooms.theoryAt = kind; LENT.enter('room:theory'); } }] : []);
-const keyMenu = el => { const Tu = window.S88TuningUi, t = S().tuning; return menu(el, [{ head: msg('app-key') }, h('div', { style: { display: 'grid', 'grid-template-columns': 'repeat(6,1fr)', gap: '4px', padding: '4px 8px' } }, M.NOTE_NAMES.map((_, i) => h('button', { type: 'button', class: 'pl-b' + ((S().key || 0) === i ? '' : ' pl-q'), 'aria-pressed': String((S().key || 0) === i), onclick: () => { closeMenu(); C.exec('song.modulate', { key: i, scale: S().scale }); } }, pcName(i)))),
-  { head: msg('tuning-from') }, Tu.from({ act, done: () => { const e = $('[data-k=key-menu] small'); if (e) e.textContent = Tu.short(S()); } }),
-  { label: msg('tuning-title') + '\u2026', note: t ? nice(t.name) : msg('tuning-twelve-equal'), go: () => tuningLine(el.isConnected ? el : $('[data-k=key-menu]') || $('[data-k=menu]') || document.body) },
-  { head: msg('app-scale') }, ...M.SCALE_NAMES.map(n => ({ label: nice(n), on: S().scale === n, go: () => C.exec('song.modulate', { key: S().key || 0, scale: n }) })), ...theoryDoor('scale', msg('theory-more-scales'))], { label: msg('app-key-and-scale') }); };
-/** the song's tuning typed as a line, in a menu of its own */
-const tuningLine = el => { menu(el, [window.S88TuningUi.line({ where: 'song', now: S().tuning, put: text => act('tuning.write', { text, where: 'song' }), done: () => { closeMenu(); paint(); } }), ...LENT && LENT.enter ? [{ label: msg('tuning-open-room'), go: () => LENT.enter('room:tuning') }] : []], { label: msg('tuning-title') }); requestAnimationFrame(() => document.querySelector('.tu-type')?.focus()); };
+const keyMenu = el => window.S88ScalePick.open(el, theoryDoor('scale', msg('theory-more-scales')));
 const exportMenu = el => menu(el, [{ label: msg('daw-the-whole-song'), note: 'WAV', go: () => exportSong({ mix: true, format: '24' }) }, { label: msg('daw-each-sound-on-its-own'), note: msg('daw-export-wavs'), go: () => exportSong({ mix: false, stems: true, format: '24' }) }, { label: msg('daw-the-notes'), note: 'MIDI', go: () => exportSong({ mix: false, midi: 'written' }) }], { label: msg('daw-export') });
 const exportSong = async o => { try { say(msg('daw-making-the-file')); const r = await window.S88ExportPage.ask(o, { progress: p => { const e = $('.say'); if (e) { clearTimeout(sayTimer); e.textContent = msg('daw-making-the-file-progress', { done: Units.percent(p * 100) }); } } }); say(r.error ? r.line : r.name ? msg('daw-saved', { name: r.name }) : r.line); } catch (e) { say(msg('daw-it-couldn-t-be-exported', { error: e.message })); } };
 /** a song opened. False when it was refused: it has been said why, and the song that was here stays */
@@ -714,6 +709,7 @@ async function openPage() {
   if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(() => X.plain(), 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));
   // (a singer's card may come after the page, or not at all)
   M.onSingerCard = state => { if (state !== 'loading') paint(); };
+  window.S88TuningUi.enter = () => LENT.enter && LENT.enter('room:tuning');
   LENT = helpers(); TR = LENT.TR = window.S88DawTracks(LENT); LENT.MX = window.S88DawMixer(LENT); LENT.DV = window.S88DawDevices(LENT); window.S88FilterBox.lend(LENT); window.S88EnvelopeBox.lend(LENT); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); frame(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)
 }
 /** the metre of the song, chosen from those there are names for */

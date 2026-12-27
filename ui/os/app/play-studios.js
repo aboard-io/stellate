@@ -41,7 +41,7 @@ AA.playStudios = PLAY_STUDIOS;
 // ======================================================================= musical helpers
 /** @returns {number[]} semitone intervals of the song's current scale */
 function scaleSteps() {
-  const sc = M.SCALES && M.SCALES[String(M.song.scale || 'MAJOR')];
+  const sc = M.SCALES && M.scaleSteps(String(M.song.scale || 'MAJOR'));
   return Array.isArray(sc) && sc.length ? sc : [0, 2, 4, 5, 7, 9, 11];
 }
 

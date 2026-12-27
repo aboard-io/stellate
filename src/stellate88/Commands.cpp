@@ -730,7 +730,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         Chord c;
         double beats = 4;
         if (!chordFromJson(a[0], doc["key"].integer(0), doc["scale"].str("MAJOR"), c, beats)) return Json::array();
-        int prev[8], np = 0, out[8];
+        int prev[8], np = 0, out[maxTones + 1];
         for (const auto& x : a[1].items()) if (np < 8 && x.isNumber()) prev[np++] = std::clamp(x.integer(60), 0, 127);
         const int n = spellChord(c, prev, np, std::clamp(I(2, 48), 0, 115), out);
         Json r = Json::array();
@@ -787,7 +787,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         for (const Json& x : a[4].items()) sc.push_back(x.integer(0));
         if (sc.empty()) sc.push_back(0);
         Chord ch; ch.root = a[5]["root"].integer(0); ch.n = 0;
-        for (const Json& x : a[5]["tones"].items()) if (ch.n < 6) ch.tones[ch.n++] = x.integer(0);
+        for (const Json& x : a[5]["tones"].items()) if (ch.n < maxTones) ch.tones[ch.n++] = x.integer(0);
         const bool more = noteRun(p, in, uint32_t(a[2].num(0)), I(3) % 12, sc, ch, out);
         Json r = Json::array();
         for (int k = 0; k < 4; ++k) r.push(Json(double(out[k])));

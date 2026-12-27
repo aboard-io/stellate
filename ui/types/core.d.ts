@@ -546,6 +546,10 @@ interface S88ChordsApi {
   fifths(s:KeyScale):{pairs:FifthPair[]; home:string; exact:boolean};
   QUALS: string[];
   qualityName(q:string):string;
+  /** chord-kinds.js: a kind from its notes over the root and from its symbol, and its symbol */
+  kindOf(tones: number[]): string; parseKind(text: string): string | null; suffix(q: string): string;
+  family(q?: string): { tones: number[]; third: number; fifth: number; seventh: number; minor: boolean; dim: boolean; aug: boolean; sus: boolean; open: boolean; dominant: boolean; major7: boolean; rich: boolean; name: string };
+  KIND_GROUPS: { id: string; kinds: string[] }[];
   intervals(q: string | undefined): number[];
   DEGREES: string[]; ROOTS: string[];
   /** the chord's root pitch class in a song */
@@ -853,6 +857,14 @@ interface S88WorldApi {
   trackOf(song: Song): number; trackName(r: WorldThing): string;
 }
 declare var S88World: S88WorldApi;
+/** any scale, by name or by its notes (ui/os/music/scales.js) */
+interface S88ScaleRead { steps: number[]; name: string; period?: number; key?: number; id?: string; error?: undefined; word?: undefined }
+interface S88KnownScale { name: string; group: string; steps: number[]; id?: string }
+declare var S88Scale: {
+  read(text: string, song?: any): S88ScaleRead | { error: string; word: string; steps?: undefined; name?: undefined; key?: undefined; id?: undefined; period?: undefined };
+  name(scale: string, song?: any): string; called(steps: number[]): string; kept(steps: number[]): string;
+  groups(): { id: string; list: S88KnownScale[] }[]; all(): S88KnownScale[];
+};
 
 // ======================================================================= line.js: window.S88Line, a melody in the notes of a scale
 /** a note of a line: which of the scale's (from 1), how long in sixteenths, whether it sounds, the note it slides from, its ornament */
