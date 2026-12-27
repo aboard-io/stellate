@@ -77,7 +77,7 @@ let reading = {
   rhythm: "The snare and clap keep two and four. The kick has the first beat and then falls between beats; the cowbell counts threes across the bar.",
   melody: "A tune of a few notes on a sequencer; the robot sings on one or two pitches; the crew chants.",
   harmony: "Minor, one or two chords, often moved up whole by a step.",
-  instruments: "TR-808, analog synthesizers, string machine, vocoder or talk box, sampled orchestra hit, record player.",
+  instruments: "Drum machine, analog synthesizers, string machine, vocoder or talk box, sampled orchestra hit, record player.",
   form: "Built on the machine: parts are switched in and out, with a passage for the drums alone.",
   production: "Dry machines against long echo, the kick very low; a gap left between sounds.",
   who: "Afrika Bambaataa and Soulsonic Force with Arthur Baker; Man Parrish, Hashim, Warp 9, Cybotron, Newcleus",
@@ -86,7 +86,7 @@ let reading = {
   from: ["boogie", "funk", "Kraftwerk and Yellow Magic Orchestra", "early hip-hop"],
   led_to: ["Miami bass", "freestyle", "techno", "funk carioca"],
   hear: ["Planet Rock, Afrika Bambaataa and the Soulsonic Force, 1982", "Clear, Cybotron, 1983"],
-  articles: ["Electro (music)", "Roland TR-808", "Funk"],
+  articles: ["Electro (music)", "Funk"],
   sure: "well",
   own: ["Man Parrish and Newcleus in the list", "The cowbell in threes as a common pattern"],
 }

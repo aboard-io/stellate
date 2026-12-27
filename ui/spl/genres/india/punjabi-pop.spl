@@ -1,4 +1,4 @@
-# PUNJABI POP: a tumbi riff cut from the old music and set over an 808. Dhol where it counts, hats from Atlanta,
+# PUNJABI POP: a tumbi riff cut from the old music and set over a deep, tuned kick drum. Dhol where it counts, hats from Atlanta,
 # and a voice from a village that has a passport.
 let genre = {
   name: "PUNJABI POP", from: "BHANGRA",
@@ -62,7 +62,7 @@ let genre = {
 let reading = {
   defines: [
     "A tumbi or other village riff, looped",
-    "808 bass and trap drums",
+    "A deep, tuned kick for the bass, and trap drums",
     "A dhol that enters for the hook",
     "A Punjabi voice between singing and rap",
     "Short and built round the drop",
@@ -77,7 +77,7 @@ let reading = {
   rhythm: "Half-time drums; the dhol's swing laid over them in the drop.",
   melody: "A folk singer's narrow tune, tuned and doubled.",
   harmony: "Minor, two or three chords under a riff that does not move.",
-  instruments: "Computer drums, 808, tumbi, dhol, flute, pads, voice.",
+  instruments: "Computer drums, a deep, tuned kick for the bass, tumbi, dhol, flute, pads, voice.",
   form: "Riff, hook, verse, lift, drop, verse, drop.",
   production: "Made in Punjab, Toronto and Birmingham at once; loud and clean.",
   who: "Panjabi MC and Bally Sagoo first; Diljit Dosanjh, Sidhu Moose Wala, AP Dhillon, Karan Aujla",

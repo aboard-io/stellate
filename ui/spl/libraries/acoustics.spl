@@ -38,7 +38,7 @@ def ac_explore(goal, ask, model, ks, n, recap, note)
   }
 end
 
-# final step: add the modeled instrument you shaped to the open song
+# the last step: the instrument, as it is now, goes into the open song
 def ac_keep(ask, model, recap)
   return {
     goal: "Keep your instrument", ask: ask, model: model, keep: true, move: [],
@@ -48,14 +48,14 @@ def ac_keep(ask, model, recap)
   }
 end
 
-# attach starting parameter overrides to a step
+# what a step begins from: {posY: 100}
 def ac_at(s, vals)
   s.start = vals
   return s
 end
 
-# attach alternate models the learner can switch between
-def ac_models(s, models)
-  s.models = models
+# a step with a tune of its own: "open" or "chord" (PHRASES in ui/os/app/acoustics-room.js)
+def ac_tune(s, name)
+  s.tune = name
   return s
 end

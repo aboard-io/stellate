@@ -59,7 +59,7 @@ struct FourthHand final : Unit {
         if (turned == nullptr || serial != spec->serial) { if (turned == nullptr) return; *turned = *spec; serial = spec->serial; }
         turned->board = std::min(1.f, std::max(0.f, spec->board + wood * .5f)); turned->level = std::min(2.f, std::max(0.f, spec->level * (1 + loud)));
         Clock c; c.sr = sr; c.bpm = song.bpm; c.inc16 = song.step * 4; c.pos16 = (song.beat + song.step * since) * 4; c.running = song.running;
-        FxCtx x; x.pos16 = c.pos16; x.inc16 = c.inc16; x.bpm = c.bpm; x.running = c.running; x.held = cranked; x.lowest = x.note = cranked ? 0 : -1; x.velocity = vel; x.tune = song.tune; x.seed = 0x5338u;
+        FxCtx x; x.pos16 = c.pos16; x.inc16 = c.inc16; x.bpm = c.bpm; x.running = c.running; x.held = cranked; x.lowest = x.note = cranked ? 0 : -1; x.velocity = vel; x.tune = song.tune; x.keyPc = song.keyPc; x.scale = song.scale; x.chordAt = song.chordAt; x.chordOf = song.chordOf; x.seed = 0x5338u;
         StruckNotes hand;
         if (song.struck != nullptr) { for (int k = 0; k < song.struck->n; ++k) { const auto& q = song.struck->now[k]; const int i = q.at - song.at; if (i >= 0 && i < BLOCK && q.note >= 12) hand.add(i, std::max(12, q.note + shift)); } }
         else if (held && !down) hand.add(0, std::max(12, key));
@@ -88,15 +88,15 @@ struct FourthHand final : Unit {
     int says(float* o, int most) override {
         using R = fourth::Report;
         R r; body.report(r); float* p = o;
-        const int combs = turned != nullptr ? turned->discs : 1, all = 11 + r.arbors + r.frames * (r.arbors + 3 + fourth::CAMS) + r.events * 7 + combs * fourth::TONGUES + fourth::CAMS;
+        const int all = 11 + r.arbors + r.frames * (r.arbors + fourth::PARTS) + r.events * 7 + fourth::TONGUES + fourth::CAMS;
         if (most < all) return 0;
         const double first = r.on ? r.from16 : std::floor(r.pos16);
         *p++ = r.on ? 1.f : 0.f; *p++ = r.turning ? 1.f : 0.f; *p++ = float(std::lround(first * fourth::SEEN)); *p++ = float(r.pos16 - first);
-        *p++ = float(r.frames); *p++ = float(r.events); *p++ = float(r.arbors); *p++ = float(combs); *p++ = r.owed; *p++ = r.stalled ? 1.f : 0.f; *p++ = r.out;
+        *p++ = float(r.frames); *p++ = float(r.events); *p++ = float(r.arbors); *p++ = r.rod; *p++ = r.owed; *p++ = r.stalled ? 1.f : 0.f; *p++ = r.out;
         for (int i = 0; i < r.arbors; ++i) *p++ = r.load[i];
-        for (int k = 0; k < r.frames; ++k) { const fourth::Frame& f = r.frame[k]; for (int i = 0; i < r.arbors; ++i) *p++ = float(f.turn[i]); *p++ = float(f.comb); *p++ = float(f.shaft); *p++ = float(f.slid); for (int16_t v : f.hammer) *p++ = float(v); }
+        for (int k = 0; k < r.frames; ++k) { const fourth::Frame& f = r.frame[k]; for (int i = 0; i < r.arbors; ++i) *p++ = float(f.turn[i]); for (int q = 0; q < fourth::PARTS; ++q) *p++ = float(fourth::partOf(f, q)); }
         for (int k = 0; k < r.events; ++k) { const fourth::Event& e = r.event[k]; *p++ = float(e.at - first); *p++ = float(e.meant - first); *p++ = e.how; *p++ = float(e.wheel); *p++ = float(e.pin); *p++ = float(e.lane); *p++ = float(e.kind); }
-        for (int q = 0; q < combs; ++q) for (uint8_t v : r.ring[q]) *p++ = float(v);
+        for (uint8_t v : r.ring) *p++ = float(v);
         for (float v : r.struck) *p++ = v;
         return int(p - o);
     }

@@ -542,7 +542,7 @@ synthbook-prophetvs-box-a-b-c-d-vector-joystick = A/B/C/D vector joystick
 # Heading of a part of the drawing of 4 CORNER VECTOR.
 synthbook-prophetvs-box-corner-mix-curtis-vcf = Corner mix & 24dB VCF
 # Beside the drawing of RADIOPHONIC BENCH.
-synthbook-radiophonic-about = 1958 BBC Workshop vibes: ring-modulate twin sine generators and spin them through a spliced tape loop.
+synthbook-radiophonic-about = A sound workshop of 1958: ring-modulate twin sine generators and spin them through a spliced tape loop.
 # Heading of a part of the drawing of RADIOPHONIC BENCH.
 synthbook-radiophonic-box-ring-modulator = Ring modulator
 # Heading of a part of the drawing of RADIOPHONIC BENCH.

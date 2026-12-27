@@ -1,7 +1,8 @@
 // THE VISUAL LAB, as the labs' store has it (lab-store.js): one picture and what is done to it, in the order it is done. The state is a
 // thing of the song's video as the video keeps it (ui/os/app/film-cut.js), so what is seen here is what is seen there:
 //   thing: { kind, name, what it shows, fx: [the steps, each { type, amount, a?, b?, set?, seed, off?, moves?, with?, marks? }], moves? }
-//   home: { i, id } where it stands in the video, or null when it has not been put there; to: the scene it goes to, from 1 (0: any)
+//   home: { i, id, sc, was } where it stands in the video: its scene and its id, that scene's own name (sc) and what the picture was there
+//   (was: a sum), so that nothing else is ever written over (ui/os/app/lab-visuals.js, home); null when it has not been put there; to: the scene it goes to, from 1 (0: any)
 // moves: what moves a setting (ui/new-school.js, mover), beside the settings of the step, or of the picture, that it is about.
 // A setting is called by its step and its own name, "2.amount", counted from 1, or by its name alone where it is the picture's.
 // The page is ui/visual-lab.js, the commands ui/os/app/lab-visuals.js. Defines window.S88VisualLab.
@@ -11,6 +12,10 @@ const Store = root.S88LabStore, msg = root.S88L10n?.t || ((/** @type {string} */
 const MOST = 16, MARKS = 120, TOOLS = ['SCRATCH', 'INK', 'CARMINE', 'PUNCH'], KINDS = ['MOVING', 'CLIP', 'PHOTO', 'VSE', 'SCENE'], copy = Store.clone;
 const Film = () => root.S88App?.film, FX = (/** @type {string} */ type) => Film()?.fxOf(type), Moving = () => root.S88MovingPictures, School = () => root.S88NewSchool;
 const num = (/** @type {any} */ v, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ d) => (typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
+/** where and when a thing stands in its scene: the video's business. All else is the picture, and the lab keeps all of it, also what it has no control for */
+const PLACE = ['id', 'layer', 'visible', 'blend', 'react', 'fadeIn', 'fadeOut', 'wipeIn', 'ease', 'at', 'len', 'keys', 'start', 'end', 'patch'];
+/** what else is said in o, beside what n has already */
+const rest1 = (/** @type {any} */ n, /** @type {any} */ o, /** @type {string[]} */ not) => { for (const k of Object.keys(o && typeof o === 'object' ? o : {})) if (!(k in n) && !not.includes(k) && o[k] != null) n[k] = copy(o[k]); return n; };
 const text = (/** @type {any} */ v, d = '') => (typeof v === 'string' ? v : d);
 
 // <spl visuals> made by tools/content.mjs from ui/spl/rooms/visuals.spl: change it there
@@ -34,37 +39,42 @@ const PRESETS = [
 
 // ---------------------------------------------------------------- the state, whole
 const movers = (/** @type {any} */ o) => { const m = School()?.movers(o) || {}; return Object.keys(m).length ? { moves: m } : {}; };
-const mark = (/** @type {any} */ m) => { const x = (m?.x || []).filter(isFinite), y = (m?.y || []).filter(isFinite), n = Math.min(x.length, y.length, 200); return n && TOOLS.includes(m.tool) ? { tool: m.tool, wide: num(m.wide, .5, 40, 2), at: num(m.at, 0, 1, 0), x: x.slice(0, n), y: y.slice(0, n) } : null; };
-/** a step with every knob it has; one that nobody here knows (a library that has not come) as it is */
+const mark = (/** @type {any} */ m) => { 
+  if (!Array.isArray(m?.x) || !Array.isArray(m.y) || !TOOLS.includes(m.tool)) return null;
+  // (across and down belong together: a place with only one of them is none)
+  const l = m.x.map((/** @type {any} */ x, /** @type {number} */ i) => [x, m.y[i]]).filter((/** @type {any[]} */ p) => p.every(Number.isFinite)).slice(0, 200), of = (/** @type {number} */ k) => l.map((/** @type {number[]} */ p) => num(p[k], 0, 100, 0));
+  return l.length ? { tool: m.tool, wide: num(m.wide, .5, 40, 2), at: num(m.at, 0, 1, 0), x: of(0), y: of(1) } : null;
+};
+/** a step with every knob it has, and where nothing was said what the video takes (ui/video-engine.js, fxCard and settled); one that nobody here knows (a library that has not come) as it is */
 const step = (/** @type {any} */ f) => {
   const q = FX(f.type); if (!q) return copy(f);
-  const n = /** @type {any} */ ({ type: q.id, amount: num(f.amount, 0, 100, q.set.amount ?? 50), seed: Math.round(num(f.seed, 1, 9999, 1)), drive: text(f.drive, 'HELD') });
-  for (const k of ['a', 'b']) if (q[k]) n[k] = num(f[k], 0, 100, q.set[k] ?? 50);
+  const n = /** @type {any} */ ({ type: q.id, amount: num(f.amount, 0, 100, 50), seed: Math.round(num(f.seed, 1, 9999, 1)), drive: text(f.drive, 'HELD') });
+  for (const k of ['a', 'b']) if (q[k]) n[k] = num(f[k], 0, 100, 50);
   if (q.knobs) n.set = Object.fromEntries(q.knobs.map((/** @type {any} */ x) => { const v = f.set?.[x.id]; return [x.id, x.choices ? (x.choices.includes(v) ? v : x.default) : num(v, x.min, x.max, x.default)]; }));
-  if (q.set.colour) n.colour = text(f.colour, q.set.colour);
   if (f.off) n.off = true;
   if (f.with?.kind) n.with = source(f.with);
   if (Array.isArray(f.marks)) { const l = f.marks.map(mark).filter(Boolean).slice(0, MARKS); if (l.length) n.marks = l; }
-  return Object.assign(n, movers(f.moves));
+  return Object.assign(rest1(n, f, ['off', 'with', 'marks', 'moves']), movers(f.moves));
 };
 /** a picture as the lab has it: what it shows, and nothing of where it stands */
 const source = (/** @type {any} */ o) => {
   const kind = KINDS.includes(o?.kind) ? o.kind : 'MOVING', n = /** @type {any} */ ({ kind }), P = Moving();
   if (kind === 'MOVING') { n.pic = P?.PICTURES.some((/** @type {any} */ p) => p.id === o?.pic) ? o.pic : 'plasma'; n.palette = P?.PALETTES[o?.palette] ? o.palette : 'STELLATE'; for (const [k, lo, hi, def] of P?.SETTINGS || []) n[k] = num(o?.[k], lo, hi, def); }
-  else if (kind === 'CLIP') { n.clip = text(o.clip, 'cat'); n.rate = num(o.rate, .125, 8, 1); if (text(o.tapePrint)) n.tapePrint = o.tapePrint; for (const k of ['fit', 'from', 'to', 'loop', 'loopBars', 'rev', 'clipLook', 'skip', 'skipB']) if (o[k] != null) n[k] = o[k]; }
+  else if (kind === 'CLIP') { n.clip = text(o.clip, 'cat'); n.rate = num(o.rate, .125, 8, o.clipFps > 0 ? num(o.clipFps / 12, .125, 8, 1) : 1); }
   else if (kind === 'PHOTO') n.photo = text(o.photo, 'city-at-night.png');
   else if (kind === 'VSE') { n.gen = text(o.gen, 'GLOBE'); n.speed = num(o.speed, 0, 255, 64); }
   else n.scene = text(o.scene);
   n.name = text(o?.name) || (kind === 'MOVING' ? P?.PICTURES.find((/** @type {any} */ p) => p.id === n.pic)?.name || 'Picture' : kind === 'CLIP' ? n.clip : kind === 'PHOTO' ? n.photo.replace(/\.\w+$/, '') : kind === 'VSE' ? n.gen : 'Scene');
   n.name = n.name.slice(0, 28);
-  if (o?.grade) n.grade = copy(o.grade);
-  return Object.assign(n, movers(o?.moves));
+  return Object.assign(rest1(n, o, [...PLACE, 'fx', 'moves']), movers(o?.moves));
 };
 /** the steps of a look, whole */
-const stepsOf = (/** @type {any} */ p) => p.steps.map((/** @type {any} */ f) => step(copy(f)));
+const stepsOf = (/** @type {any} */ p) => p.steps.map((/** @type {any} */ f) => step({ ...copy(FX(f.type)?.set || {}), ...copy(f) }));
+/** a thing of the video as the lab has it: the picture and its steps */
+const whole = (/** @type {any} */ t) => ({ ...source(t), fx: (Array.isArray(t?.fx) ? t.fx : []).filter((/** @type {any} */ f) => f && typeof f.type === 'string').slice(0, MOST).map(step) });
 const read = (/** @type {any} */ o) => {
-  const t = o?.thing || {}, h = o?.home;
-  return { thing: { ...source(t), fx: (Array.isArray(t.fx) ? t.fx : []).filter((/** @type {any} */ f) => f && typeof f.type === 'string').slice(0, MOST).map(step) }, home: h && Number.isInteger(h.i) && typeof h.id === 'string' ? { i: h.i, id: h.id } : null, to: Math.round(num(o?.to, 0, 512, 0)) };
+  const h = o?.home;
+  return { thing: whole(o?.thing || {}), home: h && Number.isInteger(h.i) && ['id', 'sc', 'was'].every(k => typeof h[k] === 'string') ? { i: h.i, id: h.id, sc: h.sc, was: h.was } : null, to: Math.round(num(o?.to, 0, 512, 0)) };
 };
 
 // ---------------------------------------------------------------- the settings
@@ -157,5 +167,5 @@ const rest = (/** @type {any} */ was, /** @type {any} */ is) => {
   return l;
 };
 Store.define({ id: 'visualLab', title: 'VISUAL LAB', fresh: () => read(null), read, setting, keys, acts, rest });
-root.S88VisualLab = { KINDS, TOOLS, MOST, MARKS, PRESETS, source, step, stepsOf, knobs, own, moverAt };
+root.S88VisualLab = { KINDS, TOOLS, MOST, MARKS, PLACE, PRESETS, source, whole, step, stepsOf, knobs, own, moverAt };
 })(typeof window !== 'undefined' ? window : globalThis);

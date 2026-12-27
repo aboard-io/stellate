@@ -81,8 +81,8 @@ let reading = {
   from: ["quiet storm", "sophisti-pop", "jazz fusion"],
   led_to: ["nineties R&B", "smooth jazz"],
   hear: ["Never Too Much, Luther Vandross, 1981", "Sweet Love, Anita Baker, 1986"],
-  articles: ["Contemporary R&B", "Yamaha DX7", "Quiet storm", "Sophisti-pop"],
+  articles: ["Contemporary R&B", "Quiet storm", "Sophisti-pop"],
   sure: "little",
   own: ["Most of the names and both songs", "That the digital piano marks a kind of its own"],
-  cannot: ["The name is Stellate's own, for the sound of the DX7 in soul"],
+  cannot: ["The name is Stellate's own, for the sound of FM synthesizers in soul"],
 }

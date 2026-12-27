@@ -1,0 +1,141 @@
+# As with Gladness Men of Old
+# Conrad Kocher (1786-1872), 1838
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1235
+# Licence: Public Domain (Mutopia Project). Encoded by Steve Dunlop, Mutopia-2008/01/13-1235.
+# The edition prints no dynamics: the phrasing here is ours.
+#
+# AS WITH GLADNESS: 104 BPM, G MAJOR, 2 tracks, 13 bars
+# For Epiphany, when the wise men come. The first line is sung twice.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "AS WITH GLADNESS", bpm: 104, key: 7, scale: "MAJOR",
+  prog: {text: "G D G C D7 G C D7 G C G D G D G C D7 G C D7 G C G D G", bars: 1},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-as-with-gladness", meter: {"num": 4, den: 4},
+  play: {amount: 50, phrases: [0, 16, 64, 80, 128, 144, 192, 192], tune: [[0, 0]]},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "G", q: "MAJ", inv: 0, beats: 2}, {root: "D", q: "MAJ", inv: 1, beats: 1},
+      {root: "G", q: "MAJ", inv: 0, beats: 1}, {root: "C", q: "MAJ", inv: 1, beats: 1},
+      {root: "D", q: "7", inv: 1, beats: 1}, {root: "G", q: "MAJ", inv: 0, beats: 2},
+      {root: "C", q: "MAJ", inv: 0, beats: 1}, {root: "D", q: "7", inv: 3, beats: 1},
+      {root: "G", q: "MAJ", inv: 1, beats: 1}, {root: "C", q: "MAJ", inv: 0, beats: 1},
+      {root: "G", q: "MAJ", inv: 2, beats: 1}, {root: "D", q: "MAJ", inv: 0, beats: 1},
+      {root: "G", q: "MAJ", inv: 0, beats: 4}, {root: "D", q: "MAJ", inv: 1, beats: 1},
+      {root: "G", q: "MAJ", inv: 0, beats: 1}, {root: "C", q: "MAJ", inv: 1, beats: 1},
+      {root: "D", q: "7", inv: 1, beats: 1}, {root: "G", q: "MAJ", inv: 0, beats: 2},
+      {root: "C", q: "MAJ", inv: 0, beats: 1}, {root: "D", q: "7", inv: 3, beats: 1},
+      {root: "G", q: "MAJ", inv: 1, beats: 1}, {root: "C", q: "MAJ", inv: 0, beats: 1},
+      {root: "G", q: "MAJ", inv: 2, beats: 1}, {root: "D", q: "MAJ", inv: 0, beats: 1},
+      {root: "G", q: "MAJ", inv: 0, beats: 2},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-12",
+    chords: [
+      {root: "G", q: "MAJ", inv: 0, beats: 1}, {root: "D", q: "7", inv: 1, beats: 1},
+      {root: "G", q: "MAJ", inv: 0, beats: 2}, {root: "D", q: "7", inv: 1, beats: 2},
+      {root: "G", q: "MAJ", inv: 0, beats: 2}, {root: "C", q: "MAJ", inv: 0, beats: 1},
+      {root: "D", q: "7", inv: 3, beats: 1}, {root: "G", q: "MAJ", inv: 1, beats: 1},
+      {root: "C", q: "MAJ", inv: 1, beats: 1}, {root: "G", q: "MAJ", inv: 2, beats: 8},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-12", color: "SKY", pats: [1, 1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 5}, # BARS 9-12
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "D4", 4, 78], [0, "G4", 4, 78], [4, "D4", 4, 78], [4, "F#4", 2, 78], [6, "G4", 2, 78], [8, "D4", 4, 78],
+    [8, "A4", 4, 78], [12, "D4", 4, 78], [12, "G4", 4, 78],
+    [16, "C4", 4, 78], [16, "C5", 4, 78], [20, "D4", 4, 78], [20, "C5", 4, 78], [24, "D4", 8, 78],
+    [24, "B4", 8, 78],
+    [32, "E4", 4, 78], [36, "D4", 4, 78], [36, "F#4", 4, 78], [40, "D4", 4, 78], [40, "G4", 4, 78],
+    [44, "C4", 4, 78], [44, "E4", 4, 78],
+    [48, "B3", 4, 78], [48, "D4", 4, 78], [52, "A3", 4, 78], [52, "D4", 4, 78], [56, "B3", 8, 78],
+    [56, "D4", 8, 78],
+    [64, "D4", 4, 78], [64, "G4", 4, 78], [68, "D4", 4, 78], [68, "F#4", 2, 78], [70, "G4", 2, 78],
+    [72, "D4", 4, 78], [72, "A4", 4, 78], [76, "D4", 4, 78], [76, "G4", 4, 78],
+    [80, "C4", 4, 78], [80, "C5", 4, 78], [84, "D4", 4, 78], [84, "C5", 4, 78], [88, "D4", 8, 78],
+    [88, "B4", 8, 78],
+    [96, "E4", 4, 78], [100, "D4", 4, 78], [100, "F#4", 4, 78], [104, "D4", 4, 78], [104, "G4", 4, 78],
+    [108, "C4", 4, 78], [108, "E4", 4, 78],
+    [112, "B3", 4, 78], [112, "D4", 4, 78], [116, "A3", 4, 78], [116, "D4", 4, 78], [120, "B3", 8, 78],
+    [120, "D4", 8, 78],
+  ]},
+  {name: "9-12", "len": 80, notes: [
+    [0, "D4", 4, 78], [0, "B4", 4, 78], [4, "D4", 4, 78], [4, "A4", 4, 78], [8, "D4", 4, 78], [8, "G4", 4, 78],
+    [12, "D4", 4, 78], [12, "B4", 4, 78],
+    [16, "D4", 8, 78], [16, "D5", 6, 78], [22, "C5", 2, 78], [24, "D4", 8, 78], [24, "B4", 8, 78],
+    [32, "E4", 4, 78], [36, "D4", 4, 78], [36, "F#4", 4, 78], [40, "D4", 4, 78], [40, "G4", 4, 78],
+    [44, "C4", 4, 78], [44, "C5", 4, 78],
+    [48, "D4", 6, 78], [48, "B4", 4, 78], [52, "A4", 4, 78], [54, "C4", 2, 78], [56, "B3", 8, 78],
+    [56, "G4", 8, 78],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
+}
+left_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "G3", 4, 69], [0, "B3", 4, 69], [4, "A3", 2, 69], [4, "C4", 2, 69], [6, "G3", 2, 69], [6, "B3", 2, 69],
+    [8, "F#3", 4, 69], [8, "A3", 4, 69], [12, "G3", 4, 69], [12, "B3", 4, 69],
+    [16, "E3", 4, 69], [16, "G3", 4, 69], [20, "F#3", 4, 69], [20, "A3", 4, 69], [24, "G3", 8, 69],
+    [32, "C3", 4, 69], [32, "G3", 4, 69], [36, "C3", 4, 69], [36, "A3", 4, 69], [40, "B2", 4, 69],
+    [40, "G3", 4, 69], [44, "C3", 4, 69], [44, "G3", 4, 69],
+    [48, "D3", 4, 69], [48, "G3", 4, 69], [52, "D3", 4, 69], [52, "F#3", 4, 69], [56, "G2", 8, 69],
+    [56, "G3", 8, 69],
+    [64, "G3", 4, 69], [64, "B3", 4, 69], [68, "A3", 2, 69], [68, "C4", 2, 69], [70, "G3", 2, 69],
+    [70, "B3", 2, 69], [72, "F#3", 4, 69], [72, "A3", 4, 69], [76, "G3", 4, 69], [76, "B3", 4, 69],
+    [80, "E3", 4, 69], [80, "G3", 4, 69], [84, "F#3", 4, 69], [84, "A3", 4, 69], [88, "G3", 8, 69],
+    [96, "C3", 4, 69], [96, "G3", 4, 69], [100, "C3", 4, 69], [100, "A3", 4, 69], [104, "B2", 4, 69],
+    [104, "G3", 4, 69], [108, "C3", 4, 69], [108, "G3", 4, 69],
+    [112, "D3", 4, 69], [112, "G3", 4, 69], [116, "D3", 4, 69], [116, "F#3", 4, 69], [120, "G2", 8, 69],
+    [120, "G3", 8, 69],
+  ]},
+  {name: "9-12", "len": 80, notes: [
+    [0, "G3", 4, 69], [4, "F#3", 4, 69], [4, "D4", 2, 69], [6, "C4", 2, 69], [8, "G3", 4, 69], [8, "B3", 4, 69],
+    [12, "G3", 4, 69],
+    [16, "F#3", 4, 69], [16, "A3", 4, 69], [20, "D3", 4, 69], [20, "F#3", 4, 69], [24, "G3", 8, 69],
+    [32, "C3", 4, 69], [32, "G3", 4, 69], [36, "C3", 4, 69], [36, "A3", 4, 69], [40, "B2", 4, 69],
+    [40, "G3", 4, 69], [44, "E3", 4, 69], [44, "G3", 4, 69],
+    [48, "D3", 4, 69], [48, "G3", 4, 69], [52, "D3", 4, 69], [52, "F#3", 4, 69], [56, "G2", 8, 69],
+    [56, "G3", 8, 69],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

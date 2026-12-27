@@ -1,4 +1,4 @@
 {
 "low-pass-ladder": {"title":"Low-pass ladder","sound":"filter:LADDER 24","input":"chord","of":["effect:MULTIMODE","filter:LOW 24"],"say":"Four small filters one after the other, and a path from the last back to the first. Turn the cutoff down and the sound walks into the next room. Raise the resonance and it begins to sing where it was cut.","dials":{"cutoff":"Cutoff","res":"Resonance","drive":"Drive"},"draw":[["filter","cutoff","res"],["bend","drive"]]},
-"wah": {"title":"Wah","sound":"effect:WAH","input":"chord","say":"One narrow peak, rocked back and forth by a foot or by how hard you play. It says its own name. Hold it halfway and you have the tone of a hundred guitar solos.","dials":{"position":"Pedal","range":"Range","q":"Sharpness","mix":"Mix"},"draw":[["peak","position","q"]]}
+"wah": {"title":"Wah","sound":"effect:WAH","input":"chord","set":{"mode":0},"say":"One narrow peak, rocked back and forth by a foot. It says its own name. The pedal here is yours to rock. Hold it halfway and you have the tone of a hundred guitar solos.","dials":{"position":"Pedal","q":"Sharpness","mix":"Mix"},"draw":[["peak","position","q"]]}
 }

@@ -55,7 +55,7 @@ export function parse(text, name = '') {
       t.dials.push({ id: a[0], name: a[1], curve: a[2], lo: num(3), hi: num(4), unit: a[5] || '', hint: a[6] || '' });
     } else if (w === 'switch') t.dials.push({ id: a[0], name: a[1], curve: 'switch', lo: 0, hi: 1, unit: '', hint: a[2] || '' });
     else if (w === 'mark') { const d = dial(a[0]); if (d) (d.marks ||= []).push([num(1), a[2]]); else say(`mark: there is no ${a[0]}`); }
-    else if (w === 'main') t.main = a[0];
+    else if (w === 'main') { t.main = a[0]; if (a.length > 1) t.mod = a.slice(1); }
     else if (w === 'group') t.groups.push([a[0], a.slice(1)]);
     else if (w === 'in' || w === 'out') t[w + 's'].push(a[0]);
     else if (w === 'belt') { t.belt = [num(0), num(1), num(2), num(3)]; if (!(t.belt[3] > 0)) say('belt X Y HIGH R: where the wheel is that it goes round'); }
@@ -141,6 +141,7 @@ export function check(name) {
   for (const [g, l] of t.groups) for (const id of l) if (!dial(id)) say(`the group ${g} names ${id}, which there is not`);
   for (const [p, set] of t.presets) for (const id of Object.keys(set)) if (!dial(id)) say(`the preset ${p} sets ${id}, which there is not`);
   for (const [id] of t.handles) if (!dial(id)) say(`a handle moves ${id}, which there is not`);
+  for (const id of t.mod || []) if (!dial(id)) say('no dial to modulate: ' + id);
   if (t.dials.length && !dial(t.main)) say('it has no main dial');
   // ---- its picture
   const look = read(here('look.js'));
@@ -250,7 +251,7 @@ export function written() {
   const shapes = list.map(t => [
     `inline const Solid ${cId(t.id)}_parts[] = {`, ...(t.solids.length ? parts(t) : ['    { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },']), '};',
   ].join('\n')).join('\n');
-  const kinds = WAY + `#pragma once\n#include "World.h"\n${list.filter(t => t.native).map(t => `#include "${upper(t.native)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\n${shapes}\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
+  const kinds = WAY + `#pragma once\n#include "World.h"\n${[...new Set(list.map(t => t.native).filter(Boolean))].map(name => `#include "${upper(name)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\n${shapes}\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
     + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${t.native ? `[]() -> Thing* { return new ${upper(t.native)}(); }` : 'nullptr'}${gears(t)}${mouth(t)} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
   return { ...wordsForTable(list, starts, WAY), [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
 }

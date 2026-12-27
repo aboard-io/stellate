@@ -1,0 +1,39 @@
+# @title Kaleidoscope
+# @about Press twice to look in. Turn the tube and let the glass tumble.
+thing kaleidoscope v1
+  native glass
+  stands 42 42 38
+  gear 36 3.6 16
+  belt 0 0 13 1.6
+  solid box 0 0 13 21 36 25
+  weighs 3200
+  price 0.8
+  out "Glass"
+  knob PITCH = 50
+  knob RING = 76
+  knob HARD = 62
+  knob TURN = 4
+  knob MIRRORS = 50
+  knob SLIP = 64
+  knob BITS = 57
+  knob LENGTH = 62
+  control PITCH "Pitch" linear 60 96 "" "The note a tap strikes."
+  control RING "Ring" linear 0 100 "%" "How long the glass rings."
+  control HARD "Hardness" linear 0 100 "%" "How sharply the blow lands."
+  control TURN "Turn" linear 0 360 "°" "Turn the rim by hand."
+  control MIRRORS "Mirrors" choice 2 4 "" "Two at sixty degrees, a triangle or a square."
+  control SLIP "Slip" linear 0 100 "%" "How readily the pieces fall away from the wall."
+  control BITS "Bits" choice 0 16 "" "Pieces of coloured glass in the end cell."
+  control LENGTH "Length" linear 17 30 "cm" "Draw out the tube for more reflections."
+  main TURN MIRRORS SLIP BITS LENGTH
+  group "Light" TURN MIRRORS SLIP BITS LENGTH
+  group "Strike" PITCH RING HARD
+  handle TURN across
+  handle SLIP up
+  preset "Six views" MIRRORS 0 BITS 12 LENGTH 36
+  preset "Parquet" MIRRORS 100 BITS 62 LENGTH 90
+  when knocked "The mount passes a little of the blow to the glass."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "A belt turns it. A string carries the ring."
+  when alone "It waits for a tap."

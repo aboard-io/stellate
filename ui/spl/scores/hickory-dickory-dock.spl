@@ -1,0 +1,90 @@
+# Hickory Dickory Dock
+# James William Elliott (1833-1915), 1870
+# Score: https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/hickory-dickory-dock-beginner.musicxml
+# Licence: CC BY-SA 4.0 (Learn To Play). Encoded by Learn To Play contributors.
+# https://creativecommons.org/licenses/by-sa/4.0/ Its notes are written here as steps, under the same licence.
+# From a print of 1870. Its 6/8 is written in 3/4, twice as long.
+# The edition prints no dynamics: the phrasing here is ours.
+#
+# HICKORY DICKORY DOCK: 200 BPM, C MAJOR, 2 tracks, 12 bars
+# The mouse runs up five notes, and down again.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "HICKORY DICKORY DOCK", bpm: 200, scale: "MAJOR", prog: {text: "Em Dm", bars: 1},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-hickory-dickory-dock", meter: {"num": 3, den: 4},
+  play: {amount: 50, phrases: [0, 12, 44, 56, 92, 108, 132, 148, 180, 180], tune: [[0, 0]]},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [{root: "E", q: "MIN", inv: 0, beats: 3}, {root: "D", q: "MIN", inv: 0, beats: 21}],
+  },
+  {id: "p2", name: "BARS 9-15", chords: [{root: "D", q: "MIN", inv: 0, beats: 24}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, -1], prog: "p1"},
+  {id: "s2", name: "BARS 9-15", color: "SKY", pats: [1, 0], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 6}, # BARS 1-8
+  {scene: "s2", bars: 6}, # BARS 9-15
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [0, "E4", 4, 78, {fi: 2, w: "Dick-"}], [4, "F4", 4, 78, {fi: 3, w: "o-"}],
+    [8, "G4", 4, 78, {fi: 4, w: "ry,"}], [12, "F4", 4, 78, {fi: 3, w: "dick-"}],
+    [16, "E4", 4, 78, {fi: 2, w: "o-"}], [20, "D4", 4, 78, {fi: 1, w: "ry,"}],
+    [24, "E4", 4, 78, {fi: 2, w: "dock;"}],
+    [44, "E4", 4, 78, {fi: 2, w: "The"}],
+    [48, "E4", 4, 78, {fi: 2, w: "mouse"}], [56, "G4", 4, 78, {fi: 4, w: "ran"}],
+    [60, "F4", 4, 78, {fi: 3, w: "up"}],
+    [68, "D4", 4, 78, {fi: 1, w: "the"}], [72, "E4", 4, 78, {fi: 2, w: "clock;"}],
+    [92, "E4", 4, 78, {fi: 2, w: "The"}],
+  ]},
+  {name: "9-15", "len": 96, notes: [
+    [0, "E4", 4, 78, {fi: 2, w: "clock"}], [8, "E4", 4, 78, {fi: 2, w: "struck"}],
+    [12, "G4", 8, 78, {fi: 4, w: "one,"}],
+    [20, "G4", 4, 78, {fi: 4, w: "The"}], [24, "F4", 4, 78, {fi: 3, w: "mouse"}],
+    [32, "F4", 4, 78, {fi: 3, w: "ran"}], [36, "A4", 12, 78, {fi: 5, w: "down;"}],
+    [48, "G4", 4, 78, {fi: 4, w: "Dick-"}], [52, "A4", 4, 78, {fi: 5, w: "o-"}],
+    [56, "G4", 4, 78, {fi: 4, w: "ry,"}], [60, "F4", 4, 78, {fi: 3, w: "dick-"}],
+    [64, "E4", 4, 78, {fi: 2, w: "o-"}], [68, "D4", 4, 78, {fi: 1, w: "ry,"}],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
+}
+left_hand.patterns = [
+  {name: "9-15", "len": 96, notes: [
+    [72, "C4", 12, 69, {fi: 1, w: "dock."}],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data
