@@ -72,6 +72,7 @@ const notesOf = (hits, len, as = n => n) => { // (a hit in the last half step is
 };
 const pegged = (/** @type {any} */ t) => !!T.kind(t.kind).pins, hammers = (/** @type {any} */ t) => pegged(t) && !!T.dial(T.kind(t.kind), 'STRIKES'), wheelOf = (/** @type {any} */ c, /** @type {any} */ t = undefined, like = pegged) => { const k = trackOf(c.s, t), s = k < 0 ? null : read(c.s, k); return s?.things.find(like); };
 const wheels = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c) ? ['tabletop.use', { preset: 'drums' }] : null) };
+const made_ = (/** @type {any} */ t) => !!T.kind(t.kind).made;
 const strung_ = (/** @type {any} */ t) => !!T.kind(t.kind).lays, laid_ = (/** @type {any} */ t) => strung_(t) && t.lies.length > 0,
   played_ = (/** @type {any} */ t) => !!T.kind(t.kind).strings, // (a finger rests on a string and plucks it: a piano's, a clavinet's)
   LAYS = () => [...new Map(T.THINGS.flatMap((/** @type {any} */ k) => (k.lays || []).map((/** @type {string} */ w) => [w, k.takes?.find((/** @type {any} */ q) => q.what === w)?.name || msg('tabletop-lays-' + w)]))).entries()],
@@ -130,8 +131,9 @@ A.tabletopAstray = () => astray(M.song);
 
 const THING = { tip: 'A thing by its name on the table: Tape machine, or its number' }, PRESET = { tip: 'A whole table by its id: drums' };
 C.about({
-  ...Object.fromEntries(['take', 'move', 'turn', 'set', 'preset', 'choose', 'read', 'shift', 'pin', 'unpin', 'slide'].map(k => [`tabletop.${k}.slot`, THING])), 'tabletop.use.preset': PRESET, 'tabletop.bring.preset': PRESET,
+  ...Object.fromEntries(['make', 'take', 'move', 'turn', 'set', 'preset', 'choose', 'read', 'shift', 'pin', 'unpin', 'slide'].map(k => [`tabletop.${k}.slot`, THING])), 'tabletop.use.preset': PRESET, 'tabletop.bring.preset': PRESET,
   'tabletop.add.kind': { tip: 'What it is: fan' }, 'tabletop.add.x': { tip: 'Centimetres across, from the middle' }, 'tabletop.add.y': { tip: 'Centimetres toward you, from the middle' }, 'tabletop.move.x': { tip: 'Centimetres across, from the middle' }, 'tabletop.move.y': { tip: 'Centimetres toward you, from the middle' },
+  'tabletop.make.part': { tip: 'The part: BELL, BAR, STRINGS, HAMMERS, STICKS' }, 'tabletop.make.of': { tip: 'The material: maple' }, 'tabletop.make.one': { tip: 'Which of them, from 0. None: all' },
   'tabletop.set.key': { tip: 'The dial by its id: SPEED. READ says them' }, 'tabletop.set.value': { tip: 'How far it is turned', min: 0, max: 100 },
   'tabletop.tie.from': { tip: 'What is led: a thing by its name' }, 'tabletop.tie.to': { tip: 'What it is led into: a thing by its name' }, 'tabletop.tie.belt': { tip: 'True: a belt, that one turns the other by' }, 'tabletop.tie.level': { tip: 'How much of it', min: 0, max: 100 }, 'tabletop.tie.instead': { tip: 'What it takes the place of: the thing that is led there now, or the number of its string' },
   'tabletop.untie.string': { tip: 'Its number, from 0. READ says them' }, 'tabletop.pattern.name': { tip: 'A genre: FUNK' },
@@ -201,6 +203,8 @@ C.defs('tabletop', [
   act('pegs', { wheels: 'any' }, () => null, { noGen: true }),
   // ---- what lies on a piano's strings, and what was done to an instrument
   act('lay', { slot: 'int', what: 'str', key: 'num', along: 'num' }, (c, r) => some_(c, r), { ...pianos, opts: () => LAYS().map(([value, label]) => ({ label, value })) }),
+  act('make', { slot: 'int|str', part: 'str', of: 'str', one: 'int?' }, (c, r) => { const t = wheelOf(c, undefined, made_), q = t && T.kind(t.kind).made[0]; return q ? { slot: t.slot, part: q.part, of: q.of[1 + Math.floor(r() * (q.of.length - 1))] } : null; }, { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c, undefined, made_) ? ['tabletop.use', { preset: 'piano-prepared' }] : null),
+    opts: () => [...new Set(T.THINGS.flatMap((/** @type {any} */ k) => (k.made || []).flatMap((/** @type {any} */ q) => q.of)))].map(of => ({ label: msg('tabletop-of-' + of), value: of })), examples: [{ say: 'a wooden bell on the trombone', args: { slot: 'Trombone', part: 'BELL', of: 'maple' } }, { say: 'one bar of the marimba in glass', args: { slot: 'Marimba', part: 'BAR', one: 12, of: 'glass' } }] }),
   act('carry', { slot: 'int', one: 'int', key: 'num?', along: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, laid_), n = some_(c, r); return t && n ? { slot: t.slot, one: 0, along: n.along } : null; }, pianos),
   act('lift', { slot: 'int', one: 'int?' }, c => { const slot = slotOf(c, laid_); return slot == null ? null : { slot, one: 0 }; }, pianos),
   hand('pluck', { slot: 'int', key: 'int', along: 'num', how: 'num?' }, a => [a.key, clamp_(a.along) / 100, clamp_(a.how ?? 60) / 100]),

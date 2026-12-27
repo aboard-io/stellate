@@ -66,12 +66,11 @@ function engine({ list }) {
   const f = v => { const s = String(v); return (/[.e]/.test(s) ? s : s + '.0') + 'f'; };
   return `// Written by tools/materials.mjs from ui/table/materials.json: what the things of the Table are made of, as it is heard (docs/MATERIALS.md).
 #pragma once
-#include <cmath>
+#include "../Maths.h"\n#include <cmath>
 #include <cstring>
 
 namespace s88 {
-namespace table {
-namespace made {
+namespace stuff {
 
 /** density kg/m3; along and across the grain, GPa; loss at 1 kHz, which goes as frequency to the power slope; hard, MPa; stiffens: force
  *  goes as the dent to this power; wet: what is left of its stiffness when soaked; swell, % */
@@ -84,12 +83,14 @@ ${list.map(m => `    {"${m.name}", ${[m.density, m.along, m.across, m.loss, m.sl
 /** the material of this name, or NONE */
 inline int named(const char* name) { for (int i = 0; i < MANY; ++i) if (!std::strcmp(OF[i].name, name)) return i; return NONE; }
 /** what it loses of what swings in it, at so many Hz: the part of its energy in one radian */
-inline float loss(int m, float hz) { const Material& q = OF[m]; return q.slope > 0.0f ? q.loss * std::pow(hz * 0.001f, q.slope) : q.loss; }
+inline float loss(int m, float hz) { const Material& q = OF[m]; return q.slope > 0.0f ? q.loss * float(s88m::pow(hz * 0.001f, q.slope)) : q.loss; }
 /** how fast sound runs along it, m/s */
 inline float speed(int m) { return std::sqrt(OF[m].along * 1.0e9f / OF[m].density); }
+/** how hard two of them meet, across their grain, as Rough.h asks it: 0.15 rubber on maple, 0.9 steel on it, and between them as the logarithm of
+ *  the stiffness that both have together. The softer of the two decides, so steel and brass on wood are nearly one */
+inline float meets(int a, int b) { const float e = 1 / (1 / OF[a].across + 1 / OF[b].across), h = 0.9f + 0.1294f * s88m::log(e / 1.647f); return h < 0 ? 0 : h > 1 ? 1 : h; }
 
-} // namespace made
-} // namespace table
+} // namespace stuff
 } // namespace s88
 `;
 }

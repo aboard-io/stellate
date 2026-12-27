@@ -209,6 +209,12 @@ said, `t.goes(i, j)` an angle that runs on smoothly, `t.loud` how loud it is. Wi
 
 - Materials: `wood enamel rubber paper metal steel tin oxide glass felt skin water string cord dark marble lamp blur`. Colours have names too. Use them, so
   that all of it is one room's furniture.
+- What it is really made of: any name of [the table of materials](MATERIALS.md), `P.part('bell', 'brassLacquered')`, with no colour, or a colour to
+  tint it. A new thing uses these. `node tools/materials.mjs` writes the page's and the engine's copy after a change to `ui/table/materials.json`.
+- What a person may make of something else: `made BAR "Bars" 37 rosewood glass springSteel` in `thing.spl` (its name, how many there are, the
+  usual, the others). The look draws it of `t.made('BAR', which)` and says where it is in `parts(t)`: `[{ part, at, r }]`. The engine asks
+  `w.me().of(part, which)`, which is `stuff::NONE` while it is the usual, and then changes nothing: with its usual materials a thing is the same to
+  the last bit. The song's step is `tabletop.make`. Only where a person would wonder, and only what is then heard.
 - What sounds is seen in the material: `how: [a, b, c]` on a part, always from `t.told`, never from a clock. A metal smears, a
   `skin` bulges, a `string` is as wide as it swings, `water` rings. The top of `ui/tape-materials.js` says what the numbers are.
 - A gear is told `t.rim`: `at` (how far its rim has gone, in steps, smooth from frame to frame), `sign` (which way round), `teeth`

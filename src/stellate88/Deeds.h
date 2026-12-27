@@ -37,6 +37,21 @@ struct Deeds {
     float aslant = 0;      // dB more of a pluck's pull goes along the top, where it rings long, than the player measured gave it (Guitar.cpp)
     float rough = 0;       // what is drawn over the string: 0 hair with rosin on it .. 1 bare wood
 
+    // what it is made of, where that is not the usual (ui/table/materials.json, docs/MATERIALS.md)
+    struct Other {
+        float pitch = 1;       // how much higher the same shape sounds
+        float weighs = 1;      // and how much heavier it is: a blow moves it less, and the air takes less of what it has
+        float was = 0, wasUp = 0, now = 0, nowUp = 0; // what each loses, at 1 kHz and by how much more as it goes higher; of a string: what bends
+        float stiff = 1;       // a string's stiffness against its pull
+        bool is = false;
+        // seconds to a thousandth, of what rang so long at hz: the part that the material took is the other's now, at the pitch it has now. The rest goes into the air and its cords
+        double rings(double secs, double hz) const {
+            const auto takes = [](double loss, double up, double f) { return loss * s88m::pow(f / 1000, up) * f / 2.2; }; // (6.9 / (pi f loss))
+            const double all = 1 / std::max(1e-3, secs), own = std::min(.9 * all, takes(double(was), double(wasUp), hz));
+            return std::min(30., 1 / ((all - own) / double(std::max(1.f, weighs)) + takes(double(now), double(nowUp), hz * double(pitch))));
+        }
+    } other;
+
     // a round hole of radius r mm through a wall t mm thick, into a bore of radius a mm: the inertia of the air in it
     static Spot hole(float at, float r, float a, float t) {
         const float te = (t + 1.5f * r) * 0.001f, k = r / a;

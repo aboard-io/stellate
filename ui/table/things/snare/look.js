@@ -70,7 +70,7 @@ S88TableLook('snare', {
       const s = i ? 1 : -1, up = (2.4 + 6 * k.high[i]) * (1 - Math.exp(-k.since[i] * 20)), over = i === 0 && k.over, to = over ? laid(up * 0.45) : null;
       const h = over ? to.to(31) : hold(s, t.v('PLACE') / 100), q = over ? to.at : touching(lands(s, k.since[i] < 1.5 ? k.place[i] : t.v('PLACE') / 100), h), at = over ? q : [q[0], q[1] + up, q[2]];
       P.part('post', 'iron', 'black', { x: s * 34, z: 21 }); beam(P, 'arm', 'chrome', null, [s * 34, 82, 21], h);
-      const d = [h[0] - at[0], h[1] - at[1], h[2] - at[2]]; P.in({ x: at[0], y: at[1], z: at[2], tip: Math.atan2(-d[0], d[1]) }, () => { P.part('stick', 'beech', null, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])) }); });
+      const d = [h[0] - at[0], h[1] - at[1], h[2] - at[2]]; P.in({ x: at[0], y: at[1], z: at[2], tip: Math.atan2(-d[0], d[1]) }, () => { P.part('stick', t.made('STICKS'), null, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])) }); });
       if (soft > 0.6) P.part('wool', 'damperFelt', { x: at[0], y: at[1] + 1.1, z: at[2] }); if (i) P.part('knob', 'rubber', 'blue', { x: h[0], y: h[1], z: h[2] });
     }
     let coin = 0; t.lies.forEach(([what, size, where], i) => {
@@ -86,6 +86,7 @@ S88TableLook('snare', {
   /** near enough to play it: the skin, whole */
   close: (what, at, wide = 44) => ({ pts: [[-wide / 2, HIGH + 3, 0], [wide / 2, HIGH + 3, 0], [0, LOW, 19], [0, HIGH, -18]], pitch: 0.62, turn: -PI / 2 }),
   /** what a hand can take hold of: a stick's end, the wires' lever, a lug, the skin itself, and what lies on it */
+  parts: t => [0, 1].map(i => ({ part: 'STICKS', at: hold(i, t.v('PLACE') / 100), r: 60 })),
   grips(t) {
     const a = PI / LUGS * 3, l = 19.9;
     const list = [{ dial: 'PLACE', at: hold(1, t.v('PLACE') / 100), by: [16, 0, 0] }, { dial: 'WIRES', at: [Math.cos(LINE) * l, LOW + 8, Math.sin(LINE) * l], by: [0, 14, 0] }, { dial: 'LUG', at: [Math.cos(a) * 18.9, HIGH + 2.4, Math.sin(a) * 18.9], by: [0, 14, 0], r: 26 }, { part: 0, along: 0.5, at: [-7, HIGH, 9.5], r: 28 }];

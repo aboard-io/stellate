@@ -58,7 +58,7 @@ test('a finger finds every bar where it is drawn, on a telephone too, and leaves
 test('a mallet is on its bar when the note sounds, and down on the rail where the bar is gone', async () => {
   const { Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.marimba, K = T.kind('marimba'); let heads = [];
   const P = { part: (name, _m, _c, o = {}) => { if (name === 'head') heads.push([o.x, o.y, o.z]); }, in: (_o, f) => f(), light() {} }, keep = {};
-  const at = (told, bytes = {}) => { heads = []; L.draw(P, { v: id => T.dial(K, id).rest, at: id => T.dial(K, id).rest, told, more: i => bytes[i] || 0, still: false, keep, dt: 1 / 60, secs: 1, lies: [], dice: () => 0.5 }); return heads; };
+  const at = (told, bytes = {}) => { heads = []; L.draw(P, { made: () => 'rosewood', v: id => T.dial(K, id).rest, at: id => T.dial(K, id).rest, told, more: i => bytes[i] || 0, still: false, keep, dt: 1 / 60, secs: 1, lies: [], dice: () => 0.5 }); return heads; };
   at([7, 14, 21, 28, 0, 0, 0, 0, 0.5]); const [, h] = at([7, 12, 21, 28, 0, 1, 0, 0, 0.5]), [x, y, z] = L.spot('key', 60); assert(Math.abs(h[0] - x) < 0.01 && Math.abs(h[2] - z) < 6); assert(Math.abs(h[1] - 1.4 - (y - 0.1)) < 0.2, `its head is at ${h[1]}, the bar's top at ${y}`);
   for (let i = 0; i < 30; ++i) at([7, 12, 21, 28, 0, 1, 0, 0, 0.5]); assert(heads[1][1] > h[1] + 3, 'and up again'); const gone = at([7, 12, 21, 28, 0, 2, 0, 0, 0.5], { 12: 255 })[1]; assert(gone[1] < h[1] - 1.5 && gone[1] > 80, 'on the rail: ' + gone[1]);
 });

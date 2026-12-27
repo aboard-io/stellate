@@ -176,10 +176,25 @@ function mount(el, host) {
   };
   const byDrag = (label, value, min, max, format, go, more = {}) => root.S88Controls.control({ k: label, id: 'tb' + label, label, value, min, max, def: more.def ?? min, step: more.step || 1, size: 'M', format, about: more.about, set: (v, drag) => go(v, 'tb' + drag), done: soon });
   const cm = v => msg('tabletop-cm', { value: Math.round(v) });
+  /** what a part is made of, chosen from its few materials. one: the one of them that was pressed */
+  const word = of => msg('tabletop-of-' + of), madeMenu = (at, t, q, one) => {
+    const rows = n => q.of.map(of => ({ label: word(of), on: T.material(t, q.part, n) === of, go: () => run('tabletop.make', { slot: t.slot, part: q.part, of, ...(n == null ? {} : { one: n }) }) }));
+    P.menu(at, one == null ? [{ head: q.name }, ...rows()] : [{ head: M.noteName((stand.look(t.kind).parts()[0].key || 0) + one) }, ...rows(one), '-', { head: msg('tabletop-made-all') }, ...rows()], { label: q.name });
+  };
+  let barAt = null; // (the last one of several that was pressed: { slot, part, one })
+  const partAt = xy => {
+    if (!stand) return null;
+    for (const t of table()?.things || []) for (const g of stand.remade(t.slot)) {
+      const q = T.kind(t.kind).made?.find(x => x.part === g.part); if (!q) continue;
+      if (g.key != null) { const k = stand.touch(t.slot, xy[0], xy[1]); if (k?.is === 'key') return { t, q, one: k.key - g.key }; } else if (Math.hypot(g.xy[0] - xy[0], g.xy[1] - xy[1]) < g.r) return { t, q };
+    }
+    return null;
+  };
+  const madeSet = t => (T.kind(t.kind).made ? set(msg('tabletop-made-of'), ...T.kind(t.kind).made.map(q => btn(msg('tabletop-made-part', { part: q.name, of: word(T.material(t, q.part)) }), 'down', at => madeMenu(at, t, q, barAt?.slot === t.slot ? barAt.one : null), { menu: true, k: 'made' + q.part }))) : null);
   /** all there is to one thing */
   const thingSets = (s, t) => {
     const k = T.kind(t.kind), dials = id => k.dials.find(d => d.id === id), groups = k.groups.length ? k.groups : [['', k.dials.map(d => d.id)]];
-    return [k.lays && piano ? (k.takes ? grips : piano).set(t, { btn, set, byDrag }) : k.pins ? pegSet(s, t) : k.gear && k.gear.drives && !plain ? pegSet(s) : null, h('div', { class: 'tb-name' }, h('b', null, name(t)), h('p', null, k.about, rod(s, t)), h('div', null,
+    return [madeSet(t), k.lays && piano ? (k.takes ? grips : piano).set(t, { btn, set, byDrag }) : k.pins ? pegSet(s, t) : k.gear && k.gear.drives && !plain ? pegSet(s) : null, h('div', { class: 'tb-name' }, h('b', null, name(t)), h('p', null, k.about, rod(s, t)), h('div', null,
       k.presets.length ? btn(msg('tabletop-presets'), 'down', at => P.menu(at,
         k.presets.map(([name, , label]) => ({
           label, go: () => run('tabletop.preset', { slot: t.slot, name }),
@@ -379,7 +394,11 @@ function mount(el, host) {
   };
   canvas.addEventListener('pointerdown', begin); canvas.addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, end);
   canvas.addEventListener('webglcontextrestored', () => { last = ''; });
-  canvas.addEventListener('pointerleave', () => room && room.hover('')); canvas.addEventListener('contextmenu', ev => ev.preventDefault());
+  canvas.addEventListener('pointerleave', () => room && room.hover('')); canvas.addEventListener('contextmenu', ev => {
+    ev.preventDefault(); if (ev.pointerType === 'touch') return; const p = partAt(at(ev)); if (!p) return; // (a finger that rests there strikes: it has the panel)
+    choose('g' + p.t.slot); const x = ev.clientX, y = ev.clientY; madeMenu({ getBoundingClientRect: () => ({ left: x, right: x, top: y, bottom: y, width: 0, height: 0 }) }, p.t, p.q, p.one);
+  });
+  canvas.addEventListener('pointerdown', ev => { const p = partAt(at(ev)); if (p?.one != null) barAt = { slot: p.t.slot, one: p.one }; }, true);
   canvas.addEventListener('wheel', ev => { if (!room || !table()) return; ev.preventDefault(); const xy = at(ev), by = ev.deltaY * (ev.deltaMode === 1 ? 30 : ev.deltaMode === 2 ? 400 : 1); room.zoom(xy[0], xy[1], Math.exp(-clamp(by * (ev.ctrlKey ? 0.012 : 0.0028), -0.9, 0.9))); }, { passive: false });
   canvas.addEventListener('keydown', ev => {
     const s = table(); if (!s || !room || ev.metaKey || ev.ctrlKey || ev.altKey) return; const l = all(), t = chosen(), big = ev.shiftKey ? 10 : 2, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; let did = true;

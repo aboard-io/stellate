@@ -60,7 +60,7 @@ S88TableLook('marimba', {
     for (const i of [0, 1]) P.part('wheel', 'springSteel', null, { x: -END - 1.9, y: lid(i)[1], z: lid(i)[2], roll: PI / 2 * open }); P.part('rack', 'springSteel', null, { x: -END - 1.9, y: 53 + 16 * open, z: lid(0)[2] + 1.8 });
     for (let i = 0; i < BARS; ++i) {
       k.ring[i] *= Math.exp(-t.dt * 5); sum += k.ring[i]; if (off.has(i)) continue; const is = hangs(i), l = Math.max(0, Math.min(99, is) - 35) / 64, at = is === 255 ? falls(i, 1, t.dice) : is >= 100 ? falls(i, (is - 100) / 100, t.dice) : { x: barX(i), y: barY(i) + 0.14 * k.ring[i] * Math.sin(t.secs * 80) - 0.5 * l, z: barZ(i), roll: (t.dice(i) < 0.5 ? -1 : 1) * l * (0.045 + 0.03 * k.ring[i] * Math.sin(t.secs * 31)) };
-      P.part('bar' + (i < 8 ? 0 : i < 16 ? 1 : i < 26 ? 2 : 3), 'rosewood', WOOD, { ...at, size: [broad(i), 1.8, long(i)] });
+      P.part('bar' + (i < 8 ? 0 : i < 16 ? 1 : i < 26 ? 2 : 3), t.made('BAR', i), t.made('BAR', i) === 'rosewood' ? WOOD : null, { ...at, size: [broad(i), 1.8, long(i)] });
     }
     P.in({ y: RAIL[0], z: RAIL[1] }, () => P.part('rail', 'springSteel'));
     for (const h of [0, 1]) {
@@ -95,6 +95,7 @@ S88TableLook('marimba', {
     return null;
   },
   /** what a hand can take hold of: the carriages' knob, the slide that shuts the tubes, the frame, which is hit, and what lies on the bars */
+  parts: () => [{ part: 'BAR', key: LOW }], // (which of them: the one under the finger, by its key)
   grips(t) {
     const list = [{ dial: 'PLACE', at: [64, RAIL[0] + 1.6, RAIL[1]], by: [0, 24, 0] }, { dial: 'TUBES', at: [-END, 40 + 16 * t.v('TUBES') / 100, 17], by: [0, 16, 0] }, { part: 1, along: 1, at: [END, 46, 15.6], r: 26 }];
     t.lies.forEach((q, i) => { const way = q[0] === 'water' ? f => { const p = over(f); return [p[0], 84, 18.6]; } : q[0] === 'lifted' ? f => { const p = over(f); return [p[0], p[1] - 3, p[2]]; } : over; list.push({ lies: i, at: way(q[2]), way }); }); return list;

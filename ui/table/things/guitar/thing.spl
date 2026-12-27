@@ -32,6 +32,7 @@ thing guitar v1
   takes cloth "Cloth" 1 40 "mm" "Under the strings. It takes the ring out of them."
   takes hole "Hole" 10 120 "mm" "Cut in the front. The air comes out sooner, and higher."
   takes brick "Bricks" 1 7 "" "Put in at the sound hole. There is no room for more."
+  made STRINGS "Strings" 1 nylon gut springSteel
   control NAIL "Nail" linear 0 100 "%" "From the flesh of a finger to the point of a plectrum."
   control PLACE "Place" linear 0 100 "%" "From the bridge to over the neck."
   control RING "Ring" linear 0 100 "%" "How long it is let ring. Under the middle, a palm lies on it."

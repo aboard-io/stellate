@@ -127,6 +127,12 @@ module.exports = (H, assert) => {
       A.undo(); assert.equal(T.at(now(), slot).lies[2][2], 45); A.undo(); assert.equal(lies(), was); A.redo(); A.undo();
       run('lift', { slot, one: 0 }); assert.equal(T.at(now(), slot).lies.length, 1); assert.deepEqual(window.S88Schema.validate(M.song), []); assert(!C.when('tabletop.lay', { slot: 99, what: 'coin', key: 60, along: 30 }));
     },
+    'tabletop: a part of another material, one of many or all, each one Undo, and never one it cannot be'() {
+      run('use', { t: 1, preset: 'marimba-clay' }); const slot = now().things.find(q => q.kind === 'marimba').slot, made = () => T.at(now(), slot).made || {}, spec = () => JSON.parse(T.spec(now(), M.song)).things.find(q => q.slot === slot).made;
+      run('make', { slot, part: 'BAR', of: 'glass', one: 12 }); assert.deepEqual({ ...made() }, { 'BAR.12': 'glass' }); assert.deepEqual(spec(), [[0, 12, 'glass']]); assert.deepEqual(window.S88Schema.validate(M.song), []);
+      run('make', { slot, part: 'BAR', of: 'maple' }); assert.deepEqual({ ...made() }, { BAR: 'maple' }); A.undo(); assert.deepEqual({ ...made() }, { 'BAR.12': 'glass' }); A.undo(); assert.deepEqual({ ...made() }, {});
+      assert(!C.can('tabletop.make', { slot, part: 'BAR', of: 'gut' })); assert(C.whyNot('tabletop.make', { slot, part: 'BAR', of: 'gut' }));
+    },
     async 'tabletop: a script sets it up'() {
       const r = await window.S88Spl.run('tabletop.use t=1\ntabletop.add kind="fan" x=60 y=0\ntabletop.set slot=3 key="SPEED" value=12\ntabletop.tie from=1 to=3', A.splHost); assert(r.ok, r.error && r.error.message);
       assert.equal(T.value(T.at(now(), 3), 'SPEED'), 12); assert(JSON.parse(T.spec(now(), M.song)).strings.some(q => q[0] === 1 && q[2] === 3));

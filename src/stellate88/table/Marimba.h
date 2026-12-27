@@ -19,6 +19,7 @@ namespace tabletop {
 class Marimba : public Thing {
     using D = dials::marimba;
     enum Takes { CLAY, SAW, WATER, CLOTH, LIFTED };
+    enum Made { BAR };
     static constexpr int BARS = 37, LOW = 48, HANDS = 4;
     static constexpr Rung::Shape SHAPE[8] = { { 74, 0.2f, 1, 0 }, { 128, 0.16f, 1, 1 }, { 205, 0.14f, 0.9f, 2 }, { 331, 0.12f, 0.7f, 1 }, { 520, 0.1f, 0.6f, 3 }, { 868, 0.07f, 0.5f, 4 }, { 1420, 0.05f, 0.4f, 5 }, { 2300, 0.04f, 0.3f, 6 } };
     static constexpr int OPENS = 12;
@@ -67,7 +68,13 @@ class Marimba : public Thing {
             Deeds& d = deeds[size_t(k)];
             float held = 0;
             d.spots = 0; d.cut = 0; d.shorter = water;
-            const float grams = 420 * s88m::exp2(-float(k) / 17); // (from C3's to C6's)
+            d.other = {};
+            if (const int m = p.of(BAR, k); m >= 0) { // (cut to the same shape, and not tuned again: its tube is still the old bar's)
+                using namespace stuff;
+                const Material &a = OF[ROSEWOOD], &o = OF[m];
+                d.other = { speed(m) / speed(ROSEWOOD), o.density / a.density, a.loss, a.slope, o.loss, o.slope, 1, true };
+            }
+            const float grams = 420 * d.other.weighs * s88m::exp2(-float(k) / 17); // (from C3's to C6's)
             for (int i = 0; i < p.laid; ++i) {
                 const auto& q = p.lies[i]; const int bar = int(q.at * (BARS - 1) + 0.5f);
                 if (q.what == CLAY && bar == k && d.spots < Deeds::MOST) d.spot[d.spots++] = { Deeds::Spot::MASS, 0.5f, 0, 0.006f * q.key, q.key / grams };
@@ -76,7 +83,7 @@ class Marimba : public Thing {
                 else if (q.what == LIFTED && k >= bar && k < bar + int(q.key + 0.5f)) off |= uint64_t(1) << k;
             }
             // (its lowest shape, as StruckKeys.cpp has it: sin and sinh are near enough a cosine there)
-            float low = 1 - 0.4f * d.cut;
+            float low = d.other.pitch * (1 - 0.4f * d.cut);
             for (int i = 0; i < d.spots; ++i) { const float there = s88m::cos(3.14159265f * 1.5f * (d.spot[i].at - 0.5f)); low /= std::sqrt(1 + 2 * d.spot[i].share * there * there); }
             if (low != lows[k] || held != cloth[k] || (off >> k & 1)) for (Played::Slot& s : bars.slots) if (s.model && s.what == k) {
                 s.hz *= double(low / lows[k]);

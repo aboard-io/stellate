@@ -23,6 +23,17 @@ out through the whole part, so a cut end shows the ends of the rings. `how` says
 | felt | `[worn, apart, strings]`: grooves worn by so many strings, so many cm apart, on the end of its longest side |
 | skins | `[out, across, 1]`: as `skin` |
 
+## In the engine
+
+`stuff::OF[stuff::MAPLE]` has the numbers, `loss`, `speed` and `meets` what follows from them. What a changed part does (`Deeds.h`, `Other`):
+
+| part | what follows from the material |
+|---|---|
+| a bar, a bell | the same shape sounds as sound runs in it: the square root of stiffness by density. How long it rings: its own loss instead of the usual one's, and less to the air when it is heavier |
+| a string | the same note, so another pull: stiffness against pull goes as stiffness by density squared; its loss is of what bends |
+| a hammer, a stick | its hardness is the force of the contact, its density what it weighs; the arm behind it is taken as 300 g |
+| what falls on the floor | `meets`: how stiff the two are together |
+
 ## The table
 
 <!-- the table: tools/materials.mjs -->

@@ -30,6 +30,7 @@ thing marimba v1
   takes water "Water" 1 30 "cm" "Poured into every tube. The short ones fill first."
   takes cloth "Cloth" 1 10 "layers" "Over seven bars. They only knock."
   takes lifted "Lifted off" 1 12 "bars" "Taken off their cords. The mallets hit the rail."
+  made BAR "Bars" 37 rosewood glass springSteel aluminium maple
   control PLACE "Place" linear 0 100 "%" "From the middle of the bar to its end."
   control HARD "Mallets" linear 0 100 "%" "From wool to wood."
   control RING "Ring" linear 0 100 "%" "How long the bars ring."

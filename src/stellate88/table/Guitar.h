@@ -23,6 +23,7 @@ namespace tabletop {
 class Guitar : public Thing {
     using D = dials::guitar;
     enum Takes { SCREW, CLOTH, HOLE, BRICK };
+    enum Made { MADE_STRINGS };
     static constexpr int STRINGS = 6, FRETS = 19, OPEN[STRINGS] = { 40, 45, 50, 55, 59, 64 }, GAPS[5] = { 2, 3, 1, 4, 0 }; // (which two strings a screw is between, the first, the second ...: look.js has it too)
     static constexpr float WEIGHS[STRINGS] = { 6.2f, 3.6f, 2.1f, 1.0f, 0.6f, 0.38f }, LONG = 0.65f; // grams to the metre, metres
     static constexpr Rung::Shape SHAPE[10] = { { 101, 0.14f, 1.2f, 0 }, { 192, 0.12f, 1, 1 }, { 236, 0.10f, 0.8f, 1 }, { 372, 0.08f, 0.8f, 2 }, { 415, 0.07f, 0.6f, 1 },
@@ -110,6 +111,13 @@ class Guitar : public Thing {
         for (int s = 0; s < STRINGS; ++s) {
             Deeds& d = deeds[s];
             d.air = 1 - std::min(0.94f, bricks * 0.12f); d.weight = 700 * bricks; d.vent = std::sqrt(1 + hole / (85 * 85)); // (its own is 85 mm wide)
+            d.other = {};
+            if (const int m = p.of(MADE_STRINGS); m >= 0) { // (as thick as pulls as hard at the same note, so E I / T goes as E over the weight squared. Of a wound one only the core is of it)
+                using namespace stuff;
+                const Material &a = OF[NYLON], &o = OF[m];
+                const float light = a.density / o.density, stiff = o.along / a.along * light * light, lost = o.loss / a.loss;
+                d.other.is = true; d.other.was = 1; d.other.now = s < 3 ? std::sqrt(lost) : lost; d.other.stiff = s < 3 ? std::sqrt(stiff) : stiff;
+            }
             d.spots = 0;
             int screws = 0;
             for (int i = 0; i < p.laid && d.spots < Deeds::MOST; ++i) {
