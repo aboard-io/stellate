@@ -155,6 +155,13 @@ struct Gear {
     float reach = 9.2f;                              // what stands at its rim is this far out at the least
 };
 
+// where its sound leaves it and which way that points (page.json's `sounds`): cm about its middle. All round where the page says nothing
+struct Bell {
+    bool on = false;
+    Vec at, way { 1, 0, 0 };                         // way: of length 1
+    float r = 0, wide = 0;                           // how large the opening is, cm; and how many degrees off `way` its highs are half as loud. 0: all round
+};
+
 // what the table's list says of a kind (written by tools/table-things.mjs from every thing.spl)
 struct Solid;
 struct Kind {
@@ -167,6 +174,7 @@ struct Kind {
     int parts;
     Thing* (*make)();                                // null: the table itself is it
     Gear gear = {};
+    Bell bell = {};
 };
 
 } // namespace tabletop

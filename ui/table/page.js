@@ -302,7 +302,7 @@ function mount(el, host) {
     const q = pegAt(x, j), t = room.at(o.spot(j + 0.4)), w = Math.hypot(t[0] - l[j][0], t[1] - l[j][1]) || 1;
     return { d: near[0][0], hand: { what: 'peg', pick, slot: x.slot, step: j, q, id, from: xy, along: [(t[0] - l[j][0]) / w, (t[1] - l[j][1]) / w], a: f ? Math.atan2(f[1] - o.y, f[0] - o.x) : 0 } };
   };
-  const worn = slot => { const n = M.status?.tabletop; return n?.more && n.more[0] === slot ? { told: n.things[slot]?.slice(3) || [], more: n.more.slice(1) } : T.asWorn(T.at(table(), slot)); };
+  const worn = slot => { const n = M.status?.tabletop, more = T.more(n, slot); return more ? { told: n.things[slot]?.slice(3) || [], more } : T.asWorn(T.at(table(), slot)); };
   const hands_ = room && { run, say, keep: (...a) => keep(...a), worn, says, stand, room, table, choose: id => choose(id, true), press, kept: () => kept(), deeper, twice: slot => { if (nearTo !== slot && stand.hasNear(slot)) goTo('g' + slot); }, paint: soon, hush: () => { long.hidden = true; }, linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); } }; let lingers = 0;
   const piano = room && root.S88TablePiano.make(hands_), grips = room && root.S88TableGrip.make(hands_), held_ = [piano, grips]; // (a hand at a piano, and at any other instrument)
   tray = room && root.S88TableThrow.make({ run, room, table, says, stage, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } }); if (tray) stage.append(tray.box);
