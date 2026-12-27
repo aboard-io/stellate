@@ -102,6 +102,7 @@ const folderName = {
   'Titles and television': () => msg('folder-titles-and-television'),
   'Wipes and mirrors': () => msg('folder-wipes-and-mirrors'),
   'Optical toys': () => msg('folder-optical-toys'),
+  'Songs in one line': () => msg('folder-songs-in-one-line'),
   'Lessons': () => msg('folder-lessons'),
   'Follow along': () => msg('folder-follow-along'),
   'Instruments': () => msg('folder-instruments'),

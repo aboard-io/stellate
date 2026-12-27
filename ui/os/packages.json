@@ -52,7 +52,9 @@
    "about": "Music theory the song needs everywhere: chord names, qualities and spellings, degrees in a key, what comes next, the chord library; a phrase as a line of text, read and written; two lines checked by the rules of counterpoint; four voices by the rules of harmony; a bass line against its chords; a drum groove; the rhythm cube (a bar read by rank, feels); cellular automata; the rhythms, scales and tunings of the theory shelf.",
    "exports": [
     "S88Chords",
+    "S88Formula",
     "S88Phrase",
+    "S88OneLine",
     "S88Counterpoint",
     "S88Harmony",
     "S88Bass",
@@ -78,7 +80,9 @@
    "files": [
     "theory.js",
     "chord-kinds.js",
+    "formula.js",
     "phrase.js",
+    "one-line.js",
     "counterpoint.js",
     "harmony.js",
     "bassline.js",
@@ -448,6 +452,7 @@
     "shelves.js",
     "feedback.js",
     "note-files.js",
+    "one-line.js",
     "band.js",
     "words.js",
     "singers.js",

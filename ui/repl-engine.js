@@ -32,6 +32,7 @@ const VIEW_SPECS = [
 ];
 const CMD_SPECS = [
   { cmd: '=', cat: 'COMPOSE', syntax: '= <notes | [chord] | ~ | |>', get desc() { return msg('repl-cmd-notes'); }, example: '= c4 e g c5 | b4 g f d', takesArgs: true },
+  { cmd: 'lines', cat: 'COMPOSE', syntax: 'lines [name]', get desc() { return msg('repl-cmd-lines'); }, example: 'lines acid', takesArgs: true },
   { cmd: 'write', cat: 'COMPOSE', syntax: 'write <phrase>', get desc() { return msg('repl-cmd-write'); }, example: 'write c4 e g b', takesArgs: true },
   { cmd: 'append', cat: 'COMPOSE', syntax: 'append <phrase>', get desc() { return msg('repl-cmd-append'); }, example: 'append a4 g4 e4 c4', takesArgs: true },
   { cmd: 'show', cat: 'COMPOSE', syntax: 'show', get desc() { return msg('repl-cmd-show'); }, example: 'show', takesArgs: false },
@@ -868,7 +869,7 @@ function create(host) {
     }, (append ? 'APPEND ' : 'WRITE ') + expr.slice(0, 24));
     if (!res.ok) { push('err', res.error); return; }
     if (host.hearNotes) host.hearNotes(w.ti, r.notes);
-    push('out', (append ? 'Appended ' : 'Wrote ') + r.notes.length + ' notes to ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + (r.notes[0] && r.warn ? ' (' + r.warn + ')' : ''));
+    push('out', (append ? 'Appended ' : 'Wrote ') + r.notes.length + ' notes to ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + (r.notes[0] && r.warn && r.warn.length ? ' (' + r.warn + ')' : ''));
     if (cut) push('out', 'The line is longer than these measures: what runs past them is left out.');
     if ((w.tr.mode === 1 || w.tr.mode === 2) && r.notes.some((x, i) => r.notes.some((y, j) => j > i && y.s === x.s))) push('out', 'This track is MONO: of notes struck together, one is heard. To hear the chord: poly');
     setLinks([['HEAR', 'hear'], ['SHOW', 'show'], ['UP 2', 'up 2'], ['UNDO', 'undo']], push);
@@ -2361,6 +2362,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
     push('in', raw);
     hist.push(raw);
     histIdx = hist.length;
+    if (root.S88ReplLine?.is(raw)) return root.S88ReplLine.run(raw, push); // (a song in one line: ui/repl-line.js)
     const allAliases = Object.assign({}, defaultAliases, ownAliases);
     const cmds = splitChainedCommands(raw);
     const hasUndoRedo = cmds.some(c => /^(?:undo|redo|u|r)$/i.test(c.split(/\s+/)[0] || ''));
@@ -2408,6 +2410,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
 
   function suggest(rawLine) {
     const raw = String(rawLine || '');
+    if (raw.trim() && root.S88ReplLine?.is(raw)) return root.S88ReplLine.suggest(raw);
     const s = song();
     const w = where();
     const si = scaleNotesInfo(s);

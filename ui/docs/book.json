@@ -15,7 +15,7 @@
   {"id": "rack", "title": "Rack", "about": "Join modules with cables.", "chapters": ["racks", "walnut"]},
   {"id": "voice", "title": "Voice", "about": "Type words, and get a singer or a speaker.", "chapters": ["voices"]},
   {"id": "spl", "title": "SPL", "about": "Music as code: the language, the command line, documents, tutorials and lessons.", "groups": [
-   {"title": "Learning SPL", "chapters": ["spl", "repl", "commands", "documents", "spl-cookbook"]},
+   {"title": "Learning SPL", "chapters": ["spl", "repl", "one-line", "commands", "documents", "spl-cookbook"]},
    {"title": "Tutorials", "chapters": ["acid", "clocks", "night-train", "tree", "river", "play-acid", "play-minuet", "play-mirror", "play-return", "play-rock", "lessons"]},
    {"title": "The Language", "chapters": ["spl-lexical", "spl-types", "spl-expressions", "spl-statements", "spl-functions", "spl-evaluation", "spl-modules", "spl-song", "spl-commands", "spl-time", "spl-notation"]},
    {"title": "Blocks and Programs", "chapters": ["spl-blocks", "effects", "spl-mangles", "spl-games", "panels", "spl-pictures", "libraries"]},

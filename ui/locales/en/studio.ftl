@@ -1133,6 +1133,8 @@ folder-keys = Keys
 folder-latin-and-caribbean = Latin and Caribbean
 folder-learning = Learning
 folder-lessons = Lessons
+# A folder of the library: whole songs, each written in one line of text.
+folder-songs-in-one-line = Songs in one line
 folder-loops = Loops
 folder-mallets = Mallets
 # Changes made to notes by formula.
