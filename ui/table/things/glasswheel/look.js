@@ -25,7 +25,7 @@ S88TableLook('glasswheel', {
       P.part('wheel','brass',null,{z:-1.15,roll:Math.PI/2});
       P.part('axle','springSteel',null,{roll:Math.PI/2});
       P.part('rim','brassLacquered'); P.part('rivets','springSteel'); P.part('edge','enamel','blue');
-      P.optic?.('glasswheel',21,21,G.dial(t,1,'THICK'));
+      P.optic?.('glasswheel',21,21,G.dial(t,1,'THICK'),G.runs(t,6));
     });
   },
 });

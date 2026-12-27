@@ -844,6 +844,7 @@
         has: () => true, at: play, exact: async (/** @type {number} */ t) => play(t)
       });
     }
+    if (/^camera:/.test(ref || '')) return W.S88RoomFilm.film(ref); // (what a camera in the room films, drawn when it is asked for: ui/room/camera-film.js)
     const name = ref && ref.startsWith('own:') ? ref : plainRef(ref);
     let f = films.get(name);
     if (!f) {

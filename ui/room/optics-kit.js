@@ -10,6 +10,14 @@ const drive = t => {
   const steps = t.told[2] ? t.told[0]+t.told[1]*(t.age || 0) : t.rim.at;
   return t.rim.sign * steps * tau / t.rim.steps;
 };
+// Panes going by at more than 2.4 a second are seen as one, as an eye does it, before they could flash (three a
+// second is the most that is safe). From half of that on their colours run together: 0 apart, 1 one colour.
+const STEADY = 2.4;
+const runs = (t, n) => {
+  const speed = t.told[2] ? t.told[1] : t.rim.pace, u = Math.abs(speed || 0)*n/t.rim.steps/STEADY*2-1;
+  const f = Math.max(0,Math.min(1,u));
+  return f*f*(3-2*f);
+};
 // The same grip takes a tap (HIT), a drag (the main dial) and a double tap (look in).
 const grip = (x, y, z, r, dial) => t => [{
   at: [x,y,z], part: 0, r: Math.max(22,r*t.px), dial, by: dial==='TILT' ? [0,18,0] : [r*2,0,0]
@@ -37,5 +45,5 @@ function train(P,t) {
   P.part('socket','walnut'); P.part('stem','springSteel');
   P.part('gear','brass',null,{turn}); P.part('nut','brassTarnished',null,{turn});
 }
-root.S88OpticsKit = { dial, drive, grip, corners, mount, foot, wheel, train };
+root.S88OpticsKit = { dial, drive, runs, STEADY, grip, corners, mount, foot, wheel, train };
 })(window);

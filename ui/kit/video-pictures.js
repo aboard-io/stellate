@@ -31,7 +31,7 @@ const MOVING = () => root.S88MovingPictures?.PICTURES || [];
 /** a new thing of the catalogue's id; over: more of its fields */
 function make(id, over) {
   const at = id.indexOf(':'), kind = id.slice(0, at), of = id.slice(at + 1);
-  const o = { VSE: { gen: of, name: (GENS[of] || [cap(of)])[0] }, CLIP: { clip: of }, PHOTO: { photo: of, name: cap(of.replace(/\.[^.]+$/, '').replace(/-/g, ' ')) }, SOLID3D: { solid: of, name: cap(of.split('/').pop()) }, TEXT: { look: of, name: 'Words' }, MOVING: { pic: of, name: (MOVING().find(p => p.id === of) || { name: cap(of) }).name } }[kind] || { name: (KINDS[kind] || KINDS.BOX)[0] };
+  const o = { VSE: { gen: of, name: (GENS[of] || [cap(of)])[0] }, CLIP: { clip: of, ...(/^camera:/.test(of) ? { name: root.S88RoomFilm.film(of).card.name } : {}) }, PHOTO: { photo: of, name: cap(of.replace(/\.[^.]+$/, '').replace(/-/g, ' ')) }, SOLID3D: { solid: of, name: cap(of.split('/').pop()) }, TEXT: { look: of, name: 'Words' }, MOVING: { pic: of, name: (MOVING().find(p => p.id === of) || { name: cap(of) }).name } }[kind] || { name: (KINDS[kind] || KINDS.BOX)[0] };
   const made = VE().makeObject(kind, null, { ...o, ...over });
   if (kind === 'CLIP') made.name = cap(made.name);
   return made;
@@ -39,6 +39,8 @@ function make(id, over) {
 /** what somebody would call a picture (ui/os/app/film-stock.js) */
 const told = key => root.S88App.filmStock.of(key)?.words || [];
 let photos = null, catalogue = null;
+/** the cameras on this song's Table come and go with it, so they are asked for each time */
+const cameras = () => (root.S88RoomFilm?.list() || []).map(c => { const o = make('CLIP:' + c.ref); return { id: 'CLIP:' + c.ref, label: c.name, group: 'Clips', art: iconOf(o), sub: '', words: ['camera', 'film', 'table'], first: null, line: WHAT.CLIP }; });
 async function things() {
   const current = list => {
     const table = root.S88?.song?.tracks.find(t => t.host?.id === 'tabletop');
@@ -49,7 +51,7 @@ async function things() {
     } : ({
       id: 'CLIP:synth:' + slot, label: 'synth:' + slot, group: 'Clips', art: KINDS.CLIP[1],
       words: ['video','synth'], sub: '', line: WHAT.CLIP
-    })).concat(list);
+    })).concat(list, cameras());
   };
   if (catalogue) return current(catalogue);
   photos = photos || fetch('photos/index.json').then(r => (r.ok ? r.json() : [])).catch(() => []);

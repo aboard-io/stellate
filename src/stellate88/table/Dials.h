@@ -101,6 +101,24 @@ struct cam {
         { "LEVEL", LINEAR, 0.f, 100.f, 40.f },
     };
 };
+struct camera {
+    enum { AIM, THROUGH, LENS, HIGH, BOOM, ROUND, GEARED, PAN, TILT, LAZY, FOCUS, OPEN, LIGHT };
+    static constexpr Dial LIST[] = {
+        { "AIM", CHOICE, 0.f, 64.f, 0.f },
+        { "THROUGH", CHOICE, 0.f, 1.f, 0.f },
+        { "LENS", EXP, 14.f, 200.f, 43.f },
+        { "HIGH", LINEAR, 8.f, 220.f, 36.f },
+        { "BOOM", LINEAR, 0.f, 160.f, 0.f },
+        { "ROUND", LINEAR, -180.f, 180.f, 50.f },
+        { "GEARED", CHOICE, 1.f, 32.f, 22.6f },
+        { "PAN", LINEAR, -60.f, 60.f, 50.f },
+        { "TILT", LINEAR, -45.f, 45.f, 50.f },
+        { "LAZY", LINEAR, 0.f, 4.f, 0.f },
+        { "FOCUS", EXP, 0.25f, 4.f, 50.f },
+        { "OPEN", LINEAR, 0.f, 100.f, 18.f },
+        { "LIGHT", LINEAR, -2.f, 2.f, 50.f },
+    };
+};
 struct cello {
     enum { BOW, FORCE, PLACE, SPEED, VIBRATO, MUTE, PEGC, PEGG, PEGD, PEGA, LOUD };
     static constexpr Dial LIST[] = {

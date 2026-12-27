@@ -531,6 +531,7 @@
     "video-synth.js",
     "scope.js",
     "stand.js",
+    "optics.js",
     "audition.js",
     "controls.js",
     "sheets.js",

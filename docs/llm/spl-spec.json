@@ -6893,6 +6893,24 @@
       "key",
       "value"
     ],
+    "optics.aim": [
+      "slot",
+      "at",
+      "through"
+    ],
+    "optics.film": [
+      "slot",
+      "i",
+      "at",
+      "length",
+      "layer"
+    ],
+    "optics.sway": [
+      "slot",
+      "key",
+      "lfo",
+      "amount"
+    ],
     "pad.eq": [
       "band",
       "pad",
@@ -10517,17 +10535,6 @@
     "videosynth.source": [
       "slot",
       "key",
-      "value"
-    ],
-    "videotape.clear": [],
-    "videotape.keep": [
-      "to"
-    ],
-    "videotape.put": [
-      "value"
-    ],
-    "videotape.set": [
-      "control",
       "value"
     ],
     "visualLab.add": [
