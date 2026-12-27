@@ -346,7 +346,7 @@ module.exports = (H, assert) => {
     const rows = window.S88DawRows({});
     rows.run(0);
     assert.equal(hosts.main(M.song, 1)[0].value, 100);
-    assert.equal(hosts.main(rows.plain(), 1)[0].value, before);
+    assert.equal(hosts.main(window.S88Doc.own(), 1)[0].value, before);
     assert(make('Playing'));
     const saved = hosts.saved().find(p => p.name === 'Playing');
     const { data } = await hosts.read(saved.src);
