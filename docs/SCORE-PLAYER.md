@@ -55,6 +55,8 @@ SCORE PLAYER (`song.player`) turns it from 0 to 100. It stands at 50. At 0 the n
 
 The wait is part of the song's tempo map (`TempoMap::breathe` in `src/stellate88/Tempo.h`, `M.tempoMap` in `ui/model.js`). So the drums, the recordings, the MIDI clock, the video and an export all keep the same time as the players. Under a host's clock, or a MIDI clock from outside, nobody waits.
 
+An effect whose time is a part of a beat is the exception. It is told the tempo as written, without the breaths and the swell (`Engine::writtenTempo`, `bpmSong`, which is every effect's `clk.bpm`), because a delay line read at a moving place bends the pitch of what is in it: until 26 December 2026 a ping-pong bent by up to 170 cents at each of the phrase ends of Greensleeves. When the written tempo changes, the echo's read head stays where it is and a second one fades in at the new place (`TempoStand` in `src/stellate88/Tempo.h`). Only TAPE ECHO glides. The place in the song (`clk.pos16`, `inc16`) is still the players' own, so gates, choppers and synced LFOs stay with the beat that is heard. `tests/echo-time.test.mjs` holds all of this.
+
 Every pass of a song that goes round is played alike.
 
 The amounts are in steps of velocity, and a bowed string gives a sixth of a decibel for each. Other instruments give more, so they are asked for half as many steps.
