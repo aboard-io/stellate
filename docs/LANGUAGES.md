@@ -35,7 +35,7 @@ window.S88L10n.el(button, 'app-fit-button');
 
 Use literal ids and an object literal with named arguments so the checker can see both. An id may
 come from a choice or a table in the same file (`msg(NAMES[id])`), where each id stands whole: the
-checker follows those and checks every one. Never put an id together (`msg('moth-' + id)`). The
+checker follows those and checks every one. Never put an id together (`msg('weather-' + id)`). The
 checker cannot follow that, and a plug-in's page, which carries only the messages its scripts name,
 would lack the words. Pass
 numbers as numbers to plural rules. Use a select for state or grammatical variants. Keep the

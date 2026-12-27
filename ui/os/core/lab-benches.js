@@ -1,15 +1,14 @@
-// Three benches that make sound, as the labs' store has them (lab-store.js).
+// Two benches that make sound, as the labs' store has them (lab-store.js).
 // radiophonic: three tape decks. A deck has a sound (one of the three that are found there, or a take: lab-takes.js), cut in and out,
 //   sped up, turned round, repeated, and laid in the mix from a second on.
 // chordHarp: a chord, sixteen strings that sound its notes, and the take of what was plucked, four bars at most.
-// graphical: a picture of 32 steps by 16 rows heard from left to right, its rows a drawn scale or the harmonics of one low note.
 // What they sound like is worked out here, so a mix is made with no page and no screen; hearing it needs a browser's sound.
 // The commands are ui/os/app/lab-benches.js, the pages ui/sound-workshops.js.
-// Defines window.S88LabBenches { mix(state, deck?), sound(name, k), pitch(state, i), tones(state, step), notes(state), CHORDS, player, beat }.
+// Defines window.S88LabBenches { mix(state, deck?), sound(name, k), pitch(state, i), CHORDS, player }.
 (function (/** @type {any} */ root) {
 'use strict';
 const Store = root.S88LabStore, Takes = root.S88LabTakes; if (!Store || !Takes) return;
-const rate = 48000, tau = 2 * Math.PI, hz = (/** @type {number} */ n) => 440 * 2 ** ((n - 69) / 12), fit = (/** @type {any} */ v, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ d) => (typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : typeof v === 'boolean' ? +v : d), whole = (/** @type {any} */ v, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ d) => Math.round(fit(v, lo, hi, d));
+const rate = 48000, tau = 2 * Math.PI, fit = (/** @type {any} */ v, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ d) => (typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : typeof v === 'boolean' ? +v : d);
 const blank = (/** @type {number} */ secs) => new Float32Array(Math.max(1, Math.round(secs * rate)));
 
 // ---------------------------------------------------------------- the Radiophonic Bench
@@ -61,24 +60,6 @@ const harpActs = {
 Store.define({ id: 'chordHarp', title: 'CHORD HARP', fresh: () => harp(null), read: harp, keys: () => ['chord', 'grid'], acts: harpActs,
   setting: (/** @type {any} */ _, /** @type {string} */ k) => (k === 'chord' ? { path: ['chord'], name: 'CHORD', names: Object.keys(CHORDS) } : k === 'grid' ? { path: ['grid'], name: 'GRID', names: ['SIXTEENTHS', 'EIGHTHS'], values: [1, 2], also: (/** @type {any} */ s, /** @type {number} */ v) => (s.take.length > 64 / v ? [[['take'], s.take.slice(0, 64 / v)]] : []) } : null) });
 
-// ---------------------------------------------------------------- the picture that is heard
-const ROWS = [48, 50, 52, 55, 57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84], STEPS = 32, first = () => Array.from({ length: STEPS }, (_, x) => (x % 2 ? 0 : 1 << Math.round(7 + 5 * Math.sin(x * 0.3))));
-const drawing = (/** @type {any} */ o) => { o = o || {}; const was = Array.isArray(o.columns) ? o.columns : first(); return { tuning: o.tuning === 'partials' ? 'partials' : 'draw', columns: Array.from({ length: STEPS }, (_, x) => whole(was[x], 0, 65535, 0)) }; };
-const rows = (/** @type {number} */ c) => ROWS.map((_, y) => y).filter(y => c >> y & 1);
-/** @type {Record<string, (s: any, a: any) => any>} */
-const drawn = {
-  cell: (s, a) => { const x = a.step - 1, y = a.row - 1; if (!(Number.isInteger(x) && x >= 0 && x < STEPS && Number.isInteger(y) && y >= 0 && y < 16)) return 'The picture is 32 steps by 16 rows'; const on = a.on == null ? !(s.columns[x] >> y & 1) : !!a.on; s.columns[x] = on ? s.columns[x] | 1 << y : s.columns[x] & ~(1 << y); },
-  /** Cowell's: each harmonic beats as many times in the picture as its number */
-  rhythmicon: s => { s.tuning = 'partials'; s.columns = s.columns.map((/** @type {number} */ _, /** @type {number} */ x) => { let c = 0; for (let i = 1; i <= 8; i++) if (Math.floor((x + 1) * i / STEPS) !== Math.floor(x * i / STEPS)) c |= 1 << i - 1; return c; }); },
-  wipe: s => { if (!s.columns.some(Boolean)) return 'It is empty already'; s.columns = s.columns.map(() => 0); },
-};
-Store.define({ id: 'graphical', title: 'GRAPHICAL', fresh: () => drawing(null), read: drawing, keys: () => ['tuning'], setting: (/** @type {any} */ _, /** @type {string} */ k) => (k === 'tuning' ? { path: ['tuning'], name: 'TUNING', names: ['DRAWN SCALE', 'HARMONIC SERIES'], values: ['draw', 'partials'] } : null), acts: drawn,
-  rest: (/** @type {any} */ was, /** @type {any} */ is) => is.columns.flatMap((/** @type {number} */ c, /** @type {number} */ x) => ROWS.map((_, y) => y).filter(y => (c ^ was.columns[x]) >> y & 1).map(y => ['cell', { step: x + 1, row: y + 1, on: !!(c >> y & 1) }])) });
-/** the picture as notes: the harmonics at the nearest key */
-const notes = (/** @type {any} */ s) => s.columns.flatMap((/** @type {number} */ c, /** @type {number} */ x) => rows(c).map(y => ({ s: x, n: s.tuning === 'draw' ? ROWS[y] : Math.round(36 + 12 * Math.log2(y + 1)), l: 1, v: 86 })));
-/** a step as it is heard, the harmonics at their true pitches */
-const tones = (/** @type {any} */ s, /** @type {number} */ step) => { const buf = blank(0.3), on = rows(s.columns[step]); for (const y of on) { const f = s.tuning === 'draw' ? hz(ROWS[y]) : hz(36) * (y + 1); for (let i = 0; i < buf.length; i++) buf[i] += 0.16 * Math.sin(tau * i * f / rate) * Math.min(1, i / 100) * Math.exp(-i / 3100) / Math.sqrt(on.length); } return buf; };
-
 // ---------------------------------------------------------------- heard, in a browser
 /** @type {any} */ let ac = null; const live = new Set();
 const player = {
@@ -88,10 +69,5 @@ const player = {
   playing: () => live.size > 0,
   stop: () => { for (const src of live) src.stop(); live.clear(); },
 };
-/** the picture going round: { on, step, changed, start(), stop() } @type {any} */
-const beat = { on: false, step: -1, changed: null }; /** @type {any} */ let timer = 0;
-const each = () => { beat.step = (beat.step + 1) % STEPS; player.play(tones(Store.state('graphical'), beat.step)); if (beat.changed) beat.changed(); };
-beat.start = () => { beat.stop(); beat.on = true; each(); timer = setInterval(each, 15000 / ((root.S88 && root.S88.song && root.S88.song.bpm) || 120)); };
-beat.stop = () => { clearInterval(timer); if (beat.on) player.stop(); beat.on = false; beat.step = -1; if (beat.changed) beat.changed(); };
-root.S88LabBenches = { mix, sound, pitch, tones, notes, rows, CHORDS, player, beat };
+root.S88LabBenches = { mix, sound, pitch, CHORDS, player };
 })(typeof window !== 'undefined' ? window : globalThis);

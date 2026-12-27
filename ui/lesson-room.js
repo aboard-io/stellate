@@ -13,7 +13,45 @@
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const h = (/** @type {string} */ what, /** @type {any} */ attrs, /** @type {any[]} */ ...kids) => root.S88Kit.h(what, attrs, ...kids);
-const kit = () => root.S88LabKit;
+const drawIcon = (art, size) => { const el = h('span.k-ico', { 'aria-hidden': 'true' }); if (root.S88Icons) root.S88Icons.draw(el, art, size); return el; };
+const plainButton = (label, act, o = {}) => {
+  const b = h('button.pl-b' + (o.main ? '.pl-go.lab-main' : '') + (o.tone ? '.t-' + o.tone : ''), { type: 'button', title: o.title, 'aria-label': o.name, onclick: act });
+  b.set = (text, art, pressed) => {
+    const kids = [];
+    if (art) kids.push(drawIcon(art, o.main ? 16 : 14));
+    if (text) kids.push(h('span', null, String(text)));
+    b.replaceChildren(...kids);
+    if (pressed != null) { if (!o.main) b.setAttribute('aria-pressed', String(!!pressed)); b.classList.toggle('active', !!pressed); }
+  };
+  b.set(label, o.icon, o.pressed);
+  return b;
+};
+const kit = () => Object.assign({}, root.S88LabKit, { button: plainButton });
+/** attach a normal S88Plain slider/fader using the spec shape the lesson views already build */
+function plainSlider(host, spec, handlers = {}) {
+  const P = root.S88Plain, vertical = !!(spec.opts && spec.opts.vertical);
+  const label = (spec.opts && spec.opts.name) || spec.lbl || 'Value';
+  const fmt = handlers.format || (v => String(Math.round(v)));
+  const out = h('output.lr-sl-val', null, spec.txt || '');
+  const head = spec.lbl ? h('div.lr-sl-head', null, h('span', null, spec.lbl), out) : (spec.txt ? h('div.lr-sl-head', null, out) : null);
+  let curSpec = spec;
+  const ctrl = (vertical ? P.fader : P.slider)({
+    label, min: spec.lo ?? 0, max: spec.hi ?? 100, step: spec.step || 1,
+    value: spec.val ?? spec.lo ?? 0, def: spec.def,
+    format: v => (spec.txt != null && v === curSpec.val ? spec.txt : fmt(v)),
+    set: (v) => { if (handlers.update) handlers.update(v, true); },
+    done: () => { if (handlers.update) handlers.update(Number(ctrl.getAttribute('aria-valuenow')), false); },
+  });
+  if (spec.opts && spec.opts.length) ctrl.style[vertical ? 'height' : 'width'] = vertical ? spec.opts.length + 'px' : 'min(100%, ' + spec.opts.length + 'px)';
+  host.classList.add('pl', 'lr-sl-wrap', vertical ? 'is-vert' : 'is-horiz');
+  host.replaceChildren(...[head, ctrl].filter(Boolean));
+  host.updateInfoSpec = (next) => {
+    curSpec = next || curSpec;
+    if (next.txt != null) out.textContent = next.txt;
+    if (!P.dragging && ctrl.sees && next.val != null) ctrl.sees(next.val);
+  };
+  return host;
+}
 /** @type {Record<string, (c: any) => { el: HTMLElement, paint: () => void, play?: string | (() => void), playing?: () => boolean, ownPlay?: boolean, close?: () => void, add?: () => any }>} */ const views = {};
 /** @type {any} */ let now = null;
 let wanted = '';
@@ -43,7 +81,7 @@ function mount(stage, what, host = {}) {
   if (now && now.id === what.id && stage.contains(now.el)) return now.opened;
   close();
   const say = h('p.lr-say', { role: 'status' }, msg('lesson-room-getting-the-instruments-ready'));
-  const el = h('section.lr', { 'aria-label': what.title || what.id }, say);
+  const el = h('section.lr.pl', { 'aria-label': what.title || what.id }, say);
   stage.replaceChildren(el);
   const n = now = { id: what.id, el, kernel: root.S88Kernel.open({ sound: true }), raf: 0, w: null, view: null, opened: null, unwatch: root.S88Done.watch() };
   n.opened = n.kernel.ready.then(async (/** @type {any} */ w) => {
@@ -178,5 +216,5 @@ function build(n, what, host, say) {
   });
 }
 
-root.S88LessonRoom = { mount, close, learn, views, get open() { return now ? now.id : ''; }, get kernel() { return now && now.w; } };
+root.S88LessonRoom = { mount, close, learn, views, plainSlider, plainButton, get open() { return now ? now.id : ''; }, get kernel() { return now && now.w; } };
 })(window);

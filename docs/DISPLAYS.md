@@ -1,0 +1,123 @@
+# Displays
+
+A synth's picture is light on display hardware: abstract, true to what sounds, in a housing that is a render. The kit is
+`ui/kit/display.js` (`S88Display`) with `display.css`; the housings, the glass and the panels' surfaces come from
+`tools/blender/display.py`. CHANDELIER, SNAPPER, TAPROOT, MAYFLY, BASEMENT, CRICKET, TANDEM and
+TRIPHAMMER have one. Pictures: `docs/synths/displays/`.
+
+## The five kinds
+
+| Kind | What it is like | What it is given | Good for |
+| --- | --- | --- | --- |
+| `raster` | A green tube written in lines: lines seen, a slow decay, a slight curve, block letters | `line`, `cut`, `point`, `word` | Spectra and waves as ribbons one behind another; read-outs |
+| `vector` | An amber beam on black glass: bright where it is slow and at corners, with an afterglow | `line`, `word` | Figures: phases, orbits, one thing against another |
+| `leds` | A field of round dies, red and green (both make amber), in 9 levels. Dark dies are seen | a level for each die and colour | Fields, interference, rows of steps |
+| `grid` | Blue-green and orange phosphor behind a fine mesh, dots and fixed shapes | a level for each dot and each shape | Drums, meters, names that light |
+| `bulbs` | Small filament lamps, quick to warm and slower to cool | a level for each lamp | Steps, gates, what is on |
+
+The kit knows nothing of a synth. A tube's colour is `tint` and `hot`: BASEMENT's is white and TANDEM's a yellow green. Tubes keep what was drawn and let it fade; the others show the levels they were last given.
+
+## How a panel uses one
+
+In a scene (`ui/kit/scene.js`) `light` is `{ html, tick }`: the canvas, the reflection and the housing go under the drawing, and the drawing is
+only the handles.
+
+```js
+const D = S88Display, at = [20, 52, 824, 278];
+html: D.screen(at, ' data-tube') + D.shine(at) + D.house('tube', at)      // canvas, room in the glass, housing
+const lit = D.view(canvas, 'raster', { w: 824, h: 278, dot: 1.7 });       // for cells: cols, rows, segments
+lit.tick(key, moving, (pen, secs) => { pen.line([x, y, x, y], level); });  // each frame of the page's
+```
+
+- `key` is all that the picture depends on besides time. While it is the same, nothing moves and nothing fades, nothing is drawn.
+- When the sound stops it is drawn once more as it is then, and on until the glow has gone.
+- `view` draws at most 30 times a second, about 20 on a phone unless a hand is moving it, twice a second for a person who wants less motion, and
+  not at all out of sight. A panel that is not seen gives its context back after 1.5 seconds.
+- `pen.keep(name, key, draw)` draws what stands still once, and copies it until `key` is another, with what it cuts away: scales, words, a voice at rest.
+- Without WebGL 2, or where a shader cannot be made, the same calls are drawn on a plain canvas, without the glow.
+- A drum machine (`ui/kit/drum-bench.js`) says `picture.light = { kind, house, o, put }`.
+- Handles are `D.ring(way, r)` and `D.tab(text)` in a drawing, and `D.hand(g, x, y, way, lit)` on a canvas. One rule: blue on the glass is
+  what a hand can move, and nothing else there is blue. At rest it is a thin open ring; it is full light under the finger, the pointer or the
+  keyboard's focus. It never lies on what it explains: it has a dark place of its own, beside it or under it. Its target is 44 px on a phone,
+  all of it on the glass, and apart from the next at every setting. It stands at the setting; what the sound does is shown by the light.
+- How large such a place is, how far it stays from the edge and from the next, and which handle a finger is on is asked of one file,
+  `ui/kit/reach.js`, by drawings and canvases alike. `node tests/browser/displays.mjs` measures it with everything at its least, at its most and in ten
+  draws, and tries each display with a pull, with silence, with less motion, with no WebGL and with a shader that fails.
+- One hand plays while the other turns: a finger on a key takes nothing back, and is no pinch with another (`ui/kit/hold.js`).
+- A slider on the panel's metal is a cap like the panel's others, not blue.
+- On a phone the glass is no more than about 45% of the height above the keys, so that the first controls are in view.
+- `made: true` in a panel's definition gives it the rendered edges and keys. Its surfaces are `paint`, `wrinkle`, `moulded`, `satin`, `walnut` and
+  `hammered` (`ui/kit/parts.js`). `D.slot`, `D.slide` and `D.cap` are a fader and a key on it, in a drawing.
+
+## What the light means
+
+- **CHANDELIER, vector.** Each voice draws a figure of its three oscillators, pushed along three directions after its own ladder: it is sharp
+  when the filter is open and round when it is shut, as bright as the voice is loud, and it turns as the three beat. SYNC holds the second to the
+  first, SLOW makes the third a push, and with KEYS off the third keeps its own pitch. Press a voice, and the four lines under them are its own: how
+  far each oscillator is out, and its filter.
+- **SNAPPER, raster.** The nearest ribbon is what the two filters let through now; each ribbon behind it is a moment earlier. While a note sounds, what stands in
+  it are the partials the two oscillators play, by their waves, octaves and levels, with the noise and the ring. The handles and the read-outs are the
+  settings. A green mark on the scale is where the envelope and the LFO have each filter at the moment. The partials go
+  with the pitch wheel, the LFO and envelope 1, which is worked out from when the key went down.
+- **TAPROOT, LEDs and bulbs.** Each oscillator is a source of rings, red for the first and green for the second, amber where they cross, and closer
+  the higher it is, by its tuning and its row of steps, not by the key: the dies are too few to show that. A tone divided by N makes every Nth ring brighter, by its level. The small field shows which beats each divider lets through, and a bulb burns
+  over the step that is heard.
+- **MAYFLY, phosphor grid.** A drum is rings, as wide as it is long and as close as it is high, and a front runs out when it is struck. Over them run the
+  six square waves of the metal voice that is heard, a hat or the cymbal, each with its own period.
+- **BASEMENT, raster, white.** A line each for the noise, the saw, the pulse and the sub, over the same four turns, as high as its level: the sub turns twice in them, or
+  once. The fifth line is what comes out: the four added up and put through four stages where the filter is now, with the moments before behind it.
+- **CRICKET, LEDs.** Two counters, red and green. Each row is half as fast as the one over it, and the one an oscillator listens to is bright. Under them is its
+  wave: the four rows over its own added up are a saw of sixteen steps. A second counter out of tune drifts past the first. A flat battery dims it all.
+- **TANDEM, vector.** The first oscillator moves the beam across and the second up and down, through the filter as it is now. In a whole ratio, or in SYNC, the figure
+  stands still; out of tune it turns at the beat. Beside it is what the filter lets through, bright as it is now and faint as it is set.
+- **TRIPHAMMER, LEDs and bulbs.** Each step is a mark as high as its pitch and as bright as its force. The one that is struck throws out a front as it dies away, and the green
+  over it is how far the pitch envelope still bends it. A bulb burns over the step
+  that has come round, though it is left out; the faders are the force.
+
+CHANDELIER's and TANDEM's figures, BASEMENT's lines, CRICKET's rows and TAPROOT's rings are worked out from the settings, the notes and the loudness the engine reports, not from the
+sound itself: a figure turns at the beat's rate but never faster than six turns in five seconds, and the rings run far slower than sound. SNAPPER's edges
+are the unit's own.
+
+## Surfaces and housings
+
+```sh
+SPP=160 zsh tools/blender/display.sh build/blender            # all of them, and packs them into ui/kit/parts
+SPP=160 zsh tools/blender/display.sh build/blender cap walnut # some
+```
+
+Each housing is one square picture cut in nine, so a desk and a phone share it. The edges of plates and the relief of keys are white
+and black with alpha and lie over any colour. All have one light, over the left shoulder.
+
+## What it costs
+
+Milliseconds of the page's own thread in each second, with the rack open and notes sounding, on one Mac in ordinary use. The phone is that Mac's
+processor made four times slower. A second is 1000. "Before" is the first version of the same four, measured in turn with this one. The page
+spends about 30 of these without any display (MAYFLY, with the song running: 100 at a desk and 75 on a phone). The graphics processor's own time is not
+measured, and the same reading differs by a tenth or two from one run to the next.
+
+| | Desk, before | Desk, now | Phone, before | Phone, now |
+| --- | --- | --- | --- | --- |
+| CHANDELIER, 4 voices | 48 | 36 | 105 | 65 |
+| SNAPPER | 51 | 45 | 105 | 59 |
+| TAPROOT, three displays | 52 | 55 | 116 | 73 |
+| MAYFLY, a beat playing | 103 | 107 | 109 | 96 |
+
+A display draws 23 to 25 frames a second while it moves, 17 to 20 on a phone, and none at rest. The pictures are 158 KB in all, each loaded when a panel first
+needs it; `display.js` is 39 KB, 14 KB packed.
+
+## The other twelve
+
+| Synth | Kind | What it would show |
+| --- | --- | --- |
+| TURNSTILE | `vector` | Four beams at the pitch of their keys, bent through one opening as wide as the filter is |
+| PROMENADE | `vector` | One wave and its late copies, each as far behind as it is late, crossing as the chorus sweeps |
+| VESPERS | `grid` | Ten columns, a band each: the outline is how far it is let out, the light how loud it is |
+| BELLWETHER | `vector` | The phase itself: two arrows end to end, and the path their end draws |
+| ROUNDELAY | `vector` | Three closed waves, and between them beams that shake with what one voice does to the next |
+| BRIGADE | `leds` | A row for each moment and a die for each bucket: the last period handed along |
+| SPINDRIFT | `grid` | Two combs of partials facing each other, each tooth as long as it is loud |
+| SEXTANT | `raster` | Its operators as rows of plotted waves, and the matrix between them in block letters |
+| SIDEBOARD | `bulbs` | Twenty lamps, one for each rhythm, as bright as each is mixed in, with the handle among them |
+| JACQUARD | `leds` | The card itself, a die for each hole, and the light of the step passing under it |
+| LOOKING GLASS | `raster` | The drum's spectrum and its reflection on either side of half the clock |
+| CASCADE | `vector` | Eight falling curves of pitch over time, drawn again at each stroke |

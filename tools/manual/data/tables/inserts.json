@@ -801,29 +801,6 @@
     "inserts:CONVOLVER"
    ]
   },
-  "POST OFFICE": {
-   "about": "Posts every note and delivers it later, in time with the song. A quiet note comes back sooner than a loud one, a low one from the left and a high one from the right. Some come back more than once. [The post office](#lab:post-office) is the same effect with the people in it.",
-   "params": {
-    "ROUND": "Sets how long a trip along the eight pigeonholes takes, from half a bar to 4 bars.",
-    "SORTING": "Sets how much the loudness of a note decides its wait. At 0 every note waits two holes, a quarter of a round.",
-    "AGAIN": "Sets how much of a note is left each time it is delivered, and so how often it comes back.",
-    "STAMP": "Adds a thud and some grit to a note from the second time it comes back.",
-    "WEAR": "Takes some of the highs away each time a note is handled.",
-    "MISTAKES": "Sets how readily things go wrong. At 0 nothing does.",
-    "NEXT DOOR": "Chooses a track whose instrument plays the notes that are left with the wrong neighbour. **OFF** touches no other track.",
-    "SAW": "Lets a note longer than a beat be sawn into four. **OFF** keeps long notes whole.",
-    "RETURN": "Lets a note be sent back when its pigeonhole is taken, so that it plays backwards.",
-    "NEIGHBOUR": "Lets the lightest of three notes due together be left next door.",
-    "SNAIL": "Lets the snail out. It eats the highs of the notes that wait longest.",
-    "LAST ROUND": "Lets everything on the wall go out together after a bar of silence.",
-    "LOST": "Lets one loud note fall behind the wall, to be found 64 bars later."
-   },
-   "see": [
-    "inserts:MAIL ECHO",
-    "inserts:TAPE ECHO",
-    "inserts:CLOUD"
-   ]
-  },
   "EXT HW": {
    "about": "Holds the place of an effect outside the computer. Nothing is sent out to it yet, so the sound passes unchanged.",
    "params": {
@@ -847,37 +824,8 @@
     "step": "Chooses the notes that the rain lands on: quarters, eighths or sixteenths."
    },
    "see": [
-    "inserts:POST OFFICE",
     "inserts:CLOUD",
     "inserts:TAPE ECHO"
-   ]
-  },
-  "AQUARIUM": {
-   "about": "Adds sinking echoes and a wash of sound to the original track. In [The aquarium](#lab:aquarium) each note is a fish. Mix sets how much of the tank you hear beside the track.",
-   "params": {
-    "sink": "Turns up the echoes and lowers their pitch as they sink. The first echo comes an eighth note later, between 140 and 500 ms.",
-    "bubbles": "Sets the level of the bright pieces of each note that rise in pitch and pop.",
-    "hunger": "At 0 the fish pass one another. Turn it up and a larger fish can swallow a smaller one nearby. The little echo stops. Its note plays inside the big one with the highs taken off.",
-    "water": "Sets how loud the reverb is and how long it lasts."
-   },
-   "see": [
-    "aquarium.use",
-    "aquarium.tap",
-    "inserts:WEATHER"
-   ]
-  },
-  "MOTH": {
-   "about": "[The moth](#lab:moth) circles the brightest partial and chews a narrow hole in the sound. The lamp follows the sound unless you hold it. Old holes stay at their original frequencies and mend on their own.",
-   "params": {
-    "flutter": "Sets how far Kit flies round the lamp and how much the level and pitch flutter in that narrow band.",
-    "appetite": "Sets how deep and how often Kit bites. At zero only the flutter remains.",
-    "fray": "Takes out a little more sound beside each cut, in time with the wings.",
-    "mending": "Sets the time for a hole to close, from about five seconds at 0 to less than half a second at 100."
-   },
-   "see": [
-    "moth.use",
-    "moth.set",
-    "moth.lamp"
    ]
   },
   "PITCH FIX": {

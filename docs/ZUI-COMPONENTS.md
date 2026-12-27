@@ -175,10 +175,10 @@ Each row covers the renderer that a person enters. A different library script or
 | Chord harp, studio-labs.js:18, kit/labs.css:76 | String fan | Held chord | Desk, sweep | F2 T. Replace viewport height with container height. Show voicing only. |
 | `tape` table, studio-labs.js:21–22, :888–889, tape-studio.js:172–186 | Threaded reels | Loop path or carrier positions | Desk, arrange tape | F3 T. Project paths from scene state without starting animation. |
 | Chip studio, synth book and two sketch panels, studio-labs.js:23–26, :890–893, kit/sketch-paper.js:181, :346 | Chip, book and circuit outlines | Registers, page or patch | Desk, instrument | F3 T. Publish patch and page. Keep drawn lettering inside. |
-| Visuals and solar, studio-labs.js:498, :596 | Frame and rings | Last image and orbital positions | Desk, steer | F3 T. Use current still and freeze motion on request. |
+| Visuals, studio-labs.js | Frame | Last image | Desk, steer | F3 T. Use current still and freeze motion on request. |
 | Life experiment, studio-labs.js:896 | Cell cluster | Board and rule | Grid, seed | F3 T. Reuse the Life projection above. |
-| Gravity and garden, studio-labs.js:649, :706 | Pendulum and sprout | Ball positions and planted notes | Desk, move and plant | F3 T. Keep last simulation state outside canvas. |
-| Subway and bandstand, studio-labs.js:764, :807, kit/labs.css:88, :98 | Junction and stage | Current station and player positions | Desk, navigate or mix | F2 T. Size by container and show chord or track placements. |
+| The Yard, yard.js | The world | What stands in it (`S88LabStore.state('yard')`) | Desk, move and throw | F3 T. Draw where things begin; `S88YardArt.draw` takes any size. |
+| Subway, studio-labs.js:764, kit/labs.css:88 | Junction | Current station | Desk, navigate | F2 T. Size by container and show chord placements. |
 | Tape and rack selector, studio-labs.js:850 | Reel over rails | Applied wear and rack | Desk, choose | F3 T. Reflect the selected track's chain. |
 
 ## Racks and classic panels

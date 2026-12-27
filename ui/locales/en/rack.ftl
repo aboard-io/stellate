@@ -286,19 +286,6 @@ rack-cube-that-track-has-three-effects-already = Couldn’t add the rack as an e
 
 ## Hundred
 
-# A stage is one step of the sequencer. Row B sets how loud each one is.
-hundred-all-at-rest = Every stage is at rest in row B
-hundred-could-not-make = That could not be made: { $reason }
-hundred-loop-name = Loop name
-hundred-loop-ready = Loop { $name } is ready on all three decks
-hundred-open-workshop = Open Workshop
-# One turn of the sequencer was written to a sound file. A stage is one of its steps.
-hundred-printed = Printed one turn, { $count ->
-    [one] { $count } stage
-   *[other] { $count } stages
-    }
-hundred-scope = Scope
-
 rack-make = Make this an instrument
 rack-make-tip = Name the rack, choose its main knobs and keep it in Sounds.
 rack-make-name = Instrument name
@@ -446,10 +433,11 @@ panel-cents = { $n } cents
 panel-semitones = { $n } semitones
 panel-ms = { $n } ms
 panel-tenths = { $n } of 10
-panel-candle = Arm { $arm }, oscillator { $osc }: how far it leans
-panel-arm = Arm { $arm }: how high it hangs, which is its filter
-panel-tune = Tune: all eighteen stand up straight
-panel-knock = Knock: all eighteen lean another way
+panel-voice = Voice { $arm }: its tuning and its filter
+panel-candle = Voice { $arm }, oscillator { $osc }: how far out of tune it is
+panel-arm = Voice { $arm }: its filter, up to open it
+panel-tune = Tune: all eighteen oscillators back in tune
+panel-knock = Detune: all eighteen a little out of tune, another way each time
 panel-follow = How far the filter follows the keys
 panel-late = How far behind they walk
 panel-stride = How far to and fro

@@ -100,7 +100,7 @@ const char* const INSERT_NAMES[INS_COUNT] = { "OFF", "TRANCE GATE", "CHOPPER", "
                                               "PING-PONG II", "MAIL ECHO", "WIDER", "SPONSOR DUCK", "LAUGH TRACK", "VHS", "AUTO-TALENT", "SHOEBOX",
                                               "USER", "MULTIMODE", "CONVOLVER", "FIR ECHO", "BBD",
                                               "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP",
-                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE", "MORTAR", "SAWMILL", "CAMSHAFT" };
+                                              "EXT HW", "WEATHER", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE", "MORTAR", "SAWMILL", "CAMSHAFT" };
 // a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
 // CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
 // slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
@@ -224,11 +224,8 @@ const int INS_COST[INS_COUNT] = {
     748, // DIODE CLIP: the circuit solved at twice the rate
     280, // GRANULAR (71.1): up to 28 grains of a stereo ring
     568, // AMP (71.2): two valves, the tone stack and the output pair at four times the rate, one channel
-    160, // POST OFFICE: the ear, up to 24 letters read from one tape, a low-pass on each
     0,   // EXT HW: external hardware insert routed through IoMatrix
     224, // WEATHER
-    336, // AQUARIUM
-    336, // MOTH
     420, // PITCH FIX
     300, // ADVANCE NOTICE: hearing the hits, and the shadows spread over the time there is
     960, // SURGICAL EQ
@@ -355,6 +352,7 @@ bool trackSings(const Track& tr, int snd) {
 // ------------------------------------------------------------------ song from JSON
 namespace {
 float num(const Json& j, const char* k, float d) { return float(j[k].num(d)); }
+float depthFrom(const Json& j) { return j["depth"].isNumber() ? clampf(num(j, "depth", 0), 0, 100) : -1.f; } // (Stage.h; missing: not on the stage)
 int inum(const Json& j, const char* k, int d) { return j[k].integer(d); }
 // an insert slot (a track's, a group's, a pad's): its type by name, four parameters, the gate's steps, its mix, and the
 // key a COMPRESSOR or NOISE GATE listens to (section 35)
@@ -406,6 +404,7 @@ void padStripFrom(const Json& j, PadStrip& s) {
     if (!j.isObject()) return;
     s.level = clampf(num(j, "level", 100), 0, 127);
     s.pan = clampf(num(j, "pan", 0), -100, 100);
+    s.depth = depthFrom(j);
     for (int k = 0; k < numBuses; ++k) { s.sends[k] = clampf(float(j["sends"][size_t(k)].num(0)), 0, 100); if (j["sendPre"][size_t(k)].integer(0)) s.sendPre |= 1 << k; }
     if (j["inserts"].isArray()) { for (const Json& ij : j["inserts"].items()) if (ij.isObject()) insertSlotFrom(ij, s.inserts.add()); }
     else if (j["insert"].isObject()) insertSlotFrom(j["insert"], s.inserts.add()); // (a kit of one effect a pad)
@@ -2042,6 +2041,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.hears = inum(tj, "hears", 0) != 0;
     tr.level = num(tj, "level", 80);
     tr.pan = num(tj, "pan", 0);
+    tr.depth = depthFrom(tj);
     tr.width = clampf(num(tj, "width", 100), 0, 200);
     for (int k = 0; k < numBuses; ++k) tr.sends[k] = float(tj["sends"][size_t(k)].num(0));
     tr.mute = inum(tj, "mute", 0);
@@ -2129,6 +2129,15 @@ static void readTrack(Song& s, const Json& j, int t) {
 
 // the buses (missing: none)
 static void readBuses(Song& s, const Json& j) {
+    s.stage = StageSettings {};
+    if (const Json& q = j["stage"]; q.isObject()) { // THE STAGE (Stage.h): "stage" {on, bus, size, walls, ear, mix}
+        const StageSettings was;
+        s.stage.here = true;
+        s.stage.on = inum(q, "on", 1) != 0;
+        s.stage.bus = std::clamp(inum(q, "bus", 0), 0, numBuses);
+        s.stage.size = clampf(num(q, "size", was.size), 0, 100); s.stage.walls = clampf(num(q, "walls", was.walls), 0, 100);
+        s.stage.ear = clampf(num(q, "ear", was.ear), 0, 100); s.stage.mix = clampf(num(q, "mix", was.mix), 0, 100);
+    }
     s.nBuses = 0;
     for (const auto& gj : j["buses"].items()) {
         if (!gj.isObject() || s.nBuses >= numBuses) continue;
@@ -2137,6 +2146,7 @@ static void readBuses(Song& s, const Json& j) {
         g.name = gj["name"].str("BUS " + std::to_string(s.nBuses + 1));
         g.level = clampf(num(gj, "level", 100), 0, 200);
         g.pan = clampf(num(gj, "pan", 0), -100, 100);
+        g.depth = depthFrom(gj);
         g.vca = clampf(num(gj, "vca", 100), 0, 200);
         g.out = std::clamp(inum(gj, "out", 0), 0, numBuses);
         if (g.out == s.nBuses + 1) g.out = 0;

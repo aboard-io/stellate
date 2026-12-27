@@ -11,6 +11,7 @@ const AUTO_PARAMS = [
   { id: 'grit', get label() { return msg('song-lane-grit'); }, lo: 0, hi: 100, paramKey: 'grit' },
   { id: 'level', lo: 0, hi: 100, paramKey: 'level' },
   { id: 'pan', lo: -100, hi: 100, paramKey: 'pan' },
+  { id: 'depth', get label() { return msg('stage-depth'); }, lo: 0, hi: 100, paramKey: 'depth' },
   { id: 'width', get label() { return msg('song-lane-width'); }, lo: 0, hi: 200, paramKey: 'width' },
   { id: 'decay', lo: 0, hi: 127, paramKey: 'decay' },
   { id: 'pitch', get label() { return msg('song-lane-pitch'); }, lo: -24, hi: 24, paramKey: 'pitch' },
@@ -30,7 +31,7 @@ const AUTO_PARAMS = [
 /** what a lane can move on one drum of a kit: where that is in the drum, and how far it goes. What is in its strip is the
  *  drum's place in the mixer, and the rest is its sound @type {Record<string, { at: (string | number)[], lo: number, hi: number }>} */
 const PADS = {
-  level: { at: ['strip', 'level'], lo: 0, hi: 100 }, pan: { at: ['strip', 'pan'], lo: -100, hi: 100 },
+  level: { at: ['strip', 'level'], lo: 0, hi: 100 }, pan: { at: ['strip', 'pan'], lo: -100, hi: 100 }, depth: { at: ['strip', 'depth'], lo: 0, hi: 100 },
   ...Object.fromEntries([...'ABCDEFGHIJKLMNOP'].map((l, k) => ['send' + l, { at: ['strip', 'sends', k], lo: 0, hi: 100 }])),
   cutoff: { at: ['cut'], lo: 0, hi: 127 }, pitch: { at: ['note'], lo: 12, hi: 84 }, decay: { at: ['ops'], lo: 0, hi: 100 },
   drive: { at: ['drive'], lo: 0, hi: 127 }, grit: { at: ['grit'], lo: 0, hi: 127 },
@@ -136,6 +137,7 @@ const WHOLE = { bpm: [['bpm'], 60, 180], swing: [['swing'], 50, 75], master: [['
 const OWN = {
   send: g => [['sends', g.k | 0], 0, 100],
   width: () => [['width'], 0, 200],
+  depth: () => [['depth'], 0, 100],
   fenv: () => [['patch', 'fenv'], -100, 100],
   glide: () => [['patch', 'glide'], 0, 100],
 };
@@ -147,10 +149,10 @@ function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
   const g = lane && lane.target; if (!g || String(g.param).startsWith('host:')) return null;
   const mod = g.module || '', pid = g.param || 'cutoff', t = g.track | 0, k = clamp(g.k | 0, 0, 15), tr = s.tracks[t], def = AUTO_PARAMS.find(x => x.id === pid) || { lo: 0, hi: 127 }, out = { lo: g.lo ?? def.lo, hi: g.hi ?? def.hi, half: mod === 'master' && (pid === 'gain' || pid === 'ceiling') ? 2 : 1 };
   if (!mod && WHOLE[pid]) { const [path, lo, hi] = WHOLE[pid]; return { ...out, lo: g.lo ?? lo, hi: g.hi ?? hi, path }; }
-  if (mod === 'master') return { ...out, path: pid === 'master' ? ['master'] : ['mix', pid] };
+  if (mod === 'master') return { ...out, path: pid === 'master' ? ['master'] : pid.startsWith('stage_') ? ['stage', pid.slice(6)] : ['mix', pid] };
   const to = /^(?:bus_)?send([A-P])$/.exec(pid), send = to ? to[1].charCodeAt(0) - 65 : -1;
   if (send >= 0 && !(s.buses || [])[send]) return null;
-  if (mod === 'bus') return (s.buses || [])[k] ? { ...out, ...(send >= 0 ? { lo: g.lo ?? 0, hi: g.hi ?? 100 } : {}), path: send >= 0 ? ['buses', k, 'sends', send] : ['buses', k, pid === 'bus_pan' ? 'pan' : 'level'] } : null;
+  if (mod === 'bus') return (s.buses || [])[k] ? { ...out, ...(send >= 0 ? { lo: g.lo ?? 0, hi: g.hi ?? 100 } : {}), path: send >= 0 ? ['buses', k, 'sends', send] : ['buses', k, { bus_pan: 'pan', bus_depth: 'depth' }[pid] || 'level'] } : null;
   if (!tr || root.S88App?.sheets?.knob(g)) return null; // (one of ui/os/app/sheets.js: it is in the print already)
   if (g.pad != null && g.pad >= 0 && !def.padPath) return tr.mode === 3 ? onDrum(s, g, was) : null;
   if (tr.mode === 3 && g.pad != null && g.pad >= 0 && g.pad < 16 && def.padPath) return { ...out, path: ['tracks', t, 'kit', g.pad | 0, ...def.padPath] };

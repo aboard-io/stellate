@@ -206,6 +206,10 @@ body { background: #f4f3ee }
 .s88-start h2 { margin:24px 0 18px; font:750 clamp(30px,4vw,56px)/1 system-ui; letter-spacing:-.055em }
 .s88-start section header button { margin-top:12px }
 .s88-start .start-list { display:grid; gap:6px }
+.s88-start h3 { margin:18px 0 3px; font-size:14px; font-weight:700 }
+.s88-start h3:first-child { margin-top:0 }
+.s88-start h3:first-child + .start-choice { min-height:114px; grid-template-columns:minmax(110px,30%) 1fr 12px }
+.s88-start h3:first-child + .start-choice strong { font-size:24px }
 .s88-start .start-choice {
   display:grid; grid-template-columns:76px 1fr 12px; align-items:center; gap:18px; padding:12px; padding-inline-end:18px;
   min-height:72px; text-align:start; background:#fff; border-radius:12px; box-shadow:0 1px 2px #20212020;
@@ -222,8 +226,8 @@ body { background: #f4f3ee }
 .s88-start footer { margin-top:24px; font-size:14px; color:#525455 }
 @media(max-width:850px) {
   .s88-start main {grid-template-columns:1fr; gap:3px}
-  .s88-start .start-choice,.s88-start .start-choice:first-child {grid-template-columns:64px 1fr 9px;gap:12px;min-height:72px}
-  .s88-start .start-choice:first-child strong {font-size:18px}
+  .s88-start .start-choice,.s88-start .start-choice:first-child,.s88-start h3:first-child + .start-choice {grid-template-columns:64px 1fr 9px;gap:12px;min-height:72px}
+  .s88-start .start-choice:first-child strong,.s88-start h3:first-child + .start-choice strong {font-size:18px}
   .s88-start h2 {margin:18px 0 12px}
   .s88-start .start-head {padding-bottom:12px}
   .start-inner {padding-top:calc(var(--safe-t) + 12px)}

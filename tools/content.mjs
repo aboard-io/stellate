@@ -58,6 +58,9 @@ const lines = (open, l, close) => open + '\n' + l.map(x => '  ' + x + ',\n').joi
 const rows = (l, ...names) => l.map(r => Object.fromEntries(names.map((n, i) => [n, r[i]])));
 /** presets as a sequencer has them, each made anew; SAY what the ids of their names begin with, SHAPE what a row in one stands for */
 const made = (say, shape = o => o) => all => lines('const PRESETS = [', all.map(([id, o]) => `{ id: ${quoted(id)}, say: ${quoted(say + id)}, make: () => (${js(shape(but(o, 'name')))}) }`), ']');
+/** a world of the lab THE YARD: a list to each kind of thing, as the lab has them, all in one */
+const YARD = { balls: ['ball', 'note', 'x', 'y', 'vx', 'vy', 'every'], swings: ['swing', 'note', 'x', 'y', 'long', 'lean'], planets: ['planet', 'note', 'x', 'y', 'wide', 'turn', 'hits', 'steps', 'chord', 'drops'], flies: ['fly', 'x', 'y', 'fast'], flowers: ['flower', 'note', 'x', 'y'], stones: ['stone', 'note', 'x', 'y'], strings: ['string', 'note', 'x', 'y', 'long', 'tilt'] };
+const yard = o => ({ ...but(o, ...Object.keys(YARD), 'lfos'), things: Object.entries(YARD).flatMap(([k, [kind, ...names]]) => rows(o[k] ?? [], ...names).map(t => ({ kind, ...t }))), ...(o.lfos && { lfos: rows(o.lfos, 'to', 'rate', 'depth', 'shape') }) });
 /** a thing whose about is asked for by its id */
 const told = (o, id) => `{ name: ${quoted(o.name)}, get about() { return msg(${quoted(id)}); }, ${js(but(o, 'name', 'about')).slice(2)}`;
 const map = (name, all, f) => lines('const ' + name + ' = {', all.map(([id, o]) => word(id) + ': ' + f(o, id)), '}');
@@ -68,14 +71,17 @@ const ROOMS = {
   tide: { js: 'ui/os/core/lab-tide.js', keys: 'name seed waves day moon swell slant wear rocks surges bars low loud', say: 'tide-p-', note: 'A preset of the sequencer TIDE', write: made('tide-p-', o => ({ ...o, rocks: rows(o.rocks, 'x', 'y', 'note') })) },
   purl: { js: 'ui/os/core/lab-purl.js', keys: 'name seed cast chart gauge flat lean climb yarns stripe bars low loud', say: 'purl-p-', note: 'A preset of the sequencer PURL, called after knitting', write: made('purl-p-') },
   proof: { js: 'ui/os/core/lab-proof.js', keys: 'name seed bold axiom bars low loud', say: 'proof-p-', note: 'A preset of the sequencer PROOF', write: made('proof-p-', o => ({ ...o, axiom: rows(o.axiom, 's', 'd', 'l') })) },
+  yard: { js: 'ui/os/core/lab-yard.js', keys: 'name seed gravity bounce air wind ground tight len voice balls swings planets flies flowers stones strings lfos bars low loud', say: 'yard-p-', note: 'A start of the lab THE YARD', write: made('yard-p-', yard) },
   fourth: { js: 'ui/os/core/lab-fourth.js', keys: 'name parts scale comb drive felt board level', say: 'fourth-start-', note: 'What stands on the Fourth Hand\'s plate to begin with',
     write: all => '/** @type {{ id: string, name: string, make: () => any }[]} */\n' + lines('const START = [', all.map(([id, o]) => `{ id: ${quoted(id)}, get name() { return msg(${quoted('fourth-start-' + id)}); }, make: () => (${js(but(o, 'name'))}) }`), ']') },
   sextant: { js: 'ui/os/core/lab-sextant.js', keys: 'name family alg fb ops all smooth', say: 'sextant-p-', note: 'A sound of the SEXTANT',
     write: all => '/** @type {any[]} */\n' + lines('const SOUNDS = [', all.map(([id, o]) => js([o.family, 'sextant-p-' + id, but(o, 'name', 'family')])), ']') },
-  forks: { js: 'ui/os/app/fork.js', keys: 'name tine1 tine2 tine3 tine4 ring hard', say: 'fork-preset-', note: 'A fork', write: all => map('PRESETS', all, o => js(but(o, 'name'))) },
+  stages: { js: 'ui/os/app/stage.js', keys: 'name size walls ear mix seats rest drums', say: 'stage-preset-', note: 'A way to stand on the stage of the mixer', write: all => map('PRESETS', all, o => js(but(o, 'name'))) },
   tunings: { js: 'ui/drone-tunings.js', name: 'tunings', keys: 'name group about whole ratios cents equal pitches names period tries', about: ['tuning-about-', 'What a tuning is'], write: all => map('TUNINGS', all, (o, id) => told(o, 'tuning-about-' + id)) },
   drones: { js: 'ui/drone-kinds.js', name: 'drones', keys: 'name about group root oct tuning glide drive space level feed spread bank delay orbit voices modules ties wires lfos routes inserts', about: ['drone-about-', 'What a drone is, in the Drone Lab'], write: all => map('DRONES', all, (o, id) => told(o, 'drone-about-' + id)) },
   west: { js: 'ui/west-distributor-dsp.js', keys: 'name scale rootMidi master spring mixer distLevel vsKnobs rates matrixBias', write: all => map('PRESETS', all, (o, id) => js({ id, ...o })) },
+  visuals: { js: 'ui/os/core/lab-visuals.js', keys: 'name picture steps', say: 'visual-look-', note: 'A look of the Visual Lab',
+    write: all => '/** @type {any[]} */\n' + lines('const PRESETS = [', all.map(([id, o]) => `{ id: ${quoted(id)}, get name() { return msg(${quoted('visual-look-' + id)}); }, ${js(but(o, 'name')).slice(2)}`), ']') },
   'model-d': { js: 'ui/model-d-dsp.js', keys: 'name about tune glide glideOn decayOn modMix oscMod filterMod modWheel osc osc3Ctrl mix cutoff emphasis contourAmt kbd1 kbd2 fAtk fDec fSus aAtk aDec aSus volume a440 riff', about: ['model-d-about-', 'What a patch of the MODEL D room is'], say: 'model-d-patch-', note: 'A patch of the MODEL D room',
     write: all => map('DEMO_RIFFS', all, o => js(rows(o.riff, 'midi', 'len'))) + map('PRESETS', all, (o, id) => `{ id: ${quoted(id)}, get label() { return msg(${quoted('model-d-patch-' + id)}); }, get about() { return msg(${quoted('model-d-about-' + id)}); }, patch: ${js(but(o, 'name', 'about', 'riff'))} }`) },
 };

@@ -169,6 +169,13 @@ template <class F> void Engine::eachPart(Song& S, F f) {
             for (int k = 0; drums && k < int(row.size()); ++k) insert(row[size_t(k)]->proc, padKind(tr, p, k, S, sr));
         }
         f(paraLines[t], here && paraOn(tr) ? 1 : 0, [&] { return made<std::vector<float>>(size_t(4 * isd::XFilter::LINE), 0.f); });
+        { // THE STAGE (Stage.h): kept while the song has a stage that the track plays straight into, on it or not, so that it steps up and down with no click
+            const bool stands = here && maxBlock > 0 && S.stage.here && S.outOf(tr) == S.stage.bus;
+            bool apart = false;
+            if (stands) eachKit(tr, [&](std::vector<Patch>& kit) { for (const Patch& p : kit) apart = apart || p.strip.depth >= 0; });
+            f(stagers[t], stands ? 1 : 0, [&] { auto p = made<StageSource>(); p->prepare(sr); return p; });
+            f(stagePads[t], stands && drums && apart ? tr.pads() : 0, [&] { auto p = made<StagePads>(); p->at.resize(size_t(tr.pads())); for (auto& q : p->at) q.prepare(sr); p->feed.assign(size_t(2 * maxBlock), 0.f); return p; });
+        }
         f(places[t], here && tr.place.render != PLACE_OFF ? 1 : 0, [&] { auto p = made<Spatial>(); p->prepare(sr); return p; });
         // what its sounds have beside their voices: MANGLE operators' layers, a grand's other strings, a sounding board
         int layers = 0;
@@ -204,6 +211,8 @@ template <class F> void Engine::eachPart(Song& S, F f) {
         const int least = int(Remix::frames(longest, slowest * 0.95, sr)), had = remixRing.kind();
         f(remixRing, S.noRing ? 0 : had >= least && had <= 2 * least ? had : least, [&] { return made<RemixRing>(size_t(least), Remix::echoFrames(slowest * 0.95, sr)); });
     }
+    for (int k = 0; k < numBuses; ++k) f(stagers[numTracks + k], S.stage.here && k < S.nBuses && S.outOfBus(k) == S.stage.bus && k + 1 != S.stage.bus ? 1 : 0, [&] { auto p = made<StageSource>(); p->prepare(sr); return p; });
+    f(stageRoom, S.stage.here && maxBlock > 0 ? 1 : 0, [&] { return made<StageRoom>(sr, maxBlock); });
     for (int k = 0; k < numBuses; ++k) f(busRuns[k], k < S.nBuses && maxBlock > 0 ? 1 : 0, [&] { return made<BusRun>(sr, maxBlock); });
     // ---- PDC (section 69): only a song with latency has lines, and each as long as its latest path
     const int most = pdcSong(S) && !S.noDelays ? pdcMost(S) : 0, room = most > 0 ? PdcLine::room(most) : 0;
@@ -369,12 +378,16 @@ void Engine::takeParts() {
         all &= take(rackOuts[t]);
         all &= take(paraLines[t]);
         all &= take(places[t]);
+        all &= take(stagers[t]);
+        all &= take(stagePads[t]);
         all &= take(trk[size_t(t)].layers);
         all &= take(trk[size_t(t)].piano);
         all &= take(trk[size_t(t)].board);
     }
     eachInsert(S, [&](InsertRow& r, int whose) { for (InsertSlot& s : r) insert(s.at->proc, whose > ON_LOOP); });
     for (auto& r : busRuns) all &= take(r);
+    for (int k = 0; k < numBuses; ++k) all &= take(stagers[numTracks + k]);
+    all &= take(stageRoom);
     for (auto& o : opOuts) all &= take(o);
     all &= take(tableSplice, tableSplice.leaving() && table.active());
     all &= take(tableAir, tableAir.leaving() && table.airBusy());
@@ -422,6 +435,7 @@ void Engine::readyParts() {
         padMore[t].each([&](PadMore& m) { readyPads(m, t); });
         rackOuts[t].each([&](RackOuts& a) { readyOuts(a, t); });
         places[t].each([&](Spatial& p) { p.prepare(sr); });
+        stagePads[t].each([&](StagePads& p) { for (auto& q : p.at) q.prepare(sr); p.feed.assign(size_t(2 * maxBlock), 0.f); });
         trk[size_t(t)].piano.each([&](PianoField& p) { p.prepare(sr); });
         trk[size_t(t)].board.each([&](Soundboard& b) { b.prepare(sr); });
         for (auto& p : pdcAux[t]) clear(p);
@@ -432,6 +446,8 @@ void Engine::readyParts() {
     tableSplice.each([](auto& l) { std::fill(l.begin(), l.end(), 0.f); });
     tableAir.each([](auto& l) { std::fill(l.begin(), l.end(), 0.f); });
     for (auto& r : busRuns) r.each([&](BusRun& x) { x.prepare(sr, maxBlock); });
+    for (auto& q : stagers) q.each([&](StageSource& x) { x.prepare(sr); });
+    stageRoom.each([&](StageRoom& x) { x.prepare(sr, maxBlock); });
     for (auto& o : opOuts) o.each([&](OpOuts& x) { x.prepare(maxBlock); });
     busLates.each([&](BusLates& l) { for (auto& q : l.all) { q->line.reset(); q->buf.assign(size_t(2 * maxBlock), 0.f); } });
     clear(pdcLoop);

@@ -1,48 +1,67 @@
-// CHANDELIER's panel (ui/kit/classic-lay.js, classic-hands.js): oxblood lacquer and brass, and over it the thing itself. An arm is a voice, a
-// candle an oscillator, and a flame is as large as that voice is loud, as the engine says, times how much of that oscillator is in the
-// mix. How far a candle leans is how far it is out of tune, and how low an arm hangs is how much darker its filter is: both by hand. The
-// middle candle stands on a step, so that three that lean on each other can still be told apart by a finger. Beside the arms (on a phone
-// under them) is what bends which candle: a row for each voice's own, a row for the wheel's.
-// TUNE stands all eighteen up; KNOCK is somebody walking into it. On a phone the six arms hang in three tiers. (docs/CLASSICS.md)
+// CHANDELIER's panel (ui/kit/classic-lay.js, classic-hands.js): oxblood enamel, and in it an amber tube whose beam draws the six
+// voices (ui/kit/display.js, docs/DISPLAYS.md). A figure is one voice: its three oscillators push the beam three ways, the first down to
+// the left, the second up, the third down to the right, each with its own wave, its octave and how much of it is in the mix, after the ladder
+// has rounded it. So a figure that is in tune stands still, one that is not turns as fast as it beats, and one whose filter is shut is
+// smooth; SYNC holds the second to the first, SLOW makes the third a slow push, and off the KEYS it runs at its own pitch. It is as bright and as
+// large as that voice is loud, as the engine says; at rest it is the settings alone, dim.
+// A press takes a voice in hand, and on one line under the six are its three pitches and its own filter, higher or lower than the others'.
+// Beside the tube (on a phone under it) is what bends which oscillator: a row for each voice's own, a row for the wheel's.
+// TUNE brings all eighteen together; DETUNE is somebody walking into it. On a phone the six stand in two rows. (docs/CLASSICS.md)
 (function (root) {
 'use strict';
 const msg = (id, a) => root.S88L10n.t(id, a), CH = () => root.S88ClassicHands, WINE = '#54192a', DARK = '#1d080d', BRASS = '#d8b263', CREAM = '#efe4c8', INK = 'rgba(246, 232, 204, 0.95)', TAPER = '#f6dc7a';
 const SAW = 'M-6,4L5,-4V4', TRI = 'M-7,4L0,-4L7,4', PULSE = 'M-7,4V-4H0V4H7V-4', FEET = { names: ['16', '8', '4', '2'] }, KEY = { as: 'key' }, waves = n => [n, '', { as: 'keys', keys: [['saw' + n, '', SAW], ['tri' + n, '', TRI], ['pulse' + n, '', PULSE]] }];
 const fades = (l, more) => l.map(([k, t]) => [k, t, { as: 'fader', h: 122, ...more }]);
 const PROGRAMS = 'chandelier opera tallow sconce eighteen icicle gala draught snuffer nave footman soprano waltz dimmer powercut dust'.split(' ').map(n => (n === 'chandelier' ? n : 'chandelier-' + n));
-// ---- the thing itself: where an arm hangs when nothing pulls it down, a semitone in px, and the hub
-const ARMS = 6, STEP = 46, desk = { HUB: 424, DROP: 2.1, CUP: [-34.6, 0, 34.6], at: i => [78 + 138.4 * i, 152] }, phone = { HUB: 190, DROP: 1.2, CUP: [-46, 0, 46], at: i => [100 + 180 * (i % 2), 140 + 173 * (i >> 1)] };
-/** a candle is taken hold of UP its foot, and goes as far as the hand does: REACH px for 50 cents, the first of them finer, so that a cent can be found */
-const UP = 28, REACH = 16, FINE = 1.6, place = c => Math.sign(c) * REACH * Math.pow(Math.abs(c) / 50, 1 / FINE), back = x => Math.sign(x) * 50 * Math.pow(Math.min(1, Math.abs(x) / REACH), FINE), lean = c => Math.asin(place(c) / UP) * 180 / Math.PI;
-const n0 = (D, i) => `<g data-cd-arm="${i}"><g data-cd-bar><path class="cd-brass" d="M${D.CUP[0] - 8},0H${D.CUP[2] + 8}M0,0V${-STEP}M-9,${-STEP}H9"/>${D.CUP.map((x, k) => `<g transform="translate(${x},${k === 1 ? -STEP - 3 : -3})"><g data-cd-candle="${k}"><circle class="cd-glow" r="40"/><rect class="cd-wax" x="-6" width="12" rx="2"/><path class="cd-wick" d="M0,0V-6"/><g data-cd-flame><path class="cd-flame" d="M0,2C-7,-3 -5,-12 0,-22C5,-12 7,-3 0,2Z"/><path class="cd-heart" d="M0,0C-3,-3 -2,-7 0,-11C2,-7 3,-3 0,0Z"/></g>${CH().bead(`data-cd-lean="${k}"`, 10, 'h')}</g></g>`).join('')}${CH().bead('data-cd-drop', 11, 'v')}<text x="34" y="28"></text></g></g>`;
-const picture = D => `<defs><radialGradient id="cd-halo"><stop offset="0" stop-color="#ffc25e" stop-opacity="0.62"/><stop offset="1" stop-color="#ffc25e" stop-opacity="0"/></radialGradient></defs><path class="cd-brass" d="M${D.HUB},0V22"/><path d="M${D.HUB - 15},20h30l-6,18h-18z" fill="#b98d43"/>${D === phone ? `<path class="cd-brass" d="M${D.HUB},34V482"/>` : ''}${Array.from({ length: ARMS }, (_, i) => `<g data-cd-way="${i}"><path class="cd-brass"/><path class="cd-brass is-thin"/></g>`).join('')}${Array.from({ length: ARMS }, (_, i) => n0(D, i)).join('')}`;
+// ---- the tube. SEEN is the glass in the picture's box; a voice has a cell of it, CELL its size, its middle at AT, its figure R across and its name SAY under
+// that. On the lines under them, RAIL(i): the middle of one of the four, how far a hand goes from there, and where its name is
+const ARMS = 6, DP = () => root.S88Display, desk = { SEEN: [15, 15, 818, 182], CELL: [136, 134], R: 47, SAY: 63, FINE: 128, at: i => [818 / 6 * (i + 0.5), 60], rail: i => (i < 3 ? [204 * i + 114, 158, 66, 204 * i + 24] : [204 * i + 122, 158, 58, 204 * i + 26]) },
+  phone = { SEEN: [15, 15, 350, 254], CELL: [116, 82], R: 28, SAY: 41, FINE: 96, at: i => [350 / 3 * (i % 3 + 0.5), 36 + 82 * (i / 3 | 0)], rail: i => (i < 3 ? [175 * (i % 2) + 100, 188 + 44 * (i >> 1), 50, 175 * (i % 2) + 22] : [284, 232, 42, 202]) };
+/** a pitch is taken by its handle and goes as far as the hand does: the first cents of the 50 finer, so that one can be found */
+const FINE = 1.4, place = (c, far) => Math.sign(c) * far * Math.pow(Math.abs(c) / 50, 1 / FINE), back = (x, far) => Math.sign(x) * 50 * Math.pow(Math.min(1, Math.abs(x) / far), FINE);
+/** which voice is in hand on a track: it is a way of looking at the panel, and no part of the song */
+const inHand = new Map();
+const picture = D => Array.from({ length: ARMS }, (_, i) => { const [x, y] = D.at(i), [w, h] = D.CELL; return `<g class="cd-voice" data-cd-arm="${i}" role="button" tabindex="0" aria-label="${root.S88ClassicLay.esc(msg('panel-voice', { arm: i + 1 }))}"><rect x="${(D.SEEN[0] + x - w / 2 + 1).toFixed(1)}" y="${D.SEEN[1] + y - D.at(0)[1]}" width="${w - 2}" height="${h}" fill="#000" fill-opacity="0"/></g>`; }).join('') + [0, 1, 2, 3].map(i => `<g ${i < 3 ? `data-cd-lean="${i}"` : 'data-cd-drop'}><circle class="ch-reach" r="22"/>${DP().ring('h', 10, 'ch-bead')}</g>`).join('');
+const tube = G => { const D = G.phone ? phone : desk, [x, y, w, h] = D.SEEN, at = [G.box[0] + x, G.box[1] + y, w, h]; return DP().screen(at, ' data-cd-tube') + DP().shine(at) + DP().house('scope', at); };
+
+// ---- what the beam draws: a wave after the ladder, one turn of it in 128 points
+const N = 128, HIGH = 20, SIN = Float32Array.from({ length: N }, (_, i) => Math.sin(i / N * 2 * Math.PI)), shapes = new Map();
+/** what a ladder of four with K fed back lets through of a sine W times its cutoff: its two parts */
+const ladder = (w, k) => { let a = 1, b = 0; for (let i = 0; i < 4; ++i) [a, b] = [a - b * w, a * w + b]; a += k; const m = a * a + b * b; return [a * (1 + k) / m, -b * (1 + k) / m]; };
+/** OPEN: the cutoff over the note, K the ladder's ring, WAVES which of the three are on. The last few hundred are kept, and the one that was longest not wanted goes first */
+function shape(waves, width, open, k) {
+  const key = (waves[0] + 2 * waves[1] + 4 * waves[2]) + 8 * (Math.round(width * 40) + 64 * (Math.round(Math.log2(open) * 8) + 64 + 256 * Math.round(k * 12))); let s = shapes.get(key); if (s) { shapes.delete(key); shapes.set(key, s); return s; } if (shapes.size > 300) shapes.delete(shapes.keys().next().value); s = new Float32Array(N);
+  for (let h = 1; h <= HIGH; ++h) {
+    let c = 0, q = 0; if (waves[0]) q += 0.64 / h; if (waves[1] && h & 1) c += 0.81 / (h * h); if (waves[2]) { c += 1.27 / h * Math.sin(Math.PI * h * width) * Math.cos(Math.PI * h * width); q += 1.27 / h * Math.sin(Math.PI * h * width) ** 2; }
+    const [a, b] = ladder(h / open, k), x = c * a + q * b, y = q * a - c * b; if (h > open && (a * a + b * b) / (h * h) < 4e-5) break; if (Math.abs(x) + Math.abs(y) < 1e-3) continue; for (let i = 0; i < N; ++i) { const p = i * h; s[i] += x * SIN[(p + N / 4) % N] + y * SIN[p % N]; }
+  }
+  shapes.set(key, s); return s;
+}
+const read = (s, p) => { const x = (p - Math.floor(p)) * N, i = x | 0, u = x - i; return s[i % N] * (1 - u) + s[(i + 1) % N] * u; }, WAY = [[-0.866, 0.5], [0, -1], [0.866, 0.5]];
+/** what the parts of each voice are off by, always the same (src/stellate88/UnitChandelier.cpp, reset): its three pitches, in cents at DRIFT 1, and its filter, in octaves */
+const OFF = Array.from({ length: ARMS }, (_, who) => { let n = (Math.imul(who + 1, 2654435769) ^ 0x18) >>> 0; const draw = () => { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return (n | 0) / 2147483648; }; for (let i = 0; i < 9; ++i) draw(); const t = Array.from({ length: 14 }, draw); return { cents: [9 * t[0], 9 * t[1], 9 * t[2]], filter: 0.22 * t[7] }; });
 /** the four places of the slider under KEYS */
-const THIRDS = ['0', '1/3', '2/3', '1'], NOTCH = 44, FROM = 72, FOLLOW = { as: 'place', w: 228 };
-const slider = at => CH().stage('follow', at, `<path class="cd-slot" d="M${FROM},${at[3] / 2}h${3 * NOTCH}"/>${THIRDS.map((_, i) => `<path class="cd-notch" d="M${FROM + NOTCH * i},${at[3] / 2 - 13}v26"/>`).join('')}${CH().bead('data-cd-keys', 13, 'h')}`);
+const THIRDS = ['0', '1/3', '2/3', '1'], NOTCH = 44, FROM = 72, FOLLOW = { as: 'place', w: 228 }, MID = at => at[3] - 12;
+const slider = at => CH().stage('follow', at, `<path class="cd-slot" d="M${FROM},${MID(at)}h${3 * NOTCH}"/>${THIRDS.map((t, i) => `<path class="cd-notch" d="M${FROM + NOTCH * i},${MID(at) - 9}v18"/>${root.S88Scene.word(t, FROM + NOTCH * i, MID(at) - 13.6, INK, 10.2, { track: 0.04 })}`).join('')}<g data-cd-keys><circle class="ch-reach" r="23"/><rect class="ch-bead cd-cap" x="-8" y="-11" width="16" height="22" rx="4"/><path d="M0,-7V7" stroke="${DARK}" stroke-width="1.8" stroke-linecap="round"/></g>`);
 // ---- what bends which candle: under 1, 2 and 3, and for the whole arm its FILTER. The third is what bends in each voice, so it is not bent there
 const ROWS = [['voice', 'PITCH', 'voice_freq', 2], ['voice', 'WIDTH', 'voice_width', 2], ['wheel', 'PITCH', 'lfo_freq', 3], ['wheel', 'WIDTH', 'lfo_width', 3]];
 const bends = (X, Y, side, w, wide, F, type) => { const y = r => Y + 26 + F / 2 + (F + 4) * r, x = k => X + side + w / 2 + (w + 2) * k, one = (k, label, says, at, r, wd) => ({ as: 'key', k, label, says, x: at, y: y(r), w: wd, h: F, cap: CREAM, lit: TAPER, type });
   return { x, y, controls: [...ROWS.flatMap(([by, t, k, n], r) => Array.from({ length: n }, (_, i) => one(k + (i + 1), t, `${by} ${t} ${i + 1}`, x(i), r, w))), one('voice_filter', 'FILTER', 'voice FILTER', X + side + 3 * (w + 2) + wide / 2, 0, wide), one('lfo_filter', 'FILTER', 'wheel FILTER', X + side + 3 * (w + 2) + wide / 2, 2, wide)] }; };
 const grid = G => (G.phone ? bends(8, G.room + 54, 68, 72, 72, 44, 10.2) : bends(878, 56, 58, 55, 56, 36, 9));
 function alive(box, track, face, hand, G) {
-  const D = G.phone ? phone : desk, T = root.S88True, V = T.voices(() => (T.sounds(track) ? { t: track } : null)), h = CH().of(box, track, face, hand), pace = T.pace(box), put = (e, a) => { for (const k in a) e.setAttribute(k, a[k]); };
-  const arms = [...box.querySelectorAll('[data-cd-arm]')].map((g, i) => ({ i, way: [...box.querySelectorAll(`[data-cd-way="${i}"] path`)], bar: g.querySelector('[data-cd-bar]'), note: g.querySelector('text'), drop: g.querySelector('[data-cd-drop]'), was: '', now: -1,
-    candles: [...g.querySelectorAll('[data-cd-candle]')].map(c => ({ c, wax: c.querySelector('.cd-wax'), wick: c.querySelector('.cd-wick'), flame: c.querySelector('[data-cd-flame]'), glow: c.querySelector('.cd-glow'), bead: c.querySelector('[data-cd-lean]'), top: 0 })) }));
-  const cents = v => msg('panel-cents', { n: Math.round(v) }), grips = [];
-  for (const a of arms) {
-    a.candles.forEach((q, k) => { const key = `lean${a.i + 1}${k + 1}`; grips.push(h.grip(q.bead, { x: { k: key, place, back, step: 1 }, name: msg('panel-candle', { arm: a.i + 1, osc: k + 1 }), says: () => cents(h.val[key]), home: { [key]: 0 } })); });
-    const key = 'arm' + (a.i + 1); grips.push(h.grip(a.drop, { y: { k: key, per: 1 / D.DROP, step: 0.1, key: 0.5 }, name: msg('panel-arm', { arm: a.i + 1 }), says: () => msg('panel-semitones', { n: h.val[key].toFixed(1) }), home: { [key]: 0 } }));
-  }
+  const D = G.phone ? phone : desk, T = root.S88True, V = T.voices(() => (T.sounds(track) ? { t: track } : null)), h = CH().of(box, track, face, hand), put = (e, a) => { for (const k in a) e.setAttribute(k, a[k]); }, [SX, SY, SW, SH] = D.SEEN, lit = DP().view(box.querySelector('[data-cd-tube]'), 'vector', { w: SW, h: SH });
+  const arms = [...box.querySelectorAll('[data-cd-arm]')].map((g, i) => ({ i, g, turn: [0, i * 0.13, i * 0.29], level: 0, note: 48, on: '', since: 0, held: false, let: 0, from: 0, still: new Float32Array(0), mark: '' }));
+  let mine = inHand.get(track) || 0; const rails = [...box.querySelectorAll('[data-cd-lean]'), box.querySelector('[data-cd-drop]')], keyOf = i => (i < 3 ? `lean${mine + 1}${i + 1}` : 'arm' + (mine + 1)), far = i => D.rail(i)[2];
+  const cents = v => msg('panel-cents', { n: Math.round(v) }), grips = rails.map((q, i) => h.grip(q, { x: i < 3 ? { get k() { return keyOf(i); }, place: v => place(v, far(i)), back: x => back(x, far(i)), step: 1 } : { get k() { return keyOf(3); }, per: 12 / far(3), step: 0.1, key: 0.5 }, get name() { return i < 3 ? msg('panel-candle', { arm: mine + 1, osc: i + 1 }) : msg('panel-arm', { arm: mine + 1 }); }, says: () => (i < 3 ? cents(h.val[keyOf(i)]) : msg('panel-semitones', { n: h.val[keyOf(3)].toFixed(1) })), get home() { return { [keyOf(i)]: 0 }; } }));
+  const take = i => { mine = i; inHand.set(track, i); arms.forEach(a => a.g.setAttribute('aria-pressed', String(a.i === i))); rails.forEach((q, n) => q.setAttribute('aria-label', n < 3 ? msg('panel-candle', { arm: i + 1, osc: n + 1 }) : msg('panel-arm', { arm: i + 1 }))); };
+  for (const a of arms) { a.g.addEventListener('click', () => { take(a.i); stand(); }); a.g.addEventListener('keydown', ev => { if (ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); ev.stopPropagation(); take(a.i); stand(); }); }
   // how far the filter follows the keys: one slider over the unit's two switches, a third and two
   const keysAt = () => (h.val.key_third >= 0.5 ? 1 : 0) + (h.val.key_two >= 0.5 ? 2 : 0), follow = box.querySelector('[data-cd-keys]'), of = n => { const v = Math.max(0, Math.min(3, Math.round(n))); return { key_third: v & 1, key_two: v >> 1 }; };
   grips.push(h.grip(follow, { name: msg('panel-follow'), says: () => THIRDS[keysAt()], home: of(3), free: { k: 'key_two', span: [0, 3, keysAt], grab: keysAt, move: (was, dx) => of(was + dx / NOTCH), key: (x, y) => of(keysAt() + (x || y)) } }));
+  let count = 0;
   function stand() {
-    put(follow, { transform: `translate(${FROM + NOTCH * keysAt()},${G.places.key_two[3] / 2})` });
-    for (const a of arms) {
-      const [x, low] = D.at(a.i), y = low - D.DROP * h.val['arm' + (a.i + 1)], from = G.phone ? low - 100 : 30, sag = 8 + 26 * Math.min(1, Math.abs(x - D.HUB) / 260), d = `M${D.HUB},${from}C${D.HUB + (x - D.HUB) * 0.3},${y + sag} ${x - (x - D.HUB) * 0.14},${y + sag} ${x},${y}`; a.way.forEach(p => put(p, { d })); put(a.bar, { transform: `translate(${x},${y})` }); put(a.drop, { transform: 'translate(0,24)' });
-      a.candles.forEach((q, k) => { const mix = h.val['mix' + (k + 1)], top = 30 + 16 * mix; q.top = top; q.mix = mix; put(q.c, { transform: `rotate(${lean(h.val[`lean${a.i + 1}${k + 1}`])})` }); put(q.wax, { y: -top, height: top }); put(q.wick, { transform: `translate(0,${-top})` }); put(q.glow, { cy: -top - 12 }); put(q.bead, { transform: `translate(0,${-UP})` }); });
-      a.now = -1;
-    }
+    ++count; put(follow, { transform: `translate(${FROM + NOTCH * keysAt()},${MID(G.places.key_two)})` });
+    rails.forEach((q, i) => { const [x, y, w] = D.rail(i), v = h.val[keyOf(i)]; put(q, { transform: `translate(${(SX + x + (i < 3 ? place(v, w) : v / 12 * w)).toFixed(2)},${SY + y})` }); });
     grips.forEach(g => g.tell());
   }
   box.addEventListener('click', ev => {
@@ -52,36 +71,60 @@ function alive(box, track, face, hand, G) {
     for (let a = 1; a <= ARMS; ++a) for (let k = 1; k <= 3; ++k) { const q = `lean${a}${k}`, v = h.val[q]; draw(); set[q] = tune ? 0 : Math.round(v * 0.5 + 9 * draw() + 7 * draw()); }
     h.put(set, msg(tune ? 'panel-tune' : 'panel-knock'));
   });
-  stand();
+  take(mine); stand();
+  // ---- the picture: what each voice's three oscillators do together
+  /** how far the filter's contour is open, 0 to 1, worked out from its settings since the key went down */
+  const contour = (a, now) => { const v = h.val, t = now - a.since; if (a.held) return t < v.attack ? t / v.attack : v.sustain + (1 - v.sustain) * Math.exp(-(t - v.attack) / Math.max(0.01, v.decay) * 3); return a.from * Math.exp(-(now - a.let) / Math.max(0.01, v.release >= 0.5 ? v.let_go : 0.03) * 3); };
+  const QUICK = 1.2; // (turns a second: a beat that is faster than that is seen to be fast)
+  /** a voice's figure, as it is now, into LINE: how many points, and in how many turns of its first oscillator */
+  function draw(a, secs, now, on) {
+    const v = h.val, [cx, cy] = D.at(a.i), u = v.unwell, oct = [1, 2, 3].map(n => 12 * (Math.round(v['octave' + n]) - 1)), off = [0, 1, 2].map(k => (v[`lean${a.i + 1}${k + 1}`] + u * OFF[a.i].cents[k]) / 100), keyed = v.keyed3 >= 0.5;
+    const hz = 440 * 2 ** ((a.note + v.tune + oct[0] + off[0] - 69) / 12), low = 12 * Math.log2(hz / 440) + 69, ratio = [1, 2 ** ((a.note + v.tune + oct[1] + v.freq2 + off[1] - low) / 12), 2 ** (((keyed ? a.note + v.tune + v.freq3 : 60 + v.freq3 * 30 / 7) + oct[2] + off[2] - (v.low3 >= 0.5 ? 84 : 0) - low) / 12)], held = [false, v.sync2 >= 0.5, false], slow = ratio.map(r => r < 0.12);
+    // (drawn in as few turns of the first as bring the others round, and turned by what is left over: that is how fast it beats)
+    let turns = 1, worst = 99; for (const t of [1, 2, 3, 4, 8]) { /* (8: a 2' over a 16') */ let e = 0; for (const k of [1, 2]) if (!held[k] && !slow[k] && v['mix' + (k + 1)] > 0.02) e = Math.max(e, Math.abs(12 * Math.log2((Math.round(ratio[k] * t) || 1) / t / ratio[k]))); if (e < worst - 0.01) { worst = e; turns = t; } if (e < 0.8) break; }
+    const open = Math.max(0.2, Math.min(60, v.cutoff * 2 ** (v[`arm${a.i + 1}`] / 12 + u * OFF[a.i].filter + (keysAt() / 3) * (a.note - 60) / 12 + 10 * v.contour * (on ? contour(a, now) : v.sustain)) / hz));
+    const of = ratio.map((r, k) => { const n = k + 1, tight = held[k] || slow[k] ? r : (Math.round(r * turns) || 1) / turns, beat = held[k] ? 0 : slow[k] ? hz * r : hz * (r - tight); if (held[k]) a.turn[k] = 0; else if (on) a.turn[k] = (a.turn[k] + Math.max(-QUICK, Math.min(QUICK, beat)) * secs) % 1;
+      return { k, s: shape([v['saw' + n] >= 0.5, v['tri' + n] >= 0.5, v['pulse' + n] >= 0.5], v['width' + n], Math.max(0.05, Math.min(60, open / r)), 4 * v.emphasis), r: tight, m: Math.sqrt(v['mix' + n]), p: a.turn[k], held: held[k], slow: slow[k] }; }).filter(q => q.m > 0.05);
+    const loud = Math.min(1, Math.sqrt(a.level)), n = Math.round(D.FINE * Math.sqrt(turns)); if (a.line?.length !== 2 * n) a.line = new Float32Array(2 * n); const line = a.line; line.fill(0); let wide = 0;
+    for (const q of of) { const [wx, wy] = WAY[q.k]; for (let i = 0; i < n; ++i) { const p = i / n * turns, s = q.m * read(q.s, q.slow ? q.p : q.held ? q.r * (p - Math.floor(p)) : q.r * p + q.p); line[2 * i] += wx * s; line[2 * i + 1] += wy * s; } }
+    for (let i = 0; i < n; ++i) wide = Math.max(wide, line[2 * i] ** 2 + line[2 * i + 1] ** 2); wide = Math.sqrt(wide) || 1; a.wide = on && a.wide ? Math.max(wide * 0.94, a.wide + (wide - a.wide) * Math.min(1, secs * 6)) : wide; // (it fills its place whatever is mixed)
+    const size = D.R * (0.66 + 0.34 * loud) / a.wide; for (let i = 0; i < n; ++i) { line[2 * i] = cx + size * line[2 * i]; line[2 * i + 1] = cy + size * line[2 * i + 1]; } a.turns = turns;
+  }
+  function figure(pen, a, secs, now) {
+    const on = a.level > 0.004, loud = Math.min(1, Math.sqrt(a.level)), [cx, cy] = D.at(a.i), mark = on ? '' : 'rest ' + count; if (on || a.mark !== mark) { a.mark = mark; draw(a, secs, now, on); } // (at rest it is the settings', worked out when they change)
+    const near = a.i === mine; pen.trace(a.line, (on ? 0.30 + 0.92 * loud : near ? 0.42 : 0.28) / Math.sqrt(a.turns), { shut: true, wide: 0.62, pace: 2.6 * 210 / D.FINE * D.R / 41 / Math.sqrt(a.turns) });
+    const name = () => { pen.word(on ? root.S88.noteName(a.note) : String(a.i + 1), cx, cy + D.SAY, on ? 0.62 + 0.35 * tenth : near ? 0.8 : 0.5, { at: 'middle', size: 10 }); if (near) pen.line([cx - 16, cy + D.SAY + 4.5, cx + 16, cy + D.SAY + 4.5], 0.8, { wide: 0.55 }); }, tenth = Math.round(loud * 10) / 10; if (on) pen.keep('name' + a.i, `${a.note} ${tenth} ${near}`, name); else name();
+  }
+  /** the lines the four handles run on: where a thing is right, and how far it goes */
+  const lines_ = pen => { for (let i = 0; i < 4; ++i) { const [x, y, w, t] = D.rail(i); pen.line([x - w, y, x + w, y], 0.34, { wide: 0.5 }); for (const s of [-1, -0.5, 0, 0.5, 1]) { const at = x + (i < 3 ? place(50 * s, w) : s * w), tall = s === 0 ? 9 : s % 1 ? 3 : 5; pen.line([at, y - tall, at, y + tall], s === 0 ? 0.5 : 0.34, { wide: 0.5 }); } pen.word(i < 3 ? String(i + 1) : 'FILTER', t, y + 4, 0.8, { at: 'middle', size: 10 }); } };
   const see = () => {
-    if (h.look()) stand(); if (!pace.due(root.performance.now())) return;
-    const on = T.sounds(track), all = h.val.unison >= 0.5 ? V.slot(0) : null;
+    if (h.look()) stand(); const sound = T.sounds(track), all = h.val.unison >= 0.5 ? V.slot(0) : null, now = T.clock(); let moving = false;
     for (const a of arms) {
-      const v = on ? all || V.slot(a.i) : null, level = v ? Math.round(Math.min(1, v.level) * 60) / 60 : 0, note = v ? root.S88.noteName(v.note) : ''; if (note !== a.was) { a.was = note; a.note.textContent = note; } if (level === a.now) continue; a.now = level;
-      for (const q of a.candles) { const s = Math.sqrt(level * q.mix); put(q.flame, { transform: `translate(0,${-q.top - 4}) scale(${(0.35 + 0.75 * s).toFixed(3)},${(0.3 + 0.9 * s).toFixed(3)})`, opacity: s > 0.02 ? 1 : 0 }); put(q.glow, { opacity: s.toFixed(3) }); }
+      const v = sound ? all || V.slot(a.i) : null, on = v && v.level > 0.004 ? '1' : '0', held = !!(v && v.held && on === '1'); a.level = v ? Math.min(1, v.level) : 0; if (on === '1') moving = true; if (v && on === '1') a.note = v.note; if (held && (!a.held || a.was !== v.note)) { a.since = now; a.was = v.note; } if (!held && a.held) { a.from = contour(a, now); a.let = now; } a.held = held; if (on !== a.on) { a.on = on; a.g.dataset.lit = on; }
     }
+    lit.tick(count, moving, (pen, secs) => { pen.keep('rails', 0, () => lines_(pen)); for (const a of arms) { if (a.level > 0.004) figure(pen, a, secs, now); else pen.keep('arm' + a.i, `${count} ${a.i === mine}`, () => figure(pen, a, secs, now)); } });
   };
-  see.pause = V.stop; return see;
+  see.pause = () => { V.stop(); lit.pause(); }; return see;
 }
-root.S88ClassicLay.define('chandelier', { name: 'CHANDELIER', face: 'slab', ink: INK, knob: BRASS, point: DARK, wheel: CREAM, fader: BRASS, key: CREAM, lit: TAPER, list: PROGRAMS, per: 8, tick: alive,
+root.S88ClassicLay.define('chandelier', { name: 'CHANDELIER', face: 'slab', ink: INK, knob: BRASS, point: DARK, wheel: CREAM, fader: BRASS, key: CREAM, lit: TAPER, made: true, list: PROGRAMS, per: 8, tick: alive,
   groups: {
     osc1: ['OSCILLATOR 1', [['octave1', 'OCTAVE', FEET], ['width1', 'WIDTH'], '|', waves(1)]],
     osc2: ['OSCILLATOR 2', [['octave2', 'OCTAVE', FEET], ['freq2', 'PITCH'], ['width2', 'WIDTH'], '|', waves(2), ['sync2', 'SYNC', KEY]]],
     osc3: ['OSCILLATOR 3', [['octave3', 'OCTAVE', FEET], ['freq3', 'PITCH'], ['width3', 'WIDTH'], '|', waves(3), ['low3', 'SLOW', KEY], ['keyed3', 'KEYS', KEY]]],
     ladder: ['LADDER', [['cutoff', 'CUTOFF', { r: 20, R: 24 }], ['emphasis', 'PEAK'], ['contour', 'ENVELOPE'], '|', ['key_two', '', FOLLOW]]],
-    contours: ['ENVELOPES', [['release', 'RELEASE', KEY], ['zero', 'TO ZERO', KEY], '|', ['whole', 'WHOLE', KEY], ['follow', 'FOLLOW', KEY]]],
+    contours: ['ENVELOPES', [['release', 'RELEASE', KEY], ['zero', 'RESTART', KEY], '|', ['whole', 'ONE SHOT', KEY], ['follow', 'KEY TRACK', KEY]]],
     mix: ['MIX', [...fades([['mix1', '1'], ['mix2', '2'], ['mix3', '3']]), ['noise', 'NOISE', { as: 'fader', h: 122, cap: CREAM }]]],
     filter: ['FILTER', fades([['attack', 'A'], ['decay', 'D'], ['sustain', 'S'], ['let_go', 'R']])], loud: ['LOUDNESS', fades([['loud_attack', 'A'], ['loud_decay', 'D'], ['loud_sustain', 'S'], ['loud_let_go', 'R']], { cap: CREAM })],
     voice: ['VOICE', [['voice3', 'OSC 3'], ['voice_env', 'ENVELOPE'], '¦', ['voice_shaped', 'SHAPED', KEY], ['voice_invert', 'INVERT', KEY]]],
     lfo: ['WHEEL', [['lfo', 'SPEED'], ['lfo_wave', 'WAVE', { names: ['TRI', 'UP', 'DOWN', 'SQUARE', 'DICE'] }], '¦', ['lfo_depth', 'DEPTH']]],
-    six: ['THE SIX', [['unwell', 'UNWELL'], ['wide', 'APART'], '¦', ['touch', 'TOUCH'], ['glide', 'GLIDE']]],
+    six: ['VOICES', [['unwell', 'DRIFT'], ['wide', 'SPREAD'], '¦', ['touch', 'TOUCH'], ['glide', 'GLIDE']]],
     out: ['OUT', [['tune', 'TUNE'], ['level', 'LEVEL'], '¦', ['unison', 'UNISON', { as: 'key', mono: true }], ['volume', 'VOLUME']]],
     wheels: ['', [['bend', 'PITCH', { as: 'wheel', back: true, name: 'pitch wheel' }], ['wheel', 'WHEEL', { as: 'wheel', name: 'modulation wheel', cap: TAPER }]]],
   },
   desk: { w: 1180, h: 724, draw: [20, 50, 848, 212], controls: G => grid(G).controls, areas: [[20, 272, 1140, 146, ['osc1 osc2 osc3 ladder contours']], [20, 422, 1140, 158, ['mix filter loud voice lfo six out']], [7, 594, 126, 122, ['wheels']]], keys: { x: 144, y: 598, low: 24, high: 101, white: '#f3ead2', black: '#2a1016' } },
-  phone: { h: 536, room: 278, controls: G => grid(G).controls, order: ['voice', 'lfo', 'ladder', 'mix contours', 'filter loud', 'osc1', 'osc2', 'osc3', 'six', 'out wheels'] },
-  print: (P, face, G) => { const g = grid(G), size = G.phone ? 10.2 : 9, left = G.phone ? 12 : 882, at = G.places.key_two, W = G.phone ? 48 : 36; return [1, 2, 3].map(n => P.word(String(n), g.x(n - 1) + 9, g.y(0) - W / 2 - 9, { size: 10.2 }) + P.path(`M${g.x(n - 1) - 12},${g.y(0) - W / 2 - 8}v-11h6v11zm3,-11v-4`)).join('') + [['VOICE', 0], ['WHEEL', 2]].map(([t, r]) => P.word(t, left, (g.y(r) + g.y(r + 1)) / 2 + 5, { size, track: 0.06, anchor: 'start' })).join('') + P.word('KEYS', at[0] + 4, at[1] + at[3] / 2 + 5, { size: 10.2, track: 0.08, anchor: 'start' }); },
-  body: (P, face, G) => P.plate(0, 0, G.w, G.h, G.phone ? WINE : DARK, 'satin', 2, 'cl-body') + (G.phone ? '' : P.plate(12, 266, G.w - 24, 320, WINE, 'satin', 5, 'cl-raised') + P.plate(874, 50, 294, 212, WINE, 'satin', 6, 'cl-raised') + P.plate(138, 592, 1024, 128, '#0b0607', 'satin', 3, 'cl-inset'))
-    + slider(G.places.key_two)
-    + CH().stage('chandelier', G.box, picture(G.phone ? phone : desk)) + (G.phone ? [[10, G.room, 177, 44], [193, G.room, 177, 44]] : [[704, 7, 78, 36], [788, 7, 80, 36]]).map((at, i) => CH().act(i ? 'knock' : 'tune', i ? 'KNOCK' : 'TUNE', msg(i ? 'panel-knock' : 'panel-tune'), at)).join('') });
+  phone: { h: 284, room: 278, controls: G => grid(G).controls, order: ['voice', 'lfo', 'ladder', 'mix contours', 'filter loud', 'osc1', 'osc2', 'osc3', 'six', 'out wheels'] },
+  print: (P, face, G) => { const g = grid(G), size = G.phone ? 10.2 : 9, left = G.phone ? 12 : 882, at = G.places.key_two, W = G.phone ? 48 : 36; return [1, 2, 3].map(n => P.word(String(n), g.x(n - 1), g.y(0) - W / 2 - 9, { size: 11.2 })).join('') + [['VOICE', 0], ['WHEEL', 2]].map(([t, r]) => P.word(t, left, (g.y(r) + g.y(r + 1)) / 2 + 5, { size, track: 0.06, anchor: 'start' })).join('') + P.word('KEYS', at[0] + 4, at[1] + MID(at) + 5, { size: 10.2, track: 0.08, anchor: 'start' }); },
+  body: (P, face, G) => P.plate(0, 0, G.w, G.h, G.phone ? WINE : DARK, 'paint', 2, 'cl-body') + (G.phone ? '' : P.plate(12, 266, G.w - 24, 320, WINE, 'paint', 5, 'cl-raised') + P.plate(874, 50, 294, 212, WINE, 'paint', 6, 'cl-raised') + P.plate(138, 592, 1024, 128, '#0b0607', 'satin', 3, 'cl-inset'))
+    + [0, 1].map(k => { const g = grid(G), w = G.phone ? 72 : 55, H = G.phone ? 44 : 36; return P.plate(g.x(2) - w / 2, g.y(k) - H / 2, w, H, DARK, 'satin', 3, 'cl-inset'); }).join('') + slider(G.places.key_two)
+    + tube(G) + CH().stage('chandelier', G.box, picture(G.phone ? phone : desk)) + (G.phone ? [[10, G.room, 177, 44], [193, G.room, 177, 44]] : [[704, 7, 78, 36], [788, 7, 80, 36]]).map((at, i) => CH().act(i ? 'knock' : 'tune', i ? 'DETUNE' : 'TUNE', msg(i ? 'panel-knock' : 'panel-tune'), at)).join('') });
 })(typeof window !== 'undefined' ? window : globalThis);

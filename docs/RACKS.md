@@ -445,9 +445,6 @@ A script and a saved rack name a setting by its id in the effect's description (
 name in small letters), never by its place. So a setting may move, or be given another label, and a rack made before still
 turns the one it meant.
 
-THE POST OFFICE is a module without two of its settings, NEXT DOOR and THE NEIGHBOUR: those send letters to another track, which
-a rack cannot reach. They stay as they start. Its bell and its other commands (`post.*`) are for the insert.
-
 ### How each class runs
 
 A rack is microcode, run a sample at a time, one copy for each note. Most effects cannot run that way: they have delay lines,
@@ -511,7 +508,7 @@ ever given by its knob, a corner of a cube or a cord: MULTIMODE is heavy in some
 | EIGHT STRINGS, MAGNETIC TAPE, ONE CELL, THICK BASS | 1020 to 1150 |
 | CHAOS VOCODER, BAND SHUFFLE, DIODE CLIP | 750 to 890 |
 | FLOAT DELAY, AMP, CONVOLVER, SPRING, PITCH FIX | 410 to 610 |
-| FUZZ, HALL 16, SHIMMER, THREE COMBS, DIFFUSER, REVERSE, VOCODER, AQUARIUM, MOTH | 300 to 370 |
+| FUZZ, HALL 16, SHIMMER, THREE COMBS, DIFFUSER, REVERSE, VOCODER | 300 to 370 |
 | OTA FILTER, SHOEBOX, GRANULAR, DIODE WDF, EXCITER, PITCH RING, ROOM, DRIVE, ROTARY, LIMITER, WEATHER, ZDF LADDER | 220 to 290 |
 
 The other 54 are light. On a busy machine the four heaviest took 0.7 to 1 microsecond a sample each, so four together take under a

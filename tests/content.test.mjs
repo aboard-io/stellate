@@ -47,7 +47,7 @@ try {
   assert.match(says('styles/flow.spl', 'breath: 45', 'breath: 450'), /styles\/flow\.spl:\d+: old school breath needs a number from 0 to 100/);
   assert.match(says('styles/flow.spl', 'breath: 45', 'breathe: 45'), /has breathe, which is not one of/);
   assert.match(says('styles/flow.spl', 'breath: 45', 'breath: 46'), /not what the scripts make/);
-  assert.match(says('rooms/forks.spl', 'ring: 1.6', 'rang: 1.6'), /rooms\/forks\.spl:\d+: salad has rang, which is not one of/);
+  assert.match(says('rooms/west.spl', 'spring: 0.42', 'sprung: 0.42'), /rooms\/west\.spl:\d+: sf1966 has sprung, which is not one of/);
   assert.match(says('stoats/odd.spl', 'metre: ', 'meter: '), /stoats\/odd\.spl:\d+: odd-seven has meter, which is not one of/);
   assert.match(says('film/wipes-shapes.spl', 'tiles: ', 'tile: '), /film\/wipes-shapes\.spl:\d+: circle has tile, which is not one of/);
   assert.match(says('band/drummers.spl', '"DOUBLEKICK"', '"DOUBLEKICKS"'), /band\/drummers\.spl:\d+: there is no fill called DOUBLEKICKS/);

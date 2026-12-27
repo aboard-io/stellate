@@ -433,6 +433,7 @@ ExprValues Engine::expression(const Voice& v) const { return noteValues(v); }
 // what a patch of units may hear besides the note (Graph.h): the instrument's knobs, and the track named in
 // Neural 9's inputs, as it was mixed a block ago, before its fader and its mute (TRACK IN)
 void Engine::tell(kind::Ctl& c, const Op& o, const Voice& v) const {
+    c.over = overKey(v); // (every block: the second finger comes down, or goes, while the note sounds)
     const int i = int(c.now - sampleClock);
     c.wide = kind::ownsEnvelope(o.type) && (o.env.over || o.env.m.n > 0);
     const Patch& p = patchOf(v); c.rack = v.fresh ? p.rack : v.rackNow;
@@ -515,7 +516,6 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.posZ = kind::clip(o.posZ / 127, 0, 1);
     c.drum = (v.pad >= 0);
     c.track = v.t;
-    c.over = overKey(v);
     c.x = expression(v);
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {

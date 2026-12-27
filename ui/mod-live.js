@@ -13,6 +13,7 @@
 //   start(g)                          with the page's helpers
 //   lfo(t, pad, i)                    { phase, value } now
 //   each(el, go)                      go(now) every frame while EL is in sight
+//   moved(place)                      what moves a place in the song: { read(), far(): [low, high], now(time) }, or null
 //   light(src)                        what a source moves is lit
 //   cube(at), cubeFar(at)             where the wave cube of a layer is read, and how far each of its ways can be taken
 (function () {
@@ -297,7 +298,7 @@ function start(page) {
 const rests = () => still.matches || performance.now() - hand > REST;
 const KEYS = ['pos', 'posY', 'posZ'];
 W.S88ModLive = {
-  start, wake, renewed, RANDOM, spent,
+  start, wake, renewed, RANDOM, spent, moved,
   get still() { return still.matches; },
   lfo: (t, pad, i, now) => sound(t, pad, now)[i],
   each(e, go) {

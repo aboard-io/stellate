@@ -257,7 +257,7 @@ static void reviewed() {
     // 3: the engine's rate changes under it
     {
         const auto s = one("[0,0.04,0]");
-        const auto hz = [&](Rig& r) { r.clk.running = false; r.c.held = true; r.c.note = 60; StruckNotes n; n.add(0, 60, false); r.c.struck = &n; r.block(*s, 128); r.c.struck = nullptr; r.run(*s, 0.4); r.block(*s, 8192); return pitch(r.L.data(), 8192, r.sr); };
+        const auto hz = [&](Rig& r) { r.clk.running = false; r.c.held = true; r.c.note = 60; StruckNotes n; n.add(0, 60); r.c.struck = &n; r.block(*s, 128); r.c.struck = nullptr; r.run(*s, 0.4); r.block(*s, 8192); return pitch(r.L.data(), 8192, r.sr); };
         Rig a(*s, 96000); const double right = hz(a);
         Rig b(*s, 44100); hz(b); b.sr = b.clk.sr = 96000; b.u.prepare(96000); const double now = hz(b);
         check(std::fabs(now / right - 1) < 0.002, "the same note after 44.1 becomes 96 kHz", now / right);
@@ -294,7 +294,7 @@ static void reviewed() {
         check(std::fabs(lets(2048) / lets(64) - 1) < 0.01, "the crank let go is let go at the same moment in any block", lets(2048) / lets(64));
         const auto in = [&](int n) { // struck at sample 1000, after the pin at 5.1
             Rig r(*s); r.clk.pos16 = 5; StruckNotes q; float most = 0; const int block = 2048 / n;
-            for (int k = 0; k < block; ++k) { q.settle(); if (1000 >= k * n && 1000 < (k + 1) * n) { q.add(1000 - k * n, 0, false); r.crank(true); } r.c.struck = &q; most = std::max(most, r.block(*s, n)); }
+            for (int k = 0; k < block; ++k) { q.settle(); if (1000 >= k * n && 1000 < (k + 1) * n) { q.add(1000 - k * n, 0); r.crank(true); } r.c.struck = &q; most = std::max(most, r.block(*s, n)); }
             return most;
         };
         check(in(2048) < 1e-6f && in(64) < 1e-6f, "a pin before the crank is taken is not heard", double(in(2048)));
@@ -319,17 +319,17 @@ static void reviewed() {
     // 9: numbers that are none
     {
         const auto s = one("[0,0.04,0]");
-        Rig r(*s); StruckNotes q; q.add(0, 62, false); r.c.held = true; r.c.note = 62; r.c.velocity = std::nanf(""); r.c.struck = &q; r.clk.running = false; r.block(*s, 128);
+        Rig r(*s); StruckNotes q; q.add(0, 62); r.c.held = true; r.c.note = 62; r.c.velocity = std::nanf(""); r.c.struck = &q; r.clk.running = false; r.block(*s, 128);
         r.c.velocity = 1; const float after = r.block(*s, 512);
         check(after > 0.001f && std::isfinite(after), "a key with no velocity does not end it", double(after));
         const auto w = with(); Rig slow(*w); slow.crank(true); slow.clk.inc16 = 1e-10; slow.clk.pos16 = 32.1; slow.run(*w, 0.1); const float still = slow.run(*w, 0.02);
         Rig all(*w); all.crank(true); all.clk.pos16 = 32.1; all.clk.inc16 = 1e-7; all.run(*w, 0.1);
         check(std::isfinite(still) && still < 0.02f, "a clock that hardly moves plays nothing it has not come to", double(still));
         Rig far(*w); far.crank(true); far.clk.inc16 = 1e-8; far.clk.pos16 = 64; far.run(*w, 0.1); far.clk.inc16 = 1 / 6000.; far.run(*w, 1); far.clk.running = false; far.c.held = false;
-        StruckNotes z; z.add(0, 65, false); far.c.struck = &z; far.c.note = 65; far.c.held = true; const float alive = far.block(*w, 512);
+        StruckNotes z; z.add(0, 65); far.c.struck = &z; far.c.note = 65; far.c.held = true; const float alive = far.block(*w, 512);
         check(alive > 0.001f, "nor does a seek at such a clock", double(alive));
         float tune[128]; for (float& v : tune) v = float(69 + 12 * std::log2(212 / 440.)); // (every tongue on the board's own lowest note)
-        const auto dry = read("{\"arbors\":[[16]],\"discs\":[" + disc(0, "") + "," + disc(0, "") + "],\"board\":100}"); Rig x(*dry); x.clk.running = false; x.c.tune = tune; StruckNotes y; y.add(0, 60, false); x.c.struck = &y; x.c.note = 60; x.c.held = true; x.c.velocity = 1;
+        const auto dry = read("{\"arbors\":[[16]],\"discs\":[" + disc(0, "") + "," + disc(0, "") + "],\"board\":100}"); Rig x(*dry); x.clk.running = false; x.c.tune = tune; StruckNotes y; y.add(0, 60); x.c.struck = &y; x.c.note = 60; x.c.held = true; x.c.velocity = 1;
         x.block(*dry, 128); y.settle(); x.c.held = false; x.run(*dry, 5); Report rep; x.u.report(rep); float most = 0; for (const auto& of : rep.ring) for (float v : of) most = std::max(most, std::isfinite(v) ? v : 1e9f); std::printf("      fifty tongues on 212 Hz: after 5 s they ring at %.3g\n", double(most)); const float early = x.run(*dry, 1); x.run(*dry, 20); const float late_ = x.run(*dry, 1);
         check(late_ < 0.5f * early, "fifty tongues on the board's own note die away", double(late_ / early));
     }
@@ -363,7 +363,7 @@ static void reviewed() {
         Tongue t; t.make(262, 1, 0, 48000); float x = 0; for (int i = 0; i < 4800; ++i) x = t.run(i < 400 ? 1e-7f * std::sin(TURN * 262 * float(i) / 48000) : 0, 0.99f); t.touch(); for (int i = 0; i < 4800; ++i) x = t.run(0, 0.99f);
         check(t.power() < 1e-14f, "a pin on a tongue that rings with the board stops it", std::sqrt(double(t.power()))); (void)x;
         float tune[128]; for (int i = 0; i < 128; ++i) tune[i] = float(i);
-        const auto s = one("[0,0.04,0]"); Rig r(*s); r.clk.running = false; r.c.tune = tune; r.block(*s, 64); tune[64] = 71; StruckNotes q; q.add(0, 64, false); r.c.struck = &q; r.c.note = 64; r.c.held = true; r.block(*s, 128); r.c.struck = nullptr; r.run(*s, 0.4); r.block(*s, 8192);
+        const auto s = one("[0,0.04,0]"); Rig r(*s); r.clk.running = false; r.c.tune = tune; r.block(*s, 64); tune[64] = 71; StruckNotes q; q.add(0, 64); r.c.struck = &q; r.c.note = 64; r.c.held = true; r.block(*s, 128); r.c.struck = nullptr; r.run(*s, 0.4); r.block(*s, 8192);
         check(std::fabs(pitch(r.L.data(), 8192, 48000) - 494) < 6, "one key tuned otherwise is heard so, Hz", pitch(r.L.data(), 8192, 48000));
     }
 }

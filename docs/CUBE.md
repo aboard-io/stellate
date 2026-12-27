@@ -962,10 +962,6 @@ scroll the shapes to scan them, and double-click for the center. One control dra
 harmony cube, the rhythm cube and the paths below have no page of their own: they are commands, and SPL's `cube` library.
 [Cubes](../ui/docs/cubes.md) in the manual is for players.
 
-The [Cubes lesson](../ui/spl/studios/cubes.spl) teaches the point, a path, wrap, STEP, the chord lattice, density, an
-LFO's shape and the chip's registers. Its checks are in room.spl: `point_moved`, `path_drawn`, `axis_wrapped`,
-`read_stepped`, `chords_walked`, `density_swept`, `lfo_bent`, `chip_ticked`.
-
 ## What is built: paths in the song
 
 **The library.** `song.paths` (schema S.libPath, at most 32) holds named, colored paths: places, loop, release, and a
@@ -1017,7 +1013,6 @@ Each of these writes what the song already keeps: lanes, routes, sections or a s
 | `lfo.record`, `lfo.wander` | an LFO's shape | a sound path routed to the LFO's SHAPE at 100 |
 | `chip.place`, `chip.record`, `chip.wander` | the chip's three cube registers | their ticks |
 | `insert.path`, `insert.wander`, `insert.lay` | an effect's three settings | the lanes INSERT n P1..P16 of the current pattern, one round a pattern |
-| `mix.path`, `mix.wander` | pan, level, send A | the track's lanes |
 | `place.path`, `place.orbit` | azimuth, distance, height | the pattern's three place lanes |
 | `rhythm.path` | density, syncopation, turn | a pattern's bars |
 | `prog.record`, `prog.wander`, `prog.lay`, `prog.keep` | the harmony cube | the chord sequence |
