@@ -2841,6 +2841,7 @@ This index lists every function, library function, command and block word of SPL
 - [song.import](cmd-song.md#song-import), Song and file commands
 - [song.init](cmd-song.md#song-init), Song and file commands
 - [song.key](cmd-song.md#song-key), Song and file commands
+- [song.line](cmd-song.md#song-line), Song and file commands
 - [song.load](cmd-song.md#song-load), Song and file commands
 - [song.master](cmd-song.md#song-master), Song and file commands
 - [song.meter](cmd-song.md#song-meter), Song and file commands

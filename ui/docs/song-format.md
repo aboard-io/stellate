@@ -1108,7 +1108,7 @@ A bus is a strip of the mixer that takes other strips. A track plays into it wit
 | --- | --- | --- | --- |
 | `name` | text, up to 24 characters | required | The name of the bus |
 | `color` | text, up to 12 characters | `TEAL` | The colour of its strip: RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK |
-| `level` | number, 0 to 100 | 80 | The level of the fader |
+| `level` | number, 0 to 100 | 100 | The level of the fader |
 | `vca` | number, 0 to 200 | 100 | The VCA fader of the bus, in percent. 100 leaves the tracks that follow it as they are |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `out` | whole number, 0 to 16 | 0 | Where the bus goes: 0 the master, otherwise another bus, counted from 1 |

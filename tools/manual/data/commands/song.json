@@ -9,6 +9,20 @@
   "documents"
  ],
  "commands": {
+  "song.line": {
+   "about": "Makes a whole song from one line of text, or adds one part to the song that is open. This is the line that the prompt takes.",
+   "args": {
+    "text": "The line. [A song in one line](../one-line.md) tells how it is written.",
+    "name": "The name of the song. Without it, the names of the first parts are used."
+   },
+   "notes": "A line that begins with a key or a tempo makes a new song. A part alone joins the open song, or takes the place of its part of that name. While the song plays, the change begins at the next bar.",
+   "changes": "the whole song, as one step of undo",
+   "example": "song.line text=\"Am 126 AAaA;acid:0702041 xDB;drums:k8 c08 h2\"",
+   "see": [
+    "one-line",
+    "song.bpm"
+   ]
+  },
   "song.player": {
    "about": "Sets how much the players shape a song that came from a score. They bring the tune forward, let phrases rise and fall, and keep long notes alive. At 0 they play exactly what is written.",
    "args": {

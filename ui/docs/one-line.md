@@ -1,5 +1,7 @@
 # A song in one line
 
+<!-- language -->
+
 At the prompt a whole song fits in one line. This one is an acid track of a minute: a bass line, drums, a break, and a filter that opens.
 
 ```text
@@ -48,7 +50,7 @@ Table: Notes
 
 With an `x` word, after its notes, a part has a rhythm of its own. The notes are then taken in turn, one for each stroke, and begin again when they run out. In the acid line seven notes go round against six strokes, so the line keeps changing.
 
-Each digit after the `x` is a beat, and its four bits are the four sixteenths: `8` strikes on the beat, `4` and `1` the sixteenths after and before it, `2` half way. Add them up: `A` is 8 and 2, eighth notes. `F` is all four. `0` is none. Ten to fifteen are `A` to `F`, in capitals.
+Each digit after the `x` is a beat. Its four bits are the four sixteenths. `8` strikes on the beat and `2` half way. `4` strikes a sixteenth after the beat. `1` strikes a sixteenth before the next. Add them up: `A` is 8 and 2, eighth notes. `F` is all four. `0` is none. Ten to fifteen are `A` to `F`, in capitals.
 
 Table: Rhythms
 
@@ -67,13 +69,13 @@ Table: Rhythms
 
 ## Drums
 
-`drums:` takes letters, each with its rhythm: `k` kick, `s` snare, `c` clap, `h` hat, `o` open hat, `t` tom, `r` rim, `b` bell or ride. `k8 c08 h2` is a kick on every beat, a clap on two and four, and a hat between the beats. All the forms of rhythm are good here, without the `x`: `k(3,8)`, `kx..x....`, `hA`.
+`drums:` takes letters, each with its rhythm. The drums are kick, snare, clap, hat, open, tom, rim and bell. Each goes by its first letter. `k8 c08 h2` is a kick on every beat, a clap on two and four, and a hat between. All the forms of rhythm are good here, without the `x`: `k(3,8)`, `kx..x....`, `hA`.
 
 Another kit is another name in the place of `drums`, as in `jazz:k8 b(3,8)`: `breaks` `jazz` `brushes` `lofi` `boom` `electro` `rock` `hands` `tabla` `samba` `gamelan`. In a kit with other drums the letters are its pads in the order above: in `gamelan` `k` is the gong, `s` the kenong. A small letter in the sections leaves out every kit. `jazz`, `brushes`, `samba` and `lofi` swing by themselves.
 
 ## The same again
 
-`&` means "the same again". Where it stands says what is taken: in a bar of its own, the bar before; after ` / `, the section before; after a space at the end of the notes, the whole line, in a new voice. What follows it says how it is changed.
+`&` means "the same again". Where it stands says what is taken. In a bar of its own it is the bar before. After ` / ` it is the section before. After a space at the end of the notes it is the whole line, in a new voice. What follows it says how it is changed.
 
 Table: What repeats and what moves
 
@@ -106,7 +108,7 @@ Table: After `%4`
 | `%4.` | Silence |
 | `%8s000F` | In the drums, every eighth bar: this pad in another rhythm, the others as they were |
 
-`%8+-2` beside `%4[5421]` moves the second answer down, so that eight bars go by before anything returns. `%16` is more bars than most sections have, and is counted in the song.
+`%8+-2` beside `%4[5421]` moves the second answer down. Then eight bars go by before anything returns. `%16` is more bars than most sections have, and is counted in the song.
 
 ## Sections
 
@@ -148,3 +150,9 @@ Table: Names of sounds
 | Held | `pad` `strings` `choir` `drone` `tanpura` |
 
 The first letters are enough: `harps`. Any sound of the library can be used by its name. Each part already sits in its own octave, so `0` in the bass is low and `0` in the flute is high. Chords of `pad`, `comp` and `skank` stay in one octave as the harmony moves.
+
+## Related topics
+
+- [The command line](repl.md)
+- [Notation in strings](spl-notation.md)
+- [`song.line`](ref/cmd-song.md#song-line)
