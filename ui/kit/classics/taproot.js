@@ -22,14 +22,14 @@ function scene(G) {
     const each = ([a, b, ...more], held) => {
       const loud = more[4], on = loud != null && loud > 0.008, key = ['vol1', 'vol2', 'ring1', 'ring2', 'ring3', 'ring4', 'to1', 'to2', 'to3', 'to4', ...[1, 2, 3, 4].flatMap(i => ['root' + i, `root${i}_vol`]), 'freq2'].map(k => V.raw(k).toFixed(3)).join() + (held || '');
       field.tick(key, on, (cells, _, secs) => {
-        soft += ((on ? Math.sqrt(clamp(loud)) : 0) - soft) * Math.min(1, secs * 12); run = on ? run + secs * 8 : run; const lit = 0.74 + 0.30 * soft, mine = held && /^(tree|root)/.test(held) ? (held[0] === 't' ? +held[4] : +held[4] >> 1) : -1;
+        soft += ((on ? Math.sqrt(clamp(loud)) : 0) - soft) * Math.min(1, secs * 12); run = on ? run + secs * 8 : run; const lit = 0.92 + 0.40 * soft, mine = held && /^(tree|root)/.test(held) ? (held[0] === 't' ? +held[4] : +held[4] >> 1) : -1;
         for (let o = 0; o < 2; ++o) {
           // (every ring is a turn of the oscillator; a tone that is divided by N has the ones that N goes into, and a row of steps may move N)
           const own = V.raw('vol' + (o + 1)), step = Math.round((o ? b : a) || 0), moved = on && V.raw('run') >= 0.5 && Math.round(V.raw(`row${o + 1}_into`)) >= 1 && V.raw('range') >= 0.5 ? -Math.round(V.raw(KEY(o, step)) * 8) : 0, tones = [2 * o, 2 * o + 1].map(i => [clamp(div(V, i) + moved, 1, 16), V.raw(`root${i + 1}_vol`)]).filter(q => q[1] > 0.02);
           const near = clamp(o ? D.NEAR / 2 ** (V.raw('freq2') / 12) : D.NEAR, 2.6, 9), cx = (SRC[o] - FX) / FW * cols - 0.5, cy = D.RINGS / FH * rows - 0.5, much = Math.max(own, ...tones.map(q => q[1])), far = (G.phone ? 6 : 9) + 9 * much, bright = lit * (mine >= 0 && mine !== o ? 0.45 : 1), end = Math.min(rows, Math.round((HAND - GO - 20 - FY) / FH * rows)); if (much < 0.02) continue;
           for (let r = 0; r < end; ++r) for (let c = 0; c < cols; ++c) {
             const d = Math.hypot(c - cx, r - cy), t = (d - run) / near, j = Math.round(t), away = Math.abs(t - j) * near; if (away > 0.95 || d > far * 1.7) continue;
-            let v = own * 0.5; for (const [n, l] of tones) if (((j % n) + n) % n === 0) v = Math.max(v, 0.3 + 0.7 * l); v *= bright * (1 - away * away) * Math.exp(-((d / far) ** 2) * 0.8); if (v > 0.06) cells[2 * (c + r * cols) + o] = Math.min(1, v);
+            let v = own * 0.5; for (const [n, l] of tones) if (((j % n) + n) % n === 0) v = Math.max(v, 0.3 + 0.7 * l); v *= bright * (1 - away * away) * Math.exp(-((d / far) ** 2) * 0.55); if (v > 0.06) cells[2 * (c + r * cols) + o] = Math.min(1, v);
           } }
       }, !!held);
       divide.tick(key, on, cells => {

@@ -93,7 +93,7 @@ function alive(box, track, face, hand, G) {
   function figure(pen, a, secs, now) {
     const on = a.level > 0.004, loud = Math.min(1, Math.sqrt(a.level)), [cx, cy] = D.at(a.i), mark = on ? '' : 'rest ' + count; if (on || a.mark !== mark) { a.mark = mark; draw(a, secs, now, on); } // (at rest it is the settings', worked out when they change)
     const near = a.i === mine; pen.trace(a.line, (on ? 0.30 + 0.92 * loud : near ? 0.42 : 0.28) / Math.sqrt(a.turns), { shut: true, wide: 0.62, pace: 2.6 * 210 / D.FINE * D.R / 41 / Math.sqrt(a.turns) });
-    pen.word(on ? root.S88.noteName(a.note) : String(a.i + 1), cx, cy + D.SAY, on ? 0.62 + 0.35 * loud : near ? 0.8 : 0.5, { at: 'middle', size: 10 }); if (near) pen.line([cx - 16, cy + D.SAY + 4.5, cx + 16, cy + D.SAY + 4.5], 0.8, { wide: 0.55 });
+    const name = () => { pen.word(on ? root.S88.noteName(a.note) : String(a.i + 1), cx, cy + D.SAY, on ? 0.62 + 0.35 * tenth : near ? 0.8 : 0.5, { at: 'middle', size: 10 }); if (near) pen.line([cx - 16, cy + D.SAY + 4.5, cx + 16, cy + D.SAY + 4.5], 0.8, { wide: 0.55 }); }, tenth = Math.round(loud * 10) / 10; if (on) pen.keep('name' + a.i, `${a.note} ${tenth} ${near}`, name); else name();
   }
   /** the lines the four handles run on: where a thing is right, and how far it goes */
   const lines_ = pen => { for (let i = 0; i < 4; ++i) { const [x, y, w, t] = D.rail(i); pen.line([x - w, y, x + w, y], 0.34, { wide: 0.5 }); for (const s of [-1, -0.5, 0, 0.5, 1]) { const at = x + (i < 3 ? place(50 * s, w) : s * w), tall = s === 0 ? 9 : s % 1 ? 3 : 5; pen.line([at, y - tall, at, y + tall], s === 0 ? 0.5 : 0.34, { wide: 0.5 }); } pen.word(i < 3 ? String(i + 1) : 'FILTER', t, y + 4, 0.8, { at: 'middle', size: 10 }); } };
@@ -102,7 +102,7 @@ function alive(box, track, face, hand, G) {
     for (const a of arms) {
       const v = sound ? all || V.slot(a.i) : null, on = v && v.level > 0.004 ? '1' : '0', held = !!(v && v.held && on === '1'); a.level = v ? Math.min(1, v.level) : 0; if (on === '1') moving = true; if (v && on === '1') a.note = v.note; if (held && (!a.held || a.was !== v.note)) { a.since = now; a.was = v.note; } if (!held && a.held) { a.from = contour(a, now); a.let = now; } a.held = held; if (on !== a.on) { a.on = on; a.g.dataset.lit = on; }
     }
-    lit.tick(count, moving, (pen, secs) => { lines_(pen); for (const a of arms) figure(pen, a, secs, now); });
+    lit.tick(count, moving, (pen, secs) => { pen.keep('rails', 0, () => lines_(pen)); for (const a of arms) { if (a.level > 0.004) figure(pen, a, secs, now); else pen.keep('arm' + a.i, `${count} ${a.i === mine}`, () => figure(pen, a, secs, now)); } });
   };
   see.pause = () => { V.stop(); lit.pause(); }; return see;
 }

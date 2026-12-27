@@ -14,12 +14,12 @@ const K = q => (q < 0.9 ? 2 * Math.pow(Math.max(1e-6, q / 0.9), 0.55) : 2 + 3.2 
 const den = (w, k) => Math.max(0.03, Math.hypot(1 - w * w, (2 - Math.min(1.97, k)) * w)), lowAt = (o, q) => 1 / den(2 ** o, K(q)), highAt = (o, q) => { const w = 2 ** o; return w * Math.hypot(1, w) / den(w, K(q)); };
 /** SEEN the glass; L and R where the scale ends, B the nearest ribbon, BACK how much higher and IN how much narrower the furthest is, TALL a dB in px; a handle is
  *  at LOW with no peak and PULL higher with all of it */
-const DP = () => root.S88Display, ROWS = 9, EVERY = 0.24, MANY = 250;
-const desk = { SEEN: [13, 13, 824, 278], L: 66, R: 790, B: 246, BACK: 90, IN: 0.17, LOW: 112, PULL: 36, TALL: 1.95, dot: 1.7, TICKS: [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000], HEAD: 28 }, phone = { SEEN: [13, 13, 354, 254], L: 42, R: 342, B: 220, BACK: 68, IN: 0.15, LOW: 108, PULL: 32, TALL: 1.55, dot: 1.5, TICKS: [20, 100, 500, 2000, 10000], HEAD: 27 };
+const DP = () => root.S88Display, ROWS = 9, EVERY = 0.24;
+const desk = { SEEN: [13, 13, 824, 278], L: 66, R: 790, B: 246, BACK: 90, IN: 0.17, LOW: 112, PULL: 36, TALL: 1.95, dot: 1.7, MANY: 250, TICKS: [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000], HEAD: 28 }, phone = { SEEN: [13, 13, 354, 254], L: 42, R: 342, B: 220, BACK: 68, IN: 0.15, LOW: 108, PULL: 32, TALL: 1.55, dot: 1.5, MANY: 200, TICKS: [20, 100, 500, 2000, 10000], HEAD: 27 };
 /** what a wave has at N times its pitch: a saw, a triangle, or a pulse that is up for W of its turn */
 const SAW = n => 0.64 / n, TRI = n => (n & 1 ? 0.81 / (n * n) : 0), PULSE = w => n => 1.27 / n * Math.abs(Math.sin(Math.PI * n * w));
 /** what comes out of the mixer for a note of HZ, along the scale: 0 to 1 over 48 dB (src/stellate88/UnitSnapper.cpp) */
-function mixer(V, hz) {
+function mixer(V, hz, MANY) {
   const w1 = Math.round(V.raw('wave1')), w2 = Math.round(V.raw('wave2')), f1 = hz * 2 ** (Math.round(V.raw('foot1')) - 2), f2 = hz * 2 ** (Math.round(V.raw('foot2')) - 1 + V.raw('freq2') / 12), one = w1 === 3 ? () => 0 : [TRI, SAW, PULSE(0.5 - 0.46 * V.raw('width'))][w1], two = w2 ? PULSE(w2 === 2 ? 0.22 : 0.5) : SAW;
   const v1 = 0.77 * V.raw('vol1') ** 2, v2 = w2 === 3 ? 0 : 0.77 * V.raw('vol2') ** 2, ring = 0.9 * V.raw('ring') ** 2 + (w2 === 3 ? 0.9 * V.raw('vol2') ** 2 : 0), all = [], add = (f, a) => { if (f > 16 && f < 17000 && a > 1e-4) all.push([f, a]); };
   for (let n = 1; n <= 60; ++n) { add(f1 * n, v1 * one(n)); add(f2 * n, v2 * two(n)); } if (ring > 0.001) for (let m = 1; m <= 6; ++m) for (let n = 1; n <= 6; ++n) { const a = 0.5 * ring * one(m) * two(n); add(Math.abs(m * f1 - n * f2), a); add(m * f1 + n * f2, a); }
@@ -33,14 +33,14 @@ function scene(G) {
   const D = G.phone ? phone : desk, { L, R, B } = D, [SX, SY, SW, SH] = D.SEEN, x = v => L + (R - L) * v, up = q => D.LOW - D.PULL * q, at = [G.box[0] + SX, G.box[1] + SY, SW, SH];
   const light = { html: `${DP().screen(at, ' data-sn-tube')}${DP().shine(at)}${DP().house('tube', at)}`, tick(box, track, V) {
     const T = root.S88True, voices = T.voices(() => (T.sounds(track) ? { t: track } : null)), lit = DP().view(box.querySelector('[data-sn-tube]'), 'raster', { w: SW, h: SH, dot: D.dot, fades: 0.055 }), rows = /** @type {any[]} */ ([]); let due = 0, still = ROWS;
-    let mix = null, mixed = '';
+    const { MANY } = D; let mix = null, mixed = '';
     /** what gets through, ribbon by ribbon: HP and LP on the scale, IN what comes in (null: the filters alone), BY how many octaves it is bent, and how loud */
     const ribbon = (hp, lp, in_, by, loud) => { const s = new Float32Array(MANY + 1), p = V.raw('hp_peak'), q = V.raw('lp_peak'), off = Math.round(by * MANY / OCT); for (let i = 0; i <= MANY; ++i) { const v = i / MANY, db = 20 * Math.log10(highAt((v - hp) * OCT, p) * lowAt((v - lp) * OCT, q) + 1e-6), h = Math.max(0, 30 + clamp(db, -30, 15)) * D.TALL; s[i] = in_ ? h * (0.05 + 0.95 * (in_[i - off] || 0)) * (0.34 + 0.72 * loud) : h * 0.72; } return { s, loud, on: !!in_ }; };
     const each = (seen, held) => {
       const on = T.sounds(track); let best = null; if (on) for (let i = 0; i < 6; ++i) { const s = voices.slot(i); if (s && s.level > 0.004 && (!best || s.level > best.level)) best = s; }
       const live = on && best && seen[0] != null, hp = live ? seenAt(seen[0]) : V('hp_cutoff'), lp = live ? seenAt(seen[1]) : V('lp_cutoff');
       const key = [V('hp_cutoff'), V('lp_cutoff'), V.raw('hp_peak'), V.raw('lp_peak'), held || ''].join(), at_ = `${Math.round(20 * 800 ** hp)} ${Math.round(20 * 800 ** lp)}`, moving = !!live || still < ROWS;
-      if (live) { const now = [best.note, ...['tune', 'wave1', 'foot1', 'width', 'vol1', 'wave2', 'foot2', 'freq2', 'vol2', 'ring'].map(V.raw)].join(); if (now !== mixed) { mixed = now; mix = mixer(V, 440 * 2 ** ((best.note + V.raw('tune') - 69) / 12)); } }
+      if (live) { const now = [best.note, ...['tune', 'wave1', 'foot1', 'width', 'vol1', 'wave2', 'foot2', 'freq2', 'vol2', 'ring'].map(V.raw)].join(); if (now !== mixed) { mixed = now; mix = mixer(V, 440 * 2 ** ((best.note + V.raw('tune') - 69) / 12), MANY); } }
       if (key !== each.was) { each.was = key; if (!live) { /* (a hand moves every ribbon at once: they are one setting) */ rows.length = 0; still = ROWS; } }
       if (at_ !== each.at) { each.at = at_; box.dataset.snHz = at_; } lit.tick(key, moving, (pen, secs) => {
         const now = ribbon(hp, lp, live ? mix : null, live ? V.raw('pitch_lfo') ** 2 * (seen[3] || 0) : 0, live ? clamp(Math.sqrt(best.level)) : 0); while (rows.length < ROWS) rows.push(ribbon(V('hp_cutoff'), V('lp_cutoff'), null, 0, 0)); due += secs; while (due >= EVERY) { due -= EVERY; rows.unshift(now); rows.length = ROWS; still = live ? 0 : still + 1; }
@@ -48,10 +48,10 @@ function scene(G) {
         for (let i = ROWS - 1; i >= 0; --i) { const k = (i + 0.6 + (live || still < ROWS ? due / EVERY : 0)) / ROWS; if (k > 1) continue; put(rows[i], k, (rows[i].on ? 0.26 + 0.26 * rows[i].loud : 0.30) * (1 - 0.6 * k)); }
         put(now, 0, live ? 2.1 : 1.1);
         // the scale, in the machine's own letters
-        for (let i = 0; i <= 40; ++i) { const o = i / 4, v = o / OCT; if (v > 1) break; pen.line([x(v) - SX, B - SY + 7, x(v) - SX, B - SY + (i % 4 ? 9.5 : 12.5)], 0.45); } for (const f0 of D.TICKS) pen.word(f0 < 1000 ? String(f0) : f0 / 1000 + 'K', clamp(x(Math.log(f0 / 20) / Math.log(800)) - SX, 14, SW - 24), B - SY + 30, 0.72, { at: 'middle' });
-        const word = (name, k, side) => { const a = side ? SW - 22 : 22; const h = V.raw(k ? 'lp_cutoff' : 'hp_cutoff'); pen.word(name, a, D.HEAD, 0.82, { at: side ? 'end' : 'start' }); pen.word(`${said(h)}HZ`.replace('KHZ', ' KHZ').replace(/(\d)HZ/, '$1 HZ'), a, D.HEAD + 9.5 * D.dot + 1, 1.05, { at: side ? 'end' : 'start' }); }; word('HIGH-PASS', 0, 0); word('LOW-PASS', 1, 1);
+        pen.keep('scale', 0, () => { for (let i = 0; i <= 40; ++i) { const o = i / 4, v = o / OCT; if (v > 1) break; pen.line([x(v) - SX, B - SY + 7, x(v) - SX, B - SY + (i % 4 ? 9.5 : 12.5)], 0.45); } for (const f0 of D.TICKS) pen.word(f0 < 1000 ? String(f0) : f0 / 1000 + 'K', clamp(x(Math.log(f0 / 20) / Math.log(800)) - SX, 14, SW - 24), B - SY + 30, 0.72, { at: 'middle' }); });
+        const word = (name, k, side) => { const a = side ? SW - 22 : 22; const h = V.raw(k ? 'lp_cutoff' : 'hp_cutoff'); pen.word(name, a, D.HEAD, 0.82, { at: side ? 'end' : 'start' }); pen.word(`${said(h)}HZ`.replace('KHZ', ' KHZ').replace(/(\d)HZ/, '$1 HZ'), a, D.HEAD + 9.5 * D.dot + 1, 1.05, { at: side ? 'end' : 'start' }); }; pen.keep('said', V.raw('hp_cutoff') + ' ' + V.raw('lp_cutoff'), () => { word('HIGH-PASS', 0, 0); word('LOW-PASS', 1, 1); });
         // each edge down to where it is set; and where it is at the moment, if something moves it
-        for (const [k, set, now] of [['hp', V('hp_cutoff'), hp], ['lp', V('lp_cutoff'), lp]]) { const a = x(set) - SX, top = up(V.raw(k + '_peak')) - SY + 15, y = B - SY + 9; for (let q = B - SY; q > top; q -= 3 * D.dot) pen.point(a, q, held === k ? 1.1 : 0.55, D.dot * 0.45);
+        for (const [k, set, now] of [['hp', V('hp_cutoff'), hp], ['lp', V('lp_cutoff'), lp]]) { const a = x(set) - SX, top = up(V.raw(k + '_peak')) - SY + 15, y = B - SY + 9; pen.keep(k, [a, top, held === k].join(), () => { for (let q = B - SY; q > top; q -= 3 * D.dot) pen.point(a, q, held === k ? 1.1 : 0.55, D.dot * 0.45); });
           if (live) { const b = clamp(x(clamp(now)) - SX, 6, SW - 6), d = D.dot; for (let i = 0; i < 5; ++i) pen.line([b - i * d, y - 5 * d + i * d * 1.4, b + i * d, y - 5 * d + i * d * 1.4], 1.7); if (Math.abs(b - a) > 6) pen.line([a, y - 0.4, b, y - 0.4], 0.9); } }
       }, !!held);
     };
