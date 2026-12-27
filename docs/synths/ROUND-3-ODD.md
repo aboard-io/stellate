@@ -9,7 +9,7 @@ Pictures: `odd-NAME-desk.jpg`, `odd-NAME-phone.jpg` beside this file.
 **All five drum machines.** The blue handles stand on what they change and go exactly where the hand goes. The rest of
 the picture is a tap, or on a phone scrolls the page. A picture gives its `hands(c)`, and ui/kit/drum-bench.js draws
 them and finds them. Steps and TUNE go through `S88Hold`: Escape or a second finger takes all of it back. A step
-is lit as the finger passes it. On a phone a finger that goes up or down over the steps scrolls. An accent that waits for
+is lit as the finger passes it. On a phone a finger that goes up or down over the steps scrolls. With a real finger a draw across the steps stopped after the first one, because the lane was drawn again under the hand; now it waits. An accent that waits for
 a hit stays with its pattern. Letters are 14 px.
 
 | | |

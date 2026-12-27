@@ -158,9 +158,9 @@ const voices = (el, o) => el.querySelectorAll('[data-cl-voice]').forEach(b => { 
 function tick(el, o) {
   const state = stateOf(o), { tr, pat } = pattern(o), m = DM().of(tr); if (!m || m.id !== o.machine.id) return; /* (another machine's kit is on the track, and its face is on its way) */
   const own = inner(o) ? RT().where(o.track, o.unit) : -1, lane = own >= 0 ? own : o.track, at = playing() && M().playSteps ? /* (one with no cord out goes round with its rack, unheard) */ Math.floor(M().playSteps[lane]) : -1, step = at >= 0 ? at % pat.len : -1;
-  if (!still(pat, state.seen) && !el.querySelector('.cl-drums:active')) { if (state.seen) state.wait.clear(); /* (another beat: what waited for a hit was the last one's) */ state.seen = pat; o.redraw(); }
+  if (!still(pat, state.seen) && !root.S88Hold.held && !el.querySelector('.cl-drums:active')) { if (state.seen) state.wait.clear(); /* (another beat: what waited for a hit was the last one's) */ state.seen = pat; o.redraw(); }
   const per = o.fold === 8 && o.bench.card ? 8 : PER, first = state.page * PER + (per === 8 && state.half ? 8 : 0);
-  if (step >= 0 && Math.floor(step / per) * per !== first && !el.querySelector('.cl-lane').contains(document.activeElement) && !el.querySelector('.cl-drums:active')) { turnTo(state, step); o.redraw(); }
+  if (step >= 0 && Math.floor(step / per) * per !== first && !el.querySelector('.cl-lane').contains(document.activeElement) && !root.S88Hold.held && !el.querySelector('.cl-drums:active')) { turnTo(state, step); o.redraw(); }
   const box = el.querySelector('.cl-lane'); if (o.lit === step && o.box === box) return; o.lit = step; o.box = box; const head = box.querySelector('[data-cl-head]'), c = step - state.page * PER;
   if (head) { head.setAttribute('visibility', step >= 0 && c >= 0 && c < PER ? 'visible' : 'hidden'); head.setAttribute('x', o.left + c * o.col); }
   box.querySelectorAll('[data-cl-lamp]').forEach(l => { const on = (l.dataset.on === '1') !== (Number(l.dataset.clLamp) === step); l.classList.toggle('is-lit', on); l.style.setProperty('--v', on ? 0.8 : 0); }); // (the step that plays turns its lamp over)
