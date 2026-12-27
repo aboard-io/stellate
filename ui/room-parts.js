@@ -28,53 +28,50 @@ const GROUPS = {
   paper: ['kit/sketch-paper.js'],
   sketch: ['west-distributor.js', 'synthbook-sheet.js'],
   modeld: ['model-d-dsp.js', 'model-d.js'],
-  synthbook: ['synthbook/page.js', 'synthbook.js'],
+  synthbook: ['kit/sketch-scene.js', 'synthbook/leaf.js', 'synthbook/page.js', 'synthbook.js'],
   rack: ['kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-line.js', 'kit/classic-pegs.js',
-    'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/drum-beats.js', 'kit/drum-bench.js', 'kit/scene.js', 'kit/classic-hands.js', 'kit/classic-lay.js', 'kit/classics/pictured.js',
+    'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/drum-beats.js', 'kit/drum-bench.js', 'kit/reach.js', 'kit/display.js', 'kit/scene.js', 'kit/classic-hands.js', 'kit/classic-lay.js', 'kit/classics/pictured.js',
     ...['silverfish', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer', 'boom', 'club', 'mayfly', 'sideboard', 'jacquard', 'glass', 'cascade', 'walnut', 'quintet', 'fieldcase', 'chandelier', 'promenade', 'turnstile',
       'vespers', 'orrery', 'wavecube', 'bellwether', 'roundelay', 'brigade', 'spindrift', 'dronelab', 'fourthhand', 'sextant', 'eightyfive'].map(n => `kit/classics/${n}.js`),
     'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js',
     'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js'],
   labs: ['kit/life.js', 'life-lab.js', 'workshop.js', 'studio-labs.js'],
-  benches: ['optical-labs.js', 'sound-workshops.js'],
-  buchla: ['buchla-100.js'],
+  benches: ['sound-workshops.js'],
+  visuals: ['visual-lab.js'],
   track: ['track-studio.js'],
   previews: ['sys-previews.js', 'kit/genre-picks.js'],
   ink: ['print-ink.js'],
   sheets: ['sheets-panel.js'],
-  'post-office': ['post-office-art.js', 'post-office.js'],
   stoats: ['stoats-art.js', 'stoats-land.js', 'stoats-easel.js', 'stoats-stage.js', 'stoats-book.js', 'stoats-coach.js', 'stoats-shelf.js', 'stoats.js'],
-  'ant-farm': ['ant-farm-art.js', 'ant-farm.js'],
-  handwriting: ['tuning-ui.js', 'lock-pick.js', 'handwriting-art.js', 'handwriting.js', 'handwriting-sheet.js', 'handwriting-room.js'],
-  fork: ['fork-sound.js', 'fork-art.js', 'fork.js'],
-  moth: ['moth-art.js', 'moth.js'],
+  lock: ['tuning-ui.js', 'lock-pick.js'],
+  handwriting: ['handwriting-art.js', 'handwriting.js', 'handwriting-sheet.js', 'handwriting-room.js'],
   'third-copy': ['third-copy-art.js', 'third-copy.js'],
   'advance-notice': ['advance-notice-art.js', 'advance-notice.js'],
-  aquarium: ['aquarium-art.js', 'aquarium.js'],
   unruly: ['unruly-art.js', 'unruly.js'], // (frogs, tide, purl and proof)
-  'bad-translator': ['bad-translator-art.js', 'bad-translator.js'],
+  yard: ['yard-art.js', 'yard.js'],
   weather: ['weather-art.js', 'weather.js'],
   controls: ['controls-screen.js', 'controls-panel.js'],
   table: [], // (its things are files of their own: things())
 };
 /** @type {Record<string, string[]>} */
-const NEEDS = { drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], tape: ['print'], buchla: ['labs', 'rack'],
-  track: ['studio'], table: ['tape', 'previews'], 'post-office': ['ink'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
+const NEEDS = { handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
+  track: ['studio'], table: ['tape', 'previews'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
 /** @type {Record<string, string[]>} */
 const STYLES = {
   loop: ['kit/lesson-loop.css'],
   lesson: ['kit/lesson.css', 'kit/lesson-rack.css', 'kit/lesson-decks.css', 'kit/lesson-notes.css', 'theory-ring.css', 'kit/lesson-rhythm.css', 'kit/lesson-voices.css', 'kit/lesson-pitch.css', 'kit/lesson-melody.css',
     'kit/lesson-chords.css', 'kit/lesson-colour.css', 'kit/lesson-chance.css', 'kit/lesson-sound.css', 'kit/lesson-words.css', 'kit/lesson-writing.css'],
-  synthbook: ['synthbook/page.css'],
+  synthbook: ['synthbook/page.css', 'synthbook/leaf.css'],
   table: ['kit/plain.css', 'tape-table.css', 'table/table.css'],
   controls: ['kit/plain.css', 'controls-panel.css'],
+  visuals: ['visual-lab.css'],
 };
-for (const k of ['post-office', 'stoats', 'ant-farm', 'handwriting', 'fork', 'moth', 'third-copy', 'advance-notice', 'aquarium', 'unruly', 'bad-translator', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
+for (const k of ['stoats', 'handwriting', 'third-copy', 'advance-notice', 'unruly', 'yard', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
 /** the groups of a lab that has not one of its own name */
-const LABS = /** @type {Record<string, string[]>} */ ({ 'fourth-hand': ['fourth'], 'stellate-85': ['eightyfive'], 'tape-table': ['tape'], videotape: ['tape'], 'west-distributor': ['rack'], 'model-d': ['modeld'], 'buchla-100': ['buchla'],
-  frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], film: ['benches'], glitch: ['benches'], radiophonic: ['benches'], 'chord-harp': ['benches'], graphical: ['benches'] });
+const LABS = /** @type {Record<string, string[]>} */ ({ 'fourth-hand': ['fourth'], 'stellate-85': ['eightyfive'], 'tape-table': ['tape'], videotape: ['tape'],
+  motion: ['yard'], frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], radiophonic: ['benches'], 'chord-harp': ['benches'] });
 const FACES = /** @type {Record<string, string>} */ ({ fourth: 'fourth', s85: 'eightyfive', drone: 'drone', frame: 'studio' });
-const VIDEO = ['film', 'glitch', 'graphical', 'videotape', 'tape-table'];
+const VIDEO = ['visuals', 'videotape', 'tape-table'];
 
 /** @param {string} id @returns {string[]} */
 const of = id => {

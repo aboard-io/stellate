@@ -58,7 +58,7 @@
   ],
   "relatives": [
     {
-      "to": "synth/modular/vcs3",
+      "to": "synth/modular/pin-matrix",
       "why": "the workshop bought these when the bench had grown too slow"
     },
     { "to": "synth/modular/west-distributor", "why": "another bench where nothing is a keyboard" },

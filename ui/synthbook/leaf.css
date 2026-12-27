@@ -1,0 +1,67 @@
+/* A PAGE OF THE SYNTH BOOK (ui/synthbook/leaf.js), and the book's contents. Ink on paper; .is-clean is the book with sketching off:
+ * white, the app's own type, straight lines. */
+.is-leaf .lf { max-width: 1180px; margin: 0 auto; padding: 0 var(--side) 40px; }
+.is-leaf .bk-top { padding: 6px 0; justify-content: flex-start; gap: 18px; }
+.is-leaf .bk-top button { white-space: nowrap; }
+.lf-gap { flex: 1; }
+.bk .lf-look { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--sans); color: var(--bk-ink); text-decoration: none; }
+.lf-look::before { content: ''; width: 34px; height: 20px; border-radius: 10px; border: 1.5px solid var(--bk-ink); background: radial-gradient(circle at 9px 50%, var(--bk-ink) 5.5px, transparent 6px); }
+.lf-look[aria-pressed=true]::before { background: radial-gradient(circle at 22px 50%, var(--paper) 5.5px, transparent 6px), var(--bk-ink); }
+.is-leaf h1 { font-size: clamp(32px, 4.4vw, 54px); }
+.is-leaf h2 { margin-bottom: 8px !important; }
+.lf-sketch { margin: 14px 0 18px; display: grid; justify-items: center; min-height: 200px; align-items: center; }
+.lf-sketch > svg { display: block; max-width: 100%; height: auto; }
+.lf-sketch.is-sheet { max-height: 62vh; overflow: hidden; }
+.lf-sketch.is-sheet > svg { width: auto; max-height: 62vh; pointer-events: none; }
+.sk text, .sk-plain-writing, .is-clean text { font-family: var(--sans); }
+.is-on .sk.is-model [data-live=sound] { stroke-width: calc(1.8px + var(--vu, 0) * 5px); }
+.is-on .sk.is-model [data-live=air] { opacity: calc(.35 + var(--vu, 0) * .65); }
+
+.lf-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); border: solid var(--bk-ink); border-width: 1px 0; }
+.lf-part { padding: 14px 20px 18px; min-width: 0; }
+.lf-part:first-child { padding-left: 0; } .lf-part:last-child { padding-right: 0; }
+.lf-part + .lf-part { border-left: 1px solid var(--edge); }
+.is-leaf .bk-play { flex-direction: row; width: 100%; min-height: 52px; margin-bottom: 10px; }
+.lf-seg { display: flex; flex-wrap: wrap; align-items: start; gap: 6px; }
+.bk .lf-seg button { flex: 1 1 auto; min-height: 45px; padding: 0 12px; border: 1.5px solid var(--bk-ink); border-radius: 10px; font: 500 14px var(--sans); text-align: center; touch-action: manipulation; }
+.bk .lf-seg button[aria-pressed=true] { background: var(--bk-ink); color: var(--paper); }
+.lf-dials { display: grid; gap: 6px; }
+.lf-dials .rg { height: 46px; font: 500 14px var(--sans); --mod: 6px; }
+.lf-out { display: block; width: 100%; height: 118px; margin-bottom: 10px; }
+.lf-ways { display: flex; flex-wrap: wrap; align-items: start; gap: 6px 14px; } .lf-ways .lf-seg { flex: 1 1 190px; }
+.lf-keys { position: relative; height: 116px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bk .lf-keys button { position: absolute; top: 0; height: 100%; border: 1.5px solid var(--bk-ink); border-radius: 0 0 6px 6px; background: #fffdf8; pointer-events: auto; }
+.bk .lf-keys .is-black { height: 62%; background: var(--bk-ink); z-index: 1; }
+.bk .lf-keys button.is-down { background: var(--gone); }
+.lf-say { color: var(--gone); padding-top: 12px !important; font: 500 15px/1.4 var(--sans); }
+.lf-words { max-width: 40em; padding-top: 20px !important; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; }
+.lf-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 20px 0 30px; }
+.bk .lf-use { min-height: 50px; padding: 0 22px; border-radius: 10px; background: var(--gone); color: #fff; font: 600 15px var(--sans); }
+.bk .lf-link { min-height: 45px; font: 600 15px var(--sans); text-decoration: underline; text-underline-offset: 4px; }
+.is-leaf .bk-foot { padding-left: 0; padding-right: 0; }
+
+/* the contents */
+.bk-jumps { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin-top: 12px; font: 500 15px var(--sans); }
+.bk-jumps b { flex: 0 0 64px; font-weight: 600; } .bk-jumps button { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.bk-ways { display: flex; flex-wrap: wrap; gap: 0 26px; align-items: center; } .bk-ways .bk-notebook { margin-top: 0 !important; }
+.bk-contents section > div p { font-size: 15px; line-height: 1.4; color: var(--soft); margin-top: 6px; }
+.bk-thumb svg.sk { width: auto; }
+
+/* sketching off */
+.bk.is-clean { --paper: #fff; --edge: #dfe3e3; --bk-ink: #1c1e21; --soft: #59626a; --wash: #f1f3f3; --serif: var(--sans); }
+.is-clean h1 { font-weight: 650; letter-spacing: -.02em; }
+.is-clean .bk-sentence { font-style: normal; }
+.is-clean .lf-words { font-size: 17px; }
+.is-clean .lf-keys button:not(.is-black) { background: #fff; }
+
+@media (max-width: 760px) {
+  .is-leaf .bk-top { gap: 14px; }
+  .is-leaf .bk-top button:first-child { display: none; }
+  .lf-sketch { margin: 8px 0 12px; min-height: 150px; }
+  .lf-row { grid-template-columns: minmax(0, 1fr); }
+  .lf-part { padding: 12px 0 14px; } .lf-part + .lf-part { border-left: 0; border-top: 1px solid var(--edge); }
+  .bk .lf-seg button { padding: 0 10px; }
+  .bk-contents section { grid-template-columns: minmax(0, 1fr); }
+  .bk-contents section ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .is-on .sk.is-model [data-live] { stroke-width: 3px; opacity: 1; } }

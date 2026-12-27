@@ -1,8 +1,6 @@
 [
  "ui/bridge.js -> song S88",
  "ui/bridge.js -> song S88Boot",
- "ui/buchla-100.js -> studio S88Export",
- "ui/buchla-100.js -> studio S88Workshop",
  "ui/doc-cells-plane.js -> studio S88Rooms",
  "ui/doc-cells-plane.js -> studio S88Surface",
  "ui/drone-lab.js -> rack S88Hosts",

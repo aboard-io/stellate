@@ -86,11 +86,11 @@
   ],
   "relatives": [
     {
-      "to": "synth/analog/juno60",
+      "to": "synth/analog/six-voice-chorus",
       "why": "the same thrift, from another maker"
     },
     {
-      "to": "synth/analog/solina",
+      "to": "synth/analog/string-ensemble",
       "why": "three walkers, and an organ in place of a synthesizer"
     }
   ],

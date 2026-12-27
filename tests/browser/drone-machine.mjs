@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {chromium} from './site.mjs';
 import {room} from './room.mjs';
 const browser = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']}), errors = [];
-const open = async o => { const p = await room(await browser.newContext(o), 'lab:drone', {errors}); p.setDefaultTimeout(30000); await p.waitForSelector('.dl'); await p.getByRole('radio', {name: 'Machine', exact: true}).click(); await p.waitForFunction(() => S88DroneMachine.state.wheels[3].felt && S88.TABLE_ROM.some(x => x.name === 'VOWEL CUBE')); await p.waitForTimeout(700); return p; };
+const open = async o => { const p = await room(await browser.newContext(o), 'lab:drone', {errors}); p.setDefaultTimeout(30000); await p.waitForSelector('.dl'); await p.getByRole('radio', {name: 'Clockwork', exact: true}).click(); await p.waitForFunction(() => S88DroneMachine.state.wheels[3].felt && S88.TABLE_ROM.some(x => x.name === 'VOWEL CUBE')); await p.waitForTimeout(700); return p; };
 const snap = async (p, name) => { if (process.env.PICTURES) await p.locator('.dm-plate').screenshot({path: join(process.env.PICTURES, name + '.png')}); };
 try {
   const p = await open({viewport: {width: 1400, height: 1100}}), st = () => p.evaluate(() => JSON.parse(JSON.stringify(S88DroneLab.runtime.state))), get = f => p.evaluate(`(${f})(S88DroneMachine.state)`);

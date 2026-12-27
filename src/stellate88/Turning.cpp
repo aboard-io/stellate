@@ -81,6 +81,9 @@ float* turnPlace(Song& s, const TurnKey& k) {
     case MIX_BUS: { BusSettings& b = s.mix.bus; float* const at[8] = { nullptr, &b.thr, &b.ratio, &b.atk, nullptr, &b.make, &b.mix, &b.hp }; return k.c > 0 && k.c < 8 ? at[k.c] : nullptr; } // (its release's 0 is AUTO)
     case MIX_TRK_LEVEL: return t ? &t->level : nullptr;
     case MIX_TRK_PAN: return t ? &t->pan : nullptr;
+    case MIX_TRK_DEPTH: return t && t->depth >= 0 ? &t->depth : nullptr; // (one that is not on the stage has no place to move)
+    case MIX_BUS_DEPTH: return g && g->depth >= 0 ? &g->depth : nullptr;
+    case MIX_STAGE: { float* const at[4] = { &s.stage.size, &s.stage.walls, &s.stage.ear, &s.stage.mix }; return s.stage.here && k.c >= 0 && k.c < 4 ? at[k.c] : nullptr; }
     case MIX_TRK_WIDTH: return t ? &t->width : nullptr;
     case MIX_TRK_SEND: return t && snd ? &t->sends[k.c] : nullptr;
     case MIX_TRK_VEC_X: return t ? &t->vecX : nullptr;
@@ -120,7 +123,6 @@ bool knobSteps(int type, int q) {
     case INS_SPONSOR: m = 5; break;
     case INS_GRANULAR: m = 64; break;
     case INS_AMP: m = 32; break;
-    case INS_POST: m = 0x1FC1; break;
     case INS_WEATHER: m = 48; break;
     case INS_PITCHFIX: m = 0x87; break;
     default: break;

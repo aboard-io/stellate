@@ -131,10 +131,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [An LFO out of a wave cube](../modulation.md#an-lfo-out-of-a-wave-cube), Modulation
 - [Analog](ref-wavetables.md#analog), Wave cubes
 - [Analysis](../song-format.md#analysis), The song format
-- [Ant Farm](../studios.md#ant-farm), Studios and rooms
 - [Any value](../spl-tests.md#any-value), Tests
 - [Anywhere](ref-keys.md#anywhere), Keyboard shortcuts
-- [AQUARIUM](ref-inserts.md#aquarium), Insert effects
 - [arco](ref-articulations.md#arco), Articulations
 - [Arithmetic](../one-line.md#arithmetic), A song in one line
 - [Arithmetic](../spl-expressions.md#arithmetic), Expressions
@@ -157,7 +155,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [Backdrops](../spl-pictures.md#backdrops), Picture programs
 - [Backwards](../studios.md#backwards), Studios and rooms
-- [Bad Translator](../studios.md#bad-translator), Studios and rooms
 - [Band and composer commands](cmd-band.md)
 - [Bands](../effects.md#bands), The effect block
 - [Bass](ref-wavetables.md#bass), Wave cubes
@@ -475,7 +472,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Following the parts of the song](../video.md#following-the-parts-of-the-song), Video
 - [Following the tempo of the song](../recording.md#following-the-tempo-of-the-song), Recording audio
 - [For](../spl-statements.md#for), Statements
-- [Fork](../studios.md#fork), Studios and rooms
 - [Form](../theory.md#form), Music of the world
 - [Form and colour lesson commands](cmd-colour.md)
 - [FORMANT](ref-inserts.md#formant), Insert effects
@@ -749,7 +745,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [More than one voice](../voices.md#more-than-one-voice), Voices and lyrics
 - [Morph](../song-format.md#morph), The song format
 - [MORTAR](ref-inserts.md#mortar), Insert effects
-- [MOTH](ref-inserts.md#moth), Insert effects
 - [Motion commands](cmd-motion.md)
 - [Motion scene](../song-format.md#motion-scene), The song format
 - [Move everything to another key](../spl-cookbook.md#move-everything-to-another-key), Recipes
@@ -919,7 +914,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Playing tracks through a bus](../mixing.md#playing-tracks-through-a-bus), Mixing
 - [Playing tracks through a bus](../tracks.md#playing-tracks-through-a-bus), Tracks
 - [PLUCK](ref-operators.md#pluck), Operators
-- [POST OFFICE](ref-inserts.md#post-office), Insert effects
 - [Precedence](../spl-expressions.md#precedence), Expressions
 - [Prepare a piano](../studios.md#prepare-a-piano), Studios and rooms
 - [Presets](../racks.md#presets), Modular racks
@@ -1176,7 +1170,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Tests in a script](../spl-stability.md#tests-in-a-script), Stability and versions
 - [Text](../spl.md#text), SPL, a tour
 - [Text that stands for music](../spl-lexical.md#text-that-stands-for-music), Lexical structure
-- [The aquarium](../studios.md#the-aquarium), Studios and rooms
 - [The bar](../studio-window.md#the-bar), The window
 - [The bar](ref-controls.md#the-bar), Controls
 - [The beat library](lib-beat.md)
@@ -1307,7 +1300,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The menu of the song](../files.md#the-menu-of-the-song), Songs and files
 - [The mixer](../mixing.md#the-mixer), Mixing
 - [The monos library](lib-monos.md)
-- [The moth](../studios.md#the-moth), Studios and rooms
 - [The motif-ops library](lib-motif-ops.md)
 - [The motif-pitch library](lib-motif-pitch.md)
 - [The motif-scale library](lib-motif-scale.md)
@@ -1332,7 +1324,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The pitch library](lib-pitch.md)
 - [The plan](../grand-tour.md#the-plan), The grand tour
 - [The players of a genre](../genres.md#the-players-of-a-genre), Genres and the composer
-- [The post office](../studios.md#the-post-office), Studios and rooms
 - [The presets library](lib-presets.md)
 - [The pro-compose library](lib-pro-compose.md)
 - [The pulse and its wheels](../studios.md#the-pulse-and-its-wheels), Studios and rooms

@@ -1,0 +1,8 @@
+# The Yard, to listen to: three starts, each written as an ordinary pattern on a track of its own.
+#   node tools/spl.js docs/motion-lab/listen.spl OUT.json      then open OUT.json in the app, or run this script there
+yard.use value="moon"
+yard.keep track=1
+yard.use value="shaken"
+yard.keep track=2
+yard.use value="rings"
+yard.keep track=3

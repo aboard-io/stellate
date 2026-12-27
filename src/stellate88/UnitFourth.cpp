@@ -61,8 +61,8 @@ struct FourthHand final : Unit {
         Clock c; c.sr = sr; c.bpm = song.bpm; c.inc16 = song.step * 4; c.pos16 = (song.beat + song.step * since) * 4; c.running = song.running;
         FxCtx x; x.pos16 = c.pos16; x.inc16 = c.inc16; x.bpm = c.bpm; x.running = c.running; x.held = cranked; x.lowest = x.note = cranked ? 0 : -1; x.velocity = vel; x.tune = song.tune; x.seed = 0x5338u;
         StruckNotes hand;
-        if (song.struck != nullptr) { for (int k = 0; k < song.struck->n; ++k) { const auto& q = song.struck->now[k]; const int i = q.at - song.at; if (i >= 0 && i < BLOCK && q.note >= 12) hand.add(i, std::max(12, q.note + shift), false); } }
-        else if (held && !down) hand.add(0, std::max(12, key), false);
+        if (song.struck != nullptr) { for (int k = 0; k < song.struck->n; ++k) { const auto& q = song.struck->now[k]; const int i = q.at - song.at; if (i >= 0 && i < BLOCK && q.note >= 12) hand.add(i, std::max(12, q.note + shift)); } }
+        else if (held && !down) hand.add(0, std::max(12, key));
         down = held; x.struck = &hand;
         body.process(*turned, L, R, BLOCK, c, x);
         hits = body.hits(hit);

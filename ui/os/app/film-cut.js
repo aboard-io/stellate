@@ -19,7 +19,7 @@
     copy = O.clone;
   const { thing, inScene, shotAt, placeOf, beatsOf, hasThing, fresh, shots } = A.film;
   const LEAST = 1 / 16,
-    SLOTS = 4,
+    SLOTS = 16,
     KEYS = 128;
   /** @typedef {any} Thing */
   /** the poses a key can hold */
@@ -38,9 +38,22 @@
   const EASES = ['LINEAR', 'SMOOTH', 'EASE IN', 'EASE OUT', 'BOUNCE', 'STEP'];
   const LOOPS = ['LOOP', 'PING', 'HOLD', 'ONCE'];
   const DRIVES = ['HELD', 'BEAT', 'BAR', 'SOUND', 'RISE', 'FALL'];
+  /** a knob of a step: what it is called, its range and where it starts */
+  const knob = (/** @type {string} */ id, /** @type {string} */ label, /** @type {number} */ min, /** @type {number} */ max, /** @type {number} */ def, unit = '', step = 1) => ({ id, label, min, max, default: def, step, unit });
+  const oneOf = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string[]} */ choices) => ({ id, label, choices, default: choices[0] });
+  /** a step of ui/video-steps.js @param {string} id @param {string} name @param {string} group @param {number} amount @param {any[]} knobs @param {string} says */
+  const step = (id, name, group, amount, knobs, says) => ({ id, name, group, knobs, set: { amount, set: Object.fromEntries(knobs.map(q => [q.id, q.default])) }, says });
   /** what can be done to a thing's picture. amount is how much, and a and b are its own two knobs, all 0 to 100
    * @type {{ id: string, name: string, group: string, a?: string, b?: string, knobs?: any[], set: Record<string, any>, says: string }[]} */
   const FX = [
+    step('SCRATCH', 'Scratches', 'Film', 80, [knob('lines', 'Lines', 0, 100, 40, '%'), knob('dust', 'Dust', 0, 100, 35, '%'), knob('every', 'Loop', 1, 32, 8, ' beats'), knob('hold', 'Drawn ones last', 2, 100, 100, '%')], 'Lines and dust on the film, and what a hand scratches in it'),
+    step('SLIP', 'Slip', 'Film', 35, [knob('every', 'Every', 1, 32, 4, ' beats'), knob('hold', 'For', 0, 90, 15, '%')], 'The film jumps in the gate, and the line between two frames is seen'),
+    step('BURN', 'Burn', 'Film', 30, [knob('across', 'Across', 0, 100, 60, '%'), knob('down', 'Down', 0, 100, 45, '%'), oneOf('through', 'Through it', ['Light', 'Black'])], 'The film stops at the lamp and burns through'),
+    step('GATE', 'Gate', 'Film', 60, [knob('rate', 'Frames a second', 4, 30, 16), knob('weave', 'Weave', 0, 100, 40, '%'), knob('flicker', 'Flicker', 0, 100, 30, '%'), knob('edge', 'Edge', 0, 100, 40, '%')], 'An old projector: few frames, unsteady, with a dark round edge'),
+    step('STRIPS', 'Two strips', 'Film', 70, [oneOf('how', 'Laid', ['Double exposure', 'Contact', 'Difference', 'Add light']), knob('late', 'Behind', 0, 16, 2, ' beats', 0.25), knob('across', 'Across', -100, 100, 0, '%'), knob('down', 'Down', -100, 100, 0, '%'), knob('size', 'Size', 25, 200, 100, '%')], 'A second strip of film over the first: another picture, or the same one later'),
+    step('TEAR', 'Torn rows', 'Glitch', 45, [oneOf('how', 'Rows', ['Slide', 'Smear']), knob('rate', 'Times a second', 0, 24, 8)], 'Rows of the picture pulled to the side'),
+    step('FREEZE', 'Freeze', 'Glitch', 55, [knob('every', 'Caught every', 0.25, 16, 2, ' beats', 0.25), knob('astray', 'Astray', 0, 100, 30, '%')], 'Blocks that stay as they were while the rest goes on'),
+    step('BEND', 'Bend', 'Glitch', 25, [oneOf('way', 'Way', ['Across', 'Down']), knob('waves', 'Waves', 0.5, 24, 3, '', 0.5), knob('speed', 'Speed', 0, 100, 30, '%')], 'The picture bent in waves'),
     {
       id: 'JPEG',
       name: 'Bit rot',
@@ -121,8 +134,8 @@
     },
     {
       id: 'STUCK',
-      name: 'Stuck buffer',
-      group: 'Lens',
+      name: 'Blocks',
+      group: 'Glitch',
       a: 'Size',
       b: 'Distance',
       set: { amount: 45, a: 55, b: 45 },
@@ -745,14 +758,14 @@
         const o = clip(c, a), l = o.fx || [];
         if (a.type && a.type !== 'OFF' && !fxOf(a.type)) return `There is no effect ${a.type}. There are ${FX.map(f => f.id).join(', ')}`;
         if (a.set?.drive && !DRIVES.includes(a.set.drive)) return `drive is one of ${DRIVES.join(', ')}`;
-        if (!(slotOf(c, a) >= 0 && slotOf(c, a) < SLOTS)) return `A thing has four effects, slot 0 to 3. The next free one on ${o.id} is ${Math.min(l.length, SLOTS - 1)}`;
+        if (!(slotOf(c, a) >= 0 && slotOf(c, a) < SLOTS)) return `A thing has ${SLOTS} effects at most, slot 0 to ${SLOTS - 1}. The next free one on ${o.id} is ${Math.min(l.length, SLOTS - 1)}`;
         return `${o.id} has no effect in slot ${slotOf(c, a)}. ${l.length ? 'It has ' + l.map((/** @type {any} */ x, /** @type {number} */ i) => i + ' ' + x.type).join(', ') : 'Say which one to put there (type)'}`;
       },
       tip:
         'Put an effect on a thing: type is ' +
         FX.map(f => f.id).join(', ') +
-        ', or OFF to take it away. slot: which of its four, 0 to 3, or none for the next free one. set: amount, a and b (0 to 100), seed, off, colour, and drive, what moves it: ' +
-        DRIVES.join(', '),
+        ', or OFF to take it away. slot: which of its sixteen, 0 to 15, or none for the next free one. set: amount, a and b (0 to 100), its other knobs by name, seed, off, colour, and drive, what moves it: ' +
+        DRIVES.join(', ') + '. moves in set says what else moves each knob: {amount: {by: "LEVEL", deep: 50}}, by ' + ((/** @type {any} */ (window)).S88NewSchool?.WAYS || []).join(', '),
       gen: (c, r) => first(c, { slot: 0, type: FX[Math.floor(r() * FX.length)].id }),
       run: (c, a) =>
         inScene(c, a, (l, k) => {
@@ -786,10 +799,28 @@
                 }
               }
             } else if (key === 'off') n.off = !!v;
+            else if (key === 'moves') { const m = /** @type {any} */ (window).S88NewSchool.movers(v); if (Object.keys(m).length) n.moves = m; else delete n.moves; }
+            else if (key === 'marks' || key === 'with') { if (v) n[key] = copy(v); else delete n[key]; }
             else if (key === 'drive' || key === 'colour') n[key] = String(v);
           }
           list[at] = n;
         }),
+    },
+    {
+      ...base,
+      id: 'film.fxMove',
+      args: { ...base.args, slot: 'int', to: 'int' },
+      label: 'MOVE THE EFFECT',
+      icon: 'fx',
+      tip: 'Put an effect of a thing in another place among its effects: they are done one after the other. slot: which, from 0. to: where it goes',
+      when: (c, a) => hasThing(c, a) && a.slot !== a.to && [a.slot, a.to].every(k => !!(clip(c, a).fx || [])[k]),
+      whyNot: why('There are no two effects there to change about'),
+      needs: () => [['film.put', { i: 0, thing: { ...CLIP, fx: [{ type: 'BEND', amount: 25 }, { type: 'TEAR', amount: 45 }] } }]],
+      gen: c => {
+        const l = (shotAt(c.s, { i: 0 }) || {}).objects || [], id = l.findIndex((/** @type {any} */ o) => (o.fx || []).length > 1);
+        return id < 0 ? null : { i: 0, id, slot: 0, to: 1 };
+      },
+      run: (c, a) => inScene(c, a, (l, k) => { const x = l[k].fx; x.splice(a.to, 0, x.splice(a.slot, 1)[0]); }),
     },
   ]);
   /** only what a pose has, finite and bounded @param {any} o */

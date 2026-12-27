@@ -1,39 +1,63 @@
-// CRICKET's panel (ui/kit/classic-lay.js, ui/kit/scene.js; docs/CLONES.md): a cricket sings by drawing a scraper over a file of teeth. Here
-// are five files, each with half as many teeth as the one over it, which is all a divider is; and two scrapers. A scraper
-// is lifted from file to file for its octave and drawn along for how hard it presses. The battery is what it all runs on.
+// CRICKET's panel (ui/kit/classic-lay.js, ui/kit/scene.js; docs/CLONES.md): two counters, on a field of light-emitting dies (ui/kit/display.js,
+// docs/DISPLAYS.md). Five rows that count, each half as fast as the one over it, which is all a divider is: the first counter's are red and the
+// second one's green, and amber where both are on. The row each oscillator listens to, its octave, is the bright one. Under them is what it makes of that: a saw, which
+// is the four rows over its own added up, sixteen steps, or a pulse. It runs while it sounds, as bright as it is loud. The battery is the column
+// beside them, and all of it goes dim with it.
 (function (root) {
 'use strict';
-const S = root.S88Scene, { f, clamp } = S, LEAF = '#c9d3a6', BARK = '#33301f', NIGHT = '#1e2a22', RUST = '#e0713f', MOSS = '#5c7a3a', STRAW = '#e6d9a0', GLOW = '#d8ff7a', FEET = ['32', '16', '8', '4', '2'], MINE = [RUST, STRAW];
-/** L to R the files, LOW the lowest and BY to the next; the battery's middle and half its width; ARM how far over its file a scraper's handle is */
-const desk = { L: 66, R: 590, LOW: 346, BY: 66, CELL: 662, HALF: 34, ARM: 54 }, phone = { L: 46, R: 302, LOW: 424, BY: 85, CELL: 344, HALF: 26, ARM: 56 };
+const S = root.S88Scene, { clamp } = S, DP = () => root.S88Display, LEAF = '#5f6f4d', BARK = '#1d2119', RUST = '#e0713f', STRAW = '#ece5c4', PALE = 'rgba(243, 240, 220, 0.95)', FEET = ['32', '16', '8', '4', '2'];
+/** SEEN the glass; END the last column that counts, and U how many are half a turn of the fastest row; HIGH how many dies a row is, and GAP to the next; WAVE the rows of what they make. HAND the line of the
+ *  oscillators' handles, GO how far up and down of it they go, FROM where each one's level is nothing and LONG how far it is to all of it; LEVEL the battery's handle, METER its columns */
+const desk = { SEEN: [11, 11, 718, 352], cols: 80, rows: 39, END: 65, U: 2, HIGH: 3, GAP: 1, WAVE: [22, 29], HAND: 314, GO: 26, FROM: [48, 338], LONG: 220, LEVEL: 636, METER: [74, 77], PRINT: 385 };
+const phone = { SEEN: [11, 11, 358, 262], cols: 48, rows: 35, END: 34, U: 1, HIGH: 2, GAP: 1, WAVE: [16, 22], HAND: 229, GO: 21, FROM: [38, 172], LONG: 80, LEVEL: 301, METER: [43, 45], PRINT: 295 };
 function scene(G) {
-  const [, , w, h] = G.box, D = G.phone ? phone : desk, { L, R, CELL, HALF, ARM } = D, top = 46, foot = h - 44, tall = foot - top - 12, ROW = v => D.LOW - D.BY * v, ALONG = v => L + 26 + (R - L - 52) * v, level = v => foot - 6 - tall * (0.05 + 0.92 * v);
-  const file = i => { const n = 4 * 2 ** i, y = ROW(i), one = (R - L) / n; let d = `M${L},${f(y + 15)}`; for (let k = 0; k < n; ++k) d += `L${f(L + one * k)},${f(y - 11)}L${f(L + one * (k + 1))},${f(y + 10)}`; return `<path d="${d}V${f(y + 15)}z" fill="${MOSS}" stroke="${BARK}" stroke-width="1.2"/>`; };
-  return S.make({ box: G.box, least: G.Z.finger / 2, eyes: ['env1', 'env2', 'lfo'],
-    art: () => `<rect width="${w}" height="${h}" fill="${NIGHT}"/>${[0, 1, 2, 3, 4].map(i => file(i) + S.word(FEET[i], L - 10, ROW(i) + 6, STRAW, 10, { anchor: 'end', track: 0.04 })).join('')}
-      <rect x="${CELL - 14}" y="${top - 9}" width="28" height="9" rx="2" fill="#b9bfae"/><rect x="${CELL - HALF}" y="${top}" width="${2 * HALF}" height="${foot - top}" rx="6" fill="#11160f" stroke="#b9bfae" stroke-width="3"/>${S.word('BATTERY', CELL, h - 14, STRAW, 9, { track: 0.03 })}`,
-    live: (V, [, e]) => { const b = V.raw('battery'), y = level(b), on = e == null ? 0 : clamp(e); return `<rect x="${CELL - HALF + 6}" y="${f(y)}" width="${2 * HALF - 12}" height="${f(foot - 6 - y)}" rx="3" fill="${b < 0.25 ? RUST : GLOW}" opacity="${f(0.5 + 0.5 * on)}"/>` + [['foot1', 'vol1'], ['foot2', 'vol2']].map(([p, v], i) => (on > 0.02 ? `<path d="M${L},${f(ROW(Math.round(V.raw(p))) + 15)}H${f(ALONG(V.raw(v)))}" stroke="${MINE[i]}" stroke-width="5" stroke-linecap="round" opacity="${f(on)}"/>` : '')).join(''); },
-    // (the two lean away from each other, and one steps aside where they would still meet)
-    apart: { of: ['s1', 's2'], by: 46 },
-    grips: [...[1, 2].map(n => { const lean = n === 1 ? 23 : -23; return { id: 's' + n, say: 'Oscillator ' + n + ': its file, and how hard', x: 'vol' + n, y: 'foot' + n, step: { ['foot' + n]: 1 }, words: { ['foot' + n]: FEET.map(t => t + ' feet') }, hit: [22, 26], at: V => [ALONG(V.raw('vol' + n)) + lean, ROW(Math.round(V.raw('foot' + n))) - ARM],
-      art: (V, by = 0) => { const foot = -lean - by; return `<path d="M0,0Q${f(foot * 0.9)},8 ${f(foot)},${ARM - 28}" fill="none" stroke="${MINE[n - 1]}" stroke-width="6" stroke-linecap="round"/><path d="M${f(foot)},${ARM - 9}l-10,-19q10,-8 20,0z" fill="${MINE[n - 1]}" stroke="${BARK}" stroke-width="1.6"/>${S.bead(n, 14)}`; }, to: (px, py) => ({ ['vol' + n]: clamp((px - lean - L - 26) / (R - L - 52)), ['foot' + n]: clamp((D.LOW - py - ARM) / D.BY / 4) }) }; }),
-    { id: 'battery', say: 'Battery', y: 'battery', hit: [HALF, 22], at: V => [CELL, level(V.raw('battery'))], art: () => S.tab(2 * HALF + 4, 22, 'v'), to: (px, py) => ({ battery: ((foot - 6 - py) / tall - 0.05) / 0.92 }) }] });
+  const D = G.phone ? phone : desk, [SX, SY, SW, SH] = D.SEEN, at = [G.box[0] + SX, G.box[1] + SY, SW, SH], { HAND, GO, FROM, LONG } = D, foot = n => HAND + GO - 2 * GO * n / 4, top = SY + 22, tall = SH - 44, level = v => top + tall * (1 - v), row = n => 1 + (4 - n) * (D.HIGH + D.GAP);
+  const light = { html: `${DP().screen(at, ' data-ck-field')}${DP().shine(at, 'is-flat')}${DP().house('window', at)}`, tick(box, track, V) {
+    const field = DP().view(box.querySelector('[data-ck-field]'), 'leds', { w: SW, h: SH, cols: D.cols, rows: D.rows }); let run = 0, soft = 0;
+    const each = ([, env], held) => {
+      const on = root.S88True.sounds(track) && env != null && env > 0.006, key = ['foot1', 'foot2', 'vol1', 'vol2', 'wave1', 'wave2', 'width', 'freq2', 'battery'].map(k => V.raw(k).toFixed(3)).join() + (held || '');
+      field.tick(key, on, (cells, _, secs) => {
+        soft += ((on ? Math.sqrt(clamp(env)) : 0) - soft) * Math.min(1, secs * 14); if (on) run += secs * 9 * D.U; const b = V.raw('battery'), power = 0.34 + 0.66 * b, half = D.U, lit = on ? 0.4 + 0.6 * soft : 0.62;
+        const set = (c, r, o, v) => { const i = 2 * (c + r * D.cols) + o; if (r >= 0 && r < D.rows && v > cells[i]) cells[i] = v; };
+        for (let o = 0; o < 2; ++o) {
+          // (the second counter has a clock of its own, a little apart by its tuning, so the two drift)
+          const pace = o ? 2 ** (V.raw('freq2') / 12) : 1, own = Math.round(V.raw('foot' + (o + 1))), vol = V.raw('vol' + (o + 1)), mine = !held || held === 'battery' || held === 's' + (o + 1) ? 1 : 0.45, turn = half * 2 ** (5 - own), high = D.WAVE[1] - D.WAVE[0], pulse = V.raw('wave' + (o + 1)) >= 0.5, wide = o ? 0.5 : 0.5 - 0.44 * V.raw('width'); let was = -1;
+          for (let c = 1; c <= D.END; ++c) {
+            const t = (c + run) * pace; for (let n = 0; n < 5; ++n) { const up = Math.floor(t / (half * 2 ** (4 - n))) & 1; if (!up) continue; const v = (n === own ? 0.24 + 0.76 * vol * lit : 0.17) * power * mine; for (let r = 0; r < D.HIGH; ++r) set(c, row(n) + r, o, v); }
+            if (vol < 0.02) continue; const p = t / turn % 1, y = pulse ? (p < wide ? 1 : 0) : Math.floor(p * 16) / 15, r = D.WAVE[1] - Math.round(high * vol * y), v = (0.3 + 0.7 * lit) * power * mine;
+            if (was < 0) was = r; for (let q = Math.min(r, was); q <= Math.max(r, was); ++q) set(c, q, o, v * (q === r ? 1 : 0.6)); was = r;
+          }
+        }
+        // the battery: green, and red when it is nearly flat
+        const least = Math.floor((level(0) - SY) / SH * D.rows), most = Math.floor((level(1) - SY) / SH * D.rows); for (let r = most; r <= least; ++r) { const v = (least - r) / (least - most); for (let c = D.METER[0]; c <= D.METER[1]; ++c) { if (v <= b + 1e-3) { if (b < 0.25) set(c, r, 0, 0.85); else { set(c, r, 1, 0.75); if (b < 0.5) set(c, r, 0, 0.7); } } else if (r % 4 === least % 4) set(c, r, 1, 0.14); } }
+        // (and a mark at each octave a handle may stand at)
+        for (let o = 0; o < 2; ++o) for (let k = 0; k <= 10; ++k) set(Math.round((FROM[o] + LONG * k / 10 - SX) / SW * D.cols - 0.5), D.rows - 1, o, k % 5 ? 0.16 : 0.34);
+      }, !!held);
+    };
+    each.pause = () => field.pause(); return each;
+  } };
+  return S.make({ box: G.box, least: G.Z.finger / 2, edge: 26, eyes: ['env1', 'env2', 'lfo'], light,
+    art: () => [1, 2].map(n => S.word('OSC ' + n, FROM[n - 1] + LONG / 2, D.PRINT, PALE, 9.4)).join('') + S.word('BATTERY', G.phone ? 324 : 672, D.PRINT, PALE, 9.4, { track: 0.06 }),
+    // (each in a dark half of its own under the rows: up for its octave, across for its level)
+    grips: [...[1, 2].map(n => ({ id: 's' + n, say: 'Oscillator ' + n + ': its octave, and its level', x: 'vol' + n, y: 'foot' + n, step: { ['foot' + n]: 1 }, words: { ['foot' + n]: FEET.map(t => t + ' feet') }, hit: [24, 24], at: V => [FROM[n - 1] + LONG * V.raw('vol' + n), foot(Math.round(V.raw('foot' + n)))],
+      art: V => DP().tab(FEET[Math.round(V.raw('foot' + n))], 30, 20, 'sc-bead', 'x'), to: (px, py) => ({ ['vol' + n]: clamp((px - FROM[n - 1]) / LONG), ['foot' + n]: Math.round(4 * clamp((HAND + GO - py) / (2 * GO))) / 4 }) })),
+    { id: 'battery', say: 'Battery', y: 'battery', hit: [22, 22], at: V => [D.LEVEL, level(V.raw('battery'))], art: () => DP().ring('v'), to: (px, py) => ({ battery: clamp((top + tall - py) / tall) }) }] });
 }
 const AGAIN = { as: 'key', cap: STRAW, lit: RUST };
-root.S88ClassicLay.define('cricket', { name: 'CRICKET', face: 'geo', ink: BARK, knob: BARK, point: STRAW, wheel: STRAW, key: '#f1e9c4', lit: RUST, scene, eyes: ['env1', 'env2', 'lfo'],
+root.S88ClassicLay.define('cricket', { name: 'CRICKET', face: 'geo', ink: PALE, knob: STRAW, point: BARK, model: 'dome', wheel: STRAW, key: STRAW, keyInk: BARK, lit: RUST, litInk: BARK, made: true, scene, eyes: ['env1', 'env2', 'lfo'],
   list: 'cricket cricket-rasp cricket-meadow cricket-march cricket-flat cricket-dusk cricket-bottle cricket-swarm cricket-reed cricket-static cricket-hop cricket-lullaby'.split(' '),
   groups: {
-    filter: ['FILTER', [['cutoff', 'CUTOFF', { r: 24, R: 24 }], ['peak', 'PEAK', { r: 20, R: 24 }], ['env', 'ENVELOPE', { r: 18, R: 24 }], ['lfo', 'SLOW'], ['keys', 'KEYS']]],
-    mode: ['', [['mode', '', { as: 'pick', words: ['LOW', 'BAND', 'HIGH', 'BOTH'], tips: ['What is under the cutoff', 'What is about it', 'What is over it', 'Low and high, and not the middle'], each: 78, lit: GLOW }]]],
+    filter: ['FILTER', [['cutoff', 'CUTOFF', { r: 24, R: 24 }], ['peak', 'PEAK', { r: 20, R: 24 }], ['env', 'ENVELOPE', { r: 18, R: 24 }], ['lfo', 'LFO'], ['keys', 'KEYS']]],
+    mode: ['', [['mode', '', { as: 'pick', words: ['LOW', 'BAND', 'HIGH', 'BOTH'], tips: ['What is under the cutoff', 'What is about it', 'What is over it', 'Low and high, and not the middle'], each: 78, lit: '#cfe27a' }]]],
     counters: ['COUNTERS', [['width', 'WIDTH 1'], ['freq2', 'TUNE 2'], ['noise', 'NOISE'], ['external', 'EXT']]],
     waves: ['', [['wave1', 'PULSE 1', AGAIN], ['wave2', 'PULSE 2', AGAIN]]],
-    env1: ['ENVELOPE 1', [['attack1', 'ATTACK'], ['decay1', 'DECAY'], ['sustain1', 'SUSTAIN'], ['again1', 'AGAIN', AGAIN]]],
-    env2: ['ENVELOPE 2', [['attack2', 'ATTACK'], ['decay2', 'DECAY'], ['sustain2', 'SUSTAIN'], ['release2', 'RELEASE'], ['again2', 'AGAIN', AGAIN]]],
-    slow: ['SLOW', [['rate', 'RATE'], ['lfo_wave', 'WAVE', { names: ['SINE', 'SAW', 'RAMP', 'SQUARE', 'NOISE', 'DICE'] }], ['pitch_lfo', 'PITCH']]],
+    env1: ['ENVELOPE 1', [['attack1', 'ATTACK'], ['decay1', 'DECAY'], ['sustain1', 'SUSTAIN'], ['again1', 'LOOP', AGAIN]]],
+    env2: ['ENVELOPE 2', [['attack2', 'ATTACK'], ['decay2', 'DECAY'], ['sustain2', 'SUSTAIN'], ['release2', 'RELEASE'], ['again2', 'LOOP', AGAIN]]],
+    slow: ['LFO', [['rate', 'RATE'], ['lfo_wave', 'WAVE', { names: ['SINE', 'SAW', 'RAMP', 'SQUARE', 'NOISE', 'RANDOM'] }], ['pitch_lfo', 'PITCH']]],
     play: ['PLAY', [['tune', 'TUNE'], ['glide', 'GLIDE'], ['volume', 'VOLUME', { r: 18 }]]],
     wheel: ['', [['bend', 'PITCH', { as: 'wheel', back: true, name: 'pitch wheel' }]]],
   },
-  desk: { w: 1180, h: 724, draw: [20, 52, 740, 390], areas: [[782, 52, 378, 390, ['filter', 'mode', 'counters', 'waves']], [20, 456, 1140, 122, ['wheel env1 env2 slow play']]], keys: { x: 51, y: 596, low: 24, high: 107, white: '#e6d9a0', black: '#5c7a3a' } },
-  phone: { h: 480, order: ['filter mode', 'counters waves', 'env1', 'env2', 'slow', 'play wheel'] },
-  body: (P, face, G) => P.plate(0, 0, G.w, G.h, LEAF, 'satin', 5, 'cl-body') + (G.phone ? '' : P.plate(20, 588, 1140, 126, BARK, 'satin', 8, 'cl-inset')) });
+  desk: { w: 1180, h: 724, draw: [20, 52, 740, 390], areas: [[782, 52, 378, 390, ['filter', 'mode', 'counters', 'waves']], [20, 456, 1140, 122, ['wheel env1 env2 slow play']]], keys: { x: 51, y: 596, low: 24, high: 107, white: '#ece5c4', black: '#39442c' } },
+  phone: { h: 304, order: ['filter mode', 'counters waves', 'env1', 'env2', 'slow', 'play wheel'] },
+  body: (P, face, G) => P.plate(0, 0, G.w, G.h, LEAF, 'moulded', 5, 'cl-body') + (G.phone ? '' : P.plate(20, 588, 1140, 126, BARK, 'satin', 8, 'cl-inset')) });
 })(typeof window !== 'undefined' ? window : globalThis);

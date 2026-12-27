@@ -22,6 +22,8 @@ const accented = (pat, s) => { const here = pat.notes.filter(q => q.s === s); re
 // ======================================================================= the steps, drawn
 /** what is set on a panel and is no part of the song: the voice in hand, the page, accents on steps with nothing on them yet. Each machine's own */
 const states = new Map(), stateOf = o => { const k = o.track + '|' + (o.unit || ''); let q = states.get(k); if (!q) states.set(k, q = { voice: 0, page: 0, mode: 'hit', struck: null, wait: new Set(), seen: null, drawn: '' }); return q; };
+/** accents that wait for a hit wait in the pattern they were put in, and in no other */
+const waits = o => { const s = stateOf(o), p = pattern(o).p; if (s.of !== p) { s.of = p; s.wait.clear(); } };
 /** the page with STEP on it: sixteen steps, and which eight of them on a phone's card */
 const turnTo = (state, step) => { state.page = Math.floor(step / PER); state.half = step % PER >> 3; };
 const RT = () => root.S88RackTracks, inner = o => !!o.unit && !o.tr && o.unit !== RT().front(M().song, o.track);
@@ -39,6 +41,7 @@ const MODES = ['hit', 'accent', 'chance', 'roll', 'tune'], msg = (k, a) => root.
 const extras = (pat, k, i, q) => { if (!q) return []; const t = tuneOf(pat, k, i), n = q.was; return [n.f ? 'FLAM' : '', q.r > 1 ? '×' + q.r : '', n.p < 100 ? n.p + '%' : '', t ? signed(t) : ''].filter(Boolean); };
 /** o: {track, machine, order (the voices as the panel has them), x, y, left, col, row, colours: [four], ink: {on, accent, off, beat}, caps: {on, off}, shape} */
 function lane(o) {
+  waits(o);
   if (o.fold) return root.S88DrumBench.steps(o);
   const state = stateOf(o), { tr, p, pat } = pattern(o), V = o.machine.voices, n = M().padsOf(tr), all = read(pat, n), pages = Math.ceil(pat.len / PER), ink = [], out = [], over = [], glass = []; state.page = clamp(state.page, 0, pages - 1); if (state.voice >= V.length) state.voice = 0;
   const from = state.page * PER, col = o.col, L = o.left, row = o.row, order = o.order, wT = 14, wH = order.length * row + 6, yL = wT + wH + 12, yS = yL + 16;

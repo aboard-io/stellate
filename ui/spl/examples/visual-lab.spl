@@ -1,0 +1,15 @@
+# The Visual Lab: a moving picture on two strips of film, torn on the beat, and put in the song's video.
+# Open the Visual Lab in the Studio to see it move and to change it.
+song.init
+song.name value="TWO STRIPS"
+visualLab.source kind="MOVING" of="orbit"
+visualLab.choose control="palette" value="HEAT"
+visualLab.set control="slant" value=70
+visualLab.add type="STRIPS"
+visualLab.choose control="1.how" value="Add light"
+visualLab.set control="1.late" value=1
+visualLab.add type="TEAR"
+visualLab.set control="2.amount" value=10
+visualLab.moves control="2.amount" by="BEAT" deep=60
+visualLab.add type="GATE"
+visualLab.keep to=1

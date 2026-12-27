@@ -177,6 +177,7 @@
   "daw-rows.js",
   "chord-flow.js",
   "daw-live.js", "daw-hands.js",
+  "daw-stage.js",
   "daw-mixer.js",
   "daw-devices.js",
   "surface-bars.js",

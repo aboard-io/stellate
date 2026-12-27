@@ -295,23 +295,23 @@ of what is in it (`keepSet`, `Tables.h`), and the mark goes in the unit's config
 **CHANDELIER.** Six voices, each of three oscillators into a ladder of its own. `OscLanes.h` runs the three together, their corners
 rounded over four samples, with the second locked to the first when asked. The mixer pushes the ladder, twice a sample, and
 that is where three thicken. The third oscillator and the filter's contour bend the pitch and width of the first two, and the
-filter: the third at audio rate, before the ladder, inside the same half sample. WHOLE lets each contour run its attack and
-release whatever the key does. FOLLOW makes both shorter up the keyboard. ZERO starts them from nothing at each key. UNISON gives one key all eighteen.
+filter: the third at audio rate, before the ladder, inside the same half sample. ONE SHOT lets each contour run its attack and
+release whatever the key does. KEY TRACK makes both shorter up the keyboard. RESTART starts them from nothing at each key. UNISON gives one key all eighteen.
 
-Its panel is six arms of three candles. A flame is as tall as that voice is loud, times how much of its oscillator is in the
-mix. Lean a candle and that oscillator is out by so many cents. Lower an arm and its filter closes. TUNE stands them all up and
-KNOCK knocks them about, each one step of undo. So the differences between voices are the player's, on top of UNWELL, which is the machine's own.
+Its panel has a glass on which a beam draws a figure for each voice (`docs/DISPLAYS.md`): its three waves pushed along three
+directions, after its own filter. Press a figure to take that voice in hand. Pull 1, 2 or 3 on the lines under them to one side and that oscillator is out by so many cents, and the
+figure turns as it beats. The fourth line is its filter. TUNE puts them all straight and DETUNE sends them each another way, each one step of undo. So the differences between voices are the player's, on top of DRIFT, which is the machine's own.
 
 | Measured (`tests/classics.cpp chandelier`, native) | Here |
 | --- | --- |
-| A over middle C, UNWELL shut | 440.000 Hz |
+| A over middle C, DRIFT shut | 440.000 Hz |
 | What folds back at 2489 Hz: saw; pulse | -84; -88 dB |
 | 2 locked to 1 at 880 Hz, what is not 880's own | -91 dB |
 | The ladder sings from; its pitch at 440 | 7.2 marks of 10; 439.7 Hz |
 | Three oscillators over one: LEVEL .3; LEVEL 1 | 1.68; 1.48 times as loud. The root of three is 1.73 |
-| Six arms on one key, UNWELL .35 | 6.4 cents apart |
-| WHOLE, a touch of a key against the same without it | 4.9 times as loud |
-| FOLLOW, a decay at A3 over the same at A5 | 2.0 |
+| Six arms on one key, DRIFT .35 | 6.4 cents apart |
+| ONE SHOT, a touch of a key against the same without it | 4.9 times as loud |
+| KEY TRACK, a decay at A3 over the same at A5 | 2.0 |
 
 **PROMENADE.** One oscillator and one under it, a filter of four stages, one envelope, six voices. Then the ensemble: up to three copies, a few
 ms late, walking to and fro. Its delays are in each voice and keep the song's time, so six voices walk in step, and together are one

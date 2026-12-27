@@ -16,7 +16,7 @@ struct Song;
 constexpr int LANES_MOST = 64, LANE_PLACES = 16, LANE_PIECE = 128;
 constexpr double LANE_BACK = 0.03; // seconds: how long a setting takes back to where the hand had it
 
-enum LaneKind : uint8_t { LK_NONE, LK_MIX, LK_SOUND, LK_PARAM, LK_STRIP_LEVEL, LK_STRIP_PAN, LK_STRIP_SEND, LK_NOTE, LK_GRIT, LK_GLIDE, LK_OP_DECAY, LK_OP_DAMP, LK_OP_SNAP, LK_OP_CONS };
+enum LaneKind : uint8_t { LK_NONE, LK_MIX, LK_SOUND, LK_PARAM, LK_STRIP_LEVEL, LK_STRIP_PAN, LK_STRIP_DEPTH, LK_STRIP_SEND, LK_NOTE, LK_GRIT, LK_GLIDE, LK_OP_DECAY, LK_OP_DAMP, LK_OP_SNAP, LK_OP_CONS };
 // where a lane goes. LK_MIX: f a MixField, a to c as SetMix has them. LK_SOUND: f as TurnKey's field; a the track, b the pad (-1:
 // its own patch), c the operator. LK_PARAM: f a perform target. The rest: a, b, c as LK_SOUND's (c: a strip's send)
 struct LanePlace {

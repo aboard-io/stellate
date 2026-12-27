@@ -66,7 +66,7 @@ try {
   assert.equal(await p.locator('.dl-gears').count(), 0);
   assert.equal(await field('rate').count(), 1);
   await mode('wheel');
-  await p.getByRole('radio', {name: 'Machine', exact: true}).click();
+  await p.getByRole('radio', {name: 'Clockwork', exact: true}).click();
   await p.waitForFunction(() => S88DroneMachine.state.wheels[0].tied?.includes(1));
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);

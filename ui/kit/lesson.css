@@ -64,3 +64,14 @@
 .pic-screen { display: block; width: 100%; max-width: min(960px, 99vh); aspect-ratio: 16 / 10; image-rendering: pixelated; border-radius: 12px; background: #000; }
 .pic-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; max-width: min(960px, 99vh); }
 .rg.pic-at { flex: 1 1 200px; width: auto; height: 36px; }
+
+/* S88Plain lesson controls */
+.lr.pl .pl-go, .lr.pl .lab-main { background: var(--pl-dark, #24272b); color: #fff; box-shadow: var(--pl-lift); }
+.lr.pl .pl-go:hover, .lr.pl .lab-main:hover { background: #141618; color: #fff; }
+.lr.pl .pl-b .k-ico { display: inline-flex; width: 15px; height: 15px; align-items: center; justify-content: center; }
+.lr-sl-wrap { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 100%; }
+.lr-sl-wrap.is-vert { align-items: center; min-height: 180px; height: 100%; }
+.lr-sl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; font-size: 12.5px; font-weight: 600; color: var(--pl-ink, #1c1e21); }
+.lr-sl-wrap.is-vert .lr-sl-head { flex-direction: column; align-items: center; text-align: center; }
+.lr-sl-val { font-variant-numeric: tabular-nums; color: var(--pl-soft, #555a60); font-weight: 500; }
+.lr-sl-wrap.is-horiz .pl-sl { width: 100%; }

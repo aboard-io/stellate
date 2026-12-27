@@ -22,11 +22,22 @@ async function open(id, el, up) {
   const host = { selectedTrack: now, toast: g.say, ready: async () => {}, getSong: song, melodicTrack: melodic, playNote: note, playDrum: (pad, v) => note(drums(), pad, 180, v), changed: t => { if (t >= 0) g.U.t = t; g.paint(); }, setApp: a => (a === 'gallery' ? page.leave() : page.enter('lab:' + a)), openRoom: (r, path) => page.enter((/racks\//.test(path || '') ? 'rack:' : 'studio:') + r), openFux: () => page.enter('course:counterpoint'), enter: id => page.enter(id),
     // (the library's playable sounds, by family, and a song of one track with one of them)
     sounds: () => B.shelves.flatMap(s => s.families).map(f => ({ name: f.name, items: f.items.filter(x => x.item?.kind === 'patches') })).filter(f => f.items.length), sampleOf: x => B.sample(x),
-    commitNotes: (n, notes, len = 64, more) => commit([{ name: n, notes, len, ...more }], 'STUDIO ' + n), loadPatternToTimeline: (l, label) => commit(l, label || 'LESSON'), setTrackMix: (t, pan, level) => write([O.set(['tracks', t, 'pan'], clamp(pan, -100, 100)), O.set(['tracks', t, 'level'], clamp(level, 0, 100))], { label: 'MIX', merge: 'stage' + t }),
+    commitNotes: (n, notes, len = 64, more) => commit([{ name: n, notes, len, ...more }], 'STUDIO ' + n), loadPatternToTimeline: (l, label) => commit(l, label || 'LESSON'),
     setTrackFilter: (cut, res, rev, label) => { const t = now(); write([O.set(['tracks', t, 'patch', 'cut'], cut), O.set(['tracks', t, 'patch', 'res'], res)], { label: 'RACK ' + label }); }, setTrackParam: (t, k, v) => { t = clamp(+t || 0, 0, song().tracks.length - 1); v = clamp(+v || 0, 0, 1); const to = { cutoff: ['cut', 127], res: ['res', 127], drive: ['drive', 100] }[k]; if (to) patch(t, to[0], Math.round(v * to[1]), 'STUDIO ' + k.toUpperCase()); else if (k === 'level') write([O.set(['tracks', t, 'level'], Math.round(v * 100))], { label: 'STUDIO LEVEL', merge: 'lv' + t }); else if (k === 'pan') write([O.set(['tracks', t, 'pan'], Math.round(v * 200 - 100))], { label: 'STUDIO PAN', merge: 'pn' + t }); else if (k === 'send') write([O.set(['tracks', t, 'sends', 2], Math.round(v * 100))], { label: 'STUDIO SPACE', merge: 'sd' + t }); },
     stopPlayback: () => { if (g.playing()) g.play(); }, keepSong: (s, n) => { if (!g.openSong(clone(s), n)) return; g.say(msg('host-is-your-song-now-undo-brings', { value: n })); page.leave(); }, addRhythm: async w => { await up.S88C.exec('theory.use', up.structuredClone({ ...w, tempo: true })); g.say(msg('host-in-your-song-undo-takes-it')); g.paint(); }, enter: q => page.enter(q),
     /** the subject of the theory map this lesson is of: what comes after it, and the way back to the map */
+    lessonOrder: () => (up.S88Shelf && up.S88Shelf.LEARN_ORDER) || null,
     lessonMap: async q => {
+      const S = up.S88Shelf;
+      const items = S && S.items ? S.items().filter(x => x.top === 'learn' && x.at && x.kind !== 'sound_page' && S.part(x.at.node)) : [];
+      const cur = items.findIndex(x => x.uid === 'studio:' + q);
+      if (cur >= 0) {
+        const me = items[cur], next = items[cur + 1] && S.part(items[cur + 1].at.node) === S.part(me.at.node) ? items[cur + 1] : null;
+        return {
+          next: next ? { id: next.uid, title: next.label } : null,
+          open: () => { up.S88Rooms.theoryAt = 'map'; page.enter('room:theory'); }
+        };
+      }
       const list = await up.S88L.fetchJSON('spl/theory/lessons.json');
       const subject = list?.find(x => x.lessons.some(y => y.id === 'studio:' + q));
       if (!subject) return null;
@@ -38,14 +49,14 @@ async function open(id, el, up) {
       };
     },
     composeGenre: (n, seed) => up.S88App.bandMake(typeof n === 'string' ? n : n.name, seed || 1), openComposed: (s, n, hear) => { if (!g.openSong(clone(s), n)) return; if (hear) g.play(); else page.leave(); },
-    getStudios: () => B.shelves.find(s => s.id === 'studios').families.flatMap(f => f.items).filter(x => x.src?.kind === 'studio').map(x => x.src), getPictures: () => B.shelves.find(s => s.id === 'pictures').families.flatMap(f => f.items).map(x => x.src), getActiveRoom: () => ({ id: name, path: e?.src?.path || '', title: e ? e.name : name }), openInIde: path => { const x = B.shelves.flatMap(s => s.families).flatMap(f => f.items).find(x => x.id.startsWith('spl:') && x.src && x.src.path === path); if (x) page.enter(x.id); else g.say(msg('host-its-script-is-ui', { path })); },
+    getStudios: () => B.shelves.filter(s => s.id === 'studios' || s.id === 'learn').flatMap(s => s.families).flatMap(f => f.items).filter(x => x.src?.kind === 'studio').map(x => x.src), getPictures: () => B.shelves.find(s => s.id === 'pictures').families.flatMap(f => f.items).map(x => x.src), getActiveRoom: () => ({ id: name, path: e?.src?.path || '', title: e ? e.name : name }), openInIde: path => { const x = B.shelves.flatMap(s => s.families).flatMap(f => f.items).find(x => x.id.startsWith('spl:') && x.src && x.src.path === path); if (x) page.enter(x.id); else g.say(msg('host-its-script-is-ui', { path })); },
     applyLossPreset: w => B.use(B.get('wear:' + w), now()), addPictureScene: w => { const x = B.get('pic:' + w); if (x && up.S88DawVideo) up.S88DawVideo.loop(g, x); else g.say(msg('host-the-video-did-not-load')); },
     sendImageToVideo: (url, n, dve) => (up.S88DawVideo && up.S88DawVideo.photo ? up.S88DawVideo.photo(g, url, n, (dve && dve.rz) || 0) : g.say(msg('host-the-video-has-no-place-for'))),
     /** an effect's script, built and put on the chosen sound */
     installScript: async (src, n, play, settings) => { const r = await root.S88Songs.run(src), m = r.ok && (r.song.micro || []).filter(Boolean).pop(); if (!m) return { ok: false, error: r.ok ? msg('host-this-script-makes-no-effect') : r.line ? msg('host-error-at-line', { line: r.line, error: r.error }) : r.error }; try { write(B.circuitOps(m, now(), settings)(song()), { label: 'INSERT ' + m.name }); } catch (e) { return { ok: false, error: e.message }; } g.say(msg('host-is-on', { name: m.name, track: g.nice(song().tracks[now()].name) })); if (play && !g.playing()) g.play(); g.paint(); return { ok: true }; } };
   // (the page's own files watch for a press that is held, so that all it changes is one step of undo: ui/os/core/lab-store.js)
   for (const n of ['pointerdown', 'pointerup', 'pointercancel']) root.addEventListener(n, () => up.dispatchEvent(new up.Event(n)), true);
-  // (a studio sends you to another place by the old page's address, #/open/lab/film: it is the page that goes there)
+  // (a studio sends you to another place by the old page's address, #/open/lab/drone: it is the page that goes there)
   root.addEventListener('hashchange', () => {
     const [, a, b = '', c = ''] = decodeURIComponent(root.location.hash).split('/'); if (!root.location.hash.startsWith('#/')) return;
     const to = a === 'open' && ({ lab: 'lab:' + c, genre: 'room:compose?genre=' + c, course: 'course:' + c, tutorial: 'tutorial:' + c }[b] || ['studio:', 'rack:', 'sys:', 'lab:'].map(k => k + c).find(k => B.get(k)));

@@ -29,7 +29,7 @@ let spec = null;
  * @type {Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void }>} */
 A.roomKinds = A.roomKinds || {};
 // the libraries a room may use: its own words, and the standard library (theory, rhythm, notes, lists, with what they bring)
-const ROOM_LIBS = ['room', 'sdk', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'beat', 'verse', 'signs', 'hear', 'rules', 'scoring', 'changes', 'line', 'tune', 'voicing', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
+const ROOM_LIBS = ['room', 'acoustics', 'production', 'sdk', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'beat', 'verse', 'signs', 'hear', 'rules', 'scoring', 'changes', 'line', 'tune', 'voicing', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
 /** @param {string} src @returns {Promise<RoomSpec>} */
 /* touch: told each library function the room calls, for its tests */
 A.readRoom = async (src, genre, form, touch) => {
@@ -1256,10 +1256,27 @@ function leave(keep = false) {
   }
 }
 
+
+/** neighbours of the open lesson inside the 4-category curriculum (Composition, Acoustics, Production, Performance) */
+function lessonNeighbor(/** @type {number} */ dir) {
+  const order = (Host.lessonOrder && Host.lessonOrder()) || A.lessonOrder;
+  if (!U.room.id || !order) return null;
+  const uid = 'studio:' + U.room.id;
+  for (const list of Object.values(order)) {
+    const i = list.indexOf(uid);
+    if (i < 0) continue;
+    for (let j = i + dir; j >= 0 && j < list.length; j += dir) {
+      const m = /^studio:(.+)$/.exec(list[j]);
+      if (m && A.roomTiles().some(t => t.id === m[1])) return m[1];
+    }
+    return null;
+  }
+  return null;
+}
 C.defs('studios', [
   { id: 'room.open', args: { name: 'str', genre: 'str?' }, label: (c, a) => String(a.name || 'A STUDIO').toUpperCase(), icon: 'studioEast',
     tip: (c, a) => { const t = A.roomTiles().find(x => x.id === a.name); return t && t.about ? t.about : 'Open a studio'; },
-    when: (c, a) => A.roomTiles().some(t => t.id === a.name), whyNot: (c, a) => 'No studio called ' + String(a.name || ''), gen: () => ({ name: (A.splRooms || [])[0] || 'east-coast' }),
+    when: (c, a) => A.roomTiles().some(t => t.id === a.name), whyNot: (c, a) => 'No studio called ' + String(a.name || ''), gen: () => ({ name: (A.splRooms || [])[0] || 'acid' }),
     run: async (c, a) => { await open(String(a.name),false,String(a.genre || "")); return null; } },
   { id: 'room.leave', args: {}, label: 'LEAVE', icon: 'left',
     tip: 'Leave the studio and get your song back, the studio keeps what you made',
@@ -1332,6 +1349,31 @@ C.defs('studios', [
   { id: 'room.stay', args: {}, label: 'STAY', icon: 'loop', tip: 'Stay on this step, and hear it as long as you like. NEXT goes on',
     when: () => !!U.room.goes, whyNot: () => 'Nothing is about to change', gen: () => ({}),
     run: () => { U.room.goes = 0; U.room.part = 0; save(); } },
+  { id: 'room.nextLesson', args: {}, label: 'NEXT LESSON', icon: 'right',
+    tip: 'Move directly to the next lesson in the same curriculum category',
+    when: () => !!U.room.id && !U.room.busy && !!lessonNeighbor(1),
+    whyNot: () => !U.room.id ? 'No lesson open' : U.room.busy ? 'Wait for the lesson to finish loading' : 'Already at the last lesson in this category',
+    gen: () => ({}),
+    run: async () => { const id = lessonNeighbor(1); if (id) await open(id, false, ''); return null; } },
+  { id: 'room.prevLesson', args: {}, label: 'PREVIOUS LESSON', icon: 'left',
+    tip: 'Move directly to the previous lesson in the same curriculum category',
+    when: () => !!U.room.id && !U.room.busy && !!lessonNeighbor(-1),
+    whyNot: () => !U.room.id ? 'No lesson open' : U.room.busy ? 'Wait for the lesson to finish loading' : 'Already at the first lesson in this category',
+    gen: () => ({}),
+    run: async () => { const id = lessonNeighbor(-1); if (id) await open(id, false, ''); return null; } },
+  { id: 'room.reset', args: {}, label: 'RESTART LESSON', icon: 'undo',
+    tip: 'Restart the current lesson from step 1, clearing saved step progress',
+    when: () => !!U.room.id && !!spec && !U.room.busy,
+    whyNot: () => !U.room.id ? 'No lesson open' : 'Wait for the lesson to finish',
+    gen: () => ({}),
+    run: async () => {
+      if (!U.room.id) return null;
+      delete kept[U.room.id];
+      if (U.room.genre) delete kept[U.room.id + ':' + U.room.genre];
+      Object.assign(U.room, { done: [], finished: 0, moves: 0 });
+      await goStep(0);
+      return null;
+    } },
   { id: 'room.back', args: {}, label: 'BACK', icon: 'left', tip: 'Back to the step before',
     when: () => canMove() && U.room.step > 0,
     whyNot: () => 'At the first step', gen: () => ({}),

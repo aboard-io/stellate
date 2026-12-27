@@ -1,0 +1,32 @@
+/* The Visual Lab (ui/visual-lab.js): the picture, the looks under it, and beside it the way it goes: what it is of, its steps, the video. */
+.vis { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr); grid-template-rows: auto auto 1fr; gap: 12px 18px; align-items: start; min-width: 0; }
+.vis-show { position: sticky; top: 12px; z-index: 3; min-width: 0; }
+.vis-screen { display: grid; place-items: center; border-radius: 12px; background: #101214; overflow: hidden; }
+.vis .vis-view { height: auto; width: min(100%, 66vh * var(--shape, 1.7778)); aspect-ratio: var(--shape, 1.7778); border-radius: 0; box-shadow: none; cursor: default; touch-action: pan-y; outline-offset: -3px; }
+.vis .vis-view.held { cursor: move; touch-action: none; } .vis .vis-view.draws { cursor: crosshair; }
+.vis-side { grid-area: 1 / 2 / 4 / 3; min-width: 0; } .vis-looks { min-width: 0; display: grid; gap: 6px; }
+.vis-flow, .vis-in { display: grid; gap: 6px; min-width: 0; } .vis-in { padding: 6px 12px 12px; }
+.vis-card { border-radius: 12px; background: var(--surf); box-shadow: var(--lift); min-width: 0; overflow: hidden; } .vis-card > .vis-in:only-child { padding-top: 12px; }
+.vis-card.off .vis-name b, .vis-card.off .vis-sets { opacity: .5; }
+.vis-card > header { display: flex; align-items: center; gap: 3px; padding-inline-end: 6px; }
+.vis-name { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 12px; border: 0; background: none; text-align: start; cursor: pointer; }
+.vis-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+.vis-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; } .vis-row > .pl-pick { flex: 1 1 120px; min-width: 0; }
+.vis-sets { display: grid; gap: 6px; min-width: 0; }
+.vis-set { display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 6px; align-items: center; } .vis-set > :first-child:last-child { grid-column: 1; }
+.vis-set > .pl-b { min-width: 0; width: 36px; padding: 0; } .vis-set > .pl-b[aria-pressed=true] { background: var(--pl-ink); color: #fff; }
+.vis-by { grid-column: 1 / -1; padding-inline-start: 18px; }
+.vis-sets .fld { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 6px; }
+.vis-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; min-width: 0; }
+.vis-in > .vis-tiles { grid-auto-rows: max-content; max-height: 258px; overflow: hidden auto; padding: 3px; margin: -3px; }
+.vis-tile { display: grid; grid-template-rows: auto 1fr; min-width: 0; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 12px/1.25 var(--sans); text-align: start; cursor: pointer; }
+.vis-tile > canvas, .vis-tile > i { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; background: #101214; } .vis-tile > i { background: var(--rec); }
+.vis-tile > span { padding: 3px 6px 5px; overflow-wrap: anywhere; } .vis-tile:hover { background: #fff; }
+.vis-tile[aria-pressed=true] { background: var(--pl-ink); color: #fff; }
+@media (pointer: coarse) { .vis-name { min-height: 45px; } .vis-set { grid-template-columns: minmax(0, 1fr) 45px; } .vis-set > .pl-b { width: 45px; min-height: 45px; } }
+@media (max-width: 760px) {
+  .vis { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 12px; } .vis-side { grid-area: auto; }
+  .vis-show { top: 0; margin: -12px -12px 0; } .vis-screen { border-radius: 0; }
+  .vis .vis-view { width: min(100%, 45vh * var(--shape, 1.7778)); }
+  .vis-looks .vis-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

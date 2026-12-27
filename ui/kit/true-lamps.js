@@ -25,7 +25,8 @@
 // Defines window.S88True.
 (function (/** @type {any} */ root) {
 'use strict';
-const still = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+let less = /** @type {any} */ (null);
+const still = () => !!(root.matchMedia && (less ||= root.matchMedia('(prefers-reduced-motion: reduce)')).matches); // (asked once: it keeps its own answer up to date)
 
 // a spring with a little less than critical damping. DAMP is what overshoots by 1.2 %; FAST is what is at 99 % after 0.3 s
 const DAMP = 0.8153, FAST = 13.6;

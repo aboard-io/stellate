@@ -1,4 +1,4 @@
-// STELLATE 88: Play Studios (SOLAR SYSTEM, THE BANDSTAND, SOUND GARDEN, STORYBOARD, POCKET INSTRUMENT).
+// STELLATE 88: Play Studios (SOLAR SYSTEM, SOUND GARDEN, STORYBOARD, POCKET INSTRUMENT).
 // Logic, live state, real-song sync, and S88C commands for five non-DAW playable composing studios.
 // No drawing here.
 (function () {
@@ -14,9 +14,6 @@ const PLAY_STUDIOS = [
   { id: 'solar', title: 'SOLAR SYSTEM', icon: 'noteOrbit', tag: 'PLAY', editor: 'notes',
     about: 'Orbits are rhythms and the sun holds your chord. Drag planets to compose.',
     say: 'Click the Sun to change chords. Drag planets to move orbits, double-click to mute, or COMMIT TO SONG.' },
-  { id: 'bandstand', title: 'THE BANDSTAND', icon: 'vidStadium', tag: 'PLAY', editor: 'mix',
-    about: 'Place your band on an acoustic stage and cue breaks, swells, and solos.',
-    say: 'Drag players across the stage for stereo pan and room depth. Click a player to cycle energy, or fire a cue.' },
   { id: 'garden', title: 'SOUND GARDEN', icon: 'vidFlower', tag: 'PLAY', editor: 'notes',
     about: 'Plant chime stones and warm reeds. Fireflies play the notes.',
     say: 'Click terrain to plant stones, reeds, or fireflies. Switch weather for key and mood, then CAPTURE LOOP.' },
@@ -145,7 +142,6 @@ const POCKET_VOICES = [
   { id: 'FLUTE', label: 'FLUTE', gm: 73 },
 ];
 
-const ENERGY_NAMES = ['REST', 'SPARSE', 'POCKET', 'SOLO'];
 
 const SUBWAY_STATIONS = [
   { id: 0, x: 0.20, y: 0.50, name: 'CENTRAL', ch: { deg: 'I', q: 'MAJ7', inv: 0, beats: 4 } },
@@ -179,14 +175,6 @@ const PS = {
     sunPulse: 0,
     /** @type {{ t: number, radius: number, angle: number, steps: number, rate: number, flash: number, spoke: number }[]} */
     planets: [],
-  },
-  band: {
-    cue: 'POCKET',
-    cueAt: 0,
-    /** @type {Record<number, number>} */
-    energy: {},
-    /** @type {Record<number, number>} */
-    savedLevel: {},
   },
   garden: {
     tool: 'STONE',
@@ -509,7 +497,6 @@ AA.playState = {
   data: PS,
   WEATHERS,
   POCKET_VOICES,
-  ENERGY_NAMES,
   SUBWAY_STATIONS,
   SUBWAY_LINES,
   DUET_STYLES,
@@ -594,69 +581,6 @@ C.defs('studios', [
         ops.push(O.set(['tracks', pl.t, 'patterns', pi, 'notes'], written));
       }
       Host.say('Stamped orbital patterns into ' + ops.length + ' track' + (ops.length === 1 ? '' : 's'));
-      return ops;
-    } },
-  { id: 'play.stagePos', args: { t: 'int', x: 'num', y: 'num' }, label: 'MOVE PLAYER', icon: 'hand',
-    tip: 'Place a musician on the stage for stereo pan, level, and hall depth',
-    when: (c, a) => !!c.s.tracks[a.t | 0], gen: () => ({ t: 0, x: 0, y: 0.35 }),
-    run: (c, a) => {
-      const t = a.t | 0, x = clamp(+a.x, -1, 1), y = clamp(+a.y, 0.04, 0.96);
-      const pan = Math.round(x * 100);
-      const level = clamp(Math.round((1 - y) * 100), 10, 100);
-      const send = clamp(Math.round(y * 78), 0, 90);
-      return [
-        O.set(['tracks', t, 'pan'], pan),
-        O.set(['tracks', t, 'level'], level),
-        O.set(['tracks', t, 'sends', 0], send),
-      ];
-    } },
-  { id: 'play.stageEnergy', args: { t: 'int' }, label: 'PLAYER ENERGY', icon: 'mixSolo',
-    tip: 'Cycle a player through REST, SPARSE, POCKET, and SOLO energy',
-    when: (c, a) => !!c.s.tracks[a.t | 0], gen: () => ({ t: 0 }),
-    run: (c, a) => {
-      const t = a.t | 0, tr = c.s.tracks[t];
-      const cur = tr.mute ? 0 : (PS.band.energy[t] != null ? PS.band.energy[t] : 2);
-      const next = (cur + 1) % 4;
-      PS.band.energy[t] = next;
-      const lvl = next === 0 ? (tr.level || 80) : next === 1 ? 58 : next === 2 ? 82 : 100;
-      Host.say(tr.name + ': ' + ENERGY_NAMES[next]);
-      return [
-        O.set(['tracks', t, 'mute'], next === 0 ? 1 : 0),
-        O.set(['tracks', t, 'level'], lvl),
-      ];
-    } },
-  { id: 'play.stageCue', args: { cue: 'str' }, label: (c, a) => String(a.cue || 'POCKET').toUpperCase(), icon: 'vidStadium',
-    tip: 'Conduct the whole ensemble with an instant stage cue',
-    when: (c, a) => ['POCKET', 'BREAK', 'SWELL', 'SOLO', 'FILL'].includes(String(a.cue || '').toUpperCase()),
-    on: (c, a) => PS.band.cue === String(a.cue || '').toUpperCase(),
-    gen: () => ({ cue: 'POCKET' }),
-    run: (c, a) => {
-      const cue = String(a.cue || 'POCKET').toUpperCase();
-      PS.band.cue = cue; PS.band.cueAt = Date.now();
-      /** @type {Op[]} */ const ops = [];
-      if (cue === 'FILL') {
-        M.fill = !M.fill;
-        Host.say(M.fill ? 'BAND CUE: TURNAROUND FILL' : 'BAND CUE: FILL OFF');
-        return [];
-      }
-      c.s.tracks.forEach((tr, i) => {
-        if (cue === 'POCKET') {
-          PS.band.energy[i] = 2;
-          ops.push(O.set(['tracks', i, 'mute'], 0), O.set(['tracks', i, 'level'], 82), O.set(['tracks', i, 'sends', 0], 22));
-        } else if (cue === 'BREAK') {
-          const keep = tr.mode === 3 || i === 0;
-          PS.band.energy[i] = keep ? 3 : 0;
-          ops.push(O.set(['tracks', i, 'mute'], keep ? 0 : 1), O.set(['tracks', i, 'level'], keep ? 96 : tr.level || 80));
-        } else if (cue === 'SWELL') {
-          PS.band.energy[i] = 3;
-          ops.push(O.set(['tracks', i, 'mute'], 0), O.set(['tracks', i, 'level'], 96), O.set(['tracks', i, 'sends', 0], 54));
-        } else if (cue === 'SOLO') {
-          const focus = i === U.track;
-          PS.band.energy[i] = focus ? 3 : 1;
-          ops.push(O.set(['tracks', i, 'mute'], 0), O.set(['tracks', i, 'level'], focus ? 100 : 48));
-        }
-      });
-      Host.say('BAND CUE: ' + cue);
       return ops;
     } },
   { id: 'play.gardenTool', args: { tool: 'str' }, label: (c, a) => String(a.tool || 'STONE').toUpperCase(), icon: 'vidFlower',

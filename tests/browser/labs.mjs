@@ -1,5 +1,5 @@
 // The labs: each opens with a picture and silent until PLAY, nothing passes a phone's edge, and the keyboard alone picks
-// a program, plays the grid, plants, drops a ball, rides a route and moves a player.
+// a program, plays the grid and rides a route.
 import assert from 'node:assert/strict';
 import {chromium} from './site.mjs';
 import {room} from './room.mjs';
@@ -34,7 +34,7 @@ try {
   assert.equal(await at(() => !!window.S88DroneLab.runtime.run), false);
 
   // the West Distributor: the song's lab, its rack on a track where there are commands to put it there
-  { await p.enter('lab:west-distributor'); await p.waitForSelector('.wd-svg'); const st = () => at(() => JSON.parse(JSON.stringify(window.S88LabStore.state('west')))), was = await st();
+  { await p.enter('lab:synthbook'); await p.waitForSelector('.bk-card'); await p.evaluate(() => window.S88C.exec('synthbook.record', { value: 'page:west-distributor', stay: true })); await p.locator('.bk-sketch').click(); await p.waitForSelector('.wd-svg'); const st = () => at(() => JSON.parse(JSON.stringify(window.S88LabStore.state('west')))), was = await st();
     await p.locator('[data-wd-presets]').selectOption('tides'); assert.equal((await st()).preset, 'tides'); await p.locator('[data-wd-src="0:4"]').click(); await p.locator('[data-wd-target="mix:1:1"]').click(); assert.deepEqual((await st()).leads.filter(l => l.toKind === 'mix').map(l => [l.fromCh, l.fromOut, l.toCh, l.toIdx]), [[0, 4, 1, 1]], 'a lead');
     const wired = await at(() => !!(window.S88C && window.S88C.get('west.play'))); await p.locator('.paper-bar [data-wd-btn=power]').click(); if (wired) { await p.waitForFunction(() => window.S88RackPlayer.of('west').on && window.S88WestLab.track() >= 0, null, {timeout: 60000}); const loud = await at(async () => { const ac = window.S88Web.context(), an = ac.createAnalyser(), x = new Float32Array(an.fftSize = 8192); window.S88Web.output().connect(an); let m = 0; for (let i = 0; i < 25; ++i) { await new Promise(r => setTimeout(r, 120)); an.getFloatTimeDomainData(x); m = Math.max(m, Math.sqrt(x.reduce((q, v) => q + v * v, 0) / x.length)); } return m; }); assert(loud > 0.0005, 'it is heard: ' + loud); }
     const box = await p.locator('[data-wd-knob="dist:0"]').boundingBox(), y = box.y + box.height / 2, before = await st(); await p.mouse.move(box.x + box.width / 2, y); await p.mouse.down(); await p.mouse.move(box.x + box.width / 2, y + 40, {steps: 5}); await p.mouse.up(); const level = (await st()).distLevel[0]; assert(level < before.distLevel[0] - 0.1, 'a knob');
@@ -52,13 +52,6 @@ try {
       const loud = await at(async () => { let m = 0; for (let i = 0; i < 20; ++i) { await new Promise(r => setTimeout(r, 100)); const x = window.S88RackPlayer.of('synthbook').wave() || [0]; m = Math.max(m, Math.sqrt(x.reduce((q, v) => q + v * v, 0) / x.length)); } return m; }); assert(loud > 0.0005, 'the page is heard: ' + loud);
       await p.locator('[data-sb-act=power]').click(); assert.equal(await at(() => window.S88RackPlayer.of('synthbook').on), false); } }
 
-  // the Visual Lab
-  await open('visuals'); assert(await ink('.lab-stage') > 2);
-  assert.equal(await p.locator('.lab-pick-btn canvas').count(), 16, 'ten pictures and six sets of colours, each shown');
-  await p.getByRole('radio', {name: 'Paint', exact: true}).click(); await p.locator('.lab-stage').focus();
-  const was = await runtime(r => r.vis.paintGrid.join()); await press('ArrowLeft', 'Space'); assert.notEqual(await runtime(r => r.vis.paintGrid.join()), was, 'Space paints');
-  await p.getByRole('button', {name: 'Undo the last stroke'}).click(); assert.equal(await runtime(r => r.vis.paintGrid.join()), was);
-
   // the play studios: still until PLAY
   const life = f => p.evaluate(`(${f})(window.S88LifeLab.runtime)`);
   await open('life'); await p.locator('.lf-board').focus(); await press('ArrowRight', 'ArrowUp', 'Space');
@@ -69,29 +62,14 @@ try {
   await p.getByRole('radio', {name: 'Yours', exact: true}).click(); await p.getByRole('textbox', {name: 'The rule as text'}).fill('b36s23'); await press('Enter'); assert.equal(await life(r => r.life.rule), 'B36/S23');
   await at(() => window.S88Doc.undo()); assert.equal(await life(r => r.life.rule), 'W110', 'undo is the song\'s'); await p.locator('.lf-board').focus(); await at(() => window.S88LabStore.run('life', 'rule', {value: 'B2/S'})); assert.equal(await p.getByRole('textbox', {name: 'The rule as text'}).inputValue(), 'B2/S', 'a script moves the page');
   await p.getByText('Play grid').click(); await p.waitForFunction(() => window.S88LifeLab.runtime.gen > 0, null, {timeout: 15000}); await p.getByText('Stop grid').click(); assert(await at(() => window.S88LabStore.state('life').gen > 0), 'it stays where it came to'); await p.getByText('Play grid').click();
-  await open('gravity'); assert.equal(await life(r => r.playing), false, 'gone from the page, it stops'); const balls = () => runtime(r => JSON.stringify(r.gravity.balls.map(b => [b.x, b.y]))), first = await balls();
-  await p.waitForTimeout(300); assert.equal(await balls(), first, 'the balls wait for PLAY'); await p.locator('.lab-stage').focus(); await press('ArrowUp', 'Space'); assert.equal(await runtime(r => r.gravity.balls.length), 4);
-  await open('garden'); await p.locator('.lab-stage').focus(); await press('ArrowUp', 'ArrowUp', 'Space'); assert.equal(await runtime(r => r.garden.items.length), 5);
-  await open('solar'); await p.getByRole('spinbutton', {name: 'kick notes'}).focus(); await press('ArrowUp'); assert.equal(await runtime(r => r.solar.planets[0].hits), 5);
-  await open('subway'); await p.getByRole('button', {name: 'Em, Lantern'}).focus(); await press('Enter'); assert.equal(await p.locator('.lab-route li').count(), 5);
-
-  // the bandstand moves the song's own track, one undo step a gesture
-  await open('bandstand'); const song = () => at(() => ({pan: window.S88.song.tracks[0].pan, level: window.S88.song.tracks[0].level})), from = await song();
-  await p.locator('.lab-band-p').first().focus(); await press('ArrowRight', 'ArrowRight', 'ArrowRight'); assert.equal((await song()).pan, from.pan + 15);
-  await p.waitForTimeout(700); const heldAt = await p.locator('.lab-band-p').first().getAttribute('aria-label'); await at(() => window.S88Doc.undo()); assert.deepEqual(await song(), from);
-  await p.waitForFunction(q => document.querySelector('.lab-band-p').getAttribute('aria-label') !== q, heldAt); // (the player follows at the next frame, and is taken hold of where it stands)
-
-  const box = await p.locator('.lab-band-p').first().boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2, floor = await p.locator('.lab-band').boundingBox();
-  await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + floor.width * 0.21, y, {steps: 8}); await p.mouse.up();
-  const moved = await song(); assert(Math.abs(moved.pan - from.pan - 50) <= 2, 'half way right is pan 50, not ' + moved.pan); assert(Math.abs(moved.level - from.level) < 2);
-  await at(() => window.S88Doc.undo()); assert.deepEqual(await song(), from);
+  await open('subway'); assert.equal(await life(r => r.playing), false, 'gone from the page, it stops'); await p.getByRole('button', {name: 'Em, Lantern'}).focus(); await press('Enter'); assert.equal(await p.locator('.lab-route li').count(), 5);
 
   // the racks have addresses
   await open('racks'); await p.getByRole('radio', {name: 'West vocoder'}).click(); await p.getByText('Open rack').click(); await p.moved('rack:west-cabinet-vocoder'); await p.waitForSelector('.rk-mod');
 
   // a phone: nothing past the edge
   await p.setViewportSize({width: 390, height: 844});
-  for (const id of ['drone', 'visuals', 'solar', 'life', 'gravity', 'garden', 'subway', 'bandstand', 'racks']) {
+  for (const id of ['drone', 'visuals', 'life', 'subway', 'racks']) {
     await open(id);
     const out = await at(() => [...document.querySelectorAll('.lab *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('svg') && (r.right > innerWidth + 1 || r.left < -1); }).map(e => e.className || e.tagName).slice(0, 3));
     assert.deepEqual(out, [], id);

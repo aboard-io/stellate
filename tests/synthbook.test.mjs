@@ -41,7 +41,7 @@ test('All declarative Synthbook pages compile cleanly via S88Sketch.compilePage 
     const svg = sk.compilePage(p.spec, {});
     assert.ok(svg.startsWith('<svg class="sb-svg"'), `${p.id} must emit SVG`);
     assert.equal(svg.includes('<text'), false, `${p.id} must contain zero <text> font tags`);
-    assert.ok(svg.includes('sb-hand-writing'), `${p.id} must emit scribbly vector handwriting`);
+    assert.ok(svg.includes('sb-hand-stroke'), `${p.id} must emit scribbly vector handwriting`);
     compiled++;
   }
   assert.equal(compiled, 35);

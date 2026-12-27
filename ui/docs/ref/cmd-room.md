@@ -858,9 +858,9 @@ Changes: the song in the program, until you leave.
 
 > **Note:** To learn music: `"chords"`, `"melody"`, `"form"`, `"mix"`, `"ear"`, `"genres"`, `"genre-ears"` and `"fux"`, which is counterpoint.
 
-> **Note:** To shape a sound or a beat: `"acid-line"`, `"breaks-resample"`, `"drum-and-bass"`, `"build-instrument"`, `"horns"`, `"piano-pedals"`, `"sing-a-line"`, `"east-coast"`, `"west-coast"`, `"west-200"` and `"cabinet"`.
+> **Note:** To shape a sound or a beat: `"acid-line"`, `"breaks-resample"`, `"drum-and-bass"`, `"horns"`, `"piano-pedals"` and `"sing-a-line"`.
 
-> **Note:** To play and explore: `"cubes"`, `"tape"`, `"dj"`, `"bandstand-live"`, `"chord-compass"`, `"harmony-lab"`, `"tonnetz-lattice"`, `"gravity-arp"`, `"life-sequencer"`, `"pendulum-clock"`, `"perform-desk"`, `"pocket-canvas"`, `"synth-drop-lab"` and `"dub-cartridge"`.
+> **Note:** To play and explore: `"tape"`, `"dj"`, `"bandstand-live"`, `"chord-compass"`, `"harmony-lab"`, `"tonnetz-lattice"`, `"perform-desk"`, `"synth-drop-lab"` and `"dub-cartridge"`.
 
 ```spl alone
 room.open name="acid-line"
@@ -1072,7 +1072,7 @@ Table: Arguments of studio.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | No |  |  | The tool: `"TAPE LOOP"`, `"WOW AND FLUTTER"`, `"GENERATION LOSS"`, `"OSCILLATOR BANK"`, `"WOBBULATOR"`, `"RING MODULATOR"`, `"OCTAVE FILTERS"`, `"ECHO CHAMBER"`, `"PLATE"` or `"GRAIN CLOUD"`. |
+| `name` | string | No |  |  | The tool: `"TAPE LOOP"`, `"WOW AND FLUTTER"`, `"GENERATION LOSS"`, `"ECHO CHAMBER"`, `"PLATE"` or `"GRAIN CLOUD"`. |
 | `card` | whole number | No |  |  | The studio, in place of `name`: 0 is tape, 1 is oscillators and 2 is grains. |
 | `tool` | whole number | No |  |  | The tool of that studio, counted from 0, with `card`. |
 | `track` | whole number | No |  |  | The track, counted from 0. Without it, the tool goes on the selected track. |
