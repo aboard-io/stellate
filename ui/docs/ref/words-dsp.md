@@ -1077,7 +1077,7 @@ Table: Parameters of NATIVE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `fx` | 0 to 66 | 0 | Sets which insert it is, by number. |
+| `fx` | 0 to 67 | 0 | Sets which insert it is, by number. |
 | `mode` | 0 to 9 | 0 | Sets its mode, by number. |
 | `p1` | 0 to 100 | 50 | Sets the first control of the insert. |
 | `p2` | 0 to 100 | 50 | Sets the second control of the insert. |

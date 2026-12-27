@@ -1689,6 +1689,7 @@
 "849cc90b48fd":"22050",
 "84ae325a7f56":"",
 "84b43d3c4d31":"song.tracks[0].host.state.voices[0].level: was 20, now 90\nsong.tracks[0].host.state.travel: was null, now a map",
+"84c51bf2873a":"song.tracks[2].inserts length: was 0, now 1",
 "84c817676540":"song.video: added a map",
 "84cbfef71730":"",
 "8516604dcbeb":"song.zones: removed",

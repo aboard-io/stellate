@@ -1884,6 +1884,39 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [`insert.param`](cmd-insert.md#insert-param).
 
+## MORTAR
+
+For a whole kit or a drum bus. The picture is one hit: grey as it came in, coloured as it goes out, with the low note under it. Drag its front up or down for Attack and its rest for Sustain. Drag under the line for Under, and the end of the low note for Ring. Only a kick wakes the low note: a snare, a tom or a bass guitar does not. Drive and Crunch hold the loudness, so more is not simply louder.
+
+Table: Controls of MORTAR
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **KIND** | 0 to 100 | 0 | What bends the sound, from soft to hard. Valve, Tape or Clip at 0, 50 or 100. |
+| **DRIVE** | 0 to 100 | 17 | How hard the kit goes in, to 36 dB. It comes out as loud as before. |
+| **ATTACK** | 0 to 100 | 54 | The front of every hit, loud or soft, 12 dB down or up. |
+| **SUSTAIN** | 0 to 100 | 50 | What is left of each hit, 24 dB down or up. Down dries the kit, up opens the room. |
+| **CRUNCH** | 0 to 100 | 0 | Grit in the middle and the top. The low end stays clean. |
+| **DAMP** | 0 to 100 | 0 | Takes the edge off harsh hats, by up to 24 dB. |
+| **UNDER** | 0 to 100 | 0 | A low note under every kick, as loud as this much of it, to 150 percent. |
+| **NOTE** | 0 to 100 | 38 | The note it falls to, from C1 to C3. |
+| **KEY** | 0 to 100 | 0 | Take the song's key, where it is nearest to the note. Off at 0, on at 100. |
+| **RING** | 0 to 100 | 50 | How long the note rings, from 50 ms to 4 s. Then it is silent. |
+| **GLUE** | 0 to 100 | 100 | A light compressor over all of it. Off at 0, on at 100. |
+| **HOLD** | 0 to 100 | 60 | Where the glue starts to hold, from −40 to 0 dB. |
+| **OUTPUT** | 0 to 100 | 50 | How loud it comes out. |
+
+```spl alone
+track.select t=2
+insert.add t=2 type="MORTAR"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+See also: [`insert.param`](cmd-insert.md#insert-param).
+
 ## Related topics
 
 - [The effects rack](../effects-rack.md)

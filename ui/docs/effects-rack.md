@@ -94,7 +94,7 @@ Table: The menu of effects
 | **Pitch** | Effects that move the pitch, such as **Pitch fix** and **Harmonizer**. |
 | **Drive** | Distortions, such as **Drive**, **Furnace** and **Amp**. |
 | **Wear** | The sound of old equipment, such as **Tape**, **Crusher** and **Vinyl**. |
-| **Dynamics** | Effects that change the loudness, such as **Compressor** and **Noise gate**. |
+| **Dynamics** | Effects that change the loudness, such as **Compressor**, **Mortar** and **Noise gate**. |
 
 To find an effect in the menu, type a part of its name, or what it does, such as `reverb`. The effect circuits of the Library are found in this way too. The arrow keys go from one effect to the next, and Return adds one.
 
