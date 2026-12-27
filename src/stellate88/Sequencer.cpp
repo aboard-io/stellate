@@ -115,15 +115,15 @@ void Engine::launchScene(int i) {
     launchScene(i, pats, 0, 0);
 }
 
-// Playing, the song moves there at the next bar (as a launched scene does): up to the bar what plays plays on, a scene
+// Playing, the song moves there at the next bar (as a launched scene does), or at a step that is said: up to it what plays plays on, a scene
 // looping included, then the song from the bar asked for. Stopped: where PLAY starts.
-void Engine::locate(int bar) {
+void Engine::locate(int bar, int step, int leave) {
     if (cur == nullptr) return;
-    bar = std::max(0, bar);
-    startBar = bar;
+    startBar = std::max(0, bar);
+    startStep = std::clamp(step, 0, 15);
     if (!playing) { if (mode != 1) { mode = 1; sceneModeAt = -1; } return; }
-    songBar = bar;
-    songAt = 16 * s16() > LONG_BAR * sr ? pos16 : (std::floor(pos16 / 16 + 1e-9) + 1) * 16; // (a bar of minutes: there and then)
+    songTo = double(startBar) * 16 + startStep;
+    songAt = 16 * s16() > LONG_BAR * sr ? pos16 : leave > pos16 ? leave : (std::floor(pos16 / 16 + 1e-9) + 1) * 16; // (a bar of minutes: there and then)
     sceneModeAt = -1; // (a scene launched over the song waiting for the bar: the locate is the later word)
 }
 
@@ -141,7 +141,7 @@ void Engine::songHandover() {
     mode = 1;
     scenePending = -1;
     for (auto& rt : trk) { rt.queued = -1; rt.silent = false; rt.muteHold = -1; }
-    pos16 = double(songBar) * 16;
+    pos16 = songTo;
     cameTo -= over; // (the bar's edge, wherever the block began)
     relocate(pos16); // (from the bar's first step: those already due play at the block's start)
     pos16 += over;
@@ -275,7 +275,7 @@ void Engine::play() {
     freshTake();
     if (mode == 1) enterLocatedBar();
     else queuedPreview = {};
-    pos16 = mode == 1 ? double(startBar) * 16 : 0;
+    pos16 = mode == 1 ? double(startBar) * 16 + startStep : 0;
     if (mode == 0) sceneOrigin = 0; // the scene looping starts with the transport
     freeForm.reset();
     if (pos16 > 0) freeForm.seek(FreeFormEngine::beatsToSeconds(cur->song, pos16 / 4.0, outsideBpm()), pos16 / 4.0);

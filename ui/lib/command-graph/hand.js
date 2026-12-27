@@ -32,7 +32,8 @@ function createHand(o = {}) {
   /** where the pointer is on the page @type {Point | null} */ let at = null;
   /** the commands that came of the motion under way @type {string[] | null} */ let did = null;
   /** (what is heard after a motion has ended, and before the next, came of it late: it had to wait for something) */
-  const stop = o.heard?.(q => { if (q.ok) (did || log.at(-1)?.did)?.push(q.command); });
+  // (a drag may ask for one command at each step of its way: in a row, it is told once)
+  const stop = o.heard?.(q => { const l = did || log.at(-1)?.did; if (q.ok && l && l.at(-1) !== q.command) l.push(q.command); });
   const keep = (/** @type {Line} */ l) => { log.push(l); if (log.length > (o.log ?? LINES)) log.shift(); return l; };
 
   /** one motion: F does it, and says how far the pointer went, or why it can't be done

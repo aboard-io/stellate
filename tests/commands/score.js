@@ -14,7 +14,7 @@ module.exports = (H, assert) => {
     assert.strictEqual(M.song.tracks[1].playsInto, 0);
     Doc.undo(); assert(window.S88Ops.equal(M.song.tracks.map(t => t.name), was.tracks.map(t => t.name)));
     for (const [meter, n] of [['4/4', 8], ['6/8', 8], ['5/4', 8], ['7/8', 16]]) { await begin({ meter }); assert.strictEqual(Q.bars(M.song) % Q.unit(M.song), 0, meter); assert(Q.bars(M.song) >= Math.min(8, n), meter); }
-    await no('score.begin', { meter: '3/5' }, /metre is written/); await no('score.begin', { key: 'H' }, /key is written/); await no('score.begin', { sound: 'no such thing at all' }, /No instrument/);
+    await no('score.begin', { meter: '3/5' }, /time signature such as/); await no('score.begin', { key: 'H' }, /a key such as/); await no('score.begin', { sound: 'no such thing at all' }, /Could not find an instrument/);
   };
   T['score: lines for both hands go where they are said, past the end too, and are read back the same'] = async () => {
     await begin();
@@ -27,7 +27,7 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(a, b);
     const was = at(0);
     await run('score.write', { bar: 1, ...a }); assert.deepStrictEqual(at(0), was, 'what is read can be written');
-    await no('score.write', { bar: 3, right: 'x9 | c4' }, /Right hand, bar 3/); await no('score.write', { bar: 1 }, /Write a line/);
+    await no('score.write', { bar: 3, right: 'x9 | c4' }, /Right hand, bar 3/); await no('score.write', { bar: 1 }, /Enter notes/);
   };
   T['score: copies, sequences, a hand into the other, and changes stay in their bars'] = async () => {
     await begin();
@@ -57,7 +57,7 @@ module.exports = (H, assert) => {
   T['score: a track with a loop of its own, or drums, says why not'] = async () => {
     const d = M.song.tracks.findIndex(t => t.mode === 3);
     window.S88App.U.track = d;
-    await no('score.write', { t: d, notes: 'c4' }, /Drums have no hands/);
+    await no('score.write', { t: d, notes: 'c4' }, /pitched notes/);
     await no('note.add', { notes: [{ s: 0, n: 67, l: 1 }] }, /a note is a pad, 0 to/);
   };
   T['ask: every no says why; a name that is not there gets those near it; a press is heard as a script is'] = async () => {
@@ -81,6 +81,31 @@ module.exports = (H, assert) => {
       await run(h.command, args); ++took;
     }
     assert(took >= 5, String(took));
+  };
+  T['score: another chord changes its own bar, and what was changed by hand anywhere stays'] = async () => {
+    await C.run('score.begin', { meter: '4/4', key: 'C', bars: 4 }); await C.run('score.under', { bars: '1-4', chords: 'C F G C', style: 'block' }); await C.run('score.write', { bar: 1, left: '[c2,e3,g3]@4' }); await C.run('score.shade', { bars: '1-4', from: 'p', to: 'f' });
+    const bar = b => { const h = window.S88Piece.hands(M.song, 1); return window.S88Piece.notes(M.song, h.left, (b - 1) * 16, b * 16).map(n => [n.s, n.n, n.v]); }, was = [1, 2, 4].map(bar), loud = bar(3).map(n => n[2]);
+    assert((await C.run('score.chord', { bars: '3', chords: 'Em' })).ok); assert.deepStrictEqual([1, 2, 4].map(bar), was); assert.deepStrictEqual(bar(3).map(n => n[1] % 12).sort(), [11, 4, 7]); assert.deepStrictEqual(bar(3).map(n => n[2]), loud);
+    // (two chords in a bar that somebody wrote: each half goes to its own)
+    await C.run('score.write', { bar: 2, left: 'f3 a3 c4 a3' }); assert((await C.run('score.chord', { bars: '2', chords: 'F G' })).ok);
+    const two = bar(2).map(n => n[1] % 12); assert(two.slice(0, 2).every(n => [5, 9, 0].includes(n)) && two.slice(2).every(n => [7, 11, 2].includes(n)), two.join());
+  };
+  T['score: a hint says a note that is so, and a note that goes home by a step is left alone'] = async () => {
+    await C.run('score.begin', { meter: '4/4', key: 'C', bars: 4 }); await C.run('score.under', { bars: '1-4', chords: 'C C C C', style: 'block' });
+    const rub = () => C.help.next({ most: 9 }).find(q => q.command === 'score.chord');
+    await C.run('score.write', { bar: 3, right: 'c5 a4 f4 a4' }); assert.strictEqual(rub().args.chords, 'F'); assert(/^A stands out in bar 3/.test(rub().why), rub().why);
+    await C.run('score.write', { bar: 3, right: 'f5@3 e5' }); assert.strictEqual(rub(), undefined);
+  };
+  T['score: a hand read back is the same notes, in any octave and scale'] = async () => {
+    await C.run('score.begin', { meter: '4/4', key: 'Am', bars: 2 }); await C.run('song.scale', { value: 'HARMONIC MIN' }); assert.strictEqual(M.song.scale, 'HARMONIC MIN');
+    assert.strictEqual(C.help.next({ most: 1 })[0].args.chords, 'Am F'); await C.run('score.write', { bar: 1, left: 'c4 d4 e4 f4' });
+    const h = () => window.S88Piece.notes(M.song, window.S88Piece.hands(M.song, 1).left, 0, 16).map(n => n.n), was = h(), text = (await C.run('score.read', { bars: '1', hand: 'left' })).gave.left;
+    assert.deepStrictEqual(was, [60, 62, 64, 65]); await C.run('score.write', { bar: 1, left: text }); assert.deepStrictEqual(h(), was, text);
+  };
+  T['score: the rest of a figure is copied after what is there, which stays'] = async () => {
+    await C.run('score.begin', { meter: '4/4', key: 'C', bars: 2 }); await C.run('score.write', { bar: 1, right: 'c5 d5 e5 g5 | d5 e5 f5 ~' });
+    const h = () => window.S88Piece.notes(M.song, 0, 16, 32).map(n => [n.n, n.v]); await C.run('score.shade', { bars: '2', from: 'pp' }); const was = h();
+    assert((await C.run('score.copy', { bars: '1', to: 2, step: 1, hand: 'right', rest: true })).ok); assert.deepStrictEqual(h().slice(0, 3), was); assert.strictEqual(h()[3][0], 81);
   };
   return T;
 };

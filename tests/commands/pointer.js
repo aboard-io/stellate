@@ -19,10 +19,10 @@ module.exports = (H, assert) => {
   };
   T['pointer: no says why'] = async () => {
     const off = C.hand.put('row', row());
-    assert.match((await C.run('pointer.press', { on: 'nothing such' })).why, /There is no nothing such in front. There is .*row/);
+    assert.match((await C.run('pointer.press', { on: 'nothing such' })).why, /There is no nothing such here. You can point at .*row/);
     assert.match((await C.run('pointer.press', { on: 'row', at: { s: 99 } })).why, /out of sight/);
     assert.match((await C.run('pointer.pinch', { on: 'row', by: 2, at: { s: 1 } })).why, /one size/);
-    assert.match((await C.run('pointer.press', { on: 'row', at: { s: 1 }, keys: 'hyper' })).why, /keys are/);
+    assert.match((await C.run('pointer.press', { on: 'row', at: { s: 1 }, keys: 'hyper' })).why, /Use shift/);
     off();
   };
   T['pointer: a page writes every press, drag, wheel and key, and never what is typed'] = async () => {
@@ -79,7 +79,7 @@ module.exports = (H, assert) => {
     assert.match(C.labelOf('score.hear', {}), /BARS 3-4/); assert((await C.run('score.hear', {})).ok);
     const on = () => { H.frames(2); return M.transport.playing; };
     assert.strictEqual(on(), true); H.wait(1000); assert.strictEqual(on(), true); H.wait(4000); assert.strictEqual(on(), false);
-    assert.match((await C.run('score.hear', { bars: '99' })).why, /Bars are written/);
+    assert.match((await C.run('score.hear', { bars: '99' })).why, /Choose bars within/);
   };
   T['score: a base that was laid is changed a bar at a time, and what a hand did to it is kept'] = async () => {
     const d = await at74(), first = C.help.next({ most: 3 })[0]; assert.strictEqual(first.command, 'score.under', JSON.stringify(first));
@@ -93,7 +93,7 @@ module.exports = (H, assert) => {
     assert.match(window.S88Chords.toText(M.song.progs[0].chords), /^G Am D G/);
     await C.run('score.write', { bar: 3, right: 'g5@2 b5' });
     const h = of(offers(), 'score.chord'); assert.deepStrictEqual(h?.args, { bars: 3, chords: 'G' });
-    assert.match((await C.run('score.chord', { bars: 1 })).why, /Say a chord/); assert.match((await C.run('score.chord', { bars: 1, chords: 'H' })).why, /not a chord/);
+    assert.match((await C.run('score.chord', { bars: 1 })).why, /Enter a chord/); assert.match((await C.run('score.chord', { bars: 1, chords: 'H' })).why, /not a chord/);
   };
   T['pointer: one stroke gives notes that are there a new line, in their own rhythm'] = async () => {
     const d = await at74(); for (const [s, l] of [[0, 4], [4, 2], [6, 2], [8, 4], [12, 12]]) if (!d.pat().notes.some(n => n.s === s)) d.note(s, 74, l);
@@ -108,6 +108,22 @@ module.exports = (H, assert) => {
     const d = await at74(); d.tool('roll.line'); const had = 0, end = 0; assert.strictEqual(d.pat().notes.length, had);
     C.hand.reach('notes', { s: end, n: 72 }); C.hand.press('notes', { s: end, n: 72 }); assert.strictEqual(d.pat().notes.length, had + 1);
     const m = C.hand.drag('notes', { s: end, n: 74 }, { s: end + 0.4, n: 69 }); assert(m.ok, m.why); assert.strictEqual(d.pat().notes.length, had + 1); assert.strictEqual(d.pat().notes.find(n => n.s === end).n, 69);
+  };
+  T['pointer: what two guests stumbled on: chosen notes elsewhere, a double press with the Line, and a length that is dragged'] = async () => {
+    const d = await at74(), l = () => d.pat().notes.slice().sort((a, b) => a.s - b.s).map(n => [n.s, n.n, n.l]); d.tool('roll.line');
+    C.hand.press('notes', { s: 0, n: 72 }); C.hand.press('notes', { s: 12, n: 74 }); C.hand.press('notes', { s: 16, n: 76 });
+    await C.exec('sel.set', { idxs: [1, 2] }); assert.strictEqual(d.sel().length, 2);
+    const m = C.hand.drag('notes', { s: 0, n: 72 }, { s: 0, n: 71 }); assert.deepStrictEqual(m.did, ['notes.shape'], 'the notes that are chosen elsewhere hold it back'); assert.strictEqual(l()[0][1], 71);
+    C.hand.twice('notes', { s: 12, n: 74 }); assert.deepStrictEqual(l().map(n => n[0]), [0, 16]);
+    d.tool('roll.draw'); const long = l()[1][2]; C.hand.twice('notes', { s: 16, n: 76 }); d.note(16, 76, long + 2);
+    assert.deepStrictEqual(C.help.next({ most: 9 }).filter(q => q.command === 'pointer.show').map(q => q.args.way), ['length']);
+  };
+  T['score: the seventh of the key colours a chord, and nobody is asked to change it'] = async () => {
+    await C.run('score.begin', { meter: '3/4', key: 'Em', bars: 4 }); await C.run('score.under', { bars: '1-4', chords: 'C Am B7 Em' });
+    const slip = () => C.help.next({ most: 9 }).find(q => q.command === 'score.chord' && /stands out/.test(q.why));
+    await C.run('score.write', { bar: 1, right: 'b4@3' }); assert(!slip(), 'B on C: ' + slip()?.why);
+    await C.run('score.write', { bar: 1, right: 'd5@3' }); assert(slip(), 'D on C');
+    assert.match((await C.run('score.shade', { bars: '1-4', from: 'p', to: 'mf', arch: true })).said, /p to mf and back/);
   };
   return T;
 };

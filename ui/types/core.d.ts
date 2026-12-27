@@ -618,7 +618,8 @@ type PNote = { s: number, n: number, l: number };
 interface S88PhraseRead { ok: boolean; notes: PNote[]; steps: number; error?: string; at?: number; bar?: number; warn: string[] }
 interface S88PhraseApi {
   read(text: string, o?: { oct?: number, key?: number, scale?: string | number[], bars?: number, bar?: number, mode?: 'interval', unit?: number }): S88PhraseRead;
-  write(notes: PNote[], o?: { key?: number, from?: number, steps?: number, bar?: number, mode?: 'interval', unit?: number, scale?: string | number[] }): string;
+  write(notes: PNote[], o?: { key?: number, from?: number, steps?: number, bar?: number, mode?: 'interval', unit?: number, scale?: string | number[], oct?: number | null }): string;
+  readonly SCALES: Record<string, number[]>;
   readTracker(text: string): S88PhraseRead;
   writeTracker(notes: PNote[], o?: { key?: number, from?: number, steps?: number }): string;
   rows(notes: PNote[], o?: { key?: number, from?: number, steps?: number }): string[];

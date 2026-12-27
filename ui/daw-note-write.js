@@ -11,7 +11,7 @@ P.ICONS.writeline = { lines: 'M4 6h9M4 12h6M4 18h4M20 6.500l-7.500 7.500-1 4 4-1
 document.head.append(h('style', null, `
 .newr { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 6px 12px; flex: none; padding: 6px 12px; border-radius: 6px; background: #e9eded; box-shadow: inset 3px 0 0 var(--c); font-size: 14px; line-height: 18px }
 .newr > .all { grid-column: 1 / -1; min-width: 0 } .newr label { font-weight: 600 }
-.newr .top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px } .newr .where { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }
+.newr .top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px } .newr .newr-at { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }
 .newr .find { display: flex; align-items: center; gap: 6px; flex: 1 1 260px; min-width: 0 } .newr .find input { flex: 1 }
 .pl .newr input, .pl .newr select { box-sizing: border-box; width: 100%; min-width: 0; height: 36px; padding: 0 9px; border: 0; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #8b9294; color: #1c1e21; font: inherit; font-size: 15px }
 .pl .newr .line { font-family: ui-monospace, Menlo, monospace; font-size: 14px } .pl .newr :is(input, select):focus-visible { outline: 3px solid var(--c); outline-offset: 1px }
@@ -20,6 +20,7 @@ document.head.append(h('style', null, `
 .pl .newr .pl-b { min-height: 33px; display: inline-flex; align-items: center; gap: 6px }
 .newr .form { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 12px } .newr .form > label { display: grid; gap: 3px; flex: 1 1 108px; max-width: 220px } .newr .form > b, .newr .form > p { flex: 1 0 100%; margin: 0 }
 @media (pointer: coarse) { .pl .newr .pl-b, .pl .newr input, .pl .newr select { min-height: var(--tap) } .pl .newr input, .pl .newr select { font-size: 16px } }
+@media (min-width: 1100px) { .newr { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr) } .newr ul { grid-auto-flow: column; grid-auto-columns: minmax(0, auto); justify-content: start; gap: 6px 18px } .newr li > span { font-size: 13px } }
 @media (max-width: 820px) { .newr { grid-template-columns: minmax(0, 1fr); padding: 6px 9px; gap: 3px 6px } .newr .how { display: none } .newr li { flex-wrap: wrap } .newr li > span { flex: 1 1 180px } }`));
 
 /** open: is it there; at: the first bar in view, for the place; typed: lines not written yet; came: the last answer */
@@ -64,6 +65,7 @@ function hand(name, now) {
 /** go to a hand's line, at a bar */
 function into(name, bar) {
   V.at = Math.max(1, bar || V.at); V.came = null;
+  V.wish = V.at;
   again();
   requestAnimationFrame(() => document.querySelector(`.newr [data-k="write:${name}"]`)?.focus());
 }
@@ -132,17 +134,18 @@ function strip() {
   // (the bars in view begin with the part that is open, and stay where they are put while it is)
   const m = Q.metre(S()), first = Math.floor(g.secStart(x.k) * 16 / m.bar) + 1, place = x.k + ',' + x.t;
   if (V.place !== place) Object.assign(V, { place, at: first, typed: {}, came: V.place.split(',')[0] === String(x.k) ? V.came : null });
+  if (V.wish) { V.at = V.wish; V.wish = 0; }
   const now = lines(), go = d => { V.at = Math.max(1, V.at + d * many()); V.typed = {}; V.came = null; again(); };
   const turn = (k, sign, d, off) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'write:' + k, 'aria-label': msg('notes-write-' + k), title: msg('notes-write-' + k), disabled: off, onclick: () => go(d) }, icon(sign, 14));
   return h('div', { class: 'newr', role: 'group', 'aria-label': msg('notes-write'), style: { '--c': x.col } },
     h('div', { class: 'top all' },
-      !x.drum && h('span', { class: 'where' }, turn('before', 'back1', -1, V.at <= 1), msg('notes-write-bars', { from: V.at, to: V.at + many() - 1 }), turn('after', 'fwd1', 1, V.at > Q.bars(S()))),
+      !x.drum && h('span', { class: 'newr-at' }, turn('before', 'back1', -1, V.at <= 1), msg('notes-write-bars', { from: V.at, to: V.at + many() - 1 }), turn('after', 'fwd1', 1, V.at > Q.bars(S()))),
       h('label', { class: 'find' }, msg('notes-write-find'), h('input', { 'data-k': 'write:find', type: 'search', value: V.asked, placeholder: msg('notes-write-find-example'), autocomplete: 'off',
         oninput: e => { V.asked = e.target.value; V.pick = null; V.came = null; clearTimeout(timer); timer = setTimeout(again, 160); }, onkeydown: e => { e.stopPropagation(); if (e.key === 'Escape' && V.asked) { e.preventDefault(); V.asked = ''; again(); } } }))),
     found(), form(),
     !x.drum && !V.pick && !V.asked.trim() && [HANDS.flatMap(k => hand(k, now)), h('p', { class: 'all how', id: 'n-write-how', style: { margin: '0' } }, msg('notes-write-how'))],
     came(), !V.pick && !V.asked.trim() && next());
 }
-return { button, strip, get open() { return V.open; } };
+return { button, strip, into(name, bar) { V.open = true; into(name, bar); }, get open() { return V.open; } };
 };
 })();

@@ -39,7 +39,7 @@ function range() {
 A.barLoop = {
   on: () => loop.on, range,
   set(r) {
-    if (r) Object.assign(loop, { from: Math.max(0, Math.floor(r.from)), to: Math.ceil(r.to), on: true }); else loop.on = false;
+    if (r) Object.assign(loop, { from: Math.max(0, Math.round(r.from * 16) / 16), to: Math.max(1, Math.round(r.to * 16)) / 16, on: true }); else loop.on = false;
     turned = false;
     paint();
   },
@@ -50,7 +50,7 @@ function turn() {
   if (!loop.on || !T?.playing || T.mode !== 'SONG' || U.loop) { turned = false; was = -1; return; }
   const r = range(), bar = (T.posSteps || 0) / 16;
   if (bar < was - 0.25 || bar < r.to - 1 || bar >= r.to) turned = false;
-  if (!turned && bar >= r.to - 1 && bar < r.to - 0.02) { turned = true; M.locate({ bar: r.from }); }
+  if (!turned && bar >= r.to - 1 && bar < r.to - 0.02) { turned = true; M.locate({ bar: r.from, at: r.to }); }
   was = bar;
 }
 setInterval(turn, 60); // (a page that is hidden draws nothing, and its song goes on)
@@ -403,13 +403,13 @@ function scrub(ev) {
   const el = ev.currentTarget;
   let last = -1;
   // (while it plays it goes on from the start of a bar)
-  const to = e => { const u = g.playing() ? 1 : hand.unit(), b = clamp(Math.floor(barAt(e, el) / u + 0.02) * u, 0, g.bars() - u); if (b !== last) { last = b; g.goBar(b); } };
+  const to = e => { const u = g.playing() ? own() : hand.unit(), b = clamp(Math.floor(barAt(e, el) / u + 0.02) * u, 0, g.bars() - u); if (b !== last) { last = b; g.goBar(b); } };
   if (W.S88Hold.start(ev, { move: to, end: paint, cancel: paint })) to(ev);
 }
 /** the loop: drawn by dragging, moved by its middle, made longer or shorter at its ends, and pressed to turn it on or off */
 function loopBar(wide, ppb) {
   const r = range(), bar = h('div', { class: 'lp' + (loop.on ? ' on' : ''), 'data-k': 'loop.bar', role: 'button', tabindex: 0, 'aria-pressed': String(loop.on),
-    'aria-label': msg('track-loop-said', { from: r.from + 1, to: r.to }), title: msg('track-loop-about') }, h('i', { 'data-end': 'from' }), h('i', { 'data-end': 'to' }));
+    'aria-label': msg('track-loop-said', { from: Math.round(r.from / own()) + 1, to: Math.round(r.to / own()) }), title: msg('track-loop-about') }, h('i', { 'data-end': 'from' }), h('i', { 'data-end': 'to' }));
   const lay = q => { bar.style.left = q.from * ppb + 'px'; bar.style.width = Math.max(6, (q.to - q.from) * ppb) + 'px'; };
   lay(r);
   bar.onkeydown = e => {
@@ -418,23 +418,23 @@ function loopBar(wide, ppb) {
     e.preventDefault();
     e.stopPropagation();
     if (press) return toggleLoop();
-    const q = range(), long = q.to - q.from, from = clamp(q.from + d, 0, g.bars() - long);
-    Object.assign(loop, e.shiftKey ? { from: q.from, to: clamp(q.to + d, q.from + 1, g.bars()) } : { from, to: from + long });
+    const u = own(), q = range(), long = q.to - q.from, from = clamp(q.from + d * u, 0, g.bars() - long);
+    Object.assign(loop, e.shiftKey ? { from: q.from, to: clamp(q.to + d * u, q.from + u, g.bars()) } : { from, to: from + long });
     paint();
   };
   const strip = h('div', { class: 'loops', 'data-k': 'loops', style: { width: wide + 'px' }, onpointerdown: ev => {
     if (ev.button) return;
-    const { end } = ev.target.dataset, mine = ev.target === bar || !!end, x0 = barAt(ev, strip), r0 = range(), long = r0.to - r0.from, bars = g.bars();
+    const { end } = ev.target.dataset, mine = ev.target === bar || !!end, x0 = barAt(ev, strip), r0 = range(), long = r0.to - r0.from, bars = g.bars(), u = own(), near = v => Math.round(v / u) * u;
     let now = r0, moved = false;
     const move = e => {
-      const x = clamp(barAt(e, strip), 0, bars), least = Math.floor(Math.min(x0, x));
+      const x = clamp(barAt(e, strip), 0, bars), least = Math.floor(Math.min(x0, x) / u) * u;
       if (!moved && Math.abs(x - x0) * ppb < 4) return;
       moved = true;
       // (an end goes as far as the hand does, wherever on it the hand is)
-      if (end === 'from') now = { from: clamp(Math.round(r0.from + x - x0), 0, r0.to - 1), to: r0.to };
-      else if (end === 'to') now = { from: r0.from, to: clamp(Math.round(r0.to + x - x0), r0.from + 1, bars) };
-      else if (mine) { const from = clamp(Math.round(r0.from + x - x0), 0, bars - long); now = { from, to: from + long }; }
-      else now = { from: least, to: Math.max(least + 1, Math.ceil(Math.max(x0, x) - 0.1)) };
+      if (end === 'from') now = { from: clamp(near(r0.from + x - x0), 0, r0.to - u), to: r0.to };
+      else if (end === 'to') now = { from: r0.from, to: clamp(near(r0.to + x - x0), r0.from + u, bars) };
+      else if (mine) { const from = clamp(near(r0.from + x - x0), 0, bars - long); now = { from, to: from + long }; }
+      else now = { from: least, to: Math.max(least + u, Math.ceil(Math.max(x0, x) / u - 0.1) * u) };
       bar.classList.add('on');
       lay(now);
     };

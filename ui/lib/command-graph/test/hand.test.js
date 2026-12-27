@@ -92,3 +92,9 @@ test('a real drag is written as one motion, with all that came of it from its pr
   hand.begin({ hand: 'press', on: 'notes' }).drop();
   assert.equal(hand.log.length, 1);
 });
+test('a command asked for at each step of a drag is told once, and again where another came between', () => {
+  let tell; const hand = createHand({ heard: f => { tell = f; } });
+  const m = hand.begin({ hand: 'press', on: 'notes' });
+  for (const command of ['keys:hear', 'keys:hear', 'keys:hear', 'notes:add', 'keys:hear']) tell({ command, ok: true });
+  assert.deepEqual(m.end().did, ['keys:hear', 'notes:add', 'keys:hear']);
+});

@@ -135,7 +135,7 @@ const play = () => {
   paintBar();
 };
 const goBar = bar => {
-  if (playing()) return void C.exec('arrange.locate', { bar: Math.floor(bar) });
+  if (playing()) return void C.exec('transport.locate', { bar });
   const s = E.sectionAt(S(), bar);
   if (!s) return;
   A.U.arrange.at = s.k;

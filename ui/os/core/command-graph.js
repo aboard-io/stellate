@@ -1601,7 +1601,8 @@ window.S88CommandGraph = (function(exports) {
 		/** the commands that came of the motion under way @type {string[] | null} */ let did = null;
 		/** (what is heard after a motion has ended, and before the next, came of it late: it had to wait for something) */
 		const stop = o.heard?.((q) => {
-			if (q.ok) (did || log.at(-1)?.did)?.push(q.command);
+			const l = did || log.at(-1)?.did;
+			if (q.ok && l && l.at(-1) !== q.command) l.push(q.command);
 		});
 		const keep = (l) => {
 			log.push(l);
@@ -1895,6 +1896,7 @@ window.S88CommandGraph = (function(exports) {
 	const MOST = 500;
 	const ROW = 3;
 	const FAR = 300;
+	const PATIENCE = 3;
 	/** words that say nothing of what is wanted */
 	const EMPTY = new Set("a an the to of in on at it is i me my this that and or for with how do can want would like please some".split(" "));
 	/** @param {string} s */
@@ -1910,8 +1912,11 @@ window.S88CommandGraph = (function(exports) {
 		/** the words of each command, read once @type {WeakMap<Command, { id: string[], say: [string[], number][], examples: { x: any, says: string[] }[] }>} */ const read = /* @__PURE__ */ new WeakMap();
 		/** @type {Asked[]} */ const asked = [];
 		/** hints that somebody does not want to see again @type {any[]} */ const quiet = [];
+		/** what had been made when each hint that stands was first given, and how much is made by now @type {Map<string, number>} */ let given0 = /* @__PURE__ */ new Map();
+		let made0 = 0;
 		const stop = e.heard?.((q) => {
 			asked.push(q);
+			if (q.ok && q.changed && !q.back && !entry(q.command)?.command.goes) ++made0;
 			if (asked.length > MOST) asked.shift();
 		});
 		/** @returns {Entry[]} */
@@ -2101,7 +2106,12 @@ window.S88CommandGraph = (function(exports) {
 			else l.push(...sound(o.start?.(e.context("")), "", e));
 			for (const p of [...e.parts || []].sort((a, b) => Number(b.name === q?.owner) - Number(a.name === q?.owner))) l.push(...sound(p.hints?.(e.context(p.name)), p.name, e));
 			const is = (a, b) => a.command === b.command && same(JSON.parse(JSON.stringify(a.args ?? {})), JSON.parse(JSON.stringify(b.args ?? {})));
-			return l.filter((h, i) => !(done && is(h, done)) && !quiet.some((x) => is(h, x)) && l.findIndex((x) => is(h, x)) === i).slice(0, most);
+			const good = l.filter((h, i) => !(done && is(h, done)) && !quiet.some((x) => is(h, x)) && l.findIndex((x) => is(h, x)) === i);
+			const key = (h) => h.command + JSON.stringify(h.args ?? {}), standing = new Map(good.map((h) => [key(h), given0.get(key(h))]));
+			given0 = new Map([...standing].flatMap(([k, v]) => v === void 0 ? [] : [[k, v]]));
+			const out = good.filter((h) => made0 - (standing.get(key(h)) ?? made0) < PATIENCE).slice(0, most);
+			for (const h of out) if (!given0.has(key(h))) given0.set(key(h), made0);
+			return out;
 		}
 		/** the same again and again, with nothing between but going about @param {readonly Asked[]} l */
 		function repeats(l) {
@@ -2162,6 +2172,7 @@ window.S88CommandGraph = (function(exports) {
 			},
 			/** the next one begins at nothing */ clear: () => {
 				asked.length = 0;
+				given0.clear();
 			},
 			close: () => {
 				stop?.();

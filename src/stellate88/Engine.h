@@ -107,7 +107,7 @@ struct Command {
         Ramp,         // a: perform target (paramIndex), b: smoothing (SMOOTH_NAMES, -1 the song's), x: value
         Stutter,      // a: on, b: length (STUTTER_STEPS index), x: mix 0..1
         ClearLive,    // every live note, the ARPs' held notes and latches
-        Locate,       // a: the song bar to play from (in the song: there and then; stopped: when PLAY is pressed)
+        Locate,       // a: the song bar to play from (in the song: there and then; stopped: when PLAY is pressed), b: its step, c: the step to leave at, + 1
         LoopScene,    // a: on (loop the scene playing, from the bar) or off (back to the song, where it is)
         MotionBegin,  // a: perform target, b: play (0 ONCE 1 LOOP 2 PINGPONG), c: points to come
         MotionPoint,  // a: target, b: index, c: t in thousandths of a step, x: the value
@@ -504,7 +504,8 @@ public:
     void queuePattern(int t, int p);
     void launchScene(int i, const int8_t* pats, int setMask, int mutesBefore); // pats: -1 unchanged, -2 silent
     void launchScene(int i); // song version 3: scene i's patterns (its rests silent), from the next bar
-    void locate(int bar); // stopped: where PLAY starts; playing: the song from there at the next bar
+    // stopped: where PLAY starts; playing: the song from there at the next bar, or at the step `leave` (-1: the bar)
+    void locate(int bar, int step = 0, int leave = -1);
     void loopScene(bool on);
     void ramp(int target, float value, int smooth);
     void stutter(bool on, int len, float mix); // the old STUTTER: a held REMIX STUTTER, len a STUTTER_STEPS index
@@ -1138,18 +1139,17 @@ private:
     int loopSceneIdx = -1;
     long sceneOrigin = 0;
     double playUntil = 0; // PLAY for a render: nothing written at this place or after it is played, however early (0: on and on)
-    int startBar = 0;
+    int startBar = 0, startStep = 0; // (and the step in it: a song in 3/4 has bars of twelve)
     int sceneFor(long bar, long& sceneBar) const; // the scene whose chords play at a bar (song or loop), the bar into it
     // where the scene playing ends, on the transport (sixteenths; -1 stopped): a TRANSITION runs up to it (Remix.h)
     double sceneEnd16() const;
     int scenePending = -1;
     double sceneAt = -1, sceneModeAt = -1;
-    // a locate while playing waits for the bar: at songAt (the clock now) the song goes on from songBar
-    double songAt = -1;
-    int songBar = 0;
+    // a locate while playing waits for the bar: at songAt (the clock now) the song goes on from songTo
+    double songAt = -1, songTo = 0;
     TxProgram queuedPreview, arrivingPreview;
     void enterLocatedBar();
-    void songHandover(); // at the block's start: the bar has come, the song from songBar
+    void songHandover(); // at the block's start: the bar has come, the song from songTo
 
     // perform ramps on the host parameters (and the mutes)
     struct Ramp { bool on = false; float from = 0, to = 0; double t0 = 0, t1 = 0; bool stepped = false; };

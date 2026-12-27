@@ -53,3 +53,13 @@ test('the help is proven: every hint can be done, and what is needed is enough',
   assert.match(wrong({ odd: { ...idle, can: () => 'Never', examples: [{ say: 'try it', args: {} }], needs: () => [['open']] } }), /needs open, and then it cannot be done.*can be done in no state: try it/);
   assert.throws(() => createEngine({ parts: [shop({ more: { odd: { ...idle, examples: [{ say: 'x', args: { n: 1 } }] } } })] }), FaultError);
 });
+test('a hint that was read and passed over makes room, and comes back when it is true again', () => {
+  const part = { name: 'desk', state: { n: 0, dust: true }, hints: c => c.state.dust ? [{ command: 'wipe', why: 'There is dust' }] : [], commands: {
+    write: { doc: 'One more page', does: c => ({ set: { n: c.state.n + 1 } }) }, wipe: { doc: 'Wipes the desk', can: c => c.state.dust || 'It is clean', does: () => ({ set: { dust: false } }) },
+    spill: { doc: 'Dust again', does: () => ({ set: { dust: true } }) }, look: { doc: 'Looks', goes: true, does: () => ({}) } } };
+  const e = createEngine({ parts: [part], now: () => 0 }), h = createHelp(e), says = () => h.next().map(q => q.command);
+  assert.deepEqual(says(), ['desk:wipe']);
+  for (let i = 0; i < 9; ++i) { e.run('desk:look'); assert.deepEqual(says(), ['desk:wipe'], 'only looking about is no answer'); }
+  for (const want of [1, 1, 0, 0]) { e.run('desk:write'); assert.equal(says().length, want); }
+  e.run('desk:wipe'); assert.deepEqual(says(), []); e.run('desk:spill'); assert.deepEqual(says(), ['desk:wipe']);
+});

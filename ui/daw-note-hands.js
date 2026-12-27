@@ -85,7 +85,7 @@ return x => {
       if (long) {
         const end = at(n0) + n0.l, to = k ? Math.max(at(n0) + Math.min(k, 1), Math.round(p.s / k) * k) : p.s, least = k ? Math.min(k, 1) : 0.1, dl = (p.s > x.grid - 0.01 ? x.grid : to) - end;
         const by = new Map(group.map((q, j) => [q, clamp(round2(first[j].l + dl), Math.min(least, first[j].l), Math.max(0.1, x.grid - at(first[j])))]));
-        done = () => { x.run('notes.set', { to: group.map(q => [q, { l: by.get(q) }]) }, null, 'NOTE LENGTH'); U.len = by.get(i); };
+        done = () => { x.run('notes.set', { to: group.map(q => [q, { l: by.get(q) }]) }, null, 'CHANGE NOTE LENGTH'); U.len = by.get(i); };
         return seen(base.map((n, q) => by.has(q) ? { ...n, l: by.get(q) } : n), group);
       }
       straight = e.shiftKey ? straight || (Math.abs(dx) >= Math.abs(dy) ? 'along' : 'up') : '';
@@ -169,12 +169,13 @@ return x => {
       if (!many && n1 !== last.n) dab(s1, n1);
       if (n1 !== last.n) x.hear(n1);
       last = { s: s1, n: n1 }; make();
-    }, () => { shown = null; const list = [...laid.values()]; if (!list.length) return; x.run('sel.set', { idxs: [] }); add(list, 'PAINT NOTES'); });
+    }, () => { shown = null; const list = [...laid.values()]; if (!list.length) return; x.run('sel.set', { idxs: [] }); add(list, 'ADD NOTES WITH THE BRUSH'); });
   }
   /** a line over notes that are there: a stroke with the pencil and Shift from where one of them sounds. They keep their rhythm and take
    *  its pitches: those that are chosen, where several are, or else all it passes. Not moved: it is a press on that note */
   function shape(ev, w, i) {
-    const base = notes(), sel = x.sel(), only = sel.length > 1 ? sel.slice() : null, r2 = v => Math.round(v * 100) / 100, pitch = Y => x.rows[clamp(Math.floor(Y / x.RH()), 0, x.rows.length - 1)];
+    const base = notes(), sel = x.sel(), only = sel.length > 1 && sel.some(j => at(base[j]) <= w.s + 0.01 && at(base[j]) + base[j].l > w.s) ? sel.slice() : null, // (chosen notes elsewhere are not what is drawn on)
+      r2 = v => Math.round(v * 100) / 100, pitch = Y => x.rows[clamp(Math.floor(Y / x.RH()), 0, x.rows.length - 1)];
     const starts = [...new Set(base.filter((_, j) => !only || only.includes(j)).map(n => r2(at(n))))].sort((a, b) => a - b), from = starts.filter(s => s <= w.s + 0.01).pop() ?? w.s, laid = new Map([[from, w.Y]]);
     let last = w, going = false, to = [], line = [];
     x.drag(ev, e => {
@@ -189,7 +190,7 @@ return x => {
       const now = new Map(to), on = base.map((_, j) => j).filter(j => laid.has(r2(at(base[j]))) && (!only || only.includes(j)));
       seen(base.map((n, j) => now.has(j) ? { ...n, ...now.get(j) } : n), on);
       const top = base[on.at(-1)]; if (top) x.hear((now.get(on.at(-1)) || top).n);
-    }, () => { shown = null; if (going) { if (to.length) x.run('notes.shape', { line, ...(only && { idxs: only }) }); } else if (i >= 0) x.run('sel.toggle', { i }); });
+    }, () => { shown = null; if (going) { if (to.length) x.run('notes.shape', { line, ...(only && { idxs: only }) }); } else if (i >= 0 && twice('note', at(base[i]), base[i].n)) x.run('notes.erase', { idxs: [i] }); else if (i >= 0) x.run('sel.toggle', { i }); });
   }
   /** a run: a stroke with the pencil and Shift. A note for each length of the last one, at the pitch where the stroke passes its middle */
   function stroke(ev, w) {
@@ -211,7 +212,7 @@ return x => {
       const j = Math.floor(b); if (j > 0 && !laid.has(j)) lay(j, p.Y);
       for (const q of [...laid.keys()]) if (q > j) laid.delete(q); // (back again: it takes them up)
       last = p; make();
-    }, () => { shown = null; const list = [...laid.values()]; if (add(list, 'A RUN') !== false) chooseLast(list.length); });
+    }, () => { shown = null; const list = [...laid.values()]; if (add(list, 'DRAW A RUN') !== false) chooseLast(list.length); });
   }
   function eraser(ev) {
     const out = new Set(); let last = x.where(ev);

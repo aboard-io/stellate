@@ -15,7 +15,7 @@ import { tongue } from './tongue.js';
 /** @typedef {import('./index.js').Command<any, any, any>} Command */
 /** @typedef {{ id: string, owner: string, name: string, command: Command, keys?: readonly string[] }} Entry */
 /** @typedef {readonly [string, any?]} Call */
-const MOST = 500, ROW = 3, FAR = 300;
+const MOST = 500, ROW = 3, FAR = 300, PATIENCE = 3;
 /** words that say nothing of what is wanted */
 const EMPTY = new Set('a an the to of in on at it is i me my this that and or for with how do can want would like please some'.split(' '));
 /** @param {string} s */
@@ -32,7 +32,8 @@ function createHelp(e, o = {}) {
   /** the words of each command, read once @type {WeakMap<Command, { id: string[], say: [string[], number][], examples: { x: any, says: string[] }[] }>} */ const read = new WeakMap();
   /** @type {Asked[]} */ const asked = [];
   /** hints that somebody does not want to see again @type {any[]} */ const quiet = [];
-  const stop = e.heard?.(q => { asked.push(q); if (asked.length > MOST) asked.shift(); });
+  /** what had been made when each hint that stands was first given, and how much is made by now @type {Map<string, number>} */ let given0 = new Map(); let made0 = 0;
+  const stop = e.heard?.(q => { asked.push(q); if (q.ok && q.changed && !q.back && !entry(q.command)?.command.goes) ++made0; if (asked.length > MOST) asked.shift(); });
   /** @returns {Entry[]} */
   const all = () => [...new Map([...e.registry.commands.values()].filter(q => q.command.touch !== 'inner').map(q => [q.id, /** @type {Entry} */ (q)])).values()];
   const entry = (/** @type {string} */ id, from = '') => /** @type {Entry | undefined} */ (e.registry.commands.get(full(from, id)) || e.registry.commands.get(id));
@@ -133,7 +134,13 @@ function createHelp(e, o = {}) {
     else l.push(...sound(o.start?.(e.context('')), '', e));
     for (const p of [...(e.parts || [])].sort((a, b) => Number(b.name === q?.owner) - Number(a.name === q?.owner))) l.push(...sound(p.hints?.(e.context(p.name)), p.name, e));
     const is = (/** @type {any} */ a, /** @type {any} */ b) => a.command === b.command && same(JSON.parse(JSON.stringify(a.args ?? {})), JSON.parse(JSON.stringify(b.args ?? {})));
-    return l.filter((h, i) => !(done && is(h, done)) && !quiet.some(x => is(h, x)) && l.findIndex(x => is(h, x)) === i).slice(0, most);
+    const good = l.filter((h, i) => !(done && is(h, done)) && !quiet.some(x => is(h, x)) && l.findIndex(x => is(h, x)) === i);
+    // (one that stood while the work went on elsewhere was read, and is not wanted: it makes room, until what it was about has gone and come again)
+    const key = (/** @type {Hint} */ h) => h.command + JSON.stringify(h.args ?? {}), standing = new Map(good.map(h => [key(h), given0.get(key(h))]));
+    given0 = new Map([...standing].flatMap(([k, v]) => (v === undefined ? [] : [[k, v]])));
+    const out = good.filter(h => made0 - (standing.get(key(h)) ?? made0) < PATIENCE).slice(0, most);
+    for (const h of out) if (!given0.has(key(h))) given0.set(key(h), made0);
+    return out;
   }
 
   /** the same again and again, with nothing between but going about @param {readonly Asked[]} l */
@@ -158,7 +165,7 @@ function createHelp(e, o = {}) {
     for (const q of refused) { const k = `${q.command}: ${q.why || t`no reason was given`}`; why[k] = (why[k] || 0) + 1; }
     return { asked: l.length, made, went, refused: refused.length, nothing: l.length - made - went - refused.length - back, back, given: given(l.map(q => q.args)), why, again: repeats(l).map(({ end: _, ...q }) => q).sort((a, b) => b.times - a.times) };
   }
-  return { find, about, way, next, friction, asked: /** @type {readonly Asked[]} */ (asked), /** not this one again */ hush: (/** @type {Hint} */ h) => { quiet.push(h); }, /** the next one begins at nothing */ clear: () => { asked.length = 0; }, close: () => { stop?.(); } };
+  return { find, about, way, next, friction, asked: /** @type {readonly Asked[]} */ (asked), /** not this one again */ hush: (/** @type {Hint} */ h) => { quiet.push(h); }, /** the next one begins at nothing */ clear: () => { asked.length = 0; given0.clear(); }, close: () => { stop?.(); } };
 }
 
 /** Is the help right? In every state that the commands bring about: each hint has a why and can be done somewhere where it is given, what a command needs does make it

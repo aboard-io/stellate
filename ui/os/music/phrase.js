@@ -167,12 +167,13 @@ const read = (text, o = {}) => {
  * note taking more than one place @n, a chord [c,e,g], a rest ~; an octave only where it changes
  * (o.mode 'interval': each note from the one before; with o.scale, in steps of it where both notes are on it)
  * o.unit: written to be read with the same unit: places of that length, or the bar in one [ ] where they cannot say it
- * @param {PNote[]} notes @param {{ key?: number, from?: number, steps?: number, mode?: string, scale?: string, unit?: number, bar?: number }} [o] */
+ * o.oct: the octave a reader begins in, where that is not 4; null: the first note says its own whatever it is
+ * @param {PNote[]} notes @param {{ key?: number, from?: number, steps?: number, mode?: string, scale?: string | number[], unit?: number, bar?: number, oct?: number | null }} [o] */
 const write = (notes, o = {}) => {
   const BAR = o.bar || SIXTEEN, WAYS = BAR === SIXTEEN ? [1, 2, 4, 8, 16] : BAR % 3 ? [1, 2, 4, 5, 7, 8, 10, 14, 16, BAR] : [3, 1, 2, 4, 6, 12, 24, BAR];
   const key = o.key || 0, from = o.from || 0, ns = notes.filter(x => x.s >= from && (o.steps == null || x.s < from + o.steps));
   const end = o.steps != null ? from + o.steps : Math.max(from + 1, ns.reduce((e, x) => Math.max(e, x.s + x.l), from));
-  const nbars = Math.max(1, Math.ceil((end - from) / BAR)); let oct = 4; /** @type {string[]} */ const out = [];
+  const nbars = Math.max(1, Math.ceil((end - from) / BAR)); let oct = o.oct === undefined ? 4 : o.oct ?? 99; /** @type {string[]} */ const out = [];
   const abs = (/** @type {number} */ n) => { const m = /** @type {RegExpExecArray} */ (/^([a-g][#b]?)(-?\d+)$/.exec(name(n, key, o.scale))), o2 = +m[2]; const t = m[1] + (o2 !== oct ? o2 : ''); oct = o2; return t; };
   let ref = -1; const pcs = o.scale ? scaleOf(key, o.scale) : null, on = (/** @type {number} */ n) => !!pcs && pcs.includes(((n % 12) + 12) % 12);
   const rel = (/** @type {number} */ n, /** @type {number} */ from0) => { if (from0 < 0) { oct = 99; return abs(n); } const d = n - from0; if (!d) return '=';
