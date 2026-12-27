@@ -320,7 +320,7 @@ files: [
 {"file":"os/core/ending.js","lines":51,"hash":"1uazixmgq6n","names":{"S88Ending":"o"}},
 {"file":"os/core/filter-curves.js","lines":175,"hash":"1v5zm50kmm6","names":{"S88D.FILTER_FAMILIES":"a","S88D.filterFamily":"f","S88D.filterStart":"f","S88D.filterGain":"f","S88D.filterCurve":"f"}},
 {"file":"os/core/arg-words.js","lines":198,"hash":"20pokwknirb","names":{"S88C.wordOf":"f","S88C.keyOfWord":"f","S88C.argsIn":"f","S88C.argsOut":"f","S88C.given":"f","S88C.sayArgs":"f","S88C.outOfReach":"f","S88C.pastRange":"f"}},
-{"file":"os/core/menu.js","lines":478,"hash":"1yezugzmsu","names":{"S88Menu":"o"}},
+{"file":"os/core/menu.js","lines":478,"hash":"1bjbd8nq852","names":{"S88Menu":"o"}},
 {"file":"os/core/micro.js","lines":2723,"hash":"1amiomnvheo","names":{"S88Micro":"o"}},
 {"file":"os/core/micro-wasm.js","lines":1441,"hash":"22v11imyhfc","names":{"S88MicroWasm":"o"}},
 {"file":"os/core/micro-voices.js","lines":12,"hash":"2gke4qt3g1w","names":{"S88Micro.VOICES.SINE":"o","S88Micro.VOICES.SAW":"o","S88Micro.VOICES.TRIANGLE":"o","S88Micro.VOICES.PULSE":"o","S88Micro.VOICES.PARABOLIC":"o","S88Micro.VOICES.ORGAN":"o"}},
