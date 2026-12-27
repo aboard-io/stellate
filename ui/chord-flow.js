@@ -220,6 +220,7 @@ function threes() {
 }
 /** A place among them, near V beats from the start of part K, and between two others (they may be anything). own: a place that is always one of them */
 function near(k, v, wide, view, { from = -Infinity, to = Infinity, own = null } = {}) {
+  v = clamp(v, from, to);
   const { by, thirds } = grid(wide, view), zero = (g.secStart?.(k) || 0) * 4, all = own == null ? [] : [own];
   for (const u of thirds ? [by, 1 / 3] : [by]) for (const f of [Math.floor, Math.ceil]) all.push(H.beat(f((v + zero) / u) * u - zero));
   const ok = all.filter(x => x >= from - 1e-6 && x <= to + 1e-6);
@@ -229,11 +230,11 @@ function near(k, v, wide, view, { from = -Infinity, to = Infinity, own = null } 
  *  the progression. With Alt what comes after goes along. Taken all the way to the other end of a chord, it takes that chord out. The song
  *  is changed once, when it is let go: until then the chords are drawn as they would be.
  *  view: { wide() px of a beat, redraw(), tell, along() px that the page has gone by meanwhile, stands(beat | null) where the line is now, in
- *  beats from the start of the part. by: the beats it goes by }. lap: which time round
+ *  beats from the start of the part. (With along it is the song's own row, and nothing there is longer than its part.) by: the beats it goes by }. lap: which time round
  *  @returns {{ far: boolean }} whether it went anywhere, for the press that comes after */
 function edge(ev, k, i, view, lap = 0) {
   const was = { far: false }, c = of(k), { list, p, total, room } = c, { from, line, to } = H.around(list, i), last = i === list.length - 1, x0 = ev.clientX, wide = view.wide();
-  const zero = lap * total, seen = Math.min(line, room - zero), gone0 = view.along?.() || 0, id = c.pr.id;
+  const zero = lap * total, seen = view.along ? Math.min(line, room - zero) : line, gone0 = view.along?.() || 0, id = c.pr.id;
   /** what it does if it is let go now @type {[string, any] | null} */ let does = null;
   let said = '';
   const go = q => {
@@ -241,7 +242,7 @@ function edge(ev, k, i, view, lap = 0) {
     if (!was.far) { if (Math.abs(dx) < 4) return; was.far = true; Object.assign(chosen, { p, sel: i }); }
     const push = q.altKey, all = push ? Infinity : to; let at;
     // (the end of a progression that goes round: every round ends with it, and the one in the hand stays under the hand)
-    const want = last ? (seen + zero + dx / wide) / (lap + 1) : seen + dx / wide, most = last ? Math.max(line, room / (lap + 1)) : push ? 256 : all - H.LEAST;
+    const want = last ? (seen + zero + dx / wide) / (lap + 1) : seen + dx / wide, most = last ? view.along ? Math.max(line, room / (lap + 1)) : 256 : push ? 256 : all - H.LEAST;
     if (want <= from) at = list.length > 1 ? from : line;
     else if (want >= all) at = all;
     else if (seen < line && dx >= 0) at = line; // (the part ends before this chord does: it is as long as it was)

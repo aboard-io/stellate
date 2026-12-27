@@ -183,7 +183,7 @@ function chordRow(W, ppb) {
     redraw: () => document.querySelector('.xrow.chords')?.redraw?.(), stands: b => stands(b == null ? null : secStart(x.k) + b / 4),
   });
   /** a line through every track where the change will be, and the place in words */
-  const guide = h('div', { class: 'guide chd-guide', 'aria-hidden': 'true' });
+  const guide = h('div', { class: 'guide chd-guide', 'aria-hidden': 'true', style: { '--under': high + 3 + 'px' } });
   const stands = bar => {
     if (bar == null) return guide.remove();
     guide.style.left = bar * ppb + 'px'; guide.dataset.said = placeSaid(bar); guide.style.top = row.offsetTop + 'px';
@@ -203,7 +203,7 @@ function chordRow(W, ppb) {
   const focus = (k, n) => requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-k="ch${k}.${n}"]`)?.focus({ preventScroll: true })));
   const choose = (x, quiet) => { held = { k: x.k, n: x.n, mark: U.mark }; F.pick(x.k, x.i, quiet); };
   const open = x => { held = { k: x.k, n: x.n, mark: U.mark }; openChord(x.k, x.i); };
-  window.S88Hold.rests(row, () => { const q = asked; if (!q) return; const { x, beat } = q; choose(x, true); F.actions(names.querySelector(`[data-n="${all.indexOf(x)}"]`) || row, x.k, x.i, () => open(x), beat == null ? null : splitAt(x, beat)); });
+  for (const e of [row, ...grips]) window.S88Hold.rests(e, () => { const q = asked; if (!q) return; const { x, beat } = q; choose(x, true); F.actions(names.querySelector(`[data-n="${all.indexOf(x)}"]`) || row, x.k, x.i, () => open(x), beat == null ? null : splitAt(x, beat)); });
   /** the place on the grid that is nearest to a beat of the part, inside the chord, as a beat of the progression */
   const splitAt = (x, beat) => { const zero = lap(x) * F.of(x.k).total, b = F.near(x.k, beat, ppb / 4, {}, { from: (x.at - secStart(x.k)) * 4 + 0.25, to: (x.at + x.long - secStart(x.k)) * 4 - 0.25 }); return b == null ? null : b - zero; };
   row.addEventListener('click', e => {
@@ -213,7 +213,7 @@ function chordRow(W, ppb) {
     // (twice: it is two of the same from there on. A finger chooses, and opens what is chosen, as it does with a clip)
     if (e.detail === 2 && !touch) { held = { k: x.k, n: x.n + 1, mark: U.mark }; F.split(x.k, x.i, splitAt(x, beat)); return; }
     if (touch && e.detail && !x.on) choose(x); else open(x);
-    focus(x.k, x.n);
+    if (!touch) focus(x.k, x.n);
   });
   row.addEventListener('keydown', e => {
     const own = e.target.closest('.chd'), x = own && all[+own.dataset.n]; if (!x) return;

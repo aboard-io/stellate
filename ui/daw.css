@@ -92,7 +92,7 @@ body.pl { background: var(--pl-ground) }
 .chd-grip::after { content: ""; position: absolute; left: var(--at); top: 6px; bottom: 6px; width: 6px; margin-left: -3.5px; border-radius: 3px; background: var(--pl-ink); box-shadow: 0 0 0 2px #fff }
 .xrow.chords [hidden] { display: none }
 .chd-guide { z-index: 4 }
-.chd-guide::after { content: attr(data-said); position: absolute; left: 0; top: -20px; padding: 0 6px; border-radius: 3px; background: var(--pl-ink); color: #fff; font: 600 12px/18px "Avenir Next", system-ui, sans-serif; white-space: nowrap }
+.chd-guide::after { content: attr(data-said); position: absolute; left: 0; top: var(--under); padding: 0 6px; border-radius: 0 3px 3px 0; background: var(--pl-ink); color: #fff; font: 600 12px/18px "Avenir Next", system-ui, sans-serif; white-space: nowrap }
 .pl .trn { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: linear-gradient(90deg, #aab1b2, var(--pl-ink)); color: #fff; font-size: 12px; font-weight: 600; padding: 0 6px; text-align: end; white-space: nowrap; display: flex; justify-content: flex-end; align-items: center } .trn span { overflow: visible; } .pl .trn .out { position: absolute; right: calc(100% + 5px); color: var(--pl-ink) } .trn .out.two { white-space: normal; overflow-wrap: normal; word-break: normal; width: min-content; font-size: 12px; line-height: 1 }
 
 /* (what can be pressed is as wide and as high as a finger, whatever is drawn: further back into its own part) */

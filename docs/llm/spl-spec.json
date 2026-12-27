@@ -3263,6 +3263,12 @@
       "q",
       "value"
     ],
+    "chord.line": [
+      "at",
+      "i",
+      "p",
+      "value"
+    ],
     "chord.move": [
       "i",
       "p",
@@ -3282,6 +3288,7 @@
       "value"
     ],
     "chord.remove": [
+      "fill",
       "i",
       "p",
       "value"
@@ -3294,6 +3301,12 @@
     ],
     "chord.semitone": [
       "d",
+      "i",
+      "p",
+      "value"
+    ],
+    "chord.split": [
+      "at",
       "i",
       "p",
       "value"
