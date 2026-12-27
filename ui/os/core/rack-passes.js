@@ -233,7 +233,19 @@ const fronts = {
   quintet: ['Brass', { cutoff: 'Cutoff', resonance: 'Peak', env_amount: 'Env', wheel: 'Wheel',
     bend: 'Bend', poly_env: 'Contour', lfo: 'Speed', mix_b: 'Blend' }],
   orrery: ['Texture', { cutoff: 'Cutoff', resonance: 'Peak', env_cut: 'Env', shape: 'Shape',
-    detune: 'Detune', lfo1_rate: 'Orbit', env2_release: 'Release', wide: 'Width' }]
+    detune: 'Detune', lfo1_rate: 'Orbit', env2_release: 'Release', wide: 'Width' }],
+  snapper: ['Bass', { lp_cutoff: 'Top', lp_peak: 'Top Peak', hp_cutoff: 'Bottom', hp_peak: 'Low Peak',
+    lp_env: 'Env', drive: 'Drive', decay: 'Decay', vol2: 'Second' }],
+  basement: ['Bass', { cutoff: 'Cutoff', resonance: 'Peak', env: 'Env', decay: 'Decay',
+    saw: 'Saw', pulse: 'Pulse', sub: 'Sub', width: 'Width' }],
+  cricket: ['Lead', { cutoff: 'Cutoff', peak: 'Peak', env: 'Env', decay1: 'Decay',
+    vol1: 'First', vol2: 'Second', battery: 'Battery', lfo: 'Wobble' }],
+  tandem: ['Lead', { cutoff: 'Cutoff', resonance: 'Peak', env: 'Env', decay: 'Decay',
+    freq2: 'Second', third: 'Third', lfo: 'Wobble', steps: 'Throws' }],
+  taproot: ['Sequence', { cutoff: 'Cutoff', resonance: 'Peak', env: 'Env', loud_decay: 'Decay',
+    root1: 'Root 1', root2: 'Root 2', root3: 'Root 3', root4: 'Root 4' }],
+  triphammer: ['Drums', { cutoff: 'Cutoff', resonance: 'Peak', filter_env: 'Env', decay: 'Decay',
+    freq2: 'Second', fm: 'Bent', noise: 'Noise', pitch_decay: 'Fall' }]
 };
 const denorm = (/** @type {any} */ m, /** @type {number} */ q) => (m.curve && m.lo > 0 && m.hi > 0 ? m.lo * Math.pow(m.hi / m.lo, q / 100) : m.lo + (m.hi - m.lo) * q / 100);
 

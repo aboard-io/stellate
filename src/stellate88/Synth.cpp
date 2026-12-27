@@ -717,6 +717,10 @@ static void wordInto(Engine::Voice& v, const Seg* carried, int nCarried, const W
 int Engine::keyOf(const Voice& v, const Patch& P) {
     return v.stack[keyAt(v, P)];
 }
+double Engine::overKey(const Voice& v) {
+    int far = 0; for (int j = 0; v.pad < 0 && j < v.nstack; ++j) if (std::abs(v.stack[j] - v.note) > std::abs(far)) far = v.stack[j] - v.note;
+    return far;
+}
 int Engine::keyAt(const Voice& v, const Patch& P) {
     int k = std::max(0, v.nstack - 1);
     if (P.priority != KP_LAST) for (int j = 0; j < v.nstack; ++j) if (P.priority == KP_LOW ? v.stack[j] < v.stack[k] : v.stack[j] > v.stack[k]) k = j;

@@ -515,6 +515,7 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.posZ = kind::clip(o.posZ / 127, 0, 1);
     c.drum = (v.pad >= 0);
     c.track = v.t;
+    c.over = overKey(v);
     c.x = expression(v);
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {

@@ -19,7 +19,9 @@ was built, measured and left out.
 | FOURTH HAND | our own clockwork ([FOURTH HAND](FOURTH-HAND.md)) | a unit in a rack, one for its track, turned by the song | built |
 | WAVE CUBE | our own wave cubes ([CUBE](CUBE.md)) | a unit in a rack, as many voices as the track has | built |
 
-The makers' names are in this document only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
+Six monosynths came later: SNAPPER, BASEMENT, CRICKET, TANDEM, TAPROOT and TRIPHAMMER, in [the clones](CLONES.md).
+
+The makers' names are in this document and that one only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
 operator already uses for its two families.
 
 ## What was there

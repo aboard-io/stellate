@@ -1,0 +1,12 @@
+# CRICKET: The machine as it comes: a saw of sixteen steps and a square an octave under it.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cricket.spl
+# @icon T_OSC
+# @title Cricket
+# @about Two counters and a rasp.
+use "monos"
+
+track.select t=1
+cricket(rack("CRICKET"), {})
+patch.value key="gain" value=-6.10
+pattern.len value=16
+note.add notes=acid(48, "0 . 0 7 . 3 . 0 0 . 10 0 . 12 7 .")

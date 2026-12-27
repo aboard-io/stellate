@@ -2693,6 +2693,90 @@
    "icon": "studioAcid"
   },
   {
+   "id": "basement-attic",
+   "name": "BASEMENT ATTIC",
+   "path": "spl/racks/basement-attic.spl",
+   "about": "Wind that knows its scales.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-boiler",
+   "name": "BASEMENT BOILER",
+   "path": "spl/racks/basement-boiler.spl",
+   "about": "All four sounds at once, and hot.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-damp",
+   "name": "BASEMENT DAMP",
+   "path": "spl/racks/basement-damp.spl",
+   "about": "A wide, wet pulse from one oscillator.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-fuse",
+   "name": "BASEMENT FUSE",
+   "path": "spl/racks/basement-fuse.spl",
+   "about": "Random steps in a filter, in time or not.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-lift",
+   "name": "BASEMENT LIFT",
+   "path": "spl/racks/basement-lift.spl",
+   "about": "Hold a key and it repeats, until you let go.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-lodger",
+   "name": "BASEMENT LODGER",
+   "path": "spl/racks/basement-lodger.spl",
+   "about": "A lead that slurs when you do.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-party",
+   "name": "BASEMENT PARTY",
+   "path": "spl/racks/basement-party.spl",
+   "about": "Next door, on a Saturday.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-pipes",
+   "name": "BASEMENT PIPES",
+   "path": "spl/racks/basement-pipes.spl",
+   "about": "Old plumbing with a tune in it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-rain",
+   "name": "BASEMENT RAIN",
+   "path": "spl/racks/basement-rain.spl",
+   "about": "Drops on a skylight.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-stairs",
+   "name": "BASEMENT STAIRS",
+   "path": "spl/racks/basement-stairs.spl",
+   "about": "A bass that goes down further than the key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-stilts",
+   "name": "BASEMENT STILTS",
+   "path": "spl/racks/basement-stilts.spl",
+   "about": "High and low, and nobody between.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement",
+   "name": "BASEMENT",
+   "path": "spl/racks/basement.spl",
+   "about": "One saw and the octave under it, struck by every key.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "cabinet-15-bass",
    "name": "CABINET 15 BASS",
    "path": "spl/racks/cabinet-15-bass.spl",
@@ -2788,6 +2872,90 @@
    "name": "CABINET 55",
    "path": "spl/racks/cabinet-55.spl",
    "about": "Forty modules: two banks of oscillators, two sequencers, a fixed filter bank.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-bottle",
+   "name": "CRICKET BOTTLE",
+   "path": "spl/racks/cricket-bottle.spl",
+   "about": "Somebody blowing over a bottle.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-dusk",
+   "name": "CRICKET DUSK",
+   "path": "spl/racks/cricket-dusk.spl",
+   "about": "Slow, with a hole going through it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-flat",
+   "name": "CRICKET FLAT",
+   "path": "spl/racks/cricket-flat.spl",
+   "about": "What is left at the end of the evening.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-hop",
+   "name": "CRICKET HOP",
+   "path": "spl/racks/cricket-hop.spl",
+   "about": "A held note that will not sit still.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-lullaby",
+   "name": "CRICKET LULLABY",
+   "path": "spl/racks/cricket-lullaby.spl",
+   "about": "It can be gentle, if it has to.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-march",
+   "name": "CRICKET MARCH",
+   "path": "spl/racks/cricket-march.spl",
+   "about": "A small band, a long way off.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-meadow",
+   "name": "CRICKET MEADOW",
+   "path": "spl/racks/cricket-meadow.spl",
+   "about": "A field in August.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-rasp",
+   "name": "CRICKET RASP",
+   "path": "spl/racks/cricket-rasp.spl",
+   "about": "Everything it can do wrong, at once.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-reed",
+   "name": "CRICKET REED",
+   "path": "spl/racks/cricket-reed.spl",
+   "about": "A reed with no patience.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-static",
+   "name": "CRICKET STATIC",
+   "path": "spl/racks/cricket-static.spl",
+   "about": "A set of cymbals made of nothing.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-swarm",
+   "name": "CRICKET SWARM",
+   "path": "spl/racks/cricket-swarm.spl",
+   "about": "Too many of them.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket",
+   "name": "CRICKET",
+   "path": "spl/racks/cricket.spl",
+   "about": "Two counters and a rasp.",
    "icon": "T_OSC"
   },
   {
@@ -4009,10 +4177,346 @@
    "icon": "T_OSC"
   },
   {
+   "id": "snapper-bellows",
+   "name": "SNAPPER BELLOWS",
+   "path": "spl/racks/snapper-bellows.spl",
+   "about": "It breathes in as the bass goes out.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-glass",
+   "name": "SNAPPER GLASS",
+   "path": "spl/racks/snapper-glass.spl",
+   "about": "A small bell with a round foot.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-growl",
+   "name": "SNAPPER GROWL",
+   "path": "spl/racks/snapper-growl.spl",
+   "about": "A narrow mouth that opens on each note.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-gull",
+   "name": "SNAPPER GULL",
+   "path": "spl/racks/snapper-gull.spl",
+   "about": "Something over a harbour.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-kick",
+   "name": "SNAPPER KICK",
+   "path": "spl/racks/snapper-kick.spl",
+   "about": "A drum that is only a filter falling.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-shriek",
+   "name": "SNAPPER SHRIEK",
+   "path": "spl/racks/snapper-shriek.spl",
+   "about": "A lead that screams, and stops when it is pushed.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-storm",
+   "name": "SNAPPER STORM",
+   "path": "spl/racks/snapper-storm.spl",
+   "about": "Weather, with teeth.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-throat",
+   "name": "SNAPPER THROAT",
+   "path": "spl/racks/snapper-throat.spl",
+   "about": "Two peaks make a vowel; it says two of them.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-tin",
+   "name": "SNAPPER TIN",
+   "path": "spl/racks/snapper-tin.spl",
+   "about": "A tin lid, tuned by the keys.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-wire",
+   "name": "SNAPPER WIRE",
+   "path": "spl/racks/snapper-wire.spl",
+   "about": "Thin, bright and fast.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-zip",
+   "name": "SNAPPER ZIP",
+   "path": "spl/racks/snapper-zip.spl",
+   "about": "A tight bass with a snap at its front.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper",
+   "name": "SNAPPER",
+   "path": "spl/racks/snapper.spl",
+   "about": "A saw bass between two jaws.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "stellate-85",
    "name": "STELLATE 85",
    "path": "spl/racks/stellate-85.spl",
    "about": "The 8-bit studio, whole: a chip, FM, a voice that says what you type, and drums, with a piece of its own that plays along.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-bells",
+   "name": "TANDEM BELLS",
+   "path": "spl/racks/tandem-bells.spl",
+   "about": "A bicycle bell, and then several.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-cobbles",
+   "name": "TANDEM COBBLES",
+   "path": "spl/racks/tandem-cobbles.spl",
+   "about": "A rough road, at speed.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-downhill",
+   "name": "TANDEM DOWNHILL",
+   "path": "spl/racks/tandem-downhill.spl",
+   "about": "All the way, with the feet up.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-duet",
+   "name": "TANDEM DUET",
+   "path": "spl/racks/tandem-duet.spl",
+   "about": "Two voices, one lung.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-freewheel",
+   "name": "TANDEM FREEWHEEL",
+   "path": "spl/racks/tandem-freewheel.spl",
+   "about": "It ticks over, and never the same way.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-lamp",
+   "name": "TANDEM LAMP",
+   "path": "spl/racks/tandem-lamp.spl",
+   "about": "Hold low, and play over it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-picnic",
+   "name": "TANDEM PICNIC",
+   "path": "spl/racks/tandem-picnic.spl",
+   "about": "Light, and packed in a basket.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-puncture",
+   "name": "TANDEM PUNCTURE",
+   "path": "spl/racks/tandem-puncture.spl",
+   "about": "Air going out, with a pitch to it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-sprint",
+   "name": "TANDEM SPRINT",
+   "path": "spl/racks/tandem-sprint.spl",
+   "about": "Heads down.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-tunnel",
+   "name": "TANDEM TUNNEL",
+   "path": "spl/racks/tandem-tunnel.spl",
+   "about": "Twelve decibels, and an echo of a whistle.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-uphill",
+   "name": "TANDEM UPHILL",
+   "path": "spl/racks/tandem-uphill.spl",
+   "about": "Sync, pulled up its hill by the envelope.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem",
+   "name": "TANDEM",
+   "path": "spl/racks/tandem.spl",
+   "about": "Two riders, one filter: hold two keys.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-axe",
+   "name": "TAPROOT AXE",
+   "path": "spl/racks/taproot-axe.spl",
+   "about": "Quick work.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-burr",
+   "name": "TAPROOT BURR",
+   "path": "spl/racks/taproot-burr.spl",
+   "about": "It sticks to whatever it touches.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-clock",
+   "name": "TAPROOT CLOCK",
+   "path": "spl/racks/taproot-clock.spl",
+   "about": "For once, it adds up.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-fern",
+   "name": "TAPROOT FERN",
+   "path": "spl/racks/taproot-fern.spl",
+   "about": "A pattern that repeats at every size.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-ivy",
+   "name": "TAPROOT IVY",
+   "path": "spl/racks/taproot-ivy.spl",
+   "about": "Four rhythms at once, none of them four.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-monk",
+   "name": "TAPROOT MONK",
+   "path": "spl/racks/taproot-monk.spl",
+   "about": "The tune is in the divisions.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-moss",
+   "name": "TAPROOT MOSS",
+   "path": "spl/racks/taproot-moss.spl",
+   "about": "What is left when the note is taken away.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-oak",
+   "name": "TAPROOT OAK",
+   "path": "spl/racks/taproot-oak.spl",
+   "about": "One key, a chord that goes downwards.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-seedling",
+   "name": "TAPROOT SEEDLING",
+   "path": "spl/racks/taproot-seedling.spl",
+   "about": "Where to begin.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-well",
+   "name": "TAPROOT WELL",
+   "path": "spl/racks/taproot-well.spl",
+   "about": "A stone, and then a wait.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-willow",
+   "name": "TAPROOT WILLOW",
+   "path": "spl/racks/taproot-willow.spl",
+   "about": "Long, slow, hanging down.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot",
+   "name": "TAPROOT",
+   "path": "spl/racks/taproot.spl",
+   "about": "Hold a key, and it goes on working things out.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-anvil",
+   "name": "TRIPHAMMER ANVIL",
+   "path": "spl/racks/triphammer-anvil.spl",
+   "about": "Iron on iron.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-boiler",
+   "name": "TRIPHAMMER BOILER",
+   "path": "spl/racks/triphammer-boiler.spl",
+   "about": "Something large is under pressure.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-chain",
+   "name": "TRIPHAMMER CHAIN",
+   "path": "spl/racks/triphammer-chain.spl",
+   "about": "You strike; it decides how hard.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-coal",
+   "name": "TRIPHAMMER COAL",
+   "path": "spl/racks/triphammer-coal.spl",
+   "about": "Shovelled, not poured.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-drip",
+   "name": "TRIPHAMMER DRIP",
+   "path": "spl/racks/triphammer-drip.spl",
+   "about": "A tap in the forge.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-ghost",
+   "name": "TRIPHAMMER GHOST",
+   "path": "spl/racks/triphammer-ghost.spl",
+   "about": "The night shift.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-gong",
+   "name": "TRIPHAMMER GONG",
+   "path": "spl/racks/triphammer-gong.spl",
+   "about": "It takes its time.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-mill",
+   "name": "TRIPHAMMER MILL",
+   "path": "spl/racks/triphammer-mill.spl",
+   "about": "Round and round, in threes.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-nails",
+   "name": "TRIPHAMMER NAILS",
+   "path": "spl/racks/triphammer-nails.spl",
+   "about": "A box of them.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-rail",
+   "name": "TRIPHAMMER RAIL",
+   "path": "spl/racks/triphammer-rail.spl",
+   "about": "The seven-fifteen.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-spark",
+   "name": "TRIPHAMMER SPARK",
+   "path": "spl/racks/triphammer-spark.spl",
+   "about": "What flies off.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer",
+   "name": "TRIPHAMMER",
+   "path": "spl/racks/triphammer.spl",
+   "about": "Hold a key: eight cams, one of them flat.",
    "icon": "T_OSC"
   },
   {

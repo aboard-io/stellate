@@ -38,7 +38,8 @@ An instrument with a face of its own is one module (`ui/os/core/rack-whole.js`, 
 of its own, so it takes none of the rack's instructions, and a module put beside it changes nothing of it, to the sample
 (`tests/rack-whole.test.mjs`). There are four kinds, and one way to use them:
 
-- a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`, `wavecube`);
+- a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`, `wavecube`,
+  and the six [monosynths](CLONES.md): `snapper`, `basement`, `cricket`, `tandem`, `taproot`, `triphammer`);
 - a **patch**: a MODEL with `unit: 'rack'`, `whole: 'dx7'` and the patch in `inner`. A knob inside is named by its path,
   `dx7>op2.ph`. The drawn page's settings are in `sheet`.
 - a **track**: a MODEL whose unit is `track` (`boom`, `club`). It is a whole drum track of the engine, with its kit and its own beat,

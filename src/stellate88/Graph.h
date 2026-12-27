@@ -91,7 +91,7 @@ struct Context { // what a control block is told
     const Numbers* num = nullptr;
     const Expr* expr = nullptr;
     double hz = 440;
-    int key = 69; float vel = 1; bool held = true;
+    int key = 69; float vel = 1; bool held = true; double over = 0; // (over: Block::over)
     float knob[15] = {};       // x, y, z, then the instrument's twelve, 0..1
     const float* track = nullptr; // another track's sound, n samples, or null
     uint64_t now = 0; // the sample clock at its first sample

@@ -1574,6 +1574,21 @@
         "voicewing"
       ]
     },
+    "modular/monos": {
+      "uses": [
+        "racks",
+        "classics"
+      ],
+      "exports": [
+        "basement",
+        "cricket",
+        "mono",
+        "snapper",
+        "tandem",
+        "taproot",
+        "triphammer"
+      ]
+    },
     "modular/racks": {
       "uses": [],
       "exports": [

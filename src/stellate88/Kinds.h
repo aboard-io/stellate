@@ -121,6 +121,7 @@ struct Ctl {
     bool wide = false;                 // an envelope is laid over the model: one with a breath of its own keeps it open (breath, below)
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
     bool held = true;                  // the key is down
+    double over = 0;                   // semitones from the key that sounds to the furthest one held with it (a MONO track; 0 with one key)
     bool muted = false;                // a bowed string's: the mute is on its bridge (BridgeMute.h)
     bool stays = false;                // a plucked one's: the finger stays on the string as the note ends (Section.cpp)
     bool drum = false;                 // one-shot drum pad voice (MODE_DRUMS): decays to 0 and frees slot when quiet

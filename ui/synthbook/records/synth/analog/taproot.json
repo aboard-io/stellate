@@ -1,0 +1,136 @@
+{
+  "id": "synth/analog/taproot",
+  "title": "Taproot",
+  "sentence": "A note with its undertones: the same pitch divided by two, by three, by sixteen.",
+  "sound": "page:taproot",
+  "chain": {
+    "makes": "Two oscillators, and under each its own pitch divided by whole numbers.",
+    "shapes": "A ladder filter, with an envelope that only rises and falls.",
+    "stands": "One voice of up to six pitches, dry."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "G4",
+      "C5"
+    ],
+    "how": "Play one key high up and turn the roots. The chord grows downward."
+  },
+  "question": "One key is down. How many notes are there, and which of them is it?",
+  "defines": [
+    {
+      "what": "Roots",
+      "listen": "There is a floor under the note. It is the same oscillator, counted: every second turn, and every third.",
+      "on": "makes",
+      "remove": {
+        "deep1": 0,
+        "deep2": 0
+      },
+      "then": "The roots are cut. The note is left on the surface, thin and high.",
+      "measure": {
+        "name": "partial",
+        "of": 0.5,
+        "goes": "down"
+      }
+    },
+    {
+      "what": "An envelope that opens and shuts",
+      "listen": "Each note opens like a hand and closes again.",
+      "on": "shapes",
+      "remove": {
+        "env": 0
+      },
+      "then": "The hand stays shut. The chord is a hum.",
+      "measure": {
+        "name": "band",
+        "of": [
+          2000,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A ladder that is not climbed",
+      "listen": "The top is dark, so that the many pitches melt into one thing.",
+      "on": "shapes",
+      "remove": {
+        "cutoff": 1
+      },
+      "then": "All of it is lit. The pitches stand apart, and they buzz.",
+      "measure": {
+        "name": "bright",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Over sixteen",
+      "say": "Both roots are as deep as they go. They are ticks.",
+      "set": {
+        "root1": 1,
+        "root2": 1
+      }
+    },
+    {
+      "name": "Five and seven",
+      "say": "Two roots that no piano has.",
+      "set": {
+        "root1": 0.22,
+        "root2": 0.36
+      }
+    },
+    {
+      "name": "Two trees",
+      "say": "The second oscillator comes up, a fifth over.",
+      "set": {
+        "tree2": 1,
+        "tune2": 0.79
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/modular/system55",
+      "why": "the wall that such ladders come from"
+    },
+    {
+      "to": "synth/analog/triphammer",
+      "why": "its neighbour, that is struck"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Moog built the Subharmonicon with the engineers who came to its festival in 2018. In 2020 it went on sale in another colour.",
+        "sure": "told",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It is said to look back to the Trautonium, which divided a note, and to the Rhythmicon, which divided a beat.",
+        "sure": "told",
+        "from": [
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Future Music",
+        "title": "Filter: news",
+        "year": 2020,
+        "where": "pressreader.com"
+      },
+      {
+        "by": "B&H",
+        "title": "Moog Subharmonicon",
+        "year": 2026,
+        "where": "bhphotovideo.com"
+      }
+    ],
+    "inferred": "The dividing is arithmetic, and here it is exact. The rings, the rows and how they are played are ours. The pages named were read only as summaries from a search, not opened."
+  }
+}

@@ -1,0 +1,12 @@
+# TANDEM DOWNHILL: Two saws beating, the ladder opened wide by a long envelope and shut again.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/tandem-downhill.spl
+# @icon T_OSC
+# @title Tandem Downhill
+# @about All the way, with the feet up.
+use "monos"
+
+track.select t=1
+tandem(rack("TANDEM DOWNHILL"), {freq2: 0.11, version: 1, cutoff: 220, resonance: 0.42, env: 0.72, attack: 0.9, decay: 2.4, sustain: 0.1, release: 0.7, loud_by: 1, swell: 0.01, fade: 0.6, glide: 0.2})
+patch.value key="gain" value=-3.40
+pattern.len value=16
+note.add notes=chords(36, [[0, 8, [0, 12]], [8, 8, [-4, 8]]])

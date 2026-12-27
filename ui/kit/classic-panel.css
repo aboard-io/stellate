@@ -189,3 +189,12 @@
 .cl-way { width: 44px; margin: 0; padding: 8px; border: 0; border-radius: 6px; background: #f1ece0; cursor: pointer; }
 .cl-way path { fill: none; stroke: #16292d; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .cl-way:focus-visible, .cl-waves select:focus-visible { outline: 3px solid var(--blue, #1D5BFF); outline-offset: 1px; }
+/* a drawing that is a control (ui/kit/scene.js) */
+.sc-scene { position: absolute; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sc-grip { cursor: grab; outline: none; touch-action: none; }
+.sc-grip.is-held { cursor: grabbing; }
+.sc-hit { fill: transparent; stroke: none; }
+.sc-grip:focus-visible .sc-hit { stroke: var(--blue, #1D5BFF); stroke-width: 2px; }
+@media (hover: hover) { .sc-grip:hover .sc-look { filter: brightness(1.12); } }
+.sc-live, .sc-over { pointer-events: none; }
+.sc-ink { fill: none; stroke: var(--sc, currentColor); stroke-width: var(--pt-pen, 1px); stroke-linecap: round; stroke-linejoin: round; }

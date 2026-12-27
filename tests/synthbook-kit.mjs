@@ -10,7 +10,8 @@ import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url), root = new URL('../', import.meta.url);
 export const H = require('./headless.js').boot(); await H.ready;
 export const SR = 48000, { S88: M, S88Racks: R, S88Ops: O, S88SynthbookLab: Lab, S88LabStore: Store } = window;
-const factory = require('../ui/s88engine.js'), wasmBinary = readFileSync(new URL('ui/s88engine.wasm', root));
+const built = process.env.S88_ENGINE_DIR ? require('node:path').resolve(process.env.S88_ENGINE_DIR) + '/' : new URL('ui/', root).pathname; // (an engine built apart, as tests/headless.js takes it)
+const factory = require(built + 's88engine.js'), wasmBinary = readFileSync(built + 's88engine.wasm');
 export const lib = n => { for (const d of ['', 'modular/']) { try { return readFileSync(new URL('ui/spl/libraries/' + d + n + '.spl', root), 'utf8'); } catch { /* (the other folder) */ } } return null; };
 export async function engine() {
   const m = await factory({ wasmBinary, print() {}, printErr() {} }); m._s88_init(SR, 128);
