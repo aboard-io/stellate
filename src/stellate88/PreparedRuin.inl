@@ -81,6 +81,7 @@ void Ruin::snap(Strings& s, int key, int one, float how, uint32_t n) {
     s.ring = 1.5;
     for (Whip& a : whips) if (a.key < 0) {
         a = { i, one, 0, int((0.10 + 0.08 * some(n * 31u + 977u)) * s.sr) };
+        if (q.P > 40) { std::fill_n(q.pr[one] + 40, q.P - 40, 0.f); std::fill_n(q.pi[one] + 40, q.P - 40, 0.f); }
         for (int p = 0; p < std::min(q.P, 40); ++p) q.zi[one][p] += 0.5e-3f * how * (some(n * 31u + (20 + uint32_t(p)) * 977u) - 0.3f) / (1 + 0.8f * float(p));
         break;
     }

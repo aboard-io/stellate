@@ -27,7 +27,7 @@ public:
     void knocked(World& w, float how) override { b.works.knocked(how, w.dial(D::WAITS) > 0, 0.5f); }
     void step(World& w) override {
         iron.step(w);
-        b.along += (along(b.works.strokes, w.dial(D::STEP)) - b.along) * std::min(1.f, w.dt * 4);
+        b.along += (along(b.works.strokes, w.dial(D::STEP)) - b.along) * std::min(1.f, w.dt * std::max(4.f, b.works.whole > 0 ? 14 / b.works.whole : 0.f)); // (it is there before the axe is let go)
         if ((w.now & 255) == 0) { const Vec at = machine::before(w.me(), w.dial(D::REACH) + b.along, 0, 1); b.works.looks(w, at, machine::Works::joint(w, at, OVER)); }
         b.works.step(w, machine::every(4, w.dial(D::EVERY), w.dial(D::THREES)), w.dial(D::AT) * 0.01f, w.dial(D::LOOSE) * 0.01f, w.dial(D::WAITS) > 0, [&](int n, int at) {
             Blow o;

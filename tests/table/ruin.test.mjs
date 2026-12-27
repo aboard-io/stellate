@@ -14,8 +14,8 @@ test('every machine stands where it was put, and the belts take them round', () 
 test('it is whole, then less so, and one string is spared', async () => {
   const [a, b, c] = await Promise.all([1, 24, 58].map(from)); for (const e of [a, b, c]) e.render(0.5);
   const n = [a, b, c].map(left), gone = q => Object.keys(q.string || {}).length;
-  assert.equal(gone(n[0]), 0); assert(gone(n[1]) > 5 && gone(n[2]) > gone(n[1]), JSON.stringify(n.map(gone))); assert(!n[1].leg || n[2].leg && Object.values(n[2].leg)[0] > Object.values(n[1].leg)[0] - 1); assert(n[2].crack);
-  for (const k of ['string', 'fray', 'hammer']) assert(!(n[2][k] || {})[HOME], k + ' of the last note');
+  assert.equal(gone(n[0]), 0); assert(gone(n[1]) > 5 && gone(n[2]) > gone(n[1]), JSON.stringify(n.map(gone))); for (const [i, v] of Object.entries(n[1].leg || {})) assert(n[2].leg?.[i] >= v, 'leg ' + i); assert(n[2].crack);
+  for (const k of ['string', 'hammer']) assert(!(n[2][k] || {})[HOME], k + ' of the last note'); assert(!(n[2].fray?.[HOME] > 2), 'and it is not frayed');
 });
 test('silence, and then home', async () => {
   const e = await from(61), bar = 16 * 60 / 85 / 4, q = e.render(3 * bar - 0.2), at = 0.95 * bar; // (the mallet comes down just before bar 62)

@@ -23,6 +23,9 @@ public:
     float turns() const override { return b.works.shaft.rev; }
     void drive(World& w, double& from, double& to) override { b.works.drive(w, from, to); }
     static float falls(float high) { return std::sqrt(2 * high / 981); }
+    // how far up it is wound, so many seconds after it lay, of so many between two; and how far it is when it is let go
+    static float wound(float since, float whole, float fall) { return std::clamp((since - 0.25f) / std::max(0.2f, 0.8f * whole - fall - 0.25f), 0.f, 1.f); }
+    static float most(float whole, float fall) { return whole > 0 ? wound(whole - fall, whole, fall) : 1; }
     void knocked(World& w, float how) override { b.works.knocked(how, w.dial(D::WAITS) > 0, falls(w.dial(D::HIGH))); }
     void step(World& w) override {
         iron.step(w);
@@ -32,7 +35,8 @@ public:
         b.works.step(w, machine::every(16, w.dial(D::EVERY), w.dial(D::THREES)), w.dial(D::AT) * 0.01f, w.dial(D::LOOSE) * 0.01f, waits, [&](int n, int at) {
             Blow o;
             o.at = machine::before(w.me(), w.dial(D::REACH), 0, 1);
-            o.grams = w.dial(D::WEIGHT) * 1000; o.speed = std::sqrt(2 * 981 * high); o.sharp = 0.15f; o.wide = 9; o.lies = w.me().turn + 1.5708f; o.with = STEEL;
+            o.grams = w.dial(D::WEIGHT) * 1000; o.speed = std::sqrt(2 * 981 * high * std::max(0.02f, waits ? b.up : most(b.works.whole, falls(high)))); // (from as high as it was: a drum that has no time for it winds it half way)
+            o.sharp = 0.15f; o.wide = 9; o.lies = w.me().turn + 1.5708f; o.with = STEEL;
             o.n = uint32_t(n) * 4099u + w.seed; o.when = float(at);
             w.blow(o);
             b.up = 0;
@@ -41,7 +45,7 @@ public:
         // wound up again, from when it lay until it is let go
         const float fall = falls(high), left = b.works.left, whole = b.works.whole;
         if (waits) { if (b.works.sprung <= 0) b.up = std::min(1.f, b.up + w.dt / 1.4f); }
-        else if (left >= 0 && whole > 0) { const float since = whole - left - 0.25f, way = std::max(0.2f, 0.8f * whole - fall - 0.25f); b.up = std::clamp(since / way, 0.f, 1.f); }
+        else if (left >= 0 && whole > 0) b.up = std::min(wound(whole - left, whole, fall), most(whole, fall));
         const int teeth = int(b.up * 18);
         if (teeth > b.teeth) iron.click(w, 0.10f + 0.05f * b.up, 0.8f);
         b.teeth = teeth;

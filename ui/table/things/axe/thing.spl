@@ -16,7 +16,9 @@ thing axe v1
   weighs 9000
   gear 16 3.6 6 alone
   solid cylinder 0 0 6 2 120
-  solid box 0 0 45 27 4.4 87
+  solid box -4.4 0 5.4 5 4 4
+  solid box -4 -1.8 6 3 7.6 117
+  solid box -2 -1 43 35 6.4 89
   price 0.6
   control EVERY "Every" choice 0 6 "" "How often it comes down."
   mark EVERY 0 "A beat"
