@@ -17,7 +17,7 @@
    "notes": [
     "To learn music: `\"chords\"`, `\"melody\"`, `\"form\"`, `\"mix\"`, `\"ear\"`, `\"genres\"`, `\"genre-ears\"` and `\"fux\"`, which is counterpoint.",
     "To shape a sound or a beat: `\"acid-line\"`, `\"breaks-resample\"`, `\"drum-and-bass\"`, `\"build-instrument\"`, `\"horns\"`, `\"piano-pedals\"`, `\"sing-a-line\"`, `\"east-coast\"`, `\"west-coast\"`, `\"west-200\"` and `\"cabinet\"`.",
-    "To play and explore: `\"cubes\"`, `\"tape\"`, `\"dj\"`, `\"bandstand-live\"`, `\"chord-compass\"`, `\"harmony-lab\"`, `\"tonnetz-lattice\"`, `\"gravity-arp\"`, `\"pendulum-clock\"`, `\"perform-desk\"`, `\"pocket-canvas\"`, `\"synth-drop-lab\"` and `\"dub-cartridge\"`."
+    "To play and explore: `\"cubes\"`, `\"tape\"`, `\"dj\"`, `\"bandstand-live\"`, `\"chord-compass\"`, `\"harmony-lab\"`, `\"tonnetz-lattice\"`, `\"pendulum-clock\"`, `\"perform-desk\"`, `\"pocket-canvas\"`, `\"synth-drop-lab\"` and `\"dub-cartridge\"`."
    ],
    "changes": "the song in the program, until you leave",
    "example": "room.open name=\"acid-line\"\nsay song.bpm",

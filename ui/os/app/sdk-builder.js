@@ -1307,7 +1307,7 @@ function refineStudioFromIdea(rawIdea) {
     changes.push('+SCOPE');
   }
   if (has(/\bgravity\b|\bbounce\b|\bphysics\b|\bparticle/)) {
-    dockDrop(anchor, 'right', { kind: 'panel', title: 'GRAVITY ARP', color: 'amber', body: { kind: 'canvas', title: 'GRAVITY', shapes: [
+    dockDrop(anchor, 'right', { kind: 'panel', title: 'FALLING NOTES', color: 'amber', body: { kind: 'canvas', title: 'GRAVITY', shapes: [
       { shape: 'bounce', x: 0.25, y: 0.2, r: 0.06, vx: 0.34, vy: 0.42, label: 'ARP', color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 96 } },
       { shape: 'bounce', x: 0.72, y: 0.3, r: 0.06, vx: -0.28, vy: 0.51, label: '5TH', color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 4, oct: 4, vel: 92 } },
     ] } });

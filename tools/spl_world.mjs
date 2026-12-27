@@ -102,7 +102,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API;
 // ---- the lessons: ui/spl/studios/theory-SUBJECT/NAME.spl, each with an @order line, and the lessons there were before
 export const SUBJECTS = ['sound', 'rhythm', 'pitch', 'melody', 'harmony', 'form', 'colour', 'words', 'writing', 'chance'];
 const ALSO = { sound: ['learn:ear', 'studio:oscillator-study'], rhythm: ['course:drums', 'studio:pulse', 'studio:drum-and-bass'], pitch: ['learn:cof', 'studio:tonnetz-lattice'], melody: ['course:counterpoint', 'studio:melody', 'studio:fux'], harmony: ['learn:chords', 'course:harmony', 'course:bass', 'studio:chord-compass'],
-  form: ['learn:form', 'studio:form'], colour: ['studio:mix', 'studio:horns'], words: ['studio:sing-a-line'], writing: ['room:score'], chance: ['studio:gravity-arp'] };
+  form: ['learn:form', 'studio:form'], colour: ['studio:mix', 'studio:horns'], words: ['studio:sing-a-line'], writing: ['room:score'], chance: [] };
 const nice = t => { const l = t.toLowerCase(); return l[0].toUpperCase() + l.slice(1); };
 export function lessons(errors) {
   const base = join(UI, 'spl/studios'), tag = (text, t) => (new RegExp('^#\\s*@' + t + '\\s+(.+)$', 'm').exec(text) || [])[1] || '';

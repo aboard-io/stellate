@@ -21,9 +21,6 @@ try {
   let was = await said(); await press('+1 SEMI'); let now = await said(); assert.notEqual(now, was, 'the chord’s name moves with it'); const one = await notes(); assert.ok(one.length >= 3, 'and it is heard');
   await press('+1 SEMI'); assert.deepEqual(await notes(), one.map(n => n + 1), 'from where it was left');
 
-  f = await open('gravity-arp'); await f.locator('h1, h2, .sr-canvas-view').first().click({ position: { x: 4, y: 4 } }); await heard(); await p.keyboard.press('g'); assert.deepEqual(await notes(), [60, 64, 67, 71], 'G is a chord');
-  await f.locator('.sr-cv-poly').first().click({ position: { x: 12, y: 50 } }); assert.deepEqual(await heard(), [[0, 36]], 'the polygon of the kick plays the drums');
-
   f = await open('pendulum-clock'); await f.locator('.sr-cv-ball', { hasText: '5B' }).dispatchEvent('click'); assert.equal((await heard()).length, 1);
   await p.evaluate(() => window.S88Surface.page.g.play()); await p.waitForFunction(() => window.S88.heardSteps() > 26, null, { timeout: 30000 }); const swung = await heard(); assert.ok(swung.length >= 5, 'what swings strikes: ' + swung.length);
   await p.evaluate(() => window.S88Surface.page.g.play()); await p.waitForTimeout(400); await heard(); await p.waitForTimeout(1500); assert.deepEqual(await heard(), [], 'and stands still when the song stops');

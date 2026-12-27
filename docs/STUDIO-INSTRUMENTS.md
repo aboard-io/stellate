@@ -60,7 +60,7 @@ A macro is several knobs on one of the twelve.
 ## Which studios
 
 Instruments now: every rack file; the Drone Lab; STELLATE 85; ACID and PULSE; and, on a page of their own,
-Drum and Bass, Dub Cartridge, Perform Desk, Synth Drop Lab, Bandstand, Gravity Arp, Pendulum Clock, Pocket
+Drum and Bass, Dub Cartridge, Perform Desk, Synth Drop Lab, Bandstand, Pendulum Clock, Pocket
 Canvas, Tonnetz, Harmony Lab, Cubes, Chords, Melody Room.
 
 Those last ones work on a small song of their own. The song plays what was left there: its tracks and patterns, at this
