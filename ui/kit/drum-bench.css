@@ -2,8 +2,7 @@
    The knobs are the panels' own (ui/kit/parts.js), larger here with their print, so that it is 12 px and more */
 .cl-face:has(> .db-mark) .pt-knob { transform: scale(1.76); transform-origin: 50% 24.5px; }
 .db-pic { position: absolute; overflow: hidden; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 1px 0.5px rgba(255, 255, 255, 0.35); }
-.db-pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-.db-pic canvas:active { cursor: grabbing; }
+.db-pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-x pan-y; cursor: pointer; }
 .db-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .db-lane { pointer-events: none; }
 .db-lane > button { pointer-events: auto; }
@@ -22,7 +21,7 @@
 .db-tile[aria-pressed="true"] .db-marks { fill: #1b1c20; }
 .db-marks rect { stroke: none; }
 /* a step: pale until it has a hit, and then lit; an accent has a bar along its top */
-.db-step { touch-action: none; opacity: 1; }
+.db-step { opacity: 1; }
 .db-step.is-on { background: var(--lit); box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.35), 0 0 9px 1px color-mix(in srgb, var(--lit) 70%, transparent); }
 .db-step.is-hard::after { content: ''; position: absolute; left: 15%; right: 15%; top: 5px; height: 6px; border-radius: 3px; background: #1b1c20; }
 .db-step:disabled, .db-hole:disabled { opacity: 0.2; cursor: default; }
@@ -31,8 +30,7 @@
 /* the card: paper with a corner off it, on a lamp */
 .db-card { position: absolute; background: linear-gradient(160deg, #eadcb4, #dcc995 55%, #cdb67e); clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
 .db-line { position: absolute; background: rgba(226, 98, 46, 0.2); }
-.db-row, .db-hole { position: absolute; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; }
-.db-row { touch-action: manipulation; }
+.db-row, .db-hole { position: absolute; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 .db-hole::before { content: ''; position: absolute; inset: 0; margin: auto; width: 5px; height: 5px; border-radius: 50%; background: rgba(90, 70, 40, 0.3); }
 .db-hole.is-beat::before { width: 8px; height: 8px; background: rgba(90, 70, 40, 0.55); }
 .db-hole.is-on::before { width: 78%; height: 72%; border-radius: 5px; background: linear-gradient(to top, #ffb648 calc(var(--p) * 100%), #7a5526 0); box-shadow: inset 0 0 0 1.5px #2b2013, inset 0 3px 4px rgba(43, 32, 19, 0.55); }
