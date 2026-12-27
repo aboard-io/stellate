@@ -409,8 +409,8 @@ function aside(el, thing) {
     panel = q;
   }
   const over = (q, x, y) => Math.max(0, Math.min(q.right, x + c.width) - Math.max(q.left, x)) * Math.max(0, Math.min(q.bottom, y + c.height) - Math.max(q.top, y));
-  /** what a place costs: the thing itself covered most of all, then its panel. A short way is better than a long one */
-  const cost = (x, y) => over(thing, x, y) * 20 + over(panel, x, y) + Math.hypot(x - c.left, y - c.top) * 5;
+  /** what a place costs: the thing itself covered most of all, be it by a corner, then its panel. A short way is better than a long one */
+  const cost = (x, y) => { const on = over(thing, x, y); return (on > 200 ? 1e5 : 0) + on * 20 + over(panel, x, y) + Math.hypot(x - c.left, y - c.top) * 5; };
   const now = cost(c.left, c.top);
   if (now < 200) return;
   let best = now * .6, to = null;
