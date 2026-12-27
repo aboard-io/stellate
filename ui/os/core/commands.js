@@ -42,6 +42,11 @@ Doc.listeners.push((why,ops,recorded) => {
   const cell = U.roll.editCell;
   if (!cell) return;
   const copies=cell.copies;
+  // (the parts of the song were put in another order: it is where its part is now)
+  if (cell.scene && !copies && E.sceneOf(M.song,cell.k)?.id !== cell.scene) {
+    const at=M.song.sections.findIndex(q => q.scene === cell.scene);
+    if (at >= 0) cell.k=at;
+  }
   const {k,t} = cell;
   const valid=(/** @type {number} */ p,section=k)=>M.song.tracks[t]?.patterns[p] && E.sceneOf(M.song,section)?.pats[t]===p;
   // Retain each link of a run of variations while this editor stays open.
@@ -70,7 +75,7 @@ Doc.listeners.push((why,ops,recorded) => {
     }
   }
   // (a chord that is changed may give a part of the song a pattern of its own: whoever edits that part's notes goes on there)
-  if (cell.existing && cell.t === t && !valid(cell.p) && ops.some(o => o.path[0] === 'progs') && ops.some(o => o.path[0] === 'scenes' && o.path[2] === 'pats' && +(o.path[3] ?? -1) === t)) {
+  if (cell.existing && !valid(cell.p) && ops.some(o => o.path[0] === 'progs' || o.path[0] === 'prog' || o.path[0] === 'scenes' && o.path[2] === 'prog') && ops.some(o => o.path[0] === 'scenes' && o.path[2] === 'pats' && +(o.path[3] ?? -1) === t)) {
     const p = E.sceneOf(M.song, k)?.pats[t];
     if (p != null && valid(p)) cell.p = p;
   }

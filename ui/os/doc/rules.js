@@ -9,7 +9,8 @@ window.S88Doc.rules.push(E.sameMangles, E.oneAtATime);
 const ofChords = (/** @type {Op} */ op) => op.path[0] === 'progs' && (op.path.length > 1 || op.op === 'splice') || op.path[0] === 'prog' || op.path[0] === 'scenes' && op.path[2] === 'prog';
 window.S88Doc.rules.push((was, is, ops, o) => {
   // (somebody else's chords come with what they did to the notes)
-  if (!ops || !ops.length || o?.source === 'remote' || !ops.every(ofChords)) return null;
+  if (!was || !ops || !ops.length || o?.source === 'remote') return null;
+  if (!ops.every(ofChords)) { const l = window.S88ChordMove.drawnAnew(was, is, ops); return l.length ? l : null; }
   return ops.some(op => op.path[0] !== 'prog') ? window.S88ChordMove.after(was, is) : null;
 });
 })();

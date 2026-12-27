@@ -17,7 +17,7 @@ const VIEWS = [['ARRANGE', 'pSong', 'The song: scenes, sections and the patterns
 /** @param {number} k @param {number} t @param {number} [pattern] */
 function openNotes(k, t, pattern) {
   A.selectTrack(t);
-  U.roll.editCell = { k, t, p: pattern ?? M.song.tracks[t].patterns.length, existing: pattern != null };
+  U.roll.editCell = { k, t, p: pattern ?? M.song.tracks[t].patterns.length, existing: pattern != null, ...(pattern != null && { scene: E.sceneOf(M.song, k)?.id }) };
   U.roll.tool = 0; U.roll.sel = []; U.roll.lane = -1; U.roll.xs = 0;
   U.arrange.at = k;
   Host.go('notes');

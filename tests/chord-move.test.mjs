@@ -148,4 +148,30 @@ test('any walk of chords that ends on the first ones ends on the first notes', a
     assert.deepEqual([playedBy(0), S().scenes[1] && playedBy(1)], first, `song ${song}`);
   }
 });
+// ---- the fourth reading, twenty thousand songs
+const remote = (was, f) => { const now = O.clone(S()); return (async () => { window.S88Doc.load(was); window.S88Doc.dispatch([O.set(['progs'], now.progs), ...now.tracks[KEYS].patterns.flatMap((p, i) => S().tracks[KEYS].patterns[i] ? [O.set(['tracks', KEYS, 'patterns', i, 'len'], p.len), O.set(['tracks', KEYS, 'patterns', i, 'notes'], p.notes), O.set(['tracks', KEYS, 'patterns', i, 'drawn'], p.drawn || null)] : [])], { source: 'remote', history: false }); return f(now); })(); };
+test('the editor goes with its part when that is given other chords, or another place', async () => {
+  begin([one()], 64); await write('C'); await C.run('section.copy', { k: 0 }); A.editBy([O.insert(['progs'], 1, { ...O.clone(S().progs[0]), id: 'PD', chords: [{ ...O.clone(S().progs[0].chords[0]), deg: 'II', q: 'MIN' }] })], 'PROG');
+  await C.run('cell.editNotes', { k: 0, t: KEYS }); await C.run('scene.prog', { k: S().scenes.findIndex(x => x.id === S().sections[0].scene), p: 1 }); await C.run('note.remove', { i: 0 });
+  const at = k => S().tracks[KEYS].patterns[S().scenes.find(x => x.id === S().sections[k].scene).pats[KEYS]].notes.map(n => n.n); assert.deepEqual([at(0), at(1)], [[], [60]]);
+});
+test('two notes at one time by their offsets are two notes still, here and in another hand', async () => {
+  begin([one(63, 1, { o: 50, v: 72, l: 1 }), one(64, 2, { o: -50, v: 110, l: 1 })], 64); await write('C'); const was = O.clone(S()); await C.run('chord.kind', { p: 0, i: 0, q: 'm' }); assert.equal(new Set(pat().notes.map(n => n.n)).size, 2);
+  await remote(was, now => assert.deepEqual(pat().notes, now.tracks[KEYS].patterns[0].notes));
+});
+test('a pattern that was emptied and drawn again has nothing older', async () => {
+  begin([one()], 16); await write('C D'); const l = O.clone(pat().notes); assert(pat().drawn); await C.run('pattern.clear', {}); assert(!pat().drawn); draw(l); await write('C'); assert.equal(pat().len, 32); assert.equal(pat().notes.length, 2);
+});
+test('a part that is copied has the drawing too', async () => {
+  begin([one()], 64); await write('C'); await chord(0, 6); await C.run('section.copy', { k: 0 }); await chord(0, 0); const s = S(); for (const sec of s.sections) assert.deepEqual(s.tracks[KEYS].patterns[s.scenes.find(x => x.id === sec.scene).pats[KEYS]].notes.map(n => n.n), [60]);
+});
+test('the same chords, written in another order of words, are the same chords', async () => { begin([], 16); await write('I V'); draw([one()]); await chord(0, 2); await write('I V'); assert.equal(pat().len, 16); assert.deepEqual(drawn(), [[0, 60]]); });
+test('a note longer than its loop sounds as long in another hand, and the loop comes back there too', async () => {
+  begin([one(60, 0, { l: 9 })], 8); A.editBy([O.set(['sections', 0, 'bars'], 4)], 'LONG'); await write('C'); const was = O.clone(S()); await write('C D'); assert(pat().len > 8);
+  await remote(was, now => assert.deepEqual(pat().notes, now.tracks[KEYS].patterns[0].notes)); await write('C'); assert.equal(pat().len, 8); assert.equal(pat().notes[0].l, 9);
+});
+test('more notes than a pattern holds are not written out, and the chords are written', async () => {
+  begin(Array.from({ length: 17 }, (_, i) => one(12 + i * 4, 0, { l: 1 })), 1); A.editBy([O.set(['sections', 0, 'bars'], 16)], 'LONG'); await write([...Array(15).fill('C'), 'D'].join(' ')); assert.equal(S().progs[0].chords.length, 16); assert.equal(pat().len, 1);
+});
+test('one drawing for many parts over the same chords', async () => { begin([one(62)], 64); await write('C'); for (let i = 0; i < 6; ++i) await C.run('section.copy', { k: 0 }); await write('D'); for (const p of S().tracks[KEYS].patterns) assert((p.drawn || []).length < 2); });
 test.after(() => setTimeout(() => process.exit(), 50));
