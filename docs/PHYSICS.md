@@ -145,6 +145,9 @@ One number in it was set by ear and not by a book: `LOUD` in `Rings.h`, how loud
 | 60 bricks and balls in a heap | 131 µs a step native, about 200 in WebAssembly, on a shared machine: 7 % and 10 % of a core while all of them move, nothing once they lie still |
 | Put back from a picture | goes on to the same bits |
 | Memory asked for while it plays | none |
+| A room of six instruments, a gong, eight machines and three wheels, 13 to 14 bodies free | movement takes 0.6 to 3 % of a core in WebAssembly. With six more things thrown in, 3.5 % at the most |
+
+That is movement alone. What a thing thrown into an open grand costs is the strings it wakes: such a room went from 20 % of a core to between 50 and 75 % for some seconds, and over half of that was the piano's strings.
 
 ## What breaks
 
