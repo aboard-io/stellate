@@ -1292,6 +1292,8 @@ harmony-bass-goes = { $way ->
     }
 # The lowest note of a chord.
 harmony-bass-note = Bass note
+# The part of a chord that lies lowest.
+harmony-bass = Bass
 harmony-beats = { $count ->
     [one] { $chord }, { $numeral }, one beat
    *[other] { $chord }, { $numeral }, { $count } beats
@@ -1301,11 +1303,19 @@ harmony-borrowed-from = Borrowed from { $name }
 # What a press on a chord does.
 harmony-changes = Change { $chord }
 harmony-chord-hands = Press to listen. Drag sideways to move or up and down to invert. Right-click for more.
+# One chord, on a tab.
+harmony-chord = Chord
 harmony-chords = Chords
 harmony-chords-along-the-part = Chords along the part
 harmony-chords-that-fit = Chords that fit
+# Short for the circle of fifths.
+harmony-circle = Circle
 harmony-circle-of-fifths = Circle of fifths
 harmony-different-chords-for = Different chords for { $part }
+# What a press on a chord does, in one word each.
+harmony-does-add = Add
+harmony-does-change = Change
+harmony-does-hear = Hear
 harmony-does-hears-it = Only hear it
 harmony-edge = Drag to make it longer or shorter
 harmony-effect-away = Move on
@@ -1324,6 +1334,8 @@ harmony-far = { $by ->
     }
 harmony-fill-the-window = Fill the window
 harmony-fits = { $long }, same as { $part }
+# Which sounds follow the chords.
+harmony-follow = Follow
 harmony-follow-as-written = As written
 harmony-follow-by-semitones = By semitones
 # The notes of the chord that is playing.
@@ -1386,6 +1398,8 @@ harmony-moves = { $way ->
     [up] { $from } up { $far } to { $to }
    *[down] { $from } down { $far } to { $to }
     }
+# The chords that could come next.
+harmony-next = Next
 harmony-none = None
 harmony-notes = Notes
 harmony-notes-about = Show how each note moves from chord to chord
@@ -1397,6 +1411,8 @@ harmony-own-bass = You set the bass to { $note }. Choose an inversion to use a c
 harmony-own-notes = You placed these notes by hand. Choose an inversion for automatic placement.
 # A part of the song, such as a verse.
 harmony-part = Part
+# So many beats of the chords lie past the end of the part.
+harmony-past = { $lost } unheard
 harmony-past-the-end = { $part } ends after { $bars }. You won’t hear the last { $lost }.
 harmony-place-for-me = Place the notes for me
 harmony-pressing-a-chord = Pressing a chord
@@ -1425,11 +1441,17 @@ harmony-this-song-has-no-chords-yet = This song has no chords yet.
 harmony-to-start = To start
 harmony-try = Hear the move to { $chord }
 harmony-turn-and-why = { $turn } · { $why }
+# One word each: which note of the chord lies lowest.
+harmony-turned-root = root
+harmony-turned-first = 1st
+harmony-turned-second = 2nd
+harmony-turned-third = 3rd
 harmony-turn-first = 1st inversion
 harmony-turn-root = root position
 harmony-turn-second = 2nd inversion
 harmony-turn-third = 3rd inversion
 # One of the notes that sound together in a chord.
+harmony-view = View
 harmony-voice-of = Voice { $index } of { $name }
 harmony-what-next = What could come next
 harmony-why-below = Low { $note }.

@@ -154,6 +154,8 @@
 .ch-line .ch-type[aria-invalid=true] { border-color: #b3261e }
 .ch-line .ch-says { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 18px; color: #4a5554 }
 .ch-line .ch-says.bad { color: #a01c15; font-weight: 600 }
+.ch-line.slim { position: relative; display: flex; gap: 6px; padding: 0 } .ch-line.slim .ch-type { height: var(--unit); padding: 0 12px; border-color: #c3caca; font-size: 14px }
+.ch-line.slim:not(.changed) > :is(.pl-b, .ch-says) { display: none } .ch-line.slim .ch-says { position: absolute; z-index: 6; top: calc(100% + 3px); inset-inline: 0; padding: 6px 12px; border-radius: 6px; background: #1c1e21; color: #fff } .ch-line.slim .ch-says.bad { background: #a01c15; color: #fff }
 .pl-pop .ch-line { padding: 6px 12px; width: 420px; max-width: calc(100vw - 24px); box-sizing: border-box }
 .pl-pop .ch-line label { grid-template-columns: minmax(0, 1fr); gap: 3px }
 .pl-pop .ch-line .pl-b { height: var(--tap, 42px); background: #e6eaea; border-radius: 6px }
