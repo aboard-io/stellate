@@ -1029,8 +1029,8 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     float gx[Track::maxGen];
     if (v.gen) for (int j = 0; j < tr.nGenV; ++j) gx[j] = 0;
     // the track's destinations are moved by its most recent voice (a global source reads the same from any)
-    const bool newest = tr.genT && v.age == rt.newestAge;
-    if (newest) for (const Route& r : P.mod) if (r.dst > 0 && !r.code && r.slot < 0 && rt.hasDest(r.dst)) rt.routed(r.dst) = 0;
+    const bool latest = tr.genT && v.age == rt.newestAge;
+    if (latest) for (const Route& r : P.mod) if (r.dst > 0 && !r.code && r.slot < 0 && rt.hasDest(r.dst)) rt.routed(r.dst) = 0;
     // an old destination's own code (a route's x, or a lane's on one that had none: (value - 64) / 64)
     auto moveByCode = [&](int code, float x) {
         switch (code) {
@@ -1067,7 +1067,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         if (r.via) x *= src[r.via]; // (section 31: the amount scaled by a second source)
         if (!r.code) { // a general destination: a voice's (its slot), or the track's
             if (r.slot >= 0) { if (v.gen) gx[r.slot] += x; }
-            else if (newest && rt.hasDest(r.dst)) rt.routed(r.dst) += x;
+            else if (latest && rt.hasDest(r.dst)) rt.routed(r.dst) += x;
             continue;
         }
         moveByCode(r.code, x);

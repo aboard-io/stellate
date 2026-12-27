@@ -270,8 +270,8 @@ void Engine::leaveOut(Song& S) {
 void Engine::makeParts(Song& S) {
     eachPart(S, [&](auto& p, int kind, auto&& make) { if (p.kind() != kind) p.put(kind, make()); });
     // what each insert's effect runs on: made with it, or later in place when the slot asks for more (a program edited)
-    const auto fill = [&](Part<InsertProc>& p, InsertSlot& s) {
-        InsertProc* i = p.newest();
+    const auto equip = [&](Part<InsertProc>& part, InsertSlot& s) {
+        InsertProc* i = part.newest();
         if (i == nullptr) return;
         i->provision(s.type); // (a send's program)
         i->provisionRing(s.type); // (a CHOPPER's, TAPE's or VINYL's)
@@ -283,10 +283,10 @@ void Engine::makeParts(Song& S) {
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         Track& tr = S.tracks[size_t(t)];
         if (tr.mode != MODE_DRUMS) continue;
-        for (int p = 0; p < maxPads; ++p) eachPadRow(tr, p, [&](InsertRow& r) { for (InsertSlot& s : r) if (s.at) fill(s.at->proc, s); });
+        for (int p = 0; p < maxPads; ++p) eachPadRow(tr, p, [&](InsertRow& r) { for (InsertSlot& s : r) if (s.at) equip(s.at->proc, s); });
     }
     eachInsert(S, [&](InsertRow& r, int whose) {
-        for (InsertSlot& s : r) fill(s.at->proc, s);
+        for (InsertSlot& s : r) equip(s.at->proc, s);
         if (whose <= ON_LOOP && r.size() > 0 && maxBlock > 0) lossChain[ON_LOOP - whose].make(maxBlock); // (the Loss Studio's: the copy's journal)
     });
 }

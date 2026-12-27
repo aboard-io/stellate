@@ -2469,7 +2469,7 @@ void Engine::tapeEnvelope(float* out, int cols) const { // peaks of the tape, ol
     for (int c = 0; c < cols; ++c) {
         float pk = 0;
         const size_t s0 = w + size_t(c) * per;
-        for (size_t i = 0; i < per; i += 64) pk = std::max(pk, std::abs(int(tape[(s0 + i) % total])) / 32767.f);
+        for (size_t i = 0; i < per; i += 64) pk = std::max(pk, float(std::abs(int(tape[(s0 + i) % total]))) / 32767.f);
         out[c] = pk;
     }
 }

@@ -160,10 +160,10 @@ public:
     }
     // from an even turn at a step of the song
     void begin(const Works& w, long k) {
-        double next[ARBORS];
+        double after[ARBORS];
         lay(w, meant(w, k) / FIRST, angle);
-        lay(w, meant(w, k + 1) / FIRST, next);
-        for (int i = 0; i < ARBORS; ++i) speed[i] = (next[i] - angle[i]) / DT;
+        lay(w, meant(w, k + 1) / FIRST, after);
+        for (int i = 0; i < ARBORS; ++i) speed[i] = (after[i] - angle[i]) / DT;
         at = k;
         events = 0;
         lost = 0;

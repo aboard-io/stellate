@@ -209,7 +209,7 @@ private:
         static int programOf(int type);
         bool has(int program) const { return ready.load(std::memory_order_acquire) >> program & 1; }
         void make(int program, double rate, std::vector<int16_t>* rg);
-        void prepare(double rate, std::vector<int16_t>* rg) { for (int k = 0; k < PROGRAMS; ++k) if (has(k)) make(k, rate, rg); } // (at another rate)
+        void prepare(double rate, std::vector<int16_t>* rg) { for (int one = 0; one < PROGRAMS; ++one) if (has(one)) make(one, rate, rg); } // (at another rate)
         void reset(); // (those it has)
     };
     std::unique_ptr<PackSet> pks;

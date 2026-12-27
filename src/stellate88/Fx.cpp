@@ -36,10 +36,10 @@ void FxSlotProc::prepare(double rate, int one) {
     only = one;
     for (Near& b : bend) b.reset();
     // what the program runs on, and no more: a slot is made anew for another
-    auto make = [&](auto& p, bool want) {
-        if (!want) { p.reset(); return; }
-        if (!p) p = std::make_unique<typename std::decay_t<decltype(p)>::element_type>();
-        p->prepare(sr);
+    auto make = [&](auto& proc, bool want) {
+        if (!want) { proc.reset(); return; }
+        if (!proc) proc = std::make_unique<typename std::decay_t<decltype(proc)>::element_type>();
+        proc->prepare(sr);
     };
     const bool all = only == ALL;
     make(verb, all || isVerb(only)); // (Reverb.cpp)

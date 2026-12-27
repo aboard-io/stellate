@@ -74,9 +74,9 @@ struct Fx final : Unit {
         x.tune = tuning;
         x.keyPc = tuned->key; x.scale = tuned->scale; x.seed = 0x5338u;
         x.held = held; x.velocity = vel;
-        const double at = 69 + 12 * s88m::log2(std::max(1.0, hz) / 440);
-        x.note = int(std::lround(at));
-        if (tuning != nullptr) for (int k = x.note = 0; k < 128; ++k) if (std::fabs(tuning[k] - at) < std::fabs(tuning[x.note] - at)) x.note = k; // (the key that sounds it)
+        const double key = 69 + 12 * s88m::log2(std::max(1.0, hz) / 440);
+        x.note = int(std::lround(key));
+        if (tuning != nullptr) for (int k = x.note = 0; k < 128; ++k) if (std::fabs(tuning[k] - key) < std::fabs(tuning[x.note] - key)) x.note = k; // (the key that sounds it)
         const bool keyed = plug(Key);
         x.side = keyed ? side : nullptr;
         const bool given = loudest(inL, inR) > FLOOR;

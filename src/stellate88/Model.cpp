@@ -728,7 +728,7 @@ bool laneDstFrom(const Json& d, const std::vector<MangleDef>& mangles, LaneDef& 
     // any other destination (Dests.h): the lane writes its value across the range
     const auto& D = dests();
     for (size_t k = 1; k < D.size(); ++k) if (q == squash(D[k].id)) { l.dst = LD_DEST; l.dest = int(k); return true; }
-    if (const int d = destInsert(q); d > 0) { l.dst = LD_DEST; l.dest = d; return true; } // (INSERT 4 and on)
+    if (const int which = destInsert(q); which > 0) { l.dst = LD_DEST; l.dest = which; return true; } // (INSERT 4 and on)
     return false;
 }
 

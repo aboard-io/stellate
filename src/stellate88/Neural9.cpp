@@ -141,12 +141,12 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     // where the master is at this sample (one that comes after this operator has not moved yet)
                     const double step = blk.inc[m][0];
                     if (n9::turns(blk.program[m], blk.wave[m]) && !blk.test[m] && !(opLv[m] == 0 && v.ops[m].done) && step > 1e-9 && step < 0.5) {
-                        double at = v.ops[m].ph[0];
+                        double where = v.ops[m].ph[0];
                         bool round = wrapped[m];
-                        if (m > k) { at += step; round = at >= 1; at -= std::floor(at); }
+                        if (m > k) { where += step; round = where >= 1; where -= std::floor(where); }
                         sync.on = eng::syncClean(o, wv, k, blk);
                         if (nus[k] > 1) { master_ = blk.base[m]; round = false; }
-                        sync.since = at / step;
+                        sync.since = where / step;
                         sync.every = 1 / step;
                         if (round) for (int u = 0; u < 8; ++u) s.ph[u] = (sync.since - 1) * blk.inc[k][u]; // (it moves on by one below)
                     }
@@ -309,10 +309,10 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 float w = 0;
                 if (!PLAIN && master_ > 0) {
                     const double step = std::min(master_ * blk.umul[k][u], 0.5);
-                    double& at = s.sm[u];
-                    at += step;
-                    if (at >= 1) { at -= std::floor(at); s.ph[u] = (at / step - 1) * blk.inc[k][u]; }
-                    sync.since = at / step;
+                    double& where = s.sm[u];
+                    where += step;
+                    if (where >= 1) { where -= std::floor(where); s.ph[u] = (where / step - 1) * blk.inc[k][u]; }
+                    sync.since = where / step;
                     sync.every = 1 / step;
                 }
                 if (kernel == K::PCM) {

@@ -489,8 +489,8 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
         c.material=&patchOf(v).body;
         if (v.t>=0 && v.t<numTracks) c.lanes=trk[size_t(v.t)].lane;
     }
-    const int near = v.pad >= 0 ? note : reg(v.t, note);
-    lend(c, o, cur->bank, near);
+    const int like = v.pad >= 0 ? note : reg(v.t, note);
+    lend(c, o, cur->bank, like);
     const bool tuned = v.pad < 0 && v.t >= 0 && v.t < numTracks && cur->song.tracks[size_t(v.t)].oct;
     c.key = noteHz(tuned ? keyPitch(v.t, note) : note);
     c.hz = o.fixed ? double(o.hz) : c.key * RATIOS[o.ratio] * s88m::pow(2.0, (double(o.coarse) * 100.0 + double(o.fine)) / 1200.0);
@@ -499,7 +499,7 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.beat = beatAt(now);
     c.running = playing;
     c.root = cur->song.key; c.keys = keyTable(v.t);
-    c.note = near;
+    c.note = like;
     c.vel = vel;
     hears(c, v);
     c.seed = seed;
@@ -543,8 +543,8 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
         c.material=&patchOf(v).body;
         if (v.t>=0 && v.t<numTracks) c.lanes=trk[size_t(v.t)].lane;
     }
-    const int near = v.pad >= 0 ? v.note : reg(v.t, v.note);
-    lend(c, o, cur->bank, near);
+    const int like = v.pad >= 0 ? v.note : reg(v.t, v.note);
+    lend(c, o, cur->bank, like);
     c.hz = hz;
     c.key = key;
     c.fed = fed;
@@ -555,7 +555,7 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.root = cur->song.key; c.keys = keyTable(v.t);
     c.n = n;
     c.way = v.pitch - v.pitchTarget;
-    c.note = near;
+    c.note = like;
     c.vel = v.vel;
     hears(c, v);
     c.seed = v.seed;

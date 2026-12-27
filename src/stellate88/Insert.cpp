@@ -53,7 +53,7 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     if (!pks && !lazyPack) pks.reset(new PackSet());
     packMade = pks.get();
     if (pks) pks->prepare(sr, ring);
-    if (!lazyPack) for (int k = 0; k < PackSet::PROGRAMS; ++k) if (!pks->has(k)) pks->make(k, sr, ring);
+    if (!lazyPack) for (int one = 0; one < PackSet::PROGRAMS; ++one) if (!pks->has(one)) pks->make(one, sr, ring);
     if (host) host->prepare(sr, hostFor);
     if (fourth::Unit* u = fourthU.load(std::memory_order_acquire)) u->prepare(sr);
     if (FxSlotProc* sp = spare.load()) sp->prepare(sr, hostFor);
@@ -128,8 +128,8 @@ int InsertProc::PackSet::programOf(int t) {
     default: return PK;
     }
 }
-void InsertProc::PackSet::make(int k, double rate, std::vector<int16_t>* rg) {
-    switch (k) {
+void InsertProc::PackSet::make(int program, double rate, std::vector<int16_t>* rg) {
+    switch (program) {
     case PK: pk.prepare(rate, rg); break;
     case HARM: harm.prepare(rate); break;
     case VOC: voc.prepare(rate); break;
@@ -141,7 +141,7 @@ void InsertProc::PackSet::make(int k, double rate, std::vector<int16_t>* rg) {
     case BBD: bbd.prepare(rate, 0.75); break;
     default: echo.prepare(rate); break;
     }
-    ready.fetch_or(1u << k, std::memory_order_release); // (each has reset itself)
+    ready.fetch_or(1u << program, std::memory_order_release); // (each has reset itself)
 }
 void InsertProc::PackSet::reset() {
     if (has(PK)) pk.reset();
@@ -161,10 +161,10 @@ void InsertProc::provisionPack(int t) {
     if (t == INS_DOUBLER || t == INS_MULTIMODE) { provisionLines(t); return; }
     if (fxl::isLib(t)) { provisionLib(t); return; }
     if (!packLazy || !packed(t)) return;
-    const int k = PackSet::programOf(t);
-    if (packMade != nullptr) { if (!packMade->has(k)) packMade->make(k, sr, ring); return; } // (a pad that is another effect in another kit)
+    const int program = PackSet::programOf(t);
+    if (packMade != nullptr) { if (!packMade->has(program)) packMade->make(program, sr, ring); return; } // (a pad that is another effect in another kit)
     auto* q = new PackSet();
-    q->make(k, sr, ring);
+    q->make(program, sr, ring);
     packMade = q;
     delete packStore.exchange(q, std::memory_order_acq_rel);
 }
@@ -937,24 +937,24 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
 // up) brought to about the track's level.
 void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink) {
     const float* p = s.p;
-    PackSet* const pks = this->pks && this->pks->has(PackSet::programOf(type)) ? this->pks.get() : nullptr; // (null: not made yet, and it is dry)
+    PackSet* const mine = this->pks && this->pks->has(PackSet::programOf(type)) ? this->pks.get() : nullptr; // (null: not made yet, and it is dry)
     switch (type) {
     case INS_USER: user(s, L, R, n, clk, target, wk, c, tapSink); return;
     case INS_MULTIMODE: multimode(s, L, R, n, target, wk); return;
     case INS_CONVOLVER: convolver(s, L, R, n, target, wk); return;
-    case INS_FIRECHO: if (pks) pks->echo.process(s, L, R, n, target, wet); return; // (section 62)
-    case INS_BBD: if (pks) pks->bbd.process(s.mode, p, L, R, n, target, wet, wk); return; // (section 66)
+    case INS_FIRECHO: if (mine) mine->echo.process(s, L, R, n, target, wet); return; // (section 62)
+    case INS_BBD: if (mine) mine->bbd.process(s.mode, p, L, R, n, target, wet, wk); return; // (section 66)
     case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: lib(s, L, R, n, c, target, wk, tapSink); return;
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
-        if (pks) pks->pk.process(type, p, L, R, n, c, target, wet, tapSink);
+        if (mine) mine->pk.process(type, p, L, R, n, c, target, wet, tapSink);
         return;
     case INS_PINGPONG2: case INS_MAILECHO: case INS_WIDER: case INS_SPONSOR: case INS_LAUGH: case INS_VHS:
-        if (pks) pks->doom.process(type, p, L, R, n, c, target, wet);
+        if (mine) mine->doom.process(type, p, L, R, n, c, target, wet);
         return;
     default: break;
     }
     const int fxT = insertSendFx(type);
-    if (!pks && (fxT == FX_OFF || type == INS_SHOEBOX)) return; // (the pack's programs not made yet: dry)
+    if (!mine && (fxT == FX_OFF || type == INS_SHOEBOX)) return; // (the pack's programs not made yet: dry)
     if (fxT != FX_OFF && hostSpent.load(std::memory_order_acquire) == nullptr)
         if (FxSlotProc* sp = spare.exchange(nullptr, std::memory_order_acq_rel)) {
             hostSpent.store(host.release(), std::memory_order_release);
@@ -982,16 +982,16 @@ void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Cloc
         float* yr = tw[1];
         if (fxT != FX_OFF) {
             host->setClock(cc.pos16, cc.inc16); host->setCtx(&cc); host->process(xl, xr, yl, yr, m); host->setCtx(nullptr);
-            if (type == INS_SHOEBOX) pks->doom.swell(p, xl, xr, yl, yr, m);
+            if (type == INS_SHOEBOX) mine->doom.swell(p, xl, xr, yl, yr, m);
         }
         else switch (type) {
-            case INS_HARMONIZER: pks->harm.process(p, xl, xr, yl, yr, m, cc); break;
-            case INS_VOCODER: pks->voc.process(p, xl, xr, yl, yr, m, cc); break;
-            case INS_SPRING: pks->spring.process(p, xl, xr, yl, yr, m, cc); break;
-            case INS_ROTARY: pks->rot.process(p, xl, xr, yl, yr, m, cc); break;
-            case INS_SPACE: pks->dim.process(p, xl, xr, yl, yr, m, cc); break;
-            case INS_RESONATOR: pks->reso.process(p, xl, xr, yl, yr, m, cc); break;
-            case INS_AUTOTALENT: pks->harm.autoTalent(p, xl, xr, yl, yr, m, cc); break;
+            case INS_HARMONIZER: mine->harm.process(p, xl, xr, yl, yr, m, cc); break;
+            case INS_VOCODER: mine->voc.process(p, xl, xr, yl, yr, m, cc); break;
+            case INS_SPRING: mine->spring.process(p, xl, xr, yl, yr, m, cc); break;
+            case INS_ROTARY: mine->rot.process(p, xl, xr, yl, yr, m, cc); break;
+            case INS_SPACE: mine->dim.process(p, xl, xr, yl, yr, m, cc); break;
+            case INS_RESONATOR: mine->reso.process(p, xl, xr, yl, yr, m, cc); break;
+            case INS_AUTOTALENT: mine->harm.autoTalent(p, xl, xr, yl, yr, m, cc); break;
             default: return;
         }
         for (int j = 0; j < m; ++j) {

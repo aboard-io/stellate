@@ -1543,11 +1543,11 @@ void Engine::voiceShow(int t) {
     // ---- the music driver (section 24): the rows its newest sounding voice plays (the screen's cursor), and its pad
     st.drvOn[t] = false;
     {
-        uint64_t newest = 0;
+        uint64_t latest = 0;
         for (int i = 0; i < numVoices; ++i) {
             const Voice& v = voices[size_t(t * numVoices + i)];
-            if (!v.on || !v.drv.on || v.age <= newest) continue;
-            newest = v.age;
+            if (!v.on || !v.drv.on || v.age <= latest) continue;
+            latest = v.age;
             st.drvOn[t] = true;
             st.drvPad[t] = v.pad;
             for (int k = 0; k < numDrvTables; ++k) st.drvRow[t][k] = v.drv.ts[k].done ? -2 : v.drv.ts[k].cur;
@@ -1559,11 +1559,11 @@ void Engine::voiceShow(int t) {
     // ---- CHIP (section 63): the ticks its newest sounding chip voice has run (the screen's cursor), and its pad
     st.chipTick[t] = -1;
     {
-        uint64_t newest = 0;
+        uint64_t latest = 0;
         for (int i = 0; i < numVoices; ++i) {
             const Voice& v = voices[size_t(t * numVoices + i)];
-            if (!v.on || !v.chip.on || v.age <= newest) continue;
-            newest = v.age;
+            if (!v.on || !v.chip.on || v.age <= latest) continue;
+            latest = v.age;
             st.chipTick[t] = v.chip.tick;
             st.chipPad[t] = v.pad;
         }
@@ -1583,7 +1583,7 @@ void Engine::voiceShow(int t) {
         display.air=1-player.air(dt);
         display.pressure=1-player.chest(dt);
         const int guitarOp=soloPlucked(P);
-        uint64_t newest=0;
+        uint64_t latest=0;
         for(int i=0;i<numVoices;++i){
             const Voice& v=voices[size_t(t*numVoices+i)];
             const auto& g=v.gesture;
@@ -1592,8 +1592,8 @@ void Engine::voiceShow(int t) {
             if(guitarOp>=0 && !v.ops[guitarOp].done && v.ops[guitarOp].kind.opType==OP_GUITAR)
                 guitar::lastPlace(v.ops[guitarOp].pl.buf,course,fret);
             display.contacts[display.count++]={int8_t(g.hand),int8_t(player.down[i].finger),int8_t(course),int8_t(fret),uint8_t(v.note)};
-            if(v.age>=newest){
-                newest=v.age;
+            if(v.age>=latest){
+                latest=v.age;
                 display.bow=g.bowPosition(sampleClock>g.start?float((double(sampleClock-g.start))/sr):0.f);
                 display.phrase=g.phrase;
             }
