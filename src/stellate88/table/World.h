@@ -28,8 +28,8 @@ struct Put {
     float dial[MOST_DIALS] = {};
     int pins = 0;                    // its pegs, in the order they stand round it: at which step, and how high (0..1)
     float pin[MOST_PINS][2] = {};
-    int laid = 0;                    // what lies on it (thing.spl's `lays`): which kind, over which key, how far along 0..1
-    struct Laid { int what = 0; float key = 0, at = 0; } lies[MOST_LAID];
+    int laid = 0;                    // what lies on it (thing.spl's `lays`): which kind, over which key, how far along 0..1, and its place among its like
+    struct Laid { int what = 0; float key = 0, at = 0; int nth = 0; } lies[MOST_LAID];
     Roll roll;                       // what it plays by itself
     struct Worn { int what = 0, which = 0; float how = 0; };
     const Worn* worn = nullptr;      // how worn it is when a round begins (thing.spl's `wears`). wearing: another number when that has changed, or it was mended

@@ -5,8 +5,8 @@
 # @about An electric piano: a soft tine, a quick bright tip on it, and warmth from the free hand.
 use "complex"
 
-track.select t=1
+track.select track=1
 bellwether(rack("BELLWETHER TINES"), {cross: 0.62, timbre: 0.12, symmetry: 0.05, west: 0.14, west_ratio: 1, beat: 0.7, hand: 0, loose: 0.1, index: 0.2, ratio: 14, bite: 0.09, rest: 0.06, attack: 0.001, decay: 2.4, sustain: 0.12, release: 0.35, ring: 5, touch: 0.8})
 patch.value key="gain" value=-3.10
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 6, [0, 10, 15, 19]], [6, 2, [22]], [8, 6, [5, 12, 15, 20]], [16, 6, [-2, 8, 14, 17]], [22, 2, [20]], [24, 7, [3, 10, 14, 19]]])

@@ -85,12 +85,12 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4}, # VOICES
-  {scene: "s3", bars: 4}, # VERSE
-  {scene: "s4", bars: 4}, # VERSE 2
-  {scene: "s5", bars: 4}, # VERSE 3
-  {scene: "s2", bars: 4}, # WITH ORGAN
-  {scene: "s6", bars: 4}, # VERSE 4
+  {scene: "s1", bars: 4},  # VOICES
+  {scene: "s3", bars: 4},  # VERSE
+  {scene: "s4", bars: 4},  # VERSE 2
+  {scene: "s5", bars: 4},  # VERSE 3
+  {scene: "s2", bars: 4},  # WITH ORGAN
+  {scene: "s6", bars: 4},  # VERSE 4
 ]
 
 # ---- 1 SOPRANO

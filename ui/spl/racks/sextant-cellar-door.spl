@@ -5,6 +5,6 @@
 # @about A drum the size of a door. Low keys are heavier.
 use "classics"
 
-track.select t=1
+track.select track=1
 sextant(rack("SEXTANT CELLAR DOOR"), "cellar-door", {})
-note.add notes=[{s: 0, n: 48, l: 1, v: 110}, {s: 4, n: 60, l: 1, v: 84}, {s: 7, n: 48, l: 1, v: 72}, {s: 10, n: 48, l: 1, v: 100}, {s: 12, n: 62, l: 1, v: 90}]
+note.add notes=[[0, "C3", 1, 110], [4, "C4", 1, 84], [7, "C3", 1, 72], [10, "C3"], [12, "D4", 1, 90]]

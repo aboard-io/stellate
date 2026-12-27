@@ -105,7 +105,7 @@ const CMD_SPECS = [
   { cmd: 'stats', cat: 'SESSION', syntax: 'stats', get desc() { return msg('repl-cmd-stats'); }, example: 'stats', takesArgs: false },
   { cmd: 'clear', cat: 'SESSION', syntax: 'clear', get desc() { return msg('repl-cmd-clear'); }, example: 'clear', takesArgs: false },
   { cmd: 'let', cat: 'SPL', syntax: 'let <name> = <expr>', get desc() { return msg('repl-cmd-let'); }, example: 'let root = 60', takesArgs: true },
-  { cmd: 'repeat', cat: 'SPL', syntax: 'repeat <n> as <i> ... end', get desc() { return msg('repl-cmd-repeat'); }, example: 'repeat 4 as i say i end', takesArgs: true },
+  { cmd: 'repeat', cat: 'SPL', syntax: 'repeat <n> ... end', get desc() { return msg('repl-cmd-repeat'); }, example: 'repeat 4 say "tick" end', takesArgs: true },
   { cmd: 'for', cat: 'SPL', syntax: 'for <x> in <list> ... end', get desc() { return msg('repl-cmd-for'); }, example: 'for n in [60,64,67] say n end', takesArgs: true },
   { cmd: 'def', cat: 'SPL', syntax: 'def <name>(args) ... end', get desc() { return msg('repl-cmd-def'); }, example: 'def dbl(x) return x * 2 end', takesArgs: true },
   { cmd: 'test', cat: 'SPL', syntax: 'test ["<name>" ... end | <name>]', get desc() { return msg('repl-cmd-test'); }, example: 'test "a fifth" expect 60 + 7 is 67 end', takesArgs: true },
@@ -116,7 +116,7 @@ let graphRows = null;
 function graphSpecs() {
   const C = root.S88C, h = root.S88App && root.S88App.splHost; if (!C || !C.graph || !h) return [];
   if (graphRows && graphRows.of === C.all().length) return graphRows;
-  graphRows = C.graph({ now: false }).filter(x => h.has(x.id)).map(x => ({ cmd: x.id, cat: x.family.toUpperCase(), syntax: [x.id, ...x.args.map(a => a.optional ? '[' + a.name + ']' : a.name + '=')].join(' '), desc: x.tip || x.label, label: x.label, example: '', takesArgs: x.args.length > 0 }));
+  graphRows = C.graph({ now: false }).filter(x => h.has(x.id)).map(x => ({ cmd: x.id, cat: x.family.toUpperCase(), syntax: [x.id, ...x.args.map(a => a.optional ? '[' + a.word + ']' : a.word + '=')].join(' '), desc: x.tip || x.label, label: x.label, example: '', takesArgs: x.args.length > 0 }));
   graphRows.of = C.all().length; return graphRows;
 }
 const specsAll = () => CMD_SPECS.concat(graphSpecs());
@@ -1605,7 +1605,7 @@ function create(host) {
       return;
     }
     if (topic === 'spl') {
-      push('out', 'SPL: let x = 60 · repeat 4 as i ... end · for x in xs ... end · def f(a) ... end · map · filter · say');
+      push('out', 'SPL: let x = 60 · for i in 0..4 ... end · for x in xs ... end · def f(a) ... end · map · filter · say');
 push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put text="c4 e g" bar=1 · go.mix  (help <command> tells its arguments; help <family>, as in help track, lists them; help menu, or help Track > Sound, shows them by place: ' + [...new Set(graphSpecs().map(r => r.cat.toLowerCase()))].join(' ') + ')');
       return;
     }
@@ -1621,7 +1621,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       const C = root.S88C, rows = graphSpecs(), one = rows.find(r => r.cmd.toLowerCase() === topic);
       if (one) {
         const x = C.info(one.cmd); push('out', one.cmd + ' · ' + x.label + ' · ' + x.tip); if (x.menu) push('out', '  In the menu: ' + x.menu);
-        for (const a of x.args) push('out', '  ' + a.name + (a.optional ? ' (may be left out)' : '') + ': ' + [argWords(a), a.tip, a.now != null ? 'now ' + a.now : ''].filter(Boolean).join(' · '));
+        for (const a of x.args) push('out', '  ' + a.word + (a.optional ? ' (may be left out)' : '') + ': ' + [argWords(a), a.tip, a.now != null ? 'now ' + a.now : ''].filter(Boolean).join(' · '));
         if (x.enabled === false && !x.example && x.why) push('out', '  Not now: ' + x.why);
         return;
       }
@@ -2335,7 +2335,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         return { prefill: null, adjust: null };
       }
       // Try evaluating as a bare SPL expression (no `say` required)
-      const isStmtErr = /WHAT IS|UNKNOWN/i.test(String(res.error || ''));
+      const isStmtErr = /What is |There is no .* in SPL/.test(String(res.error || ''));
       if (isStmtErr && !looksLikeBlock && !line.includes('\n')) {
         const exprRes = await sess.run('say (' + line + ')');
         if (exprRes && exprRes.ok && exprRes.out && exprRes.out.length) {
@@ -2555,12 +2555,12 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
 
     if (spec && spec.cmd.includes('.') && root.S88C && root.S88C.get(spec.cmd)) { // (a command of the graph: its arguments, and what each may be)
       const eq = curArg.indexOf('='), given = new Set(argParts.slice(0, -1).map(a => a.split('=')[0])), head = raw.slice(0, raw.length - curArg.length), args = root.S88C.argsOf(spec.cmd);
-      const a = args.find(x => x.name === (eq < 0 ? curArg : curArg.slice(0, eq))) || (args.length === 1 ? args[0] : null);
-      baseHelp.live = a ? [a.name + ': ' + argWords(a), a.tip, a.now != null ? 'now ' + a.now : ''].filter(Boolean).join(' · ') : args.map(x => x.name).join(' · ');
+      const a = args.find(x => x.word === (eq < 0 ? curArg : curArg.slice(0, eq))) || (args.length === 1 ? args[0] : null);
+      baseHelp.live = a ? [a.word + ': ' + argWords(a), a.tip, a.now != null ? 'now ' + a.now : ''].filter(Boolean).join(' · ') : args.map(x => x.word).join(' · ');
       const word = v => typeof v === 'number' || typeof v === 'boolean' ? String(v) : JSON.stringify(String(v));
-      if (eq < 0) return { help: baseHelp, items: rankItems(args.filter(x => !given.has(x.name)).map(x => ({ label: x.name + '=', insert: head + x.name + '=', cat: x.optional ? 'MAY' : 'ARG', desc: [argWords(x), x.tip].filter(Boolean).join(' · '), match: x.name })), curArg, 12) };
+      if (eq < 0) return { help: baseHelp, items: rankItems(args.filter(x => !given.has(x.word)).map(x => ({ label: x.word + '=', insert: head + x.word + '=', cat: x.optional ? 'MAY' : 'ARG', desc: [argWords(x), x.tip].filter(Boolean).join(' · '), match: x.name })), curArg, 12) };
       const list = a && (a.type === 'bool' ? [true, false] : a.choices) || [];
-      return { help: baseHelp, items: rankItems(list.map(c => { const o = c && typeof c === 'object' ? c : { value: c, label: String(c) }; return { label: o.label, insert: head + a.name + '=' + word(typeof o.value === 'number' && a.name === 'value' ? o.label : o.value), cat: 'VALUE', desc: spec.desc, match: o.label }; }), curArg.slice(eq + 1).replace(/^"|"$/g, ''), 12) };
+      return { help: baseHelp, items: rankItems(list.map(c => { const o = c && typeof c === 'object' ? c : { value: c, label: String(c) }; return { label: o.label, insert: head + a.word + '=' + word(typeof o.value === 'number' && a.name === 'value' ? o.label : o.value), cat: 'VALUE', desc: spec.desc, match: o.label }; }), curArg.slice(eq + 1).replace(/^"|"$/g, ''), 12) };
     }
     if (rawCmd === 'preset') {
       const list = getPresetList();

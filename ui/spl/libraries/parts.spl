@@ -5,7 +5,7 @@
 #   let i = build("SLAP TUBE", [slap({speed: 3}), pipe({radius: 0.02}), room({decay: 0.9})])
 #   knob(i, "SLAP", "How fast the paddle lands", "slap.speed", 1, 6)
 #   keys_for(i, 36, 72)
-#   design.instrument inst=i
+#   design.instrument instrument=i
 #
 # Every word takes a map of settings, {} for as it is; part_words() lists what each takes. A list inside the list is parts
 # side by side: [string({detune: -1}), string({detune: 1})] are two strings under one hammer. A part goes by its word (slap,
@@ -81,7 +81,7 @@ end
 def make_part(word, given)
   let w = part_words()[word]
   if type(given) != "map"
-    fail word + " takes its settings in a map: " + word + "({}) is one as it comes"
+    fail f"{word} takes its settings in a map: {word}({{}}) is one as it comes"
   end
   let set = {}
   for k in keys(w.takes)
@@ -90,12 +90,12 @@ def make_part(word, given)
   for k in keys(given)
     if not has(w.takes, k)
       if len(keys(w.takes)) == 0
-        fail word + " takes no settings: write " + word + "({})"
+        fail f"{word} takes no settings: write {word}({{}})"
       end
-      fail word + " has no setting called " + k + ". It takes " + join(keys(w.takes), ", ")
+      fail f"{word} has no setting called {k}. It takes " + join(keys(w.takes), ", ")
     end
-    if type(given[k]) != "number"
-      fail word + ": " + k + " is a number"
+    if type(given[k]) != "num"
+      fail f"{word}: {k} is a number"
     end
     set[w.takes[k][0]] = given[k]
   end
@@ -177,22 +177,22 @@ end
 # why one part cannot play another, or "" when it can
 def cannot_play(x, r, alone)
   if (x.word == "breath" or x.word == "lips") and r.word != "flue" and alone
-    return x.word + " by itself only finds its note in a flue. Play the " + r.word + " with " + if_air(r.moves, "reed or slap", "strike, hammer, pluck or bow")
+    return f"{x.word} by itself only finds its note in a flue. Play the {r.word} with " + if_air(r.moves, "reed or slap", "strike, hammer, pluck or bow")
   end
   if x.word == "wind" and r.word != "string"
-    return "wind sheds eddies behind a string, and only a string. Play the " + r.word + " with " + players_of(r.moves)
+    return f"wind sheds eddies behind a string, and only a string. Play the {r.word} with {players_of(r.moves)}"
   end
   if x.word == "slap" and r.moves != "air"
-    return "a slap shuts the open end of a pipe. Play the " + r.word + " with strike"
+    return f"a slap shuts the open end of a pipe. Play the {r.word} with strike"
   end
   if x.moves == r.moves
     return ""
   end
   if r.moves == "air"
-    return "a " + x.word + " needs something solid, and a " + r.word + " is a column of air. Play it with " + players_of("air")
+    return f"a {x.word} needs something solid, and a {r.word} is a column of air. Play it with " + players_of("air")
   end
   if r.word != "string"
-    return "a " + x.word + " moves air, and a " + r.word + " is solid. Play it with " + players_of("solid")
+    return f"a {x.word} moves air, and a {r.word} is solid. Play it with " + players_of("solid")
   end
   return ""
 end
@@ -252,31 +252,31 @@ def build(name, line)
     let rowids = []
     for p in row
       if type(p) != "map" or not has(p, "does")
-        fail name + ": a list of parts holds parts, like string({}) or room({}), not " + str(p)
+        fail f"{name}: a list of parts holds parts, like string({{}}) or room({{}}), not {p}"
       end
       if p.does == "holds"
-        fail "A " + p.word + " is wedged on a string, not played through. Leave it out of the list and write fix(i, " + p.word + "({}), \"string\", 0.35)"
+        fail f"A {p.word} is wedged on a string, not played through. Leave it out of the list and write fix(i, {p.word}({{}}), \"string\", 0.35)"
       end
       if does != "" and p.does != does
-        fail name + ": parts side by side do the same work, and " + row[0].word + " and " + p.word + " do not. Put them one after the other"
+        fail f"{name}: parts side by side do the same work, and {row[0].word} and {p.word} do not. Put them one after the other"
       end
       does = p.does
     end
     let at = index(order, does)
     if stage == -1 and does != "plays"
-      fail name + " starts with a " + row[0].word + ", which cannot start a sound. Put what plays it first: " + players_of(row[0].moves)
+      fail f"{name} starts with a {row[0].word}, which cannot start a sound. Put what plays it first: {players_of(row[0].moves)}"
     end
     if at < stage or (at == stage and does != "sends")
-      fail name + ": " + row[0].word + " comes too late. The order is what plays it, what rings, a board if strings share one, what sends the sound out. Parts of a kind go side by side in a list"
+      fail f"{name}: {row[0].word} comes too late. The order is what plays it, what rings, a board if strings share one, what sends the sound out. Parts of a kind go side by side in a list"
     end
     if does != "plays" and len(ringing) == 0 and does != "rings"
-      fail name + ": nothing rings between " + players[0].word + " and " + row[0].word + ". Add a string, pipe, flue, tube, bar, membrane or plate"
+      fail f"{name}: nothing rings between {players[0].word} and {row[0].word}. Add a string, pipe, flue, tube, bar, membrane or plate"
     end
     if does == "sends" and len(row) > 1
-      fail name + ": send the sound through one thing at a time: " + row[0].word + ", then " + row[1].word
+      fail f"{name}: send the sound through one thing at a time: {row[0].word}, then {row[1].word}"
     end
     if len(last) == 1 and find_part(i, last[0]).kind == "room"
-      fail name + ": the room is what everything else stands in. Put it last"
+      fail f"{name}: the room is what everything else stands in. Put it last"
     end
     stage = at
     for p in row
@@ -292,7 +292,7 @@ def build(name, line)
         end
       end
       if len(solvers) > 1
-        fail name + ": " + solvers[0] + " and " + solvers[1] + " would each decide how the same place moves. Only breath or wind can join another player"
+        fail f"{name}: {solvers[0]} and {solvers[1]} would each decide how the same place moves. Only breath or wind can join another player"
       end
     end
     if does == "rings"
@@ -301,15 +301,15 @@ def build(name, line)
         for r in row
           let why = cannot_play(x, r, len(players) == 1)
           if why != ""
-            fail name + ": " + why
+            fail f"{name}: {why}"
           end
           if r.moves != row[0].moves
-            fail name + ": " + row[0].word + " and " + r.word + " cannot be played as one: one is solid and one is air. tie(i, a, b, area) joins them through a piston"
+            fail f"{name}: {row[0].word} and {r.word} cannot be played as one: one is solid and one is air. tie(i, a, b, area) joins them through a piston"
           end
         end
       end
       if len(row) > 1 and len(ids) > 1
-        fail name + ": one player for several " + row[0].word + "s, or several players for one"
+        fail f"{name}: one player for several {row[0].word}s, or several players for one"
       end
       if len(row) == 1
         for x in ids
@@ -332,9 +332,9 @@ def build(name, line)
       let ends = []
       for r in ringing as k
         if r.word != "string"
-          fail name + ": strings meet at a board, and a " + r.word + " has no end to rest on it. Send it through body({}) instead"
+          fail f"{name}: strings meet at a board, and a {r.word} has no end to rest on it. Send it through body({{}}) instead"
         end
-        push(ends, last[k] + ".1")
+        push(ends, f"{last[k]}.1")
       end
       bridge(i, rowids[0], ends)
     end
@@ -348,13 +348,13 @@ def build(name, line)
     end
   end
   if len(ringing) == 0
-    fail name + ": nothing rings. Add a string, pipe, flue, tube, bar, membrane or plate after " + players[0].word
+    fail f"{name}: nothing rings. Add a string, pipe, flue, tube, bar, membrane or plate after {players[0].word}"
   end
   play(i, ids, damped, 0.2, 1, 0.03)
   i.gain = level_for(players[0].word, ringing[0], find_part(i, last[0]).kind)
-  i.headroom = 1.2 # (the tuning pass's: no key's attack stands higher than this)
+  i.headroom = 1.2  # (the tuning pass's: no key's attack stands higher than this)
   if find_part(i, "board") != none
-    i.gain = round(i.gain * 60) / 1000 # (a board gives a body far more than one string's end does)
+    i.gain = round(i.gain * 60) / 1000  # (a board gives a body far more than one string's end does)
   end
   return i
 end
@@ -394,24 +394,24 @@ def fix(i, thing, on, place)
   end
   let s = find_part(i, on)
   if s == none
-    fail "There is no " + on + " to fix a " + thing.word + " to"
+    fail f"There is no {on} to fix a {thing.word} to"
   end
   if s.kind == "string.prepared"
-    fail on + " already holds something. One thing to a string: add another string beside it"
+    fail f"{on} already holds something. One thing to a string: add another string beside it"
   end
   if s.kind != "string.wave"
-    fail "A " + thing.word + " is wedged on a string, and " + on + " is not one"
+    fail f"A {thing.word} is wedged on a string, and {on} is not one"
   end
   if place < s.set["strike"] + 0.03 or place > 0.95
-    fail "Fix the " + thing.word + " between where " + on + " is played (" + s.set["strike"] + ") and its far end: a place up to 0.95"
+    fail f"Fix the {thing.word} between where {on} is played (" + s.set["strike"] + ") and its far end: a place up to 0.95"
   end
   s.kind = "string.prepared"
   s.set["touch"] = place
   let id = put_part(i, thing)
   if thing.kind == "rattle"
-    excite(i, id, on + ".2")
+    excite(i, id, f"{on}.2")
   else
-    tie(i, on + ".2", id, 1)
+    tie(i, f"{on}.2", id, 1)
   end
   return id
 end
@@ -456,11 +456,11 @@ def knob(i, name, tip, what, lo, hi)
       for q in i.parts
         push(have, q.id)
       end
-      fail "Knob " + name + " moves " + t + ", and there is no such part. There are " + join(have, ", ")
+      fail f"Knob {name} moves {t}, and there is no such part. There are " + join(have, ", ")
     end
     let takes = part_words()[word_of(p.id)].takes
     if not has(takes, bits[1])
-      fail "Knob " + name + ": " + p.id + " has no setting called " + bits[1] + ". It takes " + join(keys(takes), ", ")
+      fail f"Knob {name}: {p.id} has no setting called {bits[1]}. It takes " + join(keys(takes), ", ")
     end
     let param = takes[bits[1]][0]
     let curve = "linear"
@@ -470,7 +470,7 @@ def knob(i, name, tip, what, lo, hi)
     if k == 0
       let v = p.set[param]
       if v < min(lo, hi) or v > max(lo, hi)
-        fail "Knob " + name + " runs from " + lo + " to " + hi + ", and " + t + " starts at " + v
+        fail f"Knob {name} runs from {lo} to {hi}, and {t} starts at {v}"
       end
       value = (v - lo) / (hi - lo)
       if curve == "exp"

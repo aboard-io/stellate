@@ -51,8 +51,8 @@ const thru = () => G({ i: ['IN'], o: ['OUT'] }, [['i', 'L', 'o', 'L'], ['i', 'R'
     check(v.ok && v.latency === N && mm.latency === N && e < -90, 'FFT then IFFT at ' + N + ': the input a frame late (' + e.toFixed(0) + ' dB; ' + v.cost + ' cycles, ' + v.latency + ' samples late)');
   }
   const refusedP = (p, why, what) => { const v = MC.verify({ mc: 3, name: 'X', lines: [], init: [], ...p }); check(!v.ok && why.test(v.error), what + ' (' + v.error + ')'); };
-  refusedP({ frames: [1024], code: [['IFFT', 0, 0, 0]] }, /READ BEFORE/, 'refused: a spectrum heard before it is made');
-  refusedP({ frames: [1024, 512], code: [['FFT', 0, 0, 0], ['FBLUR', 1, 0, 8]] }, /TWO SIZES/, 'refused: spectra of two sizes');
+  refusedP({ frames: [1024], code: [['IFFT', 0, 0, 0]] }, /READ BEFORE/i, 'refused: a spectrum heard before it is made');
+  refusedP({ frames: [1024, 512], code: [['FFT', 0, 0, 0], ['FBLUR', 1, 0, 8]] }, /TWO SIZES/i, 'refused: spectra of two sizes');
   refusedP({ frames: [1000], code: [] }, /256, 512/, 'refused: a spectrum of 1000');
   refusedP({ irs: [['@SHEET', 0.5]], code: [['CONV', 0, 0, 0, 0]] }, /50 MS/, 'refused: an impulse over 50 ms');
   // CONV against the impulse's direct form: the factory's and a sample's
@@ -81,23 +81,23 @@ check(MC.nativeCost('FIR ECHO:5') === 76 && MC.nativeCost('FIR ECHO:6') < 0 && M
 
 // ---- refused, and why
 const refused = (g, why, what) => { const r = MC.compile(g); check(!r.ok && why.test(r.error), what + ' (' + r.error + ')'); };
-refused(G({ i: ['IN'] }, []), /NO OUT/, 'refused: no OUT');
-refused(G({ i: ['IN'], o: ['OUT'], x: ['WOBBLE'] }, []), /NO KNOWN TYPE/, 'refused: a node of no known type');
-refused(G({ i: ['IN'], o: ['OUT'], a: ['GAIN'], b: ['GAIN'] }, [['i', 'L', 'a', 'in'], ['a', 0, 'b', 'in'], ['b', 0, 'a', 'in'], ['b', 0, 'o', 'L']]), /TWO CABLES/, 'refused: two cables into one socket');
-refused(G({ i: ['IN'], o: ['OUT'], a: ['ADD'], b: ['GAIN'] }, [['i', 'L', 'a', 'a'], ['a', 0, 'b', 'in'], ['b', 0, 'a', 'b'], ['b', 0, 'o', 'L']]), /LOOP WITHOUT A DELAY/, 'refused: a loop without a delay');
-refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'amt'], ['g', 0, 'o', 'L']]), /TAKES A CONTROL/, 'refused: a signal into a control');
-refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g', 0, 'o', 'L']]), /SOCKET THAT IS NOT THERE/, 'refused: a socket that is not there');
+refused(G({ i: ['IN'] }, []), /NO OUT/i, 'refused: no OUT');
+refused(G({ i: ['IN'], o: ['OUT'], x: ['WOBBLE'] }, []), /NO KNOWN TYPE/i, 'refused: a node of no known type');
+refused(G({ i: ['IN'], o: ['OUT'], a: ['GAIN'], b: ['GAIN'] }, [['i', 'L', 'a', 'in'], ['a', 0, 'b', 'in'], ['b', 0, 'a', 'in'], ['b', 0, 'o', 'L']]), /TWO CABLES/i, 'refused: two cables into one socket');
+refused(G({ i: ['IN'], o: ['OUT'], a: ['ADD'], b: ['GAIN'] }, [['i', 'L', 'a', 'a'], ['a', 0, 'b', 'in'], ['b', 0, 'a', 'b'], ['b', 0, 'o', 'L']]), /LOOP WITHOUT A DELAY/i, 'refused: a loop without a delay');
+refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'amt'], ['g', 0, 'o', 'L']]), /TAKES A CONTROL/i, 'refused: a signal into a control');
+refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g', 0, 'o', 'L']]), /SOCKET THAT IS NOT THERE/i, 'refused: a socket that is not there');
 {
   const nodes = { i: ['IN'], o: ['OUT'] }, wires = [];
   let last = ['i', 'L'];
   for (let k = 0; k < 9; ++k) { nodes['d' + k] = ['DELAY', { max: 0.5 }]; wires.push([last[0], last[1], 'd' + k, 'in']); last = ['d' + k, 0]; }
   wires.push([last[0], last[1], 'o', 'L']);
-  refused(G(nodes, wires), /EIGHT DELAYS/, 'refused: nine delays');
+  refused(G(nodes, wires), /EIGHT DELAYS/i, 'refused: nine delays');
   const many = { i: ['IN'], o: ['OUT'] }, w2 = [];
   last = ['i', 'L'];
   for (let k = 0; k < 160; ++k) { many['f' + k] = ['LOWPASS']; w2.push([last[0], last[1], 'f' + k, 'in']); last = ['f' + k, 0]; }
   w2.push([last[0], last[1], 'o', 'L']);
-  refused(G(many, w2), /AT MOST|OVER BUDGET|TOO LONG/, 'refused: 160 filters');
+  refused(G(many, w2), /AT MOST|OVER BUDGET|TOO LONG/i, 'refused: 160 filters');
 }
 
 // ---- what it makes
@@ -166,9 +166,9 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
   const tone = Float32Array.from({ length: 9600 }, (_, i) => 0.5 * Math.sin(2 * Math.PI * 11000 * i / SR));
   const fold = p => { const y = MC.machine(p, SR).run(tone, tone, [0, 0, 0, 0]).L; let re = 0, im = 0; for (let i = 2400; i < 9600; ++i) { const w = 2 * Math.PI * 15000 * i / SR; re += y[i] * Math.cos(w); im += y[i] * Math.sin(w); } return Math.hypot(re, im) / 3600; };
   check(up.ok && flat.ok && up.cost > flat.cost && fold(up.prog) < 0.2 * fold(flat.prog), 'UP and DOWN: BUP .. BDOWN, the 33 kHz harmonic folding to 15 kHz less (' + (up.ok && [fold(up.prog), fold(flat.prog)].map(v => v.toFixed(4)).join(' against ')) + '), at ' + up.cost + ' cycles');
-  refused(G({ i: ['IN'], o: ['OUT'], u: ['UP'], d: ['ADD'], w: ['DOWN'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'a'], ['i', 'R', 'd', 'b'], ['d', 0, 'w', 'in'], ...out1('w')]), /NOT THROUGH ITS UP/, 'refused: a signal into twice the rate not through its UP');
-  refused(G({ i: ['IN'], o: ['OUT'], u: ['UP'], d: ['DRIVE'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'in'], ...out1('d')]), /WITHOUT A DOWN/, 'refused: an UP without a DOWN');
-  refused(G({ i: ['IN'], o: ['OUT'], u: ['UP'], d: ['DELAY'], w: ['DOWN'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'in'], ['d', 0, 'w', 'in'], ...out1('w')]), /DELAY BETWEEN UP AND DOWN/, 'refused: a line between UP and DOWN');
+  refused(G({ i: ['IN'], o: ['OUT'], u: ['UP'], d: ['ADD'], w: ['DOWN'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'a'], ['i', 'R', 'd', 'b'], ['d', 0, 'w', 'in'], ...out1('w')]), /NOT THROUGH ITS UP/i, 'refused: a signal into twice the rate not through its UP');
+  refused(G({ i: ['IN'], o: ['OUT'], u: ['UP'], d: ['DRIVE'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'in'], ...out1('d')]), /WITHOUT A DOWN/i, 'refused: an UP without a DOWN');
+  refused(G({ i: ['IN'], o: ['OUT'], u: ['UP'], d: ['DELAY'], w: ['DOWN'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'in'], ['d', 0, 'w', 'in'], ...out1('w')]), /DELAY BETWEEN UP AND DOWN/i, 'refused: a line between UP and DOWN');
   // TABLE: a sine played by a ramp; the TANH curve: 0 to 0, 1 to 1
   const tb = MC.compile(G({ i: ['IN'], o: ['OUT'], r: ['RAMP', { hz: 1000 }], t: ['TABLE'], c: ['TABLE', { mode: 1, wave: 1 }] }, [['r', 0, 't', 'in'], ['i', 'L', 'c', 'in'], ['t', 0, 'o', 'L'], ['c', 0, 'o', 'R']]));
   const xin = Float32Array.from({ length: 96 }, (_, i) => i < 48 ? 0 : 1), tr = tb.ok && MC.machine(tb.prog, SR).run(xin, xin, [0, 0, 0, 0]);
@@ -181,9 +181,9 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
   check(vc.ok && vc.cost < 1000 && ve > 1e-3 && ['VBANK', 'VENV', 'VMUL', 'VMIX'].every(o => vc.prog.code.some(c => c[0] === o)), 'BANK, ENVS, TIMES, SPREAD: a vocoder from nodes, heard on a KEY (' + vc.cost + ' cycles)');
   const sum = MC.compile(G({ i: ['IN'], o: ['OUT'], b: ['BANK', { bands: 5, lo: 100, hi: 1600 }], s: ['SUM'], l: ['BAND', { band: 2 }], t: ['TURN'] }, [['i', 'L', 'b', 'in'], ['b', 0, 't', 'bands'], ['t', 0, 's', 'bands'], ['b', 0, 'l', 'bands'], ['s', 0, 'o', 'L'], ['l', 0, 'o', 'R']]));
   check(sum.ok && ['VROT', 'VLANE'].every(o => sum.prog.code.some(c => c[0] === o)), 'TURN, SUM, BAND: VROT, VMIX, VLANE');
-  refused(G({ i: ['IN'], o: ['OUT'], s: ['SUM'] }, [['i', 'L', 's', 'bands'], ...out1('s')]), /TAKES BANDS/, 'refused: a signal into a bank\'s socket');
-  refused(G({ i: ['IN'], o: ['OUT'], b: ['BANK'], g: ['GAIN'] }, [['i', 'L', 'b', 'in'], ['b', 0, 'g', 'in'], ...out1('g')]), /TAKES NO BANDS/, 'refused: bands into a signal\'s socket');
-  refused(G({ i: ['IN'], o: ['OUT'], z: ['Z1'], u: ['UP'], w: ['DOWN'], a: ['ADD'] }, [['i', 'L', 'a', 'a'], ['z', 0, 'u', 'in'], ['u', 0, 'w', 'in'], ['w', 0, 'a', 'b'], ['a', 0, 'z', 'in'], ...out1('a')]), /UP ON A ONE-SAMPLE/, 'refused: twice the rate on a one-sample loop');
+  refused(G({ i: ['IN'], o: ['OUT'], s: ['SUM'] }, [['i', 'L', 's', 'bands'], ...out1('s')]), /TAKES BANDS/i, 'refused: a signal into a bank\'s socket');
+  refused(G({ i: ['IN'], o: ['OUT'], b: ['BANK'], g: ['GAIN'] }, [['i', 'L', 'b', 'in'], ['b', 0, 'g', 'in'], ...out1('g')]), /TAKES NO BANDS/i, 'refused: bands into a signal\'s socket');
+  refused(G({ i: ['IN'], o: ['OUT'], z: ['Z1'], u: ['UP'], w: ['DOWN'], a: ['ADD'] }, [['i', 'L', 'a', 'a'], ['z', 0, 'u', 'in'], ['u', 0, 'w', 'in'], ['w', 0, 'a', 'b'], ['a', 0, 'z', 'in'], ...out1('a')]), /UP ON A ONE-SAMPLE/i, 'refused: twice the rate on a one-sample loop');
 }
 
 // ---- (spec 73) the library's factory designs, a sample at a time: each does what it says, within its price
@@ -254,7 +254,7 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
   const ph = MC.compile(G({ i: ['IN'], o: ['OUT'], n: ['NATIVE', { fx: fx('PHASER'), p1: 30 }] }, [['i', 'L', 'n', 'L'], ['i', 'R', 'n', 'R'], ['n', 'L', 'o', 'L'], ['n', 'R', 'o', 'R']]));
   check(ph.ok && ph.prog.natives && ph.prog.natives[0] === 'PHASER' && ph.prog.code.some(c => c[0] === 'NATIVE'), 'a PHASER as a native block: declared and called (' + (ph.ok ? MC.listing(ph.prog).join(' / ') : ph.error) + ')');
   check(ph.ok && ph.cost >= 164 && ph.cost < 164 + 10, 'at the PHASER\'s price, and a few moves (' + ph.cost + ')');
-  check(ph.ok && MC.listing(ph.prog).some(l => /NATIVE\s+B\d+, B0, K\d+, PHASER/.test(l)), 'the listing names the block');
+  check(ph.ok && MC.listing(ph.prog).some(l => /NATIVE\s+B\d+, B0, K\d+, PHASER/i.test(l)), 'the listing names the block');
   const fl = MC.compile(G({ i: ['IN'], o: ['OUT'], n: ['NATIVE', { fx: fx('FILTER'), mode: 2 }] }, [['i', 'L', 'n', 'L'], ['i', 'R', 'n', 'R'], ['n', 'L', 'o', 'L'], ['n', 'R', 'o', 'R']]));
   check(fl.ok && fl.prog.natives[0] === 'FILTER:2', 'a FILTER with its mode (HIGH): FILTER:2');
   const crossed = MC.compile(G({ i: ['IN'], o: ['OUT'], n: ['NATIVE', { fx: fx('DRIVE') }] }, [['i', 'R', 'n', 'L'], ['i', 'L', 'n', 'R'], ['n', 'L', 'o', 'L'], ['n', 'R', 'o', 'R']]));
@@ -264,7 +264,7 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
   let last = 'i', lo = 'L', ro = 'R';
   for (let k = 0; k < 5; ++k) { chain['n' + k] = ['NATIVE', { fx: fx('DRIVE') }]; wires.push([last, lo, 'n' + k, 'L'], [last, ro, 'n' + k, 'R']); last = 'n' + k; lo = 'L'; ro = 'R'; }
   wires.push([last, 'L', 'o', 'L'], [last, 'R', 'o', 'R']);
-  refused(G(chain, wires), /FOUR MACHINE BLOCKS/, 'refused: five native blocks');
+  refused(G(chain, wires), /FOUR MACHINE BLOCKS/i, 'refused: five native blocks');
   check(!MC.verify({ mc: 1, natives: ['USER'], code: [] }).ok && !MC.verify({ mc: 1, natives: ['WOBBLE'], code: [] }).ok, 'refused as the engine refuses: a program calling USER, a block that is none');
   check(!MC.verify({ mc: 1, natives: ['PHASER'], code: [['NATIVE', 15, 0, 8, 0]] }).ok && !MC.verify({ mc: 1, natives: ['PHASER'], code: [['NATIVE', 2, 0, 8, 1]] }).ok, 'and a pair past B15, a block not declared');
 }
@@ -288,7 +288,7 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
   const two = E('a * b', { n: ['NOISE'] }, [['n', 0, 'e', 'b']]);
   const ring = play(two), none = play(E('a * b'));
   check(!!ring && ring.some(x => Math.abs(x) > 0.01) && !!none && none.every(x => x === 0), 'A times B: a ring modulator with NOISE in B; nothing in B is 0, silence');
-  for (const [f, why] of [['foo(a)', /NO FUNCTION CALLED FOO/], ['a +', /STOPS SHORT/], ['a * x', /NO NAME X/], ['a / k1', /DIVIDE ONLY BY A NUMBER/], ['lowpass()', /WANTS 1/], ['clip(a, k1)', /LEVEL IS A NUMBER/], ['(a', /\) WANTED/], ['a $ 2', /WHAT IS \$/], ['', /EMPTY/]])
+  for (const [f, why] of [['foo(a)', /NO FUNCTION CALLED FOO/i], ['a +', /STOPS SHORT/i], ['a * x', /NO NAME X/i], ['a / k1', /DIVIDE ONLY BY A NUMBER/i], ['lowpass()', /WANTS 1/i], ['clip(a, k1)', /LEVEL IS A NUMBER/i], ['(a', /\) WANTED/i], ['a $ 2', /WHAT IS \$/i], ['', /EMPTY/i]])
     refused(E(f), why, 'refused: the formula "' + f + '"');
   const blk = G({ i: ['IN'], o: ['OUT'], b: ['BLOCK', { K1: 1 }] }, [['i', 'L', 'b', 'L'], ['b', 'L', 'o', 'L']]);
   blk.nodes[2].block = { name: 'HALF', graph: E('a * k1 * 0.5') };
@@ -313,7 +313,7 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
     [['r', 0, 'k', 'in'], ['k', 0, 'b', 'a'], ['n', 0, 'b', 'b'], ['b', 0, 't', 't1'], ['i', 'L', 't', 'in'], ['t', 'h1', 'o', 'L']]), sine);
   let zc = 0; for (let i = 12001; i < 36000; ++i) if (slow.y[i - 1] < 0 && slow.y[i] >= 0) ++zc;
   check(Math.abs(zc / 0.5 - 220) < 4, 'a head moving away at half the tape\'s speed: 440 Hz comes back as ' + (zc / 0.5) + ' Hz');
-  refused(G({ i: ['IN'], o: ['OUT'], t: ['TAPE'], g: ['GAIN'] }, [['t', 'h1', 'g', 'in'], ['g', 0, 't', 't2'], ['t', 'h2', 'o', 'L']]), /LOOP WITHOUT A DELAY/, 'refused: a head\'s time from the tape\'s own head (its time is read before it plays)');
+  refused(G({ i: ['IN'], o: ['OUT'], t: ['TAPE'], g: ['GAIN'] }, [['t', 'h1', 'g', 'in'], ['g', 0, 't', 't2'], ['t', 'h2', 'o', 'L']]), /LOOP WITHOUT A DELAY/i, 'refused: a head\'s time from the tape\'s own head (its time is read before it plays)');
   // a DELAY timed by a KNOB (the DELAY first in the list, as a design drawn that way has it): it delays by the knob's
   // value, not by whatever the knob's register held before the knob was made (the order once left the knob after it)
   for (const v of [50, 80]) {
@@ -426,7 +426,7 @@ check(high.every((x, i) => x === again[i]), 'and the same, bit for bit, played a
   const names = r.ok ? r.prog.code.map(c => c[0]) : [];
   check(r.ok && r.prog.mc === 4 && names.filter(n => n === 'SAMPLE').length === 1 && names.indexOf('END') > names.indexOf('SAMPLE') && same,
     'Z1: a loop through one sample compiles into a SAMPLE region (version 4) and plays y = x + y/2 a sample late; what it feeds outside reads it after');
-  refused(G({ i: ['IN'], o: ['OUT'], a: ['ADD'], n: ['NATIVE'], z: ['Z1'] }, [['i', 'L', 'a', 'a'], ['a', 0, 'n', 'L'], ['a', 0, 'n', 'R'], ['n', 0, 'z', 'in'], ['z', 0, 'a', 'b'], ['a', 0, 'o', 'L']]), /NATIVE ON A ONE-SAMPLE LOOP/, 'refused: a machine block on a one-sample loop');
+  refused(G({ i: ['IN'], o: ['OUT'], a: ['ADD'], n: ['NATIVE'], z: ['Z1'] }, [['i', 'L', 'a', 'a'], ['a', 0, 'n', 'L'], ['a', 0, 'n', 'R'], ['n', 0, 'z', 'in'], ['z', 0, 'a', 'b'], ['a', 0, 'o', 'L']]), /NATIVE ON A ONE-SAMPLE LOOP/i, 'refused: a machine block on a one-sample loop');
   const k = MC.compile(G({ i: ['IN'], o: ['OUT'], k: ['KNOB', { knob: 15, lo: 0, hi: 1 }], g: ['GAIN'] }, [['i', 'L', 'g', 'in'], ['k', 0, 'g', 'amt'], ['g', 0, 'o', 'L']]));
   const ky = k.ok ? MC.machine(k.prog, 48000).run([1], [1], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25]) : null;
   check(k.ok && k.prog.mc === 4 && ky && Math.abs(ky.L[0] - 0.25) < 1e-6 && /P16/.test(MC.listing(k.prog).join(' ')), 'KNOB 16: P16 read in K139 (version 4): ' + (ky && ky.L[0]));
@@ -453,7 +453,7 @@ check(high.every((x, i) => x === again[i]), 'and the same, bit for bit, played a
     return pass.some(v => v > 0.15 || v < -rp - 0.25) || passH.some(v => v > 0.15 || v < -rp - 0.25) || at(c, 1000 * ws * 1.02) > -st + 1 || at(c, 1000 * ws * 2) > -st + 1 || at(h, 1000 / ws / 1.02) > -st + 1;
   }).map(x => x[0]);
   const sharp = filt('ELLIPTIC', { order: 8, ripple: 3, stop: 30 });
-  check(!elBad.length && !sharp.ok && /TOO SHARP/.test(sharp.error), 'ELLIPTIC: orders 2 to 8, low and high: within RIPPLE to HZ, STOP down past its edge; one whose sections ring past Q 40 refused (' + el.map(([N, rp, st]) => N + ' ' + rp + '/' + st + ': edge x' + MC.ellipticOf(N, rp, st).ws.toFixed(3)).join(', ') + ')' + (elBad.length ? ': not ' + elBad.join(', ') : ''));
+  check(!elBad.length && !sharp.ok && /TOO SHARP/i.test(sharp.error), 'ELLIPTIC: orders 2 to 8, low and high: within RIPPLE to HZ, STOP down past its edge; one whose sections ring past Q 40 refused (' + el.map(([N, rp, st]) => N + ' ' + rp + '/' + st + ': edge x' + MC.ellipticOf(N, rp, st).ws.toFixed(3)).join(', ') + ')' + (elBad.length ? ': not ' + elBad.join(', ') : ''));
   // XOVER: LOW and HIGH add back flat at every slope; each 6 dB down at HZ; LOW gone two octaves up
   const xo = [0, 1, 2].map(sl => MC.compile(G({ i: ['IN'], o: ['OUT'], x: ['XOVER', { hz: 1000, slope: sl }], a: ['ADD'] }, [['i', 'L', 'x', 'in'], ['x', 0, 'a', 'a'], ['x', 1, 'a', 'b'], ['a', 0, 'o', 'L'], ['x', 'low', 'o', 'R']])));
   const xoBad = xo.map((c, sl) => { if (!c.ok) return sl + ' ' + c.error; const r = f => { const y = MC.machine(c.prog, SR).run(sine(f, 14400), sine(f, 14400), [50, 50, 50, 50]); return [db(lvl(y.L)), db(lvl(y.R))]; };

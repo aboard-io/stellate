@@ -52,7 +52,7 @@ Returns: (map) A map of jacks: inputs `start`, `advance`, `stop` and `timecv` in
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("CURVE")
 let osc = complex259(r, "COMPLEX")
 let f = functions248(r, "CURVE")
@@ -67,7 +67,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`draw248`](lib-west200-generators.md#draw248), [`functions281`](lib-west200-control.md#functions281).
@@ -124,7 +124,7 @@ Returns: (map) A map of jacks: inputs `pitch` and `modpitch` in octaves, `fm`, `
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("TWO FOLDS")
 let osc = complex261(r, "COMPLEX")
 let fn = functions281(r, "FUNCS")
@@ -139,7 +139,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "TWO FOLDS"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`complex259`](lib-west200.md#complex259), [`complexosc`](lib-west.md#complexosc).
@@ -197,7 +197,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in3`, and outputs `env1` to `env
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("FOLLOW")
 let duo = osc258(r, "DUAL")
 let osc = complex259(r, "COMPLEX")
@@ -213,7 +213,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FOLLOW"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`detector208`](lib-west200-generators.md#detector208), [`follower912`](lib-cabinet.md#follower912).
@@ -239,7 +239,7 @@ Returns: (map) A map of jacks: the input `input`, the output `out`, and the list
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("RESONANCES")
 let osc = complex259(r, "COMPLEX")
 let comb = comb295(r, "COMB")
@@ -253,7 +253,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "RESONANCES"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`spectral296`](lib-west200-shapers.md#spectral296), [`filterbank914`](lib-cabinet-filters.md#filterbank914).
@@ -279,7 +279,7 @@ Returns: (map) A map of jacks: inputs `in1`, `freq1`, `in2` and `freq2`, and out
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("TWO BANDS")
 let osc = complex259(r, "COMPLEX")
 let pair = filters291(r, "PAIR")
@@ -295,7 +295,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`filter291`](lib-west200-shapers.md#filter291).
@@ -321,7 +321,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in4`, and outputs `busa`, `busb`
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("OUTPUTS")
 let duo = osc258(r, "DUAL")
 let face = interface227(r, "OUTPUTS")
@@ -336,7 +336,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`mixer207`](lib-west200-shapers.md#mixer207).
@@ -396,7 +396,7 @@ Returns: (map) A map of jacks: the input `pulsein`, which the key fires until it
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("NEW PITCH")
 let osc = complex208(r, "OSC")
 let clock = pulser208(r, "PULSER", 0.2)
@@ -412,7 +412,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "NEW PITCH"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`uncertainty266`](lib-west200.md#uncertainty266), [`uncertainty`](lib-west.md#uncertainty).
@@ -436,7 +436,7 @@ Returns: (map) A map of jacks: inputs `input` and `invert`. The outputs are `out
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("HOT SINE")
 let osc = complex208(r, "OSC")
 let pre = detector208(r, "PREAMP")
@@ -451,7 +451,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "HOT SINE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`detectors230`](lib-west200-generators.md#detectors230), [`processor257`](lib-west200-control.md#processor257).
@@ -475,7 +475,7 @@ Returns: (map) A map of jacks: the preamplifier has `input`, `pre`, `detected` a
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("ONE PANEL")
 let osc = complex259(r, "COMPLEX")
 let d = dodeca212(r, "DODECA")
@@ -491,7 +491,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`gates292`](lib-west200-shapers.md#gates292), [`functions281`](lib-west200-control.md#functions281).

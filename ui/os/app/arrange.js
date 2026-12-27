@@ -267,11 +267,11 @@ A.transitionControls=k=>{
     {id:'txStart',label:'Start beat',min,max,get:()=>start+1,
       fmt:n=>n===max?n+' · End':String(n),
       tip:'Start beat in this section. Move all the way right to follow the section end.',
-      set:n=>C.exec('section.txLen',{k,beat:n>=max?-1:Math.max(min,n)-1,beats},{merge:'tx.start.'+k})},
+      set:n=>C.exec('section.txLength',{k,beat:n>=max?-1:Math.max(min,n)-1,beats},{merge:'tx.start.'+k})},
     {id:'txDuration',label:'Duration',min:1,max:size-(pinned?lead*4:start),get:()=>beats,
       fmt:n=>n+(n===1?' beat':' beats'),
       tip:pinned?'Duration in beats. The end stays fixed.':'Duration in beats. The start stays fixed.',
-      set:n=>C.exec('section.txLen',{k,beat:pinned?-1:start,beats:n},{merge:'tx.duration.'+k})}
+      set:n=>C.exec('section.txLength',{k,beat:pinned?-1:start,beats:n},{merge:'tx.duration.'+k})}
   ];
 };
 // Both displays choose the transition on this particular use of the scene.
@@ -280,7 +280,7 @@ A.transitionChoices=k=>{
   return {
     modes:[{cmd:'section.transition',args:{k,mode:''},label:'NONE',icon:'del',on:!tr},
       ...M.TRANSITIONS.map(({name:mode,tip})=>({cmd:'section.transition',args:{k,mode},label:mode,icon:A.txIcon(mode),tip,on:tr?.mode===mode}))],
-    lengths:tr?M.REMIX_LENGTHS.map((label,value)=>({cmd:'section.txLen',args:{k,value},label,icon:null,on:!tr.beats && tr.length===label})):[]
+    lengths:tr?M.REMIX_LENGTHS.map((label,value)=>({cmd:'section.txLength',args:{k,value},label,icon:null,on:!tr.beats && tr.length===label})):[]
   };
 };
 /** the notes of those who sing words in a section @param {Song} s @param {number} k @returns {{ notes: Note[], len: number }[]} */
@@ -312,6 +312,7 @@ A.clearOfWords = (s, k, mode, length) => {
 };
 /** the tracks section.own gives patterns to: those given, or each one its scene plays @param {CommandCtx} c @param {CommandArgs} a @returns {number[]} */
 const ownTracks = (c, a) => a.tracks || c.s.tracks.flatMap((_, t) => (((E.sceneOf(c.s, a.k) || { pats: [] }).pats[t] ?? -1) >= 0 ? [t] : []));
+const enough = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !a.patterns || ownTracks(c, a).every((/** @type {number} */ _, /** @type {number} */ i) => !!a.patterns[i] && Array.isArray(a.patterns[i].notes));
 C.defs('arrange', [
   // the transition track (Paul, 2026-12-12: "I think you should have a transition track where transitions can be added
   // to arrangements"): each section owns its DSP-88 transition.
@@ -351,7 +352,7 @@ C.defs('arrange', [
       }
       Host.say(ops.length ? 'Transitions into ' + ops.length + (ops.length === 1 ? ' section' : ' sections') : 'No section wanted one');
       return ops; } },
-  { id: 'section.txLen', args: { k: 'int', value: 'int?', beat:'int?', beats:'int?' }, requires: ['arrange.section'], label: (c, a) => a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)] : 'TRANSITION LENGTH', noIcon: 'a length',
+  { id: 'section.txLength', args: { k: 'int', value: 'int?', beat:'int?', beats:'int?' }, requires: ['arrange.section'], label: (c, a) => a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)] : 'TRANSITION LENGTH', noIcon: 'a length',
     when: (c, a) => hasSec(c, a) && !!c.s.sections[a.k].transition && (a.value!=null || a.beats>0), whyNot: 'Give the section a transition first',
     tip: (c, a) => a.beats ? 'Place a transition lasting '+a.beats+' beats' : a.value!=null ? 'Set the duration to '+M.REMIX_LENGTHS[clamp(a.value|0,0,5)].toLowerCase() : 'Set the duration of this transition',
     gen: (c, r) => { const k = c.s.sections.findIndex(x => !!x.transition); return k >= 0 ? { k, value: rnd(r, 6) } : null; },
@@ -447,8 +448,8 @@ C.defs('arrange', [
     tip: 'Choose patterns for this section alone. Use Copy Notes to change the notes too', gen: secArgs,
     run: (c,a) => E.unlinkSection(c.s,a.k) },
   { id: 'section.own', args: { k: 'int', tracks: 'list?', patterns: 'list?', here: 'bool?', name: 'str?', bars: 'int?' }, label: (c, a) => a.here ? 'PATTERNS OF ITS OWN' : a.patterns ? 'NEW SECTION OF ITS OWN' : 'COPY SECTION AND NOTES', icon: 'dup', writes: ['sections', 'scenes', 'tracks.*.patterns'], gen: secArgs,
-    when: (c, a) => hasSec(c, a) && E.sceneRoom(c.s) && c.s.sections.length < 512 && ownTracks(c, a).every((/** @type {number} */ t) => !!c.s.tracks[t] && c.s.tracks[t].patterns.length < E.PATTERNS_MAX),
-    whyNot: (c, a) => !hasSec(c, a) ? 'Choose a section' : !E.sceneRoom(c.s) ? E.SCENES_FULL : c.s.sections.length >= 512 ? 'The song holds 512 parts at most' : 'A track holds 64 patterns at most',
+    when: (c, a) => hasSec(c, a) && E.sceneRoom(c.s) && c.s.sections.length < 512 && ownTracks(c, a).every((/** @type {number} */ t) => !!c.s.tracks[t] && c.s.tracks[t].patterns.length < E.PATTERNS_MAX) && enough(c, a),
+    whyNot: (c, a) => !hasSec(c, a) ? 'Choose a section' : !enough(c, a) ? 'Give a pattern for each of the tracks' : !E.sceneRoom(c.s) ? E.SCENES_FULL : c.s.sections.length >= 512 ? 'The song holds 512 parts at most' : 'A track holds 64 patterns at most',
     tip: 'A section after this one (here: this one itself) whose patterns are its own on the tracks given, so that a change stays in it: copies of this section\'s, or the patterns given, one for each track',
     run: (c, a) => { const s = c.s, sc = O.clone(/** @type {Scene} */ (E.sceneOf(s, a.k))), at = a.here ? a.k : a.k + 1; sc.id = E.newSceneId(s); sc.name = String(a.name || window.S88Names.copyName(s, sc.name)).slice(0, 24);
       /** @type {Op[]} */ const ops = []; ownTracks(c, a).forEach((/** @type {number} */ t, /** @type {number} */ i) => { const l = s.tracks[t].patterns, p = a.patterns ? O.clone(a.patterns[i]) : E.ownPattern(O.applyAll(s, ops), O.clone(l[sc.pats[t]])); p.name = sc.name; ops.push(O.insert(['tracks', t, 'patterns'], l.length, p)); sc.pats[t] = l.length; });

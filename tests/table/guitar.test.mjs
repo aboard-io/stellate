@@ -47,3 +47,8 @@ test('an open string answers what sounds near it at its own note, and is seen to
   assert(open > -55 && open > beside + 12, `${open} ${beside}`); assert(palm < open - 25 && cloth < open - 20 && finger < open - 12, `${palm} ${cloth} ${finger}`); assert(seen[1] > 0.02 && seen[1] > 4 * still[1], `seen: ${seen} and ${still}`);
 });
 test('the capo stops them all, and they answer from there', async () => { const c = T.asked(T.dial(T.kind('guitar'), 'CAPO'), 1), [under] = await rung({ CAPO: c }, 45), [there] = await rung({ CAPO: c }, 46), [open] = await rung({}, 45); assert(under < open - 12 && there > open - 6, `${under} ${there} ${open}`); });
+test('a screw stays between its two strings when another is taken out, and the next goes where that one was', async () => {
+  const act = (s, id, a) => T.acts[id](s, { slot: 0, ...a }), lies = s => s.things[0].lies, one = guitar({}, [['screw', 5, 40], ['screw', 5, 40]]), left = act(one, 'lift', { one: 0 }), again = act(left, 'lay', { what: 'screw', key: 5, along: 40 });
+  const b = async s => (await start(s, { notes: [[0, 59, 16]] })).render(0.5), d = (x, y) => { let m = 0; for (let i = 0; i < x.L.length; ++i) m = Math.max(m, Math.abs(x.L[i] - y.L[i])); return m; };
+  const both = await b(one), stays = await b(left); assert(d(both, stays) < 1e-6, 'it is on G and B still: ' + d(both, stays)); assert.equal(JSON.stringify(lies(left)), '[["screw",5,40,1]]'); assert.equal(lies(again).map(q => q[3] ?? 'its own').sort().join(), '0,1');
+});

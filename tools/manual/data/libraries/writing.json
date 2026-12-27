@@ -13,7 +13,7 @@
    },
    "returns": "`none`",
    "errors": "track.select REFUSED for a track that is not there",
-   "example": "use \"writing\"\nfresh(1)\nnote.add notes=[{s: 0, n: 36, l: 16, v: 100}]",
+   "example": "use \"writing\"\nfresh(1)\nnote.add notes=[[0, \"C2\", 16]]",
    "see": [
     "bassline",
     "course:silence"

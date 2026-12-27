@@ -49,7 +49,7 @@ Errors: `Unknown studio tool` for another name. A knob that the tool does not ha
 ```spl alone
 use "studios"
 let slot = tool(0, "TAPE LOOP", {length: "1 bar", again: "38%"})
-say "Slot " + slot
+say f"Slot {slot}"
 say here.tools["TAPE LOOP"].knobs
 ```
 
@@ -84,7 +84,7 @@ Errors: `op.sample REFUSED` when the library has no recording of that name.
 use "studios"
 recording(2, "SLOW PIANO", "GRAND PIANO", 90, 600)
 let track = song.tracks[2]
-say track.name + " plays " + track.patch.ops[0].sample
+say f"{track.name} plays {track.patch.ops[0].sample}"
 ```
 
 ```result
@@ -115,7 +115,7 @@ Table: Parameters of keyboard
 use "studios"
 keyboard(2, "GRAINS", "GRAND PIANO")
 let op = song.tracks[2].patch.ops[0]
-say op.type + " " + op.sample
+say f"{op.type} {op.sample}"
 ```
 
 ```result
@@ -170,17 +170,17 @@ Table: Parameters of score
 
 ```spl alone
 use "studios"
-track.select t=2
+track.select track=2
 score("TWO CHORDS", 32, [[0, 57, 14, 96], [0, 64, 14, 90], [16, 55, 14, 96], [16, 62, 14, 90]])
 let pattern = song.tracks[2].patterns[here.pattern]
-say pattern.name + ": " + len(pattern.notes) + " notes, " + pattern.len + " steps"
+say f"{pattern.name}: {len(pattern.notes)} notes, {pattern.len} steps"
 ```
 
 ```result
 TWO CHORDS: 4 notes, 32 steps
 ```
 
-See also: [`note.add`](cmd-pattern.md#note-add), [`pattern.len`](cmd-pattern.md#pattern-len), [`pattern.name`](cmd-pattern.md#pattern-name).
+See also: [`note.add`](cmd-pattern.md#note-add), [`pattern.length`](cmd-pattern.md#pattern-length), [`pattern.name`](cmd-pattern.md#pattern-name).
 
 ## sweep
 
@@ -203,7 +203,7 @@ Table: Parameters of sweep
 
 ```spl alone
 use "studios"
-track.select t=2
+track.select track=2
 let slot = tool(2, "PLATE", {decay: 60})
 sweep(slot, 0, 0, 100)
 say song.tracks[2].patterns[here.pattern].lanes[0].dst
@@ -235,7 +235,7 @@ Table: Parameters of glide
 
 ```spl alone
 use "studios"
-track.select t=2
+track.select track=2
 glide("CUTOFF", 10, 90)
 say song.tracks[2].patterns[here.pattern].lanes[0].vals
 ```
@@ -264,7 +264,7 @@ Table: Parameters of stage
 ```spl alone
 use "studios"
 stage(3, 4)
-say "" + len(song.tracks) + " tracks, " + song.sections[0].bars + " bars"
+say f"{len(song.tracks)} tracks, {song.sections[0].bars} bars"
 ```
 
 ```result
@@ -286,7 +286,7 @@ Returns: a list of maps with `id`, `title`, `about` and `tools`. Each tool has i
 ```spl alone
 use "studios"
 for card in editorstudios()
-  say card.title + ": " + card.about
+  say f"{card.title}: {card.about}"
 end
 ```
 

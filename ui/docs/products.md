@@ -34,12 +34,12 @@ This cell uses four of the products. The Composer writes a song, and three of it
 song.init
 band.seed value=7
 band.newSong genre="HOUSE"
-track.select t=1
-op.modular k=0 name="acid-box"
-track.select t=2
-preset.load for="patch" name="Kalimba, sampled" t=2
-track.select t=3
-preset.load for="patch" name="Lead singer, sung" t=3
+track.select track=1
+op.modular operator=0 name="acid-box"
+track.select track=2
+preset.load for="patch" name="Kalimba, sampled" track=2
+track.select track=3
+preset.load for="patch" name="Lead singer, sung" track=3
 ```
 
 The bass is now a rack, the next track is a sampled kalimba, and the one after it sings. Click **Hear** under the cell to hear them together.

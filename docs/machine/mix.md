@@ -54,8 +54,8 @@ song.init
 bus.add type="PING-PONG"
 bus.add type="HALL"
 setup(2, 0, "KEYS", 66, [40, 12])
-bus.sendPre g=0 k=1
-bus.send g=0 k=1 value=35
+bus.sendPre bus=0 send=1
+bus.send bus=0 send=1 value=35
 ```
 
 The PING-PONG goes into the HALL, and its own fader does not change how much.
@@ -191,7 +191,7 @@ Each track is one chip, and the converter is the last thing the chip does before
 use "songs"
 song.init
 setup(2, 0, "KEYS", 66, [0, 0, 12])
-track.select t=2
+track.select track=2
 machine.dac value="LADDER"
 track.dac value="8-BIT"
 ```
@@ -275,10 +275,10 @@ The commands are `insert.add`, `insert.remove`, `insert.copy`, `insert.move`, `i
 use "songs"
 song.init
 setup(2, 0, "KEYS", 66, [0, 0, 12])
-insert.add t=2 type="COMPRESSOR"
-insert.param t=2 slot=0 k=0 value=45
-insert.mix t=2 slot=0 value=60
-insert.add t=2 type="ECHO"
+insert.add track=2 type="COMPRESSOR"
+insert.param track=2 slot=0 setting=0 value=45
+insert.mix track=2 slot=0 value=60
+insert.add track=2 type="ECHO"
 ```
 
 ### The KEY
@@ -314,10 +314,10 @@ song.init
 drums(0, "DRUMS", "Club kit", 74, [])
 setup(1, 0, "BASS", 70, [])
 bus.add name="Low end"
-track.out t=1 value=1
-insert.add g=0 type="COMPRESSOR"
-insert.key g=0 slot=0 value=1
-insert.keyHp g=0 slot=0 value=20
+track.out track=1 value=1
+insert.add bus=0 type="COMPRESSOR"
+insert.key bus=0 slot=0 value=1
+insert.keyHp bus=0 slot=0 value=20
 ```
 
 The bass goes through a bus whose COMPRESSOR ducks when the drums play. Removing a bus sends its tracks to the master and closes what was sent to it, `bus.move` puts it in another place, and all that names a bus (outputs, sends, automation, MIDI controllers, the tape Table) follows.
@@ -326,7 +326,7 @@ The commands start with `bus.`: `add`, `remove`, `move`, `rename`, `color`, `lev
 
 **Older songs.** To version 4 a song had up to four groups (`song.groups`) and three to eight send effects (`song.fx`, `fxOrder`, each with a RETURN and a FEED into the next). Both become buses when such a song is opened: the groups first, then each send effect that is on, whose FEED is a pre-fader send to the next. `ui/os/doc/sends-to-buses.js` does it for the page and `src/stellate88/Song5.cpp` for the engine; `tests/buses.test.mjs` holds them to the same answer.
 
-A rack on a track has up to four more outputs, AUX OUT, and `auxOut` on the track says where each goes: 0 the rack's main output, 1 to 16 a bus. An output that goes to a bus has the track's high-pass, converter, preset gain, mute and solo, and none of its inserts, EQ, fader, pan or sends. `track.auxOut t=1 k=0 value=1` sends the first output of track 1 to the first bus, and a value one past the last bus makes a bus. A bus's solo keeps what goes into it. [The cabinets](../RACKS.md#other-outputs) has the rest.
+A rack on a track has up to four more outputs, AUX OUT, and `auxOut` on the track says where each goes: 0 the rack's main output, 1 to 16 a bus. An output that goes to a bus has the track's high-pass, converter, preset gain, mute and solo, and none of its inserts, EQ, fader, pan or sends. `track.auxOut track=1 output=0 value=1` sends the first output of track 1 to the first bus, and a value one past the last bus makes a bus. A bus's solo keeps what goes into it. [The cabinets](../RACKS.md#other-outputs) has the rest.
 
 ### Pad strips
 
@@ -508,7 +508,7 @@ PHONES gives each ear its own arrival time and shadow, for a head of 8.75 cm rad
 use "songs"
 song.init
 setup(2, 0, "KEYS", 66, [0, 0, 12])
-track.select t=2
+track.select track=2
 place.render value="PHONES"
 place.value key="az" value=-60
 place.value key="dist" value=4

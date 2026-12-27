@@ -5,8 +5,8 @@
 # @about The third oscillator rings the first: cold glass drops.
 use "classics"
 
-track.select t=1
+track.select track=1
 chandelier(rack("CHANDELIER ICICLE"), {saw1: 0, tri1: 1, mix1: 1, mix2: 0, mix3: 0, pulse3: 0, tri3: 1, octave3: 2, freq3: 7, voice3: 0.42, voice_shaped: 1, voice_freq1: 1, cutoff: 9000, contour: 0, emphasis: 0, attack: 0.001, decay: 1.8, sustain: 0, loud_attack: 0.001, loud_decay: 3.4, loud_sustain: 0, loud_let_go: 2.2, let_go: 2, follow: 1, octave1: 2, wide: 0.9, touch: 0.5})
 patch.value key="gain" value=-7.40
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(60, [[0, 4, [0, 7]], [3, 4, [14]], [6, 4, [11]], [10, 4, [7]], [12, 4, [4]], [16, 4, [-3, 9]], [19, 4, [16]], [22, 4, [12]], [26, 4, [7]], [28, 4, [2]]])

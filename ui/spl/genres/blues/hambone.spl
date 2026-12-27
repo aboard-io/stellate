@@ -11,7 +11,7 @@ let genre = {
     bridge: [{chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}],
   },
   form: {
-    energy: "wave", 
+    energy: "wave",
     sections: [{role: "verse", name: "Hands", bars: 4, with: ["percussion"]}, {role: "verse", name: "Hands and voice", bars: 8, with: ["percussion", "lead", "voice"]}, {role: "verse", name: "Band", bars: 4, with: ["drums", "bass", "chords", "percussion"]}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "percussion"]}, {role: "verse", name: "Verse", bars: 8}, {role: "break", name: "Toms", bars: 4, with: ["drums", "percussion"]}, {role: "verse", name: "Verse", bars: 8}, {role: "outro", name: "Out", bars: 4, with: ["drums", "bass", "chords", "percussion"]}],
   },
   turns: [1, 1],

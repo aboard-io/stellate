@@ -73,7 +73,7 @@ let notes = []
 for s in onsets(16, 5, 0)
   push(notes, {s: s, n: 0, l: 1, v: 110})
 end
-track.select t=0
+track.select track=0
 note.add notes=notes
 ```
 

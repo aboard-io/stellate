@@ -17,7 +17,7 @@
     "hold": "(number) How long it rings after a key is let go, in milliseconds",
     "how": "(map) How the keys play where it is not as the others, such as `{again: 1}`. The names are those of `keys_play`"
    },
-   "example": "use \"monos\"\ntrack.select t=2\nlet c = mono(rack(\"PLAIN\"), \"snapper\", \"SNAPPER\", {drive: 0.4}, [\"drive\"], 1500, {})\nsay c.m.name",
+   "example": "use \"monos\"\ntrack.select track=2\nlet c = mono(rack(\"PLAIN\"), \"snapper\", \"SNAPPER\", {drive: 0.4}, [\"drive\"], 1500, {})\nsay c.m.name",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "classics:classic",
@@ -29,7 +29,7 @@
    "params": {
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
    },
-   "example": "use \"monos\"\ntrack.select t=2\nsnapper(rack(\"LINE\"), {lp_cutoff: 900, hp_cutoff: 120, lp_peak: 0.6})\nnote.add notes=acid(36, \"0 . 0 12 . 0 . 3\")",
+   "example": "use \"monos\"\ntrack.select track=2\nsnapper(rack(\"LINE\"), {lp_cutoff: 900, hp_cutoff: 120, lp_peak: 0.6})\nnote.add notes=acid(36, \"0 . 0 12 . 0 . 3\")",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "monos:basement",
@@ -45,7 +45,7 @@
    "params": {
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
    },
-   "example": "use \"monos\"\ntrack.select t=2\nbasement(rack(\"LINE\"), {sub: 0.9, cutoff: 400})\nnote.add notes=acid(36, \"0 0 12 0 . 3 0 .\")",
+   "example": "use \"monos\"\ntrack.select track=2\nbasement(rack(\"LINE\"), {sub: 0.9, cutoff: 400})\nnote.add notes=acid(36, \"0 0 12 0 . 3 0 .\")",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "monos:snapper",
@@ -62,7 +62,7 @@
    "params": {
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
    },
-   "example": "use \"monos\"\ntrack.select t=2\ncricket(rack(\"LINE\"), {battery: 0.3, peak: 0.8})\nnote.add notes=acid(48, \"0 . 0 7 . 3 . 0\")",
+   "example": "use \"monos\"\ntrack.select track=2\ncricket(rack(\"LINE\"), {battery: 0.3, peak: 0.8})\nnote.add notes=acid(48, \"0 . 0 7 . 3 . 0\")",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "monos:snapper",
@@ -78,7 +78,7 @@
    "params": {
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
    },
-   "example": "use \"monos\"\ntrack.select t=2\ntandem(rack(\"LINE\"), {version: 2, cutoff: 900})\nnote.add notes=chords(48, [[0, 4, [0, 7]], [4, 4, [0, 10]]])",
+   "example": "use \"monos\"\ntrack.select track=2\ntandem(rack(\"LINE\"), {version: 2, cutoff: 900})\nnote.add notes=chords(48, [[0, 4, [0, 7]], [4, 4, [0, 10]]])",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "classics:chords",
@@ -95,7 +95,7 @@
    "params": {
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
    },
-   "example": "use \"monos\"\ntrack.select t=2\ntaproot(rack(\"LINE\"), {ring1: 2, ring2: 4})\nnote.add notes=acid(48, \"0 - - - - - - -\")",
+   "example": "use \"monos\"\ntrack.select track=2\ntaproot(rack(\"LINE\"), {ring1: 2, ring2: 4})\nnote.add notes=acid(48, \"0 - - - - - - -\")",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "monos:triphammer",
@@ -112,7 +112,7 @@
    "params": {
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
    },
-   "example": "use \"monos\"\ntrack.select t=2\ntriphammer(rack(\"LINE\"), {fm: 0.4, decay: 0.5})\nnote.add notes=acid(48, \"0 - - - - - - -\")",
+   "example": "use \"monos\"\ntrack.select track=2\ntriphammer(rack(\"LINE\"), {fm: 0.4, decay: 0.5})\nnote.add notes=acid(48, \"0 - - - - - - -\")",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "monos:taproot",

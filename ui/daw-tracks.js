@@ -603,7 +603,7 @@ function kept(rows, id, from, make) {
 }
 function newView() {
   const left = h('div', { class: 'left' }), right = h('div', { class: 'lane' }), arr = h('div', { class: 'arr' }, left, right);
-  const v = { left, right, arr, rows: new Map(), show() {}, covers: () => true, line: h('div', { class: 'head2' }) };
+  const v = { left, right, arr, rows: new Map(), show() {}, covers: () => true, line: W.S88Frames.alone(h('div', { class: 'head2' })) };
   v.surface = h('div', { class: 'surface', 'data-bars': '', onscroll: () => { g.holdName(v.surface); if (!v.covers(v.surface.scrollLeft)) v.show(v.surface.scrollLeft); } }, arr);
   return v;
 }
@@ -693,15 +693,17 @@ function arrange(box) {
 }
 
 // ======================================================================= the meters, wherever one is on the page
-/** what each meter shows now, and its two parts: how loud, and the line at its peak @type {WeakMap<Element, { v: number, top: number, at: number, up: HTMLElement, line: HTMLElement, flat: boolean }>} */
+/** what each meter shows now, and its two parts that move: a cover over the colours, which goes up as it is louder, and the line at its
+ * peak @type {WeakMap<Element, { v: number, top: number, at: number, off: HTMLElement, line: HTMLElement, flat: boolean }>} */
 const heights = new WeakMap();
-// Each part is given its own place. They must not read it from a property of the meter's (--level): Safari keeps the whole of an
-// element's properties again for each new value of one, 1.3 MB a second while a song of eight tracks plays
+// Each part is given its own place. They must not read it from a property of the meter's (--level): Safari keeps the
+// whole of an element's properties again for each new value of one, 1.3 MB a second while a song of eight tracks plays
 /** @param {HTMLElement} e */
 function parted(e) {
-  const [up, line] = ['lvl-up', 'lvl-top'].map(c => { const x = document.createElement('i'); x.className = c; return x; });
-  e.replaceChildren(up, line);
-  return { v: -1, top: -1, at: 0, up, line, flat: !!e.closest('.lr, .loud, .mxln, .near-card.strip') };
+  const [up, off, line] = ['lvl-up', 'lvl-off', 'lvl-top'].map(c => { const x = document.createElement('i'); x.className = c; return x; });
+  e.replaceChildren(up, off, line);
+  W.S88Frames.alone(off); W.S88Frames.alone(line);
+  return { v: -1, top: -1, at: 0, off, line, flat: !!e.closest('.lr, .loud, .mxln, .near-card.strip') };
 }
 /** ms: how long the highest peak stays before it falls */
 const STAYS = 1500;
@@ -712,20 +714,24 @@ function peak(at) {
   if (at.startsWith('pad')) { const [t, pad] = at.slice(3).split('.'); return M.status?.pads?.[t]?.[pad] || 0; }
   return (at.startsWith('bus') ? M.status?.mix?.buses?.[at.slice(3)]?.peak : M.meters[at]) || 0;
 }
+/** the page's own list, always as the page is: to look for them each frame was a fifth of the script of a mixer that plays */
+const meters = document.getElementsByClassName('lvl');
 /** the meters, and what the song moves by itself. Whether a meter has some way to fall */
 function frame() {
   turn();
   const on = g.playing(), fresh = on && !ran, now = performance.now();
   let falling = false;
   ran = on;
-  for (const e of document.querySelectorAll('.lvl')) {
-    const loud = peak(e.dataset.m), v = Math.round(meterOf(loud) * 200) / 200, had = heights.get(e), was = had && had.up.parentNode === e ? had : parted(e);
-    const top = v >= was.top ? v : now - was.at < STAYS ? was.top : Math.max(v, Math.round((was.top - 0.015) * 1000) / 1000);
-    if (v !== was.v) { const left = (100 - v * 100).toFixed(1) + '%'; was.up.style.clipPath = was.flat ? `inset(0 ${left} 0 0)` : `inset(${left} 0 0)`; e.loud = v; }
-    if (top !== was.top) { const to = (top * 100).toFixed(1), seen = String(Math.min(1, top * 50)), off = `calc(${to}% - 1px)`, rest = `calc(${(100 - Number(to)).toFixed(1)}% - 1px)`; was.line.style.clipPath = was.flat ? `inset(0 ${rest} 0 ${off})` : `inset(${rest} 0 ${off})`; if (was.line.style.opacity !== seen) was.line.style.opacity = seen; }
+  for (const e of meters) {
+    const loud = peak(e.dataset.m);
     // (too loud is said until the song is started again)
     if (fresh) e.classList.remove('over');
     if (loud >= 1) e.classList.add('over');
+    if (heights.has(e) && !W.S88Frames.sees(e)) continue;
+    const v = Math.round(meterOf(loud) * 200) / 200, had = heights.get(e), was = had && had.off.parentNode === e ? had : parted(e);
+    const top = v >= was.top ? v : now - was.at < STAYS ? was.top : Math.max(v, Math.round((was.top - 0.015) * 1000) / 1000);
+    if (v !== was.v) { const to = (v * 100).toFixed(1); was.off.style.transform = was.flat ? `translateX(${to}%)` : `translateY(-${to}%)`; e.loud = v; }
+    if (top !== was.top) { const to = (100 - top * 100).toFixed(1); was.line.style.transform = was.flat ? `translateX(-${to}%)` : `translateY(${to}%)`; was.line.style.opacity = String(Math.min(1, top * 50)); }
     was.at = v >= was.top ? now : was.at; was.v = v; was.top = top; heights.set(e, was);
     if (top > 0) falling = true;
   }

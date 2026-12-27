@@ -8,7 +8,7 @@ let room = {
   surface: "sdk",
   keep_song: true,
   track: 1,
-  state: { throw: false, chord: "Cm" },
+  state: {throw: false, chord: "Cm"},
   voices: [
     voice_patch(1, "", 0.44, 0.56, 0.34, 0.72)
   ],

@@ -15,5 +15,5 @@ design.pixel name="RIBBONS" wipe=true nodes=[
   ["edge", "MOD", 630, 20, {"a": "steps", "b": 256}],
   ["out", "OUT", 750, 20, {"v": "edge"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use

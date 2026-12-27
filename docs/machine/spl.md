@@ -19,12 +19,12 @@ def louder(v, by)
 end
 
 for r in roots as i
-  say format("Bar {n}: {root}", {n: i + 1, root: r})
+  say f"Bar {i + 1}: {r}"
 end
 
 song.bpm value=124
 if song.bpm > 120 and len(song.tracks) == 8
-  say "Fast, on " + len(song.tracks) + " tracks. " + louder(100, 40)
+  say f"Fast, on {len(song.tracks)} tracks. {louder(100, 40)}"
 elif song.bpm > 100
   say "Medium"
 else

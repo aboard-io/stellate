@@ -16,4 +16,4 @@ control(i, "BITE", "The lip on the reed: open and loud to pinched and thin", 0.5
 control(i, "EDGE", "How far the jet travels before it meets the edge", 0.5, [move("jet", "travel", 0.15, 0.4, "linear")])
 keys_for(i, 45, 93)
 i.gain = 200
-design.instrument inst=i
+design.instrument instrument=i

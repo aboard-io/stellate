@@ -11,11 +11,11 @@
 # @about Twenty-seven numbered panels patched to play by themselves from one held key.
 use "west200-cabinet"
 
-track.select t=2
+track.select track=2
 let r = rack("WEST CABINET")
 style(r, "west")
 let pan = panel(r, ["TIMBRE"], [])
-design.control k=0 label="Timbre" group="Oscillator" unit="%" tip="Fold the lead further. Listen for the hollow ring."
+design.control knob=0 label="Timbre" group="Oscillator" unit="%" tip="Fold the lead further. Listen for the hollow ring."
 let c = cabinet200(r)
 
 # the clock: the first 281's channel 1 cycling five times a second
@@ -27,8 +27,8 @@ patch(c.fn1.peak1, c.seq.pulsein)
 let tune = [0, 0.583, 0.25, 0.833, 0.417]
 let fold = [0.2, 0.5, 0.1, 0.7, 0.35]
 for v in tune as k
-  set("245sequencer.a" + str(k + 1), "amt", v)
-  set("245sequencer.b" + str(k + 1), "amt", fold[k])
+  set(f"245sequencer.a{k + 1}", "amt", v)
+  set(f"245sequencer.b{k + 1}", "amt", fold[k])
 end
 patch(c.seq.rowa, c.cx1.pitch)
 patch(c.seq.rowb, c.cvs.in1)
@@ -47,7 +47,7 @@ patch(c.shift.up, c.mix.in1)
 # the bass: row C under the five, struck on stages 1 and 3 (the 257 adds their gates); the second 259 an octave down
 let low = [0, 0, 0.583, 0, 0]
 for v in low as k
-  set("245sequencer.c" + str(k + 1), "amt", v)
+  set(f"245sequencer.c{k + 1}", "amt", v)
 end
 patch(c.seq.rowc, c.cx2.pitch)
 set("259complex2.osc", "hz", 0.5)
@@ -64,6 +64,6 @@ patch(c.dly.out, r.out)
 
 play(r, 900)
 patch.value key="gain" value=-6.30
-pattern.len value=16
-note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
-say "WEST CABINET: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[2].name
+pattern.length value=16
+note.add notes=[[0, "A2", 16, 110]]
+say f"WEST CABINET: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles on {song.tracks[2].name}"

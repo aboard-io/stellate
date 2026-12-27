@@ -98,7 +98,7 @@
     "chain": "(list) The order that they play in. 0 is the first pattern."
    },
    "returns": "a map that the STELLATE 85 can open",
-   "example": "use \"s85\"\nlet p = pattern85(16, notes85(4, \"c4 e4 g4 c5\"), notes85(8, \"c2 g2\"), [], hits85(16, \"k...s...\"))\nlet piece = piece85(\"ONE BAR\", 120, [sound85(\"PLUCK\", 14), sound85(\"HARP\", 13), sound85(\"CHOIR\", 9), sound85(\"WOOD SHOP\", 11)], [p], [0, 0])\nsay piece.name + \": \" + len(piece.chain) + \" bars\"",
+   "example": "use \"s85\"\nlet p = pattern85(16, notes85(4, \"c4 e4 g4 c5\"), notes85(8, \"c2 g2\"), [], hits85(16, \"k...s...\"))\nlet piece = piece85(\"ONE BAR\", 120, [sound85(\"PLUCK\", 14), sound85(\"HARP\", 13), sound85(\"CHOIR\", 9), sound85(\"WOOD SHOP\", 11)], [p], [0, 0])\nsay f\"{piece.name}: {len(piece.chain)} bars\"",
    "see": [
     "pattern85",
     "sound85"

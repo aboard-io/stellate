@@ -16,5 +16,5 @@ design.pixel name="MIRROR" nodes=[
   ["rd", "READ", 510, 80, {"x": "xp", "y": "y"}],
   ["out", "OUT", 630, 80, {"v": "rd"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use

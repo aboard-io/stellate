@@ -8,7 +8,7 @@ use "classics"
 # a track that wears one of the machines, as loud as its own patch of that sound is
 def machine(t, mode, name, level, sends)
   setup(t, mode, name, level, sends)
-  track.follow t=t value=0
+  track.follow track=t value=0
   return rack(name)
 end
 
@@ -34,24 +34,24 @@ tracks(7)
 # ---- the BOOM MACHINE: a slow figure of its own, then only what goes round a louder kick
 drums(0, "BOOM", "Boom machine kit", 86, [0, 10])
 pattern("OPENING", 32, kit(0, {K: "X.....x...x.....", S: "....x.......x...", H: "x.xxx.x.x.xxx.x.", B: "......x.....x..."})
-                     + kit(1, {K: "X.....x...x..x..", S: "....x.......x..x", H: "x.xxx.x.xxxxx.x.", R: "..x......x....x.", T: "...........x.x.."}))
+  + kit(1, {K: "X.....x...x..x..", S: "....x.......x..x", H: "x.xxx.x.xxxxx.x.", R: "..x......x....x.", T: "...........x.x.."}))
 pattern.new
 pattern("EDGES", 32, kit(0, {C: "....x.......x...", R: "..x..x....x..x..", B: "...x..x....x...."})
-                   + kit(1, {C: "....x.......x..x", R: "..x..x....x..x..", B: "...x..x..x.x..x.", T: "............x.x."}))
+  + kit(1, {C: "....x.......x..x", R: "..x..x....x..x..", B: "...x..x..x.x..x.", T: "............x.x."}))
 
 # ---- the CLUB MACHINE: the kick alone, the whole kit, and a bar to turn on
 drums(1, "CLUB", "Club machine kit", 76, [0, 6])
 pattern("KICK", 16, kit(0, {K: "X...X...X...X...", H: "..x...x...x...x."}))
 pattern.new
 pattern("DRIVE", 32, kit(0, {K: "X...X...X...X...", S: "....x.......x...", H: "xxx.xxx.xxx.xxx.", O: "...x...x...x...x"})
-                   + kit(1, {K: "X...X...X...X..x", S: "....x..x....x...", H: "xxx.xxx.xxx.xxx.", O: "...x...x...x...x", T: ".............xx."}))
+  + kit(1, {K: "X...X...X...X..x", S: "....x..x....x...", H: "xxx.xxx.xxx.xxx.", O: "...x...x...x...x", T: ".............xx."}))
 pattern.new
 pattern("TURN", 16, kit(0, {K: "X...X...X.......", S: "x.x.x.x.xxxxXXXX", B: "x..............."}))
 
 # ---- SILVERFISH: the line, shut and then opened over four bars
 silverfish(machine(2, 1, "SILVERFISH", 56, [16, 8]), {cutoff: 330, resonance: 0.86, env: 0.5, decay: 0.4, accent: 0.8})
 patch.value key="gain" value=4.5
-track.pan t=2 value=10
+track.pan track=2 value=10
 let acidline = ["0 0 12! 0/ . 3 0! 12/ 0 . 10! 12/ 0 3/ 0! .", "0 0 12! 0/ . 3 0! 12/ 0 . 7! 8/ . 7 3! .", "0 . 12! 0/ 0 3 0! 15/ 12 . 10! 12/ 0 3/ 0! .", "0 0 10! 0/ . 5 0! 10/ 0 . 10! 12/ 10 7/ 5! 3/"]
 pattern("SHUT", 64, over([33, 33, 33, 33], acidline))
 pattern.new
@@ -66,7 +66,7 @@ pattern("BASS", 64, over([33, 29, 36, 31], [". . 0 . . . 0 12 . . 0 . . 0 . 7", 
 # ---- QUINTET: the chords, held, and then struck
 quintet(machine(4, 0, "QUINTET", 54, [14, 24]), {freq_a: 24, saw_a: 1, freq_b: 24, fine: 0.08, saw_b: 1, mix_a: 1, mix_b: 0.7, wheel_freq_a: 1, wheel_freq_b: 1, lfo: 5, cutoff: 38, resonance: 0, env_amount: 0.66, attack: 0.0679, decay: 0.7526, sustain: 0.5, let_go: 0.1436, loud_attack: 0.0118, loud_decay: 0.1436, loud_sustain: 0.7, loud_let_go: 0.1436})
 patch.value key="gain" value=-2.7
-track.pan t=4 value=-10
+track.pan track=4 value=-10
 let am = [0, 7, 10, 15]
 let f = [-4, 7, 8, 15]
 let c = [-5, 3, 7, 14]
@@ -85,7 +85,7 @@ pattern("STRUCK", 64, chords(57, struck))
 # ---- FIELD CASE twice: the droid, three cords in it, and the tune, with none
 fieldcase(machine(5, 1, "FIELD DROID", 60, [30, 22]), {freq1: 700, freq2: 2400, low2: 1, fine1: 0, fm1_sh: 0.5, fm1_sine: 0.32, vcf_square: 0, vcf_saw: 0, vcf_ring: 0, vcf_pulse: 0, resonance: 1, cutoff: 1500, vcf_env: 0.22, vcf_sine: 0.05, rate: 11, sample: 0.8, colour: 0.3, lag: 0.03, attack: 0.02, decay: 0.3, sustain: 0.5, rise: 0.004, fall: 0.08, vca_vcf: 0.8, spring_l: 0.12, spring_r: 0.12}, [["held", "lag"], ["lagged", "vcf_env"]])
 patch.value key="gain" value=-11.6
-track.pan t=5 value=-24
+track.pan track=5 value=-24
 pattern("CHIRPS", 64, over([69, 69, 69, 69], [". . . . . . . . . . 0 - 5 . . .", ". . . . . . . . . . . . . . . .", ". . . . . . 7 . 12 - . . . . . .", ". . . . . . . . . . . . 0 - 3 -"]))
 
 fieldcase(machine(6, 1, "FIELD CASE", 64, [22, 20]), {freq1: 261.63, freq3: 261.63, fine3: 0.09, freq2: 1900, low2: 1, fm1_sine: 0.075, fm3_sine: 0.075, vcf_square: 0.5, vcf_saw: 0.8, early: 1, cutoff: 1100, resonance: 0.4, vcf_env: 0.2, attack: 0.02, decay: 1.6, sustain: 0.5, let_go: 0.5, rise: 0.008, fall: 0.4, glide: 0.35, spring_l: 0.25, spring_r: 0.25}, [])
@@ -93,17 +93,17 @@ patch.value key="gain" value=6.5
 pattern("TUNE", 64, over([69, 69, 69, 69], ["0 - - - - - 3 - 2 - - - - - -2 -", "0 - - - - - -4 - - - - - . . . .", "3 - - - - - 7 - 5 - - - 3 - - -", "2 - - - - - -2 - - - 2 - 5 - 3 -"]))
 
 #                          BOOM CLUB SILVERFISH WALNUT QUINTET DROID TUNE
-part(0, "BOOM", 4,         [0, -1, -1, -1, -1, 0, -1])
-part(1, "CHORDS", 8,       [0, -1, -1, -1, 0, -1, -1])
-part(2, "KICK", 4,         [1, 0, 0, -1, -1, 0, -1])
-part(3, "ACID", 8,         [1, 1, 1, 0, -1, -1, -1])
-part(4, "TURN", 1,         [-1, 2, -1, -1, -1, -1, -1])
-part(5, "ALL SIX", 16,     [1, 1, 0, 0, 1, -1, 0])
-part(6, "ROOM", 8,         [0, -1, -1, -1, 0, 0, -1])
-part(7, "TURN", 1,         [-1, 2, -1, -1, -1, -1, -1])
-part(8, "LAST", 8,         [1, 1, 1, 0, 1, 0, 0])
-part(9, "OUT", 4,          [0, -1, -1, -1, 0, -1, -1])
+part(0, "BOOM", 4, [0, -1, -1, -1, -1, 0, -1])
+part(1, "CHORDS", 8, [0, -1, -1, -1, 0, -1, -1])
+part(2, "KICK", 4, [1, 0, 0, -1, -1, 0, -1])
+part(3, "ACID", 8, [1, 1, 1, 0, -1, -1, -1])
+part(4, "TURN", 1, [-1, 2, -1, -1, -1, -1, -1])
+part(5, "ALL SIX", 16, [1, 1, 0, 0, 1, -1, 0])
+part(6, "ROOM", 8, [0, -1, -1, -1, 0, 0, -1])
+part(7, "TURN", 1, [-1, 2, -1, -1, -1, -1, -1])
+part(8, "LAST", 8, [1, 1, 1, 0, 1, 0, 0])
+part(9, "OUT", 4, [0, -1, -1, -1, 0, -1, -1])
 # (the chords, a bar each)
 prog.write text="Am7 Fmaj7 Cmaj7 G"
-section.select k=0
-say "SIX IN A ROOM: " + len(song.sections) + " SECTIONS"
+section.select section=0
+say f"SIX IN A ROOM: {len(song.sections)} SECTIONS"

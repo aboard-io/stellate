@@ -10,27 +10,27 @@ song.name value="GROUND"
 song.bpm value=66
 song.key value=2
 song.scale value="MINOR"
-track.select t=2
-preset.load for="patch" name="Harpsichord, model" t=2
-track.rename t=2 value="GROUND"
+track.select track=2
+preset.load for="patch" name="Harpsichord, model" track=2
+track.rename track=2 value="GROUND"
 note.add notes=pulse(pitches(50, [0, -2, -4, -5]), 0, 4, 4, 84)
 say "Sing D, C, B flat, A. Listen for the jump back to D."
 say "A repeating bass like this is called a ground. Keep singing it as the next part enters."
 
 step("Hold still")
-track.select t=3
-preset.load for="patch" name="Tonewheel organ, model" t=3
-track.rename t=3 value="MELODY"
-note.add notes=[{s: 0, n: 65, l: 16, v: 80}]
+track.select track=3
+preset.load for="patch" name="Tonewheel organ, model" track=3
+track.rename track=3 value="MELODY"
+note.add notes=[[0, "F4", 16, 80]]
 say "In Purcell's Dido's Lament the bass falls by half steps. Hear wider gaps here."
 say "The organ holds F. Which bass note makes that F feel most at rest?"
 
 step("Lean into the last beat")
-note.edit i=0 l=12
-note.add notes=[{s: 12, n: 64, l: 4, v: 76}]
+note.edit note=0 length=12
+note.add notes=[[12, "E4", 4, 76]]
 say "F falls to E over the A. Try BACK and then NEXT to compare the two endings."
 
 step("Your melody")
-phrase.put t=3 bar=1 bars=1 text="f4 a4 g4 e4"
+phrase.put track=3 bar=1 bars=1 text="f4 a4 g4 e4"
 say "Keep the first F. Find another way back to it."
 say "Try leaving a beat empty with ~ so the bass comes through."

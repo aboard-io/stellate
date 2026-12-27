@@ -1148,7 +1148,7 @@
     "recap": "(string) The idea to keep, shown when the step is done"
    },
    "returns": "a step for the `lesson` list of a room",
-   "example": "use \"room\"\nlet s = cubestep(\"Move the point\", \"wave\", \"wire\", \"Drag the point to another corner.\", \"glide\", point_moved(60), \"Each place is a wave.\")\nsay s.show\nsay s.check\nsay s.cube + \", \" + s.view",
+   "example": "use \"room\"\nlet s = cubestep(\"Move the point\", \"wave\", \"wire\", \"Drag the point to another corner.\", \"glide\", point_moved(60), \"Each place is a wave.\")\nsay s.show\nsay s.check\nsay f\"{s.cube}, {s.view}\"",
    "see": [
     "room:cubeshow",
     "room:point_moved",
@@ -1322,7 +1322,7 @@
     "recap": "(string) The idea to keep, shown when the step is done"
    },
    "returns": "a step for the `lesson` list of a room",
-   "example": "use \"room\"\nlet lesson = [step(\"Play it\", [], \"Press any two keys.\", played(2), \"That is the sound as it comes.\"),\n  step(\"Brighter\", [turn(\"DIODE\", \"CUTOFF\", 5), listen(2000)], \"Turn Cutoff up while you play.\", turned(\"DIODE\", \"CUTOFF\", \"above\", 4), \"A higher cutoff lets more of the sound through.\")]\nfor s in lesson\n  say s.goal + \": \" + s.ask\nend",
+   "example": "use \"room\"\nlet lesson = [step(\"Play it\", [], \"Press any two keys.\", played(2), \"That is the sound as it comes.\"),\n  step(\"Brighter\", [turn(\"DIODE\", \"CUTOFF\", 5), listen(2000)], \"Turn Cutoff up while you play.\", turned(\"DIODE\", \"CUTOFF\", \"above\", 4), \"A higher cutoff lets more of the sound through.\")]\nfor s in lesson\n  say f\"{s.goal}: {s.ask}\"\nend",
    "see": [
     "room:writestep",
     "room:both",

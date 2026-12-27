@@ -24,11 +24,11 @@ effect DRIVE
   beside harmonics
   handle TONE across
   live level spectrum
-  preset "Warm a voice" { DRIVE: "3x", TONE: "9000Hz", BITE: 30, LEVEL: "0.45x" }
-  preset "Bite on the bass" { DRIVE: "7x", TONE: "4500Hz", BITE: 50, LEVEL: "0.35x" }
-  preset "Thicken the drums" { DRIVE: "5x", TONE: "12000Hz", BITE: 12, LEVEL: "0.4x" }
-  preset "A small loudspeaker" { DRIVE: "12x", TONE: "2600Hz", BITE: 75, LEVEL: "0.35x" }
-  preset "Wall of guitar" { DRIVE: "22x", TONE: "6500Hz", BITE: 25, LEVEL: "0.4x" }
+  preset "Warm a voice" {DRIVE: "3x", TONE: "9000Hz", BITE: 30, LEVEL: "0.45x"}
+  preset "Bite on the bass" {DRIVE: "7x", TONE: "4500Hz", BITE: 50, LEVEL: "0.35x"}
+  preset "Thicken the drums" {DRIVE: "5x", TONE: "12000Hz", BITE: 12, LEVEL: "0.4x"}
+  preset "A small loudspeaker" {DRIVE: "12x", TONE: "2600Hz", BITE: 75, LEVEL: "0.35x"}
+  preset "Wall of guitar" {DRIVE: "22x", TONE: "6500Hz", BITE: 25, LEVEL: "0.4x"}
 
   let gain = scaled(DRIVE)
   let bias = scaled(BITE)

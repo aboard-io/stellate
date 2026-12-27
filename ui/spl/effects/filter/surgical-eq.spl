@@ -413,8 +413,8 @@ effect "SURGICAL EQ"
   handle GAIN1 up
   handle WIDTH1 width
   live spectrum level
-  preset "Clean a vocal" { SHAPE1: "Lo cut", FREQ1: "80Hz", FREQ3: "320Hz", GAIN3: "-3dB" }
-  preset "Make room for the kick" { FREQ1: "75Hz", RANGE1: "-6dB", THRESH1: "-32dB", ATTACK1: "3ms" }
-  preset "Tame a harsh guitar" { FREQ6: "3200Hz", WIDTH6: 55, RANGE6: "-5dB", THRESH6: "-30dB" }
-  preset "Widen only the top" { SHAPE8: "Hi shelf", FREQ8: "8000Hz", CHANNEL8: "Side", GAIN8: "3dB" }
+  preset "Clean a vocal" {SHAPE1: "Lo cut", FREQ1: "80Hz", FREQ3: "320Hz", GAIN3: "-3dB"}
+  preset "Make room for the kick" {FREQ1: "75Hz", RANGE1: "-6dB", THRESH1: "-32dB", ATTACK1: "3ms"}
+  preset "Tame a harsh guitar" {FREQ6: "3200Hz", WIDTH6: 55, RANGE6: "-5dB", THRESH6: "-30dB"}
+  preset "Widen only the top" {SHAPE8: "Hi shelf", FREQ8: "8000Hz", CHANNEL8: "Side", GAIN8: "3dB"}
 end

@@ -2329,7 +2329,7 @@ say voice_spl(1, "MARIMBA", code)
 ```
 
 ```result
-{track: 1, title: "MARIMBA", spl: "use \"gm-bank\"\ndesign.instrument inst=gm_program(12)"}
+{track: 1, title: "MARIMBA", spl: "use \"gm-bank\"\ndesign.instrument instrument=gm_program(12)"}
 ```
 
 See also: [`voice_patch`](lib-sdk.md#voice-patch), [`effect_spl`](lib-sdk.md#effect-spl).
@@ -2388,7 +2388,7 @@ say effect_spl(1, "SPRINGS", "insert.add t=1 type=\"SPRING\"")
 ```
 
 ```result
-{track: 1, title: "SPRINGS", spl: "insert.add t=1 type=\"SPRING\""}
+{track: 1, title: "SPRINGS", spl: "insert.add track=1 type=\"SPRING\""}
 ```
 
 See also: [`effect_insert`](lib-sdk.md#effect-insert), [`voice_spl`](lib-sdk.md#voice-spl).

@@ -14,12 +14,12 @@ push(presets, six("Toy piano, 6-op", {
   cat: "Mallets", group: "Music box", home: 72, tags: ["hammer"],
   about: "Six operators for a toy piano's metal rods.",
 }, {alg: 5, fb: 2, ops: [
-  {r: [99, 50, 40, 60], l: [99, 60, 0, 0], level: 99, vel: 2, ratekey: 3},
-  {r: [99, 60, 45, 60], l: [99, 40, 0, 0], level: 70, ratio: 7, vel: 5},
-  {r: [99, 55, 42, 60], l: [99, 55, 0, 0], level: 80, ratio: 3, detune: 4, vel: 2},
-  {r: [99, 65, 48, 60], l: [99, 35, 0, 0], level: 60, ratio: 11, vel: 5},
-  {r: [99, 70, 50, 70], l: [99, 40, 0, 0], level: 60, ratio: 6, vel: 2},
-  {r: [99, 60, 45, 60], l: [99, 40, 0, 0], level: 50, vel: 5}]}))
+    {r: [99, 50, 40, 60], l: [99, 60, 0, 0], level: 99, vel: 2, ratekey: 3},
+    {r: [99, 60, 45, 60], l: [99, 40, 0, 0], level: 70, ratio: 7, vel: 5},
+    {r: [99, 55, 42, 60], l: [99, 55, 0, 0], level: 80, ratio: 3, detune: 4, vel: 2},
+    {r: [99, 65, 48, 60], l: [99, 35, 0, 0], level: 60, ratio: 11, vel: 5},
+    {r: [99, 70, 50, 70], l: [99, 40, 0, 0], level: 60, ratio: 6, vel: 2},
+    {r: [99, 60, 45, 60], l: [99, 40, 0, 0], level: 50, vel: 5}]}))
 
 # The electric piano of FM: a bright tine that dies at once over two round bodies a little apart. The top keys' modulators
 # are turned down, so the highest notes ring clear instead of hissing.
@@ -27,53 +27,53 @@ push(presets, six("FM piano, 6-op", {
   cat: "Keys", group: "Electric piano", tags: ["hammer"],
   about: "Three pairs of operators: a glassy tine over two round bodies, a little apart.",
 }, {alg: 5, fb: 4, ops: [
-  {r: [96, 34, 22, 58], l: [99, 84, 0, 0], level: 90, detune: 1, vel: 4, ratekey: 1},
-  {r: [96, 46, 32, 60], l: [99, 62, 0, 0], level: 67, ratio: 14, vel: 6, ratekey: 2, bp: 48, rd: 30, rc: 0},
-  {r: [95, 32, 20, 56], l: [99, 88, 0, 0], level: 99, detune: -1, vel: 4, ratekey: 1},
-  {r: [95, 32, 20, 56], l: [99, 84, 0, 0], level: 80, vel: 4, ratekey: 1, bp: 48, rd: 22, rc: 0},
-  {r: [95, 32, 20, 56], l: [99, 88, 0, 0], level: 88, detune: 1, vel: 4, ratekey: 1},
-  {r: [95, 36, 24, 56], l: [99, 78, 0, 0], level: 76, vel: 4, ratekey: 2, bp: 48, rd: 22, rc: 0}]}))
+    {r: [96, 34, 22, 58], l: [99, 84, 0, 0], level: 90, detune: 1, vel: 4, ratekey: 1},
+    {r: [96, 46, 32, 60], l: [99, 62, 0, 0], level: 67, ratio: 14, vel: 6, ratekey: 2, bp: 48, rd: 30, rc: 0},
+    {r: [95, 32, 20, 56], l: [99, 88, 0, 0], level: 99, detune: -1, vel: 4, ratekey: 1},
+    {r: [95, 32, 20, 56], l: [99, 84, 0, 0], level: 80, vel: 4, ratekey: 1, bp: 48, rd: 22, rc: 0},
+    {r: [95, 32, 20, 56], l: [99, 88, 0, 0], level: 88, detune: 1, vel: 4, ratekey: 1},
+    {r: [95, 36, 24, 56], l: [99, 78, 0, 0], level: 76, vel: 4, ratekey: 2, bp: 48, rd: 22, rc: 0}]}))
 
 push(presets, six("Solid bass, 6-op", {
   cat: "Bass", group: "Synth bass", tags: ["short"],
   about: "Six operators: a round, firm bass.",
 }, {alg: 1, fb: 6, ops: [
-  {r: [99, 40, 30, 70], l: [99, 85, 70, 0], level: 99, ratio: 0.5, vel: 2},
-  {r: [99, 55, 30, 70], l: [99, 60, 40, 0], level: 80, ratio: 0.5, vel: 5},
-  {r: [99, 45, 30, 70], l: [99, 80, 60, 0], level: 75, vel: 2},
-  {r: [99, 55, 35, 70], l: [99, 55, 35, 0], level: 60, vel: 5},
-  {r: [99, 60, 40, 70], l: [99, 50, 30, 0], level: 50},
-  {r: [99, 60, 40, 70], l: [99, 50, 30, 0], level: 55}]}))
+    {r: [99, 40, 30, 70], l: [99, 85, 70, 0], level: 99, ratio: 0.5, vel: 2},
+    {r: [99, 55, 30, 70], l: [99, 60, 40, 0], level: 80, ratio: 0.5, vel: 5},
+    {r: [99, 45, 30, 70], l: [99, 80, 60, 0], level: 75, vel: 2},
+    {r: [99, 55, 35, 70], l: [99, 55, 35, 0], level: 60, vel: 5},
+    {r: [99, 60, 40, 70], l: [99, 50, 30, 0], level: 50},
+    {r: [99, 60, 40, 70], l: [99, 50, 30, 0], level: 55}]}))
 
 push(presets, six("Glass bell, 6-op", {
   cat: "Mallets", group: "Bells", tags: ["strike"],
   about: "Six operators for a small clear bell.",
 }, {alg: 5, fb: 0, ops: [
-  {r: [99, 28, 25, 35], l: [99, 75, 0, 0], level: 99, vel: 2, ratekey: 2},
-  {r: [99, 40, 30, 40], l: [99, 50, 0, 0], level: 60, ratio: 5, fine: 41, vel: 5},
-  {r: [99, 30, 26, 38], l: [99, 70, 0, 0], level: 70, ratio: 3, vel: 2},
-  {r: [99, 45, 32, 40], l: [99, 40, 0, 0], level: 55, ratio: 9, vel: 5},
-  {r: [99, 28, 25, 35], l: [99, 75, 0, 0], level: 75, detune: 4, vel: 2},
-  {r: [99, 38, 30, 40], l: [99, 50, 0, 0], level: 55, ratio: 2, fine: 82, vel: 5}]}))
+    {r: [99, 28, 25, 35], l: [99, 75, 0, 0], level: 99, vel: 2, ratekey: 2},
+    {r: [99, 40, 30, 40], l: [99, 50, 0, 0], level: 60, ratio: 5, fine: 41, vel: 5},
+    {r: [99, 30, 26, 38], l: [99, 70, 0, 0], level: 70, ratio: 3, vel: 2},
+    {r: [99, 45, 32, 40], l: [99, 40, 0, 0], level: 55, ratio: 9, vel: 5},
+    {r: [99, 28, 25, 35], l: [99, 75, 0, 0], level: 75, detune: 4, vel: 2},
+    {r: [99, 38, 30, 40], l: [99, 50, 0, 0], level: 55, ratio: 2, fine: 82, vel: 5}]}))
 
 push(presets, six("Ice pad, 6-op", {
   cat: "Synth", group: "Pad", tags: ["held"],
   about: "Six operators: a cold, slow pad.",
 }, {alg: 5, fb: 4, lfo: {speed: 28, amd: 10, sync: 0}, ops: [
-  {r: [40, 30, 99, 40], l: [99, 90, 90, 0], level: 99, vel: 1, ams: 1},
-  {r: [50, 25, 99, 40], l: [99, 70, 70, 0], level: 60, ratio: 2, vel: 2},
-  {r: [40, 30, 99, 40], l: [99, 90, 90, 0], level: 80, ratio: 2, detune: 4, vel: 1, ams: 1},
-  {r: [50, 25, 99, 40], l: [99, 70, 70, 0], level: 45, ratio: 7, vel: 2},
-  {r: [40, 30, 99, 40], l: [99, 90, 90, 0], level: 85, detune: -4, vel: 1},
-  {r: [50, 25, 99, 40], l: [99, 70, 70, 0], level: 60, vel: 2}]}))
+    {r: [40, 30, 99, 40], l: [99, 90, 90, 0], level: 99, vel: 1, ams: 1},
+    {r: [50, 25, 99, 40], l: [99, 70, 70, 0], level: 60, ratio: 2, vel: 2},
+    {r: [40, 30, 99, 40], l: [99, 90, 90, 0], level: 80, ratio: 2, detune: 4, vel: 1, ams: 1},
+    {r: [50, 25, 99, 40], l: [99, 70, 70, 0], level: 45, ratio: 7, vel: 2},
+    {r: [40, 30, 99, 40], l: [99, 90, 90, 0], level: 85, detune: -4, vel: 1},
+    {r: [50, 25, 99, 40], l: [99, 70, 70, 0], level: 60, vel: 2}]}))
 
 push(presets, six("Space drip, 6-op", {
   cat: "Texture", group: "Hits and sweeps", tags: ["hit"],
   about: "Six operators: a falling drip with a long tail.",
 }, {alg: 5, fb: 6, pitch: {r: [99, 60, 99, 99], l: [62, 50, 50, 50]}, lfo: {speed: 60, pmd: 10, pms: 2, wave: 5, sync: 0}, ops: [
-  {r: [99, 30, 25, 30], l: [99, 60, 0, 0], level: 99, vel: 2},
-  {r: [99, 60, 40, 40], l: [99, 30, 0, 0], level: 75, ratio: 2, fine: 50, vel: 5},
-  {r: [99, 35, 28, 32], l: [99, 55, 0, 0], level: 60, ratio: 3, vel: 2},
-  {r: [99, 50, 35, 40], l: [99, 40, 0, 0], level: 60, ratio: 7, fine: 13, vel: 5},
-  {r: [99, 30, 25, 30], l: [99, 60, 0, 0], level: 70, ratio: 0.5, vel: 2},
-  {r: [99, 40, 30, 40], l: [99, 50, 0, 0], level: 60, vel: 5}]}))
+    {r: [99, 30, 25, 30], l: [99, 60, 0, 0], level: 99, vel: 2},
+    {r: [99, 60, 40, 40], l: [99, 30, 0, 0], level: 75, ratio: 2, fine: 50, vel: 5},
+    {r: [99, 35, 28, 32], l: [99, 55, 0, 0], level: 60, ratio: 3, vel: 2},
+    {r: [99, 50, 35, 40], l: [99, 40, 0, 0], level: 60, ratio: 7, fine: 13, vel: 5},
+    {r: [99, 30, 25, 30], l: [99, 60, 0, 0], level: 70, ratio: 0.5, vel: 2},
+    {r: [99, 40, 30, 40], l: [99, 50, 0, 0], level: 60, vel: 5}]}))

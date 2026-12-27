@@ -8,10 +8,10 @@ step("Hold a chord")
 song.init
 song.name value="PULSE"
 song.bpm value=90
-track.select t=2
-track.rename t=2 value="ORGAN"
-preset.load for="patch" name="Pipe organ, model" t=2
-note.add notes=[{s: 0, n: 60, l: 16, v: 74}, {s: 0, n: 67, l: 16, v: 72}]
+track.select track=2
+track.rename track=2 value="ORGAN"
+preset.load for="patch" name="Pipe organ, model" track=2
+note.add notes=[[0, "C4", 16, 74], [0, "G4", 16, 72]]
 say "Count four steady beats over the organ. Can you keep counting with your eyes closed?"
 
 step("Tremolo")
@@ -19,7 +19,7 @@ fx_tremolo()
 design.use
 say "Sing one pitch. Copy the rise and fall in volume on each beat. That's tremolo."
 say "Can you keep the pulse going when the dips disappear?"
-# @try insert.param t=2 slot=0 k=1 value=0
+# @try insert.param track=2 slot=0 setting=1 value=0
 
 step("Twice as fast")
 turn_on(2, 0, "RATE", 100)
@@ -29,5 +29,5 @@ say "Choose BACK to compare the two speeds."
 step("Your depth")
 turn_on(2, 0, "DEPTH", 30)
 say "The dips are shallower now. Can you still feel the pulse?"
-# @try insert.param t=2 slot=0 k=1 value=90
+# @try insert.param track=2 slot=0 setting=1 value=90
 say "Pick a depth that leaves room for a melody and play over the chord."

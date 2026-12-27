@@ -62,8 +62,8 @@ Returns: (map) The instrument, ready for `design.instrument`.
 
 ```spl alone
 use "gm-bank"
-track.select t=3
-design.instrument inst=gm_program(40)
+track.select track=3
+design.instrument instrument=gm_program(40)
 ```
 
 ```result
@@ -98,8 +98,8 @@ Table: Inside the library
 ```spl alone
 use "gm-bank"
 let i = _gm_piano(3, "SALOON")
-say i.instrument + ", " + str(len(i.parts)) + " parts"
-design.instrument inst=i
+say f"{i.instrument}, {len(i.parts)} parts"
+design.instrument instrument=i
 ```
 
 ```result

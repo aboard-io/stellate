@@ -51,12 +51,12 @@ def bench(kind)
     beat("BEAT", {K: "x.....x...x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 104, 70, 118, 0)
   elif kind == "BASS"
     setup(1, 1, "BASS", 66, [0, 0, 0])
-    preset.load for="patch" name="Sub bass" t=1
-    phrase.put t=1 bar=1 bars=1 text="d2@3 d2@1 ~@2 d2@2 f2@2 ~@2 c2@2 d2@2"
+    preset.load for="patch" name="Sub bass" track=1
+    phrase.put track=1 bar=1 bars=1 text="d2@3 d2@1 ~@2 d2@2 f2@2 ~@2 c2@2 d2@2"
   else
     setup(2, 0, "KEYS", 66, [0, 0, 0])
-    preset.load for="patch" name="FM piano, sampled" t=2
-    phrase.put t=2 bar=1 bars=2 text="[d3,f3,a3]@3 ~@3 [d3,f3,a3]@2 ~@4 c4@2 a3@2 | [bb2,d3,f3]@3 ~@3 [bb2,d3,f3]@2 ~@4 [c3,e3,g3]@4"
+    preset.load for="patch" name="FM piano, sampled" track=2
+    phrase.put track=2 bar=1 bars=2 text="[d3,f3,a3]@3 ~@3 [d3,f3,a3]@2 ~@4 c4@2 a3@2 | [bb2,d3,f3]@3 ~@3 [bb2,d3,f3]@2 ~@4 [c3,e3,g3]@4"
   end
 end
 ```
@@ -446,7 +446,7 @@ effect "THREE STRINGS"
   knob RING = 70
   let hit = (left + right) / 2
   let total = 0
-  repeat 3 as i
+  for i in 0..3
     total = total + string(hit, 110 * pow(2, i * 7 / 12), 0.9 + 0.095 * RING)
   end
   left = left * 0.5 + total * 0.4
@@ -764,7 +764,7 @@ effect "GRAINS"
   let ratio = exp2(scaled(PITCH) / 12)
   let clock = phaseHz(1 / size)
   let sum = 0
-  repeat 2 as i
+  for i in 0..2
     sum = sum + grain(past, (clock + i / 2) % 1, size, spread, ratio, i)
   end
   write(past, (left + right) / 2)
@@ -938,7 +938,7 @@ design.dsp name="SWAP" knobs=["P1", "P2", "P3", "P4"] nodes=[
   ["input", "L", "output", "R"],
   ["input", "R", "output", "L"]
 ]
-track.select t=2
+track.select track=2
 design.use
 ```
 
@@ -1085,7 +1085,7 @@ end
 ```
 
 ```result
-Line 2: AN EFFECT IS NUMBERS ONLY
+Line 2: An effect is numbers only
 ```
 
 A line can be written once for each sample.
@@ -1127,7 +1127,7 @@ end
 ```
 
 ```result
-Line 3: THE KNOBS, LINES AND STATES COME FIRST
+Line 3: The knobs, lines and states come first
 ```
 
 `repeat` needs a fixed number, because the compiler writes the turns out.
@@ -1142,7 +1142,7 @@ end
 ```
 
 ```result
-Line 3: REPEAT IN AN EFFECT: A NUMBER, 0 TO 64 (IT IS WRITTEN OUT)
+Line 3: Repeat in an effect: a number, 0 to 64 (it is written out)
 ```
 
 ## Related topics
