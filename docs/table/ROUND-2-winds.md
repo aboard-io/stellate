@@ -66,4 +66,4 @@ thirteenth. The clarinet drowns from below while its high notes go on, is hummed
 - What a blow broke is not kept in the song (`wears`), as a piano's is: it is whole again in the next round.
 - An axe from straight over the trombone meets the horn and not the glass. The boot breaks the tank from the side.
 - `near` waits for `claude/table-strings-2`, which has the camera. It was tried in a merged copy with that branch's own test, at 1440 and 390.
-- `ui/table/things.js` has to be made again after that merge (`node tools/table-things.mjs`).
+- `ui/table/things.js` is written by a tool and conflicts in that merge: make it again (`node tools/table-things.mjs`).
