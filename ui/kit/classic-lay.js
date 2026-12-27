@@ -29,7 +29,7 @@ function cell(q, [k, label, o = {}], Z, phone) {
   if (as === 'wheel') return { w: Math.max(F, long(label) + 8), up: 51, down: 51 + type + 6, put: (x, y, to) => { to.wheels.push({ cap: q.wheel || q.knob, ...o, k, x, y }); to.words.push([label, x, y + 51 + type + 4, type]); } };
   if (as === 'fader' || as === 'slider') { const w = Math.max(o.w || F, as === 'slider' ? long(label) + 6 : 0), h = o.h || 120; return { w, up: h / 2, down: h / 2, put: (x, y, to) => to.controls.push({ cap: q.fader || q.knob, type, ...o, as, k, label, x, y, w, h }) }; }
   if (as === 'paddle') return { w: Math.max(56, long(label) + 8), up: 54, down: 43 + type + 4, put: (x, y, to) => to.controls.push({ cap: q.key, ...o, type, as, k, label, x, y }) };
-  const r = phone ? Math.max(Z.r, o.R || 0) : o.r || Z.r, w = Math.max(2 * r + 12, long(label) + 10), up = r + 7 + (o.names ? 15 : 0), down = r + type + 11;
+  const r = phone ? Math.max(Z.r, o.R || 0) : o.r || Z.r, w = Math.max(2 * r + 12, long(label) + 10), up = r + 7 + (o.names ? 14 : 0), down = r + type + 11;
   return { w, up, down, knob: true, put: (x, y, to) => to.controls.push({ model: o.names ? 'selector' : q.model || 'knurl', cap: q.knob, point: q.point, ...o, as: undefined, k, label, type, x, y, r, w, h: r + 7 + down, now: !!o.names }) };
 }
 /** cells in as many lines as they need in W, as even as they go: [[cells], ...], all in columns when they fit them */
@@ -40,7 +40,7 @@ function lines(cells, w) {
   }
 }
 const nat = (cells, w) => { const l = lines(cells, w); return l.even && l.out.length > 1 ? w : Math.min(w, most(l.out, x => sum(x, c => c.w))); };
-const HEAD = Z => Z.title + 14;
+const HEAD = Z => Z.title + (Z.finger > 40 ? 14 : 12);
 /** a group at X, Y in W: how high it is. With TO it is put there */
 function group(g, x, y, w, Z, to, lead = 0) {
   const [title, cells] = g, l = lines(cells, w); let at = title ? HEAD(Z) : 0; if (to && title) to.titles.push([title, x, y, w]);
@@ -75,8 +75,8 @@ function made(id, q, phone) {
       l.forEach((g, i) => { row(g, x, at, w, Z, to); at += tall[i] + Math.min(gap, 40); });
     }
   }
-  const T = (P, t, x, y, size, more) => P.word(t, x, y, { size, track: 0.08, ...more });
-  return { face: q.face, w: G.w, h: G.h, long: phone, pen: root.S88Type.nib(Z.type), ink: q.ink, laneInk: q.laneInk, bands: own.bands, eyes: q.eyes, lay: G, controls: to.controls.concat(own.controls || []), wheels: to.wheels, programs, keys: own.keys, line: own.line, jacks: own.jacks, voices: q.voices,
+  const band = (x, y) => (own.bands || []).find(b => x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3]), T = (P, t, x, y, size) => { const d = P.word(t, x, y, { size, track: 0.08 }), b = band(x, y); return b ? `<g style="--pt-ink:${b[4]}">${d}</g>` : d; };
+  return { face: q.face, w: G.w, h: G.h, long: phone, pen: root.S88Type.nib(Z.type), ink: q.ink, laneInk: q.laneInk, bands: own.bands, eyes: q.eyes, lay: G, controls: to.controls.concat(own.controls || []), wheels: to.wheels, programs, keys: own.keys, line: typeof own.line === 'function' ? own.line(G) : own.line, jacks: own.jacks, voices: q.voices,
     tick: G.scene ? G.scene.tick : q.tick && ((box, track, face, hand) => q.tick(box, track, face, hand, G)),
     body: (P, face) => q.body(P, face, G) + (G.scene ? (phone ? '' : P.plate(...G.box, '#22242a', 'satin', 4, 'cl-inset')) + G.scene.still(face) : ''),
     print: (P, face) => (phone || q.noName ? '' : P.word(q.name, 24, 34, { size: 17, track: 0.3, wide: 1.06, pen: 2.1, anchor: 'start' })) + to.titles.map(([t, x, y, w]) => P.word(t, x + 2, y + Z.title, { size: Z.title, track: 0.16, anchor: 'start', pen: 1.9 }) + P.line(x + 2, y + Z.title + 6, x + w - 2, y + Z.title + 6)).join('') + to.words.map(([t, x, y, size]) => T(P, t, x, y, size)).join('') + (q.print ? q.print(P, face, G) : ''),
