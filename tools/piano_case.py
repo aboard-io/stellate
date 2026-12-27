@@ -19,6 +19,7 @@ part: places as three uint16 between lowest and highest, normals as three int8 a
 """
 import bpy, bmesh, json, math, struct, sys
 from mathutils import Matrix, Vector
+from mathutils.geometry import tessellate_polygon
 
 source, target = sys.argv[sys.argv.index('--') + 1:][:2]
 MIDDLE, FRONT, STAY, TAIL = 1.1, -62.4, -10.0, 118.8   # the model's own: its middle, its front, from where it is stretched, its tail
@@ -316,8 +317,50 @@ for corners, _ in tris:
     c = [(m @ (p - Vector((low.x, (top.y + low.y) / 2, low.z))), m @ n) for p, n in corners]
     put('prop', c, bend=False)
 
+def faces(v, i):
+    """the flat faces that lie level, divided anew: the old way of dividing them goes across the bend, now that it is deeper"""
+    level, rest = {}, []
+    for t in (i[k:k + 3] for k in range(0, len(i), 3)):
+        n, y = v[t[0]][1].y, v[t[0]][0].y
+        if all(abs(v[k][1].y) > 0.985 and abs(v[k][0].y - y) < 0.02 and v[k][1].y * n > 0 for k in t):
+            level.setdefault((round(y, 1), n > 0), []).append(t)
+        else:
+            rest += t
+    for (y, upward), ts in level.items():
+        name = {k: tuple(round(e, 2) for e in v[k][0]) for t in ts for k in t}
+        first = {}
+        for k, p in name.items():
+            first.setdefault(p, k)
+        edges = set()
+        for t in ts:
+            q = [first[name[k]] for k in t]
+            for e in zip(q, q[1:] + q[:1]):
+                if (e[1], e[0]) in edges:
+                    edges.discard((e[1], e[0]))
+                elif e[0] != e[1]:
+                    edges.add(e)
+        after, loops = dict(edges), []
+        if len(after) != len(edges) or set(after) != set(after.values()):   # (two outlines touch: it is left as it was)
+            rest += [k for t in ts for k in t]
+            continue
+        while after:
+            k = next(iter(after))
+            loop = []
+            while k in after:
+                loop.append(k)
+                k = after.pop(k)
+            loops.append(loop)
+        flat = [k for loop in loops for k in loop]
+        for t in tessellate_polygon([[Vector((v[k][0].x, v[k][0].z, 0)) for k in loop] for loop in loops]):
+            a, b, c = (flat[k] for k in t)
+            up = (v[b][0] - v[a][0]).cross(v[c][0] - v[a][0]).y > 0
+            rest += [a, b, c] if up == upward else [a, c, b]
+    return rest
+
+
 total, head, blobs = 0, {}, []
 for name, (v, i, _) in sorted(parts.items()):
+    i = faces(v, i) if name in ('board', 'lid', 'case', 'inside') else i
     lo = [min(p[k] for p, _ in v) for k in range(3)]
     hi = [max(p[k] for p, _ in v) for k in range(3)]
     head[name] = [len(v), len(i), [round(e, 4) for e in lo], [round(e, 4) for e in hi]]

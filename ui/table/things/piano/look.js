@@ -147,10 +147,12 @@ S88TableLook('piano', {
     const n = lidAt(value('LID')), pts = [[-137, 0, -72], [-137, 0, 72], [118, 0, -40]]; for (const y of [64, 101]) for (const [x, z] of [[-137, -78], [-137, 78], [-60, 78], [100, -78], [137, -45], [128, -6], [60, 17]]) pts.push([x, y, z]);
     if (n === 1 || n === 2) for (const [x, z] of [[-86, 78], [-55, 75], [0, 32], [60, 17]]) pts.push(onLid(x, z - EDGE[0], LID[n])); return pts;
   },
+  /** where a second look is to look, over the keys around z: at the hammers, dampers and strings that belong to them. null when the lid is shut */
+  works(value, z) { if (lidAt(value('LID')) === 0) return null; let k = LOW; while (k < LOW + KEYS - 1 && keyAt(k) < z) ++k; const a = struck(k) + 0.02; return { at: [STRIKE + 2.5, high(k, a) - 1.5, place(k, a)[2]], pitch: 0.86 }; },
   /** what to look at to have a part of it close: { pts: [[x, high, z]], pitch }. wide: how many centimetres fit */
   close(what, at, wide) {
     const w = wide / 2, mid = (z, most) => clamp(z, -most + Math.min(w, most), most - Math.min(w, most));
-    if (what === 'keys') { const z = mid(at, 62); return { pts: [[-135, LAP, z - w], [-135, LAP, z + w], [-102, 100, z - w], [-102, 100, z + w]], pitch: 0.92 }; }
+    if (what === 'keys') { const z = mid(at, 62); return { pts: [[-135, LAP, z - w], [-135, LAP, z + w], [-120, LAP, z - w], [-120, LAP, z + w], [-115, 81.5, z]], pitch: 0.95 }; }
     if (what === 'pedals') return { pts: [[-120, 0, -w], [-120, 0, w], [-100, 26, -w], [-100, 26, w]], pitch: 0.3 };
     const z = mid(at[1], 70), x = clamp(at[0], -96 + w * 0.6, 100); return { pts: [[x - w * 0.6, OVER, z - w], [x - w * 0.6, OVER, z + w], [x + w * 0.6, OVER, z - w], [x + w * 0.6, OVER, z + w]], pitch: 1.12 };
   },
@@ -185,7 +187,7 @@ S88TableLook('piano', {
   draw(P, t) {
     const q = t.keep, ease = (k, to, rate) => { const was = q[k] ?? to; return (q[k] = was + (to - was) * Math.min(1, t.dt * rate)); };
     const BLACK = [0.012, 0.012, 0.014], IRON = [0.50, 0.345, 0.135], px = t.px ?? 8, near = px > 6.5, mid = px > 2.4; // (px: how many pixels a centimetre of it is)
-    P.part('case', 'enamel', BLACK); P.part('brass', 'metal', 'brass'); P.part('inside', 'wood', [0.27, 0.125, 0.055]); P.part('board', 'wood', [0.70, 0.485, 0.235]); P.part('plate', 'metal', IRON); P.part('fall', 'enamel', BLACK);
+    P.part('case', 'enamel', BLACK); P.part('brass', 'metal', 'brass'); P.part('inside', 'wood', [0.27, 0.125, 0.055]); P.part('board', 'wood', [0.56, 0.385, 0.19]); P.part('plate', 'metal', IRON); P.part('fall', 'enamel', BLACK);
     P.part('web', 'metal', IRON); P.part('bars', 'metal', IRON); P.part('bridges', 'wood', [0.46, 0.27, 0.12]); P.part('caps', 'dark', [0.045, 0.04, 0.036]); P.part('hollow', 'dark', [0.02, 0.018, 0.016]); P.part('rail', 'wood', [0.30, 0.16, 0.07]); P.part('rest', 'enamel', BLACK);
     P.part('cloth', 'felt', [0.10, 0.012, 0.018], { x: BACK + 0.2, y: LAP + 0.4 });
     if (near) { P.part('holds', 'metal', 'brass'); P.part('pins', 'steel', 'steel'); P.part('hitch', 'steel', 'steel'); P.part('studs', 'steel', 'steel'); }

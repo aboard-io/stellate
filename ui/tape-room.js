@@ -387,7 +387,7 @@ function make(canvas) {
   const SUN = [-26, 92, 38]; let lvp = null, sun = SUN, big = '';
   /** the lamp over the table hangs over what is looked at, and is as large as that */
   const hang = () => { ({ sun, lvp } = S.studio.sun(S.view.d + 1.6 * (S.view.h || 0), S.sunYaw || 0)); S.crisp = S.view.d < 1500; S.reach = Math.max(82, S.view.d * 0.42); };
-  const common = (pr, vp, flip) => { gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); S.studio.light(pr); if (pr === P.solid || pr === P.tape) seen.bind(pr); if (flip) gl.uniform3f(pr.u('eye'), S.eye[0], -S.eye[1], S.eye[2]); gl.uniform1f(pr.u('flipY'), flip ? 1 : 0); gl.uniform1f(pr.u('fade'), 1); 
+  const common = (pr, vp, flip) => { gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); S.studio.light(pr); if (pr === P.solid || pr === P.tape) seen.bind(pr); if (flip) gl.uniform3f(pr.u('eye'), S.eye[0], -S.eye[1], S.eye[2]); else if (S.eye2) gl.uniform3fv(pr.u('eye'), S.eye2); gl.uniform1f(pr.u('flipY'), flip ? 1 : 0); gl.uniform1f(pr.u('fade'), 1); 
     };
   const maps = pr => { gl.uniform1i(pr.u('map'), 0); gl.uniform1i(pr.u('close'), 2); gl.uniform3fv(pr.u('part0'), S.close); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, closeTex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mapTex); gl.uniform1f(pr.u('pos'), S.pos); gl.uniform1f(pr.u('have'), S.have); };
   const drawLine = () => { const pr = P.line; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniform2f(pr.u('org'), S.view.x, S.view.y); gl.uniform2f(pr.u('size'), S.w / 2, S.h / 2); gl.uniform1f(pr.u('tall'), S.unit * TALL * 0.8); maps(pr); gl.bindVertexArray(lineVao); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -466,7 +466,14 @@ function make(canvas) {
     S.studio.floor(S.crisp && pace.level < 2); drawFeet(); S.studio.draw(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); if (S.table.dish > 0) { const on = S.table.things.filter(Path.wraps), cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
       for (const [id, g] of [[S.over, 0.22], [S.sel, 0.75]]) { const q = id && spot(id); if (!q) continue; { const w = screen([q.x, 0, q.z])[2]; if (w < 0.5) continue; q.r = Math.max(q.r, 11 * w / S.unit); } gl.uniformMatrix4fv(pr.u('model'), false, place(q.x - X, 0.02, q.z - Z, 0, q.r, 1, q.r)); gl.uniform3fv(pr.u('col'), [1, 0.62, 0.22]); gl.uniform1f(pr.u('glow'), g); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } gl.depthMask(true); }
     gl.disable(gl.BLEND); const ribbon = S.unit * TALL / S.view.d > 3.2; drawSolids(S.vp, false); if (ribbon) drawTape(S.vp, false, false); drawSolids(S.vp, false, true);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); if (ribbon) drawTape(S.vp, false, true); drawSpots(S.vp, S.spots, S.right, S.up); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); if (ribbon) drawTape(S.vp, false, true); drawSpots(S.vp, S.spots, S.right, S.up); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); second();
+  }
+  /** a second look, in a part of the picture: at what stands there too, and does not show from here (S.window: see window() below) */
+  function second() {
+    const q = S.window; if (!q) return; const [l, t, w, h] = q.rect, k = canvas.width / S.w, F = 0.3, far = q.wide / 2 / (Math.tan(F / 2) * w / h), to = [q.at[0] - S.view.x, q.at[2], q.at[1] - S.view.y];
+    const from = [to[0] + Math.sin(q.yaw) * Math.cos(q.pitch) * far, to[1] + Math.sin(q.pitch) * far, to[2] + Math.cos(q.yaw) * Math.cos(q.pitch) * far], vp = mul(persp(F, w / h, far * 0.3, far * 4), lookAt(from, to, [0, 1, 0]));
+    const box = [Math.round(l * k), Math.round(canvas.height - (t + h) * k), Math.round(w * k), Math.round(h * k)]; gl.viewport(...box); gl.scissor(...box); gl.enable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    S.eye2 = from; drawSolids(vp, false); drawSolids(vp, false, true); S.eye2 = null; gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, canvas.width, canvas.height); gl.bindVertexArray(null);
   }
   /** what comes off the tape at a log: flakes, falling, and gone */
   function dust(dt) {
@@ -506,6 +513,8 @@ function make(canvas) {
   return {
     /** close to these places, [[x, y, how high], ...], seen from there: soon there, for a hand is waiting */
     near: (pts, yaw, pitch) => look(holding(pts, { ...S.view, yaw: yaw - (tall() ? Math.PI / 2 : 0), pitch }, 1), true),
+    /** a second look, or null: { rect: [left, top, wide, high] px of the canvas, at: [x, y, how high], yaw, pitch, wide: cm across } */
+    window: q => { S.window = q; },
     /** where it is all seen from: [x, how high, y] */
     eye: () => { const e = standing(S.view).eye; return [S.view.x + e[0], e[1], S.view.y + e[2]]; },
     draw, pick, floor, marks, state: S, gl,
