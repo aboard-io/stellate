@@ -67,3 +67,12 @@ test('a clip that is sung differently has all of its take, and so has a tape: th
   const d = await away(x); d.call('sungJobs'); d.call('setSong', songOf([clip])); assert.equal(d.call('sungJobs').length, 0, 'not before the take is here'); d.play(0.5); d.settle(); assert.equal(d.call('sungJobs').length, 1);
   const c = await engine({ 1: x }); c.call('setSong', songOf([clip])); assert.equal(c.put(1, { ...meta, away: 1, frames: x.length / 2 }, new Float32Array(0)), -1);
 });
+test('a 16-bit recording kept in 16 bits is the same to the last sample, streamed or whole, in half the memory', async () => {
+  const q = Int16Array.from(take, (v, i) => (i % 40001 ? Math.round(v * 32768) : -32768)), x = Float32Array.from(q, v => v / 32768), MB = [];
+  const e = [await whole(x), await engine({}), await away(x), await engine({ 1: q })];
+  for (let k = 0; k * PART * 2 < x.length; ++k) e[1].put(1, { ...meta, pack: 1, more: +!!k, open: +((k + 1) * PART * 2 < x.length) }, part(x, k));
+  e[3].put(1, { ...meta, pack: 1, away: 1, frames: x.length / 2 }, new Float32Array(0));
+  const out = e.map(e => { begin(e, [{ len: 700000 }, { at: 20, from: 1200000 }]); const was = e.play(9); MB.push(e.inUse() / 1048576); return was; });
+  assert.ok(loud(out[0]) > 0.02); for (const k of [1, 2, 3]) assert.equal(far(out[0], out[k]), 0, 'the ' + k + 'th');
+  console.log('     in use: ' + MB.map(n => n.toFixed(1)).join(', ')); assert.ok(MB[1] < MB[0] - 10 && MB[3] < MB[2] - 0.7, MB.join(' '));
+});

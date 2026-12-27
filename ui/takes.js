@@ -48,7 +48,10 @@ async function put(id, meta, frames, part) {
   }
   await M.refreshTakes(); return id;
 }
-const add = async (meta, data) => (await first, put(0, meta, data.length / 2, k => data.slice(k * PART * 2, (k + 1) * PART * 2)));
+/** is every sample one that 16 bits hold exactly? They are in a 16-bit WAV, at its own rate */
+const sixteen = data => { for (let i = 0; i < data.length; ++i) { const v = data[i] * 32768; if (v !== Math.round(v) || v > 32767 || v < -32768) return false; } return data.length > 0; };
+/** (a recording that 16 bits hold is kept in them, here and in the engine: the same sound in half the memory) */
+const add = async (meta, data) => (await first, put(0, sixteen(data) ? { ...meta, pack: 1 } : meta, data.length / 2, k => data.slice(k * PART * 2, (k + 1) * PART * 2)));
 
 // ======================================================================= kept in this browser
 let dbp = null;
@@ -64,7 +67,7 @@ const tapeOf = s => { const t = s && s.tapeTable && s.tapeTable.tape; return t ?
 const idsOf = s => { const out = new Set(); for (const t of sounding(s)) { if (t.freeze) out.add(t.freeze.media); for (const c of t.clips || []) if (c.media > 0) out.add(c.media); for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0) out.add(l.media); } for (const id of tapeOf(s)) out.add(id); return out; };
 async function keepOne(id) {
   const t = info(id); if (!t || t.kind === 'CUBE') return;
-  await read(id, async (x, at) => { await tx('readwrite', (_, p) => p.put(t.pack ? Int16Array.from(x, v => Math.max(-32767, Math.min(32767, Math.round(v * 32768)))) : x.slice(), [id, at / PART])); });
+  await read(id, async (x, at) => { await tx('readwrite', (_, p) => p.put(t.pack ? Int16Array.from(x, v => Math.max(-32768, Math.min(32767, Math.round(v * 32768)))) : x.slice(), [id, at / PART])); });
   const rec = { id, name: t.name, bpm: t.bpm, rate: t.rate, ...(t.pack ? { pack: 1 } : {}), frames: t.frames, made: Date.now() };
   await tx('readwrite', k => k.put(rec)); kept.add(id); if (known) known.set(id, rec);
   if (await away(rec)) await M.refreshTakes();
