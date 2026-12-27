@@ -19,7 +19,7 @@ const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => 
 
 const SHELVES = [
   ['sounds', 'Sounds', 'pSound', 'Instruments and drum kits'], ['effects', 'Effects', 'fx:HALL', 'For one sound, or shared by all'], ['parts', 'Parts', 'T_TABLE', 'What sounds and patterns are made of'],
-  ['songs', 'Songs', 'pSong', 'Whole songs and scores to open'], ['genres', 'Genres', 'pBand', 'Each writes a new song'], ['racks', 'Racks', 'T_OSC', 'Modules patched with cords'], ['studios', 'Studios', 'studioOsc', 'Rooms to play and build in'], ['pictures', 'Pictures', 'pVid', 'For the video that plays with a song'],
+  ['songs', 'Songs', 'pSong', 'Whole songs and scores to open'], ['genres', 'Genres', 'pBand', 'Each writes a new song'], ['racks', 'Racks', 'T_OSC', 'Synths, drum machines and modular racks to put on a track'], ['studios', 'Studios', 'studioOsc', 'Rooms to play and build in'], ['pictures', 'Pictures', 'pVid', 'For the video that plays with a song'],
   ['learn', 'Learn', 'mCOURSE', 'Lessons to do'], ['scripts', 'Scripts', 'studyCode', 'SPL to read, run and change'], ['commands', 'Commands', 'grid16', 'Everything the app can do, by name'],
 ];
 // a shelf of the sounds' library, and the shelf here
@@ -47,9 +47,10 @@ async function mine(add) {
   for (const x of await own('patches')) if (x.patch) add('sounds', 'Yours', { id: 'mine:patches/' + x.name, name: g.nice(x.name), says: msg('browse-sound'), icon: 'synth:OSC', hear: true, use: true, del: () => L.api('deletePreset', 'patches', x.name), kept: { kit: false, ops: (s, t = 0) => [O.set(['tracks', t, 'patch'], M.patch(O.clone(x.patch)))] } });
   for (const x of await own('kits')) if (x.kit) add('sounds', 'Yours', { id: 'mine:kits/' + x.name, name: g.nice(x.name), says: msg('browse-kit'), icon: 'synth:KIT', hear: true, use: true, del: () => L.api('deletePreset', 'kits', x.name), kept: { kit: true, ops: (s, t = 0) => [O.set(['tracks', t, 'kit'], x.kit.map((p, k) => M.patch({ note: 36 + k, ...O.clone(p) })))] } });
   for (const x of root.S88Hosts.saved()) {
-    add('sounds', x.family || 'Yours', {
+    // (a preset of a rack stands with the racks, under its synth)
+    add(x.of ? 'racks' : 'sounds', x.of ? 'Yours' : x.family || 'Yours', {
       id: 'mine:instruments/' + x.name, name: x.name,
-      says: msg('browse-instrument'), icon: 'studioOsc', use: true, hear: x.id === 'rack',
+      says: msg('browse-instrument'), icon: x.of ? 'synth:RACK' : 'studioOsc', use: true, hear: x.id === 'rack',
       del: () => root.S88Hosts.forget(x.name), saved: x
     });
   }
@@ -254,6 +255,11 @@ function carryOut(c, t, told) {
 // Stopping an audition is independent of cancelling a choice still loading.
 let useTurn = 0;
 function cancelUse() { ++useTurn; }
+/** the instrument with a page of its own that E is, as instrument.load knows it (ui/os/app/rack-presets.js): a rack, a drawn synth, a drum
+ * machine, or a preset of your own. '' is none */
+const plug = e => e?.saved ? 'mine:instruments/' + e.saved.name : e?.src?.kind !== 'rack' ? '' : e.src.kit ? (e.item ? 'kit:' + e.item.name : '') : 'rack:' + e.src.id;
+/** whether track T can have it: a drum machine goes on the drums, and the rest where keys play */
+const fits = (e, t) => { const tr = M.song.tracks[t]; return !!tr && (e.src?.kit || e.saved?.id === 'drums' ? tr.mode === 3 : tr.mode < 3); };
 /** put on sound T, or opened as the song. One step of undo */
 const use = (e, t, at = {}) => { const going = putOn(e, t, at); return root.S88Loading?.after.wait('use', going) || going; };
 async function putOn(e, t, at) {
@@ -262,6 +268,16 @@ async function putOn(e, t, at) {
   stop();
   const tr = M.song.tracks[t], i = itemOf(e);
   try {
+    // (an instrument that this track cannot have comes on one of its own)
+    const id = at.clip == null && at.pad == null && plug(e);
+    if (id) {
+      const fresh = at.add || !fits(e, t), n = M.song.tracks.length, was = tr && g.nice(tr.name);
+      if (await C.exec(fresh ? 'instrument.add' : 'instrument.load', fresh ? { id } : { id, t }) === false || M.song.id !== song) return false;
+      const on = fresh ? n : t; if (!M.song.tracks[on]) return false;
+      Object.assign(g.U, { t: on, tab: 'sound', ...(innerWidth > 820 ? { shut: false } : {}) }); A.U.track = on; g.paint();
+      g.say(fresh ? msg('browse-is-new', { name: e.name }) : msg('browse-is-now', { track: was, name: e.name })); g.hearSoon(on);
+      return true;
+    }
     if (at.add) return await useNew(e, t, current);
     // (one drum goes on the pad that has its like, or on the pad in front)
     const drum = at.pad == null && tr.mode === 3 && !e.hit && root.S88LibraryPreview?.single(e);
@@ -293,15 +309,6 @@ async function putOn(e, t, at) {
       return true;
     }
     if (e.host) { const was = g.nice(tr.name); if (C.exec('track.studio', { t, id: e.host.id, name: e.host.title, ...(e.now ? { state: e.now() } : {}) }) === false) return false; g.U.t = t; g.enter('room:face'); g.say(msg('browse-is-now', { track: was, name: e.name })); return true; }
-    if (e.saved) {
-      const d = await root.S88Hosts.read(e.saved.src);
-      if (!current() || !M.song.tracks[t]) return false;
-      if (d.error) throw new Error(d.error);
-      if (C.exec('instrument.put', { t, data: d.data }) === false) return false;
-      g.say(msg('browse-is-now', { track: g.nice(tr.name), name: e.name }));
-      g.hearSoon(t);
-      return true;
-    }
     if (e.kept) {
       if (e.kept.kit !== (tr.mode === 3))
         throw new Error(msg(e.kept.kit ? 'browse-a-kit-goes-on-the-drums' : 'browse-not-the-drums'));
@@ -521,7 +528,7 @@ const all = { ready: () => coming || (coming = make().catch(e => { coming = null
 const listed = e => byId.get(e.id) === e || !!e.hit, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t, { pad, clip, add } = {}) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t, ...(pad != null ? { pad } : {}), ...(clip != null ? { clip } : {}), ...(add ? { add } : {}) }) : use(e, t, { pad, clip, add })), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
 return {
   ready: all.ready, get shelves() { return shelves; }, get: all.get, search, found, /** of a group, at first */ few: 6, ...byName,
-  sample: heardAs, audition: hear, watchHearing: H.watch, stop, end: H.end, cancelUse, circuitOps, again, get on() { return H.on; },
+  sample: heardAs, audition: hear, watchHearing: H.watch, stop, end: H.end, cancelUse, plug, fits, circuitOps, again, get on() { return H.on; },
   /** the pointer is on it, or has gone; or it is on its way there */
   point: e => { if (H.on !== e.id) listed(e) ? C.exec('library.hear', { id: e.id, point: true }) : H.point(e); }, leave() { if (H.pointing) C.exec('library.hush', {}); }, come: H.come, get auto() { return H.auto; },
   family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null

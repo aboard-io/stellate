@@ -809,6 +809,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Movement](../effects-rack.md#movement), The effects rack
 - [Movement of a sound](ref-controls.md#movement-of-a-sound), Controls
 - [Moving a delay without a click](../effects.md#moving-a-delay-without-a-click), The effect block
+- [Moving a knob](../racks.md#moving-a-knob), Modular racks
 - [Moving a setting](../pump.md#moving-a-setting), Pump
 - [Moving a song between a phone and a computer](../phone.md#moving-a-song-between-a-phone-and-a-computer), STELLATE on a phone
 - [Moving about with a finger](../phone.md#moving-about-with-a-finger), STELLATE on a phone
@@ -896,13 +897,14 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Open a filter through a bar](../spl-cookbook.md#open-a-filter-through-a-bar), Recipes
 - [Opening a MIDI file](../midi.md#opening-a-midi-file), MIDI
 - [Opening a page](../synth-book.md#opening-a-page), Synth Book
-- [Opening a rack](../racks.md#opening-a-rack), Modular racks
+- [Opening a rack as a room](../racks.md#opening-a-rack-as-a-room), Modular racks
 - [Opening a Scala file](../tunings.md#opening-a-scala-file), Tunings and scales
 - [Opening a score](../scores.md#opening-a-score), Taking scores apart
 - [Opening a studio](../studios.md#opening-a-studio), Studios and rooms
 - [Opening and running a script](../spl-tools.md#opening-and-running-a-script), Tools
 - [Opening MIDI and MusicXML](../files.md#opening-midi-and-musicxml), Songs and files
 - [Opening STELLATE](../setting-up.md#opening-stellate), Setting up
+- [Opening the case](../racks.md#opening-the-case), Modular racks
 - [Opening the manual](../about-manual.md#opening-the-manual), About this manual
 - [Operator](../song-format.md#operator), The song format
 - [Operator algorithms](ref-algorithms.md)
@@ -973,6 +975,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Play](../products.md#play), The seven products
 - [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver
 - [Playing a studio from a track](../studios.md#playing-a-studio-from-a-track), Studios and rooms
+- [Playing a synth or a rack on a track](../racks.md#playing-a-synth-or-a-rack-on-a-track), Modular racks
 - [Playing four chords](../chords.md#playing-four-chords), Chords and voices
 - [Playing four operators as layers](../sound.md#playing-four-operators-as-layers), The sound of a track
 - [Playing from the keys](../midi.md#playing-from-the-keys), MIDI
@@ -985,6 +988,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [POST OFFICE](ref-inserts.md#post-office), Insert effects
 - [Precedence](../spl-expressions.md#precedence), Expressions
 - [Prepare a piano](../studios.md#prepare-a-piano), Studios and rooms
+- [Presets](../racks.md#presets), Modular racks
 - [Processing for effects](../memory.md#processing-for-effects), Memory and the budget
 - [Programs inside a song](../spl.md#programs-inside-a-song), SPL, a tour
 - [PROGRESSION](ref-mangles.md#progression), Mangles

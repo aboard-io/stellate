@@ -84,7 +84,7 @@ const html = (face, o) => {
 // ---- under the hand
 let live = null;
 let kept = new Map(); // (each drawing that has its hands: what ends them, and what of it moves)
-const still = () => { if (!live) return; root.cancelAnimationFrame(live.frame); live.level.stop(); live.wave.stop(); live = null; };
+const still = () => { if (!live) return; root.cancelAnimationFrame(live.frame); clearTimeout(live.nap); live.level.stop(); live.wave.stop(); live = null; };
 function stop() { for (const q of kept.values()) q.end(); kept.clear(); still(); }
 /** FACES in EL under the hand. A drawing that is still the one it was keeps the hands it has */
 function bind(el, faces, hand) {
@@ -107,9 +107,12 @@ function bind(el, faces, hand) {
   if (live && live.list.length === list.length && list.every((q, i) => q === live.list[i])) return;
   still(); if (!list.length) return;
   // (what moves on a drawing: its scope and its needle are the track's own sound)
-  const own = () => (T().sounds(hand.track) ? { t: hand.track } : null), L = live = { list, frame: 0, level: T().level(own), wave: T().wave(own), needle: T().needle(), pace: T().pace(el) };
+  const own = () => (T().sounds(hand.track) ? { t: hand.track } : null), L = live = { list, frame: 0, nap: 0, woke: 0, level: T().level(own), wave: T().wave(own), needle: T().needle(), pace: T().pace(el) };
   const run = ts => {
     if (live !== L) return; if (!list[0].svg.isConnected) { stop(); return; }
+    // (a second after its last sound nothing on it moves: then it looks a few times a second whether it is played, and draws nothing)
+    if (T().sounds(hand.track) || list.some(q => q.held()) || !L.woke) L.woke = ts || 1;
+    else if (ts - L.woke > 1000) { L.nap = setTimeout(() => { L.frame = root.requestAnimationFrame(run); }, 120); return; }
     L.frame = root.requestAnimationFrame(run); // (first: a fault in one frame does not stop the rest)
     const secs = L.pace.due(ts); if (secs) { const on = T().sounds(hand.track), loud = T().loud(L.level.rms()), vu = T().still() ? L.needle.at(loud) : L.needle.to(loud, secs), wave = on ? L.wave.samples() : null; for (const q of list) SH().show(q.svg, q.page, q.st, { on, vu, wave, held: q.held(), step: -1 }); }
   };

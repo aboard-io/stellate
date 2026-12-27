@@ -10,18 +10,50 @@ Use a rack to build a sound whose parts and order you choose. A rack plays a tra
 
 Some racks are cases in which you can move every module. Others are one [whole instrument](#whole-instruments) with a panel of its own, such as Walnut, and you turn its knobs.
 
-## Opening a rack
+## Playing a synth or a rack on a track
 
-To open a rack and play it:
+1. Choose a track.
+2. Click **Racks** in the browser.
+   Each synth, drum machine and modular cabinet has its picture. Rest the pointer on a name to hear it.
+3. Click a name.
+   It plays the track, and its panel appears in **Devices**. If the track holds recordings or drums, the synth goes on a new track.
 
-1. Show the browser with the button at the left of the bar, or press B.
-2. Click **Racks**.
-   The groups appear, such as **Eurorack** and **Whole instruments**.
-3. Click a group.
-4. Click a rack, for example **Acid case** in **Eurorack**.
-5. Click **Open**.
+You can also drag a name onto a track, or below the tracks for a new one. **+ Add track**, then **Rack or synth**, does the same.
+
+Drag the knobs and sliders of the panel and click its keys. The button with four corners makes the panel as large as the page, and the name of the synth there goes back. On a phone, tap the panel to enlarge it, and drag sideways to see the rest.
+
+### Presets
+
+The arrows above the panel step through the presets of the synth, and the name between them opens the list. A dot beside the name means that something has changed since the preset was saved.
+
+**Save** writes over a preset of your own. A preset that came with the app stays as it is, so there the button is **Save as…** and asks for a name. A preset keeps everything: the settings, the sequencer, the cables and the modules that you added.
+
+Your presets stand under their synth in **Racks**, and work in every song. **Export preset** and **Import preset…** in the list take one to another computer. Each track has its own copy of the synth, so a knob turned on one leaves the others alone.
+
+### Moving a knob
+
+Right-click a control, or hold it, for an LFO, an envelope, a line over the song or a MIDI controller. An LFO can also be dragged onto the control. Up to twelve controls of a synth can be moved at a time.
+
+### Opening the case
+
+A synth is closed at first. To add modules to it:
+
+1. Make its panel as large as the page.
+2. Click **Open the case**.
+   The synth stands in a modular case with room beside it, and its jacks are in a strip at its side. It sounds as it did.
+3. Click **Modules**, and then a module.
+4. [Run a cable](#connecting-modules-with-cables) from the module to a jack of the synth.
+
+**Save as…** keeps the case as a preset of your own. **Undo** closes it again.
+
+## Opening a rack as a room
+
+To look at a rack before it has a track:
+
+1. Rest the pointer on its name in **Racks**, and click the three dots.
+2. Click **Open as a room**.
    The rack opens on a new track, which is there only while you look.
-6. Click a key of the keyboard under the rack.
+3. Click a key of the keyboard under the rack.
    You hear the rack. **Hold** keeps a key down until you play another.
 
 To keep the rack in the song, click **Use** at the top right. Any change to the song keeps it too: a control turned, a cable moved, a module added, notes recorded. A key that you only play does not.

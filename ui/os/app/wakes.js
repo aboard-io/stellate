@@ -8,9 +8,9 @@ const M = /** @type {any} */ (window.S88), A = /** @type {any} */ (window.S88App
 Doc.onRefused = (/** @type {string} */ why) => Host.say(why);
 Doc.rules.push((was, is) => (/** @type {any} */ (is).tapeTable ? A.tapeRule(was, is) : null));
 M.onTapeTable = () => { if (M.song?.tapeTable) A.tapeHeard(); };
-// ---- racks and the machines in them (os/app/modular.js): their beats, their room, their faces
+// ---- racks and the machines in them (os/app/modular.js): their beats, their room, their faces, their presets
 const racked = (/** @type {any} */ s) => !!s && ((s.micro || []).some((/** @type {any} */ e) => e && e.graph) || (s.tracks || []).some((/** @type {any} */ t) => t && t.units));
-for (let i = 0; i < 3; ++i) Doc.rules.push((was, song) => (racked(song) ? A.rackRules[i](was, song) : null));
+for (let i = 0; i < 4; ++i) Doc.rules.push((was, song) => (racked(song) ? A.rackRules[i](was, song) : null));
 // ---- the looper (os/app/looper.js): its loops are the song's, and its trim is this machine's
 M.onLoops = () => { if (M.song?.loops?.length || M.looper?.loops?.some((/** @type {any} */ l) => l.media > 0)) A.loopsHeard(); };
 if (M.ready && !M.plugin) M.ready.then(() => { try { if (typeof localStorage !== 'undefined' && localStorage.getItem('s88.looper')) A.loopTrim(); } catch (e) { /* none kept */ } }).catch(() => {});

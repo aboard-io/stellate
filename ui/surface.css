@@ -112,6 +112,12 @@ body { background: #f4f3ee }
 .finder .row { box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px;
   min-height: max(36px, 2.125rem); padding: 3px 12px; cursor: pointer; overflow-wrap: anywhere }
 .finder .row .ic { display: grid; place-items: center; width: 24px }
+/* (a rack is shown by its photograph) */
+.finder .row.shot { grid-template-columns: 48px minmax(0, 1fr) auto }
+.finder .row img.ic { width: 48px; height: 30px; object-fit: contain; border-radius: 3px }
+/* (a drawn synth is a sheet of paper: the part with its controls tells it from the next) */
+.finder .row.shot .ic.drawn { width: 48px; height: 30px; border-radius: 3px; background: #ece4d4 50% 32% / 152% auto no-repeat }
+.finder .row.under { padding-inline-start: 36px }
 .finder .row b { display: block; font-size: .875rem; font-weight: 600 }
 .finder .row em { display: block; font-style: normal; font-size: .8125rem; color: var(--pl-soft) }
 .finder .row small { max-width: 8.5em; font-size: .75rem; text-align: end; color: var(--pl-soft); font-variant-numeric: tabular-nums }

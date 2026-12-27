@@ -1100,6 +1100,9 @@ declare var S88Wholes: any;
 declare var S88RackLabs: any;
 /** a whole track in a rack (os/core/rack-tracks.js) */
 declare var S88RackTracks: any;
+/** the presets of an instrument with a page of its own (os/core/rack-presets.js) */
+declare var S88RackPresets: { ready(): Promise<void>; of(song: any, t: number): { of: string; title: string; id: string; name: string; mine: boolean; changed: boolean; kind: string } | null; list(of: string): { id: string; name: string; about: string; mine: boolean }[]; mark(song: any, t: number, of: string, id?: string, name?: string): any; stamp(was: any, song: any): any[] | null; sumOf(song: any, t: number): string; titleOf(of: string): string; keyOf(id: string): string; entry(id: string): any; MINE: string };
+declare var S88DrumMachines: any;
 declare var S88SynthbookLab: any;
 /** an effect as a rack's module reads it (os/core/rack-fx.js): its settings, its modes, its own MIX (null: a setting of its own), its price */
 interface RackFx {

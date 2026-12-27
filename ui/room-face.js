@@ -2,18 +2,11 @@
 // and with its microphones: take them, or what plays it, and move them. A rack or a drum machine is its real panel, with its
 // cables. Under it is every setting it has, in modules by what they are for. docs/SURFACE.md.
 // Fills S88Rooms.made.face. The drawings are ui/kit/model-pictures.js, the panels ui/rack-studio.js and ui/kit/classic-drums.js,
-// which are fetched when a rack is first opened: nothing else of the page needs them.
+// which are fetched when a rack is first seen (ui/rack-panels.js).
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
-const M = window.S88, A = window.S88App, P = window.S88Plain, CT = window.S88Controls, { h } = P, S = () => M.song, at = t => window.S88Hosts ? window.S88Hosts.at(S(), t) : null;
-const PANEL = ['hw-controls.css', 'kit/parts.css', 'kit/classic-panel.css', 'rack-studio.css', 'rack-matrix.css', 'rack-case.css', 'rack-cube.css', 'rack-whole.css', 'synthbook.css', 'west-distributor.css', 'drone-machine.css', 'fourth-hand.css', 'stellate-85.css', 'kit/hundred-panel.css', 'kit/rack.css',
-  'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/picker.js', 'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'fourth-hand-teeth.js', 'fourth-hand-art.js', 'fourth-hand.js', 'kit/keybed.js', 'stellate-85.js', 'kit/classic-line.js', 'kit/classic-pegs.js', 'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js',
-  ...['silverfish', 'boom', 'club', 'walnut', 'quintet', 'fieldcase', 'orrery', 'wavecube', 'dronelab', 'fourthhand', 'eightyfive'].map(n => 'kit/classics/' + n + '.js'), 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'kit/sketch-paper.js', 'synthbook-sheet.js', 'west-distributor.js', 'rack-whole.js', 'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js'];
-/** The panels' rules count for more than the page's plain look of a button, which would take the caps off their keys. The rules
- * stay in their own files (their pictures are found from there): each selector is only made to weigh two classes more */
-const weigh = rules => { for (const q of rules) { if (q.selectorText && !q.selectorText.includes('::') && !q.selectorText.includes('.fc-')) q.selectorText = `:is(${q.selectorText}):not(.fc-0):not(.fc-1)`; else if (!q.selectorText && q.cssRules) weigh(q.cssRules); } };
-let weighed = false; const panels = async () => { await window.S88Rooms.need(...PANEL); if (weighed) return; weighed = true; const own = PANEL.filter(f => f.endsWith('.css')); for (const q of document.styleSheets) if (q.href && own.some(f => new URL(q.href).pathname.endsWith('/' + f))) try { weigh(q.cssRules); } catch { /* it keeps the page's look */ } };
+const M = window.S88, A = window.S88App, P = window.S88Plain, CT = window.S88Controls, RP = window.S88RackPanels, { h, icon } = P, S = () => M.song, at = t => window.S88Hosts ? window.S88Hosts.at(S(), t) : null;
 /** which face a sound has: 'model', 'rack', 'drums', 'studio', or '' */
 const faceOf = (g, t) => { const tr = S().tracks[t], a = tr && at(t); return !tr ? '' : a ? a.kind : g.Z.shapeOf(tr) ? 'model' : ''; };
 
@@ -24,19 +17,7 @@ window.S88Rooms.made.face = async (el, g) => {
   /** sections of settings as modules, each with its name */
   const modules = (secs, id, most = 6) => secs.map((s, i) => ({ id: id + i, name: s.name, most, sections: [{ ...s, name: '' }] }));
   /** the knobs of a rack, a drum machine or a studio, by the part of it they are on */
-  function knobs() {
-    const T = t(), by = new Map(), c = g.color(T);
-    const group = /^((?:VOICE|LFO|FILTER|TRACK|FEEDBACK) \d+|DELAY|PULSE|ORBIT|TRAVEL|REVERB|FILTER) (.+)$/i;
-    for (const p of window.S88Hosts.panelParams(S(), T)) {
-      const own = p.module ? null : group.exec(p.name);
-      const m = p.module || p.group || (own ? own[1] : msg('face-all-of-it'));
-      by.set(m, (by.get(m) || []).concat(own ? { ...p, label: own[2] } : p));
-    }
-    const turn = (p, v, id) => { A.U.track = T; g.act('track.knob', { t: T, key: p.key, value: v }, (id || 'k') + p.key); hear(); }, digits = p => Math.max(0, 2 - Math.floor(Math.log10(Math.max(.01, Math.abs(p.max - p.min)) / 10)));
-    return [...by].map(([name, l]) => ({ name: g.nice(name), list: l.map(p => { const label = g.nice(p.label || p.name); if (p.names && p.names.length) return g.G.pick(label, p.names.map(n => g.nice(String(n))), Math.round(p.value - p.min), v => turn(p, p.min + v));
-      const log = p.curve === 'log' && p.min > 0, to = v => log ? Math.log(v / p.min) / Math.log(p.max / p.min) * 1000 : (v - p.min) / ((p.max - p.min) || 1) * 1000, from = x => { const v = window.S88Hosts.fromNorm(p, x / 1000); return p.step && !log ? Math.round(v / p.step) * p.step : v; }, step = p.step && !log ? Math.max(1, p.step / ((p.max - p.min) || 1) * 1000) : 2.5, say = x => { const v = from(x); return +v.toFixed(Math.min(3, v >= 100 ? 0 : v >= 10 ? 1 : digits(p))) + (p.unit ? ' ' + String(p.unit).toLowerCase().replace(/^hz$/, 'Hz').replace(/^db$/, 'dB').replace(/^khz$/, 'kHz') : ''); };
-      return CT.control({ id: 'fk' + T + p.key, song: 'tracks.' + T + '.host:' + p.key, k: p.key, label, about: p.name, value: to(p.value), min: 0, max: 1000, step, def: to(p.def ?? p.value), color: c, format: say, set: (x, id) => turn(p, from(x), id), done: g.paint }); }) }));
-  }
+  const knobs = () => RP.parts(g, t());
   function model() {
     const T = t(), [pic, mics] = g.Z.instrument(T), c = g.color(T), PP = ['tracks', T, 'patch'], E = (name, o) => g.G.every(PP, g.G.PF, c, name, o), side = pic.sections[0].body;
     top.className = 'fc-top'; const drawn = w => { const l = [...side(w).children]; return h('div', { class: 'fc-pics' + (l.length < 2 ? ' one' : '') }, l); };
@@ -45,7 +26,7 @@ window.S88Rooms.made.face = async (el, g) => {
   }
   async function panel(kind) {
     const T = t(), a = at(T), id = kind + T + ':' + (kind === 'studio' ? a.id : a.design ?? a.name); top.className = 'fc-panel'; if (mounted === id && top.firstChild) return; stop(); mounted = id; top.replaceChildren(h('p', { class: 'rnone', role: 'status', style: { color: '#f4f1ea' } }, msg('face-getting-its-panel')));
-    try { if (kind !== 'studio') await panels(); if (kind !== 'studio') await window.S88RackStudio.ready(); } catch (e) { failed = e.message; } if (gone || mounted !== id) return;
+    try { if (kind !== 'studio') await RP.ready(); } catch (e) { failed = e.message; } if (gone || mounted !== id) return;
     if (failed) { top.replaceChildren(h('p', { class: 'rnone', style: { color: '#f4f1ea' } }, msg('face-its-panel-did-not-load-its'))); return; }
     if (kind === 'studio') { top.replaceChildren(h('iframe', { class: 'fc-in fc-studio', title: g.nice(a.name), allow: 'autoplay; microphone; midi', src: 'room.html#track:' + T })); return; }
     const box = h('div', { class: 'fc-in' }); top.replaceChildren(box);
@@ -60,6 +41,9 @@ window.S88Rooms.made.face = async (el, g) => {
       ...(own ? [] : (a.def.choices || []).map(([k, label, opts]) => one(g.nice(label), 'state' + k, opts.map(x => [x, g.nice(String(x))]), st[k], v => set({ [k]: v })))),
       !own && a.def.face === 'frame' && st.song && one(msg('face-keys-play'), 'keysplay', st.song.tracks.map((q, i) => [i, g.nice(q.name)]).filter(([i]) => [0, 1].includes(st.song.tracks[i].mode)), st.play, v => set({ play: +v }))];
   }
+  const plugs = window.S88DawRacks(g);
+  /** the name of an instrument that has presets, which goes back to its track, and the presets themselves */
+  const named = T => (plugs.at(T) ? [h('button', { type: 'button', class: 'pl-b pl-q fc-name', 'data-k': 'back', title: msg('rack-panel-close'), 'aria-label': msg('rack-panel-close'), onclick: () => { Object.assign(g.U, { t: T, tab: 'sound', shut: false }); window.S88Surface.page.leave(); g.paint(); } }, icon('back1', 18), h('span', null, plugs.title(T))), plugs.bar(T)] : null);
   const strip = () => { low.hidden = wide; if (wide) return; const x = low.scrollLeft; low.replaceChildren(); low.className = 'fc-strip'; low.removeAttribute('style'); g.D.lay(low, modules(knobs(), 'fk')); low.scrollLeft = x; };
   let detail = g.U.rackDetail ?? -1, source = null;
   delete g.U.rackDetail;
@@ -94,7 +78,7 @@ window.S88Rooms.made.face = async (el, g) => {
       paint();
     });
     if (source?.t !== T) {
-      bar.replaceChildren(title, open, hearIt, code);
+      bar.replaceChildren(...(named(T) || [title]), h('span', { class: 'sp' }), open, hearIt, code);
       const whole = standing(T);
       if (whole) { top.append(whole); return; }
       top.append(h('div', { class: 'fc-bank', role: 'group', 'aria-label': a.name },
@@ -120,13 +104,13 @@ window.S88Rooms.made.face = async (el, g) => {
     if (detail !== T || !made) detail = -1;
     if (made && detail < 0) { instrument(T, a, b); return; }
     away();
-    bar.replaceChildren(...[h('h2', null, g.nice(a && a.name || (tr.patch && kind === 'model' ? tr.patch.name : '') || tr.name)), S().tracks.some((q, i) => faceOf(g, i) && i !== T) && h('select', { class: 'pl-pick', 'aria-label': msg('face-which-sound'), 'data-k': 'which', onchange: e => { g.U.t = +e.target.value; g.paint(); } }, S().tracks.map((q, i) => (faceOf(g, i) || i === T) && h('option', { value: i, selected: i === T }, g.nice(q.name))).filter(Boolean)), h('span', { class: 'sp' }),
-      ...(kind === 'studio' ? studio(T, a) : []), (kind === 'rack' || kind === 'drums' || kind === 'studio' && window.S88Hosts.params(S(), T).length) && h('button', { type: 'button', class: 'pl-b lamp', 'data-k': 'knobs', style: { '--l': '#ffd023' }, 'aria-pressed': String(!wide), title: msg('face-every-knob-of-it-by-the'), onclick: () => { wide = !wide; g.paint(); } }, msg('face-all-its-knobs')), kind && b(msg('face-hear-it'), 'hearit', () => g.heard(T, tr.mode === 3 ? g.U.pad : g.homeNote(tr), 100, 1200)), (kind === 'rack' || kind === 'studio') && b(msg('face-keep-as-my-own'), 'keephost', e => g.ask(e.currentTarget, msg('face-keep-it-as'), g.nice(a.name), v => { const no = window.S88Hosts.save(S(), T, v.slice(0, 24)); g.say(no || msg('face-is-kept-under-sounds-yours', { value: v })); if (!no) g.browse.again(); })), kind === 'model' && b(msg('face-shape-its-sound'), 'neuron', () => g.enter('room:neuron')), kind === 'model' && b(msg('face-keep-as-my-own'), 'keep', e => g.ask(e.currentTarget, msg('face-keep-it-as'), g.nice(tr.patch.name || tr.name).slice(0, 14), v => { A.U.track = T; g.act('sound.keep', { value: v.slice(0, 14) }); }))].filter(Boolean));
+    const plug = named(T); const cased = plug && plugs.shut(T) && b(msg('rack-open'), 'opencase', () => plugs.openCase(T)); bar.replaceChildren(...[...(plug || [h('h2', null, g.nice(a && a.name || (tr.patch && kind === 'model' ? tr.patch.name : '') || tr.name))]), S().tracks.some((q, i) => faceOf(g, i) && i !== T) && h('select', { class: 'pl-pick', 'aria-label': msg('face-which-sound'), 'data-k': 'which', onchange: e => { g.U.t = +e.target.value; g.paint(); } }, S().tracks.map((q, i) => (faceOf(g, i) || i === T) && h('option', { value: i, selected: i === T }, g.nice(q.name))).filter(Boolean)), h('span', { class: 'sp' }), cased,
+      ...(kind === 'studio' ? studio(T, a) : []), (kind === 'rack' || kind === 'drums' || kind === 'studio' && window.S88Hosts.params(S(), T).length) && h('button', { type: 'button', class: 'pl-b lamp', 'data-k': 'knobs', style: { '--l': '#ffd023' }, 'aria-pressed': String(!wide), title: msg('face-every-knob-of-it-by-the'), onclick: () => { wide = !wide; g.paint(); } }, msg('face-all-its-knobs')), kind && b(msg('face-hear-it'), 'hearit', () => g.heard(T, tr.mode === 3 ? g.U.pad : g.homeNote(tr), 100, 1200)), !plug && (kind === 'rack' || kind === 'studio') && b(msg('face-keep-as-my-own'), 'keephost', e => g.ask(e.currentTarget, msg('face-keep-it-as'), g.nice(a.name), v => { const no = window.S88Hosts.save(S(), T, v.slice(0, 24)); g.say(no || msg('face-is-kept-under-sounds-yours', { value: v })); if (!no) g.browse.again(); })), kind === 'model' && b(msg('face-shape-its-sound'), 'neuron', () => g.enter('room:neuron')), kind === 'model' && b(msg('face-keep-as-my-own'), 'keep', e => g.ask(e.currentTarget, msg('face-keep-it-as'), g.nice(tr.patch.name || tr.name).slice(0, 14), v => { A.U.track = T; g.act('sound.keep', { value: v.slice(0, 14) }); }))].filter(Boolean));
     if (made) {
       wide = true;
       bar.querySelector('[data-k=knobs]')?.remove();
       bar.querySelector('[data-k=keephost]')?.remove();
-      bar.prepend(b(msg('rack-make-close'), 'rackback', () => {
+      bar[plug ? 'append' : 'prepend'](b(msg('rack-make-close'), 'rackback', () => {
         detail = -1;
         paint();
       }));

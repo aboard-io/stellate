@@ -5514,6 +5514,10 @@
       "seed",
       "value"
     ],
+    "instrument.add": [
+      "id",
+      "value"
+    ],
     "instrument.assign": [
       "t",
       "key",
@@ -5523,6 +5527,21 @@
       "t",
       "cc",
       "key",
+      "value"
+    ],
+    "instrument.export": [
+      "t",
+      "value"
+    ],
+    "instrument.import": [
+      "src",
+      "t",
+      "fresh",
+      "value"
+    ],
+    "instrument.load": [
+      "id",
+      "t",
       "value"
     ],
     "instrument.notes": [
@@ -5539,9 +5558,29 @@
       "key",
       "value"
     ],
+    "instrument.rename": [
+      "name",
+      "to",
+      "value"
+    ],
+    "instrument.save": [
+      "t",
+      "value"
+    ],
+    "instrument.saveAs": [
+      "name",
+      "t",
+      "replace",
+      "value"
+    ],
     "instrument.state": [
       "t",
       "state",
+      "value"
+    ],
+    "instrument.step": [
+      "by",
+      "t",
       "value"
     ],
     "io.bus.add": [
@@ -6397,6 +6436,7 @@
       "amt",
       "one",
       "lfo",
+      "key",
       "value"
     ],
     "model.begin": [
@@ -7716,6 +7756,9 @@
       "row",
       "before",
       "x",
+      "value"
+    ],
+    "rack.open": [
       "value"
     ],
     "rack.param": [
