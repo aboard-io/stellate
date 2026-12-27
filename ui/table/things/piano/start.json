@@ -22,7 +22,7 @@
     "machine": false,
     "bars": 8,
     "level": 200,
-    "brings": {"bpm": 66},
+    "brings": {"bpm": 66, "key": 3, "scale": "MAJOR"},
     "things": [
       { "slot": 0, "kind": "piano", "x": 0, "y": 0, "turn": 270, "set": { "PEDAL": 100, "LOUD": 100 } },
       { "slot": 1, "kind": "trombone", "x": 61, "y": 0, "turn": 60, "set": { "BREATH": 90, "SWING": 20 } },
