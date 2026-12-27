@@ -269,3 +269,6 @@
 .pl .arr.small .rh.sub.lanesfoot .pl-b { min-width: var(--tap); min-height: var(--tap); justify-content: center }
 .drumset { display: grid; gap: 6px; padding: 3px 12px 6px; min-width: 228px }
 .arr.small .rh.sub { padding-inline-end: 0 } .pl .arr.small .rh.sub .pl-b { padding: 0 3px !important; min-width: 24px; justify-content: flex-start; gap: 3px } .arr.small .rh.sub .pl-b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .arr.small .rh.sub .pl-b:first-child { min-width: 0; flex: 1 }
+/* (the usual names of a part, in its menu: two rows of them) */
+.pl-pop .partnames { width: 288px; max-width: 100%; padding: 0 6px 8px; box-sizing: border-box }
+@media (pointer: coarse) { .pl .pl-pop .partnames .pl-b, .pl-pop .partnames .pl-b { min-height: 40px } }

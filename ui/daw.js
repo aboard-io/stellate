@@ -269,7 +269,7 @@ const PARTS = window.S88L10n.table(() => ['intro', 'verse', 'chorus', 'bridge', 
 const partNames = k => {
   const s = S(), i = E.sceneIndex(s, s.sections[k].scene), now = secName(k).replace(/ \d+$/, '');
   const name = v => { closeMenu(); act('scene.rename', { i, value: s.scenes.some((q, n) => n !== i && nice(q.name) === v) ? window.S88Names.copyName(s, v) : v }); };
-  return h('div', { class: 'chips', style: { width: '232px', padding: '0 8px 8px' } }, PARTS.map(v => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-pressed': String(now === v), onclick: () => { if (now !== v) name(v); else closeMenu(); } }, v)));
+  return h('div', { class: 'chips partnames' }, PARTS.map(v => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-pressed': String(now === v), onclick: () => { if (now !== v) name(v); else closeMenu(); } }, v)));
 };
 const secMenu = (el, k) => { const s = S(), x = s.sections[k], uses = s.sections.filter(y => y.scene === x.scene).length;
   menu(el, [{ head: uses > 1 ? msg('daw-part-played', { part: secName(k), count: uses }) : secName(k) }, h('div', { style: { padding: '2px 8px 8px' } }, choice(msg('daw-length'), [1, 2, 4, 8, 16].map(n => [n, msg('count-bars', { count: n })]), x.bars, n => { closeMenu(); act('section.bars', { k, bars: n }); })), partNames(k),
