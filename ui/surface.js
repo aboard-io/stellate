@@ -1199,8 +1199,7 @@ const byItself = () => { if (touching) late = true; else g.paint(); };
 addEventListener('scroll', () => { if (gliding && resting) settle(); }, true);
 
 let kept = false, taking = false;
-function frame() {
-  requestAnimationFrame(frame);
+function keptNow() {
   if (document.hidden) return;
   // (Keep take is there once there is something to keep)
   const fresh = A.capture.fresh();
@@ -1382,7 +1381,7 @@ async function start() {
   still = false;
   S88Surface.ready = ready = true;
   address();
-  frame();
+  M.statusTo.add(keptNow); // (what was played comes with the engine's word of it)
   W.S88L10n.onChange(renew);
   KM()?.onChange(({ preset }) => KM().announce(msg('app-shortcut-announcement', { preset })));
   W.S88DawClips.picture.watch(byItself); // (a recording's sound, read in after the song)
