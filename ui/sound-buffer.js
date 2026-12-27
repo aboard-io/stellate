@@ -11,7 +11,10 @@ const X = /** @type {any} */ ({}), KEY = 's88.soundBuffer';
 /** what the browser is asked for: its smallest, then seconds */
 X.SIZES = /** @type {(AudioContextLatencyCategory | number)[]} */ (['interactive', 0.02, 0.045, 0.09, 0.18]);
 X.CHOICES = ['AUTO', 'LIVE', 'SONGS'];
+/** where the page keeps the sound ready itself (ui/sound-ahead.js), seconds: while a song only plays, and under a hand */
+X.READY = [0.01, 0.04, 0.09, 0.18, 0.32]; X.HAND = [0.01, 0.01, 0.013, 0.016, 0.02];
 const FIRST = 1, LARGE = 3, WINDOW = 20, TOO_MANY = 3; // (three gaps in twenty seconds)
+const OFTEN = 600, TWICE = 2; // (there the next size costs nothing: the second time in ten minutes that none was ready)
 const SOON = 2, LATER = 60; // (seconds before a change that could not be made is tried again: at first, and at most)
 X.sizeFor = (/** @type {{choice: string, grown: number}} */ s) => s.choice === 'LIVE' ? 0 : s.choice === 'SONGS' ? LARGE : Math.max(FIRST, Math.min(X.SIZES.length - 1, s.grown));
 
@@ -55,9 +58,9 @@ X.kept = store => {
  *  @param {{store: Storage | null, reopen: (hint: AudioContextLatencyCategory | number) => Promise<boolean>, changed?: () => void}} o */
 X.create = o => {
   const kept = X.kept(o.store), watch = X.watch();
-  let open = X.sizeFor(kept), busy = false, wait = SOON, from = -Infinity, now = 0;
+  let open = X.sizeFor(kept), busy = false, wait = SOON, from = -Infinity, now = 0, dry = -1, ran = /** @type {number[]} */ ([]);
   const settle = async (/** @type {boolean} */ rest) => {
-    const size = X.sizeFor(kept); if (busy || !rest || size === open || now < from) return;
+    const size = X.sizeFor(kept); if (busy || !rest && dry < 0 || size === open || now < from) return;
     busy = true; let done = false;
     try { done = await o.reopen(X.SIZES[size]); } catch (e) { /* as it was */ }
     busy = false;
@@ -66,6 +69,8 @@ X.create = o => {
   };
   return {
     get hint() { return X.SIZES[X.sizeFor(kept)]; }, get choice() { return kept.choice; },
+    /** how much to keep ready, in seconds, where it is this page that does @param {boolean} hand */
+    ready: hand => (hand ? X.HAND : X.READY)[X.sizeFor(kept)],
     get told() { return { ...watch.counted, choice: kept.choice, size: open }; },
     /** @param {string} c @param {boolean} [playing] */
     choose(c, playing = false) {
@@ -74,10 +79,15 @@ X.create = o => {
       from = -Infinity; wait = SOON; void settle(!playing);
     },
     /** thirty times a second: the sound's own clocks (X.watch), whether it is heard, and whether all is at rest
-     *  @param {{wall: number, behind: number, heard: boolean, rest: boolean}} q */
+     *  (dry: the blocks missed so far, where the page keeps the sound ready itself)
+     *  @param {{wall: number, behind: number, dry?: number, heard: boolean, rest: boolean}} q */
     look(q) {
       now = q.wall; if (busy) return;
-      const full = watch.look(q.wall, q.behind, q.heard) && watch.tooMany(q.wall);
+      let full = watch.look(q.wall, q.behind, q.heard) && watch.tooMany(q.wall);
+      if (q.dry != null) { // (a stop of the browser's own thread is no longer one of ours, and more ready would not cure it)
+        if (dry >= 0 && q.dry > dry && q.heard) ran = [...ran.filter(t => q.wall - t < OFTEN), q.wall];
+        dry = q.dry; full = ran.length >= TWICE; if (full) ran = [];
+      }
       if (full && kept.choice === 'AUTO' && kept.grown < X.SIZES.length - 1 && X.sizeFor(kept) === open) {
         kept.save({ grown: kept.grown + 1 }); watch.forget(); if (o.changed) o.changed();
       }

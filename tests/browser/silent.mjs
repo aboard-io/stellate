@@ -4,12 +4,12 @@
 // line and answers are the real engine's.
 //   await silent(page)      before page.goto
 const WORKER = `'use strict';
-let port, Made; self.AudioWorkletProcessor = class { constructor() { this.port = port; } }; self.registerProcessor = (_, c) => { Made = c; };
+let port; const Made = {}; self.AudioWorkletProcessor = class { constructor() { this.port = port; } }; self.registerProcessor = (name, c) => { Made[name] = c; };
 self.currentTime = self.currentFrame = 0;
 self.onmessage = ({ data: d }) => {
   if (d.stop) return self.close();
   port = d.port; self.sampleRate = d.rate; for (const f of d.files) try { importScripts(f); } catch (e) { if (!/faults/.test(f)) throw e; }
-  const p = new Made({ processorOptions: d.options }), out = [[new Float32Array(128), new Float32Array(128)]]; let from = performance.now();
+  const p = new Made[d.name]({ processorOptions: d.options }), out = [[new Float32Array(128), new Float32Array(128)]]; let from = performance.now();
   const go = setInterval(() => {
     const now = performance.now(); if (now - from - currentTime * 1000 > 200) from = now - currentTime * 1000 - 10;
     while (currentTime * 1000 < now - from) { if (!p.process([[]], out)) return clearInterval(go); self.currentFrame += 128; self.currentTime = self.currentFrame / d.rate; }
@@ -36,9 +36,9 @@ function replace(/** @type {string} */ worker) {
     if (!(ctx instanceof Context)) return new Real(ctx, name, o);
     const n = ctx.createGain(), { port1, port2 } = new MessageChannel(), w = new Worker(at); ++W.SILENT.workers;
     w.onerror = e => { console.error('silent worklet: ' + e.message); n.onprocessorerror?.(e); };
-    w.postMessage({ rate: ctx.sampleRate, files: ctx.files, options: o.processorOptions, port: port2 }, [port2]);
+    w.postMessage({ name, rate: ctx.sampleRate, files: ctx.files, options: o.processorOptions, port: port2 }, [port2]);
     const say = port1.postMessage.bind(port1); port1.postMessage = (/** @type {any} */ m, /** @type {any} */ t) => { say(m, t || []); if (m.type === 'dispose') { --W.SILENT.workers; setTimeout(() => w.postMessage({ stop: true }), 300); } };
-    Object.defineProperty(n, 'port', { value: port1 }); return n;
+    Object.defineProperty(n, 'port', { value: port1, configurable: true }); return n;
   };
 }
 /** @param {any} page */
