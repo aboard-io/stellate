@@ -87,6 +87,10 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     if (drums) { kit = ",\"kit\":["; for (int k = 0; k < 16; ++k) kit += std::string(k ? "," : "") + patch; kit += "]"; }
     // (PLACE's three, section 67: heard with the track placed, PHONES, a few metres off)
     if (d.field == F_T_PLACE) ins0 = ",\"place\":{\"render\":\"PHONES\",\"az\":30,\"el\":10,\"dist\":4}";
+    // (THE STAGE's: heard with the track, every bus or every drum standing on it)
+    const bool staged = d.field == F_T_STAGE || d.field == F_T_BUSPLACE || d.field == F_T_PADDEPTH;
+    const std::string depth = staged && d.field != F_T_BUSPLACE ? ",\"depth\":30" : "", stage = staged ? ",\"stage\":{\"on\":1}" : "";
+    if (d.field == F_T_PADDEPTH) for (size_t at = 0; (at = kit.find("{\"name\":\"P\",", at)) != std::string::npos; at += 8) kit.insert(at + 1, "\"strip\":{\"depth\":30},");
     // (the vector pad's two: heard with the pad on, off its middle; Neural9)
     const std::string vec = d.id.rfind("VEC ", 0) == 0 ? ",\"vecOn\":1,\"vecX\":30,\"vecY\":30" : "";
     // (spec 73: a USER insert's P5..P16, heard through a program whose level is the twelve knobs' sum)
@@ -106,14 +110,14 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     std::string buses = "[", sends = "[";
     for (int k = 0; k < numBuses; ++k) {
         static const char* const FX[3] = { "HALL", "PING-PONG", "ENSEMBLE" };
-        const bool timed = d.id == std::string("FX ") + char('A' + k) + " P1";
-        buses += std::string(k ? "," : "") + "{\"level\":80,\"inserts\":[{\"type\":" + q(FX[k % 3]) + ",\"mix\":100" + (timed ? ",\"sync\":0" : "") + "}]}";
+        const bool timed = d.field == F_T_BUSPLACE || d.id == std::string("FX ") + char('A' + k) + " P1";
+        buses += std::string(k ? "," : "") + "{\"level\":80" + (d.field == F_T_BUSPLACE ? ",\"depth\":30" : "") + ",\"inserts\":[{\"type\":" + q(FX[k % 3]) + ",\"mix\":100" + (timed ? ",\"sync\":0" : "") + "}]}";
         sends += k ? ",30" : "30";
     }
     buses += "]"; sends += "]";
     std::string ins = !ins0.empty() ? ins0 : !kit.empty() ? kit : need == "INSERT" ? ",\"inserts\":[{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80}]" : "";
-    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80" + micro + tables + ",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::string(drums ? "3" : mono ? "1" : "0") +
-           ",\"level\":80,\"pan\":0,\"sends\":" + sends + ",\"eq\":{\"on\":1,\"mid\":96},\"follow\":\"OFF\",\"lyric\":\"sa ta ka fa\",\"patch\":" + patch + ins + vec +
+    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80" + micro + tables + stage + ",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::string(drums ? "3" : mono ? "1" : "0") +
+           ",\"level\":80,\"pan\":0,\"sends\":" + sends + ",\"eq\":{\"on\":1,\"mid\":96},\"follow\":\"OFF\",\"lyric\":\"sa ta ka fa\",\"patch\":" + patch + ins + vec + depth +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"lanes\":" + lanes + "}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
            "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":" + buses + "}";
 }
@@ -142,9 +146,11 @@ double diff(const std::vector<float>& a, const std::vector<float>& b) {
 // s88dests             every check, every destination
 // s88dests part K N    the destinations i with i % N == K in the two long loops (a route and a lane on each; the SIMD
 //                      lanes against the scalar voice), and the rest only in part 0: ctest runs the parts side by side
+// s88dests only TEXT   the destinations of one need (STAGE) or with this in their names, and no more
 int main(int argc, char** argv) {
     const int partN = argc > 3 && std::string(argv[1]) == "part" ? std::max(1, std::atoi(argv[3])) : 1, partK = partN > 1 ? std::atoi(argv[2]) % partN : 0;
-    const auto mine = [&](size_t i) { return int(i % size_t(partN)) == partK; };
+    const std::string only = argc > 2 && std::string(argv[1]) == "only" ? argv[2] : "";
+    const auto mine = [&](size_t i) { if (!only.empty()) return dests()[i].need == only || dests()[i].id.find(only) != std::string::npos; return int(i % size_t(partN)) == partK; };
     const std::string partOf = partN > 1 ? " (part " + std::to_string(partK + 1) + " of " + std::to_string(partN) + ")" : "";
     std::string ui = "ui";
     for (const char* d : { "ui", "../ui", "../../ui" }) if (std::ifstream(std::string(d) + "/tables.json")) { ui = d; break; }
@@ -179,6 +185,7 @@ int main(int argc, char** argv) {
         check(laned == mineN, "every destination can be reached by a lane and moves the sound" + partOf);
         check(pads == maxPads, "PAD 1 MUTE .. PAD 16 MUTE: a destination a pad");
     }
+    if (!only.empty()) return failures ? 1 : 0;
     // ---------------------------------------------------------------- an older song's numbers are the names they always were
     {
         bool ok = true;

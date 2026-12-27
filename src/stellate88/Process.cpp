@@ -56,6 +56,15 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
     case MIX_TRK_PAN:
         if (b >= 0 && b < numTracks) { S.tracks[size_t(b)].pan = clampf(x, -100.f, 100.f); S.tracks[size_t(b)].basePan = S.tracks[size_t(b)].pan; }
         break;
+    case MIX_TRK_DEPTH:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].depth = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_BUS_DEPTH:
+        if (b >= 0 && b < numBuses) S.buses[size_t(b)].depth = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_STAGE:
+        (c == 0 ? S.stage.size : c == 1 ? S.stage.walls : c == 2 ? S.stage.ear : S.stage.mix) = clampf(x, 0.f, 100.f);
+        break;
     case MIX_TRK_WIDTH:
         if (b >= 0 && b < numTracks) S.tracks[size_t(b)].width = clampf(x, 0.f, 200.f);
         break;
@@ -1230,6 +1239,36 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     static const int dLevel = destIndex("LEVEL"), dPan = destIndex("PAN"), dEq = destIndex("EQ LOW");
     static const int dWidth = destIndex("TRACK WIDTH");
     static const int dPlace = destIndex("TRACK AZIMUTH"); // (then ELEVATION, DISTANCE: section 67)
+    // ---- THE STAGE (Stage.h): its settings as they are this block, moved by any track; and who stands on it, where
+    StageRoom* const stage = S.stage.here ? stageRoom.get() : nullptr;
+    const bool stageOn = stage != nullptr && S.stage.on;
+    if (stage != nullptr) {
+        float set[4];
+        for (int k = 0; k < 4; ++k) {
+            const float own = S.stage.value(k);
+            set[k] = own;
+            for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].stageMoves) set[k] += tmove(t, stageDest(1 + k), own) - own;
+            set[k] = clampf(set[k], 0, 100);
+        }
+        stage->begin(set, n);
+    }
+    float* const roomL = stage != nullptr ? stage->in.data() : nullptr;
+    float* const roomR = stage != nullptr ? roomL + maxBlock : nullptr;
+    // a track's PAN as it is this block: its balance, or its left-right on the stage
+    const auto panOf = [&](int t) {
+        const Track& tr = S.tracks[size_t(t)];
+        const float ln = trk[size_t(t)].lane[LD_PAN];
+        return tmove(t, dPan, ln >= 0 ? ln / 127 * 200 - 100 + tr.pan - tr.basePan : tr.pan);
+    };
+    const auto depthOf = [&](int t) { const float d = S.tracks[size_t(t)].depth; return d < 0 ? d : tmove(t, stageDest(0), d); };
+    // the drums of a kit that stand apart: the kit's own place is then where the rest of them are
+    const auto kitApart = [&](int t) {
+        const Track& tr = S.tracks[size_t(t)];
+        if (stage == nullptr || tr.mode != MODE_DRUMS || !stagePads[t] || lends(t) || S.outOf(tr) != S.stage.bus) return false;
+        for (const Patch& p : tr.kitOf(trk[size_t(t)].snd)) if (p.strip.depth >= 0) return true;
+        return false;
+    };
+    float* const feed = keyScratch.data(); // (a strip's own to the room, one at a time)
     // ---- the MXA-88 desk (section 35): the keys, taken before anything moves the tracks: a keyed track's voices (its
     // split pads with them), a keyed pad's (a split one's from its own buffer; the rest were caught as they played)
     for (int t = 0; t < S.nTracks; ++t) {
@@ -1338,6 +1377,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         // ---- a DRUMS track's split pads (section 35): each through its insert, EQ, level, pan and sends into the track
         if (tr.mode == MODE_DRUMS && !lends(t)) {
             const std::vector<Patch>& kit = tr.kitOf(rt.snd);
+            StagePads* const apart = kitApart(t) ? stagePads[t].get() : nullptr;
+            const float kitPan = apart != nullptr ? panOf(t) : 0, kitDepth = apart != nullptr ? depthOf(t) : -1;
+            if (apart != nullptr) std::fill(apart->feed.begin(), apart->feed.end(), 0.f);
             PdcLine* kitLine = pdc.on ? pdcPad[t][maxPads].get() : nullptr; // (PDC: the kit's own voices, as late as its latest pad)
             if (kitLine != nullptr) kitLine->run(aL[t], aR[t], n, pdc.comp ? pdc.padLat[t] : 0);
             for (int p = 0; p < padsMade(t); ++p) {
@@ -1358,6 +1400,14 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 if (tr.genT) for (int q = 0; q < 5; ++q) ps5[q] = tmove(t, padStripDest(p) + q, ps5[q]);
                 float psends[numBuses] = {};
                 for (int k = 0; k < S.nBuses; ++k) if (lets(trackThru[t], k + 1)) psends[k] = clampf(k < 3 ? ps5[2 + k] : ps.sends[k], 0, 100) / 100;
+                if (apart != nullptr && p < int(apart->at.size())) { // on the stage: at its own place, or its kit's
+                    const float x = clampf(ps5[1] + kitPan, -100, 100), z = ps.depth >= 0 ? tmove(t, padDepthDest(p), ps.depth) : kitDepth;
+                    StageSource& src = apart->at[size_t(p)];
+                    const int late = pdc.on && pdc.comp ? pdc.wants[S.stage.bus] - pdc.padLat[t] : 0;
+                    src.process(stage->space, x, std::max(0.f, z), stageOn && z >= 0, pL, pR, feed, n, late);
+                    if (src.standing()) src.give(feed, aMuted[t] ? 0.f : clampf(ps5[0], 0, 200) / 100, apart->feed.data(), apart->feed.data() + maxBlock, n);
+                    if (stageOn) ps5[1] = z >= 0 ? 0 : x;
+                }
                 padStrip(t, p).process(pL, pR, ps5[0], ps5[1], aMuted[t], psends, aL[t], aR[t], sl, sr2, nullptr, nullptr, n, sr, ps.sendPre);
                 padPeaks[t][p] = std::max(padPeaks[t][p], padStrip(t, p).peak);
             }
@@ -1682,16 +1732,18 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             sends[k] = clampf(lv >= 0 ? lv / 127 * 100 + tr.sends[k] - tr.baseSends[k] : tr.sends[k], 0, 100) / 100;
         }
         float level = rt.lane[LD_LEVEL] >= 0 ? rt.lane[LD_LEVEL] / 127 * 100 + tr.level - tr.baseLevel : tr.level;
-        float pan = rt.lane[LD_PAN] >= 0 ? rt.lane[LD_PAN] / 127 * 200 - 100 + tr.pan - tr.basePan : tr.pan;
+        float pan = panOf(t);
         if (tr.genT) { // routes to the strip (LEVEL, PAN, the sends)
             level = tmove(t, dLevel, level);
-            pan = tmove(t, dPan, pan);
             for (int k = 0; k < S.nBuses; ++k) if ((tr.sendMoves >> k) & 1) sends[k] = tmove(t, sendDest(k), sends[k] * 100) / 100;
         }
         if (tr.vca >= 1 && tr.vca <= S.nBuses) {
             level = clampf(level * (S.buses[size_t(tr.vca - 1)].vca / 100.0f), 0.f, 200.f);
         }
-        if (tr.place.render != PLACE_OFF && places[t]) { // PLACE (section 67): the track put around the listener, before its width and pan
+        const int og = S.outOf(tr); // (section 35: into a bus, or the master)
+        StageSource* const src = stage != nullptr && og == S.stage.bus ? stagers[t].get() : nullptr;
+        const bool apart = stageOn && kitApart(t), stands = stageOn && src != nullptr && !apart && tr.depth >= 0;
+        if (tr.place.render != PLACE_OFF && places[t] && !stands) { // PLACE (section 67): the track put around the listener, before its width and pan
             const PlaceSettings& pl = tr.place;
             const float az = tr.genT ? tmove(t, dPlace, pl.az) : pl.az, el = tr.genT ? tmove(t, dPlace + 1, pl.el) : pl.el;
             const float dist = tr.genT ? tmove(t, dPlace + 2, pl.dist) : pl.dist;
@@ -1699,7 +1751,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         const float width = tr.genT ? tmove(t, dWidth, tr.width) : tr.width;
         if (width != 100 || strips[t].widening()) strips[t].width(L, R, width, n, sr); // (100: as it is, untouched)
-        const int og = S.outOf(tr); // (section 35: into a bus, or the master)
+        if (src != nullptr) { // THE STAGE: its place, heard. PAN is its left-right there, so the strip has none to give
+            src->process(stage->space, pan, std::max(0.f, depthOf(t)), stands, L, R, feed, n, pdc.on ? pdc.wants[og] - pdc.wants[pdc.trackFor[t]] : 0);
+            const float gain = muted || !lets(trackThru[t], og) ? 0.f : clampf(level, 0, 200) / 100;
+            if (src->standing()) src->give(feed, gain, roomL, roomR, n);
+            if (kitApart(t)) stagePads[t]->give(gain, roomL, roomR, n, sr);
+            if (stands || apart) pan = 0;
+        }
         const Aim to = aim(pdc.trackFor[t], og, mainL, mainR);
         for (int k = 0; k < S.nBuses; ++k) if (!lets(trackThru[t], k + 1)) sends[k] = 0;
         const bool taped = S.table.set.on && S.table.from == t;
@@ -1744,6 +1802,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             arrive(g + 1, gL, gR, sentL, sentR, n);
             consoleColor::receive(gL, gR, color, n);
             for (int i = 0; i < n; ++i) { gL[i] += sentL[i]; gR[i] += sentR[i]; }
+            if (stage != nullptr && S.stage.bus == g + 1) stage->finish(gL, gR, n);
         }
         if (run->fresh) { run->fresh = false; for (const InsertSlot& s : G.inserts) if (InsertProc* p = procOf(s)) p->atOnce(); }
         float gr = 0;
@@ -1852,12 +1911,25 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int k = 0; k < S.nBuses; ++k) if (((sent >> k) & 1) && lets(busThru[g], k + 1)) gs[k] = clampf(G.sends[k], 0, 100) / 100;
         Aim to = aim(pdc.busFor[g], out, mainL, mainR);
         for (int k = 0; k < S.nBuses; ++k) if (!S.feeds(g, k)) to.sl[k] = to.sr[k] = nullptr;
-        run->strip.process(gL, gR, G.level, G.pan, G.mute != 0, gs, to.l, to.r, to.sl, to.sr, stem(numTracks + g, 0, n), stem(numTracks + g, 1, n), n, sr, G.sendPre, color, false, lets(busThru[g], out));
+        float pan = G.pan, depth = G.depth;
+        for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].placeMoves >> g & 1) { // (BUS A PAN, DEPTH: any track's, added)
+            pan += tmove(t, busPlaceDest(g), G.pan) - G.pan;
+            if (depth >= 0) depth += tmove(t, busPlaceDest(g) + 1, G.depth) - G.depth;
+        }
+        pan = clampf(pan, -100, 100);
+        if (StageSource* const src = stage != nullptr && out == S.stage.bus && g + 1 != out ? stagers[numTracks + g].get() : nullptr) {
+            const bool stands = stageOn && G.depth >= 0;
+            src->process(stage->space, pan, clampf(depth, 0, 100), stands, gL, gR, feed, n, pdc.on ? pdc.wants[out] - pdc.wants[pdc.busFor[g]] : 0);
+            if (src->standing()) src->give(feed, G.mute != 0 || !lets(busThru[g], out) ? 0.f : clampf(G.level, 0, 200) / 100, roomL, roomR, n);
+            if (stands) pan = 0;
+        }
+        run->strip.process(gL, gR, G.level, pan, G.mute != 0, gs, to.l, to.r, to.sl, to.sr, stem(numTracks + g, 0, n), stem(numTracks + g, 1, n), n, sr, G.sendPre, color, false, lets(busThru[g], out));
         busPeaks[g] = std::max(busPeaks[g], run->strip.peak);
         stemInTime(numTracks + g, pdc.busFor[g], n);
         std::fill(run->in.begin(), run->in.end(), 0.f);
     }
     arrive(0, mainL, mainR, nullptr, nullptr, n);
+    if (stage != nullptr && S.stage.bus == 0) stage->finish(mainL, mainR, n);
     { const double t1 = prof.now(); prof.acc.groups += t1 - tp; tp = t1; }
     consoleColor::receive(mainL, mainR, color, n);
     // the metronome: each click the PDC's delay after its beat, in time with the tracks (section 69); one that runs past

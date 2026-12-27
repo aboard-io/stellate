@@ -114,6 +114,12 @@ enum ParaTrig { PT_ANY, PT_FIRST };
 // degrees (-180..180, 0 ahead, 90 right), el degrees (-90..90), dist metres (0.5..50); doppler: distance delays it, so a
 // moving source bends its pitch; air: the highs fall away with distance
 enum PlaceRender { PLACE_OFF, PLACE_PHONES, PLACE_SPEAKERS, PLACE_COUNT };
+struct StageSettings { // THE STAGE (Stage.h): the song's, 0..100 each
+    bool here = false, on = false;
+    int bus = 0;       // where it stands: 0 the whole song, 1.. a bus. Whoever plays straight into it can stand there
+    float size = 40, walls = 40, ear = 30, mix = 100;
+    float value(int k) const { return k == 0 ? size : k == 1 ? walls : k == 2 ? ear : mix; }
+};
 struct PlaceSettings { int render = PLACE_OFF; float az = 0, el = 0, dist = 2; int doppler = 0, air = 1; };
 enum FxType { FX_OFF, FX_HALL, FX_PLATE, FX_ROOM, FX_GATED, FX_ECHO, FX_PINGPONG, FX_ENSEMBLE, FX_FLANGER, FX_PHASER, FX_CRUSHER, FX_DRIVE,
               FX_TAPE, FX_SHIMMER, FX_REVERSE,
@@ -593,13 +599,14 @@ inline int insertKnobs(int type) { return type == INS_SAWMILL ? sawmillKnobs : i
 // it plays into the track as it always did, so an old song sounds the same.
 struct PadStrip {
     float level = 100, pan = 0;
+    float depth = -1; // how far back it stands on the stage, 0..100 (Stage.h); -1: with its kit
     float sends[numBuses] = {};
     int sendPre = 0;
     InsertRow inserts;
     EqSettings eq;
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: knob values as stored, against their resting values
-    bool pass() const { return level == 100 && pan == 0 && std::all_of(std::begin(sends), std::end(sends), [](float v) { return v == 0; }) && !inserts.working() && eq.flat(); }
+    bool pass() const { return level == 100 && pan == 0 && depth < 0 && std::all_of(std::begin(sends), std::end(sends), [](float v) { return v == 0; }) && !inserts.working() && eq.flat(); }
 #pragma clang diagnostic pop
 };
 
@@ -977,6 +984,7 @@ struct Track {
     bool console = false; // CHIP (63.1): on the CONSOLE bus, its chip voices mixed with the other tracks' there
     int dac = -1; // the track's own converter (DAC_*), or -1: the song's (machine.dac)
     int para = PARA_OFF, paraTrig = PT_ANY; // PARAPHONIC (section 65): a POLY track's voicing, its trigger
+    float depth = -1;                       // how far back it stands on the stage, 0..100 (Stage.h); -1: it is not on it
     PlaceSettings place;                    // PLACE (section 67): where it sits around the listener
     // ---- alternate tunings (2b.4): each key's pitch as a fractional note (69.0 is A 440), from the track's own tuning
     // or the song's (song.tuning, track.tuning); equal temperament is n itself, and a DRUMS track is never retuned
@@ -1045,6 +1053,7 @@ struct Track {
     int nGenV = 0;
     int moreDests = 0;       // how far past the table its routes and lanes reach (destAt: INSERT 4 and on)
     bool genT = false;
+    bool stageMoves = false; uint32_t placeMoves = 0; // whether a route or a lane of it moves the stage's settings, and which buses' places
     uint32_t sendMoves = 0, busMoves = 0; // the sends a route or a lane of it moves, and the buses whose first effect it does (a bit each)
     bool genSimd = true; // its voices' moved copies still run four at a time (no moved field the lanes share: FB, an FM operator's X, WIDTH)
     int16_t codeLane[8] = {}; // lanes on the voice's own destinations (PITCH, OP A LEVEL ...): they move it about its own
@@ -1186,6 +1195,7 @@ struct RemixSettings { int mode = 0, length = 2, quant = 4, target = -1, slice =
 // a circle is no way: what would close one is not played (busOrder). song.buses: those the song has, in their order.
 struct MixBus {
     std::string name;
+    float depth = -1; // how far back it stands on the stage, 0..100 (Stage.h); -1: it is not on it
     float level = 100, pan = 0, vca = 100; // vca: 0..200% Track Stack / VCA gain
     int out = 0; // 0 the master, 1..numBuses another bus
     int fbLoop = 0; // 0..100: DC-blocked + tanh soft-limited feedback tap drive for cybernetic Neural9 loops
@@ -1267,6 +1277,7 @@ struct Song {
     int loop[2] = { 0, 1 }; // the song's bars: 0 to the sections' end
     std::array<MixBus, numBuses> buses; // the first nBuses are the song's
     int nBuses = 0;
+    StageSettings stage;
     // The order they are mixed in: each after all that plays into it or sends to it (orderBuses, as the song is read and when a
     // send is opened as it plays). busAt: a bus's place in it. What goes to a bus that was mixed before it is not played
     int busOrder[numBuses] = {}, busAt[numBuses] = {};
