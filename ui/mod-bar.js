@@ -24,14 +24,23 @@ function wave(l) {
 }
 
 // ======================================================================= one chip
+/** a wave and a dot that goes along it: put(phase, value). The dot is a picture over the wave's, so that it moves alone (ui/kit/frames.js) */
+function waved() {
+  const svg = (what, cls) => {
+    const s = document.createElementNS(NS, 'svg'), x = document.createElementNS(NS, what);
+    s.setAttribute('viewBox', `0 0 ${WIDE} ${HIGH}`); s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls); s.append(x);
+    return [s, x];
+  };
+  const [wave, path] = svg('path'), [dot, disc] = svg('circle', 'mvdot'), pic = h('em', { class: 'mvwave' }, wave, dot);
+  window.S88Frames.alone(dot);
+  disc.setAttribute('r', '3'); disc.setAttribute('cy', String(HIGH)); dot.style.display = 'none';
+  return { pic, path, dot, put: (phase, value) => { dot.style.transform = window.S88Frames.over((1 + phase * (WIDE - 2)) / WIDE, 0.5 + value * (HIGH / 2 - 2) / HIGH); } };
+}
 function chip(src) {
-  const i = V.lfo(src), svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle');
-  svg.setAttribute('viewBox', `0 0 ${WIDE} ${HIGH}`); svg.setAttribute('aria-hidden', 'true');
-  dot.setAttribute('r', '3');  dot.style.display = 'none';
-  svg.append(path);
-  if (i >= 0) svg.append(dot); else path.setAttribute('d', SIGNS[src] || '');
+  const i = V.lfo(src), { pic, path, dot, put } = waved();
+  if (i < 0) { path.setAttribute('d', SIGNS[src] || ''); dot.remove(); }
   const name = h('span'), count = h('small', { 'aria-hidden': 'true' });
-  const e = h('button', { type: 'button', class: 'mvchip' + (i >= 0 ? ' lfo' : ''), 'data-held': '', 'data-k': 'mover.' + src, 'aria-description': msg('mod-chip-keys') }, svg, name, count);
+  const e = h('button', { type: 'button', class: 'mvchip' + (i >= 0 ? ' lfo' : ''), 'data-held': '', 'data-k': 'mover.' + src, 'aria-description': msg('mod-chip-keys') }, pic, name, count);
   const open = () => { const { t, pad } = whose(); P.closeMenu(); D.settingsOf(t, pad, src); };
   const off = () => e.getAttribute('aria-disabled') === 'true';
   D.grab(e, src, open);
@@ -68,7 +77,7 @@ function chip(src) {
     const x = L.lfo(t, pad, i, now), chance = L.RANDOM.has(l.shape);
     // (chance has no shape of its own: its line is what it has given, up to now)
     if (chance && x.step !== drawn) { drawn = x.step; path.setAttribute('d', line(x.past)); }
-    dot.setAttribute('transform', `translate(${(1 + (chance ? 1 : x.phase) * (WIDE - 2)).toFixed(1)} ${(HIGH / 2 - x.value * (HIGH / 2 - 2)).toFixed(1)})`);
+    put(chance ? 1 : x.phase, x.value);
   }
   chips.add(me);
   me.show();
@@ -87,8 +96,8 @@ function bar() {
   const more = h('button', { type: 'button', class: 'mvchip more', 'data-k': 'movers.more', 'aria-haspopup': 'menu', onclick: e => sheet(e.currentTarget, false) }, icon('plus', 14), h('span'));
   // (a phone has one, with the wave of the first LFO that moves something)
   const one = h('button', { type: 'button', class: 'mvchip one', 'data-k': 'movers.all', 'aria-haspopup': 'menu', onclick: e => sheet(e.currentTarget, true) }, h('span'));
-  const mini = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle');
-  mini.setAttribute('viewBox', `0 0 ${WIDE} ${HIGH}`); mini.setAttribute('aria-hidden', 'true'); dot.setAttribute('r', '3'); dot.style.display = 'none'; mini.append(path, dot); one.prepend(mini);
+  const { pic, path, dot, put } = waved();
+  one.prepend(pic);
   let key = '';
   chips.add({ e: one, show() {
     const { t, pad, tr } = whose(), p = V.sound({ t, pad });
@@ -101,7 +110,7 @@ function bar() {
       dot.style.display = time == null ? 'none' : '';
       if (time == null) return;
       const x = L.lfo(t, pad, i, time);
-      dot.setAttribute('transform', `translate(${(1 + x.phase * (WIDE - 2)).toFixed(1)} ${(HIGH / 2 - x.value * (HIGH / 2 - 2)).toFixed(1)})`);
+      put(x.phase, x.value);
     });
     path.setAttribute('d', wave(l));
     one.lastChild.textContent = '1\u20134';

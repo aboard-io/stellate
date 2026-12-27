@@ -8,6 +8,7 @@
 .pl .mvchip:is(.more, .one) { cursor: pointer; padding-inline: 9px; gap: 3px }
 .mvchip svg { flex: none; width: 36px; height: 18px; overflow: visible; fill: none; stroke: var(--moves); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
 .mvchip:is(.more) svg { width: 14px; height: 14px }
+.mvwave { position: relative; display: flex; flex: none } .mvchip svg.mvdot { position: absolute; inset: 0; margin: auto 0; width: 100%; height: auto; aspect-ratio: 2 }
 .mvchip circle { fill: #1c1e21; stroke: #fff; stroke-width: 1 }
 .mvchip.idle svg { stroke: #8b979c } .mvchip.idle circle { fill: #59646a }
 /* (how many things it moves, on its corner: a chip is as wide with it as without) */
@@ -78,6 +79,8 @@
 .rg.up .mv-now { bottom: 0; width: 100%; height: 100% }
 .rg.up .mv-now::after { left: 0; top: auto; bottom: -5px }
 .rg-way s[hidden] { display: none }
-.rg-shape .now { fill: none; stroke: #0b7fc4; stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: .9 } .rg-shape .far { fill: none; stroke: #0b7fc4; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .3 }
 .rg-shape u { position: absolute; width: 7px; height: 7px; margin: 0 0 -4px -4px; border-radius: 50%; background: #0b7fc4; box-shadow: 0 0 0 1px #fff; pointer-events: none } .rg-shape u.run { background: #1c1e21 }
+/* (one that moves by itself covers the shape, with its dot in the corner that it flies from: S88Frames.over) */
+.pl .rg-shape u.fly { inset: 0; width: auto; height: auto; margin: 0; border-radius: 0; background: none; box-shadow: none }
+.rg-shape u.fly::before { content: ""; position: absolute; left: 0; bottom: 0; width: 7px; height: 7px; margin: 0 0 -4px -4px; border-radius: 50%; background: #0b7fc4; box-shadow: 0 0 0 1px #fff }
 .mv-ring { position: absolute; inset: calc(50% - 12px); border-radius: 50%; box-shadow: 0 0 0 2px #0b7fc4; pointer-events: none; text-decoration: none }

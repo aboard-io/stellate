@@ -520,7 +520,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
       (sung || !small) && h('div', { class: 'pl-seg nezoom', role: 'group', 'aria-label': msg('notes-zoom') }, zooms.map(([i, dk, w, a]) => h('button', { type: 'button', 'data-k': dk, 'aria-label': w, title: w, disabled: !can('roll.zoom', a), onclick: () => { run('roll.zoom', a); paint(); } }, icon(i, 16))), h('button', { type: 'button', 'data-k': 'zoomfit', title: msg('notes-fit-all'), onclick: whole }, msg('notes-fit')))]),
     sung ? sung.buttons() : seg(msg('notes-notes'), 'negroup nemenus', [!small && writeKey(), MENUS.slice(0, -1).map(menuKey), w88 && w88.toggles(ctx), menuKey(MENUS.at(-1)), !small && uses > 1 && different()]),
     !small && offer);
-  if (sung) { body.append(bar, sung.knobs(draw), field); soon(); live = { sung, e: roll.querySelector('.nep'), sw, KW }; return; }
+  if (sung) { body.append(bar, sung.knobs(draw), field); soon(); live = { sung, e: window.S88Frames.alone(roll.querySelector('.nep')), sw, KW }; return; }
   const picked = sel().filter(i => p.notes[i]), one = p.notes[picked[0]];
   const all = (label, f, o) => [h('label', null, label), slider(Object.assign({ id: 'n.' + f, label, value: one[f], max: 100, color: col, set: (v, id) => { run('sel.field', { k: f, value: Math.round(v) }, id); draw(); }, done: () => { paint(); const q = pat().notes[picked[0]]; if (q) hear(q.n, q.v); } }, o))], b = (label, id, args) => h('button', { type: 'button', class: 'pl-b', disabled: !can(id, args), 'data-k': id + (args && (args.every || args.by) ? '.' + (args.every || args.by) : ''), onclick: () => { run(id, args); paint(); } }, label);
   const side = () => h('div', { class: 'side' }, h('b', null, picked.length > 1 ? msg(drum ? 'count-hits' : 'count-notes', { count: picked.length })
@@ -531,7 +531,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   if (beside) field.append(beside);
   if (!p.notes.length && !drum) roll.append(h('p', { class: 'nehint' }, msg('notes-press-to-add')));
   if (step) roll.append(step.count());
-  body.append(...[bar, step?.strip(body.clientWidth || innerWidth), written?.strip(ctx), small && offer, field].filter(Boolean)); window.S88DawRecord?.told(); soon(); live = { t, pi, e: roll.querySelector('.nep'), sw, KW };
+  body.append(...[bar, step?.strip(body.clientWidth || innerWidth), written?.strip(ctx), small && offer, field].filter(Boolean)); window.S88DawRecord?.told(); soon(); live = { t, pi, e: window.S88Frames.alone(roll.querySelector('.nep')), sw, KW };
 }
 /** the keys, wherever the pointer is, while the notes are in front. The commands say which they are */
 const keys = e => {

@@ -22,10 +22,13 @@ assert.ok(shapes.length, 'desk, large or phone');
 // A page at rest does nothing. While the song scrolls, what is ours of a frame (script, style and layout) is a few ms. Nothing that a
 // hand does at a desk is one piece of work of more than 50 ms, but for the few that open a whole room. (A phone's numbers are of a
 // processor four times slower, with all of the painting done by it. The Map and what is drawn there is measured, and has no limit yet)
-const REST = { script: 2, layout: 0.5, paints: 0 }, PLAYS = { script: 60, layout: 40, paints: 1000, longest: 40 }, SCROLLS = { ours: 6, longest: 90 };
+// What moves by itself while it plays, or for an LFO, is put in its place and not painted (S88Frames.alone and pen). One mark that is
+// not makes the browser go over the layers of the whole page: that is seen in `frame`, and in `paints`
+const REST = { script: 2, layout: 0.5, paints: 0 }, PLAYS = { script: 60, layout: 40, paint: 260, paints: 60, frame: 8, longest: 30 },
+  LARGE = { ...PLAYS, paint: 800, frame: 30, longest: 40 }, SCROLLS = { ours: 6, longest: 90 };
 const LIMITS = {
   desk: {
-    'idle, the song': REST, 'idle, the notes': { script: 20, layout: 18 }, 'idle, a sound': { script: 20, layout: 28 },
+    'idle, the song': REST, 'idle, the notes': { script: 20, layout: 12, paints: 5, frame: 5 }, 'idle, a sound': { script: 20, layout: 18, paints: 5, frame: 5.5 },
     'playing, the song': PLAYS, 'playing, the notes': PLAYS, 'playing, a sound': PLAYS, 'playing, the mixer': PLAYS,
     'scroll along': SCROLLS, 'scroll down': SCROLLS, zoom: { script: 450, layout: 450, longest: 90 },
     'drag a volume': { script: 220, layout: 110, longest: 50, pressed: 96 }, 'drag a clip': { longest: 50, pressed: 96 }, 'drag a note': { longest: 60, pressed: 112 },
@@ -34,15 +37,15 @@ const LIMITS = {
     'open a room': { longest: 150 }, 'back to the song': { longest: 120 },
   },
   large: {
-    'idle, the song': REST, 'idle, the notes': { script: 20, layout: 18 }, 'idle, a sound': { script: 20, layout: 28 },
-    'playing, the song': PLAYS, 'playing, the notes': PLAYS, 'playing, a sound': PLAYS, 'playing, the mixer': PLAYS,
+    'idle, the song': REST, 'idle, the notes': { script: 20, layout: 12, paints: 5 }, 'idle, a sound': { script: 20, layout: 18, paints: 5 },
+    'playing, the song': LARGE, 'playing, the notes': LARGE, 'playing, a sound': LARGE, 'playing, the mixer': LARGE,
     'scroll along': { ours: 6, layerMB: 1000 }, 'scroll down': { ours: 6 }, zoom: { script: 700, layout: 560 },
     'drag a volume': { script: 260, longest: 70, pressed: 160 }, 'drag a clip': { longest: 90, pressed: 240 }, 'type in the search': { longest: 60, pressed: 140 },
     'press another track': { longest: 90, pressed: 200 }, 'press mute': { longest: 80, pressed: 200 }, 'open a menu': { longest: 50, pressed: 80 }, 'one Undo': { longest: 80 },
   },
   phone: {
     'idle, the song': { script: 8, layout: 1, paints: 0 }, 'idle, the notes': { script: 75, layout: 45 }, 'idle, a sound': { script: 75, layout: 45 },
-    'playing, the song': { script: 220, layout: 110, longest: 70 }, 'playing, the notes': { script: 220, layout: 110, longest: 70 }, 'playing, a sound': { script: 240, layout: 120, longest: 70 }, 'playing, the mixer': { script: 260, layout: 130, longest: 90 },
+    'playing, the song': { script: 220, layout: 90, paints: 90, longest: 70 }, 'playing, the notes': { script: 220, layout: 90, paints: 90, longest: 70 }, 'playing, a sound': { script: 240, layout: 70, paints: 90, longest: 70 }, 'playing, the mixer': { script: 260, layout: 75, paint: 250, paints: 60, frame: 14, longest: 60 },
     'scroll along': SCROLLS, 'scroll down': SCROLLS, zoom: { script: 1000, layout: 1100, longest: 350 },
     'drag a volume': { script: 1200, layout: 1000, longest: 200, pressed: 100 }, 'type in the search': { longest: 200, pressed: 250 },
     'press another track': { longest: 220, pressed: 330 }, 'press mute': { longest: 220, pressed: 330 }, 'open a menu': { pressed: 200 }, 'one Undo': { longest: 220 },

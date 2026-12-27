@@ -154,10 +154,10 @@ function bar(e) {
   const way = e.querySelector('.rg-way'), m = way && moved(place(e));
   // (a bar of an effect's sheet draws its own: ui/kit/fx-face.js)
   if (!m || !e.shareOf || way.querySelector('.ff-reach')) return null;
-  const far = h('s', { class: 'mv-far' }), now = h('s', { class: 'mv-now' }), up = () => e.classList.contains('up');
+  const far = h('s', { class: 'mv-far' }), now = W.S88Frames.alone(h('s', { class: 'mv-now' })), up = () => e.classList.contains('up');
   way.append(far, now);
   const share = along(e, m.read());
-  let at = null, shown = '';
+  let at = null, shown = '', stood = null;
   return { e, m, off() { far.remove(); now.remove(); }, draw(time) {
     const v = m.read(), stands = up();
     if (v !== at) {
@@ -166,8 +166,8 @@ function bar(e) {
       far.style.setProperty('--a', a.toFixed(4)); far.style.setProperty('--b', b.toFixed(4));
     }
     const x = time == null ? m.far(v)[1] : m.now(time), n = x == null ? '' : (share(x) * 100).toFixed(1);
-    now.hidden = n === '';
-    if (n !== shown) { shown = n; now.style.transform = stands ? `translateY(-${n}%)` : `translateX(${n}%)`; }
+    if (now.hidden !== (n === '')) now.hidden = n === '';
+    if (n !== shown || stands !== stood) { shown = n; stood = stands; if (n) now.style.transform = stands ? `translateY(-${n}%)` : `translateX(${n}%)`; }
   } };
 }
 /** a shape one line high: the line it has now, and a dot for each handle that is moved */
@@ -192,7 +192,7 @@ function strip(e) {
 function grip(e) {
   const m = moved(place(e)) || moved(e.dataset.songY);
   if (!m) return null;
-  const ring = h('s', { class: 'mv-ring' }), most = Math.max(0.01, ...m.routes.map(r => Math.abs(r.amt) / 100));
+  const ring = W.S88Frames.alone(h('s', { class: 'mv-ring' })), most = Math.max(0.01, ...m.routes.map(r => Math.abs(r.amt) / 100));
   e.append(ring);
   return { e, m, off() { ring.remove(); }, draw(time) {
     const x = time == null ? most : moving(m.to, m.routes, time) ?? 0;
