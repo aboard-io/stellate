@@ -24,7 +24,7 @@ One file to a section, so two people can write in two sections at once. Commit t
 ### The drawing
 
 It is made for you. `ui/kit/sketch-scene.js` takes the lines of what the app draws already and draws them again by hand: a model by its own shape
-(`patches:`, `models:`, `op:`), a rack by its face, a thing of the Table by its solids, a drawing of the notebook as it is. A patch without a shape is drawn as its wave, its filter and
+(`patches:`, `models:`, `op:`), a rack by its face, a thing of the Table by its own look (`ui/synthbook/shapes/`, made by `node tools/synthbook.mjs shapes`), a drawing of the notebook as it is. A patch without a shape is drawn as its wave, its filter and
 its envelope. `draw` is for the rest, and for effects: one to three blocks, each fed by dials of the page, or by a number from 0 to 1.
 
 | Block | Its settings | Block | Its settings |

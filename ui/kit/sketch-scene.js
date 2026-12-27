@@ -3,7 +3,7 @@
 // It touches no page: text in, text out. Defines S88SketchScene. A SCENE is { w, h, parts }, in px:
 //   model(op, patch, w, h, key)   the shape of a model (ui/kit/model-pictures.js)
 //   panel(spec, w)                the face of an instrument, as it is told to ui/kit/classic-panel.js
-//   solids(list, w, h)            a thing of the Table, from the solids it is built of (S88Tabletop.solidsOf)
+//   fit(scene, w, h)              a scene at another size, as those of the Table's things (ui/synthbook/shapes, from tools/synthbook/shapes.mjs)
 //   chain(patch)                  a synthesizer's patch as BLOCKS: what makes the sound, the filter, the envelope
 //   blocks(list, w, value, now)   small drawings in a row. LIST is [[block, setting, ...], ...]; a setting is a name, or a number 0 to 1;
 //                                 value(name) is 0 to 1; NOW is { t: seconds, on, vu: 0 to 1 } or null at rest. BLOCKS has their names
@@ -150,26 +150,11 @@ function panel(spec, w, value = () => 0.5) {
   return { w, h: spec.h * k, parts: clear };
 }
 
-// ------------------------------------------------------------------------------------------------- the Table's things
-function solids(list, w, h) {
-  const see = (x, y, z) => [y + x * 0.42, -z + x * 0.3], parts = [], add = (line, fill, near, more) => parts.push({ line, closed: true, fill, weight: 1.6, near, ...more });
-  const spin = (x, y, t) => { const a = (t || 0) * Math.PI / 180; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; };
-  for (const [kind, x, y, z, a, b, c, t] of list) {
-    if (kind === 'box') {
-      const P = (i, j, k) => { const [u, v] = spin(i * a / 2, j * b / 2, t); return see(x + u, y + v, z + (k ? c : 0)); };
-      add([P(1, -1, 0), P(1, 1, 0), P(1, 1, 1), P(1, -1, 1)], '#b98a4e', x); add([P(-1, 1, 1), P(1, 1, 1), P(1, 1, 0), P(-1, 1, 0)], '#5d3b1c', x); add([P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1)], '#e9d3a8', x);
-    } else if (kind === 'cylinder') {
-      const turn = ring(0, 0, 1, 1, 24), top = turn.map(([u, v]) => see(x + u * a, y + v * a, z + b)), low = turn.map(([u, v]) => see(x + u * a, y + v * a, z)), l = Math.min(...top.map(p => p[0])), r = Math.max(...top.map(p => p[0])), end = (q, e) => q.find(p => p[0] === e) || q[0];
-      add([end(top, l), ...low.filter(p => p[1] >= end(low, l)[1]).sort((m, n) => m[0] - n[0]), end(top, r)], '#7d8c98', x); add(top, '#e9e1cc', x + 0.01);
-    } else if (kind === 'sphere') { const m = see(x, y, z + a); add(ring(m[0], m[1], a), '#c0912c', x); }
-    else { const [u, v] = spin(b / 2, 0, t), p = see(x - u, y - v, z + a), q = see(x + u, y + v, z + a), g = Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI / 2, arc = (m, from) => Array.from({ length: 9 }, (_, i) => [m[0] + a * Math.cos(from + i / 8 * Math.PI), m[1] + a * Math.sin(from + i / 8 * Math.PI)]); add([...arc(p, g), ...arc(q, g + Math.PI)], '#7d8c98', x); }
-  }
-  return fit({ parts: parts.sort((p, q) => p.near - q.near) }, w, h);
-}
+/** a scene made as large as it can be in W by H. Its lines are thinner where it is small */
 function fit({ parts }, w, h, pad = 14) {
   const all = parts.flatMap(p => p.line || [[p.x, p.y]]), xs = all.map(p => p[0]), ys = all.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), wide = Math.max(...xs) - x0 || 1, high = Math.max(...ys) - y0 || 1, k = Math.min((w - 2 * pad) / wide, (h - 2 * pad) / high);
   const put = ([x, y]) => [(x - x0) * k + (w - wide * k) / 2, (y - y0) * k + (h - high * k) / 2];
-  return { w, h, parts: parts.map(p => (p.line ? { ...p, line: p.line.map(put) } : p)) };
+  return { w, h, parts: parts.map(p => (p.line ? { ...p, line: p.line.map(put), weight: (p.weight ?? 1.6) * clamp(k, 0.3, 1.3) } : p)) };
 }
 
 // ------------------------------------------------------------------------------------------------- the blocks
@@ -221,6 +206,6 @@ function chain(patch) {
   out.push(['curve', clamp((o.a ?? 0) / 100, 0, 1), clamp((o.r ?? 30) / 100, 0, 1)]);
   return out;
 }
-root.S88SketchScene = { fromSvg, model, panel, solids, blocks, chain, svg, fit, BLOCKS };
+root.S88SketchScene = { fromSvg, model, panel, blocks, chain, svg, fit, BLOCKS };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88SketchScene;
 })(typeof window !== 'undefined' ? window : globalThis);
