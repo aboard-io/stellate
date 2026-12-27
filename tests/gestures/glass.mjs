@@ -105,7 +105,7 @@ export function glass(files, more = {}) {
   const win = new Ears(), doc = new Ears(); let now = 1000, count = 0, timers = [];
   doc.createElement = t => new Thing(t, doc); doc.createElementNS = (_, t) => new Thing(t, doc); doc.head = new Thing('head', doc); doc.body = doc.documentElement = doc.activeElement = new Thing('body', doc);
   doc.querySelector = s => doc.body.querySelector(s); doc.querySelectorAll = s => doc.body.querySelectorAll(s);
-  doc.getElementById = id => doc.body.querySelector('#' + id); doc.createTextNode = t => String(t); doc.createDocumentFragment = () => new Thing('fragment', doc); doc.contains = e => doc.body.contains(e);
+  doc.getElementsByClassName = c => doc.body.querySelectorAll('.' + c); doc.getElementById = id => doc.body.querySelector('#' + id); doc.createTextNode = t => String(t); doc.createDocumentFragment = () => new Thing('fragment', doc); doc.contains = e => doc.body.contains(e);
   doc.send = (to, e) => { e.target = to; const up = []; for (let x = to; x; x = x.parentElement) up.push(x); const hear = (x, capture) => { if (!e.stopped) { e.currentTarget = x; x.hear(e, capture); } };
     hear(win, true); hear(doc, true); for (const x of [...up].reverse()) if (x !== to) hear(x, true); hear(to); for (const x of up) if (x !== to) hear(x, false); hear(doc, false); hear(win, false); return e; };
   const later = (f, ms = 0) => { timers.push({ n: ++count, at: now + ms, f }); return count; }, forget = n => { timers = timers.filter(t => t.n !== n); };

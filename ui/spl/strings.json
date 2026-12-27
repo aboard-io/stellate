@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10103,
+ "count": 10109,
  "strings": [
   {
    "id": "001698d357",
@@ -13885,6 +13885,13 @@
    "text": "Steel bars under plastic mallets, with no tubes. Play it from C5 up.",
    "at": [
     "presets/mallets:140 map:about"
+   ]
+  },
+  {
+   "id": "30dddafd16",
+   "text": "STRETTO: Am | Am@1 Am/C@1 Am/E@2 // CLOSE: F Dm7 Am/E E | A",
+   "at": [
+    "songs/fugue:174 prog.write text="
    ]
   },
   {
@@ -34857,7 +34864,7 @@
    "id": "7896f20004",
    "text": "FUGUE FOR THREE: ",
    "at": [
-    "songs/fugue:172 say"
+    "songs/fugue:177 say"
    ]
   },
   {
@@ -35532,6 +35539,13 @@
     "theory/habanera:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7af49a0843",
+   "text": "Dm Bb Gm A",
+   "at": [
+    "songs/matrix-room:116 prog.write text="
+   ]
   },
   {
    "id": "7af5709966",
@@ -41712,10 +41726,24 @@
    "max": 180
   },
   {
+   "id": "901a081be3",
+   "text": "IN THE MAJOR: C G C F | F@1 C@2 G@1 // THE WAY HOME: C F | Dm E // ON TOP: Am Em Am Dm | Dm@1 Am@2 E@1",
+   "at": [
+    "songs/fugue:173 prog.write text="
+   ]
+  },
+  {
    "id": "902101c15c",
    "text": "The leads are never quite the same, but give them one letter.",
    "at": [
     "studios/form-montuno:12 lettering(ask)"
+   ]
+  },
+  {
+   "id": "9022a44144",
+   "text": "Am Am F G",
+   "at": [
+    "songs/matrix-motor:110 prog.write text="
    ]
   },
   {
@@ -42025,7 +42053,7 @@
    "id": "911dcb3aff",
    "text": "MATRIX ROOM: ",
    "at": [
-    "songs/matrix-room:116 say"
+    "songs/matrix-room:118 say"
    ]
   },
   {
@@ -45586,13 +45614,13 @@
     "songs/band-river-road:67 say",
     "songs/fifty-hertz:197 say",
     "songs/fugue-stellate:55 say",
-    "songs/fugue:172 say",
+    "songs/fugue:177 say",
     "songs/glass-house:115 say",
     "songs/low-water:87 say",
-    "songs/matrix-motor:110 say",
-    "songs/matrix-room:116 say",
+    "songs/matrix-motor:112 say",
+    "songs/matrix-room:118 say",
     "songs/necklaces:212 say",
-    "songs/six-in-a-room:107 say",
+    "songs/six-in-a-room:109 say",
     "songs/to-be-shown:84 say",
     "songs/trance-gate:98 say"
    ]
@@ -47715,6 +47743,13 @@
    "text": "Sing the soprano on Upper. For each note, choose a chord that contains it. Try two choices before deciding.",
    "at": [
     "courses/harmony:156 card(text)"
+   ]
+  },
+  {
+   "id": "a47cee0f62",
+   "text": "SUBJECT: Am | Am@2 E@2 // ANSWER: Em | Em@2 B@2 // THIRD VOICE: Am | F/A Am/C Am/E E // EPISODE: Am Dm | G C",
+   "at": [
+    "songs/fugue:172 prog.write text="
    ]
   },
   {
@@ -53767,7 +53802,7 @@
    "id": "b9053610e1",
    "text": "SIX IN A ROOM: ",
    "at": [
-    "songs/six-in-a-room:107 say"
+    "songs/six-in-a-room:109 say"
    ]
   },
   {
@@ -58526,7 +58561,7 @@
    "id": "c92e26153b",
    "text": "MATRIX MOTOR: ",
    "at": [
-    "songs/matrix-motor:110 say"
+    "songs/matrix-motor:112 say"
    ]
   },
   {
@@ -70039,6 +70074,13 @@
    "text": "Like ",
    "at": [
     "libraries/step-compose:369 map:label"
+   ]
+  },
+  {
+   "id": "f011fbae52",
+   "text": "Am7 Fmaj7 Cmaj7 G",
+   "at": [
+    "songs/six-in-a-room:107 prog.write text="
    ]
   },
   {
