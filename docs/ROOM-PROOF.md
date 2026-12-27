@@ -206,7 +206,7 @@ asks. No two are nearly alike. **All this is measured. Nobody has listened to th
 | `clockwork/sticks-learn-to-march` | Two sticks and a foot read their own parts, with nobody in the room. | Choose another tune for the sticks. |
 | `clockwork/the-wheel-that-leans` | A snail of a cam opens and shuts a tremolo wheel, once in every two bars. | Change the shape of the cam to four lobes. |
 | `clockwork/two-hammerers` | Two machines share a marimba: one has twelve steps to a turn, the other sixteen. | Change the heads of one from felt to brass. |
-| `disasters/it-lands-on-three` | A piano hangs over a music box, on a rope, until bar three. | Undo, and have it land on another bar. |
+| `disasters/it-lands-on-three` | A piano hangs from a rope beside a music box, and comes down on bar three. | Undo, and have it land on another bar. |
 | `disasters/piano-against-boot` | A boot kicks the piano once a bar, and the piano remembers. | Give the boot more force, or save the piano. |
 | `disasters/the-water-rises` | A clarinet plays its tune while the jar it stands in fills to the third hole, and drains. | Fill the jar yourself (Water). |
 | `disasters/worn-to-nothing` | Ten rods break the chords of a piano whose hammers have lost their felt, and wear out as they go. | Mend it (Mend), and hear what it was. |
