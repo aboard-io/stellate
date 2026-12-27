@@ -6,13 +6,13 @@
 //             long one again, and the yarn at its other end stops it
 //   a string  that is plucked while its key is down rings on. With the key up the yarn has it, and it is a short dull knock
 //   a blow    on the keys plays those that are under it, white or black. On the strings it plucks them. On the case it shakes what rings
-//   what sounds near it sets the free strings going, and the pickups hear them (Strung.h). So they hear its own loudspeaker, the way out, too: near and
+//   what sounds near it sets the free strings going, and the pickups hear them (ClavStrings.h). So they hear its own loudspeaker, the way out, too: near and
 //             loud enough, a string that is held howls, and the loudspeaker's own limit is how loud
 //   a wrench  turns the pin that is under it, at the front, and it stays there until the round begins again. Elsewhere it finds nothing
 #pragma once
 #include "Played.h"
 #include "Rung.h"
-#include "Strung.h"
+#include "ClavStrings.h"
 #include "../ClavHarp.h"
 #include "../Kinds.h"
 #include "../Model.h"
@@ -72,7 +72,7 @@ private:
         int wait = 0, last = 0;    // samples until it begins; and until it begins to go, once it is struck again
     };
     std::vector<Voice> voices;
-    Strung strung;
+    ClavStrings strung;
     std::vector<float> went;       // what the loudspeaker plays, until it is here
     size_t head = 0; float away = 0, close = 0;
     uint64_t pinned = 0; int turn = 0;

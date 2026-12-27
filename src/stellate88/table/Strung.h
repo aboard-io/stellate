@@ -1,77 +1,73 @@
-// The clavinet's strings as they answer: sixty of them, four shapes each, that whatever sounds near them sets going. One that lies in the yarn
-// answers nothing. Free are a string whose key is held, between its anvil and the bridge, and with the yarn off all of them, each whole and so a
-// little lower. The two pickups hear them where they stand, as they do a string that is struck.
+// The strings of an instrument that nobody plays, and its body, moved by what sounds near them (World.h heard). Each string is let ring at
+// its own partials where it is stopped now, with what lies on it, for as long as nothing damps it. The body answers broadly, and is soon done.
+// What damps a string takes it out of its reach as well: a push that built up for a second has no time to.
 #pragma once
-#include "World.h"
-#include "../ClavHarp.h"
-#include "../ModeBank.h"
+#include "Rung.h"
+#include "../Deeds.h"
 
 namespace s88 {
 namespace tabletop {
 
-struct Strung {
-    static constexpr int MANY = 60, EACH = 4, LOW = 29;
-    static constexpr float BEHIND = 2.5f;    // cm between the anvil and the yarn (StruckKeys.cpp)
-    unit::ModeBank bank;
-    struct As { int8_t held = -1; float cents = 0, dull = 0; } as[MANY]; // (held: 0 in the yarn, 1 its key down, 2 whole)
-    float seen[4] = { -1, -1, -1, -1 };      // the panel, as it was
-    uint64_t free = 0;
-    bool awake = false;
+template <int STRINGS> struct Strung {
+    static constexpr int PARTS = 12, WOOD = 8, MANY = STRINGS * PARTS + WOOD, FOURS = MANY / 4;
+    static_assert(MANY % 4 == 0);
+    static constexpr float PEAK = 0.3f, BROAD = 0.12f, GIVES = 0.9f; // (one partial, one shape of the body, and the most of what comes that goes out again: several fall together)
+    static constexpr float STILL = 400;                             // what a finger takes, a second
+    alignas(16) float cr[MANY] = {}, ci[MANY] = {}, in[MANY] = {}, re[MANY] = {}, im[MANY] = {};
+    struct Line { double hz = 0; float secs = 0, damp = 0, reach = 0, sum = 0; int waits = 0; } line[STRINGS]; // (sum: how far it swings)
+    float bodyDamp = -1, bodyLow = -1;
     double sr = 48000;
+    bool rings = false;
 
-    void provision(double rate) {
-        sr = rate; bank.prepare(MANY * EACH, sr);
-        for (int i = 0; i < MANY * EACH; ++i) { bank.mode(i, 200, 400); bank.b[0][i] = 0; bank.op[0][i] = 0; }
-        bank.count(MANY * EACH); rest();
+    void provision(double rate) { sr = rate; rest(); }
+    void rest() { std::fill_n(re, MANY, 0.f); std::fill_n(im, MANY, 0.f); for (Line& l : line) { l.sum = 0; l.waits = 0; } rings = false; }
+    void body(const Rung::Shape* shape, float damp, float low) {
+        if (damp == bodyDamp && low == bodyLow) return;
+        bodyDamp = damp; bodyLow = low;
+        for (int i = 0; i < WOOD; ++i) one(STRINGS * PARTS + i, double(shape[i].hz) * double(low), 6.9f / shape[i].secs * (1 + damp), 6.9f / shape[i].secs, BROAD * shape[i].loud);
     }
-    void rest() { bank.rest(); for (As& a : as) a.held = -1; seen[0] = -1; free = 0; awake = false; }
-    // the panel: under, over, both or against each other; and the four switches, bright to soft. As much of a shape as is heard
-    void panel(int pick, int up, float mute, bool wet) {
-        const float now[4] = { float(pick), float(up), mute, wet ? 1.f : 0.f };
-        if (std::equal(now, now + 4, seen)) return;
-        std::copy_n(now, 4, seen);
-        for (int i = 0; i < MANY; ++i) {
-            const float note = float(LOW + i), l = clavharp::length(note), under = 0.16f, over = std::min(0.5f, under + 5 / l);
-            for (int k = 0; k < EACH; ++k) {
-                const float u = s88m::sin(3.14159265f * float(k + 1) * under), o = s88m::sin(3.14159265f * float(k + 1) * over), hz = World::hertz(note) * float(k + 1);
-                const float two = pick == 0 ? u : pick == 1 ? o : pick == 2 ? 0.6f * (u + o) : 1.4f * (o - u);
-                float has = 0; static constexpr float AT[4] = { 4200, 1900, 800, 260 }; // (brilliant, treble, medium, soft: an octave or so each)
-                for (int q = 0; q < 4; ++q) if (up >> q & 1) { const float off = s88m::log2(hz / AT[q]) * (q == 3 && hz < AT[q] ? 0.2f : q == 0 && hz > AT[q] ? 0.3f : 0.8f); has += 1 / (1 + off * off); }
-                bank.op[0][i * EACH + k] = two * std::min(1.f, has);
+    // hz: as it is stopped now, over `length` of the whole. damp: what takes its ring, a second. reach: 0..1, how much gets to it
+    void string(int s, double hz, float length, float secs, float damp, float reach, const Deeds& d) {
+        Line& l = line[s];
+        if (l.hz > 0 && l.sum > 1e-6f && std::fabs(hz / l.hz - 1) > 0.02 && l.waits < 15) { ++l.waits; hz = l.hz; damp = STILL; } // (a finger comes down or leaves: what was there is over first)
+        else l.waits = 0;
+        l.hz = hz; l.secs = secs; l.damp = damp; l.reach = reach;
+        for (int k = 1; k <= PARTS; ++k) {
+            double f = hz * k; float rate = 6.9f / secs * (1 + 0.3f * float(k - 1)); const float free = rate;
+            for (int i = 0; i < d.spots; ++i) { // (a mass takes a partial down by how far it swings there, never past the one under it, and rubs)
+                const Deeds::Spot& q = d.spot[i]; if (q.what != Deeds::Spot::MASS || q.at >= length) continue;
+                const float w = s88m::sin(3.14159265f * float(k) * q.at / length), on = w * w, m = std::max(q.share, q.wc > 0 && q.share <= 0 ? 100.f : 0.f);
+                f = std::max(f / std::sqrt(1 + 2 * double(m * on)), hz * (double(k) - 0.98)); rate += 60 * std::min(0.9f, q.lost) * on;
             }
-            as[i].held = -1;
+            one(s * PARTS + k - 1, f, rate + damp, free, PEAK * reach / (1 + 0.25f * float(k - 1)));
         }
     }
-    // each string: 0, 1 or 2 (held), how many cents its pin was turned, how a finger or the mute dulls it (0 not at all)
-    void string(int i, int held, float cents, float dull) {
-        As& a = as[i];
-        if (a.held == held && a.cents == cents && a.dull == dull) return;
-        const bool shorter = a.held == 2 && held == 1; // (the tip comes up under it: most of what it had is gone)
-        a = { int8_t(held), cents, dull };
-        const float note = float(LOW + i), l = clavharp::length(note);
-        const double f = 440 * double(s88m::exp2((note - 69 + cents * 0.01f) / 12)) * (held == 2 ? double(l / (l + BEHIND)) : 1.);
-        for (int k = 0; k < EACH; ++k) {
-            const int m = i * EACH + k;
-            const double s = held ? (2.2 + 0.0022 * f * (k + 1) + 1.2 * k) + 90 * double(dull) : 160.;
-            const float g = bank.mode(m, f * (k + 1) * (1 + 0.00012 * k * k), s);
-            bank.b[0][m] = held ? float(2 * (s + (dull > 0 ? 0. : 5.))) * g * (0.62f / (1 + 0.45f * float(k))) * (1 - std::min(1.f, dull)) : 0.f;
-            if (shorter) { bank.p[m] *= 0.3f; bank.q[m] *= 0.3f; }
+    void one(int j, double hz, float rate, float free, float peak) {
+        if (hz > 0.4 * sr) { cr[j] = ci[j] = in[j] = 0; return; }
+        const float r = s88m::exp2(-rate * 1.4426950f / float(sr)), a = 6.2831853f * float(hz / sr);
+        cr[j] = r * s88m::cos(a); ci[j] = r * s88m::sin(a); in[j] = 2 * peak * (1 - s88m::exp2(-free * 1.4426950f / float(sr)));
+    }
+    // adds what they give back to `out`
+    void run(const float* x, float* out, int n) {
+        float loud = 0;
+        for (int i = 0; i < n; ++i) loud = std::max(loud, std::fabs(x[i]));
+        if (loud < 1e-7f && !rings) return;
+        rings = true;
+        for (int i = 0; i < n; ++i) {
+            float sum[4] = {};
+            for (int g = 0; g < MANY; g += 4) for (int q = 0; q < 4; ++q) {
+                const int j = g + q; const float a = cr[j] * re[j] - ci[j] * im[j] + in[j] * x[i], b = cr[j] * im[j] + ci[j] * re[j];
+                re[j] = a; im[j] = b; sum[q] += a;
+            }
+            out[i] += sum[0] + sum[1] + sum[2] + sum[3];
         }
-        if (held) free |= uint64_t(1) << i; else free &= ~(uint64_t(1) << i);
+        float most = 0;
+        for (int s = 0; s < STRINGS; ++s) { float e = 0; for (int j = s * PARTS; j < (s + 1) * PARTS; ++j) e += re[j] * re[j] + im[j] * im[j]; line[s].sum = std::sqrt(e); most = std::max(most, e); }
+        for (int j = STRINGS * PARTS; j < MANY; ++j) most = std::max(most, re[j] * re[j] + im[j] * im[j]);
+        if (loud < 1e-7f && most < 1e-12f) rest();
     }
-    // a string is let go, or plucked, with no yarn on it
-    void given(int i, float how, float at) {
-        awake = true;
-        for (int k = 0; k < EACH; ++k) bank.q[i * EACH + k] += how * s88m::sin(3.14159265f * float(k + 1) * at) / float(k + 1);
-    }
-    float tick(float x) {
-        if (!awake) { if (!free || std::fabs(x) < 1e-6f) return 0; awake = true; }
-        bank.free(nullptr, 0); const unit::Real e = x; float o[1]; bank.step(&e, 1, o, 1, false);
-        return o[0];
-    }
-    float swing(int i) const { float e = 0; for (int k = 0; k < EACH; ++k) { const float p = bank.p[i * EACH + k], q = bank.q[i * EACH + k]; e += p * p + q * q; } return std::sqrt(e); }
-    void settle() { if (awake) { bank.still(); if (bank.energy() < 1e-11) { awake = false; bank.rest(); } } }
-    bool quiet() const { return !awake; }
+    bool quiet() const { return !rings; }
+    float swings(int s) const { return std::min(1.f, 4 * line[s].sum); }
 };
 
 } // namespace tabletop

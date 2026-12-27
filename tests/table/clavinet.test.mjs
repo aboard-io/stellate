@@ -88,7 +88,7 @@ test('drawn: a key that is down has its string on the anvil, the thinnest too; a
 test('a soft key lets go of its string softly', async () => {
   const go = async KNOCK => { const e = await start(at({ KNOCK }), { note: null }); e.call('noteOn', 0, 70, 15); e.render(0.4); e.call('noteOff', 0, 70); return db(e.render(0.05), 0, 0.02); }; const some = await go(50), none = await go(0); assert(some - none < 9, `${some - none} dB of a click`);
 });
-// ---- it answers what sounds beside it (Strung.h)
+// ---- it answers what sounds beside it (ClavStrings.h)
 const sounded = async (keys, set, n = 53) => { const s = table([['clavinet', 0, 0, { HEARS: 100, ...set }, 270], ['in', -90, 0], ['out', 90, 90], ['fan', 0, -240, { SPEED: 0, AIR: 0 }]], [[0, 0, 2, 0], [1, 0, 2, 0, 0]], { chosen: keys ? 0 : 3 }), e = await start(T.state(s), { notes: [[0, n, 8, 100]], voice: 'SINE' }), b = e.render(1.4); return [db(b, 0.6, 1), db(b, 1.15, 1.35)]; };
 test('a string answers where its key is held, or the yarn is off; and only so', async () => {
   const [none, held, off] = await Promise.all([sounded(false, {}), sounded(true, {}), sounded(false, { YARN: 0 })]); console.log(`  in the yarn ${none[0].toFixed(1)}, its key held ${held[0].toFixed(1)}, the yarn off ${off[0].toFixed(1)} dB`);
