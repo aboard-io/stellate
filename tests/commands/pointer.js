@@ -49,5 +49,51 @@ module.exports = (H, assert) => {
     send('pointerdown', field); send('pointerup', field); wait(5);
     assert(!JSON.stringify(C.hand.log).includes('secret'));
   };
+  // the note editor with no page (tools/compose/desk.cjs), worked by the hand
+  const at74 = async () => { const d = await require('../../tools/compose/desk.cjs').desk(H); C.hand.clear(); const r = await C.run('score.begin', { meter: '3/4', key: 'G', bars: 8 }); assert(r.ok, r.why); d.U.k = 0; d.U.t = 0; d.U.len = 4; d.run('track.select', { t: 0 }); d.tool('roll.draw'); return d; };
+  const offers = () => C.help.next({ most: 5 }), of = (l, id) => l.find(h => h.command === id);
+  T['pointer: the pencil goes on with the rhythm of the bar before, and a drag still says how long'] = async () => {
+    const d = await at74();
+    d.note(0, 74, 4); d.note(4, 79, 2); d.note(6, 78, 2); d.note(8, 79, 4);
+    C.hand.press('notes', { s: 12, n: 72 }); C.hand.press('notes', { s: 16, n: 76 }); C.hand.press('notes', { s: 18, n: 74 });
+    assert.deepStrictEqual(d.pat().notes.slice(4).map(n => n.l), [4, 2, 2]);
+    d.note(20, 72, 2); assert.strictEqual(d.pat().notes.at(-1).l, 2);
+  };
+  T['pointer: one stroke with Shift writes a run in the key, and it is one step to undo'] = async () => {
+    const d = await at74(); d.note(0, 74, 2);
+    C.hand.drag('notes', { s: 2, n: 76 }, { s: 8.5, n: 81 }, { shift: true }, [{ s: 4.5, n: 78 }, { s: 6.5, n: 79 }]);
+    assert.deepStrictEqual(d.pat().notes.map(n => [n.s, n.n, n.l]), [[0, 74, 2], [2, 76, 2], [4, 78, 2], [6, 79, 2], [8, 81, 2]]);
+    window.S88Doc.undo(); assert.strictEqual(d.pat().notes.length, 1);
+  };
+  T['pointer: what the hand does is read for a shorter way, once, and a figure begun again can run on'] = async () => {
+    const d = await at74();
+    d.note(0, 74, 2); d.note(2, 76, 2); d.note(4, 78, 2);
+    assert.strictEqual(of(offers(), 'pointer.show')?.args.way, 'run'); await C.run('pointer.show', { way: 'run' }); assert(!of(offers(), 'pointer.show'));
+    for (const [s, n] of [[6, 79], [8, 81], [10, 79]]) d.note(s, n, 2);
+    for (const [s, n] of [[12, 72], [14, 74], [16, 76]]) d.note(s, n, 2);
+    const on = of(offers(), 'score.copy'); assert.deepStrictEqual([on?.args.bars, on?.args.to, on?.args.step], ['1', 2, -1], JSON.stringify(offers()));
+    assert((await C.run(on.command, on.args)).ok); assert.deepStrictEqual(d.pat().notes.filter(n => n.s >= 12).map(n => n.n).sort(), [72, 74, 76, 78, 79, 78].sort());
+  };
+  T['score: the bars just written are heard once, and it stops by itself'] = async () => {
+    const d = await at74(); d.note(24, 74, 4);
+    assert.match(C.labelOf('score.hear', {}), /BARS 3-4/); assert((await C.run('score.hear', {})).ok);
+    const on = () => { H.frames(2); return M.transport.playing; };
+    assert.strictEqual(on(), true); H.wait(1000); assert.strictEqual(on(), true); H.wait(4000); assert.strictEqual(on(), false);
+    assert.match((await C.run('score.hear', { bars: '99' })).why, /Bars are written/);
+  };
+  T['score: a base that was laid is changed a bar at a time, and what a hand did to it is kept'] = async () => {
+    const d = await at74(), first = C.help.next({ most: 3 })[0]; assert.strictEqual(first.command, 'score.under', JSON.stringify(first));
+    assert((await C.run(first.command, { ...first.args, chords: 'G C D G Em Am D G' })).ok);
+    const left = b => M.song.tracks[1].patterns[0].notes.filter(n => n.s >= b * 12 - 12 && n.s < b * 12).sort((x, y) => x.s - y.s || x.n - y.n).map(n => [n.s % 12, n.n, n.l]), was = left(5);
+    d.hand2('left'); const [s, n] = [12, left(2)[0][1]]; C.hand.reach('notes', { s, n }); C.hand.drag('notes', { s, n }, { s: s + 2, n }); // (a note of bar 2 comes later)
+    const moved = left(2).map(q => q[0]); assert(moved.includes(2), JSON.stringify(left(2)));
+    const r = await C.run('score.chord', { bars: '2', chords: 'Am' }); assert(r.ok, r.why);
+    assert.deepStrictEqual(left(2).map(q => q[0]).sort(), moved.sort()); assert(left(2).every(q => [9, 0, 4].includes(q[1] % 12)), JSON.stringify(left(2))); assert.deepStrictEqual(left(5), was);
+    assert((await C.run('score.chord', { bars: '1-8', style: 'broken' })).ok); assert.strictEqual(left(1).length, 4);
+    assert.match(window.S88Chords.toText(M.song.progs[0].chords), /^G Am D G/);
+    await C.run('score.write', { bar: 3, right: 'g5@2 b5' });
+    const h = of(offers(), 'score.chord'); assert.deepStrictEqual(h?.args, { bars: 3, chords: 'G' });
+    assert.match((await C.run('score.chord', { bars: 1 })).why, /Say a chord/); assert.match((await C.run('score.chord', { bars: 1, chords: 'H' })).why, /not a chord/);
+  };
   return T;
 };

@@ -8,8 +8,9 @@ const KEYS = 64, ROLL = { x: 64, y: 520, w: 1376, h: 300 }, STEP = 14, ROW = 15;
 /** where in a sixteenth a hand aims: 0 its left edge, 0.5 its middle */ const AIM = +(process.env.AIM ?? 0.5);
 const TOOLS = ['roll.select', 'roll.draw', 'roll.brush', 'roll.eraser', 'roll.scissors', 'roll.glue', 'roll.loudness'];
 
-async function desk() {
-  const b = await begin(), { C, M } = b, A = window.S88App, E = window.S88Edits, S = () => M.song, R = () => A.U.roll;
+/** @param {any} [H] a headless app that runs already (a test's) */
+async function desk(H) {
+  const b = H ? { H, C: window.S88C, M: window.S88, P: window.S88Phrase, song: () => window.S88.song } : await begin(), { C, M } = b, A = window.S88App, E = window.S88Edits, S = () => M.song, R = () => A.U.roll;
   window.S88Plain ||= {};
   require('../../ui/daw-note-space.js'); require('../../ui/daw-note-hands.js'); require('../../ui/kit/hold.js');
   const hand = C.hand; hand.clear(); // (the app's own, so what is pressed here is in the graph as pointer.*)
@@ -21,7 +22,9 @@ async function desk() {
   const mate = () => { const h = window.S88Piece.hands(S(), U.t); return h.left < 0 ? -1 : h.left === U.t ? h.right : h.left; };
   const other = () => { const q = mate(), p = q < 0 ? -1 : E.sceneOf(S(), U.k)?.pats[q] ?? -1; return p < 0 ? [] : S().tracks[q].patterns[p].notes; };
   /** the other hand comes to the front, and the grid stays where it is */
-  const toOther = () => { const q = mate(); if (q < 0) return false; run('track.hand'); U.t = q; const at = [left, top]; made = ''; open(); [left, top] = at; return true; };
+  const toOther = () => { const q = mate(); if (q < 0) return false; run('track.hand'); U.t = q; const at = [left, top]; made = ''; open(); if (pat().notes.length) [left, top] = at; return true; };
+  /** 'right', 'left', or '' */
+  const which = () => { const h = window.S88Piece.hands(S(), U.t); return h.left < 0 || h.right < 0 ? '' : h.left === U.t ? 'left' : 'right'; };
   let left = 0, top = null, space = null, hands = null, made = '';
   const rows = () => window.S88DawNoteSpace.rowsOf({ notes: pat().notes, other: other(), drum: tr().mode === 3, pads: 16, fold: R().fold | 0, pad: U.pad, inKey: n => M.inScale(n, S()) }).rows;
   const sw = () => Math.max((ROLL.w) / pat().len, R().zoom.notes.x || STEP), RH = () => R().zoom.notes.y || ROW;
@@ -31,12 +34,12 @@ async function desk() {
     const key = [U.k, U.t, pi(), pat().len].join();
     if (made === key) return;
     made = key; left = 0;
-    const ns = pat().notes.concat(other()).map(n => n.n), mid = ns.length ? (Math.min(...ns) + Math.max(...ns)) / 2 : 62, l = rows();
+    const ns = pat().notes.map(n => n.n), mid = window.S88DawNoteSpace.middle({ notes: ns, hand: which() }), l = rows();
     top = Math.max(0, l.findIndex(n => n <= mid) * RH() - ROLL.h / 2);
     const at = { t: U.t, k: U.k };
     space = window.S88DawNoteSpace({ pat, drum: tr().mode === 3, grid: pat().len, rows, sw, RH, sel, run, hear() {}, draw() {} });
     const where = e => space.place(e.clientX - ROLL.x + left, e.clientY - ROLL.y + top), pick = idxs => run('sel.set', { idxs });
-    hands = handsOf({ cv: { style: {} }, drum: tr().mode === 3, tr: tr(), pat, sel, grid: pat().len, rows: l, rowOf: space.rowOf, x: space.x, sw, RH, len: () => pat().len, snap: () => +R().snap || 0, tool: () => R().tool, run, hear() {},
+    hands = handsOf({ cv: { style: {} }, drum: tr().mode === 3, tr: tr(), pat, sel, grid: pat().len, rows: l, rowOf: space.rowOf, x: space.x, sw, RH, len: () => pat().len, bar: () => window.S88Piece.metre(S()).bar, snap: () => +R().snap || 0, tool: () => R().tool, run, hear() {},
       where, hit: space.hit, under: space.under, other: w => other().some(n => n.n === w.n && w.s >= n.s && w.s < n.s + n.l) && toOther(), lock: (s, n) => A.lock.put(S(), at.t, at.k * 0 + s, n), drag: space.drag, lasso: (ev, was, still) => space.lasso(ev, where, pick, was, still), louder: space.louder, key: key, pitches: n => [n] });
   }
   hand.put('notes', {
@@ -65,9 +68,9 @@ async function desk() {
     /** a note is written, and with Alt where it is outside the key: with a press when it is as long as the last, else drawn */
     note(s, n, l) {
       const from = { s, n }, to = { s: s + l - 0.6, n }; // (as far as it is to be, just inside its last sixteenth)
-      hand.reach('notes', from); if (l !== U.len) hand.reach('notes', to);
+      open(); hand.reach('notes', from); const as = hands.long(s), same = Math.abs(as - l) < 0.05; if (!same) hand.reach('notes', to); // (the ghost under the pointer says how long it will be)
       const keys = M.inScale(n, S()) ? undefined : { alt: true };
-      return l === U.len ? hand.press('notes', from, keys) : hand.drag('notes', from, to, keys);
+      return same ? hand.press('notes', from, keys) : hand.drag('notes', from, to, keys);
     },
     /** what stands between the hand and the piece */
     weigh() { return hand.friction(); },

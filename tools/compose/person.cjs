@@ -49,7 +49,7 @@ async function person(seed, help) {
   /** it is played, and what is heard to be wrong is mended, until it sounds right */
   function check(want, a, b) {
     for (let round = 0; round < 6; ++round) {
-      d.key('space', 'transport.play'); d.key('space', 'transport.stop'); heard += b - a;
+      if (process.env.OLD) { d.key('space', 'transport.play'); d.key('space', 'transport.stop'); } else d.key('alt+space', 'score.hear'); heard += b - a;
       const w = inside(want, a, b), over = inside(now(), a, b).filter(n => !w.some(x => key(x) === key(n))), miss = w.filter(n => !now().some(x => key(x) === key(n)));
       if (!over.length && !miss.length) return;
       for (const n of over) {
@@ -76,7 +76,7 @@ async function person(seed, help) {
   // about how long it takes: a look and a thought where the hand goes somewhere else, the way there (Fitts), and the listening
   const f = hand.friction(); let time = heard * 3 * 60 / 100, was = '';
   for (const m of hand.log) { time += (m.on === was ? 0.4 : 1.2) + 0.12 * Math.log2(m.travel / 14 + 1) + (m.hand === 'drag' ? 0.3 : 0); was = m.on; }
-  if (process.env.LOG) for (const l of hand.log) console.error((l.ok ? l.did.length ? '•' : ' ' : '✗'), l.hand, l.on, JSON.stringify(l.at ?? l.by ?? ''), l.to ? '→ ' + JSON.stringify(l.to) : '', l.keys ? Object.keys(l.keys).join('+') : '', l.did.join(' '), l.why || '');
+  if (process.env.LOG) for (const l of hand.log) process.stderr.write([(l.ok ? l.did.length ? '•' : ' ' : '✗'), l.hand, l.on, JSON.stringify(l.at ?? l.by ?? ''), l.to ? '→ ' + JSON.stringify(l.to) : '', l.keys ? Object.keys(l.keys).join('+') : '', l.did.join(' '), l.why || ''].join(' ') + '\n');
   return { seed, help, motions: f.motions, idle: f.idle, scrolls: f.scrolls, between: f.between, slips: wrongs, minutes: Math.round(time / 6) / 10, left, learnt, took };
 }
 if (process.env.SEED) person(+process.env.SEED, process.env.HELP === '1').then(q => { process.stdout.write(JSON.stringify(q) + '\n'); process.exit(0); }, e => { process.stdout.write('ERR ' + e.stack + '\n'); process.exit(1); });

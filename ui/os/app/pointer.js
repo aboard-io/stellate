@@ -26,8 +26,9 @@ const WAYS = {
 /** the ways that were shown: they are not offered again @type {Set<string>} */ const shown = new Set();
 /** what the last motions were, for a way that is shorter @param {any} s */
 function shorter(s) {
+  const lastAt = (/** @type {any[]} */ m, /** @type {(x: any) => boolean} */ f) => { let i = m.length - 1; while (i >= 0 && !f(m[i])) --i; return i; };
   const l = hand().log.slice(-40), /** @type {string[]} */ out = [], wrote = (/** @type {any} */ m) => m?.did.includes('note.add') && m.at && !m.keys?.shift && !m.keys?.alt;
-  const end = l.slice(-3), rub = l.findLastIndex(m => m.did.includes('notes.erase')), after = rub < 0 ? [] : l.slice(rub + 1);
+  const end = l.slice(-3), rub = lastAt(l, m => m.did.includes('notes.erase')), after = rub < 0 ? [] : l.slice(rub + 1);
   if (end.length === 3 && end.every(wrote)) {
     const by = end.slice(1).map((m, i) => m.at.n - end[i].at.n), far = end.slice(1).map((m, i) => m.at.s - end[i].at.s);
     if (far[0] > 0 && far[0] === far[1] && by[0] * by[1] > 0 && by.every(v => Math.abs(v) < 3)) out.push('run');
@@ -42,7 +43,7 @@ function shorter(s) {
 const step = (s, n) => { if (!window.S88.inScale(n, s)) return null; let k = 0; for (let q = 0; q < n; ++q) if (window.S88.inScale(q, s)) ++k; return k; };
 /** a figure that has begun again, here or some steps higher or lower: the rest of it @param {any} s */
 function begun(s) {
-  const last = hand().log.findLast(m => m.hand !== 'scroll'), Q = window.S88Piece, h = Q.hands(s, window.S88App.U.track), t = window.S88App.U.track;
+  const last = hand().log.filter(m => m.hand !== 'scroll').pop(), Q = window.S88Piece, h = Q.hands(s, window.S88App.U.track), t = window.S88App.U.track;
   if (!last?.did.includes('note.add') || h.left < 0 || h.right < 0 || t !== h.left && t !== h.right) return null;
   const bar = Q.metre(s).bar, all = Q.notes(s, t, 0, Q.long(s)), k = window.S88App.U.arrange?.at || 0, from = s.sections.slice(0, k).reduce((/** @type {number} */ v, /** @type {any} */ q) => v + q.bars * 16, 0);
   const now = from + last.at.s, b = Math.floor(now / bar);

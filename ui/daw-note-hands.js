@@ -120,6 +120,19 @@ return x => {
     });
   }
   const usual = () => drum ? 1 : Math.max(U.len || Math.max(2, x.snap()), 0.1);
+  /** as long as a new note at S is. A bar that has begun with the rhythm of the bar before it, or of the one two before, goes on with that
+   * rhythm; else it is as long as the last one drawn. The ghost under the pointer shows it before the press */
+  function long(s) {
+    const bar = x.bar?.() || 0, was = usual(); if (drum || !bar) return was;
+    const from = Math.floor(s / bar + 1e-6) * bar, of = a => notes().filter(q => at(q) >= a - 0.01 && at(q) < a + bar - 0.01).map(q => [round2(at(q) - a), q.l]).sort((a, b) => a[0] - b[0]);
+    const mine = of(from).filter(q => q[0] < s - from - 0.01);
+    for (const back of [2, 1]) {
+      const a = from - back * bar; if (a < 0) continue;
+      const l = of(a), here = l.find(q => Math.abs(q[0] - (s - from)) < 0.01), before = l.filter(q => q[0] < s - from - 0.01);
+      if (here && before.length === mine.length && mine.every((q, i) => Math.abs(q[0] - before[i][0]) < 0.01 && Math.abs(q[1] - before[i][1]) < 0.1)) return here[1];
+    }
+    return was;
+  }
   function write(s, n, ns = [n]) {
     if (s >= x.len(n)) return;
     const l = round2(Math.min(usual(), x.len(n) - s)), list = locked(s, ns).map(q => fresh(s, q.n, l, q.x && { x: q.x }));
@@ -129,7 +142,7 @@ return x => {
   function pencil(ev, w) {
     const s = cell(w.s), { n } = w; if (s >= x.len(n)) return;
     const base = notes(), ns = drum || mono ? [n] : x.pitches(n), keys = drum ? [{ n }] : locked(s, ns), room = x.len(n) - s;
-    let l = round2(Math.min(usual(), room)), drawn = false;
+    let l = round2(Math.min(long(s), room)), drawn = false;
     const make = () => { const list = keys.map(q => fresh(s, q.n, l, q.x && { x: q.x })); seen(base.concat(list), list.map((_, j) => base.length + j)); return list; };
     let list = make(); if (drum) U.pad = n;
     keys.forEach(q => x.hear(q.n));
@@ -159,7 +172,7 @@ return x => {
   }
   /** a run: a stroke with the pencil and Shift. A note for each length of the last one, at the pitch where the stroke passes its middle */
   function stroke(ev, w) {
-    const base = notes(), k = usual(), s0 = cell(w.s), laid = new Map(), room = x.len(w.n) - s0; if (room <= 0) return;
+    const base = notes(), s0 = cell(w.s), k = long(s0), laid = new Map(), room = x.len(w.n) - s0; if (room <= 0) return;
     const lay = (j, Y) => {
       if (j < 0 || (j + 1) * k > room + 0.005) return;
       const row = clamp(Math.floor(Y / x.RH()), 0, x.rows.length - 1), s = round2(s0 + j * k), [q] = locked(s, [x.rows[row]]), had = laid.get(j);
@@ -217,14 +230,14 @@ return x => {
     cv.style.cursor = end >= 0 ? 'ew-resize' : i >= 0 && any ? ev.altKey ? 'copy' : 'move' : own(ev) ? 'crosshair' : SHAPES[z] || 'default';
     ghost = null;
     if (empty && !own(ev) && (z === TOOL.PENCIL || z === TOOL.BRUSH)) {
-      const s = cell(w.s), l = z === TOOL.BRUSH ? drum ? 1 : x.snap() || 1 : usual();
+      const s = cell(w.s), l = z === TOOL.BRUSH ? drum ? 1 : x.snap() || 1 : long(s);
       if (s < x.len(w.n)) ghost = { notes: (z === TOOL.PENCIL && !drum && !mono ? x.pitches(w.n, true) : [w.n]).map(n => (drum ? n : locked(s, [n])[0].n)).map(n => ({ s, n, l: Math.min(l, x.len(n) - s) })), run: z === TOOL.BRUSH };
     } else if (z === TOOL.SCISSORS && i >= 0 && !drum) { const q = notes()[i], c = cutAt(w); if (c > at(q) && c < at(q) + q.l) ghost = { cut: c, n: q.n }; }
     else if (z === TOOL.ERASER && i >= 0) ghost = { out: i };
     return JSON.stringify(ghost) !== was;
   }
   return {
-    down, over, edge, write, TOOL,
+    down, over, edge, write, long, TOOL,
     /** what is drawn now: the pattern's notes, or what they will be */
     /** what a menu's choice would make of it (ui/daw-note-menu.js), or null */
     preview(l) { shown = l && { on: new Set(), ...l }; },

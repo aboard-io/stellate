@@ -7,6 +7,8 @@ const E = window.S88Edits, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)),
 
 /** the rows, top to bottom: every one, the key's, or those with notes. C1 to C7, or whole octaves past them: a new note moves no row
  * other: the notes of the other hand, which are seen in the same rows @param {{ notes: any[], other?: any[], drum: boolean, pads: number, fold: number, pad: number, inKey: (n: number) => boolean }} o */
+/** the pitch that is first seen in the middle: of the notes, or, where nothing is written yet, of what such a hand plays */
+const middle = ({ notes, hand }) => (notes.length ? (Math.min(...notes) + Math.max(...notes)) / 2 : { right: 75, left: 52 }[hand] ?? 62);
 function rowsOf({ notes, other = [], drum, pads, fold, pad, inKey }) {
   const used = new Set(notes.concat(other).filter(n => !n.far).map(n => n.n));
   const lo = drum ? 0 : clamp(Math.floor((Math.min(...used, 60) - 5) / 12) * 12, 0, 24);
@@ -63,5 +65,5 @@ function space(o) {
     hold(l) { off = l; }, letGo() { const l = off; off = null; return l?.last; }, forget() { off = null; box = null; },
   };
 }
-window.S88DawNoteSpace = Object.assign(space, { rowsOf });
+window.S88DawNoteSpace = Object.assign(space, { rowsOf, middle });
 })();
