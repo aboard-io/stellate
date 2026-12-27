@@ -18,7 +18,7 @@ const rests = async (p, look, what) => { for (let i = 0; i < 12; ++i) if (kinds(
 const set = (p, lab, control, value) => p.evaluate(([l, c, v]) => window.S88LabStore.run(l, 'set', { control: c, value: v }), [lab, control, value]);
 try {
   await part('drone', async () => {
-    const p = await room(await context(), 'lab:drone', { errors }); await p.waitForSelector('.dl'); await p.evaluate(() => window.S88LabStore.run('drone', 'use', { value: 'unison' })); await p.getByRole('radio', { name: 'Machine', exact: true }).click(); await p.waitForFunction(() => window.S88DroneMachine.state.wheels[3].felt);
+    const p = await room(await context(), 'lab:drone', { errors }); await p.waitForSelector('.dl'); await p.evaluate(() => window.S88LabStore.run('drone', 'use', { value: 'unison' })); await p.getByRole('radio', { name: 'Clockwork', exact: true }).click(); await p.waitForFunction(() => window.S88DroneMachine.state.wheels[3].felt);
     const pic = () => { const c = document.querySelector('.dm-plate'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i]) | 0; return h; }, m = () => { const m = window.S88DroneMachine.state; return { high: m.high.slice(), loud: m.loud, phase: m.phase.slice(), theta: m.wheels.map(w => w.theta), bands: m.bands }; };
     await rests(p, pic, 'the machine, not yet played'); assert((await p.evaluate(m)).high.every(v => v === 0)); await keep(p, '.dm-plate', 'drone-machine-silent');
     await p.getByText('Play drone').click(); await p.waitForFunction(() => window.S88DroneMachine.state.loud > 0.1, null, { timeout: 60000 }); await p.waitForTimeout(1500);
@@ -34,7 +34,7 @@ try {
     await p.getByRole('radio', { name: 'Panel', exact: true }).click(); await p.waitForTimeout(800); await rests(p, () => [...document.querySelectorAll('.dl canvas')].map(c => { try { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i]) | 0; return h; } catch { return 0; } }), 'the panel, stopped');
     // and nothing is drawn: a stopped drone costs no picture, as a panel and as a machine, until something is changed
     const drawn = ms => p.evaluate(async ms => { const C = CanvasRenderingContext2D.prototype, keep = C.fillRect, set = C.setTransform; let n = 0; C.fillRect = function (...a) { ++n; return keep.apply(this, a); }; C.setTransform = function (...a) { ++n; return set.apply(this, a); }; await new Promise(r => setTimeout(r, ms)); C.fillRect = keep; C.setTransform = set; return n; }, ms);
-    for (const view of ['Panel', 'Machine']) { await p.getByRole('radio', { name: view, exact: true }).click(); await p.waitForTimeout(2500); assert.equal(await drawn(1000), 0, view + ', stopped, draws nothing'); const n = drawn(1000); await set(p, 'drone', 'space', view === 'Panel' ? 77 : 23); assert(await n > 0, view + ' shows a change'); }
+    for (const view of ['Panel', 'Clockwork']) { await p.getByRole('radio', { name: view, exact: true }).click(); await p.waitForTimeout(2500); assert.equal(await drawn(1000), 0, view + ', stopped, draws nothing'); const n = drawn(1000); await set(p, 'drone', 'space', view === 'Panel' ? 77 : 23); assert(await n > 0, view + ' shows a change'); }
     await p.page.close();
   });
   await part('quintet', async () => {
