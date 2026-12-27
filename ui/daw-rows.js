@@ -57,10 +57,10 @@ function curve(o) {
     p.val = o.past ? v : clamp(v, 0, 1); where(i); if (j !== i) where(j); line(); o.set(pts.map(q => ({ ...q })), id);
   };
   const drop = i => { if (pts.length <= (o.min || 0)) return; pts.splice(i, 1); o.set(pts.map(q => ({ ...q })), 'drop' + performance.now()); o.done(); };
-  const hold = (ev, i) => {
+  const hold = (ev, i, id = 'pt' + performance.now()) => {
     ev.preventDefault();
     ev.stopPropagation();
-    const id = 'pt' + performance.now(), e = dots[i], r = el.getBoundingClientRect(), tip = h('span', { class: 'tip' });
+    const e = dots[i], r = el.getBoundingClientRect(), tip = h('span', { class: 'tip' });
     const x0 = ev.clientX, y0 = ev.clientY;
     let moved = false;
     const move = q => {
@@ -81,7 +81,7 @@ function curve(o) {
   const all = () => { dots.forEach(e => e.remove()); dots = []; pts.forEach((_, i) => { const e = dot(i); dots.push(e); el.append(e); where(i); }); line(); };
   el.addEventListener('pointerdown', ev => { if (ev.button || ev.target.closest('.dotp') || ev.pointerType === 'touch') return; add(ev); });
   el.addEventListener('click', ev => { if (ev.pointerType === 'touch' && !ev.target.closest('.dotp')) { add(ev); o.done(); } });
-  const add = ev => { const r = el.getBoundingClientRect(), b = clamp(Math.round((ev.clientX - r.left) / r.width * n / step) * step, 0, n), v = clamp(1 - ((ev.clientY - r.top) * o.h / r.height - 7) / (o.h - 14), 0, 1); let i = pts.findIndex(p => Math.abs(p.bar - b) < step * 0.6); if (i < 0) { i = pts.findIndex(p => p.bar > b); if (i < 0) i = pts.length; pts.splice(i, 0, { bar: b, val: v }); } else pts[i].val = v; all(); o.set(pts.map(q => ({ ...q })), 'add' + performance.now()); if (ev.type === 'pointerdown') hold(ev, i); };
+  const add = ev => { const r = el.getBoundingClientRect(), b = clamp(Math.round((ev.clientX - r.left) / r.width * n / step) * step, 0, n), v = clamp(1 - ((ev.clientY - r.top) * o.h / r.height - 7) / (o.h - 14), 0, 1); let i = pts.findIndex(p => Math.abs(p.bar - b) < step * 0.6); if (i < 0) { i = pts.findIndex(p => p.bar > b); if (i < 0) i = pts.length; pts.splice(i, 0, { bar: b, val: v }); } else pts[i].val = v; all(); const id = 'add' + performance.now(); /* (put down and drawn on in one press: one step, so the press begins first) */ if (ev.type === 'pointerdown') hold(ev, i, id); o.set(pts.map(q => ({ ...q })), id); };
   // (where a bar and a value stand in it, for what looks from outside: a rehearsal's hand, tools/compose/song-desk.cjs)
   el.at = { point: (bar, val) => ({ x: X(bar), y: Y(val) }), points: () => pts.map(q => ({ ...q })) };
   all(); return el;

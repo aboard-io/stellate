@@ -590,10 +590,10 @@ try {
   await q.evaluate(() => { const { g } = S88Surface.page; g.U.shut = true; g.U.t = 1; g.paint(); document.activeElement?.blur(); });
   await q.keyboard.press('a');
   await q.locator('.pl-pop').getByRole('menuitem', { name: 'Level', exact: true }).click();
-  const lane = q.locator('.dotp').first();
+  const lane = q.locator('.curve').first();
   await lane.waitFor();
   const lanes = () => song(q, 'JSON.stringify(s.automation)');
-  const drawn = await lanes(), line = await q.evaluate(() => { const r = document.querySelector('.dotp').parentElement.getBoundingClientRect(); return [r.left, r.top, r.height, S88Surface.page.g.U.ppb]; });
+  const drawn = await lanes(), line = await q.evaluate(() => { const r = document.querySelector('.curve').getBoundingClientRect(); return [r.left, r.top, r.height, S88Surface.page.g.U.ppb]; });
   for (const [b, v] of [[4, 0.1], [5, 0.9], [6, 0.1]]) await q.mouse.click(line[0] + b * line[3], line[1] + line[2] * v);
   await q.waitForTimeout(200);
   assert.notEqual(await lanes(), drawn, 'the points are in the song');
