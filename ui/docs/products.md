@@ -165,7 +165,7 @@ To open an instrument from Play:
 
 1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Studios**.
-   The groups appear, from **Things to play with** to **Mixing and parts**.
+   The groups appear, from **Things to play with** to **Experiments**.
 3. Click a group.
 4. Click Stellate 85, Drone Lab or another one.
 5. Click **Open**.

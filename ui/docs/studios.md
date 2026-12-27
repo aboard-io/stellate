@@ -27,11 +27,10 @@ Table: The groups on the shelf Studios
 | Group | What it has |
 | --- | --- |
 | Things to play with | Instruments with a picture that moves, such as Drone Lab and Stellate 85. |
-| Building sounds | Places to make one sound. |
-| Tape and grain | Loops of tape, and sounds cut into grains. |
+| Beats and lines | Drums and bass, such as Acid and Pulse. |
 | Melody and harmony | Tunes, chords and lines. |
-| Beats and lines | Drums and bass. |
-| Mixing and parts | Whole songs with their levels down. |
+| Tape, grain and echo | Loops of tape, sounds cut into grains, and rooms that answer. |
+| The Table, in 3D | [The Table](#the-table), and whole tables to begin with. |
 | Experiments | Rooms that work like nothing else here, such as [Handwriting](#handwriting) and [Stoats](#stoats). |
 
 ## Opening a studio
@@ -42,9 +41,9 @@ To open a studio:
 2. Click **Studios**.
    The groups appear.
 3. Click a group, for example **Beats and lines**.
-4. Click Acid Line.
+4. Click Acid.
 5. Click **Open**.
-   The studio opens over the song, with its first step.
+   The studio opens over the song.
 
 To leave, click the cross at the top right, or press Escape. Your own song has not changed.
 
@@ -52,7 +51,7 @@ On [the map](library.md#the-library-on-the-map), the studios stand under the son
 
 ## Doing a lesson
 
-A step asks for one thing and waits until it hears or sees it.
+The studios with a lesson are in the Library under **Learn**. A step asks for one thing and waits until it hears or sees it.
 
 ![Acid Line: 1 the steps of the lesson, 2 what to do now, 3 how much is done, 4 the drums and the two bass lines, 5 the squares, 6 the knobs, 7 the rack that plays, 8 keeps the song](img/studios-acid-line.png)
 
@@ -100,15 +99,21 @@ Table: The shelf Learn
 
 | Group | What it has |
 | --- | --- |
-| Lessons | Write my first song, Bass, Chords, Counterpoint, Song form, Drums, Ear training, Harmony, the Circle of fifths, and pieces for the piano. |
-| Follow along | Pieces that grow step by step, such as Acid house and Minuet. |
+| Start here | Write my first song, and pieces that grow step by step, such as Acid house and Minuet. |
+| Read and play | Reading music, and pieces and exercises for the piano. |
+| Music theory | A folder for each subject: Rhythm, Pitch, Melody, Harmony, Voices together, Form, Colour, Words, Chance and Writing it down. |
+| Make a style | Studios with a lesson on one style, such as Acid Line. |
+| How sounds work | Lessons on what the ear hears, and the [Synth Book](synth-book.md). |
+| Mixing, decks and tape | A mix to finish, two decks, and pieces made with tape. |
+
+In each group, the easy ones come first.
 
 ![A lesson on bass lines: 1 the lessons of the course, 2 what to write, 3 plays an example, 4 plays what you wrote, 5 the grid, 6 the note that each chord is named after](img/studios-lesson.png)
 
 To do a lesson on bass:
 
 1. Open the Library, and click **Learn**.
-2. Click **Lessons**.
+2. Click **Music theory**, and click **Rhythm**.
 3. Click **Bass**.
 4. Click **Start**.
    The first lesson appears, with what to write at the left.
@@ -349,7 +354,7 @@ The Tape Table is a loop of tape in a studio. It runs over bark, stone and rust,
 
 To make a first loop:
 
-1. Open Tape Table from **Tape and grain** in the studios.
+1. Open Tape Table from **Tape, grain and echo** in the studios.
 2. Choose a table, such as **Bark**.
 3. Choose **Record a chord**.
    The tape turns, and the chord comes round again and again.
