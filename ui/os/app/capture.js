@@ -424,6 +424,7 @@ C.defs('track', [
     gen:() => null, // (it keeps what a hand has played)
     label:'Keep what I just played', icon:'rec', writes:['tracks','sections','scenes','bpm'],
     tip:'Keep recent notes. When stopped, choose the suggested tempo or keep the song tempo.',
+    next: () => [{ command:'sel.all', args:{}, why:'Then Quantise puts them on the grid' }],
     run:capture }
 ]);
 C.defs('notes', [
@@ -432,6 +433,7 @@ C.defs('notes', [
     when:(c,a) => { const l = takesOf(c.t,c.p); return l.length > 1 && (a.i == null || !!l[a.i]); },
     whyNot:(c,a) => takesOf(c.t,c.p).length > 1 ? 'There is no such take' : 'Record more than one time round first. An edit to the notes ends the choice',
     gen:() => null, // (it chooses from what a hand has played)
+    next: c => takesOf(c.t,c.p).map((_,i) => ({ command:'take.use', args:{ i }, why:'Hear the notes of this time round' })),
     run:(c,a) => {
       const l = takesOf(c.t,c.p), before = notesOf(rec.was,c.t,c.p) || [];
       const notes = before.concat(a.i == null ? l.flat() : l[a.i]).sort((x,y) => x.s - y.s).map(n => M.note(n));

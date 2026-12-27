@@ -50,15 +50,16 @@ const L = {
       // ("rain" is held over two notes, so all that comes after moves on by one; then not: "on" is held, and rain is not)
       async way() {
         const l = await d.syl(L.v1), keys = x => x.map(y => y.endsWith('-') ? y : y + ' ').join('').trimEnd(); // (a hyphen, and a space, both go on to the next note)
+        await d.under(0);
+        if (p.find('word.hold')) { await p.press('word.hold'); await p.press('word.pull'); await d.under(1); return p.press('word.hold'); }
         await d.under(1);
-        if (p.find('word.hold')) { await p.press('word.hold'); await d.under(1); await p.press('word.pull'); await d.under(2); return p.press('word.hold'); }
         await d.letters(keys(['-', ...l.slice(1)])); await d.under(1); await d.letters(keys([l[1], '-', ...l.slice(2)]));
       },
       async check() { const l = await d.syl(L.v1), want = [l[0], l[1], '-', ...l.slice(2)], has = sung(0); return same(has, want.slice(0, has.length)) ? '' : `sings "${has.join(' ')}"`; } },
     { name: 'a second voice a third under the chorus', async begin() { await song(); for (const [k, x] of [[0, L.v1], [1, L.c]]) await d.put(k, x); U.k = 1; p.paint(); },
       // (first a third above; then the singer hears that it is too high, and it goes under)
       async way() {
-        if (p.find('vocal.how.THIRD')) { await p.press('vocal.how.THIRD'); await p.press('Above'); await p.press('Under'); return; }
+        if (p.find('vocal.how.THIRD')) { await p.press('vocal.how.THIRD'); await p.press('Above'); await p.press('Below'); return; }
         await p.press('tab.notes'); await d.cut('cmd+a', 'sel.all'); await d.cut('cmd+c', 'sel.copy'); await p.press('tab.sound'); await p.press('vocal.second'); await p.press('tab.notes'); await d.cut('cmd+v', 'sel.paste', { at: 0 });
         for (const dn of [1, 1, -1, -1, -1, -1]) await d.cut(dn > 0 ? 'up' : 'down', 'sel.nudge', { dn });
       },

@@ -49,10 +49,29 @@ module.exports = (H, assert) => {
     sing([0, 1, 0], [four, four]);
     C.exec('track.lyric', { value: 'la la' });
     run('words.flow', { text: '[Verse]\none two\nthree\n\n[Chorus]\nfour\n\nfive', syl: [syl('one two three'), syl('four'), syl('five')] });
-    eq(words(0), ['one', 'two', 'three', '']); eq(words(1), ['four', 'five', '', ''], 'one verse too many goes on in the last');
+    eq(words(0), ['one', 'two', 'three', '']); eq(words(1), ['four', '', '', '']);
+    eq(at(2).text, 'five', 'the first tune comes again with other words: it has notes of its own then'); eq(at(0).text, 'one two three');
+    sing([0, 1, 0, 1], [four, four]);
+    run('words.flow', { text: 'a\n\nb\n\nc\n\nb' }); eq([0, 1, 2, 3].map(k => at(k).text), ['a', 'b', 'c', 'b']); eq(M.song.tracks[0].patterns.length, 3, 'the same words share the notes');
+    sing([0, 1], [four, four]); run('words.flow', { text: 'one\n\ntwo\n\nthree' }); eq(at(1).text, 'two three', 'a verse too many goes on in the last');
     assert.strictEqual(M.song.tracks[0].lyric || '', '');
     eq(W.verses('one\ntwo'), ['one', 'two']);
     run('words.flow', { text: '' }); eq([...words(0), ...words(1)].join(''), '');
+  };
+  T['lyrics: a word is held over one note more, and the last word is kept'] = () => {
+    sing([0], [four]); put(0, 'a b c d');
+    run('words.shift', { i: 1 }); eq(words(0), ['a', 'b', '-', 'c']); eq(at(0).left, 'd');
+    run('words.shift', { i: 1, by: -1 }); eq(words(0), ['a', 'b', 'c', 'd']); eq(at(0).left, '');
+    assert.strictEqual(C.whyNot('words.shift', { i: 1, by: -1 }), 'This syllable is not held');
+  };
+  T['lyrics: words where there are no notes get a tune, and another'] = () => {
+    sing([0, 1], [four, []]);
+    run('words.tune', { k: 1, text: 'river run\nriver stay' });
+    const tune = () => M.song.tracks[0].patterns[1].notes.map(n => [n.s, n.n]), one = tune();
+    eq(one[0][0], 0, 'from the start of the section'); assert(one.every(([, n]) => M.inScale(n, M.song))); assert(at(1).text.startsWith('ri'));
+    run('words.tune', { k: 1 }); assert.notDeepStrictEqual(tune(), one); const text = at(1).text;
+    run('note.edit', { i: 0, n: tune()[0][1] + 12 }); assert(!C.can('words.tune', { k: 1 }), 'a tune that was changed is not written over'); eq(at(1).text, text);
+    assert.strictEqual(C.whyNot('words.tune', { k: 0, text: 'no' }), 'This section has a tune already');
   };
   T['lyrics: no word moves when a note comes, goes or moves'] = () => {
     sing([0], [four]); put(0, 'a b c d');
@@ -94,6 +113,12 @@ module.exports = (H, assert) => {
     assert(!C.can('words.voices', { how: 'TOP' }));
     aim(0); run('cell.copyNotes', { k: 1, t: 0, open: false }); eq(M.song.scenes.map(x => x.pats[1]), M.song.scenes.map(x => x.pats[0]));
     how('TOP'); assert.strictEqual(M.song.tracks.length, 1);
+  };
+  T['voices: a harmony is a third away in the key, with the words'] = () => {
+    sing([0], [four]); M.song.key = 0; M.song.scale = 'MAJOR'; put(0, 'a b c d'); how('THIRD');
+    const line = () => M.song.tracks[1].patterns[0].notes.map(n => [n.n, n.w]);
+    eq(line()[0], [64, 'a']); how('THIRD', { third: 'ABOVE' }); eq(line()[3], [71, 'd']); eq(M.song.tracks.length, 2);
+    aim(0); run('note.edit', { i: 0, n: 69 }); eq(line()[0], [72, 'a'], 'it follows'); how('TOP'); eq(M.song.tracks.length, 1);
   };
   T['voices: a hum has the notes under the tune'] = () => {
     sing([0], [chord]); put(0, 'hey you'); how('HUM', { hum: 'AH' });

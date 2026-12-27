@@ -36,7 +36,7 @@ const { remixDesk } = require('./remix-desk.cjs'), { play } = require('./job.cjs
     { name: 'only its drums and bass, then only its drums', begin: () => d.fresh('SOUL'),
       async way() {
         await d.toward('HOUSE'); const rest = ['feel', 'harmony', 'scale', 'ornament', 'instruments', 'formMix'];
-        if (p.find('sl-none')) { await p.press('sl-none'); await p.press('sl-hold-drums'); await p.press('sl-hold-bass'); await p.drag('sl-pos', 100); await p.press('sl-hold-bass'); return; }
+        if (p.find('sl-none')) { await p.press('sl-none'); await p.press('sl-hold-drums'); await p.press('sl-hold-bass'); await p.drag('sl-pos', 100); await p.press('sl-was-bass'); return; }
         await hold(...rest); await p.drag('sl-pos', 100); await p.drag('sl-pos', 0); await hold(...rest, 'bass'); await p.drag('sl-pos', 100);
       },
       check: () => ['feel', 'bass', 'harmony', 'scale', 'ornament', 'instruments', 'formMix'].filter(pos).map(id => id + ' moved; ').join('') + (pos('drums') === 100 ? '' : 'the drums did not cross; ') + (d.same('bass', d.tune.bassTrack) ? '' : 'the bass is another; ') + tune() },

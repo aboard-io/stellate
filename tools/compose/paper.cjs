@@ -91,12 +91,13 @@ function paper(b, make, name = 'page') {
   const paint = () => { if (window.S88Plain.typing?.isConnected) { dirty = true; return; } const k = document.activeElement?.dataset?.k; box.replaceChildren(...make().flat(4).filter(e => e instanceof Node)); dirty = false; if (k) { const e = find(k); if (e) document.activeElement = e; } };
   const find = k => root.querySelectorAll('[data-k]').find(e => e.dataset.k === k) || root.all().find(e => ['button', 'a'].includes(e.tag) && (e.textContent.trim() === k || e.attrs['aria-label'] === k)) || null;
   const tidy = () => { if (dirty) paint(); lay(root, VIEW.x, VIEW.y, VIEW.w); };
+  let keeps = false; // (the press was told not to take the focus)
   hand.put(name, {
     box: () => VIEW,
     point: ({ k, to = 0.5 }) => { tidy(); const e = find(k); return e && { x: e.rect.x - VIEW.x + e.rect.w * to, y: e.rect.y - VIEW.y + e.rect.h / 2 - top }; },
-    down(e) { held = seen.get('now'); if (held && !held.disabled) { held.dispatchEvent({ ...e, type: 'pointerdown', clientY: e.clientY + top }); held.moved = false; } },
+    down(e) { held = seen.get('now'); if (held && !held.disabled) { const at = { ...e, clientY: e.clientY + top }; keeps = [held.dispatchEvent({ ...at, type: 'pointerdown' }), held.dispatchEvent({ ...at, type: 'mousedown' })].includes(false); held.moved = false; } },
     move(e) { if (held) { held.moved = true; H.winH.pointermove?.({ ...e, type: 'pointermove' }); } },
-    up(e) { const t = held; held = null; if (!t) return; H.winH.pointerup?.({ ...e, type: 'pointerup' }); t.dispatchEvent({ ...e, type: 'pointerup' }); if (t.disabled) { hand.shut = t.dataset.k; return; } if (!t.moved) { if (document.activeElement !== t) (/^(button|input|textarea|select)$/.test(t.tag) ? t : root).focus ? t.focus() : 0; t.dispatchEvent({ ...e, type: 'click', detail: 1 }); } },
+    up(e) { const t = held; held = null; if (!t) return; H.winH.pointerup?.({ ...e, type: 'pointerup' }); t.dispatchEvent({ ...e, type: 'pointerup' }); if (t.disabled) { hand.shut = t.dataset.k; return; } if (!t.moved) { if (!keeps && document.activeElement !== t) (/^(button|input|textarea|select)$/.test(t.tag) ? t : root).focus ? t.focus() : 0; t.dispatchEvent({ ...e, type: 'click', detail: 1 }); } },
     scroll: (x, y) => { top = Math.max(0, top + y); },
   });
   const settle = async () => { for (let i = 0; i < 6; ++i) { await H.tick(3); H.wait(60); } H.frames(2); await H.tick(2); if (dirty) paint(); p.after?.(); };

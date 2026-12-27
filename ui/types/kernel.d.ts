@@ -96,7 +96,7 @@ interface Track {
   arm?: number; monitor?: string; inputBus?: number; outputBus?: number; cueSend?: number[]; extPlugins?: any[];
 }
 /** beats: how much later an echo is; was: the singer's own settings, to go back to */
-interface ManyVoices { how: 'TOGETHER' | 'DOUBLE' | 'ECHO' | 'TOP' | 'HUM'; beats?: number; apart?: string; hum?: string; was?: { choir: number; harmony: number; mixed: number } | null }
+interface ManyVoices { how: 'TOGETHER' | 'DOUBLE' | 'ECHO' | 'THIRD' | 'TOP' | 'HUM'; beats?: number; apart?: string; hum?: string; third?: string; was?: { choir: number; harmony: number; mixed: number } | null }
 interface Scene { /** the scene it is a copy of, made for a clip (os/doc/cells.js) */ made?: string; id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string; /** its picture in the film (os/app/film.js) */ picture?: any }
 interface Section { /** cut from the one before it, which had so many bars; put after the end, for a clip (os/doc/cells.js) */ on?: number; grown?: number; transition?: { beat?:number; beats?:number; mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length?: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[]; /** its own picture, and the change it comes in with (os/app/film.js) */ picture?: any; entrance?: any }
 /** a chord of a sequence. As the composer voices it (each optional): voicing, the notes in semitones from the root

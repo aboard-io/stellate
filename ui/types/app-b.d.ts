@@ -287,6 +287,8 @@ interface WordsApi {
   pron(word: string, lang: string): WordPron;
   onsets(pat: Pattern, only?: number[] | null): number[][]; lineText(pat: Pattern, groups: number[][]): string;
   /** syllables as text; a pattern's words: over, the notes past the last word; left, the words past the last note */
+  /** the section has only the tune that words.tune made last */
+  tuned(c: Pick<CommandCtx, 's' | 't' | 'tr'>, k: number): boolean;
   join(toks: string[]): string; line(pat: Pattern): WordLine; sections(s: Song, t: number): (WordLine & { k: number; p: number })[];
   /** the sections that play pattern p; a lyric as verses */
   sharing(s: Song, t: number, p: number): number[]; verses(text: string): string[];

@@ -5,17 +5,18 @@
 //   DOUBLE    the line twice, on the same note or an octave apart, by two singers who are never quite together
 //   ECHO      the same words again some beats later, on a track of its own
 //   TOP       the top note alone; the notes under it stay in the pattern, and are silent
+//   THIRD     a second voice a third above the tune or below it, with the same words, on a track of its own
 //   HUM       the top note has the words, and the notes under it hum, on a track of their own
 // The track of an echo or a hum says whose it is (voiceOf). Nothing is written on it by hand: a rule makes its notes from the
 // other's after every change, in the same undo step. Different words at once want a second track: words.track makes one.
 (function () {
 'use strict';
 const M = window.S88, C = window.S88C, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, A = window.S88App, W = A.W;
-const HOWS = /** @type {ManyVoices['how'][]} */ (['TOGETHER', 'DOUBLE', 'ECHO', 'TOP', 'HUM']);
+const HOWS = /** @type {ManyVoices['how'][]} */ (['TOGETHER', 'DOUBLE', 'ECHO', 'THIRD', 'TOP', 'HUM']);
 W.HOWS = HOWS;
 const MOST = 8, TIMED = /** @type {const} */ (['div', 'lang', 'cur', 'groove', 'shuffle', 'clock']);
 /** the notes under the top one are silent @param {string | undefined} how */ const alone = how => how === 'TOP' || how === 'HUM';
-/** it takes a second track @param {string | undefined} how */ const apart = how => how === 'ECHO' || how === 'HUM';
+/** it takes a second track @param {string | undefined} how */ const apart = how => how === 'ECHO' || how === 'HUM' || how === 'THIRD';
 const T = (/** @type {number} */ t, /** @type {(string | number)[]} */ ...more) => ['tracks', t, ...more];
 
 /** the operator of a track that sings, and where it is @param {Track | undefined} tr @returns {{ o: any, i: number, one: boolean } | null} */
@@ -46,14 +47,21 @@ const hum = (p, vowel) => {
     return M.note({ s: n.s, n: n.n, l: n.l, v: n.v, o: n.o, ...(k ? {} : { w: on ? '-' : vowel }) });
   }));
 };
-/** @param {Track} lead @param {Pattern} p @returns {Pattern} */
-const derived = (lead, p) => {
+/** the tune a third away, in the key: three or four keys, whichever the scale has @param {Song} s @param {Track} lead @param {Pattern} p @param {boolean} above @returns {Note[]} */
+const third = (s, lead, p, above) => W.onsets(p).flatMap(g => {
+  const n = p.notes[g[0]], per = M.perOctave(s, lead), word = p.notes[g.find(i => W.text(p.notes[i])) ?? g[0]];
+  if (n.s >= p.len) return [];
+  const near = [4, 3, 5].map(d => n.n + Math.round(d * per / 12) * (above ? 1 : -1)), to = near.find(x => M.inScale(x, /** @type {any} */ (s), lead)) ?? near[0];
+  return to < 0 || to > 127 ? [] : [M.note({ ...n, n: to, w: word.w, ph: word.ph, id: 0, lines: [] })];
+});
+/** @param {Song} s @param {Track} lead @param {Pattern} p @returns {Pattern} */
+const derived = (s, lead, p) => {
   const m = /** @type {ManyVoices} */ (lead.manyVoices), beat = 4 / (M._internal.DIV_STEPS[lead.div ?? 1] || 1);
-  const notes = m.how === 'ECHO' ? echo(p, (m.beats ?? 2) * beat) : hum(p, m.hum === 'AH' ? 'ah' : 'ooh');
-  return { ...E.newPattern(p.name, p.len), notes, mangles: m.how === 'ECHO' ? O.clone(p.mangles || []) : [] };
+  const notes = m.how === 'ECHO' ? echo(p, (m.beats ?? 2) * beat) : m.how === 'THIRD' ? third(s, lead, p, m.third === 'ABOVE') : hum(p, m.hum === 'AH' ? 'ah' : 'ooh');
+  return { ...E.newPattern(p.name, p.len), notes, mangles: m.how !== 'HUM' ? O.clone(p.mangles || []) : [] };
 };
 W.echoLoses = tr => tr.manyVoices?.how !== 'ECHO' ? 0
-  : tr.patterns.reduce((n, p) => n + p.notes.filter(x => x.s < p.len).length - derived(tr, p).notes.length, 0);
+  : tr.patterns.reduce((n, p) => n + p.notes.filter(x => x.s < p.len).length - echo(p, (tr.manyVoices?.beats ?? 2) * 4 / (M._internal.DIV_STEPS[tr.div ?? 1] || 1)).length, 0);
 
 // ======================================================================= what is made from the choice, after every change
 /** the notes under the top one silent, or heard again @param {Song} s @param {number} t @param {boolean} quiet @returns {Op[]} */
@@ -68,7 +76,7 @@ const enough = (s, t, least) => {
 };
 /** @param {Song} s @param {number} t the one with the words @param {number} f the one that follows @returns {Op[]} */
 const follow = (s, t, f) => {
-  const lead = s.tracks[t], tr = s.tracks[f], same = tr.patterns.length === lead.patterns.length, made = lead.patterns.map(p => derived(lead, p));
+  const lead = s.tracks[t], tr = s.tracks[f], same = tr.patterns.length === lead.patterns.length, made = lead.patterns.map(p => derived(s, lead, p));
   const is = (/** @type {Pattern} */ a, /** @type {Pattern} */ b) => a.name === b.name && a.len === b.len && O.equal(a.notes, b.notes) && O.equal(a.mangles || [], b.mangles);
   const ops = !same ? [O.set(T(f, 'patterns'), made)] : made.flatMap((p, i) => is(tr.patterns[i], p) ? [] : [O.set(T(f, 'patterns', i), p)]);
   for (const k of TIMED) if (!O.equal(tr[k], lead[k])) ops.push(O.set(T(f, k), lead[k]));
@@ -101,7 +109,7 @@ const settle = s => {
 /** every op writes the notes of a track that follows another @param {Song} s @param {Op[]} [ops] */
 const byHand = (s, ops) => !!ops?.length && ops.every(o => o.path[0] === 'tracks' && o.path[2] === 'patterns' && (s.tracks[/** @type {number} */ (o.path[1])]?.voiceOf ?? -1) >= 0);
 Doc.rules.push((was, s, ops) => {
-  if (was && was.tracks === s.tracks && was.scenes === s.scenes || !s.tracks?.some(x => x.manyVoices || (x.voiceOf ?? -1) >= 0)) return null;
+  if (was && was.tracks === s.tracks && was.scenes === s.scenes && was.key === s.key && was.scale === s.scale && was.tuning === s.tuning || !s.tracks?.some(x => x.manyVoices || (x.voiceOf ?? -1) >= 0)) return null;
   if (was && byHand(s, ops)) return { no: 'These notes follow the track that has the words. Change them there' };
   const more = settle(s);
   return more.length ? more : null;
@@ -127,22 +135,26 @@ const choose = (c, to) => {
   if (now) add(at(now.i, asked(now, to)));
   if (apart(to.how)) {
     if (f < 0) add(E.duplicateTrack(s, t).concat(O.set(T(t + 1, 'voiceOf'), t), O.set(T(t + 1, 'manyVoices'), undefined), O.set(T(t + 1, 'wordsFrom'), undefined), O.set(T(t + 1, 'level'), Math.round((s.tracks[t].level ?? 80) * 0.75))));
-    add([O.set(T(W.second(s, t), 'name'), s.tracks[t].name.slice(0, 19) + (to.how === 'ECHO' ? ' ECHO' : ' HUM'))]);
+    const tag = { ECHO: ' ECHO', THIRD: ' HARMONY' }[/** @type {string} */ (to.how)] || ' HUM';
+    add([O.set(T(W.second(s, t), 'name'), s.tracks[t].name.slice(0, 24 - tag.length) + tag)]);
   }
   return ops;
 };
 const full = (/** @type {CommandCtx} */ c) => c.s.tracks.length >= A.maxTracks();
 const FULL = 'It takes a track of its own, and the song has all ' + A.maxTracks() + '. Remove one first';
 C.defs('notes', [
-  { id: 'words.voices', args: { how: 'str', beats: 'num?', apart: 'str?', hum: 'str?' }, writes: ['tracks', 'scenes', 'sections'], label: 'MORE THAN ONE NOTE AT A TIME', short: 'VOICES', noIcon: 'a choice', requires: ['!drum'],
-    tip: 'Who sings a chord, or a second voice: together, the line doubled, an echo of it, the top note only, or a hum under it',
+  { id: 'words.voices', args: { how: 'str', beats: 'num?', apart: 'str?', hum: 'str?', third: 'str?' }, writes: ['tracks', 'scenes', 'sections'], label: 'MORE THAN ONE NOTE AT A TIME', short: 'VOICES', noIcon: 'a choice', requires: ['!drum'],
+    tip: 'Who sings a chord, or a second voice: together, the line doubled, an echo of it, a third above or below, the top note only, or a hum under it',
     when: (c, a) => !c.drum && !!singer(c.tr) && !((c.tr.voiceOf ?? -1) >= 0) && HOWS.includes(a.how) && !(apart(a.how) && W.second(c.s, c.t) < 0 && full(c)),
     whyNot: (c, a) => (c.tr.voiceOf ?? -1) >= 0 ? 'This track follows another. Choose it on the track that has the words' : !singer(c.tr) ? 'Nobody sings on this track'
       : !HOWS.includes(a.how) ? 'how is ' + HOWS.join(', ') : FULL,
-    gen: (c, r) => ({ how: HOWS[Math.floor(r() * HOWS.length)], beats: 1 + Math.floor(r() * 4), apart: r() < 0.5 ? 'SAME' : 'OCTAVE', hum: r() < 0.5 ? 'OO' : 'AH' }),
+    gen: (c, r) => ({ how: HOWS[Math.floor(r() * HOWS.length)], beats: 1 + Math.floor(r() * 4), apart: r() < 0.5 ? 'SAME' : 'OCTAVE', hum: r() < 0.5 ? 'OO' : 'AH', third: r() < 0.5 ? 'ABOVE' : 'BELOW' }),
+    next: (c, a) => (a.how === 'THIRD' ? [{ command: 'words.voices', args: { how: 'THIRD', third: c.tr.manyVoices?.third === 'ABOVE' ? 'BELOW' : 'ABOVE' }, why: 'The same on the other side of the tune' }]
+      : a.how === 'ECHO' ? [1, 2, 4].filter(b => b !== c.tr.manyVoices?.beats).map(beats => ({ command: 'words.voices', args: { how: 'ECHO', beats }, why: 'Another distance' }))
+      : [{ command: 'words.voices', args: { how: 'THIRD' }, why: 'A harmony, with the same words' }]),
     run: (c, a) => {
       const m = /** @type {Partial<ManyVoices>} */ (c.tr.manyVoices || {});
-      return choose(c, { how: a.how, beats: Math.max(0.25, Math.min(32, a.beats ?? m.beats ?? 2)), apart: a.apart ?? m.apart ?? 'SAME', hum: a.hum ?? m.hum ?? 'OO' });
+      return choose(c, { how: a.how, beats: Math.max(0.25, Math.min(32, a.beats ?? m.beats ?? 2)), apart: a.apart ?? m.apart ?? 'SAME', hum: a.hum ?? m.hum ?? 'OO', third: a.third ?? m.third ?? 'BELOW' });
     } },
   // (the same singer, with patterns as long and nothing in them)
   { id: 'words.track', args: {}, writes: ['tracks', 'scenes', 'sections'], label: 'A SECOND TRACK FOR OTHER WORDS', short: 'SECOND TRACK', icon: 'plus', requires: ['!drum', 'tracks.room'],
