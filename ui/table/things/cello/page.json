@@ -1,0 +1,35 @@
+{
+  "id": "table/cello",
+  "sentence": "A cello that is bowed by an arm, and that you may let down, fill, or saw open.",
+  "chain": {
+    "makes": "A bow that catches a string and lets it slip, once in each turn of its wave",
+    "shapes": "The bridge, the wooden body and the air in it",
+    "stands": "On its spike, held at the neck"
+  },
+  "play": {
+    "how": "Hold a note and carry the bow up and down the strings. Then turn a peg while it sounds.",
+    "range": [36, 76],
+    "riff": [[0, 36, 7], [8, 43, 3], [11, 52, 2], [14, 57, 6]]
+  },
+  "question": "Hold one note for a long time. What does the bow do at its end, and can you hear it?",
+  "defines": [
+    { "what": "The bow has hair", "listen": "Hair holds the string until it has to let go, once in each wave.",
+      "remove": { "set": "BOW", "to": 100 }, "then": "The saw's teeth pluck it, one after the other.",
+      "measure": { "of": "loudness above 1000 Hz", "goes": "up" } },
+    { "what": "The bridge is free", "listen": "The whole body answers.",
+      "remove": { "set": "MUTE", "to": 100 }, "then": "It sounds from the next room.",
+      "measure": { "of": "loudness above 1000 Hz", "goes": "down" } },
+    { "what": "It is pressed", "listen": "The bow holds the string and lets it go.",
+      "remove": { "set": "FORCE", "to": 0 }, "then": "The bow only floats over it.",
+      "measure": { "of": "loudness between two blows", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Slack", "why": "A string that is let down gives way to the bow, and growls where it used to sing." },
+    { "name": "With a saw", "why": "Three teeth to the centimetre. How fast it is drawn is a pitch of its own." }
+  ],
+  "relatives": [
+    { "id": "table/piano", "why": "Its strings too can have things laid on them." }
+  ],
+  "history": "Players have let down the lowest string for deeper notes for three hundred years. Sand is newer.",
+  "care": "Loosen the bow afterwards. Wipe the saw."
+}

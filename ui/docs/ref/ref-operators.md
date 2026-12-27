@@ -46,7 +46,7 @@ See also: [`op.kind`](cmd-op.md#op-kind), [Operator algorithms](ref-algorithms.m
 
 ## TABLE
 
-Plays a wave set and moves through its frames as the note sounds.
+Plays a wave cube and moves through its frames as the note sounds.
 
 ```spl alone
 track.select track=2
@@ -57,7 +57,7 @@ op.kind operator=1 type="TABLE"
 song.tracks[2].patch.ops[1].type: was "OFF", now "TABLE"
 ```
 
-See also: [`op.table`](cmd-op.md#op-table), [Wave sets](ref-wavetables.md), [Cubes](../cubes.md).
+See also: [`op.table`](cmd-op.md#op-table), [Wave cubes](ref-wavetables.md), [Wave cubes](../cubes.md).
 
 ## PD
 
@@ -257,7 +257,7 @@ Table: Controls of SPECTRA
 | Control | Range | Function |
 | --- | --- | --- |
 | **SAMPLE** (7 models) | 0 to 127 | Picks the recording it reads. |
-| **SET** (CROSS, WAVE PARTICLES) | 0 to 127 | Picks the wave set that the grains are cut from, or the tone that CROSS shapes. |
+| **SET** (CROSS, WAVE PARTICLES) | 0 to 127 | Picks the wave cube that the grains are cut from, or the tone that CROSS shapes. |
 | **PLACE** (6 models) | 0 to 127 | Sets the place in the recording. Move it to scrub through the sound. |
 | **HOLD AT** (HOLD) | 0 to 127 | Sets how far the recording plays before it holds. |
 | **SHAPE** (WAVE PARTICLES) | 0 to 127 | Picks the wave of the set that the grains are cut from. |
@@ -300,7 +300,7 @@ Table: Controls of VECTOR
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **SET** | 0 to 127 | Picks the wave set whose frames are the sources. |
+| **SET** | 0 to 127 | Picks the wave cube whose frames are the sources. |
 | **X** (JOYSTICK) | 0 to 127 | Moves the point left and right between the waves. |
 | **Y** (JOYSTICK) | 0 to 127 | Moves the point down and up between the waves. |
 | **SPRD** (JOYSTICK) | 0 to 127 | Puts the four waves out of tune with each other. |
@@ -317,7 +317,7 @@ song.tracks[2].patch.ops[0].type: was "TABLE", now "VECTOR"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
 ```
 
-See also: [`op.table`](cmd-op.md#op-table), [Wave sets](ref-wavetables.md), [`TABLE`](ref-operators.md#table), [Cubes](../cubes.md).
+See also: [`op.table`](cmd-op.md#op-table), [Wave cubes](ref-wavetables.md), [`TABLE`](ref-operators.md#table), [Wave cubes](../cubes.md).
 
 ## SPLICE
 
@@ -738,6 +738,10 @@ Table: Controls of STRUCK
 | **TREMOLO** (TINE, REED) | 0 to 127 | Sets the depth of the built-in tremolo. At 0 it is off. |
 | **4 FOOT** (HARPSICHORD) | 0 to 127 | Adds a second set of strings an octave higher. |
 | **OUT OF TUNE** (UPRIGHT, GRAND) | 0 to 127 | Sets how far the strings of each piano key have slipped apart, from tuned to honky-tonk. |
+| **PICKUPS** (CLAVINET) | 0 to 127 | Chooses the pickups of a clavinet: 0 the one under the strings, 25 the one over them, 50 both, 75 one against the other. |
+| **ROCKERS** (CLAVINET) | 0 to 127 | Chooses which of the four tone switches of a clavinet are down. At 0 all four are, and nothing is taken away. At 100 none is, and it is silent. |
+| **MUTE** (CLAVINET) | 0 to 127 | Slides the mute against the strings of a clavinet, from free to a dry knock. |
+| **TIP** (CLAVINET) | 0 to 127 | Sets the age of the rubber tip under each key of a clavinet. New rubber is hard and bright. Old rubber is soft, and sticks to the string as the key goes up. |
 
 ```spl alone
 track.select track=2

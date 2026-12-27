@@ -117,11 +117,11 @@ let blow = knob("blow", "How hard you play", 10, 127, 90)
 song.init
 song.name value=ringing[which.value]
 song.bpm value=84
-preset.load for="fx" slot=2 name="Small hall"
+preset.load for="fx" name="Small hall"
 track.select track=2
 preset.load for="patch" name=ringing[which.value] track=2
 op.value operator=0 key="pos" value=hammer.value
-track.send track=2 send=2 value=25
+track.send track=2 send=0 value=25
 let tune = []
 for n in [60, 64, 67, 71, 74, 71, 67, 64] as i
   push(tune, {s: i * 2, n: n, l: 2, v: blow.value})
@@ -143,10 +143,10 @@ let string_ = choice("string_", "String", plucked, 0)
 song.init
 song.name value=plucked[string_.value]
 song.bpm value=96
-preset.load for="fx" slot=2 name="Small hall"
+preset.load for="fx" name="Small hall"
 track.select track=2
 preset.load for="patch" name=plucked[string_.value] track=2
-track.send track=2 send=2 value=22
+track.send track=2 send=0 value=22
 phrase.put track=2 bar=1 bars=2 text="d3@2 a3@2 d4@2 e4@2 f4@2 e4@2 d4@2 a3@2 | c4@2 a3@2 g3@2 a3@2 d4@8"
 ```
 
@@ -164,10 +164,10 @@ song.init
 song.name value=blown[wind_.value]
 song.bpm value=88
 song.key value=7
-preset.load for="fx" slot=2 name="Small hall"
+preset.load for="fx" name="Small hall"
 track.select track=2
 preset.load for="patch" name=blown[wind_.value] track=2
-track.send track=2 send=2 value=25
+track.send track=2 send=0 value=25
 phrase.put track=2 bar=1 bars=2 text="g4@3 a4@1 b4@2 d5@2 c5@4 a4@4 | b4@2 g4@2 a4@2 f#4@2 g4@8"
 ```
 
@@ -199,11 +199,11 @@ let stops = slider("stops", "STOPS", 0, 127, 72)
 song.init
 song.name value="Pipes"
 song.bpm value=72
-preset.load for="fx" slot=2 name="Small hall"
+preset.load for="fx" name="Small hall"
 track.select track=2
 preset.load for="patch" name="Pipe organ, model" track=2
 op.value operator=0 key="pos" value=stops.value
-track.send track=2 send=2 value=40
+track.send track=2 send=0 value=40
 phrase.put track=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [f3,a3,f4]@4 [g3,b3,d4]@4 [c3,g3,e4]@8"
 ```
 
@@ -279,11 +279,11 @@ let effort = slider("effort", "X, the first control", 0, 127, 90)
 song.init
 song.name value=creatures[creature.value]
 song.bpm value=92
-preset.load for="fx" slot=2 name="Long hall"
+preset.load for="fx" name="Long hall"
 track.select track=2
 preset.load for="patch" name=creatures[creature.value] track=2
 op.value operator=0 key="pos" value=effort.value
-track.send track=2 send=2 value=25
+track.send track=2 send=0 value=25
 phrase.put track=2 bar=1 bars=2 text="d4@4 ~@4 a3@4 ~@4 | f4@6 ~@2 d4@6 ~@2"
 ```
 
@@ -533,10 +533,10 @@ let bright = knob("bright", "Brightness", 0, 100, 55)
 song.init
 song.name value="PORCH STRING"
 song.bpm value=100
-preset.load for="fx" slot=2 name="Small hall"
+preset.load for="fx" name="Small hall"
 track.select track=2
 design.instrument instrument=porch(place.value, ring.value, bright.value)
-track.send track=2 send=2 value=22
+track.send track=2 send=0 value=22
 phrase.put track=2 bar=1 bars=2 text="e3@2 b3@2 e4@2 g4@2 f#4@2 e4@2 b3@2 g3@2 | c3@2 g3@2 e4@2 g4@2 d3@2 a3@2 f#4@2 d4@2"
 ```
 
@@ -548,7 +548,7 @@ The next cell has the same form with other parts: a bow on a metal bar. The part
 song.init
 song.name value="BOWED METAL BAR"
 song.bpm value=72
-preset.load for="fx" slot=2 name="Long hall"
+preset.load for="fx" name="Long hall"
 track.select track=3
 let b = instrument("BOWED BAR")
 part(b, "bow", "bow", {}, ["force", "speed"])
@@ -562,7 +562,7 @@ control(b, "RING", "How long the bar rings after the bow lifts", 0.7, [move("bar
 keys_for(b, 36, 84)
 b.gain = 1300
 design.instrument instrument=b
-track.send track=3 send=2 value=45
+track.send track=3 send=0 value=45
 phrase.put track=3 bar=1 bars=4 text="d4@14 ~@2 | f4@6 ~@2 e4@6 ~@2 | a3@14 ~@2 | c4@6 ~@2 d4@8"
 ```
 
@@ -572,7 +572,7 @@ The next cell strikes a drum skin over a kettle of air with a mallet.
 song.init
 song.name value="KETTLES"
 song.bpm value=88
-preset.load for="fx" slot=2 name="Big hall"
+preset.load for="fx" name="Big hall"
 track.select track=1
 let k = instrument("KETTLE")
 part(k, "mallet", "mallet", {}, ["mass", "K"])
@@ -583,7 +583,7 @@ control(k, "MALLET", "Soft felt to hard wood", 0.45, [move("mallet", "K", 100000
 control(k, "DECAY", "How long the head rings", 0.6, [move("head", "radiation", 20, 2, "exp")])
 keys_for(k, 23, 71)
 design.instrument instrument=k
-track.send track=1 send=2 value=30
+track.send track=1 send=0 value=30
 phrase.put track=1 bar=1 bars=2 text="d2@4 ~@2 d2@1 d2@1 a1@4 a1@2 a1@2 | d2@2 d2@2 a1@2 a1@2 d2@8"
 ```
 
@@ -614,10 +614,10 @@ let pick = choice("pick", "Instrument", shipped, 7)
 song.init
 song.name value=shipped[pick.value]
 song.bpm value=92
-preset.load for="fx" slot=2 name="Small hall"
+preset.load for="fx" name="Small hall"
 track.select track=2
 preset.load for="patch" name=shipped[pick.value] track=2
-track.send track=2 send=2 value=25
+track.send track=2 send=0 value=25
 phrase.put track=2 bar=1 bars=2 text="c4@4 d4@2 e4@2 g4@6 e4@2 | f4@4 e4@2 d4@2 c4@8"
 ```
 
@@ -629,7 +629,7 @@ Flute and strings, built is a stream of air on a pipe, with three strings at its
 - Several notes of CROWD, ANSWER or a SHOUT of twelve people take more of the processor than their slots say.
 - The shouts and crowds were compared with recordings. The birds, machines, ice and insects follow published physics, and were compared with none.
 - The mandolin, koto and dulcimer were matched to a few short recordings. The oud, pan pipes, shakuhachi, melodica and tonewheel organ were matched to none, so they are the least exact.
-- General MIDI sounds (the Library's GM list, MIDI and MusicXML import, and [`sound.builtGm`](ref/cmd-sound.md#sound-builtgm)) all read one table ([`gm-table`](ref/lib-gm-table.md)). A program plays the physical model where that model did better than the neural network in tests on notes that neither had learned. Electronic programs play oscillator, FM and wavetable sounds. The others play the neural network.
+- General MIDI sounds (the Library's GM list, MIDI and MusicXML import, and [`sound.builtGm`](ref/cmd-sound.md#sound-builtgm)) all read one table ([`gm-table`](ref/lib-gm-table.md)). A program plays the physical model where that model did better than the neural network in tests on notes that neither had learned. Electronic programs play oscillator, FM and wave cube sounds. The others play the neural network.
 
 ## Related topics
 

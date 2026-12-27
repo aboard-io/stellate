@@ -20,13 +20,16 @@ async function band(b) {
   const PLAYS = [[n(0, 0, 1), n(4, 1, 1), n(8, 0, 1), n(12, 1, 1), n(2, 3, 1, 70), n(6, 3, 1, 70), n(10, 3, 1, 70), n(14, 3, 1, 70)], [n(0, 36, 6), n(8, 36, 4), n(12, 39, 4)], [n(0, 60, 4), n(0, 63, 4), n(0, 67, 4)],
     [n(0, 48, 16, 80), n(0, 55, 16, 80), n(0, 63, 16, 80)], [n(3, 0, 1, 60), n(11, 1, 1, 60)], [n(4, 72, 4), n(8, 75, 8)], [n(0, 67, 8), n(8, 70, 8)], [n(0, 84, 16, 50)]];
   s.tracks.forEach((tr, t) => { tr.name = names[t]; tr.patterns[0].notes = PLAYS[t]; });
-  s.name = 'REHEARSAL'; s.sections = [{ scene: 's1', bars: 8 }]; s.fx = O.clone(b.M.song.fx);
+  s.name = 'REHEARSAL'; s.sections = [{ scene: 's1', bars: 8 }]; 
+  // (three buses with an effect each, as many songs have them)
   await C.run('song.load', { song: s, fresh: true });
+  for (const type of ['ECHO', 'ENSEMBLE', 'HALL']) { const r = await C.run('bus.add', { type }); if (!r.ok) throw Error(r.why); }
+  await C.run('song.load', { song: JSON.parse(JSON.stringify(b.M.song)), fresh: true });
 }
 
 /** one job, once */
 async function play(job, phone) {
-  const p = await page({ phone, song: band }), first = JSON.parse(JSON.stringify(p.S())), hand = p.C.hand, A = window.S88App;
+  const p = await page({ phone, song: job.song || band }), first = JSON.parse(JSON.stringify(p.S())), hand = p.C.hand, A = window.S88App;
   const cost = { motions: 0, travel: 0, scrolls: 0, views: 0, menus: 0, letters: 0, refused: 0, nothing: 0, 'no way': 0, offered: 0 }, stuck = [];
   // (a view that opens and a menu are seen as they come)
   let view = p.view(), shown = null;
@@ -56,10 +59,10 @@ async function rehearse(jobs) {
       c.stdout.on('data', d => { q.out += d; }); c.on('close', done);
     });
   };
-  await Promise.all(Array.from({ length: Math.max(1, availableParallelism()) }, one));
+  await Promise.all(Array.from({ length: +process.env.JOBS || availableParallelism() }, one));
   for (const { job, at, out } of todo) {
     if (at === 'desk') say(`${job.id}: ${job.asks}`);
-    const lines = out.trim().split('\n'), r = JSON.parse(lines.pop());
+    const lines = out.trim().split('\n'), told = lines.findLastIndex(l => l.startsWith('{"cost"')); if (told < 0) throw Error(`${job.id}, ${at}: it did not end\n${out.slice(-600)}`); const r = JSON.parse(lines.splice(told, 1)[0]);
     for (const l of lines) say(l);
     say(`  ${at.padEnd(5)} ${r.lacks.length ? 'NOT DONE' : 'done'}  ${Object.entries(r.cost).map(([k, v]) => `${k} ${v}`).join(', ')} (of ${r.steps} steps)`);
     for (const [name, l] of [['lacks', r.lacks], ['no way', r.stuck], ['fault', r.faults]]) for (const x of l) say(`    ${at} ${name}: ${x}`);

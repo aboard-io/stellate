@@ -192,7 +192,6 @@ const destination = q => (q.whole ? 'Moves **' + q.label + '** in whole steps.' 
 /** an example for each item of a table, where the way to use one is the same for all */
 const TEMPLATES = {
   inserts: i => 'track.select track=2\ninsert.add track=2 type=' + JSON.stringify(i.name),
-  effects: (i, F) => 'fx.type effect=0 value=' + F.M.FX_TYPES.indexOf(i.name),
   mangles: i => 'track.select track=' + (i.modes && !i.modes.includes(0) && i.modes.includes(3) ? 0 : 2) + '\nmangle.add type=' + JSON.stringify(i.name),
   operators: (i, F) => 'track.select track=2\nop.kind operator=0 type=' + JSON.stringify(i.name),
 };

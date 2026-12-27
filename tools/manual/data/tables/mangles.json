@@ -259,8 +259,6 @@
    "notes": "An echo from an effect repeats the finished sound. This one repeats the notes, so it can change their pitch",
    "see": [
     "mangles:ROLL",
-    "inserts:ECHO",
-    "effects:ECHO",
     "mangles"
    ]
   },

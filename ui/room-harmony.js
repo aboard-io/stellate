@@ -39,7 +39,7 @@ const seen = { order: ['chord', 'next', 'kind', 'notes', 'key', 'circle', 'fits'
 W.S88Rooms.made.harmony = async (el, g) => {
   await W.S88Rooms.need('room-harmony.css');
   const F = W.S88ChordFlow(g), act = g.act, st = { does: 'add', turned: new Set(), after: '' };
-  let tick = 0, lit = -2, size = '';
+  let lit = -2, size = '';
   /** where we are, read again for every picture: the part's chords, and the one that is chosen */
   let c = F.of(), i = F.at(c);
   const look = () => { c = F.of(); i = F.at(c); return c; }, now = () => c.list[i], name = F.name;
@@ -349,15 +349,13 @@ W.S88Rooms.made.harmony = async (el, g) => {
   };
   const sizes = new ResizeObserver(() => { if (el.isConnected && !P.dragging && (Math.abs(el.clientWidth - wide) > 1 || Math.abs(el.clientHeight - tall) > 1)) requestAnimationFrame(() => el.isConnected && paint()); });
   sizes.observe(el);
-  const close = () => { cancelAnimationFrame(tick); sizes.disconnect(); A.chordLoop.stop(); };
+  const close = () => { quiet(); sizes.disconnect(); A.chordLoop.stop(); };
   /** the chord that sounds now is lit on its beats. (in the dock nobody says when the editor goes: it sees that it is gone) */
   const beat = () => {
-    if (!el.isConnected) return close();
-    tick = requestAnimationFrame(beat);
     const j = A.playingChord(c.p); if (j === lit) return;
     lit = j; el.querySelectorAll('.h-slot').forEach(e => e.classList.toggle('now', +e.dataset.i === j));
   };
-  beat();
+  const quiet = window.S88Frames.on(el, beat, close);
   return { paint, close };
 };
 })(/** @type {any} */ (window));

@@ -60,8 +60,8 @@ try {
     await ev(() => { const l = window.S88.song.automation.at(-1); window.S88C.exec('auto.point', { id: l.id, index: 0, bar: 0, val: 0.2 }); });
     const whole = JSON.stringify(await drum(1)), steps = await ev(() => window.S88Doc.history.length);
     await k('play').click();
-    await p.waitForFunction(() => { const q = window.S88.song.tracks[0].kit[1].strip; return q && q.level < 60; }, null, { timeout: 20000 });
-    assert.equal(await ev(() => window.S88.song.tracks[0].kit[0].strip?.level ?? 100), 100, 'the kick is left alone');
+    await p.waitForFunction(() => (() => { const M = window.S88, k = (M.lanesPlayed || []).findIndex(l => l.at === 'tracks.0.kit.1.strip.level'), v = M.status?.transport?.autos?.[k]; return v != null && v < 60; })(), null, { timeout: 20000 });
+    assert.equal(JSON.stringify(await drum(1)), whole, 'the engine moves it, and the song stays as it is');
     await k('play').click();
     await p.waitForTimeout(500);
     assert.equal(JSON.stringify(await drum(1)), whole, 'as it was before it was played');
@@ -69,9 +69,9 @@ try {
 
     // what a hand sets on that drum while its line plays stays, and only the line's own setting goes back
     await k('play').click();
-    await p.waitForFunction(() => window.S88.song.tracks[0].kit[1].strip?.level < 60, null, { timeout: 20000 });
+    await p.waitForFunction(() => (() => { const M = window.S88, k = (M.lanesPlayed || []).findIndex(l => l.at === 'tracks.0.kit.1.strip.level'), v = M.status?.transport?.autos?.[k]; return v != null && v < 60; })(), null, { timeout: 20000 });
     await ev(() => window.S88C.exec('pad.pan', { t: 0, pad: 1, value: -40 }));
-    assert.deepEqual(await ev(() => { const q = window.S88Doc.atRest(window.S88.song).tracks[0].kit[1].strip; return [q.level, q.pan]; }), [100, -40], 'in the song that is kept');
+    assert.deepEqual(await ev(() => { const q = window.S88.song.tracks[0].kit[1].strip; return [q.level, q.pan]; }), [100, -40], 'in the song that is kept');
     await k('play').click();
     await p.waitForTimeout(500);
     assert.deepEqual(await ev(() => { const q = window.S88.song.tracks[0].kit[1].strip; return [q.level, q.pan]; }), [100, -40], 'the pan is kept');
@@ -85,13 +85,15 @@ try {
     // what a hand sets on the line's own control is what it goes back to; and a line turned off in mid-song lets go at once
     await k('play').click();
     const line = await ev(() => window.S88.song.automation.at(-1).id), level = () => ev(() => window.S88.song.tracks[0].kit[1].strip?.level);
-    await p.waitForFunction(() => window.S88.song.tracks[0].kit[1].strip?.level < 60, null, { timeout: 20000 });
-    if (!small) assert.ok(Math.abs(await k('lv0.1').getAttribute('aria-valuenow') - await ev(() => window.S88DawTracks.toUp(20))) < 1.5, 'its fader is where the line is');
+    await p.waitForFunction(() => (() => { const M = window.S88, k = (M.lanesPlayed || []).findIndex(l => l.at === 'tracks.0.kit.1.strip.level'), v = M.status?.transport?.autos?.[k]; return v != null && v < 60; })(), null, { timeout: 20000 });
+    // (its fader is where the line is, as soon as it is drawn)
+    if (!small) await p.waitForFunction(() => Math.abs(document.querySelector('[data-k="lv0.1"]').getAttribute('aria-valuenow') - window.S88DawTracks.toUp(20)) < 1.5, null, { timeout: 1000 });
     await ev(() => window.S88C.exec('pad.level', { t: 0, pad: 1, value: 70 }));
     await ev(id => window.S88C.exec('auto.toggle', { id }), line);
-    await p.waitForFunction(() => window.S88.song.tracks[0].kit[1].strip?.level === 70, null, { timeout: 5000 });
+    await p.waitForFunction(() => !window.S88.lanesPlayed.length, null, { timeout: 5000 }); // (the engine has been told)
+    assert.equal(await level(), 70);
     await ev(id => window.S88C.exec('auto.toggle', { id }), line);
-    await p.waitForFunction(() => window.S88.song.tracks[0].kit[1].strip?.level < 60, null, { timeout: 5000 });
+    await p.waitForFunction(() => (() => { const M = window.S88, k = (M.lanesPlayed || []).findIndex(l => l.at === 'tracks.0.kit.1.strip.level'), v = M.status?.transport?.autos?.[k]; return v != null && v < 60; })(), null, { timeout: 5000 });
     await k('play').click();
     await p.waitForTimeout(500);
     assert.equal(await level(), 70);

@@ -83,7 +83,7 @@ function changed(before, after) {
   if (at.length > bt.length) out.push(some(at.slice(bt.length).map(lower), 'added', 'added'));
   if (sounds.length) out.push(some(sounds, 'sound', 'sounds'));
   if (parts.length) out.push(some(parts, 'part', 'parts'));
-  if (JSON.stringify(before.fx) !== JSON.stringify(after.fx)) out.push('effects');
+  if (JSON.stringify(before.buses) !== JSON.stringify(after.buses)) out.push('effects');
   return out.length ? out : ['little changed'];
 }
 // a line of at most 80 characters: the head, then as many of the parts as fit
@@ -95,6 +95,7 @@ const tell = (/** @type {string} */ s) => { Host.say(s); };
 // space), its ops applied here. Without an engine (node, a stub): the song as it is.
 /** @template {SongData} S @param {S} song @param {string} genre @param {(lead: number) => boolean} [wants] is that voice to have room made for it? @returns {Promise<S>} */
 async function smartMixBuilt(song, genre, wants = () => true) {
+  song = window.S88SendsToBuses.asBuses(song);
   if (!M.smartMix || !M.call) return song;
   try {
     // (smartProfile reads a genre's name too)

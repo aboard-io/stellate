@@ -54,4 +54,4 @@ Table: modulation sources
 ## Related topics
 
 - [Modulation](../modulation.md)
-- [Cubes](../cubes.md)
+- [Wave cubes](../cubes.md)

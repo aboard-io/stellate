@@ -83,7 +83,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`at`](lib-matrix-systems.md#at), [`set`](lib-racks.md#set).
@@ -120,7 +120,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`plainvoice`](lib-matrix-systems.md#plainvoice), [`sequencewing`](lib-matrix-systems.md#sequencewing).
@@ -158,7 +158,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`voicewing`](lib-matrix-systems.md#voicewing), [`linked`](lib-matrix.md#linked).
@@ -194,7 +194,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`sequencewing`](lib-matrix-systems.md#sequencewing), [`linked`](lib-matrix.md#linked).
@@ -230,7 +230,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`maincabinet`](lib-matrix-systems.md#maincabinet), [`sound`](lib-matrix.md#sound).

@@ -116,7 +116,7 @@ Listen to the click at the start with **Snap**, and to the length of the low not
 
 ## Mixing the pads
 
-Each pad has a level, a place from left to right, sends to the shared effects of the song and an effect of its own. **Level** and the effect of the chosen drum are on the tab **Devices**, and scripts set the others. The effects after the kit, the box **EQ** and the box **Channel** work on all the pads together.
+Each pad has a level, a place from left to right, sends to the buses of the song and effects of its own. **Level** and the effect of the chosen drum are on the tab **Devices**, and scripts set the others. The effects after the kit, the box **EQ** and the box **Channel** work on all the pads together.
 
 The next cells mix a kit. They work on the kit of the last cell. The snare goes to the hall and through a gated room, and the hats move to one side.
 

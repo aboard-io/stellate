@@ -118,7 +118,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`envelope`](lib-euro-control.md#envelope), [`turn`](lib-euro.md#turn).
@@ -564,7 +564,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## follower
@@ -617,7 +617,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## Related topics

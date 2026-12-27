@@ -27,7 +27,7 @@
    ]
   },
   "op.shape": {
-   "about": "Puts an operator on a wavetable set, and on one of the waves in it. An operator of another kind becomes a TABLE operator.",
+   "about": "Puts an operator on a wave cube, and on one of the waves in it. An operator of another kind becomes a TABLE operator.",
    "args": {
     "table": "The name of the set, such as `\"BASICS\"`, or `\"CHIP RAM\"` for the waves drawn for a chip.",
     "x": "The wave in the set, counted from 0. In `\"BASICS\"`, 0 is the sine, and 2 is the saw. Without it, the place in the set stays."
@@ -36,11 +36,11 @@
    "see": [
     "op.table",
     "op.kind",
-    "table.use"
+    "cube.use"
    ]
   },
   "op.select": {
-   "about": "Selects an operator. The commands for its wavetable path act on the selected one.",
+   "about": "Selects an operator. The commands for its wave cube path act on the selected one.",
    "example": "track.select track=2\nop.select operator=1",
    "see": [
     "op.kind",
@@ -49,7 +49,7 @@
   },
   "op.init": {
    "about": "Resets every value of an operator. It keeps its kind and its mangles.",
-   "changes": "the values, the envelope and the wavetable path of the operator",
+   "changes": "the values, the envelope and the wave cube path of the operator",
    "example": "track.select track=2\nop.value operator=0 key=\"unison\" value=4\nop.init operator=0",
    "see": [
     "sound.init",
@@ -99,7 +99,7 @@
     "The pitch: `ratio` is a place in a list, and 3 is the note itself. The tuning: `fine` is -50 to 50 cents, `coarse` is -48 to 48 semitones, and `hz` is 10 to 8000.",
     "`fixed` at 1 plays the pitch `hz` on every key. `keytrack` at 0 stops the pitch from following the keys.",
     "The unison: `unison` is 1 to 8 voices, and `detune` is 0 to 100.",
-    "A wavetable: `pos`, `posY` and `posZ` are 0 to 127. `drive` is the path that moves the point, 1 to 4, or 0 for none.",
+    "For a wave cube, `pos`, `posY` and `posZ` are 0 to 127. `drive` is the path that moves the point, 1 to 4, or 0 for none.",
     "A recording: `start` is 0 to 100 percent, `rev` at 1 plays it backward, and `root` is the key of its own pitch."
    ],
    "example": "track.select track=2\nop.value operator=0 key=\"unison\" value=4",
@@ -119,15 +119,15 @@
    ]
   },
   "op.table": {
-   "about": "Chooses the wavetable set of an operator by its number. `op.shape` takes the name.",
+   "about": "Chooses the wave cube of an operator by its number. `op.shape` takes the name.",
    "args": {
-    "value": "The place in the list of sets, counted from 0. [Wavetable sets](ref-wavetables.md) lists them, and the song's own sets come last."
+    "value": "The place in the list of sets, counted from 0. [Wave cubes](ref-wavetables.md) lists them, and the song's own sets come last."
    },
    "needs": "a TABLE or VECTOR operator",
    "example": "track.select track=2\nop.table operator=0 value=30",
    "see": [
     "op.shape",
-    "table.set"
+    "cube.set"
    ]
   },
   "op.modular": {
@@ -135,7 +135,7 @@
    "args": {
     "name": "The name of the rack's file, such as `\"acid-box\"`, `\"dnb-rig\"`, `\"east\"` or `\"west\"`."
    },
-   "changes": "the operator, its envelope, the song's wavetable sets and its voice designs",
+   "changes": "the operator, its envelope, the song's wave cubes and its voice designs",
    "example": "track.select track=2\nop.modular operator=0 name=\"acid-box\"",
    "see": [
     "op.rackKnob",
@@ -181,7 +181,7 @@
    "example": "track.select track=2\nop.kind operator=0 type=\"ADD\"\nop.partial operator=0 partial=2 value=70",
    "see": [
     "op.rsPartial",
-    "table.harmonics",
+    "cube.harmonics",
     "sound#sixteen-sines"
    ]
   },
@@ -389,65 +389,6 @@
    "see": [
     "fm.send",
     "fm.import"
-   ]
-  },
-  "cube.wander": {
-   "about": "Makes a path of eight places that wanders around the operator's point in the cube, and comes back to it in a loop. Each use with no seed gives another path.",
-   "args": {
-    "seed": "A number that chooses the path. The same number gives the same path. Without it, the time chooses."
-   },
-   "changes": "the song's library of paths, the paths of the sound, and `drive` of the operator",
-   "needs": "a TABLE operator, and fewer than 4 paths on the sound",
-   "example": "track.select track=2\nop.shape operator=0 table=\"ANALOG CUBE\"\ncube.wander operator=0 seed=7",
-   "see": [
-    "cube.path",
-    "paths.lay",
-    "cubes#a-walk-through-it"
-   ]
-  },
-  "cube.path": {
-   "about": "Starts a new path at the point where the operator stands in its cube. The path has one place, and `paths.addPlace` adds more.",
-   "changes": "the song's library of paths, the paths of the sound, and `drive` of the operator",
-   "needs": "a TABLE operator, and fewer than 4 paths on the sound",
-   "example": "track.select track=2\nop.shape operator=0 table=\"ANALOG CUBE\"\ncube.path operator=0",
-   "see": [
-    "cube.wander",
-    "paths.new",
-    "modulation#a-walk-through-places"
-   ]
-  },
-  "cube.try": {
-   "about": "Puts the selected operator on a cube, or on any wavetable set, and plays a note.",
-   "args": {
-    "name": "The name of the set.",
-    "lfo": "`true` gives the set to LFO 1 as its shape, in place of the operator."
-   },
-   "needs": "a track that is not in AUDIO",
-   "example": "track.select track=2\ncube.try name=\"HORN CUBE\"",
-   "see": [
-    "op.shape",
-    "cube.make",
-    "cubes"
-   ]
-  },
-  "cube.make": {
-   "about": "Runs one of the four example scripts that compute a cube, adds the cube to the song and plays it on the selected operator.",
-   "args": {
-    "script": "`\"examples/cube-glass\"`, `\"examples/cube-pipe\"`, `\"examples/cube-tide\"` or `\"examples/cube-gravel\"`."
-   },
-   "needs": "a track that is not in AUDIO",
-   "example": "track.select track=2\ncube.make script=\"examples/cube-glass\"",
-   "see": [
-    "cube.try",
-    "table.put",
-    "cubes#build-your-own"
-   ]
-  },
-  "cube.rec": {
-   "about": "Arms the recording of a cube's point, or disarms it. While it is armed, the next drag of the point becomes a path that loops.",
-   "example": "track.select track=2\ncube.rec id=\"tb.k.wire\"",
-   "see": [
-    "paths.record"
    ]
   },
   "op.model": {

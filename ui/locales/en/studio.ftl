@@ -64,6 +64,7 @@ app-let-go = Let go to leave
 app-library = Library
 app-library-tip = Sounds, songs, studios, lessons: everything there is (/)
 app-sound-failed = Sound couldn’t start.
+app-load-no-sound = The sound couldn’t start. If trying again doesn’t help, update your browser.
 app-sound-stopped = Sound stopped.
 app-sound-again = Start the sound again
 # These are also written in ui/kit/loading.js, for when it is the words that did not come
@@ -72,7 +73,6 @@ app-load-again = Try again
 app-load-slow = Still waiting. Check your connection.
 app-load-failed = STELLATE 88 couldn’t load. Check your connection.
 app-load-broken = STELLATE 88 couldn’t load. If trying again doesn’t help, install it again.
-app-load-no-sound = The sound couldn’t start. If trying again doesn’t help, update your browser.
 app-manual = Manual
 app-manual-about = Every chapter
 app-map = Map
@@ -510,7 +510,6 @@ daw-bars = { $value ->
 daw-bass = Bass
 daw-before-the-effects = Before the effects
 daw-bright = Cutoff
-daw-change = Change { $name }
 daw-change-over-the-song = Add automation…
 daw-change-the-kit = Change the kit
 daw-change-the-sound = Replace instrument
@@ -707,11 +706,6 @@ daw-saved = Saved { $name }
 daw-second-filter = Second filter
 # How the sound is played: glide, legato, how many notes at once. Not "playing now".
 daw-section-playing = Playing
-# How much of the sound goes to the shared echo.
-daw-send-echo = Echo
-# How much of the sound goes to the shared reverb.
-daw-send-hall = Hall
-daw-sent-to = Sent to
 daw-sets-every-level-and-tone-from = Sets every level and tone from what each sound plays
 daw-shape = Shape
 daw-slides-from-note-to-note = Slides from note to note
@@ -891,6 +885,7 @@ export-what = What
 # A bar of music, a measure.
 export-which-bars = Which bars
 export-whole-song = The whole song
+export-thirty-seconds = 30 seconds
 export-written-as = Written as
 
 ## Feedback
@@ -1071,6 +1066,7 @@ finder-search = Search
 # A switch, by the search field: a sound is heard as the pointer or the arrow keys come to it
 finder-point = Auto-preview
 finder-new-track = Add as new track
+finder-open-room = Open as a room
 # $name: a track
 finder-put-on = Put on { $name }
 finder-compose = Edit in Compose
@@ -1144,6 +1140,8 @@ folder-keys = Keys
 folder-latin-and-caribbean = Latin and Caribbean
 folder-learning = Learning
 folder-lessons = Lessons
+# A folder of the library: whole songs, each written in one line of text.
+folder-songs-in-one-line = Songs in one line
 folder-loops = Loops
 folder-mallets = Mallets
 # Changes made to notes by formula.
@@ -1157,9 +1155,29 @@ folder-modulation = Modulation
 # Commands for settings that change over time.
 folder-movement = Automation
 folder-music-theory-lessons = Music theory lessons
-folder-neural-cubes = Neural cubes
-# Pieces a neural sound is built from.
-folder-neural-parts = Neural parts
+folder-wave-cubes = Wave cubes
+wave-family-analog = Analog
+wave-family-organ = Organ
+wave-family-piano = Piano
+wave-family-vowels = Vowels
+wave-family-digital = Digital
+wave-family-fm = FM
+wave-family-harmonics = Harmonics
+wave-family-noise = Noise
+wave-family-guitar = Guitar
+wave-family-bass = Bass
+wave-family-winds = Winds
+wave-family-brass = Brass
+wave-family-strings = Strings
+wave-family-bells = Bells
+wave-family-recordings = Recordings
+wave-family-lfo = LFO
+wave-family-song = Song
+wave-add-row = Add a row on { $axis }
+wave-free = Free
+wave-row-hint = Drag across to move along X
+# Starting points for a NEURON voice.
+folder-neuron-voices = NEURON voices
 # Commands that write notes.
 folder-notes = Notes
 folder-whole-instruments = Whole instruments
@@ -1203,8 +1221,6 @@ folder-video = Video
 folder-voice = Voice
 # Singing sounds.
 folder-voices = Voices
-folder-waves = Waves
-folder-wavetable = Wavetable
 # Effects that make a sound old: tape, vinyl.
 folder-wear = Wear
 folder-wipes-and-mirrors = Wipes and mirrors
@@ -1212,19 +1228,15 @@ folder-woodwind = Woodwind
 
 ## Freeform
 
-freeform-add-a-group-in-where-it = Make a group in Where it goes. The levels of tracks can then follow it.
 freeform-add-marker-at = Add marker at { $time }
-freeform-add-send-bus = Add send bus
 freeform-audio = Audio
 freeform-beats = Beats
-freeform-buses = { $fxCount } / { $maxFx } buses
 freeform-clear = Clear
 freeform-click-to-add-warp-marker-src = Click to add warp marker [src -> dst]
 freeform-clip = Clip
 freeform-clip-at = { $name } · { $time }
 # Musical notes that are not tied to the beat.
 freeform-continuous-notes = Continuous Notes
-freeform-default-group = Group { $index }
 # A point of the time warp. Both numbers are on the clip's own clock.
 freeform-double-click-to-remove = { $time } plays { $plays }. Double-click to remove
 freeform-duration = { $base ->
@@ -1240,7 +1252,6 @@ freeform-free-form-clips-lane = Free-form clips lane
 freeform-free-form-midi-note-editor = Free-form MIDI note editor
 freeform-gain = Gain
 freeform-grid = Grid
-freeform-group-vca = { $name }, all levels
 # $base is the clock the clips keep: BEATS, SEC or SMPTE.
 freeform-heading = { $kind ->
     [audio] Free-Form Audio · { $base }
@@ -1258,7 +1269,6 @@ freeform-notes-click-lane-to-add-double = { $count ->
     }
 freeform-offset = Offset { $value }
 freeform-pitch = Pitch
-freeform-pre = Bus { $value } before the level
 freeform-rate = Rate
 # How many times as fast the clip plays.
 freeform-rate-times = { $rate }x
@@ -1272,12 +1282,10 @@ freeform-start = Start { $time }
 freeform-timebase = Timebase
 freeform-timeline-markers = Timeline markers ({ $tb })
 freeform-timeline-ruler = Timeline ruler
-freeform-toggle-pre-post-fader-send-for = Send to bus { $value } before the track’s own level, or after it
 # A track of the song: one instrument and its notes.
 freeform-track-vca = Level follows
-freeform-track-vca-group = The group that this track’s level follows
+freeform-track-vca-bus = The bus whose VCA this track’s level follows
 freeform-trim-start-non-destructive-offset = Trim start (non-destructive offset)
-freeform-vca-buses = Groups and buses
 freeform-warp-points = { $count ->
         [one] One warp point
        *[other] { $count } warp points
@@ -1615,7 +1623,6 @@ meter-tresillo = 8/8 Tresillo (3+3+2)
 
 ## Mixer
 
-mixer-a-new-group = New group
 mixer-amount = Amount
 mixer-drag-it-earlier-or-later-or = Drag it earlier or later, or use the arrows
 mixer-drag-it-to-where-it-should = Drag it to where it should go
@@ -1626,22 +1633,17 @@ mixer-each-drum = Each drum
 mixer-drum-of = { $name } of { $kit }
 mixer-effect-switch-on-track = { $effect } on { $track }
 mixer-effects = Effects
-mixer-empty-drag-sounds-onto-it-in = Empty. Drag sounds onto it in Where it goes.
 mixer-eq = EQ
 mixer-eq-of = EQ, { $name }
 mixer-goes-to = { $name } goes to
-mixer-how-much-of-it-goes-on = How much of it goes on into the next one
 mixer-ignores-bass = { $name } ignores bass
 mixer-in = In { $name }
-mixer-into = { $from } into { $to }
 mixer-it-takes-no-notice-of-what = It takes no notice of what is under this
 mixer-itself = Itself
 mixer-level = { $name } level
 mixer-listens-to = Listens to
 mixer-m = M
 mixer-mute-button = Mute { $name }
-mixer-name-of-the-group = Name of the group
-mixer-new-group = New group
 mixer-nothing = Nothing
 mixer-off = Off
 mixer-on = On
@@ -1650,7 +1652,6 @@ mixer-order-hint = { $count ->
         [one] { $name }, { $index } of { $count }
        *[other] { $name }, { $index } of { $count }. The left and right arrows move it
     }
-mixer-order-of-the-shared-effects = Order of the shared effects
 mixer-place = Pan
 mixer-rename = Rename…
 mixer-rename-or-remove-it = Rename or remove it
@@ -1671,13 +1672,24 @@ mixer-vca = All levels { $value }
 mixer-what-it-listens-for = What it listens for
 mixer-where-goes = Where { $name } goes
 mixer-where-it-goes = Where it goes
-mixer-whole-song = Master
 
 ## Mixing
 
 # This effect goes down while another sound plays. What follows is a menu of sounds.
 mixing-ducked-by = Sidechain
-mixing-group = Group { $index }
+mixing-before-fader = Before the fader
+# A bus without a name of its own
+mixing-bus = Bus { $index }
+mixing-bus-name = Name of the bus
+mixing-colour = Colour
+mixing-colour-green = Green
+mixing-colour-orange = Orange
+mixing-colour-pink = Pink
+mixing-colour-purple = Purple
+mixing-colour-red = Red
+mixing-colour-sky = Blue
+mixing-colour-teal = Teal
+mixing-colour-yellow = Yellow
 mixing-high = High
 # The last stop of a track's chain of effects: its level in the mixer.
 mixing-level = Level
@@ -1685,11 +1697,20 @@ mixing-low = Low
 mixing-low-cut = Low cut
 mixing-middle = Middle
 mixing-middle-at = Middle at
+mixing-move-left = Move left
+mixing-move-right = Move right
+mixing-new-bus = New bus
+mixing-new-effect-bus = New bus with an effect
 mixing-opened-by = Opened by
+mixing-remove-send = Remove send
 mixing-second-input = Second input
 # The effects all tracks share.
+# The heading of a list of buses
+mixing-send-to = Send to
 mixing-sends = Sends
 mixing-speaks-with = Speaks with
+# One control over the levels of all the tracks that follow it, as producers call it
+mixing-vca = VCA
 
 ## Moves
 
@@ -1787,7 +1808,7 @@ moves-up-and-back = Up and back
 # A wave of a sound can also move a layer of the video. setting: such as zoom.
 moves-video = Video { $index }, { $setting }
 moves-wave = LFO
-moves-which-cube = Cube
+moves-which-cube = Wave cube
 moves-with-each-note = New with each note
 
 ## Moving
@@ -1810,7 +1831,7 @@ moving-kinds-grit = Grit
 moving-kinds-its-effects = Insert effects
 moving-kinds-level-and-place = Level and pan
 moving-kinds-loudness = Loudness
-moving-kinds-shared-effects = Shared effects
+moving-kinds-shared-effects = Effects of the buses
 moving-kinds-speech = Speech
 moving-kinds-the-choir = The choir
 moving-kinds-the-picture = The picture
@@ -2386,7 +2407,6 @@ rows-drag-to-move-press-twice-to = { $value }. Drag to move, press twice to remo
 rows-draw-part-as = Draw { $name } as
 # A bar of music, a measure.
 rows-each-bar = Each bar
-rows-effect-number = effect { $index }
 rows-feel = Feel
 rows-follow-music-scenes = Follow the song’s parts
 rows-hear-it = Hear it
@@ -2394,14 +2414,11 @@ rows-how-it-comes-in = How it comes in
 rows-in = { $name } in { $part }
 rows-in-this-scene = In this scene
 rows-lane-of = { $name } { $what }
-rows-lane-song-level = Song level
 rows-loading-the-video = Loading the video…
 rows-make-it-flat = Reset
-rows-moves-with-the-sound = Moves with the sound
 # In a list of the song's tracks: the picture follows the notes of none of them.
 rows-no-notes = No track
 # The name of a list of the song's tracks: the picture moves with the notes of the one that is chosen.
-rows-notes-from = Moves with the notes of
 rows-off = Off
 rows-on = On
 rows-one-peak = One peak
@@ -2414,12 +2431,11 @@ rows-press-twice-for-the-full-screen = Press twice for the full screen
 rows-react-fade = Fade
 rows-react-size = Size
 rows-remove = Remove { $name }
-rows-repeat-section = Repeat part
 rows-rows = Rows
 rows-same-in-each = The same in each { $name }
 rows-scene-length = Scene length
 rows-script = Script
-# How much of a track goes to a shared effect, such as an echo.
+# How much of a track goes to a bus, such as Hall.
 rows-one-drum = One drum
 rows-send-to = To { $effect }
 rows-shape-them-all = Shape them all
@@ -2428,7 +2444,6 @@ rows-show-along-the-song = Show
 rows-slow-build = Slow build
 # Solid shapes, such as a cube.
 rows-solids = Solids
-rows-song-level = Song level
 rows-speed = Speed
 rows-spin = Spin
 rows-starts-faster = Starts faster
@@ -2441,9 +2456,7 @@ rows-tempo_to-moves-evenly = Moves evenly
 rows-tempo_to-moves-late = Moves late
 rows-the-video = The video
 rows-the-video-did-not-load = The video did not load
-rows-the-whole-song-s-level = Master volume
 rows-the-words = The words
-rows-this-time-only = This time only
 rows-tr-cuts-up = Cuts up
 rows-tr-falls-away = Falls away
 rows-tr-rises = Rises
@@ -2455,7 +2468,6 @@ rows-turn-it-off = Turn off
 rows-turn-it-on = Turn on
 rows-two-waves = Two waves
 rows-up-and-back = Up and back
-rows-use-shared-picture = Use shared picture
 rows-video = Video
 rows-video-scene = Video scene { $index }, { $name }
 rows-waves = LFOs
@@ -2470,7 +2482,6 @@ rows-what-low = Low
 rows-what-middle = Middle
 rows-what-place = Pan
 rows-what-to-add = What to add
-rows-write-another-video = Write another video
 
 ## Score
 
@@ -2694,10 +2705,9 @@ studio-room = Room
 # The full-size pages for one task, such as the score or the recording.
 studio-rooms = Rooms
 surface-stage-clips = Clips
-surface-stage-returns = Returns
+surface-stage-returns = Buses
 surface-parts = Parts
 surface-channel = Channel
-surface-group = Group
 surface-first = First step
 surface-first-sound = Add a sound
 surface-first-genre = Choose a genre
@@ -3077,6 +3087,24 @@ video-there-is-nothing-in-this-scene = There is nothing in this scene yet. Add a
 video-this-scene = This scene
 # How far something in the picture is turned.
 video-turn = Turn
+video-the-film = The film
+video-look-because = Chosen because { $why }
+video-title = Title
+video-last-words = Last words
+video-shape = Shape
+video-shape-wide = Wide
+video-shape-tall = Upright
+video-shape-square = Square
+video-other-pictures = Other pictures
+video-as-it-was-made = As it was made
+video-moves-with = Moves with
+video-with-all-sound = All the sound
+video-with-the-kick = The kick
+video-with-a-line = { $name }, the line
+video-how = How
+video-how-glow = Glow
+video-how-turn = Turn
+video-how-opens = Opens
 video-where-it-is = Where it is
 video-which-end-of-the-scene = Which end of the scene
 video-words = Words
@@ -3111,9 +3139,6 @@ video-room-at-the-edge = At the edge of the scene. Trim the clip to move it fart
 video-room-backwards = Backwards
 # Bars of music. $beat is 1 to 4, or a part of a beat: 2.25.
 video-room-bar-and-beat = Bar { $bar }, beat { $beat }
-video-room-choose-a-clip = Choose a clip
-# Cut and Blend are the names of two groups of settings. The diamond is the mark between two scenes.
-video-room-choose-a-clip-help = Choose a clip below. Drag its ends to trim, or use Cut. Use Blend for a clip wipe or the diamond for a scene wipe. For words, choose { video-room-shelf-titles } on the shelf.
 video-room-choose-a-video-file = Choose a video file, such as an MP4
 video-room-choose-to-split = Choose a clip to split
 video-room-choose-to-take-out = Choose a clip to take out
@@ -3333,6 +3358,8 @@ video-room-tab-effects = Effects
 video-room-tab-motion = Motion
 video-room-tab-sound = Sound
 video-room-take-it-off = Take it off
+# A button under a picture's colour and effects: it gives them to the pictures of every scene
+video-room-every-scene = Same in every scene
 # Removes the key at the line: a moment at which the clip's place and size are set.
 video-room-take-key-away = Take key away
 # Removes the chosen clip from the film.
@@ -4656,6 +4683,7 @@ control-cube-hint = Drag the point. Past the sheet’s edge, the sheet comes too
 control-menu = Menu
 # The hover says this of a knob or a fader the first few times: a press of the right mouse button opens its menu.
 hint-right-button = Right-click for more
+hint-hold = Hold for more
 # One letter on a rail beside a cube: the third direction.
 control-z = Z
 # Read aloud for the field where the number of a knob is typed.
@@ -4846,7 +4874,7 @@ sound-kinds-racks-and-studios-each-with-a = Racks and studios, each with a page 
 sound-kinds-recordings-and-sound-files-on-the = Recordings and sound files on the timeline. The notes stay, and wait
 sound-kinds-recordings-played-by-the-notes = Recordings played by the notes
 sound-kinds-singers-and-speakers-for-the-words = Singers and speakers, for the words of the track
-sound-kinds-waves-and-cubes-of-waves-to = Waves, and cubes of waves to move through
+sound-kinds-waves-and-cubes-of-waves-to = Move through a wave cube
 
 ## Pictures
 
@@ -6279,11 +6307,11 @@ tabletop-pins-tip = All of a wheel’s pegs at once, each a step and a height fr
 tabletop-pegs = Set all the pegs
 tabletop-pegs-tip = The pegs of several wheels at once, and how many steps each wheel has.
 tabletop-lay = Lay on the strings
-tabletop-lay-tip = Lay something on a piano’s strings, or stand it between them: which, over which note, and how far along.
+tabletop-lay-tip = Lay something on a piano’s strings, or do something to another instrument: what, how much, and how far along.
 tabletop-carry = Move what lies on the strings
 tabletop-carry-tip = Carry it along its string or to another. Every place sounds different.
 tabletop-lift = Take off the strings
-tabletop-lift-tip = Take one thing off a piano’s strings, or all of them.
+tabletop-lift-tip = Take one thing off a piano’s strings, or make good what was done to an instrument. One, or all.
 tabletop-lift-all = Take all off
 tabletop-pluck = Pluck a string
 tabletop-pluck-tip = Pluck a piano’s string with a finger, near its end or near its middle.
@@ -6291,7 +6319,21 @@ tabletop-finger = Rest a finger on a string
 tabletop-finger-tip = A finger on a string stops it. On its middle, or a third along, it leaves an overtone.
 tabletop-finger-on = Finger on { $note }
 tabletop-on-strings = On the strings
+tabletop-done-to = What was done to it
+tabletop-do-to = Do something to it
+tabletop-take-out = Take away
+tabletop-where-on = Where
+tabletop-where-on-tip = How far along it, from the player’s end.
+tabletop-hit = Hit it
+tabletop-hit-tip = A hammer in your hand, on an instrument. Hold longer to hit harder.
 tabletop-lying = { $what }, { $note }
+tabletop-keyboard = Keyboard
+tabletop-keyboard-tip = Go to a part of the keyboard, and along it.
+tabletop-keys-from = { $from } to { $to }
+tabletop-pedals = Pedals
+tabletop-pedal-soft = Soft
+tabletop-pedal-sostenuto = Sostenuto
+tabletop-pedal-pedal = Sustain
 tabletop-lies-string = String
 tabletop-lies-along = Along the string
 tabletop-lies-along-tip = How far it lies from the keys, on the way to the bridge.
@@ -6330,6 +6372,72 @@ tabletop-leans-nothing = Nothing stands at the end of its rod.
 tabletop-strikes-with = Struck { $high }
 tabletop-clear = Take all out
 tabletop-other = Others
+tabletop-roll = Cut a roll
+tabletop-roll-tip = Cut a paper roll for the piano out of a track’s notes, or a file’s. The piano then plays it by itself.
+tabletop-roll-track = From a track
+tabletop-roll-file = From a MIDI file
+tabletop-unroll = Take the roll out
+tabletop-unroll-tip = Take the paper out of the piano.
+tabletop-tear = Tear it
+tabletop-tear-tip = Tear a hole in the paper: every note under it plays at once. Torn right across, the roll ends there.
+tabletop-tear-off = Tear it off here
+tabletop-wear = Wear it
+tabletop-wear-tip = Say how worn the piano is when the song begins: a string, a hammer, a damper, a leg, the board.
+tabletop-mend = Mend everything
+tabletop-mend-tip = New strings, new felt, three legs, a whole board, and paper without a tear.
+tabletop-scars = Keep the damage
+tabletop-scars-tip = The song begins with the piano as it is now.
+tabletop-throw = Throw
+tabletop-throw-tip = Drag it over the Table and let go, or throw it. Tap: at what is chosen.
+tabletop-throw-one = Throw: { $what }
+tabletop-throws-brick = Brick
+tabletop-throws-ball = Tennis ball
+tabletop-throws-coin = Coin
+tabletop-throws-mallet = Mallet
+tabletop-throws-axe = Axe
+tabletop-gather = Pick everything up
+tabletop-gather-tip = Take away what was thrown.
+tabletop-why-no-throw = It cannot be thrown: its physics did not load.
+tabletop-the-roll = Its roll
+tabletop-ruin = What is left of it
+tabletop-whole = Nothing is broken.
+tabletop-roll-holes = { $name }, { $count ->
+    [one] 1 hole
+   *[other] { $count } holes
+}
+tabletop-roll-held = The paper is held
+tabletop-roll-goes = The paper goes { $rate }
+tabletop-worn-string = A string gone
+tabletop-worn-tune = Out of tune
+tabletop-worn-fray = Frayed
+tabletop-worn-felt = Bare hammer
+tabletop-worn-damper = Damper gone
+tabletop-worn-hammer = Hammer gone
+tabletop-worn-crack = Cracked board
+tabletop-worn-leg = A leg gone
+tabletop-worn-wire = A loose wire
+tabletop-left-strings = { $count ->
+    [one] 1 string gone
+   *[other] { $count } strings gone
+}
+tabletop-left-hammers = { $count ->
+    [one] 1 hammer gone
+   *[other] { $count } hammers gone
+}
+tabletop-left-dampers = { $count ->
+    [one] 1 damper gone
+   *[other] { $count } dampers gone
+}
+tabletop-left-legs = { $count ->
+    [one] 1 leg gone
+   *[other] { $count } legs gone
+}
+tabletop-left-board = The board is cracked by { $much }
+tabletop-why-no-roll = It takes no roll of paper
+tabletop-why-no-paper = There is no paper in it
+tabletop-why-no-notes = There are no notes to cut
+tabletop-why-all-torn = There is hardly any paper left to tear
+tabletop-why-no-wear = Nothing on it wears out
 tabletop-why-no-strings = It has no strings to lay things on
 tabletop-why-strings-full = No more fits on its strings
 tabletop-why-nothing-lies = Nothing lies there
@@ -6835,8 +6943,13 @@ dock-tracks = Tracks
 # Whose clip it is, and what it is called: Singer · Verse 1
 dock-two = { $of } · { $name }
 dock-whole = Fill the window
-mixer-add-group = Add group
-mixer-add-shared = Add shared effect
+mixer-add-bus = Add bus
+# The button that adds a strip after the last bus
+mixer-bus = Bus
+# More of a sound goes to a bus: the button, and what a screen reader says of it
+mixer-add-send = Add send
+mixer-send = Send
+mixer-add-send-to = Add a send to { $name }
 mixer-all-channels = All channels
 # How much of an effect is heard: a bar with the effect's name in it. $track is the channel
 mixer-effect-of = { $effect } on { $track }
@@ -6871,11 +6984,10 @@ hands-split = Split at playhead
 mixer-centre = C
 mixer-left = { $value }L
 mixer-right = { $value }R
-mixer-console-about = The console and its room, where each track goes, and the groups
+mixer-console-about = The console and its room, and where each track goes
 mixer-goes-to-short = Goes to { $to }
 mixer-low-cut-of-key = Sidechain low cut
 mixer-out-of = Output of { $name }: { $to }
-mixer-return-of = Return of { $name }
 mixer-send-of = Send of { $name } to { $to }
 mixer-show-effects = Show the effects of every strip
 mixer-show-sends = Show the sends of every strip
@@ -6915,6 +7027,7 @@ track-more-drums = { $count ->
 track-new-clip = New clip
 # Kinds of new track
 track-instrument = Instrument
+track-rack = Rack or synth
 track-audio = Audio
 track-new-clip-added = New clip added
 track-edit-its-notes = Edit notes
@@ -6929,7 +7042,6 @@ track-pan-of = Pan of { $name }
 track-played-drums = Show only the drums that play
 track-press-to-go-there = Press or drag to go to a bar
 track-where-it-plays = Where the song is
-track-return = Return
 track-silent = Silent
 track-volume = Volume
 track-volume-of = Volume of { $name }

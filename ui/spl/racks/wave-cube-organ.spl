@@ -1,7 +1,7 @@
 # WAVE CUBE ORGAN
 # Run from an empty machine: node tools/spl.js ui/spl/racks/wave-cube-organ.spl
 # @icon T_OSC
-# @title Wave Cube Organ
+# @title Wave cube organ
 # @about Drawbars that wander a little, once in eight beats.
 use "classics"
 

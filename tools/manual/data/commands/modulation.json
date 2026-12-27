@@ -34,10 +34,10 @@
    ]
   },
   "lfo.table": {
-   "about": "Chooses the wavetable set that an LFO reads its shape from. The shape becomes CUBE for every set but LFO SHAPES.",
+   "about": "Chooses the wave cube that an LFO reads its shape from. The shape becomes CUBE for every set but LFO SHAPES.",
    "args": {
     "k": "The LFO, 0 to 3.",
-    "value": "The place of the set in the list of [wavetable sets](ref-wavetables.md), counted from 0, or its name in quotes."
+    "value": "The place of the set in the list of [wave cubes](ref-wavetables.md), counted from 0, or its name in quotes."
    },
    "ranges": {
     "value": "a set in the list"

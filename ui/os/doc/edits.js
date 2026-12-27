@@ -89,19 +89,24 @@ const remapKeys = (s, map) => {
     ops.push(O.set(['automation'], next));
   }
   // Picture cords follow the track, including through a move or duplication.
+  /** @param {any[]} patch */
+  const through = patch => patch.some((/** @type {any} */ r) => map(r.track) !== r.track) && patch.flatMap((/** @type {any} */ r) => map(r.track) < 0 ? [] : [{ ...r, track: map(r.track) }]);
   /** @param {any} shot @param {(string|number)[]} path */
-  const route = (shot, path) => {
+  const route = (shot, path, of = 'objects') => {
     if (!Array.isArray(shot?.objects)) return;
     shot.objects.forEach((/** @type {any} */ o, /** @type {number} */ i) => {
-      if (!Array.isArray(o.patch) || !o.patch.some((/** @type {any} */ r) => map(r.track) !== r.track)) return;
-      const next = o.patch.flatMap((/** @type {any} */ r) => map(r.track) < 0 ? [] : [{ ...r, track: map(r.track) }]);
-      ops.push(O.set([...path, 'objects', i, 'patch'], next));
+      const next = Array.isArray(o.patch) && through(o.patch);
+      if (next) ops.push(O.set([...path, of, i, 'patch'], next));
     });
   };
-  if (song.film?.linked) {
-    s.scenes.forEach((sc,i) => route(song.scenes[i].picture, ['scenes',i,'picture']));
-    s.sections.forEach((sec,i) => route(song.sections[i].picture, ['sections',i,'picture']));
-  } else if (Array.isArray(song.film?.scenes)) song.film.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ i) => route(sc, ['film','scenes',i]));
+  s.sections.forEach((_, i) => {
+    const at = ['sections', i, 'picture'], p = song.sections[i].picture, mine = p?.mine;
+    route(p, at);
+    if (!mine) return;
+    route({ objects: mine.more }, [...at, 'mine'], 'more');
+    for (const [id, x] of Object.entries(mine.things || {})) if (x?.patch) { const next = through(x.patch); if (next) ops.push(O.set([...at, 'mine', 'things', id, 'patch'], next)); }
+  });
+  if (Array.isArray(song.film?.scenes)) song.film.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ i) => route(sc, ['film','scenes',i]));
   return ops;
 };
 /** Limit the factor once, so even the fastest and slowest points keep their proportions. */
@@ -505,6 +510,17 @@ E.sceneNow = (s, k) => {
 E.addSection = (s, at, scene, bars) => [O.insert(['sections'], at, { scene, bars })];
 E.removeSection = (s, k) => [O.remove(['sections'], k)];
 E.moveSection = (s, k, to) => to === k || to < 0 || to >= s.sections.length ? [] : [O.move(['sections'], k, 1, to)];
+/** the parts that are one, by their names (BUILD 1/1, BUILD 1/2), around one of them: [first, last] */
+E.runOf = (s, k) => {
+  const of = (/** @type {number} */ i) => /^(.+)\/\d+$/.exec(s.sections[i] ? E.sceneOf(s, i)?.name || '' : '')?.[1], name = of(k); let a = k, b = k;
+  if (name) { while (of(a - 1) === name) --a; while (of(b + 1) === name) ++b; }
+  return [a, b];
+};
+/** a whole run made so many bars long, each of its parts by its share */
+E.runBars = (s, k, bars) => {
+  const [a, b] = E.runOf(s, k), l = s.sections.slice(a, b + 1), was = l.reduce((n, x) => n + x.bars, 0); let had = 0, put = 0;
+  return l.flatMap((x, i) => { had += x.bars; const to = Math.min(bars - (l.length - 1 - i), Math.max(put + 1, Math.round(had / was * bars))), n = to - put; put = to; return E.sectionBars(s, a + i, n); });
+};
 E.sectionBars = (s, k, bars) => s.sections[k].bars === bars ? [] : [O.set(['sections', k, 'bars'], bars)];
 /** the same part once more, as the part AT (after itself, unless it is said) */
 E.ghostSection = (s, k, at = k + 1) => [madeOf(k, O.insert(['sections'], at, clone(s.sections[k])))];
@@ -604,21 +620,46 @@ E.sameMangles = (was, is) => {
 const TOGETHER = 0.125; // (of a step: as good as the same place)
 /** two hits at one place that are both meant: they do not play on the same passes, or a SUB tells them apart @param {any} a @param {any} b */
 const bothMeant = (a, b) => (a.c || 0) !== (b.c || 0) || (a.p ?? 100) !== (b.p ?? 100) || (a.group || 0) !== (b.group || 0) || !!a.lines?.length !== !!b.lines?.length;
+/** the same note, in all that says where it sounds @param {Note} a @param {Note} b */
+const sameSound = (a, b) => a.n === b.n && a.s === b.s && a.l === b.l && (a.o || 0) === (b.o || 0) && (a.c || 0) === (b.c || 0) && (a.p ?? 100) === (b.p ?? 100);
+/** which of the notes NOW were not in WAS. Of several that sound the same, those that were there are the first ones. What is
+ * the same object in the same place is not looked at, so one dragged note costs one note @param {Note[]} was @param {Note[]} now @returns {Set<number>} */
+function freshOf(was, now) {
+  /** @type {Set<number>} */ const fresh = new Set();
+  let from = 0, wasTo = was.length, to = now.length;
+  while (from < wasTo && from < to && was[from] === now[from]) ++from;
+  while (wasTo > from && to > from && was[wasTo - 1] === now[to - 1]) { --wasTo; --to; }
+  // (by a number for its place, and in the few that share it by the whole of what it says. more: how many there are than before)
+  /** @type {Map<number, { note: Note, more: number }[]>} */ const others = new Map();
+  /** @param {Note} n @param {number} by */
+  const count = (n, by) => {
+    const key = n.s * 1024 + n.n, list = others.get(key), had = list?.find(x => sameSound(x.note, n));
+    if (had) had.more += by; else if (list) list.push({ note: n, more: by }); else others.set(key, [{ note: n, more: by }]);
+  };
+  const still = wasTo === to;
+  for (let i = from; i < wasTo; ++i) if (!still || was[i] !== now[i]) count(was[i], -1);
+  for (let i = from; i < to; ++i) if (!still || was[i] !== now[i]) count(now[i], 1);
+  let left = 0;
+  for (const list of others.values()) for (const x of list) if (x.more > 0) left += x.more;
+  for (let i = now.length; left && i--;) {
+    const x = others.get(now[i].s * 1024 + now[i].n)?.find(q => q.more > 0 && sameSound(q.note, now[i]));
+    if (x) { --x.more; --left; fresh.add(i); }
+  }
+  return fresh;
+}
 /** what puts the notes NOW right, where they have come from WAS: { cut: [index, length][], gone: index[], words: [from, to][] }
  * @param {Note[]} was @param {Note[]} now @param {number} mode the track's */
 E.overlaps = (was, now, mode) => {
-  const sign = (/** @type {Note} */ n) => [n.s, n.o || 0, n.l, n.n, n.c || 0, n.p ?? 100].join(), had = /** @type {Map<string, number>} */ (new Map());
-  for (const n of was) had.set(sign(n), (had.get(sign(n)) || 0) + 1);
-  const rows = /** @type {Map<number, number[]>} */ (new Map()), fresh = /** @type {Set<number>} */ (new Set());
-  now.forEach((n, i) => {
-    const k = sign(n), left = had.get(k) || 0;
-    if (left) had.set(k, left - 1); else fresh.add(i);
+  const fresh = freshOf(was, now), pitches = new Set([...fresh].map(i => now[i].n));
+  /** only the rows with something new in them @type {Map<number, number[]>} */ const rows = new Map();
+  if (fresh.size) now.forEach((n, i) => {
+    if (!pitches.has(n.n)) return;
     const row = rows.get(n.n); if (row) row.push(i); else rows.set(n.n, [i]);
   });
   const cut = /** @type {[number, number][]} */ ([]), gone = /** @type {Set<number>} */ (new Set()), words = /** @type {[number, number][]} */ ([]);
   if (!fresh.size) return { cut, gone: [], words };
   for (const row of rows.values()) {
-    if (row.length < 2 || !row.some(i => fresh.has(i))) continue;
+    if (row.length < 2) continue;
     row.sort((a, b) => E.noteStart(now[a]) - E.noteStart(now[b]) || a - b);
     // at the same place: the one just written stays, and of two of those the longer, or the last
     for (let k = 0; k < row.length; ++k) for (let j = k + 1; j < row.length && E.noteStart(now[row[j]]) - E.noteStart(now[row[k]]) < TOGETHER; ++j) {
@@ -632,8 +673,8 @@ E.overlaps = (was, now, mode) => {
     const left = row.filter(i => !gone.has(i));
     left.forEach((a, k) => {
       const from = E.noteStart(now[a]), end = from + (now[a].l ?? 1);
-      for (const b of left.slice(k + 1)) {
-        const at = E.noteStart(now[b]), over = end - at;
+      for (let j = k + 1; j < left.length; ++j) {
+        const b = left[j], at = E.noteStart(now[b]), over = end - at;
         if (over < 0.005) break;
         if (at - from < TOGETHER || !fresh.has(a) && !fresh.has(b) || bothMeant(now[a], now[b])) continue;
         if ((mode === 1 || mode === 2) && over <= 1.005) break; // (in a line of one voice this is a tie: held on into the next step)

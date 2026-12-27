@@ -90,7 +90,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## envelopes1033
@@ -155,7 +155,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## envelopes1046
@@ -232,7 +232,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## envelopes
@@ -308,7 +308,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`envelopes1003`](lib-matrix-control.md#envelopes1003).
@@ -376,7 +376,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## sequencer1027
@@ -442,7 +442,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## steps
@@ -482,7 +482,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`sequencer1027`](lib-matrix-control.md#sequencer1027).
@@ -561,7 +561,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CABINET"
-and 3 more changes
+and 4 more changes
 ```
 
 ## voice1045
@@ -631,7 +631,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## keyboard
@@ -686,7 +686,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## stereomix
@@ -758,7 +758,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CABINET"
-and 3 more changes
+and 4 more changes
 ```
 
 ## output
@@ -810,7 +810,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CABINET"
-and 3 more changes
+and 4 more changes
 ```
 
 ## Related topics

@@ -1,4 +1,5 @@
 // A setting turned by hand (Turning.h): which ones there are, and their way there.
+#include "Furnace.h"
 #include "Turning.h"
 #include "Engine.h"
 #include "Model.h"
@@ -61,10 +62,9 @@ float* turnPlace(Song& s, const TurnKey& k) {
         if (f >= OP_FIELDS) return k.d >= 0 && k.d < numOps && size_t(f - OP_FIELDS) < std::size(OPERATOR) ? &(p->ops[size_t(k.d)].*OPERATOR[f - OP_FIELDS].at) : nullptr;
         return size_t(f) < std::size(SOUND) ? &(p->*SOUND[f].at) : nullptr;
     }
-    const bool trk = k.b >= 0 && k.b < numTracks, grp = k.b >= 0 && k.b < numGroups, snd = k.c >= 0 && k.c < numFx;
+    const bool trk = k.b >= 0 && k.b < numTracks, bus = k.b >= 0 && k.b < numBuses, snd = k.c >= 0 && k.c < numBuses;
     Track* const t = trk ? &s.tracks[size_t(k.b)] : nullptr;
-    GroupBus* const g = grp ? &s.groups[size_t(k.b)] : nullptr;
-    FxSlot* const x = k.b >= 0 && k.b < numFx ? &s.fx[size_t(k.b)] : nullptr;
+    MixBus* const g = bus ? &s.buses[size_t(k.b)] : nullptr;
     switch (k.field) {
     case MIX_MASTER: return &s.master;
     case MIX_CONSOLE_DRIVE: return &s.mix.consoleDrive;
@@ -85,18 +85,15 @@ float* turnPlace(Song& s, const TurnKey& k) {
     case MIX_TRK_EQ: return t ? eqPlace(t->eq, k.c) : nullptr;
     case MIX_TRK_INS_MIX: return t && t->inserts.has(k.c) ? &t->inserts[size_t(k.c)].mix : nullptr;
     case MIX_TRK_INS_P: return t ? knobPlace(t->inserts, s, k.c, k.d) : nullptr;
-    case MIX_GRP_LEVEL: return g ? &g->level : nullptr;
-    case MIX_GRP_PAN: return g ? &g->pan : nullptr;
-    case MIX_GRP_VCA: return g ? &g->vca : nullptr;
-    case MIX_GRP_EQ: return g ? eqPlace(g->eq, k.c) : nullptr;
-    case MIX_GRP_SEND: return g && snd ? &g->sends[k.c] : nullptr;
-    case MIX_GRP_INS_MIX: return g && g->inserts.has(k.c) ? &g->inserts[size_t(k.c)].mix : nullptr;
-    case MIX_GRP_INS_P: return g ? knobPlace(g->inserts, s, k.c, k.d) : nullptr;
+    case MIX_BUS_LEVEL: return g ? &g->level : nullptr;
+    case MIX_BUS_PAN: return g ? &g->pan : nullptr;
+    case MIX_BUS_VCA: return g ? &g->vca : nullptr;
+    case MIX_BUS_EQ: return g ? eqPlace(g->eq, k.c) : nullptr;
+    case MIX_BUS_SEND: return g && snd ? &g->sends[k.c] : nullptr;
+    case MIX_BUS_INS_MIX: return g && g->inserts.has(k.c) ? &g->inserts[size_t(k.c)].mix : nullptr;
+    case MIX_BUS_INS_P: return g ? knobPlace(g->inserts, s, k.c, k.d) : nullptr;
     case MIX_MST_INS_MIX: return s.mix.inserts.has(k.c) ? &s.mix.inserts[size_t(k.c)].mix : nullptr;
     case MIX_MST_INS_P: return knobPlace(s.mix.inserts, s, k.c, k.d);
-    case MIX_FX_RET: return x ? &x->ret : nullptr;
-    case MIX_FX_FEED: return x ? &x->feed : nullptr;
-    case MIX_FX_P: return x && k.c >= 0 && k.c < 4 && !fxKnobSteps(x->type, k.c) ? &x->p[k.c] : nullptr;
     default: return nullptr; // (a switch, a list, the tempo, the swing)
     }
 }
@@ -104,6 +101,7 @@ float* turnPlace(Song& s, const TurnKey& k) {
 // ---- what goes in steps. The effects' lists (ui/model.js has the same: tests/turns.test.mjs holds the two together), and
 // those that move how late the effect is: every way through the desk is measured again for each of its values
 bool knobSteps(int type, int q) {
+    if (type == INS_FURNACE) return furnace::steps(q);
     if (type == INS_SURGICAL) return q >= 80 ? q != 88 : q % 10 == 4 || q % 10 == 9; // (a band's channel and trigger; the page's switches, not its trim)
     unsigned m = 0;
     switch (type) {
@@ -129,19 +127,17 @@ bool knobSteps(const InsertSlot& s, const Song& song, int q) {
     const mc::Prog& p = song.micro[size_t(s.prog)];
     return q == p.late.k || (q >= 0 && q < mc::NKNOB && (p.steps >> q & 1));
 }
-bool fxKnobSteps(int type, int q) {
-    switch (type) {
-    case FX_ECHO: case FX_PINGPONG: case FX_TAPE: return q == 0; // (its time: it glides there by itself, and bends)
-    case FX_SPRING: case FX_ROTARY: case FX_SPACE: return q == 0;
-    case FX_HARMONIZER: case FX_RESONATOR: return q <= 1;
-    default: return false;
-    }
-}
-
 // ---- on their way
 Turning::Turn* Turning::find(const TurnKey& k) {
     for (int i = 0; i < many; ++i) if (turns[i].k == k) return &turns[i];
     return nullptr;
+}
+
+void turnPut(Song& s, const TurnKey& k, float v) {
+    float* p = turnPlace(s, k);
+    if (p == nullptr) return;
+    if (float* b = basePlace(s, k)) *b += v - *p;
+    *p = v;
 }
 
 void Turning::put(Song& s, const Turn& t, float v) {

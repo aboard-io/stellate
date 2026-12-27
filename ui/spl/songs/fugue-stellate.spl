@@ -11,16 +11,7 @@ song.key value=2
 mix.glue value=30
 mix.tape value=20
 song.scale value="MINOR"
-preset.load for="fx" slot=0 name="Small hall"
-preset.load for="fx" slot=2 name="Long hall"
-# Keep the answering echo on bus B between the two halls.
-fx.type effect=1 value=5
-fx.div effect=1 value=3
-fx.ret effect=1 value=60
-fx.param effect=1 setting=0 value=50
-fx.param effect=1 setting=1 value=40
-fx.param effect=1 setting=2 value=50
-fx.param effect=1 setting=3 value=20
+preset.load for="fx" name="Small hall"
 let voices = [[2, "Harpsichord, sampled", "HARPSICHORD"], [5, "Violin, model", "VIOLIN"], [3, "Church organ, sampled", "ORGAN"], [1, "Cello, model", "CELLO"]]
 let order = []
 for v in voices

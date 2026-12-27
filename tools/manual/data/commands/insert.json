@@ -1,6 +1,6 @@
 {
- "about": "An insert is an effect in the path of one track, pad, group or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.",
- "intro": "A track, a drum pad, a group and a loop each have 3 places for inserts, `slot` 0, 1 and 2. The sound goes through them in that order.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `t=2` | a track |\n| `t=0 pad=3` | one pad of a drum track |\n| `g=0` | a group |\n| `loss=0` | one of the 4 loops |\n\nFor `insert.` commands other than `insert.add`, give the `slot` too. The aquarium, weather and post office commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.",
+ "about": "An insert is an effect in the path of one track, pad, bus or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.",
+ "intro": "A track, a drum pad, a bus and a loop each have places for inserts, `slot` 0, 1 and so on. The sound goes through them in that order.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `t=2` | a track |\n| `t=0 pad=3` | one pad of a drum track |\n| `g=0` | a bus, or the master with `g=-1` |\n| `loss=0` | one of the 4 loops |\n\nFor `insert.` commands other than `insert.add`, give the `slot` too. The aquarium, weather and post office commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.",
  "guide": [
   "effects-rack",
   "mixing",
@@ -10,7 +10,7 @@
   "t": "The track, counted from 0.",
   "slot": "The insert, counted from 0: 0, 1 or 2.",
   "pad": "A pad of the drum track `t`, counted from 0, for an insert on that pad alone.",
-  "g": "A group, counted from 0, in place of a track.",
+  "g": "A bus, counted from 0, in place of a track. -1 is the master.",
   "loss": "A loop, counted from 0, in place of a track."
  },
  "commands": {
@@ -19,7 +19,7 @@
    "args": {
     "type": "The kind of insert, such as `\"COMPRESSOR\"` or `\"TAPE ECHO\"`."
    },
-   "errors": "No track, group or loop is named. The message is SAY WHICH TRACK: T=2. All 3 places are full.",
+   "errors": "No track, bus or loop is named. The message is SAY WHICH TRACK: T=2. All 3 places are full.",
    "notes": "A pad cannot have a CHOPPER.",
    "example": "insert.add track=2 type=\"TAPE ECHO\"\ninsert.mix track=2 slot=0 value=45",
    "see": [
@@ -247,7 +247,7 @@
    },
    "needs": "a design that is a working music effect",
    "changes": "the inserts, and the programs of the song when `prog` is a map",
-   "errors": "`insert.program REFUSED` when no track, group or loop is named, the program is not a music effect, all 3 places are full, or the song holds 64 programs.",
+   "errors": "`insert.program REFUSED` when no track, bus or loop is named, the program is not a music effect, all 3 places are full, or the song holds 64 programs.",
    "example": "design.new factory=0\ninsert.program track=2 program=0 knobs=[40, 50, 60, 70]\nsay song.tracks[2].inserts[0].type",
    "see": [
     "insert.add",
@@ -582,6 +582,29 @@
     "insert.add",
     "insert.param",
     "pump"
+   ]
+  },
+  "insert.sync": {
+   "about": "Turns tempo sync on or off for an echo, or for an effect that turns. With it, its time or its rate is a note length, which `insert.div` sets.",
+   "needs": "an ECHO, PING-PONG, TAPE ECHO, ENSEMBLE, FLANGER, PHASER or another effect with a time",
+   "example": "insert.add track=2 type=\"ECHO\"\ninsert.sync track=2 slot=0",
+   "see": [
+    "insert.div",
+    "song.bpm"
+   ]
+  },
+  "insert.div": {
+   "about": "Sets the note length for the time or the rate of an effect, and turns its sync on.",
+   "args": {
+    "value": "The note length by name. An echo takes 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. The other effects take 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16 and 1/32."
+   },
+   "ranges": {
+    "value": "a name in the list"
+   },
+   "example": "insert.add track=2 type=\"ECHO\"\ninsert.div track=2 slot=0 value=\"1/4\"",
+   "see": [
+    "insert.sync",
+    "insert.param"
    ]
   }
  }

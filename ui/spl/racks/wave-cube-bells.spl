@@ -1,7 +1,7 @@
 # WAVE CUBE BELLS
 # Run from an empty machine: node tools/spl.js ui/spl/racks/wave-cube-bells.spl
 # @icon T_OSC
-# @title Wave Cube Bells
+# @title Wave cube bells
 # @about Struck bright, and falling to a hum.
 use "classics"
 

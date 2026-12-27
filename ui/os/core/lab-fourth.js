@@ -229,7 +229,7 @@ const held = (/** @type {number} */ len) => [M().note({ s: 0, n: CRANK, l: len, 
 /** the song the lab's own engine plays @param {any} s */
 const song = s => {
   const m = M(), g = m.initSong(1), tr = track(s), p = m.newPattern('A', 16); p.notes = held(16); tr.patterns = [p]; tr.cur = 0;
-  return Object.assign(g, { name: 'FOURTH', id: 'fourth-hand', scale: 'CHROMATIC', fx: g.fx.map((/** @type {any} */ f) => Object.assign(f, { type: 'OFF', ret: 0 })), tracks: [tr], mix: Object.assign(m.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, monoBass: 1, limiter: 1, ceiling: -1 }) });
+  return Object.assign(g, { name: 'FOURTH', id: 'fourth-hand', scale: 'CHROMATIC', buses: [], tracks: [tr], mix: Object.assign(m.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, monoBass: 1, limiter: 1, ceiling: -1 }) });
 };
 /** a new state for one that is playing, as setValues takes it */
 const told = (/** @type {any} */ s, t = 0) => [[['tracks', t, 'inserts', 0, 'fourth'], spec(s)]];

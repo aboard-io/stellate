@@ -2,11 +2,7 @@
 
 <!-- reference -->
 
-The mixer joins the tracks into one sound. These commands set the three shared effects, the order they run in, and the master strip that the whole song goes through. The level, pan and sends of one track are track commands.
-
-A song has three shared effects, A, B and C. A track sends some of its sound to each one with `track.send`, and the effect returns to the mix. The argument `k` is the effect: 0 is A, 1 is B and 2 is C. A new song has an ECHO in A, an ENSEMBLE in B and a HALL in C.
-
-The effects are OFF, HALL, PLATE, ROOM, GATED, ECHO, PING-PONG, ENSEMBLE, FLANGER, PHASER, CRUSHER, DRIVE, TAPE ECHO, SHIMMER, REVERSE, SPRING, HARMONIZER, ROTARY, SPACE and RESONATOR. [The list of send effects](ref-effects.md) shows what each one does and its settings.
+The mixer joins the tracks into one sound. These commands set the master strip that the whole song goes through. The level, pan and sends of one track, and the buses, are [track commands](cmd-track.md).
 
 The `mix` commands set the master strip. The settings that are only for listening, such as `mix.mono`, are not part of the song.
 
@@ -14,17 +10,6 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`fx.add`](#fx-add) | Adds one more shared effect, at the end of the order. |
-| [`fx.boost`](#fx-boost) | Adds more of a send effect to the mix than its return gives, up to 24 dB. |
-| [`fx.div`](#fx-div) | Sets the note length for the time or the rate of a synced effect. |
-| [`fx.feed`](#fx-feed) | Sends some of a shared effect on into the next one, so an echo can go into a reverb. |
-| [`fx.init`](#fx-init) | Takes a shared effect out of its place, which leaves it OFF. |
-| [`fx.order`](#fx-order) | Moves a shared effect to another place in the order. |
-| [`fx.param`](#fx-param) | Sets one setting of a shared effect. |
-| [`fx.ret`](#fx-ret) | Sets how loud a shared effect is in the mix. |
-| [`fx.reverbLast`](#fx-reverblast) | Moves the reverbs to the end of the order. |
-| [`fx.sync`](#fx-sync) | Turns tempo sync on or off for a shared effect. |
-| [`fx.type`](#fx-type) | Chooses a shared effect. |
 | [`mix.ab`](#mix-ab) | Changes between two mixes of the same song, A and B, so that you can compare them. |
 | [`mix.abForget`](#mix-abforget) | Keeps the mix that you hear and forgets the other one. |
 | [`mix.aging`](#mix-aging) | Plays a track through old gear, with inserts put in its empty places. |
@@ -67,303 +52,6 @@ Table: Commands on this page
 | [`mix.voiceRoom`](#mix-voiceroom) | Makes room for a sung lead. |
 | [`mix.wander`](#mix-wander) | Moves the selected track across the stage by a random path, once in each pass of its pattern. |
 | [`mix.width`](#mix-width) | Sets how wide the whole mix is. |
-
-## fx.add
-
-```text
-fx.add [value=WHOLE|TEXT]
-```
-
-Adds one more shared effect, at the end of the order. Every track and group gets a send to it.
-
-Table: Arguments of fx.add
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number or string | No |  |  | The effect, by its name such as `"HALL"` or by its number in the list of effects. It starts with its own usual settings. Without it, the new place is empty. |
-
-Needs: fewer than eight shared effects in the song.
-
-```spl alone
-fx.add
-fx.type effect=3 value="HALL"
-track.send track=1 send=3 value=40
-```
-
-```result
-song.tracks[1].sends[3]: was 0, now 40
-```
-
-See also: [`fx.order`](cmd-mix.md#fx-order), [`fx.feed`](cmd-mix.md#fx-feed).
-
-## fx.boost
-
-```text
-fx.boost effect=WHOLE value=NUMBER
-```
-
-Adds more of a send effect to the mix than its return gives, up to 24 dB. Use it for a room that has to be louder than the part in it.
-
-Table: Arguments of fx.boost
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
-| `value` | number | Yes | 0 to 24 |  | The boost in dB. 0 is none. |
-
-Changes: the field `boost` of the effect.
-
-```spl alone
-fx.boost effect=2 value=6
-say song.fx[2].boost
-```
-
-```result
-6
-```
-
-See also: [`fx.ret`](cmd-mix.md#fx-ret), [`fx.type`](cmd-mix.md#fx-type).
-
-## fx.div
-
-```text
-fx.div effect=WHOLE value=NUMBER
-```
-
-Sets the note length for the time or the rate of a synced effect.
-
-Table: Arguments of fx.div
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
-| `value` | number | Yes | a name in the list |  | The note length by name. An echo takes 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. The other effects take 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16 and 1/32. |
-
-Needs: an effect with sync on. Turn it on with `fx.sync`.
-
-```spl alone
-fx.type effect=0 value="ECHO"
-fx.div effect=0 value="1/4"
-```
-
-```result
-song.fx[0].div: was 3, now 5
-```
-
-See also: [`fx.sync`](cmd-mix.md#fx-sync), [`fx.param`](cmd-mix.md#fx-param).
-
-## fx.feed
-
-```text
-fx.feed effect=WHOLE value=NUMBER
-```
-
-Sends some of a shared effect on into the next one, so an echo can go into a reverb.
-
-Table: Arguments of fx.feed
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
-| `value` | number | Yes | 0 to 100 |  | The amount in percent. |
-
-Needs: another effect after this one. `fx.order` sets the order.
-
-```spl alone
-fx.feed effect=0 value=40
-```
-
-```result
-song.fx[0].feed: added 40
-```
-
-See also: [`fx.order`](cmd-mix.md#fx-order), [`fx.reverbLast`](cmd-mix.md#fx-reverblast).
-
-## fx.init
-
-```text
-fx.init effect=WHOLE
-```
-
-Takes a shared effect out of its place, which leaves it OFF.
-
-Table: Arguments of fx.init
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
-
-```spl alone
-fx.init effect=1
-```
-
-```result
-song.fx[1].type: was "ENSEMBLE", now "OFF"
-song.fx[1].p[0]: was 30, now 50
-song.fx[1].p[2]: was 80, now 50
-song.fx[1].p[3]: was 60, now 50
-and 1 more changes
-```
-
-See also: [`fx.type`](cmd-mix.md#fx-type).
-
-## fx.order
-
-```text
-fx.order from=WHOLE to=WHOLE
-```
-
-Moves a shared effect to another place in the order. The order decides which effect feeds which.
-
-Table: Arguments of fx.order
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `from` | whole number | Yes |  |  | The place of the effect now: 0 is first and 2 is last. |
-| `to` | whole number | Yes |  |  | The new place: 0 is first and 2 is last. |
-
-```spl alone
-fx.order from=2 to=0
-```
-
-```result
-song.fxOrder: added [2,0,1]
-song.fxPin: added 1
-```
-
-See also: [`fx.feed`](cmd-mix.md#fx-feed), [`fx.reverbLast`](cmd-mix.md#fx-reverblast).
-
-## fx.param
-
-```text
-fx.param setting=WHOLE effect=WHOLE value=NUMBER
-```
-
-Sets one setting of a shared effect.
-
-Table: Arguments of fx.param
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `setting` | whole number | Yes |  |  | The setting, counted from 0. There are 4, and SPACE has 3. |
-| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
-| `value` | number | Yes | 0 to 100 |  | The value, from 0 to 100. |
-
-> **Note:** For HALL and SHIMMER, the first setting is the size. HALL then has PRE-DELAY, DAMPING and WIDTH.
-
-> **Note:** For ECHO and TAPE ECHO, the settings are TIME, FEEDBACK, TONE and WOW. For PING-PONG, the last one is SPREAD.
-
-> **Note:** For PLATE, the settings are DECAY, DAMPING, PRE-DELAY and WIDTH. The list of send effects has the names for every effect.
-
-```spl alone
-fx.type effect=0 value="ECHO"
-fx.param effect=0 setting=1 value=65
-```
-
-```result
-song.fx[0].p[1]: was 40, now 65
-```
-
-See also: [`fx.type`](cmd-mix.md#fx-type), [`fx.div`](cmd-mix.md#fx-div), [The effect block](../effects.md).
-
-## fx.ret
-
-```text
-fx.ret effect=WHOLE value=NUMBER
-```
-
-Sets how loud a shared effect is in the mix.
-
-Table: Arguments of fx.ret
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
-| `value` | number | Yes | 0 to 100 |  | The level in percent. |
-
-```spl alone
-fx.ret effect=2 value=50
-```
-
-```result
-song.fx[2].ret: was 70, now 50
-```
-
-See also: [`track.send`](cmd-track.md#track-send), [`fx.param`](cmd-mix.md#fx-param).
-
-## fx.reverbLast
-
-```text
-fx.reverbLast
-```
-
-Moves the reverbs to the end of the order. The other effects stay in the order they have.
-
-```spl alone
-fx.order from=2 to=0
-fx.reverbLast
-```
-
-```result
-song.fxOrder[0]: was 2, now 0
-song.fxOrder[1]: was 0, now 1
-song.fxOrder[2]: was 1, now 2
-```
-
-See also: [`fx.order`](cmd-mix.md#fx-order), [`fx.feed`](cmd-mix.md#fx-feed).
-
-## fx.sync
-
-```text
-fx.sync effect=WHOLE
-```
-
-Turns tempo sync on or off for a shared effect. With it, the time or the rate of the effect is a note length, which `fx.div` sets. The ECHO in a new song has it on.
-
-Table: Arguments of fx.sync
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
-
-Needs: an ECHO, PING-PONG, TAPE ECHO, ENSEMBLE, FLANGER or PHASER.
-
-```spl alone
-fx.sync effect=0
-say song.fx[0].sync
-```
-
-```result
-0
-```
-
-See also: [`fx.div`](cmd-mix.md#fx-div), [`song.bpm`](cmd-song.md#song-bpm).
-
-## fx.type
-
-```text
-fx.type effect=WHOLE value=WHOLE|TEXT
-```
-
-Chooses a shared effect. The return level, FEED and most settings keep their numbers, which can mean something else in the new effect. Set them again with `fx.param`.
-
-Table: Arguments of fx.type
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
-| `value` | whole number or string | Yes |  |  | The effect, by name or by its place in the list, counted from 0. |
-
-```spl alone
-track.send track=2 send=2 value=40
-fx.type effect=2 value="PLATE"
-```
-
-```result
-song.fx[2].type: was "HALL", now "PLATE"
-```
-
-See also: [`fx.param`](cmd-mix.md#fx-param), [`fx.ret`](cmd-mix.md#fx-ret), [`track.send`](cmd-track.md#track-send), [The effect block](../effects.md).
 
 ## mix.ab
 
@@ -420,16 +108,16 @@ See also: [`mix.ab`](cmd-mix.md#mix-ab).
 mix.aging id=TEXT [track=WHOLE]
 ```
 
-Plays a track through old gear, with inserts put in its empty places. Without a track, the first send effect becomes a room or a tape echo.
+Plays a track through old gear, with inserts put in its empty places. Without a track, the first bus becomes a room or a tape echo.
 
 Table: Arguments of mix.aging
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes | tape, film, disc, digital, machines, motion, room |  | The kind of gear: `"tape"`, `"film"`, `"disc"`, `"digital"`, `"machines"`, `"motion"` or `"room"`. With no track, `"room"` makes a room, and any other makes a tape echo. |
-| `track` | whole number | No |  |  | The track. Without it, the first send effect is changed. |
+| `track` | whole number | No |  |  | The track. Without it, the first bus is changed. |
 
-Needs: a track with a free insert, when `t` is given. Changes: the inserts of the track, or the first send effect.
+Needs: a track with a free insert, when `t` is given. Changes: the inserts of the track, or the first bus.
 
 Errors: `mix.aging REFUSED` when `id` is not one of the seven, the track does not exist, or its inserts are all taken.
 
@@ -442,7 +130,7 @@ say song.tracks[2].inserts[0].type
 DRIVE
 ```
 
-See also: [`insert.add`](cmd-insert.md#insert-add), [`fx.type`](cmd-mix.md#fx-type).
+See also: [`insert.add`](cmd-insert.md#insert-add).
 
 ## mix.bits
 
@@ -899,8 +587,11 @@ mix.flat
 ```
 
 ```result
+song.tracks[0].sends length: was 3, now 0
 song.tracks[1].level: was 100, now 80
+song.tracks[1].sends length: was 3, now 0
 song.tracks[2].pan: was -30, now 0
+and 6 more changes
 ```
 
 See also: [`mix.smart`](cmd-mix.md#mix-smart), [`track.level`](cmd-track.md#track-level).
@@ -1095,13 +786,13 @@ See also: [`mix.monoBass`](cmd-mix.md#mix-monobass).
 mix.path places=LIST
 ```
 
-Moves the selected track across the stage in each pass of its pattern. The movement is 3 lanes, for pan, level and send A.
+Moves the selected track across the stage in each pass of its pattern. The movement is 3 lanes, for pan, level and the first send.
 
 Table: Arguments of mix.path
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `places` | list | Yes |  |  | A list of at least 2 places, `{x, y, z, t}`. The `x` goes from left to right, `y` is how near the track is, which sets its level, and `z` is send A. Each is from 0 to 127. The `t` is the time in milliseconds. |
+| `places` | list | Yes |  |  | A list of at least 2 places, `{x, y, z, t}`. The `x` goes from left to right, `y` is how near the track is, which sets its level, and `z` is the first send. Each is from 0 to 127. The `t` is the time in milliseconds. |
 
 Errors: The pattern has 32 lanes, which is the most it holds.
 
@@ -1366,5 +1057,4 @@ See also: [`mix.mono`](cmd-mix.md#mix-mono), [`mix.monoBass`](cmd-mix.md#mix-mon
 ## Related topics
 
 - [Mixing](../mixing.md)
-- [The effect block](../effects.md)
 - [The effects rack](../effects-rack.md)

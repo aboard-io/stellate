@@ -10,18 +10,50 @@ Use a rack to build a sound whose parts and order you choose. A rack plays a tra
 
 Some racks are cases in which you can move every module. Others are one [whole instrument](#whole-instruments) with a panel of its own, such as Walnut, and you turn its knobs.
 
-## Opening a rack
+## Playing a synth or a rack on a track
 
-To open a rack and play it:
+1. Choose a track.
+2. Click **Racks** in the browser.
+   Each synth, drum machine and modular cabinet has its picture. Rest the pointer on a name to hear it.
+3. Click a name.
+   It plays the track, and its panel appears in **Devices**. If the track holds recordings or drums, the synth goes on a new track.
 
-1. Show the browser with the button at the left of the bar, or press B.
-2. Click **Racks**.
-   The groups appear, such as **Eurorack** and **Whole instruments**.
-3. Click a group.
-4. Click a rack, for example **Acid case** in **Eurorack**.
-5. Click **Open**.
+You can also drag a name onto a track, or below the tracks for a new one. **+ Add track**, then **Rack or synth**, does the same.
+
+Drag the knobs and sliders of the panel and click its keys. The button with four corners makes the panel as large as the page, and the name of the synth there goes back. On a phone, tap the panel to enlarge it, and drag sideways to see the rest.
+
+### Presets
+
+The arrows above the panel step through the presets of the synth, and the name between them opens the list. A dot beside the name means that something has changed since the preset was saved.
+
+**Save** writes over a preset of your own. A preset that came with the app stays as it is, so there the button is **Save as…** and asks for a name. A preset keeps everything: the settings, the sequencer, the cables and the modules that you added.
+
+Your presets stand under their synth in **Racks**, and work in every song. **Export preset** and **Import preset…** in the list take one to another computer. Each track has its own copy of the synth, so a knob turned on one leaves the others alone.
+
+### Moving a knob
+
+Right-click a control, or hold it, for an LFO, an envelope, a line over the song or a MIDI controller. An LFO can also be dragged onto the control. Up to twelve controls of a synth can be moved at a time.
+
+### Opening the case
+
+A synth is closed at first. To add modules to it:
+
+1. Make its panel as large as the page.
+2. Click **Open the case**.
+   The synth stands in a modular case with room beside it, and its jacks are in a strip at its side. It sounds as it did.
+3. Click **Modules**, and then a module.
+4. [Run a cable](#connecting-modules-with-cables) from the module to a jack of the synth.
+
+**Save as…** keeps the case as a preset of your own. **Undo** closes it again.
+
+## Opening a rack as a room
+
+To look at a rack before it has a track:
+
+1. Rest the pointer on its name in **Racks**, and click the three dots.
+2. Click **Open as a room**.
    The rack opens on a new track, which is there only while you look.
-6. Click a key of the keyboard under the rack.
+3. Click a key of the keyboard under the rack.
    You hear the rack. **Hold** keeps a key down until you play another.
 
 To keep the rack in the song, click **Use** at the top right. Any change to the song keeps it too: a control turned, a cable moved, a module added, notes recorded. A key that you only play does not.
@@ -133,15 +165,15 @@ Each instrument also has jacks for the settings that matter most to it: **CUTOFF
 
 On a phone, an instrument fills the width. Tap it to bring it nearer, and then turn its knobs.
 
-### Wave Cube
+### Wave cube
 
-Wave Cube is a [cube of waves](cubes.md) as an instrument. The ball in the cube is the point that you hear.
+Wave cube is a [cube of waves](cubes.md) as an instrument. The ball in the cube is the point that you hear.
 
-![Wave Cube: 1 the waves, 2 the point, 3 the rail for Z, 4 the wave at the point, 5 what the key does, 6 how the point goes round](img/racks-cube.png)
+![Wave cube: 1 the waves, 2 the point, 3 the rail for Z, 4 the wave at the point, 5 what the key does, 6 how the point goes round](img/racks-cube.png)
 
 To move the point:
 
-1. Open **Wave Cube** from the group **Whole instruments** in the Library.
+1. Open **Wave cube** from the group **Whole instruments** in the Library.
 2. Drag the ball across the sheet.
    X and Y change, and the knobs **X** and **Y** turn with them.
 3. Drag past the edge of the sheet.
@@ -305,22 +337,22 @@ An instrument made of a patch, such as the DX7, can be opened into its modules. 
 
 ## Sending parts of a rack to the mixer
 
-The module **AUX OUT** has four more outputs, each in stereo with a level. Each one can go to a [group](tracks.md#sending-tracks-through-a-group) of its own in the mixer, where it has a level, an equaliser, effects and sends.
+The module **AUX OUT** has four more outputs, each in stereo with a level. Each one can go to a [bus](mixing.md#adding-a-bus) of its own in the mixer, where it has a level, an equaliser, effects and sends.
 
-To give each drum of a rack its own group:
+To give each drum of a rack its own bus:
 
 1. Open the rack **Buttons apart** in **Eurorack**.
    Its kick, snare and hats have a cable to outputs 1, 2 and 3.
-2. Choose **New group** beside **Out 1** in the bar of the rack.
-3. Choose **New group** beside **Out 2**.
-4. Choose **New group** beside **Out 3**.
+2. Choose **New bus** beside **Out 1** in the bar of the rack.
+3. Choose **New bus** beside **Out 2**.
+4. Choose **New bus** beside **Out 3**.
 5. Click the cross at the top right.
 6. Press X to open the mixer.
    There are three new strips, one for each drum.
 
 An output set to **Main** plays with the rest of the rack. All of them start there. The bar shows only the outputs with a cable.
 
-The effects, the equaliser and the level of the track do not change an output that goes to a group. **M** and **S** on the track do. A song has up to four groups.
+The effects, the equaliser and the level of the track do not change an output that goes to a bus. **M** and **S** on the track do. A song has up to sixteen buses.
 
 ## Effects in a rack
 
@@ -372,10 +404,10 @@ phrase.put track=1 bar=1 bars=1 text="a1@4 a1@2 a2@2 c2@4 g1@4"
 
 Listen for the filter, which opens at the start of each note and closes again.
 
-`track.auxOut` sends an output of a rack to a group. `k` is the output, from 0 to 3, and `value` is the group. Zero is the main output of the rack.
+`track.auxOut` sends an output of a rack to a bus. `k` is the output, from 0 to 3, and `value` is the bus, counted from 1. Zero is the main output of the rack.
 
 ```spl
-group.add
+bus.add
 track.auxOut track=1 output=0 value=1
 say song.tracks[1].auxOut
 ```
@@ -385,7 +417,7 @@ say song.tracks[1].auxOut
 ## Related topics
 
 - [The sound of a track](sound.md): sounds made from four operators.
-- [Mixing](mixing.md): the groups.
+- [Mixing](mixing.md): the buses.
 - [The rack library](ref/lib-racks.md): the functions that make modules and cables.
 - [Filters](filters.md): the filter that every track has.
 - [Modulation](modulation.md): LFOs and envelopes outside a rack.

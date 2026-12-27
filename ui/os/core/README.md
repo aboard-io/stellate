@@ -58,6 +58,8 @@ headless (`tests/core.test.mjs`).
   step, a command of the lab done to it, what its unit in the engine is told, and what that unit says back for its face to draw.
 - **`S88RackTracks`**: a drum machine as one module of a rack: its kit and beat kept in the track (`units`), given an engine track of
   their own when the song goes to the engine, and any track command done to one of them (docs/RACKS.md, Whole instruments).
+- **`S88RackPresets`**: the presets of a rack, a drawn synth or a drum machine (docs/RACKS.md, A rack as an instrument): those that came
+  with it and your own, which one a track began from, and whether anything was turned since.
 - **`S88RackCase`**: a rack's Eurorack case (docs/EURORACK.md): its rows, HP, depth and supply, where its modules stand, what a
   module of your own is, and the layout of every panel from what its module declares.
 - **`S88RackCube`**: a rack as a cube (docs/RACK-CUBE.md): eight patches at its corners, one seen and edited at a time.

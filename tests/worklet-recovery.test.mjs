@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { banks } from './banks.mjs';
 
@@ -27,8 +27,9 @@ const win = {};
   }
 }
 const M = win.S88;
-const S88Engine = require(ui('s88engine.js'));
-const wasmBinary = readFileSync(ui('s88engine.wasm'));
+const engineAt = f => process.env.S88_ENGINE_DIR ? resolve(process.env.S88_ENGINE_DIR, f) : ui(f); // (the engine as built there, or the page's)
+const S88Engine = require(engineAt('s88engine.js'));
+const wasmBinary = readFileSync(engineAt('s88engine.wasm'));
 const demoJson = readFileSync(ui('songs/river.json'), 'utf8');
 
 const SR = 48000;
@@ -97,6 +98,7 @@ console.log(`ok   baseline playback: peak=${baseline.peak.toFixed(3)} rms=${base
 // 1. Rapid repeated insert FX swaps across all insert types (excluding USER)
 let insertBad = 0, insertPeak = 0, insertMinRms = Infinity;
 let song = JSON.parse(demoJson);
+const { asBuses } = require('../ui/os/doc/sends-to-buses.js');
 // Ensure active tracks have steady sends and keep drums/bass/lead active for continuous energy
 for (let i = 0; i < insertTypes.length; i++) {
   const type = insertTypes[i];
@@ -127,7 +129,7 @@ for (let i = 0; i < insertTypes.length; i++) {
   console.log(`ok   insert FX stress (${insertTypes.length} swaps): bad=${insertBad} maxPeak=${insertPeak.toFixed(3)} minRms=${insertMinRms.toFixed(4)} recoveryRms=${rec.rms.toFixed(4)}`);
 }
 
-// 2. Rapid repeated send FX changes across all 20 Send FX types
+// 2. Rapid repeated changes of the effects on the buses that are sent to
 let sendBad = 0, sendPeak = 0, sendMinRms = Infinity;
 for (let i = 0; i < sendTypes.length; i++) {
   const sA = sendTypes[i];
@@ -154,17 +156,17 @@ const postSend = e.render(SR);
 assertClean(postSend, 'post-send-swap recovery', 0.005);
 console.log(`ok   send FX stress (${sendTypes.length} configs across 3 buses): bad=${sendBad} maxPeak=${sendPeak.toFixed(3)} minRms=${sendMinRms.toFixed(4)} recoveryRms=${postSend.rms.toFixed(4)}`);
 
-// 3. Rapid repeated track routing mutations (group buses, pre/post sends, mute/solo, pan/level)
+// 3. Rapid repeated track routing mutations (buses, pre/post sends, mute/solo, pan/level)
 let routeBad = 0, routePeak = 0;
 for (let cycle = 0; cycle < 16; cycle++) {
-  const songCopy = structuredClone(song);
-  songCopy.groups = [
+  const songCopy = asBuses(song), had = songCopy.buses.length;
+  songCopy.buses.push(
     { name: 'BUS A', level: 85, pan: (cycle % 2 ? -25 : 25), sends: [30, 20, 0], inserts: [{ type: insertTypes[1 + (cycle % (insertTypes.length - 1))], on: 1, mix: 60, mode: 0, p: [50, 50, 50, 50], steps: 0xffff }] },
     { name: 'BUS B', level: 85, pan: (cycle % 2 ? 25 : -25), sends: [0, 35, 25], inserts: [{ type: insertTypes[1 + ((cycle + 9) % (insertTypes.length - 1))], on: 1, mix: 55, mode: 0, p: [45, 55, 50, 50], steps: 0xffff }] },
-  ];
+  );
   for (let ti = 0; ti < songCopy.tracks.length; ti++) {
     const tr = songCopy.tracks[ti];
-    tr.group = (ti + cycle) % 3; // 0 = master, 1 = BUS A, 2 = BUS B
+    tr.out = [0, had + 1, had + 2][(ti + cycle) % 3]; // the master, BUS A, BUS B
     tr.sendPre = [cycle % 2, (cycle + ti) % 2, 0];
     tr.sends = [cycle % 2 ? 60 : 20, cycle % 2 ? 20 : 60, 15];
     tr.pan = ((cycle + ti) % 5 - 2) * 30;

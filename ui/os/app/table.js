@@ -1,4 +1,4 @@
-// STELLATE 88 core: TABLE, the wavetables and cubes (docs/STELLATE88.md 20) (spec 48): the logic and commands, no drawing.
+// STELLATE 88 core: TABLE, wave cubes (docs/STELLATE88.md 20) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -32,16 +32,13 @@ const TB = (/** @type {Song} */ s) => /** @type {{ name: string, frames: string[
 const userIdx = (/** @type {TableSetView} */ set) => set && set.user ? TB(M.song).indexOf(set.user) : -1;
  // (a set not the song's: none)
 /** @type {(ops: Op[], label?: string, merge?: string) => boolean} */
-const run = (ops, label, merge) => ops.length ? Doc.dispatch(ops, { label: label || 'TABLE', merge }) : false;
+const run = (ops, label, merge) => ops.length ? Doc.dispatch(ops, { label: label || 'Wave cube', merge }) : false;
 /** @param {Operator | null | undefined} op @returns {boolean} */
 function isTableOp(op) { return !!op && op.type === 'TABLE'; }
 // a set's shape: [nx, ny, nz], frames = nx·ny·nz; a set without dims is a row of frames
 /** @param {TableSetView} set @returns {TableDims} */
 function dimsOf(set) {
-  const n = set.frames.length, src = /** @type {{ dims?: unknown }} */ (/** @type {TableSetView & { cube?: boolean }} */ (set).cube ? set : set.rom ? (D.romTables().find(s => s.name === set.name) || {}) : set.user || {}); // (a song's cube: its own dims, section 46)
-  const d = src.dims;
-  if (Array.isArray(d) && d.length === 3 && d[0] * d[1] * d[2] === n) return d.map(v => Math.max(1, v | 0));
-  return [Math.max(1, n), 1, 1];
+  return set.dims || M.tableDims(set.user?.dims, set.frames.length);
 }
 A.tableDims = dimsOf;
 A.tableOpPath = opPath; // (DESIGN's VOICE: the operator a printed voice plays on)
@@ -98,12 +95,12 @@ const axisName = (/** @type {TableSetView} */ set, /** @type {number} */ a) => a
 const fIndex = (/** @type {TableDims} */ d, /** @type {number} */ i, /** @type {number} */ j, /** @type {number} */ k) => i + d[0] * (j + d[1] * k);
 const fCoord = (/** @type {TableDims} */ d, /** @type {number} */ f) => [f % d[0], Math.floor(f / d[0]) % d[1], Math.floor(f / (d[0] * d[1]))];
 // a new user set's name: USER n, the first n no set has (after a delete the count alone repeats one)
-const userName = (/** @type {Song} */ s) => { const have = new Set((s.tables || []).map((/** @type {{ name: string } | null} */ t) => t && t.name)); let n = (s.tables || []).length + 1; while (have.has('USER ' + n)) ++n; return 'USER ' + n; };
+const userName = (/** @type {Song} */ s) => { const have = new Set(D.tableSets(s).map(t => t.name)); let n = (s.tables || []).length + 1; while (have.has('USER ' + n)) ++n; return 'USER ' + n; };
 // a user set to draw in: drawing on a ROM set copies it first
 /** @param {TableSetView} set @param {string} [merge] @returns {TableSetView} */
 function editable(set, merge) {
   if (!set.rom && set.user) return set; // (a set the song does not hold, a card's: copied too)
-  { const d = dimsOf(set); if (set.frames.length > 64 || (isCube(d) && d.some(n => n > 4))) { Host.say(set.name + ' is too big to copy into the song: it stays as it is'); return set; } } // (the schema's most: 64 frames, a 4x4x4 cube)
+  if (set.frames.length > 64) { Host.say(set.name + ' is too big to copy into the song: it stays as it is'); return set; }
   const s = M.song, name = userName(s);
   if (TB(s).length >= 64) { const u = /** @type {TableSetView} */ (sets().filter(x => !x.rom).pop()); T.set = sets().indexOf(u); Host.say('No room for another set. Drawing in ' + u.name); return u; } // (64 sets: the schema's most)
   /** @type {{ name: string, frames: string[], dims?: number[] }} */
@@ -201,7 +198,7 @@ const morphNow = () => /** @type {MorphEdit} */ (morphOf());
 const legArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const m = morphOf(); return m && m.stages.length ? { k: rnd(r, m.stages.length) } : null; };
 const fArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ f: rnd(r, curSet().frames.length) });
 const userSet = () => !curSet().rom && !isCube(dimsOf(curSet()));
-// table.put's set: its sides (a row of frames without them), and what is wrong with it, or ''
+// cube.put's set: its sides (a row of frames without them), and what is wrong with it, or ''
 const putDims = (/** @type {CommandArgs} */ a) => { const n = Array.isArray(a.frames) ? a.frames.length : 0; return Array.isArray(a.dims) && a.dims.length === 3 ? a.dims.map((/** @type {any} */ v) => Math.max(1, v | 0)) : [n, 1, 1]; };
 const putIssue = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => {
   const name = typeof a.name === 'string' ? a.name : '', fr = Array.isArray(a.frames) ? a.frames : [], d = putDims(a);
@@ -209,65 +206,100 @@ const putIssue = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => {
   if (D.tableSets(s).some(t => t.rom && t.name === name) || name === 'CHIP RAM' || !!(M.GEN && M.GEN[name])) return name + ' is a factory set\'s name: pick another';
   if (fr.length < 1 || fr.length > 64) return 'A set holds 1 to 64 frames';
   if (d[0] * d[1] * d[2] !== fr.length) return 'The sides ' + d.join(' x ') + ' make ' + d[0] * d[1] * d[2] + ' frames, not ' + fr.length;
-  if (isCube(d) && d.some(v => v > 4)) return 'A cube is 4 frames a side at most';
   const bad = fr.findIndex(f => typeof f !== 'string' && !(Array.isArray(f) && f.length === 256 && f.every(v => typeof v === 'number' && Number.isFinite(v))));
   if (bad >= 0) return 'Frame ' + bad + ' is not 256 numbers';
   if (!TB(s).some(t => t && t.name === name) && TB(s).length >= 64) return 'The song has sixty-four sets: no room for another';
   return '';
 };
-const fitsUser = (/** @type {TableSetView | undefined} */ set) => !!set && set.frames.length <= 64 && dimsOf(set).every(v => v <= 4);
+const fitsUser = (/** @type {TableSetView | undefined} */ set) => !!set && set.frames.length <= 64;
+// Put the new row at the far end of the free direction. At the near end
+// keep the original row or plane. X runs fastest in a song's frames.
+const directionIssue = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+  const op = A.patch()?.ops[a.k];
+  if (!isTableOp(op)) return 'Choose a wave cube voice first';
+  if (a.axis !== 'Y' && a.axis !== 'Z') return 'Choose Y or Z';
+  const all = sets(), base = all.find(q => q.name === op.table), row = all.find(q => q.name === a.row);
+  if (!base) return 'Choose a wave cube first';
+  const d = dimsOf(base);
+  if (d[a.axis === 'Y' ? 1 : 2] > 1) return a.axis + ' is already in use';
+  if (d[1] * d[2] > 32) return 'The plane is too large for another direction';
+  if (!row || isCube(dimsOf(row))) return 'Choose a row of waves';
+  return TB(c.s).length >= 64 ? 'The song already has 64 wave cubes' : '';
+};
+C.def({ id: 'cube.addRow', args: { k: 'int', axis: 'str', row: 'str' }, label: 'Add a row', icon: 'cube16',
+  tip: 'Blend towards another row along Y or Z. Keep the original waves in the song.',
+  when: (c, a) => !directionIssue(c, a), whyNot: directionIssue,
+  needs: () => isTableOp(A.patch()?.ops[0]) ? null : ['op.shape', { k: 0, table: 'SAW' }],
+  gen: (c, r) => ({ k: 0, axis: r() < 0.5 ? 'Y' : 'Z', row: 'SQUARE' }),
+  run: (c, a) => {
+    const op = A.patch().ops[a.k], all = sets(), base = all.find(q => q.name === op.table), row = all.find(q => q.name === a.row);
+    if (!base || !row) return [];
+    const axis = a.axis === 'Y' ? 1 : 2, d = dimsOf(base), rd = dimsOf(row), dims = d.slice();
+    dims[axis] = 2;
+    dims[0] = Math.min(Math.max(d[0], rd[0]), Math.floor(64 / (dims[1] * dims[2])));
+    const name = userName(c.s), frames = Array.from({ length: dims[0] * dims[1] * dims[2] }, (_, i) => {
+      const p = fCoord(dims, i), x = p[0] / Math.max(1, dims[0] - 1);
+      return D.frameToB64(p[axis] ? waveAt(row, rd, x * (rd[0] - 1), 0, 0)
+        : waveAt(base, d, x * (d[0] - 1), p[1], p[2]));
+    });
+    U.op = a.k;
+    setTimeout0(() => { T.set = sets().findIndex(q => q.name === name); T.frame = 0; T.view = 2; });
+    return [O.insert(['tables'], TB(c.s).length, { name, dims, frames }),
+      O.set(opPath(), { ...op, table: name, [axis === 1 ? 'posY' : 'posZ']: 0 })];
+  } });
 C.defs('table', [
-  { id: 'table.set', args: { value: 'int' }, label: 'A WAVETABLE SET', noIcon: 'a choice', tip: 'Wavetable set', gen: (c, r) => ({ value: rnd(r, sets().length) }), run: (c, a) => { T.set = clamp(a.value | 0, 0, sets().length - 1); T.frame = 0; T.page = 0; } },
-  { id: 'table.new', args: {}, label: 'A NEW SET', icon: 'plus', when: c => TB(c.s).length < 64, tip: 'New set with one sine frame', gen: () => ({}),
+  { id: 'cube.set', whyNot: 'Choose a wave cube by number', args: { value: 'int' }, label: 'Choose a wave cube', noIcon: 'a choice', tip: 'Choose the wave cube to edit', gen: (c, r) => ({ value: rnd(r, sets().length) }), run: (c, a) => { T.set = clamp(a.value | 0, 0, sets().length - 1); T.frame = 0; T.page = 0; } },
+  { id: 'cube.new', whyNot: 'The song already has 64 wave cubes', args: {}, label: 'New wave cube', icon: 'plus', when: c => TB(c.s).length < 64, tip: 'New set with one sine frame', gen: () => ({}),
     run: c => { const ops = [O.insert(['tables'], TB(c.s).length, { name: userName(c.s), frames: [D.frameToB64(Float32Array.from({ length: 256 }, (_, i) => SHAPES.SINE(i)))] })]; setTimeout0(() => { T.set = sets().length - 1; T.frame = 0; }); return ops; } },
-  { id: 'table.copy', args: {}, label: 'COPY THE SET', icon: 'dup', when: c => TB(c.s).length < 64 && fitsUser(curSet()), needs: () => fitsUser(curSet()) ? null : ['table.set', { value: Math.max(0, sets().findIndex(fitsUser)) }],
-    tip: () => fitsUser(curSet()) ? 'Copy this set to a new user set' : 'Too big to copy: a song\'s own set holds 64 frames, 4 a side', gen: () => ({}),
+  { id: 'cube.copy', whyNot: 'A copy needs a free slot and at most 64 waves', args: {}, label: 'Copy wave cube', icon: 'dup', when: c => TB(c.s).length < 64 && fitsUser(curSet()), needs: () => fitsUser(curSet()) ? null : ['cube.set', { value: Math.max(0, sets().findIndex(fitsUser)) }],
+    tip: () => fitsUser(curSet()) ? 'Copy this set to a new user set' : 'Too big to copy: a song\'s own set holds 64 waves', gen: () => ({}),
     run: c => { const set = curSet(), d = dimsOf(set);
       /** @type {{ name: string, frames: string[], dims?: number[] }} */
       const u = { name: userName(c.s), frames: set.frames.map(f => D.frameToB64(f)) }; if (isCube(d)) u.dims = d.slice(); setTimeout0(() => { T.set = sets().length - 1; }); return [O.insert(['tables'], TB(c.s).length, u)]; } },
-  { id: 'table.rename', args: { value: 'str' }, label: 'RENAME THE SET', icon: 'rename', when: () => !curSet().rom, tip: 'Set name', gen: (c, r) => ({ value: 'SET ' + rnd(r, 99) }),
+  { id: 'cube.rename', whyNot: 'Copy this wave cube into the song first', args: { value: 'str' }, label: 'Rename wave cube', icon: 'rename', when: () => !curSet().rom, tip: 'Set name', gen: (c, r) => ({ value: 'SET ' + rnd(r, 99) }),
     run: (c, a) => { const set = curSet(), i = userIdx(set), old = /** @type {NonNullable<TableSetView['user']>} */ (set.user).name, v = String(a.value).slice(0, 10); if (!v || v === old || TB(c.s).some(t => t.name === v)) return []; const ops = [O.set(['tables', i, 'name'], v)];
-      c.s.tracks.forEach((t, ti) => /** @type {[(string | number)[], Patch | undefined][]} */ ([[['patch'], t.patch]]).concat((t.kit || []).map((p, k) => [['kit', k], p])).forEach(([w, p]) => { if (p) p.ops.forEach((o, k) => { if (o.table === old) ops.push(O.set(['tracks', ti].concat(w, 'ops', k, 'table'), v)); }); })); return ops.concat(window.S88Wholes ? window.S88Wholes.renamed(c.s, old, v) : []); } },
-  { id: 'table.remove', args: {}, label: 'DELETE THE SET', icon: 'trash', when: () => !curSet().rom, tip: 'Delete this set', gen: () => ({}), run: () => { const i = userIdx(curSet()); T.set = 0; return [O.remove(['tables'], i)]; } },
-  { id: 'table.use', args: {}, label: 'PLAY ON THE OPERATOR', icon: 'link', on: () => playsSet(), tip: () => 'Use this set on operator ' + 'ABCD'[U.op] + ' of ' + A.patch().name, gen: () => ({}),
+      c.s.tracks.forEach((t, ti) => /** @type {[(string | number)[], Patch | undefined][]} */ ([[['patch'], t.patch]]).concat((t.kit || []).map((p, k) => [['kit', k], p])).forEach(([w, p]) => { if (p) p.ops.forEach((o, k) => { if (o.table === old) ops.push(O.set(['tracks', ti].concat(w, 'ops', k, 'table'), v)); });
+        p?.lfo?.forEach((l, k) => { if (l.table === old) ops.push(O.set(['tracks', ti].concat(w, 'lfo', k, 'table'), v)); }); })); return ops.concat(window.S88Wholes ? window.S88Wholes.renamed(c.s, old, v) : []); } },
+  { id: 'cube.delete', whyNot: 'Only wave cubes made in the song can be deleted', args: {}, label: 'Delete wave cube', icon: 'trash', when: () => !curSet().rom, tip: 'Delete this set', gen: () => ({}), run: () => { const i = userIdx(curSet()); T.set = 0; return [O.remove(['tables'], i)]; } },
+  { id: 'cube.use', whyNot: 'Choose an operator', args: {}, label: 'Play on the operator', icon: 'link', on: () => playsSet(), tip: () => 'Use this set on operator ' + 'ABCD'[U.op] + ' of ' + A.patch().name, gen: () => ({}),
     run: () => { Host.say('Operator ' + 'ABCD'[U.op] + ' plays ' + curSet().name); return [O.set(opPath(), asTable())]; } },
-  { id: 'table.shape', args: { name: 'str' }, label: (c, a) => a.name || 'A WAVE', icon: 'pencil', when: (c, a) => !!SHAPES[a.name], tip: (c, a) => 'Replace the frame with a ' + String(a.name).toLowerCase(), gen: (c, r) => ({ name: Object.keys(SHAPES)[rnd(r, 4)] }),
+  { id: 'cube.shape', whyNot: 'Choose a wave shape', args: { name: 'str' }, label: (c, a) => a.name || 'Wave shape', icon: 'pencil', when: (c, a) => !!SHAPES[a.name], tip: (c, a) => 'Replace the frame with a ' + String(a.name).toLowerCase(), gen: (c, r) => ({ name: Object.keys(SHAPES)[rnd(r, 4)] }),
     run: (c, a) => { const set = editable(curSet()); writeFrame(set, T.frame, Float32Array.from({ length: 256 }, (_, i) => SHAPES[a.name](i))); } },
-  { id: 'table.frameOp', args: { kind: 'str' }, label: (c, a) => a.kind || 'A FRAME OP', noIcon: 'its label', when: (c, a) => ['NORM', 'INV', 'REV'].includes(a.kind), tip: (c, a) => /** @type {Record<string, string>} */ ({ NORM: 'Normalize', INV: 'Invert', REV: 'Reverse' })[a.kind] || '', gen: (c, r) => ({ kind: ['NORM', 'INV', 'REV'][rnd(r, 3)] }),
+  { id: 'cube.frameOp', whyNot: 'Choose normalize, invert or reverse', args: { kind: 'str' }, label: (c, a) => a.kind || 'Change frame', noIcon: 'its label', when: (c, a) => ['NORM', 'INV', 'REV'].includes(a.kind), tip: (c, a) => /** @type {Record<string, string>} */ ({ NORM: 'Normalize', INV: 'Invert', REV: 'Reverse' })[a.kind] || '', gen: (c, r) => ({ kind: ['NORM', 'INV', 'REV'][rnd(r, 3)] }),
     run: (c, a) => { const set = editable(curSet()), f = Float32Array.from(set.frames[T.frame]); let out = f;
       if (a.kind === 'NORM') { let m = 0, av = 0; f.forEach(v => { av += v; }); av /= 256; f.forEach((v, i) => { f[i] = v - av; m = Math.max(m, Math.abs(f[i])); }); out = m ? f.map(v => v / m) : f; } else if (a.kind === 'INV') out = f.map(v => -v); else out = f.reverse();
       writeFrame(set, T.frame, out); } },
-  { id: 'table.frame', args: { f: 'int' }, label: 'A FRAME', icon: 'oTABLE', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Select a frame', gen: fArgs, run: (c, a) => { T.frame = a.f; } },
-  { id: 'table.addFrame', args: {}, label: 'ADD A FRAME', icon: 'plus', when: () => userSet() && curSet().frames.length < 8,
-    needs: () => { if (userSet() && curSet().frames.length < 8) return null; const i = sets().findIndex(s => !s.rom && !isCube(dimsOf(s)) && s.frames.length < 8); return i >= 0 ? ['table.set', { value: i }] : ['table.new', {}]; }, tip: 'Add a copy of the last frame', gen: () => ({}), run: () => { const set = curSet(); T.frame = set.frames.length; return frameOps(set, a => { a.push(a[a.length - 1]); }); } },
-  { id: 'table.duplicateFrame', args: {}, label: 'DUPLICATE THE FRAME', icon: 'dup', when: () => !isCube(dimsOf(curSet())) && curSet().frames.length < 8,
-    needs: () => { if (!isCube(dimsOf(curSet())) && curSet().frames.length < 8) return null; const i = sets().findIndex(s => !isCube(dimsOf(s)) && s.frames.length < 8); return i >= 0 ? ['table.set', { value: i }] : ['table.new', {}]; }, tip: 'Duplicate this frame', gen: () => ({}), run: () => { const k = T.frame, set = editable(curSet()); T.frame = k + 1; return frameOps(set, a => { a.splice(k + 1, 0, a[k]); }); } },
-  { id: 'table.removeFrame', args: {}, label: 'DELETE THE FRAME', icon: 'trash', when: () => !isCube(dimsOf(curSet())) && curSet().frames.length > 1, tip: 'Delete this frame', gen: () => ({}), run: () => { const k = T.frame, set = editable(curSet()); T.frame = Math.max(0, k - 1); return frameOps(set, a => { a.splice(k, 1); }); } },
-  { id: 'table.moveFrame', args: {}, label: 'MOVE THE FRAME LATER', icon: 'right', when: () => !isCube(dimsOf(curSet())) && T.frame >= 0 && T.frame < curSet().frames.length - 1, tip: 'Move this frame one later', gen: () => ({}), run: () => { const k = T.frame, set = editable(curSet()); T.frame = k + 1; return frameOps(set, a => { [a[k], a[k + 1]] = [a[k + 1], a[k]]; }); } },
-  { id: 'table.draw', args: { data: 'str', f: 'int' }, label: 'DRAW A FRAME', icon: 'pencil', when: (c, a) => typeof a.data === 'string' && a.f >= 0 && a.f < curSet().frames.length, tip: 'Draw the frame with the mouse', gen: (c, r) => ({ f: T.frame, data: D.frameToB64(Float32Array.from({ length: 256 }, (_, i) => Math.sin(i / 256 * 2 * Math.PI * (1 + rnd(r, 4))))) }),
+  { id: 'cube.frame', whyNot: 'Choose a wave in this cube', args: { f: 'int' }, label: 'A frame', icon: 'oTABLE', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Select a frame', gen: fArgs, run: (c, a) => { T.frame = a.f; } },
+  { id: 'cube.addFrame', whyNot: 'Choose a row of fewer than eight waves in the song', args: {}, label: 'Add a frame', icon: 'plus', when: () => userSet() && curSet().frames.length < 8,
+    needs: () => { if (userSet() && curSet().frames.length < 8) return null; const i = sets().findIndex(s => !s.rom && !isCube(dimsOf(s)) && s.frames.length < 8); return i >= 0 ? ['cube.set', { value: i }] : ['cube.new', {}]; }, tip: 'Add a copy of the last frame', gen: () => ({}), run: () => { const set = curSet(); T.frame = set.frames.length; return frameOps(set, a => { a.push(a[a.length - 1]); }); } },
+  { id: 'cube.dupFrame', whyNot: 'Choose a row of fewer than eight waves', args: {}, label: 'Duplicate the frame', icon: 'dup', when: () => !isCube(dimsOf(curSet())) && curSet().frames.length < 8,
+    needs: () => { if (!isCube(dimsOf(curSet())) && curSet().frames.length < 8) return null; const i = sets().findIndex(s => !isCube(dimsOf(s)) && s.frames.length < 8); return i >= 0 ? ['cube.set', { value: i }] : ['cube.new', {}]; }, tip: 'Duplicate this frame', gen: () => ({}), run: () => { const k = T.frame, set = editable(curSet()); T.frame = k + 1; return frameOps(set, a => { a.splice(k + 1, 0, a[k]); }); } },
+  { id: 'cube.delFrame', whyNot: 'Choose a row of at least two waves', args: {}, label: 'Delete the frame', icon: 'trash', when: () => !isCube(dimsOf(curSet())) && curSet().frames.length > 1, tip: 'Delete this frame', gen: () => ({}), run: () => { const k = T.frame, set = editable(curSet()); T.frame = Math.max(0, k - 1); return frameOps(set, a => { a.splice(k, 1); }); } },
+  { id: 'cube.moveFrame', whyNot: 'Choose a wave before the end of the row', args: {}, label: 'Move the frame later', icon: 'right', when: () => !isCube(dimsOf(curSet())) && T.frame >= 0 && T.frame < curSet().frames.length - 1, tip: 'Move this frame one later', gen: () => ({}), run: () => { const k = T.frame, set = editable(curSet()); T.frame = k + 1; return frameOps(set, a => { [a[k], a[k + 1]] = [a[k + 1], a[k]]; }); } },
+  { id: 'cube.draw', whyNot: 'Choose a wave and give its samples', args: { data: 'str', f: 'int' }, label: 'Draw a frame', icon: 'pencil', when: (c, a) => typeof a.data === 'string' && a.f >= 0 && a.f < curSet().frames.length, tip: 'Draw the frame with the mouse', gen: (c, r) => ({ f: T.frame, data: D.frameToB64(Float32Array.from({ length: 256 }, (_, i) => Math.sin(i / 256 * 2 * Math.PI * (1 + rnd(r, 4))))) }),
     run: (c, a) => { const set = editable(curSet()), i = userIdx(set); return i < 0 ? [] : [O.set(['tables', i, 'frames', a.f], a.data)]; } },
-  { id: 'table.harmonics', args: { f: 'int', hs: 'list' }, label: 'HARMONICS', noIcon: 'bars', when: (c, a) => Array.isArray(a.hs) && a.f >= 0 && a.f < curSet().frames.length, tip: 'Build the frame from harmonics 1 to 16', gen: (c, r) => ({ f: T.frame, hs: Array.from({ length: 16 }, () => r()) }),
+  { id: 'cube.harmonics', whyNot: 'Choose a wave and give its harmonics', args: { f: 'int', hs: 'list' }, label: 'Harmonics', noIcon: 'bars', when: (c, a) => Array.isArray(a.hs) && a.f >= 0 && a.f < curSet().frames.length, tip: 'Build the frame from harmonics 1 to 16', gen: (c, r) => ({ f: T.frame, hs: Array.from({ length: 16 }, () => r()) }),
     run: (c, a) => { const set = editable(curSet()), i = userIdx(set); T.harm = a.hs.slice(); return i < 0 ? [] : [O.set(['tables', i, 'frames', a.f], D.frameToB64(build(a.hs)))]; } },
   // a whole set from a script (the SPL library cube: docs/CUBE.md "Cubes in SPL"): its frames, 256 numbers each from -1 to
   // 1, and its sides; the song's set of that name replaced, else a new one. One op, so one undo step
-  { id: 'table.put', args: { name: 'str', frames: 'list', dims: 'list?' }, label: 'PUT A SET', noIcon: 'a script', when: (c, a) => !putIssue(c.s, a), whyNot: (c, a) => putIssue(c.s, a),
+  { id: 'cube.put', args: { name: 'str', frames: 'list', dims: 'list?' }, label: 'Store a wave cube', noIcon: 'a script', when: (c, a) => !putIssue(c.s, a), whyNot: (c, a) => putIssue(c.s, a),
     tip: 'A whole set from a script, its frames and sides, in place of the one so named', gen: (c, r) => ({ name: 'PUT ' + rnd(r, 9), frames: [Array.from({ length: 256 }, (_, i) => Math.sin(i / 128 * Math.PI))], dims: [1, 1, 1] }),
     run: (c, a) => { const d = putDims(a), u = /** @type {{ name: string, frames: string[], dims?: number[] }} */ ({ name: String(a.name), frames: /** @type {any[]} */ (a.frames).map(f => typeof f === 'string' ? f : D.frameToB64(f)) });
       if (isCube(d)) u.dims = d; const i = TB(c.s).findIndex(t => t && t.name === u.name);
       return i >= 0 ? [O.set(['tables', i], u)] : [O.insert(['tables'], TB(c.s).length, u)]; } },
-  { id: 'table.newCube', args: { size: 'int?' }, label: 'NEW CUBE', icon: 'cube16', when: c => TB(c.s).length < 64, tip: 'New 2 x 2 x 2 cube from the first eight frames', gen: (c, r) => ({ size: 2 + rnd(r, 3) }),
+  { id: 'cube.reshape', whyNot: 'The song already has 64 wave cubes', args: { size: 'int?' }, label: 'Reshape waves', icon: 'cube16', when: c => TB(c.s).length < 64, tip: 'Fill a wave cube with the current waves in order', gen: (c, r) => ({ size: 2 + rnd(r, 3) }),
     run: (c, a) => { const set = curSet(), op = curOp(), z = clamp(a.size || 2, 2, 4), made = cubeFrom(c.s, set, z), name = made.name;
       const ops = [made.op];
       if (isTableOp(op)) ops.push(O.set(opPath().concat('table'), name));
       setTimeout0(() => { T.set = sets().findIndex(x => x.name === name); T.frame = 0; T.view = 3; }); Host.say('Made ' + name + ' from ' + set.name); return ops; } },
-  { id: 'table.drawFrame', args: { f: 'int' }, label: 'DRAW IT', icon: 'pencil', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Select this frame and draw it', gen: fArgs, run: (c, a) => { T.frame = a.f; T.view = 0; } },
-  { id: 'table.morphTo', args: { f: 'int' }, label: 'MORPH TO HERE', icon: 'bullseye', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Morph the operator to this frame', gen: fArgs, run: (c, a) => { T.fresh = !T.aim; aimAt(a.f); } },
-  { id: 'table.playFrom', args: { f: 'int' }, label: 'PLAY FROM HERE', icon: 'play', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: "Set the operator's position to this frame", gen: fArgs,
+  { id: 'cube.drawFrame', whyNot: 'Choose a wave in this cube', args: { f: 'int' }, label: 'Draw it', icon: 'pencil', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Select this frame and draw it', gen: fArgs, run: (c, a) => { T.frame = a.f; T.view = 0; } },
+  { id: 'cube.morphTo', whyNot: 'Choose a wave in this cube', args: { f: 'int' }, label: 'Morph to here', icon: 'bullseye', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Morph the operator to this frame', gen: fArgs, run: (c, a) => { T.fresh = !T.aim; aimAt(a.f); } },
+  { id: 'cube.playFrom', whyNot: 'Choose a wave in this cube', args: { f: 'int' }, label: 'Play from here', icon: 'play', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: "Set the operator's position to this frame", gen: fArgs,
     run: (c, a) => { const d = dimsOf(curSet()), [i, j, k] = fCoord(d, a.f), at = { pos: Math.round(i / Math.max(1, d[0] - 1) * 127), posY: Math.round(j / Math.max(1, d[1] - 1) * 127), posZ: Math.round(k / Math.max(1, d[2] - 1) * 127) };
       return playsSet() ? Object.entries(at).map(([key, v]) => O.set(opPath().concat(key), v)) : [O.set(opPath(), asTable(at))]; } },
-  { id: 'table.aim', args: {}, label: 'AIM', icon: 'bullseye16', on: () => !!T.aim, when: (c, a) => !a.off || T.aim, tip: () => T.aim ? 'Click frames to add them to the path. Click here when done' : 'Set the automorph path by clicking frames', gen: () => ({}),
+  { id: 'cube.aim', whyNot: 'Choose a wave to aim at', args: { off: 'bool?' }, label: 'Aim', icon: 'bullseye16', on: () => !!T.aim, when: (c, a) => !a.off || T.aim, tip: () => T.aim ? 'Click frames to add them to the path. Click here when done' : 'Set the automorph path by clicking frames', gen: () => ({}),
     run: (c, a) => { const m = morphOf(); T.aim = a.off ? false : !T.aim; T.fresh = T.aim && !(m && m.on && m.stages.length); if (!T.aim) Host.say('Path set'); } },
-  { id: 'table.aimAt', args: { f: 'int' }, label: 'MORPH TO A FRAME', icon: 'bullseye', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Morph to a frame', gen: fArgs, run: (c, a) => { aimAt(a.f); } },
+  { id: 'cube.aimAt', whyNot: 'Choose a wave in this cube', args: { f: 'int' }, label: 'Morph to a frame', icon: 'bullseye', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Morph to a frame', gen: fArgs, run: (c, a) => { aimAt(a.f); } },
   { id: 'morph.on', args: {}, label: 'AUTOMORPH ON', icon: 'power', on: () => isAuto(morphOf()), tip: 'Automorph on or off. It restarts on each note. On, it is the operator\'s MORPH', gen: () => ({}),
     run: () => { const m = morphOf(); if (!m) return [O.set(opPath(), asTable({ morph: /** @type {any} */ (Object.assign(D.newMorph(), curOp().morph || {}, { on: 1, mode: 'AUTO' })) }))]; // (no TABLE operator: this one, on this set)
       return isAuto(m) ? [O.set(morphPath().concat('on'), 0)] : [O.set(morphPath().concat('on'), 1), O.set(morphPath().concat('mode'), 'AUTO')]; } },
@@ -291,10 +323,10 @@ C.defs('table', [
       if (st.x != null && st.x === nx.x && (st.y || 0) === nx.y && (st.z || 0) === nx.z) return [];
       const ns = /** @type {MorphStage} */ (Object.assign({}, st, nx)); delete ns.to; return [O.set(morphPath().concat('stages', a.k), ns)]; } },
   { id: 'morph.from', args: { axis: 'int', value: 'int' }, label: 'WHERE IT STARTS', noIcon: 'a field', when: (c, a) => isCube(dimsOf(curSet())) && a.axis >= 0 && a.axis < 3,
-    tip: (c, a) => 'Where it starts along ' + axisName(curSet(), a.axis || 0), gen: (c, r) => isCube(dimsOf(curSet())) ? { axis: rnd(r, 3), value: rnd(r, 128) } : null, needs: () => isCube(dimsOf(curSet())) ? null : ['table.newCube', { size: 2 }],
+    tip: (c, a) => 'Where it starts along ' + axisName(curSet(), a.axis || 0), gen: (c, r) => isCube(dimsOf(curSet())) ? { axis: rnd(r, 3), value: rnd(r, 128) } : null, needs: () => isCube(dimsOf(curSet())) ? null : ['cube.reshape', { size: 2 }],
     run: (c, a) => { const own = playsSet() ? morphOf() : null, m = own || /** @type {MorphEdit} */ (asTable().morph), d = dimsOf(curSet()), p = fromXYZ(m, d), v = clamp(Math.round(a.value), 0, 127); if (own && typeof m.from === 'object' && p[a.axis] === v) return []; p[a.axis] = v;
       const from = { x: p[0], y: p[1], z: p[2] }; return own ? [O.set(morphPath().concat('from'), from)] : [O.set(opPath(), asTable({ morph: /** @type {any} */ (Object.assign(O.clone(m), { from })) }))]; } }, // (no TABLE operator on this cube: this one, made so)
-  { id: 'table.place', args: { x: 'int', y: 'int?' }, label: 'MOVE THE OPERATOR HERE', icon: 'bullseye', when: (c, a) => a.x >= 0 && a.x <= 127 && (a.y == null || (a.y >= 0 && a.y <= 127)),
+  { id: 'cube.place', whyNot: 'Choose coordinates from 0 to 127', args: { x: 'int', y: 'int?' }, label: 'Move the operator here', icon: 'bullseye', when: (c, a) => a.x >= 0 && a.x <= 127 && (a.y == null || (a.y >= 0 && a.y <= 127)),
     tip: (c, a) => 'Put operator ' + 'ABCD'[U.op] + ' here in the set', gen: (c, r) => ({ x: rnd(r, 128), y: rnd(r, 128) }),
     run: (c, a) => { const P = opPath(), op = curOp(), out = [], x = clamp(Math.round(a.x), 0, 127), y = a.y == null || !isCube(dimsOf(curSet())) ? null : clamp(Math.round(a.y), 0, 127);
       if (!playsSet()) { Host.say('Operator ' + 'ABCD'[U.op] + ' plays ' + curSet().name); return [O.set(P, asTable(y == null ? { pos: x } : { pos: x, posY: y }))]; } // (it did not play this set: now it does, from here)
@@ -309,10 +341,10 @@ Doc.listeners.push(why => { if (why === 'inplace') return; const f = after; afte
 // ======================================================================= a track's cube, small (14.4: on its row in ARRANGE)
 // the track's first TABLE operator (its patch's; a drum track has none of its own), or -1
 A.tableOpOf = t => { const tr = M.song.tracks[t], ops = tr && tr.mode !== 3 && tr.patch ? tr.patch.ops || [] : []; return ops.findIndex((/** @type {Operator} */ o) => o && o.type === 'TABLE'); };
-C.def({ id: 'table.open', args: { t: 'int' }, label: 'ITS CUBE', icon: 'cube16', when: (c, a) => A.tableOpOf(a.t) >= 0,
-  tip: (c, a) => { const k = A.tableOpOf(a.t), tr = c.s.tracks[a.t] || c.tr, op = k >= 0 ? tr.patch.ops[k] : {}; return 'Open ' + tr.name + '\'s wave set in CUBE, ' + (op.table || 'TABLE'); },
+C.def({ id: 'cube.open', whyNot: 'Choose a track that plays a wave cube', args: { t: 'int' }, label: 'Open wave cube', icon: 'cube16', when: (c, a) => A.tableOpOf(a.t) >= 0,
+  tip: (c, a) => { const k = A.tableOpOf(a.t), tr = c.s.tracks[a.t] || c.tr, op = k >= 0 ? tr.patch.ops[k] : {}; return 'Open ' + tr.name + '\'s wave cube, ' + (op.table || 'TABLE'); },
   gen: (c, r) => { const ts = c.s.tracks.map((t, i) => i).filter(i => A.tableOpOf(i) >= 0); return ts.length ? { t: ts[rnd(r, ts.length)] } : null; },
-  run: (c, a) => { A.selectTrack(a.t); U.op = A.tableOpOf(a.t); const op = c.s.tracks[a.t].patch.ops[U.op], i = sets().findIndex(x => x.name === op.table); if (i >= 0) T.set = i; T.view = i >= 0 && isCube(dimsOf(sets()[i])) ? 2 : 1; Host.go('table'); } });
+  run: (c, a) => { A.selectTrack(a.t); U.op = A.tableOpOf(a.t); const op = c.s.tracks[a.t].patch.ops[U.op], i = sets().findIndex(x => x.name === op.table); if (i >= 0) T.set = i; T.view = 2; Host.go('table'); } });
 /** @param {Float32Array} buf @param {number} i0 @param {number} v0 @param {number} i1 @param {number} v1 */
 function paint(buf, i0, v0, i1, v1) {
   const tool = T.tool, a = Math.min(i0, i1), b = Math.max(i0, i1);
@@ -329,7 +361,7 @@ function build(hs) { const f = new Float32Array(256); let m = 0; for (let i = 0;
 // aim at a point in the cube (0..127 on each axis): a leg to anywhere inside it, not only to a frame
 /** @param {number} px @param {number} py @param {number} pz */
 function aimPoint(px, py, pz) {
-  // HIG 11: a set that is not a cube gets one made from it (NEW CUBE's), an operator of another kind becomes a TABLE
+  // HIG 11: a row gets one made from it (Reshape waves's), an operator of another kind becomes a TABLE
   // operator on it, and the leg is added: one undo step
   const op = curOp(), set = curSet(), made = isCube(dimsOf(set)) ? null : cubeFrom(M.song, set, 2), name = made ? made.name : set.name, d = made ? /** @type {TableDims} */ ([2, 2, 2]) : dimsOf(set);
   /** @type {MorphEdit | null} */

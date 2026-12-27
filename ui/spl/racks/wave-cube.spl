@@ -1,7 +1,7 @@
 # WAVE CUBE
 # Run from an empty machine: node tools/spl.js ui/spl/racks/wave-cube.spl
 # @icon T_OSC
-# @title Wave Cube
+# @title Wave cube
 # @about Vowels in three directions, and a point that goes slowly round among them.
 use "classics"
 

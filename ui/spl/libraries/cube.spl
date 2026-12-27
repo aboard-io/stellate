@@ -80,11 +80,11 @@ def cube_as(name, kind, dims, corners)
       frames[q] = gain(f, 1 / peak)
     end
   end
-  table.put name=name frames=frames sides=d
+  cube.put name=name frames=frames dims=d
   return {kind: kind, name: name, dims: d, frames: frames, marks: {}, wrap: [0, 0, 0], rule: "mix", origin: [0, 0, 0], on: none}
 end
 
-# (the sides: one to three numbers, a row of up to 64 or a cube of up to 4 a side)
+# (the sides: one to three numbers, up to 64 waves in all)
 def cube_dims(dims)
   let d = dims
   if type(d) == "num"
@@ -105,9 +105,6 @@ def cube_dims(dims)
   end
   if out[0] * out[1] * out[2] > 64
     fail f"cube: {out[0] * out[1] * out[2]} frames; a set holds 64"
-  end
-  if (out[1] > 1 or out[2] > 1) and max(out[0], max(out[1], out[2])) > 4
-    fail "cube: 4 frames a side at most (a row may have 64)"
   end
   return out
 end

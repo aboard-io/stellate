@@ -328,7 +328,7 @@ song.tracks[5].patterns[0].lanes length: was 0, now 3
 song.tracks[5].place: added {"render":"PHONES"}
 ```
 
-See also: [`place.orbit`](cmd-arrange.md#place-orbit), [`place.still`](cmd-arrange.md#place-still), [Cubes](../cubes.md).
+See also: [`place.orbit`](cmd-arrange.md#place-orbit), [`place.still`](cmd-arrange.md#place-still), [Wave cubes](../cubes.md).
 
 ## place.render
 
@@ -869,10 +869,10 @@ See also: [`section.transition`](cmd-arrange.md#section-transition), [`scene.ren
 ## section.bars
 
 ```text
-section.bars bars=WHOLE section=WHOLE
+section.bars bars=WHOLE section=WHOLE [whole=TRUE]
 ```
 
-Sets the length of a section.
+Sets the length of a section. The lines over a section that is made longer are drawn out with it, so that a filter that opens towards the end still does.
 
 Table: Arguments of section.bars
 
@@ -880,6 +880,7 @@ Table: Arguments of section.bars
 | --- | --- | --- | --- | --- | --- |
 | `bars` | whole number | Yes |  |  | The length in bars, from 1 to 256. |
 | `section` | whole number | Yes |  |  | The section, counted from 0. |
+| `whole` | true or false | No |  |  | Whether `bars` is the length of all the parts of one name together, such as BUILD 1/1 and BUILD 1/2. Each gets its share. |
 
 ```spl alone
 section.bars section=0 bars=16

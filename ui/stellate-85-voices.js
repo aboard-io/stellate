@@ -227,7 +227,7 @@ D.song = (p, E, only) => {
   const m = M(), g = m.initSong(4), pats = p.pats;
   const scene = (i, k) => ({ id: 's' + (k + 1), name: 'PATTERN ' + D.letter(i), color: 't' + (i % 8), pats: [i, i, i, i] });
   const scenes = pats.map((_, i) => scene(i, i)), chain = only == null ? p.chain : [only];
-  return Object.assign(g, { name: p.name, bpm: p.bpm, swing: 50, scale: 'CHROMATIC', fx: g.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 })), tracks: D.tracks(p, E), scenes, curScene: chain[0],
+  return Object.assign(g, { name: p.name, bpm: p.bpm, swing: 50, scale: 'CHROMATIC', buses: [], tracks: D.tracks(p, E), scenes, curScene: chain[0],
     sections: chain.map(i => ({ scene: 's' + (i + 1), bars: pats[i].len / 16, repeat: 1 })), master: 85,
     mix: Object.assign(m.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, consoleOn: 0, monoBass: 0, limiter: 1, ceiling: -1 }) });
 };

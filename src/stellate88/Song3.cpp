@@ -2,7 +2,7 @@
 // mangles and their lanes, and chord sequences sit under the scenes. The migration from version 2 is here, as
 // JSON to JSON, so the plugin, the browser and the tests all see the same document; ui/ (the kernel's schema)
 // migrates the same way and tests/fixtures/v3 holds what both must make of every demo song. Version 4 (section 30):
-// the MANGLE operators' chains on the operators they acted on.
+// the MANGLE operators' chains on the operators they acted on. Version 5: Song5.cpp.
 #include "Mangles.h"
 #include "Model.h"
 #include <algorithm>
@@ -490,7 +490,11 @@ Json migrateV4(const Json& in) {
 
 Json migrateSong(const Json& in) {
     if (!in.isObject()) return in;
-    return migrateV4(migrateV3(in));
+    const Json four = migrateV4(migrateV3(in));
+    if (four["v"].integer(2) >= 5) return four;
+    Json five = sendsToBuses(four); // (Song5.cpp)
+    five.set("v", 5);
+    return five;
 }
 
 } // namespace s88

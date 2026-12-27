@@ -60,10 +60,8 @@
 <script>
 { const id = new URLSearchParams(location.search).get('studio') || new URLSearchParams(location.search).get('refresh'); if (id) history.replaceState(null, '', './#studio:' + encodeURIComponent(id) + '/in'); } // (a studio's short address)
 // Keep recovery outside the work area so a repaint cannot hide it.
-let soundError = false;
-function soundFailed(restart) {
-  soundError = true;
-  if (window.S88Loading.fail('sound')) return; // (the page has not opened yet)
+async function soundFailed(restart) {
+  await window.S88Loading.opened; // (the song is seen without it)
   const box = document.getElementById('sound-failure') || document.createElement('div');
   box.id = 'sound-failure';
   box.setAttribute('role', 'alert');
@@ -74,14 +72,13 @@ function soundFailed(restart) {
   retry.textContent = t('app-sound-again');
   retry.onclick = () => {
     box.remove();
-    soundError = false;
     if (restart === 'lesson') {
       const { room, page } = window.S88Surface;
       if (room) { page.leave(); page.enter(room.id); }
     } else if (restart) restart();
     else location.reload();
   };
-  box.replaceChildren(t(restart ? 'app-sound-stopped' : 'app-sound-failed'), retry);
+  box.replaceChildren(t(restart ? 'app-sound-stopped' : 'app-load-no-sound'), retry);
   document.body.append(box);
 }
 addEventListener('s88soundfailed', e => soundFailed(e.detail));
@@ -91,8 +88,8 @@ addEventListener('s88soundfailed', e => soundFailed(e.detail));
   // (the words first. The page works without them, so a second failure only goes to the console)
   const words = ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js'].map(f => load('lib/l10n/' + f));
   const later = ['later-index.js', 'later.js'].map(load);
-  await Promise.all(later); window.S88Later.open(); const kept = window.S88Later.kept();
-  const prelude = ['music-labels.js', 'model.js', 'keymaps.js', ...(window.__JUCE__ ? [] : ['midi-io.js', 'sound-buffer.js', 'sound-ahead.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js']), 'bridge.js'].map(load); // (an app or a plug-in has an engine of its own)
+  await Promise.all(later); window.S88Later.open(); const kept = window.S88Later.kept(); window.S88Later.near(innerWidth > 820 ? window.S88LaterIndex.near : []); // (a phone shows the tracks alone at first)
+  const prelude = ['music-labels.js', 'model.js', 'keymaps.js', ...(window.__JUCE__ ? [] : ['midi-io.js', 'sound-buffer.js', 'sound-ahead.js', 'status.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js']), 'song-automation.js', 'bridge.js'].map(load); // (an app or a plug-in has an engine of its own)
   await Promise.all(words).catch(error => {
     let again = true;
     try { again = !!sessionStorage.getItem('s88again'); } catch { /* (no storage: carry on) */ }
@@ -105,15 +102,14 @@ addEventListener('s88soundfailed', e => soundFailed(e.detail));
   // the song's commands, then the page's own scripts, in their order: ui/os/packages.json, ui/page.json. A file that waits
   // (ui/later.js) is not among them: it is run when something in it is used
   const [man, page] = await Promise.all(['os/packages.json', 'page.json'].map(async f => (await fetch(f)).json()));
-  await Promise.all(window.S88Later.list(man, page.files).filter(f => !window.S88Later.waits(f)).map(load)); window.S88Icons.ready(); // (on their way while the engine comes)
+  await Promise.all(window.S88Later.list(man, page.files).filter(f => !window.S88Later.waits(f)).map(load)); L.scriptsHere(); window.S88Icons.ready(); // (on their way while the engine comes)
   await kept; await window.S88App.ready(); start.done('song');
-  await window.S88Surface.open(); L.open(); window.S88Later.soon().then(() => window.S88Offline()); setTimeout(() => window.S88FinishPacks?.(), 20000); sessionStorage.removeItem('s88again');
+  await window.S88Surface.open(); L.open(); L.quiet().then(() => window.S88Later.soon()).then(() => window.S88Offline()); setTimeout(() => window.S88FinishPacks?.(), 20000); sessionStorage.removeItem('s88again');
 })().catch(e => {
-  if (soundError) return;
   // (a file that did not come: the page is asked for once more, quietly, so everything runs in its order; then it says so)
   try { if (/did not load|load failed|fetch/i.test(String(e && e.message)) && !sessionStorage.getItem('s88again')) { sessionStorage.setItem('s88again', window.S88Loading.start.shown.toFixed(3)); location.reload(); return; } sessionStorage.removeItem('s88again'); } catch { /* (no storage: it says so at once) */ }
   window.S88Faults.error('the page did not start', e);
-  window.S88Loading.fail('page');
+  window.S88Loading.fail();
 });
 </script>
 </body>

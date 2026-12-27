@@ -8,7 +8,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createGzip } from 'node:zlib';
-import { keeper } from './store.mjs';
+import { address, keeper } from './store.mjs';
 
 const TYPES = {
   html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml',
@@ -38,7 +38,7 @@ export function server(dir, o = {}) {
     const no = (code, text) => { r.writeHead(code, { ...HEAD, 'Content-Type': 'text/plain' }); r.end(text); };
     if (q.method !== 'GET' && q.method !== 'HEAD') return no(405, 'GET');
     let file, stat;
-    try { file = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); } catch { return no(400, 'That is no address'); }
+    try { file = path.join(root, decodeURIComponent(address(q).pathname)); } catch { return no(400, 'That is no address'); }
     if (file !== root && !file.startsWith(root + path.sep)) return no(403, 'That is not served');
     try {
       stat = await fs.promises.stat(file);

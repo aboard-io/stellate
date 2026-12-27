@@ -1,14 +1,11 @@
 {
- "about": "The mixer joins the tracks into one sound. These commands set the three shared effects, the order they run in, and the master strip that the whole song goes through. The level, pan and sends of one track are track commands.",
- "intro": "A song has three shared effects, A, B and C. A track sends some of its sound to each one with `track.send`, and the effect returns to the mix. The argument `k` is the effect: 0 is A, 1 is B and 2 is C. A new song has an ECHO in A, an ENSEMBLE in B and a HALL in C.\n\nThe effects are OFF, HALL, PLATE, ROOM, GATED, ECHO, PING-PONG, ENSEMBLE, FLANGER, PHASER, CRUSHER, DRIVE, TAPE ECHO, SHIMMER, REVERSE, SPRING, HARMONIZER, ROTARY, SPACE and RESONATOR. [The list of send effects](ref-effects.md) shows what each one does and its settings.\n\nThe `mix` commands set the master strip. The settings that are only for listening, such as `mix.mono`, are not part of the song.",
+ "about": "The mixer joins the tracks into one sound. These commands set the master strip that the whole song goes through. The level, pan and sends of one track, and the buses, are [track commands](cmd-track.md).",
+ "intro": "The `mix` commands set the master strip. The settings that are only for listening, such as `mix.mono`, are not part of the song.",
  "guide": [
   "mixing",
-  "effects",
   "effects-rack"
  ],
- "args": {
-  "k": "The shared effect: 0 is A, 1 is B and 2 is C."
- },
+ "args": {},
  "commands": {
   "mix.flat": {
    "about": "Puts every track back to a level of 80, in the centre, with no sends.",
@@ -216,9 +213,9 @@
    ]
   },
   "mix.path": {
-   "about": "Moves the selected track across the stage in each pass of its pattern. The movement is 3 lanes, for pan, level and send A.",
+   "about": "Moves the selected track across the stage in each pass of its pattern. The movement is 3 lanes, for pan, level and the first send.",
    "args": {
-    "places": "A list of at least 2 places, `{x, y, z, t}`. The `x` goes from left to right, `y` is how near the track is, which sets its level, and `z` is send A. Each is from 0 to 127. The `t` is the time in milliseconds."
+    "places": "A list of at least 2 places, `{x, y, z, t}`. The `x` goes from left to right, `y` is how near the track is, which sets its level, and `z` is the first send. Each is from 0 to 127. The `t` is the time in milliseconds."
    },
    "errors": "The pattern has 32 lanes, which is the most it holds.",
    "example": "track.select track=5\nmix.path places=[{x: 10, y: 60, z: 20, t: 0}, {x: 64, y: 100, z: 60, t: 1000}, {x: 117, y: 60, z: 20, t: 2000}]",
@@ -237,111 +234,6 @@
    "see": [
     "mix.path",
     "place.orbit"
-   ]
-  },
-  "fx.type": {
-   "about": "Chooses a shared effect. The return level, FEED and most settings keep their numbers, which can mean something else in the new effect. Set them again with `fx.param`.",
-   "args": {
-    "value": "The effect, by name or by its place in the list, counted from 0."
-   },
-   "example": "track.send track=2 send=2 value=40\nfx.type effect=2 value=\"PLATE\"",
-   "see": [
-    "fx.param",
-    "fx.ret",
-    "track.send",
-    "effects"
-   ]
-  },
-  "fx.init": {
-   "about": "Takes a shared effect out of its place, which leaves it OFF.",
-   "example": "fx.init effect=1",
-   "see": [
-    "fx.type"
-   ]
-  },
-  "fx.param": {
-   "about": "Sets one setting of a shared effect.",
-   "args": {
-    "j": "The setting, counted from 0. There are 4, and SPACE has 3.",
-    "value": "The value, from 0 to 100."
-   },
-   "notes": [
-    "For HALL and SHIMMER, the first setting is the size. HALL then has PRE-DELAY, DAMPING and WIDTH.",
-    "For ECHO and TAPE ECHO, the settings are TIME, FEEDBACK, TONE and WOW. For PING-PONG, the last one is SPREAD.",
-    "For PLATE, the settings are DECAY, DAMPING, PRE-DELAY and WIDTH. The list of send effects has the names for every effect."
-   ],
-   "example": "fx.type effect=0 value=\"ECHO\"\nfx.param effect=0 setting=1 value=65",
-   "see": [
-    "fx.type",
-    "fx.div",
-    "effects"
-   ]
-  },
-  "fx.ret": {
-   "about": "Sets how loud a shared effect is in the mix.",
-   "args": {
-    "value": "The level in percent."
-   },
-   "example": "fx.ret effect=2 value=50",
-   "see": [
-    "track.send",
-    "fx.param"
-   ]
-  },
-  "fx.sync": {
-   "about": "Turns tempo sync on or off for a shared effect. With it, the time or the rate of the effect is a note length, which `fx.div` sets. The ECHO in a new song has it on.",
-   "needs": "an ECHO, PING-PONG, TAPE ECHO, ENSEMBLE, FLANGER or PHASER",
-   "example": "fx.sync effect=0\nsay song.fx[0].sync",
-   "see": [
-    "fx.div",
-    "song.bpm"
-   ]
-  },
-  "fx.div": {
-   "about": "Sets the note length for the time or the rate of a synced effect.",
-   "args": {
-    "value": "The note length by name. An echo takes 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. The other effects take 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16 and 1/32."
-   },
-   "ranges": {
-    "value": "a name in the list"
-   },
-   "needs": "an effect with sync on. Turn it on with `fx.sync`",
-   "example": "fx.type effect=0 value=\"ECHO\"\nfx.div effect=0 value=\"1/4\"",
-   "see": [
-    "fx.sync",
-    "fx.param"
-   ]
-  },
-  "fx.feed": {
-   "about": "Sends some of a shared effect on into the next one, so an echo can go into a reverb.",
-   "args": {
-    "value": "The amount in percent."
-   },
-   "needs": "another effect after this one. `fx.order` sets the order",
-   "example": "fx.feed effect=0 value=40",
-   "see": [
-    "fx.order",
-    "fx.reverbLast"
-   ]
-  },
-  "fx.order": {
-   "about": "Moves a shared effect to another place in the order. The order decides which effect feeds which.",
-   "args": {
-    "from": "The place of the effect now: 0 is first and 2 is last.",
-    "to": "The new place: 0 is first and 2 is last."
-   },
-   "example": "fx.order from=2 to=0",
-   "see": [
-    "fx.feed",
-    "fx.reverbLast"
-   ]
-  },
-  "fx.reverbLast": {
-   "about": "Moves the reverbs to the end of the order. The other effects stay in the order they have.",
-   "example": "fx.order from=2 to=0\nfx.reverbLast",
-   "see": [
-    "fx.order",
-    "fx.feed"
    ]
   },
   "mix.bus": {
@@ -423,40 +315,21 @@
     "mix.bus"
    ]
   },
-  "fx.boost": {
-   "about": "Adds more of a send effect to the mix than its return gives, up to 24 dB. Use it for a room that has to be louder than the part in it.",
-   "args": {
-    "value": "The boost in dB. 0 is none."
-   },
-   "ranges": {
-    "value": "0 to 24"
-   },
-   "units": {
-    "value": "dB"
-   },
-   "changes": "the field `boost` of the effect",
-   "example": "fx.boost effect=2 value=6\nsay song.fx[2].boost",
-   "see": [
-    "fx.ret",
-    "fx.type"
-   ]
-  },
   "mix.aging": {
-   "about": "Plays a track through old gear, with inserts put in its empty places. Without a track, the first send effect becomes a room or a tape echo.",
+   "about": "Plays a track through old gear, with inserts put in its empty places. Without a track, the first bus becomes a room or a tape echo.",
    "args": {
     "id": "The kind of gear: `\"tape\"`, `\"film\"`, `\"disc\"`, `\"digital\"`, `\"machines\"`, `\"motion\"` or `\"room\"`. With no track, `\"room\"` makes a room, and any other makes a tape echo.",
-    "t": "The track. Without it, the first send effect is changed."
+    "t": "The track. Without it, the first bus is changed."
    },
    "ranges": {
     "id": "tape, film, disc, digital, machines, motion, room"
    },
    "needs": "a track with a free insert, when `t` is given",
-   "changes": "the inserts of the track, or the first send effect",
+   "changes": "the inserts of the track, or the first bus",
    "errors": "`mix.aging REFUSED` when `id` is not one of the seven, the track does not exist, or its inserts are all taken.",
    "example": "mix.aging id=\"tape\" track=2\nsay song.tracks[2].inserts[0].type",
    "see": [
-    "insert.add",
-    "fx.type"
+    "insert.add"
    ]
   },
   "mix.console": {
@@ -599,18 +472,6 @@
    "see": [
     "mix.mono",
     "mix.monoBass"
-   ]
-  },
-  "fx.add": {
-   "about": "Adds one more shared effect, at the end of the order. Every track and group gets a send to it.",
-   "args": {
-    "value": "The effect, by its name such as `\"HALL\"` or by its number in the list of effects. It starts with its own usual settings. Without it, the new place is empty."
-   },
-   "needs": "fewer than eight shared effects in the song",
-   "example": "fx.add\nfx.type effect=3 value=\"HALL\"\ntrack.send track=1 send=3 value=40",
-   "see": [
-    "fx.order",
-    "fx.feed"
    ]
   }
  }

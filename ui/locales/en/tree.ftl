@@ -165,7 +165,7 @@ tree-a-drawn-step = A drawn step
 # Design > Genre
 tree-a-drum-step = A drum step
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-a-frame = A frame
 
 # Track > Pattern > Notes
@@ -207,14 +207,11 @@ tree-a-move-of-the-blend = A move of the blend
 # Design > Genre
 tree-a-new-genre = A new genre
 
-# Library > Cube
+# Library > Wave cubes
 tree-a-new-path = A new path
 
 # Chords
 tree-a-new-sequence = A new sequence
-
-# Track > Sound > Layer > Table
-tree-a-new-set = A new set
 
 # Track > Pattern > Drums
 tree-a-note = A note
@@ -291,6 +288,9 @@ tree-a-theme-step = A theme step
 # Arrange > Cell
 tree-a-track-in-a-section = A track in a section
 
+# Track > Pattern > Words
+tree-a-tune-for-the-words = A tune for the words
+
 # Song > Tuning
 tree-a-tuning = A tuning
 
@@ -303,9 +303,6 @@ tree-a-wave-flag = A wave flag
 # Track > Sound > Chip
 tree-a-wave-ram-step = A wave ram step
 
-# Track > Sound > Layer > Table
-tree-a-wavetable-set = A wavetable set
-
 # Track > Pattern > Words
 tree-a-whole-lyric = A whole lyric
 
@@ -317,6 +314,9 @@ tree-ab = Ab
 
 # Choice for labs.mishear.line.#
 tree-abbott = abbott
+
+# Choice for tracks.#.manyVoices.third
+tree-above = Above
 
 # Choice for oscillator waveform
 tree-abs-sine = Abs sine
@@ -351,7 +351,7 @@ tree-add-a-cycle = Add a cycle
 # Track > Sound > Driver
 tree-add-a-driver = Add a driver
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-add-a-frame = Add a frame
 
 # Mix > Bus
@@ -369,8 +369,14 @@ tree-add-a-place = Add a place
 # Track > Sound > Layer > Envelope
 tree-add-a-point = Add a point
 
+# Track > Sound > LFO
+tree-add-a-point-to-the-lfo = Add a point to the LFO
+
 # Track > Sound > Route
 tree-add-a-route = Add a route
+
+# Library > Wave cubes
+tree-add-a-row = Add a row
 
 # Design > Genre > Sec
 tree-add-a-section = Add a section
@@ -573,6 +579,9 @@ tree-analyse-sound = Analyse sound
 # Studios > Room
 tree-another = Another
 
+# Track > Pattern > Drums
+tree-another-sound = Another sound
+
 # Band
 tree-another-take = Another take
 
@@ -692,6 +701,9 @@ tree-auto-lane = + auto lane
 
 # Track
 tree-auto-mode = Auto mode
+
+# Library > Kept
+tree-auto-preview = Auto-preview
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-auto-talent = Auto-talent
@@ -828,8 +840,11 @@ tree-begin-from-an-instrument = Begin from an instrument
 # Studios > Rhythm lesson
 tree-behind-the-beat = Behind the beat
 
-# Choice for Phys model
+# The effect Furnace
 tree-bell = Bell
+
+# Choice for tracks.#.manyVoices.third
+tree-below = Below
 
 # A layer of the kind Wild
 tree-belt = Belt
@@ -1230,6 +1245,9 @@ tree-choose = Choose
 # Track > Sound > From a recording
 tree-choose-a-recording = Choose a recording
 
+# Library > Wave cubes
+tree-choose-a-wave-cube = Choose a wave cube
+
 # Track > Clip
 tree-choose-notes = Choose notes
 
@@ -1308,7 +1326,7 @@ tree-clear = Clear
 # Loop
 tree-clear-loop = Clear loop
 
-# Track > Sound > Layer > Neuron
+# Track > Sound > Layer > NEURON
 tree-clear-neuron-matrix = Clear neuron matrix
 
 # Studios > Play
@@ -1370,6 +1388,9 @@ tree-close = Close
 
 # Page > Feedback
 tree-close-a-comment = Close a comment
+
+# The effect Furnace
+tree-closes-under = Closes under
 
 # Labs > The Table
 tree-cloth = Cloth
@@ -1433,6 +1454,9 @@ tree-compand = Compand
 
 # Program > Script
 tree-compare = Compare
+
+# Mix
+tree-compare-from-here = Compare from here
 
 # Choice for Shaper model
 tree-complex = Complex
@@ -1506,6 +1530,9 @@ tree-copy-1-4-to-5-8 = Copy 1-4 to 5-8
 # Track > Pattern > Notes
 tree-copy-abc = Copy abc
 
+# Page > Feedback
+tree-copy-audio-glitches = Copy audio glitches
+
 # Song > Piece
 tree-copy-bars = Copy bars
 
@@ -1519,7 +1546,6 @@ tree-copy-clips = Copy clips
 tree-copy-corner = Copy corner
 
 # Page > Feedback
-tree-copy-audio-glitches = Copy audio glitches
 tree-copy-faults = Copy faults
 
 # Program > Kit
@@ -1540,14 +1566,14 @@ tree-copy-the-insert = Copy the insert
 # Design > Genre > Sec
 tree-copy-the-section = Copy the section
 
-# Track > Sound > Layer > Table
-tree-copy-the-set = Copy the set
-
 # Picture > Film
 tree-copy-thing = Copy thing
 
 # Track > Sound > Layer
 tree-copy-to-the-next = Copy to the next
+
+# Library > Wave cubes
+tree-copy-wave-cube = Copy wave cube
 
 # Labs > Drones
 tree-cord = Cord
@@ -1789,7 +1815,7 @@ tree-delete-the-chord = Delete the chord
 # Design > Genre > Beat
 tree-delete-the-drum-bar = Delete the drum bar
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-delete-the-frame = Delete the frame
 
 # Design > Genre
@@ -1813,9 +1839,6 @@ tree-delete-the-section = Delete the section
 # Chords
 tree-delete-the-sequence = Delete the sequence
 
-# Track > Sound > Layer > Table
-tree-delete-the-set = Delete the set
-
 # Design > Genre > Tune
 tree-delete-the-theme = Delete the theme
 
@@ -1824,6 +1847,9 @@ tree-delete-the-variation = Delete the variation
 
 # Track > Pattern > Sub
 tree-delete-variant = Delete variant
+
+# Library > Wave cubes
+tree-delete-wave-cube = Delete wave cube
 
 # Song > Meter
 tree-den = Den
@@ -1870,6 +1896,12 @@ tree-diction = Diction
 # Track > Pattern > Span
 tree-die = Die
 
+# The effect Furnace
+tree-dies-away = Dies away
+
+# The effect Furnace
+tree-dies-in = Dies in
+
 # Choice for video.channels.#.blend
 tree-difference = Difference
 
@@ -1882,8 +1914,17 @@ tree-digi = Digi
 # Choice for oscillator waveform
 tree-digital-noise = Digital noise
 
-# Library > Table
+# Library > Wave cubes
 tree-dim = Dim
+
+# Library > Wave cubes
+tree-dim-1 = Dim 1
+
+# Library > Wave cubes
+tree-dim-2 = Dim 2
+
+# Library > Wave cubes
+tree-dim-3 = Dim 3
 
 # Choice for Filter
 tree-diode-24 = Diode 24
@@ -1981,7 +2022,7 @@ tree-draw = Draw
 # Labs > Life
 tree-draw-a-cell = Draw a cell
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-draw-a-frame = Draw a frame
 
 # Track > Pattern > Lane
@@ -1999,7 +2040,7 @@ tree-draw-a-step = Draw a step
 # Track > Pattern > Tools
 tree-draw-chords = Draw chords
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-draw-it = Draw it
 
 # Picture > Paint
@@ -2107,7 +2148,7 @@ tree-duplicate-section = Duplicate section
 # Chords > Chord
 tree-duplicate-the-chord = Duplicate the chord
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-duplicate-the-frame = Duplicate the frame
 
 # Library > Path
@@ -2320,6 +2361,9 @@ tree-erhu = Erhu
 # Choice for tracks.#.lang
 tree-es = Es
 
+# The effect Furnace
+tree-even-loudness = Even loudness
+
 # Track > Pattern > Sub > Life
 tree-every = Every
 
@@ -2459,6 +2503,9 @@ tree-files = Files
 tree-fill = Fill
 
 # Track > Pattern > Drums
+tree-fill-in = Fill in
+
+# Track > Pattern > Drums
 tree-fill-the-row = Fill the row
 
 # Picture
@@ -2521,7 +2568,7 @@ tree-find-the-notes = Find the notes
 # Track > Sound > Layer > Pitch
 tree-fine-tune = Fine tune
 
-# A layer of the kind Phys
+# Labs > The Table
 tree-finger = Finger
 
 # Mix > Whole song
@@ -2668,8 +2715,20 @@ tree-follow = Follow
 # Keyboards > MIDI
 tree-follow-a-controller = Follow a controller
 
+# The effect Furnace
+tree-follow-amount = Follow amount
+
+# The effect Furnace
+tree-follow-attack = Follow attack
+
+# The effect Furnace
+tree-follow-filter = Follow filter
+
 # Track > Sound > Filter
 tree-follow-keys = Follow keys
+
+# The effect Furnace
+tree-follow-release = Follow release
 
 # Picture > Film
 tree-follow-the-parts = Follow the parts
@@ -2728,7 +2787,7 @@ tree-frame = Frame
 # Choice for Phys model
 tree-frame-drum = Frame drum
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-frame-op = Frame op
 
 # Picture > Library
@@ -2802,6 +2861,9 @@ tree-fry = Fry
 
 # Choice for tracks.#.clips.#.mode
 tree-full = Full
+
+# Choice for tracks.#.patch.strip.inserts.#.type
+tree-furnace = Furnace
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-fuzz = Fuzz
@@ -2954,7 +3016,7 @@ tree-globe = Globe
 tree-glock = Glock
 
 # Track > Sound > Layer > Voice
-tree-glottis-wave = Glottis wave
+tree-glottis-wave-cube = Glottis wave cube
 
 # Mix
 tree-glue = Glue
@@ -3139,7 +3201,7 @@ tree-harmonic-min = Harmonic min
 # Choice for Phys model
 tree-harmonica = Harmonica
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-harmonics = Harmonics
 
 # Choice for tracks.#.patch.strip.inserts.#.type
@@ -3202,6 +3264,9 @@ tree-hearing = Hearing
 # Loss
 tree-height = Height
 
+# The effect Furnace
+tree-held-at = Held at
+
 # Track > Sound > Filter > Envelope > Loop
 tree-held-point = Held point
 
@@ -3222,6 +3287,9 @@ tree-high-24 = High 24
 
 # Track > Sound > Pad strip > Tone > High
 tree-high-cut = High cut
+
+# The effect Furnace
+tree-high-starts = High starts
 
 # Choice for Pitch fix Singing now
 tree-high-voice = High voice
@@ -3333,6 +3401,9 @@ tree-ice = Ice
 
 # Track > Pattern
 tree-id = Id
+
+# The effect Furnace
+tree-ignore-below = Ignore below
 
 # Picture > Clip
 tree-import = Import
@@ -4387,9 +4458,6 @@ tree-it = It
 # Track > Sound > Second filter
 tree-its-bright = Its bright
 
-# Track > Sound > Layer > Table
-tree-its-cube = Its cube
-
 # Track > Sound > Second filter
 tree-its-edge = Its edge
 
@@ -4453,6 +4521,9 @@ tree-join-to-the-next = Join to the next
 # Track > Sound
 tree-join-two-voices = Join two voices
 
+# The effect Furnace
+tree-joined = Joined
+
 # Track > Sound
 tree-joined-as = Joined as
 
@@ -4504,9 +4575,6 @@ tree-keep-at = Keep at
 # Labs > Videotape
 tree-keep-clip = Keep clip
 
-# Mix
-tree-keep-current-mix = Keep current mix
-
 # Labs > Drawn sound
 tree-keep-discs-in-video = Keep discs in video
 
@@ -4551,6 +4619,9 @@ tree-keep-the-path = Keep the path
 
 # Picture > Paint > Photo
 tree-keep-the-photo = Keep the photo
+
+# Band
+tree-keep-the-tune = Keep the tune
 
 # Track
 tree-keep-what-i-just-played = Keep what I just played
@@ -4823,10 +4894,22 @@ tree-lfo-1-delay = LFO 1 delay
 tree-lfo-1-glide = LFO 1 glide
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-lfo-1-phase = LFO 1 phase
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-lfo-1-rate = LFO 1 rate
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-lfo-1-shape = LFO 1 shape
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-1-skew = LFO 1 skew
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-1-y = LFO 1 y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-1-z = LFO 1 z
 
 # Choice for From
 tree-lfo-2 = LFO 2
@@ -4841,10 +4924,22 @@ tree-lfo-2-delay = LFO 2 delay
 tree-lfo-2-glide = LFO 2 glide
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-lfo-2-phase = LFO 2 phase
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-lfo-2-rate = LFO 2 rate
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-lfo-2-shape = LFO 2 shape
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-2-skew = LFO 2 skew
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-2-y = LFO 2 y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-2-z = LFO 2 z
 
 # Choice for From
 tree-lfo-3 = LFO 3
@@ -4859,10 +4954,22 @@ tree-lfo-3-delay = LFO 3 delay
 tree-lfo-3-glide = LFO 3 glide
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-lfo-3-phase = LFO 3 phase
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-lfo-3-rate = LFO 3 rate
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-lfo-3-shape = LFO 3 shape
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-3-skew = LFO 3 skew
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-3-y = LFO 3 y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-3-z = LFO 3 z
 
 # Choice for From
 tree-lfo-4 = LFO 4
@@ -4877,10 +4984,22 @@ tree-lfo-4-delay = LFO 4 delay
 tree-lfo-4-glide = LFO 4 glide
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-lfo-4-phase = LFO 4 phase
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-lfo-4-rate = LFO 4 rate
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-lfo-4-shape = LFO 4 shape
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-4-skew = LFO 4 skew
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-4-y = LFO 4 y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-4-z = LFO 4 z
 
 # The top of the tree
 tree-library = Library
@@ -4891,7 +5010,7 @@ tree-lid = Lid
 # Track > Pattern > Sub
 tree-life = Life
 
-# Song > Theory > Writing
+# Labs > The Table
 tree-lift = Lift
 
 # Picture > Motion
@@ -4935,6 +5054,12 @@ tree-list-of-places = List of places
 
 # Play
 tree-listen = Listen
+
+# The effect Furnace
+tree-listen-from = Listen from
+
+# The effect Furnace
+tree-listen-to = Listen to
 
 # Track > Shadow
 tree-live = Live
@@ -5020,6 +5145,9 @@ tree-loop-scene = Loop scene
 # Play
 tree-loop-some-bars = Loop some bars
 
+# The effect Furnace
+tree-loop-time = Loop time
+
 # Track > Sound > Filter > Envelope > Loop
 tree-loop-to = Loop to
 
@@ -5044,6 +5172,9 @@ tree-lost = Lost
 # The effect Advance notice
 tree-loud = Loud
 
+# Track > Pattern > Drums
+tree-loud-on-the-beat = Loud on the beat
+
 # Track > Pattern > Chosen notes
 tree-louder = Louder
 
@@ -5067,6 +5198,9 @@ tree-low-6 = Low 6
 
 # The effect Convolver
 tree-low-cut = Low cut
+
+# The effect Furnace
+tree-low-ends = Low ends
 
 # Song > Io
 tree-low-latency-active = Low latency active
@@ -5155,7 +5289,7 @@ tree-major = Major
 # Choice for Pitch fix Scale
 tree-major-pentatonic = Major pentatonic
 
-# Library > Cube
+# Library > Wave cubes
 tree-make = Make
 
 # Track > Post office
@@ -5166,9 +5300,6 @@ tree-make-chords = Make chords
 
 # Track > Clip > Takes
 tree-make-comp = Make comp
-
-# Track > Clip
-tree-make-cube = Make cube
 
 # Picture
 tree-make-independent = Make independent
@@ -5193,6 +5324,9 @@ tree-make-the-song = Make the song
 
 # Mix
 tree-make-up = Make up
+
+# Track > Clip
+tree-make-wave-cube = Make wave cube
 
 # Studios > Room
 tree-make-your-own = Make your own
@@ -5443,13 +5577,13 @@ tree-morph = Morph
 # Track > Sound > Layer
 tree-morph-axis = Morph axis
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-morph-to-a-frame = Morph to a frame
 
 # Track > Sound > Layer > Morph
 tree-morph-to-a-point = Morph to a point
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-morph-to-here = Morph to here
 
 # Choice for labs.mishear.line.#
@@ -5479,6 +5613,9 @@ tree-move = Move
 # Chords > Chord
 tree-move-a-chord = Move a chord
 
+# Chords > Chord
+tree-move-a-chord-change = Move a chord change
+
 # Track > Sound > Rack
 tree-move-a-knob = Move a knob
 
@@ -5497,8 +5634,8 @@ tree-move-a-phrase = Move a phrase
 # Library > Path
 tree-move-a-place = Move a place
 
-# Arrange > Section
-tree-move-a-section = Move a section
+# Track > Sound > LFO
+tree-move-a-point-of-the-lfo = Move a point of the LFO
 
 # Song > Theory > Writing
 tree-move-a-shape = Move a shape
@@ -5560,7 +5697,7 @@ tree-move-sub = Move sub
 # Mix > Effect
 tree-move-the-effect = Move the effect
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-move-the-frame-later = Move the frame later
 
 # Track > Effect
@@ -5569,7 +5706,7 @@ tree-move-the-insert = Move the insert
 # Track > Clip
 tree-move-the-notes = Move the notes
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-move-the-operator-here = Move the operator here
 
 # Design > Genre > Sec
@@ -5678,7 +5815,7 @@ tree-neon = Neon
 tree-net = Net
 
 # Track > Sound > Layer
-tree-neuron = Neuron
+tree-neuron = NEURON
 
 # Track > Handwriting > Sketch
 tree-new = New
@@ -5691,9 +5828,6 @@ tree-new-call = New call
 
 # Studios > Course
 tree-new-cantus = New cantus
-
-# Track > Sound > Layer > Table
-tree-new-cube = New cube
 
 # Design
 tree-new-design = New design
@@ -5748,6 +5882,9 @@ tree-new-theme = New theme
 
 # Track > Pattern > Sub
 tree-new-variant = New variant
+
+# Library > Wave cubes
+tree-new-wave-cube = New wave cube
 
 # Choice for video.channels.#.font
 tree-news = News
@@ -5899,7 +6036,7 @@ tree-on = On
 # Arrange > Automation
 tree-on-off = On/off
 
-# Choice for tracks.#.patterns.#.lanes.#.play
+# Track > Sound > LFO > Starts
 tree-once = Once
 
 # Design
@@ -6370,6 +6507,9 @@ tree-open-strings = Open strings
 # Track > Sound > Layer
 tree-open-the-rack = Open the rack
 
+# Library > Wave cubes
+tree-open-wave-cube = Open wave cube
+
 # Track > Sound > Layer
 tree-operator-kind = Operator kind
 
@@ -6381,6 +6521,9 @@ tree-ops = Ops
 
 # Picture > Paint
 tree-opt = Opt
+
+# The effect Furnace
+tree-order = Order
 
 # Choice for oscillator waveform
 tree-organ = Organ
@@ -6426,6 +6569,9 @@ tree-output-trim = Output trim
 
 # Choice for video.motion.#.shapes.#.kind
 tree-oval = Oval
+
+# Track > Sound > Filter > Envelope
+tree-over = Over
 
 # Loop
 tree-overdub = Overdub
@@ -7207,6 +7353,9 @@ tree-pick-a-section = Pick a section
 # Picture > Wipes
 tree-pick-a-wipe = Pick a wipe
 
+# Band
+tree-pick-layers = Pick layers
+
 # Picture > Paint
 tree-pick-up = Pick up
 
@@ -7294,6 +7443,9 @@ tree-pitch-ratio = Pitch ratio
 # Track > Free clip
 tree-pitch-semi = Pitch semi
 
+# The effect Furnace
+tree-pivot = Pivot
+
 # Choice for video.channels.#.font
 tree-pixel = Pixel
 
@@ -7342,11 +7494,17 @@ tree-plate = Plate
 # The top of the tree
 tree-play = Play
 
+# Arrange > Scene
+tree-play-a-clip = Play a clip
+
 # Play > Keys
 tree-play-a-key = Play a key
 
 # Play > Keys
 tree-play-a-note = Play a note
+
+# Arrange > Scene
+tree-play-a-part = Play a part
 
 # Track > Pattern
 tree-play-a-pattern = Play a pattern
@@ -7375,7 +7533,7 @@ tree-play-loop = Play loop
 # Labs > Radiophonic
 tree-play-mix = Play mix
 
-# Track > Sound > Layer > Table
+# Library > Wave cubes
 tree-play-on-the-operator = Play on the operator
 
 # Track > Sound > Layer > Sample
@@ -7420,7 +7578,7 @@ tree-plays-into = Plays into
 # A layer of the kind Struck
 tree-plectrum = Plectrum
 
-# Labs > Chord harp
+# Labs > The Table
 tree-pluck = Pluck
 
 # Choice for Built model
@@ -7504,7 +7662,7 @@ tree-prefer-freeze = Prefer freeze
 # Choice for Built model
 tree-prepared = Prepared
 
-# Track > Sound > Driver
+# Track
 tree-preset = Preset
 
 # Track > Sound
@@ -7620,9 +7778,6 @@ tree-put-a-film-in = Put a film in
 
 # Track > Pattern
 tree-put-a-pattern-in = Put a pattern in
-
-# Track > Sound > Layer > Table
-tree-put-a-set = Put a set
 
 # Song
 tree-put-a-song-in = Put a song in
@@ -7774,7 +7929,7 @@ tree-rd = Rd
 # A layer of the kind Wild
 tree-reach = Reach
 
-# Studios > Course
+# Labs > The Table
 tree-read = Read
 
 # Song > Piece
@@ -7783,7 +7938,10 @@ tree-read-notes-as-text = Read notes as text
 # Page > Pointer
 tree-read-pointer-actions = Read pointer actions
 
-# Library > Cube
+# Track > Sound > Rack
+tree-read-the-rack = Read the rack
+
+# Library > Wave cubes
 tree-rec = Rec
 
 # Arrange > Automation
@@ -7800,6 +7958,9 @@ tree-record-a-drone = Record a drone
 
 # Library > Path
 tree-record-a-path = Record a path
+
+# Library > Wave cubes
+tree-record-a-wave-cube = Record a wave cube
 
 # Track > Clip
 tree-record-audio = Record audio
@@ -7875,6 +8036,9 @@ tree-remove-a-mangle = Remove a mangle
 
 # Track > Pattern > Note
 tree-remove-a-note = Remove a note
+
+# Track > Sound > LFO
+tree-remove-a-point-of-the-lfo = Remove a point of the LFO
 
 # Picture > Film
 tree-remove-and-close-up = Remove and close up
@@ -7969,11 +8133,14 @@ tree-remove-track = Remove track
 # Keyboards > Zone
 tree-remove-zone = Remove zone
 
+# Track > Sound > Rack
+tree-rename = Rename
+
 # Song > Inputs and outputs > Bus
 tree-rename-bus = Rename bus
 
-# Track > Sound > Layer > Table
-tree-rename-the-set = Rename the set
+# Library > Wave cubes
+tree-rename-wave-cube = Rename wave cube
 
 # Picture
 tree-render = Render
@@ -7999,9 +8166,6 @@ tree-replant = Replant
 # Track > Sound > Layer > Sample
 tree-resample-sound = Resample sound
 
-# Track > Sound > Layer > Table
-tree-resample-to-cube = Resample to cube
-
 # Loss
 tree-reset = Reset
 
@@ -8016,6 +8180,9 @@ tree-reset-the-master = Reset the master
 
 # Track > Sound > Pad strip
 tree-reset-the-pad-strip = Reset the pad strip
+
+# Library > Wave cubes
+tree-reshape-waves = Reshape waves
 
 # Track > Free clip
 tree-resize-free-clip = Resize free clip
@@ -8113,7 +8280,7 @@ tree-right-along = Right, along
 # Track > Sound > Where they stand
 tree-right-mic = Right mic
 
-# Track > Sound > Layer > Throat
+# Track > Sound > Filter > Envelope
 tree-ring = Ring
 
 # Choice for Filter
@@ -8230,6 +8397,9 @@ tree-run-script = Run script
 # Program > Script
 tree-run-tests = Run tests
 
+# Track > Sound > LFO
+tree-runs = Runs
+
 # Track > Pattern > Note
 tree-rv = Rv
 
@@ -8238,6 +8408,9 @@ tree-rx = Rx
 
 # Picture > Motion > Shape > Key
 tree-ry = Ry
+
+# The effect Furnace
+tree-safe-clip = Safe clip
 
 # Song
 tree-said-as = Said as
@@ -8283,6 +8456,9 @@ tree-save-a-path = Save a path
 
 # Program > Kit > Builder
 tree-save-and-run = Save & run
+
+# Track > Sound > Rack
+tree-save-as = Save as
 
 # Picture > Channel
 tree-save-as-scene = Save as scene
@@ -8557,6 +8733,9 @@ tree-shaped = Shaped
 # Choice for tracks.#.patch.ops.#.type
 tree-shaper = Shaper
 
+# Track > Sound > LFO > Starts
+tree-share = Share
+
 # Track > Fork
 tree-shared-chord = Shared chord
 
@@ -8569,7 +8748,7 @@ tree-shehnai = Shehnai
 # Page > Go
 tree-shell = Shell
 
-# Labs > The Table
+# Track > Pattern > Words
 tree-shift = Shift
 
 # Track > Pattern > Drums
@@ -8673,6 +8852,9 @@ tree-size-of-the-fifth = Size of the fifth
 
 # Track > Handwriting
 tree-sketch = Sketch
+
+# Track > Sound > LFO > Wave
+tree-skew = Skew
 
 # A layer of the kind Wild
 tree-skin = Skin
@@ -8917,6 +9099,9 @@ tree-split-free-clip = Split free clip
 # Track > Pattern > Chosen notes
 tree-split-notes = Split notes
 
+# Chords > Chord
+tree-split-the-chord = Split the chord
+
 # Track > Clip
 tree-split-the-note = Split the note
 
@@ -9012,6 +9197,9 @@ tree-starts-with-the-note = Starts with the note
 
 # Track > Ext plugin
 tree-state = State
+
+# Studios > Room
+tree-stay = Stay
 
 # Labs > Drones
 tree-stay-here = Stay here
@@ -9126,6 +9314,9 @@ tree-stops = Stops
 
 # Track > Sound > Layer > FM
 tree-store = Store
+
+# Library > Wave cubes
+tree-store-a-wave-cube = Store a wave cube
 
 # Track > Sound > Layer > Playback
 tree-stored-as = Stored as
@@ -9299,7 +9490,7 @@ tree-swarm = Swarm
 tree-sweep = Sweep
 
 # Track > Sound > Route
-tree-sweep-the-cube = Sweep the cube
+tree-sweep-the-wave-cube = Sweep the wave cube
 
 # Song
 tree-swell = Swell
@@ -9352,7 +9543,7 @@ tree-t = T
 # Choice for Hand model
 tree-tabla = Tabla
 
-# Library
+# Tape
 tree-table = Table
 
 # Choice for Ping-pong II Ball
@@ -9373,7 +9564,7 @@ tree-taiko = Taiko
 # Track > Sound > Layer > Voice
 tree-tail = Tail
 
-# Arrange
+# Play
 tree-take = Take
 
 # Song > Theory > Sound colour
@@ -9556,6 +9747,9 @@ tree-the-point-in-the-cube = The point in the cube
 # Track > Sound > Rack
 tree-the-rack-s-patch = The rack's patch
 
+# Arrange > Automation
+tree-the-same-in-each = The same in each
+
 # Song > Theory > Writing
 tree-the-same-note-on-another-string = The same note on another string
 
@@ -9564,9 +9758,6 @@ tree-the-scene-s-chords = The scene's chords
 
 # Band
 tree-the-seed = The seed
-
-# Track > Sound > Layer
-tree-the-shape = The shape
 
 # Track > Sound
 tree-the-sound = The sound
@@ -9588,9 +9779,6 @@ tree-the-track-s-tuning = The track's tuning
 
 # Track > Sound > Layer > Voice
 tree-the-vowel-square = The vowel square
-
-# Track > Sound > Layer
-tree-the-wavetable-set = The wavetable set
 
 # Track > Tone
 tree-the-whole-eq = The whole EQ
@@ -9615,6 +9803,9 @@ tree-thing = Thing
 
 # Picture > Film
 tree-thing-order = Thing order
+
+# Track > Many voices
+tree-third = Third
 
 # Studios > Room > Melody
 tree-this-note = This note
@@ -9675,6 +9866,9 @@ tree-tilt = Tilt
 
 # Song > Theory > Writing
 tree-tilt-a-line = Tilt a line
+
+# The effect Furnace
+tree-tilt-back = Tilt back
 
 # Choice for Hand model
 tree-timbales = Timbales
@@ -9970,7 +10164,7 @@ tree-tromborgan = Tromborgan
 # Choice for Brass model
 tree-trumpet = Trumpet
 
-# Library > Cube
+# Library > Wave cubes
 tree-try = Try
 
 # Choice for Brass model
@@ -10032,6 +10226,9 @@ tree-turn-z = Turn z
 
 # Song > Meter
 tree-turned = Turned
+
+# The effect Furnace
+tree-turned-over = Turned over
 
 # Choice for Wild model
 tree-tutti = Tutti
@@ -10161,9 +10358,6 @@ tree-use-fork = Use fork
 
 # Track > Handwriting
 tree-use-handwriting = Use handwriting
-
-# Library > Kept
-tree-use-it = Use it
 
 # Track > Moth
 tree-use-moth = Use moth
@@ -10486,7 +10680,7 @@ tree-w = W
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-wah = Wah
 
-# Picture > Motion > Shape > Key
+# Track > Sound > LFO > Starts
 tree-wait = Wait
 
 # Picture > Motion
@@ -10510,7 +10704,7 @@ tree-wander-blend = Wander blend
 # Chords
 tree-wander-chords = Wander chords
 
-# Library > Cube
+# Library > Wave cubes
 tree-wander-cube = Wander cube
 
 # Track > Effect
@@ -10549,11 +10743,17 @@ tree-water = Water
 # Track > Sound > LFO
 tree-wave = Wave
 
-# Choice for Spectra model
-tree-wave-particles = Wave particles
+# Track > Sound > Layer
+tree-wave-cube = Wave cube
 
 # Track > Sound > Layer
-tree-wave-set = Wave set
+tree-wave-cube-by-name = Wave cube by name
+
+# Library
+tree-wave-cubes = Wave cubes
+
+# Choice for Spectra model
+tree-wave-particles = Wave particles
 
 # Track > Sound > Layer
 tree-waves = Waves
@@ -10653,6 +10853,9 @@ tree-whose-idioms-it-keeps = Whose idioms it keeps
 
 # Song > Theory
 tree-why-does-this-work = Why does this work
+
+# Track > Sound > Rack
+tree-why-is-it-silent = Why is it silent?
 
 # Picture
 tree-wide = Wide

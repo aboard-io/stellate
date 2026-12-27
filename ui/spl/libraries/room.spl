@@ -25,7 +25,7 @@ def turn(module, knob, value)
   return {do: "knob", module: module, knob: knob, value: value}
 end
 
-# lay a tuning on the song, by name (EQUAL, JUST, PYTHAGOREAN, MEANTONE, RAST, BAYATI, SHUR, HOMAYUN, CHAHARGAH,
+# lay a tuning on the song, by name (EQUAL, JUST, PYTHAGOREAN, MEANTONE, MEANTONE MINOR, RAST, BAYATI, SHUR, HOMAYUN, CHAHARGAH,
 # SLENDRO, PELOG, 19 EQUAL, 24 EQUAL): tune("RAST"). A room declares its own as `tuning: "RAST"`
 def tune(name)
   return {do: "tune", text: name}

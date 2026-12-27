@@ -1,0 +1,16 @@
+film: A house tune gets a film from start to end that goes with it: a picture for each part, a change where the music changes, cuts on the bar
+  desk  done  motions 2, travel 0.5, scrolls 0, views 1, menus 1, letters 0, refused 0, nothing 0, no way 0, offered 1 (of 1 steps)
+  phone done  motions 3, travel 1.2, scrolls 1, views 1, menus 1, letters 0, refused 0, nothing 0, no way 0, offered 1 (of 1 steps)
+moves: It moves with the music: something pulses with the kick, something opens with the filter, the drops hit, the break is calm
+  desk  done  motions 2, travel 0.5, scrolls 0, views 1, menus 1, letters 0, refused 0, nothing 0, no way 0, offered 1 (of 1 steps)
+  phone done  motions 3, travel 1.2, scrolls 1, views 1, menus 1, letters 0, refused 0, nothing 0, no way 0, offered 1 (of 1 steps)
+words: The title at the start and words at the end, readable, inside the picture
+  desk  done  motions 4, travel 1.8, scrolls 1, views 1, menus 1, letters 16, refused 0, nothing 0, no way 0, offered 2 (of 2 steps)
+  phone done  motions 5, travel 1.9, scrolls 2, views 1, menus 1, letters 16, refused 0, nothing 0, no way 0, offered 2 (of 2 steps)
+mind: Another look for the whole film in one go, and then the song gets eight more bars before the drop: the film follows
+  desk  done  motions 4, travel 1.8, scrolls 1, views 1, menus 1, letters 0, refused 0, nothing 0, no way 0, offered 3 (of 3 steps)
+  phone done  motions 5, travel 1.8, scrolls 2, views 1, menus 1, letters 0, refused 0, nothing 0, no way 0, offered 3 (of 3 steps)
+own: The second drop has a picture that the person chose, found by saying what is in it. It jumps with the kick, and it is still there when the film gets another look
+  desk  done  motions 11, travel 7.8, scrolls 4, views 1, menus 1, letters 31, refused 0, nothing 0, no way 0, offered 5 (of 5 steps)
+  phone done  motions 13, travel 5.8, scrolls 6, views 1, menus 1, letters 31, refused 0, nothing 0, no way 0, offered 5 (of 5 steps)
+all: motions 52, views 10, menus 10, no way 0, refused 0, done 10 of 10

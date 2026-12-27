@@ -163,6 +163,7 @@ interface S88CApi {
   buttonOpts(id: string, args?: CommandArgs): Record<string, any>;
   itemOpts(id: string, args?: CommandArgs): Record<string, any>;
   describe(id: string, args?: CommandArgs, at?: any): ControlDesc;
+  kindOf(id: string, args?: CommandArgs): string;
   act(id: string, args?: CommandArgs, value?: any, o?: ExecOpts): any;
   /** say what arguments are, by name: 'scene.prog.k' one command's, 'scene.k' a family's, 'k' any one's */
   about(table: Record<string, CommandArgAbout>): void;

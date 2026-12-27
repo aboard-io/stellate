@@ -94,9 +94,6 @@ const go = (/** @type {string} */ name) => { vid.ui().view = vid.VIEWS.indexOf(n
 const toPaint = () => go('PAINT');
 C.defs('vid', [
   // the photos
-  { id: 'vid.photoCat', args: { value: 'int' }, label: 'CATEGORY', noIcon: 'a choice', tip: 'Which of the photo disk\'s drawers is shown', get: () => ART.photoCat(), opts: () => ART.photoCats().slice(),
-    on: (c, a) => ART.photoCat() === (a.value | 0), gen: (c, r) => { const n = ART.photoCats().length; return n ? { value: rnd(r, n) } : null; },
-    run: (c, a) => { const u = vid.ui(); u.photoCat = clamp(a.value | 0, 0, Math.max(0, ART.photoCats().length - 1)); const f = ART.photosIn(u.photoCat)[0]; if (f) { u.photo = f.k; ART.load(f.p); } } },
   { id: 'vid.photoPick', args: { k: 'int' }, label: 'PHOTO', noIcon: 'its picture', tip: 'A stock photo: its card below. Put it in a slot, or retouch it in PAINT',
     on: (c, a) => (vid.ui().photo | 0) === (a.k | 0), gen: (c, r) => { const n = ART.photos().length; return n ? { k: rnd(r, n) } : null; },
     run: (c, a) => { const u = vid.ui(), l = ART.photos(), k = clamp(a.k | 0, 0, Math.max(0, l.length - 1)), p = l[k]; u.photo = k; if (p) { u.photoCat = Math.max(0, ART.photoCats().indexOf(p.cat)); ART.load(p); } } },

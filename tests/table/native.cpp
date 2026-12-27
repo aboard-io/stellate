@@ -1,6 +1,8 @@
 #include "../../src/stellate88/table/Dials.h"
 #include "../../src/stellate88/Tabletop.h"
 #include "../../src/stellate88/FxPack.h"
+#include "../../src/stellate88/Kinds.h"
+#include "../../src/stellate88/Model.h"
 #include "../../src/stellate88/Insert.h"
 #include <new>
 #include <cstdio>
@@ -9,6 +11,9 @@
 
 namespace s88::unit {
 #include "build-native/tan.inc"
+}
+namespace s88::kind {
+#include "build-native/breath.inc"
 }
 
 // Fail on any C++ heap allocation from Unit::process, including a loop.

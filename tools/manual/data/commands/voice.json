@@ -112,7 +112,7 @@
   "voice.glottis": {
    "about": "Chooses what sounds in the throat before the mouth shapes it.",
    "args": {
-    "value": "0 PULSE, the pulse of a real voice, or 1 WAVE, a wavetable."
+    "value": "0 PULSE, the pulse of a real voice, or 1 WAVE, a wave cube."
    },
    "needs": "a VOICE operator",
    "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.glottis value=1",
@@ -123,9 +123,9 @@
    ]
   },
   "voice.wave": {
-   "about": "Chooses the wavetable set that the voice uses in place of its own pulse.",
+   "about": "Chooses the wave cube that the voice uses in place of its own pulse.",
    "args": {
-    "value": "The place in the list of [wavetable sets](ref-wavetables.md), counted from 0."
+    "value": "The place in the list of [wave cubes](ref-wavetables.md), counted from 0."
    },
    "needs": "a VOICE operator with `voice.glottis` at 1",
    "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.glottis value=1\nvoice.wave value=13",
@@ -135,7 +135,7 @@
    ]
   },
   "voice.wavePos": {
-   "about": "Sets the place in the wavetable set that the voice reads.",
+   "about": "Sets the place in the wave cube that the voice reads.",
    "args": {
     "value": "The place, where 0 is the first frame and 127 the last."
    },

@@ -17,7 +17,6 @@
 const msg = root.S88L10n.t;
 const SHORT = 5200, WHOLE = 12000, REST = 20000; // (ms: a phrase, a song, and how long the engine is kept after the last)
 const KEEP = 8;                                  // (songs made to be heard, kept so that going back is quick)
-const AUTO = 's88.library.point';
 const whole = e => e.shelf === 'songs' || e.shelf === 'genres';
 // what of a song a track of it needs to sound as it does there
 const PARTS = ['micro', 'tables', 'cubes', 'paths', 'tuning', 'ref', 'machine', 'fx', 'key', 'scale', 'bpm', 'swing', 'swingDiv', 'meter'];
@@ -176,9 +175,7 @@ return {
   },
   watch(f) { listeners.add(f); return () => listeners.delete(f); },
   get on() { return on; },
-  get pointing() { return pointing; },
-  get auto() { try { return localStorage.getItem(AUTO) !== '0'; } catch { return true; } },
-  set auto(v) { try { localStorage.setItem(AUTO, v ? '1' : '0'); } catch { /* (for as long as the page is open) */ } if (!v && pointing) stop(); }
+  get pointing() { return pointing; }
 };
 };
 root.S88BrowseHear.telling = telling;

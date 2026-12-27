@@ -1,6 +1,6 @@
 {
- "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wavetable along a path.",
- "intro": "The commands act on the selected sound. That is the sound of the selected track, or the selected pad when the track is in DRUMS. Use `track.select` first.\n\nThe commands that start with `morph` set the AUTOMORPH of the selected operator: a path of legs through its wavetable set, which starts again on each note. Legs are counted from 0.\n\nThe commands that start with `presets` change what the list of presets shows. They do not change the song. The commands that start with `solid` put solids, lights and a camera into a MOTION scene, and they need a scene: `motion.new` makes one.",
+ "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wave cube along a path.",
+ "intro": "The commands act on the selected sound. That is the sound of the selected track, or the selected pad when the track is in DRUMS. Use `track.select` first.\n\nThe commands that start with `morph` set the AUTOMORPH of the selected operator: a path of legs through its wave cube, which starts again on each note. Legs are counted from 0.\n\nThe commands that start with `presets` change what the list of presets shows. They do not change the song. The commands that start with `solid` put solids, lights and a camera into a MOTION scene, and they need a scene: `motion.new` makes one.",
  "guide": [
   "sound",
   "tunings",
@@ -126,9 +126,9 @@
    ]
   },
   "morph.on": {
-   "about": "Turns the AUTOMORPH of the operator on or off. On, each note moves through the wavetable set along the path.",
-   "notes": "When the operator does not play the set that `table.set` chose, it becomes a TABLE operator on that set.",
-   "example": "track.select track=2\ntable.set value=6\nmorph.on",
+   "about": "Turns the AUTOMORPH of the operator on or off. On, each note moves through the wave cube along the path.",
+   "notes": "When the operator does not play the set that `cube.set` chose, it becomes a TABLE operator on that set.",
+   "example": "track.select track=2\ncube.set value=6\nmorph.on",
    "see": [
     "morph.aimPoint",
     "morph.loop"
@@ -202,13 +202,13 @@
   },
   "morph.aimPoint": {
    "about": "Adds a leg to the path that ends at a point in the cube, and turns the AUTOMORPH on.",
-   "notes": "When the set that `table.set` chose is not a cube, the command makes a cube of 2 by 2 by 2 from its first eight frames.",
-   "needs": "a cube chosen with `table.set`, or room for one: a song holds 64 sets",
-   "example": "track.select track=2\ntable.set value=36\nmorph.aimPoint x=127 y=64 z=0",
+   "notes": "When the set that `cube.set` chose is not a cube, the command makes a cube of 2 by 2 by 2 from its first eight frames.",
+   "needs": "a cube chosen with `cube.set`, or room for one: a song holds 64 sets",
+   "example": "track.select track=2\ncube.set value=36\nmorph.aimPoint x=127 y=64 z=0",
    "see": [
     "morph.move",
     "morph.from",
-    "table.aimAt",
+    "cube.aimAt",
     "cubes"
    ]
   },
@@ -226,7 +226,7 @@
   },
   "morph.move": {
    "about": "Moves the end of a leg to another point in the cube. A leg that ended on a frame ends at the point instead.",
-   "needs": "a cube chosen with `table.set`, and a leg",
+   "needs": "a cube chosen with `cube.set`, and a leg",
    "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.move leg=0 x=64 y=127 z=64",
    "see": [
     "morph.point",
@@ -238,7 +238,7 @@
    "args": {
     "value": "The place along the axis, 0 to 127."
    },
-   "needs": "a cube chosen with `table.set`",
+   "needs": "a cube chosen with `cube.set`",
    "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.from axis=0 value=30",
    "see": [
     "morph.aimPoint",

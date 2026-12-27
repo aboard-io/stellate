@@ -295,7 +295,7 @@ design.cube value={corners: [low, high, low, high, low, high, low, high], at: [0
 song.micro[0].graph.cube: added a map
 ```
 
-See also: [Cubes](../cubes.md), [Modular racks](../racks.md), [`cubemix`](lib-euro-cube.md#cubemix).
+See also: [Wave cubes](../cubes.md), [Modular racks](../racks.md), [`cubemix`](lib-euro-cube.md#cubemix).
 
 ## design.dial
 

@@ -662,8 +662,6 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   // FACES DISK 1 (43.32): in or out of the card's drive (the machine's, as the cartridge is)
   { id: 'vid.disk', args: {}, label: 'FACES DISK', icon: 'save', tip: 'Eight pixel faces for WORDS, on a disk. Out, they are drawn as SANS',
     on: () => vid.diskIn(), gen: () => ({}), run: () => { vid.setDisk(!vid.diskIn()); window.S88Host.say(vid.DISK.name + (vid.diskIn() ? ' in' : ' out')); } },
-  { id: 'vid.wipeSheet', args: { k: 'int' }, label: 'PICK A WIPE', noIcon: 'its name', tip: (c, a) => 'Pick cue ' + ((a.k | 0) + 1) + '\'s wipe from the sheet', gen: cueGen(() => ({})),
-    run: (c, a) => { const u = vid.ui(); u.cue = a.k | 0; u.view = 4; } },
   // the master
   // PULSE (it was STROBE, a white flash: Paul found it dangerous): a soft swell, at most 3 a second
   { id: 'vid.pulse', args: { value: 'int' }, label: 'PULSE', noIcon: 'a choice', tip: 'A soft swell of light on the beat. Never a flash, at most 3 a second', get: c => vid.master(c.s).pulse | 0,
@@ -683,8 +681,6 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     when: (c, a) => !!(vid.PRESETS[vid.get(c.s, a.ch | 0, 'gen')] || [])[a.k | 0], gen: (c, r) => ({ ch: rnd(r, 4), k: rnd(r, 4) }), run: (c, a) => vid.presetOps(c.s, a.ch | 0, a.k | 0) },
   { id: 'vid.random', args: { ch: 'int' }, label: 'RANDOM', icon: 'dice', tip: (c, a) => 'New settings and seed, within sensible limits' + nth(a), gen: chGen,
     run: (c, a) => vid.randomOps(c.s, a.ch | 0, Math.random) },
-  { id: 'vid.source', args: { ch: 'int' }, label: 'GENERATOR SETTINGS', icon: 'right', tip: (c, a) => 'Open settings and presets for ' + vid.get(c.s,a.ch|0,'gen') + nth(a), gen: chGen,
-    run: (c, a) => { const u = vid.ui(); u.sel = Host.clamp(a.ch | 0, 0, 3); u.view = 6; } },
   // WIPES: a wipe tried on the picture without a cue (the picked channel wiped in once, over a second)
   { id: 'vid.wipeTry', args: { value: 'int', k:'int?' }, label: 'TRY', icon: 'play', tip: (c, a) => 'Run ' + vid.wipeName(a.value | 0) + ' once on the picture', gen: (c, r) => ({ value: rnd(r, 32) }),
     run: (c, a) => {
@@ -712,8 +708,6 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     gen: (c, r) => { const f = SLOTS.filter(k => vid.clips(c.s)[k]); return f.length ? { slot: f[rnd(r, f.length)] } : null; }, run: (c, a) => vid.clipOps(c.s, a.slot | 0, null) },
   { id: 'vid.clipPick', args: { slot: 'int' }, label: 'CLIP SLOT', noIcon: 'its name', tip: (c, a) => 'Clip slot ' + ((a.slot | 0) + 1) + ': its name, note and source below', on: (c, a) => (vid.ui().clip | 0) === (a.slot | 0),
     gen: (c, r) => ({ slot: rnd(r, 8) }), run: (c, a) => { const k = Host.clamp(a.slot | 0, 0, 7); vid.ui().clip = k; /** @type {any} */ (vid.ui()).libHand = vid.clips(c.s)[k] ? 0 : 1; } },
-  { id: 'vid.clipFill', args: { slot: 'int' }, label: 'FROM THE LIBRARY', short: 'LIBRARY', icon: 'open', tip: (c, a) => 'Choose a film for clip slot ' + ((a.slot | 0) + 1), gen: (c, r) => ({ slot: rnd(r, 8) }),
-    run: (c, a) => { const u = /** @type {any} */ (vid.ui()); u.clip = Host.clamp(a.slot | 0, 0, 7); u.libHand = 1; u.view = vid.VIEWS.indexOf('LIBRARY'); } },
   clipText('vid.clipName', 'name', 'NAME', 'The clip\'s name, as its slot shows it'),
   clipText('vid.clipNote', 'note', 'NOTE', 'What the clip is, in your words'),
   clipText('vid.clipTitle', 'title', 'TITLE', 'The film it came from'),
@@ -788,18 +782,6 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     get: (c, a) => 1 + vid.pixDesigns(c.s, 'WIPE').findIndex(([k]) => k === vid.get(c.s, a.ch | 0, 'wprog')), opts: c => [{ label: 'NONE', tip: 'A cue with ITS OWN wipe cuts' }].concat(vid.pixDesigns(c.s, 'WIPE').map(([, p]) => ({ label: p.name, tip: p.about || p.name }))),
     gen: (c, r) => { const l = vid.pixDesigns(c.s, 'WIPE'); return l.length ? { ch: rnd(r, 4), value: rnd(r, l.length + 1) } : null; },
     run: (c, a) => { const l = vid.pixDesigns(c.s, 'WIPE'), e = (a.value | 0) > 0 ? l[Math.min(l.length, a.value | 0) - 1] : null; return vid.ops(c.s, a.ch | 0, 'wprog', e ? e[0] : -1); } },
-  { id: 'vid.social', args: { format: 'str' }, label: (c, a) => String(a.format || 'OFF').toUpperCase(), noIcon: 'a format',
-    tip: 'Frame the picture wide, tall or square for where the video is going',
-    when: (c, a) => ['OFF', '16:9', '9:16', '1:1'].includes(String(a.format || '').toUpperCase()),
-    on: (c, a) => (/** @type {any} */ (vid.ui()).social || 'OFF') === String(a.format || '').toUpperCase(),
-    gen: () => ({ format: '9:16' }),
-    run: (c, a) => {
-      const f = String(a.format || 'OFF').toUpperCase();
-      /** @type {any} */ (vid.ui()).social = f;
-      Host.say(f === 'OFF' ? 'Social crop guide off' : 'Social frame: ' + (f === '16:9' ? '16:9 YouTube' : f === '9:16' ? '9:16 Reels / Shorts' : '1:1 Square'));
-      if (f === '16:9' && !vid.of(c.s).wide) C.exec('vid.wide', { value: 1 });
-      return [];
-    } },
 ])));
 A.vidParts = { vid, barField, rnd, CH, NV, chGen, nth, flip, choice, cueGen, cueChoice, NUMS, SLOTS, clipText, libText, slotName, selects, bind, CHCOL };
 })();

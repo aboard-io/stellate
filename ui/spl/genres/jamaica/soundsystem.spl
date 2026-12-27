@@ -39,7 +39,7 @@ let genre = {
   comping: {style: "boogie"},
   melody: {style: "deejay", rests: 35},
   flow: {style: "old school"},
-  texture: {sound: "Dusty table", plays: "held", player: "TURNTABLE", level: -10},
+  texture: {sound: "Dusty waves", plays: "held", player: "TURNTABLE", level: -10},
   counter: {sound: "Tenor sax, model", plays: "own", player: "TENOR SAX", level: 0},
   style: {sound: "blues", mix: "REGGAE", glue: 5},
 }

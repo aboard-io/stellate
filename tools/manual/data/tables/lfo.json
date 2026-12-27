@@ -40,7 +40,7 @@
    "about": "Moves to a new random level each cycle. GLIDE sets how much of the cycle the move takes."
   },
   "CUBE": {
-   "about": "Reads a frame of a wave set as its shape. SHAPE moves between the frames."
+   "about": "Reads a frame of a wave cube as its shape. SHAPE moves between the frames."
   }
  },
  "about": "Lists the shapes of an LFO, the slow wave that moves a control for you.",

@@ -338,6 +338,7 @@ end
 song.init
 song.name value="NIGHT TRAIN"
 song.bpm value=speed.value
+usual()
 preset.load for="fx" slot=2 name="Long hall"
 section.bars section=0 bars=16
 wheels()

@@ -50,6 +50,12 @@ interface S88AppApi {
     slotName(s: Song, k: number): string; selects(ds: CommandSpec[]): CommandSpec[];
     bind<X extends object = {}>(id: string, args: CommandArgs, extra?: X): CommandBinding & X; CHCOL: string[];
   }; // (vid.js)
+  /** the pictures a film is made of, by their words (film-stock.js). A key is c. (a clip), p. (a photo) or g. (a pattern) and its name */
+  filmStock: {
+    all: { key: string; light: number; words: string[] }[]; of(key: string): { key: string; light: number; words: string[] } | undefined;
+    key(thing: any): string; thing(key: string): any; lightOf(scene: any, thing: any): number | null;
+    find(typed: string, list: any[]): any[]; unknown(thing: any): string; KINDS: string[]; MODES: string[];
+  };
   /** the film of the song (film.js): whether it follows the music, a thing one place forward or back, and a scene as the song has it */
   film: {
     linked(s: Song): boolean; order(shot: any, id: any, dir: number): boolean; shotAt(s: Song, i: number | CommandArgs): any;
@@ -492,6 +498,8 @@ interface S88AppApi {
   /** design.instrument's checks of a description's shape: why it cannot go on an operator, or '' */
   builtIssue(d:any):string;
   cancelInstruments?(recorded: Op[]): void;
+  /** ops, and changes to the instruments kept in this browser, as one step (os/app/modular.js) */ keepWith(ops: Op[], changes: { before: any; item: any }[], options?: any): boolean;
+  /** a rack of ui/spl/racks run: what it built, or why not */ builtRack(id: string): Promise<any>;
   /** why the last change to a rack was refused ('' it was made) */ rackError?: string;
   /** (THE RACKS) the patch read as a rack, said a cable a line, and written back as SPL */ rackOf(g: MicroGraph | null | undefined, tool?: string): { modules: RackModuleT[]; cables: { from: RackJackT; to: RackJackT; a: string; b: string; kind: string }[] }; rackSay(g: MicroGraph | null | undefined, tool?: string): string[]; rackLook(g: MicroGraph | null | undefined, style?: string): Record<string, string>; rackScript(p: MicroProg | null | undefined): string;
   designDraft(p: MicroProg, source: string, statements: any[]): { trace?: Pick<S88EffectRead,"prog"|"sourceLines">; controls: Record<number, FaceControl>; title?: string; warning?: string; error?: string; line?: number };
@@ -766,4 +774,8 @@ interface MacroQuestion {
 }
 interface S88AppApi {
   macroQuestions(src: string): MacroQuestion[];
+}
+interface S88AppApi {
+  /** a song in one line: the sounds by name, a line read, made into a song, put in the open one (os/app/one-line.js) */
+  oneLine: any;
 }

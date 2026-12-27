@@ -11,7 +11,7 @@ const g = glass(['ui/kit/hold.js', 'ui/kit/typed.js', 'ui/kit/plain.js', 'ui/rig
   S88Settings: {}, S88Controls: {}, S88Performance: { tempoItems: () => [] }, S88FxFace: { follow: noop },
   S88DawTracks: stub, S88DawParts: stub, S88DawRows: stub, S88DawNotes: stub, S88DawSettings: stub,
   S88DawGrid: stub, S88DawMixer: stub, S88DawDevices: stub, S88Faults: { run: noop },
-  S88EnvelopeBox: { lend: noop }, S88FilterBox: { lend: noop }, S88KeptSong: { put: noop },
+  S88EnvelopeBox: { lend: noop }, S88FilterBox: { lend: noop }, S88KeptSong: { soon: noop, flush: noop },
   S88ModelPictures: {}, __JUCE__: true, innerWidth: 1200, innerHeight: 900
 });
 const song = (bpm, tempo) => {

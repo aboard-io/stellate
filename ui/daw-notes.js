@@ -179,10 +179,13 @@ function notes(body, k0 = U.k, t0 = U.t) {
   };
   const draw = () => {
     const q = pat(); if (!q || !cv.isConnected) return; const mine = hands?.now(), on = mine ? mine.on : new Set(sel()), put = mine ? mine.notes : q.notes, HT = rows.length * RH, c = on2(cv, HT), beat = cyc ? cyc.beat : beatSteps;
+    // (what is not on the piece of the grid that is drawn costs nothing)
+    const [x0, x1, y0, y1] = drawn, beside = (X, w) => X + w < x0 - 4 || X > x1 + 4, above = (Y, H) => Y + H < y0 - 4 || Y > y1 + 4;
     rows.forEach((n, r) => {
+      if (above(r * RH, RH)) return;
       if (!drum) { c.fillStyle = inKey(n) ? '#fff' : '#edf0f0'; c.fillRect(0, r * RH, W, RH); for (const q of lines) { c.fillStyle = q.on.has(n) ? `color-mix(in srgb, ${col} 15%, #fff)` : '#edf0f0'; c.fillRect(x(q.from), r * RH, x(q.to) - x(q.from), RH); } if (!lines.length && (tuned ? (n - tuned.key) % tuned.per === 0 : n % 12 === (S().key || 0))) { c.fillStyle = `color-mix(in srgb, ${col} 9%, #fff)`; c.fillRect(0, r * RH, W, RH); } return; }
       c.fillStyle = n === U.pad ? `color-mix(in srgb, ${col} 12%, #fff)` : '#fff'; c.fillRect(0, r * RH, W, RH);
-      for (let s = 0; s < len(n); ++s) { c.fillStyle = (cyc ? cyc.parts.findLastIndex(a => a <= s % spb) + (cyc.parts.length % 2 ? Math.floor(s / spb) : 0) : Math.floor(s / beat)) % 2 ? '#eff2f2' : '#e2e7e7'; c.beginPath(); c.roundRect(x(s) + 1.5, r * RH + 2, sw() - 3, RH - 4, Math.min(5, sw() / 4)); c.fill();
+      for (let s = 0; s < len(n); ++s) { if (beside(x(s), sw())) continue; c.fillStyle = (cyc ? cyc.parts.findLastIndex(a => a <= s % spb) + (cyc.parts.length % 2 ? Math.floor(s / spb) : 0) : Math.floor(s / beat)) % 2 ? '#eff2f2' : '#e2e7e7'; c.beginPath(); c.roundRect(x(s) + 1.5, r * RH + 2, sw() - 3, RH - 4, Math.min(5, sw() / 4)); c.fill();
         if (guide && guide.at.has(s % guide.len)) { c.fillStyle = 'rgba(53, 102, 191, .22)'; c.fill(); c.fillStyle = '#3566bf'; c.beginPath(); c.arc(x(s) + sw() / 2, r * RH + RH / 2, Math.min(3, sw() / 5), 0, Math.PI * 2); c.fill(); } }
     });
     if (mi.unmetered) {
@@ -211,6 +214,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     }
     for (const n of other()) { const r = rowOf(n.n); if (r < 0) continue; const X = x(at(n)) + 1.5, w = Math.max(5, n.l * sw() - 3), Y = r * RH + 1.5, H = RH - 3; c.beginPath(); c.roundRect(X, Y, w, H, Math.min(5, w / 3)); c.fillStyle = `color-mix(in srgb, ${color(t2)} 16%, #fff)`; c.fill(); c.strokeStyle = `color-mix(in srgb, ${color(t2)} 62%, #fff)`; c.lineWidth = 1.5; c.stroke(); }
     if (sung) sung.draw(c, view, seenNow(HT)); else put.forEach((n, i) => { const r = rowOf(n.n); if (r < 0) return; if (mine.out.has(i)) c.globalAlpha = 0.22; const X = x(at(n)) + 1.5, w = Math.max(5, wide(n) * sw() - 3), Y = r * RH + (drum ? 2 : 1.5), H = RH - (drum ? 4 : 3), f = n.v / 127, k = Math.min(5, w / 3);
+      if (beside(X, w) || above(Y, H)) { c.globalAlpha = 1; return; }
       c.save(); c.beginPath(); c.roundRect(X, Y, w, H, k); c.fillStyle = drum ? `color-mix(in srgb, ${col} 34%, #fff)` : `color-mix(in srgb, ${col} ${Math.round(45 + f * 55)}%, #fff)`; c.fill();
       if (drum) { c.clip(); c.fillStyle = col; c.fillRect(X, Y + H * (1 - f), w, H * f); } c.restore();
       if (n.p === 0) { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(X + 1.5, Y + 1.5, w - 3, H - 3, Math.max(0, k - 1.5)); c.fill(); if (w > 48 && H > 9) { c.fillStyle = '#555a60'; c.font = `600 ${Math.min(12, H - 1)}px "Avenir Next", system-ui, sans-serif`; c.textBaseline = 'middle'; c.fillText(msg(tr.manyVoices?.how === 'HUM' ? 'voice-note-hums' : 'voice-note-silent'), X + 6, Y + H / 2 + 0.5); } } // (it is never heard: a note under the top one, where only that is sung)
@@ -243,7 +247,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     if (sung) return;
     if (sings) sings.draw(on2(sings.el, sings.H), W);
     if (!LOUD) return pinned(); const v = on2(loud, LOUD); v.fillStyle = '#f7f8f8'; v.fillRect(0, 0, W, LOUD); v.fillStyle = '#d0d5d5'; v.fillRect(0, 0, W, 1); if (low) return low.draw(v, W, LOUD); for (let i = 0; i <= grid; i += beat) { v.fillStyle = i % spb ? '#e6eaea' : '#cdd3d3'; v.fillRect(x(i), 0, 1, LOUD); }
-    const under1 = Kit.mine(put, [...on], drum ? U.pad : undefined); put.forEach((n, i) => { if (rowOf(n.n) < 0 && !drum) return; const mine = under1(i), H = n.v / 127 * (LOUD - 8), w = clamp(sw() - 5, 4, 14); v.globalAlpha = mine ? 1 : 0.18; v.fillStyle = col; v.beginPath(); v.roundRect(x(at(n)) + 2, LOUD - H, w, H, [3, 3, 0, 0]); v.fill(); v.globalAlpha = 1; });
+    const under1 = Kit.mine(put, [...on], drum ? U.pad : undefined); put.forEach((n, i) => { if (rowOf(n.n) < 0 && !drum || beside(x(at(n)), 20)) return; const mine = under1(i), H = n.v / 127 * (LOUD - 8), w = clamp(sw() - 5, 4, 14); v.globalAlpha = mine ? 1 : 0.18; v.fillStyle = col; v.beginPath(); v.roundRect(x(at(n)) + 2, LOUD - H, w, H, [3, 3, 0, 0]); v.fill(); v.globalAlpha = 1; });
     pinned();
   };
   /** how large a step and a row are: as the zoom says, or, where it has not been set, as fits */
@@ -378,8 +382,8 @@ function notes(body, k0 = U.k, t0 = U.t) {
   cv.addEventListener('pointerdown', onNotes);
   if (sung) cv.addEventListener('dblclick', ev => { const i = hit(where(ev)); if (i >= 0 && tool() === 1) { sung.nearest(i); paint(); } });
   else {
-    cv.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch' && !space.off && hands.over(ev)) draw(); });
-    cv.addEventListener('pointerleave', () => { if (!space.off && hands.away()) draw(); });
+    cv.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch' && !space.off && hands.over(ev)) space.soon(); });
+    cv.addEventListener('pointerleave', () => { if (!space.off && hands.away()) space.soon(); });
   }
   cv.addEventListener('contextmenu', ev => { ev.preventDefault(); const w = where(ev), i = hit(w); if (sung) { sung.rightClick(view, ev, i); return draw(); }
     if (i >= 0 && !sel().includes(i)) run('sel.set', { idxs: [i] });

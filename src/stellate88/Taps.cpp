@@ -468,8 +468,7 @@ void TapBank::beginBlock(double pos16, double inc16) {
     blockPos16 = pos16;
     blockInc16 = inc16;
     blockTrackMask = 0;
-    blockGroupMask = 0;
-    blockFxMask = 0;
+    blockBusMask = 0;
     blockMaster = false;
     nBlockSlots = 0;
     nBlockSpecs = 0;
@@ -479,11 +478,8 @@ void TapBank::beginBlock(double pos16, double inc16) {
         case TAP_PLACE_TRACK:
             if (pl.index >= 0 && pl.index < 32) blockTrackMask |= (uint32_t(1u) << pl.index);
             break;
-        case TAP_PLACE_GROUP:
-            if (pl.index >= 0 && pl.index < 4) blockGroupMask = uint8_t(blockGroupMask | (1u << pl.index));
-            break;
-        case TAP_PLACE_FX:
-            if (pl.index >= 0 && pl.index < 8) blockFxMask = uint8_t(blockFxMask | (1u << pl.index));
+        case TAP_PLACE_BUS:
+            if (pl.index >= 0 && pl.index < 32) blockBusMask |= uint32_t(1u) << pl.index;
             break;
         case TAP_PLACE_MASTER:
             blockMaster = true;

@@ -93,7 +93,7 @@ for i in 0..256
 end
 setup(2, 0, "ORGAN", 76, [0, 30, 24])
 sound.init
-table.put name="PIPES" frames=[wave_, wave_]
+cube.put name="PIPES" frames=[wave_, wave_]
 op.shape operator=0 table="PIPES" x=0
 phrase.put track=2 bar=1 bars=4 text="[g3,d4,b4]@6 [a3,d4,c5]@2 [b3,d4,d5]@8 | [c4,e4,g4]@8 [b3,d4,g4]@8 | [a3,c4,e4,g4]@8 [d3,c4,f#4]@8 | [g3,b3,d4,g4]@16"
 wave_

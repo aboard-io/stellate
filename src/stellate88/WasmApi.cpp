@@ -180,15 +180,15 @@ S88_API void s88_host_clock(int valid, int playing, double bpm, double pos16) {
     else studio->engine().clearHostClock();
 }
 // STEMS, for an export (ui/export-core.js): on, each block also leaves Engine::stemCount pairs of planar channels of
-// `block` frames each: the tracks, the GROUPs, the sends' returns, the mix before the master. Returns the buffer (0: off)
+// `block` frames each: the tracks, the buses, the mix before the master. Returns the buffer (0: off)
 S88_API float* s88_stems(int on) {
     if (!studio) return nullptr;
     stems.assign(on ? size_t(s88::Engine::stemCount) * 2 * size_t(maxBlock) : 0, 0.f);
     studio->engine().setStems(on ? stems.data() : nullptr, maxBlock);
     return on ? stems.data() : nullptr;
 }
-// how the pairs are laid out: 0 the tracks, 1 the GROUPs, 2 the sends, 3 the frames of a block
-S88_API int s88_stem_layout(int k) { return k == 0 ? s88::numTracks : k == 1 ? s88::numGroups : k == 2 ? s88::numFx : maxBlock; }
+// how the pairs are laid out: 0 the tracks, 1 the buses, 3 the frames of a block
+S88_API int s88_stem_layout(int k) { return k == 0 ? s88::numTracks : k == 1 ? s88::numBuses : k == 2 ? 0 : maxBlock; }
 // A take (Take.h), in and out by its bytes: a piece put in (meta: as audioPut's), its id or -1; a part's
 // frames, 65536 to a part, interleaved (0: no such part), good until the next call
 S88_API int s88_take_put(int id, const char* meta, const float* x, int frames) {
@@ -238,6 +238,19 @@ S88_API const char* s88_status(int withTape) {
     studio->statusInto(text, withTape != 0);
     return text.c_str();
 }
+
+// The same chores, then the status in numbers: the words that have changed (Studio::statusPacket), or 0: none has
+S88_API const uint32_t* s88_status_numbers(int withTape) {
+    if (!studio) return nullptr;
+    studio->idle();
+    return studio->statusPacket(withTape != 0);
+}
+
+// Whether the engine may be left alone until it is told something (Studio::resting)
+S88_API int s88_resting() { return studio && !inOn && studio->resting() ? 1 : 0; }
+
+// (the chores alone, while nobody reads what the engine says)
+S88_API void s88_idle() { if (studio) studio->idle(); }
 
 // Engine taps (Taps.h): zero-JSON binary readout for watched places only.
 S88_API int s88_tap_watch(int placeKind, int index, int slot, int kind) {

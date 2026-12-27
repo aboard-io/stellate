@@ -14,6 +14,9 @@ function make(g) {
   const last = box => Math.max(0, g.bars() - (g.laneRoom(box) - 6) / g.barWide(box));
   /** the bars redrawn wherever they are shown, but not where they were moved by hand */
   const draw = but => g.keep(() => { for (const q of shown) if (q !== but && q.box.clientWidth) q.draw(); });
+  /** the same in the next frame, once: a hand may move more often than the page is seen */
+  let due = 0;
+  const soon = () => { due ||= requestAnimationFrame(() => { due = 0; draw(); }); };
   /** the zoom at which all of the song is seen in BOX: nothing goes further out */
   const whole = box => Math.min(1, g.zoomFor(box, g.bars()));
   /** X of the window as px of the box, which is drawn larger whole for larger type (ui/surface.js) */
@@ -22,11 +25,11 @@ function make(g) {
     return (x - r.left) * (box.clientWidth / r.width || 1);
   };
   /** the zoom K, with the bar that was at X0 px of the box at X now */
-  function about(q, k, x, x0 = x) {
+  function about(q, k, x, x0 = x, show = draw) {
     const head = g.headWide(q.box), bar = U.from + (x0 - head) / g.barWide(q.box);
     U.zoom = clamp(k, whole(q.box), MOST);
     U.from = clamp(bar - (x - head) / g.barWide(q.box), 0, last(q.box));
-    draw();
+    show();
   }
   /** what a hand does over Q: { box, view, draw, down }. down: moved up and down by so many px */
   function show(q) {
@@ -37,7 +40,7 @@ function make(g) {
         // (no further than all of the song: then the same gesture leaves for the map)
         can: times => !!q.view() && (times > 1 ? U.zoom < MOST : U.zoom > whole(q.box) + 1e-6),
         by(times, x, y, x0, y0) {
-          if (times !== 1 || x !== x0) about(q, U.zoom * times, inside(q.box, x), inside(q.box, x0));
+          if (times !== 1 || x !== x0) about(q, U.zoom * times, inside(q.box, x), inside(q.box, x0), soon);
           if (y !== y0) q.down?.((y0 - y) * (q.box.clientWidth / q.box.getBoundingClientRect().width || 1));
         },
       }),

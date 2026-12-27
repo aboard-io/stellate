@@ -53,7 +53,7 @@ A note row is `[step, pitch, length, velocity, {more}]`. The length is 1 and the
 
 ### Versions
 
-The song version is 4, in `v`. `S.migrate` in the schema and `migrateSong` in the engine both read older songs and give version 4.
+The song version is 5, in `v`. `S.migrate` in the schema and `migrateSong` in the engine both read older songs and give version 5.
 
 | Read from | What the loader folds in |
 | --- | --- |
@@ -71,7 +71,7 @@ The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold`
 
 | Field | Type | Range | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `v` | int | 1 to 4 | 4 | the version |
+| `v` | int | 1 to 5 | 5 | the version |
 | `name` | text | 24 characters | UNTITLED | |
 | `bpm` | number | 20 to 300 | 120 | the tempo |
 | `tempo`, `swell` | points, number | | none, 0 | the tempo curve, below |
@@ -85,7 +85,6 @@ The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold`
 | `tracks` | list | 1 to 8 | | |
 | `scenes`, `sections`, `curScene` | lists, int | 1 to 64, 0 to 512, 0 to 63 | | [section 11](#11-scenes-and-sections) |
 | `progs` | list | 1 to 64 | one | the chord sequences, below |
-| `fx`, `fxOrder`, `fxPin` | lists, 0 or 1 | 3 slots | | the send effects, below |
 | `perform` | object | `smooth`, `stutter`, `stutterLen` 0 to 4 | STEP, 0, 2 | [section 5](#5-parameter-ramps) |
 | `seed` | int | 0 to 1e9 | 1 | the dice of chances and mangles |
 | `tables` | list | 64 | | drawn wavetables: `name`, up to 64 `frames`, `dims` |
@@ -95,7 +94,7 @@ The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold`
 | `pron` | map | | | how the singers say a word |
 | `machine` | object | | | the cards and the converter, below |
 | `mix` | object | | | the master strip, below |
-| `groups` | list | 4 | | group buses, below |
+| `buses` | list | 16 | none | the buses, below |
 | `zones`, `loops` | lists | 8, 4 | | key zones ([section 59](singing-and-samples.md#59-key-zones)), the looper ([section 61](recording.md#61-the-looper)) |
 | `remix` | object | | | the transition played by hand, below |
 | `lossDry`, `loss` | number, list | 0 to 100, 4 | 100, none | the desk's codec loss sends |
@@ -116,19 +115,7 @@ The scales are MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN,
 
 `mix`: `consoleOn` 1 and `consoleDrive` 0 to 100 (0); `gain` -24 to 24 dB (0); `monoBass` 1 under `monoHz` 40 to 300 (120); `comp` 1 with `glue` 0 to 100 (0); `tape` 0 to 100 (0); `limiter` 1 with `ceiling` -12 to 0 dB (-1); `bits` 4 to 16 (16) with `dither` 1; and an `eq`.
 
-`fx`, one slot of three:
-
-| Field | Range | Default | Meaning |
-| --- | --- | --- | --- |
-| `type` | OFF, HALL, PLATE, ROOM, GATED, ECHO, PING-PONG, ENSEMBLE, FLANGER, PHASER, CRUSHER, DRIVE, TAPE ECHO, SHIMMER, REVERSE, SPRING, HARMONIZER, ROTARY, SPACE, RESONATOR | OFF | |
-| `p` | four, 0 to 100 | 50 | the type's own four controls |
-| `ret` | 0 to 100 | 70 | how much comes back |
-| `sync`, `div` | 0 or 1; 0 to 8 for echoes, 0 to 7 for the rest | 0 | lock the time or rate to the tempo |
-| `feed` | 0 to 100 | 0 | how much goes on into the next slot |
-
-Echo times are 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. The other rates run from 4 BARS to 1/32. `fxOrder` is the order the three slots run in.
-
-`groups`, one bus: `name`, `level` 0 to 100 (80), `pan`, `out` 0 to 4, `sends`, `sendPre`, `mute`, `solo`, its `inserts`, an `eq`, and `fbLoop` 0 to 100. [Section 35](mix.md#35-the-mixer-strips-groups-and-sends) has the desk.
+`buses`, one bus: `name`, `color`, `level` 0 to 100 (80), `pan`, `out` 0 to 16, `sends`, `sendPre`, `mute`, `solo`, its `inserts`, an `eq`, `vca` 0 to 200 (100) and `fbLoop` 0 to 100. [Section 35](mix.md#buses) has the desk, and what becomes of the `fx` and `groups` of a song of version 4 or before.
 
 `remix`: `mode`, `length` 1/4 BAR to 8 BARS (1 BAR), `quant` NOW, 1/16, BEAT, BAR or END (END), `mix` (100), `target` -1 or a track, `seed`, `slice`, `curve` LIN or EXP (EXP), `hold`, `amount` (50) and `edit`.
 
@@ -465,16 +452,16 @@ The song's default is `perform.smooth`. The voices follow a move every 16 sample
 
 ### Host parameters
 
-The plugin shows 522 parameters to its host (`numParams` in `src/stellate88/Model.h`). Their order is fixed: the first 273 cover tracks 1–16, song/returns A–C, 4 groups and master EQ, and the remaining 249 append tracks 17–32, returns D–H and 4 group VCAs so existing automation stays aligned.
+The plugin shows 538 parameters to its host (`numParams` in `src/stellate88/Model.h`). Their order is fixed: tracks 1 to 16, the song, the 16 buses and the master EQ are the first 298, and tracks 17 to 32 follow.
 
 | Parameters | For | Range (default) |
 | --- | --- | --- |
 | level, pan, cutoff, res, drive, env, decay, age, send A, B, C | each of 32 tracks (1–16 first, 17–32 appended) | level 0 to 100 (80); pan -100 to 100; cutoff 0 to 127 (110); res (10), drive, age 0 to 127; env -127 to 127; decay 0 to 100 (50); sends 0 to 100 |
-| master, return A–H | the song (A–C first, D–H appended) | 0 to 100 |
+| master | the song | 0 to 100 |
 | stutter, stutter length | the song | on or off; 1/4, 1/8, 1/16, 1/32, SHRINK (1/16) |
 | transition mode, length, mix | the song | the transitions by name; 1/4 BAR to 8 BARS (1 BAR); 0 to 100 (100) |
 | EQ low, mid, mid frequency, high | each of 32 tracks | 0 to 127 |
-| level, pan, send A, B, C, VCA | each of 4 groups (VCA appended, 0 to 200) | as a track's |
+| level, pan, VCA | each of 16 buses | level 0 to 200 (80); pan -100 to 100; VCA 0 to 200 (100) |
 | EQ low, mid, mid frequency, high | the main mix | 0 to 127 |
 
 Each track's mute is a target for a move too, but not a host parameter. The names and ranges are in `paramInfo` in `src/stellate88/Model.cpp`, and `M.PARAMS` on the screen. `src/stellate88/Perform.cpp` runs the moves.
@@ -792,7 +779,7 @@ The songs that come with it have eight tracks or fewer, and RIVER has a ninth of
 
 ### 22.8 The effects' budget
 
-`song.limits.effects` sets the cycles a sample the effects may take; without it they are free. The shared sends (up to eight) are paid first, then the groups' inserts, then the tracks' inserts in order. An insert that does not fit is passed over and marked.
+`song.limits.effects` sets the cycles a sample the effects may take; without it they are free. The buses' inserts are paid first, then the tracks' in order. An insert that does not fit is passed over and marked.
 
 | Send | Cycles | Send | Cycles |
 | --- | --- | --- | --- |
@@ -843,7 +830,7 @@ The full tables are `FX_COST` and `INS_COST` in `src/stellate88/Model.cpp`, and 
 
 ### 22.9 The CPU meter
 
-The engine times itself: each track's voices and inserts, the strips, the groups, the sends and the main mix. Once a second of audio it publishes the milliseconds of work, the longest block, the blocks that were late, and the slots in use. The `cpu` call reads it. The Studio's processor meter shows it. The code is `src/stellate88/Prof.h` and `Prof.cpp`.
+The engine times itself: each track's voices and inserts, the strips, the buses and the main mix. Once a second of audio it publishes the milliseconds of work, the longest block, the blocks that were late, and the slots in use. The `cpu` call reads it. The Studio's processor meter shows it. The code is `src/stellate88/Prof.h` and `Prof.cpp`.
 
 ### 22.10 What a voice costs
 

@@ -4,7 +4,7 @@
 let genre = {
   name: "PAVANE", group: "RENAISSANCE", year: 1551, place: "Antwerp", tempo: [60, 74],
   feel: {loose: true},
-  key: "G", scale: "dorian", tune_scale: "dorian", tuning: "MEANTONE",
+  key: "G", scale: "dorian", tune_scale: "dorian", tuning: "MEANTONE MINOR",
   harmony: {
     verse: [1, 7, 1, {chord: 5, as: "major"}, 1, 7, {chord: 5, as: "major"}, {chord: 1, as: "major"}],
     chorus: [3, 3, 7, 7, 1, 7, {chord: 5, as: "major"}, {chord: 5, as: "major"}],

@@ -12,7 +12,7 @@ const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const LAW = 2.2;
 const toLevel = up => Math.round(100 * (up / 100) ** LAW * 100) / 100, toUp = level => 100 * (clamp(level, 0, 100) / 100) ** (1 / LAW);
 /** is it a loudness, whose fader goes by toUp? A drum's in its kit is one too */
-const isLevel = at => /^((tracks|groups)\.\d+(\.kit\.\d+\.strip)?\.level|master)$/.test(at);
+const isLevel = at => /^((tracks|buses)\.\d+(\.kit\.\d+\.strip)?\.level|master)$/.test(at);
 const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { places: 1 }).replace('-', '−') : msg('track-silent');
 /** what a meter shows of a peak, 0 to 1 */
 const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
@@ -20,7 +20,7 @@ const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
 /** how wide the heads are, how high the ruler is, and the room after the last bar */
 const MORE = 24, SMALL = 640, HEAD = { big: 300, small: 138 }, RULER = { big: 66, small: 90 }, AFTER = 54;
 const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big, rulerHigh = box => box.clientWidth < SMALL ? RULER.small : RULER.big;
-/** a shared effect, a group and the master have no colour of their own */
+/** the master has no colour of its own */
 const INK = '#555a60';
 
 W.S88DawTracks = g => {
@@ -53,7 +53,7 @@ function turn() {
   if (!turned && bar >= r.to - 1 && bar < r.to - 0.02) { turned = true; M.locate({ bar: r.from, at: r.to }); }
   was = bar;
 }
-setInterval(turn, 60); // (a page that is hidden draws nothing, and its song goes on)
+M.statusTo.add(turn); addEventListener('pagehide', () => M.statusTo.delete(turn)); // (a page that is hidden draws nothing, and its song goes on)
 function toggleLoop() { if (loop.on) C.exec('transport.loopOff'); else C.exec('transport.loopBars', range()); }
 
 // ======================================================================= a head
@@ -110,7 +110,7 @@ function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, o
   h('button', { type: 'button', class: 'name', 'data-k': id, 'aria-label': said || name, 'aria-pressed': String(!!on) }, number && h('small', null, number), h('span', { class: moved ? 'moved' : null }, name), badge),
   !small && h('span', { class: 'tools' }, from, kit, moves,
     more && key('more', id + '.menu', icon('more', 16), msg('daw-menu-for', { name }), null, e => more(e.currentTarget), { 'aria-haspopup': 'menu' })),
-  h('span', { class: 'keys' + (small && (kit || midi) ? ' three' : '') }, keys, small && (kit || midi)), !small && (midi || vol), !small && !midi && pan, midi ? '' : meter(id === 'hdmaster' ? 'master' : at['data-t'] ?? at['data-bus']));
+  h('span', { class: 'keys' + (small && (kit || midi) ? ' three' : '') }, keys, small && (kit || midi)), !small && (midi || vol), !small && !midi && pan, midi ? '' : meter(at['data-t']));
   if (more) W.S88Hold.rests(el, () => more(el.querySelector('.name')));
   return el;
 }
@@ -137,8 +137,8 @@ const kitKey = (t, name, sign = kits.has(t) ? 'down' : 'fwd', at = 'tr' + t) => 
 function movedOnes() {
   return S().tracks.flatMap((_, t) => [...(g.X.under(t, 100).length ? [t] : []), ...(isKit(t) ? S().tracks[t].kit.map((_, k) => k).filter(k => g.X.own(t, k).length).map(k => g.X.laneKey(t, k)) : [])]);
 }
-/** is there a line that moves the whole song? */
-const songLanes = () => (S().automation || []).some(l => l?.target?.module === 'master');
+/** is there a line that moves a bus or the master? */
+const songLanes = () => (S().automation || []).some(l => l?.target?.module);
 /** all the automation at once: put away, or shown wherever there is some */
 A.lanesSeen = {
   any: () => [...shown].some(k => typeof k !== 'string' || kits.has(parseInt(k, 10))) || !U.songLanesOff && songLanes(),
@@ -277,29 +277,13 @@ function head(t, small) {
   const tr = S().tracks[t], name = nice(tr.name), T = ['tracks', t], midi = midiInto(t) >= 0, sound = midi ? { id: 'midi', name: msg('midi-only') } : SI.of(tr);
   const badge = midi ? h('em', { class: 'ff-badge notes' }, 'MIDI') : tr.freeze ? h('em', { class: 'ff-badge' }, W.S88Performance.frozen(tr)) : tr.free && W.S88DawFreeForm ? h('em', { class: 'ff-badge' }, W.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
   return headOf({ at: { 'data-t': t }, id: 'tr' + t, c: color(t), sign: sound.id, title: sound.name, number: t + 1, name, badge, small, moved: small && !midi && !!moving(t),
-    midi: midi && midiTo(t, 'tr' + t, small), from: !small && midiFrom(t, name), said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => choose(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),
+    midi: midi && midiTo(t, 'tr' + t, small), from: !small && midiFrom(t, name), said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => soundOf(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),
     // (what moves a sound does nothing here, unless a line was there before)
     moves: (!midi || !!moving(t)) && key('lanes' + (moving(t) ? ' has' : ''), `tr${t}.lanes`, icon('curve', 16), midi ? msg('midi-lane-idle', { to: nice(S().tracks[midiInto(t)].name) }) : moving(t) ? msg('track-automation-moving', { name, what: moving(t) }) : msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
     kit: isKit(t) && kitKey(t, name),
     keys: [mute(t, name, tr), solo(t, name, tr), !small && armed(t, name, tr)],
     vol: volume('lv' + t, name, [...T, 'level'], tr.level, color(t)), pan: place('pn' + t, name, [...T, 'pan'], tr.pan) });
 }
-/** the groups, the shared effects and the master: what the tracks go through */
-function buses(small) {
-  const s = S(), bus = (id, o) => headOf({ at: { 'data-bus': id }, id: 'hd' + id, cls: ' bus', c: INK, small, on: U.bus === id,
-    choose: () => { U.bus = id; paint(); }, open: () => openBus(id), ...o });
-  const groups = (s.groups || []).map((q, i) => {
-    const name = g.groupName(i), id = 'group' + i;
-    return bus(id, { sign: 'mixer', title: msg('surface-group'), name, off: q.mute,
-      keys: [key('m', `hd${id}.mute`, msg('daw-mute-short'), msg('daw-mute-button', { name }), q.mute, () => act('group.mute', { g: i })),
-        key('s', `hd${id}.solo`, msg('daw-solo-short'), msg('daw-solo-button', { name }), q.solo, () => act('group.solo', { g: i }))],
-      vol: volume('glv' + i, name, ['groups', i, 'level'], q.level, INK), pan: place('gpn' + i, name, ['groups', i, 'pan'], q.pan) });
-  });
-  const returns = (s.fx || []).flatMap((f, i) => f.type === 'OFF' ? [] : [bus('bus' + i, { sign: 'pad', title: msg('track-return'), name: nice(f.type),
-    keys: h('small', null, msg('track-return')), vol: volume('rlv' + i, nice(f.type), ['fx', i, 'ret'], f.ret, INK, 60) })]);
-  return [...groups, ...returns, bus('master', { sign: 'audio', title: msg('daw-master'), name: msg('daw-master'), vol: volume('mlv', msg('daw-master'), ['master'], s.master, INK, 85) })];
-}
-
 // ======================================================================= what is chosen, and what opens
 /** a track chosen. What is open under the song follows it, and nothing opens by itself */
 function choose(t) {
@@ -309,6 +293,14 @@ function choose(t) {
   A.U.track = t;
   if (['chords', 'video'].includes(U.tab)) U.tab = 'sound';
   paint();
+}
+/** a track chosen by its head: its instrument is shown under the song, or that of the track that it plays */
+function soundOf(t) {
+  const into = midiInto(t), of = into < 0 ? t : into;
+  if (U.t !== t) U.pad = 0;
+  U.mark = U.mark?.t === t ? U.mark : null;
+  U.seek = 'device' + of;
+  openAt('sound', t);
 }
 /** the part whose clip of this track is open under the song: the one there is, or else the one at the playhead, or the next */
 function partOf(t, k = U.k) {
@@ -342,7 +334,7 @@ function openAt(tab, t) {
   U.shut = false;
   paint();
 }
-/** the devices of a group, a shared effect or the master */
+/** the devices of a bus or the master */
 function openBus(id) { Object.assign(U, { bus: id, tab: 'sound', shut: false }); paint(); }
 /** a clip opened: its notes, or its wave. An empty place gets a clip first */
 function openCell(k, t) {
@@ -499,12 +491,16 @@ function parts(ppb, began, small) {
 // ======================================================================= the clips
 /** one track's clips along the song: each with its name and its notes, and a faint line where its pattern begins again */
 /** from, long: what of the song is in the picture, in px */
+/** where the picture of a row is, and how large */
+const seat = (cv, from, long, rh, plain) => {
+  g.seat(cv, long, plain ? 0.5 : rh, plain ? rh - 1 : rh);
+  cv.style.left = from + 'px';
+};
 /** the bars behind a row, the same behind tracks, returns and the master. It gives the picture to draw on. under: what is drawn first, so
  * that the lines run through it */
 function paper(cv, from, long, ppb, rh, plain, under) {
   // (nothing but the bars: one line of them, and the browser draws it as high as the row. It is the same all the way down)
-  const c = g.sized(cv, long, plain ? 0.5 : rh), end = from + long;
-  if (plain) cv.style.height = rh - 1 + 'px';
+  const c = g.sized(cv, long, plain ? 0.5 : rh, plain ? rh - 1 : rh), end = from + long;
   cv.style.left = from + 'px';
   c.translate(-from, 0);
   c.fillStyle = '#e9e7e0';
@@ -554,19 +550,20 @@ function draw(cv, t, from, long, ppb, rh) {
   c.globalAlpha = 1;
 }
 /** what is pressed on a track: its clips, and in a part where it has none, the place where one can be */
-function cells(t, ppb, began) {
+/** (their places are in bars, --bar px each: a zoom moves them all, and makes none) */
+function cells(t, began) {
   const tr = S().tracks[t], held = U.mark?.t === t && !U.bus ? U.mark : null, seen = new Map(), list = hand.clips(t);
   const own = list.map(c => {
     const i = seen.get(c.k) || 0, on = !!held && held.at >= c.from - 1e-6 && held.at < c.to - 1e-6;
     seen.set(c.k, i + 1);
     return h('button', { type: 'button', class: 'cell full', 'data-k': `c${c.k}.${t}` + (i ? '.' + i : ''), 'aria-pressed': String(on || hand.among(c)), 'data-main': on ? '' : null,
       'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: g.secName(c.k), state: 'full', pattern: c.name }),
-      style: { left: c.from * ppb + 'px', width: Math.max(4, (c.to - c.from) * ppb - 1) + 'px' }, ...hand.hears(c, () => openClip(c), on) });
+      style: { left: `calc(var(--bar) * ${c.from})`, width: `max(4px, calc(var(--bar) * ${c.to - c.from} - 1px))` }, ...hand.hears(c, () => openClip(c), on) });
   });
   const none = S().sections.map((q, k) => k).filter(k => !list.some(c => c.to > began[k] + 1e-6 && c.from < began[k] + g.secBars(S().sections[k]) - 1e-6)).map(k => {
     const on = !!held && held.at === began[k];
     return h('button', { type: 'button', class: 'cell empty', 'data-k': `c${k}.${t}`, 'aria-pressed': String(on), 'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: g.secName(k), state: 'empty', pattern: '' }),
-      style: { left: began[k] * ppb + 'px', width: g.secBars(S().sections[k]) * ppb - 1 + 'px' },
+      style: { left: `calc(var(--bar) * ${began[k]})`, width: `calc(var(--bar) * ${g.secBars(S().sections[k])} - 1px)` },
       // (with a key held the place is only chosen, for a paste. A track of recordings has no notes to begin)
       onclick: e => { if (tr.mode === 4 || e.metaKey || e.ctrlKey || e.shiftKey) chooseCell(k, t); else if (g.patAt(k, t) < 0) fillCell(k, t); },
       ondblclick: () => openCell(k, t), oncontextmenu: e => { e.preventDefault(); cellMenu(e.currentTarget, k, t); } }, on ? '+' : '');
@@ -576,16 +573,54 @@ function cells(t, ppb, began) {
 const touch = () => matchMedia('(pointer: coarse)').matches;
 
 // ======================================================================= all of it
-const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['track-instrument', 0], ['track-audio', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
+const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['track-instrument', 0], ['track-rack', 5], ['track-audio', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
 /** px: what is drawn at each side of what is seen, which a phone has less memory for. There are a dozen of these pictures or more */
 const BESIDE = 600, beside = room => Math.min(BESIDE, Math.max(120, room / 2));
+// ---- what is kept from one time to the next. An edit changes a track or two, so the rows of the others stay as they are, with their
+// pictures. The song's parts are never written in: one that is the same thing says the same (ui/os/doc/ops.js)
+let since = 0, besides = [], carried = 0; // (carried: how often a line has moved what a head shows)
+/** a number that is another once something of the song is, but its tracks, and which patterns each of them plays (patsOf) */
+function restOf(s) {
+  const all = (x, but) => Object.keys(x).filter(k => k !== but).map(k => x[k]), now = [...all({ ...s, scenes: 0 }, 'tracks'), ...s.scenes.flatMap(q => all(q, 'pats'))];
+  if (now.length !== besides.length || now.some((x, i) => x !== besides[i])) { besides = now; ++since; }
+  return since;
+}
+/** the patterns that a track plays, a part at a time */
+const patsOf = t => S().scenes.map(q => q.pats[t]).join();
+/** all is made again: other words, or a song that was written in where it is */
+const afresh = () => { besides = []; };
+W.S88L10n.onChange?.(afresh);
+W.S88Doc.listeners.push(why => { if (why === 'inplace' || why === 'load') afresh(); });
+/** the views of the song, by the box each is in: { surface, arr, left, right, rows, show(at), covers(at) } */
+const views = new WeakMap();
+/** the thing called ID in ROWS: the one there was, when all that it is made FROM is as it was, or else MAKE(the one there was) */
+function kept(rows, id, from, make) {
+  const had = rows.get(id);
+  if (had && had.from.length === from.length && had.from.every((x, i) => x === from[i])) return had.it;
+  const it = make(had?.it);
+  rows.set(id, { from, it });
+  return it;
+}
+function newView() {
+  const left = h('div', { class: 'left' }), right = h('div', { class: 'lane' }), arr = h('div', { class: 'arr' }, left, right);
+  const v = { left, right, arr, rows: new Map(), show() {}, covers: () => true, line: h('div', { class: 'head2' }) };
+  v.surface = h('div', { class: 'surface', 'data-bars': '', onscroll: () => { g.holdName(v.surface); if (!v.covers(v.surface.scrollLeft)) v.show(v.surface.scrollLeft); } }, arr);
+  return v;
+}
+/** what a track's head shows that its track does not say. (While it plays, a line moves the values in the track itself) */
+const headFrom = (t, small, all) => {
+  const s = S(), tr = s.tracks[t], tied = midiInto(t) >= 0 || E.handsOf(s, t).length > 0;
+  return [all, carried, tr, tr.level, tr.pan, tr.mute, tr.solo, tr.arm, tied && s.tracks, small, U.t === t && !U.bus, shown.has(t), kits.has(t), moving(t), g.trackSaid(t)];
+};
 /** the song in BOX, which it goes by. What it is made of, for the page to put in the box */
 function arrange(box) {
-  const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 72 : 60, began = g.starts();
-  const all = U.zoom <= Math.min(1, g.zoomFor(box, g.bars())) + 1e-6;
+  const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), heading = small ? HEAD.small : HEAD.big, rh = small ? 72 : 60, began = g.starts();
+  const all = U.zoom <= Math.min(1, g.zoomFor(box, g.bars())) + 1e-6, rest = restOf(s), dense = devicePixelRatio;
+  if (!views.has(box)) views.set(box, newView());
+  const view = views.get(box), { rows, surface } = view, heads = [], lanes = [];
   const quick = (k, label, sign, go, off, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-disabled': off == null ? null : String(!!off), onclick: go, ...more }, icon(sign, 18));
   const drop = (k, label, words, go) => h('button', { type: 'button', class: 'pl-b pl-q drop', 'data-k': k, 'aria-label': label, title: label, 'aria-haspopup': 'menu', onclick: go }, words, icon('down', 13));
-  const left = h('div', { class: 'left' }, h('div', { class: 'rowtop', style: { height: rulerHigh(box) + 'px' } },
+  heads.push(kept(rows, 'top', [rest, small, all, U.zoom >= 12, hand.snapName(), shown.size > 0, rulerHigh(box)], () => h('div', { class: 'rowtop', style: { height: rulerHigh(box) + 'px' } },
     small && h('button', { type: 'button', class: 'song', 'data-k': 'song-name', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) }, h('span', null, nice(s.name)), icon('down', 13)),
     small ? quick('rows', msg('track-lanes-over'), 'rows', e => g.X.menu(e.currentTarget, ['-', { head: msg('notes-snap') }, ...hand.snaps()]), null, { 'aria-haspopup': 'menu' }) : [
       drop('grid:snap', msg('snap-of', { to: hand.snapName() }), [h('small', null, msg('notes-snap')), hand.snapName()], e => menu(e.currentTarget, hand.snaps(), { label: msg('notes-snap') })),
@@ -593,51 +628,68 @@ function arrange(box) {
       quick('autos', msg('track-all-automation'), 'curve', () => C.exec('auto.show'), null, { 'aria-pressed': String(shown.size > 0) })],
     h('span', { class: 'sp' }),
     quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12),
-    !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit'))));
-  const right = h('div', { class: 'lane', style: { width: wide + AFTER + 'px' } }, ruler(wide, ppb, began, box));
+    !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit')))));
+  const { from, to } = range(), bars = kept(rows, 'ruler', [rest, wide, ppb, small, heading, U.k, loop.on, from, to, document.fonts?.status], () => {
+    const el = ruler(wide, ppb, began, box);
+    // (a hand moves its things about as it goes: what it leaves is not what the song says, so it is made again after that)
+    el.addEventListener('pointerdown', () => rows.delete('ruler'), true);
+    return el;
+  });
+  for (const [k, v] of Object.entries(atBar())) bars.querySelector('.nums').setAttribute(k, v);
+  lanes.push(bars);
   const put = x => {
     x.head.style.height = x.h + 'px';
-    left.append(x.head);
-    right.append(x.row);
+    heads.push(x.head);
+    lanes.push(x.row);
     // (the right button on a lane's name opens what its three dots open, or else the list of the lanes)
     const own = x.head.querySelector('.pl-b:not(.lane-x)');
     if (x.head.matches('.rh')) W.S88Hold.rests(x.head, () => (own ? own.click() : g.X.menu(x.head)));
   };
-  const lanes = g.X.top(wide, ppb);
-  lanes.forEach(put);
+  const over = g.X.top(wide, ppb);
+  over.forEach(put);
   // (the pictures are as wide as the window and a little more, wherever in the song that is: a long song close up is more than a browser can draw)
-  const pictures = [], papers = [], rows = lanes.filter(x => x.draw).map(x => x.draw), seen = { from: 0, to: 0 }, room = box.clientWidth - headWide(box), more = beside(room);
-  for (const cv of box.querySelectorAll('.track > canvas')) cv.width = cv.height = 0; // (those there were, before there are as many again)
-  const show = at => {
-    Object.assign(seen, wide <= room + 2 * more ? { from: 0, to: wide } : { from: Math.round(clamp(at - more, 0, wide - room)), to: Math.round(Math.min(wide, at + room + more)) });
-    pictures.forEach((cv, t) => draw(cv, t, seen.from, seen.to - seen.from, ppb, rh));
-    papers.forEach(cv => paper(cv, seen.from, seen.to - seen.from, ppb, rh, true));
-    rows.forEach(draw => draw(seen.from, seen.to - seen.from));
+  const room = box.clientWidth - heading, more = beside(room), at = U.from * ppb;
+  /** the pictures: what each is made from, and what draws it from one place in the song on, so many px */
+  const pictures = new Map(), hits = over.filter(x => x.draw).map(x => x.draw);
+  const covers = x => x >= view.from && (x + room <= view.to || view.to >= wide);
+  const windowAt = (x, more) => wide <= room + 2 * more ? [0, wide] : [Math.round(clamp(x - more, 0, wide - room)), Math.round(Math.min(wide, x + room + more))];
+  const show = x => {
+    // (while a hand zooms, each picture is seen for one frame: less of it is drawn beside what is seen)
+    if (!(view.ppb === ppb && view.wide === wide && view.room === room)) [view.from, view.to] = windowAt(x, Math.min(more, 200));
+    else if (!covers(x)) [view.from, view.to] = windowAt(x, more);
+    Object.assign(view, { ppb, wide, room });
+    // (all have their size before the first is drawn: a word on a picture has the browser lay the page out, if anything on it is another size)
+    for (const { cv, plain } of pictures.values()) seat(cv, view.from, view.to - view.from, rh, plain);
+    for (const [id, { cv, of, draw }] of pictures) kept(rows, id, [cv, view.from, view.to, ppb, rh, dense, ...of], () => { draw(view.from, view.to - view.from); return cv; });
+    hits.forEach(draw => draw(view.from, view.to - view.from));
   };
-  const scrolled = e => {
-    const el = e.currentTarget, at = el.scrollLeft;
-    g.holdName(el);
-    if (at < seen.from || at + room > seen.to && seen.to < wide) show(at);
-  };
-  s.tracks.forEach((_, t) => {
-    const row = h('div', { class: 'track', 'data-t': t }), cv = h('canvas');
-    row.append(cv);
-    if (g.marks.has(t)) g.marks.clips(row, t, ppb, rh); else row.append(...cells(t, ppb, began));
-    left.append(head(t, small));
-    right.append(row);
-    pictures.push(cv);
-    if (isKit(t) && kits.has(t)) drumRows(t, wide, ppb, small, put, rows);
+  s.tracks.forEach((tr, t) => {
+    const marked = g.marks.has(t), own = kept(rows, 'row' + t, [marked], () => { const cv = h('canvas'); return { cv, row: h('div', { class: 'track', 'data-t': t }, cv) }; }), { row, cv } = own;
+    const held = U.mark?.t === t && !U.bus ? U.mark : null, pats = patsOf(t);
+    P.fill(row, [cv, ...marked ? kept(rows, 'marks' + t, [rest, tr, pats, tr.mute, ppb, rh, held?.i, hand.withIt(t), g.marks.free(t), W.S88DawClips.picture.come], () => g.marks.clips(t, ppb, rh))
+      : kept(rows, 'cells' + t, [rest, tr, pats, held?.at, hand.withIt(t)], () => cells(t, began))]);
+    heads.push(kept(rows, 'head' + t, headFrom(t, small, rest), () => head(t, small)));
+    lanes.push(row);
+    pictures.set('picture' + t, { cv, plain: marked, of: [rest, tr, pats, tr.mute], draw: (from, long) => draw(cv, t, from, long, ppb, rh) });
+    if (isKit(t) && kits.has(t)) drumRows(t, wide, ppb, small, put, hits);
     if (!shown.has(t)) return;
     g.X.under(t, wide).forEach(put);
     put(lanesFoot(t, small));
   });
   put({ h: 54, row: h('div', { class: 'xrow', style: { height: '54px' } }), head: h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add',
     'aria-haspopup': 'menu', disabled: s.tracks.length >= A.maxTracks(), onclick: e => addMenu(e.currentTarget) }, icon('plus', 16), msg('track-add'))) });
-  for (const q of buses(small)) { const cv = h('canvas', { 'aria-hidden': 'true' }); papers.push(cv); left.append(q); right.append(h('div', { class: 'track bus', 'data-row': q.dataset.bus }, cv)); }
-  right.append(h('div', { class: 'head2' }));
-  show(U.from * ppb);
-  return [h('div', { class: 'surface', 'data-bars': '', onscroll: scrolled },
-    h('div', { class: 'arr' + (small ? ' small' : ''), style: { '--rh': rh + 'px', '--heads': headWide(box) + 'px' } }, left, right))];
+  view.arr.className = 'arr' + (small ? ' small' : '');
+  view.arr.style.setProperty('--rh', rh + 'px');
+  view.right.style.setProperty('--bar', ppb + 'px');
+  view.arr.style.setProperty('--heads', heading + 'px');
+  view.right.style.width = wide + AFTER + 'px';
+  P.fill(view.left, heads);
+  P.fill(view.right, [...lanes, view.line]);
+  // (what is no longer there gives its picture back at once)
+  for (const [id, { it }] of rows) if (/^row/.test(id) && !it.row.isConnected && !view.right.contains(it.row)) { it.cv.width = it.cv.height = 0; for (const k of ['row', 'cells', 'marks', 'head', 'picture']) rows.delete(k + id.slice(3)); }
+  Object.assign(view, { show, covers });
+  show(at);
+  return [surface];
 }
 
 // ======================================================================= the meters, wherever one is on the page
@@ -649,7 +701,7 @@ const heights = new WeakMap();
 function parted(e) {
   const [up, line] = ['lvl-up', 'lvl-top'].map(c => { const x = document.createElement('i'); x.className = c; return x; });
   e.replaceChildren(up, line);
-  return { v: -1, top: -1, at: 0, up, line, flat: getComputedStyle(e).getPropertyValue('--flat').trim() === '1' };
+  return { v: -1, top: -1, at: 0, up, line, flat: !!e.closest('.lr, .loud, .mxln, .near-card.strip') };
 }
 /** ms: how long the highest peak stays before it falls */
 const STAYS = 1500;
@@ -658,11 +710,13 @@ function peak(at) {
   if (at === 'master') return M.masterMeter || 0;
   if (at === 'left' || at === 'right') return M.masterLR?.[at === 'left' ? 0 : 1] || 0;
   if (at.startsWith('pad')) { const [t, pad] = at.slice(3).split('.'); return M.status?.pads?.[t]?.[pad] || 0; }
-  return (at.startsWith('group') ? M.status?.groups?.[at.slice(5)]?.peak : M.meters[at]) || 0;
+  return (at.startsWith('bus') ? M.status?.mix?.buses?.[at.slice(3)]?.peak : M.meters[at]) || 0;
 }
+/** the meters, and what the song moves by itself. Whether a meter has some way to fall */
 function frame() {
   turn();
   const on = g.playing(), fresh = on && !ran, now = performance.now();
+  let falling = false;
   ran = on;
   for (const e of document.querySelectorAll('.lvl')) {
     const loud = peak(e.dataset.m), v = Math.round(meterOf(loud) * 200) / 200, had = heights.get(e), was = had && had.up.parentNode === e ? had : parted(e);
@@ -673,8 +727,10 @@ function frame() {
     if (fresh) e.classList.remove('over');
     if (loud >= 1) e.classList.add('over');
     was.at = v >= was.top ? now : was.at; was.v = v; was.top = top; heights.set(e, was);
+    if (top > 0) falling = true;
   }
   if (on && !W.S88Plain.dragging) follow();
+  return falling;
 }
 /** The faders and the pans go where their lines go. It is only seen: what a hand set is in the song, and is shown again when it stops */
 const gone = new WeakMap();
@@ -682,13 +738,14 @@ function follow() {
   for (const [at, value] of g.X.played()) for (const e of document.querySelectorAll(`[data-k="${at}"], [data-song="${at}"]`)) {
     if (!e.sees || gone.get(e) === value) continue;
     gone.set(e, value);
+    ++carried;
     e.sees(isLevel(at) ? toUp(value) : value);
   }
 }
 Object.assign(g, { record, recording });
 /** a line of movement under the chosen track, or away again */
 const lanes = (t = U.t) => { const el = document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector(`.head[data-t="${t}"]`); if (el) lanesOf(el, t); };
-return { midiInto, midiMenu, midiTo, openInto, kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, paper, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
+return { afresh, restOf, kept, headFrom, moved: () => carried, midiInto, midiMenu, midiTo, openInto, kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, paper, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, addMenu };
 };
 Object.assign(W.S88DawTracks, { isLevel, toLevel, toUp, dbText, meterOf, headWide, INK });
 })();

@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { M, engine, clone } from './hosts-kit.mjs';
+const { asBuses } = window.S88SendsToBuses;
 const dir = new URL('../ui/songs/', import.meta.url), names = process.argv.slice(2).length ? process.argv.slice(2) : ['river', 'choir', 'turnstile'];
-const all = readdirSync(dir), songs = names.filter(n => all.includes(n + '.json')).map(n => [n, JSON.parse(readFileSync(new URL(n + '.json', dir), 'utf8'))]);
+const all = readdirSync(dir), songs = names.filter(n => all.includes(n + '.json')).map(n => [n, asBuses(JSON.parse(readFileSync(new URL(n + '.json', dir), 'utf8')))]);
 assert(songs.length, 'songs to try');
 const EDITS = {
   'a note moved': p => { const n = p.notes[0]; n.s = n.s ? n.s - 1 : 1; },
@@ -19,12 +20,12 @@ const EDITS = {
 const OTHERS = {
   'an insert added': s => { s.tracks[0].inserts = (s.tracks[0].inserts || []).concat({ on: 1, type: 'CHORUS', p: [50, 50, 50, 50], mix: 60 }); },
   'an insert taken out, and a name': s => { s.tracks[0].inserts = []; s.tracks[0].name = 'Q'; },
-  'a section longer, another sent': s => { s.sections[0].bars = (s.sections[0].bars || 1) + 1; s.fx[0] = { type: 'ECHO', p: [50, 50, 50, 50], ret: 80 }; },
+  'a section longer, another effect on a bus': s => { s.sections[0].bars = (s.sections[0].bars || 1) + 1; s.buses[0].inserts = [M.insert({ type: 'ECHO', mix: 100 })]; },
   'the key, and a key gone': s => { s.key = (s.key + 5) % 12; delete s.mix; s.seed = 7; },
   'a sound changed': s => { if (s.tracks[1] && s.tracks[0].patch) s.tracks[1].patch = clone(s.tracks[0].patch); },
   'a track that hears, plays and is tuned another way': s => { const t = s.tracks[s.tracks.length - 1]; t.div = 2; t.lyric = 'over the river'; t.tuning = { type: 'EDO', n: 19 }; t.eq = { on: 1, low: 6 }; t.groove = 40; t.follow = 'OFF'; },
   'the chords': s => { for (const q of s.progs) for (const c of q.chords) if (typeof c.deg === 'number') c.deg = c.deg % 7 + 1; },
-  'the shared effects': s => { s.fx[1] = { type: 'PINGPONG', p: [30, 60, 50, 50], ret: 90, div: 3 }; s.fxOrder = [2, 0, 1]; },
+  'the buses': s => { s.buses.reverse(); s.buses.push({ name: 'Ping', level: 90, inserts: [M.insert({ type: 'PING-PONG', mix: 100 })] }); s.tracks[0].out = 1; },
   'a colour and a picture': s => { s.tracks[0].color = 't3'; s.video = { on: 1 }; },
 };
 let tried = 0;

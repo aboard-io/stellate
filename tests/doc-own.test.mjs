@@ -20,7 +20,7 @@ const put = (song, path, value) => {
 };
 const edits = list => { for (const [path, v] of list) put(doc, path, v); return true; };
 const CALLS = {
-  settings: () => ({ songVersion: 4, mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000 }),
+  settings: () => ({ songVersion: 5, mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000 }),
   setSong: text => { doc = JSON.parse(text); return true; }, replaceSong: text => CALLS.setSong(text),
   setValues: edits, editSong: edits,
   ownSong: text => { own = text === null ? null : JSON.parse(text); return true; },
@@ -118,6 +118,15 @@ check(saved().tracks.length === 3 && doc.tracks.length === 4, 'a rack is looked 
 doc = { ...copy(saved()), name: 'HOST' }; own = whole = null; ++restored; await status(ctx); await now();
 check(M.song.name === 'HOST' && M.song.tracks.length === 3 && !Doc.looked(), 'the page has the song that the host opened');
 check(doc.name === 'HOST' && saved().tracks.length === 3 && own === null, 'and so has the plug-in');
+
+// ---- a status from before the last song, which comes after the engine has said that it has the new one
+{
+  const params = v => { const l = Array.from({ length: M.NUM_PARAMS }, (_, i) => M.paramGet(M.song, i)); l[0] = v; return l; }, tell = v => events.get('s88status')(JSON.stringify({ ...state(ctx), params: params(v) }));
+  const was = M.paramGet(M.song, 0); level(0, 33); await now(); const set = M.paramGet(M.song, 0);
+  tell(was); check(set !== was && M.paramGet(M.song, 0) === set, 'an old value that comes late is not put in the song');
+  tell(set); tell(was); check(M.paramGet(M.song, 0) === was, 'one that a host moves after that is');
+  Doc.undo(); await now();
+}
 
 // ---- the window is closed while something is looked at, and opened again
 Doc.look('RACK', newTrack, () => false); await now();

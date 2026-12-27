@@ -103,6 +103,7 @@ function record(q) {
     D.whos().find(t => !tracks.some(w => w.id === t.id))?.id : undefined;
   const now = id.startsWith('sel.') ? C.front() : undefined;
   const after = now?.track === front.track && now.pattern === front.pattern ? now.notes : undefined;
+  if (step) D.noted.add(step);
   steps.push({ id, args: A.clone(args), op: step, front, tracks, added, after, at, target, types, control, label, count: 1 });
 }
 

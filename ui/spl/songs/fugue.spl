@@ -59,7 +59,7 @@ def stride(roots)
 end
 # a voice: a track, its sound, level and pan; some hall on it; its notes written as they sound
 def voice(t, name, sound, level, pan)
-  setup(t, 0, name, level, [0, 0, 26])
+  setup(t, 0, name, level, [26])
   preset.load for="patch" name=sound track=t
   track.pan track=t value=pan
   track.follow track=t value=0
@@ -96,7 +96,7 @@ mix.gain value=5
 mix.glue value=30
 mix.tape value=20
 sequence(0, [["I", "MIN"]])
-preset.load for="fx" slot=2 name="Small hall"
+buses(["Small hall"])
 tracks(3)
 
 # ---- the alto: the first voice in

@@ -142,36 +142,32 @@
    ]
   },
   "pad.send": {
-   "about": "Sets how much of a pad goes to one of the three effects.",
+   "about": "Sets how much of a pad goes to a bus.",
    "args": {
-    "k": "The effect: 0 for A, 1 for B, 2 for C.",
+    "k": "The bus, counted from 0.",
     "value": "The amount."
    },
    "ranges": {
-    "k": "0 to 2",
     "value": "0 to 100"
    },
    "units": {
     "value": "%"
    },
-   "needs": "a track in DRUMS",
-   "example": "pad.send track=0 pad=1 send=0 value=40",
+   "needs": "a track in DRUMS, and a bus",
+   "example": "bus.add type=\"ROOM\"\npad.send track=0 pad=1 send=0 value=40",
    "see": [
     "pad.sendPre",
-    "effects",
+    "bus.add",
     "track.send"
    ]
   },
   "pad.sendPre": {
-   "about": "Switches a send of a pad between before the level and after it. Before the level, the effect stays as loud when you turn the pad down.",
+   "about": "Switches a send of a pad between before the level and after it. Before the level, the bus gets as much when you turn the pad down.",
    "args": {
-    "k": "The effect: 0 for A, 1 for B, 2 for C."
+    "k": "The bus, counted from 0."
    },
-   "ranges": {
-    "k": "0 to 2"
-   },
-   "needs": "a track in DRUMS",
-   "example": "pad.sendPre track=0 pad=1 send=0",
+   "needs": "a track in DRUMS, and a bus",
+   "example": "bus.add type=\"ROOM\"\npad.sendPre track=0 pad=1 send=0",
    "see": [
     "pad.send",
     "pad.level"

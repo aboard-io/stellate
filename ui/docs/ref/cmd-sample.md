@@ -287,7 +287,7 @@ sample.resample
 
 The song does not change.
 
-See also: [`table.cube`](cmd-table.md#table-cube), [`audio.record`](cmd-audio.md#audio-record), [Samples](../samples.md).
+See also: [`cube.capture`](cmd-table.md#cube-capture), [`audio.record`](cmd-audio.md#audio-record), [Samples](../samples.md).
 
 ## sample.toKeys
 
@@ -308,7 +308,7 @@ sample.toKeys
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "SAMPLE"
-song.tracks[2].patch.ops[0].sample: was "", now 128
+song.tracks[2].patch.ops[0].sample: was "", now 129
 song.tracks[2].patch.ops[0].rrMode: was 1, now 0
 song.tracks[2].patch.ops[0].slice: was -1, now -2
 and 3 more changes

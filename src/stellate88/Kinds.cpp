@@ -290,6 +290,10 @@ const Field STRUCK_FIELDS[] = {
     { "cons", "TREMOLO", "The tremolo built into the piano, off at 0, then deeper", 0x3 },
     { "cons", "4 FOOT", "A second choir of strings an octave up", 0x10 },
     { "cons", "OUT OF TUNE", "How far the strings of a key have slipped apart. Low: a tuned piano", 0x30000 },
+    { "cons", "PICKUPS", "Under the strings at 0, over them from 25, both from 50, one against the other from 75", 0x8 },
+    { "sub", "ROCKERS", "The four tone switches. All down at 0, then fewer, warm ones first, and none at 100: silence", 0x8 },
+    { "breath", "MUTE", "The slider at the end: free at 0, then shorter, then a dry knock", 0x8 },
+    { "dens", "TIP", "The rubber under the key. Low: new and hard. 50 as measured. High: soft, and it sticks", 0x8 },
 };
 
 // ---- WILD (docs/WILD.md, Wild.h): people, birds, machines and strange bodies, each a physical description. Every one takes

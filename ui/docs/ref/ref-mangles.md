@@ -475,7 +475,7 @@ mangle.add type="ECHO"
 song.tracks[2].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`ROLL`](ref-mangles.md#roll), [`ECHO`](ref-inserts.md#echo), [`ECHO`](ref-effects.md#echo), [`mangles`](lib-presets.md#mangles).
+See also: [`ROLL`](ref-mangles.md#roll), [`mangles`](lib-presets.md#mangles).
 
 ## DEVELOP
 

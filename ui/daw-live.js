@@ -7,12 +7,15 @@ const A = window.S88App;
 
 /** @param {{ U: any, playing: () => boolean, act: (id: string, args?: any) => any, paint: () => void }} g */
 window.S88DawLive = g => {
-  const { U } = g, { list, now, sounds, state, clear } = A.live;
+  const { U } = g;
+  // (that file is run when a set is played or shown: until then there is none)
+  const now = () => /** @type {any} */ (window.S88State.U).live || null, clear = () => { if (now()) A.live.clear(); };
+  const list = () => A.live.list(), sounds = (/** @type {number | undefined} */ bar) => A.live.sounds(bar), state = (/** @type {number} */ t, /** @type {number} */ i) => A.live.state(t, i);
   const launch = (/** @type {number} */ i) => { g.act('live.scene', { i }); g.paint(); };
   const clip = (/** @type {number} */ t, /** @type {number} */ i) => { g.act('live.clip', { t, i }); g.paint(); };
   const end = () => { g.act('live.end'); g.paint(); };
   /** the bar has come: is there something to draw? */
-  const tick = () => A.live.tick();
+  const tick = () => !!now() && A.live.tick();
   /** what is heard in each bar is kept, from the bar it was asked for in @param {number} bar */
   function keep(bar) {
     if (!U.rec) return;

@@ -82,6 +82,9 @@ module.exports = (H, assert) => {
     C.exec('edit.undo'); C.exec('edit.undo');
     undone(() => { C.exec('section.bars', { k: 0, bars: 12 }); assert.deepStrictEqual(at(4, 12, 16, 20, 24), [0.2, 0.2, 0.5, 0.8, 0.8]); });
     undone(() => { C.exec('section.remove', { k: 1 }); assert.deepStrictEqual(at(4, 8, 12), [0.2, 0.8, 0.8]); });
+    // (a rise is drawn out over the longer part, and arrives where it did. All the parts of one name go together)
+    undone(() => { C.exec('section.bars', { k: 1, bars: 16 }); assert.deepStrictEqual(at(4, 8, 16, 20, 24, 30), [0.2, 0.2, 0.5, 0.65, 0.8, 0.8]); });
+    { const l = V.clone(M.song); l.scenes[1].name = 'BUILD 1/1'; l.scenes[2].name = 'BUILD 1/2'; V.setSong(l); C.exec('section.bars', { k: 2, bars: 24, whole: true }); assert.deepStrictEqual(M.song.sections.map(x => x.bars), [8, 12, 12]); assert.deepStrictEqual(at(8, 14, 20, 32), [0.2, 0.5, 0.8, 0.8]); C.exec('edit.undo'); assert.match(C.whyNot('section.bars', { k: 1, bars: 1, whole: true }), /2 bars at least/); }
     // (one that is level stays the two points it was)
     C.exec('auto.points', { id: M.song.automation[0].id, points: [{ bar: 0, val: 0.4 }, { bar: 24, val: 0.4 }] });
     C.exec('section.move', { k: 0, to: 2 }); assert.deepStrictEqual(M.song.automation[0].points.map(p => [p.bar, p.val]), [[0, 0.4], [24, 0.4]]);

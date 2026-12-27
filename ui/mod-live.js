@@ -30,7 +30,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, f) => a + (
 /** two reports, the newer last: { st, at } */
 let older = null, newer = null;
 function hear(now) {
-  if (M.status && M.status !== newer?.st) { older = newer; newer = { st: M.status, at: now }; }
+  const s = M.status;
+  // (what is read here is kept as it was: a member that changes later is another object, ui/status.js)
+  if (s && s !== newer?.of) { older = newer; newer = { of: s, at: now, st: { pool: s.pool, lfoNow: s.lfoNow, filtPos: s.filtPos, mix: { insertNow: s.mix?.insertNow } } }; }
 }
 /** the engine is telling: one that has gone to sleep leaves its last report behind */
 const tells = now => !!newer && now - newer.at < LATE;
@@ -218,12 +220,29 @@ function scan() {
   wake();
 }
 
+/** The page has other controls than it had? These lists are the browser's own and always as the page is, so it is told by comparing them,
+ *  while the page is awake: nobody watches the document. Called too as the page is made again, so that its marks are there before it is seen */
+const LISTS = ['rg', 'rg-strip', 'fs-grip', 'fxp'].map(c => document.getElementsByClassName(c)), had = LISTS.map(() => /** @type {Element[]} */ ([]));
+function renewed() {
+  if (!g || !M.song) return;
+  let other = false;
+  LISTS.forEach((now, i) => {
+    const was = had[i], n = now.length;
+    let same = was.length === n;
+    for (let k = 0; same && k < n; ++k) same = now[k] === was[k];
+    if (!same) { had[i] = [...now]; other = true; }
+  });
+  if (other) scan();
+}
+
 // ======================================================================= the one loop
+/** the next, a beat after the last: by a timer, for a frame that is asked for is put on the screen whatever is in it */
+const later = () => { waits = W.setTimeout(() => { waits = 0; due ||= requestAnimationFrame(frame); }, BEAT - 4); };
+let waits = 0;
 const each = new Map(), spent = { ms: 0, n: 0 };
 const sounding = now => tells(now) && (M.status.transport?.playing || M.status.pool?.some(n => n > 0));
 function frame(now) {
   due = 0;
-  if (now - last < BEAT && now >= last && !dirty) { due = requestAnimationFrame(frame); return; }
   const from = performance.now();
   if (dirty) scan();
   hear(now);
@@ -234,11 +253,11 @@ function frame(now) {
   for (const m of marks) if (m.e.isConnected && seen.get(m.e)) { visible = true; m.draw(now); }
   spent.ms += performance.now() - from; spent.n++;
   // (a look over the page may have asked for the next one already)
-  if (!due && !still.matches && !document.hidden && now - hand < REST && visible) due = requestAnimationFrame(frame);
+  if (!due && !still.matches && !document.hidden && now - hand < REST && visible) later();
 }
 /** there is something to see: a hand, a sound, another page */
 function wake() {
-  if (due || document.hidden || !dirty && !each.size && !marks.length) return;
+  if (due || waits && !dirty || document.hidden || !dirty && !each.size && !marks.length) return;
   if (still.matches) { if (dirty) { dirty = false; scan(); } for (const [, go] of each) go(null); return; }
   due = requestAnimationFrame(frame);
 }
@@ -250,11 +269,7 @@ function start(page) {
   for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) W.addEventListener(e, stir, { capture: true, passive: true });
   document.addEventListener('visibilitychange', stir);
   still.addEventListener('change', () => { dirty = true; scan(); wake(); });
-  // (a page that is made again has its marks before it is seen)
-  const kind = KINDS.map(q => q[0]).join(', ');
-  new MutationObserver(list => {
-    if (list.some(q => [...q.addedNodes].some(e => e.nodeType === 1 && (e.matches(kind) || e.querySelector(kind))))) scan();
-  }).observe(document.body, { childList: true, subtree: true });
+  W.S88Frames.each(renewed);
   W.S88Doc.listeners.push((why, ops, recorded, more) => {
     if (more?.played) return;
     const now = written();
@@ -262,14 +277,15 @@ function start(page) {
     stir();
   });
   // (what the engine plays by itself wakes it too: a clip that is started from a controller)
-  W.setInterval(() => { const now = performance.now(); if (!due) hear(now); if (!due && sounding(now)) stir(); }, 200);
+  const told = () => { if (due || waits) return; const now = performance.now(); hear(now); if (sounding(now)) stir(); };
+  M.statusTo.add(told); W.addEventListener('pagehide', () => M.statusTo.delete(told));
   stir();
 }
 /** the page is asked for less movement, or rests */
 const rests = () => still.matches || performance.now() - hand > REST;
 const KEYS = ['pos', 'posY', 'posZ'];
 W.S88ModLive = {
-  start, wake, RANDOM, spent,
+  start, wake, renewed, RANDOM, spent,
   get still() { return still.matches; },
   lfo: (t, pad, i, now) => sound(t, pad, now)[i],
   each(e, go) {
@@ -285,7 +301,7 @@ W.S88ModLive = {
     const [, t, of, what, k] = at, voice = of === 'patch' && tells(performance.now()) && alive(M.status, t) && (what === 'lfo' ? M.status.lfoPos : M.cubePos)?.[t]?.[k];
     const own = KEYS.map(q => O.get(M.song, [...at, q]) ?? 0), m = KEYS.map(q => moved([...at, q].join('.')));
     if (!voice && (rests() || !m.some(Boolean))) return null;
-    const now = due ? last : performance.now();
+    const now = due || waits ? last : performance.now();
     // (a set that stands still on one of its frames is played as a plain oscillator, and then the engine says only where it was set)
     return m.map((q, i) => (voice && !(q && Math.abs(voice[i] - own[i]) < 0.01) ? voice[i] : clamp(q?.now(now) ?? own[i], 0, 127)));
   },

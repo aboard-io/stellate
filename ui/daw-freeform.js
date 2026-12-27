@@ -145,49 +145,19 @@ function markerMenu(el, atSec, paint) {
   ], { label: msg('freeform-markers') });
 }
 
-// ======================================================================= Mix plug: Group VCA / extended send buses
+// ======================================================================= Mix plug: the VCAs of the buses, and which of them the track follows
 if (window.S88Daw && window.S88Daw.plug) {
   window.S88Daw.plug('mix', g => {
-    const s = S(), gs = s.groups || [], tr = s.tracks[g.U.t], mods = [];
-    const maxFx = M.MAX_FX || 8;
-    const hasExtended = gs.length > 0 || (s.fx || []).length > 3 || (tr && (tr.sends || []).length > 3);
-    if (hasExtended || (s.fx && s.fx.length < maxFx)) {
-      const fxCount = (s.fx || []).length;
-      const sendPre = (t, i) => !!(s.tracks[t].sendPre && s.tracks[t].sendPre[i]);
+    const { t } = g.U, tr = S().tracks[t], names = (S().buses || []).map((_, k) => g.busName('bus' + k)), mods = [];
+    if (names.length) {
       mods.push({
         id: 'ff-vca',
-        name: msg('freeform-vca-buses'),
-        sections: [{
-          w: [3, 4, 5],
-          body: () => h('div', { class: 'ff-vca' },
-            gs.length ? h('div', { class: 'ff-vcalist' }, gs.slice(0, 4).map((grp, k) => knob({
-              id: 'gvca' + k,
-              label: msg('freeform-group-vca', { name: grp.name || msg('freeform-default-group', { index: k + 1 }) }),
-              min: 0,
-              max: 200,
-              def: 100,
-              value: grp.vca ?? 100,
-              color: '#4d5358',
-              shape: 'cap',
-              format: v => Units.percent(v),
-              set: (v, id) => g.act('group.vca', { g: k, value: v }, id),
-              done: g.paint,
-            }))) : h('p', { class: 'ff-mhint' }, msg('freeform-add-a-group-in-where-it')),
-            h('div', { class: 'ff-busacts' },
-              tr && h('label', { class: 'ff-inline' }, msg('freeform-track-vca'),
-                h('select', { class: 'pl-pick', 'aria-label': msg('freeform-track-vca-group'), onchange: e => g.act('track.vca', { t: g.U.t, value: +e.target.value }) },
-                  [h('option', { value: '0', selected: !(tr.vca | 0) }, msg('freeform-none')), ...gs.map((grp, k) => h('option', { value: String(k + 1), selected: (tr.vca | 0) === k + 1 }, grp.name || msg('mixing-group', { index: k + 1 })))])),
-              h('span', { class: 'ff-businfo' }, msg('freeform-buses', { fxCount, maxFx })),
-              fxCount < maxFx && h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => g.sharedMenu(e.currentTarget) }, icon('plus', 14), msg('freeform-add-send-bus'))),
-            tr && fxCount > 0 && h('div', { class: 'ff-prewrap' }, Array.from({ length: fxCount }, (_, i) => h('button', {
-              type: 'button',
-              class: 'lamp',
-              style: { '--l': '#ffd023' },
-              'aria-pressed': String(sendPre(g.U.t, i)),
-              title: msg('freeform-toggle-pre-post-fader-send-for', { value: String.fromCharCode(65 + i) }),
-              onclick: () => g.act('track.sendPre', { t: g.U.t, k: i }),
-            }, msg('freeform-pre', { value: String.fromCharCode(65 + i) }))))),
-        }],
+        name: msg('mixing-vca'),
+        sections: [{ list: [...S().buses.map((q, k) => knob({ id: 'busvca' + k, song: `buses.${k}.vca`, label: names[k], min: 0, max: 200, def: 100, value: q.vca ?? 100, color: g.busColor(k),
+          shape: 'cap', format: v => Units.percent(v), set: (v, id) => g.act('bus.vca', { g: k, value: v }, id), done: g.paint })),
+        tr && h('label', { class: 'ff-inline' }, msg('freeform-track-vca'),
+          h('select', { class: 'pl-pick', 'aria-label': msg('freeform-track-vca-bus'), onchange: e => g.act('track.vca', { t, value: +e.target.value }) },
+            [msg('freeform-none'), ...names].map((name, k) => h('option', { value: String(k), selected: (tr.vca | 0) === k }, name))))].filter(Boolean) }],
       });
     }
     return mods;

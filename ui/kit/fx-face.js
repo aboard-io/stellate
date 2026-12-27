@@ -50,11 +50,15 @@ function valueOf(q, v, nice) {
   if (/^FREQ[1-8]$/.test(q.id) && q.unit === 'Hz')
     return Math.round(r) + ' Hz';
   if (q.unit === 'Q') return +r.toFixed(2) + ' Q';
+  if (q.unit === 'note') return M().noteName(Math.round(r));
   const t = String(+big.toFixed(q.unit === '%' || size >= (q.unit === 'dB' ? 100 : 10) && more !== 'kHz' ? 0 : size >= 1 ? 1 : 2)).replace('-', '−');
   return q.unit === '%' || q.unit === ':1' || q.unit === 'x' ? t + q.unit : (t + ' ' + (more || q.unit)).trim();
 }
+/** a note by its name (A2, C#3, Eb1) or its number. null: neither */
+const noteOf = text => { const t = text.trim().toLowerCase().replace('♯', '#').replace('♭', 'b'); if (/^\d+$/.test(t)) return +t; const m = /^([a-g])([#b]?)(-?\d)$/.exec(t); if (!m) return null; const at = 'c d ef g a b'.indexOf(m[1]) + (m[2] === '#' ? 1 : m[2] ? -1 : 0); for (let n = 0; n < 128; ++n) if (M().noteName(n).toLowerCase() === 'c' + m[3]) return n + at; return null; };
 /** what a person typed, as a place for its knob. null: it cannot be read */
 function typed(q, text) {
+  if (q.unit === 'note') { const n = noteOf(text); return n == null ? null : X().knobAt(q, clamp(n, q.low, q.high)); }
   const m = /^\s*([+\-−]?[\d.,]+)\s*(k?)[a-z%:1]*\s*$/i.exec(text); if (!m) return null;
   const n = Number(m[1].replace('−', '-').replace(',', '.')) * (m[2] && q.unit === 'Hz' ? 1000 : 1); if (!Number.isFinite(n)) return null;
   return q.scale === 'plain' || bare(q) ? clamp(n, q.min, q.max) : X().knobAt(q, clamp(q.unit === 's' && /ms\s*$/i.test(text) ? n / 1000 : n, q.low, q.high));
@@ -162,7 +166,7 @@ function context(host) {
       c.audio.changed();
     },
     put(k, v, merge) {
-      const precision = sheet.picture?.kind === 'surgical' && k !== 'mix'
+      const precision = ['surgical', 'furnace'].includes(sheet.picture?.kind) && k !== 'mix'
         ? 10000 : host.fine ? 10 : 1;
       const value = Math.round(v * precision) / precision;
       ctx.change(k === 'mix' ? 'insert.mix' : 'insert.param', { ...(k !== 'mix' && { k }), value }, merge);
@@ -404,15 +408,15 @@ function face(host, o = {}) {
   // Reuse the ordinary controls for the selected band only. Keep a numbered
   // row for coincident points and for a thumb on a narrow screen.
   const lamp = !host.whole && add(onLamp(ctx));
-  const bank = sheet.picture?.kind === 'surgical';
-  const groups = bank ? [] : sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice() }))
+  const bank = sheet.picture?.kind === 'surgical', parts = sheet.picture?.kind === 'furnace'; // (parts: one part's settings at a time, ui/kit/fx-furnace.js)
+  const groups = bank || parts ? [] : sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice() }))
     .concat(host.whole ? [] : { label: '', knobs: ['mix'] });
   const row = h('div', { class: 'ff-set' });
   const aside = h('div', { class: 'ff-more' }, groups.map(g =>
     h('section', { 'aria-label': g.label || msg('fxface-more') },
       g.label && h('h3', null, g.label),
       h('div', { class: 'ff-set' }, g.knobs.map(k => add(control(ctx, k, 'S')))))));
-  let tabs, display;
+  let tabs, display, part = row;
   if (bank) {
     const numbers = Array.from({ length: 8 }, (_, i) =>
       h('button', { type: 'button', 'aria-label': msg('surgical-band', { n: i + 1 }),
@@ -489,8 +493,11 @@ function face(host, o = {}) {
       ctx.refresh();
     };
     ctx.choose(0);
+  } else if (parts) {
+    const b = root.S88Furnace.board({ ctx, sheet, h, control: k => control(ctx, k, 'S'), shown, hears: () => hears(ctx) });
+    display = b; part = null; wider.hidden = true; // (its parts first, right under the picture)
   } else row.append(...sheet.out.map((k, i) => add(control(ctx, k, i === 0))));
-  if (!bank && sheet.input) row.append(add(hears(ctx)));
+  if (!bank && !parts && sheet.input) row.append(add(hears(ctx)));
   const back = o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-back'), onclick: () => close(true) }, h('span', { class: 'ff-back', 'aria-hidden': 'true' }));
   const head = h('header', { class: 'ff-head' }, back, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), !host.single && (sheet.presets.length || sheet.declared) ? preset : null, ab, h('span', { class: 'ff-gap' }), listen, lamp, wider, !o.inline && !o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
   // (the title that opened it puts it away again)
@@ -527,12 +534,12 @@ function face(host, o = {}) {
   const bubble = h('div', { class: 'ff-bubble', 'aria-hidden': 'true', hidden: true });
   // (the picture first, in every face: then what a band is set to, under the band)
   const main = h('div', { class: 'ff-main' }, pic && h('div', { class: 'ff-pic' }, pic), display,
-    say, info, warning, hush, tabs, row, bank && aside);
+    say, info, warning, hush, tabs, part, bank && aside);
   const el = h('section', {
     class: 'ff fam-' + (sheet.family || 'none') + (o.inline ? ' inline' : ''),
     role: o.inline ? 'group' : 'dialog', 'aria-label': nameOf({ label: sheet.name }, host.nice),
     style: { '--track': host.color }
-  }, head, h('div', { class: 'ff-body' }, main, !bank && aside), bubble);
+  }, head, h('div', { class: 'ff-body' }, main, !bank && !parts && aside), bubble);
   // ---- the value over the finger, while anything is dragged
   el.addEventListener('pointerdown', e => { const s = e.target.closest('[role=slider]'); if (!s) return; let moved = false;
     const at = q => { if (!moved && Math.hypot(q.clientX - e.clientX, q.clientY - e.clientY) < 3) return; moved = true; const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1; bubble.hidden = false; bubble.replaceChildren(h('small', null, s.getAttribute('aria-label')), s.dataset.read || s.getAttribute('aria-valuetext') || ''); const w = bubble.offsetWidth / 2; bubble.style.left = clamp((q.clientX - r.left) / z, w + 6, el.offsetWidth - w - 6) + 'px'; bubble.style.top = Math.max(6, (q.clientY - r.top) / z - (q.pointerType === 'touch' ? 92 : 66)) + 'px'; };

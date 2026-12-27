@@ -462,7 +462,7 @@ note.add notes=chords(48, [[0, 14, [0, 7, 15]]])
 song.tracks[2].patterns[0].notes length: was 0, now 3
 ```
 
-See also: [`quintet`](lib-classics.md#quintet), [`cube.wander`](cmd-op.md#cube-wander).
+See also: [`quintet`](lib-classics.md#quintet), [`cube.wander`](cmd-table.md#cube-wander).
 
 ## orrery_movers
 
@@ -535,7 +535,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.keep: was 0, now 1
 song.tracks[2].patch.priority: was 0, now 1
 song.tracks[2].patch.voices: was 0, now 12
-and 8 more changes
+and 9 more changes
 ```
 
 See also: [`orrery_movers`](lib-classics.md#orrery-movers), [`orrery_moved`](lib-classics.md#orrery-moved).
@@ -627,7 +627,7 @@ song.tracks[2].mode: was 0, now 1
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 7 more changes
 ```
 
 See also: [`fourth_hand`](lib-classics.md#fourth-hand), [`eighty_five`](lib-classics.md#eighty-five).
@@ -661,7 +661,7 @@ song.tracks[2].mode: was 0, now 1
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 7 more changes
 ```
 
 See also: [`drone_lab`](lib-classics.md#drone-lab), [`eighty_five`](lib-classics.md#eighty-five).
@@ -699,7 +699,7 @@ song.tracks[1].mode: was 1, now 0
 song.tracks[1].patch.filter: was 1, now 0
 song.tracks[1].patch.ops[0].env.a: was 2, now 1
 song.tracks[1].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 7 more changes
 ```
 
 See also: [`piece85`](lib-s85.md#piece85), [`drone_lab`](lib-classics.md#drone-lab).

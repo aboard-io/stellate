@@ -34,7 +34,7 @@ Table: lfo shapes and rates
 | **EXPO RISE** | Rises slowly and then fast, and drops back at the end. |
 | **DRAWN** | Follows the steps you draw. GLIDE smooths the move into each step. |
 | **GLIDE S&H** | Moves to a new random level each cycle. GLIDE sets how much of the cycle the move takes. |
-| **CUBE** | Reads a frame of a wave set as its shape. SHAPE moves between the frames. |
+| **CUBE** | Reads a frame of a wave cube as its shape. SHAPE moves between the frames. |
 
 ## Divisions of an LFO
 
@@ -43,4 +43,4 @@ FREE, 1/32, 1/16 T, 1/16, 1/16 DOT, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/
 ## Related topics
 
 - [Modulation](../modulation.md)
-- [Cubes](../cubes.md)
+- [Wave cubes](../cubes.md)

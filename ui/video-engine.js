@@ -13,10 +13,12 @@
   };
 
 
-const W = 384;
-const H = 216;
-const MW = 192; // Ramp mask resolution (upscaled smoothly to 384x216 for 60fps)
-const MH = 108;
+// The stage's own measure, in the shape that the film has: the same area in each, so a line is as thick in all of them
+const SHAPES = { WIDE: [384, 216], TALL: [216, 384], SQUARE: [288, 288] };
+const VW = 384, VH = 216; // (what the pattern chip draws)
+let shape = 'WIDE', [W, H] = SHAPES.WIDE;
+let MW = 192; // Ramp mask resolution (upscaled smoothly to the stage's for 60fps)
+let MH = 108;
 
 const VSE_GENS = [
   'BARS', 'PLASMA', 'CYCLE', 'TUNNEL', 'STARS',
@@ -185,7 +187,7 @@ function defaultLayers() {
   return [
     { id: 'l1', name: 'L1 TOP', mute: false, solo: false, blend: 'NORMAL', opacity: 100 },
     { id: 'l2', name: 'L2 OBJ', mute: false, solo: false, blend: 'NORMAL', opacity: 100 },
-    { id: 'l3', name: 'L3 MID', mute: false, solo: false, blend: 'SCREEN', opacity: 90 },
+    { id: 'l3', name: 'L3 MID', mute: false, solo: false, blend: 'NORMAL', opacity: 100 },
     { id: 'l4', name: 'L4 BG', mute: false, solo: false, blend: 'NORMAL', opacity: 100 },
   ];
 }
@@ -432,7 +434,8 @@ function normalizeProject(raw) {
     return {
       id: (sc && sc.id) || def.id,
       name: String((sc && sc.name) || def.name).slice(0, 28),
-      bars: clamp(Math.round((sc && sc.bars) || 4), 1, 32),
+      ...(sc && sc.why ? { why: String(sc.why) } : {}),
+      bars: clamp(Math.round((sc && sc.bars) || 4), 1, 256),
       bg: (sc && typeof sc.bg === 'string' && sc.bg) || def.bg,
       color: (sc && typeof sc.color === 'string' && sc.color) || def.color,
       trans: {
@@ -451,7 +454,7 @@ function normalizeProject(raw) {
       objects,
     };
   });
-  return { v: 1, master, scenes };
+  return { v: 1, master, scenes, shape: SHAPES[raw.shape] ? raw.shape : 'WIDE' };
 }
 
 const LOOPS = ['LOOP', 'PING', 'HOLD', 'ONCE'];
@@ -524,46 +527,13 @@ function cloneScene(sc) {
   return c;
 }
 
-// The editable view is disposable. Linked pictures belong to musical scenes,
-// overrides and transitions to their occurrences, and timing to the arrangement.
+// The film that is shown: worked out from the song (ui/os/app/film-make.js) with the hand's changes over it, or a strip of its own.
 function filmProject(song) {
-  const film = song && song.film;
-  if (!film) return null;
-  if (!film.linked) return normalizeProject(JSON.parse(JSON.stringify(film)));
-  if (!song.sections.length) return null;
-  const scenes = song.sections.map((sec, i) => {
-    const sc = song.scenes.find(x => x.id === sec.scene);
-    const picture = sec.picture || sc?.picture || makeScene(i);
-    return { ...picture, name: sc?.name || picture.name, trans: sec.entrance || picture.trans };
-  });
-  const p = normalizeProject(JSON.parse(JSON.stringify({ master: film.master, scenes })));
-  p.scenes.forEach((sc, i) => {
-    const sec = song.sections[i];
-    sc.bars = sec.bars * (sec.repeat || 1);
-  });
-  return p;
-}
-function syncScenesToSong(proj, song) {
-  if (!proj || !song || !Array.isArray(song.sections) || !song.sections.length) return proj;
-  const secList = song.sections;
-  const sceneMap = new Map();
-  for (const sc of (song.scenes || [])) sceneMap.set(sc.id, sc);
-  const next = secList.map((sec, i) => {
-    const bars = Math.max(1, (sec.bars || 4) * (sec.repeat || 1));
-    const ss = sceneMap.get(sec.scene);
-    const sname = (ss && ss.name) || ('SCENE ' + (i + 1));
-    if (i < proj.scenes.length) {
-      proj.scenes[i].bars = clamp(bars, 1, 32);
-      proj.scenes[i].name = sname.slice(0, 28);
-      return proj.scenes[i];
-    }
-    const base = makeScene(i, { name: sname.slice(0, 28), bars: clamp(bars, 1, 32) });
-    base.trans.mode = i % 2 === 1 ? 'IRIS IN' : 'CROSSFADE';
-    base.trans.beats = 2;
-    return base;
-  });
-  proj.scenes = next;
-  return proj;
+  if (!song) return null;
+  const F = root.S88App?.film;
+  if (!F.linked(song)) return song.film ? normalizeProject(JSON.parse(JSON.stringify(song.film))) : null;
+  const film = song.film || {}, bars = song.sections.map(sec => Math.max(1, sec.bars || 4) * (sec.repeat || 1));
+  return normalizeProject(JSON.parse(JSON.stringify({ master: film.master || F.MASTER, shape: film.shape, scenes: song.sections.map((_, i) => ({ ...F.shotAt(song, i), bars: bars[i] })) })));
 }
 
 // ======================================================================= CACHED BUFFERS & 3D MESHES
@@ -596,8 +566,27 @@ function ensureCanvas(w, h) {
   return c;
 }
 
+/** the stage in another shape: what was made for the old one is made again */
+function setShape(name) {
+  if (!SHAPES[name] || name === shape) return;
+  shape = name;
+  [W, H] = SHAPES[name];
+  MW = W / 2;
+  MH = H / 2;
+  rt.rampCache.clear();
+  rt.q = 0;
+  rt.maskCvs = rt.fx = null;
+  retro = undefined;
+  if (root.S88VideoGPU && root.S88VideoGPU.setSize) root.S88VideoGPU.setSize(Math.round(W * SIZES[0]), Math.round(H * SIZES[0]));
+}
+/** a picture over the whole stage, or over a box round its middle: as large as it has to be, and what stands out is cut off */
+function cover(g, img, iw, ih, bw = W, bh = H, x = 0, y = 0) {
+  const k = Math.max(bw / iw, bh / ih), sw = bw / k, sh = bh / k;
+  g.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, bw, bh);
+}
+
 /** the stage's buffers, at q pixels to one of its own. All that is drawn on them is in the stage's 384 x 216 */
-function ensureBuffers(q = rt.q) {
+function ensureBuffers(q = rt.q || SIZES[pace.at]) {
   for (const k of ['A', 'B', 'M', 'T']) {
     let c = rt['buf' + k];
     if (c && rt.q === q) continue;
@@ -987,20 +976,20 @@ function tryDrawVseChip(g, gen, speed, audio, nowMs, color, obj) {
     };
     if (pixGen && pixFx && GPU.renderPixChain) {
       const cvs = GPU.renderPixChain(pixGen, pixFx, pixCtx);
-      if (cvs) { g.drawImage(cvs, 0, 0, W, H); return; }
+      if (cvs) { cover(g, cvs, cvs.width, cvs.height); return; }
     } else if (pixGen && GPU.renderPix) {
       const cvs = GPU.renderPix(pixGen, pixCtx);
-      if (cvs) { g.drawImage(cvs, 0, 0, W, H); return; }
+      if (cvs) { cover(g, cvs, cvs.width, cvs.height); return; }
     } else if (pixFx && obj && obj.fxSrc && GPU.renderPix) {
       const cvs = GPU.renderPix(pixFx, Object.assign({}, pixCtx, { src: obj.fxSrc, palette: obj.fxPalette }));
-      if (cvs) { g.drawImage(cvs, 0, 0, W, H); return; }
+      if (cvs) { cover(g, cvs, cvs.width, cvs.height); return; }
     }
   }
   if (GPU && GPU.renderVseGen && !pixFx) {
     const lv = clamp((audio && audio.level) || 0, 0, 1);
     const cvs = GPU.renderVseGen(gen || 'GLOBE', rt.timeSec, speed != null ? speed : 64, lv, color || '#55ddff');
     if (cvs) {
-      g.drawImage(cvs, 0, 0, W, H);
+      cover(g, cvs, cvs.width, cvs.height);
       return;
     }
   }
@@ -1056,14 +1045,14 @@ function tryDrawVseChip(g, gen, speed, audio, nowMs, color, obj) {
       X.tick();
     }
     const rgba = X.rgba(false);
-    if (rgba && rgba.length >= W * H * 4) {
+    if (rgba && rgba.length >= VW * VH * 4) {
       if (!rt.vseOff) {
-        rt.vseOff = ensureCanvas(W, H);
-        rt.vseImg = rt.vseOff.getContext('2d').createImageData(W, H);
+        rt.vseOff = ensureCanvas(VW, VH);
+        rt.vseImg = rt.vseOff.getContext('2d').createImageData(VW, VH);
       }
-      rt.vseImg.data.set(rgba.subarray(0, W * H * 4));
+      rt.vseImg.data.set(rgba.subarray(0, VW * VH * 4));
       rt.vseOff.getContext('2d').putImageData(rt.vseImg, 0, 0);
-      g.drawImage(rt.vseOff, 0, 0, W, H);
+      cover(g, rt.vseOff, VW, VH);
       return;
     }
   } catch (e) {}
@@ -1267,7 +1256,6 @@ function drawClipObject(g, obj, p, audio, nowMs) {
   const sc = Math.max(0.05, p.scale / 100);
   const dw = bw * sc;
   const dh = bh * sc;
-  const look = obj.clipLook || 'RAW';
 
   let srcEl = null, sx = 0, sy = 0, sw = 0, sh = 0;
   if (obj.tapePrint) {
@@ -1308,81 +1296,90 @@ function drawClipObject(g, obj, p, audio, nowMs) {
     return;
   }
 
-  // Cover-fit crop
-  const srcRatio = sw / sh, dstRatio = dw / dh;
-  let csx = sx, csy = sy, csw = sw, csh = sh;
-  if (srcRatio > dstRatio) {
-    csw = sh * dstRatio;
-    csx = sx + (sw - csw) * 0.5;
-  } else {
-    csh = sw / dstRatio;
-    csy = sy + (sh - csh) * 0.5;
-  }
-
-  if (look === 'KALEID') {
-    const hw = dw * 0.5, hh = dh * 0.5;
-    for (let my = -1; my <= 1; my += 2) {
-      for (let mx = -1; mx <= 1; mx += 2) {
-        g.save();
-        g.scale(mx, my);
-        g.drawImage(srcEl, csx, csy, csw, csh, 0, 0, hw, hh);
-        g.restore();
-      }
+  drawToned(g, obj, srcEl, sx, sy, sw, sh, dw, dh, nowMs);
+}
+/** a picture in a box round the middle, covering it, in the colours its clip look has. fold: four times, folded round the middle */
+function drawToned(g, obj, img, sx, sy, sw, sh, dw, dh, nowMs) {
+  const look = obj.clipLook || 'RAW', k = Math.max(dw / sw, dh / sh), csw = dw / k, csh = dh / k, csx = sx + (sw - csw) * 0.5, csy = sy + (sh - csh) * 0.5;
+  const box = () => g.fillRect(-dw * 0.5, -dh * 0.5, dw, dh);
+  const pic = (off = 0) => {
+    if (look !== 'KALEID' && !obj.fold) return g.drawImage(img, csx, csy, csw, csh, -dw * 0.5 + off, -dh * 0.5, dw, dh);
+    for (const my of [-1, 1]) for (const mx of [-1, 1]) {
+      g.save();
+      g.scale(mx, my);
+      g.drawImage(img, csx, csy, csw, csh, 0, 0, dw * 0.5, dh * 0.5);
+      g.restore();
     }
-  } else if (look === 'VHS') {
+  };
+  if (look === 'VHS') {
     g.save();
     g.filter = 'contrast(1.18) saturate(1.25)';
-    g.drawImage(srcEl, csx, csy, csw, csh, -dw * 0.5, -dh * 0.5, dw, dh);
+    pic();
     g.globalAlpha *= 0.35;
     g.globalCompositeOperation = 'screen';
-    const jit = Math.sin((nowMs || 0) * 0.025) * 3.5;
-    g.drawImage(srcEl, csx, csy, csw, csh, -dw * 0.5 + jit, -dh * 0.5, dw, dh);
+    pic(Math.sin((nowMs || 0) * 0.025) * 3.5);
     g.restore();
     g.fillStyle = 'rgba(0,0,0,0.22)';
     for (let y = -dh * 0.5; y < dh * 0.5; y += 3) g.fillRect(-dw * 0.5, y, dw, 1);
   } else if (look === 'DUOTONE') {
     g.save();
     g.filter = 'grayscale(1) contrast(1.4)';
-    g.drawImage(srcEl, csx, csy, csw, csh, -dw * 0.5, -dh * 0.5, dw, dh);
+    pic();
     g.filter = 'none';
     g.globalCompositeOperation = 'multiply';
     g.fillStyle = obj.color || '#38bdf8';
-    g.fillRect(-dw * 0.5, -dh * 0.5, dw, dh);
+    box();
     g.restore();
   } else if (look === 'TINT') {
-    g.drawImage(srcEl, csx, csy, csw, csh, -dw * 0.5, -dh * 0.5, dw, dh);
+    pic();
     g.save();
     g.globalCompositeOperation = 'color';
     g.globalAlpha *= 0.65;
     g.fillStyle = obj.color || '#38bdf8';
-    g.fillRect(-dw * 0.5, -dh * 0.5, dw, dh);
+    box();
     g.restore();
-  } else {
-    g.drawImage(srcEl, csx, csy, csw, csh, -dw * 0.5, -dh * 0.5, dw, dh);
-  }
+  } else pic();
 }
 
 function drawLyricsOverlay(g, lyricsState, style, font, look, color, audio, timeSec, fallbackText, yPct) {
-  const hasReal = !!(lyricsState && lyricsState.hasLyrics && (lyricsState.curLine || lyricsState.nextLine));
-  const curLine = hasReal ? String(lyricsState.curLine || '') : String(fallbackText || '').trim();
-  const nextLine = hasReal ? String(lyricsState.nextLine || '') : '';
+  const hasReal = !!(lyricsState && lyricsState.hasLyrics);
+  let curLine = hasReal ? String(lyricsState.curLine || '') : String(fallbackText || '').trim();
+  let nextLine = hasReal ? String(lyricsState.nextLine || '') : '';
   if (!curLine && !nextLine) return;
-  const words = curLine ? curLine.split(/\s+/).filter(Boolean) : [];
-  const activeIdx = hasReal ? clamp(lyricsState.activeWordIdx | 0, 0, Math.max(0, words.length - 1)) : (words.length ? Math.floor((timeSec || 0) * 1.8) % words.length : 0);
+  let words = curLine ? curLine.split(/\s+/).filter(Boolean) : [];
+  let activeIdx = hasReal ? clamp(lyricsState.activeWordIdx | 0, 0, Math.max(0, words.length - 1)) : (words.length ? Math.floor((timeSec || 0) * 1.8) % words.length : 0);
   const accent = color || '#ffbb22';
   const yCenter = clamp((yPct != null ? yPct : 82), 10, 92) * 0.01 * H;
   const beat = clamp((audio && audio.level) || 0, 0, 1);
   const stMode = LYRIC_STYLES.includes(style) ? style : 'KARAOKE';
+  // (an upright picture has room for three words of a line: those that are sung now)
+  if (W < 300 && words.length > 3 && stMode !== 'CRAWL' && stMode !== 'BIG') {
+    const from = Math.floor(activeIdx / 3) * 3;
+    words = words.slice(from, from + 3);
+    activeIdx -= from;
+    curLine = words.join(' ');
+    nextLine = '';
+  }
+  /** letters as large as they can be and still have the line on the picture */
+  const fitted = (name, px, text) => {
+    g.font = fontSpec(name, px);
+    const wide = g.measureText(text).width;
+    if (wide > W * 0.88) g.font = fontSpec(name, px * W * 0.88 / wide);
+  };
 
   g.save();
   g.globalCompositeOperation = 'source-over';
   g.textBaseline = 'middle';
 
   if (stMode === 'BIG') {
-    const wTxt = (words[activeIdx] || curLine).toUpperCase();
-    const px = Math.round(42 + beat * 16);
-    g.font = fontSpec(font || 'WIDE', px);
+    const wTxt = ((hasReal && lyricsState.group) || words[activeIdx] || curLine).toUpperCase();
+    fitted(font || 'WIDE', Math.round(42 + beat * 16), wTxt);
     g.textAlign = 'center';
+    // (a dark edge first, so it can be read on a white picture, and then the glow)
+    g.lineJoin = 'round';
+    g.lineWidth = 9;
+    g.strokeStyle = 'rgba(0,0,0,0.55)';
+    g.strokeText(wTxt, W * 0.5, H * 0.5);
     g.shadowColor = accent;
     g.shadowBlur = 16 + beat * 18;
     g.lineWidth = 4;
@@ -1419,19 +1416,12 @@ function drawLyricsOverlay(g, lyricsState, style, font, look, color, audio, time
     }
   } else if (stMode === 'SUBTITLE') {
     g.textAlign = 'center';
-    g.font = fontSpec(font || 'SANS', 16);
+    fitted(font || 'SANS', 16, curLine);
     g.lineWidth = 4;
     g.strokeStyle = 'rgba(0,0,0,0.92)';
     g.strokeText(curLine, W * 0.5, yCenter);
     g.fillStyle = accent === '#ffffff' ? '#fef08a' : '#ffffff';
     g.fillText(curLine, W * 0.5, yCenter);
-    if (nextLine) {
-      g.font = fontSpec('SANS', 11);
-      g.lineWidth = 3;
-      g.strokeText(nextLine, W * 0.5, yCenter + 17);
-      g.fillStyle = 'rgba(226,232,240,0.85)';
-      g.fillText(nextLine, W * 0.5, yCenter + 17);
-    }
   } else {
     // KARAOKE: translucent bar with word-by-word highlight
     const barH = nextLine ? 42 : 28;
@@ -1440,8 +1430,7 @@ function drawLyricsOverlay(g, lyricsState, style, font, look, color, audio, time
     g.strokeStyle = 'rgba(255,255,255,0.16)';
     g.lineWidth = 1;
     g.strokeRect(12, yCenter - barH * 0.5, W - 24, barH);
-    const px = words.length > 6 ? 13 : 16;
-    g.font = fontSpec(font || 'WIDE', px);
+    fitted(font || 'WIDE', words.length > 6 ? 13 : 16, words.join('  ').toUpperCase());
     g.textAlign = 'left';
     const gap = 6;
     const widths = words.map(w => g.measureText(w.toUpperCase()).width);
@@ -1501,6 +1490,63 @@ function fontSpec(fontName, px) {
   }
 }
 
+const LEAD = 1.12;
+/** words in their box: broken into lines at its width, and smaller until they are inside it. The widest text for its size wins */
+function setText(obj, bw, bh, width) {
+  const words = String(obj.text || '').split(/\s+/).filter(Boolean), most = obj.size || 28;
+  for (let px = most; ; px -= Math.max(1, px * 0.06)) {
+    const lines = [];
+    let wide = 0;
+    for (const w of words) {
+      const last = lines.length - 1, both = last >= 0 ? lines[last] + ' ' + w : w;
+      if (last >= 0 && width(both, px) <= bw) lines[last] = both; else lines.push(w);
+    }
+    for (const l of lines) wide = Math.max(wide, width(l, px));
+    if (px <= 9 || (wide <= bw && lines.length * px * LEAD <= bh)) return { lines, px, w: wide, h: lines.length * px * LEAD };
+  }
+}
+/** how wide letters are to their height, where nothing can be drawn to measure them */
+const LETTERS = { WIDE: 0.78, SERIF: 0.62, MONO: 0.61, TECH: 0.6, STENCIL: 0.52, ROUND: 0.62, SANS: 0.61 };
+/** the room that a thing's words take on the stage at their largest, in percent of it */
+function textBox(obj, of = shape) {
+  const [w, h] = SHAPES[of] || SHAPES.WIDE, a = obj.start || {}, z = obj.end || a, k = Math.max(a.scale ?? 100, z.scale ?? 100) / 100;
+  const set = setText(obj, (a.w ?? 40) / 100 * w, (a.h ?? 40) / 100 * h, (t, px) => t.length * px * (LETTERS[obj.font] || 0.62));
+  return { w: set.w * k / w * 100, h: set.h * k / h * 100, px: set.px * k, lines: set.lines };
+}
+/** one line of words in one of the looks @param {number} y */
+function drawLine(g, obj, txt, y, px, glow) {
+  if (obj.look === 'CHROME') {
+    const tg = g.createLinearGradient(0, y - px * 0.6, 0, y + px * 0.6);
+    tg.addColorStop(0, '#ffffff');
+    tg.addColorStop(0.45, '#7dd3fc');
+    tg.addColorStop(0.52, '#0f2744');
+    tg.addColorStop(0.7, '#fde68a');
+    tg.addColorStop(1, '#f8fafc');
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(0,0,0,0.65)';
+    g.strokeText(txt, 0, y);
+    g.fillStyle = tg;
+    g.fillText(txt, 0, y);
+  } else if (obj.look === 'NEON') {
+    g.shadowColor = obj.color || '#55ddff';
+    g.shadowBlur = 14 + glow * 16;
+    g.fillStyle = '#ffffff';
+    g.fillText(txt, 0, y);
+    g.strokeStyle = obj.color || '#55ddff';
+    g.lineWidth = 1.4;
+    g.strokeText(txt, 0, y);
+    g.shadowBlur = 0;
+  } else if (obj.look === 'OUTLINE') {
+    g.strokeStyle = obj.color || '#ffffff';
+    g.lineWidth = 2;
+    g.strokeText(txt, 0, y);
+  } else {
+    if (obj.look === 'SHADOW') { g.fillStyle = 'rgba(0,0,0,0.75)'; g.fillText(txt, px * 0.06, y + px * 0.06); }
+    g.fillStyle = obj.color || '#ffffff';
+    g.fillText(txt, 0, y);
+  }
+}
+
 function drawObject(g, obj, p, audio, nowMs, lyricsState) {
   if (!obj.visible || p.opacity <= 0.005) return;
   const cx = (p.x / 100) * W;
@@ -1529,10 +1575,14 @@ function drawObject(g, obj, p, audio, nowMs, lyricsState) {
   }
 
   if (obj.kind === 'VSE') {
-    if (Math.abs(p.x - 50) > 0.2 || Math.abs(p.y - 50) > 0.2 || Math.abs(sc - 1) > 0.01 || Math.abs(p.rot) > 0.2) {
+    if (Math.abs(p.x - 50) > 0.2 || Math.abs(p.y - 50) > 0.2 || Math.abs(sc - 1) > 0.01 || Math.abs(p.rot) > 0.2 || p.w < 99 || p.h < 99) {
       g.translate(cx, cy);
       g.rotate((p.rot * Math.PI) / 180);
       g.scale(sc, sc);
+      if (p.w < 99 || p.h < 99) {
+        g.beginPath(); g.rect(-bw / 2, -bh / 2, bw, bh); g.clip();
+        const k = Math.max(bw / W, bh / H); g.scale(k, k);
+      }
       g.translate(-W * 0.5, -H * 0.5);
     }
     tryDrawVseChip(g, obj.gen, obj.speed, audio, nowMs, obj.color, obj);
@@ -1561,10 +1611,7 @@ function drawObject(g, obj, p, audio, nowMs, lyricsState) {
     g.rotate((p.rot * Math.PI) / 180);
     g.scale(sc, sc);
     if (img && img.complete && img.naturalWidth > 0) {
-      const iw = img.naturalWidth, ih = img.naturalHeight;
-      const ratio = Math.max(W / iw, H / ih);
-      const dw = iw * ratio, dh = ih * ratio;
-      g.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+      drawToned(g, obj, img, 0, 0, img.naturalWidth, img.naturalHeight, bw, bh, nowMs);
     } else {
       const grd = g.createLinearGradient(-W * 0.5, -H * 0.5, W * 0.5, H * 0.5);
       grd.addColorStop(0, '#0c1f3d');
@@ -1639,45 +1686,12 @@ function drawObject(g, obj, p, audio, nowMs, lyricsState) {
   }
 
   if (obj.kind === 'TEXT') {
-    const px = Math.max(10, Math.round(28 * sc));
-    g.font = fontSpec(obj.font, px);
+    const set = setText(obj, bw, bh, (t, size) => { g.font = fontSpec(obj.font, size); return g.measureText(t).width; });
+    g.scale(sc, sc);
+    g.font = fontSpec(obj.font, set.px);
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    const txt = String(obj.text || 'STELLATE 88');
-    if (obj.look === 'CHROME') {
-      const tg = g.createLinearGradient(0, -px * 0.6, 0, px * 0.6);
-      tg.addColorStop(0, '#ffffff');
-      tg.addColorStop(0.45, '#7dd3fc');
-      tg.addColorStop(0.52, '#0f2744');
-      tg.addColorStop(0.7, '#fde68a');
-      tg.addColorStop(1, '#f8fafc');
-      g.lineWidth = 3;
-      g.strokeStyle = 'rgba(0,0,0,0.65)';
-      g.strokeText(txt, 0, 0);
-      g.fillStyle = tg;
-      g.fillText(txt, 0, 0);
-    } else if (obj.look === 'NEON') {
-      g.shadowColor = obj.color || '#55ddff';
-      g.shadowBlur = 14 + p.glowBoost * 16;
-      g.fillStyle = '#ffffff';
-      g.fillText(txt, 0, 0);
-      g.strokeStyle = obj.color || '#55ddff';
-      g.lineWidth = 1.4;
-      g.strokeText(txt, 0, 0);
-      g.shadowBlur = 0;
-    } else if (obj.look === 'OUTLINE') {
-      g.strokeStyle = obj.color || '#ffffff';
-      g.lineWidth = 2;
-      g.strokeText(txt, 0, 0);
-    } else if (obj.look === 'SHADOW') {
-      g.fillStyle = 'rgba(0,0,0,0.75)';
-      g.fillText(txt, 3, 3);
-      g.fillStyle = obj.color || '#ffffff';
-      g.fillText(txt, 0, 0);
-    } else {
-      g.fillStyle = obj.color || '#ffffff';
-      g.fillText(txt, 0, 0);
-    }
+    set.lines.forEach((txt, i) => drawLine(g, obj, txt, (i - (set.lines.length - 1) / 2) * set.px * LEAD, set.px, p.glowBoost));
     g.restore();
     return;
   }
@@ -1968,7 +1982,7 @@ function renderSceneTo(g, sc, localFrac, audio, nowMs, lyricsState, showAutoLyri
       g.save();
       if (p.light) g.filter = 'brightness(' + Math.max(0, 1 + p.light) + ') drop-shadow(0 0 5px ' + o.color + ')';
       const effects = o.grade || (o.fx && o.fx.length);
-      if (p.scan != null) root.S88NewSchool.raster(g, draw, p, o.color);
+      if (p.scan != null) root.S88NewSchool.raster(g, draw, p, o.color, W, H);
       else if (effects) {
         const bare = { ...o, blend: 'NORMAL' };
         throughFx(g, o, p, own, localFrac * Math.max(1, sc.bars || 4) * 4, born + p.sec, audio, (ctx, back) => {
@@ -2088,7 +2102,7 @@ function codecChange(g, a, b, trans, t, low) {
     // where the file is whole the pictures themselves are seen, as sharp as they are; where it is broken, what decodes
     const over = taken(r.second, 'mask');
     over.ctx.imageSmoothingEnabled = false;
-    ground(over).ctx.drawImage(r.second, 0, 0, r.second.width * 16 * W / GL.W, r.second.height * 16 * W / GL.W);
+    ground(over).ctx.drawImage(r.second, 0, 0, r.second.width * 16 * W / GL.W, r.second.height * 16 * H / GL.H);
     g.drawImage(a, 0, 0, W, H);
     const m = rt.ctxM === g ? rt.ctxT2 || (rt.ctxT2 = (() => { const c = ensureCanvas(1, 1); return c.getContext('2d'); })()) : rt.ctxM, w = Math.round(W * rt.q), h = Math.round(H * rt.q);
     if (m === rt.ctxT2 && m.canvas.width !== w) { m.canvas.width = w; m.canvas.height = h; }
@@ -2284,7 +2298,9 @@ function drawScenes(proj, opts, state, audio, nowMs) {
   const secs = (opts && opts.secs) || plainClock(audio).secs, clock = { start: state.start || 0, secs };
   const wasClock = was && { start: clock.start - Math.max(1, was.bars || 4), secs };
   const sceneB = (g, frac = state.localFrac) => renderSceneTo(g, sc, frac, audio, nowMs, ly, auto, clock);
-  const sceneA = (g, frac = state.prevFrac) => renderSceneTo(g, was, frac, audio, nowMs, ly, auto, wasClock);
+  // (words stand one at a time: the sung ones of the scene that leaves make way for any that the new one has)
+  const talks = was && (sc.objects || []).some(o => o.visible !== false && (o.kind === 'TEXT' || o.kind === 'LYRICS')), left = talks ? { ...was, objects: was.objects.filter(o => o.kind !== 'LYRICS') } : was;
+  const sceneA = (g, frac = state.prevFrac) => renderSceneTo(g, left, frac, audio, nowMs, ly, auto, wasClock);
   if (!was) {
     sceneB(rt.ctxA);
     return false;
@@ -2340,7 +2356,7 @@ function cancelExport() {
   rt.lastExactBar = -1;
 }
 /** the size the stage is drawn at: as large as the page can keep up with. The sound is not asked to wait */
-const SIZES = [1280 / W, 960 / W, 640 / W, 1];
+const SIZES = [1280 / VW, 960 / VW, 640 / VW, 1];
 const pace = { at: 1, slow: 0, quick: 0 };
 function paced(ms) {
   if (ms > 20) pace.slow++;
@@ -2366,6 +2382,7 @@ function waitAll(list, signal) {
 async function exactFrame(proj, opts, canvas) {
   const signal = opts && opts.signal;
   if (signal && signal.aborted) { cancelExport(); return null; }
+  setShape(proj.shape || 'WIDE');
   ensureBuffers(SIZES[0]);
   const audio = (opts && opts.audio) || { level: 0, bpm: 120 }, state = stateOf(proj, opts);
   const secs = (opts && opts.secs) || plainClock(audio).secs;
@@ -2387,6 +2404,7 @@ async function exactFrame(proj, opts, canvas) {
       if (signal && signal.aborted) return null;
       // The room's own stage draws with these same canvases while this waits, at a size of its own. So each try sets
       // everything out again, and nothing is left set while it waits
+      setShape(proj.shape || 'WIDE');
       ensureBuffers(SIZES[0]);
       rt.timeSec = timeSec;
       rt.exact = true;
@@ -2410,6 +2428,7 @@ async function exactFrame(proj, opts, canvas) {
 function renderFrame(proj, opts, targetCanvas, miniCanvas) {
   if (!proj || !Array.isArray(proj.scenes) || !proj.scenes.length) return null;
   const began = typeof performance !== 'undefined' ? performance.now() : 0, exact = !!(opts && opts.exact);
+  setShape(proj.shape || 'WIDE');
   ensureBuffers(exact ? SIZES[0] : SIZES[pace.at]);
   if (!rt.ctxA || !rt.ctxB) return null;
   const audio = (opts && opts.audio) || { level: 0, bins: null, scope: null, bpm: 120 };
@@ -2539,6 +2558,8 @@ function sceneReady(sc, frac = 0.45) {
   }
   return ok && beats > 0;
 }
+/** a sound for the line that draws one, in a picture where nothing plays */
+const HUM = Float32Array.from({ length: 512 }, (_, i) => 0.6 * Math.sin(i / 512 * Math.PI) * Math.sin(i * 0.09));
 /** draw a scene as it is at `frac` of its length, its clock at `sec`. false: a picture it needs has not come yet */
 function still(canvas, sc, frac, sec, cv) {
   if (!sceneReady(sc, frac)) return false;
@@ -2549,7 +2570,7 @@ function still(canvas, sc, frac, sec, cv) {
   try {
     const g = canvas.getContext('2d');
     if ((sc.objects || []).some(o => o.kind === 'VSE')) { rt.vseLastTick = -1e9; rt.vseLastGen = ''; }
-    renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: null, bpm: 120, cv }, sec * 1000, null, false);
+    renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: HUM, bpm: 120, cv }, sec * 1000, null, false);
   } finally { rt.timeSec = was; rt.vseLastTick = tick; rt.vseLastGen = ''; rt.still = wasStill; }
   return true;
 }
@@ -2591,167 +2612,11 @@ function hitTestObject(proj, sceneIdx, localFrac, stageX, stageY) {
   return null;
 }
 
-// ======================================================================= WEIRD GENRE VIDEO COMPOSER
-function songHasAnyLyrics(song) {
-  if (!song || !Array.isArray(song.tracks)) return false;
-  for (const tr of song.tracks) {
-    if (!tr || !Array.isArray(tr.patterns)) continue;
-    for (const pat of tr.patterns) {
-      if (!pat || !Array.isArray(pat.notes)) continue;
-      for (const n of pat.notes) {
-        if (n && typeof n.w === 'string' && n.w.trim()) return true;
-      }
-    }
-  }
-  return false;
-}
-
-const WEIRD_SOLIDS = [
-  'CREATURES/DUCK', 'CREATURES/SHARK', 'CREATURES/WHALE', 'CREATURES/PENGUIN', 'CREATURES/OWL', 'CREATURES/SNAIL',
-  'FOOD/PINEAPPLE', 'FOOD/BANANA', 'FOOD/PUMPKIN', 'FOOD/STRAWBERRY', 'FOOD/BROCCOLI', 'FOOD/CORN',
-  'PRIMITIVES/TEAPOT', 'VEHICLES/SUBMARINE', 'VEHICLES/RACE CAR', 'VEHICLES/TRAIN', 'VEHICLES/SAILBOAT',
-  'FURNITURE/CHAIR', 'FURNITURE/SOFA', 'ARCHITECTURE/CASTLE TOWER', 'ARCHITECTURE/SPIRAL STAIRS',
-  'SYMBOLS/STAR 5', 'SYMBOLS/HEART', 'SYMBOLS/MOON',
-  'POLYHEDRA/ICOSIDODECAHEDRON', 'POLYHEDRA/SNUB CUBE',
-  'ABSTRACT/TORUS KNOT 3-5', 'ABSTRACT/TREFOIL', 'NATURE/PALM', 'NATURE/LOLLIPOP TREE',
-];
-
-const WEIRD_PHOTOS = [
-  'office-cubicle.png', 'staff-meeting.png', 'astronaut.png', 'dolphin.png', 'bread-basket.png',
-  'tabby-cat.png', 'handshake.png', 'shuttle-launch.png', 'sunflowers.png', 'coffee-cup.png',
-  'galaxy.png', 'city-at-night.png',
-];
-
-const WEIRD_TITLES = [
-  'CHANNEL 88', 'PLEASE STAND BY', 'LATE NIGHT TRANSMISSION', 'DUCK ALERT', 'MOOD: SYNCHRONIZED',
-  'NOT A DRILL', 'LIVE FROM ORBIT', 'TAPE LOOP 04', 'SIGNAL LOST', 'BROADCAST BEGINS',
-];
-
-const WEIRD_TRANS = ['SPIRAL', 'STAR', 'IRIS IN', 'CLOCK', 'CHECKER', 'DIAMOND', 'BLINDS H', 'BARN DOOR', 'ZOOM', 'CROSSFADE', 'WIPE DIAG'];
-
-function composeVideoForSong(song, genreName, seed) {
-  const gStr = String(genreName || (song && song.genre) || '').toUpperCase();
-  const sName = String((song && (song.name || song.title)) || gStr || 'STELLATE 88').toUpperCase().slice(0, 22);
-  let h = (Number(seed) || 1) * 2654435761;
-  for (let i = 0; i < gStr.length; i++) h = Math.imul(h ^ gStr.charCodeAt(i), 2246822519);
-  for (let i = 0; i < sName.length; i++) h = Math.imul(h ^ sName.charCodeAt(i), 3266489917);
-  const rand = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const pick = arr => arr[Math.floor(rand() * arr.length) % arr.length];
-
-  // Soft genre palette & mood bias
-  let bgPool = ['#050914', '#12051f', '#02151a', '#1a0612', '#0b101e', '#141006'];
-  let palPool = ['#55ddff', '#ffbb22', '#ff44aa', '#99ff66', '#a78bfa', '#ff6644'];
-  let genBias = ['GRID', 'TUNNEL', 'PLASMA', 'GLOBE', 'LASER', 'FLARE', 'STARS', 'SWOOP', 'CYCLE', 'CUBE', 'NOISE', 'BARS'];
-  if (/SYNTH|OUTRUN|VAPOR|WAVE/.test(gStr)) { palPool = ['#ff44aa', '#55ddff', '#a78bfa', '#ffbb22']; genBias = ['GRID', 'TUNNEL', 'GLOBE', 'LASER', 'STARS']; }
-  else if (/ACID|TECHNO|RAVE|HOUSE|DRUM/.test(gStr)) { palPool = ['#99ff66', '#ff44aa', '#ffbb22', '#55ddff']; genBias = ['LASER', 'TUNNEL', 'CUBE', 'CYCLE', 'PLASMA', 'NOISE']; }
-  else if (/JAZZ|LOUNGE|SOUL|FUNK|DISCO/.test(gStr)) { palPool = ['#ffbb22', '#ff6644', '#a78bfa', '#55ddff']; genBias = ['SWOOP', 'FLARE', 'PLASMA', 'GLOBE', 'BARS']; }
-  else if (/AMBIENT|SPACE|DUB|CHILL|DRONE/.test(gStr)) { palPool = ['#38bdf8', '#a78bfa', '#99ff66', '#ffffff']; genBias = ['STARS', 'PLASMA', 'GLOBE', 'CYCLE', 'FLARE']; }
-  else if (/CHIP|LO.?FI|BIT|ARCADE|GAME/.test(gStr)) { palPool = ['#99ff66', '#ffbb22', '#55ddff', '#ff44aa']; genBias = ['CUBE', 'BARS', 'GRID', 'STARS', 'NOISE']; }
-
-  const hasLyrics = songHasAnyLyrics(song);
-  const sceneMap = new Map();
-  if (song && Array.isArray(song.scenes)) for (const ss of song.scenes) sceneMap.set(ss.id, ss);
-  const secs = (song && Array.isArray(song.sections) && song.sections.length)
-    ? song.sections
-    : [{ name: 'INTRO', bars: 4 }, { name: 'VERSE', bars: 4 }, { name: 'DROP', bars: 4 }, { name: 'OUTRO', bars: 4 }];
-
-  const scenes = secs.map((sec, i) => {
-    const ss = sceneMap.get(sec.scene);
-    const scName = String((ss && ss.name) || sec.name || ('SCENE ' + (i + 1))).slice(0, 24);
-    const bars = clamp(Math.round((sec.bars || 4) * (sec.repeat || 1)), 1, 32);
-    const c1 = pick(palPool);
-    const c2 = pick(palPool);
-    const bg = pick(bgPool);
-    const clip = pick(BUILTIN_CLIPS);
-    const clip2 = pick(BUILTIN_CLIPS);
-    const solid = pick(WEIRD_SOLIDS);
-    const photo = pick(WEIRD_PHOTOS);
-    const gen = pick(genBias);
-    const title = i === 0 ? sName : (rand() < 0.55 ? scName.toUpperCase() : pick(WEIRD_TITLES));
-    const recipe = (i + Math.floor(rand() * 12)) % 10;
-    const objs = [];
-
-    if (recipe === 0) {
-      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: pick(CLIP_LOOKS), color: c1, rate: 0.75 + Math.floor(rand() * 3) * 0.25 }));
-      objs.push(makeObject('SOLID3D', 1, { solid, color: c2, style: pick(['FILL', 'NEON', 'WIRE']), spin: (rand() < 0.5 ? 1 : -1) * (40 + Math.floor(rand() * 50)) }));
-      objs.push(makeObject('TEXT', 0, { text: title, font: pick(FONT_MODES), look: pick(LOOK_MODES), color: c1, start: { x: 50, y: 18, w: 80, h: 16, scale: 95, opacity: 90 }, end: { x: 50, y: 18, w: 80, h: 16, scale: 105, opacity: 100 } }));
-    } else if (recipe === 1) {
-      objs.push(makeObject('VSE', 3, { gen, speed: 50 + Math.floor(rand() * 60), color: c1 }));
-      objs.push(makeObject('CLIP', 2, { clip: clip.file, clipLook: 'VHS', blend: 'SCREEN', start: { x: 74, y: 36, w: 42, h: 42, scale: 95, rot: -6, opacity: 88 }, end: { x: 72, y: 38, w: 42, h: 42, scale: 110, rot: 5, opacity: 92 } }));
-      objs.push(makeObject('SOLID3D', 1, { solid, color: c2, style: 'WIRE', spin: 72, start: { x: 34, y: 50, w: 42, h: 42, scale: 92, rx: 18, ry: 0, opacity: 100 }, end: { x: 38, y: 48, w: 42, h: 42, scale: 112, rx: 28, ry: 260, opacity: 100 } }));
-    } else if (recipe === 2) {
-      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: 'KALEID', color: c1, loop: 'PING' }));
-      objs.push(makeObject('WAVE', 2, { color: c2, style: 'NEON', start: { x: 50, y: 50, w: 94, h: 36, scale: 100, opacity: 90 }, end: { x: 50, y: 50, w: 94, h: 36, scale: 100, opacity: 95 } }));
-      objs.push(makeObject('TEXT', 0, { text: title, font: 'STENCIL', look: 'NEON', color: c1, start: { x: 50, y: 20, w: 80, h: 16, scale: 95, opacity: 100 }, end: { x: 50, y: 20, w: 80, h: 16, scale: 105, opacity: 100 } }));
-    } else if (recipe === 3) {
-      objs.push(makeObject('PHOTO', 3, { name: photo.replace(/\.[^.]+$/, ''), photo, start: { x: 50, y: 50, w: 100, h: 100, scale: 104, opacity: 88 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 120, opacity: 92 } }));
-      objs.push(makeObject('SOLID3D', 1, { solid, color: c1, style: 'FILL', spin: 55, start: { x: 28, y: 50, w: 38, h: 38, scale: 90, rx: 14, ry: 0, opacity: 100 }, end: { x: 72, y: 46, w: 38, h: 38, scale: 112, rx: 24, ry: 300, opacity: 100 } }));
-      objs.push(makeObject('VSE', 2, { gen: 'STARS', speed: 48, blend: 'ADD', start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 45 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 55 } }));
-    } else if (recipe === 4) {
-      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: 'DUOTONE', color: c1, rev: rand() < 0.4 }));
-      objs.push(makeObject('CLIP', 2, { clip: clip2.file, clipLook: 'RAW', blend: 'DIFFERENCE', start: { x: 50, y: 50, w: 66, h: 66, scale: 92, rot: -4, opacity: 72 }, end: { x: 50, y: 50, w: 66, h: 66, scale: 112, rot: 4, opacity: 78 } }));
-      objs.push(makeObject('RING', 1, { color: c2, style: 'NEON', react: 'SCALE' }));
-    } else if (recipe === 5) {
-      objs.push(makeObject('VSE', 3, { gen, speed: 68, color: c1 }));
-      objs.push(makeObject('BARSEQ', 2, { color: c2, style: 'NEON' }));
-      objs.push(makeObject('SOLID3D', 1, { solid, color: c1, style: 'NEON', spin: -64 }));
-      objs.push(makeObject('TEXT', 0, { text: title, font: 'WIDE', look: 'CHROME', start: { x: 50, y: 18, w: 80, h: 16, scale: 90, opacity: 100 }, end: { x: 50, y: 18, w: 80, h: 16, scale: 104, opacity: 100 } }));
-    } else if (recipe === 6) {
-      objs.push(makeObject('CLIP', 3, { clip: 'f-countdown', clipLook: 'TINT', color: c1, fit: 16 }));
-      objs.push(makeObject('SOLID3D', 1, { solid: 'ABSTRACT/TORUS KNOT 3-5', color: c2, style: 'WIRE', spin: 82 }));
-      objs.push(makeObject('SOLID3D', 2, { solid, color: c1, style: 'FILL', spin: -52, start: { x: 24, y: 68, w: 28, h: 28, scale: 85, rx: 10, ry: 0, opacity: 92 }, end: { x: 76, y: 32, w: 28, h: 28, scale: 105, rx: 32, ry: 320, opacity: 92 } }));
-    } else if (recipe === 7) {
-      objs.push(makeObject('VSE', 3, { gen: 'PLASMA', speed: 62, color: c1 }));
-      objs.push(makeObject('CLIP', 2, { clip: 'singalong', clipLook: 'VHS', blend: 'SCREEN', start: { x: 50, y: 50, w: 86, h: 86, scale: 100, opacity: 70 }, end: { x: 50, y: 50, w: 86, h: 86, scale: 112, opacity: 78 } }));
-      objs.push(makeObject('SOLID3D', 1, { solid, color: c2, style: 'FILL', spin: 48 }));
-    } else if (recipe === 8) {
-      objs.push(makeObject('CLIP', 3, { clip: 'f-weather', clipLook: 'RAW' }));
-      objs.push(makeObject('SOLID3D', 1, { solid: 'VEHICLES/SUBMARINE', color: '#ffbb22', style: 'FILL', spin: 38, start: { x: 18, y: 46, w: 42, h: 42, scale: 90, rx: 8, ry: 20, opacity: 100 }, end: { x: 82, y: 50, w: 42, h: 42, scale: 105, rx: 14, ry: 160, opacity: 100 } }));
-      objs.push(makeObject('TEXT', 0, { text: 'FORECAST: ' + gStr.slice(0, 12), font: 'MONO', look: 'SOLID', color: '#99ff66', start: { x: 50, y: 18, w: 86, h: 14, scale: 95, opacity: 100 }, end: { x: 50, y: 18, w: 86, h: 14, scale: 95, opacity: 100 } }));
-    } else {
-      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: 'TINT', color: c2 }));
-      objs.push(makeObject('TORUS3D', 2, { color: c1, style: 'WIRE', react: 'SCALE', start: { x: 50, y: 48, w: 56, h: 56, scale: 90, rx: 24, ry: 0, opacity: 80 }, end: { x: 50, y: 48, w: 56, h: 56, scale: 118, rx: 64, ry: 260, opacity: 90 } }));
-      objs.push(makeObject('SOLID3D', 1, { solid, color: c2, style: 'FILL', spin: 60 }));
-    }
-
-    if (hasLyrics) {
-      objs.push(makeObject('LYRICS', 0, {
-        name: 'Lyrics',
-        lyricStyle: i % 3 === 1 ? 'MTV' : (i % 3 === 2 ? 'SUBTITLE' : 'KARAOKE'),
-        color: c1,
-        font: 'WIDE',
-        start: { x: 50, y: 83, w: 92, h: 20, scale: 100, opacity: 100 },
-        end: { x: 50, y: 83, w: 92, h: 20, scale: 100, opacity: 100 },
-      }));
-    }
-
-    return makeScene(i, {
-      name: scName,
-      bars,
-      bg,
-      color: c1,
-      trans: {
-        mode: i === 0 ? 'CUT' : pick(WEIRD_TRANS),
-        beats: i === 0 ? 1 : (rand() < 0.5 ? 2 : 3),
-        soft: 18 + Math.floor(rand() * 26),
-        border: rand() < 0.65 ? 3 : 0,
-        bcol: c2,
-        angle: Math.floor(rand() * 360),
-        rev: rand() < 0.3,
-      },
-      objects: objs,
-    });
-  });
-
-  return {
-    v: 2,
-    master: { trails: rand() < 0.4 ? 22 : 12, bloom: 30, vignette: 32, scan: rand() < 0.35, guides: true, showLyrics: true },
-    scenes,
-  };
-}
-
 root.S88VideoEngine = {
-  W, H,
+  get W() { return W; }, get H() { return H; },
+  SHAPES, setShape, textBox,
+  /** a film as it comes out of the machine: [across, down] */
+  sizeOf: name => (SHAPES[name] || SHAPES.WIDE).map(n => Math.round(n * SIZES[0])),
   VSE_GENS,
   BLEND_MODES,
   STYLE_MODES,
@@ -2773,10 +2638,9 @@ root.S88VideoEngine = {
   cloneObject,
   cloneScene,
   createDefaultProject,
-  composeVideoForSong,
   normalizeProject,
   normalizeObject,
-  filmProject, syncScenesToSong,
+  filmProject,
   totalBars,
   evalObject,
   resolveAtBar,

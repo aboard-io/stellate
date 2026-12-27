@@ -56,7 +56,7 @@
     "universal-gm:neural9_core_voices",
     "universal-gm:neural9_instrument"
    ],
-   "notes": "They are 0 acoustic, 1 analog, 2 FM, 3 wavetable, 4 granular, 5 plucked and bowed, and 6 bells. Then come 7 voice, 8 West Coast, 9 samples, 10 additive and organ, and 11 wave cubes."
+   "notes": "They are 0 acoustic, 1 analog, 2 FM, 3 wave cube, 4 granular, 5 plucked and bowed, and 6 bells. Then come 7 voice, 8 West Coast, 9 samples, 10 additive and organ, and 11 wave cubes."
   },
   "physical_model_presets": {
    "about": "Lists the modelled instruments of core 0, such as a grand piano, guitars, brass, saxophones and organs.",

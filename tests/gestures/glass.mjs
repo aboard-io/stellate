@@ -12,7 +12,11 @@ class Ears {
   #all = [];
   addEventListener(kind, f, o) { this.#all.push({ kind, f, capture: o === true || !!o?.capture, once: !!o?.once }); }
   removeEventListener(kind, f, o) { const capture = o === true || !!o?.capture; this.#all = this.#all.filter(q => !(q.kind === kind && q.f === f && q.capture === capture)); }
-  hear(e, capture) { for (const q of [...this.#all]) if (q.kind === e.type && (capture == null || q.capture === capture) && !e.stoppedNow) { if (q.once) this.#all = this.#all.filter(x => x !== q); q.f.call(this, e); } }
+  hear(e, capture) {
+    for (const q of [...this.#all]) if (q.kind === e.type && (capture == null || q.capture === capture) && !e.stoppedNow) { if (q.once) this.#all = this.#all.filter(x => x !== q); q.f.call(this, e); }
+    // (what a script has set as e.onclick hears it too, as in a browser)
+    if (capture !== true && !e.stoppedNow) this['on' + e.type]?.(e);
+  }
 }
 // The selectors that the page's own code asks with: a tag, classes, an id, attributes, :not() and :is(), and what is in what.
 const outside = (s, mark) => { const parts = ['']; let deep = 0; for (const c of s) { if ('([' .includes(c)) ++deep; if (')]'.includes(c)) --deep; if (c === mark && !deep) parts.push(''); else parts[parts.length - 1] += c; } return parts.map(x => x.trim()).filter(Boolean); };

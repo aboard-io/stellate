@@ -1,6 +1,6 @@
 // PDC: the delay compensation (docs/STELLATE88.md section 69). An insert that reports latency (latency(), in samples)
 // makes its track late; the engine delays the paths that are early so everything meets in time at each place signals
-// add: the tracks into a GROUP, the tracks and GROUPs into the sends and the master, the KEY into the insert it keys.
+// add: the tracks into a bus, the tracks and buses into the sends and the master, the KEY into the insert it keys.
 // A PdcLine is one such delay: a ring as long as the song may need (one or two channels), made off the audio thread
 // (Engine::setSnapshot) for a song that has latency, and given back with it (Part.h). A change of its
 // delay crossfades the old read into the new over PDC_FADE samples: no click. At a delay of 0 it leaves the signal as
@@ -78,7 +78,7 @@ struct PdcSlot {
 };
 
 // the meters as heard (section 69): each block's peaks kept, a row a block, and read back where the output is. A meter
-// taken on a path the PDC delays later (a track into a GROUP, a split pad, an insert's reduction) reads the row from
+// taken on a path the PDC delays later (a track into a bus, a split pad, an insert's reduction) reads the row from
 // that much before, so it moves with what is heard and not before it. Made off the audio thread with the lines.
 template <int K>
 class MeterLag {

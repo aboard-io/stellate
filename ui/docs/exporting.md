@@ -44,7 +44,7 @@ Table: The controls of the Export room
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
 | **The song** | ON, OFF | ON | Makes one file of the whole song, as you hear it. |
-| **Each sound** | ON, OFF | OFF | Makes a file for each track, group and shared effect. |
+| **Each sound** | ON, OFF | OFF | Makes a file for each track and each bus. |
 | **The notes** | ON, OFF | OFF | Makes a file of the notes. |
 | **Video** | ON, OFF | OFF | Makes a video of [the pictures](video.md) with the song. |
 | **The whole song** | ON, OFF | ON | Takes every bar. |
@@ -58,7 +58,7 @@ For a compact disc, choose 16-bit and 44.1 kHz. For work in another audio progra
 
 ## Exporting each sound
 
-A stem is a sound file of one track or one group. All the stems start at the same moment and have the same length, so they fit together in another program.
+A stem is a sound file of one track or one bus. All the stems start at the same moment and have the same length, so they fit together in another program.
 
 To export the stems:
 
@@ -73,9 +73,8 @@ Table: The files in the folder
 | --- | --- |
 | `NAME.wav` | The song, when **The song** is on. |
 | `Stems/01 DRUMS.wav` | A track after its effects, its level and its place from left to right. |
-| `Stems/Group 1 NAME.wav` | A group, with the tracks that play through it. |
-| `Stems/In groups/` | The tracks of the groups, one by one. The files of the groups already have their sound. |
-| `Stems/Send A PING-PONG.wav` | The return of a shared effect. |
+| `Stems/Bus 1 NAME.wav` | A bus after its effects and its level, with all that plays into it and is sent to it. |
+| `Stems/In buses/` | The tracks that play into a bus, one by one. The files of the buses already have their sound. |
 | `Stems/Rest of the mix.wav` | The sound that belongs to no track, such as the loops. |
 | `Stems/Mix before the master.wav` | The sum of the stems. |
 | `Tempo.txt` | The meter, and the place of each change of tempo. |
@@ -83,7 +82,7 @@ Table: The files in the folder
 
 A folder has only the files that have a sound. A silent track has none. The effects of [the master](mixing.md) are in the song and not in the stems.
 
-To hear the same song in another program, put every stem at the start of the timeline, except those of `In groups` and the mix before the master.
+To hear the same song in another program, put every stem at the start of the timeline, except those of `In buses` and the mix before the master.
 
 ## Exporting the notes
 

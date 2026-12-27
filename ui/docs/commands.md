@@ -129,7 +129,7 @@ Table: First parts of command names
 | --- | --- | --- |
 | `song.`, `file.` | The whole song and files | [Song](ref/cmd-song.md) |
 | `section.`, `scene.`, `arrange.` | Sections and scenes | [Arrange](ref/cmd-arrange.md) |
-| `track.`, `group.`, `tuning.` | Tracks, groups and the tuning | [Track](ref/cmd-track.md) |
+| `track.`, `tuning.` | Tracks and the tuning | [Track](ref/cmd-track.md) |
 | `pattern.`, `note.`, `phrase.`, `step.` | Patterns and notes | [Pattern](ref/cmd-pattern.md) |
 | `sel.`, `sub.` | The selected notes, and sub-patterns | [Select](ref/cmd-select.md) |
 | `chord.`, `prog.` | Chords and progressions | [Chord](ref/cmd-chord.md) |
@@ -138,7 +138,7 @@ Table: First parts of command names
 | `op.`, `fm.` | Operators | [Operator](ref/cmd-op.md) |
 | `lfo.`, `env.`, `filter.`, `mod.` | Modulation and filters | [Modulation](ref/cmd-modulation.md) |
 | `insert.` | Effects of a track | [Insert](ref/cmd-insert.md) |
-| `mix.`, `fx.` | The mix | [Mix](ref/cmd-mix.md) |
+| `mix.`, `bus.` | The mix and its buses | [Mix](ref/cmd-mix.md) |
 | `lane.`, `auto.` | Changes over time | [Automation](ref/cmd-automation.md) |
 | `mangle.` | Changes to notes while they play | [Mangle](ref/cmd-mangle.md) |
 | `vid.`, `motion.`, `paint.` | Pictures | [Video](ref/cmd-video.md), [Motion](ref/cmd-motion.md), [Paint](ref/cmd-paint.md) |

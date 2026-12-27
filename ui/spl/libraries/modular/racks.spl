@@ -79,7 +79,7 @@ def patch(a, b)
   design.wire from=a.id out=a.port to=b.id in=b.port
 end
 
-# the rack on the shown track: printed into a wavetable set, operator A a TABLE playing it LIVE, the operator's own
+# the rack on the shown track: printed into a wave cube, operator A a TABLE playing it LIVE, the operator's own
 # envelope held open (HOLD ms after the key lifts) so the rack's envelopes are what is heard
 def play(r, hold)
   # (a rack has its own filters: the track's stays off until it is asked for)

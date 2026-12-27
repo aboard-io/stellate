@@ -98,7 +98,7 @@ X.build = (/** @type {any} */ data) => {
   if (!isObj(data)) throw new Error('song.put wants a song: {name: "MINE", bpm: 120, tracks: [...]}');
   if (!Array.isArray(data.tracks) || !data.tracks.length) throw new Error('A song needs a list of tracks');
   const s = more(songBase(), { ...data, tracks: [] });
-  s.v = 4; s.name = data.name || 'UNTITLED'; s.bpm = data.bpm || 120; if (!s.id) s.id = M.newId();
+  s.v = data.buses ? 5 : 4; s.name = data.name || 'UNTITLED'; s.bpm = data.bpm || 120; if (!s.id) s.id = M.newId();
   s.tracks = data.tracks.map((/** @type {any} */ d, /** @type {number} */ i) => {
     if (!isObj(d)) throw new Error('Track ' + (i + 1) + ' is not a track: {name: "BASS", patterns: [...]}');
     const mode = typeof d.mode === 'string' ? MODES[d.mode.toUpperCase()] : d.mode || 0, who = String(d.name || 'Track ' + (i + 1));

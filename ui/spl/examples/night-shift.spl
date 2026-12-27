@@ -1,0 +1,30 @@
+# Night shift: a house song and its film. The film follows the parts by itself. The script chooses its words and two of its pictures.
+band.seed value=1
+band.newSong genre="HOUSE"
+song.name value="NIGHT SHIFT"
+# the filter opens over each build, and the window in the picture opens with it
+let points = [{bar: 0, val: 0.3}]
+let at = 0
+let second = 0
+for part in song.sections as i
+  let name = ""
+  for sc in song.scenes
+    if sc.id == part.scene
+      name = sc.name
+    end
+  end
+  if name == "BUILD 1/1" or name == "BUILD 2/1"
+    push(points, {bar: at, val: 0.2})
+    push(points, {bar: at + 8, val: 0.9})
+  end
+  if name == "DROP 2/1"
+    second = i
+  end
+  at = at + part.bars
+end
+auto.add track=3 param="cutoff" name="FILTER" points=points
+film.look look="CITY" seed=0
+film.words title="NIGHT SHIFT" end="HOME BY SUNRISE"
+# the second drop begins with the dancer and goes on to the traffic
+film.thingSwap scene=second id="shot1" thing={kind: "CLIP", clip: "dancer", clipLook: "DUOTONE", name: "dancer"}
+film.thingSwap scene=second id="shot2" thing={kind: "PHOTO", photo: "rush-hour-traffic.png", clipLook: "DUOTONE", name: "traffic"}

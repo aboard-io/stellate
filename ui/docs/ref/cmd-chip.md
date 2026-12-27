@@ -245,7 +245,7 @@ song.tracks[1].patch.chip.cubeY.v length: was 1, now 2
 song.tracks[1].patch.chip.cubeZ.v length: was 1, now 2
 ```
 
-See also: [`chip.unplace`](cmd-chip.md#chip-unplace), [`chip.wander`](cmd-chip.md#chip-wander), [`chip.record`](cmd-chip.md#chip-record), [Cubes](../cubes.md).
+See also: [`chip.unplace`](cmd-chip.md#chip-unplace), [`chip.wander`](cmd-chip.md#chip-wander), [`chip.record`](cmd-chip.md#chip-record), [Wave cubes](../cubes.md).
 
 ## chip.point
 
@@ -592,7 +592,7 @@ song.tracks[1].patch.chip.cubeY.loop: was -1, now 0
 and 2 more changes
 ```
 
-See also: [`chip.record`](cmd-chip.md#chip-record), [`cube.wander`](cmd-op.md#cube-wander).
+See also: [`chip.record`](cmd-chip.md#chip-record), [`cube.wander`](cmd-table.md#cube-wander).
 
 ## chip.wave
 

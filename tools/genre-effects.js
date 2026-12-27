@@ -8,7 +8,7 @@ B.setGenres(require('../ui/genres.json'));
 B.usePresets({ patches: require('../ui/presets/patches.json'), kits: require('../ui/presets/kits.json') });
 
 function inspect(song) {
-  const fx = song.fx, dsp = M.dspLoad(song), issues = new Set(), inserts = new Set(), lanes = new Set();
+  const fx = song.fx, dsp = M.dspLoad(require('../ui/os/doc/sends-to-buses.js').asBuses(song)), issues = new Set(), inserts = new Set(), lanes = new Set();
   const scenes = new Map(song.scenes.map(s => [s.id, s.pats]));
   const patterns = song.sections.map(x => scenes.get(x.scene));
   const enabled = song.tracks.map((tr, t) => !tr.mute && patterns.some(row => {

@@ -1,0 +1,66 @@
+# An electric clavichord with its lid off. Its sound is in the engine (src/stellate88/StruckKeys.cpp, src/stellate88/table/Clavinet.h).
+# @title Clavinet
+# @about A clavinet with its lid off. Play its keys, pluck its strings, press its switches, slide its mute.
+thing clavinet v1
+  knob SOFT = 100
+  knob MEDIUM = 100
+  knob TREBLE = 100
+  knob BRILLIANT = 100
+  knob BOTH = 0
+  knob OTHER = 0
+  knob MUTE = 0
+  knob TIP = 50
+  knob KNOCK = 50
+  knob LOUD = 50
+  native clavinet
+  strings 29 88
+  faces 270
+  stands 39 120 16
+  weighs 31000
+  solid box 0 0 0 39 120 6.4
+  solid box -11.8 0 6.4 13.6 84 7.4
+  solid box 0 0 6.4 9.6 84 5.6
+  solid box 7 0 6.4 23 118 4.4
+  solid box -7.5 -50.6 6.4 24 18.4 10.4
+  solid box -7.5 50.6 6.4 24 18.4 10.4
+  solid box 18.9 0 6.4 1.4 120 8.4
+  price 4
+  control SOFT "Soft" choice 0 1 "" "The first tone switch: the warm bottom of the strings."
+  mark SOFT 0 "Up"
+  mark SOFT 100 "Down"
+  control MEDIUM "Medium" choice 0 1 "" "The second tone switch: the middle."
+  mark MEDIUM 0 "Up"
+  mark MEDIUM 100 "Down"
+  control TREBLE "Treble" choice 0 1 "" "The third tone switch: the bite."
+  mark TREBLE 0 "Up"
+  mark TREBLE 100 "Down"
+  control BRILLIANT "Brilliant" choice 0 1 "" "The fourth tone switch: the edge. With all four up it is silent."
+  mark BRILLIANT 0 "Up"
+  mark BRILLIANT 100 "Down"
+  control BOTH "Pickups" choice 0 1 "" "One pickup, or both at once."
+  mark BOTH 0 "One"
+  mark BOTH 100 "Both"
+  control OTHER "Which" choice 0 1 "" "With one pickup, the one under the strings or the one over them. With both, turned the same way or against each other."
+  mark OTHER 0 "Under"
+  mark OTHER 100 "Over"
+  control MUTE "Mute" linear 0 100 "%" "The slider at the right. It presses a felt on the strings, until only a dry knock is left."
+  control TIP "Age of the tips" linear 0 100 "%" "New rubber is hard and bright. Old rubber is soft, and sticks to the string as the key goes up."
+  control KNOCK "Knock" linear 0 100 "%" "The tip on the anvil, and its going."
+  control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the clavinet is on the table."
+  main MUTE
+  preset "A clavinet" SOFT 100 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 0 OTHER 0 MUTE 0 TIP 50 KNOCK 50
+  preset "Both, for funk" SOFT 0 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 100 OTHER 0 MUTE 0 TIP 30 KNOCK 55
+  preset "Against each other" SOFT 100 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 100 OTHER 100 MUTE 0 TIP 50 KNOCK 50
+  preset "Half muted" SOFT 0 MEDIUM 100 TREBLE 100 BRILLIANT 0 BOTH 0 OTHER 0 MUTE 40 TIP 60 KNOCK 70
+  preset "Fifty years in an attic" SOFT 100 MEDIUM 100 TREBLE 0 BRILLIANT 0 BOTH 0 OTHER 0 MUTE 15 TIP 100 KNOCK 80
+  group "Tone switches" BRILLIANT TREBLE MEDIUM SOFT
+  group "The pickups" BOTH OTHER LOUD
+  group "The strings" MUTE TIP KNOCK
+  out "The clavinet"
+  handle MUTE up
+  handle LOUD across
+  when knocked "What rings is shaken, and the strings that nobody plays knock against their yarn."
+  when blown "Nothing. Its strings are heard by magnets, and a wind moves none of them."
+  when wet "The rubber tips go soft and stick, until they have dried."
+  when tied "Its sound goes along the string to what it is tied to. It has no way in: only fingers, balls and blows reach its strings."
+  when alone "Silent. The yarn holds every string."

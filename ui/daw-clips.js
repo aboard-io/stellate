@@ -1,7 +1,7 @@
 // RECORDINGS ON THE PAGE: the picture of a recording's sound, wherever one is drawn (its clip in the song, its card in the drawer, the
 // recording room), and the drawer of a row that plays them: a card for each clip, with its sound, its level and its fades.
 // Every change is a clip.* command. Plugged in with S88Daw.plug('sound', ...). Defines window.S88DawClips:
-//   picture       { wave(ctx, clip, geo, x0, x1, y, h, step, W, ink), ready(clip), state(clip) (0 not here, 1 here, 2 drawn), watch(fn) -> stop }  fn: one has come or been read
+//   picture       { come: how often one has come, wave(ctx, clip, geo, x0, x1, y, h, step, W, ink), ready(clip), state(clip) (0 not here, 1 here, 2 drawn), watch(fn) -> stop }  fn: one has come or been read
 //   draw(ctx, t, i, w, h, ink)   clip I of row T, over a picture W wide
 (function () {
 'use strict';
@@ -12,7 +12,7 @@ const T = { rate: id => (TK.info(id) || {}).rate || 48000, len: id => (TK.info(i
 // ======================================================================= the picture of a sound: loudest and quietest of every 64 frames
 // (all that comes in one frame is drawn together, for it is the whole song that is drawn again)
 const pics = new Map(); const watching = new Set(); let due = 0;
-const drawn = () => { due ||= requestAnimationFrame(() => { due = 0; for (const f of watching) f(); }); };
+const drawn = () => { due ||= requestAnimationFrame(() => { due = 0; ++picture.come; for (const f of watching) f(); }); };
 function peaks(id) {
   const p = pics.get(id); if (p) return p.data;
   const t = TK.info(id); if (!t) return null;
@@ -38,7 +38,7 @@ function wave(g, c, G, x0, x1, y, ht, step, W, ink) {
 /** a recording has come: what waits for it is drawn. The list is read again more often than another is in it */
 let had = '';
 M.onTakesDrawn = () => { const now = M.takes.map(t => t.id + ':' + t.frames).join(); if (now === had) return; had = now; drawn(); };
-const picture = { wave, state: c => (picture.ready(c) ? 2 : TK.info(c.media) ? 1 : 0), ready: c => !!peaks(c.media), watch: f => { watching.add(f); return () => watching.delete(f); } };
+const picture = { come: 0, wave, state: c => (picture.ready(c) ? 2 : TK.info(c.media) ? 1 : 0), ready: c => !!peaks(c.media), watch: f => { watching.add(f); return () => watching.delete(f); } };
 function draw(g, t, i, w, ht, ink) {
   const c = ((M.song.tracks[t] || {}).clips || [])[i]; if (!c || !TK.info(c.media)) return false;
   const G = K.geo(c, T, K.clock(M.song, M.tempoMap(M.song))); wave(g, c, G, 0, w, 0, ht, x => c.at + (G.end - c.at) * x / w, w, ink); return picture.ready(c);

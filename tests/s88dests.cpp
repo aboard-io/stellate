@@ -102,15 +102,20 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
         micro = ",\"micro\":[{\"mc\":4,\"name\":\"R\",\"tool\":\"VOICE\",\"lines\":[],\"init\":[],\"code\":[],\"gain\":1,\"wave\":{\"mc\":4,\"name\":\"R\",\"lines\":[],\"init\":[],\"code\":[" + sum + "]}}]";
         tables = ",\"tables\":[{\"name\":\"R\",\"frames\":[\"" + std::string(342, 'f') + "==\"],\"design\":0}]";
     }
+    // every bus the song can have, each with an effect on it that is heard. (An echo's TIME, its P1, is heard free, not synced)
+    std::string buses = "[", sends = "[";
+    for (int k = 0; k < numBuses; ++k) {
+        static const char* const FX[3] = { "HALL", "PING-PONG", "ENSEMBLE" };
+        const bool timed = d.id == std::string("FX ") + char('A' + k) + " P1";
+        buses += std::string(k ? "," : "") + "{\"level\":80,\"inserts\":[{\"type\":" + q(FX[k % 3]) + ",\"mix\":100" + (timed ? ",\"sync\":0" : "") + "}]}";
+        sends += k ? ",30" : "30";
+    }
+    buses += "]"; sends += "]";
     std::string ins = !ins0.empty() ? ins0 : !kit.empty() ? kit : need == "INSERT" ? ",\"inserts\":[{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80}]" : "";
     return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80" + micro + tables + ",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::string(drums ? "3" : mono ? "1" : "0") +
-           ",\"level\":80,\"pan\":0,\"sends\":[30,30,30],\"eq\":{\"on\":1,\"mid\":96},\"follow\":\"OFF\",\"lyric\":\"sa ta ka fa\",\"patch\":" + patch + ins + vec +
+           ",\"level\":80,\"pan\":0,\"sends\":" + sends + ",\"eq\":{\"on\":1,\"mid\":96},\"follow\":\"OFF\",\"lyric\":\"sa ta ka fa\",\"patch\":" + patch + ins + vec +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"lanes\":" + lanes + "}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
-           "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"HALL\",\"ret\":80},{\"type\":\"PING-PONG\",\"ret\":80" +
-           // (FX B P1, the echo's TIME, is heard free, not synced)
-           std::string(d.id == "FX B P1" ? ",\"sync\":0" : "") + "},{\"type\":\"ENSEMBLE\",\"ret\":80}]" +
-           // (a slot's FEED goes into the next slot of the chain: FEED C is heard with C first)
-           std::string(d.id == "FEED C" ? ",\"fxOrder\":[2,0,1]" : "") + "}";
+           "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":" + buses + "}";
 }
 
 float vidSeen[32]; // (VIDEO's destinations move the picture, not the sound: the largest move on each channel's value, the status's vidMod)

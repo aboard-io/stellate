@@ -8,7 +8,7 @@
 const C = window.S88C;
 
 /** what an index counts, to what one of them is called @type {Record<string, string>} */
-const OF = { tracks: 'track', sections: 'section', scenes: 'scene', progs: 'progression', chords: 'chord', clips: 'clip', groups: 'bus',
+const OF = { tracks: 'track', sections: 'section', scenes: 'scene', progs: 'progression', chords: 'chord', clips: 'clip', buses: 'bus',
   pads: 'pad', 'surface pads': 'pad', operators: 'operator', lfos: 'lfo', lanes: 'lane', notes: 'note', patterns: 'pattern', cues: 'cue',
   subs: 'sub', loops: 'loop', 'tape loops': 'loop', mods: 'route', paths: 'path', sounds: 'sound', channels: 'layer', zones: 'zone',
   knobs: 'knob', numbers: 'number', presets: 'preset', steps: 'step', syncs: 'sync', variations: 'variation', library: 'sequence',
@@ -32,17 +32,17 @@ const OWN = {
   'sound.voice.k': 'voice', 'sound.voice.op': 'settings', 'sound.edit.p': 'sound', 'mod.add.g': 'group', 'op.put.op': 'settings',
   'op.model.inst': 'model', 'op.rackKnob.n': 'knob', 'op.partial.h': 'partial', 'op.rsPartial.h': 'partial', 'drv.ops.k': 'operator',
   'drv.row.i': 'row', 'drv.row.add.c': 'kind', 'drv.row.flag.bit': 'flag', 'voice.singerEngine.s': 'singer', 'voice.leg.k': 'leg',
-  'table.f': 'frame', 'table.harmonics.hs': 'levels', 'table.put.dims': 'sides', 'morph.k': 'leg', 'filter.type.cut': 'cutoff',
+  'table.f': 'frame', 'table.harmonics.hs': 'levels', 'cube.harmonics.hs': 'levels', 'spl.compare.i': 'variation', 'spl.effect.k': 'setting', 'spl.voice.k': 'setting', 'spl.picture.j': 'setting', 'spl.open.ch': 'channel', 'take.use.i': 'take', 'tabletop.roll.track': 'from', 'table.put.dims': 'sides', 'morph.k': 'leg', 'filter.type.cut': 'cutoff',
   'lfo.step.i': 'step', 'lfo.point.i': 'step', 'lfo.pointRemove.i': 'step', 'lfo.steps.n': 'steps', 'env.i': 'point',
   'path.n': 'path', 'paths.n': 'path', 'path.i': 'place', 'paths.k': 'place', 'paths.derive.k': 'times', 'paths.derive.ms': 'late', 'paths.derive.n': 'steps',
   'paths.addPlace.f': 'along', 'paths.record.k': 'operator', 'paths.fromMorph.k': 'operator', 'fm.slot.i': 'slot',
   'fm.slotHear.i': 'slot', 'fm.slotSend.i': 'slot', 'fm.slotMove.i': 'slot', 'fm.slotName.i': 'slot', 'fm.slotStore.i': 'slot',
   'lfo.put.lfo': 'settings', 'chip.k': 'operator', 'chip.voice.k': 'operator', 'chip.i': 'step', 'chip.place.i': 'place', 'chip.unplace.i': 'place', 'chip.set.v': 'values', 'chip.wave.w': 'wave',
   // the desk
-  'insert.g': 'bus', 'group.g': 'bus', 'insert.param.k': 'setting', 'insert.gate.k': 'step', 'insert.fir.k': 'tap',
+  'insert.g': 'bus', 'bus.g': 'bus', 'insert.param.k': 'setting', 'insert.gate.k': 'step', 'insert.fir.k': 'tap',
   'insert.program.prog': 'program', 'insert.program.p': 'knobs', 'track.auxOut.k': 'output', 'rack.aux.k': 'output', 'track.send.k': 'send', 'track.sendPre.k': 'send',
-  'pad.send.k': 'send', 'pad.sendPre.k': 'send', 'group.send.k': 'send', 'group.sendPre.k': 'send', 'insert.toT': 'toTrack', 'cell.toT': 'toTrack',
-  'fx.k': 'effect', 'fx.param.j': 'setting', 'mix.ab.v': 'mix', 'loss.k': 'loop',
+  'pad.send.k': 'send', 'pad.sendPre.k': 'send', 'bus.send.k': 'send', 'bus.sendPre.k': 'send', 'insert.toT': 'toTrack', 'cell.toT': 'toTrack',
+  'mix.ab.v': 'mix', 'loss.k': 'loop',
   'neuron.route.src': 'source', 'neuron.route.dst': 'target', 'track.mode.v': 'mode', 'remix.hold.v': 'hold',
   // chords
   'chord.kind.q': 'kind', 'chord.add.i': 'after', 'chord.suggest.i': 'after', 'prog.lay.i': 'path', 'prog.library.lib': 'sequence', 'prog.set.i': 'sequence',
@@ -122,7 +122,7 @@ const M = window.S88, W = /** @type {any} */ (window);
 const NAMES = {
   tracks: c => c.s.tracks.map(t => t.name), scenes: c => c.s.scenes.map(x => x.name), progs: c => c.s.progs.map(x => x.name),
   sections: c => c.s.sections.map((/** @type {any} */ x) => x.name || (c.s.scenes.find(y => y.id === x.scene) || {}).name),
-  groups: c => (c.s.groups || []).map(x => x.name), patterns: (c, a) => (c.s.tracks[a.t ?? c.t]?.patterns || []).map(x => x.name),
+  buses: c => (c.s.buses || []).map(x => x.name), patterns: (c, a) => (c.s.tracks[a.t ?? c.t]?.patterns || []).map(x => x.name),
   pads: (c, a) => (c.s.tracks[a.t ?? c.t]?.kit || []).map(x => x.name), operators: () => ['A', 'B', 'C', 'D'],
 };
 const same = (/** @type {any} */ a, /** @type {any} */ b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();

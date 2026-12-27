@@ -346,6 +346,7 @@ song.name value="A TREE IN FOUR SEASONS"
 song.bpm value=104
 song.key value=2
 song.scale value="MAJOR"
+usual()
 preset.load for="fx" slot=0 name="Eighth ping-pong"
 preset.load for="fx" slot=2 name="Long hall"
 section.bars section=0 bars=16

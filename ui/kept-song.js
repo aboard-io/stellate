@@ -1,8 +1,11 @@
 // THE SONG AS IT WAS LEFT: kept in this browser a moment after each change, and opened again with the page (ui/daw.js). A song too
 // large for the page's small store goes in its large one. The last song of the page this one replaced is brought over, once.
 // Defines window.S88KeptSong:
-//   put(song)                       keep it
-//   async get()                     the song that was open last, or null
+//   put(song)                       keep it, now. Nothing is done when that song, or its text, is what is kept already
+//   soon(getSong, busy)             keep it a moment after the last change, when the page is at rest and BUSY() is not so
+//   flush()                         keep now what SOON has yet to keep
+//   textOf(song)                    its text, the same as JSON.stringify gives. Only the parts that are new since the last time are read
+//   async get()                     the song that was open last as it was kept (Doc.load brings it to today's form), or null
 //   async bring()                   the old page's last song, the first time only, or null: { song, video, done() }, done once it is safe here
 //   putSnapshot(song, meta)         append a rolling crash-recovery snapshot (up to 8, deduplicated)
 //   async getSnapshots()            list saved snapshots, newest first
@@ -21,10 +24,78 @@ const large = async (name, store, mode, f, make) => {
     try { return await new Promise((ok, no) => { const tx = db.transaction(store, mode), q = f(tx.objectStore(store)); tx.oncomplete = () => ok(q.result ?? null); tx.onerror = tx.onabort = () => no(tx.error); }); } finally { db.close(); }
   } catch { return null; }
 };
-const song = raw => { try { const s = typeof raw === 'string' ? JSON.parse(raw) : raw; return s && Array.isArray(s.tracks) && s.tracks.length ? window.S88Schema.migrate(s) : null; } catch { return null; } };
+/** a kept song, read, and brought to today's form unless what opens it does that */
+const song = (raw, today = true) => { try { const s = typeof raw === 'string' ? JSON.parse(raw) : raw; return s && Array.isArray(s.tracks) && s.tracks.length ? today ? window.S88Schema.migrate(s) : s : null; } catch { return null; } };
+// ---- the text of a song. A part that has not changed is the same object as before (ui/os/doc/ops.js), and so is its text: after one
+// change one track is read, however long the song is
+/** @type {WeakMap<object, { text: string, hash: string }>} */ const parts = new WeakMap();
+const partOf = v => {
+  let p = parts.get(v);
+  if (!p) { const text = JSON.stringify(v); parts.set(v, p = { text, hash: hashStr(text) }); }
+  return p;
+};
+const isObject = v => v !== null && typeof v === 'object';
+/** the things in a song whose texts are kept: the items of its lists, and its other objects */
+const partsOf = s => Object.values(s).flatMap(v => Array.isArray(v) ? v.filter(isObject) : isObject(v) ? [v] : []);
+/** of the last song: its text, and a number for it */ let last = { song: null, text: '', hash: '' };
+function read(s) {
+  if (last.song === s) return last;
+  const fields = [], marks = [];
+  const part = v => {
+    if (!isObject(v)) { const text = JSON.stringify(v); marks.push(text); return text; }
+    const p = partOf(v); marks.push(p.hash); return p.text;
+  };
+  for (const [k, v] of Object.entries(s)) {
+    if (v === undefined) continue;
+    marks.push(k);
+    fields.push(JSON.stringify(k) + ':' + (Array.isArray(v) ? '[' + v.map(x => part(x) ?? 'null').join() + ']' : part(v)));
+  }
+  return last = { song: s, text: '{' + fields.join() + '}', hash: hashStr(marks.join()) };
+}
+const textOf = s => read(s).text;
 const hashStr = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; ++i) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
-function put(s) { const raw = JSON.stringify(s); if (small.set(KEY, raw)) return; small.drop(KEY); return large('stellate_song', 'song', 'readwrite', q => q.put(raw, KEY), true); }
-const get = async () => song(small.get(KEY) || await large('stellate_song', 'song', 'readonly', q => q.get(KEY)));
+/** what is kept already: the song, and its text */ let kept = { song: null, text: '' };
+function put(s) {
+  if (s === kept.song) return;
+  const text = textOf(s);
+  if (text === kept.text) { kept.song = s; return; }
+  if (small.set(KEY, text)) { kept = { song: s, text }; return; }
+  small.drop(KEY);
+  // (until the large store has it, it is not kept)
+  const mine = kept = { song: null, text: '' };
+  return large('stellate_song', 'song', 'readwrite', q => q.put(text, KEY), true).then(done => { if (done && kept === mine) kept = { song: s, text }; return done; });
+}
+// ---- keeping it while the page is in use: a moment after the last change, when the page has nothing else to do, and in pieces
+const WAIT = 600, PIECE = 8;
+/** what is to be kept, and by whom @type {{ get: () => any, busy?: () => boolean, then?: (song: any) => void } | null} */ let due = null;
+let timer = 0;
+const idle = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1000 }) : setTimeout(f, 0);
+/** the parts of S that are new are read, for no longer than a piece at a time. True: all are */
+function readSome(s) {
+  const from = performance.now();
+  for (const v of partsOf(s)) if (!parts.has(v)) { if (performance.now() - from > PIECE / 2) return false; partOf(v); }
+  return true;
+}
+function rested() {
+  timer = 0;
+  if (!due) return;
+  const mine = due;
+  if (mine.busy?.()) return wait(mine);
+  idle(() => {
+    if (due !== mine || timer) return;
+    const s = mine.get();
+    if (s && s !== kept.song && !readSome(s)) return rested();
+    flush();
+  });
+}
+const wait = job => { clearTimeout(timer); due = job; timer = setTimeout(rested, WAIT); };
+const soon = (get, busy) => wait({ get, busy });
+function flush() {
+  clearTimeout(timer); timer = 0;
+  const job = due, s = job?.get(); due = null;
+  if (s) put(s);
+}
+const get = async () => song(small.get(KEY) || await large('stellate_song', 'song', 'readonly', q => q.get(KEY)), false);
 let lastSnapHash = '';
 // (in the large store: eight whole songs would fill the small one. One write after another, so none loses another's)
 let snapping = Promise.resolve();
@@ -32,8 +103,7 @@ async function readRawSnaps() { await snapping; const l = await large('stellate_
 function putSnapshot(s, meta = {}) {
   try {
     if (!s || !Array.isArray(s.tracks) || !s.tracks.length) return false;
-    const raw = JSON.stringify(s);
-    const h = hashStr(raw);
+    const { text: raw, hash: h } = read(s);
     if (h === lastSnapHash && !meta.force) return false;
     lastSnapHash = h;
     const entry = {
@@ -54,7 +124,8 @@ async function getSnapshots() {
     .map(x => ({ ts: x.ts || 0, name: x.name || 'UNTITLED', undoLabel: x.undoLabel || '', undoCount: x.undoCount || 0, hash: x.hash || '', song: song(x.song) }))
     .filter(x => !!x.song);
 }
-async function clearSnapshots() { lastSnapHash = ''; await snapping; return large('stellate_song', 'song', 'readwrite', q => q.delete(SNAP_KEY), false); }
+async function clearSnapshots() { lastSnapHash = ''; seen = null; await snapping; return large('stellate_song', 'song', 'readwrite', q => q.delete(SNAP_KEY), false); }
+/** the song that the autosave has seen to */ let seen = null;
 let stopFn = null;
 function stopAutosave() { if (stopFn) { stopFn(); stopFn = null; } }
 function startAutosave(getSong, intervalMs = 30000, getMeta) {
@@ -63,13 +134,17 @@ function startAutosave(getSong, intervalMs = 30000, getMeta) {
     try {
       const s = typeof getSong === 'function' ? getSong() : null;
       if (!s || !Array.isArray(s.tracks) || !s.tracks.length) return;
+      if (s === seen && !force) return;
+      seen = s;
       put(s);
       const meta = typeof getMeta === 'function' ? (getMeta() || {}) : {};
       putSnapshot(s, { ...meta, force });
     } catch { /* (never throw on unload) */ }
   };
   const ms = Math.max(5000, Number(intervalMs) || 30000);
-  const timer = setInterval(() => flush(false), ms);
+  // (in pieces, when the page is at rest)
+  const calmly = () => idle(() => { const s = getSong(); if (s && s !== seen && !readSome(s)) calmly(); else flush(false); });
+  const timer = setInterval(calmly, ms);
   const onUnload = () => flush(false);
   const onHide = () => { if (document.visibilityState === 'hidden') flush(false); };
   addEventListener('beforeunload', onUnload);
@@ -88,5 +163,5 @@ async function bring() {
   const s = song(small.get(OLD) || await large('stellate88_home_v1', 'drafts', 'readonly', q => q.get('current_song'))); const done = () => small.set(DONE, '1'); if (!s) { done(); return null; }
   let video = null; try { video = JSON.parse(small.get(OLD_VIDEO)); } catch { /* (none) */ } return { song: s, video, done };
 }
-window.S88KeptSong = { put, get, bring, putSnapshot, getSnapshots, clearSnapshots, startAutosave, stopAutosave };
+window.S88KeptSong = { put, soon, flush, textOf, get, bring, putSnapshot, getSnapshots, clearSnapshots, startAutosave, stopAutosave };
 })();

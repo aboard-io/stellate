@@ -171,6 +171,12 @@ window.S88CommandGraph = (function(exports) {
 		t ^= t + Math.imul(t ^ t >>> 7, t | 61);
 		return ((t ^ t >>> 14) >>> 0) / 2 ** 32;
 	};
+	/** The least and the most that a number may be, where the schema says. Of whole numbers the least is one that it may be; of others what it must be
+	* over is only the edge @param {Schema} s @returns {[least: number | undefined, most: number | undefined]} */
+	function range(s) {
+		const over = s.exclusiveMinimum, whole = s.type === "integer", l = [s.minimum, over].filter((n) => n !== void 0).map((n) => !whole ? n : n === over ? Math.floor(n) + 1 : Math.ceil(n));
+		return [l.length ? Math.max(...l) : void 0, whole && s.maximum !== void 0 ? Math.floor(s.maximum) : s.maximum];
+	}
 	/** Input that a schema takes, by chance. word: a text for a name
 	* @param {Schema | undefined} s @param {() => number} rnd @param {(name: string) => string} [word] @param {string} [name]
 	* @returns {any} */
@@ -189,9 +195,9 @@ window.S88CommandGraph = (function(exports) {
 			}
 			case "number":
 			case "integer": {
-				const lo = s.minimum ?? s.exclusiveMinimum ?? -1e3, hi = s.maximum ?? Math.max(1e3, lo + 1e3);
+				const [least, most] = range(s), lo = least ?? Math.min(-1e3, (most ?? 0) - 1e3), hi = most ?? Math.max(1e3, lo + 1e3);
 				const x = hi - rnd() * (hi - lo);
-				return s.type === "integer" ? Math.min(hi, Math.max(Math.ceil(lo), Math.round(x))) : x;
+				return s.type === "integer" ? Math.min(hi, Math.max(lo, Math.round(x))) : x;
 			}
 			default: {
 				const o = {};
@@ -1291,9 +1297,12 @@ window.S88CommandGraph = (function(exports) {
 			if (!l) some(name);
 			yield* l ?? WORDS;
 		} else if (s?.type === "number" || s?.type === "integer") {
-			const l = named(name)?.filter((v) => typeof v === "number"), lo = s.minimum ?? 0, hi = s.maximum ?? 1, n = hi - Math.ceil(lo) + 1;
+			const l = named(name)?.filter((v) => typeof v === "number"), [least, most] = range(s), over = s.exclusiveMinimum;
+			let lo = least ?? Math.min(0, (most ?? 1) - 1);
+			const hi = most ?? Math.max(1, lo + 1), n = hi - lo + 1;
+			if (s.type === "number" && over !== void 0 && lo <= over) lo = over + (hi - over) / 2;
 			if (l?.length) yield* l;
-			else if (s.type === "integer" && s.minimum !== void 0 && s.maximum !== void 0 && n <= NEAR) yield* Array.from({ length: n }, (_, i) => Math.ceil(lo) + i);
+			else if (s.type === "integer" && least !== void 0 && most !== void 0 && n <= NEAR) yield* Array.from({ length: n }, (_, i) => lo + i);
 			else {
 				if (lo !== hi) some(name);
 				yield* /* @__PURE__ */ new Set([lo, hi]);
@@ -2244,7 +2253,7 @@ window.S88CommandGraph = (function(exports) {
 		return (mod ? "Mod+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey && (key.length > 1 || mod) ? "Shift+" : "") + (key.length === 1 ? key.toUpperCase() : key);
 	};
 	/** The same for a person @param {string} key @param {boolean} [mac] */
-	const keyName = (key, mac = false) => key.replace("Mod+", mac ? "Command " : "Ctrl ").replace("Shift+", "Shift ").replace("Alt+", mac ? "Option " : "Alt ").replace("Arrow", "");
+	const keyName = (key, mac = false) => key.replace("Mod+", mac ? "Command " : "Ctrl ").replace("Shift+", "Shift ").replace("Alt+", mac ? "Option " : "Alt ").replace("Arrow", "").replace(/ $/, "Space");
 	/** Keys that mean two things at once. meets: whether one press can reach both, and it can when nothing is said. known: pairs that are
 	* meant so, 'a ~ b' with the names in order, each with why. stale: the known ones that do not meet any more
 	* @template {{ id: string, keys?: string | readonly string[] }} C @param {Iterable<C>} commands

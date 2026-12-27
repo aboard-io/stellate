@@ -68,9 +68,9 @@ function makeMockWasm() {
   let lastTapPtr = 0;
   let stepAt = 0;
 
-  const writeStr = s => {
+  const writeStr = (s, at = 0) => { // (a status has one place, so that however many there are they do not fill the memory)
     const b = Buffer.from(s + '\0', 'utf8');
-    const p = heapPtr; heapPtr = (heapPtr + b.length + 7) & ~7;
+    const p = at || heapPtr; if (!at) heapPtr = (heapPtr + b.length + 7) & ~7;
     HEAPU8.set(b, p);
     return p;
   };
@@ -89,7 +89,7 @@ function makeMockWasm() {
     _s88_init: () => {},
     _s88_call: (a, b) => {
       const cmd = readStr(a);
-      if (cmd === 'settings') return writeStr(JSON.stringify({ mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000, songVersion: 4, pdc: true }));
+      if (cmd === 'settings') return writeStr(JSON.stringify({ mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000, songVersion: 5, pdc: true }));
       if (cmd === 'getSong') return writeStr(JSON.stringify({ version: 4, bpm: 120, nTracks: 4, tracks: Array.from({ length: 4 }, (_, i) => ({ id: i, name: 'T' + i, cur: 0, patterns: [{}], inserts: [] })), fx: [] }));
       if (cmd === 'getSamples') return writeStr('[]');
       return writeStr('true');
@@ -97,7 +97,7 @@ function makeMockWasm() {
     _s88_process: () => { stepAt += 0.125; },
     _s88_out_left: () => 512,
     _s88_out_right: () => 1024,
-    _s88_status: () => writeStr(JSON.stringify({ meters: [0, 0, 0, 0, 0], activity: [[0], [0], [0], [0]], pool: [0, 0, 0, 0], transport: { playing: true, posSteps: stepAt, bar: 0, bpm: 120 }, speechNow: { f1: 500, f2: 1500, k: '', word: '', t: -1 }, playStep: [0, 0, 0, 0], cur: [0, 0, 0, 0], queued: [-1, -1, -1, -1], songVersion: 1, samplesVersion: 1 })),
+    _s88_status: () => writeStr(JSON.stringify({ meters: [0, 0, 0, 0, 0], activity: [[0], [0], [0], [0]], pool: [0, 0, 0, 0], transport: { playing: true, posSteps: stepAt, bar: 0, bpm: 120 }, speechNow: { f1: 500, f2: 1500, k: '', word: '', t: -1 }, playStep: [0, 0, 0, 0], cur: [0, 0, 0, 0], queued: [-1, -1, -1, -1], songVersion: 1, samplesVersion: 1 }), (1 << 20) - 4096),
     _s88_tap_watch: (pk, idx, slot, kd) => {
       if (slots.size >= 8) { lastErr = 'At most eight taps can be watched at once.'; return -1; }
       let id = 0; while (slots.has(id)) ++id;
@@ -149,6 +149,7 @@ async function testWorkletAndWebBackend(useSab) {
     S88Engine: { of: async () => makeMockWasm() },
     console,
   });
+  vm.runInContext(fs.readFileSync(path.join(UI, 'status.js'), 'utf8'), workletCtx, { filename: 'status.js' });
   vm.runInContext(fs.readFileSync(path.join(UI, 'worklet.js'), 'utf8'), workletCtx, { filename: 'worklet.js' });
 
   // 2. Load ui/model.js + ui/web-backend.js + ui/bridge.js in a page VM context
@@ -165,6 +166,8 @@ async function testWorkletAndWebBackend(useSab) {
     clearTimeout: () => {},
     setInterval: (fn, ms) => { const id = nextIv++; intervals.set(id, { fn, ms }); return id; },
     clearInterval: id => { intervals.delete(id); },
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame: () => {},
     document: {
       body: { dataset: { script: '1' } },
       visibilityState: 'visible',
@@ -213,7 +216,7 @@ async function testWorkletAndWebBackend(useSab) {
   pageCtx.self = pageCtx;
 
   vm.runInContext(fs.readFileSync(path.join(UI, 'model.js'), 'utf8'), pageCtx, { filename: 'model.js' });
-  for (const f of ['sound-carry.js', 'web-backend.js']) vm.runInContext(fs.readFileSync(path.join(UI, f), 'utf8'), pageCtx, { filename: f });
+  for (const f of ['sound-carry.js', 'status.js', 'web-backend.js']) vm.runInContext(fs.readFileSync(path.join(UI, f), 'utf8'), pageCtx, { filename: f });
   vm.runInContext(fs.readFileSync(path.join(UI, 'bridge.js'), 'utf8'), pageCtx, { filename: 'bridge.js' });
 
   // Wait for worklet ready + M.ready
@@ -362,7 +365,7 @@ async function testJuceBridgeAndNativePacket() {
           const cmd = d.params[0];
           calls.push(d.params);
           let res = true;
-          if (cmd === 'settings') res = { mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000, songVersion: 4 };
+          if (cmd === 'settings') res = { mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000, songVersion: 5 };
           else if (cmd === 'getPageSong') res = Buffer.from('null').toString('base64');
           else if (cmd === 'getSong') res = Buffer.from(JSON.stringify({ version: 4, bpm: 120, nTracks: 2, tracks: [{ id: 0, cur: 0, patterns: [{}], inserts: [] }], fx: [] })).toString('base64');
           else if (cmd === 'getSamples') res = [];

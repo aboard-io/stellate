@@ -163,7 +163,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`shift962`](lib-cabinet-sequence.md#shift962), [`seqtune`](lib-cabinet-systems.md#seqtune), [`seq245`](lib-west200-control.md#seq245).
@@ -208,7 +208,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`chained`](lib-cabinet-sequence.md#chained), [`sequencer960`](lib-cabinet-sequence.md#sequencer960).
@@ -249,7 +249,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`shift962`](lib-cabinet-sequence.md#shift962).
@@ -294,7 +294,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ROUTED"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`trigdelay911a`](lib-cabinet.md#trigdelay911a), [`envelope911`](lib-cabinet.md#envelope911).
@@ -332,7 +332,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SPLIT"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`multiple`](lib-cabinet-control.md#multiple).

@@ -87,9 +87,9 @@ function sounds(groups, options, msg) {
   const base = 'lib/sounds', { folders, patchOf } = options;
   const made = [
     msg('folder-modelled-instruments'), msg('folder-voices'), msg('folder-analogue'),
-    msg('folder-fm'), msg('folder-wavetable'), msg('folder-bent-and-shaped-waves'),
+    msg('folder-fm'), msg('folder-wave-cubes'), msg('folder-bent-and-shaped-waves'),
     msg('folder-spectra-and-grains'), msg('folder-creatures-and-chaos'),
-    msg('folder-neural-cubes'), msg('folder-drones'), msg('folder-drum-kits'),
+    'NEURON', msg('folder-drones'), msg('folder-drum-kits'),
     msg('folder-sampled'), msg('library-general-midi')
   ];
   const models = [
@@ -114,15 +114,26 @@ function sounds(groups, options, msg) {
       (j == null ? bins[i] : instruments[j]).push(e);
     }
   }
-  const add = (lists, names, keys) => lists.flatMap((list, i) =>
-    list.length ? [family(base, keys[i], names[i], list)] : []);
+  const add = (lists, names, keys) => lists.flatMap((list, i) => {
+    if (!list.length) return [];
+    if (keys[i] !== 'wave-cubes') return [family(base, keys[i], names[i], list)];
+    const families = new Map(list.filter(e => e.item?.kind === 'waves').map(e => [e.item.ref, e.item.group]));
+    const waves = group(list, e => {
+      if (e.item?.family === 'Wave cubes') return e.item.group;
+      const op = patchOf(e)?.ops?.find(o => ['TABLE', 'VECTOR'].includes(o.type));
+      return families.get(op?.table) || 'Digital';
+    });
+    const children = Array.from(waves, ([key, items]) =>
+      family(base, 'wave-cubes/' + key, msg('wave-family-' + key.toLowerCase()), items.sort(byName)));
+    return [within(base + '/@wave-cubes', names[i], children.sort(byName))];
+  });
   const model = add(instruments, models, [
     'keys', 'plucked', 'bowed', 'wind', 'brass', 'organs', 'struck', 'built'
   ]);
   if (model.length) out.push(within(base + '/@models', made[0], model));
   return out.concat(add(bins, made, [
-    'models', 'voices', 'analogue', 'fm', 'wavetable', 'shaper', 'spectra',
-    'wild', 'neural', 'drones', 'kits', 'sampled', 'gm'
+    'models', 'voices', 'analogue', 'fm', 'wave-cubes', 'shaper', 'spectra',
+    'wild', 'neuron', 'drones', 'kits', 'sampled', 'gm'
   ]));
 }
 

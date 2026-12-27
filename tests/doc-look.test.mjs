@@ -78,7 +78,7 @@ for (const [what, write] of [
   ['another track', () => level(1, 0.3)],
   ['a lane', () => Doc.dispatch([O.set(['automation'], [])], { label: 'LANES' }) || level(1, 0.3)],
   ['a note recorded', () => { const s = O.clone(M.song); s.tracks[1].level = 0.3; Doc.engineSong(s, 'RECORDED'); }],
-  ['a change in place', () => { M.song.tracks[1].level = 0.3; }],
+  ['a song put there', () => { M.song = O.apply(M.song, O.set(['tracks', 1, 'level'], 0.3)); }],
 ]) {
   const was = fresh();
   look(); write();
@@ -250,7 +250,7 @@ const heard = (t, value) => Doc.dispatch([O.set(['tracks', t, 'pan'], value)], {
   check(M.song.tracks[was.n].level === 0.5 && Doc.looked(), 'let go, it is as it was');
   stage(was.n, 0.9);
   check(Doc.lookDone() && !has(), 'and closed with it held, all of it goes');
-  check(!Doc.tried() && Doc.shadowEquals(), 'with nothing left to let go of');
+  check(!Doc.tried() && Doc.knows(), 'with nothing left to let go of');
 }
 {
   const was = fresh(), stage = (t, v) => level(t, v, { history: false, trial: true });
@@ -291,7 +291,7 @@ const heard = (t, value) => Doc.dispatch([O.set(['tracks', t, 'pan'], value)], {
   const wait = Doc.beneath(async () => { await null; pan(); });
   check(Doc.tried(), 'let go meanwhile');
   await wait;
-  check(M.song.tracks[1].level === own && !Doc.trying() && Doc.shadowEquals(), 'it does not come back');
+  check(M.song.tracks[1].level === own && !Doc.trying() && Doc.knows(), 'it does not come back');
 }
 
 // ---- the same room, however often it takes its look; and a rack that the song has elsewhere
@@ -343,7 +343,7 @@ Doc.listeners.push((why, ops, _, more) => {
 function walk(seed, steps) {
   const r = random(seed), n = k => Math.floor(r() * k), pick = list => list[n(list.length)];
   M.newSong();
-  // (a small song, with no kits: the store looks all through it for changes made in place)
+  // (a small song, with no kits)
   let start = O.clone(M.song);
   const more = () => { const kit = start.tracks.findIndex(t => t.mode === 3); return kit < 0 && start.tracks.length > 4 ? 4 : kit; };
   while (more() >= 0) start = O.applyAll(start, E.removeTrack(start, more()));
@@ -390,7 +390,7 @@ function walk(seed, steps) {
     rack: () => { const t = rackAt(); if (t >= 0) step(() => level(t, n(1000) / 1000)); },
     add: () => { if (M.song.tracks.length < 9) step(newTrack); },
     remove: () => { does.letgo(); if (M.song.tracks.length > 3) step(() => Doc.dispatch(E.removeTrack(M.song, track()), { label: 'REMOVE' })); },
-    inPlace: () => step(() => { M.song.tracks[track()].level = n(1000) / 1000; return Doc.sync(); }),
+    putThere: () => step(() => { M.song = O.apply(M.song, O.set(['tracks', track(), 'level'], n(1000) / 1000)); return Doc.sync(); }),
     recorded: () => step(() => { ++hands; const s = O.clone(M.song); s.tracks[track()].pan = n(60); return Doc.engineSong(s, 'RECORDED'); }),
     tried: () => { if (trying) return; const t = track(), v = M.song.tracks[t].level; level(t, 0.123, { history: false }); level(t, v, { history: false }); },
     plays: () => { const t = n(3); Doc.fromEngine([O.set(['tracks', t, 'cur'], n(M.song.tracks[t].patterns.length))]); touched(); },
@@ -463,7 +463,7 @@ function walk(seed, steps) {
     trims();
     if (!same(Doc.own(), own)) return fail(name + ': the song is not the one expected');
     if (Doc.history.length !== undo.length || Doc.future.length !== redo.length) return fail(`${name}: ${Doc.history.length} steps back and ${Doc.future.length} forward, not ${undo.length} and ${redo.length}`);
-    if (!Doc.shadowEquals()) return fail(name + ': the store has lost sight of the song');
+    if (!Doc.knows()) return fail(name + ': the store has lost sight of the song');
     if (name === 'remove' && !has()) { does.close(); room = false; } // (the track of the rack taken away by hand)
     if (room && !has()) return fail(name + ': the room is open on nothing');
     if (!room && Doc.looked()) return fail(name + ': a look with no room');

@@ -99,7 +99,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "PAIR"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`complex259`](lib-west200.md#complex259), [`complexosc`](lib-west.md#complexosc).
@@ -169,7 +169,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FOLDING"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`complex261`](lib-west200-generators.md#complex261), [`complex208`](lib-west200.md#complex208), [`complexosc`](lib-west.md#complexosc).
@@ -209,7 +209,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SUITCASE VOICE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`complex259`](lib-west200.md#complex259), [`suitcase208`](lib-west200-cabinet.md#suitcase208).
@@ -250,7 +250,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CHANCE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`uncertainty`](lib-west.md#uncertainty), [`random208`](lib-west200-generators.md#random208).
@@ -293,7 +293,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "STRUCK"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`gates292`](lib-west200-shapers.md#gates292), [`keyboard951`](lib-cabinet.md#keyboard951).

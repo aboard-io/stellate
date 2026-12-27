@@ -76,6 +76,14 @@ Use the existing stretch-during-zoom behaviour in `ui/daw-moves.js:177–183` as
 
 ## 2. Turning one slider repeatedly examines the entire song
 
+**Done.** The song is changed by operations alone, so the store has no deep copy and compares nothing: `Doc.sync` looks only
+whether `M.song` is the object that it left there. The bridge walks from the song it sent to the song now and passes by whatever is
+the same object, so it reads the path to the change. The invariants of a pattern, a track or a form that is the same object are not
+looked at again. A song at rest shares all that no lane has moved. In node, a value of a fader in a song of 32 tracks and 64
+sections took 14.4 ms and takes 0.05 ms; what the bridge then sends took 15 ms and takes 0.3 ms. `tests/document-speed.test.mjs`
+counts it. In the tests the song is frozen (`S88_FROZEN`): whoever writes in it is told at once. What follows is as it was found.
+
+
 **Potential saving — very high, increasing with song size.**
 
 `ui/kit/plain.js:48,62–78,176–181`  
@@ -117,6 +125,12 @@ Do not leave a global synchronization exemption active across pointer events.
 **Measure.** Drag one fader for five seconds with playback stopped, playing and playing with automation. Count root `O.diff()` calls, invariants, `rested()` clones and bridge comparisons. Compare the final document, engine value, Undo result and recorded notes with the original implementation.
 
 ## 3. Dragging a note redraws the editor even when the note hasn't moved
+
+**Done.** A hand that has not come to another step, pitch or way of dragging does nothing. Overlaps are looked for in the rows that have
+something new, with no strings; one dragged note of 1,000 took 0.78 ms and takes 0.04 ms. The drawing is asked for once a frame, has
+only the notes of its own part, and keeps its canvas while the size is the same. The ruler and the loudness are still drawn with it.
+Safari has not been measured. What follows is as it was found.
+
 
 **Potential saving — very high on a large piano roll.**
 
@@ -372,6 +386,12 @@ Then construct the visible entries at the point `strip()` needs them. For device
 **Measure.** Count ranges and knobs constructed versus connected to the document after opening a short mixer, a full-height mixer, a compact instrument and All. Hidden mixer rows should create zero ranges. Repeat while changing track selection.
 
 ## 10. Undo replays the entire fader journey, then saving copies the song again
+
+**Done.** Where a gesture writes the same places again, the new values take the place of the last ones: 200 values are one operation
+forward and one back. An operation that a listener has tied something to (`Doc.noted`) stays. Saving waits until no hand is on
+anything and the page is idle, reads the parts that are new (in pieces of 4 ms), and does nothing when nothing changed. The backup
+uses the same text. It still writes its list of eight songs whole. What follows is as it was found.
+
 
 **Potential saving — medium on ordinary edits, high after long gestures and on large songs.**
 

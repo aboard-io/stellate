@@ -150,18 +150,24 @@ function grid(c, rows, set) { // rows: [[name, [on]]]
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (b && e.detail === 0) flip(b, b.getAttribute('aria-pressed') !== 'true'); }); return box;
 }
 function cube(c, first, set) {
-  const M = root.S88, box = el('div', 'doc-cube'), cv = el('canvas'), side = el('canvas'), cap = el('span'); let v = c.value.slice(), to = ''; cv.tabIndex = 0; cv.setAttribute('role', 'group'); cv.title = msg('doc-views-drag-in-the-cube-for-x'); box.append(cv, side, cap); const RAIL = 18;
+  const M = root.S88, box = el('div', 'doc-cube'), cv = el('canvas'), side = el('canvas'), cap = el('span'); let v = c.value.slice(), to = ''; cv.tabIndex = 0; cv.setAttribute('role', 'group'); box.append(cv, side, cap);
+  let RAIL = 18, one = false, bank;
+
   const Q = root.S88Cube, shape = (w, h) => Object.assign(Q.shape(w - RAIL, h), { cw: w - RAIL }), END = { top: 9, foot: 9 };
   const paint = () => {
-    cap.textContent = msg('doc-views-cube-at',{name:c.label,x:v[0],y:v[1],z:v[2]}); cv.setAttribute('aria-label', cap.textContent);
+    bank = root.S88D?.tableSets && M.song ? root.S88D.tableSets(M.song).find(t => t.name === c.table) : M.TABLE_ROM.find(t => t.name === c.table);
+    one = !!bank && !(bank.dims?.[1] > 1 || bank.dims?.[2] > 1);
+    RAIL = one ? 0 : 18;
+    cv.title = msg(one ? 'wave-row-hint' : 'doc-views-drag-in-the-cube-for-x');
+    cap.textContent = one ? c.label + ' · X ' + v[0] : msg('doc-views-cube-at',{name:c.label,x:v[0],y:v[1],z:v[2]}); cv.setAttribute('aria-label', cap.textContent);
     const f = fit(cv), q = fit(side); if (!f || !q) return; const { g, w, h } = f, S = shape(w, h), [x, y, z] = v.map(a => a / 127), ink = getComputedStyle(box).color;
-    Q.draw(g, S, { point: [x, y, z], ink, cross: true, size: 9 }); const ry = h - 9 - z * (h - 18); g.beginPath(); g.moveTo(S.cw + RAIL / 2, 9); g.lineTo(S.cw + RAIL / 2, h - 9); g.stroke(); g.fillStyle = '#FFB800'; g.fillRect(S.cw + 3, ry - 4, 12, 8); g.strokeRect(S.cw + 3, ry - 4, 12, 8);
-    q.g.strokeStyle = '#8C887C'; q.g.beginPath(); q.g.moveTo(0, q.h / 2); q.g.lineTo(q.w, q.h / 2); q.g.stroke(); q.g.strokeStyle = '#1D5BFF'; q.g.lineWidth = 2; q.g.beginPath(); for (let i = 0; i <= q.w; ++i) { const s = M.cubeAt(c.table, v[0], v[1], i / q.w * 2 % 1, v[2]); q.g[i ? 'lineTo' : 'moveTo'](i, q.h / 2 - s * q.h * 0.42); } q.g.stroke();
+    Q.draw(g, S, { point: [x, y, z], ink, one, cross: true, size: 9 }); if (RAIL) { const ry = h - 9 - z * (h - 18); g.beginPath(); g.moveTo(S.cw + RAIL / 2, 9); g.lineTo(S.cw + RAIL / 2, h - 9); g.stroke(); g.fillStyle = '#FFB800'; g.fillRect(S.cw + 3, ry - 4, 12, 8); g.strokeRect(S.cw + 3, ry - 4, 12, 8); }
+    q.g.strokeStyle = '#8C887C'; q.g.beginPath(); q.g.moveTo(0, q.h / 2); q.g.lineTo(q.w, q.h / 2); q.g.stroke(); q.g.strokeStyle = '#1D5BFF'; q.g.lineWidth = 2; q.g.beginPath(); for (let i = 0; i <= q.w; ++i) { const s = M.cubeAt(bank || c.table, v[0], v[1], i / q.w * 2 % 1, v[2]); q.g[i ? 'lineTo' : 'moveTo'](i, q.h / 2 - s * q.h * 0.42); } q.g.stroke();
   };
   const put = q => { q = q.map(a => Math.round(clamp(a, 0, 127))); if (String(q) !== String(v)) { v = q; paint(); set(v.slice()); } };
   let held = null, lastY = null; // (held: the point unrounded while the hand is on it)
-  drag(cv, (e, down) => { const r = cv.getBoundingClientRect(), S = shape(r.width, r.height), px = e.clientX - r.left, py = e.clientY - r.top; if (down) { to = px > S.cw - 4 ? 'z' : 'xy'; held = v.map(a => a / 127); lastY = null; } if (to === 'z') return put([v[0], v[1], Q.railAt(r.height, py, END) * 127]); held = Q.move(S, held, px, py, lastY); lastY = py; put(held.map(a => a * 127)); });
-  arrows(cv, (dx, dy, big) => put(big ? [v[0], v[1], v[2] + (dx || dy) * 6] : [v[0] + dx * 6, v[1] + dy * 6, v[2]])); cv.ondblclick = () => put(first.value); const ready = () => { paint(); }; requestAnimationFrame(ready); if (M.tableBytes && !(M.TABLE_ROM || []).some(t => t.name === c.table)) setTimeout(ready, 1500); new ResizeObserver(paint).observe(cv); return box;
+  drag(cv, (e, down) => { const r = cv.getBoundingClientRect(), S = shape(r.width, r.height), px = e.clientX - r.left, py = e.clientY - r.top; if (down) { to = RAIL && px > S.cw - 4 ? 'z' : 'xy'; held = v.map(a => a / 127); lastY = null; } if (to === 'z') return put([v[0], v[1], Q.railAt(r.height, py, END) * 127]); held = Q.move(S, held, px, py, lastY, one ? { y: false, z: false } : {}); lastY = py; put(held.map(a => a * 127)); });
+  arrows(cv, (dx, dy, big) => put(one ? [v[0] + dx * 6, v[1], v[2]] : big ? [v[0], v[1], v[2] + (dx || dy) * 6] : [v[0] + dx * 6, v[1] + dy * 6, v[2]])); cv.ondblclick = () => put(first.value); const ready = () => { paint(); }; requestAnimationFrame(ready); if (M.tableBytes && !(M.TABLE_ROM || []).some(t => t.name === c.table)) setTimeout(ready, 1500); let stood = false; const ro = new ResizeObserver(() => { if (cv.isConnected) { stood = true; paint(); } else if (stood) ro.disconnect(); }); ro.observe(cv); return box;
 }
 /** the control c as an element. first: what it was before anybody moved it; set(v): what here.values keeps for its key */
 function control(c, first, set) {

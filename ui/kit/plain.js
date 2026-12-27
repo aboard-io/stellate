@@ -21,6 +21,14 @@ function h(tag, props, ...kids) {
   return e;
 }
 
+/** BOX has LIST in it, in that order. What is in it already stays where it is: only what is new is put in, and what went is taken out */
+function fill(box, list) {
+  const kids = list.filter(Boolean), stay = new Set(kids);
+  for (const e of [...box.childNodes]) if (!stay.has(e)) e.remove();
+  let at = box.firstChild;
+  for (const e of kids) if (e === at) at = at.nextSibling; else box.insertBefore(e, at);
+}
+
 const ICONS = {
   play: { lines: 'M7 5l11 7-11 7z', solid: 'M7 5l11 7-11 7z' },
   back: 'M6 5v14M19 5l-9 7 9 7z', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2', redo: 'M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2',
@@ -367,5 +375,5 @@ function menu(at, items, o = {}) {
 /** the gradients every knob uses, once a page */
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
-root.S88Plain = { h, icon, lfos, number, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
+root.S88Plain = { h, fill, icon, lfos, number, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

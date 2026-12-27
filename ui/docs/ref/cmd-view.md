@@ -523,7 +523,7 @@ Table: Arguments of library.use
 | `clip` | whole number | No |  |  | Put a recording in the place of this clip of an audio track, counted from 0. |
 | `add` | true or false | No |  |  |  |
 
-> **Note:** Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, shared effects, mangles and grooves. The rest are made by the page.
+> **Note:** Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, effects for buses, mangles and grooves. The rest are made by the page.
 
 ```spl alone
 library.use id="patches:poly-synth" track=1

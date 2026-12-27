@@ -14,7 +14,8 @@ was: if all three agree that it makes the instrument more unique and interesting
 | `table/salt` | Salt on a bowed plate draws the places where a finger does no harm. | The grains and the damper use the same modes that sound. A brass weight holds a place. Few modes at a time. |
 | `table/ball` | A ball trapped under a bat: a roll that closes into a note. | The bat works at every rebound, so the note can be held; it dies when the hand stops. Skin, tin or glass beneath. |
 | `table/harp` | Five to seven bare strings, a ring that slides, a bottle, tape that rubs them, wind that sings them. | Sliding keeps the waves that are on the string. Turning the fan picks the partial. |
-| `table/piano` | A small grand with its lid off, to play, to touch and to prepare. | What lies on a string is coupled to its partials where it lies, so its place matters. Taken off, the string is a piano's again. |
+| `table/clavinet` | A clavinet with its lid off, to play, to pluck, to switch and to mute. | It rings between the key's rubber tip and the bridge, heard by two pickups in two places. The key up, yarn stops it. |
+| `table/piano` | A concert grand, 274 cm, with 88 keys, three pedals and a lid, to play, to touch and to prepare. | What lies on a string is coupled to its partials where it lies, so its place matters. Taken off, the string is a piano's again. |
 | `table/saw` | A hand saw: it clanks, until it is bent into an S. | The trapped mode and its loss follow from the curve; a poor S leaks. A bow of its own, so that one thumb is enough. |
 | `table/mug` | Stir and tap: two octaves down, climbing home by itself. | Bubbles set the speed of sound and the loss. It clears in as many bars as one asks. Sound first: if it is only a swept resonance, stop. |
 | `effect/third-copy` | An office copier for a bar of music. | The phase is kept where the picture is whole. Not watery: prove that before drawing the copier. |
@@ -23,6 +24,8 @@ was: if all three agree that it makes the instrument more unique and interesting
 | `sketch/fork` | A sound slid over itself finds the scale that suits it. | Any model or take. Strong places marked, weak ones shown as weak. Attack and tail may differ. Writes to the Tuning room. |
 | `model/loose-screw` | One fault, offered to every model: a part that touches from one side. | Passive, inside the energy accounts, checked at its extremes on hundreds of notes. Tight, it changes nothing. |
 | `game/lost-property` | People describe a sound badly; you find it. | After the Synth Book records. Ten customers. Any sound that meets the measure is accepted. No marks. |
+
+The piano also plays a roll of paper by itself and can be worn out and mended: [the piano's roll and its ruin](#the-pianos-roll-and-its-ruin).
 
 Voted down, so not built now: the bath, the escalator, the bicycle, the stadium, the marble lift, the piano movers,
 the shared drum roll and forty more.
@@ -63,6 +66,71 @@ length in it, a grip that is lost and found again within a stroke, and a recordi
 Added by the others, with marks from the one who thought of it: the gong lowered into water, a wheel of quills on a course of
 strings, a Geneva wheel that brings six bars round one at a time, and a vibraphone with vanes that a belt turns (thought of
 twice). All four are built. The last three play the engine's measured bars and strings (`src/stellate88/table/Played.h`).
+
+## The machines that hit things
+
+The owner asked for clockwork that plays the instruments and slowly destroys them. Each is a cogwheel with a tower on it. It has a weight
+inside, so it goes by itself, and it takes round any plain wheel it touches: a cog between two of them makes one clock of both.
+All five hit through [the same blow](TABLE-THINGS.md#a-blow-what-a-machine-is-to-an-instrument), so they work on anything that stands there.
+
+| | What | What it does to a piano |
+| --- | --- | --- |
+| `table/mallets` | A row of mallets that the pegs of its wheel lift and let go, each over its own note | Felt plays it. Hard heads and more force wear the strings they play, and in the end break them |
+| `table/axe` | An axe on a crank. Down once in so many bars, a little further along each time | Cuts the strings under it, then the board |
+| `table/tuner` | A wrench on an arm that will not leave well alone | Turns a pin a quarter too far, then the next. In the end the string goes |
+| `table/anvil` | An anvil on a pulley, wound up for bars and dropped on the beat | The board, the legs, and whatever was under it |
+| `table/boot` | A boot on a crank that taps its toe in time, and then kicks | A leg |
+
+`EVERY` and `AT` say how often and where in that time the blow lands. `THREES` counts in waltz time. `LOOSE` lets it be late. With `WAITS` it does
+nothing until the table is knocked, so one machine can set off the next.
+
+## The piano's roll and its ruin
+
+**The roll** (`src/stellate88/PianoRoll.h`). Cut it from a track (`tabletop.roll track=1`), from notes, or from a MIDI file in the piano's panel;
+4,000 holes at most. Its holes are the notes: one centimetre of paper is a sixteenth, and those over the brass bar sound. The paper is where the
+song is, so it follows a jump. Two rows at its edge work the pedals. Hold it and it stops, push it back and it plays backwards; let go, it
+is caught up. Pull across it and it tears: a tear sucks at every pipe it uncovers, and a roll torn right across is over there.
+
+**The ruin** (`src/stellate88/PianoWear.h`). Each of the 88 keys keeps its strings, their tuning, how frayed they are, its felt, hammer and damper; the piano keeps its
+board and three legs. Everything goes in steps: sour, frayed, gone. A snapped string bangs, and its loose end lies over its neighbours and
+buzzes. A cracked board carries less of the bass and buzzes. On two legs the dampers no longer all come down. `WEAR` says how easily; at 0 nothing hurts it.
+
+It is the same every time. A round begins with what the song says is worn (`worn` in the piano), and then only the round's own blows change
+it, so a loop, a jump and an export agree. `tabletop.wear` breaks one thing, `tabletop.scars` keeps what is broken now as the start, and
+`tabletop.mend` makes all of it new.
+
+**A blow** (`src/stellate88/table/PianoBlow.h`) is heard three ways: as the strings, keys or iron that it met; as the wood of the case, nine short
+modes from 163 to 703 Hz; and held for half a second at a height above the music, so that ten times the blow is louder but not ten times as loud.
+
+**A jump** far into a long round has to work through every blow before it, in the engine, before it sounds. What that takes is in the table of
+measurements at the end of this section.
+
+`Start from` has *A waltz, for a while* (`ui/table/things/mallets/start.json`): 64 bars at 85, three minutes. The roll plays a waltz that always stops short of its last note.
+The silence near the end is meant.
+
+| Measured in node, engine built with `-O3`, on a shared machine with four cores | |
+| --- | --- |
+| each machine, playing | 0.45 to 0.55 % of a core |
+| the waltz, all of it | 21 to 36 % |
+| a jump to bar 20, 40, 60 of the waltz | 0.24, 0.47, 0.56 s before it sounds |
+
+## Throwing
+
+The tray at the foot of the picture has a brick, a tennis ball, a coin, a mallet and an axe. Drag one over the Table and let go, or fling it. A tap
+throws it at what is chosen. What lies about is picked up the same way, thrown again, or dropped back in the tray. `tabletop.throw` and
+`tabletop.gather` are the commands, and each is one Undo.
+
+`ui/table/throw.js` asks Rapier for the whole flight before it begins, 240 steps a second and seven seconds at most. Each thing it meets on the way is a
+blow (docs/TABLE-THINGS.md, "A blow"), sent to the engine with its place, weight, speed and time. Where it comes to rest is kept in the song
+(`thrown`, twelve at most), as a place on the thing it lies on, so it goes along when that is moved. A brick on the piano's keys holds them down.
+`ui/table/throw-hand.js` is the tray, the hand and the picture.
+
+- What stands on the Table is not shoved by what is thrown at it.
+- The damage of a throw is the round's own: a jump or a new round forgets it, unless *Keep the damage* (`tabletop.scars`) is pressed first.
+- What lies on a thing goes when the thing is taken off. The oldest goes when a thirteenth is thrown.
+| the last note | 523.5 Hz, about 10 s after the last chord |
+
+Not proved: how any of it sounds. Nobody has listened yet.
 
 ## The rules of the table
 

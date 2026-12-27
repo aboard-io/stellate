@@ -12,9 +12,9 @@
   await load('later-index.js'); await load('later.js');
   const built = null; /* @FILES */
   const man = built || await (await fetch('os/packages.json')).json();
-  const files = (built ? built.os : window.S88Later.list(man)).concat('export-core.js', 'song-automation.js', 'export-page.js');
+  const files = (built ? built.os : window.S88Later.list(man)).concat('export-core.js', 'export-page.js');
   window.S88Later.open({ files }); // (those that wait are run when a command wants them: ui/later.js)
-  await load('music-labels.js'); await load('model.js'); await load('midi-io.js'); await load('sound-carry.js'); await load('web-backend.js'); await load('bridge.js');
+  await load('music-labels.js'); await load('model.js'); await load('midi-io.js'); await load('sound-carry.js'); await load('status.js'); await load('web-backend.js'); await load('song-automation.js'); await load('bridge.js');
   await Promise.all(files.filter(f => !window.S88Later.waits(f)).map(load));
   await window.S88App.ready();
   window.S88ScriptReady = true; window.S88FinishPacks?.();

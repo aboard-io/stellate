@@ -228,7 +228,7 @@ Table: Sound. A voice, More: a set of waves
 | Control | Range | Function |
 | --- | --- | --- |
 | **The whole cube moved by** | X, Y and Z | Moves the place on all three sides at once. |
-| **Wave set** | Text | Names the set of waves. [Wavetables](ref-wavetables.md) lists them. |
+| **Wave cube** | Text | Names the set of waves. [Wave cubes](ref-wavetables.md) lists them. |
 | **Live voice** | ON, OFF | Works the waves out as they play, from the design that made them. |
 | **Moved by path** | None, Path 1 to 4 | Lets a drawn path move the place in the waves. |
 | **Between waves** | Blended, Stepped | Mixes one wave into the next, or steps from one to the next. |
@@ -393,7 +393,7 @@ Table: Limits on the song. Each one
 | **Tracks** | Free, 4, 8, 16 | Limits how many tracks play. |
 | **Voices** | Free, 8 to 256 | Limits how many notes sound at once in the whole song. |
 | **Operators** | Free, 32 to 1024 | Limits how many operators sound at once. |
-| **Slots** | Free, 1 to 4 | Limits how many shared effects the song has. |
+| **Slots** | Free, 1 to 4 | Limits how many operators each sound has. |
 | **Effects** | Free, 256 to 3072 | Limits the power that the effects can use. |
 | **Sample rate** | 8 choices | Sets the sample rate that the song plays at. |
 | **Bits** | Free, 8 to 24 | Sets the word length of the mix. |
@@ -804,7 +804,7 @@ Table: Effects. The order
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Add effect** | Menu | Puts an effect at the end of the chain. [Effects](ref-effects.md) lists them. |
+| **Add effect** | Menu | Puts an effect at the end of the chain. [Effects](ref-inserts.md) lists them. |
 | **Make room for…** | Menu | Makes this track dip when another track hits. |
 
 Table: Effects. EQ
@@ -833,21 +833,21 @@ Table: Effects. Each effect
 | **Open** | Button | The name of the effect. It opens the face of the effect, with all of its settings, in the place of the editor. |
 | **On** | ON, OFF | Turns the effect on and off. |
 | **Its menu** | Menu | The three dots hold what you can do with the effect, such as moving it and removing it. |
-| **Its own settings** | 0 to 100 | Shape the effect. Each type has its own, and [Effects](ref-effects.md) lists them. |
+| **Its own settings** | 0 to 100 | Shape the effect. Each type has its own, and [Effects](ref-inserts.md) lists them. |
 | **Amount** | 0 to 100 | Sets how much of the effect you hear. |
 
 Table: Effects. Channel
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **The output** | Menu | Sends the track to Master or to a group. |
+| **The output** | Menu | Sends the track to Master or to a bus. |
 | **Volume** | Silent to the loudest, in dB | Sets how loud the track is. It is the same setting as on the head of the track. |
 | **Pan** | 100 left to 100 right | Puts the track to the left or to the right. |
-| **A send** | 0 to 100 | Sends some of the track to a shared effect, which has its name here. |
+| **A send** | 0 to 100 | Sends some of the track to a bus, which has its name here. |
 
 ## Mixer
 
-The tab **Mixer** has a strip for each track, then the groups, the shared effects and the master. **Effects** and **Sends** at the top show more of each strip.
+The tab **Mixer** has a strip for each track, then the buses, then the master. **Effects** and **Sends** at the top show more of each strip.
 
 Open it at `#mix`.
 
@@ -856,15 +856,17 @@ Table: Mixer. The mixer
 | Control | Range | Function |
 | --- | --- | --- |
 | **Effects** | ON, OFF | Shows the effects of every track in its strip. |
-| **Sends** | ON, OFF | Shows how much of every track goes to each shared effect. |
-| **Its menu** | Menu | Opens the console, balances the levels, or adds a group. |
+| **Sends** | ON, OFF | Shows how much of every track goes to each bus. |
+| **Its menu** | Menu | Opens the console, balances the levels, or adds a bus. |
 
 Table: Mixer. A strip
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **The output** | Menu | Sends the track to Master or to a group. |
-| **A send** | Silent to the loudest, in dB | Sends some of the track to a shared effect. |
+| **The output** | Menu | Sends the track to Master or to a bus. |
+| **Add effect** | Menu | Puts an effect at the end of the chain of a track, a bus or the master. |
+| **A send** | Silent to the loudest, in dB | Sends some of the track to a bus. |
+| **Send** | Menu | Adds a send to a bus of the song, or to a new one. |
 | **Pan** | 100 left to 100 right | Puts the track to the left or to the right. |
 | **Mute** | ON, OFF | Silences the track. |
 | **Solo** | ON, OFF | Plays this track and no other. |
@@ -872,9 +874,15 @@ Table: Mixer. A strip
 | **Volume** | Silent to the loudest, in dB | Sets how loud the track is. Drag it up and down. |
 | **The name** | ON, OFF | Chooses the track. A double-click opens its devices. |
 
+Table: Mixer. The buses
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Bus** | Button | Adds a bus after the last one. |
+
 ## Console
 
-**Console**, in the menu of the mixer, opens the desk, the last stage of the song, and the ways between the tracks, the groups and the shared effects.
+**Console**, in the menu of the mixer, opens the desk, the last stage of the song, and the ways from the tracks through the buses to the master.
 
 Open it at `#mix`.
 
@@ -888,16 +896,9 @@ Table: Console. Where it goes
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Goes to** | Menu | Sends the track to the master or to a group. You can drag it there too. |
-| **A group** | Menu | Renames the group, or takes it away. |
-| **New group** | Button | Makes a group. Drag tracks to it to turn them up and down together. |
-
-Table: Console. Shared effects
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Order** | Drag | Changes the order of the shared effects. |
-| **Into the next** | 0 to 100 | Sets how much of one shared effect goes on into the next. |
+| **Goes to** | Menu | Sends the track to the master or to a bus. You can drag it there too. |
+| **A bus** | Menu | Opens the menu of the bus, with its name, its colour and its place. |
+| **New bus** | Button | Makes a bus. Drag tracks to it to turn them up and down together. |
 
 Table: Console. Master
 
@@ -942,14 +943,12 @@ Table: Console. Master: Out
 | **Dither** | ON, OFF | Hides the steps under a very soft noise. |
 | **Width** | 0 to 200 percent | Makes the song narrower or wider. At 0 all of it is in the middle. |
 
-Table: Console. Groups and buses
+Table: Console. VCA
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **The group that this track’s level follows** | None, or a group | Puts the chosen track in a group whose one level moves all of them. |
-| **Add send bus** | Button | Adds a shared effect that tracks can send to. |
-| **Before the level** | ON, OFF | Sends the track to this bus before its level, so the send stays when the level goes down. |
-| **The level of a group** | 0 to 200 percent | Turns every track of the group up or down together. |
+| **A bus** | 0 to 200 percent | Turns the tracks that follow this bus up or down, wherever they play. |
+| **Level follows** | None, or a bus | Lets one fader turn the chosen track with others. |
 
 ## Video
 

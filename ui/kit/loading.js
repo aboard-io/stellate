@@ -8,14 +8,15 @@
 //     at(name, bytes)      so much of it has come        done(name)   it is here, or nobody waits for it now
 //     count(name, r)       a Response, whose bytes are counted as they are read
 //     wait(name, promise)  the promise, which is waited for until it has settled
-//   S88Loading.open()      the page is there: the string is at rest, and goes
-//   S88Loading.fail(why)   it will not come ('page' or 'sound'), and what to do. True if there was a start to say it on
+//   S88Loading.scripts     the page's own scripts are here (scriptsHere() says it)     quiet()  nothing is waited for, and the page is at rest
+//   S88Loading.open()      the page is there: the string is at rest, and goes      opened   a promise of it
+//   S88Loading.fail()      it will not come, and what to do. True if there was a start to say it on
 // `after` shows itself when something has been waited for longer than half a second.
 (function (root) {
 'use strict';
 const doc = root.document, html = doc.documentElement, box = /** @type {HTMLElement | null} */ (doc.querySelector('.loading'));
 /** @type {{ sizes: Record<string, [number, number]>, start: string[] }} */
-const plan = root.S88Plan || { sizes: {}, start: ['s88engine.wasm'] };
+const plan = root.S88Plan || { sizes: {}, start: [] };
 const FILE = 25, LONG = 15000, SOON = 500; // (KB of a script when nobody knows; ms with nothing new before it says so; ms before the small line)
 const kept = !!root.navigator.serviceWorker?.controller || !/^http/.test(root.location.protocol) || !!root.__JUCE__; // (on this computer already)
 
@@ -97,13 +98,14 @@ if (box) {
     if (view.side === false) box.classList.add('noside');
     if (view.sizes?.side) box.style.setProperty('--side', view.sizes.side + 'px');
   } catch { /* (then as it is the first time) */ }
-  for (const f of plan.start) if (!(root.__JUCE__ && /^s88engine/.test(f))) start.need(f, 7600);
+  for (const f of plan.start) start.need(f);
   if (kept && plan.sizes[plan.parts]) start.need(plan.parts); // (ui/later.js kept())
-  if (!root.__JUCE__) start.need('engine', 150); // (an app has an engine of its own)
-  start.need('song', 200); start.need('page', 200);
+  start.need('song', 100); start.need('page', 100);
   waits();
 }
+let opens = () => {}; const opened = /** @type {Promise<void>} */ (new Promise(r => { opens = r; }));
 function open() {
+  opens();
   if (!box || !on) return;
   on = false; clearTimeout(quiet); start.clear(); soon();
   const seen = +root.getComputedStyle(/** @type {HTMLElement} */ (way.parentElement)).opacity > 0.1 && !root.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -111,12 +113,11 @@ function open() {
   put(1, 100); box.classList.add('gone');
   setTimeout(() => box.remove(), 450);
 }
-function fail(/** @type {'page' | 'sound'} */ why) {
+function fail() {
   if (!box || !on) return false;
   if (failed) return true;
   failed = true; clearTimeout(quiet); box.classList.add('failed');
-  tell(why === 'sound' ? say('app-load-no-sound', 'The sound couldn’t start. If trying again doesn’t help, update your browser.')
-    : /^http/.test(root.location.protocol) ? say('app-load-failed', 'STELLATE 88 couldn’t load. Check your connection.')
+  tell(/^http/.test(root.location.protocol) ? say('app-load-failed', 'STELLATE 88 couldn’t load. Check your connection.')
       : say('app-load-broken', 'STELLATE 88 couldn’t load. If trying again doesn’t help, install it again.'));
   return true;
 }
@@ -131,11 +132,16 @@ function where() {
 // One wait often brings the next (a song, then its sounds): it goes on until nothing has been waited for during a moment
 const END = 'end', MOMENT = 250;
 let /** @type {any} */ timer = 0, /** @type {any} */ resting = 0, /** @type {HTMLElement | null} */ line = null;
-const after = meter(share => {
-  html.style.setProperty('--coming', share.toFixed(4));
-  if (line) html.dataset.coming = where();
-  line?.setAttribute('aria-valuenow', String(Math.min(99, Math.floor(share * 100))));
-});
+// (what stands on <html> is every element's to work out again, and bytes come in hundreds of pieces: it is told four times a second)
+let telling = 0;
+const told = () => {
+  telling = 0;
+  if (!line) return;
+  html.style.setProperty('--coming', after.shown.toFixed(4));
+  html.dataset.coming = where();
+  line.setAttribute('aria-valuenow', String(Math.min(99, Math.floor(after.shown * 100))));
+};
+const after = meter(() => { if (line && !telling) telling = root.setTimeout(told, 250); });
 const { need, done } = after, waited = () => after.waits.some(n => n !== END);
 after.need = (name, w, size) => { need(END, 60); need(name, w, size); clearTimeout(resting); soon(); };
 after.done = name => { done(name); clearTimeout(resting); if (!waited()) resting = setTimeout(rest, MOMENT); };
@@ -147,12 +153,18 @@ function show() {
   for (const [k, v] of Object.entries({ class: 'coming', role: 'progressbar', 'aria-label': say('app-loading', 'Loading'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.floor(after.shown * 100)) })) line.setAttribute(k, v);
   doc.body.append(line);
   delete html.dataset.came;
-  html.dataset.coming = where();
+  told();
 }
 function rest() {
   clearTimeout(timer); timer = 0; line?.remove(); line = null; after.clear();
   html.dataset.came = ''; html.style.setProperty('--coming', '1');
   setTimeout(() => { if (!line) { delete html.dataset.coming; delete html.dataset.came; html.style.removeProperty('--coming'); } }, 300);
 }
-root.S88Loading = { start, after, open, fail };
+/** nothing is waited for, and the page has nothing to do: what nobody has asked for yet may come */
+const atRest = async () => {
+  for (let calm = 0; calm < 3;) { await new Promise(r => setTimeout(r, 150)); calm = on || waited() ? 0 : calm + 1; }
+  await new Promise(r => (root.requestIdleCallback || root.setTimeout)(r, root.requestIdleCallback ? { timeout: 6000 } : 250));
+};
+let scriptsHere = () => {}; const scripts = /** @type {Promise<void>} */ (new Promise(r => { scriptsHere = r; }));
+root.S88Loading = { start, after, open, opened, fail, quiet: atRest, scripts, scriptsHere };
 })(window);

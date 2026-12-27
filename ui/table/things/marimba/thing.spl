@@ -1,0 +1,50 @@
+# Thirty-seven bars of rosewood over their tubes, and four mallets on two carriages (src/stellate88/StruckKeys.cpp, Deeds.h,
+# src/stellate88/table/Marimba.h).
+# @title Marimba
+# @about Three octaves of wooden bars that four mallets play. Stick clay on a bar, saw it, lift it off, or fill the tubes.
+thing marimba v1
+  knob PLACE = 50
+  knob HARD = 45
+  knob RING = 50
+  knob TUBES = 100
+  knob LOUD = 50
+  native marimba
+  stands 142 76 112
+  weighs 26000
+  solid box 0 -1 81.8 120 72 6.8
+  solid box 0 -0.5 19 120 20.4 66
+  solid box -62.5 0 0 4.8 40.6 84.6
+  solid box 62.5 0 0 4.8 40.6 84.6
+  solid box 0 -2 78 128 37 6.6
+  solid box 0 0 11 122 2.6 6
+  solid box 0 30 104.8 141 2.6 3
+  solid box -69 21.5 78.4 3 20 28.4
+  solid box 69 21.5 78.4 3 20 28.4
+  solid box -65.8 14 78.4 8.6 3.4 3.4
+  solid box 65.8 14 78.4 8.6 3.4 3.4
+  solid box 64 30 105 4 4 4
+  price 4
+  takes clay "Clay" 1 120 "g" "On the middle of one bar. It goes flat, and its tube no longer answers it."
+  takes saw "Saw cut" 0.5 15 "mm" "Under the middle of one bar. It goes down for ever."
+  takes water "Water" 1 30 "cm" "Poured into every tube. The short ones fill first."
+  takes cloth "Cloth" 1 10 "layers" "Over seven bars. They only knock."
+  takes lifted "Lifted off" 1 12 "bars" "Taken off their cords. The mallets hit the rail."
+  control PLACE "Place" linear 0 100 "%" "From the middle of the bar to its end."
+  control HARD "Mallets" linear 0 100 "%" "From wool to wood."
+  control RING "Ring" linear 0 100 "%" "How long the bars ring."
+  control TUBES "Tubes" linear 0 100 "%" "How far the tubes stand open."
+  control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the marimba is on the table."
+  main PLACE
+  preset "A marimba" PLACE 50 HARD 45 RING 50 TUBES 100
+  preset "Bare bars" PLACE 60 HARD 70 RING 50 TUBES 0
+  preset "In wool" PLACE 30 HARD 5 RING 70 TUBES 100
+  group "The mallets" PLACE HARD
+  group "The marimba" RING TUBES LOUD
+  in "Nothing. It has no ears."
+  out "The bars, low on the left"
+  handle PLACE up
+  when knocked "Its frame knocks."
+  when blown "Nothing. Its tubes are shut below."
+  when wet "Nothing to hear. Pour it into the tubes instead."
+  when tied "Nothing. Its mallets are not on a cord."
+  when alone "Silent. The mallets hang over the bars."

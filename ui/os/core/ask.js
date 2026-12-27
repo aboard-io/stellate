@@ -88,6 +88,7 @@ function tell(id, args, r, changed, said, extra = {}) {
 }
 /** @type {any} */ let last = null;
 C.exec = (id, args = {}, o = {}) => {
+  args = window.S88Ops.ours(args);
   // (a motion is not what is asked for: what comes of it is, and that is heard)
   if (/^pointer\./.test(id) || deep || o.played || o.trial || !ears.size && !o.answer) return exec(id, args, o);
   const was = M.song, before = watching.size && latest();

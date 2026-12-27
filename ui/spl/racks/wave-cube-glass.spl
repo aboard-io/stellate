@@ -1,7 +1,7 @@
 # WAVE CUBE GLASS
 # Run from an empty machine: node tools/spl.js ui/spl/racks/wave-cube-glass.spl
 # @icon T_OSC
-# @title Wave Cube Glass
+# @title Wave cube glass
 # @about A soft choir of plain waves, opening as it is held.
 use "classics"
 

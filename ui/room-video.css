@@ -5,6 +5,7 @@
 .r-video .v-clock { min-width: 74px; font-weight: 650; font-variant-numeric: tabular-nums }
 .r-video .v-snap { display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap }
 .r-video .v-tools { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--mod) * 2); min-height: 84px; box-sizing: border-box; padding: calc(var(--mod) * 2); background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(24, 30, 34, .16) }
+.r-video .v-tools:empty { display: none }
 .r-video .v-what { flex: none; max-width: 320px; font-size: 1rem; overflow-wrap: anywhere }
 .r-video .v-row { flex: 0 0 auto }
 /* earlier and later stand as they do on the bars below, in any language */
@@ -29,7 +30,7 @@
 .r-video .v-card img, .r-video .v-card canvas { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover }
 .r-video .v-card span { display: block; padding: 3px 6px 6px; font-size: .75rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .r-video .v-view { min-width: 0; min-height: 0; display: grid; place-items: center; background: #101214; border-radius: 12px; overflow: hidden; container-type: size }
-.r-video .v-stage { display: block; width: min(100cqw, 177.78cqh); height: auto; aspect-ratio: 16 / 9; touch-action: none; outline-offset: -3px }
+.r-video .v-stage { display: block; width: min(100cqw, 100cqh * var(--shape, 1.7778)); height: auto; aspect-ratio: var(--shape, 1.7778); touch-action: none; outline-offset: -3px }
 .r-video .v-time { padding: 0; overflow: auto; overscroll-behavior-x: contain; touch-action: pan-x pan-y }
 .r-video .v-time [data-k] { scroll-margin-inline: var(--head) 10px }
 .r-video .v-lanes { position: relative; min-width: 100%; user-select: none; -webkit-user-select: none }
@@ -49,7 +50,7 @@
 .r-video .v-rows { position: relative; background: repeating-linear-gradient(90deg, var(--pl-line) 0 1px, transparent 1px var(--bar)) var(--head) 0 / 100% 100% no-repeat }
 .r-video .v-rows > .v-name { position: absolute; left: 0; border-top: 1px solid var(--pl-line) }
 .r-video .v-clip { position: absolute; height: 42px; margin-top: 3px; display: flex; align-items: center; gap: 6px; border-radius: 6px; overflow: hidden; background: #cfd6da; box-shadow: 0 1px 2px rgba(24, 30, 34, .35); cursor: grab; font-size: .75rem; font-weight: 600; white-space: nowrap }
-.r-video .v-clip img, .r-video .v-clip canvas { flex: none; height: 42px; width: 71px; object-fit: cover; pointer-events: none }
+.r-video .v-clip img, .r-video .v-clip canvas { flex: none; height: 42px; width: calc(42px * var(--shape, 1.7778)); max-width: 71px; object-fit: cover; pointer-events: none }
 .r-video .v-clip span { overflow: hidden; text-overflow: ellipsis }
 .r-video .v-clip em { font-style: normal; font-size: 12px; padding: 1px 6px; border-radius: 6px; background: var(--pl-ink); color: #fff }
 .r-video .v-clip:focus-visible { z-index: 3 }
@@ -69,7 +70,7 @@
 @media (max-width: 820px) {
   .r-video .v-top { flex-wrap: wrap; row-gap: 6px }
   .r-video .v-top h2, .r-video .v-top .sp { display: none }
-  .r-video .v-top .pl-b, .r-video .v-top .lamp, .r-video .v-top .pl-pick { min-height: var(--tap); min-width: var(--tap) }
+  .r-video .v-top .pl-b, .pl .r-video .v-top .lamp, .r-video .v-top .pl-pick { min-height: var(--tap); min-width: var(--tap) }
   .r-video .v-top .pl-b, .r-video .v-top .lamp { padding: 0 12px !important }
   .r-video .v-top .v-open { order: -4 }
   .r-video .v-top .v-split { order: -3 }
@@ -93,7 +94,7 @@
   .r-video.adding .v-bin { display: flex }
   .r-video.adding .v-view, .r-video.adding .v-tools { display: none }
   .r-video .v-clip { height: 42px; margin-top: 3px }
-  .r-video .v-clip img, .r-video .v-clip canvas { height: 42px; width: 58px }
+  .r-video .v-clip img, .r-video .v-clip canvas { max-width: 58px }
   .r-video .v-top .v-clock { order: 1; font-size: .8125rem; min-width: 0 }
   .r-video .v-ruler, .r-video .v-ruler .v-name,
   .r-video .v-scenes, .r-video .v-scenes .v-name { height: var(--tap) }

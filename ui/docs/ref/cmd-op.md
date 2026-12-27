@@ -12,11 +12,6 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`cube.make`](#cube-make) | Runs one of the four example scripts that compute a cube, adds the cube to the song and plays it on the selected operator. |
-| [`cube.path`](#cube-path) | Starts a new path at the point where the operator stands in its cube. |
-| [`cube.rec`](#cube-rec) | Arms the recording of a cube's point, or disarms it. |
-| [`cube.try`](#cube-try) | Puts the selected operator on a cube, or on any wavetable set, and plays a note. |
-| [`cube.wander`](#cube-wander) | Makes a path of eight places that wanders around the operator's point in the cube, and comes back to it in a loop. |
 | [`fm.bankSave`](#fm-banksave) | Saves the bank of 32 voices as a `.syx` file. |
 | [`fm.export`](#fm-export) | Saves an FM voice as a `.syx` file, which the hardware synths of its kind can read. |
 | [`fm.exportBank`](#fm-exportbank) | Saves a `.syx` file of 32 voices: your presets of this kind that are in the category of the sound. |
@@ -47,151 +42,11 @@ Table: Commands on this page
 | [`op.rsPartial`](#op-rspartial) | Sets how loud one partial of an analysed recording is. |
 | [`op.sample`](#op-sample) | Chooses the recorded instrument that an operator plays. |
 | [`op.select`](#op-select) | Selects an operator. |
-| [`op.shape`](#op-shape) | Puts an operator on a wavetable set, and on one of the waves in it. |
+| [`op.shape`](#op-shape) | Puts an operator on a wave cube, and on one of the waves in it. |
 | [`op.slice`](#op-slice) | Chooses which slice of a chopped recording an operator plays. |
-| [`op.table`](#op-table) | Chooses the wavetable set of an operator by its number. |
+| [`op.table`](#op-table) | Chooses the wave cube of an operator by its number. |
 | [`op.trick`](#op-trick) | Ties the wave of an operator to another operator, as sound chips do. |
 | [`op.value`](#op-value) | Sets one value of an operator. |
-
-## cube.make
-
-```text
-cube.make script=TEXT
-```
-
-Runs one of the four example scripts that compute a cube, adds the cube to the song and plays it on the selected operator.
-
-Table: Arguments of cube.make
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `script` | string | Yes |  |  | `"examples/cube-glass"`, `"examples/cube-pipe"`, `"examples/cube-tide"` or `"examples/cube-gravel"`. |
-
-Needs: a track that is not in AUDIO.
-
-```spl alone
-track.select track=2
-cube.make script="examples/cube-glass"
-```
-
-```result
-song.tracks[2].patch.ops[0].table: was "BASICS", now "GLASS"
-song.tables length: was 0, now 1
-```
-
-See also: [`cube.try`](cmd-op.md#cube-try), [`table.put`](cmd-table.md#table-put), [Cubes](../cubes.md#build-your-own).
-
-## cube.path
-
-```text
-cube.path operator=WHOLE
-```
-
-Starts a new path at the point where the operator stands in its cube. The path has one place, and `paths.addPlace` adds more.
-
-Table: Arguments of cube.path
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-
-Needs: a TABLE operator, and fewer than 4 paths on the sound. Changes: the song's library of paths, the paths of the sound, and `drive` of the operator.
-
-```spl alone
-track.select track=2
-op.shape operator=0 table="ANALOG CUBE"
-cube.path operator=0
-```
-
-```result
-song.tracks[2].patch.ops[0].drive: added 1
-song.tracks[2].patch.paths: added a list of 1
-song.paths: added a list of 1
-```
-
-See also: [`cube.wander`](cmd-op.md#cube-wander), [`paths.new`](cmd-paths.md#paths-new), [Modulation](../modulation.md).
-
-## cube.rec
-
-```text
-cube.rec id=TEXT
-```
-
-Arms the recording of a cube's point, or disarms it. While it is armed, the next drag of the point becomes a path that loops.
-
-Table: Arguments of cube.rec
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  | The name of the cube's picture on the page, such as `"tb.k.wire"` for the one on TABLE. |
-
-```spl alone
-track.select track=2
-cube.rec id="tb.k.wire"
-```
-
-The song does not change.
-
-See also: [`paths.record`](cmd-paths.md#paths-record).
-
-## cube.try
-
-```text
-cube.try name=TEXT [lfo=TRUE]
-```
-
-Puts the selected operator on a cube, or on any wavetable set, and plays a note.
-
-Table: Arguments of cube.try
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  | The name of the set. |
-| `lfo` | true or false | No |  |  | `true` gives the set to LFO 1 as its shape, in place of the operator. |
-
-Needs: a track that is not in AUDIO.
-
-```spl alone
-track.select track=2
-cube.try name="HORN CUBE"
-```
-
-```result
-song.tracks[2].patch.ops[0].table: was "BASICS", now "HORN CUBE"
-```
-
-See also: [`op.shape`](cmd-op.md#op-shape), [`cube.make`](cmd-op.md#cube-make), [Cubes](../cubes.md).
-
-## cube.wander
-
-```text
-cube.wander operator=WHOLE [seed=WHOLE]
-```
-
-Makes a path of eight places that wanders around the operator's point in the cube, and comes back to it in a loop. Each use with no seed gives another path.
-
-Table: Arguments of cube.wander
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `seed` | whole number | No |  |  | A number that chooses the path. The same number gives the same path. Without it, the time chooses. |
-
-Needs: a TABLE operator, and fewer than 4 paths on the sound. Changes: the song's library of paths, the paths of the sound, and `drive` of the operator.
-
-```spl alone
-track.select track=2
-op.shape operator=0 table="ANALOG CUBE"
-cube.wander operator=0 seed=7
-```
-
-```result
-song.tracks[2].patch.ops[0].drive: added 1
-song.tracks[2].patch.paths: added a list of 1
-song.paths: added a list of 1
-```
-
-See also: [`cube.path`](cmd-op.md#cube-path), [`paths.lay`](cmd-paths.md#paths-lay), [Cubes](../cubes.md#a-walk-through-it).
 
 ## fm.bankSave
 
@@ -588,7 +443,7 @@ Table: Arguments of op.init
 | --- | --- | --- | --- | --- | --- |
 | `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
-Changes: the values, the envelope and the wavetable path of the operator.
+Changes: the values, the envelope and the wave cube path of the operator.
 
 ```spl alone
 track.select track=2
@@ -740,7 +595,7 @@ Table: Arguments of op.modular
 | `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `name` | string | Yes |  |  | The name of the rack's file, such as `"acid-box"`, `"dnb-rig"`, `"east"` or `"west"`. |
 
-Changes: the operator, its envelope, the song's wavetable sets and its voice designs.
+Changes: the operator, its envelope, the song's wave cubes and its voice designs.
 
 ```spl alone
 track.select track=2
@@ -752,7 +607,7 @@ song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].env.r: was 300, now 60
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ACID BOX"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`op.rackKnob`](cmd-op.md#op-rackknob), [`op.live`](cmd-op.md#op-live).
@@ -813,7 +668,7 @@ op.partial operator=0 partial=2 value=70
 song.tracks[2].patch.ops[0].partials[2]: was 0, now 70
 ```
 
-See also: [`op.rsPartial`](cmd-op.md#op-rspartial), [`table.harmonics`](cmd-table.md#table-harmonics), [The sound of a track](../sound.md).
+See also: [`op.rsPartial`](cmd-op.md#op-rspartial), [`cube.harmonics`](cmd-table.md#cube-harmonics), [The sound of a track](../sound.md).
 
 ## op.point
 
@@ -991,7 +846,7 @@ See also: [`sample.use`](cmd-sample.md#sample-use), [`op.kind`](cmd-op.md#op-kin
 op.select operator=WHOLE
 ```
 
-Selects an operator. The commands for its wavetable path act on the selected one.
+Selects an operator. The commands for its wave cube path act on the selected one.
 
 Table: Arguments of op.select
 
@@ -1014,7 +869,7 @@ See also: [`op.kind`](cmd-op.md#op-kind), [`morph.on`](cmd-sound.md#morph-on).
 op.shape operator=WHOLE table=TEXT [x=WHOLE]
 ```
 
-Puts an operator on a wavetable set, and on one of the waves in it. An operator of another kind becomes a TABLE operator.
+Puts an operator on a wave cube, and on one of the waves in it. An operator of another kind becomes a TABLE operator.
 
 Table: Arguments of op.shape
 
@@ -1033,7 +888,7 @@ op.shape operator=0 table="BASICS" x=3
 song.tracks[2].patch.ops[0].pos: was 85, now 127
 ```
 
-See also: [`op.table`](cmd-op.md#op-table), [`op.kind`](cmd-op.md#op-kind), [`table.use`](cmd-table.md#table-use).
+See also: [`op.table`](cmd-op.md#op-table), [`op.kind`](cmd-op.md#op-kind), [`cube.use`](cmd-table.md#cube-use).
 
 ## op.slice
 
@@ -1072,14 +927,14 @@ See also: [`sample.chop`](cmd-sample.md#sample-chop), [`sample.toKeys`](cmd-samp
 op.table operator=WHOLE value=WHOLE
 ```
 
-Chooses the wavetable set of an operator by its number. `op.shape` takes the name.
+Chooses the wave cube of an operator by its number. `op.shape` takes the name.
 
 Table: Arguments of op.table
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `value` | whole number | Yes |  |  | The place in the list of sets, counted from 0. [Wavetable sets](ref-wavetables.md) lists them, and the song's own sets come last. |
+| `value` | whole number | Yes |  |  | The place in the list of sets, counted from 0. [Wave cubes](ref-wavetables.md) lists them, and the song's own sets come last. |
 
 Needs: a TABLE or VECTOR operator.
 
@@ -1092,7 +947,7 @@ op.table operator=0 value=30
 song.tracks[2].patch.ops[0].table: was "BASICS", now "RESO SWEEP"
 ```
 
-See also: [`op.shape`](cmd-op.md#op-shape), [`table.set`](cmd-table.md#table-set).
+See also: [`op.shape`](cmd-op.md#op-shape), [`cube.set`](cmd-table.md#cube-set).
 
 ## op.trick
 
@@ -1146,7 +1001,7 @@ Table: Arguments of op.value
 
 > **Note:** The unison: `unison` is 1 to 8 voices, and `detune` is 0 to 100.
 
-> **Note:** A wavetable: `pos`, `posY` and `posZ` are 0 to 127. `drive` is the path that moves the point, 1 to 4, or 0 for none.
+> **Note:** For a wave cube, `pos`, `posY` and `posZ` are 0 to 127. `drive` is the path that moves the point, 1 to 4, or 0 for none.
 
 > **Note:** A recording: `start` is 0 to 100 percent, `rev` at 1 plays it backward, and `root` is the key of its own pitch.
 
@@ -1164,5 +1019,5 @@ See also: [`op.kind`](cmd-op.md#op-kind), [`op.chorus`](cmd-op.md#op-chorus), [`
 ## Related topics
 
 - [The sound of a track](../sound.md)
-- [Cubes](../cubes.md)
+- [Wave cubes](../cubes.md)
 - [Models of instruments](../models.md)

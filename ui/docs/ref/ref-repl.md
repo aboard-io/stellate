@@ -15,6 +15,7 @@ Table: Compose commands
 | Command | Write | What it does | Example |
 | --- | --- | --- | --- |
 | `=` | `= <notes / [chord] / ~ / />` | Writes the phrase into the current place and replaces what is there. The notes share the bar evenly unless a unit is set. | `= c4 e g c5 / b4 g f d` |
+| `lines` | `lines [name]` | Songs in one line, to hear and change. | `lines acid` |
 | `write` | `write <phrase>` | Does the same as `=`, for those who prefer a word. | `write c4 e g b` |
 | `append` | `append <phrase>` | Adds the phrase at the start of the next bar and keeps what is there. | `append a4 g4 e4 c4` |
 | `show` | `show` | Prints the notes of the current place as a phrase and puts them in the input line, ready to change. | `show` |

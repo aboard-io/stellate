@@ -642,6 +642,7 @@ std::unique_ptr<Fx> make(int t) {
     case INS_GRANULAR: return makeGranular();
     case INS_AMP: return makeAmp();
     case INS_POST: return makePost();
+    case INS_FURNACE: return makeFurnace();
     default: return nullptr;
     }
 }

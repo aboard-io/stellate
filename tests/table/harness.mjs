@@ -39,13 +39,12 @@ export const table = (things, strings = [], more = {}) => T.state({ things: thin
 /** a song of one track with this table on it. note: what the track plays, held; null for none. voice: what it plays into the table with */
 export function song(state, { note = null, bars = 8, bpm = 120, voice = 'SAW', notes = null } = {}) {
   const s = M.initSong(1), len = 16 * bars, p = M.newPattern('A', Math.min(256, len));
-  const clean = s.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 }));
   const list = notes || (note == null ? [] : [[0, note, len]]);
   p.notes = list.map(([at, n, l, v]) => M.note({ s: at, n, l, v: v || 100 }));
   const tr = M.newTrack(0, { name: 'T', mode: 0, patch: M.patch({ name: 'T', filter: 0, cut: 127, res: 0, ops: [M.op({ type: 'OSC', wave: voice, level: 80, vel: 0, env: { a: 0, d: 100, s: 100, r: 20 } })] }), patterns: [ctx.S88Edits.pattern3(p)], out: 0, inserts: [] });
-  Object.assign(tr, { level: 80, pan: 0, sends: [0, 0, 0], host: { id: T.ID, v: 1, name: 'T', notes: 'KEYS', state } });
+  Object.assign(tr, { level: 80, pan: 0, sends: [], host: { id: T.ID, v: 1, name: 'T', notes: 'KEYS', state } });
   s.sections = [Object.assign({}, s.sections[0], { bars: Math.max(bars, 8) })];
-  return Object.assign(s, { bpm, fx: clean, tracks: [tr], scale: 'CHROMATIC', mix: Object.assign(M.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, limiter: 0 }) });
+  return Object.assign(s, { bpm, buses: [], tracks: [tr], scale: 'CHROMATIC', mix: Object.assign(M.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, limiter: 0 }) });
 }
 /** an engine with that song on it. from: the bar it begins at; playing: false leaves the song stopped */
 export async function start(state, o = {}) {
@@ -113,3 +112,18 @@ export function standard(name, o = {}) {
     const e = await start(T.state(more), { note }); assert(peak(e.render(2)) < 3.9);
   });
 }
+
+// ---- for the instruments (docs/TABLE-THINGS.md, An instrument on the Table)
+/** instrument('clarinet')({ WATER: 12 }, [['hole', 6, 60]]): it on a table and nothing else, its dials in their own units, and what was done to it */
+export const instrument = kind => (o = {}, lies = []) => {
+  const K = T.kind(kind), s = table([[kind, 0, 0, Object.fromEntries(Object.entries(o).map(([k, x]) => [k, T.asked(T.dial(K, k), x)]))], ['out', 60, 20]], [[0, 0, 1, 0, 100, 0]]);
+  s.things[0].lies = lies; return T.state(s);
+};
+/** the note that it has at `from` seconds (a MIDI number), by how well it follows itself */
+export const note = (b, from, n = 8192, long = 1100) => {
+  const x = b.L, o = Math.round(from * SR), r = []; let top = 0;
+  for (let l = 24; l < long; ++l) { let s = 0, p = 0, q = 0; for (let i = 0; i < n; i += 2) { const u = x[o + i], w = x[o + i + l]; s += u * w; p += u * u; q += w * w; } r[l] = s / Math.sqrt(p * q + 1e-20); if (l > 40) top = Math.max(top, r[l]); }
+  for (let l = 25; l < long - 1; ++l) if (r[l] > 0.93 * top && r[l] >= r[l - 1] && r[l] >= r[l + 1]) return 69 + 12 * Math.log2(SR / (l + (r[l - 1] - r[l + 1]) / (2 * (r[l - 1] - 2 * r[l] + r[l + 1]))) / 440);
+  return 0;
+};
+export const near = (a, b, by, what) => assert(Math.abs(a - b) < by, `${what}: ${a.toFixed(2)}, not ${b}`), level = (b, from = SR) => db(rms(b, from));

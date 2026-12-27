@@ -2,10 +2,12 @@
 // and the events that only Safari sends. What is under the hand stays there.
 import assert from 'node:assert/strict';
 import { chromium, webkit, home } from './site.mjs';
+import { silent } from './silent.mjs';
 const browser = await chromium.launch(), errors = [];
 const open = async (hash, how = {}, before, engine = browser) => {
   const context = await engine.newContext({ viewport: { width: 1280, height: 900 }, ...how }), p = await context.newPage();
   p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
+  if (engine !== browser) await silent(p); // (it cannot be told to leave the sound card alone)
   if (before) await p.addInitScript(before);
   await p.goto(home(hash));
   await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });

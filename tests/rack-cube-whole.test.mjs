@@ -51,7 +51,7 @@ test('other waves under a held note are heard at once, with no gap and no click'
 test('it reads a set the song has drawn, by the name that set has now', async () => {
   await put(); const wave = Float32Array.from({ length: 256 }, (_, i) => Math.sin(i / 256 * 6 * Math.PI)); Doc.dispatch([window.S88Ops.set(['tables'], (M.song.tables || []).concat([{ name: 'THREE', frames: [D.frameToB64(wave)] }]))], { label: 'T' });
   await waves('THREE'); const a = partials(await note()); assert(a[2] > .99, 'the third partial alone: ' + a[2]);
-  await C.exec('table.set', { value: D.tableSets(M.song).findIndex(q => q.name === 'THREE') }); await C.exec('table.rename', { value: 'TIERCE' }); assert.equal(cube().node.config.set, 'TIERCE'); assert(apart(a, partials(await note())) < 1e-3);
+  await C.exec('cube.set', { value: D.tableSets(M.song).findIndex(q => q.name === 'THREE') }); await C.exec('cube.rename', { value: 'TIERCE' }); assert.equal(cube().node.config.set, 'TIERCE'); assert(apart(a, partials(await note())) < 1e-3);
 });
 
 test('it walks by the song\'s own beat, so a song sounds the same each time', async () => {

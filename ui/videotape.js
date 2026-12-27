@@ -7,7 +7,7 @@
 const wrap = x => x - Math.floor(x);
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 /** the film the pictures come from */
-const film = () => { const V = root.S88VideoEngine, song = root.S88.song; return root.S88Video?.project() || V.filmProject(song) || V.composeVideoForSong(song, song.genre, 1); };
+const film = () => { const V = root.S88VideoEngine, song = root.S88.song; return root.S88Video?.project() || V.filmProject(song) || V.createDefaultProject(); };
 /** the tape: the song's here, or, on a page whose Tape Table runs in a window of its own, the one it was given */
 const here = { engine: { call: (...a) => root.S88.call(...a) }, table: () => root.S88.song.tapeTable };
 const tapeMap = async tape => { const s = await tape.engine.call('tableMap', 2048, 0, 1, 1), data = typeof s === 'string' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : []; return data.length === 2048 * 5 ? data : null; };

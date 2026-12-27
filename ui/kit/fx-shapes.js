@@ -1139,7 +1139,7 @@ function surgicalShape(face) {
   let signature = '', curve = '', positions, baseKey = '', baseFilters = null;
   function meterRow(word) {
     const row = word && face.place && root.S88.status?.mix?.insertNow?.find(
-      r => r[0] === (face.place.t ?? (face.place.group < 0 ? -1 - M.MAX_GROUPS : -1 - face.place.group)) && // (-1: the master)
+      r => r[0] === (face.place.t ?? (face.place.bus < 0 ? -1 - M.MAX_BUSES : -1 - face.place.bus)) && // (-1: the master)
         r[1] === face.place.slot && r.length >= 3 + face.sheet.params.length + 16);
     if (row && row !== lastRow) {
       lastRow = row;
@@ -1304,7 +1304,7 @@ function surgicalShape(face) {
 }
 
 
-const SHAPES = { surgical: surgicalShape, dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
+const SHAPES = { furnace: face => root.S88Furnace.shape(face), surgical: surgicalShape, dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
 
 const api = { surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, tuned, TONES, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
 root.S88FxShapes = api;

@@ -227,7 +227,7 @@ say song.cubes[0].dims
 [8, 4, 8]
 ```
 
-See also: [`table.cube`](cmd-table.md#table-cube), [Cubes](../cubes.md), [`cube.try`](cmd-op.md#cube-try).
+See also: [`cube.capture`](cmd-table.md#cube-capture), [Wave cubes](../cubes.md), [`cube.try`](cmd-table.md#cube-try).
 
 ## audio.edit
 

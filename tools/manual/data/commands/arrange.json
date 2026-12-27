@@ -156,9 +156,10 @@
    ]
   },
   "section.bars": {
-   "about": "Sets the length of a section.",
+   "about": "Sets the length of a section. The lines over a section that is made longer are drawn out with it, so that a filter that opens towards the end still does.",
    "args": {
-    "bars": "The length in bars, from 1 to 256."
+    "bars": "The length in bars, from 1 to 256.",
+    "whole": "Whether `bars` is the length of all the parts of one name together, such as BUILD 1/1 and BUILD 1/2. Each gets its share."
    },
    "example": "section.bars section=0 bars=16",
    "see": [

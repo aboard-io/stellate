@@ -1148,7 +1148,7 @@ Line 3: Repeat in an effect: a number, 0 to 64 (it is written out)
 ## Related topics
 
 - [Insert effects](ref/ref-inserts.md): the effects that STELLATE has, with their controls.
-- [Mixing](mixing.md): sends, groups and the order of the signal.
+- [Mixing](mixing.md): sends, buses and the order of the signal.
 - [Words in an effect block](ref/words-effect.md): every word and its arguments.
 - [Panels and controls](panels.md): the other places where a script makes controls.
 - [Writing a library](libraries.md): how to share an effect.

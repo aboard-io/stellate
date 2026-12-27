@@ -94,8 +94,8 @@ Table: Commands on this page
 | [`voice.vibRate`](#voice-vibrate) | Sets how fast the vibrato swings. |
 | [`voice.vibReg`](#voice-vibreg) | Sets how steady the vibrato is. |
 | [`voice.vowel`](#voice-vowel) | Moves every vowel along a line from EE to OO. |
-| [`voice.wave`](#voice-wave) | Chooses the wavetable set that the voice uses in place of its own pulse. |
-| [`voice.wavePos`](#voice-wavepos) | Sets the place in the wavetable set that the voice reads. |
+| [`voice.wave`](#voice-wave) | Chooses the wave cube that the voice uses in place of its own pulse. |
+| [`voice.wavePos`](#voice-wavepos) | Sets the place in the wave cube that the voice reads. |
 | [`voice.wharm`](#voice-wharm) | Chooses the harmonic that the whistle is on. |
 | [`voice.whistle`](#voice-whistle) | Adds a whistle on one harmonic above the note, as overtone singers do. |
 
@@ -419,7 +419,7 @@ Table: Arguments of voice.glottis
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 1 | 0 | 0 PULSE, the pulse of a real voice, or 1 WAVE, a wavetable. |
+| `value` | number | Yes | 0 to 1 | 0 | 0 PULSE, the pulse of a real voice, or 1 WAVE, a wave cube. |
 
 Needs: a VOICE operator.
 
@@ -2355,13 +2355,13 @@ See also: [`voice.square`](cmd-voice.md#voice-square), [`voice.open`](cmd-voice.
 voice.wave value=WHOLE
 ```
 
-Chooses the wavetable set that the voice uses in place of its own pulse.
+Chooses the wave cube that the voice uses in place of its own pulse.
 
 Table: Arguments of voice.wave
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | The place in the list of [wavetable sets](ref-wavetables.md), counted from 0. |
+| `value` | whole number | Yes |  |  | The place in the list of [wave cubes](ref-wavetables.md), counted from 0. |
 
 Needs: a VOICE operator with `voice.glottis` at 1.
 
@@ -2384,7 +2384,7 @@ See also: [`voice.wavePos`](cmd-voice.md#voice-wavepos), [`voice.glottis`](cmd-v
 voice.wavePos value=NUMBER
 ```
 
-Sets the place in the wavetable set that the voice reads.
+Sets the place in the wave cube that the voice reads.
 
 Table: Arguments of voice.wavePos
 

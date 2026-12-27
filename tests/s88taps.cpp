@@ -54,12 +54,19 @@ namespace {
 int failures = 0;
 #define CHECK(cond, ...) do { if (!(cond)) { std::fprintf(stderr, "FAIL [%s:%d]: ", __FILE__, __LINE__); std::fprintf(stderr, __VA_ARGS__); std::fprintf(stderr, "\n"); ++failures; } } while (0)
 
+/** a hall on bus B, at that level */
+void hallOn(Song& s, int b, float level) {
+    MixBus& q = s.buses[size_t(b)];
+    q.level = level; q.inserts.size(1);
+    q.inserts[0].type = INS_HALL; q.inserts[0].on = 1; q.inserts[0].mix = 100;
+}
 std::unique_ptr<Song> makeToneSong(int nTracks = 2) {
     auto sp = std::make_unique<Song>();
     Song& s = *sp;
     s.nTracks = nTracks;
     s.tracks.size(nTracks);
-    s.nGroups = 2;
+    s.nBuses = 2;
+    s.orderBuses();
     s.bpm = 120;
     s.master = 100;
     s.mix.gain = 0;
@@ -770,34 +777,34 @@ void testAllDynamicsGainAndHits() {
         eng->taps().stopAll();
     }
 
-    // 7. Master dynamics (bus comp + 3-band glue + limiter) + Group + FX send
+    // 7. Master dynamics (bus comp + 3-band glue + limiter) + a bus + a send
     {
         auto sp = makeToneSong(2); Song& s = *sp;
         s.micro.push_back(makeSineSourceProg(220.0, 0.9f));
         s.tracks[0].inserts.size(1);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
-        s.tracks[0].out = 1; // into Group 0
-        s.tracks[0].sends[0] = 80;
-        s.groups[0].level = 100;
-        s.groups[0].inserts.size(1);
-        s.groups[0].inserts[0].type = INS_COMPRESSOR; s.groups[0].inserts[0].on = 1; s.groups[0].inserts[0].mix = 100;
-        s.groups[0].inserts[0].p[0] = 50; s.groups[0].inserts[0].p[1] = 70; s.groups[0].inserts[0].p[2] = 5; s.groups[0].inserts[0].p[3] = 20;
-        s.fx[0].type = FX_HALL; s.fx[0].ret = 60;
+        s.tracks[0].out = 1; // into the first bus, and sent to the second
+        s.tracks[0].sends[1] = 80;
+        s.buses[0].level = 100;
+        s.buses[0].inserts.size(1);
+        s.buses[0].inserts[0].type = INS_COMPRESSOR; s.buses[0].inserts[0].on = 1; s.buses[0].inserts[0].mix = 100;
+        s.buses[0].inserts[0].p[0] = 50; s.buses[0].inserts[0].p[1] = 70; s.buses[0].inserts[0].p[2] = 5; s.buses[0].inserts[0].p[3] = 20;
+        hallOn(s, 1, 60);
         s.mix.bus.on = 1; s.mix.bus.thr = -24; s.mix.bus.ratio = 4; s.mix.bus.mix = 100; s.mix.bus.atk = 1;
         s.mix.glue = 80;
         s.mix.limiter = 1; s.mix.ceiling = -6;
         installSong(*eng, s);
 
         const int idM = eng->taps().watch({ TAP_PLACE_MASTER, 0, -1 }, TAP_GAIN);
-        const int idG = eng->taps().watch({ TAP_PLACE_GROUP, 0, 0 }, TAP_GAIN);
-        const int idFx = eng->taps().watch({ TAP_PLACE_FX, 0, -1 }, TAP_LEVEL);
+        const int idG = eng->taps().watch({ TAP_PLACE_BUS, 0, 0 }, TAP_GAIN);
+        const int idFx = eng->taps().watch({ TAP_PLACE_BUS, 1, -1 }, TAP_LEVEL);
         for (int b = 0; b < 16; ++b) eng->process(L.data(), R.data(), nullptr, 256);
 
         TapReadout rM, rG, rFx;
         CHECK(eng->taps().read(idM, rM) && rM.fresh && rM.bands == 3, "master dynamics with glue should report 3 bands");
         CHECK(rM.values[size_t(rM.count - 1)] < -4.f, "master GR should be < -4 dB, got %.2f", rM.values[size_t(rM.count - 1)]);
-        CHECK(eng->taps().read(idG, rG) && rG.fresh && rG.values.back() < -3.f, "group comp GR missing");
-        CHECK(eng->taps().read(idFx, rFx) && rFx.fresh && rFx.values[size_t(rFx.count - 1)] > -30.f, "fx send level missing");
+        CHECK(eng->taps().read(idG, rG) && rG.fresh && rG.values.back() < -3.f, "the bus's compressor's GR missing");
+        CHECK(eng->taps().read(idFx, rFx) && rFx.fresh && rFx.values[size_t(rFx.count - 1)] > -30.f, "the level of the bus it sends to missing");
         eng->taps().stopAll();
     }
 }
@@ -872,7 +879,7 @@ void testCapAndBitIdenticalAndParallel() {
         s.tracks[size_t(t)].inserts[1].on = 1; s.tracks[size_t(t)].inserts[1].mix = 100;
         s.tracks[size_t(t)].sends[0] = 30;
     }
-    s.fx[0].type = FX_HALL; s.fx[0].ret = 50;
+    hallOn(s, 0, 50);
     s.mix.glue = 50; s.mix.limiter = 1; s.mix.bus.on = 1;
 
     installSong(*eng0, s);
@@ -887,7 +894,7 @@ void testCapAndBitIdenticalAndParallel() {
     ids[3] = eng8->taps().watch({ TAP_PLACE_TRACK, 1, 1 }, TAP_SPECTRUM, &err);
     ids[4] = eng8->taps().watch({ TAP_PLACE_TRACK, 2, -1 }, TAP_HITS, &err);
     ids[5] = eng8->taps().watch({ TAP_PLACE_TRACK, 3, -1 }, TAP_LEVEL, &err);
-    ids[6] = eng8->taps().watch({ TAP_PLACE_FX, 0, -1 }, TAP_SPECTRUM, &err);
+    ids[6] = eng8->taps().watch({ TAP_PLACE_BUS, 0, -1 }, TAP_SPECTRUM, &err);
     ids[7] = eng8->taps().watch({ TAP_PLACE_MASTER, 0, -1 }, TAP_GAIN, &err);
     for (int i = 0; i < 8; ++i) CHECK(ids[i] >= 0, "watcher %d should succeed", i);
     const int ninth = eng8->taps().watch({ TAP_PLACE_MASTER, 0, -1 }, TAP_LEVEL, &err);
@@ -1013,7 +1020,7 @@ void run32TrackBenchmark() {
         s.tracks[size_t(t)].inserts[1].mix = 100;
         s.tracks[size_t(t)].sends[0] = 20;
     }
-    s.fx[0].type = FX_HALL; s.fx[0].ret = 40;
+    hallOn(s, 0, 40);
     s.mix.bus.on = 1; s.mix.glue = 50; s.mix.limiter = 1;
     installSong(*eng, s);
     for (int t = 0; t < 32; ++t) eng->noteOn(t, 40 + (t % 24), 100);

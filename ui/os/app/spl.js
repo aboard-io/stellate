@@ -32,7 +32,7 @@ const instead = id => {
   const by = meant([family, last]); if (by) return by;
   return ours.length ? '' : P.nearby(id, all);
 };
-// a choice by its name: VALUE="MIN" for a command that takes the choice's place in its list (chord.q, fx.type ...),
+// a choice by its name: VALUE="MIN" for a command that takes the choice's place in its list (chord.q ...),
 // as its control would give it (C.act: the place, or the item's own value); a name it has not got, left for the check
 /** @param {string} id @param {Record<string, any>} a */
 const named = (id, a) => {

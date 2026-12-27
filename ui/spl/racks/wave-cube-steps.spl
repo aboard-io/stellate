@@ -1,7 +1,7 @@
 # WAVE CUBE STEPS
 # Run from an empty machine: node tools/spl.js ui/spl/racks/wave-cube-steps.spl
 # @icon T_OSC
-# @title Wave Cube Steps
+# @title Wave cube steps
 # @about One wave after another with nothing between them, a new way every bar.
 use "classics"
 

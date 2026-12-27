@@ -66,12 +66,16 @@ function create(o) {
     if (was === now1 && same(set, n)) return;
     if (!same(set, n)) apply(n);
     if (was.tries !== now1.tries) space.retry();
-    const sent = was.eye.n !== now1.eye.n && now1.eye;
+    const sent = was.eye.n !== now1.eye.n && now1.eye, at = v, went = !!(way || slide || goal || after);
     if (sent && !L) order(sent);
+    // (it was only sent to where it is)
+    if (sent && !went && at === v && !way && !slide && !goal && onlyEye(was, now1)) return;
     if (was.lock !== now1.lock) turned(was.lock, now1.lock, sent && sent.fly);
     if (was.chosen !== now1.chosen || was.lock !== now1.lock || sent) moved();
     woke();
   }
+  /** nothing but where the eye was sent is another @param {any} a @param {any} b */
+  const onlyEye = (a, b) => same(set, shown()) && Object.keys(b).every(k => k === 'eye' || a[k] === b[k]);
   const deaf = engine().on(() => follow());
   /** the eye is sent somewhere (commands.js) @param {any} e */
   function order(e) {
@@ -93,10 +97,13 @@ function create(o) {
   const stop = () => { way = null; slide = null; goal = null; after = null; };
   function look(/** @type {View} */ n, free = false) {
     if (![n.x, n.y, n.z].every(Number.isFinite)) return;
+    const was = v;
     v = { x: n.x, y: n.y, z: A.clamp(n.z, floor, 1e13) };
     // Constrain a drag, but never move the target of a pinch to a margin.
     if (!free || fixed()) keep();
-    woke();
+    // (pushed against an edge it stays where it is, and then there is nothing to draw)
+    if (v.z === was.z && Math.hypot(v.x - was.x, v.y - was.y) * v.z < 1e-6) v = was;
+    else woke();
   }
   function keep() { if (space.peek(rootId()) && !way && !L) v = within(v); }
   /** @param {View} to @param {{ ms?: number }} [q] */

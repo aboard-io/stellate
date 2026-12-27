@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const S88Zip = require('../ui/os/export/zip.js');
 const S88SubTypes = require('../ui/os/doc/sub-types.js');
+const S88SendsToBuses = require('../ui/os/doc/sends-to-buses.js');
 const S88DawProject = require('../ui/os/export/dawproject.js');
 
 Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
@@ -44,7 +45,7 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
   fakeWav.set(new TextEncoder().encode('RIFF'), 0);
   fakeWav.set(new TextEncoder().encode('WAVE'), 8);
 
-  const song = {
+  const song = S88SendsToBuses.toBuses({
     name: 'ROUNDTRIP DEMO',
     bpm: 118,
     key: 2,
@@ -85,7 +86,7 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
       { scene: 's1', bars: 4, repeat: 1 },
       { scene: 's2', bars: 4, repeat: 1 },
     ],
-  };
+  });
 
   const exp = await S88DawProject.exportProject(song, {
     audio: [{ name: 'vocal.wav', bytes: fakeWav, track: 2, rate: 48000, frames: 48000, time: 0, duration: 4 }],

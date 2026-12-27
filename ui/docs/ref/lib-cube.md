@@ -12,7 +12,7 @@ It brings in [`cube-frames`](lib-cube-frames.md), [`cube-paths`](lib-cube-paths.
 
 First make a cube with [`cube`](#cube). Its corners are frames: lists of 256 numbers, wave names or functions, as the [cube-frames](lib-cube-frames.md) library makes them. Give it to an oscillator or an LFO with [`play_on`](#play-on). Then move the point with [`drive`](#drive) and a path, an LFO or a list of values for the chip.
 
-A cube is a map, and the functions that change it change that map, so there is no need to keep what they return. A place is `[x, y, z]`, each from 0 to 127, or a name given with [`mark`](#mark). A song keeps the waves of the cube in its own wave sets.
+A cube is a map, and the functions that change it change that map, so there is no need to keep what they return. A place is `[x, y, z]`, each from 0 to 127, or a name given with [`mark`](#mark). A song keeps the waves of the cube in its own wave cubes.
 
 The library also brings in paths, chords as places ([cube-harmony](lib-cube-harmony.md)) and rhythms as places ([cube-rhythm](lib-cube-rhythm.md)).
 
@@ -20,7 +20,7 @@ Table: Functions of cube
 
 | Function | What it does |
 | --- | --- |
-| [`cube`](#cube) | Makes a cube and writes its waves into the song as a wave set. |
+| [`cube`](#cube) | Makes a cube and writes its waves into the song as a wave cube. |
 | [`cube_as`](#cube-as) | Makes a cube with a name of your own. |
 | [`play_on`](#play-on) | Makes an oscillator or an LFO of the selected track play the cube. |
 | [`mark`](#mark) | Gives a place in the cube a name. |
@@ -42,19 +42,19 @@ Table: Functions of cube
 cube(kind, dims, corners)
 ```
 
-Makes a cube and writes its waves into the song as a wave set. The set is named CUBE 1, CUBE 2 and so on, by the first number that is free.
+Makes a cube and writes its waves into the song as a wave cube. The set is named CUBE 1, CUBE 2 and so on, by the first number that is free.
 
 Table: Parameters of cube
 
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `kind` | string | "wave" for an oscillator, or "lfo" for the slow shapes of an LFO. |
-| `dims` | list or number | How many frames each axis has, as `[4, 4, 2]`. With one axis the limit is 64 frames, with more it is 4 on each. |
+| `dims` | list or number | How many frames each axis has, as `[4, 4, 2]`. The limit is 64 frames in all. |
 | `corners` | string, map or list | The frames. A string is the name of a function of yours, which takes x, y and z from 0 to 1 and returns a frame. A map has the places as keys, such as "0 0" and "1 0". A list has the frames in order, with x counting fastest. |
 
-Returns: a map with the `name` of the wave set, `dims`, `frames` and the settings of the cube.
+Returns: a map with the `name` of the wave cube, `dims`, `frames` and the settings of the cube.
 
-Errors: a message that names the corner, when a corner gives no frame or a frame is not 256 numbers. `4 frames a side at most` when an axis is too long.
+Errors: a message that names the corner, when a corner gives no frame or a frame is not 256 numbers. The product of the sides cannot exceed 64.
 
 > **Note:** If a frame goes past 1, the whole set is made quieter so that the loudest frame reaches 1.
 
@@ -71,7 +71,7 @@ say f"{c.name}: {len(c.frames)} frames"
 CUBE 1: 8 frames
 ```
 
-See also: [`cube_as`](lib-cube.md#cube-as), [`play_on`](lib-cube.md#play-on), [`blend`](lib-cube-frames.md#blend), [`table.put`](cmd-table.md#table-put).
+See also: [`cube_as`](lib-cube.md#cube-as), [`play_on`](lib-cube.md#play-on), [`blend`](lib-cube-frames.md#blend), [`cube.put`](cmd-table.md#cube-put).
 
 ## cube_as
 
@@ -79,20 +79,20 @@ See also: [`cube_as`](lib-cube.md#cube-as), [`play_on`](lib-cube.md#play-on), [`
 cube_as(name, kind, dims, corners)
 ```
 
-Makes a cube with a name of your own. A wave set of the song that has the name is replaced, so a script that runs again leaves one set.
+Makes a cube with a name of your own. A wave cube of the song that has the name is replaced, so a script that runs again leaves one set.
 
 Table: Parameters of cube_as
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `name` | string | The name, up to 10 letters. The names of the factory wave sets are taken. |
+| `name` | string | The name, up to 10 letters. The names of the factory wave cubes are taken. |
 | `kind` | string | "wave" for an oscillator, or "lfo" for the slow shapes of an LFO. |
-| `dims` | list or number | How many frames each axis has, as `[4, 4, 2]`. With one axis the limit is 64 frames, with more it is 4 on each. |
+| `dims` | list or number | How many frames each axis has, as `[4, 4, 2]`. The limit is 64 frames in all. |
 | `corners` | string, map or list | The frames, as for `cube`: the name of a function, a map of places or a list of frames. |
 
-Returns: a map with the `name` of the wave set, `dims`, `frames` and the settings of the cube.
+Returns: a map with the `name` of the wave cube, `dims`, `frames` and the settings of the cube.
 
-Errors: `table.put REFUSED` when the name belongs to a factory set. Choose another name.
+Errors: `cube.put REFUSED` when the name belongs to a factory set. Choose another name.
 
 ```spl alone
 use "cube"
@@ -567,6 +567,6 @@ say cube_axis(1, 3)
 
 ## Related topics
 
-- [Cubes](../cubes.md)
+- [Wave cubes](../cubes.md)
 - [The sound of a track](../sound.md)
 - [Modulation](../modulation.md)

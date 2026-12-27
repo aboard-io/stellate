@@ -112,7 +112,7 @@ Doc.listeners.push((why, ops, recorded) => {
   } else if (ops.length) {
     const edit = edits.get(ops[0]);
     if (edit) {
-      if (recorded.length) edits.set(recorded[0], edit);
+      if (recorded.length) { Doc.noted.add(recorded[0]); edits.set(recorded[0], edit); }
       restore(edit.after);
       return;
     }
@@ -132,6 +132,7 @@ Doc.listeners.push((why, ops, recorded) => {
   }
   if (before.settings.comparing) M.replaceSoon?.();
   if (before.anchor && recorded.length && why !== 'undo' && why !== 'redo') {
+    Doc.noted.add(recorded[0]);
     edits.set(recorded[0], { before, after: snapshot() });
   }
 });

@@ -1,5 +1,5 @@
 // The manual's search: words in, sections of the manual out, best first. Pure (tests/manual.test.mjs), and offline: the
-// text of every section is ui/docs/search.json, made by tools/docs_index.mjs, and is read at the first search.
+// text of every section is ui/docs/search.json, made by tools/docs_index.mjs, and is read at the first search (by ui/doc-search-worker.js).
 //
 // A section is found when it has every word asked for (the start of a word is enough: "rever" finds reverb). Where no
 // section has them all, those with the most of them are given, and a word found nowhere is tried with one letter wrong.
@@ -7,7 +7,7 @@
 // is what was typed. Words found side by side, as they were typed, count for more. Defines S88DocSearch.
 (function (root) {
 'use strict';
-const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const fold = s => { const t = String(s).toLowerCase(); return /[^\0-\x7f]/.test(t) ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : t; };
 /** the words of a text, each with where it starts. note.add gives note.add, note and add */
 function words(text) {
   const out = [], t = fold(text), re = /[a-z0-9#]+(?:[._-][a-z0-9#]+)*/g; let m;
@@ -67,5 +67,7 @@ function make(index, sections) {
   }
   return { find, passage, size: sections.length };
 }
-root.S88DocSearch = { make, words, near };
+/** the places that Q is found at, best first @returns {{ name: string, title: string, head: string, at: string }[]} */
+const look = (engine, index, q) => engine.find(q, { limit: 60 }).list.map(x => ({ name: index[x.at].name, title: x.title, head: x.head, at: x.id }));
+root.S88DocSearch = { make, look, words, near };
 })(typeof window !== 'undefined' ? window : globalThis);

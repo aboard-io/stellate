@@ -21,11 +21,12 @@ const DESK = [
   ['.song', { h: null }], ['.song > .surface', { h: null, scroll: 'y' }], ['.arr', { h: 540, row: true }], ['.song .left', { w: 230, h: null }], ['.rowtop', { h: 48, row: true }], ['.song .lane', { h: null }], ['.head', { h: 60, row: true }], ['.head > *', { h: null }],
   ['.dockhead', { h: 42, row: true }], ['.dktabs', { w: 210, h: 42, row: true }], ['.dkof', { w: 160 }], ['.mvbar', { row: true }], ['.pl-seg', { w: 78, row: true }], ['.dktools', { w: 260, row: true }],
   ['.draw', { h: 372 }], ['.mxwrap', { h: 372, row: true, pad: 6, gap: 6 }], ['.mxwrap > .body', { h: null, w: 0 }],
-  ['.mxall', { h: null, row: true, gap: 3, scroll: 'x' }], ['.mxlast', { w: 460, h: null, row: true, gap: 3, scroll: 'x' }], ['.mxst', { w: 108, h: null }], ['.mxst.ofkit', { w: 84 }],
+  ['.mxall', { h: null, row: true, gap: 3, scroll: 'x' }], ['.mxbuses', { w: 372, h: null, row: true, gap: 3, scroll: 'x' }], ['.mxlast', { w: 114, h: null, row: true }], ['.mxst', { w: 108, h: null }], ['.mxst.ofkit', { w: 84 }],
   ['.mxi', { row: true }], ['.mxi .on', { w: 18 }], ['.mxr.out', { h: 24 }], ['.mxgo', { h: 48, row: true, scroll: 'x' }], ['.mxs, .panr', { h: 30 }], [':is(.panr, .mxs, .mxi) .rg', { h: 24 }], ['.mxst .keys', { h: 30, row: true }], ['.mxf', { h: null, row: true }], ['.mxf *', { h: null }],
   ['.body', { h: null, row: true, gap: 12, pad: 12, scroll: 'x' }], ['.card, .g-el', { h: null, w: 150 }], ['.dvplus', { w: 30 }],
   ['header, h3, .fst-top', { h: 30, row: true }], ['.g-secs, .g-in', { h: null, row: true }], ['.g-sec, .g-cells, .g-body, .g-body > *', { h: null }],
   ['.found, .space', { h: null, scroll: 'y' }], ['[role=option]', { h: 30 }],
+  ['.room', { h: null, scroll: 'y' }], ['.vthings, .vid-strip', { h: null, scroll: 'y' }], ['.stage', { h: null, w: 480 }], ['.vset, .vside', { h: null }],
   ['.pl-pop', { w: 260, h: null, scroll: 'y' }], ['.pl-pop *', { h: 30 }],
 ];
 // (a finger wants 48, and one thing is open at a time)
@@ -51,10 +52,12 @@ async function page({ phone = false, song = null, title = '' } = {}) {
     URLSearchParams, URL, structuredClone, fetch: global.fetch, Blob, queueMicrotask, AbortController,
     DOMRect: class { constructor(...a) { Object.assign(this, box(...a)); } }, __JUCE__: true });
   const g = glass([], more), W = g.win, Node = W.Node, faults = [];
+  W.document.getElementsByClassName = c => g.root.querySelectorAll('.' + c);
   // (a canvas is drawn on, and nobody looks)
   const brush = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : k === 'data' ? new Uint8ClampedArray(4) : brush, set: () => true, apply: () => brush });
   Object.assign(Node.prototype, { scrollLeft: 0, scrollTop: 0 });
   Node.prototype.getContext = () => brush;
+  Node.prototype.toDataURL = () => 'data:,';
   Node.prototype.animate = () => ({ cancel: noop, finished: Promise.resolve() });
   const size = (k, of) => Object.defineProperty(Node.prototype, k, { get() { const r = this.getBoundingClientRect(); return of(r, this); }, configurable: true });
   size('clientWidth', r => r.width); size('clientHeight', r => r.height); size('offsetWidth', r => r.width); size('offsetHeight', r => r.height);
@@ -68,11 +71,11 @@ async function page({ phone = false, song = null, title = '' } = {}) {
       const f = String(e.src || e.getAttribute('src')).replace(/[?#].*/, '');
       // (the columns and the previews of the finder are drawings: its first list and its search are here without them)
       if (!/\.mjs$|^library-(source|view)/.test(f)) try { vm.runInContext(read(f), W, { filename: f }); } catch (x) { faults.push(f + ': ' + x.message); }
-      setImmediate(() => { e.onload?.({ type: 'load' }); e.dispatchEvent(new W.Event('load')); });
-    } else if (e?.tagName === 'LINK') setImmediate(() => { e.onload?.({ type: 'load' }); e.dispatchEvent(new W.Event('load')); });
+      setImmediate(() => e.dispatchEvent(new W.Event('load')));
+    } else if (e?.tagName === 'LINK') setImmediate(() => e.dispatchEvent(new W.Event('load')));
   };
   Node.prototype.appendChild = function (e) { this.append(e); return e; };
-  for (const f of ['faults.js', 'music-labels.js', 'keymaps.js', ...JSON.parse(read('page.json')).files]) {
+  for (const f of ['faults.js', 'music-labels.js', 'keymaps.js', 'kit/frames.js', ...JSON.parse(read('page.json')).files]) {
     if (NOT_HERE.test(f)) continue;
     try { vm.runInContext(read(f), W, { filename: f }); } catch (e) { faults.push(f + ': ' + e.message); }
   }
@@ -116,24 +119,33 @@ async function page({ phone = false, song = null, title = '' } = {}) {
     G.TR.mend(); G.keep(() => {
       const seen = phone ? finder.shut && dock.now() === 'tracks' : true;
       if (seen) { rows.hidden = false; rows.replaceChildren(...G.TR.arrange(rows)); } else { rows.hidden = true; rows.replaceChildren(); }
-      draw.hidden = U().shut || phone && !finder.shut; lay(); // (the cards ask how much room there is)
+      draw.hidden = U().shut || phone && !finder.shut || !!room; rows.hidden ||= !!room; lay(); // (the cards ask how much room there is)
       if (U().shut) draw.replaceChildren();
+      else if (U().tab === 'video') G.work('video', draw); // (a window over the song: the page's own cards)
       else if (/^(sound|effects|mix)$/.test(U().tab)) (U().tab === 'mix' ? G.MX : G.DV).draw(draw);
       else draw.replaceChildren();
     });
-    dock.paint(); bar.again(); lay();
+    dock.paint(); bar.again(); room?.view?.paint?.(); lay();
   };
+  /** the room that is over the song: its own files, on the page's own song */
+  let room = null;
+  const enter = async id => {
+    leave(); const box = make('div', 'room'); main.append(box); room = { id, box, view: null }; paint();
+    try { room.view = await W.S88Rooms.mount(id, box, G); } catch (e) { faults.push(id + ': ' + e.stack); }
+    paint();
+  };
+  const leave = () => { if (!room) return; room.view?.close?.(); room.box.remove(); room = null; paint(); };
   G = await W.S88Daw.lend(paint);
   const S = () => b.M.song;
   // (what ui/surface.js says of itself, as start() there does)
   G.browse = W.S88Browse(G); const openSong = G.openSong;
-  Object.assign(G, { paint, tick: 0, enter: noop, leave: noop, openPlace: noop, openClip: noop, handAt: noop, onMap: () => false, shelvesChanged: noop, trackSaid: () => '',
+  Object.assign(G, { paint, tick: 0, enter, leave, openPlace: noop, openClip: noop, handAt: noop, onMap: () => false, shelvesChanged: noop, trackSaid: () => '',
     openSong: (...a) => { const r = openSong(...a); paint(); return r; }, heardNow: () => finder?.paint(),
-    groupName: i => { const n = String(S().groups[i]?.name || ''); return !n || /^(SUB|GROUP) \d$/.test(n) ? W.S88L10n.t('mixing-group', { index: i + 1 }) : G.nice(n); },
-    busName: id => id === 'master' ? W.S88L10n.t('daw-master') : id.startsWith('group') ? G.groupName(+id.slice(5)) : G.nice(S().fx[id.slice(3)]?.type || ''),
     isEmpty: () => S().tracks.every(tr => !tr.clips?.length && tr.patterns.every(q => !q.notes.length)), track: () => S().tracks[U().t] || S().tracks[0],
     find: id => finder.open(id, ''), toSounds: t => { if (t != null) U().t = t; finder.replace(G.track().mode === 3 ? 'sounds.drum-kits' : 'sounds'); } });
   U().toSounds = G.toSounds;
+  // (what lies over the song: the video, as ui/surface.js opens it)
+  W.S88App.nav = { ...W.S88App.nav, open: tab => { if (/^room:/.test(tab)) return enter(tab); leave(); U().tab = tab; U().shut = false; if (phone && !finder.shut) finder.close(); paint(); } };
   W.S88MidiKnobs?.dress(G); G.moves = W.S88DawMoves(G); G.marks = W.S88DawMarks(G);
   finder = W.S88Finder(G, { pictures: null, chapters: () => [], enter: noop, own: () => [], dirty: noop, rooms: () => [], room: () => { if (phone) paint(); else lay(); }, show: noop, open: noop, done: gone => { if (gone && phone) finder.close(); }, drag: noop });
   (phone ? main : app).append(finder.el); G.movers = W.S88ModBar(G);
@@ -141,7 +153,7 @@ async function page({ phone = false, song = null, title = '' } = {}) {
     song() { if (!finder.shut) finder.close(); U().shut = true; paint(); }, open(tab) { if (phone && !finder.shut) finder.close(); G.TR.openAt(tab, U().t); }, close() { U().shut = true; paint(); } });
   Object.assign(U(), { tab: 'sound', shut: phone, docked: true });
   main.append(...(phone ? [] : [rows])); main.append(sky);
-  W.S88Feedback ||= { buttons: () => [] }; // (what sends us a word draws itself, and is not needed)
+  W.S88Feedback ||= { told() {}, buttons: () => [] }; // (what sends us a word draws itself, and is not needed)
   bar = W.S88DawBar(G, { side: { on: () => !finder.shut, turn: () => finder.shut ? finder.open(null) : finder.close() }, view: () => 'classic', go: noop });
   bar.view(sky); main.prepend(sky); dock.view(main); main.append(...(phone ? [rows] : []), draw); if (phone) main.append(finder.el);
   let there = false; G.browse.ready().then(() => { there = true; }, e => { faults.push('browse: ' + e.stack); there = true; }); for (let i = 0; i < 400 && !there; ++i) { await new Promise(ok => setImmediate(ok)); g.wait(50); }
@@ -209,7 +221,7 @@ async function page({ phone = false, song = null, title = '' } = {}) {
       e = [...g.root.querySelectorAll('.pl-pop').slice(-1), finder.el, g.root].map(q => up(q) && q.querySelectorAll('input[type=search], input[type=text], textarea').find(up)).find(Boolean);
       if (!e) lost('a field to type in'); await press(e);
     }
-    e.value = text; letters += text.length; W.document.send(e, new W.Event('input')); await idle(8); if (enter) await key('Enter');
+    e.value = text; letters += text.length; W.document.send(e, new W.Event('input')); await idle(8); if (enter) { await key('Enter'); if (e.isConnected && !e.closest('form')) { W.document.send(e, new W.Event('change')); await idle(); } } // (as a browser does)
   }
   /** a list of a <select>, and one of its choices */
   async function select(on, what) { const e = await press(on), i = e.options.findIndex(q => what.test(q.textContent)); if (i < 0) lost(`${what} in ${e.options.map(q => q.textContent).join(' | ')}`); e.selectedIndex = i; e.value = e.options[i].getAttribute('value') ?? e.options[i].textContent; W.document.send(e, new W.Event('change')); await idle(); }
@@ -220,9 +232,9 @@ async function page({ phone = false, song = null, title = '' } = {}) {
     const e = g.key(k, { ...clock(), ...o }), form = k === 'Enter' && !e.defaultPrevented && W.document.activeElement?.closest?.('form');
     if (form) W.document.send(form, new W.Event('submit')); // (as a browser does)
     W.document.send(W.document.activeElement, new W.Event('keyup', { key: k, ...clock() })); await idle(); }
-  const view = () => [dock.now(), U().t, U().bus || '', finder.shut ? '' : 'finder'].join(' ');
+  const view = () => [room?.id || (!U().shut && U().tab === 'video' ? 'video' : dock.now()), U().t, U().bus || '', finder.shut ? '' : 'finder'].join(' ');
   paint(); await idle();
-  Object.assign(me, { ...b, title, phone, G, W, g, faults, finder, dock, view, find, names, press, menu, words, choose, listed, row, pick, select, turn, carry, type, key, idle, lay, paint, S, log: () => C.hand.log });
+  Object.assign(me, { ...b, title, phone, G, W, g, faults, finder, dock, view, find, names, press, menu, words, choose, listed, row, pick, select, turn, carry, type, key, idle, lay, paint, enter, leave, S, log: () => C.hand.log });
   Object.defineProperty(me, 'letters', { get: () => letters });
   return me;
 }

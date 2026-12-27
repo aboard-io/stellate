@@ -9,13 +9,13 @@
  ],
  "functions": {
   "setup": {
-   "about": "Selects a track and sets its kind, its name, its level and its sends.",
+   "about": "Selects a track and sets its kind, its name, its level and its sends. A song that has too few buses for them gets those of `usual` first.",
    "params": {
     "t": "(number) The track, counted from 0.",
     "mode": "(number) The kind of track: 0 POLY, 1 MONO, 2 DRUMS, 3 AUDIO.",
     "name": "(string) The name.",
     "level": "(number) The level, from 0 to 100.",
-    "sends": "(list) Three amounts from 0 to 100, for the sends A, B and C."
+    "sends": "(list) Amounts from 0 to 100, one for each bus from the first."
    },
    "returns": "`none`",
    "errors": "track.select REFUSED for a track that is not there",
@@ -23,7 +23,34 @@
    "see": [
     "drums",
     "singer",
-    "track.mode"
+    "track.mode",
+    "usual",
+    "buses"
+   ]
+  },
+  "usual": {
+   "about": "Adds the buses that most songs have, those of them that this song has not: an echo, an ensemble and a hall.",
+   "params": {},
+   "returns": "`none`",
+   "example": "use \"songs\"\nusual()\nfor b in song.buses\n  say b.name\nend",
+   "see": [
+    "buses",
+    "setup",
+    "bus.add"
+   ]
+  },
+  "buses": {
+   "about": "Gives the song one bus for each effect in a list, and takes away those that it had.",
+   "params": {
+    "names": "(list) The names of presets of an effect to share, such as `\"Small hall\"`."
+   },
+   "returns": "`none`",
+   "errors": "preset.load REFUSED for a name that no preset has",
+   "example": "use \"songs\"\nbuses([\"Dotted-eighth echo\", \"Small hall\"])\nfor b in song.buses\n  say b.name\nend",
+   "see": [
+    "usual",
+    "setup",
+    "preset.load"
    ]
   },
   "tracks": {
@@ -323,7 +350,7 @@
     "name": "(string) The name of the track.",
     "kit": "(string) The name of a kit preset, such as `\"Boom kit\"`.",
     "level": "(number) The level, from 0 to 100.",
-    "sends": "(list) Three amounts from 0 to 100, for the sends A, B and C."
+    "sends": "(list) Amounts from 0 to 100, one for each bus from the first."
    },
    "returns": "`none`",
    "errors": "preset.load REFUSED for a kit that is not there",
@@ -342,7 +369,7 @@
     "who": "(number) The voice, as `voice.type` counts it, such as 0 BASS, 1 TENOR, 2 ALTO and 3 SOPRANO.",
     "level": "(number) The level, from 0 to 100.",
     "pan": "(number) The place from left to right, -100 to 100.",
-    "sends": "(list) Three amounts from 0 to 100, for the sends A, B and C."
+    "sends": "(list) Amounts from 0 to 100, one for each bus from the first."
    },
    "returns": "`none`",
    "example": "use \"songs\"\nsinger(6, \"ANNA\", 3, 80, -20, [0, 0, 30])\nsay song.tracks[6].patch.name",

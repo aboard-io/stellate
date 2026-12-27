@@ -69,6 +69,8 @@ X.create = o => {
     if (o.changed) o.changed();
   };
   return {
+    /** a size that was asked for and is not open yet */
+    get waits() { return X.sizeFor(kept) !== open; },
     get hint() { return X.SIZES[X.sizeFor(kept)]; }, get choice() { return kept.choice; },
     /** how much to keep ready, in seconds, where it is this page that does @param {boolean} hand */
     ready: hand => (hand ? X.HAND : X.READY)[X.sizeFor(kept)],

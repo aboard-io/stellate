@@ -2316,6 +2316,7 @@
         "arp",
         "bassline",
         "beat",
+        "buses",
         "changes",
         "changes_named",
         "comp",
@@ -2341,7 +2342,8 @@
         "singer",
         "slide",
         "sub",
-        "tracks"
+        "tracks",
+        "usual"
       ]
     },
     "step-compose": {
@@ -2728,6 +2730,7 @@
     ],
     "auto.add": [
       "track",
+      "bus",
       "pad",
       "param",
       "module",
@@ -2876,6 +2879,76 @@
     ],
     "beat.use": [
       "id"
+    ],
+    "bus.add": [
+      "type",
+      "name",
+      "preset"
+    ],
+    "bus.color": [
+      "bus",
+      "value"
+    ],
+    "bus.drums": [
+      "track"
+    ],
+    "bus.eq": [
+      "band",
+      "bus",
+      "value"
+    ],
+    "bus.eqOn": [
+      "bus"
+    ],
+    "bus.fbLoop": [
+      "bus",
+      "value"
+    ],
+    "bus.level": [
+      "bus",
+      "value"
+    ],
+    "bus.move": [
+      "from",
+      "to"
+    ],
+    "bus.mute": [
+      "bus"
+    ],
+    "bus.out": [
+      "bus",
+      "value"
+    ],
+    "bus.pan": [
+      "bus",
+      "value"
+    ],
+    "bus.remove": [
+      "bus"
+    ],
+    "bus.rename": [
+      "bus",
+      "value"
+    ],
+    "bus.select": [
+      "bus"
+    ],
+    "bus.send": [
+      "bus",
+      "send",
+      "value"
+    ],
+    "bus.sendPre": [
+      "bus",
+      "send"
+    ],
+    "bus.solo": [
+      "bus"
+    ],
+    "bus.studio": [],
+    "bus.vca": [
+      "bus",
+      "value"
     ],
     "cell.clear": [
       "track",
@@ -3538,19 +3611,86 @@
       "phase",
       "cantus"
     ],
+    "cube.addFrame": [],
+    "cube.addRow": [
+      "operator",
+      "axis",
+      "row"
+    ],
+    "cube.aim": [
+      "off"
+    ],
+    "cube.aimAt": [
+      "field"
+    ],
+    "cube.capture": [],
+    "cube.copy": [],
+    "cube.delete": [],
+    "cube.delFrame": [],
+    "cube.draw": [
+      "data",
+      "field"
+    ],
+    "cube.drawFrame": [
+      "field"
+    ],
+    "cube.dupFrame": [],
+    "cube.frame": [
+      "field"
+    ],
+    "cube.frameOp": [
+      "kind"
+    ],
+    "cube.harmonics": [
+      "field",
+      "levels"
+    ],
     "cube.make": [
       "script"
+    ],
+    "cube.morphTo": [
+      "field"
+    ],
+    "cube.moveFrame": [],
+    "cube.new": [],
+    "cube.open": [
+      "track"
     ],
     "cube.path": [
       "operator"
     ],
+    "cube.place": [
+      "x",
+      "y"
+    ],
+    "cube.playFrom": [
+      "field"
+    ],
+    "cube.put": [
+      "name",
+      "frames",
+      "dims"
+    ],
     "cube.rec": [
       "id"
+    ],
+    "cube.rename": [
+      "value"
+    ],
+    "cube.reshape": [
+      "size"
+    ],
+    "cube.set": [
+      "value"
+    ],
+    "cube.shape": [
+      "name"
     ],
     "cube.try": [
       "name",
       "lfo"
     ],
+    "cube.use": [],
     "cube.wander": [
       "operator",
       "seed"
@@ -4661,22 +4801,18 @@
     ],
     "film.add": [
       "at",
-      "from",
       "scene"
     ],
     "film.change": [
       "scene",
-      "from",
       "set"
     ],
     "film.duplicate": [
-      "scene",
-      "from"
+      "scene"
     ],
     "film.fx": [
       "scene",
       "id",
-      "from",
       "slot",
       "type",
       "set"
@@ -4684,13 +4820,11 @@
     "film.grade": [
       "scene",
       "id",
-      "from",
       "set"
     ],
     "film.key": [
       "scene",
       "id",
-      "from",
       "at",
       "pose",
       "ease",
@@ -4698,7 +4832,6 @@
     ],
     "film.layer": [
       "scene",
-      "from",
       "layer",
       "on"
     ],
@@ -4708,20 +4841,17 @@
     "film.load": [
       "film"
     ],
+    "film.look": [
+      "look",
+      "seed"
+    ],
     "film.move": [
       "scene",
-      "from",
       "to"
-    ],
-    "film.own": [
-      "scene",
-      "from",
-      "on"
     ],
     "film.place": [
       "scene",
       "id",
-      "from",
       "at",
       "layer",
       "length",
@@ -4729,32 +4859,34 @@
     ],
     "film.put": [
       "scene",
-      "from",
       "thing"
     ],
     "film.rate": [
       "scene",
       "id",
-      "from",
       "rate",
       "reverse",
       "loop",
       "fit"
     ],
     "film.remove": [
+      "scene"
+    ],
+    "film.reset": [
       "scene",
-      "from"
+      "id"
     ],
     "film.ripple": [
       "scene",
       "id",
-      "from",
       "gap"
     ],
     "film.set": [
       "scene",
-      "from",
       "settings"
+    ],
+    "film.shape": [
+      "shape"
     ],
     "film.source": [
       "scene",
@@ -4767,52 +4899,52 @@
     "film.split": [
       "scene",
       "id",
-      "from",
       "at",
       "snap"
     ],
+    "film.spread": [
+      "scene",
+      "id"
+    ],
     "film.thingDuplicate": [
       "scene",
-      "id",
-      "from"
+      "id"
     ],
     "film.thingOrder": [
       "scene",
       "id",
-      "from",
       "way"
     ],
     "film.thingRemove": [
       "scene",
-      "id",
-      "from"
+      "id"
     ],
     "film.thingSet": [
       "scene",
       "id",
-      "from",
       "set"
     ],
     "film.thingShow": [
       "scene",
       "id",
-      "from",
       "on"
     ],
     "film.thingSwap": [
       "scene",
       "id",
-      "from",
       "thing"
     ],
     "film.trim": [
       "scene",
       "id",
-      "from",
       "edge",
       "to",
       "snap",
       "ripple"
+    ],
+    "film.words": [
+      "title",
+      "end"
     ],
     "filmLab.choose": [
       "control",
@@ -5107,45 +5239,6 @@
       "id",
       "note"
     ],
-    "fx.add": [
-      "value"
-    ],
-    "fx.boost": [
-      "effect",
-      "value"
-    ],
-    "fx.div": [
-      "effect",
-      "value"
-    ],
-    "fx.feed": [
-      "effect",
-      "value"
-    ],
-    "fx.init": [
-      "effect"
-    ],
-    "fx.order": [
-      "from",
-      "to"
-    ],
-    "fx.param": [
-      "setting",
-      "effect",
-      "value"
-    ],
-    "fx.ret": [
-      "effect",
-      "value"
-    ],
-    "fx.reverbLast": [],
-    "fx.sync": [
-      "effect"
-    ],
-    "fx.type": [
-      "effect",
-      "value"
-    ],
     "game.make": [
       "text"
     ],
@@ -5235,64 +5328,6 @@
     "groove.save": [
       "value"
     ],
-    "group.add": [],
-    "group.drums": [
-      "track"
-    ],
-    "group.eq": [
-      "band",
-      "bus",
-      "value"
-    ],
-    "group.eqOn": [
-      "bus"
-    ],
-    "group.fbLoop": [
-      "bus",
-      "value"
-    ],
-    "group.level": [
-      "bus",
-      "value"
-    ],
-    "group.mute": [
-      "bus"
-    ],
-    "group.out": [
-      "bus",
-      "value"
-    ],
-    "group.pan": [
-      "bus",
-      "value"
-    ],
-    "group.remove": [
-      "bus"
-    ],
-    "group.rename": [
-      "bus",
-      "value"
-    ],
-    "group.select": [
-      "bus"
-    ],
-    "group.send": [
-      "bus",
-      "send",
-      "value"
-    ],
-    "group.sendPre": [
-      "bus",
-      "send"
-    ],
-    "group.solo": [
-      "bus"
-    ],
-    "group.studio": [],
-    "group.vca": [
-      "bus",
-      "value"
-    ],
     "hand.lane": [
       "target",
       "what",
@@ -5368,6 +5403,14 @@
       "toTrack",
       "pad",
       "bus"
+    ],
+    "insert.div": [
+      "value",
+      "slot",
+      "track",
+      "pad",
+      "bus",
+      "loss"
     ],
     "insert.duration": [
       "track",
@@ -5479,6 +5522,13 @@
       "bus",
       "loss"
     ],
+    "insert.sync": [
+      "slot",
+      "track",
+      "pad",
+      "bus",
+      "loss"
+    ],
     "insert.type": [
       "slot",
       "track",
@@ -5492,6 +5542,9 @@
       "slot",
       "seed"
     ],
+    "instrument.add": [
+      "id"
+    ],
     "instrument.assign": [
       "track",
       "key"
@@ -5500,6 +5553,18 @@
       "track",
       "controller",
       "key"
+    ],
+    "instrument.export": [
+      "track"
+    ],
+    "instrument.import": [
+      "source",
+      "track",
+      "fresh"
+    ],
+    "instrument.load": [
+      "id",
+      "track"
     ],
     "instrument.notes": [
       "track",
@@ -5513,9 +5578,25 @@
       "track",
       "key"
     ],
+    "instrument.rename": [
+      "name",
+      "to"
+    ],
+    "instrument.save": [
+      "track"
+    ],
+    "instrument.saveAs": [
+      "name",
+      "track",
+      "replace"
+    ],
     "instrument.state": [
       "track",
       "state"
+    ],
+    "instrument.step": [
+      "by",
+      "track"
     ],
     "io.bus.add": [
       "way",
@@ -6274,7 +6355,8 @@
       "target",
       "amount",
       "one",
-      "lfo"
+      "lfo",
+      "key"
     ],
     "model.begin": [
       "name"
@@ -7484,6 +7566,7 @@
       "x",
       "corner"
     ],
+    "rack.open": [],
     "rack.param": [
       "node",
       "name",
@@ -7933,7 +8016,8 @@
     "section.autoTx": [],
     "section.bars": [
       "bars",
-      "section"
+      "section",
+      "whole"
     ],
     "section.copy": [
       "section",
@@ -8232,6 +8316,10 @@
     "song.init": [],
     "song.key": [
       "value"
+    ],
+    "song.line": [
+      "text",
+      "name"
     ],
     "song.load": [
       "song",
@@ -8639,66 +8727,6 @@
       "value"
     ],
     "synthbook.whole": [],
-    "table.addFrame": [],
-    "table.aim": [],
-    "table.aimAt": [
-      "frame"
-    ],
-    "table.copy": [],
-    "table.cube": [],
-    "table.draw": [
-      "data",
-      "frame"
-    ],
-    "table.drawFrame": [
-      "frame"
-    ],
-    "table.duplicateFrame": [],
-    "table.frame": [
-      "frame"
-    ],
-    "table.frameOp": [
-      "kind"
-    ],
-    "table.harmonics": [
-      "frame",
-      "levels"
-    ],
-    "table.morphTo": [
-      "frame"
-    ],
-    "table.moveFrame": [],
-    "table.new": [],
-    "table.newCube": [
-      "size"
-    ],
-    "table.open": [
-      "track"
-    ],
-    "table.place": [
-      "x",
-      "y"
-    ],
-    "table.playFrom": [
-      "frame"
-    ],
-    "table.put": [
-      "name",
-      "frames",
-      "sides"
-    ],
-    "table.remove": [],
-    "table.removeFrame": [],
-    "table.rename": [
-      "value"
-    ],
-    "table.set": [
-      "value"
-    ],
-    "table.shape": [
-      "name"
-    ],
-    "table.use": [],
     "tabletop.add": [
       "kind",
       "x",
@@ -8745,10 +8773,21 @@
       "value",
       "track"
     ],
+    "tabletop.gather": [
+      "one",
+      "track"
+    ],
     "tabletop.gesture": [
       "slot",
       "key",
       "list",
+      "track"
+    ],
+    "tabletop.hit": [
+      "slot",
+      "part",
+      "along",
+      "how",
       "track"
     ],
     "tabletop.inTime": [],
@@ -8775,6 +8814,10 @@
     ],
     "tabletop.light": [
       "value",
+      "track"
+    ],
+    "tabletop.mend": [
+      "slot",
       "track"
     ],
     "tabletop.mic": [
@@ -8845,6 +8888,21 @@
     "tabletop.read": [
       "slot"
     ],
+    "tabletop.roll": [
+      "slot",
+      "from",
+      "notes",
+      "name",
+      "length",
+      "again",
+      "pedal",
+      "track"
+    ],
+    "tabletop.scars": [
+      "slot",
+      "list",
+      "track"
+    ],
     "tabletop.set": [
       "slot",
       "key",
@@ -8873,6 +8931,23 @@
       "slot",
       "track"
     ],
+    "tabletop.tear": [
+      "slot",
+      "at",
+      "key",
+      "size",
+      "track"
+    ],
+    "tabletop.throw": [
+      "what",
+      "slot",
+      "to",
+      "from",
+      "way",
+      "one",
+      "lies",
+      "track"
+    ],
     "tabletop.tie": [
       "from",
       "to",
@@ -8893,6 +8968,10 @@
       "step",
       "track"
     ],
+    "tabletop.unroll": [
+      "slot",
+      "track"
+    ],
     "tabletop.untie": [
       "string",
       "track"
@@ -8902,8 +8981,15 @@
       "preset",
       "notes"
     ],
+    "tabletop.wear": [
+      "slot",
+      "what",
+      "which",
+      "how",
+      "track"
+    ],
     "take.use": [
-      "i"
+      "take"
     ],
     "tape.cut": [
       "strip",
@@ -9713,9 +9799,6 @@
       "slot",
       "value"
     ],
-    "vid.clipFill": [
-      "slot"
-    ],
     "vid.clipImport": [
       "slot"
     ],
@@ -9953,9 +10036,6 @@
     "vid.mute": [
       "layer"
     ],
-    "vid.photoCat": [
-      "value"
-    ],
     "vid.photoPaint": [],
     "vid.photoPick": [
       "photo"
@@ -10034,13 +10114,7 @@
     "vid.sel": [
       "layer"
     ],
-    "vid.social": [
-      "format"
-    ],
     "vid.solo": [
-      "layer"
-    ],
-    "vid.source": [
       "layer"
     ],
     "vid.speed": [
@@ -10075,9 +10149,6 @@
     ],
     "vid.wide": [
       "value"
-    ],
-    "vid.wipeSheet": [
-      "cue"
     ],
     "vid.wipeTry": [
       "value",
@@ -10528,7 +10599,7 @@
       "value"
     ]
   },
-  "iconsCount": 413,
+  "iconsCount": 414,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -10570,6 +10641,7 @@
     "fx:FLANGER",
     "fx:FORMANT",
     "fx:FREQ SHIFT",
+    "fx:FURNACE",
     "fx:FUZZ",
     "fx:GATED",
     "fx:GRANULAR",

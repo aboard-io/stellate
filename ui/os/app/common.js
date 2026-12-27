@@ -48,26 +48,27 @@ A.page = key => A.pages.find(p => p.key === (A.ALIAS[key] || key));
 const U = A.U = window.S88State.U;
 A.song = () => M.song;
 // (A.tr, A.patch, A.selectTrack, A.inserts, A.padName: the core's, os/core/commands.js, read through)
-// a page that needs something of the selected sound: TABLE needs a wavetable operator. why(key): the reason it is
+// a page that needs something of the selected sound: TABLE needs a wave cube operator. why(key): the reason it is
 // closed, or '' when it is open
-A.PAGE_NEEDS = { table: () => ((A.patch() || {}).ops || []).some(o => o && o.type === 'TABLE') ? '' : 'Set an operator to TABLE on SOUND to open TABLE' };
+A.PAGE_NEEDS = { table: () => ((A.patch() || {}).ops || []).some(o => o && o.type === 'TABLE') ? '' : 'Choose a wave cube as a sound source first' };
 A.pageWhy = key => A.PAGE_NEEDS[key] ? A.PAGE_NEEDS[key]() : '';
 // a go.<page> command for each page a surface has registered (A.pages), asked again as pages are added
 A.pageCmds = () => A.pages.forEach(p => { if (!C.get('go.' + p.key)) C.def({ id: 'go.' + p.key, args: {}, scope: 'global', label: p.name, icon: p.icon, tip: () => A.pageWhy(p.key) || p.tip, gen: () => ({}),
   when: () => !A.pageWhy(p.key), whyNot: () => A.pageWhy(p.key), needs: p.key === 'table' ? () => ['op.kind', { k: A.U.op, type: 'TABLE' }] : undefined,
   run: () => { if (p.key === 'table') { const ops = A.patch().ops; if (!ops[A.U.op] || ops[A.U.op].type !== 'TABLE') A.U.op = Math.max(0, ops.findIndex(o => o && o.type === 'TABLE')); } Host.go(p.key); } }); });
 A.pattern = () => { const t = A.tr(); return t.patterns[A.patternIndex(U.track)] || t.patterns[0]; };
-// Process.cpp applies the track solo mask before sends. A group mute acts
-// later, on the bus, so its member tracks can still feed the returns.
+// As the engine does it (Process.cpp, soloPlan): a bus's mute and solo are on the bus, so what plays into it still sends elsewhere,
+// and a bus soloed is heard with what comes to it, by its output or by a send.
 A.trackListen = (s,tr) => {
-  const buses=s.groups || [], bus=buses[(tr.out || 0)-1];
+  const buses=s.buses || [], bus=buses[(tr.out || 0)-1];
   if (tr.mute) return {silent:true,label:'MUTED',reason:'Track muted'};
-  if (!tr.solo && !bus?.solo && (s.tracks.some(t=>t.solo) || buses.some(g=>g.solo)))
-    return {silent:true,label:'OUT OF SOLO',reason:'Another track or group is soloed'};
-  const name=bus?.name || 'Group';
+  const solo=buses.map((_,g)=>g).filter(g=>buses[g].solo), into=[(tr.out || 0)-1].concat((tr.sends || []).flatMap((v,k)=>v>0 ? [k] : [])).filter(g=>g>=0);
+  const by=solo.find(g=>into.some(k=>A.busReaches(s,k,g)));
+  if (!tr.solo && by==null && (solo.length || s.tracks.some(t=>t.solo))) return {silent:true,label:'OUT OF SOLO',reason:'Another track or bus is soloed'};
+  const name=bus?.name || 'Bus';
   if (bus?.mute) return {silent:false,label:'BUS MUTED',reason:name+' is muted. Track sends still work.'};
   if (tr.solo) return {silent:false,label:'SOLO',reason:'Track soloed'};
-  if (bus?.solo) return {silent:false,label:'BUS SOLO',reason:'Soloed with '+name};
+  if (by!=null) return {silent:false,label:'BUS SOLO',reason:'Soloed with '+(buses[by].name || 'Bus')};
   return {silent:false,label:'',reason:''};
 };
 A.drum = () => A.tr().mode === 3;
@@ -81,7 +82,6 @@ A.playStep = t => {
   const tr = M.song.tracks[t]; const ps = M.playSteps ? M.playSteps[t] : tr && /** @type {Track & { playStep?: number }} */ (tr).playStep; return A.playing() && ps != null && ps >= 0 ? ps : null; };
 // ======================================================================= the song: the kernel's store
 A.commit = () => { if (M.commit) M.commit(); };
-A.edited = () => { Doc.sync(); };
 // (undo and redo are the core's: os/app/song.js, A.undo and A.redo, read through V)
 A.canUndo = Doc.canUndo;
 A.canRedo = Doc.canRedo;
@@ -228,7 +228,9 @@ A.presetOps = (cx, rec) => {
     ops.push(O.set(P.concat('kit', pad), Object.assign(L.patchFrom(/** @type {PresetRec} */ (rec)), { note: own }))); }
   else if (want === 'patch') ops.push(O.set(P.concat('patch'), L.patchFrom(/** @type {PresetRec} */ (rec))));
   else if (want === 'insert') ops.push(...A.insertOps(t, list => { const l = list.slice(); l[cx.slot || 0] = /** @type {Insert} */ (Object.assign({ on: 1 }, A.clone(rec.insert))); return l; }));
-  else if (want === 'fx') { const k = cx.slot || 0; ops.push(...A.fxSlotOps(s, k, Object.assign({ type: 'OFF', p: [50, 50, 50, 50], ret: 70, sync: 0, div: 0, feed: ((s.fx || [])[k] || {}).feed || 0 }, A.clone(rec.slot)))); }
+  else if (want === 'fx' && rec.slot) { const b = cx.slot != null ? (s.buses || [])[cx.slot] : null; // (onto a bus in place of its first effect, or on a bus of its own)
+    if (b) ops.push(O.set(['buses', /** @type {number} */ (cx.slot), 'inserts'], [M.insert(window.S88SendsToBuses.effect(A.clone(rec.slot), rec.slot.type))].concat((b.inserts || []).slice(1))), ...(rec.slot.ret != null ? [O.set(['buses', /** @type {number} */ (cx.slot), 'level'], rec.slot.ret)] : []));
+    else if ((s.buses || []).length < M.MAX_BUSES) { const bus = A.busWith(s, { preset: A.clone(rec.slot), name: rec.name }); if (rec.slot.ret != null) bus.level = rec.slot.ret; ops.push(O.set(['buses'], (s.buses || []).concat([bus]))); } }
   else if (want === 'mangles') { // onto the pattern, or an operator's MANGLE tab (cx.op: as many as it holds)
     if (cx.op != null && A.soundPath) ops.push(O.set(A.soundPath(window.S88C.ctx()).concat('ops', cx.op, 'mangles'), A.clone(rec.mangles || []).slice(0, M.MAX_OP_MANGLES || 2)));
     else ops.push(O.set(P.concat('patterns', A.patternIndex(t), 'mangles'), A.clone(rec.mangles || []))); }

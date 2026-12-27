@@ -20,7 +20,7 @@
    "part": "The order",
    "name": "Add effect",
    "range": "Menu",
-   "about": "Puts an effect at the end of the chain. [Effects](ref/ref-effects.md) lists them."
+   "about": "Puts an effect at the end of the chain. [Effects](ref/ref-inserts.md) lists them."
   },
   {
    "part": "The order",
@@ -140,7 +140,7 @@
    "part": "Each effect",
    "name": "Its own settings",
    "range": "0 to 100",
-   "about": "Shape the effect. Each type has its own, and [Effects](ref/ref-effects.md) lists them.",
+   "about": "Shape the effect. Each type has its own, and [Effects](ref/ref-inserts.md) lists them.",
    "on": "/^(threshold|ratio|attack|release|attack across|sustain|speed|output)$/"
   },
   {
@@ -154,7 +154,7 @@
    "part": "Channel",
    "name": "The output",
    "range": "Menu",
-   "about": "Sends the track to Master or to a group.",
+   "about": "Sends the track to Master or to a bus.",
    "on": "/^Output of /"
   },
   {
@@ -173,7 +173,7 @@
    "part": "Channel",
    "name": "A send",
    "range": "0 to 100",
-   "about": "Sends some of the track to a shared effect, which has its name here.",
+   "about": "Sends some of the track to a bus, which has its name here.",
    "on": "/^To /"
   }
  ],

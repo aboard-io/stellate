@@ -150,3 +150,8 @@ surgical-movement = Hearing { $level } dBFS · Change { $db } dB
 surgical-key = Choose a kick under Hears.
 surgical-wait = Waiting for the other track
 surgical-keys = Arrows adjust. Hold Space to hear this band. Delete flattens it.
+
+furnace-about = Up to three stages of saturation, with a loop round them.
+furnace-stage = Stage { $n }: { $curve }
+furnace-move = Drag sideways, or use the left and right arrows, to put it in another place.
+furnace-held = Compressor { $db } dB

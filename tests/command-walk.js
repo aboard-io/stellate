@@ -31,14 +31,15 @@ module.exports = H => {
     const out = /** @type {any[]} */ ([]), say = (/** @type {string} */ at, /** @type {string} */ kind, /** @type {any} */ to) => out.push({ at, kind, to: to ?? null });
     const track = (/** @type {string} */ at, /** @type {any} */ t) => { if (t >= 0) say(at, 'track', s.tracks[t]); };
     const design = (/** @type {string} */ at, /** @type {any} */ p) => { if (p >= 0) say(at, 'design', (s.micro || [])[p]); };
-    const group = (/** @type {string} */ at, /** @type {any} */ g) => { if (g > 0) say(at, 'group', (s.groups || [])[g - 1]); };
+    const group = (/** @type {string} */ at, /** @type {any} */ g) => { if (g > 0) say(at, 'bus', (s.buses || [])[g - 1]); };
+    const sends = (/** @type {string} */ at, /** @type {any} */ of) => (of?.sends || []).forEach((/** @type {number} */ v, /** @type {number} */ k) => { if (v > 0) say(`${at}.sends.${k}`, 'bus', (s.buses || [])[k]); });
     const chain = (/** @type {string} */ at, /** @type {any[]} */ l) => (l || []).forEach((x, k) => {
       if (!x || x.type === 'OFF') return;
       if (x.key >= 0) { track(`${at}.${k}.key`, x.key); const kit = s.tracks[x.key]?.kit; /* (a kit is kept while its track is of another kind, and so is what listens to its drums) */ if (x.keyPad >= 0 && s.tracks[x.key]) say(`${at}.${k}.keyPad`, 'pad', kit && kit[x.keyPad]); }
       if (x.type === 'USER') design(`${at}.${k}.prog`, x.prog);
       if (x.type === 'POST OFFICE' && x.p?.[6] >= 1) track(`${at}.${k}.nextDoor`, x.p[6] - 1);
     });
-    const place = (/** @type {string} */ at, /** @type {any} */ of, /** @type {string} */ p) => { if (typeof p !== 'string' || p.startsWith('host:')) return; const ks = p.split('.'), up = ks.slice(0, ks[0] === 'inserts' || ks[0] === 'groups' || ks[0] === 'kit' || ks[0] === 'sounds' ? 2 : 1); if (up.length > 1) say(at, 'place', O.get(of, up)); };
+    const place = (/** @type {string} */ at, /** @type {any} */ of, /** @type {string} */ p) => { if (typeof p !== 'string' || p.startsWith('host:')) return; const ks = p.split('.'), up = ks.slice(0, ks[0] === 'inserts' || ks[0] === 'buses' || ks[0] === 'kit' || ks[0] === 'sounds' ? 2 : 1); if (up.length > 1) say(at, 'place', O.get(of, up)); };
     const sound = (/** @type {string} */ at, /** @type {any} */ p, /** @type {any} */ tr) => { if (!p) return;
       (p.mod || []).forEach((/** @type {any} */ r, /** @type {number} */ k) => { const m = INS.exec(String(r?.dst)); if (m) { const x = inserts(tr)[+m[1] - 1]; say(`${at}.mod.${k}`, 'insert', x && x.type !== 'OFF' ? x : null); } });
       (p.ops || []).forEach((/** @type {any} */ o, /** @type {number} */ k) => { if (o?.type === 'TABLE' && o.table) say(`${at}.ops.${k}.table`, 'table', G.S88D.tables?.some?.((/** @type {any} */ t) => t.name === o.table) ? o.table : (s.tables || []).find((/** @type {any} */ t) => t.name === o.table) || o.table); });
@@ -48,7 +49,7 @@ module.exports = H => {
     s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
       const at = 'tracks.' + t;
       chain(at + '.inserts', inserts(tr)); track(at + '.wordsFrom', tr.wordsFrom); track(at + '.playsInto', tr.playsInto);
-      group(at + '.out', tr.out); group(at + '.vca', tr.vca); (tr.auxOut || []).forEach((/** @type {number} */ g, /** @type {number} */ k) => group(`${at}.auxOut.${k}`, g));
+      group(at + '.out', tr.out); group(at + '.vca', tr.vca); sends(at, tr); (tr.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => sends(`${at}.kit.${k}.strip`, p?.strip)); (tr.auxOut || []).forEach((/** @type {number} */ g, /** @type {number} */ k) => group(`${at}.auxOut.${k}`, g));
       sound(at + '.patch', tr.patch, tr); (tr.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => { sound(`${at}.kit.${k}`, p, tr); chain(`${at}.kit.${k}.strip`, p?.strip?.insert ? [p.strip.insert] : []); });
       (tr.sounds || []).forEach((/** @type {any} */ g, /** @type {number} */ k) => { sound(`${at}.sounds.${k}.patch`, g.patch, tr); (g.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ j) => sound(`${at}.sounds.${k}.kit.${j}`, p, tr)); });
       Object.entries(tr.units || {}).forEach(([id, u]) => { sound(`${at}.units.${id}.patch`, u.patch, tr); (u.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ j) => sound(`${at}.units.${id}.kit.${j}`, p, tr)); });
@@ -57,7 +58,7 @@ module.exports = H => {
         (q.spans || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => { if (x.src != null) say(`${at}.patterns.${p}.spans.${k}.src`, 'source', (q.srcs || [])[x.src]); }); });
       (tr.clips || []).forEach((/** @type {any} */ c, /** @type {number} */ k) => { if (c.comp) say(`${at}.clips.${k}.comp`, 'comp', (tr.comps || []).find((/** @type {any} */ x) => x.id === c.comp)); });
     });
-    (s.groups || []).forEach((/** @type {any} */ g, /** @type {number} */ k) => { chain(`groups.${k}.inserts`, g.inserts); group(`groups.${k}.out`, g.out); });
+    (s.buses || []).forEach((/** @type {any} */ g, /** @type {number} */ k) => { chain(`buses.${k}.inserts`, g.inserts); group(`buses.${k}.out`, g.out); sends(`buses.${k}`, g); });
     (s.loss || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => chain(`loss.${k}.inserts`, x?.inserts));
     s.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ k) => (sc.pats || []).forEach((/** @type {number} */ p, /** @type {number} */ t) => { if (p >= 0) say(`scenes.${k}.pats.${t}`, 'pattern', s.tracks[t]?.patterns[p]); }));
     (s.zones || []).forEach((/** @type {any} */ z, /** @type {number} */ k) => track(`zones.${k}.t`, z.t));
@@ -69,7 +70,7 @@ module.exports = H => {
     (s.tables || []).forEach((/** @type {any} */ t, /** @type {number} */ k) => design(`tables.${k}.design`, t.design));
     Object.entries(s.midiKnobs || {}).forEach(([cc, p]) => place(`midiKnobs.${cc}`, s, /** @type {any} */ (p)));
     (s.automation || []).forEach((/** @type {any} */ l) => { const q = l.target || {}, at = `automation.${l.id}`;
-      if (q.module === 'bus') say(at, 'group', (s.groups || [])[q.k | 0]);
+      if (q.module === 'bus') say(at, 'bus', (s.buses || [])[q.k | 0]);
       else if (!q.module && q.track != null) { track(at, q.track); const tr = s.tracks[q.track]; if (tr && q.pad >= 0) say(at, 'pad', (tr.kit || [])[q.pad]); if (tr && String(q.param).startsWith('host:')) say(at, 'knob', G.S88Hosts.knob(s, q.track, q.param.slice(5))); } });
     return out;
   };
@@ -87,13 +88,13 @@ module.exports = H => {
     while (s.tracks.length < 6) s.tracks.push(...S.migrate({ v: 4, tracks: [E.addTrack(s, { name: 'T' + s.tracks.length, mode: 0 })[0].items[0]] }).tracks);
     s.scenes.forEach((/** @type {any} */ sc) => { while (sc.pats.length < s.tracks.length) sc.pats.push(0); });
     s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ k) => { t.name = 'T' + k; while (t.patterns.length < 3) t.patterns.push(Object.assign(E.newPattern('P' + t.patterns.length, 16), { notes: [M.note({ s: t.patterns.length, n: 60 + k })] })); });
-    s.groups = [0, 1, 2].map(k => ({ name: 'G' + k, level: 80, pan: 0, inserts: [ins({ type: 'COMPRESSOR', key: k + 1 })] })); s.groups[0].out = 3;
+    s.buses = [0, 1, 2].map(k => ({ name: 'G' + k, level: 80, pan: 0, inserts: [ins({ type: 'COMPRESSOR', key: k + 1 })] })); s.buses[0].out = 3;
     const drums = s.tracks.findIndex((/** @type {any} */ t) => t.mode === 3), T = s.tracks;
     T[1].inserts = [ins({ type: 'FILTER' }), ins({ type: 'COMPRESSOR', key: drums, keyPad: 1 }), ins({ type: 'DRIVE' })];
     T[1].patterns[0].lanes = [steps('INSERT 1 P1', T[1].patterns[0].len), steps('INSERT 2 KEY HP', T[1].patterns[0].len), steps('INSERT 3 MIX', T[1].patterns[0].len)];
     T[1].patch.mod = [{ src: 1, dst: 'INSERT 1 P2', amt: 30 }, { src: 2, dst: 'INSERT 2 KEY HP', amt: 20 }, { src: 1, dst: 'INSERT 3 P1', amt: 10 }];
     T[1].sounds = [{ name: 'OTHER', patch: Object.assign(O.clone(T[1].patch), { name: 'OTHER' }) }];
-    T[1].midiKnobs = { 20: 'inserts.0.p.0', 21: 'inserts.2.mix', 22: 'level' }; s.midiKnobs = { 30: 'groups.1.level', 31: 'groups.2.pan', 32: 'master' };
+    T[1].midiKnobs = { 20: 'inserts.0.p.0', 21: 'inserts.2.mix', 22: 'level' }; s.midiKnobs = { 30: 'buses.1.level', 31: 'buses.2.pan', 32: 'master' };
     T[1].out = 1; T[2].out = 2; T[3].out = 3; T[2].vca = 2; T[4].wordsFrom = 2; T[5].wordsFrom = 1; T[2].playsInto = 4;
     s.remix = { target: 3 }; s.zones = [{ t: 1, lo: 0, hi: 59 }, { t: 3, lo: 60, hi: 127 }]; s.loops = [{ k: 0, media: 1, track: 2 }, { k: 1, media: 2, track: 4 }];
     s.automation = [lane('a1', { track: 1, param: 'cutoff' }), lane('a2', { track: 3, param: 'level' }), lane('a3', { track: drums, pad: 2, param: 'level' }), lane('a4', { track: 0, module: 'bus', param: 'bus_level', k: 1 }), lane('a5', { track: 0, module: 'bus', param: 'bus_pan', k: 2 }), lane('a6', { track: 0, module: 'master', param: 'master' })];
@@ -122,7 +123,7 @@ module.exports = H => {
   const markerIn = (/** @type {any} */ c, /** @type {() => number} */ r) => pick(c.s.markers || [], r);
   /** @type {Record<string, (c: any, r: () => number) => any>} */
   const WAYS = {
-    'auto.add': (c, r) => { const t = Math.floor(r() * c.s.tracks.length), tr = c.s.tracks[t], g = (c.s.groups || []).length; if (g && r() < 0.2) return { track: 0, module: 'bus', param: pick(['bus_level', 'bus_pan'], r), }; return tr.mode === 3 && r() < 0.6 ? { track: t, pad: Math.floor(r() * M.padsOf(tr)), param: pick(['level', 'pan', 'cutoff', 'decay'], r) } : { track: t, param: pick(['cutoff', 'level', 'pan', 'res'], r) }; },
+    'auto.add': (c, r) => { const t = Math.floor(r() * c.s.tracks.length), tr = c.s.tracks[t], g = (c.s.buses || []).length; if (g && r() < 0.2) return { track: 0, module: 'bus', param: pick(['bus_level', 'bus_pan'], r), g: Math.floor(r() * g) }; return tr.mode === 3 && r() < 0.6 ? { track: t, pad: Math.floor(r() * M.padsOf(tr)), param: pick(['level', 'pan', 'cutoff', 'decay'], r) } : { track: t, param: pick(['cutoff', 'level', 'pan', 'res'], r) }; },
     'auto.remove': auto(() => ({})), 'auto.toggle': auto(() => ({})), 'auto.mode': auto(() => ({})), 'auto.clear': auto(() => ({})),
     'auto.point': auto((l, r) => ({ bar: Math.floor(r() * 16), val: r() })), 'auto.pointRemove': auto((l, r) => ({ index: Math.floor(r() * l.points.length) })),
     'auto.curve': auto((l, r) => ({ index: Math.floor(r() * l.points.length) })), 'auto.preset': auto((l, r) => ({ kind: pick(['RISE', 'FALL', 'WAVE'], r) })),
@@ -130,10 +131,10 @@ module.exports = H => {
     'track.move': (c, r) => c.s.tracks.length > 1 ? { from: Math.floor(r() * c.s.tracks.length), to: Math.floor(r() * c.s.tracks.length) } : null,
     'track.duplicate': (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), 'track.remove': (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }),
     'track.mode': (c, r) => ({ v: Math.floor(r() * 4) }),
-    'midi.learn': (c, r) => { const t = Math.floor(r() * c.s.tracks.length), n = inserts(c.s.tracks[t]).length, g = (c.s.groups || []).length, k = r(), cc = Math.floor(r() * 120);
-      return { cc, at: n && k < 0.4 ? `tracks.${t}.inserts.${Math.floor(r() * n)}.p.0` : g && k < 0.6 ? `groups.${Math.floor(r() * g)}.level` : `tracks.${t}.${pick(['level', 'pan'], r)}` }; },
+    'midi.learn': (c, r) => { const t = Math.floor(r() * c.s.tracks.length), n = inserts(c.s.tracks[t]).length, g = (c.s.buses || []).length, k = r(), cc = Math.floor(r() * 120);
+      return { cc, at: n && k < 0.4 ? `tracks.${t}.inserts.${Math.floor(r() * n)}.p.0` : g && k < 0.6 ? `buses.${Math.floor(r() * g)}.level` : `tracks.${t}.${pick(['level', 'pan'], r)}` }; },
     'marker.remove': (c, r) => { const m = markerIn(c, r); return m ? { id: m.id } : null; },
-    'insert.remove': (c, r) => { const g = c.s.groups || [], t = Math.floor(r() * c.s.tracks.length), tr = c.s.tracks[t]; if (g.length && r() < 0.3) { const k = Math.floor(r() * g.length), n = (g[k].inserts || []).length; return n ? { g: k, slot: Math.floor(r() * n) } : null; }
+    'insert.remove': (c, r) => { const g = c.s.buses || [], t = Math.floor(r() * c.s.tracks.length), tr = c.s.tracks[t]; if (g.length && r() < 0.3) { const k = Math.floor(r() * g.length), n = (g[k].inserts || []).length; return n ? { g: k, slot: Math.floor(r() * n) } : null; }
       if (tr.mode === 3 && r() < 0.4) return { t, pad: Math.floor(r() * M.padsOf(tr)), slot: 0 }; const n = inserts(tr).length; return n ? { t, slot: Math.floor(r() * n), ...(r() < 0.3 ? { keep: true } : {}) } : null; },
   };
   // what is no part of the walk: it leaves the song (a file, a room of another page, a network), or it plays, and a song that plays changes by itself
@@ -161,7 +162,7 @@ module.exports = H => {
     const { id, args = {}, at } = step;
     if (id === 'UNDO' || id === 'REDO') { for (let k = 0; k < (args.n || 1); ++k) Doc[id === 'UNDO' ? 'undo' : 'redo'](); H.frames(1); heard(id); check(id, null); return true; }
     if (at) C.front(at);
-    const before = M.song, was = text(before), n0 = Doc.history.length, top = Doc.history[n0 - 1], ops0 = top?.ops.length, can = C.when(id, args), l0 = o.loose || loose(before), said = Host.said.length;
+    const before = M.song, was = text(before), n0 = Doc.history.length, top = Doc.history[n0 - 1], ops0 = top?.ops.at(-1), can = C.when(id, args), l0 = o.loose || loose(before), said = Host.said.length;
     let got;
     try { got = C.exec(id, O.clone(args), { confirmed: true, ...(step.also ? { merge: 'walk' } : {}) });
       if (got && typeof got.then === 'function') { let done = false; got.then((/** @type {any} */ x) => { got = x; done = true; }, (/** @type {any} */ e) => { H.errors.push('REJECTED ' + (e && e.stack || e)); done = true; }); await H.until(() => done, 3000, 6000); }
@@ -182,7 +183,7 @@ module.exports = H => {
       for (let k = 0; k < n; ++k) Doc.redo();
       if (!same(M.song, after)) throw new Fault(id + ' is not done again', where(after, M.song));
       heard(id + ' undone');
-    } else if (n0 < 200 && (Doc.history[n0 - 1] !== top || Doc.history[n0 - 1]?.ops.length === ops0) && O.diff(before, after).some((/** @type {any} */ op) => !(op.path[0] === 'curScene' || op.path[2] === 'cur'))) throw new Fault(id + ' leaves no undo step', where(before, after));
+    } else if (n0 < 200 && (Doc.history[n0 - 1] !== top || Doc.history[n0 - 1]?.ops.at(-1) === ops0) && O.diff(before, after).some((/** @type {any} */ op) => !(op.path[0] === 'curScene' || op.path[2] === 'cur'))) throw new Fault(id + ' leaves no undo step', where(before, after));
     return true;
   };
   const check = (/** @type {string} */ id, /** @type {string[] | null} */ was, /** @type {any} */ before, /** @type {any} */ args = {}) => {

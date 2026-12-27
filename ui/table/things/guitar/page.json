@@ -1,0 +1,35 @@
+{
+  "id": "table/guitar",
+  "sentence": "A guitar with a finger for each of its strings, and room in it for seven bricks.",
+  "chain": {
+    "makes": "Six nylon strings, pulled aside and let go",
+    "shapes": "What lies on a string, and the box with its air",
+    "stands": "On a stand, with a rail of fingers over it"
+  },
+  "play": {
+    "how": "Play a chord and let it ring. Then lay a screw on the strings and carry it along while you play the same chord again.",
+    "range": [40, 76],
+    "riff": [[0, 40, 7], [4, 52, 3], [8, 59, 2], [11, 64, 6]]
+  },
+  "question": "A screw in the middle of the strings: which notes break up, and which hardly hear it?",
+  "defines": [
+    { "what": "It is let ring", "listen": "Each string goes on while the next is plucked.",
+      "remove": { "set": "RING", "to": 0 }, "then": "A palm lies on them, and it only ticks.",
+      "measure": { "of": "how long the sound goes on", "goes": "down" } },
+    { "what": "It is plucked with some nail", "listen": "There is a little click at the start of each note.",
+      "remove": { "set": "NAIL", "to": 0 }, "then": "A soft finger rounds it.",
+      "measure": { "of": "brightness of the first tenth of a second", "goes": "down" } },
+    { "what": "Its strings are up", "listen": "Each has its own note.",
+      "remove": { "set": "PEG1", "to": 0 }, "then": "The lowest is an octave down, and quieter.",
+      "measure": { "of": "loudness", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Let down", "why": "Every string is slack by another amount, and the fingers play on as if nothing were wrong." }
+  ],
+  "relatives": [
+    { "id": "table/cello", "why": "The same strings, more or less, and a bow." },
+    { "id": "table/quills", "why": "Plucked too, by something that does not care." }
+  ],
+  "history": "Six strings since about 1800. The bricks are ours.",
+  "care": "Take the screws out before you wipe the strings."
+}

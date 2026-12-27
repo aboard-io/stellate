@@ -34,9 +34,9 @@ Table: automation lanes
 | **SEND A** | Sets how much of the track goes to effect A. |
 | **SEND B** | Sets how much of the track goes to effect B. |
 | **SEND C** | Sets how much of the track goes to effect C. |
-| **TABLE X** | Moves every operator that reads a wave set along the X side of the set. |
-| **TABLE Y** | Moves every operator that reads a wave set along the Y side of the set. |
-| **TABLE Z** | Moves every operator that reads a wave set along the Z side of the set. |
+| **TABLE X** | Moves every operator that reads a wave cube along the X side of the set. |
+| **TABLE Y** | Moves every operator that reads a wave cube along the Y side of the set. |
+| **TABLE Z** | Moves every operator that reads a wave cube along the Z side of the set. |
 | **FM AMOUNT** | Changes how strongly the modulators act on the operators they feed, from none at 0 to double at 127. |
 | **BEND** | Bends the shape of the waves of the operators. |
 | **VOWEL** | Moves the vowel of a singing voice. |

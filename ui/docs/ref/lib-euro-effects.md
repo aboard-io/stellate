@@ -61,7 +61,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`turned`](lib-euro-effects.md#turned), [`cv`](lib-euro-effects.md#cv), [`rack.module`](cmd-sound.md#rack-module).
@@ -100,7 +100,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`effect`](lib-euro-effects.md#effect), [`mode`](lib-euro-effects.md#mode).
@@ -140,7 +140,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`turned`](lib-euro-effects.md#turned), [`patch`](lib-racks.md#patch).
@@ -177,7 +177,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`effect`](lib-euro-effects.md#effect), [`turned`](lib-euro-effects.md#turned).
@@ -250,6 +250,7 @@ Table: Drive effects
 | `FUZZ` | SUSTAIN, TONE, MIDS, LEVEL, MIX | Yes |
 | `DIODE CLIP` | DRIVE, TONE, ASYM, LEVEL, MIX | Yes |
 | `AMP` | GAIN, BASS, MIDDLE, TREBLE, MASTER, CABINET, MIX | Yes |
+| `FURNACE` | DRIVE, TONE, PIVOT, TILT BACK, JOINED, ORDER, BALANCE, LOW ENDS, HIGH STARTS, STAGE 1, CURVE 1, AMOUNT 1, LEAN 1, LEVEL 1, FILTER 1, PLACE 1, FREQUENCY 1, RESONANCE 1, MORPH 1, BELL 1, STAGE 2, CURVE 2, AMOUNT 2, LEAN 2, LEVEL 2, FILTER 2, PLACE 2, FREQUENCY 2, RESONANCE 2, MORPH 2, BELL 2, STAGE 3, CURVE 3, AMOUNT 3, LEAN 3, LEVEL 3, FILTER 3, PLACE 3, FREQUENCY 3, RESONANCE 3, MORPH 3, BELL 3, FEEDBACK, LOOP TIME, TIME, LENGTH, NOTE, LOOP FROM, LOOP TO, TURNED OVER, DIES AWAY, CLOSES UNDER, DIES IN, HELD AT, FOLLOW AMOUNT, FOLLOW FILTER, FOLLOW ATTACK, FOLLOW RELEASE, LISTEN FROM, LISTEN TO, THRESHOLD, RATIO, ATTACK, RELEASE, IGNORE BELOW, OUTPUT, SAFE CLIP, EVEN LOUDNESS, MIX | Yes |
 | `FUZZ 2X` | FUZZ, TONE, BIAS, LEVEL | No |
 | `FOLDER` | FOLD, BIAS, TONE, LEVEL | No |
 | `HALF SQUASH` | THRESHOLD, RATIO, FLIP, LEVEL, MIX | No |

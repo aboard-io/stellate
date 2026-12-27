@@ -3,14 +3,43 @@
 # use "songs". A song may define any of these names again for itself: its own is the one it calls
 use "notes"
 
-# a track shown and set up: its mode (0 POLY, 1 MONO, 2 DRUMS), name, level and its three sends
+# a track shown and set up: its mode (0 POLY, 1 MONO, 2 DRUMS), name, level and how much it sends to each bus, from
+# the first. A song that has too few buses gets the usual ones first
 def setup(t, mode, name, level, sends)
   track.select track=t
   track.mode mode=mode
   track.rename track=t value=name
   track.level track=t value=level
   for v in sends as k
-    track.send track=t send=k value=v
+    if v > 0 and k >= len(song.buses)
+      usual()
+    end
+    if k < len(song.buses)
+      track.send track=t send=k value=v
+    end
+  end
+end
+
+# the buses that most songs have, those of them that this one has not: an echo, a chorus and a hall
+def usual()
+  for q in [["ECHO", 60, [3, 40, 50, 20]], ["ENSEMBLE", 50, [30, 50, 80, 60]], ["HALL", 70, [60, 20, 50, 80]]] as g
+    if g >= len(song.buses)
+      bus.add type=q[0]
+      bus.level bus=g value=q[1]
+      for v in q[2] as k
+        insert.param bus=g slot=0 setting=k value=v
+      end
+    end
+  end
+end
+
+# the song's buses: one for each of these effects, by the names of their presets. Sends count them from 0
+def buses(names)
+  while len(song.buses) > 0
+    bus.remove bus=0
+  end
+  for name in names
+    preset.load for="fx" name=name
   end
 end
 

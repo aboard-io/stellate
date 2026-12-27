@@ -254,9 +254,9 @@ void Engine::freshTake() {
     wentBack = 0; cameTo = -1;
     seedStreams(cur->song.seed); // a song replays the same each time
     cardOrigin = sampleClock;
-    for (auto& f : fx) if (f) f->restart(); // (the send effects' oscillators too)
+    for (int g = 0; g < cur->song.nBuses; ++g) for (const InsertSlot& s : cur->song.buses[size_t(g)].inserts) if (InsertProc* p = procOf(s)) p->restart(); // (the buses' effects' oscillators too)
     for (bool& h : insHush) h = false; // (the designs heard again)
-    groupHush = false;
+    busHush = false;
     for (auto& v : voices) if (!v.on) v.age = 0; // (and its notes find the voices in the same order as the first time)
     endTake();
     for (auto& rt : trk) { // and what is counted since PLAY

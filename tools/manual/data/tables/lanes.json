@@ -37,13 +37,13 @@
    "about": "Sets how much of the track goes to effect C."
   },
   "TABLE X": {
-   "about": "Moves every operator that reads a wave set along the X side of the set."
+   "about": "Moves every operator that reads a wave cube along the X side of the set."
   },
   "TABLE Y": {
-   "about": "Moves every operator that reads a wave set along the Y side of the set."
+   "about": "Moves every operator that reads a wave cube along the Y side of the set."
   },
   "TABLE Z": {
-   "about": "Moves every operator that reads a wave set along the Z side of the set."
+   "about": "Moves every operator that reads a wave cube along the Z side of the set."
   },
   "FM AMOUNT": {
    "about": "Changes how strongly the modulators act on the operators they feed, from none at 0 to double at 127."

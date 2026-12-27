@@ -180,7 +180,7 @@ function makeMockSong() {
     scenes: [],
     progs: [],
     micro: [],
-    fx: [],
+    buses: [],
   };
 }
 
@@ -244,7 +244,7 @@ function extractStudyTracks(commands) {
     } else if (c.id === 'design.tool') {
       const tr = ensure(cur);
       if (a.name) tr.tools.push({ name: String(a.name), values: Array.isArray(a.values) ? a.values : [] });
-    } else if (c.id === 'track.fx.add' || c.id === 'fx.add') {
+    } else if (c.id === 'track.fx.add') {
       const tr = ensure(a.t != null ? a.t : cur);
       if (a.type || a.name) tr.tools.push({ name: String(a.type || a.name), values: [] });
     } else if (c.id === 'note.add' && Array.isArray(a.notes)) {
@@ -1075,6 +1075,7 @@ async function mountRoom(container, roomInfo, host) {
     if (!spec.title) spec.title = title;
     if (!edited) runtime.specCache.set(key, spec);
   }
+  if (!/^(sdk|dsp|study)$/.test(spec.kind)) await root.S88RoomParts.need(spec.kind === 'loop' ? 'loop' : 'lesson'); // (what it is drawn with)
   // Bail if user navigated away while fetching
   if (runtime.activeKey !== key || runtime.holder.container !== container) return;
   runtime.activeSpec = spec;

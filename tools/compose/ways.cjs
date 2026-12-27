@@ -16,8 +16,8 @@ const strip = async (p, phone, t) => {
 };
 const level = (t, v) => async (p, phone) => { if (phone && !p.view().startsWith('mixer')) await p.press('dock.mixer'); if (phone && p.find('mx.back')) await p.press('mx.back'); if (!phone) await strip(p, phone, t); await p.turn(p.find('t' + t) || 'mxlt' + t, v); };
 const pan = (t, v) => async (p, phone) => { await strip(p, phone, t); await p.turn('mxpant' + t, v); };
-/** a send, wherever the page has it out */
-const send = (t, k, v) => async (p, phone) => { await strip(p, phone, t); if (!p.find(`tracks.${t}.sends.${k}`)) await p.press('mx.snd'); await p.turn(`tracks.${t}.sends.${k}`, v); };
+/** a send to bus K, wherever the page has it out. The first of a track is chosen from a menu of the buses */
+const send = (t, k, v) => async (p, phone) => { await strip(p, phone, t); if (!p.find(`mxt${t}.send`)) await p.press('mx.snd'); if (!p.find(`tracks.${t}.sends.${k}`)) await p.pick(`mxt${t}.send`, p.S().buses[k].name); await p.turn(`tracks.${t}.sends.${k}`, v); };
 /** an effect of a track: its card, in Devices */
 const card = async (p, t, i = 0) => { if (!p.find(`mxt${t}.fx${i}`)) await p.press('dock.mixer'); await p.press(`mxt${t}.fx${i}`); };
 /** an effect put on a track by a word typed into the list */

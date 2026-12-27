@@ -6,9 +6,9 @@ How a note becomes sound: the voice engine, its operators, oscillators, filters,
 
 The sound engine is the part that plays notes. It takes a track's patch and a note, and adds the voice's sound to that track.
 
-The effects processor is the effects: the inserts and the three send slots. Sections [3](mix.md#3-the-effects-processor-three-send-effects) and [35](mix.md#35-the-mixer-strips-groups-and-sends) describe where they sit.
+The effects processor is the effects: the inserts of the tracks, the buses and the master. Sections [3](mix.md#3-the-effects-processor-the-shared-effects) and [35](mix.md#35-the-mixer-strips-buses-and-sends) describe where they sit.
 
-The mixer is what follows: strips, groups, sends and the master. Sections [3](mix.md#3-the-effects-processor-three-send-effects) and [35](mix.md#35-the-mixer-strips-groups-and-sends) describe it, and [section 20](mix.md#20-the-converter) the master.
+The mixer is what follows: strips, buses, sends and the master. Sections [3](mix.md#3-the-effects-processor-the-shared-effects) and [35](mix.md#35-the-mixer-strips-buses-and-sends) describe it, and [section 20](mix.md#20-the-converter) the master.
 
 ### A patch in sound
 

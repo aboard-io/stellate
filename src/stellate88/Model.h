@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "Lanes.h"
 #include "SingerPhrase.h"
 #include "ScorePlayer.h"
 #include "BowedModels.h"
@@ -43,12 +44,12 @@ namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
 constexpr double PI = 3.14159265358979323846;
 
-constexpr int legacyTracks = 16, legacyFx = 3;
+constexpr int legacyTracks = 16;
 constexpr int numTracks = S88_TRACKS, numVoices = 32, numOps = 4; // tracks x 32 voices, and as many for the MANGLE operators' layers
 constexpr int numGhosts = 2; // per track: stolen voices fading out
 constexpr int minPads = 8, maxPads = 16; // a DRUMS track's kit: 8 pads, or as many as 16 (a pad is a voice, so maxPads <= numVoices)
 static_assert(numTracks >= 1 && numTracks <= 32, "bit masks over the tracks are ints"); // (1: one instrument by itself, move/)
-constexpr int numFx = 8;
+constexpr int numBuses = 16; // a song has as many as it asks for, up to these: each one's memory is made with it (Buses.h)
 
 // the operator types (spec section 1), by their names in the song
 // OP_MANGLE: a version 3 song's MANGLE operator (its chain moved onto the operator to its left by the migration to
@@ -151,6 +152,8 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   INS_EXT_HW, INS_WEATHER, INS_AQUARIUM, INS_MOTH, INS_PITCHFIX,
                   // ADVANCE NOTICE (docs/ADVANCE-NOTICE.md): what a lossy codec gets wrong, let through before each hit; six settings
                   INS_NOTICE, INS_SURGICAL,
+                  // FURNACE (docs/FURNACE.md, Furnace.cpp): three stages of saturation and a loop round them
+                  INS_FURNACE,
                   INS_COUNT };
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
@@ -161,7 +164,9 @@ constexpr int FIR_PRESETS = 5; // FIR ECHO's modes: five presets (FirEcho.h), th
 // an insert that runs one of the pack's send-capable programs (SPRING, HARMONIZER, ROTARY, SPACE, RESONATOR): its FxType
 int insertPackFx(int insType);
 // the dynamics that hear a key (section 35): COMPRESSOR and NOISE GATE
-inline bool insertKeyed(int type) { return type == INS_COMPRESSOR || type == INS_NGATE || type == INS_SURGICAL; }
+inline bool insertKeyed(int type) { return type == INS_COMPRESSOR || type == INS_NGATE || type == INS_SURGICAL || type == INS_FURNACE; }
+// those with more settings than sixteen, which say what their pictures need (Engine.h, InsertNow)
+inline bool insertWide(int type) { return type == INS_SURGICAL || type == INS_FURNACE; }
 // the inserts that run on the insert's ring (3 s, made when a song first asks: a pad's strip has none, and passes dry)
 inline bool insertRinged(int type) { return type == INS_AQUARIUM || type == INS_WEATHER || type == INS_CHOPPER || type == INS_TAPE || type == INS_VINYL || type == INS_PINGPONG2 || type == INS_MAILECHO || type == INS_VHS; }
 extern const char* const INSERT_NAMES[INS_COUNT];
@@ -382,7 +387,7 @@ struct Op {
     std::shared_ptr<graph::Use> netUse;
     int netSlots = 0;
     int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
-    int out = 0;          // 0 = parent track strip, 1..numGroups = split directly to Submix Chip SUB 1–4
+    int out = 0;          // 0 = parent track strip, 1..numBuses = split directly to a bus
 };
 inline bool isSinger(const Op& o) { return o.type == OP_VOICE && o.engine == 6; } // (THE SINGER, SE_SINGER: SingerTrack.cpp)
 // The operator THE SINGERs' line sings: the first that asks for them. Any other (a second SINGER in the patch) is SUNG's
@@ -498,7 +503,10 @@ constexpr int insertCapacity = surgical::slope + 8;
 struct InsertPlace; // (InsertPlace.h)
 struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
                     int steps = 0xFFFF; float mix = 100; int mode = 0; int on = 1;
-                    float gain = 0; // (spec 74) dB on a library insert's wet: its preset's loudness trim (s88level inserts)
+                    float gain = 0; // (spec 74) dB on the wet of a library insert, or of a reverb's, an echo's or the pack's: its preset's loudness trim (s88level inserts)
+                    // the song's time: an echo's P1 is a division of it (sync -1 or 1) or free (0); an ENSEMBLE, a FLANGER or a
+                    // PHASER turns freely (-1 or 0) or once each div (1: RATE_SYNC)
+                    int sync = -1, div = 4;
                     int key = -1, keyPad = -1; float keyHp = 0; int prog = -1;
                     // CONVOLVER (49.6): the sample its impulse is (a name; found in the bank by resolveSamples, off the audio thread)
                     Name ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
@@ -533,7 +541,9 @@ private:
     std::vector<InsertSlot> at;
 };
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
+namespace furnace { float unset(int q); }
 inline float insertUnset(int type, int q) {
+    if (type == INS_FURNACE) return furnace::unset(q);
     constexpr float POST[13] = { 1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1 }; // (a POST OFFICE's all)
     if (type == INS_POST) return q >= 0 && q < 13 ? POST[q] : 50.f;
     if (type == INS_SURGICAL && q >= 0 && q < insertCapacity) {
@@ -556,21 +566,21 @@ inline float insertUnset(int type, int q) {
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
-inline int insertKnobs(int type) { return type == INS_SURGICAL ? insertCapacity : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST ? 13 : type == INS_AMP ? 6 : 4; }
+inline int insertKnobs(int type) { return insertWide(type) ? insertCapacity : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST ? 13 : type == INS_AMP ? 6 : 4; }
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): its inserts, the strip EQ, a level (100 is unity, 0..127), a pan (a
-// balance, as a track's) and sends A..C (pre or post its fader). The pads' strips sum into the drum track's own strip,
+// balance, as a track's) and its sends to the song's buses (pre or post its fader). The pads' strips sum into the drum track's own strip,
 // which is the kit's bus (its inserts, EQ, fader and sends). A pad whose strip is as it came (pass()) is not split out:
 // it plays into the track as it always did, so an old song sounds the same.
 struct PadStrip {
     float level = 100, pan = 0;
-    float sends[3] = { 0, 0, 0 };
+    float sends[numBuses] = {};
     int sendPre = 0;
     InsertRow inserts;
     EqSettings eq;
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: knob values as stored, against their resting values
-    bool pass() const { return level == 100 && pan == 0 && sends[0] == 0 && sends[1] == 0 && sends[2] == 0 && !inserts.working() && eq.flat(); }
+    bool pass() const { return level == 100 && pan == 0 && std::all_of(std::begin(sends), std::end(sends), [](float v) { return v == 0; }) && !inserts.working() && eq.flat(); }
 #pragma clang diagnostic pop
 };
 
@@ -911,13 +921,13 @@ struct Track {
     std::vector<Seg> allSegs; // the whole lyric, for SAY
     int word = 0;
     float level = 80, pan = 0;
-    float sends[numFx] = {};
+    float sends[numBuses] = {};
     float width = 100; // the strip's stereo width (section 3.1): 0 mono, 100 as it is, 200 the side doubled (the mono sum untouched)
     int mute = 0, solo = 0;
-    // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, 1..numGroups a GROUP), which sends are taken
+    // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, 1..numBuses a bus), which sends are taken
     // before the fader (bit k: send k pre-fader; it still follows the mute), and the polarity (1: inverted, at the input)
     float lossSends[4] = {};
-    int out = 0, vca = 0, sendPre = 0, phase = 0; // vca: 0 none, 1..numGroups GroupBus VCA gain
+    int out = 0, vca = 0, sendPre = 0, phase = 0; // vca: 0 none, 1..numBuses a bus's VCA gain
     // ---- Free-Form linear track (Audio & MIDI) running simultaneously alongside session tracks
     bool free = false;
     int freeKind = FREE_MIDI;
@@ -925,7 +935,7 @@ struct Track {
     float fps = 30.0f;
     int autoMode = AUTO_READ;
     std::vector<FreeClip> freeClips;
-    int auxOut[auxOuts] = {}; // a rack's AUX OUTs (RackOuts.h): the GROUP each goes to, 1..numGroups; 0 the rack's main output
+    int auxOut[auxOuts] = {}; // a rack's AUX OUTs (RackOuts.h): the bus each goes to, 1..numBuses; 0 the rack's main output
     // ---- Neural9 4-Corner Vector XY Pad across INST 1–4 (0=off, 1=on; X/Y 0..100; Orbit 0=off,1=circ,2=fig8,3=sweep)
     int vecOn = 0, vecOrbit = 0;
     float vecX = 50, vecY = 50;
@@ -1005,7 +1015,7 @@ struct Track {
     std::vector<OpLayer>& layersOf(int p) { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].layers : layers; }
     bool hasLayers() const { if (!layers.empty()) return true; for (const auto& g : sounds) if (!g.layers.empty()) return true; return false; }
     float baseGlide = 0;
-    float baseLevel = 80, basePan = 0, baseSends[numFx] = {}, baseDecay = 50; // as written: a lane's value is shifted by a perform move away from these
+    float baseLevel = 80, basePan = 0, baseSends[numBuses] = {}, baseDecay = 50; // as written: a lane's value is shifted by a perform move away from these
     // ---- MXA-88 (Mix.h): the track's role in the mix (ROLE_NAMES; 0 AUTO), the role resolved
     int role = 0, roleNow = 0;
     // everything modulatable (Dests.h): the general voice destinations its routes (patch and pads) and lanes move, each a slot
@@ -1015,6 +1025,7 @@ struct Track {
     int nGenV = 0;
     int moreDests = 0;       // how far past the table its routes and lanes reach (destAt: INSERT 4 and on)
     bool genT = false;
+    uint32_t sendMoves = 0, busMoves = 0; // the sends a route or a lane of it moves, and the buses whose first effect it does (a bit each)
     bool genSimd = true; // its voices' moved copies still run four at a time (no moved field the lanes share: FB, an FM operator's X, WIDTH)
     int16_t codeLane[8] = {}; // lanes on the voice's own destinations (PITCH, OP A LEVEL ...): they move it about its own
     int nCodeLane = 0;
@@ -1080,24 +1091,12 @@ void refreshLayers(Track& tr);
 // the operator kinds a track's sound plays, its layers' included (the VOICE that sings may be a layer's)
 bool trackSings(const Track& tr, int snd = 0);
 
-// sync/div: for the delays, div indexes ECHO_SYNC; for the modulated effects, RATE_SYNC
-// boost: dB added to the return, 0..24, for a room louder than what is sent to it (a seat far from the microphone).
-// feed (section 3.1): how much of the slot's output goes on into the next slot of the chain (Song::fxOrder), 0..100
-struct FxSlot { int type = FX_OFF; float p[4] = { 50, 50, 50, 50 }; float ret = 0; int sync = 0, div = 0; float feed = 0; float boost = 0; };
-// The chain's order with the reverbs last (stable: the others in their order, then the reverbs in theirs)
-void reverbLastOrder(const FxSlot* fx, int* order);
-struct Song;
-// The chain's reach, for SMART MIX (section 17) and anything else that reckons the sends without rendering: reach[k][j],
-// the power a send into slot k brings to slot j's input through the feeds in the song's order (reach[k][k] = 1 when
-// slot k is on; each slot taken at unity gain, as SMART MIX takes it; an OFF slot passes nothing on and is passed over)
-void fxReach(const Song& s, double reach[numFx][numFx]);
-// A track's sends' power at the returns: the sum over its sends k of (send/100)^2 x the sum over the slots j it reaches
-// of reach[k][j] x (return_j/100 x 1.4)^2; only the reverbs' returns (isReverbFx) when onlyReverbs. With no feeds it is
-// the sum over k of (send_k/100)^2 x (return_k/100 x 1.4)^2, as SMART MIX always reckoned it.
-double fxReturnPower(const Song& s, const float* sends, bool onlyReverbs);
+// what an effect of its own program is set to (FxSlotProc, Fx.h). sync/div: for the delays, div indexes ECHO_SYNC; for the
+// modulated effects, RATE_SYNC
+struct FxSlot { int type = FX_OFF; float p[4] = { 50, 50, 50, 50 }; int sync = 0, div = 0; };
 
-// ---- the effects' budget (section 22.8): what each send effect and each insert costs, in cycles a sample. Where
-// song.limits.effects caps them, the sends come first (always loaded); the inserts then load in track order, and an
+// ---- the effects' budget (section 22.8): what each insert costs, in cycles a sample. Where
+// song.limits.effects caps them, the buses' load first, then the tracks' in their order, and an
 // insert that does not fit is bypassed (counted in the status). Each one's `fits` says whether it runs.
 extern const int FX_COST[FX_COUNT], INS_COST[INS_COUNT];
 struct Song;
@@ -1156,20 +1155,21 @@ struct MachineSettings { int dac = DAC_CLEAN; // (CLEAN unless a song asks: Paul
     int led = 0; // (section 68) the late-80s home computer's LED low-pass on the output: 12 dB at 3.3 kHz, switched
 };
 
+
 // ---- DSP-88 TRANSITION: song.remix (its key from when it was the REMIX), what the TRANSITION pads do (Remix.h; names
 // in the JSON, indexes here; quant END: up to the scene's end)
 struct RemixSettings { int mode = 0, length = 2, quant = 4, target = -1, slice = 0, curve = 1, edit = 0; float mix = 100, amount = 50; uint32_t seed = 1; };
 
-// ---- the MXA-88 desk (section 35): two GROUP buses (for the voices, the guitars: a drum track is its own kit's bus). A track whose out is n sums into group n (after its
-// fader and pan) instead of the master; the group has a strip's inserts, EQ, level, pan, sends (pre or post), mute
-// and solo, and goes to the master. song.groups: the groups the song has (missing: none, as every song before them).
-constexpr int numGroups = 4;
-struct GroupBus {
+// ---- the buses (docs/machine/mixer.md): what tracks play into and send to. A track whose out is n plays into bus n (after its
+// fader and pan) and not into the master; any track, pad or bus sends to any bus, before or after its fader. A bus has a
+// strip's effects, EQ, level, pan, mute and solo, sends of its own, and goes to the master or into another bus. A way round in
+// a circle is no way: what would close one is not played (busOrder). song.buses: those the song has, in their order.
+struct MixBus {
     std::string name;
-    float level = 80, pan = 0, vca = 100; // vca: 0..200% Track Stack / Group VCA gain
-    int out = 0; // 0 = MASTER, 1..numGroups = cascade to higher Submix Chip (acyclic: out > g+1)
+    float level = 100, pan = 0, vca = 100; // vca: 0..200% Track Stack / VCA gain
+    int out = 0; // 0 the master, 1..numBuses another bus
     int fbLoop = 0; // 0..100: DC-blocked + tanh soft-limited feedback tap drive for cybernetic Neural9 loops
-    float sends[numFx] = {};
+    float sends[numBuses] = {};
     int sendPre = 0, mute = 0, solo = 0;
     InsertRow inserts;
     EqSettings eq;
@@ -1219,7 +1219,7 @@ struct TapeRoute {
     bool here = false; // the song has a table (else nothing is made for one)
     TableSettings set;
     int from = -1;
-    float sends[numFx] = {};
+    float sends[numBuses] = {};
 };
 
 struct Song {
@@ -1244,16 +1244,30 @@ struct Song {
     Tracks tracks; // the song's nTracks
     int nTracks = 8;
     int loop[2] = { 0, 1 }; // the song's bars: 0 to the sections' end
-    std::array<FxSlot, numFx> fx;
-    std::array<GroupBus, numGroups> groups; // ---- the MXA-88 desk: the first nGroups are the song's
-    int nGroups = 0;
-    int outOf(const Track& t) const { return t.out >= 1 && t.out <= nGroups ? t.out : 0; } // a GROUP the song has, else 0
-    // the AUX OUTs of a track's racks that go to a GROUP the song has (a bit each): of any of its sounds. A kit's pad and a
+    std::array<MixBus, numBuses> buses; // the first nBuses are the song's
+    int nBuses = 0;
+    // The order they are mixed in: each after all that plays into it or sends to it (orderBuses, as the song is read and when a
+    // send is opened as it plays). busAt: a bus's place in it. What goes to a bus that was mixed before it is not played
+    int busOrder[numBuses] = {}, busAt[numBuses] = {};
+    void orderBuses();
+    std::vector<SongLane> autos; // the song's automation, as places that it moves (Lanes.h)
+    bool feeds(int from, int to) const { return to >= 0 && to < nBuses && busAt[to] > busAt[from]; } // (bus from can be heard in bus to)
+    int outOfBus(int b) const { const int o = buses[size_t(b)].out; return o >= 1 && o <= nBuses && feeds(b, o - 1) ? o : 0; }
+    int outOf(const Track& t) const { return t.out >= 1 && t.out <= nBuses ? t.out : 0; } // a bus the song has, else 0
+    uint32_t sendsOf(const Track& t) const { // the buses a track sends to, or may as it plays: a bit each
+        uint32_t m = t.sendMoves & ((1u << nBuses) - 1);
+        for (int k = 0; k < nBuses; ++k) if (t.sends[k] > 0 || (k < 3 && t.baseSends[k] > 0)) m |= 1u << k;
+        return m;
+    }
+    uint32_t sendsOf(int bus) const { // ... a bus
+        uint32_t m = 0;
+        for (int k = 0; k < nBuses; ++k) if (buses[size_t(bus)].sends[k] > 0 && feeds(bus, k)) m |= 1u << k;
+        return m;
+    }
+    // the AUX OUTs of a track's racks that go to a bus the song has (a bit each): of any of its sounds. A kit's pad and a
     // PARAPHONIC track's keys, which share what follows the voices, have the main output alone
     int auxOn(const Track& t) const;
-    int opOuts(const Track& t) const; // the GROUPs its operators go to by themselves (Op::out), a bit each
-    int fxOrder[numFx] = { 0, 1, 2, 3, 4, 5, 6, 7 }; // the chain (section 3.1): the slots in order, each feeding the next by its feed
-    int fxPin = 0;                    // the order was set by hand (a slot moved, REVERB LAST); nothing re-orders it on its own
+    int opOuts(const Track& t) const; // the buses its operators go to by themselves (Op::out), a bit each
     float master = 85;
     std::vector<Scene> scenes;
     std::vector<Section> sections;
@@ -1303,7 +1317,7 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
 // the designs (song.micro) and the sets (song.tables) at those places read again: a rack's knob. False: read it all
 bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, const std::vector<int>& sets);
 // those parts of the song read again: whole tracks, the shared effects, the chords. False: read it all
-bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool fx, bool progs);
+bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool buses, bool progs, bool lanes = false);
 // those tracks' patterns read again: a note drawn, moved or taken out. False: read it all
 bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
 void pluckStrings(Song& s); // after either: the plucked sounds the notes ask for
@@ -1316,6 +1330,8 @@ void clipsFromJson(Track& tr, const Json& clips);
 // lift as a lifted sequence), the track's mangles onto each pattern, the single lane into lanes, the single insert into
 // inserts, version 1's patches and echoes. A version 3 song comes back as it is.
 Json migrateSong(const Json& j);
+Json sendsToBuses(Json s); // (its last step, version 4 to 5: Song5.cpp)
+constexpr int songFormat = 5; // (an older one is migrated whole: Song3.cpp)
 // Names for the new scenes ids of a version 3 song (docs/STELLATE88.md section 11, "Scene names"; ui/os/doc/names.js is
 // the same): each its first section's role in the song (INTRO, VERSE, BUILD, CHORUS / DROP / PEAK, BREAK, BREAKDOWN, FILL,
 // OUTRO, LOOP), a scene in no section its music's, numbered where taken (VERSE 2), unique, at most 16 characters.
@@ -1358,20 +1374,18 @@ bool mangleFromJson(const Json& j, int key, const std::string& scale, MangleDef&
 
 
 // Host parameters that map into the song: a block for each track, all alike (its strip and sound, then its EQ), then the
-// song's: MASTER, RETURN A-C, STUTTER, STUTTER LEN, TRANSITION MODE, LEN, MIX (ids remixMode, remixLen, remixMix; STUTTER
-// holds the TRANSITION, at once), each GROUP's LEVEL, PAN, SEND A..C, and the master EQ (section 35)
+// song's: MASTER, STUTTER, STUTTER LEN, TRANSITION MODE, LEN, MIX (ids remixMode, remixLen, remixMix; STUTTER
+// holds the TRANSITION, at once), each bus's LEVEL, PAN and VCA, and the master EQ (section 35)
 enum TrackParam { TP_LEVEL, TP_PAN, TP_CUTOFF, TP_RES, TP_DRIVE, TP_ENV, TP_DECAY, TP_AGE, TP_SENDA, TP_SENDB, TP_SENDC, TP_COUNT };
 enum EqParam { EP_LOW, EP_MID, EP_MIDF, EP_HIGH, EP_COUNT }; // 0..127
-enum GroupParam { GP_LEVEL, GP_PAN, GP_SENDA, GP_SENDB, GP_SENDC, GP_COUNT };
+enum BusParam { BP_LEVEL, BP_PAN, BP_VCA, BP_COUNT };
 constexpr int trackStride = int(TP_COUNT) + int(EP_COUNT);
-constexpr int P_MASTER = legacyTracks * trackStride, P_RETURN = P_MASTER + 1, P_STUTTER = P_RETURN + legacyFx, P_STUTTER_LEN = P_STUTTER + 1;
+constexpr int P_MASTER = legacyTracks * trackStride, P_STUTTER = P_MASTER + 1, P_STUTTER_LEN = P_STUTTER + 1;
 constexpr int P_REMIX_MODE = P_STUTTER_LEN + 1, P_REMIX_LEN = P_REMIX_MODE + 1, P_REMIX_MIX = P_REMIX_LEN + 1;
-constexpr int P_GROUP = P_REMIX_MIX + 1, P_MEQ = P_GROUP + numGroups * GP_COUNT, numLegacyParams = P_MEQ + EP_COUNT;
-// Extra params appended after legacy indices 0..272 so pre-existing parameter automation & pre-merge WASM stay aligned.
+constexpr int P_BUS = P_REMIX_MIX + 1, P_MEQ = P_BUS + numBuses * BP_COUNT, numLegacyParams = P_MEQ + EP_COUNT;
+// (tracks 17 to 32 after them)
 constexpr int P_EXTRA_TRACKS = numLegacyParams;
-constexpr int P_EXTRA_RETURN = P_EXTRA_TRACKS + (numTracks - legacyTracks) * trackStride;
-constexpr int P_GROUP_VCA = P_EXTRA_RETURN + (numFx - legacyFx);
-constexpr int numParams = P_GROUP_VCA + numGroups;
+constexpr int numParams = P_EXTRA_TRACKS + (numTracks - legacyTracks) * trackStride;
 constexpr int trackParam(int t, int k) {
     return t < legacyTracks ? t * trackStride + k : P_EXTRA_TRACKS + (t - legacyTracks) * trackStride + k;
 }
@@ -1383,7 +1397,7 @@ constexpr TrackParamAt trackParamAt(int i) {
         const int k = i % trackStride;
         return k < TP_COUNT ? TrackParamAt { i / trackStride, k, false } : TrackParamAt { i / trackStride, k - TP_COUNT, true };
     }
-    if (i >= P_EXTRA_TRACKS && i < P_EXTRA_RETURN) {
+    if (i >= P_EXTRA_TRACKS && i < numParams) {
         const int rel = i - P_EXTRA_TRACKS;
         const int k = rel % trackStride;
         return k < TP_COUNT ? TrackParamAt { legacyTracks + rel / trackStride, k, false } : TrackParamAt { legacyTracks + rel / trackStride, k - TP_COUNT, true };

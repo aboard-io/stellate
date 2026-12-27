@@ -89,7 +89,7 @@ window.S88Doc.listeners.push((why, applied, recorded) => {
     let entry = selections.get(ops[i]);
     if (!entry) continue;
     if (!replay && ops.some(o => E.byRule.has(o))) { const { result } = entry; entry = { ...entry, after: afterRule(entry.after, ops, result) }; }
-    if (!replay && recorded[i]) selections.set(recorded[i], entry);
+    if (!replay && recorded[i]) { window.S88Doc.noted.add(recorded[i]); selections.set(recorded[i], entry); }
     const c = C.ctx();
     if (selKey(c) === (undo ? entry.key : entry.result)) setSel(c, undo ? entry.before : entry.after);
   }

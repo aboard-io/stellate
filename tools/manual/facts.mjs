@@ -1,6 +1,7 @@
 // What the manual has to cover, taken from the program and from nowhere else: every command, SPL word, library function,
 // effect, insert, filter, operator, wave, mangle, transition, tuning, destination, lane, table and page. ref.mjs prints
 // it, coverage.mjs counts it.
+import library from '../../ui/library.js';
 import S88L10n from '../../ui/lib/l10n/index.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -20,10 +21,10 @@ export const COMMAND_PAGES = [
   ['pattern', 'Pattern and note commands', ['pattern', 'note', 'notes', 'roll', 'step', 'phrase', 'rhythm', 'cell']],
   ['select', 'Selection commands', ['sel', 'sub']],
   ['mangle', 'Mangle commands', ['mangle', 'sdk']],
-  ['track', 'Track, group and zone commands', ['track', 'group', 'zone', 'midi', 'tuning', 'plugin']],
+  ['track', 'Track, bus and zone commands', ['track', 'bus', 'zone', 'midi', 'tuning', 'plugin']],
   ['sound', 'Sound commands', ['sound', 'preset', 'presets', 'solid', 'morph', 'rack.instrument', 'rack.module']],
-  ['op', 'Operator commands', ['op', 'fm', 'cube']],
-  ['table', 'Wavetable commands', ['table']],
+  ['op', 'Operator commands', ['op', 'fm']],
+  ['table', 'Wave cube commands', ['cube']],
   ['modulation', 'Envelope, LFO and modulation commands', ['env', 'lfo', 'mod', 'filter']],
   ['paths', 'Path commands', ['path', 'paths']],
   ['drum', 'Drum and pad commands', ['drum', 'pad', 'dnb']],
@@ -37,7 +38,7 @@ export const COMMAND_PAGES = [
   ['chord', 'Chord and progression commands', ['chord', 'chords', 'prog', 'pop']],
   ['arrange', 'Arrangement commands', ['arrange', 'scene', 'section', 'form', 'place', 'remix', 'marker']],
   ['automation', 'Automation commands', ['auto', 'lane']],
-  ['mix', 'Mixer commands', ['mix', 'fx']],
+  ['mix', 'Mixer commands', ['mix']],
   ['tabletop', 'Table commands', ['tabletop']],
   ['fourth', 'Fourth Hand commands', ['fourth']],
   ['insert', 'Insert commands', ['insert', 'post', 'weather', 'aquarium', 'moth', 'notice']],
@@ -100,7 +101,6 @@ async function collect() {
   table('destinations', 'Modulation destinations', 'modulation', groupsOf(M.DESTS), {});
   table('lanes', 'Automation lanes', 'modulation', M.LANES.map(l => ({ name: l.id || l, tip: '' })), { flat: true });
   table('articulations', 'Articulations', 'modulation', M.ARTICULATIONS.map(a => ({ name: a.id, tip: '', group: cap(a.family || '') })), { flat: true, grouped: true });
-  table('effects', 'Send effects', 'mixing', M.FX_TYPES.filter(n => n !== 'OFF').map(n => ({ name: n, tip: (M.PACK[n] || {}).help || D.INSERT_TIP[n] || '', params: M.FX_PARAM_DEFS[n] ? M.FX_PARAM_DEFS[n].map(P) : (M.FX_PARAMS[n] || []).filter(Boolean).map((l, i) => ({ id: l, label: l, min: 0, max: D.FX_SYNC && 0 || 100, def: null, tip: '', slot: i })) })));
   table('inserts', 'Insert effects', 'mixing', M.INSERT_TYPES.filter(t => t.name !== 'OFF').map(t => ({ name: t.name, tip: t.help || D.INSERT_TIP[t.name] || '', modes: t.modes || null, side: !!t.key, steps: !!t.steps, cost: M.INS_COST && M.INS_COST[t.name], params: (t.params || []).map(P) })));
   table('mangles', 'Mangles', 'writing', M.MANGLES.map(m => ({ name: m.name, tip: m.help || '', kind: m.kind, modes: m.modes, text: m.text, params: (m.params || []).map(P) })));
   table('scales', 'Scales', 'writing', Object.entries(M.SCALES).map(([n, s]) => ({ name: n, tip: '', steps: s })), { flat: true });
@@ -112,7 +112,7 @@ async function collect() {
   table('effect-words', 'Words in an effect block', 'words', Object.entries({ ...w.S88Effect.signatures, ...Object.fromEntries(Object.entries(w.S88Effect.FNS).map(([k, v]) => [k, w.S88Effect.signatures[k] || v])) }).map(([n, s]) => ({ name: n, tip: '', takes: Array.isArray(s) ? s : [] })), { words: true, flat: true });
   table('mangle-words', 'Words in a mangle block', 'words', [...Object.keys(w.S88Mangle.READS).map(n => ({ name: n, group: 'Reads', tip: '' })), ...w.S88Mangle.ENDS.map(n => ({ name: 'set ' + n, group: 'Results', tip: '' })), ...Object.keys(w.S88Mangle.FNS).map(n => ({ name: n + '()', group: 'Functions', tip: '' }))], { words: true, flat: true, grouped: true });
   // the wave sets and the recorded sounds: by family, since a list of names is what a reader looks for
-  table('wavetables', 'Wave sets', 'sound', byKey(M.TABLE_ROM, t => cap(t.cat || 'Other')).map(([g, l]) => ({ name: g, tip: '', names: l.map(t => [t.name, (t.dims || []).filter(x => x > 1).join(' x ') || '1']) })));
+  table('wavetables', 'Wave cubes', 'sound', byKey(M.TABLE_ROM, t => library.waveGroup(t.name, t.cat)).map(([g, l]) => ({ name: g, tip: '', names: l.map(t => [t.name, (t.dims || []).filter(x => x > 1).join(' x ') || '1']) })));
   let bank = []; try { const s = json('ui/samples/index.json'); bank = Array.isArray(s) ? s : s.samples || s.list || Object.values(s)[0]; } catch (e) { bank = []; } F.bank = bank;
   // ---- the REPL's words and the keys
   const R = w.S88Repl || replOf(); F.repl = (R && R.CMD_SPECS) || [];

@@ -40,5 +40,7 @@ for k in [0, 1, 2]
   audio.clip clip=k
   audio.join
 end
-track.send track=0 send=2 value=20
+bus.add type="HALL"
+bus.level bus=0 value=70
+track.send track=0 send=0 value=20
 say f"SPLICE STUDY: {len(song.tracks[0].clips)} PIECES OF ONE TAKE"

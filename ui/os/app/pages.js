@@ -7,7 +7,7 @@ const A = window.S88App, Host = window.S88Host, U = window.S88State.U;
   ['chords', 'CHORDS', 'chord', 'Edit the song\'s chord sequences'],
   ['arrange', 'ARRANGE', 'pSong', 'Arrange the song as a chain of scenes, or perform it live'],
   ['vid', 'VID', 'pVid', 'Make a picture, layer it over the music and time the transitions'],
-  ['table', 'CUBE', 'pTable', 'Build wave cubes, see them every way at once and draw paths through them'],
+  ['table', 'Wave cube', 'pTable', 'Build wave cubes, see them every way at once and draw paths through them'],
   ['studios', 'STUDIOS', 'studioEast', 'Small rooms with chosen instruments, a surface to play them and a lesson'],
   ['mix', 'MIX', 'pMix', 'Levels, sends, inserts, effects and the master'],
   ['design', 'DESIGN', 'pencil', 'Effects, mangles, voices, scripts'],

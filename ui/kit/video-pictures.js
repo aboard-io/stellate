@@ -35,15 +35,17 @@ function make(id, over) {
   if (kind === 'CLIP') made.name = cap(made.name);
   return made;
 }
+/** what somebody would call a picture (ui/os/app/film-stock.js) */
+const told = key => root.S88App.filmStock.of(key)?.words || [];
 let photos = null, catalogue = null;
 async function things() {
   if (catalogue) return catalogue;
   photos = photos || fetch('photos/index.json').then(r => (r.ok ? r.json() : [])).catch(() => []);
   const list = [], add = (id, label, group, words, first) => { const o = make(id); list.push({ id, label, group, art: iconOf(o), sub: '', words, first, line: WHAT[o.kind] || '' }); };
   let n = 0;
-  for (const [g, [name]] of Object.entries(GENS)) add('VSE:' + g, name, 'Moving patterns', ['background'], g === 'GLOBE' || g === 'TUNNEL' ? n++ : null);
-  for (const c of VE().BUILTIN_CLIPS) add('CLIP:' + c.id, cap(c.name), 'Clips', ['film', 'video'], c.id === 'cat' ? n++ : null);
-  for (const p of await photos) add('PHOTO:' + p.file, cap(p.name), 'Photos', [p.cat, p.title], p.id === 'city-at-night' ? n++ : null);
+  for (const [g, [name]] of Object.entries(GENS)) add('VSE:' + g, name, 'Moving patterns', ['background', ...told('g.' + g)], g === 'GLOBE' || g === 'TUNNEL' ? n++ : null);
+  for (const c of VE().BUILTIN_CLIPS) add('CLIP:' + c.id, cap(c.name), 'Clips', ['film', 'video', ...told('c.' + c.id)], c.id === 'cat' ? n++ : null);
+  for (const p of await photos) add('PHOTO:' + p.file, cap(p.name), 'Photos', [p.cat, p.title, ...told('p.' + p.id)], p.id === 'city-at-night' ? n++ : null);
   for (const [l, name] of Object.entries(LOOKS)) add('TEXT:' + l, name, 'Words', ['title', 'text'], l === 'NEON' ? n++ : null);
   add('LYRICS:', 'Lyrics', 'Words', ['sing', 'karaoke'], n++);
   for (const k of ['BOX', 'CIRCLE', 'RING', 'STAR', 'POLY', 'LINE', 'CUBE3D', 'TORUS3D', 'SPHERE3D', 'PYRAMID3D']) add(k + ':', KINDS[k][0], 'Shapes', [k], k === 'RING' ? n++ : null);
@@ -68,15 +70,20 @@ const changes = () => VE().TRANS_MODES.map(m => ({ id: m.id, label: changeName(m
 
 // ---- a spec is a key (what is in the picture) and a way to draw it
 const seen = o => { const { id, name, ...rest } = o; return rest; };
-const sceneKey = sc => JSON.stringify([sc.bg, (sc.layers || []).map(l => [l.mute, l.solo, l.blend, l.opacity]), (sc.objects || []).map(seen)]);
-const alone = (o, bg) => ({ bg: bg || '#16181d', bars: 4, layers: null, objects: [{ ...o, visible: true, layer: 0, blend: 'NORMAL', fadeIn: 0, fadeOut: 0, wipeIn: 'NONE' }] });
+const sceneKey = sc => JSON.stringify([VE().W, sc.bg, (sc.layers || []).map(l => [l.mute, l.solo, l.blend, l.opacity]), (sc.objects || []).map(seen)]);
+const alone = (o, bg) => ({ bg: bg || '#16181d', bars: 4, layers: null, objects: [{ ...o, visible: true, at: 0, len: 0, layer: 0, blend: 'NORMAL', fadeIn: 0, fadeOut: 0, wipeIn: 'NONE' }] });
 // words, bars and stars are small in a scene: in a picture of their own they are large and in the middle of it
 function shown(o, fresh) {
   const at = (over) => ({ start: { ...o.start, ...over }, end: { ...o.end, ...over } });
   if (o.kind === 'LYRICS') return { ...o, kind: 'TEXT', text: 'La la la', ...at({ y: 50, scale: 200, opacity: 100 }) };
   if (o.kind === 'TEXT') { const text = fresh ? 'Words' : o.text; return { ...o, text, ...at({ x: 50, y: 50, rot: 0, opacity: 100, scale: Math.max(60, Math.min(260, 1900 / Math.max(5, String(text).length))) }) }; }
   if (o.kind === 'BARSEQ') return { ...o, ...at({ y: 50, scale: 150, opacity: 100 }) };
-  if (o.kind === 'VSE' && o.gen === 'STARS') return { ...o, ...at({ scale: 300, opacity: 100 }) };
+  if (fresh) return o.kind === 'VSE' && o.gen === 'STARS' ? { ...o, ...at({ scale: 300, opacity: 100 }) } : o;
+  // (one that is in a scene is shown as itself: a film whole, however small it is there or dim it begins)
+  if (/^(VSE|CLIP|PHOTO)$/.test(o.kind)) return { ...o, keys: null, ...at({ x: 50, y: 50, w: 100, h: 100, rot: 0, opacity: 100, scale: o.gen === 'STARS' ? 300 : 100 }) };
+  if (o.kind === 'WAVE') return { ...o, ...at({ x: 50, y: 50, w: 100, h: 70, scale: 100, opacity: 100 }) };
+  if (o.kind === 'BOX') return { ...o, keys: null, ...at({ x: 50, y: 50, w: 64, h: 64, rot: 0, scale: 100, opacity: 100 }) };
+  if (o.kind === 'RING' || o.kind === 'CIRCLE') return { ...o, keys: null, ...at({ x: 50, y: 50, w: 84, h: 84, scale: 100, opacity: 100 }) };
   return o;
 }
 const DEFAULT = { beats: 2, soft: 24, border: 2, bcol: '#ffffff', angle: 35, rev: false };
@@ -86,7 +93,7 @@ function resolve(spec) {
   if (spec.k === 'scene') return sc ? { key: 's' + hash(sceneKey(sc)), draw: (c, t = .45, sec = 2.2) => VE().still(c, sc, t, sec) } : null;
   if (spec.k === 'thing' || spec.k === 'new') {
     const o = spec.k === 'new' ? make(spec.id) : sc && sc.objects.find(x => x.id === spec.id); if (!o) return null;
-    const one = alone(o, spec.k === 'thing' && sc.bg);
+    const one = alone(o, spec.k === 'thing' && (o.kind === 'BOX' ? '#8b9499' : sc.bg));
     one.objects[0] = shown(one.objects[0], spec.k === 'new');
     return { key: 't' + hash(sceneKey(one)), draw: (c, t = .4, sec = 2.2) => VE().still(c, one, t, sec) };
   }
@@ -104,7 +111,7 @@ const frames = new Map();
 function frame(sc, at) {
   const key = at + hash(sceneKey(sc)); let c = frames.get(key);
   if (c) return c;
-  c = canvas(VE().W, VE().H); if (!VE().still(c, sc, at, 2.2)) return null;
+  VE().setShape(root.S88Video.project().shape); c = canvas(VE().W, VE().H); if (!VE().still(c, sc, at, 2.2)) return null;
   frames.set(key, c); if (frames.size > 6) frames.delete(frames.keys().next().value);
   return c;
 }
@@ -129,13 +136,15 @@ function work(deadline) {
   } while (performance.now() - t0 < room && !(playing() && deadline && deadline.timeRemaining && deadline.timeRemaining() < 6));
   next();
 }
+/** a picture inside another, whole: an upright one has black at its sides */
+function fit(g, img, w, hh) { const k = Math.min(w / img.width, hh / img.height), a = img.width * k, b = img.height * k; g.fillStyle = '#000'; g.fillRect(0, 0, w, hh); g.drawImage(img, (w - a) / 2, (hh - b) / 2, a, b); }
 const wanted = key => [...doc.querySelectorAll('img[data-vt="' + key + '"]')];
 function make1(spec, key) {
   const r = resolve(spec); if (!r) return null;
-  big = big || canvas(VE().W, VE().H); small = small || canvas(W, H);
+  if (!big || big.width !== VE().W) big = canvas(VE().W, VE().H); small = small || canvas(W, H);
   let ok = false; try { ok = r.draw(big); } catch (e) { root.S88Faults.error('the picture of ' + key, e); return null; }
   if (!ok) return null;
-  const g = small.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(big, 0, 0, W, H);
+  const g = small.getContext('2d'); g.imageSmoothingQuality = 'high'; fit(g, big, W, H);
   const url = small.toDataURL('image/webp', .82);
   kept.set(key, url); if (kept.size > KEEP) kept.delete(kept.keys().next().value);
   return url;
@@ -167,7 +176,7 @@ function html(spec) {
 
 // ---- moving: the one in hand
 let raf = 0, last = 0;
-function live(spec) { if (!raf) raf = requestAnimationFrame(run); return '<canvas class="vt vt-live" width="384" height="216" data-vt-live="' + esc(tag(spec)) + '"></canvas>'; }
+function live(spec) { if (!raf) raf = requestAnimationFrame(run); return '<canvas class="vt vt-live" width="' + VE().W + '" height="' + VE().H + '" data-vt-live="' + esc(tag(spec)) + '"></canvas>'; }
 function run(now) {
   const all = [...doc.querySelectorAll('canvas[data-vt-live]')].filter(c => c.offsetParent); raf = 0;
   if (!all.length) return;

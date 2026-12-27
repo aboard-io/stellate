@@ -262,7 +262,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## amplifiers
@@ -321,7 +321,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## wavefolder
@@ -425,7 +425,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## mixer4
@@ -476,7 +476,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## stereomixer
@@ -544,7 +544,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## driver
@@ -913,7 +913,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## output2
@@ -968,7 +968,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## auxout
@@ -1006,27 +1006,6 @@ Table: Knobs of auxout
 | Knob | Node and setting | Range | Start | On the panel |
 | --- | --- | --- | --- | --- |
 | LEVEL 1 to LEVEL 4 | `o1` `amt` to `o4` `amt` | 0 to 1 | 0.7 | 0 to 100 % |
-
-```spl alone
-use "euro-systems"
-track.select track=2
-let r = eurorack("CASE", 1, 104)
-let k = keyed(r, "KEYS")
-let d = kick(r, "KICK")
-let h = hats(r, "HATS")
-let out = auxout(r, "AUX OUT")
-patch(k.gate, d.trig)
-patch(k.gate, h.shut)
-patch(d.out, out.l1)
-patch(h.out, out.l2)
-play(r, 300)
-group.add
-track.auxOut track=2 output=1 value=1
-```
-
-```result
-song.tracks[2].auxOut: added [0,1,0,0]
-```
 
 See also: [`track.auxOut`](cmd-track.md#track-auxout), [Modular racks](../racks.md).
 

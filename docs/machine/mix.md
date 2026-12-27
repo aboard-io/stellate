@@ -1,20 +1,19 @@
 # Effects and the mix
 
-This page covers what happens to a track after its voices: the inserts, the strip, the groups, the shared send effects (up to eight) and the master. The engine's mix is `Engine::mix` in `src/stellate88/Process.cpp`. The chip that runs the effects is called the effects processor, and the desk with its master section is the MXA-88.
+This page covers what happens to a track after its voices: the inserts, the strip, the buses and the master. The engine's mix is `Engine::mix` in `src/stellate88/Process.cpp`. The chip that runs the effects is called the effects processor, and the desk with its master section is the MXA-88.
 
 To write an effect of your own, open [Write an effect](../../ui/docs/effects.md).
 
-## 3. The effects processor: three send effects
+## 3. The effects processor: the shared effects
 
-A song has three to eight send slots, A through H, in `song.fx` (`numFx = 8`, `M.MAX_FX = 8`). Every track, group and drum pad has a send level to each. A slot's output goes to the master through its RETURN.
+An effect that several tracks share is an insert on a [bus](#buses), with its MIX at 100. Every track, drum pad and bus has a send level to each bus.
 
 | field | range | default | what it does |
 |---|---|---|---|
 | `type` | the list below | OFF | which effect |
 | `p` | four values, 0 to 100 | 50 | the effect's settings |
-| `ret` | 0 to 100 | set by the preset | RETURN, a gain of 1.4 at 100 |
-| `feed` | 0 to 100 | 0 | how much goes into the next slot ([3.1](#31-the-chain-width-and-the-effects-processors-revisions)) |
-| `sync` | 0 or 1 | 1 for the echoes, else 0 | take the time or rate from the tempo |
+| `gain` | -40 to 40 dB | 0 | more or less of what it adds |
+| `sync` | -1 (as the effect does by itself), 0 or 1 | 1 for the echoes, else 0 | take the time or rate from the tempo |
 | `div` | a place in the list | 1/8 for the echoes, 1/4 for the others | the synced time |
 
 The echoes sync to 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 or 1 BAR. ENSEMBLE, FLANGER and PHASER sync their rate to 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16 or 1/32. The other types have no sync.
@@ -41,28 +40,27 @@ The reverbs share one design: a pre-delay, four diffusers a side, then eight mod
 
 A slot goes to sleep when its input and output have stayed under -140 dBFS for half a second, plus the time an echo or REVERSE can hold a sound before it is heard. An echo of a whole bar is therefore never lost. Its memory is cleared, so an old tail never comes back.
 
-Presets for a slot are in `ui/presets/fx.json`. Whole chains, with a sound, inserts and sends, are in `ui/presets/chains.json`. The commands are `fx.type`, `fx.param`, `fx.ret`, `fx.sync`, `fx.div` and `fx.init`.
+A bus made from a preset of `ui/presets/fx.json` holds the effect, and has the preset's level. Whole chains, with a sound, inserts and sends, are in `ui/presets/chains.json`. `bus.add type="HALL"` makes a bus with an effect; the `insert.` commands with `g` set it, `insert.sync` and `insert.div` among them.
 
 Code: `Fx.cpp`, `Reverb.cpp` and `FxPack.cpp` in `src/stellate88`; the names and settings are `M.FX_TYPES` and `M.FX_PARAMS` in `ui/model.js`. Tests: `tests/s88fxchain.cpp`, `tests/s88fxcost.mjs`, `tests/s88fxpack.cpp`.
 
 ### 3.1 The chain, WIDTH and the effects processor's revisions
 
-**The chain.** `song.fxOrder` lists the slots in the order they run; without it they run A, B, C. A slot sends FEED of its output into the next slot that is on. A slot that is OFF is passed over, and the last slot feeds nothing. FEED is taken before the RETURN, so an effect with its RETURN at 0 can still feed the next one.
-
-REVERB LAST moves every reverb to the end and keeps the rest in order. `song.fxPin` marks an order set by hand. The commands are `fx.order`, `fx.feed` and `fx.reverbLast`.
+**The chain.** A bus sends into another as a track does, so an echo can go into a hall. The buses run in the order that this asks for, each after all that plays into it or sends to it (`Song::orderBuses`), whatever their places in the song.
 
 ```spl
 use "songs"
 song.init
-setup(2, 0, "KEYS", 66, [40, 0, 12])
-fx.type effect=0 value=6
-fx.feed effect=0 value=35
-fx.type effect=2 value=1
+bus.add type="PING-PONG"
+bus.add type="HALL"
+setup(2, 0, "KEYS", 66, [40, 12])
+bus.sendPre bus=0 send=1
+bus.send bus=0 send=1 value=35
 ```
 
-This puts a PING-PONG in A and feeds it into a HALL in C.
+The PING-PONG goes into the HALL, and its own fader does not change how much.
 
-FEED A, B and C are modulation destinations, and so is each slot's setting, as FX A P1 to FX C P4. When several tracks move the same one, their moves add up.
+The first four settings of a bus's first effect are modulation destinations: FX A P1 to FX A P4 for the first bus, FX B for the second, and so on. When several tracks move the same one, their moves add up.
 
 **WIDTH.** `track.width` runs from 0 to 200, 100 by default. Under 100 it shrinks the difference between left and right, to mono at 0. Over 100 it raises that difference above 150 Hz, up to twice. The mono sum stays the same at every setting. The command is `track.width` and the destination is TRACK WIDTH.
 
@@ -177,7 +175,7 @@ The COMPRESSOR has a 6 dB soft knee and turns both channels down together. It ma
 
 TRANSIENT compares fast and slow followers, so it needs no threshold. It moves the level 18 dB at most.
 
-The strip shows how far the track's dynamics are turning it down. The KEY is in [section 35](#35-the-mixer-strips-groups-and-sends). Code: `dyn` in `src/stellate88/Insert.h`, `Insert.cpp`. Test: `tests/s88dynamics.cpp`.
+The strip shows how far the track's dynamics are turning it down. The KEY is in [section 35](#35-the-mixer-strips-buses-and-sends). Code: `dyn` in `src/stellate88/Insert.h`, `Insert.cpp`. Test: `tests/s88dynamics.cpp`.
 
 ## 20. The converter
 
@@ -222,9 +220,9 @@ SMART MIX takes no account of the converter. The level of a sound is the same to
 
 ### 20.3 ROOM
 
-Retired. Older songs may carry `mix.arbiter` and `track.arbiter`; the loader ignores them. To make a bass duck under a kick, key a COMPRESSOR ([section 35](#35-the-mixer-strips-groups-and-sends)).
+Retired. Older songs may carry `mix.arbiter` and `track.arbiter`; the loader ignores them. To make a bass duck under a kick, key a COMPRESSOR ([section 35](#35-the-mixer-strips-buses-and-sends)).
 
-## 35. The mixer: strips, groups and sends
+## 35. The mixer: strips, buses and sends
 
 ### The signal path
 
@@ -243,15 +241,15 @@ A track's sound goes through its strip in this order:
 | 9 | PLACE ([section 67](#67-place-a-track-in-the-space-around-you)) | `place` |
 | 10 | WIDTH ([3.1](#31-the-chain-width-and-the-effects-processors-revisions)) | `width` |
 | 11 | level, pan, mute and the sends | `level`, `pan`, `mute`, `sends`, `sendPre` |
-| 12 | out, to the master or a group | `out` |
+| 12 | out, to the master or a bus | `out` |
 
 Level is 0 to 100, 80 by default. Pan is -100 to 100. Each send is 0 to 100. Loudness compensation (`mix.comp`, on by default) keeps a sound level as its drive and resonance move. The trim stage also measures the track in five bands, split at 120 Hz, 500 Hz, 2 kHz and 6 kHz.
 
-A send is taken after the fader. With `sendPre` set, it is taken before the fader and pan. Mute silences both kinds. When any track or group is soloed, the rest are muted, and a soloed group keeps its own tracks playing.
+A send is taken after the fader. With `sendPre` set, it is taken before the fader and pan. Mute silences both kinds. When any track or bus is soloed, the rest are muted. A soloed bus keeps what plays into it and what is sent to it, and a soloed track keeps the buses that it goes through and is sent to.
 
 ### Inserts
 
-A track, a group, a pad strip and the master each hold as many inserts as the engine has memory for. So does a Loss Studio loop, whose inserts run on each copy ([scenes and loss](../SCENES-AND-LOSS.md)).
+A track, a bus, a pad strip and the master each hold as many inserts as the engine has memory for. So does a Loss Studio loop, whose inserts run on each copy ([scenes and loss](../SCENES-AND-LOSS.md)).
 
 | field | range | what it is |
 |---|---|---|
@@ -269,9 +267,9 @@ A track, a group, a pad strip and the master each hold as many inserts as the en
 
 Settings glide across a block, and a change of type fades in from dry. An insert that needs memory plays dry until the memory is ready. A song with a single `insert` field loads it as the first insert.
 
-A track's inserts and the shared sends share the effects processor's budget, described in [section 22.8](song.md#228-the-effects-budget). An insert that does not fit is bypassed.
+The inserts of the buses and of the tracks share the effects processor's budget, described in [section 22.8](song.md#228-the-effects-budget). An insert that does not fit is bypassed.
 
-The commands are `insert.add`, `insert.remove`, `insert.copy`, `insert.move`, `insert.bypass`, `insert.type`, `insert.mode`, `insert.param` and `insert.mix`. They take `t` for a track, `g` for a group, `t` and `pad` for a pad, or `loss` for a loop. Copying and moving work on tracks alone. Slots count from 0.
+The commands are `insert.add`, `insert.remove`, `insert.copy`, `insert.move`, `insert.bypass`, `insert.type`, `insert.mode`, `insert.param` and `insert.mix`. They take `t` for a track, `g` for a bus (-1 the master), `t` and `pad` for a pad, or `loss` for a loop. Copying and moving work on tracks alone. Slots count from 0.
 
 ```spl
 use "songs"
@@ -289,38 +287,46 @@ A COMPRESSOR or a NOISE GATE listens to itself, to another track, or to one pad 
 
 A VOCODER and a USER insert use the same field for their second input. They take a whole track, never a pad, and have no `keyHp`. The commands are `insert.key`, whose value is a place in the list of choices, and `insert.keyHp`. A key follows its track when tracks move.
 
-### Groups
+### Buses
 
-A song has up to four groups, in `song.groups`. A track joins one with `out`: 0 is the master, 1 to 4 a group.
+A song has up to sixteen buses, in `song.buses` (`numBuses`, `M.MAX_BUSES`), and a new one has none. A track plays into one with `out`: 0 is the master, 1 to 16 a bus. It gives it a part of its sound with `sends`.
 
 | field | range | default |
 |---|---|---|
-| `name` | 16 characters | SUB 1 to SUB 4 |
+| `name` | 24 characters | BUS 1 to BUS 16, or its effect's |
+| `color` | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK | by its place |
 | `level` | 0 to 100 | 80 |
 | `pan` | -100 to 100 | 0 |
-| `out` | 0, or a group with a higher number | 0 |
+| `out` | 0, or another bus | 0 |
 | `sends`, `sendPre` | as a track | 0 |
 | `inserts`, `eq` | as a track | none |
 | `mute`, `solo` | 0 or 1 | 0 |
+| `vca` | 0 to 200 | 100 |
 | `fbLoop` | 0 to 100 | 0 |
 
-A group runs its inserts, then its EQ, then its fader. A group may feed a later group and never an earlier one, so groups cannot loop. `fbLoop` drives the signal an instrument hears when it takes a group as its input.
+A bus runs its inserts, then its EQ, then its fader. It may play into any other bus and send to it, as long as the sound never comes back to where it was: the commands refuse what would close a circle, and the engine cuts one that a file has. `fbLoop` drives the signal an instrument hears when it takes a bus as its input. `vca` turns the tracks whose `vca` names the bus, wherever they play.
+
+A bus costs memory only when the song has it: its blocks of sound are made when the song is loaded or the bus is added, off the audio thread, and its effects cost what they cost on a track.
 
 ```spl
 use "songs"
 song.init
-drums(0, "DRUMS", "Club kit", 74, [0, 0, 10])
-setup(1, 0, "BASS", 70, [0, 0, 0])
-group.add
+drums(0, "DRUMS", "Club kit", 74, [])
+setup(1, 0, "BASS", 70, [])
+bus.add name="Low end"
 track.out track=1 value=1
 insert.add bus=0 type="COMPRESSOR"
 insert.key bus=0 slot=0 value=1
 insert.keyHp bus=0 slot=0 value=20
 ```
 
-The bass goes through a group whose COMPRESSOR ducks when the drums play. Removing a group sends its tracks to the master.
+The bass goes through a bus whose COMPRESSOR ducks when the drums play. Removing a bus sends its tracks to the master and closes what was sent to it, `bus.move` puts it in another place, and all that names a bus (outputs, sends, automation, MIDI controllers, the tape Table) follows.
 
-A rack on a track has up to four more outputs, AUX OUT, and `auxOut` on the track says where each goes: 0 the rack's main output, 1 to 4 a group. An output that goes to a group has the track's high-pass, converter, preset gain, mute and solo, and none of its inserts, EQ, fader, pan or sends. `track.auxOut track=1 output=0 value=1` sends the first output of track 1 to the first group, and a value one past the last group makes a group. A group's solo keeps what goes into it. [The cabinets](../RACKS.md#other-outputs) has the rest.
+The commands start with `bus.`: `add`, `remove`, `move`, `rename`, `color`, `level`, `pan`, `mute`, `solo`, `out`, `send`, `sendPre`, `eq`, `eqOn`, `vca`, `fbLoop`, `studio` and `drums`.
+
+**Older songs.** To version 4 a song had up to four groups (`song.groups`) and three to eight send effects (`song.fx`, `fxOrder`, each with a RETURN and a FEED into the next). Both become buses when such a song is opened: the groups first, then each send effect that is on, whose FEED is a pre-fader send to the next. `ui/os/doc/sends-to-buses.js` does it for the page and `src/stellate88/Song5.cpp` for the engine; `tests/buses.test.mjs` holds them to the same answer.
+
+A rack on a track has up to four more outputs, AUX OUT, and `auxOut` on the track says where each goes: 0 the rack's main output, 1 to 16 a bus. An output that goes to a bus has the track's high-pass, converter, preset gain, mute and solo, and none of its inserts, EQ, fader, pan or sends. `track.auxOut track=1 output=0 value=1` sends the first output of track 1 to the first bus, and a value one past the last bus makes a bus. A bus's solo keeps what goes into it. [The cabinets](../RACKS.md#other-outputs) has the rest.
 
 ### Pad strips
 
@@ -328,7 +334,7 @@ Each pad of a kit can have a strip: `level` 0 to 127 with 100 as unity, `pan`, `
 
 ### The master
 
-The groups and tracks meet the returns in the master, which runs in this order:
+The buses and tracks meet in the master, which runs in this order:
 
 | step | field | range | default |
 |---|---|---|---|
@@ -347,13 +353,13 @@ The groups and tracks meet the returns in the master, which runs in this order:
 | the output word | `bits`, `dither` | 4 to 16 bits, on or off | 16, on |
 | the LED filter ([section 68](#68-chip-12-led-12-and-the-led-filter)) | `song.machine.led` | on or off | off |
 
-Fields without a prefix are in `song.mix`. A send effect's `boost` (0 to 24 dB) adds to its return, for a room louder than the part in it. A [console](../CONSOLES.md) sets all of this for a kind of record. The glue's bands split at 200 Hz and 2.5 kHz. The limiter catches peaks between samples: it looks 1 ms ahead and releases over 100 ms. The meters show momentary, short-term and integrated loudness, true peak, the limiter's reduction and the correlation between left and right.
+Fields without a prefix are in `song.mix`. A [console](../CONSOLES.md) sets all of this for a kind of record. The glue's bands split at 200 Hz and 2.5 kHz. The limiter catches peaks between samples: it looks 1 ms ahead and releases over 100 ms. The meters show momentary, short-term and integrated loudness, true peak, the limiter's reduction and the correlation between left and right.
 
 If a block ever holds a value that is not a number, the engine silences that block, clears the state behind it and carries on.
 
 ### On the screens
 
-In the page's **Mix** drawer, each track and group has a channel strip with its level, pan, EQ, gate, compressor, mute, solo, sends, and output, beside the master strip and meters. These are commands: `mix.mono` folds the output to mono without changing the song. `mix.ab` keeps two mixes and swaps them; a mix is every strip, group, effect and master setting, without the notes or sounds. `mix.flat` puts every level at 80, centred, with no sends.
+The Mixer has a strip for each track, then the buses, then the master, each with its output, effects, sends, pan, mute, solo, level and meter. These are commands: `mix.mono` folds the output to mono without changing the song. `mix.ab` keeps two mixes and swaps them; a mix is every strip, bus, effect and master setting, without the notes or sounds. `mix.flat` puts every level at 80, centred, with no sends.
 
 Code: `src/stellate88/Process.cpp`, `Mix.cpp`, `Master.cpp`, `ConsoleColor.h`; `ui/os/app/mix.js`, `ui/os/app/desk.js`; `ui/daw-mixing.js`, `ui/daw-parts.js`. Tests: `tests/s88mix.cpp`, `tests/s88mixdesk.cpp`, `tests/console-color.test.mjs`, `tests/insert-levels.test.mjs`, and the MIX tests in `tests/commands/tests.js`.
 
@@ -398,9 +404,9 @@ The tables give each setting with its default. A setting runs 0 to 100 unless th
 
 A song that names DIMENSION gets SPACE.
 
-### The send effects as inserts
+### The shared effects as inserts
 
-Twelve of the send types also work as inserts, with the settings of [section 3](#3-the-effects-processor-three-send-effects) and a MIX. An echo's TIME is always a synced division, 1/4 by default.
+Twelve of the types of [section 3](#3-the-effects-processor-the-shared-effects) as they start on a track. On a bus their MIX is 100. An echo's TIME is a synced division, 1/4 by default, until `insert.sync` lets it go free.
 
 | insert | mix | settings |
 |---|---|---|
@@ -552,10 +558,10 @@ Code: `insertLatency` in `src/stellate88/Insert.cpp`, `lateSamples` in `MicroPro
 | path | what it waits for |
 |---|---|
 | a pad of a kit | the kit's latest pad |
-| a track in a group | the group's latest track |
-| an AUX OUT of a rack, into a group | the group's latest track |
-| a track or group to the master | the latest path of all |
-| the sends of a group's tracks | the group's own inserts |
+| a track in a bus | the bus's latest track |
+| an AUX OUT of a rack, into a bus | the bus's latest track |
+| a track or bus to the master | the latest path of all |
+| the sends of a bus's tracks | the bus's own inserts |
 | a KEY | the inserts before the one that hears it |
 | the looper's loops | the output |
 

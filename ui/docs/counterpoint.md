@@ -242,10 +242,11 @@ song.name value="FUGUE"
 song.bpm value=80
 song.key value=9
 song.scale value="MINOR"
+bus.add type="HALL"
 let order = []
 for v in [2, 5, 1, 3] as i
   track.rename track=v value=f"VOICE {i + 1}"
-  track.send track=v send=2 value=20
+  track.send track=v send=0 value=20
   push(order, v)
 end
 phrase.put track=2 bar=1 bars=2 text="a4@2 b4@2 c5@2 a4@2 e5@4 d5@2 c5@2 | b4@2 e4@2 g#4@2 b4@2 a4@8"

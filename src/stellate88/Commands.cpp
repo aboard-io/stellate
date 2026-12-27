@@ -200,7 +200,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         r.set("rec", rec != 0);
         r.set("metro", metro != 0);
         r.set("quant", quant);
-        r.set("songVersion", 4); // the song versions the engine reads (3: scenes, sections, progs, pattern mangles and lanes; 4: the operators' MANGLE chains)
+        r.set("songVersion", songFormat); // the newest song version the engine reads (Model.h)
         r.set("maxTracks", numTracks);
 
         r.set("sampleRate", eng->sampleRate());
@@ -396,8 +396,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "tableAct") { const int k = tableAct(a[0].str(""), D(1, 0)); if (k < 0) return "FULL"; return k > 0; }
     if (cmd == "insertListen") {
         const int owner = I(0, -1), slot = I(1, -1), place = I(2, -1);
-        if (place < 0 || place > 3 || owner < 0 || owner >= (place == 1 ? numGroups : numTracks)
-            || slot < 0 || (place == 2 && slot >= maxPads)) return false; // (place 0 a track, 1 a GROUP, 2 a pad, whose insert is the last number, 3 the master)
+        if (place < 0 || place > 3 || owner < 0 || owner >= (place == 1 ? numBuses : numTracks)
+            || slot < 0 || (place == 2 && slot >= maxPads)) return false; // (place 0 a track, 1 a bus, 2 a pad, whose insert is the last number, 3 the master)
         Command k { C::InsertListen, owner, slot, place, I(3, 0) };
         k.u = uint32_t(std::max(0, I(4, 0)));
         command(k);
@@ -433,12 +433,26 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         for (const auto& h : tabletop::hits(*spec, I(1, -1), D(2, 0), D(3, 16), std::clamp(D(4, 120), 20., 400.), eng->sampleRate(), I(5, -1), true)) { out.push(h.at); out.push(h.note); out.push(double(h.how)); }
         return out;
     }
-    if (cmd == "tabletopHand") { // (track, insert, slot, PLUCK FINGER or MUTE, key, how far along 0..1, how hard 0..1): a hand on the strings of a thing on the Table
+    if (cmd == "tabletopHand") { // (track, insert, slot, PLUCK FINGER or HIT, key, how far along 0..1, how hard 0..1): a hand on the strings of a thing on the Table
         const std::string what = a[3].str("");
-        const int act = what == "PLUCK" ? tabletop::PLUCK : what == "FINGER" ? tabletop::FINGER : -1, track = I(0, -1), slot = I(1, -1), thing = I(2, -1), key = I(4, 60);
+        const int act = what == "PLUCK" ? tabletop::PLUCK : what == "FINGER" ? tabletop::FINGER : what == "HIT" ? tabletop::HIT : -1, track = I(0, -1), slot = I(1, -1), thing = I(2, -1), key = I(4, 60);
         if (act < 0 || track < 0 || track >= numTracks || slot < 0 || slot > 255 || thing < 0 || thing >= tabletop::MOST_THINGS || key < 0 || key > 127) return false;
         command({ C::TableHand, track, slot | thing << 8, act, key << 10 | int(std::clamp(D(5, 0.5), 0., 1.) * 1000), 0, float(std::clamp(D(6, 0.6), 0., 1.)) });
         return true;
+    }
+    if (cmd == "tabletopThrown") { // (track, insert, blows, seconds until it lies still) -> bool. A blow is 14 numbers: seconds from now, the slot it meets or -1, where x y z, which way x y z, grams, cm a second, how sharp, how wide, at what angle it lies, tabletop::With
+        const int track = I(0, -1), slot = I(1, -1);
+        if (track < 0 || track >= numTracks || slot < 0 || slot > 255 || a[2].size() > 128 * 14) return false;
+        std::vector<float> way;
+        for (const Json& q : a[2].items()) { const float v = float(q.num(0)); if (!std::isfinite(v)) return false; way.push_back(v); }
+        return eng->tabletopThrown(track, slot, way, float(D(3, 0)));
+    }
+    if (cmd == "tabletopWorn") { // (track, insert, slot) -> [what, which, how ...]: how worn a thing on the Table is by now, to be written down in the song (Put::worn)
+        Json out = Json::array();
+        const int track = I(0, -1), slot = I(1, -1);
+        if (track < 0 || track >= numTracks || slot < 0 || slot > 255) return out;
+        for (float v : eng->tabletopWorn(track, slot, I(2, -1))) out.push(double(v));
+        return out;
     }
     if (cmd == "fourthTouch") { // (track, slot, arbor or -1, how far it has been drawn, radians forward; how far out, mm): a finger on a wheel of the Fourth Hand
         // (slot: the insert it is, or the name of its module in the track's rack)

@@ -79,7 +79,7 @@ def fieldcase(r, at, cords)
   return c
 end
 
-# a set of WAVES in three directions, and the point in it that is heard: x, y and z from 0 to 1. Every key has a place of its
+# a wave cube in one, two or three directions, and the point in it that is heard: x, y and z from 0 to 1. Every key has a place of its
 # own in it, and as many sound as the track lets
 def wave_cube(r, waves, at)
   let m = module(r, "WAVE CUBE")

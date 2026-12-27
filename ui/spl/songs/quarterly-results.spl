@@ -36,11 +36,7 @@ mix.tape value=20
 song.scale value="MAJOR"
 # verse: I V vi IV; chorus: IV V iii vi
 sequence(0, [["I", "MAJ"], ["V", "MAJ"], ["VI", "MIN"], ["IV", "MAJ"]])
-preset.load for="fx" slot=0 name="Gated room"
-preset.load for="fx" slot=1 name="Eighth ping-pong"
-preset.load for="fx" slot=2 name="Deep ensemble"
-# the gated room last in the chain, after the echo and the ensemble (as the song was made, when the presets put a reverb last)
-fx.reverbLast
+buses(["Gated room", "Eighth ping-pong", "Deep ensemble"])
 tracks(6)
 
 # ---- the kit: ELECTRO, the snare through the gated room

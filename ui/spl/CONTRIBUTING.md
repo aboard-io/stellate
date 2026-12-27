@@ -16,6 +16,7 @@ Copy a file close to your idea, change it, and run two commands. No package is n
 | --- | --- |
 | [songs](songs), [scores](scores), [repertoire](repertoire) | Songs that come with the machine, public-domain pieces, and pieces worked out by SPL |
 | [examples](examples) | Short scripts to learn from. [First](examples/first.spl) is four lines |
+| [lines](lines) | [Whole songs in one line](../docs/one-line.md) |
 | [effects](effects) | [Effects](../docs/effects.md), in folders by family |
 | [mangles](mangles) | [Changes to notes as they play](../docs/spl-mangles.md) |
 | [voices](voices), [instruments](instruments), [racks](racks) | Waves, instruments made of parts, modular synths |

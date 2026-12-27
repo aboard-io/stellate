@@ -50,6 +50,7 @@ Doc.listeners.push((why,ops,recorded) => {
   if (copies && cell.pendingCopy) {
     const pending=cell.pendingCopy, copy=copies.get(pending), saved=recorded[ops.indexOf(pending)];
     if (copy && saved) {
+      Doc.noted.add(saved);
       copies.set(saved,copy);
       delete cell.pendingCopy;
       return;
@@ -339,6 +340,7 @@ const fell = (e, id, args, was) => {
   throw e;
 };
 C.exec = (id, args = {}, o = {}) => {
+  args = O.ours(args); if (O.ours(o.at) !== o.at) o = Object.assign({}, o, { at: O.ours(o.at) });
   const was = M.song;
   /** @type {any} */ let r;
   try { r = exec(id, args, o); } catch (e) { fell(e, id, args, was); }
@@ -486,6 +488,18 @@ C.bind = (id, args = {}, extra = /** @type {any} */ ({})) => { // (no extra: not
 // a UIButton, a UISlider or a picker. kind: 'action' (run it), 'toggle' (on: lit or not), 'number' (min..max by step),
 // 'choice' (opts, by index), 'text' (a line typed), 'ask' (it asks for its answer: a prompt). value is the value now and
 // shown the way it reads; enabled, and why not in words when not; needs, what it needs, in words.
+/** the kind alone, for one who asks it of every command there is: nothing is named, and nobody is asked whether it can run now */
+C.kindOf = (id, args = {}) => {
+  const c = cmd(id), ctx = C.ctx(), cv = c.value, safe = (/** @type {() => any} */ f, /** @type {any} */ d) => { try { return f(); } catch (e) { return d; } };
+  if (cv) {
+    const opts = cv.choices ? safe(() => /** @type {any} */ (cv).choices(ctx, args), null) : safe(() => C.range(id, args), {}).opts;
+    if (opts && opts.length) return 'choice';
+    const r = safe(() => C.range(id, args), {}), v = safe(() => C.getValue(id, args), r.def);
+    return typeof (cv.show ? cv.show(v) : v) === 'string' ? 'text' : 'number';
+  }
+  if (c.get && c.args && c.args.value) return c.opts && safe(() => /** @type {any} */ (c).opts(ctx, args), null)?.length ? 'choice' : /^str/.test(c.args.value) ? 'text' : 'number';
+  return c.on ? 'toggle' : c.prompt ? 'ask' : 'action';
+};
 C.describe = (id, args = {}, at) => {
   if (at) return withFront(at, () => C.describe(id, args)); // (as it stands for another track, pad or layer than the one in front)
   /** @type {any} */
