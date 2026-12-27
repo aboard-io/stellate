@@ -64,7 +64,7 @@ export const RELATIONS = [
   { id: 'has a dial', of: 'a dial turned', says: k => k.dials.length > 0, ask: (m, slot, k) => ['room.set', { slot, key: k.main || 'SPEED', value: 37 }], there: (m, slot, k) => at(m, slot).set[k.main] === 37 },
   { id: 'keeps a move', of: 'a dial’s moves, kept', says: k => k.dials.length > 0, ask: (m, slot, k) => ['room.gesture', { slot, key: k.main || 'SPEED', list: [0, 10, 4, 80] }], there: (m, slot) => !!m.table().gestures?.some(g => g[0] === slot) },
   { id: 'has a preset', of: 'all its dials at once', says: k => k.presets.length > 0, ask: (m, slot, k) => ['room.preset', { slot, name: m.T.kind(k.id).presets[0]?.[0] || 'Summer' }] },
-  { id: 'is chosen', of: 'the track’s notes go to it', says: k => !plain(k), ask: (m, slot) => ['room.choose', { slot }], there: (m, slot) => m.table().chosen === slot },
+  { id: 'is chosen', of: 'the track’s notes go to it', says: k => !plain(k) && k.id !== 'rack' && k.id !== 'baffle', ask: (m, slot) => ['room.choose', { slot }], there: (m, slot) => m.table().chosen === slot },
 ];
 /** named in the plan, and nothing there bears them yet */
 export const TO_COME = { records: 'a string into the tape machine is all there is today (takes in)', shows: 'the television', 'points at': 'the camera', 'looks through': 'the kaleidoscope and the glass' };

@@ -51,6 +51,12 @@ struct axe {
         { "WAITS", SWITCH, 0.f, 1.f, 0.f },
     };
 };
+struct baffle {
+    enum { LOSS };
+    static constexpr Dial LIST[] = {
+        { "LOSS", LINEAR, 0.f, 100.f, 80.f },
+    };
+};
 struct ball {
     enum { BAT, PUSH, EASY, SKIN, TUNE, RING, HARD };
     static constexpr Dial LIST[] = {
@@ -542,6 +548,17 @@ struct pipes {
         { "LEVEL", LINEAR, 0.f, 100.f, 78.f },
     };
 };
+struct plate {
+    enum { DRIVER, LEFT, RIGHT, DAMP, DRIVE, HEARS };
+    static constexpr Dial LIST[] = {
+        { "DRIVER", LINEAR, 3.f, 97.f, 42.f },
+        { "LEFT", LINEAR, 3.f, 97.f, 12.f },
+        { "RIGHT", LINEAR, 3.f, 97.f, 83.f },
+        { "DAMP", LINEAR, 0.f, 100.f, 18.f },
+        { "DRIVE", LINEAR, 0.f, 100.f, 46.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 0.f },
+    };
+};
 struct prism {
     enum { PITCH, RING, HARD, SPREAD };
     static constexpr Dial LIST[] = {
@@ -566,6 +583,12 @@ struct quills {
         { "HARD", LINEAR, 0.f, 100.f, 18.f },
         { "RING", LINEAR, 0.f, 100.f, 50.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
+    };
+};
+struct rack {
+    enum { STRIP };
+    static constexpr Dial LIST[] = {
+        { "STRIP", LINEAR, 0.f, 24.f, 0.f },
     };
 };
 struct saxophone {

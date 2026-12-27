@@ -111,10 +111,46 @@ struct Reel {
 
 struct Knock { int due = 0, to = -1; float how = 0; int deep = 0; };
 
+// A radiator has one pattern. Each receiver has its own filter history. The
+// ray is measured at the instrument, including the first leg of a reflection.
+struct Radiation {
+    static float clarity(const Put& p, Vec ray, float cm) {
+        const Bell& m = p.mouth();
+        if (m.wide <= 0 || cm <= m.r) return 1;
+        const Vec axis = p.place(m.way) - p.place({});
+        const float c = std::clamp(dot(ray, axis) / cm, -0.9999f, 1.f);
+        const float off = 2 * s88m::atan(std::sqrt((1 - c) / (1 + c))) * 57.29578f / m.wide;
+        return 1 - (1 - s88m::exp2(-off * off)) * (1 - m.r * m.r / (cm * cm));
+    }
+    static float corner(const Bell& b, double sr) {
+        return b.wide > 0 ? std::min(1.f, 34300 / (b.r * float(sr))) : 1.f;
+    }
+    float low = 0, clear = 1, target = 1, pole = 1;
+    const Kind* kind = nullptr;
+    Vec last {};
+    float turn = 0;
+    void aim(const Put& p, Vec ray, float cm, double sr) {
+        // Geometry is usually static for many thousands of audio steps.
+        if (kind == p.kind && turn == p.turn && last.x == ray.x && last.y == ray.y && last.z == ray.z) return;
+        kind = p.kind; turn = p.turn; last = ray;
+        target = clarity(p, ray, cm);
+        pole = corner(p.mouth(), sr);
+    }
+    void reset() { clear = target; low = 0; }
+    float filter(float v) {
+        if (pole == 1) return v;
+        clear += (target - clear) * 0.002f;
+        low += pole * (v - low);
+        if (std::fabs(low) < 1e-20f) low = 0;
+        return low + clear * (v - low);
+    }
+};
+
 // One delay line per source, shared by the room microphones, which hear the untied ones, and every listening thing.
 struct Air {
     std::vector<float> line;
-    float far[2] = {}, gain[2] = {};
+    float far[4] = {}, gain[4] = {};
+    Radiation direct[4];
     uint32_t valid = 0, still = 0;   // how much of it is written, and for how long nothing was
     bool open = false, mic = false;  // no string leads from it, so the microphones hear it; and they have begun to
 
@@ -230,6 +266,21 @@ public:
     float flying = 0;                    // seconds until what was thrown lies still
     int things = 0;
     Put put[MOST_THINGS];
+    int screens[MOST_THINGS] {}, screenCount = 0;
+    // The padded face is a finite plane in the object's local coordinates.
+    // Fade over the last 5 cm at each edge to avoid a click as a ray clears it.
+    float pass(Vec from, Vec to) const {
+        float g = 1;
+        for (int i=0; i<screenCount; ++i) {
+            const Put& p = put[screens[i]];
+            const Vec a = p.local(from), b = p.local(to);
+            if (a.x*b.x >= 0) continue;
+            const Vec at = a + (b-a)*(a.x/(a.x-b.x));
+            const float edge = std::min({55-std::fabs(at.y), at.z-6, 160-at.z});
+            g *= 1 - .0095f*p.dial[dials::baffle::LOSS]*std::clamp(edge*.2f,0.f,1.f);
+        }
+        return g;
+    }
     Loose loose[MOST_LOOSE];
 
     // whose turn it is, and in play() how far into the step's 16 samples the sound has got
@@ -306,15 +357,10 @@ public:
         for (int i = 0; i < things; ++i) {
             const Air& a = air[i];
             if (i == self || (led[i] >> self & 1) || !a.valid) { ear[i].on = false; to[i].gain = 0; continue; }
-            const Bell& m = put[i].mouth();
             const Vec way = p - source(i);
             const float cm = length(way);
-            to[i] = { std::max(float(STEP), a.delay(cm, sr)), Air::level(cm, size(i)), 1 };
-            if (m.wide > 0 && cm > m.r) { // (off to the side the highs go first. In the mouth itself there is no side)
-                const Vec d = put[i].place(m.way) - put[i].place({});
-                const float c = std::clamp(dot(way, d) / cm, -0.9999f, 1.f), off = 2 * s88m::atan(std::sqrt((1 - c) / (1 + c))) * 57.29578f / m.wide;
-                to[i].clear = 1 - (1 - s88m::exp2(-off * off)) * (1 - m.r * m.r / (cm * cm));
-            }
+            to[i] = { std::max(float(STEP), a.delay(cm, sr)), Air::level(cm, size(i))*pass(source(i),p), 1 };
+            to[i].clear = Radiation::clarity(put[i], way, cm);
             if (hearing >> i & 1) round += to[i].gain;
         }
         const float most = 0.75f / std::max(0.01f, gives), less = round > most ? most / round : 1.f;
@@ -326,7 +372,7 @@ public:
             const float far = to[i].far, gain = to[i].gain, clear = to[i].clear;
             if (!e.on || a.still > uint32_t(std::max(e.far, far)) + 512) e = { true, far, gain, clear, 0 }; // (it has been silent: nothing to glide)
             if (a.still > uint32_t(far) + 512) continue;
-            const float corner = put[i].mouth().wide > 0 ? std::min(1.f, 34300 / (put[i].mouth().r * float(sr))) : 1.f; // (what is longer than round the mouth goes round it)
+            const float corner = Radiation::corner(put[i].mouth(), sr); // (what is longer than round the mouth goes round it)
             for (int x = 0; x < samples; ++x) {
                 e.far += std::clamp((far - e.far) * 0.002f, -0.05f, 0.05f);
                 e.gain += (gain - e.gain) * 0.002f;

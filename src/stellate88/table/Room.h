@@ -17,7 +17,9 @@ struct Stand {
 
 // what the walls give back of a sound, and over how many hertz they swallow it
 struct Wall { const char* id; float back, dull; };
-constexpr Wall WALLS[] = { { "CURTAIN", 0.22f, 900 }, { "WOOD", 0.55f, 3200 }, { "PLASTER", 0.74f, 6500 }, { "STONE", 0.88f, 9500 } };
+constexpr Wall WALLS[] = {
+#include "Walls.inc"
+};
 struct RoomIs {
     bool on = false;
     float w = 800, d = 600, h = 300; // cm: across, from front to back, and high. The middle of the floor is the Table's 0, 0

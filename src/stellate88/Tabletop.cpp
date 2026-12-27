@@ -286,7 +286,9 @@ struct Unit::State {
 
     void provision(const Spec& s) {
         size_t n = 1024;
-        while (double(n) < sr * 0.045) n *= 2; // (fifteen metres of air)
+        // A 40 x 40 x 15 m room has first-order paths up to sqrt(80² + 40² + 15²) m.
+        // Size once, even if the room is enabled or enlarged during playback.
+        while (double(n) < sr * 0.27 + STEP * 2) n *= 2;
         for (int i = 0; i < s.things; ++i) {
             const Kind* k = s.put[i].kind;
             if (!k) continue;
@@ -308,14 +310,20 @@ struct Unit::State {
         w.sr = sr; w.dt = float(STEP / sr);
         w.seed = s.seed; w.cloth = s.cloth; w.key = s.key; w.scale = s.scale;
         w.things = s.things;
+        w.screenCount = 0;
+        if (room.on != s.room.on) {
+            band.clearWalls();
+            for (auto& a : w.air) a.mic = false;
+        }
         room = s.room;
         for (int i = 0; i < MOST_THINGS; ++i) {
             const Kind* k = i < s.things ? s.put[i].kind : nullptr;
+            if (k && std::strcmp(k->id, "baffle") == 0) w.screens[w.screenCount++] = i;
             if (k != was[i]) { for (auto& l : w.limbs) l = {}; w.nPresses = 0; }
             w.thing[i] = k && k->make ? made[i][k - KIND].load(std::memory_order_acquire) : nullptr;
             Air& a = w.air[i];
             a.open = k && k->out && !s.tied[i];
-            if (first || k != was[i]) a.valid = 0;
+            if (first || k != was[i]) { a.valid = a.still = 0; a.mic = false; band.forget(i); }
             if (k == was[i] && !first) {
                 Put& p = w.put[i];
                 p.kind = k;
@@ -651,7 +659,6 @@ struct Unit::State {
             for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); }
             w.turn(i);
             if (room.on || w.band) {
-                if (band.hears(i)) band.ears(w, i, in[i].l[0], in[i].r[0], n);
                 if (dozes >> i & 1) for (int e = 0; e < k.in && dozes >> i & 1; ++e) for (int x = 0; x < n; ++x) if (in[i].l[e][x] != 0 || in[i].r[e][x] != 0) { dozes &= ~tabletop::some(i); break; }
             }
             if (dozes >> i & 1) {} // (it is still, and nothing comes to it: its ends are silent, as they were cleared)
@@ -728,12 +735,20 @@ struct Unit::State {
         Air& a = w.air[i];
         if (a.line.empty()) return;
         const uint32_t mask = uint32_t(a.line.size() - 1);
-        const Vec from = w.source(i);
-        float far[2], gain[2];
-        for (int m = 0; m < 2; ++m) {
-            const float cm = length(from - mic[m]);
+        // Two coherent patches share the amplitude of a wide soundboard.
+        const int paths = room.on && k.bell.span > 0 ? 4 : 2;
+        float far[4], gain[4];
+        for (int m = 0; m < paths; ++m) {
+            const Vec from = paths == 2 ? w.source(i) :
+                w.put[i].place(k.bell.at + Vec { (m < 2 ? -.5f : .5f)*k.bell.span, 0, 0 });
+            const Vec receiver = mic[m%2];
+            const float cm = length(from - receiver);
             far[m] = a.delay(cm, sr);
-            gain[m] = Air::level(cm);
+            gain[m] = Air::level(cm)*w.pass(from, receiver)*(paths == 2 ? 1.f : .5f);
+            if (room.on || w.band) {
+                a.direct[m].aim(w.put[i], receiver - from, cm, sr);
+                if (!a.mic) a.direct[m].reset();
+            }
             if (!a.mic) { a.far[m] = far[m]; a.gain[m] = gain[m]; }
         }
         a.mic = a.open;
@@ -745,12 +760,13 @@ struct Unit::State {
             a.line[at & mask] = std::isfinite(v) ? v : 0;
             a.valid = std::min(mask, a.valid + 1);
             a.still = std::fabs(v) < 1e-9f ? std::min(mask, a.still + 1) : 0;
-            if (a.open) for (int m = 0; m < 2; ++m) {
+            if (a.open) for (int m = 0; m < paths; ++m) {
                 float& d = a.far[m];
                 float& g = a.gain[m];
                 d += std::clamp((far[m] - d) * 0.002f, -0.05f, 0.05f);
                 g += (gain[m] - g) * 0.002f;
-                (m ? mixR : mixL)[x] += g * a.sample(at + 1, d + 1);
+                const float sample = a.sample(at + 1, d + 1);
+                (m%2 ? mixR : mixL)[x] += g * (room.on || w.band ? a.direct[m].filter(sample) : sample);
             }
         }
     }
@@ -763,7 +779,7 @@ struct Unit::State {
         for (const Loose& q : w.loose) if (q.on && q.still <= 400) return false;
         return true;
     }
-    bool asleep() const { return idle >= int(sr * 0.1); }
+    bool asleep() const { return idle >= int(sr * (room.on ? 0.28 : 0.1)); }
 
     void run(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c) {
         take(s, clk.running);
@@ -807,9 +823,7 @@ struct Unit::State {
                 if (!asleep() || clk.running) step(s, hands, true);
                 dozes = 0;
                 if (room.on || w.band) {
-                    bool asks[MOST_THINGS];
-                    for (int k = 0; k < s.things; ++k) asks[k] = s.put[k].kind && s.put[k].kind->in && std::strcmp(s.put[k].kind->id, "piano") == 0;
-                    band.look(w, room, mic, asks);
+                    band.look(w, room, mic);
                     for (int k = 0; k < s.things; ++k) if (w.thing[k] && w.thing[k]->quiet() && band.still(k)) dozes |= tabletop::some(k);
                 }
                 if (asleep() && clk.running && !quiet()) idle = 0;

@@ -44,7 +44,7 @@ export function stands(m, whole = true) {
   kept.strings.forEach((q, i) => { if (!has(q[0]) || !has(q[2])) no('ends', `string ${i} goes from ${q[0]} to ${q[2]}`); });
   for (const q of kept.thrown || []) if (q[1] >= 0 && !has(q[1])) no('ends', `a ${q[0]} lies on ${q[1]}, which is gone`);
   for (const g of kept.gestures || []) if (!has(g[0])) no('ends', `the moves of ${g[0]}, which is gone, are kept`);
-  const real = kept.things.filter(t => !T.plain(t.kind)); if (real.length ? !real.some(t => t.slot === kept.chosen) : kept.chosen !== -1) no('chosen', `the notes go to ${kept.chosen}`);
+  const real = kept.things.filter(t => T.playable(t.kind)); if (real.length ? !real.some(t => t.slot === kept.chosen) : kept.chosen !== -1) no('chosen', `the notes go to ${kept.chosen}`);
   for (const k of T.THINGS) if (k.one && kept.things.filter(t => t.kind === k.id).length > 1) no('one', `there are two of ${k.id}`);
   const told = T.spec(kept, song); if (/null|NaN|Infinity/.test(told.replace(/"(room|roll|by)":null/g, ''))) no('told', told.slice(Math.max(0, told.search(/null|NaN/) - 80)).slice(0, 160));
   const sum = kept.things.reduce((n, t) => n + T.kind(t.kind).price, 0.2); if (!(T.price(kept) <= sum + 0.051)) no('price', `it says ${T.price(kept)} and its things come to ${sum.toFixed(1)}`);

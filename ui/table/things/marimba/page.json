@@ -3,6 +3,7 @@
   "shelf": "instruments",
   "sentence": "Three octaves of rosewood, four mallets, and a tube under every bar.",
   "near": { "at": [-4, 85, 4], "wide": 64, "high": 50, "from": 0, "down": 52, "phone": { "at": [-11, 85, 6], "wide": 38 } },
+  "sounds": { "at": [0, 86.6, 0], "r": 20, "way": [0, 1, 0], "wide": 110 },
   "chain": {
     "makes": "A mallet on a wooden bar",
     "shapes": "The bar, and the tube of air under it",

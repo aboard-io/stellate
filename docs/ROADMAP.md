@@ -2,6 +2,8 @@
 
 ## Done lately
 
+- The Table has a suspended plate, acoustic baffles, floor reflections and mixer cabinets in [Steel and felt](ROOM-PHYSICS.md).
+
 - MIT licence for our code; legacy C64 plug-in, old Studio screens, and dead commands removed.
 - One page (`ui/index.html`) with Song and the standalone zooming Map ([SURFACE.md](SURFACE.md), [ZUI-STELLATE.md](ZUI-STELLATE.md)).
 - Make this an instrument: save any rack with eight knobs, MIDI CC, and automation ([RACKS.md](RACKS.md)).
@@ -23,6 +25,8 @@
 - Every effect as a Eurorack module in the [Eurorack](EURORACK.md) drawer.
 
 ## Next
+
+- [Room physics](ROOM-PHYSICS.md) — share the enclosure across both renderers and calibrate screen transmission and plate decay.
 
 - Plug-in hosting in the Mac app: out-of-process VST3/AU worker, native offline export, and auto-freeze ([PLUGIN-HOSTING.md](PLUGIN-HOSTING.md); five questions open).
 - Ableton Move, as instruments first: Controls face on one menu tree, baked Schwung instruments, then standalone ([CONTROLS.md](CONTROLS.md)).

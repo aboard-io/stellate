@@ -38,7 +38,7 @@ const LIMBS = ['pole', 'ball', 'pin', 'disc', 'nut', 'coil', 'block', 'cam', 'ax
   foot: [...LIMBS, 'last', 'board', 'shaft', 'felt', 'hub', 'axis'], sticks: [...LIMBS, 'stick', 'grip'], slide: [...LIMBS, 'rack', 'clip', 'boom', 'pinion', 'yoke', 'plate', 'pleat', 'shelf'], bow: [...LIMBS, 'wheel', 'slot', 'cap', 'cuff'], fingers: [...LIMBS, 'pad', 'cupped'], picks: [...LIMBS, 'wheel', 'picks'] };
 let chance = 7; const dice = () => { chance = (chance * 16807) % 2147483647; return chance / 2147483647; };
 
-for (const k of T.THINGS) for (const pose of [{}, ...(POSES[k.id] || [])]) {
+for (const k of T.THINGS) if (k.id !== 'synth') for (const pose of [{}, ...(POSES[k.id] || [])]) { // (a synth is as large as its rack: synth-size.test.mjs)
   const box = [1e9, 1e9, -1e9, -1e9], solids = [...T.solidsOf({ kind: k.id, set: pose.set || {} })];
   for (const part of drawn(k.id, pose)) for (const p of part.points) {
     box[0] = Math.min(box[0], p[0]); box[1] = Math.min(box[1], p[2]); box[2] = Math.max(box[2], p[0]); box[3] = Math.max(box[3], p[2]);

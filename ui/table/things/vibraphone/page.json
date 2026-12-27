@@ -2,6 +2,7 @@
   "id": "table/vibraphone",
   "shelf": "instruments",
   "sentence": "Six metal bars whose tubes are opened and shut by one turning shaft, so that a chord breathes.",
+  "sounds": { "at": [0, 74, 0], "r": 14, "way": [0, 1, 0], "wide": 110 },
   "chain": {
     "makes": "Aluminium bars, struck with wool",
     "shapes": "A tube under each, and a vane that opens and shuts it twice in a turn",

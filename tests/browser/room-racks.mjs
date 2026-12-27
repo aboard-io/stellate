@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { chromium } from './site.mjs';
+import { room } from './room.mjs';
+
+const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{
+  const errors=[],p=await room(browser,'lab:table',{errors,viewport:{width:1050,height:780}});
+  const rack=p.locator('.tb-rack').first();
+  await p.locator('[data-k="trio-room"]').first().click();
+  await rack.waitFor();
+  const owner=await p.evaluate(()=>S88App.tabletopTrack());
+  const chain=t=>p.evaluate(t=>JSON.parse(JSON.stringify(S88App.inserts(S88.song.tracks[t]))),t);
+  const before=await chain(owner);
+  await p.evaluate(()=>S88Table.page.choose('g1',true));
+  const player=await p.evaluate(()=>S88App.standBy(1)[0]);
+  const units=await chain(player);
+  await rack.locator('[data-k="rack-add-'+player+'"]').click();
+  await p.getByText('PLATE',{exact:true}).first().click();
+  const plate=rack.locator('[data-unit="PLATE"]').last();
+  await plate.waitFor();
+  assert.equal((await chain(player)).length,units.length+1);
+  assert.deepEqual(await chain(owner),before);
+  await plate.locator('summary').click();
+  assert.equal(await plate.locator('.tb-params .rg').count(),4);
+  const knob=plate.locator('.tb-params .rg').first();
+  const start=(await chain(player)).at(-1).p[0];
+  await knob.press(start>50?'ArrowLeft':'ArrowRight');
+  assert.notEqual((await chain(player)).at(-1).p[0],start);
+  await plate.locator('[aria-pressed]').first().click();
+  assert.equal((await chain(player)).at(-1).on,0);
+  await p.evaluate(()=>S88Doc.undo());
+  await p.waitForFunction(()=>document.querySelector('[data-unit="PLATE"] [aria-pressed=true]'));
+  await plate.locator('[data-k$="-remove"]').click();
+  assert.deepEqual(await chain(player),units);
+  await p.evaluate(()=>S88Table.page.choose('',true));
+  await p.getByText('Glass',{exact:true}).last().click();
+  await p.waitForFunction(()=>S88Table.page.room.state.studio.state.finish[3]===6);
+  assert.equal(await p.evaluate(()=>S88App.tabletop().room.walls),'GLASS');
+  assert.deepEqual(errors,[]);
+  console.log('Room rack, track isolation, undo and glass finish OK');
+}finally{await browser.close()}
