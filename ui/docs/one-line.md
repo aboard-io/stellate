@@ -119,8 +119,9 @@ Table: After `%4`
 A new song is played as players would play it, with nothing written for that:
 
 - The highest single line is the tune. Chords and patterns stand behind it, and so does the bass.
+- Single lines in the same range are partners. They are of one weight and struck evenly, so that each fills the gaps of the other.
 - The first beat is the strongest. In 3/4 the second and third are light. No two notes in a row are struck alike, and a line always sounds the same.
-- In a round, each new voice has an octave of its own. The voice that comes in stands out, and the others step back.
+- In a round, each new voice has an octave of its own. The voice that comes in stands out, and the others step back. A bass comes in lighter, and the others step back further.
 - The second time a section comes, the tune has a soft line at the octave, on a track of its own.
 
 `vol` sets a part's level by hand, `&2+0` keeps a voice where the first one is, and `plain` in a part turns all of this off for it.

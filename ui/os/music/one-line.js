@@ -280,7 +280,7 @@ const read = (text, o) => {
       });
     }));
     if (h) { roles(tracks); for (const p of made) if (!p.sets.plain && !p.sets.vol) entries(tracks.filter(t => t.of === p), insts, B);
-      const tune = tracks.find(t => t.role === 'tune'); if (tune && tune.voices === 1 && tracks.length > 1 && !tune.sets.plain) { const up = octave(tune, insts); if (up) tracks.splice(tracks.indexOf(tune) + 1, 0, up); } }
+      const tune = tracks.find(t => t.role === 'tune') || tracks.filter(t => t.role === 'equal').sort((a, b) => b.secs[0].notes.length - a.secs[0].notes.length)[0]; if (tune && tune.voices === 1 && tracks.length > 1 && !tune.sets.plain) { const up = octave(tune, insts); if (up) tracks.splice(tracks.indexOf(tune) + 1, 0, up); } }
     for (const t of tracks) for (const x of t.secs) struck(x.notes, t, cx);
     if (tracks.length > 32) no('A song has 32 tracks at most.', ['']);
     if (!tracks.some(t => t.secs.some((/** @type {any} */ s) => s.notes.length))) no('That makes no sound: it is all rests.', ['']);
@@ -315,7 +315,7 @@ const uneven = (name, at) => { let h = 2166136261 ^ at * 7919; for (const c of n
 /** each note of a section as hard as its place, its height and its hand say, and no two in a row alike. It comes round every four bars @param {LNote[]} ns @param {any} t @param {any} cx */
 const struck = (ns, t, cx) => {
   const B = cx.bar, kit = !!t.sound.kit, mean = ns.reduce((a, n) => a + n.n, 0) / (ns.length || 1), was = new Map(), plain = !!t.sets.plain;
-  for (let i = ns.length - 1; i >= 0; --i) { const n = ns[i], hand = kit ? n.n : 0, top = kit || !ns[i + 1] || ns[i + 1].s !== n.s; let v = kit ? /** @type {number} */ (n.v) : strength(n.s % B, cx) + (n.a ? 18 : 0);
+  for (let i = ns.length - 1; i >= 0; --i) { const n = ns[i], hand = kit ? n.n : 0, top = kit || !ns[i + 1] || ns[i + 1].s !== n.s; let v = kit ? /** @type {number} */ (n.v) : (t.role === 'equal' ? 94 : strength(n.s % B, cx)) + (n.a ? 18 : 0);
     if (!plain) { v += uneven(t.name + hand, n.s % (4 * B)) + (t.role === 'tune' ? Math.max(-6, Math.min(6, Math.round((n.n - mean) * 0.6))) : 0); v = Math.min(127, v); if (top && was.get(hand) === v) v -= 3; if (!top) v -= 8; else was.set(hand, v); }
     n.v = Math.max(1, Math.min(127, v)); }
 };
@@ -324,13 +324,16 @@ const roles = tracks => {
   const pitched = tracks.filter(t => !t.sound.kit).map(t => { const ns = t.secs.flatMap((/** @type {any} */ x) => x.notes); return { t, ns, kinds: new Set(ns.map((/** @type {LNote} */ n) => n.n)).size, mean: ns.reduce((/** @type {number} */ a, /** @type {LNote} */ n) => a + n.n, 0) / (ns.length || 1) }; }).filter(x => x.ns.length);
   const voiced = pitched.filter(x => x.t.voices > 1), lines = pitched.filter(x => !x.t.poly && x.kinds > 2 && x.t.sound.low > 40).sort((a, b) => b.mean - a.mean), tune = voiced.length ? voiced : lines.slice(0, 1);
   if (!tune.length || tune.length === pitched.length) { for (const x of tune) x.t.role = 'tune'; return; }
-  const low = Math.min(...tune.map(x => x.mean)); for (const x of pitched) x.t.role = tune.includes(x) ? 'tune' : !x.t.poly && x.mean < low - 9 ? 'bass' : 'under';
+  // (lines in the same range fill each other's gaps, as in a gamelan: all of one weight, and none is the tune)
+  const near = voiced.length ? [] : lines.filter(x => tune[0].mean - x.mean < 5); if (near.length > 1) tune.splice(0, 1, ...near);
+  const low = Math.min(...tune.map(x => x.mean)); for (const x of pitched) x.t.role = near.length > 1 && near.includes(x) ? 'equal' : near.length > 1 && !x.t.poly ? '' :  tune.includes(x) ? 'tune' : !x.t.poly && x.mean < low - 9 ? 'bass' : 'under';
 };
 /** in a round or a fugue, who has just come in stands out and the others step back: [bar, how much of its level] for each voice @param {any[]} vs @param {any[]} insts @param {number} B */
 const entries = (vs, insts, B) => {
   if (vs.length < 2 || !vs.some(t => t.late >= B)) return;
   const at = insts.filter(x => !x.tail).flatMap(x => vs.map((t, v) => ({ bar: x.at + t.late / B, v }))).sort((a, b) => a.bar - b.bar || a.v - b.v);
-  vs.forEach((t, v) => { const ride = /** @type {number[][]} */ ([[0, 1]]); let now = 1; for (const e of at) { const to = e.v === v ? 1 : 0.6; if (to === now || (!ride[1] && to < 1 && e.bar < t.late / B)) continue; ride.push([to < 1 ? e.bar : Math.max(0, e.bar - 0.05), now], [to < 1 ? e.bar + 0.5 : e.bar, to]); now = to; } if (ride.length > 1) t.ride = ride; });
+  vs.forEach((t, v) => { const ride = /** @type {number[][]} */ ([[0, 1]]); let now = 1; for (const e of at) { const bass = vs[e.v].sound.low <= 40, to = e.v === v ? (bass ? 0.7 : 1) : bass ? 0.45 : 0.6; // (a bass that comes in is heard as it is: lighter, and those over it thinner)
+    if (to === now || (!ride[1] && e.v !== v && e.bar < t.late / B)) continue; ride.push([e.v !== v ? e.bar : Math.max(0, e.bar - 0.05), now], [e.v !== v ? e.bar + 0.5 : e.bar, to]); now = to; } if (ride.length > 1) t.ride = ride; });
 };
 /** the second time a section comes, the tune has a line at the octave over it (or under it, where that is too high), soft, on a track of its own @param {any} t @param {any[]} insts */
 const octave = (t, insts) => {

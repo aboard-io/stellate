@@ -492,12 +492,12 @@ C.bind = (id, args = {}, extra = /** @type {any} */ ({})) => { // (no extra: not
 C.kindOf = (id, args = {}) => {
   const c = cmd(id), ctx = C.ctx(), cv = c.value, safe = (/** @type {() => any} */ f, /** @type {any} */ d) => { try { return f(); } catch (e) { return d; } };
   if (cv) {
-    const opts = cv.choices ? safe(() => cv.choices(ctx, args), null) : safe(() => C.range(id, args), {}).opts;
+    const opts = cv.choices ? safe(() => /** @type {any} */ (cv).choices(ctx, args), null) : safe(() => C.range(id, args), {}).opts;
     if (opts && opts.length) return 'choice';
     const r = safe(() => C.range(id, args), {}), v = safe(() => C.getValue(id, args), r.def);
     return typeof (cv.show ? cv.show(v) : v) === 'string' ? 'text' : 'number';
   }
-  if (c.get && c.args && c.args.value) return c.opts && safe(() => c.opts(ctx, args), null)?.length ? 'choice' : /^str/.test(c.args.value) ? 'text' : 'number';
+  if (c.get && c.args && c.args.value) return c.opts && safe(() => /** @type {any} */ (c).opts(ctx, args), null)?.length ? 'choice' : /^str/.test(c.args.value) ? 'text' : 'number';
   return c.on ? 'toggle' : c.prompt ? 'ask' : 'action';
 };
 C.describe = (id, args = {}, at) => {
