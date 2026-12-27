@@ -44,7 +44,7 @@ Table: On a note, with Select, Pencil or Brush
 | Open its menu | Right-click it. | Hold it and let go, or press the dots beside the bin. |
 | Choose more than one | Click the others with Shift. | Drag a box with **Select**. |
 | Copy it | Drag it with Alt. | Choose **Copy** or **Duplicate** in its menu. |
-| Change only its time, or only its pitch | Drag it with Shift. | |
+| Change only its time, or only its pitch | With **Select**, drag it with Shift. | |
 | Move it off the grid | Drag it with Command, or with Control on a PC. | Set **Snap** to **Off**. |
 
 When several notes are chosen, all of them move or change length together.
@@ -56,7 +56,10 @@ Table: On the empty grid
 | **Select** | 1 | Lets go of the chosen notes. A double press adds a note. | Chooses the notes inside the box you draw. |
 | **Pencil** | 2 | Adds one note. | Adds one note of the length you drag. |
 | **Brush** | 3 | Adds a note one step of the grid long. | Adds a note at each grid line, on the same row. Hold Shift to change pitch as you drag. |
+| **Line** | 8 | Adds one note. | Adds a run that goes up and down with the line you draw. |
 | **Eraser** | 4 | Nothing. | Removes every note it touches. |
+
+With the **Line**, a drag that begins over notes gives them a new tune. They keep their rhythm and their lengths, and take their pitches from the line you draw. If several notes are chosen, only those change. The **Pencil** does the same while you hold Shift.
 
 A press with the **Eraser** on a note removes it. The **Eraser** never moves a note. A drag on the empty grid with Command, or with Control on a PC, draws a box whichever tool you hold.
 

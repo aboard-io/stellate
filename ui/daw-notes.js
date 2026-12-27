@@ -13,6 +13,7 @@ const toolName = {
   Pointer: () => msg('notes-pointer'),
   Pencil: () => msg('notes-pencil'),
   Brush: () => msg('notes-brush'),
+  Line: () => msg('notes-line'),
   Eraser: () => msg('notes-eraser'),
   Scissors: () => msg('notes-scissors'),
   Glue: () => msg('notes-glue'),
@@ -25,7 +26,7 @@ const noteTxt = n => musicLabels ? musicLabels.noteName(n) : M.noteName(n);
 Object.assign(P.ICONS, {
   minus: 'M5 12h14', fillwin: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   tpointer: { lines: 'M6 3l12 10h-6.500l3.500 7-2.500 1.200-3.500-7L6 18z' }, tpencil: { lines: 'M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500' },
-  tbrush: { lines: 'M20 4l-9.500 9.500M8 12.500l3.500 3.500M8.500 13c-3 0-3.500 2.500-3.500 4 0 1.500-1 2.500-2 3 4 .8 8.500 0 8.500-4.500' }, teraser: { lines: 'M4 15L14 5l6 6-9 9H8zM9 10l6 6M11 20h9' },
+  tline: { lines: 'M3 18l6-9 5 5 7-9M9 9h.01M14 14h.01' }, tbrush: { lines: 'M20 4l-9.500 9.500M8 12.500l3.500 3.500M8.500 13c-3 0-3.500 2.500-3.500 4 0 1.500-1 2.500-2 3 4 .8 8.500 0 8.500-4.500' }, teraser: { lines: 'M4 15L14 5l6 6-9 9H8zM9 10l6 6M11 20h9' },
   ntime: { lines: 'M12 4a8 8 0 1 0 .1 0zM12 7.500V12l3.500 2' }, npitch: { lines: 'M9 18.500a2.500 2 0 1 1-.1-1.500V5l9-2v12.500a2.500 2 0 1 1-.1-1' }, nloud: { lines: 'M4 9.500v5h4l5 4v-13l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11' }, nview: { lines: 'M2.500 12C6 6 18 6 21.500 12 18 18 6 18 2.500 12zM12 9.500a2.500 2.500 0 1 0 .1 0z' },
   tscissors: { lines: 'M7 3.500l10 13M17 3.500l-10 13M6 16a2.500 2.500 0 1 0 .1 0zM18 16a2.500 2.500 0 1 0 .1 0z' }, tglue: { lines: 'M2.500 9h7v6h-7zM14.500 9h7v6h-7zM9.500 12h5M12 5v3M12 16v3' }, tloud: { lines: 'M5 20v-5M10 20V9M15 20V4M20 20v-9' },
 });
@@ -37,6 +38,8 @@ const TOOLS = [
     () => msg('notes-pencil-help'), () => msg('notes-pencil-drums')],
   ['Brush', 'roll.brush', 3,
     () => msg('notes-brush-help'), () => msg('notes-brush-drums')],
+  ['Line', 'roll.line', 8,
+    () => msg('notes-line-help'), null],
   ['Eraser', 'roll.eraser', 4,
     () => msg('notes-eraser-help'), () => msg('notes-eraser-drums')],
   ['Scissors', 'roll.scissors', 5,
@@ -46,6 +49,9 @@ const TOOLS = [
   ['Loudness', 'roll.loudness', 7,
     () => msg('notes-loudness-help'), () => msg('notes-loudness-drums')],
 ];
+
+/** the number that takes up each: 1 for the first */
+const NUMBER = ['Pointer', 'Pencil', 'Brush', 'Eraser', 'Scissors', 'Glue', 'Loudness', 'Line'];
 
 /** the tools that work on the notes found in a recording, and what each does there */
 const SUNG = {
@@ -417,7 +423,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     if (!on) return;
     held = { id: ev.pointerId, on, x: ev.clientX, y: ev.clientY, wait: setTimeout(press, 240) };
     // (a finger on a sung note takes it at once: two fingers move the page)
-    if (on === loud || [3, 4].includes(tool()) || (sung ? hit(where(ev)) >= 0 : sel().includes(hit(where(ev))) || hands.edge(where(ev), true) >= 0)) press();
+    if (on === loud || [3, 4, 8].includes(tool()) || (sung ? hit(where(ev)) >= 0 : sel().includes(hit(where(ev))) || hands.edge(where(ev), true) >= 0)) press();
   }, true);
   roll.addEventListener('pointermove', ev => { if (held && held.id === ev.pointerId && Math.hypot(ev.clientX - held.x, ev.clientY - held.y) > 8) letBe(); }, true);
   const lifted = ev => {
@@ -467,7 +473,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   };
 
   // ---- the toolbar, and what is chosen
-  const T = TOOLS.map((x, i) => [...x, i + 1]).filter(x => sung ? SUNG[x[0]] : x[drum ? 4 : 3]), now = T.find(x => x[2] === tool()) || T[sung ? 0 : 1], help = x => sung ? SUNG[x[0]]() : x[drum ? 4 : 3](), grids = sung ? [[spb, msg('notes-bar')], [beatSteps, msg('notes-beat')], [beatSteps / 2, msg('notes-half-beat')], [1, msg('notes-step')], [0, msg('notes-off')]] : [[spb, msg('notes-bar')], [cyc ? cyc.one : beatSteps, msg('notes-beat')], [(cyc ? cyc.one : beatSteps) / 2, msg('notes-half-beat')], [1, msg('notes-step')], [0.5, msg('notes-half-step')], [beatSteps / 3, msg('notes-triplets')], [0, msg('notes-off')]].filter(([v], i, l) => (v >= 0.5 || !v) && l.findIndex(z => z[0] === v) === i);
+  const T = TOOLS.map(x => [...x, NUMBER.indexOf(x[0]) + 1]).filter(x => sung ? SUNG[x[0]] : x[drum ? 4 : 3]), now = T.find(x => x[2] === tool()) || T[sung ? 0 : 1], help = x => sung ? SUNG[x[0]]() : x[drum ? 4 : 3](), grids = sung ? [[spb, msg('notes-bar')], [beatSteps, msg('notes-beat')], [beatSteps / 2, msg('notes-half-beat')], [1, msg('notes-step')], [0, msg('notes-off')]] : [[spb, msg('notes-bar')], [cyc ? cyc.one : beatSteps, msg('notes-beat')], [(cyc ? cyc.one : beatSteps) / 2, msg('notes-half-beat')], [1, msg('notes-step')], [0.5, msg('notes-half-step')], [beatSteps / 3, msg('notes-triplets')], [0, msg('notes-off')]].filter(([v], i, l) => (v >= 0.5 || !v) && l.findIndex(z => z[0] === v) === i);
   const uses = sung ? 0 : S().sections.filter((_, q) => patAt(q, t) === pi).length;
   const folds = [[0, msg('notes-all')], !drum && [1, msg('notes-in-key')], lines.length && [2, msg('notes-on-lines')], [3, msg('notes-in-use')]].filter(Boolean);
   const lengths = [1, 2, 4].filter(n => n * spb <= 256)
@@ -522,7 +528,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
 const keys = e => {
   if (((!U.host || U.docked) && (U.tab !== 'notes' || U.shut || U.view === 'remix')) || document.querySelector('.pl-pop')) return false;
   const rec = S().tracks[U.t].mode === 4; if (e.altKey && !rec || !rec && patAt(U.k, U.t) < 0) return false; const cmd = e.metaKey || e.ctrlKey, drum = S().tracks[U.t].mode === 3;
-  if (!cmd && /^[1-7]$/.test(e.key)) { const x = TOOLS[e.key - 1]; if (rec ? !SUNG[x[0]] : !x[drum ? 4 : 3]) return false; run0(x[1]); paint(); return true; }
+  if (!cmd && /^[1-8]$/.test(e.key)) { const x = TOOLS.find(q => q[0] === NUMBER[e.key - 1]); if (rec ? !SUNG[x[0]] : !x[drum ? 4 : 3]) return false; run0(x[1]); paint(); return true; }
   if (rec) return !e.target.closest('[role=slider], [role=group] button, select') && !!sungs() && sungs().keys(e);
   const k = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Escape: 'esc', Backspace: 'backspace', Delete: 'delete' }[e.key] || e.key.toLowerCase(), key = (cmd ? 'cmd+' : '') + (e.shiftKey ? 'shift+' : '') + k; if (!cmd && k.length === 1) return false;
   if (/left|right|up|down/.test(k) && e.target.closest('[role=slider], [role=group]')) return false;

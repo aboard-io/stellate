@@ -6,7 +6,7 @@
 const { begin } = require('./session.cjs');
 const KEYS = 64, ROLL = { x: 325, y: 740, w: 1097, h: +(process.env.HIGH || 195) }, STEP = 14, ROW = 15; // (the grid's window, and its scale before anybody zooms: ui/daw-notes.js measure)
 /** where in a sixteenth a hand aims: 0 its left edge, 0.5 its middle */ const AIM = +(process.env.AIM ?? 0.5);
-const TOOLS = ['roll.select', 'roll.draw', 'roll.brush', 'roll.eraser', 'roll.scissors', 'roll.glue', 'roll.loudness'];
+const TOOLS = ['roll.select', 'roll.draw', 'roll.brush', 'roll.eraser', 'roll.scissors', 'roll.glue', 'roll.loudness', 'roll.line'];
 
 /** @param {any} [H] a headless app that runs already (a test's) */
 async function desk(H) {

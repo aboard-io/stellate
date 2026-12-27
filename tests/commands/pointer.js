@@ -104,5 +104,10 @@ module.exports = (H, assert) => {
     assert((await C.run('notes.shape', { line: [[0, 79], [12, 67]] })).ok); assert.strictEqual(l()[0].n, 79);
     assert.match((await C.run('notes.shape', { line: [] })).why, /points/);
   };
+  T['pointer: the Line does with one press what the pencil does with Shift, and a tap writes one note'] = async () => {
+    const d = await at74(); d.tool('roll.line'); const had = 0, end = 0; assert.strictEqual(d.pat().notes.length, had);
+    C.hand.reach('notes', { s: end, n: 72 }); C.hand.press('notes', { s: end, n: 72 }); assert.strictEqual(d.pat().notes.length, had + 1);
+    const m = C.hand.drag('notes', { s: end, n: 74 }, { s: end + 0.4, n: 69 }); assert(m.ok, m.why); assert.strictEqual(d.pat().notes.length, had + 1); assert.strictEqual(d.pat().notes.find(n => n.s === end).n, 69);
+  };
   return T;
 };

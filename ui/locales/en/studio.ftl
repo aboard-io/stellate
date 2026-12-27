@@ -1858,6 +1858,8 @@ notes-join = Join
 notes-loud = Velocity
 notes-loudness = Velocity
 notes-loudness-drums = Drag a hit up or down
+notes-line = Line
+notes-line-help = Draw a run in one stroke. Over notes, they keep their rhythm and take the line. With the pencil, Shift does the same
 notes-loudness-help = Drag a note up or down
 notes-make-different = Make this one different
 # Musical notes.

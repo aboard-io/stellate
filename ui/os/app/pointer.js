@@ -18,8 +18,8 @@ const one = (id, label, tip, args, run) => ({ id: 'pointer.' + id, args: { on: '
 const AT = { at: 'obj?', keys: KEYS };
 /** the shorter ways @type {Record<string, { label: string, say: string, why: string }>} */
 const WAYS = {
-  run: { label: 'DRAW A RUN', say: 'Hold Shift and draw with the pencil: one stroke writes a note at each step it passes', why: 'Those notes went by step. One stroke with Shift writes them all' },
-  shape: { label: 'DRAW A NEW LINE', say: 'Hold Shift and draw over notes with the pencil. They keep their rhythm and take the line', why: 'Those notes were moved one at a time. One stroke with Shift moves them all' },
+  run: { label: 'DRAW A RUN', say: 'Take the Line, or hold Shift with the pencil: one stroke writes a note at each step it passes', why: 'Those notes went by step. One stroke of the Line writes them all' },
+  shape: { label: 'DRAW A NEW LINE', say: 'Take the Line, or hold Shift with the pencil, and draw over the notes. They keep their rhythm and take the line', why: 'Those notes were moved one at a time. One stroke of the Line moves them all' },
   move: { label: 'MOVE A NOTE', say: 'Drag a note up or down to change its pitch. It keeps its length', why: 'That note was taken out and written again. It can be dragged to its new pitch' },
   twice: { label: 'TAKE A NOTE OUT', say: 'Press a note twice to take it out. The pencil can stay in your hand', why: 'You changed to the eraser and back. A double press takes a note out with any tool' },
   hands: { label: 'CHANGE HANDS', say: 'Press a faint note of the other hand, and that hand comes to the front', why: 'You went up to the tracks to change hands. The other hand is on this grid already' },
