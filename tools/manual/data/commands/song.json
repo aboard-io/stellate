@@ -17,7 +17,7 @@
    },
    "notes": "A line that begins with a key or a tempo makes a new song. A part alone joins the open song, or takes the place of its part of that name. While the song plays, the change begins at the next bar.",
    "changes": "the whole song, as one step of undo",
-   "example": "song.line text=\"Am 126 AAaA;acid:0702041 xDB;drums:k8 c08 h2\"",
+   "example": "song.line text=\"Am 126 AAaA;acid:a a2 a1 c2 a1 e2 b1 xDB;drums:k8 c08 h2\"",
    "see": [
     "one-line",
     "song.bpm"

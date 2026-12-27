@@ -1,3 +1,3 @@
 # @title Round
 # @about An old round for four voices. &2*3: the same again two bars later, three times.
-song.line name="Round" text="C 112;music:0120|&|234_|&|[45][43]20|&|0-30_|& &2*3"
+song.line name="Round" text="C 112; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & &2*3"

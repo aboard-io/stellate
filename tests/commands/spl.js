@@ -315,5 +315,26 @@ module.exports = (H, assert) => {
       assert.equal(A.tapeDuration({t:1,slot:2}),4);
     } finally {V.setSong(song);V.selectTrack(track);Object.assign(U.spl,saved);Object.assign(U.design,design);H.frames(1);}
   };
+  T['spl: a command takes a note by its name, in a list too, and says what is no note'] = async () => {
+    const before=structuredClone(M.song), was=V.track;
+    try {
+      const run=s=>A.splRun(s), ok=async s=>{const r=await run(s);assert(r.ok,r.error);};
+      V.selectTrack(1);
+      const p=()=>M.song.tracks[1].patterns[0];
+      await ok('pattern.clear');
+      await ok('note.add notes=[{s:0,n:"c4"},{s:4,n:"eb4"},{s:8,n:67}]');
+      assert.deepStrictEqual(p().notes.map(n=>n.n),[60,63,67]);
+      await ok('note.edit note=0 pitch="f#4"');assert.equal(p().notes[0].n,66);
+      await ok('note.edit note=0 pitch=60');assert.equal(p().notes[0].n,60);
+      await ok('sub.add step=0 length=4 low="c4" high="c5"');
+      const u=p().subs.at(-1);assert.deepStrictEqual([u.lo,u.hi],[60,72]);
+      await ok('song.modulate key="Bb"');assert.equal(M.song.key,10);
+      assert.match((await run('note.edit note=0 pitch="h4"')).error,/no note/);
+      assert.match((await run('song.modulate key="q"')).error,/no key/);
+      await ok('pattern.clear');
+      await ok('note.add notes=[[0,"eb4",4],[4,"Bb3"]]');
+      assert.deepStrictEqual(p().notes.map(n=>n.n),[63,58],'in rows too');
+    } finally {V.setSong(before);V.selectTrack(was);H.frames(1);}
+  };
   return T;
 };

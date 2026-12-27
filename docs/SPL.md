@@ -63,7 +63,7 @@ Limits are at the top of `ui/os/core/spl.js`.
 
 ## Beside it
 
-`song.line text="Am 126 AAaA;acid:0702041 xDB"` (branch `claude/one-line-songs`) writes a whole song in a line. It is a command whose
+`song.line text="Am 126 AAaA; acid:a1 a2 a1 c2 a1 e2 b1 xDB"` writes a whole song in a line. It is a command whose
 argument is text, as `phrase.put` is, so the language does not change for it: its short forms of notes and rhythms live inside the text
 and are read by `ui/os/music/one-line.js` alone. A script uses rows for a few notes, `phrase.put` for a tune, `song.line` for a sketch.
 A song made from a line is a song like any other, so *New from song* writes it out as a script.

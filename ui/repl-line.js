@@ -23,12 +23,12 @@ const run = async (raw, push) => {
     const all = await library(), it = list[1] && all.find((/** @type {any} */ x) => x.id === list[1].toLowerCase() || x.name.toLowerCase().startsWith(list[1].toLowerCase()));
     if (it) { push('out', it.about); return { prefill: it.line, adjust: null }; }
     if (list[1]) { push('err', msg('line-no-such', { name: list[1], some: all.map((/** @type {any} */ x) => x.id).join(', ') })); return { prefill: null, adjust: null }; }
-    for (const x of all) push('out', { text: x.name + ', ' + x.line.length + ': ' + x.line, line: x.line }); return { prefill: null, adjust: null };
+    for (const x of all) push('out', { text: x.name + ': ' + x.line, line: x.line }); return { prefill: null, adjust: null };
   }
   try {
     await one().ready(); const playing = A().playing(), r = one().read(raw); if (!r.ok) throw new Error(r.error);
     const known = (await library()).find((/** @type {any} */ x) => x.line === raw), made = await C().exec('song.line', known ? { text: raw, name: known.name } : { text: raw }); last = raw;
-    if (made) push('out', { text: said(made, playing), made }); else push('out', msg('line-set'));
+    if (made) { push('out', { text: said(made, playing), made }); if (made.hint) push('out', made.hint); } else push('out', msg('line-set'));
   } catch (e) { refused = raw; push('err', /** @type {Error} */ (e).message); return { prefill: raw, adjust: null }; }
   return { prefill: null, adjust: null };
 };
@@ -54,9 +54,9 @@ const picture = (made, take) => {
 };
 
 // ============================================================ what may come next
-const NEXT = /** @type {[string, string][]} */ ([['x8', 'line-word-beat'], ['xA', 'line-word-eighths'], ['x(3,8)', 'line-word-spread'], ['&2', 'line-word-voice'], ['%4[5421]', 'line-word-every'], ['+<0 3>', 'line-word-move'], ['!8', 'line-word-accent'], ['^2', 'line-word-slide'], ['cut20..90', 'line-word-cut'], ['echo40', 'line-word-echo'], ['/ ', 'line-word-section']]);
+const NEXT = /** @type {[string, string][]} */ ([['x8', 'line-word-beat'], ['xA', 'line-word-eighths'], ['x(3,8)', 'line-word-spread'], ['&2', 'line-word-voice'], ['%4[g f e]', 'line-word-every'], ['+<0 3>', 'line-word-move'], ['!8', 'line-word-accent'], ['^2', 'line-word-slide'], ['cut20..90', 'line-word-cut'], ['echo40', 'line-word-echo'], ['/ ', 'line-word-section']]);
 const DRUMS = /** @type {[string, string][]} */ ([['k8', 'line-word-kick'], ['s08', 'line-word-snare'], ['c08', 'line-word-clap'], ['h2', 'line-word-hat'], ['hA', 'line-word-hats'], ['k(3,8)', 'line-word-spread'], ['%8s000F', 'line-word-fill'], ['/ ', 'line-word-section']]);
-const HEAD = /** @type {[string, string][]} */ ([['120', 'line-word-tempo'], ['AABA', 'line-word-form'], ['<0534>', 'line-word-harmony'], ['3/4', 'line-word-metre'], ['swing60', 'line-word-swing'], [';', 'line-word-part']]);
+const HEAD = /** @type {[string, string][]} */ ([['120', 'line-word-tempo'], ['AABA', 'line-word-form'], ['<Am F C G>', 'line-word-harmony'], ['3/4', 'line-word-metre'], ['swing60', 'line-word-swing'], [';', 'line-word-part']]);
 /** the words that go on from what is typed: all of them after a space, the ones that begin so in a word @param {string} raw */
 const suggest = raw => {
   const o = one(), at = raw.lastIndexOf(';') + 1, piece = raw.slice(at), colon = piece.indexOf(':'), typed = (/\S*$/.exec(piece) || [''])[0], before = raw.slice(0, raw.length - typed.length), row = (/** @type {string} */ w, /** @type {string} */ why, from = before) => ({ label: w, insert: from + w, desc: why, cat: 'LINE', match: w });
