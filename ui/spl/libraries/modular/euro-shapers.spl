@@ -290,7 +290,6 @@ end
 # LOW, MID and HIGH, each from nothing to twice as loud, split at 250 Hz and 2.5 kHz.
 def threebands(r, name)
   let m = unit(r, name, "SHAPE", 25, 30, 30, "")
-  let j = {}
   let x1 = node(m, "x1", "XOVER", {in: "IN"}, {}, {})
   let x2 = node(m, "x2", "XOVER", {}, {}, {})
   for q in [[x1, 250], [x2, 2500]] as k

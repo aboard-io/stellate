@@ -1217,6 +1217,8 @@ interface S88SplTestApi {
 declare var S88SplTest: S88SplTestApi;
 /** SPL laid out: one way to indent and space it (ui/os/core/spl-fmt.js) */
 declare var S88SplFmt: { format(src: string): string };
+/** what is wrong or left over in a script, said without running it (ui/os/core/spl-lint.js) */
+declare var S88SplLint: { lint(src: string, host: any): { line: number, rule: string, bad: boolean, text: string }[] };
 /** an effect's program compiled to WebAssembly (ui/os/core/micro-wasm.js) */
 declare var S88MicroWasm: { canCompile(prog: any): boolean; emit(prog: any, o?: { srate?: number, simd?: boolean }): Uint8Array; compile(prog: any, o?: { srate?: number, simd?: boolean }): any; SUPPORTED_OPS: string[] };
 /** a picture program as a GPU shader (ui/os/video/pix-shader.js) */

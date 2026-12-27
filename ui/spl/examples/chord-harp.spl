@@ -1,6 +1,5 @@
 # The Chord Harp: four chords swept across the strings, kept as notes on a track.
 # Change Am to Em, or EIGHTHS to SIXTEENTHS.
-use "music"
 song.init
 song.name value="CHORD HARP"
 song.bpm value=96

@@ -1,6 +1,5 @@
 # The Fourth Hand by commands: a small waltz, built gear by gear. The first wheel has 16 teeth and one passes each sixteenth,
 # so a disc of 24 teeth turns once in two bars of three, and one of 12 once a bar. Give the small one 11: the two drift apart.
-use "music"
 song.init
 song.name value="THE FOURTH HAND"
 song.bpm value=112

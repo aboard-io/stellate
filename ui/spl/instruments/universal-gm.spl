@@ -1,6 +1,5 @@
 # @title Universal Trained Instrument (ML GM-128)
 # @about One trained Neural-DDSP instrument (ddsp-gm.bin) covering & morphing across all 128 GM programs.
-use "instrument"
 use "universal-gm"
 
 let prog = 0

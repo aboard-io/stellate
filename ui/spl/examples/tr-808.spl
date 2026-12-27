@@ -1,7 +1,6 @@
 # The TR-808 (1980) by commands: the Synthbook's page is a drum track whose kit is the machine's own circuits, modelled one by one
 # (docs/CLASSICS.md): a bridged-T kick and toms, a snare of two tones and noise, six square waves for the metal.
 # This is what the page's PUT ON A TRACK does. Its knobs are the kit's, and its steps the pattern's.
-use "music"
 song.init
 song.name value="TR-808"
 synthbook.open value="TR-808 RHYTHM"

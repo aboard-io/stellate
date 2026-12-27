@@ -3,6 +3,7 @@
 //   node tools/spl_gm_table.mjs           write ui/spl/libraries/gm-table.spl
 //   node tools/spl_gm_table.mjs --check   fail unless the file is what it would write
 import { readFileSync, writeFileSync } from 'node:fs';
+import { laidOut } from './spl/layout.mjs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 
@@ -58,5 +59,6 @@ const text = [
   ''
 ].join('\n');
 
-if (process.argv.includes('--check')) assert.equal(readFileSync(file, 'utf8'), text, 'Run npm run spl:index');
-else writeFileSync(file, text);
+const laid = laidOut(text);
+if (process.argv.includes('--check')) assert.equal(readFileSync(file, 'utf8'), laid, 'Run npm run spl:index');
+else writeFileSync(file, laid);

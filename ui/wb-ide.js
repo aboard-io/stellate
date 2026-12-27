@@ -327,6 +327,29 @@ function extractCallsFromText(text, selfName) {
 // the commands and their arguments, from the graph: in a script with a host of its own, a command's name is not checked
 const commandCheck = () => { const A = root.S88App; return A && A.splHost && root.S88Spl.commandCheck ? A.splHost.inspect : undefined; };
 
+// what is left over or wrong in a script that parses (the linter's: ui/os/core/spl-lint.js), from the graph and the
+// functions each library gives (the catalogue), with nothing fetched and nothing run
+function notes(src) {
+  const A = root.S88App, C = root.S88C, S = root.S88Spl;
+  if (!String(src).trim() || !A?.splLibraries || !C || !S || !root.S88SplLint) return [];
+  const gives = (name, seen = new Set()) => {
+    if (/^fx-/.test(name)) return new Map([[name.replace('-', '_'), { params: null, ps: null, from: name }]]);
+    const lib = A.splLibraries[name];
+    if (!lib) return null;
+    if (seen.has(name)) return new Map();
+    seen.add(name);
+    const out = new Map();
+    for (const u of lib.uses || []) for (const [f, d] of gives(u, seen) || []) out.set(f, d);
+    for (const f of Object.keys(lib.funcs || {})) out.set(f, { params: null, ps: null, from: name });
+    return out;
+  };
+  return root.S88SplLint.lint(src, {
+    parse: S.parse, gives, builtins: S.FUNCS, near: S.nearby,
+    command: id => (A.splHost.has(id) ? { args: C.argsOf(id), asks: true } : null),
+    commands: () => C.all().map(c => c.id),
+  });
+}
+
 function analyze(fullCode, editBuf, viewMode, method, cat, meta) {
   const t0 = (root.performance && performance.now) ? performance.now() : Date.now();
   const buf = String(editBuf || '').replace(/\r\n/g, '\n');
@@ -713,6 +736,7 @@ root.S88Ide = {
   detectLang,
   buildSymbolIndex,
   analyze,
+  notes,
   renderHighlightedHtml,
   inspectCaret,
   getCompletions,

@@ -18,7 +18,7 @@ end
 test "a listening step, and a mixing step"
   expect earstep("Goal", "Ask", ["A", "B"], 3, "Recap") has {check: {heard: 3}, choices: ["A", "B"],
     show: [{do: "choices"}]}
-  expect mixstep("Goal", 1, "level", 80, "Ask", between(1, 70, 90), "Recap") has {track: 1,
+  expect mixstep("Goal", 1, "level", 80, "Ask", level_between(1, 70, 90), "Recap") has {track: 1,
     show: [slowly(80), listen(2500)]}
 end
 

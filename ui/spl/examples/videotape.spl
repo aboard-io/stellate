@@ -1,6 +1,5 @@
 # The Videotape Lab: the film's second scene on a tape loop, seen by heads 1 and 4 and mixed.
 # Play the song in the Studio and open Videotape on the Tape Table to see it. Change BARK to PENDULUM.
-use "music"
 song.init
 song.name value="VIDEOTAPE"
 song.bpm value=60

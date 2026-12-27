@@ -145,7 +145,6 @@ end
 # note stretch / gate (0% = 1/64th note, 50% = untouched original, 90% = full legato, 100% = overlapping legato)
 def op_stacc(ns, v, ctx)
   let s = motif_sort_t(ns)
-  let sz = len(s)
   let bar_l = 16
   if ctx != none and ctx.L != none
     bar_l = ctx.L

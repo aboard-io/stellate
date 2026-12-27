@@ -69,7 +69,7 @@
 
   /** The brackets that a line opens and closes. OPEN has, for each still open, the line that opened it: a line within is one
    * step in for each such line, however many brackets it opened. Gives the steps of this line, and moves OPEN on.
-   * @param {{ kind: string, text: string }[]} toks @param {number[]} open @param {number} line */
+   * @param {{ kind: string, text: string, gap?: number }[]} toks @param {number[]} open @param {number} line */
   function steps(toks, open, line) {
     let lead = true, at = -1; const shut = new Set(), now = () => new Set(open.filter(l => !shut.has(l))).size;
     for (const t of toks) {
@@ -81,7 +81,7 @@
   }
 
   /** Format one line of tokens according to canonical SPL v2 spacing rules.
-   * @param {{ kind: string, text: string }[]} toks
+   * @param {{ kind: string, text: string, gap?: number }[]} toks
    * @param {boolean} isCmdLine
    * @param {number} startParenDepth */
   function joinTokens(toks, isCmdLine, startParenDepth) {

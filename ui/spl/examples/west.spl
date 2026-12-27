@@ -1,6 +1,5 @@
 # The West Distributor by commands: a patch, two leads moved, and its rack on a track that plays by itself.
 # Change UNCERTAINTY to SLOW TIDES, or rate1 to 0.05.
-use "music"
 song.init
 song.name value="WEST DISTRIBUTOR"
 song.bpm value=60

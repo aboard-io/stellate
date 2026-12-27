@@ -1,6 +1,5 @@
 # The Graphical Sound bench: a wave drawn across 32 steps, with a line under it, kept as notes on a track.
 # Put graphical.rhythmicon after the drawing to hear eight harmonics beat together.
-use "music"
 song.init
 song.name value="DRAWN SOUND"
 song.bpm value=112

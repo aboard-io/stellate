@@ -1,6 +1,5 @@
 # A drone, set up in the Drone Lab and kept on a track of its own. The song holds one note for it to stand on.
 # Change GLASS to another program, or the tie's amount to 80.
-use "music"
 song.init
 song.name value="DRONE"
 song.bpm value=60

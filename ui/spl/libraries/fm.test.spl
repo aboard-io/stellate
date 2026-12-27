@@ -1,5 +1,3 @@
-# (fm_patch is written with the words of the presets library)
-use "presets"
 use "fm"
 
 test "a name is ten characters, short ones filled with spaces"

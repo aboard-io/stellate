@@ -1,5 +1,4 @@
 # New School: the notes of two tracks move a ring in the film. The bass sets its size, the drum's decay its glow.
-use "music"
 song.init
 song.name value="NEW SCHOOL"
 song.bpm value=112

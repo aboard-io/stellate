@@ -1,6 +1,5 @@
 # Life Lab: cells that live by a rule, kept on a track as a LIFE Sub that goes on growing as the song plays.
 # Change CONWAY to HIGHLIFE, or GLIDER to ACORN.
-use "music"
 song.init
 song.name value="LIFE"
 song.bpm value=108

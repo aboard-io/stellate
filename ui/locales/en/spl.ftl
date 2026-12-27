@@ -643,6 +643,7 @@ script-tap-the-rhythm-without-singing-a = Tap the rhythm without singing a pitch
 script-test = Test
 script-test-help = Run the tests in this script. The song is not changed
 script-testing = Testing…
+script-tidy = Tidy up
 script-tests-failed = { $count ->
     [one] { $bad } of { $count } test failed
    *[other] { $bad } of { $count } tests failed

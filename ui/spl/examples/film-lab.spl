@@ -1,6 +1,5 @@
 # The Film Lab: two loops of film, 16 frames against 15, printed through each other, with a scratch and a hole.
 # Open the Film Lab in the Studio to see it move, and KEEP CLIP to put the print in the film.
-use "music"
 song.init
 song.name value="TWO LOOPS"
 filmLab.source strip="a" value="1"

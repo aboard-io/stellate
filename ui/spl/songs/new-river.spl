@@ -40,13 +40,6 @@ def struck(steps, pitches, l, v)
   end
   return out
 end
-# a track added after the last, shown and set up
-def add(t, mode, name, level, sends)
-  if len(song.tracks) <= t
-    track.add mode=0
-  end
-  setup(t, mode, name, level, sends)
-end
 
 # ---- the song
 song.name value="NEW RIVER"

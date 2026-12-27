@@ -213,7 +213,7 @@ builders.graphical=(el,host)=>{
   const toggle=button(msg('app-play'),()=>{ const what=B.beat.on?'stop':'start', C=command('graphical.play'); if(C)C.exec(B.beat.on?'graphical.stop':'graphical.play',{}); else B.beat[what](); },'hot');
   const tune=pick('Tuning',[['draw','Drawn scale'],['partials','Harmonic series']],lab.st.tuning,x=>lab.put(s=>{s.tuning=x;}));
   const keepDiscs=()=>{
-    const C=command('graphical.discs'), track=host.melodicTrack();
+    const C=command('graphical.discs'), t=host.melodicTrack();
     if(C){if(C.exec('graphical.discs',{t})===false)return;} else root.S88Video.keepClip(0,printDiscs(lab.st,t));
     host.toast(msg('sound-workshops-discs-added-to-video-scene-1'));
   };

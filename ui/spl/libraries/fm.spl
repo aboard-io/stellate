@@ -9,6 +9,7 @@
 #   fm4({name, alg, fb, ops: [op1 .. op4], lfo, transpose, rev})   four operators, operator 1 first; each
 #     op4({ar, d1r, d1l, d2r, rr, level, ratio, wave 1..8, shift, vel, ratekey, ls, detune -3..3, fixed: {range, fine}})
 #   fm_patch(p, kind, numbers)   the preset: the voice in operator A alone, heard, the filter open
+use "presets"
 
 # ---- names: ten characters, as their codes
 def char_code(c)

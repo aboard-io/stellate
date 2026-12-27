@@ -1,5 +1,4 @@
 # The building blocks of an effect, each heard as an effect of its own.
-use "dsp"
 
 def heard(block)
   return effect_sound(f"use \"dsp\" as dsp\neffect \"T\"\n{block}\nend\n")

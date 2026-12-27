@@ -121,7 +121,7 @@ const M = window.S88, W = /** @type {any} */ (window);
  * @type {Record<string, (c: CommandCtx, a: CommandArgs) => any[]>} */
 const NAMES = {
   tracks: c => c.s.tracks.map(t => t.name), scenes: c => c.s.scenes.map(x => x.name), progs: c => c.s.progs.map(x => x.name),
-  sections: c => c.s.sections.map(x => x.name || (c.s.scenes.find(y => y.id === x.scene) || {}).name),
+  sections: c => c.s.sections.map((/** @type {any} */ x) => x.name || (c.s.scenes.find(y => y.id === x.scene) || {}).name),
   groups: c => (c.s.groups || []).map(x => x.name), patterns: (c, a) => (c.s.tracks[a.t ?? c.t]?.patterns || []).map(x => x.name),
   pads: (c, a) => (c.s.tracks[a.t ?? c.t]?.kit || []).map(x => x.name), operators: () => ['A', 'B', 'C', 'D'],
 };

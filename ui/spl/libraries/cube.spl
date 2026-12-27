@@ -202,13 +202,6 @@ def play_on(c, where)
   return c
 end
 
-# (a cube, or why not)
-def cube_is(c, where)
-  if type(c) != "map" or not has(c, "frames") or not has(c, "marks")
-    fail f"{where}: wants a cube, made by cube()"
-  end
-end
-
 # ---------------------------------------------------------------- places
 # name a place in the cube: [x, y, z], each 0 to 127
 def mark(c, name, place)
@@ -224,35 +217,6 @@ def mark(c, name, place)
   end
   c.marks[name] = at
   return c
-end
-
-# (a place as numbers: a name looked up, a list padded, a moved name moved, and each axis kept 0 to 127, round a
-# wrapped one)
-def cube_place(c, p, where)
-  let at = none
-  if type(p) == "str"
-    if not has(c.marks, p)
-      fail f"{where}: no place called {p} in {c.name}. Mark it first"
-    end
-    at = copy(c.marks[p])
-  else
-    if type(p) == "map" and has(p, "at")
-      at = cube_place(c, p.at, where)
-      for mv in p.moves
-        at = cube_move(at, mv)
-      end
-    else
-      at = cube_xyz(p, where)
-    end
-  end
-  for v in at as a
-    if c.wrap[a]
-      at[a] = v % 128
-    else
-      at[a] = clamp(v, 0, 127)
-    end
-  end
-  return at
 end
 
 # what a place gives: the wave there (the origin added, read by the cube's rule)

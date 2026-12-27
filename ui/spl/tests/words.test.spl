@@ -27,10 +27,11 @@ def words()
   return out
 end
 
-use "room"
-use "sdk"
-use "panels"
-use "studio"
+# (the libraries whose words are tried)
+use "room"  # lint: words() reads what is loaded
+use "sdk"  # lint: the same
+use "panels"  # lint: the same
+use "studio"  # lint: the same
 
 test "{word.library}'s {word.name} keeps what it is given" for word in words()
   let values = filled(word)

@@ -41,7 +41,7 @@ let room = {
       step("Answer the snare",
         [setstep(5, 43), setstep(13, 43), listen(2500)],
         "Change at least two steps of the line below. Try G2 on steps 6 and 14.",
-        changed(2),
+        steps_changed(2),
         "G2 is a perfect fifth above C2. In the example the first G leads down to D#2, while the second goes up a fourth to C3."))
   ]
 }

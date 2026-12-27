@@ -637,7 +637,7 @@
    "id": "0281ab4637",
    "text": "One word on every beat, nearly together.",
    "at": [
-    "presets/wild:101 sound(about)"
+    "presets/wild:100 sound(about)"
    ]
   },
   {
@@ -732,7 +732,7 @@
    "id": "02faa5cd5b",
    "text": "Slide turns the string to metal under your finger.",
    "at": [
-    "presets/wild:250 sound(about)"
+    "presets/wild:249 sound(about)"
    ]
   },
   {
@@ -761,7 +761,7 @@
    "id": "030d591539",
    "text": "own; until then it is heard with OUTPUT. With a cord in L or R only, it is heard in the middle.",
    "at": [
-    "libraries/euro-shapers:390 @module about"
+    "libraries/euro-shapers:389 @module about"
    ]
   },
   {
@@ -965,7 +965,7 @@
    "id": "03e1f786d8",
    "text": "The same crack nearer: a drop from nowhere on to the key.",
    "at": [
-    "presets/wild:225 sound(about)"
+    "presets/wild:224 sound(about)"
    ]
   },
   {
@@ -1346,7 +1346,7 @@
    "id": "05b0bc66cf",
    "text": "record, place {i}: its time is a number of ms from the start",
    "at": [
-    "libraries/cube-paths:445 fail"
+    "libraries/cube-paths:481 fail"
    ],
    "vars": [
     "i"
@@ -2157,7 +2157,7 @@
    "id": "08dd7e0d5a",
    "text": "In as the key goes down, out as it comes up. The mod wheel draws the lips round until the air sings the note.",
    "at": [
-    "presets/wild:297 effect(about)"
+    "presets/wild:296 effect(about)"
    ]
   },
   {
@@ -2365,7 +2365,7 @@
    "id": "098dfc2a5e",
    "text": "path: the {what} point {v} is not a place on it",
    "at": [
-    "libraries/cube-paths:387 fail"
+    "libraries/cube-paths:423 fail"
    ],
    "vars": [
     "what",
@@ -3323,7 +3323,7 @@
    "id": "0d54737ea2",
    "text": "1 a pulse as it passes a half; INVERTED is any voltage at INVERT turned over (1 less it).",
    "at": [
-    "libraries/west200-generators:367 @module about"
+    "libraries/west200-generators:366 @module about"
    ]
   },
   {
@@ -3426,7 +3426,7 @@
    "id": "0db8fbeb1c",
    "text": "A windpipe as long as a trombone, a harsh string of pulses down it.",
    "at": [
-    "presets/wild:142 sound(about)"
+    "presets/wild:141 sound(about)"
    ]
   },
   {
@@ -4542,7 +4542,7 @@
    "id": "1165215fb2",
    "text": "One key is one syllable, whistled: slide is breath, pressure widens the sweep.",
    "at": [
-    "presets/wild:122 sound(about)"
+    "presets/wild:121 sound(about)"
    ]
   },
   {
@@ -5442,7 +5442,7 @@
    "id": "15174b64bf",
    "text": "A big rough throat an octave under itself.",
    "at": [
-    "presets/wild:91 sound(about)"
+    "presets/wild:90 sound(about)"
    ]
   },
   {
@@ -5492,7 +5492,7 @@
    "id": "154d377fa1",
    "text": "Waves that break, run up the sand and drag back, with a gull now and then. No two are alike. Low keys are an ocean.",
    "at": [
-    "presets/wild:270 effect(about)"
+    "presets/wild:269 effect(about)"
    ]
   },
   {
@@ -5596,7 +5596,7 @@
    "id": "15be408423",
    "text": "Draws what is at IN, as this patch plays it when a key is struck. TIME is how much of it. THRU passes it on.",
    "at": [
-    "libraries/euro-shapers:356 @module about"
+    "libraries/euro-shapers:355 @module about"
    ]
   },
   {
@@ -5761,7 +5761,7 @@
    "id": "165146cd55",
    "text": "The 212 dodecamodule: a dozen small modules on one panel, what a player needs beside a pair of oscillators. A",
    "at": [
-    "libraries/west200-generators:385 @module about"
+    "libraries/west200-generators:384 @module about"
    ]
   },
   {
@@ -6594,7 +6594,7 @@
    "id": "19e3b15a78",
    "text": "{where}: a place is [x, y, z], each 0 to 127, not {p}",
    "at": [
-    "libraries/cube-paths:14 fail"
+    "libraries/cube-paths:50 fail"
    ],
    "vars": [
     "where",
@@ -6669,7 +6669,7 @@
    "id": "1a05b8707e",
    "text": "A spring tank. The tail is the machine's SPRING insert, put on the rack's track after OUTPUT when this is added; here",
    "at": [
-    "libraries/euro-shapers:331 @module about"
+    "libraries/euro-shapers:330 @module about"
    ]
   },
   {
@@ -7612,7 +7612,7 @@
    "id": "1d806de0e3",
    "text": "rule: \"mix\" or \"step\", not {how}",
    "at": [
-    "libraries/cube:405 fail"
+    "libraries/cube:369 fail"
    ],
    "vars": [
     "how"
@@ -8388,7 +8388,7 @@
    "id": "20524e58e0",
    "text": "Each with its own time, until the wheel makes them listen.",
    "at": [
-    "presets/wild:215 sound(about)"
+    "presets/wild:214 sound(about)"
    ]
   },
   {
@@ -8782,7 +8782,7 @@
    "id": "21b8c82209",
    "text": "Sixteen wings on one note, going round you.",
    "at": [
-    "presets/wild:210 sound(about)"
+    "presets/wild:209 sound(about)"
    ]
   },
   {
@@ -9314,7 +9314,7 @@
    "id": "239a238cec",
    "text": "A crash cymbal run backwards, to arrive two beats after the key. Play it two beats early.",
    "at": [
-    "presets/wild:300 effect(about)"
+    "presets/wild:299 effect(about)"
    ]
   },
   {
@@ -9459,7 +9459,7 @@
    "id": "241f338302",
    "text": "The squeal grows as the wheel slows, then groans, then nothing.",
    "at": [
-    "presets/wild:196 sound(about)"
+    "presets/wild:195 sound(about)"
    ]
   },
   {
@@ -9692,7 +9692,7 @@
    "id": "24bbbd17fa",
    "text": "chip_ticks: a list of 1 to 64 values or places",
    "at": [
-    "libraries/cube:492 fail"
+    "libraries/cube:456 fail"
    ]
   },
   {
@@ -9853,7 +9853,7 @@
    "id": "25303a9935",
    "text": "Filter envelope punch",
    "at": [
-    "libraries/gm-bank:742 control(tip)"
+    "libraries/gm-bank:740 control(tip)"
    ]
   },
   {
@@ -10014,7 +10014,7 @@
    "id": "25baf9faa1",
    "text": "A bird blows a string as long as a cello's, and the string pushes back.",
    "at": [
-    "presets/wild:152 sound(about)"
+    "presets/wild:151 sound(about)"
    ]
   },
   {
@@ -11082,7 +11082,7 @@
    "id": "29e3aff896",
    "text": "path, item {i}: {slice(str(x), 0, 30)} is no place, time or setting",
    "at": [
-    "libraries/cube-paths:59 fail"
+    "libraries/cube-paths:95 fail"
    ],
    "vars": [
     "i",
@@ -12120,7 +12120,7 @@
    "id": "2dd4b29660",
    "text": "Two blades that slap the air, a tail rotor and a turbine, flying round you. The key is how fast it turns.",
    "at": [
-    "presets/wild:276 effect(about)"
+    "presets/wild:275 effect(about)"
    ]
   },
   {
@@ -12340,7 +12340,7 @@
    "id": "2e8b76f243",
    "text": "A stadium: everybody shouting what they like.",
    "at": [
-    "presets/wild:96 sound(about)"
+    "presets/wild:95 sound(about)"
    ]
   },
   {
@@ -12664,7 +12664,7 @@
    "id": "2fb93ffb71",
    "text": "WEST 212 DODECA",
    "at": [
-    "libraries/west200-generators:384 @module"
+    "libraries/west200-generators:383 @module"
    ]
   },
   {
@@ -13489,7 +13489,7 @@
    "id": "3250f55fb4",
    "text": "The way out of the case, to the track, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. With a",
    "at": [
-    "libraries/euro-shapers:366 @module about"
+    "libraries/euro-shapers:365 @module about"
    ]
   },
   {
@@ -13867,7 +13867,7 @@
    "id": "33b4d83ff6",
    "text": "The kick drum is the lungs.",
    "at": [
-    "presets/wild:113 sound(about)"
+    "presets/wild:112 sound(about)"
    ]
   },
   {
@@ -14086,7 +14086,7 @@
    "id": "3489dab8de",
    "text": "A ball over broken ground.",
    "at": [
-    "presets/wild:240 sound(about)"
+    "presets/wild:239 sound(about)"
    ]
   },
   {
@@ -14178,7 +14178,7 @@
    "id": "34df753b9d",
    "text": "Twelve people, one word, none of them quite together.",
    "at": [
-    "presets/wild:76 sound(about)"
+    "presets/wild:75 sound(about)"
    ]
   },
   {
@@ -14307,7 +14307,7 @@
    "id": "3545d3fac1",
    "text": "Struck as a drumhead, it is a bell before it has stopped ringing.",
    "at": [
-    "presets/wild:245 sound(about)"
+    "presets/wild:244 sound(about)"
    ]
   },
   {
@@ -14630,7 +14630,7 @@
    "id": "3657630367",
    "text": "steps_path: a list of places, one a step",
    "at": [
-    "libraries/cube-paths:252 fail"
+    "libraries/cube-paths:288 fail"
    ]
   },
   {
@@ -15689,7 +15689,7 @@
    "id": "39bf58ba26",
    "text": "preamplifier (its drive the detector's SENS) and envelope detector; white noise; a random voltage that wanders and one",
    "at": [
-    "libraries/west200-generators:386 @module about"
+    "libraries/west200-generators:385 @module about"
    ]
   },
   {
@@ -17620,7 +17620,7 @@
    "id": "411f7d2a15",
    "text": "record: two places or more, each [x, y, z, ms] or {at: [x, y, z], t: ms}",
    "at": [
-    "libraries/cube-paths:428 fail"
+    "libraries/cube-paths:464 fail"
    ],
    "vars": [
     "at: [x, y, z], t: ms"
@@ -19167,7 +19167,7 @@
    "id": "46b9fd971f",
    "text": "EURO SCOPE",
    "at": [
-    "libraries/euro-shapers:355 @module"
+    "libraries/euro-shapers:354 @module"
    ]
   },
   {
@@ -19424,7 +19424,7 @@
    "id": "47bd0c43b0",
    "text": "save_path: {x} is a place's name: lay the path through its cube first, save_path(name, along(c, p))",
    "at": [
-    "libraries/cube-paths:543 fail"
+    "libraries/cube-paths:579 fail"
    ],
    "vars": [
     "x"
@@ -19481,7 +19481,7 @@
    "id": "47f6f8c326",
    "text": "stretch_path: a number, 0 or more",
    "at": [
-    "libraries/cube-paths:212 fail"
+    "libraries/cube-paths:248 fail"
    ]
   },
   {
@@ -19768,7 +19768,7 @@
    "id": "490aaf5011",
    "text": "A point drawn along a ridged rail, the ridges passing at the key.",
    "at": [
-    "presets/wild:235 sound(about)"
+    "presets/wild:234 sound(about)"
    ]
   },
   {
@@ -19874,7 +19874,7 @@
    "id": "49a059668c",
    "text": "wrap: the axes are letters x, y and z, not {ch}",
    "at": [
-    "libraries/cube:392 fail"
+    "libraries/cube:356 fail"
    ],
    "vars": [
     "ch"
@@ -20147,7 +20147,7 @@
    "id": "4adfbf902c",
    "text": "A songbird that sings a different phrase every time a key goes down. Every key is another bird: the low ones are owls.",
    "at": [
-    "presets/wild:303 sound(about)"
+    "presets/wild:302 sound(about)"
    ]
   },
   {
@@ -21539,7 +21539,7 @@
    "id": "5040d3d871",
    "text": "It climbs to the note, and runs down when you let go.",
    "at": [
-    "presets/wild:166 sound(about)"
+    "presets/wild:165 sound(about)"
    ]
   },
   {
@@ -21643,7 +21643,7 @@
    "id": "509bffc246",
    "text": "Brass filter cutoff",
    "at": [
-    "libraries/gm-bank:741 control(tip)"
+    "libraries/gm-bank:739 control(tip)"
    ]
   },
   {
@@ -21868,7 +21868,7 @@
    "id": "513f49fd45",
    "text": "path: {len(places)} places; a path holds 16",
    "at": [
-    "libraries/cube-paths:372 fail"
+    "libraries/cube-paths:408 fail"
    ],
    "vars": [
     "len(places)"
@@ -22770,7 +22770,7 @@
    "id": "544548786d",
    "text": "{where}: a time is 0 or more",
    "at": [
-    "libraries/cube-paths:102 fail"
+    "libraries/cube-paths:138 fail"
    ],
    "vars": [
     "where"
@@ -23325,7 +23325,7 @@
    "id": "5657de14c2",
    "text": "Jacks in: IN 1 (the preamplifier), X and Y (the modulator), FILTER, F CV, PULSE IN 1 to 3 (the envelopes; the first",
    "at": [
-    "libraries/west200-generators:389 @module about"
+    "libraries/west200-generators:388 @module about"
    ]
   },
   {
@@ -23631,7 +23631,7 @@
    "id": "575f13bd64",
    "text": "The 208's random voltage source: a new level at each pulse (the key until the pulser is cabled), held until the next,",
    "at": [
-    "libraries/west200-generators:353 @module about"
+    "libraries/west200-generators:352 @module about"
    ]
   },
   {
@@ -23964,7 +23964,7 @@
    "id": "58a65988b4",
    "text": "WEST 208 RANDOM",
    "at": [
-    "libraries/west200-generators:352 @module"
+    "libraries/west200-generators:351 @module"
    ]
   },
   {
@@ -24083,7 +24083,7 @@
    "id": "59256b730f",
    "text": "Four more ways out of the case, 1 to 4, each in stereo with a LEVEL. The bar above the rack sends each to a mixer group of its",
    "at": [
-    "libraries/euro-shapers:389 @module about"
+    "libraries/euro-shapers:388 @module about"
    ]
   },
   {
@@ -24378,7 +24378,7 @@
    "id": "5a4c357088",
    "text": "NEW RIVER: {len(song.sections)} SECTIONS, {len(song.tracks)} TRACKS",
    "at": [
-    "songs/new-river:289 say"
+    "songs/new-river:282 say"
    ],
    "vars": [
     "len(song.sections)",
@@ -24786,7 +24786,7 @@
    "id": "5b9b115a58",
    "text": "A clapper between two brass bells, two seconds on and four off. Tap a key for a ting. The bells are tuned to it.",
    "at": [
-    "presets/wild:291 effect(about)"
+    "presets/wild:290 effect(about)"
    ]
   },
   {
@@ -26587,7 +26587,7 @@
    "id": "61fbed3ea7",
    "text": "EURO SPRINGS",
    "at": [
-    "libraries/euro-shapers:330 @module"
+    "libraries/euro-shapers:329 @module"
    ]
   },
   {
@@ -27233,7 +27233,7 @@
    "id": "64269f9bd2",
    "text": "TIME",
    "at": [
-    "libraries/euro-shapers:360 pot(label)",
+    "libraries/euro-shapers:359 pot(label)",
     "libraries/euro-sound:313 pot(label)"
    ]
   },
@@ -28310,7 +28310,7 @@
    "id": "68056e25ce",
    "text": "mark: a place's name is a word, not starting with a number",
    "at": [
-    "libraries/cube:217 fail"
+    "libraries/cube:210 fail"
    ]
   },
   {
@@ -29824,7 +29824,7 @@
    "id": "6d6e171e91",
    "text": "mark {name}: each axis 0 to 127, not {v}",
    "at": [
-    "libraries/cube:222 fail"
+    "libraries/cube:215 fail"
    ],
    "vars": [
     "name",
@@ -30745,7 +30745,7 @@
    "id": "7079fbb584",
    "text": "A stamping press for lungs, a mouth to say it with.",
    "at": [
-    "presets/wild:201 sound(about)"
+    "presets/wild:200 sound(about)"
    ]
   },
   {
@@ -30879,7 +30879,7 @@
    "id": "70ec679ee5",
    "text": "Vocal tract shape: Ooh to Oh to Ah to Ee",
    "at": [
-    "libraries/gm-bank:680 control(tip)"
+    "libraries/gm-bank:678 control(tip)"
    ]
   },
   {
@@ -32006,7 +32006,7 @@
    "id": "751a5ef7a2",
    "text": "path: the {what} point is a place, 0 to {len(names) - 1}",
    "at": [
-    "libraries/cube-paths:381 fail"
+    "libraries/cube-paths:417 fail"
    ],
    "vars": [
     "what",
@@ -32031,7 +32031,7 @@
    "id": "7542f75961",
    "text": "NO CHANGES CALLED {name}",
    "at": [
-    "libraries/grooves:64 fail"
+    "libraries/grooves:65 fail"
    ],
    "vars": [
     "name"
@@ -32105,7 +32105,7 @@
    "id": "758350fc51",
    "text": "A blast, then the street answers it, and sometimes the bullet glances off a stone. Low keys are cannons.",
    "at": [
-    "presets/wild:279 effect(about)"
+    "presets/wild:278 effect(about)"
    ]
   },
   {
@@ -33102,7 +33102,7 @@
    "id": "7916153a4e",
    "text": "path_named: no path called {want} in the song's library",
    "at": [
-    "libraries/cube-paths:561 fail"
+    "libraries/cube-paths:597 fail"
    ],
    "vars": [
     "want"
@@ -33275,7 +33275,7 @@
    "id": "79b3695142",
    "text": "Four beats a turn out of the chimney.",
    "at": [
-    "presets/wild:181 sound(about)"
+    "presets/wild:180 sound(about)"
    ]
   },
   {
@@ -33360,7 +33360,7 @@
    "id": "79f434a606",
    "text": "are the springs' chirp and its amount.",
    "at": [
-    "libraries/euro-shapers:332 @module about"
+    "libraries/euro-shapers:331 @module about"
    ]
   },
   {
@@ -34506,7 +34506,7 @@
    "id": "7e2bc4b709",
    "text": "drive: a path (a list), by_lfo(n), chip_ticks(list) or none, not {slice(str(mover), 0, 30)}",
    "at": [
-    "libraries/cube:570 fail"
+    "libraries/cube:534 fail"
    ],
    "vars": [
     "slice(str(mover), 0, 30)"
@@ -34764,7 +34764,7 @@
    "id": "7f4c345e5b",
    "text": "drive: an LFO's cube moves along X only (its SHAPE)",
    "at": [
-    "libraries/cube:513 fail"
+    "libraries/cube:477 fail"
    ]
   },
   {
@@ -35702,7 +35702,7 @@
    "id": "82e9c7d633",
    "text": "path: a list of places and times, as [\"low\", 1, \"high\", 2]",
    "at": [
-    "libraries/cube-paths:47 fail"
+    "libraries/cube-paths:83 fail"
    ]
   },
   {
@@ -37033,7 +37033,7 @@
    "id": "87e7d51c47",
    "text": "and one that never stops wandering. Jacks in: PULSE IN. Out: RANDOM, WANDER. Knobs: SPREAD, RATE.",
    "at": [
-    "libraries/west200-generators:354 @module about"
+    "libraries/west200-generators:353 @module about"
    ]
   },
   {
@@ -37061,7 +37061,7 @@
    "id": "87fd4540d8",
    "text": "{where}: a time is bars (a number), \"3 beats\", \"500 ms\" or a division as \"1/8 T\", not {x}",
    "at": [
-    "libraries/cube-paths:127 fail"
+    "libraries/cube-paths:163 fail"
    ],
    "vars": [
     "where",
@@ -37251,7 +37251,7 @@
    "id": "88cf3467b0",
    "text": "Cuivre brass bloom",
    "at": [
-    "libraries/gm-bank:849 control(tip)"
+    "libraries/gm-bank:847 control(tip)"
    ]
   },
   {
@@ -37479,7 +37479,7 @@
    "id": "89c47b1080",
    "text": "A crack a long way off: the high notes come first, then the lake's own.",
    "at": [
-    "presets/wild:220 sound(about)"
+    "presets/wild:219 sound(about)"
    ]
   },
   {
@@ -38149,7 +38149,7 @@
    "id": "8bf7124b3e",
    "text": "Two dozen people who have decided to clap together, on the beat.",
    "at": [
-    "presets/wild:288 effect(about)"
+    "presets/wild:287 effect(about)"
    ]
   },
   {
@@ -38987,7 +38987,7 @@
    "id": "8ec827a54b",
    "text": "path: a time at both ends; one is the way back to the first place",
    "at": [
-    "libraries/cube-paths:346 fail"
+    "libraries/cube-paths:382 fail"
    ]
   },
   {
@@ -39001,7 +39001,7 @@
    "id": "8ed6c9b960",
    "text": "FM4: no ratio {d.ratio} in its table",
    "at": [
-    "libraries/fm:83 fail"
+    "libraries/fm:84 fail"
    ],
    "vars": [
     "d.ratio"
@@ -40428,7 +40428,7 @@
    "id": "93b1addcec",
    "text": "euclid_walk: a list of places to go round",
    "at": [
-    "libraries/cube-paths:235 fail"
+    "libraries/cube-paths:271 fail"
    ]
   },
   {
@@ -40687,7 +40687,7 @@
    "id": "94a75171d7",
    "text": "The same throat, enormous and slow.",
    "at": [
-    "presets/wild:147 sound(about)"
+    "presets/wild:146 sound(about)"
    ]
   },
   {
@@ -40732,7 +40732,7 @@
    "id": "94d2dd95b5",
    "text": "Hold a key and it sings: flourishes round the note, never twice the same.",
    "at": [
-    "presets/wild:127 sound(about)"
+    "presets/wild:126 sound(about)"
    ]
   },
   {
@@ -40945,7 +40945,7 @@
    "id": "9574420d05",
    "text": "stored at each pulse; a balanced modulator; a filter; a mixer of three; three envelope generators; three low pass",
    "at": [
-    "libraries/west200-generators:387 @module about"
+    "libraries/west200-generators:386 @module about"
    ]
   },
   {
@@ -41124,7 +41124,7 @@
    "id": "9601986603",
    "text": "DRIVE",
    "at": [
-    "libraries/euro-shapers:375 pot(label)",
+    "libraries/euro-shapers:374 pot(label)",
     "studios/perform-desk:33 track_knob(label)"
    ]
   },
@@ -41310,7 +41310,7 @@
    "id": "969ee75c5e",
    "text": "An echo. The repeats are the Studio's BBD insert, which goes on the rack's track after OUTPUT when this is added.",
    "at": [
-    "libraries/euro-shapers:316 @module about"
+    "libraries/euro-shapers:315 @module about"
    ]
   },
   {
@@ -41434,7 +41434,7 @@
    "id": "9723519758",
    "text": "gates; and an output amplifier. (Its headset driver is left out: the machine's own output is the headset's.)",
    "at": [
-    "libraries/west200-generators:388 @module about"
+    "libraries/west200-generators:387 @module about"
    ]
   },
   {
@@ -41643,7 +41643,7 @@
    "id": "97da6e148d",
    "text": "A motif said three times, then another.",
    "at": [
-    "presets/wild:132 sound(about)"
+    "presets/wild:131 sound(about)"
    ]
   },
   {
@@ -42126,7 +42126,7 @@
    "id": "9976570597",
    "text": "A stamping press on the beat: valve, ram, the ringing rail.",
    "at": [
-    "presets/wild:171 sound(about)"
+    "presets/wild:170 sound(about)"
    ]
   },
   {
@@ -43588,7 +43588,7 @@
    "id": "9fb6b6e18b",
    "text": "path: {places} places; a path holds 16",
    "at": [
-    "libraries/cube-paths:66 fail"
+    "libraries/cube-paths:102 fail"
    ],
    "vars": [
     "places"
@@ -44773,7 +44773,7 @@
    "id": "a3c564e1fd",
    "text": "by_lfo: LFO 1 to 4, not {n}",
    "at": [
-    "libraries/cube:483 fail"
+    "libraries/cube:447 fail"
    ],
    "vars": [
     "n"
@@ -45422,7 +45422,7 @@
    "id": "a5d527d00c",
    "text": "an LFO's cube has no wrap, rule or origin: those are an operator's",
    "at": [
-    "libraries/cube:438 fail"
+    "libraries/cube:402 fail"
    ]
   },
   {
@@ -45984,7 +45984,7 @@
    "id": "a856eb0ae0",
    "text": "Synth ensemble cutoff",
    "at": [
-    "libraries/gm-bank:722 control(tip)"
+    "libraries/gm-bank:720 control(tip)"
    ]
   },
   {
@@ -46367,7 +46367,7 @@
    "id": "a98946cd97",
    "text": "A small throat, a big noise.",
    "at": [
-    "presets/wild:81 sound(about)"
+    "presets/wild:80 sound(about)"
    ]
   },
   {
@@ -47568,7 +47568,7 @@
    "id": "ae50c6f2ce",
    "text": "point: play the cube first: play_on(c, \"A\")",
    "at": [
-    "libraries/cube:359 fail"
+    "libraries/cube:323 fail"
    ]
   },
   {
@@ -48410,7 +48410,7 @@
    "id": "b12b3b8df8",
    "text": "Short, steep waves on stones, which rattle as the water pulls them back.",
    "at": [
-    "presets/wild:273 effect(about)"
+    "presets/wild:272 effect(about)"
    ]
   },
   {
@@ -48687,7 +48687,7 @@
    "id": "b278cda3e4",
    "text": "axis: \"x\", \"y\" or \"z\", not {which}",
    "at": [
-    "libraries/cube:475 fail"
+    "libraries/cube:439 fail"
    ],
    "vars": [
     "which"
@@ -48697,7 +48697,7 @@
    "id": "b27ec2b9ec",
    "text": "EURO AUX OUT",
    "at": [
-    "libraries/euro-shapers:388 @module"
+    "libraries/euro-shapers:387 @module"
    ]
   },
   {
@@ -49182,7 +49182,7 @@
    "id": "b444cc68b6",
    "text": "{where}: no place called {p} in {c.name}. Mark it first",
    "at": [
-    "libraries/cube:235 fail"
+    "libraries/cube-paths:19 fail"
    ],
    "vars": [
     "where",
@@ -51155,7 +51155,7 @@
    "id": "bb5c18d28c",
    "text": "Lip tension and focus",
    "at": [
-    "libraries/gm-bank:848 control(tip)"
+    "libraries/gm-bank:846 control(tip)"
    ]
   },
   {
@@ -51339,7 +51339,7 @@
    "id": "bbf03dbe16",
    "text": "drive: play the cube first: play_on({c.name}, \"A\")",
    "at": [
-    "libraries/cube:508 fail"
+    "libraries/cube:472 fail"
    ],
    "vars": [
     "c.name"
@@ -52093,7 +52093,7 @@
    "id": "beae263cea",
    "text": "A piano whose strings are a crowd: they take up the note and hold it when it has gone.",
    "at": [
-    "presets/wild:106 sound(about)"
+    "presets/wild:105 sound(about)"
    ]
   },
   {
@@ -52484,7 +52484,7 @@
    "at": [
     "instruments/sub-organ-brass:20 control(tip)",
     "libraries/gm-bank:88 control(tip)",
-    "libraries/gm-bank:723 control(tip)"
+    "libraries/gm-bank:721 control(tip)"
    ]
   },
   {
@@ -52542,7 +52542,7 @@
    "id": "c009e90f18",
    "text": "Three bells on one blast, on the key.",
    "at": [
-    "presets/wild:186 sound(about)"
+    "presets/wild:185 sound(about)"
    ]
   },
   {
@@ -54028,7 +54028,7 @@
    "id": "c5c3bbfa61",
    "text": "Jacks in: IN 1, INVERT. Out: OUT, ENV 1, PULSE 1, INVERTED. Knobs: SENS 1, DECAY 1.",
    "at": [
-    "libraries/west200-generators:368 @module about"
+    "libraries/west200-generators:367 @module about"
    ]
   },
   {
@@ -55815,7 +55815,7 @@
    "id": "cc44d2de50",
    "text": "drive: none stops a whole cube's path; take a route off on MOD",
    "at": [
-    "libraries/cube:525 fail"
+    "libraries/cube:489 fail"
    ]
   },
   {
@@ -56364,7 +56364,7 @@
    "id": "ce35dcb8af",
    "text": "{where}: a place is [x, y, z], each 0 to 127",
    "at": [
-    "libraries/cube-paths:9 fail"
+    "libraries/cube-paths:45 fail"
    ],
    "vars": [
     "where"
@@ -56672,7 +56672,7 @@
    "id": "cf61a00f39",
    "text": "path: no places in it",
    "at": [
-    "libraries/cube-paths:63 fail"
+    "libraries/cube-paths:99 fail"
    ]
   },
   {
@@ -57777,7 +57777,7 @@
    "id": "d32412f940",
    "text": "drive: the sound has four paths, its most",
    "at": [
-    "libraries/cube:592 fail"
+    "libraries/cube:556 fail"
    ]
   },
   {
@@ -57942,7 +57942,7 @@
    "id": "d3b40cf0ba",
    "text": "mirror_path: the axes are letters x, y and z, not {ch}",
    "at": [
-    "libraries/cube-paths:178 fail"
+    "libraries/cube-paths:214 fail"
    ],
    "vars": [
     "ch"
@@ -58185,7 +58185,7 @@
    "id": "d4ac68169d",
    "text": "Lightning heard from the other end of the Earth, again and again.",
    "at": [
-    "presets/wild:230 sound(about)"
+    "presets/wild:229 sound(about)"
    ]
   },
   {
@@ -59097,7 +59097,7 @@
    "id": "d7f227e63e",
    "text": "A disc sings when it is pressed: slide changes its note, pressure warps it.",
    "at": [
-    "presets/wild:191 sound(about)"
+    "presets/wild:190 sound(about)"
    ]
   },
   {
@@ -59282,7 +59282,7 @@
    "id": "d89ec920a6",
    "text": "Teeth in mesh on the note, the shaft on the beat.",
    "at": [
-    "presets/wild:161 sound(about)"
+    "presets/wild:160 sound(about)"
    ]
   },
   {
@@ -59683,7 +59683,7 @@
    "id": "d9feb46e56",
    "text": "One shot far off in the hills, and the hills for a long time after.",
    "at": [
-    "presets/wild:282 effect(about)"
+    "presets/wild:281 effect(about)"
    ]
   },
   {
@@ -60952,7 +60952,7 @@
    "id": "deb6119b02",
    "text": "A pleased house, every pair of hands its own. Low keys fill a hall, high ones a club. Let go and they stop one by one.",
    "at": [
-    "presets/wild:285 effect(about)"
+    "presets/wild:284 effect(about)"
    ]
   },
   {
@@ -61083,7 +61083,7 @@
    "id": "df1dd882aa",
    "text": "Choir ensemble width",
    "at": [
-    "libraries/gm-bank:682 control(tip)"
+    "libraries/gm-bank:680 control(tip)"
    ]
   },
   {
@@ -61829,7 +61829,7 @@
    "id": "e1cd21a204",
    "text": "{where}: a leg of {t.ms} ms; ten minutes at most",
    "at": [
-    "libraries/cube-paths:140 fail"
+    "libraries/cube-paths:176 fail"
    ],
    "vars": [
     "where",
@@ -62626,7 +62626,7 @@
    "id": "e50113b95f",
    "text": "A finger slides along a wound string and lands. Never the same slide twice. The squeak and the note follow the key.",
    "at": [
-    "presets/wild:294 effect(about)"
+    "presets/wild:293 effect(about)"
    ]
   },
   {
@@ -62670,7 +62670,7 @@
    "id": "e537160554",
    "text": "Glottal Rd: pressed to breathy",
    "at": [
-    "libraries/gm-bank:681 control(tip)"
+    "libraries/gm-bank:679 control(tip)"
    ]
   },
   {
@@ -62845,7 +62845,7 @@
    "id": "e5ca70ba72",
    "text": "cord in one of them only, it is heard in the middle. DRIVE rounds the top off. LEFT and RIGHT are what goes to the track. One case has one.",
    "at": [
-    "libraries/euro-shapers:367 @module about"
+    "libraries/euro-shapers:366 @module about"
    ]
   },
   {
@@ -63136,7 +63136,7 @@
    "id": "e6a3379add",
    "text": "Set the time and the feedback on that insert. TONE darkens what goes to it, and SEND turns it up.",
    "at": [
-    "libraries/euro-shapers:317 @module about"
+    "libraries/euro-shapers:316 @module about"
    ]
   },
   {
@@ -63263,7 +63263,7 @@
    "id": "e70e215ce9",
    "text": "stores the random voltage), G IN 1 to 3 and CV 1 to 3 (the gates), MIX 1 to 3. Out: PRE, ENV 1, PULSE 1, NOISE,",
    "at": [
-    "libraries/west200-generators:390 @module about"
+    "libraries/west200-generators:389 @module about"
    ]
   },
   {
@@ -63626,7 +63626,7 @@
    "id": "e83acd2c4e",
    "text": "record, place {i}: [x, y, z, ms] or {{at: [x, y, z], t: ms}}, not {slice(str(q), 0, 30)}",
    "at": [
-    "libraries/cube-paths:439 fail"
+    "libraries/cube-paths:475 fail"
    ],
    "vars": [
     "i",
@@ -63729,7 +63729,7 @@
    "id": "e8964746be",
    "text": "The 208's preamplifier, envelope detector and inverter. OUT is IN louder by SENS 1 and driven, ENV 1 its level, PULSE",
    "at": [
-    "libraries/west200-generators:366 @module about"
+    "libraries/west200-generators:365 @module about"
    ]
   },
   {
@@ -64193,7 +64193,7 @@
    "id": "e9f5ba8df6",
    "text": "People shouting into a bell, and only the bell is heard.",
    "at": [
-    "presets/wild:256 sound(about)"
+    "presets/wild:255 sound(about)"
    ]
   },
   {
@@ -64259,7 +64259,7 @@
    "id": "ea36933d5d",
    "text": "WEST 208 DETECT",
    "at": [
-    "libraries/west200-generators:365 @module"
+    "libraries/west200-generators:364 @module"
    ]
   },
   {
@@ -64359,7 +64359,7 @@
    "id": "ea762fcf24",
    "text": "One stroke of the press, tuned: a rail, a bar or a plate.",
    "at": [
-    "presets/wild:176 sound(about)"
+    "presets/wild:175 sound(about)"
    ]
   },
   {
@@ -64530,7 +64530,7 @@
    "id": "eb170318a7",
    "text": "drive: the chip's registers move oscillators, not an LFO",
    "at": [
-    "libraries/cube:553 fail"
+    "libraries/cube:517 fail"
    ]
   },
   {
@@ -64959,7 +64959,7 @@
    "id": "ec91e9e64f",
    "text": "One person, one word, cut short and played at any pitch.",
    "at": [
-    "presets/wild:70 sound(about)"
+    "presets/wild:69 sound(about)"
    ]
   },
   {
@@ -65609,7 +65609,7 @@
    "id": "eedbe99ebc",
    "text": "A voice from a murmur to a yell: slide is effort, pressure breaks it up.",
    "at": [
-    "presets/wild:86 sound(about)"
+    "presets/wild:85 sound(about)"
    ]
   },
   {
@@ -65849,7 +65849,7 @@
    "id": "efea66e8f2",
    "text": "path, item {i}: two times in a row",
    "at": [
-    "libraries/cube-paths:320 fail"
+    "libraries/cube-paths:356 fail"
    ],
    "vars": [
     "i"
@@ -66640,7 +66640,7 @@
    "id": "f2ba51e830",
    "text": "Both halves sing: an interval, and the notes between them.",
    "at": [
-    "presets/wild:137 sound(about)"
+    "presets/wild:136 sound(about)"
    ]
   },
   {
@@ -67316,7 +67316,7 @@
    "id": "f54aa611a3",
    "text": "EURO ECHO",
    "at": [
-    "libraries/euro-shapers:315 @module"
+    "libraries/euro-shapers:314 @module"
    ]
   },
   {
@@ -67405,7 +67405,7 @@
    "id": "f5900cca93",
    "text": "{where}: a leg of {round(ms)} ms at {song.bpm} BPM; ten minutes at most",
    "at": [
-    "libraries/cube-paths:153 fail"
+    "libraries/cube-paths:189 fail"
    ],
    "vars": [
     "where",
@@ -68457,7 +68457,7 @@
    "id": "f9c67fa5bd",
    "text": "{where}: wants a cube, made by cube()",
    "at": [
-    "libraries/cube:208 fail"
+    "libraries/cube-paths:9 fail"
    ],
    "vars": [
     "where"
@@ -68798,7 +68798,7 @@
    "id": "fabcd024b3",
    "text": "WANDER, STORED, X BY Y, FILTERED, OUT 1 to 3 and PEAK 1 to 3 (the envelopes), G OUT 1 to 3, MIX.",
    "at": [
-    "libraries/west200-generators:391 @module about"
+    "libraries/west200-generators:390 @module about"
    ]
   },
   {
@@ -69202,7 +69202,7 @@
    "id": "fc3102b311",
    "text": "origin_at: each axis -127 to 127, not {v}",
    "at": [
-    "libraries/cube:423 fail"
+    "libraries/cube:387 fail"
    ],
    "vars": [
     "v"
@@ -69994,7 +69994,7 @@
    "id": "ff2552d226",
    "text": "EURO OUTPUT",
    "at": [
-    "libraries/euro-shapers:365 @module"
+    "libraries/euro-shapers:364 @module"
    ]
   },
   {

@@ -47,7 +47,6 @@ end
 let AH = 0
 let YEAH = 1
 let HEY = 2
-let GO = 3
 let WOO = 5
 let OI = 6
 let HUH = 8

@@ -1,7 +1,8 @@
 # The grooves many genres share (THE LIBRARY's, spec 50), each named after the first genre that plays it: the changes
 # players know by name, drum patterns, and sets of three themes (bass, third chair, lead). A genre's script says
-# drums(drums_house()) or themes(themes_house()) where it plays one of these. use "grooves" (with "genres": a
-# pattern here may be said in its words, four(), backbeat(), spread(5, 16, 0))
+# drums(drums_house()) or themes(themes_house()) where it plays one of these. use "grooves" (a pattern here may be
+# said in the words of "genres": four(), backbeat(), spread(5, 16, 0))
+use "genres"
 
 # ---- the changes: a bar a chord, numerals of the mode
 def cycle(name)

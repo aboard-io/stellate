@@ -83,7 +83,8 @@ export function rewriter(C) {
     let now = named(id); if (!has(now)) return all;
     // (pattern.len may be a list's length: a command only where it is quoted alone or given something)
     if (now !== id && !/^\s+[A-Za-z]\w*=/.test(tail) && !(/^['"`]/.test(tail) && /['"`]$/.test(all.slice(0, lead.length) || text.slice(at - 1, at)))) now = id;
-    const KEY = /(?<=[\s'"`{])([A-Za-z]\w*)=(?![=>])/g, old = [...tail.matchAll(KEY)].some(m => short(now, m[1]));
+    // (command('track.level'), t = 0: the program's own code after it, no argument)
+    const KEY = /(?<=[\s'"`{])([A-Za-z]\w*)=(?![=>])/g, old = !/^(['"`])\)/.test(tail) && [...tail.matchAll(KEY)].some(m => short(now, m[1]));
     return lead + now + (old ? tail.replace(KEY, (a, k) => wordOf(now, k) + '=') : tail);
   });
 
@@ -228,7 +229,7 @@ export function places() {
   const out = /** @type {string[]} */ (['README.md']);
   const walk = (/** @type {string} */ dir, /** @type {RegExp} */ want, /** @type {RegExp | null} */ not = null) => { for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) { const p = dir + '/' + e.name; if (not?.test(p)) continue; if (e.isDirectory()) walk(p, want, not); else if (want.test(e.name)) out.push(p); } };
   walk('ui/spl', /\.(spl|md)$/); walk('ui/tutorials', /\.(spl|md|json)$/); walk('ui/docs', /\.md$/, /\/ref\/|search\.json/); walk('tools/manual/data', /\.json$/); walk('ui/table', /\.(spl|md|json|js)$/, /vendor/);
-  walk('ui/os', /\.js$/, /later-index|catalog-en|micro-ported/); walk('ui/kit', /\.js$/, /vendor|three/); walk('ui/library-kinds', /\.(js|json)$/); walk('docs', /\.md$/, /\/llm\/|SPL-REVIEW/); walk('tests', /\.(m?js|spl)$/, /fixtures|spl-v2/); walk('ui/locales', /spl\.ftl$/);
+  walk('ui/os', /\.js$/, /later-index|catalog-en|micro-ported/); walk('ui/kit', /\.js$/, /vendor|three/); walk('ui/library-kinds', /\.(js|json)$/); walk('docs', /\.md$/, /\/llm\/|SPL-REVIEW/); walk('tests', /\.(m?js|spl)$/, /fixtures|spl-v2|spl-lint/); walk('ui/locales', /spl\.ftl$/);
   for (const e of fs.readdirSync(path.join(ROOT, 'ui'))) if (/\.js$/.test(e) && !/^(later-index|catalog|s88engine)/.test(e)) out.push('ui/' + e);
   for (const e of fs.readdirSync(path.join(ROOT, 'tools'))) if (/\.(m?js)$/.test(e) && !/^spl-one/.test(e)) out.push('tools/' + e);
   return out.sort();

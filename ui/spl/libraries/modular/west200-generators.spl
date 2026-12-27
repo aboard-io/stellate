@@ -328,7 +328,6 @@ end
 # Two random voltages of module M, 0 to 1: one that wanders, a new aim RATE times a second, and one stored at each
 # pulse of TRIG, any level SPREAD (0 to 1) round the middle. Returns {fluct, stored}, their jacks
 def chance(m, trig, wanders, stores)
-  let j = {}
   let n = node(m, "n", "NOISE", {}, {}, {})
   let mid = node(m, "mid", "NUMBER", {}, {}, {})
   let d = node(m, "wander", "DRIFT", {}, {}, {rate: "RATE"})

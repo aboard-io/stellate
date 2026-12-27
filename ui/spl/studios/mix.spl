@@ -15,7 +15,7 @@ let room = {
     because("All the faders start down. Bring in the drums alone so you have a steady level to compare with each new part.",
       mixstep("Drums first", 0, "level", 80,
         "Drag the DRUMS fader up to about three quarters.",
-        between(0, 70, 92),
+        level_between(0, 70, 92),
         "Pick out the low kick and the higher hats. Listen for both again as the mix fills up.")),
     because("The kick and bass share low frequencies. If the bass covers the start of the kick, it gets harder to follow the beat.",
       mixstep("Balance bass and drums", 1, "level", 70,
