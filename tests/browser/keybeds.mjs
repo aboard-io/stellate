@@ -8,9 +8,9 @@ import { chromium, home } from './site.mjs';
 import { room, whole } from './room.mjs';
 
 const only = process.argv.slice(2).filter(a => !/^https?:/.test(a)), shots = process.env.SHOTS, SAY = !!process.env.SAY;
-const card = (tab, t) => async p => {
+const card = (tab, t, wide = false) => async p => { // (wide: all of the instrument's cards, as its All button shows them)
   await p.evaluate(() => window.S88Surface.visit('song', 0)); await p.waitForTimeout(400);
-  await p.evaluate(([tab, t]) => { const U = window.S88Daw.ui; U.tab = tab; U.t = t; U.shut = false; window.S88Daw.paint(); }, [tab, t]);
+  await p.evaluate(([tab, t, wide]) => { const U = window.S88Daw.ui; U.wide = wide; U.tab = tab; U.t = t; U.shut = false; window.S88Daw.paint(); }, [tab, t, wide]);
   await p.waitForTimeout(500);
 };
 const lesson = step => async p => {
@@ -39,7 +39,7 @@ const PLACES = [
   ['colour-lesson', 'studio:colour-blend', '.co-white', '.co-black', lesson(5)],
   ['sight', 'learn:sight', '.sr-piano .white', '.sr-piano .black'],
   ['playing', null, '.py-w', '.py-b', card('moves', 5)],
-  ['zones', null, '.kb-w', '.kb-b', card('sound', 2)],
+  ['zones', null, '.kb-w', '.kb-b', card('sound', 2, true)],
 ];
 /** what is there: each black key against the two white ones it stands between */
 const measure = (p, white, black, up) => p.evaluate(([white, black, up]) => {
