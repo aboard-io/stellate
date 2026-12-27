@@ -65,6 +65,7 @@
     "S88ChordWhy",
     "S88Chance",
     "S88Accompany",
+    "S88TuningLine",
     "S88Scale"
    ],
    "uses": [
@@ -89,6 +90,7 @@
     "chord-why.js",
     "chance.js",
     "chord-line.js",
+    "tuning-line.js",
     "accompany.js"
    ]
   },
@@ -409,6 +411,7 @@
     "common.js",
     "song.js",
     "chords.js",
+    "tunings.js",
     "theory.js",
     "mod.js",
     "desk.js",

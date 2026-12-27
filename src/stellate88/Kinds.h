@@ -97,6 +97,8 @@ struct Ctl {
     double beat = 0;             // quarter notes since the song's start, at this block's first sample
     bool running = false;        // the song plays
     int root = 0;                // the song's key, 0 C .. 11 B (a bagpipe's drones stand on it)
+    const float* keys = nullptr; // the track's tuning: each key's pitch as a fractional note, or null (equal, A 440)
+    double keyHz(int k) const { return 440 * s88m::pow(2.0, ((keys != nullptr ? double(keys[k]) : double(k)) - 69) / 12.0); }
     double key = 440;            // the note's own pitch, bend and glide in it, whatever RATIO, FINE or FIXED make of hz
     bool fed = false;            // the algorithm feeds the operator another that sounds (SPECTRA's CROSS takes it as its tone)
     // semitones the glide has still to go to its key, bend and tuning left out (0 there; NOT_TOLD by who knows of no glide)

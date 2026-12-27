@@ -91,7 +91,7 @@ function step(ms) {
     if (!off && sounds === false && t - t0 > 0.3) { dark(); run(); return; }
   }
   const secs = pace.due(ms); if (!secs || !on.host.offsetParent) { run(); return; }
-  const still = T().still(), fall = Math.exp(-secs / FADE); how.f0 = 440 * 2 ** (((note || held[held.length - 1] || 60) - 69) / 12);
+  const still = T().still(), fall = Math.exp(-secs / FADE); { const n = note || held[held.length - 1] || 60; how.f0 = 440 * 2 ** (((root.S88TuningLine && root.S88?.song ? root.S88TuningLine.pitchOf(root.S88.song, null, n) ?? n : n) - 69) / 12); }
   const guess = said ? null : reckon(t);
   on.live.forEach((l, i) => {
     const s = on.state[i]; let v = 0, blind = false; if (l.hear) { l.hear(said && Q().engine(on.frame, on.plan.at[i], got) ? got.last : null); return; }

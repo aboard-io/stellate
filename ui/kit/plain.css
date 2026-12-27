@@ -146,6 +146,23 @@
 .lock-row { display: flex; gap: 6px; flex: 1 1 auto; align-items: center; min-width: 0 }
 .lock-b { min-width: 0; flex: 0 1 auto } .lock-b small { color: var(--pl-soft); font-size: 14px; font-weight: 500 } .lock-b > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis }
 .pl .pl-pop > button.lock-own { flex-wrap: wrap; row-gap: 0 } .pl-pop > button.lock-own em { flex: 1 0 100%; font-style: normal; font-weight: 500; font-size: 14px; color: var(--pl-soft); white-space: normal }
+
+/* a line that is typed: chords (ui/chord-flow.js), a tuning (ui/tuning-ui.js) */
+.ch-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: end; padding: 0 0 6px }
+.ch-line label { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px; align-items: center; font-weight: 600; font-size: 14px }
+.ch-line .ch-type { min-width: 0; width: 100%; height: var(--tap, 42px); box-sizing: border-box; padding: 0 12px; border: 1px solid #8a9090; border-radius: 6px; background: #fff; color: #16201f; font: 500 15px/1.2 ui-monospace, Menlo, monospace }
+.ch-line .ch-type[aria-invalid=true] { border-color: #b3261e }
+.ch-line .ch-says { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 18px; color: #4a5554 }
+.ch-line .ch-says.bad { color: #a01c15; font-weight: 600 }
+.pl-pop .ch-line { padding: 6px 12px; width: 420px; max-width: calc(100vw - 24px); box-sizing: border-box }
+.pl-pop .ch-line label { grid-template-columns: minmax(0, 1fr); gap: 3px }
+.pl-pop .ch-line .pl-b { height: var(--tap, 42px); background: #e6eaea; border-radius: 6px }
+/* the note the song is tuned from, and the pitches people tune to */
+.tu-from { display: grid; gap: 8px; padding: 2px 8px 6px; width: 340px; max-width: calc(100vw - 32px); box-sizing: border-box }
+.tu-from .tu-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 4px }
+.tu-from .tu-chips .pl-b { min-width: 0; padding-inline: 4px }
+.tu-from .ch-says { margin: 0; font-size: 13px; line-height: 18px; color: #4a5554 }
+@media (max-width: 640px) { .ch-line label { grid-template-columns: minmax(0, 1fr); gap: 3px } .ch-line .ch-type { font-size: 16px } }
 /* the key and the scale (ui/scale-pick.js) */
 .sc-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 3px 6px 6px }
 .sc-form { display: flex; gap: 6px; padding: 3px 6px }

@@ -1676,7 +1676,7 @@ repl-cmd-test = Write a test, or run the ones you wrote or the machine's own
 # What the typed command track does.
 repl-cmd-track = Select a track by number or name; add, rename or remove one
 # What the typed command tuning does.
-repl-cmd-tuning = Set song alternate tuning or temperament (just, pythagorean, meantone, 19 equal, rast, pelog, slendro)
+repl-cmd-tuning = Tune the song: equal steps, ratios, cents, a chain of fifths or a name, and the pitch of its A
 # What the typed command undo does.
 repl-cmd-undo = Undo the last edit
 # What the typed command unit does.

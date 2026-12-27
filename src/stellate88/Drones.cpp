@@ -54,7 +54,7 @@ void control(Mem m, const Ctl& c, bool first) {
     const double sr = c.sr;
     // the tenor nearest the F# under middle C to the F over it, on the song's key
     const int root = ((c.root % 12) + 12) % 12, key = root >= 6 ? 48 + root : 60 + root;
-    const double hz = o.fixed ? clip(o.hz, 60, 1000) : 440 * s88m::pow(2.0, (key - 69) / 12.0);
+    const double hz = o.fixed ? clip(o.hz, 60, 1000) : c.keyHz(key);
     if (first) {
         cycle(m.buf, hz, .21 + .1 * (1 - o.damp / 100), .55, 2600, sr);
         cycle(m.buf + WAVE, hz / 2, .13 + .06 * (1 - o.damp / 100), .5, 2100, sr);

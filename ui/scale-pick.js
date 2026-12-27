@@ -37,7 +37,7 @@ function open(el, more = []) {
     const r = R.read(field.value, S()); says.textContent = r.error ? seen.length ? '' : r.error : r.name + ': ' + r.steps.map(v => Math.round(v * 100) / 100).join(' ');
   };
   field.oninput = draw; draw();
-  menu(el, [{ head: msg('app-key') }, keys, { head: msg('app-scale') },
+  menu(el, [{ head: msg('app-key') }, keys, ...W.S88TuningUi.section(el), { head: msg('app-scale') },
     h('form', { class: 'sc-form', onsubmit: e => { e.preventDefault(); if (field.value.trim()) use(field.value.trim()); } }, field, h('button', { class: 'pl-b' }, msg('scale-use'))), says, list, ...more], { label: msg('app-key-and-scale') });
   if (!World.all('scale').length && A.worldReady) A.worldReady().then(() => { all.splice(0, all.length, ...families()); draw(); });
 }

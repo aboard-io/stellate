@@ -7,8 +7,9 @@ const UI = path.join(__dirname, '../ui');
 
 /** @param {number} rate */
 module.exports = async function offline(rate) {
-  const wasmBinary = fs.readFileSync(path.join(UI, 's88engine.wasm'));
-  const m = await require('../ui/s88engine.js')({ wasmBinary, print() {}, printErr() {} });
+  const base = path.resolve(process.env.S88_ENGINE_DIR || UI, 's88engine'); // (S88_ENGINE_DIR=build/heap: a build of your own)
+  const wasmBinary = fs.readFileSync(base + '.wasm');
+  const m = await require(base + '.js')({ wasmBinary, print() {}, printErr() {} });
   const text = (/** @type {string} */ s) => {
     const n = m.lengthBytesUTF8(s) + 1,
       p = m._malloc(n);

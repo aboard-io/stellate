@@ -41,8 +41,8 @@ KA.detect = (/** @type {Float32Array | number[]} */ buf, /** @type {number} */ r
   const hz = rate / (p + Math.max(-1, Math.min(1, off)));
   return hz >= KA.LO_HZ * 0.9 && hz <= KA.HI_HZ * 1.1 ? { hz, clarity: Math.min(1, b) } : null;
 };
-// a frequency as a note, with its fraction (A4, 440 Hz, is 69)
-KA.midi = (/** @type {number} */ hz) => 69 + 12 * Math.log2(hz / 440);
+// a frequency as a note, with its fraction (A4 is 69, at whatever pitch the song's A is)
+KA.midi = (/** @type {number} */ hz) => 69 + 12 * Math.log2(hz / 440) - window.S88TuningLine.shift(window.S88.song, null);
 // a sung note moved by octaves to the one nearest the note it is held against: anyone sings in their own octave
 KA.fold = (/** @type {number} */ m, /** @type {number} */ to) => m - 12 * Math.round((m - to) / 12);
 // how far off, in semitones, octaves apart counting as the same

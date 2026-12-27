@@ -40,6 +40,7 @@
   "daw-settings.js",
   "daw-parts.js",
   "daw-words.js",
+  "tuning-ui.js",
   "lock-pick.js",
   "daw-note-space.js",
   "daw-note-hands.js",

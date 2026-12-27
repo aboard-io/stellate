@@ -71,10 +71,12 @@ struct Fx final : Unit {
         Clock c; c.sr = sr; c.bpm = bpm; c.inc16 = step * 4; c.running = true; // (the beat runs on when the song is stopped)
         c.pos16 = (beat + step * (since - BLOCK)) * 4;
         FxCtx x; x.pos16 = c.pos16; x.inc16 = c.inc16; x.bpm = bpm; x.running = true;
-        if (slot.type==INS_PITCHFIX) x.tune=tuning;
+        x.tune = tuning;
         x.keyPc = tuned->key; x.scale = tuned->scale; x.seed = 0x5338u;
         x.held = held; x.velocity = vel;
-        x.note = int(std::lround(69 + 12 * s88m::log2(std::max(1.0, hz) / 440)));
+        const double at = 69 + 12 * s88m::log2(std::max(1.0, hz) / 440);
+        x.note = int(std::lround(at));
+        if (tuning != nullptr) for (int k = x.note = 0; k < 128; ++k) if (std::fabs(tuning[k] - at) < std::fabs(tuning[x.note] - at)) x.note = k; // (the key that sounds it)
         const bool keyed = plug(Key);
         x.side = keyed ? side : nullptr;
         const bool given = loudest(inL, inR) > FLOOR;

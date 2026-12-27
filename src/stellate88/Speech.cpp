@@ -1294,6 +1294,14 @@ void Choir::release() {
     else released = true;
 }
 
+// the key of a tuning that sounds nearest a pitch (both as fractional notes)
+static double nearestKey(const float* keys, double m) {
+    if (keys == nullptr) return std::round(m);
+    double best = keys[0];
+    for (int k = 1; k < 128; ++k) if (std::fabs(keys[k] - m) < std::fabs(best - m)) best = keys[k];
+    return best;
+}
+
 void Choir::control(int count, const ChoirCtl& ctl) {
     if (!on) return;
     c = ctl;
@@ -1314,7 +1322,7 @@ void Choir::control(int count, const ChoirCtl& ctl) {
         if (foldOct != 0) c.hz *= s88m::exp2(double(foldOct));
     }
     // SNAP: the pitch snapped to the semitone (a slide or a bend steps), before COARSE and FINE
-    if (snap) { const double m = 69 + 12 * s88m::log2(std::max(1.0, c.hz) / 440); c.hz = 440 * s88m::exp2((std::round(m) - 69) / 12); c.overshoot = 0; c.legato = 0; }
+    if (snap) { const double m = 69 + 12 * s88m::log2(std::max(1.0, c.hz) / 440); c.hz = 440 * s88m::exp2((nearestKey(c.keys, m) - 69) / 12); c.overshoot = 0; c.legato = 0; }
     if (c.tune != 0) c.hz *= s88m::exp2(double(c.tune) / 12);
     // the doomed workstation's singers: pushed sharp, a sing-song bounce on each note, a nose, rounded vowels
     if (sharp != 0) c.hz *= s88m::exp2(double(sharp) / 1200);

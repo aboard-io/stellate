@@ -156,7 +156,7 @@ function notesOf(tr, t) {
 /** the sound of track T alone, with what of the song it is made of. Its effects are left out: they stay when it is replaced */
 function alone(t, pad) {
   const s = song(), tr = s.tracks[t], one = Audition.sample(() => [], { notes: [] }, { bpm: s.bpm });
-  for (const k of ['micro', 'tables', 'cubes', 'paths', 'tuning', 'machine']) if (s[k] !== undefined) one[k] = clone(s[k]);
+  for (const k of ['micro', 'tables', 'cubes', 'paths', 'tuning', 'ref', 'machine']) if (s[k] !== undefined) one[k] = clone(s[k]);
   const patterns = one.tracks[0].patterns;
   one.tracks[0] = { ...clone(tr), patterns, sends: [0, 0, 0], mute: 0, solo: 0, free: 0, freeze: null,
     inserts: clone((tr.inserts || []).filter(x => W.S88Hosts.brought(x))) };

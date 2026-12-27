@@ -500,7 +500,7 @@ public:
         double hz = shiftHz(p[0]);
         if (pick(p[3], 2) == 1) { // NOTE
             const double s = (clampf(p[0], 0, 100) - 50) / 50;
-            const double note = c.note >= 0 ? 440 * s88m::exp2((c.note - 69) / 12.0) : 220;
+            const double note = c.note >= 0 ? 440 * s88m::exp2(((c.tune && c.note < 128 ? double(c.tune[c.note]) : double(c.note)) - 69) / 12.0) : 220;
             hz = note * 2 * s;
         }
         const float fbk = 0.9f * u01(p[1]), sp = u01(p[2]);

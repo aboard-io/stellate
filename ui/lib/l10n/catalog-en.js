@@ -4021,7 +4021,7 @@ repl-cmd-swing = Set global groove swing amount (50 straight .. 75 hard)
 repl-cmd-tempo = Bend the tempo: a point at a bar and how it goes on to the next, or a swell in every bar
 repl-cmd-test = Write a test, or run the ones you wrote or the machine's own
 repl-cmd-track = Select a track by number or name; add, rename or remove one
-repl-cmd-tuning = Set song alternate tuning or temperament (just, pythagorean, meantone, 19 equal, rast, pelog, slendro)
+repl-cmd-tuning = Tune the song: equal steps, ratios, cents, a chain of fifths or a name, and the pitch of its A
 repl-cmd-undo = Undo the last edit
 repl-cmd-unit = Give every note you write one length, over as many bars as it takes. off: a bar is shared by what is in it
 repl-cmd-up = Transpose active pattern up by semitones
@@ -6653,6 +6653,25 @@ tuning-interval = { $top ->
        *[other] { $from } to { $to }
     }
 tuning-its-own = Its own
+tuning-from = Tuned from
+tuning-from-about = Move the pitch that every note is tuned from, to play along with an old recording, an organ or a choir. Drums and recorded audio stay as they are.
+tuning-from-how = Type a pitch in hertz, such as 432, or a note and its pitch, such as C 256.
+tuning-line = Type a tuning
+tuning-line-write = Tune
+tuning-line-how = Try 19 equal, 13 of 3/1, 9/8 5/4 4/3 3/2 5/3 15/8, harmonics 8-16, fifths 696.6 x12, meantone or A=415.
+tuning-line-from = { $note } is { $hz } Hz.
+tuning-line-steps-of = Steps of { $step } cents, one a key. They never meet an octave, so every register has its own colour.
+tuning-line-even = { $whole ->
+    [yes] { $count } even steps of { $step } cents to the octave. They are all alike, so a tune can start on any key.
+   *[other] { $count } even steps of { $step } cents, repeating after { $turn } cents. There is no octave: the same note never comes back higher up.
+  }
+tuning-line-uneven = { $whole ->
+    [yes] { $count } notes to the octave, { $least } to { $most } cents apart. Uneven steps make some keys sweeter than others.
+   *[other] { $count } notes, { $least } to { $most } cents apart, repeating after { $turn } cents. There is no octave: the same note never comes back higher up.
+  }
+tuning-line-octave = An octave is { $keys } keys wide.
+tuning-open-room = See it as a ring
+tuning-save-map = Save its key map
 tuning-its-steps = Its steps
 tuning-key = { $name } · { $degree }/{ $steps } · { $cents }¢ from root
 tuning-key-offset = { tuning-key } ({ $offset } vs { $note })
@@ -8681,6 +8700,7 @@ lock-set-tip = Choose the lines that notes are drawn to on this track: the key, 
 lock-unknown = No scale or tuning is called that.
 lock-waits = The scales are still loading. Try again in a moment.
 lock-title = Lines
+lock-type = Type a tuning
 lock-pull = Pull
 lock-pull-about = How strongly a line is drawn to the nearest note. At 0 it stays where your hand put it. A glide stays a glide at any strength.
 lock-grid = Grid

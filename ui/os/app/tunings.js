@@ -1,0 +1,73 @@
+// The song's pitches by hand (docs/ARCHITECTURE.md, "Tunings"): a tuning typed as a line, and the note the song is tuned from.
+//   tuning.write  a line (os/music/tuning-line.js reads it) put on the song, on one track, or on the lines its notes are drawn to
+//   song.ref      the reference: a note, and the pitch it sounds at. A 440 unless it is changed; every other key goes with it
+// Each is one step to undo. The tunings that have names are D.TUNINGS (os/core/defs.js).
+(function () {
+'use strict';
+const { S88: M, S88App: A, S88Ops: O, S88C: C, S88Host: Host, S88TuningLine: T } = window;
+/** @typedef {Record<string, any>} Args */
+const WHERE = ['song', 'track', 'lock'];
+
+const there = (/** @type {CommandCtx} */ c, /** @type {Args} */ a) => (a.where === 'track' && c.tr && c.tr.tuning) || c.s.tuning || null;
+/** a line as it would be put there @param {CommandCtx} c @param {Args} a @returns {any} */
+const read = (c, a) => T.read(a.text, { key: c.s.key || 0, now: there(c, a) });
+/** why a line cannot be put there, or nothing @param {CommandCtx} c @param {Args} a */
+const wrong = (c, a) => {
+  const where = a.where || 'song'; if (!WHERE.includes(where)) return 'Tune the song, a track, or the lock';
+  if (where !== 'song' && !c.tr) return 'Choose a track first.';
+  if (where !== 'song' && c.tr.mode === 3) return 'Drums keep their own pitches.';
+  if (typeof a.text !== 'string') return 'Type a tuning, such as 19 equal, or 9/8 5/4 4/3 3/2 5/3 15/8.';
+  const r = read(c, a); return r.error || (where === 'lock' && r.t && r.t.scale.length > 128 ? 'The lock holds 128 lines.' : '');
+};
+/** a track's own reference, as its own tuning keeps one: the key that sounds nearest the note, and its pitch @param {any} t @param {{ n: number, hz: number }} ref @param {number} key */
+const ownRef = (t, ref, key) => ({ ...(t || { name: 'EQUAL', scale: T.equal(12, 1200), keyed: 1 }), ref: T.keyNear(t, key, ref.n), hz: ref.hz });
+/** a reference worth keeping: none where the keys would be as they are without it @param {any} tuning @param {{ n: number, hz: number }} r */
+const keptRef = (tuning, r) => (tuning || Math.abs(r.hz - T.hzOf(r.n)) > 0.001 ? r : null);
+const saidRef = (/** @type {{ n: number, hz: number }} */ r) => M.noteName(r.n).replace(/-?\d+$/, '') + ' = ' + Math.round(r.hz * 100) / 100 + ' Hz';
+
+/** the pitches people tune to: [note, hertz, why] */
+A.PITCHES = [
+  [69, 415, 'Baroque pitch, a half step under today\'s. Early instruments speak easily here.'], [69, 430, 'Classical pitch, about 1780. A little darker than today\'s.'],
+  [69, 432, 'About a third of a half step under 440. People like how relaxed it is.'], [69, 435, 'The French standard of 1859, before 440.'],
+  [69, 440, 'Today\'s standard. Every tuner and keyboard starts here.'], [69, 442, 'Many orchestras tune here. The strings are a little brighter.'], [69, 443, 'Common in German and Austrian orchestras.'],
+  [69, 466, 'Choir pitch of old organs, a half step over today\'s.'], [60, 256, 'Middle C at 256, so each C is a power of two. A comes to about 431.'], [62, 288, 'D at 288, a pure whole step over a C of 256.']];
+
+/** which note each key plays and the pitch the keys are tuned from, as a Scala keyboard map's text @param {any} s @param {any} [tr] */
+A.keyMapText = (s, tr) => {
+  const t = (tr && tr.tuning) || s.tuning, key = s.key || 0, root = t ? t.keyed ? 60 + key : t.root ?? 60 : 60, r = T.reference(s, tr), ref = t && t.ref >= 0 && t.hz > 0 && (tr && tr.tuning || !s.ref) ? t.ref : T.keyNear(t, key, r.n), map = t && t.map || [];
+  return ['! ' + String(t && t.name || 'equal').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.kbm', '! how many keys before the pattern begins again', t && t.size || map.length, '! the first key and the last', t && t.first || 0, t && t.last != null ? t.last : 127,
+    '! the key that plays the first note', root, '! a key, and its pitch in hertz', ref, (440 * 2 ** ((T.pitchOf(s, tr, ref) - 69) / 12)).toFixed(6), '! the note a whole pattern moves by', t && t.octave || (t ? t.scale.length : 12),
+    '! what each key plays', ...map.map((/** @type {number} */ d) => d < 0 ? 'x' : d)].join('\n') + '\n';
+};
+
+C.defs('global', [
+  { id: 'tuning.write', args: { text: 'str', where: 'str?' }, writes: ['tuning', 'ref', 'tracks.*.tuning', 'tracks.*.lock', 'tracks.*.snap'], label: 'WRITE A TUNING', icon: 'pencil',
+    tip: 'Type a tuning: equal steps, ratios, cents, a chain of fifths, harmonics or a name', words: ['scala', 'microtonal', 'cents', 'ratios', 'just intonation', 'edo', 'temperament', 'pitch standard', '432', '415'], spares: ['song.tuning', 'tuning.set', 'tuning.import'],
+    examples: [{ say: 'nineteen even steps to the octave', args: { text: '19 equal' } }, { say: 'thirteen steps to an octave and a fifth', args: { text: '13 of 3/1' } }, { say: 'pure ratios on seven keys', args: { text: '9/8 5/4 4/3 3/2 5/3 15/8 2/1' } }, { say: 'twelve notes from narrow fifths', args: { text: 'fifths 696.6 x12' } }, { say: 'eight notes of one string\'s overtones', args: { text: 'harmonics 8-16' } }, { say: 'the whole song at baroque pitch', args: { text: 'A=415' } }],
+    when: (c, a) => !wrong(c, a), whyNot: (c, a) => wrong(c, a),
+    gen: (c, r) => ({ text: ['19 equal', '13 of 3/1', '9/8 5/4 4/3 3/2 5/3 15/8', '1/4 comma meantone', 'harmonics 8-16', 'A=415', 'equal', 'hexany 1 3 5 7'][Math.floor(r() * 8)], where: r() < 0.3 && c.tr && c.tr.mode !== 3 ? 'track' : 'song' }),
+    next: () => [{ command: 'song.ref', args: { n: 69, hz: 415 }, why: 'The song can be tuned from another pitch.' }],
+    run: (c, a) => {
+      const r = read(c, a), where = a.where || 'song', t = r.t || null;
+      if (where === 'lock') { const k = window.S88Lock.of(c.tr), sc = t ? t.scale : T.equal(12, 1200);
+        return [O.set(['tracks', c.t, 'lock'], { to: 'typed', pull: k.pull || 100, grid: k.grid, time: k.time, name: r.name, steps: [0, ...sc.slice(0, -1)], period: sc[sc.length - 1] }), ...(c.tr.snap ?? 1) === 1 ? [] : [O.set(['tracks', c.t, 'snap'], 1)]]; }
+      if (where === 'track') { const own = r.ref ? ownRef(t, r.ref, c.s.key || 0) : t || (c.s.tuning ? { name: 'EQUAL', scale: T.equal(12, 1200), keyed: 1 } : null); return O.equal(c.tr.tuning || null, own) ? [] : [O.set(['tracks', c.t, 'tuning'], own)]; }
+      const ref = r.ref ? keptRef(t, r.ref) : undefined;
+      return [...O.equal(c.s.tuning || null, t) ? [] : [O.set(['tuning'], t)], ...ref === undefined || O.equal(c.s.ref || null, ref) ? [] : [O.set(['ref'], ref)]]; } },
+  { id: 'tuning.map', args: { where: 'str?' }, label: 'EXPORT A KEYBOARD MAP', short: 'KBM', icon: 'export', tip: 'Which note each key plays, and the pitch it is tuned from, as a Scala keyboard map', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
+    run: (c, a) => { const tr = a.where === 'track' ? c.tr : null, t = tr && tr.tuning || c.s.tuning; Host.download(String(t && t.name || 'equal').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.kbm', new TextEncoder().encode(A.keyMapText(c.s, tr)), 'text/plain'); } },
+  { id: 'song.ref', args: { n: 'int?', hz: 'num?' }, writes: ['ref'], label: 'TUNE FROM', icon: 'scale', short: 'PITCH',
+    tip: 'The pitch the song is tuned from. Everything that plays a note goes with it; drums and recorded audio stay as they are', words: ['concert pitch', 'reference', 'a 440', 'a 432', 'a 415', 'root tuning', 'master tune', 'tune to'],
+    examples: [{ say: 'baroque pitch', args: { n: 69, hz: 415 } }, { say: 'middle C at 256', args: { n: 60, hz: 256 } }, { say: 'as it was: A at 440', args: {} }],
+    get: c => T.reference(c.s).hz, when: (c, a) => a.hz == null || !far(c, a), whyNot: (c, a) => far(c, a),
+    gen: (c, r) => ({ n: r() < 0.8 ? 69 : 60, hz: undefined, ...(r() < 0.8 ? { n: 69, hz: 415 + Math.floor(r() * 52) } : {}) }),
+    run: (c, a) => { const ref = a.hz == null ? null : keptRef(c.s.tuning, { n: a.n ?? T.reference(c.s).n, hz: Math.round(a.hz * 1000) / 1000 });
+      return O.equal(c.s.ref || null, ref) ? [] : [O.set(['ref'], ref)]; } },
+]);
+/** @param {CommandCtx} c @param {Args} a */
+function far(c, a) {
+  const n = a.n ?? T.reference(c.s).n; if (!(n >= 0 && n <= 127)) return 'A note from 0 to 127';
+  return a.hz >= 8 && a.hz <= 12600 && Math.abs(T.noteOf(a.hz) - n) <= 12.001 ? '' : T.noteName(n) + ' is near ' + Math.round(T.hzOf(n)) + ' Hz: an octave either way at most';
+}
+A.saidRef = saidRef;
+})();

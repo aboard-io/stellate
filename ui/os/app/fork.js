@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const { S88: M, S88App: A, S88Ops: O, S88Edits: E, S88C: C } = window;
-const W = /** @type {any} */ (window), msg = W.S88L10n.t, Ear = W.S88ForkEar, Sung = W.S88Sung;
+const W = /** @type {any} */ (window), msg = W.S88L10n.t, Ear = W.S88ForkEar;
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const icon = 'fork', TINES = ['tine1', 'tine2', 'tine3', 'tine4'], MAP = 60;
 
@@ -111,10 +111,10 @@ function setError(c, a) {
 // ---------------------------------------------------------------- notes in a pattern, wherever its keys are
 /** the key and the bend that give CENTS above middle C on a track: its own tuning's key where there is one */
 function keyFor(s, tr, cents) {
-  const tune = tr.tuning || s.tuning, want = MAP + cents / 100;
+  const want = MAP + cents / 100;
   let best = null;
   for (let n = 0; n < 128; n++) {
-    const p = tune ? Sung.keyPitch(tune, s.key || 0, n) : n;
+    const p = window.S88TuningLine.placeOf(s, tr, n);
     if (p != null && (!best || Math.abs(p - want) < Math.abs(best.off))) best = { n, off: want - p };
   }
   if (best) best.off = Math.round((best.off) * 100) / 100;

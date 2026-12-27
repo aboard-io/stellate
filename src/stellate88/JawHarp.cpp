@@ -35,7 +35,7 @@ float run(Peak& p, float x) {
 // harp is bought in one key), and the key played is the overtone nearest to it; at 100 every key is a harp of its own
 void set(Harp& h, const Ctl& c, bool first) {
     const bool own = c.op->cons >= 50;
-    const double tongue = own ? c.hz : 440 * s88m::pow(2., (38 + ((c.root - 2) % 12 + 12 + 5) % 12 - 5 - 69) / 12.) * (c.hz / (440 * s88m::pow(2., (c.note - 69) / 12.)));
+    const double tongue = own ? c.hz : c.keyHz(38 + ((c.root - 2) % 12 + 12 + 5) % 12 - 5) * (c.hz / c.keyHz(std::min(127, std::max(0, c.note))));
     h.step = tongue / c.sr;
     double over = own ? 3 + c.posY * 11 : c.hz / tongue;
     while (over < 3.5 && !own) over *= 2;

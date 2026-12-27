@@ -202,7 +202,7 @@ struct Tube : Ringing {
 struct OpenStrings : Ringing {
     enum { Push, Tune, Pedal, Decay, Bright };
     int strings = 0, low = 21, each = 4;
-    float seen[5] = {};
+    float seen[5] = {}, tuned[2] = { 60, 64 };
     bool prepare(const Json& c, std::string* why) {
         low = c["low"].integer(28); const int high = c["high"].integer(88); each = std::min(8, std::max(1, c["partials"].integer(5)));
         if (low < 12 || high > 120 || high < low) { if (why) *why = "the strings run from low to high, keys 12 to 120"; return false; }
@@ -213,12 +213,13 @@ struct OpenStrings : Ringing {
     void start(const NoteOn&) override {}
     void control(const Block& c) override {
         bank.still();
-        bool same = !fresh; for (int i = 1; i < 5; ++i) same = same && c.in[i] == seen[i];
+        const float* keys = c.song.tune; const float shown[2] = { keys != nullptr ? keys[60] : 60, keys != nullptr ? keys[64] : 64 };
+        bool same = !fresh && shown[0] == tuned[0] && shown[1] == tuned[1]; for (int i = 1; i < 5; ++i) same = same && c.in[i] == seen[i];
         if (same) return;
-        fresh = false; for (int i = 1; i < 5; ++i) seen[i] = c.in[i];
+        fresh = false; tuned[0] = shown[0]; tuned[1] = shown[1]; for (int i = 1; i < 5; ++i) seen[i] = c.in[i];
         const double damp = (1 - c.in[Pedal]) * 45;
         for (int s = 0; s < strings; ++s) {
-            const double f1 = 440 * semis(float(low + s - 69) + c.in[Tune]), B = 4e-4 * s88m::exp2((low + s - 60) / 9.0 * (low + s > 52 ? 1 : -.4));
+            const double f1 = 440 * semis((keys != nullptr ? keys[low + s] : float(low + s)) - 69 + c.in[Tune]), B = 4e-4 * s88m::exp2((low + s - 60) / 9.0 * (low + s > 52 ? 1 : -.4));
             const double Z = 12 * s88m::exp2(-(low + s - 60) / 40.0);
             for (int k = 0; k < each; ++k) {
                 const double m = k + 1, f = f1 * m * std::sqrt(1 + B * m * m); const int i = s * each + k;

@@ -23,7 +23,7 @@ const toDb = lin => (lin > 1e-6 ? 20 * Math.log10(lin) : -100);
 
 function freqToNote(hz) {
   if (!Number.isFinite(hz) || hz < 16 || hz > 20000) return { note: '--', cents: 0, midi: -1 };
-  const midiF = 69 + 12 * Math.log2(hz / 440);
+  const midiF = 69 + 12 * Math.log2(hz / 440) - (window.S88TuningLine && window.S88?.song ? window.S88TuningLine.shift(window.S88.song, null) : 0); // (cents from the song's own A)
   const midi = Math.round(midiF);
   const cents = Math.round((midiF - midi) * 100);
   const name = NOTE_NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
