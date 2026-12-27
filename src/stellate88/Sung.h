@@ -474,18 +474,18 @@ struct SungVoice {
         // the noise: each band at its power against the harmonics', its level pulsed at f0 (the first harmonic's phase)
         // (each band its own noise: one noise through neighbouring band-passes sums coherently where they overlap and
         // partly cancels there, 5..7 dB of the breath lost)
-        float nz = 0, ybs[NBS];
+        // (the bands side by side, each step over all of them, so the lanes can share it; then summed in their order)
+        float nz = 0, ybs[NBS], wn[NBS], out[NBS];
+        for (int b = 0; b < NBS; ++b) { nRng[b] = nRng[b] * 1664525u + 1013904223u; wn[b] = float(int32_t(nRng[b])) / 2147483648.f; }
         for (int b = 0; b < NBS; ++b) {
-            nRng[b] = nRng[b] * 1664525u + 1013904223u;
-            const float wn = float(int32_t(nRng[b])) / 2147483648.f;
-            const float ya = nG[b] * (wn - nX2[b]) + nCb[b] * nY1[b] + nCc[b] * nY2[b];
-            nX2[b] = nX1[b]; nX1[b] = wn; nY2[b] = nY1[b]; nY1[b] = ya;
+            const float ya = nG[b] * (wn[b] - nX2[b]) + nCb[b] * nY1[b] + nCc[b] * nY2[b];
             const float yb = nG[b] * (ya - nU2[b]) + nCb[b] * nZ1[b] + nCc[b] * nZ2[b];
+            nX2[b] = nX1[b]; nX1[b] = wn[b]; nY2[b] = nY1[b]; nY1[b] = ya;
             nU2[b] = nU1[b]; nU1[b] = ya; nZ2[b] = nZ1[b]; nZ1[b] = yb;
             ybs[b] = yb;
-            const float pulse = 1 + nM[b] * (c1 * nCr[b] + s1 * nCi[b]);
-            nz += yb * nGain[b] * std::max(0.f, pulse);
         }
+        for (int b = 0; b < NBS; ++b) { const float pulse = 1 + nM[b] * (c1 * nCr[b] + s1 * nCi[b]); out[b] = ybs[b] * nGain[b] * std::max(0.f, pulse); }
+        for (int b = 0; b < NBS; ++b) nz += out[b];
         // (the consonants' and the aspiration's noise only while they sound)
         float fz = 0, az = 0, bz = 0;
         if (fricA > 0) for (int b = 0; b < NBS; ++b) fz += ybs[b] * fGain[b];
