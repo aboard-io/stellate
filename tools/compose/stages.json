@@ -16,11 +16,15 @@
     },
     "first": {
       "jobs": "Open the app for the first time and have eight bars playing",
-      "play": ["tools/compose/first.cjs"]
+      "play": ["tools/compose/first.cjs"],
+      "guest": "tools/compose/visitor.cjs",
+      "ask": "You open a music program for the first time, on a phone. Get at least eight bars of your own playing, that you would show to a friend, then change two things about it."
     },
     "learning": {
       "jobs": "Do a first lesson knowing nothing, then use it in a song of one's own",
-      "play": ["tools/compose/learning.cjs"]
+      "play": ["tools/compose/learning.cjs"],
+      "guest": "tools/compose/visitor.cjs",
+      "ask": "You know nothing about making music. Do one lesson of the program to its end, then get what you learned into a song of your own and hear it with something else."
     }
   },
   "wanted": {

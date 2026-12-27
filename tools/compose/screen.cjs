@@ -91,8 +91,10 @@ async function screen() {
   const roots = () => [doc.querySelector('dialog'), doc.body].filter(Boolean).slice(0, 1);
   const shown = e => { for (let x = e; x; x = x.parentElement) if (x.hidden || x.tagName === 'DIALOG' && x.open === false) return false; return true; };
   const side = e => { const s = e.closest('section'), d = e.closest('dialog'); return !d?.dataset.side || !s || s.getAttribute('aria-label')?.includes(d.dataset.side); }; // (a phone shows one side of the start page)
+  /** what is read, a space between one element and the next */
+  const text = e => (typeof e === 'string' ? e : e.hidden || e.getAttribute('aria-hidden') === 'true' ? '' : e.childNodes.map(text).join(' '));
   const see = () => roots().flatMap(r => r.querySelectorAll('button, [role=button], [role=option], [role=menuitem], [role=gridcell], select, input, summary, a')).filter(e => !e.disabled && shown(e) && side(e))
-    .map(el => ({ el, k: el.dataset.k || el.dataset.id || '', words: (el.getAttribute('aria-label') || el.textContent || el.placeholder || '').replace(/\s+/g, ' ').trim() }));
+    .map(el => ({ el, k: el.dataset.k || el.dataset.id || '', words: (el.getAttribute('aria-label') || text(el) || el.placeholder || '').replace(/\s+/g, ' ').trim() }));
   const settle = async (n = 6) => { a.H.wait(20); await coming; for (let i = 0; i < n; ++i) { a.H.wait(60); await new Promise(r => setImmediate(r)); } };
   const what = q => { const l = see(); return typeof q === 'function' ? l.find(q) : l.find(x => x.k === q) || l.find(x => x.words.toLowerCase() === q.toLowerCase()) || l.find(x => x.words.toLowerCase().includes(q.toLowerCase())); };
   const known = new Set();
@@ -106,7 +108,7 @@ async function screen() {
     a.button(it.k || it.words.slice(0, 30), () => { it.el.dispatchEvent(new Said('pointerdown', { pointerId: 1, clientX: 1, clientY: 1 })); it.el.dispatchEvent(new Said('pointerup', { pointerId: 1 })); it.el.dispatchEvent(new Said('click')); });
     await settle(); return it;
   }
-  const words = () => roots().map(r => r.textContent).join(' ').replace(/\s+/g, ' ').trim();
+  const words = () => roots().map(text).join(' ').replace(/\s+/g, ' ').trim();
   /** somebody else sits down: nothing kept of the one before */
   const anew = () => { g.leave(); localStorage.clear(); doc.querySelector('dialog')?.remove(); window.S88TutorialCard?.close?.(); a.fresh(); known.clear(); playing = false; bars = 0; ran.rooms.length = ran.refused.length = 0; };
   /** time goes by, and the song with it when it plays @param {number} ms */
