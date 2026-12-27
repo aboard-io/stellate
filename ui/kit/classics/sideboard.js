@@ -15,13 +15,15 @@ const DISH = 56, pos = (c, b) => {
   return l[B().indexOf(b)]; };
 /** where the puck lies when it is that rhythm and no other: under the name, never on it */
 const home = (c, b) => { const [x, y] = pos(c, b); return [x, y + 15]; }, dish = c => [c.w - 27, c.h - 27];
+/** the middle of its piece of wood: of the name and the puck's place together */
+const heart = (c, b) => { const [x, y] = pos(c, b); return [x, y - (b.name.includes(' ') ? 5 : 0)]; };
 let wood = null; // (cut once for a size)
 const spots = new WeakMap(); // (where the puck was left, for a beat that is none of the twenty)
 function inlay(c) {
   const z = c.zoom || 1, W = Math.round(c.w * z), H = Math.round(c.h * z), key = W + ' ' + H; if (wood && wood.key === key) return wood.cv;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), im = g.createImageData(W, H), at = B().map(b => pos(c, b)), cols = WOODS.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5), 16)]), turn = at.map((_, i) => i * 2.4), noise = (x, y) => { const s = Math.sin(x * 12.99 + y * 78.23) * 43758.5; return s - Math.floor(s); };
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), im = g.createImageData(W, H), at = B().map(b => heart(c, b)), cols = WOODS.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5), 16)]), turn = at.map((_, i) => i * 2.4), noise = (x, y) => { const s = Math.sin(x * 12.99 + y * 78.23) * 43758.5; return s - Math.floor(s); };
   for (let y = 0; y < H; ++y) for (let x = 0; x < W; ++x) {
-    const u = x / z, v = y / z; let a = 1e9, b = 1e9, k = 0; for (let i = 0; i < at.length; ++i) { const d = Math.hypot(u - at[i][0], (v - at[i][1]) * 1.15); if (d < a) { b = a; a = d; k = i; } else if (d < b) b = d; }
+    const u = x / z, v = y / z; let a = 1e9, b = 1e9, k = 0; for (let i = 0; i < at.length; ++i) { const d = Math.hypot(u - at[i][0], (v - at[i][1]) * 1.5); if (d < a) { b = a; a = d; k = i; } else if (d < b) b = d; }
     const s = Math.sin(turn[k]), q = Math.cos(turn[k]), l = u * q + v * s, n = -u * s + v * q, grain = Math.sin(n * 1.25 + 2.2 * Math.sin(l * .021 + k) + 1.1 * Math.sin(l * .06 + n * .1)) * .5 + Math.sin(n * 4.1 + Math.sin(l * .05) * 3) * .22 + (noise(x >> 1, y >> 1) - .5) * .35, edge = b - a, m = edge < 1.5 ? .35 : 1 + .11 * grain + (edge < 3.4 ? .12 : 0), o = (y * W + x) * 4, col = cols[k % cols.length];
     im.data[o] = col[0] * m; im.data[o + 1] = col[1] * m; im.data[o + 2] = col[2] * m; im.data[o + 3] = 255;
   }
@@ -61,5 +63,5 @@ root.S88DrumBench.make('sideboard', { face: 'engraved', case: '#c9973a', finish:
       let was = ''; return { move(u, v) { u = Math.max(20, Math.min(c.w - 20, u)); v = Math.max(20, Math.min(c.h - 20, v)); const b = mixed(c, shares(c, u, v)), s = JSON.stringify(b); if (s !== was) { was = s; c.put(b, 'puck ' + c.grip); } spots.set(c.state, { x: u / c.w, y: v / c.h, pat: root.S88ClassicDrums.pattern(c.place).pat }); } };
     },
     // (a press on a piece of it: that rhythm)
-    tap(c, x, y) { const far = b => { const [u, v] = pos(c, b); return Math.hypot(x - u, (y - v) * 1.15); }, b = B().slice().sort((a, b) => far(a) - far(b))[0]; spots.delete(c.state); c.put(root.S88DrumBeats.read(c.machine, b)); root.S88ClassicDrums.turnTo(c.state, 0); } } });
+    tap(c, x, y) { const far = b => { const [u, v] = heart(c, b); return Math.hypot(x - u, (y - v) * 1.5); }, b = B().slice().sort((a, b) => far(a) - far(b))[0]; spots.delete(c.state); c.put(root.S88DrumBeats.read(c.machine, b)); root.S88ClassicDrums.turnTo(c.state, 0); } } });
 })(typeof window !== 'undefined' ? window : globalThis);
