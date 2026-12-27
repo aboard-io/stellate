@@ -658,7 +658,7 @@ std::string Studio::songJson(bool withRuntime) const { return withRuntime ? play
 
 Json Studio::playingNow(Json j) const {
     if (!j.isObject()) return j;
-    const Status s = eng->status();
+    const auto& s = eng->status();
     if (Json* tr = j.find("tracks"))
         for (size_t t = 0; t < tr->size() && t < size_t(numTracks); ++t)
             if (size_t(std::max(0, s.cur[t])) < std::max<size_t>(1, tr->at(t)["patterns"].size())) tr->at(t).set("cur", Json(s.cur[t]));
@@ -719,7 +719,7 @@ Json Studio::wordsOf(int t, int p, const Json& opts) {
     std::vector<int> us(P.notes.size(), -1);
     if (from < 0) for (size_t i = 0; i < P.notes.size(); ++i) us[i] = P.notes[i].u;
     else {
-        const Status es = eng->status(); // (the pattern the source plays now; stopped: the one it shows)
+        const auto& es = eng->status(); // (the pattern the source plays now; stopped: the one it shows)
         const int sp = std::clamp(opts["from"].isNumber() ? opts["from"].integer(0) : es.playing ? es.cur[from] : wt.cur, 0, int(wt.patterns.size()) - 1);
         const Pattern& Q = wt.patterns[size_t(sp)];
         const double k = DIV_STEPS[tr.div] / DIV_STEPS[wt.div]; // a step of this track in the source's steps
@@ -1366,7 +1366,7 @@ void Studio::syncPasses(int k, const LoopStatus& l, bool saving) {
 void Studio::syncLoops(bool saving) {
     const unsigned done = eng->loopLoads.load(std::memory_order_acquire);
     loopLoading.erase(std::remove_if(loopLoading.begin(), loopLoading.end(), [&](const LoopLoad& l) { return int(done - l.seq) >= 0; }), loopLoading.end());
-    const Status st = eng->status();
+    const auto& st = eng->status();
     const double sr = eng->sampleRate();
     for (int k = 0; k < numLoops; ++k) {
         const LoopStatus& l = st.loops[k];
@@ -1405,7 +1405,7 @@ void Studio::syncLoops(bool saving) {
 // song.loops as the engine has them: {k, media, steps, at, level, fade, track, stop}
 Json Studio::loopsJson() const {
     Json out = Json::array();
-    const Status st = eng->status();
+    const auto& st = eng->status();
     for (int k = 0; k < numLoops; ++k) {
         const LoopStatus& l = st.loops[k];
         if (loopMedia[k] <= 0 || med.find(loopMedia[k]) == nullptr) continue;
@@ -1715,7 +1715,7 @@ void Studio::addCubes(Song& s, const std::set<int>& out) {
 
 // song.limits as they stand, what is used of each, and the presets. A limit left out is free
 Json Studio::limitsJson() const {
-    const Status s = eng->status();
+    const auto& s = eng->status();
     const Json now = limitsClean(doc["limits"]);
     Json r = Json::object(), use = Json::object(), presets = Json::array(), silent = Json::array(), over = Json::array();
     r.set("limits", now);
@@ -1776,7 +1776,7 @@ bool Studio::setLimits(const Json& what) {
 
 Json Studio::budgetJson() const {
     Json r = Json::object();
-    const Status s = eng->status();
+    const auto& s = eng->status();
     r.set("limits", limitsJson());
     // (the pool of the song as it is: the engine's own takes it at its next block)
     const int lim = limitsFromJson(doc["limits"]).operators;
@@ -1846,7 +1846,7 @@ Json Studio::budgetJson() const {
 
 // ---------------------------------------------------------------- status for the screen
 void Studio::statusInto(std::string& o, bool withTape) const {
-    const Status s = eng->status();
+    const auto& s = eng->status();
     o.clear();
     o.reserve(8192);
     char b[96];

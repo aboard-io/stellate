@@ -256,7 +256,7 @@ bool Studio::syncTable(bool saving) {
     if (!r) return true;
     r->supply();
     if (int(eng->tableSeen.load(std::memory_order_acquire) - tapeSeq) < 0 || !r->full) return true;
-    const Status st = eng->status();
+    const auto& st = eng->status();
     if (st.table.state != TS_PLAY || eng->tapeTable().waits.load()) return true;
     if (doc["tapeTable"]["arm"].num(-1) >= 0) return true; // (the song makes this tape itself, each time it is played)
     if (st.table.later <= 0) { // (asked for once it has stood still: a post is dragged through many lengths)

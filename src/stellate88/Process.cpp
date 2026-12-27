@@ -2317,7 +2317,6 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     sampleClock += uint64_t(n);
 
     // status
-    Status& o = sbuf[sBack];
     const float decay = s88m::pow(0.85f, float(n) / 2048);
     float pl = 0, pr = 0;
     for (int i = 0; i < n; ++i) { pl = std::max(pl, std::fabs(mainL[i])); pr = std::max(pr, std::fabs(mainR[i])); }
@@ -2339,7 +2338,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     for (int g = 0; g < numGroups; ++g) { st.mix.groupPeak[g] = g < S.nGroups ? std::max(st.mix.groupPeak[g] * decay, groupPeaks[g]) : 0.f; groupPeaks[g] = 0; }
     for (int t = 0; t < numTracks; ++t) {
         st.meters[t] = std::max(st.meters[t] * decay, peaks[t]);
-        voiceStatus(t, decay);
+        voicePulse(t, decay);
         st.slots += st.pool[t];
         st.stolen[t] = trk[size_t(t)].stolen;
         st.snd[t] = trk[size_t(t)].snd;
@@ -2367,16 +2366,18 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     st.resample = rs.state;
     st.audioRec = ar.state; st.audioRecTrack = ar.state ? ar.track : -1; st.audioRecIn = ar.inBar; st.audioRecFrames = long(ar.len);
     st.inPeak = inPk;
-    looper.status(st.loops);
-    table.status(st.table);
     st.loopMonitor = looper.monitoring();
     st.clockIn = clkInWas;
     st.clockInLock = clkInWas && clkIn.locked(double(clkInFrames) / std::max(1.0, sr));
     st.clockInBpm = clkInWas ? float(std::round(clkIn.bpm() * 10) / 10) : 0;
     st.loopSel = loopSel; st.loopCc = loopCc; st.loopLearn = loopLearn;
     st.reduction = st.mix.limiterGr;
-    o = st;
-    sBack = sLatest.exchange(sBack | 4, std::memory_order_acq_rel) & 3;
+    if (ONE_THREAD) shown = false; // (status() shows it, if anybody asks before the next block)
+    else {
+        show();
+        sbuf[sBack] = st;
+        sBack = sLatest.exchange(sBack | 4, std::memory_order_acq_rel) & 3;
+    }
     { // MEMORY's CPU: the block's work against its deadline, published once a second of audio
         const double ms = profNowMs() - profT0, deadline = n * 1000.0 / sr;
         CpuReport& a = prof.acc;

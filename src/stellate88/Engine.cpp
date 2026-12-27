@@ -416,10 +416,21 @@ void Engine::setParam(int i, float v) {
     if (cur != nullptr) paramToSong(cur->song, i, v);
 }
 
-Status Engine::status() const {
+Engine::StatusLook Engine::status() const {
+    if (ONE_THREAD) {
+        if (!shown) const_cast<Engine*>(this)->show();
+        return st;
+    }
     const std::lock_guard<std::mutex> lock(statusMutex);
     if (sLatest.load(std::memory_order_acquire) & 4) sFront = sLatest.exchange(sFront, std::memory_order_acq_rel) & 3;
     return sbuf[sFront];
+}
+
+void Engine::show() {
+    shown = true;
+    for (int t = 0; t < numTracks; ++t) voiceShow(t);
+    looper.status(st.loops);
+    table.status(st.table);
 }
 
 // each track's random stream from the song's seed (song.seed): set when the engine is made and again at every PLAY, so
@@ -1455,22 +1466,35 @@ void Engine::paraShared(int t, int i0, int i1) {
     pa.flt.flush(); pa.flt2.flush();
 }
 
-void Engine::voiceStatus(int t, float decay) {
+// a track's voices at a block's end: what adds up from one block to the next, and the slots they take
+void Engine::voicePulse(int t, float decay) {
+    constexpr int four = VoicePool<Voice>::four;
     int used = 0;
-    for (int vi = 0; vi < numVoices; ++vi) {
-        const Voice& v = voices[size_t(t * numVoices + vi)];
-        st.heldNotes[t][vi] = v.on && v.held && v.fadeStep <= 0 ? uint8_t(v.note + 1) : 0;
-        float a = 0;
-        if (v.on) { if (v.fadeStep <= 0) { used += patchOf(v).cost; ++st.voices; } a = 0.15f; /* (a voice fading out has given its slots back) */ for (const auto& s : v.ops) a = std::max(a, s.env); }
-        else a = st.activity[t][vi] * decay;
-        st.activity[t][vi] = a;
+    for (int q = 0; q < numVoices; q += four) {
+        float* act = &st.activity[t][q];
+        const Voice* const f = voices.seated((t * numVoices + q) / four);
+        if (f == nullptr) { for (int i = 0; i < four; ++i) act[i] *= decay; continue; }
+        for (int i = 0; i < four; ++i) {
+            const Voice& v = f[i];
+            if (!v.on) { act[i] *= decay; continue; }
+            if (v.fadeStep <= 0) { used += patchOf(v).cost; ++st.voices; } // (a voice fading out has given its slots back)
+            float a = 0.15f;
+            for (const auto& s : v.ops) a = std::max(a, s.env);
+            act[i] = a;
+        }
     }
-    for (int vi = numVoices; vi < 2 * numVoices; ++vi) { // (the layers' voices take slots too)
+    for (int q = 0; q < numVoices; q += four) if (const Voice* const f = voices.seated((numTracks * numVoices + t * numVoices + q) / four)) // (the layers' voices take slots too)
+        for (int i = 0; i < four; ++i) if (f[i].on && f[i].fadeStep <= 0) { used += patchOf(f[i]).cost; ++st.voices; }
+    st.pool[t] = used;
+}
+
+// ... and where they are, for the screen: true until the next block. On one thread worked out when the status is read (29 times a second,
+// of 375 blocks); where the screen has a thread of its own, at every block
+void Engine::voiceShow(int t) {
+    for (int vi = 0; vi < 2 * numVoices; ++vi) {
         const Voice& v = voiceAt(t, vi);
         st.heldNotes[t][vi] = v.on && v.held && v.fadeStep <= 0 ? uint8_t(v.note + 1) : 0;
-        if (v.on && v.fadeStep <= 0) { used += patchOf(v).cost; ++st.voices; }
     }
-    st.pool[t] = used;
     if (playsOn[t] != t) { // (the keys it holds on another track's instrument)
         const TrackRt& in = trk[size_t(playsOn[t])];
         for (int n = 0, k = 0; n < 128 && k < 2 * numVoices; ++n) if ((in.keys[0][n] >> t) & 0x100000001ull) st.heldNotes[t][k++] = uint8_t(n + 1);
