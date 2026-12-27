@@ -224,10 +224,12 @@ ${starts.map(row).join('\n')}
   return { 'ui/table/things.js': data, 'ui/locales/en/table-things.ftl': lines.join('\n') + '\n' };
 }
 
+/** the starts with several players in a room: ui/table/bands/NAME.json. Theirs is no one thing's */
+const BANDS = () => { const at = path.join(root, 'ui/table/bands'); return fs.existsSync(at) ? fs.readdirSync(at).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(read(path.join(at, f)))) : []; };
 /** The files, as they should be. */
 export function written() {
   const all = names().map(load), list = all.map(q => q.thing), mouths = new Map(all.map(q => [q.thing, q.mouth])), WAY = '// written by tools/table-things.mjs from ui/table/things/*/thing.spl. Change those, and run it again\n';
-  const starts = names().map(n => read(path.join(FOLDER, n, 'start.json'))).filter(Boolean).map(s => JSON.parse(s));
+  const starts = names().map(n => read(path.join(FOLDER, n, 'start.json'))).filter(Boolean).map(s => JSON.parse(s)).concat(BANDS());
   const f = v => { const s = String(v); return /[.e]/.test(s) ? s + 'f' : s + '.f'; };
   const own = list.filter(t => t.dials.length);
   const dials = WAY + `#pragma once\n#include "Thing.h"\n\nnamespace s88 {\nnamespace tabletop {\nnamespace dials {\n` + own.map(t => `struct ${cId(t.id)} {\n    enum { ${t.dials.map(d => d.id).join(', ')} };\n    static constexpr Dial LIST[] = {\n${t.dials.map(d => `        { "${d.id}", ${d.curve.toUpperCase()}, ${f(d.lo)}, ${f(d.hi)}, ${f(d.rest)} },`).join('\n')}\n    };\n};\n`).join('') + '} // namespace dials\n} // namespace tabletop\n} // namespace s88\n';

@@ -1,0 +1,55 @@
+'use strict';
+// A band in a room: tracks that each play one thing on the Table (ui/os/app/stand.js, docs/ROOM.md)
+module.exports = (H, assert) => {
+  const { S88C: C, S88App: A, S88: M, S88Doc: doc, S88Tabletop: T, S88Hosts: Hosts } = window;
+  const run = (id, a = {}) => C.exec(id, a), now = () => A.tabletop(), song = () => JSON.stringify(M.song), valid = () => assert.deepEqual(window.S88Schema.validate(M.song), []);
+  const sent = () => Hosts.expand(M.song), stands = () => sent().tracks.map(x => x.stands ?? -1);
+  return {
+    'stand: a track goes into the room with its notes, its effects and its own sound kept, one undo'() {
+      const was = song(), n = M.song.tracks.length, t = 1, tr = JSON.parse(JSON.stringify(M.song.tracks[t]));
+      run('stand.put', { t, kind: 'trombone' }); assert.equal(M.song.tracks.length, n + 1, 'the room has a track'); valid();
+      const q = M.song.tracks[t]; assert.deepEqual([q.patch, q.patterns, q.inserts, q.name].map(x => JSON.stringify(x)), [tr.patch, tr.patterns, tr.inserts, tr.name].map(x => JSON.stringify(x)));
+      assert(now().room); const slot = A.standOf(t).slot; assert.equal(T.at(now(), slot).kind, 'trombone'); assert.deepEqual(A.standBy(slot), [t]); assert(!now().strings.length, 'nothing leads it past its microphone');
+      const e = sent().tracks[t]; assert.equal(e.stands, slot); assert.equal(JSON.stringify(e.patterns.map(p => p.notes)), JSON.stringify(tr.patterns.map(p => p.notes)));
+      doc.undo(); assert.equal(song(), was, 'one step'); doc.redo();
+      run('stand.leave', { t }); assert.equal(JSON.stringify(M.song.tracks[t].patch), JSON.stringify(tr.patch)); assert(!M.song.tracks[t].host); assert(T.at(now(), slot), 'the trombone stays, and listens');
+    },
+    'stand: another player comes with a track of its own, and all of it is one undo'() {
+      const was = song(), n = M.song.tracks.length; run('stand.add', { kind: 'cello' }); assert.equal(M.song.tracks.length, n + 2); valid(); assert.equal(A.standOf(n + 1).name, T.kind('cello').title); assert.equal(stands()[n + 1], A.standOf(n + 1).slot);
+      run('stand.add', { kind: 'piano' }); assert.equal(M.song.tracks.length, n + 3, 'the room is there already'); doc.undo(); doc.undo(); assert.equal(song(), was);
+      while (M.song.tracks.length < A.maxTracks()) C.exec('track.add', {}); assert(!C.can('stand.add', { kind: 'cello' })); assert(C.whyNot('stand.add', { kind: 'cello' }));
+    },
+    'stand: who plays a thing is said and changed; nobody, and it only listens'() {
+      const n = M.song.tracks.length; run('stand.add', { kind: 'trombone' }); const slot = A.standOf(n + 1).slot, was = song();
+      run('stand.by', { slot, track: 1 }); assert.deepEqual(A.standBy(slot), [1]); assert(!M.song.tracks[n + 1].host); valid(); doc.undo(); assert.equal(song(), was);
+      run('stand.by', { slot }); assert.deepEqual(A.standBy(slot), []); assert(stands().every(s => s < 0)); assert(T.at(now(), slot));
+      assert(!C.can('stand.by', { slot, track: n }), 'the room plays nothing in itself'); assert(C.whyNot('stand.by', { slot, track: n })); assert(!C.can('stand.by', { slot: 'Trumpet', track: 1 }));
+    },
+    'stand: what is taken off the Table, or the Table itself, gives its players their own sound back, in one step'() {
+      const n = M.song.tracks.length; run('stand.put', { t: 1, kind: 'trombone' }); const slot = A.standOf(1).slot, was = song();
+      run('tabletop.take', { slot }); assert(!M.song.tracks[1].host); doc.undo(); assert.equal(song(), was); run('tabletop.off'); assert(!M.song.tracks[1].host); doc.undo(); assert.equal(song(), was);
+      // (the room's track thrown away: until it is back they play their own)
+      C.exec('track.remove', { t: n }, { confirmed: true }); assert.equal(M.song.tracks.length, n); assert.deepEqual(stands().filter(s => s >= 0), []); assert.equal(JSON.stringify(sent().tracks[1].patch.ops), JSON.stringify(M.song.tracks[1].patch.ops));
+    },
+    'stand: a copy of a player is its second hand'() {
+      run('stand.put', { t: 1, kind: 'piano' }); C.exec('track.duplicate', { t: 1 }); const e = sent().tracks; assert.equal(e[1].stands, A.standOf(1).slot); assert.equal(e[2].playsInto, 1); assert(e[2].stands == null);
+    },
+    'stand: of a drum kit the snare plays the snare'() {
+      const n = M.song.tracks.length; C.exec('track.add', { mode: 3 }); C.exec('stand.put', { t: n }); assert.equal(T.at(now(), A.standOf(n).slot).kind, 'snare');
+      const kit = M.song.tracks[n].kit.map(p => ({ ...p })); kit[0].name = 'KICK'; kit[1].name = 'SNARE 1'; const s = { ...M.song, tracks: M.song.tracks.map((x, k) => (k === n ? { ...x, kit, patterns: [{ ...x.patterns[0], notes: [M.note({ s: 0, n: 0 }), M.note({ s: 4, n: 1 })] }] } : x)) };
+      assert.deepEqual(Hosts.expand(s, false).tracks[n].patterns[0].notes.map(q => [q.s, q.n]), [[4, 37]]);
+    },
+    'stand: the room has a size, walls and one slider; a table without one is as it was'() {
+      run('tabletop.use', { t: 1 }); assert(!now().room); assert(!('room' in JSON.parse(T.spec(now())))); run('stand.add', { kind: 'piano' });
+      run('tabletop.room', { w: 2400, walls: 'STONE', mix: 80 }); assert.deepEqual({ ...now().room }, { w: 2400, d: 600, h: 300, walls: 'STONE', mix: 80 }); run('tabletop.room', { w: 9e9, walls: 'JELLY' }); assert.equal(now().room.w, 4000); assert.equal(now().room.walls, 'WOOD'); valid();
+      run('tabletop.room', { off: true }); assert(!now().room);
+    },
+    'stand: a start with players brings their tracks, once, and one undo takes them all'() {
+      for (const p of T.START.filter(q => q.players)) {
+        const was = song(), n = M.song.tracks.length; run('tabletop.use', { t: 0, preset: p.id }); assert.equal(M.song.tracks.length, n + p.players.length); valid();
+        p.players.forEach((q, k) => { assert.equal(A.standOf(n + k).slot, q.slot); assert(M.song.tracks[n + k].patterns[0].notes.length > 3); }); assert(M.song.scenes.every(s => s.pats.slice(n).every(x => x === 0))); doc.undo(); assert.equal(song(), was);
+      }
+      assert(T.START.filter(q => q.players).length >= 2);
+    },
+  };
+};
