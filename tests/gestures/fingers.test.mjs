@@ -74,7 +74,8 @@ const does = {
   down: r => r.a.down(r.c.on === 'loud' ? r.loud : r.cv, r.x, r.y),
   shake(r) { r.a.move(r.x + 2, r.y); wait(239); }, rest: () => wait(240), pause: () => wait(300),
   swipe: r => r.a.move(r.x, r.y - 12),
-  drag(r) { r.a.move(r.x + (++r.moves * 2 * 32) * r.z, r.y); },
+  // (it is drawn with the next frame)
+  drag(r) { r.a.move(r.x + (++r.moves * 2 * 32) * r.z, r.y); wait(16); },
   second(r) { r.b.down(r.c.on === 'loud' ? r.loud : r.cv, r.a.x + 100, r.a.y); r.top = r.roll.scrollTop; },
   pan(r) { for (const f of [r.a, r.b]) f.move(f.x, f.y - 16); wait(16); },
   pinch(r) { r.b.move(r.b.x + 50, r.b.y); wait(16); },

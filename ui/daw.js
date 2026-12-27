@@ -226,7 +226,16 @@ function drawNotes(c, tr, p, x, w, y, ht, steps, style) {
   for (let o = 0; o < steps; o += p.len) for (const n of p.notes) { const q = o + n.s; if (q >= steps) continue; c.globalAlpha = 0.5 + n.v / 254; const pos = drum ? n.n : hi - n.n; c.fillRect(x + q * sw, y + pos * rh + (rh - nh) / 2, Math.max(1.4, drum ? Math.min(sw * 0.8, 5) : n.l * sw - 1), nh); }
   c.globalAlpha = 1;
 }
-const sized = (cv, w, ht) => { const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(ht * d); cv.style.width = w + 'px'; cv.style.height = ht + 'px'; const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, ht); return c; };
+/** a canvas to draw on, clean and W by HT. One of that size already keeps its store: a new one for each drawing of a drag is
+ * made, cleared and sent to the screen again */
+const sized = (cv, w, ht) => {
+  const d = Math.min(2, devicePixelRatio || 1), W = Math.round(w * d), H = Math.round(ht * d), c = cv.getContext('2d');
+  if (cv.width === W && cv.height === H && c.reset) c.reset(); else { cv.width = W; cv.height = H; }
+  if (cv.style.width !== w + 'px') cv.style.width = w + 'px';
+  if (cv.style.height !== ht + 'px') cv.style.height = ht + 'px';
+  c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, ht);
+  return c;
+};
 
 // ======================================================================= Arrange
 /** a sound's head beside its parts as buttons. The song has heads of its own (ui/daw-tracks.js) */
