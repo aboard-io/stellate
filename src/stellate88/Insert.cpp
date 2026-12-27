@@ -1,4 +1,5 @@
 #include "Insert.h"
+#include "Furnace.h"
 #include "Taps.h"
 #include "PostOffice.h"
 #include "Net.h"
@@ -184,11 +185,11 @@ void InsertProc::takeLines() {
 }
 
 void InsertProc::provisionLib(int t) {
-    if (!fxl::isLib(t) || libAsked[t - INS_HALL16].exchange(true, std::memory_order_acq_rel)) return;
+    if (!fxl::isLib(t) || libAsked[fxl::place(t)].exchange(true, std::memory_order_acq_rel)) return;
     std::unique_ptr<fxl::Fx> f = fxl::make(t);
     f->prepare(sr);
     f->reset();
-    delete libNew[t - INS_HALL16].exchange(f.release(), std::memory_order_acq_rel);
+    delete libNew[fxl::place(t)].exchange(f.release(), std::memory_order_acq_rel);
 }
 
 InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); delete tabletopU.exchange(nullptr); delete fourthU.exchange(nullptr); }
@@ -348,6 +349,7 @@ int microLatency(const mc::Prog& p, const float* knobs, double sr) { return p.ok
 static int bendLatency(const InsertSlot& s, double sr) {
     if (s.mix <= 0) return 0;
     const int one = sr > 50000 ? 2 : 4;
+    if (s.type == INS_FURNACE) return furnace::late(sr);
     return s.type == INS_DRIVE || s.type == INS_EXCITER || s.type == INS_DIODE || s.type == INS_AMP || (s.type == INS_MULTIMODE && s.p[3] > 0) ? one : s.type == INS_FUZZ ? 2 * one - (sr > 50000 ? 0 : 1) : 0;
 }
 int insertLatency(const InsertSlot& s, const Song& song, double sr) {
@@ -559,6 +561,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (ctx) c = *ctx;
         else { c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = clk.running; }
         c.seed = seed;
+        if (type == INS_FURNACE) c.side = key;
         pack(s, L, R, n, clk, c, target, wk, tapSink);
         if (s.type == INS_OFF && wet < 1e-4f) type = INS_OFF;
         return;
@@ -940,6 +943,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
 static bool rampsItself(int type) {
     switch (type) {
     case INS_USER: // (its own way: user())
+    case INS_FURNACE:
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
     case INS_HARMONIZER: case INS_VOCODER: case INS_SPRING: case INS_ROTARY: case INS_SPACE: case INS_RESONATOR: case INS_AUTOTALENT: return true;
     default: return false;
@@ -979,7 +983,7 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
     case INS_CONVOLVER: convolver(s, L, R, n, target, wk); return;
     case INS_FIRECHO: if (pks) pks->echo.process(s, L, R, n, target, wet); return; // (section 62)
     case INS_BBD: if (pks) pks->bbd.process(s.mode, p, L, R, n, target, wet, wk); return; // (section 66)
-    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: lib(s, L, R, n, c, target, wk, tapSink); return;
+    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: case INS_FURNACE: lib(s, L, R, n, c, target, wk, tapSink); return;
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
         if (pks) pks->pk.process(type, p, L, R, n, c, target, wet, tapSink);
         return;
@@ -1040,7 +1044,7 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
 // The library inserts (section 71): in pieces of 256, the program's output against the track by MIX (a LIMITER has
 // delayed the track in place by its look-ahead, so the two line up); MIX 100 all wet once faded in
 void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink) {
-    const int i = type - INS_HALL16;
+    const int i = fxl::place(type);
     if (fxl::Fx* f = libNew[i].exchange(nullptr, std::memory_order_acq_rel)) libs[i].reset(f); // (asked once: none freed here)
     if (!libs[i]) return; // (not made yet: dry)
     for (int i0 = 0; i0 < n; i0 += 256) {
@@ -1050,6 +1054,15 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         FxCtx cc = c;
         cc.pos16 = c.pos16 + c.inc16 * i0;
         cc.struckFrom = c.struckFrom + i0;
+        float heard[256]; // (what it hears, through the slot's own high-pass where it has one)
+        if (type == INS_FURNACE && c.side) {
+            const float hz = s.keyHp > 0 ? float(eq::cutHz(s.keyHp)) : 0.f;
+            if (hz > 0 && hz != keyHz) { if (keyHz <= 0) keyHpf.reset(); keyHpf.highpass(hz, 0.7071, sr); }
+            keyHz = hz;
+            for (int j = 0; j < m; ++j) heard[j] = hz > 0 ? keyHpf.run(c.side[i0 + j], 0) : c.side[i0 + j];
+            if (tapSink) for (int j = 0; j < m; ++j) tapSink->pushKeySample(heard[j]);
+            cc.side = heard;
+        }
         const int left = c.next ? c.next->n : 0;
         if (tapSink) libs[i]->setTapSink(tapSink, pieceAt + i0);
         libs[i]->process(s.p, xl, xr, tw[0], tw[1], m, cc);

@@ -1359,7 +1359,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 };
                 if (!tr.genT) {
                     run(own);
-                    if (insWatch && own.type == INS_SURGICAL && st.insertNowCount < 8) {
+                    if (insWatch && insertWide(own.type) && st.insertNowCount < 8) {
                         auto& now = st.insertNow[st.insertNowCount++];
                         now.track = t; now.slot = k; now.mix = own.mix;
                         now.count = insertCapacity;
@@ -1377,9 +1377,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 if (insWatch && st.insertNowCount < 8) {
                     auto& now = st.insertNow[st.insertNowCount++];
                     now.track = t; now.slot = k; now.mix = is.mix;
-                    now.count = own.type == INS_SURGICAL ? insertCapacity : 16;
+                    now.count = insertWide(own.type) ? insertCapacity : 16;
                     std::copy_n(is.p, now.count, now.p);
-                    if (own.type == INS_SURGICAL) {
+                    if (insertWide(own.type)) {
                         ip->bandMeters(now.p + now.count);
                         now.count += 16;
                     }
@@ -1647,7 +1647,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const float* keyPtr = keyOf(slot, gL, gR, &slot.at->key, kd);
                 p->routed(insertDry.data(), insertLatency(slot, S, sr), slot, gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyPtr, sink);
                 if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, keyPtr, sink);
-                if (gInsWatch && slot.type == INS_SURGICAL && st.insertNowCount < 8) {
+                if (gInsWatch && insertWide(slot.type) && st.insertNowCount < 8) {
                     auto& now = st.insertNow[st.insertNowCount++];
                     now.track = -1 - g;
                     now.slot = k;
@@ -1897,7 +1897,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             p->process(off, mainL, mainR, n, clk, 0);
         }
         if (watch) tapBank.capturePost(place, mainL, mainR, n, key, sink);
-        if (watch && slot.type == INS_SURGICAL && p != nullptr && st.insertNowCount < 8) {
+        if (watch && insertWide(slot.type) && p != nullptr && st.insertNowCount < 8) {
             auto& now = st.insertNow[st.insertNowCount++];
             now.track = -1 - numGroups; now.slot = k; now.mix = slot.mix; now.count = insertCapacity;
             std::copy_n(slot.p, now.count, now.p);

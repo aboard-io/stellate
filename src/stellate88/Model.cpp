@@ -1,3 +1,4 @@
+#include "Furnace.h"
 #include "Warp.h"
 #include "Vintage.h"
 #include "Model.h"
@@ -97,7 +98,7 @@ const char* const INSERT_NAMES[INS_COUNT] = { "OFF", "TRANCE GATE", "CHOPPER", "
                                               "PING-PONG II", "MAIL ECHO", "WIDER", "SPONSOR DUCK", "LAUGH TRACK", "VHS", "AUTO-TALENT", "SHOEBOX",
                                               "USER", "MULTIMODE", "CONVOLVER", "FIR ECHO", "BBD",
                                               "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP",
-                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ" };
+                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE" };
 // a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
 // CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
 // slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
@@ -229,6 +230,7 @@ const int INS_COST[INS_COUNT] = {
     420, // PITCH FIX
     300, // ADVANCE NOTICE: hearing the hits, and the shadows spread over the time there is
     960, // SURGICAL EQ
+    360, // FURNACE: one stage; more by what is on (furnace::cost)
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };
@@ -1699,6 +1701,7 @@ int insertCost(const Song& s, const InsertSlot& is) {
     if (is.type == INS_USER) return is.prog >= 0 && is.prog < int(s.micro.size()) && s.micro[size_t(is.prog)].ok ? s.micro[size_t(is.prog)].cost : 0;
     if (is.type == INS_MULTIMODE) return INS_COST[INS_MULTIMODE] * std::max(1, isd::filterInfo(is.mode + 1).cost) + (is.p[3] > 0 ? MULTIMODE_DRIVE_COST : 0); // (stereo: a voice's slot twice, and a little)
     if (is.type == INS_CONVOLVER) return convolverCost(convolverSecs(is));
+    if (is.type == INS_FURNACE) return furnace::cost(is.p);
     return is.type >= 0 && is.type < INS_COUNT ? INS_COST[is.type] : 0; // (INS_TEST_DELAY, past the tables: none)
 }
 

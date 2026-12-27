@@ -135,7 +135,7 @@ public:
     // (provisionPack hands them here; the tests and a NATIVE block call it), and taken up by process(); until then the
     // insert passes the track dry. Once made it stays.
     void provisionLib(int insType);
-    bool hasLib(int insType) const { return fxl::isLib(insType) && (libs[insType - INS_HALL16] || libNew[insType - INS_HALL16].load(std::memory_order_acquire)); }
+    bool hasLib(int insType) const { return fxl::isLib(insType) && (libs[fxl::place(insType)] || libNew[fxl::place(insType)].load(std::memory_order_acquire)); }
     AquariumReport aquariumNow() const { return aquarium ? aquarium->report() : AquariumReport{}; }
     bool hasAquarium() const { return aquarium != nullptr || aqStore.load(std::memory_order_acquire) != nullptr; }
     // Keep the dry path on the song clock until transport stops. A cold, disabled slot costs nothing.
@@ -157,7 +157,9 @@ public:
         audition = mode >= 2 && mode <= 9 ? mode - 2 : -1;
     }
     // A watched EQ row ends with eight gain changes and eight detector peaks (dBFS).
+    // A watched FURNACE's: what goes in and out of each stage, its loop, its reduction (Furnace.h, METERS).
     void bandMeters(float* dst) const {
+        if (type == INS_FURNACE) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) f->meters(dst); return; }
         for (int b = 0; b < 8; ++b) {
             dst[b] = surgical ? surgical->move(b) : 0;
             dst[8 + b] = surgical ? surgical->level(b) : -120;
@@ -192,7 +194,7 @@ public:
     // (section 69) the latency of what it ran in its last block, in samples (the engine plans from insertLatency)
     int latency() const { return lat; }
     // (a rack's module, UnitFx.cpp) has it something still to give after a silence: a POST OFFICE's letters
-    bool waiting() const { return fxl::isLib(type) && libs[type - INS_HALL16] && libs[type - INS_HALL16]->waiting(); }
+    bool waiting() const { return fxl::isLib(type) && libs[fxl::place(type)] && libs[fxl::place(type)]->waiting(); }
     // (INS_TEST_DELAY: its line, made off the audio thread, Engine::setSnapshot; the type passes dry until it is there)
     void provisionTest(int insType) { if (insType == INS_TEST_DELAY) testLine.make(2); }
     void provisionLines(int insType); // (a DOUBLER's take, MULTIMODE's combs; provisionPack hands them here)
