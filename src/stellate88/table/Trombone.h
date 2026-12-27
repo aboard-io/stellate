@@ -230,7 +230,8 @@ private:
         for (int i = 0; i < 3; ++i) if (b.dent[i] > 0 && d.spots < Deeds::MOST) d.spot[d.spots++] = Deeds::squeeze(b.where[i], 3, 1 - b.dent[i] * 0.0097f, 0.0004f * b.dent[i]);
         marbles = many;
         const float from = b.slide;
-        b.slide += ((d.slide >= 0 ? d.slide : position(b.he.note)) - b.slide) * std::min(1.f, 26 * w.dt);
+        if (Hold h; w.held(SLIDE, h)) d.slide = b.slide = std::clamp(h.to, 0.f, 6.f); // (a machine has it by the brace)
+        else b.slide += ((d.slide >= 0 ? d.slide : position(b.he.note)) - b.slide) * std::min(1.f, 26 * w.dt);
         rattle = std::min(1.f, rattle + (std::fabs(b.slide - from) * 0.06f + std::fabs(b.joltV) * 0.0006f) * std::min(1.f, marbles / 6));
     }
     float marbles = 0;
@@ -312,6 +313,13 @@ public:
         const float rim = bell(parts) ? RIM : 2.4f; // (taken off, it stands at the bottom)
         const bool there = std::hypot(p.x - 7, p.y) < 12 && p.z > rim - 4 && p.z < rim + 40;
         hit(w, q.grams, q.speed, there ? std::clamp((p.z - rim) / 40, 0.f, 1.f) : 1.3f, softOf(q.with), q.when);
+        return true;
+    }
+    bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
+        const Put& p = w.put[me];
+        if (part == MOUTH) { at = p.table({ -16, 0, 160 }); return true; }
+        if (part != SLIDE || parts & NO_SLIDE) return false;
+        to = note < 0 ? b.slide : position(note); at = p.table({ -11.5f, -14, BOW + 58 - out(to) });
         return true;
     }
     void knocked(World& w, float how) override { hit(w, 30, 120 * how, 1.2f, 0.6f, 0); b.joltV -= 9 * how; }

@@ -236,6 +236,7 @@ struct Unit::State {
         Loose loose[MOST_LOOSE];
         Knock knocks[World::MOST_KNOCKS];
         int nKnocks = 0;
+        World::Limbs limbs[MOST_THINGS];
         unsigned char body[MOST_THINGS][BODY];
     };
     std::vector<Place> kept;
@@ -291,6 +292,7 @@ struct Unit::State {
         room = s.room;
         for (int i = 0; i < MOST_THINGS; ++i) {
             const Kind* k = i < s.things ? s.put[i].kind : nullptr;
+            if (k != was[i]) { for (auto& l : w.limbs) l = {}; w.nPresses = 0; }
             w.thing[i] = k && k->make ? made[i][k - KIND].load(std::memory_order_acquire) : nullptr;
             Air& a = w.air[i];
             a.open = k && k->out && !s.tied[i];
@@ -358,6 +360,8 @@ struct Unit::State {
         idle = 0;
         round = r;
         w.now = 0;
+        for (auto& l : w.limbs) l = {};
+        w.nPresses = 0;
         w.nHits = w.nKnocks = 0;
         for (float& x : rolled) x = 0;
         for (Loose& q : w.loose) q.on = 0;
@@ -383,6 +387,7 @@ struct Unit::State {
         std::copy_n(w.loose, MOST_LOOSE, p.loose);
         std::copy_n(w.knocks, World::MOST_KNOCKS, p.knocks);
         p.nKnocks = w.nKnocks;
+        std::copy_n(w.limbs, MOST_THINGS, p.limbs);
         for (int i = 0; i < s.things; ++i) if (Thing* t = w.thing[i]) if (t->bodySize()) std::memcpy(p.body[i], t->body(), t->bodySize());
     }
     // the song is somewhere else: stand as it would have stood there
@@ -404,6 +409,7 @@ struct Unit::State {
             std::copy_n(best->loose, MOST_LOOSE, w.loose);
             std::copy_n(best->knocks, World::MOST_KNOCKS, w.knocks);
             w.nKnocks = best->nKnocks;
+            std::copy_n(best->limbs, MOST_THINGS, w.limbs);
             for (int i = 0; i < s.things; ++i) if (Thing* t = w.thing[i]) if (t->bodySize()) std::memcpy(t->body(), best->body[i], t->bodySize());
         }
         w.silent = true;
@@ -493,6 +499,7 @@ struct Unit::State {
         for (int q = 0; q < s.many; ++q) { const int i = s.order[q]; if (Thing* t = w.thing[i]) { w.turn(i); t->step(w); } }
         fall();
         ++w.now;
+        if (w.silent) w.limbsPress(STEP, 0);
     }
     void tellKnocks() {
         const int n = w.nKnocks;
@@ -763,6 +770,7 @@ struct Unit::State {
             }
             int m = std::min(n - i, left);
             m = std::min(m, noted(s, c, i, m));
+            if (w.nPresses) { m = std::max(1, w.limbsPress(into, m)); idle = 0; for (int k = 0; k < s.things; ++k) if (w.limbs[k].any()) dozes &= ~(1u << k); }
             block = i;
             // Sleep only at step boundaries. Wake at the actual input
             // sample, never at the start of a block containing it.
@@ -816,8 +824,8 @@ struct Unit::State {
             if (whom) { idle = 0; dozes &= ~whom; }
             return most;
         }
-        if (i == 0) { std::copy_n(c.down, 4, w.keys); w.pedal = c.pedal; w.soft = c.soft; w.sostenuto = c.sostenuto; w.chosen = s.chosen; }
-        if (i == 0 && s.chosen >= 0) if (Thing* t = w.thing[s.chosen]) { w.self = s.chosen; t->held(w, c.held); }
+        if (i == 0) { w.turn(-1); std::copy_n(c.down, 4, w.keys); w.pedal = c.pedal; w.soft = c.soft; w.sostenuto = c.sostenuto; w.whose = w.chosen = s.chosen; }
+        if (i == 0 && s.chosen >= 0) if (Thing* t = w.thing[s.chosen]) { w.turn(s.chosen); t->held(w, c.held); }
         if (!c.struck) return most;
         int next = most;
         for (int k = 0; k < c.struck->n; ++k) {
@@ -828,7 +836,7 @@ struct Unit::State {
             idle = 0;
             w.note = q.note;
             if (s.chosen < 0) continue;
-            if (Thing* t = w.thing[s.chosen]) { w.self = s.chosen; t->key(w, q.note, q.vel); }
+            if (Thing* t = w.thing[s.chosen]) { w.turn(s.chosen); t->key(w, q.note, q.vel); }
         }
         return std::max(1, next);
     }

@@ -82,7 +82,7 @@ class Snare : public Thing {
     // what was done to it, as a skin
     void altered(World& w) {
         const Put& p = w.me();
-        float now[SEEN] = { w.dial(D::WIRES), w.dial(D::LUG), float(p.laid) };
+        Hold h; float now[SEEN] = { w.held(WIRES, h) ? h.to : w.dial(D::WIRES), w.dial(D::LUG), float(p.laid) };
         for (int i = 0; i < p.laid && i < MOST_LAID; ++i) { now[3 + 3 * i] = float(p.lies[i].what); now[4 + 3 * i] = p.lies[i].key; now[5 + 3 * i] = p.lies[i].at; }
         float mean = 0, apart = 0, cut = 0;
         for (float l : b.lug) mean += l / LUGS;
@@ -267,7 +267,9 @@ public:
         // (on the hoop it is both)
         if (top && r > 0.97f && heard) shell.hit(0.8f * force, 0.5f, soft, q.when, b.blows * 7919u + w.seed);
         if (top && q.sharp > 0.5f && r < 0.97f && q.joules() > 0.5f) cuts(at, q.lies - w.me().turn, std::min(q.wide * 1.3f, 5 + 4 * q.joules()));
-        if (top) blow(w, 0.85f, 0.95f - 0.8f * soft, std::min(1.f, r), std::min(3.f, 1.6f * force), q.when, 0.5f, 1.2f, heard);
+        // (a stick in a machine's hand is as light as in anybody's: how fast it is, is how loud, and past the hoop it is a shaft on the rim)
+        if (top && r <= 1 && q.with == WOOD && q.grams < 80) blow(w, std::clamp(q.speed / 620, 0.03f, 1.f), 0.38f + 0.24f * World::some(q.n * 7u + 1), r, 1 + std::max(0.f, q.speed / 620 - 1), q.when, 0.4f + 0.2f * World::some(q.n * 11u), 1.4f + 1.4f * std::min(1.f, q.speed / 620), heard);
+        else if (top) blow(w, 0.85f, 0.95f - 0.8f * soft, std::min(1.f, r), std::min(3.f, 1.6f * force), q.when, 0.5f, 1.2f, heard);
         else { ++b.blows; b.rung = 0.4f; if (heard) shell.hit(force, r, soft, q.when, b.blows * 7919u + w.seed); }
     }
     void hand(World& w, Touch what, int, float at, float how) override { if (what == HIT) blow(w, 0.25f + 0.7f * how, 0.35f, std::clamp(at, 0.f, 1.f), 1); }
@@ -282,6 +284,12 @@ public:
             if (std::hypot(r.x - q.x, r.y - q.y) < far) to[n++] = { { p.x + r.x * c - r.y * s, p.y + r.x * s + r.y * c, r.z }, i, 0 };
         }
         return n;
+    }
+    bool grip(const World& w, int me, Limb part, int, Vec& at, float& to) const override {
+        if (part == DRUMHEAD) at = w.put[me].table({ 0, 0, HIGH });
+        else if (part == WIRES) { to = w.put[me].dial[D::WIRES]; at = w.put[me].table({ -14.1f, 14.1f, 64 }); }
+        else return false;
+        return true;
     }
     void knocked(World& w, float how) override { for (int i = 0; i < coins; ++i) if (b.coin[i].up <= 0) b.coin[i].way = 90 * how; ++b.blows; if (!w.silent) shell.hit(0.2f * how, 0, 0.6f, 0, b.blows); }
 

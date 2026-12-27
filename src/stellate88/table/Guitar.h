@@ -172,6 +172,13 @@ public:
         sound(w, s, q.note >= 0 ? q.note : OPEN[s] + capo, std::clamp(how, 0.05f, 1.f), -1, std::clamp(0.5f + s88m::log2(cm / 13.28f) / 2.4f, 0.f, 1.f));
     }
     bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q.grams, q.speed, (w.me().local(q.met.on ? q.met.at : q.at).z - 7) / 49, Rung::softOf(q.with), q.when); return true; }
+    bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
+        if (part != PICK && part != STOPS) return false;
+        int s = 0; while (s + 1 < STRINGS && note >= OPEN[s + 1]) ++s; // (cm from the bridge, which is 23 cm up: look.js)
+        const float up = part == PICK ? 13.28f * s88m::exp2((w.put[me].dial[D::PLACE] * 0.01f - 0.5f) * 2.4f) : 65 * s88m::exp2(-float(std::clamp(note - OPEN[s], 0, FRETS)) / 12);
+        to = float(OPEN[s]); at = w.put[me].table({ (float(s) - 2.5f) * 1.1f, 5.8f, 23 + up });
+        return true;
+    }
     void knocked(World& w, float how) override { if (!w.silent) hit(w, 30, 160 * how, 0, 0.7f, 0); }
 
     void play(World& w, const Sound&, Sound& out, int n) override {

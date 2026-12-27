@@ -33,7 +33,6 @@ private:
         int note = -1; uint32_t blows = 0, hits = 0;
         float torn = 0, sore = 0;                   // cm of a hole that a beater has made; what the skin has borne towards it, joules
         struct Cut { float x = 0, y = 0, turn = 0, cm = 0; } cut[CUTS]; int cuts = 0;
-        float held = 0;                             // a beater of another's that is left in the skin (s until it is known to have gone)
     } b;
     std::vector<struck::Skin> skin;                 // the two, as they are now
     alignas(16) float head[kind::memLen], back[kind::memLen];
@@ -151,8 +150,8 @@ public:
         const float dt = w.dt;
         b.ago = std::min(9.f, b.ago + dt); b.rung *= 1 - 7 * dt; World::settle(b.rung);
         if (b.note >= 0 && !(w.chosen == w.self && (w.down[b.note >> 5] >> (b.note & 31) & 1))) b.note = -1;
-        b.held = std::max(0.f, b.held - dt);
-        const float to = std::max(b.held > 0 ? 1.f : 0.f, b.note >= 0 ? w.dial(D::BURY) * 0.01f : 0.f);
+        Hold h; const float to = std::max(w.held(DRUMHEAD, h) ? h.to : 0.f, // (a machine leaves its beater in it)
+            b.note >= 0 ? w.dial(D::BURY) * 0.01f : 0.f);
         b.in += (to - b.in) * std::min(1.f, dt * (to > b.in ? 90 : 40)); if (b.in < 0.01f && to <= 0) b.in = 0;
         for (int i = 0; i < COINS; ++i) {
             Body::Coin& q = b.coin[i];
@@ -215,7 +214,6 @@ public:
             else if (q.met.part == 0) harm(q.joules(), 1 - soft);
             b.how = vel;
             blow(w, vel, 0.95f - 0.85f * soft, q.met.along, force, q.when, heard);
-            if (q.twist > 0 && q.met.part == 0) b.held = 0.02f; // (it is left in the skin)
         } else {
             ++b.blows; b.rung = 0.35f;
             for (int i = 0; i < many; ++i) b.coin[i].way = std::max(b.coin[i].way, 60.f);
@@ -223,6 +221,7 @@ public:
         }
     }
     bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q); return true; }
+    bool grip(const World& w, int me, Limb part, int, Vec& at, float&) const override { if (part != DRUMHEAD) return false; at = w.put[me].table({ 0, HALF, HIGH }); return true; }
     void hand(World& w, Touch what, int, float at, float how) override { if (what == HIT) { altered(w); blow(w, 0.2f + 0.75f * how, 0.25f, std::clamp(at, 0.f, 1.f), 1, 0, true); } }
     void knocked(World& w, float how) override { for (int i = 0; i < many; ++i) if (b.coin[i].up <= 0) b.coin[i].way = 80 * how; ++b.blows; if (!w.silent) shell.hit(0.2f * how, 0, 0.7f, 0, b.blows); }
 

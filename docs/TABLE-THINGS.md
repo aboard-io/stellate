@@ -109,6 +109,7 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | `wetted(w, grams)` | Water lands on your highest solid under a pour. Try `tabletop.pour x=0 y=0 grams=20` at the start of each round. |
 | `turned(w, rev)`, `turns()` | a belt: how fast the other end goes, and how fast you do |
 | `meets(w, body)` | something loose has reached you. `true` if you have dealt with it, else it bounces off your outline |
+| `grip(w, me, part, note, at, to)` | a machine asks where it can take hold of a part of you. See [A hold](#a-hold-what-is-pushed-pulled-or-held) |
 | `struck(w, blow)`, `spot(w, me, note, at)` | a machine has hit you, and asks where a note of yours is. See [A blow](#a-blow-what-a-machine-is-to-an-instrument) |
 | `key(w, note, how)`, `held(w, down)` | the track's notes, if yours is the chosen thing |
 | `tell(numbers)` | up to twelve numbers for your picture, some twenty times a second |
@@ -171,6 +172,26 @@ asks what stands at `near` where one hits it for a note. `true`, and `at` is the
 2. It goes in steps that a person can see and hear: sound, out of tune, frayed, gone.
 3. A dial `WEAR` says how easily: 0 is never. `tabletop.mend` makes all of it new, in one press. `Put::mends` counts those presses: when it
    is not what it was, stand as you stood at the start.
+
+## A hold: what is pushed, pulled or held
+
+A slide, a bow, a finger on a string: these are not blows. A machine takes **hold** of a part of an instrument and says so again at every step for
+as long as it has it. What it leaves alone, the instrument does by itself, as under a key. When the machine is taken away, so is its hold.
+
+    enum Limb { DRUMHEAD, MOUTH, SLIDE, BOW, STOPS, PICK, WIRES };
+    struct Hold { float to, how, press; };    // where that part is, how fast it goes, and how hard it is leaned on (1 as it should)
+
+**The machine** (`Player.h` does all of this for it):
+
+- `w.offers(part, note, near, far, at, to)`: which thing near by has such a part, where one takes hold of it for that note, and how far the part is then.
+- `w.hold(slot, part, to, how, press)`: at every step.
+- `w.press(slot, note, how, when)` and `w.lift(slot, note, when)`: a note goes down or comes up on a thing at that very sample, as a track's key does.
+  The thing gets `key()`, and finds the note in `w.down`. It cannot tell a machine from a track, and need not.
+
+**The instrument** has one call to answer, and one question to ask where it moves that part itself:
+
+    bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override;   // false: I have no such part
+    if (Hold h; w.held(SLIDE, h)) b.slide = h.to;                                                 // somebody has it
 
 ### A machine
 

@@ -180,6 +180,12 @@ public:
         harm(q, z); hit(w, q.grams, q.speed, z / 90, Rung::softOf(q.with), q.when);
         return true;
     }
+    bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
+        if (part == MOUTH) at = w.put[me].table({ 0, 0, 84 });
+        else if (part == STOPS) { to = 0; at = w.put[me].table({ 0, 3, note < 0 ? 40.f : 4 + fingering(note).out }); }
+        else return false;
+        return true;
+    }
     void knocked(World& w, float how) override { hit(w, 30, 160 * how, 0, 0.7f, 0); }
 
     void play(World& w, const Sound& in, Sound& out, int n) override {
