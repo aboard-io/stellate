@@ -526,6 +526,7 @@
     "weather.js",
     "tabletop.js",
     "stand.js",
+    "optics.js",
     "audition.js",
     "controls.js",
     "sheets.js",

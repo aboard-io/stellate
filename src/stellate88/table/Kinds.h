@@ -8,11 +8,11 @@
 #include "Boot.h"
 #include "Bow.h"
 #include "Cam.h"
+#include "Cog.h"
 #include "Cello.h"
 #include "Chimes.h"
 #include "Clarinet.h"
 #include "Clavinet.h"
-#include "Cog.h"
 #include "Comb.h"
 #include "Fan.h"
 #include "Fingers.h"
@@ -101,6 +101,9 @@ inline const Solid bow_parts[] = {
 inline const Solid cam_parts[] = {
     { Solid::BOX, 4.6f, 0.f, 0.f, 3.f, 5.f, 11.f },
     { Solid::BOX, 6.4f, 0.f, 6.6f, 18.2f, 2.4f, 2.4f },
+};
+inline const Solid camera_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 6.f, 2.2f, 40.f },
 };
 inline const Solid cello_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 15.4f, 2.f },
@@ -557,7 +560,7 @@ inline const Solid vibraphone_parts[] = {
     { Solid::BOX, 17.2f, 0.f, 0.f, 2.f, 30.f, 66.f },
     { Solid::CYLINDER, 21.6f, 0.f, 60.f, 2.8f, 14.f },
 };
-constexpr int KINDS = 55;
+constexpr int KINDS = 56;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -573,6 +576,8 @@ inline const Kind KIND[KINDS] = {
       bow_parts, 6, []() -> Thing* { return new Bow(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f } },
     { "cam", dials::cam::LIST, 7, 18.f, 18.f, 12.f, 900.f, 0, 1,
       cam_parts, 2, []() -> Thing* { return new Cam(); }, { 3.6f, 12.6f, 0.f, 0, 3u, false, false, 6.6f } },
+    { "camera", dials::camera::LIST, 13, 12.f, 12.f, 60.f, 5200.f, 0, 0,
+      camera_parts, 1, []() -> Thing* { return new Cog(); }, { 3.6f, 6.f, 10.f, -1, 0u, false, false, 9.2f } },
     { "cello", dials::cello::LIST, 11, 116.f, 44.f, 126.f, 4000.f, 1, 1,
       cello_parts, 14, []() -> Thing* { return new Cello(); }, {}, { true, { 0.f, 7.f, 45.f }, { 0.f, 1.f, 0.f }, 15.f, 90.f } },
     { "chimes", dials::chimes::LIST, 8, 27.f, 27.f, 95.f, 4200.f, 0, 1,

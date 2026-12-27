@@ -280,8 +280,7 @@ function make(room, T) {
       return list;
     },
   };
-  room.guests(G);
-  return {
+  const api = {
     /** the table as it is; what the engine says of it (M.status.tabletop, or null) and when */
     table(s) {
       if (s?.things.some(t => lookOf(t.kind).optical)) G.optics ||= [];
@@ -349,6 +348,9 @@ function make(room, T) {
     step(slot) { const o = this.holes(slot), t = thing(slot); if (!o) return 0; const w = (o.sign * (o.a - t.turn * Math.PI / 180) / TAU * o.n) % o.n; return (w + o.n) % o.n; },
     size: slot => kindOf(thing(slot)).size, parts: () => Object.values(made).reduce((n, m) => n + Object.keys(m).length, 0),
   };
+  /** as a snapshot says it stood: all of it at once, with nothing on its way (ui/room/camera.js) */
+  G.take = q => { if (kept !== q.table) api.table(q.table); api.now(q.told, q.secs, 1000, false); };
+  room.guests(G); return api;
 }
 root.S88TableLook = look; root.S88TableStand = { make, LOOKS, K, MATERIAL, COLOUR };
 })(window);

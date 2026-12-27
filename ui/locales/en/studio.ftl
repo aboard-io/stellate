@@ -6927,3 +6927,19 @@ stage-lane-walls = Stage walls
 stage-lane-ear = Stage listener
 stage-lane-mix = Stage amount
 stage-lane-level = Stage level
+
+## Cameras on the Table (ui/os/app/optics.js)
+
+optics-aim = Point it at something
+optics-aim-tip = A camera on the Table looks at a thing and keeps it in its picture, or looks into it if it is a kaleidoscope. With nothing named, it looks straight on.
+optics-sway = Move a dial with an LFO
+optics-sway-tip = An LFO of the Table’s track moves a dial of a thing on the Table, so far each way, in the room and on film.
+optics-film = Put a camera on the film
+optics-film-tip = What this camera films is a clip in a scene of the song’s film. Where another camera is shown there, the film cuts to this one.
+optics-film-name = Camera in the room
+optics-why-no-camera = There is no camera of that name on the Table
+optics-why-no-eyepiece = Only a kaleidoscope can be looked into
+optics-why-itself = It can’t look at itself. Give it a mirror
+optics-why-no-lfo = Say an LFO from 1 to { $most }
+optics-why-many = { $most } dials at most can be moved this way
+optics-why-no-scene = There is no such scene
