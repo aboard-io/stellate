@@ -178,7 +178,7 @@ Each row covers the renderer that a person enters. A different library script or
 | Visuals and solar, studio-labs.js:498, :596 | Frame and rings | Last image and orbital positions | Desk, steer | F3 T. Use current still and freeze motion on request. |
 | Life experiment, studio-labs.js:896 | Cell cluster | Board and rule | Grid, seed | F3 T. Reuse the Life projection above. |
 | Gravity and garden, studio-labs.js:649, :706 | Pendulum and sprout | Ball positions and planted notes | Desk, move and plant | F3 T. Keep last simulation state outside canvas. |
-| Subway and bandstand, studio-labs.js:764, :807, kit/labs.css:88, :98 | Junction and stage | Current station and player positions | Desk, navigate or mix | F2 T. Size by container and show chord or track placements. |
+| Subway, studio-labs.js:764, kit/labs.css:88 | Junction | Current station | Desk, navigate | F2 T. Size by container and show chord placements. |
 | Tape and rack selector, studio-labs.js:850 | Reel over rails | Applied wear and rack | Desk, choose | F3 T. Reflect the selected track's chain. |
 
 ## Racks and classic panels

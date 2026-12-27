@@ -451,6 +451,11 @@ M.DESTS = (() => {
   for (const k of 'DEFGHIJKLMNOP') for (let q = 1; q <= 4; ++q) row('FX ' + k + ' P' + q, 'EFFECTS', 'track', 'lin', 0, 100, 0, 0, '');
   // an insert's settings past the hundredth (appended, as the engine's)
   for (let i = 1; i <= 3; ++i) for (let q = 101; q <= M.INSERT_CAPACITY; ++q) row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'INSERT');
+  // the stage (appended, as the engine's): how far back a track stands, its room, and where the buses and the drums stand
+  const G = (/** @type {string} */ id, /** @type {string} */ group, /** @type {number} */ lo) => row(id, group, 'track', 'lin', lo, 100, 0, 0, 'STAGE');
+  G('DEPTH', 'TRACK/MIX', 0); for (const k of ['SIZE', 'WALLS', 'LISTENER', 'MIX']) G('STAGE ' + k, 'EFFECTS', 0);
+  for (const k of 'ABCDEFGHIJKLMNOP') { G('BUS ' + k + ' PAN', 'EFFECTS', -100); G('BUS ' + k + ' DEPTH', 'EFFECTS', 0); }
+  for (let k = 1; k <= 16; ++k) P(k, 'DEPTH', 0, 100);
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -1030,7 +1035,7 @@ M.FX_PICTURE_BY = { ECHO: 'PING-PONG' };
 // ---- the MXA-88 desk (section 35): a kit pad's strip (inserts, EQ, level, pan, sends)
 M.PAD_STRIP_DEFAULTS = () => ({ level: 100, pan: 0, sends: [], sendPre: [], inserts: [], eq: null });
 // a pad's strip as it came (none, or every value at its default): the pad plays into its track as it always did
-M.padStripPass = s => !s || ((s.level == null || s.level === 100) && !s.pan && !(s.sends || []).some(x => x) && !(s.inserts || []).some(x => x && x.type !== 'OFF') && M.eqFlat(s.eq));
+M.padStripPass = s => !s || ((s.level == null || s.level === 100) && !s.pan && s.depth == null && !(s.sends || []).some(x => x) && !(s.inserts || []).some(x => x && x.type !== 'OFF') && M.eqFlat(s.eq));
 M.eqFlat = e => !e || e.on === 0 || ((e.low == null || e.low === 64) && (e.mid == null || e.mid === 64) && (e.high == null || e.high === 64) && !(/** @type {number} */ (e.cut) > 0));
 /** a new bus: what goes in comes out, until it is given an effect @param {number} k @param {any} [o] */
 M.newBus = (k, o) => Object.assign({ name: 'Bus ' + (k + 1), color: M.COLORS[(k + 4) % 8], level: 100, pan: 0, out: 0, sends: [], sendPre: [], mute: 0, solo: 0, inserts: [] }, o);

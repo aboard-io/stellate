@@ -109,7 +109,7 @@ const SHORT = {
 /** whole plain phrases for actions whose short button label or command id would be bare on a pad @type {Record<string, string>} */
 const PHRASE = {
   'track.add': 'Add track', 'track.addFree': 'Add free track', 'pattern.double': 'Double pattern',
-  'insert.wander': 'Wander effect', 'mix.smart': 'Smart mix', 'mix.wander': 'Wander mix', 'prog.wander': 'Wander chords',
+  'insert.wander': 'Wander effect', 'mix.smart': 'Smart mix', 'prog.wander': 'Wander chords',
   'prog.reverse': 'Reverse chords', 'form.wander': 'Wander arrangement', 'loop.half': 'Halve loop', 'loop.double': 'Double loop',
   'sample.resample': 'Resample sound', 'sample.chop': 'Chop sample', 'sample.use': 'Use sample', 'weather.use': 'Use weather',
   'moth.use': 'Use moth', 'copier.use': 'Use copier settings', 'notice.use': 'Use shadow settings',

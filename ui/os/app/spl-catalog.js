@@ -476,7 +476,6 @@ window.S88App.splFiles = {
   "studios": [
     "acid",
     "acid-line",
-    "bandstand-live",
     "breaks-resample",
     "build-instrument",
     "cabinet",
@@ -1569,7 +1568,7 @@ window.S88App.splFiles = {
   "taproot": [],
   "triphammer": []
 };
-window.S88App.splRooms = ["acid-line","bandstand-live","breaks-resample","build-instrument","cabinet","chord-compass","chords","cubes","dj","drum-and-bass","dub-cartridge","ear","east-coast","form","fux","genre-ears","genres","gravity-arp","harmony-lab","horns","life-sequencer","melody","mix","pendulum-clock","perform-desk","piano-pedals","pocket-canvas","sing-a-line","synth-drop-lab","tape","chance-bells","chance-cards","chance-dice","chance-even","chance-lengths","chance-listener","chance-phase","chance-round","chance-row","chance-walk","colour-blend","colour-buzz","colour-doubling","colour-klang","colour-layers","colour-ombak","colour-range","colour-voice","form-again","form-alap","form-drop","form-montuno","form-rondo","form-sonata","form-verse","form-wasla","chords-borrowed","chords-bossa","chords-home","chords-leading","chords-minor","chords-one","chords-sevenths","chords-sliding","chords-spectrum","chords-three","chords-twelve","chords-two-five","voices-against","voices-answer","voices-bulgaria","voices-central-africa","voices-close","voices-drone","voices-georgia","voices-kotekan","voices-octaves","voices-organum","voices-round","voices-sardinia","melody-bend","melody-bhupali","melody-contour","melody-desh","melody-gusheh","melody-jins","melody-ornaments","melody-phrase","melody-rast","melody-rest","melody-two-ways","melody-up-and-down","pitch-comma","pitch-equal","pitch-fifth","pitch-five","pitch-gamelan","pitch-no-octave","pitch-seven","pitch-sevens","pitch-string","pitch-third","pitch-twelve","pitch-wolf","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","sound-beating","sound-difference","sound-glide","sound-masking","sound-missing","sound-near","sound-partials","sound-rough","sound-sides","sound-streams","words-aruz","words-break","words-flow","words-lining","words-melisma","words-overtone","words-stress","words-tone","writing-beats","writing-chart","writing-fingers","writing-names","writing-numbers","writing-picture","writing-shape","writing-skeleton","tonnetz-lattice","west-200","west-coast"];
+window.S88App.splRooms = ["acid-line","breaks-resample","build-instrument","cabinet","chord-compass","chords","cubes","dj","drum-and-bass","dub-cartridge","ear","east-coast","form","fux","genre-ears","genres","gravity-arp","harmony-lab","horns","life-sequencer","melody","mix","pendulum-clock","perform-desk","piano-pedals","pocket-canvas","sing-a-line","synth-drop-lab","tape","chance-bells","chance-cards","chance-dice","chance-even","chance-lengths","chance-listener","chance-phase","chance-round","chance-row","chance-walk","colour-blend","colour-buzz","colour-doubling","colour-klang","colour-layers","colour-ombak","colour-range","colour-voice","form-again","form-alap","form-drop","form-montuno","form-rondo","form-sonata","form-verse","form-wasla","chords-borrowed","chords-bossa","chords-home","chords-leading","chords-minor","chords-one","chords-sevenths","chords-sliding","chords-spectrum","chords-three","chords-twelve","chords-two-five","voices-against","voices-answer","voices-bulgaria","voices-central-africa","voices-close","voices-drone","voices-georgia","voices-kotekan","voices-octaves","voices-organum","voices-round","voices-sardinia","melody-bend","melody-bhupali","melody-contour","melody-desh","melody-gusheh","melody-jins","melody-ornaments","melody-phrase","melody-rast","melody-rest","melody-two-ways","melody-up-and-down","pitch-comma","pitch-equal","pitch-fifth","pitch-five","pitch-gamelan","pitch-no-octave","pitch-seven","pitch-sevens","pitch-string","pitch-third","pitch-twelve","pitch-wolf","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","sound-beating","sound-difference","sound-glide","sound-masking","sound-missing","sound-near","sound-partials","sound-rough","sound-sides","sound-streams","words-aruz","words-break","words-flow","words-lining","words-melisma","words-overtone","words-stress","words-tone","writing-beats","writing-chart","writing-fingers","writing-names","writing-numbers","writing-picture","writing-shape","writing-skeleton","tonnetz-lattice","west-200","west-coast"];
 window.S88App.splModules = [
   {
     "lib": "cabinet-control",
@@ -6948,11 +6947,6 @@ window.S88App.splMetadata = {
     "title": "Acid",
     "icon": "studioAcid",
     "about": "Edit two bass lines, tap in drums and record filter moves as you play"
-  },
-  "studios/bandstand-live": {
-    "title": "BANDSTAND LIVE",
-    "about": "A bandstand for several players, with places on the stage, cues and a mixer",
-    "icon": "pBand"
   },
   "studios/breaks-resample": {
     "title": "Breaks & Bass",

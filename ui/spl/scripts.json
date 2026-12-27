@@ -1502,13 +1502,6 @@
    "icon": "studioAcid"
   },
   {
-   "id": "bandstand-live",
-   "name": "BANDSTAND LIVE",
-   "path": "spl/studios/bandstand-live.spl",
-   "about": "A bandstand for several players, with places on the stage, cues and a mixer",
-   "icon": "pBand"
-  },
-  {
    "id": "breaks-resample",
    "name": "BREAKS & BASS",
    "path": "spl/studios/breaks-resample.spl",

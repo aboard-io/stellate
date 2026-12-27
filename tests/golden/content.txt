@@ -1142,3 +1142,9 @@ rooms forks salad	3e80e7a88871aff0
 rooms forks carving	bb58c42e35ce0473
 rooms forks bent	c520e0be5b6c89d3
 rooms forks toy	51735ff9993a4ca5
+rooms stages duo	f14be7224002edbb
+rooms stages quartet	172ecdc15ab72441
+rooms stages orchestra	b034c22dbad13a81
+rooms stages church	3a28210da0432b0e
+rooms stages around	ae08d2854babe29f
+rooms stages line	b36fd82dad6935e9

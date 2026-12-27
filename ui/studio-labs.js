@@ -71,7 +71,6 @@ const APPS = [
   { id: 'gravity', get title() { return msg('studio-labs-gravity-pendulum'); }, cat: 'Play', col: 'violet', get about() { return msg('studio-labs-balls-that-play-a-note-when'); } },
   { id: 'garden', get title() { return msg('studio-labs-garden-pocket'); }, cat: 'Play', col: 'green', get about() { return msg('studio-labs-plant-notes-for-fireflies-to-find'); } },
   { id: 'subway', get title() { return msg('studio-labs-harmonic-subway'); }, cat: 'Play', col: 'amber', get about() { return msg('studio-labs-chords-as-stations-ride-a-line'); } },
-  { id: 'bandstand', get title() { return msg('studio-labs-the-bandstand'); }, cat: 'Play', col: 'blue', get about() { return msg('studio-labs-your-tracks-on-a-stage-left'); } },
   { id: 'racks', get title() { return msg('studio-labs-tape-racks'); }, cat: 'RACKS', col: 'red', get about() { return msg('studio-labs-make-a-track-sound-old-or'); } },
 ];
 
@@ -752,52 +751,7 @@ function mountSubway(container, host) {
 }
 
 // ============================================================================
-// 9. THE BANDSTAND: left and right is a track's pan, front and back its level
-// ============================================================================
-const PLAYER_COLS = ['#ff6633', '#ffbb22', '#99dd44', '#33ccbb', '#55aaff', '#8877ff', '#cc66ee', '#ff77bb']; // (the tracks' own)
-const panName = p => (p ? (p < 0 ? 'L' : 'R') + Math.abs(p) : 'C');
-function mountBandstand(container, host) {
-  const K = LK(), song = () => (host && host.getSong ? host.getSong() : null), tracks = () => { const s = song(); return s && Array.isArray(s.tracks) ? s.tracks : []; };
-  if (!tracks().length) { page(container, K.h('div.k-empty', null, K.icon('speaker', 32), K.h('p.k-empty-txt', null, msg('studio-labs-each-track-stands-here-once-the')))); return; }
-  const floor = K.h('canvas.lab-band-floor', { 'aria-hidden': 'true' }), room = K.h('div.lab-band', { id: 'st-bs-stage', role: 'group', 'aria-label': msg('studio-labs-stage-the-arrow-keys-move-a') }, floor); let told = 0; const players = [];
-  const seal = () => { if (root.S88Doc && root.S88Doc.seal) root.S88Doc.seal(); };
-  tracks().forEach((tr, i) => {
-    const name = root.S88MusicLabels.sentence(String(tr.name || 'T' + (i + 1))), read = K.h('small'), el = K.h('div.lab-band-p' + (tr.mute ? '.is-muted' : ''), { tabindex: 0, role: 'button', 'aria-roledescription': 'player', 'data-bs-t': i, style: { '--c': PLAYER_COLS[i % 8] }, title: msg('studio-labs-across-pan-front-louder') }, name.slice(0, 12), read);
-    let pan = Number(tr.pan) || 0, level = Number(tr.level != null ? tr.level : 80), off = null;
-    const show = () => { el.style.left = 50 + pan * 0.42 + '%'; el.style.top = 12 + Math.sqrt(level / 100) * 76 + '%'; read.textContent = panName(pan) + ' ' + Math.round(level) + '%'; el.setAttribute('aria-label', msg('studio-labs-player', { name, pan: panName(pan), level: root.S88Units.number(level) })); };
-    const set = (p, l) => { p = p === pan ? pan : clamp(Math.round(p), -100, 100); l = l === level ? level : clamp(Math.round(l), 0, 100); if (p === pan && l === level) return; pan = p; level = l; show(); floor.dirty = true; if (host && host.setTrackMix) host.setTrackMix(i, pan, level); };
-    el.addEventListener('pointerdown', e => { if (e.button) return; const r = el.getBoundingClientRect(); off = [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; el.setPointerCapture(e.pointerId); });
-    el.addEventListener('pointermove', e => { if (!off) return; const r = room.getBoundingClientRect(); let p = ((e.clientX - off[0] - players[i].shift - r.left) / r.width - 0.5) / 0.0042; if (Math.abs(p) < 4) p = 0; set(p, 100 * (clamp((e.clientY - off[1] - r.top) / r.height - 0.12, 0, 0.76) / 0.76) ** 2); });
-    for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { if (off) { seal(); apart(); } off = null; });
-    el.addEventListener('keydown', e => { const x = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft'), y = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp'), k = e.shiftKey ? 1 : 5; if (!x && !y) return; e.preventDefault(); e.stopPropagation(); set(pan + x * k, level + y * k); clearTimeout(told); told = setTimeout(() => { seal(); apart(); root.S88Kit.announce('Pan ' + panName(pan) + ', level ' + Math.round(level)); }, 500); });
-    show(); room.append(el); players.push({ el, col: PLAYER_COLS[i % 8], y: () => 0.12 + Math.sqrt(level / 100) * 0.76, x: () => 0.5 + pan * 0.0042, shift: 0,
-      follow: t => { const p = Number(t.pan) || 0, l = Number(t.level ?? 80); if (off || (p === pan && l === level && !!t.mute === el.classList.contains('is-muted'))) return false; pan = p; level = l; el.classList.toggle('is-muted', !!t.mute); show(); return true; } });
-  });
-  // two at one place stand side by side, each with a line to where it is
-  function apart() {
-    const W = room.clientWidth, H = room.clientHeight, put = []; floor.dirty = true;
-    for (const p of [...players].sort((a, b) => b.y() - a.y())) {
-      const w = p.el.offsetWidth + 6, h = p.el.offsetHeight + 4, y = p.y() * H, x = p.x() * W, side = p.x() < 0.5 ? -1 : 1; p.shift = 0;
-      for (const d of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, 3, -3]) { const at = x + d * side * w; if (at < w / 2 || at > W - w / 2 || put.some(q => Math.abs(q.x - at) < (q.w + w) / 2 && Math.abs(q.y - y) < (q.h + h) / 2)) continue; p.shift = d * side * w; break; }
-      put.push({ x: x + p.shift, y, w, h }); p.el.style.marginLeft = p.shift + 'px';
-    }
-  }
-  page(container, room); apart(); let wide = room.clientWidth;
-  run('bandstand', floor, () => { // (an undo, or the mixer, moved one: the stage follows)
-    const now = tracks(); if (now.length !== players.length) { runtime.timers.push(setTimeout(() => mountBandstand(container, host), 0)); return false; }
-    if (players.filter((p, i) => p.follow(now[i])).length) apart(); return false;
-  }, () => {}, () => { // the stage: its rows, the middle, and which side is which
-    const f = K.fit(floor); if (!f) return; const { g, w, h } = f, c = K.ink(); g.fillStyle = c.bg; g.fillRect(0, 0, w, h); g.font = '600 11px ' + LK().face(); g.textBaseline = 'middle';
-    for (const l of [0, 10, 25, 50, 75, 100]) { const y = h * (0.12 + Math.sqrt(l / 100) * 0.76); g.strokeStyle = c.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(w * 0.5 - w * (0.32 + l * 0.0016), y - h * 0.03); g.quadraticCurveTo(w / 2, y + h * 0.03, w * 0.5 + w * (0.32 + l * 0.0016), y - h * 0.03); g.stroke(); g.fillStyle = c.mut; g.textAlign = 'left'; g.fillText(l + '%', 6, y); }
-    g.strokeStyle = c.line; g.setLineDash([4, 5]); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); g.setLineDash([]);
-    if (w !== wide) { wide = w; apart(); }
-    for (const p of players) { const x = p.x() * w, y = p.y() * h; g.strokeStyle = c.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + p.shift, y); g.stroke(); g.fillStyle = p.col; g.fillRect(x - 5, y - 5, 10, 10); g.strokeRect(x - 5, y - 5, 10, 10); }
-    g.fillStyle = c.mut; for (const [t, x, a] of [['Left', w * 0.08, 'center'], ['Centre', w / 2 + 6, 'left'], ['Right', w * 0.92, 'center']]) { g.textAlign = a; g.fillText(t, x, h - 12); }
-  });
-}
-
-// ============================================================================
-// 10. TAPE & RACKS: effects that make a track sound old, and the modular racks
+// 9. TAPE & RACKS: effects that make a track sound old, and the modular racks
 // ============================================================================
 function mountRacks(container, host) {
   const K = LK(), ls = runtime.loss, sine = x => Math.sin(x);
@@ -855,7 +809,6 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'gravity') mountGravity(container, host);
   else if (id === 'garden') mountGarden(container, host);
   else if (id === 'subway') mountSubway(container, host);
-  else if (id === 'bandstand') mountBandstand(container, host);
   else if (id === 'racks') mountRacks(container, host);
 }
 

@@ -824,6 +824,18 @@ fork-preset-carving = Carving fork
 fork-preset-bent = The bent one
 # A fork.
 fork-preset-toy = Doll's fork
+# A way to stand on the stage of the mixer.
+stage-preset-duo = Duo
+# A way to stand on the stage of the mixer.
+stage-preset-quartet = Quartet
+# A way to stand on the stage of the mixer.
+stage-preset-orchestra = Orchestra
+# A way to stand on the stage of the mixer.
+stage-preset-church = Choir in a church
+# A way to stand on the stage of the mixer.
+stage-preset-around = Drums around you
+# A way to stand on the stage of the mixer.
+stage-preset-line = Everyone in one line
 # What a tuning is: JUST.
 tuning-about-just = The simplest ratios in reach, mixed: threes, fives and sevens. Two voices a simple ratio apart share harmonics, so they lock and stop beating.
 # What a tuning is: FIVE-LIMIT.

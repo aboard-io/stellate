@@ -106,15 +106,15 @@ function toBuses(s) {
 /** the ops that put a song's buses in another order, or take some away: next is the buses then, map where each is now (-1: gone).
  * What plays into a bus, sends to it, turns it or a send to it follows @param {any} s @param {any[]} next @param {(g: number) => number} map @returns {Op[]} */
 function follow(s, next, map) {
-  const O = root.S88Ops, was = s.buses || [], keys = ['tracks', 'scenes', 'perform', 'tapeTable', 'automation'];
+  const O = root.S88Ops, was = s.buses || [], keys = ['tracks', 'scenes', 'perform', 'tapeTable', 'automation', 'stage'];
   /** @type {any} */ const now = { buses: O.clone(next) }; for (const k of keys) if (s[k] !== undefined) now[k] = O.clone(s[k]);
   const at = (/** @type {number} */ g) => g >= 0 && g < was.length ? map(g) : -1, out = (/** @type {any} */ o, /** @type {any} */ k) => { if (o && o[k] > 0) o[k] = at(o[k] - 1) + 1; };
   const sends = (/** @type {any} */ o) => { if (!isObj(o)) return; for (const key of ['sends', 'sendPre']) if (Array.isArray(o[key]) && o[key].length) { const l = Array(next.length).fill(0); o[key].forEach((/** @type {number} */ v, /** @type {number} */ k) => { if (at(k) >= 0) l[at(k)] = v; }); o[key] = l; } };
   const sound = (/** @type {any} */ x) => { if (!isObj(x)) return; for (const p of [x.patch, ...(Array.isArray(x.kit) ? x.kit : [])]) if (isObj(p)) { sends(p.strip); for (const op of p.ops || []) out(op, 'out'); } };
   for (const t of now.tracks || []) { out(t, 'out'); out(t, 'vca'); if (Array.isArray(t.auxOut)) t.auxOut.forEach((/** @type {any} */ _, /** @type {number} */ i) => out(t.auxOut, i)); sends(t); for (const x of [t, ...(t.sounds || [])]) sound(x); }
   for (const b of now.buses) { out(b, 'out'); sends(b); }
-  sends(now.tapeTable);
-  const word = (/** @type {string} */ v) => v.replace(/^(SEND |PAD \d+ SEND |FX )([A-P])((?: P[1-4])?)$/, (_, a, l, p) => { const g = at(LETTERS.indexOf(l)); return g < 0 ? 'OFF' : a + LETTERS[g] + p; });
+  sends(now.tapeTable); out(now.stage, 'bus');
+  const word = (/** @type {string} */ v) => v.replace(/^(SEND |PAD \d+ SEND |FX |BUS )([A-P])((?: P[1-4]| PAN| DEPTH)?)$/, (_, a, l, p) => { const g = at(LETTERS.indexOf(l)); return g < 0 ? 'OFF' : a + LETTERS[g] + p; });
   const walk = (/** @type {any} */ o) => { for (const k of Array.isArray(o) ? o.keys() : Object.keys(o)) { const v = o[k]; if (typeof v === 'string') { if (k === 'dst' || k === 'dest') o[k] = word(v); } else if (v && typeof v === 'object') walk(v); } };
   for (const k of ['tracks', 'scenes', 'perform']) if (now[k]) walk(now[k]);
   if (Array.isArray(now.automation)) now.automation = now.automation.filter((/** @type {any} */ l) => {
