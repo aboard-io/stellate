@@ -46,7 +46,7 @@ struct Put {
     template <class F> void each(F&& f) const {
         const Gear& g = kind->gear;
         const float r = g.step > 0 ? rim() : 0;
-        for (int i = 0; i < kind->parts; ++i) f(kind->solids[i], g.rim >> i & 1 ? arm() : 0.f);
+        for (int i = 0; i < kind->parts; ++i) f(kind->solids[i], i < 32 && (g.rim >> i & 1) ? arm() : 0.f);
         if (g.step > 0) f(Solid(Solid::CYLINDER, 0, 0, 0, std::max(0.5f, r - 0.15f), g.high), 0.f);
     }
 };
@@ -96,8 +96,9 @@ public:
     int past = 0;                        // the song came down in the middle of this step: so many of its samples are gone by
     bool unheard(int at) const { return silent || at < past; } // a blow at that sample is over, and nobody heard it
     int note = -1;                       // the last note struck on the track
-    uint32_t down[4] = {};               // the track's keys that are down, a bit each, and its two pedals, 0..1
+    uint32_t down[4] = {};               // the track's keys that are down, a bit each, and its three pedals
     float pedal = 0, soft = 0;
+    bool sostenuto = false;
     int chosen = -1;                     // whose they are: the thing the notes go to
     int key = 0; uint32_t scale = 0xAB5; // the song's key and scale, for easy resting places
     uint32_t seed = 1;
