@@ -61,11 +61,19 @@ function use(data) {
 }
 const getJson = f => root.fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.json(); });
 function ready() {
+  if (lib) return Promise.resolve(lib);
   if (!coming) coming = getJson('presets/library.json').then(use).catch(e => { coming = null; throw e; });
   return coming;
 }
 const items = () => lib ? lib.items : [];
+/** the index read now, for a command that asks before a page has: is this name taken? */
+function now() {
+  if (lib || typeof XMLHttpRequest === 'undefined') return;
+  const x = new XMLHttpRequest();
+  try { x.open('GET', 'presets/library.json', false); x.send(); if (x.status === 200) use(JSON.parse(x.responseText)); } catch { ready().catch(() => {}); }
+}
 function find(name, kind) {
+  now();
   for (const k of kind ? [kind] : lib ? Object.keys(byKind) : []) { const it = named(byKind[k], name); if (it) return it; }
   return null;
 }

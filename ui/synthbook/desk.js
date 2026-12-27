@@ -25,7 +25,7 @@ const D = {
 };
 let contents = null, all = [], player = null, songs = null, turn = 0, plays = 0;
 
-D.index = () => contents || (contents = read('index.json').then(i => {
+D.index = () => contents || (contents = Promise.all([read('index.json'), root.S88Library.ready().catch(() => null)]).then(([i]) => {
   if (!i) contents = null;
   all = i ? i.records : [];
   return i || { records: [], without: {} };

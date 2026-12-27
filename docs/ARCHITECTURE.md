@@ -170,6 +170,19 @@ For the installed web app, `node tools/build.mjs web` makes a copy of `ui` for a
 
 The engine and the screen share one download of the wavetables, which the page keeps as a file.
 
+### What data is read, and when
+
+People edit `ui/genres.json` and `ui/presets/*.json`, or tools write them. The page reads none of them for the genres, sounds, kits and operators: it reads the drawers that `node tools/drawers.mjs` makes of them ([drawers.js](../ui/drawers.js)). A drawer is a list, `ui/drawers/NAME.json`, with each entry's name, folder, tags and what else a menu or a search shows, and its contents, `NAME.bin`, packed. An entry opens when one of its other fields is read, and what has not been used for a while is let go. `tools/genres.js` and `tools/presets.js` make the drawers again when they write, and `tests/drawers.test.mjs` compares every entry with its file.
+
+| When | What |
+| --- | --- |
+| Before the page is ready | The song and its recordings, the list of genres, the small lists (grooves, effects, consoles), the sound banks' contents |
+| About a second and a half later | The other lists and all contents, packed: about 500 KB |
+| The finder, the map, or an address that needs them | The library, the lists of scripts and scores, the manual's contents |
+| A chapter, a genre's study, a picture | Itself |
+
+In node, and in `script.html`, everything is there before the first command. `tests/browser/start-data.mjs` holds the page to a budget; run it with `SHOW=1` to list the files. In the built app the same groups are the packs `start`, `sounds` and `surface`.
+
 `?studio=acid`, `?studio=pulse` and `?studio=loss` open those studios. The copy also has small pages at two old addresses, `acid.html` and `machine.html`, that lead to the same places.
 
 These tests serve `dist/web`, so make it first:
