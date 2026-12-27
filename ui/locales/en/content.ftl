@@ -952,6 +952,32 @@ drone-about-hornets = Four of them, cross, at arm's length.
 drone-about-carousel = A chord on a turntable, with you at the middle of it.
 # What a drone is, in the Drone Lab: MOTHS.
 drone-about-moths = Soft noise circling a light you cannot see, each on a path that itself turns.
+# A look of the Visual Lab.
+visual-look-newsreel = Old newsreel
+# A look of the Visual Lab.
+visual-look-exposure = Double exposure
+# A look of the Visual Lab.
+visual-look-slipping = Slipping gate
+# A look of the Visual Lab.
+visual-look-burning = Burning frame
+# A look of the Visual Lab.
+visual-look-negative = Two strips apart
+# A look of the Visual Lab.
+visual-look-torn = Torn signal
+# A look of the Visual Lab.
+visual-look-frozen = Frozen blocks
+# A look of the Visual Lab.
+visual-look-smeared = Smeared rows
+# A look of the Visual Lab.
+visual-look-underwater = Under water
+# A look of the Visual Lab.
+visual-look-tape = Worn tape
+# A look of the Visual Lab.
+visual-look-lamp = Lava lamp
+# A look of the Visual Lab.
+visual-look-flower = Night flower
+# A look of the Visual Lab.
+visual-look-phosphor = Phosphor tunnel
 # A patch of the MODEL D room.
 model-d-patch-lucky = Lucky lead
 # What a patch of the MODEL D room is: Lucky lead.

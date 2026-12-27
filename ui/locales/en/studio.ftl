@@ -4649,27 +4649,69 @@ sound-workshops-reverse = Reverse
 sound-workshops-rhythmicon = Rhythmicon
 sound-workshops-solo = Solo
 
-## Optical labs
+## The Visual Lab
 
-optical-labs-choose-wipe-mode-and-two-consecutive = Choose wipe mode and two consecutive scenes.
-optical-labs-draw-on-the-picture-a-scratch = Draw on the picture. A scratch returns with its frame.
-optical-labs-frame-of = { $index } / { $count }
-optical-labs-frames-over = { $count } frames over { $time }
-optical-labs-keep-clip = Keep clip
+# One of a picture's steps is added.
+visual-add-step = Add a step
+visual-across = Across
+# A setting: where a moving picture is in its own time.
+visual-along = Along
+visual-amount = Amount
+visual-bar = The bar
+visual-beat = The beat
+visual-bend = Bend
+visual-choose = Choose…
+visual-clips = Clips
+visual-colours = Colours
+# How far what moves a setting takes it.
+visual-deep = How far
+visual-down = Down
+# A tool of the hand on film.
+visual-tool-carmine = Carmine
+visual-tool-ink = Ink
+visual-tool-punch = Punch
+visual-tool-scratch = Scratch
+# $track is a track, $number one of its four LFOs.
+visual-lfo-of = { $track }: LFO { $number }
+visual-level = The sound
+# $name is a line of automation.
+visual-line-of = Line: { $name }
+visual-looks = Looks
+# $name is a setting. A list of what can move it.
+visual-moves = What moves { $name }
+visual-moving = Moving pictures
+visual-new = New
+# A list of scenes: a scene that is not there yet.
+visual-new-scene = New scene
+visual-nothing = Nothing
+visual-nothing-to-draw = Nothing is being drawn on
+visual-notes-of = { $track }: notes
+visual-open-video = Open the video
+# The same step, with other chances.
+visual-other = Another way
+visual-patterns = Patterns
+visual-pause = Pause
+visual-photo-own = Your own photo…
+visual-photos = Photos
+visual-pictures-drawn = Drawn loops
+visual-picture = Picture
+# The picture of the lab, for a screen reader. $steps is a list.
+visual-picture-now = { $name }. { $steps }
+visual-play = Play
+visual-put = Put in the video
 # $name is a scene of the video.
-optical-labs-kept-in = Kept in { $name }
-optical-labs-one-print-per-loop-print-movie = One print per loop · Print movie includes the soundtrack
-optical-labs-open-video = Open video
-optical-labs-pause = Pause
-optical-labs-print-frame = Print frame
-optical-labs-print-movie = Print movie
-optical-labs-print-png-sheet = Print PNG sheet
-optical-labs-printing = Printing { $count } frames
-optical-labs-run = Run
-optical-labs-set-incoming-wipe = Set incoming wipe
-optical-labs-undo-stroke = Undo stroke
-# A wipe is a change from one picture to the next. $name is a scene of the video.
-optical-labs-wipe-into = Wipe into { $name }
+visual-put-in = It is in { $name }
+visual-scene = Scene
+visual-scenes = Scenes of the video
+visual-second = Second strip
+visual-second-same = The same picture
+visual-slant = Slant
+visual-speed = Speed
+visual-steps = Steps
+visual-unmark = Take the last mark off
+visual-update = Update the video
+# A button of the Video room, for the picture that is chosen.
+visual-open-here = Visual Lab
 
 ## Changes over the song
 
