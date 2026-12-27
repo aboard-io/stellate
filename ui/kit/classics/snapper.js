@@ -15,7 +15,7 @@ const den = (w, k) => Math.max(0.03, Math.hypot(1 - w * w, (2 - Math.min(1.97, k
 /** SEEN the glass; L and R where the scale ends, B the nearest ribbon, BACK how much higher and IN how much narrower the furthest is, TALL a dB in px; a handle is
  *  at LOW with no peak and PULL higher with all of it */
 const DP = () => root.S88Display, ROWS = 9, EVERY = 0.24;
-const desk = { SEEN: [13, 13, 824, 278], L: 66, R: 790, B: 246, BACK: 90, IN: 0.17, LOW: 112, PULL: 36, TALL: 1.95, dot: 1.7, MANY: 250, TICKS: [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000], HEAD: 28 }, phone = { SEEN: [13, 13, 354, 254], L: 42, R: 342, B: 220, BACK: 68, IN: 0.15, LOW: 108, PULL: 32, TALL: 1.55, dot: 1.5, MANY: 200, TICKS: [20, 100, 500, 2000, 10000], HEAD: 27 };
+const desk = { SEEN: [13, 13, 824, 278], L: 66, R: 790, B: 246, BACK: 90, IN: 0.17, LOW: 112, PULL: 36, TALL: 1.95, dot: 1.7, MANY: 400, TICKS: [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000], HEAD: 28 }, phone = { SEEN: [13, 13, 354, 254], L: 42, R: 342, B: 220, BACK: 68, IN: 0.15, LOW: 108, PULL: 32, TALL: 1.55, dot: 1.5, MANY: 200, TICKS: [20, 100, 500, 2000, 10000], HEAD: 27 };
 /** what a wave has at N times its pitch: a saw, a triangle, or a pulse that is up for W of its turn */
 const SAW = n => 0.64 / n, TRI = n => (n & 1 ? 0.81 / (n * n) : 0), PULSE = w => n => 1.27 / n * Math.abs(Math.sin(Math.PI * n * w));
 /** what comes out of the mixer for a note of HZ, along the scale: 0 to 1 over 48 dB (src/stellate88/UnitSnapper.cpp) */
@@ -32,18 +32,20 @@ const said = hz => (hz < 1000 ? String(Math.round(hz)) : (hz / 1000).toFixed(hz 
 function scene(G) {
   const D = G.phone ? phone : desk, { L, R, B } = D, [SX, SY, SW, SH] = D.SEEN, x = v => L + (R - L) * v, up = q => D.LOW - D.PULL * q, at = [G.box[0] + SX, G.box[1] + SY, SW, SH];
   const light = { html: `${DP().screen(at, ' data-sn-tube')}${DP().shine(at)}${DP().house('tube', at)}`, tick(box, track, V) {
-    const T = root.S88True, voices = T.voices(() => (T.sounds(track) ? { t: track } : null)), lit = DP().view(box.querySelector('[data-sn-tube]'), 'raster', { w: SW, h: SH, dot: D.dot, fades: 0.055 }), rows = /** @type {any[]} */ ([]); let due = 0, still = ROWS;
+    const T = root.S88True, voices = T.voices(() => (T.sounds(track) ? { t: track } : null)), lit = DP().view(box.querySelector('[data-sn-tube]'), 'raster', { w: SW, h: SH, dot: D.dot, fades: 0.055 }), rows = /** @type {any[]} */ ([]); let due = 0, still = ROWS; const first = { on: '', at: 0, v: 0, from: 0 };
     const { MANY } = D; let mix = null, mixed = '';
     /** what gets through, ribbon by ribbon: HP and LP on the scale, IN what comes in (null: the filters alone), BY how many octaves it is bent, and how loud */
     const ribbon = (hp, lp, in_, by, loud) => { const s = new Float32Array(MANY + 1), p = V.raw('hp_peak'), q = V.raw('lp_peak'), off = Math.round(by * MANY / OCT); for (let i = 0; i <= MANY; ++i) { const v = i / MANY, db = 20 * Math.log10(highAt((v - hp) * OCT, p) * lowAt((v - lp) * OCT, q) + 1e-6), h = Math.max(0, 30 + clamp(db, -30, 15)) * D.TALL; s[i] = in_ ? h * (0.05 + 0.95 * (in_[i - off] || 0)) * (0.34 + 0.72 * loud) : h * 0.72; } return { s, loud, on: !!in_ }; };
     const each = (seen, held) => {
       const on = T.sounds(track); let best = null; if (on) for (let i = 0; i < 6; ++i) { const s = voices.slot(i); if (s && s.level > 0.004 && (!best || s.level > best.level)) best = s; }
-      const live = on && best && seen[0] != null, hp = live ? seenAt(seen[0]) : V('hp_cutoff'), lp = live ? seenAt(seen[1]) : V('lp_cutoff');
+      // (envelope 1, from when the key went down and by its three times: the unit does not say where it is)
+      const T0 = root.performance.now() / 1000, down = best ? (best.held ? 'held ' : 'let ') + best.note : '', since = T0 - first.at, one = first.on.startsWith('held') ? clamp(first.from + Math.max(0, since - V.raw('wait')) / Math.max(0.001, V.raw('rise'))) : first.from * Math.exp(-3 * since / Math.max(0.005, V.raw('fall'))); if (down !== first.on) { first.from = best && best.held && !first.on.startsWith('held') ? 0 : first.on ? one : 0; first.on = down; first.at = T0; first.v = first.from; } else first.v = one;
+      const live = on && best && seen[0] != null, bent = live ? V.raw('pitch_lfo') ** 2 * (seen[3] || 0) + V.raw('pitch_env') / 12 * first.v + V.raw('bend') / 12 : 0, hp = live ? seenAt(seen[0]) : V('hp_cutoff'), lp = live ? seenAt(seen[1]) : V('lp_cutoff');
       const key = [V('hp_cutoff'), V('lp_cutoff'), V.raw('hp_peak'), V.raw('lp_peak'), held || ''].join(), at_ = `${Math.round(20 * 800 ** hp)} ${Math.round(20 * 800 ** lp)}`, moving = !!live || still < ROWS;
       if (live) { const now = [best.note, ...['tune', 'wave1', 'foot1', 'width', 'vol1', 'wave2', 'foot2', 'freq2', 'vol2', 'ring'].map(V.raw)].join(); if (now !== mixed) { mixed = now; mix = mixer(V, 440 * 2 ** ((best.note + V.raw('tune') - 69) / 12), MANY); } }
       if (key !== each.was) { each.was = key; if (!live) { /* (a hand moves every ribbon at once: they are one setting) */ rows.length = 0; still = ROWS; } }
       if (at_ !== each.at) { each.at = at_; box.dataset.snHz = at_; } lit.tick(key, moving, (pen, secs) => {
-        const now = ribbon(hp, lp, live ? mix : null, live ? V.raw('pitch_lfo') ** 2 * (seen[3] || 0) : 0, live ? clamp(Math.sqrt(best.level)) : 0); while (rows.length < ROWS) rows.push(ribbon(V('hp_cutoff'), V('lp_cutoff'), null, 0, 0)); due += secs; while (due >= EVERY) { due -= EVERY; rows.unshift(now); rows.length = ROWS; still = live ? 0 : still + 1; }
+        const now = ribbon(hp, lp, live ? mix : null, bent, live ? clamp(Math.sqrt(best.level)) : 0); while (rows.length < ROWS) rows.push(ribbon(V('hp_cutoff'), V('lp_cutoff'), null, 0, 0)); due += secs; while (due >= EVERY) { due -= EVERY; rows.unshift(now); rows.length = ROWS; still = live ? 0 : still + 1; }
         const line = new Float32Array(2 * MANY + 2), put = (r, k, level) => { const far = Math.pow(k, 0.86), y = B - SY - D.BACK * far, tight = 1 - D.IN * far, mid = (L + R) / 2 - SX, h = 1 - 0.5 * far; for (let i = 0; i <= MANY; ++i) { line[2 * i] = mid + (x(i / MANY) - SX - mid) * tight; line[2 * i + 1] = y - r.s[i] * h; } pen.cut(line, y + 2); pen.line(line, level, { wide: k ? 0.66 : D.dot * 0.58 }); };
         for (let i = ROWS - 1; i >= 0; --i) { const k = (i + 0.6 + (live || still < ROWS ? due / EVERY : 0)) / ROWS; if (k > 1) continue; put(rows[i], k, (rows[i].on ? 0.26 + 0.26 * rows[i].loud : 0.30) * (1 - 0.6 * k)); }
         put(now, 0, live ? 2.1 : 1.1);

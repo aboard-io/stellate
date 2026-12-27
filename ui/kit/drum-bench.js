@@ -19,7 +19,7 @@
 'use strict';
 const D = () => root.S88ClassicDrums, CL = () => root.S88Classics, PT = () => root.S88Parts, BK = () => root.S88DrumBeats, msg = (k, a) => root.S88L10n.t(k, a), word = (t, x, y, o) => root.S88ClassicLine.word(t, x, y, o);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), f = v => String(Math.round(v * 100) / 100), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), still = () => root.S88True.still();
-const PRINT = 10.2, KNOB = [13, 24.5], TAU = Math.PI * 2, REACH = 24; // (a capital's height: letters of 14 px)
+const PRINT = 10.2, KNOB = [13, 24.5], TAU = Math.PI * 2; // (a capital's height: letters of 14 px)
 /** a word in the middle of a place so wide: set closer, and then narrower, until it is in it */
 const fit = (t, x, y, w, o = {}) => { const size = o.size || PRINT, at = (track, wide) => root.S88Type.draw(t, { size, track, wide }).w; let track = .14, wide = o.wide || 1; if (at(track, wide) > w) track = .1; if (at(track, wide) > w) wide = Math.max(.6, wide * w / at(track, wide)); return word(t, x, y, { size, track, wide, anchor: o.anchor || 'middle', pen: 1.15 }); };
 /** a flat key with its word on it @param {any} o */
@@ -128,7 +128,7 @@ function make(id, q) {
     book.addEventListener('keydown', ev => { const l = [...book.children], i = l.indexOf(document.activeElement); if (ev.key === 'Escape') { book.hidden = true; box.querySelector('[data-db="book"]').focus({ preventScroll: true }); } else { const by = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 10, ArrowLeft: -10 }[ev.key]; if (!by) return; const e = l[clamp(i + by, 0, l.length - 1)]; e.focus({ preventScroll: true }); } ev.preventDefault(); ev.stopPropagation(); });
     const hands = () => (P0.hands ? P0.hands(c) : []), spot = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * pic.w, (e.clientY - r.top) / r.height * pic.h]; };
     /** the hand under a finger: the blue itself before anything that lies beside it */
-    const under = (x, y) => { const l = hands(), far = h => Math.hypot(h.x - x, h.y - y), best = l.filter(h => far(h) < REACH).sort((a, b) => far(a) - far(b))[0]; return best || l.find(h => P0.near && P0.near(h, x, y)); };
+    const under = (x, y) => { const l = hands(); return root.S88Reach.near(l, x, y) || l.find(h => P0.near && P0.near(h, x, y)); };
     if (cv) {
       cv.hands = hands; // (for a test to find them)
       let taken = false; const over = id => { if (id === hot) return; hot = id; c.dirty = true; }; // (TAKEN: what goes up here was no tap)
@@ -136,10 +136,10 @@ function make(id, q) {
       cv.addEventListener('pointermove', ev => { if (drag) return; const h = under(...spot(ev)); cv.style.cursor = h ? 'grab' : 'pointer'; if (ev.pointerType !== 'touch') over(h ? h.id : null); }); cv.addEventListener('pointerleave', () => { if (!drag) over(null); });
       cv.addEventListener('pointerdown', ev => {
         taken = false; if (ev.button) return; const [x, y] = spot(ev), h = under(x, y); if (!h) return; taken = true;
-        let took = null, moved = false; const done = () => { drag = false; if (ev.pointerType === 'touch') hot = null; cv.style.cursor = ''; c.dirty = true; };
+        let took = null, moved = false; const done = () => { drag = false; c.hold = null; if (ev.pointerType === 'touch') hot = null; cv.style.cursor = ''; c.dirty = true; };
         // (held before it changes anything: Escape or a second finger, and none of it has been)
         if (!root.S88Hold.start(ev, { move: e => { const [u, v] = spot(e); if (!took || !moved && Math.hypot(u - x, v - y) < 2) return; moved = true; took.move(h.x + u - x, h.y + v - y); c.dirty = true; }, end: () => { if (moved) took?.up?.(); done(); }, cancel: done })) return;
-        c.grip = Date.now(); ev.preventDefault(); cv.setPointerCapture(ev.pointerId); drag = true; hot = h.id; cv.style.cursor = 'grabbing'; took = P0.grab(c, h, x, y); c.dirty = true;
+        c.grip = Date.now(); ev.preventDefault(); cv.setPointerCapture(ev.pointerId); drag = true; hot = c.hold = h.id; cv.style.cursor = 'grabbing'; took = P0.grab(c, h, x, y); c.dirty = true;
       });
       cv.addEventListener('click', ev => { if (taken) { taken = false; return; } if (P0.tap) { P0.tap(c, ...spot(ev)); c.dirty = true; } });
     }

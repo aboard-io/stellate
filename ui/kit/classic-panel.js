@@ -75,7 +75,7 @@ function wheel(face, w, o) {
   const k = face.module.knobs.find(q => q.node.endsWith('.i_' + w.k)); if (!k) return ''; const d = o.dial(k), v = k.value * d.scale, cap = w.cap || '#1a1b1e';
   return `<div class="cl-wheel" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${esc(face.name + ' ' + (w.name || k.name))}" aria-valuemin="${f(d.min)}" aria-valuemax="${f(d.max)}" aria-valuenow="${f(v)}" data-cl-wheel="${k.node}.${k.param}" data-min="${d.min}" data-max="${d.max}"${w.back ? ' data-back="1"' : ''} style="left:${w.x - 16}px;top:${w.y - 51}px;--at:${frame9(v, d)};--cap:${cap};--pt-at:${PT().ink('cl-wheel', cap)}"></div>`;
 }
-const held = new Set(); // (the wheels under a finger)
+let inHand = null; // (the wheel under a finger)
 function wheels(box, track) {
   const H = () => root.S88Hosts, put = (el, v, done) => {
     const lo = +el.dataset.min, hi = +el.dataset.max; v = Math.max(lo, Math.min(hi, v)); turnWheel(el, v);
@@ -83,10 +83,11 @@ function wheels(box, track) {
   box.querySelectorAll('[data-cl-wheel]').forEach(el => {
     const mid = () => (+el.dataset.min + +el.dataset.max) / 2, now = () => +el.getAttribute('aria-valuenow'), span = +el.dataset.max - +el.dataset.min;
     root.S88Hold.over(el, ev => {
-      if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); el.classList.add('is-dragging'); const y = ev.clientY, was = now(), k = 80 * el.getBoundingClientRect().height / 102;
-      // (followed on the window, and not on the wheel: the page may be drawn again under the finger, and one that goes back to its middle must)
-      const move = e => { if (e.pointerId === ev.pointerId) put(el, was + (y - e.clientY) / k * span); }, up = e => { if (e && e.pointerId !== undefined && e.pointerId !== ev.pointerId || e && e.type === 'blur' && e.target !== root) return; el.classList.remove('is-dragging'); for (const [t, f] of ON) root.removeEventListener(t, f, true); held.delete(up); if (el.dataset.back) put(el, mid()); };
-      const ON = [['pointermove', move], ['pointerup', up], ['pointercancel', up], ['blur', up], ['pagehide', up]]; for (const [t, f] of ON) root.addEventListener(t, f, true); held.add(up);
+      if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); const y = ev.clientY, was = now(), k = 80 * el.getBoundingClientRect().height / 102;
+      // (held by ui/kit/hold.js, which follows it on the window: the page may be drawn again under the finger, and one that goes back to its middle must)
+      const over = () => { el.classList.remove('is-dragging'); inHand = null; if (el.dataset.back) put(el, mid()); };
+      if (!root.S88Hold.start(ev, { move: e => put(el, was + (y - e.clientY) / k * span), end: over, cancel: () => { over(); if (!el.dataset.back) turnWheel(el, was); } })) return;
+      el.classList.add('is-dragging'); inHand = el;
     });
     el.addEventListener('dblclick', () => put(el, el.dataset.back ? mid() : +el.dataset.min));
     el.addEventListener('keydown', ev => { const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 4, PageDown: -4 }[ev.key]; if (by) put(el, now() + by * span / 24); else if (ev.key === 'Home') put(el, +el.dataset.min); else if (ev.key === 'End') put(el, +el.dataset.max); else return; ev.preventDefault(); ev.stopPropagation(); });
@@ -186,6 +187,6 @@ function one(box, face, track, hand) {
   return { box, face, live, pause };
 }
 /** every wheel under a finger let go: the page is being left */
-const letGo = () => { for (const up of [...held]) up(); };
+const letGo = () => { if (inHand) root.S88Hold.finish(); };
 root.S88Classics = { ownName, letGo, read, define, lazy, html, bind, defs, kit };
 })(typeof window !== 'undefined' ? window : globalThis);

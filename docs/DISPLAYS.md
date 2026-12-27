@@ -32,13 +32,17 @@ lit.tick(key, moving, (pen, secs) => { pen.line([x, y, x, y], level); });  // ea
 - When the sound stops it is drawn once more as it is then, and on until the glow has gone.
 - `view` draws at most 30 times a second, about 20 on a phone unless a hand is moving it, twice a second for a person who wants less motion, and
   not at all out of sight. A panel that is not seen gives its context back after 1.5 seconds.
-- `pen.keep(name, key, draw)` draws what stands still once, and copies it until `key` is another: scales, words, a voice at rest.
-- Without WebGL 2 the same calls are drawn on a plain canvas, without the glow.
+- `pen.keep(name, key, draw)` draws what stands still once, and copies it until `key` is another, with what it cuts away: scales, words, a voice at rest.
+- Without WebGL 2, or where a shader cannot be made, the same calls are drawn on a plain canvas, without the glow.
 - A drum machine (`ui/kit/drum-bench.js`) says `picture.light = { kind, house, o, put }`.
 - Handles are `D.ring(way, r)` and `D.tab(text)` in a drawing, and `D.hand(g, x, y, way, lit)` on a canvas. One rule: blue on the glass is
   what a hand can move, and nothing else there is blue. At rest it is a thin open ring; it is full light under the finger, the pointer or the
   keyboard's focus. It never lies on what it explains: it has a dark place of its own, beside it or under it. Its target is 44 px on a phone,
-  apart from the next at every setting. It stands at the setting; what the sound does is shown by the light.
+  all of it on the glass, and apart from the next at every setting. It stands at the setting; what the sound does is shown by the light.
+- How large such a place is, how far it stays from the edge and from the next, and which handle a finger is on is asked of one file,
+  `ui/kit/reach.js`, by drawings and canvases alike. `node tests/browser/displays.mjs` measures it with everything at its least, at its most and in ten
+  draws, and tries each display with a pull, with silence, with less motion, with no WebGL and with a shader that fails.
+- One hand plays while the other turns: a finger on a key takes nothing back, and is no pinch with another (`ui/kit/hold.js`).
 - A slider on the panel's metal is a cap like the panel's others, not blue.
 - On a phone the glass is no more than about 45% of the height above the keys, so that the first controls are in view.
 - `made: true` in a panel's definition gives it the rendered edges and keys. Its surfaces are `paint`, `wrinkle`, `moulded`, `satin` and
@@ -52,9 +56,10 @@ lit.tick(key, moving, (pen, secs) => { pen.line([x, y, x, y], level); });  // ea
   far each oscillator is out, and its filter.
 - **SNAPPER, raster.** The nearest ribbon is what the two filters let through now; each ribbon behind it is a moment earlier. While a note sounds, what stands in
   it are the partials the two oscillators play, by their waves, octaves and levels, with the noise and the ring. The handles and the read-outs are the
-  settings. A green mark on the scale is where the envelope and the LFO have each filter at the moment.
+  settings. A green mark on the scale is where the envelope and the LFO have each filter at the moment. The partials go
+  with the pitch wheel, the LFO and envelope 1, which is worked out from when the key went down.
 - **TAPROOT, LEDs and bulbs.** Each oscillator is a source of rings, red for the first and green for the second, amber where they cross, and closer
-  the higher it is. A tone divided by N makes every Nth ring brighter, by its level. The small field shows which beats each divider lets through, and a bulb burns
+  the higher it is, by its tuning and its row of steps, not by the key: the dies are too few to show that. A tone divided by N makes every Nth ring brighter, by its level. The small field shows which beats each divider lets through, and a bulb burns
   over the step that is heard.
 - **MAYFLY, phosphor grid.** A drum is rings, as wide as it is long and as close as it is high, and a front runs out when it is struck. Over them run the
   six square waves of the metal voice that is heard, a hat or the cymbal, each with its own period.

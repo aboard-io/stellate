@@ -40,7 +40,7 @@ root.S88DrumBench.make('mayfly', { face: 'square', case: '#b2bca0', ink: '#23301
           seg[2 * (n + 1)] = Math.min(1, (mine ? 0.8 : 0.45) + 0.6 * up);
         });
         // the six square waves: a period is as long as the wave is, and they run at one speed while they are heard, and slow as they die away
-        const [last, ago] = heard(c), beat = c.still ? 0 : Math.exp(-ago / 1000 / falls(c, last)), on = beat > 0.03, which = on ? last : chosen(c), level = (on || isMetal(c.voice) ? 0.80 : 0.55) + 0.4 * (on ? beat : 0), wide = Math.floor((c.w - L.end) / px / L.across);
+        const [last, ago] = heard(c), beat = c.still ? 0 : Math.exp(-ago / 1000 / falls(c, last)), on = beat > 0.03, which = on && c.hold !== 'swarm' ? last : chosen(c), level = (on || isMetal(c.voice) ? 0.80 : 0.55) + 0.4 * (on ? beat : 0), wide = Math.floor((c.w - L.end) / px / L.across);
         c.gone = (c.gone || 0) + (on ? Math.min(0.1, (c.now - (c.ran || c.now)) / 1000) * 34 * Math.min(1, beat * 3) : 0); c.ran = c.now;
         six(c, which[0]).forEach((hz, i) => {
           const long = Math.max(5, L.long / hz), y = L.top + Math.floor(i / L.across) * 4, x = 2 + i % L.across * wide; let was = -1;
@@ -53,8 +53,9 @@ root.S88DrumBench.make('mayfly', { face: 'square', case: '#b2bca0', ink: '#23301
     grab(c, h) {
       const L = lay(c);
       if (h.id === 'swarm') {
-        const at = METAL.indexOf(chosen(c)), was = METAL.map(([v]) => c.knob(v, 'TUNE')), id = 'swarm ' + c.grip; if (!isMetal(c.voice)) c.pick(7);
-        return { move(u, v) { const wide = in10(5 + (u - c.w + L.pad) / L.over), up = in10(5 + (L.at - v) / L.up) - was[at]; c.set(METAL.flatMap(([q], i) => [[q, 'APART', wide], [q, 'TUNE', was[i] + up]]), 'SWARM', id); } };
+        // (all three go as far as the hand does, each from where it is: what one is from another stays. Up is TUNE alone and across APART alone, until the hand has clearly gone both ways)
+        const was = METAL.map(([v]) => [c.knob(v, 'APART'), c.knob(v, 'TUNE')]), id = 'swarm ' + c.grip, goes = [false, false]; if (!isMetal(c.voice)) c.pick(7);
+        return { move(u, v) { const by = [u - h.x, h.y - v]; by.forEach((d, i) => { if (Math.abs(d) >= 4) goes[i] = true; }); c.set(METAL.flatMap(([q], i) => [...(goes[0] ? [[q, 'APART', was[i][0] + by[0] / L.over]] : []), ...(goes[1] ? [[q, 'TUNE', was[i][1] + by[1] / L.up]] : [])]), 'SWARM', id); } };
       }
       const k = h.id, v = name(k), x = middle(c, k), id = 'ring ' + c.grip; if (c.voice !== k) c.pick(k);
       return { move(u, w) { c.set([[v, 'DECAY', 5 + (u - x) / L.wide], ...(k === 2 ? [] : [[v, 'TUNE', 5 + (L.hand - w) / L.rise]])], v, id); }, up() { if (!c.playing) c.pick(k); } };

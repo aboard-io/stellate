@@ -39,5 +39,6 @@
 .is-made :is(.cl-word.is-in, .cl-word:active, .ch-btn:active, .db-key.is-on, .db-key:active, .db-tile[aria-pressed="true"], .db-tile:active, .db-step:active)::before { border-image-source: url(parts/dp-capin.webp); }
 .is-made .cl-face button.ch-btn, .cl-face.is-made button.ch-btn { background: var(--off, #efe4c8); box-shadow: none; }
 .is-made .ch-stage { background: none; box-shadow: none; overflow: visible; }
+.is-made .ch-stage > svg { overflow: visible; }
 .is-made .sc-scene.is-glass { overflow: visible; }
 .db-pic.is-glass { overflow: visible; box-shadow: none; background: none; }

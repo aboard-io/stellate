@@ -65,14 +65,14 @@ const SHADERS = /** @type {Record<string, string[]>} */ ({
 /** @param {any} gl @param {string} name */
 function program(gl, name) {
   const p = gl.createProgram(); SHADERS[name].forEach((text, i) => { const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(name + ': ' + gl.getShaderInfoLog(s)); gl.deleteShader(s); });
-  gl.linkProgram(p); const at = /** @type {any} */ ({}); return { p, was: /** @type {Record<string, any>} */ ({}), u: (/** @type {string} */ k) => (k in at ? at[k] : (at[k] = gl.getUniformLocation(p, k))), a: (/** @type {string} */ k) => gl.getAttribLocation(p, k) };
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(name + ': ' + gl.getProgramInfoLog(p)); const at = /** @type {any} */ ({}); return { p, was: /** @type {Record<string, any>} */ ({}), u: (/** @type {string} */ k) => (k in at ? at[k] : (at[k] = gl.getUniformLocation(p, k))), a: (/** @type {string} */ k) => gl.getAttribLocation(p, k) };
 }
 const texture = (/** @type {any} */ gl, /** @type {any[]} */ of, smooth = true, mip = false) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); if (of) gl.texImage2D(gl.TEXTURE_2D, 0, ...of); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : smooth ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_MAG_FILTER, smooth ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
 /** what is common to a tube and to cells: the context, the canvas's size in pixels, one pass
  * @param {any} cv @param {any} o @param {(gl: any) => any} build @param {(gl: any, it: any, pass: any, arg: any, secs: number, N: any) => boolean} paint @param {number=} tail how many seconds what was there can still be seen */
 function glass(cv, o, build, paint, tail = 0) {
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); if (!gl) return null;
-  let it = /** @type {any} */ (null), lost = false; const N = { still: false, frames: 0, dirty: true, tail, show, off, gl };
+  let it = /** @type {any} */ (null), lost = false; const N = { still: false, frames: 0, dirty: true, broken: false, tail, show, off, gl }; // (BROKEN: this browser cannot make the glass after all, and nothing was drawn)
   const away = (/** @type {Event} */ e) => { e.preventDefault(); lost = true; }, back = () => { lost = false; it = null; N.dirty = true; }; cv.addEventListener('webglcontextlost', away); cv.addEventListener('webglcontextrestored', back);
   // (as many pixels as the screen has there, and no more than a large phone's screen: past that nobody sees it)
   let room = [o.w * (root.devicePixelRatio || 1), o.h * (root.devicePixelRatio || 1)]; const told = new root.ResizeObserver((/** @type {any[]} */ [q]) => { const d = root.devicePixelRatio || 1, b = q.contentRect; if (b.width) { room = [b.width * d, b.height * d]; N.dirty = true; } }); told.observe(cv);
@@ -85,7 +85,7 @@ function glass(cv, o, build, paint, tail = 0) {
     gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
   function show(/** @type {any} */ arg, secs = 0.033) {
-    if (lost || gl.isContextLost()) return false; sized(); if (!it) it = build(gl); ++N.frames; N.dirty = false; return paint(gl, it, pass, arg, Math.min(0.5, secs), N);
+    if (lost || gl.isContextLost()) return false; sized(); if (!it) try { it = build(gl); } catch (e) { N.broken = true; root.S88Faults?.warn('a display', e); return false; } ++N.frames; N.dirty = false; return paint(gl, it, pass, arg, Math.min(0.5, secs), N);
   }
   function off() { told.disconnect(); cv.removeEventListener('webglcontextlost', away); cv.removeEventListener('webglcontextrestored', back); gl.getExtension('WEBGL_lose_context')?.loseContext(); }
   return N;
@@ -100,11 +100,13 @@ function tube(cv, kind, o) {
   /** room for that many numbers, as much again when it is full: a line that had none would not be drawn, and one behind it would show through */
   const roomy = (/** @type {Float32Array} */ a, /** @type {number} */ need) => { if (need <= a.length) return a; const b = new Float32Array(Math.max(need, a.length * 2)); b.set(a); return b; };
   const seg = (/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ e, /** @type {number} */ s) => { if (!(e > 0)) return; segs = roomy(segs, 6 * n + 6); const last = ops[ops.length - 1]; if (last && last.beam) ++last.n; else ops.push({ beam: true, from: n, n: 1 }); let i = 6 * n++; segs[i++] = x0; segs[i++] = y0; segs[i++] = x1; segs[i++] = y1; segs[i++] = e; segs[i] = s; };
-  const kept = /** @type {Map<string, { key: any, a: Float32Array }>} */ (new Map()), least = raster ? dot * 0.42 : 0, W = (/** @type {any} */ q) => Math.max(least, q || L.wide), ROOT = 2.5066;
+  const kept = /** @type {Map<string, { key: any, a: Float32Array, c: Float32Array, l: any[] }>} */ (new Map()), join = (/** @type {any} */ q) => { const last = ops[ops.length - 1]; if (q.beam && last && last.beam) last.n += q.n; else ops.push({ ...q }); }, least = raster ? dot * 0.42 : 0, W = (/** @type {any} */ q) => Math.max(least, q || L.wide), ROOT = 2.5066;
   const pen = {
     w: o.w, h: o.h, dot,
-    /** what stands still: drawn by DRAW once, and copied until KEY is another */
-    keep(/** @type {string} */ name, /** @type {any} */ key, /** @type {() => void} */ draw) { const k = kept.get(name); if (!k || k.key !== key) { const from = n; draw(); kept.set(name, { key, a: segs.slice(6 * from, 6 * n) }); return; } const l = k.a.length / 6; if (!l) return; segs = roomy(segs, 6 * n + k.a.length); segs.set(k.a, 6 * n); const last = ops[ops.length - 1]; if (last && last.beam) last.n += l; else ops.push({ beam: true, from: n, n: l }); n += l; },
+    /** what stands still: drawn by DRAW once, and copied until KEY is another: its lines and what is dark under them, in the order that they were drawn in */
+    keep(/** @type {string} */ name, /** @type {any} */ key, /** @type {() => void} */ draw) {
+      let k = kept.get(name); if (!k || k.key !== key) { const n0 = n, m0 = m, all = ops; ops = []; draw(); k = { key, a: segs.slice(6 * n0, 6 * n), c: cuts.slice(2 * m0, 2 * m), l: ops.map(q => ({ ...q, from: q.from - (q.beam ? n0 : m0) })) }; kept.set(name, k); const made = ops; ops = all; made.forEach(join); return; }
+      const n0 = n, m0 = m; segs = roomy(segs, 6 * n + k.a.length); segs.set(k.a, 6 * n); n += k.a.length / 6; cuts = roomy(cuts, 2 * m + k.c.length); cuts.set(k.c, 2 * m); m += k.c.length / 2; for (const q of k.l) join({ ...q, from: q.from + (q.beam ? n0 : m0) }); },
     line(/** @type {ArrayLike<number>} */ p, level = 1, /** @type {any} */ q = {}) { const s = W(q.wide), l = p.length, end = q.shut ? l : l - 2; for (let i = 0; i < end; i += 2) { const j = (i + 2) % l, d = Math.hypot(p[j] - p[i], p[j + 1] - p[i + 1]); seg(p[i], p[i + 1], p[j], p[j + 1], level * Math.max(d, 0.01) * s * ROOT, s); } },
     trace(/** @type {ArrayLike<number>} */ p, level = 1, /** @type {any} */ q = {}) { const s = W(q.wide), l = p.length, end = q.shut ? l : l - 2; let all = 0; for (let i = 0; i < end; i += 2) { const j = (i + 2) % l; all += Math.hypot(p[j] - p[i], p[j + 1] - p[i + 1]); } const mean = q.pace || all / (end / 2); for (let i = 0; i < end; i += 2) { const j = (i + 2) % l; seg(p[i], p[i + 1], p[j], p[j + 1], level * mean * s * ROOT, s); } },
     dot_(/** @type {number} */ x, /** @type {number} */ y, level = 1, wide = 0) { const s = W(wide); seg(x, y, x, y, level * s * s * ROOT * ROOT, s); },
@@ -188,15 +190,18 @@ function make(kind, cv, o) {
 /** a display on a panel, drawn when there is something to draw: { tick(key, moving, put, free), pause() }. KEY: what is shown, said in a word; it is drawn again
  *  when that has changed, while MOVING, and until what was lit has died away. PUT(pen or cells, …, secs) as in show(). FREE: a hand is moving it */
 function view(/** @type {any} */ cv, /** @type {string} */ kind, /** @type {any} */ o) {
-  const T = root.S88True, pace = T.pace(() => cv); let d = /** @type {any} */ (null), was = /** @type {any} */ (null), fading = true, timer = 0, until = 0, then = -1e9; const wait = root.matchMedia?.('(pointer: coarse)').matches ? 47 : 0; // (on a phone twenty a second, unless a hand is moving it: its battery is small, and so is the glass)
+  const T = root.S88True, pace = T.pace(() => cv); let d = /** @type {any} */ (null), was = /** @type {any} */ (null), plain = false, fading = true, timer = 0, until = 0, then = -1e9; const wait = root.matchMedia?.('(pointer: coarse)').matches ? 47 : 0; // (on a phone twenty a second, unless a hand is moving it: its battery is small, and so is the glass)
   // (its context is given back when it has not been looked at for a while: a browser has a few of them, and they are for everybody)
   const free = () => { if (!d) return; d.off(); d = null; const n = cv.cloneNode(); cv.replaceWith(n); cv = n; };
   return { get canvas() { return cv; }, get frames() { return d ? d.frames : 0; }, pause() { root.clearTimeout(timer); timer = root.setTimeout(free, 1500); },
     tick(/** @type {any} */ key, /** @type {boolean} */ moving, /** @type {any} */ put, hand = false) {
       if (timer) { root.clearTimeout(timer); timer = 0; } if (!cv.isConnected || d && key === was && !moving && !fading && !d.dirty || !hand && key === was && root.performance.now() - then < wait) return 0; const secs = pace.due(root.performance.now(), hand || key !== was); if (!secs) return 0;
-      if (!d) { d = make(kind, cv, o); if (!d) return 0; cv.dataset.dpKind = kind; } const now = then = root.performance.now(); d.still = T.still(); if (moving || key !== was || d.dirty) until = now + (d.still ? 0 : d.tail * 1000); was = key;
+      if (!d) { d = plain ? flat(cv, kind, o) : make(kind, cv, o); if (!d) return 0; cv.dataset.dpKind = kind; } const now = then = root.performance.now(); d.still = T.still(); if (moving || key !== was || d.dirty) until = now + (d.still ? 0 : d.tail * 1000); was = key;
       // (what moved is drawn once more when it has stopped, as it is then, and until the glow of where it was has gone)
-      fading = d.show((/** @type {any[]} */ ...a) => put(...a, secs), secs) || moving || now < until; cv.dataset.dpFrames = String(d.frames); return secs; } };
+      const draw = (/** @type {any[]} */ ...a) => put(...a, secs); let more = d.show(draw, secs);
+      // (it can be found out only now that the glass cannot be made: a canvas that has had WebGL takes nothing else, so another stands there, drawn flat, from now on)
+      if (d.broken) { free(); plain = true; d = flat(cv, kind, o); if (!d) return 0; cv.dataset.dpKind = kind; more = d.show(draw, secs); }
+      fading = more || moving || now < until; cv.dataset.dpFrames = String(d.frames); return secs; } };
 }
 
 // ======================================================================= lamps with a thread
@@ -227,8 +232,8 @@ const shine = (/** @type {number[]} */ [x, y, w, h], cls = '') => `<i class="dp-
 const WAYS = /** @type {Record<string, string>} */ ({ v: 'M0,-6.2V6.2M-3.2,-3.1L0,-6.3L3.2,-3.1M-3.2,3.1L0,6.3L3.2,3.1', h: 'M-6.2,0H6.2M-3.1,-3.2L-6.3,0L-3.1,3.2M3.1,-3.2L6.3,0L3.1,3.2', x: 'M0,-6.2V6.2M-6.2,0H6.2M-2.2,-4.2L0,-6.4L2.2,-4.2M-2.2,4.2L0,6.4L2.2,4.2M-4.2,-2.2L-6.4,0L-4.2,2.2M4.2,-2.2L6.4,0L4.2,2.2' });
 const inside = (/** @type {string} */ way) => (WAYS[way] ? `<path class="dp-way" d="${WAYS[way]}"/>` : way ? `<g class="dp-say">${root.S88Classics.kit.word(way, 0, 4.1, { size: 9.3, track: 0.04, pen: 1.5 })}</g>` : '');
 const ring = (/** @type {string} */ way, r = 10, cls = 'sc-bead') => `<circle class="dp-halo" r="${f(r * 1.95)}"/><circle class="dp-halo" r="${f(r * 1.45)}"/><circle class="${cls} dp-ring" r="${r}"/>${inside(way)}`;
-/** a tab W by H, with a word on it or the way it goes */
-const tab = (/** @type {string} */ way, w = 30, h = 20, cls = 'sc-bead') => { const box = (/** @type {number} */ m) => `x="${f(-w / 2 - m)}" y="${f(-h / 2 - m)}" width="${f(w + 2 * m)}" height="${f(h + 2 * m)}" rx="${f(h / 2 + m)}"`; return `<rect class="dp-halo" ${box(8)}/><rect class="dp-halo" ${box(4)}/><rect class="${cls} dp-ring" ${box(0)}/>${inside(way)}`; };
+/** a tab W by H, with a word on it or the way it goes; GOES 'x': and round it, that it goes both up and across */
+const tab = (/** @type {string} */ way, w = 30, h = 20, cls = 'sc-bead', goes = '') => { const box = (/** @type {number} */ m) => `x="${f(-w / 2 - m)}" y="${f(-h / 2 - m)}" width="${f(w + 2 * m)}" height="${f(h + 2 * m)}" rx="${f(h / 2 + m)}"`; return `<rect class="dp-halo" ${box(8)}/><rect class="dp-halo" ${box(4)}/><rect class="${cls} dp-ring" ${box(0)}/>${inside(way)}${goes === 'x' ? `<path class="dp-way" d="M-3,${f(-h / 2 - 3.4)}l3,-3l3,3M-3,${f(h / 2 + 3.4)}l3,3l3,-3M${f(-w / 2 - 3.4)},-3l-3,3l3,3M${f(w / 2 + 3.4)},-3l3,3l-3,3"/>` : ''}`; };
 let blue = '';
 function hand(/** @type {any} */ g, /** @type {number} */ x, /** @type {number} */ y, way = 'both', lit = false) {
   blue = blue || root.getComputedStyle(doc.documentElement).getPropertyValue('--blue').trim() || '#1d5bff'; const r = 10, w = { up: 'v', across: 'h', both: 'x' }[way] || 'x', round = (/** @type {number} */ k) => { g.beginPath(); g.arc(0, 0, r * k, 0, 7); }; g.save(); g.translate(x, y); g.fillStyle = g.strokeStyle = blue; g.lineCap = g.lineJoin = 'round';
