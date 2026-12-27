@@ -134,7 +134,6 @@ public:
     float cloth = 0;                     // 1: a cloth is on the table, and no knock goes through it
 
     // ---- who is there
-    float flying = 0;                    // seconds until what was thrown lies still
     int things = 0;
     Put put[MOST_THINGS];
     Loose loose[MOST_LOOSE];

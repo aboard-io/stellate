@@ -6,6 +6,7 @@
 #include "Json.h"
 #include "table/Kinds.h"
 #include "table/Rings.h"
+#include "table/Thrown.h"
 #include <cstring>
 
 namespace s88 {
@@ -56,6 +57,14 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     s.bars = std::clamp(num(j, "bars", 4), 1.f, 64.f);
     s.level = std::clamp(num(j, "level", 100), 0.f, 200.f) * 0.01f;
     s.cloth = std::clamp(num(j, "cloth", 0), 0.f, 1.f);
+    for (const Json& q : j["thrown"].items()) { // [which, x, y, z, and how it lies: x, y, z, w]
+        if (s.thrown.size() >= size_t(MOST_THROWN)) break;
+        const auto v = [&](size_t k, float most) { return std::clamp(float(q[k].num(0)), -most, most); };
+        Spec::Lies l; l.what = std::clamp(int(q[0].integer(0)), 0, thrown::WHATS - 1); l.at = { { v(1, 1800), v(2, 1800), v(3, 1800) }, { v(4, 1), v(5, 1), v(6, 1), v(7, 1) } };
+        Turn& t = l.at.turn; const float d = std::sqrt(t.x * t.x + t.y * t.y + t.z * t.z + t.w * t.w);
+        t = d > 0.1f ? Turn { t.x / d, t.y / d, t.z / d, t.w / d } : Turn {};
+        s.thrown.push_back(l);
+    }
     const Json& pour = j["pour"];
     if (pour.size() == 3) {
         s.pourX = float(pour[0].num(0));
@@ -181,7 +190,6 @@ std::shared_ptr<const Spec> read(const std::string& text) {
 constexpr int KEPT = 16;       // places a round is kept at
 constexpr size_t BODY = 2304;  // the most a thing's body may be, in bytes
 constexpr size_t ALBUM = 4u << 20; // for the bodies at all of those, in bytes
-constexpr uint32_t FLOWN = 128;   // blows on their way, a power of two
 
 struct Unit::State {
     const double sr;
@@ -196,33 +204,59 @@ struct Unit::State {
     long round = 0;
     int idle = 0;
     float pourX = 0, pourY = 0, grams = 0;
-    // what was thrown: written off the audio thread, read on it
-    Unit::Flown flown[FLOWN];
-    std::atomic<uint32_t> flew { 0 }, landed { 0 };
-    std::atomic<float> rests { 0 };
-    Unit::Flown due[FLOWN];
-    int dues = 0;
-    void fly() {
-        uint32_t at = landed.load(std::memory_order_relaxed);
-        const uint32_t to = flew.load(std::memory_order_acquire);
-        if (at == to) return;
-        for (; at != to; ++at) if (dues < int(FLOWN)) due[dues++] = flown[at % FLOWN];
-        landed.store(at, std::memory_order_release);
-        w.flying = std::max(w.flying, rests.load(std::memory_order_relaxed));
-        idle = 0;
-    }
-    void hits(float secs) {
-        if (w.flying > 0) w.flying -= secs;
-        int left_ = 0;
-        for (int i = 0; i < dues; ++i) {
-            Unit::Flown q = due[i];
-            if ((q.wait -= secs) > 0) { due[left_++] = q; continue; }
-            if (q.slot >= w.things || (q.slot >= 0 && !w.put[q.slot].kind)) continue;
-            w.self = -1;
-            q.blow.when = std::clamp(float((q.wait + secs) * sr), 0.f, float(STEP - 1));
-            w.blow(q.blow, q.slot);
+    // What was thrown and lies about, as the song has it: bodies of nobody's. And what is in the air: a hand's, not the song's, so it goes on
+    // over the end of a round and wherever the song jumps. Once it lies still the page writes it down, and it is one of the song's
+    struct Toss { std::atomic<int> is { Unit::Lain::NONE }; uint32_t n = 0; int what = 0, one = -1, on = -1; std::atomic<int> body { -1 }; Pose at; Vec v, spin; float secs = 0; };
+    static constexpr int TOSSES = 4;
+    static constexpr float LONGEST = 8;                           // seconds. Whatever still rolls then is taken as it is
+    Toss toss[TOSSES];
+    std::vector<Spec::Lies> lies;
+    int laid[MOST_THROWN];
+    void scatter() {
+        w.self = -1;
+        for (int i = 0; i < int(lies.size()); ++i) {
+            bool taken = false; // (it is the one that is in the air)
+            for (const Toss& q : toss) taken = taken || (q.one == i && (q.is.load() == Lain::FLIES || q.is.load() == Lain::LIES));
+            laid[i] = taken ? -1 : thrown::put(w, bodies, lies[size_t(i)].what, lies[size_t(i)].at);
+            if (laid[i] >= 0) bodies.sleeps(laid[i]);
         }
-        dues = left_;
+    }
+    void scatter(const Spec& s) { // the song has other ones
+        if (lies == s.thrown) return;
+        for (int i = 0; i < int(lies.size()); ++i) if (laid[i] >= 0) bodies.take(laid[i]);
+        for (Toss& q : toss) if (q.is.load() == Lain::LIES) { if (q.body >= 0) bodies.take(q.body); q.body = q.one = -1; }
+        lies = s.thrown;
+        scatter();
+    }
+    using Lain = Unit::Lain;
+    bool tossing() const { for (const Toss& q : toss) if (q.is.load(std::memory_order_acquire) == Lain::ASKED || q.is.load() == Lain::FLIES) return true; return false; }
+    void fly() {
+        for (Toss& q : toss) if (q.is.load(std::memory_order_acquire) == Lain::ASKED) {
+            w.self = -1;
+            q.secs = 0; q.is.store(Lain::FLIES);
+            if (q.one >= 0 && q.one < int(lies.size()) && laid[q.one] >= 0) { bodies.take(laid[q.one]); laid[q.one] = -1; }
+            q.body = thrown::put(w, bodies, q.what, q.at, q.v, q.spin);
+            if (q.body < 0) q.is.store(Lain::GONE);
+            idle = 0;
+        }
+    }
+    // taken out for a moment, while the table is put back, and let go again
+    bool catches() {
+        bool any = false;
+        for (Toss& q : toss) if (q.is.load() == Lain::FLIES && q.body >= 0) {
+            if (bodies.there(q.body)) { const Moving& m = bodies.of(q.body); q.at = m.is; q.v = m.v; q.spin = m.spin; bodies.take(q.body); any = true; }
+            q.body = -1;
+        } else if (q.is.load() == Lain::LIES) q.body = -1; // (nobody has written it down)
+        return any;
+    }
+    void releases() { w.self = -1; for (Toss& q : toss) if (q.is.load() == Lain::FLIES && q.body < 0) q.body = thrown::put(w, bodies, q.what, q.at, q.v, q.spin); }
+    void lands() {
+        for (Toss& q : toss) if (q.is.load(std::memory_order_relaxed) == Lain::FLIES) {
+            if (!bodies.there(q.body)) { q.body = -1; q.is.store(Lain::GONE, std::memory_order_release); continue; }
+            const Moving& m = bodies.of(q.body);
+            if (m.awake && (q.secs += w.dt) < LONGEST) continue;
+            q.at = m.is; q.on = bodies.under(q.body); q.is.store(Lain::LIES, std::memory_order_release);
+        }
     }
     float handWas[HANDS] = { 50, 50, 50, 50, 50, 50, 50, 50 };
 
@@ -320,6 +354,7 @@ struct Unit::State {
             if (first) restart(s, 0);
             else if (poured) pour(s);
         }
+        if (!first) scatter(s);
         idle = 0;
     }
     // who does not hear each thing through the air: what it is tied to, and all that its own sound comes from by strings
@@ -364,7 +399,7 @@ struct Unit::State {
         w.now = 0;
         w.nHits = w.nKnocks = 0;
         w.jolt = 0;
-        const bool rolls = goesOn && bodies.free();
+        const bool caught = catches(), rolls = goesOn && bodies.free();
         const auto goes = [&](int slot) { return rolls && slot >= 0 && slot < s.things && w.thing[slot] && w.thing[slot]->carries(); };
         for (Loose& q : w.loose) if (q.on && !goes(q.from)) q.on = 0;
         for (int i = -1; i < MOST_THINGS; ++i) if (!goes(i)) bodies.gather(i);
@@ -372,6 +407,9 @@ struct Unit::State {
         if (bodies.free()) bodies.seam(gone); else { for (int i = -1; i < MOST_THINGS; ++i) bodies.gather(i); bodies.bare(w); }
         for (int k = 0; k < s.many; ++k) start(s.order[k], s.order[k] == held, goesOn);
         pour(s);
+        lies = s.thrown;
+        scatter();
+        if (caught) releases();
     }
     void pour(const Spec& s) {
         if (s.grams > 0) {
@@ -382,6 +420,7 @@ struct Unit::State {
         }
     }
     void keep(const Spec& s) {
+        if (tossing()) return; // (that is not the song's)
         const long per = std::max(1L, long(16 * s.bars / w.inc16 / STEP) / KEPT);
         if (w.now % per || w.now / per >= KEPT) return;
         Place& p = kept[size_t(w.now / per)];
@@ -415,6 +454,7 @@ struct Unit::State {
         const double start = double(r) * all;
         w.pos16 = start;
         if (kept[0].round != r || kept[0].serial != s.serial) forget();
+        const bool caught = catches();
         restart(s, r);
         if (best) {
             w.now = best->step;
@@ -430,6 +470,7 @@ struct Unit::State {
         w.span = STEP;
         while (w.now < target) { w.pos16 = start + double(w.now) * STEP * inc; step(s, hands, true); }
         w.silent = false;
+        if (caught) releases();
         w.thump = 0; w.floor = {}; // (what landed on the way here was not heard)
         w.pos16 = start + double(w.now) * STEP * inc;
         w.span = upTo(s, w.pos16, inc);
@@ -509,9 +550,9 @@ struct Unit::State {
         for (int i = 0; i < s.things; ++i) if (s.put[i].root == i && w.thing[i]) { w.self = i; w.rim[i] = {}; w.thing[i]->drive(w, w.rim[i].from, w.rim[i].to); }
         for (int i = 0; i < s.things; ++i) if (const int r = s.put[i].root; r != i) w.rim[i] = r < 0 ? World::Rim {} : World::Rim { w.rim[r].from * double(s.put[i].ratio), w.rim[r].to * double(s.put[i].ratio) };
         tellKnocks();
-        if (keeps && !w.silent && (dues || w.flying > 0)) hits(float(w.span / sr));
         if (!w.silent) rings.step(w.span);
         bodies.step(w);
+        if (!w.silent) lands();
         for (Loose& q : w.loose) if (q.on) {
             const Moving& m = bodies.of(q.body);
             if (!m.on) { q.on = 0; continue; }
@@ -640,7 +681,7 @@ struct Unit::State {
     }
 
     bool quiet() const {
-        if (sum >= 1e-6f || w.nKnocks || w.thump > 0 || dues || !boards.quiet() || !rings.quiet() || !bodies.still()) return false;
+        if (sum >= 1e-6f || w.nKnocks || w.thump > 0 || tossing() || !boards.quiet() || !rings.quiet() || !bodies.still()) return false;
         for (uint32_t k : w.down) if (k) return false; // (a key held after its string has died is still to be seen coming up)
         for (Thing* t : w.thing) if (t && !t->quiet()) return false;
         return true;
@@ -775,16 +816,25 @@ void Unit::hand(int slot, int what, int key, float at, float how) {
     t->w.self = slot;
     t->w.thing[slot]->hand(t->w, Touch(what), key, at, how);
 }
-bool Unit::thrown(const Flown* list, int n, float rests) {
+uint32_t Unit::toss(int what, Pose at, Vec v, Vec spin, int one) {
     Reader reader(*this);
     State* t = state.load();
-    if (!t || n < 0) return false;
-    uint32_t at = t->flew.load(std::memory_order_relaxed);
-    if (at - t->landed.load(std::memory_order_acquire) + uint32_t(n) > FLOWN) return false;
-    for (int i = 0; i < n; ++i) t->flown[at++ % FLOWN] = list[i];
-    t->rests.store(rests, std::memory_order_relaxed);
-    t->flew.store(at, std::memory_order_release);
-    return true;
+    if (!t || what < 0 || what >= thrown::WHATS) return 0;
+    State::Toss* q = nullptr; uint32_t last = 0;
+    for (State::Toss& o : t->toss) { last = std::max(last, o.n); if (const int is = o.is.load(std::memory_order_acquire); is != Lain::ASKED && is != Lain::FLIES && o.body < 0 && (!q || o.n < q->n)) q = &o; }
+    if (!q) return 0;
+    q->n = last + 1; q->what = what; q->one = one; q->at = at; q->v = v; q->spin = spin;
+    q->is.store(Lain::ASKED, std::memory_order_release);
+    return q->n;
+}
+Unit::Lain Unit::lain(uint32_t n) const {
+    Reader reader(*this);
+    Lain l;
+    if (const State* t = state.load()) for (const State::Toss& q : t->toss) if (n && q.n == n) {
+        l.is = decltype(l.is)(q.is.load(std::memory_order_acquire));
+        if (l.is == Lain::LIES) { l.at = q.at; l.on = q.on; }
+    }
+    return l;
 }
 std::vector<float> Unit::worn(int slot) const {
     Reader reader(*this);
@@ -837,7 +887,8 @@ void Unit::report(Report& r) const {
         const Moving& m = t->bodies.of(i);
         if (m.held != Held::FREE || std::any_of(t->w.loose, t->w.loose + MOST_LOOSE, [&](const Loose& q) { return q.on && q.body == i; })) continue;
         const Vec v = m.awake ? m.v : Vec {};
-        const float row[14] = { float(i), float(m.slot), float(m.form), m.is.at.x, m.is.at.y, m.is.at.z, m.is.turn.x, m.is.turn.y, m.is.turn.z, m.is.turn.w, v.x, v.y, v.z, m.r };
+        const auto* song = std::find(t->laid, t->laid + t->lies.size(), i); // (-1: it is in the air. -2 and on: it is that one of the song's)
+        const float row[14] = { float(i), m.flung && song != t->laid + t->lies.size() ? float(-2 - (song - t->laid)) : float(m.slot), float(m.form), m.is.at.x, m.is.at.y, m.is.at.z, m.is.turn.x, m.is.turn.y, m.is.turn.z, m.is.turn.w, v.x, v.y, v.z, m.r };
         std::copy_n(row, 14, r.body[i]);
     }
 }

@@ -160,7 +160,8 @@
 // The Table and the racks
 //   tabletopHits(table, slot, from, to, bpm, note or -1) -> [at, note, how hard, ...]   what a thing on the Table will strike
 //   tabletopHand(t, slot, thing, 'PLUCK', 'FINGER' or 'HIT', key (HIT: which part), how far along 0..1, how hard 0..1) -> bool   a hand on the strings of a thing on the Table
-//   tabletopThrown(t, slot, [seconds from now, slot or -1, at x y z, way x y z, grams, cm/s, sharp, wide, angle, with, ...], seconds until it lies still) -> bool   what a thrown thing hits on its way
+//   tabletopThrow(t, slot, which, from [x, y, z], how fast [x, y, z], how it turns [x, y, z], how it lies [x, y, z, w], which of the song's it was or -1) -> its number
+//   tabletopLies(t, slot, number) -> null while it flies, [] when it is gone, or [on which slot, x, y, z, how it lies x, y, z, w]
 //   tabletopWorn(t, slot, thing) -> [what, which, how, ...]   how worn a piano is by now
 //   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do
 //   fourthTouch(t, slot or module, arbor or -1, radians, mm out) -> bool                           a finger on one of its wheels

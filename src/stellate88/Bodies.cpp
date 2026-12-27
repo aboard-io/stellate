@@ -1,6 +1,7 @@
 // What is behind table/Bodies.h: Box3D (third_party/box3d), the memory it lives in, and what is made of its contacts (docs/PHYSICS.md).
 // Nothing else in the engine includes it.
 #include "table/Rings.h"
+#include "table/Thrown.h"
 #include "table/World.h"
 #include "box3d/box3d.h"
 #include "box3d/collision.h"
@@ -65,7 +66,12 @@ void* whose(int n) { return reinterpret_cast<void*>(uintptr_t(n)); } // 1..MOST_
 int whose(void* p) { return int(reinterpret_cast<uintptr_t>(p)); }
 
 float friction(float a, uint64_t, float c, uint64_t) { return std::sqrt(a * c); }
-float bounce(float a, uint64_t of, float c, uint64_t on) { return bounces(a, made(Of(of)), c, made(Of(on))); }
+constexpr uint64_t BITES = 256; // (beside its stuff: however well that on which it lands springs, it goes no better than so)
+float bounce(float a, uint64_t of, float c, uint64_t on) {
+    const Stuff x = made(Of(of & 255)), y = made(Of(on & 255));
+    const float both_ = bounces(of & BITES ? x.springs : a, x, on & BITES ? y.springs : c, y);
+    return std::min(both_, std::min(of & BITES ? a : 1.f, on & BITES ? c : 1.f));
+}
 
 // who meets whom: the solids that everyone sees of what stands in a slot; its finer ones, which only its own see; and what goes about
 constexpr uint64_t FREE = 1ull << 60, FLOOR = 1ull << 61, TILE = 1ull << 62, COARSE = (1ull << 24) - 1, FINE = COARSE << 24;
@@ -219,7 +225,8 @@ int Bodies::put(const World& w, const Form& f, Pose at, Held how, Vec v_, Vec sp
     d.type = how == Held::STILL ? b3_staticBody : how == Held::LED ? b3_kinematicBody : b3_dynamicBody;
     d.position = b(at.at); d.rotation = b(at.turn); d.sleepThreshold = 1;
     const b3BodyId body = b3CreateBody(engine->id, &d);
-    const uint64_t is = how == Held::FREE ? FREE : fine(w.self), meets = how == Held::FREE ? FREE | FLOOR | (COARSE & ~coarse(w.self)) | fine(w.self) : FREE;
+    const uint64_t own = w.self >= 0 ? coarse(w.self) : 0, near = w.self >= 0 ? fine(w.self) : 0; // (nobody's: it meets everyone)
+    const uint64_t is = how == Held::FREE ? FREE : near, meets = how == Held::FREE ? FREE | FLOOR | (COARSE & ~own) | near : FREE;
     for (int i = 0; i < f.parts; ++i) engine->shape(body, larger(f.part[i].solid, big), f.part[i].of, i, 0, is, meets, -1, 0);
     if (how == Held::FREE) b3Body_ApplyMassFromShapes(body);
     Moving m;
@@ -276,6 +283,35 @@ void Bodies::push(int n, Vec impulse, Vec at) {
     const b3BodyId body = b3LoadBodyId(now->id[n]);
     b3Body_ApplyLinearImpulse(body, b(impulse), b(at), true);
     now->body[n].v = v(b3Body_GetLinearVelocity(body)); now->body[n].spin = v(b3Body_GetAngularVelocity(body)); now->body[n].awake = now->moving = true;
+}
+void Bodies::thrown(int n, int what, float most) {
+    if (!there(n)) return;
+    now->body[n].flung = true; now->body[n].form = what;
+    if (most <= 0) return;
+    b3ShapeId of_[32];
+    const int many = b3Body_GetShapes(b3LoadBodyId(now->id[n]), of_, 32);
+    for (int i = 0; i < many; ++i) { b3SurfaceMaterial m = b3Shape_GetSurfaceMaterial(of_[i]); m.restitution = most; m.userMaterialId |= BITES; b3Shape_SetSurfaceMaterial(of_[i], m); }
+}
+int Bodies::under(int n, int deep) const {
+    if (!there(n) || deep > 3) return -1;
+    Turned turn(engine->arena);
+    b3ContactData list[24];
+    const int many = b3Body_GetContactData(b3LoadBodyId(now->id[n]), list, 24);
+    float most = 0; int on = -1;
+    for (int c = 0; c < many; ++c) {
+        const int a = whose(b3Body_GetUserData(b3Shape_GetBody(list[c].shapeIdA))), z = whose(b3Body_GetUserData(b3Shape_GetBody(list[c].shapeIdB))), o = a == n + 1 ? z : a;
+        for (int k = 0; k < list[c].manifoldCount; ++k) {
+            const b3Manifold& f = list[c].manifolds[k];
+            float up = 0;
+            for (int p = 0; p < f.pointCount; ++p) up += f.points[p].totalNormalImpulse;
+            up *= f.normal.z * (a == n + 1 ? -1.f : 1.f);
+            if (up > most) { most = up; on = o; }
+        }
+    }
+    if (on > MOST_BODIES) return on - MOST_BODIES - 2;
+    if (on < 1) return -1;
+    const Moving& m = now->body[on - 1];
+    return m.tile ? m.part : m.slot >= 0 && m.held != Held::FREE ? m.slot : under(on - 1, deep + 1);
 }
 void Bodies::leaves(int n) {
     if (!there(n)) return;
@@ -583,6 +619,7 @@ void Bodies::meets(const World&, const Moving* was) {
                 Strike s;
                 s.body = i; s.other = o.body; s.slot = with ? with->tile ? with->part : with->slot : o.slot; s.part = mine.part; s.on = its.part; s.of = mine.of; s.stuff = its.of;
                 s.at = at; s.normal = v(f.normal) * (first ? -1.f : 1.f); s.push = push_; s.speed = speed;
+                for (int p = 0; p < f.pointCount; ++p) for (int o_ = 0; o_ < p; ++o_) s.wide = std::max(s.wide, length(v(first ? f.points[p].anchorA : f.points[p].anchorB) - v(first ? f.points[o_].anchorA : f.points[o_].anchorB)));
                 const float ball = std::max(m.r, with && with->r > 0 ? with->r : 0.f);
                 s.r = ball > 0 ? m.r > 0 && with && with->r > 0 ? m.r * with->r / (m.r + with->r) : ball : 0.3f; // (an edge is as round as a pencil)
                 if (speed > 4) {
@@ -592,6 +629,13 @@ void Bodies::meets(const World&, const Moving* was) {
                     if (m.head.on) { // (it may take the engine two steps to turn it back. All that is behind it was behind the blow)
                         const float back_ = s.push / s.grams;
                         s.grams = with && with->held == Held::FREE ? m.grams * with->grams / (m.grams + with->grams) : m.grams;
+                        s.push = s.grams * back_;
+                    }
+                    if (m.flung) { // (struck off its middle it turns away, and less of its weight is behind the blow. The engine may share that out over two steps, or two solids)
+                        const b3BodyId id = b3LoadBodyId(now->id[i]);
+                        const b3Vec3 off = b(cross(at - middle, s.normal));
+                        const float back_ = s.push / s.grams;
+                        s.grams = 1 / (1 / m.grams + b3Dot(off, b3MulMV(b3Body_GetWorldInverseRotationalInertia(id), off)) + (with && with->held == Held::FREE ? 1 / with->grams : 0));
                         s.push = s.grams * back_;
                     }
                     s.secs = lasts(s.grams, s.r, speed, made(s.of), made(s.stuff));
@@ -657,6 +701,20 @@ bool World::strikes(const Strike& s, const Moving& m) {
         b.at = s.from + b.way * dot(s.at - s.from, b.way); // (whichever edge of it is there first, it goes on where it goes) b.when = s.when;
         b.sharp = m.head.sharp; b.wide = m.head.wide; b.lies = m.head.lies; b.with = m.head.with; b.n = m.head.n;
         self = m.slot;
+        blow(b, s.slot);
+        return true;
+    }
+    if (m.flung && s.speed >= 14 && s.slot >= 0 && s.slot < things && thing[s.slot] && (s.other < 0 || bodies->of(s.other).faces)) { // thrown there: a blow as well, by whichever part of it was in front
+        if (bodies->again(s.body, s.slot, (double(now) * STEP + double(s.when)) / sr, 0.03f)) return true;
+        const thrown::Hits h = thrown::hits(m.form, s.part);
+        const Vec out = tabletop::along(m.is.turn, { 1, 0, 0 });
+        Blow b;
+        b.at = s.at; b.way = s.normal * -1; b.grams = s.grams; b.speed = s.speed; b.when = s.when;
+        if (const float fast = length(s.v); fast > 1 && dot(s.v, s.normal) < 0) b.way = s.v * (1 / fast);
+        b.sharp = h.sharp; b.with = h.with; b.lies = s88m::atan2(out.y, out.x);
+        b.wide = std::clamp(s.wide, m.form == thrown::BALL ? 2.4f : m.form == thrown::COIN ? 0.6f : 1.6f, 30.f);
+        b.n = uint32_t(int(s.at.x * 8)) * 977u + uint32_t(int(s.at.y * 8)) * 7919u + uint32_t(s.part) * 131u;
+        self = -1;
         blow(b, s.slot);
         return true;
     }

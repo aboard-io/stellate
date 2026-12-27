@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const ui = f => readFileSync(new URL('../../ui/' + f, import.meta.url), 'utf8');
-const w = { console, performance, Math, Float32Array, Uint32Array, S88TapePath: {}, S88TapeHeads: {} };
+const w = { console, performance, setTimeout: f => setImmediate(f), Math, Float32Array, Uint32Array, S88TapePath: {}, S88TapeHeads: {} };
 w.window = w; w.globalThis = w; vm.createContext(w);
 const run = f => vm.runInContext(ui(f), w, { filename: f });
 for (const f of ['tape-studio.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'table/throw.js', 'os/core/tabletop.js', 'table/stand.js']) run(f);

@@ -25,7 +25,7 @@ test('silence, and then home', async () => {
 
 test('a round that is played into, and one that is jumped into, are ruined alike', async () => {
   const s = T.state({ ...beside('axe', { EVERY: 0 }), bars: 8 }), go = async (from, secs) => { const e = await start(s, { note: null, bars: 32, bpm: 120, from }); e.render(secs); return e; };
-  const first = await go(0, 15.9); assert(every(first).length > 0, 'the first round hurts it'); const had = every(first).length; first.render(0.3); assert(every(first).length < had / 3, 'and the second begins whole'); first.render(15.3);
+  const first = await go(0, 15.9); assert(every(first).length > 0, 'the first round hurts it'); const had = every(first).length; first.render(0.3); assert(every(first).length < had / 2, 'and the second begins whole, but for the stroke on its first beat'); first.render(15.3);
   const there = await go(8, 15.5); assert(every(there).length > 0); assert.deepEqual(every(first), every(there));
 });
 test('a loose axe that strikes before the first bar keeps to its rail', async () => {

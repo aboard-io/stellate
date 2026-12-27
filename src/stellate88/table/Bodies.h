@@ -48,6 +48,7 @@ struct Moving {
     float grams = 0, r = 0, drag = 0, bounce = -1, rolled = 0, lost = 0; // r: a ball's, else 0. drag: how much the wind has of it. bounce: its own, if not its stuff's
     const Form* like = nullptr;
     float big = 1;                                            // so much larger than its form says
+    bool flung = false;                                       // somebody threw it (Thrown.h): `form` says which of those it is
     bool tile = false; int part = 0;                          // Bodies::tile, and in whose surface
     Head head;
 };
@@ -61,6 +62,7 @@ struct Strike {
     Vec from, v;                      // where the body's middle was at that moment, and how fast it came
     float speed = 0, push = 0;        // how fast they closed, cm a second; how hard it was, gram cm a second
     float grams = 0, secs = 0, r = 0; // how much was behind it; how long it lasted; how round it is where it touched
+    float wide = 0;                   // how far apart the places are at which it touches, cm
     float when = 0;                   // samples into the step
     float ago = 0;                    // seconds: how far the engine is ahead of it by now
     bool rub = false;                 // one bump of what slides or rolls: only to be heard
@@ -86,6 +88,8 @@ public:
     void sends(int body, Vec v, Vec spin);                    // from now on
     void sends(const Strike& s, Vec v);                       // from that blow on, whatever the blow itself had made of it
     void push(int body, Vec impulse, Vec at);
+    void thrown(int body, int what, float most = 0);          // Thrown.h. most: it does not bounce better than so, whatever it lands on
+    int under(int body, int deep = 0) const;                  // the slot of what it lies on, -1 where that is the table
     void leaves(int body);                                    // it is out of the thing it came from, whose solids now stop it like anyone's
     void faces(int body);                                     // STILL or LED: everyone meets it, in the place of a solid that thing.spl says `moves` of
     void drags(int body, float how, float bounce = -1, int kind = 0); // what the wind has of it, how it bounces, what it is called in the picture
