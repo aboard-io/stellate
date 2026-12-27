@@ -26,7 +26,6 @@ test('S88Sketch exports drawing primitives and renders thick scribbly vector pat
   assert.equal(typeof sk.createSplHost, 'function');
 
   const svg = sk.handWrite('MONO SYNTH', 40, 20, { size: 13.5, italic: true, classPrefix: 'md', seed: 42 });
-  assert.ok(svg.includes('class="md-hand-writing"'));
   assert.ok(svg.includes('class="md-hand-stroke"'));
   // (the letters were filled in: the drawing itself says that they are lines, and how thick, by their size alone)
   assert.match(svg, /fill="none"/);

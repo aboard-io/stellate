@@ -203,7 +203,7 @@ const KINDS = [{
 }, {
   id: 'sounds', about: 'The pages of the Synth Book, a file to a section, and index.spl for the book (ui/spl/sounds; docs/SYNTH-BOOK.md). Every record of ui/synthbook/records is a page too, unless a page here has it',
   async make() {
-    const files = {}, items = {}, { sections, families, others } = await left('sounds/index.spl', 'book'), there = scripts('sounds').filter(n => n !== 'index'), taken = new Map(), shelves = [];
+    const files = {}, items = {}, { sections, families, others, words = {} } = await left('sounds/index.spl', 'book'), there = scripts('sounds').filter(n => n !== 'index'), taken = new Map(), shelves = [];
     const odd = sections.find(n => !there.includes(n)) || there.find(n => !sections.includes(n)); if (odd) throw Error('ui/spl/sounds/index.spl: ' + odd + ' is a section without a script, or a script that is not in sections');
     const PAGE = 'title say sound of set dials input draw record history riff bpm'.split(' '), SOUND = /^(patches|models|racks|page|ops?|effect|circuit|filter):.+/, WORKS = /^(effect|circuit|filter):/, INPUTS = ['voice', 'drums', 'chord', 'noise', 'track'], old = JSON.parse(read('ui/synthbook/index.json')).records;
     const recordOf = id => JSON.parse(read('ui/synthbook/records/' + id + '.json')), byRecord = new Map();
@@ -222,7 +222,7 @@ const KINDS = [{
       shelves.push({ id, name, kind, about, at, pages: out });
     }
     // (a record nobody has written a page for is one as it stands: its sentence and its question, and what it says can be taken away)
-    const dialsOf = r => Object.fromEntries([...new Set(r.defines.flatMap(d => Object.keys(d.remove)))].filter(k => k !== 'model').slice(0, 6).map(k => [k, '']));
+    const dialsOf = r => Object.fromEntries([...new Set(r.defines.flatMap(d => Object.keys(d.remove)))].filter(k => k !== 'model').slice(0, 6).map(k => [k, words[r.id]?.[k] || (/^page:/.test(recordOf(r.id).sound) && words.drawings?.[k]) || '']));
     for (const r of old) {
       const own = byRecord.get(r.id), rec = recordOf(r.id), family = Object.keys(families).find(f => r.id.startsWith(f + '/')), s = shelves.find(x => x.id === (own ? own.split('/')[0] : others[r.id] || families[family]));
       if (!s) throw Error('ui/spl/sounds/index.spl: no section for the record ' + r.id); const name = own ? own.split('/')[1] : r.id.split('/').pop(), p = s.pages[name];

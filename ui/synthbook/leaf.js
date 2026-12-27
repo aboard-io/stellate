@@ -58,6 +58,7 @@ function remember(into, seen, slot) {
   if (slot >= 0) { let top = 0; for (const v of seen.mono) top = Math.max(top, Math.abs(v)); into.env[slot] = into.env[slot] ? into.env[slot] * 0.4 + top * 0.6 : top; }
 }
 function plot(seen) {
+  if (!Desk().page) return; // (a record is open in its place)
   const l = leaf, c = l.canvas, D = Desk(), w = c.clientWidth, high = c.clientHeight, r = Math.min(2, root.devicePixelRatio || 1); if (!w) return;
   if (c.width !== Math.round(w * r)) { c.width = Math.round(w * r); c.height = Math.round(high * r); }
   const g = c.getContext('2d'), fx = D.page.effect; g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, high); g.lineJoin = g.lineCap = 'round';
@@ -82,7 +83,7 @@ const ghostOf = () => leaf.heard[Desk().input] || dry?.[Desk().input] || null;
 
 let last = 0;
 function frame(ts) {
-  const l = leaf; if (!l) return;
+  const l = leaf; if (!l) return; if (!Desk().page) { l.raf = 0; return; }
   const D = Desk(), seen = D.sees(); l.raf = 0;
   if (!seen && D.on) { l.raf = root.requestAnimationFrame(frame); return; } // (the engine is still coming)
   if (!seen || !(D.on || D.down.size || ts < l.until)) { l.box.classList.remove('is-on'); l.vu = 0; if (l.art?.moves) paint(null); l.slot = -1; plot(null); return; }
@@ -90,7 +91,8 @@ function frame(ts) {
   l.raf = root.requestAnimationFrame(frame);
   if (ts - last < 38) return; last = ts;
   const rms = Math.sqrt(seen.mono.reduce((s, v) => s + v * v, 0) / seen.mono.length), vu = clamp(Math.sqrt(rms) * 1.5, 0, 1); l.vu += (vu - l.vu) * (vu > l.vu ? 0.6 : 0.2);
-  if (D.page.effect && D.song && D.on) { const p = D.song.tracks[0].patterns[0], round = (p.len || 32) / 4 * 60 / D.song.bpm; l.slot = Math.floor(((ts - D.began) / 1000 % round) / round * SLOTS); if (l.slot < 0) l.slot = 0; } else l.slot = -1;
+  // (the time of day: the desk is the page's, and a room's own clock begins when the room does)
+  if (D.page.effect && D.song && D.on) { const p = D.song.tracks[0].patterns[0], round = (p.len || 32) / 4 * 60 / D.song.bpm; l.slot = Math.floor(((Date.now() - D.began) / 1000 % round) / round * SLOTS); if (l.slot < 0) l.slot = 0; } else l.slot = -1;
   // (just after a change what is heard is still the old one, partly)
   if (ts > l.settles) { if (D.past) remember(l.heard[D.input] ||= fresh(), seen, l.slot); else remember(l.wet, seen, l.slot); }
   l.box.classList.add('is-on'); l.box.style.setProperty('--vu', l.vu.toFixed(3));
@@ -106,7 +108,7 @@ function sliderOf(q) {
   const D = Desk(), many = q.choices || q.list, whole = many || q.flag, lo = q.choices ? 0 : q.lo, hi = q.choices ? q.choices.length - 1 : q.hi, span = hi - lo;
   const step = whole ? 1 : span > 20 ? 1 : span / 100, at = v => (q.choices ? Math.max(0, q.choices.indexOf(v)) : +v || 0);
   return root.S88Plain.range({ id: q.name, label: q.title, about: q.about || q.title, min: lo, max: hi, step, value: at(D.stands(q)), def: at(q.now), color: '#b3341a',
-    format: v => (q.choices ? cap(q.choices[Math.round(v)]) : q.list ? cap(String(q.list[Math.round(v)]).toLowerCase()) : q.flag ? msg(v ? 'instrument-power-on' : 'instrument-power-off') : span > 20 ? String(Math.round(v)) : span <= 1.001 ? Math.round((v - lo) / (span || 1) * 100) + '%' : v.toFixed(span > 5 ? 1 : 2)),
+    format: v => (q.choices ? cap(q.choices[Math.round(v)]) : q.list ? cap(String(q.list[Math.round(v)]).toLowerCase()) : q.flag ? msg(v ? 'controls-on' : 'controls-off') : span > 20 ? String(Math.round(v)) : span <= 1.001 ? Math.round((v - lo) / (span || 1) * 100) + '%' : v.toFixed(span > 5 ? 1 : 2)),
     set: v => { run('turn', { name: q.name, value: q.choices ? q.choices[Math.round(v)] : v }); } });
 }
 function keysOf(page) {

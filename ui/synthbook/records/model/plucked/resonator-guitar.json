@@ -1,5 +1,5 @@
 {
-  "id": "model/plucked/dobro",
+  "id": "model/plucked/resonator-guitar",
   "title": "Resonator guitar",
   "sentence": "A guitar with a spun metal cone in place of a top, and a steel bar in place of fingers.",
   "sound": "patches:resonator-guitar-model",

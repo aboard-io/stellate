@@ -167,7 +167,7 @@ const bring = () => (busy = busy || (async () => {
       if (mine !== plays || !D.on) continue; // (stopped; and perhaps begun again, on another record)
       const id = D.page ? 'page:' + D.page.id + ':' + D.input : 'book:' + D.record.id, begins = player.on !== id;
       const went = player.on === id ? await player.change(song) : await player.play(id, song);
-      if (begins) { D.began = performance.now(); D.song = song; }
+      if (begins) { D.began = Date.now(); D.song = song; }
       if (!went && mine === plays && D.on) throw new Error('the engine would not take the song');
     }
   } catch (e) {

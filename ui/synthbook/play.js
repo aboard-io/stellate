@@ -123,7 +123,7 @@ function dialled({ insert, params }, set) {
 }
 /** the dry sounds, each a round of two bars. "track" is the chosen track of the open song, with what it has on it */
 const DRY = {
-  voice: { sound: 'patches:soprano-sung', riff: 'E4- G4 A4 G4- E4- D4 E4 G4 E4 D4= ' },
+  voice: { sound: 'patches:soprano-sung', riff: 'E4- G4 A4 G4- _ E4 D4 E4 G4 E4 D4- _- ' },
   drums: { sound: 'kits:boom-kit' },
   chord: { sound: 'patches:poly-synth', riff: 'C3+G3+D#4- _ C3+G3+D#4 _- C3+G3+D#4 _ G#2+D#3+C4- _ G#2+D#3+C4 _-' },
   noise: { sound: 'op:OSC', riff: 'C3= _- C3= _- C3-' }
@@ -281,6 +281,11 @@ async function settings(name, set = {}) {
       { name: 'mix', label: 'MIX', about: '', lo: 0, hi: 100, def: 100, now: x.mix }];
   }
   const page = pageOf(name);
+  if (page && page.customMount) {
+    // (it has no sheet: its settings are the places in its rack, as "walnut.i_cutoff/v")
+    const { song: s } = await drawn(page, set);
+    return root.S88Hosts.params(s, 0).filter(q => !/^k\//.test(q.key)).map(q => { const k = q.scale || 1; return { name: q.key.replace(/^.*>/, '').replace(/\.(\w+)$/, '/$1'), label: q.label, about: '', lo: q.min / k, hi: q.max / k, def: q.value / k, now: q.value / k }; });
+  }
   if (page) {
     const sheet = root.S88SynthbookLab.sheetOf(page);
     return [...root.S88SynthbookLab.controls(page.id)].map(([k, c]) => ({ name: k, label: c.name, about: '', lo: 0, hi: 1, now: set[k] ?? sheet[k], flag: c.flag }));

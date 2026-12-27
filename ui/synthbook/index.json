@@ -29,7 +29,7 @@
 {"id":"model/plucked/pipa","title":"Pipa","sentence":"A pear-shaped lute held upright, its thin strings plucked outward by five false nails.","sounds":["patches:pipa-model"]},
 {"id":"model/plucked/plucked-cello","title":"Plucked cello","sentence":"A cello with the bow put down: a thumb, a low string and a big hollow box.","sounds":["patches:plucked-cello-model"]},
 {"id":"model/plucked/qanun","title":"Qanun","sentence":"A harp laid on the lap: three strings to every note, over a bridge that stands on fish skin.","sounds":["patches:qanun-model"]},
-{"id":"model/plucked/dobro","title":"Resonator guitar","sentence":"A guitar with a spun metal cone in place of a top, and a steel bar in place of fingers.","sounds":["patches:resonator-guitar-model"]},
+{"id":"model/plucked/resonator-guitar","title":"Resonator guitar","sentence":"A guitar with a spun metal cone in place of a top, and a steel bar in place of fingers.","sounds":["patches:resonator-guitar-model"]},
 {"id":"model/plucked/saz","title":"Saz","sentence":"Seven thin strings on a long thin neck, and a flake of cherry bark.","sounds":["patches:saz-model"]},
 {"id":"model/plucked/sitar","title":"Sitar","sentence":"A wire plucked with a wire, on a bridge that grazes it as it moves.","sounds":["patches:sitar-model"],"score":7.5},
 {"id":"model/plucked/theorbo","title":"Theorbo","sentence":"A lute that grew a second neck, so that one player could hold up a whole opera.","sounds":["patches:theorbo-model"]},
