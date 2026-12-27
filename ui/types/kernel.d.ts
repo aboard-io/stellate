@@ -243,7 +243,7 @@ interface S88DocApi {
   canRedo(): boolean;
   clearHistory(): void;
   fromEngine(ops: Op[], label?: string): boolean;
-  engineSong(song: any, label?: string): boolean;
+  engineSong(song: any, label?: string, take?: number): boolean;
   shadowEquals(): boolean;
   _shadow(): Song | null;
 }

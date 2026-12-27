@@ -725,6 +725,8 @@ interface S88AppApi {
 
 interface S88AppApi {
   captureLoop?(): { start:number; length:number; origin:number } | null;
+  /** the last recording, and each time round of it */
+  takes: { began(): void; id(): number; of(t: number, p: number): Note[][]; now(t: number, p: number): number };
   capture: {
     midi(st:number, a:number, b:number, t:number): boolean;
     latest(): number;

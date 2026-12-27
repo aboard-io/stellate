@@ -186,9 +186,15 @@ const sl = (x, label, id, value, min, max, put, o = {}) => [h('b', null, label),
 // ======================================================================= what is done once
 /** a command on what is chosen, or on every note when nothing is */
 function toAll(x, id, args) { const had = x.sel().length; if (!had) x.run('sel.all'); const a = typeof args === 'function' ? args() : args; if (x.can(id, a)) x.run(id, a); if (!had) x.run('sel.none'); paint(); }
+/** what notes are put in time on: the grid of the bar's Snap, where that is a beat or finer */
+const gridsOf = x => [[x.beat, msg('notes-beat')], [x.beat / 2, msg('notes-half-beat')], [1, msg('notes-step')], [0.5, msg('notes-half-step')], [x.beat / 3, msg('notes-triplets')]]
+  .filter(([v], i, l) => v >= 0.5 && l.findIndex(q => q[0] === v) === i);
+const gridOf = x => gridsOf(x).find(([v]) => Math.abs(v - A.U.roll.snap) < 0.01)?.[0] ?? 1;
+const gridPick = x => h('select', { class: 'pl-pick', 'data-k': 'w:grid', 'aria-label': msg('notes-snap'), title: msg('notes-snap'), onchange: e => { x.run('roll.snap', { value: gridsOf(x)[e.target.selectedIndex][0] }); paint(); } },
+  gridsOf(x).map(([v, w]) => h('option', { selected: v === gridOf(x) }, w)));
 /** the menus of the bar, each a function that makes what is in it: time, pitch, loud, bars */
 function change(x) {
-  const n = x.sel().length, none = !x.pat().notes.length, c = (label, id, args, title) => btn(label, () => toAll(x, id, args), { off: none, title });
+  const n = x.sel().length, none = !x.pat().notes.length, c = (label, id, args, title, k) => btn(label, () => toAll(x, id, args), { off: none, title, k });
   /** the loudness of each, from where it is among them, 0 to 1 */
   const loud = (label, f, title) => c(label, 'notes.set', () => { const q = x.pat().notes, idx = x.sel(), at = idx.map(i => q[i].s), a = Math.min(...at), z = Math.max(...at), mean = idx.reduce((m, i) => m + q[i].v, 0) / idx.length; return { to: idx.map((i, j) => [i, { v: clamp(Math.round(f(z > a ? (at[j] - a) / (z - a) : 0, q[i].v, mean)), 1, 127) }]) }; }, title);
   const bars = Math.max(1, Math.ceil(x.pat().len / x.spb));
@@ -196,7 +202,7 @@ function change(x) {
   const who = x.drum ? msg('writing-which-hits', { count: n }) : msg('writing-which-notes', { count: n });
   const count = h('p', null, who);
   return {
-    time: () => [mod(msg('writing-in-time'), count, row(c(msg('writing-quantise'), 'sel.quantize', {}, msg('writing-onto-whole-steps')), c(msg('writing-humanise'), 'sel.humanize', () => ({ seed: 1 + Math.floor(Math.random() * 9999), amount: 18 }), msg('writing-each-a-little-off-in-time')), !x.drum && c(msg('writing-legato'), 'sel.legato', {}, msg('writing-each-held-until-the-next-begins')), c(msg('writing-backwards'), 'sel.reverse', {}), c(msg('writing-twice-as-fast'), 'sel.time', { by: 0.5 }), c(msg('writing-twice-as-slow'), 'sel.time', { by: 2 }))),
+    time: () => [mod(msg('writing-in-time'), count, row(gridPick(x), c(msg('writing-quantise'), 'sel.quantize', () => ({ grid: gridOf(x) }), msg('writing-onto-the-grid')), c(msg('writing-halfway'), 'sel.quantize', () => ({ grid: gridOf(x), amount: 50 }), msg('writing-halfway-about'), 'w:half')), row(c(msg('writing-humanise'), 'sel.humanize', () => ({ seed: 1 + Math.floor(Math.random() * 9999), amount: 18 }), msg('writing-each-a-little-off-in-time')), !x.drum && c(msg('writing-legato'), 'sel.legato', {}, msg('writing-each-held-until-the-next-begins')), c(msg('writing-backwards'), 'sel.reverse', {}), c(msg('writing-twice-as-fast'), 'sel.time', { by: 0.5 }), c(msg('writing-twice-as-slow'), 'sel.time', { by: 2 }))),
       x.drum && evenly(x),
       mod(msg('writing-the-song-s-beat'), h('p', null, msg('writing-swell-makes-each-bar-hurry-then')), set(...sl(x, msg('writing-swell'), 'songswell', S().swell || 0, -50, 50, (v, id) => x.run('song.swell', { value: Math.round(v) }, id), { step: 1, def: 0, format: v => Units.percent(v) })))],
     pitch: () => x.drum ? [] : [mod(msg('writing-in-pitch'), count, row(c(msg('writing-semitone-down'), 'notes.transpose', { d: -1 }), c(msg('writing-semitone-up'), 'notes.transpose', { d: 1 }), c(msg('writing-octave-down'), 'notes.transpose', { d: -12 }), c(msg('writing-octave-up'), 'notes.transpose', { d: 12 }), c(msg('writing-upside-down'), 'sel.flip', {}, msg('writing-high-notes-low-low-notes-high')))),

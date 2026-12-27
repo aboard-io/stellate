@@ -31,7 +31,7 @@ const TUNE = 'c4 e4 g4 e4|a4 g4 e4 c4|f4 a4 g4 f4|e4 d4 c4@2', EIGHTHS = '[c4 e4
       // (straight on the eighths is too stiff: half as far as that)
       async way() {
         await p.press('ne:time');
-        if (p.find('w:grid')) { await p.pick('w:grid', '1/8'); await p.press('Quantise'); await p.press('ne:time'); await p.press('w:half'); return; }
+        if (p.find('w:grid')) { await p.pick('w:grid', 'Half beat'); await p.press('Quantise'); await p.press('ne:time'); await p.press('w:half'); return; }
         await p.press('Quantise'); const last = () => now().map(n => eighths.find(w => w.n === n.n && far(w.at, n.at) < 1.6));
         for (let i = 0; i < pat().notes.length; ++i) { const n = pat().notes[i], w = eighths.find(q => q.n === n.n && far(q.at, n.s) < 1.6); if (w && far(w.at, n.s) > 0.02) await d.nudge(i, w.at); } last();
         while (JSON.stringify(now()) !== JSON.stringify(WAYS.was)) await d.cut('cmd+z', 'edit.undo');
