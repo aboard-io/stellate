@@ -62,7 +62,9 @@ the engine's touches drive our own models.
 - **Memory.** One block for each Table that has bodies, given out by an allocator of ours. The audio thread asks nobody else. All that moves is in that block, so a jump puts
   back a copy of it, and the round goes on to the same bits.
 - **What rests sleeps.** Sleeping bodies cost nothing.
-- **A body's place** is told to the page as it is; the page draws it and gives back a hand, which is a spring from a point to a body. Rapier then leaves the page.
+- **A body's place** is told to the page as it is, and the page draws it.
+- **A hand** that throws gives the engine a body and how fast it goes (`table/Thrown.h`). A hand that pushes what stands there has to answer within a picture, and before anything sounds: for that the
+  page has the same engine in a module of its own (`wasm/hand.cpp`, 0.18 MB gzipped, built by `sh wasm/hand.sh`). Rapier, which did both, is gone, and 1.65 MB with it.
 
 ## The ground: what to build against
 

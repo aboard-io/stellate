@@ -1,10 +1,9 @@
 // What is behind table/Bodies.h: Box3D (third_party/box3d), the memory it lives in, and what is made of its contacts (docs/PHYSICS.md).
 // Nothing else in the engine includes it.
 #include "table/Rings.h"
+#include "table/Shapes.h"
 #include "table/Thrown.h"
 #include "table/World.h"
-#include "box3d/box3d.h"
-#include "box3d/collision.h"
 #include <cstring>
 #include <mutex>
 
@@ -85,14 +84,8 @@ struct Bodies::Engine {
     b3WorldId id {};
     unsigned char* self = nullptr;  // the world's own struct
     size_t selfs = 0;
-    b3HullData* round = nullptr;    // a cylinder, 1 cm high and 1 cm in radius about its middle: every other is this one, stretched
+    b3HullData* round = nullptr;
 
-    static b3Transform at(const Solid& s, float out) { // where its middle is on the thing, and how it lies there
-        const b3Quat turn = b3NormalizeQuat({ { 0, 0, 0.7071067811865f * std::copysign(std::sqrt(std::max(0.f, 1 - s.c)), s.s) }, 0.7071067811865f * std::sqrt(std::max(0.f, 1 + s.c)) });
-        const float half = std::sqrt(std::max(0.f, (1 + s.across) * 0.5f));
-        const b3Quat tip = { { 0, -(half > 1e-4f ? s.up / (2 * half) : 1.f), 0 }, half }; // (its nose up)
-        return { { s.centre.x + out, s.centre.y, s.centre.z }, b3MulQuat(turn, b3NormalizeQuat(tip)) };
-    }
     void shape(b3BodyId to, const Solid& s, Of of, int part, float out, uint64_t is, uint64_t meets, float springs, float dense) {
         const Stuff m = made(of);
         b3ShapeDef d = b3DefaultShapeDef();
@@ -101,12 +94,8 @@ struct Bodies::Engine {
         d.baseMaterial.userMaterialId = uint64_t(of);
         d.updateBodyMass = false; d.userData = say(part, of);
         d.filter.categoryBits = is; d.filter.maskBits = meets;
-        const b3Transform x = at(s, out);
         if (s.shape != Solid::BOX) d.baseMaterial.rollingResistance = 0.006f + 0.3f * m.loses;
-        if (s.shape == Solid::BOX) { const b3BoxHull h = b3MakeTransformedBoxHull(std::max(0.05f, s.half.x), std::max(0.05f, s.half.y), std::max(0.05f, s.half.z), x); b3CreateHullShape(to, &d, &h.base); }
-        else if (s.shape == Solid::CYLINDER) b3CreateTransformedHullShape(to, &d, round, x, { std::max(0.05f, s.radius), std::max(0.05f, s.radius), std::max(0.1f, 2 * s.half.z) });
-        else if (s.shape == Solid::SPHERE) { const b3Sphere h { x.p, s.radius }; b3CreateSphereShape(to, &d, &h); }
-        else { const b3Vec3 l = b3RotateVector(x.q, { s.half.x, 0, 0 }); const b3Capsule h { b3Sub(x.p, l), b3Add(x.p, l), s.radius }; b3CreateCapsuleShape(to, &d, &h); }
+        shapeOf(to, d, s, out, round);
     }
 };
 
@@ -122,9 +111,7 @@ Bodies::Bodies() : now(new Now), engine(new Engine) {
     d.capacity = { 64, 64, 32, 32, 128 };
     e.id = b3CreateWorld(&d);
     e.self = static_cast<unsigned char*>(s88_b3World(e.id, &e.selfs));
-    b3Vec3 ring[32];
-    for (int i = 0; i < 16; ++i) for (int k = 0; k < 2; ++k) ring[i * 2 + k] = { s88m::cos(float(i) * 0.39269908f), s88m::sin(float(i) * 0.39269908f), k ? 0.5f : -0.5f };
-    e.round = b3CreateHull(ring, 32, 32);
+    e.round = roundHull();
     none.resize(size());
     keep(none.data());
     plain.reserve(1u << 19);
