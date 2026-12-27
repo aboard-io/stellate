@@ -88,7 +88,7 @@ To shape the envelope of the first layer:
 7. Play a note.
    You hear the new shape.
 
-You can also drag the points of the drawing: the first is the attack, the next the decay and **Sustain**, and the last the release.
+You can also drag the handles of the drawing: attack, decay, sustain and release, from left to right. A piano, a guitar or a drum shapes its own notes, and its envelope says **Natural** until you move it.
 
 The box **Shape** moves the envelopes of every layer together. The box **Envelopes** has a line for each layer. In an algorithm where a layer is a modulator, its envelope changes the tone and not the level.
 

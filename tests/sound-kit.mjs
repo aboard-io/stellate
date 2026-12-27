@@ -17,13 +17,13 @@ export function run(secs) {
   while (out.length < secs * RATE) { engine._s88_process(128); const at = engine._s88_out_left() >> 2; for (let i = 0; i < 128; ++i) out.push(engine.HEAPF32[at + i]); }
   return out;
 }
-/** a note of SECS on a sound, and then AFTER seconds more once it is let go. bpm: the song's */
-export function note(patch, { secs = 1.5, after = 0, skip = 0.1, bpm = 120, track = {} } = {}) {
+/** a note of SECS on a sound, and then AFTER seconds more once it is let go. bpm: the song's. rest: what is left out before the next note */
+export function note(patch, { secs = 1.5, after = 0, skip = 0.1, bpm = 120, rest = 0.5, track = {} } = {}) {
   call('setSong', JSON.stringify({ bpm, tracks: [{ mode: 0, level: 80, patch: { algo: 11, slop: 0, width: 0, keytrack: 0, ...patch }, ...track }] }));
   run(0.2); call('noteOn', 0, 60, 100);
   run(skip); const held = run(secs);
   call('noteOff', 0, 60); const gone = run(after);
-  run(0.5); return after ? held.concat(gone) : held;
+  run(rest); return after ? held.concat(gone) : held;
 }
 /** noise, as loud from its start to its end */
 export const NOISE = [{ type: 'OSC', wave: 6, level: 30, env: { a: 0, d: 10, s: 100, r: 10 } }];

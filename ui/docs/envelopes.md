@@ -22,10 +22,22 @@ Table: The envelopes that a sound has
 
 Each drum of a kit has envelopes of its own.
 
-An envelope is one line: its name, its kind, and its shape. It is in the instrument on the tab **Devices**, and on the card of a drum. **All settings** has a line for each layer in the box **Envelopes**.
+An envelope shows its name, its kind, and its shape. It is in the instrument on the tab **Devices**, and on the card of a drum. **All settings** has one for each layer in the box **Envelopes**.
 
-- Drag a point on the line to change it.
+- Drag a handle to change a stage. There is one each for **Attack**, **Decay**, **Sustain** and **Release**, and **DAHDSR** has **Delay** and **Hold** too. The handles never lie on each other, so a stage of no length can still be taken hold of. A handle shows its name and value while you hold it, or point at it.
 - Press the kind, such as **ADSR**, to open its window.
+
+## Instruments with a shape of their own
+
+A piano string dies away by itself, and a damper ends it. A guitar, a bell, an FM voice and a drum shape their notes too. Their envelope is **Natural**: the instrument plays as it does, and the shape is drawn with a broken line.
+
+To shape such an instrument, drag any handle, or choose another kind. The envelope is then laid over the instrument's own sound. It starts open and full, so that only what you move is heard:
+
+- **Attack** fades the note in, which takes away the strike.
+- **Decay** and **Sustain** bring it down while the key is held. **Decay** alone brings it down to half.
+- **Release** cuts the note short, or lets it ring on after the key is up.
+
+An envelope cannot make a string last longer than it does: it only turns down what is there. Choose **Natural** to have the instrument back as it was.
 
 ## Choosing a kind
 
@@ -46,6 +58,7 @@ Table: The kinds of envelope
 
 | Kind | Shape |
 | --- | --- |
+| **Natural** | As the instrument plays it. Only an instrument that shapes its own notes has it. |
 | **ADSR** | Attack, decay, sustain and release: up, down to a level, and away when the key goes up. |
 | **DAHDSR** | The same, with a delay before it and a hold at the top. |
 | **AD** | A hit: up, then away by itself, whatever the key does. |
@@ -55,7 +68,11 @@ Table: The kinds of envelope
 
 A new kind starts as near to the old shape as it can. A kind that you go back to is as you left it. All the kinds that you try are one step for Undo.
 
-What is blue in the drawing can be dragged. A round point moves to the side for its time, and up and down for its level where it has one. A square point is where the line waits until the key goes up, at the broken line **Key up**. A small ring bends the line, and arrows under it show a loop.
+What is blue in the drawing can be dragged. The kinds with stages have a handle for each stage, with its name under it. In the others a round point moves to the side for its time, and up and down for its level where it has one. A square point is where the line waits until the key goes up, at the broken line **Key up**. A small ring bends the line, and arrows under it show a loop.
+
+## The envelope of the filter
+
+**Filter and free** does nothing until something listens to it. When you move it in a sound where nothing does, or turn up **Sweep** where there is no filter, the sound gets a low-pass filter with a lower cutoff for the envelope to open. Undo takes all of it back.
 
 ## Drawing one
 

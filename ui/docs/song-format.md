@@ -605,6 +605,8 @@ An operator has an amplitude envelope in `env`, and a patch has a modulation env
 | `loop` | NONE, REPEAT, ALTERNATE, HOLD | `NONE` | How the loop runs. REPEAT goes back at once, ALTERNATE goes back and forth, HOLD runs through and stays on the last point |
 | `inv` | 0 or 1 | 0 | Turns the envelope upside down |
 | `beats` | 0 or 1 | 0 | Makes the times of the points thousandths of a beat instead of milliseconds |
+| `over` | 0 or 1 | 0 | Lays the envelope over an instrument that shapes its own notes, such as a piano. Without it and without points, that instrument plays as it does |
+| `ring` | 0 or 1 | 0 | The instrument plays on under the release after the key goes up, and does not stop by itself |
 
 ### LFO
 
@@ -1227,13 +1229,13 @@ A chord names a degree of the scale or a root, a quality and a length. The chapt
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `deg` | text, up to 6 characters | `I` | The degree of the scale, as a numeral |
-| `root` | text, up to 3 characters | empty | The root as a note, when the chord does not use a degree |
+| `root` | text, up to 8 characters | empty | The root as a note, when the chord does not use a degree |
 | `q` | one of 18 names: see [Chords](ref/ref-chords.md) | required | The quality |
-| `inv` | whole number, 0 to 5 | 0 | The inversion |
-| `bass` | text, up to 3 characters | empty | Another note in the bass |
+| `inv` | whole number, 0 to 11 | 0 | The inversion |
+| `bass` | text, up to 8 characters | empty | Another note in the bass |
 | `beats` | number, 0.25 to 256 | required | The length, in beats |
 | `tr` | whole number, -12 to 12 | 0 | Moves the chord, in semitones |
-| `voicing` | list, 0 to 8 of -48 to 48 | empty | The notes of the chord as played, in semitones from the root at C4 |
+| `voicing` | list, 0 to 12 of -48 to 48 | empty | The notes of the chord as played, in semitones from the root at C4 |
 | `addBass` | 0 or 1 | 0 | Doubles the root one octave lower |
 | `pedal` | object, or `null` | none | A bass note held under this chord and the ones after it: `note`, and `span`, the number of chords |
 
