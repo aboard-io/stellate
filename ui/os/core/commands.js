@@ -331,6 +331,7 @@ C.argErrors = []; // (what C.checkArgs found, for the tests)
  *  @param {any} e @param {string} id @param {CommandArgs} args @param {any} was the song before it @returns {never} */
 const fell = (e, id, args, was) => {
   const L = /** @type {any} */ (window).S88L10n;
+  if (e?.part) throw e; // (its file did not come, and that was said: ui/later.js)
   if (window.S88Faults?.command(e, id, args) && L) {
     let name = id; try { name = C.info(id, args).label || id; } catch { /* its id, then */ }
     Host.say(L.t(M.song === was ? 'fault-command' : 'fault-command-half', { name }));

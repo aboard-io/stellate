@@ -87,13 +87,15 @@ const put = (owner, k, n, path) => {
 const dress = (/** @type {any} */ owner, /** @type {Map<string, Node>} */ more, /** @type {string} */ path) => { for (const [k, n] of more) put(owner, k, n, path ? path + '.' + k : k); };
 
 // ======================================================================= running one
-let deep = 0;
+let deep = 0, said = -1e9;
+/** in words, once for one press */
+const say = () => { if (now() - said < 1500) return; said = now(); try { root.S88Host.say(root.S88L10n.t('fault-part')); } catch (e) { /* (there is nothing to say it with yet) */ } };
 const need = (/** @type {string} */ file, by = '') => {
   const p = parts.get(file); if (!p || state.has(file)) return;
   const all = (p.with || [file]).filter(f => !state.has(f)), t = now();
   for (const f of all) state.set(f, 'runs');
   ++deep; try {
-    for (const f of all) { const t1 = now(); try { evaluate(f); } catch (e) { for (const g of all) if (state.get(g) === 'runs') state.delete(g); throw e; } state.set(f, 'ran'); own.delete(f); log.push({ file: f, at: Math.round(t1), ms: Math.round((now() - t1) * 10) / 10, by: Later.trace ? by + ' ' + String(new Error().stack).split('\n').filter(l => /:\d+/.test(l) && !/later\.js/.test(l)).slice(0, 3).map(l => l.trim().replace(/https?:\/\/[^/]*\/|\?[^:]*|\/.*\/ui\//g, '')).join(' < ') : by }); }
+    for (const f of all) { const t1 = now(); try { evaluate(f); } catch (e) { for (const g of all) if (state.get(g) === 'runs') state.delete(g); if (/** @type {any} */ (e).part) say(); throw e; } state.set(f, 'ran'); own.delete(f); log.push({ file: f, at: Math.round(t1), ms: Math.round((now() - t1) * 10) / 10, by: Later.trace ? by + ' ' + String(new Error().stack).split('\n').filter(l => /:\d+/.test(l) && !/later\.js/.test(l)).slice(0, 3).map(l => l.trim().replace(/https?:\/\/[^/]*\/|\?[^:]*|\/.*\/ui\//g, '')).join(' < ') : by }); }
   } finally { --deep; }
   for (const f of all) for (const tell of told) tell(f, Object.keys(/** @type {Part} */ (parts.get(f)).names));
 };

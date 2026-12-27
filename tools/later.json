@@ -8,7 +8,8 @@
   "os/app/freeze.js": "a rule of the song",
   "os/doc/score-follow.js": "a rule of the song",
   "os/doc/rules.js": "rules of the song",
-  "os/app/wakes.js": "what waits is woken here"
+  "os/app/wakes.js": "what waits is woken here",
+  "os/app/budget.js": "the engine asks it what the song holds"
  },
  "together": [
   [

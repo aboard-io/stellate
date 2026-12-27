@@ -41,7 +41,7 @@ export function scan(file) {
     switch (e && e.type) {
       case 'Identifier': { const v = look(sc, e.name); if (v) return v.path ?? null; return ['window', 'globalThis', 'self'].includes(e.name) ? '' : /^S88/.test(e.name) ? e.name : '~' + e.name; }
       case 'MemberExpression': { const b = pathOf(e.object, sc); if (b == null) return null; const k = e.computed ? e.property.type === 'Literal' ? String(e.property.value) : '*' : e.property.name; return b ? b + '.' + k : k; }
-      case 'LogicalExpression': return pathOf(e.left, sc) ?? pathOf(e.right, sc);
+      case 'LogicalExpression': return e.operator === '&&' ? pathOf(e.right, sc) ?? pathOf(e.left, sc) : pathOf(e.left, sc) ?? pathOf(e.right, sc);
       case 'ConditionalExpression': return pathOf(e.consequent, sc) ?? pathOf(e.alternate, sc);
       case 'AssignmentExpression': return pathOf(e.left, sc);
     }
@@ -164,10 +164,18 @@ async function watch() {
 export async function plan() {
   const { seen, cards, sets } = await watch(), os = loadList, page = pageList.filter(f => f.endsWith('.js') && !os.includes(f));
   const files = /** @type {File[]} */ ([...os, ...page].map(file => ({ file, os: os.includes(file), scan: scan(file), seen: seen[file], why: say.start[file] || (say.used.includes(file) ? 'every song uses it' : '') })));
+  // (what a file asked node for is not its own)
+  for (const f of files) if (f.seen) for (const k of Object.keys(f.seen.globals)) if (!f.scan.writes.some(w => w[0] === k)) delete f.seen.globals[k];
   // (whose each name is: the first file that writes it)
   const owner = /** @type {Map<string, string>} */ (new Map());
   for (const f of files) { const own = f.seen ? [...Object.keys(f.seen.globals), ...f.seen.members.map(m => m[0] + '.' + m[1])] : f.scan.writes.map(w => w[0]); for (const n of own) if (/^S88/.test(n) && !owner.has(n)) owner.set(n, f.file); }
   const fine = (/** @type {string} */ what) => Object.keys(say.fine).some(k => k === what || k.endsWith('*') && what.startsWith(k.slice(0, -1)));
+  // (what a file puts there only in a browser is not seen in node: that is read from its text)
+  for (const f of files) if (f.seen) for (const [w, , kind] of f.scan.writes) {
+    const up = w.split('.').slice(0, -1).join('.'), of = owner.get(up); if (!/^S88[\w$.]+$/.test(w) || owner.has(w) || fine(w) || f.seen.changes.includes(w)) continue;
+    if (!up) f.seen.globals[w] = kind; else if (of ? of !== f.file : /^S88(Host|Web)?$/.test(up)) f.seen.members.push([up, w.slice(up.length + 1), kind]); else continue;
+    owner.set(w, f.file);
+  }
   for (const f of files) {
     const odd = f.scan.calls.filter(([c]) => !BUILT_IN.test(c) && !READS.test(c) && !fine(c)).map(([c, l]) => c + ', line ' + l);
     const over = f.seen ? f.seen.changes.filter(c => !fine(c)) : f.scan.writes.filter(([w]) => !w.startsWith('~') && (/\*/.test(w) || owner.get(w) !== f.file) && !fine(w)).map(w => w[0]);

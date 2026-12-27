@@ -68,7 +68,7 @@ try {
   const page=await browser.newPage();
   await page.route('http://localhost/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}));
   await page.goto('http://localhost/');
-  await page.evaluate(()=>{ window.S88Host={use(impl){Object.assign(this,impl)}}; });
+  await page.evaluate(()=>{ window.S88Host={encoder:o=>window.S88Encoder.open(o)}; });
   for(const name of ['mkv','encoder']) await page.addScriptTag({path:'ui/os/host/'+name+'.js'});
   if (real) await page.addScriptTag({path:'ui/vendor/mp4-muxer.js'});
   await page.addScriptTag({content:card.toString()});

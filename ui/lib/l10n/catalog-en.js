@@ -4992,6 +4992,7 @@ export-whole-song = The whole song
 export-written-as = Written as
 fault-command = A fault stopped { $name }. Your song is unchanged.
 fault-command-half = A fault stopped { $name }. Your song may have changed. Use Undo to restore it.
+fault-part = That part of the app did not load. Check the connection, then try again.
 fault-copied = { $count ->
     [one] One fault copied.
    *[other] { $count } faults copied.

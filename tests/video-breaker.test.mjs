@@ -902,7 +902,7 @@ function buildTestMp4(opts) {
     assert.equal(tv12.getInt32(elst12 + 16), 2112, 'elst media_time = 2112 samples');
 
     // Finding 4: MP4 encoder streams chunks into StreamTarget during encode and emits valid edit list.
-    const enc = await host.encoder({ w: 320, h: 180, fps: 30, rate: 48000, scale: 1, format: 'mp4', asBlob: true });
+    const enc = await (sbEnc.window || sbEnc).S88Encoder.open({ w: 320, h: 180, fps: 30, rate: 48000, scale: 1, format: 'mp4', asBlob: true });
     assert.equal(enc.why, undefined);
     encodingActive = true;
     const px = new Uint8Array(320 * 180 * 4);
