@@ -18,7 +18,7 @@ thing airbed v1
   native airbed
   stands 62 96 38
   weighs 3800
-  of plastic
+  of nylon
   # its top is two panels that hang from its ends and go down to where the suitcase lies, and the suitcase
   body head
     part box -9 -30.5 -14 44 61 14 of rubber

@@ -15,8 +15,8 @@ const FOLDER = path.join(root, 'ui/table/things'), WOOD = 'src/stellate88/table'
 const CURVES = ['linear', 'exp', 'choice'], HANDLES = ['up', 'across'];
 /** the solids a thing is made of for the others, and what is said of each (ui/table/solid.js) */
 export const SOLIDS = { box: ['X', 'Y', 'LOW', 'W', 'D', 'H'], cylinder: ['X', 'Y', 'LOW', 'R', 'H'], sphere: ['X', 'Y', 'LOW', 'R'], capsule: ['X', 'Y', 'LOW', 'R', 'LONG'] };
-/** what a thing may be made of (src/stellate88/table/Materials.h, whose names these are) */
-export const STUFFS = [...fs.readFileSync(path.join(root, 'src/stellate88/table/Materials.h'), 'utf8').matchAll(/^ {4}\{ "([a-z]+)",/gm)].map(m => m[1]);
+/** what a thing may be made of (Materials.h, which tools/materials.mjs writes, and the few more in Matter.h) */
+export const STUFFS = ['Materials.h', 'Matter.h'].flatMap(f => [...fs.readFileSync(path.join(root, 'src/stellate88/table', f), 'utf8').matchAll(/^ {4}\{ ?"([A-Za-z]+)",/gm)].map(m => m[1]));
 /** the most pegs one wheel holds (World.h's MOST_PINS) */
 export const MOST_PINS = 48;
 export const QUESTIONS = ['knocked', 'blown', 'wet', 'tied', 'alone'];
@@ -183,7 +183,7 @@ export function check(name) {
     else {
       if (!/^\/\/.*\n(\/\/.*\n)*/.exec(c)?.[0].includes('SPL')) say(`${file} does not begin by saying why it is not in SPL`);
       if (t.prints !== /\bw\.hit\(/.test(c)) say(t.prints ? `it says prints, and ${file} never calls hit()` : `${file} calls hit(), and thing.spl does not say prints`);
-      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Bodies\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
+      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Bodies\.h|Matter\.h|Materials\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
       for (const bad of ['rand(', 'std::random', 'time(', 'steady_clock']) if (new RegExp('\\b' + bad.replace('(', '\\(')).test(c)) say(`${file} uses ${bad}: chance comes from World::dice, so a take is the same twice`);
     }
   }
@@ -247,7 +247,7 @@ export function written() {
     return `Solid::${shape.toUpperCase()}, ${values.map(f).join(', ')}`;
   };
   const parts = t => t.solids.map(q => `    { ${solid(q)} },`);
-  const of = (t, one) => `Of::${(one || t.of || 'beech').toUpperCase()}`;
+  const of = (t, one) => `Of::${(one || t.of || 'beech').replace(/[A-Z]/g, c => '_' + c).toUpperCase()}`;
   const shifts = t => t.solids.reduce((n, _, i) => n | (t.gear?.rim.includes(i) ? 1 << i : 0), 0);
   const gears = t => { const g = t.gear, at = g && typeof g.steps === 'string' ? t.dials.findIndex(d => d.id === g.steps) : -1; return g ? `, { ${f(g.step)}, ${f(g.high)}, ${at < 0 ? f(g.steps) : '0.f'}, ${at}, ${shifts(t)}u, ${g.drives}, ${t.pins}, ${f(g.reach)} }` : ''; };
   const mouth = t => { const m = mouths.get(t); if (!m) return ''; const [x, h, z] = m.way || [1, 0, 0], l = Math.hypot(x, h, z); return `${t.gear ? '' : ', {}'}, { true, { ${[m.at[0], m.at[2], m.at[1]].map(f).join(', ')} }, { ${[x / l, z / l, h / l].map(v => f(+v.toFixed(5))).join(', ')} }, ${f(m.r)}, ${f(m.wide || 0)} }`; };

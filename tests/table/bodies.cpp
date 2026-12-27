@@ -64,7 +64,7 @@ int main() {
     }
     // ---- two balls that meet keep what they have between them
     {
-        Table t; const int a = t.b.ball(t.w, 2, 100, Of::STEEL, { -20, 0, 200 }, { 100, 0, 0 }), c = t.b.ball(t.w, 2, 50, Of::STEEL, { 20, 0, 200 }, { -100, 0, 0 });
+        Table t; const int a = t.b.ball(t.w, 2, 100, Of::SPRING_STEEL, { -20, 0, 200 }, { 100, 0, 0 }), c = t.b.ball(t.w, 2, 50, Of::SPRING_STEEL, { 20, 0, 200 }, { -100, 0, 0 });
         t.run(0.3); const float px = 100 * t.b.of(a).v.x + 50 * t.b.of(c).v.x;
         CHECK(std::fabs(px - 5000) < 10 && t.b.of(a).v.x < 0, "%.1f together, not 5000; the heavy one goes %.1f", double(px), double(t.b.of(a).v.x));
         CHECK(t.ear.n > 0 && std::fabs(t.ear.told[0].at - 0.18) < 0.0004, "they meet at %.3f ms", t.ear.told[0].at * 1000);

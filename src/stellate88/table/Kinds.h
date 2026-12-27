@@ -42,7 +42,7 @@
 
 namespace s88 {
 namespace tabletop {
-inline const Of airbed_of[] = { Of::PLASTIC, Of::PLASTIC, Of::PLASTIC, Of::PLASTIC, Of::PLASTIC, Of::PLASTIC, Of::PLASTIC, Of::PLASTIC, Of::PLASTIC, Of::PLASTIC, Of::PLASTIC };
+inline const Of airbed_of[] = { Of::NYLON, Of::NYLON, Of::NYLON, Of::NYLON, Of::NYLON, Of::NYLON, Of::NYLON, Of::NYLON, Of::NYLON, Of::NYLON, Of::NYLON };
 inline const Solid airbed_parts[] = {
     { Solid::BOX, -9.f, 0.f, 0.f, 45.6f, 96.f, 15.2f },
     { Solid::BOX, -9.f, 48.9f, 4.f, 3.6f, 2.4f, 4.f },
@@ -289,7 +289,7 @@ inline const Solid pendulum_parts[] = {
     { Solid::BOX, 0.f, 0.f, 30.f, 7.6f, 2.8f, 11.6f },
     { Solid::BOX, 0.f, 1.f, 6.f, 22.f, 3.4f, 7.f },
 };
-inline const Of piano_of[] = { Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK, Of::OAK };
+inline const Of piano_of[] = { Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY, Of::MAPLE_PLY };
 inline const Solid piano_parts[] = {
     { Solid::BOX, -127.5f, 0.f, 61.8f, 19.f, 156.f, 13.6f },
     { Solid::BOX, -126.f, -70.3f, 61.8f, 22.5f, 16.f, 19.4f },

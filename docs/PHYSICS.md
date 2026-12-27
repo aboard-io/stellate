@@ -105,8 +105,11 @@ where the engine has it. `b.form` is the name from `thing.spl`, empty for a ball
 
 ## Materials
 
-[`table/Materials.h`](../src/stellate88/table/Materials.h) has one line for each: density, stiffness along and across the grain, hardness, strength and how easily it splits, toughness, friction, spring, how rough it is and
-what it loses. These are handbook values, rounded. Mass, bounce, slide, the length of a blow, the pitch of a chip and what breaks all follow from that line. A new material is a new line and a word in `enum Of`.
+One table for the ear, the eye and the hand. What a material weighs, how stiff, how hard and how lossy it is, is in `table/Materials.h`, which `tools/materials.mjs` writes
+from `ui/table/materials.json`, with the source of each number. Here, [`table/Matter.h`](../src/stellate88/table/Matter.h) adds a line for each with what moving and breaking need beside that: strength along the
+grain and across it, toughness, friction, spring, and how rough it is. `made(Of::ROSEWOOD)` is both. The names are the same everywhere: in `thing.spl`, in a look, in the engine.
+
+Mass, bounce, slide, the length of a blow, the pitch of a chip and what breaks all follow from those two lines. A new material is one line in each.
 
 ## Sound
 

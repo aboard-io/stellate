@@ -65,7 +65,7 @@ void* whose(int n) { return reinterpret_cast<void*>(uintptr_t(n)); } // 1..MOST_
 int whose(void* p) { return int(reinterpret_cast<uintptr_t>(p)); }
 
 float friction(float a, uint64_t, float c, uint64_t) { return std::sqrt(a * c); }
-float bounce(float a, uint64_t of, float c, uint64_t on) { return bounces(a, MATERIAL[of], c, MATERIAL[on]); }
+float bounce(float a, uint64_t of, float c, uint64_t on) { return bounces(a, made(Of(of)), c, made(Of(on))); }
 
 // who meets whom: the solids that everyone sees of what stands in a slot; its finer ones, which only its own see; and what goes about
 constexpr uint64_t FREE = 1ull << 60, FLOOR = 1ull << 61, COARSE = (1ull << 24) - 1, FINE = COARSE << 24;
@@ -88,7 +88,7 @@ struct Bodies::Engine {
         return { { s.centre.x + out, s.centre.y, s.centre.z }, b3MulQuat(turn, b3NormalizeQuat(tip)) };
     }
     void shape(b3BodyId to, const Solid& s, Of of, int part, float out, uint64_t is, uint64_t meets, float springs, float dense) {
-        const Material& m = made(of);
+        const Stuff m = made(of);
         b3ShapeDef d = b3DefaultShapeDef();
         d.density = dense > 0 ? dense : m.dense;
         d.baseMaterial.friction = m.slides; d.baseMaterial.restitution = springs >= 0 ? springs : m.springs;
@@ -452,7 +452,7 @@ void Bodies::meets(const World&, const Moving* was) {
                 const Vec arm = at - middle, slip = flat + cross(m.spin, arm) - s.normal * dot(cross(m.spin, arm), s.normal);
                 const float goes = std::max(length(flat), length(slip));
                 if (goes < 2) continue;
-                const Material &x = made(mine.of), &y = made(its.of);
+                const Stuff x = made(mine.of), y = made(its.of);
                 const float apart = std::max(x.grain, y.grain) * 0.1f, high = std::sqrt(x.rough * x.rough + y.rough * y.rough) * 1e-4f;
                 const float was_ = m.rolled / apart;
                 const int from = int((m.rolled - goes * dt) / apart), to = int(was_);
@@ -471,7 +471,7 @@ void Bodies::meets(const World&, const Moving* was) {
         const Vec n = hit.normal;
         const float g = G * n.z, since = float(now->next + DT - when), before = float(now->next - when);
         const Vec its_ = hit.other >= 0 ? now->body[hit.other].v + cross(now->body[hit.other].spin, hit.at - now->body[hit.other].is.at) : Vec {};
-        const Material &x = made(hit.of), &y = made(hit.stuff);
+        const Stuff x = made(hit.of), y = made(hit.stuff);
         const float came = hit.speed + (0.0005f - before) * g, back_ = came * bounces(m.bounce >= 0 ? m.bounce : x.springs, x, y.springs, y);
         if (came < 8 || back_ * since < 0.5f * g * since * since) continue;
         const float is = apart_ + dot(went, n) - dot(its_, n) * dt, should = back_ * since - 0.5f * g * since * since;

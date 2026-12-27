@@ -42,7 +42,7 @@ thing marbles v1
     part box 15.1 3 8.2 1.2 5.4 0.8 of rosewood
     part box 18.6 3 5.8 1.2 5.4 0.8 of rosewood
     part box 22.1 3 3.4 1.2 5.4 0.8 of rosewood
-    part box 26.6 0 0 3.4 12 0.4 of felt
+    part box 26.6 0 0 3.4 12 0.4 of damperFelt
   price 0.8
   control COUNT "Steps round" choice 8 32 "" "How many steps the wheel has."
   control GEAR "Turns" choice 0 7 "" "A gear inside turns the pins slower or faster than the teeth."

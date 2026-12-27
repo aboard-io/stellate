@@ -38,7 +38,7 @@ namespace marbles {
         { { Solid::BOX, 15.1f, 3.f, 8.2f, 1.2f, 5.4f, 0.8f }, Of::ROSEWOOD },
         { { Solid::BOX, 18.6f, 3.f, 5.8f, 1.2f, 5.4f, 0.8f }, Of::ROSEWOOD },
         { { Solid::BOX, 22.1f, 3.f, 3.4f, 1.2f, 5.4f, 0.8f }, Of::ROSEWOOD },
-        { { Solid::BOX, 26.6f, 0.f, 0.f, 3.4f, 12.f, 0.4f }, Of::FELT },
+        { { Solid::BOX, 26.6f, 0.f, 0.f, 3.4f, 12.f, 0.4f }, Of::DAMPER_FELT },
     };
     inline const Form LIST[] = {
         { "stair", stair, 13 },
@@ -47,17 +47,17 @@ namespace marbles {
 namespace piano {
     enum { LID, LEAF };
     inline const Part lid[] = {
-        { { Solid::BOX, -70.f, 77.3f, 0.f, 32.f, 154.6f, 2.f }, Of::OAK },
-        { { Solid::BOX, -46.f, 70.4f, 0.f, 16.f, 140.8f, 2.f }, Of::OAK },
-        { { Solid::BOX, -30.f, 64.f, 0.f, 16.f, 128.1f, 2.f }, Of::OAK },
-        { { Solid::BOX, -13.f, 58.f, 0.f, 18.f, 115.9f, 2.f }, Of::OAK },
-        { { Solid::BOX, 9.f, 53.1f, 0.f, 26.f, 106.3f, 2.f }, Of::OAK },
-        { { Solid::BOX, 41.f, 49.1f, 0.f, 38.f, 98.2f, 2.f }, Of::OAK },
-        { { Solid::BOX, 80.f, 45.3f, 0.f, 40.f, 90.5f, 2.f }, Of::OAK },
-        { { Solid::BOX, 118.5f, 39.5f, 0.f, 37.f, 79.f, 2.f }, Of::OAK },
+        { { Solid::BOX, -70.f, 77.3f, 0.f, 32.f, 154.6f, 2.f }, Of::MAPLE_PLY },
+        { { Solid::BOX, -46.f, 70.4f, 0.f, 16.f, 140.8f, 2.f }, Of::MAPLE_PLY },
+        { { Solid::BOX, -30.f, 64.f, 0.f, 16.f, 128.1f, 2.f }, Of::MAPLE_PLY },
+        { { Solid::BOX, -13.f, 58.f, 0.f, 18.f, 115.9f, 2.f }, Of::MAPLE_PLY },
+        { { Solid::BOX, 9.f, 53.1f, 0.f, 26.f, 106.3f, 2.f }, Of::MAPLE_PLY },
+        { { Solid::BOX, 41.f, 49.1f, 0.f, 38.f, 98.2f, 2.f }, Of::MAPLE_PLY },
+        { { Solid::BOX, 80.f, 45.3f, 0.f, 40.f, 90.5f, 2.f }, Of::MAPLE_PLY },
+        { { Solid::BOX, 118.5f, 39.5f, 0.f, 37.f, 79.f, 2.f }, Of::MAPLE_PLY },
     };
     inline const Part leaf[] = {
-        { { Solid::BOX, -101.f, 78.2f, 0.f, 30.f, 156.f, 2.f }, Of::OAK },
+        { { Solid::BOX, -101.f, 78.2f, 0.f, 30.f, 156.f, 2.f }, Of::MAPLE_PLY },
     };
     inline const Form LIST[] = {
         { "lid", lid, 8 },

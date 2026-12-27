@@ -18,12 +18,12 @@ class Rings {
     static constexpr float AIR = 0.0012f, SOUND = 34300; // grams a cubic centimetre; cm a second
     static constexpr float LOUD = 0.012f;                // what a pressure of one dyn a square centimetre, 30 cm off, is on the way out
     struct Voice {
-        int who = -1, many = 0; float l = 1, r = 1, loud = 0; const void* like = nullptr; bool lies = false;
+        int who = -1, many = 0; float l = 1, r = 1, loud = 0; int like = -1; bool lies = false;
         float re[MODES] = {}, im[MODES] = {}, c[MODES] = {}, s[MODES] = {}, hz[MODES] = {}, gain[MODES] = {}; uint32_t used = 0;
     } voice[VOICES];
     float bre[BOARD] = {}, bim[BOARD] = {}, bc[BOARD] = {}, bs[BOARD] = {}, bhz[BOARD] = {}, bgain[BOARD] = {}, bl[BOARD] = {}, br[BOARD] = {};
     struct Click { float at = -1, all = 1, l = 0, r = 0; } click[CLICKS];
-    struct Due { int at = -1; Strike s; int who = -1; Vec size; float grams = 0; const Material* of = nullptr; bool lies = false; int what = 0; } due[DUE];
+    struct Due { int at = -1; Strike s; int who = -1; Vec size; float grams = 0; Of of = Of::OAK; bool lies = false; int what = 0; } due[DUE];
     Vec mic[2];
     float sr = 48000, board = 0;
     uint32_t used = 0;
@@ -38,7 +38,7 @@ class Rings {
     }
     void turn(float hz, float dies, float& c, float& s) const { const float a = 6.2831853f * hz / sr, k = s88m::exp(-dies / sr); c = s88m::cos(a) * k; s = s88m::sin(a) * k; }
     // the modes of a bar, a plate or a tube: its longest side, the next and the thinnest, cm
-    void shape(Voice& v, Vec size, const Material& m, float grams, bool lies) {
+    void shape(Voice& v, Vec size, const Stuff& m, float grams, bool lies) {
         float l = std::max({ size.x, size.y, size.z }), t = std::min({ size.x, size.y, size.z }), w = std::max(0.1f, size.x + size.y + size.z - l - t);
         t = std::max(0.05f, t);
         const float speed = std::sqrt(m.stiff * 1e10f / m.dense), wide = speed * std::sqrt(m.across), bend = 1.028f * t;
@@ -63,7 +63,7 @@ class Rings {
         Voice* v = nullptr;
         for (Voice& q : voice) if (q.who == d.who) v = &q;
         if (!v) { v = &voice[0]; for (Voice& q : voice) if (q.who < 0) { v = &q; break; } else if (q.loud < v->loud) v = &q; *v = {}; v->who = d.who; }
-        if (v->like != d.of || v->lies != d.lies || !v->many) { shape(*v, d.size, *d.of, d.grams, d.lies); v->like = d.of; v->lies = d.lies; }
+        if (v->like != int(d.of) || v->lies != d.lies || !v->many) { shape(*v, d.size, made(d.of), d.grams, d.lies); v->like = int(d.of); v->lies = d.lies; }
         hears(d.s.at, v->l, v->r);
         const uint32_t n = uint32_t(int(d.s.at.x * 8)) * 31u + uint32_t(int(d.s.at.y * 8)) * 131u + uint32_t(int(d.s.at.z * 8)) * 911u;
         for (int k = 0; k < v->many; ++k) { // (where it is hit decides how much of each it wakes: never the same share of two)
@@ -85,7 +85,7 @@ class Rings {
 public:
     void provision(double rate) {
         sr = float(rate);
-        const Material& m = made(Of::OAK); // a top of 220 by 130, 3 cm thick, of boards that run along it, on legs
+        const Stuff m = made(Of::OAK); // a top of 220 by 130, 3 cm thick, of boards that run along it, on legs
         const float t = 3, weighs = m.dense * t * 220 * 130;
         const float along_ = m.stiff * 1e10f * t * t * t / 12, across_ = along_ * m.across, dense = m.dense * t;
         for (int k = 0; k < BOARD; ++k) {
@@ -102,10 +102,10 @@ public:
     // the step before is over
     void step(int span) { for (Due& d : due) if (d.at >= 0) d.at = std::max(0, d.at - lasted); lasted = span; }
     // what met, on the side of one that it met: who (any number of its own), how large it is, cm, what it weighs and is made of, and whether it lies on something
-    void strike(const Strike& s, int who, Vec size, float grams, Of of, bool lies) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, who, size, grams, &made(of), lies, 0 }; return; } }
-    void onTable(const Strike& s) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, {}, 0, nullptr, false, 1 }; return; } }
+    void strike(const Strike& s, int who, Vec size, float grams, Of of, bool lies) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, who, size, grams, of, lies, 0 }; return; } }
+    void onTable(const Strike& s) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, {}, 0, s.stuff, false, 1 }; return; } }
     // a ball, or whatever is small: the air it pushes as it is sent off
-    void pushes(const Strike& s, float grams, float cube) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, { cube, 0, 0 }, grams, nullptr, false, 2 }; return; } }
+    void pushes(const Strike& s, float grams, float cube) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, { cube, 0, 0 }, grams, s.of, false, 2 }; return; } }
     void play(float* l, float* r, int n, int into) {
         for (int from = 0; from < n;) {
             int to = n;

@@ -1,66 +1,75 @@
-// WHAT THINGS ON THE TABLE ARE MADE OF (docs/PHYSICS.md, "Materials"). One line a stuff: what it weighs, how it gives, what it stands
-// before it breaks, how it slides and what it is like to run a finger over. Everything that moves, breaks or is heard by a blow goes by
-// these numbers, and by no others. thing.spl says `of oak`; the word is the name here.
+// Written by tools/materials.mjs from ui/table/materials.json: what the things of the Table are made of, as it is heard (docs/MATERIALS.md).
 #pragma once
 #include "../Maths.h"
-#include <algorithm>
 #include <cmath>
-#include <cstdint>
+#include <cstring>
 
 namespace s88 {
-namespace tabletop {
+namespace stuff {
 
-enum class Of : uint8_t { OAK, BEECH, SPRUCE, WALNUT, ROSEWOOD, STEEL, IRON, BRASS, BRONZE, GLASS, STONE, BRICK, IVORY, PLASTIC, CELLULOID, SKIN, LEATHER, RUBBER, FELT, CLOTH };
-
-struct Material {
-    const char* name;
-    float dense;                     // grams a cubic centimetre
-    float stiff, across;             // Young's modulus, GPa: along the grain, and the share of it that is left across
-    float poisson;
-    float hard;                      // MPa: the pressure that leaves a dent
-    float strong, split;             // MPa: pulled or bent along the grain; and the share that is left across it, where wood splits
-    float tough;                     // kJ a square metre: what a crack takes to run through it. Little is brittle
-    float slides, springs;           // friction; how much of a slow blow it gives back
-    float rough, grain;              // how high its bumps are, thousandths of a millimetre, and how far apart, millimetres
-    float loses;                     // of a swing's strength, the share that goes in every radian (1 / Q)
+/** density kg/m3; along and across the grain, GPa; loss at 1 kHz, which goes as frequency to the power slope; hard, MPa; stiffens: force
+ *  goes as the dent to this power; wet: what is left of its stiffness when soaked; swell, % */
+struct Material { const char* name; float density, along, across, loss, slope, hard, stiffens, wet, swell; };
+enum Name : int { NONE = -1,
+  SPRUCE, MAPLE, BEECH, BIRCH, WALNUT, CEDAR, ROSEWOOD, GRENADILLA, EBONY, BIRCH_PLY, MAPLE_PLY, CANE, CAST_IRON,
+  SPRING_STEEL, IRON, COPPER, BRASS, BRASS_LACQUERED, BRASS_TARNISHED, NICKEL_SILVER, SILVER, BRONZE, ALUMINIUM,
+  CHROME, GLASS, HAMMER_FELT, DAMPER_FELT, RED_FELT, YARN, LEATHER, CORK, GUT, NYLON, POLYESTER, CALFSKIN,
+  RUBBER, CELLULOID, IVORY_SUBSTITUTE, BONE, HORSEHAIR, BLACK_LACQUER, SHELLAC, CARD, TISSUE, MANY };
+constexpr Material OF[MANY] = {
+    {"spruce", 460.0f, 15.0f, 1.17f, 0.007f, 0.3f, 17.0f, 1.5f, 0.7f, 12.0f},
+    {"maple", 705.0f, 12.6f, 1.66f, 0.012f, 0.2f, 64.0f, 1.5f, 0.7f, 14.7f},
+    {"beech", 710.0f, 14.3f, 2.2f, 0.013f, 0.2f, 64.0f, 1.5f, 0.65f, 17.9f},
+    {"birch", 690.0f, 13.9f, 1.08f, 0.012f, 0.2f, 56.0f, 1.5f, 0.7f, 16.8f},
+    {"walnut", 610.0f, 11.6f, 1.23f, 0.012f, 0.2f, 45.0f, 1.5f, 0.7f, 12.8f},
+    {"cedar", 470.0f, 9.1f, 0.7f, 0.01f, 0.2f, 26.0f, 1.5f, 0.7f, 10.2f},
+    {"rosewood", 835.0f, 13.9f, 1.7f, 0.006f, 0.2f, 124.0f, 1.5f, 0.8f, 8.5f},
+    {"grenadilla", 1280.0f, 16.4f, 2.6f, 0.006f, 0.2f, 163.0f, 1.5f, 0.85f, 7.7f},
+    {"ebony", 1120.0f, 16.9f, 2.4f, 0.008f, 0.2f, 141.0f, 1.5f, 0.8f, 18.0f},
+    {"birchPly", 680.0f, 10.5f, 7.0f, 0.02f, 0.1f, 50.0f, 1.5f, 0.6f, 9.0f},
+    {"maplePly", 720.0f, 12.6f, 1.7f, 0.014f, 0.2f, 64.0f, 1.5f, 0.7f, 14.7f},
+    {"cane", 700.0f, 5.0f, 0.5f, 0.02f, 0.1f, 25.0f, 1.5f, 0.6f, 10.0f},
+    {"castIron", 7300.0f, 110.0f, 110.0f, 0.01f, 0.0f, 1960.0f, 1.5f, 1.0f, 0.0f},
+    {"springSteel", 7800.0f, 210.0f, 210.0f, 0.0006f, 0.0f, 5900.0f, 1.5f, 1.0f, 0.0f},
+    {"iron", 7800.0f, 200.0f, 200.0f, 0.0006f, 0.0f, 1200.0f, 1.5f, 1.0f, 0.0f},
+    {"copper", 8940.0f, 117.0f, 117.0f, 0.002f, 0.0f, 490.0f, 1.5f, 1.0f, 0.0f},
+    {"brass", 8500.0f, 104.0f, 104.0f, 0.001f, 0.0f, 1080.0f, 1.5f, 1.0f, 0.0f},
+    {"brassLacquered", 8500.0f, 104.0f, 104.0f, 0.001f, 0.0f, 1080.0f, 1.5f, 1.0f, 0.0f},
+    {"brassTarnished", 8500.0f, 104.0f, 104.0f, 0.001f, 0.0f, 1080.0f, 1.5f, 1.0f, 0.0f},
+    {"nickelSilver", 8700.0f, 128.0f, 128.0f, 0.001f, 0.0f, 1200.0f, 1.5f, 1.0f, 0.0f},
+    {"silver", 8700.0f, 128.0f, 128.0f, 0.001f, 0.0f, 1200.0f, 1.5f, 1.0f, 0.0f},
+    {"bronze", 8800.0f, 116.0f, 116.0f, 0.001f, 0.0f, 1500.0f, 1.5f, 1.0f, 0.0f},
+    {"aluminium", 2700.0f, 69.0f, 69.0f, 0.0001f, 0.0f, 590.0f, 1.5f, 1.0f, 0.0f},
+    {"chrome", 7800.0f, 210.0f, 210.0f, 0.0006f, 0.0f, 8500.0f, 1.5f, 1.0f, 0.0f},
+    {"glass", 2500.0f, 70.0f, 70.0f, 0.0015f, 0.0f, 5500.0f, 1.5f, 1.0f, 0.0f},
+    {"hammerFelt", 1000.0f, 0.0006f, 0.0006f, 0.3f, 0.0f, 0.6f, 3.0f, 0.5f, 5.0f},
+    {"damperFelt", 200.0f, 0.0001f, 0.0001f, 0.4f, 0.0f, 0.05f, 2.5f, 0.5f, 5.0f},
+    {"redFelt", 200.0f, 0.0001f, 0.0001f, 0.4f, 0.0f, 0.05f, 2.5f, 0.5f, 5.0f},
+    {"yarn", 350.0f, 0.0003f, 0.0003f, 0.35f, 0.0f, 0.15f, 2.5f, 0.6f, 5.0f},
+    {"leather", 900.0f, 0.05f, 0.03f, 0.1f, 0.0f, 8.0f, 2.0f, 0.4f, 8.0f},
+    {"cork", 180.0f, 0.02f, 0.013f, 0.15f, 0.0f, 1.0f, 1.7f, 0.9f, 1.0f},
+    {"gut", 1320.0f, 6.0f, 2.0f, 0.024f, 0.1f, 60.0f, 1.5f, 0.4f, 20.0f},
+    {"nylon", 1070.0f, 5.5f, 2.0f, 0.02f, 0.0f, 100.0f, 1.5f, 0.7f, 3.0f},
+    {"polyester", 1390.0f, 4.3f, 4.3f, 0.015f, 0.1f, 120.0f, 1.5f, 1.0f, 0.1f},
+    {"calfskin", 1200.0f, 3.0f, 3.0f, 0.04f, 0.1f, 40.0f, 1.5f, 0.3f, 20.0f},
+    {"rubber", 1100.0f, 0.005f, 0.005f, 0.1f, 0.1f, 3.0f, 1.6f, 1.0f, 0.0f},
+    {"celluloid", 1380.0f, 2.1f, 2.1f, 0.03f, 0.0f, 100.0f, 1.5f, 1.0f, 1.0f},
+    {"ivorySubstitute", 1190.0f, 3.1f, 3.1f, 0.05f, 0.0f, 190.0f, 1.5f, 1.0f, 0.4f},
+    {"bone", 1900.0f, 18.0f, 11.0f, 0.015f, 0.0f, 400.0f, 1.5f, 0.8f, 2.0f},
+    {"horsehair", 1300.0f, 6.0f, 2.0f, 0.05f, 0.0f, 40.0f, 1.5f, 0.5f, 10.0f},
+    {"blackLacquer", 1200.0f, 3.5f, 3.5f, 0.04f, 0.0f, 180.0f, 1.5f, 1.0f, 0.3f},
+    {"shellac", 1150.0f, 4.0f, 4.0f, 0.05f, 0.0f, 150.0f, 1.5f, 0.6f, 1.0f},
+    {"card", 750.0f, 4.0f, 2.0f, 0.03f, 0.0f, 5.0f, 1.5f, 0.1f, 15.0f},
+    {"tissue", 500.0f, 2.0f, 1.0f, 0.04f, 0.0f, 2.0f, 1.5f, 0.05f, 15.0f},
 };
+/** the material of this name, or NONE */
+inline int named(const char* name) { for (int i = 0; i < MANY; ++i) if (!std::strcmp(OF[i].name, name)) return i; return NONE; }
+/** what it loses of what swings in it, at so many Hz: the part of its energy in one radian */
+inline float loss(int m, float hz) { const Material& q = OF[m]; return q.slope > 0.0f ? q.loss * float(s88m::pow(hz * 0.001f, q.slope)) : q.loss; }
+/** how fast sound runs along it, m/s */
+inline float speed(int m) { return std::sqrt(OF[m].along * 1.0e9f / OF[m].density); }
+/** how hard two of them meet, across their grain, as Rough.h asks it: 0.15 rubber on maple, 0.9 steel on it, and between them as the logarithm of
+ *  the stiffness that both have together. The softer of the two decides, so steel and brass on wood are nearly one */
+inline float meets(int a, int b) { const float e = 1 / (1 / OF[a].across + 1 / OF[b].across), h = 0.9f + 0.1294f * s88m::log(e / 1.647f); return h < 0 ? 0 : h > 1 ? 1 : h; }
 
-// (handbook values, rounded. Woods at 12 % water)
-inline constexpr Material MATERIAL[] = {
-    { "oak",       0.70f,  12.f,  0.08f, 0.35f,   35, 95,  0.07f,  10.f, 0.45f, 0.45f,  18, 1.2f, 0.0100f },
-    { "beech",     0.71f,  14.f,  0.09f, 0.36f,   38, 105, 0.08f,  12.f, 0.42f, 0.50f,  10, 0.8f, 0.0095f },
-    { "spruce",    0.43f,  11.f,  0.05f, 0.37f,   14, 70,  0.04f,   6.f, 0.42f, 0.40f,  15, 1.0f, 0.0080f },
-    { "walnut",    0.62f,  11.5f, 0.07f, 0.35f,   30, 95,  0.07f,  10.f, 0.42f, 0.45f,  10, 1.0f, 0.0090f },
-    { "rosewood",  0.88f,  14.f,  0.12f, 0.34f,   75, 125, 0.12f,  12.f, 0.38f, 0.60f,   5, 0.7f, 0.0055f },
-    { "steel",     7.85f,  205.f, 1.f,   0.29f, 1800, 700, 1.f,   100.f, 0.35f, 0.80f,   2, 0.3f, 0.0004f },
-    { "iron",      7.20f,  110.f, 1.f,   0.26f, 2000, 200, 1.f,     1.f, 0.40f, 0.60f,  25, 1.5f, 0.0020f }, // (cast: it does not bend)
-    { "brass",     8.50f,  100.f, 1.f,   0.34f, 1100, 350, 1.f,    50.f, 0.32f, 0.65f,   2, 0.3f, 0.0008f },
-    { "bronze",    8.70f,  110.f, 1.f,   0.34f, 1500, 400, 1.f,    30.f, 0.32f, 0.75f,   3, 0.4f, 0.0004f },
-    { "glass",     2.50f,  70.f,  1.f,   0.22f, 5500, 50,  1.f,    0.01f, 0.25f, 0.92f, 0.2f, 0.2f, 0.0010f },
-    { "stone",     2.70f,  60.f,  1.f,   0.25f, 2000, 12,  1.f,    0.1f, 0.55f, 0.55f,  40, 1.5f, 0.0040f },
-    { "brick",     1.90f,  15.f,  1.f,   0.20f,  300, 4,   1.f,   0.05f, 0.60f, 0.35f, 150, 2.0f, 0.0120f },
-    { "ivory",     1.85f,  12.f,  1.f,   0.30f,  350, 60,  1.f,     1.f, 0.30f, 0.75f,   1, 0.4f, 0.0100f },
-    { "plastic",   1.10f,   2.8f, 1.f,   0.38f,  100, 50,  1.f,     3.f, 0.35f, 0.65f,   2, 0.4f, 0.0200f },
-    { "celluloid", 1.40f,   2.2f, 1.f,   0.38f,   90, 50,  1.f,     3.f, 0.35f, 0.88f,   1, 0.3f, 0.0150f },
-    { "skin",      1.39f,   4.5f, 1.f,   0.38f,  150, 170, 1.f,    15.f, 0.40f, 0.85f,   3, 0.4f, 0.0100f },
-    { "leather",   0.95f,  0.12f, 1.f,   0.45f,   20, 25,  1.f,    20.f, 0.60f, 0.30f,  60, 1.0f, 0.1200f },
-    { "rubber",    1.15f, 0.006f, 1.f,   0.49f,    5, 18,  1.f,    10.f, 0.90f, 0.70f,  10, 0.8f, 0.0900f },
-    { "felt",      0.30f, 0.002f, 1.f,   0.20f,  0.5f, 3,  1.f,     2.f, 0.45f, 0.15f, 200, 0.6f, 0.4000f },
-    { "cloth",     0.40f, 0.004f, 1.f,   0.20f,  0.5f, 20, 1.f,    10.f, 0.50f, 0.10f, 200, 0.6f, 0.5000f },
-};
-constexpr int MATERIALS = int(sizeof MATERIAL / sizeof *MATERIAL);
-inline const Material& made(Of of) { return MATERIAL[int(of)]; }
-
-// ---- of two that touch
-// how stiff the place is that both make: 1 / E' = (1 - n^2) / E of the one, and of the other. dyn a square centimetre. Wood is hit across its grain
-inline float both(const Material& a, const Material& b) { return 1e10f / ((1 - a.poisson * a.poisson) / (a.stiff * a.across) + (1 - b.poisson * b.poisson) / (b.stiff * b.across)); }
-// how much of the speed comes back: whichever gives more has more of the say
-inline float bounces(float a, const Material& of, float b, const Material& on) { return (a / of.stiff + b / on.stiff) / (1 / of.stiff + 1 / on.stiff); }
-// how long a blow lasts, seconds (Hertz): grams behind it, the radius of what is round there, cm, and how fast they meet
-inline float lasts(float grams, float r, float speed, const Material& a, const Material& b) {
-    const float e = both(a, b);
-    return 2.87f * s88m::pow(grams / e * (grams / e) / (std::max(0.02f, r) * std::max(1.f, speed)), 0.2f);
-}
-
-} // namespace tabletop
+} // namespace stuff
 } // namespace s88
