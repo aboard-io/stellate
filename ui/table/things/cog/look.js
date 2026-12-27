@@ -8,7 +8,7 @@ S88TableLook('cog', {
   more(K, name) { const [what, a] = name.split('_'), n = +a, r = n * 3.6 / K.TAU; return what === 'gear' ? K.gear(n, r, 4.4, 5.3) : null; },
   draw(P, t) {
     const { steps: n, r, sign, at, teeth } = t.rim, wide = Math.min(1, (r - 0.1) / 3.4), a = teeth + sign * at * Math.PI * 2 / n;
-    P.part('foot', 'wood', 'walnut', { size: [wide, 1, wide] }); P.part('spindle', 'metal', 'steel', { turn: a }); P.part('gear_' + n, 'metal', 'brass', { turn: a });
+    P.part('foot', 'walnut', null, { size: [wide, 1, wide] }); P.part('spindle', 'springSteel', null, { turn: a }); P.part('gear_' + n, 'brass', null, { turn: a });
   },
 });
 })();

@@ -31,24 +31,24 @@ S88TableLook('comb', {
   },
   draw(P, t) {
     const T = Math.PI * 2, { steps: n, r, arm, sign, at, teeth } = t.rim, turned = sign * at * T / n, plate = turned * GEARS[t.v('GEAR')], many = t.v('TEETH'), up = t.v('HAMMER') > 0 ? 0 : 1.3, x = arm + 4.8;
-    const wide = Math.min(1, (r - 0.1) / 3.4); P.part('foot', 'wood', 'walnut', { size: [wide, 1, wide] }); P.part('spindle', 'metal', 'steel');
-    P.part('gear_' + n, 'metal', 'brass', { turn: teeth + turned }); P.part('disc_' + n, 'metal', 'steel', { turn: plate });
-    P.part('holes_' + n + '_' + many, 'flat', [0.035, 0.03, 0.03], { turn: plate, glow: 1 }); P.part('beats_' + n, 'metal', 'brass', { turn: plate + (sign > 0 ? 0 : T / n) });
+    const wide = Math.min(1, (r - 0.1) / 3.4); P.part('foot', 'walnut', null, { size: [wide, 1, wide] }); P.part('spindle', 'springSteel');
+    P.part('gear_' + n, 'brass', null, { turn: teeth + turned }); P.part('disc_' + n, 'springSteel', null, { turn: plate });
+    P.part('holes_' + n + '_' + many, 'flat', [0.035, 0.03, 0.03], { turn: plate, glow: 1 }); P.part('beats_' + n, 'brass', null, { turn: plate + (sign > 0 ? 0 : T / n) });
     for (const [step, high] of t.pins) if (step < n) { const a = plate - sign * step * T / n, R = radius(r, middle(many, toothOf(many, high))); P.part('pin', 'metal', 'blue', { x: Math.cos(a) * R, y: TOP, z: Math.sin(a) * R }); }
-    P.part('box', 'wood', 'beech', { x }); P.part('hole', 'flat', [0.02, 0.014, 0.01], { x: x + 1.5, y: 7.5, z: 4.6 * 0 }); P.part('ring', 'wood', 'walnut', { x: x + 1.5, y: 7.5 });
+    P.part('box', 'beech', null, { x }); P.part('hole', 'flat', [0.02, 0.014, 0.01], { x: x + 1.5, y: 7.5, z: 4.6 * 0 }); P.part('ring', 'walnut', null, { x: x + 1.5, y: 7.5 });
     // the comb lies beside the line of its tips, on the side that the pins come from, and is bent down to it a little
     const back = sign > 0 ? 1 : -1, far = last(r) - first, mid = (last(r) + first) / 2, B = 4.4, step = far / many, told = t.told[2], ring = t.still ? 0 : t.eased(3);
     P.in({ y: up }, () => {
       for (let k = 0; k < many; ++k) {
         const X = radius(r, middle(many, k)), long = B - 1.9 * k / Math.max(1, many - 1), sing = k === told ? ring : 0;
-        P.part('tooth', 'metal', 'steel', { x: X, y: TIPS + 0.3 + sing * 0.05 * Math.sin(t.secs * 90), z: back * (long / 2 - 0.1), size: [step * 0.78, 1, long], how: [sing] });
-        P.part('tip', 'metal', 'brass', { x: X, y: TIPS + 0.18, z: back * 0.05, size: Math.min(1, step / 0.4) });
-        P.part('tooth', 'metal', 'steel', { x: X, y: TIPS + 0.42, z: back * (long + (B + 1.2 - long) / 2), size: [step * 1.001, 2.4, B + 1.2 - long] });
+        P.part('tooth', 'springSteel', null, { x: X, y: TIPS + 0.3 + sing * 0.05 * Math.sin(t.secs * 90), z: back * (long / 2 - 0.1), size: [step * 0.78, 1, long], how: [sing] });
+        P.part('tip', 'brass', null, { x: X, y: TIPS + 0.18, z: back * 0.05, size: Math.min(1, step / 0.4) });
+        P.part('tooth', 'springSteel', null, { x: X, y: TIPS + 0.42, z: back * (long + (B + 1.2 - long) / 2), size: [step * 1.001, 2.4, B + 1.2 - long] });
       }
       // what holds it: a brass bar out over the rim to the box
-      const out = x - 2.2; P.part('tooth', 'metal', 'brass', { x: (first + out) / 2 - 0.1, y: TIPS + 1, z: back * (B + 0.6), size: [out - first + 0.6, 5, 1.5] });
+      const out = x - 2.2; P.part('tooth', 'brass', null, { x: (first + out) / 2 - 0.1, y: TIPS + 1, z: back * (B + 0.6), size: [out - first + 0.6, 5, 1.5] });
     });
-    P.part('stand', 'wood', 'walnut', { x: x - 2.4, y: 9.4 - 2, z: back * (B + 0.6), size: [0.75, 0.24, 0.24] });
+    P.part('stand', 'walnut', null, { x: x - 2.4, y: 9.4 - 2, z: back * (B + 0.6), size: [0.75, 0.24, 0.24] });
     P.light(x, 10, 0, 12, 'sound', t.loud * 0.45); P.light(mid, 8, 0, 7, 'sound', ring * 0.2);
   },
 });

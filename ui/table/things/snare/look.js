@@ -2,7 +2,7 @@
 // where each coin is over the skin, is the engine's (src/stellate88/table/Snare.h). What a hand can move is blue.
 (function () {
 'use strict';
-const PI = Math.PI, HIGH = 72, DEEP = 14, WIDE = 17.8, LUGS = 8, CHROME = 'steel', SHELL = [0.42, 0.055, 0.035], SKIN = [0.70, 0.68, 0.61], TURN = 2.4;
+const PI = Math.PI, HIGH = 72, DEEP = 14, WIDE = 17.8, LUGS = 8, SHELL = [0.42, 0.055, 0.035], TURN = 2.4;
 const beam = (P, name, material, colour, a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1; P.in({ x: a[0], y: a[1], z: a[2], tip: Math.atan2(-d[0], d[1]) }, () => P.part(name, material, colour, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])), size: [1, l, 1] })); };
 // the wires lie across the lower skin on one line, from the throw-off at the player's left to the butt plate opposite
 const LINE = PI * 3 / 4, LOW = HIGH - DEEP, STRANDS = 20, SPAN = 12.6;
@@ -50,28 +50,28 @@ S88TableLook('snare', {
     for (const i of [0, 1]) if (told && k.hits && hits[i] !== k.hits[i]) { k.since[i] = 0; k.place[i] = fell; k.high[i] = how; k.over = i ? k.over : t.told[3] > 0.5; } else k.since[i] = Math.min(9, k.since[i] + t.dt);
     k.hits = hits;
     const much = told ? Math.min(1, t.told[1]) : 0, off = t.at('WIRES') <= 0.5, soft = 1 - t.v('STICK') / 100, slack = off ? 0.8 : 0.12;
-    P.part('stand', 'metal', CHROME); P.part('tips', 'rubber', 'black'); P.part('shell', 'lacquer', SHELL); P.part('hoops', 'metal', CHROME); P.part('lugs', 'metal', CHROME); P.part('rods', 'metal', CHROME);
+    P.part('stand', 'chrome'); P.part('tips', 'rubber'); P.part('shell', 'maplePly', SHELL, { how: [0, 0, 2] }); P.part('hoops', 'chrome'); P.part('lugs', 'chrome'); P.part('rods', 'chrome');
     // (as far out as it is loud: down where the stick drove it, the lower one after it)
-    const out = told ? Math.min(1, t.loud * 1.2) * much : 0; P.part('skin', 'skin', SKIN, { y: HIGH, how: [-0.55 * out, WIDE, 1] }); P.part('under', 'skin', SKIN, { y: LOW, how: [-0.35 * out, WIDE, 1] }); P.part('ears', 'metal', CHROME);
+    const out = told ? Math.min(1, t.loud * 1.2) * much : 0; P.part('skin', 'polyester', null, { y: HIGH, how: [-0.55 * out, WIDE, 1] }); P.part('under', 'polyester', null, { y: LOW, how: [-0.35 * out, WIDE, 1] }); P.part('ears', 'chrome');
     const more = i => (told && t.more ? t.more(i) : 0), lug = i => (told && t.more ? (more(i) - 128) / 10 : 0);
-    for (let i = 0; i < LUGS; ++i) { const b = PI / LUGS * (2 * i + 1); P.part('bolt', 'steel', CHROME, { x: Math.cos(b) * 18.9, y: HIGH - 0.05 - 0.03 * lug(i), z: Math.sin(b) * 18.9, turn: -lug(i) * 1.96 }); }
+    for (let i = 0; i < LUGS; ++i) { const b = PI / LUGS * (2 * i + 1); P.part('bolt', 'chrome', null, { x: Math.cos(b) * 18.9, y: HIGH - 0.05 - 0.03 * lug(i), z: Math.sin(b) * 18.9, turn: -lug(i) * 1.96 }); }
     for (let i = 0; i < Math.min(4, more(LUGS)); ++i) { // (what a blade cut)
       const q = LUGS + 1 + 4 * i, x = (more(q) - 128) / 6, z = (more(q + 1) - 128) / 6, turn = -more(q + 2) / 255 * PI, l = Math.max(2, Math.min(more(q + 3) / 5, 2 * Math.sqrt(Math.max(4, WIDE * WIDE - x * x - z * z)) - 1));
       P.part('slit', 'flat', 'black', { x, y: HIGH + 0.05, z, turn, size: [l, 1, l] });
     }
     P.in({ y: LOW - slack, turn: LINE - PI / 2 }, () => {
-      P.part('wires', 'metal', CHROME);
-      for (const e of [0, 1]) P.in({ turn: e * PI }, () => P.part('strap', 'felt', 'black', { z: SPAN + 1, y: -0.02 }));
-      P.in({ y: slack + 4.6 }, () => { P.part('strainer', 'metal', CHROME, { z: 18.7 }); P.in({ turn: PI }, () => P.part('butt', 'metal', CHROME, { z: 18.7, y: -1 })); P.part('lever', 'rubber', 'blue', { y: 1.2, z: 19.9, roll: off ? 2.2 : 0.12 }); }); // (the wires, thrown off)
+      P.part('wires', 'springSteel');
+      for (const e of [0, 1]) P.in({ turn: e * PI }, () => P.part('strap', 'damperFelt', 'black', { z: SPAN + 1, y: -0.02 }));
+      P.in({ y: slack + 4.6 }, () => { P.part('strainer', 'chrome', null, { z: 18.7 }); P.in({ turn: PI }, () => P.part('butt', 'chrome', null, { z: 18.7, y: -1 })); P.part('lever', 'rubber', 'blue', { y: 1.2, z: 19.9, roll: off ? 2.2 : 0.12 }); }); // (the wires, thrown off)
     });
     const a = PI / LUGS * 3; P.part('key', 'rubber', 'blue', { x: Math.cos(a) * 18.9, y: HIGH + 0.6 + 1.6 * t.v('LUG') / 100, z: Math.sin(a) * 18.9, turn: -t.v('LUG') * 0.12 }); // (the lug that can be let go)
     for (const i of [0, 1]) {
       // (down on what it struck when that is told, and up from there: a soft stroke comes back a little way)
       const s = i ? 1 : -1, up = (2.4 + 6 * k.high[i]) * (1 - Math.exp(-k.since[i] * 20)), over = i === 0 && k.over, to = over ? laid(up * 0.45) : null;
       const h = over ? to.to(31) : hold(s, t.v('PLACE') / 100), q = over ? to.at : touching(lands(s, k.since[i] < 1.5 ? k.place[i] : t.v('PLACE') / 100), h), at = over ? q : [q[0], q[1] + up, q[2]];
-      P.part('post', 'metal', 'black', { x: s * 34, z: 21 }); beam(P, 'arm', 'metal', CHROME, [s * 34, 82, 21], h);
-      const d = [h[0] - at[0], h[1] - at[1], h[2] - at[2]]; P.in({ x: at[0], y: at[1], z: at[2], tip: Math.atan2(-d[0], d[1]) }, () => { P.part('stick', 'wood', 'beech', { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])) }); });
-      if (soft > 0.6) P.part('wool', 'felt', 'cream', { x: at[0], y: at[1] + 1.1, z: at[2] }); if (i) P.part('knob', 'rubber', 'blue', { x: h[0], y: h[1], z: h[2] });
+      P.part('post', 'iron', 'black', { x: s * 34, z: 21 }); beam(P, 'arm', 'chrome', null, [s * 34, 82, 21], h);
+      const d = [h[0] - at[0], h[1] - at[1], h[2] - at[2]]; P.in({ x: at[0], y: at[1], z: at[2], tip: Math.atan2(-d[0], d[1]) }, () => { P.part('stick', 'beech', null, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])) }); });
+      if (soft > 0.6) P.part('wool', 'damperFelt', { x: at[0], y: at[1] + 1.1, z: at[2] }); if (i) P.part('knob', 'rubber', 'blue', { x: h[0], y: h[1], z: h[2] });
     }
     let coin = 0; t.lies.forEach(([what, size, where], i) => {
       const p = lie(i, where);

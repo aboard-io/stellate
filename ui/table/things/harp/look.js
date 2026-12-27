@@ -30,7 +30,7 @@ S88TableLook('harp', {
   },
   draw(P, t) {
     const n = t.v('COUNT'), thick = t.v('THICK'), up = Math.pow(2, -t.eased(0) / 12), far = FROM + LONG * up, ring = FROM + LONG * Math.max(0.02, Math.min(t.eased(1) || t.v('RING') / 100, up - 0.03)), press = t.v('PRESS') / 100, wind = t.eased(2), offs = TUNED[t.v('TUNED')] || TUNED[0];
-    P.part('box', 'wood', [0.17, 0.082, 0.036]); P.part('dark', 'dark', 'black'); P.part('brass', 'metal', 'brass');
+    P.part('box', 'walnut', [0.17, 0.082, 0.036]); P.part('dark', 'dark', 'black'); P.part('brass', 'brass');
     for (let i = 0; i < n; ++i) {
       const x = (i / (n - 1) - 0.5) * WIDE, fat = 1.45 - 0.14 * i, far_ = Math.max(0, t.eased(5 + i)), loud = Math.min(1, far_ * 700), fine = 0.15 + thick * fat * 1.4, wide = Math.min(0.8, far_ * 100 + fine / 2), y = OVER + 0.02;
       P.part('string', 'steel', i < 3 ? 'copper' : 'steel', { x, y, size: [0.075 + thick * fat * 0.7, 0.075 + thick * fat * 0.7, 1] });
@@ -43,7 +43,7 @@ S88TableLook('harp', {
       for (const [name, m] of [['four', 4], ['two', 2], ['one', 1]]) while (k >= m) { belly(name, z, l); z += l * m; k -= m; }
     }
     const heavy = 0.55 + 0.42 * Math.pow(t.at('WEIGHT') / 100, 1.5) * 2;
-    P.part('ring', 'metal', 'brass', { y: OVER, z: ring, size: [1, 0.8 + heavy * 0.25, heavy] });
+    P.part('ring', 'brass', null, { y: OVER, z: ring, size: [1, 0.8 + heavy * 0.25, heavy] });
     P.part('bottle', 'glass', [0.42, 0.62, 0.50], { x: -1.2, y: OVER + FAT + 0.1 + (1 - Math.min(1, press * 4)) * 1.2, z: far, roll: (far - FROM) / FAT });
     P.part('tape', 'oxide', [0.17, 0.066, 0.026], { y: OVER + 2.1 + (t.v('TOUCH') > 0 ? -0.98 : 0.5), z: TAPE });
     P.light(0, OVER + 3, 0, 26, 'sound', t.loud * 0.3);

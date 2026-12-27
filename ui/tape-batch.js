@@ -14,7 +14,7 @@
 //   batch.each(clear, pr, draw)        the groups that are clear, or are not: binds each and calls draw(go, texture); go() draws it
 //   batch.end()                        its memory given back
 //   S88TapeBatch.VERT                  GLSL for a vertex shader: readPart(), and then PART.at, .turn, .size, .mat, .col, .glow, .how,
-//                                      .seed (another for each part), .who (its thing's `id`, -1 of none); along(p), a corner's place on the part, its longest side along x
+//                                      .seed (another for each part), .who (its thing's `id`, -1 of none); along(p), a corner's place on the part, its longest side along x; board(p), the same with the broader of the others along y
 //   S88TapeBatch.count(gl)             from now on gl.calls counts what is drawn with it
 // Defines window.S88TapeBatch.
 (function (root) {
@@ -23,16 +23,20 @@ const WIDE = 320, TEXELS = 6, NUMBERS = TEXELS * 4, CORNER = 12; // CORNER: numb
 
 const VERT = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; layout(location=3) in vec3 grain; layout(location=4) in float part;
 uniform highp sampler2D parts; uniform int base, stride;
-struct Part { mat3 turn; vec3 at, size; vec3 col, how; int mat, axis; float glow, seed, who; } PART;
+struct Part { mat3 turn; vec3 at, size; vec3 col, how; int mat, axis, second; float glow, seed, who; } PART;
 vec4 partText(int i) { return texelFetch(parts, ivec2(i % ${WIDE}, i / ${WIDE}), 0); }
 void readPart() {
   int i = (base + gl_InstanceID * stride + int(part + .5)) * ${TEXELS};
   vec4 a = partText(i), b = partText(i + 1), c = partText(i + 2), d = partText(i + 3), e = partText(i + 4), f = partText(i + 5);
   PART.turn = transpose(mat3(a.xyz, b.xyz, c.xyz)); PART.at = vec3(a.w, b.w, c.w);
   PART.size = vec3(length(PART.turn[0]), length(PART.turn[1]), length(PART.turn[2]));
-  PART.col = d.rgb; PART.mat = int(d.a + .5); PART.glow = e.x; PART.how = e.yzw; PART.axis = int(f.x + .5); PART.seed = f.y; PART.who = f.z; }
+  PART.col = d.rgb; PART.mat = int(d.a + .5); PART.glow = e.x; PART.how = e.yzw; PART.axis = int(f.x + .5); PART.seed = f.y; PART.who = f.z; PART.second = int(f.w + .5); }
 /** a corner's own place on the part, in centimetres, x along the longest side of it: the way wood grows */
 vec3 along(vec3 p) { vec3 o = p * PART.size; return PART.axis == 0 ? o : PART.axis == 1 ? o.yzx : o.zxy; }
+/** the same, y along the broader of the other two sides and z through it: the way a board is cut */
+vec3 board(vec3 p) { return vec3(p[PART.axis], p[PART.second], p[3 - PART.axis - PART.second]); }
+/** and a way on the board as a way on the part */
+vec3 unboard(vec2 d) { vec3 o = vec3(0.); o[PART.axis] = d.x; o[PART.second] = d.y; return o; }
 `;
 
 /** which way the grain runs at every corner: along u, and flat on the face */
@@ -117,7 +121,7 @@ function make(gl) {
       data[o + 12] = col[0]; data[o + 13] = col[1]; data[o + 14] = col[2]; data[o + 15] = mat; data[o + 16] = glow;
       if (how) { data[o + 17] = how[0] || 0; data[o + 18] = how[1] || 0; data[o + 19] = how[2] || 0; }
       const long = [0, 1, 2].map(k => m.size[k] * Math.hypot(M[k * 4], M[k * 4 + 1], M[k * 4 + 2]));
-      data[o + 20] = long[0] >= long[1] && long[0] >= long[2] ? 0 : long[1] >= long[2] ? 1 : 2; data[o + 21] = (slot * 7 + one * 3) % 61; data[o + 22] = own?.id ?? -1;
+      const a = long[0] >= long[1] && long[0] >= long[2] ? 0 : long[1] >= long[2] ? 1 : 2, b = (a + 1) % 3, c = (a + 2) % 3; data[o + 20] = a; data[o + 23] = long[b] >= long[c] ? b : c; data[o + 21] = (slot * 7 + one * 3) % 61; data[o + 22] = own?.id ?? -1;
     }
     gl.activeTexture(gl.TEXTURE3);
     if (rows > high) {
