@@ -8,7 +8,7 @@ thing kaleidoscope v1
   knob LONG = 34
   knob TURN = 50
   knob SLIP = 12
-  knob BITS = 57.1
+  knob BITS = 21.4
   knob HIGH = 22
   knob GEARED = 22.6
   native cog

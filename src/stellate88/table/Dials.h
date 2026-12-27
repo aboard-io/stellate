@@ -325,7 +325,7 @@ struct kaleidoscope {
         { "LONG", LINEAR, 1.f, 6.f, 34.f },
         { "TURN", LINEAR, -1.f, 1.f, 50.f },
         { "SLIP", LINEAR, 0.f, 100.f, 12.f },
-        { "BITS", CHOICE, 0.f, 14.f, 57.1f },
+        { "BITS", CHOICE, 0.f, 14.f, 21.4f },
         { "HIGH", LINEAR, 20.f, 200.f, 22.f },
         { "GEARED", CHOICE, 1.f, 32.f, 22.6f },
     };

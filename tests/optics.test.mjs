@@ -60,3 +60,12 @@ test('a wheel of panes turns as any gear does, with the wheel that drives it', (
 });
 
 test('glass breaks into pieces that are all of it', () => { const l = O.shards(3, 20, 30, [2, 5], 1); near(l.reduce((n, p) => n + Math.abs(p.reduce((a, q, i) => { const r = p[(i + 1) % p.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2, 0), 600, 1e-3); });
+
+test('a wheel of panes never flashes: past 2.4 panes a second its colours run into one', () => {
+  for (const passes of [0, 0.5, 1.2]) assert.equal(O.blend(passes), 0); for (const passes of [2.4, 3, 40, -40]) assert.equal(O.blend(passes), 1); assert(O.STEADY < 3);
+});
+
+test('the six tables that show it: every one is whole, and says what it is in few words', () => {
+  const mine = T.START.filter(p => /^glass-/.test(p.id)); assert.equal(mine.length, 6);
+  for (const p of mine) { const s = T.state(p); assert.equal(s.things.length, p.things.length, p.id); assert.equal(s.strings.length, p.strings.length, p.id); for (const t of p.things) { const q = T.at(s, t.slot); assert(Math.hypot(q.x - t.x, q.y - t.y) < 0.5, p.id + ' ' + t.kind + ' stands where it was put'); } assert(p.name.length <= 40, p.name); }
+});

@@ -22,13 +22,13 @@ const make = () => {
   return { canvas, room, stand, of: null, last: '', on: null, end() { room.end(); } };
 };
 /** one picture: slot's, at a beat of the song, so many points across. The canvas it is on, or null (there is no such camera, or it waits for its looks) */
-function shot(slot, beat, w = 1280, h = 720) {
+function shot(slot, beat, w = 1280, h = 720, playing = false) {
   const O = root.S88RoomOptics, song = root.S88.song; if (!here() || !song) return null; clearTimeout(idle); idle = setTimeout(() => { stage?.end(); stage = null; }, IDLE);
   const S = stage || (stage = make()), key = [song.tracks, song.optics, song.bpm, song.tapeTable]; if (!S.of || key.some((v, i) => v !== S.of[i])) { S.of = key; S.on = O.at(song); S.last = ''; if (S.on) { const s = S.on.state, tape = root.S88App?.tabletopTape?.(s)?.tape; S.room.table(tape ? { ...tape, light: s.light, room: s.room } : { things: [], heads: [], way: [], light: s.light, room: s.room }); S.stand.table(s); } }
   if (!S.on?.thing(slot)) return null; const pos = Math.max(0, beat * 4), is = [slot, pos, w, h].join(); if (S.last === is && !S.stand.waits) return S.canvas;
   if (S.canvas.width !== w || S.canvas.height !== h) { S.canvas.width = w; S.canvas.height = h; }
   const tell = (on, p) => { S.stand.now(on.told(p), p * 15 / on.bpm, 1000, false); }; tell(S.on, pos); const was = O.scene; O.scene = { on: S.on, pos };
-  try { const g = S.room.glass(true); g.shoot(slot, S.on, pos, [w, h], tell); S.last = S.stand.waits ? '' : is; } finally { O.scene = was; }
+  try { const g = S.room.glass(true); g.shoot(slot, S.on, pos, [w, h], tell, 640, playing); S.last = S.stand.waits ? '' : is; } finally { O.scene = was; }
   return S.canvas;
 }
 
@@ -38,7 +38,7 @@ function film(ref) {
   const was = films.get(ref); if (was) { if (was.state === 'ready' && !here()) was.open(); return was; } const slot = slotOf(ref);
   const f = { id: ref, camera: true, state: 'opening', trouble: '', opened: null, get card() { return { id: ref, name: called(slot), w: 1280, h: 720, fps: 30, secs: LONG }; }, get secs() { return LONG; }, get w() { return 1280; }, get h() { return 720; },
     open() { f.state = 'opening'; f.opened = come().then(() => { f.state = 'ready'; }, e => { f.state = 'lost'; f.trouble = String(e.message || e); }); },
-    shot: (beat, w = 1280, h = 720) => { const c = shot(slot, beat, w, h); return c && { image: c, w: c.width, h: c.height, i: Math.round(beat * 96) }; },
+    shot: (beat, w = 1280, h = 720, playing = false) => { const c = shot(slot, beat, w, h, playing); return c && { image: c, w: c.width, h: c.height, i: Math.round(beat * 96) }; },
     waits: () => !!stage?.stand.waits, has: () => f.state === 'ready', at: at => f.shot(at * bpm() / 60, 640, 360), exact: async at => { await f.opened; for (let i = 0; i < 100; ++i) { const s = f.shot(at * bpm() / 60); if (s && !stage?.stand.waits) return s; await new Promise(ok => setTimeout(ok, 50)); } return null; }, close() {} };
   films.set(ref, f); f.open(); return f;
 }

@@ -154,10 +154,10 @@ O.gl = (gl, room) => {
   const mirrors = new Map();
   function looks(e, fb) {
     ++age; const l = O.items.slice(), deep = e.shot?.back || doing.size > 1, m = l.filter(i => i.is === 'mirror'), s = l.filter(i => i.is === 'screen'); if (age % 240 === 0) for (const [k, q] of kept) if (age - q.at > 240) { q.drop(); kept.delete(k); } if (!m.length && !s.length || e.d > 1500) return false; let did = false; for (const i of m) mirrors.delete(i.slot + (e.shot ? 'f' : ''));
-    for (const i of s) if (i.film >= 0) did = ask(i.film, e, i.px || 480) || did;
+    for (const i of s) if (i.film >= 0) did = ask(i.film, e, across(i, e)) || did;
     if (!deep) for (const i of m.slice(0, 3)) {
       const M = i.M, n = unit([M[8], M[9], M[10]]), p = [M[12], M[13], M[14]].map((v, k) => v + n[k] * (i.thick + 0.06)), side = dot(sub(e.eye, p), n); if (side < 0.5) continue; const k = Math.min(1, 900 / e.w, 700 / e.h) * (e.shot ? 0.8 : 1), w = Math.max(2, Math.round(e.w * k)), h = Math.max(2, Math.round(e.h * k)), q = one('mirror' + i.slot + (e.shot ? 'f' : ''), w, h, { deep: true });
-      const R = reflect(p, n), eye = sub(e.eye, n.map(v => v * 2 * side)); room.view({ eye: [eye[0] + e.org[0], eye[2] + e.org[1], eye[1]], to: [e.org[0], e.org[1], 0], size: [w, h], fb: q.fb, plain: true, d: e.d, back: { vp: cut(mul(e.vp, R), p, n) } }); mirrors.set(i.slot + (e.shot ? 'f' : ''), q); did = true;
+      const R = reflect(p, n), eye = sub(e.eye, n.map(v => v * 2 * side)); const unseen = O.unseen; O.unseen = -1; room.view({ eye: [eye[0] + e.org[0], eye[2] + e.org[1], eye[1]], to: [e.org[0], e.org[1], 0], size: [w, h], fb: q.fb, plain: true, d: e.d, back: { vp: cut(mul(e.vp, R), p, n) } }); O.unseen = unseen; mirrors.set(i.slot + (e.shot ? 'f' : ''), q); did = true;
     }
     void fb; return did;
   }
@@ -165,7 +165,10 @@ O.gl = (gl, room) => {
   // ---------------------------------------------------------------- films
   /** the film a screen shows, made at most once for each moment. The one that is being made shows as it was: one picture late. True: it was made */
   let fed = false, exact = false;
-  const ask = (slot, e, px) => { if (doing.has(slot)) { fed = true; return false; } const now = O.scene || O.live(), t = now?.on.thing(slot); if (!t) { films.delete(slot); return false; } const f = films.get(slot), key = exact ? now.pos : e.secs; if (f && (f.key === key || !exact && doing.size)) return false; film(slot, now.on, now.pos, [px, Math.round(px * 9 / 16)], null, key); return true; };
+  /** how many points across the film of a screen needs, where it is in this picture: one far off needs few (in steps, for each has a canvas of its own) */
+  const across = (i, e) => { const M = i.M, m = e.vp, w = Math.max(1, m[3] * M[12] + m[7] * M[13] + m[11] * M[14] + m[15]), wide = Math.max(Math.hypot(M[0], M[1], M[2]), Math.hypot(M[4], M[5], M[6]), i.radius ? 2 * i.radius : 0), px = wide * Math.hypot(m[0], m[4], m[8]) / w * gl.drawingBufferWidth / 2, most = i.px || 480; return Math.round(most * (px > most * 0.75 ? 1 : px > most * 0.5 ? 0.75 : px > most * 0.25 ? 0.5 : 0.25)); };
+  const ask = (slot, e, px) => { if (doing.has(slot)) { fed = true; return false; } const now = O.scene || O.live(), t = now?.on.thing(slot); if (!t) { films.delete(slot); return false; } const f = films.get(slot), key = exact ? now.pos : e.secs; if (f && (f.key === key || !exact && (doing.size || Math.abs(key - f.key) < 0.031))) return false; // (thirty pictures a second, as a film has)
+    film(slot, now.on, now.pos, [px, Math.round(px * 9 / 16)], null, key); return true; };
   const turnOver = (slot, w, h) => { const f = films.get(slot) || { n: 0 }; f.n ^= 1; const q = one('film' + slot + '.' + f.n, w, h, { mips: true }); return { f, q }; };
   /** slot's picture at pos. to: a framebuffer, or 0 for the canvas; null: one of its own, for a screen */
   function film(slot, on, pos, [w, h], to = null, key = pos) {
@@ -180,7 +183,7 @@ O.gl = (gl, room) => {
         bind(pr, 'from', 0, a.tex); gl.uniform1i(pr.u('how'), Math.round(g('MIRRORS'))); gl.uniform1i(pr.u('many'), n); gl.uniform1i(pr.u('fine'), to === null ? 1 : 2); gl.uniform1f(pr.u('points'), Math.round(g('POINTS'))); gl.uniform1f(pr.u('turn'), turns * TAU); gl.uniform1f(pr.u('length_'), g('LONG')); gl.uniform1f(pr.u('aspect'), w / h); gl.uniform1f(pr.u('scene'), tan); gl.uniform1f(pr.u('light'), 1.25); gl.uniform1f(pr.u('near_'), 3 / Math.max(6, s.far - 13)); gl.uniform1f(pr.u('edge'), n ? 1.2 : 0.4); gl.uniform2f(pr.u('slip'), slip, slip * 0.6);
         if (n) { gl.uniform4fv(pr.u('bitAt[0]'), l.flatMap(b => [b[0], b[1], b[2], b[3]])); gl.uniform4fv(pr.u('bitIs[0]'), l.flatMap(b => [...O.through(b[5], 0.8), b[4]])); } whole();
       } else {
-        const lens = on.lens(v('LENS')), W = Math.round(w * k), H = Math.round(h * k), a = one('scene' + (doing.size > 1 ? 2 : ''), W, H, { deep: true }); room.view({ eye: p.eye, to: p.to, lens, size: [W, H], fb: a.fb, plain: to === null }); dest();
+        const lens = on.lens(v('LENS')), W = Math.round(w * k), H = Math.round(h * k), a = one('scene' + (doing.size > 1 ? 2 : ''), W, H, { deep: true }); const seen = O.unseen; O.unseen = slot; try { room.view({ eye: p.eye, to: p.to, lens, size: [W, H], fb: a.fb, plain: to === null }); } finally { O.unseen = seen; } dest();
         const pr = use('focus'), far = Math.max(1, p.far); bind(pr, 'from', 0, a.tex); bind(pr, 'depth', 1, a.depth); gl.uniform4f(pr.u('lens'), Math.max(0.5, far * 0.02), far * 30 + 900, far * v('FOCUS'), v('OPEN') / 100 * 1.3); gl.uniform2f(pr.u('px'), h / w, 1); gl.uniform1f(pr.u('light'), 2 ** v('LIGHT')); whole();
       }
       if (q) { mipped(q.q); q.f.tex = q.q.tex; q.f.key = key; films.set(slot, q.f); }
@@ -189,8 +192,11 @@ O.gl = (gl, room) => {
   }
   /** the very picture of a beat, onto the canvas. Where a camera sees itself on a screen it is made from nothing: DEEP pictures, one in the other,
    *  each a thirtieth of a second later than the one it sees. So it is the same however one came to that beat */
-  function shoot(slot, on, pos, size, tell = null, small = 640) {
-    const was = O.scene, step = on.bpm / 15 / 30; films.clear(); exact = true;
+  function shoot(slot, on, pos, size, tell = null, small = 640, playing = false) {
+    const was = O.scene, step = on.bpm / 15 / 30, last = films.get(slot);
+    // (while it plays, the picture before is there already: one frame late, as in any studio, and so it costs two pictures and not DEEP)
+    if (playing && last && pos > last.key && pos - last.key < 8 * step) try { O.scene = { on, pos }; tell?.(on, pos); exact = true; fed = false; film(slot, on, pos, size, 0); if (fed) film(slot, on, pos, [small, Math.round(small * size[1] / size[0])]); return 2; } finally { O.scene = was; exact = false; }
+    films.clear(); exact = true;
     try {
       const at = p => { O.scene = { on, pos: p }; tell?.(on, p); }; fed = false; at(pos); film(slot, on, pos, size, 0); if (!fed) return 1;
       films.clear(); for (let i = DEEP - 1; i > 0; --i) { const p = Math.max(0, pos - i * step); at(p); film(slot, on, p, [small, Math.round(small * size[1] / size[0])], null, p); } at(pos); film(slot, on, pos, size, 0); return DEEP;

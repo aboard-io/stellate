@@ -3,7 +3,7 @@
 //
 //   node tools/optics-look.mjs FILE.json ...       the table in it: { things, light?, pos?, near?: [[x, y, high], ...], yaw?, down?, film?: slot, secs? }
 //   OUT=folder  SIZE=desk|phone|film  FINE=1       pictures at a real screen's points (QUICK=1: at half a desk's)
-//   node tools/optics-look.mjs --cost FILE.json    the middle of 15 pictures, at 390 and 1440
+//   node tools/optics-look.mjs --cost FILE.json    the middle of 5 pictures, at 390 and 1440
 //   UI=../other/ui                                 the same of another copy of the page
 // Here no graphics card draws it, so what --cost says is worth something only beside another table or another build.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -11,7 +11,7 @@ import { basename, join, resolve } from 'node:path';
 import { chromium, root, serve } from '../tests/browser/site.mjs';
 
 const args = process.argv.slice(2), cost = args.includes('--cost'), files = args.filter(a => a[0] !== '-'), ui = resolve(process.env.UI || join(root, 'ui')), out = resolve(process.env.OUT || join(root, 'build/look'));
-const SIZES = { desk: process.env.QUICK ? [720, 450] : [1440, 900], phone: [390, 844], film: [1280, 720] }, dpr = process.env.FINE ? 2 : 1;
+const SIZES = { desk: process.env.QUICK ? [720, 450] : [1440, 900], phone: [390, 844], film: process.env.QUICK ? [640, 360] : [1280, 720] }, dpr = process.env.FINE ? 2 : 1;
 export const SCRIPTS = ['lib/l10n/index.js', 'os/core/tape-path.js', 'os/core/tape-heads.js', 'tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'table/throw.js', 'os/core/tabletop.js', 'table/stand.js', 'table/works.js', 'table/piano-life.js', 'table/throw-hand.js'];
 await mkdir(out, { recursive: true });
 const site = await serve(ui), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -30,7 +30,7 @@ async function one(file, size) {
     draw(); for (let i = 0; i < 100 && stand.waits; ++i) { await new Promise(ok => setTimeout(ok, 50)); draw(); }
     room.all(true); draw(); const phone = size === 'phone' && table.phone; if (table.near) room.near((phone?.near || table.near), (phone?.yaw ?? table.yaw ?? 0) * Math.PI / 180, (phone?.down ?? table.down ?? 25) * Math.PI / 180); for (let i = 0; i < 2 || room.state.goal && i < 12; ++i) draw();
     { const e = gl.getError(); if (e) console.log('GL_ error ' + e); }
-    if (cost) { const l = []; for (let i = 0; i < 15; ++i) { if (pos != null) pos += 0.25; const a = performance.now(); draw(); l.push(performance.now() - a); } return { ms: l.sort((a, b) => a - b)[7], counts: room.glass?.()?.counts() }; }
+    if (cost) { const l = [], N = 5; draw(); for (let i = 0; i < N; ++i) { if (pos != null) pos += 0.25; const a = performance.now(); draw(); l.push(performance.now() - a); } return { ms: l.sort((a, b) => a - b)[N >> 1], counts: room.glass?.()?.counts() }; }
     if (table.film != null) { const g = room.glass(true); g.shoot(table.film, on, pos, [canvas.width, canvas.height]); }
     return { url: canvas.toDataURL('image/jpeg', 0.95) };
   }, [table, cost, size]);

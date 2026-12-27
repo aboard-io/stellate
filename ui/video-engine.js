@@ -596,7 +596,7 @@ function ensureBuffers(q = rt.q || SIZES[pace.at]) {
   for (const k of ['A', 'B', 'M', 'T']) {
     let c = rt['buf' + k];
     if (c && rt.q === q) continue;
-    c = rt['buf' + k] = ensureCanvas(Math.round(W * q), Math.round(H * q));
+    c = rt['buf' + k] = ensureCanvas(Math.round(W * q), Math.round(H * q), !rt.missing);
     const g = rt['ctx' + k] = c && c.getContext('2d');
     if (g) g.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
   }
