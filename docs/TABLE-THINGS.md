@@ -202,6 +202,11 @@ as long as it has it. What it leaves alone, the instrument does by itself, as un
     bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override;   // false: I have no such part
     if (Hold h; w.held(SLIDE, h)) b.slide = h.to;                                                 // somebody has it
 
+### A player
+
+A machine that plays an instrument note by note, and wears out: `src/stellate88/table/Player.h`, `S88Works.player` in its look, `plays()` in its test. Its first three dials are `WEAR`, `WORN` and
+`NOISE`, in that order. The six there are, and what they measure: docs/table/players.md.
+
 ### A machine
 
 `src/stellate88/table/Machine.h` has what the five of them share. `machine::Works` is asked for the next stroke from the wheel's rim, never from a

@@ -45,16 +45,16 @@ const roll = (name, notes) => ({ name, length: 32 * BAR, from: 0, again: 1, note
 const THINGS = (wear = {}) => [
   ['mainspring', 24, 128, 0, { BEAT: 0, TICK: 0, CLOCK: 0 }],
   ['piano', -10, -70, 270, {}], ['fingers', -10, 102, 270, { NOISE: 22, HARD: 74, ...wear.piano }, roll('Nobody at the piano', piano)],
-  ['cello', -176, 24, 0, {}], ['bow', -138, 60, 0, { NOISE: 22, ...wear.bow }, roll('Nobody at the bow', cello)], ['fingers', -210, 54, 318, { NOISE: 16, ...wear.neck }, roll('Nobody at the neck', cello.map(q => [...q]))],
+  ['cello', -176, 24, 0, {}], ['bow', -214, 60, 0, { NOISE: 22, ...wear.bow }, roll('Nobody at the bow', cello)], ['fingers', -142, 54, 222, { NOISE: 16, ...wear.neck }, roll('Nobody at the neck', cello.map(q => [...q]))],
   ['kick', 130, -30, 0, { PILLOW: 45 }], ['foot', 120, 27, 270, { NOISE: 22, FORCE: 66, ...wear.foot }, roll('Nobody at the pedal', kick)],
   ['snare', 206, 60, 0, {}], ['sticks', 164, 54, 0, { NOISE: 22, PRESS: 26, HEIGHT: 66, ...wear.sticks }, roll('Nobody at the drum', snare)],
   ['trombone', 262, -40, 0, {}], ['slide', 220, -32, 0, { NOISE: 22, QUICK: 78, LOOSE: 8, ...wear.slide }, roll('Nobody at the slide', trombone)],
   ['out', 60, 190, 0, {}]];
-const song = (id, name, bpm, wear) => {
+const song = (id, name, bpm, wear, loud = 1) => { // (what falls apart plays harder and harder: a little less of it from the first)
   const list = THINGS(wear), out = list.length - 1, at = kind => list.findIndex(q => q[0] === kind);
   return { id, name, from: 'KEYS', brings: { bpm }, things: list.map(([kind, x, y, turn, set, paper], slot) => ({ slot, kind, x, y, turn, set, ...(paper ? { roll: paper } : {}) })),
-    strings: [['piano', 86], ['cello', 40], ['kick', 86], ['snare', 75], ['trombone', 60]].map(([k, level]) => [at(k), 0, out, 0, level, 0]).concat([[0, 0, 2, 0, 100, 1], [2, 0, 4, 0, 100, 1], [4, 0, 5, 0, 100, 1], [0, 0, 7, 0, 100, 1], [7, 0, 9, 0, 100, 1], [9, 0, 11, 0, 100, 1]]),
+    strings: [['piano', 86], ['cello', 40], ['kick', 86], ['snare', 75], ['trombone', 60]].map(([k, level]) => [at(k), 0, out, 0, Math.round(level * loud), 0]).concat([[0, 0, 2, 0, 100, 1], [2, 0, 5, 0, 100, 1], [5, 0, 4, 0, 100, 1], [0, 0, 7, 0, 100, 1], [7, 0, 9, 0, 100, 1], [9, 0, 11, 0, 100, 1]]),
     mics: [[-90, 170, 130], [120, 170, 130]], bars: 32 };
 };
 const to = join(dirname(fileURLToPath(import.meta.url)), '../ui/table/bands'); mkdirSync(to, { recursive: true });
-for (const q of [song('nobody', 'The band that nobody plays', 100, {}), song('apart', 'The band that falls apart', 112, { piano: { WEAR: 60 }, neck: { WEAR: 95 }, bow: { WEAR: 95 }, foot: { WEAR: 82 }, sticks: { WEAR: 78 }, slide: { WEAR: 80 } })]) writeFileSync(join(to, q.id + '.json'), JSON.stringify(q) + '\n');
+for (const q of [song('nobody', 'The band that nobody plays', 100, {}), song('apart', 'The band that falls apart', 112, { piano: { WEAR: 60 }, neck: { WEAR: 95 }, bow: { WEAR: 95 }, foot: { WEAR: 82 }, sticks: { WEAR: 78 }, slide: { WEAR: 80 } }, 0.7)]) writeFileSync(join(to, q.id + '.json'), JSON.stringify(q) + '\n');
