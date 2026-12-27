@@ -1,5 +1,4 @@
 {
- "ui/visual-lab.js": 1,
  "ui/advance-notice.js": 1,
  "ui/atlas-page.js": 1,
  "ui/atlas-time.js": 1,
@@ -84,13 +83,13 @@
  "ui/room-tuning.js": 1,
  "ui/room-video.js": 6,
  "ui/sextant.js": 4,
- "ui/sound-workshops.js": 2,
+ "ui/sound-workshops.js": 1,
  "ui/stellate-85.js": 2,
  "ui/stoats.js": 1,
- "ui/studio-labs.js": 3,
  "ui/studio-runner.js": 1,
  "ui/surface.js": 1,
  "ui/synthbook-sheet.js": 2,
+ "ui/synthbook/leaf.js": 1,
  "ui/synthbook/page.js": 1,
  "ui/table/page.js": 5,
  "ui/table/piano-hand.js": 2,
@@ -99,7 +98,8 @@
  "ui/third-copy.js": 1,
  "ui/tutorials/card.js": 2,
  "ui/unruly.js": 1,
- "ui/yard.js": 2,
+ "ui/visual-lab.js": 1,
  "ui/weather.js": 1,
- "ui/west-distributor.js": 1
+ "ui/west-distributor.js": 1,
+ "ui/yard.js": 2
 }

@@ -6227,9 +6227,6 @@
     "mix.monoHz": [
       "value"
     ],
-    "mix.path": [
-      "places"
-    ],
     "mix.pdc": [],
     "mix.reset": [],
     "mix.smart": [
@@ -6245,9 +6242,6 @@
       "value"
     ],
     "mix.voiceRoom": [],
-    "mix.wander": [
-      "seed"
-    ],
     "mix.width": [
       "value"
     ],
@@ -7156,17 +7150,6 @@
       "track",
       "radius",
       "steps"
-    ],
-    "play.stageCue": [
-      "cue"
-    ],
-    "play.stageEnergy": [
-      "track"
-    ],
-    "play.stagePos": [
-      "track",
-      "x",
-      "y"
     ],
     "play.storyCaption": [
       "scene",
@@ -8410,6 +8393,43 @@
       "voice",
       "settings"
     ],
+    "stage.bus": [
+      "value"
+    ],
+    "stage.depth": [
+      "track",
+      "pad",
+      "g",
+      "value"
+    ],
+    "stage.ear": [
+      "value"
+    ],
+    "stage.leave": [
+      "track",
+      "pad",
+      "g"
+    ],
+    "stage.mix": [
+      "value"
+    ],
+    "stage.on": [],
+    "stage.place": [
+      "track",
+      "pad",
+      "g",
+      "x",
+      "depth"
+    ],
+    "stage.preset": [
+      "id"
+    ],
+    "stage.size": [
+      "value"
+    ],
+    "stage.walls": [
+      "value"
+    ],
     "stand.add": [
       "kind",
       "x",
@@ -8689,6 +8709,9 @@
       "was"
     ],
     "synthbook.clear": [],
+    "synthbook.feed": [
+      "value"
+    ],
     "synthbook.hear": [],
     "synthbook.hold": [
       "value"
@@ -8698,11 +8721,22 @@
       "track",
       "riff"
     ],
+    "synthbook.key": [
+      "value",
+      "up"
+    ],
     "synthbook.note": [
       "value",
       "velocity"
     ],
     "synthbook.open": [
+      "value"
+    ],
+    "synthbook.page": [
+      "value",
+      "stay"
+    ],
+    "synthbook.past": [
       "value"
     ],
     "synthbook.play": [],
@@ -8718,9 +8752,19 @@
       "control",
       "value"
     ],
+    "synthbook.sketch": [
+      "value"
+    ],
     "synthbook.stop": [],
     "synthbook.strange": [
       "value"
+    ],
+    "synthbook.turn": [
+      "name",
+      "value"
+    ],
+    "synthbook.use": [
+      "track"
     ],
     "synthbook.whole": [],
     "tabletop.add": [
@@ -10673,6 +10717,79 @@
       "apart",
       "under",
       "third"
+    ],
+    "yard.add": [
+      "kind",
+      "note",
+      "loud",
+      "x",
+      "y",
+      "vx",
+      "vy",
+      "every",
+      "long",
+      "lean",
+      "wide",
+      "turn",
+      "hits",
+      "steps",
+      "chord",
+      "drops",
+      "fast",
+      "tilt"
+    ],
+    "yard.choose": [
+      "control",
+      "value"
+    ],
+    "yard.clear": [],
+    "yard.empty": [],
+    "yard.keep": [
+      "track",
+      "fresh"
+    ],
+    "yard.lock": [
+      "to",
+      "pull"
+    ],
+    "yard.place": [
+      "id",
+      "x",
+      "y"
+    ],
+    "yard.put": [
+      "value"
+    ],
+    "yard.set": [
+      "control",
+      "value"
+    ],
+    "yard.start": [],
+    "yard.still": [
+      "to"
+    ],
+    "yard.stop": [],
+    "yard.strum": [
+      "id"
+    ],
+    "yard.sway": [
+      "to",
+      "rate",
+      "depth",
+      "shape"
+    ],
+    "yard.take": [
+      "id"
+    ],
+    "yard.throw": [
+      "id",
+      "vx",
+      "vy",
+      "x",
+      "y"
+    ],
+    "yard.use": [
+      "value"
     ],
     "zone.add": [],
     "zone.ch": [
