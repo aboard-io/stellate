@@ -5,7 +5,7 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
-const M = window.S88, A = window.S88App, P = window.S88Plain, { h } = P, W = A.W;
+const M = window.S88, A = window.S88App, P = window.S88Plain, { h, icon } = P, W = A.W;
 let session = null, sessions = 0;
 /** the line of the pattern in front; and the note that typing starts on when that line has been made */
 let front = null, wanted = -1;
@@ -64,6 +64,7 @@ return ctx => {
     const n = pat().notes[l.i], next = list[j + 1] && pat().notes[list[j + 1].i], left = x(at(n)), wide = Math.max(touch ? 84 : 66, (next ? x(at(next)) : x(at(n) + n.l)) - left);
     box.value = was;
     box.style.left = left + 'px'; box.style.width = Math.min(wide, 160) + 'px';
+    holds.style.left = left + Math.min(wide, 160) + 2 + 'px';
     const { roll, KW } = ctx, room = roll.clientWidth - KW;
     if (left < roll.scrollLeft || left + wide > roll.scrollLeft + room) roll.scrollLeft = Math.max(0, left - room / 4);
     ctx.row(n.n);
@@ -76,12 +77,17 @@ return ctx => {
   const end = () => {
     if (!box) return;
     const e = box;
+    holds.remove();
     box = null; session = null;
     if (P.typing === e) P.typing = null;
     e.dispatchEvent(new Event('typed'));
     e.remove();
     g.paint();
   };
+  /** beside the field: the syllable held over one note more, or one less, and the words after it along with it */
+  const slide = by => { settle(); const a = { i: labels()[j].e, by }; if (!run('words.shift', a, session)) return; show(j); box.focus({ preventScroll: true }); box.select(); };
+  const holds = h('span', { class: 'nwords-hold' }, [['word.pull', -1, 'left', 'voice-hold-less'], ['word.hold', 1, 'right', 'voice-hold-longer']].map(([k, by, sign, says]) =>
+    h('button', { type: 'button', class: 'pl-b', 'data-k': k, title: msg(says), 'aria-label': msg(says), onclick: () => slide(by) }, icon(sign, 14))));
   const step = by => { settle(); const to = j + by; if (to >= 0 && to < labels().length) { show(to); box.select(); } };
   /** what was typed as far as the last space or hyphen is written, each on its note, and the rest is on the next */
   const typed = () => {
@@ -124,7 +130,7 @@ return ctx => {
       box = h('input', { type: 'text', class: 'nword', 'data-k': 'word', 'aria-label': msg('voice-word-here'), title: msg('voice-word-tip'), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done', maxlength: 64 });
       box.addEventListener('input', typed); box.addEventListener('paste', paste); box.addEventListener('keydown', keys);
       box.addEventListener('blur', () => { if (box) { settle(); end(); } });
-      el.append(box);
+      el.append(box, holds);
       P.typing = box;
     }
     show(to);
@@ -134,6 +140,7 @@ return ctx => {
   };
   // (a press on another word must not end the typing: the page would be made again under it)
   el.addEventListener('mousedown', ev => { if (ev.target !== box) ev.preventDefault(); });
+  holds.addEventListener('click', ev => ev.stopPropagation());
   el.addEventListener('click', ev => {
     if (ev.target === box) return;
     const r = el.getBoundingClientRect(), s = (ev.clientX - r.left) * (el.offsetWidth / r.width || 1) / ctx.sw(), list = labels(), ns = pat().notes;

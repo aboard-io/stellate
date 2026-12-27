@@ -12,21 +12,27 @@ To write the notes yourself, use [the note editor](notes.md) or the cells in thi
 
 ## The row of chords
 
-Press a chord under the part names to hear it. The width of each block shows how long the chord lasts. If you can only see the names, press the magnifying glass with a plus to zoom in.
+Press a chord under the part names to hear it. Each block sits on the same bars as the clips below it, and its width shows how long the chord lasts. A narrow block shows a shorter name, or only its colour. Hold the pointer over it to read the whole name, or press the magnifying glass with a plus to zoom in.
 
 Table: What you can do with a chord in the row
 
 | Action | Mouse or touch | With the keyboard |
 | --- | --- | --- |
-| Hear a chord and open the editor | Press the chord. | Enter |
-| Make it longer or shorter | Drag its right edge. | Shift and the left or right arrow |
+| Hear a chord and open the editor | Press the chord. On a phone, tap it twice. | Enter |
+| Move the change between two chords | Drag the line between them. One chord gets longer, the other gets shorter, and the rest stay on their bars. | Shift and the left or right arrow |
+| Change a chord’s length and move everything after it | Hold Alt while you drag the line. | Shift, Alt and the left or right arrow |
+| Split it in two | Double-click where the second chord should begin. | Right-click menu |
 | Move it | Drag it sideways. | Alt and the left or right arrow |
 | Copy it | Hold Alt while you drag it sideways. | Ctrl and D, or Command and D on a Mac |
 | Change the [inversion](#inversions) | Drag it up or down. | The up and down arrows |
-| Add a chord after it | Right-click and choose **Add a chord after it**. | + |
-| Remove it | Press the cross on the chord. | Delete |
+| Add a chord after it | Right-click and choose **Add chord after…**. | + |
+| Remove it | Drag one of its edges onto the other. | Delete |
 
-Right-click a chord to see all these actions. On a phone, press and hold. Use the left and right arrows on their own to select the previous or next chord.
+The line follows **Snap** above the tracks. With **Adaptive** it goes by bars, beats or parts of a beat, whichever you have zoomed in far enough to aim at, and by thirds of a beat in a song that uses them.
+
+When you press Delete, the chord before it lasts longer, so the rest stay on their bars. **Delete and close gap** in the menu moves them earlier instead.
+
+Right-click a chord to see all these actions. On a phone, press and hold. Tap a chord on a phone and it gets a handle at each end. Use the left and right arrows on their own to select the previous or next chord.
 
 **Undo** reverses one edit at a time. To remove the only chord in a part, add another chord first.
 

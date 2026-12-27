@@ -4,7 +4,7 @@
 //   node tools/library.js --facts FILE    tools/library-facts.json from a survey (build/s88survey ui > FILE)
 'use strict';
 const fs = require('fs'), path = require('path');
-const { fold } = require('../ui/library.js');
+const { fold, waveGroup } = require('../ui/library.js');
 const ROOT = path.join(__dirname, '..'), UI = path.join(ROOT, 'ui'), FACTS = path.join(__dirname, 'library-facts.json');
 const J = f => JSON.parse(fs.readFileSync(path.join(UI, f), 'utf8'));
 const slug = s => fold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -18,7 +18,7 @@ const MADE = { 'model': ['PHYS', 'PIANO', 'GUITAR', 'WIND', 'BRASS', 'STRUCK', '
   'FM': ['FM'], '6-op': ['FM6'], '4-op': ['FM4'], 'sung': ['VOICE'], 'spoken': ['VOICE'], 'built': ['BUILT'], 'synth': null };
 const TAGS = ('held short legato glide slide chord harmony arpeggio rhythm accent drone noise hammer mallet strike hit pick finger pluck slap mute palm-mute arco pizzicato '
   + 'tremolo staccato breath vowel aah ooh lyrics spoken swell fall rise scoop growl stab wide vibrato soft decay '
-  + 'analog wavetable fm physical sampled additive spectral formant chaos vector noise-made built sung neural chip '
+  + 'analog cube fm physical sampled additive spectral formant chaos vector noise-made built sung neuron chip '
   + 'bright dark slow fast long low high wide-range heavy mpe').split(' ');
 function nameFaults(kind, p) {
   const n = p.name, bad = [], [body, maker, more] = n.split(', ');
@@ -30,7 +30,7 @@ function nameFaults(kind, p) {
   if (/\b(1988|88|303|808|909)\b/.test(n)) bad.push('a year or a model number');
   if (kind === 'patches' || kind === 'programs') {
     if (maker != null && kind === 'patches' && !(maker in MADE)) bad.push('"' + maker + '" is not a maker word (' + Object.keys(MADE).join(', ') + ')');
-    if (kind === 'programs' && maker !== 'neural') bad.push('ends in ", neural"');
+    if (kind === 'programs' && maker) bad.push('use a plain sound name');
     const need = maker && MADE[maker];
     if (need && p.patch && !p.patch.ops.some(o => need.includes(o.type))) bad.push('says ' + maker + ' and has no such operator');
   }
@@ -63,14 +63,14 @@ function check(lists, lib) {
 }
 
 // ---------------------------------------------------------------- the index
-const ENGINE = { OSC: 'analog', PD: 'analog', TABLE: 'wavetable', VECTOR: 'vector', FM: 'fm', FM4: 'fm', FM6: 'fm', SAMPLE: 'sampled', SPLICE: 'sampled', PHYS: 'physical', PIANO: 'physical', GUITAR: 'physical', WIND: 'physical',
+const ENGINE = { OSC: 'analog', PD: 'analog', TABLE: 'cube', VECTOR: 'vector', FM: 'fm', FM4: 'fm', FM6: 'fm', SAMPLE: 'sampled', SPLICE: 'sampled', PHYS: 'physical', PIANO: 'physical', GUITAR: 'physical', WIND: 'physical',
   BRASS: 'physical', STRUCK: 'physical', PLUCK: 'physical', ADD: 'additive', SPECTRA: 'spectral', FORMANT: 'formant', SHAPER: 'chaos', CHAOS: 'chaos', BUILT: 'built', WILD: 'physical', HAND: 'physical', NET: 'physical', VOICE: 'sung', DRUM: 'analog' };
 /** the tags read from the sound and its survey, after the ones given by hand */
 function tagsOf(kind, p, fact) {
   const t = (p.tags || []).slice(), add = x => { if (!t.includes(x)) t.push(x); };
   const ops = p.patch ? p.patch.ops : p.op ? [p.op] : p.kit ? p.kit.flatMap(k => k.ops || []) : [];
   for (const o of ops) if (o && ENGINE[o.type]) add(ENGINE[o.type]);
-  if (kind === 'programs' || kind === 'models' || kind === 'recipes') add('neural');
+  if (kind === 'programs' || kind === 'models' || kind === 'recipes') add('neuron');
   if (p.cat === 'Synth' && p.group === 'Chip' || p.group === 'Chip kit') add('chip');
   if (fact) {
     if (fact.bright > 2400) add('bright'); else if (fact.bright < 420) add('dark');
@@ -94,7 +94,12 @@ function build(lists, T, files) {
   // the parts: kept where they are, by the names they have there; listed here so that one search finds them
   const nice = s => { const l = String(s).replace(/[_]+/g, ' ').trim(); const m = l === l.toUpperCase() ? l.toLowerCase().replace(/\b(fm|ep|pwm|vhs|wdf|ota|zdf|gtr|tpt)\b/g, x => x.toUpperCase()) : l; return m.charAt(0).toUpperCase() + m.slice(1); };
   const part = (kind, family, group, ref, name, about, tags) => { let id = idOf(kind, String(ref)); if (items.some(i => i.id === id)) return; items.push({ id, kind, name: nice(name), family, group, tags: tags || [], about: about ? nice(about) : '', ref }); };
-  for (const t of J('tables.json')) part('waves', 'Waves', / CUBE$/.test(t.name) ? 'Cube' : 'Table', t.name, t.name, t.frames + ' waves to move through.', ['wavetable']);
+  const J_SAMPLE_NAMES = new Set(J('samples.json').map(s => fold(s.name)));
+  for (const t of J('tables.json')) {
+    const name = nice(t.name);
+    const taken = items.some(i => fold(i.name) === fold(name)) || J_SAMPLE_NAMES.has(fold(name));
+    part('waves', 'Wave cubes', waveGroup(t.name, t.cat), t.name, taken ? name + ' waves' : name, t.frames + ' waves to move through.', ['cube']);
+  }
   for (const s of J('samples.json')) part('recordings', 'Recordings', 'Recording', s.name, s.name, 'A recording, ' + nice(s.cat).toLowerCase() + '.', ['sampled']);
   for (const r of J('spl/racks.json').racks) part('racks', 'Racks', 'Rack', r.id, r.title, r.about);
   for (const f of fs.readdirSync(path.join(UI, 'micro')).sort()) if (f.endsWith('.json')) { const p = J('micro/' + f); part('effects', 'Effect circuits', 'Circuit', f.slice(0, -5), p.name, p.about); }

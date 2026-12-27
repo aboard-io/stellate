@@ -57,7 +57,7 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 
 /* the modules: a name and its tools on one line, and what is in it under that. One without room is folded to its name */
 .h-mods { display: flex; gap: 6px; min-width: 0 } .h-two { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px }
-.r-harmony .h-mod { flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; padding: 6px 12px 12px }
+.nroom.r-harmony .h-mod { flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; padding: 6px 12px 12px }
 .h-mod > header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 30px; min-width: 0 }
 .h-mod > header h3 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; outline: none }
 .h-hand > header h3 { font-size: 18px; line-height: 24px }

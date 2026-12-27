@@ -108,7 +108,7 @@ Table: Problems with files, disks and links
 
 ## Samples that do not load
 
-The samples and wave tables of STELLATE arrive after the page. Until then, the sounds that use them are silent, and the other sounds play.
+The samples and wave cubes of STELLATE arrive after the page. Until then, the sounds that use them are silent, and the other sounds play.
 
 To load them again:
 
@@ -217,7 +217,6 @@ Table: Limits that stop a control
 | Sign | Cause | Remedy |
 | --- | --- | --- |
 | **Add a sound** adds nothing. | The song has as many tracks as it can hold. | Remove one that you do not need. |
-| "Every insert is taken. Remove one first" | The track has no free place for an effect. | Remove an effect, or use [a group](mixing.md). |
 | A button is pale. | The thing cannot be done now. | Hold the pointer over it to read why. |
 | A key types a letter. | A field has the keyboard. | Click outside the field. |
 

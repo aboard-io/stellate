@@ -61,7 +61,7 @@ const song = (g, box, draw) => ({
   },
 });
 
-/** an editor of cards: the first that is in view, and a + when its More is open. An effect that is open is face and its place, faceg1.0 on a group (fx1.0 is a card: the first effect of a track) */
+/** an editor of cards: the first that is in view, and a + when its More is open. An effect that is open is face and its place, faceg1.0 on a bus (fx1.0 is a card: the first effect of a track) */
 const cards = (g, box, paint) => {
   const scroller = () => box.querySelector('.body, .mxall') || box, Face = root.S88FxFace;
   const all = () => [...box.querySelectorAll('[data-card]')];

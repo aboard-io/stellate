@@ -33,14 +33,15 @@ const chief = l => [...l].sort((a, b) => SIZES.indexOf(W.S88Controls.look(a).siz
 // ======================================================================= what there is, and how much room it needs
 /** how much of the foot of an effect's card its knobs take, of a card so large. The picture has the rest */
 const footOf = (w, h) => w >= KNOBS.w && h >= KNOBS.h + 56 ? KNOBS.h : 0;
-/** an effect of a track, or a shared one */
+/** Where the name of a bus is on its card, and each of its N effects under it: one has all of the room, more stand beside each other */
+function busBox({ x, y, w, h }, n) {
+  const top = h >= 34 ? 17 : 0, gap = Math.min(4, w * .02), each = (w - gap * (n - 1)) / Math.max(1, n);
+  return { top, slots: h - top < 8 || each < 8 ? [] : Array.from({ length: n }, (_, i) => ({ x: x + i * (each + gap), y: y + top, w: each, h: h - top })) };
+}
+/** an effect of a track or of a bus */
 function knobs(at, x) {
-  const color = at.t == null ? INK : g.color(at.t), o = { size: 'S', color };
-  if (at.fx != null) {
-    const two = more => g.sharedKnobs(at.fx, { ...o, ...more }).filter(e => e.matches('[role=slider]')).slice(0, 2);
-    return two();
-  }
-  const { params = [], mix } = M.INSERT_TYPES.find(q => q.name === x.type) || {}, path = ['tracks', at.t, 'inserts', at.slot];
+  const color = at.t == null ? g.busColor(at.g) : g.color(at.t), o = { size: 'S', color };
+  const { params = [], mix } = M.INSERT_TYPES.find(q => q.name === x.type) || {}, path = [...at.t == null ? ['buses', at.g] : ['tracks', at.t], 'inserts', at.slot];
   const all = params.map((q, j) => ({ ...q, j, k: q.id })).filter(q => !q.list && M.insertUses(x, q.id));
   const l = chief(all).map(q => g.paramKnob([...path, 'p', q.j], q, /fader|slider/.test(W.S88Controls.look(q).shape) ? { ...o, ...ROUND } : o));
   return l.length > 1 ? l : [...l, g.K(msg('daw-amount'), [...path, 'mix'], { ...o, def: mix ?? 100 })];
@@ -49,22 +50,22 @@ const row = (name, control, cls = '') => h('div', { class: 'near-row' + cls }, n
 /** A channel: as many rows as there is room for, and all of the sends or none. narrow: the volume has a row of its own, as on a
  * phone, where a channel is higher than it is wide */
 function strip(t, n, narrow) {
-  const tr = S().tracks[t], name = nameOf(t), path = ['tracks', t], sends = sendsOf();
+  const tr = S().tracks[t], name = nameOf(t), path = ['tracks', t], sends = sendsOf(t);
   const keys = [mute(t, name, tr), solo(t, name, tr)];
   if (midiInto(t) >= 0) return [h('div', { class: 'near-row' + (narrow ? ' both' : '') }, keys, !narrow && midiTo(t, 'near' + t)), narrow && row('', midiTo(t, 'near' + t))];
   const loud = volume('near.lv' + t, name, [...path, 'level'], tr.level, g.color(t));
   return [
     h('div', { class: 'near-row' + (narrow ? ' both' : '') }, keys, !narrow && loud), narrow && row('', loud),
     n > 1 && row(msg('track-pan'), place('near.pn' + t, name, [...path, 'pan'], tr.pan), narrow ? ' over' : ''),
-    ...(n > 2 ? sends : []).map(([f, i]) => row(g.nice(f.type), P.slider({ id: `near.send${t}.${i}`, label: msg('mixer-send-of', { name, to: g.nice(f.type) }),
-      value: tr.sends?.[i] || 0, def: 0, max: 100, color: INK, set: g.set([...path, 'sends', i], 'SEND'), done: g.paint }))),
+    ...(n > 2 ? sends : []).map(k => row(g.busName('bus' + k), P.slider({ id: `near.send${t}.${k}`, label: msg('mixer-send-of', { name, to: g.busName('bus' + k) }),
+      value: tr.sends?.[k] || 0, def: 0, max: 100, color: g.busColor(k), set: (v, id) => g.ways().send({ t }, k, v, id), done: g.paint }))),
     meter(t),
   ];
 }
-const sendsOf = () => S().fx.map((f, i) => [f, i]).filter(([f]) => busy(f));
+const sendsOf = t => g.ways().sentTo({ t });
 const narrow = (w, high) => high > w && w < 2 * rowOf() + 76;
-function rowsIn(w, high) {
-  const R = rowOf(), n = Math.floor((high - 6) / R), all = 2 + sendsOf().length;
+function rowsIn(t, w, high) {
+  const R = rowOf(), n = Math.floor((high - 6) / R), all = 2 + sendsOf(t).length;
   if (narrow(w, high)) return w < (coarse.matches ? 92 : 66) ? 0 : Math.max(0, Math.min(n - 1, 2));
   return w < 2 * R + 76 || n < 1 ? 0 : n >= all ? all : Math.min(n, 2);
 }
@@ -86,7 +87,7 @@ const add = t => {
 function cards(at, edge) {
   const out = [], seen = q => q && q.x < at.w && q.y < at.h && q.x + q.w > edge && q.y + q.h > TOP;
   S().tracks.forEach((tr, t) => {
-    const channel = at.of(`t${t}.strip`), n = seen(channel) ? rowsIn(channel.w, channel.h) : 0;
+    const channel = at.of(`t${t}.strip`), n = seen(channel) ? rowsIn(t, channel.w, channel.h) : 0;
     if (n) {
       const slim = narrow(channel.w, channel.h);
       out.push([`strip${t}.${n}${slim ? '.slim' : ''}`, channel, () => strip(t, n, slim)]);
@@ -108,9 +109,12 @@ function cards(at, edge) {
       if (seen(q)) out.push([`fx${t}.${slot}`, q, () => knobs({ t, slot }, x)]);
     });
   });
-  S().fx.forEach((f, i) => {
-    const q = at.of('bus' + i), foot = seen(q) && busy(f) ? footOf(q.w, q.h) : 0;
-    if (foot) out.push(['bus' + i, { ...q, y: q.y + q.h - foot, h: foot }, () => knobs({ fx: i }, f)]);
+  S().buses.forEach((b, i) => {
+    const q = at.of('bus' + i), l = (b.inserts || []).map((x, slot) => ({ x, slot })).filter(e => busy(e.x));
+    if (seen(q)) busBox(q, l.length).slots.forEach((box, j) => {
+      const foot = footOf(box.w, box.h), { x, slot } = l[j];
+      if (foot) out.push([`bus${i}.${slot}`, { ...box, y: box.y + box.h - foot, h: foot }, () => knobs({ g: i, slot }, x)]);
+    });
   });
   const whole = at.of('master');
   if (seen(whole) && whole.w >= 96 && whole.h >= 220) out.push(['master', whole, master]);
@@ -156,9 +160,9 @@ function put(box, at, edge) {
 function labelOf(id) {
   const [, kind, n, slot] = /^([a-z]+)(\d*)\.?(\d*)/.exec(id);
   if (kind === 'master') return msg('daw-master');
-  if (kind === 'bus') return g.nice(S().fx[n].type);
+  if (kind === 'bus') return g.busName('bus' + n) + ', ' + g.nice(S().buses[n].inserts[slot].type);
   return kind === 'fx' ? nameOf(n) + ', ' + g.nice(S().tracks[n].inserts[slot].type) : nameOf(n);
 }
-return { put, footOf };
+return { put, footOf, busBox };
 };
 })(window);

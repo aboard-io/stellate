@@ -31,6 +31,8 @@ function createStage(root, o) {
     // Where a person scrolled to. A box that has become larger may not go as far: that is not a person's doing, and is not kept
     el.addEventListener('scroll', (/** @type {Event} */ e) => {
       const t = /** @type {Element} */ (e.target), was = f.scrolls.get(t);
+      // (one that was drawn again is another element: the one before is let go, with all that was in it)
+      if (!was) for (const old of f.scrolls.keys()) if (!old.isConnected) f.scrolls.delete(old);
       if (f.resting || !(t instanceof Element)) return;
       const at = (/** @type {number} */ now, /** @type {number} */ most, /** @type {number} */ before) => now >= most - 1 && before > now ? before : now;
       f.scrolls.set(t, [at(t.scrollLeft, t.scrollWidth - t.clientWidth, was?.[0] ?? 0), at(t.scrollTop, t.scrollHeight - t.clientHeight, was?.[1] ?? 0)]);

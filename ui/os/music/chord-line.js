@@ -40,7 +40,7 @@ const degreeAt = (r, s, up) => {
   for (const sign of up ? ['', '#', 'b'] : ['', 'b', '#']) for (const d of H.DEGREES) if (mod(H.rootPc({ deg: sign + d }, s) - (s.key || 0)) === mod(r)) return sign + d;
   return 'I';
 };
-/** figures under a numeral: V65 is V7 with its third lowest @type {Record<string, [number, string]>} */
+/** figures under a numeral: V65, or V6/5, is V7 with its third lowest @type {Record<string, [number, string]>} */
 const FIGURES = { 6: [1, ''], 64: [2, ''], 65: [1, '7'], 43: [2, '7'], 42: [3, '7'] };
 
 /** one chord as it is typed, with no length, or null @param {string} word @param {KeyScale} s @returns {Chord | null} */
@@ -59,7 +59,7 @@ function one(word, s) {
   /** @type {Chord | null} */ let c = null; let inv = 0;
   // (a degree goes first: no chord's letter is an I or a V)
   if (d) {
-    const fig = /^(maj|M|[o\u00b0\u00ba]|dim|[h\u00f8\u00d8])?(64|65|43|42)$|^([o\u00b0\u00ba]|dim)?(6)$/.exec(d[2]), under = fig && (fig[2] || fig[4]), rest = under ? (fig[1] || fig[3] || '') + FIGURES[under][1] : d[2], low = /[iv]/.test(d[1]), q = low ? small(rest) : H.parseKind(rest); if (under) inv = FIGURES[under][0];
+    const fig = /^(maj|M|[o\u00b0\u00ba]|dim|[h\u00f8\u00d8])?(64|65|43|42)$|^([o\u00b0\u00ba]|dim)?(6)$/.exec(d[2].replace(/([64])\/([2-5])$/, '$1$2')), under = fig && (fig[2] || fig[4]), rest = under ? (fig[1] || fig[3] || '') + FIGURES[under][1] : d[2], low = /[iv]/.test(d[1]), q = low ? small(rest) : H.parseKind(rest); if (under) inv = FIGURES[under][0];
     if (q) c = { deg: d[1].replace(/[iv]+/, x => x.toUpperCase()), q, beats: 4 };
   } else if (num) {
     // (numbers, as bands in Nashville write them: a bare one is the key's own chord there)
@@ -138,10 +138,10 @@ function part(text, s, bar, out) {
       for (let i = 0; i < many; ++i) l.push({ c: { ...c }, w });
     }
     if (!l.length) continue;
-    const all = shared ? l.reduce((v, x) => v + x.w, 0) : 1, put = l.map(x => ({ ...x.c, beats: Math.round(x.w / all * bar * 4) / 4 }));
+    const all = shared ? l.reduce((v, x) => v + x.w, 0) : 1, put = l.map(x => ({ ...x.c, beats: H.beat(x.w / all * bar) }));
     if (put.some(c => c.beats < 0.25)) return ['A chord is too short to play. Use fewer chords in this bar or give it more time.', cell[0]];
-    // (thirds of a bar do not come out in sixteenths: the last one takes what is left)
-    if (shared) put[put.length - 1].beats += bar - put.reduce((v, c) => v + c.beats, 0);
+    // (fifths of a bar do not come out in quarters or thirds of a beat: the last one takes what is left)
+    if (shared) { const last = put[put.length - 1]; last.beats = Math.round((last.beats + bar - put.reduce((v, c) => v + c.beats, 0)) * 12) / 12; }
     if (shared) out.push(put); else out.push(...put.map(c => [c]));
   }
   return null;

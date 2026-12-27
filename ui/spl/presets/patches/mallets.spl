@@ -260,8 +260,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Wavetable bells", cat: "Mallets", group: "Bells", tags: ["strike"],
-  about: "A wavetable of bells, plain and long.",
+  name: "Long bell waves", cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "A wave cube of bells, plain and long.",
   patch: {
     cut: 94, keytrack: 35, panMode: 3,
     ops: [

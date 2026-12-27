@@ -121,8 +121,10 @@ C.defs('global', [
     run: () => { if (own() && chart().state === 'STOPPED') return ownPlay(); A.transport('LOOP'); } },
   { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (a.lent?.playing()) return a.lent.play(); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
   { id: 'transport.rec', args: {}, label: 'RECORD', icon: 'rec', on: () => chart().armed || chart().state === 'RECORDING', gen: () => ({}),
+    next: c => (M.transport.rec ? [] : [...(A.takes?.of(c.t, c.p) || []).map((_, i) => ({ command: 'take.use', args: { i }, why: 'Keep this time round alone' })), { command: 'sel.all', args: {}, why: 'Then Quantise puts them on the grid' }]),
     tip: () => chart().state === 'RECORDING' ? 'Stop recording' : 'Record into the looping scene', run: () => {
       if (U.slider.comparing) C.exec('band.sliderCompare', { on: false }); // (it is the open song that is recorded into)
+      if (!M.transport.rec) A.takes?.began();
       A.transport('REC');
     } },
   // by the bar, for a page with a playhead of its own: play from one, go to one, or play some bars over and over
@@ -214,8 +216,8 @@ C.defs('global', [
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (!a.own && U.zones.learn) A.zoneLearn(a.n); if (a.own) M.liveNoteOn(c.t, a.n, a.vel || 100); else keyDown(c.t, a.n, a.vel || 100); U.sample.last = a.n; } if (a.tap || a.on === false) { if (a.own) M.liveNoteOff(c.t, a.n); else keyUp(c.t, a.n); } } },
   // presets, by where you are (A.presetPicker): only what fits
   { id: 'preset.load', args: { for: 'str', name: 'str', pad: 'int?', slot: 'int?', t: 'int?', op: 'int?' }, label: (c, a) => a.name || 'A PRESET', icon: 'star', when: (c, a) => !!A.presetPicker(a).named(a.name) && (a.for !== 'voice' || !!(A.hasVoice && A.hasVoice(c))) && (a.for !== 'pad' || (M.song.tracks[a.t != null ? a.t : U.track] || {}).mode === 3), // (a drum sound goes on a pad: a drum track's)
-    tip: (c, a) => { const pk = A.presetPicker(a), it = pk.named(a.name); return it && it.rec && it.rec.about ? /** @type {string} */ (it.rec.about) : it ? 'Load ' + it.name + (it.cat ? ' (' + it.cat + ')' : '') + ' into ' + ({ op: 'operator ' + 'ABCD'[a.op != null ? a.op | 0 : U.op | 0], kit: 'the kit', pad: 'pad ' + ((a.pad != null ? a.pad : U.pad) + 1), patch: 'the sound', insert: 'insert slot ' + ((a.slot || 0) + 1), fx: 'effect slot ' + 'ABC'[a.slot || 0], mangles: 'the mangles', grooves: 'the pattern', library: 'the pattern', voice: 'the singer' })[pk.for] : 'Load a preset'; }, // a preset with a note (its about: spec 37.1) says that instead
-    gen: (c, r) => { const fors = /** @type {PresetFor[]} */ (c.drum ? ['kit', 'pad'] : ['patch']).concat(['insert', 'fx', 'mangles', 'grooves', 'library', 'voice']), f = fors[Math.floor(r() * fors.length)], cx = { for: f, slot: f === 'fx' ? Math.floor(r() * 3) : 0, pad: f === 'pad' ? Math.floor(r() * 8) : undefined }, it = A.presetPicker(cx).items; return it.length ? Object.assign(cx, { name: it[Math.floor(r() * it.length)].name }) : null; },
+    tip: (c, a) => { const pk = A.presetPicker(a), it = pk.named(a.name); return it && it.rec && it.rec.about ? /** @type {string} */ (it.rec.about) : it ? 'Load ' + it.name + (it.cat ? ' (' + it.cat + ')' : '') + ' into ' + ({ op: 'operator ' + 'ABCD'[a.op != null ? a.op | 0 : U.op | 0], kit: 'the kit', pad: 'pad ' + ((a.pad != null ? a.pad : U.pad) + 1), patch: 'the sound', insert: 'insert slot ' + ((a.slot || 0) + 1), fx: a.slot != null ? A.busName(M.song, a.slot) : 'a bus of its own', mangles: 'the mangles', grooves: 'the pattern', library: 'the pattern', voice: 'the singer' })[pk.for] : 'Load a preset'; }, // a preset with a note (its about: spec 37.1) says that instead
+    gen: (c, r) => { const fors = /** @type {PresetFor[]} */ (c.drum ? ['kit', 'pad'] : ['patch']).concat(['insert', 'fx', 'mangles', 'grooves', 'library', 'voice']), f = fors[Math.floor(r() * fors.length)], cx = { for: f, slot: f === 'fx' ? undefined : 0, pad: f === 'pad' ? Math.floor(r() * 8) : undefined }, it = A.presetPicker(cx).items; return it.length ? Object.assign(cx, { name: it[Math.floor(r() * it.length)].name }) : null; },
     run: (c, a) => { const it = A.presetPicker(a).named(a.name); if (!it) return []; Host.say('Loaded ' + it.name); if (a.for === 'op' && A.opFromSet) A.opFromSet(a.op != null ? a.op | 0 : U.op | 0, it.name); return A.presetOps(a, it.rec); } }, // (an operator sound: its shape the radar's outline, 57.9)
   // a pattern heard before it is picked (a groove, THE LIBRARY's): once through, on the track's own sound at the song's
   // tempo; the pattern you have is not touched. Again, or another, stops the one playing
@@ -366,7 +368,7 @@ M.onEngineOps = (ops, label) => {
   }
   return ops.length > 0 && Doc.fromEngine(/** @type {Op[]} */ (ops), label);
 };
-M.onEngineSong = (song, label) => Doc.engineSong(song, label);
+M.onEngineSong = (song, label) => Doc.engineSong(song, label, !label || label === 'RECORDED' ? A.takes?.id() : 0);
 M.onHostSong = song => { C.exec('song.load', { song, fresh: true }); };
 M.standing = Doc.standing;
 M.follow = window.S88Ops.follow;

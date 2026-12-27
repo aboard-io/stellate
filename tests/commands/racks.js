@@ -465,5 +465,24 @@ module.exports = (H, assert) => {
         [[['tracks', 1, 'patch', 'rack', 0], 21]]);
     }
   };
+  T['rack: patched by the words on its panels, and says why it is silent'] = async () => {
+      C.exec('track.add', { mode: 0 }); const t = M.song.tracks.length - 1; A.U.track = t; await C.exec('op.modular', { k: 0, name: 'eurorack-empty' });
+      const R = window.S88Racks, g = () => window.S88RackTracks.rackOf(M.song, t).e.graph, cables = () => R.rackOf(g()).cables.map(c => `${c.a} ${c.from.name} > ${c.b} ${c.to.name}`), has = (...l) => { for (const x of l) assert(cables().includes(x), x + ' in ' + cables().join(' | ')); };
+      const run = (id, a = {}) => C.run(id, a), why = async () => (await run('rack.why')).gave;
+      assert.equal((await why()).sounds, true);
+      // a module goes into the cable, or in the place of another with its cables and its knobs
+      await run('rack.module', { name: 'LADDER', to: 'VCA IN 1' }); has('OSCILLATOR TRI > LADDER IN', 'LADDER OUT > VCA IN 1'); assert(!cables().includes('OSCILLATOR TRI > VCA IN 1'));
+      await run('rack.param', { name: 'LADDER CUTOFF', value: 2 }); await run('rack.module', { name: 'DIODE FILTER', instead: 'LADDER' }); has('OSCILLATOR TRI > DIODE FILTER IN', 'DIODE FILTER OUT > VCA IN 1');
+      assert.equal(R.rackOf(g()).modules.find(m => m.name === 'DIODE FILTER').knobs.find(k => k.name === 'CUTOFF').value, 2);
+      await run('rack.module', { name: 'COMPLEX OSC', instead: 'OSCILLATOR' }); has('COMPLEX OSC OUT > DIODE FILTER IN'); // (it has no TRI: its own way out)
+      // an envelope is started by the key
+      await run('rack.unwire', { at: 'VCA CV 1' }); const cut = await why(); assert.equal(cut.module, 'VCA'); assert.equal(cut.part, 'CV 1');
+      assert((await run(...cut.mend)).ok); assert.equal((await why()).sounds, true);
+      await run('rack.unwire', { at: 'VCA CV 1' }); await run('rack.module', { name: 'ENVELOPE', to: 'VCA CV 1' }); has('KEYS GATE > ENVELOPE GATE', 'ENVELOPE OUT > VCA CV 1');
+      await run('rack.param', { name: 'OUTPUT LEVEL 1', value: 0 }); const down = await why(); assert.equal(down.module, 'OUTPUT'); assert.equal(down.part, 'LEVEL 1'); await run(...down.mend); assert.equal((await why()).sounds, true);
+      // what there is not is said, with what there is
+      const no = await run('rack.wire', { from: 'VCA SQUARE', to: 'DIODE FILTER IN' }); assert(!no.ok); assert(/VCA has no output SQUARE. It has OUT 1/.test(no.why), no.why);
+      const self = await run('rack.module', { name: 'LFO', from: 'LFO' }); assert(!self.ok); assert(!R.rackOf(g()).modules.some(m => m.name === 'LFO'));
+  };
   return T;
 };

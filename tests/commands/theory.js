@@ -217,6 +217,18 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     assert(W.valid({ ...x, phrases: [[1], [q]] }));
     for (const p of [[1, q], [q, 1]]) assert(!W.valid({ ...x, phrases: [p] }));
   };
+  T['theory: a chosen tuning stays under a scale of the shelf that has all its notes on the keys'] = async () => {
+    await A.worldReady(); const name = () => M.song.tuning?.name || '';
+    for (const text of ['1/4 comma meantone', '19 equal']) {
+      blank(); await C.run('tuning.write', { text }); const was = name(); assert(was);
+      await C.run('theory.use', { id: 'scale/arab/ajam' }); assert.strictEqual(name(), was); assert.strictEqual(M.song.theory.scale, 'scale/arab/ajam');
+      await C.run('scale.write', { text: 'D dorian' }); assert.strictEqual(name(), was);
+      await C.run('theory.clear', { what: 'scale' }); assert.strictEqual(name(), was);
+    }
+    // (one between the keys brings its own, which goes with it)
+    blank(); await C.run('tuning.write', { text: 'just' }); await C.run('theory.use', { id: 'scale/arab/bayati' }); assert.strictEqual(name(), 'Bayati');
+    await C.run('scale.write', { text: 'D dorian' }); assert.strictEqual(name(), '');
+  };
   T['theory: tuning phrases keep note lengths, filled tracks use mode 0, and a learner tuning saves and can be used again'] = async () => {
     const start = JSON.stringify(M.song), Room = A.pitchRoom, wasPatience = Room.patience;
     Room.patience = 0;

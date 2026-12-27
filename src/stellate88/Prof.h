@@ -22,7 +22,7 @@ struct CpuReport {
     double voices[numTracks] = {}; // each track's voices, or its AUDIO clips
     double inserts[numTracks] = {}; // each track's inserts and split pads (the MXA-88's and the DSP-88's pack)
     double strips = 0;      // the desk's trim, the REMIX on a track, the strips and their sends
-    double groups = 0;      // the GROUP buses
+    double groups = 0;      // the bus buses
     double sends = 0;       // the DSP-88's three send slots
     double master = 0;      // the master section, its REMIX, its limiter
     bool parts = false;     // the parts were timed through this whole window (else voices to master are 0)

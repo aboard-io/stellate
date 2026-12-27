@@ -164,7 +164,7 @@ function first(q, t, p) {
   q.gone = () => {
     const pat = S().tracks[t]?.patterns[p], long = (performance.now() - began) / (60000 / S().bpm) * G.perBar(tr) / 4;
     if (!pat || n < 0) return;
-    C.exec('note.add', { notes: [{ s: 0, n, l: tr.mode === 3 ? 1 : clamp(Math.round(long), 1, pat.len), v: q.v }] });
+    C.exec('note.add', { notes: [{ s: 0, n, l: tr.mode === 3 ? 1 : clamp(Math.round(long), 1, pat.len), v: q.v }] }, { merge: 'take+' + (A.takes?.id() || 0) });
   };
   if (q.up) q.gone();
 }

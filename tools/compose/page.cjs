@@ -21,7 +21,7 @@ const DESK = [
   ['.song', { h: null }], ['.song > .surface', { h: null, scroll: 'y' }], ['.arr', { h: 540, row: true }], ['.song .left', { w: 230, h: null }], ['.rowtop', { h: 48, row: true }], ['.song .lane', { h: null }], ['.head', { h: 60, row: true }], ['.head > *', { h: null }],
   ['.dockhead', { h: 42, row: true }], ['.dktabs', { w: 210, h: 42, row: true }], ['.dkof', { w: 160 }], ['.mvbar', { row: true }], ['.pl-seg', { w: 78, row: true }], ['.dktools', { w: 260, row: true }],
   ['.draw', { h: 372 }], ['.mxwrap', { h: 372, row: true, pad: 6, gap: 6 }], ['.mxwrap > .body', { h: null, w: 0 }],
-  ['.mxall', { h: null, row: true, gap: 3, scroll: 'x' }], ['.mxlast', { w: 460, h: null, row: true, gap: 3, scroll: 'x' }], ['.mxst', { w: 108, h: null }], ['.mxst.ofkit', { w: 84 }],
+  ['.mxall', { h: null, row: true, gap: 3, scroll: 'x' }], ['.mxbuses', { w: 372, h: null, row: true, gap: 3, scroll: 'x' }], ['.mxlast', { w: 114, h: null, row: true }], ['.mxst', { w: 108, h: null }], ['.mxst.ofkit', { w: 84 }],
   ['.mxi', { row: true }], ['.mxi .on', { w: 18 }], ['.mxr.out', { h: 24 }], ['.mxgo', { h: 48, row: true, scroll: 'x' }], ['.mxs, .panr', { h: 30 }], [':is(.panr, .mxs, .mxi) .rg', { h: 24 }], ['.mxst .keys', { h: 30, row: true }], ['.mxf', { h: null, row: true }], ['.mxf *', { h: null }],
   ['.body', { h: null, row: true, gap: 12, pad: 12, scroll: 'x' }], ['.card, .g-el', { h: null, w: 150 }], ['.dvplus', { w: 30 }],
   ['header, h3, .fst-top', { h: 30, row: true }], ['.g-secs, .g-in', { h: null, row: true }], ['.g-sec, .g-cells, .g-body, .g-body > *', { h: null }],
@@ -68,14 +68,16 @@ async function page({ phone = false, song = null, title = '' } = {}) {
       const f = String(e.src || e.getAttribute('src')).replace(/[?#].*/, '');
       // (the columns and the previews of the finder are drawings: its first list and its search are here without them)
       if (!/\.mjs$|^library-(source|view)/.test(f)) try { vm.runInContext(read(f), W, { filename: f }); } catch (x) { faults.push(f + ': ' + x.message); }
-      setImmediate(() => { e.onload?.({ type: 'load' }); e.dispatchEvent(new W.Event('load')); });
-    } else if (e?.tagName === 'LINK') setImmediate(() => { e.onload?.({ type: 'load' }); e.dispatchEvent(new W.Event('load')); });
+      setImmediate(() => e.dispatchEvent(new W.Event('load')));
+    } else if (e?.tagName === 'LINK') setImmediate(() => e.dispatchEvent(new W.Event('load')));
   };
   Node.prototype.appendChild = function (e) { this.append(e); return e; };
   for (const f of ['faults.js', 'music-labels.js', 'keymaps.js', ...JSON.parse(read('page.json')).files]) {
     if (NOT_HERE.test(f)) continue;
     try { vm.runInContext(read(f), W, { filename: f }); } catch (e) { faults.push(f + ': ' + e.message); }
   }
+  // (a part of the page that is not there is a fault to be told, not a riddle later)
+  if (!W.S88Daw) throw Error('the page did not start: ' + faults.slice(0, 5).join(' | '));
   if (song) await song(b); else await b.C.run('song.init');
 
   const { el } = g, make = (tag, cls) => { const e = el(tag); e.setAttribute('class', cls); return e; };
@@ -127,8 +129,6 @@ async function page({ phone = false, song = null, title = '' } = {}) {
   G.browse = W.S88Browse(G); const openSong = G.openSong;
   Object.assign(G, { paint, tick: 0, enter: noop, leave: noop, openPlace: noop, openClip: noop, handAt: noop, onMap: () => false, shelvesChanged: noop, trackSaid: () => '',
     openSong: (...a) => { const r = openSong(...a); paint(); return r; }, heardNow: () => finder?.paint(),
-    groupName: i => { const n = String(S().groups[i]?.name || ''); return !n || /^(SUB|GROUP) \d$/.test(n) ? W.S88L10n.t('mixing-group', { index: i + 1 }) : G.nice(n); },
-    busName: id => id === 'master' ? W.S88L10n.t('daw-master') : id.startsWith('group') ? G.groupName(+id.slice(5)) : G.nice(S().fx[id.slice(3)]?.type || ''),
     isEmpty: () => S().tracks.every(tr => !tr.clips?.length && tr.patterns.every(q => !q.notes.length)), track: () => S().tracks[U().t] || S().tracks[0],
     find: id => finder.open(id, ''), toSounds: t => { if (t != null) U().t = t; finder.replace(G.track().mode === 3 ? 'sounds.drum-kits' : 'sounds'); } });
   U().toSounds = G.toSounds;

@@ -17,7 +17,7 @@ const TOOLS = [
   { name: 'MUSIC EFFECT DESIGN', icon: 'link', ready: true, about: 'INSERT EFFECTS' },
   { name: 'MANGLER DESIGN', icon: 'pMangle', ready: true, about: 'NOTE MANGLES' },
   { name: 'WIPE DESIGN', icon: 'vidSplice', ready: true, about: 'VIDEO WIPES' },
-  { name: 'VOICE DESIGN', icon: 'pSound', ready: true, about: 'WAVETABLES' },
+  { name: 'VOICE DESIGN', icon: 'pSound', ready: true, about: 'Wave cubes' },
   { name: 'SCRIPT', icon: 'shText', ready: true, about: 'SCRIPTS' }, // (53: os/app/spl.js)
 ];
 A.DESIGN_TOOLS = TOOLS;
@@ -137,7 +137,7 @@ A.designFlush = id => {
   if (p.ported) e.ported = p.ported;
   window.S88Doc.dispatch([O.set(['micro', i], e)].concat(reprint(M.song, i, e)), { label: 'DESIGN' });
 };
-// ---- VOICE DESIGN (section 49): a design printed into a wavetable set of the song's, its frames as the core's DSP-88
+// ---- VOICE DESIGN (section 49): a design printed into a wave cube of the song's, its frames as the core's DSP-88
 // runs it over a cycle (S88Micro.voiceFrames), the set marked with the design it came from
 /** @type {(p: MicroProg) => string[] | null} */
 const voiceFrames = p => p.wave && !p.error ? A.designVoiceFrames(p).map(D.frameToB64) : null;
@@ -282,7 +282,7 @@ const addDesign = (/** @type {CommandCtx} */ c, /** @type {MicroProg} */ e, /** 
   return [O.set(['micro'], list.concat([e]))];
 };
 const okProg = (/** @type {CommandCtx} */ c) => !!A.designProg(c.s);
-/** the song's wavetable sets (song.tables) */
+/** the song's wave cubes (song.tables) */
 const tabs = (/** @type {Song} */ s) => /** @type {{ name: string, frames: string[], dims?: number[], design?: number }[]} */ ((/** @type {any} */ (s)).tables || []);
 /** what OPEN THE MACHINE'S offers, by tool: its effects (MUSIC), its sources and the clip's effects (VIDEO), the wipe ROM's families (WIPE) */
 const openOpts = () => toolNow() === 'VOICE' ? Object.keys(MC.VOICES).map(k => ({ label: k, hint: MC.readsShape(MC.VOICES[k].graph) ? '16 FRAMES' : 'A WAVE', tip: D_(MC.VOICES[k]) }))
@@ -384,7 +384,7 @@ A.voiceTargetError=(c,i)=>{
   if (c.drum && !c.tr.kit?.[U.pad]) return 'Choose a drum pad';
   if (!A.patch()?.ops?.[U.op]) return 'Choose an operator';
   const sets=tabs(c.s);
-  if (sets.length>=64 && (i==null || !sets.some(x=>x.design===i))) return 'Wavetable bank full';
+  if (sets.length>=64 && (i==null || !sets.some(x=>x.design===i))) return 'Wave cube bank full';
   return '';
 };
 /** @param {CommandCtx} c @param {MicroProg} p @param {number} i @param {string[]} frames */
@@ -575,7 +575,7 @@ C.defs('design', [
         for (const k of Object.keys(o)) if (k !== 'mangles' && k !== 'notes' && o[k] && typeof o[k] === 'object') walk(o[k], path.concat(Array.isArray(o) ? +k : k), depth + 1);
       };
       c.s.tracks.forEach((t, k) => walk(t, ['tracks', k], 0));
-      // and every wavetable set printed from a voice: its frames kept, a drawn set now (-1), the later ones one down
+      // and every wave cube printed from a voice: its frames kept, a drawn set now (-1), the later ones one down
       tabs(c.s).forEach((t, k) => { if (t.design != null && t.design >= i) ops.push(O.set(['tables', k, 'design'], re(t.design))); });
       U.design.prog = Math.max(0, i - 1); U.design.sel = '';
       const h = A.designsHere({ ...c.s, micro: list }); if (h.length && !h.some(([k]) => k === U.design.prog)) U.design.prog = h[h.length - 1][0];
@@ -866,7 +866,7 @@ A.effectTargets = () => {
       add({t,pad}, pd?.strip?.inserts || [], (t+1) + ' PAD ' + (pad+1) + ' ' + A.padName(tr,pad));
     });
   });
-  song.groups?.forEach((group,g) => add({g}, group.inserts || [], A.plainBus(group.name, g) ? group.name : 'BUS ' + (g+1) + ' ' + group.name));
+  song.buses?.forEach((bus,g) => add({g}, bus.inserts || [], bus.name));
   add({g:-1}, song.mix?.inserts || [], 'MASTER');
   const picked = list.find(q => q.where.t === sel.t && q.where.pad === sel.pad &&
     q.where.g === sel.g && q.where.slot === U.mix.slot);

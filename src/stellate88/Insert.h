@@ -120,6 +120,8 @@ public:
     // when the slot high-passes its key), or nullptr: the track itself as ever. The key's high-pass (s.keyHp) is run here.
     void process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* tapSink = nullptr);
     void reset();
+    void restart(); // at PLAY: a reverb's, an echo's or a chorus's oscillators where a new one's start (its tail rings on)
+    void atOnce() { whole = true; } // the next effect to come is at its MIX from its first sample: nothing was heard here before it
     // A send slot's program as an insert (HALL .. PHASER) runs on a FxSlotProc of its own, with the send's delay memory:
     // made for that one program, off the audio thread (Engine::setSnapshot calls this), and taken up by
     // process() (until then the insert passes the track dry).
@@ -247,6 +249,7 @@ private:
     std::atomic<FxSlotProc*> spare { nullptr }, hostSpent { nullptr };
     std::atomic<bool> hosted { false };
     int hostFor = 0; // (provision's: the program it was last made for)
+    bool whole = false; // (atOnce)
     float tw[2][256] = {};
     int lat = 0;
     PdcSlot testLine, userDry, bypassLine;
@@ -338,14 +341,16 @@ private:
     int fade = 0;
 };
 
-class TrackStrip { // level, pan and mute into the main mix (or a GROUP, a pad's track); the sends
+class TrackStrip { // level, pan and mute into the main mix (or a bus, a pad's track); the sends
 public:
-    // pre (section 35): bit k, send k is taken before the fader and the pan (still cut by the mute)
+    // sendL, sendR: each bus's input (nullptr: no such bus). pre (section 35): bit k, send k is taken before the fader and the
+    // pan (still cut by the mute). open: false, nothing of it reaches where it goes, and its sends do (a solo of a bus it
+    // sends to)
     void process(const float* L, const float* R, float level, float pan, bool muted, const float* sends,
                  float* mainL, float* mainR, float* const* sendL, float* const* sendR, float* outL, float* outR, int n, double sr, int pre = 0,
-                 const float* drive = nullptr, bool source = true);
+                 const float* drive = nullptr, bool source = true, bool open = true);
     float peak = 0;
-    void reset() { settled = false; gl = gr = gm = -1; wHp = 0; for (auto& g : gs) g = -1; }
+    void reset() { settled = false; gl = gr = gm = mo = -1; wHp = 0; for (auto& g : gs) g = -1; }
     // WIDTH (section 3.1), before the level and pan: the side (L-R)/2 times width/100 up to 100; past it, the side above
     // 150 Hz is raised (to twice at 200), so the lows stay where they were and the mono sum (L+R) never changes
     void width(float* L, float* R, float width, int n, double sr);
@@ -356,8 +361,8 @@ public:
 
 private:
     float wNow = 1, wHp = 0;
-    float gl = -1, gr = -1, gm = -1, gs[numFx] = { -1, -1, -1, -1, -1, -1, -1, -1 };
-    float tl0 = 0, tr0 = 0, ts0[numFx] = {}, mt0 = -1; // the last block's targets: this block's glide from them
+    float gl = -1, gr = -1, gm = -1, mo = -1, gs[numBuses] = {};
+    float tl0 = 0, tr0 = 0, ts0[numBuses] = {}, mt0 = -1; // the last block's targets: this block's glide from them
     bool settled = false; // every glide stood still through the last block: with silence in, there is nothing to do
 };
 

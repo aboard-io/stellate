@@ -183,6 +183,7 @@ const goesOn = o => !!o.merge && !look && !trial && history.at(-1)?.merge === o.
 // consecutive dispatches with the same key are one undo step, a drag), trial: it is only tried (see below)}. Returns true
 // when applied.
 Doc.dispatch = (ops, o = {}) => {
+  ops = O.ours(ops);
   if (!ops || !ops.length) return false;
   if (away && o.source === 'remote') { late.push(() => { Doc.dispatch(ops, o); }); return true; }
   if (o.source !== 'engine' && Doc.refuseEdit?.()) return false;
@@ -504,8 +505,8 @@ Doc.end = same => { if (quiet === 1 && !same) Doc.sync(); if (quiet > 0) --quiet
 // the oldest steps let go past the limit, but never inside a run: a script of 180 commands in a session with a full
 // history is still one undo step (Doc.collapse counts from where the run began, and lets go after)
 function trim() { if (!quiet && !held) while (history.length > LIMIT) gone.add(/** @type {HistoryEntry} */ (history.shift())); }
-// the end of a gesture: the next dispatch with the same merge key starts a new undo step
-Doc.seal = () => { const top = history[history.length - 1]; if (top) top.merge = null; };
+// the end of a gesture: the next dispatch with the same merge key starts a new undo step. (A key let go is not the end of a recording)
+Doc.seal = () => { const top = history[history.length - 1]; if (top && !top.merge?.startsWith('take+')) top.merge = null; };
 // a gesture under one hand (a knob turned): MARK where it starts, GATHER when it is let go, and all the hand did between is one
 // step. What the engine recorded meanwhile (notes) is no part of it, and comes under it: undo takes the turn back, then the notes
 Doc.mark = () => { Doc.seal(); return { songs, after: history[history.length - 1] || null }; };
@@ -679,11 +680,12 @@ Doc.clearHistory = () => { Doc.sync(); history.length = 0; future.length = 0; };
 // the engine's edits: host automation and the pattern playing (no undo step), recorded notes (one)
 Doc.fromEngine = (ops, label) => Doc.dispatch(ops, { label: label || 'ENGINE', history: !!label, source: 'engine' });
 // the engine's song (after recording or slicing): the difference, as ops
-Doc.engineSong = (song, label) => {
+// TAKE: which recording it was. All that is played into one recording is one step, so Undo takes the recording back
+Doc.engineSong = (song, label, take) => {
   const next = S.migrate(song);
   const ops = O.diff(M.song, next);
   if (!ops.length) return false;
-  return Doc.dispatch(ops, { label: label || 'RECORDED', source: 'engine' });
+  return Doc.dispatch(ops, { label: label || 'RECORDED', source: 'engine', merge: take ? 'take+' + take : null });
 };
 Doc.shadowEquals = () => O.equal(shadow, M.song);
 Doc._shadow = () => shadow; // for the tests: what the kernel last saw

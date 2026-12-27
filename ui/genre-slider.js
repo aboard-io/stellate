@@ -60,6 +60,7 @@ function resolveDeps(deps) {
   if (!M || !band) throw new Error('S88GenreSlider needs S88 and S88.band');
   return { M, band, S };
 }
+const sendsOf = () => root.S88SendsToBuses || require('./os/doc/sends-to-buses.js');
 
 /** @param {number} pos
  * @param {Partial<Record<GenreSliderLayerId, number>> | null} [overrides]
@@ -299,8 +300,8 @@ function makeTarget(deps, spec, seed = 1) {
   const gB = wPct > 0 ? band.genre(nameB) : null;
   if (wPct > 0 && !gB) throw new Error('Unknown blend genre: ' + nameB);
 
-  const refA = band.build(null, { genre: nameA, seed: sd });
-  const refB = gB ? band.build(null, { genre: nameB, seed: sd }) : null;
+  const refA = sendsOf().asBuses(band.build(null, { genre: nameA, seed: sd }));
+  const refB = gB ? sendsOf().asBuses(band.build(null, { genre: nameB, seed: sd })) : null;
   const w = wPct / 100;
 
   const scaleA = band.scaleOfGenre(nameA) || 'MAJOR';
@@ -329,7 +330,10 @@ function makeTarget(deps, spec, seed = 1) {
   const meterId = w > 0.6 && gB ? (gB.meter || '44') : (gA.meter || '44');
   const pulse = band.pulse(meterId);
 
-  // Role tracks from refA and refB
+  // Role tracks from refA and refB, sending to the buses of the one whose mix it is
+  const mixRef = w >= 0.6 && refB ? refB : refA;
+  /** @param {any} ref @param {number} t */
+  const taken = (ref, t) => { const tr = clone(ref.tracks[t]); if (ref !== mixRef) tr.sends = sendsOf().sent(tr.sends, sendsOf().like(ref, mixRef), mixRef.buses.length); return tr; };
   /** @param {any} ref */
   const byRole = ref => {
     const m = band.membersOf(ref), out = [-1, -1, -1, -1];
@@ -343,15 +347,15 @@ function makeTarget(deps, spec, seed = 1) {
   const hasDrumsB = !!(refB && rB[0] >= 0 && mainPattern(refB, rB[0])?.notes?.length);
   const drumRef = (hasDrumsB && (!hasDrumsA || w >= 0.65)) ? refB : (hasDrumsA ? refA : null);
   const drumTrackIdx = drumRef === refB ? rB[0] : (drumRef ? rA[0] : -1);
-  const drumTrack = drumRef && drumTrackIdx >= 0 ? clone(drumRef.tracks[drumTrackIdx]) : null;
+  const drumTrack = drumRef && drumTrackIdx >= 0 ? taken(drumRef, drumTrackIdx) : null;
   const drumPattern = drumRef && drumTrackIdx >= 0 ? clone(mainPattern(drumRef, drumTrackIdx)) : null;
 
   // Bass & chords & lead reference tracks (when mixing Jazz + Dastgah at 35..75%, keep rhythm section
   // from primary and colour chords/lead from secondary)
   /** @param {number} role */
   const pickTrack = role => {
-    const tA = rA[role] >= 0 ? refA.tracks[rA[role]] : null;
-    const tB = refB && rB[role] >= 0 ? refB.tracks[rB[role]] : null;
+    const tA = rA[role] >= 0 ? taken(refA, rA[role]) : null;
+    const tB = refB && rB[role] >= 0 ? taken(refB, rB[role]) : null;
     if (!tB) return tA ? clone(tA) : null;
     if (!tA) return clone(tB);
     if (role === 0) return drumTrack ? clone(drumTrack) : clone(tA);
@@ -382,9 +386,7 @@ function makeTarget(deps, spec, seed = 1) {
     (gA.walk ? 'walking' : gB?.practice === 'flexible' && w >= 0.7 ? 'drone' : 'root');
   const compStyle = (w >= 0.65 && gB?.comping?.style) || gA.comping?.style || 'plain';
   const plan = (w >= 0.6 && gB?.plan) || gA.plan || 'SONG';
-  const mixRef = w >= 0.6 && refB ? refB : refA;
-  const fx = clone(mixRef.fx || []);
-  const fxOrder = mixRef.fxOrder ? clone(mixRef.fxOrder) : null;
+  const buses = clone(mixRef.buses || []);
   const mix = clone(mixRef.mix || {});
 
   const name = gB ? `${nameA} + ${nameB} (${wPct}%)` : nameA;
@@ -410,8 +412,7 @@ function makeTarget(deps, spec, seed = 1) {
     drumTrack,
     drumPattern,
     roleTracks,
-    fx,
-    fxOrder,
+    buses,
     mix,
     genreA: gA,
     genreB: gB,
@@ -1413,6 +1414,7 @@ function applyFormMix(out, target, v, tune) {
   };
   const f = v / 100;
   const parts = [];
+  const Q = sendsOf(), into = Q.takeReturns(out, { buses: target.buses, tracks: [] }), many = out.buses.length;
 
   out.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ ti) => {
     if (tr.mode === 4) return;
@@ -1420,10 +1422,8 @@ function applyFormMix(out, target, v, tune) {
     const rt = target.roleTracks[role];
     if (!rt) return;
     if (Array.isArray(rt.sends)) {
-      const cur = Array.isArray(tr.sends) ? tr.sends.slice() : [0, 0, 0];
-      while (cur.length < 3) cur.push(0);
-      tr.sends = cur.map((/** @type {number} */ x, /** @type {number} */ i) =>
-        clamp(Math.round(lerp(x, rt.sends[i] ?? x, f)), 0, 100));
+      const goal = Q.sent(rt.sends, into, many);
+      tr.sends = goal.map((/** @type {number} */ x, /** @type {number} */ i) => clamp(Math.round(lerp((tr.sends || [])[i] || 0, x, f)), 0, 100));
     }
     if (typeof rt.pan === 'number') {
       tr.pan = clamp(Math.round(lerp(tr.pan || 0, rt.pan, f)), -100, 100);
@@ -1437,13 +1437,7 @@ function applyFormMix(out, target, v, tune) {
   });
   parts.push(`sends & pan ${v}% toward ${target.name}`);
 
-  if (Array.isArray(target.fx) && target.fx.length >= 3) {
-    out.fx = clone(target.fx);
-    if (target.fxOrder && target.fxOrder.length === out.fx.length) {
-      out.fxOrder = clone(target.fxOrder);
-    } else {
-      delete out.fxOrder;
-    }
+  if (target.buses.length) {
     out.mix = Object.assign({}, out.mix || {}, {
       glue: clamp(Math.round(lerp(out.mix?.glue || 0, target.mix?.glue || 0, f)), 0, 100),
       tape: clamp(Math.round(lerp(out.mix?.tape || 0, target.mix?.tape || 0, f)), 0, 100),

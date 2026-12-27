@@ -53,7 +53,7 @@ Table: Commands on this page
 | [`lfo.step`](#lfo-step) | Sets the level of one step of a drawn LFO. |
 | [`lfo.steps`](#lfo-steps) | Sets how many steps a drawn LFO has. |
 | [`lfo.sync`](#lfo-sync) | Ties the length of an LFO's cycle to the tempo, or leaves it free. |
-| [`lfo.table`](#lfo-table) | Chooses the wavetable set that an LFO reads its shape from. |
+| [`lfo.table`](#lfo-table) | Chooses the wave cube that an LFO reads its shape from. |
 | [`lfo.uni`](#lfo-uni) | Switches an LFO between two ranges: from -1 to 1 around the value, or from 0 to 1 on one side of it. |
 | [`lfo.wait`](#lfo-wait) | How long after the note the LFO begins. |
 | [`lfo.wander`](#lfo-wander) | Makes a path that wanders slowly around an LFO's place in its set, and routes it to the LFO's shape. |
@@ -659,7 +659,7 @@ song.tracks[2].patch.mod[0].src: was 0, now 16
 and 10 more changes
 ```
 
-See also: [`filter.record`](cmd-modulation.md#filter-record), [`cube.wander`](cmd-op.md#cube-wander), [Filters](../filters.md).
+See also: [`filter.record`](cmd-modulation.md#filter-record), [`cube.wander`](cmd-table.md#cube-wander), [Filters](../filters.md).
 
 ## lfo.delay
 
@@ -1165,14 +1165,14 @@ See also: [`lfo.rate`](cmd-modulation.md#lfo-rate), [`lfo.retrig`](cmd-modulatio
 lfo.table k=WHOLE value=NUMBER
 ```
 
-Chooses the wavetable set that an LFO reads its shape from. The shape becomes CUBE for every set but LFO SHAPES.
+Chooses the wave cube that an LFO reads its shape from. The shape becomes CUBE for every set but LFO SHAPES.
 
 Table: Arguments of lfo.table
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
-| `value` | number | Yes | a set in the list |  | The place of the set in the list of [wavetable sets](ref-wavetables.md), counted from 0, or its name in quotes. |
+| `value` | number | Yes | a set in the list |  | The place of the set in the list of [wave cubes](ref-wavetables.md), counted from 0, or its name in quotes. |
 
 ```spl alone
 track.select t=2
@@ -1184,7 +1184,7 @@ song.tracks[2].patch.lfo[0].shape: was 0, now 13
 song.tracks[2].patch.lfo[0].table: was "LFO SHAPES", now "ANALOG CUBE"
 ```
 
-See also: [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.shape`](cmd-modulation.md#lfo-shape), [`cube.try`](cmd-op.md#cube-try).
+See also: [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.shape`](cmd-modulation.md#lfo-shape), [`cube.try`](cmd-table.md#cube-try).
 
 ## lfo.uni
 
@@ -1258,7 +1258,7 @@ song.tracks[2].patch.paths: added a list of 1
 and 1 more changes
 ```
 
-See also: [`lfo.record`](cmd-modulation.md#lfo-record), [`filter.wander`](cmd-modulation.md#filter-wander), [`cube.wander`](cmd-op.md#cube-wander).
+See also: [`lfo.record`](cmd-modulation.md#lfo-record), [`filter.wander`](cmd-modulation.md#filter-wander), [`cube.wander`](cmd-table.md#cube-wander).
 
 ## mod.add
 
@@ -1542,7 +1542,7 @@ See also: [`mod.src`](cmd-modulation.md#mod-src), [`mod.amt`](cmd-modulation.md#
 ## mod.wire
 
 ```text
-mod.wire src=WHOLE|TEXT dst=TEXT amt=NUMBER [one=TRUE] [lfo=MAP]
+mod.wire src=WHOLE|TEXT dst=TEXT amt=NUMBER [one=TRUE] [lfo=MAP] [key=TEXT]
 ```
 
 Makes a route from a source to a destination. When a route joins the two already, it takes the new amount.
@@ -1556,6 +1556,7 @@ Table: Arguments of mod.wire
 | `amt` | number | Yes | -100 to 100 |  | The amount. Less than 0 turns the movement upside down. |
 | `one` | true or false | No |  |  | `true` makes this the only route to the destination: the others to it are taken away. With an amount of 0, the route goes. |
 | `lfo` | map | No |  |  | Settings for the LFO the route comes from, by name, such as `rate` or `shape`. It is used when the source is an LFO. |
+| `key` | string | No |  |  |  |
 
 Needs: a free route: a sound has 32.
 

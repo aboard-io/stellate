@@ -12,6 +12,7 @@
 .fxm-r { display: flex; border-radius: 6px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
 .pl .fxm-r > button { display: flex; align-items: center; min-height: var(--high); border-radius: 6px; background: none }
 .pl .fxm-r > button:first-child { flex: 1; min-width: 0; gap: 12px; padding: 0 6px; text-align: start; font-size: 14px; white-space: nowrap }
+.pl .fxm.sheet .fxm-r > button:first-child { white-space: normal }
 .fxm-r i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; color: var(--pl-ink) }
 .pl .fxm-r > .fxm-ear { flex: none; justify-content: center; width: 30px; padding: 0; color: var(--pl-soft); opacity: 0 }
 .fxm-r:is(:hover, :focus-within, .playing, .best) > .fxm-ear { opacity: 1 }

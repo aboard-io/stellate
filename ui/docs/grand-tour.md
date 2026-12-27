@@ -18,7 +18,7 @@ To hear the finished piece at once, run the last cell. It first runs the cells t
 
 ## The plan
 
-This cell makes the song, its key, its tempo and its three shared effects. It keeps the chords in a list that the later cells use, and prints them. It makes no sound yet.
+This cell makes the song, its key, its tempo and its three buses. It keeps the chords in a list that the later cells use, and prints them. It makes no sound yet.
 
 ```spl
 use "songs"
@@ -31,9 +31,7 @@ song.bpm value=100
 song.key value=2
 song.scale value="DORIAN"
 song.swing value=54
-preset.load for="fx" slot=0 name="Eighth ping-pong"
-preset.load for="fx" slot=1 name="Ensemble chorus"
-preset.load for="fx" slot=2 name="Big hall"
+buses(["Eighth ping-pong", "Ensemble chorus", "Big hall"])
 let chords_ = [[50, 57, 60, 65], [55, 59, 62, 65], [48, 55, 59, 64], [53, 57, 60, 64]]
 sequence(0, [["I", "MIN"], ["IV", "MAJ"], ["VII", "MAJ"], ["III", "MAJ"]])
 for c in chords_ as i

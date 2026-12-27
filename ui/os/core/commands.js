@@ -339,6 +339,7 @@ const fell = (e, id, args, was) => {
   throw e;
 };
 C.exec = (id, args = {}, o = {}) => {
+  args = O.ours(args); if (O.ours(o.at) !== o.at) o = Object.assign({}, o, { at: O.ours(o.at) });
   const was = M.song;
   /** @type {any} */ let r;
   try { r = exec(id, args, o); } catch (e) { fell(e, id, args, was); }

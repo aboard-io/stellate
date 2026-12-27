@@ -29,31 +29,31 @@ test('a side of its own makes the rack stereo, and leaves the main output in the
   const g = graph([[1, 'LR', 's']]); g.wires.find(w => w.to === 'x0' && w.in === 'R').from = 'd'; assert(MC.auxWide(g)); assert.equal(R.entry(g, 'T').wave.wide, 1);
   const silent = clone(g); silent.nodes.find(n => n.type === 'AUX OUT').p.amt = 0; const [l, r] = play(voice(silent)); assert(rms(l) > 0.3); assert(l.every((v, i) => v === r[i]));
 });
-test('track.auxOut: a group, a new one, back, and what a removed group leaves', async () => {
-  await init(3); assert.deepEqual(C.get('track.auxOut').value.choices(), ['MAIN', 'A NEW GROUP']);
+test('track.auxOut: a bus, a new one, back, and what a removed bus leaves', async () => {
+  await init(3); assert.deepEqual(C.get('track.auxOut').value.choices(), ['MAIN', 'A NEW BUS']);
   for (const k of [0, 1, 2]) C.act('track.auxOut', { t: 1, k }, k + 1);
-  assert.equal(M.song.groups.length, 3); assert.deepEqual(M.song.tracks[1].auxOut, [1, 2, 3, 0]);
-  C.act('group.remove', { g: 1 }); assert.deepEqual(M.song.tracks[1].auxOut, [1, 0, 2, 0]);
-  const same = clone(M.song); Doc.dispatch(R.auxOps(M.song, 1, 3, 3), { label: 'T' }); assert.equal(M.song.groups.length, 3); assert.deepEqual(M.song.tracks[1].auxOut, [1, 0, 2, 3]); H.V.undo(); assert.deepEqual(clone(M.song), same, 'one undo step');
+  assert.equal(M.song.buses.length, 3); assert.deepEqual(M.song.tracks[1].auxOut, [1, 2, 3, 0]);
+  C.act('bus.remove', { g: 1 }); assert.deepEqual(M.song.tracks[1].auxOut, [1, 0, 2, 0]);
+  const same = clone(M.song); Doc.dispatch(R.auxOps(M.song, 1, 3, 3), { label: 'T' }); assert.equal(M.song.buses.length, 3); assert.deepEqual(M.song.tracks[1].auxOut, [1, 0, 2, 3]); H.V.undo(); assert.deepEqual(clone(M.song), same, 'one undo step');
 });
-test('BUTTONS APART: as loud with its drums in groups as without; each group has its own; OUTPUT has the rest', async () => {
+test('BUTTONS APART: as loud with its drums in buses as without; each group has its own; OUTPUT has the rest', async () => {
   await init(3); await mountRack('eurorack-drums-apart', 1); for (const k of [0, 1, 2]) C.act('track.auxOut', { t: 1, k }, k + 1);
-  const hear = async f => { const s = clone(M.song); f(s); const e = await engine(s); e.call('noteOn', 1, 48, 110); return e.play(2.4); }, only = g => hear(s => { s.tracks[1].level = 0; s.groups.forEach((x, i) => { x.mute = i === g ? 0 : 1; }); });
+  const hear = async f => { const s = clone(M.song); f(s); const e = await engine(s); e.call('noteOn', 1, 48, 110); return e.play(2.4); }, only = g => hear(s => { s.tracks[1].level = 0; s.buses.forEach((x, i) => { x.mute = i === g ? 0 : 1; }); });
   const all = rms(await hear(() => {})), plain = rms(await hear(s => { s.tracks[1].auxOut = [0, 0, 0, 0]; })); near(all, plain, 0.15, 'as loud');
   const [kick, snare, hats] = [await only(0), await only(1), await only(2)], bright = x => rms(x.map((v, i) => v - (x[i - 1] || 0))) / rms(x);
   for (const [n, x] of [['kick', kick], ['snare', snare], ['hats', hats]]) assert(rms(x) > 0.002, n + ' is heard ' + rms(x));
   assert(bright(kick) < bright(snare) && bright(snare) < bright(hats), [kick, snare, hats].map(bright).join());
-  assert(rms(await hear(s => s.groups.forEach(g => { g.mute = 1; }))) > 0.002, 'the main output'); assert.equal(rms(await hear(s => { s.tracks[1].mute = 1; })), 0, 'the track muted');
+  assert(rms(await hear(s => s.buses.forEach(g => { g.mute = 1; }))) > 0.002, 'the main output'); assert.equal(rms(await hear(s => { s.tracks[1].mute = 1; })), 0, 'the track muted');
 });
-test('export: each output is in the stem of its group, and the stems add up to the mix', async () => {
+test('export: each output is in the stem of its bus, and the stems add up to the mix', async () => {
   await init(3); const b = await mountRack('eurorack-drums-apart', 1); for (const k of [0, 1, 2]) C.act('track.auxOut', { t: 1, k }, k + 1);
   const song = clone(M.song); song.tracks[1].patterns[0] = { name: 'A', len: 16, notes: b.notes }; song.tracks[1].inserts = [{ type: 'LIMITER', on: 1, mix: 100 }]; song.sections = [{ scene: song.scenes[0].id, bars: 2 }]; song.scenes[0].pats = song.scenes[0].pats.map(() => 0);
   runInThisContext(readFileSync(new URL('ui/export-core.js', root), 'utf8')); const X = globalThis.S88Export, buf = f => { const q = readFileSync(new URL('ui/' + f, root)); return q.buffer.slice(q.byteOffset, q.byteOffset + q.length); };
-  const roms = { wasm: buf('s88engine.wasm'), lib: { json: readFileSync(new URL('ui/samples.json', root), 'utf8'), buf: buf('samples.wav') }, tables: { json: readFileSync(new URL('ui/tables.json', root), 'utf8'), buf: buf('tables.wav') }, cards: [] };
-  const e = await X.openEngine(createRequire(import.meta.url)('../ui/s88engine.js'), roms, SR), r = await X.render(e, { song, rate: SR, format: '32f', times: Float64Array.from({ length: 33 }, (_, i) => i * 15 / song.bpm), from: 0, to: 32, tail: 0, meter: { num: 4, den: 4 }, stems: true });
+  const at = (process.env.S88_ENGINE_DIR ? process.cwd() + '/' + process.env.S88_ENGINE_DIR : new URL('ui', root).pathname) + '/s88engine', roms = { program: readFileSync(at + '.wasm'), lib: { json: readFileSync(new URL('ui/samples.json', root), 'utf8'), buf: buf('samples.wav') }, tables: { json: readFileSync(new URL('ui/tables.json', root), 'utf8'), buf: buf('tables.wav') }, cards: [] };
+  const e = await X.openEngine(createRequire(import.meta.url)(at + '.js'), roms, SR), r = await X.render(e, { song, rate: SR, format: '32f', times: Float64Array.from({ length: 33 }, (_, i) => i * 15 / song.bpm), from: 0, to: 32, tail: 0, meter: { num: 4, den: 4 }, stems: true });
   const read = async f => { const q = new Uint8Array(await new Blob(f.parts).arrayBuffer()), v = new DataView(q.buffer); let at = 12; while (String.fromCharCode(...q.subarray(at, at + 4)) !== 'data') at += 8 + v.getUint32(at + 4, true); return Float32Array.from({ length: v.getUint32(at + 4, true) / 4 }, (_, i) => v.getFloat32(at + 8 + 4 * i, true)); };
   const pre = await read(r.stems.pre), sum = new Float32Array(pre.length), loud = {}; for (const f of r.stems.files) { const x = await read(f); loud[f.name] = rms(x); if (r.stems.adds.includes(f.name)) x.forEach((v, i) => { sum[i] += v; }); }
   assert(r.pdc > 0, 'the track is late'); assert(rms(pre) > 0.005); assert(pre.reduce((m, v, i) => Math.max(m, Math.abs(v - sum[i])), 0) < 1e-5);
-  assert.equal(Object.keys(loud).filter(n => /Group [123]/.test(n) && loud[n] > 0.001).length, 3, JSON.stringify(loud));
+  assert.equal(Object.keys(loud).filter(n => /Bus [123]/.test(n) && loud[n] > 0.001).length, 3, JSON.stringify(loud));
 });
 H.done?.();

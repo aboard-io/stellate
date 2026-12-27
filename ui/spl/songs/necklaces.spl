@@ -103,9 +103,7 @@ song.scale value="MINOR"
 mix.gain value=0
 mix.glue value=30
 mix.tape value=20
-preset.load for="fx" slot=2 name="Drum room"
-preset.load for="fx" slot=0 name="Triplet ping-pong"
-preset.load for="fx" slot=1 name="Ensemble chorus"
+buses(["Triplet ping-pong", "Ensemble chorus", "Drum room"])
 tracks(7)
 # the changes, a bar each: E minor, C, D, E minor
 sequence(0, [["I", "MIN"], ["VI", "MAJ"], ["VII", "MAJ"], ["I", "MIN"]])

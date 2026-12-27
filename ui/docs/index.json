@@ -684,8 +684,8 @@
     "text": "Muting and soloing"
    },
    {
-    "id": "sending-tracks-through-a-group",
-    "text": "Sending tracks through a group"
+    "id": "playing-tracks-through-a-bus",
+    "text": "Playing tracks through a bus"
    },
    {
     "id": "one-note-at-a-time-and-glide",
@@ -1480,8 +1480,8 @@
     "sub": 1
    },
    {
-    "id": "two-decks-in-two-groups",
-    "text": "Two decks in two groups",
+    "id": "two-decks-on-two-buses",
+    "text": "Two decks on two buses",
     "sub": 1
    },
    {
@@ -1546,7 +1546,7 @@
  {
   "name": "mixing",
   "title": "Mixing",
-  "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab Mixer has a strip for each channel, and the Console in its menu holds the desk, the groups and the last stage of the song.",
+  "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab Mixer has a strip for each track, for each bus and for the whole song. The Console in its menu holds the desk and the last stage.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.18",
@@ -1577,12 +1577,16 @@
     "text": "Using the equaliser"
    },
    {
+    "id": "adding-a-bus",
+    "text": "Adding a bus"
+   },
+   {
     "id": "sharing-an-effect-between-tracks",
     "text": "Sharing an effect between tracks"
    },
    {
-    "id": "grouping-tracks-on-a-bus",
-    "text": "Grouping tracks on a bus"
+    "id": "playing-tracks-through-a-bus",
+    "text": "Playing tracks through a bus"
    },
    {
     "id": "giving-a-part-of-a-rack-its-own-bus",
@@ -1618,7 +1622,7 @@
  {
   "name": "effects-rack",
   "title": "The effects rack",
-  "about": "An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab Devices, in the editor under the song, holds the ones of the chosen track.",
+  "about": "An insert is an effect that the whole sound of one track goes through. A track, a bus, a drum pad and the master each have a chain of them, as long as you like. The tab Devices, in the editor under the song, holds the ones of the chosen track.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.19",
@@ -2587,12 +2591,12 @@
  },
  {
   "name": "cubes",
-  "title": "Cubes",
-  "about": "A cube is a set of waves in three directions, X, Y and Z. A point in the cube gives one tone, which is a blend of the waves near it. When the point moves, the tone changes.",
+  "title": "Wave cubes",
+  "about": "A wave cube holds waves in one, two or three directions. A point in the cube gives one tone, which is a blend of the waves near it. When the point moves, the tone changes.",
   "part": "modeler",
   "group": "Modeler",
   "number": "3.8",
-  "cells": 11,
+  "cells": 12,
   "heads": [
    {
     "id": "purpose",
@@ -2605,6 +2609,10 @@
    {
     "id": "choosing-a-cube-and-moving-the-point",
     "text": "Choosing a cube and moving the point"
+   },
+   {
+    "id": "add-a-direction",
+    "text": "Add a direction"
    },
    {
     "id": "drag-through-one",
@@ -2827,8 +2835,27 @@
     "text": "Purpose"
    },
    {
-    "id": "opening-a-rack",
-    "text": "Opening a rack"
+    "id": "playing-a-synth-or-a-rack-on-a-track",
+    "text": "Playing a synth or a rack on a track"
+   },
+   {
+    "id": "presets",
+    "text": "Presets",
+    "sub": 1
+   },
+   {
+    "id": "moving-a-knob",
+    "text": "Moving a knob",
+    "sub": 1
+   },
+   {
+    "id": "opening-the-case",
+    "text": "Opening the case",
+    "sub": 1
+   },
+   {
+    "id": "opening-a-rack-as-a-room",
+    "text": "Opening a rack as a room"
    },
    {
     "id": "turning-a-knob",
@@ -2848,7 +2875,7 @@
    },
    {
     "id": "wave-cube",
-    "text": "Wave Cube",
+    "text": "Wave cube",
     "sub": 1
    },
    {
@@ -11892,11 +11919,19 @@
   "group": "Libraries",
   "number": "7.80",
   "path": "ref/lib-songs",
-  "cells": 30,
+  "cells": 32,
   "heads": [
    {
     "id": "setup",
     "text": "setup"
+   },
+   {
+    "id": "usual",
+    "text": "usual"
+   },
+   {
+    "id": "buses",
+    "text": "buses"
    },
    {
     "id": "tracks",
@@ -13815,6 +13850,10 @@
     "text": "auto.remove"
    },
    {
+    "id": "auto-repeat",
+    "text": "auto.repeat"
+   },
+   {
     "id": "auto-toggle",
     "text": "auto.toggle"
    },
@@ -13983,6 +14022,10 @@
     "text": "band.sliderLayer"
    },
    {
+    "id": "band-sliderpick",
+    "text": "band.sliderPick"
+   },
+   {
     "id": "band-sliderreset",
     "text": "band.sliderReset"
    },
@@ -13993,6 +14036,10 @@
    {
     "id": "band-slidertarget",
     "text": "band.sliderTarget"
+   },
+   {
+    "id": "band-slidertune",
+    "text": "band.sliderTune"
    },
    {
     "id": "band-undo",
@@ -14248,7 +14295,7 @@
   "group": "Commands",
   "number": "7.107",
   "path": "ref/cmd-chord",
-  "cells": 45,
+  "cells": 47,
   "heads": [
    {
     "id": "chord-add",
@@ -14291,6 +14338,10 @@
     "text": "chord.kind"
    },
    {
+    "id": "chord-line",
+    "text": "chord.line"
+   },
+   {
     "id": "chord-move",
     "text": "chord.move"
    },
@@ -14313,6 +14364,10 @@
    {
     "id": "chord-semitone",
     "text": "chord.semitone"
+   },
+   {
+    "id": "chord-split",
+    "text": "chord.split"
    },
    {
     "id": "chord-suggest",
@@ -14341,6 +14396,10 @@
    {
     "id": "prog-fifth",
     "text": "prog.fifth"
+   },
+   {
+    "id": "prog-find",
+    "text": "prog.find"
    },
    {
     "id": "prog-keep",
@@ -15247,6 +15306,10 @@
     "text": "drum.fill"
    },
    {
+    "id": "drum-fillin",
+    "text": "drum.fillIn"
+   },
+   {
     "id": "drum-hit",
     "text": "drum.hit"
    },
@@ -15255,8 +15318,16 @@
     "text": "drum.length"
    },
    {
+    "id": "drum-other",
+    "text": "drum.other"
+   },
+   {
     "id": "drum-pad",
     "text": "drum.pad"
+   },
+   {
+    "id": "drum-pulse",
+    "text": "drum.pulse"
    },
    {
     "id": "drum-shift",
@@ -15463,12 +15534,12 @@
  {
   "name": "cmd-insert",
   "title": "Insert commands",
-  "about": "An insert is an effect in the path of one track, pad, group or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.",
+  "about": "An insert is an effect in the path of one track, pad, bus or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.",
   "part": "library",
   "group": "Commands",
   "number": "7.114",
   "path": "ref/cmd-insert",
-  "cells": 40,
+  "cells": 42,
   "heads": [
    {
     "id": "aquarium-set",
@@ -15493,6 +15564,10 @@
    {
     "id": "insert-copy",
     "text": "insert.copy"
+   },
+   {
+    "id": "insert-div",
+    "text": "insert.div"
    },
    {
     "id": "insert-duration",
@@ -15553,6 +15628,10 @@
    {
     "id": "insert-remove",
     "text": "insert.remove"
+   },
+   {
+    "id": "insert-sync",
+    "text": "insert.sync"
    },
    {
     "id": "insert-type",
@@ -17391,57 +17470,13 @@
  {
   "name": "cmd-mix",
   "title": "Mixer commands",
-  "about": "The mixer joins the tracks into one sound. These commands set the three shared effects, the order they run in, and the master strip that the whole song goes through. The level, pan and sends of one track are track commands.",
+  "about": "The mixer joins the tracks into one sound. These commands set the master strip that the whole song goes through. The level, pan and sends of one track, and the buses, are track commands.",
   "part": "library",
   "group": "Commands",
   "number": "7.121",
   "path": "ref/cmd-mix",
-  "cells": 51,
+  "cells": 40,
   "heads": [
-   {
-    "id": "fx-add",
-    "text": "fx.add"
-   },
-   {
-    "id": "fx-boost",
-    "text": "fx.boost"
-   },
-   {
-    "id": "fx-div",
-    "text": "fx.div"
-   },
-   {
-    "id": "fx-feed",
-    "text": "fx.feed"
-   },
-   {
-    "id": "fx-init",
-    "text": "fx.init"
-   },
-   {
-    "id": "fx-order",
-    "text": "fx.order"
-   },
-   {
-    "id": "fx-param",
-    "text": "fx.param"
-   },
-   {
-    "id": "fx-ret",
-    "text": "fx.ret"
-   },
-   {
-    "id": "fx-reverblast",
-    "text": "fx.reverbLast"
-   },
-   {
-    "id": "fx-sync",
-    "text": "fx.sync"
-   },
-   {
-    "id": "fx-type",
-    "text": "fx.type"
-   },
    {
     "id": "mix-ab",
     "text": "mix.ab"
@@ -17980,28 +18015,8 @@
   "group": "Commands",
   "number": "7.124",
   "path": "ref/cmd-op",
-  "cells": 37,
+  "cells": 32,
   "heads": [
-   {
-    "id": "cube-make",
-    "text": "cube.make"
-   },
-   {
-    "id": "cube-path",
-    "text": "cube.path"
-   },
-   {
-    "id": "cube-rec",
-    "text": "cube.rec"
-   },
-   {
-    "id": "cube-try",
-    "text": "cube.try"
-   },
-   {
-    "id": "cube-wander",
-    "text": "cube.wander"
-   },
    {
     "id": "fm-banksave",
     "text": "fm.bankSave"
@@ -19027,6 +19042,10 @@
     "text": "room.show"
    },
    {
+    "id": "room-stay",
+    "text": "room.stay"
+   },
+   {
     "id": "room-step",
     "text": "room.step"
    },
@@ -19547,7 +19566,7 @@
  {
   "name": "cmd-sound",
   "title": "Sound commands",
-  "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wavetable along a path.",
+  "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wave cube along a path.",
   "part": "library",
   "group": "Commands",
   "number": "7.132",
@@ -19818,113 +19837,137 @@
  },
  {
   "name": "cmd-table",
-  "title": "Wavetable commands",
-  "about": "A wavetable set is a row or a cube of waves, called frames, that a TABLE operator reads. These commands make, draw, copy and order the frames of a set, and put the set on an operator.",
+  "title": "Wave cube commands",
+  "about": "A wave cube holds a row, a plane or a full cube of waves. Each wave is a frame. These commands make, draw, copy and order the frames of a set, and put the set on an operator.",
   "part": "library",
   "group": "Commands",
   "number": "7.134",
   "path": "ref/cmd-table",
-  "cells": 25,
+  "cells": 31,
   "heads": [
    {
-    "id": "table-addframe",
-    "text": "table.addFrame"
+    "id": "cube-addframe",
+    "text": "cube.addFrame"
    },
    {
-    "id": "table-aim",
-    "text": "table.aim"
+    "id": "cube-addrow",
+    "text": "cube.addRow"
    },
    {
-    "id": "table-aimat",
-    "text": "table.aimAt"
+    "id": "cube-aim",
+    "text": "cube.aim"
    },
    {
-    "id": "table-copy",
-    "text": "table.copy"
+    "id": "cube-aimat",
+    "text": "cube.aimAt"
    },
    {
-    "id": "table-cube",
-    "text": "table.cube"
+    "id": "cube-capture",
+    "text": "cube.capture"
    },
    {
-    "id": "table-delframe",
-    "text": "table.delFrame"
+    "id": "cube-copy",
+    "text": "cube.copy"
    },
    {
-    "id": "table-delete",
-    "text": "table.delete"
+    "id": "cube-delframe",
+    "text": "cube.delFrame"
    },
    {
-    "id": "table-draw",
-    "text": "table.draw"
+    "id": "cube-delete",
+    "text": "cube.delete"
    },
    {
-    "id": "table-drawframe",
-    "text": "table.drawFrame"
+    "id": "cube-draw",
+    "text": "cube.draw"
    },
    {
-    "id": "table-dupframe",
-    "text": "table.dupFrame"
+    "id": "cube-drawframe",
+    "text": "cube.drawFrame"
    },
    {
-    "id": "table-frame",
-    "text": "table.frame"
+    "id": "cube-dupframe",
+    "text": "cube.dupFrame"
    },
    {
-    "id": "table-frameop",
-    "text": "table.frameOp"
+    "id": "cube-frame",
+    "text": "cube.frame"
    },
    {
-    "id": "table-harmonics",
-    "text": "table.harmonics"
+    "id": "cube-frameop",
+    "text": "cube.frameOp"
    },
    {
-    "id": "table-morphto",
-    "text": "table.morphTo"
+    "id": "cube-harmonics",
+    "text": "cube.harmonics"
    },
    {
-    "id": "table-moveframe",
-    "text": "table.moveFrame"
+    "id": "cube-make",
+    "text": "cube.make"
    },
    {
-    "id": "table-new",
-    "text": "table.new"
+    "id": "cube-morphto",
+    "text": "cube.morphTo"
    },
    {
-    "id": "table-newcube",
-    "text": "table.newCube"
+    "id": "cube-moveframe",
+    "text": "cube.moveFrame"
    },
    {
-    "id": "table-open",
-    "text": "table.open"
+    "id": "cube-new",
+    "text": "cube.new"
    },
    {
-    "id": "table-place",
-    "text": "table.place"
+    "id": "cube-open",
+    "text": "cube.open"
    },
    {
-    "id": "table-playfrom",
-    "text": "table.playFrom"
+    "id": "cube-path",
+    "text": "cube.path"
    },
    {
-    "id": "table-put",
-    "text": "table.put"
+    "id": "cube-place",
+    "text": "cube.place"
    },
    {
-    "id": "table-rename",
-    "text": "table.rename"
+    "id": "cube-playfrom",
+    "text": "cube.playFrom"
    },
    {
-    "id": "table-set",
-    "text": "table.set"
+    "id": "cube-put",
+    "text": "cube.put"
    },
    {
-    "id": "table-shape",
-    "text": "table.shape"
+    "id": "cube-rec",
+    "text": "cube.rec"
    },
    {
-    "id": "table-use",
-    "text": "table.use"
+    "id": "cube-rename",
+    "text": "cube.rename"
+   },
+   {
+    "id": "cube-reshape",
+    "text": "cube.reshape"
+   },
+   {
+    "id": "cube-set",
+    "text": "cube.set"
+   },
+   {
+    "id": "cube-shape",
+    "text": "cube.shape"
+   },
+   {
+    "id": "cube-try",
+    "text": "cube.try"
+   },
+   {
+    "id": "cube-use",
+    "text": "cube.use"
+   },
+   {
+    "id": "cube-wander",
+    "text": "cube.wander"
    },
    {
     "id": "related-topics",
@@ -19981,6 +20024,10 @@
    {
     "id": "tabletop-gesture",
     "text": "tabletop.gesture"
+   },
+   {
+    "id": "tabletop-intime",
+    "text": "tabletop.inTime"
    },
    {
     "id": "tabletop-lay",
@@ -20053,6 +20100,10 @@
    {
     "id": "tabletop-printall",
     "text": "tabletop.printAll"
+   },
+   {
+    "id": "tabletop-read",
+    "text": "tabletop.read"
    },
    {
     "id": "tabletop-set",
@@ -20134,81 +20185,89 @@
  },
  {
   "name": "cmd-track",
-  "title": "Track, group and zone commands",
-  "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.",
+  "title": "Track, bus and zone commands",
+  "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks and the buses, tune them, and connect them to keyboards and other equipment.",
   "part": "library",
   "group": "Commands",
   "number": "7.137",
   "path": "ref/cmd-track",
-  "cells": 99,
+  "cells": 101,
   "heads": [
    {
-    "id": "group-add",
-    "text": "group.add"
+    "id": "bus-add",
+    "text": "bus.add"
    },
    {
-    "id": "group-drums",
-    "text": "group.drums"
+    "id": "bus-color",
+    "text": "bus.color"
    },
    {
-    "id": "group-eq",
-    "text": "group.eq"
+    "id": "bus-drums",
+    "text": "bus.drums"
    },
    {
-    "id": "group-eqon",
-    "text": "group.eqOn"
+    "id": "bus-eq",
+    "text": "bus.eq"
    },
    {
-    "id": "group-fbloop",
-    "text": "group.fbLoop"
+    "id": "bus-eqon",
+    "text": "bus.eqOn"
    },
    {
-    "id": "group-level",
-    "text": "group.level"
+    "id": "bus-fbloop",
+    "text": "bus.fbLoop"
    },
    {
-    "id": "group-mute",
-    "text": "group.mute"
+    "id": "bus-level",
+    "text": "bus.level"
    },
    {
-    "id": "group-out",
-    "text": "group.out"
+    "id": "bus-move",
+    "text": "bus.move"
    },
    {
-    "id": "group-pan",
-    "text": "group.pan"
+    "id": "bus-mute",
+    "text": "bus.mute"
    },
    {
-    "id": "group-remove",
-    "text": "group.remove"
+    "id": "bus-out",
+    "text": "bus.out"
    },
    {
-    "id": "group-rename",
-    "text": "group.rename"
+    "id": "bus-pan",
+    "text": "bus.pan"
    },
    {
-    "id": "group-select",
-    "text": "group.select"
+    "id": "bus-remove",
+    "text": "bus.remove"
    },
    {
-    "id": "group-send",
-    "text": "group.send"
+    "id": "bus-rename",
+    "text": "bus.rename"
    },
    {
-    "id": "group-sendpre",
-    "text": "group.sendPre"
+    "id": "bus-select",
+    "text": "bus.select"
    },
    {
-    "id": "group-solo",
-    "text": "group.solo"
+    "id": "bus-send",
+    "text": "bus.send"
    },
    {
-    "id": "group-studio",
-    "text": "group.studio"
+    "id": "bus-sendpre",
+    "text": "bus.sendPre"
    },
    {
-    "id": "group-vca",
-    "text": "group.vca"
+    "id": "bus-solo",
+    "text": "bus.solo"
+   },
+   {
+    "id": "bus-studio",
+    "text": "bus.studio"
+   },
+   {
+    "id": "bus-vca",
+    "text": "bus.vca"
    },
    {
     "id": "midi-clock",
@@ -21647,6 +21706,10 @@
     "text": "library.keep"
    },
    {
+    "id": "library-point",
+    "text": "library.point"
+   },
+   {
     "id": "library-use",
     "text": "library.use"
    },
@@ -22067,8 +22130,16 @@
     "text": "words.set"
    },
    {
+    "id": "words-shift",
+    "text": "words.shift"
+   },
+   {
     "id": "words-track",
     "text": "words.track"
+   },
+   {
+    "id": "words-tune",
+    "text": "words.tune"
    },
    {
     "id": "words-unpron",
@@ -22703,6 +22774,14 @@
     "text": "DICE"
    },
    {
+    "id": "octave",
+    "text": "OCTAVE"
+   },
+   {
+    "id": "semitones",
+    "text": "SEMITONES"
+   },
+   {
     "id": "snap",
     "text": "SNAP"
    },
@@ -23333,8 +23412,8 @@
     "text": "Sounds"
    },
    {
-    "id": "wavetables-and-cubes",
-    "text": "Wavetables and cubes"
+    "id": "wave-cubes",
+    "text": "Wave cubes"
    },
    {
     "id": "voices-that-sound-at-once",
@@ -23857,104 +23936,12 @@
   ]
  },
  {
-  "name": "ref-effects",
-  "title": "Send effects",
-  "about": "The send effects are three effect slots, A, B and C, that all tracks share. Each track has a send for each slot, which sets how much of the track goes into the effect. The original sound stays, and the effect is added to it.",
-  "part": "shared",
-  "group": "Reference Tables",
-  "number": "9.13",
-  "path": "ref/ref-effects",
-  "cells": 19,
-  "heads": [
-   {
-    "id": "hall",
-    "text": "HALL"
-   },
-   {
-    "id": "plate",
-    "text": "PLATE"
-   },
-   {
-    "id": "room",
-    "text": "ROOM"
-   },
-   {
-    "id": "gated",
-    "text": "GATED"
-   },
-   {
-    "id": "echo",
-    "text": "ECHO"
-   },
-   {
-    "id": "ping-pong",
-    "text": "PING-PONG"
-   },
-   {
-    "id": "ensemble",
-    "text": "ENSEMBLE"
-   },
-   {
-    "id": "flanger",
-    "text": "FLANGER"
-   },
-   {
-    "id": "phaser",
-    "text": "PHASER"
-   },
-   {
-    "id": "crusher",
-    "text": "CRUSHER"
-   },
-   {
-    "id": "drive",
-    "text": "DRIVE"
-   },
-   {
-    "id": "tape-echo",
-    "text": "TAPE ECHO"
-   },
-   {
-    "id": "shimmer",
-    "text": "SHIMMER"
-   },
-   {
-    "id": "reverse",
-    "text": "REVERSE"
-   },
-   {
-    "id": "spring",
-    "text": "SPRING"
-   },
-   {
-    "id": "harmonizer",
-    "text": "HARMONIZER"
-   },
-   {
-    "id": "rotary",
-    "text": "ROTARY"
-   },
-   {
-    "id": "space",
-    "text": "SPACE"
-   },
-   {
-    "id": "resonator",
-    "text": "RESONATOR"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
-   }
-  ]
- },
- {
   "name": "ref-filters",
   "title": "Filters",
   "about": "Lists the filter models, what each one lets through and what its SHAPE control sets.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.14",
+  "number": "9.13",
   "path": "ref/ref-filters",
   "cells": 0,
   "heads": [
@@ -24006,7 +23993,7 @@
   "about": "An insert effect is an effect on one track, one drum pad, one group or the master. The whole sound passes through it before the fader and the sends. There can be as many in a chain as the engine has memory for, and each one works on what the one before it gives out.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.15",
+  "number": "9.14",
   "path": "ref/ref-inserts",
   "cells": 68,
   "heads": [
@@ -24294,7 +24281,7 @@
   "about": "Lists the keyboard shortcuts, by the part of the window that they work in.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.16",
+  "number": "9.15",
   "path": "ref/ref-keys",
   "cells": 0,
   "heads": [
@@ -24366,7 +24353,7 @@
   "about": "Lists what a lane of a pattern can move, step by step.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.17",
+  "number": "9.16",
   "path": "ref/ref-lanes",
   "cells": 1,
   "heads": [
@@ -24382,7 +24369,7 @@
   "about": "Lists the shapes of an LFO, the slow wave that moves a control for you.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.18",
+  "number": "9.17",
   "path": "ref/ref-lfo",
   "cells": 1,
   "heads": [
@@ -24402,7 +24389,7 @@
   "about": "Lists the mangles, which write the notes of a track or change them on the way to the sound.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.19",
+  "number": "9.18",
   "path": "ref/ref-mangles",
   "cells": 22,
   "heads": [
@@ -24506,7 +24493,7 @@
   "about": "Lists the operators, the sound sources that a sound is built from, with the models and the controls of each one.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.20",
+  "number": "9.19",
   "path": "ref/ref-operators",
   "cells": 27,
   "heads": [
@@ -24630,7 +24617,7 @@
   "about": "Lists the commands of the console, the line you type at under the timeline.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.21",
+  "number": "9.20",
   "path": "ref/ref-repl",
   "cells": 0,
   "heads": [
@@ -24670,7 +24657,7 @@
   "about": "Lists the scales a song can use, with the steps of each one.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.22",
+  "number": "9.21",
   "path": "ref/ref-scales",
   "cells": 1,
   "heads": [
@@ -24686,7 +24673,7 @@
   "about": "Lists the sources of a route: what can move a control as a note plays.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.23",
+  "number": "9.22",
   "path": "ref/ref-sources",
   "cells": 1,
   "heads": [
@@ -24702,7 +24689,7 @@
   "about": "Lists the transitions, which change the whole mix for a short time to lead into the next section.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.24",
+  "number": "9.23",
   "path": "ref/ref-transitions",
   "cells": 1,
   "heads": [
@@ -24718,7 +24705,7 @@
   "about": "Lists the tunings a song or a track can use: how high each key sounds.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.25",
+  "number": "9.24",
   "path": "ref/ref-tunings",
   "cells": 1,
   "heads": [
@@ -24734,7 +24721,7 @@
   "about": "Lists the singers of the voice engine, with the range and the manner of each one.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.26",
+  "number": "9.25",
   "path": "ref/ref-voices",
   "cells": 0,
   "heads": [
@@ -24750,7 +24737,7 @@
   "about": "Lists the waves that an oscillator plays and how each one sounds.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.27",
+  "number": "9.26",
   "path": "ref/ref-waves",
   "cells": 0,
   "heads": [
@@ -24762,33 +24749,33 @@
  },
  {
   "name": "ref-wavetables",
-  "title": "Wave sets",
-  "about": "Lists the wave sets that a table operator reads, by family, with the number of frames in each.",
+  "title": "Wave cubes",
+  "about": "Lists wave cubes by the sounds they hold.",
   "part": "shared",
   "group": "Reference Tables",
-  "number": "9.28",
+  "number": "9.27",
   "path": "ref/ref-wavetables",
   "cells": 0,
   "heads": [
    {
-    "id": "basic",
-    "text": "Basic"
+    "id": "analog",
+    "text": "Analog"
    },
    {
-    "id": "pwm",
-    "text": "PWM"
+    "id": "harmonics",
+    "text": "Harmonics"
    },
    {
-    "id": "sync",
-    "text": "Sync"
+    "id": "bells",
+    "text": "Bells"
    },
    {
-    "id": "additive",
-    "text": "Additive"
+    "id": "organ",
+    "text": "Organ"
    },
    {
-    "id": "vocal",
-    "text": "Vocal"
+    "id": "vowels",
+    "text": "Vowels"
    },
    {
     "id": "fm",
@@ -24803,40 +24790,32 @@
     "text": "Noise"
    },
    {
-    "id": "cube",
-    "text": "Cube"
-   },
-   {
-    "id": "sampled",
-    "text": "Sampled"
-   },
-   {
     "id": "piano",
     "text": "Piano"
-   },
-   {
-    "id": "guitars",
-    "text": "Guitars"
-   },
-   {
-    "id": "winds",
-    "text": "Winds"
-   },
-   {
-    "id": "brass",
-    "text": "Brass"
    },
    {
     "id": "strings",
     "text": "Strings"
    },
    {
-    "id": "voices",
-    "text": "Voices"
+    "id": "brass",
+    "text": "Brass"
    },
    {
-    "id": "osc",
-    "text": "OSC"
+    "id": "winds",
+    "text": "Winds"
+   },
+   {
+    "id": "guitar",
+    "text": "Guitar"
+   },
+   {
+    "id": "bass",
+    "text": "Bass"
+   },
+   {
+    "id": "recordings",
+    "text": "Recordings"
    },
    {
     "id": "lfo",
@@ -24854,7 +24833,7 @@
   "about": "A song is one object of plain data: numbers, texts, lists and objects. This page names every field of a song, with its type, its range, its default and its meaning. The names, ranges and defaults are those of the schema that the program checks each song against.",
   "part": "shared",
   "group": "Formats and Terms",
-  "number": "9.29",
+  "number": "9.28",
   "cells": 2,
   "heads": [
    {
@@ -25042,8 +25021,8 @@
     "sub": 1
    },
    {
-    "id": "wavetable",
-    "text": "Wavetable",
+    "id": "wave-cube",
+    "text": "Wave cube",
     "sub": 1
    },
    {
@@ -25085,17 +25064,12 @@
     "sub": 1
    },
    {
-    "id": "group",
-    "text": "Group"
+    "id": "bus",
+    "text": "Bus"
    },
    {
     "id": "insert",
     "text": "Insert"
-   },
-   {
-    "id": "send-effect",
-    "text": "Send effect",
-    "sub": 1
    },
    {
     "id": "equalizer",
@@ -25162,7 +25136,7 @@
   "about": "This appendix lists problems that can occur in STELLATE, with the cause and the remedy of each. The messages are in the words of the program.",
   "part": "shared",
   "group": "Formats and Terms",
-  "number": "9.30",
+  "number": "9.29",
   "cells": 0,
   "heads": [
    {
@@ -25225,7 +25199,7 @@
   "about": "A glossary is a list of the words that a manual uses, with their meanings. This one has the words of music, of sound and of STELLATE. Where a chapter says more, the meaning ends with a link to it.",
   "part": "shared",
   "group": "Formats and Terms",
-  "number": "9.31",
+  "number": "9.30",
   "cells": 0,
   "heads": [
    {
@@ -25268,7 +25242,7 @@
   "about": "The engineering notes are the documents that describe how STELLATE is made. They are for people who change the program, and they are not part of this manual. They are Markdown files in the docs folder of the source.",
   "part": "shared",
   "group": "Formats and Terms",
-  "number": "9.32",
+  "number": "9.31",
   "cells": 0,
   "heads": [
    {
@@ -25307,7 +25281,7 @@
   "about": "This manual describes STELLATE, a music studio that runs in a web browser. It holds the steps for each task, every control, and the whole of SPL, the language in which STELLATE is scripted. Many of its pages can play the examples that they show.",
   "part": "shared",
   "group": "Formats and Terms",
-  "number": "9.33",
+  "number": "9.32",
   "cells": 0,
   "heads": [
    {
@@ -25346,7 +25320,7 @@
   "about": "This index lists every chapter and section by its title, from A to Z. The index of SPL words lists the functions and commands.",
   "part": "shared",
   "group": "Formats and Terms",
-  "number": "9.34",
+  "number": "9.33",
   "path": "ref/index-a-z",
   "cells": 0,
   "heads": [
@@ -25454,7 +25428,7 @@
   "about": "This index lists every function, library function, command and block word of SPL. The general index lists the subjects.",
   "part": "shared",
   "group": "Formats and Terms",
-  "number": "9.35",
+  "number": "9.34",
   "path": "ref/index-spl",
   "cells": 0,
   "heads": [

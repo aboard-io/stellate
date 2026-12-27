@@ -225,7 +225,7 @@ push(presets, patch({
 
 push(presets, patch({
   name: "Digital wave bass", cat: "Bass", group: "Synth bass", tags: ["held"],
-  about: "A stepped digital wavetable, bright and nasal.",
+  about: "A stepped digital wave cube, bright and nasal.",
   patch: {
     filter: 2, cut: 56, res: 30, keytrack: 25, fenv: 35, menv: {a: 0, s: 10, r: 150}, accent: 65, bits: 10, rate: 2,
     ops: [

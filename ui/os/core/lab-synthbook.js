@@ -103,6 +103,19 @@ const faceOf = (/** @type {any} */ x) => {
   }
   return Object.assign(out, had);
 };
+/** what a panel with little room writes as letters */
+const LONG = /** @type {Record<string, string>} */ ({ A: 'ATTACK', D: 'DECAY', S: 'SUSTAIN', R: 'RELEASE', RES: 'RESONANCE', NOIZ: 'NOISE', ENV: 'ENVELOPE', PWM: 'PULSE WIDTH' });
+const written = new WeakMap();
+/** what page P's panel calls the settings it moves: { 'node/param': name } @param {any} p @returns {Map<string, string>} */
+const namesOf = p => { let m = written.get(p); if (!m) { m = new Map(); const all = controls(p.id); for (const w of wiresOf(p)) if (!m.has(w.place) && all.get(w.control)) { const n = String(all.get(w.control).name).replace(/\s+/g, ' ').toUpperCase(); m.set(w.place, w.control === 'cutoff' ? 'CUTOFF' : LONG[n] || n); } written.set(p, m); } return m; };
+/** the setting of the rack that control K of the face of X moves first, out of LIST (S88Hosts.params): the one an LFO or a lane can move for it
+ * @param {any} x @param {string} k @param {any[]} list */
+const knobOf = (x, k, list) => {
+  for (const w of wiresOf(pageOf(x.whole.page))) if (w.control === k && !OUTSIDE.test(w.place)) {
+    const i = w.place.lastIndexOf('/'), node = w.place.slice(0, i), name = w.place.slice(i + 1), p = list.find(q => q.module === x.name && q.param === name && (q.node === node || q.node.endsWith('>' + node)) && !q.why); if (p) return p;
+  }
+  return null;
+};
 /** the ops of a turn from sheet A to B of page P on track T: its rack's parts (in instrument NAME), its effects, and its pattern while that is still its own */
 const turnOps = (/** @type {any} */ p, /** @type {any} */ a, /** @type {any} */ b, /** @type {any} */ song, /** @type {number} */ t, name = '', quick = true) => {
   const O = root.S88Ops, old = places(p, a), at = new Map([...places(p, b)].filter(([k, v]) => old.get(k) !== v)), rk = p.kit ? null : root.S88Racks.rackAt(song, t), ops = outside(p, at, song, t);
@@ -170,8 +183,8 @@ const follow = (was, is, song = root.S88 && root.S88.song) => {
 const solo = (song = root.S88 && root.S88.song) => {
   const t = track(false, song), r = round(); if (t < 0 || !r) return null; if (!bare) { bare = root.S88Schema.migrate(root.S88.initSong(1)); bare.tracks[0].patterns = [root.S88Edits.newPattern('PAGE', 16)]; }
   const s = Store.clone(bare), tr = Store.clone(song.tracks[t]);
-  Object.assign(s, { bpm: r.bpm, micro: song.micro, tables: song.tables, fx: song.fx, master: song.master }); s.tracks[0] = Object.assign(tr, { mute: 0, solo: 0, cur: 0, group: s.tracks[0].group, patterns: [{ ...s.tracks[0].patterns[0], len: r.len, notes: r.notes.map(full) }] }); return s;
+  Object.assign(s, { bpm: r.bpm, micro: song.micro, tables: song.tables, buses: song.buses, master: song.master }); s.tracks[0] = Object.assign(tr, { mute: 0, solo: 0, cur: 0, group: s.tracks[0].group, patterns: [{ ...s.tracks[0].patterns[0], len: r.len, notes: r.notes.map(full) }] }); return s;
 };
 Store.define({ id: 'synthbook', title: 'SYNTHBOOK', fresh: () => read(null), read, setting, keys: (/** @type {any} */ s) => ['riff', ...controls(s.page).keys()], acts, follow, rest: (/** @type {any} */ was, /** @type {any} */ is) => (was.page === is.page ? [] : [['open', { value: is.page }]]) });
-root.S88SynthbookLab = { PAGES, rack, kit: () => !!page().kit, dial: (/** @type {any} */ g) => { const p = page(); return dial(g, places(p, sheet(st(), p))); }, track, pageAt, round, drone, tune, tuneOf, bpmOf, sheetOf: (/** @type {any} */ p) => read({ page: p.id }).sheets[p.id], set: dial, solo, mount, follow, controls, wiresOf, places, faceOf, turned, menu, tuneAt, pageOf };
+root.S88SynthbookLab = { PAGES, rack, kit: () => !!page().kit, dial: (/** @type {any} */ g) => { const p = page(); return dial(g, places(p, sheet(st(), p))); }, track, pageAt, round, drone, tune, tuneOf, bpmOf, sheetOf: (/** @type {any} */ p) => read({ page: p.id }).sheets[p.id], set: dial, solo, mount, follow, controls, wiresOf, namesOf, knobOf, places, faceOf, turned, menu, tuneAt, pageOf };
 })(typeof window !== 'undefined' ? window : globalThis);

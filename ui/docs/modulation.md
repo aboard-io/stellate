@@ -55,7 +55,7 @@ The smaller line below is what a note gets from its beginning. Drag its lower do
 
 ### An LFO out of a wave cube
 
-The last picture is a [wave cube](cubes.md). It holds 27 shapes, and the LFO takes the shape that is at the point. Drag the point, and one shape turns into the next. **Cube** chooses which shapes:
+The last picture is a [wave cube](cubes.md). The LFO reads the wave at the point. Choose any wave cube, including one you made in the song. Drag the point, and one shape turns into the next. These wave cubes are made for LFOs.
 
 | Cube | X | Y | Z |
 |---|---|---|---|
@@ -86,7 +86,7 @@ The four LFOs of the chosen sound are always in the bar that has **Clip**, **Dev
 Undo takes back the route and its amount together. Drag the LFO there again to change the amount later.
 
 - **The handle of a picture** stands for two controls, such as the brightness and the edge of a filter. Go a little to the side for one, and a little down for the other. Both names are shown.
-- **The wave cube** has two or three ways to go. The part of the cube that you are over says which.
+- **The wave cube** has one, two or three ways to go. The part of the cube that you are over says which.
 - **A control that is not on the page**: rest on a tab, and it opens while you still hold the LFO. At the edge of a list, the list moves on.
 - **Another track**: an LFO belongs to its own sound. Over a control of another track you are offered the LFO of that track in its place.
 
@@ -98,7 +98,7 @@ With the keyboard, move to an LFO and press Enter. Tab goes through the controls
 
 A blue line on the edge of a control shows how far it can be taken, and a blue mark shows where it is now. The setting that you made stays where it was. While a note sounds, the marks follow its sound. When nothing sounds the LFOs run on, so that you can see what you set, and they rest after half a minute.
 
-A group, the master and the return of a shared effect cannot be moved in this way. Use [automation](automation.md) for those.
+The level of a bus and the master cannot be moved in this way. Use [automation](automation.md) for those.
 
 ## LFOs along the song
 

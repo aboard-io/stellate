@@ -83,7 +83,7 @@ await page.locator(`[data-k=fo${at}]`).selectOption('3'); assert.equal(await ev(
 const before = await ev(() => JSON.stringify(S88.song));
 await page.locator('[data-k=h-loop]').click(); await page.waitForSelector('.h-slot.now'); await page.locator('[data-k=h-loop]').click(); assert.equal(await ev(() => JSON.stringify(S88.song)), before);
 // this part gets chords of its own
-const n = await ev(() => S88.song.progs.length); await page.locator('[data-k=h-shared]').click(); await page.locator('.pl-pop button', { hasText: 'Different chords' }).click(); assert.equal(await ev(() => S88.song.progs.length), n + 1);
+const n = await ev(() => S88.song.progs.length); await page.locator('[data-k=h-shared]').click(); await page.locator('.pl-pop button', { hasText: 'Make unique' }).click(); assert.equal(await ev(() => S88.song.progs.length), n + 1);
 await page.locator('[data-k=qAUG]').click(); assert.equal(await ev(() => S88.song.progs.filter(p => p.chords.some(c => c.q === 'AUG')).length), 1); await undo(); await undo();
 await page.keyboard.press('Escape');
 

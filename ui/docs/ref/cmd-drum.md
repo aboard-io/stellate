@@ -24,9 +24,12 @@ Table: Commands on this page
 | [`drum.clear`](#drum-clear) | Removes every hit of a pad from the pattern. |
 | [`drum.euclid`](#drum-euclid) | Spreads a number of hits as evenly as it can along the row of a pad, in place of the hits it had. |
 | [`drum.fill`](#drum-fill) | Puts a hit every few steps along the row of a pad, in place of the hits it had. |
+| [`drum.fillIn`](#drum-fillin) | A drum takes the last beats of the pattern, louder and louder, in place of all that was hit there. |
 | [`drum.hit`](#drum-hit) | Adds a hit on a step of the pattern, or removes the hit that is there. |
 | [`drum.length`](#drum-length) | Gives one pad a loop of its own length inside the pattern, so that it moves against the other pads. |
+| [`drum.other`](#drum-other) | The same drum from the next kit. What it plays and how loud it is stays. |
 | [`drum.pad`](#drum-pad) | Selects a pad and plays it. |
+| [`drum.pulse`](#drum-pulse) | Its hits on the beat stay as loud as the loudest, and those between them are soft. |
 | [`drum.shift`](#drum-shift) | Moves every hit of a pad along the row. |
 | [`drum.sound`](#drum-sound) | Selects a pad, so that the commands for sounds act on it. |
 | [`drum.velocity`](#drum-velocity) | Sets how hard a hit is played. |
@@ -37,7 +40,7 @@ Table: Commands on this page
 | [`pad.pan`](#pad-pan) | Moves a pad to the left or the right. |
 | [`pad.reset`](#pad-reset) | Resets the strip of a pad: its level, pan, sends and EQ. |
 | [`pad.select`](#pad-select) | Selects a track and one of its pads, for the pages and for the commands that act on the selected pad. |
-| [`pad.send`](#pad-send) | Sets how much of a pad goes to one of the three effects. |
+| [`pad.send`](#pad-send) | Sets how much of a pad goes to a bus. |
 | [`pad.sendPre`](#pad-sendpre) | Switches a send of a pad between before the level and after it. |
 | [`pad.solo`](#pad-solo) | Plays only this pad of the kit, in every section, or ends that. |
 | [`pad.whole`](#pad-whole) | Tunes or shortens every operator of the selected pad at once, as far apart as they were. |
@@ -343,6 +346,23 @@ say len(song.tracks[0].patterns[0].notes)
 
 See also: [`drum.euclid`](cmd-drum.md#drum-euclid), [`drum.clear`](cmd-drum.md#drum-clear).
 
+## drum.fillIn
+
+```text
+drum.fillIn pad=WHOLE [beats=WHOLE]
+```
+
+A drum takes the last beats of the pattern, louder and louder, in place of all that was hit there.
+
+Table: Arguments of drum.fillIn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+| `beats` | whole number | No |  |  |  |
+
+See also: [`drum.euclid`](cmd-drum.md#drum-euclid), [`drum.fill`](cmd-drum.md#drum-fill), [`drum.hit`](cmd-drum.md#drum-hit), [`drum.length`](cmd-drum.md#drum-length).
+
 ## drum.hit
 
 ```text
@@ -405,6 +425,23 @@ song.tracks[0].patterns[0].padSteps: added [0,0,0,12,0,0,0,0]
 
 See also: [`drum.hit`](cmd-drum.md#drum-hit), [`pattern.len`](cmd-pattern.md#pattern-len), [Drum kits](../drum-kits.md).
 
+## drum.other
+
+```text
+drum.other pad=WHOLE [by=WHOLE]
+```
+
+The same drum from the next kit. What it plays and how loud it is stays.
+
+Table: Arguments of drum.other
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+| `by` | whole number | No |  |  |  |
+
+See also: [`drum.hit`](cmd-drum.md#drum-hit), [`drum.length`](cmd-drum.md#drum-length), [`drum.pad`](cmd-drum.md#drum-pad), [`drum.pulse`](cmd-drum.md#drum-pulse).
+
 ## drum.pad
 
 ```text
@@ -431,6 +468,22 @@ drum.pad pad=0 tap=true
 The song does not change.
 
 See also: [`sound.pad`](cmd-sound.md#sound-pad), [`drum.sound`](cmd-drum.md#drum-sound).
+
+## drum.pulse
+
+```text
+drum.pulse pad=WHOLE
+```
+
+Its hits on the beat stay as loud as the loudest, and those between them are soft.
+
+Table: Arguments of drum.pulse
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+
+See also: [`drum.other`](cmd-drum.md#drum-other), [`drum.pad`](cmd-drum.md#drum-pad), [`drum.shift`](cmd-drum.md#drum-shift), [`drum.sound`](cmd-drum.md#drum-sound).
 
 ## drum.shift
 
@@ -717,20 +770,21 @@ See also: [`drum.pad`](cmd-drum.md#drum-pad), [`sound.pad`](cmd-sound.md#sound-p
 pad.send k=WHOLE pad=WHOLE t=WHOLE value=WHOLE
 ```
 
-Sets how much of a pad goes to one of the three effects.
+Sets how much of a pad goes to a bus.
 
 Table: Arguments of pad.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes | 0 to 2 |  | The effect: 0 for A, 1 for B, 2 for C. |
+| `k` | whole number | Yes |  |  | The bus, counted from 0. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
 | `t` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `value` | whole number | Yes | 0 to 100 |  | The amount. |
 
-Needs: a track in DRUMS.
+Needs: a track in DRUMS, and a bus.
 
 ```spl alone
+bus.add type="ROOM"
 pad.send t=0 pad=1 k=0 value=40
 ```
 
@@ -738,7 +792,7 @@ pad.send t=0 pad=1 k=0 value=40
 song.tracks[0].kit[1].strip: added a map
 ```
 
-See also: [`pad.sendPre`](cmd-drum.md#pad-sendpre), [The effect block](../effects.md), [`track.send`](cmd-track.md#track-send).
+See also: [`pad.sendPre`](cmd-drum.md#pad-sendpre), [`bus.add`](cmd-track.md#bus-add), [`track.send`](cmd-track.md#track-send).
 
 ## pad.sendPre
 
@@ -746,19 +800,20 @@ See also: [`pad.sendPre`](cmd-drum.md#pad-sendpre), [The effect block](../effect
 pad.sendPre k=WHOLE pad=WHOLE t=WHOLE
 ```
 
-Switches a send of a pad between before the level and after it. Before the level, the effect stays as loud when you turn the pad down.
+Switches a send of a pad between before the level and after it. Before the level, the bus gets as much when you turn the pad down.
 
 Table: Arguments of pad.sendPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes | 0 to 2 |  | The effect: 0 for A, 1 for B, 2 for C. |
+| `k` | whole number | Yes |  |  | The bus, counted from 0. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
 | `t` | whole number | Yes |  |  | The drum track, counted from 0. |
 
-Needs: a track in DRUMS.
+Needs: a track in DRUMS, and a bus.
 
 ```spl alone
+bus.add type="ROOM"
 pad.sendPre t=0 pad=1 k=0
 ```
 

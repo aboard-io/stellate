@@ -122,6 +122,13 @@ function filled(s, v) {
 /** Numbers from 0 to 1 that look like chance, and are the same for the same seed (mulberry32) @param {number} seed */
 const chance = seed => () => { let t = seed = seed + 0x6d2b79f5 | 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 2 ** 32; };
 
+/** The least and the most that a number may be, where the schema says. Of whole numbers the least is one that it may be; of others what it must be
+ * over is only the edge @param {Schema} s @returns {[least: number | undefined, most: number | undefined]} */
+function range(s) {
+  const over = s.exclusiveMinimum, whole = s.type === 'integer', l = [s.minimum, over].filter(n => n !== undefined).map(n => !whole ? n : n === over ? Math.floor(n) + 1 : Math.ceil(n));
+  return [l.length ? Math.max(...l) : undefined, whole && s.maximum !== undefined ? Math.floor(s.maximum) : s.maximum];
+}
+
 /** Input that a schema takes, by chance. word: a text for a name
  * @param {Schema | undefined} s @param {() => number} rnd @param {(name: string) => string} [word] @param {string} [name]
  * @returns {any} */
@@ -138,9 +145,10 @@ function made(s, rnd, word = () => 'x', name = '') {
       return Array.from({ length: n }, () => made(s.items, rnd, word, name));
     }
     case 'number': case 'integer': {
-      const lo = s.minimum ?? s.exclusiveMinimum ?? -1000, hi = s.maximum ?? Math.max(1000, lo + 1000);
+      const [least, most] = range(s), lo = least ?? Math.min(-1000, (most ?? 0) - 1000), hi = most ?? Math.max(1000, lo + 1000);
+      // (from the top down, for the chance is never 1: so what is over the least is never the least)
       const x = hi - rnd() * (hi - lo);
-      return s.type === 'integer' ? Math.min(hi, Math.max(Math.ceil(lo), Math.round(x))) : x;
+      return s.type === 'integer' ? Math.min(hi, Math.max(lo, Math.round(x))) : x;
     }
     default: {
       const o = /** @type {Record<string, any>} */ ({});
@@ -177,4 +185,4 @@ function frozen(v, seen = new WeakMap()) {
   return out;
 }
 
-export { chance, filled, frozen, made, plain, same, wrong };
+export { chance, filled, frozen, made, plain, range, same, wrong };

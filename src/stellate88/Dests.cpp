@@ -194,10 +194,9 @@ std::vector<DestDef> build() {
         const std::string g = std::string("OP ") + char('A' + k);
         put({ "", "", DS_VOICE, DC_LIN, -48, 48, F_OP_COARSE, 0, 0, 0, true, "SAMPLE" }, g + " COARSE", g, k, 0);
     }
-    // the DSP-88 chain's feeds (section 3.1) and the strip's width (appended: the indexes above hold)
-    for (int k = 0; k < 3; ++k) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_FEED, 0, 0, 0, false, "" }, std::string("FEED ") + char('A' + k), "TRACK/MIX", k, 0);
+    // the strip's width (appended: the indexes above hold)
     put({ "", "", DS_TRACK, DC_LIN, 0, 200, F_T_WIDTH, 0, 0, 0, false, "" }, "TRACK WIDTH", "TRACK/MIX", 0, 0);
-    // the send slots' four parameters (section 37: the effects pack's among them; appended: the indexes above hold)
+    // the first four parameters of a bus's first effect (section 37; appended: the indexes above hold)
     for (int k = 0; k < 3; ++k)
         for (int q = 0; q < 4; ++q) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_FXP, 0, q, 0, false, "" }, std::string("FX ") + char('A' + k) + " P" + std::to_string(q + 1), "EFFECTS", k, 0);
     // the MXA-88 desk (section 35; appended, the indexes above hold): each insert's key high-pass, and a DRUMS track's
@@ -272,6 +271,10 @@ std::vector<DestDef> build() {
         put({ "", "", DS_VOICE, DC_LIN, -100, 100, F_LFO_SKEW, 0, 0, 0, false, "" }, g + " SKEW", "LFOS", k, 0); d.back().need = need;
         put({ "", "", DS_VOICE, DC_LIN, -360, 360, F_LFO_PHASE, 0, 0, 0, false, "" }, g + " PHASE", "LFOS", k, 0); d.back().need = need;
     }
+    // the buses past the third (appended, the indexes above hold)
+    for (int k = 3; k < numBuses; ++k) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_SEND, 0, 0, 0, false, "" }, std::string("SEND ") + char('A' + k), "TRACK/MIX", k, 0);
+    for (int k = 3; k < numBuses; ++k)
+        for (int q = 0; q < 4; ++q) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_FXP, 0, q, 0, false, "" }, std::string("FX ") + char('A' + k) + " P" + std::to_string(q + 1), "EFFECTS", k, 0);
     return d;
 }
 } // namespace
@@ -325,6 +328,16 @@ int destInsert(const std::string& id) {
 }
 
 int destSlot(int d) { const int n = int(dests().size()); return d < n ? -1 : destsTabled + (d - n) / destsAnInsert; }
+
+int sendDest(int bus) {
+    static const int first = destIndex("SEND A"), more = destIndex("SEND D");
+    return bus < 3 ? first + bus : more + bus - 3;
+}
+
+int fxpDest(int bus) {
+    static const int first = destIndex("FX A P1"), more = destIndex("FX D P1");
+    return bus < 3 ? first + bus * 4 : more + (bus - 3) * 4;
+}
 
 int padMuteDest(int pad) {
     static const int first = destIndex("PAD 1 MUTE"), more = destIndex("PAD 9 MUTE");
@@ -542,6 +555,7 @@ float destApplyVoice(const DestDef& d, Patch& mp, const Patch& base, float lane,
 void resolveDests(Track& tr) {
     tr.nGenV = 0;
     tr.genT = false;
+    tr.sendMoves = tr.busMoves = 0;
     tr.nCodeLane = 0;
     tr.genSimd = true;
     tr.moreDests = 0;
@@ -553,7 +567,7 @@ void resolveDests(Track& tr) {
             if (!tr.inserts.has(k)) return -1;
             tr.moreDests = std::max(tr.moreDests, (k - destsTabled + 1) * destsAnInsert);
         }
-        if (D.scope == DS_TRACK) { tr.genT = true; return -1; }
+        if (D.scope == DS_TRACK) { tr.genT = true; if (D.field == F_T_SEND) tr.sendMoves |= 1u << D.op; if (D.field == F_T_FXP) tr.busMoves |= 1u << D.op; return -1; }
         for (int j = 0; j < tr.nGenV; ++j) if (tr.genV[j] == d) return j;
         if (tr.nGenV >= Track::maxGen) return -1;
         // the SIMD lanes read an operator's FB and X (an FM operator's shape) and the patch's WIDTH from one voice's patch
@@ -575,6 +589,7 @@ void resolveDests(Track& tr) {
     for (Pattern& P : tr.patterns)
         for (LaneDef& l : P.lanes) {
             l.slot = -1;
+            if (l.on && l.dst >= LD_SENDA && l.dst <= LD_SENDC) tr.sendMoves |= 1u << (l.dst - LD_SENDA);
             if (l.dst != LD_DEST || !l.on) continue;
             if (destAt(l.dest).code) { bool have = false; for (int j = 0; j < tr.nCodeLane; ++j) have = have || tr.codeLane[j] == l.dest; if (!have && tr.nCodeLane < 8) tr.codeLane[tr.nCodeLane++] = int16_t(l.dest); }
             else l.slot = slotOf(l.dest);

@@ -51,7 +51,7 @@ A `value` of 0 removes a limit, and `limits.converter value="SONG"` removes the 
 
 ### A song without the field
 
-Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 cycles for effects with 1,536 more for each group, and 2 MB for samples and tables. The first limit that you set on the song keeps these amounts as limits.
+Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 cycles for effects with 1,536 more for each bus, and 2 MB for samples and tables. The first limit that you set on the song keeps these amounts as limits.
 
 ## Song
 
@@ -68,7 +68,7 @@ Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 c
 | Repeats of a section | 1 to 64 |
 | Automation curves | 64, each of 256 points |
 | Name of the song, a track or a sound | 24 characters |
-| Name of a pattern, a scene or a group | 16 characters |
+| Name of a pattern or a scene | 16 characters |
 | Undo steps | 200 |
 
 ## Patterns and notes
@@ -118,14 +118,14 @@ Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 c
 | Values in a macro of a chip sound | 64 |
 | Waves in the memory of a chip sound | 8, each of 32 steps |
 
-## Wavetables and cubes
+## Wave cubes
 
 | What | Limit |
 | --- | --- |
-| Wavetables drawn in a song | 64 |
-| Frames in a wavetable | 64 |
+| Wave cubes drawn in a song | 64 |
+| Frames in a wave cube | 64 |
 | Cubes recorded in a song | 16 |
-| Frames in a cube | 512, as 8 by 8 by 8 |
+| Frames in a recorded wave cube | 512, as 8 by 8 by 8 |
 
 ## Voices that sound at once
 
@@ -156,21 +156,19 @@ These things change the number of places:
 
 | What | Limit |
 | --- | --- |
-| Send effects | 3 |
-| Inserts on a track or a group | 3 |
-| Inserts on a pad | 1 |
-| Groups | 4 |
+| Buses | 16 |
+| Effects on a track, a drum, a bus or the master | No fixed number |
 | Controls of an insert | 16 |
 | Cycles for effects | The limit `effects` |
 | Delay that is made up between tracks | 16,383 samples |
 
-A song can also have a limit on the processing of its effects. The program then pays for the send effects first, then the inserts of the groups, then the inserts of the tracks in order. An insert that does not fit passes its sound through unchanged. [Inserts](ref/ref-inserts.md) and [Effects](ref/ref-effects.md) have the cost of each.
+A song can also have a limit on the processing of its effects. The program then pays for the effects of the buses first, then for those of the tracks in order. An insert that does not fit passes its sound through unchanged. [Inserts](ref/ref-inserts.md) has the cost of each.
 
 ## Recordings and memory
 
 | What | Limit |
 | --- | --- |
-| Memory for samples, drawn tables and cubes | The limit `memory`, or 512 MB in a browser and 1 GB in the plugin |
+| Memory for samples, wave cubes | The limit `memory`, or 512 MB in a browser and 1 GB in the plugin |
 | Longest sample | 10 minutes |
 | Memory for the takes of AUDIO tracks | 1 GB, about 46 minutes in stereo at 48 kHz |
 | Longest take | 1 hour |
@@ -244,4 +242,4 @@ An effect and a mangle written in SPL have limits of their own.
 - [The song format](song-format.md) for the range of every field
 - [SPL evaluation](spl-evaluation.md) for the limits of a run
 
-<!-- Song, Patterns, Chords, Sounds, Wavetables, Video, Words: ui/os/doc/schema.js and ui/model.js (MAX_*, BUDGET, DSP_CAPACITY). Undo: ui/os/doc/store.js (LIMIT). Limits: src/stellate88/SongLimits.h and .cpp, ui/os/doc/limits.js. Voices: src/stellate88/Model.h (numVoices, poolSmall, poolMedium, poolLarge) and Model.cpp (OP_COST, opCost, unisonOf). Memory: SongLimits.cpp memoryRules, docs/machine/recording.md 44.4 and 44.12. Recording: ui/os/app/audio.js, src/stellate88/Looper.h (loopSecs), docs/machine/recording.md. Delay: docs/machine/mix.md 69. MIDI: ui/os/app/zones.js. Scripts: ui/os/core/spl.js (MAX_*), ui/os/core/spl-effect.js, ui/os/core/spl-mangle.js, ui/os/core/micro.js (LINE_SECS). -->
+<!-- Song, Patterns, Chords, Sounds, Wave cubes, Video, Words: ui/os/doc/schema.js and ui/model.js (MAX_*, BUDGET, DSP_CAPACITY). Undo: ui/os/doc/store.js (LIMIT). Limits: src/stellate88/SongLimits.h and .cpp, ui/os/doc/limits.js. Voices: src/stellate88/Model.h (numVoices, poolSmall, poolMedium, poolLarge) and Model.cpp (OP_COST, opCost, unisonOf). Memory: SongLimits.cpp memoryRules, docs/machine/recording.md 44.4 and 44.12. Recording: ui/os/app/audio.js, src/stellate88/Looper.h (loopSecs), docs/machine/recording.md. Delay: docs/machine/mix.md 69. MIDI: ui/os/app/zones.js. Scripts: ui/os/core/spl.js (MAX_*), ui/os/core/spl-effect.js, ui/os/core/spl-mangle.js, ui/os/core/micro.js (LINE_SECS). -->

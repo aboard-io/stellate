@@ -1052,10 +1052,16 @@ See also: [`pattern.clear`](cmd-pattern.md#pattern-clear), [`pattern.new`](cmd-p
 ## pattern.double
 
 ```text
-pattern.double
+pattern.double [to=WHOLE]
 ```
 
 Makes the pattern twice as long, with its notes again in the second half.
+
+Table: Arguments of pattern.double
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `to` | whole number | No |  |  |  |
 
 Needs: a pattern of 128 steps or less. Changes: the length and the notes of the pattern.
 
@@ -1472,7 +1478,7 @@ rhythm.make x=24 y=127 pad=2
 song.tracks[0].patterns[0].notes length: was 4, now 7
 ```
 
-See also: [`rhythm.density`](cmd-pattern.md#rhythm-density), [`rhythm.path`](cmd-pattern.md#rhythm-path), [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [Cubes](../cubes.md).
+See also: [`rhythm.density`](cmd-pattern.md#rhythm-density), [`rhythm.path`](cmd-pattern.md#rhythm-path), [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [Wave cubes](../cubes.md).
 
 ## rhythm.path
 

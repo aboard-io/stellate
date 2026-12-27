@@ -46,7 +46,7 @@ See also: [`op.kind`](cmd-op.md#op-kind), [Operator algorithms](ref-algorithms.m
 
 ## TABLE
 
-Plays a wave set and moves through its frames as the note sounds.
+Plays a wave cube and moves through its frames as the note sounds.
 
 ```spl alone
 track.select t=2
@@ -57,7 +57,7 @@ op.kind k=1 type="TABLE"
 song.tracks[2].patch.ops[1].type: was "OFF", now "TABLE"
 ```
 
-See also: [`op.table`](cmd-op.md#op-table), [Wave sets](ref-wavetables.md), [Cubes](../cubes.md).
+See also: [`op.table`](cmd-op.md#op-table), [Wave cubes](ref-wavetables.md), [Wave cubes](../cubes.md).
 
 ## PD
 
@@ -257,7 +257,7 @@ Table: Controls of SPECTRA
 | Control | Range | Function |
 | --- | --- | --- |
 | **SAMPLE** (7 models) | 0 to 127 | Picks the recording it reads. |
-| **SET** (CROSS, WAVE PARTICLES) | 0 to 127 | Picks the wave set that the grains are cut from, or the tone that CROSS shapes. |
+| **SET** (CROSS, WAVE PARTICLES) | 0 to 127 | Picks the wave cube that the grains are cut from, or the tone that CROSS shapes. |
 | **PLACE** (6 models) | 0 to 127 | Sets the place in the recording. Move it to scrub through the sound. |
 | **HOLD AT** (HOLD) | 0 to 127 | Sets how far the recording plays before it holds. |
 | **SHAPE** (WAVE PARTICLES) | 0 to 127 | Picks the wave of the set that the grains are cut from. |
@@ -300,7 +300,7 @@ Table: Controls of VECTOR
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **SET** | 0 to 127 | Picks the wave set whose frames are the sources. |
+| **SET** | 0 to 127 | Picks the wave cube whose frames are the sources. |
 | **X** (JOYSTICK) | 0 to 127 | Moves the point left and right between the waves. |
 | **Y** (JOYSTICK) | 0 to 127 | Moves the point down and up between the waves. |
 | **SPRD** (JOYSTICK) | 0 to 127 | Puts the four waves out of tune with each other. |
@@ -317,7 +317,7 @@ song.tracks[2].patch.ops[0].type: was "TABLE", now "VECTOR"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
 ```
 
-See also: [`op.table`](cmd-op.md#op-table), [Wave sets](ref-wavetables.md), [`TABLE`](ref-operators.md#table), [Cubes](../cubes.md).
+See also: [`op.table`](cmd-op.md#op-table), [Wave cubes](ref-wavetables.md), [`TABLE`](ref-operators.md#table), [Wave cubes](../cubes.md).
 
 ## SPLICE
 

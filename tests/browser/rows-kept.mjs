@@ -55,10 +55,10 @@ for (const [shape, viewport] of [['desk', { width: 1440, height: 900 }], ['phone
   }
   // (and they are kept: a Mute makes one head again, and no other track's row or picture)
   const made = await page.evaluate(async () => {
-    const all = s => [...document.querySelectorAll('.surface ' + s)], was = [all('.head[data-t]'), all('.track'), all('canvas')];
+    const all = s => [...document.querySelectorAll('.surface ' + s)], was = [all('.head[data-t]'), all('.track'), all('.track > canvas')];
     S88C.exec('track.mute', { t: 1 });
     await new Promise(done => setTimeout(done, 200));
-    return [all('.head[data-t]'), all('.track'), all('canvas')].map((l, i) => l.filter(e => !was[i].includes(e)).length);
+    return [all('.head[data-t]'), all('.track'), all('.track > canvas')].map((l, i) => l.filter(e => !was[i].includes(e)).length);
   });
   assert.deepEqual(made, [1, 0, 0], shape + ': made again by a Mute: ' + made);
   // ---- the mixer
@@ -70,10 +70,10 @@ for (const [shape, viewport] of [['desk', { width: 1440, height: 900 }], ['phone
   await page.waitForSelector('.mxwrap');
   const MIXES = [
     ['open', ''], cmd('track.mute', { t: 1 }), cmd('track.solo', { t: 2 }), cmd('edit.undo'), ['choose a track', 'S88Surface.page.g.TR.choose(3)'],
-    ['a level', "S88Doc.dispatch([S88Ops.set(['tracks', 2, 'level'], 31)], { label: 'LEVEL' })"], ['a send', "S88Doc.dispatch([S88Ops.set(['tracks', 2, 'sends', 0], 44)], { label: 'SEND' })"],
-    ['the name of a shared effect', "S88Doc.dispatch([S88Ops.set(['fx', 0, 'ret'], 12)], { label: 'RETURN' })"], ['the master', "S88Doc.dispatch([S88Ops.set(['master'], 40)], { label: 'MASTER' })"],
+    ['a level', "S88Doc.dispatch([S88Ops.set(['tracks', 2, 'level'], 31)], { label: 'LEVEL' })"], cmd('bus.add'), ['a send', "S88Doc.dispatch([S88Ops.set(['tracks', 2, 'sends'], [44])], { label: 'SEND' })"],
+    ['the name of a bus', "S88Doc.dispatch([S88Ops.set(['buses', 0, 'name'], 'OTHER BUS')], { label: 'NAME' })"], ['into a bus', "S88Doc.dispatch([S88Ops.set(['tracks', 3, 'out'], 1)], { label: 'OUT' })"], ['the master', "S88Doc.dispatch([S88Ops.set(['master'], 40)], { label: 'MASTER' })"],
     ['an effect more', "S88Doc.dispatch([S88Ops.set(['tracks', 1, 'inserts'], [S88.insert({ type: 'COMPRESSOR' }), S88.insert({ type: 'CHORUS' })])], { label: 'EFFECT' })"], cmd('edit.undo'),
-    cmd('group.add'), ['a group chosen', "S88Surface.page.g.U.bus = 'group0'; S88Surface.page.g.paint()"], cmd('group.mute', { g: 0 }), cmd('edit.undo'), cmd('track.drums', { t: 0 }),
+    cmd('bus.add'), ['a bus chosen', "S88Surface.page.g.U.bus = 'bus1'; S88Surface.page.g.paint()"], cmd('bus.mute', { g: 1 }), cmd('bus.remove', { g: 0 }), cmd('edit.undo'), cmd('edit.undo'), cmd('track.drums', { t: 0 }),
     ['a drum chosen', 'S88Surface.page.g.TR.chooseDrum(0, 1)'], cmd('track.drums', { t: 0 }), cmd('track.playsInto', { t: 2, value: 2 }), ['the name of the track it plays', "S88Doc.dispatch([S88Ops.set(['tracks', 1, 'name'], 'OTHER')], { label: 'NAME' })"],
     ['on its own again', "S88C.exec('track.playsInto', { t: 2, value: 0 })"], ['another language', "S88L10n.choose('de'); await S88L10n.ready()"],
   ];

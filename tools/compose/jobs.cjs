@@ -20,8 +20,11 @@ async function band(b) {
   const PLAYS = [[n(0, 0, 1), n(4, 1, 1), n(8, 0, 1), n(12, 1, 1), n(2, 3, 1, 70), n(6, 3, 1, 70), n(10, 3, 1, 70), n(14, 3, 1, 70)], [n(0, 36, 6), n(8, 36, 4), n(12, 39, 4)], [n(0, 60, 4), n(0, 63, 4), n(0, 67, 4)],
     [n(0, 48, 16, 80), n(0, 55, 16, 80), n(0, 63, 16, 80)], [n(3, 0, 1, 60), n(11, 1, 1, 60)], [n(4, 72, 4), n(8, 75, 8)], [n(0, 67, 8), n(8, 70, 8)], [n(0, 84, 16, 50)]];
   s.tracks.forEach((tr, t) => { tr.name = names[t]; tr.patterns[0].notes = PLAYS[t]; });
-  s.name = 'REHEARSAL'; s.sections = [{ scene: 's1', bars: 8 }]; s.fx = O.clone(b.M.song.fx);
+  s.name = 'REHEARSAL'; s.sections = [{ scene: 's1', bars: 8 }]; 
+  // (three buses with an effect each, as many songs have them)
   await C.run('song.load', { song: s, fresh: true });
+  for (const type of ['ECHO', 'ENSEMBLE', 'HALL']) { const r = await C.run('bus.add', { type }); if (!r.ok) throw Error(r.why); }
+  await C.run('song.load', { song: JSON.parse(JSON.stringify(b.M.song)), fresh: true });
 }
 
 /** one job, once */
@@ -56,7 +59,7 @@ async function rehearse(jobs) {
       c.stdout.on('data', d => { q.out += d; }); c.on('close', done);
     });
   };
-  await Promise.all(Array.from({ length: Math.max(1, availableParallelism()) }, one));
+  await Promise.all(Array.from({ length: +process.env.JOBS || availableParallelism() }, one));
   for (const { job, at, out } of todo) {
     if (at === 'desk') say(`${job.id}: ${job.asks}`);
     const lines = out.trim().split('\n'), r = JSON.parse(lines.pop());

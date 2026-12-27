@@ -390,6 +390,25 @@ Table: Parameters of DICE
 
 See also: [`LESS`](words-note.md#less), [`INDEX`](words-note.md#index), [`BAR`](words-note.md#bar).
 
+## OCTAVE
+
+Keys to the octave.
+
+Outputs: `v`.
+
+## SEMITONES
+
+Note a moved by b semitones.
+
+Inputs: `a`, `b`. Outputs: `v`.
+
+Table: Parameters of SEMITONES
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `a` | -100000 to 100000 | 60 | Sets the first number when nothing is wired to it. |
+| `b` | -256 to 256 | 7 | Sets the second number when nothing is wired to it. |
+
 ## SNAP
 
 Moves a pitch to the nearest note in the scale of the song. Between two notes at the same distance it goes down.

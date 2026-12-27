@@ -271,6 +271,8 @@ interface WordsApi {
   pron(word: string, lang: string): WordPron;
   onsets(pat: Pattern, only?: number[] | null): number[][]; lineText(pat: Pattern, groups: number[][]): string;
   /** syllables as text; a pattern's words: over, the notes past the last word; left, the words past the last note */
+  /** the section has only the tune that words.tune made last */
+  tuned(c: Pick<CommandCtx, 's' | 't' | 'tr'>, k: number): boolean;
   join(toks: string[]): string; line(pat: Pattern): WordLine; sections(s: Song, t: number): (WordLine & { k: number; p: number })[];
   /** the sections that play pattern p; a lyric as verses */
   sharing(s: Song, t: number, p: number): number[]; verses(text: string): string[];
@@ -490,6 +492,8 @@ interface S88AppApi {
   /** design.instrument's checks of a description's shape: why it cannot go on an operator, or '' */
   builtIssue(d:any):string;
   cancelInstruments?(recorded: Op[]): void;
+  /** ops, and changes to the instruments kept in this browser, as one step (os/app/modular.js) */ keepWith(ops: Op[], changes: { before: any; item: any }[], options?: any): boolean;
+  /** a rack of ui/spl/racks run: what it built, or why not */ builtRack(id: string): Promise<any>;
   /** why the last change to a rack was refused ('' it was made) */ rackError?: string;
   /** (THE RACKS) the patch read as a rack, said a cable a line, and written back as SPL */ rackOf(g: MicroGraph | null | undefined, tool?: string): { modules: RackModuleT[]; cables: { from: RackJackT; to: RackJackT; a: string; b: string; kind: string }[] }; rackSay(g: MicroGraph | null | undefined, tool?: string): string[]; rackLook(g: MicroGraph | null | undefined, style?: string): Record<string, string>; rackScript(p: MicroProg | null | undefined): string;
   designDraft(p: MicroProg, source: string, statements: any[]): { trace?: Pick<S88EffectRead,"prog"|"sourceLines">; controls: Record<number, FaceControl>; title?: string; warning?: string; error?: string; line?: number };
@@ -709,6 +713,8 @@ interface S88AppApi {
 
 interface S88AppApi {
   captureLoop?(): { start:number; length:number; origin:number } | null;
+  /** the last recording, and each time round of it */
+  takes: { began(): void; id(): number; of(t: number, p: number): Note[][]; now(t: number, p: number): number };
   capture: {
     midi(st:number, a:number, b:number, t:number): boolean;
     latest(): number;

@@ -38,7 +38,7 @@ let genre = {
   comping: {style: "sparse"},
   melody: {style: "suspense", notes: [3, 6], rests: 30},
   flow: {style: "spoken"},
-  texture: {sound: "Dusty table", line: [[0, 1, 64]], player: "VINYL", level: -12},
+  texture: {sound: "Dusty waves", line: [[0, 1, 64]], player: "VINYL", level: -12},
   counter: {
     sound: "Muted trumpet, model",
     line: [[8, 5, 4], [12, 6, 2], [14, 5, 14], [40, 3, 4], [44, 2, 12]],

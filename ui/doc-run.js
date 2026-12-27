@@ -85,9 +85,9 @@ function heard(r, base, last) {
   const HEARD = ['patch', 'kit', 'inserts', 'sends', 'mode', 'zones'], t = s.tracks.findIndex((x, i) => { const w = was.tracks[i]; return x.mode !== 4 && (!w || HEARD.some(k => !same(x[k], w[k])) || x.patterns.some((p, j) => !same(p, w.patterns[j]))); });
   if (t >= 0 && s.tracks[t].mode === 3 && was.tracks[t] && same(s.tracks[t].kit, was.tracks[t].kit) && !same(s.tracks[t].patch, was.tracks[t].patch)) { const q = clone(s); q.tracks[t].mode = 0; return able(q.tracks[t]) ? phrased(q, t, LINE) : null; } // (an instrument made on the drums' track: heard as itself)
   if (t >= 0) return !able(s.tracks[t]) ? null : phrased(s, t, s.tracks[t].mode === 3 ? hits(s.tracks[t].kit, was.tracks[t] && was.tracks[t].kit) : LINE);
-  // (an effect the tracks share: the phrase is sent to it; the last effects: it goes through them anyway)
-  const f = (s.fx || []).findIndex((x, i) => !same(x, was.fx[i])), one = s.tracks.findIndex(x => x.mode !== 4); if (one < 0) return null; const tune = s.tracks[one].mode === 3 ? hits(s.tracks[one].kit) : LINE;
-  if (f >= 0 || !same(s.mix, was.mix) || !same(s.tuning, was.tuning)) { const q = phrased(s, one, tune); if (q && f >= 0 && f < q.tracks[one].sends.length) q.tracks[one].sends[f] = 80; return q; }
+  // (a bus: the phrase is sent to it; the last effects: it goes through them anyway)
+  const f = (s.buses || []).findIndex((x, i) => !same(x, (was.buses || [])[i])), one = s.tracks.findIndex(x => x.mode !== 4); if (one < 0) return null; const tune = s.tracks[one].mode === 3 ? hits(s.tracks[one].kit) : LINE;
+  if (f >= 0 || !same(s.mix, was.mix) || !same(s.tuning, was.tuning)) { const q = phrased(s, one, tune); if (q && f >= 0) q.tracks[one].sends = s.buses.map((_, i) => (i === f ? 80 : (q.tracks[one].sends || [])[i] || 0)); return q; }
   if (s.tracks[one].mode === 3) return null; const M = root.S88;
   if (!same(s.progs, was.progs)) { const p = s.progs.find((x, i) => !same(x, was.progs[i])); let at = 0; const n = p ? p.chords.slice(0, 8).flatMap(c => { const a = at, l = Math.max(4, Math.min(32, (c.beats || 4) * 4)); at += l; if (M.octave(s)) return M.spellChord(c, [], 48, s.key, s.scale, s).map(n => [a, n, l, 92]); const q = M.chordPcs(c, s.key, s.scale); return q ? q.tones.map(i => [a, 48 + q.root + i, l, 92]) : []; }).filter(x => x[0] < 128) : []; return n.length ? phrased(s, one, n) : null; }
   return null;

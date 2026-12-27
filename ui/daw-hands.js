@@ -420,6 +420,6 @@ const hears = (c, open, on) => ({
   ondblclick: () => open(),
   oncontextmenu: e => { e.preventDefault(); W.S88Hold.cancel(); clipMenu(e.currentTarget, c, open); },
 });
-return { snaps, snapName, unit, placeText, clips, chosen, choose, among, withIt, every, all, hears, keys, copy, paste, remove, double, split, move, trim, clipMenu, pressPart, wasDragged, get kept() { return !!A.clipKept; } };
+return { snaps, snapName, get snap() { return snap; }, unit, placeText, clips, chosen, choose, among, withIt, every, all, hears, keys, copy, paste, remove, double, split, move, trim, clipMenu, pressPart, wasDragged, get kept() { return !!A.clipKept; } };
 };
 })();

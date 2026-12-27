@@ -27,7 +27,7 @@ host-this-script-makes-no-effect = This script makes no effect
 ## Shelves
 
 shelves-racks = Racks
-shelves-racks-about = Modules patched with cords
+shelves-racks-about = Synths, drum machines and modular racks to put on a track
 
 ## Lesson rack
 
@@ -117,6 +117,20 @@ rack-studio-no-cable = No cable in { $module } { $jack }
 # A rack with its cables, chosen from a list.
 rack-studio-patch = Patch
 rack-studio-small-racks = Small racks
+# Button beside a module that is picked: the next module chosen takes its place and its cables.
+rack-studio-swap = Swap
+# After Swap was pressed.
+rack-studio-swap-which = Choose what takes the place of { $module }.
+# Why a rack makes no sound. $module and $part are words on the panels.
+rack-why-sounds = It sounds
+rack-why-moves = It sounds, and moves by itself
+rack-why-still = It sounds, and stands still
+rack-why-out = Nothing goes into OUT
+rack-why-module = No sound comes out of { $module }
+rack-why-cable = The sound stops at { $module }: nothing goes into { $part }
+rack-why-knob = The sound stops at { $module }: { $part } is at { $value }
+# Button after that sentence: it does the one thing that lets the sound through there.
+rack-why-mend = Mend
 rack-studio-start = Start
 rack-studio-stop = Stop
 rack-studio-that-output-carries-many-bands-at = That output carries many bands at once. It goes only into an input made for them.
@@ -164,10 +178,10 @@ rack-studio-take-out = Take out
 rack-studio-done = Done
 # Label for the rack's auxiliary output routing controls.
 rack-studio-aux-outputs = Aux outputs
-rack-studio-aux-outputs-tip = Where each AUX OUT goes: into the rack's main output, or to a mixer group of its own
+rack-studio-aux-outputs-tip = Where each AUX OUT goes: into the rack's main output, or to a bus of its own
 # Route an aux output to the rack's main output.
 rack-studio-main = Main
-rack-studio-new-group = New group
+rack-studio-new-group = New bus
 # Summary of a rack's module, cable or line, and engine cycle counts shown in More.
 rack-studio-counts = { $modules } modules, { $links }, { $cycles } cycles
 rack-studio-cables-count = { $count ->
@@ -197,9 +211,9 @@ rack-whole-patch = Patch
 rack-whole-scale = Scale
 rack-whole-leads = Reset leads
 rack-whole-as-drawn = Controls as drawn
-rack-cube-waves = Waves
-rack-cube-before = The waves before these
-rack-cube-after = The waves after these
+rack-cube-waves = Wave cube
+rack-cube-before = Previous wave cube
+rack-cube-after = Next wave cube
 rack-cube-place = place
 rack-lab-program = Program
 rack-lab-tuning = Tuning
@@ -358,3 +372,65 @@ rack-lamp-set = { $name } switch
 rack-lamp-lit = { $lamp } lamp, lit
 rack-lamp-off = { $lamp } lamp, off
 rack-lamp-blind = { $lamp } lamp, not measured here
+
+## An instrument as a plug-in: its presets (ui/os/app/rack-presets.js, ui/daw-racks.js)
+
+rack-preset-none = This track plays no synth, rack or drum machine.
+rack-preset-gone = There is no instrument called { $name }.
+rack-preset-room = The song has no room for another rack design. Take one out first.
+rack-preset-no-track = That track has gone.
+rack-preset-on-drums = { $name } is a drum machine. Put it on a drum track, or on a new one.
+rack-preset-on-keys = { $name } is played by notes. Put it on an instrument track, or on a new one.
+rack-preset-full = The song has all { $count } tracks. Remove one first.
+rack-preset-one = This is its only preset. Save one of your own and there are two to step between.
+rack-preset-theirs = This preset came with the app and stays as it is. Use Save as to keep yours.
+rack-preset-only-yours = Only a preset you saved can be renamed.
+rack-preset-needs-name = Give the preset a name.
+rack-preset-no-script = Choose a preset file saved from STELLATE 88.
+rack-preset-mine = My preset
+# $name is an instrument or a preset: "Load Orrery Abacus".
+rack-preset-load = Load { $name }
+rack-preset-load-tip = Put a synth, a rack or a drum machine on the track, with every setting of the preset
+rack-preset-add = Add { $name }
+rack-preset-add-tip = Put a synth, a rack or a drum machine on a new track
+rack-preset-before = Previous preset
+rack-preset-next = Next preset
+rack-preset-step-tip = Step through the presets of this instrument, yours after the ones that came with it
+rack-preset-save = Save preset
+rack-preset-save-tip = Save the changes over your preset
+rack-preset-save-as = Save as
+rack-preset-save-as-tip = Keep these settings as a preset of your own: every knob, cord, module and step
+rack-preset-rename = Rename preset
+rack-preset-rename-tip = Give a preset of yours another name
+rack-preset-export = Export preset
+rack-preset-export-tip = Save the preset as a file, to use in another browser or to give away
+rack-preset-import = Import preset
+rack-preset-import-tip = Read a preset file, keep it with yours and play it on the track
+# $synth is the instrument the preset belongs to: "Low bells is saved with Juno-60".
+rack-preset-saved = { $name } is saved with { $synth }
+rack-preset-exported = { $name } is exported
+rack-open = Open the case
+rack-open-tip = Stand this synth in a case with room beside it, so that you can add modules and patch from any of its jacks. The sound stays as it is.
+rack-open-is = Its case is open already.
+rack-preset-as-made = Factory
+rack-preset-my = My { $name }
+rack-preset-yours = Yours
+rack-preset-name = Name of the preset
+rack-preset-list = Presets
+rack-preset-choose = All its presets, and yours
+rack-preset-is = Preset: { $name }
+rack-preset-is-changed = Preset: { $name }, changed since it was saved
+rack-preset-changed = { $name } has changed since it was saved
+rack-preset-delete = Delete preset
+rack-panel-open = Open the panel as large as the page
+panel-attack = Attack
+panel-decay = Decay
+panel-sustain = Sustain
+panel-release = Release
+panel-resonance = Resonance
+panel-noise = Noise
+panel-cutoff = Cutoff
+panel-width = Pulse width
+panel-envelope = Envelope
+rack-panel-close = Back to its track
+rack-panel-tap = Tap to enlarge

@@ -119,7 +119,7 @@ M.LFO_SHAPES = ['SINE', 'TRIANGLE', 'SAW UP', 'SAW DOWN', 'SQUARE', 'PULSE', 'SA
 // what each shape does, in plain words (the shape picker's tips)
 M.LFO_SHAPE_TIPS = ['A smooth swing up and down', 'Straight up, straight down', 'Rises, then drops back', 'Drops, then jumps back up', 'Up half the cycle, down half',
   'A short blip up each cycle', 'A new random level each cycle, held', 'Random levels, glided smoothly from one to the next', 'A fixed pattern of eight levels',
-  'Bounces like a ball', 'Slow, then fast, then drops back', 'The steps you draw', 'Random steps that glide for GLIDE of each step, then hold', 'A wave set\'s frames as the shape. SHAPE moves between them'];
+  'Bounces like a ball', 'Slow, then fast, then drops back', 'The steps you draw', 'Random steps that glide for GLIDE of each step, then hold', 'A wave cube\'s frames as the shape. SHAPE moves between them'];
 // (docs/CUBE.md, the LFO cube) every LFO is a point in a cube: the closed-form shapes are the places of LFO SHAPES, in
 // its frames' order (Model.h lfoPlace); the rest (S&H, SMOOTH RANDOM, DRAWN, GLIDE S&H) are generators, no place.
 // M.lfoPlace(shape): its place 0..8, else -1; M.lfoPlacePos(i): that place's X, 0..127; M.LFO_PLACE_SHAPES[i]: its shape
@@ -187,8 +187,8 @@ M.FILTERS = M.FILTER_LIB.map(f => f[0]);
 M.TMODES = ['POLY', 'MONO', '', 'DRUMS', 'AUDIO']; // by track.mode (2 is not used; 4: clips, section 44)
 M.LEGACY_TRACKS = 16;
 M.MAX_TRACKS = 32; // a song has 1..32 tracks (lifted ceiling; existing 16-track songs remain 100% compatible)
-M.LEGACY_FX = 3;
-M.MAX_FX = 8; // up to 8 shared send buses (A..H; existing 3-bus songs remain 100% compatible)
+
+M.MAX_BUSES = 16; // (src/stellate88/Model.h numBuses; docs/machine/mixer.md)
 M.FREE_KINDS = ['MIDI', 'AUDIO'];
 M.FREE_TIME_BASES = ['SECONDS', 'BEATS', 'SMPTE'];
 M.AUTO_MODES = ['READ', 'TOUCH', 'LATCH', 'WRITE'];
@@ -206,7 +206,7 @@ M.KINDS = {
   PHYS: { tip: 'Blown, bowed and struck: physical models', cost: 4, models: ['REED', 'JET', 'BOWED', 'BELL', 'BAR', 'MALLET', 'DISC', 'TUBE', 'SCANNED', 'VIOLIN', 'VIOLA', 'CELLO', 'ARCO BASS', 'ACCORDION', 'HARMONICA', 'REED ORGAN', 'CONGA', 'BONGO', 'DAYAN', 'BAYAN', 'DJEMBE', 'FRAME DRUM', 'SHAKER', 'TAMBOURINE', 'MATERIAL', 'TIMPANI', 'DARBUKA', 'CAJON', 'CLAVES', 'WOODBLOCK', 'COWBELL', 'TRIANGLE', 'MELODICA', 'TONEWHEEL', 'PIPE ORGAN', 'VIOLINS', 'VIOLAS', 'CELLOS', 'BASSES', 'PIZZ VIOLINS', 'PIZZ VIOLAS', 'PIZZ CELLOS', 'PIZZ BASSES', 'AGOGO', 'TAIKO', 'TOM', 'VIOL', 'SARANGI', 'JINGHU', 'ERHU', 'SHO', 'KHAEN'], uni: 0, fields: [['pos', 'DRAWBARS', 'The drawbars: ballad, jazz, shout, gospel, all out', 8589934592], ['posY', 'PERC', 'Percussion as a note is struck', 8589934592], ['posZ', 'ROTARY', 'The speaker: braked, slow, fast', 8589934592], ['damp', 'CLICK', 'The contacts of the keys, clean to dirty', 8589934592], ['snap', 'DRIVE', 'How hard the valves are pushed', 8589934592], ['cons', 'HARMONIC', 'Percussion: the third short, long, the second long, short', 8589934592], ['breath', 'SCANNER', 'Vibrato, then chorus', 8589934592], ['pos', 'STOPS', 'From one soft flute through the principals to the full organ', 17179869184], ['posY', 'WIND', 'The pressure in the chest', 17179869184], ['posZ', 'SHAKE', 'The tremulant: the wind shaken', 17179869184], ['damp', 'VOICING', 'The mouths cut low and dull to high and bright', 17179869184], ['cons', 'CHIP', 'The air at the mouth as a pipe speaks', 17179869184], ['breath', 'AIR', 'The wind heard in the tone', 17179869184], ['snap', 'TEMPER', 'Each pipe a hair out of tune', 17179869184], ['pos', 'PRESSURE', 'Air pressure on the tongues', 3377704015552512], ['posY', 'GAP', 'Tongue clearance and bend', 3377704015552512], ['posZ', 'BANK', 'Air direction between the two banks', 4295024640], ['posZ', 'PIPE', 'How near the bamboo is tuned to its reed: thin at 0, round and loud in full', 3377699720527872], ['pos', 'STRIKE', 'Contact hardness and force', 61576929280000], ['posY', 'PLACE', 'From the rim to the center', 17593465241600], ['posZ', 'PRESS', 'Hand tension on the skin', 61576916697088], ['snap', 'ROLL', 'Repeated strokes on a held note', 61576916697088], ['snap', 'SHAKE', 'Keep collisions going on a held note', 12582912], ['posZ', 'SPEED', 'Bow direction and speed, still in the middle', 1055531162672640], ['dens', 'BODY', 'The wood: none, the instrument itself in the middle, then more than it has', 1064292895956480], ['breath', 'OPEN', 'The open strings ringing with what is played', 1064292895956480], ['posZ', 'PLAYERS', 'How many play the note: one to eight. PIZZ: to four', 8761733283840], ['detune', 'APART', 'How far the players are from one another in time and tuning', 8761733283840], ['cons', 'SCORE', 'Over 50: every key. Under 50: only the keys this section takes when the four share the keyboard', 8761733283840], ['pos', 'BOW', 'How hard the bows press', 515396075520], ['posY', 'PLACE', 'Where the bows sit, from the bridge up the string', 515396075520], ['damp', 'VIBRATO', 'How far the fingers rock', 515396075520], ['snap', 'TREMOLO', 'Up to 50: one long bow. Over 50: the bows turn, slow to fast', 515396075520], ['pos', 'FINGER', 'The flesh of the finger to its tip', 8246337208320], ['posY', 'PLACE', 'Where the string is plucked, the end to the middle', 8246337208320], ['damp', 'DAMP', 'How quickly the strings die away', 8246337208320], ['pos', 'BREATH', 'How hard it is blown', 3], ['pos', 'BOW', 'How hard the bow presses', 1055531162672644], ['pos', 'HARD', 'The mallet, soft felt to hard wood', 504], ['posY', 'REED', 'The reed, soft to stiff. JET: the lip, far to near', 3], ['posY', 'PLACE', 'Where the bow sits, from the bridge up the string', 1055531162672644], ['posY', 'PLACE', 'Where it is struck, the edge to the middle', 504], ['posZ', 'SPEED', 'How fast the string moves under the scan', 256], ['damp', 'DAMP', 'How quickly it dies away', 61572701487103], ['snap', 'NOISE', 'Breath in the tone', 3]] },
   ADD: { tip: 'Additive: partials with their own envelopes', cost: 6, models: ['DRAWN', 'RESYNTH'], uni: 0, fields: [['partials', 'PARTIALS', 'The sixteen partials, drawn', 0], ['pos', 'TILT', 'Partial envelopes: left the highs swell late, right they die first', 0], ['posY', 'STRETCH', 'The partials pulled apart, as a stiff string or a bell has them', 0], ['posZ', 'MORPH', 'From the drawn partials to the ones found in the sample', 2], ['sample', 'SAMPLE', 'The sample analysed into partials', 2], ['dens', 'SPEED', 'How fast it moves through the sample. 0 holds one moment', 2]] },
   SPECTRA: { tip: 'Phase vocoder and grains: stretch, hold, cross, scatter', cost: 12, models: ['STRETCH', 'FREEZE', 'SMEAR', 'GRAINS', 'HOLD', 'CROSS', 'PARTICLES', 'WAVE PARTICLES'], uni: 0, fields: [['sample', 'SAMPLE', 'The sample the vocoder reads', 127], ['table', 'SET', 'The waves the grains are cut from, or the tone CROSS shapes', 160], ['pos', 'PLACE', 'Where in the sample. Move it to scrub', 111], ['pos', 'HOLD AT', 'How far into the sample it plays before it is held', 16], ['pos', 'SHAPE', 'Which wave of the set the grains are cut from', 128], ['posY', 'SPEED', 'Time through the sample, pitch apart: 0 still, the middle as recorded', 37], ['posY', 'DRIFT', 'How far the held moment wanders through the sample', 16], ['posZ', 'BLUR', 'Each band slow to change: the sound smeared in time', 55], ['posY', 'SIZE', 'How long each grain is, 5 ms to 400 ms', 8], ['dens', 'DENSITY', 'Grains begun a second, 2 to 200', 8], ['posZ', 'SPRAY', 'The place and start of each grain, thrown by chance', 8], ['detune', 'SPRD', 'The pitch of each grain, thrown up to this many cents', 8], ['posY', 'SIZE', 'How long each grain is, 1 ms to 400 ms', 192], ['dens', 'RATE', 'How often grains come: one a second, up to the pitch of the key', 192], ['posZ', 'SCATTER', 'When they come: 0 evenly, 100 by chance', 192], ['detune', 'SPRD', 'The pitch of each grain, thrown: up to an octave', 192], ['pw', 'WINDOW', 'The shape of each grain: square, smooth, or struck', 200], ['snap', 'WIDTH', 'Each grain its own place, left to right', 192], ['breath', 'VARY', 'Each grain its own place in the source, length, window and loudness', 192], ['pw', 'WAVE', 'Which wave of the set is the tone', 32], ['dens', 'DETAIL', 'How finely the shape of the sample is followed', 32], ['cons', 'AMOUNT', 'From the tone as it is to the shape of the sample on it', 32]] },
-  VECTOR: { tip: 'Four waves by joystick, or in sequence', cost: 4, models: ['JOYSTICK', 'SEQUENCE', 'SHUFFLE'], uni: 6, fields: [['table', 'SET', 'The wavetable set: its frames are the sources', 0], ['pos', 'X', 'The joystick, left to right', 1], ['posY', 'Y', 'The joystick, down to up', 1], ['detune', 'SPRD', 'The four sources tuned apart', 1], ['dens', 'STEP', 'How long each wave lasts, by the tempo: short to long', 6], ['damp', 'BLEND', 'Steps cut hard, or each wave blending into the next', 6]] },
+  VECTOR: { tip: 'Four waves by joystick, or in sequence', cost: 4, models: ['JOYSTICK', 'SEQUENCE', 'SHUFFLE'], uni: 6, fields: [['table', 'SET', 'The wave cube: its frames are the sources', 0], ['pos', 'X', 'The joystick, left to right', 1], ['posY', 'Y', 'The joystick, down to up', 1], ['detune', 'SPRD', 'The four sources tuned apart', 1], ['dens', 'STEP', 'How long each wave lasts, by the tempo: short to long', 6], ['damp', 'BLEND', 'Steps cut hard, or each wave blending into the next', 6]] },
   SPLICE: { tip: 'A sampled attack, a synthesised sustain', cost: 3, models: ['SAW', 'SQUARE', 'PULSE', 'TRIANGLE', 'SINE'], uni: 31, fields: [['sample', 'ATTACK', 'The sampled attack', 0], ['pos', 'JOIN', 'How long the attack plays before the sustain takes over', 0], ['posY', 'TONE', 'How bright the sustain is', 0], ['snap', 'MIX', 'How loud the attack is against the sustain', 0], ['pw', 'PW', 'Pulse width', 4], ['start', 'START', 'Where in the sample the attack starts', 0]] },
   SHAPER: { tip: 'Waveshaping, and a complex oscillator that folds', cost: 2, models: ['HARMONIC', 'CURVE', 'COMPLEX'], uni: 7, fields: [['partials', 'CURVE', 'HARMONIC: a bar a harmonic. CURVE: the transfer curve, drawn', 3], ['pos', 'DRIVE', 'How far the sine is pushed into the curve', 3], ['pos', 'FOLD', 'How far the wave is folded back on itself', 4], ['posY', 'ENV', 'The envelope pushes it further: brighter when louder', 0], ['posZ', 'BIAS', 'Pushed off centre: the even harmonics', 3], ['posZ', 'SYMMETRY', 'The folds pushed off centre: the even harmonics', 4], ['dens', 'FM', 'How hard the modulation oscillator bends the wave', 4], ['damp', 'RATIO', 'The modulation oscillator against the note, a quarter to eight times', 4], ['pw', 'TIMBRE', 'The wave before the folder: sine, then triangle, then square', 4]] },
   FORMANT: { tip: 'Formant waves: FOF, VOSIM, LPC', cost: 6, models: ['FOF', 'VOSIM', 'LPC', 'LPC SAMPLE', 'CHOIR'], uni: 3, fields: [['pos', 'VOWEL', 'The vowel, A E I O U', 21], ['pos', 'FORMANT', 'The formant, low to high', 2], ['pos', 'PLACE', 'Where in the sample. Move it to scrub', 8], ['posY', 'SIZE', 'The throat, big to small', 21], ['posY', 'PULSES', 'Pulses a period, 1 to 8', 2], ['posY', 'SPEED', 'How fast it moves through the sample. 0 holds one moment', 8], ['posZ', 'EDGE', 'Soft to buzzy', 3], ['posZ', 'BREATH', 'From a buzz to a whisper', 12], ['posZ', 'SPREAD', 'How far apart the singers are, in pitch and in time', 16], ['cons', 'SINGERS', 'How many sing, one to eight', 16], ['snap', 'VIBRATO', 'How deep the vibrato of each singer is', 16], ['damp', 'SOFT', 'From a bright voice to a gentle one', 16], ['breath', 'BREATH', 'Air in the voices', 16], ['sample', 'SAMPLE', 'The speech the predictor follows', 8]] },
@@ -413,10 +413,9 @@ M.DESTS = (() => {
   for (let k = 1; k <= 4; ++k) V('LFO ' + k + ' GLIDE', 'LFOS', 'lin', 0, 100, 0, 0, 'LFO' + k + 'G');
   // (s88-voicebatch-sample) a SAMPLE operator's COARSE transpose, semitones (appended: the indexes before hold)
   for (let k = 0; k < 4; ++k) row('OP ' + 'ABCD'[k] + ' COARSE', 'OP ' + 'ABCD'[k], 'voice', 'lin', -48, 48, 0, 1, 'SAMPLE');
-  // the DSP-88 chain's feeds (section 3.1) and the strip's width (appended, as the engine's: the indexes above hold)
-  for (const k of 'ABC') T('FEED ' + k, 0, 100);
+  // the strip's width (appended, as the engine's: the indexes above hold)
   T('TRACK WIDTH', 0, 200);
-  // the send slots' four parameters (section 37), song-wide as the feeds (appended, as the engine's)
+  // the first four settings of a bus's first effect (section 37), song-wide (appended, as the engine's)
   for (const k of 'ABC') for (let q = 1; q <= 4; ++q) row('FX ' + k + ' P' + q, 'EFFECTS', 'track', 'lin', 0, 100, 0, 0, '');
   // the MXA-88 desk (section 35; appended): each insert's key high-pass; a DRUMS track's pad strips
   for (let i = 1; i <= 3; ++i) row('INSERT ' + i + ' KEY HP', 'INSERTS', 'track', 'lin', 0, 127, 0, 0, 'KEY');
@@ -446,6 +445,9 @@ M.DESTS = (() => {
     row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'INSERT');
   // an LFO's place in its cube, Y and Z (its X is LFO n SHAPE), and the middle and the start of its turn (appended, as the engine's)
   for (let k = 1; k <= 4; ++k) for (const [what, lo, hi] of /** @type {[string, number, number][]} */ ([['Y', 0, 127], ['Z', 0, 127], ['SKEW', -100, 100], ['PHASE', -360, 360]])) row('LFO ' + k + ' ' + what, 'LFOS', 'voice', 'lin', lo, hi, 0, 0, 'LFO' + k);
+  // the buses past the third (appended, as the engine's)
+  for (const k of 'DEFGHIJKLMNOP') T('SEND ' + k, 0, 100);
+  for (const k of 'DEFGHIJKLMNOP') for (let q = 1; q <= 4; ++q) row('FX ' + k + ' P' + q, 'EFFECTS', 'track', 'lin', 0, 100, 0, 0, '');
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -567,18 +569,8 @@ M.PACK = {
 M.PACK_FX = ['SPRING', 'HARMONIZER', 'ROTARY', 'SPACE', 'RESONATOR'];
 for (const t of M.PACK_FX) M.FX_PARAMS[t] = M.PACK[t].params.map(q => q.label);
 M.FX_PARAM_DEFS = {}; for (const t of M.PACK_FX) M.FX_PARAM_DEFS[t] = M.PACK[t].params;
-// The DSP-88's chain (docs/STELLATE88.md 3.1): song.fxOrder, the three slots in order (a permutation of 0, 1, 2; missing:
-// A B C), each slot's output into the next slot that is on by its `feed` (0..100; missing: 0, as an older song sounds).
-// A new song has its reverb in C, so the chain runs A, B, C and the reverb is last; nothing re-orders it but a hand
-// (a slot moved, or REVERB LAST: song.fxPin marks it). A track's send still enters at its own slot.
 M.REVERB_FX = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING'];
 M.isReverbFx = type => M.REVERB_FX.includes(/** @type {string} */ (type));
-M.fxOrderOf = song => { const o = song && song.fxOrder; const n = Math.max(3, Math.min(M.MAX_FX, ((song && song.fx) || []).length)), all = Array.from({ length: n }, (_, k) => k); // (as the engine reads it: those it does not name come after, in turn)
-  return Array.isArray(o) && o.length >= 3 && o.length <= n && all.slice(0, o.length).every(k => o.includes(k)) ? o.concat(all.slice(o.length)) : all; };
-// Move reverbs as a group without disturbing the order of either group.
-M.fxReverbLast = (fx, order = [0, 1, 2]) => order.filter(k => !M.isReverbFx(fx[k]?.type)).concat(order.filter(k => M.isReverbFx(fx[k]?.type)));
-// the slot a slot feeds (the next on in the chain), or -1
-M.fxNext = (song, k) => { const o = M.fxOrderOf(song), i = o.indexOf(k); for (let j = i + 1; j < o.length; ++j) { const f = (song.fx || [])[o[j]]; if (f && f.type && f.type !== 'OFF') return o[j]; } return -1; };
 // What an effect costs (22.8): cycles a sample, as the engine prices them (Model.cpp FX_COST, INS_COST)
 M.FX_COST = { OFF: 0, HALL: 196, PLATE: 196, ROOM: 248, GATED: 208, ECHO: 92, 'PING-PONG': 120, ENSEMBLE: 192, FLANGER: 76, PHASER: 164, CRUSHER: 88, DRIVE: 208, 'TAPE ECHO': 128, SHIMMER: 348, REVERSE: 312,
   SPRING: 416, HARMONIZER: 100, ROTARY: 236, SPACE: 56, RESONATOR: 100 };
@@ -609,12 +601,11 @@ M.convolverSecs = x => { const m = (x && x.mode) | 0; if (m < M.CONV_SAMPLE) ret
   const S = (M.samples || []).find((/** @type {any} */ q) => q && (q.user ? q.name : (q.group || q.name)) === x.ir); return S && S.rate ? Math.min(8, (S.len != null ? S.len : (S.data || []).length) / S.rate) : 0; };
 // an insert's price: INS_COST, or a USER insert's program's (0 for none, or one the engine would refuse: Model.cpp insertCost)
 M.insertCost = (song, x) => { if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
-// {load, bypassed, fits: [track][slot]}: the sends first, then each insert in track order while it fits (the engine's dspLoad)
+// {load, bypassed, fits: [track][slot]}: the buses' first, then each insert in track order while it fits (the engine's dspLoad)
 M.dspLoad = song => {
   let load = 0, bypassed = 0;
-  const groups = (song.groups || []).slice(0, M.MAX_GROUPS), lim = /** @type {any} */ (song).limits, cap = (lim && lim.effects) || M.BUDGET.effects;
-  groups.forEach(g => (g.inserts || []).forEach((/** @type {any} */ x) => { if (x && x.on !== 0 && x.type && x.type !== 'OFF') load += M.insertCost(song, x); }));
-  (song.fx || []).slice(0, 3).forEach(f => { load += M.FX_COST[/** @type {string} */ ((f || {}).type)] || 0; });
+  const buses = (song.buses || []).slice(0, M.MAX_BUSES), lim = /** @type {any} */ (song).limits, cap = (lim && lim.effects) || M.BUDGET.effects;
+  buses.forEach(g => (g.inserts || []).forEach((/** @type {any} */ x) => { if (x && x.on !== 0 && x.type && x.type !== 'OFF') load += M.insertCost(song, x); }));
   const fits = (song.tracks || []).slice(0, M.MAX_TRACKS || 8).map(t => (t.inserts || []).map(x => {
     const on = x && x.on !== 0 && x.type && x.type !== 'OFF', c = on ? M.insertCost(song, x) : 0, ok = load + c <= cap;
     if (on && !ok) ++bypassed; if (ok) load += c; return ok; }));
@@ -943,13 +934,13 @@ M.FX_PICTURE = {
 // machine echo's port, its TIME in ms, cannot be; PING-PONG's port is that echo synced, its repeats passed side to side.
 M.FX_PICTURE_BY = { ECHO: 'PING-PONG' };
 /** @type {InsertType} */ (M.INSERT_TYPES.find(x => x.name === 'COMPRESSOR')).keyed = true; // (section 35: a KEY: another track, a pad, a high-pass)
-// ---- the MXA-88 desk (section 35): two GROUP buses; a kit pad's strip (inserts, EQ, level, pan, sends)
-M.MAX_GROUPS = 4;
-M.PAD_STRIP_DEFAULTS = () => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], inserts: [], eq: null });
+// ---- the MXA-88 desk (section 35): a kit pad's strip (inserts, EQ, level, pan, sends)
+M.PAD_STRIP_DEFAULTS = () => ({ level: 100, pan: 0, sends: [], sendPre: [], inserts: [], eq: null });
 // a pad's strip as it came (none, or every value at its default): the pad plays into its track as it always did
 M.padStripPass = s => !s || ((s.level == null || s.level === 100) && !s.pan && !(s.sends || []).some(x => x) && !(s.inserts || []).some(x => x && x.type !== 'OFF') && M.eqFlat(s.eq));
 M.eqFlat = e => !e || e.on === 0 || ((e.low == null || e.low === 64) && (e.mid == null || e.mid === 64) && (e.high == null || e.high === 64) && !(/** @type {number} */ (e.cut) > 0));
-M.GROUP_DEFAULTS = k => ({ name: 'SUB ' + (k + 1), level: 80, pan: 0, vca: 100, out: 0, fbLoop: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], mute: 0, solo: 0, inserts: [] });
+/** a new bus: what goes in comes out, until it is given an effect @param {number} k @param {any} [o] */
+M.newBus = (k, o) => Object.assign({ name: 'Bus ' + (k + 1), color: M.COLORS[(k + 4) % 8], level: 100, pan: 0, out: 0, sends: [], sendPre: [], mute: 0, solo: 0, inserts: [] }, o);
 /** the inserts a menu offers: not the empty one, not those that need more than a name, not one the engine only passes sound through (Insert.cpp) */
 M.offeredInserts = () => M.INSERT_TYPES.filter(t => !t.idle && !['OFF', 'USER', 'CONVOLVER', 'VOCODER'].includes(t.name));
 M.insert = o => { const t = M.INSERT_TYPES.find(x => x.name === ((o && o.type) || 'OFF')) || M.INSERT_TYPES[0];
@@ -1071,7 +1062,7 @@ M.EQ_PARAMS = [{ id: 'eqLow', name: 'EQ LOW', key: 'low', def: 64 }, { id: 'eqMi
 const eqParams = (/** @type {number} */ t) => M.EQ_PARAMS.forEach(q => M.PARAMS.push({ id: 't' + (t + 1) + '_' + q.id, name: 'T' + (t + 1) + ' ' + q.name, min: 0, max: 127, def: q.def, track: t, at: ['eq', q.key] }));
 for (let t = 0; t < M.LEGACY_TRACKS; ++t) { stripParams(t); eqParams(t); }
 M.PARAMS.push({ id: 'master', name: 'MASTER', min: 0, max: 100, def: 85, at: ['master'] });
-for (let k = 0; k < M.LEGACY_FX; ++k) M.PARAMS.push({ id: 'return' + 'ABCDEFGH'[k], name: 'RETURN ' + 'ABCDEFGH'[k], min: 0, max: 100, def: 0, at: ['fx', k, 'ret'] });
+
 M.PARAMS.push({ id: 'stutter', name: 'STUTTER', min: 0, max: 1, def: 0, at: ['perform', 'stutter'] }, { id: 'stutterLen', name: 'STUTTER LEN', min: 0, max: 4, def: 2, at: ['perform', 'stutterLen'] });
 // the TRANSITION's mode and length (indexes into the lists; song.remix keeps the names), its mix
 M.PARAMS.push({ id: 'remixMode', name: 'TRANSITION MODE', min: 0, max: M.REMIX_MODES.length - 1, def: 0, at: ['remix', 'mode'], list: M.REMIX_MODES },
@@ -1146,26 +1137,24 @@ M.eqPoints = (eq, sr = 48000) => {
   for (const x of xs) if (x > out[out.length - 1][0]) to(at(x), 6);
   return out;
 };
-// (section 35) each GROUP's LEVEL, PAN, SEND A..C, then the master EQ's LOW, MID, MID FREQ, HIGH
-M.GROUP_PARAMS = [{ id: 'level', name: 'LEVEL', min: 0, max: 100, def: 80, at: ['level'] }, { id: 'pan', name: 'PAN', min: -100, max: 100, def: 0, at: ['pan'] },
-  { id: 'sendA', name: 'SEND A', min: 0, max: 100, def: 0, at: ['sends', 0] }, { id: 'sendB', name: 'SEND B', min: 0, max: 100, def: 0, at: ['sends', 1] }, { id: 'sendC', name: 'SEND C', min: 0, max: 100, def: 0, at: ['sends', 2] }];
-for (let g = 0; g < M.MAX_GROUPS; ++g) M.GROUP_PARAMS.forEach(q => M.PARAMS.push({ id: 'g' + (g + 1) + '_' + q.id, name: 'GROUP ' + (g + 1) + ' ' + q.name, min: q.min, max: q.max, def: q.def, group: g, at: ['groups', g].concat(q.at) }));
+// each bus's LEVEL, PAN and VCA, then the master EQ's LOW, MID, MID FREQ, HIGH
+M.BUS_PARAMS = [{ id: 'level', name: 'LEVEL', min: 0, max: 100, def: 100, at: ['level'] }, { id: 'pan', name: 'PAN', min: -100, max: 100, def: 0, at: ['pan'] }, { id: 'vca', name: 'VCA', min: 0, max: 200, def: 100, at: ['vca'] }];
+for (let b = 0; b < M.MAX_BUSES; ++b) M.BUS_PARAMS.forEach(q => M.PARAMS.push({ id: 'b' + (b + 1) + '_' + q.id, name: 'BUS ' + (b + 1) + ' ' + q.name, min: q.min, max: q.max, def: q.def, bus: b, at: ['buses', b].concat(q.at) }));
 M.EQ_PARAMS.forEach(q => M.PARAMS.push({ id: 'masterEq' + q.id.slice(2), name: 'MASTER ' + q.name, min: 0, max: 127, def: q.def, at: ['mix', 'eq', q.key] }));
-M.NUM_LEGACY_PARAMS = M.PARAMS.length; // 273: preserved verbatim for pre-merge WASM compatibility
-// Extended tracks (17..32), FX returns (D..H), and Group VCA gains appended after legacy indices 0..272
+// (tracks 17 to 32 after them)
 for (let t = M.LEGACY_TRACKS; t < M.MAX_TRACKS; ++t) { stripParams(t); eqParams(t); }
-for (let k = M.LEGACY_FX; k < M.MAX_FX; ++k) M.PARAMS.push({ id: 'return' + 'ABCDEFGH'[k], name: 'RETURN ' + 'ABCDEFGH'[k], min: 0, max: 100, def: 0, at: ['fx', k, 'ret'] });
-for (let g = 0; g < M.MAX_GROUPS; ++g) M.PARAMS.push({ id: 'g' + (g + 1) + '_vca', name: 'GROUP ' + (g + 1) + ' VCA', min: 0, max: 200, def: 100, group: g, at: ['groups', g, 'vca'] });
 M.NUM_PARAMS = M.PARAMS.length;
 for (let t = 0; t < M.MAX_TRACKS; ++t) M.PARAMS.push({ id: 't' + (t + 1) + '_mute', name: 'T' + (t + 1) + ' MUTE', min: 0, max: 1, def: 0, track: t, at: ['mute'], perform: true });
 // by id ('t3_cutoff', 'master'), or by track and key as the engine names them (t -1: the master's)
 /** @type {Record<string, string>} */
 const PERFORM_KEYS = { LEVEL: 'level', PAN: 'pan', CUTOFF: 'cutoff', RES: 'res', DRIVE: 'drive', ENV: 'env', DECAY: 'decay', AGE: 'age', SENDA: 'sendA', SENDB: 'sendB', SENDC: 'sendC', MUTE: 'mute',
-  MASTER: 'master', RETURNA: 'returnA', RETURNB: 'returnB', RETURNC: 'returnC', STUTTER: 'stutter', STUTTERLEN: 'stutterLen',
+  MASTER: 'master', STUTTER: 'stutter', STUTTERLEN: 'stutterLen',
   REMIXMODE: 'remixMode', REMIXLEN: 'remixLen', REMIXMIX: 'remixMix', EQLO: 'eqLow', EQMID: 'eqMid', EQMIDF: 'eqMidF', EQHI: 'eqHigh' };
 M.paramIndex = (a, key) => {
   if (typeof a === 'string') return M.PARAMS.findIndex(q => q.id === a);
   const k = PERFORM_KEYS[String(key).toUpperCase().replace(/[^A-Z]/g, '')] || key;
+  const bus = /^BUS(\d+)(LEVEL|PAN|VCA)$/.exec(String(key).toUpperCase().replace(/[^A-Z0-9]/g, '')); // (BUS 2 LEVEL)
+  if (bus) return M.PARAMS.findIndex(q => q.id === 'b' + bus[1] + '_' + bus[2].toLowerCase());
   return M.PARAMS.findIndex(q => q.id === (a == null || a < 0 ? k : 't' + (a + 1) + '_' + k));
 };
 // a parameter's value in a song, and setting it (in place)
@@ -1214,7 +1203,7 @@ M.chordOf = (root, st, kind, tr) => { // stacked within the scale
   if (kind === 'NOTE') return [root];
   if (kind === 'OCTAVE') return [root, root + 12];
   if (kind === 'POWER') return [root, root + 7];
-  const sc = M.scaleSteps(st.scale) || M.SCALES.MAJOR; if (sc.length < 7) return [root, root + 7];
+  const sc = M.scaleSteps(st.scale) || M.SCALES.MAJOR; if (sc.length !== 7) return [root, root + 7];
   const deg = sc.indexOf(((root - st.key) % 12 + 12) % 12); if (deg < 0) return [root];
   const pick = (/** @type {number} */ n) => { const d = deg + n, up = Math.floor(d / 7); return root + (sc[d % 7] + up * 12 - sc[deg]); };
   return /** @type {Record<string, number[]>} */ ({ TRIAD: [0, 2, 4], SEVENTH: [0, 2, 4, 6], SUS: [0, 3, 4], OPEN: [0, 4, 9] })[kind].map(pick);
@@ -1566,7 +1555,7 @@ M.chop = (si, how, bpm, n) => {
   return out;
 };
 
-// ======================================================================= wavetables
+// ======================================================================= wave cubes
 M.tables = [];
 (function () {
   for (let t = 0; t < 16; ++t) { // ROM: 8 saws then 8 squares, 2^k harmonics each
@@ -1581,7 +1570,7 @@ M.tables = [];
     let pk = 0; out.forEach(v => pk = Math.max(pk, Math.abs(v))); M.tables.push(out.map(v => v / pk));
   }
 })();
-// wavetable sets: { name, cat, frames: [Float32Array(256)] }. The ROM from tables.json + tables.wav, or the
+// wave cubes: { name, cat, frames: [Float32Array(256)] }. The ROM from tables.json + tables.wav, or the
 // built-in SAW, SQUARE and DRAWN sets; a song's own (song.tables, base64 int8 frames) are found by name first.
 M.TABLE_ROM = ['SAW', 'SQUARE', 'DRAWN'].map((name, k) => ({ name, cat: 'BASIC', dims: [8, 1, 1], frames: M.tables.slice(k * 8, k * 8 + 8) }));
 // (docs/CUBE.md) the generated sets: frames the oscillator works out (exact at any pitch). X is the shape, Y a setting of
@@ -1589,7 +1578,7 @@ M.TABLE_ROM = ['SAW', 'SQUARE', 'DRAWN'].map((name, k) => ({ name, cat: 'BASIC',
 // and LFO SHAPES, the row a CUBE LFO starts from. Tables.cpp's builtinTableRom makes the same
 // NOISE is a meta cube: a generator (noise) at one end, a wave at the other, and both between
 M.GEN = { BASICS: ['SINE', 'TRIANGLE', 'SAW', 'PULSE'], COMBINED: ['TRI&SAW', 'PULSE&SAW', 'PULSE&TRI', 'PULSE&TRI&SAW'], PD: M.PD_SHAPES, NOISE: ['NOISE', 'WAVE'] };
-// whether a sound plays from the sample or wavetable ROMs (38 MB): the generated sets (GEN: BASICS, which the old
+// whether a sound plays from the sample or wave cube ROMs (38 MB): the generated sets (GEN: BASICS, which the old
 // oscillators became, and the rest) are the engine's own, so a phone studio using only those opens without a download
 M.needsBanks = (/** @type {{ops?: {type: string, table?: string}[]} | null | undefined} */ p) => !!(p && p.ops && p.ops.some(o => ['SAMPLE', 'GRAIN', 'VECTOR'].includes(o.type) || (o.type === 'TABLE' && !(String(o.table) in M.GEN))));
 M.GEN_Y = { BASICS: 'WIDTH', COMBINED: 'WIDTH', PD: 'DCW', NOISE: 'COLOUR' };
@@ -1675,7 +1664,7 @@ M.tablePicture = (pcm, n, P) => {
   return pic;
 };
 M.loadTables = async (base = '') => {
-  BOOT.begin('tables', window.S88Web && window.S88Web.native ? 'TABLES, CPU A' : 'WAVETABLE ROM');
+  BOOT.begin('tables', window.S88Web && window.S88Web.native ? 'TABLES, CPU A' : 'Wave cube bank');
   try {
     const meta = /** @type {TableMeta[]} */ (JSON.parse(await M.bankIndex('tables.json',base)));
     const bank = await M.bank('tables', base), { bytes } = bank;
@@ -1890,14 +1879,12 @@ M.newTrack = (i, o) => Object.assign({ name: 'TRACK ' + (i + 1), color: M.COLORS
 M.newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 // Song defaults (sections 1 and 11 of docs/STELLATE88.md); the screen's NEW SONG starts from M.initSong(): version 3, a scene
 // of every track's first pattern placed once for four bars, a chord sequence of the key's tonic under it
-M.SONG_DEFAULTS = () => ({ v: 4, progs: [], sections: [], perform: { smooth: 'STEP', stutter: 0, stutterLen: 2 }, tables: [], seed: 1,
+M.SONG_DEFAULTS = () => ({ v: 5, progs: [], sections: [], perform: { smooth: 'STEP', stutter: 0, stutterLen: 2 }, tables: [], seed: 1,
   mix: M.MIX_DEFAULTS(), remix: M.REMIX_DEFAULTS() });
-M.initSong = (n = 8) => Object.assign(M.SONG_DEFAULTS(), { name: 'NEW SONG', id: M.newId(), bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85,
+M.initSong = (n = 8) => Object.assign(M.SONG_DEFAULTS(), { buses: [], name: 'NEW SONG', id: M.newId(), bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85,
   tracks: Array.from({ length: n }, (_, i) => M.newTrack(i)),
   scenes: [{ id: 's1', name: 'A', color: 'GREEN', pats: Array(n).fill(0), prog: 'p1' }], sections: [{ scene: 's1', bars: 4 }],
   progs: [{ id: 'p1', name: 'CHORDS', chords: [{ deg: 'i', q: 'MIN', beats: 16 }], home: { deg: 'i', q: 'MIN', beats: 16 } }],
-  // the chain A, B, C: the echo in A feeds the hall in C (3.1)
-  fx: [{ type: 'PING-PONG', p: [50, 45, 50, 70], ret: 50, sync: 1, div: 3, feed: 35 }, { type: 'OFF', p: [50, 50, 50, 50], ret: 0, sync: 0, div: 0, feed: 0 }, { type: 'HALL', p: [60, 20, 50, 80], ret: 60, sync: 0, div: 0, feed: 0 }],
   limits: {} }); // (limits: none, everything free: os/app/limits.js)
 // A song in, in place: the screen's old names, one insert as a list; one that does not say its version is taken as version 2,
 // its missing fields filled (version 1 is no longer read)
@@ -2054,6 +2041,11 @@ M.lfoPicture = (L, cycles, pts) => {
   let seed = 0x2545F491;
   const nx = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return ((seed >>> 0) / 4294967296) * 2 - 1; };
   const lv = Array.from({ length: n + 2 }, nx);
+  // Resolve a song cube once per picture, before sampling its shape.
+  if (shape === 13 && L.table && M.song) {
+    const set = M.songCube?.(L.table);
+    if (set) L = { ...L, table: /** @type {any} */ (set) };
+  }
   for (let i = 0; i <= pts; ++i) {
     const t = i / pts * cycles, c = Math.min(Math.floor(t), n - 1), p = t - c;
     if (!rand) { out.push(M.lfoShapeAt(shape, p % 1 || 0.0001, L)); continue; }

@@ -312,7 +312,7 @@ C.defs('arrange', [
       state.showArrange = a.on != null ? !!a.on : !now;
       A.lanesSeen?.all(state.showArrange); // (the page that shows them: ui/daw-tracks.js)
     } },
-  { id: 'auto.add', args: { track: 'int?', pad: 'int?', param: 'str?', module: 'str?', label: 'str?', lo: 'num?', hi: 'num?', name: 'str?', points: 'list?' }, label: '+ AUTO LANE', icon: 'plus',
+  { id: 'auto.add', args: { track: 'int?', g: 'int?', pad: 'int?', param: 'str?', module: 'str?', label: 'str?', lo: 'num?', hi: 'num?', name: 'str?', points: 'list?' }, label: '+ AUTO LANE', icon: 'plus',
     tip: 'Add a new arrangement-spanning automation lane',
     when: (c, a) => lanes().length < LANES_MAX && playedOn(a) < 0,
     whyNot: (c, a) => playedOn(a) >= 0 ? /** @type {any} */ (window).S88L10n.t('midi-lane-why', { name: M.song.tracks[a.track ?? U.track].name, to: M.song.tracks[playedOn(a)].name })
@@ -324,7 +324,8 @@ C.defs('arrange', [
         label: a.label ? String(a.label) : '' });
       // (one drum of the kit, by its pad)
       if (a.pad != null && a.pad >= 0 && M.song.tracks[t].mode === 3) target.pad = a.pad | 0;
-      if (a.module) target.module = a.module; // (master, bus or send: the song's own, not the track's)
+      if (a.module) target.module = a.module; // (the master or a bus: the song's own, not the track's)
+      if (a.module === 'bus') target.k = clamp(a.g | 0, 0, 15);
       if (a.lo != null) target.lo = a.lo; if (a.hi != null) target.hi = a.hi;
       const hit = findLane(target); // (one lane a target: two would fight over it)
       if (hit) { state.selId = hit.lane.id; state.showArrange = true; return Host.say(laneName(target) + ' has a lane already'); }
@@ -332,7 +333,9 @@ C.defs('arrange', [
       list.push({ id, name: String(a.name || laneName(target)).slice(0, 24), target, mode: 'override', on: 1, points: cleanPoints(a.points || presetPoints('RISE')) }); // (none: the line is still to be drawn, and moves nothing until then)
       state.selId = id;
       state.showArrange = true;
-      return [O.set(['automation'], list)];
+      // (a knob of a rack that a lane is to move takes one of the twelve places that can be moved)
+      const own = target.param.startsWith('host:') ? /** @type {any} */ (window).S88Hosts.assignOps(c.s, t, target.param.slice(5)).ops : [];
+      return own.concat([O.set(['automation'], list)]);
     } },
   { id: 'auto.remove', args: { id: 'str' }, label: 'REMOVE LANE', icon: 'trash', tip: 'Remove this arrangement automation lane',
     when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,

@@ -11,7 +11,7 @@ const near = (l, want) => (l ? Object.entries(want).flatMap(([bar, v]) => { cons
 /** the lane of the track is opened with a line for the filter */
 function lane(d) {
   if (d.has(`tr${T}.lanes`)) d.press(`tr${T}.lanes`);
-  else { d.rest(`tr${T}`); d.pick('Change over the song'); }
+  else { d.rest(`tr${T}`); d.row('daw-change-over-the-song'); }
   d.pick('Cutoff');
   return lineOf(d)?.id;
 }

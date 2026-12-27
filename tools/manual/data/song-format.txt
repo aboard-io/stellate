@@ -53,7 +53,7 @@ The arrangement does not hold notes. It joins these objects by their places and 
 - A scene names one pattern for each track, by its place in the track's list.
 - A section names a scene by its `id`, and says how many bars it lasts.
 - A scene also names a chord sequence by its `id`.
-- A group is chosen by a track, with `out`.
+- A track chooses a bus with `out`. The buses count from 1, and 0 is the master.
 - A recording stays outside the object. A clip, a loop or a cube names it by a number, in `media`.
 
 Two sections can name one scene, and two scenes can name one pattern. A change to the pattern is then heard in all of them.
@@ -76,8 +76,10 @@ scale{one of 16 names: see [Scales](ref/ref-scales.md)} = The scale
 meter = The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths
 theory = What the song took from [Music of the world](#/docs/theory): the ids of its rhythm, scale, tuning and guide
 tuning = The tuning of the whole song: see [Tuning](#tuning)
+ref = The note that the tuning is measured from, and its frequency: `n`, a MIDI note, and `hz`. None is A at 440 Hz
 console = The console the song is mixed through, by name, and how far, 0 to 100: the Mix page chooses it
 mixWas = What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it
+ref = The reference note and its frequency in Hz
 master = The main level
 tracks = The tracks: see [Track](#track)
 markers = The markers on the song, each with a name and a time
@@ -89,13 +91,10 @@ labs = What the labs of the Studio are set to, by the name of the lab: see [Lab 
 scenes = The scenes: see [Scene](#scene)
 sections = The arrangement, in order: see [Section](#section)
 curScene = The scene in hand
-fx = The send effects, A to H, three in a new song: see [Send effect](#send-effect)
-fxOrder = The order in which the send effects run
-fxPin = Keeps the order of the send effects as set by hand
 progs = The chord sequences: see [Chord sequence](#chord-sequence)
 perform = See [Ramps and stutter](#ramps-and-stutter)
 seed = The number that chance draws from. The same seed gives the same result
-tables = Wavetables drawn in the song: see [Wavetable](#wavetable)
+tables = Wave cubes drawn in the song: see [Wave cube](#wave-cube)
 band = What the composer made the song from
 cubes = Wave cubes recorded in the song: see [Recorded cube](#recorded-cube)
 paths = The library of modulation paths: see [Library path](#library-path)
@@ -114,7 +113,7 @@ midiKnobs = The settings of the song that follow a MIDI controller: the number o
 lossDry = How loud the song is under the Loss loops, in percent
 loss = The four Loss loops: see [Loss loop](#loss-loop)
 loops = The loops of the looper: see [Loop](#loop)
-groups = The group buses: see [Group](#group)
+buses = The buses, none in a new song: see [Bus](#bus)
 remix = The transition that is played by hand: see [Hand transition](#hand-transition)
 automation = Curves as long as the arrangement: see [Automation curve](#automation-curve)
 limits = What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song)
@@ -166,7 +165,7 @@ tracks = How many tracks sound. Later tracks are silent and stay in the song
 voices = How many notes sound at once in the whole song
 operators = How many places for operators the sounding notes share
 slots = How many operators of each patch sound
-effects = The cycles for the send effects and the inserts
+effects = The cycles for the effects
 rate = The sample rate of the mix, in hertz
 bits = The length of the words of the mix, in bits
 memory = The room for samples, tables, takes and cubes together, in KB
@@ -176,6 +175,7 @@ converter = The converter of every track that has none of its own
 ### Master strip
 
 @@ mix
+inserts = The effects on the master strip, in order. See [Insert](#insert)
 consoleDrive = How hard the mix drives the console stage
 consoleOn = The console stage
 gain = The gain before the master strip, in decibels
@@ -266,7 +266,7 @@ The target of a curve is an open object with these fields.
 track = The track
 param = The parameter
 label = The name on the screen
-k = Which one, when the parameter has several, such as the sends
+k = Which one, when the parameter has several, such as the sends. For a send, the bus, from 0
 lo = The value at the bottom of the curve
 hi = The value at the top of the curve
 module = The rack module, when the target is a module
@@ -295,7 +295,7 @@ word = The word in hand
 level = The level of the fader
 pan = The place between left and right
 width = The stereo width, in percent
-sends = The amounts to the send effects, A first
+sends = The amounts to the buses, in their order
 mute = Silences the track
 solo = Plays only the soloed tracks
 padMute = The muted pads, one bit for each pad
@@ -335,8 +335,8 @@ voiceOf = The track whose echo or hum this one is. Its notes are made from the n
 playsInto = The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too
 eq = The equalizer: see [Equalizer](#equalizer)
 lossSends = The amounts to the four Loss loops
-auxOut = Where each of a rack's aux outputs goes: 0 its main output, 1 to 4 a group
-out = Where the strip goes: 0 the main mix, 1 to 4 a group
+auxOut = Where each of a rack's aux outputs goes: 0 its main output, otherwise a bus, counted from 1
+out = Where the strip goes: 0 the master, otherwise a bus, counted from 1
 sendPre = Takes each send before the fader
 phase = Turns the polarity over
 vecOn = The vector stick, which balances the four operators
@@ -349,7 +349,7 @@ kindWas = The last sound the track had of each other kind, by the name of the ki
 vid = The video layer that the notes play: 0 none
 clips = The recordings of an AUDIO track: see [Audio clip](#audio-clip)
 comps = The comps of an AUDIO track: see [Comp](#comp)
-vca = The group whose VCA fader turns this track up and down, counted from 1. 0 is none
+vca = The bus whose VCA fader turns this track up and down, counted from 1. 0 is none
 free = A free track: its clips stand anywhere along the song
 freeKind = What the clips of a free track hold
 timeBase = What the times of a free track are counted in
@@ -616,16 +616,26 @@ shape{+: see [LFO shapes](ref/ref-lfo.md)} = The shape
 rate = The speed when `div` is 0. Under 0 is slower than 50 seconds for a cycle
 phase = Where in its cycle it starts, in degrees
 div{+: see [LFO shapes](ref/ref-lfo.md)} = The length of a cycle in the tempo of the song. 0 is free
-delay = The time before it comes in, in milliseconds
+pts = The points of the drawn wave. Each gives the place in the cycle from 0 to 1000, level and bend
+skew = Moves the middle of the cycle earlier or later
+wait = How long the LFO waits before it starts, in milliseconds
+once = Plays one cycle per note
+share = All notes share the same LFO
+delay = How long the LFO takes to fade in, in milliseconds
 retrig = Starts again with each note
 uni = Moves in one direction from the value and not both
 depth = The amount before any route changes it
 glide = How much of a step the drawn and the random shapes spend moving
 steps = The steps of the DRAWN shape, 16 or 32
-table = The wave set that the CUBE shape reads
+table = The wave cube that the CUBE shape reads
 pos = The place in the set, first axis
 posY = The place in the set, second axis
 posZ = The place in the set, third axis
+pts = The points of a DRAWN shape, in place of its steps. Each is a place in the cycle from 0 to 1000, a level, and how the line into it bends
+skew = Where the middle of the cycle is. 0 is halfway
+wait = The time before it begins, in milliseconds
+once = Goes round once for each note
+share = One for all the notes, and not one for each
 @@end
 
 ### Route
@@ -679,9 +689,9 @@ free = A note takes up the path where the last note left it
 @@ tracks.[].patch.strip
 level = The level of the pad. 100 leaves it as it is
 pan = The place between left and right
-sends = The amounts to the send effects, A first
+sends = The amounts to the buses, in their order
 sendPre = Takes each send before the pad's level
-insert = One effect: see [Insert](#insert)
+inserts = The effects on the pad, in order. See [Insert](#insert)
 eq = The equalizer: see [Equalizer](#equalizer)
 @@end
 
@@ -737,7 +747,7 @@ noise = The macro of noise kinds
 cube = The macro of the first axis of a cube
 cubeY = The macro of the second axis
 cubeZ = The macro of the third axis
-step = Moves between frames of a wave set in steps
+step = Moves between frames of a wave cube in steps
 @@end
 
 A macro has these fields.
@@ -754,7 +764,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 @@ tracks.[].patch.ops.[]
 type{one of 25 names: see [Operators](ref/ref-operators.md)} = The kind of sound that it makes
 wave{+: see [Waves](ref/ref-waves.md)} = The wave, shape or model. The type decides the list
-pos = The first main control of the type, or the place in a wave set
+pos = The first main control of the type, or the place in a wave cube
 ratio = The pitch over the note, as a place in this list: 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16
 fine = The fine tuning, in cents
 fixed = Plays at one pitch whatever the key
@@ -778,17 +788,17 @@ vowel = Moves every vowel of a singer along the line from EE to OO
 cons = The level of the consonants
 breath = The breath in the tone
 env = The amplitude envelope: see [Envelope](#envelope)
-table{text, up to 32 characters: see [Wavetables](ref/ref-wavetables.md)} = The wave set of a TABLE
-morph = Moves the operator through its wave set: see [Morph](#morph)
+table{text, up to 32 characters: see [Wave cubes](ref/ref-wavetables.md)} = The wave cube of a TABLE
+morph = Moves the operator through its wave cube: see [Morph](#morph)
 damp = How fast a string or a body dies away
 snap = The attack of a drum
 choir = The number of singers
 mixed = Makes a group of singers men and women, half and half
 harmony = What the singers sing: 0 UNISON, 1 OCTAVES, 2 FIFTHS, 3 TRIAD, 4 SPREAD
 voiceType{+: see [Voices](ref/ref-voices.md)} = The type of voice
-posY = The second main control, or the second axis of a wave set
-posZ = The third main control, or the third axis of a wave set
-live = Works the wave set out as it plays, from the design that made it
+posY = The second main control, or the second axis of a wave cube
+posZ = The third main control, or the third axis of a wave cube
+live = Works the wave cube out as it plays, from the design that made it
 voice = The singer's own voice, when it is not one of the types: see [Voice](#voice)
 engine = How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG, 6 SINGER
 seng = The engine of each singer. -1 uses `engine`
@@ -831,7 +841,7 @@ sub = The level of a square one octave lower
 dens = The number of clicks in the VELVET and CRACKLE noises
 pmod = How far the routes to PITCH move this operator, in percent
 partials = The levels of 16 partials
-drive = The path that moves the place in the wave set: 0 none, 1 to 4
+drive = The path that moves the place in the wave cube: 0 none, 1 to 4
 rule = Between frames: 0 mixes them, 1 steps to the nearest
 wrapX = Joins the ends of the first axis
 wrapY = Joins the ends of the second axis
@@ -849,7 +859,7 @@ xfade = The crossfade over the end of the loop, in milliseconds
 rs = The analysis of a sample that ADD plays: see [Analysis](#analysis)
 inst = The description of the user's own instrument, for the type BUILT
 net = The patch of a NET operator, with its slots, cables and joints: see [Models](models.md)
-out = Where the operator goes: 0 the track, 1 to 4 a group
+out = Where the operator goes: 0 the track, otherwise a bus, counted from 1
 @@end
 
 ### Morph
@@ -920,7 +930,7 @@ r = The frequency of each partial over the pitch
 a = The levels of the partials, a list for each frame
 @@end
 
-### Wavetable
+### Wave cube
 
 @@ tables.[]
 name = The name of the table
@@ -1097,28 +1107,29 @@ edit = How SPLICER rearranges the bar
 amount = How much the transition does
 @@end
 
-## Group
+## Bus
 
-A group is a strip of the mixer that takes other strips. A track goes to it with `out`.
+A bus is a strip of the mixer that takes other strips. A track plays into it with `out`, or gives it a part of its sound with `sends`. A bus can play into another bus and send to it, as long as the sound never comes round to where it was.
 
-@@ groups.[]
-name = The name of the group
+@@ buses.[]
+name = The name of the bus
+color = The colour of its strip: RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK
 level = The level of the fader
 pan = The place between left and right
-out = Where the group goes: 0 the main mix, 1 to 4 another group
-fbLoop = How much of the group returns to its own input
-sends = The amounts to the send effects, A first
+out = Where the bus goes: 0 the master, otherwise another bus, counted from 1
+fbLoop = How much of the bus returns to its own input
+sends = The amounts to the buses, in their order
 sendPre = Takes each send before the fader
-mute = Silences the group
+mute = Silences the bus
 solo = Plays only the soloed strips
 inserts = The effects, in series: see [Insert](#insert)
 eq = The equalizer: see [Equalizer](#equalizer)
-vca = The VCA fader of the group, in percent. 100 leaves the tracks that follow it as they are
+vca = The VCA fader of the bus, in percent. 100 leaves the tracks that follow it as they are
 @@end
 
 ## Insert
 
-An insert is one effect in the path of a track, a pad, a group or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
+An insert is one effect in the path of a track, a pad, a bus, the master or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
 
 @@ tracks.[].inserts.[]
 type{a name: see [Inserts](ref/ref-inserts.md)} = Which effect it is
@@ -1135,18 +1146,9 @@ fir = The eight taps of a FIR ECHO of your own
 extHwSend = The output of an effect outside the computer. -1 is none
 extHwRet = The input that the effect comes back at. -1 is none
 extHwLat = How late it comes back, in samples
-@@end
-
-### Send effect
-
-@@ fx.[]
-type{one of 20 names: see [Effects](ref/ref-effects.md)} = Which effect it is
-p = The four controls of the effect
-ret = How much of the effect comes back to the mix
-boost = More of it than `ret` gives, in decibels
-sync = Sets the time or the speed by the tempo
+gain = More or less of what the effect adds, in decibels
+sync = Sets the time or the speed by the tempo. -1 is as the effect does by itself
 div = The length, when `sync` is 1. The list depends on the effect
-feed = How much goes on into the next effect
 @@end
 
 ### Equalizer

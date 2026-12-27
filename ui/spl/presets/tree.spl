@@ -29,11 +29,11 @@ let makers = {
   "sung": "the singer: type the words",
   "spoken": "the reader: type the words",
   "built": "parts joined at their ports (docs/INSTRUMENT.md)",
-  "neural": "a whole NEURON sound",
 }
 
 let tree = [
-  {shelf: "Instruments", kinds: ["patches", "programs", "models", "gm", "drones"], families: [
+  {shelf: "Instruments", kinds: ["patches", "programs", "models", "gm", "drones", "waves"], families: [
+    {name: "Wave cubes", icon: "wave", glyph: "T_TABLE", phrase: "chord", home: 60, groups: ["Analog", "Organ", "Piano", "Vowels", "Digital", "FM", "Harmonics", "Noise", "Guitar", "Bass", "Winds", "Brass", "Strings", "Bells", "Recordings"]},
     {name: "Init", icon: "init", glyph: "init", phrase: "note", home: 60, groups: ["Init"]},
     {name: "Keys", icon: "keys", glyph: "piano", phrase: "chord", home: 60,
       groups: ["Piano", "Electric piano", "Harpsichord and clav", "Organ", "Accordion and reeds", "Synth keys"]},
@@ -81,12 +81,11 @@ let tree = [
     {name: "Mangles", icon: "mangles", glyph: "pMangle", phrase: "chord", home: 48,
       groups: ["Acid", "Drums", "Chords", "Arpeggio", "Harmony", "Feel", "Theme"]},
   ]},
-  {shelf: "Parts", kinds: ["ops", "recipes", "waves", "recordings", "racks", "effects", "wear"], families: [
+  {shelf: "Parts", kinds: ["ops", "recipes", "recordings", "racks", "effects", "wear"], families: [
     {name: "Operators", icon: "operator", glyph: "oOSC", phrase: "chord", home: 60,
       groups: ["Additive", "Physical", "Spectral", "Vector", "Splice", "Shaper", "Formant", "Chaos", "Piano", "Winds", "Brass", "Built", "Guitar", "Struck", "Hands", "Wild"]},
-    {name: "Neural parts", icon: "neural", glyph: "studioGrains", phrase: "chord", home: 60, 
+    {name: "NEURON voices", icon: "neural", glyph: "studioGrains", phrase: "chord", home: 60,
       groups: ["Modelled", "Drum", "Keys", "Bass", "Lead", "Pad", "Guitar", "Strings", "Brass and woodwind", "Bells", "Voice", "Odd", "Two in one"]},
-    {name: "Waves", icon: "wave", glyph: "T_TABLE", phrase: "chord", home: 60, groups: ["Table", "Cube"]},
     {name: "Recordings", icon: "recording", glyph: "T_SAMPLE", phrase: "note", home: 60, groups: ["Recording"]},
     {name: "Racks", icon: "rack", glyph: "studioCabinet", phrase: "note", home: 48, groups: ["Rack"]},
     {name: "Effect circuits", icon: "circuit", glyph: "gear", phrase: "chord", home: 60, groups: ["Circuit"]},

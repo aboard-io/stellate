@@ -21,13 +21,13 @@ A song can limit the pool. When it is empty and a new note begins, the program e
 
 ## Processing for effects
 
-Every effect costs a number of cycles, and [the list of inserts](ref/ref-inserts.md) gives the cost of each. In a song with a limit on effects, the program pays for them in order. The three send effects come first, then the inserts of the groups, then the inserts of the tracks.
+Every effect costs a number of cycles, and [the list of inserts](ref/ref-inserts.md) gives the cost of each. In a song with a limit on effects, the program pays for them in order. The effects of the buses come first, then those of the tracks.
 
 In a song with the limit `effects`, an insert that cannot be paid for is passed over. The sound goes through it unchanged, and the effects after it may still work. A reverb is among the dearest effects, and a filter or a drive among the cheapest.
 
 ## Memory for recordings
 
-Recordings that you bring in, samples that you make and wavetables that you draw share one memory. The samples that come with the program do not count.
+Recordings that you bring in, samples that you make and wave cubes that you draw share one memory. The samples that come with the program do not count.
 
 The size of a recording is its length multiplied by its rate, and twice that for stereo. Half the rate takes half the memory, and removes the highest sounds.
 
@@ -54,7 +54,7 @@ To make room, change one thing at a time in this order, and listen after each:
 
 1. Shorten **Release** in the box **Shape** of the pads.
 2. Take one copy off a voice that has several, with **Copies** under **More**.
-3. Move a reverb from the effects of the tracks to a shared effect: see [Mixing](mixing.md).
+3. Move a reverb from the tracks to one bus that they share: see [Mixing](mixing.md#sharing-an-effect-between-tracks).
 4. Remove a voice of a sound that you cannot hear in the mix.
 5. Take a note out of a full chord, when the bass has the same note.
    Fewer notes stop early after each change.

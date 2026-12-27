@@ -189,6 +189,10 @@ export interface Engine {
   run(command: string, args?: Json, o?: { group?: string }): Ran;
   /** true, or why not. Nothing is changed */
   can(command: string, args?: Json): true | string;
+  /** What is told of the world outside: it runs also what `touch: 'inner'` keeps from people. `outside` in a proof says what may be told */
+  inner(command: string, args?: Json): Ran;
+  /** whether it is on, by its own `pressed`. null, when it is not a thing that is on or off */
+  pressed(command: string): boolean | null;
   readonly slices: Slices;
   /** every command by its whole name, and what each key runs. For `clashes`, menus, and tools of an agent */
   readonly registry: { readonly commands: ReadonlyMap<string, Entry>; readonly keys: ReadonlyMap<string, string> };

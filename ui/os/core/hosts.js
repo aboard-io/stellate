@@ -88,6 +88,9 @@ const panelParams = (song, t) => {
 function controls(g, rack = []) {
   const by = new Map(g.nodes.map((/** @type {any} */ n) => [n.id, n]));
   const out = /** @type {any[]} */ ([]);
+  // (a drawn synth's settings go by the names on its panel, and need not say whose they are when it is all there is)
+  const wholes = /** @type {any[]} */ (root.S88Wholes?.list(g) || []), Lab = root.S88SynthbookLab, drawn = new Map(wholes.filter(x => x.whole.page && Lab).map(x => [x.name, Lab.namesOf(Lab.pageOf(x.whole.page))]));
+  const called = (/** @type {any} */ m, /** @type {any} */ k) => { const n = drawn.get(m.name)?.get(String(k.node).replace(/^.*>/, '') + '/' + k.param) || k.name; return { name: wholes.length === 1 && wholes[0].name === m.name ? n : m.name + ' ' + n, label: n }; };
   for (const m of R().rackOf(g).modules) for (const k of m.knobs) {
     const type = k.type || by.get(k.node).type;
     const d = R().dial(k.own ? { ...k, name: k.own } : k, type, k.part || m.name); // (a whole instrument's: as it is on the part it is on)
@@ -99,8 +102,8 @@ function controls(g, rack = []) {
     // The rack engine interpolates a move continuously, including LFO and MIDI input.
     const discrete = d.kind === 'choice' || d.kind === 'switch' || d.names?.length;
     const now = v ? P().denorm(v, rack[v.slot] ?? 50) : k.value;
-    out.push({ ...d, key: k.node + '.' + k.param, name: m.name + ' ' + k.name,
-      module: m.name, label: k.name, def: k.value * d.scale, value: now * d.scale,
+    out.push({ ...d, key: k.node + '.' + k.param, ...called(m, k),
+      module: m.name, def: k.value * d.scale, value: now * d.scale,
       rate: 'control', slot: v ? v.slot : -1, node: k.node, param: k.param,
       why: discrete ? msg('rack-make-discrete') : can.ok ? '' : can.why });
   }
@@ -317,15 +320,30 @@ function make(song, t, args) {
   }
   return { ops: r.ops, item: { name, family, id: 'rack', src: script(data) } };
 }
-/** knob KEY put on one of the twelve (SLOT, or the first free): it can be automated from now on. { ops } or { error } @param {any} song @param {number} t @param {string} key @param {number} [slot] */
+/** the slots of track T's rack that something moves, or that are its main settings: a route, a lane, a controller. The rest can be lent
+ * @param {any} song @param {number} t @param {any} g @param {any[]} list */
+const inUse = (song, t, g, list) => {
+  const tr = song.tracks[t], used = new Set([...P().wants(g).routes, ...(g.instrument?.slots || [])].map((/** @type {any} */ r) => r.slot)), by = (/** @type {string} */ key) => { const p = list.find(q => q.key === key); if (p && p.slot >= 0) used.add(p.slot); };
+  for (const m of JSON.stringify([tr.patch?.mod, (tr.patterns || []).map((/** @type {any} */ p) => p.lanes)]).matchAll(/"RACK (\d+)"/g)) used.add(+m[1] - 1);
+  for (const l of song.automation || []) if ((l?.target?.track | 0) === t && String(l?.target?.param).startsWith('host:')) by(l.target.param.slice(5));
+  for (const key of Object.values(tr.host?.cc || {})) by(String(key)); return used;
+};
+/** where knob KEY is, or would be, among the twelve: -1 when all of them are at work @param {any} song @param {number} t @param {string} key */
+const slotFor = (song, t, key) => {
+  const a = at(song, t), p = a?.kind === 'rack' && knob(song, t, key); if (!p || p.why) return -1; if (p.slot >= 0) return p.slot;
+  const g = song.micro[a.design].graph, held = new Set((g.moves || []).map((/** @type {any} */ m) => m.slot)), used = inUse(song, t, g, panelParams(song, t)), all = Array.from({ length: SLOTS }, (_, i) => i).filter(i => !used.has(i));
+  return all.find(i => !held.has(i)) ?? all.pop() ?? -1;
+};
+/** knob KEY put on one of the twelve (SLOT, the first free, or one that nothing uses, whose knob stays where it is): it can be automated from now on. { ops } or { error } @param {any} song @param {number} t @param {string} key @param {number} [slot] */
 const assignOps = (song, t, key, slot) => {
   const a = at(song, t); if (!a || a.kind !== 'rack') return { error: 'This instrument\'s twelve are its own', ops: [] };
   const p = knob(song, t, key);
   if (!p) return { error: 'No knob ' + key, ops: [] };
   if (p.why) return { error: p.name + ' cannot be automated. ' + p.why, ops: [] };
   if (p.slot >= 0) return { ops: [], slot: p.slot };
-  const g = clone(song.micro[a.design].graph), used = new Set((g.moves || []).map((/** @type {any} */ m) => m.slot).concat(P().wants(g).routes.map((/** @type {any} */ r) => r.slot))); let k = slot == null ? -1 : slot;
-  if (k < 0) for (k = 0; k < SLOTS && used.has(k);) ++k; if (k >= SLOTS) return { error: 'All twelve are used. Take one off first', ops: [] };
+  const g = clone(song.micro[a.design].graph), used = new Set((g.moves || []).map((/** @type {any} */ m) => m.slot).concat(P().wants(g).routes.map((/** @type {any} */ r) => r.slot))); const k = slot == null ? slotFor(song, t, key) : slot;
+  if (k < 0) return { error: 'All twelve are used. Take one off first', ops: [] };
+  if (slot == null && used.has(k)) { for (const q of panelParams(song, t)) if (q.slot === k) R().param(g, root.S88Micro.NODES, { id: q.node, name: q.param, value: q.value / q.scale }); g.moves = g.moves.filter((/** @type {any} */ m) => m.slot !== k); used.delete(k); }
   let lo = p.min / p.scale, hi = p.max / p.scale; const curve = p.curve === 'log' && lo > 0 ? 1 : 0, n = root.S88Wholes.nodeOf(g, p.node), T = root.S88Micro.NODES[n.type].params.find((/** @type {any} */ q) => q[0] === p.param);
   if (T) { lo = clamp(lo, T[2], T[3]); hi = clamp(hi, T[2], T[3]); }
   const move = { slot: k, node: p.node, param: p.param, lo, hi, curve }; g.moves = (g.moves || []).concat([move]);
@@ -464,7 +482,7 @@ const sounds = (x, f, twin) => {
   put('patch', f(x.patch, w.patch)); put('kit', over(x.kit, (p, i) => f(p, (w.kit || [])[i]))); for (const k of ['layers', 'sounds']) put(k, over(x[k], (q, i) => sounds(q, f, (w[k] || [])[i])));
   return Object.keys(to).length ? { ...x, ...to } : x;
 };
-const asNets = (/** @type {any} */ song) => { if (!song || !N() || !Array.isArray(song.micro) || !song.micro.length || !Array.isArray(song.tracks)) return song; const tracks = over(song.tracks, tr => { const tail = tailOf(song, tr), x = insertsOf(song, sounds(tr, p => netsOf(song, p, tail.length > 0 && p === tr.patch))); return tail.length ? { ...x, inserts: tail } : x; }), groups = over(song.groups, x => insertsOf(song, x)), micro = over(song.micro, playedOf); return tracks === song.tracks && groups === song.groups && micro === song.micro ? song : { ...song, tracks, micro, ...(groups === undefined ? {} : { groups }) }; };
+const asNets = (/** @type {any} */ song) => { if (!song || !N() || !Array.isArray(song.micro) || !song.micro.length || !Array.isArray(song.tracks)) return song; const tracks = over(song.tracks, tr => { const tail = tailOf(song, tr), x = insertsOf(song, sounds(tr, p => netsOf(song, p, tail.length > 0 && p === tr.patch))); return tail.length ? { ...x, inserts: tail } : x; }), buses = over(song.buses, x => insertsOf(song, x)), micro = over(song.micro, playedOf); return tracks === song.tracks && buses === song.buses && micro === song.micro ? song : { ...song, tracks, micro, ...(buses === undefined ? {} : { buses }) }; };
 /** the racks as SONG has them, where GOT has the patches they were played as */
 const asRacks = (/** @type {any} */ got, /** @type {any} */ song) => {
   if (!got || !got.tracks || asNets(song) === song) return got;
@@ -481,18 +499,18 @@ const printOutputs = (song,t) => {
   const out = studios(song,false,map), slot = map.get(t);
   if (!slot) return { parts:[t] };
   const bus = out.tracks[t].out;
-  if (bus > (song.groups || []).length) return { group:bus-1 };
+  if (bus > (song.buses || []).length) return { bus:bus-1 };
   return { parts:slot.parts.map((/** @type {any} */ p) => p.i) };
 };
 /** @param {any} song @returns {any} the same object when no track is a studio of several parts */
 const studios = (song, current = song === (M() || {}).song, map = new Map()) => {
   if (!hosted(song)) { if (last.size && current) last = new Map(); return song; }
-  const n = song.tracks.length, max = (M() && M().MAX_TRACKS) || 8, maxG = (M() && M().MAX_GROUPS) || 4;
+  const n = song.tracks.length, max = (M() && M().MAX_TRACKS) || 8, maxG = (M() && M().MAX_BUSES) || 16;
   const out = { ...song, tracks: song.tracks.slice(), scenes: (song.scenes || []).map((/** @type {any} */ s) => ({ ...s, pats: Array.from({ length: n }, (_, i) => (s.pats || [])[i] ?? -1) })) };
   const list = (/** @type {string} */ k) => { if (out[k] === song[k]) out[k] = (song[k] || []).slice(); return out[k]; };
   song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
     const h = tr && tr.host, d = h && get(h.id); if (!d || !d.build) return;
-    const room = list('groups').length < maxG, b = d.build(h.state, { song, t, bus: room, notes: h.notes, E: root.S88Edits }), take = b.tracks.slice(0, 1 + max - out.tracks.length);
+    const room = list('buses').length < maxG, b = d.build(h.state, { song, t, bus: room, notes: h.notes, E: root.S88Edits }), take = b.tracks.slice(0, 1 + max - out.tracks.length);
     const idx = take.map((/** @type {any} */ _, /** @type {number} */ k) => (k ? out.tracks.length + k - 1 : t));
     // its programs and its wave sets into the song's lists, found again where they are already there
     const progs = (b.micro || []).map((/** @type {any} */ p) => { const L = list('micro'); let i = L.findIndex((/** @type {any} */ x) => x && x.name === p.name && same(x.code, p.code) && same(x.wave, p.wave)); if (i < 0) i = L.push(p) - 1; return i; });
@@ -501,7 +519,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
       let q = 2; const name = () => s.name.slice(0, 21) + ' ' + q; while (L.some((/** @type {any} */ x) => x.name === name())) ++q; const nn = name(), before = rename, was = JSON.stringify(s.name), now = JSON.stringify(nn); L.push({ ...s, name: nn }); rename = x => JSON.parse(JSON.stringify(before(x)).split(was).join(now)); }
     const ins = (/** @type {any[]} */ l) => (l || []).map(x => (x && x.type === 'USER' && x.prog >= 0 ? { ...x, prog: progs[x.prog] ?? x.prog } : x)), scale = tr.level / DEFAULT_LEVEL;
     let out0 = tr.out;
-    if (b.group) { if (room) { const G = list('groups'); G.push({ ...b.group, level: clamp(b.group.level * scale, 0, 100), pan: tr.pan, out: tr.out, sends: (tr.sends || []).slice(), eq: tr.eq, mute: tr.mute, inserts: ins(b.group.inserts) }); const g = G[G.length - 1]; for (const f in g) if (g[f] === undefined) delete g[f]; out0 = G.length; } }
+    if (b.group) { if (room) { const G = list('buses'); G.push({ ...b.group, level: clamp(b.group.level * scale, 0, 100), pan: tr.pan, out: tr.out, sends: (tr.sends || []).slice(), eq: tr.eq, mute: tr.mute, inserts: ins(b.group.inserts) }); const g = G[G.length - 1]; for (const f in g) if (g[f] === undefined) delete g[f]; out0 = G.length; } }
     const own = h.notes === 'OWN' && b.own, bus = b.group && room;
     take.forEach((/** @type {any} */ p, /** @type {number} */ k) => {
       const q = rename(p), key = b.keys[k];
@@ -511,7 +529,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
       });
       const x = { ...q, patterns, cur: tr.cur, div: own ? 1 : tr.div, groove: own ? 0 : tr.groove, human: own ? 0 : tr.human, clock: tr.clock, snap: tr.snap, follow: own ? 'OFF' : tr.follow, solo: tr.solo, mute: tr.mute || q.mute ? 1 : 0, out: out0,
         level: bus ? q.level : clamp(q.level * scale, 0, 100), pan: bus ? q.pan : clamp(q.pan + tr.pan, -100, 100), midiCh: tr.midiCh, vid: k ? 0 : tr.vid };
-      if (bus) x.sends = [0, 0, 0]; else if (!own) { x.sends = tr.sends; x.eq = tr.eq; }
+      if (bus) x.sends = []; else if (!own) { x.sends = tr.sends; x.eq = tr.eq; }
       x.inserts = ins(q.inserts && q.inserts.length ? q.inserts : b.group ? [] : tr.inserts);
       if (q.patch && q.patch.n9Input) x.patch = { ...q.patch, n9Input: q.patch.n9Input.flatMap((/** @type {any[]} */ r) => (r[0] < idx.length ? [[idx[r[0]], ...r.slice(1)]] : [])) };
       // the track's own LFOs and routes, sent on to what the part has where the instrument's knobs are
@@ -520,7 +538,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
       delete x.host; for (const f in x) if (x[f] === undefined) delete x[f]; // (what the copy the bridge keeps has not either: or each edit is a whole song sent)
       if (k) { out.tracks.push(x); out.scenes.forEach((/** @type {any} */ s) => { s.pats.push(s.pats[t]); }); } else out.tracks[t] = x;
     });
-    const short = b.tracks.length - take.length, note = short ? 'The song has ' + max + ' tracks at most, so ' + short + ' of its ' + b.tracks.length + ' parts ' + (short > 1 ? 'are' : 'is') + ' not heard' : b.group && !room ? 'The song\'s four buses are used, so its own bus effects are not heard' : '';
+    const short = b.tracks.length - take.length, note = short ? 'The song has ' + max + ' tracks at most, so ' + short + ' of its ' + b.tracks.length + ' parts ' + (short > 1 ? 'are' : 'is') + ' not heard' : b.group && !room ? 'The song\'s buses are all used, so its own bus effects are not heard' : '';
     map.set(t, { t, parts: idx.map((/** @type {number} */ i, /** @type {number} */ k) => ({ i, key: b.keys[k] })), short, note });
   });
   if (current) last = map;
@@ -529,12 +547,12 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
 /** what the engine gives back (notes recorded), as the song keeps it: the parts gone, the first part's notes as they were played @param {any} got @param {any} song */
 const strip = (got, song) => kept(asRacks(unstudio(TR().shrink(got, song), song), song), song);
 /** what the engine is not sent, still there: each track's other kinds (ui/sound-kinds.js) */
-const kept = (/** @type {any} */ got, /** @type {any} */ song) => (got && got.tracks && song && (song.tracks || []).some((/** @type {any} */ t) => t && t.kindWas) ? { ...got, tracks: got.tracks.map((/** @type {any} */ x, /** @type {number} */ t) => (song.tracks[t] && song.tracks[t].kindWas ? { ...x, kindWas: song.tracks[t].kindWas } : x)) } : got);
+const kept = (/** @type {any} */ got, /** @type {any} */ song) => (got && got.tracks && song && (song.tracks || []).some((/** @type {any} */ t) => t && (t.kindWas || t.preset)) ? { ...got, tracks: got.tracks.map((/** @type {any} */ x, /** @type {number} */ t) => { const { kindWas, preset } = song.tracks[t] || {}; return kindWas || preset ? { ...x, ...(kindWas ? { kindWas } : {}), ...(preset ? { preset } : {}) } : x; }) } : got);
 const unstudio = (/** @type {any} */ got, /** @type {any} */ song) => {
   if (!hosted(song) || !got || !got.tracks || got.tracks.length < song.tracks.length) return got;
   const n = song.tracks.length, count = (/** @type {string} */ k) => (song[k] || []).length;
   const out = { ...got, tracks: got.tracks.slice(0, n), scenes: (got.scenes || []).map((/** @type {any} */ s) => ({ ...s, pats: (s.pats || []).slice(0, n) })) };
-  for (const k of ['micro', 'tables', 'groups']) if (song[k]) out[k] = (got[k] || []).slice(0, count(k)); else delete out[k];
+  for (const k of ['micro', 'tables', 'buses']) if (song[k]) out[k] = (got[k] || []).slice(0, count(k)); else delete out[k];
   out.tracks = out.tracks.map((/** @type {any} */ x, /** @type {number} */ t) => {
     const was = song.tracks[t], m = last.get(t); if (!was.host || !m) return x;
     if (was.host.notes === 'OWN') return { ...was, cur: x.cur };
@@ -752,18 +770,24 @@ const saved = () => {
 };
 /** track T's instrument kept as NAME; what went wrong, or '' @param {any} song @param {number} t @param {string} name */
 function save(song, t, name) {
+  const { item, error } = itemOf(song, t, name);
+  return item ? replace(name, item) : error;
+}
+/** track T's instrument as it is kept: { item: { name, id, src, family?, ...MORE } } or { error }. CHANGE: what is done to its data first
+ * @param {any} song @param {number} t @param {string} name @param {any} [more] @param {(data: any) => void} [change] */
+function itemOf(song, t, name, more, change) {
   const a = at(song, t);
-  if (!name || !a) return 'No instrument to save';
+  if (!name || !a) return { error: 'No instrument to save' };
   const data = dataOf(atRest(song), t);
   data.name = name;
-  if (data.graph?.instrument) {
+  change?.(data);
+  const family = data.graph?.instrument?.family;
+  if (family) {
     const error = checkFace(data.graph, name);
-    if (error) return error;
-    if (root.S88Library?.find(name)) return msg('rack-make-reserved');
-    return replace(name, { name, family: data.graph.instrument.family, id: a.id,
-      src: script(data) });
-  }
-  return keepOne(name, a.id, script(data));
+    if (error) return { error };
+    if (root.S88Library?.find(name)) return { error: msg('rack-make-reserved') };
+  } else if (!validName(name)) return { error: msg('rack-make-bad-name') };
+  return { item: { name, id: a.id, ...(family ? { family } : {}), ...more, src: script(data) }, error: '' };
 }
 /** a studio's state kept as NAME, on no track */
 const saveState = (/** @type {string} */ name, /** @type {string} */ id, /** @type {any} */ state) => keepOne(name, id, script({ id, v: get(id).v, name, state }));
@@ -780,9 +804,9 @@ function store(/** @type {any[]} */ list) {
 
 root.S88Hosts = {
   knob, nativeFace, checkFace, kept: keptItem, replace, face, main, panelParams, draft, make, target,
-  saved, save, saveState, forget, SLOTS,
+  saved, save, itemOf, dataOf, script, brought, saveState, forget, SLOTS,
   rackIn, effectOf, effectNames, define, defs: () => { later?.brings('hosts'); return [...defs.values()]; }, get, at, mountOps,
-  takeOffOps, stateOps, soundOps, brought, params, assignOps, releaseOps, setOps, fromNorm,
+  takeOffOps, stateOps, soundOps, params, assignOps, slotFor, releaseOps, setOps, fromNorm,
   LANE_STEP, automation, slotNames, hosted, expand, printOutputs, strip, keysOf, partOf, noteOf, write, read,
   presetOps
 };
