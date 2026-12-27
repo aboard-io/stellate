@@ -58,7 +58,7 @@ const evaluate = (/** @type {string} */ file) => {
 const from = new WeakMap(); // (a stand-in, and how to have the real thing)
 /** @param {string} kind @param {() => any} real */
 const standIn = (kind, real) => {
-  const target = kind === 'f' ? () => {} : kind === 'a' ? [] : {}, on = (/** @type {any} */ v) => v; // (its kind, for typeof and Array.isArray)
+  const target = kind === 'f' ? function () {}.bind(null) : kind === 'a' ? [] : {}, on = (/** @type {any} */ v) => v; // (its kind, for typeof, new and Array.isArray)
   const p = new Proxy(target, {
     get: (_, k) => real()[k], set: (_, k, v) => { real()[k] = v; return true; }, has: (_, k) => k in real(), deleteProperty: (_, k) => delete real()[k],
     ownKeys: () => { const l = Reflect.ownKeys(real()); return kind === 'a' ? [...new Set([...l, 'length'])] : l; },
@@ -80,10 +80,12 @@ const put = (owner, k, n, path) => {
   if (had && !had.configurable) return;
   let real = /** @type {any} */ (undefined), is = false, stand = /** @type {any} */ (null);
   const set = (/** @type {any} */ v) => { if (v === stand && v) return; Object.defineProperty(owner, k, { value: v, writable: true, enumerable: true, configurable: true }); if (!is && v !== undefined) { real = v; is = true; } if (able(v)) dress(v, n.more, path); };
-  const file = n.file, whole = () => { if (!is) need(/** @type {string} */ (file), path); if (!is) { const d = Object.getOwnPropertyDescriptor(owner, k); if (d && 'value' in d) { real = d.value; is = true; } else throw new Error(file + ' has no ' + path); } return real; };
+  /** the file has made it with a getter of its own: it is read and written by that, each time */
+  const theirs = () => { const g = /** @type {any} */ (Object.getOwnPropertyDescriptor(owner, k)?.get); return !!g && !g.later; };
+  const file = n.file, whole = () => { if (!is) need(/** @type {string} */ (file), path); if (!is) { const d = Object.getOwnPropertyDescriptor(owner, k); if (d && 'value' in d) { real = d.value; is = true; } else if (theirs()) return owner[k]; else throw new Error(file + ' has no ' + path); } return real; };
   const get = () => { if (is) return real; if (!file || state.get(file) === 'runs') return undefined; if (n.kind === 'p' || state.get(file) === 'ran') return whole(); return stand || (stand = standIn(/** @type {string} */ (n.kind), whole)); };
   /** @type {any} */ (get).later = true;
-  Object.defineProperty(owner, k, { configurable: true, enumerable: true, get, set: v => { if (file && !state.has(file) && from.get(v) !== whole) need(file, path + ' is set'); set(v); } });
+  Object.defineProperty(owner, k, { configurable: true, enumerable: true, get, set: v => { if (file && !state.has(file) && from.get(v) !== whole) need(file, path + ' is set'); if (theirs()) owner[k] = v; else set(v); } });
 };
 const dress = (/** @type {any} */ owner, /** @type {Map<string, Node>} */ more, /** @type {string} */ path) => { for (const [k, n] of more) put(owner, k, n, path ? path + '.' + k : k); };
 
