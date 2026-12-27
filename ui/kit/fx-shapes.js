@@ -1139,7 +1139,7 @@ function surgicalShape(face) {
   let signature = '', curve = '', positions, baseKey = '', baseFilters = null;
   function meterRow(word) {
     const row = word && face.place && root.S88.status?.mix?.insertNow?.find(
-      r => r[0] === (face.place.t ?? -1 - face.place.group) &&
+      r => r[0] === (face.place.t ?? (face.place.group < 0 ? -1 - M.MAX_GROUPS : -1 - face.place.group)) && // (-1: the master)
         r[1] === face.place.slot && r.length >= 3 + face.sheet.params.length + 16);
     if (row && row !== lastRow) {
       lastRow = row;

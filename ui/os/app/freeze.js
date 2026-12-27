@@ -70,7 +70,7 @@ function changed(a,b,sa = null,sb = null) {
   });
 }
 function keys(tr,s,t) {
-  const list = [...(tr.inserts || []), tr.insert, ...(tr.kit || []).map(p => p.strip?.insert)];
+  const list = [...(tr.inserts || []), tr.insert, ...(tr.kit || []).flatMap(p => p.strip?.inserts || [])];
   const inputs = (tr.patch?.n9Input || []).map(row => row[0]);
   if (tr.wordsFrom >= 0) inputs.push(tr.wordsFrom);
   const all = inputs.concat(list.flatMap(x => x?.key >= 0 ? [x.key] : []), E.handsOf(s,t));

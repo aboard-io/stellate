@@ -464,7 +464,7 @@ A studio here is a set of tools that work the way a room of equipment did before
 | THE OSCILLATOR STUDIO | OSCILLATOR BANK, WOBBULATOR, RING MODULATOR, OCTAVE FILTERS, ECHO CHAMBER, PLATE | | OSCILLATOR STUDY |
 | THE GRANULAR OSCILLATOR | GRAIN CLOUD | GRAINS | GRAIN STUDY, GRAIN KEYS |
 
-Each tool is an effect written in SPL, `ui/spl/studios/tool-*.spl`. Putting one on a track adds it to the song's designs and to the track's inserts as `USER`. A track has at most three inserts and a song 64 designs. An audio track takes none.
+Each tool is an effect written in SPL, `ui/spl/studios/tool-*.spl`. Putting one on a track adds it to the song's designs and to the track's inserts as `USER`. A song has at most 64 designs. An audio track takes none.
 
 The library `studios` (`ui/spl/libraries/studios.spl`) has the words for a script:
 

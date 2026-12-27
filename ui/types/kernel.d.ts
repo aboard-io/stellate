@@ -120,7 +120,7 @@ interface S88LimitsApi { FIELDS: LimitField[]; PRESETS: LimitPreset[]; CONVERTER
 /** the master section (song.mix: every field optional; M.MIX_DEFAULTS has what a song leaves out) */
 interface SongMix {
   consoleDrive?: number; consoleOn?: number; gain?: number; monoBass?: number; monoHz?: number; comp?: number; glue?: number; tape?: number; limiter?: number; ceiling?: number; bits?: number;
-  dither?: number; eq?: any; [k: string]: unknown;
+  dither?: number; eq?: any; inserts?: Insert[]; [k: string]: unknown;
 }
 /** a song as it comes (a file, a factory record, a song being built): what migrate fills in may be missing */
 interface SongData {

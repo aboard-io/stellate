@@ -10,7 +10,7 @@ Nothing old is kept. Every song uses the same oscillators, the same limits and t
 - Audio is 32-bit float throughout. Oscillator phases are 64-bit. Blocks are up to the host's size, with control steps inside them.
 - Voices run four at a time (NEON, SSE2, wasm SIMD), and match a scalar reference exactly.
 - The audio callback allocates nothing and takes no lock.
-- Each track has three inserts, a strip EQ and trim, up to eight shared sends, and up to four groups (with VCA). Late inserts are compensated.
+- Each track has as many inserts as there is memory for, a strip EQ and trim, up to eight shared sends, and up to four groups (with VCA). Late inserts are compensated.
 
 ## Against a current DAW
 

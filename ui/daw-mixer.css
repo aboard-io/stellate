@@ -14,7 +14,7 @@
 .pl .mxr.out { height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 3px; font-size: 12px; font-weight: 600; color: var(--pl-soft); text-align: start; border-bottom: 1px solid #d5dada }
 .pl button.mxr.out:hover { color: var(--pl-ink) }
 .mxr.out span, .mxi .nm, .mxs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
-.mxr.ins { padding-top: 2px; border-bottom: 1px solid #d5dada }
+.mxr.ins { padding-top: 2px; border-bottom: 1px solid #d5dada; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none }
 .mxi { display: flex; align-items: center; height: 24px; margin-bottom: 1px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px #d5dada inset }
 .pl .mxi .on { flex: none; width: 18px; height: 24px; display: grid; place-items: center }
 .mxi .on u { width: 6px; height: 6px; border-radius: 50%; background: #2f9e5c } .mxi.off .on u { background: #b9c0c1 }

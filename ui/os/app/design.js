@@ -699,8 +699,8 @@ C.defs('design', [
   { id: 'design.use', args: {}, label: 'USE', icon: 'link',
     when: c => { const p = A.designProg(c.s); if (!p) return false; const t = toolOfProg(p);
       if (t === 'VOICE') return !p.error && !!p.wave && !A.voiceTargetError(c,U.design.prog);
-      return t === 'MUSIC EFFECT' ? !!c.tr && A.inserts(c.tr).length < 3 : t === 'MANGLER' ? !!c.pat && !p.error && !!p.nm && p.nm.length > 0 && (c.pat.mangles || []).length < 16 : !!p.px && p.px.length > 0 && !p.error; },
-    whyNot: c => { const p = A.designProg(c.s); return !p ? 'No design to put on' : p.error ? 'It does not compile' : toolOfProg(p) === 'VOICE' ? (A.voiceTargetError(c,U.design.prog) || 'No compiled voice') : toolOfProg(p) === 'MANGLER' ? (c.pat ? 'The pattern has sixteen mangles' : 'No pattern to put it on') : toolOfProg(p) !== 'MUSIC EFFECT' ? 'It does not compile' : 'The track has three inserts'; },
+      return t === 'MUSIC EFFECT' ? !!c.tr : t === 'MANGLER' ? !!c.pat && !p.error && !!p.nm && p.nm.length > 0 && (c.pat.mangles || []).length < 16 : !!p.px && p.px.length > 0 && !p.error; },
+    whyNot: c => { const p = A.designProg(c.s); return !p ? 'No design to put on' : p.error ? 'It does not compile' : toolOfProg(p) === 'VOICE' ? (A.voiceTargetError(c,U.design.prog) || 'No compiled voice') : toolOfProg(p) === 'MANGLER' ? (c.pat ? 'The pattern has sixteen mangles' : 'No pattern to put it on') : toolOfProg(p) !== 'MUSIC EFFECT' ? 'It does not compile' : 'No track to put it on'; },
     tip: c => { const p = A.designProg(c.s), ch = (vidApi() ? vidApi().ui().sel : 0) + 1;
       if (p && toolOfProg(p) === 'VOICE') return 'Use on operator ' + 'ABCD'[U.op];
       if (p && toolOfProg(p) === 'MANGLER') return 'Use on ' + (c.pat ? 'pattern ' + c.pat.name : 'the pattern');
@@ -863,11 +863,11 @@ A.effectTargets = () => {
     const name = (t+1) + ' ' + tr.name;
     add({t}, A.inserts(tr), name);
     if (tr.mode === 3) tr.kit?.forEach((pd,pad) => {
-      const item = pd?.strip?.insert;
-      if (item) add({t,pad}, [item], (t+1) + ' PAD ' + (pad+1) + ' ' + A.padName(tr,pad));
+      add({t,pad}, pd?.strip?.inserts || [], (t+1) + ' PAD ' + (pad+1) + ' ' + A.padName(tr,pad));
     });
   });
   song.groups?.forEach((group,g) => add({g}, group.inserts || [], A.plainBus(group.name, g) ? group.name : 'BUS ' + (g+1) + ' ' + group.name));
+  add({g:-1}, song.mix?.inserts || [], 'MASTER');
   const picked = list.find(q => q.where.t === sel.t && q.where.pad === sel.pad &&
     q.where.g === sel.g && q.where.slot === U.mix.slot);
   const active = picked || list.find(q => q.where.t === U.track && q.where.pad == null);

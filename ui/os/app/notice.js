@@ -138,7 +138,7 @@ function liveError(c, a) {
   const tr = c.s.tracks[a.t ?? c.t], list = slots(tr);
   if (!tr) return msg('notice-no-bar');
   if (!knows()) return msg('notice-no-engine');
-  return list.some(x => x?.type === TYPE) || A.insertFree(list) < M.MAX_INSERTS ? '' : msg('notice-no-place');
+  return '';
 }
 function live(c, a) {
   const how = store.read(c.s), t = a.t ?? c.t;

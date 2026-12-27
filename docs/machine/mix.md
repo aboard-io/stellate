@@ -241,7 +241,7 @@ A track's sound goes through its strip in this order:
 | 1 | the voices and the converter ([section 20](#20-the-converter)); the KEY is taken here | |
 | 2 | on a DRUMS track, the pad strips, summed back into the track | `kit[k].strip` |
 | 3 | polarity | `phase` |
-| 4 | up to three inserts, in series | `inserts` |
+| 4 | the inserts, in series, as many as there are | `inserts` |
 | 5 | the strip EQ ([14.1](#141-the-strip-eq)) | `eq` |
 | 6 | delay compensation ([section 69](#69-delay-compensation)) | |
 | 7 | trim: the patch's own gain, -24 to +24 dB, and loudness compensation | `patch.gain`, `mix.comp` |
@@ -257,7 +257,7 @@ A send is taken after the fader. With `sendPre` set, it is taken before the fade
 
 ### Inserts
 
-A track holds three inserts, a group holds three, and a pad strip holds one. A Loss Studio loop can hold three, run on each copy ([scenes and loss](../SCENES-AND-LOSS.md)).
+A track, a group, a pad strip and the master each hold as many inserts as the engine has memory for. So does a Loss Studio loop, whose inserts run on each copy ([scenes and loss](../SCENES-AND-LOSS.md)).
 
 | field | range | what it is |
 |---|---|---|

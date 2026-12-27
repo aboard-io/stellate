@@ -19,7 +19,7 @@ const TOP = ['Play', 'Track', 'Mix', 'Song', 'Chords', 'Arrange', 'Loop', 'Loss'
 const PLACES = {
   '': 'Song', tracks: 'Track', 'tracks.#.patch': 'Track > Sound', 'tracks.#.patch.ops': 'Track > Sound > Layer', 'tracks.#.patch.ops.#.env': 'Track > Sound > Layer > Envelope',
   'tracks.#.patch.menv': 'Track > Sound > Filter > Envelope', 'tracks.#.patch.lfo': 'Track > Sound > LFO', 'tracks.#.patch.mod': 'Track > Sound > Route', 'tracks.#.patch.drv': 'Track > Sound > Driver',
-  'tracks.#.patch.strip': 'Track > Sound > Pad strip', 'tracks.#.patch.strip.insert': 'Track > Sound > Pad strip > Effect', 'tracks.#.patch.strip.eq': 'Track > Sound > Pad strip > Tone',
+  'tracks.#.patch.strip': 'Track > Sound > Pad strip', 'tracks.#.patch.strip.inserts.#': 'Track > Sound > Pad strip > Effect', 'tracks.#.patch.strip.eq': 'Track > Sound > Pad strip > Tone',
   'tracks.#.inserts': 'Track > Effect', 'tracks.#.eq': 'Track > Tone', 'tracks.#.place': 'Track > Place in the room', 'tracks.#.patterns': 'Track > Pattern', 'tracks.#.comps': 'Track > Clip > Takes', 'tracks.#.mic': 'Track > Mic',
   mix: 'Mix', 'mix.eq': 'Mix > Tone', fx: 'Mix > Effect', groups: 'Mix > Bus', 'groups.#.inserts': 'Mix > Bus > Effect', 'groups.#.eq': 'Mix > Bus > Tone', console: 'Mix > Console',
   progs: 'Chords', scenes: 'Arrange > Scene', sections: 'Arrange > Section', automation: 'Arrange > Automation', perform: 'Arrange > Perform', remix: 'Arrange > Remix', prog: 'Chords > Old chords',

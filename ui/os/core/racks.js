@@ -238,7 +238,7 @@ const run = async (src, o) => {
     'op.live': () => { if (!b || !b.op) return false; if (compiled(b).wave.code.length > MC().MAXLIVE) { reason = 'Longer than a voice runs'; return false; } b.op.live = 1; },
     'env.value': a => { if (!b || !b.op) return false; b.op[a.key] = +a.value; },
     'patch.value': a => { track(t).patch[a.key] = +a.value; },
-    'insert.add': a => { const l = track(a.t != null ? a.t | 0 : t).inserts; if (l.length >= 3) { reason = 'Three inserts at most'; return false; } l.push(String(a.type)); },
+    'insert.add': a => { track(a.t != null ? a.t | 0 : t).inserts.push(String(a.type)); },
     'insert.remove': a => { track(a.t != null ? a.t | 0 : t).inserts.splice(a.slot | 0, 1); },
     'pattern.len': a => { track(t).len = clamp(a.value | 0, 1, 256); },
     'note.add': a => { track(t).notes.push(...a.notes.map((/** @type {any} */ n) => ({ n: n.n, s: n.s, l: n.l || 1, v: n.v || 100, ...(n.g ? { g: 1 } : {}), ...(n.a ? { a: 1 } : {}) }))); },
@@ -360,7 +360,7 @@ const mountOps = (song, t, x, o = {}) => {
   const says = x.mode === 1 ? 1 : x.patch && x.patch.voices ? 0 : null;
   if (says != null ? tr.mode !== says : tr.mode !== 0 && tr.mode !== 1 && tr.mode !== 2) ops.push(O.set(['tracks', t, 'mode'], says || 0));
   // (the springs and the repeats a cabinet brings; the track's own other effects stay after them)
-  const kept = (tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !(old && (q.type === 'SPRING' || q.type === 'BBD'))), list = x.inserts.map(type => M().insert({ type })).concat(kept).slice(0, 3);
+  const kept = (tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !(old && (q.type === 'SPRING' || q.type === 'BBD'))), list = x.inserts.map(type => M().insert({ type })).concat(kept);
   if (JSON.stringify(list) !== JSON.stringify(tr.inserts || [])) ops.push(O.set(['tracks', t, 'inserts'], list));
   // (one with no springs and no repeats of its own stands in a little of the song's room)
   if (!list.length && !W().list(x.graph).some((/** @type {any} */ q) => q.node.fx) && (tr.sends || []).every((/** @type {number} */ v) => !v)) ops.push(O.set(['tracks', t, 'sends', 0], ROOM));

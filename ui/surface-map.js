@@ -505,10 +505,10 @@ const pictured = {
     signed(pen, sign, name, 0, 0, pen.w, pen.h);
   },
   effects(pen, thing) {
-    const t = trackOf(thing.id), l = (S().tracks[t].inserts || []).filter(busy), { w, gap } = Plan.slots(pen.w);
+    const t = trackOf(thing.id), l = (S().tracks[t].inserts || []).filter(busy), { w, gap } = Plan.slots(pen.w, l.length);
     // (the sound goes straight through, with effects on its way or without)
     pen.rect(0, pen.h / 2 - 1, pen.w, 2, { fill: 'half' + t % COLORS });
-    l.slice(0, M.MAX_INSERTS).forEach((x, i) => card(pen, x, g.color(t), { x: i * (w + gap), y: 0, w, h: pen.h }));
+    l.forEach((x, i) => card(pen, x, g.color(t), { x: i * (w + gap), y: 0, w, h: pen.h }));
   },
   /** a channel: how loud, and nearer, where from left to right and how much goes to each shared effect */
   strip(pen, thing) {
@@ -709,8 +709,8 @@ function under(pen, at) {
       else write(pen, lines, edge + 6, sound.y + 6, look, 16);
     }
     if (!cut(chain)) return;
-    const { w, gap } = Plan.slots(chain.w);
-    (tr.inserts || []).filter(busy).slice(0, M.MAX_INSERTS).forEach((x, i) => {
+    const l = (tr.inserts || []).filter(busy), { w, gap } = Plan.slots(chain.w, l.length);
+    l.forEach((x, i) => {
       const from = chain.x + i * (w + gap), wide = from + w - edge;
       if (from >= edge - 3 || wide < 4) return;
       const { h, name, look, rows, foot, wide: picture, top } = planOf(pen, x, w, chain.h, false), fill = x.on === 0 || x.on === false ? 'lane' : 'plate';

@@ -2639,7 +2639,7 @@ function profileTrack(song, t, m, g, gx) {
     const kick = B.padOf(tr, /KICK|BD|BASS ?DRUM/, 0), snare = B.padOf(tr, /SNARE|SD/, 1);
     if (D.punch > 0 && B.hasInsert('TRANSIENT') && B.hasInsert('NOISE GATE') && Array.isArray(tr.kit) && tr.kit[kick] && tr.kit[snare]) {
       /** @param {number} k @param {BandInsert} insert */
-      const strip = (k, insert) => { /** @type {Patch[]} */ (tr.kit)[k] = Object.assign({}, /** @type {Patch[]} */ (tr.kit)[k], { strip: Object.assign({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], eq: null }, /** @type {Patch[]} */ (tr.kit)[k].strip || {}, { insert }) }); };   // (a kit: the if's)
+      const strip = (k, insert) => { /** @type {Patch[]} */ (tr.kit)[k] = Object.assign({}, /** @type {Patch[]} */ (tr.kit)[k], { strip: Object.assign({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], eq: null }, /** @type {Patch[]} */ (tr.kit)[k].strip || {}, { inserts: [insert] }) }); };   // (a kit: the if's)
       strip(kick, { type: 'TRANSIENT', p: [Math.round(50 + D.punch * 0.8), 45, 50, 50], steps: 0xFFFF, mix: 100, mode: 0, on: 1 });
       strip(snare, D.space === 'GATED' ? { type: 'NOISE GATE', p: [45, 70, 20, 30], steps: 0xFFFF, mix: 100, mode: 0, on: 1 }
         : { type: 'TRANSIENT', p: [Math.round(50 + D.punch * 0.6), 55, 50, 50], steps: 0xFFFF, mix: 100, mode: 0, on: 1 });
@@ -3112,7 +3112,7 @@ function packSpace(out, g) {
 function followInserts(tr, before) {
   /** @param {{dst: string}} route */
   const move = route => {
-    const match = route && /^INSERT ([123]) (P\d+|MIX|KEY HP)$/.exec(route.dst);
+    const match = route && /^INSERT (\d+) (P\d+|MIX|KEY HP)$/.exec(route.dst);
     if (!match) return;
     const slot = tr.inserts.indexOf(before[Number(match[1]) - 1]);
     if (slot >= 0) route.dst = 'INSERT ' + (slot + 1) + ' ' + match[2];
@@ -4678,7 +4678,7 @@ function matchMixLanes(before, after) {
       return i;
     });
     for (const p of tr.patterns || []) for (const l of [p, .../** @type {any} */ (p).srcs || []].flatMap(q => q.lanes || [])) {
-      const slot = /^INSERT ([123]) (.+)$/.exec(l.dst);
+      const slot = /^INSERT (\d+) (.+)$/.exec(l.dst);
       if (slot) {
         const i = to[Number(slot[1]) - 1];
         if (i >= 0) l.dst = 'INSERT ' + (i + 1) + ' ' + slot[2];

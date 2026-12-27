@@ -99,7 +99,7 @@ interface S88AppApi {
   audioGc(): void; // (audio.js)
   sungMoved(notes: any[], op: string, from: number, to: number, grown: number): any[]; // (audio.js)
   audioParts: {
-    rateOf(cl: { media: number } | null | undefined): number; TOOLS: AudioTool[]; FX_SRC: string[]; st(): UiState['audio']; takeOf(id: number): Take | undefined;
+    rateOf(cl: { media: number } | null | undefined): number; TOOLS: AudioTool[]; st(): UiState['audio']; takeOf(id: number): Take | undefined;
     fmtStep(v: number): string; fmtSecs(f: number, rate: number): string; CLIPF: Record<string, AudioClipField>;
     peaksOf(id: number, from: number, to: number, cols: number): number[] | null;
   }; // (audio.js)

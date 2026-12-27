@@ -418,7 +418,7 @@ interface BlocksParts { nextOf(n: number, loop: number): { i: number; loop: numb
 /** what an insert command addresses: a track's slots ({t, slot}), a GROUP's ({g, slot}) or a pad's one ({t, pad, slot 0}) */
 interface InsWhere { t?: number; g?: number | null; pad?: number | null; loss?: number | null; slot?: number }
 /** a pad's strip, every value filled in */
-interface FullPadStrip { level: number; pan: number; sends: number[]; sendPre: number[]; insert: Insert | null; eq: EqSettings | null }
+interface FullPadStrip { level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: EqSettings | null }
 /** a KEY's choice: a track (-1 itself), a pad of it (-1 the whole track), its name */
 interface KeyChoice { key: number; keyPad: number; label: string }
 /** an EQ band: its key in the EQ, its short name, its name */
@@ -696,7 +696,7 @@ interface S88AppApi {
   smartOpts(song: Song): any;
   reference?: { target: number | null };
   measureMix?(source: Song, signal: AbortSignal, progress?: (fraction: number) => void): Promise<any>;
-  insMax(a: InsWhere): number; plainBus(name: string, g: number): boolean;
+  plainBus(name: string, g: number): boolean;
   insOps(s: Song, a: InsWhere, fn: (list: Insert[]) => Insert[]): Op[];
   effectIcon(program?: MicroProg | null): string;
   userInsert(song: Song, prog: number, defaults?: number[]): Insert;

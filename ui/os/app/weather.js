@@ -27,7 +27,7 @@ function locate(c, a) {
 function addError(c, a) {
   const { track, list, slot } = locate(c, a);
   if (!track || !Object.hasOwn(presets, a.preset ?? 'pier')) return msg('weather-invalid');
-  return slot < 0 && A.insertFree(list) >= M.MAX_INSERTS ? msg('weather-full') : '';
+  return '';
 }
 
 function editError(c, a) {

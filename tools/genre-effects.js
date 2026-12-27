@@ -63,9 +63,9 @@ function inspect(song) {
         if (!M.destOf(d)) issues.add('unknown route ' + d);
         if (d && d !== 'OFF') mods.add(d);
       }
-      const strip = patch.strip, ins = strip?.insert;
+      const strip = patch.strip, all = strip?.inserts || [];
       if (strip?.sends) strip.sends.forEach((v, k) => { if (v > 0) sends.add(k); });
-      if (ins?.on && ins.mix) {
+      for (const ins of all) if (ins?.on && ins.mix) {
         if (!B.hasInsert(ins.type)) issues.add('unknown pad insert ' + ins.type);
         pads.push((i + 1) + ' ' + patch.name + ' → ' + ins.type);
       }

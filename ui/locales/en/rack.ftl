@@ -262,7 +262,7 @@ rack-matrix-off-caps = Off
 
 # $index is the place among the effects of the track.
 rack-cube-on-track = On { $name } as effect { $index }
-rack-cube-that-track-has-three-effects-already = That track has three effects already.
+rack-cube-that-track-has-three-effects-already = It could not be put on that track.
 
 ## Hundred
 

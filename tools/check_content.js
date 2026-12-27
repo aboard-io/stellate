@@ -131,7 +131,6 @@ J('presets/mangles.json').forEach(m => m.mangles.forEach(x => checkMangle('mangl
     const w = 'chain ' + c.name;
     if (c.sound.patch ? !names.has(c.sound.patch) : !kitNames.has(c.sound.kit)) err(w, 'no sound ' + (c.sound.patch || c.sound.kit));
     (c.inserts || []).forEach(n => { if (!insNames.has(n)) err(w, 'no insert ' + n); });
-    if ((c.inserts || []).length > 3) err(w, 'more than three inserts');
     (c.fx || []).forEach(n => { if (n != null && !fxNames.has(n)) err(w, 'no slot ' + n); });
     checkOrder(w, c.fxOrder);
     (c.feeds || []).forEach(v => rng(w, 'feed', v, 0, 100)); (c.sends || []).forEach(v => rng(w, 'send', v, 0, 100)); rng(w, 'width', c.width == null ? 100 : c.width, 0, 200);
@@ -178,7 +177,7 @@ songs.forEach(f => {
     if (t.sounds && (!Array.isArray(t.sounds) || t.sounds.length > 15)) err(tw, 'sounds: a list of 0 to 15');
     (t.sounds || []).forEach((g, k) => { const gw = tw + ' sound ' + (k + 1) + ' ' + g.name; if (t.mode === 3 && g.kit) { if (g.kit.length !== 8) err(gw, 'a kit of 8'); else g.kit.forEach((p, j) => checkPatch(gw + ' pad ' + j, p)); } else checkPatch(gw, g.patch); });
     if (t.insert) err(tw, 'a single insert (inserts is a list now)');
-    if (t.inserts && (!Array.isArray(t.inserts) || t.inserts.length > 3)) err(tw, 'inserts: a list of 0 to 3');
+    if (t.inserts && (!Array.isArray(t.inserts))) err(tw, 'inserts: a list');
     (t.inserts || []).forEach(ins => checkInsert(tw, ins));
     if (t.mangles) err(tw, 'track mangles (version 3: on the patterns)');
     if (!['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'].includes(t.follow)) err(tw, 'follow ' + t.follow);

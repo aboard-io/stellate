@@ -95,8 +95,9 @@ function track(box, across, moved = false) {
   };
 }
 
-/** the places of the effects of a track, in a box so wide: each has its own, whether the next one is there or not */
-function slots(width, most = 3) {
+/** the places of the effects of a track, in a box so wide: three, and where a track has as many or more, one after them all */
+function slots(width, has = 0) {
+  const most = Math.max(3, has + 1);
   const gap = Math.min(4, width * .02);
   return { gap, w: (width - gap * (most - 1)) / most };
 }

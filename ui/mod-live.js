@@ -109,7 +109,7 @@ function moving(to, routes, now) {
 /** what the engine itself says a setting is, while it does: the filter's, and an effect's */
 function told(to, now) {
   if (to.pad >= 0) return null;
-  const f = { CUTOFF: 0, RESONANCE: 1 }[to.id], fx = /^INSERT (\d) (?:P(\d+)|MIX)$/.exec(to.id);
+  const f = { CUTOFF: 0, RESONANCE: 1 }[to.id], fx = /^INSERT (\d+) (?:P(\d+)|MIX)$/.exec(to.id);
   if (f == null && !fx) return null;
   const x = between(now, st => !alive(st, to.t) ? null : f != null ? st.filtPos?.[to.t]
     : st.mix?.insertNow?.find(r => r[0] === to.t && r[1] === fx[1] - 1)), i = f ?? (fx[2] ? +fx[2] + 2 : 2);

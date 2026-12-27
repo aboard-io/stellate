@@ -219,7 +219,7 @@ function noRoom(c, a, fresh) {
   if (a.t != null && !s.tracks[a.t]) return msg('hand-no-track');
   if (progs(s).length >= 64) return msg('hand-no-design');
   if (at.t < 0) return full(s) ? msg('hand-no-tracks') : '';
-  return A.insertFree(A.inserts(s.tracks[at.t])) >= M.MAX_INSERTS ? msg('hand-full') : '';
+  return '';
 }
 const programOf = (strokes, beats) => ({ ...O.clone(PROGRAM), tables: [table(strokes, beats)], hand: { strokes } });
 const withSettings = (p, set) => KEYS.map((k, i) => set[k] == null ? p?.[i] ?? PROGRAM.defaults[i] : Math.round(knobOf(k, set[k]) * 1000) / 1000);

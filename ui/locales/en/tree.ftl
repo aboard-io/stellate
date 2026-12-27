@@ -471,7 +471,7 @@ tree-adopt-chords = Adopt chords
 # Choice for layer Codec
 tree-adpcm-4 = Adpcm 4
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-advance-notice = Advance notice
 
 # A layer of the kind Wild
@@ -693,7 +693,7 @@ tree-auto-lane = + auto lane
 # Track
 tree-auto-mode = Auto mode
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-auto-talent = Auto-talent
 
 # Track > Pattern > Lane
@@ -714,7 +714,7 @@ tree-automation-mode = Automation mode
 # Track > Sound > Layer
 tree-automorph-on = Automorph on
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-autopan = Autopan
 
 # Choice for Voice type
@@ -807,7 +807,7 @@ tree-bassoon = Bassoon
 # Choice for Phys model
 tree-bayan = Bayan
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-bbd = BBD
 
 # Picture > Cue
@@ -1236,7 +1236,7 @@ tree-chop-by = Chop by
 # Track > Sound > Layer > Sample
 tree-chop-sample = Chop sample
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-chopper = Chopper
 
 # Chords
@@ -1371,7 +1371,7 @@ tree-close-a-comment = Close a comment
 # Labs > The Table
 tree-cloth = Cloth
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-cloud = Cloud
 
 # Tape > Table
@@ -1482,7 +1482,7 @@ tree-controls = Controls
 # Song > Limits
 tree-converter = Converter
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-convolver = Convolver
 
 # Labs
@@ -1614,7 +1614,7 @@ tree-crush = Crush
 # Choice for Filter
 tree-crush-24 = Crush 24
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-crusher = Crusher
 
 # Track > Sound > Chip
@@ -1716,7 +1716,7 @@ tree-dc = Dc
 # Choice for tracks.#.lang
 tree-de = De
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-de-esser = De-esser
 
 # Choice for Voice type
@@ -1878,7 +1878,7 @@ tree-dim = Dim
 # Choice for Filter
 tree-diode-24 = Diode 24
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-diode-clip = Diode clip
 
 # Picture > Paint > Move
@@ -1950,7 +1950,7 @@ tree-double-time = Double time
 # Choice for Net model
 tree-double-voice = Double voice
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-doubler = Doubler
 
 # Song > Theory > Pitch
@@ -2205,7 +2205,7 @@ tree-edit-the-pad = Edit the pad
 # Picture > Film
 tree-edit-thing = Edit thing
 
-# Track > Sound > Pad strip
+# Track
 tree-effect = Effect
 
 # Song > Limits
@@ -2316,7 +2316,7 @@ tree-everything = Everything
 # Design > Genre
 tree-example = Example
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-exciter = Exciter
 
 # Choice for tracks.#.freeClips.#.fadeCurve
@@ -2334,16 +2334,16 @@ tree-export = Export
 # Song > Tuning
 tree-export-scala = Export scala
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-ext-hw = Ext hw
 
-# Track > Sound > Pad strip > Effect
+# Track > Sound > Pad strip > Insert
 tree-ext-hw-lat = Ext hw lat
 
-# Track > Sound > Pad strip > Effect
+# Track > Sound > Pad strip > Insert
 tree-ext-hw-ret = Ext hw ret
 
-# Track > Sound > Pad strip > Effect
+# Track > Sound > Pad strip > Insert
 tree-ext-hw-send = Ext hw send
 
 # Track
@@ -2505,7 +2505,7 @@ tree-finger = Finger
 # Mix > Whole song
 tree-finish-the-mix = Finish the mix
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-fir-echo = FIR echo
 
 # Song > Tuning
@@ -2541,7 +2541,7 @@ tree-flamenco = Flamenco
 # Choice for Filter
 tree-flange = Flange
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-flanger = Flanger
 
 # Choice for video.channels.#.gen
@@ -2739,7 +2739,7 @@ tree-freeze-track = Freeze track
 # The effect Exciter
 tree-freq = Freq
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-freq-shift = Freq shift
 
 # The effect Surgical EQ
@@ -2781,7 +2781,7 @@ tree-fry = Fry
 # Choice for tracks.#.clips.#.mode
 tree-full = Full
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-fuzz = Fuzz
 
 # Picture > Channel
@@ -2859,7 +2859,7 @@ tree-gate-step = Gate step
 # The effect Gated
 tree-gate-time = Gate time
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-gated = Gated
 
 # Choice for layer Interp
@@ -2985,7 +2985,7 @@ tree-grand = Grand
 # Choice for Piano model
 tree-grand-3 = Grand 3
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-granular = Granular
 
 # Choice for oscillator waveform
@@ -3069,7 +3069,7 @@ tree-half-time = Half time
 # A layer of the kind Wild
 tree-hall = Hall
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-hall-16 = Hall 16
 
 # Picture > Paint
@@ -3117,7 +3117,7 @@ tree-harmonica = Harmonica
 # Track > Sound > Layer > Table
 tree-harmonics = Harmonics
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-harmonizer = Harmonizer
 
 # Song > Theory
@@ -3381,7 +3381,7 @@ tree-input-steps = Input steps
 # Song
 tree-inputs-and-outputs = Inputs and outputs
 
-# Program > Script
+# Track > Sound > Pad strip
 tree-insert = Insert
 
 # Choice for tracks.#.patch.mod.#.dst
@@ -4551,10 +4551,10 @@ tree-key-change = Key change
 # Picture > Motion
 tree-key-go = Key go
 
-# Track > Sound > Pad strip > Effect
+# Track > Sound > Pad strip > Insert
 tree-key-pad = Key pad
 
-# Track > Sound > Pad strip > Effect
+# Track > Sound > Pad strip > Insert
 tree-key-without-lows = Key without lows
 
 # The top of the tree
@@ -4671,7 +4671,7 @@ tree-later = Later
 # Choice for video.motion.#.shapes.#.kind
 tree-lathe = Lathe
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-laugh-track = Laugh track
 
 # Arrange > Scene
@@ -4923,7 +4923,7 @@ tree-llm-spec = Llm spec
 # Track > Sound > Layer > Voice
 tree-lo = Lo
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-lo-fi = Lo-fi
 
 # Track > Sound > Presets
@@ -5106,7 +5106,7 @@ tree-made-of = Made of
 # Tape > Table > Head > Set
 tree-magnet = Magnet
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-mail-echo = Mail echo
 
 # Tape > Table > Head > Set
@@ -5580,10 +5580,10 @@ tree-mu-law-8 = Mu-law 8
 # Choice for Filter
 tree-multi-12 = Multi 12
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-multiband = Multiband
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-multimode = Multimode
 
 # Choice for video.channels.#.blend
@@ -5754,7 +5754,7 @@ tree-node = Node
 # Track > Sound > Chip
 tree-noise = Noise
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-noise-gate = Noise gate
 
 # Choice for layer Interp
@@ -7215,10 +7215,10 @@ tree-pine = Pine
 # Picture > Channel
 tree-ping = Ping
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-ping-pong = Ping-pong
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-ping-pong-ii = Ping-pong II
 
 # Choice for tracks.#.patterns.#.lanes.#.play
@@ -7251,7 +7251,7 @@ tree-pitch-bends = Pitch bends
 # The effect Chopper
 tree-pitch-down = Pitch down
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-pitch-fix = Pitch fix
 
 # Loss
@@ -7305,7 +7305,7 @@ tree-plan = Plan
 # Choice for video.channels.#.gen
 tree-plasma = Plasma
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-plate = Plate
 
 # The top of the tree
@@ -8061,7 +8061,7 @@ tree-ring = Ring
 # Choice for Filter
 tree-ring-24 = Ring 24
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-ring-mod = Ring mod
 
 # Track > Post office
@@ -8517,7 +8517,7 @@ tree-shiver = Shiver
 # Choice for Phys model
 tree-sho = Sho
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-shoebox = Shoebox
 
 # A layer of the kind Wild
@@ -8775,7 +8775,7 @@ tree-sounds-like-this = Sounds like this
 # Design
 tree-source = Source
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-space = Space
 
 # Track > Pattern
@@ -8856,7 +8856,7 @@ tree-split-the-note = Split the note
 # Choice for layer Style
 tree-spoken = Spoken
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-sponsor-duck = Sponsor duck
 
 # Choice for video.channels.#.font
@@ -8874,7 +8874,7 @@ tree-spread = Spread
 # Track > Pattern > Drums
 tree-spread-evenly = Spread evenly
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-spring = Spring
 
 # Choice for video.motion.#.shapes.#.kind
@@ -9195,7 +9195,7 @@ tree-supersaw = Supersaw
 # Choice for Hand model
 tree-surdo = Surdo
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-surgical-eq = Surgical EQ
 
 # Track > Sound
@@ -9357,7 +9357,7 @@ tree-tambourine = Tambourine
 # A layer of the kind Built
 tree-tangent = Tangent
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-tank = Tank
 
 # The effect Spring
@@ -9375,7 +9375,7 @@ tree-tap-tempo = Tap tempo
 # The top of the tree
 tree-tape = Tape
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-tape-echo = Tape echo
 
 # Track > Effect
@@ -9834,10 +9834,10 @@ tree-tract-length = Tract length
 # Picture > Master
 tree-trails = Trails
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-trance-gate = Trance gate
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-transient = Transient
 
 # Arrange > Section
@@ -9981,7 +9981,7 @@ tree-two-pairs = Two pairs
 # Arrange > Section
 tree-tx-len = Tx len
 
-# Track > Sound > Pad strip > Effect
+# Track > Sound > Pad strip > Insert
 tree-type = Type
 
 # Picture
@@ -10110,7 +10110,7 @@ tree-use-voice = Use voice
 # Track > Weather
 tree-use-weather = Use weather
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-user = User
 
 # Track > Sound > Driver > Arp > Row
@@ -10182,7 +10182,7 @@ tree-version = Version
 # Keyboards > Zone
 tree-vhi = Vhi
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-vhs = VHS
 
 # Choice for tracks.#.patch.mod.#.dst
@@ -10332,7 +10332,7 @@ tree-view-spl = View spl
 # Choice for FM6 model
 tree-vintage = Vintage
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-vinyl = Vinyl
 
 # Choice for Phys model
@@ -10359,7 +10359,7 @@ tree-visit = Visit
 # Keyboards > Zone
 tree-vlo = Vlo
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-vocoder = Vocoder
 
 # Track > Sound > Layer
@@ -10410,7 +10410,7 @@ tree-vy = Vy
 # Picture > Motion > Shape
 tree-w = W
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-wah = Wah
 
 # Picture > Motion > Shape > Key
@@ -10584,7 +10584,7 @@ tree-why-does-this-work = Why does this work
 # Picture
 tree-wide = Wide
 
-# Choice for tracks.#.patch.strip.insert.type
+# Choice for tracks.#.patch.strip.inserts.#.type
 tree-wider = Wider
 
 # Track > Sound

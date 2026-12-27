@@ -615,14 +615,40 @@ module.exports = (H, assert) => {
     C.exec('insert.add', { t, type: 'COMPRESSOR' }); assert.deepStrictEqual(I(), ['COMPRESSOR', 'DRIVE'], 'the first empty place');
     const n = Doc.history.length; C.exec('insert.remove', { t, slot: 0, keep: true }); assert.deepStrictEqual(I(), ['OFF', 'DRIVE'], 'the other stays'); assert.strictEqual(Doc.history.length, n + 1);
     C.exec('insert.remove', { t, slot: 1, keep: true }); assert.deepStrictEqual(I(), []);
-    for (let i = 0; i < M.MAX_INSERTS; i++) C.exec('insert.add', { t, type: 'DRIVE' });
-    assert.strictEqual(C.exec('insert.add', { t, type: 'DRIVE' }), false, 'full'); assert(C.whyNot('insert.add', { t, type: 'DRIVE' }));
+    for (let i = 0; i < 12; i++) assert(C.exec('insert.add', { t, type: 'DRIVE' }), 'never full');
+    assert.strictEqual(I().length, 12);
+    assert.strictEqual(C.exec('insert.add', { t, slot: 40, type: 'DRIVE' }), false, 'too far after the last'); assert(C.whyNot('insert.add', { t, slot: 40, type: 'DRIVE' }));
   };
+  // as many effects as anybody wants, wherever a row of them stands: put in, saved and opened, moved, taken out, undone
+  for (const [where, at, path] of /** @type {[string, any, (s: any) => any][]} */ ([
+    ['a track', { t: 1 }, s => s.tracks[1].inserts], ['a GROUP', { g: 0 }, s => s.groups[0].inserts], ['the master', { g: -1 }, s => s.mix.inserts],
+    ['a pad', { pad: 2 }, s => s.tracks[M.song.tracks.findIndex(x => x.mode === 3)].kit[2].strip.inserts]]))
+    for (const n of [1, 3, 12, 40]) T['inserts: ' + n + ' on ' + where + ', saved and opened, moved, taken out and undone'] = () => {
+      const d = M.song.tracks.findIndex(x => x.mode === 3), a = where === 'a pad' ? { t: d, ...at } : at;
+      if (!M.song.groups?.length) C.exec('group.add', {});
+      Doc.dispatch([O.set(['tracks', 1, 'inserts'], []), O.set(['groups', 0, 'inserts'], []), O.set(['mix', 'inserts'], [])]);
+      for (let i = 0; i < n; i++) assert(C.exec('insert.add', { ...a, type: i % 2 ? 'DRIVE' : 'COMPRESSOR' }), 'the ' + (i + 1) + 'th');
+      const row = () => path(M.song), last = n - 1; assert.strictEqual(row().length, n);
+      assert(C.exec('insert.param', { ...a, slot: last, k: 1, value: 77 })); assert.strictEqual(row()[last].p[1], 77);
+      assert.deepStrictEqual(S.validate(M.song), []);
+      const kept = JSON.stringify(row()), opened = S.migrate(JSON.parse(JSON.stringify(M.song)));
+      assert.deepStrictEqual(S.validate(opened), []); assert.strictEqual(JSON.stringify(path(opened)), kept, 'the same when it is opened');
+      if (n > 1) {
+        // (what moves the last one goes with it: a lane and a route, by its number whatever that is)
+        if (where === 'a track') Doc.dispatch([O.set(['tracks', 1, 'patch', 'mod', 0], { src: 1, dst: 'INSERT ' + n + ' P2', amt: 30, via: 0 })]);
+        assert(C.exec('insert.move', { ...a, slot: last, to: 0 })); assert.strictEqual(row()[0].p[1], 77);
+        if (where === 'a track') assert.strictEqual(M.song.tracks[1].patch.mod[0].dst, 'INSERT 1 P2');
+        Doc.undo(); assert.strictEqual(JSON.stringify(row()), kept, 'undone');
+        if (where === 'a track') assert.strictEqual(M.song.tracks[1].patch.mod[0].dst, 'INSERT ' + n + ' P2');
+      }
+      assert(C.exec('insert.remove', { ...a, slot: 0 })); assert.strictEqual(row().length, n - 1); assert.deepStrictEqual(S.validate(M.song), []);
+      Doc.undo(); assert.strictEqual(JSON.stringify(row()), kept, 'put back');
+    };
   T['mix: a pad with no strip, a track with no EQ and a song with no mix take a change'] = () => {
     const t = M.song.tracks.findIndex(x => x.mode === 3), pad = 3, s = () => M.song;
     Doc.dispatch([O.set(['tracks', t, 'kit', pad, 'strip'], undefined), O.set(['tracks', 1, 'eq'], undefined), O.set(['mix'], undefined)]);
     C.exec('eq.set', { t, pad, eq: { on: 1, low: 80 } }); assert.strictEqual(s().tracks[t].kit[pad].strip.eq.low, 80);
-    C.exec('insert.type', { t, pad, slot: 0, value: 'DRIVE' }); assert.strictEqual(s().tracks[t].kit[pad].strip.insert.type, 'DRIVE');
+    C.exec('insert.type', { t, pad, slot: 0, value: 'DRIVE' }); assert.strictEqual(s().tracks[t].kit[pad].strip.inserts[0].type, 'DRIVE');
     C.exec('eq.set', { t: 1, eq: { on: 1, high: 30 } }); assert.strictEqual(s().tracks[1].eq.high, 30);
     C.exec('eq.flat', { t: 1 }); assert.strictEqual(s().tracks[1].eq.high, M.EQ_DEFAULTS().high);
     C.exec('mix.tape', { value: 12 }); assert.strictEqual(s().mix.tape, 12);
@@ -641,21 +667,19 @@ module.exports = (H, assert) => {
     Doc.dispatch([O.set(['tracks', 1, 'inserts'], [])]); C.exec('mix.aging', { id: 'tape', t: 1 }); assert(M.song.tracks[1].inserts.length > 0);
     C.exec('mix.aging', { id: 'room' }); assert.strictEqual(M.song.fx[0].type, 'ROOM');
   };
-  T['inserts: a copy or move never addresses a slot past the third (stale references beyond it go, not to INSERT 4)'] = async () => {
+  T['inserts: a copy pushes those after it along, past the third too, with what addresses them'] = async () => {
     const I = t => V.inserts(M.song.tracks[t]), a = 1, b = 2; V.selectTrack(a); H.page('mix');
     while (I(a).length) C.exec('insert.remove', { t: a, slot: 0 }); while (I(b).length) C.exec('insert.remove', { t: b, slot: 0 });
     C.exec('insert.add', { t: b, type: 'FILTER' }); C.exec('insert.add', { t: b, type: 'DRIVE' }); C.exec('insert.add', { t: a, type: 'CRUSHER' });
-    // a stale lane and route on b's third slot (empty): inserting before it would push them to INSERT 4
+    C.exec('insert.add', { t: b, type: 'CHOPPER' }); // (its third: a lane and a route are on it)
     const pb = M.song.tracks[b].patterns[M.song.tracks[b].cur]; pb.lanes = (pb.lanes || []).concat({ dst: 'INSERT 3 P1', vals: [10, 20], play: 'LOOP', on: 1 });
     M.song.tracks[b].patch.mod = (M.song.tracks[b].patch.mod || []).concat({ src: 1, dst: 'INSERT 3 MIX', amt: 20 });
-    C.exec('insert.copy', { t: a, slot: 0, toT: b, to: 0 }); assert.strictEqual(I(b).length, 3); assert.strictEqual(I(b)[0].type, 'CRUSHER');
-    const ids = new Set(M.DESTS.map(d => d.id)), refs = M.song.tracks[b].patterns.flatMap(p => (p.lanes || []).map(l => l.dst)).concat((M.song.tracks[b].patch.mod || []).map(r => r.dst));
-    assert(!refs.some(d => /^INSERT [4-9]/.test(d)), 'no INSERT 4: ' + refs.join(','));
-    for (const d of refs) if (typeof d === 'string' && /^INSERT/.test(d)) assert(ids.has(d), d + ' is a destination');
-    // a full strip, or a slot past the third, is refused (ghosted)
-    assert.strictEqual(C.exec('insert.copy', { t: a, slot: 0, toT: b }), false, 'full: refused');
-    assert.strictEqual(C.exec('insert.copy', { t: a, slot: 0, to: 3 }), false, 'past the third slot: refused');
-    V.undo(); assert.strictEqual(I(b).length, 2, 'undone');
+    C.exec('insert.copy', { t: a, slot: 0, toT: b, to: 0 }); assert.strictEqual(I(b).length, 4); assert.strictEqual(I(b)[0].type, 'CRUSHER');
+    const refs = M.song.tracks[b].patterns.flatMap(p => (p.lanes || []).map(l => l.dst)).concat((M.song.tracks[b].patch.mod || []).map(r => r.dst));
+    assert(refs.includes('INSERT 4 P1') && refs.includes('INSERT 4 MIX'), refs.join(','));
+    for (const d of refs) if (typeof d === 'string' && /^INSERT/.test(d)) assert(M.destOf(d), d + ' is a destination');
+    assert.strictEqual(M.destOf('INSERT 0 P1'), null); assert.strictEqual(M.destOf('INSERT 9 P' + (M.INSERT_CAPACITY + 1)), null);
+    V.undo(); assert.strictEqual(I(b).length, 3, 'undone');
     // (the stale lane taken out of the song as it is now: an undo replaces the pattern pb was)
     const live = M.song.tracks[b].patterns[M.song.tracks[b].cur]; live.lanes = (live.lanes || []).filter(l => l.dst !== 'INSERT 3 P1'); M.song.tracks[b].patch.mod = M.song.tracks[b].patch.mod.filter(r => r.dst !== 'INSERT 3 MIX');
     while (I(a).length) C.exec('insert.remove', { t: a, slot: 0 }); while (I(b).length) C.exec('insert.remove', { t: b, slot: 0 });

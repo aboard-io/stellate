@@ -317,7 +317,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `midiLocal` | 0 or 1 | 1 | Plays the track here as well as by MIDI |
 | `console` | 0 or 1 | 0 | The console stage of the track |
 | `follow` | OFF, DEGREE, SEMITONE, CHORD TONES | `DEGREE` | How the notes follow the chords. A drum track does not follow |
-| `inserts` | list, 0 to 3 objects | empty | The effects of the track, in series: see [Insert](#insert) |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects of the track, in series: see [Insert](#insert) |
 | `decay` | number, 0 to 100 | 50 | One control over the decays of the sound. 50 leaves them as they are |
 | `dac` | SONG, LADDER, CLEAN, 8-BIT | `SONG` | The converter of the track. SONG uses the song's |
 | `tuning` | object, or `null` | none | The track's own tuning: see [Tuning](#tuning) |
@@ -679,7 +679,6 @@ A path is a line through the three axes of a cube, which a sound walks in time.
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `sends` | list of 3 of 0 to 100 | 0, 0, 0 | The amounts to the send effects, A first |
 | `sendPre` | list of 3 of 0 or 1 | 0, 0, 0 | Takes each send before the pad's level |
-| `insert` | object, or `null` | none | One effect: see [Insert](#insert) |
 | `eq` | object, or `null` | none | The equalizer: see [Equalizer](#equalizer) |
 
 ### Music driver
@@ -1110,7 +1109,7 @@ A group is a strip of the mixer that takes other strips. A track goes to it with
 | `sendPre` | list, 3 to 8 of 0 or 1 | 0, 0, 0 | Takes each send before the fader |
 | `mute` | 0 or 1 | 0 | Silences the group |
 | `solo` | 0 or 1 | 0 | Plays only the soloed strips |
-| `inserts` | list, 0 to 3 objects | empty | The effects, in series: see [Insert](#insert) |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects, in series: see [Insert](#insert) |
 | `eq` | object | none | The equalizer: see [Equalizer](#equalizer) |
 
 ## Insert
@@ -1219,7 +1218,7 @@ A Loss loop records a sound and copies the copy. The fields after `medium` belon
 | `grid` | whole number, 4 to 16 | 16 | The number of steps that the loop's grid shows |
 | `length` | whole number, 1 to 64 | 16 | The length of the loop, in steps |
 | `inputSteps` | whole number, 0 to 64 | 0 | The length of the input, in steps. 0 is the length of the loop |
-| `inserts` | list, 0 to 3 objects | empty | Effects that run over each copy: see [Insert](#insert) |
+| `inserts` | list, 0 to 10,000,000 objects | empty | Effects that run over each copy: see [Insert](#insert) |
 
 ## Chord
 
@@ -1379,7 +1378,7 @@ A variation changes how one appearance of a clip plays.
 | `bars` | whole number, 1 to 16 | 2 | The length, in bars |
 | `loop` | 0 or 1 | 1 | Repeats the scene |
 | `bg` | whole number, 0 to 255 | 0 | The colour of the background, as a place in the palette |
-| `track` | whole number, -1 to 15 | -1 | The track whose notes move the shapes. -1 is none |
+| `track` | whole number, -1 to 31 | -1 | The track whose notes move the shapes. -1 is none |
 | `shapes` | list, 0 to 16 objects | required | The shapes: see the next table |
 | `cam` | object | none | The camera: `yaw`, `pitch` and `eye`, the distance |
 | `lights` | list of 2 objects | 2 | Two lights: `az`, `el` and `level` |

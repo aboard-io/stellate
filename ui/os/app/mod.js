@@ -51,9 +51,9 @@ const stepsOf = (/** @type {Partial<Lfo>} */ L) => Array.isArray(L.steps) && L.s
 const unitOf = m => M.routeUnit ? M.routeUnit(m && m.dst != null ? m.dst : 'OFF') : { show: a => a, unshow: v => v, min: -100, max: 100, step: 1, fmt: v => C.fmt.signed(Math.round(v)), unit: '%' };
 // List higher insert destinations only where the insert has that knob.
 /** @type {(id: string, t?: number) => boolean} */
-const destShown = (id, t) => { const m = /^INSERT (\d) P(\d+)$/.exec(id); if (!m || +m[2] <= 4) return true; const tr = M.song && M.song.tracks[t != null ? t : U.track], x = tr && A.inserts(tr)[+m[1] - 1]; return !!x && D.insertParams(x, M.song).length >= +m[2]; };
+const destShown = (id, t) => { const m = /^INSERT (\d+) P(\d+)$/.exec(id); if (!m || +m[2] <= 4) return true; const tr = M.song && M.song.tracks[t != null ? t : U.track], x = tr && A.inserts(tr)[+m[1] - 1]; return !!x && D.insertParams(x, M.song).length >= +m[2]; };
 A.destShown = destShown;
-const groupDests = (/** @type {number} */ g) => (GROUPS()[g] || { dsts: [] }).dsts.filter(id => destShown(id));
+const groupDests = (/** @type {number} */ g) => (GROUPS()[g] || { dsts: [] }).dsts.filter(id => destShown(id)).concat(GROUPS()[g]?.id === 'INSERTS' ? M.furtherDests(M.song?.tracks[U.track]) : []);
 /** @type {Record<string, string>} */
 const GSHORT = { 'OP A': 'OP A', 'OP B': 'OP B', 'OP C': 'OP C', 'OP D': 'OP D', VOICE: 'VOICE', FILTER: 'FILTER', AMP: 'AMP', ENVELOPES: 'ENVS', LFOS: 'LFOS', DAC: 'DAC', SPEECH: 'SING', 'TRACK/MIX': 'MIX', INSERTS: 'INS', EFFECTS: 'FX', VIDEO: 'VID' };
 // where a new route goes: the first free slot, else a new one (twelve at most)
@@ -249,8 +249,8 @@ const routeName = (own, p, tr, t) => {
     return !!x && x.slot >= 0 && `RACK ${x.slot + 1}`;
   }
   const [slot, k] = has(/^inserts\.(\d+)\.p\.(\d+)$/), [mix] = has(/^inserts\.(\d+)\.mix$/), [send] = has(/^sends\.(\d)$/), [eq] = has(/^eq\.(\w+)$/);
-  if (k) return `INSERT ${+slot + 1} P${+k + 1}`;
-  if (mix) return `INSERT ${+mix + 1} MIX`;
+  if (k) return !!A.inserts(tr)[+slot] && `INSERT ${+slot + 1} P${+k + 1}`;
+  if (mix) return !!A.inserts(tr)[+mix] && `INSERT ${+mix + 1} MIX`;
   if (send) return +send < 3 && `SEND ${'ABC'[+send]}`;
   if (eq) return !!tr.eq && tr.eq.on !== 0 && OF_EQ[eq];
   return OF_TRACK[own];
@@ -311,7 +311,7 @@ const KEY_OF_DEST = Object.fromEntries(Object.entries(OPKEY).map(([k, v]) => [v,
 /** @type {(id: string, t?: number | null, short?: boolean) => string} */
 A.destLabel = (id, t, short) => {
   const ti = t != null ? t : U.track, tr = M.song && M.song.tracks[ti];
-  const m = /^INSERT (\d) (P(\d+)|MIX)$/.exec(id || '');
+  const m = /^INSERT (\d+) (P(\d+)|MIX)$/.exec(id || '');
   if (m && tr) { const ins = A.inserts(tr)[+m[1] - 1]; if (ins) { const q = m[3] ? (D.insertParams(ins, M.song)[+m[3] - 1] || /** @type {Partial<ParamDef>} */ ({})).label : 'MIX'; return (short ? 'INS ' + m[1] : 'INSERT ' + m[1]) + ' · ' + ins.type + ' · ' + (q || 'P' + m[3]); } }
   const fm = /^FX ([ABC]) P(\d)$/.exec(id || ''); // (a send slot's parameter: by its effect and the parameter's name)
   if (fm && M.song && M.song.fx) { const k = 'ABC'.indexOf(fm[1]), fx = M.song.fx[k] || {}, nm = (D.FX_PARAMS[fx.type] || [])[+fm[2] - 1]; if (fx.type && fx.type !== 'OFF' && nm) return (short ? 'FX ' : 'EFFECT ') + fm[1] + ' · ' + fx.type + ' · ' + nm; }

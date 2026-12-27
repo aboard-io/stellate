@@ -53,10 +53,12 @@ module.exports = (H, assert) => {
     },
     'weather: rejects bad settings and never replaces another insert'() {
       const t = 0;
-      for (let i = 0; i < 3 && A.insertFree(list(t)) < 3; ++i)
-        C.exec('insert.add', { t, type: 'DRIVE' });
-      const before = JSON.stringify(list(t));
-      assert(!C.can('weather.use', { t }));
+      for (let i = 0; i < 5; ++i) C.exec('insert.add', { t, type: 'DRIVE' });
+      const before = JSON.stringify(list(t)), n = list(t).length;
+      use({ t });
+      assert.equal(JSON.stringify(list(t).slice(0, n)), before);
+      assert.equal(list(t).length, n + 1);
+      window.S88Doc.undo();
       assert.equal(JSON.stringify(list(t)), before);
       assert(!C.can('weather.use', { t: 99 }));
       assert(!C.can('weather.use', { t: 1, preset: 'constructor' }));

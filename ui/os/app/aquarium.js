@@ -27,7 +27,7 @@ function addError(c, a) {
   const preset = a.preset ?? 'shallows';
   if (!track || typeof preset !== 'string' || !Object.hasOwn(presets, preset))
     return msg('aquarium-invalid');
-  return slot < 0 && A.insertFree(list) >= M.MAX_INSERTS ? msg('aquarium-full') : '';
+  return '';
 }
 
 function editError(c, a) {

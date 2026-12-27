@@ -30,23 +30,23 @@ const padGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => {
 const groupGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => groups(c.s).length ? { g: rnd(r, groups(c.s).length) } : null;
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
 const groupNeeds = c => groups(c.s).length ? null : ['group.add', {}];
-// what an insert command addresses: a track's slots ({t, slot}), a GROUP's ({g, slot}), a pad's one ({t, pad, slot 0})
+// what an insert command addresses: a track's slots ({t, slot}), a GROUP's ({g, slot}; g -1: the master's), a pad's ({t, pad, slot})
 // or a Loss Studio loop's ({loss, slot}: run over each copy of it)
 const lossOk = (/** @type {CommandArgs} */ a) => Number.isInteger(a.loss) && a.loss >= 0 && a.loss < 4;
-A.insList = (s, a) => a.loss != null ? (lossOk(a) && s.loss?.[a.loss]?.inserts) || [] : a.g != null ? ((groupOf(s, a.g) || {}).inserts || []) : a.pad != null ? (() => { const x = A.padStrip(s.tracks[/** @type {number} */ (a.t)], /** @type {number} */ (a.pad)).insert; return x && x.type !== 'OFF' ? [x] : []; })() : A.inserts(s.tracks[/** @type {number} */ (a.t)] || /** @type {Track} */ ({}));
-A.insMax = a => a.pad != null ? 1 : M.MAX_INSERTS || 3;
-A.insOwner = (c, a) => a.loss != null ? lossOk(a) : a.g != null ? okGroup(c, a) : a.pad != null ? okPad(c, a) : !!c.s.tracks[/** @type {number} */ (a.t)];
+A.insList = (s, a) => a.loss != null ? (lossOk(a) && s.loss?.[a.loss]?.inserts) || [] : a.g === -1 ? s.mix?.inserts || [] : a.g != null ? ((groupOf(s, a.g) || {}).inserts || []) : a.pad != null ? A.padStrip(s.tracks[/** @type {number} */ (a.t)], /** @type {number} */ (a.pad)).inserts : A.inserts(s.tracks[/** @type {number} */ (a.t)] || /** @type {Track} */ ({}));
+A.insOwner = (c, a) => a.loss != null ? lossOk(a) : a.g != null ? a.g === -1 || okGroup(c, a) : a.pad != null ? okPad(c, a) : !!c.s.tracks[/** @type {number} */ (a.t)];
 A.insOps = (s, a, fn) => {
   if (a.loss != null) {
     const list = Array.from({ length: 4 }, (_, i) => s.loss?.[i] || {}), k = /** @type {number} */ (a.loss);
-    const next = fn((list[k].inserts || []).map((/** @type {Insert} */ q) => Object.assign({}, q))).slice(0, 3);
+    const next = fn((list[k].inserts || []).map((/** @type {Insert} */ q) => Object.assign({}, q)));
     list[k] = { ...list[k], inserts: next };
     if (!next.length) delete list[k].inserts;
     return [O.set(['loss'], list)];
   }
-  if (a.g != null) return groupOps(s, a.g, x => { x.inserts = fn((x.inserts || []).map((/** @type {Insert} */ q) => Object.assign({}, q))).slice(0, 3); });
+  if (a.g === -1) return [O.set(['mix'], { ...(s.mix || {}), inserts: fn((s.mix?.inserts || []).map((/** @type {Insert} */ q) => Object.assign({}, q))) })];
+  if (a.g != null) return groupOps(s, a.g, x => { x.inserts = fn((x.inserts || []).map((/** @type {Insert} */ q) => Object.assign({}, q))); });
   const t = /** @type {number} */ (a.t); // (a pad's or a track's)
-  if (a.pad != null) return padOps(s, t, a.pad, st => { st.insert = fn(A.insList(s, a).map(q => Object.assign({}, q)))[0] || null; });
+  if (a.pad != null) return padOps(s, t, a.pad, st => { st.inserts = fn(A.insList(s, a).map(q => Object.assign({}, q))); });
   return A.insertOps(t, fn, s);
 };
 /** a group's name as it was made (none given): SUB n, or an older song's GROUP n @param {string} name @param {number} g */
@@ -118,9 +118,10 @@ A.remapInserts = (s, change) => {
   s.tracks.forEach((tr, t) => {
     chain(['tracks', t, 'inserts'], A.inserts(tr));
     single(['tracks', t, 'insert'], tr.insert);
-    (tr.kit || []).forEach((pd, p) => single(['tracks', t, 'kit', p, 'strip', 'insert'], pd?.strip?.insert));
+    (tr.kit || []).forEach((pd, p) => chain(['tracks', t, 'kit', p, 'strip', 'inserts'], pd?.strip?.inserts || []));
   });
   groups(s).forEach((g, i) => chain(['groups', i, 'inserts'], g.inserts || []));
+  chain(['mix', 'inserts'], s.mix?.inserts || []);
   (s.loss || []).forEach((r, k) => { if (r?.inserts) chain(['loss', k, 'inserts'], r.inserts); });
   return ops;
 };
@@ -180,9 +181,10 @@ const replayMix = new WeakMap();
 function visitMixInserts(m, visit) {
   m.tracks.forEach(t => {
     t.inserts.forEach(visit);
-    t.strips.forEach(st => { if (st?.insert) visit(st.insert); });
+    t.strips.forEach(st => { st?.inserts?.forEach(visit); });
   });
   m.groups.forEach(g => g.inserts?.forEach(visit));
+  (/** @type {SongMix} */ (m.mix)).inserts?.forEach(visit);
 }
 /** @param {Op} op */
 const changesSlots = op => op.path.length === 1 && (op.path[0] === 'tracks' || op.path[0] === 'micro') && op.op !== 'set';
@@ -371,7 +373,7 @@ C.defs('mix', [
   { id: 'pad.eq', place: 'tracks.$t.kit.$pad.strip.eq.$band', args: { band: 'str', pad: 'int', t: 'int', value: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD EQ', noIcon: 'a bar', when: (c, a) => okPad(c, a) && EQ_BANDS.some(b => b[0] === a.band), tip: (c, a) => A.padName(c.s.tracks[a.t], a.pad) + ' ' + ((EQ_BANDS.find(b => b[0] === a.band) || [])[2] || 'EQ'),
     get: (c, a) => Object.assign(/** @type {Record<string, number>} */ ({ cut: 0 }), EQ_DEF(), A.padStrip(c.s.tracks[a.t], a.pad).eq || {})[a.band], gen: (c, r) => { const x = padGen(c, r); return x ? Object.assign(x, { band: EQ_BANDS[rnd(r, 5)][0], value: rnd(r, 128) }) : null; },
     run: (c, a) => padOps(c.s, a.t, a.pad, st => { st.eq = eqSet(st.eq, a.band, a.value); }) },
-  { id: 'pad.select', args: { pad: 'int', t: 'int' }, label: 'EDIT THE PAD', icon: 'hand', requires: ['desk.pad'], on: (c, a) => !!U.mix.sel && U.mix.sel.t === a.t && U.mix.sel.pad === a.pad, tip: (c, a) => 'Edit the insert of ' + A.padName(c.s.tracks[a.t], a.pad), gen: padGen,
+  { id: 'pad.select', args: { pad: 'int', t: 'int' }, label: 'EDIT THE PAD', icon: 'hand', requires: ['desk.pad'], on: (c, a) => !!U.mix.sel && U.mix.sel.t === a.t && U.mix.sel.pad === a.pad, tip: (c, a) => 'Edit the inserts of ' + A.padName(c.s.tracks[a.t], a.pad), gen: padGen,
     run: (c, a) => { A.selectTrack(a.t); A.selectPad(a.pad,true); } },
   { id: 'pad.reset', args: { pad: 'int', t: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'RESET THE PAD STRIP', icon: 'init', when: (c, a) => okPad(c, a) && !!((c.s.tracks[a.t].kit || [])[a.pad] || {}).strip, tip: (c, a) => 'Put ' + A.padName(c.s.tracks[a.t], a.pad) + "'s strip back as it came (it plays into the kit as ever)",
     gen: (c, r) => { const x = padGen(c, r); return x && (c.s.tracks[x.t].kit || [])[x.pad].strip ? x : null; }, run: (c, a) => [O.set(['tracks', a.t, 'kit', a.pad, 'strip'], undefined)] },

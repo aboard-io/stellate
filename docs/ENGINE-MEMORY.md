@@ -14,10 +14,10 @@ anything. Before this work 68 of the bands grew it, one of them to 112 MB.
 
 | | in use | of 64 MB |
 | --- | ---: | --- |
-| an empty song | 20.6 | |
-| the bands, on average | 31.9 | |
-| the fullest songs: new-river, band-afrobeat, chant-beat, river | 37.8, 36.7, 36.2, 35.8 | |
-| the fullest bands: TAPEMUSIC, SHOW TUNE, QUIET STORM, CITY POP | 45.2, 42.7, 42.4, 41.2 | 11 bands are over 40 |
+| an empty song | 17.3 | |
+| the bands, on average | 28.8 | |
+| the fullest songs: new-river, band-afrobeat, chant-beat, river | 34.7, 33.7, 33.0, 32.8 | |
+| the fullest bands: TAPEMUSIC, SHOW TUNE, QUIET STORM, CITY POP | 42.1, 39.6, 39.4, 38.2 | one band is over 40 |
 
 About 6 MB more is the program's own fixed data. The engine also keeps room free to read the song again when it is edited.
 So a song is full at about 52 MB in use, less for a song with many words.
@@ -29,37 +29,38 @@ a track can sound are made with it, so more notes at once take nothing more.
 
 | Sound | the first, MB | each more, MB | tracks at 64 MB | 96 | 128 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Oscillators | 0.00 | 0.41 | 32 | 32 | 32 |
-| Wave cube, the same one | 0.13 | 0.28 | 32 | 32 | 32 |
-| Wave cubes, all different | 0.72 | 0.80 | 32 | 32 | 32 |
-| FM, four or six operators | 0.42 | 0.47 | 32 | 32 | 32 |
-| Strings, modelled | 0.85 | 0.39 | 32 | 32 | 32 |
-| Brass, modelled | 0.64 | 0.58 | 32 | 32 | 32 |
-| Winds, guitars, struck, modelled | 0.21 | 0.47 | 32 | 32 | 32 |
-| Grand piano, modelled | 0.31 | 0.57 | 32 | 32 | 32 |
-| Grand piano, sampled | 0.31 | 0.28 | 32 | 32 | 32 |
-| Sampled, all different | 0.31 | 1.09 | 32 | 32 | 32 |
-| The singer | 5.85 | 0.93 | 32 | 32 | 32 |
-| Singers, all different | 3.76 | 1.78 | 32 | 32 | 32 |
-| A whole rack | 4.76 | 3.71 | 9 | 19 | 32 |
-| A built instrument, up to 32 notes | 7.59 | 3.67 | 8 | 14 | 21 |
+| Oscillators | 0.00 | 0.45 | 32 | 32 | 32 |
+| Wave cube, the same one | 0.13 | 0.31 | 32 | 32 | 32 |
+| Wave cubes, all different | 0.75 | 0.83 | 32 | 32 | 32 |
+| FM, four or six operators | 0.45 | 0.51 | 32 | 32 | 32 |
+| Strings, modelled | 0.85 | 0.42 | 32 | 32 | 32 |
+| Brass, modelled | 0.66 | 0.61 | 32 | 32 | 32 |
+| Winds, guitars, struck, modelled | 0.21 | 0.50 | 32 | 32 | 32 |
+| Grand piano, modelled | 0.31 | 0.60 | 32 | 32 | 32 |
+| Grand piano, sampled | 0.31 | 0.31 | 32 | 32 | 32 |
+| Sampled, all different | 0.31 | 1.13 | 32 | 32 | 32 |
+| The singer | 5.88 | 0.97 | 32 | 32 | 32 |
+| Singers, all different | 3.76 | 1.82 | 32 | 32 | 32 |
+| A whole rack | 4.79 | 3.75 | 9 | 20 | 32 |
+| A built instrument, up to 32 notes | 8.05 | 3.90 | 8 | 14 | 21 |
 
-**Effects.** How many fit in a song that has nothing else in it. The number is worked out from what 24 of them took. The
+**Effects.** A track, a group, a pad, a loop and the master each have as many as they are given: an effect takes memory
+when it is there, and a place without one takes none. How many fit in a song that has nothing else in it. The number is worked out from what 24 of them took. The
 processor's time runs out long before the small ones do.
 
 | Effect | each | at 64 MB | 96 | 128 |
 | --- | ---: | ---: | ---: | ---: |
 | ADVANCE NOTICE | 8.3 MB | 4 | 8 | 12 |
 | CONVOLVER, by the length of its hall | 0.1 to 4.3 MB | 8 | 16 | 23 |
-| POST OFFICE | 2.5 MB | 13 | 25 | 38 |
-| GRANULAR | 1.5 MB | 22 | 44 | 66 |
-| ECHO, TAPE ECHO, PING-PONG | 1.1 MB | 29 | 57 | 85 |
-| CLOUD | 0.85 MB | 39 | 77 | 114 |
-| HALL, PLATE, ROOM, SHIMMER, GATED, SHOEBOX | 0.6 MB | 54 | 106 | 158 |
-| TAPE, VINYL, VHS, CHOPPER, PING-PONG II, MAIL ECHO | 0.6 MB | 57 | 113 | 168 |
-| REVERSE | 0.46 MB | 71 | 141 | 210 |
+| POST OFFICE | 2.5 MB | 14 | 26 | 39 |
+| GRANULAR | 1.5 MB | 24 | 46 | 67 |
+| ECHO, TAPE ECHO, PING-PONG | 1.1 MB | 31 | 59 | 87 |
+| CLOUD | 0.85 MB | 42 | 80 | 117 |
+| HALL, PLATE, ROOM, SHIMMER, GATED, SHOEBOX | 0.6 MB | 58 | 110 | 162 |
+| TAPE, VINYL, VHS, CHOPPER, PING-PONG II, MAIL ECHO | 0.6 MB | 62 | 117 | 173 |
+| REVERSE | 0.46 MB | 77 | 146 | 215 |
 | HALL 16, TANK, PITCH FIX | 0.3 MB | over 100 | over 200 | over 300 |
-| BBD | 0.16 MB | 212 | 417 | 621 |
+| BBD | 0.16 MB | 228 | 431 | 634 |
 | all the others | 6 to 70 kB | hundreds | | |
 
 The longest delay is 3 seconds and has its whole line from the start, so a short echo takes as much as a long one. The
@@ -69,19 +70,19 @@ longest hall of a CONVOLVER is 8 seconds.
 
 | | each | at 64 MB | 96 | 128 |
 | --- | ---: | ---: | ---: | ---: |
-| held whole (a loop, a hit), a second | 0.37 MB | 102 s | 190 s | 277 s |
-| streamed from the page, however long: each one sounding at once | 3.6 MB | 10 | 19 | 28 |
+| held whole (a loop, a hit), a second | 0.37 MB | 111 s | 199 s | 286 s |
+| streamed from the page, however long: each one sounding at once | 3.6 MB | 11 | 20 | 29 |
 
-A recording over about 5 seconds stays on the page, and the engine has a few seconds of it. It is held as 32-bit numbers.
-A 16-bit recording kept in 16 bits would take half.
+A recording over about 5 seconds stays on the page, and the engine has a few seconds of it. These are 32-bit
+numbers. A recording that 16 bits hold exactly, as they do a 16-bit WAV, is kept in 16 bits and takes half.
 
 ## Why 256 MB on a desk and 128 MB on a phone
 
 Nothing we ship needs more than 64. The room above it is for songs people make: more than ten long recordings at once,
 more than nine racks, or dozens of long echoes.
 
-- **96 MB** has room for 19 racks, 14 built instruments or 19 recordings at once.
-- **128 MB** has room for 32 racks (every track), 21 built instruments or 28 recordings. Past that, a phone's processor is
+- **96 MB** has room for 20 racks, 14 built instruments or 20 recordings at once.
+- **128 MB** has room for 32 racks (every track), 21 built instruments or 29 recordings. Past that, a phone's processor is
   likely to be the limit, so a phone stops here.
 - **256 MB** on a desk is for a song with recordings on every track and long effects over them. It costs nothing until a
   song asks for it.
@@ -95,9 +96,9 @@ The peak was the problem on old phones: River went to 60 MB and Karaoke Mall gre
 
 | MB from the start of the heap | before | now | in use at the end |
 | --- | ---: | ---: | ---: |
-| River | 60.0 | 45.6 | 35.8 |
-| Karaoke Mall | 64.6, in 80 | 44.3 | 35.4 |
-| CITY POP (a band) | 75.7, in 112 | 64.0 | 41.2 |
+| River | 60.0 | 42.6 | 32.8 |
+| Karaoke Mall | 64.6, in 80 | 41.1 | 32.3 |
+| CITY POP (a band) | 75.7, in 112 | 64.0 | 38.2 |
 
 Most of the peak was not sound. The engine tries out whether a thing fits before it makes it, by taking the blocks and
 giving them back. It now looks first at the free piece at the end of the heap. "64.0" in the tables means that such a trial
@@ -118,14 +119,16 @@ The whole page, in WebKit at phone size with River loaded: 409 MB before the las
 - A song's copies each had their own words. They share them. (4 MB for CITY POP)
 - A net that two tracks sing by was reckoned for twice.
 - Every small effect had the lines of all ten programs of its pack. A TREMOLO took 390 kB and takes 26.
+- The meters' taps were there with nothing watching them. (1.9 MB)
+- Each of the 32 tracks had tables for every destination and bowed string, in a song or not. (1.6 MB in a song of nine)
+- Racks opened one after another kept what the last ones had: 216 of them went to 112 MB, and now to 80.
 - A stretched clip had the buffers of the largest way of stretching, whatever its own.
 
 ## What is still large
 
 | | MB | what it would take |
 | --- | ---: | --- |
-| 32 tracks' state, in a song of nine | 3 | made for the tracks there are, as the effects are |
+| 32 tracks' own state | 0.8 | made for the tracks there are, as their tables are now |
 | the last 30 seconds of the mix, kept to be taken | 2.8 | made when it is first wanted, and then it has nothing yet |
 | the engine's three spare statuses, its queues | 1.5 | shorter queues |
-| the meters' taps | 1.9 | made when one is watched |
 | a rack, or a built instrument, on a POLY track | 3.7 | voices made as they are wanted; a big chord could then lose a note |

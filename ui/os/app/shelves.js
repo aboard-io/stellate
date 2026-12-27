@@ -41,7 +41,7 @@ const plain = {
     const i = e.item, to = FOR[i.kind]; if (!to) { Host.say(i.name + ' is made by the page'); return false; }
     const tr = M.song.tracks[t]; if ((i.kind === 'kits' && tr.mode !== 3) || (i.kind === 'patches' && tr.mode === 3)) { Host.say(i.kind === 'kits' ? 'A kit goes on the drums. Choose them first' : 'Choose a sound other than the drums first'); return false; }
     const free = (/** @type {any[]} */ l) => l.findIndex(x => !x || x.type === 'OFF'), n = i.kind === 'inserts' ? free(tr.inserts) : i.kind === 'fx' ? free(M.song.fx) : -1, slot = n >= 0 ? n : tr.inserts.length;
-    if (i.kind === 'fx' && n < 0) { Host.say('All the shared effects are taken'); return false; } if (i.kind === 'inserts' && slot >= M.MAX_INSERTS) { Host.say('This sound has all the effects it can hold'); return false; }
+    if (i.kind === 'fx' && n < 0) { Host.say('All the shared effects are taken'); return false; }
     return C.exec('preset.load', { for: to, name: i.name, t, ...(i.kind === 'inserts' || i.kind === 'fx' ? { slot } : {}) }) !== false; },
 };
 const of = (/** @type {any} */ i) => ({ id: i.id, name: i.name, shelf: LIB[i.shelf] || 'parts', family: i.family, about: i.about || '', hear: false, use: !!FOR[i.kind], open: false, item: i });

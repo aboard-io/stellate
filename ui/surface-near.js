@@ -95,12 +95,12 @@ function cards(at, edge) {
       { x: Math.max(0, lane.x) + 14, y: middle + 12, w: edge - 22, h: 2 * R }, () => head(t), true]);
     const chain = at.of(`t${t}.effects`);
     if (!seen(chain)) return;
-    const { w, gap } = W.S88SurfacePlan.slots(chain.w), foot = footOf(w, chain.h), used = (tr.inserts || []).filter(busy).length;
-    if (used < M.MAX_INSERTS && w >= 60 && chain.h >= R) {
+    const used = (tr.inserts || []).filter(busy).length, { w, gap } = W.S88SurfacePlan.slots(chain.w, used), foot = footOf(w, chain.h);
+    if (w >= 60 && chain.h >= R) {
       const q = { x: chain.x + used * (w + gap) + (w - R) / 2, y: chain.y + (chain.h - R) / 2, w: R, h: R };
       if (seen(q)) out.push([`add${t}.${used}`, q, () => [add(t)]]);
     }
-    if (foot) (tr.inserts || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x)).slice(0, M.MAX_INSERTS).forEach(({ x, slot }, i) => {
+    if (foot) (tr.inserts || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x)).forEach(({ x, slot }, i) => {
       const q = { x: chain.x + i * (w + gap), y: chain.y + chain.h - foot, w, h: foot };
       if (seen(q)) out.push([`fx${t}.${slot}`, q, () => knobs({ t, slot }, x)]);
     });
