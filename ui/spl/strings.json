@@ -68697,7 +68697,7 @@
    "id": "ea5c1a20b7",
    "text": "Shape",
    "at": [
-    "loss/motion:51 map:label",
+    "loss/motion:32 map:label",
     "voices/pulse:9 design.control label="
    ],
    "max": 12
@@ -70025,7 +70025,7 @@
    "id": "eeac338f26",
    "text": "Shift the starting point within each cycle",
    "at": [
-    "loss/motion:62 map:tip"
+    "loss/motion:43 map:tip"
    ],
    "max": 80
   },
@@ -70483,7 +70483,7 @@
    "id": "f08bcf27a0",
    "text": "Trace a smooth curve, triangle, rising ramp or square wave",
    "at": [
-    "loss/motion:53 map:tip"
+    "loss/motion:34 map:tip"
    ],
    "max": 80
   },
@@ -72208,7 +72208,7 @@
    "id": "f6371a4980",
    "text": "Phase",
    "at": [
-    "loss/motion:60 map:label",
+    "loss/motion:41 map:label",
     "pictures/pendulum:8 slider(label)"
    ],
    "max": 12

@@ -66,11 +66,13 @@ vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui/os/core/spl.js'), 'utf8'), c
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui/os/core/spl-game.js'), 'utf8'), ctx, { filename: 'spl-game.js' });
 const S = ctx.window.S88Spl;
 
+/** kinds that tools/content.mjs reads: their words are in ui/locales/en/content.ftl, or found in what it makes (DATA), or not translated (the band's, the starts') */
+const TOLD = new Set(['styles', 'rooms', 'stoats', 'film', 'band', 'starts']);
 /** every script: [id (kind/name), path] (the guided tutorials lie beside ui/spl) */
 function scripts() {
   /** @type {[string, string][]} */ const out = [];
   for (const p of fs.readdirSync(SPL, { recursive: true }).map(String).filter(f => /(?<!\.test)\.spl$/.test(f)).sort()) {
-    const parts = p.split(path.sep); if ((parts[0] === 'mangles' && parts[1] === 'patched') || parts[0] in DATA) continue;
+    const parts = p.split(path.sep); if ((parts[0] === 'mangles' && parts[1] === 'patched') || parts[0] in DATA || TOLD.has(parts[0])) continue;
     out.push([parts[0] + '/' + parts.at(-1).slice(0, -4), path.join(SPL, p)]);
   }
   for (const f of fs.readdirSync(TUTORIALS).filter(f => f.endsWith('.spl')).sort()) out.push(['tutorials/' + f.slice(0, -4), path.join(TUTORIALS, f)]);

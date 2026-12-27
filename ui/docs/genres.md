@@ -277,7 +277,7 @@ Table: Fields for the players
 | `effect` | `{type: "phaser", amount: 50, mix: 80}` | One effect on the player. |
 | `moves` | `{shape: "tremolo", depth: 25, every: "1/8"}` | A slow movement of the sound. |
 | `percussion`, `drone`, `rhythm`, `texture`, `counter`, `voice` | `{sound: "Cello, sampled", plays: "counter"}` | Players beside the four. `plays` says what each one does, and a `line` can take its place. |
-| `melody`, `bassline`, `comping`, `beat`, `flow` | `{style: "tarab", notes: [4, 9]}` | How the tune, the bass, the chords, the drums and a rapper's words are made up. `style` names a kind, and the other fields say what differs from it. |
+| `melody`, `bassline`, `comping`, `beat`, `flow` | `{style: "tarab", notes: [4, 9]}` | How the tune, the bass, the chords, the drums and a rapper's words are made up. `style` names a kind, and the other fields say what differs from it. The kinds are scripts too, in `ui/spl/styles`. |
 
 ### Changing a genre by command
 

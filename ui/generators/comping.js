@@ -51,7 +51,7 @@ const FIELDS = {
   top: ['words', 'The note on top of the chord, and how often', TONES], moves: ['percent', 'How often the top note moves'], figures: ['figures', 'Orders a chord is broken in, each a list of degrees over the root'],
   phrases: ['phrases', 'Which bars return: "aaab", or several and how often'], chorus: ['words', 'What it does in the chorus', CHORUS],
 };
-const Comping = generator('comping', { STYLES: (root.S88CompingStyles || require('./comping-styles.js')).STYLES, FIELDS, PLAIN, compose, sketch, WAYS, TONES, CHORUS });
+const Comping = generator('comping', { STYLES: (root.S88Styles || require('./styles.js')).comping, FIELDS, PLAIN, compose, sketch, WAYS, TONES, CHORUS });
 root.S88Comping = Comping;
 if (typeof module !== 'undefined') module.exports = Comping;
 })(typeof window !== 'undefined' ? window : globalThis);

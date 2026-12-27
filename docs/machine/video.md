@@ -230,7 +230,7 @@ vid.mangle cue=1 rate=200 repeat=16 mirror=1
 
 A wipe is a ramp from 0 to 255 over the picture. The new picture shows where the ramp is below the wipe's position. There are 372 wipes in 17 families: CLASSIC, LINEAR, BAR, SHAPE, CLOCK, BLINDS, CHECKER, DISSOLVE, SPIRAL, WAVE, ZIGZAG, MATRIX, RAYS, RAIN, RINGS, ORGANIC and STAIRS. A saved cue holds a wipe's number, so numbers never change.
 
-Each shape is a JSON file in `ui/wipes/`: a graph, its variants and the name of each tile. The number at the start of the file name is its first wipe number. `npm run spl:index` compiles them into `src/vse88/WipeRom.inc`. The tiles are pixel programs of the WIPE kind ([43.20](#4320-the-chips-pixel-microcode-your-own-source-effect-and-wipe)).
+Each shape is an entry of a script in [ui/spl/film](../../ui/spl/film): a graph, its variants, the name of each tile and its first wipe number (`slot`). `node tools/content.mjs` makes a JSON file of each in `ui/wipes/`. `npm run spl:index` compiles them into `src/vse88/WipeRom.inc`. The tiles are pixel programs of the WIPE kind ([43.20](#4320-the-chips-pixel-microcode-your-own-source-effect-and-wipe)).
 
 A wipe has a SOFT edge (0 to 64 steps), a BORDER (0 to 32 steps, in a colour) and REVERSE. The API names wipes and draws their icons: `vse_wipe_count`, `vse_wipe_families`, `vse_wipe_family`, `vse_wipe_name`, `vse_wipe_family_name`, `vse_wipe_icon`.
 

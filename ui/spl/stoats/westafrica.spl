@@ -1,0 +1,103 @@
+# @title West African
+# @about A bell to hold on to, and drums that go in two and in three at once.
+# Easy ones first. What the words of a pattern mean, and what its rows can say: docs/STOATS.md.
+let family = {
+  name: "West African",
+  about: "A bell to hold on to, and drums that go in two and in three at once.",
+  group: "africa",
+  kit: "west",
+  sky: "dusk",
+  patterns: {
+    "west-passport": {
+      name: "Djembe, first lesson", tempo: 108, names: {kick: "Bass", snare: "Slap", tom: "Tone"}, level: 2,
+      from: ["tresillo-plain"],
+      drums: {
+        kick: "x... .... x... ....",
+        snare: "...x .... ...x ....",
+        tom: ".... ..xx .... ..xx",
+      },
+      adds: "bass, slap and two tones",
+      why: "A djembe has three voices: low in the middle, singing at the edge, and cracking. Here three drums stand in for them, and the phrase is played twice.",
+      listen: "In what order do the three voices come?",
+    },
+    "bell-five": {
+      name: "Five-stroke bell", tempo: 118, grid: "8t", metre: "12/8", names: {bell: "Bell"}, level: 3,
+      from: ["triplets", "son-32"],
+      drums: {
+        kick: "x.. x.. x.. x..",
+        bell: "x.x .x. .x. x..",
+      },
+      adds: "five strokes over twelve",
+      why: "Five strokes over twelve, long and short in the same order as the son clave. Bells like it are played in many parts of West and Central Africa, and in Cuba.",
+      listen: "The bell meets the beat on its first stroke and on its last. The three between slip past it.",
+    },
+    "bell-seven": {
+      name: "The standard bell", tempo: 118, grid: "8t", metre: "12/8", names: {bell: "Bell"}, level: 3,
+      from: ["bell-five"],
+      drums: {
+        kick: "x.. x.. x.. x..",
+        bell: "x.x .xx .x. x.x",
+      },
+      adds: "seven strokes over twelve",
+      why: "Two long, one short, three long, one short: the same steps as a major scale. Ewe, Yoruba and Afro-Cuban drummers all know it.",
+      listen: "In one place two strokes are neighbours, and in another the end runs into the beginning.",
+    },
+    "bell-sixteen": {
+      name: "Sixteen-step bell", tempo: 104, names: {bell: "Bell"}, level: 3, from: ["son-32"],
+      drums: {
+        kick: "x... x... x... x...",
+        bell: "x..x ..xx ..x. x..x",
+      },
+      adds: "a clave with two strokes more",
+      why: "Three and two are still in there. One extra stroke comes just after the third, and one just before the bar goes round.",
+      listen: "Leave out those two strokes, and you have a clave you know.",
+    },
+    "west-gahu": {
+      name: "Gahu bell", tempo: 118, names: {bell: "Bell"}, level: 3, from: ["son-32"],
+      drums: {
+        kick: "x... x... x... x...",
+        bell: "x..x ..x. ..x. ..x.",
+      },
+      adds: "a bell whose last stroke will not land",
+      why: "Four strokes you know and a fifth that hangs over the edge. It came to Ghana as a dance for young people showing off, and it sounds like it.",
+      listen: "The bell sets out like a clave. When do you lose hold of it?",
+    },
+    "west-kpanlogo": {
+      name: "Kpanlogo", tempo: 112, names: {tom: "Open tone", snare: "Slap", bell: "Bell", hat: "Rattle"}, level: 3,
+      from: ["west-gahu", "afro-highlife"],
+      drums: {
+        bell: "x..x ..x. ..x. x...",
+        hat: "..x. ..x. ..x. ..x.",
+        tom: "x... ..xx x... ..xx",
+        snare: ".... x... .... x...",
+      },
+      adds: "hand drums under the bell",
+      why: "Accra's young people made it up around 1960, out of older dances and new records. The rattle takes the gaps, and the drums say one phrase twice.",
+      listen: "The bell is a clave. The rattle is never with your foot.",
+    },
+    "west-triplets": {
+      name: "Djembe in three", tempo: 126, grid: "8t", metre: "12/8",
+      names: {kick: "Bass", snare: "Slap", tom: "Tone"}, level: 3, from: ["west-passport", "triplets"],
+      drums: {
+        kick: "x.. ... x.. ...",
+        snare: "..x ... ..x ...",
+        tom: "... .xx ... .xx",
+      },
+      adds: "the same phrase, turning",
+      why: "Bass, slap, two tones again, now over a rolling three, with three drums for the voices of one. The tones lean on the next bass like a runner on a bend.",
+      listen: "It has the shape of the first lesson. What has changed is the ground.",
+    },
+    "west-cross": {
+      name: "Two walks at once", tempo: 112, grid: "8t", metre: "12/8", names: {tom: "High drum", rim: "Sticks"},
+      level: 4, from: ["three-on-two", "bell-five"],
+      drums: {
+        kick: "x.. x.. x.. x..",
+        tom: "x.x .x. x.x .x.",
+        rim: "x.. .x. ..x ...",
+      },
+      adds: "four, six and three together",
+      why: "The low drum walks in four, and that is the beat to dance to. The high one goes in six and the sticks in three, and all of them come home together.",
+      listen: "Keep your foot with the low drum. Then tap one of the others against it.",
+    },
+  },
+}
