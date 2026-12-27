@@ -75,7 +75,7 @@ const parseBar = (src, o) => {
       i = r.end; return { k: 'fn', f: r.f, at: v => stepBy(b, Math.floor(v), key, o.scale), src: src.slice(from, i) }; }
     const run = iv ? null : /^\d[\d._]{2,}/.exec(src.slice(i));
     if (run) { /** @type {Item[]} */ const items = [];
-      for (const c of run[0]) { if (c === '_') { items[items.length - 1].w++; continue; } items.push({ node: c === '.' ? { k: 'rest' } : { k: 'note', n: ok(stepBy(base(), +c, key, o.scale)) }, w: 1, times: 1, eu: null }); }
+      for (const c of run[0]) { if (c === '_') { items[items.length - 1].w++; continue; } items.push({ node: /** @type {Node} */ (c === '.' ? { k: 'rest' } : { k: 'note', n: ok(stepBy(base(), +c, key, o.scale)) }), w: 1, times: 1, eu: null }); }
       i += run[0].length; return { k: 'seq', items }; }
     if (ch === '[') { ++i; const r0 = ref, seqs = [seq(']')], r1 = ref; while (src[i] === ',') { ++i; ref = r0; seqs.push(seq(']')); } ref = seqs.length > 1 ? r1 : ref; if (src[i] !== ']') err('A [ WITH NO ]'); ++i; return seqs.length > 1 ? { k: 'stack', seqs } : { k: 'seq', items: seqs[0] }; }
     if (ch === '<') { ++i; const items = seq('>'); if (src[i] !== '>') err('A < WITH NO >'); ++i; return { k: 'alt', items }; }
@@ -180,7 +180,7 @@ const readLine = (text, o = {}) => {
     for (let b = 0; b < parsed.length; ++b) {
       if (b) at = Math.ceil(at / BAR) * BAR;
       const its = parsed[b].map(x => Object.assign({}, x, { w: x.w * (x.eu ? x.eu[1] : x.times) })), span = its.reduce((a, x) => a + x.w, 0) * o.unit;
-      /** @type {Ev[]} */ const ev = []; from = 0; long = 1; if (span) render(its, at, span, 0, ev);
+      const ev = /** @type {Ev[]} */ ([]); from = 0; long = 1; if (span) render(its, at, span, 0, ev);
       for (const e of ev) { const s = Math.round(e.t), s1 = Math.round(e.t + e.d); if (Math.abs(e.t - s) > 1e-6 || Math.abs(e.t + e.d - s1) > 1e-6) off = true; notes.push({ s, n: e.n, l: Math.max(1, s1 - s) }); }
       at += span;
     }
@@ -470,7 +470,7 @@ const cascade = (ns, o) => {
 const P = {
   /** a bar that parseBar read, as notes from its own start: t0 the step it begins at in the line, c how often the line has gone round
    * @param {Item[]} items @param {number} t0 @param {number} bar @param {number} c @returns {PNote[]} */
-  play: (items, t0, bar, c) => { /** @type {Ev[]} */ const ev = []; from = t0; long = bar; render(items, 0, 1, c, ev);
+  play: (items, t0, bar, c) => { const ev = /** @type {Ev[]} */ ([]); from = t0; long = bar; render(items, 0, 1, c, ev);
     return ev.map(e => { const s = Math.round(e.t * bar); return { s, n: e.n, l: Math.min(bar - s, Math.max(1, Math.round((e.t + e.d) * bar) - s)) }; }).filter(x => x.s < bar).sort((a, b) => a.s - b.s || a.n - b.n); },
   BAR, parseBar, valueAt, spread, bars, FUGUE_STAGES, CASCADE_MAX, cloud, ramp, cascade, read, write, readTracker, writeTracker, rows, tname, name, scaleOf, stepBy, SCALES,
   /** semitones */ transpose: (/** @type {PNote[]} */ ns, /** @type {number} */ by) => ns.map(x => Object.assign({}, x, { n: x.n + by })),

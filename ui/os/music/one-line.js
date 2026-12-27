@@ -29,7 +29,7 @@ const CHORDS = /** @type {Record<string, string>} */ ({ BLUES: 'MINOR', 'PENTA M
 const LETTER = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 });
 const NICK = /** @type {Record<string, string>} */ ({ '': 'MAJOR', m: 'MINOR', pen: 'PENTA MINOR' });
 /** @returns {never} */
-const no = (/** @type {string} */ why, /** @type {string} */ [word] = ['']) => { const e = /** @type {any} */ (new Error(why)); e.word = word; throw e; };
+const no = (/** @type {string} */ why, /** @type {string[]} */ [word] = ['']) => { const e = /** @type {any} */ (new Error(why)); e.word = word; throw e; };
 
 /** cut at a sign outside brackets @param {string} text @param {(c: string, i: number) => boolean} at */
 const cut = (text, at) => { const out = []; let d = 0, cur = ''; for (let i = 0; i < text.length; ++i) { const c = text[i]; if ('[('.includes(c)) ++d; if (')]'.includes(c)) d = Math.max(0, d - 1); if (!d && at(c, i)) { out.push(cur); cur = ''; } else cur += c; } return out.concat(cur); };

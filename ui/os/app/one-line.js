@@ -52,7 +52,7 @@ const chordsOf = (h, cx) => { const pcs = M.scaleSteps(OL.CHORDS[cx.scale] || cx
   return h.map(d => { const root = pc(d), third = (pc(d + 2) - root + 12) % 12, fifth = (pc(d + 4) - root + 12) % 12, minor = pcs.includes(3) && !pcs.includes(4), q = n !== 7 ? (minor ? 'MIN' : 'MAJ') : fifth === 6 ? 'DIM' : fifth === 8 ? 'AUG' : third === 3 ? 'MIN' : 'MAJ'; return n === 7 ? { deg: H.DEGREES[((d % 7) + 7) % 7], q, beats } : { root: H.ROOTS[root], q, beats }; }); };
 /** what was read, as a song: a new one, or the open one with these parts in it @param {any} r @param {string} name @returns {any} */
 const build = (r, name) => {
-  const cx = r.cx, whole = !!r.head, B = cx.bar, s = whole ? O.clone(A.INIT.song()) : O.clone(M.song), blank = O.clone(A.INIT.song().tracks[1]);
+  const cx = r.cx, whole = !!r.head, B = cx.bar, s = /** @type {any} */ (O.clone(whole ? A.INIT.song() : M.song)), blank = O.clone(A.INIT.song().tracks[1]);
   let rows = /** @type {{ base: any, bars: number, pats: number[] }[]} */ ([]);
   if (whole) {
     Object.assign(s, { name, bpm: r.head.bpm || 120, key: cx.key, scale: cx.scale, swing: r.head.swing || Math.max(50, ...r.tracks.map((/** @type {any} */ t) => t.sound.swing || 0)), tracks: [], automation: [], progs: [], curScene: 0 });

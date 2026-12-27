@@ -629,6 +629,8 @@ declare var S88Chords: S88ChordsApi;
 type PNote = { s: number, n: number, l: number };
 interface S88PhraseRead { ok: boolean; notes: PNote[]; steps: number; error?: string; at?: number; bar?: number; warn: string[] }
 interface S88PhraseApi {
+  /** one bar of a phrase as places, the notes they give, a formula or < > at a step, and strokes spread evenly */
+  parseBar(src: string, o: any): any[]; play(items: any[], t0: number, bar: number, c: number): PNote[]; valueAt: (...a: any[]) => any; spread: (...a: any[]) => any;
   read(text: string, o?: { oct?: number, key?: number, scale?: string | number[], bars?: number, bar?: number, mode?: 'interval', unit?: number }): S88PhraseRead;
   write(notes: PNote[], o?: { key?: number, from?: number, steps?: number, bar?: number, mode?: 'interval', unit?: number, scale?: string | number[], oct?: number | null }): string;
   readonly SCALES: Record<string, number[]>;
@@ -655,6 +657,9 @@ interface S88PhraseApi {
   CASCADE_MAX: number;
 }
 declare var S88Phrase: S88PhraseApi;
+/** a song in one line (ui/os/music/one-line.js), and its arithmetic (formula.js) */
+declare var S88OneLine: any;
+declare var S88Formula: any;
 
 // ======================================================================= accompany.js: window.S88Accompany, what goes under a tune
 interface AccChord { root: number; tones: number[]; name: string; bass?: number }
