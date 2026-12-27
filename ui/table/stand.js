@@ -8,6 +8,7 @@
 //                 how: up to three numbers that say how it sounds, never made up (ui/tape-materials.js says what they do)
 //   steep         from how high it is best seen, if not as all the others are: an angle
 //   grips(t)      what a hand can take hold of on it, for ui/table/grip-hand.js (which says what a grip is)
+//   wires(t)      its strings, if a finger may pluck them: [{ key (what the engine calls it), name, a: [x, y, z] (the end that is plucked by), b }]
 //   front         it has a front, and is first seen from there on a narrow screen too
 //   sits          one sits before it: all of a table is first seen from there
 //   lift(t)       how far off the floor it hangs, if it does
@@ -25,6 +26,7 @@
 //   t.lies [[what, over which key, how far along]] what is laid on it; t.more(i) the engine's other numbers of it, 0..255 (its more());
 //   t.roll the paper in a piano (T.holes gives its holes); t.stroke(secs) where a machine's arm is, 1 up and 0 as it lands
 //   t.keep an object of its own for what goes smoothly between them, and t.dt the seconds since it was last drawn
+//   t.taken the dial that a finger is choosing where many are crowded, for that one to be drawn lighter
 //   t.secs, t.still (less movement asked for), t.chosen, t.px how many pixels a centimetre has, about, t.eye the place it is seen from, as its own [x, y, z]
 // This file also makes the strings, the cloth and the two microphones, and is what the room's picture asks (room.guests,
 // ui/tape-room.js). Defines window.S88TableLook and window.S88TableStand.
@@ -99,7 +101,7 @@ const PLAIN = { shapes: k => ({ body: k.lathe([[0.001, 0], [5, 0], [5, 8], [4.6,
 /** T: S88Tabletop. room: S88TapeRoom.make's */
 function make(room, T) {
   const made = {}, cords = new Map(), eases = {}, round = lathe(Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; }), 32);
-  let waits = false, kept = null, state = null, grip = null, pinned = '', list_ = [], now = null, seen = -1, heard = null, secs = 0, still = false, draft = null, chosenString = -1;
+  let waits = false, kept = null, state = null, grip = null, pinned = '', list_ = [], now = null, seen = -1, heard = null, secs = 0, still = false, draft = null, chosenString = -1, taken = null;
   const FLOWN = { kind: 'thrown', one: 0, id: -1 }, Throw = root.S88TableThrow;
   const CORDS = { kind: 'cords', one: 0 }, LOOSE = { kind: 'loose', one: 0 };
   const lookOf = kind => LOOKS[kind] || PLAIN;
@@ -216,7 +218,7 @@ function make(room, T) {
         if (!(n[5] >= 0)) return 1 - clamp(e.v[8] || 0, 0, 1); const f = Math.min(falls, whole * 0.4 || falls), l = q.left; if (l < f) return 1 - ((f - l) / f) ** 2;
         const rest = Math.min(0.2, whole * 0.15), u = clamp((whole - l - rest) / Math.max(0.05, whole - f - rest), 0, 1); return whole > 0 ? u * u * (3 - 2 * u) : 1;
       },
-      secs, still, chosen: state.chosen === t.slot, rim: rimOf(t, dt), pins: t.pins || [], dice: n_ => dice(t.slot, n_),
+      secs, still, chosen: state.chosen === t.slot, taken: taken?.slot === t.slot ? taken.dial : '', rim: rimOf(t, dt), pins: t.pins || [], dice: n_ => dice(t.slot, n_),
       px: room.state.unit / Math.max(1, room.state.view.d), eye: within(t, room.eye()), slot: t.slot, roll: t.roll || null, lies: t.lies || [], keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : now?.more && now.more[0] === t.slot ? now.more[i + 1] : 0) || 0 };
   };
   const loud = slot => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
@@ -295,13 +297,31 @@ function make(room, T) {
     /** what of a thing is under a point of the canvas, by its own look: look.touch(up, t, only), where up(h) is the place on the thing h cm over the floor, [x, z] */
     touch(slot, px, py, only) {
       const t = state && thing(slot), l = t && lookOf(t.kind); if (!l?.touch) return null; const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-      return l.touch(h => { const f = room.floor(px, py, h); return f && [(f[0] - t.x) * c + (f[1] - t.y) * s, (f[1] - t.y) * c - (f[0] - t.x) * s]; }, { slot: t.slot, roll: t.roll || null, lies: t.lies || [], at: id => T.value(t, id), px: room.state.unit / Math.max(1, room.state.view.d) }, only);
+      const up = h => { const f = room.floor(px, py, h); return f && [(f[0] - t.x) * c + (f[1] - t.y) * s, (f[1] - t.y) * c - (f[0] - t.x) * s]; }, whole = q => { if (q && (q.x == null || q.z == null)) { const p = up(q.y ?? kindOf(t).size[2]); if (p) [q.x, q.z] = p; } return q; }; // (where on the thing, whoever's look did not say so)
+      return whole(l.touch(up, { slot: t.slot, roll: t.roll || null, lies: t.lies || [], at: id => T.value(t, id), px: room.state.unit / Math.max(1, room.state.view.d) }, only));
     },
     /** a part of a thing close to, by its own look: look.close(what, at, wide), so wide a piece of it. Quickly there */
     close(slot, what, at, wide) {
       const t = state && thing(slot), l = t && lookOf(t.kind); if (!l?.close) return; const q = l.close(what, at, wide), a = t.turn * Math.PI / 180;
-      room.near(q.pts.map(p => out(t, p)).map(p => [p[0], p[2], p[1]]), Math.atan2(-Math.cos(a), -Math.sin(a)), q.pitch);
+      const b = a + (q.turn || 0); room.near(q.pts.map(p => out(t, p)).map(p => [p[0], p[2], p[1]]), Math.atan2(-Math.cos(b), -Math.sin(b)), q.pitch); // (turn: from which side one looks at it)
     },
+    /** whether a thing has a near view: page.json's `near`, where a player touches it and how much is seen there */
+    hasNear: slot => { const t = state && thing(slot); return !!(t && kindOf(t).near); },
+    /** the near view of a thing: the place that is touched in the middle, and `wide` by `high` cm about it on the picture. slowly: carried there, not fetched */
+    goNear(slot, slowly) {
+      const t = state && thing(slot), k = t && kindOf(t); if (!k?.near) return false; const v = room.state.view, narrow = room.state.w / room.state.h < 0.95, n = narrow ? { ...k.near, ...k.near.phone } : k.near;
+      const l = lookOf(t.kind), a = t.turn * Math.PI / 180, face = n.from ?? (l.front ? 0 : l.sits ? -90 : null), now_ = v.yaw + (narrow ? Math.PI / 2 : 0); let yaw = face == null ? now_ : face * Math.PI / 180 - a; yaw -= Math.round((yaw - now_) / TAU) * TAU; // (the short way round)
+      const c = Math.cos(yaw), s = Math.sin(yaw), [x, h, y] = out(t, n.at), pts = [-1, 1].flatMap(i => [-1, 1].map(j => [x + i * n.wide / 2 * c, y - i * n.wide / 2 * s, h + j * n.high / 2]));
+      room.near(pts, yaw, (n.down ?? 14) * Math.PI / 180, slowly); return true;
+    },
+    /** whether a point of the canvas is on the thing itself, by its solids: what looks past its waist is not */
+    sees(slot, x, y) {
+      const b = state && bodies().find(q => q.id === 'g' + slot); if (!b) return false; const { from, dir } = room.ray(x, y), d = room.state.view.d, all = Solid.flats(b);
+      for (let t = d * 0.2; t < d * 1.8; t += 1) { const h = from[1] + dir[1] * t; if (h < 0) return false; const p = { p: [[from[0] + dir[0] * t, from[2] + dir[2] * t]], r: 0.6, lo: h - 0.2, hi: h + 0.2 }; if (all.some(f => Solid.apart(p, f) < 0)) return true; }
+      return false;
+    },
+    /** what a finger is choosing, for the look to show it (t.taken): a grip's dial, or null */
+    take(slot, dial) { taken = dial ? { slot, dial } : null; },
     /** a second look at what a part of a thing moves, by its own look: look.works(set, at). rect: where on the picture; null: none */
     works(slot, at, wide, rect) {
       const t = state && thing(slot), l = t && lookOf(t.kind), q = rect && l && l.works && l.works(id => T.value(t, id), at); if (!q) { room.window(null); return false; }
@@ -310,6 +330,8 @@ function make(room, T) {
     /** something of it is still on its way */ get waits() { return waits; },
     /** what a hand can take hold of on a thing, by its own look: each with where it is on the picture, and where a dial's far end is */
     grips(slot) { const t = state && thing(slot), l = t && lookOf(t.kind); return l?.grips && gave[slot] ? l.grips(gave[slot]).map(g => ({ ...g, xy: this.gripAt(slot, g.at), to: g.by && this.gripAt(slot, g.at.map((v, i) => v + g.by[i])) })) : []; },
+    /** the strings of it that a finger may pluck, by its own look: each with its two ends on the picture */
+    wires(slot) { const t = state && thing(slot), l = t && lookOf(t.kind); return l?.wires && gave[slot] ? l.wires(gave[slot]).map(w => ({ ...w, xy: this.gripAt(slot, w.a), to: this.gripAt(slot, w.b) })) : []; },
     /** a place on a thing, on the picture */ gripAt(slot, p) { return room.at(out(thing(slot), p)); },
     /** a place on a thing, as one in the room */ spot(slot, p) { const t = state && thing(slot); return t && out(t, p); },
     look: kind => LOOKS[kind],

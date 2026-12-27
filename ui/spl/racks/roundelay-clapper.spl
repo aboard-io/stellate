@@ -5,8 +5,8 @@
 # @about Each rung against the next at its own step: bells out of three plain waves.
 use "complex"
 
-track.select t=1
+track.select track=1
 roundelay(rack("ROUNDELAY CLAPPER"), {play: 1, step1: 0, step2: 8, step3: 17, just: 0, ring12: 0.7, ring23: 0.6, ring31: 0.5, fold1: 0.05, fold2: 0.05, fold3: 0.05, attack: 0.001, decay: 2.2, sustain: 0, release: 2, wide: 0.7})
 patch.value key="gain" value=-0.50
-pattern.len value=16
+pattern.length value=16
 note.add notes=acid(60, "0 . 3 . 7 . . 2 . . 10 . 5 . 3 .")

@@ -2,6 +2,7 @@
 // Use compound intervals so even a narrowed octave has positive distance.
 import { distance, get } from '@tonaljs/interval';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { laidOut } from './spl/layout.mjs';
 import assert from 'node:assert/strict';
 
 const file = new URL('../ui/spl/libraries/intervals.spl', import.meta.url);
@@ -32,5 +33,6 @@ for (let d=0; d<7; ++d) {
   rows.push('  if degree == '+d, '    return '+JSON.stringify(values)+'[width'+index+']', '  end');
 }
 const text = rows.concat('end','').join('\n');
-if (process.argv.includes('--check')) assert.equal(readFileSync(file,'utf8'),text,'Run npm run spl:index');
-else writeFileSync(file,text);
+const laid = laidOut(text);
+if (process.argv.includes('--check')) assert.equal(readFileSync(file,'utf8'),laid,'Run npm run spl:index');
+else writeFileSync(file,laid);

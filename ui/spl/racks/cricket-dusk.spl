@@ -5,8 +5,8 @@
 # @about Slow, with a hole going through it.
 use "monos"
 
-track.select t=1
+track.select track=1
 cricket(rack("CRICKET DUSK"), {foot1: 2, foot2: 2, wave2: 0, freq2: 0.06, mode: 3, cutoff: 900, peak: 0.4, env: 0, lfo: 0.4, rate: 0.18, attack2: 0.3, sustain2: 1, release2: 0.8, vol2: 0.8})
 patch.value key="gain" value=-9.60
-pattern.len value=16
+pattern.length value=16
 note.add notes=acid(48, "0 - - - - - - - 3 - - - -2 - - -")

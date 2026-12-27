@@ -12,5 +12,5 @@ design.pixel name="MUNCHING SQUARES" palette="RAINBOW" nodes=[
   ["ad", "ADD", 270, 90, {"a": "xo", "b": "t"}],
   ["out", "OUT", 390, 90, {"v": "ad"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use

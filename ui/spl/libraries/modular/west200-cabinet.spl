@@ -76,6 +76,6 @@ def norepeats()
     end
   end
   if at >= 0
-    insert.remove t=t slot=at
+    insert.remove track=t slot=at
   end
 end

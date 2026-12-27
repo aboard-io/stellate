@@ -63,7 +63,7 @@ struct Lanes {
     // struck back to the start AFTER of a sample ago, by another
     void sync(int k, double after) {
         go(k, uint32_t(double(inc[k]) * (1 - after)), after); const double p = double(ph[k]) / WHOLE;
-        corner(k, after, -2 * p * saw[k] + (p < .5 ? -4 * p : 4 * p - 4) * tri[k] + (high[k] || duty[k] == 0 ? 0 : 2 * pulse[k]), p >= .5 ? 8 * inc[k] / WHOLE * tri[k] : 0);
+        corner(k, after, -2 * p * saw[k] + (p < .5 ? -4 * p : 4 * p - 4) * tri[k] + (high[k] || duty[k] == 0 ? 0 : 2 * pulse[k]), p >= .5 ? 8. * inc[k] / WHOLE * tri[k] : 0);
         ph[k] = 0; high[k] = duty[k] != 0; line(k); go(k, uint32_t(double(inc[k]) * after), 0);
     }
     // the pulse's width, 0 to 1: moved past where the wave is, it falls or rises there and then

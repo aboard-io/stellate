@@ -16,7 +16,7 @@ const no = (id, args) => { const was = JSON.stringify(M.song); assert.notEqual(C
 const picture = g => L.notesOf(M.song, false, sub(), g).sort((a, b) => a.s - b.s || a.n - b.n);
 
 test('each type to each other and back: the notes and the variants are there again', () => {
-  fresh(); ok('sub.dupVar', { k: 0 }); const notes = where(pat().notes), vars = plain(sub().vars);
+  fresh(); ok('sub.duplicateVar', { k: 0 }); const notes = where(pat().notes), vars = plain(sub().vars);
   for (const a of TY.ids) for (const b of TY.ids) { ok('sub.type', { k: 0, type: a }) ; ok('sub.type', { k: 0, type: b }); ok('sub.type', { k: 0, type: 'NOTES' }); assert.deepEqual(where(pat().notes).sort(), notes.sort(), a + ' ' + b); assert.deepEqual(plain(sub().vars), vars); }
   assert.equal(sub().type, undefined); no('sub.type', { k: 0, type: 'SOUP' }); no('sub.type', { k: 3, type: 'LIFE' });
 });

@@ -1,10 +1,14 @@
 // The snare drum (ui/table/things/snare). In C++ and not in SPL because it is the engine's own measured drum (Struck.h, JAZZSNARE), whose skin is
 // changed here by what lies on it, and a skin has sixty-four shapes that each feel it otherwise.
 //
-//   two sticks  play the track's notes in turn. Held with ROLL up they go on, never quite alike. C# (a drummer's 37) is the stick laid over the rim
+//   two sticks  play the track's notes: the right one leads and they take turns, the soft notes between are the left's. Each hand has its own way,
+//               and no stroke comes from quite the same height, to the same place, at the same angle or out of the same grip. A loud one may
+//               catch the hoop. C# (a drummer's 37) is the left stick laid over the rim
+//   a roll      is their bouncing. Each hand in turn drops its stick and lets it: every bounce is lower and comes sooner than the one before.
+//               With ROLL low it is held after the first, and those are single strokes
 //   the skin    each of its shapes is lower by as much of what lies on it as it moves there: a coin in the middle holds the round ones, and
 //               not those that are still there. A slit lets it slack and takes its ring
-//   a coin      is thrown by the blow and falls, and each time it lands it is a blow of its own
+//   a coin      is thrown by the blow and falls, and each time it lands it is a blow of its own. While it is in the air the skin does not carry it
 //   the wires   lie against the lower skin. Off, it is a small tom
 #pragma once
 #include "Rung.h"
@@ -17,21 +21,29 @@ class Snare : public Thing {
     using D = dials::snare;
     enum Takes { COIN, CLOTH, WATER, SLIT };
     static constexpr int DRUM = 10, SIDE = 15, COINS = 6; // (StruckTables.h)
-    static constexpr float WIDE = 17.8f, SKIN = 75, HIGH = 72; // cm to the rim; grams, with the air that goes along; cm over the table
+    static constexpr int LUGS = 8, CUTS = 4, MORE = LUGS + 1 + 4 * CUTS;
+    static constexpr float WIDE = 17.8f, RODS = 18.9f, SKIN = 75, HIGH = 72; // cm to the rim; grams, with the air that goes along; cm over the table
     static constexpr Rung::Shape SHAPE[7] = { { 318, 0.16f, 1.2f, 0 }, { 474, 0.22f, 1, 1 }, { 905, 0.2f, 0.8f, 2 }, { 1480, 0.16f, 0.6f, 3 }, { 2210, 0.12f, 0.5f, 4 }, { 3150, 0.1f, 0.4f, 5 }, { 4700, 0.06f, 0.3f, 6 } };
     struct Body {
         struct Coin { float up = 0, way = 0; } coin[COINS]; // cm over the skin, cm a second
-        float next = 0, how = 0.7f, rung = 0;
-        int note = -1; uint32_t blows = 0, side = 0;
+        struct Stick { float next = 0, gap = 0, how = 0, ago = 9; int left = 0; uint32_t hits = 0; } stick[2]; // s to its next bounce, and from that to the one after
+        float turn = 0, how = 0.7f, strong = 0.7f, rung = 0, grip = 0, place = 0.25f; // (turn: s until the other hand drops its stick)
+        int note = -1, last = 1, last_drop = 1; uint32_t blows = 0;
+        float lug[LUGS] = {};                       // semitones that a wrench has drawn each of them tighter
+        struct Cut { float x = 0, y = 0, turn = 0, cm = 0; } cut[CUTS]; int cuts = 0; // what a blade has done to the skin
     } b;
-    struct Lies { int what = -1; float key = 0, at = 0; } lies[COINS]; // (the coins, in the order they were laid)
+    struct Lies { float key = 0, at = 0; int which = 0; } lies[COINS]; // (the coins, in the order they were laid)
     int coins = 0;
     std::vector<struck::Skin> skin;          // as it is now, and the stick over the rim
     alignas(16) float head[kind::memLen], over[kind::memLen];
-    bool rings = false, sides = false;
+    bool rings = false, sides = false, fresh = true;
+    struct Due { int at = -1, on = 0; struck::Play p; float force = 0; } due[8]; // (what falls within this step)
     Rung shell, change;                      // the shell, and the coins themselves
     double sr = 48000;
-    float heard = 0, was[4 * 4 + 6] = {};
+    static constexpr int SEEN = 6 + 3 * MOST_LAID;
+    float was[SEEN] = {};
+    float bends[MOST_LAID][struck::NMODE] = {}; // how far each shape moves where each thing lies
+    uint32_t flown = 0, turned = 0;          // which of the coins are in the air, and how often the skin has changed
     int since = 0;
 
     static double bessel(int m, double x) { double t = 1; for (int i = 1; i <= m; ++i) t *= x / (2 * i); double sum = t; for (int k = 1; k < 24; ++k) { t *= -x * x / (4.0 * k * (k + m)); sum += t; } return sum; }
@@ -45,67 +57,137 @@ class Snare : public Thing {
     }
     struck::Play play(const World& w, float vel, float hard, float place) const {
         struck::Play p;
-        p.sr = sr; p.vel = vel; p.hard = hard; p.place = 1 - 0.95f * place; p.damp = 0.5f - 0.4f * (w.dial(D::RING) * 0.01f - 0.5f); p.press = 0;
-        p.tune = s88m::exp2(double(w.dial(D::TIGHT)) / 12); p.loose = 1.2f; p.seed = p.hit = (b.blows * 7919u + w.seed) | 1u; p.held = false;
+        p.sr = sr; p.vel = vel; p.hard = hard; p.place = 1 - 0.95f * place; p.damp = std::clamp(0.5f - 0.4f * (w.dial(D::RING) * 0.01f - 0.5f) + 0.045f * b.grip, 0.f, 1.f); p.press = 0;
+        p.tune = s88m::exp2(double(w.dial(D::TIGHT)) / 12) * (1 + 3e-6 * double(turned & 1)); // (so that struck::control sees that the skin is another)
+        p.loose = 1.2f; p.seed = p.hit = (b.blows * 7919u + w.seed) | 1u; p.held = false;
         p.spot = 0.5f * place;
         return p;
+    }
+    // the coins as they lie now. One that flies goes on flying when another is taken away: it is known by its weight and its place
+    void counted(World& w) {
+        const Put& p = w.me();
+        Lies now[COINS]; int n = 0;
+        for (int i = 0; i < p.laid && n < COINS; ++i) if (p.lies[i].what == COIN) now[n++] = { p.lies[i].key, p.lies[i].at, i };
+        const auto same = [](const Lies& a, const Lies& c) { return a.key == c.key && a.at == c.at; };
+        bool moved = n != coins; for (int i = 0; i < n && !moved; ++i) moved = !same(now[i], lies[i]);
+        if (moved && !fresh) {
+            Body::Coin old[COINS]; std::copy_n(b.coin, COINS, old);
+            bool used[COINS] = {}, found[COINS] = {};
+            for (Body::Coin& c : b.coin) c = {};
+            for (int pass = 0; pass < 2; ++pass) for (int i = 0; i < n; ++i) for (int j = 0; j < coins && !found[i]; ++j)
+                if (!used[j] && (pass ? n == coins && i == j : same(now[i], lies[j]))) { b.coin[i] = old[j]; used[j] = found[i] = true; } // (the second time: one that was moved, or is heavier now)
+        }
+        coins = n; std::copy_n(now, COINS, lies);
     }
     // what was done to it, as a skin
     void altered(World& w) {
         const Put& p = w.me();
-        float now[4 * 4 + 6] = { w.dial(D::WIRES), w.dial(D::LUG), float(p.laid) };
-        int n = 3; for (int i = 0; i < p.laid && n + 3 <= int(sizeof now / sizeof *now); ++i) { now[n++] = float(p.lies[i].what); now[n++] = p.lies[i].key; now[n++] = p.lies[i].at; }
-        coins = 0; for (int i = 0; i < p.laid && coins < COINS; ++i) if (p.lies[i].what == COIN) lies[coins++] = { COIN, p.lies[i].key, p.lies[i].at };
-        if (std::memcmp(now, was, sizeof now) == 0) return;
-        std::memcpy(was, now, sizeof now);
+        float now[SEEN] = { w.dial(D::WIRES), w.dial(D::LUG), float(p.laid) };
+        for (int i = 0; i < p.laid && i < MOST_LAID; ++i) { now[3 + 3 * i] = float(p.lies[i].what); now[4 + 3 * i] = p.lies[i].key; now[5 + 3 * i] = p.lies[i].at; }
+        float mean = 0, apart = 0, cut = 0;
+        for (float l : b.lug) mean += l / LUGS;
+        for (float l : b.lug) apart += std::fabs(l - mean) / LUGS;
+        for (int i = 0; i < b.cuts; ++i) cut += b.cut[i].cm;
+        now[SEEN - 3] = mean; now[SEEN - 2] = apart; now[SEEN - 1] = cut;
+        uint32_t air = 0; for (int i = 0; i < coins; ++i) if (b.coin[i].up > 0.05f) air |= 1u << lies[i].which;
+        const bool laid = std::memcmp(now + 2, was + 2, sizeof now - 2 * sizeof *now) != 0;
+        if (!laid && air == flown && now[0] == was[0] && now[1] == was[1]) return;
+        std::memcpy(was, now, sizeof now); flown = air; ++turned;
+        if (laid) for (int i = 0; i < p.laid && i < MOST_LAID; ++i) if (p.lies[i].what == COIN || p.lies[i].what == CLOTH)
+            for (int j = 0; j < struck::skinOf(DRUM).nMode; ++j) bends[i][j] = moves(struck::skinOf(DRUM).hz[j] / 200, std::min(0.97f, p.lies[i].at));
         const struck::Skin& o = struck::skinOf(DRUM); struck::Skin& s = skin[0];
         const float wires = now[0] * 0.01f, lug = now[1] * 0.01f;
-        float water = 0, slit = 0;
+        float water = 0, slit = cut;
         for (int i = 0; i < p.laid; ++i) { if (p.lies[i].what == WATER) water += 10 * p.lies[i].key; else if (p.lies[i].what == SLIT) slit += p.lies[i].key; }
         slit = std::min(1.f, slit / (2 * WIDE));
         for (int j = 0; j < o.nMode; ++j) {
-            const double ratio = o.hz[j] / 200;
             double more = 1 + double(water) / SKIN, lost = 0;
             for (int i = 0; i < p.laid; ++i) {
-                if (p.lies[i].what != COIN && p.lies[i].what != CLOTH) continue;
-                const float m = moves(ratio, std::min(0.97f, p.lies[i].at));
+                if ((p.lies[i].what != COIN && p.lies[i].what != CLOTH) || (air >> i & 1)) continue;
+                const float m = bends[i][j];
                 if (p.lies[i].what == COIN) { more += double(p.lies[i].key) / SKIN * m; lost += 0.12 * double(p.lies[i].key) * m; }
                 else { more += 0.1 * double(p.lies[i].key) / 10 * m; lost += 9 * double(p.lies[i].key) * (0.3 + m); }
             }
             // (a lug let go: half of the shapes lie across it and drop, the others hardly know)
-            const double slack = (1 - 0.42 * double(slit)) * (1 - double(lug) * (j & 1 ? 0.16 : 0.03));
+            const double slack = (1 - 0.42 * double(slit)) * (1 - double(lug) * (j & 1 ? 0.16 : 0.03))
+                * s88m::exp2(double(mean) / 12) * (1 - double(std::min(1.f, apart / 6)) * (j & 1 ? 0.12 : 0.02));
             s.hz[j] = o.hz[j] * slack / std::sqrt(more);
             s.loss[j] = (o.loss[j] + lost + 0.25 * double(water)) * (1 + 7 * double(slit) + 0.8 * double(lug));
         }
         // the wires are what is heard over a kilohertz or so after the stick has left: gone, or loose and long, or drawn tight and short
+        // They are thrown off the lower skin and land with its swing, and buzz: the looser, the more
+        const float buzz = wires <= 0.005f ? 0 : std::clamp(0.9f - 0.7f * wires, 0.15f, 0.9f);
+        s.wire = double(buzz);
         for (int k = 0; k < struck::NBAND; ++k) {
             const float in = std::clamp((float(k) - 4) / 3, 0.f, 1.f), off = wires <= 0.005f ? 1 : 0;
-            for (int q = 0; q < struck::NSTROKE; ++q) s.band[q][k] = o.band[q][k] < -150 ? o.band[q][k] : o.band[q][k] + double(in * (off * -26 + (1 - off) * (3 * (0.5f - wires))) - 9 * slit * in - 0.02f * water * in + (1 - in) * 5 * slit);
+            for (int q = 0; q < struck::NSTROKE; ++q) s.band[q][k] = o.band[q][k] < -150 ? o.band[q][k] : o.band[q][k] + double(in * (off * -26 + (1 - off) * (3 * (0.5f - wires) - 4.5f * buzz)) - 9 * slit * in - 0.02f * water * in + (1 - in) * 5 * slit);
             const float quick = off > 0 ? 1 + 4 * in : 1 + in * (s88m::exp2(2 * (wires - 0.5f)) - 1);
             s.fast[k] = o.fast[k] * double(quick) * (1 + 0.8 * double(slit)); s.slow[k] = o.slow[k] * double(quick);
         }
-        s.glide = 14 * (1 + 2 * double(slit)); s.glideMs = 60;
+        s.glide = 20 * (1 + 2 * double(slit)); s.glideMs = 60;
         shell.tuned(0.02f * water, 1);
     }
-    // vel 0..1; place 0 the middle, 1 the rim
-    void blow(World& w, float vel, float hard, float place, float force, bool stick) {
-        ++b.blows; if (stick) ++b.side;
-        b.rung = 1; altered(w);
-        for (int i = 0; i < coins; ++i) if (b.coin[i].up < 0.5f) b.coin[i].way = std::max(b.coin[i].way, 260 * vel * std::sqrt(force) / std::sqrt(1 + lies[i].key / 12) * (0.35f + 0.65f * std::sqrt(std::min(1.f, 0.4f * moves(1, std::min(0.95f, lies[i].at))))) * (0.8f + 0.4f * World::some(b.blows * 31u + uint32_t(i))));
-        if (w.silent) return;
-        const struck::Play p = play(w, vel, hard, place);
-        if (rings) struck::again(head, skin[0], p, force); else struck::start(head, skin[0], p, force);
-        rings = true;
+    // ---- a blow
+    void falls(int on, const struck::Play& p, float force, float when) {
+        for (Due& d : due) if (d.at < 0) { d = { std::clamp(int(when), 0, STEP - 1), on, p, force }; return; }
     }
-    void strike(World& w, int note, float how) {
-        const float some = World::some(b.blows * 977u + 5) * 2 - 1;
-        const float hard = std::clamp(w.dial(D::STICK) * 0.01f + 0.05f * some, 0.f, 1.f), place = std::clamp(w.dial(D::PLACE) * 0.01f + 0.05f * some, 0.f, 1.f);
+    void starts(const Due& d) {
+        float* m = d.on ? over : head; bool& on = d.on ? sides : rings;
+        if (on) struck::again(m, skin[size_t(d.on)], d.p, d.force); else struck::start(m, skin[size_t(d.on)], d.p, d.force);
+        on = true;
+    }
+    // vel 0..1; place 0 the middle, 1 the rim
+    void blow(World& w, float vel, float hard, float place, float force, float when = 0, float wires = 0.5f, float loose = 1.2f, bool heard = true) {
+        ++b.blows; b.rung = 1; b.place = place;
+        for (int i = 0; i < coins; ++i) if (b.coin[i].up < 0.5f) b.coin[i].way = std::max(b.coin[i].way, 260 * vel * std::sqrt(force) / std::sqrt(1 + lies[i].key / 12) * (0.35f + 0.65f * std::sqrt(std::min(1.f, 0.4f * moves(1, std::min(0.95f, lies[i].at))))) * (0.8f + 0.4f * World::some(b.blows * 31u + uint32_t(i))));
+        if (w.silent || !heard) return;
+        altered(w);
+        struck::Play p = play(w, vel, hard, place);
+        p.noise = wires; p.loose = loose;
+        falls(0, p, force, when);
+    }
+    // a stick: 0 the left, 1 the right. bounce: how many times it has come up already
+    void strike(World& w, int note, float how, int hand, int bounce = 0, float when = 0) {
+        const uint32_t n = ++b.blows * 977u;
+        const auto d = [&](uint32_t k) { return (World::some(n + k * 131u) + World::some(n + k * 131u + 57u)) - 1; }; // (-1..1, mostly near 0)
+        Body::Stick& q = b.stick[hand];
+        ++q.hits; q.ago = 0; b.last = hand; b.how = how;
+        // (the harder, the wilder: the arm comes from further off. The left hand is held under, a little lighter, nearer the middle)
+        const float wild = 0.6f + 0.8f * how, left = hand ? 0.f : 1.f;
+        const float high = s88m::exp2((0.17f * d(1) - 0.10f * left) * wild), angle = d(2), at = d(3);
+        b.grip = d(4) + 0.3f * left;
+        const float vel = std::clamp(how * high, 0.03f, 1.f);
+        // (a flat stick lies on its shoulder, which is broader; a steep one is all tip)
+        const float hard = std::clamp(w.dial(D::STICK) * 0.01f + (0.11f * angle - 0.05f * left + 0.05f * b.grip) * wild, 0.f, 1.f);
+        const float place = std::clamp(std::fabs(w.dial(D::PLACE) * 0.01f + (0.15f * at - 0.04f * left) * wild + 0.02f * float(bounce)), 0.f, 1.f);
         if (note % 12 == 1) {
-            ++b.blows; ++b.side; b.rung = 0.5f;
-            if (!w.silent) { struck::Play p = play(w, how, hard, 0.5f); if (sides) struck::again(over, skin[1], p, 1); else struck::start(over, skin[1], p, 1); sides = true; shell.hit(0.10f * how, 0.4f, 0.1f, 0, b.blows); }
+            b.rung = 0.5f; b.place = 1;
+            if (w.silent) return;
+            struck::Play p = play(w, vel, hard, 0.5f + 0.25f * at);
+            p.loose = 2; p.tune *= s88m::exp2(double(0.05f * d(6))); // (it lies a little further over each time, and that is its pitch)
+            falls(1, p, 1, when); shell.hit(0.10f * vel, 0.4f + 0.2f * angle, 0.1f, when, n);
             return;
         }
-        blow(w, how, hard, place, 1, true);
+        blow(w, vel, hard, place, how > 0.9f ? 0.9f + 0.1f * high : 1.f, when, 0.5f + 0.10f * d(5), 1.4f + 1.4f * how);
+        // (a low hand and a loud stroke: the shaft meets the hoop as well)
+        const float hoop = std::max(0.f, how - 0.6f) * std::max(0.f, 0.55f - angle);
+        if (hoop > 0.02f && bounce == 0 && !w.silent) shell.hit(1.1f * hoop, 0.3f + 0.4f * World::some(n + 9), 0.12f, when, n + 3);
+    }
+    // whose turn it is
+    int hand(int note, float how) const {
+        if (note % 12 == 1) return 0;
+        if (b.stick[b.last].ago < 0.3f) return 1 - b.last;
+        return how < 0.42f ? 0 : 1;
+    }
+    // a hand drops its stick, and lets it bounce so many times
+    void drops(World& w, int hand, float how, float when) {
+        const float roll = w.dial(D::ROLL) * 0.01f, some = World::some(b.blows * 61u + 5) * 2 - 1;
+        Body::Stick& q = b.stick[hand];
+        b.last_drop = hand;
+        strike(w, b.note, how, hand, 0, when);
+        q.how = b.how; q.gap = (0.082f - 0.036f * roll) * (1 + 0.10f * some) * (0.8f + 0.25f * how); q.next = q.gap;
+        q.left = int(7.5f * std::max(0.f, roll - 0.12f) + 0.5f * (some + 1));
+        b.turn = (0.24f - 0.12f * roll) * (1 + 0.05f * (World::some(b.blows * 67u) * 2 - 1));
     }
 
 public:
@@ -114,21 +196,34 @@ public:
     void provision(double rate) override {
         sr = rate; skin.assign(2, struck::skinOf(DRUM)); skin[1] = struck::skinOf(SIDE); shell.provision(rate, SHAPE, 7);
         static constexpr Rung::Shape METAL[4] = { { 5230, 0.09f, 1, 0 }, { 7990, 0.07f, 0.7f, 1 }, { 11200, 0.05f, 0.5f, 1 }, { 14100, 0.03f, 0.3f, 2 } };
-        change.provision(rate, METAL, 4); was[2] = -1;
+        change.provision(rate, METAL, 4); reset();
     }
-    void reset() override { rings = sides = false; shell.rest(); change.rest(); heard = 0; was[2] = -1; }
+    void reset() override { rings = sides = false; fresh = true; shell.rest(); change.rest(); for (Due& d : due) d.at = -1; was[2] = -1; }
     void begin(World&) override { b = {}; }
-    void seam(World&) override {}
+    void seam(World&) override { std::fill_n(b.lug, LUGS, 0.f); b.cuts = 0; } // (somebody has put a new skin on, and tuned it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
-        b.note = note; b.how = std::clamp(how, 0.05f, 1.f); b.next = 0;
-        strike(w, note, b.how);
+        how = std::clamp(how, 0.05f, 1.f); b.note = note;
+        const int i = hand(note, how); b.stick[i].left = 0;
+        if (w.dial(D::ROLL) > 0.5f) { drops(w, i, how, 0); b.strong = how; } else strike(w, note, how, i);
     }
     void step(World& w) override {
-        const float dt = STEP / float(sr), roll = w.dial(D::ROLL) * 0.01f;
+        const float dt = STEP / float(sr);
+        counted(w); fresh = false;
         if (b.note >= 0 && !(w.chosen == w.self && (w.down[b.note >> 5] >> (b.note & 31) & 1))) b.note = -1;
-        if (b.note >= 0 && roll > 0.005f) { b.next += dt * (5 + 21 * roll); if (b.next >= 1) { b.next -= 1 + 0.12f * (World::some(b.blows * 61u) * 2 - 1); strike(w, b.note, b.how * (0.62f + 0.16f * World::some(b.blows * 13u))); } }
+        for (Body::Stick& q : b.stick) q.ago = std::min(9.f, q.ago + dt);
+        if (b.note >= 0 && w.dial(D::ROLL) > 0.5f) {
+            for (int i = 0; i < 2; ++i) {
+                Body::Stick& q = b.stick[i];
+                if (q.left <= 0 || (q.next -= dt) > 0) continue;
+                // (it comes back with three quarters of what it had, and so in three quarters of the time; and it is pressed)
+                const float back = 0.76f + 0.08f * (World::some(b.blows * 13u + 3) * 2 - 1), when = float(sr) * std::max(0.f, q.next + dt);
+                q.how *= 0.90f * back + 0.09f; q.gap *= back + 0.06f; q.next += q.gap; --q.left;
+                strike(w, b.note, std::max(0.05f, q.how), i, 1, when);
+            }
+            if ((b.turn -= dt) <= 0) drops(w, 1 - b.last_drop, b.strong * (0.72f + 0.16f * World::some(b.blows * 17u)), float(sr) * std::max(0.f, b.turn + dt));
+        } else for (Body::Stick& q : b.stick) q.left = 0;
         b.rung *= 1 - 7 * dt;
         for (int i = 0; i < COINS; ++i) {
             Body::Coin& q = b.coin[i];
@@ -142,7 +237,7 @@ public:
             change.hit(std::min(0.5f, fast * lies[i].key * 0.00018f), 0.3f, 0, 0, uint32_t(fast * 97));
             struck::Play p = play(w, 0.45f, 0.75f, lies[i].at); p.hit = uint32_t(fast * 131) | 1u;
             const float force = std::min(0.4f, fast * lies[i].key * 0.00016f);
-            if (rings) struck::again(head, skin[0], p, force); else { struck::start(head, skin[0], p, force); rings = true; }
+            falls(0, p, force, 0);
         }
         if (w.silent) return;
         if (++since >= 8) {
@@ -152,34 +247,76 @@ public:
         }
         shell.step(); change.step();
     }
+    // a blade goes through the skin. A fifth cut, and those after it, only make the last one longer
+    void cuts(Vec at, float turn, float cm) {
+        if (b.cuts < CUTS) b.cut[b.cuts++] = { at.x, at.y, turn, cm };
+        else b.cut[CUTS - 1].cm = std::min(2 * WIDE, b.cut[CUTS - 1].cm + 0.5f * cm);
+    }
+    static Vec rod(int i) { const float a = 3.14159265f * (float(i) + 0.5f) * 2 / LUGS; return { s88m::cos(a) * RODS, s88m::sin(a) * RODS, HIGH + 1.2f }; }
+    // a wrench: on the lug that it says, or on the nearest
+    void turns(World& w, const Blow& q) {
+        const Vec at = w.me().local(q.at);
+        int i = q.key >= 0 && q.key < LUGS ? q.key : -1; float d = 2;
+        for (int k = 0; i < 0 && k < LUGS; ++k) { const Vec r = rod(k); if (const float off = std::hypot(at.x - r.x, at.y - r.y); off < d) { d = off; i = k; } }
+        if (i >= 0) b.lug[i] = std::clamp(b.lug[i] + 0.8f * q.twist, -12.f, 12.f);
+    }
     // ---- struck: on the skin, or on the shell
     void hit(World& w, const Blow& q) {
         const auto at = w.me().local(q.at); const float r = std::sqrt(at.x * at.x + at.y * at.y) / WIDE, force = Rung::force(q.grams, q.speed, 300), soft = Rung::softOf(q.with);
-        if (at.z > HIGH - 4 || q.way.z < -0.7f) blow(w, 0.85f, 0.95f - 0.8f * soft, std::min(1.f, r), std::min(3.f, 1.6f * force), false);
-        else { ++b.blows; b.rung = 0.4f; if (!w.unheard(int(q.when))) shell.hit(force, r, soft, q.when, b.blows * 7919u + w.seed); }
+        const bool heard = !w.unheard(int(q.when)), top = at.z > HIGH - 4 || q.way.z < -0.7f;
+        // (on the hoop it is both)
+        if (top && r > 0.97f && heard) shell.hit(0.8f * force, 0.5f, soft, q.when, b.blows * 7919u + w.seed);
+        if (top && q.sharp > 0.5f && r < 0.97f && q.joules() > 0.5f) cuts(at, q.lies - w.me().turn, std::min(q.wide * 1.3f, 5 + 4 * q.joules()));
+        if (top) blow(w, 0.85f, 0.95f - 0.8f * soft, std::min(1.f, r), std::min(3.f, 1.6f * force), q.when, 0.5f, 1.2f, heard);
+        else { ++b.blows; b.rung = 0.4f; if (heard) shell.hit(force, r, soft, q.when, b.blows * 7919u + w.seed); }
     }
-    void hand(World& w, Touch what, int, float at, float how) override { if (what == HIT) blow(w, 0.25f + 0.7f * how, 0.35f, std::clamp(at, 0.f, 1.f), 1, false); }
-    bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q); return true; }
-    void knocked(World& w, float how) override { for (int i = 0; i < coins; ++i) if (b.coin[i].up <= 0) b.coin[i].way = 90 * how; if (!w.silent) shell.hit(0.2f * how, 0, 0.6f, 0, ++b.blows); }
+    void hand(World& w, Touch what, int, float at, float how) override { if (what == HIT) blow(w, 0.25f + 0.7f * how, 0.35f, std::clamp(at, 0.f, 1.f), 1); }
+    bool struck(World& w, const Blow& q) override { if (q.with == WRENCH) turns(w, q); else hit(w, q); return true; }
+    int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override {
+        const Put& p = w.put[me];
+        const Vec q = p.local(near);
+        const float c = s88m::cos(p.turn), s = s88m::sin(p.turn);
+        int n = 0;
+        for (int i = 0; i < LUGS && n < most; ++i) {
+            const Vec r = rod(i);
+            if (std::hypot(r.x - q.x, r.y - q.y) < far) to[n++] = { { p.x + r.x * c - r.y * s, p.y + r.x * s + r.y * c, r.z }, i, 0 };
+        }
+        return n;
+    }
+    void knocked(World& w, float how) override { for (int i = 0; i < coins; ++i) if (b.coin[i].up <= 0) b.coin[i].way = 90 * how; ++b.blows; if (!w.silent) shell.hit(0.2f * how, 0, 0.6f, 0, b.blows); }
 
     void play(World& w, const Sound&, Sound& out, int n) override {
-        const float gain = w.dial(D::LOUD), off = 1 - 9 / float(sr);
+        const float gain = w.dial(D::LOUD);
         for (int i = 0; i < n; ++i) {
             const int at = std::min(STEP - 1, w.into + i);
+            for (Due& d : due) if (d.at >= 0 && d.at <= at) { starts(d); d.at = -1; }
             float sum = 0.16f * shell.tick(at) + 0.05f * change.tick(at);
             if (rings) sum += struck::tick(head);
             if (sides) sum += struck::tick(over);
-            heard = std::max(heard * off, std::fabs(sum));
             const float z = sum * gain, a = std::fabs(z);
             out.l[0][i] = out.r[0][i] = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
         }
         shell.settle(); change.settle();
     }
-    bool quiet() const override { return !rings && !sides && shell.quiet() && change.quiet(); }
-    int tell(float* to) const override { // (how many strokes the sticks have made, how far the skin swings, and where the coins are)
-        to[0] = float(b.side % 1024); to[1] = b.rung; to[2] = b.how; to[3] = float(b.note >= 0 && b.note % 12 == 1);
+    bool quiet() const override { for (const Due& d : due) if (d.at >= 0) return false; return !rings && !sides && shell.quiet() && change.quiet(); }
+    int tell(float* to) const override { // (how often each stick has struck, how far the skin swings, how hard and where the last one fell, and how high the coins are)
+        to[0] = float(b.stick[0].hits % 1024); to[1] = b.rung; to[2] = b.how; to[3] = float(b.note >= 0 && b.note % 12 == 1);
         for (int i = 0; i < COINS; ++i) to[4 + i] = b.coin[i].up;
-        return 4 + COINS;
+        to[10] = float(b.stick[1].hits % 1024); to[11] = b.place;
+        return 12;
+    }
+    // how far each lug was turned, 128 not at all; then how many cuts, and of each its place (cm, 128 the middle), its turn (0..255 half round) and its length
+    int more(uint8_t* to, int most) const override {
+        if (most < MORE) return 0;
+        const auto byte = [](float v) { return uint8_t(std::clamp(v, 0.f, 255.f)); };
+        for (int i = 0; i < LUGS; ++i) to[i] = byte(128 + 10 * b.lug[i]);
+        to[LUGS] = uint8_t(b.cuts);
+        for (int i = 0; i < CUTS; ++i) {
+            const auto& c = b.cut[i]; const float half = c.turn / 3.14159265f;
+            uint8_t* q = to + LUGS + 1 + 4 * i;
+            q[0] = byte(128 + 6 * c.x); q[1] = byte(128 + 6 * c.y); q[2] = byte(255 * (half - std::floor(half))); q[3] = byte(5 * c.cm);
+        }
+        return MORE;
     }
 };
 

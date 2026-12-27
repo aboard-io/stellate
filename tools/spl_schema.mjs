@@ -104,9 +104,9 @@ The full machine-readable contract (all ${Object.keys(spec.commands).length} com
 - Comments start with \`#\`. Header metadata uses \`# @title ...\`, \`# @icon ...\`, \`# @about ...\`.
 - Strings use **double quotes only** (\`"..."\`). No single quotes.
 - Variables: \`let x = 10\`, reassign \`x = x + 1\`. Reserved keywords and built-in function names cannot be variable names.
-- Control flow: \`if cond ... else ... end\`, \`repeat N as i ... end\`, \`for x in xs as i ... end\`, \`while cond ... end\`, \`def f(a, b) ... return ... end\`.
+- Control flow: \`if cond ... else ... end\`, \`for i in 0..N ... end\`, \`for x in xs as i ... end\`, \`while cond ... end\`, \`def f(a, b) ... return ... end\`.
 - Libraries: \`use "instrument"\`, \`use "room"\`, \`use "lesson"\`, \`use "theory"\`, \`use "euclid"\`, \`use "cube"\`, etc.
-- Commands: \`command.id arg1=expr arg2=expr\` (example: \`song.bpm value=120\`, \`design.instrument inst=i\`).
+- Commands: \`command.id arg1=expr arg2=expr\` (example: \`song.bpm value=120\`, \`design.instrument instrument=i\`).
 
 ---
 
@@ -161,7 +161,7 @@ control(i, "HARD", "Mallet hardness", 0.5, [move("mallet", "K", 1e7, 1e10, "exp"
 control(i, "RING", "Sustain ring time", 0.6, [move("bar", "loss", 0.998, 0.9999, "linear")])
 keys_for(i, 48, 96)
 i.gain = 0.35
-design.instrument inst=i
+design.instrument instrument=i
 \`\`\`
 
 ---
@@ -222,15 +222,15 @@ play("once")
 
 ## SPL v2 Quick Reference
 
-Full specification and post-merge migration checklist: [SPL-V2.md](../SPL-V2.md).
+What the language is and why: [SPL.md](../SPL.md).
 
 - **Pipe operator \`|\`:** \`xs | map(n => n + 12) | filter(n => n < 72)\` and \`x | mod.f(a)\` or explicit placeholder \`x | map(_, n => n + 1)\`. Also works inside \`effect ... end\`.
 - **Namespaced modules & explicit exports:** \`use "euclid" as eu\`, nested paths \`use "modular/ladder" as ladder\`, and \`export def\` / \`export dsp\` (when any \`export\` exists, only exported items are visible outside).
 - **Closures, lambdas & direct calls:** nested \`def\`, inline lambdas \`x => x * 2\`, \`(a, b) => a + b\`, \`() => 42\`, and direct calls \`fn(x)\`, \`eu.hits(16, 5)\`, \`fns[0](v)\`.
 - **Defaults, named args & spread:** \`def chord(root: num, quality: str = "MAJ7", inv: num = 0) -> list\`, \`chord(60, inv=1)\`, \`[...a, 12, ...b]\`, \`{...base, cutoff: 900}\`.
-- **Ranges, destructuring, comprehensions & f-strings:** \`0..16\`, \`0..=16\`, \`let [a, b, ...rest] = xs\`, \`let {cutoff, res} = opts\`, \`[n + 12 for n in notes if n < 72]\`, \`f"Track {i}: {name}"\`.
+- **Ranges, destructuring, comprehensions & f-strings:** \`0..16\`, \`0..16 by 2\`, \`let [a, b, ...rest] = xs\`, \`let {cutoff, res} = opts\`, \`[n + 12 for n in notes if n < 72]\`, \`f"Track {i}: {name}"\`.
 - **Composable DSP modules:** \`use "dsp" as dsp\` with \`export dsp\` blocks (\`onepole\`, \`softsat\`, \`dcblock\`, \`stereoWidth\`). Each call site allocates independent stateful registers: \`left = left | dsp.onepole(0.1) | dsp.onepole(0.4)\`.
-- **CLI & Migration:** \`npm run spl -- run|check|fmt|asm|migrate|test|lsp\`, and \`node tools/spl-migrate.mjs <path> --diff\` (preview before \`--write\`).
+- **CLI:** \`npm run spl -- run|check|fmt|asm|one|test|lsp\`.
 
 \`\`\`spl
 use "euclid" as eu

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { A, H, M, MC, R, Doc, O, Passes, clone, engine, file, init, lib, mountRack, peak, pitchOf, rms, root } from './hosts-kit.mjs';
 const X = window.S88RackMatrix, code = g => { const r = MC.compile(g, 'T'); assert.ok(r.ok, r.error); return JSON.stringify(r.prog.code); };
-const build = async src => { const b = await R.run('use "matrix-systems"\ntrack.select t=1\nlet r = rack("T")\n' + src + '\nplay(r, 100)\n', { lib }); if (!b.ok) throw new Error('line ' + b.line + ': ' + b.error); return b.built[0]; };
+const build = async src => { const b = await R.run('use "matrix-systems"\ntrack.select track=1\nlet r = rack("T")\n' + src + '\nplay(r, 100)\n', { lib }); if (!b.ok) throw new Error('line ' + b.line + ': ' + b.error); return b.built[0]; };
 const TWO = 'matrixrack(r)\nlet a = osc1004(r, "A", 1)\nlet b = osc1004(r, "B", 2)\nlet f = filtamp1006(r, "F")\nlet o = output(r, "OUTPUT")\nset("f.gain", "v", 1)\nsound(10, [f.amp, o.in1])\n';
 
 test('a line is a cord: one output and one input on it compile to what a cord does', async () => {

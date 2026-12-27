@@ -324,13 +324,13 @@ function notes(body, k0 = U.k, t0 = U.t) {
     : (() => { const ws = inScale(n), ml = ws ? { label: ws.name.replace(/ half-flat$|^half-flat /, '\u00bd\u266d').replace(/ koron$/, '\u00bd\u266d').replace(/ ?flat ?/, '\u266d').replace(/ sharp$/, '\u266f') + (ws.off ? ' ' + (ws.off > 0 ? '+' : '\u2212') + Math.abs(ws.off) : '') + ws.way, offset: ws.off, title: msg('notes-scale-key', { name: ws.name, note: noteTxt(n), way: ws.way === '\u2191' ? 'up' : ws.way ? 'down' : 'no', rest: ws.rest ? 'yes' : 'no' }) } : sc ? null : microOf(n), lbl = ml ? tuned?.fifth && ml.label === 'C' ? noteTxt(n, tr) : ml.label : noteTxt(n, tr), isBlack = tuned ? !!tuned.fifth && !tuned.plain(n) : !ml && BLACK.includes(n % 12), show = !!ml || n % 12 === 0 || (fold && !isBlack); return h('button', { type: 'button', tabindex: -1, class: 'nekey' + (isBlack ? ' bl' : '') + (ml ? ' micro' : '') + (ml && ml.offset ? ' off' : '') + (ws && ws.rest ? ' rest' : ''), title: ml ? ml.title : undefined, 'aria-label': ml ? ml.title : noteTxt(n, tr), onpointerdown: () => sung ? sung.hear(n) : heard(t, n) }, show ? lbl : !isBlack && h('span', { class: 'nx' }, lbl)); })()));
 
   // ---- under a finger, a bin and the menu's dots stand beside what is chosen. (With a pointer there are the keys and the right button)
-  const pin = sung || !matchMedia('(pointer: coarse)').matches ? null : h('div', { class: 'nepin', hidden: true }, h('button', { type: 'button', 'data-k': 'ne:bin', 'aria-label': msg('notes-remove'), onclick: () => { run('sel.delete'); paint(); } }, icon('bin', 20)),
+  const pin = sung || !matchMedia('(pointer: coarse)').matches ? null : h('div', { class: 'nepin', hidden: true }, h('button', { type: 'button', 'data-k': 'ne:bin', 'aria-label': msg('notes-remove'), onclick: () => { run('sel.remove'); paint(); } }, icon('bin', 20)),
     h('button', { type: 'button', 'data-k': 'ne:dots', 'aria-label': msg('notes-more-for-note'), onclick: e => { const r = e.currentTarget.getBoundingClientRect(), i = sel()[0], q = pat().notes[i]; if (q) menuOf?.(ctx, { x: r.left, y: r.bottom }, { note: i, s: at(q), n: q.n }); } }, icon('more', 20)));
   if (pin) roll.querySelector('.nei').append(pin);
   function pinned() {
     if (!pin) return;
     const l = sel().map(i => pat().notes[i]).filter(q => q && rowOf(q.n) >= 0);
-    pin.hidden = !l.length || !!space.off || !!step?.on || !!hands?.busy;
+    pin.hidden = !l.length || !!space.off || !!step?.on || !!hands?.busy || !!hands?.born;
     if (pin.hidden) return;
     const wd = 96, ht = 48, room = roll.clientHeight - TOP - FOOT, a = Math.min(...l.map(q => x(at(q)))), b = Math.max(...l.map(q => x(at(q) + wide(q)))), rowsOf = l.map(q => y(q.n)), t0 = Math.min(...rowsOf), t1 = Math.max(...rowsOf) + RH;
     // (over it, or under it where there is no room; and always in what is seen)
@@ -526,7 +526,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const side = () => h('div', { class: 'side' }, h('b', null, picked.length > 1 ? msg(drum ? 'count-hits' : 'count-notes', { count: picked.length })
     : drum ? names[one.n] : tuned ? noteTxt(one.n, tr) : microOf(one.n) ? microOf(one.n).label : noteTxt(one.n)),
   h('div', null, all(msg('notes-loudness'), 'v', { min: 1, max: 127 })), h('div', null, all(msg('notes-chance'), 'p', { about: msg('notes-how-often-it-plays') })),
-  h('div', null, all(msg('notes-repeats'), 'r', { min: 1, max: 8 })), !pin && h('div', { class: 'two' }, b(msg('notes-duplicate'), 'sel.dup'), b(msg('notes-remove'), 'sel.delete')));
+  h('div', null, all(msg('notes-repeats'), 'r', { min: 1, max: 8 })), !pin && h('div', { class: 'two' }, b(msg('notes-duplicate'), 'sel.duplicate'), b(msg('notes-remove'), 'sel.remove')));
   const beside = w88 && w88.panel(ctx) || one && !step?.open() && side();
   if (beside) field.append(beside);
   if (!p.notes.length && !drum) roll.append(h('p', { class: 'nehint' }, msg('notes-press-to-add')));

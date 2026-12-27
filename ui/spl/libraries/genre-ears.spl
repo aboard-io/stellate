@@ -11,16 +11,16 @@ def listen_room(g)
   end
   let name = g.name
   let lesson = []
-  push(lesson, step("Hear " + name,
+  push(lesson, step(f"Hear {name}",
     [listen(6000)],
-    "Listen to this " + name + " song as it plays. What moves first: your foot, your head, or nothing yet?",
+    f"Listen to this {name} song as it plays. What moves first: your foot, your head, or nothing yet?",
     listened(12),
-    format("{o}. It runs at {b} beats a minute, {t}, in {m}.", {o: origin(g), b: g.bpm, t: tempo_words(g), m: meter_words(g)})))
+    f"{origin(g)}. It runs at {g.bpm} beats a minute, {tempo_words(g)}, in {meter_words(g)}."))
   let drums = len(keys(g.drums)) > 0 and g.chant == ""
   if drums
     push(lesson, step("Find the pulse",
       [hear([0]), listen(4000)],
-      "Mute every part but DRUMS. Count along out loud: " + counts(g, g.pulse.starts) + ".",
+      f"Mute every part but DRUMS. Count along out loud: {counts(g, g.pulse.starts)}.",
       hearing([0]),
       kick_words(g) + back_words(g) + hat_words(g)))
   else
@@ -28,20 +28,20 @@ def listen_room(g)
       [hear([3]), listen(4000)],
       "Mute every part but LEAD. Follow the " + plays(g, 2, "melody") + " with your hand as it rises and falls.",
       hearing([3]),
-      "This example uses " + pitch_words(g) + ". Listen for a note that the melody returns to."))
+      f"This example uses {pitch_words(g)}. Listen for a note that the melody returns to."))
   end
   if g.swingPercent >= 55
     push(lesson, step("Straighten the swing",
       [swing(50), listen(4000)],
       "Turn SWING at the top down to 50, straight, and listen for the change in timing.",
       swung("below", 53),
-      format("{n} swings at {s}%: the second half of each pair comes late. At 50 the two halves are equal.", {n: name, s: g.swingPercent})))
+      f"{name} swings at {g.swingPercent}%: the second half of each pair comes late. At 50 the two halves are equal."))
   else
     push(lesson, step("Push the tempo",
       [tempo(g.bpm + 30), listen(4000)],
-      format("Raise BPM at the top past {b}. Does it still sound like {n}?", {b: g.bpm + 20, n: name}),
+      f"Raise BPM at the top past {g.bpm + 20}. Does it still sound like {name}?",
       faster(g.bpm + 20),
-      format("{n} lives near {b}. Push it far enough and it turns into something else: a genre is partly a speed.", {n: name, b: g.bpm})))
+      f"{name} lives near {g.bpm}. Push it far enough and it turns into something else: a genre is partly a speed."))
   end
   if has(g, "practice") and g.practice == "DRONE"
     push(lesson, step("Find the drone", [hear([1, 3]), listen(4000)],
@@ -54,7 +54,7 @@ def listen_room(g)
         ask_parts = "Listen for the way the two parts fit between each other's attacks."
       end
       push(lesson, step("Trade places", [hear([2, 3]), listen(6000)],
-        "Mute every part but KEYS and LEAD. " + ask_parts,
+        f"Mute every part but KEYS and LEAD. {ask_parts}",
         hearing([2, 3]), "Try tapping along with just one part, then switch to the other."))
     else
       if drums and len(lane(g, "K")) > 0
@@ -89,7 +89,7 @@ def listen_room(g)
     [hear([0, 1, 2, 3]), listen(5000)],
     "Bring every part back. Follow the " + plays(g, 2, "melody") + " through the other sounds.",
     hearing([0, 1, 2, 3]),
-    "The lead " + sent_names()[g.sent] + ". The song's form is " + plan_names()[g.plan] + format(", in sections of {b} bars.", {b: g.secbars})))
+    f"The lead {sent_names()[g.sent]}. The song's form is {plan_names()[g.plan]}, in sections of {g.secbars} bars."))
   push(lesson, step("Make another",
     [another(), listen(5000)],
     "Tap along with the lead. Press ANOTHER for a new song from the same rules, and tap again.",

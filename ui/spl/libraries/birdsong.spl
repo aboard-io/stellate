@@ -62,7 +62,7 @@ def birdsong(tune, line, steps)
   let shape = []
   let sweep = []
   let harsh = []
-  for i in range(steps)
+  for i in 0..steps
     push(shape, -1)
     push(sweep, -1)
     push(harsh, -1)
@@ -75,7 +75,7 @@ def birdsong(tune, line, steps)
     end
     let at = row[0]
     let key = row[1]
-    if type(key) == "string"
+    if type(key) == "str"
       key = pitch(key)
     end
     let long = row[2]
@@ -86,7 +86,7 @@ def birdsong(tune, line, steps)
     if has(w, ",")
       far = floor(far / 3)
     end
-    for s in range(long)
+    for s in 0..long
       if at + s < steps
         shape[at + s] = bird_shape(mark)
         sweep[at + s] = far
@@ -102,11 +102,11 @@ def birdsong(tune, line, steps)
       if len(digits) > 0
         times = clamp(num(digits), 1, 8)
       end
-      for s in range(long)
+      for s in 0..long
         push(notes, syllable(at + s, key, 0.8, 82 + 18 * (s % 2), times))
       end
     elif mark == "<" or mark == ">"
-      for s in range(long)
+      for s in 0..long
         let k = s
         if mark == ">"
           k = long - 1 - s
@@ -114,16 +114,16 @@ def birdsong(tune, line, steps)
         push(notes, syllable(at + s, key, 0.8, 76 + floor(34 * k / max(1, long - 1)), 1 + floor(5 * k / max(1, long - 1))))
       end
     elif mark == "x"
-      for s in range(long)
+      for s in 0..long
         push(notes, syllable(at + s, key, 0.9, 92, 6))
       end
     elif mark == "~"
-      for s in range(long)
+      for s in 0..long
         push(notes, syllable(at + s, key + 2 * (s % 2), 0.9, 92, 1))
       end
     elif mark == "3"
       let gap = max(1, floor(long / 4))
-      for k in range(3)
+      for k in 0..3
         if k * gap < long
           push(notes, syllable(at + k * gap, key, gap * 0.7, 100 - 8 * k, 1))
         end
@@ -140,7 +140,7 @@ def answered(tune, keys_up, later)
   let out = copy(tune)
   for row in tune
     let key = row[1]
-    if type(key) == "string"
+    if type(key) == "str"
       key = pitch(key)
     end
     push(out, [row[0] + later, key + keys_up, row[2]])

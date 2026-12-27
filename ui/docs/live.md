@@ -138,21 +138,21 @@ let voices_ = [
   ["VOICE OOH", ""],
   ["Tin whistle, sampled", "~@8 d5@4 c5@4 | bb4@6 a4@2 g4@8"]
 ]
-for t in range(passes.value)
-  setup(t, 0, "PASS " + str(t + 1), round(82 * pow(left_.value / 100, passes.value - 1 - t)), [0, 0, 30])
-  preset.load for="patch" name=t == 4 ? "Choir, sampled" : voices_[t][0] t=t
+for t in 0..passes.value
+  setup(t, 0, f"PASS {t + 1}", round(82 * pow(left_.value / 100, passes.value - 1 - t)), [0, 0, 30])
+  preset.load for="patch" name=t == 4 ? "Choir, sampled" : voices_[t][0] track=t
   if t == 4
-    phrase.put t=t bar=1 bars=2 text="[g3,bb3,d4]@16 | [g3,bb3,eb4]@16"
+    phrase.put track=t bar=1 bars=2 text="[g3,bb3,d4]@16 | [g3,bb3,eb4]@16"
   else
-    phrase.put t=t bar=1 bars=2 text=voices_[t][1]
+    phrase.put track=t bar=1 bars=2 text=voices_[t][1]
   end
 end
-for k in range(passes.value)
+for k in 0..passes.value
   let on = []
-  for t in range(8)
+  for t in 0..8
     push(on, t <= k ? 0 : -1)
   end
-  part(k, "PASS " + str(k + 1), 2, on)
+  part(k, f"PASS {k + 1}", 2, on)
 end
 ```
 
@@ -176,23 +176,23 @@ bus.add name="DECK B"
 drums(0, "A DRUMS", "Club kit", 78, [0, 0, 0])
 beat("A", {K: "x...x...x...x...", C: "....x.......x...", O: "..x...x...x...x."}, 106, 72, 118, 0)
 setup(1, 1, "A BASS", 74, [0, 0, 0])
-preset.load for="patch" name="Fat saw bass" t=1
-phrase.put t=1 bar=1 bars=1 text="~@2 a1@2 ~@2 a1@2 ~@2 a1@2 ~@2 g1@2"
+preset.load for="patch" name="Fat saw bass" track=1
+phrase.put track=1 bar=1 bars=1 text="~@2 a1@2 ~@2 a1@2 ~@2 a1@2 ~@2 g1@2"
 drums(4, "B DRUMS", "Electro kit", 78, [0, 0, 0])
 beat("B", {K: "x.....x...x.....", S: "....x.......x..x", H: "x.xxx.xxx.xxx.xx"}, 106, 66, 118, 0)
 setup(2, 0, "B CHORDS", 66, [0, 0, 20])
-preset.load for="patch" name="Poly synth" t=2
-phrase.put t=2 bar=1 bars=1 text="[a3,c4,e4,g4]@3 ~@3 [a3,c4,e4,g4]@2 ~@4 [g3,b3,d4]@4"
-track.out t=0 value=1
-track.out t=1 value=1
-track.out t=4 value=2
-track.out t=2 value=2
-bus.level g=0 value=round(100 * cos(cross.value / 100 * 1.5708))
-bus.level g=1 value=round(100 * sin(cross.value / 100 * 1.5708))
+preset.load for="patch" name="Poly synth" track=2
+phrase.put track=2 bar=1 bars=1 text="[a3,c4,e4,g4]@3 ~@3 [a3,c4,e4,g4]@2 ~@4 [g3,b3,d4]@4"
+track.out track=0 value=1
+track.out track=1 value=1
+track.out track=4 value=2
+track.out track=2 value=2
+bus.level bus=0 value=round(100 * cos(cross.value / 100 * 1.5708))
+bus.level bus=1 value=round(100 * sin(cross.value / 100 * 1.5708))
 if low_swap.value
-  track.eqCut t=4 value=80
+  track.eqCut track=4 value=80
 end
-say "A at " + song.buses[0].level + ", B at " + song.buses[1].level
+say f"A at {song.buses[0].level}, B at {song.buses[1].level}"
 ```
 
 The two levels follow a sine and a cosine. The loudness then stays about the same in the middle.

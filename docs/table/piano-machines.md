@@ -10,7 +10,9 @@ What it is and how it is used: [TABLE.md](../TABLE.md#the-pianos-roll-and-its-ru
 | `src/stellate88/PianoRoll.h`, `PianoWear.h` | the paper and what is worn, as numbers |
 | `src/stellate88/PreparedRuin.h`, `.inl` | what worn, missing and snapped strings, bare hammers and a cracked board sound like |
 | `src/stellate88/table/PianoLife.h` | both of them in the piano, and what a blow does to it |
-| `src/stellate88/table/PianoBlow.h` | the wood of the case under a blow, and how loud a blow may be |
+| `src/stellate88/table/PianoBlow.h` | the case under a blow, what is loose on it, and how loud a blow may be |
+| `src/stellate88/table/Rough.h` | a contact and a rattle that have no pitch: for the case, the machines' iron and the floor |
+| `ui/table/works.js` | what turns the machines, drawn: chain, snail, roller, latch |
 | `ui/table/piano-life.js`, `piano-roll.js` | the picture of it, and the hand on the paper |
 | `ui/table/throw.js`, `throw-hand.js` | a flight worked out, and the tray, the hand and the picture of it |
 

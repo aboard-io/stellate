@@ -60,19 +60,19 @@ end
 # a voice: a track, its sound, level and pan; some hall on it; its notes written as they sound
 def voice(t, name, sound, level, pan)
   setup(t, 0, name, level, [26])
-  preset.load for="patch" name=sound t=t
-  track.pan t=t value=pan
-  track.follow t=t value=0
+  preset.load for="patch" name=sound track=t
+  track.pan track=t value=pan
+  track.follow track=t value=0
 end
 # the pattern shown: two bars, named, its notes, played by a person (HUMANIZE: a few ms early or late, a little
 # softer or harder)
 def bars(name, ns)
   pattern.name value=name
-  pattern.len value=32
+  pattern.length value=32
   note.add notes=ns
   mangle.add type="HUMANIZE"
-  mangle.param i=0 k="time" value=7
-  mangle.param i=0 k="vel" value=9
+  mangle.param slot=0 setting="time" value=7
+  mangle.param slot=0 setting="vel" value=9
 end
 
 # ---- the material
@@ -158,20 +158,20 @@ bars("CLOSE", notes([[0, -28, 4], [4, -19, 4], [8, -29, 8], [16, -24, 16]], 0, 0
 
 # ---- the arrangement: two bars a section; which pattern each voice plays (-1: silent)
 #                           ALTO SOP BASS
-part(0, "SUBJECT", 2,      [0, -1, -1])
-part(1, "ANSWER", 2,       [1, 0, -1])
-part(2, "THIRD VOICE", 2,  [2, 1, 0])
-part(3, "EPISODE", 2,      [3, 2, 1])
+part(0, "SUBJECT", 2, [0, -1, -1])
+part(1, "ANSWER", 2, [1, 0, -1])
+part(2, "THIRD VOICE", 2, [2, 1, 0])
+part(3, "EPISODE", 2, [3, 2, 1])
 part(4, "IN THE MAJOR", 2, [4, 3, 2])
 part(5, "THE WAY HOME", 2, [5, 4, 3])
-part(6, "ON TOP", 2,       [6, 5, 4])
-part(7, "STRETTO", 2,      [7, 6, 0])
-part(8, "CLOSE", 2,        [8, 7, 5])
+part(6, "ON TOP", 2, [6, 5, 4])
+part(7, "STRETTO", 2, [7, 6, 0])
+part(8, "CLOSE", 2, [8, 7, 5])
 
 # ---- the harmony the three voices make: down the circle of fifths in the episode, home by way of D minor and E, A major at the end
 prog.write text="SUBJECT: Am | Am@2 E@2 // ANSWER: Em | Em@2 B@2 // THIRD VOICE: Am | F/A Am/C Am/E E // EPISODE: Am Dm | G C"
 prog.write text="IN THE MAJOR: C G C F | F@1 C@2 G@1 // THE WAY HOME: C F | Dm E // ON TOP: Am Em Am Dm | Dm@1 Am@2 E@1"
 prog.write text="STRETTO: Am | Am@1 Am/C@1 Am/E@2 // CLOSE: F Dm7 Am/E E | A"
-prog.remove p=0
-section.select k=0
-say "FUGUE FOR THREE: " + len(song.sections) + " SECTIONS"
+prog.remove progression=0
+section.select section=0
+say f"FUGUE FOR THREE: {len(song.sections)} SECTIONS"

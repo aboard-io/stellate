@@ -251,17 +251,17 @@ song.scale value="MINOR"
 drums(0, "DRUMS", "Club kit", 80, [0, 0, 0])
 beat("BEAT", {K: "x...x...x...x...", S: "....x.......x..x", H: "x.x.x.x.x.x.x.x.", O: "......x.......x."}, 104, 70, 118, 0)
 setup(1, 1, "BASS", 80, [0, 0, 0])
-preset.load for="patch" name="Square bass" t=1
-phrase.put t=1 bar=1 bars=2 text="a1@2 a1@2 a2@2 a1@2 ~@2 a1@2 c2@2 e2@2 | f1@2 f1@2 f2@2 f1@2 ~@2 f1@2 g1@2 g1@2"
+preset.load for="patch" name="Square bass" track=1
+phrase.put track=1 bar=1 bars=2 text="a1@2 a1@2 a2@2 a1@2 ~@2 a1@2 c2@2 e2@2 | f1@2 f1@2 f2@2 f1@2 ~@2 f1@2 g1@2 g1@2"
 setup(2, 0, "KEYS", 80, [0, 0, 0])
-preset.load for="patch" name="Tine piano, FM" t=2
-phrase.put t=2 bar=1 bars=2 text="[a3,c4,e4]@6 [a3,c4,e4]@4 ~@6 | [a3,c4,f4]@6 [g3,b3,d4]@4 ~@6"
+preset.load for="patch" name="Tine piano, FM" track=2
+phrase.put track=2 bar=1 bars=2 text="[a3,c4,e4]@6 [a3,c4,e4]@4 ~@6 | [a3,c4,f4]@6 [g3,b3,d4]@4 ~@6"
 setup(3, 0, "PAD", 80, [0, 0, 0])
-preset.load for="patch" name="Warm pad, sampled" t=3
-phrase.put t=3 bar=1 bars=2 text="[e4,a4,c5]@16 | [f4,a4,c5]@8 [d4,g4,b4]@8"
+preset.load for="patch" name="Warm pad, sampled" track=3
+phrase.put track=3 bar=1 bars=2 text="[e4,a4,c5]@16 | [f4,a4,c5]@8 [d4,g4,b4]@8"
 setup(5, 0, "LEAD", 80, [0, 0, 0])
-preset.load for="patch" name="Square lead" t=5
-phrase.put t=5 bar=1 bars=2 text="~@4 e5@2 d5@2 c5@4 a4@4 | ~@4 c5@2 d5@2 e5@6 ~@2"
+preset.load for="patch" name="Square lead" track=5
+phrase.put track=5 bar=1 bars=2 text="~@4 e5@2 d5@2 c5@4 a4@4 | ~@4 c5@2 d5@2 e5@6 ~@2"
 ```
 
 These controls set the levels, and how far the keys and the lead sit from the middle.
@@ -276,13 +276,13 @@ let wide = knob("wide", "How far apart", 0, 100, 40)
 ```
 
 ```spl
-track.level t=0 value=drums_.value
-track.level t=1 value=bass_.value
-track.level t=2 value=keys_.value
-track.level t=3 value=pad_.value
-track.level t=5 value=lead_.value
-track.pan t=2 value=0 - wide.value
-track.pan t=5 value=round(wide.value / 2)
+track.level track=0 value=drums_.value
+track.level track=1 value=bass_.value
+track.level track=2 value=keys_.value
+track.level track=3 value=pad_.value
+track.level track=5 value=lead_.value
+track.pan track=2 value=0 - wide.value
+track.pan track=5 value=round(wide.value / 2)
 ```
 
 The next controls set three sends. The first line of the cell makes a bus for each effect. Listen for the echo on the lead and the hall on everything but the bass.
@@ -295,10 +295,10 @@ let hall_ = slider("hall", "Everything to the hall", 0, 100, 24)
 ```
 
 ```spl
-track.send t=5 k=0 value=echo_.value
-track.send t=3 k=1 value=wash.value
+track.send track=5 send=0 value=echo_.value
+track.send track=3 send=1 value=wash.value
 for t in [0, 2, 3, 5] as i
-  track.send t=t k=2 value=round(hall_.value * [0.3, 1, 1.4, 1][i])
+  track.send track=t send=2 value=round(hall_.value * [0.3, 1, 1.4, 1][i])
 end
 ```
 
@@ -312,15 +312,15 @@ let back = slider("back", "How slowly it comes back", 0, 100, 45)
 ```
 
 ```spl
-insert.add t=3 type="COMPRESSOR"
-insert.key t=3 slot=0 value=1
-insert.param t=3 slot=0 k=0 value=duck.value
-insert.param t=3 slot=0 k=1 value=90
-insert.param t=3 slot=0 k=2 value=5
-insert.param t=3 slot=0 k=3 value=back.value
-insert.add t=1 type="COMPRESSOR"
-insert.key t=1 slot=0 value=1
-insert.param t=1 slot=0 k=0 value=round(duck.value * 0.7)
+insert.add track=3 type="COMPRESSOR"
+insert.key track=3 slot=0 value=1
+insert.param track=3 slot=0 setting=0 value=duck.value
+insert.param track=3 slot=0 setting=1 value=90
+insert.param track=3 slot=0 setting=2 value=5
+insert.param track=3 slot=0 setting=3 value=back.value
+insert.add track=1 type="COMPRESSOR"
+insert.key track=1 slot=0 value=1
+insert.param track=1 slot=0 setting=0 value=round(duck.value * 0.7)
 say song.tracks[3].inserts[0]
 ```
 
@@ -334,10 +334,10 @@ let air = slider("air", "Top of the drums", 0, 127, 78)
 
 ```spl
 for t in [2, 3, 5]
-  track.eqCut t=t value=cut_.value
+  track.eqCut track=t value=cut_.value
 end
-track.eq t=2 band="mid" value=mud.value
-track.eq t=0 band="high" value=air.value
+track.eq track=2 band="mid" value=mud.value
+track.eq track=0 band="high" value=air.value
 ```
 
 This cell sends the keys and the pad through a bus of their own, with a tape effect on it.
@@ -346,12 +346,12 @@ This cell sends the keys and the pad through a bus of their own, with a tape eff
 let glue_ = slider("glue", "Level of the bus", 0, 100, 80)
 let music = len(song.buses)
 bus.add name="MUSIC"
-track.out t=2 value=music + 1
-track.out t=3 value=music + 1
-insert.add g=music type="TAPE"
-insert.param g=music slot=0 k=0 value=55
-bus.level g=music value=glue_.value
-say song.buses[music].name + " has " + len(song.buses[music].inserts) + " insert"
+track.out track=2 value=music + 1
+track.out track=3 value=music + 1
+insert.add bus=music type="TAPE"
+insert.param bus=music slot=0 setting=0 value=55
+bus.level bus=music value=glue_.value
+say f"{song.buses[music].name} has {len(song.buses[music].inserts)} insert"
 ```
 
 The master comes last. Raise the first control and listen to the attack of the kick drum.
@@ -371,11 +371,11 @@ mix.glue value=hold.value
 let mine = []
 for t in song.tracks as i
   push(mine, t.level)
-  track.level t=i value=80
+  track.level track=i value=80
 end
 mix.smart
 for i in [0, 1, 2, 3, 5]
-  say song.tracks[i].name + ": you had " + mine[i] + ", it says " + round(song.tracks[i].level)
+  say f"{song.tracks[i].name}: you had {mine[i]}, it says {round(song.tracks[i].level)}"
 end
 ```
 

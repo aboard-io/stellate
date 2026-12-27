@@ -30,7 +30,7 @@ say round(midi_to_hz(60))
 A `def` can also stand inside a loop, an `if` or another `def`. It is made when the run reaches its line, and it sees the names around it.
 
 ```spl alone
-repeat 2 as i
+for i in 0..2
   def tens()
     return (i + 1) * 10
   end
@@ -65,7 +65,7 @@ end
 ```
 
 ```result
-Line 1: MAX IS RESERVED (ONE OF SPL'S OWN FUNCTIONS): PICK ANOTHER NAME
+Line 1: max is one of SPL's own functions: pick another name
 ```
 
 ## Parameters
@@ -80,7 +80,7 @@ say octave(60)
 ```
 
 ```result
-Line 4: OCTAVE TAKES 2, GOT 1. Try octave(n, up)
+Line 4: octave takes 2, not 1. Try octave(n, up)
 ```
 
 A parameter can have a default value, which the function uses when the call leaves that value out. A call can also name a parameter.
@@ -124,7 +124,7 @@ end
 let x = {n: 60, v: 80}
 let step = 10
 louder(x, step)
-say x.v + " " + step
+say f"{x.v} {step}"
 ```
 
 ```result
@@ -146,7 +146,7 @@ say degree(4)
 ```
 
 ```result
-Line 3: NO NAME KEY
+Line 3: There is no name key
 ```
 
 A function cannot change a name of the script either. It returns a value, and the script assigns it.
@@ -191,7 +191,7 @@ say r.high - r.low
 12
 ```
 
-`return` outside a function is an error: `RETURN OUTSIDE A FUNCTION`.
+`return` outside a function is an error: `return is only for inside a def`.
 
 ## Functions that call themselves
 
@@ -221,7 +221,7 @@ say f(0)
 ```
 
 ```result
-Line 2: CALLS 256 DEEP AT MOST
+Line 2: Functions call each other 256 deep at most
 ```
 
 The next cells build a melody in this way. The function puts a smaller copy of a shape on each note of the shape. The slider sets how deep it goes.
@@ -251,27 +251,26 @@ end
 song.init
 song.bpm value=108
 setup(2, 0, "BELLS", 78, [0, 20, 30])
-preset.load for="patch" name="Kalimba, sampled" t=2
-track.select t=2
-pattern.len value=64
+preset.load for="patch" name="Kalimba, sampled" track=2
+track.select track=2
+pattern.length value=64
 let grown = grow(shape.value, 0, 64, 4, depth.value)
 if len(grown) > 0
   note.add notes=grown
 end
-say len(grown) + " notes"
+say f"{len(grown)} notes"
 ```
 
 At a depth of 1 the line has three long notes. Each further level replaces every note by the same shape at a quarter of the length.
 
 ## Functions given to functions
 
-The name of a function without brackets is a string that holds the name. Six built-in functions take such a name and call the function.
+The name of a function without brackets is the function itself, as a value. Five built-in functions take one and call it.
 
 Table: Functions that call another function
 
 | Function | Returns |
 | --- | --- |
-| [`call(f, a, b, ...)`](ref/functions.md#call) | What `f(a, b, ...)` returns |
 | [`map(xs, f)`](ref/functions.md#map) | A list of what `f` returns for each item |
 | [`filter(xs, f)`](ref/functions.md#filter) | The items for which `f` returns something that counts as true |
 | [`find(xs, f)`](ref/functions.md#find) | The first such item, or `none` |
@@ -325,7 +324,7 @@ say call(abs, -1)
 ```
 
 ```result
-Line 1: CALL WANTS A FUNCTION'S NAME, NOT ABS
+Line 1: There is no function call. In SPL it is f(x)
 ```
 
 A function can be chosen while the script runs, because its name is a string.
@@ -338,7 +337,7 @@ def down(n)
   return n - 1
 end
 let way = song.bpm > 100 ? up : down
-say call(way, 60)
+say way(60)
 ```
 
 ```result
@@ -353,13 +352,13 @@ A function can contain commands. It is then a way to give a name to a piece of w
 
 ```spl alone
 def part(t, name, text)
-  track.select t=t
-  track.rename t=t value=name
-  phrase.put t=t text=text
+  track.select track=t
+  track.rename track=t value=name
+  phrase.put track=t text=text
 end
 part(1, "LOW", "c2 c2 g1 c2")
 part(2, "HIGH", "[c4,eb4,g4]@8 ~@8")
-say song.tracks[1].name + " " + song.tracks[2].name
+say f"{song.tracks[1].name} {song.tracks[2].name}"
 ```
 
 ```result
@@ -370,20 +369,20 @@ Such a function is called by its name. It can be called inside an expression, an
 
 ```text wrong
 def quiet(t)
-  track.level t=t value=20
+  track.level track=t value=20
 end
 map([1, 2], quiet)
 ```
 
 ```result
-Line 4: MAP RUNS NO FUNCTION THAT RUNS A COMMAND: QUIET
+Line 4: map runs no function that runs a command: quiet
 ```
 
 A function that calls such a function is refused in the same way. Use a `for` loop:
 
 ```spl alone
 def quiet(t)
-  track.level t=t value=20
+  track.level track=t value=20
 end
 for t in [1, 2]
   quiet(t)
@@ -394,24 +393,6 @@ say song.tracks[1].level
 ```result
 20
 ```
-
-## Errors of functions
-
-Table: Messages about functions
-
-| Message | Cause |
-| --- | --- |
-| `DEF WANTS A NAME` | No plain name after `def` |
-| `DEF F(A, B)` | The brackets are missing, or a comma between two parameters is |
-| `A FUNCTION'S INPUTS ARE NAMES` | A parameter is not a name |
-| `A TWICE` | Two parameters have one name |
-| `F IS MADE TWICE` | Two functions have one name |
-| `F TAKES 2, GOT 1. Try f(a, b)` | The wrong number of values |
-| `NO FUNCTION F` | No function has the name |
-| `NO NAME X` | A name of the script was used inside the function. It must be given in the brackets. |
-| `CALLS 256 DEEP AT MOST` | Too many calls inside one another |
-| `CALL WANTS A FUNCTION'S NAME, NOT X` | `call` was given something else |
-| `MAP RUNS NO FUNCTION THAT RUNS A COMMAND: F` | A function with commands, given to `map` or its relations |
 
 ## Related topics
 

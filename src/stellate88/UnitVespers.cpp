@@ -31,13 +31,13 @@ inline float saw(uint32_t ph, float over) {
 struct Vespers final : Unit {
     enum { Tune, Bend, Strings16, Strings8, Strings4, Men, Women, Through, Tone, Attack, LetGo, Vibrato, VibratoRate, VibratoWait, Ensemble, EnsembleRate, Speak, Chant,
            ChantRate, Breath, Lag, Shutter1, Shutter2, Shutter3, Shutter4, Shutter5, Shutter6, Shutter7, Shutter8, Shutter9, Shutter10, Volume, Mic };
-    uint32_t clock[12] = {}, last[4] = {}; float key[KEYS] = {}; int live[KEYS] = {}, lives = 0, at = BLOCK, ready = 0, keys = 0, note = 60; bool down[KEYS] = {}, held = false; uint32_t rng = 5;
-    double pulled = 0, bright1 = 0, bright2 = 0, low = 0, vib = 0, age = 0, quiet = 0, now[3] = {}, darkS = 0, darkS2 = 0; bool fresh = true; Bucket line; Bands ring, ears, ears2, slats, slats2; float heard[Bands::N] = {}, open[Bands::N] = {}, shown[SHUTTERS] = {}, loudest = 0;
+    uint64_t clock[12] = {}; uint32_t last[4] = {}; float key[KEYS] = {}; int live[KEYS] = {}, lives = 0, at = BLOCK, ready = 0, keys = 0, note = 60; bool down[KEYS] = {}, held = false; uint32_t rng = 5;
+    double pulled = 0, bright1 = 0, bright2 = 0, low = 0, vib = 0, age = 0, quiet = 0, now[3] = {}, darkS = 0, darkS2 = 0, hiss1 = 0, hiss2 = 0, keyed = 0; static constexpr int LEVELS = 8; float level[LEVELS] = {}; bool fresh = true; Bucket line; Bands ring, ears, ears2, slats, slats2; float heard[Bands::N] = {}, open[Bands::N] = {}, shown[SHUTTERS] = {}, loudest = 0;
     float in_[maxIn] = {}, L[BLOCK] = {}, R[BLOCK] = {}, micIn[BLOCK] = {}, wide[2] = {}; SongClock song; double hz = 440; int since = 0;
 
     double draw() { rng = rng * 1664525u + 1013904223u; return double(int32_t(rng)) / 2147483648.; }
     void reset() override {
-        rng = 5; for (uint32_t& c : clock) c = uint32_t(int64_t((draw() + 1) * .5 * 4294967295.)); for (int i = 0; i < KEYS; ++i) { key[i] = 0; down[i] = false; } lives = keys = 0; ready = 0; at = 0; held = false; fresh = true; quiet = age = vib = pulled = bright1 = bright2 = low = darkS = darkS2 = 0; line = Bucket();
+        rng = 5; for (uint64_t& c : clock) c = uint32_t(int64_t((draw() + 1) * .5 * 4294967295.)); for (int i = 0; i < KEYS; ++i) { key[i] = 0; down[i] = false; } lives = keys = 0; ready = 0; at = 0; held = false; fresh = true; quiet = age = vib = pulled = bright1 = bright2 = low = darkS = darkS2 = hiss1 = hiss2 = keyed = 0; for (float& x : level) x = 0; line = Bucket();
         for (float& x : heard) x = 0; for (float& x : open) x = 0; for (float& x : micIn) x = 0;
         ring = ears = ears2 = slats = slats2 = Bands();
         for (int i = 0; i < 4; ++i) { ring.set(i, MEN[i], 7 + i, sr); ring.set(4 + i, WOMEN[i], 7 + i, sr); }
@@ -62,38 +62,49 @@ struct Vespers final : Unit {
         const double sharp = (in[Tune] + in[Bend] + pulled + .5 * come * in[Vibrato] * in[Vibrato] * round_(t * in[VibratoRate])) / 12, base = 16.3515978313 * pow2(sharp) / sr; // (the lowest C: every other is it, times two)
         uint32_t step_[12]; for (int i = 0; i < 12; ++i) step_[i] = uint32_t(base * pow2(i / 12.) * Lanes::WHOLE);
         const float up = float(1 - s88m::exp(-count / (std::max(.001, double(in[Attack]) / 2.5) * sr))), off = float(1 - s88m::exp(-count / (std::max(.002, double(in[LetGo]) / 3) * sr)));
-        float strings[BLOCK] = {}, mid[BLOCK] = {}, high[BLOCK] = {}; const float f16 = in[Strings16], f8 = in[Strings8], f4 = in[Strings4]; const bool sung = in[Men] > 0 || in[Women] > 0 || in[Through] > 0;
+        float strings[BLOCK] = {}, mid[BLOCK] = {}, high[BLOCK] = {};
+        // (a slider goes to where it is in some five milliseconds, and in a line from sample to sample)
+        const float target[LEVELS] = { in[Strings16], in[Strings8], in[Strings4], in[Men], in[Women], in[Through], in[Ensemble], in[Volume] }; float go[LEVELS]; const float ease_ = fresh ? 1.f : float(1 - s88m::exp(-count / (.0025 * sr)));
+        for (int i = 0; i < LEVELS; ++i) { float to = level[i] + (target[i] - level[i]) * ease_; if (std::fabs(to - target[i]) < 1e-5f) to = target[i]; if (fresh) level[i] = to; go[i] = (to - level[i]) / count; }
+        const auto up_ = [&](int i) { return std::max(level[i], level[i] + go[i] * count); }; const bool sung = up_(3) > 0 || up_(4) > 0 || up_(5) > 0;
         for (int q = 0; q < lives;) {
             const int k = live[q], pc = k % 12, oct = k / 12; const float from = key[k], to = down[k] ? 1.f : 0.f; float next = from + (to - from) * (down[k] ? up : off); if (!down[k] && next < 3e-5f) next = 0; const float by = (next - from) / count; key[k] = next;
             // (key 12 is the clock's own C. An octave up is one bit further along the same counter)
-            const auto at_ = [&](int o) { return clock[pc] << std::max(0, o); }; const float one = float(1 / (double(step_[pc]) / Lanes::WHOLE)); const int o8 = std::max(0, oct - 1), o4 = std::min(9, o8 + 1), o16 = std::max(0, o8 - 1);
-            const uint32_t s8 = step_[pc] << o8, s4 = step_[pc] << o4, s16_ = step_[pc] << o16; uint32_t p8 = at_(o8), p4 = at_(o4), p16 = at_(o16); const float v8 = one / float(1 << o8), v4 = one / float(1 << o4), v16 = one / float(1 << o16); float e = from; const bool want4 = f4 > 0 || sung;
+            const float one = float(1 / (double(step_[pc]) / Lanes::WHOLE));
+            // (above its 32 bits the counter goes on counting its own turns, and those are the octaves under it)
+            const auto at_ = [&](int o) { return uint32_t(o < 0 ? clock[pc] >> -o : clock[pc] << o); }; const auto by_ = [&](int o) { return o < 0 ? step_[pc] >> -o : step_[pc] << o; }; const auto long_ = [&](int o) { return o < 0 ? one * float(1 << -o) : one / float(1 << o); }; const int o8 = oct - 1, o4 = std::min(9, o8 + 1), o16 = o8 - 1;
+            const uint32_t s8 = by_(o8), s4 = by_(o4), s16_ = by_(o16); uint32_t p8 = at_(o8), p4 = at_(o4), p16 = at_(o16); const float v8 = long_(o8), v4 = long_(o4), v16 = long_(o16), thin = std::clamp((v4 - 4) / 2, 0.f, 1.f); // (thin: the 4' part is gone by a quarter of the rate, and goes little by little)
+             float e = from; const bool want4 = up_(2) > 0 || sung, want16 = up_(0) > 0;
             for (int i = 0; i < count; ++i) {
-                p8 += s8; p4 += s4; p16 += s16_; e += by; const float a = saw(p8, v8) * e, c = want4 && v4 > 4 ? saw(p4, v4) * e : 0, d = f16 > 0 ? saw(p16, v16) * e : 0;
-                strings[i] += f8 * a + f4 * c + f16 * d; mid[i] += a; high[i] += c;
+                p8 += s8; p4 += s4; p16 += s16_; e += by; const float a = saw(p8, v8) * e, c = want4 && thin > 0 ? thin * saw(p4, v4) * e : 0, d = want16 ? saw(p16, v16) * e : 0;
+                strings[i] += (level[1] + go[1] * i) * a + (level[2] + go[2] * i) * c + (level[0] + go[0] * i) * d; mid[i] += a; high[i] += c;
             }
             if (next <= 0 && !down[k]) live[q] = live[--lives]; else ++q;
         }
-        for (int i = 0; i < 12; ++i) clock[i] += step_[i] * uint32_t(count);
+        for (int i = 0; i < 12; ++i) clock[i] += uint64_t(step_[i]) * uint64_t(count);
         // the shutters: where the hand has them, or a vowel, or what speaks
         const double turn = t * in[ChantRate], part = turn - std::floor(turn), ease = part < .6 ? 0 : (part - .6) / .4, soft_ = ease * ease * (3 - 2 * ease); const int v = int(int64_t(std::floor(turn)) & 3); const bool said = plug(Mic); float stand[SHUTTERS];
         for (int i = 0; i < SHUTTERS; ++i) { const float hand = in[Shutter1 + i], w = float(VOWEL[v][i] + (VOWEL[(v + 1) & 3][i] - VOWEL[v][i]) * soft_); stand[i] = hand * hand * (1 - in[Chant]) + w * w * in[Chant]; }
-        const float slow = float(step(in[Lag], sr)), fast = float(step(.002, sr)), men = in[Men], women = in[Women], through = in[Through], breath = in[Breath] * in[Breath], speak = said ? in[Speak] : 0.f;
-        const double cut = step(1 / (TWO_PI * in[Tone]), sr), bass = step(1 / (TWO_PI * 120), sr), band = step(1 / (TWO_PI * 9000), sr), rate = in[EnsembleRate], volume = .42 * in[Volume]; double by[3]; for (int q = 0; q < 3; ++q) { const double ph = q / 3., ms = 5.2 + 1.55 * round_(t * .63 * rate + ph) + .24 * round_(t * 5.9 * rate + ph), to = ms * .001 * sr; if (fresh) now[q] = to; by[q] = (to - now[q]) / count; } fresh = false;
-        const float wet = in[Ensemble]; float feed[Bands::N] = {}, got[Bands::N], got2[Bands::N]; for (Bands* q : { &ring, &ears, &ears2, &slats, &slats2 }) q->calm(); loudest = 0;
+        const float slow = float(step(in[Lag], sr)), fast = float(step(.002, sr)), breath = in[Breath] * in[Breath], speak = said ? in[Speak] : 0.f;
+        const double cut = step(1 / (TWO_PI * in[Tone]), sr), bass = step(1 / (TWO_PI * 120), sr), band = step(1 / (TWO_PI * 9000), sr), hissing = step(1 / (TWO_PI * 5200), sr), rate = in[EnsembleRate]; double by[3]; for (int q = 0; q < 3; ++q) { const double ph = q / 3., ms = 5.2 + 1.55 * round_(t * .63 * rate + ph) + .24 * round_(t * 5.9 * rate + ph), to = ms * .001 * sr; if (fresh) now[q] = to; by[q] = std::clamp((to - now[q]) / count, -.2, .2); } fresh = false;
+        float feed[Bands::N] = {}, got[Bands::N], got2[Bands::N]; for (Bands* q : { &ring, &ears, &ears2, &slats, &slats2 }) q->calm(); loudest = 0;
         for (int i = 0; i < count; ++i) {
+            const float men = level[3] + go[3] * i, women = level[4] + go[4] * i, through = level[5] + go[5] * i, wet = level[6] + go[6] * i; const double volume = .42 * (level[7] + go[7] * i);
             bright1 += (strings[i] - bright1) * cut; bright2 += (bright1 - bright2) * cut; low += (bright2 - low) * bass; double x = bright2 - low;
             if (men > 0 || women > 0) { const float a = mid[i] * men * 4.2f, c = high[i] * women * 4.2f; for (int q = 0; q < 4; ++q) { feed[q] = a * RING[q]; feed[4 + q] = c * RING[q]; } for (int q = 8; q < Bands::N; ++q) feed[q] = 0; ring.run(feed, got); for (int q = 0; q < 8; ++q) x += (q & 1 ? -1 : 1) * got[q]; }
             if (said) { const float m = micIn[i]; for (float& q : feed) q = m; ears.run(feed, got); ears2.run(got, got2); for (int q = 0; q < SHUTTERS; ++q) { const float a = std::fabs(got2[q]); heard[q] += (a - heard[q]) * (a > heard[q] ? fast : slow); } }
             if (through > 0 || said) {
                 const float air = float(draw()) * breath * std::min(1.f, .4f + .2f * keys) * (held ? 1.f : 0.f), c = (mid[i] + .6f * high[i]) * .8f + air; for (float& q : feed) q = c; slats.run(feed, got); slats2.run(got, got2); float s = 0;
                 for (int q = 0; q < SHUTTERS; ++q) { const float to = stand[q] * (1 - speak) + speak * std::min(2.5f, 9 * heard[q]); open[q] += (to - open[q]) * slow; s += (q & 1 ? -3.4f : 3.4f) * got2[q] * open[q] * (1 + .12f * q); } x += through * s;
+                // what is too high for the shutters goes straight through while a key is down: an S, a T
+                if (said) { const double m = micIn[i]; keyed += ((held ? 1. : 0.) - keyed) * slow; hiss1 += (m - hiss1) * hissing; const double a = m - hiss1; hiss2 += (a - hiss2) * hissing; x += 1.6 * keyed * through * speak * (a - hiss2); }
             }
             darkS += (x - darkS) * band; darkS2 += (darkS - darkS2) * band; line.put(float(darkS2)); float y[3]; for (int q = 0; q < 3; ++q) { now[q] += by[q]; y[q] = line.read(now[q]); }
             const double dry = x * (1 - .75 * wet), l = dry + wet * (.75 * y[0] + .5 * y[1] - .15 * y[2]), r = dry + wet * (.75 * y[2] + .5 * y[1] - .15 * y[0]);
             L[i] = float(1.4 * soft(volume * l / 1.4)); R[i] = float(1.4 * soft(volume * r / 1.4)); loudest = std::max(loudest, std::fabs(L[i]));
         }
-        for (double* q : { &bright1, &bright2, &low, &darkS, &darkS2 }) if (std::fabs(*q) < 1e-18) *q = 0; for (int q = 0; q < SHUTTERS; ++q) shown[q] = through > 0 || said ? open[q] : stand[q];
+        for (double* q : { &bright1, &bright2, &low, &darkS, &darkS2 }) if (std::fabs(*q) < 1e-18) *q = 0; for (int q = 0; q < SHUTTERS; ++q) shown[q] = up_(5) > 0 || said ? open[q] : stand[q];
+        for (int i = 0; i < LEVELS; ++i) level[i] += go[i] * count; fresh = false; for (double* q : { &hiss1, &hiss2, &keyed }) if (std::fabs(*q) < 1e-18) *q = 0;
         at = 0; ready = count; quiet = lives == 0 ? quiet + count / sr : 0;
     }
     void end(const float* in, float* o) override { if (ready < 1) { o[0] = o[1] = 0; return; } const int i = std::min(at++, ready - 1); o[0] = L[i]; o[1] = R[i]; micIn[i] = in[Mic]; }

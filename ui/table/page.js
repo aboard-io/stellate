@@ -94,8 +94,14 @@ function mount(el, host) {
 
   // ------------------------------------------------------------------ the view, and the way back
   const kept = () => { trail.push({ ...room.state.view }); if (trail.length > 20) trail.shift(); };
-  const whole = () => { kept(); room.all(true); }, goTo = id => { if (!room || !id || id[0] === 's') return; kept(); const t = taped(); room.go(t && id === 'g' + t.slot ? [id, ...t.tape.things.map((_, i) => 't' + i), ...t.tape.heads.map((_, i) => 'h' + i)] : [id]); };
-  const back = () => { const v = trail.pop(); if (v) { room.state.follow = false; room.state.quick = false; room.state.goal = v; } else room.all(true); };
+  // near a thing (page.json's `near`), and nearer still where grips are crowded: each step in is kept, and a press outside, or the title, goes one step back
+  let nearTo = -1, inner = [], nearAt = '', nearD = 0, opens = false;
+  const sized = () => canvas.clientWidth + 'x' + canvas.clientHeight, onlyOne = () => { const l = (table()?.things || []).filter(t => !T.plain(t.kind)); return l.length === 1 && T.kind(l[0].kind).near ? l[0].slot : -1; };
+  const nearer = (slot, slowly) => { if (!room || !stand.hasNear(slot)) return false; if (nearTo !== slot) { inner = [null]; nearTo = slot; } else inner.length = 1; nearAt = sized(); stand.goNear(slot, slowly); nearD = room.state.goal.d; soon(); return true; };
+  const deeper = () => { if (nearTo >= 0) inner.push(room.state.goal || { ...room.state.view }); else kept(); };
+  const outer = () => { const v = inner.pop(); if (v) { room.state.follow = false; room.state.quick = true; room.state.goal = v; return; } if (nearTo < 0) return; nearTo = -1; inner = []; room.all(true); soon(); };
+  const whole = () => { kept(); nearTo = -1; inner = []; room.all(true); soon(); }, goTo = id => { if (!room || !id || id[0] === 's') return; if (id[0] === 'g' && stand.hasNear(+id.slice(1))) { kept(); nearer(+id.slice(1)); return; } kept(); const t = taped(); room.go(t && id === 'g' + t.slot ? [id, ...t.tape.things.map((_, i) => 't' + i), ...t.tape.heads.map((_, i) => 'h' + i)] : [id]); };
+  const back = () => { if (nearTo >= 0) { outer(); return; } const v = trail.pop(); if (v) { room.state.follow = false; room.state.quick = false; room.state.goal = v; } else room.all(true); };
 
   // ------------------------------------------------------------------ the controls
   const btn = (label, ic, go, o = {}) => h('button', { type: 'button', class: 'pl-b ' + (o.cls || ''), title: o.tip, 'aria-label': o.name, 'aria-pressed': o.on == null ? null : String(!!o.on), 'aria-haspopup': o.menu ? 'menu' : null, disabled: o.off, 'data-k': o.k, onclick: ev => go(ev.currentTarget) }, ic && icon(ic, 18), label && h('span', null, label));
@@ -115,12 +121,12 @@ function mount(el, host) {
 
   /** whole machines first: they are few, and the things are many */
   const addMenu = at => {
-    const bring = MACHINES.filter(id => C.when('tabletop.bring', { preset: id })).map(id => ({ label: T.START.find(p => p.id === id).name, go: () => { run('tabletop.bring', { preset: id }); if (room) { room.state.follow = true; room.all(true); } } }));
+    const bring = MACHINES.filter(id => C.when('tabletop.bring', { preset: id })).map(id => ({ label: T.START.find(p => p.id === id).name, go: () => { run('tabletop.bring', { preset: id }); if (room) whole(); } }));
     const things = T.THINGS.filter(k => C.when('tabletop.add', { kind: k.id })).map(k => ({ label: k.title, go: () => add(k.id) }));
     P.menu(at, [...(bring.length ? [{ head: msg('tabletop-machines') }, ...bring, '-'] : []), ...things], { label: msg('tabletop-add') });
   };
   const MACHINES = T.START.filter(p => p.machine).map(p => p.id);
-  const add = kind => { const v = room ? room.state.view : { x: 0, y: 0 }; if (run('tabletop.add', { kind, x: v.x, y: v.y }) === false) return; const t = table().things.at(-1); if (room) room.state.follow = true; choose('g' + t.slot); };
+  const add = kind => { const v = room ? room.state.view : { x: 0, y: 0 }; if (run('tabletop.add', { kind, x: v.x, y: v.y }) === false) return; const t = table().things.at(-1); if (room) { room.state.follow = true; nearTo = -1; inner = []; opens = onlyOne() >= 0; } choose('g' + t.slot); };
   /** a tape just laid is what is chosen: how long it is comes next */
   const laid = () => { const q = table()?.things.find(x => x.kind === 'tape'); if (q) choose('g' + q.slot, true); };
   const starts = at => P.menu(at, T.START.map(p => ({ label: p.name, go: () => begin_(p.id) })), { label: msg('tabletop-start') });
@@ -217,7 +223,8 @@ function mount(el, host) {
     if (P.dragging) return; last = ''; const s = table(), focus = box.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset.k : null, nth = focus ? [...box.querySelectorAll('[data-k]')].filter(x => x.dataset.k === focus).indexOf(document.activeElement) : 0; shown = '';
     if (s && !all().includes(sel)) { sel = ''; if (room) room.select(''); }
     box.classList.toggle('bare', !s); box.classList.toggle('plain', plain); stage.hidden = plain && !!s;
-    top.replaceChildren(...(s ? [A.tabletopAstray().length ? btn(msg('tabletop-intime'), 'clock', () => run('tabletop.inTime'), { tip: msg('tabletop-intime-tip'), k: 'inTime' }) : null, btn(msg('tabletop-add-short'), 'plus', addMenu, { menu: true, k: 'add', name: msg('tabletop-add') }), btn(msg('tabletop-start'), 'down', starts, { menu: true, k: 'start' }),       btn(msg('tabletop-keep'), null, () => { keeps = !keeps; paint(); }, { on: keeps, tip: msg('tabletop-gesture-tip'), k: 'keep' }), room ? btn(msg('tabletop-plain'), null, () => { plain = !plain; paint(); }, { on: plain, tip: msg('tabletop-plain-tip'), k: 'plain' }) : null].filter(Boolean) : []));
+    if (nearTo >= 0 && !(s && T.at(s, nearTo))) { nearTo = -1; inner = []; if (room) room.all(true); }
+    top.replaceChildren(...(s ? [nearTo >= 0 && !plain ? btn(name(T.at(s, nearTo)), 'back1', () => { inner = []; outer(); }, { k: 'title', cls: 'tb-title', tip: msg('tabletop-everything') }) : null, A.tabletopAstray().length ? btn(msg('tabletop-intime'), 'clock', () => run('tabletop.inTime'), { tip: msg('tabletop-intime-tip'), k: 'inTime' }) : null, btn(msg('tabletop-add-short'), 'plus', addMenu, { menu: true, k: 'add', name: msg('tabletop-add') }), btn(msg('tabletop-start'), 'down', starts, { menu: true, k: 'start' }),       btn(msg('tabletop-keep'), null, () => { keeps = !keeps; paint(); }, { on: keeps, tip: msg('tabletop-gesture-tip'), k: 'keep' }), room ? btn(msg('tabletop-plain'), null, () => { plain = !plain; paint(); }, { on: plain, tip: msg('tabletop-plain-tip'), k: 'plain' }) : null].filter(Boolean) : []));
     ask.hidden = !!s; if (!s) { const t = here(), tr = M.song.tracks[t]; ask.replaceChildren(h('h3', null, msg('tabletop-title')), h('p', null, msg('tabletop-first')), h('div', { class: 'tb-start' }, T.START.map(p => btn(p.name, null, () => begin_(p.id), { k: p.id }))), tr ? h('p', { class: 'tb-on' }, msg('tabletop-on-track', { track: tr.name })) : ''); }
     keys.hidden = !s || s.things.every(t => T.kind(t.kind).gear || T.plain(t.kind)); views.hidden = !room || !s; tray?.paint(s, plain); panel.hidden = !s;
     if (s) {
@@ -228,7 +235,7 @@ function mount(el, host) {
     paintHandles(); paintKeys(); was = M.song; stamp = key(); if (focus) { const l = [...box.querySelectorAll('[data-k]')].filter(x => x.dataset.k === focus), e = l[nth] || l[0]; if (e) e.focus({ preventScroll: true }); }
   }
   /** begin with a whole table, and look at it */
-  const begin_ = preset => { sel = ''; run('tabletop.use', { t: here(), preset }); laid(); if (room) { room.state.shown = false; room.all(true); } paint(); };
+  const begin_ = preset => { sel = ''; run('tabletop.use', { t: here(), preset }); laid(); if (room) { room.state.shown = false; nearTo = -1; inner = []; room.all(true); opens = true; } paint(); };
   const PREVIEW = T.state(T.START[0]), bare = s => { const t = s && taped(); return t ? { ...t.tape, light: s.light } : { things: [], heads: [], way: [], light: s ? s.light : 80 }; };
   const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, A.tapeNow()?.state]);
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
@@ -296,14 +303,15 @@ function mount(el, host) {
     return { d: near[0][0], hand: { what: 'peg', pick, slot: x.slot, step: j, q, id, from: xy, along: [(t[0] - l[j][0]) / w, (t[1] - l[j][1]) / w], a: f ? Math.atan2(f[1] - o.y, f[0] - o.x) : 0 } };
   };
   const worn = slot => { const n = M.status?.tabletop; return n?.more && n.more[0] === slot ? { told: n.things[slot]?.slice(3) || [], more: n.more.slice(1) } : T.asWorn(T.at(table(), slot)); };
-  const hands_ = room && { run, say, keep: (...a) => keep(...a), worn, says, stand, room, table, choose: id => choose(id, true), press, kept: () => kept(), paint: soon, hush: () => { long.hidden = true; }, linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); } }; let lingers = 0;
+  const hands_ = room && { run, say, keep: (...a) => keep(...a), worn, says, stand, room, table, choose: id => choose(id, true), press, kept: () => kept(), deeper, twice: slot => { if (nearTo !== slot && stand.hasNear(slot)) goTo('g' + slot); }, paint: soon, hush: () => { long.hidden = true; }, linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); } }; let lingers = 0;
   const piano = room && root.S88TablePiano.make(hands_), grips = room && root.S88TableGrip.make(hands_), held_ = [piano, grips]; // (a hand at a piano, and at any other instrument)
   tray = room && root.S88TableThrow.make({ run, room, table, says, stage, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } }); if (tray) stage.append(tray.box);
   const begin = ev => {
     if (!room || !table()) return; canvas.focus({ preventScroll: true }); if (tray.begin(ev, at(ev), canvas)) return; const xy = at(ev), touch = ev.pointerType === 'touch'; canvas.setPointerCapture(ev.pointerId); if (!grip && held_.some(q => q.begin(ev, xy, fingers.size > 0))) return; fingers.set(ev.pointerId, xy);
     if (fingers.size === 2) { if (hand && hand.moved) let_go(); hand = { what: 'pinch', was: [...fingers.values()] }; return; }
     if (ev.button === 2 || ev.altKey) { hand = { what: 'view', from: xy, yaw: room.state.view.yaw, pitch: room.state.view.pitch }; return; }
-    const s = table(), got = room.pick(xy[0], xy[1], touch ? 22 : 10), id = 'tb' + (++drags); hand = { what: 'pan', from: xy, last: xy, id };
+    // (near a thing, what is seen beside its waist is not it)
+    const s = table(), past = nearTo >= 0 && !stand.sees(nearTo, ...xy), near_ = room.pick(xy[0], xy[1], touch ? 22 : 10), got = past && near_?.id === 'g' + nearTo ? null : near_, id = 'tb' + (++drags); hand = { what: 'pan', from: xy, last: xy, id };
     if (!got || (got.id[0] === 'g' && T.kind(T.at(s, +got.id.slice(1)).kind).gear)) {
       const f = room.floor(xy[0], xy[1]), best = wheels(s).map(x => holeOf(x, xy, f, id, touch)).filter(q => q && (!got || q.hand.pick === got.id || q.d < (touch ? 9 : 5))).sort((a, b) => a.d - b.d)[0]; // (a hole of another wheel than the one that is under the finger: only right on it)
       if (best) { hand = best.hand; ev.preventDefault(); return; }
@@ -358,6 +366,7 @@ function mount(el, host) {
     if (g.moved) { if (g.what !== 'pan' && g.what !== 'view') let_go(); return; }
     if (ev.type !== 'pointerup' || g.what === 'pinch' || g.what === 'view' || g.what === 'turn') return;
     const t = performance.now(), twice = t - tapped < 330; tapped = twice ? 0 : t; if (twice) { if (g.pick && g.pick[0] !== 's') goTo(g.pick); else whole(); return; }
+    if (nearTo >= 0 && g.pick !== 'g' + nearTo) { outer(); if (!g.pick) return; }
     if (g.what === 'pin') { tapped = 0; choose(g.pick, true, g.id); toggle(g.slot, g.step, g.q, g.high, g.id); return; }
     if (g.what === 'peg') { tapped = 0; choose(g.pick, true, g.id); toggle(g.slot, g.step, g.q, undefined, g.id); return; }
     choose(g.pick || '');
@@ -455,6 +464,9 @@ function mount(el, host) {
     if (!live) return; if (!box.isConnected) { stop(); return; } wants = root.requestAnimationFrame(frame); if (document.hidden) return;
     if (M.song !== was) { was = M.song; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } } if (!room || stage.hidden) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs; const s = table(), n = M.status?.tabletop;
+    // (a thing that stands alone is opened near: a moment after all of it was seen. And the size of the picture may change under it)
+    if (opens && room.state.shown && s && stand.hasNear(onlyOne())) { opens = false; nearer(onlyOne(), true); } else if (opens && s && onlyOne() < 0) opens = false; else if (nearTo >= 0 && inner.length === 1 && nearAt !== sized()) nearer(nearTo, true);
+    if (nearTo >= 0 && !room.state.goal && room.state.view.d > nearD * 2.6) { nearTo = -1; inner = []; soon(); } // (gone away from it by hand)
     shove(dt); tapeNow(ms); breaks(ms); room.still(calm.matches); stand.now(s ? n : null, secs, dt, calm.matches); pins(s);
     if (!stirs(n, ms)) return; room.draw(secs);
     lightSteps(s); if (piano) piano.follow();
@@ -463,7 +475,7 @@ function mount(el, host) {
     mark(s, place);
   };
   page = { box, room, stand, choose, get sel() { return sel; }, off() { live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked); clearTimeout(said); if (room) held_.forEach(q => q.off()); for (const [n] of down) press(n, false); P.closeMenu(); P.dragging = false; if (room) { settle(); tape.end(); room.end(); } }, get grip() { return grip; } };
-  paint(); wants = root.requestAnimationFrame(frame); void shown;
+  opens = !!room && !!table(); paint(); wants = root.requestAnimationFrame(frame); void shown;
   // (an address says which table to begin with, #lab:table/in@piano-prepared. A song that has one like it keeps its own; one
   // that has another gives way, or the address would show what it does not say. Undo brings that back)
   const like = p => p.things.every(t => table().things.some(x => x.kind === t.kind));

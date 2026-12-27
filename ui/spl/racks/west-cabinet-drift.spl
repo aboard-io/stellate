@@ -9,7 +9,7 @@
 # @about Slow cycling functions and chance sweeping a complex oscillator.
 use "west200-cabinet"
 
-track.select t=2
+track.select track=2
 let r = rack("WEST CABINET DRIFT")
 style(r, "west")
 let c = cabinet200(r)
@@ -46,6 +46,6 @@ patch(c.dly.out, r.out)
 
 play(r, 2000)
 patch.value key="gain" value=-5.30
-pattern.len value=16
-note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
-say "WEST CABINET DRIFT: " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
+pattern.length value=16
+note.add notes=[[0, "A2", 16, 110]]
+say f"WEST CABINET DRIFT: {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles"

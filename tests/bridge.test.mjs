@@ -129,6 +129,17 @@ await M.stutter(false);
   M.stop(); M.transport.rec = false;
   M.standing = M.onEngineSong = undefined;
 }
+// a report that was on its way when a pattern was chosen still has the one that was left: the choice stands. An engine that goes on
+// saying so has a reason of its own, and is heard after a second
+{
+  const O = window.S88Ops, soon = ms => new Promise(r => setTimeout(r, ms)), set = (...path) => { M.song = O.applyAll(M.song, [O.set(path.slice(0, -1), path.at(-1))]); M.commit(); };
+  const t = 1, say = cur => { const st = JSON.parse(m.UTF8ToString(m._s88_status(1))); st.cur[t] = cur; for (const fn of statusFns) fn(JSON.stringify(st)); }, now = () => M.song.tracks[t].cur;
+  M.stop(); M.commit(); await soon(100); while (M.song.tracks[t].patterns.length < 2) set('tracks', t, 'patterns', M.song.tracks[t].patterns.concat(O.clone(M.song.tracks[t].patterns[0]))); await soon(400);
+  set('tracks', t, 'cur', 0); say(0); set('tracks', t, 'cur', 1); say(0); say(0);
+  check(now() === 1, 'a late report does not put back the pattern that was left');
+  say(1); say(0); check(now() === 0, 'once the engine has said the same, what it plays next is followed');
+  set('tracks', t, 'cur', 1); say(0); await soon(1100); say(0); check(now() === 0, 'and an engine that stays with its own is heard after a second');
+}
 const files = Object.keys(M.files);
 check(files.length === 9, 'M.files: ' + files.join(' '));
 console.log(failures ? 'BRIDGE TEST FAILED' : 'BRIDGE TEST PASSED');

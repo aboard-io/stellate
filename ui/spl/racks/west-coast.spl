@@ -8,11 +8,11 @@
 # @about A complex oscillator, two function generators, uncertainty and a low pass gate.
 use "west"
 
-track.select t=2
+track.select track=2
 let r = rack("WEST COAST")
 style(r, "west")
 let pan = panel(r, ["TIMBRE"], [])
-design.control k=0 label="Timbre" group="Oscillator" unit="%" tip="Fold the wave further. Listen for the bright, hollow ring."
+design.control knob=0 label="Timbre" group="Oscillator" unit="%" tip="Fold the wave further. Listen for the bright, hollow ring."
 let osc = complexosc(r, "COMPLEX OSC")
 let strike = function(r, "STRIKE", 2, 260)
 let bloom = function(r, "BLOOM", 30, 900)
@@ -29,6 +29,6 @@ patch(lpg1.out, r.out)
 
 play(r, 500)
 patch.value key="gain" value=-4.80
-pattern.len value=16
-note.add notes=[{s: 0, n: 57, l: 2, v: 110}, {s: 3, n: 64, l: 2, v: 96}, {s: 6, n: 69, l: 2, v: 100}, {s: 8, n: 60, l: 2, v: 110}, {s: 11, n: 67, l: 2, v: 96}, {s: 14, n: 72, l: 2, v: 104}]
-say "WEST COAST: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[2].name
+pattern.length value=16
+note.add notes=[[0, "A3", 2, 110], [3, "E4", 2, 96], [6, "A4", 2], [8, "C4", 2, 110], [11, "G4", 2, 96], [14, "C5", 2, 104]]
+say f"WEST COAST: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].cost} cycles on {song.tracks[2].name}"

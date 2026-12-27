@@ -1661,7 +1661,7 @@ C.defs('studios', [
       syncCodeFromTree();
       Host.say('ADDED ' + pal.label);
     } },
-  { id: 'sdk.builder.delete', args: { path: 'str?' }, label: 'REMOVE', icon: 'trash', tip: 'Remove the selected widget from the studio',
+  { id: 'sdk.builder.remove', args: { path: 'str?' }, label: 'REMOVE', icon: 'trash', tip: 'Remove the selected widget from the studio',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
     run: (c, a) => { deleteNode(String(a.path || state.sel || 'r')); syncCodeFromTree(); } },
   { id: 'sdk.builder.undo', args: {}, label: 'UNDO', icon: 'left', tip: 'Undo last layout change',

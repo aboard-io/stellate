@@ -604,7 +604,7 @@ Returns: a new list of notes in motif form.
 use "motif-time"
 let c = motif_ctx(0, "MAJOR", none, none, false, 16)
 for x in op_human([{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 28}], 0.5, c)
-  say round(x.o) + " " + round(x.vel * 127)
+  say f"{round(x.o)} {round(x.vel * 127)}"
 end
 ```
 

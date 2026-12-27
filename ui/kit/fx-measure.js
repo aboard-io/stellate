@@ -108,7 +108,7 @@ function bench(e) {
     const id = e.call('audioPut', 0, { name: 'TEST', rate: SR }, base64(new Uint8Array(x.buffer))); takes.set(name, { id, n }); return id;
   };
   const song = (u, bpm, job, id, n) => {
-    const ins = u ? { type: u.type, p: u.p, mode: u.mode || 0, mix: u.mix == null ? 100 : u.mix, gain: u.gain || 0, sync: u.sync, div: u.div, steps: u.steps == null ? 0xffff : u.steps, on: 1, key: job.beat ? 1 : -1, keyPad: -1, fir: u.fir, ir: u.ir, prog: u.micro ? 0 : -1 } : null;
+    const ins = u ? { type: u.type, p: u.p, mode: u.mode || 0, mix: u.mix == null ? 100 : u.mix, gain: u.gain || 0, sync: u.sync, div: u.div, steps: u.steps == null ? 0xffff : u.steps, on: 1, key: job.beat ? 1 : -1, keyPad: -1, fir: u.fir, rows: u.rows, ir: u.ir, prog: u.micro ? 0 : -1 } : null;
     return { v: 3, bpm, key: job.key || 0, scale: job.scale || 'MAJOR', master: 20, mix: MIX, micro: u && u.micro ? [u.micro] : [],
       scenes: [{ id: 'A', name: 'A', pats: [0] }], sections: [{ scene: 0, bars: 64, repeat: 1 }], 
       ...(job.beat && { scenes: [{ id: 'A', name: 'A', pats: [0, 0] }] }),

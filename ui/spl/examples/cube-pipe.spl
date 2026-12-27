@@ -5,4 +5,4 @@ def reed(x, y, z)
   return layer(blend(pulse_wave(0.5 - x * 0.4), "saw", y * 0.7), noise_wave(z * 0.25, 3))
 end
 let c = cube_as("PIPE", "wave", [4, 3, 2], reed)
-say "PIPE: a cube of " + str(len(c.frames)) + " waves"
+say f"PIPE: a cube of {len(c.frames)} waves"

@@ -26,7 +26,7 @@
     "pad": "The pad of a drum track, from 0. Without it, the selected one.",
     "op": "The operator, from 0. Without it, the selected one."
    },
-   "example": "track.select t=2\nsample.use group=\"CELLO\"",
+   "example": "track.select track=2\nsample.use group=\"CELLO\"",
    "see": [
     "sample.play",
     "op.sample",
@@ -37,7 +37,7 @@
   "sample.play": {
    "about": "Puts the chosen instrument on the selected operator or pad, and plays a note.",
    "needs": "a chosen instrument",
-   "example": "track.select t=2\nsample.audition group=\"CELLO\"\nsample.play",
+   "example": "track.select track=2\nsample.audition group=\"CELLO\"\nsample.play",
    "see": [
     "sample.use",
     "sample.audition"
@@ -73,7 +73,7 @@
   "sample.toKeys": {
    "about": "Puts the slices on the selected operator, one on each key from C4 up.",
    "needs": "slices from `sample.chop`, and a track that is not in DRUMS",
-   "example": "track.select t=2\nsample.audition group=\"CELLO\"\nsample.chop how=\"8 PARTS\"\nsample.toKeys",
+   "example": "track.select track=2\nsample.audition group=\"CELLO\"\nsample.chop how=\"8 PARTS\"\nsample.toKeys",
    "see": [
     "sample.toKit",
     "op.slice",
@@ -83,7 +83,7 @@
   "sample.toKit": {
    "about": "Makes the slices the drum kit of the selected track, one on each pad.",
    "needs": "slices from `sample.chop`",
-   "example": "track.select t=0\nsample.audition group=\"CELLO\"\nsample.chop how=\"8 PARTS\"\nsample.toKit",
+   "example": "track.select track=0\nsample.audition group=\"CELLO\"\nsample.chop how=\"8 PARTS\"\nsample.toKit",
    "why": "The sound engine writes the kit, and the machine that makes this page has no engine.",
    "see": [
     "sample.toKeys",
@@ -100,7 +100,7 @@
     "value": "0 to 4"
    },
    "needs": "a SAMPLE operator",
-   "example": "track.select t=2\nsample.use group=\"CELLO\"\nsample.interp value=0",
+   "example": "track.select track=2\nsample.use group=\"CELLO\"\nsample.interp value=0",
    "see": [
     "sample.era",
     "sample.codec"
@@ -115,7 +115,7 @@
     "value": "0 to 4"
    },
    "needs": "a SAMPLE operator",
-   "example": "track.select t=2\nsample.use group=\"CELLO\"\nsample.codec value=2",
+   "example": "track.select track=2\nsample.use group=\"CELLO\"\nsample.codec value=2",
    "see": [
     "sample.era",
     "sample.interp"
@@ -131,7 +131,7 @@
    },
    "changes": "the operator, and the bits and the rate of the whole sound",
    "needs": "a SAMPLE operator",
-   "example": "track.select t=2\nsample.use group=\"CELLO\"\nsample.era value=3",
+   "example": "track.select track=2\nsample.use group=\"CELLO\"\nsample.era value=3",
    "see": [
     "sample.importEra",
     "sample.interp",

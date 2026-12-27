@@ -5,8 +5,8 @@
 # @about A long ring, bowed, with the partials near the top gone flat.
 use "complex"
 
-track.select t=1
+track.select track=1
 brigade(rack("BRIGADE BOWED IRON"), {pails: 0.18, tone: 0.8, bow: 0.7, ring: 20, hard: 0.3, grit: 0.4, breath: 0.5, hiss: 0.12, leak: 0.1, second: 0.5, place: 0.37, sway: 0.3, sway_hz: 0.2, attack: 0.5, release: 2.5})
 patch.value key="gain" value=-3.00
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(36, [[0, 14, [0, 7]], [16, 14, [-2, 10]]])

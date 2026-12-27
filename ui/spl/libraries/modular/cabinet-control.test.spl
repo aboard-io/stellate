@@ -2,7 +2,7 @@ use "racks"
 use "cabinet-control"
 
 def design_()
-  return song.micro[len(song.micro) - 1]
+  return song.micro[-1]
 end
 
 test "eight stages, three rows, and the switch that plays the rows one after another"

@@ -4,8 +4,8 @@ use "music"
 song.init
 song.name value="BARK"
 song.bpm value=60
-track.select t=3
-preset.load for="patch" name="Drifting saw pad" t=3
+track.select track=3
+preset.load for="patch" name="Drifting saw pad" track=3
 pattern.double
 pattern.double
 let chord = []
@@ -13,13 +13,13 @@ for n in pitches("D3", [0, 7, 10, 14, 17])
   push(chord, {n: n, s: 0, l: 64, v: 80})
 end
 note.add notes=chord
-section.bars k=0 bars=4
+section.bars section=0 bars=4
 # the rest of the song is empty: only the tape plays
 pattern.new
 section.add
-section.bars k=1 bars=64
+section.bars section=1 bars=64
 tapeTable.use value="BARK"
 tapeTable.from value=3
 tapeTable.arm value=0
-tapeTable.press k=3 value=60
-tapeTable.spin k=3 value=1.3
+tapeTable.press thing=3 value=60
+tapeTable.spin thing=3 value=1.3

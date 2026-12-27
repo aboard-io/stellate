@@ -6,7 +6,7 @@ def corners()
 end
 
 test "a corner ranks every step of the bar once" for corner in any_of(corners()), n in any_int(3, 32)
-  expect sort(rhythm_corner(corner, n)) is range(n)
+  expect sort(rhythm_corner(corner, n)) is 0..n
 end
 
 test "the strong beats come first"
@@ -24,7 +24,7 @@ end
 
 test "halfway between two orders is an order still" for f in any_number(0, 1), turn in any_int(-16, 16)
   let mixed = rank_mix(rank_metric(16), rank_sync(16), f)
-  expect sort(mixed) is range(16)
+  expect sort(mixed) is 0..16
   expect rank_turn(rank_turn(mixed, turn), -turn) is mixed
 end
 
@@ -41,14 +41,14 @@ test "more hits keep the hits there were" for k in any_int(1, 16), y in any_int(
 end
 
 test "a rhythm's place gives the rhythm back" for hits in any_of([[0, 4, 8, 12], [0, 6, 12], [4, 12], [],
-      [2, 6, 10, 14]])
+    [2, 6, 10, 14]])
   let place = rhythm_place(hits, 16, "METRIC", "SYNC")
   expect place.miss is 0
   expect rhythm_read(16, place.at, "METRIC", "SYNC") is hits
 end
 
 test "a drum written from a place, and found there again"
-  track.select t=0
+  track.select track=0
   pattern.clear
   rhythm_make(0, [32, 0, 0])
   expect filter(song.tracks[0].patterns[0].notes, n => n.n == 0) | map(_, n => n.s) | sort() is [0, 4, 8, 12]
@@ -60,7 +60,7 @@ test "a drum written from a place, and found there again"
 end
 
 test "a part's clock"
-  track.select t=2
+  track.select track=2
   part_clock("free")
   expect song.tracks[2].clock is "FREE"
   part_clock("reset")

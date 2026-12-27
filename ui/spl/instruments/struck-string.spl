@@ -17,4 +17,4 @@ control(i, "DECAY", "How long the strings ring", 0.5, [move("s1", "loss", 0.999,
 control(i, "BRIDGE", "How much the bridge gives: the strings pass their ring between them", 0.56, [move("board", "resistance V", 0.00005, 0.002, "exp")])
 keys_for(i, 36, 96)
 i.gain = 0.3
-design.instrument inst=i
+design.instrument instrument=i

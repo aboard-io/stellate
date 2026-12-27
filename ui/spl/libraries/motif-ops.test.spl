@@ -67,7 +67,7 @@ end
 
 test "sparser has fewer, busier has more"
   let line = motif_from_stellate([{s: 0, n: 60, l: 2, v: 100}, {s: 2, n: 64, l: 2, v: 100},
-      {s: 4, n: 60, l: 4, v: 100}, {s: 10, n: 62, l: 1, v: 100}], bar())
+    {s: 4, n: 60, l: 4, v: 100}, {s: 10, n: 62, l: 1, v: 100}], bar())
   let counts = map([-2, -1, 0, 1, 2], v => len(op_dense(line, v, bar())))
   expect counts is sort(counts)
   expect counts[0] < counts[2]

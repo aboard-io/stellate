@@ -69,7 +69,7 @@ song.bpm value=98
 drums(0, "DRUMS", ["Boom kit", "Club kit", "Rhythm box kit", "Electro kit", "Twelve-bit kit, sampled", "Hand drum kit, sampled", "Lo-fi kit, sampled", "Acoustic kit, sampled", "Loud room kit, sampled", "World kit, sampled", "Chip noise kit", "Chip kit", "Standard kit, sampled", "Room kit, sampled", "Power kit, sampled", "Electronic kit, sampled", "Jazz kit, sampled", "Brush kit, sampled", "Orchestral kit, sampled", "Jazz kit, model", "Room kit, model", "Hand drum kit, model", "World kit, model"][kit_.value], 80, [0, 0, 12])
 beat("BAR", {K: grid.value[0], S: grid.value[1], C: grid.value[2], H: grid.value[3], O: grid.value[4]}, 106, 74, 118, 0)
 for p in song.tracks[0].kit as i
-  say str(i + 1) + ". " + p.name
+  say f"{i + 1}. {p.name}"
 end
 ```
 
@@ -104,12 +104,12 @@ song.name value="ONE PAD"
 song.bpm value=98
 drums(0, "DRUMS", "Boom kit", 80, [0, 0, 12])
 beat("BAR", {K: "x.....x...x.....", S: "....x.......x..x", H: "x.x.x.x.x.x.x.x."}, 106, 74, 118, 0)
-pad.select t=0 pad=0
-op.value k=0 key="ratio" value=pitch_.value + 1
-env.value where="op" k=0 key="d" value=length_.value
-op.value k=0 key="snap" value=bite_.value
+pad.select track=0 pad=0
+op.value operator=0 key="ratio" value=pitch_.value + 1
+env.value where="op" operator=0 key="d" value=length_.value
+op.value operator=0 key="snap" value=bite_.value
 patch.value key="drive" value=push_.value
-say song.tracks[0].kit[0].name + ", " + length_.value + " ms"
+say f"{song.tracks[0].kit[0].name}, {length_.value} ms"
 ```
 
 Listen to the click at the start with **Snap**, and to the length of the low note after it.
@@ -127,10 +127,10 @@ let hats_level = slider("hats_level", "Level of the hats", 0, 100, 60)
 ```
 
 ```spl
-pad.send t=0 pad=1 k=2 value=snare_room.value
-pad.pan t=0 pad=3 value=hats.value
-pad.level t=0 pad=3 value=hats_level.value
-insert.add t=0 pad=1 type="GATED"
+pad.send track=0 pad=1 send=2 value=snare_room.value
+pad.pan track=0 pad=3 value=hats.value
+pad.level track=0 pad=3 value=hats_level.value
+insert.add track=0 pad=1 type="GATED"
 say song.tracks[0].kit[1].strip
 ```
 
@@ -152,7 +152,7 @@ drums(0, "DRUMS", "Hand drum kit, sampled", 80, [10, 0, 14])
 beat("BAR", {K: "x.......x.......", S: "....x.......x..."}, 104, 70, 118, 0)
 for w in [[6, l1.value], [7, l2.value], [5, l3.value]]
   drum.length pad=w[0] value=w[1]
-  drum.hit pad=w[0] s=0
+  drum.hit pad=w[0] step=0
 end
 say song.tracks[0].patterns[0].padSteps
 ```
@@ -172,10 +172,10 @@ song.init
 song.name value="A GROOVE"
 song.bpm value=100
 drums(0, "DRUMS", "Acoustic kit, sampled", 80, [0, 0, 10])
-track.select t=0
+track.select track=0
 preset.load for="grooves" name=["Deep boom-bap", "Four on the floor", "Driving techno", "Breakbeat", "Electro", "Dembow", "Afrobeat", "One drop", "Bossa nova", "Trap", "Disco", "Funk", "Rock", "Blues shuffle", "Dub steppers", "New wave"][groove_.value]
 let p = song.tracks[0].patterns[here.pattern]
-say p.name + ": " + len(p.notes) + " hits, " + len(p.mangles) + " mangles"
+say f"{p.name}: {len(p.notes)} hits, {len(p.mangles)} mangles"
 ```
 
 ## A drum that plays a melody
@@ -203,7 +203,7 @@ one_pad.ops[0].fixed = 0
 one_pad.ops[0].env.d = ring_.value
 many.tracks[2].patch = one_pad
 song.put value=many
-phrase.put t=2 bar=1 bars=2 text="d4@2 f4@2 a4@2 d5@2 c5@2 a4@2 g4@2 a4@2 | bb4@2 a4@2 g4@2 f4@2 e4@4 d4@4"
+phrase.put track=2 bar=1 bars=2 text="d4@2 f4@2 a4@2 d5@2 c5@2 a4@2 g4@2 a4@2 | bb4@2 a4@2 g4@2 f4@2 e4@4 d4@4"
 ```
 
 Listen for the line of toms over the beat.
@@ -224,7 +224,7 @@ Table: The commands of a kit
 
 ## Notes
 
-- Pads can stop each other, as a closed hat stops an open one. The value `choke` of a pad is its group, 1 to 4, or 0 for none. After `pad.select t=0 pad=3`, the command is `patch.value key="choke" value=1`. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).
+- Pads can stop each other, as a closed hat stops an open one. The value `choke` of a pad is its group, 1 to 4, or 0 for none. After `pad.select track=0 pad=3`, the command is `patch.value key="choke" value=1`. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).
 - A drum track does not follow the chords, the key or the tuning of the song.
 
 ## Related topics

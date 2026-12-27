@@ -1152,7 +1152,7 @@ interface S88NoteApi {
 }
 declare var S88Note: S88NoteApi;
 /** SPL, the Stellate Programming Language (53): a host gives it the commands and the song */
-interface SplHost { inspect?: SplCommandCheck; suggest?(id: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; /** o: history false, for what nobody will undo */ exec(id: string, args: any, o?: { history?: boolean }): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** what the script is called, in an error's list of calls */ file?: string; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number; /** functions the host adds, any name the script makes itself going first */ natives?: Record<string, SplNative>; /** a function's first call in a run, by name (lib::name) */ touch?(name: string): void; /** an EXPECT was judged */ expected?(): void; /** undo, for EXPECT ... CHANGES */ past?: { mark(): number; back(to: number): void; forward(n: number): void } }
+interface SplHost { inspect?: SplCommandCheck; /** a script's arguments as the commands take them, or what is wrong with them */ args?(id: string, args: any): { args: any, error?: string }; suggest?(id: string): string; /** the command some words are for */ meant?(words: string[]): string; /** how to write what a command is given, where its name was left out */ unnamed?(id: string, said: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; /** o: history false, for what nobody will undo */ exec(id: string, args: any, o?: { history?: boolean }): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; /** the names of the libraries there are, for one spelt nearly right */ libs?(): string[] | Promise<string[]>; here?(): Record<string, any>; /** what the script is called, in an error's list of calls */ file?: string; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number; /** functions the host adds, any name the script makes itself going first */ natives?: Record<string, SplNative>; /** a function's first call in a run, by name (lib::name) */ touch?(name: string): void; /** an EXPECT was judged */ expected?(): void; /** undo, for EXPECT ... CHANGES */ past?: { mark(): number; back(to: number): void; forward(n: number): void } }
 interface SplResult { studio?:boolean; ok: boolean; error?: string; line?: number; out: string[]; cmds: number; steps: number; /** the calls an error came through, the innermost first */ stack?: string; frames?: { fn: string, file: string, line: number }[]; /** what an EXPECT wanted and got */ expect?: { want: string, got: string, note?: string }; /** a function of the run called, as call() does */ call?(f: any, args: any[]): any }
 interface SplTransition { mode:string; steps:{op:string; parts:number}[] }
 interface SplMetadata { title?: string; icon?: string; about?: string; author?: string; pad?: string; gallery?: string; section?: string; factory?: string; insert?: string; revision?: string }
@@ -1176,6 +1176,8 @@ interface S88SplApi {
   nextIndent(line: string): string;
   nearby(name: string, pool: string[]): string;
   commandCheck(argsOf: (id: string) => string[] | null, all: () => string[]): SplCommandCheck;
+  /** a pitch as it is written, or a pad where pads are given */ pitchOf(w: any, pads: any[] | null, where: string): number;
+  /** the notes a command is given, rows made maps */ notesOf(notes: any[], pads: any[] | null): any[];
   metadata(src: string, fail?: (reason:string)=>void): SplMetadata;
   transitionIssue(p:ReturnType<S88SplApi['parse']>,ops:string[],pads?:{name:string;op?:string}[]):{line:number;error:string}|null;
   transition(p: ReturnType<S88SplApi['parse']>): SplTransition | null;
@@ -1239,6 +1241,8 @@ interface S88SplTestApi {
 declare var S88SplTest: S88SplTestApi;
 /** SPL laid out: one way to indent and space it (ui/os/core/spl-fmt.js) */
 declare var S88SplFmt: { format(src: string): string };
+/** what is wrong or left over in a script, said without running it (ui/os/core/spl-lint.js) */
+declare var S88SplLint: { lint(src: string, host: any): { line: number, rule: string, bad: boolean, text: string }[] };
 /** an effect's program compiled to WebAssembly (ui/os/core/micro-wasm.js) */
 declare var S88MicroWasm: { canCompile(prog: any): boolean; emit(prog: any, o?: { srate?: number, simd?: boolean }): Uint8Array; compile(prog: any, o?: { srate?: number, simd?: boolean }): any; SUPPORTED_OPS: string[] };
 /** a picture program as a GPU shader (ui/os/video/pix-shader.js) */
@@ -1278,7 +1282,7 @@ interface FaceControl {
   label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'choice' | 'powers' | 'switch'; low: number; high: number;
 }
 /** an effect's picture (docs/PICTURES.md): the five kinds, and what a handle does on one */
-type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field' | 'dip' | 'loudness' | 'curve' | 'harmonics' | 'filter' | 'contour' | 'notes' | 'surgical' | 'furnace';
+type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field' | 'dip' | 'loudness' | 'curve' | 'harmonics' | 'filter' | 'contour' | 'notes' | 'surgical' | 'furnace' | 'mortar' | 'sawmill' | 'camshaft';
 type PictureRole = 'across' | 'up' | 'shade' | 'width';
 /** a handle line: the knob (its name and its place in the knob list) and its role */
 interface PictureHandle { knob: string; k: number; role: PictureRole }
@@ -1300,10 +1304,10 @@ interface EffectParam extends FaceControl { movable: boolean; id: string; k: num
 interface EffectSheet {
   name: string; about: string; family: string; main: number; out: number[]; groups: { label: string; knobs: number[] }[]; params: EffectParam[];
   picture: { kind: PictureKind; handles: PictureHandle[] } | null; beside: { kind: PictureKind; handles: PictureHandle[] } | null;
-  live: string[]; listen: number | null; input: { label: string; optional: boolean } | null; presets: { name: string; values: Record<number, number> }[];
+  live: string[]; listen: number | null; input: { label: string; optional: boolean } | null; presets: { name: string; values: Record<number, number>; rows?: string[] }[]; /** its lanes of steps, by name, and their text as it starts */ rows: { id: string; label: string; text: string }[];
   /** the engine's own name for it, where its sound is there and not in the file */ native: string;
 }
-interface EffectFace { /** the engine's own name for it, where its sound is there */ native?: string; family?: string; main?: number; listen?: number; live?: string[]; input?: { label: string; optional: boolean }; groups?: { label: string; knobs: number[] }[]; presets?: { name: string; values: Record<number, number> }[]; beside?: { kind: PictureKind; handles: PictureHandle[] }; /** its SETTING cube (`cube`): three knobs, each with its read rule */ cube?: { k: number, rule: string }[]; picture?: { kind: PictureKind; handles: PictureHandle[] }; beats?:number; startBeat?:number; stereo?:boolean; bands?:boolean; wave?:boolean; spectrumHz?:number; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
+interface EffectFace { /** the engine's own name for it, where its sound is there */ native?: string; family?: string; main?: number; listen?: number; live?: string[]; input?: { label: string; optional: boolean }; groups?: { label: string; knobs: number[] }[]; presets?: { name: string; values: Record<number, number>; rows?: string[] }[]; rows?: { id: string; label: string; text: string }[]; beside?: { kind: PictureKind; handles: PictureHandle[] }; /** its SETTING cube (`cube`): three knobs, each with its read rule */ cube?: { k: number, rule: string }[]; picture?: { kind: PictureKind; handles: PictureHandle[] }; beats?:number; startBeat?:number; stereo?:boolean; bands?:boolean; wave?:boolean; spectrumHz?:number; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
 /** an effect's signal path (ui/os/core/spl-path.js) */
 interface PathBox { id: number; line: number; name: string; op: string; kind: string; knobs: string[]; keeps: boolean; group: number }
 interface PathWire { from: number; to: number; back: boolean }

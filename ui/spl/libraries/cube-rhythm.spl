@@ -40,7 +40,7 @@ def rank_digits(n)
     push(fs, m)
   end
   let out = []
-  for i in range(n)
+  for i in 0..n
     let rest = i
     let stride = n
     let r = 0
@@ -61,7 +61,7 @@ end
 def rank_take(rank, dist, i, k)
   let n = len(rank)
   rank[i] = k
-  for j in range(n)
+  for j in 0..n
     let d = min(rank_mod(j - i, n), rank_mod(i - j, n))
     if d < dist[j]
       dist[j] = d
@@ -86,7 +86,7 @@ def rank_far(n, first, prefer)
   end
   while k < n
     let best = -1
-    for i in range(n)
+    for i in 0..n
       if rank[i] < 0
         if best < 0 or dist[i] > dist[best] or (dist[i] == dist[best] and prefer[i] < prefer[best])
           best = i
@@ -133,9 +133,9 @@ def rank_hits(hits, n)
     on[rank_mod(round(h), n)] = true
   end
   let rank = []
-  for i in range(n)
+  for i in 0..n
     let r = 0
-    for j in range(n)
+    for j in 0..n
       if (on[j] and not on[i]) or (on[j] == on[i] and m[j] < m[i])
         r = r + 1
       end
@@ -169,7 +169,7 @@ def rhythm_corner(spec, n)
     end
     return rank_euclid(n, min(n, max(0, num(w[1]))), t)
   end
-  fail "A corner is METRIC, SYNC, \"EUCLID k\", \"EUCLID k t\" or a list of steps: not " + str(spec)
+  fail f"A corner is METRIC, SYNC, \"EUCLID k\", \"EUCLID k t\" or a list of steps: not {spec}"
 end
 
 # two rankings mixed, F from 0 (all A) to 1 (all B); ties go A's way
@@ -180,9 +180,9 @@ def rank_mix(a, b, f)
     push(sc, (1 - f) * r + f * b[i])
   end
   let rank = []
-  for i in range(n)
+  for i in 0..n
     let r = 0
-    for j in range(n)
+    for j in 0..n
       if sc[j] < sc[i] or (sc[j] == sc[i] and a[j] < a[i])
         r = r + 1
       end
@@ -233,11 +233,11 @@ def rhythm_place(hits, n, a, b)
   let ra = rhythm_corner(a, n)
   let rb = rhythm_corner(b, n)
   let mixes = []
-  for y in range(0, 129, 4)
+  for y in 0..129 by 4
     push(mixes, rank_mix(ra, rb, min(127, y) / 127))
   end
   let best = {at: [x, 0, 0], miss: n + 1}
-  for t in range(n)
+  for t in 0..n
     for mixed in mixes as k
       let miss = 0
       for s in rank_play(rank_turn(mixed, t), d)
@@ -280,25 +280,25 @@ end
 # the same between corners A and B (names: METRIC, SYNC, "EUCLID k t", "PATTERN name")
 def rhythm_make_from(row, place, a, b)
   if here.track >= 0 and song.tracks[here.track].mode == 3
-    rhythm.make pad=row x=place[0] y=place[1] z=place[2] a=a b=b
+    rhythm.make pad=row x=place[0] y=place[1] z=place[2] from=a to=b
   else
-    rhythm.make n=row x=place[0] y=place[1] z=place[2] a=a b=b
+    rhythm.make steps=row x=place[0] y=place[1] z=place[2] from=a to=b
   end
 end
 
 # one hit more (D 1) or fewer (D -1), from the bar's nearest place
 def sweep_density(row, d)
   if here.track >= 0 and song.tracks[here.track].mode == 3
-    rhythm.density pad=row d=d
+    rhythm.density pad=row by=d
   else
-    rhythm.density n=row d=d
+    rhythm.density steps=row by=d
   end
 end
 
 # the chosen pattern's notes timed and weighted by feel A, F per cent of the way to feel B (STRAIGHT, SWING, PUSH,
 # "LAID BACK", ACCENT)
 def feel_mix(a, b, f)
-  rhythm.feel a=a b=b f=f
+  rhythm.feel from=a to=b amount=f
 end
 
 # the chosen track's patterns at a section: "RESET" start again, "FREE" carry on counting from the song's start

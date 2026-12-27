@@ -8,8 +8,8 @@ let scale = ["g3", "a3", "c4", "d4", "e4", "g4", "a4", "c5", "d5", "e5", "g5"]
 let place = 7
 let words = []
 
-for i in range(32)
-  push(words, scale[place] + "@4")
+for i in 0..32
+  push(words, f"{scale[place]}@4")
   # a step up or a step down. At the end of the scale it turns round
   let step = randint(0, 1) * 2 - 1
   if place + step < 0 or place + step >= len(scale)
@@ -19,7 +19,7 @@ for i in range(32)
 end
 
 let example = {
-name: "A random walk",
+  name: "A random walk",
   kind: "music by chance",
   place: "Everywhere",
   region: "Everywhere",

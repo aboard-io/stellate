@@ -143,7 +143,7 @@ module.exports = (H, assert) => {
     }),
     'sung: a clip cut, copied and turned round by its own commands keeps notes that fit': ready(() => {
       run('sung.snap'); const want = notes(); run('clip.split', { k: 0, at: 20 }); assert.equal(M.song.tracks[t].clips.length, 2); for (const x of M.song.tracks[t].clips) assert.deepEqual(x.sung.notes, want);
-      const plays = k => { const c = C.ctx(); return A.sung.played(c, clip(k)); }; assert.deepEqual([plays(0), plays(1)], [[0], [1, 2, 3]]); run('clip.dup', { k: 1 }); run('clip.reverse', { k: 2 }); assert.deepEqual(clip(2).sung.notes, want); assert.deepEqual(plays(2), [1, 2, 3]); valid();
+      const plays = k => { const c = C.ctx(); return A.sung.played(c, clip(k)); }; assert.deepEqual([plays(0), plays(1)], [[0], [1, 2, 3]]); run('clip.duplicate', { k: 1 }); run('clip.reverse', { k: 2 }); assert.deepEqual(clip(2).sung.notes, want); assert.deepEqual(plays(2), [1, 2, 3]); valid();
       run('sung.move', { k: 1, notes: [2], to: 70 }); assert.equal(N.notes(clip(0))[2].to, want[2].to, 'one clip’s notes are its own');
     }),
     'sung: a comp’s part, a part of notes and a missing recording are refused in words': ready(() => {

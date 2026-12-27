@@ -37,7 +37,7 @@ def struck(m, ratios, loud, dull, damp, bend)
   set(bf, "fall", 0.12)
   set(bf, "shape", -0.7)
   wire(trig, bf, 0)
-  let push = formula(m, "push", "A + B * " + str(bend), {})
+  let push = formula(m, "push", f"A + B * {bend}", {})
   wire(ten, push, 0)
   wire(bf, push, 1)
   let pc = node(m, "pc", "CONTROL", {}, {}, {})
@@ -46,15 +46,15 @@ def struck(m, ratios, loud, dull, damp, bend)
   let sum = ""
   for x in ratios as k
     let q = str(k + 1)
-    let f = node(m, "f" + q, "Cx", {}, {}, {})
+    let f = node(m, f"f{q}", "Cx", {}, {}, {})
     set(f, "b", x)
     wire(base, f, 0)
-    let w = formula(m, "w" + q, "A * sine(B * " + str(round(x * 50) / 100) + ") * " + str(loud[k]), {})
+    let w = formula(m, f"w{q}", f"A * sine(B * {round(x * 50) / 100}) * {loud[k]}", {})
     wire(hit, w, 0)
     wire(place, w, 1)
-    let res = formula(m, "r" + q, "1 - (A * A * 0.05 + 0.0004) * " + str(dull[k]), {})
+    let res = formula(m, f"r{q}", f"1 - (A * A * 0.05 + 0.0004) * {dull[k]}", {})
     wire(ds, res, 0)
-    let b = node(m, "b" + q, "SVF", {}, {}, {})
+    let b = node(m, f"b{q}", "SVF", {}, {}, {})
     set(b, "mode", 1)
     wire(w, b, 0)
     wire(f, b, 1)
@@ -62,7 +62,7 @@ def struck(m, ratios, loud, dull, damp, bend)
     if k == 0
       sum = b
     else
-      sum = two(m, "t" + q, "ADD", sum, b)
+      sum = two(m, f"t{q}", "ADD", sum, b)
     end
   end
   let o = level(m, "out", sum, "OUT", 0.8)
@@ -134,24 +134,24 @@ def throat(r, name)
   let sum = ""
   for q in [["A * 560 + 270 + B * 0", 1], ["B * 1500 + 750 + A * 150", 0.65], ["B * 500 + 2400 + A * 0", 0.35], ["3600 + A * 0 + B * 0", 0.2]] as k
     let n = str(k + 1)
-    let f = formula(m, "f" + n, q[0], {})
+    let f = formula(m, f"f{n}", q[0], {})
     wire(js, f, 0)
     wire(ts, f, 1)
-    let fc = node(m, "fc" + n, "CONTROL", {}, {}, {})
+    let fc = node(m, f"fc{n}", "CONTROL", {}, {}, {})
     wire(f, fc, 0)
-    let h = node(m, "h" + n, "HERTZ", {}, {}, {})
-    wire(two(m, "fz" + n, "C/", fc, size), h, 0)
-    let b = node(m, "b" + n, "BANDPASS", {}, {}, {})
+    let h = node(m, f"h{n}", "HERTZ", {}, {}, {})
+    wire(two(m, f"fz{n}", "C/", fc, size), h, 0)
+    let b = node(m, f"b{n}", "BANDPASS", {}, {}, {})
     set(b, "q", [5, 9, 11, 12][k])
     wire(air, b, 0)
     wire(h, b, 1)
-    let g = node(m, "g" + n, "GAIN", {}, {}, {})
+    let g = node(m, f"g{n}", "GAIN", {}, {}, {})
     set(g, "amt", q[1] * 2.4)
     wire(b, g, 0)
     if k == 0
       sum = g
     else
-      sum = two(m, "t" + n, "ADD", sum, g)
+      sum = two(m, f"t{n}", "ADD", sum, g)
     end
   end
   let o = level(m, "out", sum, "OUT", 0.8)
@@ -187,24 +187,24 @@ def pipe(r, name)
   wire(v, vc, 0)
   let base = two(m, "base", "Cx", hz, octaves(m, "up", vc))
   let sum = ""
-  for k in range(4)
+  for k in 0..4
     let q = str(k + 1)
-    let f = node(m, "f" + q, "Cx", {}, {}, {})
+    let f = node(m, f"f{q}", "Cx", {}, {}, {})
     set(f, "b", k + 1)
     wire(base, f, 0)
-    let b = node(m, "b" + q, "SVF", {}, {}, {})
+    let b = node(m, f"b{q}", "SVF", {}, {}, {})
     set(b, "mode", 1)
     set(b, "res", 0.96)
     wire(air, b, 0)
     wire(f, b, 1)
-    let w = formula(m, "w" + q, ["1 - A * 0.8 + B * 0", "(0.15 + A * 0.9) * (1 - B)", "0.12 + A * 0.2 + B * 0.2", "(0.05 + A * 0.25) * (1 - B)"][k], {})
+    let w = formula(m, f"w{q}", ["1 - A * 0.8 + B * 0", "(0.15 + A * 0.9) * (1 - B)", "0.12 + A * 0.2 + B * 0.2", "(0.05 + A * 0.25) * (1 - B)"][k], {})
     wire(ten, w, 0)
     wire(stop, w, 1)
-    let g = two(m, "g" + q, "MULT", b, w)
+    let g = two(m, f"g{q}", "MULT", b, w)
     if k == 0
       sum = g
     else
-      sum = two(m, "t" + q, "ADD", sum, g)
+      sum = two(m, f"t{q}", "ADD", sum, g)
     end
   end
   let o = level(m, "out", sum, "OUT", 0.8)

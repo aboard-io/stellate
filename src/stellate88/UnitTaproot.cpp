@@ -12,7 +12,7 @@ struct Taproot : MonoUnit {
     enum { Tune, Bend, Glide, Freq2, Wave1, Wave2, Vol1, Vol2, Root1, Root2, Root3, Root4, Rv1, Rv2, Rv3, Rv4, Cut, Res, EnvAmt, Keys, Fa, Fd, La, Ld, Run, Clock, Ring1, Ring2, Ring3, Ring4, To1, To2, To3, To4, SA1, SA2, SA3, SA4, SB1, SB2, SB3, SB4, Range, Into1, Into2, Scale, Volume };
     static constexpr double JUST12[12] = { 0, 1.1173, 2.0391, 3.1564, 3.8631, 4.9804, 5.9022, 7.0196, 8.1369, 8.8436, 9.9609, 10.8827 }; // (in semitones: 16/15, 9/8, 6/5, 5/4, 4/3, 45/32, 3/2, 8/5, 5/3, 16/9, 15/8)
     Vco v[2], r[4]; int turns[4] = {}, div[4] = { 2, 3, 2, 3 }, divTo[4] = { 2, 3, 2, 3 }; TransistorLadder ladder; Blow filt, loud; Slew lv[6], k, vol; double inc[2] = {}, to[2] = {}, g = 0, gTo = 0, freq2 = 0, cut = 9, eA = 0, keys = 0, seq[2] = {}; int step[2] = {}, ringOf[4] = {}, goes[4] = {}, wave[2] = {}, scale = 0, into[2] = {}; long long tick0 = 0, seen = -1; bool run = true, fresh = false; double fired = 0, lit[4] = {};
-    void reset() override { rest(); for (int i = 0; i < 2; ++i) { v[i] = Vco(); v[i].ph = .3 * i; drift[i].reset(uint32_t(91 + i), 1.5); step[i] = 0; } for (int i = 0; i < 4; ++i) { r[i] = Vco(); turns[i] = 0; lit[i] = 0; r[i].ph = v[i / 2].ph / 2; } ladder = TransistorLadder(); ladder.lean = .03; ladder.fb.set(0, TAU * 12, 2 * sr); filt = loud = Blow(); seen = -1; }
+    void reset() override { anew(*this); rest(); for (int i = 0; i < 2; ++i) { v[i] = Vco(); v[i].ph = .3 * i; drift[i].reset(uint32_t(91 + i), 1.5); step[i] = 0; } for (int i = 0; i < 4; ++i) { r[i] = Vco(); turns[i] = 0; lit[i] = 0; r[i].ph = v[i / 2].ph / 2; } ladder = TransistorLadder(); ladder.lean = .03; ladder.fb.set(0, TAU * 12, 2 * sr); filt = loud = Blow(); seen = -1; }
     void start(const NoteOn& n) override { if (!gate || !n.slur) fresh = true; gate = true; quiet = 0; }
     double tuned(double s) const {
         if (scale == 0) return s; const double o = std::floor(s / 12), in = s - 12 * o; static const int WHITE[8] = { 0, 2, 4, 5, 7, 9, 11, 12 };
@@ -35,17 +35,17 @@ struct Taproot : MonoUnit {
         for (int i = 0; i < 4; ++i) { const int o = i / 2; divTo[i] = std::clamp(1 + choice(in, Root1 + i, 15) + (into[o] >= 1 && span > 0 ? int(std::lround(-seq[o] / span * 8)) : 0), 1, 16); }
         freq2 = in[Freq2]; const double off[2] = { tuned(into[0] != 1 ? seq[0] : 0), tuned(freq2 + (into[1] != 1 ? seq[1] : 0)) }; for (int i = 0; i < 2; ++i) semis[i] = off[i] / 12;
         cut = s88m::log2(double(in[Cut])); eA = 8 * in[EnvAmt]; keys = in[Keys]; k.set(4.6 * in[Res], first); filt.set(in[Fa], in[Fd], sr / 4); loud.set(in[La], in[Ld], sr); vol.set(in[Volume], first);
-        held = c.held; if (!c.held) gate = false; else if (!gate) { gate = true; fresh = true; } if (!ladder.sane()) half.reset(); if (first) { move(true); first = false; }
+        inK = analog::step(.00103, sr); outK = analog::step(.01735, sr); held = c.held; if (!c.held) gate = false; else if (!gate) { gate = true; fresh = true; } if (!ladder.sane()) half.reset(); if (first) { move(true); first = false; }
     }
-    double semis[2] = {}; bool held = false; double shut = 1;
+    double semis[2] = {}; bool held = false; double shut = 1, inK = .02, outK = .0012;
     void move(bool now) {
         slide(); for (int i = 0; i < 2; ++i) to[i] = stepOf(pitch + semis[i] + drift[i].at() / 1200); gTo = gOf(std::min(14.3, cut + keys * (pitch - C4) + eA * filt.run())); for (double& x : lit) x *= .9994; if (now) { inc[0] = to[0]; inc[1] = to[1]; g = gTo; }
     }
     static double width(int w) { return w == 2 ? .18 : .5; }
     void end(const float*, float* o) override {
         if (tick == 0) move(false); tick = (tick + 1) & 3; for (int i = 0; i < 2; ++i) inc[i] += (to[i] - inc[i]) * .3; g += (gTo - g) * .4;
-        double l[6]; for (int i = 0; i < 6; ++i) l[i] = lv[i].run(); const double kk = k.run(), w = dice.draw(); double y[2];
-        shut += ((held ? 1 : 0) - shut) * (held ? .02 : .0012); const double e = loud.run() * shut;
+        double l[6]; for (int i = 0; i < 6; ++i) l[i] = lv[i].run(); const double kk = k.run(), w = white_(); double y[2];
+        shut += ((held ? 1 : 0) - shut) * (held ? inK : outK); const double e = loud.run() * shut;
         for (int j = 0; j < 2; ++j) {
             double m = 1e-5 * w; for (int i = 0; i < 2; ++i) { Vco& a = v[i]; a.saw = wave[i] == 0; a.pulse = wave[i] != 0; m += l[i] * a.run(inc[i], width(wave[i])); }
             for (int i = 0; i < 4; ++i) { // a root turns round with its oscillator, once in DIV of its turns

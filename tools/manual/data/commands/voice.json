@@ -18,7 +18,7 @@
     "value": "The number of singers."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.singers value=3",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.singers value=3",
    "see": [
     "voice.harmony",
     "voice.spread",
@@ -32,7 +32,7 @@
     "value": "0 all alike, 1 men and women."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.engine value=6\nvoice.singers value=8\nvoice.mixed value=1",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.engine value=6\nvoice.singers value=8\nvoice.mixed value=1",
    "see": [
     "voice.singers",
     "voice.engine"
@@ -44,7 +44,7 @@
     "value": "0 UNISON, 1 OCTAVES, 2 FIFTHS, 3 TRIAD, 4 SPREAD."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.singers value=3\nvoice.harmony value=3",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.singers value=3\nvoice.harmony value=3",
    "see": [
     "voice.singers",
     "voice.just"
@@ -57,11 +57,11 @@
    },
    "needs": "a VOICE operator",
    "changes": "the voice type, the length of the throat, and every value that the `voice.own` commands set",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.type value=2",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.type value=2",
    "see": [
     "voice.engine",
     "voice.style",
-    "voice.own.len",
+    "voice.own.length",
     "preset.load"
    ]
   },
@@ -72,7 +72,7 @@
    },
    "needs": "a VOICE operator",
    "notes": "It clears the engines that `voice.singerEngine` gave to single singers.",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.engine value=1",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.engine value=1",
    "see": [
     "voice.singerEngine",
     "voice.style",
@@ -90,7 +90,7 @@
     "value": "0 to 5"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.singers value=2\nvoice.singerEngine s=1 value=1",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.singers value=2\nvoice.singerEngine singer=1 value=1",
    "see": [
     "voice.engine",
     "voice.singers"
@@ -102,7 +102,7 @@
     "value": "0 CLASSICAL, 1 POP, 2 INTIMATE, 3 BELT, 4 SOUL, 5 ROCK, 6 TUNED, 7 COUNTRY, 8 FLAT, 9 SPOKEN. FLAT and SPOKEN speak the words."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.style value=3",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.style value=3",
    "see": [
     "voice.type",
     "voice.effort",
@@ -115,7 +115,7 @@
     "value": "0 PULSE, the pulse of a real voice, or 1 WAVE, a wave cube."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.glottis value=1",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.glottis value=1",
    "see": [
     "voice.wave",
     "voice.wavePos",
@@ -128,7 +128,7 @@
     "value": "The place in the list of [wave cubes](ref-wavetables.md), counted from 0."
    },
    "needs": "a VOICE operator with `voice.glottis` at 1",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.glottis value=1\nvoice.wave value=13",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.glottis value=1\nvoice.wave value=13",
    "see": [
     "voice.wavePos",
     "voice.glottis"
@@ -140,7 +140,7 @@
     "value": "The place, where 0 is the first frame and 127 the last."
    },
    "needs": "a VOICE operator with `voice.glottis` at 1",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.glottis value=1\nvoice.wavePos value=60",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.glottis value=1\nvoice.wavePos value=60",
    "see": [
     "voice.wave",
     "voice.glottis"
@@ -152,7 +152,7 @@
     "value": "The distance. Less than 0 moves toward EE, and more than 0 toward OO."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.vowel value=-20",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.vowel value=-20",
    "see": [
     "voice.square",
     "voice.open",
@@ -168,7 +168,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.cons value=60",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.cons value=60",
    "see": [
     "voice.diction",
     "voice.breath"
@@ -183,7 +183,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.breath value=40",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.breath value=40",
    "see": [
     "voice.rd",
     "voice.own.breath"
@@ -198,7 +198,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.rate value=80",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.rate value=80",
    "see": [
     "voice.own.speed",
     "voice.diction"
@@ -213,7 +213,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.vib value=50",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.vib value=50",
    "see": [
     "voice.vibRate",
     "voice.vibDelay",
@@ -229,7 +229,7 @@
     "value": "Hz"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.vibRate value=6.2",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.vibRate value=6.2",
    "see": [
     "voice.vib",
     "voice.vibDelay"
@@ -244,7 +244,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.engine value=6\nvoice.phrasing value=50",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.engine value=6\nvoice.phrasing value=50",
    "see": [
     "voice.engine",
     "voice.vib"
@@ -258,7 +258,7 @@
     "most": "The highest note that she sings. The notes over it go down an octave. Without it, every note stays."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.sung t=6 as=\"FOLK\"",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.sung track=6 as=\"FOLK\"",
    "see": [
     "voice.engine",
     "voice.phrasing"
@@ -273,7 +273,7 @@
     "value": "ms"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.vibDelay value=600",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.vibDelay value=600",
    "see": [
     "voice.vib",
     "voice.vibRate"
@@ -288,13 +288,13 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.vibReg value=30",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.vibReg value=30",
    "see": [
     "voice.vib",
     "voice.own.wobble"
    ]
   },
-  "voice.len": {
+  "voice.length": {
    "about": "Sets the length of the singer's throat. A short one sounds small and young, a long one large.",
    "args": {
     "value": "The length. 0 is the length that the voice has."
@@ -306,9 +306,9 @@
     "value": "13 to 19, or 0"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.len value=14.5",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.length value=14.5",
    "see": [
-    "voice.own.len",
+    "voice.own.length",
     "voice.type"
    ]
   },
@@ -318,7 +318,7 @@
     "value": "0.3 is pressed and bright, and 2.7 is loose and breathy."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.rd value=1.8",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.rd value=1.8",
    "see": [
     "voice.breath",
     "voice.effort",
@@ -334,7 +334,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.effort value=75",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.effort value=75",
    "see": [
     "voice.shape",
     "voice.ring",
@@ -350,7 +350,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.ring value=50",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.ring value=50",
    "see": [
     "voice.effort",
     "voice.style"
@@ -362,7 +362,7 @@
     "value": "0 is as the vowel has it. More than 0 opens the jaw."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.open value=30",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.open value=30",
    "see": [
     "voice.tongue",
     "voice.vowel",
@@ -375,7 +375,7 @@
     "value": "0 is as the vowel has it. More than 0 moves the tongue forward, toward EE, and less than 0 moves it back."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.tongue value=-20",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.tongue value=-20",
    "see": [
     "voice.open",
     "voice.vowel"
@@ -390,7 +390,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.nasal value=40",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.nasal value=40",
    "see": [
     "voice.own.nasal",
     "voice.open"
@@ -405,7 +405,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.growl value=40",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.growl value=40",
    "see": [
     "voice.fry",
     "voice.own.growl"
@@ -420,7 +420,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.fry value=40",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.fry value=40",
    "see": [
     "voice.growl",
     "voice.own.jitter"
@@ -435,7 +435,7 @@
     "value": "semitones"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.coarse value=-12",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.coarse value=-12",
    "see": [
     "voice.fine",
     "voice.own.keep"
@@ -450,7 +450,7 @@
     "value": "cents"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.fine value=-10",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.fine value=-10",
    "see": [
     "voice.coarse",
     "voice.own.sharp"
@@ -465,7 +465,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.scoop value=40",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.scoop value=40",
    "see": [
     "voice.overshoot",
     "voice.legato",
@@ -481,7 +481,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.overshoot value=10",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.overshoot value=10",
    "see": [
     "voice.scoop",
     "voice.legato"
@@ -496,7 +496,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.legato value=80",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.legato value=80",
    "see": [
     "voice.scoop",
     "voice.overshoot"
@@ -511,7 +511,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.diction value=80",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.diction value=80",
    "see": [
     "voice.cons",
     "voice.rate"
@@ -526,7 +526,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.whistle value=70",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.whistle value=70",
    "see": [
     "voice.wharm",
     "voice.own.whistle"
@@ -538,7 +538,7 @@
     "value": "The harmonic, where 2 is an octave above the note."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.whistle value=70\nvoice.wharm value=10",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.whistle value=70\nvoice.wharm value=10",
    "see": [
     "voice.whistle"
    ]
@@ -552,7 +552,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.shape value=70",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.shape value=70",
    "see": [
     "voice.effort",
     "voice.open",
@@ -568,7 +568,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.singers value=3\nvoice.harmony value=3\nvoice.just value=100",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.singers value=3\nvoice.harmony value=3\nvoice.just value=100",
    "see": [
     "voice.harmony",
     "tunings"
@@ -583,7 +583,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.singers value=4\nvoice.scatter value=10",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.singers value=4\nvoice.scatter value=10",
    "see": [
     "voice.spread",
     "voice.inhale",
@@ -599,7 +599,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.singers value=4\nvoice.spread value=40",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.singers value=4\nvoice.spread value=40",
    "see": [
     "voice.scatter",
     "voice.blend"
@@ -614,7 +614,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.singers value=4\nvoice.blend value=20",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.singers value=4\nvoice.blend value=20",
    "see": [
     "voice.spread",
     "voice.singers"
@@ -629,7 +629,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.singers value=4\nvoice.stage value=80",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.singers value=4\nvoice.stage value=80",
    "see": [
     "voice.singers",
     "voice.blend"
@@ -644,7 +644,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.inhale value=50",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.inhale value=50",
    "see": [
     "voice.scatter",
     "voice.breath"
@@ -654,7 +654,7 @@
    "about": "Chooses a point in the vowel square. Every vowel is pulled toward it.",
    "needs": "a VOICE operator",
    "notes": "When the pull is 0, the command sets it to 100.",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.square x=100 y=30",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.square x=100 y=30",
    "see": [
     "voice.pull",
     "voice.aimPoint",
@@ -670,7 +670,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.square x=100 y=30\nvoice.pull value=50",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.square x=100 y=30\nvoice.pull value=50",
    "see": [
     "voice.square",
     "voice.aimPoint"
@@ -679,7 +679,7 @@
   "voice.aim": {
    "about": "Starts to aim a path in the vowel square, where each click adds a point. Used again, it ends.",
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.aim",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.aim",
    "see": [
     "voice.aimPoint",
     "voice.pathOn"
@@ -689,7 +689,7 @@
    "about": "Adds a point to the path of the vowel, and turns the path on. Each note moves through the points, 400 ms for each.",
    "needs": "a VOICE operator",
    "notes": "A path has up to 8 points.",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.aimPoint x=30 y=100\nvoice.aimPoint x=110 y=40",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.aimPoint x=30 y=100\nvoice.aimPoint x=110 y=40",
    "see": [
     "voice.leg",
     "voice.pathLoop",
@@ -699,7 +699,7 @@
   "voice.pathOn": {
    "about": "Turns the path of the vowel on or off.",
    "needs": "a VOICE operator with a path",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.aimPoint x=30 y=100\nvoice.pathOn",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.aimPoint x=30 y=100\nvoice.pathOn",
    "see": [
     "voice.aimPoint",
     "voice.pathClear"
@@ -714,7 +714,7 @@
     "value": "0 to 2"
    },
    "needs": "a VOICE operator with a path",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.aimPoint x=30 y=100\nvoice.pathLoop value=2",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.aimPoint x=30 y=100\nvoice.pathLoop value=2",
    "see": [
     "voice.leg",
     "voice.aimPoint"
@@ -727,7 +727,7 @@
     "steps": "The number of steps, each 6 percent of the time. Less than 0 makes the leg shorter."
    },
    "needs": "a VOICE operator with a path",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.aimPoint x=30 y=100\nvoice.leg k=0 steps=6",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.aimPoint x=30 y=100\nvoice.leg leg=0 steps=6",
    "see": [
     "voice.pathLoop",
     "voice.aimPoint"
@@ -736,14 +736,14 @@
   "voice.pathClear": {
    "about": "Removes every point of the path and turns it off.",
    "needs": "a VOICE operator with a path",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.aimPoint x=30 y=100\nvoice.pathClear",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.aimPoint x=30 y=100\nvoice.pathClear",
    "see": [
     "voice.pathOn",
     "voice.aimPoint"
    ]
   },
-  "voice.own.len": {
-   "about": "Sets the length of the voice's own throat. It reaches further than `voice.len`, down to a small animal and up to a giant.",
+  "voice.own.length": {
+   "about": "Sets the length of the voice's own throat. It reaches further than `voice.length`, down to a small animal and up to a giant.",
    "args": {
     "value": "The length."
    },
@@ -751,9 +751,9 @@
     "value": "cm"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.len value=13",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.length value=13",
    "see": [
-    "voice.len",
+    "voice.length",
     "voice.type"
    ]
   },
@@ -763,7 +763,7 @@
     "value": "The key, where 60 is middle C."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.lo value=55",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.lo value=55",
    "see": [
     "voice.own.hi",
     "voice.own.keep"
@@ -775,7 +775,7 @@
     "value": "The key, where 60 is middle C."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.hi value=79",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.hi value=79",
    "see": [
     "voice.own.lo",
     "voice.own.keep"
@@ -787,7 +787,7 @@
     "value": "1 moves the note by octaves until it is inside the range. 0 sings it as written."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.keep value=1",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.keep value=1",
    "see": [
     "voice.own.lo",
     "voice.own.hi"
@@ -799,7 +799,7 @@
     "value": "The amount, where 1 is the most."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.breath value=0.2",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.breath value=0.2",
    "see": [
     "voice.breath",
     "voice.own.unvoiced"
@@ -811,7 +811,7 @@
     "value": "The amount, as a part of the pitch."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.jitter value=0.03",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.jitter value=0.03",
    "see": [
     "voice.own.shimmer",
     "voice.own.wobble"
@@ -823,7 +823,7 @@
     "value": "The amount, as a part of the level."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.shimmer value=0.2",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.shimmer value=0.2",
    "see": [
     "voice.own.jitter"
    ]
@@ -834,7 +834,7 @@
     "value": "The factor. 1 leaves the width of `voice.vib` as it is."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.vibDepth value=2.5",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.vibDepth value=2.5",
    "see": [
     "voice.vib",
     "voice.own.vibRate"
@@ -846,7 +846,7 @@
     "value": "The factor. 1 leaves the speed of `voice.vibRate` as it is."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.vibRate value=1.2",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.vibRate value=1.2",
    "see": [
     "voice.vibRate",
     "voice.own.vibDepth"
@@ -858,7 +858,7 @@
     "value": "The amount, where 1 is the most."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.wobble value=0.5",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.wobble value=0.5",
    "see": [
     "voice.own.jitter",
     "voice.vibReg"
@@ -870,7 +870,7 @@
     "value": "The factor. 1 changes nothing."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.gain value=1.3",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.gain value=1.3",
    "see": [
     "voice.effort"
    ]
@@ -884,7 +884,7 @@
     "value": "cents"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.sharp value=15",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.sharp value=15",
    "see": [
     "voice.fine"
    ]
@@ -898,7 +898,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.nasal value=50",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.nasal value=50",
    "see": [
     "voice.nasal"
    ]
@@ -909,7 +909,7 @@
     "value": "The amount, where 1 is the most."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.round value=0.5",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.round value=0.5",
    "see": [
     "voice.vowel"
    ]
@@ -923,7 +923,7 @@
     "value": "semitones"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.bounce value=3",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.bounce value=3",
    "see": [
     "voice.own.flip",
     "voice.own.swoop"
@@ -938,7 +938,7 @@
     "value": "semitones"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.swoop value=5",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.swoop value=5",
    "see": [
     "voice.scoop",
     "voice.own.bounce"
@@ -953,7 +953,7 @@
     "value": "cents a second"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.singers value=4\nvoice.own.apart value=20",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.singers value=4\nvoice.own.apart value=20",
    "see": [
     "voice.spread",
     "voice.own.wobble"
@@ -965,7 +965,7 @@
     "value": "The amount, where 1 is the most."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.cackle value=0.6",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.cackle value=0.6",
    "see": [
     "voice.growl"
    ]
@@ -976,7 +976,7 @@
     "value": "The factor. 1 leaves the speed of `voice.rate` as it is."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.speed value=0.7",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.speed value=0.7",
    "see": [
     "voice.rate"
    ]
@@ -990,7 +990,7 @@
     "value": "ms"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.tail value=1500",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.tail value=1500",
    "see": [
     "voice.breath"
    ]
@@ -1001,7 +1001,7 @@
     "value": "The number. It wins when `voice.singers` is lower."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.fewest value=3",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.fewest value=3",
    "see": [
     "voice.singers"
    ]
@@ -1012,7 +1012,7 @@
     "value": "1 is on, 0 is off."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.buzz value=1",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.buzz value=1",
    "see": [
     "voice.own.snap",
     "voice.type"
@@ -1024,7 +1024,7 @@
     "value": "1 is on, 0 is off."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.unvoiced value=1",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.unvoiced value=1",
    "see": [
     "voice.breath",
     "voice.own.breath"
@@ -1036,7 +1036,7 @@
     "value": "The amount, where 1 is the most."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.press value=0.6",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.press value=0.6",
    "see": [
     "voice.rd",
     "voice.effort",
@@ -1052,7 +1052,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.growl value=50",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.growl value=50",
    "see": [
     "voice.growl",
     "voice.own.press"
@@ -1067,7 +1067,7 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.whistle value=60",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.whistle value=60",
    "see": [
     "voice.whistle",
     "voice.wharm"
@@ -1082,7 +1082,7 @@
     "value": "semitones"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.flip value=2",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.flip value=2",
    "see": [
     "voice.own.bounce",
     "voice.own.swoop"
@@ -1094,7 +1094,7 @@
     "value": "1 is on, 0 is off."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.snap value=1",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.snap value=1",
    "see": [
     "voice.own.buzz",
     "voice.style"
@@ -1109,10 +1109,10 @@
     "value": "semitones"
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.engine value=3\nvoice.own.cubeReg value=7",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.engine value=3\nvoice.own.cubeReg value=7",
    "see": [
     "voice.engine",
-    "voice.own.len"
+    "voice.own.length"
    ]
   },
   "voice.own.scat": {
@@ -1121,7 +1121,7 @@
     "value": "1 sings scat syllables, such as doo, bah and bop. 0 sings an open vowel."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.scat value=1",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.scat value=1",
    "see": [
     "words.set",
     "words.open"
@@ -1133,7 +1133,7 @@
     "value": "The name, up to 14 characters. Without it, the page asks for a name."
    },
    "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.own.len value=13\nvoice.keep value=\"SMALL TENOR\"",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.length value=13\nvoice.keep value=\"SMALL TENOR\"",
    "see": [
     "preset.load",
     "voice.type",
@@ -1142,7 +1142,7 @@
   },
   "voice.say": {
    "about": "Speaks the words of the selected track's pattern once, aloud.",
-   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]\nwords.set idxs=[0, 1] syl=[{w: \"hel-\"}, {w: \"lo\"}]\nvoice.say",
+   "example": "track.select track=6\nnote.add notes=[[0, \"C4\", 4], [4, \"D4\", 4]]\nwords.set notes=[0, 1] syllables=[{w: \"hel-\"}, {w: \"lo\"}]\nvoice.say",
    "see": [
     "words.set",
     "voice.style",

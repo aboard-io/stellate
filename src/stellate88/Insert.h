@@ -33,7 +33,7 @@ namespace tabletop { class Unit; }
 namespace fourth { class Unit; }
 
 // Musical time across a block: pos16 at its first sample, inc16 sixteenths per sample
-struct Clock { double pos16 = 0, inc16 = 0, bpm = 120, sr = 48000; bool running = false; };
+struct Clock { double pos16 = 0, inc16 = 0, bpm = 120, sr = 48000; bool running = false; SongGrid grid; };
 
 // the dynamics inserts' parameters (0..100 each, as the slot stores them) in their units, and the compressor's gain
 // computer (its static curve: a soft knee), for Insert.cpp and the tests
@@ -137,6 +137,7 @@ public:
     // (provisionPack hands them here; the tests and a NATIVE block call it), and taken up by process(); until then the
     // insert passes the track dry. Once made it stays.
     void provisionLib(int insType);
+    void provisionSteps(const InsertSlot& s); // (a CAMSHAFT: what its lanes run on)
     bool hasLib(int insType) const { return fxl::isLib(insType) && (libs[fxl::place(insType)] || libNew[fxl::place(insType)].load(std::memory_order_acquire)); }
     AquariumReport aquariumNow() const { return aquarium ? aquarium->report() : AquariumReport{}; }
     bool hasAquarium() const { return aquarium != nullptr || aqStore.load(std::memory_order_acquire) != nullptr; }
@@ -159,9 +160,9 @@ public:
         audition = mode >= 2 && mode <= 9 ? mode - 2 : -1;
     }
     // A watched EQ row ends with eight gain changes and eight detector peaks (dBFS).
-    // A watched FURNACE's: what goes in and out of each stage, its loop, its reduction (Furnace.h, METERS).
+    // A watched FURNACE's: what goes in and out of each stage, its loop, its reduction (Furnace.h, METERS). A SAWMILL's: Sawmill.h.
     void bandMeters(float* dst) const {
-        if (type == INS_FURNACE) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) f->meters(dst); return; }
+        if (fxl::isLib(type)) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) f->meters(dst); return; }
         for (int b = 0; b < 8; ++b) {
             dst[b] = surgical ? surgical->move(b) : 0;
             dst[8 + b] = surgical ? surgical->level(b) : -120;
@@ -226,6 +227,7 @@ private:
     void user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c, TapGrSink* tapSink);
     void lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     std::unique_ptr<fxl::Fx> libs[fxl::COUNT];
+    std::atomic<fxl::Fx*> camshaftMade { nullptr }; // (the same one as in libs or libNew: it stays as long as this does)
     std::atomic<fxl::Fx*> libNew[fxl::COUNT] {};
     std::atomic<bool> libAsked[fxl::COUNT] {};
     // MULTIMODE (section 50): the voice's filter, any type, stereo; its parameters set a 16-sample block at a time and glided

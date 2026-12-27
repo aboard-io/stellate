@@ -30,7 +30,7 @@ const GROUPS = {
   modeld: ['model-d-dsp.js', 'model-d.js'],
   synthbook: ['synthbook/page.js', 'synthbook.js'],
   rack: ['kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-line.js', 'kit/classic-pegs.js',
-    'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/drum-beats.js', 'kit/drum-bench.js', 'kit/scene.js', 'kit/classic-hands.js', 'kit/classics/pictured.js',
+    'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/drum-beats.js', 'kit/drum-bench.js', 'kit/scene.js', 'kit/classic-hands.js', 'kit/classic-lay.js', 'kit/classics/pictured.js',
     ...['silverfish', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer', 'boom', 'club', 'mayfly', 'sideboard', 'jacquard', 'glass', 'cascade', 'walnut', 'quintet', 'fieldcase', 'chandelier', 'promenade', 'turnstile',
       'vespers', 'orrery', 'wavecube', 'bellwether', 'roundelay', 'brigade', 'spindrift', 'dronelab', 'fourthhand', 'sextant', 'eightyfive'].map(n => `kit/classics/${n}.js`),
     'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js',
@@ -86,7 +86,7 @@ const of = id => {
 };
 /** the groups NAMES use, and they themselves, what is used first @param {string[]} names @returns {string[]} */
 const whole = names => { const l = /** @type {string[]} */ ([]), add = (/** @type {string} */ n) => { if (l.includes(n)) return; for (const x of NEEDS[n] || []) add(x); l.push(n); }; for (const n of ['base', ...names]) add(n); return l; };
-const things = () => ['table/hands.js', 'table/stand.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js', ...root.S88Tabletop.THINGS.map((/** @type {{ id: string }} */ t) => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/grip-hand.js', 'table/page.js'];
+const things = () => ['table/hands.js', 'table/stand.js', 'table/works.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js', ...root.S88Tabletop.THINGS.map((/** @type {{ id: string }} */ t) => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/grip-hand.js', 'table/page.js'];
 const asked = /** @type {Map<string, Promise<void>>} */ (new Map());
 const style = (/** @type {string} */ href) => new Promise(ok => { const l = root.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; root.document.head.append(l); });
 const group = (/** @type {string} */ n) => { if (!asked.has(n)) asked.set(n, Promise.all([...(STYLES[n] || []).map(style), ...(n === 'table' ? things() : GROUPS[n]).map(f => root.S88RoomParts.load(f))]).then(() => {})); return asked.get(n); };

@@ -5,8 +5,8 @@
 # @about A stone, and then a wait.
 use "monos"
 
-track.select t=1
+track.select track=1
 taproot(rack("TAPROOT WELL"), {root1: 15, root2: 12, root3: 14, root4: 10, vol1: 0.12, vol2: 0.1, root1_vol: 0.9, root2_vol: 0.8, root3_vol: 0.8, root4_vol: 0.7, cutoff: 1400, resonance: 0.6, env: 0.3, loud_decay: 1.4, clock: 1})
 patch.value key="gain" value=2.60
-pattern.len value=16
+pattern.length value=16
 note.add notes=acid(60, "0 - - - - - - - -5 - - - - - - -")

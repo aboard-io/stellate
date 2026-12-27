@@ -118,10 +118,10 @@ song.init
 song.name value=ringing[which.value]
 song.bpm value=84
 preset.load for="fx" name="Small hall"
-track.select t=2
-preset.load for="patch" name=ringing[which.value] t=2
-op.value k=0 key="pos" value=hammer.value
-track.send t=2 k=0 value=25
+track.select track=2
+preset.load for="patch" name=ringing[which.value] track=2
+op.value operator=0 key="pos" value=hammer.value
+track.send track=2 send=0 value=25
 let tune = []
 for n in [60, 64, 67, 71, 74, 71, 67, 64] as i
   push(tune, {s: i * 2, n: n, l: 2, v: blow.value})
@@ -144,10 +144,10 @@ song.init
 song.name value=plucked[string_.value]
 song.bpm value=96
 preset.load for="fx" name="Small hall"
-track.select t=2
-preset.load for="patch" name=plucked[string_.value] t=2
-track.send t=2 k=0 value=22
-phrase.put t=2 bar=1 bars=2 text="d3@2 a3@2 d4@2 e4@2 f4@2 e4@2 d4@2 a3@2 | c4@2 a3@2 g3@2 a3@2 d4@8"
+track.select track=2
+preset.load for="patch" name=plucked[string_.value] track=2
+track.send track=2 send=0 value=22
+phrase.put track=2 bar=1 bars=2 text="d3@2 a3@2 d4@2 e4@2 f4@2 e4@2 d4@2 a3@2 | c4@2 a3@2 g3@2 a3@2 d4@8"
 ```
 
 ## Winds, reeds and pipes
@@ -165,10 +165,10 @@ song.name value=blown[wind_.value]
 song.bpm value=88
 song.key value=7
 preset.load for="fx" name="Small hall"
-track.select t=2
-preset.load for="patch" name=blown[wind_.value] t=2
-track.send t=2 k=0 value=25
-phrase.put t=2 bar=1 bars=2 text="g4@3 a4@1 b4@2 d5@2 c5@4 a4@4 | b4@2 g4@2 a4@2 f#4@2 g4@8"
+track.select track=2
+preset.load for="patch" name=blown[wind_.value] track=2
+track.send track=2 send=0 value=25
+phrase.put track=2 bar=1 bars=2 text="g4@3 a4@1 b4@2 d5@2 c5@4 a4@4 | b4@2 g4@2 a4@2 f#4@2 g4@8"
 ```
 
 Listen for the breath at the start of the notes, and for the hollow low notes of the clarinet. The drones of the bagpipe stay on the key of the song, whatever the tune plays.
@@ -184,9 +184,9 @@ let low_ = choice("low_", "Low wind", deep, 1)
 song.init
 song.name value=deep[low_.value]
 song.bpm value=104
-track.select t=2
-preset.load for="patch" name=deep[low_.value] t=2
-phrase.put t=2 bar=1 bars=2 text="c2@2 g2@2 e2@2 g2@2 c3@2 g2@2 e2@2 c2@2 | d2@2 a2@2 f2@2 d2@2 g2@4 c2@4"
+track.select track=2
+preset.load for="patch" name=deep[low_.value] track=2
+phrase.put track=2 bar=1 bars=2 text="c2@2 g2@2 e2@2 g2@2 c3@2 g2@2 e2@2 c2@2 | d2@2 a2@2 f2@2 d2@2 g2@4 c2@4"
 ```
 
 A pipe organ has ranks of pipes. **STOPS** adds ranks: 0 is one soft flute, and 127 is the full organ.
@@ -200,11 +200,11 @@ song.init
 song.name value="Pipes"
 song.bpm value=72
 preset.load for="fx" name="Small hall"
-track.select t=2
-preset.load for="patch" name="Pipe organ, model" t=2
-op.value k=0 key="pos" value=stops.value
-track.send t=2 k=0 value=40
-phrase.put t=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [f3,a3,f4]@4 [g3,b3,d4]@4 [c3,g3,e4]@8"
+track.select track=2
+preset.load for="patch" name="Pipe organ, model" track=2
+op.value operator=0 key="pos" value=stops.value
+track.send track=2 send=0 value=40
+phrase.put track=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [f3,a3,f4]@4 [g3,b3,d4]@4 [c3,g3,e4]@8"
 ```
 
 ## NEURON
@@ -280,11 +280,11 @@ song.init
 song.name value=creatures[creature.value]
 song.bpm value=92
 preset.load for="fx" name="Long hall"
-track.select t=2
-preset.load for="patch" name=creatures[creature.value] t=2
-op.value k=0 key="pos" value=effort.value
-track.send t=2 k=0 value=25
-phrase.put t=2 bar=1 bars=2 text="d4@4 ~@4 a3@4 ~@4 | f4@6 ~@2 d4@6 ~@2"
+track.select track=2
+preset.load for="patch" name=creatures[creature.value] track=2
+op.value operator=0 key="pos" value=effort.value
+track.send track=2 send=0 value=25
+phrase.put track=2 bar=1 bars=2 text="d4@4 ~@4 a3@4 ~@4 | f4@6 ~@2 d4@6 ~@2"
 ```
 
 Listen for what the first control changes. On a shout it goes from a murmur to a yell, and on a machine it is the load.
@@ -315,8 +315,8 @@ This cell makes a function that puts a patch on track 2. The patch is a voice th
 
 ```spl
 def patch_on(net)
-  track.select t=2
-  op.kind k=0 type="NET"
+  track.select track=2
+  op.kind operator=0 type="NET"
   let s = song
   s.tracks[2].patch.ops[0].net = net
   song.put value=s
@@ -331,7 +331,7 @@ song.bpm value=84
 patch_on({v: 2, name: "SHOUTED STRING",
   slots: [{unit: "shout", level: 0.6, set: {effort: shove.value / 100, word: 1}}, {unit: "string", level: 2, set: {decay: hang.value}}],
   joints: [["shout.mouth", "string.contact", "turn"]]})
-phrase.put t=2 bar=1 bars=2 text="c3@4 ~@4 g3@4 ~@4 | eb3@6 ~@2 c3@6 ~@2"
+phrase.put track=2 bar=1 bars=2 text="c3@4 ~@4 g3@4 ~@4 | eb3@6 ~@2 c3@6 ~@2"
 ```
 
 Listen for the string that goes on after each word. Set `level` of the shout to 0 in the script, and only the string is left.
@@ -441,9 +441,9 @@ patch_on({v: 2, name: "BOWED PLATE",
   slots: [{unit: "bow"}, {unit: "string", level: 4}, {unit: "body", level: 4, set: {shape: 4, decay: 4}}],
   cables: [["knob.x", "bow.force", 0.6], ["knob.y", "string.place", 0.5], ["note.press", "bow.force", 0.3]],
   joints: [["bow.hair", "string.contact"], ["string.bridge", "body.mount"]]})
-op.value k=0 key="pos" value=force.value
-op.value k=0 key="posY" value=spot.value
-phrase.put t=2 bar=1 bars=2 text="d3@8 a3@8 | f3@8 e3@6 ~@2"
+op.value operator=0 key="pos" value=force.value
+op.value operator=0 key="posY" value=spot.value
+phrase.put track=2 bar=1 bars=2 text="d3@8 a3@8 | f3@8 e3@6 ~@2"
 ```
 
 Listen for the plate, which rings under the string and goes on into the next note.
@@ -479,8 +479,8 @@ patch_on({v: 2, name: "STRING TO SKIN",
     {slots: [{unit: "bow"}, {unit: "string", level: 0}, {unit: "body", level: 4, set: {shape: 3}}], joints: [["bow.hair", "string.contact"], ["string.bridge", "body.mount"]]}],
   place: [0, 0, 0],
   paths: [["knob.x", "x", 1], ["note.slide", "x", 1]]})
-op.value k=0 key="pos" value=corner.value
-phrase.put t=2 bar=1 bars=2 text="c3@6 ~@2 g3@6 ~@2 | bb2@8 c3@6 ~@2"
+op.value operator=0 key="pos" value=corner.value
+phrase.put track=2 bar=1 bars=2 text="c3@6 ~@2 g3@6 ~@2 | bb2@8 c3@6 ~@2"
 ```
 
 `place` is where a note starts. `paths` move it, here by X and by the slide of the finger.
@@ -534,10 +534,10 @@ song.init
 song.name value="PORCH STRING"
 song.bpm value=100
 preset.load for="fx" name="Small hall"
-track.select t=2
-design.instrument inst=porch(place.value, ring.value, bright.value)
-track.send t=2 k=0 value=22
-phrase.put t=2 bar=1 bars=2 text="e3@2 b3@2 e4@2 g4@2 f#4@2 e4@2 b3@2 g3@2 | c3@2 g3@2 e4@2 g4@2 d3@2 a3@2 f#4@2 d4@2"
+track.select track=2
+design.instrument instrument=porch(place.value, ring.value, bright.value)
+track.send track=2 send=0 value=22
+phrase.put track=2 bar=1 bars=2 text="e3@2 b3@2 e4@2 g4@2 f#4@2 e4@2 b3@2 g3@2 | c3@2 g3@2 e4@2 g4@2 d3@2 a3@2 f#4@2 d4@2"
 ```
 
 Listen while you move the first control. Near the bridge the string is thin and bright. Near the middle it loses half of its partials.
@@ -549,7 +549,7 @@ song.init
 song.name value="BOWED METAL BAR"
 song.bpm value=72
 preset.load for="fx" name="Long hall"
-track.select t=3
+track.select track=3
 let b = instrument("BOWED BAR")
 part(b, "bow", "bow", {}, ["force", "speed"])
 part(b, "bar", "bar", {}, ["t60"])
@@ -561,9 +561,9 @@ control(b, "BOW", "How hard the bow presses", 0.4, [move("bow", "force", 0.3, 4,
 control(b, "RING", "How long the bar rings after the bow lifts", 0.7, [move("bar", "t60", 0.5, 10, "exp")])
 keys_for(b, 36, 84)
 b.gain = 1300
-design.instrument inst=b
-track.send t=3 k=0 value=45
-phrase.put t=3 bar=1 bars=4 text="d4@14 ~@2 | f4@6 ~@2 e4@6 ~@2 | a3@14 ~@2 | c4@6 ~@2 d4@8"
+design.instrument instrument=b
+track.send track=3 send=0 value=45
+phrase.put track=3 bar=1 bars=4 text="d4@14 ~@2 | f4@6 ~@2 e4@6 ~@2 | a3@14 ~@2 | c4@6 ~@2 d4@8"
 ```
 
 The next cell strikes a drum skin over a kettle of air with a mallet.
@@ -573,7 +573,7 @@ song.init
 song.name value="KETTLES"
 song.bpm value=88
 preset.load for="fx" name="Big hall"
-track.select t=1
+track.select track=1
 let k = instrument("KETTLE")
 part(k, "mallet", "mallet", {}, ["mass", "K"])
 part(k, "head", "drum", {strike: 0.6, principal: 1, harmonic: 1}, ["density", "kettle", "radiation"])
@@ -582,9 +582,9 @@ play(k, ["mallet"], [], 0.3, 1, 0)
 control(k, "MALLET", "Soft felt to hard wood", 0.45, [move("mallet", "K", 10000000, 3000000000, "exp")])
 control(k, "DECAY", "How long the head rings", 0.6, [move("head", "radiation", 20, 2, "exp")])
 keys_for(k, 23, 71)
-design.instrument inst=k
-track.send t=1 k=0 value=30
-phrase.put t=1 bar=1 bars=2 text="d2@4 ~@2 d2@1 d2@1 a1@4 a1@2 a1@2 | d2@2 d2@2 a1@2 a1@2 d2@8"
+design.instrument instrument=k
+track.send track=1 send=0 value=30
+phrase.put track=1 bar=1 bars=2 text="d2@4 ~@2 d2@1 d2@1 a1@4 a1@2 a1@2 | d2@2 d2@2 a1@2 a1@2 d2@8"
 ```
 
 Table: The functions for an instrument
@@ -615,10 +615,10 @@ song.init
 song.name value=shipped[pick.value]
 song.bpm value=92
 preset.load for="fx" name="Small hall"
-track.select t=2
-preset.load for="patch" name=shipped[pick.value] t=2
-track.send t=2 k=0 value=25
-phrase.put t=2 bar=1 bars=2 text="c4@4 d4@2 e4@2 g4@6 e4@2 | f4@4 e4@2 d4@2 c4@8"
+track.select track=2
+preset.load for="patch" name=shipped[pick.value] track=2
+track.send track=2 send=0 value=25
+phrase.put track=2 bar=1 bars=2 text="c4@4 d4@2 e4@2 g4@6 e4@2 | f4@4 e4@2 d4@2 c4@8"
 ```
 
 Flute and strings, built is a stream of air on a pipe, with three strings at its mouth. Lip-blown pipe, built is an organ pipe with the lips of a trombone player. The Library has the scripts of such instruments: [flutepiano](#spl:instruments/flutepiano/in) and [tromborgan](#spl:instruments/tromborgan/in).

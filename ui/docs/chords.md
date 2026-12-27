@@ -173,7 +173,7 @@ use "music"
 use "theory"
 use "songs"
 let chord_c = pitches("C4", [0, 4, 7])
-say "major  " + chord_c
+say f"major  {chord_c}"
 say "minor  " + pitches("C4", [0, 3, 7])
 say "major seventh  " + chord("C4", "MAJ7")
 ```
@@ -181,9 +181,9 @@ say "major seventh  " + chord("C4", "MAJ7")
 Take alternate notes of C major in groups of three (C, E, G then D, F, A and so on). Start once on each scale note to get all seven triads. [`numeral`](ref/lib-theory.md#numeral) labels them by scale step. Look for I (major), ii (minor) and vii° (diminished).
 
 ```spl
-for d in range(7)
+for d in 0..7
   let tones = triad("C4", "MAJOR", d)
-  say numeral("MAJOR", d) + "  " + chord_name(tones) + "  " + tones
+  say numeral("MAJOR", d) + f"  {chord_name(tones)}  {tones}"
 end
 ```
 
@@ -208,7 +208,7 @@ let jumpy = []
 for tones in row as bar
   jumpy = jumpy + block(tones, bar * 16, 15)
 end
-pattern.len value=64
+pattern.length value=64
 note.add notes=jumpy
 ```
 
@@ -217,11 +217,11 @@ Run the next cell to hear the same chords with smoother voice leading. [`voice_l
 ```spl staff
 let hand = row[0]
 let led = block(hand, 0, 15)
-for bar in range(1, 4)
+for bar in 1..4
   hand = voice_lead(hand, row[bar])
   led = led + block(hand, bar * 16, 15)
 end
-track.select t=2
+track.select track=2
 pattern.clear
 note.add notes=led
 ```
@@ -271,16 +271,16 @@ let size = bars_each.value * 16
 let drift = block(now, 0, size)
 let names = [chord_name(now)]
 let count = min(7, len(moves.value))
-for i in range(count)
+for i in 0..count
   let m = moves.value[i]
   let to = m == "P" ? parallel(now) : m == "R" ? relative(now) : m == "L" ? leading_tone(now) : now
   now = voice_lead(now, to)
   push(names, chord_name(now))
   drift = drift + block(now, (i + 1) * size, size)
 end
-pattern.len value=(count + 1) * size
+pattern.length value=(count + 1) * size
 note.add notes=drift
-section.bars k=0 bars=(count + 1) * bars_each.value
+section.bars section=0 bars=(count + 1) * bars_each.value
 say names
 ```
 

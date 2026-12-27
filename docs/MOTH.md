@@ -22,8 +22,8 @@ holes. A ninth asks the oldest to finish mending first.
 Try Brushed wool, Best jumper, Night shift or Lace.
 Flutter moves the band, Appetite cuts, Fray widens the ragged edges,
 Mending speeds the repair. Mix scales the work. Settings take one undo.
-`moth.use t=0 preset="lace"`, `moth.set t=0 key="appetite" value=75`.
-`moth.lamp t=0 hz=2400` holds the button, zero lets go. Like a finger
+`moth.use track=0 preset="lace"`, `moth.set track=0 key="appetite" value=75`.
+`moth.lamp track=0 frequency=2400` holds the button, zero lets go. Like a finger
 or a held arrow key, the lamp plays the insert and leaves the song alone.
 
 ## From the fitting room

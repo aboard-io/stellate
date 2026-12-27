@@ -1,41 +1,45 @@
-// TANDEM's panel (ui/kit/classic-panel.js, ui/kit/scene.js; docs/CLONES.md): two riders on one machine. The one behind takes the lowest
+// TANDEM's panel (ui/kit/classic-lay.js, ui/kit/scene.js; docs/CLONES.md): two riders on one machine. The one behind takes the lowest
 // key held and the one before the highest, and their saddles are how far each sits over it. The chain goes over one of
-// three rings, which are three filters; and the road is that filter: flat, a hump, and a cliff. The broken line is the
-// road as the envelope has it now.
+// three rings, which are three filters; and the road is that filter: flat, a hump, and a cliff, with a post where its edge
+// is. The broken line is the road as the envelope has it now.
 (function (root) {
 'use strict';
-const S = root.S88Scene, { f, clamp } = S, W = 1240, H = 690, CREAM = '#ece4d2', RED = '#c8402f', SKY = '#a9ccd6', INK = '#1f2a33', GRASS = '#55794a', ROAD = '#5b5650', GOLD = '#e2a43a', BOX = [22, 70, 812, 330];
-const L = 36, R = 776, OCT = Math.log2(1000), x = v => L + (R - L) * v, FLAT = 236, REAR = [150, 190], FRONT = [350, 190], WHEEL = 45, CRANK = [250, 194], RINGS = [[610, 12, 'TWO STAGES'], [680, 17, 'LADDER'], [750, 22, 'FOUR STAGES']];
+const S = root.S88Scene, { f, clamp } = S, CREAM = '#ece4d2', RED = '#c8402f', SKY = '#f3dcae', INK = '#1f2a33', GRASS = '#7f9a5c', ROAD = '#5b5650', GOLD = '#e2a43a', PLUM = '#7d3f58';
+const OCT = Math.log2(1000), REAR = [150, 190], FRONT = [350, 190], WHEEL = 45, CRANK = [250, 194], RINGS = [[12, 'TWO STAGES'], [17, 'LADDER'], [22, 'FOUR STAGES']];
+/** where the bicycle's drawing is moved to, the road when it is flat, how far a peak is pulled, and the rings' keys */
+const desk = { L: 40, AT: [26, 62], FLAT: 298, PULL: 150, RX: i => 526 + 104 * i, RY: 50, RW: 98, TICKS: [50, 200, 1000, 5000] }, phone = { L: 26, AT: [-58, 88], FLAT: 326, PULL: 72, RX: i => 66 + 124 * i, RY: 46, RW: 118, TICKS: [50, 200, 1000, 5000] };
 /** the road at O octaves over the cutoff, dB: two stages in a ring, or four in a row with what comes back round them */
 const gain = (o, q, version) => { const w = 2 ** o; if (!version) return -20 * Math.log10(Math.max(0.05, Math.hypot(1 - w * w, (0.05 + 1.6 * (1 - q) ** 2) * w))); const k = Math.min(3.8, 4.6 * q); let re = 1, im = 0; for (let i = 0; i < 4; ++i) [re, im] = [re - im * w, im + re * w]; return -20 * Math.log10(Math.max(0.05, Math.hypot(re + k, im)) / 1); };
-const height = (V, v, c = V('cutoff')) => clamp(FLAT - 1.7 * gain((v - c) * OCT, V.raw('resonance'), Math.round(V.raw('version'))), 118, BOX[3]);
-const road = (V, c) => { let d = `M0,${f(height(V, 0, c))}`; for (let i = 0; i <= 180; ++i) d += 'L' + f(x(i / 180)) + ',' + f(height(V, i / 180, c)); return d + `H${BOX[2]}`; };
 const seat = (V, k) => 122 - 34 * (V.raw(k) / 24), ring = (r, colour) => `<circle r="${r}" fill="none" stroke="${colour}" stroke-width="4"/><circle r="${r + 3}" fill="none" stroke="${colour}" stroke-width="3" stroke-dasharray="3 3.4"/><path d="M${-r},0H${r}M0,${-r}V${r}" stroke="${colour}" stroke-width="2"/>`;
-const spin = { a: 0, b: 0, at: 0 }, spokes = (c, turn, on) => `<g transform="translate(${c}) rotate(${f(turn * 360 % 360)})" stroke="${on ? '#fff' : INK}" stroke-width="${on ? 2.4 : 1.4}">${[0, 45, 90, 135].map(a => `<path d="M${-WHEEL + 4},0H${WHEEL - 4}" transform="rotate(${a})"/>`).join('')}</g>`;
-const rider = (px, py, hand, foot, colour) => `<path d="M${px},${f(py)}L${px + 24},${f(py - 34)}M${px + 24},${f(py - 32)}L${hand}M${px},${f(py)}L${px + 26},${f((py + foot[1]) / 2 - 4)}L${foot}" fill="none" stroke="${colour}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${px + 31}" cy="${f(py - 50)}" r="12" fill="#f0c9a0" stroke="${INK}" stroke-width="2"/><path d="M${px + 18},${f(py - 53)}a13,13 0 0 1 26,0z" fill="${colour}" stroke="${INK}" stroke-width="2"/>`;
-const scene = S.make({ box: BOX, eyes: ['low', 'high', 'env', 'at'],
-  art: V => { const v = Math.round(V.raw('version')), a = seat(V, 'freq1'), b = seat(V, 'freq2'); return `<rect width="${BOX[2]}" height="${BOX[3]}" fill="${SKY}"/><path d="M0,238Q120,190 250,232T560,222T${BOX[2]},206V330H0z" fill="${GRASS}" opacity="0.5"/><path d="${road(V)}V330H0z" fill="${ROAD}"/><path d="${road(V)}" fill="none" stroke="${CREAM}" stroke-width="3"/>
-    ${[REAR, FRONT].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${WHEEL}" fill="none" stroke="${INK}" stroke-width="5"/>`).join('')}<path d="M${REAR}L${CRANK}L${REAR[0] + 34},${f(a + 8)}M${REAR}L${REAR[0] + 30},138L306,132L${CRANK}M306,132L${FRONT}M306,132V104L330,100M${REAR[0] + 34},${f(a + 8)}V138M256,${f(b + 8)}L252,150" fill="none" stroke="${RED}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M${REAR[0]},182L${CRANK[0]},${CRANK[1] - RINGS[v][1]}M${REAR[0]},198L${CRANK[0]},${CRANK[1] + RINGS[v][1]}" stroke="${INK}" stroke-width="2.4" stroke-dasharray="4 2"/><g transform="translate(${CRANK})">${ring(RINGS[v][1], GOLD)}</g>
-    ${rider(REAR[0] + 34, a - 6, '232,118', [236, 206], INK)}${rider(256, b - 6, '330,100', [268, 186], '#2f6f8f')}${[[50, '50'], [200, '200'], [1000, '1K'], [5000, '5K']].map(([hz, t]) => S.word(t, x(Math.log(hz / 16) / Math.log(1000)), 322, CREAM, 5.4)).join('')}`; },
-  live: (V, [lo, hi, e, at], t) => { const on = e != null && e > 0.02, dt = Math.min(0.1, t - spin.at); spin.at = t; if (on) { spin.a += dt * 0.25 * 2 ** (lo * 4); spin.b += dt * 0.25 * 2 ** (hi * 4); } return spokes(REAR, spin.a, on) + spokes(FRONT, spin.b, on) + (on ? `<path d="${road(V, clamp((at * 11 - 0.5) / OCT))}" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="7 6"/>` : ''); },
-  grips: [...[['freq1', 'Oscillator 1, on the lowest key', REAR[0] + 34], ['freq2', 'Oscillator 2, on the highest key', 256]].map(([k, say, px]) => ({ id: k, say, y: k, step: { [k]: 0.01 }, hit: [28, 20], at: V => [px, seat(V, k)], art: () => `<path d="M-22,-3Q-10,-9 18,-5Q26,-2 18,3H-14Q-24,4 -22,-3z" fill="${GOLD}" stroke="${INK}" stroke-width="2"/>`, to: (qx, py) => ({ [k]: clamp((Math.abs(122 - py) < 2.2 ? 0.5 : (156 - py) / 68)) }) })),
-    { id: 'road', say: 'Cutoff, and the peak', x: 'cutoff', y: 'resonance', hit: [30, 30], at: V => [x(V('cutoff')), clamp(height(V, V('cutoff')) - 26, 60, 290)], art: () => `<circle r="16" fill="${RED}" stroke="${INK}" stroke-width="2"/><path d="M-8,0H8M-4,-4L-8,0L-4,4M4,-4L8,0L4,4M0,-11V-6M0,11V6" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
-      to: (px, py, V) => ({ cutoff: clamp((px - L) / (R - L)), resonance: clamp((246 - py) / 130) }) },
-    ...RINGS.map(([px, r, t], i) => ({ id: 'ring' + i, say: 'The filter: ' + t.toLowerCase(), hit: [32, 40], at: () => [px, 48], art: V => { const on = Math.round(V.raw('version')) === i; return `${on ? `<circle r="30" fill="${CREAM}" opacity="0.7"/>` : ''}${ring(r, on ? RED : INK)}${S.word(t, 0, 42, INK, 4.4)}`; }, press: () => ({ version: i / 2 }) }))] });
-const one = S.knob(INK, CREAM), T10 = [[0, '0'], [1, '10']], PM = [[0, '-'], [0.5, '0'], [1, '+']], X = 862;
-const rows = [
-  ['MIXER', X, 126, [['vol1', 'ONE', { nums: T10, r: 20 }], ['vol2', 'TWO', { nums: T10, r: 20 }], ['third', 'THIRD', { nums: T10, r: 20 }], ['volume', 'VOLUME', { nums: T10, r: 20 }]], 88],
-  ['FILTER', X, 308, [['env', 'ENVELOPE'], ['lfo', 'SLOW'], ['steps', 'THROWS'], ['keys', 'KEYS'], ['low_cut', 'LOW CUT']], 70],
-  ['ENVELOPE', 22, 424, [['attack', 'ATTACK'], ['decay', 'DECAY'], ['sustain', 'SUSTAIN'], ['release', 'RELEASE']]],
-  ['PLAINER ONE', 304, 424, [['swell', 'UP'], ['fade', 'DOWN']]],
-  ['OSCILLATORS', 520, 424, [['width', 'WIDTH'], ['width_lfo', 'SLOW'], ['pitch_lfo', 'VIBRATO'], ['pitch_steps', 'THROWS'], ['sync_env', 'SWEEP']]],
-  ['SLOW', X, 424, [['rate', 'RATE'], ['lag', 'LAG']]],
-  ['PLAY', X + 160, 424, [['tune', 'TUNE', { nums: PM }], ['glide', 'GLIDE']]],
-];
-root.S88Classics.define('tandem', { face: 'geo', w: W, h: H, ink: INK, eyes: ['low', 'high', 'env', 'at'], tick: scene.tick,
-  controls: [...S.groups(rows, one), ...[['wave1', 'PULSE'], ['wave2', 'PULSE'], ['third_is', 'NOISE'], ['lock', 'SYNC'], ['two_keys', 'TWO KEYS']].map(([k, label], i) => ({ k, x: X + 36 + 72 * i, y: 252, as: 'paddle', cap: i < 3 ? GOLD : RED, label })), { k: 'loud_by', x: 472, y: 478, as: 'paddle', cap: RED, label: 'LOUD BY' }],
-  body: (P, face) => P.plate(0, 0, W, H, CREAM, 'satin', 6, 'cl-body') + P.plate(...BOX, SKY, 'satin', 4, 'cl-inset') + scene.still(face) + P.plate(22, 540, W - 44, 132, INK, 'satin', 8, 'cl-inset'),
-  print: P => P.word('TANDEM', 26, 46, { size: 17, track: 0.36, wide: 1.08, pen: 2.1, anchor: 'start' }) + S.titles(P, rows) + P.word('BANK', 938, 98, { size: 4.6 }) + [1, 2, 3, 4, 5, 6].map((n, i) => P.word(String(n), 982 + 34 * i, 98, { size: 4.6 })).join(''),
-  wheels: [{ k: 'bend', x: 54, y: 606, back: true, name: 'pitch wheel', cap: CREAM }], keys: { x: 92, y: 552, low: 24, high: 107, white: '#ece4d2', black: '#c8402f' },
-  programs: { x: X + 4, first: 982, by: 34, y: 68, per: 6, cap: INK, list: 'tandem tandem-uphill tandem-tunnel tandem-bells tandem-freewheel tandem-puncture tandem-sprint tandem-lamp tandem-cobbles tandem-duet tandem-picnic tandem-downhill'.split(' ') } });
+const spokes = (c, turn, on) => `<g transform="translate(${c}) rotate(${f(turn * 360 % 360)})" stroke="${on ? '#fff' : INK}" stroke-width="${on ? 2.4 : 1.4}">${[0, 45, 90, 135].map(a => `<path d="M${-WHEEL + 4},0H${WHEEL - 4}" transform="rotate(${a})"/>`).join('')}</g>`;
+const rider = (px, py, hand, foot, colour) => `<path d="M${px},${f(py)}L${px + 24},${f(py - 34)}M${px + 24},${f(py - 32)}L${hand}M${px},${f(py)}L${px + 26},${f((py + foot[1]) / 2 - 4)}L${foot}" fill="none" stroke="${colour}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${px + 31}" cy="${f(py - 50)}" r="12" fill="#c98f63" stroke="${INK}" stroke-width="2"/><path d="M${px + 18},${f(py - 53)}a13,13 0 0 1 26,0z" fill="${colour}" stroke="${INK}" stroke-width="2"/>`;
+function scene(G) {
+  const [, , w, h] = G.box, D = G.phone ? phone : desk, { L, FLAT, PULL } = D, R = w - L, [ax, ay] = D.AT, x = v => L + (R - L) * v, spin = { a: 0, b: 0, at: 0 }, moved = t => `<g transform="translate(${ax},${ay})">${t}</g>`;
+  const height = (V, v, c = V('cutoff')) => clamp(FLAT - 1.7 * gain((v - c) * OCT, V.raw('resonance'), Math.round(V.raw('version'))), FLAT - 118, h);
+  const road = (V, c) => { let d = `M0,${f(height(V, -L / (R - L), c))}`; for (let i = 0; i <= 180; ++i) d += 'L' + f(x(i / 180)) + ',' + f(height(V, i / 180, c)); return d + `H${w}`; }, post = V => FLAT - 22 - PULL * V.raw('resonance');
+  return S.make({ box: G.box, least: G.Z.finger / 2, eyes: ['low', 'high', 'env', 'at'],
+    art: V => { const v = Math.round(V.raw('version')), a = seat(V, 'freq1'), b = seat(V, 'freq2'), r = RINGS[v][0], edge = x(V('cutoff')); return `<rect width="${w}" height="${h}" fill="${SKY}"/><path d="M0,${FLAT + 2}Q${f(w * .15)},${FLAT - 46} ${f(w * .31)},${FLAT - 4}T${f(w * .69)},${FLAT - 14}T${w},${FLAT - 30}V${h}H0z" fill="${GRASS}" opacity="0.6"/><path d="${road(V)}V${h}H0z" fill="${ROAD}"/><path d="${road(V)}" fill="none" stroke="${CREAM}" stroke-width="3"/>
+      ${moved(`${[REAR, FRONT].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${WHEEL}" fill="none" stroke="${INK}" stroke-width="5"/>`).join('')}<path d="M${REAR}L${CRANK}L${REAR[0] + 34},${f(a + 8)}M${REAR}L${REAR[0] + 30},138L306,132L${CRANK}M306,132L${FRONT}M306,132V104L330,100M${REAR[0] + 34},${f(a + 8)}V138M256,${f(b + 8)}L252,150" fill="none" stroke="${RED}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M${REAR[0]},182L${CRANK[0]},${CRANK[1] - r}M${REAR[0]},198L${CRANK[0]},${CRANK[1] + r}" stroke="${INK}" stroke-width="2.4" stroke-dasharray="4 2"/><g transform="translate(${CRANK})">${ring(r, GOLD)}</g>${rider(REAR[0] + 34, a - 6, '232,118', [236, 206], INK)}${rider(256, b - 6, '330,100', [268, 186], PLUM)}`)}
+      <path d="M${f(edge)},${f(post(V))}V${f(height(V, V('cutoff')) + 4)}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><rect y="${h - 27}" width="${w}" height="27" fill="#35312d"/>${D.TICKS.map(hz => S.word(hz < 1000 ? String(hz) : hz / 1000 + 'K', x(Math.log(hz / 16) / Math.log(1000)), h - 9, CREAM, 9)).join('')}`; },
+    live: (V, [lo, hi, e, at], t) => { const on = e != null && e > 0.02, dt = Math.min(0.1, t - spin.at); spin.at = t; if (on) { spin.a += dt * 0.25 * 2 ** (lo * 4); spin.b += dt * 0.25 * 2 ** (hi * 4); } return moved(spokes(REAR, spin.a, on) + spokes(FRONT, spin.b, on)) + (on ? `<path d="${road(V, clamp((at * 11 - 0.5) / OCT))}" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="7 6"/>` : ''); },
+    grips: [...[['freq1', 'Oscillator 1, on the lowest key', REAR[0] + 34], ['freq2', 'Oscillator 2, on the highest key', 256]].map(([k, say, px]) => ({ id: k, say, y: k, step: { [k]: 0.01 }, hit: [28, 22], at: V => [px + ax, seat(V, k) + ay], art: () => S.tab(50, 22, 'v'), to: (qx, qy) => { const py = qy - ay; return { [k]: clamp((Math.abs(122 - py) < 2.2 ? 0.5 : (156 - py) / 68)) }; } })),
+      { id: 'road', say: 'Cutoff, and the peak', x: 'cutoff', y: 'resonance', hit: [26, 26], at: V => [x(V('cutoff')), post(V)], art: () => S.bead('x', 16), to: (px, py) => ({ cutoff: clamp((px - L) / (R - L)), resonance: clamp((FLAT - 22 - py) / PULL) }) },
+      ...RINGS.map(([r, t], i) => ({ id: 'ring' + i, say: 'The filter: ' + t.toLowerCase(), hit: [D.RW / 2, 38], at: () => [D.RX(i), D.RY], art: V => S.key(D.RW, 76, `<g transform="translate(0,-10)">${ring(r, Math.round(V.raw('version')) === i ? RED : INK)}</g>${S.word(t, 0, 30, INK, 8.8, { track: 0.03 })}`, Math.round(V.raw('version')) === i ? '#ffd27a' : ''), press: () => ({ version: i / 2 }) }))] });
+}
+const KEY = { as: 'key' };
+root.S88ClassicLay.define('tandem', { name: 'TANDEM', face: 'geo', ink: INK, knob: INK, point: CREAM, wheel: CREAM, key: '#fbf6ea', lit: '#f0a63a', scene, eyes: ['low', 'high', 'env', 'at'],
+  list: 'tandem tandem-uphill tandem-tunnel tandem-bells tandem-freewheel tandem-puncture tandem-sprint tandem-lamp tandem-cobbles tandem-duet tandem-picnic tandem-downhill'.split(' '),
+  groups: {
+    mixer: ['MIXER', [['vol1', 'ONE', { r: 18 }], ['vol2', 'TWO', { r: 18 }], ['third', 'THIRD', { r: 18 }], ['volume', 'VOLUME', { r: 18 }]]],
+    waves: ['', [['wave1', 'PULSE 1', KEY], ['wave2', 'PULSE 2', KEY], ['third_is', 'NOISE', KEY], ['lock', 'SYNC', KEY], ['two_keys', 'TWO KEYS', KEY]]],
+    filter: ['FILTER', [['env', 'ENVELOPE'], ['lfo', 'SLOW'], ['steps', 'THROWS'], ['keys', 'KEYS'], ['low_cut', 'LOW CUT']]],
+    env: ['ENVELOPE', [['attack', 'ATTACK'], ['decay', 'DECAY'], ['sustain', 'SUSTAIN'], ['release', 'RELEASE']]],
+    plain: ['PLAINER ONE', [['swell', 'UP'], ['fade', 'DOWN'], ['loud_by', 'LOUD BY', KEY]]],
+    osc: ['OSCILLATORS', [['width', 'WIDTH'], ['width_lfo', 'SLOW'], ['pitch_lfo', 'VIBRATO'], ['pitch_steps', 'THROWS'], ['sync_env', 'SWEEP']]],
+    slow: ['SLOW', [['rate', 'RATE'], ['lag', 'LAG']]], play: ['PLAY', [['tune', 'TUNE'], ['glide', 'GLIDE']]],
+    wheel: ['', [['bend', 'PITCH', { as: 'wheel', back: true, name: 'pitch wheel' }]]],
+  },
+  desk: { w: 1180, h: 724, draw: [20, 52, 790, 390], areas: [[830, 52, 330, 390, ['mixer', 'waves', 'filter', 'slow play']], [20, 456, 1140, 122, ['wheel env plain osc']]], keys: { x: 51, y: 596, low: 24, high: 107, white: '#ece4d2', black: '#c8402f' } },
+  phone: { h: 470, order: ['mixer', 'waves', 'filter', 'env plain', 'osc', 'slow play wheel'] },
+  body: (P, face, G) => P.plate(0, 0, G.w, G.h, CREAM, 'satin', 6, 'cl-body') + (G.phone ? '' : P.plate(20, 588, 1140, 126, INK, 'satin', 8, 'cl-inset')) });
 })(typeof window !== 'undefined' ? window : globalThis);

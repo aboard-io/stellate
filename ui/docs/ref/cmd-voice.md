@@ -33,7 +33,7 @@ Table: Commands on this page
 | [`voice.keep`](#voice-keep) | Saves the values of the voice in the library as a voice preset of your own. |
 | [`voice.leg`](#voice-leg) | Makes one leg of the path longer or shorter, in steps. |
 | [`voice.legato`](#voice-legato) | Sets how slowly the pitch moves from one note to the next. |
-| [`voice.len`](#voice-len) | Sets the length of the singer's throat. |
+| [`voice.length`](#voice-length) | Sets the length of the singer's throat. |
 | [`voice.mixed`](#voice-mixed) | Puts men and women in a group of the engine SINGER. |
 | [`voice.nasal`](#voice-nasal) | Sets how much of the voice goes through the nose. |
 | [`voice.open`](#voice-open) | Opens or closes the jaw on every vowel. |
@@ -51,7 +51,7 @@ Table: Commands on this page
 | [`voice.own.hi`](#voice-own-hi) | Sets the highest note of the voice's range. |
 | [`voice.own.jitter`](#voice-own-jitter) | Sets how much the pitch shakes from one vibration to the next, as in a rough or tired voice. |
 | [`voice.own.keep`](#voice-own-keep) | Chooses what happens to a note outside the voice's range. |
-| [`voice.own.len`](#voice-own-len) | Sets the length of the voice's own throat. |
+| [`voice.own.length`](#voice-own-length) | Sets the length of the voice's own throat. |
 | [`voice.own.lo`](#voice-own-lo) | Sets the lowest note of the voice's range. |
 | [`voice.own.nasal`](#voice-own-nasal) | Gives the voice a nasal sound of its own, which adds to `voice.nasal`. |
 | [`voice.own.press`](#voice-own-press) | Pushes the voice as in a belt, a shout or a scream. |
@@ -110,8 +110,8 @@ Starts to aim a path in the vowel square, where each click adds a point. Used ag
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.aim
 ```
 
@@ -139,8 +139,8 @@ Needs: a VOICE operator.
 > **Note:** A path has up to 8 points.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.aimPoint x=30 y=100
 voice.aimPoint x=110 y=40
 ```
@@ -168,8 +168,8 @@ Table: Arguments of voice.blend
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.singers value=4
 voice.blend value=20
 ```
@@ -197,8 +197,8 @@ Table: Arguments of voice.breath
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.breath value=40
 ```
 
@@ -225,8 +225,8 @@ Table: Arguments of voice.coarse
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.coarse value=-12
 ```
 
@@ -253,8 +253,8 @@ Table: Arguments of voice.cons
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.cons value=60
 ```
 
@@ -281,8 +281,8 @@ Table: Arguments of voice.diction
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.diction value=80
 ```
 
@@ -309,8 +309,8 @@ Table: Arguments of voice.effort
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.effort value=75
 ```
 
@@ -323,7 +323,7 @@ See also: [`voice.shape`](cmd-voice.md#voice-shape), [`voice.ring`](cmd-voice.md
 ## voice.engine
 
 ```text
-voice.engine [k=WHOLE] value=NUMBER
+voice.engine [operator=WHOLE] value=NUMBER
 ```
 
 Chooses how the voices are made.
@@ -332,7 +332,7 @@ Table: Arguments of voice.engine
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
+| `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
 | `value` | number | Yes | 0 to 6 |  | 0 RESON, a chip of filters. 1 TUBE, a model of the throat. 2 FOF, small grains of sound. 3 CUBE, a cube of vowels. 4 VOX-ML, a neural voice. 5 SUNG, fitted to recorded singers. 6 SINGER, one woman or one man, learned from recordings. The voice type says which. |
 
 Needs: a VOICE operator.
@@ -340,8 +340,8 @@ Needs: a VOICE operator.
 > **Note:** It clears the engines that `voice.singerEngine` gave to single singers.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.engine value=1
 ```
 
@@ -368,8 +368,8 @@ Table: Arguments of voice.fine
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.fine value=-10
 ```
 
@@ -396,8 +396,8 @@ Table: Arguments of voice.fry
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.fry value=40
 ```
 
@@ -424,8 +424,8 @@ Table: Arguments of voice.glottis
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.glottis value=1
 ```
 
@@ -452,8 +452,8 @@ Table: Arguments of voice.growl
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.growl value=40
 ```
 
@@ -480,8 +480,8 @@ Table: Arguments of voice.harmony
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.singers value=3
 voice.harmony value=3
 ```
@@ -509,8 +509,8 @@ Table: Arguments of voice.inhale
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.inhale value=50
 ```
 
@@ -537,8 +537,8 @@ Table: Arguments of voice.just
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.singers value=3
 voice.harmony value=3
 voice.just value=100
@@ -567,9 +567,9 @@ Table: Arguments of voice.keep
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
-voice.own.len value=13
+track.select track=6
+op.kind operator=0 type="VOICE"
+voice.own.length value=13
 voice.keep value="SMALL TENOR"
 ```
 
@@ -580,7 +580,7 @@ See also: [`preset.load`](cmd-sound.md#preset-load), [`voice.type`](cmd-voice.md
 ## voice.leg
 
 ```text
-voice.leg k=WHOLE steps=WHOLE
+voice.leg leg=WHOLE steps=WHOLE
 ```
 
 Makes one leg of the path longer or shorter, in steps.
@@ -589,16 +589,16 @@ Table: Arguments of voice.leg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The leg, counted from 0. |
+| `leg` | whole number | Yes |  |  | The leg, counted from 0. |
 | `steps` | whole number | Yes |  |  | The number of steps, each 6 percent of the time. Less than 0 makes the leg shorter. |
 
 Needs: a VOICE operator with a path.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.aimPoint x=30 y=100
-voice.leg k=0 steps=6
+voice.leg leg=0 steps=6
 ```
 
 ```result
@@ -624,8 +624,8 @@ Table: Arguments of voice.legato
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.legato value=80
 ```
 
@@ -635,15 +635,15 @@ song.tracks[6].patch.ops[0].legato: was 50, now 80
 
 See also: [`voice.scoop`](cmd-voice.md#voice-scoop), [`voice.overshoot`](cmd-voice.md#voice-overshoot).
 
-## voice.len
+## voice.length
 
 ```text
-voice.len value=NUMBER
+voice.length value=NUMBER
 ```
 
 Sets the length of the singer's throat. A short one sounds small and young, a long one large.
 
-Table: Arguments of voice.len
+Table: Arguments of voice.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
@@ -652,16 +652,16 @@ Table: Arguments of voice.len
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
-voice.len value=14.5
+track.select track=6
+op.kind operator=0 type="VOICE"
+voice.length value=14.5
 ```
 
 ```result
 song.tracks[6].patch.ops[0].len: was 0, now 14.5
 ```
 
-See also: [`voice.own.len`](cmd-voice.md#voice-own-len), [`voice.type`](cmd-voice.md#voice-type).
+See also: [`voice.own.length`](cmd-voice.md#voice-own-length), [`voice.type`](cmd-voice.md#voice-type).
 
 ## voice.mixed
 
@@ -680,8 +680,8 @@ Table: Arguments of voice.mixed
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.engine value=6
 voice.singers value=8
 voice.mixed value=1
@@ -710,8 +710,8 @@ Table: Arguments of voice.nasal
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.nasal value=40
 ```
 
@@ -738,8 +738,8 @@ Table: Arguments of voice.open
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.open value=30
 ```
 
@@ -766,8 +766,8 @@ Table: Arguments of voice.overshoot
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.overshoot value=10
 ```
 
@@ -794,8 +794,8 @@ Table: Arguments of voice.own.apart
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.singers value=4
 voice.own.apart value=20
 ```
@@ -823,8 +823,8 @@ Table: Arguments of voice.own.bounce
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.bounce value=3
 ```
 
@@ -851,8 +851,8 @@ Table: Arguments of voice.own.breath
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.breath value=0.2
 ```
 
@@ -879,8 +879,8 @@ Table: Arguments of voice.own.buzz
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.buzz value=1
 ```
 
@@ -907,8 +907,8 @@ Table: Arguments of voice.own.cackle
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.cackle value=0.6
 ```
 
@@ -935,8 +935,8 @@ Table: Arguments of voice.own.cubeReg
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.engine value=3
 voice.own.cubeReg value=7
 ```
@@ -945,7 +945,7 @@ voice.own.cubeReg value=7
 song.tracks[6].patch.ops[0].voice: added a map
 ```
 
-See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.own.len`](cmd-voice.md#voice-own-len).
+See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.own.length`](cmd-voice.md#voice-own-length).
 
 ## voice.own.fewest
 
@@ -964,8 +964,8 @@ Table: Arguments of voice.own.fewest
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.fewest value=3
 ```
 
@@ -992,8 +992,8 @@ Table: Arguments of voice.own.flip
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.flip value=2
 ```
 
@@ -1020,8 +1020,8 @@ Table: Arguments of voice.own.gain
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.gain value=1.3
 ```
 
@@ -1048,8 +1048,8 @@ Table: Arguments of voice.own.growl
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.growl value=50
 ```
 
@@ -1076,8 +1076,8 @@ Table: Arguments of voice.own.hi
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.hi value=79
 ```
 
@@ -1104,8 +1104,8 @@ Table: Arguments of voice.own.jitter
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.jitter value=0.03
 ```
 
@@ -1132,8 +1132,8 @@ Table: Arguments of voice.own.keep
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.keep value=1
 ```
 
@@ -1143,15 +1143,15 @@ song.tracks[6].patch.ops[0].voice: added a map
 
 See also: [`voice.own.lo`](cmd-voice.md#voice-own-lo), [`voice.own.hi`](cmd-voice.md#voice-own-hi).
 
-## voice.own.len
+## voice.own.length
 
 ```text
-voice.own.len value=NUMBER
+voice.own.length value=NUMBER
 ```
 
-Sets the length of the voice's own throat. It reaches further than `voice.len`, down to a small animal and up to a giant.
+Sets the length of the voice's own throat. It reaches further than `voice.length`, down to a small animal and up to a giant.
 
-Table: Arguments of voice.own.len
+Table: Arguments of voice.own.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
@@ -1160,16 +1160,16 @@ Table: Arguments of voice.own.len
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
-voice.own.len value=13
+track.select track=6
+op.kind operator=0 type="VOICE"
+voice.own.length value=13
 ```
 
 ```result
 song.tracks[6].patch.ops[0].voice: added a map
 ```
 
-See also: [`voice.len`](cmd-voice.md#voice-len), [`voice.type`](cmd-voice.md#voice-type).
+See also: [`voice.length`](cmd-voice.md#voice-length), [`voice.type`](cmd-voice.md#voice-type).
 
 ## voice.own.lo
 
@@ -1188,8 +1188,8 @@ Table: Arguments of voice.own.lo
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.lo value=55
 ```
 
@@ -1216,8 +1216,8 @@ Table: Arguments of voice.own.nasal
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.nasal value=50
 ```
 
@@ -1244,8 +1244,8 @@ Table: Arguments of voice.own.press
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.press value=0.6
 ```
 
@@ -1272,8 +1272,8 @@ Table: Arguments of voice.own.round
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.round value=0.5
 ```
 
@@ -1300,8 +1300,8 @@ Table: Arguments of voice.own.scat
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.scat value=1
 ```
 
@@ -1328,8 +1328,8 @@ Table: Arguments of voice.own.sharp
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.sharp value=15
 ```
 
@@ -1356,8 +1356,8 @@ Table: Arguments of voice.own.shimmer
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.shimmer value=0.2
 ```
 
@@ -1384,8 +1384,8 @@ Table: Arguments of voice.own.snap
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.snap value=1
 ```
 
@@ -1412,8 +1412,8 @@ Table: Arguments of voice.own.speed
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.speed value=0.7
 ```
 
@@ -1440,8 +1440,8 @@ Table: Arguments of voice.own.swoop
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.swoop value=5
 ```
 
@@ -1468,8 +1468,8 @@ Table: Arguments of voice.own.tail
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.tail value=1500
 ```
 
@@ -1496,8 +1496,8 @@ Table: Arguments of voice.own.unvoiced
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.unvoiced value=1
 ```
 
@@ -1524,8 +1524,8 @@ Table: Arguments of voice.own.vibDepth
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.vibDepth value=2.5
 ```
 
@@ -1552,8 +1552,8 @@ Table: Arguments of voice.own.vibRate
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.vibRate value=1.2
 ```
 
@@ -1580,8 +1580,8 @@ Table: Arguments of voice.own.whistle
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.whistle value=60
 ```
 
@@ -1608,8 +1608,8 @@ Table: Arguments of voice.own.wobble
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.own.wobble value=0.5
 ```
 
@@ -1630,8 +1630,8 @@ Removes every point of the path and turns it off.
 Needs: a VOICE operator with a path.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.aimPoint x=30 y=100
 voice.pathClear
 ```
@@ -1660,8 +1660,8 @@ Table: Arguments of voice.pathLoop
 Needs: a VOICE operator with a path.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.aimPoint x=30 y=100
 voice.pathLoop value=2
 ```
@@ -1683,8 +1683,8 @@ Turns the path of the vowel on or off.
 Needs: a VOICE operator with a path.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.aimPoint x=30 y=100
 voice.pathOn
 ```
@@ -1712,8 +1712,8 @@ Table: Arguments of voice.phrasing
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.engine value=6
 voice.phrasing value=50
 ```
@@ -1741,8 +1741,8 @@ Table: Arguments of voice.pull
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.square x=100 y=30
 voice.pull value=50
 ```
@@ -1770,8 +1770,8 @@ Table: Arguments of voice.rate
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.rate value=80
 ```
 
@@ -1798,8 +1798,8 @@ Table: Arguments of voice.rd
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.rd value=1.8
 ```
 
@@ -1826,8 +1826,8 @@ Table: Arguments of voice.ring
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.ring value=50
 ```
 
@@ -1846,9 +1846,9 @@ voice.say
 Speaks the words of the selected track's pattern once, aloud.
 
 ```spl alone
-track.select t=6
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]
-words.set idxs=[0, 1] syl=[{w: "hel-"}, {w: "lo"}]
+track.select track=6
+note.add notes=[[0, "C4", 4], [4, "D4", 4]]
+words.set notes=[0, 1] syllables=[{w: "hel-"}, {w: "lo"}]
 voice.say
 ```
 
@@ -1873,8 +1873,8 @@ Table: Arguments of voice.scatter
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.singers value=4
 voice.scatter value=10
 ```
@@ -1902,8 +1902,8 @@ Table: Arguments of voice.scoop
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.scoop value=40
 ```
 
@@ -1930,8 +1930,8 @@ Table: Arguments of voice.shape
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.shape value=70
 ```
 
@@ -1944,7 +1944,7 @@ See also: [`voice.effort`](cmd-voice.md#voice-effort), [`voice.open`](cmd-voice.
 ## voice.singerEngine
 
 ```text
-voice.singerEngine s=WHOLE value=WHOLE
+voice.singerEngine singer=WHOLE value=WHOLE
 ```
 
 Gives one singer an engine of its own.
@@ -1953,16 +1953,16 @@ Table: Arguments of voice.singerEngine
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes | 0 to 3 |  | The singer, counted from 0. |
+| `singer` | whole number | Yes | 0 to 3 |  | The singer, counted from 0. |
 | `value` | whole number | Yes | 0 to 5 |  | The engine, 0 to 5, as in `voice.engine`. The number of the whole choir's engine makes the singer follow it again. |
 
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.singers value=2
-voice.singerEngine s=1 value=1
+voice.singerEngine singer=1 value=1
 ```
 
 ```result
@@ -1974,7 +1974,7 @@ See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.singers`](cmd-voi
 ## voice.singers
 
 ```text
-voice.singers [k=WHOLE] value=NUMBER
+voice.singers [operator=WHOLE] value=NUMBER
 ```
 
 Sets how many sing: up to eight with the engine SINGER, up to four with the others.
@@ -1983,14 +1983,14 @@ Table: Arguments of voice.singers
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
+| `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
 | `value` | number | Yes | 1 to 8 |  | The number of singers. |
 
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.singers value=3
 ```
 
@@ -2018,8 +2018,8 @@ Table: Arguments of voice.spread
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.singers value=4
 voice.spread value=40
 ```
@@ -2050,8 +2050,8 @@ Needs: a VOICE operator.
 > **Note:** When the pull is 0, the command sets it to 100.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.square x=100 y=30
 ```
 
@@ -2080,8 +2080,8 @@ Table: Arguments of voice.stage
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.singers value=4
 voice.stage value=80
 ```
@@ -2095,7 +2095,7 @@ See also: [`voice.singers`](cmd-voice.md#voice-singers), [`voice.blend`](cmd-voi
 ## voice.style
 
 ```text
-voice.style [k=WHOLE] value=NUMBER
+voice.style [operator=WHOLE] value=NUMBER
 ```
 
 Chooses the way of singing, or speech.
@@ -2104,14 +2104,14 @@ Table: Arguments of voice.style
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
+| `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
 | `value` | number | Yes | 0 to 9 |  | 0 CLASSICAL, 1 POP, 2 INTIMATE, 3 BELT, 4 SOUL, 5 ROCK, 6 TUNED, 7 COUNTRY, 8 FLAT, 9 SPOKEN. FLAT and SPOKEN speak the words. |
 
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.style value=3
 ```
 
@@ -2124,7 +2124,7 @@ See also: [`voice.type`](cmd-voice.md#voice-type), [`voice.effort`](cmd-voice.md
 ## voice.sung
 
 ```text
-voice.sung t=WHOLE [as=TEXT] [most=WHOLE]
+voice.sung track=WHOLE [as=TEXT] [most=WHOLE]
 ```
 
 Gives the words of a track to the singer that STELLATE uses for SUNG. If that singer is SUNG itself, the command changes nothing.
@@ -2133,24 +2133,23 @@ Table: Arguments of voice.sung
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, from 0. |
+| `track` | whole number | Yes |  |  | The track, from 0. |
 | `as` | string | No |  |  | The way she phrases: SONG, FOLK, PATTER or POPULAR. Without it, FOLK. |
 | `most` | whole number | No |  |  | The highest note that she sings. The notes over it go down an octave. Without it, every note stays. |
 
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
-voice.sung t=6 as="FOLK"
+track.select track=6
+op.kind operator=0 type="VOICE"
+voice.sung track=6 as="FOLK"
 ```
 
 ```result
 song.tracks[6].patch.filter: was 1, now 0
 song.tracks[6].patch.speech.vib: was 30, now 0
 song.tracks[6].patch.speech.glide: was 35, now 0
-song.tracks[6].patch.ops[0].style: removed
-and 1 more changes
+song.tracks[6].patch.ops[0].phraseAs: added 1
 ```
 
 See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.phrasing`](cmd-voice.md#voice-phrasing).
@@ -2172,8 +2171,8 @@ Table: Arguments of voice.tongue
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.tongue value=-20
 ```
 
@@ -2186,7 +2185,7 @@ See also: [`voice.open`](cmd-voice.md#voice-open), [`voice.vowel`](cmd-voice.md#
 ## voice.type
 
 ```text
-voice.type [k=WHOLE] value=NUMBER
+voice.type [operator=WHOLE] value=NUMBER
 ```
 
 Chooses who sings. [Singing voices](ref-voices.md) lists them.
@@ -2195,20 +2194,20 @@ Table: Arguments of voice.type
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
+| `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
 | `value` | number | Yes | 0 to 38 |  | The voice, by its number, counted from 0: 0 BASS, 1 TENOR, 2 ALTO, 3 SOPRANO, 4 ROBOT, 5 WHISPER, and so on. |
 
 Needs: a VOICE operator. Changes: the voice type, the length of the throat, and every value that the `voice.own` commands set.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.type value=2
 ```
 
 The song does not change.
 
-See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.style`](cmd-voice.md#voice-style), [`voice.own.len`](cmd-voice.md#voice-own-len), [`preset.load`](cmd-sound.md#preset-load).
+See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.style`](cmd-voice.md#voice-style), [`voice.own.length`](cmd-voice.md#voice-own-length), [`preset.load`](cmd-sound.md#preset-load).
 
 ## voice.vib
 
@@ -2227,8 +2226,8 @@ Table: Arguments of voice.vib
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.vib value=50
 ```
 
@@ -2255,8 +2254,8 @@ Table: Arguments of voice.vibDelay
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.vibDelay value=600
 ```
 
@@ -2283,8 +2282,8 @@ Table: Arguments of voice.vibRate
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.vibRate value=6.2
 ```
 
@@ -2311,8 +2310,8 @@ Table: Arguments of voice.vibReg
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.vibReg value=30
 ```
 
@@ -2339,8 +2338,8 @@ Table: Arguments of voice.vowel
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.vowel value=-20
 ```
 
@@ -2367,8 +2366,8 @@ Table: Arguments of voice.wave
 Needs: a VOICE operator with `voice.glottis` at 1.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.glottis value=1
 voice.wave value=13
 ```
@@ -2396,8 +2395,8 @@ Table: Arguments of voice.wavePos
 Needs: a VOICE operator with `voice.glottis` at 1.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.glottis value=1
 voice.wavePos value=60
 ```
@@ -2425,8 +2424,8 @@ Table: Arguments of voice.wharm
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.whistle value=70
 voice.wharm value=10
 ```
@@ -2454,8 +2453,8 @@ Table: Arguments of voice.whistle
 Needs: a VOICE operator.
 
 ```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
+track.select track=6
+op.kind operator=0 type="VOICE"
 voice.whistle value=70
 ```
 

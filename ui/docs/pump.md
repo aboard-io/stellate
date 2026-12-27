@@ -97,8 +97,8 @@ Because Pump begins before the beat, the sound has to wait as long as **Ahead** 
 
 ```spl
 song.init
-insert.makeRoom t=1 key=0
-insert.param t=1 slot=0 k=0 value=80
+insert.makeRoom track=1 key=0
+insert.param track=1 slot=0 setting=0 value=80
 ```
 
 The first line makes a song. The second puts Pump on the second track and lets it hear the first. The third makes the dip deeper. The effect is written in SPL itself, so you can [open it](#spl:effects/pump/in) and change it.

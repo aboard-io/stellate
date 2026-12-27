@@ -146,7 +146,7 @@ Returns: a list of notes for `note.add`.
 
 ```spl alone
 use "music"
-track.select t=2
+track.select track=2
 note.add notes=pulse(pitches("A3", [0, 3, 7, 12]), 0, 4, 2, 96)
 ```
 
@@ -313,7 +313,7 @@ Errors: `Use a velocity from 1 to 127.` when the velocity is out of range or not
 use "music"
 let third = beats(1, 3)
 let triplet = melody([60, 64, 67], [third, third, third])
-track.select t=2
+track.select track=2
 note.add notes=score(triplet, beats(0, 1), 96)
 ```
 

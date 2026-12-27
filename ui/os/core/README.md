@@ -81,6 +81,7 @@ headless (`tests/core.test.mjs`).
 - **`S88Spl`**: SPL, the Stellate Programming Language (spec 53): `parse(src)` and `run(src, host)`, a script of the
   core's commands by id with LET, REPEAT, IF, SAY and reads of the song; the host gives the commands and the song.
 - **`S88SplFmt`**: the canonical SPL v1/v2 formatter (`format(src, opts)`), comment-preserving, string-safe, and idempotent.
+- **`S88SplLint`**: the linter (`lint(src, host)`): what is wrong or left over in a script, by line, with nothing run. The same rules in the editor and in `npm run spl -- lint`.
 - **`S88Mangle`**: a mangle written in SPL (spec 55): `read`, a `mangle NAME ... end` block of formulas into MANGLER
   DESIGN's graph (the FORMULA node's parser, the note's words); `text`, a design's graph back as its block.
 - **`S88Game`**: a small game written in SPL, `game NAME ... end` (ui/docs/spl-games.md): `read` its actors, tiles, rules

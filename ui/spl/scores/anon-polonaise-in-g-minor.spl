@@ -52,10 +52,10 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 3}, # A
-  {scene: "s1", bars: 3}, # A
-  {scene: "s2", bars: 9}, # B
-  {scene: "s2", bars: 9}, # B
+  {scene: "s1", bars: 3},  # A
+  {scene: "s1", bars: 3},  # A
+  {scene: "s2", bars: 9},  # B
+  {scene: "s2", bars: 9},  # B
 ]
 
 # ---- 1 DOUBLE HARPSI

@@ -47,11 +47,11 @@ struct Gate {
     void reset() { light = a = b = 0; }
     void set(double shut, double sr) { up = step(.0025, sr); down = step(std::max(.004, shut) / 2.2, sr); }
     void lamp(double to) { const double d = to - light; light += d * (d > 0 ? up : down * (.22 + 1.6 * light)); }
-    // X through it, OPEN from 0 (the gate as it is) to 1 (it stands aside)
-    double run(double x, double open, double sr) {
+    // X through it, OPEN from 0 (the gate as it is) to 1 (it stands aside, and what comes out is as loud as BELL says)
+    double run(double x, double open, double sr, double bell = 1) {
         const double l = light + (1 - light) * open, hz = std::min(.44 * sr, 24 * s88m::exp2(9.6 * std::min(1., l))), g = hz / sr * 3.14159265 * (1 + 3.29 * hz / sr * hz / sr), G = g / (1 + g);
         double v = (x - a) * G; const double y = v + a; a = y + v; v = (y - b) * G; const double z = v + b; b = z + v;
-        return z * (light * (.35 + .65 * light) * (1 - open) + open);
+        return z * (light * (.35 + .65 * light) * (1 - open) + open * bell);
     }
     void calm() { if (!(std::fabs(a) < 1e4) || !(std::fabs(b) < 1e4)) a = b = 0; if (std::fabs(a) < 1e-18) a = 0; if (std::fabs(b) < 1e-18) b = 0; if (light < 1e-7) light = 0; }
 };

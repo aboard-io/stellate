@@ -823,18 +823,18 @@ let g = {name: "STUDY", title: "Little Prelude", author: "J. S. Bach", instrumen
   bpm: 80, meter: "34", pulse: {steps: 12, beat: 4, starts: [0, 4, 8]}, cue: 9,
   listen: "Listen to both hands.", question: "Which hand leads?", answer: "They take turns.", returnCue: "Hear the opening return."}
 for s in study_room(g).lesson
-  say s.goal + ": " + s.ask
+  say f"{s.goal}: {s.ask}"
 end
 ```
 
 ```result
 Hear Little Prelude: Listen to both hands.
-Count one bar: Lower BPM at the top below 62. Count three beats a bar.
+Count one bar: Set BPM at the top to less than 62. Count three beats a bar.
 Follow one part: Which hand leads?
-Feel the pulse: Raise BPM at the top past 85. Tap only the strongest beats.
+Tap the strong beats: Raise BPM at the top past 85. Tap only the strongest beats.
 Hear the change: Hear the opening return.
-Compare two takes: Press ANOTHER. Listen for a change in touch, pace or distance.
-Try the opening again: Tap the pulse and hum the tune together as it plays.
+Compare two takes: Press ANOTHER. Listen for a change in the attack, the speed or how close the players sound.
+Try the opening again: Tap the pulse as you hum along with the tune.
 ```
 
 See also: [`genre_room`](lib-genre-room.md#genre-room), [`listen_room`](lib-genre-ears.md#listen-room), [`passage`](lib-room.md#passage).

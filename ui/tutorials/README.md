@@ -46,7 +46,7 @@ let tutorial = {
 
 A step has a `goal` (a short heading), a `why` (the reason a musician would give, in terms of what is heard), an `ask` (one or two sentences that name the controls as they are printed), a `check`, and a `recap` (what doing it showed). `at` is where **Show me** goes: `top`, `part 2`, `notes 1 3` (part 1, sound 3), `sound 3`, `mix` or `video`. `focus` lists places to mark, from the outside in: the last one that is on the screen gets the ring.
 
-A step can have a button of its own, for something the page has no control for: `do: {say: "Make them 3 beats long", run: "pattern.len", args: {value: 12}}` runs that command on the part and sound of `at`.
+A step can have a button of its own, for something the page has no control for: `do: {say: "Make them 3 beats long", run: "pattern.length", args: {value: 12}}` runs that command on the part and sound of `at`.
 
 The same button can write an example: `do: {say: "Write it for me", notes: [[1, "A1", 4], [7, "C2"]]}`, each note as its step, its name, its length and, if you like, its velocity. For one row of a kit, `drum: 1, notes: [1, 5, 9, 13]`. `own: true` first gives the part notes of its own. Make the example good music in its style: people learn from what they hear.
 
@@ -104,7 +104,7 @@ These read the video scenes added since the tutorial began: `scenes: 1` (how man
 | The strip of parts | `part:N`, `end:N` (its right end, which is dragged), `add part`, `transition:N` |
 | The tabs below | `tab:clip`, `tab:devices`, `tab:mixer` |
 | A sound | `sound` (Replace), `pick:NAME` (in the list, and then the button that uses it), `cut` (Bright: the point on the filter's curve) |
-| The notes | `notes`, `drum:ROW`, `fill:ROW` (the menu beside its name), `under` (the velocity strip), `only` (Make this one different), `double`, `more`, `less`, `transforms`, `lane:glide` (its button, and then the lane) |
+| The notes | `notes`, `drum:ROW`, `fill:ROW` (the menu beside its name), `under` (the velocity strip), `only` (Make unique), `double`, `more`, `less`, `transforms`, `lane:glide` (its button, and then the lane) |
 | The mixer | `console`, `balance` |
 | The video | `new scene`, `copy scene`, `scene:N`, `shapes`, `circle`, `thing`, `place`, `change`, `bars:N` |
 

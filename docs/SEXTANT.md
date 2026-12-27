@@ -8,15 +8,19 @@ Open it from Racks: `rack:sextant`. It is a module too, so it stands beside othe
 | You want | You do | What moves |
 |---|---|---|
 | Another sound | New sound, or a kind | A number is drawn; the same number is the same sound |
-| Brighter, more metal, further away | One of nine sliders | Ratios, levels and rates. The line says which, from what to what |
+| Brighter, more metal, further away | One of nine sliders | Ratios, levels and rates. Its strip says what it stands at |
 | Something quite different | Drag a disc onto another | What touches bends. What stands on the floor is heard |
 | A slower bloom | Drag a handle of Brightness | That stage of every operator that bends |
 | One operator | Tap its disc | Ratio, level, velocity, its own four stages |
 | Every number | More, All settings | 146 of them, and voice files in and out |
 
+The unit has KEYS too: high keys louder than low ones, or softer, 6 dB an octave at the end of its way.
+
 Its 32 sounds are presets too: the arrows on the track's card step through them, and the card has Bright, Feedback, Metal, Time, Wheel and Level.
 
 A slider goes back to its middle when let go. What it did is done, and one Undo takes it back.
+
+On a phone the six discs, the partials and both graphs are on one screen. Tap a disc and its own settings take the place of the sliders.
 
 ## What the picture says
 

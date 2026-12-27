@@ -1,11 +1,12 @@
 {
   "id": "table/trombone",
-  "sentence": "A trombone that hangs bell down over a tank of water, with a hammer beside it.",
+  "sentence": "A trombone that hangs bell down over a tank of water, with a hammer over it and a wheel behind.",
   "chain": {
     "makes": "Two lips that the breath parts, and a hammer on the bell",
     "shapes": "Nearly three metres of tube, whatever is in it, and whatever stands at its end",
     "stands": "In the air, or in water: the bell's own metal rings in either"
   },
+  "near": { "at": [3, 129, 5], "wide": 60, "high": 50, "from": -14, "down": 9, "phone": { "wide": 46 } },
   "play": {
     "how": "Hold a low note and raise the water. When it closes the bell the note breaks. Blow harder and it comes back, in bubbles.",
     "range": [40, 72],
@@ -25,6 +26,7 @@
   ],
   "strange": [
     { "name": "Hit while it drowns", "why": "The bell sounds lower the deeper it hangs, so the hammer goes down as the water goes up." },
+    { "name": "The wheel turns", "why": "One rod lifts the water while the other pulls the slide. When the breath bursts out it kicks the valve open, and they start again." },
     { "name": "Only the mouthpiece", "why": "What a player warms up with. It has a pitch, if he does." }
   ],
   "relatives": [

@@ -50,7 +50,7 @@ use "neon"
 motion.new
 box(160, 100, 120, 60, 7)
 let shape = song.video.motion[0].shapes[0]
-say shape.kind + " " + shape.w + " x " + shape.h
+say f"{shape.kind} {shape.w} x {shape.h}"
 ```
 
 ```result
@@ -82,7 +82,7 @@ use "neon"
 motion.new
 disc(160, 90, 80, 80, 6)
 let shape = song.video.motion[0].shapes[0]
-say shape.kind + " " + shape.w + " x " + shape.h
+say f"{shape.kind} {shape.w} x {shape.h}"
 ```
 
 ```result
@@ -114,7 +114,7 @@ use "neon"
 motion.new
 caption("TONIGHT", 160, 100, 30, 8)
 let shape = song.video.motion[0].shapes[0]
-say shape.text + " " + shape.h
+say f"{shape.text} {shape.h}"
 ```
 
 ```result
@@ -201,7 +201,7 @@ motion.new
 disc(40, 100, 30, 30, 6)
 pose(32, 280, 60, 150, 90)
 for k in song.video.motion[0].shapes[0].keys
-  say "" + k.t + ": " + k.x + ", " + k.y + ", " + k.s + "%"
+  say f"{k.t}: {k.x}, {k.y}, {k.s}%"
 end
 ```
 
@@ -234,7 +234,7 @@ motion.new
 box(-60, 100, 100, 40, 7)
 glide(16, 160, 100)
 for k in song.video.motion[0].shapes[0].keys
-  say "" + k.t + ": " + k.x
+  say f"{k.t}: {k.x}"
 end
 ```
 
@@ -266,7 +266,7 @@ motion.new bars=4
 box(160, 100, 80, 80, 7)
 turn(64, 360)
 for k in song.video.motion[0].shapes[0].keys
-  say "" + k.t + ": " + k.r + " degrees"
+  say f"{k.t}: {k.r} degrees"
 end
 ```
 

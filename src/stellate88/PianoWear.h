@@ -23,7 +23,8 @@ struct Wear {
     struct Key { int16_t cents[3]; uint8_t fray, gone, bare, lies; }; // lies: 0, or 128 (on the key above) and how far along, 1..127
     Key key[KEYS];
     uint8_t leg[LEGS];                               // 0 whole, 255 gone
-    uint8_t broken;                                  // how much has gone since the round began
+    uint8_t popped;                                  // the string that has just gone: its key from 1, until it has been felt in the case
+    uint8_t broken, last;                            // how much has gone since the round began; which leg went last
     float crack, lean, down;                         // lean: 0..3 legs' worth, as it is by now. down: seconds until it lands, 0 no more
 
     static int strings(int key) { return key <= piano::OPEN_ONE ? 1 : key <= piano::OPEN_TWO ? 2 : 3; }
@@ -37,16 +38,17 @@ struct Wear {
             const Put::Worn& q = p.worn[i];
             const float how = std::clamp(q.how, -2000.f, 2000.f);
             if (q.what == CRACK) { crack = std::clamp(how * 0.01f, 0.f, 1.f); continue; }
-            if (q.what == LEG) { if (q.which >= 0 && q.which < LEGS) leg[q.which] = uint8_t(std::clamp(how * 2.55f, 0.f, 255.f)); continue; }
+            if (q.what == LEG) { if (q.which >= 0 && q.which < LEGS) leg[q.which] = part(how); continue; }
             const int k = q.which - LOW;
             if (k < 0 || k >= KEYS) continue;
             Key& a = key[k];
             const int n = strings(q.which);
             switch (q.what) {
-            case STRING: for (int s = 0; s < n && s < int(how); ++s) a.gone |= uint8_t(1 << s); break;
-            case TUNE: for (int s = 0; s < n; ++s) a.cents[s] = int16_t(std::clamp(how * (0.7f + 0.3f * float(s)), -900.f, 400.f)); break;
-            case FRAY: a.fray = uint8_t(std::clamp(how * 2.55f, 0.f, 254.f)); break;
-            case FELT_GONE: a.bare = uint8_t(std::clamp(how * 2.55f, 0.f, 255.f)); break;
+            case STRING: a.gone |= uint8_t((int(how) >= WHICH ? int(how) & 7 : (1 << std::clamp(int(how), 0, 3)) - 1) & ((1 << n) - 1)); break;
+            case TUNE: for (int s = 0; s < n; ++s) a.cents[s] = spread(how, s); break;
+            case TUNE_1: case TUNE_2: case TUNE_3: if (q.what - TUNE_1 < n) a.cents[q.what - TUNE_1] = int16_t(std::clamp(how, -900.f, 400.f)); break;
+            case FRAY: a.fray = uint8_t(std::min<int>(part(how), 254)); break;
+            case FELT_GONE: a.bare = part(how); break;
             case DAMPER_GONE: if (how > 0) a.gone |= DAMPER; break;
             case HAMMER_GONE: if (how > 0) a.gone |= HAMMER; break;
             case WIRE_OVER: a.lies = uint8_t(std::clamp(int(how), 0, 255)); break;
@@ -55,26 +57,35 @@ struct Wear {
         }
         lean = float(legs());
     }
-    enum { STRING, TUNE, FRAY, FELT_GONE, DAMPER_GONE, HAMMER_GONE, CRACK, LEG, WIRE_OVER }; // (ui/os/core/tabletop.js, WORN, in this order)
-    // the same list, of how it is now. Triples; how many
+    enum { STRING, TUNE, FRAY, FELT_GONE, DAMPER_GONE, HAMMER_GONE, CRACK, LEG, WIRE_OVER, TUNE_1, TUNE_2, TUNE_3 }; // (ui/os/core/tabletop.js, WORN, in this order)
+    static constexpr int WHICH = 8;                  // (STRING: 1 to 3 are so many of them from the left. 8 and more say which: 8, and a bit for each)
+    // TUNE is all the strings of a key at once, each a little more than the one before; TUNE_1 to 3 is one string's own
+    static int16_t spread(float cents, int s) { return int16_t(std::clamp(cents * (0.7f + 0.3f * float(s)), -900.f, 400.f)); }
+    static uint8_t part(float percent) { return uint8_t(std::clamp(percent * 2.55f + 0.5f, 0.f, 255.f)); }
+    // so many percent, as short as it can be said and still be the same when it is read
+    static float percent(uint8_t v) { const float a = std::round(float(v) / 2.55f); return part(a) == v && a > 0 ? a : std::round(float(v) / 0.255f) / 10; }
+    // the same list, of how it is now, and read again it is the same piano. Triples; how many. What holds it up comes first, and every key has room
     int said(float* to, int most) const {
         int n = 0;
         const auto say = [&](int what, int which, float how) { if (n < most) { to[n * 3] = float(what); to[n * 3 + 1] = float(which); to[n * 3 + 2] = how; ++n; } };
+        if (crack > 0.0005f) say(CRACK, 0, std::round(crack * 1000) / 10);
+        for (int i = 0; i < LEGS; ++i) if (leg[i]) say(LEG, i, percent(leg[i]));
         for (int k = 0; k < KEYS; ++k) {
             const Key& a = key[k];
-            const int many = strings(LOW + k), whole = left(k);
-            if (whole < many) say(STRING, LOW + k, float(many - whole));
-            float c = 0;
-            for (int s = 0; s < many; ++s) c += float(a.cents[s]) / float(many);
-            if (std::fabs(c) >= 1) say(TUNE, LOW + k, std::round(c));
-            if (a.fray > 5) say(FRAY, LOW + k, std::round(float(a.fray) / 2.55f));
-            if (a.bare > 5) say(FELT_GONE, LOW + k, std::round(float(a.bare) / 2.55f));
+            const int many = strings(LOW + k), gone = a.gone & 7, count = many - left(k);
+            if (gone) say(STRING, LOW + k, float(gone == (1 << count) - 1 ? count : WHICH + gone));
+            // (one number, if that is what it would be read as; or each string's own. One that is gone has none)
+            bool any = false, one = true;
+            const float all = many > 1 ? float(a.cents[1]) : std::round(float(a.cents[0]) / 0.7f);
+            for (int s = 0; s < many; ++s) { const bool there = !(gone >> s & 1); any = any || (there && a.cents[s]); one = one && there && spread(all, s) == a.cents[s]; }
+            if (any && one) say(TUNE, LOW + k, all);
+            else if (any) for (int s = 0; s < many; ++s) if (!(gone >> s & 1) && a.cents[s]) say(TUNE_1 + s, LOW + k, float(a.cents[s]));
+            if (a.fray) say(FRAY, LOW + k, percent(a.fray));
+            if (a.bare) say(FELT_GONE, LOW + k, percent(a.bare));
             if (a.gone & DAMPER) say(DAMPER_GONE, LOW + k, 1);
             if (a.gone & HAMMER) say(HAMMER_GONE, LOW + k, 1);
             if (a.lies) say(WIRE_OVER, LOW + k, float(a.lies));
         }
-        if (crack > 0.005f) say(CRACK, 0, std::round(crack * 100));
-        for (int i = 0; i < LEGS; ++i) if (leg[i]) say(LEG, i, std::ceil(float(leg[i]) / 2.55f));
         return n;
     }
 
@@ -105,9 +116,10 @@ struct Wear {
         Key& a = key[k];
         for (int i = 0; i < many; ++i, ++s) if (s %= many; !(a.gone >> s & 1)) {
             if (heard) heard->ruin.snap(*heard, LOW + k, s, 0.65f + 0.35f * chance, n);
-            a.gone |= uint8_t(1 << s);
+            a.gone |= uint8_t(1 << s); popped = uint8_t(k + 1);
             const bool up = k == 0 || (k < KEYS - 1 && chance > 0.5f);
             a.lies = uint8_t((up ? 128 : 0) | (1 + int(std::fmod(chance * 13.7f, 1.f) * 125)));
+            if (heard) heard->ruin.worn(*heard, LOW + k, told(k)); // (at once: its whistle is only heard of a string that is known to be gone)
             count();
             return;
         }
@@ -126,9 +138,11 @@ struct Wear {
         if (i < 0 || i >= LEGS || leg[i] == 255) return false;
         leg[i] = uint8_t(std::min(255.f, float(leg[i]) + joules * 7 * scale));
         if (leg[i] < 255) return false;
-        down = FALLS; count();
+        down = FALLS; last = uint8_t(i); count();
         return true;
     }
+    // how far each corner is down by now, 0..1
+    float fallen(int i) const { if (leg[i] != 255) return 0; return i == last && down > 0 ? std::clamp(lean - float(legs() - 1), 0.f, 1.f) : 1; }
     // it comes down. True at the step in which it lands
     bool falls(float dt) {
         const float to = float(legs());
@@ -136,15 +150,15 @@ struct Wear {
         lean = to;
         return false;
     }
-    // for the picture: how many strings are gone, whether damper and hammer are, how frayed and how flat, two bits each
+    // for the picture: which strings are gone (the third is in shown2), whether damper and hammer are, how frayed and how flat, two bits each
     uint8_t shown(int k) const {
         const Key& a = key[k];
         int far = 0;
         for (int s = 0; s < strings(LOW + k); ++s) far = std::max(far, std::abs(int(a.cents[s])));
         const int fray = a.fray < 40 ? 0 : a.fray < 110 ? 1 : a.fray < 190 ? 2 : 3, flat = far < 12 ? 0 : far < 50 ? 1 : far < 160 ? 2 : 3;
-        return uint8_t((strings(LOW + k) - left(k)) | (a.gone & DAMPER ? 4 : 0) | (a.gone & HAMMER ? 8 : 0) | fray << 4 | flat << 6);
+        return uint8_t((a.gone & 3) | (a.gone & DAMPER ? 4 : 0) | (a.gone & HAMMER ? 8 : 0) | fray << 4 | flat << 6);
     }
-    uint8_t shown2(int k) const { const Key& a = key[k]; return uint8_t((a.bare >> 4) | (a.lies ? (a.lies & 128) | (1 + (a.lies & 127) * 6 / 127) << 4 : 0)); }
+    uint8_t shown2(int k) const { const Key& a = key[k]; return uint8_t((a.bare >> 5) | (a.gone & 4 ? 8 : 0) | (a.lies ? (a.lies & 128) | (1 + (a.lies & 127) * 6 / 127) << 4 : 0)); }
 
 private:
     static int whole(float x, float chance) { return int(std::floor(std::min(x, 3000.f) + chance)); }

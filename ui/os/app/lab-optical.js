@@ -28,7 +28,7 @@ for (const [id, what] of [['filmLab', 'the Film Lab'], ['glitchLab', 'the Glitch
     made({ id: id + '.sheet', label: 'PRINT PNG SHEET', icon: 'save', tip: 'The 64 frames as one picture file, eight across', writes: [], run: async () => { await Store.screen(id)('sheet', st()); return null; } }, () => ''),
     made({ id: id + '.movie', label: 'PRINT MOVIE', icon: 'pVid', tip: 'The frames once over the soundtrack, as a film file', writes: [], run: async () => { await Store.screen(id)('movie', st()); return null; } }, () => (track() ? '' : 'Choose a soundtrack first: a mix kept on the Radiophonic Bench')),
     { id: id + '.open', args: { value: 'str?' }, label: 'REOPEN PRINT', noIcon: 'a list', tip: 'Set the lab as it was when a print in the film was made', writes: ['labs'], opts: () => mine().map(p => ({ label: scenes()[p.scene].name + ' · ' + p.name, value: p.id })), get: () => st().print, when: (/** @type {any} */ _c, /** @type {any} */ a) => a.value === undefined || mine().some(p => p.id === a.value), whyNot: 'There is no such print of this lab in the film', gen: () => (mine().length ? { value: mine()[0].id } : null),
-      run: (/** @type {any} */ _c, /** @type {any} */ a) => { const p = /** @type {any} */ (mine().find(x => x.id === a.value)); return Store.ops(id, 'put', { value: { ...p.recipe, to: p.scene + 1, print: p.id } }).ops; } },
+      run: (/** @type {any} */ _c, /** @type {any} */ a) => { const p = /** @type {any} */ (mine().find(x => x.id === a.value)); if (!p) return []; return Store.ops(id, 'put', { value: { ...p.recipe, to: p.scene + 1, print: p.id } }).ops; } },
   ]);
 }
 })();

@@ -11,6 +11,8 @@
 /* on a phone a new step is read first, with its reason. Once the work begins the card is small, and what to do comes first */
 @media (max-width: 699px) { .tcard.tells .tbody { max-height: 48vh } .tcard:not(.tells) .tbody:has(.why) { display: flex; flex-direction: column } .tcard:not(.tells) .tbody:has(.why) > * { flex: none } .tcard:not(.tells) .tbody > .why { order: 1; margin-top: 10px } .tcard:not(.tells) .tbody > details { order: 2 } }
 /* the card lies over the foot of a phone's page: what is last there can be scrolled up over it, and the browser ends above it */
+/* (the note editor's lower rows can be scrolled out from under the card) */
+@media (max-width: 699px) { body:has(.tcard:not(.shut)) .roll.ne::after { content: ''; display: block; height: 26vh } }
 @media (max-width: 699px) { body:has(.tcard:not(.shut)) :is(.grid-lay.phone, .body.stack, .mxall.lines) { padding-bottom: calc(26vh + 142px) } body:has(.tcard:not(.shut)) .za-in > .finder { bottom: calc(26vh + 124px) } }
 .tcard.tour-offer footer { flex-direction: column; gap: 4px }
 .tcard.tour-offer .tbody .pl-b { width: 100% }

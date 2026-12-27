@@ -7,7 +7,7 @@
  ],
  "functions": {
   "chaser": {
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet c = chaser(r, \"CHASER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, c.input], [c.saw, way.in1]])\nplay(r, 300)"
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet c = chaser(r, \"CHASER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, c.input], [c.saw, way.in1]])\nplay(r, 300)"
   }
  }
 }
