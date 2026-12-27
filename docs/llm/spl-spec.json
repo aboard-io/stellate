@@ -1050,6 +1050,70 @@
         "tonalquality"
       ]
     },
+    "labs/filterlab": {
+      "uses": [
+        "frame",
+        "filters"
+      ],
+      "exports": [
+        "layout"
+      ]
+    },
+    "labs/filters": {
+      "uses": [],
+      "exports": [
+        "choice",
+        "section",
+        "solvers",
+        "types"
+      ]
+    },
+    "labs/frame": {
+      "uses": [
+        "path",
+        "movement",
+        "lab-presets"
+      ],
+      "exports": [
+        "make"
+      ]
+    },
+    "labs/fuzzlab": {
+      "uses": [
+        "frame",
+        "lab-parts"
+      ],
+      "exports": [
+        "layout"
+      ]
+    },
+    "labs/lab-parts": {
+      "uses": [],
+      "exports": [
+        "bends",
+        "stage"
+      ]
+    },
+    "labs/lab-presets": {
+      "uses": [],
+      "exports": [
+        "expand"
+      ]
+    },
+    "labs/movement": {
+      "uses": [],
+      "exports": [
+        "movement",
+        "routes"
+      ]
+    },
+    "labs/path": {
+      "uses": [],
+      "exports": [
+        "blend",
+        "path"
+      ]
+    },
     "lesson": {
       "uses": [
         "pitch"
@@ -5543,6 +5607,17 @@
       "value",
       "pad",
       "bus"
+    ],
+    "insert.lab": [
+      "track",
+      "slot",
+      "pad",
+      "bus",
+      "loss",
+      "type",
+      "progression",
+      "mix",
+      "on"
     ],
     "insert.lay": [
       "track",

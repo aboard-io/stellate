@@ -1,0 +1,25 @@
+use "frame" as F
+use "filters" as K
+
+export def layout()
+  let front = [["CUTOFF", "Cutoff", 65.1414, "exp", 20, 20000, "Hz"],
+               ["RESONANCE", "Resonance", 35, "linear", 0, 100, "%"],
+               ["DRIVE", "Drive", 0, "linear", 0, 24, "dB"],
+               ["FOLLOW", "Follow", 50, "linear", -100, 100, "%"]]
+  let parts = [K.section(1, K.choice(1), 0, 50, 50), K.section(2, K.choice(2), 100, 18.06843, 37.5)]
+  let sounds = [["Open sweep", {}],
+                ["Soft hands", {CUTOFF: 86, RESONANCE: 22, KIND1: K.choice(22), KIND2: K.choice(0)}],
+                ["Talking bass", {KIND1: K.choice(17), KIND2: K.choice(9), OFFSET2: 52, SRC1: 1, DST1: 13, DEPTH1: 68}],
+                ["Two hands", {JOIN: 50, OFFSET2: 55, EDGE2: 54}],
+                ["Pedal down", {KIND1: K.choice(3), KIND2: K.choice(0), CUTOFF: 43, FOLLOW: 86, RESONANCE: 68}],
+                ["Plucked keys", {KIND1: K.choice(19), KIND2: K.choice(0), FOLLOW: 78}],
+                ["Low growl", {KIND1: K.choice(10), DRIVE: 48, RESONANCE: 62}],
+                ["Sweep the hats", {JOIN: 100, KIND1: K.choice(0), KIND2: K.choice(7), OFFSET2: 51, SRC1: 1, DST1: 0, DEPTH1: 60}],
+                ["Thin radio", {KIND1: K.choice(3), KIND2: K.choice(23), OFFSET2: 54, RESONANCE: 48}],
+                ["Nasal lead", {KIND1: K.choice(18), KIND2: K.choice(0), DRIVE: 12}],
+                ["Hollow keys", {KIND1: K.choice(20), KIND2: K.choice(0), CUTOFF: 36, RESONANCE: 62}],
+                ["Slow rise", {KIND1: K.choice(8), KIND2: K.choice(0), SRC1: 5, DST1: 0, DEPTH1: 64, RISE1: 82}]]
+  let frame = F.make(front, parts, ["Series", "Parallel", "By band"], sounds)
+  frame.solvers = K.solvers()
+  return frame
+end

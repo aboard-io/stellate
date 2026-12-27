@@ -146,7 +146,7 @@ function meters(w, ht, levels) {
 /** face: { id, sheet, place, small, p(), bpm(), mix(), ghost(k) the reach of what moves a setting or null, unit(more)
  *  for the test engine, probe(kind, p) its own program run on a test (or null), key() the song's { root, tones }, put(k, value, dragId), done(), value(k, v) in words, say(word, text) } */
 function view(face) {
-  const P = root.S88Plain, { h } = P, kind = face.sheet.picture.kind, made = SHAPES[kind](face);
+  const P = root.S88Plain, { h } = P, kind = face.sheet.picture.kind, made = face.sheet.lab ? root.S88Labs.shape(face) : SHAPES[kind](face);
   const art = h('div', { class: 'fs-art', 'aria-hidden': 'true' });
   const el = h('div', { class: 'fs fs-' + kind + ' fam-' + (face.sheet.family || 'none') + (face.small ? ' fs-small' : '') + (made.two ? ' fs-two' : '') }, art);
   let w = 0, ht = 0, was = '', tap = null, visible = !root.IntersectionObserver, ended = false, trigger = '';

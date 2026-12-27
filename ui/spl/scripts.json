@@ -126,6 +126,15 @@
    "icon": "fx:FUZZ"
   },
   {
+   "id": "fuzzlab",
+   "name": "FUZZLAB",
+   "path": "spl/effects/drive/fuzzlab.spl",
+   "about": "Mix bends and grit across the bands of a sound.",
+   "folder": "drive",
+   "makes": "FUZZLAB",
+   "icon": "fx:DRIVE"
+  },
+  {
    "id": "half-squash",
    "name": "HALF SQUASH",
    "path": "spl/effects/drive/half-squash.spl",
@@ -309,6 +318,15 @@
    "about": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge.",
    "folder": "filter",
    "makes": "FILTER",
+   "icon": "fx:FILTER"
+  },
+  {
+   "id": "filterlab",
+   "name": "FILTERLAB",
+   "path": "spl/effects/filter/filterlab.spl",
+   "about": "Sweep two filters together or split a sound between them.",
+   "folder": "filter",
+   "makes": "FILTERLAB",
    "icon": "fx:FILTER"
   },
   {

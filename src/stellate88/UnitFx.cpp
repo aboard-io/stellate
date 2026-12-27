@@ -109,7 +109,7 @@ struct Fx final : Unit {
         case INS_TAPE: case INS_LOFI: case INS_VINYL: case INS_VHS: case INS_LAUGH: case INS_USER: case INS_AMP: case INS_TAPEECHO: return true;
         case INS_MORTAR: return false;
         case INS_FURNACE: return false; // (its noise follows the sound)
-        case INS_SAWMILL: case INS_CAMSHAFT: return false;
+        case INS_SAWMILL: case INS_CAMSHAFT: case INS_FUZZLAB: case INS_FILTERLAB: return false;
         default: return slot.type > INS_POST;
         }
     }
@@ -134,7 +134,7 @@ int modeOf(int type, const Json& config) {
 }
 InsertSlot slotOf(int type, const Json& config, const float* set) {
     InsertSlot s; s.type = type; s.mode = modeOf(type, config);
-    if (type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT) for (int q = 16; q < insertKnobs(type); ++q) s.p[q] = insertUnset(type, q);
+    if (isLab(type) || type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT) for (int q = 16; q < insertKnobs(type); ++q) s.p[q] = insertUnset(type, q);
     std::copy_n(set, std::min(16, insertKnobs(type)), s.p);
     return s;
 }
@@ -174,7 +174,9 @@ FxDecl declare(int type) {
     d.in.push_back({ "mix", "", 0, 100, 100, Rate::Audio, Curve::Lin, "From the sound as it came to the effect alone" });
     for (int i = 0; i < insertKnobs(type); ++i) d.in.push_back({ keep("p" + std::to_string(i + 1)), "", 0, 100, insertUnset(type, i), Rate::Audio, Curve::Lin, "A setting" });
     d.out = { { "sound", "The effect, its left side" }, { "other", "Its right side" } };
-    d.need = { type == INS_USER ? 4 : std::max(1, fxSlots(INS_COST[type])), 1, false };
+    // A rack can wire a choice above the first sixteen settings. Reserve its largest plan.
+    const int cycles = type == INS_FUZZLAB ? 1536 : type == INS_FILTERLAB ? 960 : INS_COST[type];
+    d.need = { type == INS_USER ? 4 : std::max(1, fxSlots(cycles)), 1, false };
     d.life = Life::Instrument; d.make = make; d.spread = true;
     d.shape = [](const Json& c) {
         const Json& p = c["program"];
@@ -203,6 +205,7 @@ bool fxHeavy(const Decl& d, const Json& config, const float* set) {
     if (!d.spread) return false;
     if (!isFx(d)) return d.need.slots >= fxHeavySlots;
     const int type = declOf(d).type;
+    if (isLab(type)) return d.need.slots >= fxHeavySlots;
     static const Song none {};
     int cost;
     if (type == INS_USER) { const mc::Prog p = mc::fromJson(config["program"]); cost = p.ok ? p.cost : 0; }

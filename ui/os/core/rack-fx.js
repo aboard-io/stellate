@@ -105,7 +105,8 @@ const ofType = (/** @type {Any} */ t) => ({
   mix: t.mix != null ? t.mix : 100, key: !!t.keyed || !!t.key,
   // P: its settings as they are, for one whose price they change (MULTIMODE's DRIVE). Else as it starts
   cost: (/** @type {number} */ mode, /** @type {number[]} */ p = t.params.map((/** @type {Any} */ q) => q.def)) =>
-    M().insertCost({ micro: [] }, { type: t.name, mode, p }),
+    t.name === 'FUZZLAB' ? 1536 : t.name === 'FILTERLAB' ? 960 :
+      M().insertCost({ micro: [] }, { type: t.name, mode, p }),
 });
 const ofProg = (/** @type {Any} */ p, /** @type {string} */ kind) => ({
   name: p.name, unit: 'fx:program', kind, about: p.about || '', settings: ofProgram(p),

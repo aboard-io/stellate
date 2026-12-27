@@ -100,7 +100,7 @@ const char* const INSERT_NAMES[INS_COUNT] = { "OFF", "TRANCE GATE", "CHOPPER", "
                                               "PING-PONG II", "MAIL ECHO", "WIDER", "SPONSOR DUCK", "LAUGH TRACK", "VHS", "AUTO-TALENT", "SHOEBOX",
                                               "USER", "MULTIMODE", "CONVOLVER", "FIR ECHO", "BBD",
                                               "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP",
-                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE", "MORTAR", "SAWMILL", "CAMSHAFT" };
+                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE", "MORTAR", "SAWMILL", "CAMSHAFT", "FUZZLAB", "FILTERLAB" };
 // a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
 // CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
 // slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
@@ -115,7 +115,7 @@ int mc::nativeType(const std::string& name, int* mode) {
     }
     if (mode) *mode = m;
     for (int t = INS_OFF + 1; t < INS_COUNT; ++t) { // (USER and MULTIMODE are none)
-        if (base != INSERT_NAMES[t] || t == INS_USER || t == INS_MULTIMODE) continue;
+        if (isLab(t) || base != INSERT_NAMES[t] || t == INS_USER || t == INS_MULTIMODE) continue;
         if (t == INS_CONVOLVER) return m < CONV_SAMPLE ? t : -1; // (49.6: the factory's impulses, by mode)
         if (t == INS_FIRECHO) return m <= FIR_PRESETS ? t : -1;  // (section 62: a preset, or OWN: one tap)
         if (t == INS_BBD) return m <= 4 ? t : -1;                // (section 66: CHORUS I .. FLANGE)
@@ -236,6 +236,7 @@ const int INS_COST[INS_COUNT] = {
     400, // MORTAR: about half of its curves at work (tools/mortar_lab.cpp, cost)
     24, // SAWMILL: pieces as they are; more when they are turned or pitched (sawmill::cost)
     355, // CAMSHAFT: by the lanes that are in use (camshaft::cost)
+    364, 296, // FUZZLAB and FILTERLAB as they start (lab::cost)
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };
@@ -1692,6 +1693,7 @@ int insertCost(const Song& s, const InsertSlot& is) {
     if (is.type == INS_USER) return is.prog >= 0 && is.prog < int(s.micro.size()) && s.micro[size_t(is.prog)].ok ? s.micro[size_t(is.prog)].cost : 0;
     if (is.type == INS_MULTIMODE) return INS_COST[INS_MULTIMODE] * std::max(1, isd::filterInfo(is.mode + 1).cost) + (is.p[3] > 0 ? MULTIMODE_DRIVE_COST : 0); // (stereo: a voice's slot twice, and a little)
     if (is.type == INS_CONVOLVER) return convolverCost(convolverSecs(is));
+    if (isLab(is.type)) return lab::cost(is.type, is.p);
     if (is.type == INS_FURNACE) return furnace::cost(is.p);
     if (is.type == INS_SAWMILL) return sawmill::cost(is.p);
     if (is.type == INS_CAMSHAFT) return camshaft::cost(is.p, is.cams.get());

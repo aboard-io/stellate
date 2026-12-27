@@ -23,6 +23,17 @@ const list = FX.all();
 /** the settings of effect D as the engine is given them, where they start */
 const starts = d => Object.fromEntries(d.settings.map(q => [q.port, q.def * (q.by || 1)]));
 
+test('the two effect labs run on a rack cord', async () => {
+  for (const type of ['FILTERLAB', 'FUZZLAB']) {
+    const x = await effect(type), song = await mount(x), e = await playing(song);
+    const check = e.call('net.check', JSON.stringify(Net.netOf(x.entry)));
+    assert(check.ok, check.why);
+    e.call('noteOn', 1, 45, 110);
+    const on = e.stereo(.5);
+    assert(sane(on) && loud(on) > .004, type);
+  }
+});
+
 test('every effect there is: the inserts but the three that are none and the one that waits by the tempo, and the factory\'s programs', () => {
   const none = window.S88.INSERT_TYPES.map(t => t.name).filter(n => !FX.of(n));
   assert.deepEqual(none.sort(), ['ADVANCE NOTICE', 'EXT HW', 'OFF', 'USER']);

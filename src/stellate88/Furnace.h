@@ -5,7 +5,9 @@
 #include <memory>
 
 namespace s88 {
+struct Near;
 namespace furnace {
+double nearBend(Near&, int curve, double amount, double lean, double x);
 enum { DRIVE, TONE, PIVOT, UNDO, JOIN, ORDER, BALANCE, LOW, HIGH, STAGES }; // (then three stages of these)
 enum { ON, CURVE, AMOUNT, LEAN, LEVEL, FILTER, WHERE, FREQ, RES, MORPH, BELL, EACH };
 enum { FEED = STAGES + 3 * EACH, CLOCK, MS, LENGTH, NOTE, LOOPLOW, LOOPHIGH, FLIP, HUSH, FLOOR, DIE, HOLD, // the loop

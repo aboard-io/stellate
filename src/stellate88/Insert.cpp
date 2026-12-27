@@ -963,7 +963,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
 static bool rampsItself(int type) {
     switch (type) {
     case INS_USER: // (its own way: user())
-    case INS_FURNACE: case INS_MORTAR: case INS_SAWMILL: case INS_CAMSHAFT:
+    case INS_FURNACE: case INS_MORTAR: case INS_SAWMILL: case INS_CAMSHAFT: case INS_FUZZLAB: case INS_FILTERLAB:
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
     case INS_HARMONIZER: case INS_VOCODER: case INS_SPRING: case INS_ROTARY: case INS_SPACE: case INS_RESONATOR: case INS_AUTOTALENT: return true;
     default: return false;
@@ -1003,7 +1003,7 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
     case INS_CONVOLVER: convolver(s, L, R, n, target, wk); return;
     case INS_FIRECHO: if (pks) pks->echo.process(s, L, R, n, target, wet); return; // (section 62)
     case INS_BBD: if (pks) pks->bbd.process(s.mode, p, L, R, n, target, wet, wk); return; // (section 66)
-    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: case INS_FURNACE: case INS_MORTAR: case INS_SAWMILL: case INS_CAMSHAFT: lib(s, L, R, n, c, target, wk, tapSink); return;
+    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: case INS_FURNACE: case INS_MORTAR: case INS_SAWMILL: case INS_CAMSHAFT: case INS_FUZZLAB: case INS_FILTERLAB: lib(s, L, R, n, c, target, wk, tapSink); return;
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
         if (pks) pks->pk.process(type, p, L, R, n, c, target, wet, tapSink);
         return;
@@ -1097,6 +1097,11 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
             if (std::fabs(target - wet) < 1e-4f) wet = target; // (all the way: a float's glide stops 1e-5 short, and a LIMITER's dry would show)
             thru += ((target > 0 ? 1.f : 0.f) - thru) * wk;
             const float a = dl ? dl[j] : xl[j], b = dr ? dr[j] : xr[j]; // (beside a late wet, a dry as late: MIX does not comb)
+            if (isLab(type)) {
+                if (target > 0 && thru > .9999f) thru = 1;
+                if (wet == 0) { thru = 0; continue; }
+                if (wet == 1) { xl[j] = tw[0][j]; xr[j] = tw[1][j]; continue; }
+            }
             xl[j] += (a - xl[j]) * thru + (tw[0][j] - a) * wet;
             xr[j] += (b - xr[j]) * thru + (tw[1][j] - b) * wet;
         }

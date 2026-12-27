@@ -1483,7 +1483,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     continue;
                 }
                 InsertSlot is = own; // moved: its four parameters (INSERT n P1..P4), its mix, its key's high-pass
-                for (int q = 0; q < insertKnobs(own.type); ++q) is.p[q] = tmove(t, insertDest(k, q), is.p[q]);
+                for (int q = 0; q < insertKnobs(own.type); ++q) {
+                    if (isLab(own.type) && lab::steps(own.type, q)) continue;
+                    is.p[q] = tmove(t, insertDest(k, q), is.p[q]);
+                }
                 is.mix = tmove(t, insertDest(k, DI_MIX), is.mix);
                 is.keyHp = tmove(t, insertDest(k, DI_KEYHP), is.keyHp);
                 run(is);

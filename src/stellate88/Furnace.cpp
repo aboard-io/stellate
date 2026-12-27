@@ -933,6 +933,14 @@ int cost(const float* p) {
     if (std::fabs(p[TONE] - 50) > 0.01f) c += 40;
     return c;
 }
+// A short mixed path uses the rack's four-point converter with the same integrals.
+double nearBend(Near& memory, int curve, double amount, double lean, double x) {
+    const Set s = setOf(curve, amount);
+    const double b = leanOf(s, lean);
+    return with(s, [&](const auto& c) {
+        return memory.run(c, x*s.g+b) - c.f(s88::curve::all(b))[0];
+    });
+}
 double shape(int curve, double db, double lean, double x) {
     const Set s = setOf(curve, db); const double b = leanOf(s, lean);
     return still(s, s88::curve::all(x * s.g + b))[0] - still(s, s88::curve::all(b))[0];

@@ -282,18 +282,20 @@ interface S88Model {
   /** (49.6) CONVOLVER: its factory impulses, their lengths, the mode of a sample's, its price for a length, an insert's length */
   CONV_IMPULSES: string[]; CONV_SECS: number[]; CONV_SAMPLE: number; convolverCost(secs: number): number; convolverSecs(x: any): number; SEND_INSERTS: string[];
   /** an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or one that does not compile) */
-  insertCost(song: { micro?: MicroProg[] } | null | undefined, x: { type?: string; prog?: number; mode?: number } | null | undefined): number;
+  insertCost(song: { micro?: MicroProg[] } | null | undefined, x: { type?: string; prog?: number; mode?: number; p?: number[] } | null | undefined): number;
   /** FURNACE's price, by what is on, in cycles a sample */ furnaceCost(p: number[]): number;
   /** SAWMILL's price, by what its pieces need */ sawmillCost(p: number[]): number;
   /** CAMSHAFT's settings and lanes as they start, a slot's lanes, its price; a lane's steps from its text and back */ CAMSHAFT: number[]; CAMSHAFT_ROWS: string[]; rowsOf(x: any): string[]; camshaftCost(p: number[], rows: string[]): number;
   readRow(text: string, lane: number): CamStep[]; writeRow(steps: CamStep[]): string;
-  dspLoad(song: { buses?: any[]; micro?: MicroProg[]; tracks?: { inserts?: ({ on?: number; type?: string; prog?: number } | null)[] }[] }): DspLoad;
+  dspLoad(song: { mix?: { inserts?: any[] }; buses?: any[]; micro?: MicroProg[]; tracks?: { inserts?: ({ on?: number; type?: string; prog?: number } | null)[] }[] }): DspLoad;
   FX_SYNC: Record<string, string>; ECHO_SYNC: string[]; heldTime(type: string, name: string, bpm: number, p?: number[]): string; RATE_SYNC: string[];
   FIR_PRESETS: number[][];
   FIR_MODES: string[];
   firTaps(x: { mode?: number, fir?: number[] } | null | undefined): number[];
   LIB_INSERTS: Record<string, Omit<InsertType, 'name'>>;
   INSERT_CAPACITY: number;
+  LABS: Record<string, { kind: string; key: string; mix: number; mixes: number[]; sources: number; matrix: number; fields: [string, string, number, number][] }>;
+  labCost(type: string, p?: number[]): number;
   INSERT_TYPES: InsertType[]; offeredInserts: () => InsertType[]; DOOMED: Record<string, PackProgram>;
   PAD_STRIP_DEFAULTS(): { level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: null };
   padStripPass(s: PadStrip | null | undefined): boolean;

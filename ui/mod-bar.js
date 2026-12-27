@@ -117,7 +117,9 @@ function bar() {
     more.lastChild.textContent = msg('mod-more');
     for (const e of [one, more]) { e.setAttribute('aria-label', msg('mod-chips')); e.title = msg('mod-chips'); }
   } });
-  const el = h('div', { class: 'mvbar', role: 'group' }, V.LFOS.map(chip), more, one);
+  const group = (key, local) => h('button', { class: 'mvchip lab-group', type: 'button',
+    onclick: () => W.S88FxFace.now?.el.querySelector('.lab')?.matrix(local) }, msg('labs-' + key));
+  const el = h('div', { class: 'mvbar', role: 'group' }, group('track', false), V.LFOS.map(chip), more, one, group('local', true));
   for (const c of chips) c.show();
   return el;
 }

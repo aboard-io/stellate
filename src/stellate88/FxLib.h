@@ -34,9 +34,9 @@ namespace post { struct Report; }
 namespace fxl {
 
 // the types of this library: INS_HALL16 .. INS_POST, FURNACE, MORTAR, SAWMILL and CAMSHAFT
-inline bool isLib(int t) { return (t >= INS_HALL16 && t <= INS_POST) || t == INS_FURNACE || t == INS_MORTAR || t == INS_SAWMILL || t == INS_CAMSHAFT; }
-constexpr int COUNT = INS_POST - INS_HALL16 + 5;
-inline int place(int t) { return t == INS_CAMSHAFT ? COUNT - 1 : t == INS_SAWMILL ? COUNT - 2 : t == INS_MORTAR ? COUNT - 3 : t == INS_FURNACE ? COUNT - 4 : t - INS_HALL16; } // (where one is kept)
+inline bool isLib(int t) { return (t >= INS_HALL16 && t <= INS_POST) || t == INS_FURNACE || t == INS_MORTAR || t == INS_SAWMILL || t == INS_CAMSHAFT || isLab(t); }
+constexpr int COUNT = INS_POST - INS_HALL16 + 7;
+inline int place(int t) { return t == INS_FILTERLAB ? COUNT - 1 : t == INS_FUZZLAB ? COUNT - 2 : t == INS_CAMSHAFT ? COUNT - 3 : t == INS_SAWMILL ? COUNT - 4 : t == INS_MORTAR ? COUNT - 5 : t == INS_FURNACE ? COUNT - 6 : t - INS_HALL16; } // (where one is kept)
 
 struct Fx {
     virtual ~Fx() = default;
@@ -68,6 +68,7 @@ std::unique_ptr<Fx> makePost();         // (PostOffice.cpp)
 std::unique_ptr<Fx> makeFurnace();      // (Furnace.cpp)
 std::unique_ptr<Fx> makeMortar();       // (Mortar.cpp)
 std::unique_ptr<Fx> makeSawmill();      // (Sawmill.cpp)
+std::unique_ptr<Fx> makeLab(int type);
 std::unique_ptr<Fx> makeCamshaft();     // (Camshaft.cpp)
 std::unique_ptr<Fx> make(int insType); // nullptr for a type not of this library
 

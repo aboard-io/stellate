@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10050,
+ "count": 10060,
  "strings": [
   {
    "id": "001698d357",
@@ -1186,6 +1186,13 @@
     "racks/promenade-organist:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "0496f17c73",
+   "text": "Check v >= 0 and v <= 100",
+   "at": [
+    "libraries/lab-presets:12 fail"
+   ]
   },
   {
    "id": "04a55b0eb8",
@@ -9112,6 +9119,13 @@
    "text": "The comb still ringing after the drum has gone round.",
    "at": [
     "presets/drones:37 map:about"
+   ]
+  },
+  {
+   "id": "211b5a83a8",
+   "text": "Check len(keys(values)) == len(keys(changes))",
+   "at": [
+    "libraries/lab-presets:18 fail"
    ]
   },
   {
@@ -17551,6 +17565,13 @@
    ]
   },
   {
+   "id": "3c176b9adf",
+   "text": "Check len(front) == 4",
+   "at": [
+    "libraries/frame:8 fail"
+   ]
+  },
+  {
    "id": "3c1c8b6b32",
    "text": "Measure each peak before it reaches the output so the gain can fall in time.",
    "at": [
@@ -21420,6 +21441,13 @@
     "racks/promenade-organist:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4ac4ac69c6",
+   "text": "Check len(part) == 7",
+   "at": [
+    "libraries/frame:21 fail"
+   ]
   },
   {
    "id": "4ac973b852",
@@ -29305,6 +29333,15 @@
    "at": [
     "libraries/euro-control:4 @module"
    ]
+  },
+  {
+   "id": "6501f11ff6",
+   "text": "Mix bends and grit across the bands of a sound.",
+   "at": [
+    "effects/fuzzlab:5 @about",
+    "effects/fuzzlab:7 about"
+   ],
+   "max": 180
   },
   {
    "id": "6504143f26",
@@ -43299,6 +43336,14 @@
    ]
   },
   {
+   "id": "946f66b62c",
+   "text": "Fuzzlab",
+   "at": [
+    "effects/fuzzlab:2 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "947304e0ca",
    "text": "i VI III VII",
    "at": [
@@ -45165,6 +45210,13 @@
     "racks/tandem-cobbles:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "9a90c0cb64",
+   "text": "Check preset mix",
+   "at": [
+    "libraries/lab-presets:24 fail"
+   ]
   },
   {
    "id": "9a927fdb5e",
@@ -61363,6 +61415,14 @@
    ]
   },
   {
+   "id": "d204680b0a",
+   "text": "Filterlab",
+   "at": [
+    "effects/filterlab:2 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d2046b677a",
    "text": "Tape speed in inches per second. Slower speeds soften the high end.",
    "at": [
@@ -63024,6 +63084,15 @@
     "lines/waltz:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d7b543b6b3",
+   "text": "Sweep two filters together or split a sound between them.",
+   "at": [
+    "effects/filterlab:5 @about",
+    "effects/filterlab:7 about"
+   ],
+   "max": 180
   },
   {
    "id": "d7c168fd1f",
@@ -73398,6 +73467,13 @@
     "theory/meantone:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "fa6beaaf2c",
+   "text": "Check len(fields) <= 160",
+   "at": [
+    "libraries/frame:35 fail"
+   ]
   },
   {
    "id": "fa6c4ba8fb",

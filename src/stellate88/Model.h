@@ -166,7 +166,14 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   INS_SAWMILL,
                   // CAMSHAFT (docs/CAMSHAFT.md, Camshaft.cpp): seven small effects on one grid of steps
                   INS_CAMSHAFT,
+                  INS_FUZZLAB, INS_FILTERLAB,
                   INS_COUNT };
+inline bool isLab(int t) { return t == INS_FUZZLAB || t == INS_FILTERLAB; }
+namespace lab {
+float start(int type, int q);
+bool steps(int type, int q);
+int cost(int type, const float* p);
+}
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
 constexpr int INS_TEST_DELAY = INS_COUNT + 1;
@@ -178,7 +185,7 @@ int insertPackFx(int insType);
 // the dynamics that hear a key (section 35): COMPRESSOR and NOISE GATE
 inline bool insertKeyed(int type) { return type == INS_COMPRESSOR || type == INS_NGATE || type == INS_SURGICAL || type == INS_FURNACE; }
 // those with more settings than sixteen, which say what their pictures need (Engine.h, InsertNow)
-inline bool insertWide(int type) { return type == INS_SURGICAL || type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT; }
+inline bool insertWide(int type) { return isLab(type) || type == INS_SURGICAL || type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT; }
 // the inserts that run on the insert's ring (3 s, made when a song first asks: a pad's strip has none, and passes dry)
 inline bool insertRinged(int type) { return type == INS_AQUARIUM || type == INS_WEATHER || type == INS_CHOPPER || type == INS_TAPE || type == INS_VINYL || type == INS_PINGPONG2 || type == INS_MAILECHO || type == INS_VHS; }
 extern const char* const INSERT_NAMES[INS_COUNT];
@@ -559,6 +566,7 @@ namespace mortar { float unset(int q); }
 namespace sawmill { float unset(int q); }
 namespace camshaft { float unset(int q); }
 inline float insertUnset(int type, int q) {
+    if (isLab(type)) return lab::start(type, q);
     if (type == INS_FURNACE) return furnace::unset(q);
     if (type == INS_MORTAR) return mortar::unset(q);
     if (type == INS_SAWMILL) return sawmill::unset(q);
@@ -585,7 +593,7 @@ inline float insertUnset(int type, int q) {
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
-inline int insertKnobs(int type) { return type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST || type == INS_MORTAR ? 13 : type == INS_AMP ? 6 : 4; }
+inline int insertKnobs(int type) { return type == INS_FUZZLAB ? 156 : type == INS_FILTERLAB ? 142 : type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST || type == INS_MORTAR ? 13 : type == INS_AMP ? 6 : 4; }
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): its inserts, the strip EQ, a level (100 is unity, 0..127), a pan (a
 // balance, as a track's) and its sends to the song's buses (pre or post its fader). The pads' strips sum into the drum track's own strip,

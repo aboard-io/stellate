@@ -1,0 +1,17 @@
+# Price includes the short converter and the mean over its four steps (Shaper.h).
+# The voice and rack kernels keep state across samples, outside the numeric SPL compiler.
+export def bends()
+  return ["Off", "Soft", "Tape", "Valve", "Diode", "Hard", "Fold", "Half", "Full", "Poly",
+          "Steps", "Noise", "Glass", "Fractal", "Crusher", "Starve", "Twin", "Amp", "Oxide",
+          "Air", "Growl", "Circuit", "Low", "High", "Speaker", "Punch", "Glue", "Under", "Wear"]
+end
+
+export def stage(n, start)
+  return [[f"KIND{n}", f"Part {n}", start, bends()],
+          [f"BAND{n}", "Band", 0, ["Low", "Middle", "Upper", "Top"]],
+          [f"AMOUNT{n}", "Amount", 0, "linear", 0, 48, "dB"],
+          [f"LEAN{n}", "Lean", 50, "linear", -100, 100, "%"],
+          [f"WEIGHT{n}", "Drive weight", 0, "linear", 0, 100, "%"],
+          [f"BLEND{n}", "Blend", 100, "linear", 0, 100, "%"],
+          [f"LEVEL{n}", "Level", 50, "linear", -18, 18, "dB"]]
+end

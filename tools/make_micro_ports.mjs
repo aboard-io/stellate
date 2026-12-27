@@ -43,7 +43,7 @@ for (const file of splNames('effects').map(n=>n+'.spl')) {
   catch (e) { fail('line '+e.line+' — '+e.message); }
   if (p.spl && !/\bend\s*$/.test(p.spl)) fail('Too long a text: a program keeps 20000 letters');
   if (native) {
-    if (factory || native!==(insert || native) || p.name!==native || !chip.window.S88Micro.NATIVES.some(([name])=>name===native))
+    if (factory || native!==(insert || native) || p.name!==native || !['FUZZLAB','FILTERLAB'].includes(native) && !chip.window.S88Micro.NATIVES.some(([name])=>name===native))
       fail('Use the exact name of the engine\'s effect in effect, @insert and native, without @factory');
     if (FACES.some(other=>other.name===native) || PORTS.some(other=>other.name===native)) fail('Duplicate insert '+native);
     FACES.push(p);

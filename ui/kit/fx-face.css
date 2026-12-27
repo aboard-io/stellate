@@ -325,3 +325,38 @@
 @container face (max-height: 520px) and (min-width: 720px) { .sw-first { grid-template-columns: 1.35fr 1fr; align-items: center } .sw-first ~ .fn-always { margin-top: 4px } .pl .sw-now { min-height: 36px; font-size: 16px } .sw-first ~ .fn-part { min-height: 0 }
   .sw-first ~ .fn-always .pick .ff-seg button { padding-inline: 5px } }
 @media (max-width: 720px) { .ff:has(.sw-now) .ff-pic { height: 300px } .ff:has(.fs-sawmill[data-cut="32"]) .ff-pic { height: 396px } }
+
+/* The shared effect laboratory. The picture stays beside the open page. */
+.pl .mvchip.lab-group { display: none }
+.pl:has(.ff.inside .lab) .mvchip.lab-group { display: flex; color: var(--moves) }
+.ff:has(.lab) .ff-main { flex: 1 1 100%; min-width: 0; padding: 0 12px 12px; gap: var(--mod) }
+.lab, .lab-front, .lab-detail, .lab-pane, .lab-tabs, .lab-wire { display: grid; align-content: start; min-width: 0; gap: var(--mod) }
+.lab { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: calc(2 * var(--mod)) }
+.lab-pane, .lab-tabs { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.lab-tabs { display: flex; flex-wrap: wrap }
+.lab .pl-b, .lab .pl-pick { min-width: 0; height: var(--unit) }
+.lab .pl-b[aria-pressed=true] { color: #fff; background: #0b75b8 }
+.lab-wire { grid-column: 1/-1; align-items: center; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto }
+.ff:has(.lab) .fs-grip i { border-color: #0b7fc4 }
+.ff:has(.lab) .ff-say { min-height: 0; margin: 0 }
+@container face (min-width: 900px) {
+  .ff:has(.lab) .ff-main { display: grid; grid-template-columns: 2fr 3fr; column-gap: 12px; grid-auto-rows: max-content }
+  .ff-main > .lab { grid-column: 2; grid-row: 1 / span 5 }
+  .ff:has(.lab) .ff-main > .ff-pic { grid-column: 1; grid-row: 1; position: sticky; top: 0; height: calc(100cqh - 108px); min-height: 168px; max-height: 396px }
+  .ff:has(.lab) .ff-main > .ff-say { grid-column: 1; grid-row: 2 }
+}
+@media (max-width: 720px) {
+  .pl:has(.ff.inside .lab) .mvchip:is(.more,.one) { display: none }
+  .ff:has(.lab) .ff-main { display: flex; flex: none }
+  .ff:has(.lab) .ff-pic { position: sticky; top: 0; z-index: 2; background: var(--pl-face); height: calc(4 * var(--cell) - var(--mod)) }
+  .lab { grid-template-columns: 1fr }
+  .lab-front { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .lab-wire { grid-template-columns: 1fr auto }
+  .lab-wire span { grid-column: 1/-1 }
+  .lab-tabs > .pl-b { flex: auto }
+}
+@media (max-width: 720px) {
+  .lab-compare { order: 9 }
+  .pl .ff:has(.lab) .ff-preset { flex: 1 1 0; min-width: var(--tap); margin-inline: 0; padding-inline: 6px !important }
+  .pl .ff:has(.lab) .ff-head .pl-b { padding-inline: 6px }
+}

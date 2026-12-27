@@ -29,7 +29,9 @@ function sheetOf(x, s) {
   if (own) {
     const params = own.params.map((q, k) => { const d = defs[k]; return d && (d.list || (d.min ?? 0) !== 0 || (d.max ?? 100) !== 100)
       ? plain(d, k, { label: q.label, tip: q.tip, movable: false, out: q.out, group: q.group }) : { min: 0, max: 100, ...q, def: d?.def ?? q.def }; });
-    return { ...own, params, declared: !!own.family };
+    const lab = M().LABS?.[x.type];
+    const presets = lab ? own.presets.map((p, i) => ({ ...p, mix: lab.mixes[i] })) : own.presets;
+    return { ...own, lab, presets, params, declared: !!own.family };
   }
   const params = defs.map((q, k) => plain(q, k, { out: k < 6, group: '' })), out = params.filter(q => q.out && used(q)).map(q => q.k), rest = params.filter(q => !q.out && used(q)).map(q => q.k);
   return { name: x.type, about: '', family: '', main: 0, out, groups: rest.length ? [{ label: '', knobs: rest }] : [], params, picture: null, beside: null, live: [], listen: null, input: null, presets: [], declared: false };
@@ -66,8 +68,8 @@ function typed(q, text) {
   return q.scale === 'plain' || bare(q) ? clamp(n, q.min, q.max) : X().knobAt(q, clamp(q.unit === 's' && /ms\s*$/i.test(text) ? n / 1000 : n, q.low, q.high));
 }
 const laneText = (t, l) => M().writeRow(M().readRow(t, l));
-const same = (sheet, x, p) => (!p.rows || p.rows.every((r, l) => laneText(r, l) === laneText(M().rowsOf(x)[l], l))) && Object.entries(p.values).every(([k, v]) => Math.round(x.p[+k] ?? sheet.params[+k].def) === Math.round(v))
-  && sheet.params.every(q => q.k in p.values || q.k === sheet.listen || Math.round(x.p[q.k] ?? q.def) === q.def);
+const same = (sheet, x, p) => (!sheet.lab || p.mix == null || p.mix === x.mix) && (!p.rows || p.rows.every((r, l) => laneText(r, l) === laneText(M().rowsOf(x)[l], l))) && Object.entries(p.values).every(([k, v]) => Math.round(x.p[+k] ?? sheet.params[+k].def) === Math.round(v))
+  && sheet.params.every(q => q.k in p.values || q.k === sheet.listen || Math.round(x.p[q.k] ?? q.def) === Math.round(q.def));
 
 // ================================================================== what moves a setting (its routes: mod.*)
 const MV = () => root.S88Movers, sourceName = src => MV().name(src);
@@ -82,13 +84,13 @@ function movers(host) {
     const far = A().reachOf(patch, dest(k).id); lo += far.lo * 100; hi += far.hi * 100; return [clamp(lo, 0, 100), clamp(hi, 0, 100)]; };
   return { why, dest, routes, reach,
     add: (k, src) => MV().wire({ id: dest(k).id, t: at.t, pad: tr.mode === 3 ? root.S88State.U.pad : -1 }, src),
-    amount: (i, value, merge) => go('mod.amt', { k: i, value }, merge), off: i => go('mod.remove', { k: i }) };
+    via: (k, value) => go('mod.via', { k, value }), amount: (i, value, merge) => go('mod.amt', { k: i, value }, merge), off: i => go('mod.remove', { k: i }) };
 }
 
 // ================================================================== one control, and what hangs under it
 /** ctx: { host, sheet, x() the insert, put(k, v, merge), bubble, refresh() } */
 function control(ctx, k, big) {
-  const { h, icon, valued } = P(), { host, sheet } = ctx, q = k === 'mix' ? MIX() : sheet.params[k], nice = host.nice, name = nameOf(q, nice);
+  const { h, icon, valued } = P(), { host, sheet } = ctx, q = k === 'mix' ? MIX() : sheet.lab ? root.S88Labs.field(ctx, k) : sheet.params[k], nice = host.nice, name = nameOf(q, nice);
   const read = () => (k === 'mix' ? ctx.x().mix ?? 100 : ctx.x().p[k] ?? q.def), id = host.id + (k === 'mix' ? '.mix' : '.p.' + k), few = q.scale === 'switch' ? { 0: msg('fxface-off'), 100: msg('fxface-on') } : q.marks;
   const pick = few ? Object.entries(few).map(([v, t]) => [+v, t]) : q.list ? q.list.map((t, i) => [q.min + i, nice(String(t))]) : null, short = pick && pick.length <= 3 && pick.map(z => z[1]).join('').length < 22;
   const reach = ctx.within?.(k); // (a slider that goes only as far as it does something: { min, max, see(v) })
@@ -97,8 +99,18 @@ function control(ctx, k, big) {
   let ctl, sees;
   if (short) { ctl = h('div', { class: 'ff-seg', role: 'radiogroup', 'aria-label': name }, pick.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'data-k': id + ':' + v, 'data-v': v, onclick: () => { ctx.put(k, v, once()); host.paint(); }, onkeydown: e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...ctl.children], n = l[clamp(l.indexOf(e.currentTarget) + d, 0, l.length - 1)]; n.click(); n.focus(); } }, t)));
     sees = v => { const on = pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))[0]; for (const b of ctl.children) { b.setAttribute('aria-checked', String(+b.dataset.v === on)); b.tabIndex = +b.dataset.v === on ? 0 : -1; } }; }
+  else if (sheet.lab && /^KIND\d+$/.test(q.id)) {
+    const groups = root.S88Labs.groups(sheet.lab.kind, pick);
+    ctl = h('select', { class: 'pl-pick', 'data-k': id, 'aria-label': name,
+      onchange: e => { ctx.put(k, +e.target.value, once()); host.paint(); } },
+      groups.map(([label, options]) => {
+        const items = options.map(([value, t]) => h('option', { value }, t));
+        return label ? h('optgroup', { label }, items) : items[0];
+      }));
+    sees = v => { ctl.value = String(pick.reduce((a,b) => Math.abs(a[0]-v) < Math.abs(b[0]-v) ? a : b)[0]); };
+  }
   else if (pick) { ctl = h('select', { class: 'pl-pick', 'data-k': id, 'aria-label': name, onchange: e => { ctx.put(k, pick[e.target.selectedIndex][0], once()); host.paint(); } }, pick.map(([, t]) => h('option', null, t))); sees = v => { ctl.selectedIndex = pick.indexOf(pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))); }; }
-  else { ctl = K().control({ id, k: q.id, label: name, value: reach?.see ? reach.see(read()) : read(), min: reach?.min ?? q.min, max: reach?.max ?? q.max, def: q.def, mid: q.low < 0 && q.high > 0 && q.low === -q.high, hue: jobOf(q), icon: q.unit === ':1' ? 'squeeze' : undefined, up: false, parse: text => { const v = typed(q, text); if (v != null) { ctx.put(k, v, once()); host.paint(); } return NaN; }, /* (as it was written, between two steps too) */ format: v => says(v, valueOf(q, v, nice)), set: (v, m) => ctx.put(k, v, m), done: host.paint }); sees = v => ctl.sees(reach?.see ? reach.see(v) : v); ctl.removeAttribute('title');
+  else { ctl = K().control({ id, k: q.id, label: name, value: reach?.see ? reach.see(read()) : read(), min: reach?.min ?? q.min, max: reach?.max ?? q.max, def: q.def, mid: q.low < 0 && q.high > 0 && q.low === -q.high, hue: jobOf(q), ...(sheet.lab && { shape: 'slider' }), icon: q.unit === ':1' ? 'squeeze' : undefined, up: false, parse: text => { const v = typed(q, text); if (v != null) { ctx.put(k, v, once()); host.paint(); } return NaN; }, /* (as it was written, between two steps too) */ format: v => says(v, valueOf(q, v, nice)), set: (v, m) => ctx.put(k, v, m), done: host.paint }); sees = v => ctl.sees(reach?.see ? reach.see(v) : v); ctl.removeAttribute('title');
   }
   if (pick && q.list && k !== 'mix') { const plain = sees; sees = v => { [...(short ? ctl.children : ctl.options)].forEach((e, i) => { const t = lengthOf(ctx.x(), String(q.list[i]), nice, host.song?.()); if (e.textContent !== t) e.textContent = t; }); plain(v); }; }
   const label = h('button', { type: 'button', class: 'ff-name', 'data-k': id + '.menu', 'aria-haspopup': 'menu', 'aria-label': msg('fxface-about-setting', { name }), onclick: e => menu(e.currentTarget) }, h('span', null, name), icon('down', 11));
@@ -112,7 +124,7 @@ function control(ctx, k, big) {
     const mv = ctx.moves, list = q.pick ? [] : mv.routes(k), items = [{ head: name }];
     if (!pick) items.push({ label: msg('fxface-type-a-number'), go: type });
     if (Math.round(read()) !== Math.round(q.def)) items.push({ label: msg('fxface-back-to-start'), go: () => { ctx.put(k, q.def, once()); host.paint(); } });
-    if (ctx.drafts || host.single || q.movable === false) return P().menu(under, items, { label: name });
+    if (ctx.drafts || host.single || q.movable === false || sheet.lab?.fields[k]?.[3]) return P().menu(under, items, { label: name });
     if (mv.why || k !== 'mix' && !mv.dest(k)) return P().menu(under, items, { label: name });
     items.push('-', { head: msg('fxface-move-this') });
     for (const src of MV().ALL) { const has = list.find(([r]) => r.src === src); items.push({ label: sourceName(src), check: true, on: !!has, go: () => { if (has) mover(under, has[1]); else { mv.add(k, src); host.paint(); const now = mv.routes(k).find(([r]) => r.src === src); if (now) mover(under, now[1]); } } }); }
@@ -170,6 +182,11 @@ function context(host) {
       const c = ctx.drafts;
       if (!c) return host.run(cmd, args, merge, sheet.name.toUpperCase());
       const x = c[c.on];
+      if (sheet.lab && cmd === 'insert.param') {
+        const p = x.p.slice();
+        p[args.k] = args.value;
+        if (!ctx.admit(p)) return;
+      }
       if (cmd === 'insert.key') {
         const { key, keyPad } = A().keyChoices(host.song(), host.at)[args.value];
         Object.assign(x, { key, keyPad });
@@ -180,7 +197,7 @@ function context(host) {
       c.audio.changed();
     },
     put(k, v, merge) {
-      const precision = ['surgical', 'furnace', 'mortar', 'camshaft'].includes(sheet.picture?.kind) && k !== 'mix'
+      const precision = (sheet.lab || ['surgical', 'furnace', 'mortar', 'camshaft'].includes(sheet.picture?.kind)) && k !== 'mix'
         ? 10000 : host.fine ? 10 : 1;
       const value = Math.round(v * precision) / precision;
       ctx.change(k === 'mix' ? 'insert.mix' : 'insert.param', { ...(k !== 'mix' && { k }), value }, merge);
@@ -410,6 +427,8 @@ function face(host, o = {}) {
   const { h, icon, menu } = P(), ctx = context(host), { sheet } = ctx, shown = []; let pic = null, more = false;
   const add = e => { if (e && e.show) shown.push(e); return e; };
   const preset = h('button', { type: 'button', class: 'pl-b pl-q ff-preset', 'data-k': host.id + '.preset', 'aria-haspopup': 'menu', onclick: e => presets(e.currentTarget) }, h('span'), icon('down', 13));
+  const compare = sheet.lab && h('button', { type: 'button', class: 'pl-b pl-q lab-compare',
+    onclick: () => beginCompare(ctx.x()) }, msg('fxface-compare'));
   const ab = h('div', { class: 'ff-seg ff-ab', role: 'group', 'aria-label': msg('fxface-compare') }, ['a', 'b'].map(v => h('button', { type: 'button', 'data-k': host.id + '.' + v, onclick: () => flip(v) }, v.toUpperCase())));
   let listening = false, sequence = 0;
   const info = h('p', { class: 'ff-info', role: 'status', hidden: true });
@@ -429,12 +448,12 @@ function face(host, o = {}) {
       });
   }
   const listen = !host.whole && h('button', { type: 'button', class: 'pl-b pl-q ff-listen', 'data-k': host.id + '.listen', title: msg('fxface-difference'), onclick: () => hear(!listening) }, msg('fxface-listen'));
-  const wider = h('button', { type: 'button', class: 'pl-b pl-q ff-wider', 'data-k': host.id + '.more', 'aria-expanded': 'false', onclick: () => { more = !more; el.toggleAttribute('data-more', more); wider.setAttribute('aria-expanded', String(more)); wider.firstChild.textContent = more ? msg('fxface-less') : msg('fxface-more'); o.moved?.(); if (more) aside.querySelector('[data-k]')?.scrollIntoView({ block: 'nearest' }); } }, h('span', null, msg('fxface-more')));
+  const wider = h('button', { type: 'button', class: 'pl-b pl-q ff-wider', 'data-k': host.id + '.more', 'aria-expanded': 'false', onclick: () => { more = !more; el.toggleAttribute('data-more', more); wider.setAttribute('aria-expanded', String(more)); wider.firstChild.textContent = more ? msg('fxface-less') : msg('fxface-more'); o.moved?.(); if (sheet.lab) ctx.more(more); else if (more) aside.querySelector('[data-k]')?.scrollIntoView({ block: 'nearest' }); } }, h('span', null, msg('fxface-more')));
   const side = h('b', { class: 'ff-side', hidden: true }), warning = h('p', { class: 'ff-warn', hidden: true }), word = h('b', { class: 'ff-word' }), text = h('span'), say = h('p', { class: 'ff-say' }, text, word, side), hush = h('p', { class: 'ff-warn', role: 'status', hidden: true });
   // Reuse the ordinary controls for the selected band only. Keep a numbered
   // row for coincident points and for a thumb on a narrow screen.
   const lamp = !host.whole && add(onLamp(ctx));
-  const bank = sheet.picture?.kind === 'surgical', own = { furnace: root.S88Furnace, mortar: root.S88Mortar, sawmill: root.S88Sawmill, camshaft: root.S88Camshaft }[sheet.picture?.kind], parts = !!own; // (parts: it lays its settings out itself, ui/kit/fx-furnace.js, fx-mortar.js, fx-sawmill.js, fx-camshaft.js)
+  const bank = sheet.picture?.kind === 'surgical', own = sheet.lab ? root.S88Labs : { furnace: root.S88Furnace, mortar: root.S88Mortar, sawmill: root.S88Sawmill, camshaft: root.S88Camshaft }[sheet.picture?.kind], parts = !!own; // (parts: it lays its settings out itself, ui/kit/fx-furnace.js, fx-mortar.js, fx-sawmill.js, fx-camshaft.js)
   const groups = bank || parts ? [] : sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice() }))
     .concat(host.whole ? [] : { label: '', knobs: ['mix'] });
   const row = h('div', { class: 'ff-set' });
@@ -520,12 +539,12 @@ function face(host, o = {}) {
     };
     ctx.choose(0);
   } else if (parts) {
-    const b = own.board({ ctx, sheet, h, control: k => control(ctx, k, 'S'), shown, hears: () => hears(ctx) });
-    display = b; part = null; wider.hidden = true; // (its parts first, right under the picture)
+    const b = own.board({ wider, status, ctx, sheet, h, control: k => control(ctx, k, 'S'), shown, hears: () => hears(ctx) });
+    display = b; part = null; wider.hidden = !sheet.lab; // (its parts first, right under the picture)
   } else row.append(...sheet.out.map((k, i) => add(control(ctx, k, i === 0))));
   if (!bank && !parts && sheet.input) row.append(add(hears(ctx)));
   const back = o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-back'), onclick: () => close(true) }, h('span', { class: 'ff-back', 'aria-hidden': 'true' }));
-  const head = h('header', { class: 'ff-head' }, back, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), !host.single && (sheet.presets.length || sheet.declared) ? preset : null, ab, h('span', { class: 'ff-gap' }), listen, lamp, wider, !o.inline && !o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
+  const head = h('header', { class: 'ff-head' }, back, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), !host.single && (sheet.presets.length || sheet.declared) ? preset : null, compare, ab, h('span', { class: 'ff-gap' }), listen, lamp, wider, !o.inline && !o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
   // (the title that opened it puts it away again)
   if (!o.inline) {
     head.classList.add('shuts');
@@ -574,6 +593,7 @@ function face(host, o = {}) {
   /** the presets, and two versions side by side */
   function applyPreset(p) {
     const id = once();
+    if (sheet.lab) return ctx.recall(sheet.params.map(q => p.values[q.k] ?? q.def), p);
     if (p.rows) ctx.lanes(p.rows, id);
     ctx.many(sheet.params.map(q => p.values[q.k] ?? q.def), id);
     if (bank) {
@@ -588,21 +608,22 @@ function face(host, o = {}) {
     host.paint();
     show();
   }
+  function beginCompare(x) {
+    hear(false);
+    watch();
+    const drafts = ctx.drafts = { original: snapshot(x), a: snapshot(x), b: snapshot(x), on: 'b' };
+    drafts.audio = monitor(host, drafts, status);
+    show();
+  }
   function presets(at) {
     const START = { p: sheet.params.map(q => q.def), rows: sheet.rows.map(r => r.text), values: Object.fromEntries(sheet.params.filter(q => q.k !== sheet.listen).map(q => [q.k, q.def])) };
     const x = ctx.x(), c = ctx.drafts;
-    menu(at, [heading(x, host.song(), sheet.name), ...sheet.presets.map(p => ({ label: p.name, on: same(sheet, x, p), go: () => { applyPreset(p); } })),
-      { label: msg('fxface-as-it-starts'), on: same(sheet, x, START), go: () => { const id = once(); ctx.lanes(START.rows, id); ctx.many(START.p, id); host.paint(); show(); } }, '-',
+    menu(at, [heading(x, host.song(), sheet.name), ...(sheet.lab && !c ? root.S88Labs.library(ctx, status) : []), ...sheet.presets.map(p => ({ label: p.name, on: same(sheet, x, p), go: () => { applyPreset(p); } })),
+      { label: msg('fxface-as-it-starts'), on: same(sheet, x, START), go: () => { if (sheet.lab) return ctx.recall(START.p, { mix: sheet.lab.mix }); const id = once(); ctx.lanes(START.rows, id); ctx.many(START.p, id); host.paint(); show(); } }, '-',
       ...(c ? [
         { label: msg('fxface-stop-comparing'), go: () => finish(true) },
         { label: msg('fxface-cancel'), go: () => finish(false) }
-      ] : [{ label: msg('fxface-compare'), go: () => {
-        hear(false);
-        watch();
-        const drafts = ctx.drafts = { original: snapshot(x), a: snapshot(x), b: snapshot(x), on: 'b' };
-        drafts.audio = monitor(host, drafts, status);
-        show();
-      } }])], { label: msg('fxface-preset') });
+      ] : [{ label: msg('fxface-compare'), go: () => beginCompare(x) }])], { label: msg('fxface-preset') });
   }
   function finish(keep) {
     const c = ctx.drafts;
@@ -611,6 +632,7 @@ function face(host, o = {}) {
     ctx.drafts = null;
     status('');
     if (keep && !root.S88Ops.equal(snapshot(host.get()), c[c.on])) {
+      if (sheet.lab) return ctx.recall(c[c.on].p, c[c.on]);
       A().editBy(versionOps(host, c[c.on]), sheet.name.toUpperCase());
       host.paint();
     }
@@ -627,6 +649,7 @@ function face(host, o = {}) {
     if (ctx.drafts && host.get() && !root.S88Ops.equal(snapshot(host.get()), ctx.drafts.original)) return finish(false);
     const x = ctx.x(); if (!x) return; const p = sheet.presets.find(q => same(sheet, x, q)), c = ctx.drafts;
     preset.firstChild.textContent = p ? p.name : msg('fxface-preset'); preset.setAttribute('aria-label', msg('fxface-preset') + (p ? ': ' + p.name : ''));
+    if (compare) compare.hidden = !!c;
     ab.hidden = !c; if (c) [...ab.children].forEach((b, i) => b.setAttribute('aria-pressed', String(c.on === 'ab'[i])));
     const budget = overBudget(host);
     if (listen) {
