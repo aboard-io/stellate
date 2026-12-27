@@ -60,7 +60,7 @@ if (only) process.exit(0);
   C.exec('env.value', { where: 'op', k: 0, key: 'r', value: 900 }, { at }); assert.deepEqual([kind(), env().ring, env().s], ['ADSR', 1, 100]); C.exec('edit.undo'); assert.equal(kind(), 'NATURAL');
   window.S88App.editBy([window.S88Ops.set(['tracks', 1, 'patch', 'ops', 0, 'env', 'd'], 900)], 'DECAY'); assert.deepEqual([env().d, env().s, env().over], [900, 50, 1], 'a decay has somewhere to go down to'); C.exec('edit.undo'); assert.equal(kind(), 'NATURAL');
   // the envelope that opens the filter, and Sweep: the first touch gives them something to open
-  const patch = () => M.song.tracks[1].patch; Object.assign(patch(), { filter: 0, cut: 110, fenv: 0 }); const play = () => loudness(note({ ...patch(), ops: patch().ops }, { secs: 0.4 })), dry = play();
+  const patch = () => M.song.tracks[1].patch; H.write(s => Object.assign(s.tracks[1].patch, { filter: 0, cut: 110, fenv: 0 })); const play = () => loudness(note({ ...patch(), ops: patch().ops }, { secs: 0.4 })), dry = play();
   C.exec('env.put', { where: 'menv', k: 0, env: { d: 600 } }, { at }); assert.ok(patch().fenv > 0 && patch().filter && patch().cut < 100); assert.ok(apart(dry, play(), 0, 400) > 0.1, 'the free envelope is heard on a piano'); C.exec('edit.undo'); assert.deepEqual([patch().fenv, patch().filter, patch().cut], [0, 0, 110], 'one Undo');
   window.S88App.editBy([window.S88Ops.set(['tracks', 1, 'patch', 'fenv'], 60)], 'SWEEP'); assert.ok(patch().filter && patch().fenv === 60); assert.ok(apart(dry, play(), 0, 400) > 0.1, 'Sweep is heard on a piano'); C.exec('edit.undo'); assert.deepEqual([patch().fenv, patch().filter], [0, 0]);
   console.log('ok   Natural until it is touched, and again when it is asked for; Sweep and its envelope open a filter');

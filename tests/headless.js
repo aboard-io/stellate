@@ -103,6 +103,7 @@ function boot(opts = {}) {
   };
   const T = { playing: false };
   global.window = global; global.S88_KEEP_CALLS = true;
+  global.S88_FROZEN = true; // (a write in a song throws: ui/os/doc/store.js)
   global.addEventListener = (n, f) => { const prev = winH[n]; winH[n] = prev ? e => { prev(e); f(e); } : f; }; // every listener, as a browser would
   global.devicePixelRatio = 1;
   global.__JUCE__ = { backend: { addEventListener: (n, f) => { (listeners[n] = listeners[n] || []).push(f); }, emitEvent: (n, d) => {
@@ -171,6 +172,8 @@ function boot(opts = {}) {
   }
   const A = window.S88App, O = window.S88Ops, Doc = window.S88Doc, St = window.S88State, X = window.S88Transport;
   H.M = window.S88; H.D = window.S88D; H.L = window.S88L; H.P = window.S88PNG; H.U = St.U; H.clone = O.clone; H.undo = () => Doc.undo();
+  // (a song is never written in, and it throws here. A test that wants another one, without a command, writes in a copy)
+  H.write = f => { const s = O.clone(H.M.song); f(s); H.M.song = s; };
   H.page = key => { H.U.page = key; H.frames(1); };
   H.V = Object.assign(Object.create(A), { U: H.U, undo: () => Doc.undo(), redo: () => Doc.redo(), clone: O.clone, go: key => window.S88Host.go(key) }); // (what a test does by hand)
   H.K = { menu: null, dialog: null, edit: null, drag: null, hits: [], cancelEdit() {}, now: () => window.S88Host.now() }; // (nothing is open: there is no screen)

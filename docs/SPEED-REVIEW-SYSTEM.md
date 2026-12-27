@@ -76,6 +76,11 @@ Benchmarked against shipped songs ([ui/songs/init.json]: `58,445 B`, `544` objec
 ---
 
 #### 2. Remove the Dual Whole-Song Diff Layers (`bridge.js` `sent` + `patchEdits`/`songEdits` AND `store.js` `shadow` + `Doc.sync`) Broken by `JSON.parse(JSON.stringify)` Reference Destruction
+
+**Done.** The JSON copies were what made it dear, as is said here: both are gone. The store compares nothing. The bridge still goes
+from the song it sent to the song now, by reference, and passes by all that is the same object. One value in Afrobeat, sent: 6.4 ms,
+now 0.3 ms. The operations are not forwarded: what is sent is not always the document (a studio is expanded, a look is heard).
+
 * **Files & lines**:
   * [ui/os/doc/store.js:14, 33, 128, 183, 211, 540-570] (`shadow = O.clone(M.song)`, `Doc.sync()`, `M.commit()` called with no args)
   * [ui/bridge.js:437-501] (`alike`, `patchEdits`, `songEdits`)
@@ -206,6 +211,11 @@ Benchmarked against shipped songs ([ui/songs/init.json]: `58,445 B`, `544` objec
 ---
 
 #### 6. Eliminate Per-`pointermove` Reverse-Command Search (`A.editBy` / `C.settersOf`) and Dual Whole-Song Invariant Walks (`2× S.invariants`)
+
+**Done, but for the search.** Invariants are looked at only in the parts that are new, and once. The search for the command that sets
+a place was measured in node: 0.002 to 0.011 ms of the 0.03 to 0.1 ms that a value takes through `A.editBy`. It stays. A slider's
+values are not gathered to one a frame.
+
 * **Files & lines**:
   * [ui/kit/plain.js:62-75] (`valued` calling `o.set(v, id)` synchronously on every raw `pointermove`)
   * [ui/daw.js:73-80] (`set` → `edit` → `A.editBy`)
@@ -287,6 +297,10 @@ Benchmarked against shipped songs ([ui/songs/init.json]: `58,445 B`, `544` objec
 ---
 
 #### 9. Stop Unconditional 30-Second Autosave & 600 ms Save From Triple-Stringifying Unchanged Songs and Blocking Main Thread on `localStorage.setItem`
+
+**Done.** One text, of the parts that are new, and none when the song is the same object. It is made when the page is idle and no hand
+is on anything. The small store is still written first, and at once; playback does not put it off.
+
 * **Files & lines**:
   * [ui/kept-song.js:27-76] (`put`, `putSnapshot`, `startAutosave` `flush`)
   * [ui/daw-rows.js:495] (`const plain = () => O.clone(window.S88Doc.own())`)

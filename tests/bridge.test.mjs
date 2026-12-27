@@ -55,7 +55,7 @@ check(M.transport.playing && M.meters[M.MAX_TRACKS] > 0.01 && Math.abs(M.masterM
 check(typeof M.status.slots === 'number' && M.status.slotsMax === ((M.song.limits && M.song.limits.operators) || M.BUDGET.pool) && M.status.slots <= M.status.slotsMax && Array.isArray(M.status.stolen), 'status: the slots in use, the pool, the notes taken (section 22)');
 // an edit to the song, committed, reaches the engine (tracks and scenes are the screen kernel's edits now: tests/commands/kernel.js)
 const n0 = M.song.tracks.length;
-M.song.name = 'EDITED'; M.song.bpm = 97;
+M.song = { ...M.song, name: 'EDITED', bpm: 97 };
 M.commit();
 await new Promise(r => setTimeout(r, 80)); // the commit
 pump(40);
@@ -63,7 +63,7 @@ pump(40);
 // An old status can arrive during the 50 ms edit timer or while the audio thread is receiving a patch.
 const stale = m.UTF8ToString(m._s88_status(1));
 const cut = M.song.tracks[3].patch.cut === 57 ? 58 : 57;
-M.song.tracks[3].patch.cut = cut;
+M.song = { ...M.song, tracks: M.song.tracks.map((tr, t) => (t === 3 ? { ...tr, patch: { ...tr.patch, cut } } : tr)) };
 M.commit();
 for (const fn of statusFns) fn(stale);
 check(M.song.tracks[3].patch.cut === cut, 'a pending cutoff edit survives an old playback status');

@@ -43,7 +43,7 @@ for (const id of process.env.ONLY ? [process.env.ONLY] : files) {
   const own = await A.splRun(file(id)); H.frames(1);
   ok(own.ok, id + ' on the machine: ' + own.error);
   ok(b.built.length === M.song.micro.length, id + ': as many designs');
-  for (const m of M.song.micro) window.S88RackCase.fix(m.graph); // (a case's places are written down when a rack is built whole)
+  H.write(s => { for (const m of s.micro) window.S88RackCase.fix(m.graph); }); // (a case's places are written down when a rack is built whole)
   b.built.forEach((x, i) => assert.deepEqual(plain(x.graph), plain(M.song.micro[i].graph), id + ': the machine\'s own patch'));
   await init();
   for (const x of b.built) {

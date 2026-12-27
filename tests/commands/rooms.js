@@ -303,7 +303,7 @@ module.exports = (H, assert) => {
       assert(playing());
       for (const id of ['room.show', 'room.example']) {
         A.selectTrack(3);
-        M.song.curScene = 0;
+        H.write(s => { s.curScene = 0; });
         const song = JSON.stringify(M.song);
         await pump(C.exec(id));
         assert(playing(), id);
@@ -378,7 +378,7 @@ module.exports = (H, assert) => {
           kind.act = async () => {
             C.exec('transport.play');
             U.room.focus = ['test'];
-            M.song.bpm = 190;
+            H.write(s => { s.bpm = 190; });
             if (!restore) fail();
             return true;
           };

@@ -672,8 +672,10 @@ module.exports = (H, assert) => {
     while (I(a).length) C.exec('insert.remove', { t: a, slot: 0 }); while (I(b).length) C.exec('insert.remove', { t: b, slot: 0 });
     C.exec('insert.add', { t: b, type: 'FILTER' }); C.exec('insert.add', { t: b, type: 'DRIVE' }); C.exec('insert.add', { t: a, type: 'CRUSHER' });
     C.exec('insert.add', { t: b, type: 'CHOPPER' }); // (its third: a lane and a route are on it)
-    const pb = M.song.tracks[b].patterns[M.song.tracks[b].cur]; pb.lanes = (pb.lanes || []).concat({ dst: 'INSERT 3 P1', vals: [10, 20], play: 'LOOP', on: 1 });
-    M.song.tracks[b].patch.mod = (M.song.tracks[b].patch.mod || []).concat({ src: 1, dst: 'INSERT 3 MIX', amt: 20 });
+    H.write(s => {
+      const tr = s.tracks[b], pb = tr.patterns[tr.cur]; pb.lanes = (pb.lanes || []).concat({ dst: 'INSERT 3 P1', vals: [10, 20], play: 'LOOP', on: 1 });
+      tr.patch.mod = (tr.patch.mod || []).concat({ src: 1, dst: 'INSERT 3 MIX', amt: 20 });
+    });
     C.exec('insert.copy', { t: a, slot: 0, toT: b, to: 0 }); assert.strictEqual(I(b).length, 4); assert.strictEqual(I(b)[0].type, 'CRUSHER');
     const refs = M.song.tracks[b].patterns.flatMap(p => (p.lanes || []).map(l => l.dst)).concat((M.song.tracks[b].patch.mod || []).map(r => r.dst));
     assert(refs.includes('INSERT 4 P1') && refs.includes('INSERT 4 MIX'), refs.join(','));
@@ -681,7 +683,10 @@ module.exports = (H, assert) => {
     assert.strictEqual(M.destOf('INSERT 0 P1'), null); assert.strictEqual(M.destOf('INSERT 9 P' + (M.INSERT_CAPACITY + 1)), null);
     V.undo(); assert.strictEqual(I(b).length, 3, 'undone');
     // (the stale lane taken out of the song as it is now: an undo replaces the pattern pb was)
-    const live = M.song.tracks[b].patterns[M.song.tracks[b].cur]; live.lanes = (live.lanes || []).filter(l => l.dst !== 'INSERT 3 P1'); M.song.tracks[b].patch.mod = M.song.tracks[b].patch.mod.filter(r => r.dst !== 'INSERT 3 MIX');
+    H.write(s => {
+      const tr = s.tracks[b], live = tr.patterns[tr.cur];
+      live.lanes = (live.lanes || []).filter(l => l.dst !== 'INSERT 3 P1'); tr.patch.mod = tr.patch.mod.filter(r => r.dst !== 'INSERT 3 MIX');
+    });
     while (I(a).length) C.exec('insert.remove', { t: a, slot: 0 }); while (I(b).length) C.exec('insert.remove', { t: b, slot: 0 });
   };
 

@@ -5,7 +5,7 @@
   },
   "ui/bridge.js": {
     "writes": 1,
-    "why": "M.queuePattern is the engine call pattern.launch makes. Stopped, the pattern it names is the one the track is on"
+    "why": "On a page with no document, what the engine plays now (a pattern, a scene, a recorded lane) makes another song there"
   },
   "ui/kernel.js": {
     "writes": 1,

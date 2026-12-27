@@ -558,9 +558,9 @@ function build(M) {
     if (!typeOk(n, v)) errs.push(path.join('.') + ': ' + show(v) + (n.t === 'enum' ? ' is not one of ' + show(n.list) : n.t === 'kind' ? ' is no name and no notes written out, as in 0 4 7' : n.t === 'str' ? ` (text up to ${n.max})` : ` (${n.t} ${n.min} to ${n.max})`));
     return errs;
   };
-  // what must hold across fields: references point at things that are there
-  S.invariants = (s, errs = []) => {
-    if (!s || !Array.isArray(s.tracks)) return errs;
+  // what must hold across fields: references point at things that are there. In four parts, each with its own kind of thing
+  /** @param {any} s @param {string[]} errs */
+  const ownTheory = (s, errs) => {
     const th = s.theory;
     if (th?.own !== undefined) {
       const W = root.S88World || require('../music/world.js');
@@ -576,24 +576,30 @@ function build(M) {
         }
       }
     }
+  };
+  /** @param {any} t @param {number} i @param {string[]} errs */
+  const trackHolds = (t, i, errs) => {
+    if (t.cur != null && t.cur >= t.patterns.length) errs.push(`tracks.${i}.cur: ${t.cur} of ${t.patterns.length} patterns`);
+    if (t.mode === 3 && !Array.isArray(t.kit)) errs.push(`tracks.${i}.kit: a drum track without a kit`);
+  };
+  /** @param {any[]} patterns @param {number} i @param {string[]} errs */
+  const patternsHold = (patterns, i, errs) => {
+    patterns.forEach((/** @type {any} */ p, /** @type {any} */ k) => (p && p.lanes || []).forEach((/** @type {any} */ l, /** @type {any} */ j) => { if (l && Array.isArray(l.vals) && l.vals.length !== (l.steps||p.len)) errs.push(`tracks.${i}.patterns.${k}.lanes.${j}: ${l.vals.length} values for ${l.steps||p.len} steps`); }));
+    // SUBs: inside the pattern, rows in order, the shown variant there, none over another
+    patterns.forEach((/** @type {any} */ p, /** @type {any} */ k) => (p && Array.isArray(p.subs) ? p.subs : []).forEach((/** @type {any} */ u, /** @type {any} */ j) => {
+      if (!u || !Array.isArray(u.vars)) return;
+      const at = `tracks.${i}.patterns.${k}.subs.${j}`;
+      // Shortening a pad hides its tail until it is lengthened again.
+      const limit=Array.isArray(p.padSteps)?256:p.len;
+      if (u.s + u.len > limit) errs.push(`${at}: steps ${u.s} to ${u.s + u.len - 1} past the pattern's ${limit}`);
+      if (u.lo > u.hi) errs.push(`${at}: rows ${u.lo} to ${u.hi}`);
+      if ((u.sel || 0) >= u.vars.length) errs.push(`${at}.sel: ${u.sel} of ${u.vars.length} variants`);
+      p.subs.forEach((/** @type {any} */ o, /** @type {any} */ m) => { if (m > j && o && S.subsOverlap(u, o)) errs.push(`${at}: over SUB ${m}`); });
+    }));
+  };
+  /** @param {any} s @param {string[]} errs */
+  const formHolds = (s, errs) => {
     const nT = s.tracks.length, ids = new Set();
-    s.tracks.forEach((/** @type {any} */ t, /** @type {any} */ i) => {
-      if (!t || !Array.isArray(t.patterns)) return;
-      if (t.cur != null && t.cur >= t.patterns.length) errs.push(`tracks.${i}.cur: ${t.cur} of ${t.patterns.length} patterns`);
-      if (t.mode === 3 && !Array.isArray(t.kit)) errs.push(`tracks.${i}.kit: a drum track without a kit`);
-      t.patterns.forEach((/** @type {any} */ p, /** @type {any} */ k) => (p && p.lanes || []).forEach((/** @type {any} */ l, /** @type {any} */ j) => { if (l && Array.isArray(l.vals) && l.vals.length !== (l.steps||p.len)) errs.push(`tracks.${i}.patterns.${k}.lanes.${j}: ${l.vals.length} values for ${l.steps||p.len} steps`); }));
-      // SUBs: inside the pattern, rows in order, the shown variant there, none over another
-      t.patterns.forEach((/** @type {any} */ p, /** @type {any} */ k) => (p && Array.isArray(p.subs) ? p.subs : []).forEach((/** @type {any} */ u, /** @type {any} */ j) => {
-        if (!u || !Array.isArray(u.vars)) return;
-        const at = `tracks.${i}.patterns.${k}.subs.${j}`;
-        // Shortening a pad hides its tail until it is lengthened again.
-        const limit=Array.isArray(p.padSteps)?256:p.len;
-        if (u.s + u.len > limit) errs.push(`${at}: steps ${u.s} to ${u.s + u.len - 1} past the pattern's ${limit}`);
-        if (u.lo > u.hi) errs.push(`${at}: rows ${u.lo} to ${u.hi}`);
-        if ((u.sel || 0) >= u.vars.length) errs.push(`${at}.sel: ${u.sel} of ${u.vars.length} variants`);
-        p.subs.forEach((/** @type {any} */ o, /** @type {any} */ m) => { if (m > j && o && S.subsOverlap(u, o)) errs.push(`${at}: over SUB ${m}`); });
-      }));
-    });
     (s.scenes || []).forEach((/** @type {any} */ sc, /** @type {any} */ k) => {
       if (!sc) return;
       if (ids.has(sc.id)) errs.push(`scenes.${k}: the id ${sc.id} twice`); ids.add(sc.id);
@@ -611,6 +617,47 @@ function build(M) {
     (s.scenes || []).forEach((/** @type {any} */ sc, /** @type {any} */ k) => { if (sc && sc.prog && !pids.has(sc.prog)) errs.push(`scenes.${k}.prog: no sequence ${sc.prog}`); });
     const mids = new Set();
     (s.markers || []).forEach((/** @type {any} */ mk, /** @type {any} */ k) => { if (!mk) return; if (mids.has(mk.id)) errs.push(`markers.${k}: the id ${mk.id} twice`); mids.add(mk.id); });
+  };
+  S.invariants = (s, errs = []) => {
+    if (!s || !Array.isArray(s.tracks)) return errs;
+    ownTheory(s, errs);
+    s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
+      if (!t || !Array.isArray(t.patterns)) return;
+      trackHolds(t, i, errs); patternsHold(t.patterns, i, errs);
+    });
+    formHolds(s, errs);
+    return errs;
+  };
+  /** patterns, and lists of them, that were found right @type {WeakSet<object>} */ const right = new WeakSet();
+  /** what the form was found right with: its lists themselves, and how many patterns and sounds each track has @type {any[] | null} */
+  let form = null;
+  /** @param {any} s @returns {any[]} */
+  const formOf = s => {
+    const of = [s.scenes, s.sections, s.progs, s.markers, s.curScene];
+    for (const t of s.tracks) of.push(t?.patterns?.length, t?.sounds?.length);
+    return of;
+  };
+  // The same, of a song that nobody writes in (the store's). What was right and is the same object is right still, so
+  // one value costs what it touched, and not the song
+  S.holds = s => {
+    const errs = /** @type {string[]} */ ([]);
+    if (!s || !Array.isArray(s.tracks)) return errs;
+    ownTheory(s, errs);
+    s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
+      if (!t || !Array.isArray(t.patterns)) return;
+      trackHolds(t, i, errs);
+      if (right.has(t.patterns)) return;
+      const from = errs.length, fresh = t.patterns.filter((/** @type {any} */ p) => p && !right.has(p));
+      patternsHold(fresh, i, errs);
+      if (errs.length === from) { for (const p of fresh) right.add(p); right.add(t.patterns); return; }
+      // (said with the numbers they have in the song)
+      errs.length = from; patternsHold(t.patterns, i, errs);
+    });
+    const now = formOf(s);
+    if (form && form.length === now.length && form.every((x, i) => x === now[i])) return errs;
+    const from = errs.length;
+    formHolds(s, errs);
+    if (errs.length === from) form = now;
     return errs;
   };
   S.validate = song => S.invariants(song, S.check(S.song, song, []));

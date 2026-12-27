@@ -211,9 +211,9 @@ test('fixed notes stay on their sound when the take is cut or turned round', asy
     const r = await Spl.run(top, A.splHost);
     assert.ok(r.ok, r.error);
     const size = H.M.takes.find(t => t.id === clip().media).frames;
-    H.M.song.tracks[0].clips[0].sung = { v: 1, notes: [
+    H.write(s => { s.tracks[0].clips[0].sung = { v: 1, notes: [
       { a: 1000, b: 9000, was: 57, to: 58 }, { a: 20000, b: 30000, was: 57, to: 60, start: 21000, end: 31000 },
-    ] };
+    ] }; });
     await C.exec('audio.select', { from, to: to || size });
     await C.exec('audio.edit', { op });
     return { size, notes: clip().sung.notes.map(n => [n.a, n.b, n.to, n.start, n.end]) };
