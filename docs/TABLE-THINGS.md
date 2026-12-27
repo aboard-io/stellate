@@ -43,6 +43,7 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 | `solid cylinder X Y LOW R HIGH` | what of it is in the way of the others, in centimetres from its middle, up from the floor. As many as it takes |
 | `solid box …W D HIGH`, `sphere …R`, `capsule …R LONG` | the others there are, each with X Y LOW first; `tests/table/solid.test.mjs` holds it against what is drawn |
 | `of oak`, `body NAME`, `part …`, `solid … moves` | what it is made of, and what of it moves by itself: [PHYSICS.md](PHYSICS.md#the-ground-what-to-build-against) |
+| `body NAME breaks x`, `part … cut 1 3`, `hold …`, `solid … piece NAME` | what of it can break, and what holds it: [PHYSICS.md](PHYSICS.md#what-breaks) |
 | `weighs 2400` | grams. A heavy thing shoves a light one |
 | `price 1.2` | hundredths of one processor core. The test measures it |
 | `preset "Summer" SPEED 64 NEAR 70` | the first is what people hear first |

@@ -86,7 +86,7 @@ const hand = (name, args, says) => ({ id: 'tabletop.' + name, args: { ...args, t
 /** the program's genres that have a drummer */
 const plays_ = (/** @type {any} */ t) => !!T.kind(t.kind).roll, rolled_ = (/** @type {any} */ t) => plays_(t) && !!t.roll;
 const players = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c, undefined, rolled_) ? ['tabletop.use', { preset: 'ruin' }] : null) };
-const wornOut = (/** @type {any} */ c, /** @type {any} */ a) => wheelOf(c, a.t, (/** @type {any} */ x) => T.kind(x.kind).wears && (a.slot == null || x.slot === a.slot));
+const wornOut = (/** @type {any} */ c, /** @type {any} */ a) => wheelOf(c, a.t, (/** @type {any} */ x) => T.hurts(T.kind(x.kind)) && (a.slot == null || x.slot === a.slot));
 /** a roll cut for a piano: of a track's notes, all through the song, or of notes as they are given ([at, note, long, how hard, ...] in
  *  sixteenths). { t, next } or { why } */
 const cutting = (/** @type {any} */ c, /** @type {any} */ a) => {

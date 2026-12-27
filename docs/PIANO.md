@@ -2421,7 +2421,7 @@ a shank is something in the way of it: a hand, an axe, a string that has come lo
 - **From the engine to the piano:** the lid's angle at every step (it filters what goes out and what is heard: today the four places of `LID`); a blow on a string (key, how far along, newton seconds, how hard, how wide) goes to
   the strings as `met` does for any; a blow on the wood as newton seconds and hardness; a hammer, damper, key or leg that broke, to `Wear::takes` and `Wear::kicked`.
 - **From the piano to the engine:** each key's depth, each hammer's angle, each damper's height, which it already tells the page (the action's 176 bytes after the wear's; `PianoAct`). They are led bodies as long as they are whole, and free ones after.
-- **To take away then:** `Wear::falls` and its 0.30 s, `PianoLife::DROPS`, the rule that a leg goes after 36 J, and the sums in `look.js` which tilt the piano on its legs. The song's `worn` list stays: it says how a song begins.
+- **Taken away since:** the legs' own fall and its 0.30 s, the rule that a leg goes after 36 J, and the sums in `look.js` that tilted the piano. Lid, leaf, legs, keys and hammers are bodies with bonds now ([PHYSICS.md](PHYSICS.md#what-breaks)). The song's `worn` list says how strings, felts and dampers begin, and `broken` what has come off.
 
 **Sources.** 480 kg is what `thing.spl` says, and what a search gave for a concert grand; the same search gave some 200 kN for all its strings, where ours come to 189. A concert grand's plate, 160 to 180 kg:
 the lectures on the piano at <https://www.speech.kth.se/music/5_lectures/conklin/thecastiron.html>. All three were read in the search's summary; the pages were not opened. Nothing found gave a lid's weight, a key's, or what breaks a shank.

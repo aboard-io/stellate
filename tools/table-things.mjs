@@ -228,7 +228,7 @@ function wordsForTable(things, starts, way) {
   }
   lines.push('', '# Whole tables');
   for (const p of starts) p.name = word('start-' + p.id, p.name);
-  const row = ({ made, moves, of: _, bodies, ...t }) => '  ' + js(made && bodies.length ? { ...t, bodies: bodies.map(b => [b.name, ...b.parts]) } : t).replace(/"@(tablething-[a-z0-9_-]+)"/g, "msg('$1')") + ',';
+  const row = ({ made, moves, of: _, bodies, ...t }) => '  ' + js(made && bodies.length ? { ...t, bodies: bodies.map(b => [b.name, ...b.parts]), ...(bodies.some(b => b.grain >= 0) ? { breaks: true } : {}) } : t).replace(/"@(tablething-[a-z0-9_-]+)"/g, "msg('$1')") + ',';
   const data = way + `(function () {
 'use strict';
 const root = typeof window !== 'undefined' ? window : globalThis;

@@ -593,7 +593,7 @@ void Bodies::tick(World& w) {
         }
     }
     meets(w, was);
-    for (int i = 0; i < now->high; ++i) if (const Vec p = now->body[i].is.at; now->body[i].on && now->body[i].held == Held::FREE && (std::fabs(p.x) > 1900 || std::fabs(p.y) > 1900 || p.z < -30)) take(i);
+    for (int i = 0; i < now->high; ++i) if (now->body[i].on && now->body[i].held == Held::FREE) if (const Vec p = now->body[i].piece ? v(b3Body_GetWorldCenterOfMass(b3LoadBodyId(now->id[i]))) : now->body[i].is.at; (std::fabs(p.x) > 1900 || std::fabs(p.y) > 1900 || p.z < -30)) take(i);
 }
 
 // what met in the step that has just been taken, and when

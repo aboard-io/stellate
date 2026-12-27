@@ -148,8 +148,41 @@ One number in it was set by ear and not by a book: `LOUD` in `Rings.h`, how loud
 
 ## What breaks
 
-Pieces of one thing are one body as long as they hold, which is cheap and still. Between them are bonds, with an area and a strength from the material. When something hits the thing hard, the
-load on each bond is worked out from the blow, and those over their strength give. What no longer hangs together becomes bodies of its own.
+[`table/Bonds.h`](../src/stellate88/table/Bonds.h) reckons it, and [the grand](../ui/table/things/piano/thing.spl) is the example. A form of several parts is one body as long as it holds, which is
+cheap and still. Where two parts touch there is a bond, with the area of the touch and the strength the material has there, along the grain or across it. A form hangs from its holds: screws, a plate,
+hinges. A blow on one part has to be carried through the bonds to the holds, so that all the parts would move as one; what each bears is worked out from that. A bond gives when it bears more than it
+stands, and only while there is energy left in the blow to tear it. What no longer hangs on anything is a body: it falls, rings by its own size and stuff, and hits others. A light blow leaves a bond tired,
+and the tenth may do what the first did not.
 
-For the loads we take the stress solver of [Blast](https://github.com/NVIDIA-Omniverse/PhysX) (BSD-3, about 1,800 lines, no other library): it does this one thing, and knows no physics engine.
-Real joints (a hinge, a screw, a prop) are the engine's, and break by the load it tells.
+| In `thing.spl` | Says |
+| --- | --- |
+| `body lid breaks x` | it can break, and its grain runs along x, y or z |
+| `part box … cut N M` | it is cut beforehand into so many boards one way and the other. 24 parts in a body at most |
+| `hold X Y LOW NEWTONS [NEWTONMETRES]` | what it hangs from, there, and what that stands. Without the second it is a hinge and bears no moment. One hinge alone holds nothing: it takes two, or one hold with a moment |
+| `body leg0 breaks z stands` | the thing stands on it. With it gone the whole thing is a body, and comes down as far as it can |
+| `solid … piece leg0` | that solid leaves with the body of that name |
+
+| In the engine | |
+| --- | --- |
+| `Thing::frail(w)` | how much sooner than its stuff says it breaks. 0 is never. The piano's `WEAR` is that |
+| `Bodies::parts(slot, form)` | which parts are still there, a bit each |
+| `drops(w, form, pose, …)` | the thing says that a piece is off (a key, a hammer): it is a body from now on |
+| `cracks(…)` | a blow that did not come by a body. Of a body's blows the engine sees to it itself |
+| `stood(w, slot)`, `hangs(slot)` | how the thing stands or hangs now |
+
+In a look, `piece(P, b)` draws what came off, and `b.boards` are its parts.
+
+**It is kept with the song.** `broken` in a thing is a list of pieces: which parts, which bonds have gone, and where each lies if it is loose. A round begins with that and only its own blows change it, so a loop, a
+jump and an export agree. `tabletop.scars` keeps what is broken now, `tabletop.mend` makes it new.
+
+**Why the solver is our own.** The method is that of [Blast](https://github.com/NVIDIA-Omniverse/PhysX) (BSD-3): conjugate gradients over the bonds. Its code we read and did not take. It picks its
+instructions by the machine it finds, asks for memory as it goes and leans on the machine's own `log` and `exp`, so the browser and a plug-in would not break alike.
+
+Checked in `tests/table/bodies.test.mjs`: a kilonewton at the foot of a 57 cm lever loads its plate with 1000.0 N and 570.0 N m. A marble leaves a shelf of three spruce boards whole and a brick takes it down.
+
+What it does not do:
+
+- **The cuts are made beforehand.** A board breaks at one of its cuts or not at all, and never into splinters.
+- **A blow, not a load.** What rests on a board does not break it by its weight, however heavy.
+- **Weights on hinges are guesses.** 1500 N for a hinge and 5000 N with 600 N m for a leg's plate are estimates from screws in wood. Nobody has torn one off to see.
+- So far only the grand breaks this way. Any thing can, with lines in its `thing.spl`.

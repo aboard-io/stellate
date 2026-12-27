@@ -307,7 +307,9 @@ const rests = (s, slot) => (s.thrown || []).filter((/** @type {any} */ q) => q[1
   const c = Math.hypot(X[0], X[2]) > 0.3 ? X : Z, a = Math.atan2(c[2], c[0]), over = (/** @type {number} */ p, /** @type {number} */ r) => [[X, w], [Y, h], [Z, d]].reduce((n, [v, l]) => n + Math.abs(/** @type {number[]} */ (v)[0] * p + /** @type {number[]} */ (v)[2] * r) * /** @type {number} */ (l) / 2, 0);
   return [q[2], q[3], q[4] - (Math.abs(X[1]) * w + Math.abs(Y[1]) * h + Math.abs(Z[1]) * d) / 2, over(Math.cos(a), Math.sin(a)), over(-Math.sin(a), Math.cos(a)), a, grams].map(v => Math.round(v * 1000) / 1000);
 });
-const worn_ = (/** @type {any} */ k, /** @type {any} */ t) => { if (!k.wears) return {}; const l = wearing(t.worn), m = clamp(num(t.mends, 0) | 0, 0, 1e6); return { ...(l.length ? { worn: l } : {}), ...broken_(k, t.broken), ...(m ? { mends: m } : {}) }; };
+/** whether it can be ruined, in the engine's bodies or in its own way */
+const hurts = (/** @type {any} */ k) => !!(k.wears || k.breaks);
+const worn_ = (/** @type {any} */ k, /** @type {any} */ t) => { if (!hurts(k)) return {}; const l = k.wears ? wearing(t.worn) : [], m = clamp(num(t.mends, 0) | 0, 0, 1e6); return { ...(l.length ? { worn: l } : {}), ...broken_(k, t.broken), ...(m ? { mends: m } : {}) }; };
 const rolled = (/** @type {any} */ k, /** @type {any} */ t) => { const r = k.roll ? paper(t.roll) : null; return r ? { roll: r } : {}; };
 /** any object, as a table it can be @param {any} s @param {any[]} [loop] the tape's solids, about its machine */
 const state = (s, loop) => {
@@ -509,10 +511,10 @@ const ACTS = {
     return put(s, t.slot, { worn: a.how ? [...left, [a.what, which, a.how]] : left });
   },
   /** all of it, as the engine says it is now */
-  scars(/** @type {any} */ s, /** @type {any} */ a) { const t = at(s, a.slot); return !t ? why('not-there') : !kind(t.kind).wears ? why('no-wear') : put(s, t.slot, { worn: a.list, broken: a.broken || null }); },
+  scars(/** @type {any} */ s, /** @type {any} */ a) { const t = at(s, a.slot); return !t ? why('not-there') : !hurts(kind(t.kind)) ? why('no-wear') : put(s, t.slot, { worn: a.list, broken: a.broken || null }); },
   /** one press, and all of it is whole: strings, hammers, legs and paper */
   mend(/** @type {any} */ s, /** @type {any} */ a) {
-    const go = s.things.filter((/** @type {any} */ t) => kind(t.kind).wears && (a.slot == null || t.slot === a.slot)); if (!go.length) return why('no-wear');
+    const go = s.things.filter((/** @type {any} */ t) => hurts(kind(t.kind)) && (a.slot == null || t.slot === a.slot)); if (!go.length) return why('no-wear');
     return state({ ...s, things: s.things.map((/** @type {any} */ t) => { if (!go.includes(t)) return t; const { worn, broken, roll, ...rest } = t; void worn; void broken; return { ...rest, mends: (t.mends || 0) + 1, ...(roll ? { roll: { ...roll, tears: [] } } : {}) }; }) });
   },
   /** a roll put in, taken out (none), and torn */
@@ -610,5 +612,5 @@ if (H) H.define({ id: 'tabletop', v: VERSION, title: 'THE TABLE', about: msg('ta
   } });
 
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it
-root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, noteAt, arm, solidsOf, sizeOf, trains, sided, shards, pegs, clamp, LAID, LAY, KEYS, WORN, LEGS, HOLES, THROWS, rests, lying: lyingAt, paper, holes, punched, more, asWorn, WANTS, fits, plain, called, slotFor, acts: ACTS, fresh, spec, insert, price, clone };
+root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, noteAt, arm, solidsOf, sizeOf, trains, sided, shards, hurts, pegs, clamp, LAID, LAY, KEYS, WORN, LEGS, HOLES, THROWS, rests, lying: lyingAt, paper, holes, punched, more, asWorn, WANTS, fits, plain, called, slotFor, acts: ACTS, fresh, spec, insert, price, clone };
 })();

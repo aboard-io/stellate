@@ -1,6 +1,7 @@
 // The bodies of the Table by themselves (src/stellate88/table/Bodies.h): when a ball lands, how hard, that a picture of them put back goes on
 // to the same bits, and what a heap of them costs. Built and run by tests/table/bodies.test.mjs. The last line it prints is a number made of
 // all that moved: the same in every build.
+#include "../../src/stellate88/table/Bonds.h"
 #include "../../src/stellate88/table/Rings.h"
 #include <chrono>
 #include <cstdio>
@@ -50,6 +51,30 @@ int main() {
         std::printf("a ball at %.0f: %d blows, the first four %.3f ms off at the most\n", sr, t.ear.n, off * 1000);
         CHECK(t.ear.n >= 4 && off < 0.0005, "%d blows, %.3f ms off", t.ear.n, off * 1000);
         CHECK(t.b.of(n).is.at.z > r - 0.02f && t.b.of(n).is.at.z < r + 0.02f, "it lies at %.3f", double(t.b.of(n).is.at.z));
+    }
+    // ---- what holds a leg bears the push on its foot, and that times the leg; and a shelf holds a ball, gives under a stone, and lies there in pieces
+    {
+        static const Part LEG_[] = { { { Solid::BOX, 0, 0, 0, 13, 13, 11 }, Of::BRASS }, { { Solid::BOX, 0, 0, 11, 13, 13, 51 }, Of::MAPLE } };
+        static const Hold PLATE[] = { { { 0, 0, 62 }, 5e8f, 6e9f } };
+        static const Form LEG { "leg", LEG_, 2, 2, PLATE, 1 };
+        bonds::Bond k[bonds::MOST]; bonds::Bears q[bonds::MOST];
+        const int many = bonds::all(LEG, k); const float grams[] = { 16000, 6000 };
+        bonds::bears(LEG, k, many, 3, 0, grams, { 0, { 0, 0, 5 }, { 1e8f, 0, 0 } }, q);
+        const bonds::Bears& at = q[many - 1];
+        std::printf("a kilonewton at the castor: its plate bears %.1f N and %.1f N m\n", double(length(at.push)) / 1e5, double(length(at.turn)) / 1e7);
+        CHECK(many == 2 && std::fabs(length(at.push) / 1e8f - 1) < 0.01f && std::fabs(length(at.turn) / 5.7e9f - 1) < 0.01f, "%d bonds", many);
+        static const Part SHELF_[] = { { { Solid::BOX, 0, -10, 60, 80, 10, 2 }, Of::SPRUCE }, { { Solid::BOX, 0, 0, 60, 80, 10, 2 }, Of::SPRUCE }, { { Solid::BOX, 0, 10, 60, 80, 10, 2 }, Of::SPRUCE } };
+        static const Hold SCREWS[] = { { { -38, 10, 60 }, 1e8f, 1e7f }, { { 38, 10, 60 }, 1e8f, 1e7f } };
+        static const Form SHELF { "shelf", SHELF_, 3, 0, SCREWS, 2 };
+        for (const bool stone : { false, true }) {
+            Table t; t.kind.form = &SHELF; t.kind.forms = 1;
+            const int shelf = t.b.put(t.w, SHELF, {}, Held::STILL);
+            if (stone) { const int n = t.b.put(t.w, BRICK, { { 5, -9, 90 }, {} }, Held::FREE); t.b.push(n, { 5, -9, 90 }, { 0, 0, -400.f * t.b.of(n).grams }); } else t.b.ball(t.w, 0.8f, 5.4f, Of::GLASS, { 0, -10, 112 });
+            t.run(3);
+            int off = 0, low = 0; for (int i = 0; i < MOST_BODIES; ++i) if (t.b.there(i) && t.b.of(i).piece) { ++off; low += t.b.of(i).is.at.z < -50; }
+            std::printf("%s on a shelf: %d pieces of it off, %d down, %u left\n", stone ? "a brick" : "a marble", off, low, t.b.of(shelf).parts & 7);
+            CHECK(stone ? off > 0 && low == off : off == 0 && (t.b.of(shelf).parts & 7) == 7, "%d off", off);
+        }
     }
     // ---- aimed: off the table and down on a place 100 cm away after just a quarter of a second
     {

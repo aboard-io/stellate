@@ -100,9 +100,10 @@ is caught up. Pull across it and it tears: a tear sucks at every pipe it uncover
 
 **The ruin** (`src/stellate88/PianoWear.h`). Each of the 88 keys keeps its strings, their tuning, how frayed they are, its felt, hammer and damper; the piano keeps its
 board and three legs. Everything goes in steps: sour, frayed, gone. A snapped string bangs, and its loose end lies over its neighbours and
-buzzes. A cracked board carries less of the bass and buzzes. On two legs the dampers no longer all come down. `WEAR` says how easily; at 0 nothing hurts it.
+buzzes. A cracked board carries less of the bass and buzzes. The lid is boards on hinges and each leg hangs from a
+plate: what gives there comes off, falls and lies about ([PHYSICS.md](PHYSICS.md#what-breaks)). On two legs the dampers no longer all come down. `WEAR` says how easily; at 0 nothing hurts it.
 
-It is the same every time. A round begins with what the song says is worn (`worn` in the piano), and then only the round's own blows change
+It is the same every time. A round begins with what the song says is worn (`worn` and `broken` in the piano), and then only the round's own blows change
 it, so a loop, a jump and an export agree. `tabletop.wear` breaks one thing, `tabletop.scars` keeps what is broken now as the start, and
 `tabletop.mend` makes all of it new.
 
