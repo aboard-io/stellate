@@ -15,8 +15,9 @@ export def layout()
                ["ATTIME", "Attack", 18, "linear", 0, 100, "ms"],
                ["RELTIME", "Release", 14, "linear", 0, 1000, "ms"]]
   let parts = [section(1,29), section(2,0), section(3,0)]
-  let bank = [["Level a line", {}], ["Duck the bass", {JOIN:100, KIND1:71, RATIO:75, ATTIME:2}, 100],
-              ["Sibilance", {KIND1:57, ATTIME:1, RELTIME:7, THRESHOLD:50}, 100],
-              ["Catch peaks", {KIND1:0, CEILING:100}, 100]]
+  let bank = [["Level a line", {THRESHOLD: 57, RATIO: 27, ATTIME: 8, RELTIME: 24}, 68],
+              ["Duck the bass", {KIND1: 71, THRESHOLD: 53, RATIO: 36, ATTIME: 8, RELTIME: 19}, 48],
+              ["Sibilance", {KIND1: 57, ATTIME: 1, RELTIME: 11, THRESHOLD: 50}, 81],
+              ["Catch peaks", {KIND1: 0, INPUT: 56, OUTPUT: 42, CEILING: 100, TOPDB: 33}, 100]]
   return F.make("dynamics", front, parts, ["Series", "Parallel", "3 bands"], bank)
 end

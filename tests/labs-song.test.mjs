@@ -17,7 +17,7 @@ for (const type of Object.keys(M.LABS)) {
   assert.equal(M.dspLoad({mix:{inserts:[x]}}).load,M.INS_COST[type]);
   const test=sheet.params.map((q,k)=>sheet.presets[2].values[k] ?? x.p[k]);
   const mix=sheet.presets[2].mix;
-  assert.equal(mix,type==='FUZZLAB'?75:100);
+  assert.equal(mix,{FUZZLAB:75,FILTERLAB:59,LIMITLAB:81}[type]);
   assert.notEqual(C.exec('insert.lab',{...at,type,p:test,mix}),false);
   assert.equal(get().mix,mix);
   assert.deepEqual(get().p,test);

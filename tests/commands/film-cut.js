@@ -542,5 +542,22 @@ module.exports = (H, assert) => {
     const f = film(); assert.strictEqual(A.film.held(f, 4, .5), 1);
     assert.deepStrictEqual(f.scenes.map(x => [x.id, x.bars]), [['a', 5], ['strip', 4], ['other', 4]]);
   };
+  T['film cut: end titles and print fade together and only reachable strips remain'] = () => {
+    const f = { scenes: [
+      { id: 'cue', bars: 4, objects: [
+        { scene: 'print', len: 0, fadeOut: 3 }, { at: 10, len: 6, fadeOut: 3 },
+        { at: 1, len: 4, fadeOut: 2 }] },
+      { id: 'later', objects: [{ scene: 'unused' }] },
+      { id: 'print', objects: [{ fx: [{ with: { scene: 'negative' } }] }] },
+      { id: 'negative', objects: [] }, { id: 'unused', objects: [] }
+    ] };
+    const short = JSON.parse(JSON.stringify(f));
+    window.S88App.film.held(short, 4, .25);
+    assert.deepStrictEqual(short.scenes[0].objects.map(o => o.len), [17, 7, 4]);
+    window.S88App.film.held(f, 4, 5);
+    assert.deepStrictEqual(f.scenes[0].objects.map(o => [o.len, o.fadeOut]),
+      [[0, 3], [0, 3], [4, 2]]);
+    assert.deepStrictEqual(f.scenes.map(s => s.id), ['cue', 'print', 'negative']);
+  };
   return T;
 };

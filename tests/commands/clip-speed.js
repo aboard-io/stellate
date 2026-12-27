@@ -19,6 +19,51 @@ module.exports = (H, assert) => {
         while (doc.history.length > n) doc.undo(); assert.equal(JSON.stringify(clip()), was);
       } finally { M.takes = takes; }
     },
+    'clip.speed: one marker, no frames and the limits of a warp': () => {
+      const K = window.S88Clips, C = K.clock({ bpm: 120 });
+      const take = { rate: () => RATE, len: () => RATE };
+      const c = { at: 0, media: MEDIA, lock: 1, bpm: 120 };
+      const one = K.atSpeed({ ...c, marks: [[6000, 1]] }, .5, take, C);
+      assert.equal(K.speed(one, take, C), .5);
+      const empty = { ...c, from: RATE };
+      assert.equal(K.atSpeed(empty, 2, take, C), empty);
+      for (const [rate, bpm, value, frames] of [
+        [96000, 20, 16, 96000], [11025, 240, 1 / 16, 11025],
+        [48000, 120, 16, 5], [48000, 300, 1 / 16, 172800000],
+      ]) {
+        const t = { rate: () => rate, len: () => frames };
+        assert.equal(K.atSpeed(c, value, t, K.clock({ bpm })), c);
+      }
+      const warped = { ...c, marks: [[0, 0], [100, 1], [48000, 8]] };
+      assert.equal(K.atSpeed(warped, 1 / 16, take, C), warped);
+    },
+    'clip.speed: the command refuses a dropped mark and shorter loops fit both fades': () => {
+      const takes = M.takes, song = M.song;
+      M.takes = [{ id: MEDIA, kind: 'AUDIO', name: 'LOOP', rate: 96000, frames: 96000 }];
+      try {
+        const s = JSON.parse(JSON.stringify(song));
+        Object.assign(s, { bpm: 20, tempo: [], swell: 0 });
+        const c = { at: 0, media: MEDIA, lock: 1, bpm: 120, loops: 4, fadeOut: 192000 };
+        Object.assign(s.tracks[0], { mode: 4, clips: [c] });
+        doc.load(s);
+        C.exec('track.select', { t: 0 });
+        assert(!C.can('clip.speed', { k: 0, value: 16 }));
+        assert(C.can('clip.speed', { k: 0, value: 12 }));
+        C.exec('clip.set', { k: 0, set: { loops: 1 } });
+        assert.equal(M.song.tracks[0].clips[0].fadeOut, 96000);
+      } finally { M.takes = takes; doc.load(song); }
+    },
+    'clip.speed: trims fit both fades inside a single or looped run': () => {
+      const K = window.S88Clips, C = K.clock({ bpm: 120 });
+      const t = { rate: () => RATE, len: () => 2 * RATE };
+      const c = { at: 0, media: MEDIA, lock: 0, fadeIn: 38400, fadeOut: 38400 };
+      for (const loops of [1, 4]) {
+        const x = loops === 1 ? c : { ...c, loops, fadeOut: 4 * RATE };
+        const n = loops === 1 ? 8 : 16;
+        const start = K.trimStart(x, 16 * loops - n, t, C), end = K.trimEnd(x, n, t, C);
+        for (const y of [start, end]) assert.equal(y.fadeIn + y.fadeOut, n * 6000);
+      }
+    },
     'film: a torn row, a held block and a smear are ways to come in, and a scene in a picture goes round after some beats': () => {
       C.exec('film.load', { film: { scenes: [{ name: 'A', bars: 4, objects: [] }, { name: 'B', bars: 4, objects: [{ kind: 'SCENE', scene: 'x', every: 8 }] }] } });
       for (const mode of ['ROW TEAR', 'BLOCK HOLD', 'SIGNAL SMEAR']) { C.exec('film.change', { i: 1, set: { mode, beats: 2, amount: .5 } }); assert.equal(M.song.film.scenes[1].trans.mode, mode); }

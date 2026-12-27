@@ -390,25 +390,25 @@ effect FILTERLAB
   group "Routes 3" SRC17 DST17 DEPTH17 SRC18 DST18 DEPTH18 SRC19 DST19 DEPTH19 SRC20 DST20 DEPTH20 SRC21 DST21 DEPTH21 SRC22 DST22 DEPTH22 SRC23 DST23 DEPTH23 SRC24 DST24 DEPTH24
   group "Routes 4" SRC25 DST25 DEPTH25 SRC26 DST26 DEPTH26 SRC27 DST27 DEPTH27 SRC28 DST28 DEPTH28 SRC29 DST29 DEPTH29 SRC30 DST30 DEPTH30 SRC31 DST31 DEPTH31 SRC32 DST32 DEPTH32
   group "Routing" CHANNEL
-  preset "Open sweep" {}
-  preset "Soft hands" {CUTOFF: 86, RESONANCE: 22, KIND1: 39, KIND2: 0}
-  preset "Talking bass" {KIND1: 30, KIND2: 16, OFFSET2: 52, SRC1: 1, DST1: 13, DEPTH1: 68}
+  preset "Open sweep" {CUTOFF: 73, RESONANCE: 29}
+  preset "Soft hands" {CUTOFF: 79, RESONANCE: 22, KIND1: 39, KIND2: 0}
+  preset "Talking bass" {KIND1: 30, KIND2: 16, OFFSET2: 52, SRC1: 1, DST1: 13, DEPTH1: 60}
   preset "Two hands" {JOIN: 50, OFFSET2: 55, EDGE2: 54, OUTPUT: 66}
-  preset "Pedal down" {CUTOFF: 43, RESONANCE: 68, FOLLOW: 86, KIND1: 5, KIND2: 0, OUTPUT: 60}
-  preset "Plucked keys" {FOLLOW: 78, KIND1: 33, KIND2: 0}
-  preset "Low growl" {RESONANCE: 62, DRIVE: 48, KIND1: 18, OUTPUT: 17}
-  preset "Sweep the hats" {JOIN: 100, KIND1: 0, KIND2: 12, OFFSET2: 51, SRC1: 1, DST1: 0, DEPTH1: 60}
-  preset "Thin radio" {RESONANCE: 48, KIND1: 5, KIND2: 40, OFFSET2: 54, OUTPUT: 72}
-  preset "Nasal lead" {DRIVE: 12, KIND1: 32, KIND2: 0}
-  preset "Hollow keys" {CUTOFF: 36, RESONANCE: 62, KIND1: 35, SHAPE1: 35, KIND2: 0}
-  preset "Slow rise" {KIND1: 14, KIND2: 0, RISE1: 82, SRC1: 5, DST1: 0, DEPTH1: 64}
-  preset "Single filter" {CUTOFF: 60.025381, RESONANCE: 30, KIND2: 0, SAFE: 0, EVEN: 0}
-  preset "Sweep in time" {CUTOFF: 55, RESONANCE: 40, KIND2: 0, RATE1: 46.6, SRC1: 1, DST1: 0, DEPTH1: 62}
+  preset "Pedal down" {CUTOFF: 49, RESONANCE: 52, FOLLOW: 71, KIND1: 5, KIND2: 0, OUTPUT: 55}
+  preset "Plucked keys" {FOLLOW: 66, KIND1: 33, KIND2: 0, OUTPUT: 58}
+  preset "Low growl" {RESONANCE: 53, DRIVE: 39, KIND1: 18, OUTPUT: 25}
+  preset "Sweep the hats" {CUTOFF: 62, JOIN: 100, KIND1: 0, KIND2: 12, OFFSET2: 51, SRC1: 1, DST1: 0, DEPTH1: 56}
+  preset "Thin radio" {RESONANCE: 42, KIND1: 5, KIND2: 40, OFFSET2: 54, OUTPUT: 68}
+  preset "Nasal lead" {DRIVE: 9, KIND1: 32, KIND2: 0}
+  preset "Hollow keys" {CUTOFF: 36, RESONANCE: 47, KIND1: 35, SHAPE1: 35, KIND2: 0}
+  preset "Slow rise" {KIND1: 14, KIND2: 0, RISE1: 89, OUTPUT: 59, SRC1: 5, DST1: 0, DEPTH1: 59}
+  preset "Single filter" {CUTOFF: 70, RESONANCE: 24, KIND2: 0, SAFE: 0, EVEN: 0}
+  preset "Sweep in time" {CUTOFF: 61, RESONANCE: 32, KIND2: 0, RATE1: 46.6, SRC1: 1, DST1: 0, DEPTH1: 55}
   preset "Vowel centre" {KIND1: 30, KIND2: 0}
-  preset "Four poles" {CUTOFF: 54, RESONANCE: 58, KIND1: 14, KIND2: 0, OUTPUT: 60}
-  preset "Ducking chords" {RESONANCE: 72, FOLLOW: 28, KIND1: 21, KIND2: 0}
-  preset "Ringing teeth" {CUTOFF: 45, RESONANCE: 61, KIND1: 37, KIND2: 0, OUTPUT: 44}
-  preset "Steep window" {CUTOFF: 72, KIND1: 67, KIND2: 42, OFFSET2: 36}
+  preset "Four poles" {CUTOFF: 56, RESONANCE: 44, KIND1: 14, KIND2: 0, OUTPUT: 58}
+  preset "Ducking chords" {RESONANCE: 54, FOLLOW: 37, KIND1: 21, KIND2: 0}
+  preset "Ringing teeth" {CUTOFF: 45, RESONANCE: 50, KIND1: 37, KIND2: 0, OUTPUT: 48}
+  preset "Steep window" {CUTOFF: 71, KIND1: 67, KIND2: 42, OFFSET2: 22, OUTPUT: 55}
   preset "Flat" {KIND1: 0, KIND2: 0, SAFE: 0}
   native "FILTERLAB"
 end

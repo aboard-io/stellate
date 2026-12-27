@@ -13,7 +13,7 @@
 const Store = root.S88LabStore, K = root.S88SeqKit, W = root.S88YardWorld; if (!Store || !W) return; const TICK = 8, LATE = 0.25, KEPT = 4096;
 const M = () => root.S88, song = () => M().song, state = () => Store.state('yard'), now = () => root.performance.now(), bpmOf = (/** @type {any} */ s, /** @type {number} */ b) => (s.follow ? M().transport.playing && M().transport.bpm || song().bpm || 120 : W.value(s, 'tempo', b));
 /** @type {any} */ const P = { on: false, busy: false, say: '', heard: new Set(), changed: new Set() }, tell = () => { for (const f of [...P.changed]) f(); };
-/** @type {any} */ let w = null; /** @type {any} */ let still = null; /** @type {any} */ let was = null; let beats = 0, last = 0, timer = 0, calm = 0; /** @type {any[]} */ let due = []; /** @type {any[]} */ let log = [];
+/** @type {any} */ let w = null; /** @type {any} */ let still = null; /** @type {any} */ let was = null; let beats = 0, last = 0, timer = 0, calm = 0; /** @type {any} (made when it starts) */ let keep = null; /** @type {any[]} */ let due = []; /** @type {any[]} */ let log = [];
 /** beats in a bar of the song */
 const bar = (s = song()) => { const m = s.meter || { num: 4, den: 4 }; return m.num * 4 / m.den; };
 
@@ -37,8 +37,11 @@ P.pitches = (s = state()) => {
   for (let n = 0; n < 128; ++n) { const p = T.pitchOf(g, tr, n), at = L.tuned(g, tr, n); if (p == null || at == null) { map.push(-1); plain = false; continue; } const c = Math.max(0, p * 100 + (lines.length ? lines[L.nearest(lines, at)].c - at : 0)); if (Math.abs(c - n * 100) > 0.01) plain = false; scale.push(Math.round(c * 1000) / 1000); map.push(scale.length); }
   laid = { id, r: { fixed: fixed && lines.length > 0, tuning: plain || !scale.length ? null : { name: 'THE YARD', scale, map, size: 128, octave: 0, first: 0, last: 127, root: 0, keyed: 0, ref: -1, hz: 0 } } }; return laid.r;
 };
+// (as loud as a song, though it is one voice that is struck now and then: each voice brought to one level, in dB, and what is left between a full
+// yard and a sparse one narrowed by the bus compressor. The limiter takes the peaks. Held by tests/yard-level.test.mjs)
+const GAIN = /** @type {Record<string, number>} */ ({ 'Kalimba, model': 14, 'Marimba, model': 15, 'Vibraphone, model': 18, 'Tubular bells, model': 17, 'Harp, model': 10, 'Grand piano, model': 14, 'Synth pluck': 17, 'Soft saw pad': 20 }), LEVEL = { bus: 1, busThr: -30, busRatio: 4, busAtk: 8, busMake: 14, ceiling: -1.5 };
 /** a voice as a song of one track */
-const voiced = async (/** @type {string} */ name, /** @type {any} */ tuning) => { const L = root.S88L; await L.presetsReady('patches'); const g = root.S88Schema.migrate(M().initSong(1)), tr = g.tracks[0], rec = root.S88Library.named(L.loadPresets('patches') || [], name); tr.mode = 0; if (rec) tr.patch = L.patchFrom(rec); tr.level = 80; g.master = 85; if (tuning) g.tuning = tuning; return g; };
+const voiced = P.voiced = async (/** @type {string} */ name, /** @type {any} */ tuning) => { const L = root.S88L; await L.presetsReady('patches'); const g = root.S88Schema.migrate(M().initSong(1)), tr = g.tracks[0], rec = root.S88Library.named(L.loadPresets('patches') || [], name); tr.mode = 0; if (rec) tr.patch = L.patchFrom(rec); tr.level = 80; g.master = 85; g.mix = { ...g.mix, ...LEVEL, gain: GAIN[name] ?? 14 }; if (tuning) g.tuning = tuning; return g; };
 const fade = (/** @type {any} */ o) => { clearTimeout(o.rest); if (own === o) own = null; o.gain.gain.setTargetAtTime(0, o.ac.currentTime, 0.2); setTimeout(() => { o.engine.dispose(); o.gain.disconnect(); }, 1500); };
 // (one engine is made however many ask for it, and WANTED says whose turn asked last: when that turn is over before the engine is there, it is let go
 // unheard. A stop is the end of a turn)
@@ -90,11 +93,11 @@ const loop = () => {
   timer = 0; if (!P.on || asleep) return; const ac = sounds(); if (ac) { if (ac.state === 'running') ran = true; else if (ran) { sleep(ac); return; } } const t = now(), s = state(); beats = goal(t, s); last = t;
   while (w.beat < beats) w.step();
   for (const q of w.out.splice(0)) due.push({ ...q, at: W.tight(s, q.b) });
-  if (due.length) { const wait = []; for (const q of due) if (q.at <= beats + 1e-6) { log.push(q); try { sound(q); } catch (e) { (root.S88Faults || console).error('the yard', e); } } else wait.push(q); due = wait; if (log.length > KEPT) log.splice(0, log.length - KEPT); }
+  if (due.length) { const wait = []; for (const q of due) if (q.at <= beats + 1e-6) { const x = keep(s, q, 60000 / bpmOf(s, q.b)); if (!x) continue; log.push(q); try { sound(x); } catch (e) { (root.S88Faults || console).error('the yard', e); } } else wait.push(q); due = wait; if (log.length > KEPT) log.splice(0, log.length - KEPT); }
   if (!P.on) return; if (w.still() && !due.length) { calm = calm || t; if (t - calm > 1500) { P.stop(); return; } } else calm = 0;
   timer = setTimeout(loop, TICK); if (timer && /** @type {any} */ (timer).unref) /** @type {any} */ (timer).unref();
 };
-const begin = () => { const s = state(); if (w) w.free(); w = W.make(s); was = s; beats = 0; due = []; log = []; calm = 0; last = now(); unlock(); };
+const begin = () => { const s = state(); keep = W.shaper(); if (w) w.free(); w = W.make(s); was = s; beats = 0; due = []; log = []; calm = 0; last = now(); unlock(); };
 /** the song's yard is another: it goes on with it. Another start begins again */
 const follow = (/** @type {string} */ why) => {
   // (another song: what was played belongs to the one before. The yard of this one begins)
@@ -118,7 +121,7 @@ Object.defineProperty(P, 'beat', { get: () => (P.on ? w.beat : 0) }); Object.def
 P.poses = () => { if (P.on) return w.poses(); if (!W.on) return null; const s = state(); if (!still || still.s !== s) { if (still) still.w.free(); still = { s, w: W.make(s) }; } return still.w.poses(); };
 P.hold = (/** @type {string} */ key, /** @type {number} */ x, /** @type {number} */ y) => P.on && w.hold(key, x, y); P.drop = () => { if (P.on) w.drop(); };
 /** a finger across a thing, or a knock on it: while it plays it is one of its notes; else it is only heard */
-P.strum = async (/** @type {number} */ id, power = 6) => {
+P.strum = async (/** @type {number} */ id, power = 9) => {
   if (P.on) { w.strum(id, power); return; } const mine = turn; if (!W.on) await W.ready(); if (mine !== turn) return; P.poses(); const s = still.s; if (P.track() < 0 && !(await voice(s))) return; if (M().start) M().start(); if (!still || still.s !== s) return;
   const x = W.make(s); x.strum(id, power); const q = x.out[0]; x.free(); if (q) sound(q); if (own && !P.on) { const o = own; clearTimeout(o.rest); o.rest = setTimeout(() => { if (!P.on) fade(o); }, 20000); }
 };

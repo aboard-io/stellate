@@ -63,7 +63,7 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
         if (b >= 0 && b < numBuses) S.buses[size_t(b)].depth = clampf(x, 0.f, 100.f);
         break;
     case MIX_STAGE:
-        (c == 0 ? S.stage.size : c == 1 ? S.stage.walls : c == 2 ? S.stage.ear : S.stage.mix) = clampf(x, 0.f, 100.f);
+        (c == 0 ? S.stage.size : c == 1 ? S.stage.walls : c == 2 ? S.stage.ear : c == 3 ? S.stage.mix : S.stage.level) = clampf(x, 0.f, 100.f);
         break;
     case MIX_TRK_WIDTH:
         if (b >= 0 && b < numTracks) S.tracks[size_t(b)].width = clampf(x, 0.f, 200.f);
@@ -1351,8 +1351,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     StageRoom* const stage = S.stage.here ? stageRoom.get() : nullptr;
     const bool stageOn = stage != nullptr && S.stage.on;
     if (stage != nullptr) {
-        float set[4];
-        for (int k = 0; k < 4; ++k) {
+        float set[5];
+        for (int k = 0; k < 5; ++k) {
             const float own = S.stage.value(k);
             set[k] = own;
             for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].stageMoves) set[k] += tmove(t, stageDest(1 + k), own) - own;

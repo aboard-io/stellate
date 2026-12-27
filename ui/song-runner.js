@@ -57,7 +57,7 @@ const queue = job => {
   last = next.then(() => {}, () => {}).finally(() => { --busy; rest(); });
   return next;
 };
-/** run a script from an empty song: { ok, song, out } or { ok: false, error, line } (one at a time) @param {string} src */
+/** run a script from an empty song: { ok, song, media, out } or { ok: false, error, line } (one at a time) @param {string} src */
 const run = src => queue(() => play(String(src || '')));
 async function play(/** @type {string} */ src) {
   const P = root.S88Spl, X = root.S88SongSpl;
@@ -71,17 +71,30 @@ async function play(/** @type {string} */ src) {
     return r.ok ? { ok: true, song, out: r.out || [] } : { ok: false, error: why || r.error, line: r.line || 0 };
   }
   let w; try { w = await ready(); } catch (e) { return { ok: false, error: /** @type {Error} */ (e).message, line: 0 }; }
+  return apart(w, async () => {
+    let r;
+    w.S88Doc.begin();
+    try { r = await w.S88Spl.run(src, w.S88App.splHost); }
+    finally { w.S88Doc.end(); }
+    if (!r.ok) return { ok: false, error: r.error, line: r.line || 0 };
+    const song = JSON.parse(JSON.stringify(w.S88.song));
+    return { ok: true, song, media: (await recorded(w)).map(small), out: r.out || [] };
+  });
+}
+/** @param {any} w @param {() => Promise<any>} job */
+async function apart(w, job) {
   drawing = null;
-  await w.S88C.exec('song.init', {}, { confirmed: true });
-  let r; w.S88Doc.begin(); try { r = await w.S88Spl.run(src, w.S88App.splHost); } finally { w.S88Doc.end(); }
-  if (!r.ok) return { ok: false, error: r.error, line: r.line || 0 };
-  const song = JSON.parse(JSON.stringify(w.S88.song)), media = await recorded(w);
-  if (media.length) { // (what it recorded is that page's: here it has numbers of its own)
-    const map = await root.S88.audioIn(media.map(small)), gone = media.filter((/** @type {any} */ m) => !map[m.id]);
-    if (gone.length) return { ok: false, error: 'There is no room for the recording ' + gone[0].name, line: 0 };
-    root.S88L.remapMedia(song, map);
+  const clear = () => w.S88C.exec('song.init', {}, { confirmed: true });
+  await clear();
+  w.S88Doc.clearHistory();
+  try { return await job(); }
+  finally {
+    await clear();
+    w.S88Doc.clearHistory();
+    w.S88.flush();
+    await w.S88.audioGc([]);
+    await w.S88.refreshTakes();
   }
-  return { ok: true, song, out: r.out || [] };
 }
 /** a recording in 16 bits, as a loop of tape is carried: half the engine's memory, which does not grow for a recording. One that
  * goes past full scale stays as it is @param {any} m */
@@ -95,24 +108,37 @@ function small(m) {
   }
   return { ...m, pack: 1, bits: 16, pcm };
 }
-/** the recordings that the clips of the hidden machine's song play, as a song's file carries them @param {any} w */
+/** @param {any} w */
 async function recorded(w) {
-  const ids = new Set(w.S88.song.tracks.flatMap((/** @type {any} */ tr) => (tr.clips || []).map((/** @type {any} */ c) => c.media)).filter((/** @type {number} */ id) => id > 0));
-  return ids.size && w.S88.audioOut ? w.S88.audioOut([...ids]) : [];
+  const ids = w.S88L.mediaOf(w.S88.song);
+  if (!ids.length) return [];
+  const media = await w.S88.audioOut(ids);
+  return Array.from(media, (/** @type {any} */ m) => ({
+    ...m, pcm: Array.isArray(m.pcm) ? [...m.pcm] : m.pcm
+  }));
 }
 
 // ---- a document's cells (ui/doc-cells-plane.js): one script at a time in the same hidden machine, from a song and the names the
 // cells before it made. What comes back is a copy: { ok, song, at, vars: Map, defs, out, cmds, error, line }
-/** @param {string} src @param {{ song?: any, at?: any, vars?: Map<string, any>, defs?: any, uses?: string[], values?: any }} [from] */
+/** @param {string} src @param {{ song?: any, media?: any[], at?: any, vars?: Map<string, any>, defs?: any, uses?: string[], values?: any }} [from] */
 const cell = (src, from = {}) => queue(async () => {
   let w; try { w = await ready(); } catch (e) { return { ok: false, error: /** @type {Error} */ (e).message, line: 0, out: [] }; }
+  return apart(w, () => runCell(w, src, from));
+});
+/** @param {any} w @param {string} src @param {any} from */
+async function runCell(w, src, from) {
   const U = w.S88State.U, base = w.S88App.splHost, copy = (/** @type {any} */ v) => v === undefined ? null : v === null || typeof v !== 'object' ? v : Array.isArray(v) ? v.map(copy) : Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, copy(x)])), /* (a function a cell made goes on to the next as it is) */ cmds = /** @type {string[]} */ ([]);
-  drawing = null;
   // (the recordings are 20 MB, so that page has none: a script that uses them borrows this page's, each time a list of its own)
   if (/sample|studio|gm-bank/i.test(src + (from.uses || []).join())) { await (root.S88Web && root.S88Web.banks ? root.S88Web.banks() : null); w.S88.samples = root.S88.samples.slice(); }
-  await w.S88C.exec('song.init', {}, { confirmed: true });
   if (!from.song) { U.track = 0; U.arrange.at = 0; if (U.motion) Object.assign(U.motion, { scene: 0, sel: 0, at: 0 }); } // (nothing of the last cell's: an empty song is entered at its first track)
   if (from.song) { w.S88C.exec('song.load', { song: copy(from.song), fresh: true }); if (from.at) { U.track = from.at.track; if (w.S88.song.sections[from.at.section]) await w.S88C.exec('section.select', { k: from.at.section }); U.track = from.at.track; } }
+  for (const m of from.media || []) {
+    for (const [meta, pcm] of w.S88.mediaPuts(m)) {
+      const id = await w.S88.call('audioPut', m.id, meta, pcm);
+      if (!(id > 0)) throw Error('There is no room for the recording ' + m.name);
+    }
+  }
+  if (from.media?.length) await w.S88.refreshTakes();
   if (from.at?.notes) w.S88C.front({ notes: from.at.notes });
   const sess = { vars: new Map([...(from.vars || new Map())].map(([k, v]) => [k, copy(v)])), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const host = { ...base, steps: 50000000, here: () => Object.defineProperty(base.here(), 'values', { value: from.values || {}, enumerable: true }),
@@ -129,7 +155,7 @@ const cell = (src, from = {}) => queue(async () => {
   // (a recording the script made is in that page alone: it comes back with the song)
   const media = await recorded(w);
   return { ok: true, song: copy(w.S88.song), media, at: { track: U.track, section: U.arrange.at | 0 }, vars: new Map([...sess.vars].map(([k, v]) => [k, copy(v)])), defs: sess.defs, out: [...(r.out || [])], cmds };
-});
+}
 /** the song whose picture the machine's video chip is drawing @type {any} */
 let drawing = null;
 /** the picture a song shows at a step: { w, h, px }, from the VSE-88 in the hidden machine; status: the engine's, so that

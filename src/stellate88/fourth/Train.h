@@ -46,8 +46,8 @@ constexpr double BOARD = 6, SWELL = 0.06; // a bellows' board: its weight, and h
 constexpr double DRAG = 0.06;           // what the rod rubs, as a torque
 constexpr double RUNOUT = 0.17;          // a wheel sits a hair off its middle: how much more, or less, a hammer is lifted as it goes round
 constexpr double SHUTS = 0.06;           // a clutch: how much of its driver's turn its spring takes to shut it
-constexpr double DRUMS = 0.02;           // what its drum weighs, on either side
-constexpr double HEART = 0.04, REACH = 1, NOTCH = 0.1; // its heart piece draws what it drives true: in how many seconds, from no more than how many mm; and where it falls in
+constexpr double DRUMS = 0.02;           // what its drum weighs, on either side; and a step wheel's crank, and its star
+constexpr double HEART = 0.01, REACH = 8, NOTCH = 0.1; // its heart piece draws what it drives true: in how many seconds, from no more than how many mm; and where it falls in
 constexpr double HEARD = 0.004;          // a tongue bent less than this is not heard
 
 // a gear of N teeth, as a rim: its inertia about its own middle
@@ -129,6 +129,7 @@ inline void Works::plan() {
         l.soft = std::min(SOFT, 0.2 / (DT * std::max(1e-9, all)));
         l.face = 0.2 / (DT * std::max(1e-9, all));
         l.heart = std::min(l.stiff, l.face / HEART);
+        if (l.kind == CROSS) l.face = 0.2 / (DT * std::max(1e-9, gives(l.to, arm))); // (the star, locked on its hub: only it moves)
     }
     whole = wheel;
     rubs = AIR * PACE * PACE;
@@ -388,7 +389,7 @@ public:
             if (l.kind == CLUTCH) { grips(w, l, when, turns); continue; }
             double d, v;
             const double slope = away(l, d, v);
-            double push = l.stiff * d + l.soft * v;
+            double push = l.stiff * d + (l.kind == CROSS && slope == 0 ? l.face : l.soft) * v; // (a star that has come to its place rubs on the hub that locks it)
             if (l.kind == TEETH) push = d > 0 ? std::max(0., push) : d < 0 ? std::min(0., push) : 0;
             if (l.kind == ADDER) {
                 turns[l.to] += push * ARM;

@@ -2150,13 +2150,14 @@ static void readTrack(Song& s, const Json& j, int t) {
 // the buses (missing: none)
 static void readBuses(Song& s, const Json& j) {
     s.stage = StageSettings {};
-    if (const Json& q = j["stage"]; q.isObject()) { // THE STAGE (Stage.h): "stage" {on, bus, size, walls, ear, mix}
+    if (const Json& q = j["stage"]; q.isObject()) { // THE STAGE (Stage.h): "stage" {on, bus, size, walls, ear, mix, level}
         const StageSettings was;
         s.stage.here = true;
         s.stage.on = inum(q, "on", 1) != 0;
         s.stage.bus = std::clamp(inum(q, "bus", 0), 0, numBuses);
         s.stage.size = clampf(num(q, "size", was.size), 0, 100); s.stage.walls = clampf(num(q, "walls", was.walls), 0, 100);
         s.stage.ear = clampf(num(q, "ear", was.ear), 0, 100); s.stage.mix = clampf(num(q, "mix", was.mix), 0, 100);
+        s.stage.level = clampf(num(q, "level", was.level), 0, 100);
     }
     s.nBuses = 0;
     for (const auto& gj : j["buses"].items()) {

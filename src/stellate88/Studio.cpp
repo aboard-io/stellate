@@ -216,8 +216,8 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) { // (Lane
         return false;
     }
     if (p0 == "stage" && n == 2) {
-        static const char* const STAGE[4] = { "size", "walls", "ear", "mix" };
-        for (int k = 0; k < 4; ++k) if (path[size_t(1)].str("") == STAGE[k]) return make(MIX_STAGE, 0, k);
+        static const char* const STAGE[5] = { "size", "walls", "ear", "mix", "level" };
+        for (int k = 0; k < 5; ++k) if (path[size_t(1)].str("") == STAGE[k]) return make(MIX_STAGE, 0, k);
         return false;
     }
     if (p0 == "mix" && n == 2) {

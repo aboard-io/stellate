@@ -165,7 +165,7 @@ async function heardAs(e) {
       Lib.phrase(e) || { notes: [[0, 60, 12, 100]] });
   }
   const i = itemOf(e); if (e.kept) return e.kept.song ? e.kept.song() : Au.sample(e.kept.ops, e.kept.kit ? null : { notes: [[0, 60, 7, 100], [8, 64, 7, 100], [16, 67, 14, 100]] }, { drums: !!e.kept.kit }); if (i && PARTS[i.kind]) return partHeard(i);
-  if (e.shelf === 'songs') return songOf(e); if (e.shelf === 'genres') return A.bandMake(e.src.raw.name, 1);
+  if (e.shelf === 'songs') return (await songOf(e)).song; if (e.shelf === 'genres') return A.bandMake(e.src.raw.name, 1);
   if (i.kind === 'recordings') return Au.sample(() => [O.set(['tracks', 0, 'patch'], M.patch({ name: 'RECORDING', algo: 11, cut: 127, ops: [M.op({ type: 'SAMPLE', sample: i.ref, env: { a: 2, d: 3000, s: 100, r: 250 } })] }))], { notes: [[0, 60, 30, 110]] });
   if (SOUND.has(i.kind)) { await readyFor(i); return Au.sample(await SK.itemOps(0, i), Lib.phrase(i) || { notes: [[0, 60, 12, 100]] }, { drums: i.kind === 'kits' }); }
   // (an effect, on plain chords or on drums, whichever its family is heard best on)
@@ -174,9 +174,16 @@ async function heardAs(e) {
   const f = (Lib.named(await presets('fx'), i.name) || {}).fx; return Au.sample(s => put(s).concat(f ? A.sentTo(s, 0, { preset: { ret: 70, ...f } }, 80) : []), Lib.phrase(i), { drums });
 }
 async function songOf(e) {
-  if (e.kept) return e.kept.song();
-  if (e.src.kind === 'song') { const r = await fetch('songs/' + e.src.file); if (!r.ok) throw new Error(msg('browse-that-song-did-not-open')); return r.json(); }
-  await need('kernel.js', 'song-runner.js'); const r = await root.S88Songs.run(await (await fetch(e.src.path)).text()); if (!r.ok) throw new Error(r.error); return r.song;
+  if (e.kept) return { song: await e.kept.song() };
+  if (e.src.kind === 'song') {
+    const r = await fetch('songs/' + e.src.file);
+    if (!r.ok) throw new Error(msg('browse-that-song-did-not-open'));
+    return { song: await r.json() };
+  }
+  await need('kernel.js', 'song-runner.js');
+  const r = await root.S88Songs.run(await (await fetch(e.src.path)).text());
+  if (!r.ok) throw new Error(r.error);
+  return r;
 }
 /** the ops that put an effect, or what changes the notes, on the sound and the part of a song of one track, or null: it is not one */
 function onto(e) {
@@ -192,7 +199,7 @@ function onto(e) {
   };
 }
 // (ui/browse-hear.js, once something is to be heard: until then nothing is)
-let made = null; const watchers = [], H = () => { if (!made) { made = root.S88BrowseHear(g, { sample: heardAs, on: onto }); for (const f of watchers.splice(0)) f(); } return made; };
+let made = null; const watchers = [], H = () => { if (!made) { made = root.S88BrowseHear(g, { sample: heardAs, songOf, on: onto }); for (const f of watchers.splice(0)) f(); } return made; };
 /** whether what the pointer rests on is heard */
 const AUTO = 's88.library.point', auto = { get on() { try { return localStorage.getItem(AUTO) !== '0'; } catch { return true; } }, set on(v) { try { localStorage.setItem(AUTO, v ? '1' : '0'); } catch { /* (for as long as the page is open) */ } if (!v && made?.pointing) stop(); } };
 const hear = (...a) => H().hear(...a), stop = () => made?.stop(), on = () => made?.on || '';
@@ -306,11 +313,14 @@ async function putOn(e, t, at) {
     if (e.shelf === 'songs' || e.shelf === 'genres') {
       const genre = e.shelf === 'genres';
       g.say(genre ? msg('browse-writing-a-song') : msg('browse-opening', { name: e.name }));
-      const s = genre ? await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000))
+      const r = genre
+        ? { song: await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) }
         : await songOf(e);
-      if (!current()) return false;
-      const name = genre ? g.nice(e.src.raw.name).slice(0, 24) : s.name;
-      if (!g.openSong(s, name, e.kept?.entry)) return false;
+      const name = genre ? g.nice(e.src.raw.name).slice(0, 24) : r.song.name;
+      const open = s => g.openSong(s, name, e.kept?.entry);
+      if (r.media?.length) {
+        if (!await A.openRecorded(r, current, open)) return false;
+      } else if (!current() || !open(r.song)) return false;
       g.say(msg(genre ? 'browse-new-song-is-open' : 'files-is-open-undo-brings-the-last',
         { name: e.name }));
       return true;

@@ -176,7 +176,7 @@ enum MixField : int {
     MIX_BUS_INS_ON,
     MIX_BUS_INS_P,
     MIX_MST_INS_MIX, MIX_MST_INS_ON, MIX_MST_INS_P, // (the master's; b: 0)
-    MIX_TRK_DEPTH, MIX_BUS_DEPTH, MIX_STAGE, // (the stage's: c: 0 size, 1 walls, 2 ear, 3 mix)
+    MIX_TRK_DEPTH, MIX_BUS_DEPTH, MIX_STAGE, // (the stage's: c: 0 size, 1 walls, 2 ear, 3 mix, 4 level)
     MIX_MATERIAL,
     MIX_CONSOLE_DRIVE, MIX_CONSOLE_ON,
     MIX_MASTER_EQ, // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut, 9=mid2, 10=mid2F, 11=mid2Q, 12=top
