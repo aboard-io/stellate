@@ -112,4 +112,40 @@ test('three parts of the song and room for one more pattern: all of them, or non
   fill(63); const text = M.song.scenes.map((q, i) => `${q.name}: ${'DEB'[i]}`).join(' // '); await write(text); const s = M.song; assert.deepEqual(s.scenes.map(q => s.tracks[KEYS].patterns[q.pats[KEYS]].notes[0].n), [60, 60, 60]); assert.deepEqual(s.scenes.map(q => s.progs.find(p => p.id === q.prog).chords.length), [1, 1, 1], 'and the chords are written');
 });
 test('a name in between does not make a chord forget where its notes came from', async () => { begin([one()], 64); await chord(0, 6); await C.run('prog.rename', { p: 0, value: 'RENAMED' }); await chord(0, 0); assert.deepEqual(drawn(), [[0, 60]]); });
+// ---- what ten thousand songs made up at random found (the third reading): what was drawn is kept with the pattern itself
+const S = () => M.song, playedBy = k => { const p = S().tracks[KEYS].patterns[S().scenes[k].pats[KEYS]]; return [p.len, p.notes.map(n => [n.s, n.n])]; };
+const twoParts = () => { part('two', 'P2'); A.editBy([O.insert(['sections'], 1, { scene: 'two', bars: 4 })], 'PART'); };
+const partChord = (p, pc) => C.run('chord.root', { p, i: 0, value: pc });
+test('whoever edits a part’s notes goes on there when a chord gives it a pattern of its own, and after an undo', async () => {
+  begin([one()], 64); twoParts(); await write('Verse: C // TWO: C'); await C.run('cell.editNotes', { k: 0, t: KEYS }); assert.equal(window.S88State.U.roll.editCell?.t, KEYS);
+  await write('Verse: D'); assert.deepEqual(playedBy(0)[1], [[0, 62]]); const p = A.patternIndex(KEYS); assert.equal(p, S().scenes[0].pats[KEYS]);
+  window.S88Doc.undo(); assert.equal(A.patternIndex(KEYS), S().scenes[0].pats[KEYS]); window.S88Doc.redo();
+  await C.run('note.remove', { i: 0 }); assert.deepEqual(playedBy(0)[1], []); assert.deepEqual(playedBy(1)[1], [[0, 60]]);
+});
+test('undone is as if it had not been done: the next chord finds the notes that are there', async () => {
+  begin([one()], 64); await write('C'); await chord(0, 6); await chord(0, 2); window.S88Doc.undo(); await chord(0, 0); assert.deepEqual(drawn(), [[0, 60]]);
+});
+test('two notes are not brought onto one key, and another hand has the same notes', async () => {
+  begin([one(63, 0, { v: 72 }), one(64, 0, { v: 110 })], 64); await write('C'); const was = O.clone(S()); await C.run('chord.kind', { p: 0, i: 0, q: 'm' });
+  assert.equal(new Set(drawn().map(String)).size, 2); const now = O.clone(S());
+  window.S88Doc.load(was); window.S88Doc.dispatch([O.set(['progs'], now.progs), O.set(['tracks', KEYS, 'patterns'], now.tracks[KEYS].patterns)], { source: 'remote', history: false }); assert.deepEqual(drawn(), now.tracks[KEYS].patterns[0].notes.map(n => [n.s, n.n]));
+});
+test('two parts with one pattern: each goes back to what was drawn', async () => {
+  begin([one(62)], 64); twoParts(); await write('Verse: C // TWO: C'); await write('Verse: D'); await write('TWO: G'); await write('Verse: C'); await write('TWO: C');
+  assert.deepEqual(playedBy(0)[1], [[0, 62]]); assert.deepEqual(playedBy(1)[1], [[0, 62]]);
+});
+test('a loop drawn over chords is that loop again when they are back', async () => {
+  begin([], 16); A.editBy([O.set(['sections', 0, 'bars'], 8)], 'LONG'); await write('C G Am F'); draw([one()]); await chord(0, 2); assert(pat().len > 16); await chord(0, 0); assert.equal(pat().len, 16); assert.deepEqual(drawn(), [[0, 60]]);
+});
+test('any walk of chords that ends on the first ones ends on the first notes', async () => {
+  let r = 7; const rnd = n => (r = (r * 1103515245 + 12345) & 0x7fffffff) % n;
+  for (let song = 0; song < 60; ++song) {
+    const len = [16, 32, 36, 64][rnd(4)], notes = Array.from({ length: 1 + rnd(8) }, () => one(48 + rnd(30), rnd(len), { l: 1 + rnd(8), v: 40 + rnd(80) })).sort((a, b) => a.s - b.s);
+    begin([], len); if (rnd(2)) twoParts(); A.editBy([O.set(['sections', 0, 'bars'], [4, 8, 9][rnd(3)])], 'LONG'); await write('C G Am F'); draw(notes); if (S().progs[1]) await C.run('chord.root', { p: 1, i: 0, value: rnd(12) });
+    const first = [playedBy(0), S().scenes[1] && playedBy(1)], whole = O.clone(S()), steps = 3 + rnd(6);
+    for (let k = 0; k < steps; ++k) { const i = rnd(4); if (rnd(4)) await chord(i, rnd(12)); else { const had = S().progs; await chord(i, rnd(12)); if (S().progs !== had) window.S88Doc.undo(); } }
+    for (let i = 0; i < 4; ++i) if (S().progs[0].chords[i].root !== whole.progs[0].chords[i].root || S().progs[0].chords[i].deg !== whole.progs[0].chords[i].deg) A.editBy([O.set(['progs', 0, 'chords', i], O.clone(whole.progs[0].chords[i]))], 'BACK');
+    assert.deepEqual([playedBy(0), S().scenes[1] && playedBy(1)], first, `song ${song}`);
+  }
+});
 test.after(() => setTimeout(() => process.exit(), 50));

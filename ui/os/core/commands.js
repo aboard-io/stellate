@@ -69,6 +69,11 @@ Doc.listeners.push((why,ops,recorded) => {
       return;
     }
   }
+  // (a chord that is changed may give a part of the song a pattern of its own: whoever edits that part's notes goes on there)
+  if (cell.existing && cell.t === t && !valid(cell.p) && ops.some(o => o.path[0] === 'progs') && ops.some(o => o.path[0] === 'scenes' && o.path[2] === 'pats' && +(o.path[3] ?? -1) === t)) {
+    const p = E.sceneOf(M.song, k)?.pats[t];
+    if (p != null && valid(p)) cell.p = p;
+  }
   if (!cell.existing && !copies) return;
   const changedTarget = ops.some(({path}) => {
     if (!path.length) return true;
