@@ -306,6 +306,13 @@ const Json& Json::operator[](const std::string& key) const {
     return nullJson;
 }
 
+const Json& Json::operator[](const char* key) const { // (no string is made to look one up)
+    if (!isObject()) return nullJson;
+    const std::string_view k(key);
+    for (const auto& kv : members()) if (kv.first == k) return kv.second;
+    return nullJson;
+}
+
 bool Json::has(const std::string& key) const {
     if (!isObject()) return false;
     for (const auto& kv : members()) if (kv.first == key) return true;

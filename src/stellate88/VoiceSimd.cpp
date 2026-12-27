@@ -245,8 +245,8 @@ inline f4 clamp4(f4 v, float a, float b) { return sel(v < a, f4(a), sel(v > b, f
 } // namespace
 
 // one lane's operator sample for the types the lanes do not share: a looping SAMPLE here (the reference's, less what laneable rules out), the rest the shared opWave (VoiceDsp.h)
-static inline float laneWave(OpState& s, const Op& o, int k, int u, const VoiceBlock& b, float pm, float fbk, int j) {
-    if (b.program[k] == n9::Kernel::PCM) return n9::pcm(s, o, b, k, u, pm);
+static inline float laneWave(OpState& s, const Op& o, const n9::PcmRead& pcm, int k, int u, const VoiceBlock& b, float pm, float fbk, int j) {
+    if (b.program[k] == n9::Kernel::PCM) return pcm.tick(s, u, b.srate[k][u], pm);
     bool wrapped = false; // (no chip tricks in the lanes: groupable)
     return opWave(s, o, o.wave, k, u, b, pm, fbk, j, wrapped); // (o.wave: no driver in the lanes)
 }
@@ -335,6 +335,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
         // runs in lanes (operator by operator) when every lane blends as many frames
         bool vec[4], tab[4], ld[4];
         i4 opLive[4];
+        n9::PcmRead pcm[4][4];
         int nus[4];
         for (int k = 0; k < 4; ++k) {
             const Op& o = P.ops[size_t(k)];
@@ -346,6 +347,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
             for (int l = 0; l < 4 && tab[k]; ++l)
                 if (B[l]->tmx[k].still != b0.tmx[k].still || (b0.tmx[k].still && B[l]->tc[k].n != b0.tc[k].n)) tab[k] = false;
             ld[k] = vec[k] || tab[k];
+            if (b0.program[k] == n9::Kernel::PCM) for (int l = 0; l < 4; ++l) if (live[l]) pcm[l][k].open(V[l]->ops[k], o, B[l]->smp[k]);
             for (int l = 0; l < 4; ++l) opLive[k][l] = live[l] && !(opLv[k][l] == 0 && V[l]->ops[k].done) ? -1 : 0;
         }
         d4 ph[4][8], prv[4][8], inc[4][8];
@@ -515,7 +517,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                         OpState& s = V[l]->ops[k];
                         for (int j = 0; j < n; ++j)
                             for (int u = 0; u < nu; ++u) {
-                                float w = laneWave(s, o, k, u, *B[l], pmj[j][l], fbk[l], j);
+                                float w = laneWave(s, o, pcm[l][k], k, u, *B[l], pmj[j][l], fbk[l], j);
                                 if (ring) w *= ringJ[j][l];
                                 mono[j][l] += w;
                                 if (nu > 1) {
@@ -594,7 +596,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                         if (b0.program[k] != n9::Kernel::FM && simd::any(wp[k] > 0)) for (int l = 0; l < 4; ++l) if (wp[k][l] > 0 && on[l]) w[l] = eng::plainWave(o.wave, raw[l], dtp[l], pwv[k][l], (128 - wp[k][l]) / 256); // (BEND: the reference's own)
                     } else {
                         for (int l = 0; l < 4; ++l)
-                            if (on[l]) w[l] = laneWave(V[l]->ops[k], o, k, u, *B[l], pm[l], fbk[l], j);
+                            if (on[l]) w[l] = laneWave(V[l]->ops[k], o, pcm[l][k], k, u, *B[l], pm[l], fbk[l], j);
                     }
                     if (ring) w *= ringIn;
                     mono += w;

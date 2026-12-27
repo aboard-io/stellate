@@ -39,6 +39,7 @@ inline i4 sel(i4 m, i4 a, i4 b) { return m ? a : b; }
 inline bool any(i4 m) { return (m[0] | m[1] | m[2] | m[3]) != 0; }
 inline bool any(m4 m) { return (m[0] | m[1] | m[2] | m[3]) != 0; }
 inline bool all(i4 m) { return (m[0] & m[1] & m[2] & m[3]) != 0; }
+inline bool all(m4 m) { return (m[0] & m[1] & m[2] & m[3]) != 0; }
 } // namespace simd
 } // namespace s88
 #else
@@ -71,6 +72,7 @@ template <class T> inline four<T> abs(four<T> a) S88_LANES(four<T>, std::fabs(a.
 template <class T> inline four<T> sqrt(four<T> a) S88_LANES(four<T>, std::sqrt(a.v[i]))
 inline d4 floor(d4 a) S88_LANES(d4, std::floor(a.v[i]))
 inline bool any(m4 a) { return a.v[0] || a.v[1] || a.v[2] || a.v[3]; }
+inline bool all(m4 a) { return a.v[0] && a.v[1] && a.v[2] && a.v[3]; }
 inline f4 tof(d4 a) S88_LANES(f4, float(a.v[i]))
 inline d4 tod(f4 a) S88_LANES(d4, double(a.v[i]))
 #undef S88_FOUR

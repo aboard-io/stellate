@@ -73,6 +73,8 @@ public:
     Run run(int t) { return { *this, t * numVoices }; }
 
     size_t size() const { return size_t(places); }
+    // the four seated at places s * four and after, or null: nobody there, and each of them rests
+    const V* seated(int s) const { const Four* f = at(s); return f ? f->v : nullptr; }
     V& operator[](size_t i) { Four* f = at(int(i) / four); return f ? f->v[i % four] : *rest; }
     const V& operator[](size_t i) const { const Four* f = at(int(i) / four); return f ? f->v[i % four] : *rest; }
 

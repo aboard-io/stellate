@@ -177,7 +177,8 @@ public:
 
     // call ~30 times a second on the message thread: garbage, recorded notes, finished resamples
     void idle();
-    std::string statusJson(bool withTape) const;
+    std::string statusJson(bool withTape) const { std::string o; statusInto(o, withTape); return o; }
+    void statusInto(std::string& o, bool withTape) const; // (o's own room used again)
 
     void publish(bool atBar = false);
 
@@ -298,6 +299,8 @@ private:
     struct CubeJob;
     std::unique_ptr<CubeJob> cubeJob;
     int cubeLast = 0;
+    mutable std::vector<float> saidParams; // (the host's parameters as last written for the screen, and that text)
+    mutable std::string saidText;
     std::map<int, WaveSet> cubeSets; // the song's cubes' sets by media id, made once (their mips built off the audio thread)
     void stepCube();
     void addCubes(Song& s, const std::set<int>& out); // song.cubes as table sets (found by name, as drawn ones are)

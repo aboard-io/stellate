@@ -48,6 +48,20 @@ struct DelayLine {
         const float a = buf[ia], b = buf[ib];
         return a + (b - a) * fr;
     }
+    // a tap that stands still for a block, its place worked out once
+    struct Still { size_t i = 1; float fr = 0; };
+    Still still(double d) const {
+        const size_t n = buf.size();
+        d = d < 1 ? 1 : d > double(n - 2) ? double(n - 2) : d;
+        const size_t i = size_t(d);
+        return { i, float(d - double(i)) };
+    }
+    float tap(const Still& t) const {
+        const size_t n = buf.size();
+        const size_t ia = w >= t.i ? w - t.i : w + n - t.i, ib = ia == 0 ? n - 1 : ia - 1;
+        const float a = buf[ia], b = buf[ib];
+        return a + (b - a) * t.fr;
+    }
 };
 
 class Reverb; // (Reverb.h)

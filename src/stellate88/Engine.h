@@ -345,7 +345,9 @@ public:
     void collectGarbage();
     bool command(const Command& c) { return commands.push(c); }
     bool popRecord(RecordEvent& e) { return records.pop(e); }
-    Status status() const; // a copy of the last block's status (not for the audio thread)
+    // the last block's status (not for the audio thread): a copy; on one thread the status itself, as it is until the next block
+    using StatusLook = std::conditional_t<ONE_THREAD, const Status&, Status>;
+    StatusLook status() const;
     double sampleRate() const { return sr; }
     bool insertResting(int t, int k) const { const InsertProc* p = inserts[t][k].get(); return p != nullptr && p->resting(); }
     bool cpu(CpuReport& out) const { return prof.read(out); } // MEMORY's CPU (Prof.h): the last second's report
@@ -614,7 +616,9 @@ private:
     void readyPads(PadMore& m, int t); // (off the audio thread: its lanes and buffers at the engine's rate and block)
     Voice& voiceAt(int t, int vi); // vi 0..7 the track's voices, numVoices.. its layers' (docs/STELLATE88.md 1)
     void scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, int snd, bool singing, int from, double* lastFollow);
-    void voiceStatus(int t, float decay);
+    void voicePulse(int t, float decay);
+    void voiceShow(int t);
+    void show();
     void releaseTrack(int t, bool hard);
     // Sequencer.cpp
     void sequenceTo(double p1, double limitNominal);
@@ -1169,15 +1173,16 @@ private:
     std::atomic<size_t> rsLen { 0 };
     std::atomic<int> rsTrack { -1 };
 
-    // status: a triple buffer, written by the audio thread, read by the message thread
+    // status: a triple buffer, written by the audio thread, read by the message thread (on one thread there is only st)
     TapBank tapBank;
     mutable RackLook rackLook;                      // (what it has seen is no part of the sound)
     void lookBegin();                               // whether a rack is watched, and which voice is its lamps'
     RackLook* looksAt(const Voice& v, int op) const; // rackLook for that voice and its operator, else null
     Status st;
-    mutable Status sbuf[3];
+    bool shown = true;                              // (one thread: st says where the voices are now)
+    mutable Status sbuf[ONE_THREAD ? 1 : 3];
     int sBack = 0;
-    mutable int sFront = 1;
+    mutable int sFront = ONE_THREAD ? 0 : 1;
     mutable std::atomic<int> sLatest { 2 };
     mutable std::mutex statusMutex; // between readers only; the audio thread never takes it
 };

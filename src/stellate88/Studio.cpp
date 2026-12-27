@@ -1,4 +1,5 @@
 #include "Studio.h"
+#include "NumText.h"
 #include "SingerNet.h"
 #include "Words.h"
 #include "Mangles.h"
@@ -657,7 +658,7 @@ std::string Studio::songJson(bool withRuntime) const { return withRuntime ? play
 
 Json Studio::playingNow(Json j) const {
     if (!j.isObject()) return j;
-    const Status s = eng->status();
+    const auto& s = eng->status();
     if (Json* tr = j.find("tracks"))
         for (size_t t = 0; t < tr->size() && t < size_t(numTracks); ++t)
             if (size_t(std::max(0, s.cur[t])) < std::max<size_t>(1, tr->at(t)["patterns"].size())) tr->at(t).set("cur", Json(s.cur[t]));
@@ -718,7 +719,7 @@ Json Studio::wordsOf(int t, int p, const Json& opts) {
     std::vector<int> us(P.notes.size(), -1);
     if (from < 0) for (size_t i = 0; i < P.notes.size(); ++i) us[i] = P.notes[i].u;
     else {
-        const Status es = eng->status(); // (the pattern the source plays now; stopped: the one it shows)
+        const auto& es = eng->status(); // (the pattern the source plays now; stopped: the one it shows)
         const int sp = std::clamp(opts["from"].isNumber() ? opts["from"].integer(0) : es.playing ? es.cur[from] : wt.cur, 0, int(wt.patterns.size()) - 1);
         const Pattern& Q = wt.patterns[size_t(sp)];
         const double k = DIV_STEPS[tr.div] / DIV_STEPS[wt.div]; // a step of this track in the source's steps
@@ -1365,7 +1366,7 @@ void Studio::syncPasses(int k, const LoopStatus& l, bool saving) {
 void Studio::syncLoops(bool saving) {
     const unsigned done = eng->loopLoads.load(std::memory_order_acquire);
     loopLoading.erase(std::remove_if(loopLoading.begin(), loopLoading.end(), [&](const LoopLoad& l) { return int(done - l.seq) >= 0; }), loopLoading.end());
-    const Status st = eng->status();
+    const auto& st = eng->status();
     const double sr = eng->sampleRate();
     for (int k = 0; k < numLoops; ++k) {
         const LoopStatus& l = st.loops[k];
@@ -1404,7 +1405,7 @@ void Studio::syncLoops(bool saving) {
 // song.loops as the engine has them: {k, media, steps, at, level, fade, track, stop}
 Json Studio::loopsJson() const {
     Json out = Json::array();
-    const Status st = eng->status();
+    const auto& st = eng->status();
     for (int k = 0; k < numLoops; ++k) {
         const LoopStatus& l = st.loops[k];
         if (loopMedia[k] <= 0 || med.find(loopMedia[k]) == nullptr) continue;
@@ -1714,7 +1715,7 @@ void Studio::addCubes(Song& s, const std::set<int>& out) {
 
 // song.limits as they stand, what is used of each, and the presets. A limit left out is free
 Json Studio::limitsJson() const {
-    const Status s = eng->status();
+    const auto& s = eng->status();
     const Json now = limitsClean(doc["limits"]);
     Json r = Json::object(), use = Json::object(), presets = Json::array(), silent = Json::array(), over = Json::array();
     r.set("limits", now);
@@ -1775,7 +1776,7 @@ bool Studio::setLimits(const Json& what) {
 
 Json Studio::budgetJson() const {
     Json r = Json::object();
-    const Status s = eng->status();
+    const auto& s = eng->status();
     r.set("limits", limitsJson());
     // (the pool of the song as it is: the engine's own takes it at its next block)
     const int lim = limitsFromJson(doc["limits"]).operators;
@@ -1844,16 +1845,17 @@ Json Studio::budgetJson() const {
 }
 
 // ---------------------------------------------------------------- status for the screen
-std::string Studio::statusJson(bool withTape) const {
-    const Status s = eng->status();
-    std::string o;
-    o.reserve(4096);
+void Studio::statusInto(std::string& o, bool withTape) const {
+    const auto& s = eng->status();
+    o.clear();
+    o.reserve(8192);
     char b[96];
-    auto num = [&](double v) {
-        if (!std::isfinite(v)) v = 0;
-        std::snprintf(b, sizeof b, v == std::floor(v) && std::fabs(v) < 1e9 ? "%.0f" : "%.4g", v); // (a count exactly: 65535 slots, not 65540)
-        o += b;
+    auto num = [&](double v) { o.append(b, size_t(text::number(b, v) - b)); };
+    auto words = [&](const std::string& w) { // (a name: letters that need no care, as nearly all are, without a document of JSON)
+        if (std::all_of(w.begin(), w.end(), [](char c) { return c >= ' ' && c <= '~' && c != '"' && c != '\\'; })) { o += '"'; o += w; o += '"'; }
+        else o += Json(w).dump();
     };
+    auto figures = [&](double v, int digits) { o.append(b, size_t(text::general(b, v, digits) - b)); };
     const int nt = std::clamp(s.nTracks, 1, numTracks);
     o += "{\"tracks\":"; num(nt);
     o += ",\"meters\":[";
@@ -1920,11 +1922,11 @@ std::string Studio::statusJson(bool withTape) const {
         static const char* const ST[] = { "EMPTY", "ARMED", "REC", "PLAY" };
         o += "},\"tapeTable\":{\"state\":\""; o += ST[std::clamp(t.state, 0, 3)];
         o += "\",\"dub\":"; o += t.dub ? "true" : "false";
-        const auto put = [&](const char* k, double v) { o += ",\""; o += k; o += "\":"; char text[40]; std::snprintf(text, sizeof text, "%.6g", v); o += text; };
+        const auto put = [&](const char* k, double v) { o += ",\""; o += k; o += "\":"; figures(v, 6); };
         put("frames", 0); o.pop_back(); o += std::to_string(t.frames);
-        put("steps", t.steps); put("laps", t.laps); put("speed", t.speed); { char b_[40]; std::snprintf(b_, sizeof b_, ",\"pos\":%.10g", t.pos); o += b_; } put("later", t.later); put("whole", 0); o.pop_back(); o += std::to_string(t.whole); put("done", t.done); put("input", t.input); put("peak", t.peak); put("left", t.left);
+        put("steps", t.steps); put("laps", t.laps); put("speed", t.speed); o += ",\"pos\":"; figures(t.pos, 10); put("later", t.later); put("whole", 0); o.pop_back(); o += std::to_string(t.whole); put("done", t.done); put("input", t.input); put("peak", t.peak); put("left", t.left);
         o += ",\"dry\":"; o += t.dry ? "true" : "false";
-        const auto row = [&](const char* k, const float* v, int n) { o += ",\""; o += k; o += "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; char text[32]; std::snprintf(text, sizeof text, "%.5g", double(v[i])); o += text; } o += ']'; };
+        const auto row = [&](const char* k, const float* v, int n) { o += ",\""; o += k; o += "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; figures(double(v[i]), 5); } o += ']'; };
         row("heads", t.heads, tapeHeads); row("works", &t.works[0][0], tapeHeads * 4); row("speakers", t.speakers, airSpeakers); row("mics", t.mics, airMics); { int m = tapeThings; while (m > 1 && t.turns[m - 1] == 0 && t.swings[m - 1] == 0 && t.taking[m - 1] == 0) --m; row("turns", t.turns, m); row("swings", t.swings, m); row("taking", t.taking, m);
             m = tapeThings; while (m > 0 && t.moves[m - 1][0] == 0 && t.moves[m - 1][1] == 0 && t.moves[m - 1][2] == 0) --m; row("moves", &t.moves[0][0], m * 4);
             m = tapeKnocks; while (m > 0 && t.knocks[m - 1][0] == 0) --m; row("knocks", &t.knocks[0][0], m * 3); if (t.rubN) { row("rubs", t.rubs, t.rubN); row("rubbing", t.rubbing, t.rubN); } if (t.hungN) row("sways", t.sways, t.hungN);
@@ -2205,7 +2207,7 @@ std::string Studio::statusJson(bool withTape) const {
             if (p.kind == 1) {
                 o += ",\"kind\":\"SAMPLE\",\"sample\":";
                 std::string nm = p.smp >= 0 && size_t(p.smp) < bnk.samples.size() ? bnk.samples[size_t(p.smp)].name : "";
-                o += Json(nm).dump();
+                words(nm);
                 o += ",\"pos\":"; num(p.pos);
                 o += ",\"loop\":";
                 if (p.loopA >= 0) { o += '['; num(p.loopA); o += ','; num(p.loopB); o += ']'; } else o += "null";
@@ -2329,9 +2331,9 @@ std::string Studio::statusJson(bool withTape) const {
         o += '}';
     }
     o += ",\"speechNow\":{\"k\":";
-    o += Json(std::string(s.speechK, strnlen(s.speechK, sizeof s.speechK))).dump();
+    words(std::string(s.speechK, strnlen(s.speechK, sizeof s.speechK)));
     o += ",\"word\":";
-    o += Json(std::string(s.speechWord, strnlen(s.speechWord, sizeof s.speechWord))).dump();
+    words(std::string(s.speechWord, strnlen(s.speechWord, sizeof s.speechWord)));
     o += ",\"f1\":"; num(s.speechF1);
     o += ",\"f2\":"; num(s.speechF2);
     o += ",\"t\":"; num(s.speechT);
@@ -2344,18 +2346,26 @@ std::string Studio::statusJson(bool withTape) const {
     o += ",\"songVersion\":"; num(songVer);
     o += ",\"restored\":"; num(restoredVer);
     o += ",\"params\":[";
-    for (int i = 0; i < numParams; ++i) { if (i) o += ','; num(paramFromJson(doc, i)); }
+    { // (nearly always as they were: then so is their text)
+        float now[numParams];
+        paramsFromJson(doc, now);
+        if (saidParams.size() != size_t(numParams) || std::memcmp(saidParams.data(), now, sizeof now) != 0) {
+            const size_t at = o.size();
+            for (int i = 0; i < numParams; ++i) { if (i) o += ','; num(now[i]); }
+            saidText.assign(o, at, std::string::npos);
+            saidParams.assign(now, now + numParams);
+        } else o += saidText;
+    }
     o += ']';
     if (withTape) {
         float env[256];
         eng->tapeEnvelope(env, 256);
         o += ",\"tape\":[";
-        for (int i = 0; i < 256; ++i) { if (i) o += ','; std::snprintf(b, sizeof b, "%.3f", double(env[i])); o += b; }
+        for (int i = 0; i < 256; ++i) { if (i) o += ','; o.append(b, size_t(text::thousandths(b, double(env[i])) - b)); }
         o += "],\"tapeSecs\":";
         num(double(eng->tapeLength()) / eng->sampleRate());
     }
     o += '}';
-    return o;
 }
 
 } // namespace s88

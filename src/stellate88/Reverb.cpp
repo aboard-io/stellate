@@ -121,17 +121,24 @@ void Reverb::set(int t, const float* p) {
 void Reverb::process(const float* inL, const float* inR, float* outL, float* outR, int n) {
     const float sc = 0.35355339f; // 1/sqrt(8): the Hadamard matrix, orthonormal
     const float wv = float(wet), wd = float(width);
+    // the taps that do not move, and each line's share of what comes in: set() has them, for the block
+    const DelayLine::Still preAt[2] = { pre[0].still(preLen), pre[1].still(preLen) };
+    DelayLine::Still difAt[2][4], lapAt[N], erAt[8];
+    for (int c = 0; c < 2; ++c) for (int k = 0; k < 4; ++k) difAt[c][k] = dif[c][k].still(difLen[c][k]);
+    if (early > 0) for (int k = 0; k < 8; ++k) erAt[k] = er[k & 1].still(erTap[k]);
+    float in[N];
+    for (int k = 0; k < N; ++k) { lapAt[k] = lap[k].still(lapLen[k]); in[k] = gDc[k] * (1 - pole[k]); }
     for (int i = 0; i < n; ++i) {
         pre[0].push(inL[i]);
         pre[1].push(inR[i]);
-        float x[2] = { pre[0].tap(preLen), pre[1].tap(preLen) };
+        float x[2] = { pre[0].tap(preAt[0]), pre[1].tap(preAt[1]) };
         for (int c = 0; c < 2; ++c) { inHp[c] += (x[c] - inHp[c]) * inHpK; x[c] -= inHp[c]; }
         float erL = 0, erR = 0;
         if (early > 0) {
             er[0].push(x[0]);
             er[1].push(x[1]);
             for (int k = 0; k < 8; ++k) {
-                const float a = er[k & 1].tap(erTap[k]) * float(erGain[k]);
+                const float a = er[k & 1].tap(erAt[k]) * float(erGain[k]);
                 if (k & 1) erR += a; else erL += a;
             }
         }
@@ -165,27 +172,23 @@ void Reverb::process(const float* inL, const float* inR, float* outL, float* out
         const float g = float(difG);
         for (int c = 0; c < 2; ++c) // the input diffuser
             for (int k = 0; k < 4; ++k) {
-                const float d = dif[c][k].tap(difLen[c][k]);
+                const float d = dif[c][k].tap(difAt[c][k]);
                 const float v = x[c] + g * d;
                 dif[c][k].push(v);
                 x[c] = d - g * v;
             }
-        float y[N];
-        for (int k = 0; k < N; ++k) {
-            // the line's quadrature LFO turns a little each sample
+        float y[N], late[N], v[N];
+        for (int k = 0; k < N; ++k) { // the line's quadrature LFO turns a little each sample
             const float c0 = lfoC[k], s0 = lfoS[k];
             lfoC[k] = c0 * rotC[k] - s0 * rotS[k];
             lfoS[k] = s0 * rotC[k] + c0 * rotS[k];
-            float r = line[k].tap(len[k] + modDepth * (1.0 + lfoS[k]));
-            { // the line's own allpass
-                const float d = lap[k].tap(lapLen[k]);
-                const float v = r + lapG * d;
-                lap[k].push(v);
-                r = d - lapG * v;
-            }
-            lpz[k] = gDc[k] * (1 - pole[k]) * r + pole[k] * lpz[k];
-            y[k] = lpz[k];
         }
+        for (int k = 0; k < N; ++k) { y[k] = line[k].tap(len[k] + modDepth * (1.0 + lfoS[k])); late[k] = lap[k].tap(lapAt[k]); }
+        for (int k = 0; k < N; ++k) { // the line's own allpass, and its damping
+            v[k] = y[k] + lapG * late[k];
+            y[k] = lpz[k] = in[k] * (late[k] - lapG * v[k]) + pole[k] * lpz[k];
+        }
+        for (int k = 0; k < N; ++k) lap[k].push(v[k]);
         float L = 0, R = 0;
         for (int k = 0; k < N; ++k) { L += y[k] * OUT_L[k]; R += y[k] * OUT_R[k]; }
         // the feedback: a fast Walsh-Hadamard transform
