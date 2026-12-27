@@ -62,7 +62,7 @@ async function rehearse(jobs) {
   await Promise.all(Array.from({ length: +process.env.JOBS || availableParallelism() }, one));
   for (const { job, at, out } of todo) {
     if (at === 'desk') say(`${job.id}: ${job.asks}`);
-    const lines = out.trim().split('\n'), r = JSON.parse(lines.pop());
+    const lines = out.trim().split('\n'), told = lines.findLastIndex(l => l.startsWith('{"cost"')); if (told < 0) throw Error(`${job.id}, ${at}: it did not end\n${out.slice(-600)}`); const r = JSON.parse(lines.splice(told, 1)[0]);
     for (const l of lines) say(l);
     say(`  ${at.padEnd(5)} ${r.lacks.length ? 'NOT DONE' : 'done'}  ${Object.entries(r.cost).map(([k, v]) => `${k} ${v}`).join(', ')} (of ${r.steps} steps)`);
     for (const [name, l] of [['lacks', r.lacks], ['no way', r.stuck], ['fault', r.faults]]) for (const x of l) say(`    ${at} ${name}: ${x}`);
