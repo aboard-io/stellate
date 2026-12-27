@@ -146,7 +146,7 @@ function meters(w, ht, levels) {
 /** face: { id, sheet, place, small, p(), bpm(), mix(), ghost(k) the reach of what moves a setting or null, unit(more)
  *  for the test engine, probe(kind, p) its own program run on a test (or null), key() the song's { root, tones }, put(k, value, dragId), done(), value(k, v) in words, say(word, text) } */
 function view(face) {
-  const P = root.S88Plain, { h } = P, kind = face.sheet.picture.kind, made = SHAPES[kind](face);
+  const P = root.S88Plain, { h } = P, kind = face.sheet.picture.kind, made = face.sheet.lab ? root.S88Labs.shape(face) : SHAPES[kind](face);
   const art = h('div', { class: 'fs-art', 'aria-hidden': 'true' });
   const el = h('div', { class: 'fs fs-' + kind + ' fam-' + (face.sheet.family || 'none') + (face.small ? ' fs-small' : '') + (made.two ? ' fs-two' : '') }, art);
   let w = 0, ht = 0, was = '', tap = null, visible = !root.IntersectionObserver, ended = false, trigger = '';
@@ -167,9 +167,14 @@ function view(face) {
   doc.addEventListener('visibilitychange', visibility);
   // each handle is a slider of its own, so a keyboard has one for every setting
   const grips = face.small ? [] : made.handles.map(n => {
-    const q = face.sheet.params[n.k], e = h('div', { class: 'fs-grip', 'data-k': 'pic.' + face.id + '.' + q.id + (n.role.endsWith('.side') ? '.side' : ''), 'data-song': face.id + '.p.' + n.k });
+    const q = face.sheet.params[n.k], e = h('div', { class: 'fs-grip', 'data-k': 'pic.' + face.id + '.' + q.id + (n.role.endsWith('.side') ? '.side' : n.role==='low' || n.role==='high' ? '.'+n.role : ''), 'data-song': face.id + '.p.' + n.k });
+    if (n.part!=null) {
+      e.addEventListener('pointerdown',()=>face.choose(n.part));
+      e.addEventListener('focus',()=>face.choose(n.part));
+    }
     e.append(h('i'));
-    P.valued(e, { label: q.label, value: face.p()[n.k], min: 0, max: 100, def: q.def, format: v => face.value(n.k, v),
+    if (n.bind) n.bind(e, el, show);
+    else P.valued(e, { label: n.label || q.label, value: face.p()[n.k], min: 0, max: 100, def: q.def, format: v => face.value(n.k, v),
       set: (v, id) => { face.put(n.k, v, id); show(); }, done: face.done,
       at: (ev, from) => { const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1;
         return n.drag((ev.clientX - from.x) / z * (ev.shiftKey ? 0.2 : 1), (ev.clientY - from.y) / z * (ev.shiftKey ? 0.2 : 1), from.v); } }, () => {});
@@ -214,6 +219,7 @@ function view(face) {
       const at = now.at[g.role + g.k];
       g.e.hidden = !at; if (!at) continue;
       g.e.style.left = f1(clamp(at[0], 14, w - 14)) + 'px'; g.e.style.top = f1(clamp(at[1], 14, ht - 14)) + 'px';
+      if (g.bind) { g.e.sees(); continue; }
       const v = face.p()[g.k]; if (g.v !== v) { g.v = v; g.e.sees(v, P.dragging); }
     }
     el.dataset.word = now.word;
@@ -1138,9 +1144,7 @@ function surgicalShape(face) {
   }
   let signature = '', curve = '', positions, baseKey = '', baseFilters = null;
   function meterRow(word) {
-    const row = word && face.place && root.S88.status?.mix?.insertNow?.find(
-      r => r[0] === (face.place.t ?? (face.place.bus < 0 ? -1 - M.MAX_BUSES : -1 - face.place.bus)) && // (-1: the master)
-        r[1] === face.place.slot && r.length >= 3 + face.sheet.params.length + 16);
+    const row = word && insertRow(face.place, 3 + face.sheet.params.length + 16);
     if (row && row !== lastRow) {
       lastRow = row;
       rowTime = performance.now();
@@ -1306,7 +1310,15 @@ function surgicalShape(face) {
 
 const SHAPES = { mortar: face => root.S88Mortar.shape(face), sawmill: face => root.S88Sawmill.shape(face), camshaft: face => root.S88Camshaft.shape(face), furnace: face => root.S88Furnace.shape(face), surgical: surgicalShape, dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
 
-const api = { surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, tuned, TONES, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
+// The tap and the status row describe the same place. Buses count
+// backwards from -1, with Master immediately after the last bus.
+function insertRow(place, length = 0) {
+  if (!place) return;
+  const bus = place.bus ?? place.group;
+  const id = place.t ?? (bus < 0 ? -1 - root.S88.MAX_BUSES : -1 - bus);
+  return root.S88.status?.mix?.insertNow?.find(r => r[0] === id && r[1] === place.slot && r.length >= length);
+}
+const api = { rate: RATE, insertRow, surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, tuned, TONES, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
 root.S88FxShapes = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -7,8 +7,10 @@ const UI = new URL('../ui/', import.meta.url), read = f => fs.readFileSync(new U
 createRequire(import.meta.url)('../ui/room-parts.js');
 const { GROUPS, STYLES, VIDEO, of, whole } = globalThis.S88RoomParts;
 const LATER = {
+  'table > videoPanel': 'Open panel loads this group for a video synth or monitor',
   'base > lesson': 'the lesson that is open, if one is', 'base > labs': 'as the room says', 'base > rack': 'as the room says', 'base > studio': 'as the room says', 'base > track': 'as the room says',
   'studio > lesson': 'asked for when the script is a lesson', 'studio > loop': 'asked for when the script is a loop', 'studio > rack': 'of() says when it is a rack', 'lesson > rack': 'asked for by a lesson on a rack',
+  'light > rack': 'only a handle or a cap with a word on it, and that room has the rack',
   'paper > rack': 'only a drawing that plays, and that room has the rack', 'previews > lesson': 'the genres to begin with, if it is there',
   'track > lesson': 'its studio brings it', 'track > loop': 'its studio brings it', 'track > drone': 'of() says which', 'track > fourth': 'of() says which', 'track > eightyfive': 'of() says which',
 };

@@ -645,6 +645,11 @@ std::unique_ptr<Fx> make(int t) {
     case INS_MORTAR: return makeMortar();
     case INS_SAWMILL: return makeSawmill();
     case INS_CAMSHAFT: return makeCamshaft();
+
+#define LAB(id,name,n,price,matrix,block) case INS_##id:
+#include "LabRegistry.inc"
+#undef LAB
+    return makeLab(t);
     default: return nullptr;
     }
 }

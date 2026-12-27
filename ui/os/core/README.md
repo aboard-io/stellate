@@ -1,5 +1,7 @@
 # core: the commands' core
 
+`S88VideoScore` holds the modules, sockets, controls and pictures made from the video desk SPL.
+
 The command registry, what is in front, the tables, the transport, and files. No drawing, no DOM: it runs
 headless (`tests/core.test.mjs`).
 

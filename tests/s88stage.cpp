@@ -360,20 +360,22 @@ void engine() {
 }
 } // namespace
 
-// what comes in the first 80 ms against what comes after, in dB, from a click at a place
-double clarity(Set q, float pan, float depth) {
+// from a click at a place: what comes in its first `ms` against what comes after, in dB
+double clarity(Set q, float pan, float depth, double ms = 80) {
     std::vector<float> in(size_t(3 * SR)); in[4800] = 0.5f;
     const Ears e = stand(in, q, is(pan), is(depth));
     size_t first = 0; while (std::fabs(e.l[first]) + std::fabs(e.r[first]) < 1e-3f) ++first;
     double soon = 0, after = 0;
-    for (size_t i = first; i < e.l.size(); ++i) { const double l = e.l[i] + e.roomL[i], r = e.r[i] + e.roomR[i]; (i < first + size_t(0.08 * SR) ? soon : after) += l * l + r * r; }
+    for (size_t i = first; i < e.l.size(); ++i) { const double l = e.l[i] + e.roomL[i], r = e.r[i] + e.roomR[i]; (i < first + size_t(ms * 0.001 * SR) ? soon : after) += l * l + r * r; }
     return 10 * std::log10(soon / after);
 }
-// a song can be followed in the largest rooms (stages.spl), and they are rooms still
+// a song can be followed in the largest rooms (as stages.spl has them), and they are rooms still
 void clear() {
-    const double singer = clarity({ 95, 75, 30, 100 }, 0, 15), choir = clarity({ 95, 75, 30, 100 }, 50, 50), strings = clarity({ 70, 55, 30, 100 }, -70, 15), drums = clarity({ 70, 55, 30, 100 }, -10, 70);
-    std::printf("     clearness: church %.1f dB in front, %.1f in the choir; orchestra %.1f in front, %.1f at the back\n", singer, choir, strings, drums);
-    check(std::min(singer, choir) > 5 && std::min(strings, drums) > 8 && choir < 15, "in a church and before an orchestra the notes come through the room");
+    const Set church { 95, 55, 30, 100 }, hall { 70, 55, 30, 100 };
+    const double singer = clarity(church, 0, 15), choir = clarity(church, 50, 32), strings = clarity(hall, -70, 15), drums = clarity(hall, -10, 50), hangs = clarity(church, 50, 32, 400);
+    std::printf("     clearness: church %.1f dB in front, %.1f in the choir; orchestra %.1f in front, %.1f at the back. What hangs over the next note in the church: %.1f dB under\n", singer, choir, strings, drums, hangs);
+    check(std::min(singer, choir) > 8 && std::min(strings, drums) > 8, "in a church and before an orchestra the notes come through the room");
+    check(hangs > 19 && hangs < 26, "a church lets go of a note before the next, and is a church still");
 }
 
 int main(int argc, char** argv) {

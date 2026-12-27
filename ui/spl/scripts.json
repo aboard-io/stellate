@@ -1,6 +1,15 @@
 {
  "effects": [
   {
+   "id": "delaylab",
+   "name": "DELAYLAB",
+   "path": "spl/effects/delay/delaylab.spl",
+   "about": "Place answers on the beat and choose which one repeats.",
+   "folder": "delay",
+   "makes": "DELAYLAB",
+   "icon": "fx:ECHO"
+  },
+  {
    "id": "doubler",
    "name": "DOUBLER",
    "path": "spl/effects/delay/doubler.spl",
@@ -126,6 +135,15 @@
    "icon": "fx:FUZZ"
   },
   {
+   "id": "fuzzlab",
+   "name": "FUZZLAB",
+   "path": "spl/effects/drive/fuzzlab.spl",
+   "about": "Mix bends and grit across the bands of a sound.",
+   "folder": "drive",
+   "makes": "FUZZLAB",
+   "icon": "fx:DRIVE"
+  },
+  {
    "id": "half-squash",
    "name": "HALF SQUASH",
    "path": "spl/effects/drive/half-squash.spl",
@@ -231,6 +249,15 @@
    "icon": "fx:TRANSIENT"
   },
   {
+   "id": "limitlab",
+   "name": "LIMITLAB",
+   "path": "spl/effects/dynamics/limitlab.spl",
+   "about": "Set the threshold and timing, then shape a band or duck it from another track. Ceiling limits the wet path.",
+   "folder": "dynamics",
+   "makes": "LIMITLAB",
+   "icon": "fx:LIMITER"
+  },
+  {
    "id": "look-comp",
    "name": "LOOK COMP",
    "path": "spl/effects/dynamics/look-comp.spl",
@@ -312,6 +339,15 @@
    "icon": "fx:FILTER"
   },
   {
+   "id": "filterlab",
+   "name": "FILTERLAB",
+   "path": "spl/effects/filter/filterlab.spl",
+   "about": "Sweep two filters together or split a sound between them.",
+   "folder": "filter",
+   "makes": "FILTERLAB",
+   "icon": "fx:FILTER"
+  },
+  {
    "id": "formant",
    "name": "FORMANT",
    "path": "spl/effects/filter/formant.spl",
@@ -319,6 +355,15 @@
    "folder": "filter",
    "makes": "FORMANT",
    "icon": "fx:FORMANT"
+  },
+  {
+   "id": "freqlab",
+   "name": "FREQLAB",
+   "path": "spl/effects/filter/freqlab.spl",
+   "about": "Add a point to cut a ring or lift a note. Let a second track move the curve.",
+   "folder": "filter",
+   "makes": "FREQLAB",
+   "icon": "fx:FILTER"
   },
   {
    "id": "line-enhancer",
@@ -2495,6 +2540,14 @@
    "about": "Why some pairs of tones grate and others melt, and why it depends on the sound",
    "folder": "theory-sound",
    "icon": "T_SHAPER"
+  },
+  {
+   "id": "sound-scope",
+   "name": "READING A WAVE",
+   "path": "spl/studios/theory-sound/sound-scope.spl",
+   "about": "Read pitch, level, tone colour and phase on an oscilloscope.",
+   "folder": "theory-sound",
+   "icon": "T_OSC"
   },
   {
    "id": "sound-sides",

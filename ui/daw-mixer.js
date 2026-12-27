@@ -41,7 +41,7 @@ function insert(x, slot, at, name) {
   bar.setAttribute('aria-label', msg('mixer-effect-of', { effect: text, track: name }));
   bar.addEventListener('contextmenu', e => {
     e.preventDefault(); e.stopPropagation();
-    menu(bar, [W.S88FxFace.heading(x, S(), text), { label: msg('track-open-clip'), go: open }, { label: on ? msg('mixer-turn-off') : msg('mixer-turn-on'), go: () => act('insert.bypass', { ...at, slot }) }, '-',
+    menu(bar, [W.S88FxFace.heading(x, S(), text), at.pad==null && W.S88Bench.item({...at,slot}), { label: msg('track-open-clip'), go: open }, { label: on ? msg('mixer-turn-off') : msg('mixer-turn-on'), go: () => act('insert.bypass', { ...at, slot }) }, '-',
       { label: msg('app-remove'), bad: true, go: () => act('insert.remove', { ...at, slot }) }], { label: text });
   });
   return h('div', { class: 'mxi' + (on ? '' : ' off') },
@@ -166,7 +166,7 @@ const buses = () => (S().buses || []).map((q, i) => {
     pan: () => pan(id, name, ['buses', i, 'pan'], q.pan, at), keys: [key('m', 'mute', msg('daw-mute-short'), msg('daw-mute-button', { name }), q.mute), key('s', 'solo', msg('daw-solo-short'), msg('daw-solo-button', { name }), q.solo)],
     path: ['buses', i, 'level'], value: q.level, def: 100, at: id });
 });
-const master = () => through('master', { name: msg('daw-master'), c: INK, sign: 'audio', out: () => h('div', { class: 'mxr out' }, h('span', null, msg('mixer-output'))), ins: () => inserts(S().mix?.inserts, { g: -1 }, msg('daw-master')), path: ['master'], value: S().master, def: 85, at: 'master' });
+const master = () => through('master', { name: msg('daw-master'), more: el => menu(el, [W.S88Bench.item({g:-1})]), c: INK, sign: 'audio', out: () => h('div', { class: 'mxr out' }, h('span', null, msg('mixer-output'))), ins: () => inserts(S().mix?.inserts, { g: -1 }, msg('daw-master')), path: ['master'], value: S().master, def: 85, at: 'master' });
 /** the same of the buses and the master, for the strips that are kept */
 const keptBuses = () => buses().map((o, i) => ({ id: o.id, from: [TR.restOf(S()), TR.moved(), S().stage, o.on, waysOf({ g: i })], make: () => o }));
 const keptMaster = () => ({ id: 'master', from: [TR.restOf(S()), TR.moved(), U.bus === 'master'], make: master });
@@ -235,7 +235,7 @@ function compare() {
 const toStage = () => h('button', { type: 'button', class: 'pl-b pl-q mxsw', 'data-k': 'mx.stage', 'aria-pressed': String(!!U.stage), 'aria-label': msg('stage-title'), title: msg('stage-show'), onclick: () => { U.stage = !U.stage; paint(); } }, icon('stage', 16), h('b', null, msg('stage-title')));
 /** what is done to the whole mix */
 const more = () => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.menu', 'aria-haspopup': 'menu', 'aria-label': msg('mixer-more'), title: msg('mixer-more'), onclick: ({ currentTarget: el }) => menu(el, [
-  { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-compare-here'), go: () => { act('mix.abForget'); paint(); } },
+  W.S88Bench.item({g:-1}), { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-compare-here'), go: () => { act('mix.abForget'); paint(); } },
   { label: msg('mixer-add-bus'), off: (S().buses || []).length >= M.MAX_BUSES, go: addBus }, { label: msg('mixing-new-effect-bus'), off: (S().buses || []).length >= M.MAX_BUSES, go: () => R.effectBus(el, () => { U.bus = 'bus' + (S().buses.length - 1); }) }], { label: msg('mixer-more') }) }, icon('more', 18));
 /** what the head of the dock has for the mixer: which rows the strips show, and the console */
 let seen = { ins: true, snd: true }, at = '';

@@ -180,6 +180,12 @@ function resolveText(raw) {
  * @param {any} target @returns {{ value: number, display: string, label: string }} */
 function paramGet(target) {
   if (!target || typeof target !== 'object') return { value: 0.5, display: '50%', label: 'PARAM' };
+  const video = /^vid\.synth\.(\d+)\.(\w+)$/i.exec(target.param);
+  if (video) {
+    const patch = /** @type {any} */ (window).S88VideoPatch, desk = patch.find(M.song, +video[1]);
+    const v = desk ? patch.patch(desk).set[video[2].toUpperCase()] ?? 0 : 0;
+    return { value: v / 100, display: Math.round(v) + '%', label: target.label || video[2] };
+  }
   const printed = AA.sheets?.knob(target);
   if (printed) return printed;
   if (target.module && target.knob && A.roomKnob) {

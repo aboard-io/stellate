@@ -53,7 +53,7 @@
 
 namespace s88 {
 namespace tabletop {
-constexpr int KINDS = 55;
+constexpr int KINDS = 58;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); }, {}, {},
@@ -148,6 +148,9 @@ inline const Kind KIND[KINDS] = {
     { "mirror", dials::mirror::LIST, 4, 46.f, 12.f, 39.f, 4600.f, 0, 1,
       mirror_parts, 2, []() -> Thing* { return new Glass(); }, {}, {},
       mirror_of, nullptr, 0, true, false },
+    { "monitor", dials::monitor::LIST, 4, 52.f, 38.f, 43.f, 17500.f, 0, 0,
+      monitor_parts, 1, nullptr, {}, {},
+      monitor_of, nullptr, 0, false, false },
     { "needleplate", dials::needleplate::LIST, 7, 18.f, 18.f, 17.f, 1600.f, 1, 1,
       needleplate_parts, 1, []() -> Thing* { return new Needleplate(); }, { 3.6f, 6.f, 0.f, 0, 0u, false, false, 9.2f }, {},
       needleplate_of, nullptr, 0, false, false },
@@ -184,6 +187,9 @@ inline const Kind KIND[KINDS] = {
     { "saxophone", dials::saxophone::LIST, 8, 52.f, 30.f, 112.f, 7000.f, 2, 1,
       saxophone_parts, 15, []() -> Thing* { return new Saxophone(); }, {}, { true, { 14.6f, 0.f, 66.f }, { 0.34894f, 0.f, 0.93715f }, 6.1f, 60.f },
       saxophone_of, nullptr, 0, false, false },
+    { "scope", dials::scope::LIST, 11, 62.f, 42.f, 42.f, 16300.f, 2, 0,
+      scope_parts, 1, nullptr, {}, {},
+      scope_of, nullptr, 0, false, false },
     { "singwheel", dials::singwheel::LIST, 10, 30.f, 17.f, 15.f, 1700.f, 0, 1,
       singwheel_parts, 2, []() -> Thing* { return new Singwheel(); }, { 3.6f, 12.f, 0.f, 0, 1u, false, false, 4.5f }, {},
       singwheel_of, nullptr, 0, false, false },
@@ -220,6 +226,9 @@ inline const Kind KIND[KINDS] = {
     { "vibraphone", dials::vibraphone::LIST, 12, 38.f, 48.f, 80.f, 9000.f, 0, 1,
       vibraphone_parts, 6, []() -> Thing* { return new Vibraphone(); }, {}, {},
       vibraphone_of, nullptr, 0, false, false },
+    { "videosynth", dials::videosynth::LIST, 12, 56.f, 34.f, 11.f, 7200.f, 0, 0,
+      videosynth_parts, 1, nullptr, {}, {},
+      videosynth_of, nullptr, 0, false, false },
 };
 } // namespace tabletop
 } // namespace s88

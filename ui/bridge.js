@@ -672,7 +672,11 @@ const sendPlayed = () => {
   const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text);
   // (too large for the engine's memory: what is there is the song before, so the next change is not sent as a place in this one)
   const refused = () => { sent = null; M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true); };
-  void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, refused);
+  void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, () => {
+    // A rejected transport (including a failed worklet boot) never returned
+    // a memory refusal. The backend reports its own startup error.
+    sent = null;
+  });
   if (wasPreview && !sentPreview) void sentFull.then(() => { cleanSince = tapeClock(); });
   sent = song && (song.v || 0) >= 3 ? song : null;
 };
@@ -1207,8 +1211,9 @@ M.wakeFrom = w => { if (web && web.wakeFrom) web.wakeFrom(w); };
 let rate = 48000;
 M.sampleRate = () => rate;
 M.stepSamples = () => M.sampleRate() * 60 / (T.bpm || M.song.bpm || 120) / 4;
-M.play = () => call('play');
-M.stop = () => call('stop');
+// (stopped from now, as `asked` says: a play in the same moment must not find the song still playing, and so do nothing)
+M.play = () => { delete asked.playing; return call('play'); };
+M.stop = () => { T.playing = false; asked.playing = { v: false, until: performance.now() + 250 }; return call('stop'); };
 // (a studio of several parts takes the note in each: os/core/hosts.js. What the first says is the answer)
 /** @type {(cmd: string, t: number, note: number, vel?: number, ...more: number[]) => any} */
 const toParts = (cmd, t, note, vel, ...more) => { const H = /** @type {any} */ (M).hosts, list = H ? H.keysOf(t, note, vel) : [[t, note, vel]]; let r; list.forEach((/** @type {any[]} */ [i, n, v], /** @type {number} */ k) => { const x = vel === undefined ? call(cmd, i, n) : call(cmd, i, n, vel === 0 ? 0 : v, ...more); if (!k) r = x; }); return r; };
@@ -1356,10 +1361,11 @@ M.io = {
 {
   const TAP_MAX = 8;
   const TAP_FULL = 'At most eight taps can be watched at once.';
-  const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3, pitch: 4, drone: 5, voices: 6, wave: 7, rack: 8, units: 9 };
+  const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3, pitch: 4, drone: 5, voices: 6, wave: 7, rack: 8, units: 9, trace: 10 };
   // What an instrument says of itself: every reading is whole and takes the place of the last. drone: { lfo: where each of the 12 is
   // in its cycle for each of the 4 voices, 0..1, bands: the peak through each of the 13 }. voices: { slots: [note or -1, 1 while its
   // key is down, level] for each. wave: { wave: the newest 1024 points, 12000 a second, the oldest first }
+  // trace: { count: new points, rows: [outL, outR, inL, inR] } at the same rate, including two seconds of history.
   // rack: { frame: what `rackLook` asked for, as src/stellate88/RackLook.h lays it out }
   const tapNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
   /** @type {Map<number, any>} */
@@ -1371,9 +1377,10 @@ M.io = {
   /** @type {ReturnType<typeof setInterval> | null} */
   let staleTimer = null;
 
-  const parsePlace = (/** @type {any} */ pl) => {
+  const parsePlace = /** @type {any} */ (M).tapPlace = (/** @type {any} */ pl) => {
     if (!pl || typeof pl !== 'object') throw new Error('Tap place must be an object describing a track, bus, or master.');
-    if (pl.master) return [3, 0, -1];
+    if (pl.thing != null) return [2, pl.t | 0, 4 * pl.thing + (pl.end | 0)];
+    if (pl.master) return [3, 0, pl.slot ?? -1];
     if (pl.bus === -1) return [3, 0, pl.slot == null ? -1 : pl.slot | 0]; // (the master, and an effect in its row)
     if (pl.bus != null) return [1, pl.bus | 0, pl.slot == null ? -1 : pl.slot | 0];
     if (pl.t != null) return [0, pl.t | 0, pl.slot == null ? -1 : pl.slot | 0];
@@ -1404,6 +1411,11 @@ M.io = {
     }
     if (kind === 5) { const buf = new Float32Array(61); return { buf, payload: { at: 0, live: false, lfo: buf.subarray(0, 48), bands: buf.subarray(48) } }; }
     if (kind === 6) { const buf = new Float32Array(96).fill(-1); return { buf, payload: { at: 0, live: false, slots: buf } }; }
+    if (kind === 10) {
+      const buf = new Float32Array(4 * 32768);
+      const rows = Array.from({ length: 4 }, (_, i) => buf.subarray(i * 32768, (i + 1) * 32768));
+      return { buf, payload: { at: 0, live: false, rows, count: 0 } };
+    }
     if (kind === 7) { const buf = new Float32Array(1024); return { buf, payload: { at: 0, live: false, wave: buf } }; }
     if (kind === 8) { const buf = new Float32Array(2 + 3 * 128); return { buf, payload: { at: 0, live: false, frame: buf } }; }
     if (kind === 9) { const buf = new Float32Array(1000); return { buf, payload: { at: 0, live: false, frame: buf, count: 0 } }; }
@@ -1474,6 +1486,14 @@ M.io = {
       } else if (kind === 5 || kind === 6 || kind === 8 || kind === 9) {
         const n = Math.min(count, w.state.buf.length); if (kind === 9) pay.count = n;
         for (let i = 0; i < n; ++i) w.state.buf[i] = dv.getFloat32(pOff + i * 4, true);
+      } else if (kind === 10) {
+        if (count > 1024 || count * 16 > padded) continue;
+        pay.count = count;
+        for (let k = 0; k < 4; ++k) {
+          const row = pay.rows[k];
+          row.copyWithin(0, count);
+          for (let i = 0; i < count; ++i) row[row.length-count+i] = dv.getFloat32(pOff + (k*count+i)*4, true);
+        }
       } else if (kind === 7) { // (what is new comes in at the end)
         const buf = w.state.buf, n = Math.min(count, buf.length), from = count - n;
         buf.copyWithin(0, n);
@@ -1540,7 +1560,7 @@ M.io = {
   M.watch = (place, kind, fn, opts) => {
     if (typeof fn !== 'function') throw new Error('Tap watcher requires a callback function.');
     const at = parsePlace(place), kd = /** @type {Record<string, number>} */ (TAP_KINDS)[String(kind)];
-    if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, hits, pitch, drone, voices, wave or rack.');
+    if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, hits, pitch, drone, voices, wave, trace, units or rack.');
     const hz = Math.max(1, Math.min(30, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
     const key = [...at, kd, hz].join('/'), one = { fn };
     let all = shared.get(key);

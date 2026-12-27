@@ -21,6 +21,7 @@
 #include "Filter.h"
 #include "Bbd.h"
 #include "Pdc.h"
+#include "LabBlocks.h"
 #include "Turning.h"
 
 namespace s88 {
@@ -116,7 +117,7 @@ public:
     // when the slot high-passes its key), or nullptr: the track itself as ever. The key's high-pass (s.keyHp) is run here.
     void process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* tapSink = nullptr);
     void reset();
-    void restart(); // at PLAY: a reverb's, an echo's or a chorus's oscillators where a new one's start (its tail rings on)
+    void restart(bool seeking=false); // at PLAY: a reverb's, an echo's or a chorus's oscillators where a new one's start (its tail rings on)
     void atOnce() { whole = true; } // the next effect to come is at its MIX from its first sample: nothing was heard here before it
     // A send slot's program as an insert (HALL .. PHASER) runs on a FxSlotProc of its own, with the send's delay memory:
     // made for that one program, off the audio thread (Engine::setSnapshot calls this), and taken up by
@@ -145,6 +146,7 @@ public:
             bypass = 1;
             return false;
         }
+        if (isLab(s.type) && !s.on && heldType==s.type && bypass<1) return true;
         if (s.on || !running || s.type != heldType) heldType = s.on ? s.type : INS_OFF;
         return s.on || (heldType != INS_OFF && bypassLine.get());
     }
@@ -155,8 +157,8 @@ public:
     }
     // A watched EQ row ends with eight gain changes and eight detector peaks (dBFS).
     // A watched FURNACE's: what goes in and out of each stage, its loop, its reduction (Furnace.h, METERS). A SAWMILL's: Sawmill.h.
-    void bandMeters(float* dst) const {
-        if (fxl::isLib(type)) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) f->meters(dst); return; }
+    void bandMeters(float* dst,int count=0) const {
+        if (fxl::isLib(type)) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) { f->effective(dst-count,count); f->meters(dst); } return; }
         for (int b = 0; b < 8; ++b) {
             dst[b] = surgical ? surgical->move(b) : 0;
             dst[8 + b] = surgical ? surgical->level(b) : -120;
@@ -188,7 +190,11 @@ public:
     // (INS_TEST_DELAY: its line, made off the audio thread, Engine::setSnapshot; the type passes dry until it is there)
     void provisionTest(int insType) { if (insType == INS_TEST_DELAY) testLine.make(2); }
     void provisionLines(int insType); // (a DOUBLER's take, MULTIMODE's combs; provisionPack hands them here)
-    bool fading() const { return type != INS_OFF && wet > 1e-4f; }
+    bool fading() const {
+        if(!isLab(type)) return type != INS_OFF && wet > 1e-4f;
+        return thru>0 || labDry.left || labDry.delay>0 ||
+               (bypass==1 && bypassLine.get() && bypassLine.get()->gliding());
+    }
     float reduction() const { return type == INS_COMPRESSOR ? -cGr * wet : type == INS_NGATE ? -20 * s88m::log10(std::max(1e-5f, gGain)) * wet : 0.f; } // dB, >= 0
 
 private:
@@ -214,6 +220,7 @@ private:
     void user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c, TapGrSink* tapSink);
     void lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     std::unique_ptr<fxl::Fx> libs[fxl::COUNT];
+    std::atomic<fxl::Fx*> fuzzMade{nullptr}, delayMade{nullptr};
     std::atomic<fxl::Fx*> camshaftMade { nullptr }; // (the same one as in libs or libNew: it stays as long as this does)
     std::atomic<fxl::Fx*> libNew[fxl::COUNT] {};
     std::atomic<bool> libAsked[fxl::COUNT] {};
@@ -267,6 +274,14 @@ private:
     double sr = 48000;
     int type = INS_OFF;
     float wet = 0, gateEnv = 1;
+    lab::Dry labDry;
+    float labGain=0, labCut=0;
+    int labClock[4]{};
+    double labBridge[2]{};
+    int labLead=-1, labJoin=0, labFill=0;
+    float labLast[2]{};
+    bool bypassFresh=true;
+    bool labAsleep=false;
     // its parameters as the last block left them: when they move (a route, a lane, a perform move), a block glides from
     // there (per sample, a filter's coefficients every 16), and a synced rate's change keeps the phase where it is
     float lastP[4] = {};

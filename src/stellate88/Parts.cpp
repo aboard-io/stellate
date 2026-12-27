@@ -41,7 +41,7 @@ uint64_t setTo(const InsertSlot& s) {
 // The message thread, with a song about to be handed over: each of its inserts takes the place of the one it was, if it
 // was in the row before: the same effect set the same, wherever it now stands; or the same effect in the same place, set
 // otherwise; or the nearest of its kind. The rest have places of their own, new, or what stood there before.
-void Engine::seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce) {
+void Engine::seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce, bool fade) {
     Row was;
     was.swap(row);
     row.resize(size_t(n));
@@ -62,6 +62,21 @@ void Engine::seatRow(Row& row, int n, const std::function<std::pair<int, uint64_
         if (!row[size_t(k)]) row[size_t(k)] = std::make_shared<InsertPlace>();
         row[size_t(k)]->sum = want[size_t(k)].second;
     }
+    auto& leaving = row.leaving;
+    if (atOnce || !fade) leaving.clear();
+    else {
+        // Another snapshot may arrive before the audio thread has
+        // finished with a removed slot. It hands the processor back last.
+        leaving.erase(std::remove_if(leaving.begin(), leaving.end(),
+            [](const auto& old) { return !old.second->proc.get(); }), leaving.end());
+        int removed = 0;
+        for (size_t k = 0; k < was.size(); ++k) {
+            auto& old = was[k];
+            if (!old || !isLab(old->proc.kind())) continue;
+            old->proc.drop(false);
+            leaving.emplace_back(std::min(n, int(k) - removed++), std::move(old));
+        }
+    }
     // (what is left goes with the last song that has it; where nothing plays meanwhile, now)
     if (atOnce) for (auto& p : was) if (p) { p->proc.drop(true); p->key.drop(true); }
 }
@@ -70,10 +85,11 @@ void Engine::seat(Song& S, bool atOnce) {
     const auto rowOf = [&](int whose) -> Row& { return whose >= 0 ? rows.track[whose] : whose == ON_MASTER ? rows.master : whose <= ON_LOOP ? rows.loop[ON_LOOP - whose] : rows.group[-1 - whose]; };
     eachInsert(S, [&](InsertRow& r, int whose) {
         Row& row = rowOf(whose);
-        seatRow(row, r.size(), [&](int k) { return std::pair(insertKind(r[size_t(k)], S, sr), setTo(r[size_t(k)])); }, atOnce);
+        seatRow(row, r.size(), [&](int k) { return std::pair(insertKind(r[size_t(k)], S, sr), setTo(r[size_t(k)])); }, atOnce, whose > ON_LOOP);
+        r.leaving = row.leaving;
         for (int k = 0; k < r.size(); ++k) r[size_t(k)].at = row[size_t(k)];
     });
-    const auto none = [&](Row& row) { if (!row.empty()) seatRow(row, 0, {}, atOnce); };
+    const auto none = [&](Row& row) { if (!row.empty() || !row.leaving.empty()) seatRow(row, 0, {}, atOnce); };
     for (int t = S.nTracks; t < numTracks; ++t) none(rows.track[t]);
     for (int g = S.nBuses; g < numBuses; ++g) none(rows.group[g]);
     for (int t = 0; t < numTracks; ++t) {
@@ -88,8 +104,20 @@ void Engine::seat(Song& S, bool atOnce) {
                 uint64_t sum = 0;
                 eachPadRow(tr, p, [&](InsertRow& r) { sum = sum * 1099511628211ull + (r.has(k) ? setTo(r[size_t(k)]) : 0); });
                 return std::pair(padKind(tr, p, k, S, sr), sum);
-            }, atOnce);
-            eachPadRow(tr, p, [&](InsertRow& r) { for (int k = 0; k < r.size(); ++k) r[size_t(k)].at = row[size_t(k)]; });
+            }, atOnce, true);
+            eachPadRow(tr, p, [&](InsertRow& r) {
+                r.leaving = row.leaving;
+                for (int k=0;k<r.size();++k) r[k].at=row[k];
+            });
+            // The kits share one processor. A later, dry kit must not
+            // withdraw the Return provisioned for another program.
+            for(int k=0;k<n;++k) {
+                bool need=false;
+                eachPadRow(tr,p,[&](InsertRow& r){ if(r.has(k) && lab::needsReturn(r[k])) need=true; });
+                if(need) eachPadRow(tr,p,[&](InsertRow& r){
+                    if(r.has(k) && r[k].type==INS_FUZZLAB) r[k].labReturn=true;
+                });
+            }
         }
     }
     for (size_t i = 0; i < outsideWaits.size();) { // (a plug-in outside the engine that was named before its slot was here)
@@ -373,9 +401,13 @@ void Engine::takeParts() {
     const auto stand = [&](auto& p, auto each) { const bool made = p.coming() != nullptr; all &= take(p); if (made && !p.due() && p && sampleClock > 0) each(*p.get()); };
     const auto joins = [](StageSource& q) { q.join(); };
     const auto insert = [&](Part<InsertProc>& p, bool run) { all &= take(p, run && playing && p.leaving() && p && p->fading()); };
+    const auto takeRow = [&](InsertRow& r, bool run, bool pad=false) {
+        for (const auto& old:r.leaving) insert(old.second->proc,run);
+        for (InsertSlot& s:r) if(s.at) insert(s.at->proc,run && (!pad || s.type==INS_OFF));
+    };
     for (int t = 0; t < numTracks; ++t) {
         if (t < S.nTracks && S.tracks[size_t(t)].mode == MODE_DRUMS)
-            for (int p = 0; p < maxPads; ++p) eachPadRow(S.tracks[size_t(t)], p, [&](InsertRow& r) { for (InsertSlot& s : r) if (s.at) insert(s.at->proc, false); });
+            for (int p = 0; p < maxPads; ++p) eachPadRow(S.tracks[size_t(t)], p, [&](InsertRow& r) { takeRow(r,true,true); });
         all &= take(padMore[t]);
         TrackRt& rt = trk[size_t(t)];
         all &= take(rt.more, false, [](auto& to, const auto& from) { to.follow(from); });
@@ -388,7 +420,7 @@ void Engine::takeParts() {
         all &= take(trk[size_t(t)].piano);
         all &= take(trk[size_t(t)].board);
     }
-    eachInsert(S, [&](InsertRow& r, int whose) { for (InsertSlot& s : r) insert(s.at->proc, whose > ON_LOOP); });
+    eachInsert(S, [&](InsertRow& r, int whose) { takeRow(r,whose > ON_LOOP); });
     for (auto& r : busRuns) all &= take(r);
     for (int k = 0; k < numBuses; ++k) stand(stagers[numTracks + k], joins);
     all &= take(stageRoom);

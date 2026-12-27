@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10319,
+ "count": 10355,
  "strings": [
   {
    "id": "001698d357",
@@ -909,6 +909,15 @@
    ]
   },
   {
+   "id": "0382b7fef1",
+   "text": "Set the threshold and timing, then shape a band or duck it from another track. Ceiling limits the wet path.",
+   "at": [
+    "effects/limitlab:5 @about",
+    "effects/limitlab:7 about"
+   ],
+   "max": 180
+  },
+  {
    "id": "038806e2ea",
    "text": "A chaotic system run fast: a storm with a low note inside.",
    "at": [
@@ -1220,6 +1229,13 @@
     "racks/promenade-organist:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "0496f17c73",
+   "text": "Check v >= 0 and v <= 100",
+   "at": [
+    "libraries/lab-presets:12 fail"
+   ]
   },
   {
    "id": "04a55b0eb8",
@@ -7072,6 +7088,13 @@
    "max": 180
   },
   {
+   "id": "1993488e3b",
+   "text": "Louder",
+   "at": [
+    "studios/sound-scope:16 one_way(label)"
+   ]
+  },
+  {
    "id": "199429d142",
    "text": "A modelled classical guitar.",
    "at": [
@@ -8142,6 +8165,13 @@
    "text": "gate, a soft envelope. Jacks: IN; OUT. Knobs: RISE, FALL.",
    "at": [
     "libraries/east:256 @module about"
+   ]
+  },
+  {
+   "id": "1d348a7b79",
+   "text": "Keep the pitch steady. Watch the height of the wave as you change the level.",
+   "at": [
+    "studios/sound-scope:16 comparing(ask)"
    ]
   },
   {
@@ -9391,6 +9421,13 @@
    ]
   },
   {
+   "id": "211b5a83a8",
+   "text": "Check len(keys(values)) == len(keys(changes))",
+   "at": [
+    "libraries/lab-presets:18 fail"
+   ]
+  },
+  {
    "id": "211b6262a3",
    "text": "End the first line on V. Come home in the second through V.",
    "at": [
@@ -10565,7 +10602,7 @@
    "id": "24d43bc601",
    "text": "Low-pass ladder",
    "at": [
-    "sounds/filters:8 map:title"
+    "sounds/filters:14 map:title"
    ]
   },
   {
@@ -13869,6 +13906,14 @@
    ]
   },
   {
+   "id": "2f8e1d47f8",
+   "text": "Read pitch, level, tone colour and phase on an oscilloscope.",
+   "at": [
+    "studios/sound-scope:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "2f944f5d5b",
    "text": "The sticks are gone. Put them on 1, 4, 7, 11 and 13.",
    "at": [
@@ -15273,6 +15318,7 @@
    "text": "Plain",
    "at": [
     "studios/sound-rough:20 one_way(label)",
+    "studios/sound-scope:17 one_way(label)",
     "studios/words-lining:14 choice(label)",
     "studios/writing-names:17 choice(label)"
    ]
@@ -15528,6 +15574,14 @@
    "text": "Every note throws a second one an octave up, winding faster as the thread thins.",
    "at": [
     "racks/orrery-spindle:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "34e8fdbab6",
+   "text": "Band-limit the outside key or the unprocessed input before the shared envelope.",
+   "at": [
+    "libraries/follow-band:2 @about"
    ],
    "max": 180
   },
@@ -17989,6 +18043,13 @@
    "text": "Wider still",
    "at": [
     "studios/words-break:13 choice(label)"
+   ]
+  },
+  {
+   "id": "3c176b9adf",
+   "text": "Check len(front) == 4",
+   "at": [
+    "libraries/frame:8 fail"
    ]
   },
   {
@@ -26594,6 +26655,13 @@
    ]
   },
   {
+   "id": "59e6cfa4f4",
+   "text": "Loudness",
+   "at": [
+    "studios/sound-scope:16 comparing(goal)"
+   ]
+  },
+  {
    "id": "59ef6db8d9",
    "text": "First species pairs each cello note with one oboe note. Listen for two tunes.",
    "at": [
@@ -27438,6 +27506,13 @@
    "text": "A jet of air on a tube.",
    "at": [
     "presets/kinds:69 map:about"
+   ]
+  },
+  {
+   "id": "5cb89fb18c",
+   "text": "Check len(fields) <= 224",
+   "at": [
+    "libraries/frame:63 fail"
    ]
   },
   {
@@ -30128,6 +30203,15 @@
    ]
   },
   {
+   "id": "6501f11ff6",
+   "text": "Mix bends and grit across the bands of a sound.",
+   "at": [
+    "effects/fuzzlab:5 @about",
+    "effects/fuzzlab:7 about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6504143f26",
    "text": "B runs faster than A in this exercise. Even if you line up one pair of beats, the next pair will be a little further apart.",
    "at": [
@@ -31549,6 +31633,14 @@
    "at": [
     "studios/form-wasla:14 tapping_starts(recap)"
    ]
+  },
+  {
+   "id": "698c54648f",
+   "text": "Follow band",
+   "at": [
+    "libraries/follow-band:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "698ee2a2c3",
@@ -33292,7 +33384,7 @@
    "text": "Wah",
    "at": [
     "effects/wah:1 @title",
-    "sounds/filters:15 map:title"
+    "sounds/filters:21 map:title"
    ],
    "max": 40
   },
@@ -33723,6 +33815,13 @@
    "text": "WEST 259 COMPLEX",
    "at": [
     "libraries/west200:126 @module"
+   ]
+  },
+  {
+   "id": "70ca24756c",
+   "text": "Drifting",
+   "at": [
+    "studios/sound-scope:18 one_way(label)"
    ]
   },
   {
@@ -35635,6 +35734,13 @@
    "max": 180
   },
   {
+   "id": "773d5f44f6",
+   "text": "Check len(part) == len(parts[0])",
+   "at": [
+    "libraries/frame:25 fail"
+   ]
+  },
+  {
    "id": "773eed3409",
    "text": "Organ drawbar tone",
    "at": [
@@ -36564,6 +36670,15 @@
     "racks/brigade-bowed-iron:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7a5e194bdd",
+   "text": "Reading a wave",
+   "at": [
+    "studios/sound-scope:1 @title",
+    "studios/sound-scope:13 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "7a6a1fcdb8",
@@ -42151,7 +42266,8 @@
    "id": "8d87070201",
    "text": "Bright",
    "at": [
-    "libraries/studios:152 map:labels"
+    "libraries/studios:152 map:labels",
+    "studios/sound-scope:17 one_way(label)"
    ],
    "max": 14
   },
@@ -43714,6 +43830,15 @@
    ]
   },
   {
+   "id": "929c8d8203",
+   "text": "Freqlab",
+   "at": [
+    "effects/freqlab:2 @title",
+    "sounds/filters:8 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "929e0def0b",
    "text": "Too slow to dance to",
    "at": [
@@ -44279,6 +44404,14 @@
    "at": [
     "studios/chords-borrowed:11 finding(goal)"
    ]
+  },
+  {
+   "id": "946f66b62c",
+   "text": "Fuzzlab",
+   "at": [
+    "effects/fuzzlab:2 @title"
+   ],
+   "max": 40
   },
   {
    "id": "947304e0ca",
@@ -45967,6 +46100,15 @@
    ]
   },
   {
+   "id": "99b6c14c86",
+   "text": "Place answers on the beat and choose which one repeats.",
+   "at": [
+    "effects/delaylab:5 @about",
+    "effects/delaylab:7 about"
+   ],
+   "max": 180
+  },
+  {
    "id": "99bc29c352",
    "text": "High, held and clear: two hands a tenth of a turn a second apart.",
    "at": [
@@ -46220,6 +46362,13 @@
    "text": "G D Em D G Am D7 G",
    "at": [
     "scores/bach-goldberg-08:14 map:text"
+   ]
+  },
+  {
+   "id": "9a90c0cb64",
+   "text": "Check preset mix",
+   "at": [
+    "libraries/lab-presets:24 fail"
    ]
   },
   {
@@ -46486,6 +46635,13 @@
    "text": "times. AGAIN starts it over with the gate still up. PEAK comes up when the attack is done.",
    "at": [
     "libraries/euro-tools:473 @module about"
+   ]
+  },
+  {
+   "id": "9b57bc1ae2",
+   "text": "Higher harmonics give the bright tone its extra bends. The big pattern still repeats at the same pitch.",
+   "at": [
+    "studios/sound-scope:17 comparing(recap)"
    ]
   },
   {
@@ -47326,6 +47482,13 @@
    "max": 180
   },
   {
+   "id": "9e7c8538ab",
+   "text": "A square across takes 2 ms. Compare the two notes. How many crests fit across the screen?",
+   "at": [
+    "studios/sound-scope:15 comparing(ask)"
+   ]
+  },
+  {
    "id": "9e864cef87",
    "text": "the model shapes its own decay: gut strings, the longest ringing the longest",
    "at": [
@@ -48163,6 +48326,13 @@
     "theory/blues:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a124947cbd",
+   "text": "Low",
+   "at": [
+    "studios/sound-scope:15 one_way(label)"
+   ]
   },
   {
    "id": "a12e363015",
@@ -49155,7 +49325,8 @@
    "text": "Together",
    "at": [
     "lessons/three:34 step(title)",
-    "lessons/voices:21 step(title)"
+    "lessons/voices:21 step(title)",
+    "studios/sound-scope:18 one_way(label)"
    ]
   },
   {
@@ -49828,6 +49999,13 @@
    "text": "The same chords in another order make another song. Start on vi and it sounds sadder.",
    "at": [
     "studios/chords:20 chordstep(recap)"
+   ]
+  },
+  {
+   "id": "a6c2d09a48",
+   "text": "Pitch",
+   "at": [
+    "studios/sound-scope:15 comparing(goal)"
    ]
   },
   {
@@ -53047,6 +53225,13 @@
    ]
   },
   {
+   "id": "b1a5954a48",
+   "text": "High",
+   "at": [
+    "studios/sound-scope:15 one_way(label)"
+   ]
+  },
+  {
    "id": "b1a6bf9c70",
    "text": "A larger amplifier with a firm crunch.",
    "at": [
@@ -54335,6 +54520,13 @@
    ]
   },
   {
+   "id": "b6133faf28",
+   "text": "When both sides rise together the line slopes up. Half a cycle apart it slopes down. In between, the loop opens.",
+   "at": [
+    "studios/sound-scope:18 comparing(recap)"
+   ]
+  },
+  {
    "id": "b619f8018e",
    "text": "All of it, pushed and pulled",
    "at": [
@@ -55569,6 +55761,13 @@
    "text": "Raise it yourself",
    "at": [
     "studios/chords-leading:12 bending(goal)"
+   ]
+  },
+  {
+   "id": "ba14146a0f",
+   "text": "Bright and dull",
+   "at": [
+    "studios/sound-scope:17 comparing(goal)"
    ]
   },
   {
@@ -57764,6 +57963,13 @@
    "text": "Press Show me. Write G2, F#2, E2 and D2 at the starts of successive bars. Hold down the first square of each bar and drag right to its end. On a phone, swipe along an empty row to reach the next bar.",
    "at": [
     "tutorials/minuet:79 map:ask"
+   ]
+  },
+  {
+   "id": "c14130f0e5",
+   "text": "The taller wave has more amplitude. With the same tone and playback volume it sounds louder.",
+   "at": [
+    "studios/sound-scope:16 comparing(recap)"
    ]
   },
   {
@@ -62776,6 +62982,14 @@
    ]
   },
   {
+   "id": "d204680b0a",
+   "text": "Filterlab",
+   "at": [
+    "effects/filterlab:2 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d2046b677a",
    "text": "Tape speed in inches per second. Slower speeds soften the high end.",
    "at": [
@@ -63322,7 +63536,7 @@
    "id": "d3f3151b92",
    "text": "Tape echo",
    "at": [
-    "sounds/echo:8 map:title",
+    "sounds/echo:14 map:title",
     "studios/tape:60 tapestep(goal)"
    ]
   },
@@ -64501,6 +64715,13 @@
    ]
   },
   {
+   "id": "d7b051614d",
+   "text": "The higher note packs twice as many cycles into the same time. At 440 Hz one cycle takes about 2.27 ms.",
+   "at": [
+    "studios/sound-scope:15 comparing(recap)"
+   ]
+  },
+  {
    "id": "d7b1726f8a",
    "text": "Set the thickness of the mortar. Try 16 for the original Tunnel.",
    "at": [
@@ -64515,6 +64736,15 @@
     "lines/waltz:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d7b543b6b3",
+   "text": "Sweep two filters together or split a sound between them.",
+   "at": [
+    "effects/filterlab:5 @about",
+    "effects/filterlab:7 about"
+   ],
+   "max": 180
   },
   {
    "id": "d7c168fd1f",
@@ -69645,6 +69875,15 @@
    ]
   },
   {
+   "id": "e84600772b",
+   "text": "Delaylab",
+   "at": [
+    "effects/delaylab:2 @title",
+    "sounds/echo:8 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e846b6d7c8",
    "text": "Pails that spill, a clock that wanders, a soft top.",
    "at": [
@@ -70029,6 +70268,15 @@
    "at": [
     "studios/drum-and-bass:196 because(why)"
    ]
+  },
+  {
+   "id": "e95c78c307",
+   "text": "Add a point to cut a ring or lift a note. Let a second track move the curve.",
+   "at": [
+    "effects/freqlab:5 @about",
+    "effects/freqlab:7 about"
+   ],
+   "max": 180
   },
   {
    "id": "e96184c038",
@@ -70795,6 +71043,14 @@
    ]
   },
   {
+   "id": "eb8ebcee44",
+   "text": "Limitlab",
+   "at": [
+    "effects/limitlab:2 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "eb96075402",
    "text": "Fold the negative half upward. Compare the pitch with Half Sine.",
    "at": [
@@ -71264,6 +71520,13 @@
    "text": "Cm Fm7 G Cm Ab Db Cm Ab G7 C7 Fm Cm D7 G Cm Ab Gm Am Ab G7 Cm Fm G7 Cm Ab Db G7 Cm",
    "at": [
     "scores/chopin-prelude-20:14 map:text"
+   ]
+  },
+  {
+   "id": "ed35de0960",
+   "text": "Left moves across and right moves up. Try the same tone in both ears. Then raise the right tone by half a hertz.",
+   "at": [
+    "studios/sound-scope:18 comparing(ask)"
    ]
   },
   {
@@ -73468,6 +73731,13 @@
    "max": 80
   },
   {
+   "id": "f4ad9ba629",
+   "text": "Listen for the brighter tone. Look for small bends within each cycle.",
+   "at": [
+    "studios/sound-scope:17 comparing(ask)"
+   ]
+  },
+  {
    "id": "f4b2df96ae",
    "text": "Zigzag",
    "at": [
@@ -73983,7 +74253,8 @@
    "text": "Phase",
    "at": [
     "loss/motion:41 map:label",
-    "pictures/pendulum:8 slider(label)"
+    "pictures/pendulum:8 slider(label)",
+    "studios/sound-scope:18 comparing(goal)"
    ],
    "max": 12
   },
@@ -76407,6 +76678,13 @@
     "theory/sevens:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "fe73d79fdc",
+   "text": "Quiet",
+   "at": [
+    "studios/sound-scope:16 one_way(label)"
+   ]
   },
   {
    "id": "fe8d6af1a9",

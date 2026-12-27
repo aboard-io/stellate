@@ -36,8 +36,8 @@ is as its pan alone) and Level (12 dB each way).
 
 **As loud as it was.** Places take level away, so the first Stage and each preset set the Level, by the faders and the places (`levelled`,
 `ui/os/app/stage.js`) and never by what plays: it holds still, and a drag after it is heard as nearer or further. Samba, waltz and gamelan
-stay within 0.7 LU of the plain song by every preset, and 54 of 56 mixes of eight songs within 1; the other two, a loud kit at the back,
-come 1.1 and 1.3 LU softer. `tests/stage-loudness.test.mjs` holds three songs to it, and `node tools/stage_takes.mjs OUT` writes takes to listen to.
+stay within 0.7 LU of the plain song by every preset, and eight songs within 1. A kit that is far louder than its fader says is what it can miss.
+`tests/stage-loudness.test.mjs` holds three songs to it, and `node tools/stage_takes.mjs OUT` writes takes to listen to.
 
 ## What moves it
 

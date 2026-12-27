@@ -89,8 +89,8 @@ void XFilter::targets(int m, double fc, double r, double s, float* t) const {
         if (m == FILTER_THROAT) t[6] = tanOf(sh * 3300);
         break;
     }
-    case FILTER_COMBP: case FILTER_FLANGE: t[3] = float(std::clamp(rate / fc, 1.0, double(LINE - 3))); break;
-    case FILTER_COMBN: t[3] = float(std::clamp(rate / (2 * fc), 1.0, double(LINE - 3))); break; // (the odd harmonics of half: its pitch the cutoff's)
+    case FILTER_COMBP: case FILTER_FLANGE: t[3] = float(std::clamp(rate / fc, 1.0, double(lineSize - 3))); break;
+    case FILTER_COMBN: t[3] = float(std::clamp(rate / (2 * fc), 1.0, double(lineSize - 3))); break; // (the odd harmonics of half: its pitch the cutoff's)
     case FILTER_RESON: {
         const double p = s * 4;
         const int i = std::min(3, int(p));
@@ -163,7 +163,7 @@ void XFilter::reset() {
     std::memset(q, 0, sizeof q);
     ph = 0;
     light = 0;
-    if (lineUsed) lend(line);
+    if (lineUsed) lend(line,lineSize);
     w = 0;
 }
 
@@ -174,7 +174,7 @@ void XFilter::flush() {
 
 void XFilter::split() {
     for (int i = 0; i < 16; ++i) st[1][i] = st[0][i];
-    if (lineUsed) std::memcpy(line + LINE, line, sizeof(float) * LINE);
+    if (lineUsed) std::memcpy(line + lineSize, line, sizeof(float) * lineSize);
 }
 
 // the coefficients both channels share, from the control values: once a sample while they glide, else once a block
@@ -306,7 +306,7 @@ void XFilter::prep() {
 void XFilter::tickState() {
     const float r = c[1], s = c[2];
     switch (type) {
-    case FILTER_COMBP: case FILTER_COMBN: case FILTER_FLANGE: w = (w + 1) & (LINE - 1); break;
+    case FILTER_COMBP: case FILTER_COMBN: case FILTER_FLANGE: w = (w + 1) & (lineSize - 1); break;
     case FILTER_RING: ph += double(c[3]); if (ph >= 1) ph -= std::floor(ph); q[13] = sin2pi(ph + 0.25); break;
     case FILTER_LPG: {
         const float T = c[3];
@@ -524,10 +524,10 @@ float XFilter::run(int ch, float x) {
         if (line == nullptr) return x;
         lineUsed = true;
         float rp = float(w) - c[3];
-        if (rp < 0) rp += float(LINE);
-        const int i0 = int(rp), i1 = (i0 + 1) & (LINE - 1);
+        if (rp < 0) rp += float(lineSize);
+        const int i0 = int(rp), i1 = (i0 + 1) & (lineSize - 1);
         const float f = rp - float(i0);
-        float* L = line + ch * LINE;
+        float* L = line + ch * lineSize;
         const float d = L[i0] + (L[i1] - L[i0]) * f;
         float v, out;
         if (type == FILTER_FLANGE) {

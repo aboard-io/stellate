@@ -182,6 +182,32 @@ const remapNames = (s, map) => {
   const sound = (/** @type {any} */ x, /** @type {Path} */ path) => { if (x?.patch) heard(path.concat('patch')); (x?.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => p && heard(path.concat('kit', k))); };
   s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
     if (map(t) < 0) return;
+    if (tr.host?.id === 'tabletop') list(T(t, 'host', 'state', 'things'), thing => {
+      if (!thing.video) return thing;
+      const follow = (/** @type {any} */ v) => {
+        if (!v?.moves) return v;
+        const moves = { ...v.moves };
+        for (const k in moves) {
+          const n = moves[k]?.track;
+          if (!(n >= 0)) continue;
+          if (map(n) < 0) delete moves[k];
+          else moves[k] = { ...moves[k], track: map(n) };
+        }
+        return { ...v, moves };
+      };
+      const video = follow(thing.video);
+      if (thing.kind === 'scope') {
+        const next = { ...video };
+        for (const key of ['A','B']) if (Number.isInteger(video[key]?.t)) {
+          const n = map(video[key].t);
+          if (n < 0) delete next[key];
+          else next[key] = { ...video[key], t:n };
+        }
+        return { ...thing, video:next };
+      }
+      if (Array.isArray(video.bank)) return { ...thing, video: { ...video, bank: video.bank.map((/** @type {any} */ b) => ({ ...b, item: follow(b?.item) })) } };
+      return { ...thing, video };
+    });
     one(T(t, 'band', 'layer', 'of')); sound(tr, T(t));
     (tr.sounds || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => sound(x, T(t, 'sounds', k)));
     // (a machine of a rack is a sound, and may have others of its own)
@@ -237,6 +263,8 @@ E.duplicateTrack = (s, i) => {
   const map = t => t > i ? t + 1 : t;
   // (the tracks' names for each other first: the copy is of the track as it is after that)
   const names = remapKeys(s, map).concat(remapInto(s, map), remapNames(s, map)), c = clone(O.applyAll(s, names).tracks[i]);
+  // One Table per song. The copy plays the same instrument.
+  if (c.host?.id === 'tabletop') { delete c.host; c.playsInto = i; }
   delete c.voiceOf; // (a copy of an echo is a track like any other)
   const designs = copyDesigns(s, c);
   if (!designs) return [];

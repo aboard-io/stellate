@@ -293,6 +293,10 @@ inline const Solid mirror_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 46.f, 12.f, 3.f },
     { Solid::BOX, 0.f, 0.f, 3.f, 46.f, 12.f, 36.f },
 };
+inline const Of monitor_of[] = { Of::BEECH, Of::BEECH };
+inline const Solid monitor_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 52.f, 38.f, 43.f },
+};
 inline const Of needleplate_of[] = { Of::BRASS, Of::BRASS };
 inline const Solid needleplate_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 6.f, 8.8f, 10.6f },
@@ -444,6 +448,10 @@ inline const Solid saxophone_parts[] = {
     { Solid::BOX, 22.f, -7.f, 81.5f, 4.6f, 4.6f, 2.4f },
     { Solid::BOX, -23.4f, 0.f, 90.f, 6.4f, 6.4f, 21.f },
 };
+inline const Of scope_of[] = { Of::BEECH, Of::BEECH };
+inline const Solid scope_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 62.f, 42.f, 42.f },
+};
 inline const Of singwheel_of[] = { Of::WALNUT, Of::WALNUT, Of::WALNUT };
 inline const Solid singwheel_parts[] = {
     { Solid::BOX, 4.2f, 0.f, 0.f, 8.4f, 17.f, 15.f },
@@ -568,6 +576,10 @@ inline const Solid vibraphone_parts[] = {
     { Solid::BOX, -17.2f, 0.f, 0.f, 2.f, 30.f, 66.f },
     { Solid::BOX, 17.2f, 0.f, 0.f, 2.f, 30.f, 66.f },
     { Solid::CYLINDER, 21.6f, 0.f, 60.f, 2.8f, 14.f },
+};
+inline const Of videosynth_of[] = { Of::BEECH, Of::BEECH };
+inline const Solid videosynth_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 56.f, 34.f, 11.f },
 };
 
 namespace forms {

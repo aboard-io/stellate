@@ -65,6 +65,8 @@ The words for `family`, `main`, `group`, `live` and `preset` are added to the la
 - That file says `native` and the engine's name for the sound, after its settings: `native "PITCH FIX"`. Code after it is refused. The file of an effect stands with the other effects. That of an instrument's unit is in `ui/spl/faces/`, under the unit's name, and its settings are the unit's own inputs, so the face turns the same knobs as the panel.
 - A setting that is not a number (a recording, a drawing, a map of zones, a patch) is declared too, with its kind.
 
+For an effect lab, put the layout and recalls in `ui/spl/libraries/labs`. Run `tools/spl_labs.mjs` to produce its native SPL face, parameter list and bounded path. Reuse the lab board, movement matrix, clock links, file format, Compare and Listen. Keep a letter attached to its section when changing order. Include the matched dry path, key, silence and last repeat in the insert checks.
+
 ## 3. Every setting is open
 
 1. **One list.** The settings are declared once: id, name, unit, range, scale, starting value, group, and whether it may move while it sounds. The face, the commands, automation, modulation, a knob box, the manual and the plug-in formats all read that list. None guesses from a label.
@@ -158,6 +160,8 @@ A drone that is silent says nothing. `tests/lamp-taps.test.mjs` checks each agai
 | Compressor, limiter, gate | the last bars of loudness, in and out, with the reduction hanging from the top | the curve of in to out | threshold on the picture; ratio and knee on the curve; attack and release on the slope |
 | Several bands | the spectrum, cut by upright lines, with each band's reduction | | the lines, each band's threshold |
 | Pump | one dip on its beat, over the real hits of what it hears | | depth, length, bend |
+| Freqlab | response of the actual sections over the input spectrum | section order and detector | frequency and gain on a point, Q on its shoulders |
+| Delaylab | tap times and levels on a beat ruler | feedback tap and order of colours | time and level on a tap, pan and pitch below |
 | EQ, filters | the curve over the live spectrum | | each point, up, across and wide |
 | Drive, fuzz | the curve of in to out, with where the sound now lies on it | one low note and the harmonics it gains | how hard, how lopsided; where the top goes, on the harmonics |
 | Crusher | one wave as steps | | the height and the length of a step |

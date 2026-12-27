@@ -4,7 +4,7 @@ A synth's picture is light on display hardware: abstract, true to what sounds, i
 `ui/kit/display.js` (`S88Display`) with `display.css`, and four more kinds in `display-boards.js`; the housings, the glass and the panels' surfaces come from
 `tools/blender/display.py`. CHANDELIER, SNAPPER, TAPROOT, MAYFLY, BASEMENT, CRICKET, TANDEM,
 TRIPHAMMER, TURNSTILE, PROMENADE, VESPERS, BELLWETHER, ROUNDELAY, BRIGADE, SPINDRIFT, SEXTANT,
-SIDEBOARD, JACQUARD, LOOKING GLASS and CASCADE have one. Pictures: `docs/synths/displays/`.
+SIDEBOARD, JACQUARD, LOOKING GLASS and CASCADE have one, and so have the sequencers FROGS, TIDE, PURL and PROOF. Pictures: `docs/synths/displays/`.
 
 ## The seventeen kinds
 
@@ -108,10 +108,17 @@ lit.tick(key, moving, (pen, secs) => { pen.line([x, y, x, y], level); });  // ea
 - **SIDEBOARD, cast glass.** Twenty pieces, one a rhythm. A piece is as bright as its rhythm is in the mix, and beats on that rhythm's own hits. For a beat that is none of them, each piece shows how much of it the two have alike.
   The blue ring is the puck; the circle in the corner is where it lies when it is on none.
 - **JACQUARD, a card before a lamp.** A hole is a hit, a wider one is an accent, and a hole partly covered is a hit that is not certain. The light passes behind with the steps, so what it shines through is what sounds.
-- **LOOKING GLASS, columns on a black floor.** The white ones are what the recording has, the blue-green ones its reflections past half the clock. The sheet of glass stands at half the clock. Under the dashed line there is only the noise of the
+- **LOOKING GLASS, columns on a black floor.** The white ones are what the recording has, the blue-green ones its reflections past half the clock. Dim behind them is the loudest of all its drums there, so that a low drum is seen to be low. The sheet of glass stands at half the clock. Under the dashed line there is only the noise of the
   steps. It flares when the drum in hand is struck.
 - **CASCADE, hot wire.** From left to right is time and up is pitch: the upper bead is where a drum starts, the lower one where it comes to rest, and the length is DECAY. The coil round it is SNAP, wound closer as TONE goes up. The heat runs
   down the wire as the drum does, and the wire cools behind it. The beads' two handles are those of the drum in hand.
+- **FROGS, a field of LEDs.** The ring round each fills from one call to its next, in amber, and is full when it is about to call. A call goes out over the field in green, as far and as bright as the others hear it.
+  The faint lines are who hears whom. Red is where it has been quietened, and its edge draws in as they begin again.
+- **TIDE, a phosphor grid.** The bright line is the water's edge at each place along the shore, the level line where the water stands without a wave, and the dots how far the next wave will run. A rock grows orange as
+  the water comes to it, and throws out sparks when it is struck. One that is struck no more in these bars is blue-green. Under the notes on the strip is the height of the tide.
+- **PURL, acrylic rods.** A stitch gets its note from the row over it, down a rod: straight, the same note; with a bar across, turned over; from two, both; crossed, they change places; from the side, the note
+  before lasts; a point, a new note. The rod that sounds is white, those that have been carry light, and the next is brighter than the rest to come. The colours are the yarns.
+- **PROOF, raster.** A line of notes a bar. The one that sounds has a lit ground; the next is brighter than the others, and a light runs down to it from the line that it follows from.
 
 CHANDELIER's and TANDEM's figures, TURNSTILE's partials, PROMENADE's wave, BASEMENT's lines, CRICKET's rows and TAPROOT's rings are worked out from the settings, the notes and the loudness the engine reports, not from the
 sound itself: a figure turns at the beat's rate but never faster than six turns in five seconds, and the rings run far slower than sound. SNAPPER's edges
@@ -148,3 +155,6 @@ their displays taken away took 93 and 39, 100 and 81, 94 and 42, and 74 and 39.
 
 A display draws 23 to 25 frames a second while it moves, 17 to 20 on a phone, and none at rest. The pictures are 214 KB in all, each loaded when a panel first
 needs it; `display.js` and `display-boards.js` are 91 KB, 29 KB packed.
+
+The four sequencers with their strip of notes, a desk and a phone four times slower, playing: FROGS 97 and 69 ms a second, TIDE 102 and 48, PURL 91 and 33, PROOF 98 and 47; at rest nothing is drawn. JACQUARD's card on a phone shows six drums and
+the accents, the row of drums that is in hand; the drums' own keys show what is on the others.

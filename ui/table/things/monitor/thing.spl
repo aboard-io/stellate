@@ -1,0 +1,25 @@
+# Written by tools/video-synth.mjs
+# @title Monitor
+# @about A picture tube with a rolling hold. Choose a clip or the film.
+thing monitor v1
+  stands 52 38 43
+  weighs 17500
+  solid box 0 0 0 52 38 43
+  price 0
+  knob BRIGHT = 50
+  control BRIGHT "Brightness" linear 0 100 "%" "Brightness."
+  knob CONTRAST = 50
+  control CONTRAST "Contrast" linear 0 100 "%" "Contrast."
+  knob HUE = 50
+  control HUE "Hue" linear 0 100 "%" "Hue."
+  knob HOLD = 50
+  control HOLD "Vertical hold" linear 0 100 "%" "Vertical hold."
+  main BRIGHT
+  group "Monitor" BRIGHT CONTRAST HUE HOLD
+  handle BRIGHT up
+  handle CONTRAST across
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "Nothing."
+  when alone "A picture tube with a rolling hold. Choose a clip or the film."
