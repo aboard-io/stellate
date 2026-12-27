@@ -31,6 +31,7 @@ S88TableLook('videosynth',{
     const names=desk?.modules.map(q=>q[0]) || [];
     for (let i=1;i<names.length;i++) {
       const id=names[i], start=names.indexOf(t.wire?.[id]||desk.sockets[id]);
+      if(start<0 || start>=i) continue;
       P.part('cord','rubber',['red','teal','cream'][i%3],
         {x:7*start-21,y:6.7,z:-7,size:[i-start,1,1]});
     }

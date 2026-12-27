@@ -14,15 +14,34 @@ function accepts(socket,from) {
   const end=index(({Key:'Mix',Deflect:'Scan'})[socket] || socket);
   return index(from)>=0 && index(from)<end;
 }
+// The host part of an imported song is open. Read only the controls and
+// forward connections this version knows, even before the first edit.
 function patch(t) {
-  const v=t.video||{};
-  const preset=desk(t) && score().pictures.find(q=>q[1]===v.preset);
-  const rest=Object.fromEntries(rows(t).map(([k,,d])=>[k,d]));
-  return {...v,set:{...rest,...preset?.[2],...v.set,...t.set}};
+  const v=t.video||{}, picture=desk(t)&&score().pictures.find(q=>q[1]===v.preset);
+  const set={}, moves={}, wire={};
+  for (const [k,,d] of rows(t)) {
+    const x=t.set?.[k]??v.set?.[k];
+    set[k]=Number.isFinite(x)?Math.min(100,Math.max(0,x)):picture?.[2]?.[k]??d;
+    const m=v.moves?.[k] && mover(v.moves[k]);
+    if(m) moves[k]=m;
+  }
+  for(const k in score().sockets) if(accepts(k,v.wire?.[k])) wire[k]=v.wire[k];
+  const result={set,moves,wire};
+  if(Array.isArray(v.bank)) result.bank=v.bank.filter(b=>typeof b?.name==='string' && b.item).slice(-32);
+  for (const k of ['clip','photo','text']) {
+    const value=v[k];
+    if(typeof value!=='string' || value.length>160) continue;
+    if(k!=='text' && (!/^[\w.:-]+$/.test(value) || value.startsWith('synth:') &&
+        (desk(t)||k!=='clip'||!/^synth:[0-9]+$/.test(value)))) continue;
+    result[k]=value;
+  }
+  return result;
 }
 function mover(a) {
+  if (a.track!=null && (!Number.isInteger(a.track)||a.track< -1||a.track>=64)) return null;
   if (!Number.isFinite(a.deep) || Math.abs(a.deep)>100) return null;
-  if (['SLOW','SECOND','PITCH','METER'].includes(a.by))
+  if (['SLOW','SECOND'].includes(a.by)) return {by:a.by,deep:a.deep};
+  if (['PITCH','METER'].includes(a.by))
     return {by:a.by,deep:a.deep,track:a.track??-1};
   const m=root.S88NewSchool.mover(a);
   if (m && a.track===-1) m.track=-1;
@@ -68,7 +87,7 @@ function edit(t,id,a) {
       const {bank:ignored,...item}=patch(t);
       v.bank=[...bank.filter(q=>q.name!==name),{name,item}].slice(-32);
     } else {
-      const item=a.item || (p?{set:p[2]}:bank.find(q=>q.name===name)?.item);
+      const item=a.item || (p?{set:p[2],moves:p[3]}:bank.find(q=>q.name===name)?.item);
       if (!item || typeof item!=='object') return false;
       t.set={}; t.video={bank};
       for (const [key,value] of Object.entries(item.set||{}))
@@ -87,7 +106,11 @@ function edit(t,id,a) {
 function change(s,id,a) {
   const t=find(s,a.slot);
   if (!t || !(desk(t)||t.kind==='monitor')) return null;
+  if(id==='move' && a.track>=s.tracks.length) return null;
   const next=O.clone(t);
+  if (!next.video || typeof next.video!=='object' || Array.isArray(next.video)) next.video={};
+  for (const k of ['moves','set','wire']) if (typeof next.video[k]!=='object' || Array.isArray(next.video[k])) delete next.video[k];
+  if(next.video.bank) next.video.bank=patch(t).bank||[];
   if (!edit(next,id,a)) return null;
   const track=table(s), list=s.tracks[track].host.state.things;
   return [O.set(['tracks',track,'host','state','things',list.indexOf(t)],next)];

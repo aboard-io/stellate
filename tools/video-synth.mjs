@@ -9,12 +9,12 @@ for (const book of ['desk','pictures']) {
   const result = await S88Spl.run(script, {}, {vars, defs:{}, loaded:new Set(), rng:88});
   assert.ok(result.ok, JSON.stringify(result));
 }
-const { modules, caps, cases, tube, tables, pictures, sockets, words } = Object.fromEntries(vars);
+const { modules, caps, cases, tube, tables, pictures, sockets, words, vary, axes } = Object.fromEntries(vars);
 const all = modules.flatMap(q => q[1]);
 const keys = new Set(all.map(q => q[0]));
 for (const [,name,p] of pictures) for (const [k,v] of Object.entries(p))
   assert.ok(keys.has(k) && v>=0 && v<=100, name+' '+k);
-const data = {modules, caps, tube, pictures, sockets, words};
+const data = {modules, caps, tube, pictures, sockets, words, vary, axes};
 const json = JSON.stringify;
 writeFileSync('ui/os/core/video-score.js', '// Written by tools/video-synth.mjs\n'+
   '(function (/** @type {any} */ root) {\nroot.S88VideoScore = '+json(data,null,1)+';\n})(window);\n');
@@ -52,9 +52,12 @@ if (!process.argv.includes('--data')) {
   await import('../ui/os/core/video-score.js');
   await import('../ui/video-synth/signal.js');
   const w=128,h=72, stride=w*3+1;
+  // A two-channel scope calibration signal for the sound-driven thumbnails.
+  const sine=n=>Float32Array.from({length:240},(_,i)=>.84*Math.sin(i*Math.PI*n/120));
+  const sound={left:sine(3),right:sine(4),line:sine(6),level:.84};
   const pixels=Buffer.alloc(stride*h*pictures.length);
   for (const [i,[,,settings]] of pictures.entries()) {
-    const frame=S88Signal.safe(10,n=>S88Signal.draw(w,h,n,()=>({set:settings}),false)).Out;
+    const frame=S88Signal.draw(w,h,10,()=>({set:settings,sound}),false).Out;
     for (let j=0;j<frame.length;j++) pixels[(i*h+Math.floor(j/(3*w)))*stride+1+j%(3*w)]=frame[j];
   }
   const num=n=>{const b=Buffer.alloc(4); b.writeUInt32BE(n); return b;};

@@ -251,6 +251,16 @@ root.S88VideoScore = {
    "Scan",
    [
     [
+     "SOUND",
+     "Beam",
+     0,
+     [
+      "Raster",
+      "Sound bend",
+      "Stereo"
+     ]
+    ],
+    [
      "LINES",
      "Line spacing",
      0
@@ -449,6 +459,117 @@ root.S88VideoScore = {
    }
   ],
   [
+   "Light",
+   "Two curtains",
+   {
+    "LOCK": 25,
+    "RATE": 39,
+    "WAVE": 66,
+    "SYNC": 0,
+    "FORM": 100,
+    "FREQ": 63,
+    "BEND": 0,
+    "MODE": 67,
+    "MIX": 100,
+    "SOFT": 2,
+    "CUT": 50,
+    "GAIN": 0,
+    "HUE": 49,
+    "SLICES": 75
+   },
+   {
+    "CUT": {
+     "by": "SLOW",
+     "deep": 46
+    },
+    "PHASE": {
+     "by": "TRACK",
+     "track": -1,
+     "deep": 59
+    }
+   }
+  ],
+  [
+   "Light",
+   "Tide chart",
+   {
+    "LOCK": 75,
+    "WAVE": 100,
+    "RATE": 28,
+    "DRIFT": 46,
+    "SYNC": 100,
+    "FREQ": 52,
+    "MODE": 83,
+    "CUT": 74,
+    "SOFT": 3,
+    "GAIN": 0,
+    "INK": 51,
+    "MIDDLE": 54,
+    "LIGHT": 93,
+    "PEAK": 11
+   },
+   {
+    "CUT": {
+     "by": "TRACK",
+     "track": -1,
+     "deep": -62
+    }
+   }
+  ],
+  [
+   "Light",
+   "Stained steps",
+   {
+    "LOCK": 0,
+    "WAVE": 100,
+    "RATE": 8,
+    "SYNC": 25,
+    "FREQ": 22,
+    "BEND": 0,
+    "MODE": 0,
+    "MIX": 24,
+    "SLICES": 100,
+    "INK": 6,
+    "MIDDLE": 23,
+    "LIGHT": 45,
+    "PEAK": 54,
+    "GAIN": 0,
+    "DRIFT": 51
+   },
+   {
+    "HUE": {
+     "by": "LEVEL",
+     "deep": 63
+    }
+   }
+  ],
+  [
+   "Light",
+   "Night shutter",
+   {
+    "LOCK": 100,
+    "WAVE": 66,
+    "RATE": 42,
+    "SYNC": 75,
+    "FORM": 100,
+    "FREQ": 33,
+    "BEND": 0,
+    "GATE": 100,
+    "WIDTH": 87,
+    "MODE": 17,
+    "MIX": 100,
+    "HUE": 22,
+    "GAIN": 0
+   },
+   {
+    "WIDTH": {
+     "by": "TRACK",
+     "track": -1,
+     "deep": -75
+    }
+   }
+  ],
+  [
    "Echo",
    "Green stairwell",
    {
@@ -560,6 +681,123 @@ root.S88VideoScore = {
    }
   ],
   [
+   "Echo",
+   "Wind tunnel",
+   {
+    "LOCK": 0,
+    "RATE": 2,
+    "WAVE": 100,
+    "SYNC": 25,
+    "FORM": 66,
+    "FREQ": 28,
+    "MODE": 17,
+    "BEND": 0,
+    "MIX": 100,
+    "GAIN": 100,
+    "TURN": 46,
+    "ZOOM": 73,
+    "TINT": 60,
+    "SLICES": 25,
+    "CYCLE": 29,
+    "CHROMA": 100
+   },
+   {
+    "TURN": {
+     "by": "TRACK",
+     "track": -1,
+     "deep": 23
+    }
+   }
+  ],
+  [
+   "Echo",
+   "Paper fans",
+   {
+    "LOCK": 100,
+    "RATE": 30,
+    "WAVE": 100,
+    "SYNC": 0,
+    "FORM": 66,
+    "FREQ": 5,
+    "BEND": 0,
+    "MODE": 17,
+    "MIX": 92,
+    "GAIN": 94,
+    "ZOOM": 30,
+    "TURN": 63,
+    "Y": 73,
+    "TINT": 38,
+    "NEG": 100
+   },
+   {
+    "PHASE": {
+     "by": "TRACK",
+     "track": -1,
+     "deep": 68
+    }
+   }
+  ],
+  [
+   "Echo",
+   "Pink rain",
+   {
+    "LOCK": 0,
+    "RATE": 61,
+    "WAVE": 33,
+    "SYNC": 25,
+    "FREQ": 48,
+    "FORM": 33,
+    "GATE": 100,
+    "WIDTH": 83,
+    "MODE": 17,
+    "MIX": 100,
+    "GAIN": 96,
+    "ZOOM": 51,
+    "TURN": 50,
+    "X": 50,
+    "Y": 42,
+    "TINT": 49,
+    "HUE": 81
+   },
+   {
+    "BEND": {
+     "by": "LEVEL",
+     "deep": 66
+    }
+   }
+  ],
+  [
+   "Echo",
+   "Ice floes",
+   {
+    "LOCK": 75,
+    "RATE": 21,
+    "SYNC": 75,
+    "FORM": 0,
+    "FREQ": 40,
+    "BEND": 0,
+    "MODE": 50,
+    "GAIN": 84,
+    "TURN": 51,
+    "ZOOM": 55,
+    "X": 24,
+    "TINT": 48,
+    "INK": 49,
+    "MIDDLE": 55,
+    "LIGHT": 46,
+    "PEAK": 52,
+    "DRIFT": 49,
+    "SLIP": 53
+   },
+   {
+    "X": {
+     "by": "TRACK",
+     "track": -1,
+     "deep": 58
+    }
+   }
+  ],
+  [
    "Trace",
    "Mountain range",
    {
@@ -658,6 +896,82 @@ root.S88VideoScore = {
    }
   ],
   [
+   "Trace",
+   "Twin leads",
+   {
+    "SOUND": 100,
+    "GAIN": 0,
+    "GHOST": 28
+   }
+  ],
+  [
+   "Trace",
+   "Sound pleats",
+   {
+    "SOUND": 50,
+    "LINES": 72,
+    "LOCK": 25,
+    "WAVE": 100,
+    "RATE": 18,
+    "SYNC": 25,
+    "FREQ": 9,
+    "BEND": 0,
+    "GAIN": 0,
+    "SLICES": 25,
+    "HUE": 29,
+    "CYCLE": 16
+   }
+  ],
+  [
+   "Trace",
+   "Falling comb",
+   {
+    "LINES": 100,
+    "PINCH": 17,
+    "LOCK": 0,
+    "RATE": 55,
+    "WAVE": 66,
+    "SYNC": 25,
+    "MODE": 17,
+    "MIX": 100,
+    "GAIN": 0,
+    "LIFT": 5,
+    "SLICES": 0
+   },
+   {
+    "LIFT": {
+     "by": "TRACK",
+     "track": -1,
+     "deep": 90
+    }
+   }
+  ],
+  [
+   "Trace",
+   "Sun dial",
+   {
+    "LINES": 45,
+    "LOCK": 100,
+    "RATE": 8,
+    "WAVE": 66,
+    "SYNC": 100,
+    "FREQ": 47,
+    "MODE": 17,
+    "GAIN": 0,
+    "TWIST": 9,
+    "INK": 10,
+    "MIDDLE": 13,
+    "LIGHT": 8,
+    "PEAK": 92
+   },
+   {
+    "TWIST": {
+     "by": "LEVEL",
+     "deep": 66
+    }
+   }
+  ],
+  [
    "Interference",
    "Two fences",
    {
@@ -741,6 +1055,116 @@ root.S88VideoScore = {
   ],
   [
    "Interference",
+   "Slow roll",
+   {
+    "LOCK": 25,
+    "RATE": 21,
+    "WAVE": 66,
+    "DRIFT": 50,
+    "SYNC": 25,
+    "FORM": 100,
+    "FREQ": 10,
+    "BEND": 0,
+    "SLIP": 49,
+    "MIX": 74,
+    "SYNCLOSS": 4,
+    "HUM": 80,
+    "GAIN": 0,
+    "CHROMA": 15
+   },
+   {
+    "OFFSET": {
+     "by": "TRACK",
+     "track": -1,
+     "deep": 45
+    }
+   }
+  ],
+  [
+   "Interference",
+   "Wire mesh",
+   {
+    "LOCK": 0,
+    "RATE": 69,
+    "WAVE": 66,
+    "SYNC": 25,
+    "FREQ": 70,
+    "FORM": 66,
+    "MODE": 33,
+    "BEND": 2,
+    "DRIFT": 51,
+    "SLIP": 50,
+    "TEAR": 15,
+    "GAIN": 0,
+    "PEAK": 64,
+    "INK": 48
+   },
+   {
+    "BEND": {
+     "by": "LEVEL",
+     "deep": 45
+    }
+   }
+  ],
+  [
+   "Interference",
+   "Loose spokes",
+   {
+    "LOCK": 100,
+    "RATE": 76,
+    "WAVE": 33,
+    "SYNC": 100,
+    "FREQ": 80,
+    "FORM": 0,
+    "MODE": 50,
+    "BEND": 0,
+    "DRIFT": 51,
+    "SLIP": 49,
+    "GAIN": 0,
+    "SLICES": 25,
+    "CYCLE": 35,
+    "HUE": 33,
+    "SYNCLOSS": 12,
+    "GHOST": 78
+   },
+   {
+    "OFFSET": {
+     "by": "TRACK",
+     "track": -1,
+     "deep": 66
+    }
+   }
+  ],
+  [
+   "Interference",
+   "Side bands",
+   {
+    "LOCK": 50,
+    "RATE": 18,
+    "WAVE": 100,
+    "SYNC": 0,
+    "FREQ": 8,
+    "GATE": 100,
+    "WIDTH": 47,
+    "BEND": 0,
+    "MODE": 83,
+    "CUT": 47,
+    "SOFT": 1,
+    "GAIN": 0,
+    "SLICES": 75,
+    "CHROMA": 49,
+    "HUE": 88,
+    "TEAR": 14
+   },
+   {
+    "CUT": {
+     "by": "LEVEL",
+     "deep": 45
+    }
+   }
+  ],
+  [
+   "Interference",
    "Rain on neon",
    {
     "LOCK": 50,
@@ -769,6 +1193,19 @@ root.S88VideoScore = {
   "Deflect": "Shape"
  },
  "words": {
+  "across": "Across",
+  "up": "Up",
+  "another": "Another",
+  "put": "Put in film",
+  "placed": "Added to scene",
+  "fill": "Fill window",
+  "leave": "Leave full view",
+  "picture": "Picture",
+  "pick": "Choose",
+  "undo": "Undo",
+  "redo": "Redo",
+  "reset": "Reset",
+  "routeClose": "Close movement",
   "lfo": "LFO",
   "nothing": "Nothing.",
   "panel": "Video synth",
@@ -812,6 +1249,25 @@ root.S88VideoScore = {
   "open": "Open panel",
   "missing": "Choose a video synth or monitor on the Table",
   "invalid": "Check the slot, control and range"
- }
+ },
+ "vary": {
+  "PHASE": 16,
+  "OFFSET": 14,
+  "BEND": 12,
+  "MIX": 14,
+  "HUE": 18,
+  "TURN": 5,
+  "ZOOM": 6,
+  "LIFT": 9,
+  "TWIST": 6,
+  "SWING": 8,
+  "HEAVE": 8,
+  "CUT": 12,
+  "GHOST": 10
+ },
+ "axes": [
+  "BEND",
+  "HUE"
+ ]
 };
 })(window);

@@ -22,7 +22,7 @@ let modules = [
   ["GAIN","Return",32], ["ZOOM","Distance",46], ["TURN","Turn",54],
   ["X","Across",50], ["Y","Down",50], ["TINT","Hue per trip",53]]],
  ["Scan", [
-  ["LINES","Line spacing",0], ["LIFT","Lift by light",0], ["TWIST","Twist",50],
+  ["SOUND","Beam",0,["Raster","Sound bend","Stereo"]], ["LINES","Line spacing",0], ["LIFT","Lift by light",0], ["TWIST","Twist",50],
   ["PINCH","Squeeze",50], ["SWING","Signal to X",50], ["HEAVE","Signal to Y",50]]],
  ["Out", [
   ["SYNCLOSS","Lost sync",0], ["TEAR","Tearing",0], ["GHOST","Ghost",0],
@@ -32,7 +32,11 @@ let modules = [
 let sockets = {Shape:"In", Mix:"In", Colour:"Mix", Feedback:"Colour", Scan:"Feedback", Out:"Scan", Key:"Shape", Deflect:"Shape"}
 let caps = ["RATE","PHASE","FREQ","BEND","MIX","HUE","GAIN","TURN","LIFT","TWIST","TEAR","BLEED"]
 let tube = [["BRIGHT","Brightness",50],["CONTRAST","Contrast",50],["HUE","Hue",50],["HOLD","Vertical hold",50]]
+let vary = {PHASE:16, OFFSET:14, BEND:12, MIX:14, HUE:18, TURN:5, ZOOM:6, LIFT:9, TWIST:6, SWING:8, HEAVE:8, CUT:12, GHOST:10}
+let axes = ["BEND","HUE"]
 let words = {
+ across:"Across", up:"Up", another:"Another", put:"Put in film", placed:"Added to scene", fill:"Fill window", leave:"Leave full view",
+ picture:"Picture", pick:"Choose", undo:"Undo", redo:"Redo", reset:"Reset", routeClose:"Close movement",
  lfo:"LFO", nothing:"Nothing.", panel:"Video synth", watch:"Monitor", close:"Close", save:"Save", name:"Patch name",
  presets:"Pictures", mine:"Mine", route:"Move", depth:"Depth", off:"Still", output:"Send",
  wire:"Take from", clip:"Clip name", text:"Words", message:"MOON", photo:"Picture",

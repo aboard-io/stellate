@@ -250,13 +250,17 @@ void main(){
   vec3 p;
   if(kind==MONITOR){
     if(e.z<0. || r.z>-.001) discard;
-    p=e-r*(e.z/r.z);
-    for(int i=0;i<4;i++){
-      vec2 q=p.xy/dim.xy;
-      p=e+r*((.98-.53*dot(q,q)-e.z)/r.z);
-    }
+    // Near intersection of the eye ray with the paraboloid. Use the
+    // conjugate root so a straight-on ray also works (a == 0).
+    vec2 u=e.xy/dim.xy, v=r.xy/dim.xy;
+    float a=.53*dot(v,v), b=r.z+1.06*dot(u,v), c=e.z-.98+.53*dot(u,u);
+    float d=b*b-4.*a*c;
+    if(d<0. || b>=0.) discard;
+    float t=2.*c/(sqrt(d)-b);
+    if(!(t>0.)) discard;
+    p=e+r*t;
     vec2 q=p.xy/dim.xy;
-    if(dot(pow(abs(q),vec2(7.)),vec2(1.))>1.) discard;
+    if(!(dot(pow(abs(q),vec2(7.)),vec2(1.))<=1.)) discard;
     normal=normalize(vec3(1.06*q/dim.xy,1.));
   } else if(kind==SCOPE){
     if(abs(r.z)<.001) discard;
@@ -366,11 +370,11 @@ function make(gl) {
     for (const [type,source] of [[gl.VERTEX_SHADER,VERT],[gl.FRAGMENT_SHADER,fragment]]) {
       const shader = gl.createShader(type);
       gl.shaderSource(shader,HEAD+source); gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+      if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(shader));
       gl.attachShader(p,shader); gl.deleteShader(shader);
     }
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    if (!gl.getProgramParameter(p,gl.LINK_STATUS) && !gl.isContextLost()) throw Error(gl.getProgramInfoLog(p));
     const uniform = {};
     return { p, u:name => name in uniform ? uniform[name] : (uniform[name]=gl.getUniformLocation(p,name)) };
   }
@@ -395,8 +399,8 @@ function make(gl) {
       gl.deleteFramebuffer(fb); gl.deleteTexture(depth); gl.deleteTexture(colour);
     }};
   }
-  const glass = program(GLASS), light = program(LIGHT);
-  let copy, other, screen, uploaded;
+  const glass = program(GLASS), screens=new Map();
+  let copy, other, light;
   const bind = (pr,name,index,texture) => {
     gl.activeTexture(gl.TEXTURE0+index); gl.bindTexture(gl.TEXTURE_2D,texture);
     gl.uniform1i(pr.u(name),index);
@@ -418,11 +422,12 @@ function make(gl) {
       gl.uniform1f(u('reflection'),reflected ? 1 : 0);
       if (o.kind==='monitor') {
         gl.activeTexture(gl.TEXTURE4);
-        screen ||= texture(false);
-        bind(pr,'phosphor',4,screen);
+        if (!screens.has(a)) screens.set(a,{tex:texture(false)});
+        const screen=screens.get(a);
+        bind(pr,'phosphor',4,screen.tex);
         const shot=root.S88VideoPlay.monitor(a);
-        if (shot?.image!==uploaded || !shot) {
-          uploaded=shot?.image;
+        if ((shot?.image||null)!==screen.uploaded) {
+          screen.uploaded=shot?.image||null;
           if (shot) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,shot.image);
           else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
         }
@@ -439,9 +444,12 @@ function make(gl) {
     const casting = all.filter(o => ['pane','glasswheel','prism'].includes(o.kind))
       .map(o => boundsOf(f,o,true)).filter(Boolean);
     const visible = all.map(o => boundsOf(f,o)).filter(Boolean).sort((a,b) => b.distance-a.distance);
+    for (const [slot,screen] of screens) if (!visible.some(({o})=>o.kind==='monitor' && o.settings[0]===slot)) {
+      gl.deleteTexture(screen.tex); screens.delete(slot);
+    }
     if (!visible.length && !casting.length) return;
     gl.activeTexture(gl.TEXTURE0);
-    const through = visible.some(({o}) => o.kind!=='mirror' && o.kind!=='kaleidoscope');
+    const through = visible.some(({o}) => o.kind!=='mirror' && o.kind!=='kaleidoscope' && o.kind!=='monitor');
     if (through || casting.length) {
       if (copy?.width!==w || copy.height!==h) { copy?.drop(); copy=target(w,h); }
     } else if (copy) { copy.drop(); copy=null; }
@@ -453,6 +461,7 @@ function make(gl) {
     };
     if (copy) grab(gl.DEPTH_BUFFER_BIT);
     if (casting.length) {
+      light ||= program(LIGHT);
       gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND);
       gl.blendFunc(gl.DST_COLOR,gl.SRC_ALPHA);
       for (const {o,bounds} of casting) pass(light,f,o,bounds,false);
@@ -472,7 +481,7 @@ function make(gl) {
     // Far to near, a second pane sees the transmission of the first. An instrument
     // between them hides the far pane in just those pixels.
     for (const {o,bounds,reflected:reflect} of visible) {
-      if (o.kind!=='kaleidoscope' && o.kind!=='mirror') grab(gl.COLOR_BUFFER_BIT);
+      if (o.kind!=='kaleidoscope' && o.kind!=='mirror' && o.kind!=='monitor') grab(gl.COLOR_BUFFER_BIT);
       if (reflect) {
         const q=view(o,f.eye);
         // Only the sector between the mirrors can be seen. Include the maximum bevel
@@ -492,8 +501,8 @@ function make(gl) {
     gl.activeTexture(gl.TEXTURE0);
   }
   return { render, drop(){
-    if (screen) gl.deleteTexture(screen);
-    copy?.drop(); other?.drop(); gl.deleteProgram(glass.p); gl.deleteProgram(light.p);
+    for(const screen of screens.values()) gl.deleteTexture(screen.tex);
+    copy?.drop(); other?.drop(); gl.deleteProgram(glass.p); if(light) gl.deleteProgram(light.p);
   }};
 }
 
@@ -523,7 +532,7 @@ function boundsOf(f,o,cast=false) {
   return { o,bounds,distance:Math.hypot(...eye) };
 }
 function draw(gl,frame) {
-  if (!frame.lights.glass?.length) return;
+  if (!frame.lights.glass?.length || gl.isContextLost() || !frame.size[0] || !frame.size[1]) return;
   let renderer=cache.get(gl);
   if (!renderer) {
     renderer=make(gl); cache.set(gl,renderer);

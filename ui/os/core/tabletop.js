@@ -405,7 +405,7 @@ const ACTS = {
     // what was led to the way out of its own table is led to this one's
     const ends = new Map(slots); for (const t of more.things) if (plain(t.kind)) { const o = s.things.find((/** @type {any} */ q) => q.kind === t.kind); if (o) ends.set(t.slot, o.slot); }
     return state({ ...s, things: [...s.things, ...things.map((/** @type {any} */ t) => ({ ...t, slot: slots.get(t.slot), x: t.x + dx,
-      ...(/^synth:/.test(t.video?.clip) ? { video: { ...t.video, clip: 'synth:' + slots.get(+t.video.clip.slice(6)) } } : {}) }))], chosen: slots.get(things[0].slot),
+      ...(/^synth:/.test(t.video?.clip) ? { video: { ...t.video, clip: slots.has(+t.video.clip.slice(6)) ? 'synth:' + slots.get(+t.video.clip.slice(6)) : undefined } } : {}) }))], chosen: slots.get(things[0].slot),
       strings: [...s.strings, ...more.strings.filter((/** @type {any} */ q) => ends.has(q[0]) && ends.has(q[2]) && (slots.has(q[0]) || slots.has(q[2]))).map((/** @type {any} */ q) => [ends.get(q[0]), q[1], ends.get(q[2]), ...q.slice(3)])] }, loop);
   },
   /** a thing taken off, and its strings with it. What led in is led on, so the sound is not lost */
@@ -413,7 +413,11 @@ const ACTS = {
     if (!at(s, a.slot)) return why('not-there');
     const into = s.strings.filter((/** @type {any} */ q) => q[2] === a.slot && !q[5]), on = s.strings.filter((/** @type {any} */ q) => q[0] === a.slot && !q[5]);
     const past = into.flatMap((/** @type {any} */ q) => on.map((/** @type {any} */ o) => [q[0], q[1], o[2], o[3], Math.min(q[4], o[4]), 0]));
-    return state({ ...s, things: s.things.filter((/** @type {any} */ t) => t.slot !== a.slot), strings: [...s.strings.filter((/** @type {any} */ q) => q[0] !== a.slot && q[2] !== a.slot), ...past] });
+    return state({ ...s, things: s.things.filter((/** @type {any} */ t) => t.slot !== a.slot).map((/** @type {any} */ t) => {
+      if (t.kind !== 'monitor' || t.video?.clip !== 'synth:' + a.slot) return t;
+      const { clip, ...video } = t.video;
+      return { ...t, video };
+    }), strings: [...s.strings.filter((/** @type {any} */ q) => q[0] !== a.slot && q[2] !== a.slot), ...past] });
   },
   move(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {
     const t = at(s, a.slot); if (!t) return why('not-there');

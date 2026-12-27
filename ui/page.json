@@ -39,6 +39,7 @@
   "new-school.js",
   "video-steps.js",
   "video-synth/signal.js",
+  "video-synth/gpu.js",
   "video-synth/play.js",
   "video-synth/listen.js",
   "video-engine.js",

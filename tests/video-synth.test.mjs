@@ -44,8 +44,36 @@ assert.equal(snap(),saved);
 assert.equal(P.find(M.song,3).video.clip,'film');
 console.log('ok   six Tables, controls, patch, undo, memories and song disk');
 
+for (const invalid of [NaN,Infinity,-Infinity,Number.MAX_VALUE]) assert.equal(S.clock(invalid),0);
 assert.equal(S.clock(2.03999),50);
+const dirty=P.patch({kind:'videosynth',video:{wire:{Mix:'Bogus',Feedback:'Out'},
+  moves:{BAD:{by:'SLOW',deep:55},TURN:{by:'METER',track:-3,deep:50}},
+  clip:'synth:9',set:{TEAR:400,BEND:NaN}}});
+assert.deepEqual(dirty.wire,{});
+assert.deepEqual(dirty.moves,{});
+assert.equal(dirty.clip,undefined);
+assert.equal(dirty.set.TEAR,100);
+assert.equal(dirty.set.BEND,18);
+assert.ok(!C.when('videosynth.move',{slot:2,key:'TURN',by:'METER',track:99,deep:10}));
+const copy=()=>window.S88Ops.applyAll(M.song,window.S88Edits.duplicateTrack(M.song,0));
+assert.equal(copy().tracks.filter(t=>t.host?.id==='tabletop').length,1);
+assert.equal(copy().tracks[1].playsInto,0);
+const state=structuredClone(A.tabletop());
+T.at(state,3).video.clip='synth:2';
+assert.equal(T.at(T.acts.take(state,{slot:2}),3).video.clip,undefined);
+const more=window.S88Ops.applyAll(M.song,window.S88Edits.duplicateTrack(M.song,0));
+const three=window.S88Ops.applyAll(more,window.S88Edits.duplicateTrack(more,1));
+const withMove=structuredClone(three);
+P.find(withMove,2).video.moves.TURN={by:'TRACK',track:2,deep:35};
+const moved=window.S88Ops.applyAll(withMove,window.S88Edits.moveTrack(withMove,2,1));
+assert.equal(P.find(moved,2).video.moves.TURN.track,1);
+const removed=window.S88Ops.applyAll(moved,window.S88Edits.removeTrack(moved,1));
+assert.equal(P.find(removed,2).video.moves.TURN,undefined);
+console.log('ok   malformed settings, Table copies, track and desk removal');
 assert.equal(S.clock(2.04),51);
+assert.equal(S.history(100,()=>({set:{GAIN:100}})).length,26);
+assert.equal(S.history(100,()=>({set:{GAIN:0}})).length,1);
+assert.equal(S.history(100,n=>({set:{GAIN:n===98?0:100}})).length,3);
 const signal=n=>S.draw(48,27,n,f=>({set:{TURN:56,GAIN:90,HUE:f%100}})).Out;
 const played=Array.from({length:16},(_,n)=>signal(n));
 signal(802);
@@ -96,9 +124,22 @@ const measured=listen.read(M.song,0,-1,()=>assert.fail('desk restarted the meter
 assert.equal(jobs,1);
 assert.equal(measured.level,.75);
 assert.equal(measured.line.length,240);
+assert.equal(measured.left[0],.75);
+assert.equal(measured.right[0],.75);
 assert.ok(measured.line.every(v=>v===.75));
 listen.drop();
-console.log('ok   sound line, complete blocks and meter reuse');
+const end=listen.print(snapshot,new Float32Array(1920).fill(.5),new Float32Array(1920).fill(-.75),4,10);
+const tail=listen.read(snapshot,100,-1,()=>assert.fail('export mixed twice'));
+assert.equal(tail.left[8],.5);
+assert.equal(tail.right[8],-.75);
+assert.equal(tail.line[8],-.125);
+end();
+const take=structuredClone(snapshot);
+take.automation=[{on:1,mode:'override',target:{param:'vid.synth.2.hue'},points:[{bar:0,val:.13},{bar:1,val:.62}]}];
+play.frame(2,0,[],take);
+assert.equal(play.settings(P.find(take,2),0,()=>{}).set.HUE,13);
+play.release();
+console.log('ok   stereo, complete blocks, export tail, automation and meter reuse');
 
 const keys=score.modules.flatMap(q=>q[1].map(d=>d[0]));
 // Check before clamping can silently turn NaN into a zero byte.
@@ -149,20 +190,75 @@ function flashes(frames) {
 }
 const sequence=fn=>Array.from({length:51},(_,i)=>fn(i));
 assert.ok(flashes(sequence(n=>[n%2*255,n%2*255,n%2*255]))>3);
-const identities=new Set();
-for (const [,name,set] of score.pictures) {
-  for (const stress of [false,true]) {
-    const cache=new Map();
-    function anchor(f) {
-      if (!cache.has(f)) cache.set(f,S.draw(48,27,f,n=>({set:stress?
-        {...set,NEG:(Math.floor(n/6)%2)*100,HUE:n*47%100,DROP:85,GAIN:78}:set}),false));
-      return cache.get(f);
-    }
-    const frames=sequence(n=>S.safe(n,anchor).Out);
-    assert.ok(flashes(frames)<=3,name);
-    if (!stress) identities.add(Buffer.from(frames[10]).toString('base64'));
-  }
+const limited=(frames,w,h)=>{
+  const levels=frames.map(a=>S.measure(w,h,a));
+  return frames.map((_,n)=>frames[S.safe(n,f=>levels[f])]);
+};
+const solid=(v,red=false)=>Uint8ClampedArray.from({length:48*24*3},(_,i)=>red&&i%3?0:v);
+for(const red of [false,true]) {
+  const input=sequence(n=>solid(n%2*255,red)), guarded=limited(input,48,24);
+  for(let i=0;i<=6;i++) assert.equal(guarded[i],input[i]);
+  assert.equal(guarded[7],input[6]);
+  assert.ok(flashes(guarded)<=3);
 }
-assert.equal(identities.size,score.pictures.length);
-assert.ok(identities.size>=24);
-console.log('ok   distinct starts and rolling flash counts, including rapid reversal');
+const small=sequence(n=>solid(n%2*64));
+assert.deepEqual(limited(small,48,24),small);
+// Dark saturated red crosses the red threshold alone (luminance about .047).
+const crimson=sequence(n=>solid(n%2*128,true));
+assert.equal(limited(crimson,48,24)[7],crimson[6]);
+for(const cells of [11,12]) {
+  const input=sequence(n=>solid(n%2*255).map((v,i)=>Math.floor(i/(48*3*4))*8+Math.floor(i%(48*3)/18)<cells?v:0));
+  assert.equal(limited(input,48,24)[7],input[cells===12?6:7]);
+}
+console.log('ok   first three flashes, red, sub-threshold swings and area boundary');
+
+const w=48,h=27, pictures=[];
+const dist=(a,b)=>a.reduce((d,v,i)=>d+Math.abs(v-b[i]),0)/a.length;
+const sine=(n,f)=>Float32Array.from({length:240},(_,i)=>.8*Math.sin(i*Math.PI*n/120+f*.23));
+const scope=sequence(f=>({left:sine(3,f),right:sine(4,f),line:sine(6,f),level:.8}));
+const folders=new Map(), responses=[];
+for(const [folder,name,set,moves] of score.pictures) {
+  folders.set(folder,(folders.get(folder)||0)+1);
+  act('preset',{name});
+  const patch=P.patch(desk());
+  if(moves) assert.deepEqual(patch.moves,moves);
+  const raw=(n,hit=0,cache=new Map())=>S.draw(w,h,n,f=>{
+    const values={...patch.set};
+    for(const [key,m] of Object.entries(moves||{})) {
+      const v=m.by==='SLOW'?Math.sin(2*Math.PI*.016*2**(values.SLOW/16)*f/25):hit===null?.9*Math.exp(-(f%11)*.45):f===n?hit:0;
+      values[key]=Math.max(0,Math.min(100,values[key]+v*m.deep));
+    }
+    return {set:values,sound:scope[f]};
+  },false,cache).Out;
+  const feeds=new Map();
+  const frames=sequence(n=>raw(n,null,feeds));
+  assert.deepEqual(frames[50],raw(50,null),name+' warm replay');
+  const light=limited(frames,w,h).map(a=>S.measure(w,h,a).slice(0,24));
+  const levels=light.map(a=>Array.from(a,v=>Math.round(255*v**(1/2.2))).flatMap(v=>[v,v,v]));
+  assert.ok(flashes(levels)<=3,name+' block flashes');
+  const still=[],motion=[];
+  for (const n of [0,5,12,24,37,50]) {
+    const a=frames[n],b=frames[Math.max(0,n-4)];
+    for(let i=0;i<a.length;i+=3) {
+      const grey=(x)=>(x[i]+2*x[i+1]+x[i+2])/4;
+      still.push(grey(a));
+      motion.push(grey(a)-grey(b));
+    }
+  }
+  pictures.push({name,still,motion});
+  if(moves && Object.values(moves).some(m=>m.by==='LEVEL'||m.by==='TRACK'))
+    responses.push([name,dist(raw(12),raw(12,.9))]);
+}
+assert.equal(folders.size,4);
+assert.deepEqual([...folders.values()],[10,10,10,10]);
+const pairs=pictures.flatMap((a,i)=>pictures.slice(i+1).map(b=>({
+  pair:a.name+' / '+b.name,shape:dist(a.still,b.still),motion:dist(a.motion,b.motion)
+})));
+for(const key of ['shape','motion']){
+  const nearest=pairs.sort((a,b)=>a[key]-b[key])[0];
+  console.log(key,nearest);
+  assert.ok(nearest[key]>(key==='motion'?4:15));
+}
+console.log('hit mean absolute byte changes',responses.map(([name,d])=>name+' '+d.toFixed(1)).join(', '));
+assert.ok(responses.filter(([,d])=>d>=20).length>=10);
+console.log('ok   40 pictures, 780 pairs, movement and note response');

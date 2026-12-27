@@ -1231,7 +1231,7 @@ function clipTime(obj, secs, sec, beat) {
 /** the picture a clip shows now, or null: it is not here yet (it is sent for), it is not to be had, or it is over */
 function clipShot(obj, p) {
   if (/^synth:\d+$/.test(obj.clip))
-    return root.S88VideoPlay.shot(+obj.clip.slice(6), rt.timeSec, rt.missing, rt.song);
+    return root.S88VideoPlay.shot(+obj.clip.slice(6), rt.timeSec, rt.missing || rt.waitingSynth, rt.song);
   const F = root.S88Footage;
   if (!F) return null;
   const film = F.film(obj.clip || 'cat');
@@ -2087,7 +2087,10 @@ function renderSceneTo(g, sc, localFrac, audio, nowMs, lyricsState, showAutoLyri
           q.sec = clock.secs(clock.start + (own.from + q.beat) / 4) - born;
           q.frame = p.frame;
           if (as) Object.assign(q, { x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, wipeFrac: 1 });
-          drawObject(ctx, as || bare, q, back && audio.cv?.at ? { ...audio, cv: audio.cv.at(audio.cv.bar - back / 4) } : audio, nowMs, lyricsState);
+          const when = rt.timeSec;
+          if (back) rt.timeSec = born + q.sec;
+          try { drawObject(ctx, as || bare, q, back && audio.cv?.at ? { ...audio, cv: audio.cv.at(audio.cv.bar - back / 4) } : audio, nowMs, lyricsState); }
+          finally { rt.timeSec = when; }
         });
       } else draw(g);
       g.restore();
@@ -2637,9 +2640,9 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
 // ---- stills: one scene, or the middle of a change between two, on a canvas of the caller's (384 x 216). The stage's own
 // buffers, trails and clock are left as they were.
 /** is everything the scene shows at frac of its length here? asks for what is not */
-function sceneReady(sc, frac = 0.45) {
+function sceneReady(sc, frac = 0.45, clock = plainClock(null)) {
   let ok = true;
-  const clock = plainClock(null), beats = Math.max(1, sc.bars || 4) * 4;
+  const beats = Math.max(1, sc.bars || 4) * 4;
   // (what is on a second strip is a picture too, and so is all that is in another scene)
   const inner = o => o.kind !== 'SCENE' ? null : (rt.film || root.S88Video?.project?.())?.scenes.find(x => x.id === o.scene);
   for (const o of (sc.objects || []).flatMap(o => [o, ...(o.fx || []).filter(f => f.with && !f.off).map(f => stripOf(f.with))])) {
@@ -2649,7 +2652,7 @@ function sceneReady(sc, frac = 0.45) {
     const own = timeOf(o, sc, frac);
     if (o.kind === 'CLIP' && !o.tapePrint && !/^synth:/.test(o.clip) && own.on && root.S88Footage) {
       const film = root.S88Footage.film(o.clip || 'cat');
-      const now = film.state === 'ready' && clipTime(o, film.secs, clock.secs(own.here / 4), own.here);
+      const now = film.state === 'ready' && clipTime(o, film.secs, clock.secs(clock.start + (own.from + own.here) / 4) - clock.secs(clock.start + own.from / 4), own.here);
       if (film.state === 'opening' || (now && !film.has(now.at, now.end))) ok = false;
     }
     if ((o.fx || []).some(f => !root.S88VideoSteps?.has(f.type) && !root.S88VideoFx?.has(f.type)) && root.S88VideoGlitch && !root.S88VideoGlitch.ready()) {
@@ -2667,17 +2670,32 @@ function sceneReady(sc, frac = 0.45) {
 const HUM = Float32Array.from({ length: 512 }, (_, i) => 0.6 * Math.sin(i / 512 * Math.PI) * Math.sin(i * 0.09));
 /** draw a scene as it is at `frac` of its length, its clock at `sec`. false: a picture it needs has not come yet */
 function still(canvas, sc, frac, sec, cv, more) {
-  if (!sceneReady(sc, frac)) return false;
+  const feed = more?.film, clock = more?.clock || plainClock(more);
+  if (!feed && !sceneReady(sc, frac, clock)) return false;
   ensureBuffers();
-  const was = rt.timeSec, tick = rt.vseLastTick, wasStill = rt.still;
+  // A synth inside throughFx can itself read the film. Borrow a separate
+  // set of surfaces at each nesting depth and restore the caller's clock.
+  const was = { timeSec: rt.timeSec, vseLastTick: rt.vseLastTick, still: rt.still, waitingSynth: rt.waitingSynth };
+  const waiting = rt.waitingSynth = [];
+  if (feed) {
+    for (const k of ['film','song','missing','inside','inner','fx','low','step','was']) {
+      was[k] = rt[k]; rt[k] = null;
+    }
+    Object.assign(rt, more.buffers, { film: feed, song: more.song, missing: waiting });
+  }
   rt.timeSec = sec;
   rt.still = true;
   try {
     const g = canvas.getContext('2d');
     if ((sc.objects || []).some(o => o.kind === 'VSE')) { rt.vseLastTick = -1e9; rt.vseLastGen = ''; }
-    renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: HUM, bpm: 120, cv, ...more }, sec * 1000, null, false);
-  } finally { rt.timeSec = was; rt.vseLastTick = tick; rt.vseLastGen = ''; rt.still = wasStill; }
-  return true;
+    renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: HUM, bpm: 120, cv, ...more }, sec * 1000, more?.lyrics, false, clock);
+  } finally {
+    if (feed) for (const k of ['inner','fx','low','step','was']) more.buffers[k] = rt[k];
+    Object.assign(rt, was); rt.vseLastGen = '';
+  }
+  if (feed) waiting.forEach(more.wait);
+  else if (waiting.length) Promise.allSettled(waiting);
+  return !waiting.length;
 }
 /** draw a transition from picture a to picture b at t (0 to 1) */
 function change(canvas, a, b, trans, t) {

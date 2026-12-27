@@ -2,32 +2,53 @@
 (function (root) {
 'use strict';
 const M=root.S88, Patch=root.S88VideoPatch, Signal=root.S88Signal, NS=root.S88NewSchool;
-const cache=new Map(), busy=new Set();
+const cache=new Map(), busy=new Set(), paths=new Map();
+let gpu;
+let waiting=new Set();
+function clear() {
+  cache.clear(); paths.clear(); gpu?.clear();
+}
+function invalidate() {
+  clear(); revision++;
+  root.dispatchEvent?.(new Event('video-picture'));
+}
 let song,map,w,h,scratch,expiry,revision=0,project,pinned=0;
 function idle() {
   clearTimeout(expiry);
   expiry=setTimeout(()=>{ if (!pinned) release(); },3500);
 }
+function panelClosed() {
+  if(!pinned) clear();
+  idle();
+}
 function release() {
+  if(pinned) return;
   clearTimeout(expiry);
-  cache.clear();
+  clear(); gpu?.sleep();
   if (scratch) scratch.width=0;
   song=map=scratch=project=null;
   root.S88VideoListen.drop();
 }
+let listening=false;
 function begin(s=M.song) {
-  const width=root.innerWidth<600?160:256;
+  if(!listening && root.document) {
+    listening=true;
+    root.document.addEventListener('visibilitychange',()=>{if (!root.document.hidden) invalidate();});
+  }
+  gpu=root.S88SynthGPU?.shared();
+  const width=gpu?(root.innerWidth<600?384:512):(root.innerWidth<600?160:256);
   if (s!==song || w!==width) {
-    cache.clear(); project=null;
+    clear(); waiting=new Set(); project=null;
     song=s; map=M.tempoMap(song); w=width; h=w*9/16;
   }
   idle();
 }
-const barAt=sec=>map?map.step(sec)/16:sec*song.bpm/240;
+const barAt=sec=>map?map.step(sec)/16:sec*(song.bpm||120)/240;
+const secs=bar=>map?map.at(bar*16):bar*240/(song.bpm||120);
 function now() {
   begin();
   const step=M.heardSteps();
-  return Signal.clock(map?map.at(step):step*15/song.bpm);
+  return Signal.clock(secs(step/16));
 }
 function sheet() {
   const c=root.document.createElement('canvas');
@@ -43,24 +64,37 @@ function paint(canvas,bytes) {
   g.putImageData(im,0,0);
 }
 function remember(key,make) {
-  if (cache.has(key)) return cache.get(key);
+  if (cache.has(key)) {
+    const hit=cache.get(key);cache.delete(key);cache.set(key,hit);
+    return hit;
+  }
   const result=make();
-  if (cache.size>=24) cache.delete(cache.keys().next().value);
+  while (cache.size>=(key.endsWith('/Out')?16:4)) cache.delete(cache.keys().next().value);
   cache.set(key,result);
   return result;
 }
 function settings(t,n,wait) {
   const p=Patch.patch(t), set=p.set, cv=NS.clock(song,barAt(n/25)), room=Patch.table(song);
   for (const [slot,key,line] of song.tracks[room].host.state.gestures||[]) {
-    if (slot!==t.slot) continue;
-    const at=cv.bar*16%(song.tracks[room].host.state.bars*16);
+    if (slot!==t.slot || !Object.hasOwn(set,key) || !Array.isArray(line) || !line.length || line.length%2) continue;
+    const at=cv.bar*16%((song.tracks[room].host.state.bars||4)*16);
     let k=2;
     while (k<line.length && at>=line[k]) k+=2;
     const f=Math.max(0,(at-line[k-2])/(line[k]-line[k-2]||1));
-    set[key]=k===line.length?line[k-1]:line[k-1]+(line[k+1]-line[k-1])*f;
+    const value=k===line.length?line[k-1]:line[k-1]+(line[k+1]-line[k-1])*f;
+    if(Number.isFinite(value)) set[key]=Math.min(100,Math.max(0,value));
+  }
+  const prefix='vid.synth.'+t.slot+'.';
+  for (const lane of song.automation||[]) {
+    if(!root.S88Automation.on(lane) || !String(lane.target.param).startsWith(prefix)) continue;
+    const key=lane.target.param.slice(prefix.length).toUpperCase();
+    if (!Object.hasOwn(set,key)) continue;
+    const v=root.S88Automation.place(lane,cv.bar,set[key]/100);
+    if(Number.isFinite(v)) set[key]=v*100;
   }
   for (const [key,move] of Object.entries(p.moves||{})) {
     const track=move.track===-1?room:move.track;
+    if(track!=null && !song.tracks[track]) continue;
     let scale;
     if (move.by==='SLOW'||move.by==='SECOND') {
       const hz=.016*2**((set[move.by]??25)/16);
@@ -118,7 +152,9 @@ function input(p,n,wait,monitor=false) {
       g.save(); g.scale(w/engine.W,h/engine.H);
       try {
         const cv=NS.clock(song,bar);
-        if (!engine.still(canvas,scene,at.localFrac,sec,cv,{level:cv.level(),bpm:song.bpm})) wait(null);
+        engine.still(canvas,scene,at.localFrac,sec,cv,{level:cv.level(),bpm:song.bpm,film,song,
+          clock:{start:at.start,secs},lyrics:root.S88Video?.lyrics?.(song,bar),wait,
+          buffers:project[bus+'Buffers']||={}});
       } finally { g.restore(); scratch=canvas; }
     }
   } else {
@@ -131,6 +167,9 @@ function input(p,n,wait,monitor=false) {
       if (!film.has(at)) wait(film.exact(at));
     }
   }
+  // Upload this canvas directly when the device can take it. A monitor
+  // copies its three samples separately because they share this scratch.
+  if(gpu && !monitor) return scratch;
   const pixels=g.getImageData(0,0,w,h).data, bytes=new Uint8ClampedArray(w*h*3);
   for (let i=0,k=0;i<pixels.length;i+=4,k+=3) {
     bytes[k]=pixels[i]; bytes[k+1]=pixels[i+1]; bytes[k+2]=pixels[i+2];
@@ -143,9 +182,10 @@ function tube(t,n,wait) {
   const ref=p.clip||(first?'synth:'+first.slot:'film');
   const src=f=>/^synth:/.test(ref)?picture(+ref.slice(6),f,wait)?.stages.Out:
     input({clip:ref,set:{SOURCE:ref==='film'?40:20}},f,wait,true);
+  const roll=Math.round(h*n*(v.HOLD-50)/1250);
+  if (gpu) return {Out:gpu.monitor(w,h,[0,1,2].map(age=>src(Math.max(0,n-age))),v,roll)};
   const output=new Uint8ClampedArray(w*h*3);
   const phi=(v.HUE-50)*Math.PI/50, c=Math.cos(phi),s=Math.sin(phi);
-  const roll=Math.round(h*n*(v.HOLD-50)/1250);
   for (let age=0;age<3;age++) {
     const raw=src(Math.max(0,n-age));
     if (!raw) continue;
@@ -159,20 +199,54 @@ function tube(t,n,wait) {
     output[i]=(output[i]-128)*v.CONTRAST*.02+128+(v.BRIGHT-50)*3;
   return {Out:output};
 }
-function picture(slot,n,wait) {
+// Keep small block measurements, not fifty full pictures per tap. A held
+// picture that has fallen out of the short cache is reproducible on demand.
+function bounded(map,k,make,max) {
+  if(!map.has(k)){
+    map.set(k,make());
+    if(map.size>max) map.delete(map.keys().next().value);
+  }
+  return map.get(k);
+}
+function limited(t,n,names,wait) {
+  const path=bounded(paths,t.slot,()=>({patches:new Map(),feeds:new Map(),levels:new Map(),frames:new Map()}),12);
+  function read(f) {
+    return bounded(path.patches,f,()=>{
+      const p=settings(t,f,wait);
+      if(p.set.SOUND>=25) p.sound=root.S88VideoListen.read(song,f,-1,wait);
+      Object.defineProperty(p,'input',{get:()=>input(p,f,wait)});
+      return p;
+    },80);
+  }
+  function raw(f) {
+    const old=path.frames.get(f);
+    if(old && names.every(k=>old[k] && path.levels.get(f)?.[k])) return old;
+    const stages=t.kind==='monitor'?tube(t,f,wait):gpu?gpu.draw(w,h,f,read,names):
+      Signal.draw(w,h,f,read,true,path.feeds);
+    const levels=bounded(path.levels,f,()=>({}),55);
+    const kept={};
+    for(const name of names) {
+      levels[name]=Signal.measure(w,h,stages[name]);
+      kept[name]=stages[name];
+    }
+    path.frames.set(f,kept);
+    if(path.frames.size>4) path.frames.delete(path.frames.keys().next().value);
+    return kept;
+  }
+  const chosen=names.map(name=>[name,Signal.safe(n,f=>{
+    if(!path.levels.get(f)?.[name]) raw(f);
+    return path.levels.get(f)[name];
+  })]);
+  return Object.fromEntries(chosen.map(([name,f])=>[name,raw(f)[name]]));
+}
+function picture(slot,n,wait,names=['Out']) {
   const t=Patch.find(song,slot);
   if (!t || !['monitor','videosynth'].includes(t.kind) || busy.size>=3 || busy.has(slot)) return null;
-  const key=slot+'/'+n;
+  const key=slot+'/'+n+'/'+names.join();
   busy.add(slot);
   try {
     return remember(key,()=>{
-      const read=f=>{
-        const p=settings(t,f,wait);
-        p.input=input(p,f,wait);
-        return p;
-      };
-      const stages=Signal.safe(n,f=>remember('anchor/'+slot+'/'+f,()=>t.kind==='monitor'?
-        tube(t,f,wait):Signal.draw(w,h,f,read)));
+      const stages=limited(t,n,names,wait);
       const image=root.document?sheet():null, light=[0,0,0];
       if (image) paint(image,stages.Out);
       for (let i=0;i<stages.Out.length;i+=51)
@@ -181,26 +255,27 @@ function picture(slot,n,wait) {
     });
   } finally { busy.delete(slot); }
 }
-function frame(slot,n,missing,s) {
+function frame(slot,n,missing,s,names) {
+  if(root.document?.hidden && !missing) return null;
   begin(s);
-  const pending=new Set();
-  const shot=picture(slot,n,p=>pending.add(p));
-  if (pending.size) {
-    cache.clear();
-    const done=Promise.all([...pending].map(p=>p||new Promise(ok=>setTimeout(ok,50))));
+  n=Signal.validFrame(n);
+  const pending=waiting;
+  const shot=picture(slot,n,p=>{
+    if(!p || waiting.has(p)) return;
+    waiting.add(p);
     const arrived=()=>{
-      revision++;
-      cache.clear();
-      root.dispatchEvent(new Event('video-picture'));
+      pending.delete(p);
+      if(waiting===pending && !pending.size) invalidate();
     };
-    done.then(arrived,arrived);
-    if (missing) {
-      pinned++;
-      missing.push(done.finally(()=>{ pinned--; idle(); }));
-    }
+    p.then(arrived,arrived);
+  },names);
+  if(missing && waiting.size) {
+    pinned++;
+    missing.push(Promise.all([...waiting]).finally(()=>{pinned--;idle();}));
   }
   return shot;
 }
-root.S88VideoPlay = {now,frame,paint,settings,release,get revision(){return revision;},
-  monitor:slot=>frame(slot,now()),shot:(slot,sec,missing,s)=>frame(slot,Signal.clock(sec),missing,s)};
+
+root.S88VideoPlay = {panelClosed,invalidate,now,frame,paint,settings,release,get revision(){return revision;},
+  monitor:slot=>root.document?.hidden?null:frame(slot,now()),shot:(slot,sec,missing,s)=>frame(slot,Signal.clock(sec),missing,s)};
 })(window);

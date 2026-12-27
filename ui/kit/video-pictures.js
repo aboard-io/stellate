@@ -80,7 +80,14 @@ const changes = () => VE().TRANS_MODES.map(m => ({ id: m.id, label: changeName(m
 
 // ---- a spec is a key (what is in the picture) and a way to draw it
 const seen = o => { const { id, name, ...rest } = o; return rest; };
-const sceneKey = sc => JSON.stringify([VE().W, sc.bg, (sc.layers || []).map(l => [l.mute, l.solo, l.blend, l.opacity]), (sc.objects || []).map(seen)]);
+// A desk reads the immutable score too (notes, automation, media and patch).
+let lastSong, songKey = 0;
+function deskKey(sc) {
+  if (!sc.objects?.some(o => o.kind === 'SCENE' || /^synth:/.test(o.clip) || o.fx?.some(f => /^synth:/.test(f.with?.clip)))) return 0;
+  if (root.S88.song !== lastSong) { lastSong = root.S88.song; songKey++; }
+  return songKey;
+}
+const sceneKey = sc => JSON.stringify([deskKey(sc), VE().W, sc.bg, (sc.layers || []).map(l => [l.mute, l.solo, l.blend, l.opacity]), (sc.objects || []).map(seen)]);
 const alone = (o, bg) => ({ bg: bg || '#16181d', bars: 4, layers: null, objects: [{ ...o, visible: true, at: 0, len: 0, layer: 0, blend: 'NORMAL', fadeIn: 0, fadeOut: 0, wipeIn: 'NONE' }] });
 // words, bars and stars are small in a scene: in a picture of their own they are large and in the middle of it
 function shown(o, fresh) {
