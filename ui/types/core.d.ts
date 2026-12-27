@@ -95,7 +95,7 @@ interface S88DefsApi {
   waveFn(w: number, shape?: number, partials?: number[]): (p: number) => number;
   /** pictures of sound (docs/HIG.md 9), each a function to plot */
   filterCurve(type: number, cut?: number, res?: number, shape?: number): (x: number) => number; filterArt(type: number, cut?: number, res?: number, shape?: number): (p: number) => number;
-  envFn(e: { a?: number, d?: number, s?: number, r?: number }): (p: number) => number; soundArt(patch: any, cycles?: number): (p: number) => number; lfoArt(shape: number, L?: Partial<Lfo> | null): (p: number) => number; eqArt(e: any): (p: number) => number; settingArt(key: string, v: number): ((p: number, t: number) => number) | null;
+  envFn(e: { a?: number, d?: number, s?: number, r?: number }): (p: number) => number; soundArt(patch: any, cycles?: number): (p: number) => number; lfoArt(shape: number, L?: Partial<Lfo> | null): (p: number) => number; lfoPoints(L: Partial<Lfo>): number[][] | null; eqArt(e: any): (p: number) => number; settingArt(key: string, v: number): ((p: number, t: number) => number) | null;
   LFO_DIVS: string[]; SYNCS: string[];
   SMOOTH: string[]; SMOOTH_SHORT: string[]; SMOOTH_TIP: string[];
   TRACK_PARAMS: string[];
@@ -607,6 +607,7 @@ interface S88ChordsApi {
   OFF_LATTICE: string[];
   MOVES: string[];
   latticeOf(rel: number): [number, number];
+  numeral(ch: ChordLike, s: KeyScale): string;
   latticePc(x: number, y: number): number;
   latticeQuality(z: number, add?: string): string;
   /** a chord's place, written from home, with what else it carries */

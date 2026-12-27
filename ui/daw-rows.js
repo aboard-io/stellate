@@ -102,7 +102,7 @@ function chordsAlong() {
   });
   return out;
 }
-const hueOf = c => HUES[Math.max(0, DEG.indexOf(String(c.deg || 'I').replace(/^[b#]+/, '').toUpperCase()))];
+const hueOf = c => HUES[Math.max(0, DEG.indexOf(window.S88Chords.numeral(c, S()).replace(/^[b#]+/, '').toUpperCase()))];
 /** the chord editor under the song, at this chord */
 const openChord = (k, i) => { U.tab = 'chords'; U.shut = false; F.pick(k, i); };
 /** Too narrow for a chord at a time: a block for each run of parts on the same chords, naming as many as fit. A press on it opens the

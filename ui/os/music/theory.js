@@ -310,6 +310,8 @@ const degreeOf = (rel, s) => {
   if (d < 0) { d = sc.indexOf(mod(r - 1, 12)); acc = '#'; }
   return acc + H.DEGREES[Math.max(0, d)];
 };
+/** the numeral a chord stands on, also when it is written by its letter @param {ChordLike} ch @param {KeyScale} s */
+H.numeral = (ch, s) => ch.deg || degreeOf(H.rootPc(ch, s) - (s.key || 0), s);
 H.place = (ch, s) => {
   const q = qualityOf(ch), on = ON_LATTICE[q], z = on ? on[0] : OFF_LATTICE[q] ?? (H.intervals(q).includes(3) && !H.intervals(q).includes(4) ? 1 : 0);
   const [x, y] = H.latticeOf(H.rootPc(ch, s) - (s.key || 0));

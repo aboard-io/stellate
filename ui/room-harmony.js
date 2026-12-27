@@ -39,7 +39,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   /** where we are, read again for every picture: the part's chords, and the one that is chosen */
   let c = F.of(), i = F.at(c);
   const look = () => { c = F.of(); i = F.at(c); return c; }, now = () => c.list[i], name = F.name;
-  const numeral = ch => { const d = String(ch.deg || H.chordAt(H.place(ch, S()), S()).deg), q = ch.q || (/^[b#]?[iv]/.test(d) ? 'MIN' : 'MAJ'), f = H.family(q), small = f.minor || f.dim;
+  const numeral = ch => { const d = H.numeral(ch, S()), q = ch.q || (/^[b#]?[iv]/.test(d) ? 'MIN' : 'MAJ'), f = H.family(q), small = f.minor || f.dim;
     return d.replace(/[ivIV]+/, x => small ? x.toLowerCase() : x.toUpperCase()) + (f.dim ? '\u00b0' : ''); };
   const lasts = n => { const bar = F.barLong(); return n % bar ? msg('count-beats', { count: n }) : msg('count-bars', { count: n / bar }); };
 

@@ -133,6 +133,7 @@ const SYNC_BEATS = [0, 16, 8, 4, 2, 1, 0.5, 0.25, 0.125, 2 / 3, 1 / 3, 1 / 6, 0.
 M.LFO_DIVS = ['FREE', '1/32', '1/16 T', '1/16', '1/16 DOT', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2 T', '1/2', '1/2 DOT',
   '1 BAR', '2 BARS', '3 BARS', '4 BARS', '8 BARS', '16 BARS', '32 BARS'];
 const LFO_DIV_BEATS = [0, 0.125, 1 / 6, 0.25, 0.375, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 4 / 3, 2, 3, 4, 8, 12, 16, 32, 64, 128];
+M.LFO_POINTS_MAX = 16;
 M.LFO_RATE_LOW = -64; // (a free LFO's lowest rate, as Model.h's: 0 is 50 s a cycle, this 55 minutes)
 M.lfoDivOfSync = sync => [0, 17, 15, 14, 12, 9, 6, 3, 1, 8, 5, 2, 7][Math.max(0, Math.min(12, sync | 0))];
 // the ISD-88's filters (sections 12 and 50; src/stellate88/FilterLib.h's FILTER_INFO, in its order, the numbering a
@@ -443,6 +444,8 @@ M.DESTS = (() => {
   V('FILTER 2 SHAPE', 'FILTER', 'lin', 0, 127, 0, 0, 'FILTER2'); V('FILTER 2 PUSH', 'FILTER', 'lin', -24, 24, 0, 0, 'FILTER2');
   for (let i = 1; i <= 3; ++i) for (let q = 17; q <= M.INSERT_CAPACITY; ++q)
     row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'INSERT');
+  // an LFO's place in its cube, Y and Z (its X is LFO n SHAPE), and the middle and the start of its turn (appended, as the engine's)
+  for (let k = 1; k <= 4; ++k) for (const [what, lo, hi] of /** @type {[string, number, number][]} */ ([['Y', 0, 127], ['Z', 0, 127], ['SKEW', -100, 100], ['PHASE', -360, 360]])) row('LFO ' + k + ' ' + what, 'LFOS', 'voice', 'lin', lo, hi, 0, 0, 'LFO' + k);
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -1360,14 +1363,19 @@ M.patch = o => {
   p.mod = (o && o.mod || []).slice(0, M.MAX_ROUTES).map(route); while (p.mod.length < 6) p.mod.push(route());
   return p;
 };
-// an LFO: div (section 31; an older song's `sync` read as its division and dropped), depth (LFO n AMOUNT's base), glide,
-// steps (DRAWN's drawn table, 16 or 32 steps -100..100; none: the old drawn curve), phase (degrees; absent, 0)
+// an LFO: div (section 31; an older song's `sync` read as its division and dropped), depth (LFO n AMOUNT's base), glide (of a
+// shape without steps, how rounded it is), steps (DRAWN's drawn table, 16 or 32 steps -100..100; none: the old drawn curve), phase
+// (degrees; absent, 0). Kept only where they say something: pts (DRAWN's points, [[place in the turn 0..1000, level, bend of the line
+// into it], ...], in place of its steps), skew (-100..100: where the middle of the turn is), wait (ms before it begins; delay is how
+// long it then takes to come in), once (one turn a note), share (free, and one for all the notes)
 /** @param {Init} [o] @returns {Lfo} */
 function lfo(o) {
   const l = /** @type {Lfo} */ (Object.assign({ shape: 0, rate: 50, div: 0, delay: 0, retrig: 1, uni: 0, depth: 100, glide: 0, steps: [], table: 'LFO SHAPES', pos: 0, posY: 0, posZ: 0 }, o)); // (table, pos, posY: a CUBE LFO's set and where it stands, docs/CUBE.md)
   if (o && o.div == null && o.sync != null) l.div = M.lfoDivOfSync(o.sync);
   delete l.sync;
   l.steps = Array.isArray(l.steps) ? l.steps.slice(0, 32) : [];
+  if (Array.isArray(l.pts) && l.pts.length) l.pts = l.pts.slice(0, M.LFO_POINTS_MAX).map(q => q.slice(0, 3)); else delete l.pts;
+  for (const k of ['skew', 'wait', 'once', 'share']) if (!l[k]) delete l[k];
   const pl = M.lfoPlace(l.shape); if (pl >= 0) Object.assign(l, { table: 'LFO SHAPES', pos: M.lfoPlacePos(pl), posY: 0, posZ: 0 }); // (a closed form stands at its place in LFO SHAPES)
   return l;
 }
@@ -1608,6 +1616,38 @@ M.genWave = (name, x, y, p, z = 0) => { // one shape of a generated set at phase
     p => Math.sin(2 * Math.PI * p), p => p < 0.5 ? 4 * p - 1 : 3 - 4 * p, p => 2 * p - 1, p => 1 - 2 * p, p => p < 0.5 ? 1 : -1, p => p < 51 / 256 ? 1 : -1,
     p => st[Math.min(7, Math.floor(p * 8))], p => Math.abs(Math.sin(Math.PI * p)) * 2 - 1, p => (Math.exp(p * 4) - 1) / (Math.exp(4) - 1) * 2 - 1])).map(fn => Float32Array.from({ length: 256 }, (_, i) => fn(i / 256))) });
   M.GEN_SETS.forEach(g => M.TABLE_ROM.push(g)); }
+// THE LFO'S CUBES (docs/CUBE.md): shapes to go slowly through, three a way, worked out when they are first drawn. The engine makes the
+// same (Tables.cpp slowSet). A set: its way across, back and up, and make(x, y, z, p), each way at 0, a half or 1
+/** @type {Record<string, [string[], (x: number, y: number, z: number, p: number) => number]>} */
+M.SLOW = (() => {
+  const { sin, cos, exp, floor, abs, max, PI } = Math, fract = (/** @type {number} */ v) => v - floor(v);
+  const hump = (/** @type {number} */ t, /** @type {number} */ z) => z < 0.25 ? 0.5 - 0.5 * cos(PI * t) : z < 0.75 ? t : t * t;
+  const count = (/** @type {number} */ y, /** @type {number} */ first) => first * (y < 0.25 ? 1 : y < 0.75 ? 2 : 4);
+  const LEAP = [0, 10, 4, 14, 2, 8, 12, 6, 15, 5, 11, 1, 13, 7, 3, 9], HITS = [0x55, 0x49, 0x6d];
+  const stair = (/** @type {number} */ x, /** @type {number} */ i, /** @type {number} */ n) => { i = (i % n + n) % n; return x < 0.25 ? 2 * i / (n - 1) - 1 : x < 0.75 ? 1 - 2 * abs(2 * i / n - 1) : LEAP[i * (16 / n)] / 7.5 - 1; };
+  const walk = (/** @type {number} */ w, /** @type {number} */ n) => {
+    const at = [0]; for (let k = 0; k < n; ++k) at.push(at[k] + 2 * fract(sin((w + 1) * 127.1 + (k + 1) * 311.7 + n) * 4375.85) - 1);
+    const end = at[n], l = at.map((v, k) => v - end * k / n), most = max(...l.map(abs)); return most > 0 ? l.map(v => v / most) : l;
+  };
+  const walked = /** @type {Record<string, number[]>} */ ({});
+  return {
+    'LFO SWELLS': [['PEAK', 'COUNT', 'EDGE'], (x, y, z, p) => { const q = fract(p * count(y, 1)), c = 0.25 + 0.5 * x; return 2 * hump(q < c ? q / c : (1 - q) / (1 - c), z) - 1; }],
+    'LFO RAMPS': [['COUNT', 'CURVE', 'BUILD'], (x, y, z, p) => { const n = count(x, 1), q = fract(p * n), k = (y - 0.5) * 8, v = k === 0 ? q : (1 - exp(k * q)) / (1 - exp(k)); return 2 * v * (1 - z * (1 - (floor(p * n) + 1) / n)) - 1; }],
+    'LFO STEPS': [['ORDER', 'COUNT', 'GLIDE'], (x, y, z, p) => { const n = count(y, 4), i = floor(p * n), f = p * n - i, a = stair(x, i - 1, n), b = stair(x, i, n); return z > 0 && f < z ? a + (b - a) * (f / z) : b; }],
+    'LFO GATES': [['RHYTHM', 'LENGTH', 'FALL'], (x, y, z, p) => {
+      const m = HITS[x < 0.25 ? 0 : x < 0.75 ? 1 : 2], e = floor(p * 8); let back = 0, on = 1;
+      while (!(m >> ((e - back) & 7) & 1)) ++back;
+      while (!(m >> ((e + on) & 7) & 1)) ++on;
+      const q = (p * 8 - e + back) / (back + on) / (0.25 + 0.65 * y);
+      return q >= 1 ? -1 : z < 0.25 ? 1 : z < 0.75 ? 1 - 2 * q : 2 * q - 1; }],
+    'LFO WALKS': [['WALK', 'PACES', 'STEPS'], (x, y, z, p) => { const n = count(y, 4), w = x < 0.25 ? 0 : x < 0.75 ? 1 : 2, l = walked[w + '.' + n] ||= walk(w, n), i = floor(p * n), f = p * n - i, a = l[i], b = l[i + 1]; return z < 0.25 ? a + (b - a) * hump(f, 0) : z < 0.75 ? a + (b - a) * f : a; }],
+  };
+})();
+for (const name in M.SLOW) {
+  const [axes, make] = M.SLOW[name]; let made = /** @type {Float32Array[] | null} */ (null);
+  const set = { name, cat: 'LFO', gen: '', dims: [3, 3, 3], axes, get frames() { return made ||= Array.from({ length: 27 }, (_, f) => Float32Array.from({ length: 256 }, (_, i) => make(f % 3 / 2, Math.floor(f / 3) % 3 / 2, Math.floor(f / 9) / 2, i / 256))); } };
+  M.GEN_SETS.push(set); M.TABLE_ROM.push(set);
+}
 // a set by name (the ROM's; a song's own are found by the caller first) read as stored at a point: X, Y and Z 0..127, phase 0..1
 M.cubeAt = (name, pos, posY, p = 0, posZ = 0) => { // (NAME, or a set itself: { frames, dims })
   const set = typeof name === 'object' ? name : M.TABLE_ROM.find(t => t.name === name) || M.TABLE_ROM[0]; if (!set || !set.frames.length) return 0;
@@ -1960,11 +2000,26 @@ M.loadSong = json => {
 };
 
 // ======================================================================= LFO shapes (pure; the engine uses them too)
+/** the middle of a turn moved early or late: P as the shape is asked for it, 0..1 (Synth.cpp lfoValue) @param {number} p @param {number} skew */
+const skewed = (p, skew) => { const c = 0.5 + skew / 200 * 0.98; return p < c ? p / c * 0.5 : 0.5 + (p - c) / (1 - c) * 0.5; };
+/** how far a line that bends has gone at X, as an MSEG's leg (Mseg.h) @param {number} x @param {number} bend */
+const bent = (x, bend) => { const k = bend / 100 * 6; return Math.abs(bend) < 0.1 ? x : (1 - Math.exp(-k * x)) / (1 - Math.exp(-k)); };
+// DRAWN's points at P, 0..1 of the turn, -1..1: the line into the first comes round from the last
+M.lfoPoints = (pts, p) => {
+  const x = p * 1000, n = pts.length;
+  let i = 0;
+  while (i < n && pts[i][0] <= x) ++i;
+  const a = pts[i > 0 ? i - 1 : n - 1], b = pts[i < n ? i : 0], x0 = a[0] - (i > 0 ? 0 : 1000), x1 = b[0] + (i < n ? 0 : 1000);
+  return (a[1] + (b[1] - a[1]) * (x1 > x0 ? bent((x - x0) / (x1 - x0), b[2] || 0) : 1)) / 100;
+};
+/** whether GLIDE rounds the shape as a whole (else it is how far each step glides) @param {Partial<Lfo>} L */
+const rounded = L => (L.glide || 0) > 0 && L.shape !== 12 && !(L.shape === 11 && !L.pts?.length);
 /** @param {LfoShape} L @param {number} rateAdd @param {LfoState} v @param {number} k @param {number} dt @param {number} bpm @returns {number} */
 function lfoValue(L, rateAdd, v, k, dt, bpm) {
   const div = L.div != null ? L.div : M.lfoDivOfSync(/** @type {number} */ (L.sync)), hz = div ? bpm / 60 / LFO_DIV_BEATS[div] : 0.02 * 2 ** (clamp(L.rate + rateAdd, L.rate < 0 ? M.LFO_RATE_LOW : 0, 127) / 127 * 12), off = (L.phase || 0) / 360;
-  const prev = (v.lfoPh[k] + off) % 1; v.lfoPh[k] = (v.lfoPh[k] + hz * dt) % 1; const p = (v.lfoPh[k] + off) % 1;
+  const prev = (v.lfoPh[k] + off) % 1; v.lfoPh[k] = (v.lfoPh[k] + hz * dt) % 1; let p = (v.lfoPh[k] + off) % 1;
   if (p < prev) { v.lfoHold[k + 2] = v.lfoHold[k]; v.lfoHold[k] = Math.random() * 2 - 1; }
+  if (L.skew) p = skewed(p, L.skew);
   let y;
   switch (L.shape) {
     case 0: y = Math.sin(2 * Math.PI * p); break;
@@ -1979,6 +2034,7 @@ function lfoValue(L, rateAdd, v, k, dt, bpm) {
     case 9: y = Math.abs(Math.sin(Math.PI * p)) * 2 - 1; break;
     case 10: y = (Math.exp(p * 4) - 1) / (Math.exp(4) - 1) * 2 - 1; break;
     case 11: { const st = L.steps || [], n = st.length;
+      if (L.pts?.length) { y = M.lfoPoints(L.pts, p); break; }
       if (!n) { y = M.tables[16][Math.floor(p * 256)]; break; }
       const x = p * n, i = Math.min(n - 1, Math.floor(x)), f = x - i, g = (L.glide || 0) / 100, cur = st[i] / 100, prev = st[(i + n - 1) % n] / 100;
       y = g > 0 && f < g ? prev + (cur - prev) * (f / g) : cur; break; }
@@ -1987,9 +2043,9 @@ function lfoValue(L, rateAdd, v, k, dt, bpm) {
   }
   // (a shape past 12 leaves y undefined, and the value NaN, as it always has)
   if (L.uni) y = (/** @type {number} */ (y) + 1) / 2;
-  return /** @type {number} */ (y) * (L.delay ? clamp(v.lfoT * 1000 / L.delay, 0, 1) : 1);
+  return /** @type {number} */ (y) * (L.delay ? clamp((v.lfoT * 1000 - (L.wait || 0)) / L.delay, 0, 1) : 1);
 }
-M.lfoShapeAt = (shape, p, L) => { const v = { lfoPh: [0], lfoHold: [0.6, 0, -0.4, 0], lfoT: 1 }; v.lfoPh[0] = p - 1e-9; return lfoValue(Object.assign({ rate: 0 }, L || {}, { shape, div: 0, delay: 0, uni: 0 }), 0, v, 0, 1e-9, 120); };
+M.lfoShapeAt = (shape, p, L) => { const v = { lfoPh: [0], lfoHold: [0.6, 0, -0.4, 0], lfoT: 1 }; v.lfoPh[0] = p - 1e-9; return lfoValue(Object.assign({ rate: 0 }, L || {}, { shape, div: 0, delay: 0, uni: 0, wait: 0 }), 0, v, 0, 1e-9, 120); };
 // an LFO's picture over `cycles` cycles, pts + 1 points: its shape, and for the random ones a stepped random line from a fixed
 // seed (the same picture every time: what the shape does, not the dice a voice throws)
 M.lfoPicture = (L, cycles, pts) => {
@@ -2001,9 +2057,16 @@ M.lfoPicture = (L, cycles, pts) => {
     const t = i / pts * cycles, c = Math.min(Math.floor(t), n - 1), p = t - c;
     if (!rand) { out.push(M.lfoShapeAt(shape, p % 1 || 0.0001, L)); continue; }
     const a = lv[c], b = lv[c + 1], g = (L.glide || 0) / 100;
+    if (L.phase) { const at = (p + L.phase / 360) % 1, over = p + L.phase / 360 >= 1 ? 1 : 0, from = lv[c + over], to = lv[(c + over + 1) % lv.length], s = L.skew ? skewed(at, L.skew) : at;
+      out.push(shape === 6 ? to : shape === 7 ? from + (to - from) * s * s * (3 - 2 * s) : g > 0 && s < g ? from + (to - from) * s / g : to); continue; }
     out.push(shape === 6 ? b : shape === 7 ? a + (b - a) * p * p * (3 - 2 * p) : g > 0 && p < g ? a + (b - a) * p / g : b);
   }
-  return out;
+  if (!rounded(L)) return out;
+  // (rounded: the lag as the engine's, gone round once already, so what is seen is how it goes on)
+  const tau = 0.35 * (/** @type {number} */ (L.glide) / 100) ** 2, a = 1 - Math.exp(-cycles / pts / tau), turn = Math.max(1, Math.round(pts / cycles));
+  let y = out[0];
+  if (!rand && !L.once) for (let r = 0; r < 4; ++r) for (let i = 0; i < turn; ++i) y += (out[Math.min(i, out.length - 1)] - y) * a;
+  return out.map(v => y += (v - y) * a);
 };
 /** @type {(x: number) => number[]} */
 const vowelArc = x => { // -1 (IY) .. +1 (UW) along the vowel arc

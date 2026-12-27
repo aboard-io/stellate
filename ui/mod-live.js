@@ -168,25 +168,15 @@ function bar(e) {
     if (n !== shown) { shown = n; now.style.transform = stands ? `translateY(-${n}%)` : `translateX(${n}%)`; }
   } };
 }
-/** a shape one line high: the line it has now, and a dot for each handle that is moved. An LFO's own line has a dot that runs along it */
+/** a shape one line high: the line it has now, and a dot for each handle that is moved */
 function strip(e) {
   if (!e.parts || !e.ghost) return null;
   const own = Object.entries(e.parts).map(([k, p]) => [k, p, moved(place(p))]).filter(q => q[2]);
-  const wave = e.parts.depth && /^(?:tracks\.(\d+)\.(?:patch|kit\.(\d+)))\.lfo\.(\d)\.depth$/.exec(place(e.parts.depth));
-  const t = wave && +wave[1], pad = wave?.[2] == null ? -1 : +wave[2], i = wave && +wave[3];
-  const runs = wave && M.song.tracks[t]?.mode !== 4 && V.sound({ t, pad })?.mod?.some(r => V.uses(r, V.LFOS[i]));
-  if (!own.length && !runs) return null;
-  const dot = runs && h('u', { class: 'run' });
-  if (dot) e.querySelector('.rg-shape').append(dot);
+  if (!own.length) return null;
   let turn = 0;
-  return { e, m: own[0]?.[2], off() { e.ghost(null); dot?.remove(); }, draw(time) {
-    if (dot) {
-      dot.hidden = time == null;
-      const l = time != null && sound(t, pad, time)[i];
-      if (l) { dot.style.left = (l.phase * 50).toFixed(1) + '%'; dot.style.bottom = (50 + l.value * 46).toFixed(1) + '%'; }
-    }
+  return { e, m: own[0][2], off() { e.ghost(null); }, draw(time) {
     // (a line of sixty points is drawn every other frame)
-    if (!own.length || time != null && ++turn % 2) return;
+    if (time != null && ++turn % 2) return;
     const far = {}, now = {};
     for (const [k, p, m] of own) {
       far[k] = m.far().map(p.shareOf);
@@ -292,7 +282,7 @@ W.S88ModLive = {
   get marks() { return marks.map(m => ({ e: m.e, id: m.m?.to.id })); },
   cube(at) {
     if (still.matches || !g) return null;
-    const [, t, of, , k] = at, voice = of === 'patch' && tells(performance.now()) && alive(M.status, t) && M.cubePos?.[t]?.[k];
+    const [, t, of, what, k] = at, voice = of === 'patch' && tells(performance.now()) && alive(M.status, t) && (what === 'lfo' ? M.status.lfoPos : M.cubePos)?.[t]?.[k];
     const own = KEYS.map(q => O.get(M.song, [...at, q]) ?? 0), m = KEYS.map(q => moved([...at, q].join('.')));
     if (!voice && (rests() || !m.some(Boolean))) return null;
     const now = due ? last : performance.now();

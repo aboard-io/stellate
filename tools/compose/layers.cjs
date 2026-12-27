@@ -38,7 +38,8 @@ const CHANGES = [['another chord in bar 4', { bars: '4', chords: 'Em' }], ['anot
   rows.push(['until a base plays', await cost(() => { const b = byHand(goals[0]); d.key('space', 'transport.play'); return b; })]);
   for (const [i, [name]] of CHANGES.entries()) rows.push([name, await cost(() => byHand(goals[i + 1]))]);
   await begin(); d.run('transport.stop'); hand.clear(); const app = [];
-  app.push(await cost(async () => { const h = C.help.next({ most: 1 })[0]; hand.press((hand.put('Offer', { box: () => ({ x: 120, y: 440, w: 280, h: 36 }), down: () => d.run(h.command, { ...h.args, chords: 'G C D G G C D G' }) }), 'Offer')); d.key('space', 'transport.play'); }));
+  app.push(await cost(async () => { const h = C.help.next({ most: 1 })[0] || first; // (help keeps still about an offer that was passed over)
+    hand.press((hand.put('Offer', { box: () => ({ x: 120, y: 440, w: 280, h: 36 }), down: () => d.run(h.command, { ...h.args, chords: 'G C D G G C D G' }) }), 'Offer')); d.key('space', 'transport.play'); }));
   for (const [, a] of CHANGES) app.push(await cost(async () => {
     const [from, to] = a.bars.split('-').map(Number), l = a.chords?.split(' ');
     if (l) l.forEach((c, i) => press('Chord of bar ' + (from + i), 80 + (from + i) * 160, 500, 'score.chord', { bars: from + i, chords: c }));

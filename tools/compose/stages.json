@@ -1,0 +1,30 @@
+{
+  "stages": {
+    "notes": {
+      "jobs": "Write a tune, grow it into a two-handed piece, lay a base and change your mind",
+      "play": ["tools/compose/hand-1.cjs", "tools/compose/layers.cjs", "tools/compose/person.cjs"],
+      "guest": "tools/compose/guest.cjs",
+      "ask": "You are a composer at a new music editor. Write a short two-handed piano piece of 8 to 16 bars, in any metre and key you like, the way you would really work: lay down a rough base, put a tune over it, listen in your head, then change your mind about at least three things and revise. Use both kinds of step: commands, and hand motions on the note grid."
+    },
+    "chords": {
+      "jobs": "Write a progression by hand and by typing, then change one chord, split one, swap two",
+      "play": ["tools/compose/chords.cjs"]
+    }
+  },
+  "wanted": {
+    "arrange": "Turn an eight-bar loop into a whole song; move the chorus; make a drop",
+    "drums": "Program a beat, vary bar four, add a fill, make it swing",
+    "mix": "Get a rough mix, duck the bass under the kick, put a voice in a space",
+    "sound": "Find a sound, change it to fit the song, make it move with an LFO",
+    "automation": "Open a filter over eight bars, then draw it again differently",
+    "find": "Find a sound, a song or a command by a vague idea of it, and take it in",
+    "words": "Write a verse, set it to a tune, change a line",
+    "record": "Play a part in, keep the best take, mend its timing",
+    "remix": "Take a song from one genre toward another",
+    "live": "Play a set live from clips and a controller",
+    "patching": "Patch a voice from an empty rack; find why it is silent",
+    "table": "Lay a tape loop on the table, set a clockwork to it, get it in time",
+    "learning": "Do a first lesson knowing nothing, then use it in a song of one's own",
+    "first": "Open the app for the first time and have eight bars playing"
+  }
+}

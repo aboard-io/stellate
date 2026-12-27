@@ -1,0 +1,10 @@
+without the offers motions 330.1 between 114.9 scrolls 41.6 idle 5 slips 12.9 minutes 7.5 left 0
+with the offers    motions 273.6 between 99.8 scrolls 41.3 idle 9.3 slips 11.5 minutes 6.7 left 0
+  1 289 learnt move run hands shape | let run on 1-2>3 1-2>3 4>6 10>12 11-12>13
+  2 261 learnt move twice shape run hands | let run on 1-2>3 1-2>3 3-4>5 9-10>11 18>20
+  3 262 learnt run hands move | let run on 2-3>4 1-2>3 4>6 11-12>13 18>20
+  4 257 learnt run twice move hands shape | let run on 2-3>4 1-2>3 3-4>5 9-10>11 11-12>13
+  5 256 learnt hands move twice run | let run on 1-2>3 3-4>5 1>2 1-2>3 3-4>5 9-10>11 18>20
+  6 313 learnt twice move shape run | let run on 2-3>4 6>10 9-10>11 12>14 18>20
+  7 263 learnt run twice move shape | let run on 1-2>3 1-2>3 9-10>11 11-12>13
+  8 288 learnt move twice run shape hands | let run on 1-2>3 3-4>5 1>2 2>4 3-4>5 6>10 11-12>13 18>20 18>20

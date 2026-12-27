@@ -33,6 +33,7 @@ enum DestField {
     F_SG_SPREAD, F_SG_BLEND, F_SG_STAGE, F_SG_INHALE, F_SG_WHISTLE, F_SG_WHARM,
     F_DRV_SPEED, F_DRV_VIB_DEPTH, F_DRV_VIB_SPEED, F_DRV_VIB_DELAY, F_DRV_PORTA, // the music driver's (section 24)
     F_OP_SUB, F_OP_DENS, F_OP_PMOD, F_LFO_GLIDE, // section 31: an operator's SUB, DENSITY and PITCH MOD; an LFO's GLIDE
+    F_LFO_Y, F_LFO_Z, F_LFO_SKEW, F_LFO_PHASE, // a CUBE LFO's other two ways; where the middle of its turn is, and where it starts
     // the track's
     F_T_LEVEL, F_T_PAN, F_T_SEND, F_T_EQ, F_T_INS, F_T_INSMIX, // (op: the send 0..2, the EQ band 0..3, the insert 0..2; sub: its parameter)
     F_T_PADMUTE, // a DRUMS track's pad (op: 0..15) silent from a step on: a lane's value 64 and up mutes it (Sequencer.cpp); no route moves it

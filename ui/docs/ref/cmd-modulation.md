@@ -36,18 +36,26 @@ Table: Commands on this page
 | [`lfo.delay`](#lfo-delay) | Sets how long an LFO takes to come in after a note starts. |
 | [`lfo.depth`](#lfo-depth) | Sets how much of an LFO reaches all of its routes. |
 | [`lfo.glide`](#lfo-glide) | Sets how much of each step an LFO spends on the way from the last one. |
+| [`lfo.phase`](#lfo-phase) | Where in its turn the LFO starts, in degrees. |
+| [`lfo.point`](#lfo-point) | Move a point of the shape, or bend the line that leads to it: at is its place in the turn, 0 to 1000. |
+| [`lfo.pointAdd`](#lfo-pointadd) | Put a point on the shape, at a place in the turn, 0 to 1000. |
+| [`lfo.pointRemove`](#lfo-pointremove) | Take a point off the shape. |
 | [`lfo.pos`](#lfo-pos) | Moves an LFO through its set of shapes. |
 | [`lfo.posY`](#lfo-posy) | Moves an LFO along the second side of its set. |
+| [`lfo.posZ`](#lfo-posz) | Where the LFO stands along its set's third side, for a set that has one. |
 | [`lfo.put`](#lfo-put) | Sets several settings of an LFO at once. |
 | [`lfo.rate`](#lfo-rate) | Sets the speed of a free LFO. |
 | [`lfo.record`](#lfo-record) | Keeps a movement of an LFO's place in its set as a path that loops. |
 | [`lfo.retrig`](#lfo-retrig) | Chooses whether an LFO starts its cycle again with each note. |
+| [`lfo.runs`](#lfo-runs) | Whether the LFO starts with each note, turns once, runs free, or is one for all the notes. |
 | [`lfo.shape`](#lfo-shape) | Chooses the shape of an LFO. |
+| [`lfo.skew`](#lfo-skew) | The middle of the turn, earlier or later. A square's width. |
 | [`lfo.step`](#lfo-step) | Sets the level of one step of a drawn LFO. |
 | [`lfo.steps`](#lfo-steps) | Sets how many steps a drawn LFO has. |
 | [`lfo.sync`](#lfo-sync) | Ties the length of an LFO's cycle to the tempo, or leaves it free. |
 | [`lfo.table`](#lfo-table) | Chooses the wavetable set that an LFO reads its shape from. |
 | [`lfo.uni`](#lfo-uni) | Switches an LFO between two ranges: from -1 to 1 around the value, or from 0 to 1 on one side of it. |
+| [`lfo.wait`](#lfo-wait) | How long after the note the LFO begins. |
 | [`lfo.wander`](#lfo-wander) | Makes a path that wanders slowly around an LFO's place in its set, and routes it to the LFO's shape. |
 | [`mod.add`](#mod-add) | Adds a route from LFO 1 to the first destination of a group, with an amount of 0. |
 | [`mod.amt`](#mod-amt) | Sets how far a route moves its destination. |
@@ -736,6 +744,78 @@ song.tracks[2].patch.lfo[0].glide: was 0, now 60
 
 See also: [`lfo.step`](cmd-modulation.md#lfo-step), [`lfo.shape`](cmd-modulation.md#lfo-shape).
 
+## lfo.phase
+
+```text
+lfo.phase k=WHOLE value=NUMBER
+```
+
+Where in its turn the LFO starts, in degrees.
+
+Table: Arguments of lfo.phase
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  |  |
+| `value` | number | Yes | 0 to 360 |  |  |
+
+See also: [`lfo.depth`](cmd-modulation.md#lfo-depth), [`lfo.glide`](cmd-modulation.md#lfo-glide), [`lfo.point`](cmd-modulation.md#lfo-point), [`lfo.pointAdd`](cmd-modulation.md#lfo-pointadd).
+
+## lfo.point
+
+```text
+lfo.point k=WHOLE i=WHOLE [at=NUMBER] [level=NUMBER] [bend=NUMBER]
+```
+
+Move a point of the shape, or bend the line that leads to it: at is its place in the turn, 0 to 1000.
+
+Table: Arguments of lfo.point
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  |  |
+| `at` | number | No |  |  |  |
+| `level` | number | No |  |  |  |
+| `bend` | number | No |  |  |  |
+
+See also: [`lfo.glide`](cmd-modulation.md#lfo-glide), [`lfo.phase`](cmd-modulation.md#lfo-phase), [`lfo.pointAdd`](cmd-modulation.md#lfo-pointadd), [`lfo.pointRemove`](cmd-modulation.md#lfo-pointremove).
+
+## lfo.pointAdd
+
+```text
+lfo.pointAdd k=WHOLE at=NUMBER [level=NUMBER]
+```
+
+Put a point on the shape, at a place in the turn, 0 to 1000.
+
+Table: Arguments of lfo.pointAdd
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  |  |
+| `at` | number | Yes |  |  |  |
+| `level` | number | No |  |  |  |
+
+See also: [`lfo.phase`](cmd-modulation.md#lfo-phase), [`lfo.point`](cmd-modulation.md#lfo-point), [`lfo.pointRemove`](cmd-modulation.md#lfo-pointremove), [`lfo.pos`](cmd-modulation.md#lfo-pos).
+
+## lfo.pointRemove
+
+```text
+lfo.pointRemove k=WHOLE i=WHOLE
+```
+
+Take a point off the shape.
+
+Table: Arguments of lfo.pointRemove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  |  |
+
+See also: [`lfo.point`](cmd-modulation.md#lfo-point), [`lfo.pointAdd`](cmd-modulation.md#lfo-pointadd), [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.posY`](cmd-modulation.md#lfo-posy).
+
 ## lfo.pos
 
 ```text
@@ -793,6 +873,23 @@ song.tracks[2].patch.lfo[0].posY: was 0, now 64
 ```
 
 See also: [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.table`](cmd-modulation.md#lfo-table).
+
+## lfo.posZ
+
+```text
+lfo.posZ k=WHOLE value=NUMBER
+```
+
+Where the LFO stands along its set's third side, for a set that has one.
+
+Table: Arguments of lfo.posZ
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  |  |
+| `value` | number | Yes | 0 to 127 |  |  |
+
+See also: [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.posY`](cmd-modulation.md#lfo-posy), [`lfo.put`](cmd-modulation.md#lfo-put), [`lfo.rate`](cmd-modulation.md#lfo-rate).
 
 ## lfo.put
 
@@ -914,6 +1011,23 @@ song.tracks[2].patch.lfo[0].retrig: was 1, now 0
 
 See also: [`lfo.sync`](cmd-modulation.md#lfo-sync), [`lfo.uni`](cmd-modulation.md#lfo-uni).
 
+## lfo.runs
+
+```text
+lfo.runs k=WHOLE how=TEXT
+```
+
+Whether the LFO starts with each note, turns once, runs free, or is one for all the notes.
+
+Table: Arguments of lfo.runs
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  |  |
+| `how` | string | Yes |  |  |  |
+
+See also: [`lfo.record`](cmd-modulation.md#lfo-record), [`lfo.retrig`](cmd-modulation.md#lfo-retrig), [`lfo.shape`](cmd-modulation.md#lfo-shape), [`lfo.skew`](cmd-modulation.md#lfo-skew).
+
 ## lfo.shape
 
 ```text
@@ -941,6 +1055,23 @@ song.tracks[2].patch.lfo[0].pos: was 0, now 63.5
 ```
 
 See also: [`lfo.sync`](cmd-modulation.md#lfo-sync), [`lfo.rate`](cmd-modulation.md#lfo-rate), [`lfo.step`](cmd-modulation.md#lfo-step), [Modulation](../modulation.md#an-lfo-in-a-script).
+
+## lfo.skew
+
+```text
+lfo.skew k=WHOLE value=NUMBER
+```
+
+The middle of the turn, earlier or later. A square's width.
+
+Table: Arguments of lfo.skew
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  |  |
+| `value` | number | Yes | -100 to 100 |  |  |
+
+See also: [`lfo.runs`](cmd-modulation.md#lfo-runs), [`lfo.shape`](cmd-modulation.md#lfo-shape), [`lfo.step`](cmd-modulation.md#lfo-step), [`lfo.steps`](cmd-modulation.md#lfo-steps).
 
 ## lfo.step
 
@@ -1079,6 +1210,23 @@ song.tracks[2].patch.lfo[0].uni: was 0, now 1
 ```
 
 See also: [`mod.amt`](cmd-modulation.md#mod-amt), [`lfo.depth`](cmd-modulation.md#lfo-depth).
+
+## lfo.wait
+
+```text
+lfo.wait k=WHOLE value=NUMBER
+```
+
+How long after the note the LFO begins.
+
+Table: Arguments of lfo.wait
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  |  |
+| `value` | number | Yes | 0 to 5000 |  |  |
+
+See also: [`lfo.table`](cmd-modulation.md#lfo-table), [`lfo.uni`](cmd-modulation.md#lfo-uni), [`lfo.wander`](cmd-modulation.md#lfo-wander).
 
 ## lfo.wander
 

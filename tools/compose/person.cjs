@@ -84,11 +84,10 @@ else (async () => {
   // (the page's own files are read too: what cannot be parsed there is not seen by the desk)
   const { execFileSync } = require('child_process'), path = require('path'), root = path.join(__dirname, '../..');
   for (const f of execFileSync('git', ['diff', '--diff-filter=d', '--name-only', 'HEAD', '--', 'ui/*.js'], { cwd: root }).toString().split('\n').filter(Boolean)) try { execFileSync(process.execPath, ['--check', path.join(root, f)], { stdio: 'pipe' }); } catch (e) { console.log('THE PAGE WOULD NOT START: ' + String(e.stderr).split('\n').slice(0, 5).join(' ')); }
-  const jobs = [1, 2, 3, 4, 5, 6, 7, 8].flatMap(s => [0, 1].map(h => [s, h])), out = [], from = Date.now();
+  const jobs = [1, 2, 3, 4, 5, 6, 7, 8].flatMap(s => [0, 1].map(h => [s, h])), out = [];
   await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift());) out.push(await new Promise(f => { const p = spawn(process.execPath, [__filename], { env: { ...process.env, SEED: j[0], HELP: j[1] } }); let s = ''; p.stdout.on('data', x => { s += x; }); p.on('close', () => { const l = s.trim().split('\n').findLast(x => x[0] === '{'); f(l ? JSON.parse(l) : { bad: s.slice(-600) }); }); })); }));
   for (const q of out.filter(x => x.bad)) console.log(q.bad);
   const mean = (l, k) => Math.round(l.reduce((v, x) => v + x[k], 0) / l.length * 10) / 10;
   for (const h of [false, true]) { const l = out.filter(x => x.help === h); if (l.length) console.log(h ? 'with the offers   ' : 'without the offers', ...['motions', 'between', 'scrolls', 'idle', 'slips', 'minutes', 'left'].map(k => `${k} ${mean(l, k)}`)); }
   for (const q of out.filter(x => x.help).sort((a, b) => a.seed - b.seed)) console.log(' ', q.seed, q.motions, 'learnt', q.learnt.join(' ') || 'nothing', '| let run on', q.took.join(' ') || 'nothing');
-  console.log(((Date.now() - from) / 1000).toFixed(1) + ' s');
 })();

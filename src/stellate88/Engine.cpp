@@ -1649,7 +1649,7 @@ void Engine::voiceShow(int t) {
     st.lfoRun[t] = vi >= 0;
     if (vi >= 0) for (int k = 0; k < 4; ++k) {
         const auto& v = voices[size_t(t * numVoices + vi)];
-        const double at = v.lfoPh[k] + double(P.lfo[size_t(k)].phase);
+        const double at = v.lfoPh[k] + double(P.lfo[size_t(k)].phase) / 360;
         st.lfoNow[t][k][0] = float(at - std::floor(at));
         st.lfoNow[t][k][1] = v.lfoNow[k];
     }
@@ -1658,10 +1658,12 @@ void Engine::voiceShow(int t) {
         const int place = lfoPlace(L.shape);
         st.lfoOn[t][k] = vi >= 0 && (L.shape == LFO_CUBE || place >= 0);
         if (!st.lfoOn[t][k]) continue;
-        const float add = voices[size_t(t * numVoices + vi)].lfoPosAdd[k];
+        const Voice& v = voices[size_t(t * numVoices + vi)];
+        const Lfo& Z = patchOf(v).lfo[size_t(k)]; // (its own copy: with what the routes make of Y and Z)
+        const float add = v.lfoPosAdd[k];
         st.lfoPos[t][k][0] = clampf((L.shape == LFO_CUBE ? L.pos : float(place) * 127.f / 8.f) + add, 0, 127);
-        st.lfoPos[t][k][1] = L.shape == LFO_CUBE ? L.posY : 0.f;
-        st.lfoPos[t][k][2] = L.shape == LFO_CUBE ? L.posZ : 0.f;
+        st.lfoPos[t][k][1] = L.shape == LFO_CUBE ? Z.posY : 0.f;
+        st.lfoPos[t][k][2] = L.shape == LFO_CUBE ? Z.posZ : 0.f;
     }
     for (int k = 0; k < numOps && k < 4; ++k) { // (every cube operator's place, for SOUND's cards)
         st.cubeOn[t][k] = vi >= 0 && P.ops[size_t(k)].type == OP_TABLE;

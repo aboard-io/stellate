@@ -59,6 +59,7 @@ Table: Commands on this page
 | [`song.tuning`](#song-tuning) | Chooses the tuning of the whole song from the list that comes with STELLATE. |
 | [`song.zoom`](#song-zoom) | Makes the bars of the song wider or narrower. |
 | [`tempo.clear`](#tempo-clear) | Makes the tempo one all through: it takes away every point of the curve and the swell. |
+| [`tempo.here`](#tempo-here) | The tempo at a bar, or where the song is. A tempo line keeps its shape: all of it is faster or slower by as much. |
 | [`tempo.point`](#tempo-point) | Puts a point on the tempo curve: the tempo at a bar. |
 | [`tempo.pointDel`](#tempo-pointdel) | Takes a point out of the tempo curve. |
 | [`tempo.points`](#tempo-points) | Draws the whole tempo curve at once, in place of the one there is. |
@@ -1275,6 +1276,23 @@ say song.tempo
 ```
 
 See also: [`tempo.points`](cmd-song.md#tempo-points), [`song.swell`](cmd-song.md#song-swell).
+
+## tempo.here
+
+```text
+tempo.here value=NUMBER [bar=NUMBER]
+```
+
+The tempo at a bar, or where the song is. A tempo line keeps its shape: all of it is faster or slower by as much.
+
+Table: Arguments of tempo.here
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes |  |  |  |
+| `bar` | number | No |  |  |  |
+
+See also: [`tempo.clear`](cmd-song.md#tempo-clear), [`tempo.point`](cmd-song.md#tempo-point), [`tempo.pointDel`](cmd-song.md#tempo-pointdel).
 
 ## tempo.point
 

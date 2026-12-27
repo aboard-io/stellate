@@ -38,6 +38,7 @@ struct WaveSet {
     struct Pending;                    // a card's set: its frames as stored, worked out when a song first uses it
     std::shared_ptr<Pending> pending;
     void ensure() const;               // (from resolveTables, off the audio thread; once)
+    void ensureRaw() const;            // its frames alone, for an LFO: of a set that is worked out, a tenth of the memory
     bool ready() const { return mips != nullptr; }
     // (Pieces.h) where its frames are in tables.wav's data, in bytes, when they were left there: they are asked for when a
     // song uses the set, let go once its mips are made, and the mips when no song has it. -1: they came with the rest
