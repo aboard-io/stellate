@@ -56,6 +56,12 @@ try {
     await covered('left');
     await left.press('Space');
     await covered(null);
+    // (it opens on the chosen track, the recorded voice, which no note is heard on)
+    const folded = !await part('track').isVisible();
+    if (folded) await part('more').tap();
+    await part('track').click();
+    await p.getByRole('menuitemradio', { name: 'KEYS' }).or(p.getByRole('menuitem', { name: 'KEYS' })).first().click();
+    if (folded) await part('more').tap();
     await part('rain').press('End');
     const t = Number(await p.locator('.wx').getAttribute('data-track'));
     await p.waitForFunction(t => S88App.inserts(S88.song.tracks[t])

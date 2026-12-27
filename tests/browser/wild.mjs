@@ -13,7 +13,9 @@ try {
     const str=s=>{ const n=m.lengthBytesUTF8(s)+1, q=m._malloc(n); m.stringToUTF8(s,q,n); return q; };
     const call=(c,...a)=>{ const x=str(c), y=str(JSON.stringify(a)), r=m._s88_call(x,y), s=m.UTF8ToString(r); m._free(x); m._free(y); try { return JSON.parse(s); } catch { return s; } };
     m._s88_init(SR,N);
-    for (const [fn,j,w] of [['_s88_load_library','samples.json','samples.wav'],['_s88_load_tables','tables.json','tables.wav']]) { const t=str(await text(j)), d=await bytes(w), q=m._malloc(d.length); m.HEAPU8.set(d,q); m[fn](t,q,d.length); m._free(q); m._free(t); }
+    // (the lists, and then the pieces of the files that a song reads: the files do not fit whole in the engine's 64 MB, tests/banks.mjs)
+    const P=window.S88Engine.pieces(m), file=async(j,w)=>({json:await text(j),buf:await bytes(w)}), read=P.open({lib:await file('samples.json','samples.wav'),tables:await file('tables.json','tables.wav'),cards:[]}), raw=m._s88_call;
+    m._s88_call=(x,y)=>P.run(read,()=>raw(x,y));
     const run=secs=>{ let e=0,n=0,peak=0,bad=0; for (let t=0;t<secs*SR;t+=N) { m._s88_process(N); for (const at of [m._s88_out_left(),m._s88_out_right()]) for (let i=0;i<N;i++) { const x=m.HEAPF32[(at>>2)+i]; if (!Number.isFinite(x)) bad++; else { e+=x*x; peak=Math.max(peak,Math.abs(x)); } n++; } } return {rms:Math.sqrt(e/n),peak,bad}; };
     const M=window.S88, got=[], base=await J('songs/init.json'), kinds=x=>x.ops.some(o=>o.type==='WILD'||o.type==='NET');
     const hear=(name,patch,key)=>{ const s=JSON.parse(JSON.stringify(base)); s.tracks=[M.newTrack(0,{patch:M.patch(patch)})]; call('setSong',JSON.stringify(s)); run(.1); call('noteOn',0,key,100); const on=run(2); call('noteOff',0,key); run(12); got.push({name,...on,after:run(.5).rms}); };
