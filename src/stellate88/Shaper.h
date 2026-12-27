@@ -16,6 +16,7 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include <type_traits>
 #include "Simd.h"
 namespace s88 {
 
@@ -231,23 +232,30 @@ private:
 class Shaper {
 public:
     void prepare(double sr) { o.prepare(sr); reset(); }
-    void reset() { o.reset(); for (double& x : last) x = 0; }
+    void reset() { o.reset(); for (double& x : last) x = 0; whose = nullptr; }
     // in[2] through f(in * gain + bias); dry[2], beside[2] as late as the wet is
     template <class C> void run(const C& curve, const float* in, const float* beside, double gain, double bias, float* wet, float* dry) {
         simd::f4 v[4];
         o.up(simd::f4 { in[0], in[1], beside[0], beside[1] }, v);
         // two frames of two channels at once: x the samples, y the ones before them
-        simd::d4 before = { last[0], last[1], 0, 0 };
+        simd::d4 before = { last[0], last[1], 0, 0 }, Fb = { lastF[0], lastF[1], 0, 0 };
+        // (the antiderivative at the sample before is the last one worked out: kept from frame to frame, and from call to call
+        // while the curve is the same one)
+        if (!std::is_empty<C>::value || whose != &mark<C>) { Fb = curve.F(before); whose = &mark<C>; }
         for (int i = 0; i < o.times; i += 2) {
             const simd::f4 two { v[i][0], v[i][1], v[i + 1][0], v[i + 1][1] };
             const simd::d4 x = simd::tod(two) * gain + bias, y = { before[0], before[1], x[0], x[1] }, step = x - y, mid = 0.5 * (x + y);
             const auto far = simd::abs(step) > 1e-3; // (nearer, the mean is the middle's: no digits lost)
-            const simd::f4 out = simd::tof(simd::sel(far, (curve.F(x) - curve.F(y)) / simd::sel(far, step, curve::all(1)), curve.f(mid)) + curve.plus(mid));
+            const simd::d4 Fx = curve.F(x), Fy = { Fb[0], Fb[1], Fx[0], Fx[1] };
+            const simd::d4 mean = simd::all(far) ? (Fx - Fy) / step : simd::sel(far, (Fx - Fy) / simd::sel(far, step, curve::all(1)), curve.f(mid));
+            const simd::f4 out = simd::tof(mean + curve.plus(mid));
             v[i] = simd::f4 { out[0], out[1], v[i][2], v[i][3] };
             v[i + 1] = simd::f4 { out[2], out[3], v[i + 1][2], v[i + 1][3] };
             before = simd::d4 { x[2], x[3], 0, 0 };
+            Fb = simd::d4 { Fx[2], Fx[3], 0, 0 };
         }
         last[0] = before[0]; last[1] = before[1];
+        lastF[0] = Fb[0]; lastF[1] = Fb[1];
         const simd::f4 out = o.down(v);
         wet[0] = out[0]; wet[1] = out[1]; dry[0] = out[2]; dry[1] = out[3];
     }
@@ -255,6 +263,8 @@ public:
 
 private:
     Over4 o;
-    double last[2] = {};
+    template <class C> static constexpr char mark = 0;
+    double last[2] = {}, lastF[2] = {};
+    const char* whose = nullptr; // (the curve lastF is of)
 };
 } // namespace s88

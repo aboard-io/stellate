@@ -39,6 +39,7 @@ inline i4 sel(i4 m, i4 a, i4 b) { return m ? a : b; }
 inline bool any(i4 m) { return (m[0] | m[1] | m[2] | m[3]) != 0; }
 inline bool any(m4 m) { return (m[0] | m[1] | m[2] | m[3]) != 0; }
 inline bool all(i4 m) { return (m[0] & m[1] & m[2] & m[3]) != 0; }
+inline bool all(m4 m) { return (m[0] & m[1] & m[2] & m[3]) != 0; }
 } // namespace simd
 } // namespace s88
 #else
