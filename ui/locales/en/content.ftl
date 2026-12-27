@@ -704,3 +704,275 @@ rap-style-grime = Quick eighths and sixteenths, straight ahead
 rap-style-double-time = Sixteenths without a break
 # What a way to rap is: spoken.
 rap-style-spoken = Talk, free of the beat
+# A preset of the sequencer FROGS.
+frogs-p-pond = Pond
+# A preset of the sequencer FROGS.
+frogs-p-three = Three
+# A preset of the sequencer FROGS.
+frogs-p-banks = Two banks
+# A preset of the sequencer FROGS.
+frogs-p-rain = After rain
+# A preset of the sequencer TIDE.
+tide-p-cove = Cove
+# A preset of the sequencer TIDE.
+tide-p-steps = Steps
+# A preset of the sequencer TIDE.
+tide-p-shingle = Shingle
+# A preset of the sequencer TIDE.
+tide-p-spring = Spring tide
+# A preset of the sequencer PURL, called after knitting.
+purl-p-cable = Cable
+# A preset of the sequencer PURL, called after knitting.
+purl-p-rib = Spiral rib
+# A preset of the sequencer PURL, called after knitting.
+purl-p-lace = Lace
+# A preset of the sequencer PURL, called after knitting.
+purl-p-moss = Moss stitch
+# A preset of the sequencer PROOF.
+proof-p-triangle = Triangle
+# A preset of the sequencer PROOF.
+proof-p-primes = Primes
+# A preset of the sequencer PROOF.
+proof-p-root = Square root
+# A preset of the sequencer PROOF.
+proof-p-infinity = Infinity
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-lullaby = Lullaby
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-tune = A tune
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-three = Three against four
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-beat = A beat
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-apart = Drifting apart
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-five = Five against eight
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-empty = Empty plate
+# A sound of the SEXTANT.
+sextant-p-glass-tines = Glass Tines
+# A sound of the SEXTANT.
+sextant-p-night-tram = Night Tram
+# A sound of the SEXTANT.
+sextant-p-felt-upright = Felt Upright
+# A sound of the SEXTANT.
+sextant-p-toy-clavier = Toy Clavier
+# A sound of the SEXTANT.
+sextant-p-harbour-bell = Harbour Bell
+# A sound of the SEXTANT.
+sextant-p-ice-cubes = Ice Cubes
+# A sound of the SEXTANT.
+sextant-p-tin-carillon = Tin Carillon
+# A sound of the SEXTANT.
+sextant-p-temple-bowl = Temple Bowl
+# A sound of the SEXTANT.
+sextant-p-rubber-boot = Rubber Boot
+# A sound of the SEXTANT.
+sextant-p-slate = Slate
+# A sound of the SEXTANT.
+sextant-p-knuckle = Knuckle
+# A sound of the SEXTANT.
+sextant-p-submarine = Submarine
+# A sound of the SEXTANT.
+sextant-p-wire-harp = Wire Harp
+# A sound of the SEXTANT.
+sextant-p-kite-string = Kite String
+# A sound of the SEXTANT.
+sextant-p-oak-bars = Oak Bars
+# A sound of the SEXTANT.
+sextant-p-thumb-tin = Thumb Tin
+# A sound of the SEXTANT.
+sextant-p-cold-bow = Cold Bow
+# A sound of the SEXTANT.
+sextant-p-wide-meadow = Wide Meadow
+# A sound of the SEXTANT.
+sextant-p-paper-choir = Paper Choir
+# A sound of the SEXTANT.
+sextant-p-rosin = Rosin
+# A sound of the SEXTANT.
+sextant-p-tin-horns = Tin Horns
+# A sound of the SEXTANT.
+sextant-p-fog-signal = Fog Signal
+# A sound of the SEXTANT.
+sextant-p-bottle-row = Bottle Row
+# A sound of the SEXTANT.
+sextant-p-reed-stove = Reed Stove
+# A sound of the SEXTANT.
+sextant-p-cellar-door = Cellar Door
+# A sound of the SEXTANT.
+sextant-p-cutlery-tray = Cutlery Tray
+# A sound of the SEXTANT.
+sextant-p-wet-snare = Wet Snare
+# A sound of the SEXTANT.
+sextant-p-hollow-log = Hollow Log
+# A sound of the SEXTANT.
+sextant-p-slow-satellite = Slow Satellite
+# A sound of the SEXTANT.
+sextant-p-broken-fridge = Broken Fridge
+# A sound of the SEXTANT.
+sextant-p-ring-road = Ring Road
+# A sound of the SEXTANT.
+sextant-p-moths-at-a-lamp = Moths at a Lamp
+# A fork.
+fork-preset-dinner = Dinner fork
+# A fork.
+fork-preset-salad = Salad fork
+# A fork.
+fork-preset-carving = Carving fork
+# A fork.
+fork-preset-bent = The bent one
+# A fork.
+fork-preset-toy = Doll's fork
+# What a tuning is: JUST.
+tuning-about-just = The simplest ratios in reach, mixed: threes, fives and sevens. Two voices a simple ratio apart share harmonics, so they lock and stop beating.
+# What a tuning is: FIVE-LIMIT.
+tuning-about-ptolemy = Twelve notes from twos, threes and fives. The thirds and sixths are smooth; other keys would not be.
+# What a tuning is: PYTHAGOREAN.
+tuning-about-pythagoras = Nothing but pure fifths, stacked. The fifths are still; the thirds are wide and beat.
+# What a tuning is: SEVENS.
+tuning-about-septimal = Twelve notes with sevens in them: a low third, a low seventh and a wide second that no piano has.
+# What a tuning is: OVERTONES.
+tuning-about-harmonic = The harmonics of one string, 1 to 32 of them, over a root three octaves down. Any set of them fuses into one sound.
+# What a tuning is: UNDERTONES.
+tuning-about-undertone = Overtones upside down: one high note divided by 1, 2, 3 and on. The voices share a harmonic, not a root.
+# What a tuning is: PRIMES.
+tuning-about-primes = Harmonics 17, 19, 23, 29 and 31 brought down into one octave. With plain waves it is a slow crowd of beats that changes as you move your head.
+# What a tuning is: YOUNG'S PIANO.
+tuning-about-welltuned = The twelve notes La Monte Young tuned a piano to in 1964: threes and sevens and nothing else. No fives, so no ordinary thirds.
+# What a tuning is: PARTCH, 43.
+tuning-about-partch = Harry Partch's forty-three steps to the octave, from ratios up to eleven. He built instruments to play them.
+# What a tuning is: TWENTY-TWO SHRUTI.
+tuning-about-shruti = The twenty-two places in the octave of North Indian theory, as whole-number ratios. A raga takes five to seven. Players do not all agree on the figures.
+# What a tuning is: NEUTRAL SECONDS.
+tuning-about-rast = A scale with thirds and sevenths halfway between major and minor, near the Arabic rast. Players place them by ear, and by city.
+# What a tuning is: SLENDRO.
+tuning-about-slendro = Five nearly even steps, one of the two gamelan scales of Java and Bali. No two gamelans are tuned alike; this is one of them, roughly.
+# What a tuning is: PELOG.
+tuning-about-pelog = The other gamelan scale: seven uneven steps, small ones beside large. Roughly, as one set has it.
+# What a tuning is: TWELVE EQUAL.
+tuning-about-et12 = The piano's. Every interval but the octave is a little out: listen for the slow beating in the thirds.
+# What a tuning is: MEANTONE.
+tuning-about-meantone = The keyboard of the 1500s and 1600s. Its major thirds are pure and its fifths give way a little, but one, the wolf, howls.
+# What a tuning is: NINETEEN EQUAL.
+tuning-about-et19 = Nineteen even steps. Its minor third is almost pure, and the black keys come in twos.
+# What a tuning is: QUARTER TONES.
+tuning-about-et24 = The piano's twelve and the twelve between them.
+# What a tuning is: THIRTY-ONE EQUAL.
+tuning-about-et31 = Thirty-one even steps: fine thirds and a true-sounding seventh, in every key. Huygens worked it out in the 1600s.
+# What a tuning is: SEVEN EQUAL.
+tuning-about-et7 = Seven even steps, near some Thai and West African tunings. Every third is neutral.
+# What a tuning is: BOHLEN-PIERCE.
+tuning-about-bohlen = Thirteen steps to a twelfth, 3/1, instead of an octave. It is made of odd harmonics: try it with hollow waves.
+# What a tuning is: CARLOS ALPHA.
+tuning-about-alpha = Wendy Carlos's steps of 78 cents: good thirds and fifths, and no octave anywhere.
+# What a tuning is: GOLDEN.
+tuning-about-golden = Everything from the golden ratio, 833 cents. Its sums and differences are its own notes again, so ring modulation stays in tune.
+# What a tuning is: NEAR UNISONS.
+tuning-about-unisons = One note, and that note a few cents off, over again at the fifth and the octaves. All the movement is beating.
+# What a drone is, in the Drone Lab: TANPURA.
+drone-about-tanpura = Root and fifth, plucked by nobody, buzzing upward.
+# What a drone is, in the Drone Lab: HARMONIUM.
+drone-about-harmonium = Free reeds and a hand on the bellows.
+# What a drone is, in the Drone Lab: BAGPIPES.
+drone-about-pipes = Two drones and a chanter with no one to stop them.
+# What a drone is, in the Drone Lab: HURDY-GURDY.
+drone-about-hurdy = A rosined wheel, and the trompette rattling in time.
+# What a drone is, in the Drone Lab: SLOW STRINGS.
+drone-about-strings = A section that never changes its bow.
+# What a drone is, in the Drone Lab: BOWED CYMBAL.
+drone-about-bowed = Metal that sings when it is stroked slowly.
+# What a drone is, in the Drone Lab: SPECTRAL CHOIR.
+drone-about-choir = Vowels held and slowly changed.
+# What a drone is, in the Drone Lab: LOW MONKS.
+drone-about-monks = One syllable, an octave under where you can sing.
+# What a drone is, in the Drone Lab: THROAT SINGING.
+drone-about-throat = One held note, and a whistle climbing its harmonics.
+# What a drone is, in the Drone Lab: THE LUNG.
+drone-about-lung = In, and out, and in.
+# What a drone is, in the Drone Lab: DIDGERIDOO.
+drone-about-didj = A hollow branch, and a mouth moving at the end of it.
+# What a drone is, in the Drone Lab: GLASS CATHEDRAL.
+drone-about-glass = High glassy voices in a large space.
+# What a drone is, in the Drone Lab: SINGING BOWLS.
+drone-about-bowls = Four bowls, each beating against itself.
+# What a drone is, in the Drone Lab: BRONZE SHADOW.
+drone-about-bronze = A gamelan heard through a wall, long after.
+# What a drone is, in the Drone Lab: LONG WIRES.
+drone-about-wires = Fence wire in the wind, a mile of it.
+# What a drone is, in the Drone Lab: MUSIC BOX, STOPPED.
+drone-about-tines = The comb still ringing after the drum has gone round.
+# What a drone is, in the Drone Lab: CABINET 55.
+drone-about-cab55 = Low oscillators drifting against each other through fixed bands.
+# What a drone is, in the Drone Lab: SUPER UNISON.
+drone-about-unison = One note, four times, never quite.
+# What a drone is, in the Drone Lab: TRANSFORMER.
+drone-about-hum = The substation at the end of the road.
+# What a drone is, in the Drone Lab: AMP HOWL.
+drone-about-amp = A guitar left leaning on the speaker.
+# What a drone is, in the Drone Lab: SHORTWAVE.
+drone-about-radio = Between two stations, at night.
+# What a drone is, in the Drone Lab: FOLDED DRIFT.
+drone-about-west = FM voices that bend one another, slowly and then not.
+# What a drone is, in the Drone Lab: SURF.
+drone-about-surf = No notes. Brown noise coming in, white noise going out.
+# What a drone is, in the Drone Lab: WIND IN A DOORWAY.
+drone-about-wind = Air finding a note, and losing it.
+# What a drone is, in the Drone Lab: RAIN ON TIN.
+drone-about-tin = Blue noise in short lengths of pipe.
+# What a drone is, in the Drone Lab: CICADAS.
+drone-about-cicadas = August, all of it at once.
+# What a drone is, in the Drone Lab: PACK ICE.
+drone-about-ice = Slow, very large, and moving.
+# What a drone is, in the Drone Lab: ENGINE ROOM.
+drone-about-engine = Below decks, a long way from land.
+# What a drone is, in the Drone Lab: MOTORIK.
+drone-about-motorik = A drone with somewhere to be.
+# What a drone is, in the Drone Lab: ENDLESS RISE.
+drone-about-rise = It goes up. It has always been going up.
+# What a drone is, in the Drone Lab: NO INPUT.
+drone-about-noinput = A mixer plugged into itself.
+# What a drone is, in the Drone Lab: LOST TAPE.
+drone-about-tape = The same bar for forty years, a little less of it each time.
+# What a drone is, in the Drone Lab: SINE ROOM.
+drone-about-sines = Four sines and a room. Move your head.
+# What a drone is, in the Drone Lab: SUBTERRANEAN.
+drone-about-sub = Almost all below the bass.
+# What a drone is, in the Drone Lab: WANDERING RATIOS.
+drone-about-wander = Four voices looking for a chord. They find one, and leave.
+# What a drone is, in the Drone Lab: COLOURED DUST.
+drone-about-dust = The noise is the instrument: it goes from brown to violet and back.
+# What a drone is, in the Drone Lab: PLANETS.
+drone-about-planets = Four of them, near ones quick and far ones slow, and you are the sun.
+# What a drone is, in the Drone Lab: COMET.
+drone-about-comet = Three hold still in the dark. The fourth comes in, whips round your ears, and is gone.
+# What a drone is, in the Drone Lab: HORNETS.
+drone-about-hornets = Four of them, cross, at arm's length.
+# What a drone is, in the Drone Lab: CAROUSEL.
+drone-about-carousel = A chord on a turntable, with you at the middle of it.
+# What a drone is, in the Drone Lab: MOTHS.
+drone-about-moths = Soft noise circling a light you cannot see, each on a path that itself turns.
+# A patch of the MODEL D room.
+model-d-patch-lucky = Lucky lead
+# What a patch of the MODEL D room is: Lucky lead.
+model-d-about-lucky = Thick detuned 3-osc saw/square glide lead with warm ladder filter bite.
+# A patch of the MODEL D room.
+model-d-patch-funk = Funk bass
+# What a patch of the MODEL D room is: Funk bass.
+model-d-about-funk = Snappy resonant mono bass driven into the phones->ext-in overload loop.
+# A patch of the MODEL D room.
+model-d-patch-brass = Warm brass
+# What a patch of the MODEL D room is: Warm brass.
+model-d-about-brass = Slow-blooming 3-sawtooth brass swell with gentle fifths & long decay.
+# A patch of the MODEL D room.
+model-d-patch-sub = Tube sub
+# What a patch of the MODEL D room is: Tube sub.
+model-d-about-sub = Deep triangle & narrow pulse sub pushed hard through the red feedback wire.
+# A patch of the MODEL D room.
+model-d-patch-space = Space LFO
+# What a patch of the MODEL D room is: Space LFO.
+model-d-about-space = Osc 3 unhooked from keyboard in LO mode sweeping both pitch & ladder cutoff.
+# A patch of the MODEL D room.
+model-d-patch-zap = Acid zap
+# What a patch of the MODEL D room is: Acid zap.
+model-d-about-zap = High-emphasis squelchy ladder contour with overloaded sharktooth edge.

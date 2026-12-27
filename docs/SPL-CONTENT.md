@@ -15,6 +15,9 @@ A script leaves its data in a name: `let styles = {...}`. The tool looks each th
 The words in it that people read (`about`, a name) stay in the script. The tool also puts them in `ui/locales/en/content.ftl`, each with an id, for
 the translators.
 
+A room's things go into the room's own file, between `// <spl frogs>` and `// </spl>`, so the page loads as many files as it did. Do not edit
+between those lines.
+
 `tests/content.test.mjs` holds the page's files to the scripts, and holds a print of each thing, taken from the JavaScript or the JSON that it was
 before it was moved here (`tests/golden/content.txt`).
 
@@ -30,13 +33,13 @@ To add a kind, add an entry to `KINDS` in `tools/content.mjs`.
 | Place | Holds | How many | Goes | Why |
 | --- | --- | --- | --- | --- |
 | `ui/generators/*-styles.js`, `beat.js`, `flow.js` | How a player plays, by name | 352 | Moved: [ui/spl/styles](../ui/spl/styles) | A genre names them. A musician adds to them |
-| `ui/os/core/lab-frogs.js`, `lab-tide.js`, `lab-purl.js`, `lab-proof.js` | Presets of the unruly sequencers | 16 | Moves | Settings and notes |
-| `ui/os/core/lab-fourth.js` | Plates that stand ready in the Fourth Hand | 7 | Moves | Tunes on pins |
-| `ui/os/core/lab-sextant.js` | The Sextant's sounds | 32 | Moves | Sounds |
+| `ui/os/core/lab-frogs.js`, `lab-tide.js`, `lab-purl.js`, `lab-proof.js` | Presets of the unruly sequencers | 16 | Moved: [ui/spl/rooms](../ui/spl/rooms) | Settings and notes |
+| `ui/os/core/lab-fourth.js` | Plates that stand ready in the Fourth Hand | 7 | Moved: `fourth.spl` | Tunes on pins |
+| `ui/os/core/lab-sextant.js` | The Sextant's sounds | 32 | Moved: `sextant.spl` | Sounds. The levels that a tool measures for them stay beside it |
 | `ui/os/core/lab-sextant.js` | How it makes a new sound of a family | 8 | Stays | Functions with chance in them |
-| `ui/drone-kinds.js`, `ui/drone-tunings.js` | Drones, and tunings with chords to begin from | 40, 23 | Moves | Sounds, scales and what is said of them |
-| `ui/west-distributor-dsp.js`, `ui/model-d-dsp.js` | Presets, and riffs to try them with | 5, 6 and 6 | Moves | Sounds and notes |
-| `ui/os/app/fork.js` | Forks | 5 | Moves | Sounds |
+| `ui/drone-kinds.js`, `ui/drone-tunings.js` | Drones, and tunings with chords to begin from | 41, 23 | Moved: `drones.spl`, `tunings.spl` | Sounds, scales and what is said of them |
+| `ui/west-distributor-dsp.js`, `ui/model-d-dsp.js` | Presets, and riffs to try them with | 5, 6 and 6 | Moved: `west.spl`, `model-d.spl` | Sounds and notes |
+| `ui/os/app/fork.js` | Forks | 5 | Moved: `forks.spl` | Sounds |
 | `ui/stoats/*.json` | STOATS' patterns, by family | 278 in 23 | Moves | Rhythms, and what to listen for |
 | `ui/transitions/*.json` | Transitions | 25 | Moves | Steps in words |
 | `ui/wipes/*.json` | Wipes, as graphs | 372 in 63 | Moves | Pictures |

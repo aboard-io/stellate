@@ -1,0 +1,22 @@
+# @title Patterns to knit
+# @about The presets of the unruly sequencer PURL.
+# cast: the notes on the needle, as steps of the scale. chart: a word a row, a letter a stitch: k knit, p purl, s
+# slip, o yarn over, t two together, c cable. The rest are its settings (docs/UNRULY.md).
+let presets = {
+  cable: {
+    name: "Cable", seed: 4, cast: [0, 4, 7, 9, 7, 4, 2, 4], chart: ["kkkkpkkp", "kckkpkkp", "kkkkpkkp", "kkckpkop"],
+    gauge: 2, flat: 0, lean: 0, climb: 0, yarns: 1, stripe: 2,
+  },
+  rib: {
+    name: "Spiral rib", seed: 1, cast: [0, 0, 4, 0, 7, 4, 0, 9, 7, 4, 2, 4], chart: ["kkpp", "kkpp", "kspp", "kkpc"],
+    gauge: 1, flat: 0, lean: 1, climb: 0, yarns: 2, stripe: 4,
+  },
+  lace: {
+    name: "Lace", seed: 16, cast: [0, 7, 4, 9, 11, 7, 14, 9], chart: ["koksk", "kkoks", "sktko", "kokks"], gauge: 2,
+    flat: 1, lean: 1, climb: 1, yarns: 2, stripe: 3,
+  },
+  moss: {
+    name: "Moss stitch", seed: 30, cast: [0, 2, 4, 7, 9, 7, 4], chart: ["kp", "pk", "kp", "pc"], gauge: 1, flat: 1,
+    lean: 0, climb: 2, yarns: 3, stripe: 2,
+  },
+}

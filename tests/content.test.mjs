@@ -7,7 +7,8 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { build, prints, PRINTS } from '../tools/content.mjs';
+import { build, meant, prints, PRINTS } from '../tools/content.mjs';
+import { rooms } from './content-page.mjs';
 
 const ROOT = join(import.meta.dirname, '..'), require = createRequire(import.meta.url), ok = s => console.log('ok   ' + s), plain = v => JSON.parse(JSON.stringify(v));
 
@@ -23,7 +24,7 @@ const { files, items } = await build();
 for (const [f, text] of Object.entries(files)) assert.ok(readFileSync(join(ROOT, f), 'utf8') === text, f + ' is not what its scripts make: node tools/content.mjs');
 ok(Object.keys(files).length + ' files are what the scripts make');
 
-const now = new Map(prints(items).trim().split('\n').map(l => l.split('\t'))), was = new Map(readFileSync(PRINTS, 'utf8').trim().split('\n').map(l => l.split('\t')));
+const page = await rooms(ROOT), now = new Map(prints(meant(items, page)).trim().split('\n').map(l => l.split('\t'))), was = new Map(readFileSync(PRINTS, 'utf8').trim().split('\n').map(l => l.split('\t')));
 const other = [...new Set([...was.keys(), ...now.keys()])].filter(k => was.get(k) !== now.get(k));
 assert.deepEqual(other, [], 'these say something else than they did. If that was meant: node tools/content.mjs --prints');
 ok(was.size + ' things say what they said');
@@ -40,11 +41,12 @@ assert.ok(one === songs('scripts') && one.split('\n').length > 20); ok('the styl
 // ---- a mistake is named, with its line
 const tmp = mkdtempSync(join(tmpdir(), 's88-content-'));
 try {
-  for (const d of ['styles']) cpSync(join(ROOT, 'ui/spl', d), join(tmp, d), { recursive: true });
+  for (const d of ['styles', 'rooms']) cpSync(join(ROOT, 'ui/spl', d), join(tmp, d), { recursive: true });
   const says = (file, from, to) => { const f = join(tmp, file), src = readFileSync(f, 'utf8'); assert.ok(src.includes(from), from); writeFileSync(f, src.replace(from, to));
     const r = spawnSync(process.execPath, [join(ROOT, 'tools/content.mjs'), '--check'], { encoding: 'utf8', env: { ...process.env, S88_CONTENT_SPL: tmp } }); writeFileSync(f, src); assert.equal(r.status, 1); return r.stderr; };
   assert.match(says('styles/flow.spl', 'breath: 45', 'breath: 450'), /styles\/flow\.spl:\d+: old school breath needs a number from 0 to 100/);
   assert.match(says('styles/flow.spl', 'breath: 45', 'breathe: 45'), /has breathe, which is not one of/);
   assert.match(says('styles/flow.spl', 'breath: 45', 'breath: 46'), /not what the scripts make/);
+  assert.match(says('rooms/forks.spl', 'ring: 1.6', 'rang: 1.6'), /rooms\/forks\.spl:\d+: salad has rang, which is not one of/);
   ok('a mistake in a script is named, with its line');
 } finally { rmSync(tmp, { recursive: true, force: true }); }

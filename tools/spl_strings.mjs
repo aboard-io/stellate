@@ -67,7 +67,7 @@ vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui/os/core/spl-game.js'), 'utf8
 const S = ctx.window.S88Spl;
 
 /** kinds whose words are in the catalogue of the page's own texts: ui/locales/en/content.ftl (tools/content.mjs) */
-const TOLD = new Set(['styles']);
+const TOLD = new Set(['styles', 'rooms']);
 /** every script: [id (kind/name), path] (the guided tutorials lie beside ui/spl) */
 function scripts() {
   /** @type {[string, string][]} */ const out = [];

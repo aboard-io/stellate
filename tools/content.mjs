@@ -45,8 +45,36 @@ const script = (about, global, name, body) => `// @ts-nocheck\n// ${about}\n(fun
 /** a name as a part of an id: "ab c" is ab-c */
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
+// ---------------------------------------------------------------- the rooms
+const lines = (open, l, close) => open + '\n' + l.map(x => '  ' + x + ',\n').join('') + close + ';\n', but = (o, ...no) => Object.fromEntries(Object.entries(o).filter(([k]) => !no.includes(k)));
+const rows = (l, ...names) => l.map(r => Object.fromEntries(names.map((n, i) => [n, r[i]])));
+/** presets as a sequencer has them, each made anew; SAY what the ids of their names begin with, SHAPE what a row in one stands for */
+const made = (say, shape = o => o) => all => lines('const PRESETS = [', all.map(([id, o]) => `{ id: ${quoted(id)}, say: ${quoted(say + id)}, make: () => (${js(shape(but(o, 'name')))}) }`), ']');
+/** a thing whose about is asked for by its id */
+const told = (o, id) => `{ name: ${quoted(o.name)}, get about() { return msg(${quoted(id)}); }, ${js(but(o, 'name', 'about')).slice(2)}`;
+const map = (name, all, f) => lines('const ' + name + ' = {', all.map(([id, o]) => word(id) + ': ' + f(o, id)), '}');
+// a room: the page's file, where its things go between two lines of a comment; the name the script leaves; the words a thing may have; what
+// the id of its name begins with, and what a translator is told (about: the same for what it says of itself); and the things as JavaScript
+const ROOMS = {
+  frogs: { js: 'ui/os/core/lab-frogs.js', keys: 'name seed calls apart reach breath loose frogs herons bars low loud', say: 'frogs-p-', note: 'A preset of the sequencer FROGS', write: made('frogs-p-') },
+  tide: { js: 'ui/os/core/lab-tide.js', keys: 'name seed waves day moon swell slant wear rocks surges bars low loud', say: 'tide-p-', note: 'A preset of the sequencer TIDE', write: made('tide-p-', o => ({ ...o, rocks: rows(o.rocks, 'x', 'y', 'note') })) },
+  purl: { js: 'ui/os/core/lab-purl.js', keys: 'name seed cast chart gauge flat lean climb yarns stripe bars low loud', say: 'purl-p-', note: 'A preset of the sequencer PURL, called after knitting', write: made('purl-p-') },
+  proof: { js: 'ui/os/core/lab-proof.js', keys: 'name seed bold axiom bars low loud', say: 'proof-p-', note: 'A preset of the sequencer PROOF', write: made('proof-p-', o => ({ ...o, axiom: rows(o.axiom, 's', 'd', 'l') })) },
+  fourth: { js: 'ui/os/core/lab-fourth.js', keys: 'name parts scale comb drive felt board level', say: 'fourth-start-', note: 'What stands on the Fourth Hand\'s plate to begin with',
+    write: all => '/** @type {{ id: string, name: string, make: () => any }[]} */\n' + lines('const START = [', all.map(([id, o]) => `{ id: ${quoted(id)}, get name() { return msg(${quoted('fourth-start-' + id)}); }, make: () => (${js(but(o, 'name'))}) }`), ']') },
+  sextant: { js: 'ui/os/core/lab-sextant.js', keys: 'name family alg fb ops all smooth', say: 'sextant-p-', note: 'A sound of the SEXTANT',
+    write: all => '/** @type {any[]} */\n' + lines('const SOUNDS = [', all.map(([id, o]) => js([o.family, 'sextant-p-' + id, but(o, 'name', 'family')])), ']') },
+  forks: { js: 'ui/os/app/fork.js', keys: 'name tine1 tine2 tine3 tine4 ring hard', say: 'fork-preset-', note: 'A fork', write: all => map('PRESETS', all, o => js(but(o, 'name'))) },
+  tunings: { js: 'ui/drone-tunings.js', name: 'tunings', keys: 'name group about whole ratios cents equal pitches names period tries', about: ['tuning-about-', 'What a tuning is'], write: all => map('TUNINGS', all, (o, id) => told(o, 'tuning-about-' + id)) },
+  drones: { js: 'ui/drone-kinds.js', name: 'drones', keys: 'name about group root oct tuning glide drive space level feed spread bank delay orbit voices modules ties wires lfos routes inserts', about: ['drone-about-', 'What a drone is, in the Drone Lab'], write: all => map('DRONES', all, (o, id) => told(o, 'drone-about-' + id)) },
+  west: { js: 'ui/west-distributor-dsp.js', keys: 'name scale rootMidi master spring mixer distLevel vsKnobs rates matrixBias', write: all => map('PRESETS', all, (o, id) => js({ id, ...o })) },
+  'model-d': { js: 'ui/model-d-dsp.js', keys: 'name about tune glide glideOn decayOn modMix oscMod filterMod modWheel osc osc3Ctrl mix cutoff emphasis contourAmt kbd1 kbd2 fAtk fDec fSus aAtk aDec aSus volume a440 riff', about: ['model-d-about-', 'What a patch of the MODEL D room is'], say: 'model-d-patch-', note: 'A patch of the MODEL D room',
+    write: all => map('DEMO_RIFFS', all, o => js(rows(o.riff, 'midi', 'len'))) + map('PRESETS', all, (o, id) => `{ id: ${quoted(id)}, get label() { return msg(${quoted('model-d-patch-' + id)}); }, get about() { return msg(${quoted('model-d-about-' + id)}); }, patch: ${js(but(o, 'name', 'about', 'riff'))} }`) },
+};
+
 // ---------------------------------------------------------------- the kinds
-// each: { id, about, make() } where make gives { files: {path: text}, items: {name: data}, words: [[id, text, note]] }
+// each: { id, about, make() } where make gives { files: {path: text}, items: {name: data}, words: [[id, text, note]], blocks }.
+// A block, [file, name, script, text], is a part of a file that is otherwise written by hand: it stands between // <spl NAME> and // </spl>
 const KINDS = [{
   id: 'styles', about: 'The ways a genre\'s players know by name (ui/spl/styles, a file to a player)',
   async make() {
@@ -68,6 +96,22 @@ const KINDS = [{
     const top = 'STELLATE 88: the ways the generators know by name. Made by tools/content.mjs from ui/spl/styles: change them there.';
     return { items, words, files: { 'ui/generators/styles.js': script(top, 'S88Styles', 'STYLES', L10N + 'const STYLES = {\n' + parts.join('') + '};\n') } };
   },
+}, {
+  id: 'rooms', about: 'What stands ready in the rooms: presets, sounds, drones and tunings (ui/spl/rooms, a file to a room)',
+  async make() {
+    const items = {}, words = [], blocks = [];
+    for (const [room, { js: file, name = 'presets', keys, say, note, about, write }] of Object.entries(ROOMS)) {
+      const at = 'rooms/' + room + '.spl', all = Object.entries(await left(at, name));
+      for (const [id, o] of all) {
+        const fail = say => { throw Error(lineOf(at, id) + ': ' + id + ' ' + say); }, odd = Object.keys(o).find(k => !keys.split(' ').includes(k));
+        if (typeof o.name !== 'string' || !o.name) fail('has no name'); if (odd) fail('has ' + odd + ', which is not one of ' + keys.replaceAll(' ', ', '));
+        items[room + ' ' + id] = o; if (say) words.push([say + id, o.name, note]);
+        if (about) { if (typeof o.about !== 'string' || !o.about) fail('says nothing of itself: give it an about'); words.push([about[0] + id, o.about, about[1] + ': ' + o.name]); }
+      }
+      blocks.push([file, room, at, write(all)]);
+    }
+    return { items, words, blocks };
+  },
 }];
 
 // ---------------------------------------------------------------- all of it
@@ -77,6 +121,10 @@ export async function build(only) {
   for (const kind of KINDS) {
     if (only && kind.id !== only) continue;
     const made = await kind.make(); Object.assign(files, made.files);
+    for (const [f, name, at, body] of made.blocks || []) {
+      const was = files[f] ?? read(f), from = was.indexOf('// <spl ' + name + '>'), to = was.indexOf('// </spl>\n', from); if (from < 0 || to < 0) throw Error(f + ' has no place for ' + name + ': // <spl ' + name + '> and // </spl>');
+      files[f] = was.slice(0, from) + '// <spl ' + name + '> made by tools/content.mjs from ui/spl/' + at + ': change it there\n' + body + was.slice(to);
+    }
     for (const [k, v] of Object.entries(made.items)) items[kind.id + ' ' + k] = v;
     for (const [id, text, note] of made.words || []) { if (words.has(id)) throw Error(kind.id + ': two texts are called ' + id); words.set(id, [text, note]); }
   }
@@ -84,6 +132,8 @@ export async function build(only) {
     [...words].map(([id, [text, note]]) => '# ' + note + '.\n' + id + ' = ' + text.replace(/[{}]/g, '{"$&"}') + '\n').join('');
   return { files, items };
 }
+/** what each thing means: a room's as the page has it (PAGE: tests/content-page.mjs), any other's as its script says it */
+export const meant = (items, page) => ({ ...Object.fromEntries(Object.entries(items).filter(([k]) => !k.startsWith('rooms '))), ...page });
 /** a print of each thing, a line each: its kind, its name and what it says @param {Record<string, any>} items */
 export const prints = items => Object.entries(items).map(([k, v]) => k + '\t' + createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16) + '\n').join('');
 
@@ -96,7 +146,7 @@ async function main() {
   }
   const { files, items } = await build(), stale = [];
   for (const [f, text] of Object.entries(files)) { const at = join(ROOT, f); if (existsSync(at) && readFileSync(at, 'utf8') === text) continue; stale.push(f); if (!argv.includes('--check')) writeFileSync(at, text); }
-  if (argv.includes('--prints')) writeFileSync(PRINTS, prints(items));
+  if (argv.includes('--prints')) writeFileSync(PRINTS, prints(meant(items, await (await import('../tests/content-page.mjs')).rooms(ROOT))));
   if (argv.includes('--check') && stale.length) throw Error(stale.join(', ') + ': not what the scripts make. Run node tools/content.mjs');
   if (stale.length) console.log('wrote ' + stale.join(', '));
   console.log(Object.keys(items).length + ' things of ' + KINDS.map(k => k.id).join(', ') + ', in ' + Object.keys(files).length + ' files' + (argv.includes('--check') ? ': up to date' : ''));

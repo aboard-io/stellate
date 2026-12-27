@@ -22,6 +22,7 @@ Copy a file close to your idea, change it, and run two commands. No package is n
 | [voices](voices), [instruments](instruments), [racks](racks) | Waves, instruments made of parts, modular synths |
 | [presets](presets) | The factory's sounds, kits, effect settings and grooves |
 | [genres](genres) | [What the composer knows of each genre](../../docs/GENRES.md) |
+| [rooms](rooms) | [What stands ready in the rooms](../../docs/SPL-CONTENT.md): presets of the sequencers, plates, drones, tunings, forks |
 | [styles](styles) | [The ways a genre's players know by name](../../docs/SPL-CONTENT.md) |
 | [theory](theory) | [Rhythms, scales and tunings of the world](../../docs/THEORY-PLAN.md), a folder for each place |
 | [pictures](pictures), [clip-mangles](clip-mangles) | [Scenes, and changes to a clip](../docs/spl-pictures.md) |

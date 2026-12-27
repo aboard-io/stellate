@@ -15,13 +15,15 @@ const icon = 'fork', TINES = ['tine1', 'tine2', 'tine3', 'tine4'], MAP = 60;
 const LENGTH = 50;
 const PLAIN = ['OSC', 'TABLE']; // (a song keeps a plain wave as a table of it)
 const SETTINGS = { tine1: [36, 70, 60], tine2: [36, 70, 50], tine3: [36, 70, 44], tine4: [36, 70, 37], ring: [.2, 8, 3], hard: [0, 100, 70] };
+// <spl forks> made by tools/content.mjs from ui/spl/rooms/forks.spl: change it there
 const PRESETS = {
-  dinner: {},
+  dinner: {  },
   salad: { tine1: 63, tine2: 53, tine3: 47.5, tine4: 40, ring: 1.6 },
-  carving: { tine1: 70, tine2: 57.15, tine3: 49.5, tine4: 40.41, ring: 6, hard: 55 }, // (1, 3/2, 2, 3)
+  carving: { tine1: 70, tine2: 57.15, tine3: 49.5, tine4: 40.41, ring: 6, hard: 55 },
   bent: { tine1: 66, tine2: 55, tine3: 49, tine4: 38.5, ring: 2.4, hard: 85 },
-  toy: { tine1: 68, tine2: 56, tine3: 49.5, tine4: 41, ring: .6, hard: 95 },
+  toy: { tine1: 68, tine2: 56, tine3: 49.5, tine4: 41, ring: 0.6, hard: 95 },
 };
+// </spl>
 const centsOf = mm => 2400 * Math.log2(LENGTH / mm);
 const levelOf = (k, hard) => Math.round((110 - k * 13 * (1 - hard / 100) - k * 3) * 100) / 100;
 function patch(set) {
