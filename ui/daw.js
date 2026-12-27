@@ -325,15 +325,13 @@ const addTrack = mode => { if (mode === 4) { const n = S().tracks.length; if (ac
   if (act('track.addPreset', { kind: pre[0], name: pre[1], as: name }) && S().tracks.length > n) { TR.choose(n); U.toSounds(n); } };
 
 // ======================================================================= Remix: the parts as buttons, and what you do kept as a new arrangement
-const sceneList = () => [...new Set(S().sections.map(x => E.sceneIndex(S(), x.scene)))].filter(i => i >= 0);
-const launch = i => { const s = S(); if (!s.scenes[i]) return; const was = playing() ? U.live : null, due = goRound(i); U.live = { scene: i, pats: s.tracks.map((_, t) => s.scenes[i].pats[t] ?? -1), at: s.tracks.map(() => i), due, was }; paint(); };
-const launchPat = (t, p, i) => { if (!playing() || !U.live) { launch(i); return; } const pats = U.live.pats.slice(), from = U.live.at.slice(); pats[t] = p; from[t] = i; C.exec('pattern.queue', { t, value: p, light: true }); if (S().tracks[t].mute) act('track.mute', { t }); U.live = { scene: -1, pats, at: from, due: Math.floor(barNow()) + 1, was: U.live }; paint(); };
-const soundsNow = () => { const l = U.live && barNow() < U.live.due && U.live.was ? U.live.was : U.live; return S().tracks.map((tr, t) => !l || tr.mute ? -1 : l.pats[t]); };
-const stopTake = () => { const r = U.rec; if (!r) return; U.rec = null; if (r.bars.length < 2) { say(msg('daw-nothing-was-recorded')); return; }
-  if (act('arrange.take', { bars: r.bars })) { U.view = 'arrange'; U.tab = 'sound'; U.k = 0; say(msg('daw-your-remix-is-the-arrangement-now')); } };
+const Live = window.S88DawLive({ U, playing: () => playing(), barNow: () => barNow(), goRound, act: (id, a) => act(id, a), paint: () => paint() }); // (ui/daw-live.js)
+const sceneList = Live.list, launch = Live.launch, launchPat = Live.clip;
+const stopTake = () => { if (!U.rec) return; const bars = Live.take(); if (!bars) { say(msg('daw-nothing-was-recorded')); return; }
+  if (act('arrange.take', { bars })) { U.view = 'arrange'; U.tab = 'sound'; U.k = 0; say(msg('daw-your-remix-is-the-arrangement-now')); } };
 function remix() {
   const s = S(), list = sceneList(), l = U.live, on = playing(), wait = on && l && barNow() < l.due;
-  const top = h('div', { class: 'recbar' }, h('button', { type: 'button', class: 'pl-b rec', 'aria-pressed': String(!!U.rec), onclick: () => { if (U.rec) { stopTake(); C.exec('transport.stop'); U.live = null; paint(); return; } U.rec = { bars: [], from: null }; if (!on) launch(list[0]); paint(); } }, h('span', { class: 'dot' }), U.rec ? msg('daw-stop-and-keep-it') : msg('daw-record-a-remix')), h('span', { class: 'take' }, U.rec ? msg('daw-recording-now') : msg('daw-press-a-part-to-play-it')));
+  const top = h('div', { class: 'recbar' }, h('button', { type: 'button', class: 'pl-b rec', 'aria-pressed': String(!!U.rec), onclick: () => { if (U.rec) { stopTake(); C.exec('transport.stop'); U.live = null; paint(); return; } Live.record(); } }, h('span', { class: 'dot' }), U.rec ? msg('daw-stop-and-keep-it') : msg('daw-record-a-remix')), h('span', { class: 'take' }, U.rec ? msg('daw-recording-now') : msg('daw-press-a-part-to-play-it')));
   const cell = clamp(Math.floor((innerHeight - 64 - 48 - 40 - (U.shut ? 58 : 300)) / (s.tracks.length + 1)) - 7, 34, 60);
   const g = h('div', { class: 'grid', style: { '--ch': cell + 'px', 'grid-template-columns': `${innerWidth < 821 ? 116 : 190}px repeat(${list.length}, minmax(104px, 1fr))` } }, h('div', { class: 'stick' }), list.map(i => h('button', { type: 'button', class: 'part' + (on && l && l.scene === i ? wait ? ' next' : ' on' : ''), 'data-k': 'sc' + i, onclick: () => launch(i) }, nice(s.scenes[i].name.replace(/\/(\d+)$/, ', $1')))));
   s.tracks.forEach((tr, t) => { g.append(h('div', { class: 'stick', style: { '--c': color(t) } }, headEl(t, false)));
@@ -713,7 +711,7 @@ function frame() {
   if (on && !P.dragging && U.view === 'arrange' && line && b - lastBar > 0.5 | b < lastBar) { lastBar = b; const v = line.closest('.surface'), hd = v.querySelector('.left').offsetWidth, x = secs * U.ppb; if (v.scrollWidth > v.clientWidth + 4 && performance.now() - moved > 3000 && (x < v.scrollLeft || x > v.scrollLeft + v.clientWidth - hd - 20)) v.scrollLeft = Math.max(0, x - 30); }
   if (!U.shut) { const X = (M.status && M.status.mix) || {}; for (const e of document.querySelectorAll('.gr')) { const k = e.dataset.gr, v = on ? Math.abs((k === 'bus' ? X.bus : (X.dyn || [])[k]) || 0) : 0; for (const i of e.children) i.classList.toggle('on', v >= i.dataset.db); } }
   if (U.view === 'remix' && on && U.live) { const wait = b < U.live.due; if (wasWait && !wait) paint(); wasWait = wait;
-    if (U.rec) { const n = Math.floor(b); if (U.rec.from == null) U.rec.from = n; while (U.rec.bars.length <= n - U.rec.from) U.rec.bars.push(soundsNow()); U.rec.bars[n - U.rec.from] = soundsNow(); const e = $('.take'); if (e) e.textContent = msg('daw-recording-bars', { count: U.rec.bars.length }); } }
+    if (U.rec) { Live.keep(b); const e = $('.take'); if (e) e.textContent = msg('daw-recording-bars', { count: U.rec.bars.length }); } }
 }
 let saveTimer = 0;
 const flushSong = () => {

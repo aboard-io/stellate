@@ -9,11 +9,18 @@
     "chords": {
       "jobs": "Write a progression by hand and by typing, then change one chord, split one, swap two",
       "play": ["tools/compose/chords.cjs"]
+    },
+    "drums": {
+      "jobs": "Program a beat, vary bar four, add a fill, make it swing, change one drum's sound and level",
+      "play": ["tools/compose/drums.cjs --steps"]
+    },
+    "live": {
+      "jobs": "Play a set from clips and a controller: start, layer, take away, another part, end well",
+      "play": ["tools/compose/live.cjs --steps"]
     }
   },
   "wanted": {
     "arrange": "Turn an eight-bar loop into a whole song; move the chorus; make a drop",
-    "drums": "Program a beat, vary bar four, add a fill, make it swing",
     "mix": "Get a rough mix, duck the bass under the kick, put a voice in a space",
     "sound": "Find a sound, change it to fit the song, make it move with an LFO",
     "automation": "Open a filter over eight bars, then draw it again differently",
@@ -21,7 +28,6 @@
     "words": "Write a verse, set it to a tune, change a line",
     "record": "Play a part in, keep the best take, mend its timing",
     "remix": "Take a song from one genre toward another",
-    "live": "Play a set live from clips and a controller",
     "patching": "Patch a voice from an empty rack; find why it is silent",
     "table": "Lay a tape loop on the table, set a clockwork to it, get it in time",
     "learning": "Do a first lesson knowing nothing, then use it in a song of one's own",

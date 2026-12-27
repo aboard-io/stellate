@@ -1,0 +1,22 @@
+                                                            motions switches  scrolls  refused  no help   travel  seconds
+done  a beat, then another kick                                  18       11        0        0        3     4806       24
+    one bar                                                       2                                                     3
+      help: score.begin
+    kick, snare, hats                                             7                                   1                11
+    the kick is moved                                             3                                   1                 3
+    the hats breathe: loud on the beat                            6                                   1                 8
+done  bar four is another, then nearly the same again            13        6        2        0        2     2401       16
+    four bars of it                                               4                                   1                 6
+    bar four: no second kick, an open hat, a soft snare           7                                   1                 7
+    the kick comes back, and the soft snare goes                  2                                                     3
+      help: pointer.show
+NOT DONE  a fill at the end of bar four, then a shorter one       22        7        3        0        3     7989       26
+    missing: the fill does not grow: 91,101,112,122
+    two beats of snare that grow, with nothing else              11                                   1                14
+    only the last beat                                            9                                   1                10
+    a crash where it goes round                                   2                                   1                 3
+done  it swings, and one drum sounds other and softer            16       14        0        0        3     5080       26
+    swing, and then less of it                                    4                                   1                 7
+    another snare                                                 7                                   1                12
+    the hats lower, and then a little higher                      4                                   1                 6
+all                                                              69       38        5        0       11    20276       92
