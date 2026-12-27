@@ -250,3 +250,54 @@ then, Jacquard each time (A3). `classics.mjs` for `boom` and `club`, which wait 
 | Stellate 85 | 1000 | 8.7 | |
 | Sextant (C) | 1230 | 12 | targets from 30 at the desk |
 | Bellwether, Roundelay, Brigade, Spindrift (C) | fits | 9 | a blue that is not dragged |
+
+
+## Builder C: what was found (`claude/faces-odd`)
+
+The pictures are `docs/synths/odd-NAME-desk.jpg` and `odd-NAME-phone.jpg`. `tests/browser/odd-faces.mjs` measures the fourteen faces at both sizes: print,
+targets, borders and the width of the screen. The maker's own check is not a review.
+
+**Claims that were wrong, or only half right**
+
+- B1, for the complex voices: they had a layout of their own for a phone already. It is the shared one now.
+- B2, for the complex voices: their handles looked small, but took a finger 46 px wide. What was wrong was how near they stood to one another.
+- B6: Bellwether, Roundelay, Brigade and Spindrift had their sentences only at a desk.
+- A3 lays the fault at `pat-` after `new` on Looking Glass's cost. All five drum machines have it. See below.
+
+True and mended: the 28 kHz over a mirror at 14, Roundelay's lower handles, Sextant's two discs of six, the water that did not look as if it could be pulled,
+Proof's narrow steps, two pictures of one pattern, Cascade's colours.
+
+**For claude/synths-joined: a new pattern jumps back**
+
+`ui/bridge.js`, at `if (M.song && fresh && !privatePlayback())`, writes each track's `cur` from the engine's report. It does not ask whether the report is
+older than the hand's choice; `settled`, some thirty lines further down, does. With `&& !commitTimer && sentRevision === receivedRevision` added there, six runs had
+no fault. That was only an experiment: the file is as it was. Until it is mended a hand may press + several times before a new pattern stays, and
+`drum-bench.mjs` prints KNOWN FAULT and presses again, up to twelve times. When it is mended, take that out of the test, or it will hide the next one.
+
+**Doubts**
+
+- Sideboard's puck stands on the name of the rhythm it plays. The name is over the map too.
+- Sideboard shows no puck until a rhythm is chosen, so at first nothing on the map is blue. A tap on any field puts it there.
+- Handles that would lie on one another are moved apart, so one may stand a little off the value it shows.
+- Brigade's bow and air have a short way to go on a phone.
+- Purl has a blue handle on every stitch. It is plain what can be pulled, but it covers some of the knitting.
+- Proof's notes on a phone, where they start close together, stand a little aside of their time. The bar behind is where the note is.
+- Frogs, Tide, Purl and Proof keep a Play of their own under the page's: theirs goes round the open scene, and the page's plays the song.
+- The page says the name three times over each rack: its head, the rack's button and the track. That is not in these files. On a phone the row of buttons wraps for
+  Bellwether and Looking Glass, and takes 50 px of the picture.
+- The caps of the drum machines' knobs may come a second or more after the panel on a slow machine. They did before, too.
+- No finger has touched any of this: a phone here is a browser of that size.
+
+**The second reader's leads (ROUND-2-SECOND.md, parts 4 and 5), for these faces**
+
+Most describe the faces as they were before this branch: the sentences, the handles that were not blue, the small targets, Jacquard's second grid, LEVEL seventeen
+times, the lettering, Sextant's two discs of six, Mayfly's silver and Cascade's four colours. They were true then and are mended. Still true when it came, and mended since:
+
+- Sideboard was walnut and brass. It is marquetry in dyed veneers now, in a case of ochre.
+- Proof said on every line what its rule does. The line that is open says it; the others only name the rule.
+
+Not so: Bellwether's FREE and LOCKED are the names of its two groups of knobs, and each is there once.
+
+What pulls in `ui/sextant.js`, `ui/unruly.js`, `ui/kit/drum-bench.js` and `ui/kit/classics/pictured.js` is held by `S88Hold`, so Escape or a second finger puts the
+song back; `tests/browser/odd-hold.mjs` tries it. The six places in `tools/pointer-places.json` are the presses that begin a hold. Three files of `ui/table` still fail
+`tests/gestures/places.test.mjs`; they are not of this branch.
