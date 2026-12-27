@@ -272,9 +272,9 @@ body { background: #f4f3ee }
 #daw .bar .lcd > :not(.hearing):has(~ .hearing) { visibility: hidden }
 #daw .bar .lcd .hearing { position: absolute; inset: 3px; border: 0 !important; border-radius: 3px; background: #3a3f45; box-shadow: none; font-size: 14px !important }
 #daw .bar .lcd .hearing:hover { background: #4b5158 }
-#daw .bar.small .hearing { flex: none; margin-inline-end: 6px; width: 54px; height: var(--tap); min-height: var(--tap); background: var(--pl-ink); font-size: 12px !important; line-height: 1.2; white-space: normal; overflow-wrap: normal }
-/* (the narrowest have no room for it beside Record and Loop, which have nothing to do meanwhile) */
-@media (max-width: 345px) {
+#daw .bar.small .hearing { flex: none; margin-inline-end: 6px; width: 60px; height: var(--tap); min-height: var(--tap); background: var(--pl-ink); font-size: 12px !important; line-height: 1.2; white-space: normal; overflow-wrap: normal }
+/* (a phone has no room for it beside Record and Loop, which have nothing to do meanwhile) */
+@media (max-width: 400px) {
   #daw .bar.small :is([data-k=loop], [data-k=record][aria-pressed=false]):has(~ .hearing) { display: none }
   #daw .bar.small .hearing { margin-inline-start: 6px }
 }

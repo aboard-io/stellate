@@ -97,7 +97,7 @@ try {
       await first(room.locator('canvas').last(), width === 1280);
       if (loaded) {
         await first(ref);
-        assert.ok((await ref.boundingBox()).height >= 44);
+        assert.ok((await ref.boundingBox()).height >= (width > 1000 ? 42 : 45)); // (--tap, docs/GRID.md: with a mouse, under a finger)
       }
     };
     const more = async name => {
