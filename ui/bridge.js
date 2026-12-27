@@ -525,7 +525,8 @@ const songEdits = (a, b) => {
 };
 /** @type {any} */ (M).placesBetween = songEdits; // (for the tests)
 // A status queued before this edit still has the previous parameter values.
-let sentRevision = 0, receivedRevision = 0, wholeRevision = 0;
+// (Nor is the first one after its answer believed: the engine takes a song at its next block, and that one can be from before it.)
+let sentRevision = 0, receivedRevision = 0, wholeRevision = 0, toldRevision = 0;
 /** @param {string} cmd @param {unknown} data */
 async function sendEdit(cmd, data) {
   const revision = ++sentRevision;
@@ -930,7 +931,8 @@ function onStatus(raw) {
   M.rec = st.resample ? { armed: st.resample === 1, on: st.resample === 2 } : null;
   if (st.tape) { M.tape.envelope = Float32Array.from(st.tape); M.tape.secs = st.tapeSecs || 0; M.tape.len = Math.round(M.tape.secs * M.sampleRate()); }
   // (while the original is heard beside a changed song, the engine's values are the original's: they are not written here)
-  if (!commitTimer && sentRevision === receivedRevision && !privatePlayback() && !M.monitorSong?.())
+  const settled = toldRevision === receivedRevision; toldRevision = receivedRevision;
+  if (settled && !commitTimer && sentRevision === receivedRevision && !privatePlayback() && !M.monitorSong?.())
     applyParams(st.params);
   if (T.rec) recordedAt = performance.now();
   if (songVersion >= 0 && st.songVersion !== songVersion && !privatePlayback())

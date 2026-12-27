@@ -1318,6 +1318,12 @@
    "about": "The Graphical Sound bench: a wave drawn across 32 steps, with a line under it, kept as notes on a track."
   },
   {
+   "id": "half-minute",
+   "name": "HALF MINUTE",
+   "path": "spl/examples/half-minute.spl",
+   "about": "Half a minute: sixteen bars for a phone held upright, with the drop in the middle. Change the look, or a bar of the song: the film follows."
+  },
+  {
    "id": "life",
    "name": "LIFE",
    "path": "spl/examples/life.spl",
@@ -1328,6 +1334,12 @@
    "name": "NEW SCHOOL",
    "path": "spl/examples/new-school.spl",
    "about": "New School: the notes of two tracks move a ring in the film. The bass sets its size, the drum's decay its glow."
+  },
+  {
+   "id": "night-shift",
+   "name": "NIGHT SHIFT",
+   "path": "spl/examples/night-shift.spl",
+   "about": "Night shift: a house song and its film. The film follows the parts by itself. The script chooses its words and two of its pictures."
   },
   {
    "id": "radiophonic",

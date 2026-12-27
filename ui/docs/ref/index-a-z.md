@@ -238,6 +238,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Changing the song as text](../spl-tools.md#changing-the-song-as-text), Tools
 - [Changing the tempo and the swing of the whole song](../timeline.md#changing-the-tempo-and-the-swing-of-the-whole-song), Arranging a song
 - [Changing the tempo during a song](../timeline.md#changing-the-tempo-during-a-song), Arranging a song
+- [Changing the whole video](../video.md#changing-the-whole-video), Video
 - [Changing where a sample starts](../samples.md#changing-where-a-sample-starts), Samples
 - [CHAOS](ref-operators.md#chaos), Operators
 - [Character](ref-filters.md#character), Filters

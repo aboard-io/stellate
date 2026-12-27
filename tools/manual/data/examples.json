@@ -1748,9 +1748,6 @@
  "vid.clipCat": {
   "src": "vid.clipTest slot=0\nvid.clipCat slot=0 value=\"\""
  },
- "vid.clipFill": {
-  "src": "vid.clipFill slot=6"
- },
  "vid.clipImport": {
   "src": "vid.clipImport slot=6"
  },
@@ -1885,9 +1882,6 @@
  },
  "vid.mute": {
   "src": "vid.mute ch=3"
- },
- "vid.photoCat": {
-  "src": "vid.photoCat value=0"
  },
  "vid.photoPaint": {
   "src": "vid.photoPaint"

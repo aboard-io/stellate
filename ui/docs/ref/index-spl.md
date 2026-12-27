@@ -1034,16 +1034,19 @@ This index lists every function, library function, command and block word of SPL
 - [film.layer](cmd-video.md#film-layer), Video commands
 - [film.link](cmd-video.md#film-link), Video commands
 - [film.load](cmd-video.md#film-load), Video commands
+- [film.look](cmd-video.md#film-look), Video commands
 - [film.move](cmd-video.md#film-move), Video commands
-- [film.own](cmd-video.md#film-own), Video commands
 - [film.place](cmd-video.md#film-place), Video commands
 - [film.put](cmd-video.md#film-put), Video commands
 - [film.rate](cmd-video.md#film-rate), Video commands
 - [film.remove](cmd-video.md#film-remove), Video commands
+- [film.reset](cmd-video.md#film-reset), Video commands
 - [film.ripple](cmd-video.md#film-ripple), Video commands
 - [film.set](cmd-video.md#film-set), Video commands
+- [film.shape](cmd-video.md#film-shape), Video commands
 - [film.source](cmd-video.md#film-source), Video commands
 - [film.split](cmd-video.md#film-split), Video commands
+- [film.spread](cmd-video.md#film-spread), Video commands
 - [film.thingDup](cmd-video.md#film-thingdup), Video commands
 - [film.thingOrder](cmd-video.md#film-thingorder), Video commands
 - [film.thingRemove](cmd-video.md#film-thingremove), Video commands
@@ -1051,6 +1054,7 @@ This index lists every function, library function, command and block word of SPL
 - [film.thingShow](cmd-video.md#film-thingshow), Video commands
 - [film.thingSwap](cmd-video.md#film-thingswap), Video commands
 - [film.trim](cmd-video.md#film-trim), Video commands
+- [film.words](cmd-video.md#film-words), Video commands
 - [filmLab.choose](cmd-labs.md#filmlab-choose), Lab commands
 - [filmLab.clear](cmd-labs.md#filmlab-clear), Lab commands
 - [filmLab.keep](cmd-labs.md#filmlab-keep), Lab commands
@@ -3445,7 +3449,6 @@ This index lists every function, library function, command and block word of SPL
 - [vid.clip](cmd-video.md#vid-clip), Video commands
 - [vid.clipCat](cmd-video.md#vid-clipcat), Video commands
 - [vid.clipDel](cmd-video.md#vid-clipdel), Video commands
-- [vid.clipFill](cmd-video.md#vid-clipfill), Video commands
 - [vid.clipImport](cmd-video.md#vid-clipimport), Video commands
 - [vid.clipLength](cmd-video.md#vid-cliplength), Video commands
 - [vid.clipLicence](cmd-video.md#vid-cliplicence), Video commands
@@ -3508,7 +3511,6 @@ This index lists every function, library function, command and block word of SPL
 - [vid.loopB](cmd-video.md#vid-loopb), Video commands
 - [vid.mangle](cmd-video.md#vid-mangle), Video commands
 - [vid.mute](cmd-video.md#vid-mute), Video commands
-- [vid.photoCat](cmd-video.md#vid-photocat), Video commands
 - [vid.photoPaint](cmd-video.md#vid-photopaint), Video commands
 - [vid.photoPick](cmd-video.md#vid-photopick), Video commands
 - [vid.photoPut](cmd-video.md#vid-photoput), Video commands
@@ -3530,9 +3532,7 @@ This index lists every function, library function, command and block word of SPL
 - [vid.scrub](cmd-video.md#vid-scrub), Video commands
 - [vid.seed](cmd-video.md#vid-seed), Video commands
 - [vid.sel](cmd-video.md#vid-sel), Video commands
-- [vid.social](cmd-video.md#vid-social), Video commands
 - [vid.solo](cmd-video.md#vid-solo), Video commands
-- [vid.source](cmd-video.md#vid-source), Video commands
 - [vid.speed](cmd-video.md#vid-speed), Video commands
 - [vid.text](cmd-video.md#vid-text), Video commands
 - [vid.title](cmd-video.md#vid-title), Video commands
@@ -3540,7 +3540,6 @@ This index lists every function, library function, command and block word of SPL
 - [vid.trig](cmd-video.md#vid-trig), Video commands
 - [vid.visible](cmd-video.md#vid-visible), Video commands
 - [vid.wide](cmd-video.md#vid-wide), Video commands
-- [vid.wipeSheet](cmd-video.md#vid-wipesheet), Video commands
 - [vid.wipeTry](cmd-video.md#vid-wipetry), Video commands
 - [vid.wprog](cmd-video.md#vid-wprog), Video commands
 - [vid.x](cmd-video.md#vid-x), Video commands

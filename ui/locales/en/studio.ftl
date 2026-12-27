@@ -885,6 +885,7 @@ export-what = What
 # A bar of music, a measure.
 export-which-bars = Which bars
 export-whole-song = The whole song
+export-thirty-seconds = 30 seconds
 export-written-as = Written as
 
 ## Feedback
@@ -2415,11 +2416,9 @@ rows-in-this-scene = In this scene
 rows-lane-of = { $name } { $what }
 rows-loading-the-video = Loading the video…
 rows-make-it-flat = Reset
-rows-moves-with-the-sound = Moves with the sound
 # In a list of the song's tracks: the picture follows the notes of none of them.
 rows-no-notes = No track
 # The name of a list of the song's tracks: the picture moves with the notes of the one that is chosen.
-rows-notes-from = Moves with the notes of
 rows-off = Off
 rows-on = On
 rows-one-peak = One peak
@@ -2432,7 +2431,6 @@ rows-press-twice-for-the-full-screen = Press twice for the full screen
 rows-react-fade = Fade
 rows-react-size = Size
 rows-remove = Remove { $name }
-rows-repeat-section = Repeat part
 rows-rows = Rows
 rows-same-in-each = The same in each { $name }
 rows-scene-length = Scene length
@@ -2459,7 +2457,6 @@ rows-tempo_to-moves-late = Moves late
 rows-the-video = The video
 rows-the-video-did-not-load = The video did not load
 rows-the-words = The words
-rows-this-time-only = This time only
 rows-tr-cuts-up = Cuts up
 rows-tr-falls-away = Falls away
 rows-tr-rises = Rises
@@ -2471,7 +2468,6 @@ rows-turn-it-off = Turn off
 rows-turn-it-on = Turn on
 rows-two-waves = Two waves
 rows-up-and-back = Up and back
-rows-use-shared-picture = Use shared picture
 rows-video = Video
 rows-video-scene = Video scene { $index }, { $name }
 rows-waves = LFOs
@@ -2486,7 +2482,6 @@ rows-what-low = Low
 rows-what-middle = Middle
 rows-what-place = Pan
 rows-what-to-add = What to add
-rows-write-another-video = Write another video
 
 ## Score
 
@@ -3092,6 +3087,24 @@ video-there-is-nothing-in-this-scene = There is nothing in this scene yet. Add a
 video-this-scene = This scene
 # How far something in the picture is turned.
 video-turn = Turn
+video-the-film = The film
+video-look-because = Chosen because { $why }
+video-title = Title
+video-last-words = Last words
+video-shape = Shape
+video-shape-wide = Wide
+video-shape-tall = Upright
+video-shape-square = Square
+video-other-pictures = Other pictures
+video-as-it-was-made = As it was made
+video-moves-with = Moves with
+video-with-all-sound = All the sound
+video-with-the-kick = The kick
+video-with-a-line = { $name }, the line
+video-how = How
+video-how-glow = Glow
+video-how-turn = Turn
+video-how-opens = Opens
 video-where-it-is = Where it is
 video-which-end-of-the-scene = Which end of the scene
 video-words = Words
@@ -3348,6 +3361,8 @@ video-room-tab-effects = Effects
 video-room-tab-motion = Motion
 video-room-tab-sound = Sound
 video-room-take-it-off = Take it off
+# A button under a picture's colour and effects: it gives them to the pictures of every scene
+video-room-every-scene = Same in every scene
 # Removes the key at the line: a moment at which the clip's place and size are set.
 video-room-take-key-away = Take key away
 # Removes the chosen clip from the film.
