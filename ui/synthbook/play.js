@@ -59,22 +59,22 @@ function layerOf(op, k) {
 /** the settings of an instrument that is one module of a rack (racks:bellwether), each by the name its unit gives it. LO, HI and NOW
  *  are the engine's own */
 const machine = name => String(name).startsWith('racks:');
-const knobsOf = song => root.S88Hosts.params(song, 0).filter(q => !q.main && /\.i_[a-z0-9_]+\.v$/.test(q.key)).map(q => ({
+const knobsOf = (song, t = 0) => root.S88Hosts.params(song, t).filter(q => !q.main && /\.i_[a-z0-9_]+\.v$/.test(q.key)).map(q => ({
   name: q.key.replace(/^.*\.i_([a-z0-9_]+)\.v$/, '$1'), label: q.label, about: '', key: q.key, scale: q.scale, lo: q.min / q.scale, hi: q.max / q.scale, now: q.value / q.scale, def: q.def / q.scale }));
-function turn(song, set) {
+function turn(song, set, t = 0) {
   for (const [name, value] of Object.entries(set)) {
-    const q = knobsOf(song).find(k => k.name === name);
+    const q = knobsOf(song, t).find(k => k.name === name);
     if (!q) throw new Error('This instrument has no setting ' + name);
     if (typeof value !== 'number' || value < q.lo - 1e-9 || value > q.hi + 1e-9) throw new Error(name + ' cannot be ' + value);
-    const { ops, error } = root.S88Hosts.setOps(song, 0, q.key, value * q.scale);
+    const { ops, error } = root.S88Hosts.setOps(song, t, q.key, value * q.scale);
     if (error) throw new Error(error);
     song = O().applyAll(song, ops);
   }
   return song;
 }
 /** every place in a song's sound that NAME means: one in each layer that has it */
-function placesOf(song, name) {
-  const patch = song.tracks[0].patch;
+function placesOf(song, name, t = 0) {
+  const patch = song.tracks[t].patch;
   if (name.startsWith('patch.')) {
     const path = name.slice(6).split('.').map(k => (/^\d+$/.test(k) ? +k : k)), s = root.S88Schema.at(['tracks', 0, 'patch', ...path]);
     return s && 'min' in s ? [{ name, path, lo: s.min, hi: s.max, def: s.def, about: '' }] : [];
@@ -82,14 +82,14 @@ function placesOf(song, name) {
   return patch.ops.flatMap((op, k) => (op.type === 'OFF' ? [] : layerOf(op, k))).filter(s => s.name === name);
 }
 const valueAt = (song, path) => path.reduce((o, k) => (o == null ? o : o[k]), song.tracks[0].patch);
-function put(song, set) {
+function put(song, set, t = 0) {
   for (const [name, value] of Object.entries(set)) {
-    const places = placesOf(song, name);
+    const places = placesOf(song, name, t);
     if (!places.length) throw new Error('This sound has no setting ' + name);
     for (const { path, choices, lo, hi } of places) {
       const v = choices ? choices.indexOf(value) : value;
       if (choices ? v < 0 : !(v >= lo && v <= hi)) throw new Error(name + ' cannot be ' + value);
-      song = O().apply(song, O().set(['tracks', 0, 'patch', ...path], v));
+      song = O().apply(song, O().set(['tracks', t, 'patch', ...path], v));
     }
   }
   return song;
@@ -174,7 +174,7 @@ async function rackOf(page) {
   built.set(page.id, r.built[0]);
   return r.built[0];
 }
-async function drawn(page, set) {
+async function rackFor(page, set) {
   const Lab = root.S88SynthbookLab, R = root.S88Racks, sheet = Lab.sheetOf(page), places = new Map();
   for (const [name, value] of Object.entries(set)) {
     if (name in sheet) sheet[name] = value;
@@ -192,6 +192,10 @@ async function drawn(page, set) {
     if (entry.error) throw new Error(entry.error);
     rack = { ...b, graph, entry, name };
   }
+  return { rack, sheet };
+}
+async function drawn(page, set) {
+  const Lab = root.S88SynthbookLab, { rack, sheet } = await rackFor(page, set);
   let song = root.S88Audition.plain(root.S88Audition.sample(() => [], { notes: [] }));
   song = O().applyAll(song, Lab.mount(song, 0, rack, page, sheet));
   return { song: root.S88Audition.plain(song), tune: Lab.tuneOf(page, sheet), bpm: Lab.bpmOf(page, sheet) };
@@ -246,6 +250,29 @@ async function song(record, { set = {}, notes = null, len = 32, bpm = 120, gain 
   s.tracks[0].patch.gain = Math.max(-24, Math.min(24, (s.tracks[0].patch.gain || 0) + gain));
   return s;
 }
+/** what puts PAGE on track T of SONG, with its settings as SET has them: the ops of one step */
+async function opsOf(record, set, song, t) {
+  const all = { ...record.set, ...set }, name = record.sound;
+  if (works(name)) {
+    const it = await machineOf(name), insert = dialled(it, all), at = (song.tracks[t].inserts || []).filter(x => x && x.type !== 'OFF');
+    const out = [];
+    if (it.circuit) { const has = (song.micro || []).findIndex(m => m && m.name === it.circuit.name); insert.prog = has < 0 ? (song.micro || []).length : has; if (has < 0) out.push(O().set(['micro'], [...(song.micro || []), it.circuit])); }
+    return [...out, O().set(['tracks', t, 'inserts'], [...at, insert])];
+  }
+  const page = pageOf(name);
+  if (page) {
+    if (page.kit) await root.S88L.presetsReady('kits');
+    const { rack, sheet } = await rackFor(page, all);
+    return root.S88SynthbookLab.mount(song, t, rack, page, sheet);
+  }
+  let first;
+  if (layer(name)) first = [O().set(['tracks', t, 'mode'], 0), O().set(['tracks', t, 'patch'], (await bare(name)).tracks[0].patch)];
+  else first = await root.S88SoundKinds.itemOps(t, root.S88Library.get(name));
+  if (typeof first === 'function') first = first(song);
+  const there = O().applyAll(song, first), done = machine(name) ? turn(there, all, t) : put(there, all, t);
+  // (a dial is a value inside what was just put there: only the track is written once more)
+  return done === there ? first : [...first, O().set(['tracks', t], done.tracks[t])];
+}
 /** the settings a source declares */
 async function settings(name, set = {}) {
   if (works(name)) {
@@ -266,7 +293,7 @@ async function settings(name, set = {}) {
   });
   return [...seen.values()].map(q => (q.choices ? { ...q, now: q.choices[q.now || 0] } : q));
 }
-const API = { machine, works, machineOf, dialled, through, dry, DRY, settings, song, riff, keyOf, notesOf, pageOf, placesOf, bare };
+const API = { opsOf, machine, works, machineOf, dialled, through, dry, DRY, settings, song, riff, keyOf, notesOf, pageOf, placesOf, bare };
 root.S88SynthbookPlay = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

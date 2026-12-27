@@ -752,6 +752,70 @@ synthbook-number-score-is = partials { $decibels } dB apart, on average
 # In a list of what can be done with a sound: opens its page in the Synth Book.
 synthbook-its-record = Open in Synth Book
 
+## Synth Book: the pages
+
+synthbook-no-page = The Synth Book has no page { $name }
+synthbook-how = How sounds work
+synthbook-pages-intro = Everything here that makes a sound or changes one, drawn, with a few sliders to play with.
+# Above the sounds, and above the effects, in the contents.
+synthbook-kind-sound = Sounds
+synthbook-kind-effect = Effects
+# The three boxes under a drawing, from left to right.
+synthbook-in = In
+synthbook-dials = Turn
+synthbook-out = Out
+# What goes into an effect.
+synthbook-feed-voice = Voice
+synthbook-feed-drums = Drums
+synthbook-feed-chord = Chord
+synthbook-feed-noise = Noise
+synthbook-feed-track = Your track
+synthbook-keys = Keys
+# Two ways to see what comes out.
+synthbook-see-wave = Wave
+synthbook-see-spectrum = Spectrum
+# The effect left out, or in.
+synthbook-dry = Before
+synthbook-wet = After
+synthbook-use = Use in the song
+synthbook-is-on-track = { $name } is on track { $track }
+synthbook-track-is-empty = The chosen track has no notes to play
+# Opens the long record of an instrument.
+synthbook-more = More about it
+# From that record back to the page with the sliders.
+synthbook-to-page = Play with it
+# A switch: off, the book is drawn in clean lines.
+synthbook-by-hand = Hand-sketched
+
+# Words in the drawings.
+sketch-low = low
+sketch-high = high
+sketch-write = write
+sketch-read = read
+sketch-shaken = shaken here
+sketch-heard = heard here
+sketch-soft-in = soft in
+sketch-loud-in = loud in
+sketch-comes = comes
+sketch-goes = goes
+sketch-block-wave = the wave
+sketch-block-noise = noise
+sketch-block-sway = to and fro
+sketch-block-filter = filter
+sketch-block-peak = one peak
+sketch-block-peaks = the mouth
+sketch-block-comb = teeth of a comb
+sketch-block-bend = the wave, bent
+sketch-block-steps = steps
+sketch-block-ring = one times the other
+sketch-block-heads = the tape
+sketch-block-plate = the plate
+sketch-block-spring = the springs
+sketch-block-room = the room
+sketch-block-squeeze = loud is held down
+sketch-block-curve = in time
+sketch-block-square = four corners
+
 ## Drone machine
 
 drone-machine-the-drone-as-a-machine = The drone as a machine

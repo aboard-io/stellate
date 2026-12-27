@@ -290,7 +290,7 @@ function previews(host) {
       refresh();
       acts.append(...[
         hearing, using,
-        opens && button('open', entry?.shelf === 'learn' ? msg('app-start') : msg('app-open'), uses ? '' : 'go'),
+        opens && button('open', entry?.shelf === 'learn' && entry.src?.kind !== 'sound_page' ? msg('app-start') : msg('app-open'), uses ? '' : 'go'),
         media && button('select', msg('library-select', { name: n.name }), 'pl-q'),
         draft && entry.shelf === 'sounds' && song().tracks.length < W.S88App.maxTracks()
           && button('add', msg('library-add-to-song'), 'pl-q'),

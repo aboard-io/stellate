@@ -500,6 +500,8 @@ function enter(e) {
   const said = typeof e === 'string' ? e : e.id;
   if (typeof e === 'string') e = B.get(e) || { id: e };
   // (a whole table to begin with is the Table's room, with that one on it)
+  // (a page of the Synth Book is a place in it)
+  if (/^sound:/.test(said)) { const view = said.slice(6); if (room && shown() === 'lab:synthbook') { W.S88Rooms.go(view); return true; } return enter({ ...B.get('lab:synthbook'), id: 'lab:synthbook', view }); }
   if (e.table) return enter({ ...B.get('lab:table'), id: 'lab:table', view: e.table });
   if (!whole && !/^room:/.test(said) && !(/^manual\./.test(said) ? chapters.has(said.slice(7)) : B.get(said))) return void once(() => enter(typeof e === 'string' ? e : { ...B.get(said), ...e }));
   if (room?.id === e.id) {

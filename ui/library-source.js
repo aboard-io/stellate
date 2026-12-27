@@ -205,6 +205,7 @@ function media(list, type, name) {
   })), list.filter(named).length, type === 'clips' ? 'filmFront' : 'pVid');
 }
 
+const isBook = f => f.items.some(e => e.src?.kind === 'sound_page');
 function shelves(options, msg) {
   const { browse, songs: disks = [], films = [], photos = [], docs = [], folders } = options;
   const groups = id => (browse.shelves.find(s => s.id === id)?.families || [])
@@ -250,7 +251,13 @@ function shelves(options, msg) {
   if (photos.some(named)) video.push(media(photos, 'photos', msg('library-photos')));
   const pictures = shelf('pictures', groups('pictures'), video.length ? () => video : null);
   if (pictures) pictures.total += sum(video);
-  shelf('learn', groups('learn'));
+  // (the Synth Book is a book of sections: they stand under its name, in the book's own order)
+  const learn = shelf('learn', groups('learn').filter(f => !isBook(f)), groups('learn').some(isBook) ? () => groups('learn').filter(isBook).map(f => {
+    const pages = f.items.filter(e => named(e) && e.src?.sectionId);
+    return folder('lib/learn/@' + f.id, folders.title(f.name), () => [...f.items.filter(e => named(e) && !e.src?.sectionId).map(e => item('lib/learn', e)),
+      ...Array.from(group(pages, e => e.src.sectionId), ([key, items]) => family('lib/learn/@' + f.id, key, items[0].src.section, items))], f.items.filter(named).length, 'studioOsc');
+  }) : null);
+  if (learn) learn.total = groups('learn').reduce((n, f) => n + f.items.filter(named).length, 0);
   shelf('scripts', groups('scripts'));
   shelf('commands', groups('commands'));
   const pages = docs.filter(d => d.title?.trim()).length;

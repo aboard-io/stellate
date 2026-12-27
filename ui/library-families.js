@@ -102,6 +102,7 @@ const folderName = {
   'Optical toys': () => msg('folder-optical-toys'),
   'Songs in one line': () => msg('folder-songs-in-one-line'),
   'Lessons': () => msg('folder-lessons'),
+  'How sounds work': () => msg('synthbook-how'),
   'Follow along': () => msg('folder-follow-along'),
   'Instruments': () => msg('folder-instruments'),
   'Examples': () => msg('folder-examples'),
