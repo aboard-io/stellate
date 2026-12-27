@@ -129,11 +129,12 @@ private:
         deeds.shut = std::clamp(over / 0.8f, 0.f, 1.f) * std::min(1.f, wall + 0.28f * b.vent);
     }
     void fingers(World& w) {
-        if (b.he.held && (b.nth != b.he.count || b.he.note != b.plays)) {
-            const bool near = b.plays >= 0 && b.he.how != Mouth::FRESH;
-            b.does = fingering(b.he.note, near ? b.plays : -1, near ? b.from : -1);
-            b.from = near ? b.plays : -1; b.plays = b.he.note; b.nth = b.he.count;
+        const bool anew = b.he.held && b.he.how == Mouth::FRESH && b.he.since >= 0.35f && b.nth != b.he.count;
+        if (anew || (b.he.held && b.he.note != b.plays)) { // (a note that is tongued again keeps its fingers)
+            b.does = fingering(b.he.note, anew ? -1 : b.plays, anew ? -1 : b.from);
+            b.from = anew ? -1 : b.plays; b.plays = b.he.note;
         }
+        b.nth = b.he.count;
         // (a rest leaves them where they are, a moment, and then they come up)
         const uint32_t down = b.he.held || b.he.since < 0.35f ? b.does : 0;
         uint32_t lies = 0;

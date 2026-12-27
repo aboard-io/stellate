@@ -158,15 +158,15 @@ private:
             }
             if (head >= can) b.in += std::min(1.f, head - can) * 6 * w.dt;
             // where the water stands nearly as deep as he can push, more goes in than can get out. Where it does not, the air goes round the rim and nothing gathers
-            const float held = std::clamp(3 * head / std::max(1.f, can), 0.f, 1.f);
-            b.behind = std::max(0.f, b.behind + (b.he.air * (0.55f + 0.8f * w.dice(b.bubbles * 13u)) * held - 0.2f * (1 - held)) * w.dt);
+            const float held = std::clamp(6 * head / std::max(1.f, can) - 0.6f, 0.f, 1.f);
+            b.behind = std::max(0.f, b.behind + (b.he.air * (0.7f + 0.9f * w.dice(b.bubbles * 13u)) * held - 0.2f * (1 - held)) * w.dt);
             if (b.behind >= 1) {
                 b.behind = 0; ++b.bubbles; b.bubble = 3.4f; b.vent = 1; b.surgeV = 95; b.in = 0;
                 b.joltV -= 7;
                 if (turning) b.kick = 1;
             }
         } else {
-            b.behind = std::max(0.f, b.behind - 2 * w.dt);
+            b.behind = std::max(0.f, b.behind - 0.7f * w.dt);
             if (b.blown > 0.12f && head > 0) b.in += 0.30f * std::sqrt(head) / area * w.dt; // (out through the mouthpiece, which is narrow)
         }
         b.in = std::clamp(b.in, 0.f, std::max(0.f, b.level));
