@@ -37,7 +37,8 @@ function clock(song, bar) {
   }, /** where a line of the song is drawn now, 0 to 1 */ line(id) { const l = (song.automation || []).find(q => q.id === id); return l && l.on !== 0 ? root.S88Automation.eval(l, bar) || 0 : 0; },
   /** an LFO of a sound, 0 to 1, where it would be with the song played from its start */
   lfo(t, pad, i) {
-    const M = root.S88, l = root.S88Movers?.sound({ t, pad: pad ?? -1 })?.lfo?.[i];
+    const M = root.S88, track = song.tracks[t];
+    const l = (pad >= 0 ? track?.kit?.[pad] : track?.patch)?.lfo?.[i];
     if (!l || !M?.lfoShapeAt) return 0;
     const bpm = Number(song.bpm) || 120, div = M._internal.LFO_DIV_BEATS[l.div || 0], turns = div ? bar * 4 / div : bar * 240 / bpm * .02 * 2 ** ((l.rate || 0) / 127 * 12);
     return clamp((M.lfoShapeAt(l.shape | 0, ((turns + (l.phase || 0) / 360) % 1 + 1) % 1 || .0001, l) + 1) / 2, 0, 1);

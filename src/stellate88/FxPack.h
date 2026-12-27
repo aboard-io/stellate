@@ -63,6 +63,8 @@ struct FxCtx {
     int labRecall=0;
     double waveTurns[4]{}, waveHz[4]{};
     bool waveOwner=false;
+    class TapBank* probes = nullptr;
+    int probeTrack = -1;
     const tabletop::Reel* reel = nullptr;   // the song's tape, for a Table that has it standing on it
     const StruckNotes* const* tracks = nullptr;
     int trackCount = 0;

@@ -210,6 +210,24 @@ async function openEngine(factory, roms, rate) {
         if (m._s88_take_put(id, j, p, data.length / 2) !== id) throw new Error('could not load take ' + id);
       } finally { m._free(p); m._free(j); }
     },
+    // The same trace packet as the live bridge. Keep the render clock, including
+    // silent blocks. The listener collects one point per four samples at 48 kHz.
+    probe(/** @type {number[]} */ [kind,index,slot,a,b]) {
+      const id = m._s88_tap_watch(kind,index,slot,10);
+      if (id < 0) throw Error(m.UTF8ToString(m._s88_tap_error()));
+      const pair = [new Float32Array(BLOCK), new Float32Array(BLOCK)];
+      return (/** @type {number} */ n) => {
+        const size = m._s88_tap_pack(id), p = m._s88_tap_data();
+        if (size < 24 || m.HEAPU8[p+4] !== 10) throw Error('The engine needs stereo trace taps.');
+        const count = m.HEAP32[(p+8)>>2];
+        for (let i=0; i<n; i++) {
+          const j = (i>>2), start = (p>>2)+6+j;
+          pair[0][i] = j<count ? m.HEAPF32[start+a*count] : 0;
+          pair[1][i] = j<count ? m.HEAPF32[start+b*count] : 0;
+        }
+        return pair;
+      };
+    },
     // During a render only the initial latency needs the JSON. Keep the
     // engine's normal idle cadence without decoding thousands of snapshots.
     idle: () => { m._s88_status(0); },
@@ -227,7 +245,7 @@ async function openEngine(factory, roms, rate) {
  * the bars. tail: seconds after the last bar at most, 0 for none (it ends sooner once 0.5 s is under -90 dB).
  * auto: the Studio's automation, [[step, command, ...arguments]] in order
  * @typedef {{song:any, name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, bext?:boolean|any, times:ArrayLike<number>, from:number, to:number,
- *   printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written', split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
+ *   probe?:number[], printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written', split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
 
 /** a file being written: bytes gathered into Blobs as it goes, so a long one need not sit in memory */
 class Writer {
@@ -268,6 +286,7 @@ function load(eng, job) {
 async function render(eng, job, io = {}) {
   load(eng, job);
   const rate = eng.rate, song = job.song, name = safe(job.name || song.name), times = job.times, secs = times[job.to] - times[job.from], stopAt = Math.round(secs * rate);
+  const probe = job.probe && eng.probe(job.probe);
   const single = job.printTrack;
   const outputs = single == null ? null : eng.openStems();
   const slots = job.outputs?.parts ?? [job.outputs?.bus != null ?
@@ -313,7 +332,7 @@ async function render(eng, job, io = {}) {
   // one block, up to n frames; returns its peak
   const block = (/** @type {number} */ n, /** @type {number} */ done, /** @type {number} */ endMix, /** @type {number} */ endStem) => {
     const mix = eng.process(n);
-    const o = single == null ? mix : print(n);
+    const o = probe ? probe(n) : single == null ? mix : print(n);
     let pk = 0;
     for (let c = 0; c < 2; ++c) for (let i = 0; i < n; ++i) { const a = Math.abs(o[c][i]); if (a > pk) pk = a; }
     { let a = Math.min(mixSkip, n); mixSkip -= a; const e = Math.min(n, endMix - (done - (single == null ? late : pdc))); // (frame i of this block is frame done - late + i of the file)

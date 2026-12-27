@@ -19,6 +19,7 @@ namespace s88 {
 enum TapPlaceKind : uint8_t {
     TAP_PLACE_TRACK = 0,
     TAP_PLACE_BUS = 1,
+    TAP_PLACE_THING = 2, // Table track, slot = thing * 4 + output
     TAP_PLACE_MASTER = 3,
 };
 
@@ -37,6 +38,7 @@ enum TapKind : uint8_t {
     // the instruments of a track's rack that say more of themselves than their outputs do (Unit::says): for each, the mark of its
     // slot's name (RackLook::tagOf, its last 24 bits), how many numbers follow, and those
     TAP_UNITS = 9,
+    TAP_TRACE = 10, // four rows at wave rate: out L/R, in L/R
     TAP_KINDS
 };
 
@@ -282,7 +284,7 @@ private:
         int grAccBands = 1;
         int pitchAccN = 0;
         int thinN = 0;      // (a wave's samples so far in the point being made, or those since the last frame)
-        float thin = 0.f;
+        float thin[4] = {};
 
         // SPSC ring (producer: audio thread, consumer: control thread)
         std::atomic<bool> overflow { false };
@@ -291,6 +293,7 @@ private:
         float d0[RING_CAP] = {};
         float d1[RING_CAP] = {};
         float d2[RING_CAP] = {};
+        float d3[RING_CAP] = {};
         uint8_t meta[RING_CAP] = {};
         double at[RING_CAP] = {};
         TapHit hits[HITS_CAP] = {};

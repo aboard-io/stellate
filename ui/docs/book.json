@@ -8,7 +8,7 @@
    {"title": "Notes", "chapters": ["notes", "rhythm", "score", "scores", "mangles", "tunings", "theory"]},
    {"title": "Recording and Playing", "chapters": ["recording", "sung-notes", "midi", "live"]},
    {"title": "Mixing", "chapters": ["automation", "mixing", "effects-rack", "filterlab", "fuzzlab", "pump", "drive", "pitch-fix", "aging"]},
-   {"title": "Pictures", "chapters": ["pictures", "video"]},
+   {"title": "Pictures", "chapters": ["pictures", "video", "video-synth", "scope"]},
    {"title": "Finishing", "chapters": ["reference", "exporting"]}
   ]},
   {"id": "modeler", "title": "Modeler", "about": "Build an instrument and play it.", "chapters": ["sound", "filters", "envelopes", "modulation", "models", "model-recording", "synth-book", "cubes", "samples", "drum-kits", "chips"]},

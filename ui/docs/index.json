@@ -2114,12 +2114,82 @@
   ]
  },
  {
+  "name": "video-synth",
+  "title": "Video synth",
+  "about": "Make a moving picture on the Table and play it with the notes of a song.",
+  "part": "studio",
+  "group": "Pictures",
+  "number": "2.28",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "change-the-picture",
+    "text": "Change the picture"
+   },
+   {
+    "id": "play-a-control",
+    "text": "Play a control"
+   },
+   {
+    "id": "watch-and-record",
+    "text": "Watch and record"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
+  "name": "scope",
+  "title": "Oscilloscope",
+  "about": "See a sound, measure a note and use the moving trace in a film.",
+  "part": "studio",
+  "group": "Pictures",
+  "number": "2.29",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "what-you-make",
+    "text": "What you make"
+   },
+   {
+    "id": "before-you-start",
+    "text": "Before you start"
+   },
+   {
+    "id": "find-the-tube",
+    "text": "Find the tube"
+   },
+   {
+    "id": "count-a-wave",
+    "text": "Count a wave"
+   },
+   {
+    "id": "compare-two-sounds",
+    "text": "Compare two sounds"
+   },
+   {
+    "id": "put-the-tube-in-a-film",
+    "text": "Put the tube in a film"
+   },
+   {
+    "id": "where-to-go-next",
+    "text": "Where to go next"
+   }
+  ]
+ },
+ {
   "name": "reference",
   "title": "Finish the mix",
   "about": "Open the Console of the mixer, and choose Finish in the box Master. The page measures the sound after the master. Its address is #room:reference/in.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.28",
+  "number": "2.30",
   "cells": 0,
   "heads": [
    {
@@ -2150,7 +2220,7 @@
   "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.29",
+  "number": "2.31",
   "cells": 1,
   "heads": [
    {

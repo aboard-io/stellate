@@ -934,5 +934,46 @@ return {
   getPalette,
 };
 }
-window.S88Scope = Object.assign(make(1024), { make });
+// Calibrated sweeps for the bench, score, lesson and stereo views. Positions
+// are fractional samples so changing the start of the buffer keeps phase.
+const MS=[.1,.2,.5,1,2,5,10,20,50,100,200], V=[.01,.02,.05,.1,.2,.5];
+const time=v=>MS[Math.round(v.TIME/10)], volts=v=>V[Math.round(v.VOLTS/20)];
+const span=(v,rate)=>rate*time(v)/100;
+function sample(x,i) {
+  const j=Math.floor(i);
+  return (x[j]||0)*(1-i+j)+(x[j+1]||0)*(i-j);
+}
+// Interpolate the crossing, and distinguish the fundamental edge from
+// smaller crossings by the signed excursion on both sides over several scales.
+function trigger(x,rate,v,lo=1,hi=x.length-1) {
+  const level=v.LEVEL/50-1, sign=v.SLOPE>=50?-1:1;
+  let best=-Infinity, start=-1;
+  const reach=Math.round(rate*.0015);
+  for(let i=Math.max(1,lo);i<=Math.min(x.length-1,hi);i++) {
+    const l=(x[i-1]-level)*sign,r=(x[i]-level)*sign;
+    if(!(l<=0 && r>0)) continue;
+    const at=i-1-l/(r-l);
+    if(v.SINGLE>=50) return at;
+    let score=0;
+    for(let d=1;d<=reach;d*=2) score+=sign*(sample(x,at+d)-sample(x,at-d));
+    if(score>best) {best=score;start=at;}
+  }
+  return start;
+}
+function sweep(a,b,rate,v,forced) {
+  const length=span(v,rate), x=v.FROM>=50?b:a;
+  const end=Math.max(1,Math.floor(x.length-length-1));
+  const start=forced??trigger(x,rate,v,Math.max(1,end-Math.floor(.08*rate)),end);
+  if(start<0 && v.SINGLE>=50) return null;
+  return {a,b,rate,length,start:start<0?end:start,locked:start>=0};
+}
+function cursor(q,v) {
+  if(!q) return null;
+  const at=p=>q.start+q.length*p/100;
+  const ms=Math.abs(v.LAST-v.FIRST)*time(v)/10;
+  const hz=ms?1000/ms:0;
+  const read=x=>[sample(x,at(v.FIRST)),sample(x,at(v.LAST))];
+  return {ms,hz,note:window.S88Scope.freqToNote(hz).note,a:read(q.a),b:read(q.b)};
+}
+window.S88Scope = Object.assign(make(1024), { make, time, volts, span, trigger, sample, sweep, cursor });
 })();

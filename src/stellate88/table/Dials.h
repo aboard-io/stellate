@@ -411,6 +411,15 @@ struct mirror {
         { "TILT", LINEAR, -16.f, 16.f, 63.f },
     };
 };
+struct monitor {
+    enum { BRIGHT, CONTRAST, HUE, HOLD };
+    static constexpr Dial LIST[] = {
+        { "BRIGHT", LINEAR, 0.f, 100.f, 50.f },
+        { "CONTRAST", LINEAR, 0.f, 100.f, 50.f },
+        { "HUE", LINEAR, 0.f, 100.f, 50.f },
+        { "HOLD", LINEAR, 0.f, 100.f, 50.f },
+    };
+};
 struct needleplate {
     enum { COUNT, TIMES, SECOND, SLIP, WIDE, DEEP, LEVEL };
     static constexpr Dial LIST[] = {
@@ -554,6 +563,22 @@ struct saxophone {
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
     };
 };
+struct scope {
+    enum { TIME, VOLTS, LEVEL, SLOPE, FROM, MODE, DECAY, SINGLE, FIRST, LAST, CURSORS };
+    static constexpr Dial LIST[] = {
+        { "TIME", CHOICE, 0.f, 10.f, 40.f },
+        { "VOLTS", CHOICE, 0.f, 5.f, 60.f },
+        { "LEVEL", LINEAR, -1.f, 1.f, 50.f },
+        { "SLOPE", CHOICE, 0.f, 1.f, 0.f },
+        { "FROM", CHOICE, 0.f, 1.f, 0.f },
+        { "MODE", CHOICE, 0.f, 4.f, 0.f },
+        { "DECAY", CHOICE, 0.f, 2.f, 50.f },
+        { "SINGLE", CHOICE, 0.f, 1.f, 0.f },
+        { "FIRST", LINEAR, 0.f, 100.f, 20.f },
+        { "LAST", LINEAR, 0.f, 100.f, 45.f },
+        { "CURSORS", SWITCH, 0.f, 1.f, 0.f },
+    };
+};
 struct singwheel {
     enum { COUNT, LEATHER, PRESS, SINGS, DEGREE, OCTAVE, APART, RING, LEVEL, TOUCHES };
     static constexpr Dial LIST[] = {
@@ -693,6 +718,23 @@ struct vibraphone {
         { "HARD", LINEAR, 0.f, 100.f, 40.f },
         { "RING", LINEAR, 0.f, 100.f, 50.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
+    };
+};
+struct videosynth {
+    enum { RATE, PHASE, FREQ, BEND, MIX, HUE, GAIN, TURN, LIFT, TWIST, TEAR, BLEED };
+    static constexpr Dial LIST[] = {
+        { "RATE", LINEAR, 0.f, 100.f, 22.f },
+        { "PHASE", LINEAR, 0.f, 100.f, 0.f },
+        { "FREQ", LINEAR, 0.f, 100.f, 30.f },
+        { "BEND", LINEAR, 0.f, 100.f, 18.f },
+        { "MIX", LINEAR, 0.f, 100.f, 86.f },
+        { "HUE", LINEAR, 0.f, 100.f, 8.f },
+        { "GAIN", LINEAR, 0.f, 100.f, 32.f },
+        { "TURN", LINEAR, 0.f, 100.f, 54.f },
+        { "LIFT", LINEAR, 0.f, 100.f, 0.f },
+        { "TWIST", LINEAR, 0.f, 100.f, 50.f },
+        { "TEAR", LINEAR, 0.f, 100.f, 0.f },
+        { "BLEED", LINEAR, 0.f, 100.f, 0.f },
     };
 };
 } // namespace dials

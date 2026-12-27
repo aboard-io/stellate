@@ -333,6 +333,7 @@
     "S88SeqKit", "S88Sextant", "S88SextantVoice", "S88Yard", "S88YardPlayer", "S88YardWorld",
     "S88LifePlay",
     "S88PhonemesI18n",
+    "S88VideoScore",
     "S88Tabletop"
    ],
    "uses": [
@@ -403,6 +404,7 @@
     "lab-yard.js", "yard-world.js", "yard-player.js",
     "lab-s85.js",
     "host-studios.js",
+    "video-score.js",
     "tabletop.js",
     "lab-takes.js",
     "drone-player.js",
@@ -427,6 +429,8 @@
    "dir": "app",
    "about": "Each page's logic and commands, no drawing: what every surface runs by name. Shared helpers on S88App (A).",
    "exports": [
+    "S88Bench",
+    "S88VideoPatch",
     "S88Scripts",
     "S88SynthbookForm",
     "S88SynthbookPlay",
@@ -525,6 +529,8 @@
     "tape-air.js",
     "weather.js",
     "tabletop.js",
+    "video-synth.js",
+    "scope.js",
     "stand.js",
     "audition.js",
     "controls.js",

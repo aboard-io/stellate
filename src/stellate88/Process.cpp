@@ -1531,6 +1531,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
         tctx.struck = &rt.struck;
+        if (tapBank.active() && tapBank.slotsWatched(TAP_PLACE_THING, t)) {
+            tctx.probes = &tapBank;
+            tctx.probeTrack = t;
+        }
         if (t == room) { tctx.stands = stands; tctx.standing = standing; }
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
         if (tr.inserts.size() > 0) {

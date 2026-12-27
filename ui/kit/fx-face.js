@@ -649,7 +649,7 @@ function face(host, o = {}) {
   function presets(at) {
     const START = { p: sheet.params.map(q => q.def), rows: sheet.rows.map(r => r.text), values: Object.fromEntries(sheet.params.filter(q => q.k !== sheet.listen).map(q => [q.k, q.def])) };
     const x = ctx.x(), c = ctx.drafts;
-    menu(at, [heading(x, host.song(), sheet.name), ...(sheet.lab && !c ? root.S88Labs.library(ctx, status) : []), ...sheet.presets.map(p => ({ label: p.name, on: same(sheet, x, p), go: () => { applyPreset(p); } })),
+    menu(at, [heading(x, host.song(), sheet.name), host.at.pad==null && host.at.slot!=null && root.S88Bench?.item(host.at), ...(sheet.lab && !c ? root.S88Labs.library(ctx, status) : []), ...sheet.presets.map(p => ({ label: p.name, on: same(sheet, x, p), go: () => { applyPreset(p); } })),
       { label: msg('fxface-as-it-starts'), on: same(sheet, x, START), go: () => { if (sheet.lab) return ctx.recall(START.p, { mix: sheet.lab.mix }); const id = once(); ctx.lanes(START.rows, id); ctx.many(START.p, id); host.paint(); show(); } }, '-',
       ...(c ? [
         { label: msg('fxface-stop-comparing'), go: () => finish(true) },

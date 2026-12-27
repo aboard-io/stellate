@@ -7994,6 +7994,50 @@
       "scene",
       "value"
     ],
+    "scope.arm": [
+      "scope",
+      "frame"
+    ],
+    "scope.close": [],
+    "scope.hold": [
+      "scope",
+      "frame",
+      "on"
+    ],
+    "scope.live": [
+      "scope",
+      "on"
+    ],
+    "scope.open": [
+      "scope",
+      "track",
+      "bus",
+      "slot",
+      "thing",
+      "end"
+    ],
+    "scope.preset": [
+      "scope",
+      "frame",
+      "name"
+    ],
+    "scope.set": [
+      "scope",
+      "frame",
+      "key",
+      "value"
+    ],
+    "scope.source": [
+      "scope",
+      "frame",
+      "key",
+      "auto",
+      "track",
+      "bus",
+      "slot",
+      "thing",
+      "end"
+    ],
     "score.begin": [
       "meter",
       "key",
@@ -10419,6 +10463,39 @@
     ],
     "vid.zoom": [
       "layer",
+      "value"
+    ],
+    "videosynth.keep": [
+      "slot",
+      "name"
+    ],
+    "videosynth.move": [
+      "slot",
+      "key",
+      "by",
+      "deep",
+      "track",
+      "lfo",
+      "lane"
+    ],
+    "videosynth.patch": [
+      "slot",
+      "socket",
+      "from"
+    ],
+    "videosynth.preset": [
+      "slot",
+      "name",
+      "item"
+    ],
+    "videosynth.set": [
+      "slot",
+      "key",
+      "value"
+    ],
+    "videosynth.source": [
+      "slot",
+      "key",
       "value"
     ],
     "videotape.clear": [],

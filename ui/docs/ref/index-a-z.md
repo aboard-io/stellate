@@ -202,6 +202,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Chance inside a pattern](../generative.md#chance-inside-a-pattern), Generative music
 - [Change one clip](../spl-pictures.md#change-one-clip), Picture programs
 - [Change the ending](../play-return.md#change-the-ending), Follow along: The return
+- [Change the picture](../video-synth.md#change-the-picture), Video synth
 - [Changing a cell](../documents.md#changing-a-cell), How these documents work
 - [Changing a clip of video](../spl-mangles.md#changing-a-clip-of-video), The mangle block
 - [Changing a genre by command](../genres.md#changing-a-genre-by-command), Genres and the composer
@@ -294,6 +295,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Comments that people read](../libraries.md#comments-that-people-read), Writing a library
 - [Comp](../song-format.md#comp), The song format
 - [Compare a recording](../reference.md#compare-a-recording), Finish the mix
+- [Compare two sounds](../scope.md#compare-two-sounds), Oscilloscope
 - [Comparing and removing](../effects-rack.md#comparing-and-removing), The effects rack
 - [Comparison](../spl-expressions.md#comparison), Expressions
 - [Compose](ref-repl.md#compose), REPL commands
@@ -320,6 +322,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Copies](../spl-mangles.md#copies), The mangle block
 - [Copying](../making-changes.md#copying), Making changes
 - [Copying and sharing](../spl-types.md#copying-and-sharing), Types and values
+- [Count a wave](../scope.md#count-a-wave), Oscilloscope
 - [Count the notes of each pitch](../spl-cookbook.md#count-the-notes-of-each-pitch), Recipes
 - [Counterpoint](../counterpoint.md)
 - [CRUSHER](ref-inserts.md#crusher), Insert effects
@@ -441,6 +444,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Filters of computer sound chips](../filters.md#filters-of-computer-sound-chips), Filters
 - [Filters with distortion](../filters.md#filters-with-distortion), Filters
 - [Find the highest and the lowest note](../spl-cookbook.md#find-the-highest-and-the-lowest-note), Recipes
+- [Find the tube](../scope.md#find-the-tube), Oscilloscope
 - [Finding a command of SPL](../commands.md#finding-a-command-of-spl), Commands and the console
 - [Finding a pattern](../spl-song.md#finding-a-pattern), The song in a script
 - [Finding a problem](../troubleshooting.md#finding-a-problem), Troubleshooting
@@ -854,6 +858,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Organ](ref-wavetables.md#organ), Wave cubes
 - [OSC](ref-operators.md#osc), Operators
 - [Oscillator waves](ref-waves.md)
+- [Oscilloscope](../scope.md)
 - [Oversampling](../effects.md#oversampling), The effect block
 
 ## P
@@ -904,6 +909,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Places for notes](../memory.md#places-for-notes), Memory and the budget
 - [PLATE](ref-inserts.md#plate), Insert effects
 - [Play](../products.md#play), The seven products
+- [Play a control](../video-synth.md#play-a-control), Video synth
 - [Played with others](../one-line.md#played-with-others), A song in one line
 - [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver
 - [Playing a studio from a track](../studios.md#playing-a-studio-from-a-track), Studios and rooms
@@ -928,6 +934,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Put an effect on several tracks](../spl-cookbook.md#put-an-effect-on-several-tracks), Recipes
 - [Put the piece together](../clocks.md#put-the-piece-together), The clock shop
 - [Put the song together](../night-train.md#put-the-song-together), Night train
+- [Put the tube in a film](../scope.md#put-the-tube-in-a-film), Oscilloscope
 - [Put the year together](../tree.md#put-the-year-together), A tree in four seasons
 - [Putting a sample on a track](../samples.md#putting-a-sample-on-a-track), Samples
 - [Putting a voice in tune](../sung-notes.md)
@@ -1507,6 +1514,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Video](ref-controls.md#video), Controls
 - [VIDEO](ref-destinations.md#video), Modulation destinations
 - [Video commands](cmd-video.md)
+- [Video synth](../video-synth.md)
 - [View](ref-repl.md#view), REPL commands
 - [View and page commands](cmd-view.md)
 - [VINYL](ref-inserts.md#vinyl), Insert effects
@@ -1528,6 +1536,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Waiting](../spl-evaluation.md#waiting), How a script runs
 - [Walnut](../walnut.md)
 - [Warming a sound](../drive.md#warming-a-sound), Drive
+- [Watch and record](../video-synth.md#watch-and-record), Video synth
 - [Watching the film](../video.md#watching-the-film), Video
 - [Wave cube](../racks.md#wave-cube), Modular racks
 - [Wave cube](../song-format.md#wave-cube), The song format

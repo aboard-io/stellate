@@ -65,7 +65,7 @@ const LESSONS = {
     + 'studio:form-drop studio:genres',
   'learn.chance': 'studio:chance-even studio:chance-bells studio:chance-round studio:chance-phase studio:chance-lengths studio:chance-row studio:chance-dice '
     + 'studio:chance-walk studio:chance-cards studio:chance-listener',
-  'learn.hearing': 'studio:sound-partials studio:sound-missing studio:sound-beating studio:sound-rough studio:sound-masking studio:sound-near studio:sound-streams '
+  'learn.hearing': 'studio:sound-scope studio:sound-partials studio:sound-missing studio:sound-beating studio:sound-rough studio:sound-masking studio:sound-near studio:sound-streams '
     + 'studio:sound-difference studio:sound-sides studio:sound-glide',
   'learn.instruments': 'studio:acoustics-strings studio:acoustics-bowed studio:acoustics-winds studio:acoustics-struck studio:acoustics-formants',
   'learn.colour': 'studio:colour-voice studio:colour-range studio:colour-blend studio:colour-doubling studio:colour-buzz studio:colour-ombak studio:colour-layers '

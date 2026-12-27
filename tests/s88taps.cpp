@@ -1111,7 +1111,27 @@ void dumpSamplePacketBase64() {
 
 } // namespace
 
+static void testTrace() {
+    TapBank bank;
+    bank.prepare(48000, 128);
+    const TapPlace place { TAP_PLACE_TRACK, 1, 0 };
+    const int trace = bank.watch(place, TAP_TRACE), mono = bank.watch(place, TAP_WAVE);
+    float left[] = { 1, 1, 0, 0 }, right[] = { -1, -1, 0, 0 }, dry[] = { 1, 1, 1, 1 };
+    for (int i = 0; i < 4; i += 2) {
+        bank.beginBlock(0, 0.001);
+        bank.capturePre(place, dry+i, left+i, 2);
+        bank.capturePost(place, left+i, right+i, 2, nullptr, nullptr);
+        bank.endBlock();
+    }
+    TapReadout r;
+    CHECK(bank.read(trace, r) && r.count == 1 && r.bands == 4 &&
+          r.values == std::vector<float>({.5f, -.5f, 1.f, .5f}), "stereo before and after across blocks");
+    CHECK(bank.read(mono, r) && r.values == std::vector<float>({0.f}), "mono stays mono");
+}
+
 int main(int argc, char** argv) {
+    testTrace();
+    if (argc > 1 && std::strcmp(argv[1], "--trace") == 0) return failures ? 1 : 0;
     if (argc > 2 && std::strcmp(argv[1], "--spl") == 0) {
         testSampleRegisters(argv[2]);
         return failures ? 1 : 0;

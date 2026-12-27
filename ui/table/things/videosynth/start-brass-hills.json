@@ -1,0 +1,114 @@
+{
+  "id": "brass-hills",
+  "name": "Brass hills",
+  "from": "KEYS",
+  "chosen": 0,
+  "things": [
+    {
+      "slot": 0,
+      "kind": "trombone",
+      "x": -78,
+      "y": -15
+    },
+    {
+      "slot": 1,
+      "kind": "out",
+      "x": -40,
+      "y": 53
+    },
+    {
+      "slot": 2,
+      "kind": "videosynth",
+      "x": 38,
+      "y": 29,
+      "video": {
+        "preset": "Mountain range",
+        "moves": {
+          "LIFT": {
+            "by": "TRACK",
+            "track": -1,
+            "deep": 35
+          }
+        }
+      },
+      "set": {
+        "RATE": 8,
+        "FREQ": 12,
+        "LIFT": 61,
+        "GAIN": 0
+      }
+    },
+    {
+      "slot": 3,
+      "kind": "monitor",
+      "x": 38,
+      "y": -18,
+      "video": {
+        "clip": "synth:2"
+      }
+    }
+  ],
+  "strings": [
+    [
+      0,
+      0,
+      1,
+      0,
+      78,
+      0
+    ]
+  ],
+  "riff": {
+    "steps": 32,
+    "notes": [
+      [
+        0,
+        48,
+        4,
+        112
+      ],
+      [
+        5,
+        50,
+        2,
+        58
+      ],
+      [
+        8,
+        46,
+        4,
+        112
+      ],
+      [
+        13,
+        48,
+        2,
+        67
+      ],
+      [
+        16,
+        51,
+        4,
+        112
+      ],
+      [
+        21,
+        53,
+        2,
+        76
+      ],
+      [
+        24,
+        53,
+        4,
+        112
+      ],
+      [
+        29,
+        55,
+        2,
+        85
+      ]
+    ]
+  }
+}
