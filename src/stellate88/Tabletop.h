@@ -23,6 +23,7 @@ struct String { int from = 0, fromEnd = 0, to = 0, toEnd = 0; float level = 1; b
 struct Lane { int thing = 0, dial = 0; std::vector<std::pair<double, float>> at; };
 struct Hand { int thing = -1, dial = 0; }; // which dial one of the track's own knobs moves
 constexpr int HANDS = 8;
+constexpr int MOST_ALSO = 640;
 
 // A thing keeps its place in every list here, its slot, for as long as it stands on the table: ui/os/core/tabletop.js
 // gives it one when it is put there. So there are gaps
@@ -60,6 +61,8 @@ struct Report {
     double pos16 = 0;
     int whose = -1, many = 0;        // the first thing that has more to tell, and that (Thing::more)
     uint8_t more[MOST_MORE] = {};
+    int others = 0;                  // and the same of the rest, one after another: whose, how many, and those
+    uint16_t also[MOST_ALSO] = {};
 };
 
 class Unit {
