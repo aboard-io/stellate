@@ -296,19 +296,51 @@ L.localBake = (song, t, pi) => {
   let notes = pat.notes.map(n => /** @type {Note & { v: number }} */ (Object.assign({}, n)));
   const len = pat.len, drum = tr.mode === 3;
   const ks = /** @type {{ key: number, scale: string }} */ (song); // (the schema fills the key and scale)
-  for (const m of pat.mangles || /** @type {Track & { mangles?: Mangle[] }} */ (tr).mangles || []) { // (a version 2 song's mangles were the track's)
+  const o = M.octave(song, tr);
+  const chain = pat.mangles || /** @type {Track & { mangles?: Mangle[] }} */ (tr).mangles || []; // (a version 2 song's mangles were the track's)
+  for (const [stage, m] of chain.entries()) {
     if (!m.on) continue; const p = m.p || {}, R = rng((p.seed || 1) + 17);
+    // On other keyboards run the same note programs as Mangles.cpp, including their scale degrees and copies.
+    if (o && ['CHORD', 'HARMONY', 'ECHO'].includes(m.type)) {
+      const N = window.S88Note, port = N.PORTS[m.type], prog = N.compile(port.graph, m.type).prog;
+      const def = M.MANGLES.find(d => d.name === m.type); if (!prog || !def) continue;
+      const knobs = def.params.map(q => Math.round(p[q.id] ?? q.def));
+      if (m.type === 'ECHO') knobs[3] += 24;
+      const steps = 16 / (M._internal.DIV_STEPS[tr.div ?? 1] || 1), seed = song.seed ?? 1;
+      notes = notes.flatMap((n, i) => {
+        const bar = Math.floor(n.s / steps), start = Math.round((n.s % steps) * 12);
+        const salt = N.hash32(N.hash32(seed, t, bar, stage + 101), start * 131 + n.n, i);
+        const inp = [n.n, n.v, start, Math.round((n.l ?? 1) * 12), i, notes.length, bar, steps, o.key, n.a || 0, ...knobs];
+        return N.notes(prog, inp, salt, o.key, o.steps, { root: o.key, tones: [0] }, o).flatMap(([key, v, shift, length, copy]) =>
+          key < 0 || key > 127 || v < 1 || n.s + shift / 12 >= len ? [] : [{ ...n, n: key, v: Math.min(127, v), s: n.s + shift / 12, l: length / 12, g: copy ? 0 : n.g }]);
+      });
+      continue;
+    }
     switch (m.type) {
       case 'EUCLID': { const st = p.steps || 16, k = Math.min(p.hits || 0, st); let a = 0;
         for (let i = 0; i < len; ++i) { const j = ((i - (p.rot || 0)) % st + st) % st; const hit = Math.floor((j + 1) * k / st) !== Math.floor(j * k / st); if (hit) { a++; notes.push({ s: i, n: drum ? (p.note || 0) % 8 : (p.note || 60), l: 1, v: p.accent && a % p.accent === 0 ? 127 : (p.vel || 100), p: 100, c: 0, r: 1, o: 0 }); } } break; }
-      case 'ACID': { notes = notes.filter(() => false); const sc = M.scaleSteps(String(song.scale)) || [0, 2, 3, 5, 7, 8, 10], root = 36 + (song.key || 0);
+      case 'ACID': {
+        if (o) { // Mangles.cpp acid: the same draws, from the tonic at or below ROOT
+          const hash = window.S88Note.hash32, per = o.per, count = o.steps.length, base = p.note ?? 36;
+          const tonic = o.key + per * Math.floor((base - o.key) / per), lock = p.lock ?? 1;
+          const degrees = [0, 0, 0, 0, 7, 4, 2, 6, -1, 0, 3, 7], roll = (/** @type {number} */ h) => Math.fround((h >>> 8) * 100 / 16777216);
+          for (let i = 0; i < len; ++i) {
+            const h = hash(song.seed ?? 1, p.seed ?? 1, lock ? i % (p.steps || 16) : i, lock ? 7 : 9);
+            if (roll(h) >= (p.density ?? 65)) continue;
+            const pick = hash(h, 1), d = Math.trunc(degrees[pick % degrees.length] * count / 7), oct = Math.floor(d / count);
+            const key = tonic + o.steps[d - oct * count] + per * (oct + (pick >>> 8) % (p.range || 1)), a = +(roll(hash(h, 2)) < (p.accent ?? 25));
+            notes.push({ s: i, n: Math.max(0, Math.min(127, key)), l: 0.55, v: a ? 127 : 92, p: 100, c: 0, r: 1, o: 0, g: +(roll(hash(h, 3)) < (p.slide ?? 25)), a });
+          }
+          break;
+        }
+        notes = notes.filter(() => false); const sc = M.scaleSteps(String(song.scale)) || [0, 2, 3, 5, 7, 8, 10], root = 36 + (song.key || 0);
         for (let i = 0; i < Math.min(len, p.steps || 16); ++i) if (R() * 100 < (p.density || 70)) { const deg = Math.floor(R() * sc.length * (p.range || 1)); notes.push({ s: i, n: root + sc[deg % sc.length] + 12 * Math.floor(deg / sc.length), l: 1, v: 100, p: 100, c: 0, r: 1, o: 0, g: R() * 100 < (p.slide || 0) ? 1 : 0, a: R() * 100 < (p.accent || 0) ? 1 : 0 }); } break; }
       case 'SLIDE': notes.forEach(n => { n.g = R() * 100 < (p.slide || 0) ? 1 : 0; n.a = R() * 100 < (p.accent || 0) ? 1 : 0; }); break;
       case 'OCTAVE': if (!drum) notes.forEach(n => { if (R() * 100 < (p.chance || 0)) n.n += M.perOctave(song, tr) * (p.range || 1); }); break;
       case 'THIN': notes = notes.filter(n => (p.keep && n.s % 4 === 0) || R() * 100 >= (p.chance || 0)); break;
       case 'VELOCITY': notes.forEach(n => { if (p.every && n.s % p.every === 0) n.v = 127; n.v = Math.max(1, Math.min(127, Math.round(n.v + (R() - 0.5) * 2 * (p.random || 0) + (p.curve || 0) * (n.s / len - 0.5)))); }); break;
-      case 'SCALE': if (!drum) { if (p.how === 1) notes = notes.filter(n => M.inScale(n.n, ks)); else notes.forEach(n => { n.n = M.snapToScale(n.n, ks); }); } break;
-      case 'CHORD': if (!drum) notes = notes.flatMap(n => M.chordOf(n.n, ks, (M.CHORDS || [])[p.kind] || 'TRIAD').map(nn => Object.assign({}, n, { n: nn }))); break;
+      case 'SCALE': if (!drum) { if (p.how === 1) notes = notes.filter(n => M.inScale(n.n, ks, tr)); else notes.forEach(n => { n.n = M.snapToScale(n.n, ks, tr); }); } break;
+      case 'CHORD': if (!drum) notes = notes.flatMap(n => M.chordOf(n.n, ks, (M.CHORDS || [])[p.kind] || 'TRIAD', tr).map(nn => Object.assign({}, n, { n: nn }))); break;
       case 'ECHO': { const add = /** @type {(Note & { v: number })[]} */ ([]); const st = [2, 1, 0.5, 4 / 3, 2 / 3][p.time || 1] || 1; notes.forEach(n => { for (let k = 1; k <= (p.repeats || 2); ++k) { const s = n.s + Math.round(st * 2 * k); if (s < len) add.push(Object.assign({}, n, { s, n: n.n + (drum ? 0 : (p.pitch || 0) * k), v: Math.max(1, Math.round(n.v * Math.pow(1 - (p.decay || 40) / 100, k))) })); } }); notes = notes.concat(add); break; }
       default: break;
     }

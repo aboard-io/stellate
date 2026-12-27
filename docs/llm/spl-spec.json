@@ -5427,15 +5427,7 @@
       "g",
       "value"
     ],
-    "insert.param": [
-      "k",
-      "slot",
-      "t",
-      "value",
-      "pad",
-      "g",
-      "loss"
-    ],
+    "insert.param": [],
     "insert.path": [
       "t",
       "slot",
@@ -5713,11 +5705,38 @@
       "k",
       "value"
     ],
+    "lfo.phase": [
+      "k",
+      "value"
+    ],
+    "lfo.point": [
+      "k",
+      "i",
+      "at",
+      "level",
+      "bend",
+      "value"
+    ],
+    "lfo.pointAdd": [
+      "k",
+      "at",
+      "level",
+      "value"
+    ],
+    "lfo.pointRemove": [
+      "k",
+      "i",
+      "value"
+    ],
     "lfo.pos": [
       "k",
       "value"
     ],
     "lfo.posY": [
+      "k",
+      "value"
+    ],
+    "lfo.posZ": [
       "k",
       "value"
     ],
@@ -5740,7 +5759,16 @@
       "k",
       "value"
     ],
+    "lfo.runs": [
+      "k",
+      "how",
+      "value"
+    ],
     "lfo.shape": [
+      "k",
+      "value"
+    ],
+    "lfo.skew": [
       "k",
       "value"
     ],
@@ -5763,6 +5791,10 @@
       "value"
     ],
     "lfo.uni": [
+      "k",
+      "value"
+    ],
+    "lfo.wait": [
       "k",
       "value"
     ],
@@ -6038,6 +6070,36 @@
       "value"
     ],
     "machine.led": [
+      "value"
+    ],
+    "macro.cancel": [
+      "value"
+    ],
+    "macro.delete": [
+      "name",
+      "value"
+    ],
+    "macro.edit": [
+      "name",
+      "text",
+      "value"
+    ],
+    "macro.key": [
+      "name",
+      "key",
+      "value"
+    ],
+    "macro.run": [
+      "name",
+      "values",
+      "value"
+    ],
+    "macro.start": [
+      "name",
+      "value"
+    ],
+    "macro.stop": [
+      "name",
       "value"
     ],
     "mangle.add": [
@@ -7413,6 +7475,10 @@
     "prog.fifth": [
       "d",
       "p",
+      "value"
+    ],
+    "prog.find": [
+      "pickup",
       "value"
     ],
     "prog.keep": [

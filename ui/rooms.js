@@ -31,14 +31,14 @@ const LIST = {
   theory: { get name() { return msg('theory-title'); }, files: ['theory-ring.css', 'theory-ring.js', 'room-theory.js'] },
   tuning: { get name() { return msg('rooms-tuning'); }, files: ['room-tuning.js'] },
   io: { get name() { return msg('rooms-io'); }, files: ['room-io.js'] },
-  script: { get name() { return msg('rooms-script'); }, files: ['scripts-kept.js', 'room-script.js'], for: ['spl:'] },
+  script: { get name() { return msg('rooms-script'); }, files: ['room-script.js'], for: ['spl:'] },
   // (always one lesson, so it is no place of its own among the rooms)
   learn: { lessons: true, get name() { return msg('rooms-learn'); }, files: ['room-learn.js'], for: ['course:', 'learn:', 'tut:', 'tutorial:'] },
 };
 const loaded = new Map(), made = {};
 const load = f => window.S88Later?.waits(f) ? window.S88Later.need(f) : loaded.get(f) || (loaded.set(f, new Promise((ok, no) => { const css = /\.css$/.test(f), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = f; } else { if (/\.mjs$/.test(f)) e.type = 'module'; e.src = f; e.async = false; } e.onload = ok; e.onerror = () => { loaded.delete(f); no(new Error(window.S88L10n.t('browse-did-not-load', { name: f }))); }; (css ? document.head : document.body).append(e); })), loaded.get(f));
 /** files loaded once, in order */
-const need = (...files) => files.reduce((p, f) => p.then(() => load(f)), Promise.resolve());
+const need = (...files) => files.reduce((p, f) => p.then(() => load(f)), Promise.resolve(files.some(f => !window.S88Later?.waits(f) && !loaded.has(f)) && window.S88Later?.sure()));
 /** the room an address means, or null */
 const of = id => { const m = /^room:(\w+)/.exec(id || ''), key = m ? m[1] : Object.keys(LIST).find(k => (LIST[k].for || []).some(p => String(id).startsWith(p))); return key && LIST[key] ? { key, ...LIST[key] } : null; };
 async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need(...r.files); if (!el.isConnected) return {}; /* (closed while its files came: it is not made, and takes nothing) */ if (!made[r.key]) throw new Error(msg('rooms-is-not-here-yet', { name: r.name })); return (await made[r.key](el, g, id)) || {}; }

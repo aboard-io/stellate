@@ -46,13 +46,13 @@ type LifeSettings = Required<Omit<SubLifeData, 'cells'>> & { cells?: number[] };
 interface S88SubLifeApi {
   DEFAULTS: { [k: string]: any }; ENDS: string[]; KEYS: string[];
   of(u: Partial<Sub>): LifeSettings; ruleOf(t: string): string | null; isShape(t: string): boolean;
-  grid(s: any, drum: boolean, u: any): LifeGrid; run(s: any, drum: boolean, u: any): { l: LifeSettings; g: LifeGrid; run: LifeRun };
-  asked(s: any, drum: boolean, u: any, a: { [k: string]: any }): { [k: string]: any }; change(l: any, by: { [k: string]: any }): SubLifeData | null;
-  pictureAt(u: any, plays: number): number; notesOf(s: any, drum: boolean, u: any, g: number): Note[];
-  cellsFrom(s: any, drum: boolean, u: any, notes: any[], joined: boolean): number[]; rebase(s: any, drum: boolean, u: any, to: any): SubLifeData | undefined;
+  grid(s: any, drum: boolean, u: any, tr?: Track): LifeGrid; run(s: any, drum: boolean, u: any, tr?: Track): { l: LifeSettings; g: LifeGrid; run: LifeRun };
+  asked(s: any, drum: boolean, u: any, a: { [k: string]: any }, tr?: Track): { [k: string]: any }; change(l: any, by: { [k: string]: any }): SubLifeData | null;
+  pictureAt(u: any, plays: number): number; notesOf(s: any, drum: boolean, u: any, g: number, tr?: Track): Note[];
+  cellsFrom(s: any, drum: boolean, u: any, notes: any[], joined: boolean, tr?: Track): number[]; rebase(s: any, drum: boolean, u: any, to: any, tr?: Track): SubLifeData | undefined;
 }
 /** ui/os/doc/sub-types.js: the types of SUB, one entry each (its header says what an entry has) */
-interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; dock?: string; over?: string; field?: 'life'; schema?(b: any): any; enter?(x: any): Op[]; leave?(x: any): Op[]; notes?(s: any, drum: boolean, u: any, plays: number): any[] }
+interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; dock?: string; over?: string; field?: 'life'; schema?(b: any): any; enter?(x: any): Op[]; leave?(x: any): Op[]; notes?(s: any, drum: boolean, u: any, plays: number, tr?: Track): any[] }
 interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; grown(s: any, t: number, pat: any, sec: number, n?: number): Note[][] | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
@@ -280,7 +280,8 @@ interface S88EditsApi {
   removeTrack(s: Song, i: number): Op[];
   duplicateTrack(s: Song, i: number): Op[];
   /** PLAYS INTO: the track whose instrument t plays (-1 its own), the tracks that play into t, why t cannot play into to, and the change */
-  tempoTo(s: Song, bpm: number, cell?: number): Op[];
+  tempoFactors(s: Pick<Song, 'bpm' | 'tempo'>): [number, number];
+  tempoTo(s: Pick<Song, 'bpm' | 'tempo' | 'sections'>, bpm: number, cell?: number | null, current?: Pick<Song, 'bpm' | 'tempo'>): Op[];
   playsInto(s: Song, t: number): number; handsOf(s: Song, t: number): number[]; whyNotInto(s: Song, t: number, to: number, set?: boolean): string; playInto(s: Song, t: number, to: number): Op[];
   moveTrack(s: Song, from: number, to: number): Op[];
   // track sounds
@@ -423,6 +424,8 @@ declare var S88Schema: S88SchemaApi;
 declare var S88Edits: S88EditsApi;
 /** ui/os/doc/piece.js: the song as a written piece, in bars of its own metre, for two hands */
 interface S88PieceApi {
+  findChords(s: Song, pickup?: number): Chord[];
+  withChords(s: Song, chords: Chord[]): { scenes: Scene[]; progs: Prog[]; prog: { text: string; bars: number } };
   metre(s: any): { num: number; den: number; bar: number; beat: number; one: number }; unit(s: any): number; bars(s: any): number; long(s: any): number;
   hands(s: any, front?: number): { right: number; left: number }; notes(s: any, t: number, a: number, b: number): any[];
   put(s: any, parts: { t: number; notes: any[] }[], a: number, b: number): { ops: Op[]; why?: string };

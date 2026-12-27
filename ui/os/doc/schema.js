@@ -111,8 +111,11 @@ function build(M) {
   // DRAWN), steps DRAWN's drawn table (16 or 32, -100..100; none: the old curve)
   // table, pos, posY: a CUBE LFO's set and where it stands in it (docs/CUBE.md)
   // rate under 0: slower than 50 s a cycle; phase: where in its cycle it starts, degrees
+  // pts: DRAWN's points, in place of its steps: [place in the turn 0..1000, level, bend of the line into it]. skew: where the turn's
+  // middle is. wait: ms before it begins (delay: how long it then takes to come in). once: one turn a note. share: one for all the notes
   const lfo = obj({ shape: int(0, 13, 0), rate: num(-64, 127, 50), phase: num(0, 360, 0), div: int(0, 20, 0), delay: num(0, 10000, 0), retrig: bit(1), uni: bit(0),
-    depth: num(0, 100, 100), glide: num(0, 100, 0), steps: arr(num(-100, 100, 0), 0, 32), table: str(32, 'LFO SHAPES'), pos: num(0, 127, 0), posY: num(0, 127, 0), posZ: num(0, 127, 0) });
+    depth: num(0, 100, 100), glide: num(0, 100, 0), steps: arr(num(-100, 100, 0), 0, 32), table: str(32, 'LFO SHAPES'), pos: num(0, 127, 0), posY: num(0, 127, 0), posZ: num(0, 127, 0),
+    pts: arr(arr(int(-100, 1000, 0), 3, 3), 0, 16), skew: num(-100, 100, 0), wait: num(0, 10000, 0), once: bit(0), share: bit(0) });
   // a route: a source (M.MOD_SRCS: 12 LFO 3, 13 LFO 4, 14 RELEASE VEL, 15 PRESSURE), a destination by name (M.DESTS; an older song's number reads as
   // the name it always was: M.destId), an amount
   const route = obj({ src: int(0, (M.MOD_SRCS || []).length - 1 || 15, 0), dst: either(Object.assign(oneOf(M.DESTS ? M.DESTS.map((/** @type {any} */ x) => x.id) : ['OFF'], 'OFF'), { also: (/** @type {any} */ v) => typeof v === 'string' && !!M.destOf?.(v) }), int(0, 24, 0)), amt: num(-100, 100, 0),

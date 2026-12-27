@@ -17,6 +17,7 @@
 #include "Fx.h"
 #include "FxPack.h"
 #include "Model.h"
+#include "Tempo.h"
 #include <cstdint>
 #include <vector>
 
@@ -53,6 +54,7 @@ private:
     size_t rW = 0;
     // PING-PONG II, MAIL ECHO: each tap's gain now (glided), its last input (CLICK), its low-pass (the net, the post)
     float tG[TAPS] = {}, tPrev[TAPS] = {}, tLp[TAPS][2] = {};
+    TempoStand stand;   // (both: the tempo their taps stand at)
     int perm[6] = { 0, 1, 2, 3, 4, 5 };
     long epoch = -1;
     // WIDER: the mid, late (the fake side), its high-pass

@@ -4,19 +4,19 @@
 # Licence: Public Domain (Mutopia Project). Encoded by David McNamara, Mutopia-2015/11/27-2080.
 # Dynamics: as printed in the score.
 #
-# OLD FRENCH SONG: 72 BPM, G MINOR, 2 tracks, 17 bars
+# OLD FRENCH SONG: 72 BPM, G HARMONIC MIN, 2 tracks, 17 bars
 # A sad song over a held bass note. The middle lightens for a few bars.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "OLD FRENCH SONG", bpm: 72, key: 7, id: "score-tchaikovsky-old-french-song", meter: {"num": 2, den: 4},
-  mix: {glue: 30, tape: 20},
+  name: "OLD FRENCH SONG", bpm: 72, key: 7, scale: "HARMONIC MIN", id: "score-tchaikovsky-old-french-song",
+  meter: {"num": 2, den: 4}, mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
   ],
-  prog: {text: "i VI III VII", bars: 2},
+  prog: {text: "Gm Gm Ebmaj7 Gm Cm Cm7 Gm D7 Gm", bars: 1},
   play: {
     amount: 50, phrases: [0, 22, 66, 86, 130, 172, 194, 214, 258, 258], tune: [[0, 0]],
     loud: [
@@ -28,15 +28,53 @@ let data = {
 
 # ---- chords: a degree of the key, its quality and its length in beats
 data.progs = [
-  {id: "p1", name: "HOME", chords: [{deg: "I", q: "MIN", inv: 0, beats: 16}]},
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "G", q: "MIN", inv: 2, beats: 2}, {root: "G", q: "MIN", inv: 0, beats: 2},
+      {root: "Eb", q: "MAJ7", inv: 1, beats: 2}, {root: "G", q: "MIN", inv: 0, beats: 2},
+      {root: "C", q: "MIN", inv: 2, beats: 2}, {root: "C", q: "M7", inv: 2, beats: 2},
+      {root: "G", q: "MIN", inv: 0, beats: 1}, {root: "D", q: "7", inv: 1, beats: 1},
+      {root: "G", q: "MIN", inv: 2, beats: 2},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "G", q: "MIN", inv: 0, beats: 4}, {root: "Eb", q: "MAJ7", inv: 1, beats: 2},
+      {root: "G", q: "MIN", inv: 0, beats: 2}, {root: "C", q: "MIN", inv: 2, beats: 2},
+      {root: "C", q: "M7", inv: 2, beats: 2}, {root: "G", q: "MIN", inv: 0, beats: 1},
+      {root: "D", q: "7", inv: 1, beats: 1}, {root: "G", q: "MIN", inv: 2, beats: 2},
+    ],
+  },
+  {
+    id: "p3", name: "BARS 17-24",
+    chords: [
+      {root: "G", q: "MIN", inv: 0, beats: 2}, {root: "Eb", q: "MAJ", inv: 0, beats: 2},
+      {root: "C", q: "M7", inv: 1, beats: 2}, {root: "A", q: "MIN", inv: 0, beats: 2, bass: "Eb"},
+      {root: "D", q: "MAJ", inv: 1, beats: 2}, {root: "G", q: "SUS4", inv: 2, beats: 1},
+      {root: "C", q: "MIN", inv: 0, beats: 2}, {root: "G", q: "MIN", inv: 2, beats: 1},
+      {root: "D", q: "SUS4", inv: 1, beats: 1}, {root: "D", q: "MAJ", inv: 0, beats: 1},
+    ],
+  },
+  {
+    id: "p4", name: "BARS 25-33",
+    chords: [
+      {root: "G", q: "MIN", inv: 2, beats: 2}, {root: "G", q: "MIN", inv: 0, beats: 2},
+      {root: "Eb", q: "MAJ7", inv: 1, beats: 2}, {root: "G", q: "MIN", inv: 0, beats: 2},
+      {root: "C", q: "MIN", inv: 2, beats: 2}, {root: "C", q: "M7", inv: 2, beats: 2},
+      {root: "Eb", q: "MAJ", inv: 1, beats: 1}, {root: "A", q: "M7B5", inv: 1, beats: 1},
+      {root: "D", q: "MAJ", inv: 0, beats: 1}, {root: "G", q: "MIN", inv: 0, beats: 5},
+    ],
+  },
 ]
 
 # ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
 data.scenes = [
-  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0]},
-  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1, 1]},
-  {id: "s3", name: "BARS 17-24", color: "YELLOW", pats: [2, 2]},
-  {id: "s4", name: "BARS 25-33", color: "GREEN", pats: [3, 3]},
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1, 1], prog: "p2"},
+  {id: "s3", name: "BARS 17-24", color: "YELLOW", pats: [2, 2], prog: "p3"},
+  {id: "s4", name: "BARS 25-33", color: "GREEN", pats: [3, 3], prog: "p4"},
 ]
 
 # ---- the song: its scenes in order

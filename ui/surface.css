@@ -264,6 +264,9 @@ body { background: #f4f3ee }
 @media (max-width: 345px) { #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
 
 /* Keep Stop available beside the one-press return to the song. */
+#daw .scripting { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px }
+#daw .scripting .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--pl-hot) }
+#daw .bar.small .scripting { padding-inline: 3px !important; gap: 3px; font-size: 12px }
 #daw .bar .hearing { min-width: 0; min-height: 0; padding: 0 !important; color: var(--pl-up); font-weight: 600 !important; letter-spacing: 0; text-align: center }
 #daw .bar .lcd:has(.hearing) { position: relative }
 #daw .bar .lcd > :not(.hearing):has(~ .hearing) { visibility: hidden }

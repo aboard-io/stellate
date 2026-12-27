@@ -708,6 +708,20 @@ void Engine::warpBlock(int n) {
     bpm = 15 * sr * (w.pos(warpX + n) - pos16) / n;
 }
 
+// Players breathe at a phrase's end and lean within a bar, and bpm goes with them; an echo is timed by the song, and does not.
+// Where the song is left while it breathes (Stop), bpm goes home over two seconds and this with it, from what was written there
+void Engine::writtenTempo() {
+    if (warpOn) {
+        bpmSong = warp.map->perBpm() ? bpmBase : warp.map->written(pos16 - warp.origin);
+        songFrom = bpmSong; playedFrom = bpm;
+        return;
+    }
+    const double way = playedFrom - bpmGoal, left = bpm - bpmGoal;
+    if (playedFrom > 0 && bpmRate > 0 && left * way > 0 && std::fabs(left) <= std::fabs(way)) { bpmSong = bpmGoal + (songFrom - bpmGoal) * left / way; return; }
+    playedFrom = 0;
+    bpmSong = bpm;
+}
+
 int Engine::warpFrame(double pos) const { return int(std::clamp(std::ceil(warp.sample(pos) - warpX - 1e-5), -1e9, 1e9)); }
 
 double Engine::before16(double pos, double secs) const { return warpOn ? pos - warp.pos(warp.sample(pos) - secs * sr) : secs * bpm / 15; }
@@ -1015,7 +1029,7 @@ void Engine::lendTrack(int t, int i0, int i1) {
     float *sl[numBuses], *sr2[numBuses];
     sendsAt(sl, sr2, i0);
     Clock clk;
-    clk.inc16 = 1 / s16(); clk.pos16 = playing ? spanP0 + i0 / spanSps : free16 + i0 * clk.inc16; clk.bpm = bpm; clk.sr = sr; clk.running = playing;
+    clk.inc16 = 1 / s16(); clk.pos16 = playing ? spanP0 + i0 / spanSps : free16 + i0 * clk.inc16; clk.bpm = bpmSong; clk.sr = sr; clk.running = playing;
     const bool off = shut(t);
     const std::vector<Patch>& kit = tr.kitOf(trk[size_t(t)].snd);
     for (int p = 0; p < padsMade(t); ++p) {
@@ -1140,7 +1154,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     Clock clk;
     clk.inc16 = 1 / s16();
     clk.pos16 = clock16() - n * clk.inc16; // the clock has moved on to the block's end
-    clk.bpm = bpm;
+    clk.bpm = bpmSong;
     clk.sr = sr;
     clk.running = playing;
     if (tapBank.active()) tapBank.setClock(clk.pos16, clk.inc16);
@@ -1235,7 +1249,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     }
     songCtx.tracks=strikes;
     songCtx.trackCount=S.nTracks;
-    songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpm; songCtx.running = playing;
+    songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpmSong; songCtx.running = playing;
     songCtx.keyPc = ((S.key % 12) + 12) % 12;
     songCtx.scale = pack::scaleMask(S.steps);
     songCtx.tune = S.retuned ? S.tune.data() : hostTuned ? hostTune.data() : nullptr; // (the song's, or the DAW's: MTS-ESP)
@@ -1249,8 +1263,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::floor(std::fmod(p16, 16.0) / 4), &st.chordIndex, &st.chordProg);
             if (ch.n > 0) {
                 auto half = [&](int k) { return S.oct != nullptr ? S.oct->half(k) : ((k % 12) + 12) % 12; }; // (what reads it chooses among half steps)
-                songCtx.chordRoot = half(ch.root);
-                for (int q = 0; q < ch.n; ++q) songCtx.chord = uint16_t(songCtx.chord | (1u << half(ch.root + ch.tones[q])));
+                const int root = S.oct ? S.oct->home(ch.root) : ch.root;
+                songCtx.chordRoot = half(root);
+                for (int q = 0; q < ch.n; ++q) songCtx.chord = uint16_t(songCtx.chord | (1u << half(root + ch.tones[q])));
             }
         }
     }
@@ -2099,6 +2114,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     if (songAt >= 0 && (!playing || follow_)) songAt = -1; // (the host's clock leads: no locate of ours)
     if (songAt >= 0 && pos16 >= songAt - 1e-9) songHandover();
     warpBlock(n);
+    writtenTempo();
     singersHeed();
 
     std::fill_n(bridgeBuf.data(), S.nTracks * maxBlock, 0.f);

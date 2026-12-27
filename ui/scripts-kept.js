@@ -1,20 +1,53 @@
-// The scripts kept as your own, in this browser: their names are listed with the library's (ui/browse.js), and the room of
-// scripts (ui/room-script.js) reads and writes them. Defines S88Scripts: all(), get(name), keep(name, src), drop(name), and
-// read(key), write(key, value) for what else is kept beside them.
+// The Scripts shelf, shared by the editor, the console and the graph.
+// The text is the whole script. Shortcuts point to names.
 (function (root) {
 'use strict';
-const MINE = 's88.scripts';
-const read = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const MINE = 's88.scripts', KEYS = 's88.script-keys', DRAFT = 's88.script-drafts';
+const memory = new Map(); // a session without a browser
+const read = k => {
+  try { return JSON.parse((root.document ? root.localStorage.getItem(k) : memory.get(k)) || '{}') || {}; }
+  catch { return {}; }
+};
+const write = (k, v) => {
+  try {
+    if (root.document) root.localStorage.setItem(k, JSON.stringify(v));
+    else memory.set(k, JSON.stringify(v));
+    return true;
+  } catch { return false; }
+};
+const refresh = () => root.S88Surface?.page?.g.browse.again();
+const forgetDraft = n => {
+  const drafts = read(DRAFT), id = 'spl:mine/' + n;
+  if (Object.hasOwn(drafts, id)) { delete drafts[id]; write(DRAFT, drafts); }
+};
 root.S88Scripts = {
+  /** edits are being recorded (ui/os/app/console-macros.js says so) */
+  recording: false,
   read, write,
   all: () => Object.keys(read(MINE)).sort(),
-  get: n => read(MINE)[n],
+  get(n) { const d = read(MINE); return Object.hasOwn(d, n) ? d[n] : undefined; },
   keep(n, src) {
-    const ok = write(MINE, { ...read(MINE), [n]: src }), p = root.S88Surface && root.S88Surface.page;
-    if (ok && p) p.g.browse.again();
-    return ok;
+    if (!write(MINE, { ...read(MINE), [n]: src })) return false;
+    forgetDraft(n);
+    refresh();
+    return true;
   },
-  drop(n) { const d = read(MINE); delete d[n]; return write(MINE, d); },
+  key(n) { const d = read(KEYS); return Object.keys(d).find(k => d[k] === n); },
+  bound(k) { const d = read(KEYS); return Object.hasOwn(d, k) ? d[k] : undefined; },
+  bind(n, k) {
+    const d = read(KEYS);
+    for (const key of Object.keys(d)) if (d[key] === n) delete d[key];
+    if (k) d[k] = n;
+    return write(KEYS, d);
+  },
+  drop(n) {
+    const d = read(MINE);
+    delete d[n];
+    if (!write(MINE, d)) return false;
+    forgetDraft(n);
+    this.bind(n, '');
+    refresh();
+    return true;
+  },
 };
 })(window);

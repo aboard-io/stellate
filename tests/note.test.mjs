@@ -5,11 +5,12 @@
 //   node tests/note.test.mjs
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { banks } from './banks.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = f => join(root, 'ui', f);
+const engine = resolve(process.env.S88_ENGINE_DIR || ui(''), 's88engine');
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 const ctx = { console, Math, Number, Object, Array, Map, Set, String, Error, JSON, Int32Array };
@@ -23,12 +24,12 @@ const h = readFileSync(join(root, 'src/stellate88/Mangles.h'), 'utf8');
 const ops = h.match(/enum NoteOp[^{]*\{([^}]*)\}/)[1].split(',').map(s => s.trim()).filter(s => s.startsWith('NO_')).map(s => s.slice(3));
 check(JSON.stringify(ops) === JSON.stringify(NT.OPS.map(o => o[0])), 'the instructions in Mangles.h\'s order: ' + ops.join(' '));
 const ins = h.match(/enum NoteIn[^{]*\{([^}]*)\}/)[1].split(',').map(s => s.trim()).filter(s => s.startsWith('NI_'));
-check(ins.length === 12 && ins[10] === 'NI_K0' && ins[11] === 'NI_COPY = NI_K0 + 4' && NT.INS.length === 15 && NT.INS[14] === 'COPY', 'the inputs: ten, the four settings, then the copy');
+check(ins.length === 13 && ins[10] === 'NI_K0' && ins[11] === 'NI_COPY = NI_K0 + 4' && ins[12] === 'NI_OCTAVE' && NT.INS.length === 16 && NT.INS[14] === 'COPY' && NT.INS[15] === 'OCTAVE', 'the inputs: ten, the four settings, then the copy and octave');
 
 // the engine
 const require = createRequire(import.meta.url);
-const S88Engine = require(ui('s88engine.js'));
-const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
+const S88Engine = require(engine + '.js');
+const m = await S88Engine({ wasmBinary: readFileSync(engine + '.wasm'), print() {}, printErr() {} });
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
 m._s88_init(48000, 128);
 banks(m, S88Engine);
@@ -44,7 +45,7 @@ for (let t = 0; t < 400 && !bad; ++t) {
   const n = 1 + rnd(32), nm = [];
   for (let i = 0; i < n; ++i) {
     const op = rnd(NT.OPS.length), k = NT.OPS[op][1];
-    const imm = k === 'in' ? rnd(15) : k === 's' ? rnd(32) : k === 'r' ? rnd(16) : rnd(3) ? rnd(300) - 150 : BIGS[rnd(BIGS.length)];
+    const imm = k === 'in' ? rnd(NT.INS.length) : k === 's' ? rnd(32) : k === 'r' ? rnd(16) : rnd(3) ? rnd(300) - 150 : BIGS[rnd(BIGS.length)];
     nm.push([op, rnd(16), rnd(16), k === '-' && !rnd(3) ? 16 : rnd(16), NT.OPS[op][0] === 'EMIT' && rnd(2) ? rnd(40) : imm]); // (b 16: the number imm)
   }
   const p = { kind: rnd(2) ? 'GEN' : 'REW', nm };

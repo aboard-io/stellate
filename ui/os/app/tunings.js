@@ -43,9 +43,12 @@ A.PITCHES = [
 
 /** which note each key plays and the pitch the keys are tuned from, as a Scala keyboard map's text @param {any} s @param {any} [tr] */
 A.keyMapText = (s, tr) => {
-  const t = (tr && tr.tuning) || s.tuning, key = s.key || 0, root = t ? t.keyed ? 60 + key : t.root ?? 60 : 60, r = T.reference(s, tr), ref = t && t.ref >= 0 && t.hz > 0 && (tr && tr.tuning || !s.ref) ? t.ref : T.keyNear(t, key, r.n), map = t && t.map || [];
+  const t = (tr && tr.tuning) || s.tuning, key = s.key || 0, root = t ? t.keyed ? 60 + key : t.root ?? 60 : 60, r = T.reference(s, tr), map = t && t.map || [];
+  const own = t && t.ref >= 0 && t.hz > 0 && (tr && tr.tuning || !s.ref);
+  const ref = own ? t.ref : T.keyNear(t, key, r.n), pitch = own ? null : T.pitchOf(s, tr, ref, true);
+  const hz = pitch == null ? r.hz : T.hzOf(pitch);
   return ['! ' + String(t && t.name || 'equal').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.kbm', '! how many keys before the pattern begins again', t && t.size || map.length, '! the first key and the last', t && t.first || 0, t && t.last != null ? t.last : 127,
-    '! the key that plays the first note', root, '! a key, and its pitch in hertz', ref, (440 * 2 ** ((T.pitchOf(s, tr, ref) - 69) / 12)).toFixed(6), '! the note a whole pattern moves by', t && t.octave || (t ? t.scale.length : 12),
+    '! the key that plays the first note', root, '! a key, and its pitch in hertz', ref, hz.toFixed(6), '! the note a whole pattern moves by', t && t.octave || (t ? t.scale.length : 12),
     '! what each key plays', ...map.map((/** @type {number} */ d) => d < 0 ? 'x' : d)].join('\n') + '\n';
 };
 

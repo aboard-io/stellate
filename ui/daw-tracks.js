@@ -663,7 +663,7 @@ function frame() {
     const loud = peak(e.dataset.m), v = Math.round(meterOf(loud) * 200) / 200, had = heights.get(e), was = had && had.up.parentNode === e ? had : parted(e);
     const top = v >= was.top ? v : now - was.at < STAYS ? was.top : Math.max(v, Math.round((was.top - 0.015) * 1000) / 1000);
     if (v !== was.v) { const left = (100 - v * 100).toFixed(1) + '%'; was.up.style.clipPath = was.flat ? `inset(0 ${left} 0 0)` : `inset(${left} 0 0)`; e.loud = v; }
-    if (top !== was.top) { was.line.style[was.flat ? 'left' : 'bottom'] = `calc(${(top * 100).toFixed(1)}% - 1px)`; was.line.style.opacity = String(Math.min(1, top * 50)); }
+    if (top !== was.top) { const to = (top * 100).toFixed(1), seen = String(Math.min(1, top * 50)), off = `calc(${to}% - 1px)`, rest = `calc(${(100 - Number(to)).toFixed(1)}% - 1px)`; was.line.style.clipPath = was.flat ? `inset(0 ${rest} 0 ${off})` : `inset(${rest} 0 ${off})`; if (was.line.style.opacity !== seen) was.line.style.opacity = seen; }
     // (too loud is said until the song is started again)
     if (fresh) e.classList.remove('over');
     if (loud >= 1) e.classList.add('over');

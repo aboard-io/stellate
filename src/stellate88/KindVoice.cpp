@@ -491,10 +491,11 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     }
     const int near = v.pad >= 0 ? note : reg(v.t, note);
     lend(c, o, cur->bank, near);
-    c.key = noteHz(near == note ? note : keyPitch(v.t, note));
+    const bool tuned = v.pad < 0 && v.t >= 0 && v.t < numTracks && cur->song.tracks[size_t(v.t)].oct;
+    c.key = noteHz(tuned ? keyPitch(v.t, note) : note);
     c.hz = o.fixed ? double(o.hz) : c.key * RATIOS[o.ratio] * s88m::pow(2.0, (double(o.coarse) * 100.0 + double(o.fine)) / 1200.0);
     c.sr = sr;
-    c.bpm = bpm;
+    c.bpm = bpmSong; c.pace = bpm;
     c.beat = beatAt(now);
     c.running = playing;
     c.root = cur->song.key; c.keys = keyTable(v.t);
@@ -548,7 +549,7 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.key = key;
     c.fed = fed;
     c.sr = sr;
-    c.bpm = bpm;
+    c.bpm = bpmSong; c.pace = bpm;
     c.beat = beatAt(now);
     c.running = playing;
     c.root = cur->song.key; c.keys = keyTable(v.t);

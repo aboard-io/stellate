@@ -133,7 +133,8 @@ const open = (o = {}) => {
     const look = () => {
       if (gone) return reject(new Error('It was closed'));
       const w = /** @type {any} */ (f.contentWindow);
-      if (w && w.S88ScriptError) stop('It did not start: ' + w.S88ScriptError);
+      if (w && w.S88ScriptError && root.S88Later?.old) { close(); reject(root.S88Later.newer()); }
+      else if (w && w.S88ScriptError) stop('It did not start: ' + w.S88ScriptError);
       else if (w && w.S88ScriptReady) resolve(w);
       else if (Date.now() > until) stop('It did not start in ' + START_MS / 1000 + ' seconds');
       else setTimeout(look, 30);

@@ -28,7 +28,8 @@
 
 ## App
 
-app-a-newer-one-is-ready = A newer { -short-brand } is ready. Reload to use it
+app-a-newer-one-is-ready = A newer { -short-brand } is ready
+app-reload = Reload
 app-a-question = A question
 app-add = Add
 app-all = All { $n }
@@ -1292,6 +1293,8 @@ harmony-bass-goes = { $way ->
     }
 # The lowest note of a chord.
 harmony-bass-note = Bass note
+# The part of a chord that lies lowest.
+harmony-bass = Bass
 harmony-beats = { $count ->
     [one] { $chord }, { $numeral }, one beat
    *[other] { $chord }, { $numeral }, { $count } beats
@@ -1299,13 +1302,21 @@ harmony-beats = { $count ->
 harmony-best-is = Try { $chord }.
 harmony-borrowed-from = Borrowed from { $name }
 # What a press on a chord does.
-harmony-changes = Change { $chord }
+harmony-changes = Replace { $chord }
 harmony-chord-hands = Press to listen. Drag sideways to move or up and down to invert. Right-click for more.
+# One chord, on a tab.
+harmony-chord = Chord
 harmony-chords = Chords
 harmony-chords-along-the-part = Chords along the part
 harmony-chords-that-fit = Chords that fit
+# Short for the circle of fifths.
+harmony-circle = Circle
 harmony-circle-of-fifths = Circle of fifths
 harmony-different-chords-for = Different chords for { $part }
+# What a press on a chord does, in one word each.
+harmony-does-add = Add
+harmony-does-change = Replace
+harmony-does-hear = Preview
 harmony-does-hears-it = Only hear it
 harmony-edge = Drag to make it longer or shorter
 harmony-effect-away = Move on
@@ -1323,16 +1334,13 @@ harmony-far = { $by ->
    *[other] { $by } semitones
     }
 harmony-fill-the-window = Fill the window
-harmony-fits = { $long }, same as { $part }
+# Which sounds follow the chords.
+harmony-follow = Follow
 harmony-follow-as-written = As written
 harmony-follow-by-semitones = By semitones
 # The notes of the chord that is playing.
 harmony-follow-chord-notes = Chord notes
 harmony-follow-in-the-scale = In the scale
-harmony-goes-round = { $whole ->
-    [yes] { $long }, played { $times } times in { $part }
-   *[no] { $long }, with a partial repeat at the end of { $part }
-    }
 harmony-hear-them-round = Loop chords
 harmony-held-bass = Held bass
 harmony-held-under = { $how ->
@@ -1372,31 +1380,32 @@ harmony-family-stacked = Ninths up
 harmony-family-altered = Altered
 harmony-family-stacks = Fourths and fifths
 harmony-family-clusters = Clusters
-harmony-known-progressions = Known progressions
+harmony-known-progressions = Progressions
 harmony-lattice = Lattice
 harmony-lattice-of-fifths-and-thirds = Lattice of fifths and thirds
 harmony-leads-best = smoothest
 harmony-length = Length
 harmony-length-of = Length of { $name }
-# The lowest note of a chord.
-harmony-lowest-note = Lowest note
 harmony-make-every-sound-follow = Make every sound follow
 harmony-more = More about chords
 harmony-moves = { $way ->
     [up] { $from } up { $far } to { $to }
    *[down] { $from } down { $far } to { $to }
     }
+# The chords that could come next.
+harmony-next = Next
 harmony-none = None
 harmony-notes = Notes
 harmony-notes-about = Show how each note moves from chord to chord
 harmony-only-changes-now = Only { $part } changes now
-harmony-now-is = Now { $chord }.
 harmony-of-the-key = in the key
 harmony-offered = offered next
 harmony-own-bass = You set the bass to { $note }. Choose an inversion to use a chord note instead.
 harmony-own-notes = You placed these notes by hand. Choose an inversion for automatic placement.
 # A part of the song, such as a verse.
 harmony-part = Part
+# So many beats of the chords lie past the end of the part.
+harmony-past = { $lost } unheard
 harmony-past-the-end = { $part } ends after { $bars }. You won’t hear the last { $lost }.
 harmony-place-for-me = Place the notes for me
 harmony-pressing-a-chord = Pressing a chord
@@ -1425,10 +1434,16 @@ harmony-this-song-has-no-chords-yet = This song has no chords yet.
 harmony-to-start = To start
 harmony-try = Hear the move to { $chord }
 harmony-turn-and-why = { $turn } · { $why }
+# One word each: which note of the chord lies lowest.
+harmony-turned-root = root
+harmony-turned-first = 1st
+harmony-turned-second = 2nd
+harmony-turned-third = 3rd
 harmony-turn-first = 1st inversion
 harmony-turn-root = root position
 harmony-turn-second = 2nd inversion
 harmony-turn-third = 3rd inversion
+harmony-view = View
 # One of the notes that sound together in a chord.
 harmony-voice-of = Voice { $index } of { $name }
 harmony-what-next = What could come next
@@ -1665,6 +1680,57 @@ mixing-speaks-with = Speaks with
 
 ## Moves
 
+lfo-time = Time
+lfo-runs = Trigger
+lfo-runs-note = Note
+lfo-runs-once = One-shot
+lfo-runs-free = Free
+lfo-runs-shared = Shared
+lfo-rate = Rate
+lfo-depth = Depth
+lfo-phase = Phase
+lfo-wait = Delay
+lfo-fade = Fade in
+lfo-skew = Skew
+lfo-smooth = Smooth
+lfo-point = Point { $index }
+lfo-bend = Bend { $index }
+lfo-straight = Straight
+lfo-add-point = Add a point
+lfo-remove-point = Remove
+lfo-shape-sine = Sine
+lfo-shape-triangle = Triangle
+lfo-shape-up = Saw up
+lfo-shape-down = Saw down
+lfo-shape-square = Square
+lfo-shape-rise = Rise
+lfo-shape-bounce = Bounce
+lfo-shape-smooth = Smooth random
+lfo-shape-hold = Sample and hold
+lfo-shape-line = Drawn line
+lfo-shape-steps = Drawn steps
+lfo-shape-cube = Wave cube
+lfo-cube-shapes = Shapes
+lfo-cube-swells = Swells
+lfo-cube-ramps = Ramps
+lfo-cube-steps = Steps
+lfo-cube-gates = Gates
+lfo-cube-walks = Walks
+# One of the three ways through a wave cube: X, Y or Z, and what it changes in this cube
+lfo-way = { $axis } { $name }
+lfo-way-peak = Peak
+lfo-way-count = Count
+lfo-way-edge = Edge
+lfo-way-curve = Curve
+lfo-way-build = Build
+lfo-way-order = Order
+lfo-way-glide = Glide
+lfo-way-rhythm = Rhythm
+lfo-way-length = Length
+lfo-way-fall = Fall
+lfo-way-walk = Walk
+lfo-way-paces = Paces
+lfo-way-steps = Steps
 moves-a-wave-that-moves = An LFO that moves
 moves-add-a-wave = Add an LFO
 moves-all-through-the-song = All through the song

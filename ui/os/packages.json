@@ -93,6 +93,7 @@
     "chord-why.js",
     "chance.js",
     "chord-line.js",
+    "find-chords.js",
     "tuning-line.js",
     "octave.js",
     "accompany.js"
@@ -149,6 +150,7 @@
     "cell-music.js",
     "cells.js",
     "piece.js",
+    "piece-chords.js",
     "recordings.js",
     "clips.js",
     "sung.js",
@@ -394,6 +396,7 @@
    "dir": "app",
    "about": "Each page's logic and commands, no drawing: what every surface runs by name. Shared helpers on S88App (A).",
    "exports": [
+    "S88Scripts",
     "S88SynthbookForm",
     "S88SynthbookPlay",
     "S88SynthbookDesk",
@@ -524,6 +527,7 @@
     "spl-editor.js",
     "spl-panel.js",
     "console.js",
+    "../../scripts-kept.js",
     "console-macros.js",
     "console-compose.js",
     "score.js",

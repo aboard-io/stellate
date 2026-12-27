@@ -76,7 +76,7 @@
    "name": "Commands",
    "does": "Everything a script or a page can do to a song, by name, run with no screen",
    "uses": ["song", "engine", "presets", "spl", "composer"],
-   "files": ["ui/consoles.js", "tools/console_lab.mjs", "tools/heard_lab.mjs", "docs/CONSOLES.md", "ui/os/app/**", "ui/os/host/**", "ui/os/video/**", "ui/os/*", "tools/compose/**", "ui/kernel.js", "ui/script.html", "ui/types/**", "docs/machine/**", "tools/os_*", "tools/graph_*", "tests/graph.test.mjs", "tests/controls-*.test.mjs", "tools/tree_words.mjs", "tests/gpu-audio.test.mjs", "tests/pix-shader.test.mjs", "docs/GRAPH.md", "tests/commands/**", "tests/headless.js", "tests/command-walk.js", "tests/budget-zones*", "tests/archive_card*", "ui/spl/tests/commands.test.spl"]
+   "files": ["ui/consoles.js", "tools/console_lab.mjs", "tools/heard_lab.mjs", "docs/CONSOLES.md", "ui/os/app/**", "ui/os/host/**", "ui/os/video/**", "ui/os/*", "tools/compose/**", "ui/kernel.js", "ui/script.html", "ui/types/**", "docs/machine/**", "tools/os_*", "tools/graph_*", "tests/graph.test.mjs", "tests/macros.test.mjs", "tests/controls-*.test.mjs", "tools/tree_words.mjs", "tests/gpu-audio.test.mjs", "tests/pix-shader.test.mjs", "docs/GRAPH.md", "tests/commands/**", "tests/headless.js", "tests/command-walk.js", "tests/budget-zones*", "tests/archive_card*", "ui/spl/tests/commands.test.spl"]
   },
   "studio": {
    "kind": "product",
@@ -84,7 +84,7 @@
    "does": "Arrange, edit notes, record, mix, export",
    "uses": ["song", "engine", "presets", "design", "spl", "composer", "voice", "rack", "modeler", "play", "commands"],
    "files": [
-      "docs/video-studies/**", "tests/fx-pictures.test.mjs", "tests/fx-face.test.mjs", "tests/surgical-eq.test.mjs", "tests/plugin-surgical.test.mjs", "tests/browser/surgical-eq.mjs", "tests/pump.test.mjs", "tests/filter-types.test.mjs", "tests/envelope-kinds.test.mjs", "tests/sound-kit.mjs",
+      "docs/video-studies/**", "tests/fx-pictures.test.mjs", "tests/fx-face.test.mjs", "tests/surgical-eq.test.mjs", "tests/plugin-surgical.test.mjs", "tests/browser/surgical-eq.mjs", "tests/pump.test.mjs", "tests/filter-types.test.mjs", "tests/echo-time.test.mjs", "tests/envelope-kinds.test.mjs", "tests/sound-kit.mjs",
       "tests/faces-measured.test.mjs", "tests/commands/pump.js", "tests/commands/surgical-eq.js", "tests/commands/voice-room.js",
       "tests/browser/fx-face.mjs", "tests/browser/fake-taps.mjs",
       "tools/make_fx_pictures.mjs", "tests/browser/fx-face-more.mjs", "tests/walnut-face.test.mjs",
@@ -119,7 +119,7 @@
       "tests/l10n*", "tools/l10n*", "docs/LANGUAGES.md", "docs/ZUI*",
       "ui/lib/atlas/**", "ui/atlas*", "tools/atlas/**", "tools/atlas-vendor.mjs", "types/**", "src/atlas/**",
       "tests/atlas/**", "tests/atlas*", "tests/fixtures/atlas/**", "tests/fixtures/kinds/**",
-      "tests/written-kinds.test.mjs", "tests/basics.test.mjs", "tests/chord-line.test.mjs", "tests/gestures/fingers.test.mjs", "tests/gestures/hold.test.mjs", "tests/gestures/clips.test.mjs", "tests/gestures/glass.mjs", "tests/gestures/number.test.mjs", "tests/gestures/slider.test.mjs", "tests/gestures/notes.test.mjs", "tests/gestures/strip.test.mjs", "tests/gestures/places.test.mjs", "tools/pointer-places.json", "tests/scales.test.mjs", "tests/tuning-line.test.mjs", "tests/tuning-heard.test.mjs", "tests/tuning-octaves.test.mjs", "tests/tuning-kit.mjs", "tests/loop-steps.test.mjs", "tests/typed.test.mjs", "tests/midi-track.test.mjs"]
+      "tests/midi-track.test.mjs", "tests/written-kinds.test.mjs", "tests/basics.test.mjs", "tests/chord-line.test.mjs", "tools/rehearse.mjs", "tests/tuning-review.test.mjs", "tests/gestures/fingers.test.mjs", "tests/gestures/grid.test.mjs", "tests/gestures/lfo.test.mjs", "tests/gestures/tempo.test.mjs", "tests/gestures/hold.test.mjs", "tests/gestures/clips.test.mjs", "tests/gestures/glass.mjs", "tests/gestures/number.test.mjs", "tests/gestures/slider.test.mjs", "tests/gestures/notes.test.mjs", "tests/gestures/strip.test.mjs", "tests/gestures/places.test.mjs", "tools/pointer-places.json", "tests/scales.test.mjs", "tests/tuning-line.test.mjs", "tests/tuning-heard.test.mjs", "tests/tuning-octaves.test.mjs", "tests/tuning-kit.mjs", "tests/loop-steps.test.mjs", "tests/typed.test.mjs", "tests/gestures/lfo-shape.test.mjs", "tests/lfo.test.mjs"]
   },
   "design": {
    "kind": "shared",
@@ -140,7 +140,7 @@
    "name": "Song",
    "does": "The song file: its schema, its edits, its SPL form, and note and score formats",
    "uses": [],
-   "files": ["ui/os/doc/**", "ui/os/music/**", "ui/os/core/**", "ui/model.js", "ui/song-runner.js", "ui/midi-io.js", "ui/vendor/**", "tests/third-party-web*", "tests/midi*", "tests/abc*", "tests/note*", "tests/score-read*", "tests/tempo*", "tests/automata*", "tests/fixtures/life.json", "tools/life_fixture.mjs", "tests/fixtures/fold/**", "tests/fixtures/v2/**", "tests/fixtures/v3/**", "tests/fixtures/v5/**", "tests/fixtures/names.json", "tests/renamed*", "tests/core*"]
+   "files": ["ui/os/doc/**", "ui/os/music/**", "ui/os/core/**", "ui/model.js", "ui/song-runner.js", "ui/midi-io.js", "ui/vendor/**", "tests/third-party-web*", "tests/midi*", "tests/abc*", "tests/note*", "tests/score-read*", "tests/find-chords.test.mjs", "tests/tempo*", "tests/automata*", "tests/fixtures/life.json", "tools/life_fixture.mjs", "tests/fixtures/fold/**", "tests/fixtures/v2/**", "tests/fixtures/v3/**", "tests/fixtures/names.json", "tests/renamed*", "tests/core*", "tests/fixtures/v5/**"]
   },
   "engine": {
    "kind": "shared",

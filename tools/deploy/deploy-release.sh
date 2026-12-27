@@ -265,6 +265,11 @@ rsync -a --delete "${LINKDEST[@]}" "$OUT/" "$HOST:$NEW/"
 # shellcheck disable=SC2029
 ssh "$HOST" "set -e
   $( [ "$N" != 3 ] && echo "ln -sfn '$MEDIA' '$NEW/found'" )
+  # (a page of the last release that is open now asks for its own packs by their names, which build.txt lists)
+  if [ -n '$CUR' ] && [ -f '$CUR/build.txt' ]; then
+    grep -E '^(parts|pack-[a-z]+)-[0-9a-f]{10}[.](js|bin)\$' '$CUR/build.txt' | while read -r f; do
+      if [ -f '$CUR/'\"\$f\" ] && [ ! -e '$NEW/'\"\$f\" ]; then ln '$CUR/'\"\$f\" '$NEW/'\"\$f\"; fi; done
+  fi
   ln -sfn '$(basename "$NEW")' '$BASE/.$N.next'
   mv -Tf '$BASE/.$N.next' '$BASE/$N'
   cd '$BASE'

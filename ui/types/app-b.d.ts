@@ -11,6 +11,7 @@ interface S88AppApi {
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
   /** the setting at this place in the song, as a route names it (pad: the drum whose routes they are, or -1), or null */
   destAt(at: string, drum?: number, track?: number): { id: string; t: number; pad: number } | null; // (mod.js)
+  lfoRuns(L: Partial<Lfo>): string; // (mod.js) note, once, free or shared
   /** the same for each way of a wave cube */
   cubeDests(at: string): { axis: string; id: string; t: number; pad: number }[]; // (mod.js)
   /** where a route takes a setting, and the routes to one with how far they take it */
@@ -354,6 +355,10 @@ interface S88AppApi {
   studioIssue(parsed:ReturnType<S88SplApi['parse']>,spec?:Record<string,any>):{line:number;error:string}|null;
   readStudio(src:string):Promise<{title:string; [name:string]:any}>;
   splRun(src: string): Promise<SplResult>;
+  runHere(src: string, values: Record<string, any>, label: string): Promise<{
+    ok: boolean; error?: string; line?: number; out: string[];
+    cmds: string[]; note: string; vars: Map<string, any>;
+  }>;
   genreHooks: Record<string, string[]>;
   splCommands(): string[];
   splRemainingArgs(head: string, id: string): string[];
@@ -732,4 +737,45 @@ interface S88AppApi {
   printedLane(lane:{ target?:{ track?:number } }): boolean;
   printSource(s:Song, t:number): Song;
   printTake?(s:Song, t:number, from:number, to:number): Promise<number | false>;
+}
+
+interface Window {
+  S88Scripts: {
+    recording: boolean;
+    read(key: string): Record<string, string>;
+    write(key: string, data: Record<string, string>): boolean;
+    all(): string[];
+    get(name: string): string | undefined;
+    keep(name: string, text: string): boolean;
+    drop(name: string): boolean;
+    key(name: string): string | undefined;
+    bound(key: string): string | undefined;
+    bind(name: string, key: string): boolean;
+  };
+}
+interface MacroStep {
+  tracks: CommandTrack[];
+  added?: number;
+  after?: number[];
+  label?: string;
+  id: string;
+  args: CommandArgs;
+  front: Required<FrontPlace>;
+  op?: Op;
+  at?: number;
+  types: CommandArg[];
+  control?: CommandArg;
+  target?: string;
+  count: number;
+}
+interface MacroQuestion {
+  kind: 'slider';
+  key: string;
+  label: string;
+  value: number;
+  low: number;
+  high: number;
+}
+interface S88AppApi {
+  macroQuestions(src: string): MacroQuestion[];
 }

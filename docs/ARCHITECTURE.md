@@ -177,7 +177,15 @@ node tools/later.mjs            # writes the index (--report: what starts and wh
 node tests/later.test.mjs       # the index is up to date, and no more starts than before
 ```
 
-For the installed web app, `node tools/build.mjs web` makes a copy of `ui` for a site of its own. It writes the build's version into every address and into the service worker, `sw.js`. The worker keeps every file the app needs, so the app works with no connection. The build also joins each page's scripts and styles, puts the scripts that wait in one file, `parts.js`, fetched when the page is idle, and packs the data it starts with, so a page makes about 15 requests instead of hundreds; the worker's files come in a few packs too ([web-bundle.mjs](../tools/targets/web-bundle.mjs)). `ui` itself stays in separate files and needs no build. A page's scripts must stay in the list the page names, for the build to find them.
+For the installed web app, `node tools/build.mjs web` makes a copy of `ui` for a site of its own. It writes the build's version into every address and into the service worker, `sw.js`. The worker keeps every file the app needs, so the app works with no connection. The build also joins each page's scripts and styles, puts the scripts that wait in one file, `parts-*.js`, fetched when the page is idle, and packs the data it starts with, so a page makes about 15 requests instead of hundreds; the worker's files come in a few packs too ([web-bundle.mjs](../tools/targets/web-bundle.mjs)). `ui` itself stays in separate files and needs no build. A page's scripts must stay in the list the page names, for the build to find them.
+
+A page may be open while the next release comes to its site. It runs nothing of that release ([later.js](../ui/later.js)):
+
+- `ui/later-index.js` has a hash of each script that waits. A text that has another is not run. The build works out its own.
+- Before any other script is fetched late (a room, a worker, the engine's files, a language's script), the page asks which release the site has: `build.txt` in the build, `ui/later-index.js` in `ui`. A new place that fetches a script late calls `S88Later.sure()` first.
+- When it is another release, the page keeps the song and shows **Reload**, the same notice as after the service worker's update. What plays goes on. The reload has the same song and address.
+- The packs and `parts-*.js` have their contents' hash in their names. A build into the same folder, and a deploy, keep the last release's, so an open page still finds its own.
+- In `ui`, a script that was only edited runs, with a line in the console, until `node tools/later.mjs` is run and the page is loaded again.
 
 The engine and the screen share one download of the wavetables, which the page keeps as a file.
 
@@ -203,6 +211,7 @@ These tests serve `dist/web`, so make it first:
 | `node tests/browser/run.mjs pwa-startup` | Acid, Pulse and Loss open online and offline, with their sound and drafts, at every address |
 | `node tests/browser/run.mjs pwa-studio` | The page can be installed, works offline and keeps its draft and lessons |
 | `node tests/browser/run.mjs pwa-update` | A new release arrives while Acid plays. The song goes on, the page's title says **Update ready**, and a reload has the new release and the same draft |
+| `node tests/browser/run.mjs newer-release` | The files under an open page change, from `ui` and in the build. **Chords** shows a notice with **Reload** and no fault, and the reload has the same song |
 | `node tests/browser/run.mjs pwa-recovery` | A phone that still has the first Acid release gets the current one, and its draft |
 
 The first Acid releases registered a bare `sw.js` that served one saved page for every address, so they cannot say that they are out of date. A visit to `acid.html` or `?refresh=acid` on such a phone reopens that window in the current page. Its other tabs are left alone. The current worker registers as `sw.js?editor=1`.

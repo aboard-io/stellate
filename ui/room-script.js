@@ -43,18 +43,19 @@ function changes(a, b, g, cmds) {
 }
 
 /** a script run on the open song: one step of undo, or nothing at all when it stops */
-async function runHere(g, src, values) {
-  const base = A.splHost, sess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, cmds = [], parsed = P().parse(src), move = A.transitionScript(parsed); A.U.track = Math.min(g.U.t, M.song.tracks.length - 1); A.U.arrange.at = g.U.k;
+async function runHere(g, src, values, mine) {
+  A.U.track = Math.min(g.U.t, M.song.tracks.length - 1);
+  A.U.arrange.at = g.U.k;
   // (a change to a recording works on one picture's entrance: the first of the open part, when none is chosen)
   if (/^\s*vid\.mangle\b/m.test(src) && A.vid) { const q = A.vid.cues(M.song), ok = i => q[i] && /IN$/.test(q[i].do), v = A.vid.ui(); if (!ok(v.cue)) { const bar = g.secStart(g.U.k), i = q.findIndex((x, j) => ok(j) && x.bar >= bar); v.cue = i < 0 ? q.findIndex((x, j) => ok(j)) : i; } }
-  D.begin(); D.seal(); const from = D.history.length, redo = [...D.future], was = clone(M.song); let r, note = '';
-  const host = { ...base, song: () => { A.designFlush(); return M.song; }, here: () => Object.defineProperty(base.here(), 'values', { value: values || {}, enumerable: true }), check: (id, a) => base.check(id, args(id, a)), exec: (id, a) => { cmds.push(id); a = args(id, a); if (move && id === 'section.transition') a = { ...a, source: src }; A.designFlush(id); return base.exec(id, a); } };
-  A.designHold(true);
-  try { r = await P().run(src, host, sess); if (r.ok && designs(cmds)) { if (C.can('design.use', {})) { await base.exec('design.use', {}); cmds.push('design.use'); } else note = plain(C.whyNot('design.use', {})); } }
-  catch (e) { r = { ok: false, error: e.message, line: 0, out: [] }; } finally { try { A.designHold(false); } finally { D.end(); } }
-  if (D.history.length > from) { if (r.ok) D.collapse(from, 'RUN'); else D.cancelRun(from, redo); }
+  const was = clone(M.song);
+  let r;
+  if (mine && src === own.get(mine)) {
+    const result = await C.run('macro.run', { name: mine, values });
+    r = result.ok ? result.gave : { ok: false, error: result.why };
+  } else r = await A.runHere(src, values, 'RUN');
   if (g.U.t >= M.song.tracks.length) g.U.t = 0; if (g.U.k >= M.song.sections.length) g.U.k = 0;
-  return { ...r, cmds, note, vars: sess.vars, said: r.ok ? changes(was, M.song, g, cmds) : [] };
+  return { ...r, note: plain(r.note), said: r.ok ? changes(was, M.song, g, r.cmds) : [] };
 }
 /** a script that draws a design (an effect, a change to notes, a voice) and does not say where it goes: it is put on the chosen sound */
 const designs = cmds => cmds.some(c => c === 'design.program' || c === 'design.new') && !cmds.includes('design.use');
@@ -69,7 +70,7 @@ async function runApart(g, src, values, closed) {
     H.exec = (id, a) => ex(id, args(id, a));
     H.check = (id, a) => ck(id, args(id, a));
   }
-  const from = { song: M.song, at: { track: g.U.t, section: g.U.k }, values };
+  const from = { song: M.song, at: { track: g.U.t, section: g.U.k, notes: C.front().notes }, values };
   let r = await root.S88Songs.cell(src, from);
   if (r.ok && !closed() && designs(r.cmds)) {
     const x = await root.S88Songs.cell(src + '\ndesign.use\n', from);
@@ -85,23 +86,46 @@ const controls = vars => [...vars.values()].flatMap(v => root.S88DocCells.contro
 function editor({ src, changed, run }) {
   const Ide = root.S88Ide, ta = h('textarea', { spellcheck: false, autocapitalize: 'off', autocomplete: 'off', wrap: 'off', 'aria-label': msg('script-script'), 'data-k': 'script-text' }), code = h('pre', { 'aria-hidden': 'true' }), gut = h('div', { class: 'gut', 'aria-hidden': 'true' }), pop = h('div', { class: 'comp', role: 'listbox', id: 'spl-words', hidden: true, 'aria-label': msg('script-what-can-come-here') });
   const says = h('button', { type: 'button', class: 'errs', 'aria-live': 'polite', hidden: true, onclick: () => goLine(bad.line) }), page = h('div', { class: 'page' }, code, ta, pop), el = h('div', { class: 'ed', 'data-scroll': 'script' }, gut, page); let bad = null, timer = 0, items = [], at = 0, rep = 0;
+  const narrow = matchMedia('(max-width: 820px)');
+  const wrap = () => {
+    ta.wrap = narrow.matches ? 'soft' : 'off';
+    if (narrow.matches) el.scrollLeft = ta.scrollLeft = 0;
+    pop.hidden = true;
+  };
+  wrap();
+  narrow.addEventListener('change', wrap);
+  // The caret is in a transparent textarea. Measure its place in the matching
+  // highlighted line, where a long word may have wrapped several times.
+  function caret(row, column) {
+    const line = code.children[row], nodes = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    for (let n = nodes.nextNode(); n; n = nodes.nextNode()) {
+      if (column > n.length) { column -= n.length; continue; }
+      const r = document.createRange();
+      r.setStart(n, column);
+      r.collapse(true);
+      const box = r.getBoundingClientRect(), origin = page.getBoundingClientRect();
+      if (box.height) return { x: box.left - origin.left, y: box.bottom - origin.top };
+    }
+    return { x: 0, y: line.offsetTop + line.offsetHeight };
+  }
   const draw = () => { const r = Ide.renderHighlightedHtml(ta.value, 'spl', 1, bad ? bad.line : 0, 0); code.innerHTML = r.codeHtml; gut.innerHTML = r.gutterHtml; };
   const show = b => { bad = b && b.line >= 0 ? b : null; says.hidden = !bad; if (bad) says.textContent = bad.line ? msg('script-error-at-line', { line: bad.line, error: plain(bad.error) }) : plain(bad.error); draw(); };
   const check = () => { const r = Ide.analyze(ta.value, ta.value, 'full', null, 'SCRIPT', {}); show(r.ok ? null : { line: r.editorLine || r.line || 0, error: r.error }); };
-  const goLine = n => { const lines = ta.value.split('\n'), i = lines.slice(0, Math.max(0, n - 1)).reduce((a, l) => a + l.length + 1, 0); ta.focus(); ta.setSelectionRange(i, i + (lines[n - 1] || '').length); el.scrollTop = Math.max(0, (n - 4) * lineH()); };
+  const goLine = n => { const lines = ta.value.split('\n'), i = lines.slice(0, Math.max(0, n - 1)).reduce((a, l) => a + l.length + 1, 0); ta.focus(); ta.setSelectionRange(i, i + (lines[n - 1] || '').length); el.scrollTop = Math.max(0, narrow.matches ? (code.children[n - 1]?.offsetTop || 0) - 3 * lineH() : (n - 4) * lineH()); };
   const lineH = () => parseFloat(getComputedStyle(code).lineHeight), hide = () => { pop.hidden = true; items = []; ta.removeAttribute('aria-activedescendant'); };
   const put = (text, back = 0) => { if (back) ta.setSelectionRange(ta.selectionStart - back, ta.selectionEnd); if (!document.execCommand('insertText', false, text)) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } };
   const take = i => { const x = items[i]; hide(); if (x) { ta.focus(); put(x.insert, x.replace || 0); hide(); } };
   function suggest(force) { const pos = ta.selectionStart; if (pos !== ta.selectionEnd) return hide(); const r = Ide.getCompletions(ta.value, pos, ta.value, '', 'SCRIPT', 'spl'); if (!force && !r.word) return hide(); items = r.items.filter(x => x.insert).slice(0, 8); if (!items.length) return hide(); at = 0; rep = r.word.length;
     const line = ta.value.slice(0, pos).split('\n'), px = parseFloat(getComputedStyle(code).fontSize) * 0.602; pop.replaceChildren(...items.map((x, i) => h('div', { role: 'option', id: 'spl-w' + i, 'aria-selected': String(!i), onpointerdown: e => { e.preventDefault(); take(i); } }, h('b', null, x.label), h('small', null, plain(x.doc || (x.sig !== x.label ? x.sig : '') || '')))));
-    pop.hidden = false; const y = line.length * lineH() + 12, left = Math.max(0, (line[line.length - 1].length - rep) * px); pop.style.top = (y + pop.offsetHeight > Math.max(page.clientHeight, el.scrollTop + el.clientHeight) && y > pop.offsetHeight + lineH() ? y - pop.offsetHeight - lineH() - 4 : y) + 'px'; pop.style.left = Math.min(left, Math.max(0, el.clientWidth + el.scrollLeft - pop.offsetWidth - 60)) + 'px'; ta.setAttribute('aria-activedescendant', 'spl-w0'); }
+    const column = line.at(-1).length, point = narrow.matches && caret(line.length - 1, column);
+    pop.hidden = false; const y = point ? point.y : line.length * lineH() + 12, left = Math.max(0, (point ? point.x : column * px) - rep * px); pop.style.top = (y + pop.offsetHeight > Math.max(page.clientHeight, el.scrollTop + el.clientHeight) && y > pop.offsetHeight + lineH() ? y - pop.offsetHeight - lineH() - 4 : y) + 'px'; pop.style.left = Math.min(left, Math.max(0, el.clientWidth + el.scrollLeft - pop.offsetWidth - 60)) + 'px'; ta.setAttribute('aria-activedescendant', 'spl-w0'); }
   ta.addEventListener('input', e => { bad = null; draw(); changed(ta.value); clearTimeout(timer); timer = setTimeout(check, 350); if (e.inputType && /^insertText|^delete/.test(e.inputType)) suggest(); else hide(); });
   ta.addEventListener('blur', () => setTimeout(hide, 120)); ta.addEventListener('click', hide);
   ta.addEventListener('keydown', e => { const cmd = e.metaKey || e.ctrlKey; e.stopPropagation(); // (the page's own keys play notes and leave the room: not while a script is being typed)
     if (!pop.hidden) { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); at = (at + d + items.length) % items.length; [...pop.children].forEach((c, i) => { c.setAttribute('aria-selected', String(i === at)); if (i === at) c.scrollIntoView({ block: 'nearest' }); }); ta.setAttribute('aria-activedescendant', 'spl-w' + at); return; } if ((e.key === 'Enter' || e.key === 'Tab') && !cmd) { e.preventDefault(); take(at); return; } if (e.key === 'Escape') { hide(); return; } if (/^Arrow|Home|End/.test(e.key)) hide(); }
     if (cmd && e.key === 'Enter') { e.preventDefault(); run(); } else if (e.ctrlKey && e.key === ' ') { e.preventDefault(); suggest(true); } else if (e.key === 'Escape') { const b = el.closest('.nroom').querySelector('[data-k=script-run]'); if (b) b.focus(); }
     else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); put('  '); } else if (e.key === 'Enter' && !cmd) { const line = ta.value.slice(0, ta.selectionStart).split('\n').pop(), ind = /^ */.exec(line)[0], deep = /^\s*(for|if|else|while|repeat|def|effect|mangle|voice|chain|fused|per_block)\b/.test(line) && !/\bend\s*$/.test(line) ? '  ' : ''; if (ind || deep) { e.preventDefault(); put('\n' + ind + deep); } } });
-  const set = text => { ta.value = text; check(); hide(); }; set(src); return { el, says, ta, set, show, check, get value() { return ta.value; } };
+  const set = text => { ta.value = text; check(); hide(); }; set(src); return { el, says, ta, set, show, check, close() { narrow.removeEventListener('change', wrap); clearTimeout(timer); }, get value() { return ta.value; } };
 }
 
 // ---- the console: one line at a time, on the open song
@@ -142,13 +166,31 @@ root.S88Rooms.made.script = async (el, g, id) => {
   const player = root.S88Audition.player(), mine = /^spl:mine\//.test(id) ? id.slice(9) : null, e = g.browse.get(id), path = e && e.src && e.src.path; let name = mine || (e ? e.name : msg('script-new-script')), first = mine ? own.get(mine) || EMPTY : EMPTY, busy = '', hearing = false, last = null, made = null, values = {}, result = null, timer = 0, gone = false;
   if (path) { const r = await fetch(path); if (!r.ok) throw new Error(msg('script-its-file-is-not-here')); first = (await r.text()).replace(/\r/g, ''); }
   const draft = read(DRAFT)[id], bar = h('div', { class: 'rbar pairs' }), side = h('div', { class: 'beside', 'data-scroll': 'side' }), con = consoleBox(g); let keepIt = 0;
-  const ed = editor({ src: draft != null ? draft : first, run: () => run(), changed: src => { clearTimeout(keepIt); keepIt = setTimeout(save, 400); values = {}; if (result && !hearing) { result = null; draw(); } else if (tested() !== !!bar.querySelector('[data-k=script-test]')) draw(); } }), panels = () => (P().parse(ed.value).uses || []).includes('panels');
+  const ed = editor({ src: draft ?? first, run: () => run(), changed(src) {
+    clearTimeout(keepIt);
+    keepIt = setTimeout(save, 400);
+    values = {};
+    if (mine) made = A.macroQuestions(src);
+    if (result && !hearing) { result = null; last = null; draw(); }
+    else if (mine || tested() !== !!bar.querySelector('[data-k=script-test]')) draw();
+  } });
+  const panels = () => (P().parse(ed.value).uses || []).includes('panels');
+  if (mine) made = A.macroQuestions(ed.value);
   const save = () => { clearTimeout(keepIt); const d = read(DRAFT); if (ed.value === first) delete d[id]; else d[id] = ed.value; write(DRAFT, d); };
   const settle = (what, r) => { busy = ''; if (gone) return; ed.show(r.ok ? null : { line: r.line || 0, error: r.error }); result = { what, ...r }; if (r.ok && r.vars) made = controls(r.vars); draw(); };
   async function run(again) {
     if (busy) return; busy = 'run'; draw(); if (panels()) { C.exec('spl.text', { value: ed.value }); A.U.track = g.U.t; A.U.arrange.at = g.U.k; const r = await A.splRun(ed.value); settle('panel', r); return; }
     // (a slider moved: this run takes the place of the last one, if nothing has been done since)
-    if (again && last && last === M.song) C.exec('edit.undo', {}); const r = await runHere(g, ed.value, values); last = r.ok ? M.song : null; settle('run', r); g.paint();
+    const replace = again && last && last === M.song;
+    if (replace) C.exec('edit.undo', {});
+    const before = D.history.at(-1);
+    const r = await runHere(g, ed.value, values, mine);
+    if (replace && !r.ok) C.exec('edit.redo', {});
+    // A script can succeed without making an undo step. In that case a
+    // slider must leave the user's preceding edit alone.
+    last = r.ok && D.history.at(-1) !== before ? M.song : null;
+    settle('run', r);
+    g.paint();
   }
   async function listen() {
     if (hearing) { hearing = false; result = null; player.stop(); draw(); return; } if (busy) return; busy = 'hear'; draw(); if (g.playing()) g.play();
@@ -205,13 +247,36 @@ root.S88Rooms.made.script = async (el, g, id) => {
   const about = () => (result || (made && made.length) || !e ? null : h('section', { class: 'rcard' }, h('h3', null, name), h('p', null, e.about || msg('script-a-script-of-the-library-s'))));
   const start = text => { ed.set(text); save(); values = {}; made = null; result = null; draw(); };
   const file = () => { const i = h('input', { type: 'file', accept: '.spl,.txt,text/plain', onchange: async () => { const f = i.files[0]; if (f) { start(await f.text()); name = f.name.replace(/\.\w+$/, ''); draw(); } } }); i.click(); };
-  const saveAs = at => g.ask(at, msg('script-name'), mine || name.slice(0, 16), n => { if (!own.keep(n, ed.value)) return g.say(msg('script-this-browser-would-not-keep-it')); const text = ed.value; if (mine !== n) ed.set(first); else first = text; save(); g.say(msg('script-is-kept-as-yours', { value: n })); if (mine !== n) g.enter('spl:mine/' + n); });
-  const more = at => menu(at, [{ label: msg('script-new-script'), go: () => g.enter('room:script') }, ...own.all().map(n => ({ label: n, note: msg('script-yours'), on: n === mine, go: () => g.enter('spl:mine/' + n) })), { label: msg('script-from-the-library'), go: () => { g.leave(); g.find('scripts'); } }, { label: msg('script-this-song-as-a-script'), go: () => { start(root.S88SongSpl.write(M.song)); } }, '-', { label: msg('script-open-a-file'), go: file }, { label: msg('script-save-to-a-file'), go: () => root.S88L.download(name.toLowerCase().replace(/[^\w]+/g, '-') + '.spl', new TextEncoder().encode(ed.value), 'text/plain') }, '-', !mine && ed.value !== first && { label: msg('script-put-it-back-as-it-came'), go: () => start(first) }, mine && { label: msg('script-throw-it-away'), bad: true, go: () => { own.drop(mine); g.say(msg('script-is-thrown-away', { mine })); g.leave(); } }], { label: msg('script-scripts') });
+  const saveAs = at => g.ask(at, msg('script-name'), mine || name.slice(0, 16), n => {
+    if (!C.exec('macro.edit', { name: n, text: ed.value })) return;
+    if (mine !== n) ed.set(first);
+    else first = ed.value;
+    save();
+    g.say(msg('script-is-kept-as-yours', { value: n }));
+    if (mine !== n) g.enter('spl:mine/' + n);
+  });
+  const bind = at => g.ask(at, msg('macro-key-ask'), own.key(mine) || '', key => {
+    C.exec('macro.key', { name: mine, key: /^[-–]$/.test(key) ? '' : key });
+  }, 1);
+  const more = at => menu(at, [
+    { label: msg('script-new-script'), go: () => g.enter('room:script') },
+    ...own.all().map(n => ({ label: n, note: msg('script-yours'), on: n === mine,
+      go: () => g.enter('spl:mine/' + n) })),
+    { label: msg('script-from-the-library'), go: () => { g.leave(); g.find('scripts'); } },
+    { label: msg('script-this-song-as-a-script'), go: () => start(root.S88SongSpl.write(M.song)) },
+    '-', { label: msg('script-open-a-file'), go: file },
+    { label: msg('script-save-to-a-file'), go: () => root.S88L.download(
+      name.toLowerCase().replace(/[^\w]+/g, '-') + '.spl', new TextEncoder().encode(ed.value), 'text/plain') },
+    '-', !mine && ed.value !== first && { label: msg('script-put-it-back-as-it-came'), go: () => start(first) },
+    mine && { label: msg('macro-key'), note: own.key(mine), go: () => bind(at) },
+    mine && { label: msg('script-throw-it-away'), bad: true, go: () => {
+      if (!C.exec('macro.delete', { name: mine })) return;
+      first = ed.value; g.say(msg('script-is-thrown-away', { mine })); g.leave(); } }], { label: msg('script-scripts') });
   function draw() { if (gone) return; const S = M.song; bar.replaceChildren(...[h('h2', null, name), h('label', { class: 'on' }, h('span', null, msg('script-on')), h('select', { class: 'pl-pick', 'data-k': 'script-on', 'aria-label': msg('script-the-sound-it-works-on'), onchange: x => { g.U.t = +x.target.value; A.U.track = g.U.t; con.where(); g.paint(); } }, S.tracks.map((t, i) => h('option', { value: i, selected: i === g.U.t }, g.nice(t.name || msg('script-sound-number', { index: i + 1 })))))), h('span', { class: 'sp' }),
     h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-hear', 'aria-pressed': String(hearing), disabled: busy === 'run' || panels() || null, title: msg('script-on-a-copy-the-song-is'), onclick: listen }, busy === 'hear' && !hearing ? msg('script-wait') : hearing ? msg('script-stop') : msg('script-listen')), h('button', { type: 'button', class: 'pl-b go', 'data-k': 'script-run', disabled: busy === 'run' || null, onclick: () => run() }, busy === 'run' ? msg('script-running') : panels() ? msg('script-show-it') : msg('script-run-on-the-song')), tested() ? h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-test', disabled: !!busy || null, title: msg('script-test-help'), onclick: test }, busy === 'test' ? msg('script-testing') : msg('script-test')) : null, h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-keep', onclick: x => saveAs(x.currentTarget) }, msg('script-keep-as-yours')), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'script-more', 'aria-haspopup': 'menu', onclick: x => more(x.currentTarget) }, msg('app-more'))].filter(Boolean)); window.S88Rooms.pairs(bar);
     side.replaceChildren(...[about(), study && h('section',{class:'rcard'},h('h3',null,msg('script-listening-exercise')),h('p',null,study[0]),
       h('a',{href:resource[study[1]],target:'_blank',rel:'noopener noreferrer'},msg('script-explore-the-idea'))), panels() ? panelCard() : made && made.length ? h('section', { class: 'rcard' }, h('h3', null, msg('script-its-controls')), made.map(c => control(c, turn)), !last && !hearing ? h('p', { class: 'soft' }, msg('script-run-it-or-listen-and-move')) : null) : null, resultCard()].filter(Boolean)); el.classList.toggle('quiet', !side.children.length); }
   el.append(bar, h('div', { class: 'fill desk' }, h('section', { class: 'rcard sheet', 'aria-label': msg('script-the-script') }, ed.el, ed.says), side, con.el)); draw();
-  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { save(); gone = true; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
+  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { save(); ed.close(); gone = true; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
 };
 })(window);

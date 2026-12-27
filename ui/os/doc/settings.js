@@ -12,6 +12,27 @@ const nice = (/** @type {Any} */ s) => { s = String(s || ''); if (s !== s.toUppe
 /** what a setting is called, where its name in the schema is not the word for it @type {Record<string, string>} */
 const WORDS = { bpm: 'Tempo', swingDiv: 'Swing on', len: 'Length', cur: 'Chosen', curScene: 'Chosen', inst: 'Instrument', rs: 'Resynthesis', pron: 'Said as', mid2: 'Upper', mid2F: 'Upper at', mid2Q: 'Its focus', top: 'High cut', bus: 'On', busThr: 'Threshold', busRatio: 'Ratio', busAtk: 'Attack', busRel: 'Release', busMake: 'Make up', busMix: 'Amount', busHp: 'Bass ignored', materialMode: 'Material', glideMode: 'Glides', sus: 'Held point', ls: 'Loop from', le: 'Loop to', loop: 'Goes round', inv: 'Flipped', algo: 'Joined as', keep: 'Charge kept', priority: 'Which key wins', again: 'Starts again', voices: 'Voices', panMode: 'Spread', choke: 'Cuts off', player: 'Player', handling: 'Contact', board: 'Body', sympathy: 'Open strings', hammerNoise: 'Hammer', micPair: 'Microphones', micLX: 'Left, across', micLY: 'Left, along', micRX: 'Right, across', micRY: 'Right, along', micHeight: 'Height', micPattern: 'Pickup shape', bits: 'Bits', rate: 'Rate', law: 'Word', rackCube: 'Rack cube', vib: 'Vibrato', midiCh: 'MIDI in', midiPort: 'MIDI port', midiOutCh: 'MIDI out', midiLocal: 'Plays here', follow: 'Follows chords', human: 'Loose', clock: 'Clock', monoBass: 'Bass in the middle', monoHz: 'Middle below', comp: 'Compressor', consoleOn: 'Desk on', consoleDrive: 'Desk drive', dither: 'Dither', cut: 'Bright', res: 'Edge', fenv: 'Sweep', keytrack: 'Follow keys', menv: 'Sweep shape', fshape: 'Filter shape', filter2: 'Second filter', cut2: 'Its bright', res2: 'Its edge', fenv2: 'Its sweep', fshape2: 'Its shape', push: 'Push', gain: 'Trim', a: 'Attack', d: 'Decay', s: 'Hold', r: 'Release', pos: 'X', posY: 'Y', posZ: 'Z', pw: 'Pulse width', fb: 'Feedback', vel: 'Touch', env: 'Shape', pan: 'Place', dens: 'Density', hz: 'Pitch in Hz', slop: 'Drift', width: 'Width', div: 'In time', retrig: 'Starts with the note', uni: 'One way', cons: 'Consonants', fine: 'Fine tune', ratio: 'Pitch ratio', ret: 'Level', feed: 'Into the next', eq: 'Tone', lowF: 'Low, where', midF: 'Middle, where', midQ: 'Middle, how wide', highF: 'High, where', low: 'Low', mid: 'Middle', high: 'High', keyHp: 'Key without lows', dst: 'Moves', src: 'From', via: 'Scaled by', amt: 'Amount' };
 const word = (/** @type {Any} */ k) => WORDS[k] || nice(String(k).replace(/([a-z])([A-Z0-9])/g, '$1 $2').toUpperCase());
+// The Sound page and recorded controls share these names. More uses word(k).
+/** @type {Record<string, string>} */
+const PATCH = {
+  glide: 'daw-glide', accent: 'daw-accent', level: 'daw-level', note: 'daw-tune',
+  cut: 'daw-bright', res: 'daw-edge', fenv: 'daw-sweep', keytrack: 'daw-follow',
+  drive: 'daw-drive', grit: 'daw-grit', age: 'daw-age', width: 'daw-width', push: 'daw-push',
+};
+const filterKey = (/** @type {string} */ n) => n.toLowerCase().replace('+', 'plus').replace(/-$/, 'minus').replace(/[^a-z0-9]+/g, '-');
+const shapeName = (/** @type {number} */ type) => {
+  const n = M.FILTER_LIB[type]?.[3];
+  return n ? /** @type {Any} */ (window).S88L10n.t('filter-shape-' + filterKey(n)) : '';
+};
+/** @param {string} k @param {Any} [patch] */
+function patchLabel(k, patch) {
+  if (patch && /^fshape2?$/.test(k)) {
+    const type = k === 'fshape' ? patch.filter : patch.filter2;
+    return shapeName(typeof type === 'string' ? M.FILTERS.indexOf(type) : type) || word(k);
+  }
+  const id = PATCH[k.replace(/2$/, '')];
+  return id ? /** @type {Any} */ (window).S88L10n.t(id) : word(k);
+}
 /** what the choices of a numbered one are called, by its name, or by its thing's and its name @type {Record<string, (o?: Any) => Any>} */
 const LISTS = { filter: () => M.FILTERS, filter2: () => M.FILTERS, src: () => M.MOD_SRCS, via: () => M.MOD_SRCS, wave: (/** @type {Any} */ op) => op && op.type === 'OSC' ? M.WAVES : op && M.KINDS[op.type] ? M.KINDS[op.type].models : null, 'lfo.shape': () => M.LFO_SHAPES, 'lfo.div': () => M.LFO_DIVS, voiceType: () => M.VOICE_TYPES, glideMode: () => ['Always', 'When joined', 'Slides only'], algo: () => M.ALGOS.map((/** @type {Any} */ a) => a.name), priority: () => ['Last key', 'Lowest key', 'Highest key'], panMode: () => M.PANMODES, law: () => M.DAC_LAWS };
 /** the groups of a thing's settings, and in each the settings, what matters most first @type {Record<string, Record<string, string>>} */
@@ -19,7 +40,7 @@ const MODS = {
   patch: { Sound: 'name algo note', Notes: 'voices priority again choke', Glide: 'glide glideMode keep', Filter: 'cut res fenv filter fshape keytrack rack rackCube', 'Second filter': 'filter2 cut2 res2 fenv2 fshape2 push', Drive: 'drive grit', 'Old converters': 'crush bits rate law', Wear: 'age slop', Level: 'level gain accent', Width: 'width panMode', Microphones: 'micPair micHeight micPattern', 'Where they stand': 'micLX micLY micRX micRY', 'Player and body': 'player handling board sympathy hammerNoise materialMode' },
   track: { Name: 'name lyric', Level: 'level pan width decay mute solo sends', Timing: 'div groove human shuffle clock follow', MIDI: 'midiCh midiPort midiOutCh midiLocal' },
   op: { Kind: 'type wave', Level: 'level vel pan', Pitch: 'ratio fine fixed hz keytrack bend pmod', Copies: 'unison detune chorus', 'Joined to': 'sync ring out', Singers: 'voiceType choir mixed harmony singCoarse singFine', 'How together': 'scatter spread blend stage', Mouth: 'vowel open tongue nasal len shape', Model: 'engine glottis vsq', Throat: 'rd effort singRing growl fry', Vibrato: 'vibRate vibDelay vibReg', Breath: 'breath inhale whistle wharm', Words: 'cons diction', Phrasing: 'phrasing style scoop overshoot legato just', 'Which recording': 'sample rrMode slice start rev', 'Its pitch': 'root coarse', Playback: 'interp codec xfade', Waves: 'table live rule drive', 'Goes round': 'wrapX wrapY wrapZ' },
-  lfo: { Wave: 'shape table pos posY posZ x y z', Speed: 'rate div phase', Starts: 'delay retrig', Amount: 'depth uni glide' },
+  lfo: { Wave: 'shape table pos posY posZ x y z pts skew glide', Speed: 'rate div phase', Starts: 'wait delay retrig once share', Amount: 'depth uni' },
   env: { Shape: 'a d s r', Loop: 'sus ls le loop inv' }, eq: { Low: 'low lowF cut', Middle: 'mid midF midQ', Upper: 'mid2 mid2F mid2Q', High: 'high highF top' } };
 const BY = Object.fromEntries(Object.entries(MODS).map(([k, m]) => [k, Object.fromEntries(Object.entries(m).flatMap(([n, l]) => l.split(' ').map(q => [q, n])))]));
 /** which of these a setting's path is in */
@@ -94,5 +115,5 @@ const placeAt = (d, v) => {
   if (d.curve === 'log') return Math.log(Math.max(v, d.min) / d.min) / Math.log(d.max / d.min);
   const u = (v - d.min) / ((d.max - d.min) || 1); return d.curve === 'time' ? Math.max(0, u) ** 0.36 : u;
 };
-window.S88Settings = { how, valueAt, placeAt, nice, word, WORDS, LISTS, OPS, OPL, MODS, BY, kindOf, layer, EQSAY, hz, ms, db };
+window.S88Settings = { how, valueAt, placeAt, nice, word, patchLabel, filterKey, shapeName, WORDS, LISTS, OPS, OPL, MODS, BY, kindOf, layer, EQSAY, hz, ms, db };
 })();

@@ -84,6 +84,13 @@ const wireIssue = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) =>
 C.need('mod.lfo', hasLfo, 'an LFO of the sound (k)');
 // HIG 11: a step drawn on an LFO of another shape makes it DRAWN (shape 11), in the same undo step
 const asDrawn = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (lfoOf(c, a).shape | 0) === 11 ? [] : [O.set(PP(c).concat('lfo', a.k, 'shape'), 11)];
+/** what each way of running sets @type {Record<string, Partial<Lfo>>} */
+const RUNS = { note: { retrig: 1, once: 0, share: 0 }, once: { retrig: 1, once: 1, share: 0 }, free: { retrig: 0, once: 0, share: 0 }, shared: { retrig: 0, once: 0, share: 1 } };
+A.lfoRuns = L => L.once ? 'once' : L.retrig ? 'note' : L.share ? 'shared' : 'free';
+const pointsOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (hasLfo(c, a) && D.lfoPoints(lfoOf(c, a))) || [];
+const noPoints = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !hasLfo(c, a) ? 'An LFO is 0 to 3' : !pointsOf(c, a).length ? 'A random shape, or a cube, has no points' : a.i != null && !pointsOf(c, a)[a.i] ? 'No point ' + a.i : '';
+/** the LFO with some of its settings others @param {CommandCtx} c @param {CommandArgs} a @param {Partial<Lfo>} what */
+const changed = (c, a, what) => { const was = lfoOf(c, a), next = M.lfo(Object.assign({}, was, what)); return O.equal(was, next) ? [] : [O.set(PP(c).concat('lfo', a.k), next)]; };
 C.need('mod.route', hasRoute, 'a route of the sound (k)');
 C.defs('mod', [
   { id: 'mod.init', args: {}, label: 'INIT MODULATION', short: 'INIT', icon: 'init', tip: 'Reset the LFOs, mod envelope and routes', gen: () => ({}),
@@ -106,12 +113,16 @@ C.defs('mod', [
     needs: (c) => ['lfo.table', { k: 0, value: Math.max(0, sets().findIndex(s => dimsOfSet(s)[1] > 1)) }],
     tip: "Where the LFO stands along its set's second side, for a set that has one",
     value: lfoV('posY', { min: 0, max: 127, def: 0 }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
+  { id: 'lfo.posZ', args: { k: 'int' }, label: 'LFO SHAPE Z', short: 'Z', noIcon: 'a slider', when: (c, a) => isCube(c, a) && dimsOfSet(sets()[setAt(lfoOf(c, a).table)])[2] > 1, whyNot: 'Its set has no third side', art: cubeArt,
+    needs: (c) => ['lfo.table', { k: 0, value: Math.max(0, sets().findIndex(s => dimsOfSet(s)[2] > 1)) }],
+    tip: "Where the LFO stands along its set's third side, for a set that has one",
+    value: lfoV('posZ', { min: 0, max: 127, def: 0 }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
   // (section 31: divisions short to long, then 1, 2, 3, 4, 8, 16 and 32 bars; the command's id is as it was)
   { id: 'lfo.sync', args: { k: 'int' }, label: 'LFO SYNC', short: 'SYNC', noIcon: 'a choice', requires: ['mod.lfo'], tip: 'FREE, or a note length or a number of bars at the tempo', value: lfoV('div', { choices: () => D.LFO_DIVS }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, D.LFO_DIVS.length) }) },
   { id: 'lfo.depth', args: { k: 'int' }, label: 'LFO DEPTH', short: 'DEPTH', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'How much of the LFO the routes get. A route to LFO AMOUNT moves it',
     value: lfoV('depth', { fmt: C.fmt.pct }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 101) }) },
-  { id: 'lfo.glide', args: { k: 'int' }, label: 'LFO GLIDE', short: 'GLIDE', noIcon: 'a slider', when: (c, a) => hasLfo(c, a) && [11, 12].includes(lfoOf(c, a).shape | 0),
-    tip: 'How much of each step glides from the last, for DRAWN and GLIDE S&H', needs: (c) => ['lfo.shape', { k: 0, value: 12 }],
+  { id: 'lfo.glide', args: { k: 'int' }, label: 'LFO GLIDE', short: 'GLIDE', noIcon: 'a slider', requires: ['mod.lfo'],
+    tip: 'How rounded the shape is. Of drawn steps and GLIDE S&H: how much of each step glides from the last',
     value: lfoV('glide', { fmt: C.fmt.pct }), gen: (c, r) => ({ k: 0, value: rnd(r, 101) }) },
   { id: 'lfo.step', place: ['tracks.@track.patch.lfo.$k.steps.$i', 'tracks.@track.kit.@pad.lfo.$k.steps.$i'], args: { i: 'int', k: 'int', value: 'int' }, label: 'A DRAWN STEP', noIcon: 'drawn', when: (c, a) => hasLfo(c, a) && a.i >= 0 && a.i < 32,
     tip: 'Draw the steps with the mouse or a finger',
@@ -122,7 +133,26 @@ C.defs('mod', [
     gen: (c, r) => ({ k: 0, n: r() < 0.5 ? 16 : 32 }),
     run: (c, a) => { const st = stepsOf(lfoOf(c, a)), drawn = asDrawn(c, a); if (!drawn.length && st.length === a.n && (lfoOf(c, a).steps || []).length) return []; const out = Array.from({ length: a.n }, (_, i) => st[Math.floor(i * st.length / a.n)]); return drawn.concat([O.set(PP(c).concat('lfo', a.k, 'steps'), out)]); } },
   { id: 'lfo.rate', args: { k: 'int' }, label: 'LFO RATE', short: 'RATE', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'Free rate, 0.02 Hz to 80 Hz', value: lfoV('rate'), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 128) }) },
-  { id: 'lfo.delay', args: { k: 'int' }, label: 'LFO DELAY', short: 'DELAY', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'Fade in after the note starts', value: lfoV('delay', { max: 5000, step: 10, fmt: C.fmt.ms }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 5000) }) },
+  { id: 'lfo.delay', args: { k: 'int' }, label: 'LFO DELAY', short: 'DELAY', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'How long the LFO takes to come in, once it has begun', value: lfoV('delay', { max: 5000, step: 10, fmt: C.fmt.ms }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 5000) }) },
+  { id: 'lfo.wait', args: { k: 'int' }, label: 'LFO WAIT', short: 'WAIT', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'How long after the note the LFO begins', value: lfoV('wait', { min: 0, max: 5000, def: 0, step: 10, fmt: C.fmt.ms }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 5000) }) },
+  { id: 'lfo.phase', args: { k: 'int' }, label: 'LFO PHASE', short: 'PHASE', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'Where in its turn the LFO starts, in degrees', value: lfoV('phase', { min: 0, max: 360, def: 0 }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 361) }) },
+  { id: 'lfo.skew', args: { k: 'int' }, label: 'LFO SKEW', short: 'SKEW', noIcon: 'a slider', requires: ['mod.lfo'], tip: "The middle of the turn, earlier or later. A square's width", value: lfoV('skew', { min: -100, max: 100, def: 0, fmt: C.fmt.signed }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 201) - 100 }) },
+  // when it runs: NOTE from its start with each note; ONCE one turn a note; FREE each note goes on from where its voice was; SHARED one
+  // for all the notes, that goes on between them (a drum's own LFO has no others to share with)
+  { id: 'lfo.runs', args: { k: 'int', how: 'str' }, writes: ['tracks'], label: (c, a) => ({ note: 'START WITH EACH NOTE', once: 'ONE TURN A NOTE', free: 'RUN FREE', shared: 'ONE FOR ALL THE NOTES' })[/** @type {'note'} */ (a.how)] || 'WHEN THE LFO RUNS', noIcon: 'a choice',
+    when: (c, a) => hasLfo(c, a) && !!RUNS[a.how] && !(c.drum && a.how === 'shared'), whyNot: (c, a) => !hasLfo(c, a) ? 'An LFO is 0 to 3' : c.drum ? 'A drum plays one note at a time' : 'Say note, once, free or shared', on: (c, a) => A.lfoRuns(lfoOf(c, a)) === a.how,
+    tip: 'Whether the LFO starts with each note, turns once, runs free, or is one for all the notes', gen: (c, r) => ({ k: rnd(r, NL()), how: ['note', 'once', 'free'][rnd(r, 3)] }),
+    run: (c, a) => changed(c, a, RUNS[a.how]) },
+  // the points of a drawn shape. A shape that has steps, or is one of the others, is first made of points, as near as they come
+  { id: 'lfo.point', args: { k: 'int', i: 'int', at: 'num?', level: 'num?', bend: 'num?' }, writes: ['tracks'], label: 'MOVE A POINT OF THE LFO', noIcon: 'drawn', when: (c, a) => !!pointsOf(c, a)[a.i], whyNot: (c, a) => noPoints(c, a),
+    tip: "Move a point of the shape, or bend the line that leads to it: at is its place in the turn, 0 to 1000", gen: (c, r) => ({ k: 0, i: 0, level: rnd(r, 201) - 100, bend: rnd(r, 201) - 100 }), needs: () => ['lfo.shape', { k: 0, value: 0 }],
+    run: (c, a) => { const l = pointsOf(c, a), q = l[a.i], from = l[a.i - 1]?.[0] ?? 0, to = l[a.i + 1]?.[0] ?? 1000; l[a.i] = [Math.round(clamp(a.at ?? q[0], from, to)), Math.round(clamp(a.level ?? q[1], -100, 100)), Math.round(clamp(a.bend ?? q[2], -100, 100))]; return changed(c, a, { shape: 11, pts: l }); } },
+  { id: 'lfo.pointAdd', args: { k: 'int', at: 'num', level: 'num?' }, writes: ['tracks'], label: 'ADD A POINT TO THE LFO', noIcon: 'drawn', when: (c, a) => pointsOf(c, a).length > 0 && pointsOf(c, a).length < M.LFO_POINTS_MAX, whyNot: (c, a) => noPoints(c, a) || 'A shape has ' + M.LFO_POINTS_MAX + ' points at most',
+    tip: 'Put a point on the shape, at a place in the turn, 0 to 1000', gen: (c, r) => ({ k: 0, at: rnd(r, 1001), level: rnd(r, 201) - 100 }), needs: () => ['lfo.shape', { k: 0, value: 0 }],
+    run: (c, a) => { const l = pointsOf(c, a), at = Math.round(clamp(a.at, 0, 1000)), i = l.findIndex(q => q[0] > at), level = a.level ?? M.lfoPoints(l, at / 1000) * 100; l.splice(i < 0 ? l.length : i, 0, [at, Math.round(clamp(level, -100, 100)), 0]); return changed(c, a, { shape: 11, pts: l }); } },
+  { id: 'lfo.pointRemove', args: { k: 'int', i: 'int' }, writes: ['tracks'], label: 'REMOVE A POINT OF THE LFO', icon: 'trash', when: (c, a) => pointsOf(c, a).length > 1 && !!pointsOf(c, a)[a.i], whyNot: (c, a) => noPoints(c, a) || 'The last point stays',
+    tip: 'Take a point off the shape', gen: () => ({ k: 0, i: 0 }), needs: () => ['lfo.shape', { k: 0, value: 0 }],
+    run: (c, a) => { const l = pointsOf(c, a); l.splice(a.i, 1); return changed(c, a, { shape: 11, pts: l }); } },
   { id: 'lfo.retrig', place: ['tracks.@track.patch.lfo.$k.retrig', 'tracks.@track.kit.@pad.lfo.$k.retrig'], toggles: true, args: { k: 'int' }, label: 'KEY SYNC', short: 'KEY', noIcon: 'its label', requires: ['mod.lfo'], on: (c, a) => !!O.get(c.s, PP(c).concat('lfo', a.k, 'retrig')), tip: 'Restart with each note', gen: (c, r) => ({ k: rnd(r, NL()) }), run: (c, a) => { const p = PP(c).concat('lfo', a.k, 'retrig'); return [O.set(p, O.get(c.s, p) ? 0 : 1)]; } },
   { id: 'lfo.uni', place: ['tracks.@track.patch.lfo.$k.uni', 'tracks.@track.kit.@pad.lfo.$k.uni'], toggles: true, args: { k: 'int' }, label: 'UNIPOLAR', short: 'UNI', noIcon: 'its label', requires: ['mod.lfo'], on: (c, a) => !!O.get(c.s, PP(c).concat('lfo', a.k, 'uni')), tip: 'Unipolar: 0 to 1 instead of -1 to 1', gen: (c, r) => ({ k: rnd(r, NL()) }), run: (c, a) => { const p = PP(c).concat('lfo', a.k, 'uni'); return [O.set(p, O.get(c.s, p) ? 0 : 1)]; } },
   { id: 'mod.src', args: { k: 'int' }, label: 'ROUTE SOURCE', noIcon: 'a choice', requires: ['mod.route'], tip: (c, a) => 'Route ' + (a.k + 1) + ' source', value: routeV('src', { choices: () => M.MOD_SRCS }), gen: (c, r) => ({ k: rnd(r, 6), value: rnd(r, M.MOD_SRCS.length) }) },
@@ -199,7 +229,7 @@ const SINGKEY = { 'voice.len': 'TRACT LENGTH', 'voice.rd': 'RD', 'voice.effort':
   'voice.wharm': 'WHISTLE N', 'voice.just': 'PURE', 'voice.scatter': 'SCATTER', 'voice.spread': 'SPREAD', 'voice.blend': 'BLEND', 'voice.stage': 'STAGE' };
 const OPN = 'ABCD';
 /** @type {Record<string, string>} */
-const LFOKEY = { pos: 'SHAPE', rate: 'RATE', depth: 'AMOUNT', delay: 'DELAY', glide: 'GLIDE' };
+const LFOKEY = { pos: 'SHAPE', posY: 'Y', posZ: 'Z', rate: 'RATE', depth: 'AMOUNT', delay: 'DELAY', glide: 'GLIDE', skew: 'SKEW', phase: 'PHASE' };
 /** @type {Record<string, string>} */
 const VIDKEY = { 'vid.fader': 'FADER', 'vid.zoom': 'ZOOM', 'vid.x': 'X', 'vid.y': 'Y', 'vid.rotX': 'ROT X', 'vid.rotY': 'ROT Y', 'vid.rotZ': 'ROT Z', 'vid.speed': 'SPEED' };
 const LETTERS = 'ABCDEFGHIJKLMNOP'; // (the buses, as a route names them)
@@ -220,7 +250,7 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (cmd === 'insert.param' && a.k >= 0 && a.k < M.INSERT_CAPACITY) id = 'INSERT ' + ((a.slot | 0) + 1) + ' P' + (a.k + 1);
   else if (cmd === 'insert.mix') id = 'INSERT ' + ((a.slot | 0) + 1) + ' MIX';
   else if (cmd === 'lfo.pos') id = 'LFO ' + ((a.k | 0) + 1) + ' SHAPE'; // (a CUBE LFO's place in its set)
-  else if (cmd === 'lfo.rate' || cmd === 'lfo.delay' || cmd === 'lfo.glide' || cmd === 'lfo.depth') id = 'LFO ' + ((a.k | 0) + 1) + ({ 'lfo.rate': ' RATE', 'lfo.delay': ' DELAY', 'lfo.glide': ' GLIDE', 'lfo.depth': ' AMOUNT' }[cmd]);
+  else if (cmd.startsWith('lfo.') && LFOKEY[cmd.slice(4)]) id = 'LFO ' + ((a.k | 0) + 1) + ' ' + LFOKEY[cmd.slice(4)];
   else if (VOICEKEY[cmd]) { const k = (A.patch().ops || []).findIndex(o => o && o.type === 'VOICE'); if (k >= 0) id = 'OP ' + OPN[k] + ' ' + VOICEKEY[cmd]; }
   else if (SPEECHKEY[cmd]) id = SPEECHKEY[cmd];
   else if (SINGKEY[cmd]) id = SINGKEY[cmd];
@@ -242,7 +272,7 @@ const routeName = (own, p, tr, t) => {
   if (step) return `OP ${OPN[+env]} ENV ${step.toUpperCase()}`;
   if (free) return `MOD ENV ${free.toUpperCase()}`;
   const [lfo, what] = has(/^patch\.lfo\.(\d)\.(\w+)$/), [key] = has(/^patch\.(\w+)$/), [knob] = has(/^patch\.rack\.(\d+)$/), [front] = has(/^host:(.+)$/);
-  if (what) return what === 'pos' ? M.LFO_SHAPES[p?.lfo?.[lfo]?.shape] === 'CUBE' && `LFO ${+lfo + 1} SHAPE` : LFOKEY[what] && `LFO ${+lfo + 1} ${LFOKEY[what]}`;
+  if (what) return /^pos[YZ]?$/.test(what) ? M.LFO_SHAPES[p?.lfo?.[lfo]?.shape] === 'CUBE' && `LFO ${+lfo + 1} ${LFOKEY[what]}` : LFOKEY[what] && `LFO ${+lfo + 1} ${LFOKEY[what]}`;
   if (key) return PATCHKEY[key];
   if (knob) return `RACK ${+knob + 1}`;
   if (front) {

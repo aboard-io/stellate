@@ -104,12 +104,20 @@ const remapKeys = (s, map) => {
   } else if (Array.isArray(song.film?.scenes)) song.film.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ i) => route(sc, ['film','scenes',i]));
   return ops;
 };
-/** what gives the song another tempo at a cell (a sixteenth). Its tempo line keeps its shape, and all of it is faster or slower by as much
- * @param {Song} s @param {number} bpm @param {number} [cell] */
-E.tempoTo = (s, bpm, cell = 0) => {
-  const to = M().bpmIn(bpm), by = to / M().tempoAt(s, cell);
-  if (!s.tempo?.length) return [O.set(['bpm'], to)];
-  return [O.set(['bpm'], to), O.set(['tempo'], s.tempo.map((/** @type {any} */ p) => ({ ...p, bpm: Math.round(M().bpmIn(p.bpm * by) * 1000) / 1000 })))];
+/** Limit the factor once, so even the fastest and slowest points keep their proportions. */
+E.tempoFactors = s => {
+  const speeds = [s.bpm, ...(s.tempo || []).map(p => p.bpm)];
+  return [M().BPM_MIN / Math.min(...speeds), M().BPM_MAX / Math.max(...speeds)];
+};
+/** Scale from the start of a drag or a run of taps, against what the last move left in the song.
+ * A return to the starting value restores even digits beyond the usual precision. */
+E.tempoTo = (s, bpm, cell = 0, current = s) => {
+  const to = M().bpmIn(bpm);
+  if (!s.tempo?.length) return to === current.bpm ? [] : [O.set(['bpm'], to)];
+  const [lo, hi] = E.tempoFactors(s), by = Math.max(lo, Math.min(hi, to / M().tempoAt(s, cell)));
+  const scale = (/** @type {number} */ v) => by === 1 ? v : Math.round(v * by * 1000) / 1000;
+  const base = scale(s.bpm), points = by === 1 ? s.tempo : s.tempo.map(p => ({ ...p, bpm: scale(p.bpm) }));
+  return base === current.bpm && O.equal(points, current.tempo) ? [] : [O.set(['bpm'], base), O.set(['tempo'], points)];
 };
 // ======================================================================= PLAYS INTO: several tracks on one track's instrument
 // (src/stellate88/Hands.cpp says what is shared.) One step only: the track named plays its own instrument, so there
@@ -864,7 +872,7 @@ E.subTell = (u, notes) => TYPES.of(u).id === 'LINKS' && notes.some(n => E.subIns
 // the SUB back into plain notes: the shown variant stays, the others go, and its lines and groups with them
 // (a SUB that makes its own: the notes it plays when the pattern has played `plays` times)
 E.dissolveSub = (s, t, p, k, plays = 0) => { const q = s.tracks[t].patterns[p]; if (!q.subs || !q.subs[k]) return []; const y = TYPES.of(q.subs[k]);
-  if (y.own) return [O.set(NP(t, p), q.notes.concat(y.notes(s, drumOf(s, t), q.subs[k], plays).map((/** @type {Note} */ n) => M().note(n)))), q.subs.length === 1 ? O.set(SP(t, p), undefined) : O.remove(SP(t, p), k)];
+  if (y.own) return [O.set(NP(t, p), q.notes.concat(y.notes(s, drumOf(s, t), q.subs[k], plays, s.tracks[t]).map((/** @type {Note} */ n) => M().note(n)))), q.subs.length === 1 ? O.set(SP(t, p), undefined) : O.remove(SP(t, p), k)];
   const l = shownOf(q, k).filter(n => n.id || n.lines || n.group), plain = l.length ? [O.set(NP(t, p), changed(q, new Map(l.map(n => [n, { id: undefined, lines: undefined, group: undefined, place: undefined }]))))] : [];
   return plain.concat(q.subs.length === 1 ? [O.set(SP(t, p), undefined)] : [O.remove(SP(t, p), k)]); };
 // ---- a SUB's box resized or moved. The pattern's notes never move and never go: the box only decides which of them
@@ -892,7 +900,7 @@ E.resizeSub = (s, t, p, k, r, top = 127) => {
   const q = s.tracks[t].patterns[p], u = (q.subs || [])[k]; if (!u || E.sameRect(u, r) || !placeOk(q, k, r, top)) return [];
   const at = SP(t, p).concat(k), ops = RECT.filter(f => u[f] !== r[f]).map(f => O.set(at.concat(f), r[f]));
   const corner = u.s !== r.s || u.lo !== r.lo;
-  if (u.life && u.life.cells) ops.push(O.set(at.concat('life'), LIFE.rebase(s, drumOf(s, t), u, r)));
+  if (u.life && u.life.cells) ops.push(O.set(at.concat('life'), LIFE.rebase(s, drumOf(s, t), u, r, s.tracks[t])));
   rebase(u, r).forEach(x => { if (corner || x.dropped) ops.push(O.set(at.concat('vars', x.v, 'notes'), x.notes)); });
   return ops;
 };

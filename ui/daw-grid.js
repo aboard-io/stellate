@@ -6,7 +6,7 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
-const { h, icon } = window.S88Plain, GAP = 12, CELL = 126, LINE = 42, IN = 6, HEAD = 42, PADX = 12, PADY = 12, BESIDE = 12, MOST = 4, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const { h, icon } = window.S88Plain, GAP = 12, HEAD = 42, PADX = 12, PADY = 12, BESIDE = 12, MOST = 4, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** how many cells a control takes, across and down, in R rows */
 const size = (e, R) => e.matches('.rg-pile, .rg-ups, .g-wide') ? [e.across, Math.min(e.down, R)]  : e.matches('.pc-pad') ? [2, Math.min(2, R)] : e.matches('.g-cube') ? [3, R] : e.querySelector('.sw') ? [1, 1] : [2, 1];
@@ -23,7 +23,7 @@ function place(list, n, R, deep) {
 const across = lines => {
   let rows = 0, left = null;
   for (const q of lines) {
-    const whole = !!q.rise || (q.matches('.rg') && q.says().length > 16);
+    const whole = !!q.rise || q.matches('.lfo-to') || (q.matches('.rg') && q.says().length > 16);
     if (whole && left) left.classList.add('whole');
     q.classList.toggle('whole', whole);
     if (whole || !left) rows += q.units || 1;
@@ -35,29 +35,36 @@ const across = lines => {
 /** EVERYTHING IS A LINE (docs/GRID.md): a number, a switch, a choice, a word to type and a button are one height, and pile up in columns
  *  two cells wide, down and then across, in the order they came. What stands: three to six of one kind, to be compared side by side; a
  *  pair, or a crowd on a phone, lies down with the rest. tall: how many lines a column holds. first: what stands goes before the lines */
-const isLine = e => e.matches('.rg, .rg-strip, .fld, label, .pl-b') && !e.querySelector('.pc-cube');
+const isLine = e => e.matches('.rg, .rg-strip, .fld, label, .pl-b, .lfo-to') && !e.querySelector('.pc-cube');
 const pile = (list, tall, phone) => {
   if (list.some(e => e.matches('.rg-pile, .rg-ups'))) return list;
   let ups = list.filter(e => e.matches('.rg.up:not(.many)')); const many = list.filter(e => e.matches('.rg.many')), out = [];
   if (ups.length < 3 || ups.length > 6 || tall < 4) { ups.forEach(e => e.stand(false)); ups = []; }
   for (const set of [ups, many]) if (set.length) {
-    const e = h('div', { class: 'rg-ups' }, set), each = set === many ? (phone ? 41 : 33) : phone ? 52.5 : LINE;
-    e.across = phone ? 4 : Math.max(1, Math.ceil(set.length * each / CELL)); e.down = phone ? 2 * Math.ceil(set.length * each / 320) : 99; out.push(e);
+    const e = h('div', { class: 'rg-ups' }, set), each = set === many ? 5.5 : 7;
+    e.across = phone ? 4 : Math.max(1, Math.ceil(set.length * each / 21)); e.down = phone ? 2 * Math.ceil(set.length * each * 7.5 / 320) : 99; out.push(e);
   }
   // (a curve is a picture too: it has the height of the card)
   const wide = phone ? [] : list.filter(e => e.wide); for (const e of wide) { e.classList.add('g-wide'); e.rise(tall); e.across = 3; e.down = 99; out.push(e); }
   const lines = list.filter(e => isLine(e) && !ups.includes(e) && !many.includes(e) && !wide.includes(e));
   if (lines.length) {
     // (a shape with a height of its own, such as a filter, keeps it)
-    const high = q => q.units || 1, least = lines.reduce((n, q) => n + high(q), 0), shaped = lines.filter(q => q.rise && !q.units);
-    let beside = phone ? 2 : Math.ceil(least / tall);
-    // (a shape grows into the lines that would be empty, up to four. On a phone it is one line, as long as the card)
-    const free = tall * beside - least; for (const q of shaped) q.rise(phone ? 1 : 1 + Math.min(3, Math.floor(free / shaped.length)));
-    const all = lines.reduce((n, q) => n + (q.rise ? +q.style.getPropertyValue('--rise') : 1), 0), down = lines.map(q => q.rise ? +q.style.getPropertyValue('--rise') : 1);
-    let rows = phone ? across(lines) : beside > 1 ? Math.ceil(all / beside) : all;
-    // (nothing is cut in two by the foot of a column)
+    const down = lines.map(q => q.units || 1);
+    // Count the gaps at column breaks before giving spare rows to the flexible shapes.
     const needs = r => { let n = 1, at = 0; for (const d of down) { if (at + d > r) { n++; at = 0; } at += d; } return n; };
-    if (!phone) { rows = Math.max(rows, ...down); while (rows < tall && needs(rows) > beside) rows++; beside = Math.max(beside, needs(rows)); }
+    const beside = phone ? 2 : needs(tall);
+    const shaped = lines.flatMap((q, i) => q.rise && !q.units ? [i] : []);
+    if (shaped.length) {
+      let rise = phone ? 1 : Math.min(4, tall);
+      while (true) {
+        for (const i of shaped) down[i] = rise;
+        if (rise === 1 || needs(tall) <= beside) break;
+        --rise;
+      }
+      for (const i of shaped) lines[i].rise(rise);
+    }
+    let rows = phone ? across(lines) : Math.max(...down, Math.ceil(down.reduce((a, b) => a + b, 0) / beside));
+    while (!phone && rows < tall && needs(rows) > beside) rows++;
     const e = h('div', { class: 'rg-pile' + (phone ? ' slim' : ''), style: { '--rows': rows } }, lines);
     // (on a phone a name has the room that its choice leaves)
     if (phone) for (const q of lines) { const pick = q.querySelector?.(':scope > .pl-pick'); if (pick) q.style.setProperty('--word', String(pick.selectedOptions[0]?.text.length || 3)); }
@@ -82,23 +89,25 @@ const moreButton = (id, of) => h('button', { type: 'button', class: 'pl-b pl-q g
 
 /** px: a thing of its own, so wide whatever the columns are (a joint between two devices). */
 /** lay modules out in BODY. A module: {id, name, title (in place of the name, an element), icon, acts, actsW, off, cls, attrs, sections, last}, or {el, w} for a
- *  thing with no card of its own. A section: {name, list, body: element or (width, height) => element, w: [least, wanted, most], fits: on a phone, as tall as what is in it}. The first
+ *  thing with no card of its own. A section: {name, list, body: element or (width, height, tall) => element, w: [least, wanted, most], fits: on a phone, as tall as what is in it}. The first
  *  is always shown. more: a function that gives the rest, asked for when it is open. last: how many of the first's controls, from the end, are always shown. extra: controls for the
- *  first where it has cells to spare. most: columns of controls when closed */
+ *  first where it has cells to spare. most: columns of controls when closed. all: there is nothing to open, every section stands there */
 /** what says that a body has more at its sides, as it was laid out last */
 const edges = new WeakMap();
 /** wraps: a window as high as the page has its modules in rows, each as wide as the window, and goes down rather than to the side. So has
  *  every body on a phone on its side */
 function lay(body, mods, { wraps = false } = {}) {
   mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), all0 = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (!(W >= 40)) return; /* (nor is what is off the page, which has no width at all) */
-  const phone = W < 640, rows = (wraps || innerHeight < 560) && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, pitch = phone ? (W + GAP) / 4 : CELL, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / 84), 2, 5), px = u => u * pitch - (phone ? GAP : IN);
+  const IN = parseFloat(st.getPropertyValue('--mod')) || 6, LINE = 7 * IN, CELL = 3 * LINE;
+  const phone = W < 640, rows = (wraps || innerHeight < 560) && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, pitch = phone ? (W + GAP) / 4 : CELL, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / (2 * LINE)), 2, 5), px = u => u * pitch - (phone ? GAP : IN);
+  const tall = Math.max(3, Math.floor((room + IN) / LINE));
   const all = mods.map(m => { if (m.el) return { m, w: m.w, cur: 0, shown: [] };
-    const is = open(m.id), first = m.sections[0], tall = Math.max(3, Math.floor((room + IN) / LINE)), own = shapes((first.list || []).filter(Boolean).concat((first.list || []).some(e => e && e.matches('.rg')) ? (m.extra || []).filter(Boolean) : []), m.id), list = pile(own, tall, phone), whole = own, most = m.most || MOST; let show = list, cut = false;
+    const is = m.all || open(m.id), first = m.sections[0], own = shapes((first.list || []).filter(Boolean).concat((first.list || []).some(e => e && e.matches('.rg')) ? (m.extra || []).filter(Boolean) : []), m.id), list = pile(own, tall, phone), whole = own, most = m.most || MOST; let show = list, cut = false;
     if (!is && whole.length && columns(list, R) > most) {
       const keep = m.last ? whole.slice(-m.last) : [], rest = m.last ? whole.slice(0, -m.last) : whole, some = n => pile(rest.slice(0, n).concat(keep), tall, phone);
       let n = rest.length; while (n > 1 && columns(some(n), R) > most) n--; show = some(n); cut = true; }
-    const more = is && m.more ? m.more(list) : [], shown = [{ ...first, list: show }, ...(is ? m.sections.slice(1).concat(more) : [])].map((s, i) => { const l = i ? pile(shapes((s.list || []).filter(Boolean), m.id + i), tall, phone) : (s.list || []).filter(Boolean), cols = columns(l, R), b = s.body ? (typeof s.w === 'function' ? s.w(room) : s.w) || [2, 2, 2] : [0, 0, 0]; const text = i ? (s.name || '').length * 7.6 + 14 : (m.name || '').length * 8.4 + (m.icon ? 28 : 0) + (m.actsW || 0) + 2 * PADX + (cut || is || m.more || m.sections.length > 1 ? 58 : 0), least = Math.max(1, Math.ceil((text - 2 * PADX + IN) / pitch)); return { s, l, b, cols: b[0] ? cols : Math.max(cols, Math.min(least, 4)), over: b[0] ? Math.max(0, least - cols - b[0]) : 0 }; });
-    return { m, is, shown, can: cut || is || !!m.more || m.sections.length > 1 }; });
+    const more = is && m.more ? m.more(list) : [], shown = [{ ...first, list: show }, ...(is ? m.sections.slice(1).concat(more) : [])].map((s, i) => { const l = i ? pile(shapes((s.list || []).filter(Boolean), m.id + i), tall, phone) : (s.list || []).filter(Boolean), cols = columns(l, R), b = s.body ? (typeof s.w === 'function' ? s.w(room, tall) : s.w) || [2, 2, 2] : [0, 0, 0]; const text = i ? (s.name || '').length * 7.6 + 14 : (m.name || '').length * 8.4 + (m.icon ? 28 : 0) + (m.actsW || 0) + 2 * PADX + (cut || is || m.more || m.sections.length > 1 ? 58 : 0), least = Math.max(1, Math.ceil((text - 2 * PADX + IN) / pitch)); return { s, l, b, cols: b[0] ? cols : Math.max(cols, Math.min(least, 4)), over: b[0] ? Math.max(0, least - cols - b[0]) : 0 }; });
+    return { m, is, shown, can: !m.all && (cut || is || !!m.more || m.sections.length > 1) }; });
   // what is drawn starts at its least and is given the room there is, a column at a time, to the one that has least of what it wants
   const flex = all.flatMap(a => a.m.el ? [Object.assign(a, { b: a.w })] : a.shown.filter(s => s.b[0])); flex.forEach(f => { f.cur = f.b[0] + (f.over || 0); });
   const units = a => a.m.el ? a.cur : a.shown.reduce((n, s) => n + s.cols + (s.b[0] ? s.cur : 0), 0);
@@ -125,7 +134,7 @@ function lay(body, mods, { wraps = false } = {}) {
     return h('div', { class: 'g-cells', style: { 'column-gap': phone ? '' : IN + 'px', 'grid-template-columns': `repeat(${Math.max(1, n)}, minmax(0, 1fr))`, 'grid-template-rows': phone ? `repeat(${at.rows}, 92px)` : `repeat(${Math.max(R, at.rows)}, minmax(0, 1fr))` } }, l.map((e, i) => {
       const [c, r, w, d] = at[i], alone = l.length === 1 && e.matches('.rg-pile, .rg-ups'); e.style.gridArea = alone ? '1 / 1 / -1 / -1' : `${r + 1} / ${c + 1} / span ${d} / span ${w}`; return e; }));
   };
-  const draw = (b, w, ht) => typeof b === 'function' ? b(Math.max(40, w), Math.max(40, ht)) : b, put = [];
+  const draw = (b, w, ht) => typeof b === 'function' ? b(Math.max(40, w), Math.max(40, ht), tall) : b, put = [];
   for (const a of all) { const { m } = a; let n = Math.max(1, units(a));
     if (phone) n = m.el ? (m.w[0] < 3 && !m.fixed ? 2 : 4) : (a.is || a.shown.some(s => s.b[0] > 2)) ? 4 : clamp(a.shown.reduce((k, s) => k + s.cols + s.b[0], 0), 2, 4);
     if (m.el) { const e = draw(m.el, phone ? px(n) : broad(a), phone ? 190 : H); e.classList.add('g-el'); if (m.tall) e.classList.add('g-tall'); if (rows) e.style.flex = `0 0 ${broad(a).toFixed(1)}px`; put.push([e, n]); continue; }

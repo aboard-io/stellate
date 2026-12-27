@@ -1,94 +1,385 @@
-// Record a portable subset of the controls as a normal SPL function.
-// Store only explicit numeric settings. No text fields, navigation or file commands.
+// The console and the Scripts shelf record the same SPL. Keep the commands
+// until Stop, so an undo can take back even the last part of a turn.
 (function () {
 'use strict';
-const A=window.S88App, C=window.S88C, K=A.consoleParts, P=window.S88Spl;
-const layers=new Set(['vid.fader','vid.blend','vid.speed','vid.seed','vid.knob',
-  'vid.x','vid.y','vid.zoom','vid.rotX','vid.rotY','vid.rotZ']);
-/** @type {Map<string,string>} */
-const takes=new Map();
-let name='', full=false;
-/** @type {{target:string,line:string}[]} */
-const steps=[];
-A.macroRecording=()=>name ? 'REC '+name+' '+steps.length : '';
-A.macroNames=()=>[...takes.keys()].sort();
-A.macroSource=key=>takes.has(key) ? takes.get(key)+'\n\n'+key+'()\n' : undefined;
-function clear() { steps.length=0; name=''; full=false; }
-K.reset.push(()=>{ clear(); takes.clear(); });
+const A = window.S88App, C = window.S88C, K = A.consoleParts, P = window.S88Spl;
+const M = window.S88, D = window.S88Doc, own = window.S88Scripts, Host = window.S88Host;
+const msg = /** @type {any} */ (window).S88L10n.t;
+const session = new Set();
+const steps = /** @type {MacroStep[]} */ ([]);
+const undone = new WeakSet();
+let name = '', running = false, overflow = false;
+/** @typedef {Required<FrontPlace> & { id: number }} Start */
+/** @type {Start | undefined} */
+let start;
+/** @type {(() => void) | undefined} */
+let off;
+const kept = () => steps.filter(s => !s.op || !undone.has(s.op));
+A.macroNames = () => own.all().filter(n => session.has(n));
+A.macroSource = key => session.has(key) ? own.get(key) : undefined;
+A.macroRecording = () => start ? ['REC', name, compact().length].filter(x => x !== '').join(' ') : '';
 
-C.watchers.push((id,args)=>{
-  if (!name || full) return;
-  let a=args, prefix='', target='';
-  if (id==='vid.mangle') {
-    // Resolve presets now so reordering the library cannot change a take.
-    if (args.value===0) return;
-    a={...(args.value ? A.vid.clipArgs(window.S88.song,args.k,args.value) : args)};
-    delete a.k;
-  } else if (id==='motion.pose' || id==='motion.key') {
-    const at=A.motion.at(window.S88.song);
-    prefix='motion.at value='+at+'\n  ';
-    target=prefix+id+':'+(args.key ?? Object.keys(args).sort().join(','));
-  } else if (layers.has(id) || id==='loss.set' || id==='loss.send' || id==='loss.dry') {
-    target=[id,args.ch,args.j,args.k,args.key,args.t].join(':');
-  } else return;
-  const fields=[];
-  for (const [key,value] of Object.entries(a)) {
-    if (value===undefined) continue;
-    if (!Object.hasOwn(C.get(id)?.args || {},key)) return;
-    if (!Number.isFinite(value) && !(key==='key' && typeof value==='string' && /^\w+$/.test(value))) return;
-    fields.push(key+'='+JSON.stringify(value));
+/** @type {S88DocApi['listeners'][number]} */
+const history = (why, ops, recorded) => {
+  if (why === 'undo') for (const op of recorded) undone.add(op);
+  if (why === 'redo') for (const op of ops) undone.delete(op);
+};
+function clear() {
+  if (off) { off(); D.listeners.splice(D.listeners.indexOf(history), 1); }
+  off = start = undefined;
+  steps.length = 0;
+  overflow = false;
+  name = '';
+  own.recording = false;
+}
+K.reset.push(() => { clear(); session.clear(); });
+
+// No playback, navigation, file operations, pasted text or recorder commands.
+// The old video recorder also keeps a setting made at its current value.
+const skip = /^(?:macro|edit|console|spl|file|files|disk|transport|go|view|menu|pointer|play|library|init|keys)\./;
+const picture = /^(vid\.(fader|blend|speed|seed|knob|x|y|zoom|rotX|rotY|rotZ|mangle)|motion\.(pose|key)|loss\.(set|send|dry))$/;
+const fields = /^(value|v|amount|bars|hits|every|bpm|by|dn|dl|ds)$/;
+/** @param {CommandAsked} q */
+function record(q) {
+  const { command: id, front, tracks, step } = q;
+  if (!start || !front || !tracks || running || !q.ok || skip.test(id)) return;
+  const spec = C.get(id), legacy = picture.test(id);
+  if (!spec || spec.goes || (spec.prompt && id !== 'track.rename') || spec.confirm || /^song\.(name|edit|load|put|init)$/.test(id)) return;
+  if (!legacy && (!q.changed || !step)) return;
+  const args = { ...q.args };
+  if (id === 'vid.mangle') {
+    if (args.value === 0) return;
+    if (args.value) Object.assign(args, A.vid.clipArgs(M.song, args.k, args.value));
+    delete args.value;
+    delete args.k;
   }
-  const line=prefix+id+(fields.length?' '+fields.join(' '):'');
-  const prev=steps[steps.length-1];
-  if (target && prev?.target===target) prev.line=line;
-  else if (steps.length>=256) full=true;
-  else steps.push({target,line});
-});
+  if ((id === 'track.dup' || id === 'track.remove') && args.t == null) args.t = front.track;
+  if (id === 'insert.add' || id === 'insert.program') args.slot = A.U.mix.slot;
+  if (id === 'drum.hit' && args.on == null) {
+    const p = M.song.tracks[front.track]?.patterns[front.pattern ?? 0];
+    args.on = p?.notes.some(n => n.s === args.s && n.n === args.pad);
+  }
+  for (const k in args) {
+    if (args[k] === undefined) delete args[k];
+    else if (typeof args[k] === 'function') return;
+  }
+  if (steps.length >= 10000) { overflow = true; return; }
+  const at = /^motion\.(pose|key)$/.test(id) ? A.motion.at(M.song) : undefined;
+  const types = C.argsOf(id, args);
+  const control = types.find(x => fields.test(x.name) &&
+    !x.of && typeof args[x.name] === 'number');
+  // Sidechain choices include every pad of every kit and change order with
+  // the tracks. SPL accepts the same names as the choice on the desk.
+  if (id === 'insert.key' && args.value > 0) {
+    const choice = A.keyChoices(M.song, args)[args.value];
+    if (choice) args.value = choice.label;
+  }
+  // Only absolute settings replace one another. Two nudges add up.
+  const turn = control && !/^(by|dn|ds|dl)$/.test(control.name) &&
+    !/^(note\.(chord|arp)|sel\.humanize|section\.add)$/.test(id) ||
+    legacy && id !== 'vid.mangle' || id === 'note.edit';
+  const fixed = Object.entries(args).filter(([k]) => k !== control?.name &&
+    !(legacy && /^(value|x|y)$/.test(k)) && !(id === 'note.edit' && k !== 'i'));
+  const target = turn ? JSON.stringify([id, front.track, front.pattern, front.pad, front.op,
+    id.startsWith('sel.') ? front.notes : null, at, fixed.sort()]) : '';
+  // A removed or replaced effect cannot tell us what this knob was at Stop.
+  let label;
+  if (control && !control.choices && !legacy) {
+    const tr = M.song.tracks[front.track], d = C.describe(id, args);
+    label = typeof spec.short === 'function' ? d.short || d.label : d.label;
+    if (id === 'patch.value') label = window.S88Settings.patchLabel(args.key,
+      tr.mode === 3 ? tr.kit?.[front.pad] : tr.patch);
+    if (id.startsWith('insert.')) {
+      const x = A.insList(M.song, args)[args.slot];
+      const param = x && id === 'insert.param' ? window.S88D.insertParams(x, M.song)[args.k] : undefined;
+      label = [...new Set([x?.type, param?.label || label])].filter(Boolean).join(' ');
+      if (param) {
+        control.min = param.min ?? control.min;
+        control.max = param.max ?? control.max;
+      }
+    }
+  }
+  const added = M.song.tracks.length > tracks.length ?
+    D.whos().find(t => !tracks.some(w => w.id === t.id))?.id : undefined;
+  const now = id.startsWith('sel.') ? C.front() : undefined;
+  const after = now?.track === front.track && now.pattern === front.pattern ? now.notes : undefined;
+  steps.push({ id, args: A.clone(args), op: step, front, tracks, added, after, at, target, types, control, label, count: 1 });
+}
 
-K.COMPLETE.macro=words=>!words.length ? ['start','stop','show','save','cancel'] :
-  ['show','save'].includes(words[0]) ? A.macroNames() : [];
-K.WORDS.macro=async words=>{
-  const [action,key]=words;
+function compact() {
+  const out = /** @type {MacroStep[]} */ ([]);
+  for (const s of kept()) {
+    const last = out.at(-1);
+    if (s.target && last?.target === s.target) {
+      const args = s.id === 'note.edit' ? { ...last.args, ...s.args } : s.args;
+      out[out.length - 1] = { ...s, args, count: last.count + 1 };
+    } else out.push(s);
+  }
+  return out;
+}
+
+// A question is an ordinary SPL slider. A hand can answer it in Script,
+// or a caller can supply its key in here.values.
+A.macroQuestions = src => {
+  const script = P.parse(src);
+  if (!script.ok || !script.uses?.includes('controls')) return [];
+  const out = /** @type {MacroQuestion[]} */ ([]);
+  for (const line of script.prog || []) {
+    if (line.k !== 'let' || line.e.f !== 'slider') continue;
+    const [key, label, low, high, value] = line.e.args.map((/** @type {any} */ x) => x.k === 'neg' && x.a.k === 'lit' ? -x.a.v : x.v);
+    if (typeof key === 'string' && typeof label === 'string' && [low, high, value].every(Number.isFinite))
+      out.push({ kind: 'slider', key, label, low, high, value });
+  }
+  return out;
+};
+
+/** @param {MacroStep[]} edits */
+function questions(edits) {
+  const best = edits.filter(s => s.control && !s.control.choices && !picture.test(s.id))
+    .sort((a, b) => b.count - a.count).slice(0, 3);
+  const lines = best.length ? ['use "controls"'] : [];
+  const answers = new Map();
+  for (const s of best) {
+    const c = /** @type {CommandArg} */ (s.control), v = s.args[c.name];
+    const key = s.id.split('.').pop() + (answers.size + 1);
+    const args = [key, window.S88Settings.nice(s.label), Math.min(c.min ?? 0, v), Math.max(c.max ?? 100, v), v];
+    lines.push('let ' + key + ' = slider(' + args.map(x => JSON.stringify(x)).join(', ') + ')');
+    answers.set(s, key + '.value');
+  }
+  return { lines, answers };
+}
+
+/** A command either names the track or acts on the one in front. A whole
+ * list operation (move, remove) has no track subscript. @param {MacroStep} s */
+function implicit(s) {
+  return !s.types.some(x => x.of === 'tracks' && s.args[x.name] != null) &&
+    s.op?.path[0] === 'tracks' && s.op.path[1] === s.front.track;
+}
+
+/** Record may be pressed before picking a single existing track. A track
+ * created by the script can never be the caller's choice.
+ * @param {Start} from @param {MacroStep[]} edits */
+function chosenFirst(from, edits) {
+  /** @type {Set<number>} */ const on = new Set();
+  for (const s of edits) {
+    if (s.added != null || /^track\.(move|remove)$/.test(s.id)) return from;
+    if (implicit(s)) on.add(s.tracks[s.front.track].id);
+    for (const x of s.types) if (x.of === 'tracks' && s.tracks[s.args[x.name]])
+      on.add(s.tracks[s.args[x.name]].id);
+  }
+  return on.size === 1 && !on.has(from.id) ? { ...from, id: [...on][0], notes: [] } : from;
+}
+
+/** @param {Start} from */
+function source(from) {
+  const edits = compact(), { lines, answers } = questions(edits), first = chosenFirst(from, edits);
+  const body = /** @type {string[]} */ ([]);
+  // Only scripts that reorder tracks need to follow identities at run time.
+  // The numbers themselves belong to the open document and never go in SPL.
+  const shifts = edits.some(s => /^track\.(move|remove|dup)$/.test(s.id));
+  const refs = new Map([[first.id, 'chosen']]);
+  /** @type {Map<number, number>} */ const chains = new Map();
+  let aim = '', selected = '', needsNotes = false, needsTrack = false;
+  for (const s of edits) {
+    const { id, args, front, types, tracks } = s;
+    const track = (/** @type {number} */ i) => {
+      const ref = refs.get(tracks[i].id);
+      if (!ref) return 'here.tracks[' + JSON.stringify(tracks[i].name) + ']';
+      if (ref === 'chosen') needsTrack = true;
+      return shifts ? 'index(here.trackIds, ' + ref + ')' : ref;
+    };
+    const picked = tracks[front.track].id === first.id && front.pattern === first.pattern && first.notes.length;
+    const note = (/** @type {number} */ i) => {
+      const n = picked ? first.notes.indexOf(i) : -1;
+      if (n < 0) return String(i);
+      needsNotes = true;
+      return 'chosen_notes[' + n + ']';
+    };
+    const indices = (/** @type {number[]} */ a) => {
+      if (picked && a.length === first.notes.length && a.every((v, i) => first.notes[i] === v)) {
+        needsNotes = true;
+        return 'chosen_notes';
+      }
+      return '[' + a.map(note).join(', ') + ']';
+    };
+    const to = implicit(s) ? track(front.track) : '';
+    if (to !== aim) {
+      aim = to;
+      if (to) body.push('track.select t=' + to);
+      selected = '';
+    }
+    if (to && s.op?.path[2] === 'kit' && args.pad == null)
+      body.push('pad.select t=' + to + ' pad=' + s.op.path[3]);
+    if (id.startsWith('sel.') && id !== 'sel.paste') {
+      // Duplication selects the copies. Leave that selection in place when
+      // the next command used it, even if the caller has more notes.
+      if (JSON.stringify(front.notes) !== selected) body.push('sel.set idxs=' + indices(front.notes));
+      selected = JSON.stringify(s.after ?? front.notes);
+    } else selected = '';
+    if (s.at != null) body.push('motion.at value=' + s.at);
+
+    // An appended chain follows existing effects. A hole filled in the
+    // middle, or a slot edited before the first append, keeps its address.
+    const owner = id.startsWith('insert.') && args.pad == null && args.g == null && args.loss == null ?
+      tracks[args.t] : undefined;
+    if (owner && (id === 'insert.add' || id === 'insert.program') && args.slot === owner.slots &&
+        !chains.has(owner.id)) chains.set(owner.id, owner.slots);
+    const base = owner && chains.get(owner.id);
+    const words = [id];
+    for (const [k, v] of Object.entries(args)) {
+      const of = types.find(x => x.name === k)?.of;
+      const slot = k === 'slot' || k === 'to' && id === 'insert.move' &&
+        (args.toT == null || args.toT === args.t);
+      const expr = slot && owner && base != null && v >= base ?
+        'len(song.tracks[' + track(args.t) + '].inserts)' + (v < owner.slots ? '-' + (owner.slots - v) : '') :
+        of === 'notes' ? note(v) :
+        id === 'notes.set' && k === 'to' ? '[' + v.map((/** @type {any[]} */ [i, x]) =>
+          '[' + note(i) + ', ' + P.literalText(x) + ']').join(', ') + ']' :
+        id.startsWith('notes.') && k === 'idxs' ? indices(v) :
+        of === 'tracks' && tracks[v] ? track(v) :
+        of === 'sections' && v === first.section ? 'here.section' :
+        answers.has(s) && k === s.control?.name ? answers.get(s) : P.literalText(v);
+      words.push(k + '=' + expr);
+    }
+    body.push(words.join(' '));
+    if (s.added != null) {
+      const ref = 'added' + refs.size;
+      refs.set(s.added, ref);
+      body.push('let ' + ref + ' = ' + (shifts ? 'here.trackIds[here.track]' : 'here.track'));
+    }
+    if (owner && base != null && id === 'insert.remove' && !args.keep && args.slot < base)
+      chains.set(owner.id, base - 1);
+  }
+  if (needsNotes) lines.push('let chosen_notes = here.notes');
+  if (needsTrack) lines.push('let chosen = ' + (shifts ? 'here.trackIds[here.track]' : 'here.track'));
+  return lines.concat(body).join('\n') + '\n';
+}
+
+/** @param {string} reason */
+function fail(reason) { Host.say(reason); return false; }
+/** @param {string} key */
+function finish(key) {
+  if (!start) return false;
+  if (overflow || compact().length > 256) return fail(msg('macro-long'));
+  const src = source(start);
+  if (src.length > 20000) return fail(msg('macro-long'));
+  const parsed = P.parse(src);
+  if (!parsed.ok) return fail(parsed.error || msg('macro-failed'));
+  if (!own.keep(key, src)) return fail(msg('script-this-browser-would-not-keep-it'));
+  session.add(key);
+  clear();
+  Host.say(msg('macro-kept'));
+  return src;
+}
+/** @param {CommandArgs} a */
+function stopReason(a) {
+  const n = a.name || name;
+  if (!start) return msg('macro-idle');
+  if (!kept().length) return msg('macro-empty');
+  if (!n.trim() || n !== n.trim()) return msg('macro-name');
+  return own.get(n) != null ? msg('macro-taken') : '';
+}
+/** @param {CommandArgs} a */
+function keyReason(a) {
+  if (!own.get(a.name)) return msg('macro-missing');
+  const key = a.key?.toUpperCase(), taken = own.bound(key);
+  return /^[A-Z0-9]?$/.test(key) && (!taken || taken === a.name) ? '' : msg('macro-invalid');
+}
+C.defs('global', [
+  { id: 'macro.start', label: msg('macro-start'), tip: msg('macro-start-tip'),
+    icon: 'rec', args: { name: 'str?' },
+    when: () => !start && !running, whyNot: () => msg(running ? 'macro-running' : 'macro-busy'),
+    run(c, a) {
+      D.seal();
+      const front = C.front();
+      start = { ...front, id: D.whos()[front.track].id };
+      name = a.name || '';
+      D.listeners.push(history);
+      off = C.heard(record, true);
+      own.recording = true;
+    } },
+  { id: 'macro.stop', label: msg('macro-stop'), tip: msg('macro-stop-tip'),
+    icon: 'stop', args: { name: 'str?' },
+    when: (c, a) => !stopReason(a), whyNot: (c, a) => stopReason(a),
+    run: (c, a) => finish(a.name || name) },
+  { id: 'macro.cancel', label: msg('macro-cancel'), tip: msg('macro-cancel-tip'),
+    icon: 'del', args: {}, when: () => !!start, whyNot: msg('macro-idle'), run: clear },
+  { id: 'macro.run', label: msg('macro-run'), tip: msg('macro-run-tip'),
+    icon: 'play', args: { name: 'str', values: 'obj?' },
+    when: (c, a) => !running && !!own.get(a.name),
+    whyNot: () => msg(running ? 'macro-running' : 'macro-missing'),
+    async run(c, a) {
+      running = true;
+      const front = C.front(), { roll, mix } = A.U;
+      const { pat, editCell } = roll, { sel, slot } = mix;
+      const who = D.whos()[front.track].id;
+      try {
+        const r = await A.runHere(own.get(a.name) || '', a.values || {}, a.name);
+        return r.ok ? r : fail(r.error || msg('macro-failed'));
+      } finally {
+        running = false;
+        const track = D.whos().findIndex(t => t.id === who);
+        mix.sel = sel;
+        mix.slot = slot;
+        roll.pat = pat && pat.t === front.track && track >= 0 ? { ...pat, t: track } : pat;
+        if (editCell && track === front.track) roll.editCell = editCell;
+        C.front({ ...front, ...(track < 0 ? { notes: [] } : { track }), pattern: undefined });
+      }
+    } },
+  { id: 'macro.edit', label: msg('macro-edit'), tip: msg('macro-edit-tip'),
+    icon: 'pencil', args: { name: 'str', text: 'str' },
+    when: (c, a) => a.name?.trim() && a.text?.trim(),
+    whyNot: (c, a) => msg(a.name?.trim() ? 'macro-bad-text' : 'macro-name'),
+    run: (c, a) => own.keep(a.name, a.text) || fail(msg('script-this-browser-would-not-keep-it')) },
+  { id: 'macro.key', label: msg('macro-key'), tip: msg('macro-key-tip'),
+    icon: 'keys', args: { name: 'str', key: 'str' },
+    when: (c, a) => !keyReason(a), whyNot: (c, a) => keyReason(a),
+    run: (c, a) => own.bind(a.name, a.key.toUpperCase()) || fail(msg('script-this-browser-would-not-keep-it')) },
+  { id: 'macro.delete', label: msg('macro-delete'), tip: msg('macro-delete-tip'),
+    icon: 'trash', args: { name: 'str' }, when: (c, a) => !!own.get(a.name),
+    whyNot: msg('macro-missing'),
+    run: (c, a) => own.drop(a.name) || fail(msg('script-this-browser-would-not-keep-it')) },
+]);
+
+// Keep the console's short words and callable names. The function reads the
+// kept text every time, so a change in Script changes the next call too.
+K.COMPLETE.macro = words => !words.length ? ['start','stop','show','save','cancel'] :
+  ['show','save'].includes(words[0]) ? own.all() : [];
+K.WORDS.macro = async words => {
+  const [action, key] = words;
   if (!action) {
-    K.out(name ? A.macroRecording()+'   macro stop or macro cancel' : 'Type macro start turn. Change a picture or Loss Studio control, then type macro stop.');
-    K.out('Mangle follows the selected clip. Motion follows the selected shape. Layer and loop numbers stay fixed.');
-    K.out('Use macro show NAME to read a function or macro save NAME to keep a file.');
-    if (takes.size) K.out('This session   '+[...takes.keys()].map(k=>k+'()').join('   '));
+    K.out(A.macroRecording() || msg('macro-help'));
+    K.out(msg('macro-help-more'));
+    if (own.all().length) K.out(own.all().join('   '));
     return;
   }
-  if (action==='start' && words.length===2) {
-    if (name) return K.err('Finish '+name+' first with macro stop or macro cancel.');
-    if (!/^[a-z][a-z0-9_]{0,23}$/.test(key) || !P.parse('def '+key+'()\nend').ok)
-      return K.err('Choose a short SPL name, for example turn.');
-    const names=A.consoleNames();
-    if (names.funcs.includes(key) || names.names.includes(key) || names.words.includes(key) || Object.hasOwn(names.aliases,key))
-      return K.err('Choose another name. '+key+' is already in use.');
-    name=key;
-    return K.out('Recording '+name+'. Change a clip, layer, pose or loop setting. Type macro stop to keep it.');
+  if (action === 'start' && key) {
+    const names = A.consoleNames();
+    if (!/^[a-z][a-z0-9_]{0,23}$/.test(key) || !P.parse('def ' + key + '()\nend').ok)
+      return K.err(msg('macro-function'));
+    if (names.funcs.includes(key) || names.names.includes(key) || own.get(key) ||
+        names.words.includes(key) || Object.hasOwn(names.aliases, key)) return K.err(msg('macro-taken'));
+    if (!C.exec('macro.start', { name: key })) return K.err(C.whyNot('macro.start'));
+    return K.out(msg('macro-recording'));
   }
-  if (action==='save' && words.length===2) {
-    const src=A.macroSource(key);
-    if (!src) return K.err('Type macro to list recorded functions.');
-    const file=key+'.spl';
-    if (!window.S88Host.download(file,new TextEncoder().encode(src),'text/plain')) return K.err('Could not save '+file);
-    return K.out('Sent '+file+' to the file saver.');
+  if (action === 'show' && !key && start) return K.out(source(start));
+  if (action === 'show' || action === 'save') {
+    const src = own.get(key);
+    if (!src) return K.err(msg('macro-missing'));
+    if (action === 'show') return K.out(src);
+    const file = key + '.spl';
+    if (!Host.download(file, new TextEncoder().encode(src), 'text/plain')) return K.err(msg('macro-failed'));
+    return K.out(file);
   }
-  if (action==='show' && words.length<=2) {
-    if (!key && name) return K.out(steps.map(s=>s.line).join('\n') || 'No controls recorded yet.');
-    const src=A.macroSource(key);
-    return src ? K.out(src) : K.err('Type macro to list the names in this session.');
-  }
-  if (words.length!==1 || !['cancel','stop'].includes(action)) return K.err('Try macro start turn, macro show turn, macro stop or macro cancel.');
-  if (!name) return K.err('Start with macro start turn.');
-  if (action==='cancel') { clear(); return K.out('Recording cancelled. Your edits remain.'); }
-  if (!steps.length) return K.err('No controls recorded. Try Mangle or type macro cancel.');
-  const fn=name, src='def '+fn+'()\n'+steps.map(s=>'  '+s.line).join('\n')+'\nend';
-  if (full || src.length+fn.length+5>20000) return K.err('Recording too long. Use macro show to review, then macro cancel.');
-  const r=await K.runSpl(src,'');
-  if (!r.ok) return K.err(r.error || 'Cannot read the recorded edits.');
-  takes.set(fn,src);
-  clear();
-  K.out(src);
-  K.out('Type '+fn+'() to apply in one undo step. Open it in Script or type macro save '+fn+' to keep a file.');
+  if (action === 'cancel') return C.exec('macro.cancel') ?
+    K.out(msg('macro-cancelled')) : K.err(msg('macro-idle'));
+  if (action !== 'stop') return K.err(msg('macro-help'));
+  const fn = name;
+  const src = C.exec('macro.stop');
+  if (!src) return K.err(C.whyNot('macro.stop') || msg('macro-failed'));
+  const r = await K.runSpl('def ' + fn + '()\n  macro.run name=' + JSON.stringify(fn) + '\nend', '');
+  if (!r.ok) return K.err(r.error || msg('macro-failed'));
+  K.out(String(src));
+  K.out(msg('macro-saved', { name: fn }));
 };
 })();

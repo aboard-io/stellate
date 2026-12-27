@@ -9,10 +9,15 @@ const fold = (/** @type {any} */ s) => String(s == null ? '' : s).trim().toLower
 const LIB = /** @type {Record<string, string>} */ ({ Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases: 'parts', Parts: 'parts' });
 const FOR = /** @type {Record<string, string>} */ ({ patches: 'patch', kits: 'kit', inserts: 'insert', fx: 'fx', mangles: 'mangles', grooves: 'grooves' });
 /** Instruments kept as SPL also work without the browser's catalog. */
-const personal = () => window.S88Hosts.saved().map((/** @type {any} */ saved) => ({
+const personal = () => [
+  ...window.S88Scripts.all().map(name => ({
+    id: 'spl:mine/' + name, name, shelf: 'scripts', family: 'Yours',
+    about: '', hear: false, use: true, open: false, script: name
+  })),
+  ...window.S88Hosts.saved().map((/** @type {any} */ saved) => ({
   id: 'mine:instruments/' + saved.name, name: saved.name, shelf: 'sounds',
   family: saved.family || 'Yours', about: '', hear: false, use: true, open: false, saved
-}));
+}))];
 /** the index alone, where there is no page @type {NonNullable<S88AppApi['shelves']>} */
 const plain = {
   ready: () => Lib.ready(),
@@ -30,6 +35,10 @@ const plain = {
   },
   hear: () => false, stop: () => {}, remove: () => false, on: '',
   use: async (/** @type {any} */ e, /** @type {number} */ t, /** @type {{pad?: number, clip?: number}} */ at = {}) => {
+    if (e.script) {
+      C.front({ track: t });
+      return C.exec('macro.run', { name: e.script });
+    }
     if (e.hit) return M.song.tracks[t].mode === 4 ? false
       : C.exec('sound.put', { sound: { patch: O.clone(e.hit) }, name: e.name.toUpperCase() }, { at: { track: t, ...(at.pad != null ? { pad: at.pad } : {}) } }) !== false;
     if (at.pad != null || at.clip != null) { Host.say(e.name + ' is made by the page'); return false; }

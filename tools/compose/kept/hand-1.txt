@@ -1,0 +1,18 @@
+a new piece for two hands     4 motions   0 scrolls   3 idle    221 px
+the tune                     31 motions   5 scrolls   0 idle   2917 px
+the left hand                45 motions  11 scrolls   0 idle   5266 px
+two more parts                4 motions   0 scrolls   2 idle   1838 px
+tune2                        48 motions   8 scrolls   0 idle   3720 px
+tune3                        39 motions   7 scrolls   0 idle   5590 px
+bass3                        42 motions  10 scrolls   0 idle   4502 px
+{"motions":213,"made":155,"about":51,"idle":5,"refused":2,"between":19,"scrolls":41,"travel":24054} [["scroll",41],["sel.all",3],["sel.delete",3],["track.hand",2],["section.select",2]]
+tune wrong: 0 too many: 0  []
+tune2 wrong: 0 too many: 0  []
+tune3 wrong: 0 too many: 0  []
+bass wrong: 0 too many: 0  []
+bass wrong: 0 too many: 0  []
+bass3 wrong: 0 too many: 0  []
+parts [ 6, 6, 6 ] refused: [
+  'notes It is out of sight. Scroll to it first',
+  'notes It is out of sight. Scroll to it first'
+]

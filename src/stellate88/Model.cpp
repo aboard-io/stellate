@@ -649,7 +649,19 @@ Lfo lfoFrom(const Json& j, int k) {
     l.sync = j["div"].isNumber() ? std::clamp(inum(j, "div", 0), 0, numLfoDivs - 1) : lfoDivOfSync(inum(j, "sync", 0));
     l.depth = clampf(num(j, "depth", 100), 0, 100);
     l.glide = clampf(num(j, "glide", 0), 0, 100);
-    l.phase = clampf(num(j, "phase", 0), 0, 360) / 360;
+    l.phase = clampf(num(j, "phase", 0), 0, 360);
+    l.skew = clampf(num(j, "skew", 0), -100, 100);
+    l.wait = clampf(num(j, "wait", 0), 0, 10000);
+    l.once = inum(j, "once", 0) ? 1 : 0;
+    l.share = inum(j, "share", 0) ? 1 : 0;
+    if (j["pts"].isArray()) for (const Json& p : j["pts"].items()) {
+        if (l.nPts >= lfoPointsMax) break;
+        LfoPoint& q = l.pts[size_t(l.nPts)];
+        q.x = int16_t(std::clamp(int(p[0].num(0)), l.nPts > 0 ? int(l.pts[size_t(l.nPts - 1)].x) : 0, 1000));
+        q.y = int8_t(std::clamp(int(p[1].num(0)), -100, 100));
+        q.bend = int8_t(std::clamp(int(p[2].num(0)), -100, 100));
+        ++l.nPts;
+    }
     if (j["steps"].isArray()) {
         l.nSteps = int(std::min<size_t>(32, j["steps"].size()));
         for (int i = 0; i < l.nSteps; ++i) l.steps[size_t(i)] = clampf(float(j["steps"][size_t(i)].num(0)), -100, 100);
@@ -807,11 +819,11 @@ void lifeFrom(Sub& u, const Json& j, int key, const std::string& scale, bool dru
     const std::string from = l["keys"].str("SCALE");
     const bool all = drums || from == "ALL";
     std::vector<int> steps = scaleSteps(scale);
+    const bool major = std::find(steps.begin(), steps.end(), 4) != steps.end();
+    if (oct != nullptr) steps = oct->steps;
     if (from == "FIVE" && steps.size() == 7) { // without its 4th and 7th, or, where it is minor, its 2nd and 6th (sub-life.js five)
-        const bool major = std::find(steps.begin(), steps.end(), 4) != steps.end();
-        if (oct != nullptr && oct->steps.size() == 7) steps = oct->steps;
         steps.erase(steps.begin() + (major ? 6 : 5)); steps.erase(steps.begin() + (major ? 3 : 1));
-    } else if (oct != nullptr) steps = oct->steps;
+    }
     const int per = oct != nullptr ? oct->per : 12, home = oct != nullptr ? oct->key : key;
     for (int n = u.lo; n <= u.hi; ++n) if (all || std::find(steps.begin(), steps.end(), ((n - home) % per + per) % per) != steps.end()) u.keys.push_back(uint8_t(n));
     if (u.keys.empty()) for (int n = u.lo; n <= u.hi; ++n) u.keys.push_back(uint8_t(n));
@@ -1553,6 +1565,11 @@ void resolveTables(Song& s, const TableRom* rom) {
             o.tab = made;
         }
     };
+    // (an LFO reads a set as stored: of one that is made for that, only its frames are worked out)
+    auto slow = [&](const std::string& name) -> const WaveSet* {
+        if (rom != nullptr && name.compare(0, 4, "LFO ") == 0) if (const WaveSet* w = rom->find(name)) { w->ensureRaw(); return w; }
+        return find(name);
+    };
     const auto either = [&](const std::string& name, bool drones) -> const WaveSet* { if (!drones || rom == nullptr || rom->sets.empty()) return drones ? nullptr : find(name); const WaveSet* w = rom->find(name); if (w == nullptr) w = &rom->sets[0]; w->ensure(); return w; };
     const auto nets = [&](Patch& P) { for (auto& o : P.ops) if (o.type == OP_NET) o.net = netWaves(o.net, either); };
     for (auto& tr : s.tracks) {
@@ -1566,8 +1583,8 @@ void resolveTables(Song& s, const TableRom* rom) {
     for (auto& g : s.buses) for (auto& x : g.inserts) if (x.drone) x.drone = drone::resolve(*x.drone, rom);
     for (auto& tr : s.tracks)
         for (int g = 0; g <= int(tr.sounds.size()); ++g) {
-            for (auto& l : tr.sound(g).lfo) l.tab = l.shape == LFO_CUBE ? find(l.table) : lfoPlace(l.shape) >= 0 ? find("LFO SHAPES") : nullptr; // (a CUBE LFO's set; a closed form's, LFO SHAPES, for its SHAPE routes)
-            for (auto& p : tr.kitOf(g)) for (auto& l : p.lfo) l.tab = l.shape == LFO_CUBE ? find(l.table) : lfoPlace(l.shape) >= 0 ? find("LFO SHAPES") : nullptr;
+            for (auto& l : tr.sound(g).lfo) l.tab = l.shape == LFO_CUBE ? slow(l.table) : lfoPlace(l.shape) >= 0 ? find("LFO SHAPES") : nullptr; // (a CUBE LFO's set; a closed form's, LFO SHAPES, for its SHAPE routes)
+            for (auto& p : tr.kitOf(g)) for (auto& l : p.lfo) l.tab = l.shape == LFO_CUBE ? slow(l.table) : lfoPlace(l.shape) >= 0 ? find("LFO SHAPES") : nullptr;
             for (auto& o : tr.sound(g).ops) if (o.type == OP_TABLE || (o.type == OP_VOICE && o.glottis == 1)) { o.tab = find(o.table); live(o); lower(o, tr.sound(g), tr); }
             for (auto& p : tr.kitOf(g)) for (auto& o : p.ops) if (o.type == OP_TABLE || (o.type == OP_VOICE && o.glottis == 1)) { o.tab = find(o.table); live(o); lower(o, p, tr); }
             for (auto& o : tr.sound(g).ops) if (o.type == OP_VECTOR || (o.type == OP_SPECTRA && (o.wave == 5 || o.wave == 7))) o.tab = find(o.table); // (section 57: VECTOR's sources are a set's frames; 57.11: CROSS and WAVE PARTICLES)

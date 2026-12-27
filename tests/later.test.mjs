@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { plan, write } from '../tools/later.mjs';
+import { setTimeout as later } from 'node:timers';
+import { hash, plan, write } from '../tools/later.mjs';
 
 // what may start with the page. A new file waits by itself if it only defines things; one that is here because it does more, or
 // because every song uses it, takes room from what is here already (node tools/later.mjs --report says which start, and why)
@@ -32,6 +33,30 @@ console.log('ok   the index of the scripts that wait is up to date');
   const kinds = Object.assign({}, ...write(p).split('\n').filter(l => l.startsWith('{"file":')).map(l => JSON.parse(l.replace(/,$| \] };$/, '')).names));
   for (const [n, k] of Object.entries({ 'S88App.vid.state': 'p', 'S88App.vid.why': 'p', 'S88App.vid.wasmBinary': 'p', 'S88App.vid.SCRIPT_MS': 'p', 'S88App.vid.load': 'f', S88DawNoteSpace: 'f' })) assert.equal(kinds[n], k, n);
   console.log('ok   the index knows a getter from a function, and a function with names on it from an object');
+}
+{ // a page is of one release: a text that is another is not run, unless somebody is only at work on it
+  const mine = 'S88App.v.is = () => 1;', theirs = 'S88App.v.is = () => 2;', row = js => JSON.stringify({ file: 'v.js', lines: 1, hash: hash(js), names: { 'S88App.v.is': 'f' } });
+  const page = (build, site, pack) => {
+    let told = 0; const errors = [], w = vm.createContext({ S88App: { v: {} }, console: { info: m => errors.push(m) }, location: { href: 'http://x/', protocol: 'http:' }, S88LaterIndex: { shapes: [], order: [], files: [JSON.parse(row(mine))], pack } });
+    w.document = { currentScript: { src: 'http://x/later.js' }, documentElement: { dataset: { build } }, head: { append: s => vm.runInContext(s.textContent, w) }, createElement: () => ({ remove() {} }) };
+    w.XMLHttpRequest = class { open(_, at) { this.at = at.replace(/.*\//, ''); } send() { this.responseText = site[this.at] || ''; this.status = this.responseText ? 200 : 404; } };
+    w.fetch = async at => { const t = site[at.replace(/.*\//, '')]; return { ok: !!t, status: t ? 200 : 404, text: async () => t, arrayBuffer: async () => Buffer.from(t) }; }; w.setTimeout = later; w.TextDecoder = TextDecoder;
+    vm.runInContext(fs.readFileSync(new URL('../ui/later.js', import.meta.url), 'utf8'), w); w.S88Later.onNewer = () => { ++told; }; w.S88Later.open(); return { is: () => w.S88App.v.is(), L: w.S88Later, told: () => told, errors };
+  };
+  const A = '0123456789abcdef', B = 'fedcba9876543210', newer = e => e.newer === true && !!e.part;
+  let p = page(A, { 'v.js': mine }); assert.equal(p.is(), 1); assert.equal(p.told(), 0);
+  p = page(A, { 'v.js': theirs }); assert.throws(p.is, newer, 'a built page does not run it'); assert.equal(p.told(), 1); assert.equal(p.L.ran('v.js'), false); assert.throws(p.is, newer, 'nor the next time');
+  p = page('dev', { 'v.js': theirs, 'later-index.js': row(theirs) + '\n' }); assert.throws(p.is, newer, 'nor one from ui/, where another release is now'); assert.equal(p.told(), 1);
+  p = page('dev', { 'v.js': theirs, 'later-index.js': row(mine) + '\n' }); assert.equal(p.is(), 2, 'a file that was only edited runs'); assert.equal(p.told(), 0); assert.equal(p.errors.length, 1);
+  // (in the build's one file the texts are without their comments, and each has a sum of its own)
+  const pack = js => ({ file: 'parts.js', size: theirs.length, at: { 'v.js': [0, theirs.length, hash(js)] } });
+  p = page(A, { 'parts.js': theirs }, pack(theirs)); await p.L.fetch(); assert.equal(p.is(), 2); p = page(A, { 'parts.js': theirs }, pack(mine)); await p.L.fetch(); assert.throws(p.is, newer);
+  // whether the site is still of this release
+  for (const [build, site, same] of [[A, { 'build.txt': A + '\nparts-1.js\n' }, true], [A, { 'build.txt': B + '\n' }, false], [A, {}, true], ['dev', { 'later-index.js': row(mine) + '\n' }, true], ['dev', { 'later-index.js': row(theirs) + '\n' }, false]]) {
+    p = page(build, site); assert.equal(await p.L.same(), same, JSON.stringify(site)); if (same) await p.L.sure(); else await assert.rejects(p.L.sure(), newer);
+  }
+  p = page(A, {}); await p.L.joins(A); await assert.rejects(p.L.joins(B), newer, 'a room of another release does not open');
+  console.log('ok   a page runs nothing of another release, and a file that is only edited runs');
 }
 assert.ok(start.length <= MOST.files && bytes <= MOST.bytes, `${start.length} scripts of ${bytes} bytes start with the page, more than ${MOST.files} of ${MOST.bytes}: node tools/later.mjs --report`);
 console.log(`ok   ${start.length} scripts, ${Math.round(bytes / 1024)} KB, start with the page, and ${p.files.length - start.length} wait`);

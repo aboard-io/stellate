@@ -852,6 +852,7 @@ private:
     void warpAgain();                     // the clock on the song just put in, whose map it follows from now on
     void warpOff();
     void warpBlock(int n);                // warpOn, warpX and bpm for a block of n
+    void writtenTempo();                  // bpmSong for this block
     int warpFrame(double pos) const;      // the block's frame a place falls on: the first at or after it
     double bpmNear(double pos) const { return warpOn ? sr * 15 / warp.samples16(pos) : bpm; }
     double before16(double pos, double secs) const; // how many sixteenths before pos so many seconds are
@@ -913,6 +914,7 @@ private:
     uint64_t ageCount = 0;  // (one more with every note: which is the newer. It only goes up)
     uint32_t seeds[numTracks] = {}; // rnd(t)'s streams, each from the track's number (Engine())
     double bpm = 120;
+    double bpmSong = 120, songFrom = 0, playedFrom = 0; // the tempo as written: what an effect's time in beats is reckoned by (writtenTempo)
     double bpmGoal = 120, bpmRate = 0; // a tempo change while playing: the goal, and the glide toward it (BPM a sample)
     bool playing = false, rec = false, fill = false, metro = false;
     int mode = 0;

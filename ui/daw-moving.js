@@ -1,7 +1,7 @@
 // THE DRAWER, MORE OF IT: what moves a sound as a note plays. Four modules for the Sound tab of the DAW page's grid (docs/DAW.md), plugged in
 // with S88Daw.plug:
 //   Envelope           one layer's, or the free one, drawn: attack, decay, hold and release, or up to sixteen points with bends and a loop
-//   LFOs               the sound's four slow oscillators, each a line with its wave drawn; the chosen one's settings, and what it moves
+//   LFO                one of the sound's four, large, with its settings and what it moves (ui/daw-lfo.js)
 //   What moves what    every route of the sound in one list: a source, what it moves, how far
 //   Tick by tick       short runs of notes, levels and tones many times a second (patch.chip), once the sound has them
 // Every change is a command: env.*, mod.*, chip.* (ui/os/app/vintage.js, mod.js, chip.js). A press on the pictures is one undo step.
@@ -51,12 +51,6 @@ document.head.append(h('style', null, `
 .mv-list { overflow: auto; display: flex; flex-direction: column; gap: 7px; padding: 1px 2px } .mv-r { flex: none; display: grid; grid-template-columns: minmax(0, 1.4fr) 12px minmax(0, 1.3fr) minmax(50px, .8fr) 34px 28px; gap: 7px; align-items: center; font-size: 13px } .mv-r .pl-pick { width: 100%; min-width: 0; height: 32px; font-size: 13px } .pl .mv-r > .pl-b { min-height: 32px; min-width: 0; padding: 0 9px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; justify-content: flex-start; display: block; text-align: left }
 .pl .mv-r > .pl-b.bin { min-width: 28px; padding: 0; display: grid; place-items: center } .mv-r output { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums } .mv-r.via { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) } .mv-list p { margin: 0; color: var(--pl-soft) } .mv-r .ar { color: var(--pl-soft) }
 .phone .mv-r { grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr) 28px; row-gap: 6px } .phone .mv-r .pl-slide, .phone .mv-r [role=slider] { grid-row: 2; grid-column: 1 / 4 } .phone .mv-r output { grid-row: 2 } .phone .mv-r > .bin { grid-row: 1; grid-column: 4 } .phone .mv-r.via { grid-template-columns: 1fr 1fr }
-.lfos.rg-pile { display: grid; grid-template-columns: repeat(auto-fill, var(--six)); grid-auto-columns: var(--six); gap: var(--mod); align-content: start; width: 100% } .lfos.one.rg-pile { grid-template: none / repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-rows: var(--unit) } .lfos.one > :is(.rg-strip, .lfo-to, .pl-b, .fld) { grid-column: 1 / -1 !important } .lfos.one > .fld:has(> [data-k$=".uni"]) { grid-column: auto !important }
-/* (no line of a phone's page has a sign beside its name) */
-.lfos.one .rg-pic { display: none } .lfos.one .rg-pic + b { padding-inline-start: calc(var(--mod) * 2) }
-.lfos > * { min-width: 0 } .lfos > .rg-strip { height: var(--unit) } .lfos > .rg-strip.mine { box-shadow: inset 0 0 0 2px var(--c) } .lfos > .rg-strip.idle .rg-shape { opacity: .4 } .lfos .rg-name > span > .lfo-n > svg { display: none }
-.pl .lfos > .rg-strip > .rg-name { flex: 1 1 0; width: auto; min-width: 0; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--mod); padding-inline-start: calc(var(--mod) * 2) } .lfos .rg-name > span { flex: none; font-weight: 600 } .lfos .rg-shape { order: -1; flex: 0 0 calc(var(--mod) * 9); margin-inline: calc(var(--mod) * 2) 0 } .lfos.one .rg-shape { flex-basis: calc(var(--mod) * 14) }
-.lfo-what { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; font-size: var(--said); font-weight: 500 } .lfos .idle .lfo-what { color: var(--pl-soft) }
 .lfo-to { display: grid; grid-template-columns: minmax(0, 1fr) var(--tap); gap: 0 } .lfo-to > .rg { width: 100% } .pl .lfo-to > .pl-b { min-height: 0; height: var(--unit); padding: 0 !important; display: grid; place-items: center }`));
 
 const CUBE = window.S88L10n.table(() => ({ x: msg('moving-ticks-cube-x'), y: msg('moving-ticks-cube-y'), z: msg('moving-ticks-cube-z') }));
@@ -69,7 +63,9 @@ function show(t, pad, src) {
   X.env = name === 'MOD ENV' ? 'menv0' : '';
   return 'env' + t;
 }
-window.S88Moving = { source, show };
+/** which of a sound's LFOs stands in its card, 0 to 3 */
+const chosen = (t, pad) => PICK[t + (pad >= 0 ? '.' + pad : '')]?.lfo ?? -1;
+window.S88Moving = { source, show, chosen };
 const gesture = () => 'moving' + (++count) + performance.now();
 /** a canvas drawn at its size: draw(c, w, h) */
 function canvas(label, w, H, draw, o = {}) { const cv = h('canvas', { class: 'mv-cv', tabindex: 0, role: 'application', 'aria-label': label, 'data-k': o.k }), r = Math.max(2, window.devicePixelRatio || 1); w = Math.max(40, Math.floor(w)); H = Math.max(40, Math.floor(H)); cv.width = w * r; cv.height = H * r; cv.style.height = H + 'px'; cv.style.flex = 'none';
@@ -96,95 +92,18 @@ window.S88Daw.plug('sound', g => {
     const kind = q => ({ label: name(q), on: mark(q.dsts.includes(now1)), go: () => tall(menu(el, [{ head: name(q) }, ...q.dsts.map(d => ({ label: /^OP /.test(d) ? nice(M.destShort(d)) : dst(d), on: mark(d === now1), go: () => set(d) }))], { label: name(q) })) });
     tall(menu(el, [{ head: msg('moving-what-it-moves') }, ...G.filter(q => !rare(q)).map(kind), '-', { label: msg('moving-more'), go: () => tall(menu(el, G.filter(rare).map(kind), { label: msg('moving-more-to-move') })) }], { label: msg('moving-what-it-moves') })); };
   const add = e => targets(e.currentTarget, '', d => { run('mod.wire', { src: 'LFO 1', dst: d, amt: V.first(d), lfo: {} }); hear(); paint(); }), list = () => { const l = routes(); return h('div', { class: 'mv-list', 'data-scroll': 'routes' }, l.length ? l.map(({ r, k }) => { const o = h('output', null, amount(r.amt)), what = msg('moving-from-to', { source: source(r.src), target: dst(r.dst) });
-    return h('div', { class: 'mv-r', role: 'group', 'aria-label': what }, h('select', { class: 'pl-pick', 'aria-label': msg('moving-what-moves-it'), 'data-k': 'rsrc' + k, onchange: e => { run('mod.src', { k, value: srcs[e.target.selectedIndex][0] }); hear(); paint(); } }, srcs.map(([i, w]) => h('option', { selected: i === r.src, 'aria-label': w }, window.S88Movers.short(i)))), h('span', { class: 'ar' }, icon('fwd', 12)), btn(dst(r.dst), e => targets(e.currentTarget, M.destId(r.dst), d => { run('mod.dst', { k, value: d }); hear(); paint(); }), { k: 'rdst' + k, title: dst(r.dst) }),
+    return h('div', { class: 'mv-r', role: 'group', 'aria-label': what }, h('select', { class: 'pl-pick', 'aria-label': msg('moving-what-moves-it') + ', ' + source(r.src), 'data-k': 'rsrc' + k, onchange: e => { run('mod.src', { k, value: srcs[e.target.selectedIndex][0] }); hear(); paint(); } }, srcs.map(([i, w]) => h('option', { selected: i === r.src, 'aria-label': w }, window.S88Movers.short(i)))), h('span', { class: 'ar' }, icon('fwd', 12)), btn(P.lfos(dst(r.dst)), e => targets(e.currentTarget, M.destId(r.dst), d => { run('mod.dst', { k, value: d }); hear(); paint(); }), { k: 'rdst' + k, title: dst(r.dst) }),
       slider({ id: 'route.' + t + '.' + k, label: msg('moving-how-far', { what }), value: r.amt, min: -100, max: 100, color: col, set: (v, m) => { v = Math.abs(v) < 5 ? Math.round(v * 10) / 10 : Math.round(v); run('mod.amt', { k, value: v }, m); o.textContent = amount(v); }, done: () => { hear(); paint(); } }), o, h('button', { type: 'button', class: 'pl-b pl-q bin', 'data-k': 'rbin' + k, 'aria-label': msg('moving-remove', { what }), onclick: () => go('mod.remove', { k }) }, icon('close', 13))); }) : h('p', null, msg('moving-nothing-moves-this-sound-by-itself'))); };
-  const via = () => { const l = routes(); return h('div', { class: 'mv-list' }, l.map(({ r, k }) => h('div', { class: 'mv-r via' }, h('span', null, dst(r.dst)), h('select', { class: 'pl-pick', 'aria-label': msg('moving-only-as-much-as-for', { value: dst(r.dst) }), 'data-k': 'rvia' + k, onchange: e => go('mod.via', { k, value: e.target.selectedIndex }) }, [[0, msg('moving-all-of-it')], ...srcs].map(([i, w]) => h('option', { selected: i === (r.via | 0), 'aria-label': w }, i ? window.S88Movers.short(i) : w)))))); };
+  const via = () => { const l = routes(); return h('div', { class: 'mv-list' }, l.map(({ r, k }) => h('div', { class: 'mv-r via' }, h('span', null, P.lfos(dst(r.dst))), h('select', { class: 'pl-pick', 'aria-label': msg('moving-only-as-much-as-for', { value: dst(r.dst) }) + ', ' + (r.via ? source(r.via) : msg('moving-all-of-it')), 'data-k': 'rvia' + k, onchange: e => go('mod.via', { k, value: e.target.selectedIndex }) }, [[0, msg('moving-all-of-it')], ...srcs].map(([i, w]) => h('option', { selected: i === (r.via | 0), 'aria-label': w }, i ? window.S88Movers.short(i) : w)))))); };
   const routeMod = { id: 'routes' + t, name: msg('moving-what-moves-what'), actsW: 84, acts: [h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'addroute', disabled: routes().length >= M.MAX_ROUTES, onclick: add }, icon('plus', 13), msg('moving-add'))], sections: [{ fits: true, w: [5, 5, 6], body: list }], more: () => [routes().length > 0 && { name: msg('moving-only-as-much-as'), w: [3, 3, 4], body: via }, !p.chip && { name: msg('moving-tick-by-tick'), w: [3, 3, 4], body: () => h('div', { class: 'mv-pills' }, h('b', null, msg('moving-notes-levels-and-tones-that-change')), STARTS.map(([n, w]) => btn(w, () => { run('chip.start', { name: n }); hear(); paint(); }, { k: 'tick:' + n }))) }].filter(Boolean) };
 
   // ======================================================================= LFOs
-  const LFO = V.LFOS, used = i => routes().filter(q => q.r.src === LFO[i]);
-  if (X.lfo == null) X.lfo = Math.max(0, LFO.findIndex((_, i) => used(i).length));
-  const at0 = ['tracks', t, ...(drum ? ['kit', U.pad] : ['patch'])], fresh = window.S88Schema.def(window.S88Schema.patch.fields.lfo.item);
-  const lfo = i => ({ ...fresh, ...now().lfo?.[i] });
-  function put(i, k, value, merge) {
-    if (k === 'shape' || k === 'table') {
-      // Older patches may not have all four waves. Make the missing one
-      // before asking the command to keep its shape and cube in step.
-      merge ||= gesture();
-      if (!now().lfo?.[i]) run('lfo.put', { k: i, lfo: {} }, merge);
-      return run('lfo.' + k, { k: i, value }, merge);
-    }
-    return run('lfo.put', { k: i, lfo: { [k]: value } }, merge);
-  }
-  /** one setting of an LFO as a line. The place in the song is its id, so a controller can be taught to move it */
-  const line = (i, k, label, o = {}) => window.S88Controls.control({ id: [...at0, 'lfo', i, k].join('.'), k, label, value: lfo(i)[k] ?? 0, min: 0, max: 100, def: fresh[k], color: col, set: (v, m) => put(i, k, v, m), done: () => { hear(); paint(); }, ...o });
-  function list1(i, k, label, names) {
-    const selected = k === 'table' ? names.indexOf(lfo(i).table || 'LFO SHAPES') : lfo(i)[k] || 0;
-    return h('label', { class: 'fld' }, h('select', {
-      class: 'pl-pick', 'aria-label': label, 'data-k': [...at0, 'lfo', i, k].join('.'),
-      onchange: e => { put(i, k, e.target.selectedIndex); hear(); paint(); }
-    }, names.map((x, n) => h('option', { selected: n === selected }, nice(x)))), h('b', null, label));
-  }
-  const toggle = (i, k, label) => h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!lfo(i)[k]), 'aria-label': label, 'data-k': [...at0, 'lfo', i, k].join('.'), onclick: () => { put(i, k, lfo(i)[k] ? 0 : 1); hear(); paint(); } }, h('i')), h('b', null, label));
-  const controls = i => ({
-    ...(!lfo(i).div && { rate: line(i, 'rate', msg('moves-speed'), { min: Math.min(0, lfo(i).rate), max: 127 }) }),
-    depth: line(i, 'depth', msg('moves-amount'))
-  });
-  /** The selected wave and the sliders beside it share the same controls. */
-  function lfoLine(i, parts) {
-    const name = msg('moving-wave', { index: i + 1 }), on = used(i), what = on.map(q => dst(q.r.dst)).join(', ');
-    const e = window.S88Controls.waved(parts, { label: name, color: col, open: X.lfo === i, flip: () => { X.lfo = i; paint(); } }, p => window.S88D.lfoArt(lfo(i).shape, lfo(i))(p));
-    e.classList.toggle('idle', !on.length);
-    e.classList.toggle('mine', X.lfo === i);
-    const b = e.querySelector('.rg-name');
-    b.dataset.k = 'lfo' + i;
-    b.removeAttribute('aria-expanded');
-    b.setAttribute('aria-pressed', String(X.lfo === i));
-    b.setAttribute('aria-label', what ? msg('moving-from-to', { source: name, target: what }) : name);
-    b.replaceChildren(h('span', null, window.S88Plain.lfos(name)), h('small', { class: 'lfo-what', 'aria-hidden': 'true' }, what || msg('moving-not-used')));
-    return e;
-  }
-  const wire = e => targets(e.currentTarget, '', d => { run('mod.wire', { src: 'LFO ' + (X.lfo + 1), dst: d, amt: V.first(d), lfo: {} }); hear(); paint(); });
+  const at0 = ['tracks', t, ...(drum ? ['kit', U.pad] : ['patch'])];
+  /** a route as a slider of how far it goes, and what takes it off */
   const reach = ({ r, k }) => { const name = dst(r.dst); return h('div', { class: 'lfo-to' },
     window.S88Controls.control({ id: [...at0, 'mod', k, 'amt'].join('.'), k: 'amt', label: name, value: r.amt, min: -100, max: 100, step: 0.1, def: 0, mid: true, color: col, format: amount, set: (v, m) => run('mod.amt', { k, value: Math.abs(v) < 5 ? Math.round(v * 10) / 10 : Math.round(v) }, m), done: () => { hear(); paint(); } }),
     h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'lfobin' + k, 'aria-label': msg('moving-remove', { what: name }), title: msg('moving-remove', { what: name }), onclick: () => go('mod.remove', { k }) }, icon('close', 13))); };
-  /** where it starts, how late it comes in, how round it is, and what begins it again */
-  const finer = i => [
-    line(i, 'phase', msg('moves-starts-at')),
-    line(i, 'delay', msg('moves-comes-in'), { max: window.S88Schema.patch.fields.lfo.item.fields.delay.max, format: ms }),
-    line(i, 'glide', msg('moves-smooth')),
-    toggle(i, 'uni', msg('moves-only-up')), toggle(i, 'retrig', msg('moves-with-each-note')),
-    ...(cube ? [
-      list1(i, 'table', msg('moves-which-cube'), window.S88D.tableSets(S()).map(s => s.name)),
-      line(i, 'pos', msg('moves-can-through-the-cube-x'), { max: 127 }),
-      line(i, 'posY', msg('moves-can-through-the-cube-y'), { max: 127 })
-    ] : [])
-  ];
-  function lfos(w, H) {
-    const i = X.lfo, phone = innerWidth < 640 || w < 480, rows = Math.max(4, Math.floor((H + 6) / 42));
-    const parts = controls(i);
-    const own = [list1(i, 'shape', msg('moves-shape'), M.LFO_SHAPES),
-      list1(i, 'div', msg('moves-in-time'), M.LFO_DIVS),
-      parts.rate, parts.depth, ...finer(i), ...used(i).map(reach),
-      h('button', { type: 'button', class: 'pl-b', 'data-k': 'lfoto', 'aria-haspopup': 'menu', disabled: routes().length >= M.MAX_ROUTES, onclick: wire }, icon('plus', 13), h('span', null, window.S88Plain.lfos(msg('moving-lfo-moves', { index: i + 1 }))))].filter(Boolean);
-    const waves = LFO.map((_, k) => {
-      const e = lfoLine(k, k === i ? parts : controls(k));
-      e.style.gridColumn = '1';
-      return e;
-    });
-    if (!phone) own.forEach((e, n) => {
-      e.style.gridColumn = String(2 + Math.floor(n / rows));
-      e.style.gridRow = String(1 + n % rows);
-    });
-    return h('div', { class: 'lfos rg-pile' + (phone ? ' one' : ''),
-      style: phone ? {} : { 'grid-template-rows': `repeat(${rows}, var(--unit))` }
-    }, waves, own);
-  }
-  // (every setting stands in the card: as many columns as they need beside the four waves)
-  const cube = M.LFO_SHAPES[lfo(X.lfo).shape] === 'CUBE';
-  const lines = 10 + used(X.lfo).length - (lfo(X.lfo).div ? 1 : 0) + (cube ? 3 : 0);
-  const wide = room => 2 + 2 * Math.ceil(lines / Math.max(4, Math.floor((room + 6) / 42)));
-  const lfoMod = { id: 'lfos' + t, name: msg('moving-lfos'), sections: [{ fits: true, w: room => Array(3).fill(wide(room)), body: lfos }] };
+  const lfoMod = window.S88DawLfo(g, { X, t, pad: drum ? U.pad : -1, now, run, hear, paint, routes, dst, targets, reach });
 
   // ======================================================================= Tick by tick
   const chip = () => now().chip || {}, mac = () => { const m = chip()[TICKS[X.tick][0]]; return m && Array.isArray(m.v) ? m : { v: [], loop: -1, rel: -1, mode: 0 }; };

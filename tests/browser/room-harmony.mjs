@@ -15,6 +15,7 @@ const visit = async id => { await ev(i => S88Surface.visit(i, 0), id); };
 await visit('room:harmony/in');
 await page.waitForSelector('.r-harmony .h-ch');
 const first = JSON.stringify(await chords()), room = page.locator('.r-harmony');
+await room.locator('[data-k=open-lattice]').click(); await room.locator('.h-net').waitFor();
 assert.equal(await page.locator('.h-circle .h-mark').count(), 36, 'the circle has every major, minor and diminished chord');
 assert.ok(await page.locator('.h-circle .h-mark.on').count() === 1 && await page.locator('.h-net .h-mark.on').count() >= 1 && await page.locator('.h-fit.on').count() >= 1, 'the chord in hand is lit in all three');
 
@@ -26,13 +27,13 @@ await undo(); assert.equal(JSON.stringify(await chords()), first, 'one Undo take
 
 // the same press changes the chord instead, from the lattice
 await page.locator('.room [data-k=ch1]').click();
-await room.getByRole('button', { name: /^Change / }).click();
+await room.getByRole('button', { name: /^Replace / }).click();
 await page.locator('.h-net [aria-label^="Em"]').first().focus(); await page.keyboard.press('Enter');
 assert.equal((await chords())[1].q, 'MIN'); assert.equal((await chords()).length, 4);
 await undo(); assert.equal(JSON.stringify(await chords()), first);
 
 // its kind, its lowest note
-await page.locator('[data-k=qSUS4]').click(); assert.equal((await chords())[1].q, 'SUS4'); await undo();
+await page.locator('.r-harmony [data-k=qSUS4]').click(); assert.equal((await chords())[1].q, 'SUS4'); await undo();
 await room.locator('[aria-label=Inversion]').getByText('1st').click(); assert.equal((await chords())[1].inv, 1); await undo();
 
 // one step at a time through its inversions, in the order of the lowest note: by the control on it, by the keys, and by a hand
@@ -49,16 +50,16 @@ const turnTo = (i, inv) => ev(([i, inv]) => { const l = structuredClone(S88.song
 for (const i of [1, 2]) for (const inv of [1, 2, 3]) {
   await turnTo(i, inv); await page.locator(`.room [data-k=ch${i}]`).click(); await page.waitForTimeout(80);
   const spare = await ev(() => { const s = document.querySelector('.r-harmony .h-slot.on'), r = document.createRange(); r.selectNodeContents(s.querySelector('small')); return s.querySelector('.h-turns').getBoundingClientRect().left - r.getBoundingClientRect().right; });
-  assert.ok(spare > 3, `chord ${i}, inversion ${inv}: ${spare}`); assert.match(await page.locator('.h-still p').textContent(), /as written/);
+  assert.ok(spare > 3, `chord ${i}, inversion ${inv}: ${spare}`); assert.match(await page.locator('.h-about .h-still').textContent(), /as written/);
   await undo();
 }
 assert.equal(JSON.stringify(await chords()), first); assert.equal(await page.locator('.h-still').count(), 0, 'a chord on its root says nothing of it');
 // all of them at once, and what that changed is said; the reasons are there to read, with a kind of effect on each
-await page.locator('[data-k=h-smooth]').click(); await page.locator('.h-foot .told').waitFor(); assert.notEqual(JSON.stringify(await chords()), first); await undo(); assert.equal(JSON.stringify(await chords()), first);
+await page.locator('[data-k=h-smooth]').click(); await page.locator('.h-slot.turned').first().waitFor(); assert.notEqual(JSON.stringify(await chords()), first); await undo(); assert.equal(JSON.stringify(await chords()), first);
 const cards = await page.locator('.h-card').count(); assert.ok(cards >= 5 && cards <= 8); assert.equal(await page.locator('.h-take strong').count(), cards);
 assert.ok(new Set(await page.locator('.h-what i').allTextContents()).size >= 3, 'chords for more than one effect');
 // copied, taken out, and what runs past the end is said
-await page.locator('.room [data-k=ch1]').focus(); await page.keyboard.press('ControlOrMeta+d'); assert.equal((await chords()).length, 5); await page.locator('.h-foot .late').waitFor(); await page.locator('.h-past').waitFor(); await undo();
+await page.locator('.room [data-k=ch1]').focus(); await page.keyboard.press('ControlOrMeta+d'); assert.equal((await chords()).length, 5); await page.locator('.h-late').waitFor(); await page.locator('.h-past').waitFor(); await undo();
 await page.locator('.room [data-k=ch1]').focus(); await page.keyboard.press('Delete'); assert.equal((await chords()).length, 3); await undo(); assert.equal(JSON.stringify(await chords()), first);
 
 // an edge is dragged: many moves, one Undo
@@ -77,11 +78,12 @@ assert.ok((await chords())[1].voicing || (await chords())[1].inv, 'its own voici
 
 // a sound stops following, and the chords are heard round without the song changing
 const at = await ev(() => S88.song.tracks.findIndex(t => t.mode !== 3 && t.follow === 'DEGREE'));
+if (await room.locator('[data-k=open-follow]').count()) await room.locator('[data-k=open-follow]').click();
 await page.locator(`[data-k=fo${at}]`).selectOption('3'); assert.equal(await ev(i => S88.song.tracks[i].follow, at), 'CHORD TONES'); await undo();
 const before = await ev(() => JSON.stringify(S88.song));
 await page.locator('[data-k=h-loop]').click(); await page.waitForSelector('.h-slot.now'); await page.locator('[data-k=h-loop]').click(); assert.equal(await ev(() => JSON.stringify(S88.song)), before);
 // this part gets chords of its own
-const n = await ev(() => S88.song.progs.length); await page.locator('[data-k=own]').click(); assert.equal(await ev(() => S88.song.progs.length), n + 1);
+const n = await ev(() => S88.song.progs.length); await page.locator('[data-k=h-shared]').click(); await page.locator('.pl-pop button', { hasText: 'Different chords' }).click(); assert.equal(await ev(() => S88.song.progs.length), n + 1);
 await page.locator('[data-k=qAUG]').click(); assert.equal(await ev(() => S88.song.progs.filter(p => p.chords.some(c => c.q === 'AUG')).length), 1); await undo(); await undo();
 await page.keyboard.press('Escape');
 
@@ -117,7 +119,7 @@ for (const id of ['tuning', 'harmony']) { await page.keyboard.press('Escape'); a
   assert.ok(await f.evaluate(() => [...document.querySelectorAll('.r-harmony :is(.pl-b, .h-turns button, .pl-seg button)')].every(e => { const r = e.getBoundingClientRect(); return !r.width || r.width >= 44 && r.height >= 44; })), 'a finger can press each');
   const inv = () => f.evaluate(() => S88.song.progs[0].chords[1].inv || 0), was = await inv(); await f.locator('.h-turns button:not(:disabled)').first().tap(); await f.waitForTimeout(200); assert.notEqual(await inv(), was);
   assert.match(await f.locator('.h-slot.on small').innerText(), /inversion|root/); // (and it is noted on the chord)
-  assert.ok(await f.evaluate(() => [...document.querySelectorAll('.h-slot b, .h-card .h-what b, .h-lows b')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')), 'no name is cut');
+  assert.ok(await f.evaluate(() => [...document.querySelectorAll('.h-slot b, .h-card .h-what b, .h-lows b')].every(e => !e.clientWidth || e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')), 'no name is cut');
   await f.close();
 }
 assert.deepEqual(errors, []);

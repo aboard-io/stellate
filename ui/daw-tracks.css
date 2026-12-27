@@ -27,7 +27,7 @@
 .lcd .clock { min-width: 84px; color: #cfd4d6 }
 .pl .lcd button:hover { background: #3a3f45 }
 /* (the tempo is dragged up and down, or pressed) */
-.pl .lcd [data-k=tempo-menu] { cursor: ns-resize; touch-action: none } .lcd [data-k=tempo-menu] b { min-width: 27px; text-align: end } .lcd .turning { background: #3a3f45 }
+.pl .lcd [data-k=tempo-menu] { cursor: ew-resize; touch-action: none } .lcd [data-k=tempo-menu] b { min-width: 27px; text-align: end } .lcd .turning { background: #3a3f45 }
 .tempo-line { margin: 6px 12px; max-width: 330px; font-size: 14px; line-height: 1.35; color: var(--pl-soft) }
 .pl .lcd :focus-visible { outline-color: #fff; outline-offset: -4px }
 .bar .lr { display: grid; gap: 3px; width: 150px; margin: 0 6px }
@@ -52,16 +52,19 @@
 .bar.small .lcd .pos { font-size: 14px; min-width: 0; flex: 1; padding: 0 3px !important }
 
 /* ---- a meter: how loud something is now */
+/* What moves while a song plays (the meters, the clocks, the play line) has a small picture of its own. On the page's it made Safari
+   copy the whole window anew thirty times a second, three copies of it kept: docs/SOUND-BUFFER.md, What is drawn */
+.lvl, .lcd > :is(.pos, .clock) { will-change: transform }
 .lvl { position: relative; display: block; pointer-events: none; border-radius: 2px; background: #c9cdcb; overflow: hidden }
 .lvl-up { position: absolute; inset: 0; clip-path: inset(100% 0 0); background: linear-gradient(0deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
 /* (the line is the highest peak of the last moment; a red end, that it was too loud) */
-.lvl-top { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #3c4348; opacity: 0 }
-.lvl.over .lvl-top { inset: 0 0 auto !important; height: 3px; background: var(--pl-hot); opacity: 1 !important }
+/* (as large as the meter, and cut to its line: nothing is laid out again) */
+.lvl-top { position: absolute; inset: 0; background: #3c4348; opacity: 0 }
+.lvl.over .lvl-top { clip-path: inset(0 0 calc(100% - 3px)) !important; background: var(--pl-hot); opacity: 1 !important }
 /* (one that lies down) */
 :is(.lr, .loud, .mxln, .near-card.strip) .lvl { --flat: 1 }
 :is(.lr, .loud, .mxln, .near-card.strip) .lvl-up { background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
-:is(.lr, .loud, .mxln, .near-card.strip) .lvl-top { inset: 0 auto 0 0; width: 2px; height: auto }
-:is(.lr, .loud, .mxln, .near-card.strip) .lvl.over .lvl-top { inset: 0 0 0 auto !important; width: 3px; height: auto }
+:is(.lr, .loud, .mxln, .near-card.strip) .lvl.over .lvl-top { clip-path: inset(0 0 0 calc(100% - 3px)) !important }
 
 /* ---- the head of the dock, and the tabs of a phone */
 .dockhead { height: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 3px; padding: 0 6px; background: var(--ground); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
@@ -226,7 +229,7 @@
 .rh { box-sizing: border-box; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-block: 0; padding-inline: 12px 3px; font-size: 14px; background: var(--ground); border-bottom: 1px solid var(--line) }
 .rh > b:first-child { flex: 1 1 auto; min-width: 0 } .rh .lane-x { flex: none; color: var(--pl-soft) } .rh:has(> .lane-x) { gap: 0 }
 .rh b { font-weight: 600; color: var(--pl-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .rh.sub { padding-inline-start: 52px } .rh.off b { opacity: .5 }
-.pl .rh .pl-b { min-height: 30px; min-width: 30px; padding: 0 6px !important; font-size: 14px } .pl .rh .pickq { margin-inline-start: -6px }
+.pl .rh .pl-b { min-height: min(30px, 100%); min-width: 30px; padding: 0 6px !important; font-size: 14px } .pl .rh .pickq { margin-inline-start: -6px }
 .arr.small .rh.sub { padding-inline-start: 12px }
 .lane .xrow { box-sizing: border-box; border-bottom: 1px solid var(--line) }
 

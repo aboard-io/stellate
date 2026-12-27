@@ -76,6 +76,8 @@ body.pl { background: var(--pl-ground) }
 /* (a page with no bar has it over the rest) */
 .say.alone { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 90vw; padding: 12px 18px; box-shadow: 0 8px 28px rgba(0,0,0,.35); pointer-events: none }
 .say.alone button { pointer-events: auto }
+.say.newer { display: flex; align-items: center; gap: 12px; pointer-events: auto; padding: 8px 8px 8px 18px }
+.say.newer .pl-b { background: #fff; color: #24292e }
 
 .xrow { position: relative }
 .pl .chd { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: color-mix(in srgb, var(--c) 20%, #fff); color: color-mix(in srgb, var(--c) 55%, #000); font-size: 12px; font-weight: 600; padding: 0; overflow: hidden; white-space: nowrap; border-inline-start: 3px solid var(--c) }
@@ -178,7 +180,7 @@ body.pl { background: var(--pl-ground) }
 .grid-lay.rows > * { min-height: var(--g-h) } .grid-lay.rows > .g-mod { max-width: 100%; overflow: auto hidden }
 .grid-lay.rows > .moves { grid-auto-rows: minmax(0, 1fr) }
 /* (a module wider than the window: its sections go down, and it is as high as they need) */
-#daw .grid-lay.rows > .g-mod.deep { flex-wrap: wrap; row-gap: 12px; overflow: visible } .g-mod.deep > .g-sec { max-width: 100% }
+#daw .grid-lay.rows > .g-mod.deep { flex-wrap: wrap; row-gap: 12px; overflow: visible } .g-mod.deep > .g-sec { max-width: 100%; overflow-x: auto }
 .grid-lay.beyond { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent) }
 .grid-lay.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px); mask-image: linear-gradient(90deg, transparent, #000 32px) }
 .grid-lay.beyond.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent) }

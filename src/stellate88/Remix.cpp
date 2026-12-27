@@ -363,7 +363,7 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
     const auto N = int64_t(buf[0].size());
     const double inc = std::max(1e-9, clk.inc16), sixteenth = 1 / inc;
     const auto EN = echo[0].size();
-    const double echoD = beatFits(3 * sixteenth, double(EN) - 4), wantQuick = 34 * sixteenth / beatFits(34 * sixteenth, double(N)); // (two bars and a little: the furthest a mode looks back)
+    const double echoD = beatFits(45 / std::max(BPM_MIN, clk.bpm) * clk.sr, double(EN) - 4), wantQuick = 34 * sixteenth / beatFits(34 * sixteenth, double(N)); // (two bars and a little: the furthest a mode looks back)
     for (int i = 0; i < n; ++i) {
         const double pos = clk.pos16 + i * inc;
         // commands, resolved on the grid

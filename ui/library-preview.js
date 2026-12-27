@@ -248,9 +248,9 @@ function editor(e, phrase, box, g, pictures, edit) {
   function pad(name, i) {
     const at = first.concat('kit', i);
     return G.group(name, [
-      K(msg('daw-level'), at.concat('level'), { max: 127, def: 90 }),
-      K(msg('daw-tune'), at.concat('note'), { min: 12, max: 84, format: M.noteName }),
-      K(msg('daw-bright'), at.concat('cut'), { max: 127, def: 110 })
+      K(window.S88Settings.patchLabel('level'), at.concat('level'), { max: 127, def: 90 }),
+      K(window.S88Settings.patchLabel('note'), at.concat('note'), { min: 12, max: 84, format: M.noteName }),
+      K(window.S88Settings.patchLabel('cut'), at.concat('cut'), { max: 127, def: 110 })
     ]);
   }
 

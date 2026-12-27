@@ -101,7 +101,7 @@ function adding(el, k, i) {
   menu(el, [{ head: c.list[i] ? msg('chords-after', { chord: name(c.list[i]) }) : msg('harmony-to-start') }, { label: msg('chords-line'), note: '\u2026', go: () => typing(still(el), k) }, ...l.map(f => ({ label: f.name, note: msg(f.why.head, f.why.a), go: () => add(k, i, f.chord) }))], { label: msg('chords-add') });
 }
 /** the line, in a menu of its own */
-function typing(el, k) { menu(el, [line(k, () => P.closeMenu?.())], { label: msg('chords-line') }); requestAnimationFrame(() => document.querySelector('.ch-type')?.focus()); }
+function typing(el, k) { menu(el, [line(k, () => P.closeMenu?.())], { label: msg('chords-line') }); requestAnimationFrame(() => document.querySelector('.pl-pop .ch-type')?.focus()); }
 /** all that can be done with a chord. open: the editor at it, where it is not already there */
 function actions(el, k, i, open) {
   const c = of(k), ch = c.list[i]; if (!ch) return;
@@ -185,22 +185,24 @@ function edge(ev, k, i, view) {
 
 // ======================================================================= the line
 /** what is typed and not written yet, over the chords it was begun from: the page may be drawn again meanwhile @type {{ k: number, was: string, text: string } | null} */ let draft = null;
-/** The chords as a line that is typed. What it says is told while it is typed; Enter writes it, Escape leaves it as it was. done: after it is written */
-function line(k, done) {
+/** The chords as a line that is typed. What it says is told while it is typed; Enter writes it, Escape leaves it as it was. done: after it is written.
+ *  slim: the field alone, one line high; Write, and what is wrong with it, are there once something else is typed */
+function line(k, done, slim) {
   const { h } = P, t = msg, c = of(k), s = S(), bar = barLong(), now = H.write(c.list, s, { bar }), id = 'line-says-' + k; if (draft && (draft.k !== k || draft.was !== now)) draft = null;
   const told = v => { const r = H.read(v, S(), { bar }), no = r.error || r.chords.length && W.S88C.whyNot('prog.write', { p: c.p, text: v }); return no ? [no, true, r] : [r.chords.length ? t('chords-line-long', { chords: r.chords.length, bars: Math.round(r.bars * 100) / 100 }) : t('chords-line-how'), false, r]; };
   const says = h('p', { class: 'ch-says', id, 'aria-live': 'polite' }, t('chords-line-how'));
-  const input = h('input', { class: 'ch-type', 'data-k': 'chords:line', type: 'text', value: draft?.text ?? now, placeholder: 'C Am F G', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': t('chords-line'), 'aria-describedby': id,
-    oninput: e => { draft = { k, was: now, text: e.target.value }; const [x, bad] = told(e.target.value); says.textContent = e.target.value === now ? t('chords-line-how') : x; says.classList.toggle('bad', bad); input.setAttribute('aria-invalid', String(bad)); },
-    onkeydown: e => { e.stopPropagation(); if (e.key === 'Escape' && input.value !== now) { e.preventDefault(); input.value = now; draft = null; says.textContent = t('chords-line-how'); says.classList.remove('bad'); } if (e.key === 'Enter') { e.preventDefault(); put(); } } });
+  const input = h('input', { class: 'ch-type', 'data-k': 'chords:line', type: 'text', value: draft?.text ?? now, placeholder: 'C Am F G', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': t('chords-line'), 'aria-describedby': id, title: slim ? t('chords-line') + '. ' + t('chords-line-how') : null,
+    oninput: e => { draft = { k, was: now, text: e.target.value }; box.classList.toggle('changed', e.target.value !== now); const [x, bad] = told(e.target.value); says.textContent = e.target.value === now ? t('chords-line-how') : x; says.classList.toggle('bad', bad); input.setAttribute('aria-invalid', String(bad)); },
+    onkeydown: e => { e.stopPropagation(); if (e.key === 'Escape' && input.value !== now) { e.preventDefault(); input.value = now; draft = null; says.textContent = t('chords-line-how'); says.classList.remove('bad'); box.classList.remove('changed'); } if (e.key === 'Enter') { e.preventDefault(); put(); } } });
   const put = () => {
     const [x, bad, r] = told(input.value); if (bad || !r.chords.length) { says.textContent = x; says.classList.add('bad'); const at = r.at ?? 0; if (r.word) input.setSelectionRange(at, at + r.word.length); input.focus(); return; }
     draft = null; Object.assign(chosen, { p: of(k).p, sel: 0 }); act('prog.write', { p: of(k).p, text: input.value }); done?.(); g.paint(); tell(of(k));
   };
   if (draft) { const [x, bad] = told(draft.text); says.textContent = x; says.classList.toggle('bad', bad); }
-  return h('div', { class: 'ch-line' }, h('label', null, t('chords-line'), input), h('button', { type: 'button', class: 'pl-b', 'data-k': 'chords:write', onclick: put }, t('chords-line-write')), says);
+  const box = h('div', { class: 'ch-line' + (slim ? ' slim' : '') + (draft && draft.text !== now ? ' changed' : '') }, slim ? input : h('label', null, t('chords-line'), input), h('button', { type: 'button', class: 'pl-b', 'data-k': 'chords:write', onclick: put }, t('chords-line-write')), says);
+  return box;
 }
 
-return { line, of, at, starts, name, turnOf, hear, hearMove, pick, remove, beats, barLong, move, copy, turn, add, own, adding, actions, keys, body, edge, tell, chosen };
+return { line, typing, of, at, starts, name, turnOf, hear, hearMove, pick, remove, beats, barLong, move, copy, turn, add, own, adding, actions, keys, body, edge, tell, chosen };
 };
 })(/** @type {any} */ (window));

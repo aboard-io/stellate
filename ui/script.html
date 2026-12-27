@@ -6,6 +6,7 @@
 <body data-script="1">
 <script>
 (async () => {
+  if (parent !== window) await parent.S88Later?.joins?.(document.documentElement.dataset.build);
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
   for (const f of ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js']) await load('lib/l10n/' + f); // (the commands' own words)
   await load('later-index.js'); await load('later.js');

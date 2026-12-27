@@ -136,6 +136,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [An expression with a control](../spl-expressions.md#an-expression-with-a-control), Expressions
 - [An instrument made of parts](../grand-tour.md#an-instrument-made-of-parts), The grand tour
 - [An LFO in a script](../modulation.md#an-lfo-in-a-script), Modulation
+- [An LFO out of a wave cube](../modulation.md#an-lfo-out-of-a-wave-cube), Modulation
 - [Analysis](../song-format.md#analysis), The song format
 - [Ant Farm](../studios.md#ant-farm), Studios and rooms
 - [Any value](../spl-tests.md#any-value), Tests
@@ -373,6 +374,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Drawing shapes that move](../pictures.md#drawing-shapes-that-move), Pictures
 - [Drawing the dip](../pump.md#drawing-the-dip), Pump
 - [Drawing the notes of a song](../pictures.md#drawing-the-notes-of-a-song), Pictures
+- [Drawing the shape](../modulation.md#drawing-the-shape), Modulation
 - [Drawing with a formula](../pictures.md#drawing-with-a-formula), Pictures
 - [Drive](../drive.md)
 - [DRIVE](ref-effects.md#drive), Send effects

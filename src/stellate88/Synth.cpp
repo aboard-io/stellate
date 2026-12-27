@@ -23,14 +23,38 @@ const SineTable sineTable;
 constexpr float VOICE_HEADROOM = 16.f;
 
 namespace {
-float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, double lfoT, double dt, double bpm, uint32_t r, Memo& memo, float posAdd) {
-    const double hz = L.sync ? bpm / 60 / LFO_DIV_BEATS[L.sync] : 0.02 * memo.pow2(clampd(L.rate + rateAdd, L.rate < 0 ? LFO_RATE_LOW : 0, 127) / 127 * 12); // (a rate set under 0: slower than 50 s)
+double lfoHz(const Lfo& L, float rateAdd, double bpm, Memo& memo) {
+    return L.sync ? bpm / 60 / LFO_DIV_BEATS[L.sync] : 0.02 * memo.pow2(clampd(L.rate + rateAdd, L.rate < 0 ? LFO_RATE_LOW : 0, 127) / 127 * 12); // (a rate set under 0: slower than 50 s)
+}
+// DRAWN's points at P, 0..1 of the turn: the line into the first comes round from the last
+float lfoPoints(const Lfo& L, double p) {
+    const float x = float(p * 1000);
+    int i = 0;
+    while (i < L.nPts && float(L.pts[size_t(i)].x) <= x) ++i;
+    const LfoPoint &a = L.pts[size_t(i > 0 ? i - 1 : L.nPts - 1)], &b = L.pts[size_t(i < L.nPts ? i : 0)];
+    const float x0 = float(a.x) - (i > 0 ? 0.f : 1000.f), x1 = float(b.x) + (i < L.nPts ? 0.f : 1000.f);
+    const float f = x1 > x0 ? msegCurve((x - x0) / (x1 - x0), float(b.bend) / 100) : 1.f;
+    return (float(a.y) + float(b.y - a.y) * f) / 100;
+}
+// the throw of an LFO that is shared, for its turn N: the same for whoever asks
+float lfoThrow(int64_t n, int k) {
+    uint32_t h = uint32_t(n) * 2654435761u ^ (uint32_t(k) + 1) * 0x9E3779B9u;
+    h ^= h >> 16; h *= 0x85EBCA6Bu; h ^= h >> 13; h *= 0xC2B2AE35u; h ^= h >> 16;
+    return float(h >> 8) / float(1 << 23) - 1;
+}
+// along: the seconds that a rounded one has gone on (dt, but for a shared one, whose place is set from outside: its dt is 0).
+// last: what a rounded one gave last, or null; fresh: it has given nothing yet
+float lfoValue(const Lfo& L, double hz, double* ph, float* hold, int k, double lfoT, double dt, uint32_t r, float posAdd, double along, float& last, bool fresh) {
+    const bool waits = L.wait > 0 && lfoT * 1000 < L.wait;
+    if (waits && (L.retrig || L.once)) dt = 0; // (its turn begins when it does)
     double prev = ph[k];
     double p = ph[k] + hz * dt;
-    p -= std::floor(p);
+    if (L.once) p = std::min(p, 1 - 1e-9); else p -= std::floor(p);
     ph[k] = p;
-    if (L.phase > 0) { prev += L.phase; prev -= std::floor(prev); p += L.phase; p -= std::floor(p); }
+    if (L.phase != 0) { const float at = L.phase / 360; prev += at; prev -= std::floor(prev); p += at; p -= std::floor(p); }
     if (p < prev) { hold[k + 2] = hold[k]; hold[k] = float(r >> 8) / float(1 << 23) - 1; }
+    if (waits) return 0;
+    if (L.skew != 0) { const double c = 0.5 + double(L.skew) / 200 * 0.98; p = p < c ? p / c * 0.5 : 0.5 + (p - c) / (1 - c) * 0.5; }
     float y = 0;
     // a closed-form shape a route to LFO n SHAPE moves is read from LFO SHAPES, from its place (docs/CUBE.md)
     const int place = lfoPlace(L.shape);
@@ -48,7 +72,8 @@ float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, doub
     case 9: y = float(std::fabs(s88m::sin(PI * p)) * 2 - 1); break;
     case 10: y = float((s88m::exp(p * 4) - 1) / (s88m::exp(4.0) - 1) * 2 - 1); break;
     case 11:
-        if (L.nSteps > 0) { // the drawn steps (section 31), each glided into from the last over GLIDE of a step
+        if (L.nPts > 0) y = lfoPoints(L, p);
+        else if (L.nSteps > 0) { // the drawn steps (section 31), each glided into from the last over GLIDE of a step
             const double x = p * L.nSteps;
             const int i = std::min(L.nSteps - 1, int(x));
             const float cur = L.steps[size_t(i)] / 100, g = L.glide / 100, f = float(x - i);
@@ -74,8 +99,13 @@ float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, doub
         break;
     default: break;
     }
+    if (L.glide > 0 && L.shape != LFO_GLIDESH && !(L.shape == LFO_DRAWN && L.nPts == 0)) { // (those two glide from step to step)
+        const double g = double(L.glide) / 100;
+        last = fresh ? y : last + (y - last) * float(1 - s88m::exp(-along * hz / (0.35 * g * g)));
+        y = last;
+    } else last = y;
     if (L.uni) y = (y + 1) / 2;
-    return y * (L.delay > 0 ? float(clampd(lfoT * 1000 / L.delay, 0, 1)) : 1.f);
+    return y * (L.delay > 0 ? float(clampd((lfoT * 1000 - L.wait) / L.delay, 0, 1)) : 1.f);
 }
 
 inline void envStep(OpState& s, const Env& e, int n, float leak, double sr) {
@@ -395,6 +425,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     }
     v.rnd = srand(t);
     v.lfoT = 0;
+    v.lfoNew = 15;
     v.fresh = true;
     v.lfoAdd[0] = v.lfoAdd[1] = v.lfoAdd[2] = v.lfoAdd[3] = 0;
     v.lfoPosAdd[0] = v.lfoPosAdd[1] = v.lfoPosAdd[2] = v.lfoPosAdd[3] = 0;
@@ -410,7 +441,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.body = {};
     for (int q = 0; q < 4; ++q) { v.n9Prev[q] = 0; v.n9Env[q] = v.n9InEnv[q] = 0; }
     for (int k = 0; k < 4; ++k) // (LFO 3 and 4 only when routed: a patch without them throws the dice as before)
-        if (P.lfoUsed[k] && P.lfo[size_t(k)].retrig) { v.lfoPh[k] = 0; v.lfoHold[k < 2 ? k : k + 2] = srand(t); }
+        if (P.lfoUsed[k] && (P.lfo[size_t(k)].retrig || P.lfo[size_t(k)].once)) { v.lfoPh[k] = 0; v.lfoHold[k < 2 ? k : k + 2] = srand(t); }
     const float w = P.width / 100;
     v.panOff = P.panMode == 1 ? (rt.altPan = -rt.altPan) * w * 0.8f : P.panMode == 2 ? srand(t) * w : P.panMode == 3 ? clampf(float(note - 60) / 24, -1, 1) * w : 0;
     const float macroAge = tr.mode == MODE_DRUMS ? tr.patch.age : 0;
@@ -562,7 +593,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
                 // drawn from, so nothing else the note throws changes and a render repeats; QUANT: the song's scale)
                 s.live->setVoice(hash32(seeds[size_t(t)], uint32_t(vix), 0xD71Fu));
                 s.live->setScale(pack::scaleMask(cur->song.steps), cur->song.key);
-                { const float none[12] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; s.live->setLive(none, nullptr, bpm, 0, 0, playing); } // (its own from the first control block on)
+                { const float none[12] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; s.live->setLive(none, nullptr, bpmSong, 0, 0, playing); } // (its own from the first control block on)
                 s.live->setNote(1, v.vel); // (THE RACKS: GATE held, VELOCITY the note's; GATE falls at release)
                 s.liveX = s.liveY = 0; s.liveG = -1; s.juice.reset(); s.liveWide = false;
                 s.live->setJuice(cur->song.waveJuice[size_t(o.liveProg)], sr, Juice::touch(v.vel));
@@ -957,10 +988,31 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     for (int k = 0; k < 4; ++k) if (A.out[k]) amp = std::max(amp, v.ops[k].env);
     const bool horn = P.player > 0 && P.ops[0].type == OP_BRASS && P.ops[0].wave != 5 && v.gesture.slot >= 0 && v.gesture.hit.on;
     const touch::Lipped lipped = horn ? touch::lipped(v.gesture.hit, P.ops[0].wave, P.player * .02f) : touch::Lipped {};
-    float lv0 = lfoValue(P.lfo[0], horn ? v.lfoAdd[0] + lipped.rate : v.lfoAdd[0], v.lfoPh, v.lfoHold, 0, v.lfoT, dt, bpm, throwOf(v), v.mLfo[0], v.lfoPosAdd[0]);
-    float lv1 = lfoValue(P.lfo[1], v.lfoAdd[1], v.lfoPh, v.lfoHold, 1, v.lfoT, dt, bpm, throwOf(v), v.mLfo[1], v.lfoPosAdd[1]);
-    float lv2 = P.lfoUsed[2] ? lfoValue(P.lfo[2], v.lfoAdd[2], v.lfoPh + 2, v.lfoHold + 4, 0, v.lfoT, dt, bpm, throwOf(v), v.mLfo[2], v.lfoPosAdd[2]) : 0.f;
-    float lv3 = P.lfoUsed[3] ? lfoValue(P.lfo[3], v.lfoAdd[3], v.lfoPh + 2, v.lfoHold + 4, 1, v.lfoT, dt, bpm, throwOf(v), v.mLfo[3], v.lfoPosAdd[3]) : 0.f;
+    const auto lfo = [&](int k, float rateAdd) {
+        const Lfo& L = P.lfo[size_t(k)];
+        double* ph = v.lfoPh + (k & 2);
+        float* hold = v.lfoHold + (k & 2) * 2;
+        const double hz = lfoHz(L, rateAdd, bpm, v.mLfo[k]);
+        const bool shared = L.share && !L.retrig && !L.once && v.layer < 0 && v.pad < 0;
+        if (shared) {
+            TrackRt::Turns& T = rt.lfoTurns[k];
+            const uint64_t now = sampleClock + uint64_t(i + n);
+            if (T.from != cardOrigin) { T.turns = 0; T.at = T.from = cardOrigin; }
+            const double turns = T.turns + double(int64_t(now - T.at)) / sr * hz;
+            if (now > T.at) { T.turns = turns; T.at = now; }
+            v.lfoPh[k] = turns - std::floor(turns);
+            const int64_t turn = int64_t(std::floor(turns + double(L.phase) / 360));
+            hold[k & 1] = lfoThrow(turn, k); hold[(k & 1) + 2] = lfoThrow(turn - 1, k);
+        }
+        const uint8_t bit = uint8_t(1 << k);
+        const float y = lfoValue(L, hz, ph, hold, k & 1, v.lfoT, shared ? 0 : dt, throwOf(v), v.lfoPosAdd[k], dt, v.lfoLag[k], v.lfoNew & bit);
+        if (!(L.wait > 0 && v.lfoT * 1000 < L.wait)) v.lfoNew = uint8_t(v.lfoNew & ~bit);
+        return y;
+    };
+    float lv0 = lfo(0, horn ? v.lfoAdd[0] + lipped.rate : v.lfoAdd[0]);
+    float lv1 = lfo(1, v.lfoAdd[1]);
+    float lv2 = P.lfoUsed[2] ? lfo(2, v.lfoAdd[2]) : 0.f;
+    float lv3 = P.lfoUsed[3] ? lfo(3, v.lfoAdd[3]) : 0.f;
     lv0 *= horn ? v.lfoAmt[0] - lipped.less * P.lfo[0].depth / 100 : v.lfoAmt[0]; lv1 *= v.lfoAmt[1]; lv2 *= v.lfoAmt[2]; lv3 *= v.lfoAmt[3]; // (LFO n AMOUNT, from the last block; its depth, section 31)
     float src[numModSrcs] = { 0, v.menv, lv0, lv1, glfo, v.vel, float(reg(v.t, v.note) - 60) / 24, std::max(rt.modWheel, modWheelUi), v.rnd, amp,
                               lane < 0 ? 0.f : float(lane - 64) / 64, singer, lv2, lv3, v.relVel };
@@ -1528,7 +1580,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                 // (TRACK IN: the track named in Neural 9's inputs, as it was mixed a block ago, before its fader and its mute)
                 const int from = P.n9Input[size_t(k)].track;
                 const float* sd = from >= 0 && i + n <= tapFrames ? &subTapBuf[size_t((numBuses + from) * maxBlock + i)] : nullptr;
-                s.live->setLive(v.rackNow, P.rackCube ? yz : nullptr, bpm, playing ? spanP0 + i / spanSps : 0, 1 / s16(), playing, sd);
+                s.live->setLive(v.rackNow, P.rackCube ? yz : nullptr, bpmSong, playing ? spanP0 + i / spanSps : 0, 1 / s16(), playing, sd);
                 s.live->setLook(looksAt(v, k));
             }
             s.liveShape = clampf(axis[0] / 127, 0, 1); // (52, LIVE: SHAPE, KNOB 1, from the table's X as the print's frames run)

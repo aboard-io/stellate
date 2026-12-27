@@ -304,6 +304,11 @@ Table: LFO sets
 | Name | Frames |
 | --- | --- |
 | LFO SHAPES | 9 |
+| LFO SWELLS | 3 x 3 x 3 |
+| LFO RAMPS | 3 x 3 x 3 |
+| LFO STEPS | 3 x 3 x 3 |
+| LFO GATES | 3 x 3 x 3 |
+| LFO WALKS | 3 x 3 x 3 |
 
 See also: [`lfo.table`](cmd-modulation.md#lfo-table), [LFO shapes and rates](ref-lfo.md), [Modulation](../modulation.md).
 

@@ -16,6 +16,7 @@ It holds no state and does no drawing.
 - `diatonic(degree, song)`: the quality a degree takes in the song's key and scale.
 - `suggest(chord, song)`: what usually comes next.
 - `voiceLead(a, b)`: how the voices move from one chord to the next.
+- `readHarmony(notes, song, length, {bar, beat, pickup})` reads a line of chords from pitched notes `{s, n, l}`. All input times are in sixteenths. Each chord lasts `beats` quarter notes. Give a pickup only when there is no padding to the first bar line.
 - `fromText(text, bars, song)` and `toText(chords)`: chords to and from the one-line form.
 - `LIBRARY`: the named sequences.
 - The harmony cube (docs/CUBE.md, part two): the lattice `LATTICE` [3, 4, 2] (major thirds, minor thirds, quality,
@@ -162,6 +163,7 @@ The chords of the harmony lessons, and what a chord does where it stands.
   the pitch of a key: `pitchOf(song, track, n)` in semitones with its fraction, at the song's reference (`song.ref`, a note and its pitch); `placeOf` the same with A at 69 whatever its pitch
 - `octave.js` (`S88Octave`): how a tuning whose octave is not twelve keys lies on them: `of(song, track)` is null in twelve, else has `per` (keys to the octave), `key`, `steps`,
   what each key is called and which key each note of a chord is on (docs/TUNING-OCTAVES.md)
+- `find-chords.js` (into `S88Chords`): harmony from the notes already written
 - `chord-kinds.js` (into `S88Chords`): every kind of chord from its symbol or its notes, and its symbol from its notes
 - `scales.js` (`S88Scale`): every scale by name or by its notes, however it is written, and its name from its notes
 - `accompany.js` (`S88Accompany`): chords for a tune, ways to play them under it, and quicker notes between long ones

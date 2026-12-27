@@ -263,6 +263,14 @@ std::vector<DestDef> build() {
         for (int q = 16; q < insertCapacity; ++q)
             put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_INS, 0, q, 0, false, "INSERT" },
                 "INSERT " + std::to_string(i + 1) + " P" + std::to_string(q + 1), "INSERTS", i, 0);
+    // an LFO's place in its cube, Y and Z (its X is LFO n SHAPE), and the middle and the start of its turn (appended, as ever)
+    for (int k = 0; k < 4; ++k) {
+        const std::string g = "LFO " + std::to_string(k + 1), need = "LFO" + std::to_string(k + 1);
+        put({ "", "", DS_VOICE, DC_LIN, 0, 127, F_LFO_Y, 0, 0, 0, false, "" }, g + " Y", "LFOS", k, 0); d.back().need = need;
+        put({ "", "", DS_VOICE, DC_LIN, 0, 127, F_LFO_Z, 0, 0, 0, false, "" }, g + " Z", "LFOS", k, 0); d.back().need = need;
+        put({ "", "", DS_VOICE, DC_LIN, -100, 100, F_LFO_SKEW, 0, 0, 0, false, "" }, g + " SKEW", "LFOS", k, 0); d.back().need = need;
+        put({ "", "", DS_VOICE, DC_LIN, -360, 360, F_LFO_PHASE, 0, 0, 0, false, "" }, g + " PHASE", "LFOS", k, 0); d.back().need = need;
+    }
     // the buses past the third (appended, the indexes above hold)
     for (int k = 3; k < numBuses; ++k) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_SEND, 0, 0, 0, false, "" }, std::string("SEND ") + char('A' + k), "TRACK/MIX", k, 0);
     for (int k = 3; k < numBuses; ++k)
@@ -435,6 +443,10 @@ float* fieldOf(const DestDef& d, Patch& p, int op) {
     case F_MENV_R: return &p.menv.r;
     case F_LFO_DELAY: return &p.lfo[size_t(std::clamp(d.op, 0, 3))].delay;
     case F_LFO_GLIDE: return &p.lfo[size_t(std::clamp(d.op, 0, 3))].glide;
+    case F_LFO_Y: return &p.lfo[size_t(std::clamp(d.op, 0, 3))].posY;
+    case F_LFO_Z: return &p.lfo[size_t(std::clamp(d.op, 0, 3))].posZ;
+    case F_LFO_SKEW: return &p.lfo[size_t(std::clamp(d.op, 0, 3))].skew;
+    case F_LFO_PHASE: return &p.lfo[size_t(std::clamp(d.op, 0, 3))].phase;
     case F_OP_SUB: return &o.sub;
     case F_OP_DENS: return &o.dens;
     case F_OP_PMOD: return &o.pmod;

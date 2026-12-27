@@ -414,6 +414,8 @@ alone("chords", ["DOUBLER", "ENSEMBLE", "SPACE", "BBD", "FLANGER", "PHASER", "WI
 
 These effects repeat the sound. Their times are note values, so they follow the tempo. The bench plays them on a short chord.
 
+An echo keeps the tempo that is written. A player who waits at the end of a phrase does not slow it down, because the pitch of the repeats would bend. When the tempo of the song changes, the repeats move to their new times and keep their pitch. TAPE ECHO is the exception: its motor runs up or down to the new time, and the pitch goes with it.
+
 Table: Effects for echo
 
 | Effect | Function | Settings |

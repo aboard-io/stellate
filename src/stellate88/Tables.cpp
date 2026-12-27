@@ -117,6 +117,8 @@ void cornersOf(const WaveSet& s, const float* p, Corners& out, int wrap) {
 struct WaveSet::Pending {
     std::mutex mutex; // (one at a time works it out)
     std::vector<int16_t> pcm; // frames * pts, as stored
+    double (*make)(double x, double y, double z, double p) = nullptr; // or it is worked out: at X, Y, Z and the phase, 0..1 each
+    std::shared_ptr<const std::vector<float>> made; // (what make gave, once it was asked)
 };
 
 namespace {
@@ -265,8 +267,36 @@ void WaveSet::come(std::vector<int16_t>&& pcm) const {
     if (lacks()) std::vector<int16_t>().swap(pending->pcm);
 }
 
+void WaveSet::ensureRaw() const {
+    if (!pending || pending->make == nullptr) return ensure();
+    const std::lock_guard<std::mutex> hold(pending->mutex);
+    if (raw) return;
+    if (!pending->made) {
+        if (!heap::fits(size_t(frames) * points * sizeof(float))) return;
+        auto fr = std::make_shared<std::vector<float>>(size_t(frames) * points);
+        const auto way = [&](int i, int a) { return dims[a] > 1 ? double(i) / (dims[a] - 1) : 0.5; };
+        for (int f = 0; f < frames; ++f)
+            for (int i = 0; i < points; ++i)
+                (*fr)[size_t(f) * points + size_t(i)] = float(pending->make(way(f % dims[0], 0), way(f / dims[0] % dims[1], 1), way(f / dims[0] / dims[1], 2), double(i) / points));
+        pending->made = fr;
+    }
+    raw = pending->made;
+}
+
 void WaveSet::ensure() const {
     used = songTurn();
+    if (pending && pending->make != nullptr) { // (its waves are made beside it: an LFO may be reading its frames)
+        if (mips) return;
+        ensureRaw();
+        const std::lock_guard<std::mutex> hold(pending->mutex);
+        if (mips || !raw || !heap::fits(size_t(frames) * size_t(pts + 32) * sizeof(float))) return;
+        std::vector<std::vector<float>> fr;
+        for (int f = 0; f < frames; ++f) fr.emplace_back(raw->begin() + long(f) * points, raw->begin() + long(f + 1) * points);
+        WaveSet w; w.name = name; w.frames = frames; setLength(w, points);
+        buildMips(w, fr);
+        loff = w.loff; mips = w.mips;
+        return;
+    }
     if (!pending || (mips && (mips != silence() || pending->pcm.empty()))) return; // (silent with its frames here: there was no memory for its waves)
     const std::lock_guard<std::mutex> hold(pending->mutex);
     if (mips && (mips != silence() || pending->pcm.empty())) return;
@@ -399,6 +429,58 @@ WaveSet genSet(const char* name, int gen, int shapes) {
 }
 } // namespace
 
+// THE LFO'S CUBES (docs/CUBE.md): shapes to go slowly through, three a way, worked out when a song first has one. ui/model.js
+// (SLOW) makes the same. x, y, z: 0, a half or 1; p: the phase
+namespace {
+double fracOf(double v) { return v - std::floor(v); }
+double humpOf(double t, double z) { return z < 0.25 ? 0.5 - 0.5 * s88m::cos(PI_ * t) : z < 0.75 ? t : t * t; }
+int countOf(double y, int first) { return y < 0.25 ? first : y < 0.75 ? first * 2 : first * 4; }
+// X where the top is, Y how many, Z round, straight or sharp
+double swells(double x, double y, double z, double p) { const double q = fracOf(p * countOf(y, 1)), c = 0.25 + 0.5 * x; return 2 * humpOf(q < c ? q / c : (1 - q) / (1 - c), z) - 1; }
+// X how many, Y how each one bends, Z whether each goes higher than the last
+double ramps(double x, double y, double z, double p) {
+    const int n = countOf(x, 1); const double q = fracOf(p * n), k = (y - 0.5) * 8, v = k == 0 ? q : (1 - s88m::exp(k * q)) / (1 - s88m::exp(k));
+    return 2 * v * (1 - z * (1 - (std::floor(p * n) + 1) / n)) - 1;
+}
+// X in what order, Y how many, Z whether one goes over into the next
+double stairAt(double x, int i, int n) {
+    static const int leap[16] = { 0, 10, 4, 14, 2, 8, 12, 6, 15, 5, 11, 1, 13, 7, 3, 9 };
+    i = ((i % n) + n) % n;
+    if (x < 0.25) return 2.0 * i / (n - 1) - 1;
+    if (x < 0.75) return 1 - 2 * std::fabs(2.0 * i / n - 1);
+    return leap[i * (16 / n)] / 7.5 - 1;
+}
+double stairs(double x, double y, double z, double p) { const int n = countOf(y, 4), i = int(p * n); const double f = p * n - i, a = stairAt(x, i - 1, n), b = stairAt(x, i, n); return z > 0 && f < z ? a + (b - a) * (f / z) : b; }
+// X which pulses of eight, Y how long each is, Z whether it holds, falls or swells
+double gates(double x, double y, double z, double p) {
+    static const int hits[3] = { 0x55, 0x49, 0x6d }; // (from the first: 1.1.1.1. 1..1..1. 1.11.11.)
+    const int m = hits[x < 0.25 ? 0 : x < 0.75 ? 1 : 2], e = int(p * 8); int back = 0, on = 1;
+    while (!(m >> ((e - back) & 7) & 1)) ++back;
+    while (!(m >> ((e + on) & 7) & 1)) ++on;
+    const double q = (p * 8 - e + back) / (back + on) / (0.25 + 0.65 * y);
+    return q >= 1 ? -1 : z < 0.25 ? 1 : z < 0.75 ? 1 - 2 * q : 2 * q - 1;
+}
+// X which walk of three, Y how many paces, Z rounded, straight or from place to place. It ends where it began
+double walkAt(int w, int i, int n) {
+    double at[17] = {}, most = 0;
+    for (int k = 0; k < n; ++k) at[k + 1] = at[k] + 2 * fracOf(s88m::sin((w + 1) * 127.1 + (k + 1) * 311.7 + n) * 4375.85) - 1;
+    const double end = at[n];
+    for (int k = 0; k <= n; ++k) { at[k] -= end * k / n; most = std::max(most, std::fabs(at[k])); }
+    return most > 0 ? at[i] / most : 0;
+}
+double walks(double x, double y, double z, double p) { const int n = countOf(y, 4), i = int(p * n), w = x < 0.25 ? 0 : x < 0.75 ? 1 : 2; const double f = p * n - i, a = walkAt(w, i, n), b = walkAt(w, i + 1, n); return z < 0.25 ? a + (b - a) * humpOf(f, 0) : z < 0.75 ? a + (b - a) * f : a; }
+
+WaveSet slowSet(const char* name, double (*make)(double, double, double, double)) {
+    WaveSet w;
+    w.name = name; w.cat = "LFO"; w.frames = 27;
+    for (int& d : w.dims) d = 3;
+    setLength(w, 256);
+    w.pending = std::make_shared<WaveSet::Pending>();
+    w.pending->make = make;
+    return w;
+}
+} // namespace
+
 std::shared_ptr<const TableRom> builtinTableRom() {
     static const std::shared_ptr<const TableRom> rom = [] {
         auto r = std::make_shared<TableRom>();
@@ -427,6 +509,11 @@ std::shared_ptr<const TableRom> builtinTableRom() {
             WaveSet w = makeWaveSet("LFO SHAPES", "LFO", fr);
             r->sets.push_back(std::move(w));
         }
+        r->sets.push_back(slowSet("LFO SWELLS", swells));
+        r->sets.push_back(slowSet("LFO RAMPS", ramps));
+        r->sets.push_back(slowSet("LFO STEPS", stairs));
+        r->sets.push_back(slowSet("LFO GATES", gates));
+        r->sets.push_back(slowSet("LFO WALKS", walks));
         return r;
     }();
     return rom;

@@ -64,6 +64,35 @@ Many commands act on what is in front. `C.front()` tells what that is, and `C.fr
 
 `C.ran` holds the last 400 commands. Put a function in `C.watchers` to hear of each as it runs, and in `S88Doc.listeners` to hear of each change to the song.
 
+## Record edits as SPL
+
+Choose a track and any notes you mean to edit. Press Record beside the library search,
+make the edits, then press Stop and name the script. It opens in Script. There you can
+change the answers, choose another track and run it. Undo takes back the whole run.
+Use Keep as yours to save changes. More lets you give it a key or throw it away.
+
+The same commands work at the prompt.
+
+    macro.start
+    track.level t=here.track value=60
+    macro.stop name="Softer"
+    macro.run name="Softer" values={level1: 40}
+    macro.key name="Softer" key="L"
+
+Control and Shift with L runs the saved text with its defaults. Give an empty key to clear it.
+Use `macro.cancel` to keep the edits without saving a script. `macro.edit` takes a name
+and the SPL text. `macro.delete` takes the name.
+
+`here.track`, `here.notes` and `here.section` give the current track, chosen note indices and
+section. `here.tracks["BASS"]` finds a track by name. The name must be unique.
+`here.trackIds` lists the open document's track identities in order. A script can save
+`let chosen = here.trackIds[here.track]` and find the same track after a move with
+`index(here.trackIds, chosen)`. These numbers are local to one document.
+`C.heard(f, true)` includes the selection before each command as `front`, the tracks'
+identities, names and insert counts at that point as `tracks`, and the last
+operation it recorded as `step`. The same operation comes back to document listeners
+on Undo and Redo, even after several edits have become one step.
+
 ## Make a menu, and controls for any hands
 
 `S88Menu` puts every command and every setting of the song at one place in one tree: `Track > Sound > Filter > Bright`. A page, the REPL's `help`, a menu on a small screen and a plug-in's parameters can all read it. It has no drawing in it.

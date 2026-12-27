@@ -38,6 +38,7 @@ Table: Built-in functions
 | [`index`](#index) | Returns the first place at which a list holds a value, or at which one text stands in another. |
 | [`join`](#join) | Returns the items of a list as one text. |
 | [`keys`](#keys) | Returns the names in a map. |
+| [`kind_tones`](#kind-tones) |  |
 | [`knobvalue`](#knobvalue) | Returns the place from 0 to 100 at which a control has a value that is written with its unit. |
 | [`len`](#len) | Returns how many items a list has, how many characters a string has, or how many names a map has. |
 | [`list`](#list) | Returns a list with the same value in every place. |
@@ -55,8 +56,10 @@ Table: Built-in functions
 | [`rand`](#rand) | Returns the next random number. |
 | [`randint`](#randint) | Returns a random whole number between two limits. |
 | [`range`](#range) | Returns a list of numbers at equal distances. |
+| [`read_kind`](#read-kind) |  |
 | [`reverse`](#reverse) | Returns a list or a text from its end to its start. |
 | [`round`](#round) | Returns the whole number nearest to a number. |
+| [`scale_steps`](#scale-steps) |  |
 | [`seed`](#seed) | Sets the starting point of the random functions. |
 | [`sign`](#sign) | Returns the direction of a number: -1 below zero, 1 above zero and 0 for zero. |
 | [`sin`](#sin) | Returns the sine of an angle. |
@@ -784,6 +787,12 @@ say keys({})
 
 See also: [`has`](functions.md#has), [`len`](functions.md#len), [`map`](functions.md#map).
 
+## kind_tones
+
+```text
+kind_tones()
+```
+
 ## knobvalue
 
 ```text
@@ -1381,6 +1390,12 @@ say range(0, 1, 0.25)
 
 See also: [`list`](functions.md#list), [`len`](functions.md#len), [`map`](functions.md#map).
 
+## read_kind
+
+```text
+read_kind()
+```
+
 ## reverse
 
 ```text
@@ -1449,6 +1464,12 @@ say round(2 / 3 * 100) / 100
 ```
 
 See also: [`floor`](functions.md#floor), [`ceil`](functions.md#ceil), [`float32`](functions.md#float32).
+
+## scale_steps
+
+```text
+scale_steps()
+```
 
 ## seed
 

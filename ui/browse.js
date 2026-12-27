@@ -14,7 +14,7 @@
 'use strict';
 const getJson = f => window.S88L ? window.S88L.fetchJSON(f) : fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null); // (read once for the whole page)
 /** files needed by some entries only, loaded when one is first used */
-const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => root.S88Later?.waits(f) ? root.S88Later.need(f) : got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
+const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => root.S88Later?.waits(f) || got.has(f) ? null : root.S88Later?.sure()).then(() => root.S88Later?.waits(f) ? root.S88Later.need(f) : got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
 
 const SHELVES = [
   ['sounds', 'Sounds', 'pSound', 'Instruments and drum kits'], ['effects', 'Effects', 'fx:HALL', 'For one sound, or shared by all'], ['parts', 'Parts', 'T_TABLE', 'What sounds and patterns are made of'],
@@ -24,7 +24,7 @@ const SHELVES = [
 // a shelf of the sounds' library, and the shelf here
 const LIB = { Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases: 'parts', Parts: 'parts' };
 // commands by the first word of their names
-const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo free marker colour', Playing: 'transport perf dj loop loss play perform jam remix machine beat hand chalk', Notes: 'score cell roll note phrase groove place words notes pattern step pat gen motif sel tune line signs verse', Chords: 'chord chords prog tuning key scale cof changes theory', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad n9 vec speech wind model vector neuron instrument hear controls', Movement: 'auto macro mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus reference plugin', Recording: 'aud audio clip sung midi smp sample take tape tapeTable tapeAir comp io', Video: 'vid paint solid motion icon film filmLab videotape newSchool', Building: 'design cube rack net host sdk spl path paths console table fm studio', Learning: 'room course drum dnb rhythm voices synthbook notice', Chips: 'chip drv', Rooms: 'tabletop drone west life fourth glitchLab graphical radiophonic copier chordHarp mishear stoats fork post chance weather aquarium moth ants game', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets feedback' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
+const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo free marker colour', Playing: 'transport perf dj loop loss play perform jam remix machine beat hand chalk', Notes: 'score cell roll note phrase groove place words notes pattern step pat gen motif sel tune line signs verse', Chords: 'chord chords prog tuning key scale cof changes theory', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad n9 vec speech wind model vector neuron instrument hear controls', Movement: 'auto mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus reference plugin', Recording: 'aud audio clip sung midi smp sample take tape tapeTable tapeAir comp io', Video: 'vid paint solid motion icon film filmLab videotape newSchool', Building: 'design cube rack net host sdk spl macro path paths console table fm studio', Learning: 'room course drum dnb rhythm voices synthbook notice', Chips: 'chip drv', Rooms: 'tabletop drone west life fourth glitchLab graphical radiophonic copier chordHarp mishear stoats fork post chance weather aquarium moth ants game', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets feedback' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
 
 // Only presentation is localized. The command id remains the searchable, executable name.
 const msg = window.S88L10n.t;
@@ -52,7 +52,10 @@ async function mine(add) {
       del: () => root.S88Hosts.forget(x.name), saved: x
     });
   }
-  if (root.S88Rooms) try { await need('scripts-kept.js'); for (const n of root.S88Scripts.all()) add('scripts', 'Yours', { id: 'spl:mine/' + n, open: true, name: n, says: msg('browse-script'), icon: 'studyCode', del: () => root.S88Scripts.drop(n) }); } catch { /* (none are listed) */ }
+  if (root.S88Rooms) for (const name of root.S88Scripts.all()) {
+    add('scripts', 'Yours', { id: 'spl:mine/' + name, open: true, name,
+      says: msg('browse-script'), icon: 'studyCode', del: () => C.exec('macro.delete', { name }) });
+  }
   for (const x of await L.api('listSongs').catch(() => null) || []) add('songs', 'Yours', { id: 'mine:songs/' + x.name, name: g.nice(x.name), says: x.modified ? root.S88L10n.date(new Date(x.modified)) : '', icon: 'pSong', hear: true, use: true, verb: msg('app-open'), del: () => L.api('deleteSong', x.name), kept: { entry: x.name, song: () => A.keptSong(x.name) } });
 }
 /** a thing of yours thrown away */
