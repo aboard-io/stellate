@@ -13,6 +13,8 @@ const one = async (id, size) => {
   const p = await room(context, (lab ? 'lab:' : 'rack:') + id, { errors }), face = lab ? '.un' : id === 'sextant' ? '.cl-sextant' : '.cl-face';
   const look = async (when, more = {}) => { for (const t of await measured(p, face, { phone, grips: '.pc-grip', ...more })) faults.push(`${id} ${size} ${when}: ${t}`); };
   await p.waitForSelector(face); await p.waitForTimeout(900); await look('as it opens');
+  // (its name stands once, over it: the bar has a key for its patches and says which track it is)
+  if (!lab) { const bar = await p.evaluate(() => { const b = document.querySelector('.rkb'), s = b.querySelector('[data-rk-sel=track]'), y = [...b.children].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()); return { words: b.querySelector('.rkb-patch').innerText + ' ' + s.selectedOptions[0].textContent, high: Math.max(...y.map(r => r.bottom)) - Math.min(...y.map(r => r.top)) }; }); if (new RegExp(id === 'glass' ? 'looking' : id, 'i').test(bar.words)) faults.push(`${id} ${size}: its name again: ${bar.words}`); if (bar.high > 62) faults.push(`${id} ${size}: its bar is ${bar.high} high`); }
   if (DRUMS.includes(id)) {
     await p.click('[data-db="next"]'); await p.waitForTimeout(250); await look('with a beat');
     await p.click('[data-db="book"]'); await p.waitForTimeout(80); await look('its book open'); await p.click('[data-db="book"]');
