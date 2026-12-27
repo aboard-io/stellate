@@ -14,8 +14,10 @@ const library = () => wait ||= (root.S88L ? root.S88L.fetchJSON('spl/scripts.jso
 const one = () => A() && A().oneLine;
 const is = (/** @type {string} */ raw) => /^lines?(\s+\w+)?$/i.test(raw.trim()) || (/[:\s<]/.test(raw) && !!one() && one().is(raw));
 
+let refused = ''; // the line that the log has just said is wrong: it is not said twice
 /** @param {string} raw @param {(kind: string, text: any) => void} push */
 const run = async (raw, push) => {
+  refused = '';
   const list = /^lines?(?:\s+(\w+))?$/i.exec(raw.trim());
   if (list) {
     const all = await library(), it = list[1] && all.find((/** @type {any} */ x) => x.id === list[1].toLowerCase() || x.name.toLowerCase().startsWith(list[1].toLowerCase()));
@@ -27,7 +29,7 @@ const run = async (raw, push) => {
     await one().ready(); const playing = A().playing(), r = one().read(raw); if (!r.ok) throw new Error(r.error);
     const known = (await library()).find((/** @type {any} */ x) => x.line === raw), made = await C().exec('song.line', known ? { text: raw, name: known.name } : { text: raw }); last = raw;
     if (made) push('out', { text: said(made, playing), made }); else push('out', msg('line-set'));
-  } catch (e) { push('err', /** @type {Error} */ (e).message); return { prefill: raw, adjust: null }; }
+  } catch (e) { refused = raw; push('err', /** @type {Error} */ (e).message); return { prefill: raw, adjust: null }; }
   return { prefill: null, adjust: null };
 };
 /** in a sentence @param {any} m @param {boolean} playing */
@@ -66,7 +68,7 @@ const suggest = raw => {
   else items = HEAD.filter(([w]) => !typed || w.startsWith(typed)).map(([w, k]) => row(w, msg(k), w === ';' ? raw.trimEnd() : before));
   // (what it is as it stands: a song, or what is wrong with it)
   let live = '', bad = ''; try { const r = o.read(raw.replace(/[;\s]+$/, '')); if (r.ok && r.tracks.length) live = r.tracks.map((/** @type {any} */ t) => nice(t.name)).join(', ') + ' · ' + msg('line-bars', { bars: r.bars }); else if (!r.ok) bad = r.error; } catch (e) { bad = /** @type {Error} */ (e).message; }
-  return { help: { syntax: '', cat: 'LINE', desc: bad || live || msg('line-how'), live: raw.length + '' }, items };
+  return { help: { syntax: '', cat: 'LINE', desc: (raw === refused ? '' : bad) || live || msg('line-how'), live: raw.length + '' }, items };
 };
 /** for an empty prompt: play what the last line made, the last line to change, the library's */
 const starts = () => { library(); return [...(last ? [{ label: 'play', insert: 'play', desc: msg('repl-cmd-play') }, { label: msg('line-last'), insert: last, desc: last }] : []), ...['acid', 'minuet', 'maths'].map(id => (songs || []).find(x => x.id === id)).filter(Boolean).map((/** @type {any} */ x) => ({ label: x.name, insert: x.line, desc: x.about })), { label: 'lines', insert: 'lines', desc: msg('repl-cmd-lines') }]; };

@@ -60,6 +60,10 @@ Three helpers wrote eighteen songs from the manual page alone. Sixteen were read
 - `tune` is a sound.
 - The page says that short parts repeat, what `&` takes by where it stands, how to choose a kit, and that drums take every form of rhythm.
 
+## What was measured
+
+The first 32 seconds of each, at 48 kHz: peaks from -9.7 to -1.0 dB, no sample over, loudness (RMS) from -16.9 to -23.4 dB. Single-sample jumps are at the starts of notes only: a drum's attack, and in the acid line the edges of its saw, 9 to 18 ms apart, which is its pitch. Nobody has listened to them.
+
 ## Left
 
 - A section has no key of its own: a line moves by steps, with `#` and `b` for the notes outside.

@@ -20,7 +20,7 @@ try {
     // one part, by its name in the picture
     await p.locator('.lnp button', { hasText: 'Drums' }).last().click(); assert.match(await box.inputValue(), /^drums:k8/); await type('drums:k(5,16) h2'); assert.equal(await p.evaluate(() => S88.song.tracks.length), 2); await type('stop');
     // wrong: the line stays, and what would do is said
-    await type('Am 120;bas:0 xQ;drums:k8'); assert.match(await said(), /x8|rest is|rhythm/); assert.match(await box.inputValue(), /xQ/); await shot('wrong');
+    await type('Am 120;bas:0 xQ;drums:k8'); assert.match(await said(), /x8|rest is|rhythm/); assert.match(await box.inputValue(), /xQ/); assert.equal((await p.locator('.con').innerText()).split('is no rhythm').length, 2, 'said once'); await shot('wrong');
     // completion
     await box.fill('Am 126;ha'); assert((await p.locator('.sug button').allInnerTexts()).includes('harp:')); await box.fill('Am 126;bass:0 '); assert((await p.locator('.sug button').allInnerTexts()).includes('x8')); await shot('words');
     await box.fill('minuet'); await box.fill(''); await type('lines'); await shot('lines'); assert((await p.locator('.log button.link').count()) >= 12);
