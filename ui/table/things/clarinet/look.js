@@ -6,7 +6,7 @@
 // comes from +x and the right hand from -x. A place on it is an angle about the pipe (0 in front) and a height.
 (function () {
 'use strict';
-const PI = Math.PI, LOW = 4, TOP = 70, LONG = TOP - LOW, JAR = 9.6, H = 62, BLACK = [0.040, 0.036, 0.040], CANE = [0.80, 0.63, 0.33], SILVER = [0.95, 0.95, 0.97], TAP = [-12.2, H + 5, 0];
+const PI = Math.PI, LOW = 4, TOP = 70, LONG = TOP - LOW, JAR = 9.6, H = 62, BLACK = [0.040, 0.036, 0.040], CANE = [0.80, 0.63, 0.33], SILVER = [0.70, 0.71, 0.74], TAP = [-12.2, H + 5, 0];
 // the joints, from the bell up: where the bell, the lower joint, the upper joint and the barrel end
 const JOINT = [LOW, 14.4, 34.9, 56.1, 62.7];
 // what a key is told by, a bit each (Clarinet.h Does)
@@ -45,7 +45,14 @@ const FINGERS = [
 ];
 /** how far a thing at p turns about its rod, to be so much further out along n */
 const swing = (p, n, far) => far / (-p[2] * n[0] + p[0] * n[2]), hinge = q => place(q.ha, wide(q.rod[0] + 2) + 0.55, 0);
-const parts = t => Math.round(t.at('PARTS') / 100 * 3), face = t => LOW + (t.told.length ? t.eased(3) : t.v('WATER'));
+// what the engine says of a dial's part. While it rests (the song stands still, so it says the same again) it is where a hand has just put it
+const live = (t, id, i, most, speed) => {
+  const to = Math.min(most, t.v(id)), q = (t.keep.live ||= {})[id] ||= { to, quiet: 0 }; if (!t.told.length) return to;
+  const said = t.told.join(); if (to !== q.to) { q.to = to; q.hand = true; } if (said !== q.said) { q.said = said; q.quiet = 0; } else q.quiet += t.dt;
+  if (Math.abs(t.told[i] - to) < 0.3) q.hand = false; if (!q.hand || q.quiet < 0.3) { q.at = null; return t.eased(i); }
+  q.at ??= t.eased(i); return (q.at += Math.max(-speed * t.dt, Math.min(speed * t.dt, to - q.at)));
+};
+const parts = t => Math.round(t.at('PARTS') / 100 * 3), face = t => LOW + live(t, 'WATER', 3, 60, 60);
 
 S88TableLook('clarinet', {
   ends: { in: [[-6, 84, 0]], out: [[10.5, 1, 4]] }, front: true,
@@ -110,12 +117,12 @@ S88TableLook('clarinet', {
     const joint = (n, now) => {
       if (n === 0) { P.part('bell', 'lacquer', BLACK); P.part('lip', 'metal', 'steel'); P.part('ferrule', 'metal', 'steel', { y: JOINT[1] - 0.6 }); return; }
       if (n === 3) { P.part('barrel', 'lacquer', BLACK); for (const y of [JOINT[3] + 0.5, JOINT[4] - 0.5]) P.part('ferrule', 'metal', 'steel', { y }); return; }
-      P.part(n === 1 ? 'lower' : 'upper', 'lacquer', BLACK); P.part('rims' + n, 'lacquer', BLACK); P.part('holes' + n, 'flat', 'black'); P.part('posts' + n, 'metal', SILVER); P.part(n === 1 ? 'ferrule' : 'narrow', 'metal', 'steel', { y: JOINT[n + 1] - 0.5 }); if (n === 1) P.part('ferrule', 'metal', 'steel', { y: JOINT[1] + 0.5 });
+      P.part(n === 1 ? 'lower' : 'upper', 'lacquer', BLACK); P.part('rims' + n, 'lacquer', BLACK); P.part('holes' + n, 'flat', 'black'); P.part('posts' + n, 'enamel', SILVER); P.part(n === 1 ? 'ferrule' : 'narrow', 'metal', 'steel', { y: JOINT[n + 1] - 0.5 }); if (n === 1) P.part('ferrule', 'metal', 'steel', { y: JOINT[1] + 0.5 });
       for (const [name, q] of Object.entries(RODS)) if (q.on === n) {
         const pressed = go(name, now & q.down ? 1 : 0), h = hinge(q), [a, y] = (q.pads || q.plates)[0], p = minus(place(a, wide(y) + 0.3, 0), [h[0], 0, h[2]]), off = q.up ? 1 - pressed : q.open ? pressed : -pressed; // (a plate goes in, and what it is joined to with it)
-        P.in({ x: h[0], z: h[2], turn: swing(p, place(a, 1, 0), 0.34) * off }, () => { P.part('rod_' + name, 'metal', SILVER); for (const [a, y, r] of q.pads || []) if (r > 0.6) { const c = minus(place(a, wide(y) + 0.17, y), [h[0], 0, h[2]]); P.part('under', 'felt', 'paper', { x: c[0], y, z: c[2], turn: -a, roll: PI / 2, size: [r * 0.95, 1, r * 0.95] }); } });
+        P.in({ x: h[0], z: h[2], turn: swing(p, place(a, 1, 0), 0.34) * off }, () => { P.part('rod_' + name, 'enamel', SILVER); for (const [a, y, r] of q.pads || []) if (r > 0.6) { const c = minus(place(a, wide(y) + 0.17, y), [h[0], 0, h[2]]); P.part('under', 'felt', 'paper', { x: c[0], y, z: c[2], turn: -a, roll: PI / 2, size: [r * 0.95, 1, r * 0.95] }); } });
       }
-      if (n === 2) for (const [name, q] of Object.entries(ROCKS)) { const c = place(q.a, wide(q.y) + 0.5, q.y); P.in({ x: c[0], y: c[1], z: c[2], turn: -q.a, roll: 0.34 / (q.pad[0] - q.y) * go(name, now & q.down ? 1 : 0) }, () => P.part('rock_' + name, 'metal', SILVER)); }
+      if (n === 2) for (const [name, q] of Object.entries(ROCKS)) { const c = place(q.a, wide(q.y) + 0.5, q.y); P.in({ x: c[0], y: c[1], z: c[2], turn: -q.a, roll: 0.34 / (q.pad[0] - q.y) * go(name, now & q.down ? 1 : 0) }, () => P.part('rock_' + name, 'enamel', SILVER)); }
     };
     // ---- the pipe, and what was taken off it beside the jar
     P.in({ y: shake * 0.3 }, () => {

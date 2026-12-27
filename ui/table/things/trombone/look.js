@@ -18,8 +18,15 @@ const along = (f, far) => {
   if (s <= parts[0]) return [IN, TOP - s, 0]; s -= parts[0]; if (s <= parts[1]) { const a = PI + s / r1; return [IN + r1 + Math.cos(a) * r1, low + Math.sin(a) * r1, 0]; }
   s -= parts[1]; if (s <= parts[2]) return [OUT, low + s, 0]; s -= parts[2]; if (s <= parts[3]) { const a = PI - s / r2; return [OUT + r2 + Math.cos(a) * r2, ARCH + Math.sin(a) * r2, 0]; } return [BELL, ARCH - (s - parts[3]), 0];
 };
-const parts = t => Math.round(t.at('PARTS') / 100 * 3), mute = t => Math.round(t.at('MUTE') / 25), pulled = t => { const semis = t.told.length ? t.eased(0) : t.v('SLIDE'); return out(Math.max(0, semis)); };
-const face = t => RIM + (t.told.length ? t.eased(6) : Math.min(26, t.v('WATER'))), swing = t => (t.told.length > 5 && t.v('HAMMER') > 0 && parts(t) % 2 === 0 ? t.stroke(0.085) : 1) * BACK;
+// what the engine says of a dial's part. While it rests (the song stands still, so it says the same again) it is where a hand has just put it
+const live = (t, id, i, most, speed) => {
+  const to = Math.min(most, t.v(id)), q = (t.keep.live ||= {})[id] ||= { to, quiet: 0 }; if (!t.told.length) return to;
+  const said = t.told.join(); if (to !== q.to) { q.to = to; q.hand = true; } if (said !== q.said) { q.said = said; q.quiet = 0; } else q.quiet += t.dt;
+  if (Math.abs(t.told[i] - to) < 0.3) q.hand = false; if (!q.hand || q.quiet < 0.3) { q.at = null; return t.eased(i); }
+  q.at ??= t.eased(i); return (q.at += Math.max(-speed * t.dt, Math.min(speed * t.dt, to - q.at)));
+};
+const parts = t => Math.round(t.at('PARTS') / 100 * 3), mute = t => Math.round(t.at('MUTE') / 25), pulled = t => out(Math.max(0, live(t, 'SLIDE', 0, 99, 14)));
+const face = t => RIM + live(t, 'WATER', 6, 26, 60), swing = t => (t.told.length > 5 && t.v('HAMMER') > 0 && parts(t) % 2 === 0 ? t.stroke(0.085) : 1) * BACK;
 /** a place on the haft, so far from its pin, as it is swung */
 const haft = (far, a) => { const x = Math.sin(a) * far, y = -Math.cos(a) * far, Y = y * Math.cos(ASIDE), z = y * Math.sin(ASIDE), c = Math.cos(LEAN), s = Math.sin(LEAN); return [PIN[0] + x * c - Y * s, PIN[1] + x * s + Y * c, PIN[2] + z]; };
 S88TableLook('trombone', {
