@@ -32,6 +32,7 @@ Need libNeed(int type, double sr) {
     case INS_GRANULAR: return kb(1830, 1700, sr);
     case INS_POST: return kb(4000, 2700, sr);
     case INS_FURNACE: return kb(740, 520, sr); // (its loop, 1.2 s, and three combs)
+    case INS_SAWMILL: { double n = 1 << 18; while (n < sr * 5.4) n *= 2; return { size_t(n * 8) + 40 * KB, size_t(n * 8) }; } // (its ring is a power of two)
     default: return kb(24, 8, sr);
     }
 }

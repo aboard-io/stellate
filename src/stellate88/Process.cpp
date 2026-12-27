@@ -1037,6 +1037,10 @@ void Engine::Near::held(int track, uint64_t* keys) const {
     if (track < 0 || track >= e.cur->song.nTracks) return;
     for (int i = 0; i < numVoices; ++i) { const Voice& v = e.voices[size_t(track * numVoices + i)]; if (v.on && v.held && v.note >= 0 && v.note < 128) keys[v.note >> 6] |= 1ull << (v.note & 63); }
 }
+/** where the song's loop begins and how long it is, for what must know the bar (not while it stands still) */
+static void loopOf(const Song& s, int mode, Clock& c) {
+    if (c.running && mode == 1 && s.loop[1] > s.loop[0]) { c.from16 = s.loop[0] * 16.0; c.turn16 = (s.loop[1] - s.loop[0]) * 16.0; }
+}
 void Engine::lendTrack(int t, int i0, int i1) {
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode != MODE_DRUMS || !padSplit[t]) return;
@@ -1046,6 +1050,7 @@ void Engine::lendTrack(int t, int i0, int i1) {
     sendsAt(sl, sr2, i0);
     Clock clk;
     clk.inc16 = 1 / s16(); clk.pos16 = playing ? spanP0 + i0 / spanSps : free16 + i0 * clk.inc16; clk.bpm = bpmSong; clk.sr = sr; clk.running = playing;
+    loopOf(cur->song, mode, clk);
     const bool off = shut(t);
     const std::vector<Patch>& kit = tr.kitOf(trk[size_t(t)].snd);
     for (int p = 0; p < padsMade(t); ++p) {
@@ -1174,6 +1179,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     clk.bpm = bpmSong;
     clk.sr = sr;
     clk.running = playing;
+    loopOf(S, mode, clk);
     if (tapBank.active()) tapBank.setClock(clk.pos16, clk.inc16);
     const float* color = consoleRamp.render(consoleControl.data(), n, S.mix.consoleOn ? S.mix.consoleDrive : 0.f, sr);
     std::fill_n(mainL, n, 0.f);
@@ -1378,6 +1384,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const uint32_t dice = k == 0 ? hash32(S.seed, uint32_t(t), 0x1A5u) : hash32(S.seed, uint32_t(t), 0x1A5u + uint32_t(k));
                 Part<PdcLine>* kl = &own.at->key;
                 const int kd = pdc.comp ? late : 0;
+                tctx.late = late;
                 late += insertLatency(own, S, sr);
                 if (auto es = outsideOf(own)) {
                     if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
@@ -1434,7 +1441,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     if (insWatch && insertWide(own.type) && st.insertNowCount < 8) {
                         auto& now = st.insertNow[st.insertNowCount++];
                         now.track = t; now.slot = k; now.mix = own.mix;
-                        now.count = insertCapacity;
+                        now.count = insertKnobs(own.type);
                         std::copy_n(own.p, now.count, now.p);
                         ip->bandMeters(now.p + now.count);
                         now.count += 16;
@@ -1449,7 +1456,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 if (insWatch && st.insertNowCount < 8) {
                     auto& now = st.insertNow[st.insertNowCount++];
                     now.track = t; now.slot = k; now.mix = is.mix;
-                    now.count = insertWide(own.type) ? insertCapacity : 16;
+                    now.count = insertWide(own.type) ? insertKnobs(own.type) : 16;
                     std::copy_n(is.p, now.count, now.p);
                     if (insertWide(own.type)) {
                         ip->bandMeters(now.p + now.count);
@@ -1740,6 +1747,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const float* keyPtr = keyOf(slot, gL, gR, &slot.at->key, kd);
                 FxCtx gctx = songCtx;
                 gctx.side = sideOf(slot, &slot.at->key, kd);
+                gctx.late = kd;
                 p->routed(insertDry.data(), insertLatency(slot, S, sr), slot, gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &gctx, keyPtr, sink);
                 if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, keyPtr, sink);
                 if (gInsWatch && insertWide(slot.type) && st.insertNowCount < 8) {
@@ -1747,7 +1755,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     now.track = -1 - g;
                     now.slot = k;
                     now.mix = slot.mix;
-                    now.count = insertCapacity;
+                    now.count = insertKnobs(slot.type);
                     std::copy_n(slot.p, now.count, now.p);
                     p->bandMeters(now.p + now.count);
                     now.count += 16;
@@ -1886,6 +1894,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             key = keyOf(slot, mainL, mainR, &slot.at->key, late);
             FxCtx mctx = songCtx;
             mctx.side = sideOf(slot, &slot.at->key, late);
+            mctx.late = late;
             p->routed(insertDry.data(), insertLatency(slot, S, sr), slot, mainL, mainR, n, clk, hash32(S.seed, 90u, 0x1A5u + uint32_t(k)), &mctx, key, sink);
             late += pdc.comp ? insertLatency(slot, S, sr) : 0;
         } else if (p != nullptr && slot.type == INS_PITCHFIX) p->process(slot, mainL, mainR, n, clk, 0);
@@ -1897,7 +1906,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (watch) tapBank.capturePost(place, mainL, mainR, n, key, sink);
         if (watch && insertWide(slot.type) && p != nullptr && st.insertNowCount < 8) {
             auto& now = st.insertNow[st.insertNowCount++];
-            now.track = -1 - numBuses; now.slot = k; now.mix = slot.mix; now.count = insertCapacity;
+            now.track = -1 - numBuses; now.slot = k; now.mix = slot.mix; now.count = insertKnobs(slot.type);
             std::copy_n(slot.p, now.count, now.p);
             p->bandMeters(now.p + now.count);
             now.count += 16;

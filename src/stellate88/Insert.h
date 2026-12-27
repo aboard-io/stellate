@@ -33,7 +33,7 @@ namespace tabletop { class Unit; }
 namespace fourth { class Unit; }
 
 // Musical time across a block: pos16 at its first sample, inc16 sixteenths per sample
-struct Clock { double pos16 = 0, inc16 = 0, bpm = 120, sr = 48000; bool running = false; };
+struct Clock { double pos16 = 0, inc16 = 0, bpm = 120, sr = 48000; bool running = false; double from16 = 0, turn16 = 0; }; // (from16, turn16: FxCtx)
 
 // the dynamics inserts' parameters (0..100 each, as the slot stores them) in their units, and the compressor's gain
 // computer (its static curve: a soft knee), for Insert.cpp and the tests
@@ -159,9 +159,9 @@ public:
         audition = mode >= 2 && mode <= 9 ? mode - 2 : -1;
     }
     // A watched EQ row ends with eight gain changes and eight detector peaks (dBFS).
-    // A watched FURNACE's: what goes in and out of each stage, its loop, its reduction (Furnace.h, METERS).
+    // A watched FURNACE's: what goes in and out of each stage, its loop, its reduction (Furnace.h, METERS). A SAWMILL's: Sawmill.h.
     void bandMeters(float* dst) const {
-        if (type == INS_FURNACE) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) f->meters(dst); return; }
+        if (fxl::isLib(type)) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) f->meters(dst); return; }
         for (int b = 0; b < 8; ++b) {
             dst[b] = surgical ? surgical->move(b) : 0;
             dst[8 + b] = surgical ? surgical->level(b) : -120;

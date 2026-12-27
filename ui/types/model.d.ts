@@ -282,6 +282,7 @@ interface S88Model {
   /** an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or one that does not compile) */
   insertCost(song: { micro?: MicroProg[] } | null | undefined, x: { type?: string; prog?: number; mode?: number } | null | undefined): number;
   /** FURNACE's price, by what is on, in cycles a sample */ furnaceCost(p: number[]): number;
+  /** SAWMILL's price, by what its pieces need */ sawmillCost(p: number[]): number;
   dspLoad(song: { buses?: any[]; micro?: MicroProg[]; tracks?: { inserts?: ({ on?: number; type?: string; prog?: number } | null)[] }[] }): DspLoad;
   FX_SYNC: Record<string, string>; ECHO_SYNC: string[]; heldTime(type: string, name: string, bpm: number, p?: number[]): string; RATE_SYNC: string[];
   FIR_PRESETS: number[][];
