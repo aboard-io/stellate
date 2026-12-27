@@ -755,6 +755,8 @@ fourth-start-fourth = Every fourth bar
 # What stands on the Fourth Hand's plate to begin with.
 fourth-start-breath = Two breaths
 # What stands on the Fourth Hand's plate to begin with.
+fourth-start-harp = Rolling chords
+# What stands on the Fourth Hand's plate to begin with.
 fourth-start-empty = Empty plate
 # A sound of the SEXTANT.
 sextant-p-glass-tines = Glass Tines

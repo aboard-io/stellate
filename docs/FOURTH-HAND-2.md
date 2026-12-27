@@ -118,7 +118,7 @@ be asked before, in `tests/s88fourth.cpp`, `tests/fourth-hand.test.mjs`, `tests/
 - A plate that is changed as it plays goes on from where it is, under a finger too. Bellows shut, and a posted note ends as its own wheel says.
 - A tap in the palette finds its place in under 30 ms; it took 3 to 12 seconds.
 - The drums: a kick with a knock, a snare with wires, cymbals that ring higher, less noise. No two strokes are alike, by how far
-  off its middle the wheel stands. The two breaths meet. The nine starts lie between −23.0
+  off its middle the wheel stands. The two breaths meet. The ten starts lie between −23.0
   and −23.6 LUFS.
 - On a phone the weight hangs in the first view, the foot is never covered, and the card folds.
 
@@ -149,12 +149,16 @@ A third reading had ten more. Each is now a rule that holds for many machines ma
   neither says Edited.
 - **The rod finds the effect it is on**, whatever places are empty before it. The ninth as well as the first. All of a track's effects are heard, not two.
 - **The sound and the song hold the same** in whatever order things load while others are changed.
-- **A clutch slips before it holds.** Its faces pass on no more than its grip, so what it drives is late to come up to speed: 0.8 of a
-  sixteenth with one light wheel, 1.2 with three heavy ones, 2.5 with a weak grip. Then a heart piece draws it true, so nothing drifts,
+- **A clutch slips before it holds.** Its faces pass on no more than its grip, so what it drives is late to come up to speed: 0.4 of a
+  sixteenth with one light wheel, 0.9 with three heavy ones, 1.3 with a weak grip. Then a heart piece draws it true, so nothing drifts,
   and each time is as the last. It rubs and knocks quietly, by itself some 20 dB under a machine; its face glows, and its pin and notch
   stand apart. Grip is a new setting of its card. Under a load past its grip it slips again.
+- **Rolling chords** is a new machine to start from, `harp`: a step wheel moves the box a quarter of the way round twice a bar, so it
+  rolls a chord in a sixteenth and lets it ring. A star now rubs on the hub that locks it; it had swung to and fro and plucked again.
 - On a phone the steps come first on the card, all in view, and the card takes half the screen, not two thirds. A finger scrolls over
   them and writes nothing; held on a hit it sets how hard, and along the row it paints.
+
+![Rolling chords: a step wheel moves the box](fourth/harp.jpg)
 
 ## What is not done
 
@@ -162,8 +166,9 @@ A third reading had ten more. Each is now a rule that holds for many machines ma
   picture, until it has physics of its own.
 - **The rod** moves the controls of its own track, and of tracks that have no machine of their own, only when the machine is a
   track's instrument. In a rack or in the lab it turns and moves nothing.
-- **Left of the second reader's:** step wheels, ovals and adders rub nothing; no machine to start
-  from has a step wheel; the pitch lock is by semitones; below its steps the hammer's card has to be scrolled.
+- **Left of the second reader's:** ovals and adders rub nothing; three hard
+  hammers on small wheels behind a clutch may strike half a step otherwise if the song is begun just before, and a weak grip may lose blows; a heavy wheel runs up to a twentieth of a turn past
+  a step wheel's stop, so a pin that stands just there may pluck twice; the pitch lock is by semitones; below its steps the hammer's card has to be scrolled.
 - **What is written is the round that goes on.** A step wheel that starts in the middle of its swing strikes a little less the first
   time; the notes strike as later, and what comes just before the first step is struck with it when the song starts.
 - **In a rack** a part cannot be given to a track, and the box's notes are changed by numbers in the plain view. On a phone the
