@@ -132,7 +132,8 @@ async function visit(width) {
   const t = await p.evaluate(() => window.S88.song.tracks.findIndex(x => x.mode === 3));
   assert(t >= 0);
   const kits = await cmd('library.alike', { t });
-  assert(kits.items.length > 5 && kits.items.every(x => x.id.startsWith('kits:')), JSON.stringify(kits).slice(0, 300));
+  assert(kits.items.length > 5);
+  assert.deepEqual(kits.items.map(x => x.id).filter(x => !x.startsWith('kits:')), [], 'kits only');
   const drum = await cmd('library.alike', { t, pad: 0 });
   assert(drum.items.length > 10 && !drum.items.some(x => x.id.startsWith('kits:')));
   await near();

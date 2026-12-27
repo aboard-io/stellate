@@ -161,7 +161,7 @@ While the letters are on, they only play notes and do not work as shortcuts. **K
 - The song's own key is there from the start, so a quick sketch has no wrong notes in it.
 - **Chords** gives only the notes of the chord that is playing. The rows change where the harmony does, so a tune drawn over them fits.
 - **Pure ratios**, and scales from around the world, have notes that lie between two keys. The note is written on a key and bent to its place.
-- **Every key** lets you put a note anywhere: use it for a passing note.
+- **Chromatic** lets you put a note anywhere: use it for a passing note.
 
 Notes that are there already stay where they are. To see only the rows you can use, choose **On the lines** under **View**.
 It is the same lock that the [Handwriting](studios.md#handwriting) sheet draws on.
@@ -217,7 +217,7 @@ With several notes chosen, the settings work on all of them.
 
 A pattern has between 1 and 256 steps. Patterns of different lengths can play together, and each one repeats at its own length.
 
-The button beside **Snap** shows the length. Press it to choose **1 bar**, **2 bars** or **4 bars**. **Twice as long** in the same menu repeats the notes in the second half. The command [`pattern.len`](ref/cmd-pattern.md#pattern-len) sets any number of steps.
+The button beside **Snap** shows the length. Press it to choose **1 bar**, **2 bars** or **4 bars**. **Double length** in the same menu repeats the notes in the second half. The command [`pattern.len`](ref/cmd-pattern.md#pattern-len) sets any number of steps.
 
 ## One pattern in several parts
 
@@ -226,7 +226,7 @@ A pattern often plays in several parts of the song, and a change in one part cha
 To change one part alone:
 
 1. Click the name of the part.
-2. Press **Make this one different** on the tab **Clip**. On a phone it is in the menu of the length.
+2. Press **Make unique** on the tab **Clip**. On a phone it is in the menu of the length.
    The part gets a copy of the pattern.
 3. Change the notes.
    The other parts stay as they were.

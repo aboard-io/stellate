@@ -51,10 +51,10 @@ Table: The menu of a track
 | Item | Function |
 | --- | --- |
 | **Edit sound** | Opens the controls of the sound. |
-| **Replace instrument…** | Opens the Library at the sounds. |
+| **Replace instrument…** | Opens the Library at the sounds. On a drum track it is **Replace kit…**. |
 | **Find similar sounds** | Finds the sounds in the Library that are most like this one. |
 | **MIDI to…** | Sends the notes of the track to another track's instrument. |
-| **Automate…** | Draws [a line](automation.md) that moves a control during the song. |
+| **Add automation…** | Draws [a line](automation.md) that moves a control during the song. |
 | **Microphone…** | Places a microphone in front of the sound. |
 | **Rename…** | Changes the name. |
 | **Duplicate** | Adds a copy of the track, with its notes and its sound. |

@@ -228,20 +228,19 @@ function removeTrack(el, t) {
 }
 /** the sounds like what track T plays; on drums, like the drum that is chosen too */
 const alikeItems = t => {
-  const tr = S().tracks[t], pad = tr.mode === 3 && U.t === t && tr.kit[U.pad], k = U.pad, go = a => () => C.exec('library.alike', { t, ...a });
+  const tr = S().tracks[t];
   if (!A.shelves?.alike || tr.mode === 4 && !tr.clips?.length) return [];
-  return [{ label: tr.mode === 3 ? msg('alike-kits-like-this') : msg('alike-sounds-like-this'), go: go(tr.mode === 4 ? { clip: 0 } : {}) },
-    pad && { label: msg('alike-find-like', { name: padsOf(tr)[k] }), go: go({ pad: k }) }].filter(Boolean);
+  return [{ label: tr.mode === 3 ? msg('alike-kits-like-this') : msg('alike-sounds-like-this'), go: () => C.exec('library.alike', { t, ...tr.mode === 4 ? { clip: 0 } : {} }) }];
 };
 /** the rooms a track has: its instrument as large as the page and what it is made of, or its recordings */
 const trackRooms = t => (S().tracks[t].mode === 4 ? [{ room: true, label: msg('clips-record-and-edit'), go: () => LENT.enter('room:recording') }] : window.S88DawVoice.items(LENT, t))
   .filter(x => x.room).map(x => ({ ...x, go: () => { TR.choose(t); x.go(); } }));
 const trackMenu = (el, t) => {
-  const { tracks } = S(), tr = tracks[t], to = msg('daw-name');
+  const { tracks } = S(), tr = tracks[t], to = msg('daw-name'), drums = tr.mode === 3;
   const move = by => () => { U.t = t + by; act('track.move', { from: t, to: t + by }); };
   menu(el, [
     ...LENT.enter ? trackRooms(t) : [],
-    { label: msg('daw-change-the-sound-item'), go: () => { U.t = t; paint(); U.toSounds(); } },
+    { label: drums ? msg('daw-replace-kit') : msg('daw-change-the-sound-item'), go: () => { U.t = t; paint(); U.toSounds(); } },
     ...alikeItems(t),
     { label: msg('midi-to') + '…', go: () => TR.midiMenu(el, t) },
     { label: msg('daw-change-over-the-song'), go: () => X.laneMenu(el, t) },

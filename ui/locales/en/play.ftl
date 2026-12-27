@@ -17,6 +17,8 @@
 
 decks-a-new-song-by-genre = New song by genre
 decks-this-song = This song
+# Songs between two tempos: 100–109 bpm
+decks-tempos = { $from }–{ $to } bpm
 decks-a-song-for-deck = A song for deck { $value }
 decks-b-is-ahead-of-a-hold = B is ahead of A. Hold it back.
 decks-b-is-behind-a-push-it = B is behind A. Push it on.
@@ -777,7 +779,7 @@ synthbook-number-price-is = { $percent }% of a processor
 synthbook-number-score = Beside recordings
 synthbook-number-score-is = partials { $decibels } dB apart, on average
 # In a list of what can be done with a sound: opens its page in the Synth Book.
-synthbook-its-record = In the Synth Book
+synthbook-its-record = Open in Synth Book
 
 ## Drone machine
 

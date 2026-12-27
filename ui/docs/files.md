@@ -24,7 +24,7 @@ Table: The ways to keep a song
 | --- | --- | --- |
 | **Save** | The song in this browser, under Songs, Yours in the Library. | As you work. |
 | **Save as…** | Another one there, under another name. | For versions of a song. |
-| **Save as image** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
+| **Save as disk** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
 | **Copy a link** | An address that holds the song. | To send a small song in a message. |
 
 > **Warning:** A link does not have the recordings of the song. A disk has them.
@@ -57,7 +57,7 @@ Table: The menu of the song
 | **Rename…** | Changes the name of the song. |
 | **Previous versions…** | Opens the song as it was before. |
 | **Export…** | Opens [the Export room](exporting.md). |
-| **Save as image** | Saves the picture that holds the song. |
+| **Save as disk** | Saves the picture that holds the song. |
 | **Copy link** | Copies the address that holds the song. |
 | **Chords**, **Perform**, **Video** | Open that tab under the song. |
 | **Start page** | Shows the choices that the page began with. |
@@ -95,7 +95,7 @@ To open a saved song:
 
 ## Saving a disk and opening it
 
-To save a song as a disk, choose **Save as a disk** in the menu of the song. The browser saves a picture with the name of the song. The dots on its label are the song.
+To save a song as a disk, choose **Save as disk** in the menu of the song. The browser saves a picture with the name of the song. The dots on its label are the song.
 
 To open a disk:
 

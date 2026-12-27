@@ -71,7 +71,7 @@ A value with a slash is a ratio, and a number is a size in cents. If a word does
 
 ## Tuning from another pitch
 
-Most instruments tune A to 440 hertz. **Tuned from** moves the whole song, so that you can play with an old recording, an organ or a choir. Drag it, press a common pitch such as **A 415** for baroque music, or type `C 256`. The pitch is beside the key at the top of the page.
+Most instruments tune A to 440 hertz. **Reference pitch** moves the whole song, so that you can play with an old recording, an organ or a choir. Drag it, press a common pitch such as **A 415** for baroque music, or type `C 256`. The pitch is beside the key at the top of the page.
 
 ## Tunings with more or fewer keys
 

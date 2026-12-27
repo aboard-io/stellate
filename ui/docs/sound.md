@@ -153,7 +153,7 @@ To build a sound from operators:
    The tone changes at the next note.
 7. Do the same for the other layers.
 
-The [Script room](#room:script/in) has every value of the sound as text. **This song, as a script** in its menu **More** writes the open song as a script, and the sound of a track is under its name, as `patch`. Change it and click **Run on the song**.
+The [Script room](#room:script/in) has every value of the sound as text. **New from song** in its menu **More** writes the open song as a script, and the sound of a track is under its name, as `patch`. Change it and click **Run on the song**.
 
 This is a patch of four operators in TWO PAIRS:
 

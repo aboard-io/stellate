@@ -64,7 +64,7 @@ assert.equal(api.t('app-play'), 'Play');
 assert.equal(api.missing.get('ur/app-play'), 1);
 assert.equal(api.t('unknown'), 'unknown');
 assert.ok(api.t('app-use-on', { name: 'A' }).includes('\u2068A\u2069'));
-assert.equal(labels.METER_PRESETS[0].label(), '4/4 Common');
+assert.equal(labels.METER_PRESETS[0].label(), '4/4');
 assert.equal(labels.noteName(60), 'C4');
 
 const element = () => ({

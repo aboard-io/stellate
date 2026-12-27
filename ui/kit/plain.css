@@ -146,7 +146,6 @@
 /* the lock that a pitch is drawn to (ui/lock-pick.js) */
 .lock-row { display: flex; gap: 6px; flex: 1 1 auto; align-items: center; min-width: 0 }
 .lock-b { min-width: 0; flex: 0 1 auto } .lock-b small { color: var(--pl-soft); font-size: 14px; font-weight: 500 } .lock-b > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis }
-.pl .pl-pop > button.lock-own { flex-wrap: wrap; row-gap: 0 } .pl-pop > button.lock-own em { flex: 1 0 100%; font-style: normal; font-weight: 500; font-size: 14px; color: var(--pl-soft); white-space: normal }
 
 /* a line that is typed: chords (ui/chord-flow.js), a tuning (ui/tuning-ui.js) */
 .ch-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: end; padding: 0 0 6px }

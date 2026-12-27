@@ -46,7 +46,7 @@ Table: The controls of the editor
 | **Smooth bass** | Minimises the total distance the bass moves and lists the chords it changed. The first chord and any custom bass notes stay as you set them. |
 | **Notes** | Shows a line for each note so you can follow it into the next chord. |
 | **Known progressions** | Replaces the current chords with a progression such as a 12-bar blues. |
-| **Different chords for** and the part name | Makes a separate copy for this part. You’ll see this option when other parts share its chords. |
+| **Make unique** | Makes a separate copy for this part. You’ll see this option when other parts share its chords. |
 | **Length** | Sets the number of beats for this chord. |
 | **Lowest note** | Chooses which chord note to put in the bass. This sets the inversion. |
 | **Kind** | Sets the chord type, such as **Major 7** or **Sus 4**. See [The chord qualities](ref/ref-chords.md) for the notes in each type. |
@@ -79,7 +79,7 @@ Press a card to add the chord. Choose **Change** followed by the selected chord�
 ## Writing a progression
 
 1. Press a chord in the part you want to edit.
-2. If you see **Different chords for** followed by the part name, press it to leave the other parts alone.
+2. If you see **Make unique**, press it to leave the other parts alone.
 3. Under **What could come next**, choose **Add after** and the chord name. Press a card to insert the next chord and select it.
 4. Keep choosing cards to build the progression.
 5. Press **Loop chords**. Listen to the change from the last chord back to the first as well.

@@ -87,7 +87,7 @@ Table: A song that is missing
 
 To move a song out of a browser where you found it:
 
-1. Choose **Save as a disk** in the menu of the song.
+1. Choose **Save as disk** in the menu of the song.
 2. Go to the browser where you want the song.
 3. Choose **Open a file** in the menu of the song.
    The browser asks for the file.

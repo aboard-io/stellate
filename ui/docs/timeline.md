@@ -93,8 +93,8 @@ Table: The menu of a part
 | **Duplicate** | Puts in a copy after this one that you can change alone. |
 | **Duplicate linked** | Puts the same part in again after this one. A change to one changes both. |
 | **Move earlier**, **Move later** | Move the part one place. |
-| **Chords…** | Opens the chords of the part in the editor under the song. |
-| **Transition…** | Opens the transitions at the end of the part. |
+| **Edit chords…** | Opens the chords of the part in the editor under the song. |
+| **Edit transition…** | Opens the transitions at the end of the part. |
 | **Delete** | Takes the part out of the song. |
 
 ## Building the form of a song
@@ -129,7 +129,7 @@ A track does not have to play in every part. Where it is silent, its row is empt
 To take a track out of a part:
 
 1. Click the block of the track in that part with the right button.
-2. Choose **Remove**.
+2. Choose **Delete**.
    The place in the row becomes empty. The notes stay on the track.
 
 To bring it in again:
@@ -176,7 +176,7 @@ Tap the number in the bar on each beat, or press **F8**. Two taps set the tempo.
 Keep tapping to steady it. Miss a beat or pause to start again.
 One **Undo** takes back the run. A recording locked to the bars follows the change.
 
-To tap with a pad, open the arrow beside the number and choose **Choose a MIDI pad for tempo**.
+To tap with a pad, open the arrow beside the number and choose **Assign tap pad**.
 Strike the pad once to choose it. From then on it sets the tempo instead of playing a note.
 Use the same menu to give the pad back.
 

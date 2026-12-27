@@ -497,13 +497,14 @@ daw-bass = Bass
 daw-before-the-effects = Before the effects
 daw-bright = Cutoff
 daw-change = Change { $name }
-daw-change-over-the-song = Automate…
+daw-change-over-the-song = Add automation…
 daw-change-the-kit = Change the kit
 daw-change-the-sound = Replace instrument
 daw-change-the-sound-item = Replace instrument…
+daw-replace-kit = Replace kit…
 daw-chord-major = Major
 daw-chord-minor = Minor
-daw-chords = Chords…
+daw-chords = Edit chords…
 daw-chords-transitions-feel-tempo-video-and = Chords, transitions, feel, tempo, video and changes over
     the song
 daw-chorus = Chorus
@@ -726,7 +727,7 @@ daw-track-pattern = { $state ->
         [empty] { $name } in { $part }, nothing yet
        *[other] { $name } in { $part }, { $pattern }
     }
-daw-transition = Transition…
+daw-transition = Edit transition…
 daw-tune = Tune
 daw-undo-brings-your-mix-back = { $name }. Undo brings your mix back
 # What a part of the song with no name is called.
@@ -1296,7 +1297,7 @@ harmony-chords = Chords
 harmony-chords-along-the-part = Chords along the part
 harmony-chords-that-fit = Chords that fit
 harmony-circle-of-fifths = Circle of fifths
-harmony-different-chords-for = Different chords for { $part }
+harmony-different-chords-for = Make unique
 harmony-does-hears-it = Only hear it
 harmony-edge = Drag to make it longer or shorter
 harmony-effect-away = Move on
@@ -1559,17 +1560,17 @@ meter-aksak322 = 7/8 Aksak (3+2+2)
 meter-aksak98 = 9/8 Aksak (2+2+2+3)
 meter-clave32 = 16/16 Son Clave (3+3+4+2+4)
 meter-cycle = { $cycle } { $grouping }
-meter-free-pulse = Unmetered (Free pulse)
+meter-free-pulse = Free time
 meter-free-short = Free
-meter-menu = Time signature & cycle…
-meter-standard34 = 3/4 Waltz
-meter-standard44 = 4/4 Common
+meter-menu = Time signature…
+meter-standard34 = 3/4
+meter-standard44 = 4/4
 meter-standard54 = 5/4 (3+2)
-meter-standard68 = 6/8 Compound (3+3)
+meter-standard68 = 6/8
 meter-tala-jhaptal = Jhaptal (2+3+2+3)
 meter-tala-rupak = Rupak (3+2+2)
 meter-tala-teental = Teental (4+4+4+4)
-meter-title = Time signature & cycle
+meter-title = Time signature
 meter-tresillo = 8/8 Tresillo (3+3+2)
 
 ## Mixer
@@ -1712,11 +1713,11 @@ moving-going-round = Going round
 moving-how-far = How far, { $what }
 moving-how-many-ticks = How many ticks
 moving-kinds-envelopes = Envelopes
-moving-kinds-every-layer = Every layer
+moving-kinds-every-layer = All layers
 moving-kinds-filter = Filter
 moving-kinds-grit = Grit
-moving-kinds-its-effects = Its effects
-moving-kinds-level-and-place = Level and place
+moving-kinds-its-effects = Insert effects
+moving-kinds-level-and-place = Level and pan
 moving-kinds-loudness = Loudness
 moving-kinds-shared-effects = Shared effects
 moving-kinds-speech = Speech
@@ -1788,7 +1789,7 @@ moving-ticks-pulse-width = Pulse width
 moving-ticks-tone-or-noise = Tone or noise
 # A slow wave that moves a setting.
 moving-wave = LFO { $index }
-moving-what-it-moves = What it moves
+moving-what-it-moves = Destination
 moving-what-moves-it = What moves it
 moving-what-moves-what = What moves what
 moving-which-ticks = Which ticks
@@ -1855,8 +1856,8 @@ notes-hear-it-and-choose-its-row = Hear it, and choose its row
 notes-how-loud-each-one-is = How loud each one is
 notes-how-often-it-plays = How often it plays
 notes-on-lines = On the lines
-notes-in-key = In the key
-notes-in-use = In use
+notes-in-key = In key
+notes-in-use = Used
 notes-join = Join
 notes-loud = Velocity
 notes-loudness = Velocity
@@ -1864,7 +1865,7 @@ notes-loudness-drums = Drag a hit up or down
 notes-line = Line
 notes-line-help = Draw a run in one stroke. Over notes, they keep their rhythm and take the line. With the pencil, Shift does the same
 notes-loudness-help = Drag a note up or down
-notes-make-different = Make this one different
+notes-make-different = Make unique
 # Musical notes.
 notes-notes = Notes
 notes-off = Off
@@ -1898,12 +1899,12 @@ notes-shift-a-step-later = Shift a step later
 notes-snap = Snap
 notes-split-in-two = Split in two
 notes-step = Step
-notes-fit-all = All of it, from end to end
+notes-fit-all = Fit clip
 notes-these-notes-play-in-places-a = These notes play in { $count } places. A change here changes them
     all.
 notes-tool-tip = { $tool } ({ $key }). { $tip }
 notes-tools = Tools
-notes-twice-as-long-with-the-notes = Twice as long
+notes-twice-as-long-with-the-notes = Double length
 notes-zoom = Zoom
 notes-zoom-in = Zoom in
 notes-zoom-out = Zoom out
@@ -2475,7 +2476,7 @@ song-menu-open-file = Open file…
 song-menu-metre = Time signature
 song-menu-rename = Rename…
 song-menu-reset-shortcuts = Reset shortcuts
-song-menu-save-disk = Save as image
+song-menu-save-disk = Save as disk
 song-menu-shortcuts = Shortcuts…
 song-menu-shortcuts-title = Shortcuts
 song-menu-new-piece = New piano piece…
@@ -2746,7 +2747,7 @@ tuning-interval = { $top ->
 # A tuning made here, with no name.
 tuning-its-own = Its own
 # The part of the key's menu that says which note the song is tuned from, as A at 440 Hz.
-tuning-from = Tuned from
+tuning-from = Reference pitch
 tuning-from-about = Change the reference pitch to match an old recording, an organ or a choir. Drums and recorded audio stay the same.
 tuning-starts-on = Starts on
 tuning-the-key = Song key ({ $note })
@@ -3285,7 +3286,7 @@ writing-add-an-empty-version = Add an empty version
 writing-add-one = Add one…
 writing-again-and-again = Again and again
 writing-all-as-loud = All as loud
-writing-all-the-same = All the same
+writing-all-the-same = Equalise
 writing-all-twelve = All twelve
 writing-another = Another
 # How the cells of the picture become musical notes.
@@ -3294,7 +3295,7 @@ writing-at-its-end = At its end
 writing-at-once = At once
 writing-at-random = At random
 writing-back-to-the-notes-as-they = Back to the notes as they were written
-writing-backwards = Backwards
+writing-backwards = Reverse
 # A bar of music, a measure.
 writing-bar = Bar { $value }
 writing-bar-by-bar = Bar by bar
@@ -3340,6 +3341,9 @@ writing-edges-meet = Edges meet
 writing-every-drum = Every drum
 writing-everything-else = Everything else
 writing-fade = Fade
+# Velocity rises, or falls, over the chosen notes
+writing-crescendo = Crescendo
+writing-diminuendo = Diminuendo
 writing-falls-in-each = Falls in each
 writing-five-of-them = Five of them
 # Turns the lane upside down.
@@ -3375,8 +3379,8 @@ writing-hits-spread-evenly = Hits, spread evenly
 writing-how-far = How far
 writing-how-many-play = How many play
 writing-humanise = Humanise
-writing-in-loudness = In loudness
-writing-in-pitch = In pitch
+writing-in-loudness = Velocity
+writing-in-pitch = Pitch
 writing-in-the-key = In the key
 writing-in-time = Timing
 writing-in-turn = In turn
@@ -3510,7 +3514,7 @@ writing-the-transforms-did-not-load = The transforms did not load: { $failed }
 writing-the-whole-of-it = The whole of it
 writing-there-and-back = There and back
 writing-these-are-the-written-notes-now = These are the written notes now
-writing-these-notes-as-sheet-music = These notes as sheet music
+writing-these-notes-as-sheet-music = Show score
 writing-these-notes-were-changed-by-hand = These notes were changed by hand since. A new transform
     starts from them as they are.
 writing-this-lane-on = This lane on
@@ -3582,16 +3586,16 @@ writing-tiles-wider-leaps = Wider leaps
 writing-tiles-within-one-octave = Within one octave
 writing-tiles-without-every-second = Without every second
 writing-times-each = Times each
-writing-twice-as-fast = Twice as fast
-writing-twice-as-slow = Twice as slow
+writing-twice-as-fast = Double speed
+writing-twice-as-slow = Half speed
 writing-types-cells = Cells
 writing-types-linked = Linked
 writing-types-written = Written
 writing-ungroup = Ungroup { $value }
 # Takes away the tie between two notes. An order to the page.
 writing-unlink = Unlink { $from } and { $to }
-writing-up-and-back = Up and back
-writing-upside-down = Upside down
+writing-up-and-back = Rise and fall
+writing-upside-down = Invert
 writing-version = Version { $value }
 # $version is a letter.
 writing-version-plays = Plays { $version }
@@ -5156,12 +5160,12 @@ fork-bad-where = The place is song or track
 fork-bad-scale = A scale is a list of rising numbers of cents, below the one where it begins again
 
 ## The lock that a pitch is drawn to: the sheet of the Handwriting room and the note editor
-lock-free = Free
+lock-free = Free pitch
 lock-free-about = No lines. A line glides where the hand goes.
-lock-semi = Every key
+lock-semi = Chromatic
 lock-semi-about = The twelve notes of the keyboard.
 lock-key-about = The song’s own key and scale, so nothing you draw is out of it.
-lock-chord = Chords
+lock-chord = Chord notes
 lock-chord-about = Only the notes of the chord that is playing. The lines move when the harmony does, so what you draw fits it.
 lock-song = This song
 lock-scales = Scales
@@ -5470,11 +5474,11 @@ pitchfix-singing = SINGING NOW
 ## Tempo, recent playing and track takes
 tap-beats = Tap the beat or press F8
 tap-range = Enter { $min } to { $max } beats a minute.
-tempo-half = Half the tempo
-tempo-twice = Twice the tempo
-tap-learn = Learn tap pad
+tempo-half = Halve tempo
+tempo-twice = Double tempo
+tap-learn = Assign tap pad
 tap-next = Strike the pad once to choose it.
-tap-forget = Forget tap pad
+tap-forget = Clear tap pad
 # Keep the recording that was just made.
 keep-short = Keep take
 keep-playing = Keep last take
@@ -5926,7 +5930,7 @@ ref-record = { $name } · { $time } s
 ref-looped = { $name } · { $time } s · Loop on
 
 ## Music of the world: the theory shelf, its map and what a song is made of
-theory-title = Music of the world
+theory-title = World music
 theory-map = Lessons
 theory-start = Start here
 theory-resume = Continue
@@ -6959,7 +6963,7 @@ mod-which-way = Which of the two?
 mod-full = This sound has all the routes it can have
 scale-field = Scale
 scale-use = Use
-scale-family-modes = Major and its modes
+scale-family-modes = Major modes
 scale-family-blues = Pentatonic and blues
 scale-family-melodic = Melodic minor modes
 scale-family-harmonic = Harmonic minor modes

@@ -109,7 +109,7 @@ To write four chords:
 
 1. Click the name of the track Keys.
 2. Click **4 bars**.
-3. Choose **In the key** in the list **Rows**.
+3. Choose **In key** in the list **Rows**.
    Only the notes of A minor have rows, and each row says its name.
 4. Choose **Triad** in the list **Writes**.
 5. Press on the row A4 at the start of bar 1, and drag to the end of the bar.

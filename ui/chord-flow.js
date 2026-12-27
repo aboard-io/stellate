@@ -116,11 +116,11 @@ function actions(el, k, i, open) {
     { label: msg('chords-copy'), go: done(() => copy(k, i)) }, '-',
     { label: msg('chords-earlier'), off: !i, go: done(() => move(k, i, i - 1)) }, { label: msg('chords-later'), off: i === c.list.length - 1, go: done(() => move(k, i, i + 1)) },
     { label: msg('chords-longer'), go: done(() => beats(k, i, (ch.beats || 4) + 1)) },
-    { label: msg('chords-shorter'), off: (ch.beats || 4) < 2, go: done(() => beats(k, i, ch.beats - 1)) },
+    { label: msg('chords-shorter'), off: (ch.beats || 4) < 2, go: done(() => beats(k, i, ch.beats - 1)) }, '-',
     { label: msg('chords-turn-up'), off: on >= 0 && !inv[on + 1], go: done(() => turn(k, i, 1)) },
     { label: msg('chords-turn-down'), off: on === 0, go: done(() => turn(k, i, -1)) },
-    '-', { label: msg('app-remove'), bad: true, off: c.list.length < 2, go: done(() => remove(k, i)) },
-    c.shares.length > 1 && { label: msg('harmony-different-chords-for', { part: g.secName(k) }), go: () => own(k) }], { label: name(ch) });
+    c.shares.length > 1 && { label: msg('harmony-different-chords-for'), go: () => own(k) },
+    '-', { label: msg('app-delete'), bad: true, off: c.list.length < 2, go: done(() => remove(k, i)) }], { label: name(ch) });
 }
 
 // ======================================================================= the keyboard, on a chord that has it

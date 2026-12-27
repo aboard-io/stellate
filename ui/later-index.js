@@ -406,7 +406,7 @@ files: [
 {"file":"audition.js","lines":164,"names":{"S88Audition":"o"}},
 {"file":"browse-hear.js","lines":186,"names":{"S88BrowseHear":"f"}},
 {"file":"daw-note-place.js","lines":136,"names":{"S88DawNotePlace":"f"}},
-{"file":"daw-writing.js","lines":380,"names":{"S88DawWriting":"f"}},
+{"file":"daw-writing.js","lines":382,"names":{"S88DawWriting":"f"}},
 {"file":"daw-lyrics.js","lines":204,"names":{"S88DawLyrics":"f"}},
 {"file":"daw-keys.js","lines":38,"names":{"S88DawKeys":"f"}},
 {"file":"chapter.js","lines":81,"names":{"S88Chapter":"o"}},

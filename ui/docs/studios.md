@@ -618,7 +618,7 @@ Thicker strokes sound louder. Press harder with a pen or move more slowly with a
 
 Drums have a line each. A tick is a hit, a longer tick a louder hit. Scribble for a roll.
 
-**Lines** rules the sheet and pulls your drawing towards the lines. Choose the song’s key or try **Chords**. Only the notes of the current chord appear, so the lines move with the harmony. You can also choose **Scales**, **Pure ratios**, scales from around the world, **Every key** or **Free**.
+**Lines** rules the sheet and pulls your drawing towards the lines. Choose the song’s key or try **Chord notes**. Only the notes of the current chord appear, so the lines move with the harmony. You can also choose **Scales**, **Pure ratios**, scales from around the world, **Chromatic** or **Free**.
 
 **Pull** sets the strength. At 0% your hand is left alone. Glides stay glides. Change the lines and your drawing settles on the new ones. Try one tune in several scales.
 

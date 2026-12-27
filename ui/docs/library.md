@@ -10,7 +10,7 @@ Use the Library to find a sound for a track, a song to learn from, a studio to p
 
 ## The Library window
 
-![The Library: 1 the words that you look for, 2 finds sounds like a file, 3 a shelf with what matches, 4 the chosen thing, 5 hears it, 6 puts it on the chosen track, 7 shows its place on the map](img/library-window.png)
+![The Library: 1 the words that you look for, 2 finds similar sounds, 3 lets a name be heard under the pointer, 4 what matches, 5 the name that is heard, with its three dots](img/library-window.png)
 
 The Library is the browser at the left of the window. The button at the left of the bar shows it and hides it, and so does the key B. The song stays in view and goes on playing. Drag the edge of the browser to make it wider. A wide browser has two lists side by side. On a phone, press **Browser** at the top.
 

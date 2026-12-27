@@ -105,7 +105,7 @@ Table: The rooms
 | **Recording** | [A recording](recording.md), at full size. | **Record and edit** on a clip |
 | **Chords** | [Chords](chords.md) for a whole part. | **Fill the window** in the menu with three dots in **Chords** |
 | **Compose** | [A new song](genres.md) from a genre or an idea. | **Write a new song…** in the menu of the song |
-| **Music of the world** | Rhythms, scales and tunings from many places, with lessons. | **More scales…** in the menu of the key |
+| **World music** | Rhythms, scales and tunings from many places, with lessons. | **More scales…** in the menu of the key |
 | **Tuning** | [Scales and tunings](tunings.md). | **Tuning** in the menu of the instrument, in the **Devices** tab |
 | **Inputs and outputs** | [The connections](recording.md) of the computer. | |
 | **Script** | [A script](spl.md), and the command line. | A script in the Library |

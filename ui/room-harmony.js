@@ -152,7 +152,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
     const part = g.secName(c.k), lost = c.total - c.room, times = c.room / Math.max(1, c.total), whole = Math.abs(times - Math.round(times)) < 0.01;
     const lies = !c.list.length ? '' : lost > 0 ? msg('harmony-past-the-end', { part, bars: lasts(c.room), lost: msg('count-beats', { count: lost }) }) : times > 1.01 ? msg('harmony-goes-round', { long: lasts(c.total), part, whole: whole ? 'yes' : 'no', times: Math.floor(times + 0.01) }) : msg('harmony-fits', { long: lasts(c.total), part });
     return h('div', { class: 'h-foot' }, h('p', { class: lost > 0 ? 'late' : '', role: lost > 0 ? 'status' : null }, lies), st.told && h('p', { class: 'told', role: 'status' }, st.told),
-      c.shares.length > 1 && h('p', null, msg('harmony-shared', { count: c.shares.length, parts: listed([...new Set(c.shares.map(g.secName))]) }), ' ', button('own', msg('harmony-different-chords-for', { part }), () => F.own(c.k), { class: 'pl-b pl-q' })));
+      c.shares.length > 1 && h('p', null, msg('harmony-shared', { count: c.shares.length, parts: listed([...new Set(c.shares.map(g.secName))]) }), ' ', button('own', msg('harmony-different-chords-for'), () => F.own(c.k), { class: 'pl-b pl-q' })));
   };
 
   // ================================================================= the chord that is chosen

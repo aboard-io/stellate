@@ -23,7 +23,7 @@
    "about": "Opens a field for the tempo."
   },
   {
-   "name": "Choose a MIDI pad for tempo",
+   "name": "Assign tap pad",
    "range": "Button",
    "about": "Lets a pad of a controller set the tempo when you strike it on the beat."
   }

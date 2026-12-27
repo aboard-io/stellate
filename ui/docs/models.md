@@ -61,7 +61,7 @@ Each model has controls of its own, such as the hammer, the breath or the length
 
 To let an LFO move a control, use [**What moves what**](modulation.md).
 
-In the script of a song, a model is an operator in the list `ops` of a `patch`. Its `type` is the kind, such as `"GUITAR"`, and its controls have keys. **This song, as a script** in the menu **More** of the [Script room](#room:script/in) shows them for the open song.
+In the script of a song, a model is an operator in the list `ops` of a `patch`. Its `type` is the kind, such as `"GUITAR"`, and its controls have keys. **New from song** in the menu **More** of the [Script room](#room:script/in) shows them for the open song.
 
 Table: The keys of the controls
 
@@ -342,7 +342,7 @@ To change a patch in the open song:
 
 1. Put a sound that is a patch on a track, such as Shout into a piano.
 2. Open the [Script room](#room:script/in).
-3. Choose **This song, as a script** in its menu **More**.
+3. Choose **New from song** in its menu **More**.
 4. Find `net:` in the part of that track.
    The patch is the map after it.
 5. Change the units, the cables or the joints.
