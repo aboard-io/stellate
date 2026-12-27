@@ -576,7 +576,7 @@ const ACTS = {
     return state({ ...s, strings: s.strings.filter((/** @type {any} */ _, /** @type {number} */ i) => i !== a.string) });
   },
   string: (/** @type {any} */ s, /** @type {any} */ a) => (s.strings[a.string] ? state({ ...s, strings: s.strings.map((/** @type {any} */ q, /** @type {number} */ i) => (i === a.string ? [...q.slice(0, 4), a.value, q[5]] : q)) }) : why('no-string')),
-  choose: (/** @type {any} */ s, /** @type {any} */ a) => (at(s, a.slot) ? state({ ...s, chosen: a.slot }) : why('not-there')),
+  choose: (/** @type {any} */ s, /** @type {any} */ a) => (!at(s, a.slot) ? why('not-there') : plain(at(s, a.slot).kind) ? why('no-notes-in') : state({ ...s, chosen: a.slot })),
   mic(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {
     const m = s.mics[a.k]; if (!m) return why('two-mics');
     const q = { ...s, mics: s.mics.map((/** @type {any} */ o) => (o === m ? [o[0], o[1], clamp(num(a.z, m[2]), 5, 220)] : o)) }, [x, y] = to(q, 'm' + a.k, num(a.x, m[0]), num(a.y, m[1]), loop);
@@ -604,6 +604,7 @@ const ACTS = {
 // ======================================================================= whole tables to start from
 const T = (/** @type {number} */ slot, /** @type {string} */ kind_, /** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ set = {}, turn = 0) => ({ slot, kind: kind_, x, y, turn, set });
 const starts = () => [
+  // (a cord to the way out: this one is there to show what a string does. The same fan in the open is the next)
   { id: 'first', name: msg('tabletop-start-first'), folder: 'first', from: 'TRACK', things: [T(0, 'in', -46, 0), T(1, 'fan', 0, 0, { SPEED: 30, SWEEP: 50 }, 90), T(2, 'out', 44, 0)], strings: [[0, 0, 1, 0], [1, 0, 2, 0]] },
   { id: 'air', name: msg('tabletop-start-air'), folder: 'first', from: 'TRACK', things: [T(0, 'in', -90, -40), T(1, 'fan', 30, -20, { SPEED: 16, NEAR: 100 }, 90), T(2, 'out', 60, 60)], strings: [[0, 0, 1, 0]] },
   ...(root.S88TableStarts || []), // (and what each thing brings: ui/table/things/NAME/start.json)
@@ -647,8 +648,8 @@ if (H) H.define({ id: 'tabletop', v: VERSION, title: 'THE TABLE', about: msg('ta
     return { tracks: [tr], keys: [(/** @type {number} */ n) => n] };
   } });
 
-/** of a kit that has one, only the snare is played on the drum in the room */
-const SNARE = /SNARE|CAIXA|\bSD\b/i;
+/** of a kit that has one, only the snare is played on the snare in the room, and only the kick on the kick */
+const HEADS = /** @type {Record<string, RegExp>} */ ({ snare: /SNARE|CAIXA|\bSD\b/i, kick: /KICK|BASS DRUM|\bBD\b/i });
 // a track that stands at one thing of the song's Table and plays it: a player in the room (docs/ROOM.md). Its sound is what the near
 // microphone hears, which the engine puts where the track's own would be: so it has none of its own here, only its notes and its effects
 if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-about'), face: 'frame', frame: { kind: 'lab', id: 'table' }, parts: 1, ownMod: true,
@@ -657,9 +658,9 @@ if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-abou
     // (where there is no such thing, or no Table, it plays its own sound; and where somebody stands already it plays as a second hand)
     const slot = raw?.slot | 0, all = o.song.tracks, there = all.find((/** @type {any} */ x) => x.host?.id === 'tabletop')?.host.state; if (!there?.things?.some((/** @type {any} */ x) => x.slot === slot)) return null;
     const M = root.S88, was = all[o.t] || {}, env = { a: 0, d: 100, s: 100, r: 60 }, own = (was.inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF');
-    const first = all.findIndex((/** @type {any} */ x) => x.host?.id === 'stand' && (x.host.state?.slot | 0) === slot), snare = was.mode === 3 && was.kit?.some((/** @type {any} */ p) => SNARE.test(p?.name));
+    const first = all.findIndex((/** @type {any} */ x) => x.host?.id === 'stand' && (x.host.state?.slot | 0) === slot), head = HEADS[there.things.find((/** @type {any} */ x) => x.slot === slot).kind], one = head && was.mode === 3 && was.kit?.some((/** @type {any} */ p) => head.test(p?.name));
     const tr = M.newTrack(o.t, { name: was.name || 'PLAYER', mode: 1, patch: M.patch({ name: 'PLAYER', filter: 0, cut: 127, res: 0, level: 0, glide: 0, ops: [M.op({ type: 'OSC', level: 0, vel: 0, env })] }), out: 0, follow: 'OFF' });
-    return { tracks: [{ ...tr, level: 80, pan: 0, ...(first < o.t ? { playsInto: first } : { stands: slot }), inserts: own.length ? own : tr.inserts }], keys: [was.mode === 3 ? (/** @type {number} */ n) => (snare && !SNARE.test(was.kit[n]?.name) ? null : 36 + n) : (/** @type {number} */ n) => n] };
+    return { tracks: [{ ...tr, level: 80, pan: 0, ...(first < o.t ? { playsInto: first } : { stands: slot }), inserts: own.length ? own : tr.inserts }], keys: [was.mode === 3 ? (/** @type {number} */ n) => (one && !head.test(was.kit[n]?.name) ? null : 36 + n) : (/** @type {number} */ n) => n] };
   } });
 
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it

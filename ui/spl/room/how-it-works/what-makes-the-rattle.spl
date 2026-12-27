@@ -1,0 +1,20 @@
+# @title What makes the rattle?
+# @about A trombone is led by a string through a snare drum that nobody touches, and the wires answer.
+# @first Turn the wires of the snare off. Then pull them tight (Wires).
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=76
+song.key value=10
+song.scale value="MAJOR"
+stand.add kind="trombone" x=-60 y=0
+room.add kind="snare" x=10 y=30
+room.set slot="Snare drum" key="WIRES" value=10
+room.set slot="Snare drum" key="LOUD" value=100
+room.tie from="Trombone" to="Snare drum"
+room.level value=200
+track.remove track=0
+track.select track=1
+pattern.length value=32
+note.add notes=[[0, "Bb2", 6, 104], [8, "D3", 3, 98], [12, "F3", 3, 100], [16, "Eb3", 4, 100], [20, "G2", 3, 94], [24, "F2", 7, 108]]

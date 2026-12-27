@@ -1,0 +1,17 @@
+# @title One wheel
+# @about A clock turns one wheel, and its pegs beat a drum.
+# @first Take a peg out of the wheel, and put it back somewhere else.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+room.add kind="mainspring" x=0 y=0
+room.take slot="Way in"
+room.take slot="Way out"
+room.from value="KEYS"
+song.bpm value=104
+room.add kind="pegwheel" x=-14.9 y=0 turn=180
+room.preset slot="Big drum" name="Big drum"
+room.pins slot="Big drum" list=[[0, 100], [6, 60], [8, 90], [14, 45]]
+room.bars value=4

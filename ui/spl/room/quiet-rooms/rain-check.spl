@@ -1,0 +1,22 @@
+# @title Rain check
+# @about Water falls on a wind harp once in sixteen bars, and its song comes up as it dries.
+# @first Stop pouring, and hear it dry from the start.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=60
+song.key value=4
+room.add kind="harp" x=0 y=90
+room.take slot="Way in"
+room.take slot="Way out"
+room.from value="KEYS"
+room.move slot="Harp" x=0 y=0
+room.turn slot="Harp" value=90
+room.preset slot="Harp" name="The wind plays"
+room.add kind="fan" x=0 y=-85 turn=90
+room.set slot="Fan" key="AIR" value=0
+room.pour x=0 y=0 grams=20
+room.bars value=16
+room.size width=700 by=600 height=320 walls="PLASTER" mix=80

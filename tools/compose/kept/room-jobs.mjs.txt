@@ -1,0 +1,14 @@
+String a loop, and play a trombone on to it
+  11 commands, 1 told no, 10 Undos and then it is as it was
+  the loop is 1 bar long; from bar 5 it is heard at -21 dB, and without the tape at -180
+Have a machine turn a knob of an instrument
+  5 commands, 0 told no, 5 Undos and then it is as it was
+  the rod of the cam leans on DOWN; without the cam the sound differs by -9 dB
+Find what makes the rattle, and take it away
+  12 commands, 0 told no, 8 Undos and then it is as it was
+  it is the snare: snare -27 dB, cello -28 dB, harp -29 dB
+  with its wires off the hiss goes from -50.5 to -52.5 dB
+Three players in a room of stone, and then one of them farther off
+  11 commands, 0 told no, 8 Undos and then it is as it was
+  three play; the trombone stands at 450, -250, and the sound differs by -4 dB
+Waiting: film the band through a kaleidoscope and cut to the snare (the camera); put two synths in and have a machine turn a filter (the synths)

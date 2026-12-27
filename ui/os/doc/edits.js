@@ -269,6 +269,7 @@ E.duplicateTrack = (s, i) => {
   if (c.host?.id === 'tabletop') { delete c.host; c.playsInto = i; }
   delete c.stands; // (one plays a synth in the room, and its copy is heard as any track is)
   delete c.voiceOf; // (a copy of an echo is a track like any other)
+  if (c.host?.id === 'tabletop') c.host = null; // (a song has one room: the copy plays its own sound)
   const designs = copyDesigns(s, c);
   if (!designs) return [];
   c.name = (c.name.slice(0, 22) + ' 2'); c.midiCh = Math.min(16, s.tracks.length + 1);

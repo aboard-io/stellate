@@ -39,7 +39,7 @@ const doing = (/** @type {any} */ c, /** @type {string} */ name, /** @type {any}
   const there = trackOf(c.s, a.t), first = there < 0 && a.t == null && ['add', 'bring'].includes(name), t = first ? c.t : there; if (t < 0 || !c.s.tracks[t]) return { why: NONE() };
   const s = first ? bare() : read(c.s, t), by = { ...a };
   for (const k of ['slot', 'from', 'to']) if (typeof a[k] === 'string' && name !== 'from' && (name === 'tie' || k === 'slot')) { by[k] = T.slotFor(s, a[k]); if (by[k] == null) return { why: msg('tabletop-why-no-name', { name: a[k], names: s.things.map((/** @type {any} */ x) => T.called(s, x)).join(', ') }) }; }
-  const next = T.acts[name](s, by, loop(c.s, a.kind === 'tape'));
+  const next = T.acts[name](s, by, loop(c.s, a.kind === 'tape' || (name === 'bring' && !!T.START.find((/** @type {any} */ p) => p.id === a.preset)?.things.some((/** @type {any} */ x) => x.kind === 'tape'))));
   return typeof next === 'string' ? { why: next } : { t, next, first };
 };
 /** a table with nothing on it but the way in and the way out: what the first thing is stood on */
@@ -47,7 +47,7 @@ const bare = () => { const s = T.state(T.START.find((/** @type {any} */ p) => p.
 /** the track's sound goes through the table @param {number} t @param {any} state */
 const hosted = (t, state) => O.set(['tracks', t, 'host'], { id: ID, v: state.v, name: msg('tabletop-title').slice(0, 24), notes: 'KEYS', state });
 /** the thing whose hits are to be written down: the one asked for, or the first that has any @param {any} s @param {any} a */
-const printed = (s, a) => s.things.find((/** @type {any} */ x) => T.kind(x.kind).prints && (a.slot == null || x.slot === a.slot));
+const printed = (s, a) => s.things.find((/** @type {any} */ x) => T.kind(x.kind).prints && (a.slot == null || x.slot === T.slotFor(s, a.slot)));
 const LONGEST = 16; // bars: as many as one pattern holds
 /** a television that a command names, and why what it reads from the tape cannot be kept @param {any} c @param {any} a */
 const tvOf = (c, a) => { const q = trackOf(c.s) < 0 ? null : read(c.s, trackOf(c.s)), t = q && a.slot != null ? T.at(q, typeof a.slot === 'string' ? T.slotFor(q, a.slot) : a.slot) : null; return t && t.kind === 'screen' ? t : null; };
@@ -68,7 +68,7 @@ const act = (name, args, gen, more = {}) => ({
   when: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) >= 0 || ['add', 'bring'].includes(name)) && (Object.keys(args).some(k => !String(args[k]).endsWith('?') && a[k] == null) || !doing(c, name, a).why),
   whyNot: (/** @type {any} */ c, /** @type {any} */ a) => doing(c, name, a).why || '',
   gen: (/** @type {any} */ c, /** @type {any} */ r) => { const a = gen(c, r); return a && Object.keys(args).every(k => String(args[k]).endsWith('?') || a[k] != null) ? a : null; }, // (nothing there to do it to: nothing)
-  run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = doing(c, name, a); return d.next ? [...(name === 'take' ? T.stands.left(c.s, d.next) : []), ...strung(c, d.next), d.first ? hosted(d.t, d.next) : O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; }, ...more });
+  run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = doing(c, name, a); if (d.next && !d.first && O.equal(d.next, c.s.tracks[d.t].host.state)) return []; /* (it is so already: nothing to undo) */ return d.next ? [...(name === 'take' ? T.stands.left(c.s, d.next) : []), ...strung(c, d.next), d.first ? hosted(d.t, d.next) : O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; }, ...more });
 /** hits as the engine gives them, as notes @param {any} hits @param {number} len @param {(n: number) => number} as */
 const notesOf = (hits, len, as = n => n) => { // (a hit in the last half step is the next round's first)
   const list = []; for (let i = 0; i + 2 < (hits?.length || 0); i += 3) { const at = hits[i], q = Math.floor(at + 0.5); if (q < len) list.push(M.note({ s: q, o: Math.round((at - q) * 100), n: as(hits[i + 1]), l: 1, v: Math.round(20 + 107 * hits[i + 2]) })); } return list;
@@ -94,7 +94,7 @@ const wornOut = (/** @type {any} */ c, /** @type {any} */ a) => wheelOf(c, a.t, 
 /** a roll cut for a piano: of a track's notes, all through the song, or of notes as they are given ([at, note, long, how hard, ...] in
  *  sixteenths). { t, next } or { why } */
 const cutting = (/** @type {any} */ c, /** @type {any} */ a) => {
-  const t = trackOf(c.s, a.t); if (t < 0) return { why: NONE() }; const s = read(c.s, t), x = wheelOf(c, a.t, (/** @type {any} */ q) => plays_(q) && (a.slot == null || q.slot === a.slot)); if (!x) return { why: msg('tabletop-why-no-roll') };
+  const t = trackOf(c.s, a.t); if (t < 0) return { why: NONE() }; const s = read(c.s, t), x = wheelOf(c, a.t, (/** @type {any} */ q) => plays_(q) && (a.slot == null || q.slot === T.slotFor(s, a.slot))); if (!x) return { why: msg('tabletop-why-no-roll') };
   let roll = /** @type {any} */ (null);
   if (a.track != null) {
     const of = c.s.tracks[a.track]; if (!of || a.track === t) return { why: msg('tabletop-why-no-track') };
@@ -192,7 +192,7 @@ C.defs('tabletop', [
   act('light', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 100) })),
   act('from', { value: 'str' }, (_c, r) => ({ value: r() < 0.5 ? 'TRACK' : 'KEYS' }), { opts: () => [{ label: msg('tabletop-from-track'), value: 'TRACK' }, { label: msg('tabletop-from-keys'), value: 'KEYS' }] }),
   act('gesture', { slot: 'int|str', key: 'str', list: 'list' }, () => null, { noGen: true }),
-  { id: 'room.print', args: { slot: 'int?', t: 'int?' }, writes: ['tracks'], icon, gen: () => null, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+  { id: 'room.print', args: { slot: 'int|str?', t: 'int?' }, writes: ['tracks'], icon, gen: () => null, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-print'), tip: () => msg('tabletop-print-tip'),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !printNo(c, a), whyNot: printNo,
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
@@ -216,14 +216,14 @@ C.defs('tabletop', [
   act('pin', { slot: 'int|str', step: 'num', high: 'num?' }, (c, r) => ({ slot: slotOf(c, pegged), step: Math.floor(r() * 16), high: 40 + Math.floor(r() * 60) }), wheels),
   act('unpin', { slot: 'int|str', step: 'num' }, c => { const t = wheelOf(c); return t?.pins.length ? { slot: t.slot, step: t.pins[0][0] } : null; }, wheels),
   act('slide', { slot: 'int|str', step: 'num', to: 'num', high: 'num?' }, (c, r) => { const t = wheelOf(c); return t?.pins.length ? { slot: t.slot, step: t.pins[0][0], to: t.pins[0][0] + r() * 0.5 } : null; }, wheels),
-  act('pins', { slot: 'int', list: 'list' }, () => null, { noGen: true }),
+  act('pins', { slot: 'int|str', list: 'list' }, () => null, { noGen: true }),
   act('pegs', { wheels: 'any' }, () => null, { noGen: true }),
   // ---- what lies on a piano's strings, and what was done to an instrument
-  act('lay', { slot: 'int', what: 'str', key: 'num', along: 'num' }, (c, r) => some_(c, r), { ...pianos, opts: () => LAYS().map(([value, label]) => ({ label, value })) }),
+  act('lay', { slot: 'int|str', what: 'str', key: 'num', along: 'num' }, (c, r) => some_(c, r), { ...pianos, opts: () => LAYS().map(([value, label]) => ({ label, value })) }),
   act('make', { slot: 'int|str', part: 'str', of: 'str', one: 'int?' }, (c, r) => { const t = wheelOf(c, undefined, made_), q = t && T.kind(t.kind).made[0]; return q ? { slot: t.slot, part: q.part, of: q.of[1 + Math.floor(r() * (q.of.length - 1))] } : null; }, { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c, undefined, made_) ? ['room.use', { preset: 'piano-prepared' }] : null),
     opts: () => [...new Set(T.THINGS.flatMap((/** @type {any} */ k) => (k.made || []).flatMap((/** @type {any} */ q) => q.of)))].map(of => ({ label: msg('tabletop-of-' + of), value: of })), examples: [{ say: 'a wooden bell on the trombone', args: { slot: 'Trombone', part: 'BELL', of: 'maple' } }, { say: 'one bar of the marimba in glass', args: { slot: 'Marimba', part: 'BAR', one: 12, of: 'glass' } }] }),
-  act('carry', { slot: 'int', one: 'int', key: 'num?', along: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, laid_), n = some_(c, r); return t && n ? { slot: t.slot, one: 0, along: n.along } : null; }, pianos),
-  act('lift', { slot: 'int', one: 'int?' }, c => { const slot = slotOf(c, laid_); return slot == null ? null : { slot, one: 0 }; }, pianos),
+  act('carry', { slot: 'int|str', one: 'int', key: 'num?', along: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, laid_), n = some_(c, r); return t && n ? { slot: t.slot, one: 0, along: n.along } : null; }, pianos),
+  act('lift', { slot: 'int|str', one: 'int?' }, c => { const slot = slotOf(c, laid_); return slot == null ? null : { slot, one: 0 }; }, pianos),
   hand('pluck', { slot: 'int', key: 'int', along: 'num', how: 'num?' }, a => [a.key, clamp_(a.along) / 100, clamp_(a.how ?? 60) / 100]),
   hand('finger', { slot: 'int', key: 'int', along: 'num', press: 'num?' }, a => [a.key, clamp_(a.along) / 100, (a.press === 0 ? 0 : clamp_(a.press ?? 60)) / 100]),
   { ...hand('hit', { slot: 'int', part: 'int?', along: 'num?', how: 'num?' }, a => [a.part ?? 0, clamp_(a.along ?? 50) / 100, clamp_(a.how ?? 60) / 100]),
@@ -270,9 +270,9 @@ C.defs('tabletop', [
       return /** @type {any} */ (x ? { at: [x.x, x.y], dials: T.kind(x.kind).dials.map((/** @type {any} */ d) => `${d.id} ${T.value(x, d.id)} (${T.shown(d, T.value(x, d.id))})`), ...(x.pins ? { pegs: x.pins } : {}) }
         : { things: s.things.map((/** @type {any} */ t) => `${T.called(s, t)} at ${t.x}, ${t.y}`), strings: s.strings.map((/** @type {any} */ q, /** @type {number} */ i) => `${i}: ${name(q[0])} ${q[5] ? '=' : '>'} ${name(q[2])}`), ...(tape ? { tape: c.s.tapeTable.lock === 'FREE' ? `its own time, ${Math.round(A.tapeSecs(c.s) * 10) / 10} s` : `${c.s.tapeTable.bars} bars` } : {}), 'not in time': astray(c.s).map(name) });
     } },
-  act('forget', { slot: 'int?', key: 'str?' }, () => ({})),
+  act('forget', { slot: 'int|str?', key: 'str?' }, () => ({})),
   // ---- the paper in a player piano, and what has become of the piano (docs/TABLE.md)
-  { id: 'room.roll', args: { slot: 'int?', track: 'int?', notes: 'list?', name: 'str?', length: 'num?', again: 'bool?', pedal: 'bool?', t: 'int?' }, writes: ['tracks'], icon, ...players,
+  { id: 'room.roll', args: { slot: 'int|str?', track: 'int?', notes: 'list?', name: 'str?', length: 'num?', again: 'bool?', pedal: 'bool?', t: 'int?' }, writes: ['tracks'], icon, ...players,
     label: () => msg('tabletop-roll'), tip: () => msg('tabletop-roll-tip'),
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.track == null && a.notes == null || !cutting(c, a).why), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => cutting(c, a).why || '',
     gen: (/** @type {any} */ c, /** @type {any} */ r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, again: true, length: 16, notes: Array.from({ length: 8 }, (_, i) => [i * 2, 48 + Math.floor(r() * 24), 1.5, 90]).flat() }; },
@@ -287,11 +287,11 @@ C.defs('tabletop', [
       return [O.set(['tracks', d.t, 'host', 'state'], T.acts.throw(s, { ...a, slot, lies: is.rest }, loop(c.s)))];
     } }),
   act('gather', { one: 'int?' }, () => null, { noGen: true }),
-  act('unroll', { slot: 'int' }, c => { const slot = slotOf(c, rolled_); return slot == null ? null : { slot }; }, players),
-  act('tear', { slot: 'int', at: 'num', key: 'int?', size: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, rolled_); return t ? { slot: t.slot, at: r() * t.roll.length, key: 40 + Math.floor(r() * 40), size: 10 + Math.floor(r() * 60) } : null; }, players),
-  act('wear', { slot: 'int', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...players, opts: () => T.WORN.filter((/** @type {string} */ w) => !/\d/.test(w)).map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
-  act('mend', { slot: 'int?' }, c => { const slot = slotOf(c, plays_); return slot == null ? null : { slot }; }, players),
-  act('scars', { slot: 'int?', list: 'list?' }, () => null, { ...players, noGen: true,
+  act('unroll', { slot: 'int|str' }, c => { const slot = slotOf(c, rolled_); return slot == null ? null : { slot }; }, players),
+  act('tear', { slot: 'int|str', at: 'num', key: 'int?', size: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, rolled_); return t ? { slot: t.slot, at: r() * t.roll.length, key: 40 + Math.floor(r() * 40), size: 10 + Math.floor(r() * 60) } : null; }, players),
+  act('wear', { slot: 'int|str', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...players, opts: () => T.WORN.filter((/** @type {string} */ w) => !/\d/.test(w)).map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
+  act('mend', { slot: 'int|str?' }, c => { const slot = slotOf(c, plays_); return slot == null ? null : { slot }; }, players),
+  act('scars', { slot: 'int|str?', list: 'list?' }, () => null, { ...players, noGen: true,
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wornOut(c, a) && (!!a.list || !!M.call), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wornOut(c, a) ? msg('tabletop-why-no-wear') : msg('tabletop-why-no-engine')),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
       const song = M.song, t = trackOf(c.s, a.t), slot = wornOut(c, a).slot; if (a.list) return [O.set(['tracks', t, 'host', 'state'], T.acts.scars(read(c.s, t), { slot, list: a.list }))];

@@ -4,11 +4,10 @@
   "folder": "disasters",
   "from": "KEYS",
   "things": [
-    {"slot": 0, "kind": "cello", "x": 0, "y": 0, "turn": 350, "set": {"PLACE": 24, "FORCE": 66, "SPEED": 46, "VIBRATO": 45}},
-    {"slot": 1, "kind": "out", "x": 40, "y": 34}
+    {"slot": 0, "kind": "cello", "x": 0, "y": 0, "turn": 350, "set": {"PLACE": 24, "FORCE": 66, "SPEED": 46, "VIBRATO": 45}}
   ],
-  "strings": [[0, 0, 1, 0, 100, 0]],
-  "mics": [[-40, 60, 60], [42, 60, 60]],
+  "strings": [],
+  "mics": [[-32, 48, 53], [34, 48, 53]], "level": 177,
   "brings": {"bpm": 76, "bars": 8},
   "gestures": [
     [0, "PLACE", [0, 24, 64, 24, 70, 2, 78, 2, 86, 60, 94, 60, 97, 24]],

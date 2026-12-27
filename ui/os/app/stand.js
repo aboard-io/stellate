@@ -8,9 +8,9 @@ const { S88: M, S88C: C, S88App: A, S88Ops: O, S88Edits: E } = /** @type {any} *
 const msg = /** @type {any} */ (window).S88L10n.t, ID = 'stand', icon = 'fx:SPACE';
 
 /** what can be played by a track's notes, in the order it is offered */
-const PLAYED = ['piano', 'clavinet', 'trombone', 'clarinet', 'cello', 'guitar', 'snare', 'marimba', 'vibraphone', 'harp', 'gong', 'chimes', 'tongues', 'springdrum', 'pipes'], SYNTH = 'synth';
+const PLAYED = ['piano', 'clavinet', 'trombone', 'clarinet', 'saxophone', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'vibraphone', 'harp', 'gong', 'chimes', 'tongues', 'springdrum', 'pipes', 'ball', 'airbed', 'pane', 'prism', 'lens', 'mirror', 'glasswheel', 'kaleidoscope'], SYNTH = 'synth';
 /** a track is put at the thing its name, its sound or its kit is most like */
-const LIKE = /** @type {[RegExp, string][]} */ ([[/TROMB|TRUMP|HORN|TUBA|BRASS/, 'trombone'], [/CLARI|OBOE|SAX|FLUTE|REED|WOODW/, 'clarinet'], [/CLAV|HARPSI/, 'clavinet'], [/VIBR|VIBES/, 'vibraphone'], [/MARIM|XYLO|KALIM|MALLET/, 'marimba'],
+const LIKE = /** @type {[RegExp, string][]} */ ([[/TROMB|TRUMP|HORN|TUBA|BRASS/, 'trombone'], [/SAX/, 'saxophone'], [/CLARI|OBOE|FLUTE|REED|WOODW/, 'clarinet'], [/CLAV|HARPSI/, 'clavinet'], [/VIBR|VIBES/, 'vibraphone'], [/MARIM|XYLO|KALIM|MALLET/, 'marimba'],
   [/CELLO|VIOL|BASS|STRING|BOW/, 'cello'], [/GUIT|LUTE|BANJO|UKU/, 'guitar'], [/HARP/, 'harp'], [/GONG|TAM/, 'gong'], [/CHIME|BELL/, 'chimes'], [/SNARE|DRUM|KIT|BEAT/, 'snare']]);
 const likeOf = (/** @type {any} */ tr) => { if (!tr) return 'piano'; if (tr.mode === 3) return 'snare'; for (const w of [tr.name, tr.patch?.name]) { const x = LIKE.find(q => q[0].test(String(w || '').toUpperCase())); if (x) return x[1]; } return 'piano'; };
 
@@ -55,6 +55,8 @@ const ROOM = { w: 800, d: 600, h: 300, walls: 'WOOD', mix: 50 }, MICS = [[-34, 2
 const SPOTS = /** @type {Record<string, number[]>} */ ({ piano: [40, -130], clavinet: [-200, -120], trombone: [-190, 40], clarinet: [-90, 110], cello: [-60, 40], guitar: [100, 120], snare: [200, 60], marimba: [220, -150], vibraphone: [230, 150] });
 /** a table with nothing on it, and the room about it */
 const empty = () => T.state({ from: 'KEYS', things: [], strings: [], mics: MICS, chosen: -1, room: ROOM });
+/** what answers keys only when a switch of its own is on has it on when somebody plays it: pipes burn by themselves until then @param {any} q @param {number} slot */
+const answers = (q, slot) => { const x = T.at(q, slot), d = T.kind(x.kind).dials.find((/** @type {any} */ o) => o.id === 'KEYS' && o.curve === 'switch'); return d && !(T.value(x, 'KEYS') > 0) ? /** @type {any} */ (T.acts.set(q, { slot, key: 'KEYS', value: 100 })) : q; };
 /** the knob of a synth that a rod turns, if nobody has said another: how open its filter is @param {any} s @param {number} t */
 const knobOf = (s, t) => (rackAt(s, t)?.graph && HO().params(s, t).find((/** @type {any} */ p) => !p.main && p.node && /CUTOFF/i.test(p.name))?.key) || '';
 /** kind stood in the room: { next, slot } or { why } @param {any} s @param {string} kind @param {any} a @param {any} [more] what a synth has of its own: its case, a knob */
@@ -63,7 +65,7 @@ const stood = (s, kind, a, more) => {
   if (typeof next === 'string') return { why: next };
   const slot = next.things.at(-1).slot;
   // (untied: what a string leads to the song no microphone hears. And what the Table's own track plays, it still plays)
-  return { slot, next: T.state({ ...next, strings: next.strings.filter((/** @type {any} */ q) => q[0] !== slot && q[2] !== slot), chosen: s && s.chosen >= 0 ? s.chosen : slot }) };
+  return { slot, next: T.state({ ...answers(next, slot), strings: next.strings.filter((/** @type {any} */ q) => q[0] !== slot && q[2] !== slot), chosen: s && s.chosen >= 0 ? s.chosen : slot }) };
 };
 /** the Table's state set, on its track or on a new one that is the room's @param {any} s @param {any} next @returns {any[]} */
 const kept = (s, next) => {
@@ -115,13 +117,13 @@ const DOES = {
     }
     const s = c.s, q = read(s), slot = NAMES(s, a.slot), x = q && T.at(q, slot); if (!q) return { why: msg('tabletop-why-no-table') };
     if (x?.kind === SYNTH) return DOES.at(s, q, x, a);
-    if (!x || !PLAYED.includes(x.kind)) return { why: msg('tabletop-why-not-there') };
+    if (!x || !PLAYED.includes(x.kind)) return { why: msg(x ? 'stand-why-not-played' : 'tabletop-why-not-there') };
     const none = a.track == null || a.track < 0, no = none ? '' : cannot(s, a.track); if (no) return { why: no };
     const ops = at(s, slot).filter(k => k !== a.track).map(k => away(s, k)); if (none) return { ops };
     if (slotAt(s, a.track) !== slot) ops.push(...(s.tracks[a.track].stands == null ? [] : [away(s, a.track)]), O.set(['tracks', a.track, 'host'], stands(slot, T.called(q, x))));
     // (a string would take it from the microphones; and there is a room as soon as somebody stands in it)
     const out = q.things.find((/** @type {any} */ o) => o.kind === 'out')?.slot, strings = q.strings.filter((/** @type {any} */ o) => !(o[0] === slot && o[2] === out));
-    if (strings.length !== q.strings.length || !q.room) ops.unshift(O.set(['tracks', room(s), 'host', 'state'], T.state({ ...q, strings, room: q.room || ROOM }, T.loop(s))));
+    if (strings.length !== q.strings.length || !q.room || answers(q, slot) !== q) ops.unshift(O.set(['tracks', room(s), 'host', 'state'], T.state({ ...answers(q, slot), strings, room: q.room || ROOM }, T.loop(s))));
     return { ops };
   },
   /** a synth shows the rack of whoever stands at it, so its case is as large as that */

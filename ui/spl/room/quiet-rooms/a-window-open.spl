@@ -1,0 +1,21 @@
+# @title A window open
+# @about Chimes and a harp hang in one draught, and nobody plays.
+# @first Let the fan look about less.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=60
+song.key value=7
+room.add kind="harp" x=0 y=90
+room.take slot="Way in"
+room.take slot="Way out"
+room.from value="KEYS"
+room.move slot="Harp" x=20 y=-10
+room.preset slot="Harp" name="The wind plays"
+room.add kind="chimes" x=90 y=60
+room.preset slot="Wind chimes" name="A window open"
+room.add kind="fan" x=-60 y=-10
+room.preset slot="Fan" name="Looks about"
+room.size width=900 by=700 height=400 walls="PLASTER" mix=80

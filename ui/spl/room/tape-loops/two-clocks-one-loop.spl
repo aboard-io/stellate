@@ -1,0 +1,31 @@
+# @title Two clocks, one loop
+# @about The tape goes by the song, and the bells beside it by a pendulum that does not.
+# @first Give the pendulum a length that agrees with the loop.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=100
+room.tape.use value="MARBLES"
+room.tape.bars value=2
+room.tape.arm value=0
+room.add kind="mainspring" x=-60 y=-20
+room.take slot="Way in"
+room.from value="KEYS"
+room.untie string=0
+room.move slot="Way out" x=140 y=0
+room.set slot="Spring drive" key="TICK" value=0
+room.add kind="tongues" x=-120 y=0
+room.preset slot="Steel tongues" name="A deep one"
+room.tie from="Spring drive" to="Steel tongues" belt=true
+room.add kind="pendulum" x=-60 y=80
+room.preset slot="Pendulum" name="Slow bell"
+room.set slot="Pendulum" key="KEEPS" value=0
+room.add kind="tape" x=60 y=0
+room.tie from="Pendulum" to="Tape machine"
+room.tie from="Steel tongues" to="Tape machine"
+# (what is tied to the tape has left the air. The tongues and the pendulum got a cord to the way out as they were added, and keep it: to be heard beside their loop)
+room.tie from="Tape machine" to="Way out"
+room.bars value=8
+room.level value=75

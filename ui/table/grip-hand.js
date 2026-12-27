@@ -50,7 +50,7 @@ function make(o) {
       if (ev.button || ev.altKey || others) return false; const touch = ev.pointerType === 'touch', on = under(xy), line = on && far(on.q.xy, xy) < (on.q.part == null ? NEAR : 12) ? null : wire(xy, touch ? 26 : 14), hit = line ? null : on, one = hands.size === 1 && [...hands.values()][0];
       // (a second finger beside the first, that has done nothing yet: the two of them pinch, and what the first was on is left alone)
       if (line && !pinch) { const g = { wire: line.w, along: line.along, slot: line.t.slot, q: {}, from: xy, at: xy, when: performance.now(), t0: performance.now(), id: 'gr' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); if (o.table().chosen !== g.slot) run('room.choose', { slot: g.slot }); o.says(xy, line.w.name); return true; }
-      if (!hit && one && !one.moved && !one.pinch && !one.wire) { room.held(false); const g = { pinch: true, slot: one.slot, q: {}, from: xy, at: xy, t0: 0 }; one.pinch = true; hands.set(ev.pointerId, g); pinch = [one, g]; o.hush(); ev.preventDefault(); return true; }
+      if (!hit && one && !one.moved && !one.pinch && !one.done) { room.held(false); one.wire = null; /* (a string that has not been plucked is let be) */ const g = { pinch: true, slot: one.slot, q: {}, from: xy, at: xy, t0: 0 }; one.pinch = true; hands.set(ev.pointerId, g); pinch = [one, g]; o.hush(); ev.preventDefault(); return true; }
       if (!hit || pinch) return !!pinch; const { t, q } = hit, g = { q, slot: t.slot, from: xy, at: xy, touch, t0: performance.now(), id: 'gr' + (++count) };
       if (q.dial) g.value = T.value(t, q.dial); hands.set(ev.pointerId, g); ev.preventDefault();
       if (drawn(q) && closer(t.slot, q, xy, touch ? FINGER : POINT)) { g.chooses = true; room.held(true); choosing(g, xy); rests(g); return true; } if (q.lies != null) { picked = q.lies; room.held(true); } return true;
@@ -64,7 +64,7 @@ function make(o) {
         for (const c of list) { pluck(g.slot, c.w, c.along, T.clamp(26 + 34 * quick, 26, 100)); g.done = true; g.wire = c.w; o.says(xy, c.w.name); } return true;
       }
       if (g.chooses) { if (far(xy, was) > 1.5 || !g.named) { choosing(g, xy); if (far(xy, g.still || g.from) > 7) { g.still = xy; g.seen = !room.state.goal; rests(g); } } return true; }
-      if (g.pinch) { if (!pinch) return true; const other = (g === pinch[0] ? pinch[1] : pinch[0]).at, mid = p => [(p[0] + other[0]) / 2, (p[1] + other[1]) / 2], m = mid(xy); room.pan(mid(was), m); room.pinch(m[0], m[1], Math.max(12, far(xy, other)) / Math.max(12, far(was, other)), 0); return true; } if (!t || (!g.moved && far(xy, g.from) < 5)) return true;
+      if (g.pinch) { if (!pinch) return true; const other = (g === pinch[0] ? pinch[1] : pinch[0]).at, mid = p => [(p[0] + other[0]) / 2, (p[1] + other[1]) / 2], m = mid(xy); let w = Math.atan2(xy[1] - other[1], xy[0] - other[0]) - Math.atan2(was[1] - other[1], was[0] - other[0]); w -= Math.round(w / 6.2832) * 6.2832; room.pan(mid(was), m); room.pinch(m[0], m[1], Math.max(12, far(xy, other)) / Math.max(12, far(was, other)), far(was, other) > 60 ? w : 0); return true; } if (!t || (!g.moved && far(xy, g.from) < 5)) return true;
       if (q.dial && !q.tap) {
         if (!g.moved) { room.held(true); P.dragging = true; } g.moved = true;
         const v = [q.to[0] - q.xy[0], q.to[1] - q.xy[1]], l = Math.hypot(...v) || 1, long = Math.max(l, 90), by = ((xy[0] - g.from[0]) * v[0] + (xy[1] - g.from[1]) * v[1]) / l / long * 100 * (ev.shiftKey ? 0.2 : 1);

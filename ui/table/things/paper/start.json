@@ -7,11 +7,10 @@
   "brings": {"bpm": 92},
   "things": [
     {"slot": 0, "kind": "trombone", "x": -14, "y": 0, "turn": 350, "set": {"WATER": 0, "BREATH": 40}},
-    {"slot": 1, "kind": "paper", "x": 46, "y": 6, "turn": 300, "set": {"KIND": 33.3, "TAUT": 42, "GAP": 14, "FAR": 0, "TEARS": 0, "HEARS": 0}},
-    {"slot": 2, "kind": "out", "x": 78, "y": 34}
+    {"slot": 1, "kind": "paper", "x": 46, "y": 6, "turn": 300, "set": {"KIND": 33.3, "TAUT": 42, "GAP": 14, "FAR": 0, "TEARS": 0, "HEARS": 0}}
   ],
-  "strings": [[0, 0, 1, 0, 80, 0], [0, 0, 2, 0, 38, 0], [1, 0, 2, 0, 42, 0]],
-  "mics": [[-30, 46, 118], [66, 56, 112]],
+  "strings": [[0, 0, 1, 0, 80, 0]],
+  "mics": [[0, 36, 70], [60, 44, 70]], "level": 200,
   "gestures": [
     [0, "BREATH", [0, 34, 28, 36, 32, 62, 64, 70, 96, 84, 128, 90]],
     [1, "TEARS", [0, 0, 95.9, 0, 96, 70, 128, 70]]
