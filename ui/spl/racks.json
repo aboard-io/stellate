@@ -1450,6 +1450,13 @@
    "cabinet": ""
   },
   {
+   "id": "sextant",
+   "title": "Sextant",
+   "design": "SEXTANT",
+   "about": "FM with six operators you push together and pull apart. Ask for more metal, more wood or more distance, or press New sound.",
+   "cabinet": "sextant"
+  },
+  {
    "id": "silverfish",
    "title": "Silverfish",
    "design": "SILVERFISH",

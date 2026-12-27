@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 
+namespace s88 { namespace fmv { struct Moves; } }
 namespace s88 {
 namespace material { struct Settings; }
 struct Op;
@@ -157,6 +158,7 @@ struct Ctl {
     const float* rack = nullptr;
     const float* side = nullptr;
     RackLook* look = nullptr;          // what a rack's lamps ask of this voice (RackLook.h), or null
+    const fmv::Moves* moves = nullptr; // what cords and an algorithm of one's own bring to FM6 (FmVoice.h; UnitSextant.cpp), or null
     uint64_t now = 0;
     double clock = 0;                  // seconds since PLAY: what the hands' and the breath's unsteadiness runs on, so a song is played alike
     Laid* laid = nullptr;              // as the note starts, the pair of drums it is played on; null: a stroke heard alone

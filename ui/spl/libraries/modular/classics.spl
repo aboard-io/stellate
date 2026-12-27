@@ -271,6 +271,24 @@ def fourth_hand(r, start, at)
   return {r: r, m: m}
 end
 
+# the Sextant, whole: six operators that bend one another, a voice for each key. SOUND is one of its own: "glass-tines", "harbour-bell",
+# "ring-road" and twenty-nine more (docs/SEXTANT.md). AT: {bright, feedback, metal, time, wheel, level}, each from -1 to 1
+def sextant(r, sound, at)
+  let m = module(r, "SEXTANT")
+  design.model unit="sextant" mod=m.name id=m.p x=m.x y=m.y face=m.face row=m.row config={program: sound}
+  for k in keys(at)
+    design.param id=m.p + ".i_" + k name="v" value=at[k]
+  end
+  for k in ["bright", "feedback", "metal", "time", "wheel", "level"]
+    design.ride id=m.p + ".i_" + k
+  end
+  design.wire from=m.p + ".o_sound" out=0 to="out" in=0
+  design.juice amount=0
+  play(r, 8000)
+  track.mode v=0
+  return {r: r, m: m}
+end
+
 # the STELLATE 85, whole: PIECE is one of its own (library s85). It plays with the song, at the song's tempo; the keys play PART: CHIP, FM,
 # SPEECH, DRUMS, or ALL, the three that have notes. AT: {level}, from -1 to 1
 def eighty_five(r, piece, part, at)

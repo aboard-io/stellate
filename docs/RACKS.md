@@ -66,6 +66,7 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | Brigade | IN, BOW, PLACE, LEVEL | OUT L, OUT R, RING, SECOND |
 | Spindrift | IN, BREATH, GRIP, SECOND, LEVEL | OUT L, OUT R, FIRST, OTHER |
 | Drone Lab | CUBE X, CUBE Y, CUBE Z, FEEDBACK, DRIVE, SPACE, LEVEL | OUT L, OUT R |
+| Sextant | PHASE, BRIGHT, FEEDBACK, METAL, TIME, WHEEL, LEVEL | OUT, OP 1 to OP 6 |
 | Fourth Hand | CRANK, WOOD, LEVEL | TONGUE, PLUCK, BLOW, OUT L, OUT R |
 | STELLATE 85 | LEVEL | CHIP, FM, SPEECH, DRUMS, OUT L, OUT R |
 | DX7 | BRIGHT, FEEDBACK, LEVEL | OUT |

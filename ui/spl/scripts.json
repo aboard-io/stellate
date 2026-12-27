@@ -4158,6 +4158,13 @@
    "icon": "studioEast"
   },
   {
+   "id": "sextant",
+   "name": "SEXTANT",
+   "path": "spl/racks/sextant.spl",
+   "about": "FM with six operators you push together and pull apart. Ask for more metal, more wood or more distance, or press New sound.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "silverfish-climb",
    "name": "SILVERFISH CLIMB",
    "path": "spl/racks/silverfish-climb.spl",
