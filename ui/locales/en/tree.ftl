@@ -840,7 +840,7 @@ tree-begin-from-an-instrument = Begin from an instrument
 # Studios > Rhythm lesson
 tree-behind-the-beat = Behind the beat
 
-# Choice for Phys model
+# The effect Furnace
 tree-bell = Bell
 
 # Choice for tracks.#.manyVoices.third
@@ -1389,6 +1389,9 @@ tree-close = Close
 # Page > Feedback
 tree-close-a-comment = Close a comment
 
+# The effect Furnace
+tree-closes-under = Closes under
+
 # Labs > The Table
 tree-cloth = Cloth
 
@@ -1893,6 +1896,12 @@ tree-diction = Diction
 # Track > Pattern > Span
 tree-die = Die
 
+# The effect Furnace
+tree-dies-away = Dies away
+
+# The effect Furnace
+tree-dies-in = Dies in
+
 # Choice for video.channels.#.blend
 tree-difference = Difference
 
@@ -2352,6 +2361,9 @@ tree-erhu = Erhu
 # Choice for tracks.#.lang
 tree-es = Es
 
+# The effect Furnace
+tree-even-loudness = Even loudness
+
 # Track > Pattern > Sub > Life
 tree-every = Every
 
@@ -2703,8 +2715,20 @@ tree-follow = Follow
 # Keyboards > MIDI
 tree-follow-a-controller = Follow a controller
 
+# The effect Furnace
+tree-follow-amount = Follow amount
+
+# The effect Furnace
+tree-follow-attack = Follow attack
+
+# The effect Furnace
+tree-follow-filter = Follow filter
+
 # Track > Sound > Filter
 tree-follow-keys = Follow keys
+
+# The effect Furnace
+tree-follow-release = Follow release
 
 # Picture > Film
 tree-follow-the-parts = Follow the parts
@@ -2837,6 +2861,9 @@ tree-fry = Fry
 
 # Choice for tracks.#.clips.#.mode
 tree-full = Full
+
+# Choice for tracks.#.patch.strip.inserts.#.type
+tree-furnace = Furnace
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-fuzz = Fuzz
@@ -3237,6 +3264,9 @@ tree-hearing = Hearing
 # Loss
 tree-height = Height
 
+# The effect Furnace
+tree-held-at = Held at
+
 # Track > Sound > Filter > Envelope > Loop
 tree-held-point = Held point
 
@@ -3257,6 +3287,9 @@ tree-high-24 = High 24
 
 # Track > Sound > Pad strip > Tone > High
 tree-high-cut = High cut
+
+# The effect Furnace
+tree-high-starts = High starts
 
 # Choice for Pitch fix Singing now
 tree-high-voice = High voice
@@ -3368,6 +3401,9 @@ tree-ice = Ice
 
 # Track > Pattern
 tree-id = Id
+
+# The effect Furnace
+tree-ignore-below = Ignore below
 
 # Picture > Clip
 tree-import = Import
@@ -4485,6 +4521,9 @@ tree-join-to-the-next = Join to the next
 # Track > Sound
 tree-join-two-voices = Join two voices
 
+# The effect Furnace
+tree-joined = Joined
+
 # Track > Sound
 tree-joined-as = Joined as
 
@@ -5016,6 +5055,12 @@ tree-list-of-places = List of places
 # Play
 tree-listen = Listen
 
+# The effect Furnace
+tree-listen-from = Listen from
+
+# The effect Furnace
+tree-listen-to = Listen to
+
 # Track > Shadow
 tree-live = Live
 
@@ -5100,6 +5145,9 @@ tree-loop-scene = Loop scene
 # Play
 tree-loop-some-bars = Loop some bars
 
+# The effect Furnace
+tree-loop-time = Loop time
+
 # Track > Sound > Filter > Envelope > Loop
 tree-loop-to = Loop to
 
@@ -5150,6 +5198,9 @@ tree-low-6 = Low 6
 
 # The effect Convolver
 tree-low-cut = Low cut
+
+# The effect Furnace
+tree-low-ends = Low ends
 
 # Song > Io
 tree-low-latency-active = Low latency active
@@ -6471,6 +6522,9 @@ tree-ops = Ops
 # Picture > Paint
 tree-opt = Opt
 
+# The effect Furnace
+tree-order = Order
+
 # Choice for oscillator waveform
 tree-organ = Organ
 
@@ -7388,6 +7442,9 @@ tree-pitch-ratio = Pitch ratio
 
 # Track > Free clip
 tree-pitch-semi = Pitch semi
+
+# The effect Furnace
+tree-pivot = Pivot
 
 # Choice for video.channels.#.font
 tree-pixel = Pixel
@@ -8351,6 +8408,9 @@ tree-rx = Rx
 
 # Picture > Motion > Shape > Key
 tree-ry = Ry
+
+# The effect Furnace
+tree-safe-clip = Safe clip
 
 # Song
 tree-said-as = Said as
@@ -9807,6 +9867,9 @@ tree-tilt = Tilt
 # Song > Theory > Writing
 tree-tilt-a-line = Tilt a line
 
+# The effect Furnace
+tree-tilt-back = Tilt back
+
 # Choice for Hand model
 tree-timbales = Timbales
 
@@ -10163,6 +10226,9 @@ tree-turn-z = Turn z
 
 # Song > Meter
 tree-turned = Turned
+
+# The effect Furnace
+tree-turned-over = Turned over
 
 # Choice for Wild model
 tree-tutti = Tutti

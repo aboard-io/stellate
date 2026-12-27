@@ -235,8 +235,8 @@ const seat = (cv, w, ht, high = ht) => {
   cv.style.height = high + 'px';
   return d;
 };
-/** the same, empty, to be drawn on */
-const sized = (cv, w, ht, high) => { const d = seat(cv, w, ht, high), c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, ht); return c; };
+/** the same, empty, to be drawn on. One of that size already keeps its store */
+const sized = (cv, w, ht, high) => { const d = seat(cv, w, ht, high), c = cv.getContext('2d'); c.reset?.(); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, ht); return c; };
 
 // ======================================================================= Arrange
 /** a sound's head beside its parts as buttons. The song has heads of its own (ui/daw-tracks.js) */
@@ -538,7 +538,7 @@ function padEffects(t, pad) {
 function padEffect(a, x, name, moves) {
   const P = fxAt(a), c = color(a.t), id = 'padfx' + a.t + '.' + a.slot;
   const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0;
-  if (x.type === 'SURGICAL EQ') return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(a, c), tools: fxTools(a, x, id, nice(x.type), moves) }) };
+  if (x.type === 'SURGICAL EQ' || x.type === 'FURNACE') return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(a, c), tools: fxTools(a, x, id, nice(x.type), moves) }) };
   return { id, name: nice(x.type) + ', ' + name, off: !on, actsW: 132, last: 1, sections: [{ w: [3, 3, 6], body: () => fxPic(a, c), list: [...fxKnobs(a, x), K(msg('daw-amount'), P.concat('mix'), { def: T.mix ?? 100, set: (value, m) => act('insert.mix', { ...a, value }, m) })] }],
     acts: [x.type === 'MULTIMODE' && modeOf(P, x), ...fxTools(a, x, id, nice(x.type), moves)] };
 }
@@ -771,13 +771,9 @@ function wake() {
   window.S88Frames.each(frame);
   M.statusTo.add(sounds); addEventListener('pagehide', () => M.statusTo.delete(sounds));
 }
-let saveTimer = 0;
-const flushSong = () => {
-  if (!saveTimer) return;
-  clearTimeout(saveTimer); saveTimer = 0;
-  window.S88KeptSong.put(X.plain());
-};
-const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(flushSong, 600); };
+// (the song is kept when no hand is on anything: ui/kept-song.js)
+const flushSong = () => { window.S88KeptSong.flush(); };
+const save = () => { window.S88KeptSong.soon(Doc.own, () => P.dragging || !!window.S88Hold?.held); };
 addEventListener('pagehide', flushSong);
 addEventListener('s88newer', flushSong);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushSong(); });
@@ -812,7 +808,7 @@ async function openPage() {
     if (was && (why === 'load' || why === 'undo' || why === 'redo' || ops.some(o => !o.path.length))) window.S88Hold.finish();
   });
   document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded, more) => { if (more?.played) return heardMove(ops); if (more?.look) { paint(); return Face.follow(); } if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); Face.follow(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
-  if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(() => X.plain(), 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));
+  if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(Doc.own, 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));
   // (a singer's card may come after the page, or not at all)
   M.onSingerCard = state => { if (state !== 'loading') paint(); };
   LENT = helpers(); TR = window.S88DawTracks(LENT); LENT.MX = window.S88DawMixer(LENT); LENT.DV = window.S88DawDevices(LENT); lendTo('kit/filter-box.js', 'S88FilterBox'); lendTo('kit/envelope-box.js', 'S88EnvelopeBox'); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); wake(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)

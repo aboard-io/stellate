@@ -174,9 +174,8 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
   );
   T['theory: a phrase leaves an occupied namesake alone'] = async () => {
     blank();
+    H.write(s => { s.tracks[1].name = 'AMADINDA'; s.tracks[1].patterns[0].notes = [M.note({ s: 0, n: 45, l: 2, v: 88 })]; });
     const tr = M.song.tracks[1];
-    tr.name = 'AMADINDA';
-    tr.patterns[0].notes = [M.note({ s: 0, n: 45, l: 2, v: 88 })];
     const before = JSON.parse(JSON.stringify(tr));
     await C.exec('theory.use', { id: 'tuning/uganda/amadinda', play: true });
     assert.deepStrictEqual(M.song.tracks[1], before);
@@ -190,7 +189,7 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     for (const id of ['', 'tuning/europe/just-seven', rast.scale]) {
       blank();
       if (id) await C.exec('theory.use', { id });
-      M.song.tracks[1].patterns[0].notes = [M.note({ s: 0, n: 60, l: 1 })];
+      H.write(s => { s.tracks[1].patterns[0].notes = [M.note({ s: 0, n: 60, l: 1 })]; });
       await C.exec('theory.use', { thing: rast });
       const note = filled()[1].patterns[0].notes[0];
       const pitch = window.S88Sung.keyPitch(M.song.tuning, M.song.key, note.n);
@@ -265,7 +264,7 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
       const saved = JSON.stringify(M.song);
       blank(); A.setSong(saved);
       assert.strictEqual(W.inSong(M.song, custom.id)?.name, 'Rhythm check');
-      M.song.tracks.forEach((/** @type {any} */ t) => { t.patterns[0].notes = []; });
+      H.write(s => s.tracks.forEach((/** @type {any} */ t) => { t.patterns[0].notes = []; }));
       await C.exec('theory.use', { id: custom.id, play: true });
       const tr2 = M.song.tracks.find((/** @type {any} */ t) => t.name === 'RHYTHM CHECK');
       assert(tr2 && tr2.mode === 0 && tr2.patterns[0].notes.length === 5, 'saved learner tuning can be used again');

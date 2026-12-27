@@ -49,8 +49,8 @@ module.exports = (H, assert) => {
       run('sung.snap', { to: 'semitone', amount: 50, notes: [1] }); assert.deepEqual(pitches(), [59.8, 62.15, 63.9, 66.8]); assert(!C.can('sung.snap', { to: 'nowhere' })); assert(!C.can('sung.snap', { scale: 'constructor' }));
     }),
     'sung.snap: in the song’s own tuning': ready(() => {
-      const quarter = Array.from({ length: 24 }, (_, i) => (i + 1) * 50); M.song.tuning = { name: '24', scale: quarter, root: 60 };
-      run('sung.snap'); assert.deepEqual(pitches(), [60, 62.5, 64, 67]); M.song.tuning = null;
+      const quarter = Array.from({ length: 24 }, (_, i) => (i + 1) * 50); H.write(s => { s.tuning = { name: '24', scale: quarter, root: 60 }; });
+      run('sung.snap'); assert.deepEqual(pitches(), [60, 62.5, 64, 67]); H.write(s => { s.tuning = null; });
     }),
     'sung.move: semitones, cents, steps of the scale, a pitch, and a drag that begins again from where it was': ready(() => {
       assert(!C.can('sung.move', { by: 1 }), 'nothing is chosen'); run('sung.select', { notes: [0, 1] }); assert.deepEqual(A.sung.chosen(C.ctx(), {}), [0, 1]);

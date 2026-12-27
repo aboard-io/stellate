@@ -108,6 +108,15 @@
    "icon": "fx:DRIVE"
   },
   {
+   "id": "furnace",
+   "name": "FURNACE",
+   "path": "spl/effects/drive/furnace.spl",
+   "about": "Heat a sound through up to three curves, then feed it back into itself.",
+   "folder": "drive",
+   "makes": "FURNACE",
+   "icon": "fx:FURNACE"
+  },
+  {
    "id": "fuzz-2x",
    "name": "FUZZ 2X",
    "path": "spl/effects/drive/fuzz-2x.spl",
@@ -1102,6 +1111,113 @@
    "name": "VOICES",
    "path": "spl/lessons/voices.spl",
    "about": "Follow a violin and a cello as they move together and apart."
+  }
+ ],
+ "lines": [
+  {
+   "id": "acid",
+   "name": "ACID",
+   "path": "spl/lines/acid.spl",
+   "about": "Seven notes against six strokes, so the line never sits still. The filter opens over the song. The small a is the break: no drums.",
+   "line": "Am 126 AAaA;acid:0702041 xDB !9 ^2 cut20..85;drums:k8 c08 h2"
+  },
+  {
+   "id": "blues",
+   "name": "BLUES",
+   "path": "spl/lines/blues.spl",
+   "about": "Twelve bars from twelve numbers. 2b is the flat third.",
+   "line": "Amix 96 <000033004304> swing66 AA;up:0245;comp:[2b,6]x2;sax:4[67]2b0|.;jazz:k8 b(3,8)"
+  },
+  {
+   "id": "drone",
+   "name": "DRONE",
+   "path": "spl/lines/drone.spl",
+   "about": "Two notes that stay, four that go round, and one that walks.",
+   "line": "Dhij 60;drone:[0,4];tanpura:4770;flute:<0 1 2 1>"
+  },
+  {
+   "id": "dub",
+   "name": "DUB",
+   "path": "spl/lines/dub.spl",
+   "about": "The kick waits for two and four, the organ plays between the beats, and the echo does the rest.",
+   "line": "Am 144 AaAA <0030>;bass:04742xA38;skank:[0,2,4]x2 echo60;drums:k08 r02 hA;clarinet:.|.|4764x(2,16)"
+  },
+  {
+   "id": "fugue",
+   "name": "FUGUE",
+   "path": "spl/lines/fugue.spl",
+   "about": "Three voices, one subject. &2+4 answers two bars later a fifth up, &4-7 four bars later an octave down.",
+   "line": "C 92 AAB;organ:7453|[43][21]0_|[76]5_4|48_[76]|7675|4[56][56]5|7[87]_[65]|46_[78] / 7 &2+4 &4-7"
+  },
+  {
+   "id": "gamelan",
+   "name": "GAMELAN",
+   "path": "spl/lines/gamelan.spl",
+   "about": "The gong once in four bars, the kenong on two and four, and one tune at two speeds.",
+   "line": "Cpel 100 AA;saron:1312|4310;kenong:4x08;vibes:t*3%5x8;gamelan:k(1,64) s08"
+  },
+  {
+   "id": "jungle",
+   "name": "JUNGLE",
+   "path": "spl/lines/jungle.spl",
+   "about": "Fast drums over slow chords. The first section has none.",
+   "line": "Fm 168 aAAA <0053>;breaks:kA030 s0949 hA;reese:0;pad:[0,2,4]"
+  },
+  {
+   "id": "lofi",
+   "name": "LO-FI",
+   "path": "spl/lines/lofi.spl",
+   "about": "Four seventh chords and drums that lean back.",
+   "line": "Dm 82 AA <0364>;keys:[0,2,4,6];up:0.4 0x9;lofi:k90 s08 hA;vibes:t*4%7x(5,16)"
+  },
+  {
+   "id": "maths",
+   "name": "ONLY MATHS",
+   "path": "spl/lines/maths.spl",
+   "about": "Counts of ones, primes and Fibonacci numbers say when. Multiplication says which note.",
+   "line": "Dpen 120 AA;kalimba:t*5%12x(bits(t)%2);marimba:t%7*2x(prime(t));drums:k(3,8) h(fib(t%32))"
+  },
+  {
+   "id": "minuet",
+   "name": "MINUET",
+   "path": "spl/lines/minuet.spl",
+   "about": "Two voices in G. The first strain stops on D, the second begins there and comes home.",
+   "line": "G 120 3/4 AABB;harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|53#1|4_.|864|7[67]4|[54][32]1|0_.;cello:0|&-1*6|-3 / -3|-4#|-7-6_|-3|-4|-5|-4-6-3|-7"
+  },
+  {
+   "id": "phases",
+   "name": "PHASES",
+   "path": "spl/lines/phases.spl",
+   "about": "One line of thirteen notes, three times, each a sixteenth behind the last.",
+   "line": "Edor 144 AA;marimba:0145610541652xF &.0625*2"
+  },
+  {
+   "id": "round",
+   "name": "ROUND",
+   "path": "spl/lines/round.spl",
+   "about": "An old round for four voices. &2*3: the same again two bars later, three times.",
+   "line": "C 112;music:0120|&|234_|&|[45][43]20|&|0-30_|& &2*3"
+  },
+  {
+   "id": "samba",
+   "name": "SAMBA",
+   "path": "spl/lines/samba.spl",
+   "about": "Five guitar strokes in sixteen, seven on the bell.",
+   "line": "G 104 AaAA <0145>;guitar:[2,4,6]x(5,16);up:04xB;samba:k8 hF b(7,16);flute:4.67|8_64"
+  },
+  {
+   "id": "techno",
+   "name": "TECHNO",
+   "path": "spl/lines/techno.spl",
+   "about": "Three stabs over sixteen, the bass between the kicks.",
+   "line": "Fm 132 AaAA;stab:[0,2,4]x(3,16) cut30..90;bass:0x2;drums:k8 c08 h2"
+  },
+  {
+   "id": "waltz",
+   "name": "WALTZ",
+   "path": "spl/lines/waltz.spl",
+   "about": "Bass on one, chords on two and three, a tune in two strains.",
+   "line": "F 168 3/4 AABA <0514>;up:0;comp:.[2,4][2,4];violin:424|7_6 / 9_7|5[67]8"
   }
  ],
  "examples": [

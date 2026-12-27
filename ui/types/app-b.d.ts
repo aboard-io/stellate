@@ -769,3 +769,7 @@ interface MacroQuestion {
 interface S88AppApi {
   macroQuestions(src: string): MacroQuestion[];
 }
+interface S88AppApi {
+  /** a song in one line: the sounds by name, a line read, made into a song, put in the open one (os/app/one-line.js) */
+  oneLine: any;
+}

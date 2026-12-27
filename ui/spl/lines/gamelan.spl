@@ -1,0 +1,3 @@
+# @title Gamelan
+# @about The gong once in four bars, the kenong on two and four, and one tune at two speeds.
+song.line name="Gamelan" text="Cpel 100 AA;saron:1312|4310;kenong:4x08;vibes:t*3%5x8;gamelan:k(1,64) s08"

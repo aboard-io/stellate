@@ -28,7 +28,7 @@ const PAGES = {
   rack, drums: e => ({ ...rack({ ...e, racks: [], rackPrefix: '-' }), js: rack(e).js.filter(f => !/classics\//.test(f)).flatMap(f => (f === 'kit/classic-drums.js' ? [f, 'kit/classics/' + e.id.replace('-machine', '') + '.js'] : [f])) }),
   effect: e => e.face ? {
     css: ['kit/fx-face.css', 'kit/fx-pictures.css'],
-    js: ['kit/fx-shapes.js', 'kit/fx-pictures.js', 'kit/fx-face.js', '@surgical.js']
+    js: ['kit/fx-shapes.js', 'kit/fx-furnace.js', 'kit/fx-pictures.js', 'kit/fx-face.js', '@surgical.js']
   } : { css: [], js: ['@effect.js'] },
 };
 

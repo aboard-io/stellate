@@ -348,6 +348,7 @@ A.cancelInstruments = recorded => {
 window.S88Doc.listeners.push((why, ops, recorded) => {
   if (why === 'undo' || why === 'redo') replay(why, recorded);
   else if (recorded.length && keeps.has(ops[0])) {
+    window.S88Doc.noted.add(recorded[0]);
     keeps.set(recorded[0], keeps.get(ops[0]));
   }
 });
