@@ -143,7 +143,7 @@ struct Crush {
 
 // ---- what it starts with
 const char* const TEXT[LANES] = {
-    "100_ 100 . 70 . 90_ 90 . 100_ 100 . 60 80 . 100/ 40",
+    "100_ 100 . 80 . 95_ 95 . 100_ 100 . 70 85 . 100/ 60",
     "20/ 60 35/ 80 25",
     "",
     ". . . . . . . . . . . . . . 7?60 .",
@@ -440,8 +440,8 @@ const char* startText(int lane) { return TEXT[lane]; }
 
 float unset(int q) {
     constexpr float AT[COUNT] = { 40, 100, 7, 50,
-        100, 46.67f, 100,   100, 10, 50,   100, 46.67f, 100,   100, 46.67f, 100,   100, 3.33f, 60,   100, 46.67f, 70,   100, 46.67f, 70,
-        70, 0, 40,   33.33f, 40, 25, 30,   40, 40,   0,   50, 45, 45, 80,   50, 45,   50 };
+        100, 46.67f, 85,   100, 10, 50,   100, 46.67f, 100,   100, 46.67f, 100,   100, 3.33f, 60,   100, 46.67f, 70,   100, 46.67f, 70,
+        80, 0, 40,   33.33f, 50, 25, 30,   40, 40,   0,   50, 45, 45, 80,   50, 45,   75 };
     return q < 0 || q >= COUNT ? 0 : AT[q];
 }
 bool steps(int q) {
@@ -452,8 +452,8 @@ double sixteenths(float grid) { constexpr double AT[GRIDS] = { 2, 4.0 / 3, 1, 2.
 int length(float p) { return LEAST + int(std::lround(std::clamp(p, 0.f, 100.f) / 100 * float(STEPS - LEAST))); }
 bool falls(int seed, int lane, long step, int likely) { return likely >= 100 || hash01(hash32(uint32_t(seed), uint32_t(lane) + 0xCA3u, uint32_t(step))) * 100 < float(likely); }
 int cost(const float* p, const Rows* rows) {
-    constexpr int EACH_COSTS[LANES] = { 20, 60, 90, 110, 15, 110, 190 };
-    const Rows& r = rows != nullptr ? *rows : *START; int c = 60;
+    constexpr int EACH_COSTS[LANES] = { 10, 80, 30, 95, 10, 115, 235 }; // (three for each ns a sample, as the others are)
+    const Rows& r = rows != nullptr ? *rows : *START; int c = 45;
     for (int l = 0; l < LANES; ++l) if (p[LANE + l * EACH + ON] >= 50 && r.has(l)) c += EACH_COSTS[l];
     return c;
 }
