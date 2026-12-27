@@ -29,15 +29,15 @@ box(160, 100, 180, 44, 3)
 box(160, 100, 66, 26, 2)
 for x in [98, 222]
   disc(x, 100, 38, 38, 7)
-  motion.add kind="POLY" x=x y=100 w=28 h=28 n=6 col=2
+  motion.add kind="POLY" x=x y=100 width=28 height=28 count=6 colour=2
   turn(0, 0)
   turn(32, turns.value * 360)
   disc(x, 100, 12, 12, 7)
 end
-paper(160, 183, [[-90,0],[-79,-23],[79,-23],[90,0]], 3)
+paper(160, 183, [[-90, 0], [-79, -23], [79, -23], [90, 0]], 3)
 for x in [103, 217]
   disc(x, 173, 12, 12, 2)
 end
 
 motion.at value=0
-motion.air ch=0
+motion.air layer=0

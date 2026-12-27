@@ -6,7 +6,7 @@
 # @about A digital wavetable scanned by an LFO and an envelope, into an analog filter.
 use "east"
 
-track.select t=1
+track.select track=1
 let r = rack("PPG WAVE")
 style(r, "east")
 let lfo = lfo2(r, "SCAN LFO", 0.45, 1)
@@ -33,15 +33,15 @@ let t = module(r, "WAVETABLE")
 let waves = ["sine(A)", "sine(A) * 0.6 + sine(A * 3) * 0.5", "sine(A + 0.35 * sine(A * 2))", "sine(A * 5 + 0.2 * sine(A)) * (1 - A)", "sine(A + 0.6 * sine(A * 7))", "1 - 2 * A"]
 let sum = ""
 for w in waves as k
-  let f = formula(t, "wave" + str(k), w, {})
+  let f = formula(t, f"wave{k}", w, {})
   patch(r.keys, jack(f, 0))
-  let g = formula(t, "near" + str(k), "A * max(0, 1 - abs(B - " + str(k) + "))", {})
+  let g = formula(t, f"near{k}", f"A * max(0, 1 - abs(B - {k}))", {})
   wire(f, g, 0)
   wire(pos, g, 1)
   if k == 0
     sum = g
   else
-    let a = node(t, "sum" + str(k), "ADD", {}, {}, {})
+    let a = node(t, f"sum{k}", "ADD", {}, {}, {})
     wire(sum, a, 0)
     wire(g, a, 1)
     sum = a
@@ -62,5 +62,5 @@ patch(vca.out, r.out)
 design.whole id="ppg"
 play(r, 2500)
 patch.value key="gain" value=0.00
-pattern.len value=16
-note.add notes=[{s: 0, n: 55, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}, {s: 8, n: 60, l: 4, v: 100}, {s: 12, n: 58, l: 4, v: 100}]
+pattern.length value=16
+note.add notes=[[0, "G3", 4], [4, "D4", 4], [8, "C4", 4], [12, "A#3", 4]]

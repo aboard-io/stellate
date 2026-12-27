@@ -34,7 +34,7 @@ test "a recording on the keys, forwards and backwards"
 end
 
 test "a pattern written as rows, and a lane that moves along it"
-  track.select t=2
+  track.select track=2
   score("LINE", 16, [[0, 60, 4, 100], [8, 67, 4, 90]])
   let made = song.tracks[2].patterns[here.pattern]
   expect made has {name: "LINE", len: 16}

@@ -54,7 +54,7 @@ In SPL a patch is a list of lines:
 ```
 use "matrix-systems"
 
-track.select t=1
+track.select track=1
 let r = rack("MY MATRIX")
 let c = maincabinet(r)
 sound(1, [c.osc1.saw, c.osc2.saw, c.filt.in1])

@@ -7,7 +7,7 @@ def everything(kinds)
   let out = []
   for kind in kinds
     for name in scripts(kind)
-      push(out, kind + "/" + name)
+      push(out, f"{kind}/{name}")
     end
   end
   return out
@@ -24,13 +24,13 @@ end
 # scenes and the mix)
 def heard()
   let parts = map(song.tracks, t => {level: t.level, pan: t.pan, inserts: t.inserts,
-      notes: map(t.patterns, p => map(p.notes, x => [x.s, x.n, x.l, x.v]))})
+    notes: map(t.patterns, p => map(p.notes, x => [x.s, x.n, x.l, x.v]))})
   return copy({bpm: song.bpm, key: song.key, scale: song.scale, sections: song.sections, scenes: song.scenes,
-      progs: song.progs, parts: parts})
+    progs: song.progs, parts: parts})
 end
 
 test "{name}, written as a script and run, comes back the same, twice" for name in scripts("songs")
-  run_script("songs/" + name)
+  run_script(f"songs/{name}")
   let before = heard()
   let again = song_script()
   for turn in [1, 2]

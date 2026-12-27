@@ -11,20 +11,20 @@ song.bpm value=172
 song.swing value=54
 song.key value=5
 
-track.select t=0
-track.rename t=0 value="BREAK"
+track.select track=0
+track.rename track=0 value="BREAK"
 preset.load for="kit" name="Room kit, sampled"
 patch.value key="gain" value=-0.70
-pattern.len value=16
+pattern.length value=16
 
-track.select t=1
-track.rename t=1 value="SUB"
+track.select track=1
+track.rename track=1 value="SUB"
 preset.load for="patch" name="Sub bass"
-pattern.len value=32
+pattern.length value=32
 
-track.select t=2
-track.mode v=1
-track.rename t=2 value="REESE"
+track.select track=2
+track.mode mode=1
+track.rename track=2 value="REESE"
 let r = rack("REESE")
 style(r, "east")
 let osc1 = oscillator(r, "OSC 1", 1)
@@ -44,12 +44,12 @@ patch(amp1.out, r.out)
 set("ladder.cut", "b", 10)
 set("ladder.ladder", "res", 0.25)
 play(r, 200)
-pattern.len value=32
+pattern.length value=32
 
-track.select t=3
-track.rename t=3 value="STAB"
+track.select track=3
+track.rename track=3 value="STAB"
 preset.load for="patch" name="Poly synth"
-pattern.len value=32
+pattern.length value=32
 
-track.select t=0
-say "DNB RIG: " + song.tracks[0].name + ", " + song.tracks[1].name + ", " + song.tracks[2].name + " and " + song.tracks[3].name
+track.select track=0
+say f"DNB RIG: {song.tracks[0].name}, {song.tracks[1].name}, {song.tracks[2].name} and {song.tracks[3].name}"

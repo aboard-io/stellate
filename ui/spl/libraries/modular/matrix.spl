@@ -21,10 +21,10 @@ def matrixrack(r)
   r.style = "east"
   let knobs = {metal: "brushed", knob: "silver", skirt: "#17191d", cap: "#e9ecef", pointer: "#ffffff", jack: "ring", ink: "#14171b", out: "#14171b"}
   for l in [["ALUMINIUM", {plate: "#dfe3e6", head: "#edf0f2", rail: "#b9bfc5", ring: "#6b7178", outInk: "#edf0f2"}],
-            ["CHAMPAGNE", {plate: "#e9dcbd", head: "#f4ebd5", rail: "#c9b98f", ring: "#7a6c49", outInk: "#f4ebd5"}],
-            ["ICE", {plate: "#cfe1ee", head: "#e2eef6", rail: "#a3bccd", ring: "#54697a", outInk: "#e2eef6"}],
-            ["MINT", {plate: "#cfe6d8", head: "#e2f1e8", rail: "#a2c2b0", ring: "#527062", outInk: "#e2f1e8"}],
-            ["ROSE", {plate: "#eed6d3", head: "#f7e6e4", rail: "#cdaaa6", ring: "#7a5956", outInk: "#f7e6e4"}]]
+      ["CHAMPAGNE", {plate: "#e9dcbd", head: "#f4ebd5", rail: "#c9b98f", ring: "#7a6c49", outInk: "#f4ebd5"}],
+      ["ICE", {plate: "#cfe1ee", head: "#e2eef6", rail: "#a3bccd", ring: "#54697a", outInk: "#e2eef6"}],
+      ["MINT", {plate: "#cfe6d8", head: "#e2f1e8", rail: "#a2c2b0", ring: "#527062", outInk: "#e2f1e8"}],
+      ["ROSE", {plate: "#eed6d3", head: "#f7e6e4", rail: "#cdaaa6", ring: "#7a5956", outInk: "#f7e6e4"}]]
     design.look name=l[0] style="east" value=fill(l[1], knobs)
   end
   design.matrix
@@ -33,26 +33,26 @@ end
 # an output and an input as jacks that know which they are: OUT and INTO. SIDE is "above" (a sound), "below" (a control)
 # or "both"
 def out(id, port, side)
-  design.side id=id dir="out" port=port side=side
+  design.side id=id way="out" port=port side=side
   return {id: id, port: port, dir: "out", side: side}
 end
 
 def into(id, port, side)
-  design.side id=id dir="in" port=port side=side
+  design.side id=id way="in" port=port side=side
   return {id: id, port: port, dir: "in", side: side}
 end
 
 # the sliders of JACKS moved to LINE (1 to 10) above the modules, where the sound runs; 0 takes them off
 def sound(line, jacks)
   for j in jacks
-    design.slider id=j.id dir=j.dir port=j.port side="above" line=line
+    design.slider id=j.id way=j.dir port=j.port side="above" line=line
   end
 end
 
 # the same below them, where control runs
 def control(line, jacks)
   for j in jacks
-    design.slider id=j.id dir=j.dir port=j.port side="below" line=line
+    design.slider id=j.id way=j.dir port=j.port side="below" line=line
   end
 end
 
@@ -76,11 +76,11 @@ end
 # Two controls, an amount each, added: PART the start of their nodes' names, NAMES the jacks', AMTS the knobs'. Returns
 # {in1, in2, sum}
 def twocv(m, part, names, amts, start)
-  let c1 = node(m, part + "c1", "CONTROL", {in: names[0]}, {}, {})
-  let a1 = node(m, part + "a1", "Cx", {}, {}, {b: amts[0]})
-  let c2 = node(m, part + "c2", "CONTROL", {in: names[1]}, {}, {})
-  let a2 = node(m, part + "a2", "Cx", {}, {}, {b: amts[1]})
-  let s = node(m, part + "s", "C+", {}, {}, {})
+  let c1 = node(m, f"{part}c1", "CONTROL", {in: names[0]}, {}, {})
+  let a1 = node(m, f"{part}a1", "Cx", {}, {}, {b: amts[0]})
+  let c2 = node(m, f"{part}c2", "CONTROL", {in: names[1]}, {}, {})
+  let a2 = node(m, f"{part}a2", "Cx", {}, {}, {b: amts[1]})
+  let s = node(m, f"{part}s", "C+", {}, {}, {})
   set(a1, "b", start[0])
   set(a2, "b", start[1])
   wire(c1, a1, 0)
@@ -92,14 +92,14 @@ end
 
 # An oscillator's pitch: TUNE times the key, or RATE cycles a second when KEYS is off. Returns the node of its hz
 def tuned(m, p, n, tune, rate)
-  let t = node(m, p + "tune", "NUMBER", {}, {}, {v: "TUNE" + n})
-  let hz = node(m, p + "rate", "HERTZ", {}, {}, {hz: "RATE" + n})
-  let keys = node(m, p + "keys", "NUMBER", {}, {}, {v: "KEYS" + n})
-  let on = node(m, p + "on", "Cx", {}, {}, {})
-  let no = node(m, p + "no", "Cx", {}, {}, {})
-  let rest = node(m, p + "rest", "C+", {}, {}, {})
-  let off = node(m, p + "off", "Cx", {}, {}, {})
-  let sum = node(m, p + "hz", "C+", {}, {}, {})
+  let t = node(m, f"{p}tune", "NUMBER", {}, {}, {v: f"TUNE{n}"})
+  let hz = node(m, f"{p}rate", "HERTZ", {}, {}, {hz: f"RATE{n}"})
+  let keys = node(m, f"{p}keys", "NUMBER", {}, {}, {v: f"KEYS{n}"})
+  let on = node(m, f"{p}on", "Cx", {}, {}, {})
+  let no = node(m, f"{p}no", "Cx", {}, {}, {})
+  let rest = node(m, f"{p}rest", "C+", {}, {}, {})
+  let off = node(m, f"{p}off", "Cx", {}, {}, {})
+  let sum = node(m, f"{p}hz", "C+", {}, {}, {})
   set(t, "v", tune)
   set(hz, "hz", rate)
   set(keys, "v", 1)
@@ -131,10 +131,10 @@ def adsr(m, p, gate, names, at, label)
     end
     ns = ns + [v]
   end
-  let hold = node(m, p + "hold", "FUNC", {}, {}, {})
-  let fall = node(m, p + "fall", "FUNC", {}, {}, {})
-  let lvl = formula(m, p + "lvl", "A * (1 - B) + B", {})
-  let o = node(m, p + "out", "MULT", {}, {out: label}, {})
+  let hold = node(m, f"{p}hold", "FUNC", {}, {}, {})
+  let fall = node(m, f"{p}fall", "FUNC", {}, {}, {})
+  let lvl = formula(m, f"{p}lvl", "A * (1 - B) + B", {})
+  let o = node(m, f"{p}out", "MULT", {}, {out: label}, {})
   set(hold, "mode", 2)
   set(hold, "shape", 0.4)
   set(fall, "shape", -0.6)
@@ -153,7 +153,7 @@ end
 
 # A gate input the key holds until something stands on its line
 def gatein(m, part, name)
-  let key = node(m, part + "k", "GATE", {}, {}, {})
+  let key = node(m, f"{part}k", "GATE", {}, {}, {})
   let g = node(m, part, "GAIN", {in: name}, {}, {})
   wire(key, g, 0)
   return g
@@ -180,14 +180,14 @@ def fourpans(m)
   let ps = []
   let l = ""
   let r = ""
-  for k in range(4)
+  for k in 0..4
     let n = str(k + 1)
-    let g = node(m, "g" + n, "GAIN", {in: "IN " + n}, {}, {amt: "LEVEL " + n})
+    let g = node(m, f"g{n}", "GAIN", {in: f"IN {n}"}, {}, {amt: f"LEVEL {n}"})
     set(g, "amt", 0.6)
-    let p = panned(m, "p" + n, "PAN " + n, {cv: "PAN CV " + n}, 0)
+    let p = panned(m, f"p{n}", f"PAN {n}", {cv: f"PAN CV {n}"}, 0)
     wire(g, p, 0)
-    let a = node(m, "l" + n, "ADD", {}, {}, {})
-    let b = node(m, "r" + n, "ADD", {}, {}, {})
+    let a = node(m, f"l{n}", "ADD", {}, {}, {})
+    let b = node(m, f"r{n}", "ADD", {}, {}, {})
     wireout(p, 0, a, 0)
     wireout(p, 1, b, 0)
     if k > 0

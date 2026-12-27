@@ -47,7 +47,7 @@ Errors: Refused when the rack has four heavy effects and this is a fifth, and wh
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let e = effect(r, "HALL", "HALL")
@@ -61,7 +61,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`turned`](lib-euro-effects.md#turned), [`cv`](lib-euro-effects.md#cv), [`rack.module`](cmd-sound.md#rack-module).
@@ -84,7 +84,7 @@ Table: Parameters of turned
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let e = effect(r, "HALL", "HALL")
@@ -100,7 +100,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`effect`](lib-euro-effects.md#effect), [`mode`](lib-euro-effects.md#mode).
@@ -124,7 +124,7 @@ Returns: (map) The jack.
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let slow = lfo4(r, "LFO")
@@ -140,7 +140,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`turned`](lib-euro-effects.md#turned), [`patch`](lib-racks.md#patch).
@@ -162,7 +162,7 @@ Table: Parameters of mode
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let e = effect(r, "ROOM", "CONVOLVER")
@@ -177,7 +177,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`effect`](lib-euro-effects.md#effect), [`turned`](lib-euro-effects.md#turned).
@@ -319,6 +319,8 @@ Table: Rhythm effects
 | `CHOPPER` | SLICE, CHANCE, REVERSE, PITCH DOWN, MIX | No |
 | `LAUGH TRACK` | ON, CROWD, CHANCE, LEVEL, MIX | No |
 | `GRANULAR` | POSITION, SIZE, DENSITY, PITCH, SPREAD, FEEDBACK, FREEZE, MIX | Yes |
+| `SAWMILL` | PLAYS, REPEAT NOW, PIECE, CHANGES, AFTER, UNTIL, EVERY, BEATS IN, LASTS, CHANCE, OTHER SIZES, DICE, PITCH, FILTER, FALLS, TAPE STOP, SIDE TO SIDE, GATE, PLAYS IT, HEARD, LEVEL, SEAM, FIND THE HIT, LETS GO, CUTS ON, SLICES, SHUFFLE, SLICE 1, PITCH 1, LEVEL 1, GATE 1, SLICE 2, PITCH 2, LEVEL 2, GATE 2, SLICE 3, PITCH 3, LEVEL 3, GATE 3, SLICE 4, PITCH 4, LEVEL 4, GATE 4, SLICE 5, PITCH 5, LEVEL 5, GATE 5, SLICE 6, PITCH 6, LEVEL 6, GATE 6, SLICE 7, PITCH 7, LEVEL 7, GATE 7, SLICE 8, PITCH 8, LEVEL 8, GATE 8, SLICE 9, PITCH 9, LEVEL 9, GATE 9, SLICE 10, PITCH 10, LEVEL 10, GATE 10, SLICE 11, PITCH 11, LEVEL 11, GATE 11, SLICE 12, PITCH 12, LEVEL 12, GATE 12, SLICE 13, PITCH 13, LEVEL 13, GATE 13, SLICE 14, PITCH 14, LEVEL 14, GATE 14, SLICE 15, PITCH 15, LEVEL 15, GATE 15, SLICE 16, PITCH 16, LEVEL 16, GATE 16, SLICE 17, PITCH 17, LEVEL 17, GATE 17, SLICE 18, PITCH 18, LEVEL 18, GATE 18, SLICE 19, PITCH 19, LEVEL 19, GATE 19, SLICE 20, PITCH 20, LEVEL 20, GATE 20, SLICE 21, PITCH 21, LEVEL 21, GATE 21, SLICE 22, PITCH 22, LEVEL 22, GATE 22, SLICE 23, PITCH 23, LEVEL 23, GATE 23, SLICE 24, PITCH 24, LEVEL 24, GATE 24, SLICE 25, PITCH 25, LEVEL 25, GATE 25, SLICE 26, PITCH 26, LEVEL 26, GATE 26, SLICE 27, PITCH 27, LEVEL 27, GATE 27, SLICE 28, PITCH 28, LEVEL 28, GATE 28, SLICE 29, PITCH 29, LEVEL 29, GATE 29, SLICE 30, PITCH 30, LEVEL 30, GATE 30, SLICE 31, PITCH 31, LEVEL 31, GATE 31, SLICE 32, PITCH 32, LEVEL 32, GATE 32, MIX | No |
+| `CAMSHAFT` | GRID, SWING, DICE, AGAIN, LEVEL, LEVEL STEPS, LEVEL AMOUNT, FILTER, FILTER STEPS, FILTER AMOUNT, CRUSH, CRUSH STEPS, CRUSH AMOUNT, PITCH, PITCH STEPS, PITCH AMOUNT, PAN, PAN STEPS, PAN AMOUNT, ECHO, ECHO STEPS, ECHO AMOUNT, ROOM, ROOM STEPS, ROOM AMOUNT, LONG, RISE, FALL, KIND, CUTOFF, EDGE, SLIDE, RATE, BITS, TUNE, TIME, BACK, TONE, WIDE, SIZE, DAMP, OUTPUT, MIX | Yes |
 
 ### Wear
 

@@ -10,7 +10,7 @@
 'use strict';
 const M = window.S88, S = window.S88Schema, O = window.S88Ops, E = window.S88Edits;
 const X = /** @type {any} */ ({});
-const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], LETTER = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 });
+const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const PADS = ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN HAT', 'TOM', 'RIM', 'BELL'];
 const MODES = /** @type {Record<string, number>} */ ({ POLY: 0, MONO: 1, DRUMS: 3, AUDIO: 4 });
 const isObj = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -86,13 +86,9 @@ const row = (/** @type {any} */ x, /** @type {string} */ kind) => {
   return r;
 };
 const pitchOf = (/** @type {any} */ w, /** @type {boolean} */ drums, /** @type {string} */ where) => {
-  if (typeof w === 'number') return w;
-  const t = String(w).trim();
-  if (drums) { const k = PADS.indexOf(t.toUpperCase()); if (k >= 0) return k; throw new Error(where + ': no pad called "' + t + '". Use ' + PADS.join(', ') + ' or its number'); }
-  const m = /^([A-Ga-g])([#sb]?)(-?\d+)$/.exec(t);
-  const n = m ? LETTER[m[1].toUpperCase()] + (m[2] === 'b' ? -1 : m[2] ? 1 : 0) + (Number(m[3]) + 1) * 12 : -1;
-  if (n < 0 || n > 127) throw new Error(where + ': "' + t + '" is not a pitch. Write one like "D2" or "F#3"');
-  return n;
+  const read = window.S88Spl?.pitchOf;
+  if (!read) throw new Error(where + ': no reader of notes is here');
+  return read(w, drums ? [] : null, where);
 };
 const noteOf = (/** @type {any} */ r, /** @type {boolean} */ drums, /** @type {string} */ where) => {
   if (isObj(r)) return M.note({ ...r, n: pitchOf(r.n == null ? 60 : r.n, drums, where) });
@@ -199,7 +195,9 @@ X.write = (song, o = {}) => {
   if (song0.mix) song0.mix = less(s.mix, M.MIX_DEFAULTS());
   if (song0.mix && !Object.keys(song0.mix).length) delete song0.mix;
   const lines = (/** @type {any[]} */ list) => '[\n' + list.map(x => '  ' + text(x, '  ', 1) + ',\n').join('') + ']';
-  out.push('let data = ' + text({ name: s.name, bpm: s.bpm, ...song0 }, '', 11), '');
+  // (in one order, whichever way the song was made: what it is first, then the rest by name)
+  const first = ['name', 'bpm', 'swing', 'swingDiv', 'key', 'scale', 'prog'], place = (/** @type {string} */ k) => (first.indexOf(k) + 1 || 99), data0 = /** @type {any} */ ({ name: s.name, bpm: s.bpm, ...song0 });
+  out.push('let data = ' + text(Object.fromEntries(Object.keys(data0).sort((a, b) => place(a) - place(b) || (a < b ? -1 : 1)).map(k => [k, data0[k]])), '', 11), '');
   if (progs && progs.length) out.push('# ---- chords: a degree of the key, its quality and its length in beats', 'data.progs = ' + lines(progs), '');
   out.push('# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)', 'data.scenes = ' + lines(scenes), '',
     '# ---- the song: its scenes in order', 'data.sections = [\n' + sections.map((/** @type {any} */ x) => {

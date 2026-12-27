@@ -39,7 +39,7 @@
    },
    "returns": "the item, or `none` when `i` is not whole",
    "errors": "`Give wrap_at a list with something in it.` when the list is empty",
-   "example": "use \"lists\"\nlet chord = [60, 64, 67]\nfor i in range(5)\n  say wrap_at(chord, i)\nend\nsay wrap_at(chord, -1)",
+   "example": "use \"lists\"\nlet chord = [60, 64, 67]\nfor i in 0..5\n  say wrap_at(chord, i)\nend\nsay wrap_at(chord, -1)",
    "see": [
     "rotate_list",
     "flatten"
@@ -78,7 +78,7 @@
     "t": "(number) How far along the way: 0.5 is halfway. Below 0 and above 1 it goes past the ends."
    },
    "returns": "a number, not rounded",
-   "example": "use \"lists\"\nfor i in range(5)\n  say lerp(40, 100, i / 4)\nend\nsay lerp(0, 10, 2)",
+   "example": "use \"lists\"\nfor i in 0..5\n  say lerp(40, 100, i / 4)\nend\nsay lerp(0, 10, 2)",
    "see": [
     "songs:ramp",
     "clamp"

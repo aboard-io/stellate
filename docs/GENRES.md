@@ -20,7 +20,7 @@ In the Studio, use SONG, Compose, or press a genre in the Library. In a script:
 song.init
 band.seed value=88
 band.newSong genre="WALTZ"
-say song.name + ", " + len(song.sections) + " sections"
+say f"{song.name}, {len(song.sections)} sections"
 ```
 
 The same genre and seed give the same song. Things worth comparing:

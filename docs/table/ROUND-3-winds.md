@@ -70,3 +70,8 @@ For this `claude/r3-struck` is merged here, whose snare has the lever and hears.
 - It answers what sounds into its bell as the others do, but not through a full bow.
 
 Open: nobody has listened to it. The dent and the break by a blow are the old way, as the clarinet's, until the physics is under the Table. High notes hardly move the snare's wires: low and loud ones do.
+
+# What is merged here
+
+`claude/r3-struck` (the snare) and `claude/r3-strings` (the cello, the guitar, the hearing, and `next` as it was then). The one conflict was a list of headers in `tools/table-things.mjs`; both
+sides kept theirs. The tests of the seven instruments touched, of the paper, the tubes and the hearing pass on what came out.

@@ -117,33 +117,33 @@ end
 def saw(t, name, kind, cut, res, shape, drive)
   setup(t, 0, name, 72, [0, 0, 0])
   sound.init
-  op.kind k=0 type="TABLE"
-  op.table k=0 value=0
-  op.value k=0 key="pos" value=85
+  op.kind operator=0 type="TABLE"
+  op.table operator=0 value=0
+  op.value operator=0 key="pos" value=85
   patch.value key="filter" value=number_of(kind)
   patch.value key="cut" value=cut
   patch.value key="res" value=res
   patch.value key="fshape" value=shape
   patch.value key="drive" value=drive
-  lfo.shape k=0 value=1
-  lfo.sync k=0 value=14
-  mod.wire src="LFO 1" dst="CUTOFF" amt=55
+  lfo.shape lfo=0 value=1
+  lfo.sync lfo=0 value=14
+  mod.wire source="LFO 1" target="CUTOFF" amount=55
 end
 def row(kinds, cut, res, shape)
   song.bpm value=112
   for kind in kinds as i
     saw(i, kind, kind, cut, res, shape, 0)
-    pattern.len value=len(kinds) * 16
-    note.add notes=[{s: i * 16, n: 36, l: 14, v: 100}, {s: i * 16, n: 48, l: 14, v: 90}, {s: i * 16, n: 55, l: 14, v: 80}]
+    pattern.length value=len(kinds) * 16
+    note.add notes=[[i * 16, "C2", 14], [i * 16, "C3", 14, 90], [i * 16, "G3", 14, 80]]
   end
-  section.bars k=0 bars=len(kinds)
+  section.bars section=0 bars=len(kinds)
   say join(kinds, ", then ")
 end
 def one(kind, cut, res, shape, drive)
   song.bpm value=112
   saw(1, kind, kind, cut, res, shape, drive)
-  phrase.put t=1 bar=1 bars=2 text="c2@2 c3@2 eb3@2 c2@2 g2@2 c3@2 bb2@2 g2@2 | ab1@2 ab2@2 c3@2 ab1@2 bb1@2 f2@2 bb2@2 d3@2"
-  say kind + ", cutoff " + cut + ", resonance " + res + ", shape " + shape
+  phrase.put track=1 bar=1 bars=2 text="c2@2 c3@2 eb3@2 c2@2 g2@2 c3@2 bb2@2 g2@2 | ab1@2 ab2@2 c3@2 ab1@2 bb1@2 f2@2 bb2@2 d3@2"
+  say f"{kind}, cutoff {cut}, resonance {res}, shape {shape}"
 end
 say "The numbers run from 0, OFF, to " + number_of("SCREAM 12") + ", SCREAM 12."
 ```
@@ -324,15 +324,15 @@ These lines set the filter of the selected track. The filter has a number, which
 
 ```spl
 song.init
-track.select t=2
+track.select track=2
 sound.init
 filter.type value=2
 patch.value key="cut" value=50
 patch.value key="res" value=60
 patch.value key="fenv" value=40
 patch.value key="drive" value=20
-env.value where="menv" k=0 key="d" value=180
-note.add notes=[{s: 0, n: 36, l: 3, v: 100}, {s: 4, n: 36, l: 3, v: 100}, {s: 8, n: 48, l: 3, v: 100}, {s: 12, n: 39, l: 3, v: 100}]
+env.value where="menv" operator=0 key="d" value=180
+note.add notes=[[0, "C2", 3], [4, "C2", 3], [8, "C3", 3], [12, "D#2", 3]]
 ```
 
 Listen for the bright start of each note. [`patch.value`](ref/cmd-view.md#patch-value) and [`env.value`](ref/cmd-modulation.md#env-value) describe the arguments.

@@ -12,4 +12,4 @@ unison(i, "hammer", ["s1", "s2", "s3"])
 bridge(i, "board", ["s1.1", "s2.1", "s3.1"])
 play(i, ["hammer"], ["s1", "s2", "s3"], 0.2, 0.9, 0.05)
 control(i, "BRIDGE", "How much the bridge gives: the strings pass their ring between them", 0.4, [move("board", "resistance V", 0.00005, 0.001, "exp")])
-design.instrument inst=i
+design.instrument instrument=i

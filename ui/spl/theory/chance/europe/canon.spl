@@ -7,7 +7,7 @@ let rest = "-@16"
 let twice = join(tune, " | ") + " | " + join(tune, " | ")
 
 let example = {
-name: "A round for three",
+  name: "A round for three",
   said: "a canon at the unison",
   kind: "round",
   place: "Europe",
@@ -15,9 +15,9 @@ name: "A round for three",
   who: "Three singers, or three groups",
   bpm: 100,
   parts: [
-    {name: "FIRST", sound: "Recorder, model", text: twice + " | " + rest + " | " + rest},
-    {name: "SECOND", sound: "Clarinet, model", text: rest + " | " + twice + " | " + rest},
-    {name: "THIRD", sound: "Viola, model", text: rest + " | " + rest + " | " + twice},
+    {name: "FIRST", sound: "Recorder, model", text: f"{twice} | {rest} | {rest}"},
+    {name: "SECOND", sound: "Clarinet, model", text: f"{rest} | {twice} | {rest}"},
+    {name: "THIRD", sound: "Viola, model", text: f"{rest} | {rest} | {twice}"},
   ],
   marks: [
     {at: 0, len: 16, says: "The tune begins alone"},

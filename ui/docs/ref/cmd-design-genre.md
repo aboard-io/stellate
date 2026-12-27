@@ -123,7 +123,7 @@ Table: Commands on this page
 ## design.genre.bars
 
 ```text
-design.genre.bars c=WHOLE value=WHOLE
+design.genre.bars section=WHOLE value=WHOLE
 ```
 
 Sets how many bars the chords of a section take before they repeat.
@@ -132,12 +132,12 @@ Table: Arguments of design.genre.bars
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `c` | whole number | Yes |  |  | The section: 0 verse, 1 chorus or 2 bridge. |
+| `section` | whole number | Yes |  |  | The section: 0 verse, 1 chorus or 2 bridge. |
 | `value` | whole number | Yes |  |  | 0 for 2 bars, 1 for 4 bars or 2 for 8 bars. |
 
 ```spl alone
 design.genre.blank
-design.genre.bars c=0 value=2
+design.genre.bars section=0 value=2
 ```
 
 The song does not change.
@@ -147,7 +147,7 @@ See also: [`design.genre.chords`](cmd-design-genre.md#design-genre-chords), [`de
 ## design.genre.beat.add
 
 ```text
-design.genre.beat.add [from=WHOLE] [name=TEXT] [value=TEXT] [sec=WHOLE]
+design.genre.beat.add [from=WHOLE] [name=TEXT] [value=TEXT] [section=WHOLE]
 ```
 
 Adds a bar of drums to the genre. A genre holds up to 16 of them, and sections choose between them.
@@ -159,7 +159,7 @@ Table: Arguments of design.genre.beat.add
 | `from` | whole number | No |  |  | The bar to copy, counted from 0. Left out, the one the selected section plays. |
 | `name` | string | No |  |  | The name, up to 16 characters. Left out, the next free letter. |
 | `value` | string | No |  |  | The drums as text, as in `design.genre.drums`. Left out, a copy of `from`. |
-| `sec` | whole number | No |  |  | The section that plays it from now on, counted from 0. Left out, none. |
+| `section` | whole number | No |  |  | The section that plays it from now on, counted from 0. Left out, none. |
 
 ```spl alone
 design.genre.blank
@@ -173,7 +173,7 @@ See also: [`design.genre.beat.set`](cmd-design-genre.md#design-genre-beat-set), 
 ## design.genre.beat.hit
 
 ```text
-design.genre.beat.hit k=WHOLE lane=TEXT step=WHOLE value=TEXT [drag=TEXT]
+design.genre.beat.hit beat=WHOLE lane=TEXT step=WHOLE value=TEXT [drag=TEXT]
 ```
 
 Sets one step of a bar of drums.
@@ -182,7 +182,7 @@ Table: Arguments of design.genre.beat.hit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The bar, counted from 0. |
+| `beat` | whole number | Yes |  |  | The bar, counted from 0. |
 | `lane` | string | Yes |  |  | The drum: "K" kick, "S" snare, "C" clap, "H" hat, "O" open hat, "T" tom, "R" rim or "B" bell. |
 | `step` | whole number | Yes |  |  | The step, counted from 0 at the start of the bar. |
 | `value` | string | Yes |  |  | "x" for a hit, "X" for an accent or "." for a rest. |
@@ -190,7 +190,7 @@ Table: Arguments of design.genre.beat.hit
 
 ```spl alone
 design.genre.blank
-design.genre.beat.hit k=0 lane="C" step=12 value="X"
+design.genre.beat.hit beat=0 lane="C" step=12 value="X"
 ```
 
 The song does not change.
@@ -200,7 +200,7 @@ See also: [`design.genre.beat.set`](cmd-design-genre.md#design-genre-beat-set), 
 ## design.genre.beat.remove
 
 ```text
-design.genre.beat.remove k=WHOLE
+design.genre.beat.remove beat=WHOLE
 ```
 
 Deletes a bar of drums. Sections that played it go back to the first bar.
@@ -209,14 +209,14 @@ Table: Arguments of design.genre.beat.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The bar, counted from 0. |
+| `beat` | whole number | Yes |  |  | The bar, counted from 0. |
 
 Needs: a genre with two bars of drums or more.
 
 ```spl alone
 design.genre.blank
 design.genre.beat.add name="HALF" value="Kx....... S........x......."
-design.genre.beat.remove k=1
+design.genre.beat.remove beat=1
 ```
 
 The song does not change.
@@ -226,7 +226,7 @@ See also: [`design.genre.beat.add`](cmd-design-genre.md#design-genre-beat-add).
 ## design.genre.beat.rename
 
 ```text
-design.genre.beat.rename k=WHOLE value=TEXT
+design.genre.beat.rename beat=WHOLE value=TEXT
 ```
 
 Renames a bar of drums.
@@ -235,12 +235,12 @@ Table: Arguments of design.genre.beat.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The bar, counted from 0. |
+| `beat` | whole number | Yes |  |  | The bar, counted from 0. |
 | `value` | string | Yes |  |  | The name, up to 16 characters. A number is added when another bar has the name. |
 
 ```spl alone
 design.genre.blank
-design.genre.beat.rename k=0 value="STRAIGHT"
+design.genre.beat.rename beat=0 value="STRAIGHT"
 ```
 
 The song does not change.
@@ -250,7 +250,7 @@ See also: [`design.genre.beat.set`](cmd-design-genre.md#design-genre-beat-set).
 ## design.genre.beat.set
 
 ```text
-design.genre.beat.set k=WHOLE value=TEXT [name=TEXT]
+design.genre.beat.set beat=WHOLE value=TEXT [name=TEXT]
 ```
 
 Writes a bar of drums as text.
@@ -259,13 +259,13 @@ Table: Arguments of design.genre.beat.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The bar, counted from 0. One place past the last adds a new one. |
+| `beat` | whole number | Yes |  |  | The bar, counted from 0. One place past the last adds a new one. |
 | `value` | string | Yes |  |  | The letter of each drum followed by its steps. |
 | `name` | string | No |  |  | A new name, up to 16 characters. Left out, the name stays. |
 
 ```spl alone
 design.genre.blank
-design.genre.beat.set k=0 value="K x.....x.x..... S ....x.......x..."
+design.genre.beat.set beat=0 value="K x.....x.x..... S ....x.......x..."
 ```
 
 The song does not change.
@@ -291,7 +291,7 @@ See also: [`design.genre.open`](cmd-design-genre.md#design-genre-open), [`design
 ## design.genre.cell
 
 ```text
-design.genre.cell t=WHOLE v=WHOLE step=WHOLE value=TEXT
+design.genre.cell track=WHOLE variation=WHOLE step=WHOLE value=TEXT
 ```
 
 Sets one step of a theme or of one of its variations.
@@ -300,8 +300,8 @@ Table: Arguments of design.genre.cell
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
-| `v` | whole number | Yes |  |  | 0 for the theme itself, 1 for its first variation, 2 for its second, and so on. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `variation` | whole number | Yes |  |  | 0 for the theme itself, 1 for its first variation, 2 for its second, and so on. |
 | `step` | whole number | Yes |  |  | The step, counted from 0 at the start of the bar. |
 | `value` | string | Yes |  |  | A degree from "1" to "9", "a", "b" or "c", or "." for a rest or "-" to hold. |
 
@@ -309,7 +309,7 @@ Table: Arguments of design.genre.cell
 
 ```spl alone
 design.genre.blank
-design.genre.cell t=2 v=0 step=8 value="5"
+design.genre.cell track=2 variation=0 step=8 value="5"
 ```
 
 The song does not change.
@@ -319,7 +319,7 @@ See also: [`design.genre.note`](cmd-design-genre.md#design-genre-note), [`design
 ## design.genre.chords
 
 ```text
-design.genre.chords c=WHOLE value=TEXT [name=TEXT]
+design.genre.chords section=WHOLE value=TEXT [name=TEXT]
 ```
 
 Sets the chords of a section as text, one chord for each bar.
@@ -328,13 +328,13 @@ Table: Arguments of design.genre.chords
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `c` | whole number | Yes |  |  | The section: 0 verse, 1 chorus or 2 bridge. |
+| `section` | whole number | Yes |  |  | The section: 0 verse, 1 chorus or 2 bridge. |
 | `value` | string | Yes |  |  | From 1 to 16 chords as numerals of the scale, such as "II V I VI". |
 | `name` | string | No |  |  | A name for the chords. Left out, none. |
 
 ```spl alone
 design.genre.blank
-design.genre.chords c=1 value="I V VI IV"
+design.genre.chords section=1 value="I V VI IV"
 ```
 
 The song does not change.
@@ -390,7 +390,7 @@ See also: [`design.genre.code`](cmd-design-genre.md#design-genre-code).
 ## design.genre.colour
 
 ```text
-design.genre.colour m=WHOLE insert=TEXT amount=WHOLE mix=WHOLE chorus=WHOLE delay=WHOLE reverb=WHOLE lfo=TEXT depth=WHOLE sync=TEXT pan=WHOLE
+design.genre.colour member=WHOLE insert=TEXT amount=WHOLE mix=WHOLE chorus=WHOLE delay=WHOLE reverb=WHOLE lfo=TEXT depth=WHOLE sync=TEXT pan=WHOLE
 ```
 
 Sets the effects of a player, its slow movement and its place from left to right. All of them are set together.
@@ -399,7 +399,7 @@ Table: Arguments of design.genre.colour
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `m` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
+| `member` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
 | `insert` | string | Yes |  |  | "OFF", "SOFT", "HARD", "FUZZ", "CRUSH", "CHOR", "PHASR" or "FLANG". |
 | `amount` | whole number | Yes | 0 to 100 |  | The strength of that effect. |
 | `mix` | whole number | Yes | 0 to 100 |  | How much of that effect is heard. |
@@ -413,7 +413,7 @@ Table: Arguments of design.genre.colour
 
 ```spl alone
 design.genre.blank
-design.genre.colour m=2 insert="CHOR" amount=40 mix=50 chorus=20 delay=10 reverb=30 lfo="TREM" depth=15 sync="4" pan=-20
+design.genre.colour member=2 insert="CHOR" amount=40 mix=50 chorus=20 delay=10 reverb=30 lfo="TREM" depth=15 sync="4" pan=-20
 ```
 
 The song does not change.
@@ -446,7 +446,7 @@ See also: [`design.genre.lift`](cmd-design-genre.md#design-genre-lift), [`design
 ## design.genre.cycle
 
 ```text
-design.genre.cycle c=WHOLE bar=WHOLE value=WHOLE
+design.genre.cycle section=WHOLE bar=WHOLE value=WHOLE
 ```
 
 Sets the chord of one bar in the chords of a section.
@@ -455,13 +455,13 @@ Table: Arguments of design.genre.cycle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `c` | whole number | Yes |  |  | The section: 0 verse, 1 chorus or 2 bridge. |
+| `section` | whole number | Yes |  |  | The section: 0 verse, 1 chorus or 2 bridge. |
 | `bar` | whole number | Yes |  |  | The bar of the chords, counted from 0. |
 | `value` | whole number | Yes | 0 to 6 |  | The degree of the scale that the chord stands on, counted from 0: 0 is `I`, 3 is `IV` and 4 is `V`. |
 
 ```spl alone
 design.genre.blank
-design.genre.cycle c=0 bar=3 value=4
+design.genre.cycle section=0 bar=3 value=4
 ```
 
 The song does not change.
@@ -685,7 +685,7 @@ See also: [`design.genre.open`](cmd-design-genre.md#design-genre-open), [`design
 ## design.genre.hear
 
 ```text
-design.genre.hear [i=WHOLE]
+design.genre.hear [section=WHOLE]
 ```
 
 Composes a song from the genre and plays it, or plays one section over and over. The same command stops it, and the open song comes back as it was.
@@ -694,7 +694,7 @@ Table: Arguments of design.genre.hear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | No |  |  | The section, counted from 0. Left out, the whole song. |
+| `section` | whole number | No |  |  | The section, counted from 0. Left out, the whole song. |
 
 ```spl alone
 design.genre.open name="HOUSE"
@@ -741,7 +741,7 @@ See also: [`design.genre.hear`](cmd-design-genre.md#design-genre-hear).
 ## design.genre.hit
 
 ```text
-design.genre.hit v=WHOLE lane=TEXT step=WHOLE value=TEXT
+design.genre.hit variation=WHOLE lane=TEXT step=WHOLE value=TEXT
 ```
 
 Sets one step of the drums or of one of their variations.
@@ -750,14 +750,14 @@ Table: Arguments of design.genre.hit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  | 0 for the drums themselves, 1 for their first variation, 2 for the second, and so on. |
+| `variation` | whole number | Yes |  |  | 0 for the drums themselves, 1 for their first variation, 2 for the second, and so on. |
 | `lane` | string | Yes |  |  | The drum: "K" kick, "S" snare, "C" clap, "H" hat, "O" open hat, "T" tom, "R" rim or "B" bell. |
 | `step` | whole number | Yes |  |  | The step, counted from 0 at the start of the bar. |
 | `value` | string | Yes |  |  | "x" for a hit, "X" for an accent or "." for a rest. |
 
 ```spl alone
 design.genre.blank
-design.genre.hit v=0 lane="K" step=14 value="x"
+design.genre.hit variation=0 lane="K" step=14 value="x"
 ```
 
 The song does not change.
@@ -837,7 +837,7 @@ See also: [`design.genre.drums`](cmd-design-genre.md#design-genre-drums), [`desi
 ## design.genre.length
 
 ```text
-design.genre.length t=WHOLE
+design.genre.length track=WHOLE
 ```
 
 Changes a theme from one bar to two, or back to one. Two bars start as the same bar twice.
@@ -846,11 +846,11 @@ Table: Arguments of design.genre.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
 
 ```spl alone
 design.genre.open name="HOUSE"
-design.genre.length t=2
+design.genre.length track=2
 ```
 
 The song does not change.
@@ -883,7 +883,7 @@ See also: [`design.genre.curve`](cmd-design-genre.md#design-genre-curve).
 ## design.genre.listen
 
 ```text
-design.genre.listen t=WHOLE v=WHOLE
+design.genre.listen track=WHOLE variation=WHOLE
 ```
 
 Plays a theme, the drums or a variation alone, over and over.
@@ -892,12 +892,12 @@ Table: Arguments of design.genre.listen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
-| `v` | whole number | Yes |  |  | 0 for the theme itself, 1 for its first variation, 2 for its second, and so on. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `variation` | whole number | Yes |  |  | 0 for the theme itself, 1 for its first variation, 2 for its second, and so on. |
 
 ```spl alone
 design.genre.open name="HOUSE"
-design.genre.listen t=3 v=0
+design.genre.listen track=3 variation=0
 ```
 
 The song does not change.
@@ -960,7 +960,7 @@ See also: [`design.genre.kin`](cmd-design-genre.md#design-genre-kin), [`design.g
 ## design.genre.member
 
 ```text
-design.genre.member m=WHOLE [sound=TEXT] [who=TEXT] [look=TEXT] [trim=WHOLE] [tone=WHOLE]
+design.genre.member member=WHOLE [sound=TEXT] [who=TEXT] [look=TEXT] [trim=WHOLE] [tone=WHOLE]
 ```
 
 Describes a player of the band: the sound, the part, the look on the stage, the level and the tone.
@@ -969,7 +969,7 @@ Table: Arguments of design.genre.member
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `m` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
+| `member` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
 | `sound` | string | No |  |  | The sound, as an engine and a preset such as "FM6:ORGAN", or as "PATCH:" and the name of a patch. Left out, it stays. |
 | `who` | string | No |  |  | The name of the part, such as "BASS". The drummer has none. Left out, it stays. |
 | `look` | string | No |  |  | The instrument the player is drawn with, for the keys and the lead. Left out, it stays. |
@@ -978,7 +978,7 @@ Table: Arguments of design.genre.member
 
 ```spl alone
 design.genre.blank
-design.genre.member m=2 sound="FM6:ORGAN" trim=-8
+design.genre.member member=2 sound="FM6:ORGAN" trim=-8
 ```
 
 The song does not change.
@@ -988,7 +988,7 @@ See also: [`design.genre.sound`](cmd-design-genre.md#design-genre-sound), [`desi
 ## design.genre.motion
 
 ```text
-design.genre.motion m=WHOLE type=TEXT low=WHOLE high=WHOLE
+design.genre.motion member=WHOLE type=TEXT low=WHOLE high=WHOLE
 ```
 
 Puts an effect on a player whose strength moves with the part, as its filter opens or its level rises.
@@ -997,14 +997,14 @@ Table: Arguments of design.genre.motion
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `m` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
+| `member` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
 | `type` | string | Yes |  |  | The effect by name, such as "BBD". "OFF" removes it. |
 | `low` | whole number | Yes | 0 to 100 |  | How much of the effect is mixed in when the part is at its lowest. |
 | `high` | whole number | Yes | 0 to 100 |  | How much of the effect is mixed in when the part is at its highest. |
 
 ```spl alone
 design.genre.blank
-design.genre.motion m=2 type="BBD" low=8 high=24
+design.genre.motion member=2 type="BBD" low=8 high=24
 ```
 
 The song does not change.
@@ -1085,7 +1085,7 @@ See also: [`design.genre.must`](cmd-design-genre.md#design-genre-must), [`design
 ## design.genre.note
 
 ```text
-design.genre.note t=WHOLE step=WHOLE value=TEXT
+design.genre.note track=WHOLE step=WHOLE value=TEXT
 ```
 
 Puts a note on one step of a theme. The same note given again makes the step a rest.
@@ -1094,13 +1094,13 @@ Table: Arguments of design.genre.note
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
 | `step` | whole number | Yes |  |  | The step, counted from 0 at the start of the bar. |
 | `value` | string | Yes |  |  | A degree from "1" to "9", "a", "b" or "c", or "." for a rest or "-" to hold. |
 
 ```spl alone
 design.genre.open name="HOUSE"
-design.genre.note t=0 step=0 value="1"
+design.genre.note track=0 step=0 value="1"
 ```
 
 The song does not change.
@@ -1133,7 +1133,7 @@ See also: [`design.genre.tags`](cmd-design-genre.md#design-genre-tags), [`design
 ## design.genre.num
 
 ```text
-design.genre.num f=TEXT value=NUMBER
+design.genre.num field=TEXT value=NUMBER
 ```
 
 Sets the tempo or the swing of the genre.
@@ -1142,12 +1142,12 @@ Table: Arguments of design.genre.num
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | string | Yes |  |  | "bpm" for the tempo or "swing". |
+| `field` | string | Yes |  |  | "bpm" for the tempo or "swing". |
 | `value` | number | Yes |  |  | Beats a minute from 40 to 240, or the swing from 0 to 90, where 0 is even. |
 
 ```spl alone
 design.genre.blank
-design.genre.num f="bpm" value=96
+design.genre.num field="bpm" value=96
 ```
 
 The song does not change.
@@ -1204,7 +1204,7 @@ See also: [`design.genre.year`](cmd-design-genre.md#design-genre-year), [`design
 ## design.genre.pick
 
 ```text
-design.genre.pick f=TEXT value=WHOLE
+design.genre.pick field=TEXT value=WHOLE
 ```
 
 Sets one of the choices that describe a genre, such as its meter or its scale.
@@ -1213,7 +1213,7 @@ Table: Arguments of design.genre.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | string | Yes |  |  | The choice: "meter", "key", "mode" the scale of the chords, "subj" the scale of the themes, "follow", "chord", "plan" the form, "secbars", "keys", "sent" the phrasing of the lead, "kit" or "amp". |
+| `field` | string | Yes |  |  | The choice: "meter", "key", "mode" the scale of the chords, "subj" the scale of the themes, "follow", "chord", "plan" the form, "secbars", "keys", "sent" the phrasing of the lead, "kit" or "amp". |
 | `value` | whole number | Yes |  |  | The place in the list of that choice, counted from 0. |
 
 > **Note:** "meter" counts through 4/4, 3/4, 12/8, 2/4, 6/8, 5/4, 5/8, 7/8, 9/8 and 3/8 from 0. "key" counts semitones from C.
@@ -1224,7 +1224,7 @@ Table: Arguments of design.genre.pick
 
 ```spl alone
 design.genre.blank
-design.genre.pick f="meter" value=1
+design.genre.pick field="meter" value=1
 ```
 
 The song does not change.
@@ -1280,7 +1280,7 @@ See also: [`design.genre.flag`](cmd-design-genre.md#design-genre-flag), [`design
 ## design.genre.prog.add
 
 ```text
-design.genre.prog.add [from=WHOLE] [name=TEXT] [value=TEXT] [sec=WHOLE]
+design.genre.prog.add [from=WHOLE] [name=TEXT] [value=TEXT] [section=WHOLE]
 ```
 
 Adds a chord progression to the genre. A genre holds up to 16 of them.
@@ -1292,7 +1292,7 @@ Table: Arguments of design.genre.prog.add
 | `from` | whole number | No |  |  | The progression to copy, counted from 0. Left out, the one the selected section plays. |
 | `name` | string | No |  |  | The name, up to 16 characters. Left out, one is made up. |
 | `value` | string | No |  |  | The chords as text, as in `design.genre.prog.set`. Left out, a copy of the chords of `from`. |
-| `sec` | whole number | No |  |  | The section that plays it from now on, counted from 0. Left out, none. |
+| `section` | whole number | No |  |  | The section that plays it from now on, counted from 0. Left out, none. |
 
 ```spl alone
 design.genre.blank
@@ -1306,7 +1306,7 @@ See also: [`design.genre.prog.set`](cmd-design-genre.md#design-genre-prog-set), 
 ## design.genre.prog.chord
 
 ```text
-design.genre.prog.chord p=WHOLE i=WHOLE [deg=WHOLE] [q=TEXT] [beats=NUMBER] [drag=TEXT]
+design.genre.prog.chord progression=WHOLE chord=WHOLE [degree=WHOLE] [kind=TEXT] [beats=NUMBER] [drag=TEXT]
 ```
 
 Changes one chord of a progression: its degree, its kind or its length.
@@ -1315,16 +1315,16 @@ Table: Arguments of design.genre.prog.chord
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
-| `i` | whole number | Yes |  |  | The chord, counted from 0. |
-| `deg` | whole number | No | 0 to 6 |  | The degree of the scale, counted from 0: 0 is `I`, 3 is `IV` and 4 is `V`. Left out, it stays. |
-| `q` | string | No |  |  | The kind of chord, such as "MIN" or "MAJ7". An empty string is the kind that the genre uses. Left out, it stays. |
+| `progression` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
+| `chord` | whole number | Yes |  |  | The chord, counted from 0. |
+| `degree` | whole number | No | 0 to 6 |  | The degree of the scale, counted from 0: 0 is `I`, 3 is `IV` and 4 is `V`. Left out, it stays. |
+| `kind` | string | No |  |  | The kind of chord, such as "MIN" or "MAJ7". An empty string is the kind that the genre uses. Left out, it stays. |
 | `beats` | number | No |  |  | The length in beats, up to 64. Left out, it stays. |
 | `drag` | string | No |  |  | A name for one movement of the mouse. Changes with the same name are undone together. Left out, each change is undone alone. |
 
 ```spl alone
 design.genre.blank
-design.genre.prog.chord p=0 i=3 deg=4 q="7"
+design.genre.prog.chord progression=0 chord=3 degree=4 kind="7"
 ```
 
 The song does not change.
@@ -1334,7 +1334,7 @@ See also: [`design.genre.prog.set`](cmd-design-genre.md#design-genre-prog-set), 
 ## design.genre.prog.chordAdd
 
 ```text
-design.genre.prog.chordAdd p=WHOLE [at=WHOLE] [deg=WHOLE]
+design.genre.prog.chordAdd progression=WHOLE [at=WHOLE] [degree=WHOLE]
 ```
 
 Adds a chord to a progression, a copy of the chord before it.
@@ -1343,15 +1343,15 @@ Table: Arguments of design.genre.prog.chordAdd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
+| `progression` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
 | `at` | whole number | No |  |  | The place of the new chord, counted from 0. Left out, the end. |
-| `deg` | whole number | No | 0 to 6 |  | The degree of the scale, counted from 0. Left out, that of the chord before it. |
+| `degree` | whole number | No | 0 to 6 |  | The degree of the scale, counted from 0. Left out, that of the chord before it. |
 
 Needs: a progression of fewer than 32 chords.
 
 ```spl alone
 design.genre.blank
-design.genre.prog.chordAdd p=0 deg=4
+design.genre.prog.chordAdd progression=0 degree=4
 ```
 
 The song does not change.
@@ -1361,7 +1361,7 @@ See also: [`design.genre.prog.chord`](cmd-design-genre.md#design-genre-prog-chor
 ## design.genre.prog.chordRemove
 
 ```text
-design.genre.prog.chordRemove p=WHOLE i=WHOLE
+design.genre.prog.chordRemove progression=WHOLE chord=WHOLE
 ```
 
 Deletes a chord from a progression. The chords after it move up.
@@ -1370,14 +1370,14 @@ Table: Arguments of design.genre.prog.chordRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
-| `i` | whole number | Yes |  |  | The chord, counted from 0. |
+| `progression` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
+| `chord` | whole number | Yes |  |  | The chord, counted from 0. |
 
 Needs: a progression of two chords or more.
 
 ```spl alone
 design.genre.blank
-design.genre.prog.chordRemove p=0 i=3
+design.genre.prog.chordRemove progression=0 chord=3
 ```
 
 The song does not change.
@@ -1387,7 +1387,7 @@ See also: [`design.genre.prog.chordAdd`](cmd-design-genre.md#design-genre-prog-c
 ## design.genre.prog.remove
 
 ```text
-design.genre.prog.remove p=WHOLE
+design.genre.prog.remove progression=WHOLE
 ```
 
 Deletes a chord progression. Sections that played it go back to the one for their role.
@@ -1396,13 +1396,13 @@ Table: Arguments of design.genre.prog.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
+| `progression` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
 
 Needs: a genre with two progressions or more.
 
 ```spl alone
 design.genre.blank
-design.genre.prog.remove p=2
+design.genre.prog.remove progression=2
 ```
 
 The song does not change.
@@ -1412,7 +1412,7 @@ See also: [`design.genre.prog.add`](cmd-design-genre.md#design-genre-prog-add).
 ## design.genre.prog.rename
 
 ```text
-design.genre.prog.rename p=WHOLE value=TEXT
+design.genre.prog.rename progression=WHOLE value=TEXT
 ```
 
 Renames a chord progression.
@@ -1421,12 +1421,12 @@ Table: Arguments of design.genre.prog.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
+| `progression` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
 | `value` | string | Yes |  |  | The name, up to 16 characters. A number is added when another progression has the name. |
 
 ```spl alone
 design.genre.blank
-design.genre.prog.rename p=1 value="HOOK"
+design.genre.prog.rename progression=1 value="HOOK"
 ```
 
 The song does not change.
@@ -1436,7 +1436,7 @@ See also: [`design.genre.prog.set`](cmd-design-genre.md#design-genre-prog-set).
 ## design.genre.prog.set
 
 ```text
-design.genre.prog.set p=WHOLE value=TEXT [name=TEXT]
+design.genre.prog.set progression=WHOLE value=TEXT [name=TEXT]
 ```
 
 Writes the chords of a progression as text.
@@ -1445,7 +1445,7 @@ Table: Arguments of design.genre.prog.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
+| `progression` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
 | `value` | string | Yes |  |  | Up to 32 chords as numerals from "I" to "VII". A kind of chord can follow after a colon and a length in beats after a star, as in "II:M7 V:7*2 I". |
 | `name` | string | No |  |  | A new name, up to 16 characters. Left out, the name stays. |
 
@@ -1455,7 +1455,7 @@ Table: Arguments of design.genre.prog.set
 
 ```spl alone
 design.genre.blank
-design.genre.prog.set p=0 value="II:M7 V:7 I:MAJ7*8"
+design.genre.prog.set progression=0 value="II:M7 V:7 I:MAJ7*8"
 ```
 
 The song does not change.
@@ -1465,7 +1465,7 @@ See also: [`design.genre.prog.chord`](cmd-design-genre.md#design-genre-prog-chor
 ## design.genre.range
 
 ```text
-design.genre.range f=TEXT value=WHOLE
+design.genre.range field=TEXT value=WHOLE
 ```
 
 Sets the slowest or the fastest tempo at which the band plays the genre.
@@ -1474,12 +1474,12 @@ Table: Arguments of design.genre.range
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | string | Yes |  |  | "lo" for the slowest or "hi" for the fastest. |
+| `field` | string | Yes |  |  | "lo" for the slowest or "hi" for the fastest. |
 | `value` | whole number | Yes | 40 to 240 |  | Beats a minute. 0 removes both limits. |
 
 ```spl alone
 design.genre.blank
-design.genre.range f="hi" value=128
+design.genre.range field="hi" value=128
 ```
 
 The song does not change.
@@ -1525,7 +1525,7 @@ Needs: a change that was taken back, with no other change since.
 
 ```spl alone
 design.genre.blank
-design.genre.num f="bpm" value=96
+design.genre.num field="bpm" value=96
 design.genre.undo
 design.genre.redo
 ```
@@ -1615,7 +1615,7 @@ See also: [`design.genre.zoom`](cmd-design-genre.md#design-genre-zoom), [`design
 ## design.genre.rule
 
 ```text
-design.genre.rule f=TEXT value=WHOLE
+design.genre.rule field=TEXT value=WHOLE
 ```
 
 Sets one of the four rules by which the band plays.
@@ -1624,12 +1624,12 @@ Table: Arguments of design.genre.rule
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | string | Yes |  |  | "hold" keeps each chord two bars. "anchor" moves long notes onto the chord. "walk" lets the bass walk during solos. "glue" presses the band together. |
+| `field` | string | Yes |  |  | "hold" keeps each chord two bars. "anchor" moves long notes onto the chord. "walk" lets the bass walk during solos. "glue" presses the band together. |
 | `value` | whole number | Yes |  |  | 0 or 1, or from 0 to 9 for "glue". |
 
 ```spl alone
 design.genre.blank
-design.genre.rule f="walk" value=1
+design.genre.rule field="walk" value=1
 ```
 
 The song does not change.
@@ -1724,7 +1724,7 @@ See also: [`design.genre.open`](cmd-design-genre.md#design-genre-open).
 ## design.genre.sec.add
 
 ```text
-design.genre.sec.add [role=TEXT] [bars=WHOLE] [reps=WHOLE] [keep=WHOLE] [bass=WHOLE] [keys=WHOLE] [lead=WHOLE] [drums=WHOLE]
+design.genre.sec.add [role=TEXT] [bars=WHOLE] [repeats=WHOLE] [keep=WHOLE] [bass=WHOLE] [keys=WHOLE] [lead=WHOLE] [drums=WHOLE]
 ```
 
 Adds a section to the end of the form. A form of its own takes the place of the ready-made one that `design.genre.pick` chose.
@@ -1735,7 +1735,7 @@ Table: Arguments of design.genre.sec.add
 | --- | --- | --- | --- | --- | --- |
 | `role` | string | No |  |  | "INTRO", "VERSE", "CHORUS", "BRIDGE", "BUILD", "DROP", "BREAK", "HEAD", "SOLO", "TAG" or "OUTRO". Left out, the role of the section before it. |
 | `bars` | whole number | No | 0 to 64 |  | The length in bars. 0 or left out, the length the genre gives a section. |
-| `reps` | whole number | No | 1 to 8 |  | How many times it plays in a row. Left out, once. |
+| `repeats` | whole number | No | 1 to 8 |  | How many times it plays in a row. Left out, once. |
 | `keep` | whole number | No |  |  | The chance that it plays, in percent. Left out, 100. |
 | `bass` | whole number | No |  |  | What the bass plays: -1 the choice of the band, 0 the theme, 1 its first variation, and so on. Left out, -1. |
 | `keys` | whole number | No |  |  | What the keys play, counted in the same way. Left out, -1. |
@@ -1757,7 +1757,7 @@ See also: [`design.genre.sec.fill`](cmd-design-genre.md#design-genre-sec-fill), 
 ## design.genre.sec.bars
 
 ```text
-design.genre.sec.bars i=WHOLE value=WHOLE
+design.genre.sec.bars section=WHOLE value=WHOLE
 ```
 
 Chooses the length of a section from a list of usual lengths. `design.genre.sec.size` sets any length.
@@ -1766,13 +1766,13 @@ Table: Arguments of design.genre.sec.bars
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 the length the genre gives, 1 for 1 bar, 2 for 2, 3 for 4, 4 for 8, 5 for 12, 6 for 16, 7 for 24 or 8 for 32 bars. |
 
 ```spl alone
 design.genre.blank
 design.genre.sec.add role="VERSE"
-design.genre.sec.bars i=0 value=4
+design.genre.sec.bars section=0 value=4
 ```
 
 The song does not change.
@@ -1782,7 +1782,7 @@ See also: [`design.genre.sec.size`](cmd-design-genre.md#design-genre-sec-size), 
 ## design.genre.sec.beat
 
 ```text
-design.genre.sec.beat i=WHOLE value=WHOLE
+design.genre.sec.beat section=WHOLE value=WHOLE
 ```
 
 Chooses the bar of drums that a section plays.
@@ -1791,14 +1791,14 @@ Table: Arguments of design.genre.sec.beat
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `value` | whole number | Yes |  |  | The bar, counted from 0. -1 is the first bar, and -2 lets chance decide. |
 
 ```spl alone
 design.genre.blank
 design.genre.beat.add name="HALF" value="Kx....... S........x......."
 design.genre.sec.add role="BREAK"
-design.genre.sec.beat i=0 value=1
+design.genre.sec.beat section=0 value=1
 ```
 
 The song does not change.
@@ -1828,7 +1828,7 @@ See also: [`design.genre.sec.fill`](cmd-design-genre.md#design-genre-sec-fill), 
 ## design.genre.sec.copy
 
 ```text
-design.genre.sec.copy i=WHOLE
+design.genre.sec.copy section=WHOLE
 ```
 
 Adds a copy of a section after it.
@@ -1837,14 +1837,14 @@ Table: Arguments of design.genre.sec.copy
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 
 Needs: fewer than 24 sections.
 
 ```spl alone
 design.genre.blank
 design.genre.sec.add role="VERSE" bars=8
-design.genre.sec.copy i=0
+design.genre.sec.copy section=0
 ```
 
 The song does not change.
@@ -1871,7 +1871,7 @@ See also: [`design.genre.sec.add`](cmd-design-genre.md#design-genre-sec-add), [`
 ## design.genre.sec.keep
 
 ```text
-design.genre.sec.keep i=WHOLE value=WHOLE
+design.genre.sec.keep section=WHOLE value=WHOLE
 ```
 
 Sets how likely it is that a section plays at all. Each new song decides again.
@@ -1880,13 +1880,13 @@ Table: Arguments of design.genre.sec.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 always, 1 for 75 percent, 2 for 50 or 3 for 25. |
 
 ```spl alone
 design.genre.blank
 design.genre.sec.add role="BRIDGE"
-design.genre.sec.keep i=0 value=2
+design.genre.sec.keep section=0 value=2
 ```
 
 The song does not change.
@@ -1896,7 +1896,7 @@ See also: [`design.genre.must`](cmd-design-genre.md#design-genre-must), [`design
 ## design.genre.sec.move
 
 ```text
-design.genre.sec.move i=WHOLE by=WHOLE
+design.genre.sec.move section=WHOLE by=WHOLE
 ```
 
 Moves a section one place earlier or later.
@@ -1905,7 +1905,7 @@ Table: Arguments of design.genre.sec.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `by` | whole number | Yes |  |  | -1 for earlier or 1 for later. |
 
 Errors: Refused when the section is at that end already.
@@ -1913,7 +1913,7 @@ Errors: Refused when the section is at that end already.
 ```spl alone
 design.genre.blank
 design.genre.sec.fill
-design.genre.sec.move i=1 by=1
+design.genre.sec.move section=1 by=1
 ```
 
 The song does not change.
@@ -1923,7 +1923,7 @@ See also: [`design.genre.sec.to`](cmd-design-genre.md#design-genre-sec-to), [`de
 ## design.genre.sec.parts
 
 ```text
-design.genre.sec.parts [i=WHOLE] [prog=TEXT] [bass=TEXT] [keys=TEXT] [lead=TEXT] [drums=TEXT]
+design.genre.sec.parts [section=WHOLE] [progression=TEXT] [bass=TEXT] [keys=TEXT] [lead=TEXT] [drums=TEXT]
 ```
 
 Chooses by name everything that a section plays: its chords, its themes and its drums.
@@ -1932,8 +1932,8 @@ Table: Arguments of design.genre.sec.parts
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | No |  |  | The section, counted from 0. Left out, the last one. |
-| `prog` | string | No |  |  | The name of a chord progression. Left out, it stays. |
+| `section` | whole number | No |  |  | The section, counted from 0. Left out, the last one. |
+| `progression` | string | No |  |  | The name of a chord progression. Left out, it stays. |
 | `bass` | string | No |  |  | The name of a bass theme. Left out, it stays. |
 | `keys` | string | No |  |  | The name of a keys theme. Left out, it stays. |
 | `lead` | string | No |  |  | The name of a lead theme. Left out, it stays. |
@@ -1945,9 +1945,9 @@ Errors: Refused when the genre has no part of a given name.
 
 ```spl alone
 design.genre.blank
-design.genre.tune.add c=2 name="HOOK" value="5-3-1---5-6-8---"
+design.genre.tune.add part=2 name="HOOK" value="5-3-1---5-6-8---"
 design.genre.sec.add role="CHORUS"
-design.genre.sec.parts lead="HOOK" prog="CHORUS"
+design.genre.sec.parts lead="HOOK" progression="CHORUS"
 ```
 
 The song does not change.
@@ -1957,7 +1957,7 @@ See also: [`design.genre.sec.prog`](cmd-design-genre.md#design-genre-sec-prog), 
 ## design.genre.sec.pick
 
 ```text
-design.genre.sec.pick i=WHOLE
+design.genre.sec.pick section=WHOLE
 ```
 
 Selects a section, so that the page shows what it plays. New progressions, themes and drums then start as copies of what it plays.
@@ -1966,12 +1966,12 @@ Table: Arguments of design.genre.sec.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section, counted from 0. -1 selects none. |
+| `section` | whole number | Yes |  |  | The section, counted from 0. -1 selects none. |
 
 ```spl alone
 design.genre.blank
 design.genre.sec.fill
-design.genre.sec.pick i=2
+design.genre.sec.pick section=2
 ```
 
 The song does not change.
@@ -1981,7 +1981,7 @@ See also: [`design.genre.sec.parts`](cmd-design-genre.md#design-genre-sec-parts)
 ## design.genre.sec.prog
 
 ```text
-design.genre.sec.prog i=WHOLE value=WHOLE
+design.genre.sec.prog section=WHOLE value=WHOLE
 ```
 
 Chooses the chord progression that a section plays.
@@ -1990,13 +1990,13 @@ Table: Arguments of design.genre.sec.prog
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `value` | whole number | Yes |  |  | The progression, counted from 0. -1 is the one for the role of the section, and -2 lets chance decide. |
 
 ```spl alone
 design.genre.blank
 design.genre.sec.add role="SOLO"
-design.genre.sec.prog i=0 value=1
+design.genre.sec.prog section=0 value=1
 ```
 
 The song does not change.
@@ -2006,7 +2006,7 @@ See also: [`design.genre.prog.add`](cmd-design-genre.md#design-genre-prog-add), 
 ## design.genre.sec.remove
 
 ```text
-design.genre.sec.remove i=WHOLE
+design.genre.sec.remove section=WHOLE
 ```
 
 Deletes a section from the form.
@@ -2015,12 +2015,12 @@ Table: Arguments of design.genre.sec.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 
 ```spl alone
 design.genre.blank
 design.genre.sec.fill
-design.genre.sec.remove i=1
+design.genre.sec.remove section=1
 ```
 
 The song does not change.
@@ -2030,7 +2030,7 @@ See also: [`design.genre.sec.add`](cmd-design-genre.md#design-genre-sec-add), [`
 ## design.genre.sec.reps
 
 ```text
-design.genre.sec.reps i=WHOLE value=WHOLE
+design.genre.sec.reps section=WHOLE value=WHOLE
 ```
 
 Sets how many times a section plays in a row.
@@ -2039,13 +2039,13 @@ Table: Arguments of design.genre.sec.reps
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 once, 1 twice, 2 three times or 3 four times. |
 
 ```spl alone
 design.genre.blank
 design.genre.sec.add role="CHORUS"
-design.genre.sec.reps i=0 value=1
+design.genre.sec.reps section=0 value=1
 ```
 
 The song does not change.
@@ -2055,7 +2055,7 @@ See also: [`design.genre.sec.bars`](cmd-design-genre.md#design-genre-sec-bars), 
 ## design.genre.sec.role
 
 ```text
-design.genre.sec.role i=WHOLE value=WHOLE
+design.genre.sec.role section=WHOLE value=WHOLE
 ```
 
 Sets what a section is for. The role decides which chords it takes and how much of the band plays.
@@ -2064,13 +2064,13 @@ Table: Arguments of design.genre.sec.role
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 INTRO, 1 VERSE, 2 CHORUS, 3 BRIDGE, 4 BUILD, 5 DROP, 6 BREAK, 7 HEAD, 8 SOLO, 9 TAG or 10 OUTRO. |
 
 ```spl alone
 design.genre.blank
 design.genre.sec.fill
-design.genre.sec.role i=0 value=4
+design.genre.sec.role section=0 value=4
 ```
 
 The song does not change.
@@ -2080,7 +2080,7 @@ See also: [`design.genre.sec.add`](cmd-design-genre.md#design-genre-sec-add), [`
 ## design.genre.sec.size
 
 ```text
-design.genre.sec.size i=WHOLE bars=WHOLE [drag=TEXT]
+design.genre.sec.size section=WHOLE bars=WHOLE [drag=TEXT]
 ```
 
 Sets the length of a section to any number of bars.
@@ -2089,14 +2089,14 @@ Table: Arguments of design.genre.sec.size
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `bars` | whole number | Yes | 0 to 64 |  | The length. 0 is the length that the genre gives a section. |
 | `drag` | string | No |  |  | A name for one movement of the mouse. Changes with the same name are undone together. Left out, each change is undone alone. |
 
 ```spl alone
 design.genre.blank
 design.genre.sec.add role="VERSE"
-design.genre.sec.size i=0 bars=12
+design.genre.sec.size section=0 bars=12
 ```
 
 The song does not change.
@@ -2106,7 +2106,7 @@ See also: [`design.genre.sec.bars`](cmd-design-genre.md#design-genre-sec-bars), 
 ## design.genre.sec.to
 
 ```text
-design.genre.sec.to i=WHOLE to=WHOLE [drag=TEXT]
+design.genre.sec.to section=WHOLE to=WHOLE [drag=TEXT]
 ```
 
 Moves a section to another place in the form.
@@ -2115,14 +2115,14 @@ Table: Arguments of design.genre.sec.to
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `to` | whole number | Yes |  |  | The new place, counted from 0. |
 | `drag` | string | No |  |  | A name for one movement of the mouse. Changes with the same name are undone together. Left out, each change is undone alone. |
 
 ```spl alone
 design.genre.blank
 design.genre.sec.fill
-design.genre.sec.to i=3 to=1
+design.genre.sec.to section=3 to=1
 ```
 
 The song does not change.
@@ -2132,7 +2132,7 @@ See also: [`design.genre.sec.move`](cmd-design-genre.md#design-genre-sec-move), 
 ## design.genre.sec.tune
 
 ```text
-design.genre.sec.tune i=WHOLE c=WHOLE value=WHOLE
+design.genre.sec.tune section=WHOLE part=WHOLE value=WHOLE
 ```
 
 Chooses the theme that a part plays during a section.
@@ -2141,15 +2141,15 @@ Table: Arguments of design.genre.sec.tune
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
-| `c` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
 | `value` | whole number | Yes |  |  | The theme, counted from 0. -1 is the first theme, and -2 lets chance decide. |
 
 ```spl alone
 design.genre.blank
-design.genre.tune.add c=2 name="HOOK" value="5-3-1---5-6-8---"
+design.genre.tune.add part=2 name="HOOK" value="5-3-1---5-6-8---"
 design.genre.sec.add role="CHORUS"
-design.genre.sec.tune i=0 c=2 value=1
+design.genre.sec.tune section=0 part=2 value=1
 ```
 
 The song does not change.
@@ -2159,7 +2159,7 @@ See also: [`design.genre.tune.add`](cmd-design-genre.md#design-genre-tune-add), 
 ## design.genre.sec.use
 
 ```text
-design.genre.sec.use i=WHOLE t=WHOLE value=WHOLE
+design.genre.sec.use section=WHOLE track=WHOLE value=WHOLE
 ```
 
 Chooses whether a part plays its theme or one of its variations during a section.
@@ -2168,15 +2168,15 @@ Table: Arguments of design.genre.sec.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section of the form, counted from 0. |
-| `t` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
 | `value` | whole number | Yes |  |  | 0 lets the band choose, 1 is the theme, 2 the first variation, 3 the second, and so on. |
 
 ```spl alone
 design.genre.blank
-design.genre.var.add t=2 kind="THIN"
+design.genre.var.add track=2 kind="THIN"
 design.genre.sec.add role="VERSE"
-design.genre.sec.use i=0 t=2 value=2
+design.genre.sec.use section=0 track=2 value=2
 ```
 
 The song does not change.
@@ -2209,7 +2209,7 @@ See also: [`design.genre.reseed`](cmd-design-genre.md#design-genre-reseed), [`de
 ## design.genre.seq
 
 ```text
-design.genre.seq t=WHOLE v=WHOLE
+design.genre.seq track=WHOLE variation=WHOLE
 ```
 
 Opens a theme, the drums or one of their variations on the design page.
@@ -2218,12 +2218,12 @@ Table: Arguments of design.genre.seq
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
-| `v` | whole number | Yes |  |  | 0 for the theme itself, 1 for its first variation, 2 for its second, and so on. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `variation` | whole number | Yes |  |  | 0 for the theme itself, 1 for its first variation, 2 for its second, and so on. |
 
 ```spl alone
 design.genre.blank
-design.genre.seq t=3 v=0
+design.genre.seq track=3 variation=0
 ```
 
 The song does not change.
@@ -2233,7 +2233,7 @@ See also: [`design.genre.view`](cmd-design-genre.md#design-genre-view), [`design
 ## design.genre.sound
 
 ```text
-design.genre.sound m=WHOLE value=WHOLE
+design.genre.sound member=WHOLE value=WHOLE
 ```
 
 Chooses the sound of a player from the sounds that the genres of STELLATE use for it.
@@ -2242,12 +2242,12 @@ Table: Arguments of design.genre.sound
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `m` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
+| `member` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
 | `value` | whole number | Yes |  |  | The place in the list of sounds, counted from 0. |
 
 ```spl alone
 design.genre.blank
-design.genre.sound m=1 value=1
+design.genre.sound member=1 value=1
 ```
 
 The song does not change.
@@ -2257,7 +2257,7 @@ See also: [`design.genre.member`](cmd-design-genre.md#design-genre-member), [`de
 ## design.genre.span
 
 ```text
-design.genre.span f=TEXT value=WHOLE
+design.genre.span field=TEXT value=WHOLE
 ```
 
 Sets the shortest or the longest song that the genre makes.
@@ -2266,14 +2266,14 @@ Table: Arguments of design.genre.span
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | string | Yes |  |  | "lo" for the shortest or "hi" for the longest. |
+| `field` | string | Yes |  |  | "lo" for the shortest or "hi" for the longest. |
 | `value` | whole number | Yes | 0 to 512 |  | The length in bars. 0 removes the limit. |
 
 > **Note:** When the shortest passes the longest, the other one moves with it.
 
 ```spl alone
 design.genre.blank
-design.genre.span f="hi" value=96
+design.genre.span field="hi" value=96
 ```
 
 The song does not change.
@@ -2306,7 +2306,7 @@ See also: [`design.genre.notes`](cmd-design-genre.md#design-genre-notes), [`desi
 ## design.genre.take
 
 ```text
-design.genre.take t=WHOLE name=TEXT
+design.genre.take track=WHOLE name=TEXT
 ```
 
 Copies a pattern of the library into the genre, as its drums or as a theme.
@@ -2315,14 +2315,14 @@ Table: Arguments of design.genre.take
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The part: 0 drums, 1 bass, 2 keys or 3 lead. |
+| `track` | whole number | Yes |  |  | The part: 0 drums, 1 bass, 2 keys or 3 lead. |
 | `name` | string | Yes |  |  | The name of the pattern in the library. |
 
 Errors: Refused when the library has no pattern of that name for the part.
 
 ```spl alone
 design.genre.open name="SWING"
-design.genre.take t=3 name="GYPSY JAZZ LEAD"
+design.genre.take track=3 name="GYPSY JAZZ LEAD"
 ```
 
 The song does not change.
@@ -2355,7 +2355,7 @@ See also: [`design.genre.name`](cmd-design-genre.md#design-genre-name), [`design
 ## design.genre.tune.add
 
 ```text
-design.genre.tune.add c=WHOLE [from=WHOLE] [name=TEXT] [value=TEXT] [sec=WHOLE]
+design.genre.tune.add part=WHOLE [from=WHOLE] [name=TEXT] [value=TEXT] [section=WHOLE]
 ```
 
 Adds a theme for the bass, the keys or the lead. Each part holds up to 16 themes, and sections choose between them.
@@ -2364,15 +2364,15 @@ Table: Arguments of design.genre.tune.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `c` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
 | `from` | whole number | No |  |  | The theme to copy, counted from 0. Left out, the one the selected section plays. |
 | `name` | string | No |  |  | The name, up to 16 characters. Left out, the next free letter. |
 | `value` | string | No |  |  | The steps as text. Left out, a copy of `from`. |
-| `sec` | whole number | No |  |  | The section that plays it from now on, counted from 0. Left out, none. |
+| `section` | whole number | No |  |  | The section that plays it from now on, counted from 0. Left out, none. |
 
 ```spl alone
 design.genre.blank
-design.genre.tune.add c=2 name="HOOK" value="5-3-1---5-6-8---"
+design.genre.tune.add part=2 name="HOOK" value="5-3-1---5-6-8---"
 ```
 
 The song does not change.
@@ -2382,7 +2382,7 @@ See also: [`design.genre.tune.set`](cmd-design-genre.md#design-genre-tune-set), 
 ## design.genre.tune.cell
 
 ```text
-design.genre.tune.cell c=WHOLE k=WHOLE step=WHOLE value=TEXT [drag=TEXT]
+design.genre.tune.cell part=WHOLE theme=WHOLE step=WHOLE value=TEXT [drag=TEXT]
 ```
 
 Sets one step of a theme.
@@ -2391,15 +2391,15 @@ Table: Arguments of design.genre.tune.cell
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `c` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
-| `k` | whole number | Yes |  |  | The theme, counted from 0. |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `theme` | whole number | Yes |  |  | The theme, counted from 0. |
 | `step` | whole number | Yes |  |  | The step, counted from 0 at the start of the bar. |
 | `value` | string | Yes |  |  | A degree from "1" to "9", "a", "b" or "c", or "." for a rest or "-" to hold. |
 | `drag` | string | No |  |  | A name for one movement of the mouse. Changes with the same name are undone together. Left out, each change is undone alone. |
 
 ```spl alone
 design.genre.blank
-design.genre.tune.cell c=2 k=0 step=4 value="8"
+design.genre.tune.cell part=2 theme=0 step=4 value="8"
 ```
 
 The song does not change.
@@ -2409,7 +2409,7 @@ See also: [`design.genre.tune.set`](cmd-design-genre.md#design-genre-tune-set), 
 ## design.genre.tune.length
 
 ```text
-design.genre.tune.length c=WHOLE k=WHOLE
+design.genre.tune.length part=WHOLE theme=WHOLE
 ```
 
 Changes a theme from one bar to two, or back to one. Two bars start as the same bar twice.
@@ -2418,12 +2418,12 @@ Table: Arguments of design.genre.tune.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `c` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
-| `k` | whole number | Yes |  |  | The theme, counted from 0. |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `theme` | whole number | Yes |  |  | The theme, counted from 0. |
 
 ```spl alone
 design.genre.blank
-design.genre.tune.length c=2 k=0
+design.genre.tune.length part=2 theme=0
 ```
 
 The song does not change.
@@ -2433,7 +2433,7 @@ See also: [`design.genre.tune.set`](cmd-design-genre.md#design-genre-tune-set), 
 ## design.genre.tune.remove
 
 ```text
-design.genre.tune.remove c=WHOLE k=WHOLE
+design.genre.tune.remove part=WHOLE theme=WHOLE
 ```
 
 Deletes a theme. Sections that played it go back to the first theme of the part.
@@ -2442,15 +2442,15 @@ Table: Arguments of design.genre.tune.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `c` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
-| `k` | whole number | Yes |  |  | The theme, counted from 0. |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `theme` | whole number | Yes |  |  | The theme, counted from 0. |
 
 Needs: a part with two themes or more.
 
 ```spl alone
 design.genre.blank
-design.genre.tune.add c=0 name="WALK" value="1-2-3-5-1-2-3-5-"
-design.genre.tune.remove c=0 k=1
+design.genre.tune.add part=0 name="WALK" value="1-2-3-5-1-2-3-5-"
+design.genre.tune.remove part=0 theme=1
 ```
 
 The song does not change.
@@ -2460,7 +2460,7 @@ See also: [`design.genre.tune.add`](cmd-design-genre.md#design-genre-tune-add).
 ## design.genre.tune.rename
 
 ```text
-design.genre.tune.rename c=WHOLE k=WHOLE value=TEXT
+design.genre.tune.rename part=WHOLE theme=WHOLE value=TEXT
 ```
 
 Renames a theme.
@@ -2469,13 +2469,13 @@ Table: Arguments of design.genre.tune.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `c` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
-| `k` | whole number | Yes |  |  | The theme, counted from 0. |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `theme` | whole number | Yes |  |  | The theme, counted from 0. |
 | `value` | string | Yes |  |  | The name, up to 16 characters. A number is added when another theme of the part has the name. |
 
 ```spl alone
 design.genre.blank
-design.genre.tune.rename c=0 k=0 value="RIFF"
+design.genre.tune.rename part=0 theme=0 value="RIFF"
 ```
 
 The song does not change.
@@ -2485,7 +2485,7 @@ See also: [`design.genre.tune.set`](cmd-design-genre.md#design-genre-tune-set).
 ## design.genre.tune.set
 
 ```text
-design.genre.tune.set c=WHOLE k=WHOLE value=TEXT [name=TEXT]
+design.genre.tune.set part=WHOLE theme=WHOLE value=TEXT [name=TEXT]
 ```
 
 Writes a theme of the bass, the keys or the lead as text.
@@ -2494,14 +2494,14 @@ Table: Arguments of design.genre.tune.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `c` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
-| `k` | whole number | Yes |  |  | The theme, counted from 0. One place past the last adds a new one. |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `theme` | whole number | Yes |  |  | The theme, counted from 0. One place past the last adds a new one. |
 | `value` | string | Yes |  |  | One character for each step, for one bar or two. |
 | `name` | string | No |  |  | A new name, up to 16 characters. Left out, the name stays. |
 
 ```spl alone
 design.genre.blank
-design.genre.tune.set c=2 k=0 value="1-3-5-3-1-3-5-8-"
+design.genre.tune.set part=2 theme=0 value="1-3-5-3-1-3-5-8-"
 ```
 
 The song does not change.
@@ -2534,7 +2534,7 @@ See also: [`design.genre.pick`](cmd-design-genre.md#design-genre-pick).
 ## design.genre.type
 
 ```text
-design.genre.type t=WHOLE value=TEXT
+design.genre.type track=WHOLE value=TEXT
 ```
 
 Sets a whole theme as text.
@@ -2543,12 +2543,12 @@ Table: Arguments of design.genre.type
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
 | `value` | string | Yes |  |  | One character for each step, for one bar or two. Characters that mean nothing in a theme are left out. |
 
 ```spl alone
 design.genre.open name="HOUSE"
-design.genre.type t=0 value="1-..1-..5-..1-3-"
+design.genre.type track=0 value="1-..1-..5-..1-3-"
 ```
 
 The song does not change.
@@ -2567,7 +2567,7 @@ Needs: a change to take back.
 
 ```spl alone
 design.genre.blank
-design.genre.num f="bpm" value=96
+design.genre.num field="bpm" value=96
 design.genre.undo
 ```
 
@@ -2578,7 +2578,7 @@ See also: [`design.genre.redo`](cmd-design-genre.md#design-genre-redo), [`edit.u
 ## design.genre.var.add
 
 ```text
-design.genre.var.add t=WHOLE kind=TEXT [n=WHOLE] [w=WHOLE] [text=TEXT] [name=TEXT]
+design.genre.var.add track=WHOLE kind=TEXT [amount=WHOLE] [weight=WHOLE] [text=TEXT] [name=TEXT]
 ```
 
 Adds a variation of a theme or of the drums. The band plays it in place of the original from time to time.
@@ -2587,10 +2587,10 @@ Table: Arguments of design.genre.var.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
 | `kind` | string | Yes |  |  | "UP" moves it by degrees, "SHIFT" plays it later, "THIN" removes notes, "ORN" adds ornaments, "FILL" adds a fill, "REV" plays it backward, and "EDIT" is a copy to change by hand. "UP" and "ORN" are for themes and "FILL" is for drums. |
-| `n` | whole number | No |  |  | The amount: degrees for "UP", steps for "SHIFT", from 1 to 4 for the others. Left out, 2 for "UP", "SHIFT" and "THIN", and 1 for the rest. |
-| `w` | whole number | No |  |  | How often it is chosen beside the others, from 0 for never to 9. Left out, 1. |
+| `amount` | whole number | No |  |  | The amount: degrees for "UP", steps for "SHIFT", from 1 to 4 for the others. Left out, 2 for "UP", "SHIFT" and "THIN", and 1 for the rest. |
+| `weight` | whole number | No |  |  | How often it is chosen beside the others, from 0 for never to 9. Left out, 1. |
 | `text` | string | No |  |  | The steps of an "EDIT". Left out, a copy of the open pattern. |
 | `name` | string | No |  |  | The name of an "EDIT", up to 12 characters. Left out, "EDIT". |
 
@@ -2598,7 +2598,7 @@ Needs: fewer than six variations of the part.
 
 ```spl alone
 design.genre.blank
-design.genre.var.add t=2 kind="UP" n=2
+design.genre.var.add track=2 kind="UP" amount=2
 ```
 
 The song does not change.
@@ -2608,7 +2608,7 @@ See also: [`design.genre.var.kind`](cmd-design-genre.md#design-genre-var-kind), 
 ## design.genre.var.kind
 
 ```text
-design.genre.var.kind t=WHOLE v=WHOLE value=WHOLE
+design.genre.var.kind track=WHOLE variation=WHOLE value=WHOLE
 ```
 
 Changes how a variation is made from its theme.
@@ -2617,14 +2617,14 @@ Table: Arguments of design.genre.var.kind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
-| `v` | whole number | Yes |  |  | The variation, counted from 1. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `variation` | whole number | Yes |  |  | The variation, counted from 1. |
 | `value` | whole number | Yes |  |  | For a theme: 0 UP, 1 SHIFT, 2 THIN, 3 ORN, 4 REV or 5 EDIT. For the drums: 0 SHIFT, 1 THIN, 2 FILL, 3 REV or 4 EDIT. |
 
 ```spl alone
 design.genre.blank
-design.genre.var.add t=2 kind="UP"
-design.genre.var.kind t=2 v=1 value=2
+design.genre.var.add track=2 kind="UP"
+design.genre.var.kind track=2 variation=1 value=2
 ```
 
 The song does not change.
@@ -2634,7 +2634,7 @@ See also: [`design.genre.var.add`](cmd-design-genre.md#design-genre-var-add), [`
 ## design.genre.var.n
 
 ```text
-design.genre.var.n t=WHOLE v=WHOLE value=WHOLE
+design.genre.var.n track=WHOLE variation=WHOLE value=WHOLE
 ```
 
 Sets the amount of a variation.
@@ -2643,16 +2643,16 @@ Table: Arguments of design.genre.var.n
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
-| `v` | whole number | Yes |  |  | The variation, counted from 1. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `variation` | whole number | Yes |  |  | The variation, counted from 1. |
 | `value` | whole number | Yes |  |  | Degrees from -7 to 7 for "UP", steps from 0 to 31 for "SHIFT", or from 1 to 4 for "THIN", "ORN" and "FILL". |
 
 Needs: a variation that has an amount. "REV" and "EDIT" have none.
 
 ```spl alone
 design.genre.blank
-design.genre.var.add t=2 kind="UP"
-design.genre.var.n t=2 v=1 value=4
+design.genre.var.add track=2 kind="UP"
+design.genre.var.n track=2 variation=1 value=4
 ```
 
 The song does not change.
@@ -2662,7 +2662,7 @@ See also: [`design.genre.var.kind`](cmd-design-genre.md#design-genre-var-kind), 
 ## design.genre.var.remove
 
 ```text
-design.genre.var.remove t=WHOLE v=WHOLE
+design.genre.var.remove track=WHOLE variation=WHOLE
 ```
 
 Deletes a variation. Sections that asked for it choose freely again.
@@ -2671,13 +2671,13 @@ Table: Arguments of design.genre.var.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
-| `v` | whole number | Yes |  |  | The variation, counted from 1. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `variation` | whole number | Yes |  |  | The variation, counted from 1. |
 
 ```spl alone
 design.genre.blank
-design.genre.var.add t=2 kind="REV"
-design.genre.var.remove t=2 v=1
+design.genre.var.add track=2 kind="REV"
+design.genre.var.remove track=2 variation=1
 ```
 
 The song does not change.
@@ -2687,7 +2687,7 @@ See also: [`design.genre.var.add`](cmd-design-genre.md#design-genre-var-add).
 ## design.genre.var.w
 
 ```text
-design.genre.var.w t=WHOLE v=WHOLE value=WHOLE
+design.genre.var.w track=WHOLE variation=WHOLE value=WHOLE
 ```
 
 Sets how often the band chooses a variation beside the other variations of the part.
@@ -2696,14 +2696,14 @@ Table: Arguments of design.genre.var.w
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
-| `v` | whole number | Yes |  |  | The variation, counted from 1. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `variation` | whole number | Yes |  |  | The variation, counted from 1. |
 | `value` | whole number | Yes | 0 to 9 |  | 0 is never. A variation at 6 is chosen twice as often as one at 3. |
 
 ```spl alone
 design.genre.blank
-design.genre.var.add t=3 kind="FILL"
-design.genre.var.w t=3 v=1 value=3
+design.genre.var.add track=3 kind="FILL"
+design.genre.var.w track=3 variation=1 value=3
 ```
 
 The song does not change.

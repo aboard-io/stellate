@@ -23,7 +23,7 @@ module.exports = (H, assert) => {
     tidy();
   };
   T['rack preset: a copy of the track is its own'] = async () => {
-    await first(); await C.exec('instrument.load', { id: 'rack:orrery' }); C.exec('track.dup', { t: 1 });
+    await first(); await C.exec('instrument.load', { id: 'rack:orrery' }); C.exec('track.duplicate', { t: 1 });
     const p = K.params(M.song, 2).find(q => !q.why && q.slot < 0 && q.max > q.min); C.exec('track.knob', { t: 2, key: p.key, value: p.value === p.max ? p.min : p.max });
     assert.deepEqual([is(1).changed, is(2).changed, is(2).id], [false, true, 'rack:orrery']);
     C.exec('track.select', { t: 2 }); assert(await C.exec('instrument.step', { by: 1 })); assert.equal(is(2).id, 'rack:orrery-abacus'); assert.equal(is(1).id, 'rack:orrery'); assert(await C.exec('instrument.step', { by: -1 })); assert.equal(is(2).changed, false);

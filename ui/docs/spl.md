@@ -18,9 +18,9 @@ This cell sets a tempo, chooses a sound and writes a melody of two bars.
 song.init
 song.name value="FIRST"
 song.bpm value=96
-track.select t=2
-preset.load for="patch" name="Kalimba, sampled" t=2
-phrase.put t=2 text="c4 e4 g4 c5 | b4 g4 e4 ~"
+track.select track=2
+preset.load for="patch" name="Kalimba, sampled" track=2
+phrase.put track=2 text="c4 e4 g4 c5 | b4 g4 e4 ~"
 ```
 
 Each line is a [command](#commands-in-a-script). Its name has a dot in it, and its values are written as `name=value`. In the text of a phrase, a bar line begins a new bar and `~` is a rest. Change a note name and run the cell again to hear the difference.
@@ -33,7 +33,7 @@ A value is a number, a text, `true`, `false`, `none`, a list, a map or a functio
 let tempo = 120
 let title = "Night bus"
 tempo = tempo / 2 + 32
-say title + " at " + tempo
+say f"{title} at {tempo}"
 say 7 / 2
 say 7 % 3
 say floor(3.7) + round(2.5)
@@ -58,11 +58,11 @@ A list holds values in order. Its places are counted from 0.
 let tones = [60, 63, 67]
 push(tones, 70)
 say tones[0]
-say tones[len(tones) - 1]
+say tones[-1]
 say slice(tones, 1, 3)
 say sort([5, 1, 4])
 say sum(tones) / len(tones)
-say range(0, 16, 4)
+say 0..16 by 4
 ```
 
 ```result
@@ -87,7 +87,7 @@ let bend_ = slider("bend_", "Bend", 1, 12, 3)
 
 ```spl
 let wave = []
-for i in range(128)
+for i in 0..128
   let x = i / 128 * 6.2832
   push(wave, sin(x + bend_.value / 3 * sin(x * 2)))
 end
@@ -144,11 +144,11 @@ The last line is a conditional expression. It has the value before the colon whe
 `repeat` runs lines a number of times and counts from 0. `for` goes through a list, and `as` names the place. `while` runs as long as its condition is true.
 
 ```spl
-repeat 3 as i
-  say "Bar " + (i + 1)
+for i in 0..3
+  say f"Bar {i + 1}"
 end
 for name in ["kick", "snare", "hat"] as i
-  say i + " " + name
+  say f"{i} {name}"
 end
 let n = 27
 let steps_ = 0
@@ -188,12 +188,12 @@ song.bpm value=126
 song.key value=4
 song.scale value="MINOR"
 setup(2, 0, "LINE", 78, [0, 25, 20])
-preset.load for="patch" name="Synth pluck" t=2
-track.select t=2
-pattern.len value=64
+preset.load for="patch" name="Synth pluck" track=2
+track.select track=2
+pattern.length value=64
 let n = from_.value
 let hits_ = []
-for i in range(64)
+for i in 0..64
   let up = floor(log2(n) * 2)
   push(hits_, {s: i, n: scale_run("E3", "MINOR", 26)[clamp(up, 0, 25)], l: 1, v: n % 2 == 0 ? 74 : 108})
   if n == 1
@@ -204,8 +204,8 @@ for i in range(64)
 end
 note.add notes=hits_
 setup(1, 1, "BASS", 70, [0, 0, 0])
-preset.load for="patch" name="Fat saw bass" t=1
-phrase.put t=1 bar=1 bars=4 text="e1@8 e2@4 e1@4 | c2@8 c1@8 | g1@8 g1@4 g2@4 | d2@8 b1@8"
+preset.load for="patch" name="Fat saw bass" track=1
+phrase.put track=1 bar=1 bars=4 text="e1@8 e2@4 e1@4 | c2@8 c1@8 | g1@8 g1@4 g2@4 | d2@8 b1@8"
 ```
 
 Odd numbers are louder. The line jumps up after each of them, so an accent stands before every jump. Move the slider to begin from another number. A small power of 2, such as 16, gives a short falling figure that repeats.
@@ -281,14 +281,14 @@ song.bpm value=108
 song.key value=9
 song.scale value="MINOR"
 setup(2, 0, "BELLS", 78, [0, 20, 30])
-preset.load for="patch" name="Kalimba, sampled" t=2
-track.select t=2
-pattern.len value=64
+preset.load for="patch" name="Kalimba, sampled" track=2
+track.select track=2
+pattern.length value=64
 let grown = grow(shape_.value, 0, 64, 4, depth_.value)
 if len(grown) > 0
   note.add notes=grown
 end
-say len(grown) + " notes"
+say f"{len(grown)} notes"
 ```
 
 With one level the four bars hold up to four long notes. With three levels the same rhythm is heard in the bars, in the beats and in the steps.
@@ -304,7 +304,8 @@ say words
 say join(words, ", ")
 say upper(words[0])
 say has(line_, "g4")
-say format("{n} bars of {what}", {n: 8, what: "rest"})
+let n = 8
+say f"{n} bars of rest"
 ```
 
 ```result
@@ -344,8 +345,8 @@ A command does what a control of the program does. Unlike a function it has no b
 ```spl
 song.init
 song.bpm value=96
-track.select t=2
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}]
+track.select track=2
+note.add notes=[[0, "C4", 4]]
 say song.tracks[2].patterns[0].notes
 ```
 
@@ -366,7 +367,7 @@ for t in tones
 ```
 
 ```result
-Line 2: FOR WITHOUT END
+Line 2: This for has no end
 ```
 
 `fail` stops a script with a message of your own.
@@ -425,16 +426,16 @@ Two kinds of block put a small program into the song itself. An `effect` block w
 ```spl
 song.init
 song.bpm value=96
-track.select t=2
-preset.load for="patch" name="Kalimba, sampled" t=2
-phrase.put t=2 text="c4 e4 g4 c5 | b4 g4 e4 ~"
+track.select track=2
+preset.load for="patch" name="Kalimba, sampled" track=2
+phrase.put track=2 text="c4 e4 g4 c5 | b4 g4 e4 ~"
 effect STAIRS
   knob STEPS = 20
   let n = 3 + STEPS * 60
   left = round(left * n) / n
   right = round(right * n) / n
 end
-insert.add t=2 type="USER"
+insert.add track=2 type="USER"
 ```
 
 The signal can only have the values of a stair. The start of a note sounds rough. Its quiet end breaks up and then stops, because it is smaller than one stair. [Blocks and other programs](spl-blocks.md) describes the kinds of block and where each may stand.
@@ -465,18 +466,18 @@ song.scale value="DORIAN"
 
 # the bass: five notes spread over the bar
 setup(1, 1, "BASS", 80, [0, 0, 0])
-preset.load for="patch" name="Fat saw bass" t=1
-track.select t=1
+preset.load for="patch" name="Fat saw bass" track=1
+track.select track=1
 note.add notes=pulses(38, 5, 0, 85)
 
 # a melody over four bars
 setup(2, 0, "BELLS", 70, [0, 25, 25])
-preset.load for="patch" name="Kalimba, sampled" t=2
-phrase.put t=2 bar=1 bars=4 text="d4 f4 a4 c5 | b4 g4 e4 ~ | f4 a4 c5 e5 | d5 ~ a4 ~"
+preset.load for="patch" name="Kalimba, sampled" track=2
+phrase.put track=2 bar=1 bars=4 text="d4 f4 a4 c5 | b4 g4 e4 ~ | f4 a4 c5 e5 | d5 ~ a4 ~"
 
 # a report
-say len(song.tracks[1].patterns[0].notes) + " bass notes"
-say len(song.tracks[2].patterns[0].notes) + " bell notes"
+say f"{len(song.tracks[1].patterns[0].notes)} bass notes"
+say f"{len(song.tracks[2].patterns[0].notes)} bell notes"
 ```
 
 ```result

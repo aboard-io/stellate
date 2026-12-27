@@ -79,7 +79,7 @@ same(panel?.facts.at(-1), ['Steps', '8, 16']);
 const art = picture(file('pictures', `
 # @title Ink
 motion.new bars=2 palette=[[1, 0, 10, 15], [2, 12, 3, 18]]
-motion.add kind="BOX" col=1
+motion.add kind="BOX" colour=1
 `));
 same(part(art, 'Colors').colors, [['1', '#00aaff']]);
 same(part(art, 'Drawing').list, ['BOX']);

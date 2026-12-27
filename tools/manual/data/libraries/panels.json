@@ -35,7 +35,7 @@
     "action": "(string) What the button does: \"before\" plays the original, \"after\" plays the change, \"sequence\" plays a cycle made with `loopbutton`, \"stop\" stops, and \"apply\" writes the change to the pattern",
     "label": "(string) The words on the control"
    },
-   "example": "use \"panels\"\nlet panel = [button(\"before\", \"Original\"), button(\"after\", \"New\"), button(\"apply\", \"Keep\")]\nfor b in panel\n  say b.kind + \": \" + b.label\nend",
+   "example": "use \"panels\"\nlet panel = [button(\"before\", \"Original\"), button(\"after\", \"New\"), button(\"apply\", \"Keep\")]\nfor b in panel\n  say f\"{b.kind}: {b.label}\"\nend",
    "see": [
     "panels:presetbutton",
     "panels:loopbutton"

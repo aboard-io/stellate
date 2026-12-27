@@ -15,17 +15,17 @@
     "s": "(number) The sustain level, 0 to 1",
     "r": "(number) The release, in milliseconds"
    },
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet e = envelope(r, \"ENV\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet v = amplifiers(r, \"VCA\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, v.in1], [e.out, v.cv1], [v.out1, way.in1]])\nshape_env(\"ENV\", 2, 180, 0, 100)\nplay(r, 300)",
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet e = envelope(r, \"ENV\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet v = amplifiers(r, \"VCA\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, v.in1], [e.out, v.cv1], [v.out1, way.in1]])\nshape_env(\"ENV\", 2, 180, 0, 100)\nplay(r, 300)",
    "see": [
     "euro-control:envelope",
     "euro:turn"
    ]
   },
   "logic": {
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet c = clocks(r, \"CLOCK\")\nlet l = logic(r, \"LOGIC\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\ncords([[c.clock, l.a], [c.div4, l.b], [l.one, osc.voct], [osc.saw, way.in1]])\nplay(r, 300)"
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet c = clocks(r, \"CLOCK\")\nlet l = logic(r, \"LOGIC\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\ncords([[c.clock, l.a], [c.div4, l.b], [l.one, osc.voct], [osc.saw, way.in1]])\nplay(r, 300)"
   },
   "follower": {
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet k = kick(r, \"KICK\")\nlet f = follower(r, \"FOLLOWER\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\ncords([[k.out, f.input], [f.out, osc.voct], [osc.saw, way.in1]])\nplay(r, 300)"
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet k = kick(r, \"KICK\")\nlet f = follower(r, \"FOLLOWER\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\ncords([[k.out, f.input], [f.out, osc.voct], [osc.saw, way.in1]])\nplay(r, 300)"
   },
   "quantiser": {}
  }

@@ -183,10 +183,10 @@ song.bpm value=104
 drums(0, "DRUMS", "Club kit", 74, [0, 0, 8])
 beat("BEAT", {K: "x...x...x...x...", H: "..x...x...x...x."}, 104, 70, 118, 0)
 setup(2, 0, "KEYS", 70, [0, 0, 20])
-preset.load for="patch" name="Tine piano, FM" t=2
-phrase.put t=2 bar=1 bars=2 text="[a3,c4,e4]@8 [g3,b3,d4]@8 | [f3,a3,c4]@16"
+preset.load for="patch" name="Tine piano, FM" track=2
+phrase.put track=2 bar=1 bars=2 text="[a3,c4,e4]@8 [g3,b3,d4]@8 | [f3,a3,c4]@16"
 for k in keys(song)
-  say k + ": " + type(song[k]) + (type(song[k]) == "list" ? " of " + str(len(song[k])) : "")
+  say f"{k}: {type(song[k])}" + (type(song[k]) == "list" ? f" of {len(song[k])}" : "")
 end
 ```
 
@@ -208,9 +208,9 @@ s.tracks[5].patch = copy(song.tracks[2].patch)
 s.tracks[5].patch.name = "TINE EP 2"
 s.tracks[5].mode = 0
 s.tracks[5].level = 60
-track.select t=5
+track.select track=5
 song.put value=s
-phrase.put t=5 bar=1 bars=2 text="~@2 e5@2 d5@2 c5@2 ~@4 b4@4 | a4@6 c5@2 e5@8"
+phrase.put track=5 bar=1 bars=2 text="~@2 e5@2 d5@2 c5@2 ~@4 b4@4 | a4@6 c5@2 e5@8"
 say song.tracks[5].patch.name
 ```
 

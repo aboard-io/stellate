@@ -46,7 +46,7 @@
    "args": {
     "value": "A degree from \"1\" to \"9\", \"a\", \"b\" or \"c\", or \".\" for a rest or \"-\" to hold."
    },
-   "example": "design.genre.open name=\"HOUSE\"\ndesign.genre.note t=0 step=0 value=\"1\"",
+   "example": "design.genre.open name=\"HOUSE\"\ndesign.genre.note track=0 step=0 value=\"1\"",
    "see": [
     "design.genre.cell",
     "design.genre.type"
@@ -59,7 +59,7 @@
     "name": "The name of the pattern in the library."
    },
    "errors": "Refused when the library has no pattern of that name for the part.",
-   "example": "design.genre.open name=\"SWING\"\ndesign.genre.take t=3 name=\"GYPSY JAZZ LEAD\"",
+   "example": "design.genre.open name=\"SWING\"\ndesign.genre.take track=3 name=\"GYPSY JAZZ LEAD\"",
    "see": [
     "design.genre.type",
     "design.genre.drums"
@@ -70,7 +70,7 @@
    "args": {
     "value": "One character for each step, for one bar or two. Characters that mean nothing in a theme are left out."
    },
-   "example": "design.genre.open name=\"HOUSE\"\ndesign.genre.type t=0 value=\"1-..1-..5-..1-3-\"",
+   "example": "design.genre.open name=\"HOUSE\"\ndesign.genre.type track=0 value=\"1-..1-..5-..1-3-\"",
    "see": [
     "design.genre.note",
     "design.genre.length",
@@ -79,7 +79,7 @@
   },
   "design.genre.length": {
    "about": "Changes a theme from one bar to two, or back to one. Two bars start as the same bar twice.",
-   "example": "design.genre.open name=\"HOUSE\"\ndesign.genre.length t=2",
+   "example": "design.genre.open name=\"HOUSE\"\ndesign.genre.length track=2",
    "see": [
     "design.genre.type",
     "design.genre.tune.length"
@@ -95,7 +95,7 @@
    "ranges": {
     "value": "0 to 6"
    },
-   "example": "design.genre.blank\ndesign.genre.cycle c=0 bar=3 value=4",
+   "example": "design.genre.blank\ndesign.genre.cycle section=0 bar=3 value=4",
    "see": [
     "design.genre.chords",
     "design.genre.bars",
@@ -108,7 +108,7 @@
     "c": "The section: 0 verse, 1 chorus or 2 bridge.",
     "value": "0 for 2 bars, 1 for 4 bars or 2 for 8 bars."
    },
-   "example": "design.genre.blank\ndesign.genre.bars c=0 value=2",
+   "example": "design.genre.blank\ndesign.genre.bars section=0 value=2",
    "see": [
     "design.genre.chords",
     "design.genre.cycle"
@@ -125,7 +125,7 @@
     "\"mode\" and \"subj\" are 0 major, 1 dorian, 2 phrygian, 3 lydian, 4 mixolydian, 5 minor or 6 harmonic minor, and go on. \"follow\" is 0 by degree, 1 by semitone or 2 not at all.",
     "\"plan\" is 0 SONG, 1 DANCE, 2 HEAD, 3 BLUES, 4 DUB, 5 ARC, 6 AABA, 7 STROPHIC, 8 RAP, 9 PUNK, 10 RONDO or 11 EDM. \"secbars\" is 0 for sections of 8 bars, 1 for 12 or 2 for 16."
    ],
-   "example": "design.genre.blank\ndesign.genre.pick f=\"meter\" value=1",
+   "example": "design.genre.blank\ndesign.genre.pick field=\"meter\" value=1",
    "see": [
     "design.genre.num",
     "design.genre.rule",
@@ -138,7 +138,7 @@
     "f": "\"bpm\" for the tempo or \"swing\".",
     "value": "Beats a minute from 40 to 240, or the swing from 0 to 90, where 0 is even."
    },
-   "example": "design.genre.blank\ndesign.genre.num f=\"bpm\" value=96",
+   "example": "design.genre.blank\ndesign.genre.num field=\"bpm\" value=96",
    "see": [
     "design.genre.range",
     "design.genre.pick"
@@ -187,7 +187,7 @@
     "m": "The player: 0 drums, 1 bass, 2 keys or 3 lead.",
     "value": "The place in the list of sounds, counted from 0."
    },
-   "example": "design.genre.blank\ndesign.genre.sound m=1 value=1",
+   "example": "design.genre.blank\ndesign.genre.sound member=1 value=1",
    "see": [
     "design.genre.member",
     "design.genre.colour"
@@ -279,7 +279,7 @@
     "value": "From 1 to 16 chords as numerals of the scale, such as \"II V I VI\".",
     "name": "A name for the chords. Left out, none."
    },
-   "example": "design.genre.blank\ndesign.genre.chords c=1 value=\"I V VI IV\"",
+   "example": "design.genre.blank\ndesign.genre.chords section=1 value=\"I V VI IV\"",
    "see": [
     "design.genre.cycle",
     "design.genre.prog.set"
@@ -299,7 +299,7 @@
     "trim": "-60 to 60",
     "tone": "0 to 3"
    },
-   "example": "design.genre.blank\ndesign.genre.member m=2 sound=\"FM6:ORGAN\" trim=-8",
+   "example": "design.genre.blank\ndesign.genre.member member=2 sound=\"FM6:ORGAN\" trim=-8",
    "see": [
     "design.genre.sound",
     "design.genre.colour",
@@ -318,7 +318,7 @@
     "low": "0 to 100",
     "high": "0 to 100"
    },
-   "example": "design.genre.blank\ndesign.genre.motion m=2 type=\"BBD\" low=8 high=24",
+   "example": "design.genre.blank\ndesign.genre.motion member=2 type=\"BBD\" low=8 high=24",
    "see": [
     "design.genre.colour",
     "design.genre.member"
@@ -348,7 +348,7 @@
     "depth": "0 to 100",
     "pan": "-64 to 64"
    },
-   "example": "design.genre.blank\ndesign.genre.colour m=2 insert=\"CHOR\" amount=40 mix=50 chorus=20 delay=10 reverb=30 lfo=\"TREM\" depth=15 sync=\"4\" pan=-20",
+   "example": "design.genre.blank\ndesign.genre.colour member=2 insert=\"CHOR\" amount=40 mix=50 chorus=20 delay=10 reverb=30 lfo=\"TREM\" depth=15 sync=\"4\" pan=-20",
    "see": [
     "design.genre.member",
     "design.genre.motion"
@@ -360,7 +360,7 @@
     "f": "\"hold\" keeps each chord two bars. \"anchor\" moves long notes onto the chord. \"walk\" lets the bass walk during solos. \"glue\" presses the band together.",
     "value": "0 or 1, or from 0 to 9 for \"glue\"."
    },
-   "example": "design.genre.blank\ndesign.genre.rule f=\"walk\" value=1",
+   "example": "design.genre.blank\ndesign.genre.rule field=\"walk\" value=1",
    "see": [
     "design.genre.flag",
     "design.genre.practice"
@@ -439,7 +439,7 @@
    "args": {
     "t": "The part: 0 bass, 1 keys, 2 lead or 3 drums."
    },
-   "example": "design.genre.blank\ndesign.genre.seq t=3 v=0",
+   "example": "design.genre.blank\ndesign.genre.seq track=3 variation=0",
    "see": [
     "design.genre.view",
     "design.genre.var.add"
@@ -462,7 +462,7 @@
     "value": "A degree from \"1\" to \"9\", \"a\", \"b\" or \"c\", or \".\" for a rest or \"-\" to hold."
    },
    "notes": "A variation that is changed by hand becomes a pattern of its own and no longer follows the theme.",
-   "example": "design.genre.blank\ndesign.genre.cell t=2 v=0 step=8 value=\"5\"",
+   "example": "design.genre.blank\ndesign.genre.cell track=2 variation=0 step=8 value=\"5\"",
    "see": [
     "design.genre.note",
     "design.genre.hit",
@@ -475,7 +475,7 @@
     "v": "0 for the drums themselves, 1 for their first variation, 2 for the second, and so on.",
     "value": "\"x\" for a hit, \"X\" for an accent or \".\" for a rest."
    },
-   "example": "design.genre.blank\ndesign.genre.hit v=0 lane=\"K\" step=14 value=\"x\"",
+   "example": "design.genre.blank\ndesign.genre.hit variation=0 lane=\"K\" step=14 value=\"x\"",
    "see": [
     "design.genre.drum",
     "design.genre.cell",
@@ -493,7 +493,7 @@
     "name": "The name of an \"EDIT\", up to 12 characters. Left out, \"EDIT\"."
    },
    "needs": "fewer than six variations of the part.",
-   "example": "design.genre.blank\ndesign.genre.var.add t=2 kind=\"UP\" n=2",
+   "example": "design.genre.blank\ndesign.genre.var.add track=2 kind=\"UP\" amount=2",
    "see": [
     "design.genre.var.kind",
     "design.genre.var.n",
@@ -507,7 +507,7 @@
     "t": "The part: 0 bass, 1 keys, 2 lead or 3 drums.",
     "v": "The variation, counted from 1."
    },
-   "example": "design.genre.blank\ndesign.genre.var.add t=2 kind=\"REV\"\ndesign.genre.var.remove t=2 v=1",
+   "example": "design.genre.blank\ndesign.genre.var.add track=2 kind=\"REV\"\ndesign.genre.var.remove track=2 variation=1",
    "see": [
     "design.genre.var.add"
    ]
@@ -519,7 +519,7 @@
     "v": "The variation, counted from 1.",
     "value": "For a theme: 0 UP, 1 SHIFT, 2 THIN, 3 ORN, 4 REV or 5 EDIT. For the drums: 0 SHIFT, 1 THIN, 2 FILL, 3 REV or 4 EDIT."
    },
-   "example": "design.genre.blank\ndesign.genre.var.add t=2 kind=\"UP\"\ndesign.genre.var.kind t=2 v=1 value=2",
+   "example": "design.genre.blank\ndesign.genre.var.add track=2 kind=\"UP\"\ndesign.genre.var.kind track=2 variation=1 value=2",
    "see": [
     "design.genre.var.add",
     "design.genre.var.n"
@@ -533,7 +533,7 @@
     "value": "Degrees from -7 to 7 for \"UP\", steps from 0 to 31 for \"SHIFT\", or from 1 to 4 for \"THIN\", \"ORN\" and \"FILL\"."
    },
    "needs": "a variation that has an amount. \"REV\" and \"EDIT\" have none.",
-   "example": "design.genre.blank\ndesign.genre.var.add t=2 kind=\"UP\"\ndesign.genre.var.n t=2 v=1 value=4",
+   "example": "design.genre.blank\ndesign.genre.var.add track=2 kind=\"UP\"\ndesign.genre.var.n track=2 variation=1 value=4",
    "see": [
     "design.genre.var.kind",
     "design.genre.var.w"
@@ -549,7 +549,7 @@
    "ranges": {
     "value": "0 to 9"
    },
-   "example": "design.genre.blank\ndesign.genre.var.add t=3 kind=\"FILL\"\ndesign.genre.var.w t=3 v=1 value=3",
+   "example": "design.genre.blank\ndesign.genre.var.add track=3 kind=\"FILL\"\ndesign.genre.var.w track=3 variation=1 value=3",
    "see": [
     "design.genre.vary",
     "design.genre.each"
@@ -614,7 +614,7 @@
   },
   "design.genre.sec.remove": {
    "about": "Deletes a section from the form.",
-   "example": "design.genre.blank\ndesign.genre.sec.fill\ndesign.genre.sec.remove i=1",
+   "example": "design.genre.blank\ndesign.genre.sec.fill\ndesign.genre.sec.remove section=1",
    "see": [
     "design.genre.sec.add",
     "design.genre.sec.clear"
@@ -626,7 +626,7 @@
     "by": "-1 for earlier or 1 for later."
    },
    "errors": "Refused when the section is at that end already.",
-   "example": "design.genre.blank\ndesign.genre.sec.fill\ndesign.genre.sec.move i=1 by=1",
+   "example": "design.genre.blank\ndesign.genre.sec.fill\ndesign.genre.sec.move section=1 by=1",
    "see": [
     "design.genre.sec.to",
     "design.genre.sec.copy"
@@ -637,7 +637,7 @@
    "args": {
     "value": "0 INTRO, 1 VERSE, 2 CHORUS, 3 BRIDGE, 4 BUILD, 5 DROP, 6 BREAK, 7 HEAD, 8 SOLO, 9 TAG or 10 OUTRO."
    },
-   "example": "design.genre.blank\ndesign.genre.sec.fill\ndesign.genre.sec.role i=0 value=4",
+   "example": "design.genre.blank\ndesign.genre.sec.fill\ndesign.genre.sec.role section=0 value=4",
    "see": [
     "design.genre.sec.add",
     "design.genre.must"
@@ -648,7 +648,7 @@
    "args": {
     "value": "0 the length the genre gives, 1 for 1 bar, 2 for 2, 3 for 4, 4 for 8, 5 for 12, 6 for 16, 7 for 24 or 8 for 32 bars."
    },
-   "example": "design.genre.blank\ndesign.genre.sec.add role=\"VERSE\"\ndesign.genre.sec.bars i=0 value=4",
+   "example": "design.genre.blank\ndesign.genre.sec.add role=\"VERSE\"\ndesign.genre.sec.bars section=0 value=4",
    "see": [
     "design.genre.sec.size",
     "design.genre.sec.reps"
@@ -659,7 +659,7 @@
    "args": {
     "value": "0 once, 1 twice, 2 three times or 3 four times."
    },
-   "example": "design.genre.blank\ndesign.genre.sec.add role=\"CHORUS\"\ndesign.genre.sec.reps i=0 value=1",
+   "example": "design.genre.blank\ndesign.genre.sec.add role=\"CHORUS\"\ndesign.genre.sec.reps section=0 value=1",
    "see": [
     "design.genre.sec.bars",
     "design.genre.norep"
@@ -670,7 +670,7 @@
    "args": {
     "value": "0 always, 1 for 75 percent, 2 for 50 or 3 for 25."
    },
-   "example": "design.genre.blank\ndesign.genre.sec.add role=\"BRIDGE\"\ndesign.genre.sec.keep i=0 value=2",
+   "example": "design.genre.blank\ndesign.genre.sec.add role=\"BRIDGE\"\ndesign.genre.sec.keep section=0 value=2",
    "see": [
     "design.genre.must",
     "design.genre.sec.add"
@@ -682,7 +682,7 @@
     "t": "The part: 0 bass, 1 keys, 2 lead or 3 drums.",
     "value": "0 lets the band choose, 1 is the theme, 2 the first variation, 3 the second, and so on."
    },
-   "example": "design.genre.blank\ndesign.genre.var.add t=2 kind=\"THIN\"\ndesign.genre.sec.add role=\"VERSE\"\ndesign.genre.sec.use i=0 t=2 value=2",
+   "example": "design.genre.blank\ndesign.genre.var.add track=2 kind=\"THIN\"\ndesign.genre.sec.add role=\"VERSE\"\ndesign.genre.sec.use section=0 track=2 value=2",
    "see": [
     "design.genre.var.add",
     "design.genre.sec.parts",
@@ -710,7 +710,7 @@
     "value": "0 to 512"
    },
    "notes": "When the shortest passes the longest, the other one moves with it.",
-   "example": "design.genre.blank\ndesign.genre.span f=\"hi\" value=96",
+   "example": "design.genre.blank\ndesign.genre.span field=\"hi\" value=96",
    "see": [
     "design.genre.must",
     "design.genre.sec.keep"
@@ -798,7 +798,7 @@
    "args": {
     "t": "The part: 0 bass, 1 keys, 2 lead or 3 drums."
    },
-   "example": "design.genre.open name=\"HOUSE\"\ndesign.genre.listen t=3 v=0",
+   "example": "design.genre.open name=\"HOUSE\"\ndesign.genre.listen track=3 variation=0",
    "see": [
     "design.genre.hear",
     "design.genre.seq"
@@ -881,7 +881,7 @@
     "f": "\"lo\" for the slowest or \"hi\" for the fastest.",
     "value": "Beats a minute. 0 removes both limits."
    },
-   "example": "design.genre.blank\ndesign.genre.range f=\"hi\" value=128",
+   "example": "design.genre.blank\ndesign.genre.range field=\"hi\" value=128",
    "see": [
     "design.genre.num"
    ],
@@ -987,7 +987,7 @@
     "One place past the last progression adds a new one. A chord with no length lasts a bar.",
     "The kinds of chord are MAJ, MIN, 7, MAJ7, M7, DIM, M7B5, AUG, SUS2, SUS4, 6, M6, 9, ADD9, MIN9, 11, 13 and 5."
    ],
-   "example": "design.genre.blank\ndesign.genre.prog.set p=0 value=\"II:M7 V:7 I:MAJ7*8\"",
+   "example": "design.genre.blank\ndesign.genre.prog.set progression=0 value=\"II:M7 V:7 I:MAJ7*8\"",
    "see": [
     "design.genre.prog.chord",
     "design.genre.prog.add",
@@ -999,7 +999,7 @@
    "args": {
     "value": "The name, up to 16 characters. A number is added when another progression has the name."
    },
-   "example": "design.genre.blank\ndesign.genre.prog.rename p=1 value=\"HOOK\"",
+   "example": "design.genre.blank\ndesign.genre.prog.rename progression=1 value=\"HOOK\"",
    "see": [
     "design.genre.prog.set"
    ]
@@ -1007,7 +1007,7 @@
   "design.genre.prog.remove": {
    "about": "Deletes a chord progression. Sections that played it go back to the one for their role.",
    "needs": "a genre with two progressions or more.",
-   "example": "design.genre.blank\ndesign.genre.prog.remove p=2",
+   "example": "design.genre.blank\ndesign.genre.prog.remove progression=2",
    "see": [
     "design.genre.prog.add"
    ]
@@ -1023,7 +1023,7 @@
    "ranges": {
     "deg": "0 to 6"
    },
-   "example": "design.genre.blank\ndesign.genre.prog.chord p=0 i=3 deg=4 q=\"7\"",
+   "example": "design.genre.blank\ndesign.genre.prog.chord progression=0 chord=3 degree=4 kind=\"7\"",
    "see": [
     "design.genre.prog.set",
     "design.genre.prog.chordAdd"
@@ -1039,7 +1039,7 @@
     "deg": "0 to 6"
    },
    "needs": "a progression of fewer than 32 chords.",
-   "example": "design.genre.blank\ndesign.genre.prog.chordAdd p=0 deg=4",
+   "example": "design.genre.blank\ndesign.genre.prog.chordAdd progression=0 degree=4",
    "see": [
     "design.genre.prog.chord",
     "design.genre.prog.chordRemove"
@@ -1051,7 +1051,7 @@
     "i": "The chord, counted from 0."
    },
    "needs": "a progression of two chords or more.",
-   "example": "design.genre.blank\ndesign.genre.prog.chordRemove p=0 i=3",
+   "example": "design.genre.blank\ndesign.genre.prog.chordRemove progression=0 chord=3",
    "see": [
     "design.genre.prog.chordAdd"
    ]
@@ -1064,7 +1064,7 @@
     "value": "The steps as text. Left out, a copy of `from`.",
     "sec": "The section that plays it from now on, counted from 0. Left out, none."
    },
-   "example": "design.genre.blank\ndesign.genre.tune.add c=2 name=\"HOOK\" value=\"5-3-1---5-6-8---\"",
+   "example": "design.genre.blank\ndesign.genre.tune.add part=2 name=\"HOOK\" value=\"5-3-1---5-6-8---\"",
    "see": [
     "design.genre.tune.set",
     "design.genre.sec.tune",
@@ -1078,7 +1078,7 @@
     "value": "One character for each step, for one bar or two.",
     "name": "A new name, up to 16 characters. Left out, the name stays."
    },
-   "example": "design.genre.blank\ndesign.genre.tune.set c=2 k=0 value=\"1-3-5-3-1-3-5-8-\"",
+   "example": "design.genre.blank\ndesign.genre.tune.set part=2 theme=0 value=\"1-3-5-3-1-3-5-8-\"",
    "see": [
     "design.genre.tune.cell",
     "design.genre.tune.add",
@@ -1091,7 +1091,7 @@
     "k": "The theme, counted from 0.",
     "value": "The name, up to 16 characters. A number is added when another theme of the part has the name."
    },
-   "example": "design.genre.blank\ndesign.genre.tune.rename c=0 k=0 value=\"RIFF\"",
+   "example": "design.genre.blank\ndesign.genre.tune.rename part=0 theme=0 value=\"RIFF\"",
    "see": [
     "design.genre.tune.set"
    ]
@@ -1102,7 +1102,7 @@
     "k": "The theme, counted from 0."
    },
    "needs": "a part with two themes or more.",
-   "example": "design.genre.blank\ndesign.genre.tune.add c=0 name=\"WALK\" value=\"1-2-3-5-1-2-3-5-\"\ndesign.genre.tune.remove c=0 k=1",
+   "example": "design.genre.blank\ndesign.genre.tune.add part=0 name=\"WALK\" value=\"1-2-3-5-1-2-3-5-\"\ndesign.genre.tune.remove part=0 theme=1",
    "see": [
     "design.genre.tune.add"
    ]
@@ -1113,7 +1113,7 @@
     "k": "The theme, counted from 0.",
     "value": "A degree from \"1\" to \"9\", \"a\", \"b\" or \"c\", or \".\" for a rest or \"-\" to hold."
    },
-   "example": "design.genre.blank\ndesign.genre.tune.cell c=2 k=0 step=4 value=\"8\"",
+   "example": "design.genre.blank\ndesign.genre.tune.cell part=2 theme=0 step=4 value=\"8\"",
    "see": [
     "design.genre.tune.set",
     "design.genre.cell"
@@ -1124,7 +1124,7 @@
    "args": {
     "k": "The theme, counted from 0."
    },
-   "example": "design.genre.blank\ndesign.genre.tune.length c=2 k=0",
+   "example": "design.genre.blank\ndesign.genre.tune.length part=2 theme=0",
    "see": [
     "design.genre.tune.set",
     "design.genre.length"
@@ -1152,7 +1152,7 @@
     "value": "The letter of each drum followed by its steps.",
     "name": "A new name, up to 16 characters. Left out, the name stays."
    },
-   "example": "design.genre.blank\ndesign.genre.beat.set k=0 value=\"K x.....x.x..... S ....x.......x...\"",
+   "example": "design.genre.blank\ndesign.genre.beat.set beat=0 value=\"K x.....x.x..... S ....x.......x...\"",
    "see": [
     "design.genre.beat.hit",
     "design.genre.beat.add",
@@ -1165,7 +1165,7 @@
     "k": "The bar, counted from 0.",
     "value": "The name, up to 16 characters. A number is added when another bar has the name."
    },
-   "example": "design.genre.blank\ndesign.genre.beat.rename k=0 value=\"STRAIGHT\"",
+   "example": "design.genre.blank\ndesign.genre.beat.rename beat=0 value=\"STRAIGHT\"",
    "see": [
     "design.genre.beat.set"
    ]
@@ -1176,7 +1176,7 @@
     "k": "The bar, counted from 0."
    },
    "needs": "a genre with two bars of drums or more.",
-   "example": "design.genre.blank\ndesign.genre.beat.add name=\"HALF\" value=\"Kx....... S........x.......\"\ndesign.genre.beat.remove k=1",
+   "example": "design.genre.blank\ndesign.genre.beat.add name=\"HALF\" value=\"Kx....... S........x.......\"\ndesign.genre.beat.remove beat=1",
    "see": [
     "design.genre.beat.add"
    ]
@@ -1187,7 +1187,7 @@
     "k": "The bar, counted from 0.",
     "value": "\"x\" for a hit, \"X\" for an accent or \".\" for a rest."
    },
-   "example": "design.genre.blank\ndesign.genre.beat.hit k=0 lane=\"C\" step=12 value=\"X\"",
+   "example": "design.genre.blank\ndesign.genre.beat.hit beat=0 lane=\"C\" step=12 value=\"X\"",
    "see": [
     "design.genre.beat.set",
     "design.genre.hit"
@@ -1198,7 +1198,7 @@
    "args": {
     "value": "The progression, counted from 0. -1 is the one for the role of the section, and -2 lets chance decide."
    },
-   "example": "design.genre.blank\ndesign.genre.sec.add role=\"SOLO\"\ndesign.genre.sec.prog i=0 value=1",
+   "example": "design.genre.blank\ndesign.genre.sec.add role=\"SOLO\"\ndesign.genre.sec.prog section=0 value=1",
    "see": [
     "design.genre.prog.add",
     "design.genre.sec.parts"
@@ -1209,7 +1209,7 @@
    "args": {
     "value": "The theme, counted from 0. -1 is the first theme, and -2 lets chance decide."
    },
-   "example": "design.genre.blank\ndesign.genre.tune.add c=2 name=\"HOOK\" value=\"5-3-1---5-6-8---\"\ndesign.genre.sec.add role=\"CHORUS\"\ndesign.genre.sec.tune i=0 c=2 value=1",
+   "example": "design.genre.blank\ndesign.genre.tune.add part=2 name=\"HOOK\" value=\"5-3-1---5-6-8---\"\ndesign.genre.sec.add role=\"CHORUS\"\ndesign.genre.sec.tune section=0 part=2 value=1",
    "see": [
     "design.genre.tune.add",
     "design.genre.sec.parts"
@@ -1220,7 +1220,7 @@
    "args": {
     "value": "The bar, counted from 0. -1 is the first bar, and -2 lets chance decide."
    },
-   "example": "design.genre.blank\ndesign.genre.beat.add name=\"HALF\" value=\"Kx....... S........x.......\"\ndesign.genre.sec.add role=\"BREAK\"\ndesign.genre.sec.beat i=0 value=1",
+   "example": "design.genre.blank\ndesign.genre.beat.add name=\"HALF\" value=\"Kx....... S........x.......\"\ndesign.genre.sec.add role=\"BREAK\"\ndesign.genre.sec.beat section=0 value=1",
    "see": [
     "design.genre.beat.add",
     "design.genre.sec.parts"
@@ -1238,7 +1238,7 @@
    },
    "notes": "\"ANY\" lets chance decide, and an empty string goes back to the usual choice.",
    "errors": "Refused when the genre has no part of a given name.",
-   "example": "design.genre.blank\ndesign.genre.tune.add c=2 name=\"HOOK\" value=\"5-3-1---5-6-8---\"\ndesign.genre.sec.add role=\"CHORUS\"\ndesign.genre.sec.parts lead=\"HOOK\" prog=\"CHORUS\"",
+   "example": "design.genre.blank\ndesign.genre.tune.add part=2 name=\"HOOK\" value=\"5-3-1---5-6-8---\"\ndesign.genre.sec.add role=\"CHORUS\"\ndesign.genre.sec.parts lead=\"HOOK\" progression=\"CHORUS\"",
    "see": [
     "design.genre.sec.prog",
     "design.genre.sec.tune",
@@ -1250,7 +1250,7 @@
    "args": {
     "i": "The section, counted from 0. -1 selects none."
    },
-   "example": "design.genre.blank\ndesign.genre.sec.fill\ndesign.genre.sec.pick i=2",
+   "example": "design.genre.blank\ndesign.genre.sec.fill\ndesign.genre.sec.pick section=2",
    "see": [
     "design.genre.sec.parts",
     "design.genre.prog.add"
@@ -1261,7 +1261,7 @@
    "args": {
     "to": "The new place, counted from 0."
    },
-   "example": "design.genre.blank\ndesign.genre.sec.fill\ndesign.genre.sec.to i=3 to=1",
+   "example": "design.genre.blank\ndesign.genre.sec.fill\ndesign.genre.sec.to section=3 to=1",
    "see": [
     "design.genre.sec.move",
     "design.genre.sec.copy"
@@ -1275,7 +1275,7 @@
    "ranges": {
     "bars": "0 to 64"
    },
-   "example": "design.genre.blank\ndesign.genre.sec.add role=\"VERSE\"\ndesign.genre.sec.size i=0 bars=12",
+   "example": "design.genre.blank\ndesign.genre.sec.add role=\"VERSE\"\ndesign.genre.sec.size section=0 bars=12",
    "see": [
     "design.genre.sec.bars",
     "design.genre.span"
@@ -1284,7 +1284,7 @@
   "design.genre.sec.copy": {
    "about": "Adds a copy of a section after it.",
    "needs": "fewer than 24 sections.",
-   "example": "design.genre.blank\ndesign.genre.sec.add role=\"VERSE\" bars=8\ndesign.genre.sec.copy i=0",
+   "example": "design.genre.blank\ndesign.genre.sec.add role=\"VERSE\" bars=8\ndesign.genre.sec.copy section=0",
    "see": [
     "design.genre.sec.add",
     "design.genre.sec.to"
@@ -1293,7 +1293,7 @@
   "design.genre.undo": {
    "about": "Takes back the last change to the genre. The genre has its own list of changes, apart from the song.",
    "needs": "a change to take back.",
-   "example": "design.genre.blank\ndesign.genre.num f=\"bpm\" value=96\ndesign.genre.undo",
+   "example": "design.genre.blank\ndesign.genre.num field=\"bpm\" value=96\ndesign.genre.undo",
    "see": [
     "design.genre.redo",
     "edit.undo"
@@ -1302,7 +1302,7 @@
   "design.genre.redo": {
    "about": "Makes again the change that `design.genre.undo` took back.",
    "needs": "a change that was taken back, with no other change since.",
-   "example": "design.genre.blank\ndesign.genre.num f=\"bpm\" value=96\ndesign.genre.undo\ndesign.genre.redo",
+   "example": "design.genre.blank\ndesign.genre.num field=\"bpm\" value=96\ndesign.genre.undo\ndesign.genre.redo",
    "see": [
     "design.genre.undo",
     "edit.redo"

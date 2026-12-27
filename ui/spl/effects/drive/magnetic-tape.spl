@@ -115,7 +115,7 @@ effect "MAGNETIC TAPE"
 
     # Jiles and Atherton: pinned walls chase the curve, and only as fast as the
     # field moves. Each step is solved exactly for a field that moves in a line.
-    repeat 2 as half
+    for half in 0..2
       let now = first
       if half == 1
         now = second

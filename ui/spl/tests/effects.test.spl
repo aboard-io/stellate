@@ -3,7 +3,7 @@
 # where it starts, and with every knob right up by its 18 dB and 12 more of output: 31.
 
 test "{name} sounds, and stays in reach" for name in scripts("effects")
-  let s = effect_sound("effects/" + name)
+  let s = effect_sound(f"effects/{name}")
   expect s.broken is 0
   expect s.silent is false
   expect s.peak < 4
@@ -12,14 +12,14 @@ end
 
 test "{name} holds with every knob down, and every knob up" for name in scripts("effects")
   for at in [0, 100]
-    let s = effect_sound("effects/" + name, map(range(16), k => at))
+    let s = effect_sound(f"effects/{name}", map(0..16, k => at))
     expect s.broken is 0
     expect s.peak < 32
   end
 end
 
 test "{name} says what it does" for name in scripts("effects")
-  let text = script("effects/" + name)
+  let text = script(f"effects/{name}")
   expect text has "about "
   expect reads(text) is none
 end

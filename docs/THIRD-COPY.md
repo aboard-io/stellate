@@ -15,7 +15,7 @@ side. The rulers on the edge of the glass are the axes.
 | A jam | Time is pleated. A moment goes round again, then the paper catches up. |
 | Three sizes under one lamp | 71, 100 and 141% begin together, a canon at root two. |
 
-Open `#lab:third-copy/in`. Commands: `copier.glass t=0 bar=1`,
+Open `#lab:third-copy/in`. Commands: `copier.glass track=0 bar=1`,
 `copier.copy size=141 times=3`, `copier.lamp`, `copier.keep`. Every setting
 is `copier.set key= value=`, and lanes on `copier` settings are read when a copy is made.
 A sheet is a recording. `copier.keep` puts it on an audio track as a clip.

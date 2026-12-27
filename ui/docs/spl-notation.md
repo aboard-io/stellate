@@ -25,6 +25,8 @@ Table: Forms of musical text
 | [Words to sing](#words-to-sing) | `"wea- ther"` | `note.add words=`, `note.word` |
 | [Duration](spl-time.md#durations-written-as-text) | `"1/8"` | `loop.length` and a few others |
 
+A single note can also be a row of values and no string, `[0, "C4", 4, 100]`. [Writing notes](spl-song.md#writing-notes) describes it.
+
 ## Note names
 
 ```text
@@ -58,7 +60,7 @@ say pitch("F#")
 ```
 
 ```result
-Line 33: Give the octave after the name, as in F#3 or Bb4. Check F# (IN PITCH, LINE 23)
+Line 2: Give the octave after the name, as in F#3 or Bb4. Check F# (in pitch, line 23)
 ```
 
 ## Names without an octave
@@ -120,10 +122,10 @@ Table: Words of a phrase
 
 ```spl alone
 use "pitch"
-track.select t=2
-phrase.put t=2 text="[c4,eb4,g4]@2 [bb3 c4] ~ | c4(3,8)@2 g3 _"
+track.select track=2
+phrase.put track=2 text="[c4,eb4,g4]@2 [bb3 c4] ~ | c4(3,8)@2 g3 _"
 for x in song.tracks[2].patterns[0].notes
-  say x.s + ": " + notename(x.n) + ", " + x.l
+  say f"{x.s}: {notename(x.n)}, {x.l}"
 end
 ```
 
@@ -142,10 +144,10 @@ end
 All notes fall on whole steps. A division that does not, as three words in a bar, is rounded to the nearest step.
 
 ```spl alone
-track.select t=2
-phrase.put t=2 text="c d e"
+track.select track=2
+phrase.put track=2 text="c d e"
 for x in song.tracks[2].patterns[0].notes
-  say x.s + " for " + x.l
+  say f"{x.s} for {x.l}"
 end
 ```
 
@@ -160,11 +162,11 @@ end
 A mistake is reported with its bar, when that is not the first, and the place at which reading stopped.
 
 ```text wrong
-phrase.put t=2 text="c4 e4 h4"
+phrase.put track=2 text="c4 e4 h4"
 ```
 
 ```result
-Line 1: phrase.put REFUSED: WORD 6: NOT A NOTE: H4
+Line 1: phrase.put cannot run here: WORD 6: NOT A NOTE: h4
 ```
 
 The numbers count letters and signs, with the last one that was read.
@@ -200,10 +202,10 @@ Groups, rests and suffixes are as in a phrase. Every note of a stack counts from
 
 ```spl alone
 use "pitch"
-track.select t=2
-phrase.put t=2 style="intervals" text="c4 +4 +3 = | -7 [=,+4,+3]@3"
+track.select track=2
+phrase.put track=2 style="intervals" text="c4 +4 +3 = | -7 [=,+4,+3]@3"
 for x in song.tracks[2].patterns[0].notes
-  say x.s + ": " + notename(x.n)
+  say f"{x.s}: {notename(x.n)}"
 end
 ```
 
@@ -233,10 +235,10 @@ Table: Words of a tracker line
 | A bar line | Checks that 16 rows have passed |
 
 ```spl alone
-track.select t=2
-phrase.put t=2 style="tracker" text="C-4 ... ... === E-4 ... G-4 ..."
+track.select track=2
+phrase.put track=2 style="tracker" text="C-4 ... ... === E-4 ... G-4 ..."
 for x in song.tracks[2].patterns[0].notes
-  say x.s + ": " + x.n + " for " + x.l
+  say f"{x.s}: {x.n} for {x.l}"
 end
 ```
 
@@ -289,7 +291,7 @@ symbol = letter [ "#" | "b" ] [ kind ]
 use "theory"
 for word in ["C", "Am", "F#m7", "Bbmaj7", "G7", "Dsus4"]
   let c = chord_symbol(word)
-  say word + ": " + c.root + " " + c.quality
+  say f"{word}: {c.root} {c.quality}"
 end
 ```
 
@@ -437,10 +439,10 @@ A tune without a line `L:` uses sixteenth notes as its unit. Signs that are not 
 A string of syllables is given to a singing track with `words`, one syllable for each note. A hyphen after a syllable joins it to the next. [Voices](voices.md) describes singing.
 
 ```spl alone
-track.select t=2
-note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 62, l: 4}, {s: 8, n: 64, l: 8}] words="hel- lo there"
+track.select track=2
+note.add notes=[[0, "C4", 4], [4, "D4", 4], [8, "E4", 8]] words="hel- lo there"
 for x in song.tracks[2].patterns[0].notes
-  say x.s + " " + (x.w ?? "none")
+  say f"{x.s} " + (x.w ?? "none")
 end
 ```
 

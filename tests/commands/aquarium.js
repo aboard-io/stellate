@@ -13,7 +13,7 @@ module.exports = (H, assert) => {
       for (const preset of ['cathedral', 'soda', 'feeding']) use({ t, preset });
       assert.equal(read(t).p[2], 100);
       assert.equal(list(t).filter(x => x.type === 'AQUARIUM').length, 1);
-      const script = 'aquarium.set t=1 key="hunger" value=82';
+      const script = 'aquarium.set track=1 key="hunger" value=82';
       assert((await window.S88Spl.run(script, A.splHost)).ok);
       assert.equal(read(t).p[2], 82);
       assert.deepEqual(window.S88Schema.validate(M.song), []);

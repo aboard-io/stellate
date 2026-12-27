@@ -155,16 +155,16 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 6}, # BARS 1-8
-  {scene: "s2", bars: 6}, # BARS 9-16
-  {scene: "s3", bars: 6}, # BARS 17-24
-  {scene: "s4", bars: 9}, # BARS 25-36
-  {scene: "s5", bars: 6}, # BARS 5-12
-  {scene: "s6", bars: 6}, # BARS 13-20
-  {scene: "s7", bars: 6}, # BARS 21-37
-  {scene: "s8", bars: 6}, # BARS 38-45
-  {scene: "s9", bars: 6}, # BARS 46-53
-  {scene: "s10", bars: 5}, # BARS 54-59
+  {scene: "s1", bars: 6},  # BARS 1-8
+  {scene: "s2", bars: 6},  # BARS 9-16
+  {scene: "s3", bars: 6},  # BARS 17-24
+  {scene: "s4", bars: 9},  # BARS 25-36
+  {scene: "s5", bars: 6},  # BARS 5-12
+  {scene: "s6", bars: 6},  # BARS 13-20
+  {scene: "s7", bars: 6},  # BARS 21-37
+  {scene: "s8", bars: 6},  # BARS 38-45
+  {scene: "s9", bars: 6},  # BARS 46-53
+  {scene: "s10", bars: 5},  # BARS 54-59
 ]
 
 # ---- 1 VOICE

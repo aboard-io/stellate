@@ -387,5 +387,3 @@ end
 def act_transpose(track, semis, vel)
   return {do: "transpose", track: track, semis: semis, vel: vel}
 end
-
-

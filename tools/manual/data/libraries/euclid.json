@@ -29,7 +29,7 @@
     "rot": "(number) How many steps to turn the rhythm to the left. With 0 it starts on a hit."
    },
    "returns": "a list of steps, counted from 0, in rising order",
-   "example": "use \"euclid\"\nlet notes = []\nfor s in onsets(16, 5, 0)\n  push(notes, {s: s, n: 0, l: 1, v: 110})\nend\ntrack.select t=0\nnote.add notes=notes",
+   "example": "use \"euclid\"\nlet notes = []\nfor s in onsets(16, 5, 0)\n  push(notes, {s: s, n: 0, l: 1, v: 110})\nend\ntrack.select track=0\nnote.add notes=notes",
    "see": [
     "euclid",
     "rhythm:grid_hits"

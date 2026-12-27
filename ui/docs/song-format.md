@@ -20,7 +20,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 8}]
 }
-preset.load for="patch" name="Fat saw bass" t=0
+preset.load for="patch" name="Fat saw bass" track=0
 ```
 
 ### How to read the tables
@@ -77,7 +77,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `meter` | object, or `null` | none | The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths |
 | `theory` | object, or `null` | none | What the song took from [Music of the world](#/docs/theory): the ids of its rhythm, scale, tuning and guide |
 | `tuning` | object, or `null` | none | The tuning of the whole song: see [Tuning](#tuning) |
-| `ref` | object, or `null` | none | The reference note and its frequency in Hz |
+| `ref` | object, or `null` | none | The note that the tuning is set by: `n`, its number, and `hz`, its frequency. `null` is A4 at 440 Hz |
 | `master` | number, 0 to 100 | 85 | The main level |
 | `tracks` | list, 1 to 32 objects | required | The tracks: see [Track](#track) |
 | `tempo` | list, 0 to 256 objects | empty | The points of the tempo curve: see [Tempo point](#tempo-point) |
@@ -174,7 +174,7 @@ Each limit is a number. A limit that is left out, or is 0, is free. [Limits](lim
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `inserts` | list, 0 to 10,000,000 objects | empty | The effects on the master strip, in order. See [Insert](#insert) |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects on the whole mix, in series: see [Insert](#insert) |
 | `consoleDrive` | number, 0 to 100 | 0 | How hard the mix drives the console stage |
 | `consoleOn` | 0 or 1 | 1 | The console stage |
 | `gain` | number, -24 to 24 | 0 | The gain before the master strip, in decibels |
@@ -348,6 +348,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `vecY` | number, 0 to 100 | 50 | The stick from bottom to top |
 | `vecOrbit` | whole number, 0 to 3 | 0 | Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 from side to side |
 | `host` | object, open, or `null` | none | The studio instrument that the track plays: its `id`, version, name and state. `notes` is KEYS, or OWN when it plays by itself |
+| `preset` | object, or `null` | none | The preset that its instrument began from. A script does not need it |
 | `units` | object: a machine's id to its own `mode`, `kit`, `patch` and other fields of a track | none | The drum machines in the track's rack that the keys of the track do not play. [Drum machines](racks.md#drum-machines) |
 | `mic` | object, or `null` | none | The microphone chosen for it, and how far away it is, in metres. The engine does not read it |
 | `mixWas` | object, open, or `null` | none | What the song's console set on this track, and what was there before it. The Studio writes it, and the engine does not read it |
@@ -427,6 +428,7 @@ The engine does not read these. The commands that set them write what they mean 
 | `beats` | number, 0.25 to 32 | 2 | How much later the echo is, in beats |
 | `apart` | SAME, OCTAVE | `SAME` | Where the second singer of `DOUBLE` is: on the `SAME` note or an `OCTAVE` away |
 | `hum` | OO, AH | `OO` | The vowel of `HUM`: `OO` or `AH` |
+| `third` | ABOVE, BELOW | `BELOW` | Where the voice of `THIRD` sings: `ABOVE` or `BELOW` the line |
 | `was` | object, or `null` | none | The number of singers, their harmony and their mixture before the choice, to go back to |
 
 ### Audio clip
@@ -1005,7 +1007,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 4}]
 }
-preset.load for="kit" name="Club kit" t=0
+preset.load for="kit" name="Club kit" track=0
 ```
 
 ## Mangle
@@ -1127,7 +1129,7 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `type` | a name: see [Inserts](ref/ref-inserts.md) | `OFF` | Which effect it is |
-| `p` | list, 0 to 100 of 0 to 100 | empty | The controls of the effect, in order |
+| `p` | list, 0 to 160 of 0 to 100 | empty | The controls of the effect, in order |
 | `steps` | whole number, 0 to 65535 | 65535 | The pattern of a gate, one bit for each of 16 steps. 65535 is every step |
 | `mix` | number, 0 to 100 | 100 | How much of the effect you hear, in percent |
 | `mode` | whole number, 0 to 39 | 0 | The mode of the effect, or the type of the filter in a MULTIMODE |

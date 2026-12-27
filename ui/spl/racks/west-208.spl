@@ -9,11 +9,11 @@
 # @about The suitcase instrument: a pulser, a sequencer, a complex oscillator, two gates.
 use "west200"
 
-track.select t=2
+track.select track=2
 let r = rack("WEST 208")
 style(r, "west")
 let pan = panel(r, ["TIMBRE"], [])
-design.control k=0 label="Timbre" group="Oscillator" unit="%" tip="Fold the complex wave further. Listen for the hollow ring."
+design.control knob=0 label="Timbre" group="Oscillator" unit="%" tip="Fold the complex wave further. Listen for the hollow ring."
 let keys = keys218(r, "218 TOUCH KEYS")
 let pulser = pulser208(r, "208 PULSER", 0.18)
 let seq = seq208(r, "208 SEQUENCER")
@@ -28,8 +28,8 @@ patch(pulser.pulse, env.trig)
 let tune = [0, 0.25, 0.417, 0.583, 0.25]
 let fold = [0.3, 0.1, 0.5, 0.2, 0.6]
 for v in tune as k
-  set("208sequencer.a" + str(k + 1), "amt", v)
-  set("208sequencer.b" + str(k + 1), "amt", fold[k])
+  set(f"208sequencer.a{k + 1}", "amt", v)
+  set(f"208sequencer.b{k + 1}", "amt", fold[k])
 end
 patch(seq.rowa, osc.pitch)
 patch(seq.rowb, osc.timbre)
@@ -50,6 +50,6 @@ patch(mix.out, r.out)
 
 play(r, 900)
 patch.value key="gain" value=-4.40
-pattern.len value=16
-note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
-say "WEST 208: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[2].name
+pattern.length value=16
+note.add notes=[[0, "A2", 16, 110]]
+say f"WEST 208: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].cost} cycles on {song.tracks[2].name}"

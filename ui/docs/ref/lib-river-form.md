@@ -30,7 +30,7 @@ Returns: a list of maps with `name`, `role`, `sound` and `theme`.
 ```spl alone
 use "river-form"
 for p in players()
-  say p.name + ", " + p.sound + ": " + p.theme
+  say f"{p.name}, {p.sound}: {p.theme}"
 end
 ```
 

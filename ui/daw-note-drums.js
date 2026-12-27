@@ -54,7 +54,7 @@ const stroke = (notes, a, b, chosen, pad) => {
  * @param {{ bar: number, drum: boolean, pat: any }} o */
 const lengths = ({ bar, drum, pat }) => {
   const again = to => drum && to > pat.len && pat.notes.length > 0 && !pat.notes.some(n => n.s >= pat.len);
-  return [1, 2, 4, ...(drum ? [8] : [])].filter(n => n * bar <= 256).map(n => { const to = n * bar; return { bars: n, on: to === pat.len, ...(again(to) ? { command: 'pattern.double', args: { to } } : { command: 'pattern.len', args: { value: to } }) }; });
+  return [1, 2, 4, ...(drum ? [8] : [])].filter(n => n * bar <= 256).map(n => { const to = n * bar; return { bars: n, on: to === pat.len, ...(again(to) ? { command: 'pattern.double', args: { to } } : { command: 'pattern.length', args: { value: to } }) }; });
 };
 
 window.S88DawNoteDrums = { fit, over, row, loudAt, mine, stroke, lengths };

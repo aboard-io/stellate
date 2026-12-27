@@ -15,12 +15,11 @@ Table: Commands on this page
 | [`motion.at`](#motion-at) | Moves the cursor of the scene's timeline. |
 | [`motion.bars`](#motion-bars) | Sets how long the scene lasts before it repeats or stops. |
 | [`motion.bg`](#motion-bg) | Sets the color behind the shapes. |
-| [`motion.del`](#motion-del) | Deletes the selected shape and its keys. |
 | [`motion.ease`](#motion-ease) | Sets how the shape travels from the key at or before the cursor to the next key. |
 | [`motion.home`](#motion-home) | Puts a layer back in the middle of the screen, at its own size and facing forward. |
 | [`motion.key`](#motion-key) | Saves a pose of the selected shape at the cursor. |
-| [`motion.keyDel`](#motion-keydel) | Deletes the key at the cursor. |
 | [`motion.keyGo`](#motion-keygo) | Moves the cursor to the next key of the selected shape, or to the one before. |
+| [`motion.keyRemove`](#motion-keyremove) | Deletes the key at the cursor. |
 | [`motion.layer`](#motion-layer) | Selects a video layer and opens the motion page on it, where the layer moves, grows and turns as a whole. |
 | [`motion.loop`](#motion-loop) | Switches between a scene that repeats and a scene that holds its last frame. |
 | [`motion.name`](#motion-name) | Names the selected scene, as it is shown in the list of scenes and in the sequence. |
@@ -31,6 +30,7 @@ Table: Commands on this page
 | [`motion.pose`](#motion-pose) | Sets one number of the pose at the cursor, and saves a key there if there is none. |
 | [`motion.raise`](#motion-raise) | Moves the selected shape one place toward the front or the back. |
 | [`motion.remove`](#motion-remove) | Deletes the selected scene with all of its shapes and keys. |
+| [`motion.removeShape`](#motion-removeshape) | Deletes the selected shape and its keys. |
 | [`motion.scene`](#motion-scene) | Chooses the scene that the other `motion` commands change. |
 | [`motion.set`](#motion-set) | Sets one property of the selected shape that stays the same for the whole scene. |
 | [`motion.slot`](#motion-slot) | Sets the picture slot that the scene is drawn into while it plays. |
@@ -41,7 +41,7 @@ Table: Commands on this page
 ## motion.add
 
 ```text
-motion.add kind=TEXT [text=TEXT] [x=WHOLE] [y=WHOLE] [w=WHOLE] [h=WHOLE] [col=WHOLE] [n=WHOLE] [font=TEXT] [fit=WHOLE]
+motion.add kind=TEXT [text=TEXT] [x=WHOLE] [y=WHOLE] [width=WHOLE] [height=WHOLE] [colour=WHOLE] [count=WHOLE] [font=TEXT] [fit=WHOLE]
 ```
 
 Adds a flat shape in front of the others and selects it.
@@ -54,10 +54,10 @@ Table: Arguments of motion.add
 | `text` | string | No |  |  | The words of a TEXT shape, up to 24 characters. |
 | `x` | whole number | No | -999 to 999 |  | The middle of the shape in pixels from the left edge. Left out, the middle of the stage. |
 | `y` | whole number | No | -999 to 999 |  | The middle of the shape in pixels from the top edge. Left out, the middle of the stage. |
-| `w` | whole number | No | 1 to 640 |  | The width in pixels. |
-| `h` | whole number | No | 1 to 400 |  | The height in pixels. |
-| `col` | whole number | No | 0 to 255 |  | The color. |
-| `n` | whole number | No | 3 to 24 |  | The number of sides of a POLY. |
+| `width` | whole number | No | 1 to 640 |  | The width in pixels. |
+| `height` | whole number | No | 1 to 400 |  | The height in pixels. |
+| `colour` | whole number | No | 0 to 255 |  | The color. |
+| `count` | whole number | No | 3 to 24 |  | The number of sides of a POLY. |
 | `font` | string | No |  |  | The typeface of a TEXT shape, by name. |
 | `fit` | whole number | No |  |  | The width in pixels, from 1 to 320, that a TEXT shape is sized to fill. |
 
@@ -67,7 +67,7 @@ Errors: `font` and `fit` are refused for any kind other than TEXT.
 
 ```spl alone
 motion.new
-motion.add kind="TEXT" text="Night Train" x=160 y=60 col=1 fit=240
+motion.add kind="TEXT" text="Night Train" x=160 y=60 colour=1 fit=240
 ```
 
 ```result
@@ -79,7 +79,7 @@ See also: [`motion.set`](cmd-motion.md#motion-set), [`motion.key`](cmd-motion.md
 ## motion.air
 
 ```text
-motion.air ch=WHOLE [key=TRUE]
+motion.air layer=WHOLE [key=TRUE]
 ```
 
 Shows the scene on a video layer all the time, as the picture the layer plays when no cue changes it.
@@ -88,7 +88,7 @@ Table: Arguments of motion.air
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The video layer, counted from 0. There are four. |
+| `layer` | whole number | Yes |  |  | The video layer, counted from 0. There are four. |
 | `key` | true or false | No |  |  | `true` also sets the layer to blend by KEY, so the scene's color 0 is clear. Left out, the blend stays as it is. |
 
 Needs: a selected scene whose slot no other scene uses. Changes: the layer's generator becomes CLIP, its slot becomes the scene's slot, and its fader goes to 255.
@@ -97,8 +97,8 @@ Errors: Refused when another scene uses the same slot. `motion.slot` moves this 
 
 ```spl alone
 motion.new
-motion.add kind="OVAL" x=160 y=100 w=80 h=80 col=2
-motion.air ch=2 key=true
+motion.add kind="OVAL" x=160 y=100 width=80 height=80 colour=2
+motion.air layer=2 key=true
 ```
 
 ```result
@@ -192,28 +192,6 @@ song.video.motion[0].bg: was 0, now 4
 
 See also: [`motion.air`](cmd-motion.md#motion-air), [`vid.blend`](cmd-video.md#vid-blend).
 
-## motion.del
-
-```text
-motion.del
-```
-
-Deletes the selected shape and its keys.
-
-Needs: a selected shape.
-
-```spl alone
-motion.new
-motion.add kind="BOX"
-motion.del
-```
-
-```result
-song.video.motion[0].shapes length: was 1, now 0
-```
-
-See also: [`motion.bars`](cmd-motion.md#motion-bars), [`motion.bg`](cmd-motion.md#motion-bg), [`motion.ease`](cmd-motion.md#motion-ease), [`motion.home`](cmd-motion.md#motion-home).
-
 ## motion.ease
 
 ```text
@@ -248,7 +226,7 @@ See also: [`motion.key`](cmd-motion.md#motion-key), [`motion.wait`](cmd-motion.m
 ## motion.home
 
 ```text
-motion.home ch=WHOLE
+motion.home layer=WHOLE
 ```
 
 Puts a layer back in the middle of the screen, at its own size and facing forward.
@@ -257,16 +235,16 @@ Table: Arguments of motion.home
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The video layer, counted from 0. There are four. |
+| `layer` | whole number | Yes |  |  | The video layer, counted from 0. There are four. |
 
 Changes: the layer's x and y become 0, its zoom 256, its three turns 0 and its eye 256.
 
 Errors: Refused when the layer stands that way already.
 
 ```spl alone
-vid.x ch=1 value=80
-vid.rotZ ch=1 value=20
-motion.home ch=1
+vid.x layer=1 value=80
+vid.rotZ layer=1 value=20
+motion.home layer=1
 ```
 
 ```result
@@ -279,7 +257,7 @@ See also: [`motion.layer`](cmd-motion.md#motion-layer), [`vid.x`](cmd-video.md#v
 ## motion.key
 
 ```text
-motion.key [x=NUMBER] [y=NUMBER] [z=NUMBER] [s=NUMBER] [r=NUMBER] [rx=NUMBER] [ry=NUMBER] [p=NUMBER] [g=NUMBER]
+motion.key [x=NUMBER] [y=NUMBER] [z=NUMBER] [size=NUMBER] [turn=NUMBER] [turnX=NUMBER] [turnY=NUMBER] [along=NUMBER] [grow=NUMBER]
 ```
 
 Saves a pose of the selected shape at the cursor. The shape moves from each key to the next.
@@ -291,12 +269,12 @@ Table: Arguments of motion.key
 | `x` | number | No | -999 to 999 |  | The place from the left edge in pixels. |
 | `y` | number | No | -999 to 999 |  | The place from the top edge in pixels. |
 | `z` | number | No | -999 to 999 |  | The depth of a solid. |
-| `s` | number | No | 1 to 1600 |  | The size in percent. |
-| `r` | number | No |  |  | The turn in degrees, from -3600 to 3600, so a shape can turn ten times. |
-| `rx` | number | No | -3600 to 3600 |  | The tilt of a solid in degrees. |
-| `ry` | number | No | -3600 to 3600 |  | The swing of a solid in degrees. |
-| `p` | number | No |  |  | The place along the path from `motion.path`, from 0 at its start to 1000 at its end. |
-| `g` | number | No | 0 to 1000 |  | How much of a CHART is drawn. |
+| `size` | number | No | 1 to 1600 |  | The size in percent. |
+| `turn` | number | No |  |  | The turn in degrees, from -3600 to 3600, so a shape can turn ten times. |
+| `turnX` | number | No | -3600 to 3600 |  | The tilt of a solid in degrees. |
+| `turnY` | number | No | -3600 to 3600 |  | The swing of a solid in degrees. |
+| `along` | number | No |  |  | The place along the path from `motion.path`, from 0 at its start to 1000 at its end. |
+| `grow` | number | No | 0 to 1000 |  | How much of a CHART is drawn. |
 
 Needs: a selected shape with fewer than 32 keys, or with a key at the cursor.
 
@@ -306,19 +284,49 @@ Needs: a selected shape with fewer than 32 keys, or with a key at the cursor.
 motion.new
 motion.add kind="BOX" x=40 y=100
 motion.at value=32
-motion.key x=280 r=180
+motion.key x=280 turn=180
 ```
 
 ```result
 song.video.motion[0].shapes[0].keys length: was 1, now 2
 ```
 
-See also: [`motion.at`](cmd-motion.md#motion-at), [`motion.pose`](cmd-motion.md#motion-pose), [`motion.ease`](cmd-motion.md#motion-ease), [`motion.keyDel`](cmd-motion.md#motion-keydel).
+See also: [`motion.at`](cmd-motion.md#motion-at), [`motion.pose`](cmd-motion.md#motion-pose), [`motion.ease`](cmd-motion.md#motion-ease), [`motion.keyRemove`](cmd-motion.md#motion-keyremove).
 
-## motion.keyDel
+## motion.keyGo
 
 ```text
-motion.keyDel
+motion.keyGo by=WHOLE
+```
+
+Moves the cursor to the next key of the selected shape, or to the one before.
+
+Table: Arguments of motion.keyGo
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | whole number | Yes |  |  | Below 0 goes to the key before the cursor. 0 or more goes to the next key. |
+
+Needs: a selected shape.
+
+> **Note:** The cursor stays where it is when there is no key on that side.
+
+```spl alone
+motion.new
+motion.add kind="BOX"
+motion.at value=24
+motion.key x=260
+motion.keyGo by=-1
+```
+
+The song does not change.
+
+See also: [`motion.at`](cmd-motion.md#motion-at), [`motion.key`](cmd-motion.md#motion-key).
+
+## motion.keyRemove
+
+```text
+motion.keyRemove
 ```
 
 Deletes the key at the cursor.
@@ -330,7 +338,7 @@ motion.new
 motion.add kind="BOX"
 motion.at value=8
 motion.key x=200
-motion.keyDel
+motion.keyRemove
 ```
 
 ```result
@@ -339,40 +347,10 @@ song.video.motion[0].shapes[0].keys length: was 2, now 1
 
 See also: [`motion.key`](cmd-motion.md#motion-key), [`motion.keyGo`](cmd-motion.md#motion-keygo).
 
-## motion.keyGo
-
-```text
-motion.keyGo d=WHOLE
-```
-
-Moves the cursor to the next key of the selected shape, or to the one before.
-
-Table: Arguments of motion.keyGo
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  | Below 0 goes to the key before the cursor. 0 or more goes to the next key. |
-
-Needs: a selected shape.
-
-> **Note:** The cursor stays where it is when there is no key on that side.
-
-```spl alone
-motion.new
-motion.add kind="BOX"
-motion.at value=24
-motion.key x=260
-motion.keyGo d=-1
-```
-
-The song does not change.
-
-See also: [`motion.at`](cmd-motion.md#motion-at), [`motion.key`](cmd-motion.md#motion-key).
-
 ## motion.layer
 
 ```text
-motion.layer ch=WHOLE
+motion.layer layer=WHOLE
 ```
 
 Selects a video layer and opens the motion page on it, where the layer moves, grows and turns as a whole.
@@ -381,10 +359,10 @@ Table: Arguments of motion.layer
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The video layer, counted from 0. There are four. |
+| `layer` | whole number | Yes |  |  | The video layer, counted from 0. There are four. |
 
 ```spl alone
-motion.layer ch=1
+motion.layer layer=1
 ```
 
 The song does not change.
@@ -471,7 +449,7 @@ See also: [`motion.scene`](cmd-motion.md#motion-scene), [`motion.add`](cmd-motio
 ## motion.path
 
 ```text
-motion.path pts=LIST
+motion.path points=LIST
 ```
 
 Gives the selected shape a line to travel along. The first path of a shape with one key also adds a key at the end, so the shape goes from start to end over the whole scene.
@@ -480,14 +458,14 @@ Table: Arguments of motion.path
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  | A list of points, each a list of x and y in pixels. Up to 128 points are kept, and an empty list removes the path. |
+| `points` | list | Yes |  |  | A list of points, each a list of x and y in pixels. Up to 128 points are kept, and an empty list removes the path. |
 
 Needs: a selected shape.
 
 ```spl alone
 motion.new
-motion.add kind="OVAL" w=20 h=20
-motion.path pts=[[20, 160], [100, 60], [220, 60], [300, 160]]
+motion.add kind="OVAL" width=20 height=20
+motion.path points=[[20, 160], [100, 60], [220, 60], [300, 160]]
 ```
 
 ```result
@@ -527,7 +505,7 @@ See also: [`motion.add`](cmd-motion.md#motion-add), [`motion.raise`](cmd-motion.
 ## motion.points
 
 ```text
-motion.points pts=LIST
+motion.points points=LIST
 ```
 
 Gives a POLY its own corners, or a LATHE solid its own outline.
@@ -536,14 +514,14 @@ Table: Arguments of motion.points
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  | A list of points, each a list of x and y in pixels from the middle of the shape. A POLY takes 3 to 64 corners and a LATHE takes 2 to 16. An empty list goes back to the regular shape. |
+| `points` | list | Yes |  |  | A list of points, each a list of x and y in pixels from the middle of the shape. A POLY takes 3 to 64 corners and a LATHE takes 2 to 16. An empty list goes back to the regular shape. |
 
 Needs: a selected POLY shape or LATHE solid.
 
 ```spl alone
 motion.new
-motion.add kind="POLY" w=80 h=80
-motion.points pts=[[0, -40], [40, 30], [0, 10], [-40, 30]]
+motion.add kind="POLY" width=80 height=80
+motion.points points=[[0, -40], [40, 30], [0, 10], [-40, 30]]
 ```
 
 ```result
@@ -587,7 +565,7 @@ See also: [`motion.key`](cmd-motion.md#motion-key), [`motion.set`](cmd-motion.md
 ## motion.raise
 
 ```text
-motion.raise d=WHOLE
+motion.raise by=WHOLE
 ```
 
 Moves the selected shape one place toward the front or the back.
@@ -596,7 +574,7 @@ Table: Arguments of motion.raise
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  | Below 0 moves the shape back one place. 0 or more moves it forward one place. |
+| `by` | whole number | Yes |  |  | Below 0 moves the shape back one place. 0 or more moves it forward one place. |
 
 Needs: a scene with two shapes or more.
 
@@ -604,10 +582,10 @@ Errors: Refused when the shape is at that end already.
 
 ```spl alone
 motion.new
-motion.add kind="BOX" col=4
+motion.add kind="BOX" colour=4
 motion.add kind="TEXT" text="TONIGHT"
 motion.pick value=0
-motion.raise d=1
+motion.raise by=1
 ```
 
 ```result
@@ -641,7 +619,29 @@ motion.remove
 song.video.motion length: was 1, now 0
 ```
 
-See also: [`motion.pose`](cmd-motion.md#motion-pose), [`motion.raise`](cmd-motion.md#motion-raise), [`motion.scene`](cmd-motion.md#motion-scene), [`motion.set`](cmd-motion.md#motion-set).
+See also: [`motion.pose`](cmd-motion.md#motion-pose), [`motion.raise`](cmd-motion.md#motion-raise), [`motion.removeShape`](cmd-motion.md#motion-removeshape), [`motion.scene`](cmd-motion.md#motion-scene).
+
+## motion.removeShape
+
+```text
+motion.removeShape
+```
+
+Deletes the selected shape and its keys.
+
+Needs: a selected shape.
+
+```spl alone
+motion.new
+motion.add kind="BOX"
+motion.removeShape
+```
+
+```result
+song.video.motion[0].shapes length: was 1, now 0
+```
+
+See also: [`motion.raise`](cmd-motion.md#motion-raise), [`motion.remove`](cmd-motion.md#motion-remove), [`motion.scene`](cmd-motion.md#motion-scene), [`motion.set`](cmd-motion.md#motion-set).
 
 ## motion.scene
 

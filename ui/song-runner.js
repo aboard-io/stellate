@@ -82,7 +82,7 @@ async function play(/** @type {string} */ src) {
 /** @param {string} src @param {{ song?: any, at?: any, vars?: Map<string, any>, defs?: any, uses?: string[], values?: any }} [from] */
 const cell = (src, from = {}) => queue(async () => {
   let w; try { w = await ready(); } catch (e) { return { ok: false, error: /** @type {Error} */ (e).message, line: 0, out: [] }; }
-  const U = w.S88State.U, base = w.S88App.splHost, copy = (/** @type {any} */ v) => v === undefined ? null : JSON.parse(JSON.stringify(v)), cmds = /** @type {string[]} */ ([]);
+  const U = w.S88State.U, base = w.S88App.splHost, copy = (/** @type {any} */ v) => v === undefined ? null : v === null || typeof v !== 'object' ? v : Array.isArray(v) ? v.map(copy) : Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, copy(x)])), /* (a function a cell made goes on to the next as it is) */ cmds = /** @type {string[]} */ ([]);
   drawing = null;
   // (the recordings are 20 MB, so that page has none: a script that uses them borrows this page's, each time a list of its own)
   if (/sample|studio|gm-bank/i.test(src + (from.uses || []).join())) { await (root.S88Web && root.S88Web.banks ? root.S88Web.banks() : null); w.S88.samples = root.S88.samples.slice(); }

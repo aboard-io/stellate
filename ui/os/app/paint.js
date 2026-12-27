@@ -260,7 +260,7 @@ C.defs('vid', [
     run: c => { const u = PT.ui(), cl = /** @type {VidClip} */ (PT.clip(c.s, u.slot)), cur = PT.frameOf(c.s, u.slot, u.frame) || blank();
       const fd = cl.fd && cl.fd.length === cl.n ? cl.fd.slice() : (vid.clipFrames(cl) || []).map(vid.frameTo); fd.splice(u.frame + 1, 0, vid.frameTo(cur)); u.frame++;
       return vid.clipOps(c.s, u.slot, Object.assign({}, cl, { data: '', fd, n: fd.length })); } },
-  { id: 'paint.delFrame', args: {}, label: 'REMOVE THIS FRAME', short: '- FRAME', icon: 'trash', tip: 'Take this frame out of the picture',
+  { id: 'paint.removeFrame', args: {}, label: 'REMOVE THIS FRAME', short: '- FRAME', icon: 'trash', tip: 'Take this frame out of the picture',
     when: c => nFrames(c) > 1, whyNot: 'The picture\'s last frame stays. CLEAR empties it', gen: c => nFrames(c) > 1 ? {} : null,
     run: c => { const u = PT.ui(), cl = /** @type {VidClip} */ (PT.clip(c.s, u.slot)), fd = cl.fd && cl.fd.length === cl.n ? cl.fd.slice() : (vid.clipFrames(cl) || []).map(vid.frameTo);
       fd.splice(u.frame, 1); const k = u.frame; u.frame = Math.min(k, fd.length - 1);

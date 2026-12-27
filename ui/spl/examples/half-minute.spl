@@ -7,14 +7,14 @@ song.key value=9
 song.scale value="MINOR"
 drums(0, "DRUMS", "Electro kit", 74, [0, 0, 8])
 setup(1, 1, "BASS", 74, [0, 0, 0])
-preset.load for="patch" name="Square bass" t=1
+preset.load for="patch" name="Square bass" track=1
 setup(3, 0, "CHORDS", 56, [0, 25, 35])
-preset.load for="patch" name="Poly synth" t=3
+preset.load for="patch" name="Poly synth" track=3
 # pattern 0: the drop
-track.select t=0
+track.select track=0
 beat("FOUR", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."}, 104, 66, 118, 0)
-phrase.put t=1 bar=1 bars=2 text=".@2 a1@2 .@2 a1@2 .@2 a1@2 c2@2 a1@2 | .@2 f1@2 .@2 f1@2 .@2 g1@2 .@2 g1@2"
-phrase.put t=3 bar=1 bars=2 text=".@2 [a3,c4,e4]@2 .@4 .@2 [a3,c4,e4]@2 .@4 | .@2 [f3,a3,c4]@2 .@4 .@2 [g3,b3,d4]@2 .@4"
+phrase.put track=1 bar=1 bars=2 text=".@2 a1@2 .@2 a1@2 .@2 a1@2 c2@2 a1@2 | .@2 f1@2 .@2 f1@2 .@2 g1@2 .@2 g1@2"
+phrase.put track=3 bar=1 bars=2 text=".@2 [a3,c4,e4]@2 .@4 .@2 [a3,c4,e4]@2 .@4 | .@2 [f3,a3,c4]@2 .@4 .@2 [g3,b3,d4]@2 .@4"
 part(0, "INTRO", 4, [-1, -1, -1, 0])
 part(1, "BUILD", 4, [0, -1, -1, 0])
 part(2, "DROP", 6, [0, 0, -1, 0])

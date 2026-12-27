@@ -281,7 +281,7 @@ C.defs('studios', [
       if (at >= 0 && !(a.l > 0 && (a.l | 0) !== ns[at].l)) { mel.sel = -1; ns.splice(at, 1); return notesOps(ns); }
       const l = Math.max(1, Math.min(bars() * BAR - s, a.l > 0 ? a.l | 0 : CELL)); mel.sel = s; hear(n);
       return notesOps(put(ns, s, n, l)); } },
-  { id: 'room.melody.len', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'SHORTER' : 'LONGER', icon: 'right', tip: (c, a) => a.d < 0 ? 'Shorten the note you put in last by an eighth' : 'Hold the note you put in last an eighth longer',
+  { id: 'room.melody.length', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'SHORTER' : 'LONGER', icon: 'right', tip: (c, a) => a.d < 0 ? 'Shorten the note you put in last by an eighth' : 'Hold the note you put in last an eighth longer',
     when: () => on() && tune().some(q => q.s === mel.sel), whyNot: () => 'Put a note in first', gen: () => ({ d: 1 }),
     run: (c, a) => { const ns = tune(), q = ns.find(x => x.s === mel.sel); if (!q) return null; touched();
       const l = Math.max(1, Math.min(bars() * BAR - q.s, q.l + (a.d < 0 ? -CELL : CELL))); return notesOps(put(ns.filter(x => x !== q), q.s, q.n, l)); } },

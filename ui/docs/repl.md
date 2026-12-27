@@ -172,10 +172,10 @@ A line that is not a command runs as SPL. `1 + 2 * 3` prints 7. The commands mak
 
 ```spl
 let bass = song.tracks[1].patterns[0]
-say "The bass has " + len(bass.notes) + " notes in " + bass.len + " steps."
+say f"The bass has {len(bass.notes)} notes in {bass.len} steps."
 for n in bass.notes
   if n.a
-    say "step " + n.s + " is accented"
+    say f"step {n.s} is accented"
   end
 end
 ```
@@ -185,7 +185,7 @@ end
 - `alias zz=bpm 99` makes a command of your own. `alias` alone lists them all.
 - `clear` empties the answers.
 - `history` numbers the lines that you typed, and `!3` runs the third one again.
-- A block, such as `repeat`, must be complete on one line: `repeat 3 as i say i end`.
+- A block, such as `for`, must be complete on one line: `for i in 0..3 say i end`.
 - `unit`, `gate` and `style` stay as you set them until you change them.
 - `help` lists the main commands, and `help compose`, `help mix` and `help spl` say more.
 

@@ -101,7 +101,7 @@ function move(c, to, t, copy) {
 const trim = (c, from, to) => c.i == null ? run(c, 'cell.trim', { ...from != null && { from }, ...to != null && { to } }, from ?? c.from)
   : run(c, 'clip.trim', { ...from != null && { start: from * 16 }, ...to != null && { end: to * 16 } }, from ?? c.from);
 const remove = c => run(c, c.i == null ? 'cell.clear' : 'clip.remove', {}, null);
-const double = c => c.i == null ? run(c, 'cell.repeat', {}, c.to) : run(c, 'clip.dup', {}, c.to);
+const double = c => c.i == null ? run(c, 'cell.repeat', {}, c.to) : run(c, 'clip.duplicate', {}, c.to);
 const cutAt = c => { const at = g.where(); return at > c.from + 0.01 && at < c.to - 0.01 ? at : null; };
 const split = (c, at = cutAt(c)) => { if (at == null) return g.say(msg('hands-playhead-inside')); return c.i == null ? run(c, 'cell.split', { at }, at) : run(c, 'clip.split', { at: at * 16 }, at); };
 // What is kept, to be pasted, is A.clipKept, for the hand and for the commands alike: notes as cell.copy keeps them, or { clip, bars }, a recording

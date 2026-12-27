@@ -179,10 +179,10 @@ use "songs"
 song.init
 song.bpm value=118
 setup(1, 1, "BASS", 80, [0, 0, 0])
-phrase.put t=1 bar=1 bars=1 text="a1@4 a1@4 c2@4 g1@4"
-track.level t=1 value=64
+phrase.put track=1 bar=1 bars=1 text="a1@4 a1@4 c2@4 g1@4"
+track.level track=1 value=64
 patch.value key="cut" value=50
-say "The level of track 2 is " + song.tracks[1].level
+say f"The level of track 2 is {song.tracks[1].level}"
 ```
 
 [Commands for tracks](ref/cmd-track.md) and [commands for the sound](ref/cmd-sound.md) list the others.
