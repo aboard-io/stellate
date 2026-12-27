@@ -21,8 +21,5 @@ try {
   let was = await said(); await press('+1 SEMI'); let now = await said(); assert.notEqual(now, was, 'the chord’s name moves with it'); const one = await notes(); assert.ok(one.length >= 3, 'and it is heard');
   await press('+1 SEMI'); assert.deepEqual(await notes(), one.map(n => n + 1), 'from where it was left');
 
-  f = await open('pendulum-clock'); await f.locator('.sr-cv-ball', { hasText: '5B' }).dispatchEvent('click'); assert.equal((await heard()).length, 1);
-  await p.evaluate(() => window.S88Surface.page.g.play()); await p.waitForFunction(() => window.S88.heardSteps() > 26, null, { timeout: 30000 }); const swung = await heard(); assert.ok(swung.length >= 5, 'what swings strikes: ' + swung.length);
-  await p.evaluate(() => window.S88Surface.page.g.play()); await p.waitForTimeout(400); await heard(); await p.waitForTimeout(1500); assert.deepEqual(await heard(), [], 'and stands still when the song stops');
   assert.deepEqual(errors, []); console.log('the scripted studios: ok');
 } finally { await b.close(); }

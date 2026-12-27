@@ -1067,7 +1067,7 @@ function composeStudioFromIdea(rawIdea) {
       { shape: 'dot', x_target: { track: 1, param: 'cutoff', label: 'FILTER' }, y_target: { track: 1, param: 'send', label: 'SPACE' }, label: 'TONE', color: 'amber' },
     ] } };
   } else if (has(/pendulum|clock|polyrhythm|poly/)) {
-    primary = { kind: 'panel', title: 'PENDULUM CLOCK', color: 'mB', body: { kind: 'canvas', title: title, shapes: [
+    primary = { kind: 'panel', title: 'PENDULUMS', color: 'mB', body: { kind: 'canvas', title: title, shapes: [
       { shape: 'ring', x: 0.5, y: 0.54, r: 0.36, color: 'g4' },
       { shape: 'pendulum', x: 0.20, y: 0.14, r: 0.52, period: 2, label: '2B', color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 100 } },
       { shape: 'pendulum', x: 0.40, y: 0.14, r: 0.60, period: 3, label: '3B', color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 2, oct: 4, vel: 96 } },
