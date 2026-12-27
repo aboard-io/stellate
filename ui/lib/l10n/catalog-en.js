@@ -4372,6 +4372,8 @@ line-word-spread = three strokes spread over eight
 line-word-swing = swing, 50 to 75
 line-word-tempo = the tempo
 line-word-voice = the same line again, two bars later
+line-word-every = other notes in every fourth bar
+line-word-fill = a fill in every eighth bar
 repl-cmd-lines = Songs in one line, to hear and change
 `,
 `-bpm = bpm

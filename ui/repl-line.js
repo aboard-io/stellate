@@ -54,8 +54,8 @@ const picture = (made, take) => {
 };
 
 // ============================================================ what may come next
-const NEXT = /** @type {[string, string][]} */ ([['x8', 'line-word-beat'], ['xA', 'line-word-eighths'], ['x(3,8)', 'line-word-spread'], ['&2', 'line-word-voice'], ['+<0 3>', 'line-word-move'], ['!8', 'line-word-accent'], ['^2', 'line-word-slide'], ['cut20..90', 'line-word-cut'], ['echo40', 'line-word-echo'], ['/ ', 'line-word-section']]);
-const DRUMS = /** @type {[string, string][]} */ ([['k8', 'line-word-kick'], ['s08', 'line-word-snare'], ['c08', 'line-word-clap'], ['h2', 'line-word-hat'], ['hA', 'line-word-hats'], ['k(3,8)', 'line-word-spread'], ['/ ', 'line-word-section']]);
+const NEXT = /** @type {[string, string][]} */ ([['x8', 'line-word-beat'], ['xA', 'line-word-eighths'], ['x(3,8)', 'line-word-spread'], ['&2', 'line-word-voice'], ['%4[5421]', 'line-word-every'], ['+<0 3>', 'line-word-move'], ['!8', 'line-word-accent'], ['^2', 'line-word-slide'], ['cut20..90', 'line-word-cut'], ['echo40', 'line-word-echo'], ['/ ', 'line-word-section']]);
+const DRUMS = /** @type {[string, string][]} */ ([['k8', 'line-word-kick'], ['s08', 'line-word-snare'], ['c08', 'line-word-clap'], ['h2', 'line-word-hat'], ['hA', 'line-word-hats'], ['k(3,8)', 'line-word-spread'], ['%8s000F', 'line-word-fill'], ['/ ', 'line-word-section']]);
 const HEAD = /** @type {[string, string][]} */ ([['120', 'line-word-tempo'], ['AABA', 'line-word-form'], ['<0534>', 'line-word-harmony'], ['3/4', 'line-word-metre'], ['swing60', 'line-word-swing'], [';', 'line-word-part']]);
 /** the words that go on from what is typed: all of them after a space, the ones that begin so in a word @param {string} raw */
 const suggest = raw => {

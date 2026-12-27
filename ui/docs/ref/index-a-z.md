@@ -444,6 +444,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Errors while loading libraries](../spl-errors.md#errors-while-loading-libraries), Error messages
 - [EUCLID](ref-mangles.md#euclid), Mangles
 - [Euclidean rhythms](../spl-notation.md#euclidean-rhythms), Notation in strings
+- [Every fourth bar](../one-line.md#every-fourth-bar), A song in one line
 - [EXCITER](ref-inserts.md#exciter), Insert effects
 - [Expectations](../spl-tests.md#expectations), Tests
 - [Experimental](ref-filters.md#experimental), Filters

@@ -3,7 +3,7 @@
 At the prompt a whole song fits in one line. This one is an acid track of a minute: a bass line, drums, a break, and a filter that opens.
 
 ```text
-Am 126 AAaA;acid:0702041 xDB !9 ^2 cut20..85;drums:k8 c08 h2
+Am 126 AAaA;acid:0702041 xDB !9 ^2 %4[97642023467] %8+-2 cut20..85;drums:k8 c08 h2 %8s000F
 ```
 
 First the words of the song, then its parts, with `;` between them. A part is the name of a sound, a colon, and its music. Every line on this page can be typed at the prompt, in [Script](room:script). Type `play` to hear it and `lines` for more of them.
@@ -88,7 +88,25 @@ Table: What repeats and what moves
 | `0242 &2+4` | The other voice is four steps higher. `&2*2` is two more voices, three in all, each two bars after the last. |
 | `\|&i` `\|&r` | The bar before upside down, counted from its first note, or backwards |
 
-A new voice has the same sound. For another sound or a tune of its own, write a part: `cello:.|.|0_4_`.
+A new voice has the same sound, unless the part has more names: in `oboe,cello:0242 &2-7` the cello is the second voice. More names than voices play the tune together, each in its own octave. For a tune of its own, write a part: `cello:.|.|0_4_`.
+
+## Every fourth bar
+
+`%4` before a word means: this word in every fourth bar only. The bars are counted in the section. A phrase that says the same thing three times and something else the fourth time has a beginning and an end. Any number is good, and a part can have more than one of these words.
+
+Table: After `%4`
+
+| Written | The fourth bar |
+| --- | --- |
+| `%4[5421]` | Other notes, in the part's own rhythm |
+| `%4xF` | Another rhythm, for the same notes |
+| `%4+2` `%4+-1` | Moved by steps |
+| `%4i` `%4r` | Upside down, backwards |
+| `%4_` | Nothing new: what sounds rings on |
+| `%4.` | Silence |
+| `%8s000F` | In the drums, every eighth bar: this pad in another rhythm, the others as they were |
+
+`%8+-2` beside `%4[5421]` moves the second answer down, so that eight bars go by before anything returns. `%16` is more bars than most sections have, and is counted in the song.
 
 ## Sections
 
@@ -107,7 +125,7 @@ Table: Settings
 | `echo` `room` | How much echo and room, 0 to 100 |
 | `gate` | How much of each note sounds, 5 to 100 |
 | `oct1` `oct-1` | Octaves up or down |
-| `in2` `in2..3` | From the second section on, or in the second and third only |
+| `in2` `in2..3` | From the second section on, or in the second and third only. `in1.75` comes in when three quarters of the first are over: a pickup. |
 
 ## Arithmetic
 

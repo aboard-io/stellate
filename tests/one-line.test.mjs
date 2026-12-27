@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), H = require('./headless').boot(); await H.ready;
 const w = globalThis.window, A = w.S88App, M = w.S88, C = w.S88C, One = A.oneLine; await One.ready();
 /** each line's record: its characters. A shorter one takes its place; a longer one is refused */
-const RECORDS = { acid: 60, blues: 85, drone: 48, dub: 98, fugue: 95, gamelan: 73, jungle: 60, lofi: 76, maths: 89, minuet: 157, phases: 44, round: 51, samba: 83, techno: 66, waltz: 71 };
+const RECORDS = { acid: 90, blues: 107, drone: 66, dub: 118, fugue: 106, gamelan: 85, jungle: 84, lofi: 97, maths: 104, minuet: 157, phases: 44, round: 51, samba: 100, techno: 126, waltz: 91 };
 /** the notes outside the scale that are meant: the raised fourth that turns the minuet to D, the blue third */
 const OUTSIDE = { minuet: [1], blues: [0, 5, 7] };
 let n = 0; const test = async (/** @type {string} */ name, /** @type {() => any} */ fn) => { await fn(); ++n; console.log('ok   ' + name); };
@@ -39,6 +39,17 @@ await test('the same again: a bar, a voice, a section, upside down', () => {
   assert.equal(on('C;piano:0242|&+1', 2), on('C;piano:0242|1353', 2)); const r = get('C;piano:0|1 &2+4'); assert.equal(r.tracks.length, 2); assert.equal(One.made(r).parts[1].notes[0].s, 32); assert.equal(One.made(r).parts[1].notes[0].n, 67);
   assert.equal(on('C;piano:024|&i', 2).split(' ').slice(3).join(' '), '16:60 21:57 27:53'); assert.equal(get('C AB;piano:0 / &+4').tracks[0].secs[1].notes[0].n, 67);
 });
+await test('%4 and a word: that word in every fourth bar only', () => {
+  const bar = (/** @type {string} */ t, /** @type {number} */ b, part = 0) => notes(t, part).filter((/** @type {any} */ x) => x.s >= b * 16 && x.s < b * 16 + 16).map((/** @type {any} */ x) => x.s - b * 16 + ':' + x.n).join(' ');
+  const t = 'C;piano:0242 %4[42]'; assert.equal(bar(t, 2), '0:60 4:64 8:67 12:64'); assert.equal(bar(t, 3), '0:67 8:64'); assert.equal(bar(t, 7), '0:67 8:64');
+  assert.equal(bar('C;piano:0 x8 %2xA', 1), '0:60 2:60 4:60 6:60 8:60 10:60 12:60 14:60'); assert.equal(bar('C;piano:02 %4+-1', 3), '0:59 8:62'); assert.equal(bar('C;piano:02 %2r', 1), '0:64 8:60');
+  assert.equal(notes('C;piano:0 %2_')[0].l > 16, true, 'it rings on'); assert.equal(bar('C;piano:0 %2.', 1), ''); assert.equal(bar('C;drums:k8 %4s000F', 3), '0:0 4:0 8:0 12:0 12:1 13:1 14:1 15:1'); assert.equal(bar('C;drums:k8 %4.', 3), '');
+  assert.equal(bar('C AA;piano:0 %16+4', 15), '0:67', 'more bars than a section has are counted in the song'); assert.equal(bar('C AA;piano:0 %16+4', 7), '0:60');
+});
+await test('a comma gives each voice its sound, and a part can come in inside a section', () => {
+  const r = get('C;oboe,flute,cello:0 &1+4 &2-7'); assert.deepEqual(r.tracks.map((/** @type {any} */ x) => x.name), ['oboe', 'flute', 'cello']); assert.equal(One.made(r).parts[2].notes[0].n, 48);
+  assert.equal(notes('C;bass:0 in1.75')[0].s, 96);
+});
 await test('harmony moves every part, a small letter leaves the drums out, sections alike are one', () => {
   assert.deepEqual(notes('Am <0534>;bass:0').slice(0, 4).map((/** @type {any} */ x) => x.n), [33, 41, 38, 40]); assert.deepEqual(notes('Am <0534>;piano:0 stay').slice(0, 3).map((/** @type {any} */ x) => x.n), [69, 69, 69]); C.exec('song.init', {}, { confirmed: true });
   const s = One.build(get('Am AaA;bass:0;drums:k8'), 'X'); assert.deepEqual(s.sections.map((/** @type {any} */ x) => x.scene), ['s1', 's2', 's1']); assert.equal(s.scenes[1].pats[1], -1); assert.equal(s.tracks[0].patterns[0].len, 16);
@@ -49,6 +60,6 @@ await test('a part alone joins the open song, one Undo, and the rest stays', asy
   await C.exec('song.line', { text: 'bass:0x2' }); assert.equal(M.song.tracks.length, 3); assert.equal(M.song.tracks[0].patterns[0].notes[0].s, 2); w.S88Doc.undo(); w.S88Doc.undo(); assert.equal(JSON.stringify(M.song), was);
 });
 await test('what is wrong says what would have worked', () => {
-  no('Am;bass:0 xQ', /x8 on the beat/); no('Am;bazz:0', /No sound is called.*bass/); no('Am;drums:q8', /k kick/); no('Am;bass:0 q', /a rest is/); no('Am;bass:&2', /Write the music first/); no('Am;piano:t*9', /%8/); no('Am;bass:0 cut900', /0 to 100/); no('Am;foo', /colon/);
+  no('Am;bass:0 xQ', /x8 on the beat/); no('Am;bazz:0', /No sound is called.*bass/); no('Am;drums:q8', /k kick/); no('Am;bass:0 q', /a rest is/); no('Am;bass:&2', /Write the music first/); no('Am;piano:t*9', /%8/); no('Am;bass:0 cut900', /0 to 100/); no('Am;foo', /colon/); no('Am;bass:0 %4', /needs a word/); no('Am;bass:0 %4stay', /cannot stand/); no('Am;bass,drums:0', /a part for each/);
 });
 console.log(n + ' passed'); process.exit(0);
