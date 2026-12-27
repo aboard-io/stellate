@@ -2236,6 +2236,7 @@ Song songFromJson(const Json& j0) {
     s.bpm = bpmIn(j["bpm"].num(120));
     s.swing = std::clamp(j["swing"].num(50), 50.0, 75.0);
     s.swingDiv = j["swingDiv"].integer(16) == 8 ? 8 : 16;
+    if (const Json& m = j["meter"]; m.isObject() && !m["unmetered"].integer(0)) s.bar = 16.0 * std::clamp(m["num"].integer(4), 1, 32) / std::clamp(m["den"].integer(4), 1, 16); // (as S88Piece.metre)
     s.key = ((j["key"].integer(0) % 12) + 12) % 12;
     s.scale = j["scale"].str("MAJOR");
     s.steps = scaleSteps(s.scale);
