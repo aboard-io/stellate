@@ -35,8 +35,11 @@ struct V6 {
     float fb0, fb1, fbScale;
     double sr;
     uint32_t rng;
-    int note, vel, alg;
-    bool down, vintage;
+    int note, vel;
+    Alg alg;                                   // as the voice has it now
+    float last[OPS6];                          // each operator a sample ago, for an algorithm of one's own
+    float* taps;                               // where each operator is told (Moves), or null
+    bool down, vintage, moved, smooth;
 };
 static_assert(sizeof(V6) <= stateBytes, "the voice fits its state");
 
@@ -44,8 +47,9 @@ const uint8_t* paramsOf(const Ctl& c) { return c.op->fmLen >= LEN6 ? c.op->fm.da
 const uint8_t* opP(const uint8_t* p, int i) { return p + (OPS6 - 1 - i) * OPLEN6; } // operator i + 1's numbers
 
 // the performance knobs (the kind's fields): BRIGHT moves the modulators' output levels, TIME every rate
-int bright(const Ctl& c) { return int(std::lround((c.pos * 127 - 64) / 63 * 20)); }
-int timeOff(const Ctl& c) { return int(std::lround((c.posY * 127 - 64) / 63 * 20)); }
+int bright(const Ctl& c) { return int(std::lround((c.pos * 127 - 64) / 63 * 20 + (c.moves ? c.moves->bright : 0))); }
+int timeOff(const Ctl& c) { return int(std::lround((c.posY * 127 - 64) / 63 * 20 + (c.moves ? c.moves->time : 0))); }
+const Alg& algOf(const Ctl& c, const uint8_t* p) { return c.moves && c.moves->alg ? *c.moves->alg : ALGS6[std::clamp(int(p[ALG]), 0, 31)]; }
 
 // an operator's output level as its envelope takes it: the level on the chip's scale, the key's scaling, the velocity
 int outLevel(const uint8_t* o, int note, int vel, int extra) {
@@ -113,9 +117,11 @@ float lfoDelayNow(const V6& v) { return v.dly < 1 ? 0.f : v.dly >= 2 ? 1.f : flo
 // samples, and each operator's pitch and its gain at the block's end (its gain ramps there from where it is)
 void update(V6& v, const Ctl& c, int n) {
     const uint8_t* p = paramsOf(c);
-    v.alg = std::clamp(int(p[ALG]), 0, 31);
-    const Alg& A = ALGS6[v.alg];
+    v.alg = algOf(c, p);
+    v.moved = c.moves != nullptr; v.smooth = v.moved && c.moves->smooth; v.taps = v.moved ? c.moves->taps : nullptr;
+    const Alg& A = v.alg;
     v.fbScale = p[FB] ? 1.f / float(1 << (9 - std::clamp(int(p[FB]), 1, 7))) : 0.f; // ((y0 + y1) >> (8 - FB + 1))
+    if (c.moves && c.moves->feed != 0) { const float fb = std::clamp(p[FB] + c.moves->feed, 0.f, 7.f); v.fbScale = float(s88m::exp2(double(fb) - 9)) * std::min(1.f, fb); }
     const int key = std::clamp(c.note + int(p[TRNSP]) - 24, 0, 127), br = bright(c), tOff = timeOff(c);
     const double k44 = 44100.0 / v.sr;
     // the LFO: where it is, and its delay
@@ -135,7 +141,8 @@ void update(V6& v, const Ctl& c, int n) {
         pegRun(v, n, p);
     }
     const double pmd = (p[PMD] * 165 >> 6) / 255.0 * dl, amd = (p[AMD] * 165 >> 6) / 255.0 * dl;
-    const double pitchMod = v.peg + pmd * PMS_TAB[std::clamp(int(p[PMS]), 0, 7)] * (lfo - 0.5) * 2 * 0.99; // (octaves)
+    const double pitchMod = v.peg + pmd * PMS_TAB[std::clamp(int(p[PMS]), 0, 7)] * (lfo - 0.5) * 2 * 0.99 // (octaves)
+                          + (c.moves ? c.moves->wheel * (lfo - 0.5) * 2 : 0);
     const double keyHz = c.hz * s88m::exp2((int(p[TRNSP]) - 24) / 12.0);
     const double pm2 = s88m::exp2(pitchMod);
     for (int i = 0; i < OPS6; ++i) {
@@ -158,7 +165,8 @@ void update(V6& v, const Ctl& c, int n) {
         ramp(q.g, q.gStep, q.gMul, g, n);
         const double hz = o[MODE] ? opFixedHz(o[FC], o[FF]) * s88m::exp2((o[DET] > 7 ? (o[DET] - 7) * 13457.0 / (1 << 24) : 0) + pitchMod)
                                   : keyHz * pm2 * opRatio(o[FC], o[FF]) * s88m::exp2(detuneOct(o[DET], keyHz));
-        q.inc = std::min(0.49, hz / v.sr);
+        const double off = c.moves && !carrier && !o[MODE] ? s88m::exp2(c.moves->stretch) : 1;
+        q.inc = std::min(0.49, hz * off / v.sr);
     }
 }
 
@@ -182,7 +190,7 @@ void start(Mem m, const Ctl& c, bool vintage) {
     pegStage(v, 0, p);
     // each envelope from silence to its first stage
     const int key = std::clamp(c.note + int(p[TRNSP]) - 24, 0, 127), br = bright(c), tOff = timeOff(c);
-    const Alg& A = ALGS6[std::clamp(int(p[ALG]), 0, 31)];
+    const Alg& A = algOf(c, p);
     for (int i = 0; i < OPS6; ++i) {
         const uint8_t* o = opP(p, i);
         Eg& e = v.op[i].eg;
@@ -218,21 +226,24 @@ float dac(float x) {
     return float(std::lround(x / step)) * step;
 }
 
-template <bool VINTAGE> float run(Mem m, float pm) {
+// MOVED: with what Moves brings, an algorithm whose bends may come from any operator among it
+template <bool VINTAGE, bool MOVED> float run(Mem m, float pm) {
     V6& v = state<V6>(m);
-    const Alg& A = ALGS6[v.alg];
+    const Alg& A = v.alg;
     float y[OPS6];
+    if (MOVED) std::copy(v.last, v.last + OPS6, y);
     const float fbIn = (v.fb0 + v.fb1) * v.fbScale;
     float out = 0;
     for (int i = OPS6 - 1; i >= 0; --i) {
         Op6& q = v.op[i];
         float mod = 0;
-        for (int j = i + 1; j < OPS6; ++j) if ((A.mods[i] >> j) & 1) mod += y[j]; // (a modulator is always numbered above what it modulates)
+        if (MOVED) { for (unsigned b = A.mods[i]; b; b &= b - 1) mod += y[__builtin_ctz(b)]; } // (one numbered below has not moved yet: y is what it was)
+        else for (int j = i + 1; j < OPS6; ++j) if ((A.mods[i] >> j) & 1) mod += y[j]; // (a modulator is always numbered above what it modulates)
         if (i == A.fbTo - 1) mod += fbIn;
         const bool carrier = (A.out >> i) & 1;
         if (carrier) mod += pm; // (the slot's own modulators, from the patch's algorithm: into the carriers' phase)
         float s;
-        if (VINTAGE) { s = sinStep(q.ph + mod) * q.g; s = float(std::lround(s * 4096)) / 4096; } // (the operator's word)
+        if (VINTAGE && !(MOVED && v.smooth)) { s = sinStep(q.ph + mod) * q.g; s = (MOVED ? std::floor(s * 4096 + .5f) : float(std::lround(s * 4096))) / 4096; } // (the operator's word)
         else s = sinCycle(q.ph + mod) * q.g;
         y[i] = s;
         q.g = q.g * q.gMul + q.gStep;
@@ -242,17 +253,18 @@ template <bool VINTAGE> float run(Mem m, float pm) {
     }
     v.fb0 = v.fb1;
     v.fb1 = y[A.fbFrom - 1];
+    if (MOVED) { std::copy(y, y + OPS6, v.last); if (v.taps) std::copy(y, y + OPS6, v.taps); }
     out *= 0.25f;
-    return VINTAGE ? dac(out) : out;
+    return VINTAGE && !(MOVED && v.smooth) ? dac(out) : out;
 }
-float tickClean(Mem m, float pm) { return run<false>(m, pm); }
-float tickVintage(Mem m, float pm) { return run<true>(m, pm); }
+float tickClean(Mem m, float pm) { return state<V6>(m).moved ? run<false, true>(m, pm) : run<false, false>(m, pm); }
+float tickVintage(Mem m, float pm) { return state<V6>(m).moved ? run<true, true>(m, pm) : run<true, false>(m, pm); }
 
 // over when the key is up and every carrier has finished its last stage under the threshold of hearing
 bool done(Mem m) {
     const V6& v = state<V6>(m);
     if (v.down) return false;
-    const Alg& A = ALGS6[v.alg];
+    const Alg& A = v.alg;
     for (int i = 0; i < OPS6; ++i)
         if (((A.out >> i) & 1) && (v.op[i].eg.ix < 4 || v.op[i].g > 1e-4f)) return false;
     return true;

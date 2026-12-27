@@ -181,13 +181,14 @@ for (const wait of [401, 1024]) {
   check(Math.abs(c.seconds - times[32]) < 1e-4 && c.seconds > 5.05 && notes.length === plain.length && off <= 4, `two bars of a score that waits at their end: ${c.seconds.toFixed(3)} s, ${notes.length} notes, within ${off} ticks`);
   const whole = await run({ song: score, times, midi: 'played', format: '16' }), last = midi(whole.midi).tracks[1].notes; check(Math.abs(whole.seconds - times[64]) < 1e-4 && last.length === 12, 'and the whole of it ends with its players: ' + whole.seconds.toFixed(3) + ' s'); }
 
-// the Studio's automation, which its page applies as the song plays: a master that rises
-{ const w = { S88: ctxM(), S88Export: X, S88L10n: require('../ui/lib/l10n/index.js') }; new Function('window', read('export-page.js').toString())(w);
-  const lane = { id: 'a', on: 1, target: { module: 'master', param: 'master' }, points: [{ bar: 0, val: 0.1 }, { bar: 4, val: 0.9 }] }, tools = { goes: () => ({ path: ['master'], lo: 0, hi: 100, half: 1 }), eval: (l, b) => 0.1 + 0.2 * b };
-  const j = w.S88ExportPage.plan({ ...song, automation: [lane] }, { mix: true, tail: 0 }, tools), flat = w.S88ExportPage.plan(song, { mix: true, tail: 0 }, tools), e = await X.openEngine(factory, roms, 48000), g = await X.openEngine(factory, roms, 48000);
+// the song's automation, which the engine plays: a master that rises
+{ const w = { S88: ctxM(), S88Export: X, S88L10n: require('../ui/lib/l10n/index.js') }; for (const f of ['song-automation.js', 'export-page.js']) new Function('window', read(f).toString())(w);
+  w.S88.songForEngine = s => JSON.stringify({ ...s, autos: w.S88Automation.forEngine(s) });
+  const lane = { id: 'a', on: 1, target: { module: 'master', param: 'master', lo: 0, hi: 100 }, points: [{ bar: 0, val: 0.1 }, { bar: 4, val: 0.9 }] };
+  const j = w.S88ExportPage.plan({ ...song, automation: [lane] }, { mix: true, tail: 0 }), flat = w.S88ExportPage.plan(song, { mix: true, tail: 0 }), e = await X.openEngine(factory, roms, 48000), g = await X.openEngine(factory, roms, 48000);
   const a = wav(await joined((await X.render(e, j)).files[0])), b = wav(await joined((await X.render(g, { ...flat, song: { ...flat.song, mix: j.song.mix } })).files[0])), rms = (z, k) => Math.sqrt(z.x[0].subarray(k * 120000, k * 120000 + 120000).reduce((m, v) => m + v * v, 0));
   const gain = [0, 3].map(k => rms(a, k) / rms(b, k)); // (the master is 80 in the song: a value of 20 and of 80 half way through bars 1 and 4)
-  check(j.auto.length === 80 && j.song.master === 10 && gain[0] < 0.4 && gain[1] > 0.85 && gain[1] < 1.1, 'automation is in the file: the master at ' + gain.map(x => (x * 80).toFixed(0)).join(' and ') + ' in bars 1 and 4, written as 20 and 80'); }
+  check(j.auto.length === 0 && j.song.master === song.master && gain[0] < 0.4 && gain[1] > 0.85 && gain[1] < 1.1, 'automation is in the file: the master at ' + gain.map(x => (x * 80).toFixed(0)).join(' and ') + ' in bars 1 and 4, written as 20 and 80'); }
 
 // songs of the library: how fast, and live against offline
 for (const f of process.argv.slice(2)) {

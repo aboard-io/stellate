@@ -1,39 +1,63 @@
-// A rack and the studios as a track's own instrument, on its face (ui/room-face.js): changed while the song plays, undone, a line
-// of its own drawn for a knob, and after a reload the same sound (the song each time rendered off line). PICTURES=folder keeps pictures.
+// THE INSTRUMENTS on the Table by hand (ui/table/grip-hand.js): what is blue on them is drawn, tapped, hit and carried. At both sizes.
+//   SHOTS=folder ONLY=trombone WIDTH=390 node tests/browser/run.mjs instruments.mjs     (each of the three may be left out)
 import assert from 'node:assert/strict';
-import {join} from 'node:path';
-import {chromium} from './site.mjs';
-import {room} from './room.mjs';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { chromium, root, site } from './site.mjs';
+import { held, whole } from './room.mjs';
 
-const pics=process.env.PICTURES, browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 'lab:table';
+// each: its table; its kind; what is drawn; a choice; where it is hit (or null); something done to it
+const ALL = [['trombone-water', 'trombone', 'SLIDE', 'MUTE', true, ['marble', 12, 50]],
+  ['clavinet-funk', 'clavinet', 'MUTE', 'OTHER', true, null],
+  ['clarinet-water', 'clarinet', 'WATER', 'PARTS', true, ['marble', 8, 50]],
+  ['cello-saw', 'cello', 'PLACE', 'BOW', true, ['pencil', 10, 40]],
+  ['guitar-screw', 'guitar', 'PLACE', 'CAPO', true, ['screw', 2, 40]],
+  ['snare-coins', 'snare', 'PLACE', null, true, ['coin', 10, 40, 30]],
+  ['marimba-clay', 'marimba', 'PLACE', null, true, ['clay', 30, 30]]], only = process.env.ONLY;
+await mkdir(shots, { recursive: true });
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 try {
-  const errors=[], p=await room(browser,'room:face',{errors,viewport:{width:1280,height:900}}); p.setDefaultTimeout(20000);
-  const shot=async n=>{ if (pics) await p.screenshot({path:join(pics,n+'.png')}); }, undo=()=>p.evaluate(()=>{ S88Doc.undo(); S88Surface.page.g.paint(); });
-  /** the open song rendered off line: 2 s of its left side, thinned */
-  const render=()=>p.evaluate(async()=>{ const e=await S88Web.offline(48000); await e.call('setSong',S88.songForEngine()); e.call('transport',{mode:'PATTERN'}); e.call('locate',0); e.call('play'); const out=[]; let sum=0;
-    for (let b=0;b<750;++b) { const [l]=e.process(128); for (let i=0;i<128;++i) sum+=l[i]*l[i]; if (b%5===0) out.push(l[7]); } if (e.free) e.free(); return {out,rms:Math.sqrt(sum/96000)}; });
-  const near=(a,b,say)=>{ let d=0; a.out.forEach((v,i)=>{ d=Math.max(d,Math.abs(v-b.out[i])); }); assert(d<1e-3,say+' differs by '+d); };
-  // one track alone, so that what is heard is the instrument
-  await p.evaluate(()=>{ const s=JSON.parse(JSON.stringify(S88.song)); const t=S88.newTrack(0,{name:'LEAD',mode:0,level:80}); s.tracks=[t]; t.patterns=[Object.assign(t.patterns[0],{len:16,notes:[S88.note({s:0,n:45,l:8,v:100}),S88.note({s:8,n:52,l:8,v:100})]})]; s.automation=[]; s.scenes.forEach(x=>{x.pats=[0];}); S88Doc.load(s); const g=S88Surface.page.g; g.U.t=0; g.paint(); });
-  assert(await p.evaluate(async()=>{ const g=S88Surface.page.g; await g.browse.ready(); const ok=await g.browse.use(g.browse.get('rack:cabinet-15-bass'),0); g.paint(); return ok; })); await p.waitForSelector('.r-face .rk-mod'); await shot('rack-1280');
-  // while the song plays: a knob turned, heard, one undo step, and the panel is still there
-  await p.evaluate(()=>S88Surface.page.g.play()); const was=await render(), knobs=()=>p.locator('.r-face [data-k=knobs]').click(), strip=n=>p.locator('.fc-strip').getByRole('slider',{name:n}).first(); await knobs();
-  const cut=strip(/cutoff/i), depth=await p.evaluate(()=>S88Doc.history.length); await cut.focus(); for (let i=0;i<12;++i) await p.keyboard.press('ArrowDown'); await p.waitForTimeout(900);
-  const dull=await render(); assert(dull.out.some((v,i)=>Math.abs(v-was.out[i])>0.005),'the knob is heard'); assert(await p.evaluate(()=>document.activeElement.getAttribute('role'))==='slider','it stays in hand'); assert(await p.evaluate(()=>S88Doc.history.length)>depth); assert.equal(await p.locator('.r-face .rk-mod').count()>0,true); await shot('rack-knobs-1280');
-  await p.evaluate(()=>S88Surface.page.g.play());
-  // a line of its own for a knob, in the song's automation
-  await p.evaluate(()=>{ const q=S88Hosts.params(S88.song,0).find(x=>/CUTOFF/i.test(x.name)); S88C.exec('auto.add',{track:0,param:'host:'+q.key}); }); assert(await p.evaluate(()=>S88.song.automation.some(l=>String(l.target.param).startsWith('host:')))); await undo();
-  // each studio on the track: heard, a knob of it turned, undone, and the same after a reload
-  // (its own panel is a page inside the face, and the knobs of that page are the studio's)
-  const panel=p.frameLocator('.r-face iframe.fc-studio'), dial=panel.locator('[role=slider]:visible, input[type=range]:visible');
-  for (const id of ['drone','s85']) {
-    await p.evaluate(id=>{ S88C.exec('track.studio',{t:0,id,name:S88Hosts.get(id).title}); S88Surface.page.g.paint(); },id); await p.waitForFunction(id=>S88.song.tracks[0].host.id===id&&(document.querySelector('.r-face iframe.fc-studio')?.contentDocument?.querySelectorAll('[role=slider], input[type=range]').length||0)>3,id); await p.waitForTimeout(500);
-    const first=await render(); assert(first.rms>0.003,id+' is heard '+first.rms); const host=()=>p.evaluate(()=>JSON.stringify([S88.song.tracks[0].host,S88.song.tracks[0].patch])), before=await host();
-    await dial.first().focus(); await p.keyboard.press('ArrowUp'); await p.waitForTimeout(300); if (await host()===before) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(300); } assert(await host()!==before,id+' edited'); await shot(id+'-1280');
-    await undo(); assert(await host()===before,id+' undone'); await p.evaluate(()=>{ S88Doc.redo(); S88Surface.page.g.paint(); });
-    const kept=await render(), sent=await p.evaluate(()=>S88.songForEngine()); await p.waitForTimeout(2000); await p.again(); assert.equal(await p.evaluate(()=>S88.song.tracks[0].host.id),id,'after a reload'); assert(await p.evaluate(()=>S88.songForEngine())===sent,id+': the engine gets the same song'); near(await render(),kept,id+' after a reload');
+  for (const [preset, kind, drawn, choice, hit, done] of ALL.filter(q => !only || q[1] === only)) for (const [width, height] of [[1440, 900], [390, 844]].filter(q => !process.env.WIDTH || q[0] === +process.env.WIDTH)) {
+    const phone = width < 600, page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: phone ? 2 : 1, hasTouch: phone, isMobile: phone }); page.on('pageerror', e => errors.push(kind + ' ' + String(e.stack || e.message).slice(0, 400)));
+    await page.goto(site + '#' + ID + '/in@' + preset); await whole(page); const p = held(page, ID); await p.ready();
+    const shot = name => p.screenshot({ path: join(shots, `${kind}-${name}-${width}.png`) }), rest = (ms = 500) => p.waitForTimeout(ms), undo = () => p.evaluate(() => S88Doc.undo());
+    await p.waitForFunction(k => S88App.tabletop()?.things.some(t => t.kind === k), kind); await rest(2000); await shot('first');
+    const slot = await p.evaluate(k => S88App.tabletop().things.find(t => t.kind === k).slot, kind), it = () => p.evaluate(s => JSON.parse(JSON.stringify(S88App.tabletop().things.find(t => t.slot === s))), slot);
+    // a crowd of blue things under one fingertip: a tap goes closer, and nothing is changed by it
+    if (phone) {
+      const crowd = () => p.place(([k]) => { const c = document.querySelector('.tb canvas').getBoundingClientRect(), g = S88Table.page.stand.grips(k).filter(q => q.dial), d = (a, b) => Math.hypot(a.xy[0] - b.xy[0], a.xy[1] - b.xy[1]); let one = g[0], least = 1e9; for (const a of g) for (const b of g) if (a !== b && d(a, b) < least) { least = d(a, b); one = a; } return [c.left + one.xy[0], c.top + one.xy[1], c.left + one.xy[0] + least, c.top + one.xy[1]]; }, [slot]);
+      const a = await crowd(), had = JSON.stringify(await it()); if (a[2] - a[0] < 40) { await page.touchscreen.tap(a[0], a[1]); await rest(300); await p.waitForFunction(() => !S88Table.page.room.state.goal); await rest(200); const b = await crowd(); assert(b[2] - b[0] >= 44, `${kind}: ${Math.round(a[2] - a[0])} px apart, then ${Math.round(b[2] - b[0])}`); assert.equal(JSON.stringify(await it()), had, 'going closer changes nothing'); await shot('closer'); await p.evaluate(() => S88Table.page.room.all()); await rest(1500); }
+    }
+    // two fingers that pinch, the first of them on what is hit: closer, nothing done to it, and nothing left held
+    if (phone && hit) {
+      const c = await p.place(([k]) => { const r = document.querySelector('.tb canvas').getBoundingClientRect(), g = S88Table.page.stand.grips(k), q = g.find(x => x.part != null), free = [[0, 70], [0, -70], [70, 0], [-70, 0], [60, 60], [-60, 60]].find(d => g.every(x => Math.hypot(x.xy[0] - q.xy[0] - d[0], x.xy[1] - q.xy[1] - d[1]) > 34) && !S88Table.page.stand.touch(k, q.xy[0] + d[0], q.xy[1] + d[1])); return free && [r.left + q.xy[0], r.top + q.xy[1], ...free]; }, [slot]);
+      if (c) {
+        const far = () => p.evaluate(() => S88Table.page.room.state.view.d), had = JSON.stringify(await it()), d = await far(), cdp = await page.context().newCDPSession(page), T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) }), b = [c[0] + c[2], c[1] + c[3]];
+        const keys = await p.evaluate(k => !!S88TableStand.LOOKS[k].touch, kind); if (!keys) await T('touchStart', [[c[0], c[1]]]); await T('touchStart', [[c[0], c[1]], b]); for (let i = 1; i < 5; ++i) await T('touchMove', [[c[0], c[1]], [b[0] + c[2] * i / 5, b[1] + c[3] * i / 5]]); await T('touchEnd', []); await rest(300);
+        if (!keys) assert(await far() < d * 0.8, `${kind}: a pinch goes closer`); // (on keys, two fingers are a chord)
+        assert.equal(await p.evaluate(() => (S88.status?.tabletop?.more || []).some(v => v & 64)), false, `${kind}: a key is left down`); assert.equal(JSON.stringify(await it()), had); assert.equal(await p.evaluate(() => S88Plain.dragging), false); await p.evaluate(() => S88Table.page.room.all()); await rest(1500);
+      }
+    }
+    // near enough for a finger: the grips are on the picture, and apart
+    for (let i = 0; i < 4; ++i) { const more = await p.evaluate(s => { const P = S88Table.page, r = P.room, g = P.stand.grips(s), m = [0, 1].map(k => g.reduce((q, x) => q + x.xy[k], 0) / g.length), w = Math.max(...g.map(x => Math.abs(x.xy[0] - m[0]) * 2.6 / r.state.w), ...g.map(x => Math.abs(x.xy[1] - m[1]) * 2.6 / r.state.h)), gap = Math.min(...g.filter(q => q.lies == null).flatMap((a, i, l) => l.slice(i + 1).map(b => Math.hypot(a.xy[0] - b.xy[0], a.xy[1] - b.xy[1])))); if (w > 0.8 || (w > 0.3 && gap > 36)) return false; r.zoom(m[0], m[1], Math.min(1.5, 0.95 / w)); r.state.view = { ...r.state.goal }; r.state.goal = null; return true; }, slot); if (!more) break; await rest(350); }
+    for (let i = 0; i < 6 && !await p.evaluate(([s, id]) => { const r = S88Table.page.room, q = S88Table.page.stand.grips(s).find(x => x.dial === id).xy, { w, h } = r.state; if (q[0] > 12 && q[1] > 56 && q[0] < w - 60 && q[1] < h - 12) return true; r.zoom(w / 2, h / 2, 0.85); r.state.view = { ...r.state.goal }; r.state.goal = null; return false; }, [slot, drawn]); ++i) await rest(350); // (and what is drawn next is on it)
+    await rest(700); await shot('near');
+    const grip = f => p.place(([s, what]) => { const r = document.querySelector('.tb canvas').getBoundingClientRect(), g = S88Table.page.stand.grips(s).find(q => (what[0] === 'dial' ? q.dial === what[1] : what[0] === 'lies' ? q.lies === what[1] : q.part != null)); const to = g.to || (g.way && S88Table.page.stand.gripAt(s, g.way(what[2] ?? 80))); return [r.left + g.xy[0], r.top + g.xy[1], ...(to ? [to[0] - g.xy[0], to[1] - g.xy[1]] : [])]; }, [slot, f]).then(q => (q.length > 2 ? [q[0], q[1], q[0] + q[2], q[1] + q[3]] : q)); // (where it is, and where it can go)
+    const drag = async (a, b) => { await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, { steps: 5 }); await p.mouse.move(...b, { steps: 5 }); await rest(120); await p.mouse.up(); await rest(300); };
+    // ---- drawn, one undo
+    const was = (await it()).set[drawn], d = await grip(['dial', drawn]), l = Math.hypot(d[2] - d[0], d[3] - d[1]) || 1, k = Math.min(1, 70 / l); await drag([d[0], d[1]], [d[0] + (d[2] - d[0]) * k, d[1] + (d[3] - d[1]) * k]);
+    const now = (await it()).set[drawn]; assert(now > (was || 0) + 8, `${kind} ${drawn}: ${was} to ${now}`); await shot('drawn'); await undo(); assert.equal((await it()).set[drawn], was, 'one undo');
+    if (choice) { const c = await grip(['dial', choice]), had = (await it()).set[choice] || 0; await p.mouse.click(c[0], c[1]); await rest(); assert.notEqual((await it()).set[choice] || 0, had, choice); await shot('choice'); await undo(); }
+    // ---- hit: it rings, and the song is as it was
+    if (hit) { const before = JSON.stringify(await it()), c = await grip(['part']); await p.evaluate(() => { const was = S88.call; window.hits = []; S88.call = (n, ...a) => { if (n === 'tabletopHand') window.hits.push(a); return was.call(S88, n, ...a); }; }); await p.mouse.move(c[0], c[1]); await p.mouse.down(); await rest(400); await p.mouse.up(); await rest(200); const hits = await p.evaluate(() => window.hits); assert.equal(hits.length, 1, 'hit once'); assert.equal(hits[0][3], 'HIT'); assert(hits[0][6] > 0.5, 'hard: ' + hits[0]); assert.equal(JSON.stringify(await it()), before); }
+    // ---- done to it, carried, taken away
+    if (done) {
+      await p.evaluate(([s, [what, key, along]]) => S88C.exec('tabletop.lay', { slot: s, what, key, along }), [slot, done]); await rest(); const n = (await it()).lies.length - 1; assert.equal((await it()).lies[n][0], done[0]); await shot('done');
+      const c = await grip(['lies', n, done[2] - (done[3] || 6)]); await drag([c[0], c[1]], [c[2], c[3]]); const at = (await it()).lies[n][2]; assert(Math.abs(at - done[2]) > 1, 'carried to ' + at); await undo(); await undo(); assert.equal(((await it()).lies || []).length, n);
+    }
+    await p.evaluate(() => S88.play()); await p.waitForFunction(s => S88.status.tabletop?.things?.[s]?.[0] > 0.001, slot, { timeout: 15000 }); /* (it sounds: not at one moment, which may lie between two notes) */ await rest(2600); await shot('plays'); await p.evaluate(() => S88.stop());
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await page.close(); console.log('ok   ' + kind + ' ' + width);
   }
-  // a phone
-  await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(400); await shot('s85-390'); assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  assert.deepEqual(errors,[]); console.log('instruments on their own faces: OK');
+  assert.deepEqual(errors, []);
 } finally { await browser.close(); }

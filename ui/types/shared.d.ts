@@ -158,6 +158,8 @@ interface WordLabel { i: number; e: number; txt: string; top: boolean; g: number
 /** the page's buffer (ui/sound-buffer.js) */
 interface SoundBuffer { readonly hint: AudioContextLatencyCategory | number; readonly choice: string; readonly told: { gaps: number; lost: number; choice: string; size: number }; choose(choice: string, playing?: boolean): void; ready(hand: boolean): number; look(q: { wall: number; behind: number; dry?: number; heard: boolean; rest: boolean }): void }
 interface S88WebApi {
+  /** whether the status that is read was made after the engine's last answer */
+  statusOrder?: { answered(): void; fresh(): boolean; runs(): boolean };
   readonly guestCount?: number;
   compare?(reset: () => void): {
     mine: GainNode; reference: GainNode; output: GainNode; release(): void
@@ -190,6 +192,7 @@ interface S88WebApi {
   context(): AudioContext | null;
   ready(): Promise<void>;
   /** THE SINGER's card, or the man's, fetched and put in: true when it is in */ loadSinger?(who?: 'woman' | 'man'): Promise<boolean>;
+  /** the song the page begins with, until it has the one that was kept */ firstSong?(): Promise<string>;
   /** the ROMs in the engine: they stream in behind the start */ banks?(): Promise<void>;
   midi(status: number, d1: number, d2: number): void;
   enableMidi(): Promise<boolean>;

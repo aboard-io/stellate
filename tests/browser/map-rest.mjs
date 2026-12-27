@@ -1,5 +1,5 @@
 // node tests/browser/map-rest.mjs
-// What is done while the song plays, counted: a lane that moves a setting of the song makes nothing on the page again, only the
+// What is done while the song plays, counted: a lane that moves a setting leaves the song alone and makes nothing on the page again, only the
 // control of that setting follows it; and the map draws while it is seen, and not behind the Song view or under an open editor.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
@@ -37,7 +37,7 @@ try {
   await p.waitForFunction(() => S88Surface.page.g.barNow() > .1);
   await p.waitForTimeout(400);
   const song = await count(60), before = await knob();
-  assert(song.playing && song.edits > 20, 'the lane moves the song itself: ' + JSON.stringify(song));
+  assert(song.playing && song.edits === 0, 'the engine moves it, and the song stays as it is: ' + JSON.stringify(song));
   assert(song.repaints <= 1 && song.made < 200, 'and nothing is made again for it: ' + JSON.stringify(song));
   await p.waitForTimeout(300);
   assert.notEqual(await knob(), before, 'the control of what is moved goes with it');
@@ -47,7 +47,8 @@ try {
   await p.waitForTimeout(1500);
   await p.evaluate(() => { window.map = [...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map; });
   const seen = await count(60);
-  assert(seen.drew > 30, 'the map draws while the song plays: ' + JSON.stringify(seen));
+  // (at every frame of 60 a second: every other one of a fast screen's)
+  assert(seen.drew > 20, 'the map draws while the song plays: ' + JSON.stringify(seen));
   assert(seen.repaints <= 1, 'and is not made again: ' + JSON.stringify(seen));
   await p.evaluate(() => S88App.nav.open('t1.sound'));
   await p.waitForTimeout(1000);

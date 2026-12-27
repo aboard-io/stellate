@@ -15,6 +15,18 @@ namespace s88 {
 
 using namespace eng;
 
+/** a drum machine's supply: what the pads struck just before this one are still drawing. By the clock, so no block's length is in it */
+template <class V> static void weigh(V& vs, int n, int vi) {
+    for (auto& own : vs[vi].ops) {
+        float sum = 0;
+        for (int i = 0; i < n; ++i) if (i != vi && vs[i].on && vs[i].pad >= 0) {
+            const double ago = own.dr.at - vs[i].ops[0].dr.at;
+            if (!vs[i].ops[0].dr.done && ago >= 0 && ago < .3) sum += float(s88m::exp(-ago / .06)) * .5f;
+        }
+        own.dr.load = sum;
+    }
+}
+
 Engine::Engine() : lent(std::make_unique<Lenders>()), ghosts(size_t(numTracks * numGhosts)), trk(numTracks),
     scratch(std::make_unique<NoteList>()), scratch2(std::make_unique<NoteList>()), liveList(std::make_unique<NoteList>()) {
 #ifndef S88_MOVE_SILVERFISH
@@ -365,6 +377,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     if (another) voices.leave();
     for (int i = 0; i < numParams; ++i) if (paramSet[i]) paramToSong(S, i, params[i]);
     for (int i = 0; i < numPerformTargets; ++i) if (ramps[i].on) paramToSong(S, i, paramOut[i].load(std::memory_order_relaxed));
+    lanes.adopt(S, p->hands, another);
     if (another) turning.clear();
     turning.follow(S, p->turned.data(), turns); // (Turning.h)
     for (int i = 0; i < turns; ++i) if (stood[i] == stood[i]) turning.from(S, p->turned[size_t(i)], stood[i], sampleClock, sr);
@@ -459,7 +472,7 @@ void Engine::setParam(int i, float v) {
     ramps[i].on = false;
     params[i] = v;
     paramSet[i] = true;
-    if (cur != nullptr) paramToSong(cur->song, i, v);
+    if (cur != nullptr) { lanes.hand(cur->song, lanePlaceOfParam(i), v); paramToSong(cur->song, i, v); }
 }
 
 Engine::StatusLook Engine::status() const {
@@ -565,6 +578,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         vs[vi].pad = vi;
         vs[vi].snd = pg;
         start(t, vi, P.note, vel, P, true, false, flags);
+        weigh(vs, numVoices, vi);
         return vi;
     }
     const Patch& P = tr.sound(pg);

@@ -24,7 +24,7 @@ try {
     for (let i = 0; i < n; ++i) { const q = await find(what); await p.mouse.move(q.x, Math.min(q.y, 880)); await p.keyboard.down('Control'); await p.mouse.wheel(0, -30); await p.keyboard.up('Control'); await p.waitForTimeout(60); }
     await still();
   };
-  const all = async () => { await p.keyboard.press('0'); await still(); };
+  const all = async () => { await p.evaluate(() => document.querySelector('.za-map')?.focus()); await p.keyboard.press('0'); await still(); };
   const shot = async name => { if (shots) await p.screenshot({ path: `${shots}/walk-${name}.png` }); };
   /** out of what is open, by its cross: the map is as it was */
   const out = async (was, name) => {
@@ -68,8 +68,8 @@ try {
   await press(`t${t}.sound`);
   assert.equal(await front(), `t${t}.sound`);
   const sound = () => p.evaluate(t => JSON.stringify(S88.song.tracks[t].patch), t), was = await sound();
-  await p.locator('[data-in] [role=slider]:visible, .za-place [role=slider]:visible').first().focus();
-  await p.keyboard.press('ArrowUp');
+  await p.locator('[role=slider][data-k*=".patch.ops."][data-k$=".level"]:visible').first().focus();
+  await p.keyboard.press('ArrowDown');
   await p.waitForTimeout(200);
   assert.notEqual(await sound(), was, 'the sound is changed');
   await out(whole, 'the sound');
@@ -89,6 +89,7 @@ try {
   await all();
 
   // ---- a send, in the channel itself
+  await p.evaluate(t => S88App.editBy([S88Ops.set(['tracks', t, 'sends', 0], 20)], 'a send'), t); // (one that is used is a row of the channel)
   const send = p.locator(`[data-k^="near.send${t}."]`).first(), sends = () => p.evaluate(t => JSON.stringify(S88.song.tracks[t].sends), t), sent = await sends();
   for (let i = 0; i < 12 && !await send.count(); ++i) await nearer(`t${t}.strip`, 3);
   await shot('channel');

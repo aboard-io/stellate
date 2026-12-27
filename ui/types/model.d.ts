@@ -173,6 +173,8 @@ interface TempoMap { secs: number; at(step: number): number; step(secs: number):
 
 /** ui/model.js: window.S88 */
 interface S88Model {
+  /** the cast, which the page reads before its composer (ui/stellate.js) is used */
+  castRead?: any;
   /** who SUNG is, for a woman's part and a man's: 5 the old voice, 6 THE SINGER */
   SUNG: { woman: number, man: number };
   /** is a woman's part of a new song THE SINGER's, or, with his, a man's? */
@@ -372,6 +374,8 @@ interface S88Model {
   /** its floats, read if they have to be */
   sampleData(s: Sample): Promise<Float32Array | null>;
   loadLibrary(base?: string): Promise<void>;
+  /** the samples' list alone */ loadSamples(base?: string): Promise<void>;
+  /** the sets of waves have come */ onTables?: (() => void) | null;
   libraryLoaded?: boolean;
   sampleIndex(name: string): number;
   sampleOf(op: { sample?: string | number }): number;

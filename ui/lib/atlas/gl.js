@@ -15,6 +15,7 @@ import { webgl } from './src/draw/webgl.js';
 
 /** @typedef {import('./src/draw/ops.js').Mark} Mark */
 const GROUND = '#e9ebea';
+/** how long a picture of what stays is kept when nothing moves over it, in ms */ const KEEP = 5000;
 /** how many ms WebGL has to come back in */ const WAIT = 3000;
 
 /** @param {HTMLCanvasElement} canvas @param {import('./src/draw/ops.js').DrawerOptions} [o]
@@ -26,7 +27,7 @@ function create(canvas, o = {}) {
     canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }));
   /** @type {import('./src/draw/ops.js').Stats} */
   const stats = { kind: g ? 'webgl2' : 'canvas', calls: 0, rects: 0, glyphs: 0, bytes: { marks: 0, letters: 0, paints: 0 },
-    memory: { letters: 0, colored: 0, pictures: 0, marks: 0 }, lost: 0, fonts: 0 };
+    memory: { letters: 0, colored: 0, pictures: 0, marks: 0, sheet: 0 }, lost: 0, fonts: 0 };
   /** the size of a canvas in pixels. It gives how many there are to a unit
    * @param {HTMLCanvasElement} c @param {number} w @param {number} h */
   const size = (c, w, h) => {
@@ -79,7 +80,15 @@ function create(canvas, o = {}) {
     canvas.style.display = '';
     stats.kind = 'webgl2';
   }
-  let wait = 0;
+  let wait = 0, used = 0, idle = 0;
+  /** what stays was laid under what moves: it is let go when that has not been so for a while */
+  function lent() {
+    used = performance.now();
+    idle ||= +setTimeout(function look() {
+      idle = 0;
+      if (performance.now() - used < KEEP) idle = +setTimeout(look, KEEP); else gl?.unsheet();
+    }, KEEP);
+  }
   const lost = (/** @type {Event} */ e) => {
     e.preventDefault();
     ++stats.lost;
@@ -105,7 +114,11 @@ function create(canvas, o = {}) {
   }
   return {
     stats, measure: type.measure,
-    draw(list, w, h, ground = GROUND) { if (plain) plain(list, w, h, ground); else gl?.draw(list, w, h, ground); },
+    draw(list, w, h, ground = GROUND, same = 0) {
+      if (plain) { plain(list, w, h, ground); return; }
+      gl?.draw(list, w, h, ground, same);
+      if (same) lent();
+    },
     /** nobody sees it for a while: the pictures are sent again when somebody does */ rest() { gl?.rest?.(); },
     look(look) {
       if (look.paints) named = look.paints;
@@ -116,6 +129,7 @@ function create(canvas, o = {}) {
     },
     close() {
       clearTimeout(wait);
+      clearTimeout(idle);
       canvas.removeEventListener('webglcontextlost', lost);
       canvas.removeEventListener('webglcontextrestored', back);
       other?.remove();

@@ -1,0 +1,10 @@
+# SEXTANT CUTLERY TRAY
+# Run from an empty machine: node tools/spl.js ui/spl/racks/sextant-cutlery-tray.spl
+# @icon T_OSC
+# @title Sextant Cutlery Tray
+# @about The drawer, dropped.
+use "classics"
+
+track.select t=1
+sextant(rack("SEXTANT CUTLERY TRAY"), "cutlery-tray", {})
+note.add notes=[{s: 0, n: 48, l: 1, v: 110}, {s: 4, n: 60, l: 1, v: 84}, {s: 7, n: 48, l: 1, v: 72}, {s: 10, n: 48, l: 1, v: 100}, {s: 12, n: 62, l: 1, v: 90}]

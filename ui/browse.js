@@ -25,7 +25,7 @@ const SHELVES = [
 // a shelf of the sounds' library, and the shelf here
 const LIB = { Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases: 'parts', Parts: 'parts' };
 // commands by the first word of their names
-const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo free marker colour', Playing: 'transport perf dj loop loss play jam remix machine beat hand chalk', Notes: 'score cell roll note phrase groove place words notes pattern step pat gen motif sel tune line signs verse', Chords: 'chord chords prog tuning key scale cof changes theory', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad n9 vec speech wind model vector neuron instrument hear controls', Movement: 'auto mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus reference plugin', Recording: 'aud audio clip sung midi smp sample take tape tapeTable tapeAir comp io', Video: 'vid paint solid motion icon film filmLab videotape newSchool', Building: 'design cube rack net host sdk spl macro path paths console table fm studio', Learning: 'room course drum dnb rhythm voices synthbook notice', Chips: 'chip drv', Rooms: 'tabletop drone west life fourth glitchLab graphical radiophonic copier chordHarp mishear stoats fork post chance weather aquarium moth ants game', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets feedback' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
+const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo free marker colour', Playing: 'transport perf dj loop loss play jam remix machine beat hand chalk', Notes: 'score cell roll note phrase groove place words notes pattern step pat gen motif sel tune line signs verse', Chords: 'chord chords prog tuning key scale cof changes theory', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad n9 vec speech wind model vector neuron instrument hear controls', Movement: 'auto mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus reference plugin', Recording: 'aud audio clip sung midi smp sample take tape tapeTable tapeAir comp io', Video: 'vid paint solid motion icon film filmLab videotape newSchool', Building: 'design cube rack net host sdk spl macro path paths console table fm studio', Learning: 'room course drum dnb rhythm voices synthbook notice', Chips: 'chip drv', Rooms: 'tabletop drone west life fourth glitchLab graphical radiophonic copier chordHarp mishear frogs tide purl proof stoats fork post chance weather aquarium moth ants game', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets feedback' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
 
 // Only presentation is localized. The command id remains the searchable, executable name.
 const msg = window.S88L10n.t;
@@ -191,7 +191,13 @@ function onto(e) {
     return f && A.sentTo(s, 0, { preset: { ret: 70, ...f } }, 80);
   };
 }
-const H = root.S88BrowseHear(g, { sample: heardAs, on: onto }), { hear, stop } = H;
+// (ui/browse-hear.js, once something is to be heard: until then nothing is)
+let made = null; const watchers = [], H = () => { if (!made) { made = root.S88BrowseHear(g, { sample: heardAs, on: onto }); for (const f of watchers.splice(0)) f(); } return made; };
+/** whether what the pointer rests on is heard */
+const AUTO = 's88.library.point', auto = { get on() { try { return localStorage.getItem(AUTO) !== '0'; } catch { return true; } }, set on(v) { try { localStorage.setItem(AUTO, v ? '1' : '0'); } catch { /* (for as long as the page is open) */ } if (!v && made?.pointing) stop(); } };
+const hear = (...a) => H().hear(...a), stop = () => made?.stop(), on = () => made?.on || '';
+/** F is told what is heard @returns {() => void} it is told no more */
+const watchHearing = f => { if (made) return made.watch(f); let off = /** @type {(() => void) | null} */ (null); const later = () => { off = H().watch(f); }; watchers.push(later); return () => { const i = watchers.indexOf(later); if (i >= 0) watchers.splice(i, 1); off?.(); }; };
 /** the studio a tile is, where a track can have it as its instrument (ui/os/core/host-studios.js), or null */
 const hostOf = id => { const [k, n] = [id.split(':')[0], id.slice(id.indexOf(':') + 1)], d = k === 'lab' ? root.S88Hosts.get({ drone: 'drone', 'stellate-85': 's85', 'fourth-hand': 'fourth' }[n]) : k === 'studio' ? root.S88Hosts.get(n) : null; return d && d.build ? d : null; };
 /** the patch of a drum: a kit's, a recording played whole, or an instrument for one drum */
@@ -238,8 +244,9 @@ async function useNew(e, t, current) {
   return true;
 }
 /** what a command must be told, besides which track: [[name, type]] */
+// (a command that waits says by sets that it has a value: to read that would run its file)
 const lacks = c => Object.entries(c.args || {}).map(([k, v]) => [k, String(v?.type || v)])
-  .filter(([k, type]) => k !== 't' && !type.endsWith('?')).concat(c.value ? [['value', 'num|str']] : []);
+  .filter(([k, type]) => k !== 't' && !type.endsWith('?')).concat((c.sets || c.value) ? [['value', 'num|str']] : []);
 /** can it be done from here? One word or number can be asked for, and no more */
 const doable = c => { const l = lacks(c); return !c.danger && (!l.length || l.length === 1 && /int|num|str/.test(l[0][1])); };
 /** A command done: on track T where it takes one. What it must be told is asked for, with what stands now to begin from */
@@ -377,7 +384,7 @@ async function putOn(e, t, at) {
 // ---- the lists
 async function make() {
   const ids = new Map();
-  const [idx, scripts, scores, genres] = await Promise.all([getJson('library-index.json'), getJson('spl/scripts.json'), getJson('spl/scores/index.json'), root.S88Drawers.labels('genres'), Lib.ready(), need('kit/genre-picks.js', 'kit/shelf.js', 'sys-modules.js', 'studio-labs.js')]);
+  const [idx, scripts, scores, genres, menus] = await Promise.all([getJson('library-index.json'), getJson('spl/scripts.json'), getJson('spl/scores/index.json'), root.S88Drawers.labels('genres'), getJson('os/menus.json'), Lib.ready(), need('kit/genre-picks.js', 'kit/shelf.js', 'sys-modules.js', 'studio-labs.js')]);
   const Sh = root.S88Shelf, NODE = new Map(Sh.TREE.flatMap(t => t.kids.map(k => [k.id, k]))), all = []; idx.repertoire = (scores || []).map(x => ({ name: x.title, path: 'spl/scores/' + x.id + '.spl', ...x })); idx.micro = []; idx.loss = [];
   for (const k of ['studios', 'racks', 'pictures']) idx[k] = idx[k].map(x => ({ ...x, ...(scripts[k] || []).find(y => y.id === x.id) }));
   const add = (shelf, family, o) => { const e = { hear: false, use: false, open: false, about: '', says: '', ...o, shelf, family }; if (/^aging:/.test(e.id)) e.hear = e.use = true; if (!ids.has(e.id)) { ids.set(e.id, e); all.push(e); } return e; };
@@ -404,11 +411,12 @@ async function make() {
   const later = root.S88Later, factory = name => later && !later.ran('os/core/micro-ported.js') ? later.knows('programs', name) : !!root.S88Micro.OWN?.[name];
   const S = { lines: 'Songs in one line', lessons: 'Lessons', examples: 'Examples', instruments: 'Instruments', voices: 'Voices', panels: 'Panels', effects: 'Effects', mangles: 'Mangles', 'clip-mangles': 'For recordings' };
   for (const k of Object.keys(S)) { const seen = new Set(); for (const x of scripts[k] || []) { const again = seen.has(x.id); seen.add(x.id); const name = x.id.toUpperCase(), program = k === 'effects' && factory(name), e = add('scripts', S[k], { hear: program, id: 'spl:' + k + '/' + (again ? x.folder + '/' : '') + x.id, open: true, name: Sh.nice(x.name || x.id) + (again ? ', ' + x.folder : ''), about: sentence(x.about), icon: x.icon || 'studyCode', src: x }); if (program) Object.defineProperty(e, 'program', { get: () => root.S88Micro.OWN[name] }); } } // (the same mangle written twice, as formulas and as a patch: two scripts)
-  for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),
+  for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, menu: menus?.[c.id], about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),
       says: commandText[c.id]?.label() || (label ? g.nice(label) : ''), icon: '', src: c, use: doable(c), verb: msg('browse-do-it') }); }
   shelves = SHELVES.map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items })).sort((a, b) => (b.name === 'Yours') - (a.name === 'Yours') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
   byId = ids;
   hay = null;
+  asked.clear();
 }
 /** what a search reads of each entry: its name; what it is said to be; what is told of it; its
  *  shelf, its family and its group alone @returns {Map<any, string[]>} */
@@ -450,7 +458,17 @@ function worth(texts, term, whole) {
 /** Everything that was asked for must be found: in the name it counts most, then in its family and tags, then in what is said of it.
  *  What it may be called instead (ui/find-words.js) counts for less. Where few have it all, those that have the rarest of it come
  *  after them, unless near is false */
-function search(q, shelf, near = true) {
+function search(q, shelf = '', near = true) {
+  // (it is looked for once: the list is drawn again for much that changes nothing of it)
+  const key = [q, shelf, near].join('\n'), had = asked.get(key);
+  if (had) return had;
+  if (asked.size > 11) asked.delete(asked.keys().next().value);
+  const l = look(q, shelf, near);
+  asked.set(key, l);
+  return l;
+}
+const asked = new Map();
+function look(q, shelf, near) {
   const all = straw(), typed = Words.fold(q).trim().replace(/\s+/g, ' '), here = [];
   const known = { vocab, has: w => { for (const l of all.values()) if (l[0].includes(w) || l[1].includes(w) || l[2].includes(w)) return true; return false; } };
   const want = Words.wants(q, known), many = want.map(() => 0);
@@ -533,15 +551,14 @@ function drum(id) {
   const p = /^pad:/.test(id) && Lib.pad(id, L.loadPresets('kits') || []);
   return p ? { id, shelf: 'sounds', family: 'Drum kits', name: p.name, says: p.kit, about: '', icon: 'synth:DRUM', hit: p.patch, hear: true, use: true, open: false } : null;
 }
-const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), get: id => byId.get(id) || drum(id), search, hear, point: H.point, stop, use, remove, get on() { return H.on; },
-  /** whether what the pointer rests on is heard */
-  get auto() { return H.auto; }, set auto(v) { H.auto = v; g.heardNow(); } }; A.shelves = all;
+const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), get: id => byId.get(id) || drum(id), search, hear, point: e => H().point(e), stop, use, remove, get on() { return on(); },
+  get auto() { return auto.on; }, set auto(v) { auto.on = v; g.heardNow(); } }; A.shelves = all;
 const listed = e => byId.get(e.id) === e || !!e.hit, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t, { pad, clip, add } = {}) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t, ...(pad != null ? { pad } : {}), ...(clip != null ? { clip } : {}), ...(add ? { add } : {}) }) : use(e, t, { pad, clip, add })), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
 return {
   ready: all.ready, get shelves() { return shelves; }, get: all.get, search, found, /** of a group, at first */ few: 6, ...byName,
-  sample: heardAs, audition: hear, watchHearing: H.watch, stop, end: H.end, cancelUse, plug, fits, circuitOps, again, get on() { return H.on; },
+  sample: heardAs, audition: hear, watchHearing, stop, end: () => made?.end(), cancelUse, plug, fits, circuitOps, again, get on() { return on(); },
   /** the pointer is on it, or has gone; or it is on its way there */
-  point: e => { if (H.on !== e.id) listed(e) ? C.exec('library.hear', { id: e.id, point: true }) : H.point(e); }, leave() { if (H.pointing) C.exec('library.hush', {}); }, come: H.come, get auto() { return H.auto; },
+  point: e => { if (on() !== e.id) listed(e) ? C.exec('library.hear', { id: e.id, point: true }) : H().point(e); }, leave() { if (made?.pointing) C.exec('library.hush', {}); }, come: e => H().come(e), get auto() { return auto.on; },
   family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null
 };
 };

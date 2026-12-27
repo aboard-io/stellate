@@ -2,7 +2,7 @@
 // order and how each scene comes in, where a thing is at the start and at the end of its scene (moved by hand on the picture), what
 // is in front of what, and pictures to choose from by looking (the library's loops among them). The film as a file is made in the
 // Export room, which Order's button opens.
-// Every change is a film.* or section.* command. Plugged in with S88Daw.plug('video', ...). Defines window.S88DawVideo:
+// Every change is a film.* or section.* command. Run when its drawer is opened. Defines window.S88DawVideo:
 //   photo(g, dataUrl, name, turn)   a picture made elsewhere, put in the scene that is chosen
 //   run(id, args), ref(i, id), now()   a command on the film, a thing as the command finds it, and what is chosen (ui/room-video.js)
 //   loop(g, item)                   a picture script of the library, drawn once round and put in as a clip
@@ -141,9 +141,10 @@ function pictures(g) {
 }
 /** what a picture script shows, drawn once it is looked at: one moment of it, kept while the page is open */
 const drawn = new Map(), waiting = []; let going = false, drawing = false; // (one drawing at a time: a loop being made comes first)
-const watch = new IntersectionObserver(list => {
+/** @type {IntersectionObserver | null} */ let watching = null;
+const watch = () => watching ||= new IntersectionObserver(list => {
   for (const { target, isIntersecting } of list) if (isIntersecting) {
-    watch.unobserve(target);
+    watch().unobserve(target);
     poster(target.item, target).then(url => { if (url) target.src = url; });
   }
 });
@@ -153,7 +154,7 @@ function seen(item) {
   } });
   img.item = item;
   img.src = drawn.get(item.id) || BLANK;
-  if (!drawn.has(item.id)) watch.observe(img);
+  if (!drawn.has(item.id)) watch().observe(img);
   return img;
 }
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
@@ -195,7 +196,7 @@ async function shrink(file) { const b = await createImageBitmap(file), z = Math.
 
 // ======================================================================= from elsewhere
 /** the video there to be changed: asked for, and waited for */
-async function there(g) { for (let n = 0; n < 200; n++) { if (project()) return true; if (n === 0) g.X.videoMods(); await new Promise(ok => setTimeout(ok, 100)); } return false; }
+async function there(g) { if (!project()) await g.X.videoReady(); return !!project(); }
 const count = () => { const n = now(); return n ? n.sc.objects.length : 0; };
 async function photo(g, url, name, turn) {
   if (!url || !await there(g)) { g.say(msg('video-the-video-did-not-load')); return false; } const n = count(); window.S88Video.addPhoto(url, name || msg('video-picture'), turn || 0); const ok = count() > n;
@@ -212,6 +213,7 @@ async function loop(g, item, over, put) {
   } catch (e) { g.say(msg('video-that-could-not-be-drawn', { error: String((e && e.message || e)) })); return false; } finally { drawing = false; next(); }
 }
 
-window.S88Daw.plug('video', g => (now() ? [scenes(g), place(g), layers(g), pictures(g)] : []));
-window.S88DawVideo = { photo, loop, run, ref, now, poster };
+/** the drawer's modules (ui/daw.js asks when it is open) */
+const modules = g => (now() ? [scenes(g), place(g), layers(g), pictures(g)] : []);
+window.S88DawVideo = { modules, photo, loop, run, ref, now, poster };
 })();

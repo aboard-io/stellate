@@ -1,0 +1,12 @@
+# SPINDRIFT STEAM BASS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/spindrift-steam-bass.spl
+# @icon T_OSC
+# @title Spindrift Steam Bass
+# @about A buzz and a hiss with a floor under them.
+use "complex"
+
+track.select t=1
+spindrift(rack("SPINDRIFT STEAM BASS"), {breath: 0.25, colour: 0.8, pulse: 0.8, strike: 0.4, ring: 0.5, top: 0.6, second: 12, ring2: 0.15, mix: 0.25, meet: 0.2, attack: 0.003, decay: 0.35, sustain: 0.35, release: 0.1, wide: 0.3})
+patch.value key="gain" value=5.80
+pattern.len value=16
+note.add notes=acid(28, "0! . 0 3 . 0 7 . 0! . 10 0 . 12 7 3")

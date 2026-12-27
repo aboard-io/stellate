@@ -1,0 +1,128 @@
+{
+  "id": "synth/modular/spindrift",
+  "title": "Spindrift",
+  "sentence": "Breath blown into two combs, and each comb moves the other.",
+  "sound": "racks:spindrift",
+  "chain": {
+    "makes": "Noise, or a scatter of sparks, with no note in it.",
+    "shapes": "Two combs of partials, tuned to the key and to a step over it. Each is moved a little by what the other sings.",
+    "stands": "The one comb to the left and the other to the right, as far as you like."
+  },
+  "play": {
+    "keys": [
+      "C3",
+      "G3",
+      "C5"
+    ],
+    "riff": "E4= D4- B3- C4= B3- E4- D4=",
+    "bpm": 66,
+    "how": "Slow and long. A harder key blows harder."
+  },
+  "question": "When does it stop being wind and become a note?",
+  "defines": [
+    {
+      "what": "Breath",
+      "listen": "There is air in it from first to last. The only thing that is put in is noise.",
+      "on": "makes",
+      "remove": {
+        "breath": 0
+      },
+      "then": "A tap on a pipe is left, and nothing blows.",
+      "measure": {
+        "name": "band",
+        "goes": "down",
+        "of": [
+          3500,
+          9000
+        ]
+      }
+    },
+    {
+      "what": "A comb that rings",
+      "listen": "Out of the wind comes a note. The comb hands back what fits its length and lets the rest go.",
+      "on": "shapes",
+      "remove": {
+        "ring": 0.02,
+        "ring2": 0.02
+      },
+      "then": "The wind goes through both combs. The note is a colour in it and no more.",
+      "measure": {
+        "name": "hiss",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "How bright the wind is",
+      "listen": "The wind has a height of its own, as when the lips draw together, and the combs let the top of it go round.",
+      "on": "makes",
+      "remove": {
+        "colour": 0,
+        "top": 0
+      },
+      "then": "It blows from low down, into wool. The note is in it still, and the edge has gone.",
+      "measure": {
+        "name": "bright",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Taken hold of",
+      "say": "The comb takes from the wind only what it can sing, as a wet finger does from a glass.",
+      "set": {
+        "grip": 1
+      }
+    },
+    {
+      "name": "Rain on it",
+      "say": "The wind is broken into drops.",
+      "set": {
+        "grain": 1,
+        "ring": 6,
+        "ring2": 4
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/modular/brigade",
+      "why": "a line fed with itself, and a clock"
+    },
+    {
+      "to": "synth/modular/bellwether",
+      "why": "two that move one another, made of sines"
+    },
+    {
+      "to": "synth/modular/west-distributor",
+      "why": "wind in one of its four voices"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Kevin Karplus and Alex Strong showed in 1983 that a burst of noise in a short delay, softened as it goes round, is heard as a string or a drum.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "A flute and a bottle do the same with a breath that does not stop: they keep what fits.",
+        "sure": "likely",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Kevin Karplus and Alex Strong",
+        "title": "Digital Synthesis of Plucked-String and Drum Timbres",
+        "year": 1983,
+        "where": "Computer Music Journal 7, 2"
+      }
+    ],
+    "inferred": "Two combs that move each other are our own. We read the paper in summary only, and no pipe or glass was measured for this."
+  }
+}

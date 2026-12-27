@@ -10,7 +10,7 @@ async function opened(width, height) {
   p.on('pageerror', e => errors.push(width + ': ' + e.message));
   await p.goto(home()); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 90000 });
   await p.evaluate(() => window.S88Surface.visit('song', 0)); await p.waitForSelector('.head');
-  const press = async l => { await l.scrollIntoViewIfNeeded(); await (phone ? l.tap() : l.click()); await p.waitForTimeout(250); };
+  const press = async l => { await (phone ? l.tap() : l.click()); await p.waitForTimeout(250); }; // (both bring it into view, and look for it again if the page is made again meanwhile)
   return { p, press, key: k => p.locator(`[data-k="${k}"]`).first(), item: name => p.locator('.pl-pop [role^=menuitem]', { hasText: name }).first(),
     song: f => p.evaluate(`(${f})(window.S88.song)`), ui: () => p.evaluate(() => { const U = window.S88Daw.ui; return { tab: U.tab, t: U.t, bus: U.bus, shut: !!U.shut }; }),
     tab: (tab, t) => p.evaluate(([tab, t]) => { const { ui: U, paint } = window.S88Daw; U.tab = tab; U.shut = false; U.bus = null; if (t != null) U.t = t; paint(); }, [tab, t]),
@@ -74,7 +74,9 @@ try {
     const { p, press, key, song, ui, tab } = await opened(390, 844), had = await song(s => s.buses.length);
     await p.locator('.head').nth(1).tap({ position: { x: 60, y: 14 } }); await p.waitForTimeout(500); assert.deepEqual([(await ui()).t, (await ui()).tab], [1, 'sound']);
     await tab('mix', 0); await key('mx.addbus').waitFor(); await press(key('mx.addbus')); assert.equal(await song(s => s.buses.length), had + 1);
-    await key('stbus' + had).waitFor(); const at = await key('stbus' + had).boundingBox(); assert(at.y >= 0 && at.y + at.height <= 844, 'the new bus is in view');
+    await key('stbus' + had).waitFor(); const seen = () => p.waitForFunction(k => { const b = document.querySelector(`[data-k="${k}"]`)?.getBoundingClientRect(); return b && b.top >= 0 && b.bottom <= 844; }, 'stbus' + had, { timeout: 3000 }).then(() => true, () => false);
+    assert(await seen(), 'the new bus is in view');
+    await p.waitForTimeout(700); assert(await seen(), 'and it stays there when the page draws itself again');
     const wrong = await p.evaluate(() => [...document.querySelectorAll('.mxwrap button, .mxwrap .rg')].flatMap(e => { const r = e.getBoundingClientRect(), n = e.dataset.k || e.className; return !r.width ? [] : [...r.height < 43.5 || r.width < 43.5 ? [`${n} is ${Math.round(r.width)} x ${Math.round(r.height)}`] : [], ...r.right > 390.5 ? [n + ' leaves the window'] : []]; }));
     assert.deepEqual(wrong, []); assert(await p.evaluate(() => document.documentElement.scrollWidth) <= 390);
   }

@@ -1,0 +1,10 @@
+# SEXTANT BROKEN FRIDGE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/sextant-broken-fridge.spl
+# @icon T_OSC
+# @title Sextant Broken Fridge
+# @about It hums, and then it thinks better of it.
+use "classics"
+
+track.select t=1
+sextant(rack("SEXTANT BROKEN FRIDGE"), "broken-fridge", {})
+note.add notes=[{s: 0, n: 48, l: 15, v: 90}, {s: 8, n: 55, l: 7, v: 76}]

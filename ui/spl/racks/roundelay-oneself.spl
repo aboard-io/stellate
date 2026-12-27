@@ -1,0 +1,12 @@
+# ROUNDELAY ONESELF
+# Run from an empty machine: node tools/spl.js ui/spl/racks/roundelay-oneself.spl
+# @icon T_OSC
+# @title Roundelay Oneself
+# @about A round at the unison: one line, and itself, and itself again.
+use "complex"
+
+track.select t=1
+roundelay(rack("ROUNDELAY ONESELF"), {play: 2, step1: 0, step2: 0, step3: 0, after: 1, gate12: 0, mod12: 0.1, mod23: 0.1, mod31: 0.1, fold1: 0.35, fold2: 0.25, fold3: 0.15, level1: 0.8, level2: 0.6, level3: 0.45, attack: 0.002, decay: 0.35, sustain: 0, release: 0.3, wide: 1})
+patch.value key="gain" value=7.90
+pattern.len value=32
+note.add notes=acid(48, "0 . 7 . 3 . 10 . 12 . 7 . 15 . . . 0 . 7 . 5 . 8 . 12 . 5 . 14 . . .")

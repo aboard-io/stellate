@@ -2,6 +2,8 @@
 // friction: it grips the string while their speeds are close and lets it slip when they part (the stick and slip
 // that makes the tone). BOWED is the small first model. VIOLIN, VIOLA, CELLO and ARCO BASS are one string and one bow
 // with four sets of constants, fitted to recordings (docs/BOWED-STRINGS.md; tools/fit/fitted/BOWED.json).
+#include "Bore.h"
+#include "Deeds.h"
 #include "Kinds.h"
 #include "StringContact.h"
 #include "BridgeMute.h"
@@ -204,6 +206,12 @@ struct String {
     strings::Contact touch;           // a hammer or a finger's pluck, where a lane asks for one
     strings::BridgeMute mute;
     radiation::RadiatorOf<radiation::BANDS> body;
+    // ---- on the Table (Deeds.h): what hands have done to it. Nothing of this is touched while `deeds` is null
+    const Deeds* deeds;
+    Walls walls;
+    int shook;
+    float soft_, hollow, holed, holeK, away;
+    wind::Biquad airWas, airIs;       // the air in the body, as it was made and as it is now
 };
 static_assert(sizeof(String) <= size_t(stateBytes));
 
@@ -328,6 +336,17 @@ void set(Mem m, const Ctl& c) {
     // share at the most (a recorded violin, tools/model_lab/alive.py). Ours came 20 to 30 ms before and 10 dB over, a pip in front of
     // every note. A hard stroke keeps some of that. (Only where the score player plays.)
     s.round = bowedOf(c.wave) < 4 ? .95f * clip(c.scored, 0, 1) * (1.2f - .7f * c.vel) : 0.f;
+    s.deeds = c.deeds;
+    if (s.deeds) {
+        const Deeds& d = *s.deeds;
+        s.soft_ = float(s88m::exp2(-double(d.slack) / 12)); // (what a string gives way with goes as its pitch does)
+        s.force /= std::max(.1f, s.soft_);
+        s.rough += .5f * d.rough; s.soft += .35f * d.rough;
+        static constexpr double AIR[4] = { 275, 220, 102, 62 };
+        const double f = AIR[bowedLike(bowedOf(c.wave)) & 3], left = std::clamp(double(d.air), .03, 1.);
+        s.hollow = 1 - float(left); s.airWas.bandpass(f, 5, 1, c.sr); s.airIs.bandpass(f / std::sqrt(left), 6, 1, c.sr);
+        s.holed = clip(d.cut, 0, 1); s.holeK = float(1 - s88m::exp(-6.283185307179586 * f * (1 + 2.2 * double(s.holed)) / c.sr));
+    }
     s.touch.prepare(c, .5f, c.posY);
     s.mute.set(c.muted, bowedLike(bowedOf(c.wave)), c.sr, false);
     s.nut = (1 - .06f * (free ? rid : 1.f) * c.damping) * (1 - .3f * s.touch.mute); // (a finger resting on the string, where a lane lays one)
@@ -370,6 +389,7 @@ void set(Mem m, const Ctl& c) {
         s.bite = std::max(s.bite, s.course == before ? .1f : .3f);
     }
     s.neckTarget = base;
+    if (s.deeds) { const double L = std::min(1., s88m::exp2(-double(c.note - b.open[s.course]) / 12)); s.walls.set(*s.deeds, base * (1 - s.target), s.target * L, L, 1, c.sr); }
     if (c.hand != nullptr && c.held && c.n > 0 && s.caught) { const float stop = c.hand->stop; *c.hand = { bowedOf(c.wave), c.now + uint64_t(c.n), s.vel, s.envS, s.most > 0 ? s.pressure / s.most : 0, s.heat, c.env, false }; c.hand->stop = stop; }
 }
 void start(Mem m, const Ctl& c) {
@@ -457,6 +477,7 @@ float tick(Mem m, float pm) {
     const float drawn = s.envS * s.vel;
     if (!m.bridge) { s.br = smoothTap(bridge, s.w - 1, s.bridge); s.lp = (1 - s.pole) * s.br + s.pole * s.lp; } // the top of the string lost, at both ends and along it
     const float br = s.br;
+    if (s.deeds) s.walls.run([&](int k) -> float& { return neck[(s.w - k) & (HALF - 1)]; }, -1);
     // At a mobile end part of the wave follows the common bridge (StringBody.h).
     float bridgeRefl = m.bridge ? m.bridge->back : -s.gain * s.lp;
     if (m.incident) {
@@ -473,7 +494,7 @@ float tick(Mem m, float pm) {
     const float hair = s.out - s.deep * s.slowly, lively = 1 + s.bites * s.bite;
     const float want = drawn * (1 + s.soft * lively * hair) - (bridgeRefl + nutRefl);
     const bool slid = s.sliding;
-    const float grip = s.pressure * (1 - s.warmth * s.heat) * (slid ? 1 + s.rough * lively * hair : 1.f);
+    const float grip = s.pressure * (1 - s.warmth * s.heat) * (slid ? 1 + s.rough * lively * hair : 1.f) * (s.deeds && s.deeds->shake ? std::max(0.f, 1 + s.deeds->shake[s.deeds->clock ? *s.deeds->clock : 0]) : 1.f);
     const float pull = grip > 0 ? s.rub.pull(want, grip, s.sliding) : 0.f;
     if (s.envT > 0 && s.force > 0 && std::abs(drawn) > .02f && s.ear.hear(s.sliding && !slid, s.sliding, s.neck + 3, s.own) == bow::Listener::Fast) s.caught = false;
     // Sliding warms the rosin, which holds less until it cools (Smith and Woodhouse).
@@ -495,6 +516,10 @@ float tick(Mem m, float pm) {
     s.dcX = drive;
     s.dcY = snap0(dc);
     float y = s.body.run(s.mute.run(dc));
+    if (s.deeds) {
+        y += s.hollow * ((1.2f - s.hollow) * s.airIs.run(y) - .8f * s.airWas.run(y)); y *= 1 - .55f * s.hollow * s.hollow; // (what fills it lies against the wood)
+        s.away += s.holeK * (y - s.away); y = s.soft_ * (y - s.holed * s.away);
+    }
     s.under += s.corner * (y - s.under);
     if (s.fresh > 1e-4f) { y -= s.fresh * (y - s.under); s.fresh -= s.fresh * s.settling; }
     s.low += s.knee * (y - s.low);

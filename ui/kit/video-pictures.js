@@ -71,14 +71,19 @@ const changes = () => VE().TRANS_MODES.map(m => ({ id: m.id, label: changeName(m
 // ---- a spec is a key (what is in the picture) and a way to draw it
 const seen = o => { const { id, name, ...rest } = o; return rest; };
 const sceneKey = sc => JSON.stringify([VE().W, sc.bg, (sc.layers || []).map(l => [l.mute, l.solo, l.blend, l.opacity]), (sc.objects || []).map(seen)]);
-const alone = (o, bg) => ({ bg: bg || '#16181d', bars: 4, layers: null, objects: [{ ...o, visible: true, layer: 0, blend: 'NORMAL', fadeIn: 0, fadeOut: 0, wipeIn: 'NONE' }] });
+const alone = (o, bg) => ({ bg: bg || '#16181d', bars: 4, layers: null, objects: [{ ...o, visible: true, at: 0, len: 0, layer: 0, blend: 'NORMAL', fadeIn: 0, fadeOut: 0, wipeIn: 'NONE' }] });
 // words, bars and stars are small in a scene: in a picture of their own they are large and in the middle of it
 function shown(o, fresh) {
   const at = (over) => ({ start: { ...o.start, ...over }, end: { ...o.end, ...over } });
   if (o.kind === 'LYRICS') return { ...o, kind: 'TEXT', text: 'La la la', ...at({ y: 50, scale: 200, opacity: 100 }) };
   if (o.kind === 'TEXT') { const text = fresh ? 'Words' : o.text; return { ...o, text, ...at({ x: 50, y: 50, rot: 0, opacity: 100, scale: Math.max(60, Math.min(260, 1900 / Math.max(5, String(text).length))) }) }; }
   if (o.kind === 'BARSEQ') return { ...o, ...at({ y: 50, scale: 150, opacity: 100 }) };
-  if (o.kind === 'VSE' && o.gen === 'STARS') return { ...o, ...at({ scale: 300, opacity: 100 }) };
+  if (fresh) return o.kind === 'VSE' && o.gen === 'STARS' ? { ...o, ...at({ scale: 300, opacity: 100 }) } : o;
+  // (one that is in a scene is shown as itself: a film whole, however small it is there or dim it begins)
+  if (/^(VSE|CLIP|PHOTO)$/.test(o.kind)) return { ...o, keys: null, ...at({ x: 50, y: 50, w: 100, h: 100, rot: 0, opacity: 100, scale: o.gen === 'STARS' ? 300 : 100 }) };
+  if (o.kind === 'WAVE') return { ...o, ...at({ x: 50, y: 50, w: 100, h: 70, scale: 100, opacity: 100 }) };
+  if (o.kind === 'BOX') return { ...o, keys: null, ...at({ x: 50, y: 50, w: 64, h: 64, rot: 0, scale: 100, opacity: 100 }) };
+  if (o.kind === 'RING' || o.kind === 'CIRCLE') return { ...o, keys: null, ...at({ x: 50, y: 50, w: 84, h: 84, scale: 100, opacity: 100 }) };
   return o;
 }
 const DEFAULT = { beats: 2, soft: 24, border: 2, bcol: '#ffffff', angle: 35, rev: false };
@@ -88,7 +93,7 @@ function resolve(spec) {
   if (spec.k === 'scene') return sc ? { key: 's' + hash(sceneKey(sc)), draw: (c, t = .45, sec = 2.2) => VE().still(c, sc, t, sec) } : null;
   if (spec.k === 'thing' || spec.k === 'new') {
     const o = spec.k === 'new' ? make(spec.id) : sc && sc.objects.find(x => x.id === spec.id); if (!o) return null;
-    const one = alone(o, spec.k === 'thing' && sc.bg);
+    const one = alone(o, spec.k === 'thing' && (o.kind === 'BOX' ? '#8b9499' : sc.bg));
     one.objects[0] = shown(one.objects[0], spec.k === 'new');
     return { key: 't' + hash(sceneKey(one)), draw: (c, t = .4, sec = 2.2) => VE().still(c, one, t, sec) };
   }

@@ -76,8 +76,8 @@ function ofOp(op) {
 }
 /** @param {any} p */
 const ofPatch = p => { const k = root.S88SoundKinds.mainOp(p); return k < 0 ? it('OSC') : ofOp(p.ops[k]); };
-/** whether a rack, a drawn synth or a drum machine with a panel plays it @param {any} tr */
-const racked = tr => { const s = root.S88 && root.S88.song, t = s ? s.tracks.indexOf(tr) : -1; if (t < 0) return false; if (tr.mode === 3) return !!root.S88DrumMachines?.of(tr); return !tr.host || tr.host.id === 'rack' ? root.S88Racks?.rackAt(s, t) != null : false; };
+/** whether a rack, a drawn synth or a drum machine with a panel plays it. (What could not be one is seen without the files that know them) @param {any} tr */
+const racked = tr => { const s = root.S88 && root.S88.song, t = s ? s.tracks.indexOf(tr) : -1; if (t < 0) return false; if (tr.mode === 3) return tr.kit.some((/** @type {any} */ q) => q?.ops?.[0]?.type === 'DRUM') && !!root.S88DrumMachines?.of(tr); return !tr.host || tr.host.id === 'rack' ? !!s.micro?.length && root.S88Racks?.rackAt(s, t) != null : false; };
 /** @param {any} tr */
 const of = tr => tr.mode === 4 ? it('AUDIO') : racked(tr) ? it('RACK') : tr.mode === 3 ? it('KIT') : tr.host ? it('STUDIO') : (tr.patch && (tr.patch.rack || []).length && (tr.patch.ops || []).some((/** @type {any} */ o) => o.type === 'BUILT')) ? it('RACK') : ofPatch(tr.patch);
 root.S88SynthIcons = { of, ofPatch, ofOp, all: T };

@@ -1,0 +1,15 @@
+A person who presses Another until these are bars to use
+  frogs  89 of 96   6.0 s   not leaps 2, not beat 5
+  tide   91 of 96   5.9 s   not beat 5
+  purl   96 of 96   5.6 s   
+  proof  85 of 96   6.3 s   not beat 11
+A person who moves a thing: how often it does what moving it promises
+  frogs  a frog put beside another leaves it room               93 of 96   6.2 s
+  frogs  a heron, and fewer call in its bar                     96 of 96   6.2 s
+  tide   a rock halfway up is struck more than one at the top   96 of 96   6.2 s
+  tide   and more than one at the bottom                        96 of 96   6.2 s
+  tide   a wave sent is heard                                   96 of 96   6.2 s
+  purl   a stitch dropped is a rest                             96 of 96   6.2 s
+  purl   a loop moved moves the tune                            96 of 96   6.2 s
+  proof  a line struck out is another                           96 of 96   6.2 s
+  proof  and the axiom is where it was                          96 of 96   6.2 s

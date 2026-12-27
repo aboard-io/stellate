@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "Lanes.h"
 #include "SingerPhrase.h"
 #include "ScorePlayer.h"
 #include "BowedModels.h"
@@ -83,7 +84,13 @@ constexpr int numPartials = 16; // ADDITIVE: the drawn partials' amplitudes, 0..
 enum PdShape { PD_SAW, PD_SQUARE, PD_PULSE, PD_DOUBLESINE, PD_SAWPULSE, PD_RESO1, PD_RESO2, PD_RESO3, PD_COUNT };
 enum PluckExcite { PL_NOISE, PL_SOFT, PL_PICK, PL_BOWED, PL_COUNT };
 enum DrumModel { DR_KICK808, DR_KICK909, DR_SNARE808, DR_SNARE909, DR_TOM, DR_CONGA, DR_RIM, DR_CLAP, DR_CLOSEDHAT, DR_OPENHAT, DR_CYMBAL, DR_COWBELL,
-    DR_CLAVES, DR_MARACAS, DR_TOM909, DR_RIM909, DR_CLAP909, DR_HAT909, DR_OPEN909, DR_CRASH, DR_RIDE, DR_COUNT };
+    DR_CLAVES, DR_MARACAS, DR_TOM909, DR_RIM909, DR_CLAP909, DR_HAT909, DR_OPEN909, DR_CRASH, DR_RIDE,
+    // the machines of docs/CLONES.md (DrumsMore.cpp), in their order there
+    DR_FLY_KICK, DR_FLY_SNARE, DR_FLY_TOM, DR_FLY_CLOSED, DR_FLY_OPEN, DR_FLY_CYMBAL,
+    DR_SB_KICK, DR_SB_SNARE, DR_SB_RIM, DR_SB_HAT, DR_SB_CYMBAL, DR_SB_MARACAS, DR_SB_CLAVES, DR_SB_COWBELL, DR_SB_BONGO, DR_SB_TAMB, DR_SB_GUIRO, DR_SB_METAL,
+    DR_JQ_KICK, DR_JQ_SNARE, DR_JQ_TOM, DR_JQ_WOOD, DR_JQ_SHAKER, DR_JQ_CYMBAL, DR_JQ_BELL,
+    DR_LG_KICK, DR_LG_SNARE, DR_LG_CLAP, DR_LG_CLOSED, DR_LG_OPEN, DR_LG_TOM, DR_LG_STICK, DR_LG_BELL, DR_LG_CONGA, DR_LG_CABASA, DR_LG_TAMB, DR_LG_CRASH, DR_LG_RIDE,
+    DR_CS_KICK, DR_CS_SNARE, DR_CS_TOM, DR_CS_CLOSED, DR_CS_OPEN, DR_CS_CYMBAL, DR_COUNT };
 // the singers (spec section 21, "Voice types"): the classic four, ROBOT and WHISPER, then the characters (roadmap 14.3)
 enum VoiceType { VT_BASS, VT_TENOR, VT_ALTO, VT_SOPRANO, VT_ROBOT, VT_WHISPER, VT_CHILD, VT_OLDMAN, VT_OLDWOMAN, VT_GIANT,
                  VT_CHIPMUNK, VT_DIVA, VT_MONK, VT_GHOST, VT_BREATHER, VT_GOBLINS, VT_COCAINE, VT_LUTEFISK, VT_PRIMASOW,
@@ -1249,6 +1256,7 @@ struct Song {
     // send is opened as it plays). busAt: a bus's place in it. What goes to a bus that was mixed before it is not played
     int busOrder[numBuses] = {}, busAt[numBuses] = {};
     void orderBuses();
+    std::vector<SongLane> autos; // the song's automation, as places that it moves (Lanes.h)
     bool feeds(int from, int to) const { return to >= 0 && to < nBuses && busAt[to] > busAt[from]; } // (bus from can be heard in bus to)
     int outOfBus(int b) const { const int o = buses[size_t(b)].out; return o >= 1 && o <= nBuses && feeds(b, o - 1) ? o : 0; }
     int outOf(const Track& t) const { return t.out >= 1 && t.out <= nBuses ? t.out : 0; } // a bus the song has, else 0
@@ -1315,7 +1323,7 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
 // the designs (song.micro) and the sets (song.tables) at those places read again: a rack's knob. False: read it all
 bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, const std::vector<int>& sets);
 // those parts of the song read again: whole tracks, the shared effects, the chords. False: read it all
-bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool buses, bool progs);
+bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool buses, bool progs, bool lanes = false);
 // those tracks' patterns read again: a note drawn, moved or taken out. False: read it all
 bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
 void pluckStrings(Song& s); // after either: the plucked sounds the notes ask for

@@ -1,0 +1,53 @@
+# An anvil on a rope. A drum winds it up over a pulley, click by click, and then lets go.
+# @title Anvil
+# @about An anvil on a rope. A drum winds it up over a pulley, click by click, and then lets go.
+thing anvil v1
+  knob EVERY = 60
+  knob AT = 0
+  knob HIGH = 50
+  knob WEIGHT = 50
+  knob REACH = 27
+  knob LOOSE = 0
+  knob NOISE = 55
+  knob THREES = 0
+  knob WAITS = 0
+  native anvil
+  stands 19 19 178
+  weighs 30000
+  gear 16 3.6 6 alone
+  solid cylinder 0 0 6 2.4 171
+  solid cylinder -5 0 14 3.6 7
+  solid box -2.6 0 88 6 2 88
+  price 0.5
+  control EVERY "Every" choice 0 5 "" "How often it falls."
+  mark EVERY 0 "A bar"
+  mark EVERY 20 "2 bars"
+  mark EVERY 40 "4 bars"
+  mark EVERY 60 "8 bars"
+  mark EVERY 80 "16 bars"
+  mark EVERY 100 "32 bars"
+  control AT "When" linear 0 100 "%" "How far through that time it lands."
+  control HIGH "Hangs" linear 10 62 "cm" "How far it falls. Four times as high is twice as fast."
+  control WEIGHT "Weighs" exp 2 40 "kg" "How heavy it is."
+  control REACH "Reaches" linear 14 90 "cm" "How far in front of it that is."
+  control LOOSE "Loose" linear 0 100 "%" "It comes late, each time by another amount."
+  control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."
+  switch THREES "In threes" "It counts three where there would be four: for a waltz."
+  switch WAITS "Waits for a knock" "It goes off when something hits the table, and then winds itself up again."
+  main HIGH
+  group "When" EVERY AT THREES LOOSE WAITS
+  group "Blow" HIGH WEIGHT REACH
+  group "Sound" NOISE
+  out "Its iron"
+  belt 0 0 11 1.6
+  handle HIGH up
+  handle REACH across
+  preset "A small one" WEIGHT 0 HIGH 30 EVERY 40
+  preset "A blacksmith's" WEIGHT 77 HIGH 60 EVERY 60
+  preset "All the way up" WEIGHT 100 HIGH 100 EVERY 80
+  preset "One knock is enough" WAITS 100 WEIGHT 60 HIGH 70
+  when knocked "Nothing, unless it waits for one. Then the rope runs out."
+  when blown "Nothing. It is an anvil."
+  when wet "Nothing. It is an anvil."
+  when tied "A belt or a wheel winds it up, and says how often it falls."
+  when alone "A weight inside turns it with the song. It is another anvil."

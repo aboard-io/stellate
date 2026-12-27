@@ -30,7 +30,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, f) => a + (
 /** two reports, the newer last: { st, at } */
 let older = null, newer = null;
 function hear(now) {
-  if (M.status && M.status !== newer?.st) { older = newer; newer = { st: M.status, at: now }; }
+  const s = M.status;
+  // (what is read here is kept as it was: a member that changes later is another object, ui/status.js)
+  if (s && s !== newer?.of) { older = newer; newer = { of: s, at: now, st: { pool: s.pool, lfoNow: s.lfoNow, filtPos: s.filtPos, mix: { insertNow: s.mix?.insertNow } } }; }
 }
 /** the engine is telling: one that has gone to sleep leaves its last report behind */
 const tells = now => !!newer && now - newer.at < LATE;
@@ -218,6 +220,21 @@ function scan() {
   wake();
 }
 
+/** The page has other controls than it had? These lists are the browser's own and always as the page is, so it is told by comparing them,
+ *  while the page is awake: nobody watches the document. Called too as the page is made again, so that its marks are there before it is seen */
+const LISTS = ['rg', 'rg-strip', 'fs-grip', 'fxp'].map(c => document.getElementsByClassName(c)), had = LISTS.map(() => /** @type {Element[]} */ ([]));
+function renewed() {
+  if (!g || !M.song) return;
+  let other = false;
+  LISTS.forEach((now, i) => {
+    const was = had[i], n = now.length;
+    let same = was.length === n;
+    for (let k = 0; same && k < n; ++k) same = now[k] === was[k];
+    if (!same) { had[i] = [...now]; other = true; }
+  });
+  if (other) scan();
+}
+
 // ======================================================================= the one loop
 /** the next, a beat after the last: by a timer, for a frame that is asked for is put on the screen whatever is in it */
 const later = () => { waits = W.setTimeout(() => { waits = 0; due ||= requestAnimationFrame(frame); }, BEAT - 4); };
@@ -252,11 +269,7 @@ function start(page) {
   for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) W.addEventListener(e, stir, { capture: true, passive: true });
   document.addEventListener('visibilitychange', stir);
   still.addEventListener('change', () => { dirty = true; scan(); wake(); });
-  // (a page that is made again has its marks before it is seen)
-  const kind = KINDS.map(q => q[0]).join(', ');
-  new MutationObserver(list => {
-    if (list.some(q => [...q.addedNodes].some(e => e.nodeType === 1 && (e.matches(kind) || e.querySelector(kind))))) scan();
-  }).observe(document.body, { childList: true, subtree: true });
+  W.S88Frames.each(renewed);
   W.S88Doc.listeners.push((why, ops, recorded, more) => {
     if (more?.played) return;
     const now = written();
@@ -272,7 +285,7 @@ function start(page) {
 const rests = () => still.matches || performance.now() - hand > REST;
 const KEYS = ['pos', 'posY', 'posZ'];
 W.S88ModLive = {
-  start, wake, RANDOM, spent,
+  start, wake, renewed, RANDOM, spent,
   get still() { return still.matches; },
   lfo: (t, pad, i, now) => sound(t, pad, now)[i],
   each(e, go) {

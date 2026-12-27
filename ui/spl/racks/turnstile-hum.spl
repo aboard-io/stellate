@@ -1,0 +1,12 @@
+# TURNSTILE HUM
+# Run from an empty machine: node tools/spl.js ui/spl/racks/turnstile-hum.spl
+# @icon T_OSC
+# @title Turnstile Hum
+# @about What the machine does when nobody comes.
+use "classics"
+
+track.select t=1
+turnstile(rack("TURNSTILE HUM"), {share: 0, octave1: 0, octave2: 0, octave3: 1, octave4: 1, wave1: 3, wave2: 3, wave3: 0, wave4: 0, freq4: 7, cutoff: 240, emphasis: 0.4, contour: 0.05, attack: 2, loud_attack: 1, loud_sustain: 1, loud_let_go: 2.4, noise: 0.14, unwell: 1, follow: 0})
+patch.value key="gain" value=5.20
+pattern.len value=32
+note.add notes=chords(36, [[0, 15, [0]], [16, 15, [-2]]])

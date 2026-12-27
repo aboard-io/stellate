@@ -1207,6 +1207,7 @@
       ],
       "exports": [
         "acid",
+        "chandelier",
         "chords",
         "classic",
         "drone_lab",
@@ -1217,10 +1218,29 @@
         "orrery",
         "orrery_moved",
         "orrery_movers",
+        "promenade",
         "quintet",
+        "sextant",
+        "sided",
         "silverfish",
+        "turnstile",
+        "vespers",
         "walnut",
         "wave_cube"
+      ]
+    },
+    "modular/complex": {
+      "uses": [
+        "racks",
+        "classics"
+      ],
+      "exports": [
+        "bellwether",
+        "brigade",
+        "complex_voice",
+        "roundelay",
+        "roundelays",
+        "spindrift"
       ]
     },
     "modular/east": {
@@ -1572,6 +1592,21 @@
         "sequencewing",
         "turn",
         "voicewing"
+      ]
+    },
+    "modular/monos": {
+      "uses": [
+        "racks",
+        "classics"
+      ],
+      "exports": [
+        "basement",
+        "cricket",
+        "mono",
+        "snapper",
+        "tandem",
+        "taproot",
+        "triphammer"
       ]
     },
     "modular/racks": {
@@ -4848,6 +4883,12 @@
       "s",
       "value"
     ],
+    "drum.beat": [
+      "hits",
+      "len",
+      "shuffle",
+      "value"
+    ],
     "drum.clear": [
       "pad",
       "value"
@@ -4905,6 +4946,19 @@
     ],
     "drum.sound": [
       "pad",
+      "value"
+    ],
+    "drum.step": [
+      "pad",
+      "s",
+      "p",
+      "r",
+      "value"
+    ],
+    "drum.tune": [
+      "pad",
+      "s",
+      "semis",
       "value"
     ],
     "drum.velocity": [
@@ -5345,6 +5399,32 @@
       "k",
       "id",
       "i",
+      "value"
+    ],
+    "frogs.add": [
+      "x",
+      "y",
+      "note",
+      "value"
+    ],
+    "frogs.calm": [
+      "value"
+    ],
+    "frogs.heron": [
+      "bar",
+      "x",
+      "y",
+      "value"
+    ],
+    "frogs.place": [
+      "frog",
+      "x",
+      "y",
+      "note",
+      "value"
+    ],
+    "frogs.take": [
+      "frog",
       "value"
     ],
     "game.make": [
@@ -7775,6 +7855,57 @@
       "p",
       "value"
     ],
+    "proof.axiom": [
+      "t",
+      "value"
+    ],
+    "proof.because": [
+      "line",
+      "why",
+      "value"
+    ],
+    "proof.clean": [
+      "value"
+    ],
+    "proof.note": [
+      "step",
+      "value"
+    ],
+    "proof.rest": [
+      "line",
+      "on",
+      "and",
+      "value"
+    ],
+    "proof.strike": [
+      "line",
+      "value"
+    ],
+    "purl.cast": [
+      "t",
+      "value"
+    ],
+    "purl.chart": [
+      "value"
+    ],
+    "purl.drop": [
+      "stitch",
+      "row",
+      "value"
+    ],
+    "purl.mend": [
+      "value"
+    ],
+    "purl.note": [
+      "stitch",
+      "value"
+    ],
+    "purl.stitch": [
+      "row",
+      "stitch",
+      "kind",
+      "value"
+    ],
     "rack.apart": [
       "name",
       "value"
@@ -9188,6 +9319,17 @@
       "slot",
       "value"
     ],
+    "tabletop.roll": [
+      "slot",
+      "track",
+      "notes",
+      "name",
+      "length",
+      "again",
+      "pedal",
+      "t",
+      "value"
+    ],
     "tabletop.use": [
       "t",
       "preset",
@@ -9445,6 +9587,31 @@
       "value"
     ],
     "theory.why": [
+      "value"
+    ],
+    "tide.add": [
+      "x",
+      "y",
+      "note",
+      "value"
+    ],
+    "tide.calm": [
+      "value"
+    ],
+    "tide.place": [
+      "rock",
+      "x",
+      "y",
+      "note",
+      "value"
+    ],
+    "tide.surge": [
+      "bar",
+      "step",
+      "value"
+    ],
+    "tide.take": [
+      "rock",
       "value"
     ],
     "track.add": [

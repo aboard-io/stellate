@@ -1,0 +1,135 @@
+{
+  "id": "synth/analog/tandem",
+  "title": "Tandem",
+  "sentence": "Two oscillators on one frame: hold two keys, and each takes its own.",
+  "sound": "page:tandem",
+  "chain": {
+    "makes": "Two oscillators. The first sets the second back each time it comes round.",
+    "shapes": "One filter of three to choose from, with one envelope.",
+    "stands": "Two notes at the most, through one filter, dry."
+  },
+  "play": {
+    "keys": [
+      "C3",
+      "G3",
+      "C4"
+    ],
+    "how": "Hold a low key and play over it. Let go of one and both go back to the other."
+  },
+  "question": "Two keys, one filter: when the second note comes in, what happens to the first?",
+  "defines": [
+    {
+      "what": "One that sets the other back",
+      "listen": "A hard edge rides over the note. The second oscillator is started again in the middle of its turn, so the two are one sound.",
+      "on": "makes",
+      "remove": {
+        "lock": 0
+      },
+      "then": "They ride apart. It is two notes that do not agree, and it is rough where it was hard.",
+      "measure": {
+        "name": "hiss",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "An envelope that pushes",
+      "listen": "It opens with a shout and settles.",
+      "on": "shapes",
+      "remove": {
+        "env": 0
+      },
+      "then": "Nobody pushes. The note stays at the foot of the hill.",
+      "measure": {
+        "name": "change",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A hill that ends in a cliff",
+      "listen": "The top is cut off, and the cut comes down as the note goes on.",
+      "on": "shapes",
+      "remove": {
+        "cutoff": 1
+      },
+      "then": "There is no hill. Everything goes past from start to end, and it is harsh.",
+      "measure": {
+        "name": "change",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Rung",
+      "say": "The two are multiplied and nothing else is heard of them.",
+      "set": {
+        "ring": 1,
+        "lock": 0,
+        "tune2": 0.68
+      }
+    },
+    {
+      "name": "Far apart",
+      "say": "Two octaves between the riders.",
+      "set": {
+        "lock": 0,
+        "tune2": 1
+      }
+    },
+    {
+      "name": "Singing",
+      "say": "The ladder rings by itself.",
+      "set": {
+        "res": 1
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/model-d",
+      "why": "what it was up against"
+    },
+    {
+      "to": "synth/modular/arp2600",
+      "why": "the same house, with cables"
+    },
+    {
+      "to": "synth/analog/snapper",
+      "why": "one key, and two filters"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "ARP brought out the Odyssey in 1972, smaller and cheaper than its rival. It was one of the first that could play two notes at once.",
+        "sure": "told",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Its filter was changed twice in eight years: two stages at first, then two kinds of four.",
+        "sure": "told",
+        "from": [
+          0,
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia",
+        "title": "ARP Odyssey",
+        "year": 2026,
+        "where": "en.wikipedia.org"
+      },
+      {
+        "by": "MusicRadar",
+        "title": "Why does everyone love the ARP Odyssey?",
+        "year": 2026,
+        "where": "musicradar.com"
+      }
+    ],
+    "inferred": "The three filters are made from their published plans, each trimmed to sing in tune. How the last one bends was chosen. The pages named were read only as summaries from a search, not opened."
+  }
+}

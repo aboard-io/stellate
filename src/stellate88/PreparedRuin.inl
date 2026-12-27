@@ -1,0 +1,184 @@
+// The sums of PreparedRuin.h. Taken in by PreparedStrings.cpp, at its end, and by nothing else.
+namespace s88 {
+namespace prepared {
+namespace {
+inline float tiny(float x) { return std::fabs(x) < 1e-20f ? 0.f : x; }
+inline float some(uint32_t x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return float(x >> 8) * (1.f / 16777216.f); }
+}
+static_assert(Ruin::MANY == KEYS);
+
+void Ruin::provision(Strings& s) {
+    size_t size = 0;
+    for (const auto& q : s.k) size += size_t(q.P) * Strings::GROUPS * 2;
+    mem.assign(size, 0.f);
+    float* m = mem.data();
+    for (int i = 0; i < KEYS; ++i) {
+        const auto& q = s.k[i];
+        const size_t n = size_t(q.P) * Strings::GROUPS;
+        turn[i] = m; m += n; stay[i] = m; m += n;
+        for (int g = 0; g < Strings::GROUPS; ++g) for (int p = 0; p < q.P; ++p) { const float a = q.br[g][p], b = q.bi[g][p]; turn[i][g * q.P + p] = std::atan2(b, a); stay[i][g * q.P + p] = std::sqrt(a * a + b * b); }
+        now[i] = Worn {}; left[i] = q.S;
+    }
+    lowK = float(1 - s88m::exp(-2 * PI * 210 / s.sr));
+    crack = 0;
+    reset();
+}
+void Ruin::reset() {
+    for (Whip& a : whips) a.key = -1;
+    for (Lash& a : lashes) a.key = -1;
+    spent = bang = clap = low[0] = low[1] = 0; leap = ticks = 0;
+}
+
+// each string's partials turn as much slower or faster as it has gone out of tune; what swings sideways goes with their mean
+void Ruin::retune(Strings& s, int i) {
+    auto& q = s.k[i];
+    float mean = 0;
+    for (int j = 0; j < q.S; ++j) if (!gone(i, j)) mean += now[i].cents[j] / float(std::max(1, left[i]));
+    for (int g = 0; g < Strings::GROUPS; ++g) {
+        if (g < STRINGS && (g >= q.S || gone(i, g))) continue;
+        const float by = s88m::exp2((g < STRINGS ? now[i].cents[g] : mean) / 1200);
+        for (int n = 0; n < q.P; ++n) { const float a = std::min(turn[i][g * q.P + n] * by, 3.f), m = stay[i][g * q.P + n]; q.br[g][n] = m * s88m::cos(a); q.bi[g][n] = m * s88m::sin(a); }
+    }
+}
+void Ruin::worn(Strings& s, int key, const Worn& w) {
+    const int i = key - LOW;
+    if (i < 0 || i >= KEYS || mem.empty() || now[i] == w) return;
+    const Worn was = now[i];
+    now[i] = w;
+    left[i] = 0;
+    for (int j = 0; j < s.k[i].S; ++j) left[i] += !gone(i, j);
+    if (was.cents[0] != w.cents[0] || was.cents[1] != w.cents[1] || was.cents[2] != w.cents[2] || was.gone != w.gone) { retune(s, i); s.turns(s.k[i]); }
+    if (was.over != w.over || was.at != w.at) wires(s, i);
+}
+void Ruin::wires(Strings& s, int i) {
+    const int object = -100 - i;
+    for (auto& p : s.part) if (p.n && p.object == object) { const int on = s.ports[p.first].key; p.n = 0; s.leans(on); }
+    const int next = i + now[i].over;
+    if (!now[i].over || next < 0 || next >= KEYS) return;
+    int many = 0;
+    for (const auto& p : s.part) many += p.n && p.object <= -100;
+    auto* p = many < WIRES ? s.spare() : nullptr;
+    if (!p) return;
+    const Made& made = MADE[WIRE];
+    p->object = object; p->what = WIRE; p->x = now[i].at;
+    p->kg = made.kg; p->turn = made.turn; p->k = made.k; p->back = made.back; p->spring = made.spring; p->drag = made.drag;
+    const int S = s.k[next].S;
+    for (int j = 0; j < S; ++j) s.port(*p, next, j, std::clamp(now[i].at, 0.05f, 0.95f), float(made.wide), (float(j) - float(S - 1) / 2) * float(APART[next >= 41 - LOW]));
+    s.ready(*p); s.leans(next);
+}
+
+void Ruin::snap(Strings& s, int key, int one, float how, uint32_t n) {
+    const int i = key - LOW;
+    if (i < 0 || i >= KEYS || mem.empty() || one < 0 || one >= s.k[i].S || gone(i, one)) return;
+    auto& q = s.k[i];
+    s.wake(q); q.act = q.P;
+    how = std::clamp(how, 0.2f, 1.f);
+    // seven hundred newtons let go of the bridge at once
+    const double T = q.o.key.T;
+    how /= 1 + 1.6f * spent; spent += 1;
+    bang = std::min(22.f, bang + float(T * 0.012) * how); bangs = float(q.o.board * q.o.gain * 0.5);
+    for (int j = 0; j < Strings::CASE; ++j) s.cIn[j] += float((j < 5 ? 0.03 : 0.012) * T * q.o.gain * q.o.knock[j]) * how;
+    s.ring = 1.5;
+    for (Whip& a : whips) if (a.key < 0) {
+        a = { i, one, 0, int((0.10 + 0.08 * some(n * 31u + 977u)) * s.sr) };
+        for (int p = 0; p < std::min(q.P, 40); ++p) q.zi[one][p] += 0.5e-3f * how * (some(n * 31u + (20 + uint32_t(p)) * 977u) - 0.3f) / (1 + 0.8f * float(p));
+        break;
+    }
+    lash(s, i, one, how, n);
+}
+void Ruin::lash(Strings& s, int i, int one, float how, uint32_t n) {
+    uint32_t x = n * 7919u + uint32_t(one) * 101u + 3u;
+    const auto next = [&] { x ^= x << 13; x ^= x >> 17; x ^= x << 5; return float(x >> 8) * (1.f / 16777216.f); };
+    for (int j = 0; j < 4; ++j) for (Lash& a : lashes) if (a.key < 0) {
+        const int to = i + int((next() - 0.5f) * 13);
+        const float at = 0.15f + 0.7f * next(), speed = (3.5f + 3 * next()) * how / (1 + 0.5f * float(j));
+        if (to >= 0 && to < KEYS && to != i) a = { to, int((0.012f + 0.05f * float(j) * (0.6f + next())) * float(s.sr)), at, 0.8f + 2 * next(), speed };
+        break;
+    }
+}
+// its pitch falls away with its tension
+void Ruin::whip(Strings& s, Whip& w) {
+    auto& q = s.k[w.key];
+    const float u = float(w.t) / float(w.secs);
+    if (u >= 1 || !gone(w.key, w.s)) {
+        std::fill_n(q.zr[w.s], q.P, 0.f); std::fill_n(q.zi[w.s], q.P, 0.f);
+        if (gone(w.key, w.s)) { std::fill_n(q.pr[w.s], q.P, 0.f); std::fill_n(q.pi[w.s], q.P, 0.f); }
+        w.key = -1; return;
+    }
+    const float by = s88m::exp2(-3.2f * u), fall = s88m::exp(-float(s.h) * (12 + 90 * u));
+    for (int n = 0; n < std::min(q.P, 40); ++n) { const float a = turn[w.key][w.s * q.P + n] * by; q.pr[w.s][n] = fall * s88m::cos(a); q.pi[w.s][n] = fall * s88m::sin(a); }
+    w.t += 16;
+}
+void Ruin::control(Strings& s) {
+    if (leap > 0) leap -= 16;
+    if (spent > 0 && (spent *= 0.9985f) < 0.01f) spent = 0; // (gone by in a quarter of a second)
+    for (Whip& a : whips) if (a.key >= 0) whip(s, a);
+    for (Lash& a : lashes) if (a.key >= 0 && (a.wait -= 16) <= 0) { s.drop(a.key + LOW, a.at, a.grams, a.speed); a.key = -1; }
+    if (++ticks % 16) return;
+    // (a string without its damper rings for minutes, and its high partials would get so small that they are slow)
+    for (int i = 0; i < KEYS; ++i) if (!now[i].damper && s.k[i].on) { auto& q = s.k[i]; for (int g = 0; g < Strings::GROUPS; ++g) for (int n = 0; n < q.act; ++n) if (std::fabs(q.zr[g][n]) + std::fabs(q.zi[g][n]) < 1e-15f) q.zr[g][n] = q.zi[g][n] = 0; }
+}
+
+bool Ruin::mute(Strings& s, int i, float how) {
+    if (left[i] && now[i].hammer) return false;
+    const auto& o = s.k[i].o;
+    const float t = float(o.gain) * how * how * (now[i].hammer ? 26 : 9);
+    for (int j = 0; j < Strings::CASE; ++j) s.cIn[j] += t * float(o.knock[j]);
+    s.ring = std::max(s.ring, 0.4);
+    return true;
+}
+void Ruin::meets(int i, double* hit, int many, double& K, double& mu, double& kg) const {
+    if (const double bare = now[i].bare; bare > 0) { K *= s88m::pow(10.0, bare * 1.9); mu *= 1 - 0.7 * bare; kg *= 1 - 0.3 * bare; } // (worn down to the wood)
+    if (!now[i].gone) return;
+    double all = 0;
+    for (int j = 0; j < many; ++j) all += hit[j] = gone(i, j) ? 0 : hit[j];
+    for (int j = 0; j < many; ++j) hit[j] = all > 1e-3 ? hit[j] / all : gone(i, j) ? 0 : 1. / std::max(1, left[i]); // (moved over, and what is left is where the hammer is not: it brushes it)
+}
+
+void Ruin::jolt(Strings& s, float how) {
+    if (mem.empty()) return;
+    how = std::clamp(how, 0.f, 1.f);
+    leap = std::max(leap, int((0.05 + 0.22 * how) * s.sr));
+    const auto& deep = s.k[46 - LOW].o;
+    bang = std::min(60.f, bang + 12 * how); bangs = float(deep.board * deep.gain * 0.6);
+    for (int j = 0; j < Strings::CASE; ++j) s.cIn[j] += how * (j < 5 ? 14 : 5) * float(deep.gain * deep.knock[j]);
+    uint32_t x = 77777u + uint32_t(how * 1000);
+    for (int i = 0; i < KEYS; ++i) {
+        auto& q = s.k[i];
+        if (!left[i]) continue;
+        s.wake(q); q.act = q.P;
+        for (int j = 0; j < q.S; ++j) for (int n = 0; n < std::min(q.P, 24); ++n) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; if (!gone(i, j)) q.zi[j][n] += how * 0.045e-3f * (float(x >> 8) * (1.f / 8388608.f) - 1) / (float(1 + n) * (1 + 0.12f * float(n)) * (i > 50 ? 2.f : 1.f)); }
+    }
+    s.ring = 2;
+    s.shake(how);
+}
+void Ruin::tap(Strings& s, float how) {
+    if (mem.empty()) return;
+    const auto& mid = s.k[66 - LOW].o;
+    for (int j = 2; j < Strings::CASE; ++j) s.cIn[j] += how * float(mid.gain * mid.knock[j]);
+    s.ring = std::max(s.ring, 0.3);
+}
+
+void Ruin::board(Strings& s, float how) {
+    const piano::OpenBoard B = piano::openBoard();
+    for (int j = 0; j < Strings::BOARD; ++j) {
+        const double lower = 1 - how * (0.10 + 0.22 * double((j * 37) % 12) / 12), w = 2 * PI * B.hz[j] * lower / s.sr, r = j < B.modes ? s88m::pow(10.0, -3 / (std::max(B.t60[j] * (1 - 0.7 * how), 0.01) * s.sr)) : 0;
+        s.gA1[j] = float(2 * r * s88m::cos(w)); s.gA2[j] = float(-r * r); s.gB[j] = j < B.modes ? float(B.level[j] * s88m::sin(w) / s.sr) : 0.f;
+    }
+}
+void Ruin::cracked(Strings& s, float how) {
+    how = std::clamp(how, 0.f, 1.f);
+    if (mem.empty() || (std::fabs(how - crack) < 0.01f && (how > 0) == (crack > 0))) return;
+    crack = how; board(s, how);
+}
+// the edges touch when the board swings one way: a buzz, and a clap as they meet
+float Ruin::buzz(Strings& s, float x) {
+    const float over = x - (0.20f - 0.17f * crack);
+    if (over > 0 && clap <= 0) for (int j = 3; j < Strings::CASE; ++j) s.cIn[j] += std::min(0.5f, over) * crack * 0.8f;
+    clap = over;
+    return over > 0 ? over * 0.75f * crack : 0;
+}
+void Ruin::thin(float* o) { for (int c = 0; c < 2; ++c) { low[c] = tiny(low[c] + lowK * (o[c] - low[c])); o[c] -= 0.72f * crack * low[c]; } }
+
+} // namespace prepared
+} // namespace s88

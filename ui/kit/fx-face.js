@@ -495,7 +495,7 @@ function face(host, o = {}) {
     ctx.choose(0);
   } else if (parts) {
     const b = root.S88Furnace.board({ ctx, sheet, h, control: k => control(ctx, k, 'S'), shown, hears: () => hears(ctx) });
-    tabs = b.tabs; display = b.display; row.replaceWith(b.row); part = b.row; wider.hidden = true;
+    display = b; part = null; wider.hidden = true; // (its parts first, right under the picture)
   } else row.append(...sheet.out.map((k, i) => add(control(ctx, k, i === 0))));
   if (!bank && !parts && sheet.input) row.append(add(hears(ctx)));
   const back = o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-back'), onclick: () => close(true) }, h('span', { class: 'ff-back', 'aria-hidden': 'true' }));

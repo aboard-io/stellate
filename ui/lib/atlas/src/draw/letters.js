@@ -253,6 +253,8 @@ function letters(type, o) {
 
   return {
     run, over,
+    /** some words of this frame are still to come */ get short() { return short; },
+    /** a small picture is there in a size @param {string} key its width, its height and its address */ has: key => got.has(key),
     /** @param {number} pages of words that are being drawn, which may not go meanwhile */ hold(pages) { held = pages; },
     /** a letter with colors of its own, for a size in px @param {string} text @param {number} weight @param {number} px */
     emoji(text, weight, px) {

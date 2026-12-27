@@ -1,0 +1,50 @@
+// The clavinet with its lid off (ui/table/things/clavinet, src/stellate88/table/Clavinet.h; its strings: src/stellate88/StruckKeys.cpp).
+//   node tests/table/clavinet.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { standard, start, table, change, rms, peak, same, T, SR } from './harness.mjs';
+
+standard('clavinet', { note: 48, silent: {} });
+const K = T.kind('clavinet'), at = (set = {}, more = []) => T.state({ ...table([['clavinet', 0, 0, set], ['out', 80, 0], ...more], [[0, 0, 1, 0, 100, 0]]), from: 'KEYS', chosen: 0 });
+const hand = (e, what, key, along, how) => e.call('tabletopHand', 0, 0, 0, what, key, along, how), more = e => Array.from(e.status().tabletop.more).slice(1, 61), down = e => more(e).flatMap((b, i) => (b & 64 ? [29 + i] : []));
+const db = (x, a, b) => 20 * Math.log10(rms(x, Math.round(a * SR), Math.round(b * SR)) + 1e-9), over = (x, f) => { const k = Math.exp(-2 * Math.PI * f / SR), L = new Float32Array(x.L.length); let l = 0; for (let i = 0; i < L.length; ++i) { l = x.L[i] + (l - x.L[i]) * k; L[i] = x.L[i] - l; } return db({ L, R: L }, 0.02, 0.4) - db(x, 0.02, 0.4); };
+/** how much of one pitch there is */
+const much = (x, hz, a, b) => { let c = 0, s = 0; for (let i = Math.round(a * SR); i < b * SR; ++i) { c += x.L[i] * Math.cos(2 * Math.PI * hz * i / SR); s += x.L[i] * Math.sin(2 * Math.PI * hz * i / SR); } return Math.hypot(c, s); }, hz = n => 440 * 2 ** ((n - 69) / 12);
+const played = async (set = {}, n = 48, v = 100, secs = 1) => { const e = await start(at(set), { note: null }); e.call('noteOn', 0, n, v); return e.render(secs); };
+
+test('its sixty keys are the sixty notes it has, in tune, and the key that is played goes down', async () => {
+  for (const n of [29, 53, 88]) { const e = await start(at(), { note: null }); e.call('noteOn', 0, n, 100); const b = e.render(0.6); const h = Math.ceil(170 / hz(n)) * hz(n); assert(much(b, h, 0.1, 0.5) > much(b, h * 1.04, 0.1, 0.5) * 3, 'note ' + n); assert.deepEqual(down(e), [n]); e.call('noteOff', 0, n); e.render(0.1); assert.deepEqual(down(e), []); }
+  const e = await start(at(), { note: null }); e.call('noteOn', 0, 28, 100); e.call('noteOn', 0, 89, 100); assert(peak(e.render(0.3)) < 1e-4, 'no such keys');
+});
+test('the track plays it, and its keys move', async () => { const e = await start(at(), { notes: [[0, 40, 2], [4, 52, 2], [4, 59, 2]] }); e.render(0.1); assert.deepEqual(down(e), [40]); e.render(0.5); assert.deepEqual(down(e), [52, 59]); });
+test('the key let go, the yarn stops the string', async () => { const e = await start(at(), { note: null }); e.call('noteOn', 0, 45, 100); const a = db(e.render(0.4), 0.2, 0.4); e.call('noteOff', 0, 45); assert(db(e.render(0.6), 0.3, 0.5) < a - 60); });
+test('its switches: four for the tone, silent with all of them up, and two for the pickups', async () => {
+  const none = { SOFT: 0, MEDIUM: 0, TREBLE: 0, BRILLIANT: 0 }, only = []; for (const id of Object.keys(none)) only.push(over(await played({ ...none, [id]: 100 }), 1500)); for (let i = 1; i < 4; ++i) assert(only[i] > only[i - 1] + 1, only.map(x => x.toFixed(1)).join(' '));
+  assert(peak(await played(none)) < 1e-4); const p = []; for (const [BOTH, OTHER] of [[0, 0], [0, 100], [100, 0], [100, 100]]) p.push(await played({ BOTH, OTHER }, 53)); for (let i = 0; i < 4; ++i) for (let j = 0; j < i; ++j) { let d = 0; for (let k = 0; k < SR / 2; ++k) d = Math.max(d, Math.abs(p[i].L[k] - p[j].L[k])); assert(d > 0.01, `${i} and ${j}`); }
+});
+test('the mute slides in while a string rings, and it is shorter', async () => { const e = await start(at(), { note: null }), f = await start(at(), { note: null }); for (const q of [e, f]) { q.call('noteOn', 0, 41, 100); q.render(0.2); } change(e, at({ MUTE: 80 })); assert(db(e.render(0.8), 0.4, 0.7) < db(f.render(0.8), 0.4, 0.7) - 25); });
+test('a finger plucks a string: it rings if its key is down, and is a short knock if the yarn has it', async () => {
+  const e = await start(at(), { note: null }); e.render(0.1); assert.equal(hand(e, 'PLUCK', 45, 0.3, 0.7), true); const shut = e.render(0.8); assert(db(shut, 0, 0.05) > -45, 'heard'); assert(db(shut, 0.4, 0.7) < -80, 'and gone');
+  const f = await start(at(), { note: null }); f.call('noteOn', 0, 45, 60); f.render(0.5); hand(f, 'PLUCK', 45, 0.3, 0.7); assert(db(f.render(0.8), 0.4, 0.7) > -50, 'it rings on');
+});
+test('a finger that rests on a string stops it, until it is lifted', async () => { const go = async press => { const e = await start(at(), { note: null }); e.render(0.05); if (press) hand(e, 'FINGER', 45, 0.5, 0.6); e.render(0.05); if (press) assert(more(e)[16] & 128); e.call('noteOn', 0, 45, 100); return db(e.render(0.6), 0.3, 0.5); }; assert(await go(true) < await go(false) - 25); });
+test('things that fall on it: a ball that a wind blows off its bat is heard and seen where it lands; a blow on the case shakes what rings, and how hard is told', async () => {
+  const e = await start(at({}, [['ball', -36, 0, { BAT: 100, PUSH: 70 }], ['fan', -81, 0, { SPEED: 100, WEIGHT: 0 }]]), { note: null }), hit = new Set(); let loose = 0; for (let i = 0; i < 150; ++i) { e.render(0.03, [64]); const q = e.status().tabletop; loose = Math.max(loose, (q.loose || []).length); more(e).forEach((b, n) => { if (b & 127) hit.add(29 + n); }); }
+  assert(loose > 0, 'nothing was blown off'); assert(hit.size > 0 && hit.size < 30, 'it fell on ' + [...hit]);
+  const blow = async how => { const q = await start(at(), { note: null }); q.render(0.1); assert.equal(hand(q, 'HIT', 0, 0.5, how), true); return rms(q.render(0.4)); }, a = await blow(0.3), b = await blow(1); assert(a > 1e-5 && b > 1.5 * a, `${a} ${b}`);
+});
+test('from its keys it is the same to the last bit in blocks of any size', async () => { const o = { set: { MUTE: 20, TIP: 90, BOTH: 100 } }, go = async b => (await start(at(o.set), { notes: [[0, 40, 64], [0, 47, 64], [0, 52, 64], [0, 64, 64, 127]] })).render(2, b); const a = await go([128]); same(a, await go([32])); same(a, await go([128, 32, 256, 16])); });
+test('a key held until its string has died comes up when it is let go, with the song standing still', async () => {
+  for (const [kind, set, low, secs] of [['clavinet', { MUTE: 60 }, 29, 6], ['piano', {}, 21, 40]]) {
+    const t = T.state({ ...table([[kind, 0, 0, set], ['out', 80, 0]], [[0, 0, 1, 0, 100, 0]]), from: 'KEYS', chosen: 0 }), e = await start(t, { note: null, playing: false }), n = kind === 'piano' ? 84 : 64, down = () => e.status().tabletop.more[1 + n - low] & 64;
+    e.call('liveNoteOn', 0, n, 100); e.render(secs); assert(down(), kind + ' is held'); e.call('liveNoteOff', 0, n); e.render(0.5); assert(!down(), kind + ' is let go');
+  }
+});
+test('the look has the measures that the engine has, and the tips reach the anvil', async () => {
+  const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8'), cc = read('src/stellate88/ClavHarp.h') + read('src/stellate88/table/Clavinet.h'), js = read('ui/table/things/clavinet/look.js'), num = (s, k) => +new RegExp('\\b' + k + ' = (-?[\\d.]+)').exec(s)[1];
+  for (const k of ['FRONT', 'BACK', 'HINGE', 'OVER', 'TOP', 'LOW', 'APART', 'LONG', 'SHORT', 'STEEP', 'LESS']) assert.equal(num(cc, k), num(js, k), k); assert.equal(num(cc, 'ANVIL'), num(js, 'ANVIL')); assert.equal(K.strings.join(), '29,88');
+  const { Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.clavinet, [comes, gap] = L.tip; assert(comes > gap + 0.03 && comes < gap + 0.12, `the tip comes ${comes} down, over ${gap}`);
+  // no two strings meet, and all of them end inside the case
+  for (let k = 29; k <= 88; ++k) { const [x, z] = L.on(k, L.long(k) + 1.7); assert(x < 18.4 && Math.abs(z) < 58, 'string ' + k); if (k > 29) for (let cm = 0; cm < Math.min(L.long(k), L.long(k - 1)); ++cm) { const p = L.on(k - 1, cm), a = L.slant(k); assert((L.across(k) - p[1]) * Math.cos(a) - (-1 - p[0]) * Math.sin(a) > 0.1, `${k - 1} and ${k} at ${cm}`); } }
+});

@@ -40,6 +40,22 @@ function layerOf(op, k) {
   }
   return out;
 }
+/** the settings of an instrument that is one module of a rack (racks:bellwether), each by the name its unit gives it. LO, HI and NOW
+ *  are the engine's own */
+const machine = name => String(name).startsWith('racks:');
+const knobsOf = song => root.S88Hosts.params(song, 0).filter(q => !q.main && /\.i_[a-z0-9_]+\.v$/.test(q.key)).map(q => ({
+  name: q.key.replace(/^.*\.i_([a-z0-9_]+)\.v$/, '$1'), label: q.label, about: '', key: q.key, scale: q.scale, lo: q.min / q.scale, hi: q.max / q.scale, now: q.value / q.scale, def: q.def / q.scale }));
+function turn(song, set) {
+  for (const [name, value] of Object.entries(set)) {
+    const q = knobsOf(song).find(k => k.name === name);
+    if (!q) throw new Error('This instrument has no setting ' + name);
+    if (typeof value !== 'number' || value < q.lo - 1e-9 || value > q.hi + 1e-9) throw new Error(name + ' cannot be ' + value);
+    const { ops, error } = root.S88Hosts.setOps(song, 0, q.key, value * q.scale);
+    if (error) throw new Error(error);
+    song = O().applyAll(song, ops);
+  }
+  return song;
+}
 /** every place in a song's sound that NAME means: one in each layer that has it */
 function placesOf(song, name) {
   const patch = song.tracks[0].patch;
@@ -136,7 +152,8 @@ async function song(record, { set = {}, notes = null, len = 32, bpm = 120, gain 
     s = d.song;
     // (steps are part of the drawing: with one taken out, they are other notes)
     if (page.notes && !record.play.riff) { own = notes && notes.length ? d.tune.notes : notes; if (own) len = d.tune.len; }
-  } else s = put(await bare(record.sound), all);
+  } else if (machine(record.sound)) s = turn(await bare(record.sound), all);
+  else s = put(await bare(record.sound), all);
   s.bpm = bpm;
   const p = s.tracks[0].patterns[0];
   p.len = len;
@@ -153,6 +170,7 @@ async function settings(name, set = {}) {
     const sheet = root.S88SynthbookLab.sheetOf(page);
     return [...root.S88SynthbookLab.controls(page.id)].map(([k, c]) => ({ name: k, label: c.name, about: '', lo: 0, hi: 1, now: set[k] ?? sheet[k], flag: c.flag }));
   }
+  if (machine(name)) return knobsOf(turn(await bare(name), set));
   const s = put(await bare(name), set), seen = new Map();
   s.tracks[0].patch.ops.forEach((op, k) => {
     if (op.type === 'OFF') return;
@@ -160,7 +178,7 @@ async function settings(name, set = {}) {
   });
   return [...seen.values()].map(q => (q.choices ? { ...q, now: q.choices[q.now || 0] } : q));
 }
-const API = { settings, song, riff, keyOf, notesOf, pageOf, placesOf, bare };
+const API = { machine, settings, song, riff, keyOf, notesOf, pageOf, placesOf, bare };
 root.S88SynthbookPlay = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,12 @@
+# CRICKET RASP: The filter driven and the battery half gone: the rails do the rest.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cricket-rasp.spl
+# @icon T_OSC
+# @title Cricket Rasp
+# @about Everything it can do wrong, at once.
+use "monos"
+
+track.select t=1
+cricket(rack("CRICKET RASP"), {vol1: 1, vol2: 0.9, battery: 0.25, cutoff: 700, peak: 0.85, env: 0.4, decay1: 0.25, sustain1: 0.1})
+patch.value key="gain" value=-6.10
+pattern.len value=16
+note.add notes=acid(36, "0 0 . 12 0 . 3 0 0 . 0 10 . 7 5 3")
