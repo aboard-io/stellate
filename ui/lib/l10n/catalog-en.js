@@ -7358,6 +7358,7 @@ writing-which-notes = { $count ->
 writing-which-setting-to-move = Which setting moves
 writing-written-as = Written as
 library-this-song = This song
+library-did-not-load = The library did not load. Open it to try again
 library-select = Select { $name }
 library-put-in-scene = Add to this scene
 library-put-in-slot = Put in a clip slot

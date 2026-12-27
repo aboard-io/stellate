@@ -129,6 +129,7 @@ function layers(g) {
 let shelf = null;
 /** everything that can go in a scene, by shelf. The library's picture scripts are Loops */
 async function catalogue(g) {
+  if (g.browse) await g.browse.ready().catch(() => {});
   const all = (await VP().things()).map(t => ({ ...t, group: t.group.startsWith('Solids') ? 'Solids' : t.group })), lib = g.browse && g.browse.shelves.find(s => s.id === 'pictures');
   return (lib ? lib.families.flatMap(f => f.items.map(e => ({ id: e.id, label: e.name, group: 'Loops', words: [e.about || '', f.name], item: e }))) : []).concat(all);
 }

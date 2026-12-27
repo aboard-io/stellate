@@ -2,7 +2,8 @@
 // there asks for each. In the build:
 //   - a page's scripts are joined in the order it loads them, without their comments (slim.mjs), its styles too (bundle-*.js, bundle-*.css, beside the
 //     pages, so an address inside them means what it meant);
-//   - the small data a page asks for as it starts comes in packs (pack-*.bin), which its fetch() answers from;
+//   - the small data a page asks for as it starts comes in packs (pack-*.bin), which its fetch() answers from. A pack that is not for the
+//     start comes when a file of it is first asked for, and each is let go soon after: a file asked for again is fetched by itself;
 //   - what each line of a joined file is in ui/ goes in faults.json, for ui/faults.js to tell a fault by, and in a source map beside it;
 //   - everything is in a few larger packs (offline-*.bin) that the service worker unpacks into its cache.
 // The separate files are in the build as well: what is fetched later, a Worker's scripts, and a browser that cannot
@@ -19,15 +20,16 @@ const TYPES = /** @type {Record<string, string>} */ ({ html: 'text/html', js: 't
 const UI = path.resolve(import.meta.dirname, '../../ui');
 const typeOf = (/** @type {string} */ f) => TYPES[f.split('.').pop() || ''] || 'application/octet-stream';
 
-/** the data each page asks for as it starts. A page's packs come whole, so what is only sometimes wanted is not here.
- * @type {Record<string, RegExp>} */
+/** the data each page asks for as it starts, and what it asks for together later: the sounds (ui/drawers.js), and the library with the
+ * manual's contents. A pack comes whole, so what is only sometimes wanted is not here. @type {Record<string, RegExp>} */
 const PACKS = {
-  start: /^(genres|cast|samples|tables)\.json$|^kit\/fx-start\.json$|^os\/packages\.json$|^presets\/[\w-]+\.json$|^songs\/(index|river)\.json$|^cards\/(ddsp|player)-[\w-]+\.bin$/,
+  start: /^(cast|samples|tables)\.json$|^drawers\/(genres|studies)\.json$|^kit\/fx-start\.json$|^os\/packages\.json$|^presets\/(inserts|fx|grooves|mangles|consoles|mics|masters|speakers|habits)\.json$|^songs\/(index|river)\.json$|^cards\/(ddsp|player)-[\w-]+\.bin$/,
   studio: /^spl\/libraries\/[\w-]+\.spl$|^spl\/racks\.json$|^docs\/(index|book)\.json$/,
-  surface: /^docs\/(index|book)\.json$|^library-index\.json$|^spl\/studios\/([\w-]+\/)?[\w-]+\.spl$/,
+  sounds: /^drawers\/(genres|studies)\.bin$|^drawers\/(patches|kits|ops)\.(json|bin)$/,
+  surface: /^docs\/(index|book)\.json$|^library-index\.json$|^presets\/library\.json$|^spl\/scripts\.json$|^spl\/scores\/index\.json$|^spl\/studios\/([\w-]+\/)?[\w-]+\.spl$/,
 };
-/** @type {Record<string, { js?: string, packs: string[] }>} */
-const PAGES = { 'index.html': { js: 'surface', packs: ['start', 'surface'] }, 'room.html': { js: 'room', packs: ['studio'] }, 'script.html': { packs: ['start'] } };
+/** @type {Record<string, { js?: string, packs: string[], later?: string[] }>} */
+const PAGES = { 'index.html': { js: 'surface', packs: ['start'], later: ['sounds', 'surface'] }, 'room.html': { js: 'room', packs: ['studio'] }, 'script.html': { packs: ['start', 'sounds'] } };
 const LOAD = /const load = src => new Promise\(/, OFFLINE = 8 << 20;
 
 /** files in one: how long its list is (4 bytes), the list [name, type, bytes], then the files end to end; gzipped
@@ -79,17 +81,19 @@ function mapOf(file, text, rows) {
 }
 
 /** the page's own fetch and script loader, in its head. @BUILD@ becomes the build's version.
- * @param {Record<string, string>} scripts script -> bundle @param {Record<string, string>} data file -> pack */
-const head = (scripts, data) => `<script>
+ * @param {Record<string, string>} scripts script -> bundle @param {Record<string, string>} data file -> pack
+ * @param {string[]} first the packs that come at once */
+const head = (scripts, data, first) => `<script>
 { const scripts = ${JSON.stringify(scripts)}, data = ${JSON.stringify(data)}, v = '?v=@BUILD@', asked = {}, opened = {}, real = window.fetch.bind(window), base = new URL('./', location.href).href;
   window.S88Bundle = (src, load) => { const b = scripts[src.replace(/\\?.*/, '')]; return b ? asked[b] || (asked[b] = load(b + v)) : load(src.replace(/\\?.*/, '') + v); };
   const open = f => opened[f] || (opened[f] = real(f + v).then(async r => {
     if (!r.ok) return null;
     const all = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(all).getUint32(0, true), files = new Map(); let at = 4 + n;
     for (const [name, type, size] of JSON.parse(new TextDecoder().decode(new Uint8Array(all, 4, n)))) { files.set(name, [type, new Uint8Array(all, at, size)]); at += size; }
+    setTimeout(() => { for (const k in data) if (data[k] === f) delete data[k]; delete opened[f]; }, 15000);
     return files; }).catch(() => null));
   if (typeof DecompressionStream === 'function') {
-    for (const f of new Set(Object.values(data))) open(f);
+    ${JSON.stringify(first)}.forEach(open);
     window.fetch = async (what, how) => {
       const url = typeof what === 'string' || what instanceof URL ? new URL(what, document.baseURI).href.replace(/[?#].*/, '') : '', name = url.startsWith(base) ? url.slice(base.length) : '';
       if (Object.hasOwn(data, name) && !(how && how.method && how.method !== 'GET')) { const files = await open(data[name]), hit = files && files.get(name); if (hit) return new Response(hit[1], { headers: { 'Content-Type': hit[0] } }); }
@@ -128,11 +132,11 @@ export function bundle({ files, read, core, maps }) {
       out.set(file, Buffer.from(css.map(f => '/* ' + f + ' */\n' + read(f).toString('utf8').replace(/url\((['"]?)(?!data:|https?:|#|\/|['"])([^'")]+)\1\)/g, (_, q, u) => 'url(' + q + path.posix.join(path.posix.dirname(f), u) + q + ')')).join('\n')));
       html = html.replace('<!-- styles -->', '<link rel="stylesheet" href="' + file + '?v=@BUILD@">\n');
     }
-    const data = /** @type {Record<string, string>} */ ({}); for (const k of p.packs) for (const f of files) if (PACKS[k].test(f)) data[f] ||= 'pack-' + k + '.bin';
+    const data = /** @type {Record<string, string>} */ ({}); for (const k of p.packs.concat(p.later || [])) for (const f of files) if (PACKS[k].test(f)) data[f] ||= 'pack-' + k + '.bin';
     html = html.replace(LOAD, 'const load = src => window.S88Bundle(src, src => new Promise(');
     // (the loader's own end: the first "});" that closes it)
     const at = html.indexOf('window.S88Bundle(src'), end = html.indexOf('});', at); html = html.slice(0, end) + '}));' + html.slice(end + 3);
-    html = html.replace('</head>', () => head(mine, data) + '</head>');
+    html = html.replace('</head>', () => head(mine, data, p.packs.map(k => 'pack-' + k + '.bin')) + '</head>');
     // (the script of a page itself: its lines are what they were from the end of the head on)
     const top = (/** @type {string} */ s) => s.slice(0, s.indexOf('</head>')).split('\n').length;
     lines[page] = [[top(html), page, top(read(page).toString('utf8'))]];

@@ -342,20 +342,5 @@ function auditionGenre(rawGenre, uid, onState) {
   _aud.timer = setTimeout(stopAudition, Math.ceil(stepDur * 16 * 1000) + 120);
 }
 
-function loadGenresCatalog() {
-  if (_cache.genres) return Promise.resolve(_cache.genres);
-  if (_cache.genresPromise) return _cache.genresPromise;
-  _cache.genresPromise = (window.S88L ? window.S88L.fetchJSON('genres.json') : fetch('genres.json').then(r => r.json()))
-    .then(d => {
-      _cache.genres = Array.isArray(d && d.genres) ? d.genres : [];
-      return _cache.genres;
-    })
-    .catch(() => {
-      _cache.genresPromise = null;
-      return [];
-    });
-  return _cache.genresPromise;
-}
-
-root.S88SysPreviews = { parseStudioSpl, parsePictureSpl, parseCourseSpl, parseGenreRecord, loadGenresCatalog, auditionGenre, stopAudition };
+root.S88SysPreviews = { parseStudioSpl, parsePictureSpl, parseCourseSpl, parseGenreRecord, auditionGenre, stopAudition };
 })(typeof window !== 'undefined' ? window : globalThis);

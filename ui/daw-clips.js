@@ -7,15 +7,18 @@
 'use strict';
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
-const { h } = window.S88Plain, M = window.S88, C = window.S88C, K = window.S88Clips, TK = window.S88Takes, PEAK = 64, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const { h } = window.S88Plain, M = window.S88, C = window.S88C, K = window.S88Clips, TK = window.S88Takes, PEAK = TK.PEAK, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const T = { rate: id => (TK.info(id) || {}).rate || 48000, len: id => (TK.info(id) || {}).frames || 0 };
 // ======================================================================= the picture of a sound: loudest and quietest of every 64 frames
-const pics = new Map(); const watching = new Set(), drawn = () => { for (const f of watching) f(); };
+// (all that comes in one frame is drawn together, for it is the whole song that is drawn again)
+const pics = new Map(); const watching = new Set(); let due = 0;
+const drawn = () => { due ||= requestAnimationFrame(() => { due = 0; for (const f of watching) f(); }); };
 function peaks(id) {
   const p = pics.get(id); if (p) return p.data;
   const t = TK.info(id); if (!t) return null;
+  const made = TK.picture(id); if (made && made.length === Math.ceil(t.frames / PEAK) * 2) { pics.set(id, { data: made }); return made; }
   const e = { data: null }, d = new Float32Array(Math.ceil(t.frames / PEAK) * 2); pics.set(id, e);
-  TK.read(id, (x, at) => { for (let i = 0, n = x.length / 2, b = at / PEAK; i < n; ++b) { let lo = 0, hi = 0; for (const z = Math.min(n, i + PEAK); i < z; ++i) { const l = Math.min(x[i * 2], x[i * 2 + 1]), u = Math.max(x[i * 2], x[i * 2 + 1]); if (l < lo) lo = l; if (u > hi) hi = u; } d[b * 2] = lo; d[b * 2 + 1] = hi; } return new Promise(ok => setTimeout(ok, 0)); }) // (a part at a time: the music goes on)
+  TK.read(id, (x, at) => { TK.outlined(x, at, d); return new Promise(ok => setTimeout(ok, 0)); }) // (a part at a time: the music goes on)
     .then(() => { e.data = d; drawn(); }, () => { pics.delete(id); });
   return null;
 }
@@ -32,8 +35,10 @@ function wave(g, c, G, x0, x1, y, ht, step, W, ink) {
     g.fillRect(x, mid - up, 1, Math.max(1, up + dn)); v0 = v1; f0 = f1;
   }
 }
-M.onTakesDrawn = drawn; // (a recording has come: what waits for it is drawn)
-const picture = { wave, state: c => (picture.ready(c) ? 2 : TK.info(c.media) ? 1 : 0), ready: c => !!(pics.get(c.media) || {}).data, watch: f => { watching.add(f); return () => watching.delete(f); } };
+/** a recording has come: what waits for it is drawn. The list is read again more often than another is in it */
+let had = '';
+M.onTakesDrawn = () => { const now = M.takes.map(t => t.id + ':' + t.frames).join(); if (now === had) return; had = now; drawn(); };
+const picture = { wave, state: c => (picture.ready(c) ? 2 : TK.info(c.media) ? 1 : 0), ready: c => !!peaks(c.media), watch: f => { watching.add(f); return () => watching.delete(f); } };
 function draw(g, t, i, w, ht, ink) {
   const c = ((M.song.tracks[t] || {}).clips || [])[i]; if (!c || !TK.info(c.media)) return false;
   const G = K.geo(c, T, K.clock(M.song, M.tempoMap(M.song))); wave(g, c, G, 0, w, 0, ht, x => c.at + (G.end - c.at) * x / w, w, ink); return picture.ready(c);

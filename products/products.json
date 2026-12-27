@@ -94,7 +94,7 @@
       "ui/home.js", "ui/kept-song.js", "tools/serve.mjs", "ui/feedback*", "tools/feedback/**", "tests/feedback*", "ui/faults.*", "docs/FAULTS.md", "tests/faults.test.mjs", "tests/browser/faults.mjs", "ui/note-files.*",
       "ui/chapter.js", "ui/finder.js", "ui/audition.js", "ui/room.html",
       "ui/theory-*", "tests/reference.test.mjs", "tests/browser/reference.mjs", "ui/alike-page.js",
-      "ui/room-*.js", "ui/reference-*.js", "ui/room-*.css", "ui/rooms.*", "tests/browser/room-*.mjs",
+      "ui/room-*.js", "ui/scripts-kept.js", "ui/reference-*.js", "ui/room-*.css", "ui/rooms.*", "tests/browser/room-*.mjs",
       "tests/browser/plane-*.mjs", "ui/kit/synth-icons.js", "ui/kit/drum-icons.js", "ui/song-automation.js", "tests/host-lanes.test.mjs", "tests/drum-lanes.test.mjs", "tests/browser/drums.mjs",
       "docs/DAW.md", "ui/picture-page.js", "ui/sound-kinds.js", "tests/sound-kinds.test.mjs",
       "ui/kit/fx-*", "ui/kit/shelf*", "ui/kit/shelf/**", "ui/kit/video*",
@@ -133,7 +133,7 @@
    "name": "Presets and sounds",
    "does": "One library of sounds, kits, songs and scores, by name",
    "uses": ["spl"],
-   "files": ["ui/presets/**", "ui/spl/**", "ui/recordings/**", "ui/songs/**", "ui/cards/**", "ui/samples*", "ui/tables*", "docs/PRESET*", "tools/preset*", "tools/level*", "tools/make_songs.js", "tools/*song*", "tests/preset*", "tests/score-player*", "tests/bow-hands*", "tests/ensemble*", "tests/scores*", "tests/repertoire*", "tests/library*", "ui/CREDITS.txt", "ui/scores/**", "tools/*library*", "tools/check_content.js", "tools/import_midi.mjs", "tools/repertoire.json", "tools/repertoire-editions.json", "tools/repertoire-dynamics.json", "tools/lily_dynamics.mjs", "tools/make_gm_card.py", "tools/make_archive_card.py", "tools/make_tables.py", "tools/sf2.py", "tools/gm_audit.mjs", "tools/trim_presets.js", "tools/test_morelike.js", "tools/real_names.js", "tests/gm_card*", "tests/insert-levels*", "ui/library*", "ui/library-kinds/**", "ui/alike.js", "ui/alike-ear.js", "ui/alike-worker.js", "tools/*alike*", "tests/alike*", "tests/commands/alike.js"]
+   "files": ["ui/presets/**", "ui/drawers*", "ui/drawers/**", "tools/drawers.mjs", "tests/drawers*", "ui/spl/**", "ui/recordings/**", "ui/songs/**", "ui/cards/**", "ui/samples*", "ui/tables*", "docs/PRESET*", "tools/preset*", "tools/level*", "tools/make_songs.js", "tools/*song*", "tests/preset*", "tests/score-player*", "tests/bow-hands*", "tests/ensemble*", "tests/scores*", "tests/repertoire*", "tests/library*", "ui/CREDITS.txt", "ui/scores/**", "tools/*library*", "tools/check_content.js", "tools/import_midi.mjs", "tools/repertoire.json", "tools/repertoire-editions.json", "tools/repertoire-dynamics.json", "tools/lily_dynamics.mjs", "tools/make_gm_card.py", "tools/make_archive_card.py", "tools/make_tables.py", "tools/sf2.py", "tools/gm_audit.mjs", "tools/trim_presets.js", "tools/test_morelike.js", "tools/real_names.js", "tests/gm_card*", "tests/insert-levels*", "ui/library*", "ui/library-kinds/**", "ui/alike.js", "ui/alike-ear.js", "ui/alike-worker.js", "tools/*alike*", "tests/alike*", "tests/commands/alike.js"]
   },
   "song": {
    "kind": "shared",

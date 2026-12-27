@@ -372,8 +372,7 @@ const CHORDS = [
 A.tapeChords = CHORDS;
 /** a wide chord on the key, with its ninth: a minor eleventh, or a major ninth @param {any} s */
 A.tapeChord = s => { const minor = /MINOR|DORIAN|PHRYGIAN|LOCRIAN|BLUES/.test(String(s.scale || 'MINOR')), root = 36 + (((s.key || 0) + 3) % 12) - 3; return (minor ? [0, 12, 19, 22, 26, 29, 36] : [0, 12, 19, 23, 26, 31, 40]).map(n => root + n); };
-/** @type {Promise<any[]> | null} */ let bank = null;
-const patchOf = async (/** @type {string} */ name) => { bank = bank || fetch('presets/patches.json').then(r => r.json()); const p = (await bank).find(x => x.name === name); if (!p) throw new Error('no sound called ' + name); return clone(p.patch); };
+const patchOf = async (/** @type {string} */ name) => { const p = (await window.S88Drawers.ready('patches')).find((/** @type {any} */ x) => x.name === name); if (!p) throw new Error('no sound called ' + name); return clone(p.patch); };
 const makeChord = async (/** @type {CommandCtx} */ c, /** @type {any} */ kind) => {
   const s = M.initSong(2), notes = A.tapeChord(c.s);
   s.tracks[0].patch = M.patch(await patchOf(kind.under)); s.tracks[1].patch = M.patch(await patchOf(kind.over));

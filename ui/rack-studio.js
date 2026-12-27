@@ -773,6 +773,7 @@ const ready = () => loading = loading || (async () => {
   if (!root.S88Micro) await script('os/core/micro.js');
   if (!root.S88Racks) await script('os/core/racks.js');
   if (root.S88L) await root.S88L.presetsReady('kits');
+  await root.S88Library?.ready().catch(() => {}); // (the names a rack of one's own may not have, and the families it may be in)
   // (the drum machines have no script: each is its kit, on a track of its own)
   if (WH() && !state.data.racks.some(r => r.kit)) state.data.racks.push(...WH().ALL.filter(w => w.machine).map(w => ({ id: w.id, title: w.title[0] + w.title.slice(1).toLowerCase(), design: root.S88DrumMachines.defs[w.machine].name, about: msg('rack-tracks-about-' + w.id), cabinet: '', kit: w.kit })));
   // (a rack only looked at that leaves the song: its page is being closed)

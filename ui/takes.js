@@ -37,15 +37,27 @@ function heard(id) {
 }
 /** the attacks within a clip (G: where it lies, S88Clips.geo), 4000 of them at most */
 const inside = (G, hits) => { const l = hits.filter(q => q >= G.from - 1 && q <= G.from + G.len); return l.length > 4000 ? l.filter((_, i) => i % Math.ceil(l.length / 4000) === 0) : l; };
+// ---- a take's picture: the lowest and the highest in every 64 frames, both sides together. Made of the parts as they go in, so that
+// the sound need not be read back out of the engine to be drawn (ui/daw-clips.js draws it, and reads one that was made in the engine)
+const PEAK = 64, pictures = new Map();
+/** a part's, into the picture. at: its first frame @param {Float32Array} x @param {number} at @param {Float32Array} to */
+function outlined(x, at, to) {
+  for (let i = 0, n = x.length / 2, b = at / PEAK; i < n; ++b) {
+    let lo = 0, hi = 0;
+    for (const z = Math.min(n, i + PEAK); i < z; ++i) { const l = Math.min(x[i * 2], x[i * 2 + 1]), u = Math.max(x[i * 2], x[i * 2 + 1]); if (l < lo) lo = l; if (u > hi) hi = u; }
+    to[b * 2] = lo; to[b * 2 + 1] = hi;
+  }
+}
 /** a take put in: meta { name, bpm, rate }, its sound a part at a time (part(k) -> Float32Array). id 0: a new one. Its id */
 async function put(id, meta, frames, part) {
-  const n = Math.max(1, Math.ceil(frames / PART));
+  const n = Math.max(1, Math.ceil(frames / PART)), picture = new Float32Array(Math.ceil(frames / PEAK) * 2);
   for (let k = 0; k < n; ++k) {
     const x = await part(k), m = { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < n ? { open: 1 } : {}) };
     const got = web() ? await web().takePut(id, m, x) : await M.call('audioPut', id, m, b64(new Uint8Array(x.buffer, x.byteOffset, x.byteLength)));
     if (!(got > 0)) return -1;
-    id = got;
+    id = got; outlined(x, k * PART, picture);
   }
+  pictures.set(id, picture);
   await M.refreshTakes(); return id;
 }
 const add = async (meta, data) => (await first, put(0, meta, data.length / 2, k => data.slice(k * PART * 2, (k + 1) * PART * 2)));
@@ -74,16 +86,20 @@ const away = async r => web() && r.frames > LONG ? await web().takePut(r.id, { n
 /** a part of a kept take as it is stored: Float32Array, or Int16Array for one in 16 bits */
 const stored = (id, k) => tx('readonly', (_, p) => p.get([id, k]));
 const shipped = id => root.S88Recordings && root.S88Recordings.of(id);
-/** any sound file's bytes as the browser decodes them, interleaved in stereo, or null */
+/** any sound file's bytes as the browser decodes them, or null. part(k): a part of it, interleaved in stereo, made when it is asked for */
 async function decoded(buf, rate) {
   const a = await new OfflineAudioContext(2, 1, rate).decodeAudioData(buf).catch(() => null); if (!a) return null;
-  const l = a.getChannelData(0), r = a.numberOfChannels > 1 ? a.getChannelData(1) : l, data = new Float32Array(a.length * 2);
-  for (let i = 0; i < a.length; ++i) { data[i * 2] = l[i]; data[i * 2 + 1] = r[i]; } return { rate: a.sampleRate, data };
+  const l = a.getChannelData(0), r = a.numberOfChannels > 1 ? a.getChannelData(1) : l;
+  return { rate: a.sampleRate, frames: a.length, part(k) {
+    const from = k * PART, n = Math.max(0, Math.min(PART, a.length - from)), x = new Float32Array(n * 2);
+    for (let i = 0; i < n; ++i) { x[i * 2] = l[from + i]; x[i * 2 + 1] = r[from + i]; }
+    return x;
+  } };
 }
 async function fromProgram(r) {
   const f = await fetch(r.file); if (!f.ok) throw new Error(r.title + ' did not load');
   const s = await decoded(await f.arrayBuffer(), r.rate); if (!s) throw new Error(r.title + ' could not be read');
-  return await put(r.id, { name: r.title, rate: s.rate }, s.data.length / 2, k => s.data.slice(k * PART * 2, (k + 1) * PART * 2)) === r.id;
+  return await put(r.id, { name: r.title, rate: s.rate }, s.frames, s.part) === r.id;
 }
 const coming = new Map(); // (asked for twice at once, it is read once)
 // Read a kept take for comparison without importing it into the engine.
@@ -136,7 +152,7 @@ function sync() {
         const why = info(id) ? 'keep' : 'bring'; // (given up on only for the reason it failed: a take just recorded is in the song before it is known here)
         if (busy.get(id) === why) continue;
         try { if (!info(id)) { if (await bring(id)) got = true; else busy.set(id, why); } else if (!kept.has(id) && !shipped(id)) await keepOne(id); }
-        catch (e) { trouble = String(e && e.message || e); busy.set(id, why); root.S88Host.say(info(id) ? msg('takes-could-not-keep',{reason:trouble}) : msg('takes-could-not-read',{reason:trouble})); }
+        catch (e) { trouble = String(e && e.message || e); busy.set(id, why); root.S88Host?.say(info(id) ? msg('takes-could-not-keep',{reason:trouble}) : msg('takes-could-not-read',{reason:trouble})); }
       }
       if (got) await M.refreshTakes();
     } while (again);
@@ -172,13 +188,14 @@ async function open(song) {
 /** a sound file as a take: a WAV at its own rate, the rest as the browser decodes them. Its id */
 async function fromFile(f) {
   const buf = await f.arrayBuffer(), name = String(f.name || 'Audio').replace(/\.[^.]*$/, '').slice(0, 40);
-  let s = root.S88Clips.readWav(buf);
+  const w = root.S88Clips.readWav(buf); /** @type {{ rate: number, frames: number, part: (k: number) => Float32Array } | null} */
+  let s = w && { rate: w.rate, frames: w.data.length / 2, part: k => w.data.slice(k * PART * 2, (k + 1) * PART * 2) };
   if (!s) {
     s = await decoded(buf, M.sampleRate ? M.sampleRate() : 48000);
     if (!s) throw new Error('This browser cannot read ' + (f.name || 'that file') + '.');
   }
-  if (!s.data.length) throw new Error((f.name || 'That file') + ' is empty.');
-  const id = await add({ name, rate: s.rate }, s.data); if (!(id > 0)) throw new Error('There is no room for ' + (f.name || 'that file') + '. A recording is an hour at most, and all of them 1 GB.');
+  if (!s.frames) throw new Error((f.name || 'That file') + ' is empty.');
+  await first; const id = await put(0, { name, rate: s.rate }, s.frames, s.part); if (!(id > 0)) throw new Error('There is no room for ' + (f.name || 'that file') + '. A recording is an hour at most, and all of them 1 GB.');
   return id;
 }
 
@@ -189,5 +206,5 @@ if (M) {
   first = Promise.resolve(M.ready).then(async () => { await listKept(); await M.call('audioNext', 1000000 + Math.floor(Math.random() * 0x3F000000)); await M.refreshTakes(); }).catch(() => {}); // (ids of this visit's own: another tab's takes keep theirs)
   if (root.S88Doc) root.S88Doc.listeners.push(() => { for (const id of idsOf(M.song)) if (!info(id) || !kept.has(id) && !shipped(id)) { sync(); return; } });
 }
-root.S88Takes = { ready: () => first, read, localPart, stored, whole, heard, inside, put, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
+root.S88Takes = { ready: () => first, picture: id => pictures.get(id) || null, PEAK, outlined, read, localPart, stored, whole, heard, inside, put, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { pictures.delete(id); await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
 })(window);

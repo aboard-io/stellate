@@ -1204,6 +1204,13 @@ interface S88GenreSplApi {
 declare var S88GenreSpl: S88GenreSplApi;
 /** the preset library's index (ui/library.js, docs/PRESET-LIBRARY.md) */
 declare var S88Alike: { [k: string]: any };
+/** drawers.js: the genres, sounds, kits and operators, their names at once and the rest of one when it is asked for */
+interface Drawers {
+  NAMES: string[]; list(name: string): any[]; about(name: string): any; whole<T>(entry: T): T; also<T, U>(entry: T, more: U): T & U; is(entry: unknown): boolean;
+  labels(name: string): Promise<any[]>; ready(name: string): Promise<any[]>; inflate(src: Uint8Array, size: number): Uint8Array;
+  open(): { packets: number; entries: number; bytes: Record<string, number> };
+}
+declare var S88Drawers: Drawers;
 declare var S88Library: { named<T extends { name: string }>(list: T[], name: string | undefined): T | undefined; [k: string]: any };
 /** a mangle written in SPL (ui/os/core/spl-mangle.js, docs 55): a block of formulas read into MANGLER DESIGN's graph, and a graph written back as its block */
 interface S88MangleApi { READS: Record<string, string>; ENDS: string[]; FNS: Record<string, [string, number, number]>; read(name: string, makes: boolean, lines: { line: number, text: string }[], at: number): { name: string, about: string, makes: boolean, graph: MicroGraph }; calls(r: { name: string, about: string, makes: boolean, graph: MicroGraph }, spl?: string): any[][]; text(graph: MicroGraph, name: string, about?: string, defaults?: number[]): string[] }

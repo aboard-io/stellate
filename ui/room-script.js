@@ -2,15 +2,14 @@
 // open song (one step of undo; one that stops half way changes nothing) or on a copy of it, to listen to. What it changed is said
 // in plain words, and the sliders it declares stand beside it: moving one runs it again in place of the run before.
 //   spl:KIND/NAME   a script of the library's (ui/spl). spl:mine/NAME: one kept in this browser. room:script: an empty one
-// An edit to a script of the library's is kept as a draft until it is put back. Fills S88Rooms.made.script; defines S88Scripts
-// (the scripts kept as your own: all(), get(name), keep(name, src), drop(name)).
+// An edit to a script of the library's is kept as a draft until it is put back. Fills S88Rooms.made.script. The scripts
+// kept as your own are in ui/scripts-kept.js.
 (function (root) {
 'use strict';
 const msg = window.S88L10n.t;
 const { h, slider, menu, choice } = root.S88Plain, P = () => root.S88Spl, C = root.S88C, D = root.S88Doc, A = root.S88App, M = root.S88, clone = v => JSON.parse(JSON.stringify(v));
-const MINE = 's88.scripts', DRAFT = 's88.script-drafts', CSS = 'room-script.css';
-const read = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const own = root.S88Scripts = { all: () => Object.keys(read(MINE)).sort(), get: n => read(MINE)[n], keep: (n, src) => { const ok = write(MINE, { ...read(MINE), [n]: src }), p = root.S88Surface && root.S88Surface.page; if (ok && p) p.g.browse.again(); return ok; }, drop: n => { const d = read(MINE); delete d[n]; return write(MINE, d); } };
+const DRAFT = 's88.script-drafts', CSS = 'room-script.css';
+const { read, write } = root.S88Scripts, own = root.S88Scripts;
 const EMPTY = '# A script is read from the top down. This one says hello,\n# and sets the tempo of the song.\nsay "Hello"\nsong.bpm value=112\n';
 /** the machine's words are in capitals: said as a sentence */
 const plain = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); const m = s.match(/[a-z]/g), up = s.match(/[A-Z]/g); if ((up || []).length > (m || []).length * 2) s = s.toLowerCase(); if (/select a picture entrance/i.test(s)) return msg('script-there-is-no-picture-in-the'); s = s.replace(/^([a-z]+\.[a-zA-Z]+) refused: /i, (_, c) => msg('script-could-not-be-done', { command: c }) + ' '); return s.length > 220 ? s.slice(0, 200) + '\u2026' : s[0] ? (/^[a-z]+\.[a-zA-Z]/.test(s) ? s : s[0].toUpperCase() + s.slice(1)) : ''; };
@@ -114,7 +113,7 @@ function consoleHost(g) {
     clearLog: () => {}, previewNote: (t, n, ms) => g.heard(t, n, 95, ms), hearNotes: (t, ns) => { const step = 15000 / M.song.bpm; for (const x of (ns || []).slice(0, 16)) setTimeout(() => g.heard(t, x.n, x.v || 95, Math.max(110, (x.l || 2) * step * 0.9)), (x.s || 0) * step); }, tunings: () => (root.S88D && root.S88D.TUNINGS) || [], presets: list, presetNamed: n => root.S88Library.named(list(), n),
     applyPreset: (t, p) => g.edit(p.kit ? [root.S88Ops.set(['tracks', t, 'kit'], p.kit.map((x, k) => M.patch({ note: 36 + k, ...clone(x) })))] : [root.S88Ops.set(['tracks', t, 'patch'], M.patch(clone(p.patch)))], 'SOUND'), go: id => g.enter(id),
     // (genre house, genre tempo [120, 126], genre hear: ui/genre-book.js, fetched the first time it is asked for)
-    genres: async (text, push, links) => { if (!root.S88GenreBook) { await root.S88Rooms.need('genre-book.js'); root.S88GenreBook.load(await (await fetch('genres.json')).json()); }
+    genres: async (text, push, links) => { if (!root.S88GenreBook) { await root.S88Rooms.need('genre-book.js'); await root.S88Drawers.ready('genres'); root.S88GenreBook.load(M.band.genreBook()); }
       await root.S88GenreBook.repl(text, push, links, { ready: async () => {}, composeGenre: (n, seed) => A.bandMake(n, seed || 1), openComposed: (s, n, hear) => { if (g.openSong(clone(s), n) && hear) g.play(); }, openGenre: k => g.enter('room:compose?genre=' + root.S88GenreBook.record(k).name) }); } };
 }
 let repl = null; const lines = [];

@@ -79,12 +79,24 @@ function stretch(text, rtl) {
   return rtl ? '\u202e' + long + '\u202c' : '[' + long + ']';
 }
 
-/** Each language is parsed once, however many bundles read it.
- * @type {Map<string, object[]>} */
+// (a message that is one line of words, with nothing to fill in and no attributes. Most are, and need no Fluent)
+const LINE = /^([a-zA-Z][\w-]*) *= *([^\s{}][^{}\r\n]*)\n(?=\n*(?:[^ \n]|$(?![^])))/gm;
+const none = Object.freeze(Object.create(null));
+/** Each language is parsed once, however many bundles read it: its plain messages in a table, and the others as Fluent.
+ * @type {Map<string, { plain: Map<string, string>, rest: object[], twice: string[] }>} */
 const parsed = new Map();
 /** @param {string} code */
 function resources(code) {
-  if (!parsed.has(code)) parsed.set(code, source(code).map(text => new FluentResource(text)));
+  if (!parsed.has(code)) {
+    const plain = new Map(), twice = [], named = new Set(); // (named: one that another message has in it, which Fluent must know)
+    for (const text of source(code)) for (const [, id] of text.matchAll(/\{\s*([a-zA-Z][\w-]*)/g)) named.add(id);
+    const rest = source(code).map(text => new FluentResource((text + '\n').replace(LINE, (line, id, words) => {
+      if (named.has(id)) return line;
+      if (plain.has(id)) twice.push(id); else plain.set(id, words.trimEnd());
+      return '';
+    })));
+    parsed.set(code, { plain, rest, twice });
+  }
   return parsed.get(code);
 }
 const languageOf = code => languages[code] || languages[code.slice(0, 2)] || languages.en;
@@ -98,11 +110,15 @@ function bundle(code, isolate = true, numerals = languageOf(code).numerals) {
     useIsolating: isolate,
     transform: demo ? text => stretch(text, code === 'ar-XB') : text => text
   });
-  for (const resource of resources(words)) {
-    // (a message said twice keeps its first words. The rest of the language still works)
-    for (const error of b.addResource(resource)) (globalThis.S88Faults || console).error('the words of ' + code, error);
-  }
-  return b;
+  const { plain, rest, twice } = resources(words), wrong = twice.map(id => Error('said twice: ' + id));
+  for (const resource of rest) wrong.push(...b.addResource(resource));
+  // (a message said twice keeps its first words. The rest of the language still works)
+  for (const error of wrong) (globalThis.S88Faults || console).error('the words of ' + code, error);
+  return {
+    /** @param {string} id */
+    getMessage: id => plain.has(id) ? { id, value: plain.get(id), attributes: none } : b.getMessage(id),
+    formatPattern: b.formatPattern.bind(b)
+  };
 }
 const loading = new Map();
 /** Fetch the words of a language. Without them the page stays in English.

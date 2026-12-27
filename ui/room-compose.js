@@ -209,7 +209,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   const hearBut = (what, label) => h('button', { type: 'button', class: 'pl-b w-hear', 'data-k': 'hear-' + what, 'aria-pressed': String(on === what), 'aria-label': on === what ? msg('compose-stop-hearing', { name: label }) : msg('compose-hear-this', { name: label }), onclick: () => hear(what) }, h('span', { html: on === what ? STOP : PLAY }), on === what ? (busy === what ? msg('compose-writing') : msg('compose-stop')) : msg('compose-hear'));
   const chooser = (selectGenre = pick, now = base(), exclude = '') => {
     const F = selectGenre === pick ? families() : families().map(([family, list]) =>
-      [family, list.filter(x => x.name !== exclude && !A.band.genreRec(x.name)?.study)]
+      [family, list.filter(x => x.name !== exclude && !A.band.isStudy(x.name))]
     ).filter(([, list]) => list.length);
     const q = st.words.trim().toLowerCase();
     const fam = F.find(f => f[0] === st.family) ||

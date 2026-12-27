@@ -47,26 +47,33 @@ function named(list, name) {
 // ---- the index
 let lib = null, coming = null;
 const lists = Object.create(null), byKind = Object.create(null);
-let byId = new Map(), family = new Map(), text = new Map();
+let byId = new Map(), family = new Map(), text = new WeakMap(); // (text: what the search reads of an item, made when it is first searched)
 function use(data) {
-  lib = data; byId = new Map(); family = new Map(); text = new Map();
+  lib = data; byId = new Map(); family = new Map();
   for (const k of Object.keys(byKind)) delete byKind[k];
   for (const s of data.tree) for (const f of s.families) for (const k of s.kinds) family.set(k + '/' + f.name, { shelf: s.shelf, family: f });
   for (const it of data.items) {
     const at = family.get(it.kind + '/' + it.family) || {};
     if (at.family) { it.shelf = at.shelf; it.icon = it.icon || at.family.icon; it.glyph = it.glyph || at.family.glyph; it.phrase = it.phrase || at.family.phrase; if (it.home == null) it.home = at.family.home; }
     byId.set(it.id, it); (byKind[it.kind] = byKind[it.kind] || []).push(it);
-    text.set(it, [fold(it.name), fold([it.group, it.family].join(' ')), fold(it.tags.join(' ')), fold(it.about)]);
   }
   return data;
 }
 const getJson = f => root.fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.json(); });
 function ready() {
+  if (lib) return Promise.resolve(lib);
   if (!coming) coming = getJson('presets/library.json').then(use).catch(e => { coming = null; throw e; });
   return coming;
 }
 const items = () => lib ? lib.items : [];
+/** the index read now, for a command that asks before a page has: is this name taken? */
+function now() {
+  if (lib || typeof XMLHttpRequest === 'undefined') return;
+  const x = new XMLHttpRequest();
+  try { x.open('GET', 'presets/library.json', false); x.send(); if (x.status === 200) use(JSON.parse(x.responseText)); } catch { ready().catch(() => {}); }
+}
 function find(name, kind) {
+  now();
   for (const k of kind ? [kind] : lib ? Object.keys(byKind) : []) { const it = named(byKind[k], name); if (it) return it; }
   return null;
 }
@@ -76,7 +83,8 @@ const passes = (it, f) => (!f.shelf || it.shelf === f.shelf)
 // every word must be found: in the name counts most, then where it stands, its tags, what is said of it
 const WORTH = [8, 4, 3, 1];
 function score(it, words) {
-  const at = text.get(it); let sum = 0;
+  let at = text.get(it), sum = 0;
+  if (!at) text.set(it, at = [fold(it.name), fold([it.group, it.family].join(' ')), fold(it.tags.join(' ')), fold(it.about)]);
   for (const w of words) {
     let best = 0;
     at.forEach((t, i) => { const p = t.indexOf(w); if (p >= 0) best = Math.max(best, WORTH[i] * (p === 0 || /[^a-z0-9]/.test(t[p - 1]) ? 2 : 1)); });
@@ -115,6 +123,7 @@ function phrase(it) {
 }
 async function load(it) {
   if (!lib.files.includes(it.kind)) return null;
+  const D = root.S88Drawers; if (D && D.NAMES.includes(it.kind)) return D.whole(named(await D.ready(it.kind), it.name)) || null;
   lists[it.kind] = lists[it.kind] || getJson('presets/' + it.kind + '.json');
   return named(await lists[it.kind], it.name) || null;
 }

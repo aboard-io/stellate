@@ -158,6 +158,22 @@
    ]
   },
   {
+   "name": "library",
+   "dir": "..",
+   "about": "The library (library.js): one index of every sound, kit, effect, phrase and part, by the names they have and the ones they had (docs/PRESET-LIBRARY.md); alike.js: the fingerprints of its sounds, and which are near which; drawers.js: the genres, sounds and kits, their names at once and the rest when it is asked for.",
+   "exports": [
+    "S88Drawers",
+    "S88Library",
+    "S88Alike"
+   ],
+   "uses": [],
+   "files": [
+    "drawers.js",
+    "library.js",
+    "alike.js"
+   ]
+  },
+  {
    "name": "composer",
    "dir": "..",
    "optional": true,
@@ -191,6 +207,7 @@
     "S88TableThings"
    ],
    "uses": [
+    "library",
     "engine",
     "music",
     "doc"
@@ -225,20 +242,6 @@
     "synthbook-pages.js",
     "new-school.js",
     "stellate-85-voices.js"
-   ]
-  },
-  {
-   "name": "library",
-   "dir": "..",
-   "about": "The library (library.js): one index of every sound, kit, effect, phrase and part, by the names they have and the ones they had (docs/PRESET-LIBRARY.md); alike.js: the fingerprints of its sounds, and which are near which;",
-   "exports": [
-    "S88Library",
-    "S88Alike"
-   ],
-   "uses": [],
-   "files": [
-    "library.js",
-    "alike.js"
    ]
   },
   {
