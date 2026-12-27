@@ -185,6 +185,7 @@ and the tenth may do what the first did not.
 | --- | --- |
 | `body lid breaks x` | it can break, and its grain runs along x, y or z |
 | `part box … cut N M` | it is cut beforehand into so many boards one way and the other. 24 parts in a body at most |
+| `part box … shatter N M` | it is glass: cut into so many shards that fit, the same every time. `part shard` is what that writes |
 | `hold X Y LOW NEWTONS [NEWTONMETRES]` | what it hangs from, there, and what that stands. Without the second it is a hinge and bears no moment. One hinge alone holds nothing: it takes two, or one hold with a moment |
 | `body leg0 breaks z stands` | the thing stands on it. With it gone the whole thing is a body, and comes down as far as it can |
 | `solid … piece leg0` | that solid leaves with the body of that name |
@@ -193,6 +194,7 @@ and the tenth may do what the first did not.
 | --- | --- |
 | `Thing::frail(w)` | how much sooner than its stuff says it breaks. 0 is never. The piano's `WEAR` is that |
 | `Bodies::parts(slot, form)` | which parts are still there, a bit each |
+| `Bodies::gave(slot, form)` | which bonds have gone, a bit each |
 | `drops(w, form, pose, …)` | the thing says that a piece is off (a key, a hammer): it is a body from now on |
 | `cracks(…)` | a blow that did not come by a body. Of a body's blows the engine sees to it itself |
 | `stood(w, slot)`, `hangs(slot)` | how the thing stands or hangs now |
@@ -210,12 +212,25 @@ Checked in `tests/table/bodies.test.mjs`: a kilonewton at the foot of a 57 cm le
 What comes off takes the push of the blow, by its mass and inertia, as far as the energy goes that was not spent on tearing it loose. A piece that lay loose already has it from the engine and gets nothing
 more. The thing that lost it weighs that much less.
 
+**Glass** has no grain and does not bend. Where a crack in it has push left over, the rest goes on into the shards beside it, so one blow breaks more than the place it hit. The shards are bodies: they ring
+as they land, each as high as its size makes it. Their shapes come from a seed, not from chance.
+
+**A box of thin boards**, a cello's or a guitar's, is stiffer than its boards are: it has bars and braces inside that are not modelled. Its `frail` says so: 0.4 for the cello, 0.1 for the guitar. A blow on
+the neck or the bridge is carried to where that is glued to the box. A brick at 12 m/s opens either one, a coin does nothing, and an axe at full force on the shoulder wrecks it.
+
 What it does not do:
 
 - **The cuts are made beforehand.** A board breaks at one of its cuts or not at all, and never into splinters.
 - **A blow, not a load.** What rests on a board does not break it by its weight, however heavy.
 - **Weights on hinges are guesses.** 1500 N for a hinge and 5000 N with 600 N m for a leg's plate are estimates from screws in wood. Nobody has torn one off to see.
-- So far only the grand breaks this way. Any thing can, with lines in its `thing.spl`.
+- **How strong a cello and a guitar are is a guess**, and so are the holds of their necks. The two numbers above were set so that a brick breaks them and a coin does not.
+- The grand, the cello, the guitar and the pane break this way. The mirror, the lens, the prism and the glass wheel do not. Any thing can, with lines in its `thing.spl`.
+- A pane is easy to break: a brick at 0.6 m/s does it. A shard that is loose is 1.06 cm thick, whatever the pane's dial says.
+
+## Six blows to hear
+
+`S88_ENGINE_DIR=build/mine node tests/table/six-blows.mjs DIR` writes six wave files: a brick on a post, an axe on a piano's lid, a grand that falls, sticks on a snare, a boot on a bass drum and a pane that
+breaks. With `--blind` they are called 1 to 6 in an order by chance, and `key.txt` says which is which.
 
 ## Not gone over yet
 
@@ -224,14 +239,15 @@ and more it is heard within a sample of the beat; from 15 cm 0.3 ms early, which
 
 The small touches that were made up after every blow are gone: a touch that is heard is one that the engine told of.
 
+The suitcase on the air bed is a body that the bed's pressure pushes up at its four corners. A stick that bounces under a hand hangs on a hinge. The pane's shards and the kaleidoscope's chips are bodies.
+
 These still have sums of their own:
 
 | What | Where | Why |
 | --- | --- | --- |
-| The suitcase on the air bed | `Airbed.h` (its marbles are the engine's) | It lies on air, whose pressure is the bed's and changes with every note. The engine has no gas. It could have the suitcase, with that pressure as a push: left to do |
-| A stick on the snare that bounces under a hand, and the coins on its skin | `Snare.h` | The skin moves a thousand times a second and the engine steps five hundred: it cannot follow it. The stick alone could be the engine's: left to do |
-| The ball while it is on its elastic | `Ball.h` | Left to do. Off it, it is the engine's |
-| How a cello and a guitar split | `Broken.h` | They have no boards yet, as the piano has (`body` in thing.spl, Bonds.h): left to do |
+| The coins on a snare's skin | `Snare.h` | The skin moves a thousand times a second and the engine steps five hundred: it cannot follow it |
+| The ball while it goes round its bat faster than 22 times a second | `Ball.h` | At that pace a round is a few steps of the engine. Slower, and off its elastic, it is the engine's |
+| What rattles in a cello or a guitar that has split | `Rough.h` | The two sides of a crack touch too fast for the engine. The boards that come off are the engine's |
 | What rattles on a piano's case after a hard blow, or in a machine's works | `Rough.h` | Slats, screws, flaps: too many and too small for 96 bodies. How hard and when is the engine's, how they hop is worked out |
 | Which hammer, key or damper comes off, and which string a leg strikes | `PianoLife.h` | A chance, by how hard the blow was. Each would need a joint of its own, 88 of each: too much for the audio thread |
 | Where a marble is sent after each bar | `Marbles.h` | On purpose: it keeps the song's beat. From bar to bar it falls as the engine says |
