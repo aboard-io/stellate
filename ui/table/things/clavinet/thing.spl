@@ -43,7 +43,7 @@ thing clavinet v1
   control OTHER "Which" choice 0 1 "" "With one pickup, the one under the strings or the one over them. With both, turned the same way or against each other."
   mark OTHER 0 "Under"
   mark OTHER 100 "Over"
-  control MUTE "Mute" linear 0 100 "%" "The slider at the right. It presses a felt on the strings, until only a dry knock is left."
+  control MUTE "Mute" linear 0 100 "%" "The slider at the right. It presses a felt on the strings, until only a short thud of the note is left."
   control TIP "Age of the tips" linear 0 100 "%" "New rubber is hard and bright. Old rubber is soft, and sticks to the string as the key goes up."
   control KNOCK "Knock" linear 0 100 "%" "The tip on the anvil, and its going."
   control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the clavinet is on the table."

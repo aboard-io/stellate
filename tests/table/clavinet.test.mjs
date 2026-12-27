@@ -44,7 +44,34 @@ test('a key held until its string has died comes up when it is let go, with the 
 test('the look has the measures that the engine has, and the tips reach the anvil', async () => {
   const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8'), cc = read('src/stellate88/ClavHarp.h') + read('src/stellate88/table/Clavinet.h'), js = read('ui/table/things/clavinet/look.js'), num = (s, k) => +new RegExp('\\b' + k + ' = (-?[\\d.]+)').exec(s)[1];
   for (const k of ['FRONT', 'BACK', 'HINGE', 'OVER', 'TOP', 'LOW', 'APART', 'LONG', 'SHORT', 'STEEP', 'LESS']) assert.equal(num(cc, k), num(js, k), k); assert.equal(num(cc, 'ANVIL'), num(js, 'ANVIL')); assert.equal(K.strings.join(), '29,88');
-  const { Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.clavinet, [comes, gap] = L.tip; assert(comes > gap + 0.03 && comes < gap + 0.12, `the tip comes ${comes} down, over ${gap}`);
+  const { Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.clavinet; for (let k = 29; k <= 88; ++k) { const [high, comes, seat, wire] = L.tip(k), left = high - comes + seat; assert(high > wire / 2 + 0.03, `${k}: up, it is clear of the string`); assert(Math.abs(left - wire) < 0.003, `${k}: down, ${left} cm are left for a wire of ${wire}`); }
   // no two strings meet, and all of them end inside the case
   for (let k = 29; k <= 88; ++k) { const [x, z] = L.on(k, L.long(k) + 1.7); assert(x < 18.4 && Math.abs(z) < 58, 'string ' + k); if (k > 29) for (let cm = 0; cm < Math.min(L.long(k), L.long(k - 1)); ++cm) { const p = L.on(k - 1, cm), a = L.slant(k); assert((L.across(k) - p[1]) * Math.cos(a) - (-1 - p[0]) * Math.sin(a) > 0.1, `${k - 1} and ${k} at ${cm}`); } }
+});
+// a mallet of the row that stands before it (Mallets.h) comes down on the key of its note; a wrench turns the pin that is under it (Tuner.h)
+const beside = (kind, x, y, set, pins) => { const k = T.kind(kind), s = at({}, [[kind, x, y, Object.fromEntries(Object.entries({ NOISE: 0, ...set }).map(([id, v]) => [id, T.asked(T.dial(k, id), v)]))]]); return T.state({ ...s, things: s.things.map(t => (t.kind === kind ? { ...t, pins } : t)) }); };
+test('a mallet meets the key that is drawn there, white or black, and no other', async () => {
+  for (const [y, OCTAVE, DEGREE, low] of [[-18, 3, 1, 48], [0, 4, 1, 60], [12, 4, 5, 64]]) for (let i = 0; i < 8; i += y ? 3 : 1) {
+    const e = await start(beside('mallets', -45, y, { TEETH: 8, OCTAVE, DEGREE, REACH: 28, FORCE: 200, HEADS: 2 }, [[0, (i + 0.5) / 8 * 100]]), { note: null }), hit = new Set(); for (let n = 0; n < 12; ++n) { e.render(0.03, [64]); for (const q of down(e)) hit.add(q); }
+    assert.deepEqual([...hit], [low + i], 'the mallet of ' + (low + i));
+  }
+});
+test('the keys are where they are drawn: the engine and the look have one geometry', async () => {
+  const { Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.clavinet, up = (x, z) => () => [x, z]; const cc = readFileSync(new URL('../../src/stellate88/table/Clavinet.h', import.meta.url), 'utf8'), list = n => new RegExp(n + '\\[12\\] = \\{([^}]*)').exec(cc)[1].split(',').map(v => parseFloat(v)), AT = list('AT'), SKEW = list('SKEW');
+  for (let k = 29; k <= 88; ++k) { const mine = (Math.floor(k / 12) * 7 + AT[k % 12] - 34 + (L.isBlack(k) ? 0.5 : 0)) * 2.35 + SKEW[k % 12]; assert(Math.abs(mine - L.keyAt(k)) < 1e-6, 'key ' + k); const [x, , z] = L.spot('key', k), q = L.touch(up(x, z)); assert.equal(q.key, k, 'a finger on ' + k); assert(q.x === x && q.z === z); }
+});
+test('a wrench turns the pin that is under it, and finds none on the case or on the strings', async () => {
+  const { Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.clavinet, pin = k => L.on(k, -3.6 * Math.hypot(1, Math.tan(L.slant(k))))[1], y0 = -12.52, k = Array.from({ length: 60 }, (_, i) => 29 + i).reduce((a, b) => (Math.abs(pin(b) - y0) < Math.abs(pin(a) - y0) ? b : a));
+  const pitch = async (reach, n) => { const e = await start(beside('tuner', -50, 0, { REACH: reach, TWIST: -3, EACH: 6, EVERY: 0, LOOSE: 0 }), { note: null }); e.render(0.9); e.call('noteOn', 0, n, 100); const b = e.render(0.5); let best = 0, f = 0; for (let c = -900; c <= 100; c += 10) { const h = Math.ceil(170 / hz(n)) * hz(n) * 2 ** (c / 1200), v = much(b, h, 0.05, 0.4); if (v > best) { best = v; f = c; } } return f; };
+  assert(await pitch(34.4, k) < -100, `at the pin of ${k}: ${await pitch(34.4, k)} cents`); for (const far of [31, 42, 56]) assert(Math.abs(await pitch(far, k)) <= 10, `reaching ${far}`);
+});
+test('softly the string keeps its body, hard it does not bark: every setting of the pickups is as loud as the next, and the mute leaves a note', async () => {
+  const body = async (v, n = 53) => db(await played({ BOTH: 100, TIP: 30 }, n, v), 0.05, 0.5), a = await body(25), b = await body(100), c = await body(127); assert(b - a < 21 && b - a > 8, `soft ${b - a} dB under`); assert(c - b < 4 && c > b, `hard ${c - b} dB over`);
+  for (const n of [36, 53, 70]) { const l = []; for (const [BOTH, OTHER] of [[0, 0], [0, 100], [100, 0], [100, 100]]) l.push(db(await played({ BOTH, OTHER }, n), 0, 0.4)); assert(Math.max(...l) - Math.min(...l) < 7.5, `${n}: ` + l.map(x => x.toFixed(1))); }
+  const m = await played({ MUTE: 100 }, 53); assert(db(m, 0.05, 0.08) > db(m, 0, 0.03) - 24 && db(m, 0.25, 0.4) < db(m, 0, 0.03) - 50, `${db(m, 0, 0.03)} ${db(m, 0.05, 0.08)} ${db(m, 0.25, 0.4)}`);
+});
+test('more notes than it has voices: none is cut off with a click', async () => {
+  const e = await start(at({ TIP: 0, KNOCK: 0 }), { note: null }), edge = b => { let d = 0; for (let i = 2; i < b.L.length; ++i) d = Math.max(d, Math.abs(b.L[i] - 2 * b.L[i - 1] + b.L[i - 2])); return d; }; for (let i = 0; i < 14; ++i) e.call('noteOn', 0, 29 + i, 100); e.render(0.3);
+  // (a soft high note takes the place of a loud low one: what is heard there is its own beginning, no more)
+  e.call('noteOn', 0, 50, 12); const taken = edge(e.render(0.02)); const f = await start(at({ TIP: 0, KNOCK: 0 }), { note: null }); for (let i = 1; i < 14; ++i) f.call('noteOn', 0, 29 + i, 100); f.render(0.3); f.call('noteOn', 0, 50, 12); const free = edge(f.render(0.02)); assert(taken < free * 1.6 + 0.002, `${taken}, with a place free ${free}`);
 });

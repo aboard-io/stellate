@@ -12,10 +12,10 @@ thing marimba v1
   stands 142 76 112
   weighs 26000
   solid box 0 -1 81.8 120 72 6.8
-  solid box 0 -0.5 19 120 20.4 66
+  solid box 0 -1 19 120 40.4 66.2
   solid box -62.5 0 0 4.8 40.6 84.6
   solid box 62.5 0 0 4.8 40.6 84.6
-  solid box 0 -2 78 128 37 6.6
+  solid box 0 -1 76 128 59 9.4
   solid box 0 0 11 122 2.6 6
   solid box 0 30 104.8 141 2.6 3
   solid box -69 21.5 78.4 3 20 28.4

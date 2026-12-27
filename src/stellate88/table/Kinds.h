@@ -190,10 +190,10 @@ inline const Solid marbles_parts[] = {
 };
 inline const Solid marimba_parts[] = {
     { Solid::BOX, 0.f, -1.f, 81.8f, 120.f, 72.f, 6.8f },
-    { Solid::BOX, 0.f, -0.5f, 19.f, 120.f, 20.4f, 66.f },
+    { Solid::BOX, 0.f, -1.f, 19.f, 120.f, 40.4f, 66.2f },
     { Solid::BOX, -62.5f, 0.f, 0.f, 4.8f, 40.6f, 84.6f },
     { Solid::BOX, 62.5f, 0.f, 0.f, 4.8f, 40.6f, 84.6f },
-    { Solid::BOX, 0.f, -2.f, 78.f, 128.f, 37.f, 6.6f },
+    { Solid::BOX, 0.f, -1.f, 76.f, 128.f, 59.f, 9.4f },
     { Solid::BOX, 0.f, 0.f, 11.f, 122.f, 2.6f, 6.f },
     { Solid::BOX, 0.f, 30.f, 104.8f, 141.f, 2.6f, 3.f },
     { Solid::BOX, -69.f, 21.5f, 78.4f, 3.f, 20.f, 28.4f },

@@ -16,7 +16,7 @@
     { "what": "Two pickups hear one string in two places", "listen": "Turned against each other, what both hear is gone. A thin and hollow rest is left.",
       "remove": { "set": "BOTH", "to": 0 }, "then": "One of them hears all of it again.",
       "measure": { "of": "loudness under 300 Hz", "goes": "up" } },
-    { "what": "A mute leans on the strings", "listen": "Further in, every note is shorter, and at last it is only a knock.",
+    { "what": "A mute leans on the strings", "listen": "Further in, every note is shorter, and at last it is only a thud with its note in it.",
       "remove": { "set": "MUTE", "to": 0 }, "then": "The strings ring as long as the keys are down.",
       "measure": { "of": "loudness half a second after a key goes down", "goes": "up" } },
     { "what": "Rubber gets old", "listen": "An old tip is dull when it lands, and holds on when the key has gone up.",

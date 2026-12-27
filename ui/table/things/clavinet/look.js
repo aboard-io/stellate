@@ -18,6 +18,8 @@ const BRIDGE = [on(LOW, LONG), on(HIGH, SHORT)], long = k => cross(k, ...BRIDGE)
 const NEARER = [on(LOW, LONG - 4), on(HIGH, SHORT - 4)], MIDDLE = [on(LOW, LONG - 18.5), on(HIGH, SHORT - 6.5)];
 const whites = k => Math.floor(k / 12) * 7 + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][k % 12], SKEW = { 1: -0.28, 3: 0.28, 6: -0.34, 8: 0, 10: 0.34 }, keyAt = k => (whites(k) - 34 + (isBlack(k) ? 0.5 : 0)) * WHITE + (SKEW[k % 12] || 0);
 const wound = k => k < LOW + 23, thick = k => (k < 39 ? 0.041 : k < 44 ? 0.036 : k < 52 ? 0.028 : k < 56 ? 0.014 : 0.0115) + 0.012; // (a hair over: they are to be seen)
+// (the anvil's top is so far under a string's middle. Each tip is set for its own string: with the key down there is just that string between them)
+const SEAT = UNDER + 0.06, hangs = k => DIP * (HINGE - ANVIL) - SEAT + 2 * thick(k);
 const SWITCH = ['BRILLIANT', 'TREBLE', 'MEDIUM', 'SOFT', 'BOTH', 'OTHER'], bay = i => [-10.6, 15, -57.4 + i * 2.35 + (i > 3 ? 0.8 : 0)], VOLUME = [-1.4, 14.85, -50.8], SLIDE = [-13, 15.35, 50.6], RUN = 13, MUTED = 1.5;
 const slide = t => SLIDE[0] + RUN * t.at('MUTE') / 100;
 
@@ -25,8 +27,13 @@ S88TableLook('clavinet', {
   ends: { out: [[16, 9, -60.2]] },
   sits: true, steep: 0.98, // (seen from so far above, one looks in)
   long, across, on, keyAt, isBlack, slant, KEYS_AT: [FRONT, BACK, TOP],
-  /** how far the tip comes down, and what it has to cross: the string, the anvil under it */ tip: [DIP * (HINGE - ANVIL), GAP + UNDER],
-  /** where a finger goes for a key: [along, high, across] */ spot: (_what, k) => [isBlack(k) ? BACK - 5 : FRONT + 3, TOP + (isBlack(k) ? 1.1 : 0), keyAt(k)],
+  /** of key k: how high its tip hangs over the middle of its string, how far it comes down, how far under that the anvil is, and how thick the string is */ tip: k => [hangs(k), DIP * (HINGE - ANVIL), SEAT, 2 * thick(k)],
+  /** where a finger goes for a key: [along, high, across] */ spot: (what, k) => { if (what === 'string') { const p = on(k, long(k) * 0.35); return [p[0], OVER, p[1]]; } return [isBlack(k) ? BACK - 5 : FRONT + 3, TOP + (isBlack(k) ? 1.1 : 0), keyAt(k)]; },
+  /** some of it close to: so wide a piece of the keys about there, or of the strings */
+  close(what, at, wide) {
+    const w = wide / 2, mid = (z, most) => clamp(z, -most + Math.min(w, most), most - Math.min(w, most)); if (what === 'keys') { const z = mid(at, 44); return { pts: [[FRONT, TOP, z - w], [FRONT, TOP, z + w], [ANVIL, TOP, z - w], [ANVIL, TOP, z + w]], pitch: 0.98 }; }
+    const z = mid(at[1], 54), x = clamp(at[0], ANVIL + 4, 12); return { pts: [[x - 8, OVER, z - w], [x - 8, OVER, z + w], [x + 8, OVER, z - w], [x + 8, OVER, z + w]], pitch: 1.12 };
+  },
   shapes(K) {
     const at = K.at, M = K.mul, lie = Math.PI / 2, crowd = (list, one) => K.join(...list.map(p => [one, at(...p)]));
     const pan = (w, h, d, x, y, z, r = 0.3) => [K.box(w, h, d, r), at(x, y, z)];
@@ -48,7 +55,7 @@ S88TableLook('clavinet', {
       panel: K.join(...[-1, 1].map(s => pan(15.4, 0.4, 16.2, -11.4, 14.6, s * 50.4, 0.1)), ...[-1, 1].map(s => pan(8, 0.4, 16.2, 0.3, 14.6, s * 50.4, 0.1))), prop: K.join(...[-58, -42.8, 42.8, 58].map(z => pan(8, 0.6, 0.5, 0.3, 14.2, z, 0.05))), feet: crowd([[-15, 0, -55], [-15, 0, 55], [15, 0, -55], [15, 0, 55]], K.lathe([[1.6, 0], [1.8, 0.5], [0.001, 0.5]], 20)),
       // the harp: a plate, ribs, the rail of the machines at the front, and arms from one to the other
       harp: K.join(pan(22.4, 0.5, 115, 7, 4.7, 0, 0.1), pan(1, 1.4, 115, -4, 5.4, 0, 0.1), pan(2.2, 0.5, 90, -15.6, 5.4, -9.6, 0.1), ...[-52, -26, 0, 26, 34].map(z => pan(11, 0.7, 1, -9.8, 4.9, z, 0.1)), ...[-34, -6, 20].map(z => pan(21.5, 0.6, 0.8, 7, 5.1, z, 0.1))),
-      anvil: K.join(pan(0.9, OVER - UNDER - 5 - 0.06, 83, ANVIL, (OVER - UNDER - 0.06 + 5) / 2, 0, 0.1)), bridge: K.join(bar(...BRIDGE, (OVER + 4.9) / 2 - 0.05, OVER - 4.95, 0.9, 1.6)), hitch: crowd(all.map(k => { const p = on(k, long(k) + 1.7); return [p[0], 4.9, p[1]]; }), K.lathe([[0.1, 0], [0.1, 2.6], [0.16, 2.7], [0.001, 2.8]], 6)),
+      anvil: K.join(pan(0.9, OVER - SEAT - 5, 83, ANVIL, (OVER - SEAT + 5) / 2, 0, 0.1)), bridge: K.join(bar(...BRIDGE, (OVER + 4.9) / 2 - 0.05, OVER - 4.95, 0.9, 1.6)), hitch: crowd(all.map(k => { const p = on(k, long(k) + 1.7); return [p[0], 4.9, p[1]]; }), K.lathe([[0.1, 0], [0.1, 2.6], [0.16, 2.7], [0.001, 2.8]], 6)),
       machines: K.join(...all.flatMap(k => { const [x, z] = machine(k); return [[K.lathe([[0.2, 0], [0.2, 0.9], [0.13, 1], [0.001, 1]], 7), at(x, 5.6, z)], [K.box(0.7, 0.5, 0.75, 0.08), at(x - 0.9, 5.5, z)], [K.lathe([[0.1, 0], [0.1, 0.7], [0.42, 0.8], [0.42, 1.1], [0.001, 1.15]], 8), M(at(x - 1.1, 5.5, z), K.tip(lie))]]; })),
       wound: row(true), plain: row(false), yarn: K.join(...[0, 2, 4, 6].map(strand)), wool: K.join(...[1, 3, 5].map(strand)),
       // one pickup is over the strings, near the bridge and leaning; the other under them, further in
@@ -74,7 +81,7 @@ S88TableLook('clavinet', {
       for (let i = 0; i < KEYS; ++i) {
         const k = LOW + i, raw = t.more(i), down = !!(raw & 64), dip = ease('k' + i, down ? 1 : 0, down ? 60 : 24 - 12 * tips), wide = ease('w' + i, (raw & 63) / 63, (raw & 63) / 63 > (q['w' + i] || 0) ? 40 : 14), bk = isBlack(k), z = across(k), o = { x: HINGE, y: TOP, tip: dip * DIP };
         P.part(bk ? 'black' : 'white' + k % 12, bk ? 'dark' : 'enamel', bk ? [0.02, 0.02, 0.023] : ivory, { ...o, z: keyAt(k) });
-        P.part('channel', 'metal', [0.46, 0.47, 0.50], { ...o, z }); P.part('tip', 'rubber', rubber, { ...o, z });
+        P.part('channel', 'metal', [0.46, 0.47, 0.50], { ...o, z }); P.part('tip', 'rubber', rubber, { ...o, y: TOP + hangs(k) - 0.06 - GAP, z });
         if (wide < 0.012) continue; const w = 0.24 * Math.pow(wide, 0.6), l = long(k);
         P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: ANVIL, y: OVER + 0.05, z, turn: -slant(k), size: [l, 1, w], glow: 0.25 + 1.5 * Math.min(1, wide * 1.6), how: [Math.min(1, 0.1 / w)] });
       }
@@ -91,9 +98,9 @@ S88TableLook('clavinet', {
   },
   /** what is under a finger: up(h) is where it is, h over the floor */
   touch(up, _t, only) {
-    const string = () => { const s = up(OVER); if (!s) return null; let best = null, d = 0.8; for (const k of all) { const a = slant(k), x = s[0] - ANVIL, z = s[1] - across(k), along = (x * Math.cos(a) + z * Math.sin(a)) / long(k) * 100, off = Math.abs(z * Math.cos(a) - x * Math.sin(a)); if (off < d && along > 1 && along < 100.5) { d = off; best = { is: 'string', key: k, near: k, along: Math.min(100, along) }; } } return best; };
+    const string = () => { const s = up(OVER); if (!s) return null; let best = null, d = 0.8; for (const k of all) { const a = slant(k), x = s[0] - ANVIL, z = s[1] - across(k), along = (x * Math.cos(a) + z * Math.sin(a)) / long(k) * 100, off = Math.abs(z * Math.cos(a) - x * Math.sin(a)); if (off < d && along > 1 && along < 100.5) { d = off; best = { is: 'string', key: k, near: k, along: Math.min(100, along), x: s[0], z: s[1] }; } } return best; };
     // (toward the player it is struck harder: from a ghost of a note to as hard as there is. deep: how far inside the key's edge)
-    const press = (key, how, deep) => ({ is: 'key', key, how: clamp(how, 0, 1), vel: Math.round(25 + 102 * clamp(how, 0, 1)), deep });
+    const press = (key, how, deep) => ({ is: 'key', key, how: clamp(how, 0, 1), vel: Math.round(25 + 102 * clamp(how, 0, 1)), deep, x: (up(TOP) || [0, 0])[0], z: (up(TOP) || [0, 0])[1] });
     if (only === 'strings') return string();
     const high = up(TOP + 1.1), low = up(TOP); // (a black key is higher than a white one)
     if (high && high[0] > BACK - 9 && high[0] < BACK) for (const k of all) if (isBlack(k) && Math.abs(high[1] - keyAt(k)) < 0.72) return press(k, (BACK - high[0]) / 9, 0.62 - Math.abs(high[1] - keyAt(k)));
