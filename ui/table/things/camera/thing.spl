@@ -1,0 +1,50 @@
+# The film camera on its crane. Its film is camera:SLOT (ui/room/optics-film.js). In the code, ui/room/optics.js says what it does with light.
+# @title Film camera
+# @about It films what it is pointed at. Its film can go wherever a picture can.
+thing camera v1
+  knob AIM = 0
+  knob LENS = 43
+  knob HIGH = 36
+  knob BOOM = 0
+  knob ROUND = 50
+  knob GEARED = 22.6
+  knob PAN = 50
+  knob TILT = 50
+  knob LAZY = 0
+  knob FOCUS = 50
+  knob OPEN = 18
+  knob LIGHT = 50
+  native cog
+  stands 12 12 60
+  weighs 5200
+  gear 10 3.6 6
+  solid cylinder 0 0 6 2.2 40
+  price 0.1
+  control AIM "Points at" choice 0 24 "" "Which thing it keeps in its picture. 0: straight on, as it stands."
+  control LENS "Lens" exp 14 200 "mm" "Short sees much of the room, long sees little of it and near."
+  control HIGH "Height" linear 8 220 "cm" "How high the camera is."
+  control BOOM "Arm" linear 0 160 "cm" "How far out on its arm it is, from the foot."
+  control ROUND "Arm round" linear -180 180 "°" "Where the arm points."
+  control GEARED "Geared down" choice 1 32 "" "How often its wheel goes round for the arm to go round once."
+  control PAN "Turn aside" linear -60 60 "°" "Looks past what it points at."
+  control TILT "Tilt" linear -45 45 "°" "Looks over it or under it."
+  control LAZY "Lazy" linear 0 4 "beats" "How long it takes to follow what it points at."
+  control FOCUS "Focus" exp 0.25 4 "×" "Where it is sharp: 1 is what it points at, less is nearer."
+  control OPEN "Opening" linear 0 100 "%" "Wide open, only what is in focus is sharp."
+  control LIGHT "Exposure" linear -2 2 "stops" "How light the film is."
+  main LENS
+  group "Aim" AIM PAN TILT LAZY
+  group "Arm" HIGH BOOM ROUND GEARED
+  group "Lens" LENS FOCUS OPEN LIGHT
+  belt 0 0 11 1.6
+  handle HIGH up
+  handle ROUND across
+  preset "Whole room" LENS 20 OPEN 0 HIGH 65
+  preset "Portrait" LENS 68 OPEN 60 FOCUS 50
+  preset "From above" HIGH 100 BOOM 25 LENS 35
+  preset "Slow crane" BOOM 56.3 GEARED 48.4 LAZY 25 HIGH 50
+  when knocked "Nothing: it is screwed to its foot."
+  when blown "Nothing."
+  when wet "Nothing. It has a hood."
+  when tied "A belt between two wheels makes them turn as often as each other, whatever their counts."
+  when alone "It films what it is pointed at. A wheel or a belt takes its arm round."

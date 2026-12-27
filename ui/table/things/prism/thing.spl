@@ -1,0 +1,33 @@
+# A prism of flint glass on a stand, turned to where it parts the light best. In the code, ui/room/optics.js says what it does with light.
+# @title Prism
+# @about It parts the light by its colours and lays them side by side on the floor.
+thing prism v1
+  knob HIGH = 43
+  knob LONG = 44
+  knob SPREAD = 54.5
+  knob SLIT = 36
+  knob TIP = 50
+  knob SIDE = 0
+  stands 12 12 60
+  weighs 3800
+  solid cylinder 0 0 0 5 2
+  solid cylinder 0 0 2 1 24
+  price 0
+  control HIGH "Height" linear 20 160 "cm" "Higher, and the colours lie further apart."
+  control LONG "Long" linear 8 80 "cm" "How long the bar of glass is."
+  control SPREAD "Spread" linear 0.5 6 "×" "How much more it bends blue than red. 1 is lead glass."
+  control SLIT "Slit" linear 0.4 6 "cm" "Narrow gives purer colours and less light."
+  control TIP "Turned" linear -40 40 "°" "From where it bends the light least."
+  control SIDE "To the other side" linear 0 1 "" "Which side it throws the colours to."
+  main TIP
+  group "Bar" HIGH LONG TIP SIDE
+  group "Colours" SPREAD SLIT
+  handle HIGH up
+  handle TIP across
+  preset "Lead glass" SPREAD 9.1 SLIT 11 HIGH 70
+  preset "A broad band" SPREAD 100 HIGH 80 LONG 70
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "The water runs off it."
+  when tied "Nothing: it makes no sound."
+  when alone "It stands, and the colours lie still."

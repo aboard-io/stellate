@@ -1,0 +1,28 @@
+# A mirror: a real second look at the room, from behind its face. In the code, ui/room/optics.js says what it does with light.
+# @title Mirror
+# @about It shows the room from the other side.
+thing mirror v1
+  knob HIGH = 25
+  knob WIDE = 38
+  knob TALL = 40
+  knob LEAN = 50
+  stands 14 14 60
+  weighs 6000
+  solid cylinder 0 0 0 5 2
+  solid cylinder 0 0 2 1 24
+  price 0
+  control HIGH "Height" linear 12 200 "cm" "How high its middle is."
+  control WIDE "Wide" linear 10 140 "cm" "How wide."
+  control TALL "Tall" linear 10 160 "cm" "How tall."
+  control LEAN "Lean" linear -90 90 "°" "Back or forward."
+  main LEAN
+  group "Mirror" HIGH WIDE TALL LEAN
+  handle HIGH up
+  handle LEAN across
+  preset "Tall" WIDE 30 TALL 80 HIGH 34 LEAN 52
+  preset "Wide" WIDE 85 TALL 35 HIGH 22
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "The water runs off it."
+  when tied "Nothing: it makes no sound."
+  when alone "It shows what stands before it."

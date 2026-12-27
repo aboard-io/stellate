@@ -1,0 +1,29 @@
+# A television, standing in for the one that comes with the furniture (docs/ROOM-PLAN.md, 1). It takes any film. In the code, ui/room/optics.js says what it does with light.
+# @title Television
+# @about It shows what a camera sees, a moment late. Point that camera at it, and it sees itself.
+thing screen v1
+  knob SHOWS = 0
+  knob HIGH = 22
+  knob SIZE = 34
+  knob LEAN = 50
+  stands 20 20 60
+  weighs 9000
+  solid cylinder 0 0 0 8 2
+  solid cylinder 0 0 2 1.4 24
+  price 0
+  control SHOWS "Shows" choice 0 24 "" "Whose film it shows. 0: the first there is."
+  control HIGH "Height" linear 14 180 "cm" "How high its middle is."
+  control SIZE "Wide" linear 20 160 "cm" "How wide the picture is."
+  control LEAN "Lean" linear -45 45 "°" "Back or forward."
+  main SIZE
+  group "Picture" SHOWS SIZE
+  group "Stand" HIGH LEAN
+  handle HIGH up
+  handle SIZE across
+  preset "Small" SIZE 12 HIGH 14
+  preset "Wall" SIZE 85 HIGH 36
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "Nothing: it has no sound."
+  when alone "It shows what the camera sees."

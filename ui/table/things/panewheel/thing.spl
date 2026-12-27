@@ -1,0 +1,44 @@
+# A disc of coloured panes that turns as a gear. When they go by faster than 2.4 a second they are seen as one colour, so that it never flashes. In the code, ui/room/optics.js says what it does with light.
+# @title Wheel of panes
+# @about A disc of coloured glass that turns as a gear, so the light on the floor turns with it.
+thing panewheel v1
+  knob PANES = 66.7
+  knob GLASS = 0
+  knob THICK = 27.3
+  knob HIGH = 24
+  knob SIZE = 42
+  knob GEARED = 46.7
+  native cog
+  stands 16 16 60
+  weighs 4400
+  gear 10 3.6 6
+  solid cylinder 0 0 6 2 24
+  price 0.1
+  control PANES "Panes" choice 2 8 "" "How many colours are in it."
+  control GLASS "First glass" choice 0 7 "" "The first colour. The others follow it."
+  mark GLASS 0 "Ruby"
+  mark GLASS 14.3 "Amber"
+  mark GLASS 28.6 "Green"
+  mark GLASS 42.9 "Sea"
+  mark GLASS 57.1 "Cobalt"
+  mark GLASS 71.4 "Violet"
+  mark GLASS 85.7 "Rose"
+  mark GLASS 100 "Smoke"
+  control THICK "Thick" linear 1 12 "mm" "Twice as thick lets through the square of the light."
+  control HIGH "Height" linear 30 200 "cm" "How high the disc is."
+  control SIZE "Wide" linear 12 60 "cm" "From its middle to its rim."
+  control GEARED "Geared down" choice 1 16 "" "How often its wheel goes round for the disc to go round once."
+  main SIZE
+  group "Glass" PANES GLASS THICK
+  group "Disc" HIGH SIZE GEARED
+  belt 0 0 11 1.6
+  handle HIGH up
+  handle SIZE across
+  preset "Two colours" PANES 0 GLASS 0
+  preset "All eight" PANES 100
+  preset "Slow and wide" SIZE 85 GEARED 100
+  when knocked "Nothing: it is bolted on."
+  when blown "Nothing. It is heavy."
+  when wet "The water runs off it."
+  when tied "A belt between two wheels makes them turn as often as each other, whatever their counts."
+  when alone "It stands still until something turns it."

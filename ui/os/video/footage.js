@@ -836,6 +836,7 @@
   }
   /** a film by the name a song has for it, opened the first time @param {string} ref */
   function film(ref) {
+    if (/^camera:/.test(ref || '')) return W.S88RoomFilm.film(ref); // (what a camera in the room films, drawn when it is asked for: ui/room/optics-film.js)
     const name = ref && ref.startsWith('own:') ? ref : plainRef(ref);
     let f = films.get(name);
     if (!f) {

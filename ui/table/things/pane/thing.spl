@@ -1,0 +1,42 @@
+# A pane of coloured glass in a stand. In the code, ui/room/optics.js says what it does with light.
+# @title Coloured pane
+# @about Light falls through it in its colour. Two of them multiply.
+thing pane v1
+  knob GLASS = 57.1
+  knob THICK = 27.3
+  knob HIGH = 22
+  knob WIDE = 34
+  knob TALL = 46
+  knob LEAN = 62
+  stands 14 14 60
+  weighs 2600
+  solid cylinder 0 0 0 5 2
+  solid cylinder 0 0 2 1 24
+  price 0
+  control GLASS "Glass" choice 0 7 "" "Its colour. Each colour has a face of its own, so it is known without it."
+  mark GLASS 0 "Ruby"
+  mark GLASS 14.3 "Amber"
+  mark GLASS 28.6 "Green"
+  mark GLASS 42.9 "Sea"
+  mark GLASS 57.1 "Cobalt"
+  mark GLASS 71.4 "Violet"
+  mark GLASS 85.7 "Rose"
+  mark GLASS 100 "Smoke"
+  control THICK "Thick" linear 1 12 "mm" "Twice as thick lets through the square of the light."
+  control HIGH "Height" linear 12 200 "cm" "How high its middle is."
+  control WIDE "Wide" linear 8 90 "cm" "How wide."
+  control TALL "Tall" linear 8 90 "cm" "How tall."
+  control LEAN "Lean" linear -90 90 "°" "Upright, or laid flat like a roof."
+  main LEAN
+  group "Glass" GLASS THICK
+  group "Pane" HIGH WIDE TALL LEAN
+  handle HIGH up
+  handle LEAN across
+  preset "Tall and narrow" WIDE 17 TALL 88 LEAN 50 HIGH 30
+  preset "A roof" LEAN 100 HIGH 30 WIDE 45 TALL 45
+  preset "Slate thick" THICK 80
+  when knocked "Nothing."
+  when blown "It sways too little to see."
+  when wet "The water runs off it."
+  when tied "Nothing: it makes no sound."
+  when alone "It stands, and light goes through it."

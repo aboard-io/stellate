@@ -203,9 +203,9 @@ function make(canvas) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: m.i.length, drop() { gl.deleteVertexArray(vao); gl.deleteBuffer(b); gl.deleteBuffer(e); } }; };
   const texture = (w, h, fmt, type, inner, data, wrap, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   const BINS = 1024, whole = new Uint8Array(BINS * 8), S = { table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50 };
-  const barks = {}, logs = new Map();
+  const barks = {}, logs = new Map(); let optics = null;
   const build = () => {
-    if (batch) batch.end(); batch = Batch.make(gl); const was = S.studio; S.studio = Studio.make(gl); if (was) S.studio.level = was.level;
+    optics = null; if (batch) batch.end(); batch = Batch.make(gl); const was = S.studio; S.studio = Studio.make(gl); if (was) S.studio.level = was.level;
     P = { solid: program(SOLID_V, SOLID_F), tape: program(TAPE_V, TAPE_F), under: program(TAPE_V, DEPTH_F), depth: program(DEPTH_V, DEPTH_F), spot: program(SPOT_V, SPOT_F), line: program(LINE_V, LINE_F), ring: program(PLAIN_V, RING_F), foot: program(FOOT_V, FOOT_F) };
     const arc = Array.from({ length: 25 }, (_, i) => { const a = Math.PI * i / 24; return [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0]; });
     const ball = Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; });
@@ -316,7 +316,7 @@ function make(canvas) {
   };
   const solids = []; // what is drawn this frame: [mesh, model, material, colour, glow, texture]
   const gather = () => {
-    solids.length = 0; const T = S.table, len = S.path.length, X = S.view.x, Z = S.view.y, small = (x, y, r, up = 5) => { const [a, b, w] = screen([x, up, y]); if (w < 0.5) return Math.hypot(x - X, y - Z) > S.view.d + 40; const p = S.unit / w * r; return p < 1 || a < -p * 4 - 60 || b < -p * 6 - 60 || a > S.w + p * 4 + 60 || b > S.h + p * 6 + 60; };
+    solids.length = 0; { const O = root.S88TapeRoom.optics; if (O) { O.items.length = 0; O.lamp = unit(sun); } } const T = S.table, len = S.path.length, X = S.view.x, Z = S.view.y, small = (x, y, r, up = 5) => { const [a, b, w] = screen([x, up, y]); if (w < 0.5) return Math.hypot(x - X, y - Z) > S.view.d + 40; const p = S.unit / w * r; return p < 1 || a < -p * 4 - 60 || b < -p * 6 - 60 || a > S.w + p * 4 + 60 || b > S.h + p * 6 + 60; };
     T.things.forEach((t, k) => {
       if (Path.hangs(t)) { hanger(t, k, X, Z, small); return; } if (Path.wraps(t) && small(t.x, t.y, Path.radius(t), Path.height(t))) return;
       if (t.kind === 'POST') { const H = Path.height(t) - Path.MID, r = Path.radius(t), a = -(t.side < 0 ? -1 : 1) * 0 + (t.side < 0 ? -1 : 1) * S.roll * len / r; solids.push([meshes.post, place(t.x - X, H, t.y - Z, a, r, 1, r), 1, [1, 1, 1], 0], ...(H > 0.2 ? [[meshes.pin, place(t.x - X, 0, t.y - Z, 0, r * 1.5, (H + 0.2) / 10.8, r * 1.5), 1, [1, 1, 1], 0], [meshes.foot, place(t.x - X, 0, t.y - Z, 0, r * 1.2, 0.8, r * 1.2), 3, [0.05, 0.05, 0.055], 0]] : []), [meshes.hub, place(t.x - X, H, t.y - Z, a, 1.6, 1, 1.6), 3, [0.05, 0.05, 0.055], 0], [meshes.slot, place(t.x - X, 10.72 + H, t.y - Z, a, 0.5, 1, 1), 1, [1, 1, 1], 0]); for (let i = 0; i < 3; ++i) { const q = a + i * TAU / 3; solids.push([meshes.slot, place(t.x - X + Math.cos(q) * r * 0.6, 10.02 + H, t.y - Z + Math.sin(q) * r * 0.6, q, r * 0.38, 1, 1.4), 3, [0.02, 0.02, 0.02], 0]); } }
@@ -346,6 +346,7 @@ function make(canvas) {
   const EYE = 5, tall = () => S.w / S.h < 0.95, fov = () => (tall() ? 0.86 : 0.72);
   const frameOf = v => { const yaw = v.yaw + (tall() ? Math.PI / 2 : 0), pitch = Math.min(1.5, v.pitch + (tall() ? 0.1 : 0)), dir = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)], right = unit(cross([0, 1, 0], dir)); return { dir, right, up: cross(dir, right) }; };
   const camera = () => {
+    if (S.shot) { const q = S.shot; S.eye = q.eye; S.dir = q.dir; S.right = q.right; S.up = q.up; S.unit = S.h / (2 * Math.tan(q.fov / 2)); S.vp = q.vp; return; }
     const v = S.view, f = frameOf(v); S.dir = f.dir; S.right = f.right; S.up = f.up; const st = standing(v); S.eye = st.eye; S.unit = S.h / (2 * Math.tan(fov() / 2)); // (S.unit / w: pixels a centimetre takes at a distance w)
     S.vp = mul(persp(fov(), S.w / S.h, Math.max(0.6, v.d * 0.04), v.d * 30 + 600), lookAt(S.eye, st.look, [0, 1, 0]));
     const T = S.table; if (T.tilt > 0 && v.d < 2500) { // (the table leans, and all that stands on it)
@@ -444,13 +445,18 @@ function make(canvas) {
     S.roll = (S.roll || 0) + turns * dt;
     S.table.things.forEach((x, k) => { const ease = (is, to) => { let e = to - is; e -= Math.round(e); return is + (Math.abs(e) > 0.15 ? e : e * Math.min(1, dt * 14)); }, live = n && n.state !== 'EMPTY'; if (live) { S.turns[k] = ease(S.turns[k] || 0, n.turns[k] || 0); S.swings[k] = ease(S.swings[k] || 0, n.swings[k] || 0); } });
     S.table.heads.forEach((x, k) => { const p = n && n.heads ? Math.min(1, (n.heads[k] || 0) * 2.6) : 0; S.lamp[k] += (p - S.lamp[k]) * Math.min(1, dt * (p > S.lamp[k] ? 18 : 5)); });
-    bend(dt); gather(); batch.set(solids, m => CLEAR.includes(m)); const X = S.view.x, Z = S.view.y; S.feet = S.guests && S.guests.feet && S.view.d < 700 ? S.guests.feet(X, Z) : NO_FEET;
+    bend(dt); paint(dt, null, canvas.width, canvas.height); second();
+  }
+  /** all of it once, into fb (null: the canvas), W by H */
+  function paint(dt, fb, W, H) {
+    gather(); if (OPTICS() && OPTICS().looks(eyes(), fb)) { camera(); hang(); gather(); } // (mirrors and screens are looked into first, each a view of its own)
+    batch.set(solids, m => CLEAR.includes(m)); const { w, h } = S, X = S.view.x, Z = S.view.y; S.feet = S.guests && S.guests.feet && S.view.d < 700 ? S.guests.feet(X, Z) : NO_FEET;
     S.lampAt = []; S.lampCol = []; S.spots = [];
     if (S.view.d < 900) S.table.heads.forEach((x, k) => { const q = headAt(k), g = root.S88TapeHeads.shine(x, { secs: S.at, ...worksOf(k) }, headFrame(q, q.x - X, q.y - Z)); if (g) S.spots.push(...g); });
     S.table.heads.forEach((x, k) => { const q = headAt(k), c = LIGHTS[x.kind], l = x.kind === 'OFF' ? 0 : S.lamp[k]; S.lampAt.push(q.p.x + q.nx * 0.4 - X, LOW + TALL / 2 + q.up, q.p.y + q.ny * 0.4 - Z); S.lampCol.push(...c.map(v => v * l * 1.5)); if (l > 0.01) { S.spots.push(q.p.x - X, LOW + TALL / 2 + q.up, q.p.y - Z, 6 + l * 5, ...c, l * 0.55, q.x + q.nx * 0.9 - X, LOW + TALL / 2 + 3.6 + q.up, q.y + q.ny * 0.9 - Z, 2.2, ...c, 0.35 + l * 0.6); } });
     while (S.lampAt.length < 12) { S.lampAt.push(0, 0, 0); S.lampCol.push(0, 0, 0); }
     if (S.guests && S.guests.spots) S.spots.push(...S.guests.spots(X, Z));
-    dust(dt);
+    if (!S.shot) dust(dt);
     // the pools of light on the floor where heads and logs stand: never smaller on the screen than can be seen from far off
     const pools = [], pool = (x, y, r, px, c, a) => { const [, , w] = screen([x, 0, y]); if (w < 0.5) return; pools.push(x - X, 0.03, y - Z, Math.max(r, px * w / S.unit), ...c, a * 0.4); }, far = clamp((S.view.d - 260) / 500, 0, 1);
     if (far > 0) { S.table.things.forEach((t, k) => { if (!Path.wraps(t)) { const p = where(k); pool(p.x, p.y, 40, 44, t.kind === 'MAGNET' ? [0.9, 0.16, 0.12] : [0.4, 0.6, 1], 0.26 * far); } else if (t.kind !== 'POST') pool(t.x, t.y, 60, 90, [1, 0.72, 0.42], 0.30 * far); else pool(t.x, t.y, 14, 26, [0.65, 0.72, 0.85], 0.10 * far); }); S.table.heads.forEach((x, k) => { if (x.kind === 'OFF') return; const q = headAt(k); pool(q.x, q.y, 55, 80, LIGHTS[x.kind], (0.24 + S.lamp[k] * 0.7) * far); }); guests().forEach(g => pool(g.x, g.y, 55, 80, [1, 0.72, 0.42], (0.22 + (g.loud || 0) * 0.8) * far)); }
@@ -461,14 +467,32 @@ function make(canvas) {
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.bindFramebuffer(gl.FRAMEBUFFER, shadeFb); gl.viewport(0, 0, SIZE, SIZE); gl.clear(gl.DEPTH_BUFFER_BIT); if (S.crisp) { gl.useProgram(P.depth.p); gl.uniformMatrix4fv(P.depth.u('vp'), false, lvp); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
     for (const clear of [false, true]) if (!clear || solids.some(q => q[2] === 18)) batch.each(clear, P.depth, go => go()); // (of what is clear only honey throws one)
     gl.useProgram(P.under.p); gl.uniformMatrix4fv(P.under.u('vp'), false, lvp); gl.uniform2f(P.under.u('org'), X, Z); gl.uniform1f(P.under.u('len'), S.path.length); gl.uniform1f(P.under.u('swell'), 0); bent(P.under); gl.bindVertexArray(tapeVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, tapeN); gl.disable(gl.POLYGON_OFFSET_FILL); }
+    S.studio.glass = OPTICS() ? OPTICS().light(eyes()) : null; // (light that has come through glass)
     // ---- under the table's shine, the room upside down; then the table over it; then the room
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(...S.studio.clear, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const under = mul(S.vp, new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])); if (S.crisp && pace.level < 2) { drawSolids(under, true); drawTape(under, true, false); drawSolids(under, true, true); gl.clear(gl.DEPTH_BUFFER_BIT); }
-    S.studio.floor(S.crisp && pace.level < 2); drawFeet(); S.studio.draw(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); if (S.table.dish > 0) { const on = S.table.things.filter(Path.wraps), cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, W, H); gl.clearColor(...S.studio.clear, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const under = mul(S.vp, new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])); if (S.crisp && pace.level < 2 && !(S.shot && S.shot.plain)) { drawSolids(under, true); drawTape(under, true, false); drawSolids(under, true, true); gl.clear(gl.DEPTH_BUFFER_BIT); }
+    S.studio.floor(S.crisp && pace.level < 2 && !(S.shot && S.shot.plain)); drawFeet(); S.studio.draw(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); if (S.table.dish > 0) { const on = S.table.things.filter(Path.wraps), cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
       for (const [id, g] of [[S.over, 0.22], [S.sel, 0.75]]) { const q = id && spot(id); if (!q) continue; { const w = screen([q.x, 0, q.z])[2]; if (w < 0.5) continue; q.r = Math.max(q.r, 11 * w / S.unit); } gl.uniformMatrix4fv(pr.u('model'), false, place(q.x - X, 0.02, q.z - Z, 0, q.r, 1, q.r)); gl.uniform3fv(pr.u('col'), [1, 0.62, 0.22]); gl.uniform1f(pr.u('glow'), g); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } gl.depthMask(true); }
-    gl.disable(gl.BLEND); const ribbon = S.unit * TALL / S.view.d > 3.2; drawSolids(S.vp, false); if (ribbon) drawTape(S.vp, false, false); drawSolids(S.vp, false, true);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); if (ribbon) drawTape(S.vp, false, true); drawSpots(S.vp, S.spots, S.right, S.up); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); second();
+    gl.disable(gl.BLEND); const ribbon = S.unit * TALL / S.view.d > 3.2; drawSolids(S.vp, false); if (ribbon) drawTape(S.vp, false, false); drawSolids(S.vp, false, true); if (S.studio.glass || OPTICS()?.any()) OPTICS().draw(eyes(), fb, W, H);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); if (ribbon) drawTape(S.vp, false, true); drawSpots(S.vp, S.spots, S.right, S.up); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }
+  // ---- glass, and looks from elsewhere (ui/room/optics-gl.js): made when a thing of glass is first drawn in this room, and not before
+  const OPTICS = wants => optics || (wants || root.S88TapeRoom.optics?.items.length ? (optics = root.S88TapeRoom.optics.gl(gl, G_)) : null);
+  /** what a picture is taken with: the room's own light and place at this moment */
+  const eyes = () => ({ vp: S.vp, eye: S.eye, lvp, sun, org: [S.view.x, S.view.y], unit: S.unit, w: S.w, h: S.h, d: S.view.d, shot: S.shot, secs: S.at, level: S.studio.level, seen: pr => seen.bind(pr), light: pr => S.studio.light(pr), lit: m => { S.studio.glassAt = m; } });
+  /** THE HOOK: the room seen from elsewhere, now. eye, to: [x, y, how high] in the room; lens: how far it sees up and down, in radians;
+   *  size: [across, down]; fb: into this (null: the canvas). plain: with no shine on the floor. back: [point, way], a mirror's face, for what is seen in it */
+  function view({ eye, to, lens = 0.6, size, fb = null, plain = false, back = null, up = [0, 1, 0], d = 0 }) {
+    if (!S.table || gl.isContextLost()) return null; if (!S.shot) { string(); if (!S.bows) bend(0); } const was = { ...S }, kept = { lvp, sun }, [w, h] = size;
+    const from = [eye[0] - to[0], eye[2] || 0, eye[1] - to[1]], at = [0, to[2], 0], dir = unit(sub(from, at)), right = unit(cross(up, dir)), far = Math.max(1, Math.hypot(...sub(from, at)));
+    let vp = back ? back.vp : mul(persp(lens, w / h, Math.max(0.5, far * 0.02), far * 30 + 900), lookAt(from, at, up));
+    try {
+      Object.assign(S, { shot: { eye: from, dir, right, up: cross(dir, right), fov: lens, vp, plain, back }, view: { x: to[0], y: to[1], h: 0, d: clamp(d || far * 1.3, 90, 1200), yaw: 0, pitch: 0.4 }, w, h, sel: '', over: '', spots: [], sunYaw: S.sunSet ?? S.sunYaw });
+      camera(); hang(); S.reach = 200; paint(0, fb, w, h);
+    } finally { for (const k of Object.keys(S)) if (!(k in was)) delete S[k]; Object.assign(S, was); ({ lvp, sun } = kept); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+    return { w, h, fb, vp };
+  }
+  const G_ = { get guests() { return S.guests; }, view, program: (v, f) => program(v, f), LIT, HEAD, texture, mul, state: S };
   /** a second look, in a part of the picture: at what stands there too, and does not show from here (S.window: see window() below) */
   function second() {
     const q = S.window; if (!q) return; const [l, t, w, h] = q.rect, k = canvas.width / S.w, F = 0.3, far = q.wide / 2 / (Math.tan(F / 2) * w / h), to = [q.at[0] - S.view.x, q.at[2], q.at[1] - S.view.y];
@@ -519,6 +543,7 @@ function make(canvas) {
       const v = S.goal || S.view, g = { ...within({ ...v, d: v.d / by }), h: 0 }, f = frameOf(v), e = standing(v).eye, q = [v.x + e[0] - p[0], e[1] - p[1], v.y + e[2] - p[2]];
       const { from, dir } = sight(x, y, g), far = Math.max(LEAST / 2, dot(q, f.dir) * g.d / v.d), eye = p.map((a, i) => a - dir[i] * far); look({ ...g, x: eye[0] - from[0], h: eye[1] - from[1], y: eye[2] - from[2] }, true);
     },
+    view, /** the light stands here, whatever the hand's own view does (a film: ui/room/optics-film.js) */ sun: yaw => { S.sunSet = S.sunYaw = yaw; }, glass: wants => (wants ? OPTICS(true) : optics),
     /** a second look, or null: { rect: [left, top, wide, high] px of the canvas, at: [x, y, how high], yaw, pitch, wide: cm across } */
     window: q => { S.window = q; },
     /** where it is all seen from: [x, how high, y] */
@@ -556,7 +581,7 @@ function make(canvas) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ask[3] < 0 ? closeTex : mapTex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, 2, gl.RGBA, gl.UNSIGNED_BYTE, to);
     },
     bark: (kind, a, b) => { const q = barks[kind] || (barks[kind] = { gen: 0 }); q.bands = [a, b]; q.relief = null; if (q.tex) gl.deleteTexture(q.tex); q.tex = null; ++q.gen; q.real = true; }, barked: kind => !!(barks[kind] && barks[kind].real),
-    end: () => { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); if (batch) batch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
+    end: () => { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); if (batch) batch.end(); optics?.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     BINS, where: k => where(k), middle: id => (S.table && S.vp ? middle(id) : null), at: p => screen(p),
   };
 }

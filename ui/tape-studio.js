@@ -65,7 +65,7 @@ vec3 around(vec3 at, vec3 r, float rough) {
 `;
 const LIT = `
 uniform vec3 eye, sun, sunCol; uniform vec2 org; uniform float reach, crisp, bias, px1; uniform sampler2DShadow shade; uniform vec3 lampAt[4], lampCol[4];
-uniform vec4 hall, loop; uniform vec3 glows; // hall: the walls, from the view's middle; loop: the tape's middle and half its size; glows: ambient, lamps, window
+uniform float glassy; uniform mat4 lvp0; uniform sampler2D tint; uniform vec4 hall, loop; uniform vec3 glows; // hall: the walls, from the view's middle; loop: the tape's middle and half its size; glows: ambient, lamps, window
 const float RAILS = ${RAILS}., TOP = ${TOP}., BAY = ${BAY}.; const vec3 LAMP = vec3(1., .80, .56), SKY = vec3(.80, .93, 1.06), BOUNCE = vec3(.72, .66, .60);
 float h1(vec2 p) { p = fract(mod(p, 2039.) * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
@@ -85,7 +85,9 @@ float paneX(float x) { return round((x + org.x) / 960.) * 960. - org.x; }
 /** the light that lies on a face here, but for the lamp over the tape */
 vec3 lying(vec3 at, vec3 n) { vec3 c = mix(BOUNCE, SKY, .5 + .5 * n.y) * nook(at, n) * glows.x + lamps(at, n) * glows.y; if (at.z - hall.y > 700.) return c; vec3 d = vec3(paneX(at.x), 150., hall.y) - at; float q = dot(d, d); d /= sqrt(q); return c + smoothstep(700., 400., at.z - hall.y) * vec3(1., .74, .46) * glows.z * clamp(dot(n, d) + .15, 0., 1.) * clamp(-d.z * 1.6, 0., 1.) * 9000. / (q + 14000.); }
 /** the lamp over the tape, less away from it and none above the rails */
-vec3 sunny(vec3 at) { return sunCol * mix(.16, 1., smoothstep(150., 0., length(max(abs(at.xz - loop.xy) - loop.zw, 0.)))) * smoothstep(262., 238., at.y); }
+/** what glass between it and here has made of the light: a colour, or more of it where a lens gathers it (ui/room/optics-gl.js) */
+vec3 tinted(vec3 at) { if (glassy < .5) return vec3(1.); vec3 p = (lvp0 * vec4(at, 1.)).xyz * .5 + .5; if (p.x < .004 || p.y < .004 || p.x > .996 || p.y > .996) return vec3(1.); vec4 c = texture(tint, p.xy); return mix(vec3(1.), c.rgb, smoothstep(.0002, .0035, p.z - 1. + c.a)); }
+vec3 sunny(vec3 at) { return tinted(at) * sunCol * mix(.16, 1., smoothstep(150., 0., length(max(abs(at.xz - loop.xy) - loop.zw, 0.)))) * smoothstep(262., 238., at.y); }
 vec3 matt(vec3 at, vec3 n, vec3 base) { return base * (max(dot(n, normalize(sun - at)), 0.) * sunny(at) + lying(at, n)); }
 const int KIND[32] = int[32](${WALLS.flat().join(', ')}); const vec3 TONE[4] = vec3[4](vec3(.155, .20, .235), vec3(.21, .115, .062), vec3(.28, .275, .255), vec3(.9, .62, .36));
 int kindAt(int side, float u) { int i = int(floor(u / BAY + .5)); return KIND[side * 8 + ((i % 8) + 8) % 8]; }
@@ -265,7 +267,7 @@ function make(gl) {
       const f = S.f, H = S.hall, L = S.loop, l = clamp(studio.level, 0, 1), [X, Y] = f.org; gl.uniform3fv(pr.u('eye'), f.eye); gl.uniform3fv(pr.u('sun'), S.sun); gl.uniformMatrix4fv(pr.u('lvp'), false, S.lvp); gl.uniform1f(pr.u('bias'), S.bias); gl.uniform2f(pr.u('org'), X, Y); gl.uniform1f(pr.u('crisp'), f.crisp ? 1 : 0); gl.uniform1f(pr.u('px1'), 1 / f.unit);
       const long = smooth(250, 1400, Math.max(L[2], L[3])), sun = (0.7 + 1.9 * l) * (1 - 0.62 * long); // (in a hall it is the ceiling's own lamps that light the floor, and their pools that show its size)
       gl.uniform3f(pr.u('sunCol'), 1.14 * sun, 0.96 * sun, 0.74 * sun); gl.uniform4f(pr.u('hall'), H[0] - X, H[1] - Y, H[2] - X, H[3] - Y); gl.uniform4f(pr.u('loop'), L[0] - X, L[1] - Y, L[2], L[3]); gl.uniform3f(pr.u('glows'), 0.04 + 0.50 * l, (0.12 + 1.25 * l) * (1 + 0.45 * long), 0.45 + 0.75 * l);
-      gl.uniform3fv(pr.u('lampAt[0]'), f.lampAt); gl.uniform3fv(pr.u('lampCol[0]'), f.lampCol); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f.shade); gl.uniform1i(pr.u('shade'), 1); gl.activeTexture(gl.TEXTURE0);
+      gl.uniform3fv(pr.u('lampAt[0]'), f.lampAt); gl.uniform3fv(pr.u('lampCol[0]'), f.lampCol); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f.shade); gl.uniform1i(pr.u('shade'), 1); gl.uniform1i(pr.u('tint'), 5); gl.uniform1f(pr.u('glassy'), studio.glass ? 1 : 0); if (studio.glass) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, studio.glass); gl.uniformMatrix4fv(pr.u('lvp0'), false, studio.glassAt); } gl.activeTexture(gl.TEXTURE0);
     },
     floor(under = false) {
       const f = S.f, pr = P.floor; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, f.vp); studio.light(pr); gl.uniform1f(pr.u('size'), f.d * 26 + 500); gl.uniform1f(pr.u('dist'), f.d); gl.uniform1f(pr.u('under'), under ? 1 : 0); gl.uniform3fv(pr.u('back'), BACK);

@@ -1,0 +1,28 @@
+# A lens in a ring. It never lights a thing brighter than 14 times, and never burns. In the code, ui/room/optics.js says what it does with light.
+# @title Burning glass
+# @about It gathers the light to a bright spot, and what is seen through it is upside down or large.
+thing lens v1
+  knob HIGH = 28
+  knob SIZE = 36
+  knob FOCAL = 52
+  knob LEAN = 88
+  stands 14 14 60
+  weighs 5200
+  solid cylinder 0 0 0 5 2
+  solid cylinder 0 0 2 1 24
+  price 0
+  control HIGH "Height" linear 12 180 "cm" "The spot is smallest when the floor is as far off as its focus."
+  control SIZE "Wide" linear 6 40 "cm" "From its middle to its rim. Wider gathers more."
+  control FOCAL "Focus" exp 20 300 "cm" "How far off it brings the light together."
+  control LEAN "Lean" linear -90 90 "°" "Flat to the lamp, or upright to look through."
+  main FOCAL
+  group "Glass" HIGH SIZE FOCAL LEAN
+  handle HIGH up
+  handle LEAN across
+  preset "Reading glass" LEAN 55 FOCAL 60 SIZE 50
+  preset "Burning" LEAN 90 FOCAL 45 HIGH 30
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "The water runs off it."
+  when tied "Nothing: it makes no sound."
+  when alone "The spot lies still."

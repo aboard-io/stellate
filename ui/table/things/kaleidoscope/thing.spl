@@ -1,0 +1,43 @@
+# A kaleidoscope on a stand. What it shows is worked out by following each ray down its mirrors. A camera pointed at it looks through it. In the code, ui/room/optics.js says what it does with light.
+# @title Kaleidoscope
+# @about A tube of mirrors. It makes a pattern of whatever it is pointed at.
+thing kaleidoscope v1
+  knob AIM = 0
+  knob MIRRORS = 50
+  knob POINTS = 33.3
+  knob LONG = 34
+  knob TURN = 50
+  knob SLIP = 12
+  knob BITS = 57.1
+  knob HIGH = 22
+  knob GEARED = 22.6
+  native cog
+  stands 14 14 60
+  weighs 3000
+  gear 10 3.6 6
+  solid cylinder 0 0 6 2 24
+  price 0.1
+  control AIM "Points at" choice 0 24 "" "Which thing it is pointed at. 0: straight on, as it stands."
+  control MIRRORS "Mirrors" choice 2 4 "" "Two make one star. Three and four fill the picture."
+  control POINTS "Points" choice 3 12 "" "How many points the star of two mirrors has."
+  control LONG "Long" linear 1 6 "" "A longer tube shows more reflections, each darker than the last."
+  control TURN "Turned" linear -1 1 "turns" "How far the tube is turned."
+  control SLIP "Slipped" linear 0 100 "%" "The eye is not in the middle."
+  control BITS "Bits of glass" choice 0 14 "" "Pieces of coloured glass that tumble at its end. 0: only what is before it."
+  control HIGH "Height" linear 20 200 "cm" "How high it is."
+  control GEARED "Geared down" choice 1 32 "" "How often its wheel goes round for the tube to go round once."
+  main TURN
+  group "Aim" AIM HIGH SLIP
+  group "Mirrors" MIRRORS POINTS LONG
+  group "Turning" TURN GEARED BITS
+  belt 0 0 11 1.6
+  handle HIGH up
+  handle TURN across
+  preset "Star of eight" MIRRORS 0 POINTS 55.6 BITS 64.3
+  preset "Endless triangles" MIRRORS 50 LONG 50 BITS 42.9
+  preset "Endless squares" MIRRORS 100 LONG 60 BITS 0
+  when knocked "The bits lie as they lay: it is what turns them that moves them."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "A belt between two wheels makes them turn as often as each other, whatever their counts."
+  when alone "It stands still until something turns it."

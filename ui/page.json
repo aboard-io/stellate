@@ -39,6 +39,7 @@
   "new-school.js",
   "video-steps.js",
   "video-engine.js",
+  "room/optics-film.js",
   "chord-flow.js",
   "scale-pick.js",
   "daw-rows.js",

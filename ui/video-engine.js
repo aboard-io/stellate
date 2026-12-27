@@ -1238,6 +1238,12 @@ function clipShot(obj, p) {
     if (rt.missing) rt.missing.push(film.opened);
     return null;
   }
+  // (a camera in the room films the song's own beat, whatever the clip's length. It is drawn now, whole for a still or an export)
+  if (film.camera) {
+    const q = rt.missing ? SIZES[0] : Math.min(SIZES[1], rt.q || 1), shot = film.shot(rt.beat ?? p.beat ?? 0, Math.round(W * q), Math.round(H * q));
+    if (rt.missing && (!shot || film.waits?.())) rt.missing.push(new Promise(ok => setTimeout(ok, 40)));
+    return shot;
+  }
   const to = obj.to > (obj.from || 0) ? Math.min(obj.to, film.secs) : film.secs;
   const span = Math.max(0.02, to - (obj.from || 0));
   const now = p.frame != null ? { at: (obj.from || 0) + p.frame / 63 * span * 0.999, dir: 0, end: to } : clipTime(obj, film.secs, p.sec || 0, p.beat || 0);
@@ -2472,6 +2478,8 @@ function waitAll(list, signal) {
   });
 }
 /** a frame of a film that is being made: every picture in it waited for, at the full size. Then drawn as any is */
+/** the bar of the song a picture is of */
+const barOf = (proj, state) => (state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4);
 async function exactFrame(proj, opts, canvas) {
   const signal = opts && opts.signal;
   if (signal && signal.aborted) { cancelExport(); return null; }
@@ -2487,7 +2495,7 @@ async function exactFrame(proj, opts, canvas) {
     if (opts.reset && root.S88VideoGlitch && root.S88VideoGlitch.forget) root.S88VideoGlitch.forget();
     rt.lastExactBar = bar;
   }
-  const timeSec = secs((state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4));
+  const timeSec = secs(barOf(proj, state));
   const onAbort = () => cancelExport();
   if (signal) signal.addEventListener('abort', onAbort, { once: true });
   if (root.S88Footage && root.S88Footage.beginExact) root.S88Footage.beginExact();
@@ -2499,7 +2507,7 @@ async function exactFrame(proj, opts, canvas) {
       // everything out again, and nothing is left set while it waits
       setShape(proj.shape || 'WIDE');
       ensureBuffers(SIZES[0]);
-      rt.timeSec = timeSec;
+      rt.timeSec = timeSec; rt.beat = barOf(proj, state) * 4;
       rt.exact = true;
       const missing = rt.missing = [], pre = drawScenes(proj, opts, state, audio, timeSec * 1000);
       rt.missing = null;
@@ -2528,7 +2536,7 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
   const state = stateOf(proj, opts);
   // what moves by itself goes by the song's own time, so it is the same each time that bar is come to
   const secs = (opts && opts.secs) || plainClock(audio).secs;
-  rt.timeSec = secs((state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4));
+  rt.beat = barOf(proj, state) * 4; rt.timeSec = secs(rt.beat / 4);
   const nowMs = rt.timeSec * 1000;
   const sc = proj.scenes[state.sceneIdx];
   const master = proj.master || {};
@@ -2661,14 +2669,14 @@ const HUM = Float32Array.from({ length: 512 }, (_, i) => 0.6 * Math.sin(i / 512 
 function still(canvas, sc, frac, sec, cv, more) {
   if (!sceneReady(sc, frac)) return false;
   ensureBuffers();
-  const was = rt.timeSec, tick = rt.vseLastTick, wasStill = rt.still;
-  rt.timeSec = sec;
+  const was = rt.timeSec, tick = rt.vseLastTick, wasStill = rt.still, wasBeat = rt.beat;
+  rt.timeSec = sec; rt.beat = null;
   rt.still = true;
   try {
     const g = canvas.getContext('2d');
     if ((sc.objects || []).some(o => o.kind === 'VSE')) { rt.vseLastTick = -1e9; rt.vseLastGen = ''; }
     renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: HUM, bpm: 120, cv, ...more }, sec * 1000, null, false);
-  } finally { rt.timeSec = was; rt.vseLastTick = tick; rt.vseLastGen = ''; rt.still = wasStill; }
+  } finally { rt.timeSec = was; rt.beat = wasBeat; rt.vseLastTick = tick; rt.vseLastGen = ''; rt.still = wasStill; }
   return true;
 }
 /** draw a transition from picture a to picture b at t (0 to 1) */
