@@ -83,7 +83,7 @@ data.sections = [
 
 # ---- 1 RIGHT HAND
 let right_hand = {
-  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 66, pan: 10, sends: [0, 0, 45], follow: "OFF",
+  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 66, sends: [0, 0, 45], follow: "OFF",
 }
 right_hand.patterns = [
   {name: "1-8", "len": 128, notes: [
@@ -611,9 +611,7 @@ right_hand.patterns = [
 ]
 
 # ---- 2 LEFT HAND
-let left_hand = {
-  name: "LEFT HAND", mode: "POLY", color: "SKY", level: 66, pan: -10, sends: [0, 0, 45], follow: "OFF",
-}
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
 left_hand.patterns = [
   {name: "1-8", "len": 128, notes: [
     [8, "A3", 2, 69], [10, "E3", 0.5, 69, {o: 50}], [11, "F3", 0.5, 69], [11, "C#3", 0.5, 69, {o: 50}],
@@ -1173,20 +1171,7 @@ pedal.patterns = [
 # ---- the sounds
 # RIGHT HAND
 right_hand.patch = {
-  name: "Pipe organ, model", "filter": 0, gain: 0.04, slop: 0,
-  ops: [
-    {
-      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-}
-
-# LEFT HAND
-left_hand.patch = {
-  name: "Pipe organ, model", "filter": 0, gain: -1.46, slop: 0,
+  name: "Pipe organ, model", "filter": 0, gain: -0.71, slop: 0,
   ops: [
     {
       "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",

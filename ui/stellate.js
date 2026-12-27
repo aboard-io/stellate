@@ -2107,7 +2107,7 @@ function scaleOps(key, scale) {
 // a version 3 chord's root and lift (as the engine reads {deg, tr} in the song's scale)
 /** @param {{ deg?: string, tr?: number }} c @param {number} key @param {string} scale @returns {BandChordRoot} */
 function chordRoot(c, key, scale) {
-  const sc = /** @type {number[]} */ ((SCALE_STEPS[scale] || SCALE_STEPS.MAJOR).length === 7 ? SCALE_STEPS[scale] : SCALE_STEPS.MAJOR);
+  const steps = SCALE_STEPS[scale], sc = steps?.length === 7 ? steps : SCALE_STEPS.MAJOR;
   const d = ROMAN.indexOf(/** @type {string} */ (c.deg).toUpperCase().replace(/[^IV]/g, '')), tr = /** @type {number} */ (c.tr) | 0;
   return { root: mod(key + sc[d] + tr, 12), lift: tr };
 }
@@ -2941,12 +2941,35 @@ B.layerSong = layerSong;
 // instrument (PLAYS INTO), the chords' chair's, in the middle and with nothing cut from its bass. The piano is as loud
 // as its hands were asked to be between them, and one asked for louder strikes harder, as far as 30 in 127. (A doubled chair is a second take, not a hand.)
 const KEYBOARD = /^(Grand piano|Layered grand|Upright piano|Felt piano|Honky-tonk piano|Harpsichord|Double harpsichord)/;
+// A written line can be outside the four main chairs (the PARLOUR piano's right hand, for
+// instance). Only group the parts of a single player. A patch can stand for several instruments.
+/** @param {BandTrack} tr @param {boolean} main */
+function keyboardPlayer(tr, main) {
+  const sound = tr.sound || '', name = tr.name;
+  if (KEYBOARD.test(sound) && (main || /^(RIGHT HAND|LEFT HAND|PIANO)$/.test(name))) return sound;
+  if (sound === 'Accordion, model' && /^(ACCORDION( R)?|ACORDEON|SANFONA|RIGHT HAND)$/.test(name)) return sound;
+  if (sound === 'Harmonium, model' && /^(REED ORGAN|ORGAN TUNE)$/.test(name)) return sound;
+  if (sound === 'Pipe organ, model' && /^(RIGHT HAND|LEFT HAND|INNER PART|ANSWER|COUNTERLINE)$/.test(name)) return sound;
+  if (sound === 'Kalimba, model' && /^(LEFT THUMB|KUSHAURA)$/.test(name)) return sound;
+  if (sound === 'Harp, model') {
+    if (name === 'CITHARA') return name;
+    if (/^(HARP(, LOW)?|LYRE|HIGH STRINGS|LOW STRINGS)$/.test(name)) return sound;
+  }
+  return '';
+}
 /** @param {BandBuiltSong} song */
 function oneKeyboard(song) {
-  const takes = ((song.band && song.band.layers) || []).flatMap(x => [x.track, x.of]), chairs = ((song.band && song.band.members) || []).slice(1).filter(t => t >= 0 && !takes.includes(t));
-  for (const sound of new Set(chairs.map(t => song.tracks[t].sound || ''))) {
-    const hands = chairs.filter(t => song.tracks[t].sound === sound && song.tracks[t].mode < 3); if (!KEYBOARD.test(sound) || hands.length < 2) continue;
-    const at = hands.includes(song.band.members[2]) ? song.band.members[2] : hands[0], its = song.tracks[at];
+  if (!song.band) return;
+  const takes = (song.band.layers || []).flatMap(x => [x.track, x.of]), chairs = song.band.members.slice(1);
+  const players = song.tracks.map((tr, t) => tr.mode < 3 && !takes.includes(t) ? keyboardPlayer(tr, chairs.includes(t)) : '');
+  for (const player of new Set(players)) {
+    if (!player) continue;
+    const hands = players.flatMap((p, t) => p === player ? [t] : []); if (hands.length < 2) continue;
+    const upper = hands.find(t => /^(RIGHT HAND|ACCORDION R|ORGAN TUNE|HIGH STRINGS|HARP|LYRE|KUSHAURA)$/.test(song.tracks[t].name));
+    // In CARMEN, ISKELMA and LAUTARI the two lines have the same title.
+    // The bass or chords come first, then the higher strings or running line.
+    const last = hands[hands.length - 1], same = /^(CITHARA|ACCORDION|ACORDEON)$/.test(song.tracks[last].name);
+    const at = upper ?? (same ? last : hands.includes(song.band.members[2]) ? song.band.members[2] : hands[0]), its = song.tracks[at];
     its.mode = 0; its.pan = 0; if (its.eq) Object.assign(its.eq, { low: 64, lowF: 64 });
     // (how loud the piano is: the middle of what its hands were asked for. How far each is from that is in its touch)
     const loud = (/** @type {BandTrack} */ tr) => 20 * Math.log10(Math.max(1, tr.level)) + (tr.patch?.gain || 0), middle = hands.reduce((a, t) => a + loud(song.tracks[t]), 0) / hands.length;
@@ -2955,7 +2978,7 @@ function oneKeyboard(song) {
     hands.forEach((t, k) => {
       const tr = song.tracks[t];
       for (const p of tr.patterns) p.notes.forEach(n => { n.v = clamp(n.v + touch[k], 1, 127); });
-      if (t !== at) tr.playsInto = at;
+      if (t !== at) Object.assign(tr, { playsInto: at, level: 80, pan: 0, sends: [0, 0, 0], inserts: [], patch: clone(its.patch) });
     });
   }
 }
@@ -2991,7 +3014,7 @@ function pianoHands(song, g, K, form) {
     const spare = group.filter(t => !hands.includes(t)), piano = spare.length ? /** @type {number} */ (spare.shift()) : newTrack(song, {});
     const old = scenes.map(sc => (sc.pats || [])[at] ?? -1), human = (base.patterns.find(p => (p.mangles || []).length) || {}).mangles;
     [left, right].forEach((bars, h) => {
-      const tr = /** @type {BandTrack} */ (song.tracks[hands[h]] = /** @type {any} */ ({ ...clone(base), name: h ? 'RIGHT HAND' : 'LEFT HAND', mode: 0, follow: 'OFF', patterns: [], cur: 0, inserts: [], playsInto: piano }));
+      const tr = /** @type {BandTrack} */ (song.tracks[hands[h]] = /** @type {any} */ ({ ...clone(base), name: h ? 'RIGHT HAND' : 'LEFT HAND', mode: 0, follow: 'OFF', patterns: [], cur: 0, inserts: [], level: 80, pan: 0, sends: [0, 0, 0], playsInto: piano }));
       const same = /** @type {Set<string>} */ (new Set()); bars.forEach(b => { if (b) { same.clear(); b.splice(0, b.length, ...b.filter(x => { const k = x.s + ':' + x.n; return !same.has(k) && !!same.add(k); })); } }); // (a key is struck once)
       const mine = writeMember(song, K, form, hands[h], bars);
       if (human) tr.patterns.forEach(p => { p.mangles = clone(human); });
@@ -3004,6 +3027,7 @@ function pianoHands(song, g, K, form) {
     if (chair(1) >= 0) song.band.members[1] = hands[0];
     if (chair(2) >= 0) song.band.members[2] = tune >= 0 && bass >= 0 ? -1 : tune >= 0 ? hands[0] : hands[1];
     if (tune >= 0) song.band.members[3] = hands[1];
+    for (const a of song.band.added || []) if (group.includes(a.track)) a.track = hands[1];
     if (song.band.space) while (song.band.space.was.length < song.tracks.length) song.band.space.was.push([...(song.band.space.was[at] || [0, 0])]);
     // side by side, the hands and then the piano
     const mine = [...hands, piano], first = Math.min(...mine), rest = song.tracks.map((_, t) => t).filter(t => !mine.includes(t));
@@ -4289,7 +4313,7 @@ function barsOfTrack(song, K, t, whole = false) {
     // as it sounds: a following track's notes moved from the home chord to the chord at their beat (the engine's way)
     /** @param {number} b */
     const chordAtBeat = b => { if (!pr || !pr.chords.length) return null; const total = pr.chords.reduce((a, c) => a + c.beats, 0); let x = mod(b, total); for (const c of pr.chords) { if (x < c.beats - 1e-9) return c; x -= c.beats; } return pr.chords[pr.chords.length - 1]; };
-    const home = pr ? chordRoot(pr.home || pr.chords[0], song.key, song.scale) : null;
+    const home = follows && pr ? chordRoot(pr.home || pr.chords[0], song.key, song.scale) : null;
     const start = f.start * BN, steps = f.bars * BN;
     const at = { song, drum: tr.mode === 3, before: (pat.subs || []).some(u => u.life) && root.S88Edits ? root.S88Edits.playsBefore(/** @type {any} */ (song), t, si) : 0 };
     for (let o = 0; o < steps; o += pat.len) B.notesAtPass(pat, Math.round(o / pat.len), at).forEach(n => {

@@ -39,6 +39,50 @@ const WORDS = /** @type {[RegExp, number][]} */ ([[/drum ?(set|kit)|percussion|^
   [/steel (pan|drum)/i, 114], [/agogo/i, 113], [/woodblock|log drum/i, 115], [/taiko/i, 116], [/bell|crotale/i, 112], [/square lead|chip|pulse/i, 80], [/lead/i, 81], [/warm|pad\b/i, 89], [/bass\b/i, 33], [/arp|poly|synth/i, 90]]);
 /** the program a name sounds like, 128 for drums, -1 for none @param {string} name */
 X.guess = name => { const g = GM.findIndex(x => x.name.toLowerCase() === String(name).trim().toLowerCase()); if (g >= 0) return g; for (const [re, p] of WORDS) if (re.test(String(name || ''))) return p; return -1; };
+// Separate parts of a keyboard score. Keep a written staff link, and never match across
+// programs, drum kits, ports, banks or numbered players. MIDI often just calls both tracks
+// "Piano" (or gives neither a name). Require two complementary registers in the same passage
+// before treating such a pair as staves. A pair of MusicXML parts needs explicit hand names.
+/** @param {any[]} parts @param {boolean} [midi] */
+X.linkHands = (parts, midi = false) => {
+  const owners = new Set(parts.map(p => p.into).filter(Boolean)), groups = new Map();
+  for (const p of parts) {
+    if (p.drums || p.into || owners.has(p.id) || !p.notes.length) continue;
+    const name = String(p.name || '').toLowerCase().replace(/[._:-]+/g, ' ').trim();
+    if (/\b(pedals?|manual|great|swell|choir|player|primo|secondo)\b/.test(name)) continue;
+    const hand = /\b(right(?: ?hand)?|r ?h|r|upper(?: ?staff)?|treble|left(?: ?hand)?|l ?h|l|lower(?: ?staff)?|bass)\b/.exec(name);
+    const side = !hand ? 0 : /^(r|upper|treble)/.test(hand[0]) ? 1 : -1;
+    const label = hand ? name.replace(hand[0], '').trim() : name;
+    const guess = X.guess(label), program = p.program >= 0 ? p.program : guess >= 0 ? guess : 0;
+    if (!(program <= 9 || program >= 11 && program <= 13 || program >= 15 && program <= 21 || program === 23 || program === 46)) continue;
+    const number = /^(part|track) ?\d+$/.test(label) ? '' : label.match(/(?:^| )(\d+|i{1,3}|iv|a|b|one|two)$/)?.[1] || '';
+    const key = [program, p.port || 0, p.bank || 0, label === number ? '' : number].join('/');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ p, side, label, guess });
+  }
+  for (const group of groups.values()) {
+    const high = group.filter((/** @type {any} */ x) => x.side > 0), low = group.filter((/** @type {any} */ x) => x.side < 0);
+    if (high.length === 1 && low.length === 1) {
+      low[0].p.into = high[0].p.id;
+      continue;
+    }
+    if (!midi || group.length !== 2 || high.length > 1 || low.length > 1) continue;
+    const [a, b] = group;
+    const plain = (/** @type {any} */ x) => /^(one|two|part ?\d*|track ?\d*|)$/.test(x.label);
+    if (!a.side && !b.side && a.label !== b.label && !(plain(a) && plain(b))) continue;
+    if (![a, b].every(x => x.side || x.guess >= 0 || plain(x))) continue;
+    const range = (/** @type {any} */ x) => {
+      let sum = 0, start = Infinity, end = 0;
+      for (const n of x.p.notes) { sum += n.n; start = Math.min(start, n.t); end = Math.max(end, n.t + n.d); }
+      return { mean: sum / x.p.notes.length, start, end };
+    };
+    const u = range(a), v = range(b);
+    if (Math.abs(u.mean - v.mean) < 9 || u.end <= v.start || v.end <= u.start) continue;
+    const [right, left] = u.mean > v.mean ? [a, b] : [b, a];
+    if (right.side >= 0 && left.side <= 0) left.p.into = right.p.id;
+  }
+};
+
 const PLAYS = new Map(); GM.forEach((x, p) => { for (const s of [x.sound, x.light]) if (!PLAYS.has(s.toLowerCase())) PLAYS.set(s.toLowerCase(), p); });
 /** the program nearest a track's sound: 0..127, or 128 for drums by their keys @param {any} tr */
 X.programOf = tr => {
@@ -198,7 +242,7 @@ X.toSong = (score, o) => {
   // ---- the notes, in patterns; a pattern said once is used wherever it comes back
   let cut = 0, lost = 0; const pats = parts.map(() => /** @type {any[]} */ ([])), keysOf = parts.map(() => new Map()), grid = win.map(() => /** @type {number[]} */ ([]));
   parts.forEach((p, i) => {
-    let D = DIVS[divs[i]]; const src = p.notes, moves = Object.entries(p.moves || {}).filter(([k, v]) => LANES.includes(k) && v.length > 1);
+    let D = DIVS[divs[i]]; const src = p.notes, moves = Object.entries(p.into ? {} : p.moves || {}).filter(([k, v]) => LANES.includes(k) && v.length > 1);
     const sets = p.drums ? (() => { const n = new Map(); for (const x of src) n.set(x.n, (n.get(x.n) || 0) + 1); return X.kitFor([...n].sort((a, b) => b[1] - a[1]).map(x => x[0]), ((o.kits.find(k => k.name === 'Standard kit, sampled') || o.kits[0]).kit[0]), p.program > 0 ? p.program : 0); })() : null; p.made = sets;
     if (sets && sets.joined.length) left.push(p.name + ': a kit has 16 pads, so ' + sets.joined.map((/** @type {number[]} */ [a, b]) => X.drumName(a) + ' plays on ' + X.drumName(b)).join(', '));
     let j = 0; win.forEach((w, k) => {
@@ -224,10 +268,12 @@ X.toSong = (score, o) => {
     let name = String(p.name || (p.drums ? 'Drums' : GM[Math.max(0, p.program)].name)).trim().slice(0, 21); const n = (seen.get(name.toLowerCase()) || 0) + 1; seen.set(name.toLowerCase(), n); if (n > 1) name += ' ' + n;
     const level = p.level == null ? quiet : clamp(Math.round(p.level / 1.27), 0, 100);
     report.notes += p.notes.length; report.parts.push({ name, sound: p.drums ? many(p.made.kit.length, 'pad') : p.sound, notes: p.notes.length });
-    const c = { name, color: COLORS[(i + (into ? into.tracks.length : 0)) % 8], follow: 'OFF', level, pan: p.pan == null ? 0 : clamp(Math.round((p.pan - 64) / 63 * 100), -100, 100), sends: [0, 1, 2].map(k => p.sends && p.sends[k] != null ? clamp(Math.round(p.sends[k] / 1.27), 0, 100) : k === 2 ? p.drums ? 8 : 20 : 0), div: divs[i], patterns: pats[i] };
+    const base = { name, color: COLORS[(i + (into ? into.tracks.length : 0)) % 8], follow: 'OFF', div: divs[i], patterns: pats[i] };
+    const to = p.into ? parts.findIndex(q => q.id === p.into) : -1;
+    if (to >= 0 && to !== i && !p.drums && !parts[to].into && !parts[to].drums) return { ...base, mode: 'POLY', playsInto: to };
+    const c = { ...base, level, pan: p.pan == null ? 0 : clamp(Math.round((p.pan - 64) / 63 * 100), -100, 100), sends: [0, 1, 2].map(k => p.sends && p.sends[k] != null ? clamp(Math.round(p.sends[k] / 1.27), 0, 100) : k === 2 ? p.drums ? 8 : 20 : 0) };
     return p.drums ? { ...c, mode: 'DRUMS', kit: p.made.kit } : { ...c, mode: 'POLY', patch: p.patch };
   });
-  parts.forEach((p, i) => { const to = p.into ? parts.findIndex(q => q.id === p.into) : -1; if (to >= 0 && to !== i && !p.drums && !parts[to].into && !parts[to].drums) Object.assign(tracks[i], { playsInto: to, patch: clone(/** @type {any} */ (tracks[to]).patch) }); });
   if (told.doubled) report.left.push(many(told.doubled, 'doubled note') + ' played once');
 
   // ---- the tempo: on a sixteenth, 256 of them at most, the smallest changes dropped first
@@ -285,7 +331,8 @@ X.fromSong = (song, o = {}) => {
   (song.tracks || []).forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
     if (tr.mode === 4) { left.push((tr.name || 'Track ' + (t + 1)) + ' is a recording, and has no notes'); return; }
     if (tr.mute) { left.push((tr.name || 'Track ' + (t + 1)) + ' is muted'); return; }
-    const D = DIVS[tr.div ?? 1] || 1, program = X.programOf(tr), drums = program === 128, keys = tr.mode === 3 ? X.drumKeys(tr) : null, notes = /** @type {any[]} */ ([]), moves = /** @type {Record<string, number[][]>} */ ({}); let at = 0;
+    const sound = song.tracks[tr.playsInto] || tr;
+    const D = DIVS[tr.div ?? 1] || 1, program = X.programOf(sound), drums = program === 128, keys = tr.mode === 3 ? X.drumKeys(tr) : null, notes = /** @type {any[]} */ ([]), moves = /** @type {Record<string, number[][]>} */ ({}); let at = 0;
     (song.sections || []).forEach((/** @type {any} */ sec, /** @type {number} */ k) => {
       const long = barsIn(sec) * 16, sc = (song.scenes || []).find((/** @type {any} */ x) => x.id === sec.scene), pi = sc && sc.pats ? sc.pats[t] : -1, p = pi != null && pi >= 0 ? (tr.patterns || [])[pi] : null, quiet = sc && sc.padMute && sc.padMute[t] || 0;
       if (p) {
@@ -303,10 +350,21 @@ X.fromSong = (song, o = {}) => {
       at += long;
     });
     for (const k of Object.keys(moves)) { const l = moves[k].sort((a, b) => a[0] - b[0]).filter((x, i, a) => !i || x[1] !== a[i - 1][1]); if (l.length) moves[k] = l; else delete moves[k]; }
-    parts.push({ id: 't' + t, t, name: tr.name || 'Track ' + (t + 1), program: drums ? 0 : program, drums, sound: tr.mode === 3 ? 'Drum kit' : (tr.patch && tr.patch.name) || '', level: Math.round((tr.level ?? 80) * 1.27), pan: Math.round(64 + (tr.pan || 0) * 0.63), sends: [0, 1, 2].map(k => Math.round(((tr.sends || [])[k] || 0) * 1.27)), moves, notes: tidy({ notes }, { doubled: 0 }), ...(keys ? { keys } : {}) });
+    parts.push({ id: 't' + t, t, name: tr.name || 'Track ' + (t + 1), program: drums ? 0 : program, drums, sound: tr.mode === 3 ? 'Drum kit' : (sound.patch && sound.patch.name) || '', level: Math.round((sound.level ?? 80) * 1.27), pan: Math.round(64 + (sound.pan || 0) * 0.63), sends: [0, 1, 2].map(k => Math.round(((sound.sends || [])[k] || 0) * 1.27)), moves, notes: tidy({ notes }, { doubled: 0 }), ...(keys ? { keys } : {}) });
     if (tr.playsInto >= 0) into.push([parts[parts.length - 1], 't' + tr.playsInto]);
   });
-  for (const [p, id] of into) if (parts.some(q => q.id === id)) p.into = id;
+  // A band piano can be an empty instrument track. The right hand then heads the
+  // staves on the page. Both hands still go out on their own MIDI tracks.
+  for (const id of new Set(into.map(x => x[1]))) {
+    const owner = parts.find(p => p.id === id);
+    const hands = into.filter(x => x[1] === id).map(x => x[0]);
+    const head = owner?.notes.length ? owner : hands.find(p => /right hand/i.test(p.name)) || hands[0];
+    for (const p of hands) {
+      if (owner) p.moves = owner.moves;
+      if (p !== head) p.into = head.id;
+    }
+    if (owner && !owner.notes.length && hands.some(p => p.notes.length)) parts.splice(parts.indexOf(owner), 1);
+  }
   // the tempo as it is said, where it steps; a curve, a step at a time
   const pts = (song.tempo || []).slice().sort((/** @type {any} */ a, /** @type {any} */ b) => a.bar - b.bar), map = root.S88 && root.S88.tempoMap ? root.S88.tempoMap(song) : null, tempos = /** @type {any[]} */ ([]), steady = !song.swell && pts.every((/** @type {any} */ p) => (p.to || 'HOLD') === 'HOLD'), say = (/** @type {number} */ s, /** @type {number} */ bpm) => { const l = tempos[tempos.length - 1], t = Math.max(0, s - from) / 4; if (l && l.t === t) l.bpm = bpm; else if (!l || Math.abs(l.bpm - bpm) > 0.005) tempos.push({ t, bpm }); };
   if (!pts.length && !song.swell || !map) say(from, song.bpm || 120); else if (steady) { if (pts[0].bar > 0) say(from, song.bpm || 120); for (const p of pts) if (p.bar * 16 < to) say(Math.round(p.bar * 16), p.bpm); } else for (let s = from; s < to; ++s) say(s, 15 / Math.max(1e-6, map.at(s + 1) - map.at(s)));

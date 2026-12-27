@@ -96,7 +96,7 @@ trumpet.patterns = [
 
 # ---- 2 ORGAN RIGHT HAND
 let organ_right_hand = {
-  name: "ORGAN RIGHT HAND", mode: "POLY", color: "SKY", level: 66, pan: 12, sends: [0, 0, 45], follow: "OFF",
+  name: "ORGAN RIGHT HAND", mode: "POLY", color: "SKY", level: 66, sends: [0, 0, 45], follow: "OFF",
 }
 organ_right_hand.patterns = [
   {name: "1-8", "len": 128, notes: [
@@ -174,9 +174,7 @@ organ_right_hand.patterns = [
 ]
 
 # ---- 3 ORGAN LEFT HAND
-let organ_left_hand = {
-  name: "ORGAN LEFT HAND", mode: "POLY", level: 66, pan: -12, sends: [0, 0, 45], follow: "OFF",
-}
+let organ_left_hand = {name: "ORGAN LEFT HAND", mode: "POLY", follow: "OFF", playsInto: "ORGAN RIGHT HAND"}
 organ_left_hand.patterns = [
   {name: "1-8", "len": 128, notes: [
     [22, "D3", 2, 69], [22, "F#3", 2, 69], [22, "A3", 2, 69], [24, "D3", 4, 69], [24, "F#3", 4, 69],
@@ -242,20 +240,7 @@ trumpet.patch = {
 
 # ORGAN RIGHT HAND
 organ_right_hand.patch = {
-  name: "Pipe organ, model", "filter": 0, gain: -3.96, slop: 0,
-  ops: [
-    {
-      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-}
-
-# ORGAN LEFT HAND
-organ_left_hand.patch = {
-  name: "Pipe organ, model", "filter": 0, gain: -2.46, slop: 0,
+  name: "Pipe organ, model", "filter": 0, gain: -3.21, slop: 0,
   ops: [
     {
       "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",

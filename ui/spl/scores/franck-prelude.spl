@@ -65,7 +65,7 @@ data.sections = [
 ]
 
 # ---- 1 SOLO
-let solo = {name: "SOLO", mode: "POLY", color: "ORANGE", level: 66, pan: -10, sends: [0, 0, 45], follow: "OFF"}
+let solo = {name: "SOLO", mode: "POLY", color: "ORANGE", level: 66, sends: [0, 0, 45], follow: "OFF"}
 solo.patterns = [
   {name: "1-8", "len": 144, notes: [
     [0, "D5", 2, 54], [2, "C#5", 2, 54], [4, "D5", 2, 54], [6, "B4", 4, 54], [10, "C#5", 2, 54],
@@ -180,9 +180,7 @@ solo.patterns = [
 ]
 
 # ---- 2 LEFT HAND
-let left_hand = {
-  name: "LEFT HAND", mode: "POLY", color: "SKY", level: 66, pan: 12, sends: [0, 0, 45], follow: "OFF",
-}
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "SOLO"}
 left_hand.patterns = [
   {name: "1-8", "len": 144, notes: [
     [2, "F#4", 2, 66], [4, "B4", 2, 66], [8, "D4", 2, 66], [10, "F#4", 2, 66], [12, "B4", 2, 66],
@@ -378,20 +376,7 @@ pedal.patterns = [
 # ---- the sounds
 # SOLO
 solo.patch = {
-  name: "Pipe organ, model", "filter": 0, gain: -2.46, slop: 0,
-  ops: [
-    {
-      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-}
-
-# LEFT HAND
-left_hand.patch = {
-  name: "Pipe organ, model", "filter": 0, gain: -2.96, slop: 0,
+  name: "Pipe organ, model", "filter": 0, gain: -2.71, slop: 0,
   ops: [
     {
       "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",

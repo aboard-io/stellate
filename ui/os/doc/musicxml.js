@@ -152,9 +152,20 @@ X.read = (src, file = '', opt = {}) => {
   if (wise) { const by = new Map(); for (const m of kids(wise, 'measure')) for (const p of kids(m, 'part')) { if (!by.has(p.at.id)) by.set(p.at.id, { tag: 'part', at: p.at, kids: [], text: '' }); by.get(p.at.id).kids.push({ ...m, kids: p.kids }); } score = { ...wise, kids: wise.kids.filter((/** @type {any} */ k) => k.tag !== 'measure').concat([...by.values()]) }; }
   if (!score) throw new Error('That is not a MusicXML score');
   const about = new Map(), left = /** @type {string[]} */ ([]), seen = { chords: 0, orn: 0, cue: 0, micro: 0 };
-  for (const p of kids(kid(score, 'part-list'), 'score-part')) { const drums = new Map(); let program = -1, level = null, pan = null, ch = 0; for (const m of kids(p, 'midi-instrument')) { if (words(m, 'midi-program') && program < 0) program = clamp(+words(m, 'midi-program') - 1, 0, 127); if (words(m, 'midi-unpitched')) drums.set(m.at.id, clamp(+words(m, 'midi-unpitched') - 1, 0, 127)); if (words(m, 'volume')) level = clamp(Math.round(+words(m, 'volume') * 1.27), 0, 127); if (words(m, 'pan')) pan = clamp(Math.round(64 + +words(m, 'pan') / 90 * 63), 0, 127); ch = +words(m, 'midi-channel') || ch; }
+  for (const p of kids(kid(score, 'part-list'), 'score-part')) {
+    const drums = new Map(), programs = new Map(); let program = -1, level = null, pan = null, ch = 0;
+    for (const m of kids(p, 'midi-instrument')) {
+      if (words(m, 'midi-program')) {
+        const gm = clamp(+words(m, 'midi-program') - 1, 0, 127);
+        programs.set(m.at.id, gm); if (program < 0) program = gm;
+      }
+      if (words(m, 'midi-unpitched')) drums.set(m.at.id, clamp(+words(m, 'midi-unpitched') - 1, 0, 127));
+      if (words(m, 'volume')) level = clamp(Math.round(+words(m, 'volume') * 1.27), 0, 127);
+      if (words(m, 'pan')) pan = clamp(Math.round(64 + +words(m, 'pan') / 90 * 63), 0, 127);
+      ch = +words(m, 'midi-channel') || ch;
+    }
     const names = kids(p, 'score-instrument').map((/** @type {any} */ q) => ({ id: q.at.id, name: words(q, 'instrument-name'), sound: words(q, 'instrument-sound') })); for (const q of names) if (!drums.has(q.id) && (ch === 10 || /^(drum|metal|wood|rattle|effect)\./.test(q.sound))) { const k = S ? S.drumKeys({ kit: [{ name: q.name }] })[0] : 38; drums.set(q.id, k); }
-    about.set(p.at.id, { name: words(p, 'part-name').replace(/^MusicXML Part$/i, '') || (names[0] || {}).name || '', program: ch === 10 ? 0 : program >= 0 ? program : S ? names.concat([{ id: '', name: words(p, 'part-name'), sound: '' }]).map((/** @type {any} */ q) => { const g = S.guess(q.name); return g >= 0 ? g : S.guess(q.sound.replace(/[.-]/g, ' ')); }).find((/** @type {number} */ g) => g >= 0) ?? -1 : -1, drums, level, pan }); }
+    about.set(p.at.id, { name: words(p, 'part-name').replace(/^MusicXML Part$/i, '') || (names[0] || {}).name || '', program: ch === 10 ? 0 : program >= 0 ? program : S ? names.concat([{ id: '', name: words(p, 'part-name').replace(/^bass$/i, ''), sound: '' }]).map((/** @type {any} */ q) => { const g = S.guess(q.name); return g >= 0 ? g : S.guess(q.sound.replace(/[.-]/g, ' ')); }).find((/** @type {number} */ g) => g >= 0) ?? -1 : -1, programs, drums, level, pan }); }
   const all = kids(score, 'part'), lists = all.map((/** @type {any} */ p) => kids(p, 'measure')), total = Math.max(0, ...lists.map((/** @type {any[]} */ l) => l.length)); if (!total) throw new Error('That score has no bars in it');
   // movements of one file: the bar numbers start again (an upbeat's number, 0 or X1, may come first)
   const begins = [0]; let high = 0;
@@ -198,7 +209,7 @@ X.read = (src, file = '', opt = {}) => {
           if (kid(x, 'rest')) { slurs.note({ voice, start: [], stop: hangs.end, bar: i }); lean(voice, []); continue; } if (kid(x, 'cue')) { ++seen.cue; continue; }
           const n = keyOfNote(x, who, move); if (n < 0 || n > 127) continue;
           const under = !chord && slurs.note({ voice, start: hangs.begin, stop: hangs.end, bar: i }), drum = !!kid(x, 'unpitched') || !!n.drum, ties = kids(x, 'tie').map((/** @type {any} */ t) => t.at.type);
-          const sn = words(x, 'staff') || '1', staff = part.at.id + ':' + (drum ? 'drums' : sn); if (!staves.has(staff)) staves.set(staff, { id: staff, drum, notes: [] });
+          const sn = words(x, 'staff') || '1', staff = part.at.id + ':' + (drum ? 'drums' : sn); if (!staves.has(staff)) staves.set(staff, { id: staff, number: +sn, program: who.programs?.get(kid(x, 'instrument')?.at.id) ?? who.program, drum, notes: [] });
           const note = { ...hangs, voice, staff, i: notes.length, m: i, at, d, n: +n, start: ties.includes('start'), stop: ties.includes('stop'), hidden: x.at['print-object'] === 'no', chord, own: +x.at.dynamics > 0 ? +x.at.dynamics * 0.9 : 0, verses: versesOf(x), under, slurs: under || hangs.begin.length > 0 };
           notes.push(note); staves.get(staff).notes.push(note); if (hangs.plain) ++seen.orn;
           if (chord && lead) { for (const k of ['dot', 'wedge', 'ten', 'accent']) note[k] = note[k] || lead[k]; note.slurs = lead.slurs; note.under = lead.under; } else lead = note;
@@ -210,7 +221,7 @@ X.read = (src, file = '', opt = {}) => {
       len[i] = Math.max(len[i], far);
     });
     for (const v of [...graces.keys()]) lean(v, []);
-    const list = [...staves.values()].map((s, k) => ({ ...s, who, part: pi, first: !k })); staff.push(...list); scores.push({ part: pi, notes, marks, hands, staves: list });
+    const list = [...staves.values()].sort((a, b) => a.number - b.number).map(s => ({ ...s, who, part: pi })); staff.push(...list); scores.push({ part: pi, notes, marks, hands, staves: list });
   });
   /** a direction's pizz., arco and mute, by its words, else by what it tells a machine
    *  @param {any} x @param {any} s its sound @param {number} m @param {number} at @param {any[]} hands */
@@ -270,8 +281,10 @@ X.read = (src, file = '', opt = {}) => {
     const notes = perform(rock(unhide(p.notes.filter(inside))), { quarter, above: !!opt.above, fifths }), by = unfold(notes, out, loud, p.hands.length ? handsAt(p.hands) : () => 0), swell = loud.curve.length > 1 ? loud.curve : [], marks = p.marks.filter(inside).length;
     const solo = along(said.filter(x => x.part === p.part && Signs.solo(x.text)), out).map(x => x.t);
     return p.staves.map((/** @type {any} */ s, /** @type {number} */ k) => {
-      const more = !s.drum && !s.first;
-      return { id: s.id, name: s.who.name + (more ? ' ' + (k + 1) : '') || (s.drum ? 'Drums' : ''), program: s.drum ? 0 : s.who.program, drums: s.drum, level: s.who.level, pan: s.who.pan, notes: by.get(s.id) || [], swell, solo, marks, ...(more ? { into: (p.staves.find((/** @type {any} */ q) => !q.drum) || s).id } : {}) };
+      // The upper staff may enter last. Keep separate registrations and an organ's pedal staff.
+      const organ = s.program >= 16 && s.program <= 20, pedal = organ && s.number >= 3;
+      const head = !s.drum && !pedal && p.staves.find((/** @type {any} */ q) => !q.drum && q.program === s.program && by.get(q.id)?.length);
+      return { id: s.id, name: s.who.name + (pedal ? ' Pedal' : k && !s.drum ? ' ' + s.number : '') || (s.drum ? 'Drums' : ''), program: s.drum ? 0 : s.program, drums: s.drum, level: s.who.level, pan: s.who.pan, notes: by.get(s.id) || [], swell, solo, marks, ...(head && head !== s ? { into: head.id } : {}) };
     });
   });
   const tempos = /** @type {any[]} */ ([]), mo = /** @type {any[]} */ ([]), ko = /** @type {any[]} */ ([]), marks = /** @type {any[]} */ ([]), doubles = /** @type {number[]} */ ([]);
@@ -285,6 +298,7 @@ X.read = (src, file = '', opt = {}) => {
   // (a file with a loudness of its own for most notes is a performance; else it is a page, for a player to shape)
   const numbers = scores.flatMap(p => p.notes), printed = numbers.filter(x => x.own).length * 2 < numbers.length;
   const say = (/** @type {number} */ n, /** @type {string} */ one, /** @type {string} */ more) => { if (n) left.push(n + ' ' + (n === 1 ? one : more)); }; say(seen.chords, 'chord name left out', 'chord names left out'); say(seen.orn, 'ornament is played plain', 'ornaments are played plain'); say(seen.cue, 'cue note left out', 'cue notes left out'); say(seen.micro, 'note between the keys is on the nearest', 'notes between the keys are on the nearest');
+  if (S) S.linkHands(played);
   return { name: words(kid(score, 'work'), 'work-title') || words(score, 'movement-title') || file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''), printed, tempos, meters: mo, keys: ko, marks, doubles, movements: begins.length, bars: out.map(({ t, len, full, label }) => ({ t, len, full, label })), parts: played.filter(p => p.notes.length), end: t, left };
 
   /** a note's key, or a drum's; -1 for none (and .drum if it is one) @param {any} x @param {any} who @param {Record<string, number>} move @returns {any} */

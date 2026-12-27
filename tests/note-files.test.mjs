@@ -60,6 +60,38 @@ const u16 = n => [n >> 8, n & 255], u32 = n => [0, 0, n >> 8, n & 255], str = s 
   const note = [0x90, 60, 90, 96, 60, 0], tr = (i, p, k, ch = i % 9) => [0, ...meta(0x21, [i / 9 | 0]), 0, 0xC0 | ch, p, 0, 0x90 | ch, k, 90, 96, k, 0], r = MF.read(mid(1, 96, ...Array.from({ length: 20 }, (_, i) => tr(i, i < 4 ? 40 : 40 + i, 40 + i))), 'many.mid'), { song: s, report } = S.toSong(r, lib); assert.equal(s.tracks.length, 16); assert.match(report.left.join(' '), /is with/); assert.match(report.left.join(' '), /Left out, for want of room/);
   assert.match(MF.read(mid(1, 96, [0, ...note, 0, 0x45]).slice(0, -6), 'x.mid').left.join(), /damaged/); assert.throws(() => MF.read(new Uint8Array(20)), /not a MIDI file/); ok('too many parts and a damaged file are said'); }
 
+// Two independent channels (also in reverse staff order), their own notes and a single sound.
+{
+  const staff = (name, ch, program, n) => [0, ...meta(3, str(name)), 0, 0xC0 | ch, program, 0, 0x90 | ch, n, 84, 96, n, 0];
+  const pair = (a, b, x = 0, y = x) => MF.read(mid(1, 96, staff(a, 0, x, 48), staff(b, 1, y, 72)));
+  for (const [low, high, gm] of [['PIANO L', 'PIANO R', 0], ['L.H.', 'R.H.', 6], ['Lower', 'Upper', 19], ['Bass', 'Treble', 8], ['Harp', 'Harp', 46], ['Left Hand', 'Right Hand', 12]]) {
+    const sc = pair(low, high, gm), s = S.toSong(sc, lib).song;
+    assert.equal(s.tracks[0].playsInto, 1, low); assert.deepEqual(s.tracks[0].sends, [0, 0, 0]);
+    const add = S.toSong(sc, { ...lib, into: s }).song;
+    assert.equal(add.tracks[2].playsInto, 3);
+    s.tracks[0].patch = song('init').tracks[1].patch; // the instrument's patch, even after a change
+    s.tracks[0].name = 'Accompaniment'; s.tracks[1].name = 'Melody';
+    const out = S.fromSong(s);
+    for (const r of [MF.read(MF.write(out)), MX.read(MX.write(out).text)]) {
+      assert.equal(r.parts.length, 2);
+      const hand = r.parts.find(p => p.into), owner = r.parts.find(p => !p.into);
+      assert.equal(hand.into, owner.id); assert.equal(hand.program, owner.program);
+      assert.deepEqual([hand.notes[0].n, owner.notes[0].n], [48, 72]);
+    }
+  }
+  for (const sc of [pair('Piano 1', 'Piano 2'), pair('LH', 'RH', 0, 4), pair('LH', 'RH', 40),
+    pair('Pedals', 'Upper', 19), pair('Swell', 'Great', 19), pair('Player 1', 'Player 2', 12)])
+    assert(!sc.parts.some(p => p.into), sc.parts.map(p => p.name).join(', '));
+  const s = S.toSong(pair('Lower', 'Upper'), lib).song;
+  s.tracks.push({ ...clone(s.tracks[1]), name: 'PIANO', patterns: [] });
+  s.tracks.forEach((t, i) => { if (i < 2) { t.playsInto = 2; t.name = i ? 'RIGHT HAND' : 'LEFT HAND'; } });
+  const page = S.fromSong(s);
+  assert.equal(MF.split(page).length, 2);
+  assert.equal(page.parts[0].into, page.parts[1].id);
+  assert.match(MX.write(page).text, /<staves>2<\/staves>/);
+  ok('a shared keyboard keeps two parts through MIDI, MusicXML and adding to another song');
+}
+
 // ---- a tempo that moves is written as a player would have it, and played from its points
 {
   const notes = Array.from({ length: 12 }, (_, i) => ({ t: i, d: 1, n: 60, v: 80 })), tempos = [{ t: 0, bpm: 100 }, { t: 3, bpm: 90 }, { t: 3.25, bpm: 70 }, { t: 3.5, bpm: 50 }, { t: 3.75, bpm: 30 }, { t: 4, bpm: 100 }, { t: 8, bpm: 60 }];
@@ -69,6 +101,15 @@ const u16 = n => [n >> 8, n & 255], u32 = n => [0, 0, n >> 8, n & 255], str = s 
 ok('a pause is one "rit." and "a tempo"');
 // ---- small MusicXML files
 const xml = (body, about = '') => `<?xml version="1.0"?><!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd"><score-partwise><work><work-title>A &amp; B</work-title></work><part-list><score-part id="P1"><part-name>Clarinet</part-name>${about}</score-part></part-list><part id="P1">${body}</part></score-partwise>`, attrs = (time = '4,4', more = '', key = 0) => `<attributes><divisions>12</divisions><key><fifths>${key}</fifths></key><time><beats>${time.split(',')[0]}</beats><beat-type>${time.split(',')[1]}</beat-type></time>${more}</attributes>`, nt = (p, d, more = '', pre = '') => `<note>${pre}<pitch><step>${p[0]}</step>${p.length > 2 ? '<alter>1</alter>' : ''}<octave>${p[1]}</octave></pitch><duration>${d}</duration>${more}</note>`, bar = (n, s, at = '') => `<measure number="${n}"${at}>${s}</measure>`;
+{
+  const part = (i, gm) => `<midi-instrument id="i${i}"><midi-program>${gm}</midi-program></midi-instrument>`;
+  const staff = (i, key) => nt(key, 12, `<instrument id="i${i}"/><staff>${i}</staff>`);
+  const organ = gm => MX.read(xml(bar(1, attrs('4,4', '<staves>3</staves>') + staff(2, 'C3') + staff(1, 'C5') + staff(3, 'C2')), part(1, 20) + part(2, gm) + part(3, 20)));
+  const a = organ(20).parts;
+  assert.equal(a[1].into, a[0].id); assert(!a[2].into);
+  assert(!organ(17).parts.some(p => p.into));
+  ok('upper staff enters later, organ pedal and different stops stay separate');
+}
 const keysOf = r => r.parts[0].notes.map(x => x.n);
 { const e = (n, type) => `<barline><ending number="${n}" type="${type}"/>${type === 'stop' && n === 1 ? '<repeat direction="backward"/>' : ''}</barline>`, r = MX.read(xml(bar(1, attrs() + nt('C4', 48)) + bar(2, '<barline location="left"><repeat direction="forward"/></barline>' + nt('D4', 48)) + bar(3, e(1, 'start') + nt('E4', 48) + e(1, 'stop')) + bar(4, e(2, 'start') + nt('F4', 48) + e(2, 'stop')) + bar(5, nt('G4', 48))), 'x.xml');
   assert.deepEqual(keysOf(r), [60, 62, 64, 62, 65, 67]); assert.equal(r.end, 24); assert.equal(r.name, 'A & B'); ok('a repeat with two endings is played out'); }
@@ -109,12 +150,20 @@ await C.exec('edit.undo'); assert.equal(JSON.stringify(M.song.tracks), JSON.stri
   const r = await X.render(fake, job); assert.deepEqual(MF.read(r.notes.find(f => f.name.endsWith('.mid')).bytes).parts[0].notes.map(n => [+n.t.toFixed(3), +n.d.toFixed(3)]), [[0.25, 0.25]], 'on its step, as the stems are');
   ok('played: every stroke has a length, and none is late by the plug-ins\' delay');
   // and through the engine: the stroke in the sound and the one in the file are at one moment, with a plug-in's delay to take back
-  const wasm = readFileSync(new URL('ui/s88engine.wasm', root)), open = async () => X.openEngine((await import('node:module')).createRequire(import.meta.url)('../ui/s88engine.js'), { wasm: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) }, 48000);
+  const dir = process.env.S88_ENGINE_DIR || 'ui', factory = (await import('node:module')).createRequire(import.meta.url)('../' + dir + '/s88engine.js');
+  const program = new Uint8Array(readFileSync(join(dir, 's88engine.wasm'))).buffer, open = () => X.openEngine(factory, { program }, 48000);
   const click = { ops: [{ type: 'OSC', wave: 0, level: 100, env: { a: 0, d: 40, s: 0, r: 5 } }], filter: 0, level: 90 }, heard = { ...one, v: 4, swing: 66, swingDiv: 8, mix: { monoBass: 0, limiter: 0 }, tracks: [{ ...one.tracks[0], level: 100, follow: 'OFF', patch: click, inserts: [{ type: 'LIMITER', on: 1, mix: 100, p: [50, 50, 50, 50] }], patterns: [{ len: 16, notes: [{ s: 0, n: 72, l: 1, v: 100, o: -20 }, { s: 6, n: 72, l: 1, v: 100 }, { s: 11, n: 72, l: 1, v: 100, o: 30 }] }] }], fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] };
   const both = await X.render(await open(), { ...job, song: heard, mix: true, format: '32f' }), wavOf = new Uint8Array(await new Blob(both.files[0].parts).arrayBuffer()), x = new Float32Array(wavOf.buffer.slice(wavOf.length - 8 * both.files[0].frames));
   const loud = Array.from({ length: x.length >> 1 }, (_, i) => Math.abs(x[2 * i])), strokes = []; let quiet = 1e9; for (let i = 0; i < loud.length; ++i) { if (loud[i] > 0.01) { if (quiet > 2000) strokes.push(i); quiet = 0; } else ++quiet; }
   const said = MF.read(both.notes.find(f => f.name.endsWith('.mid')).bytes).parts.flatMap(p => p.notes).map(n => Math.round(n.t * 24000)).sort((a, b) => a - b);
   assert.ok(strokes.length === 3 && said.length === 3 && strokes.every((at, i) => Math.abs(at - said[i]) < 150), 'three strokes, heard at ' + strokes + ' and written at ' + said);
+  const piano = clone(heard);
+  piano.tracks[0].name = 'Right hand';
+  piano.tracks.push({ ...clone(piano.tracks[0]), name: 'Left hand', playsInto: 0, patterns: [{ len: 16, notes: [{ s: 4, n: 48, l: 2, v: 90 }] }] });
+  piano.scenes[0].pats.push(0);
+  const files = (await X.render(await open(), { ...job, song: piano, musicxml: 'played' })).notes;
+  for (const sc of [MF.read(files[0].bytes), MX.read(new TextDecoder().decode(files[1].bytes))])
+    assert.deepEqual(sc.parts.map(p => p.notes.map(n => n.n)), [[72, 72, 72], [48]]);
   ok('played: the notes in the file are where the sound has them, and the next pass\'s early one is in neither');
 }
 { // a tempo under 3.6 does not go into a MIDI file: a beat is so many quarters there, as long as it is in the song, and it reads back as it was

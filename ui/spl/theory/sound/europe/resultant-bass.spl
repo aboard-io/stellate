@@ -10,7 +10,7 @@ let example = {
   who: "Organ builders without room for the longest pipes",
   bpm: 66,
   parts: [
-    {name: "LOWER PIPE", sound: "Pipe organ, model", text: "c3@16 d3@16 | f3@16 c3@16"},
+    {name: "LOWER PIPE", playsInto: 1, sound: "Pipe organ, model", text: "c3@16 d3@16 | f3@16 c3@16"},
     {name: "A FIFTH ABOVE", sound: "Pipe organ, model", text: "-@8 g3@8 -@8 a3@8 | -@8 c4@8 -@8 g3@8"},
   ],
   marks: [
