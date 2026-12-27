@@ -108,7 +108,10 @@ void Strings::provision(double rate) {
             const double w = 2 * PI * std::min(q.o.f0 * std::sqrt(d.esT), 0.2 * sr) / sr, al = s88m::sin(w) / (2 * 30), cw = s88m::cos(w), a0 = 1 + al;
             q.phB = float((1 + cw) / 2 / a0); q.phA1 = float(2 * cw / a0); q.phA2 = float(-(1 - al) / a0);
             const double slope = 1 / (S * q.o.bridge);
-            q.phantom = float(d.phantom * d.esT * d.T * (PI / d.L) * (PI / d.L) * S * 0.25 * slope * slope);
+            // (only neighbours, n and n + 1, move the string along itself so. The square holds every pair, and all that add up to that wave
+            // begin together: two of them are the neighbours, of as many as its place in the row, less one)
+            const double pairs = 2 / std::max(std::sqrt(d.esT) - 1, 2.0);
+            q.phantom = float(pairs * d.phantom * d.esT * d.T * (PI / d.L) * (PI / d.L) * S * 0.25 * slope * slope);
         }
         q.bloom = float(std::clamp(d.bloom, 0.0, 0.98)); q.bloomFall = float(s88m::exp(-1e3 / (std::max(d.bloomMs, 0.1) * sr)));
         q.mf = piano::hammerSpeed(80. / 127, d.key);
