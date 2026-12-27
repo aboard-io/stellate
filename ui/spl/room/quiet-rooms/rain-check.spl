@@ -1,6 +1,6 @@
 # @title Rain check
-# @about A wind harp stands in a puddle, sings flat and dull, and brightens as it dries.
-# @first Pour some more water at its foot.
+# @about Water falls on a wind harp once in sixteen bars, and its song comes up as it dries.
+# @first Stop pouring, and hear it dry from the start.
 song.init
 for n in 0..7
   track.remove track=0
@@ -13,8 +13,10 @@ tabletop.take slot="Way in"
 tabletop.take slot="Way out"
 tabletop.from value="KEYS"
 tabletop.move slot="Harp" x=0 y=0
+tabletop.turn slot="Harp" value=90
 tabletop.preset slot="Harp" name="The wind plays"
-tabletop.add kind="fan" x=-80 y=0
+tabletop.add kind="fan" x=0 y=-85 turn=90
 tabletop.set slot="Fan" key="AIR" value=0
-tabletop.pour x=0 y=0 grams=60
+tabletop.pour x=0 y=0 grams=20
+tabletop.bars value=16
 tabletop.room width=700 by=600 height=320 walls="PLASTER" mix=80

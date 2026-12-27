@@ -1,0 +1,31 @@
+# @title Eight hands
+# @about A camera films a mallet and the television that shows the film, so every stroke stands inside the last.
+# @first Turn the camera a little aside (Turn aside).
+# @folder film-and-glass
+# @waits camera screen
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=108
+song.scale value="MINOR"
+song.key value=9
+tabletop.add kind="marimba" x=0 y=0
+tabletop.take slot="Way in"
+tabletop.take slot="Way out"
+tabletop.from value="KEYS"
+tabletop.move slot="Marimba" x=0 y=0
+tabletop.add kind="mallets" x=-45 y=-66 turn=90
+tabletop.set slot="Mallets" key="COUNT" value=0
+tabletop.set slot="Mallets" key="REACH" value=60
+tabletop.set slot="Mallets" key="OCTAVE" value=25
+tabletop.pins slot="Mallets" list=[[0, 20], [3, 60], [5, 90], [8, 40], [10, 75]]
+tabletop.add kind="screen" x=0 y=130
+tabletop.preset slot="Television" name="Wall"
+tabletop.add kind="camera" x=-60 y=-230
+tabletop.preset slot="Film camera" name="Portrait"
+optics.aim slot="Film camera" at="Television"
+optics.show slot="Television" film="Film camera"
+optics.film slot="Film camera" i=0
+tabletop.bars value=16

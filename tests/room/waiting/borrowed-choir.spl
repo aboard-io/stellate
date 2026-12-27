@@ -1,0 +1,17 @@
+# @title Borrowed choir
+# @about A synth plays beside a piano whose dampers are up, and the strings sing its chords back.
+# @first Carry the loudspeaker along the strings of the piano.
+# @folder synth-rooms
+# @waits synth
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=72
+song.key value=2
+instrument.load id="rack:cabinet-35-choir" track=0
+track.rename track=0 value="Choir"
+stand.add kind="piano" x=0 y=0
+stand.put track=0 kind="synth" x=-60 y=190
+stand.speaker slot="Synth" x=-60 y=125
+tabletop.room width=900 by=800 height=420 walls="PLASTER" mix=80

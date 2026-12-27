@@ -236,7 +236,7 @@ asks. No two are nearly alike. **All this is measured. Nobody has listened to th
 | `quiet-rooms/five-in-the-morning` | An airbed sags through two chords, and one push of the foot in each bar is not quite enough. | Plug the leak. |
 | `quiet-rooms/flames-for-the-dark` | Four tubes sing over their flames, one after the other, in a hall where you cannot see the end. | Turn the heat down until the last of them goes out. |
 | `quiet-rooms/glass-organ` | One belt turns a wheel of coloured glass and the screen that opens singing pipes two by two. | Turn the thickness of the glass up, and look at the floor. |
-| `quiet-rooms/rain-check` | A wind harp stands in a puddle, sings flat and dull, and brightens as it dries. | Pour some more water at its foot. |
+| `quiet-rooms/rain-check` | Water falls on a wind harp once in sixteen bars, and its song comes up as it dries. | Stop pouring, and hear it dry from the start. |
 | `quiet-rooms/rosin` | Four wheels of leather stroke glasses, bars, strings and bowls, slower than you breathe. | Press harder on one of them (Press). |
 | `tape-loops/blades-in-the-loop` | A saxophone plays with what it played a bar or two ago, which comes back through the blades of a fan. | Slow the fan until you can count its blades. |
 | `tape-loops/music-box-on-tape` | A comb is led into the tape machine, and comes back as late as the loop is long. | Record a turn of it, and let the clock run down. |

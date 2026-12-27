@@ -9,7 +9,8 @@ song.bpm value=72
 song.key value=9
 stand.add kind="vibraphone" x=60 y=0
 tabletop.add kind="flywheel" x=-60 y=0
-tabletop.set slot="Flywheel" key="WEIGHT" value=25
+tabletop.set slot="Flywheel" key="WEIGHT" value=45
+tabletop.set slot="Vibraphone" key="MOTOR" value=0
 tabletop.set slot="Flywheel" key="BEAT" value=0
 tabletop.set slot="Vibraphone" key="GEAR" value=100
 tabletop.set slot="Vibraphone" key="RING" value=90

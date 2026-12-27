@@ -11,8 +11,6 @@ stand.add kind="saxophone" x=-60 y=0
 tabletop.add kind="paper" x=40 y=10
 tabletop.preset slot="Paper" name="A card in the bell"
 tabletop.tie from="Saxophone" to="Paper"
-tabletop.add kind="out" x=130 y=20
-tabletop.tie from="Paper" to="Way out"
 tabletop.gesture slot="Paper" key="GAP" list=[0, 100, 30, 100, 32, 10, 62, 10, 63, 100, 64, 100, 94, 100, 96, 10, 126, 10, 127, 100]
 tabletop.bars value=4
 track.remove track=0

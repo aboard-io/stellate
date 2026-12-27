@@ -5,12 +5,13 @@
 //   node tools/room-proof.mjs map             the map as a table a person can read: docs/ROOM-PROOF.md is written
 //   node tools/room-proof.mjs presets [PART OF A NAME]   the scripts of ui/spl/room: each run, played for eight bars, stopped; and no two nearly alike
 //   node tools/room-proof.mjs more [PART OF A NAME]   what the map does not say: refusals, rings of three, a slot used again, mute and solo, the tape backwards
+//   node tools/room-proof.mjs waiting         presets written for parts that are not here yet: which can come in now
 //   node tools/room-proof.mjs run FILE.spl …  scripts, line by line, each held to the rules (what a walk left in tests/room/found/)
 //   node tools/room-proof.mjs faults          ten faults put in on purpose, one at a time, on a copy: which part catches each
 // It says what failed, the shortest script that still does, and what was walked. It ends with 1 when something new is wrong. What is known is in
 // tests/room/known.json: it is counted, and said when it is mended.
 import { fork } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
@@ -103,6 +104,14 @@ async function main([form = 'quick', ...rest]) {
   if (form === 'run') {
     const { room } = await import(new URL('tests/room/machine.mjs', ROOT)), m = await room(); let bad = 0;
     for (const f of rest) { const w = await runScript(m, readFileSync(f, 'utf8').split('\n').filter(l => l.trim() && !/^\s*(--|#)/.test(l))); bad += w.length; console.log(`${w.length ? 'WRONG' : 'ok   '} ${f}`); for (const e of w) console.log(`        line ${e.step || 'end'}: ${e.rule}, ${e.says}`); } process.exit(bad ? 1 : 0);
+  }
+  if (form === 'waiting') { // (presets for parts that are not here yet: each says which kinds it waits for)
+    const { room } = await import(new URL('tests/room/machine.mjs', ROOT)), { stands } = await import(new URL('tests/room/holds.mjs', ROOT)), m = await room(), dir = here('tests/room/waiting/');
+    for (const f of readdirSync(dir).sort()) {
+      const src = readFileSync(dir + f, 'utf8'), said = k => src.match(new RegExp(`^# @${k} (.*)$`, 'm'))?.[1] || '', none = said('waits').split(' ').filter(k => !m.T.THINGS.some(t => t.id === k)); if (none.length) { console.log(`waits  ${f}: for ${none.join(', ')}`); continue; }
+      const r = await m.script(src), bad = r.ok ? stands(m) : [{ says: `line ${r.line}: ${r.error}` }]; if (bad.length) process.exitCode = 1; console.log(bad.length ? `WRONG  ${f}: ${bad.map(e => e.says).join('. ')}` : `ready  ${f}: it runs here. Its place is ui/spl/room/${said('folder')}/, and claims.json is to say what to take away from it`);
+    }
+    process.exit();
   }
   if (form === 'more') { const r = await all({ parts: ['more'], only: rest[0] }); say(r); if (r.faults.length) process.exitCode = 1; return; }
   if (form === 'map') { const r = await all({ parts: ['map', 'commands', 'edges', 'known'] }); r.cover = await cover(r); const { page } = await import(new URL('tests/room/page.mjs', ROOT)); writeFileSync(here('docs/ROOM-PROOF.md'), await page(r, KNOWN)); console.log('docs/ROOM-PROOF.md'); return; }

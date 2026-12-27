@@ -1,0 +1,30 @@
+# @title Acid carpenter
+# @about A clock's cam leans on the filter of a bass machine, and a second machine answers in its rests.
+# @first Turn round how far the cam pushes (Pushes).
+# @folder synth-rooms
+# @waits synth
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=126
+song.key value=9
+instrument.load id="rack:acid-box" track=0
+track.rename track=0 value="Left"
+track.select track=0
+note.add notes=[[0, "A1", 1, 118], [2, "A1", 1, 80], [3, "C2", 1, 110], [5, "A1", 1, 84], [6, "G1", 1, 104]]
+track.duplicate track=0
+track.rename track=1 value="Right"
+track.select track=1
+pattern.clear
+note.add notes=[[8, "A2", 1, 112], [10, "E2", 1, 86], [11, "G2", 1, 110], [13, "A2", 1, 82], [14, "C3", 1, 116]]
+stand.put track=0 kind="synth" x=-90 y=0
+stand.put track=1 kind="synth" x=110 y=0
+tabletop.add kind="cam" x=-90 y=60 turn=270
+tabletop.set slot="Cam and rod" key="COUNT" value=100
+tabletop.set slot="Cam and rod" key="LEVEL" value=0
+tabletop.set slot="Cam and rod" key="THROW" value=85
+tabletop.move slot="Cam and rod" x=-90 y=46
+tabletop.add kind="mainspring" x=-90 y=70.1
+tabletop.set slot="Spring drive" key="TICK" value=0
+tabletop.bars value=8

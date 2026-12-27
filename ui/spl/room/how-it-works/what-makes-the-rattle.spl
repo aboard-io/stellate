@@ -9,14 +9,10 @@ song.bpm value=76
 song.key value=10
 song.scale value="MAJOR"
 stand.add kind="trombone" x=-60 y=0
-tabletop.add kind="snare" x=70 y=10
+tabletop.add kind="snare" x=10 y=30
 tabletop.set slot="Snare drum" key="WIRES" value=10
 tabletop.set slot="Snare drum" key="LOUD" value=100
-tabletop.add kind="out" x=150 y=40
 tabletop.tie from="Trombone" to="Snare drum"
-tabletop.tie from="Snare drum" to="Way out"
-tabletop.tie from="Trombone" to="Way out"
-tabletop.string string=2 value=12
 tabletop.level value=200
 track.remove track=0
 track.select track=1
