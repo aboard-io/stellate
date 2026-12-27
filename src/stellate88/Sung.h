@@ -90,6 +90,7 @@ struct SungVoice {
             nCal[b] = float(6.0 * sr / (3.14159265358979 * double(bw)));
         }
         burstShapes();
+        (void) fixed(); // (made here, not in the first word sung)
     }
 
     // ERB number by a table (every 10 Hz to 12 kHz, read linearly): the envelope reads it thousands of times a second
@@ -104,6 +105,25 @@ struct SungVoice {
         return T[i] + (T[i + 1] - T[i]) * (u - float(i));
     }
     static float hzOfErb(float e) { return (s88m::pow(10.f, e / 21.4f) - 1) / 0.00437f; }
+    // what the envelope would work out again each time from the measured tables' own numbers, made once: it is made anew at
+    // every control block of a word's vowels moving, for each singer, and was a choir's longest blocks
+    struct Fixed {
+        float gridHz[sung::NE], gridOct[sung::NE];  // the grid's frequencies, and their octaves over 100 Hz
+        float bandHz[sung::NB], bandTilt[sung::NB]; // the noise bands' middles, and the aspiration's tilt there
+        float ratio[512];                           // a level of -256..255 dB as an amplitude
+        float turnC[256], turnS[256];               // a phase of -128..127 (127 is pi) as cos and sin
+        Fixed() {
+            const float step = (sung::ERB_HI - sung::ERB_LO) / float(sung::NE - 1);
+            for (int g = 0; g < sung::NE; ++g) { gridHz[g] = hzOfErb(sung::ERB_LO + step * float(g)); gridOct[g] = s88m::log2(std::max(gridHz[g], 100.f) / 100); }
+            for (int b = 0; b < sung::NB; ++b) { bandHz[b] = std::sqrt(sung::BAND_LO[b] * sung::BAND_HI[b]); bandTilt[b] = s88m::pow(bandHz[b] / 1000, 4.f / 3.0103f); }
+            for (int i = 0; i < 512; ++i) ratio[i] = s88m::pow(10.f, float(i - 256) / 20);
+            for (int i = 0; i < 256; ++i) { const float ph = float(i - 128) * 3.14159265f / 127; turnC[i] = s88m::cos(ph); turnS[i] = s88m::sin(ph); }
+        }
+        float amp(int db) const { return ratio[db + 256]; }
+        float cos(int8_t ph) const { return turnC[int(ph) + 128]; }
+        float sin(int8_t ph) const { return turnS[int(ph) + 128]; }
+    };
+    static const Fixed& fixed() { static const Fixed F; return F; }
 
     // the envelope for these controls: the table's entries around them, each warped to the blend's formants
     SungCtl last;
@@ -119,6 +139,7 @@ struct SungVoice {
         last = c;
         haveLast = true;
         envDirty = true;
+        const Fixed& fx = fixed();
         const int t = std::clamp(c.type, 0, NT - 1);
         fScale = std::clamp(c.fScale, 0.6f, 1.6f);
         // the corners: two vowels, two pitch nodes, and the slices (pp / mid / ff, then toward breathy, toward belt)
@@ -161,7 +182,7 @@ struct SungVoice {
         // the envelope on its grid: each corner read at the warped frequency (piecewise linear through the formants)
         const float step = (ERB_HI - ERB_LO) / float(NE - 1);
         for (int g = 0; g < NE; ++g) {
-            const float f = hzOfErb(ERB_LO + step * float(g));
+            const float f = fx.gridHz[g];
             float e = 0;
             for (int i = 0; i < n; ++i) {
                 const int16_t* F = FORM(t, cn[i].v, cn[i].p, cn[i].s);
@@ -194,16 +215,17 @@ struct SungVoice {
             float p = 0;
             for (int i = 0; i < n; ++i) {
                 const int8_t* N = NOISE(t, cn[i].v, cn[i].p, cn[i].s);
-                p += cn[i].w * s88m::pow(10.f, (float(N[b]) + (t == 0 && cn[i].s == 3 ? 2 * BREATHY_BASS_NOISE[b] : 0.f)) / 20);
+                p += cn[i].w * fx.amp(int(N[b]) + (t == 0 && cn[i].s == 3 ? 2 * int(BREATHY_BASS_NOISE[b]) : 0));
             }
             nP[b] = p * std::max(1.f, c.air);
             float m = 0, cr = 0, ci = 0;
             for (int q = 0; q < 4; ++q) {
                 if (sw[q] <= 0) continue;
                 const int s = ss[q];
-                const float d = float(MOD(t, s)[b]) / 100, ph = float(MODPH(t, s)[b]) * 3.14159265f / 127;
+                const float d = float(MOD(t, s)[b]) / 100;
+                const int8_t ph = MODPH(t, s)[b];
                 m += sw[q] * 0.5f * d; // (the power's depth, halved: the amplitude's)
-                cr += sw[q] * s88m::cos(ph); ci += sw[q] * s88m::sin(ph);
+                cr += sw[q] * fx.cos(ph); ci += sw[q] * fx.sin(ph);
             }
             const float mag = std::sqrt(cr * cr + ci * ci);
             nM[b] = std::min(1.f, m);
@@ -216,15 +238,16 @@ struct SungVoice {
         for (int i = 0; i < n; ++i) lv += cn[i].w * LEVEL(t, cn[i].p, cn[i].s == 3 ? 1 : cn[i].s);
         level = s88m::pow(10.f, lv / 20);
         for (int k = 0; k < NK; ++k) {
-            const float a0 = float(PHASE(t, v0)[k]) * 3.14159265f / 127, a1 = float(PHASE(t, v0 + 1)[k]) * 3.14159265f / 127;
-            const float cr = (1 - wv) * s88m::cos(a0) + wv * s88m::cos(a1), ci = (1 - wv) * s88m::sin(a0) + wv * s88m::sin(a1);
+            const int8_t a0 = PHASE(t, v0)[k], a1 = PHASE(t, v0 + 1)[k];
+            const float cr = (1 - wv) * fx.cos(a0) + wv * fx.cos(a1), ci = (1 - wv) * fx.sin(a0) + wv * fx.sin(a1);
             const float mag = std::sqrt(cr * cr + ci * ci);
             phr[k] = mag > 1e-3f ? cr / mag : 1; phi_[k] = mag > 1e-3f ? ci / mag : 0;
         }
         // the harmonics' power at the note's own pitch summed to one: the level is the table's, not the harmonics' count
         const float fc = 440 * s88m::exp2((c.note - 69) / 12);
         float P = 0;
-        for (int k = 1; k <= K; ++k) { const float f = fc * float(k); if (f > 10000 || f > 0.45f * float(sr)) break; P += s88m::pow(10.f, (envAt(f) + 10 * s88m::log10(fc / 100)) / 10); }
+        const float dens = 10 * s88m::log10(fc / 100);
+        for (int k = 1; k <= K; ++k) { const float f = fc * float(k); if (f > 10000 || f > 0.45f * float(sr)) break; P += s88m::pow(10.f, (envAt(f) + dens) / 10); }
         normK = P > 0 ? 1 / P : 1;
         // the murmur, after the level is set: a nasal's (or a voice bar's) or a liquid's spectrum against its vowel's,
         // measured, with its drop in level in it
@@ -245,8 +268,8 @@ struct SungVoice {
             const float bwFloor = std::max(0.f, (fc - 180.f) * 0.34f) / fScale;
             auto res = [](float f, float Fj, float Bj) { const float r = f / Fj, x = 1 - r * r, y = f * Bj / (Fj * Fj); return 10 * s88m::log10(x * x + y * y); };
             for (int g = 0; g < NE; ++g) {
-                const float f = hzOfErb(ERB_LO + step * float(g));
-                float h = c.tilt * s88m::log2(std::max(f, 100.f) / 100);
+                const float f = fx.gridHz[g];
+                float h = c.tilt * fx.gridOct[g];
                 for (int j = 0; j < 5; ++j) {
                     const float bwBase = std::max(30.f, c.sbw[j] / fScale);
                     const float bwEff = bwFloor > 0.f ? std::sqrt(bwBase * bwBase + bwFloor * bwFloor) : bwBase;
@@ -277,7 +300,7 @@ struct SungVoice {
             // (the breath's noise through the same tract: in an R, an L or a W the singers' noise, kept at the vowel's,
             // stood 15..25 dB over the references' above 2 kHz, where the tract passes almost nothing)
             for (int b = 0; b < NBS; ++b) {
-                const float fb = std::sqrt(sung::BAND_LO[b] * sung::BAND_HI[b]);
+                const float fb = fx.bandHz[b];
                 const float u = std::clamp((erbOf(fb) - ERB_LO) / step, 0.f, float(NE - 1) - 1e-3f);
                 const int gi = int(u);
                 const float q = u - float(gi);
@@ -303,7 +326,7 @@ struct SungVoice {
         const float wS = std::clamp(c.fricS, 0.f, 1.f), wSh = std::clamp(c.fricSh, 0.f, 1.f - wS), wW = 1 - wS - wSh;
         for (int b = 0; b < NBS; ++b) {
             float p = 0;
-            p += wS * s88m::pow(10.f, float(FRIC(t, 0)[b]) / 20) + wSh * s88m::pow(10.f, float(FRIC(t, 1)[b]) / 20) + wW * s88m::pow(10.f, float(FRIC(t, 2)[b]) / 20);
+            p += wS * fx.amp(FRIC(t, 0)[b]) + wSh * fx.amp(FRIC(t, 1)[b]) + wW * fx.amp(FRIC(t, 2)[b]);
             fP[b] = p;
         }
         // the aspiration (an H, a stop's aspiration, a whisper, the breath let out after a note): noise through the
@@ -313,8 +336,7 @@ struct SungVoice {
         {
             float tot_ = 0;
             for (int b = 0; b < NBS; ++b) {
-                const float fc_ = std::sqrt(sung::BAND_LO[b] * sung::BAND_HI[b]);
-                aP[b] = s88m::pow(10.f, envAt(fc_) / 10) * (sung::BAND_HI[b] - sung::BAND_LO[b]) * s88m::pow(fc_ / 1000, 4.f / 3.0103f);
+                aP[b] = s88m::pow(10.f, envAt(fx.bandHz[b]) / 10) * (sung::BAND_HI[b] - sung::BAND_LO[b]) * fx.bandTilt[b];
                 tot_ += aP[b];
             }
             for (int b = 0; b < NBS; ++b) aP[b] = tot_ > 0 ? aP[b] / tot_ : 0;
