@@ -72,6 +72,7 @@ struct Met {
     int part = -1, which = -1;        // which part, in the thing's own words, and which string, key, bar or leg of that: -1 not known
     float along = 0;                  // and how far along it, 0..1
 };
+struct Pin { Vec at; int key = -1, string = 0; }; // what a string is tuned by: its top, on the table; which note's, and which of that note's strings
 struct Blow {
     Vec at;                           // where it lands, on the table. As low as it reaches: what stands lower is missed
     Vec way { 0, 0, -1 };             // which way it goes, of length 1
@@ -85,6 +86,7 @@ struct Blow {
     float when = 0;                   // samples into the step
     float high = 1e4f;                // from how high it comes down: what hangs over that is not met
     float reach = 12.5f;              // and how far one that goes along the table goes on from `at`
+    int key = -1, string = -1;        // WRENCH: whose pin it is on, where whoever turns it knows (Thing::pins)
     Met met;                          // World::blow fills it in, if whoever hits has not
     float joules() const { return 0.5e-7f * grams * speed * speed; }
 };
@@ -126,6 +128,7 @@ public:
     virtual bool struck(World&, const Blow&) { return false; } // true if it has dealt with that. If not, it comes as a loose body and as a knock
     // (its slot, from where, which way, how far) what of it a line meets. true: it has answered, and Met::on says whether anything is there. false: ask its solids
     virtual bool face(const World&, int, Vec, Vec, float, Met&) const { return false; }
+    virtual int pins(const World&, int, Vec, float, Pin*, int) const { return 0; } // (its slot, near what, how near, to where, how many at the most) its tuning pins there; how many
     virtual bool spot(const World&, int, int, Vec&) const { return false; } // (its slot, a note) where on the table one hits it for that. The place comes in as about where, and goes out as exactly. false: it has none
 
     // ---- played

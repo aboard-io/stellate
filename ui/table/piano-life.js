@@ -26,9 +26,10 @@ const part = (m, keep) => { const v = [], i = [], to = new Map(), at = n => { if
 const isLeg = (x, y, z) => { if (y > LEG + 0.6) return -1; return FEET.findIndex(f => Math.hypot(x - f[0], z - f[1]) < 11); };
 /** a shape that is so many tubes alike, one after the other: some of them */
 const some = (m, many, which) => { const a = m.v.length / many, b = m.i.length / many, v = [], i = []; which.forEach((n, k) => { for (let q = 0; q < a; ++q) v.push(m.v[n * a + q]); for (let q = 0; q < b; ++q) i.push(m.i[n * b + q] + (k - n) * a / 8); }); return which.length ? { v, i } : null; };
+/** a loose end so many centimetres long: it lies along where it was, comes up, and curls the more the nearer its end */
+const curl = (K, long) => { const n = Math.round(30 + long * 1.6); return K.tube(Array.from({ length: n }, (_, i) => { const u = i / (n - 1), a = u * long * 0.62, r = 1.3 * u * u; return [u * long * 0.94, 0.7 + 1.7 * Math.sin(u * 2.6) + r * (1 + Math.sin(a)), u * u * (3 + long * 0.07) + r * Math.cos(a)]; }), 0.075, 5); };
 const whole = new Map(), once = (name, given) => { if (!whole.has(name)) { const m = given(name); if (!m || m === 'wait') return m; whole.set(name, m); } return whole.get(name); };
 const shapes = {
-  loose: K => K.tube(Array.from({ length: 90 }, (_, i) => { const u = i / 89, a = u * 34, r = 0.05 + 0.9 * u * u; return [u, 0.35 + 0.8 * Math.sin(u * 2.6) + r * (1 + Math.sin(a)) * 0.6, u * u * 0.9 + r * 0.12 * Math.cos(a)]; }), 0.055, 5),
   tuft: K => K.join(...Array.from({ length: 7 }, (_, i) => [K.box(0.05, 0.75, 0.05, 0.01), K.mul(K.at((i - 3) * 0.12, 0.2, 0), K.mul(K.tip((i - 3) * 0.32), K.roll(Math.sin(i * 4) * 0.7)))])),
   crack: K => K.sheet((u, v) => [u, 0, (u * 7.3 % 1 < 0.5 ? u * 7.3 % 1 : 1 - u * 7.3 % 1) * 0.12 - 0.03 + (v - 0.5) * 0.09 * Math.sin(Math.PI * Math.min(1, u * 1.02))], 60, 1, 0.02),
   // the paper goes from the upper spool over a brass bar with a hole for every key, down to the lower one
@@ -42,7 +43,7 @@ const shapes = {
   knob: K => K.join([K.lathe([[0.001, -0.8], [1, -0.8], [1.15, -0.6], [1.15, 0.6], [1, 0.8], [0.001, 0.8]], 10), K.mul(K.at(0, 0, SIDE + 3), K.roll(Math.PI / 2))]),
 };
 const more = (K, name, given) => {
-  if (shapes[name]) return shapes[name](K); const [what, a, b] = name.split('-'); if (a === undefined) return given(name);
+  if (shapes[name]) return shapes[name](K); if (name.startsWith('loose_')) return curl(K, +name.slice(6)); const [what, a, b] = name.split('-'); if (a === undefined) return given(name);
   const m = once(what, given); if (!m || m === 'wait') return m;
   if (a === 'body') return part(m, (...p) => isLeg(...p) < 0); if (a.startsWith('leg')) return part(m, (...p) => isLeg(...p) === +a[3]);
   // eight keys' strings, those of each that there still are: three bits a key for which went
@@ -81,7 +82,7 @@ function stand(look, P, t) {
       if (crack > 0.01) [[-34, -44, 92, 0.10], [6, -30, 78, -0.2], [-20, 4, 60, 0.30], [-52, -20, 88, 0.55]].forEach(([x, z, long, a], i) => { const u = Math.min(1, crack * 2.2 - i * 0.35); if (u > 0) P.part('crack', 'flat', [0.02, 0.012, 0.008], { x, y: 85.1, z, turn: a, size: [long * u, 1, 16 * (0.4 + crack)] }); });
       if (px > 2.4) for (let i = 0; i < KEYS; ++i) {
         const wire = worse(i) >> 4, fray = worn(i) >> 4 & 3; if (!wire && !fray) continue; const k = LOW + i, s = look.STRINGS[i], a = Math.atan2(s.z1 - s.z0, s.x1 - s.x0), [m, c] = look.wound(k) ? ['metal', 'copper'] : ['steel', 'steel'];
-        if (wire) P.part('loose', m, c, { x: s.x0 + 0.4, y: look.place(k, 0)[1], z: s.z0, turn: a, size: [s.L * (0.25 + (wire & 7) / 11), 2, (wire & 8 ? 1 : -1) * (3 + (wire & 7) * 1.1)] });
+        if (wire) P.part('loose_' + Math.max(1, Math.round(s.L * (0.25 + (wire & 7) / 11) / 8)) * 8, m, c, { x: s.x0 + 0.4, y: look.place(k, 0)[1], z: s.z0, turn: a, size: [1, 1, wire & 8 ? 1 : -1] });
         if (fray && px > 6.5) { const [x, y, z] = look.place(k, 0.2 + t.dice(k) * 0.4); P.part('tuft', m, c, { x, y, z, turn: a, size: 0.6 + fray * 0.3 }); }
       }
       if (t.roll && t.at('LID') > 16) paper(P, t, q);

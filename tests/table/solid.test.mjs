@@ -25,12 +25,13 @@ const POSES = {
   vibraphone: [0, 50, 100].flatMap(OCTAVE => [0, 0.13, 0.25].map(v => ({ set: { OCTAVE }, told: [v, 2, v, 1, 1, 0, 0.5, 0, 0, 0, 0, 0] }))),
   geneva: [0, 25, 50, 100].flatMap(COUNT => [0, 50, 100].flatMap(MADE => [0, 100].map(PINS => ({ set: { COUNT, MADE, PINS }, told: [3.3, 6, 0.5, 0, 0, 2, 0] })))),
   quills: [0, 100].flatMap(DOWN => [0, 100].flatMap(PLACE => [0, 100].map(QUILLS => ({ set: { DOWN, PLACE, QUILLS }, told: [0.3, 1, 0.5, 0.4, 0, 0, 0, 60, 67] })))),
+  axe: [-11, 11].map(x => ({ told: [0, 0, 0, 0, 0, 0, 0, x] })), boot: [{ told: [0, 0, 0.3, 4] }], tuner: [-13, 13].map(z => ({ told: [0, 0, 0, 0, 0, 0, 0, z] })),
   needleplate: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
 };
 const ROPES = { cello: ['stick', 'hair', 'frog', 'clasp', 'arm', 'joint', 'hand', 'finger'], guitar: ['tip', 'rail', 'knob', 'arm', 'sleeve', 'cap'], snare: ['arm', 'stick', 'knob'], marimba: ['carriage', 'rod', 'head'], trombone: ['head', 'haft'], // (arms that play, over whatever they reach)
   airbed: ['trim'], tongues: ['mallet', 'head'], piano: ['lid', 'leaf', 'grip', 'prop', 'hinge', 'knuckle'],  // (a hose, that lies as it is pushed; a finger's own stick, that gives way; and a piano's lid, that is opened by hand over all that stands there)
   // (what a machine reaches out with over the thing it hits: it lands on that, and is not in its way)
-  mallets: ['eye', 'arm', 'head', 'back'], axe: ['eye', 'haft', 'butt', 'weight', 'blade'], tuner: ['beam', 'chuck', 'spindle', 'socket', 'tee', 'feather', 'lens', 'glass'], anvil: ['jib', 'stay', 'pulley', 'rope', 'ring', 'anvil'], boot: ['bone', 'coil', 'boot', 'sole', 'lace', 'bow'] };
+  mallets: ['eye', 'arm', 'head', 'back', 'sticker'], axe: ['eye', 'haft', 'butt', 'weight', 'blade', 'grip'], tuner: ['beam', 'chuck', 'spindle', 'socket', 'tee', 'feather', 'lens', 'glass', 'shaft', 'bevel', 'crown'], anvil: ['jib', 'jibEnd', 'stay', 'pulley', 'line', 'bend', 'ring', 'anvil'], boot: ['arm', 'bone', 'coil', 'boot', 'sole', 'lace', 'bow', 'loop'] };
 let chance = 7; const dice = () => { chance = (chance * 16807) % 2147483647; return chance / 2147483647; };
 
 for (const k of T.THINGS) for (const pose of [{}, ...(POSES[k.id] || [])]) {

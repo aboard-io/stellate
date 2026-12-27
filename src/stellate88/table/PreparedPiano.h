@@ -333,6 +333,7 @@ public:
         using L = PianoLife;
         const L::What what = at_.part == KEY ? L::KEY : at_.part == STRING ? L::STRING : at_.part == PINS ? L::PIN : at_.part == PLATE ? L::IRON : at_.part == LEGS && L::leg(p) >= 0 ? L::LEG : L::WOOD;
         int from = at_.key, to = at_.key;
+        if (q.with == WRENCH && q.key >= LOW && what != L::WOOD) { life.struck(w, b.life, w.silent ? nullptr : &s, q, L::PIN, q.key, q.key, at_.along); return; }
         if (what == L::PIN) { float near = 1e9f; for (int i = 0; i < KEYS; ++i) if (const float d = std::fabs(PIANO_SCALE[i].y0 - p.y); d < near) { near = d; from = to = LOW + i; } }
         else if (what == L::LEG) from = to = L::leg(p);
         else if (what == L::KEY || what == L::STRING) {
@@ -346,6 +347,26 @@ public:
         life.struck(w, b.life, w.silent ? nullptr : &s, q, what, from, to, at_.along);
     }
     static float across(const Blow& q, float turn) { return std::max(0.6f, q.wide * (q.sharp > 0.5f ? std::fabs(s88m::sin(q.lies - turn)) : 1.f)); }
+    // (look.js draws them there: pinAt. Under a shut lid none can be reached)
+    int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override {
+        const Put& p = w.put[me];
+        if (lid(w, me) == 0) return 0;
+        const PianoLife::Hang hang = PianoLife::hangs(b.life);
+        const Vec q = p.local(near);
+        const float c = s88m::cos(p.turn), t = s88m::sin(p.turn);
+        int n = 0;
+        for (int i = 0; i < KEYS; ++i) {
+            const PianoLine& l = PIANO_SCALE[i];
+            if (std::fabs(l.y0 - q.y) > far + 1 || std::fabs(l.x0 - 5 - q.x) > far + 3) continue;
+            const int many = Wear::strings(LOW + i);
+            for (int s_ = 0; s_ < many && n < most; ++s_) {
+                const float x = l.x0 - 3.4f - float(s_) * 1.5f - float((LOW + i) % 2) * 0.4f, y = l.y0 + (float(s_) - float(many - 1) / 2) * 0.44f;
+                if ((x - q.x) * (x - q.x) + (y - q.y) * (y - q.y) > far * far) continue;
+                to[n++] = { { p.x + x * c - y * t, p.y + x * t + y * c, 89.8f + hang.at(x, y) }, LOW + i, s_ };
+            }
+        }
+        return n;
+    }
     bool spot(const World& w, int me, int note, Vec& to) const override {
         if (note < LOW || note > TOP) return false;
         const Put& p = w.put[me];
