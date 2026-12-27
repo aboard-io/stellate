@@ -561,6 +561,12 @@ struct sticks {
         { "LEVER", CHOICE, 0.f, 8.f, 0.f },
     };
 };
+struct synth {
+    enum { LEVEL };
+    static constexpr Dial LIST[] = {
+        { "LEVEL", LINEAR, 0.f, 100.f, 50.f },
+    };
+};
 struct the_drop {
     enum { HEIGHT, DROP, LANDS, FELT, ROOT, STRINGS, RING, DRY, CRASH };
     static constexpr Dial LIST[] = {

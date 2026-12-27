@@ -6,12 +6,12 @@ const msg = root.S88L10n.t;
 /** @param {any} on what the page gives: its buttons, its sets, its slider and how it runs a command */
 const make = ({ btn, set, byDrag, run, say, choose }) => {
   const { S88: M, S88App: A, S88Tabletop: T, S88Plain: P } = root, S = T.stands;
-  const track = k => msg('stand-track', { name: M.song.tracks[k].name, index: k + 1 }), can = t => S.PLAYED.includes(t.kind);
+  const track = k => msg('stand-track', { name: M.song.tracks[k].name, index: k + 1 }), can = t => S.PLAYED.includes(t.kind) || t.kind === S.SYNTH;
   /** who plays thing T, and the menu that changes it. Null: nobody can */
   const at = t => {
     if (!can(t)) return null; const who = A.standBy(t.slot), names = who.map(track).join(', '), by = track_ => () => run('stand.by', { slot: t.slot, ...(track_ == null ? {} : { track: track_ }) });
-    const menu = e => P.menu(e, [...M.song.tracks.map((_, k) => k).filter(k => who.includes(k) || !S.cannot(M.song, k)).map(k => ({ label: track(k), on: who.includes(k), go: by(k) })), '-',
-      { label: msg('stand-new'), off: M.song.tracks.length >= A.maxTracks(), go: () => run('stand.by', { slot: t.slot, fresh: true }) }, { label: msg('stand-nobody'), on: !who.length, go: by(null) }], { label: msg('stand-by') });
+    const menu = e => P.menu(e, [...M.song.tracks.map((_, k) => k).filter(k => who.includes(k) || !S.cannot(M.song, k) && (t.kind !== S.SYNTH || S.rackAt(M.song, k))).map(k => ({ label: track(k), on: who.includes(k), go: by(k) })), '-',
+      ...t.kind === S.SYNTH ? [] : [{ label: msg('stand-new'), off: M.song.tracks.length >= A.maxTracks(), go: () => run('stand.by', { slot: t.slot, fresh: true }) }], { label: msg('stand-nobody'), on: !who.length, go: by(null) }], { label: msg('stand-by') });
     return btn(who.length ? msg('stand-played', { name: names }) : msg('stand-nobody'), 'down', menu, { menu: true, k: 'who', tip: msg('stand-by-tip'), cls: 'tb-who' });
   };
   const SIZES = [['booth', 400, 300, 240], ['studio', 900, 700, 320], ['hall', 2000, 2600, 900], ['church', 3000, 4000, 1500]];
@@ -24,7 +24,10 @@ const make = ({ btn, set, byDrag, run, say, choose }) => {
   };
   /** another player: what it plays, stood in the room with a track of its own */
   const add = kind => { if (run('stand.add', { kind }) === false) return; const t = A.tabletop().things.at(-1); choose('g' + t.slot); say(msg('stand-played', { name: track(A.standBy(t.slot)[0]) })); };
-  const menu = e => P.menu(e, A.standKinds().map(k => ({ label: k.label, go: () => add(k.value) })), { label: msg('stand-add') });
+  /** the tracks whose own synth can stand here as itself, and does not yet */
+  const synths = () => M.song.tracks.map((_, k) => k).filter(k => S.rackAt(M.song, k) && !S.cannot(M.song, k) && S.slotAt(M.song, k) < 0);
+  const put = k => { if (run('stand.put', { t: k, kind: S.SYNTH }) !== false) choose('g' + A.standOf(k).slot); };
+  const menu = e => P.menu(e, [...synths().map(k => ({ label: track(k), go: () => put(k) })), ...synths().length ? ['-'] : [], ...A.standKinds().filter(k => k.value !== S.SYNTH).map(k => ({ label: k.label, go: () => add(k.value) }))], { label: msg('stand-add') });
   /** the track that hands on the page play: whoever stands at the thing they are at, or the Table's own */
   const hand = (slot, own) => A.standBy(slot)[0] ?? own;
   return { at, about, menu, hand };

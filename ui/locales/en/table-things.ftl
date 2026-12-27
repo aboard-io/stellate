@@ -2212,6 +2212,23 @@ tablething-sticks-dial-lever-mark-1 = Every 2nd bar
 tablething-sticks-dial-lever-mark-2 = Every 4th bar
 tablething-sticks-dial-lever-mark-3 = Every 8th bar
 
+# Synth
+tablething-synth-title = Synth
+tablething-synth-about = The instrument of the track that stands at it, with its knobs and its keys, heard from a loudspeaker of its own.
+tablething-synth-when-knocked = The spring in its loudspeaker rings.
+tablething-synth-when-blown = Nothing.
+tablething-synth-when-wet = Nothing. Keep it dry all the same.
+tablething-synth-when-tied = What comes out goes down the string as well as into the air.
+tablething-synth-when-alone = It waits for its track to play.
+tablething-synth-outs-0 = Its loudspeaker
+tablething-synth-group-0 = Loudspeaker
+tablething-synth-preset-0 = As it is
+tablething-synth-preset-1 = Loud in the room
+tablething-synth-preset-2 = Far down
+tablething-synth-dial-level-name = Loud
+tablething-synth-dial-level-unit = %
+tablething-synth-dial-level-hint = How loud its loudspeaker is in the room. In the middle it is as loud as the track.
+
 # Tape machine
 tablething-tape-title = Tape machine
 tablething-tape-about = The song's own loop of tape. Lead a sound in, and let it go round.

@@ -258,6 +258,8 @@ function keys(o) {
   out.sort((a, b) => b[0] - a[0]); return `<div class="pt-keys k-rove" role="toolbar" aria-orientation="vertical" aria-label="${esc(o.name || 'Keys')}" style="${room(o)}">${out.map(q => q[1]).join('')}<svg class="pt-ink" aria-hidden="true"><path d="${marks}"/></svg></div>`;
 }
 
-root.S88Parts = { add, ink, need, MODELS, knob, slider, toggle, slot, stand, keys, plate, metal, jack, plug, lamp, light, screw, print, say, wide, put, move, write, show, near, ready: fetchAll, middle, under, lineY, lineAt, state,
+/** whether a picture has been asked for, by the name that a style has for it: one that is still to come (ui/room/synth-panel.js) */
+const wants = n => asked.has(n) || files.has({ 'cap-shade': 'slider-cap', 'wood-up': 'wood' }[n] || n);
+root.S88Parts = { wants, add, ink, need, MODELS, knob, slider, toggle, slot, stand, keys, plate, metal, jack, plug, lamp, light, screw, print, say, wide, put, move, write, show, near, ready: fetchAll, middle, under, lineY, lineAt, state,
   LINES, SIZES, RING, UNDER, LABEL, SMALL, PEN, STRIP, LINE, TOP, REST, N, LO };
 })(typeof window !== 'undefined' ? window : globalThis);

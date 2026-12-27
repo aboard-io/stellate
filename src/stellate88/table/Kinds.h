@@ -42,6 +42,7 @@
 #include "Springdrum.h"
 #include "Stepgears.h"
 #include "Sticks.h"
+#include "Synth.h"
 #include "Tape.h"
 #include "TheDrop.h"
 #include "Tongues.h"
@@ -469,6 +470,9 @@ inline const Solid sticks_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 6.f, 1.8f, 86.f },
     { Solid::BOX, 2.6f, 0.f, 84.f, 8.f, 24.f, 11.f },
 };
+inline const Solid synth_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 60.f, 38.f, 14.f },
+};
 inline const Solid tape_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 10.9f, 14.1f, 7.9f },
 };
@@ -533,7 +537,7 @@ inline const Solid vibraphone_parts[] = {
     { Solid::BOX, 17.2f, 0.f, 0.f, 2.f, 30.f, 66.f },
     { Solid::CYLINDER, 21.6f, 0.f, 60.f, 2.8f, 14.f },
 };
-constexpr int KINDS = 49;
+constexpr int KINDS = 50;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -621,6 +625,8 @@ inline const Kind KIND[KINDS] = {
       stepgears_parts, 15, []() -> Thing* { return new Stepgears(); }, { 3.6f, 6.f, 6.f, -1, 0u, false, false, 9.2f } },
     { "sticks", dials::sticks::LIST, 8, 26.f, 26.f, 98.f, 6400.f, 0, 1,
       sticks_parts, 4, []() -> Thing* { return new Sticks(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f } },
+    { "synth", dials::synth::LIST, 1, 60.f, 38.f, 14.f, 9000.f, 0, 1,
+      synth_parts, 1, []() -> Thing* { return new Synth(); } },
     { "tape", nullptr, 0, 11.f, 15.f, 7.f, 1500.f, 1, 1,
       tape_parts, 1, []() -> Thing* { return new Tape(); } },
     { "the-drop", dials::the_drop::LIST, 9, 150.f, 148.f, 240.f, 290000.f, 1, 1,

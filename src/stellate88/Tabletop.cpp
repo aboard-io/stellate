@@ -74,6 +74,14 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         p.x = std::clamp(num(t, "x", 0), -1e5f, 1e5f);
         p.y = std::clamp(num(t, "y", 0), -1e5f, 1e5f);
         p.turn = num(t, "turn", 0) * 0.01745329f;
+        if (const Json& q = t["box"]; q.size() == 3) { // a synth: its case, and where its loudspeaker stands [x, y, degrees]
+            const Json& a = t["horn"];
+            p.sized = true;
+            p.w = std::clamp(float(q[0].num(60)), 5.f, 600.f); p.d = std::clamp(float(q[1].num(40)), 5.f, 300.f); p.h = std::clamp(float(q[2].num(20)), 2.f, 300.f);
+            for (int e = 0; e < 3; ++e) p.horn[e] = std::clamp(float(a[e].num(0)), -2000.f, 2000.f);
+            const float way = p.horn[2] * 0.01745329f;
+            p.bell = { true, { p.horn[0] - s88m::sin(way) * Put::HORN[1] * 0.5f, p.horn[1] + s88m::cos(way) * Put::HORN[1] * 0.5f, 25 }, { -s88m::sin(way), s88m::cos(way), 0 }, 12, 60 };
+        }
         for (int d = 0; d < p.kind->many; ++d) {
             s.raw[i][d] = std::clamp(float(t["set"][p.kind->dials[d].id].num(p.kind->dials[d].rest)), 0.f, 100.f);
             p.dial[d] = meant(p.kind->dials[d], s.raw[i][d]);
@@ -309,6 +317,7 @@ struct Unit::State {
             if (k == was[i] && !first) {
                 Put& p = w.put[i];
                 p.kind = k;
+                p.sized = s.put[i].sized; p.w = s.put[i].w; p.d = s.put[i].d; p.h = s.put[i].h; p.bell = s.put[i].bell; std::copy_n(s.put[i].horn, 3, p.horn);
                 p.laid = s.put[i].laid; std::copy_n(s.put[i].lies, MOST_LAID, p.lies);
                 p.mades = s.put[i].mades; std::copy_n(s.put[i].made, Put::MOST_MADE, p.made);
                 p.roll = s.put[i].roll; p.worn = s.put[i].worn; p.wears = s.put[i].wears; p.wearing = s.put[i].wearing;
@@ -792,18 +801,20 @@ struct Unit::State {
                     for (int k = 0; k < s.things; ++k) if (w.thing[k] && w.thing[k]->quiet() && band.still(k)) dozes |= 1u << k;
                 }
                 if (asleep() && clk.running && !quiet()) idle = 0;
-                if (!asleep()) for (int k = 0; k < s.things; ++k) if (w.thing[k] && (w.now & 63) == 0) { w.self = k; blown[k] = w.wind({ w.put[k].x, w.put[k].y, w.put[k].kind->h * 0.6f }, k); }
+                if (!asleep()) for (int k = 0; k < s.things; ++k) if (w.thing[k] && (w.now & 63) == 0) { w.self = k; blown[k] = w.wind({ w.put[k].x, w.put[k].y, w.put[k].high() * 0.6f }, k); }
             }
             int m = std::min(n - i, left);
             m = std::min(m, noted(s, c, i, m));
             if (w.nPresses) { m = std::max(1, w.limbsPress(into, m)); idle = 0; for (int k = 0; k < s.things; ++k) if (w.limbs[k].any()) dozes &= ~(1u << k); }
-            block = i;
+            block = w.block = i;
+            const uint32_t loud = w.band ? band.sounds(i, m) : 0;
+            dozes &= ~loud;
             // Sleep only at step boundaries. Wake at the actual input
             // sample, never at the start of a block containing it.
             for (int x = 0; x < m; ++x) {
                 const int at = i + x;
                 const auto* r = w.reel;
-                if (std::fabs(L[at]) + std::fabs(R[at]) < 1e-6f &&
+                if (!(loud && band.sounds(at, 1)) && std::fabs(L[at]) + std::fabs(R[at]) < 1e-6f &&
                     (!r || std::fabs(r->l[at]) + std::fabs(r->r[at]) < 1e-6f)) continue;
                 if (asleep() && x > 0) m = x;
                 else idle = 0;

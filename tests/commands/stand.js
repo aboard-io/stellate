@@ -56,5 +56,19 @@ module.exports = (H, assert) => {
       C.exec('track.mute', { t: n }); doc.dispatch([window.S88Ops.set(['tracks', n, 'patterns', 0, 'notes'], [])], { label: 'x' }); run('tabletop.use', { t: 0, preset: 'everybody' }); assert.equal(M.song.tracks.length, n + 7, 'one that was written on stays');
       assert(T.START.filter(q => q.players).length >= 2);
     },
+    async 'stand: a synth is its track\'s own rack in the room, heard from a loudspeaker; the rack is not touched'() {
+      const read = f => require('fs').readFileSync(require('path').join(__dirname, '../../ui/spl/racks', f + '.spl'), 'utf8');
+      assert(!C.can('stand.put', { t: 1, kind: 'synth' }), 'no rack, no synth'); assert(C.whyNot('stand.put', { t: 1, kind: 'synth' }));
+      const r = await A.splRun(read('taproot')); assert(r.ok, r.error); const t = M.song.tracks.findIndex((_, k) => Hosts.at(M.song, k)?.kind === 'rack'), was = song(), rack = JSON.stringify(M.song.tracks[t].patch), n = M.song.tracks.length;
+      run('stand.put', { t, kind: 'synth' }); valid(); assert.equal(M.song.tracks.length, n + 1, 'the room'); assert(!M.song.tracks[t].host); assert.equal(JSON.stringify(M.song.tracks[t].patch), rack);
+      const slot = A.standOf(t).slot, x = T.at(now(), slot); assert.equal(x.kind, 'synth'); assert.deepEqual(A.standBy(slot), [t]); assert.equal(sent().tracks[t].stands, slot); assert.equal(Hosts.at(M.song, t).kind, 'rack', 'its knobs are its own still');
+      assert.equal(x.box.length, 3); assert(x.box[0] > 40 && x.box[0] < 90); assert(!C.can('stand.put', { t, kind: 'synth' }), 'it stands there already'); assert(JSON.parse(T.spec(now())).things.some(q => q.box && q.horn));
+      doc.undo(); assert.equal(song(), was, 'one step'); doc.redo();
+      const there = song(); run('stand.speaker', { slot, x: 200, y: -50, turn: 90 }); valid(); assert.deepEqual([...T.at(now(), slot).horn].map(Math.round), [Math.round(200 - x.x), Math.round(-50 - x.y), 90]); doc.undo(); assert.equal(song(), there);
+      const key = Hosts.main(M.song, t)[0]; run('track.knobs', { t, set: { [key.key]: key.min } }); assert.equal(Hosts.main(M.song, t)[0].value, key.min); doc.undo(); assert.equal(song(), there);
+      run('stand.leave', { t }); assert(A.standBy(slot).length === 0); assert.equal(sent().tracks[t].stands ?? -1, -1); assert(T.at(now(), slot), 'its case stays'); doc.undo();
+      run('stand.by', { slot }); assert.deepEqual(A.standBy(slot), []); run('stand.by', { slot, track: t }); assert.deepEqual(A.standBy(slot), [t]); valid();
+      C.exec('track.duplicate', { t }); assert(!(M.song.tracks[t + 1].stands >= 0), 'a copy does not stand in the same place'); doc.undo(); run('tabletop.take', { slot }); assert.equal(sent().tracks[t].stands ?? -1, -1); assert.equal(JSON.stringify(M.song.tracks[t].patch), rack); valid();
+    },
   };
 };

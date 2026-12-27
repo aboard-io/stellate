@@ -531,6 +531,25 @@ function draw() {
   if (next && caret != null) next.setSelectionRange(caret, caret);
   if (el._rkRove) el._rkRove();
 }
+/** graph G of the page's track as it is drawn: { g, rack, held (its modules, folded), classic (a whole instrument by itself), P (its pieces), cased }. NARROW_: for a phone. What the hands need of it is in `state` */
+function composed(g, narrow_) {
+  state.types = new Map(g.nodes.map(n => [n.id, n.type]));
+  const rack = g.case ? KS().faces(g) : R().rackOf(g); if (root.S88Hosts) { const list = root.S88Hosts.params(song(), state.track); for (const m of rack.modules) for (const k of m.knobs) { const p = list.find(q => q.slot >= 0 && q.node === k.node && q.param === k.param); if (p) { k.value = p.value / p.scale; k.slot = p.slot; } } }
+  const first = rack.modules.find(m => m.face), rows = [], held = HP() && !g.case && !g.matrix ? HP().fold(rack.modules) : { list: rack.modules, mix: '' };
+  state.mixer = held.mix; state.narrow = narrow_; // (a panel of the Hundred's stands otherwise on a phone)
+  if (g.matrix) { const cords = rack.cables.filter(c => c.b !== 'OUT' && c.a !== 'KEYS'); for (const c of rack.cables) if (c.b === 'OUT') { const m = rack.modules.find(q => q.name === c.a); if (m) m.jacks = m.jacks.filter(j => j !== c.from); } rack.cables = cords; state.corded = new Set(rack.cables.flatMap(c => [c.from, c.to])); }
+  for (const m of g.case ? [] : held.list) { if (!m.jacks.length && !m.knobs.length || g.matrix && !m.face && (m.name === 'OUT' || m.name === 'KEYS')) continue; const r = m.name === 'OUT' && !m.face ? rows.length - 1 : m.row || 0; (rows[r] = rows[r] || []).push(m); }
+  if (!g.case) for (const m of rack.modules) if (!m.face) m.like = (first || {}).face || ''; // (the key and the output are of the rack's own metal)
+  const metal = g.matrix && R().lookOf(g, 'east'), look = m => R().lookOf(g, F().styleOf(m)), box = g.matrix ? null : g.case ? D().box('euro', R().lookOf(g, 'east')) : D().box(familyOf(rack), look(first || {}), rack.modules.some(m => /^208 /.test(m.name)));
+  state.wholes = WF() ? WF().of(g, rack, state.track) : []; const classic = WF() ? small(WF().alone(g, rack, state.track, state.narrow)) : null; // (a whole instrument by itself: its own panel, and nothing round it. In a case ui/rack-case.js draws it)
+  state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = (classic ? [] : LP().list(rack.modules, g)).concat(WF() ? WF().eyes(classic ? [classic] : state.wholes) : []);
+  // (what can change by itself is given to the page as pieces, and only a piece that is now another text is made again: ui/kit/keep.js)
+  const P = KP().pieces(), frame = classic ? ' is-classic' : box ? ' ' + box.cls : '', narrow = state.narrow && held.list !== rack.modules && held.mix;
+  const inside = classic ? P.group([[classic.name, WF().own(classic, faceOf(classic)), WF().from(classic)]]) : g.case ? CP().rails(g, rack, P.group) : g.matrix ? matrixRails(g, rows, metal, P.group) : railsHtml(rows, look, P.group);
+  const finish = g.matrix ? MX().metal(metal) : classic ? '' : ` style="${box.style}"`;
+  const cased = `<div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}${narrow ? ' is-narrow' : ''}${frame}"${finish}>${inside}<svg class="rk-cables" aria-hidden="true"></svg></div>`;
+  return { g, rack, held, classic, P, cased };
+}
 function redraw(el) {
   const scroll = el.querySelector('.rk-view'), sx = scroll ? scroll.scrollLeft : 0, sy = scroll ? scroll.scrollTop : 0, list = el.querySelector('.rc-list'), ly = list ? list.scrollTop : 0, side = el.querySelector('.cu-drawer'), dy = side ? side.scrollTop : 0;
   const now = rackNow();
@@ -541,21 +560,7 @@ function redraw(el) {
   }
   if (making) making.scroll = el.querySelector('.rk-make')?.scrollTop || 0;
   state.seen = now.entry;
-  state.types = new Map(now.graph.nodes.map(n => [n.id, n.type]));
-  const g = now.graph, rack = g.case ? KS().faces(g) : R().rackOf(g); if (root.S88Hosts) { const list = root.S88Hosts.params(song(), state.track); for (const m of rack.modules) for (const k of m.knobs) { const p = list.find(q => q.slot >= 0 && q.node === k.node && q.param === k.param); if (p) { k.value = p.value / p.scale; k.slot = p.slot; } } }
-  const first = rack.modules.find(m => m.face), rows = [], held = HP() && !g.case && !g.matrix ? HP().fold(rack.modules) : { list: rack.modules, mix: '' };
-  state.mixer = held.mix; state.narrow = !state.card && el.clientWidth > 0 && el.clientWidth < 700; // (a panel of the Hundred's stands otherwise on a phone)
-  if (now.graph.matrix) { const cords = rack.cables.filter(c => c.b !== 'OUT' && c.a !== 'KEYS'); for (const c of rack.cables) if (c.b === 'OUT') { const m = rack.modules.find(q => q.name === c.a); if (m) m.jacks = m.jacks.filter(j => j !== c.from); } rack.cables = cords; state.corded = new Set(rack.cables.flatMap(c => [c.from, c.to])); }
-  for (const m of g.case ? [] : held.list) { if (!m.jacks.length && !m.knobs.length || now.graph.matrix && !m.face && (m.name === 'OUT' || m.name === 'KEYS')) continue; const r = m.name === 'OUT' && !m.face ? rows.length - 1 : m.row || 0; (rows[r] = rows[r] || []).push(m); }
-  if (!g.case) for (const m of rack.modules) if (!m.face) m.like = (first || {}).face || ''; // (the key and the output are of the rack's own metal)
-  const metal = g.matrix && R().lookOf(g, 'east'), look = m => R().lookOf(now.graph, F().styleOf(m)), box = g.matrix ? null : g.case ? D().box('euro', R().lookOf(g, 'east')) : D().box(familyOf(rack), look(first || {}), rack.modules.some(m => /^208 /.test(m.name)));
-  state.wholes = WF() ? WF().of(g, rack, state.track) : []; const classic = WF() ? small(WF().alone(g, rack, state.track, state.narrow)) : null; // (a whole instrument by itself: its own panel, and nothing round it. In a case ui/rack-case.js draws it)
-  state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = (classic ? [] : LP().list(rack.modules, g)).concat(WF() ? WF().eyes(classic ? [classic] : state.wholes) : []);
-  // (what can change by itself is given to the page as pieces, and only a piece that is now another text is made again: ui/kit/keep.js)
-  const P = KP().pieces(), frame = classic ? ' is-classic' : box ? ' ' + box.cls : '', narrow = state.narrow && held.list !== rack.modules && held.mix;
-  const inside = classic ? P.group([[classic.name, WF().own(classic, faceOf(classic)), WF().from(classic)]]) : g.case ? CP().rails(g, rack, P.group) : g.matrix ? matrixRails(g, rows, metal, P.group) : railsHtml(rows, look, P.group);
-  const finish = g.matrix ? MX().metal(metal) : classic ? '' : ` style="${box.style}"`;
-  const cased = `<div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}${narrow ? ' is-narrow' : ''}${frame}"${finish}>${inside}<svg class="rk-cables" aria-hidden="true"></svg></div>`;
+  const { g, rack, held, classic, P, cased } = composed(now.graph, !state.card && el.clientWidth > 0 && el.clientWidth < 700);
   const bones = [state.track, state.rack, cased].join('|');
   const drawer = state.card ? '' : state.side ? CU().drawer(now) : CP().drawer(g);
   const keys = state.card || classic && (classic.keys || classic.place) || held.list.some(m => m.jacks.some(j => j.name === 'PRESSURE') && HP() && HP().has(m)) ? '' : keysHtml();
@@ -1257,7 +1262,7 @@ function mountRoom(container, id, host) {
 // ======================================================================= the same panels on another page
 // (a lesson's rack, ui/lesson-views-rack.js: a song of its own. What this page holds is put back after each.)
 function lend(mine, work) {
-  const was = {}; for (const k of ['el', 'types', 'graph', 'rack3', 'lamps', 'pick', 'sel', 'scale']) was[k] = state[k];
+  const was = {}; for (const k of ['el', 'types', 'graph', 'rack3', 'lamps', 'pick', 'sel', 'scale', ...Object.keys(mine)]) was[k] = state[k];
   Object.assign(state, { pick: null, sel: '' }, mine);
   try { return work(); } finally { Object.assign(state, was); }
 }
@@ -1271,7 +1276,14 @@ const panels = graph => {
 };
 /** RACK's cables hung in EL's .rk-case, which is drawn at SCALE; PICK, the one in hand */
 const hangIn = (el, rack, scale, pick) => lend({ el, rack3: rack, scale, pick: pick || null }, hang);
+/** GRAPH as it stands, drawn whole in EL with its cables and with no hands on it, at its own size: what a picture of it is taken from
+ * (ui/room/synth-panel.js). T, its track: a drum machine's face is its kit's. Gives { rack, types, wholes } */
+const still = (el, graph, t = -1) => lend({ el, track: t, card: true, narrow: false, mixer: '', corded: null, wholes: [], classic: null, cables: true, scale: 1 }, () => {
+  if (CP()) CP().hold(PAGE);
+  const { rack, P, cased } = composed(graph, false); el.innerHTML = `<div class="rk-page"><div class="rk-mid"><div class="rk-view"><div class="rk-size">${P.whole(cased)}</div></div></div></div>`;
+  PT().show(el.querySelector('.rk-case')); hang(); return { rack, types: state.types, wholes: state.wholes };
+});
 const sayJack = (rack, m, j) => lend({ rack3: rack }, () => jackSay(m, j));
 
-root.S88RackStudio = { ready, refresh, leave, fetchText, lib, faceSet: (name, set, label) => edit(label, 'rack.face', { name, set }), panels, hangIn, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, mountTrack, baseNote, act: name => ACTS[name](), rackOfRoom, mountRack, program: putProgram, layout, carries, state, H, stopAll: () => { finishTurn(); letGo(); LP().stop(); if (WF()) WF().stop(); } };
+root.S88RackStudio = { ready, refresh, leave, fetchText, lib, faceSet: (name, set, label) => edit(label, 'rack.face', { name, set }), panels, hangIn, still, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, mountTrack, baseNote, act: name => ACTS[name](), rackOfRoom, mountRack, program: putProgram, layout, carries, state, H, stopAll: () => { finishTurn(); letGo(); LP().stop(); if (WF()) WF().stop(); } };
 })(typeof window !== 'undefined' ? window : globalThis);
