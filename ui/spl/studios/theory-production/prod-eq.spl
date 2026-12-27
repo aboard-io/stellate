@@ -1,20 +1,20 @@
-# @title Equalization and masking
+# @title EQ and masking
 # @icon eqBands
 # @order 2
-# @about Carve low-mid mud, separate bass and keys, add lead presence, and A/B every move
+# @about Two parts in the same range hide each other: cut one, then lift the other
 use "room"
 use "production"
 
 let room = {
-  title: "Equalization and masking",
+  title: "EQ and masking",
   surface: "production",
   lesson: [
-    pr_with(pr_set("Clear low-end mud from keys", "Keys are crowding the bass. Pull Keys EQ low down to between 20 and 45 (-10 to -4 dB).", 2, "eqLow", 20, 45, 34, "Cutting unneeded bass energy from chords gives the kick and bass guitar clean room to breathe.", "eq"), [{track: 2, k: "eqLow", v: 96}]),
-    pr_with(pr_set("Dip boxy mids on bass", "Pull Bass EQ mid down between 30 and 50 to reduce honk and make room for the snare and lead.", 1, "eqMid", 30, 50, 42, "Subtractive EQ cuts overlapping resonances before boosting anything else, preserving headroom and clarity.", "eq"), [{track: 1, k: "eqMid", v: 92}]),
-    pr_set("Sweep the mid frequency", "Move Lead EQ mid freq to between 1.8 and 5.5 kHz to target vocal/lead presence.", 3, "eqMidF", 76, 114, 92, "The upper-mid region carries consonants, bow bite, and lead clarity—human ears are most sensitive here.", "eq"),
-    pr_set("Add gentle lead presence", "Lift Lead EQ mid between 74 and 92 (+2 to +6.5 dB) so the melody steps gently forward.", 3, "eqMid", 74, 92, 82, "Small, broad presence boosts bring a lead forward naturally without making it harsh.", "eq"),
-    pr_set("Open the top air", "Raise Lead EQ high between 72 and 92 to add sparkle and breath above the keys.", 3, "eqHigh", 72, 92, 80, "A light high shelf adds perceived openness and polish without inflating peak level.", "eq"),
-    pr_ab("A/B bypass your EQ", "Toggle Bypass A/B at least twice. Listen critically to whether the mix actually sounds clearer with EQ engaged.", 3, 2, "Always compare processed and unprocessed signals. If bypassing sounds better, pull the boost back.", "eq"),
-    pr_keep("Keep your EQ curve.", "eq", "Good EQ solves frequency masking by carving space first, then making gentle musical boosts.")
+    pr_with(pr_set("Clear the lows from the keys", "The left hand of the keys crowds the bass. Pull Keys EQ low down to between −10 and −4 dB.", 2, "eqLow", 21, 47, 34, "When two parts share the same range, the louder hides the other. This is called masking.", "eq"), [{track: 2, k: "eqLowF", v: 100}, {track: 2, k: "eqLow", v: 88}]),
+    pr_with(pr_set("Thin the middle of the bass", "Pull Bass EQ mid down to between −8 and −3 dB. The bass keeps its depth and gives up some room above it.", 1, "eqMid", 30, 51, 40, "Around 350 Hz a bass can sound boxy, as if it played inside a carton. Cutting there makes room without making anything louder.", "eq"), [{track: 1, k: "eqMidF", v: 20}, {track: 1, k: "eqMid", v: 88}]),
+    pr_with(pr_set("Find the place to lift", "The lead now has one narrow lift, far too strong, so that you can hear it move. Bring Lead EQ mid freq to between 1800 and 5500 Hz.", 3, "eqMidF", 76, 114, 92, "Ears are keenest between about 2000 and 5000 Hz. Sweeping a strong lift is a quick way to find the spot you want.", "eq"), [{track: 3, k: "eqMid", v: 106}, {track: 3, k: "eqMidF", v: 30}]),
+    pr_with(pr_set("Ease the lift", "Now bring Lead EQ mid down to between +2 and +6 dB. The tune should stay in front without turning sharp.", 3, "eqMid", 73, 89, 82, "Find the place with a strong lift, then keep only a little of it. If it tires your ears, take off more.", "eq"), [{track: 3, k: "eqMid", v: 106}]),
+    pr_set("Open the top", "Raise Drums EQ high to between +2 and +5 dB. The hi-hat and the wires of the snare come out.", 0, "eqHigh", 73, 85, 80, "This lifts what lies around 8000 Hz and above: hiss and shimmer more than notes. A little is enough.", "eq"),
+    pr_ab("Hear it with and without", "Press Bypass A/B twice: once to hear the mix without your EQ, once to bring it back.", 0, 2, "Ears soon get used to any change. If the mix is better without your EQ, take some of it off.", "eq"),
+    pr_keep("Press Keep as my song to go on with this mix, or leave it here.", "eq", "Cut first, where two parts cover each other. Then lift a little, where one of them should stand out.")
   ]
 }

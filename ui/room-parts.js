@@ -18,7 +18,7 @@ const GROUPS = {
   // (a lesson on a rack asks for the rack as well: ui/lesson-room.js)
   lesson: ['spl-bridge.js', 'learn-engine.js', 'kit/done.js', 'lesson-room.js', 'lesson-views.js', 'lesson-views-rack.js', 'lesson-views-decks.js', 'lesson-views-notes.js', 'theory-ring.js',
     'lesson-views-rhythm.js', 'lesson-views-words.js', 'lesson-views-writing.js', 'lesson-views-sound.js', 'lesson-views-chance.js', 'lesson-views-colour.js', 'lesson-views-chords.js', 'lesson-views-melody.js', 'lesson-views-pitch.js',
-    'lesson-views-voices.js', 'kit/course.js'],
+    'lesson-views-voices.js', 'lesson-views-acoustics.js', 'lesson-views-production.js', 'kit/course.js'],
   drones: ['drone-tubes.js', 'drone-desk.js', 'drone-machine.js'],
   drone: ['drone-lab.js', 'scope-engine.js'],
   fourth: ['kit/pinch.js', 'fourth-hand-teeth.js', 'fourth-hand-metal.js', 'fourth-hand-struck.js', 'fourth-hand-art.js', 'fourth-hand-card.js', 'fourth-hand.js'],

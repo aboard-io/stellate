@@ -1,163 +1,126 @@
-// THE PRODUCTION VIEW (ui/lesson-room.js; logic in ui/os/app/production-room.js).
-// Uses normal S88Plain controls (slider, .pl-b, .pl-go) and live SVG analyzers (EQ curve, compressor curve, stereo stage, meters).
+// THE PRODUCTION VIEW (ui/lesson-room.js; logic in ui/os/app/production-room.js): the control the step is about, ways to
+// compare, and a picture of what that control does. Every picture is drawn from the song's own values, at the size it is seen.
 (function (root) {
 'use strict';
-const NS = 'http://www.w3.org/2000/svg';
-const svgEl = (/** @type {string} */ tag, /** @type {Record<string, any>} */ attrs, /** @type {any[]} */ ...kids) => {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs || {})) if (v != null && v !== false) e.setAttribute(k, String(v));
-  for (const c of kids.flat()) if (c != null && c !== false) e.append(c);
-  return e;
-};
+const msg = root.S88L10n.t;
+const say = (/** @type {string} */ id, /** @type {any} */ args) => msg('lesson-production-' + id, args);
 
-function drawAnalyzer(/** @type {any} */ st, /** @type {string} */ mode, /** @type {any} */ M, /** @type {any} */ Room) {
-  const W = 520, H = 175, t = st.track || 0;
-  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'pr-pic', role: 'img', 'aria-label': `Production ${mode} analyzer` });
-  if (mode === 'eq') {
-    const eq = st.eq[t] || M.EQ_DEFAULTS(), midY = 88;
-    for (const y of [28, 58, 88, 118, 148]) svg.append(svgEl('line', { x1: 38, y1: y, x2: W - 20, y2: y, class: y === 88 ? 'pr-axis' : 'pr-grid' }));
-    const fn = M.eqCurve ? M.eqCurve(eq, 48000) : () => 0;
-    const curve = [];
-    for (let i = 0; i <= 60; i++) {
-      const f = 20 * Math.pow(1000, i / 60);
-      const db = st.bypass ? 0 : Number(fn(f) || 0);
-      const x = 38 + ((W - 58) * i) / 60;
-      const y = Math.max(16, Math.min(156, midY - db * 3.8));
-      curve.push([x, y]);
-    }
-    const lineD = curve.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
-    svg.append(svgEl('path', { d: `${lineD}L${W - 20} ${midY}L38 ${midY}Z`, class: 'pr-fill' }));
-    svg.append(svgEl('path', { d: lineD, class: 'pr-curve' }));
-    svg.append(svgEl('text', { x: 38, y: 168, class: 'pr-sub' }, '20 Hz'));
-    svg.append(svgEl('text', { x: W * 0.35, y: 168, class: 'pr-sub', 'text-anchor': 'middle' }, '250 Hz'));
-    svg.append(svgEl('text', { x: W * 0.65, y: 168, class: 'pr-sub', 'text-anchor': 'middle' }, '2 kHz'));
-    svg.append(svgEl('text', { x: W - 20, y: 168, class: 'pr-sub', 'text-anchor': 'end' }, '20 kHz'));
-    svg.append(svgEl('text', { x: 32, y: 92, class: 'pr-sub', 'text-anchor': 'end' }, '0dB'));
-    svg.append(svgEl('text', { x: W - 20, y: 20, class: 'pr-lbl', 'text-anchor': 'end' }, `${Room.names[t]}${st.bypass ? ' (bypassed)' : ''}`));
-  } else if (mode === 'dynamics') {
-    const th = Room.read(t, 'compThresh'), rat = Room.ratioOf(Room.read(t, 'compRatio'));
-    const x0 = 150, y0 = 150, sz = 128, thN = th / 100;
-    svg.append(svgEl('rect', { x: x0, y: y0 - sz, width: sz, height: sz, class: 'pr-grid' }));
-    svg.append(svgEl('line', { x1: x0, y1: y0, x2: x0 + sz, y2: y0 - sz, class: 'pr-axis', 'stroke-dasharray': '4 4' }));
-    const pts = [];
-    for (let i = 0; i <= 24; i++) {
-      const inp = i / 24;
-      const out = st.bypass ? inp : (inp <= thN ? inp : thN + (inp - thN) / rat);
-      pts.push(`${(x0 + inp * sz).toFixed(1)},${(y0 - out * sz).toFixed(1)}`);
-    }
-    svg.append(svgEl('polyline', { points: pts.join(' '), class: 'pr-curve' }));
-    svg.append(svgEl('circle', { cx: (x0 + thN * sz).toFixed(1), cy: (y0 - thN * sz).toFixed(1), r: 5, class: 'pr-dot' }));
-    svg.append(svgEl('text', { x: x0 + sz + 24, y: 60, class: 'pr-lbl' }, `${Room.names[t]} Compressor`));
-    svg.append(svgEl('text', { x: x0 + sz + 24, y: 82, class: 'pr-sub' }, `Threshold: ${Math.round(-60 + th * 0.6)} dB`));
-    svg.append(svgEl('text', { x: x0 + sz + 24, y: 102, class: 'pr-sub' }, `Ratio: ${rat.toFixed(1)}:1`));
-    svg.append(svgEl('text', { x: x0 + sz + 24, y: 122, class: 'pr-sub' }, `Attack: ${Room.controls.compAttack.fmt(Room.read(t, 'compAttack'))}`));
-  } else if (mode === 'space') {
-    const cx = W / 2, base = 152, wScale = st.mono ? 0 : (st.mix.width ?? 100) / 100;
-    svg.append(svgEl('path', { d: `M60 ${base} A 200 130 0 0 1 ${W - 60} ${base}`, class: 'pr-grid' }));
-    svg.append(svgEl('line', { x1: cx, y1: 22, x2: cx, y2: base, class: 'pr-axis', 'stroke-dasharray': '4 4' }));
-    Room.names.forEach((/** @type {string} */ nm, /** @type {number} */ i) => {
-      const pan = ((st.pans[i] ?? 0) / 100) * Math.min(1.4, wScale);
-      const send = (st.sends[i] ?? 0) / 100;
-      const x = cx + pan * 150, y = base - 22 - send * 96;
-      svg.append(svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: i === t ? 12 : 9, class: i === t ? 'pr-dot' : 'pr-bar' }));
-      svg.append(svgEl('text', { x: x.toFixed(1), y: (y - 16).toFixed(1), class: 'pr-sub', 'text-anchor': 'middle' }, nm));
-    });
-    svg.append(svgEl('text', { x: 60, y: 168, class: 'pr-sub' }, 'Left'));
-    svg.append(svgEl('text', { x: cx, y: 168, class: 'pr-sub', 'text-anchor': 'middle' }, st.mono ? 'MONO SUM' : 'Center'));
-    svg.append(svgEl('text', { x: W - 60, y: 168, class: 'pr-sub', 'text-anchor': 'end' }, 'Right'));
-  } else {
-    // gain / master level bars
-    const base = 142;
-    svg.append(svgEl('line', { x1: 48, y1: base, x2: W - 48, y2: base, class: 'pr-axis' }));
-    svg.append(svgEl('line', { x1: 48, y1: 40, x2: W - 48, y2: 40, class: 'pr-grid', 'stroke-dasharray': '4 4' }));
-    svg.append(svgEl('text', { x: 42, y: 44, class: 'pr-sub', 'text-anchor': 'end' }, '0 dB'));
-    Room.names.forEach((/** @type {string} */ nm, /** @type {number} */ i) => {
-      const lv = st.levels[i] ?? 80, h = Math.max(4, lv * 1.02);
-      const x = 90 + i * 96;
-      svg.append(svgEl('rect', { x, y: (base - h).toFixed(1), width: 44, height: h.toFixed(1), rx: 4, class: i === t ? 'pr-dot' : 'pr-bar' }));
-      svg.append(svgEl('text', { x: x + 22, y: base + 18, class: 'pr-sub', 'text-anchor': 'middle' }, nm));
-      svg.append(svgEl('text', { x: x + 22, y: (base - h - 6).toFixed(1), class: 'pr-lbl', 'text-anchor': 'middle' }, String(Math.round(lv))));
-    });
-    if (mode === 'master') {
-      svg.append(svgEl('text', { x: W - 48, y: 20, class: 'pr-lbl', 'text-anchor': 'end' }, `Glue ${st.mix.glue ?? 0}% · Ceiling ${(st.mix.ceiling ?? -1).toFixed(1)} dB`));
-    }
-  }
-  return svg;
-}
+/** @param {{ svg: any, M: any, Room: any, st: any, t: number }} p what is drawn: ST is the room now, T the step's part */
+const PICTURES = {
+  /** the four faders */
+  gain: (p) => (/** @type {number} */ W) => {
+    const { svg, Room, st, t } = p, H = 192, top = 30, base = 162, step = W / 4, wide = Math.min(48, step * 0.5), alone = st.solo.some(Boolean);
+    return [H, say('pic-gain'), Room.names.flatMap((/** @type {string} */ _, /** @type {number} */ i) => {
+      const x = step * (i + 0.5), y = base - (base - top) * st.levels[i] / 100, on = i === t ? ' is-on' : '', quiet = alone && !st.solo[i] ? ' is-quiet' : '';
+      return [
+        svg('rect', { x: x - wide / 2, y: top, width: wide, height: base - top, rx: 3, class: 'pr-well' }),
+        svg('rect', { x: x - wide / 2, y, width: wide, height: base - y, rx: 3, class: 'pr-bar' + on + quiet }),
+        svg('text', { x, y: top - 8, class: 'pr-num' }, String(Math.round(st.levels[i]))),
+        svg('text', { x, y: base + 20, class: 'pr-name' + on }, Room.nameOf(i)),
+      ];
+    })];
+  },
+  /** the EQ of one part, 20 Hz to 20 kHz: M.eqCurve is the engine's own */
+  eq: (p) => (/** @type {number} */ W) => {
+    const { svg, M, Room, st, t } = p, H = 204, x0 = 48, x1 = W - 18, y0 = 96, per = 5, eq = st.eq[t];
+    const xOf = (/** @type {number} */ f) => x0 + (x1 - x0) * Math.log10(f / 20) / 3, yOf = (/** @type {number} */ d) => y0 - d * per, curve = M.eqCurve({ ...eq, on: 1 }, 48000);
+    const line = Array.from({ length: 121 }, (_, i) => { const f = 20 * 1000 ** (i / 120); return `${i ? 'L' : 'M'}${xOf(f).toFixed(1)} ${yOf(st.bypass ? 0 : curve(f) || 0).toFixed(1)}`; }).join('');
+    const k = p.k, at = k === 'eqLow' ? 50 : k === 'eqHigh' ? 14000 : /Mid/.test(k) ? M.eqMidHz(eq.midF ?? 55) : 0;
+    return [H, say('pic-eq', { name: Room.nameOf(t) }), [
+      [12, 0, -12].flatMap(d => [svg('line', { x1: x0, y1: yOf(d), x2: x1, y2: yOf(d), class: d ? 'pr-grid' : 'pr-axis' }), svg('text', { x: x0 - 6, y: yOf(d) + 4, class: 'pr-num is-end' }, d > 0 ? '+12 dB' : d ? '\u221212' : '0')]),
+      [100, 1000, 10000].flatMap(f => [svg('line', { x1: xOf(f), y1: 24, x2: xOf(f), y2: 168, class: 'pr-grid' }), svg('text', { x: xOf(f), y: 190, class: 'pr-num' }, say('hz', { n: String(f) }))]),
+      svg('path', { d: `${line}L${x1} ${y0}L${x0} ${y0}Z`, class: 'pr-fill' }), svg('path', { d: line, class: 'pr-curve' }),
+      at && !st.bypass ? svg('circle', { cx: xOf(at), cy: yOf(curve(at) || 0), r: 6, class: 'pr-dot' }) : null,
+      svg('text', { x: x1, y: 16, class: 'pr-name is-end' }, Room.nameOf(t) + (st.bypass ? ', ' + say('bypassed') : '')),
+    ]];
+  },
+  /** the compressor: how loud it lets a sound out, and what becomes of one loud hit in its first 100 ms (before the makeup) */
+  dynamics: (p) => (/** @type {number} */ W) => {
+    const { svg, Room, st, t } = p, H = 204, line = -60 + Room.read(t, 'compThresh') * 0.6, slope = 1 - 1 / Room.ratioOf(Room.read(t, 'compRatio')), attack = Room.attackOf(Room.read(t, 'compAttack'));
+    const less = (/** @type {number} */ x) => st.bypass ? 0 : (Math.min(6, Math.max(0, x - line + 3)) ** 2 / 12 + Math.max(0, x - line - 3)) * slope; // (its soft knee, 6 dB)
+    const s = Math.min(144, W * 0.42), xa = 36, ya = 24, yb = ya + 144, sx = s / 60, sy = 144 / 60, X = (/** @type {number} */ d) => xa + (d + 60) * sx, Y = (/** @type {number} */ d) => yb - (Math.max(-60, d) + 60) * sy;
+    const out = Array.from({ length: 61 }, (_, i) => `${X(i - 60).toFixed(1)},${Y(i - 60 - less(i - 60)).toFixed(1)}`).join(' ');
+    const xc = xa + s + 30, wide = W - xc - 12, T = (/** @type {number} */ ms) => xc + wide * ms / 100, hit = (/** @type {number} */ ms) => -6 - ms * 0.3; let g = 0;
+    const kept = Array.from({ length: 201 }, (_, i) => { const ms = i / 2, want = less(hit(ms)); g += (want - g) * (1 - Math.exp(-0.5 / (want > g ? attack : 60))); return [T(ms), Y(hit(ms) - (i ? g : 0))]; });
+    const area = (/** @type {number[][]} */ l) => `M${l.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L')}L${T(100).toFixed(1)} ${yb}L${xc} ${yb}Z`;
+    return [H, say('pic-dynamics', { name: Room.nameOf(t) }), [
+      svg('rect', { x: xa, y: ya, width: s, height: 144, class: 'pr-well' }), svg('line', { x1: X(-60), y1: Y(-60), x2: X(0), y2: Y(0), class: 'pr-grid is-dash' }),
+      svg('line', { x1: X(line), y1: ya, x2: X(line), y2: yb, class: 'pr-axis is-dash' }), svg('polyline', { points: out, class: 'pr-curve' }), svg('circle', { cx: X(line), cy: Y(line - less(line)), r: 6, class: 'pr-dot' }),
+      svg('text', { x: xa, y: 16, class: 'pr-num is-start' }, say('out')), svg('text', { x: xa - 6, y: ya + 10, class: 'pr-num is-end' }, '0'), svg('text', { x: xa - 6, y: yb, class: 'pr-num is-end' }, '\u221260'),
+      svg('text', { x: xa + s / 2, y: yb + 20, class: 'pr-num' }, say('in')),
+      svg('path', { d: area([[T(0), Y(hit(0))], [T(100), Y(hit(100))]]), class: 'pr-ghost' }), svg('path', { d: area(kept), class: 'pr-fill is-strong' }),
+      svg('text', { x: xc, y: 16, class: 'pr-num is-start' }, say('hit')), svg('text', { x: xc, y: yb + 20, class: 'pr-num is-start' }, '0'), svg('text', { x: xc + wide, y: yb + 20, class: 'pr-num is-end' }, say('ms', { n: '100' })),
+    ]];
+  },
+  /** a line for each part, left to right. The ring round it is how much of the hall it has */
+  space: (p) => (/** @type {number} */ W) => {
+    const { svg, Room, st, t } = p, row = 39, H = row * 4 + 36, x0 = 66, x1 = W - 114, mid = (x0 + x1) / 2, half = (x1 - x0) / 2, wide = st.mono ? 0 : st.mix.width / 100;
+    return [H, say('pic-space'), [
+      svg('line', { x1: mid, y1: 6, x2: mid, y2: row * 4 + 3, class: 'pr-axis is-dash' }),
+      Room.names.flatMap((/** @type {string} */ _, /** @type {number} */ i) => {
+        const y = row * (i + 0.5) + 3, x = mid + half * Math.max(-1, Math.min(1, st.pans[i] / 100 * wide)), on = i === t && !/width/.test(p.k) ? ' is-on' : '';
+        return [svg('line', { x1: x0, y1: y, x2: x1, y2: y, class: 'pr-grid' }), svg('circle', { cx: x, cy: y, r: 7 + st.sends[i] * 0.11, class: 'pr-hall' }), svg('circle', { cx: x, cy: y, r: 6, class: 'pr-spot' + on }),
+          svg('text', { x: 6, y: y + 4, class: 'pr-name is-start' + on }, Room.nameOf(i)), svg('text', { x: W - 6, y: y + 4, class: 'pr-num is-end' }, say('reverb-of', { n: String(Math.round(st.sends[i])) }))];
+      }),
+      st.mono ? svg('text', { x: mid, y: H - 9, class: 'pr-num' }, say('one-speaker')) : [svg('text', { x: x0, y: H - 9, class: 'pr-num is-start' }, say('left')), svg('text', { x: x1, y: H - 9, class: 'pr-num is-end' }, say('right'))],
+    ]];
+  },
+  /** the end of the chain: what the drive does to a wave, how far the glue pulls loud moments down, where the limiter stops */
+  master: (p) => (/** @type {number} */ W) => {
+    const { svg, Room, st } = p, H = 186, gap = 12, w = (W - gap * 2) / 3, top = 30, mid = 90, off = st.bypass;
+    const drive = off ? 0 : Room.read(0, 'drive'), glue = off ? 0 : st.mix.glue, gain = 1 + 0.24 * drive, ceiling = 54 * 10 ** (st.mix.ceiling / 20);
+    const wave = (/** @type {number} */ x, /** @type {(v: number) => number} */ f) => Array.from({ length: 73 }, (_, i) => `${(x + 6 + (w - 12) * i / 72).toFixed(1)},${(mid - f(i / 72)).toFixed(1)}`).join(' ');
+    const sine = (/** @type {number} */ u) => Math.sin(u * 4 * Math.PI), beat = (/** @type {number} */ u) => Math.exp(-(u * 2 % 1) * 5), pumped = (/** @type {number} */ u) => 0.35 + 0.65 * beat(u);
+    const tall = (/** @type {number} */ u) => 66 * Math.sin(u * 14 * Math.PI) * (0.55 + 0.45 * Math.cos(u * 4 * Math.PI)), held = (/** @type {number} */ v) => off ? v : Math.max(-ceiling, Math.min(ceiling, v));
+    const ghost = (/** @type {number} */ x, /** @type {any} */ f) => svg('polyline', { points: wave(x, f), class: 'pr-grid' }), now = (/** @type {number} */ x, /** @type {any} */ f) => svg('polyline', { points: wave(x, f), class: 'pr-curve' });
+    const keys = ['drive', 'glue', 'ceiling'], xs = [0, w + gap, (w + gap) * 2];
+    return [H, say('pic-master'), [
+      xs.map((x, i) => svg('rect', { x, y: top - 6, width: w, height: 132, rx: 3, class: 'pr-well' + (keys[i] === p.k ? ' is-on' : '') })),
+      ghost(xs[0], (/** @type {number} */ u) => 48 * sine(u)), now(xs[0], (/** @type {number} */ u) => 48 * Math.tanh(gain * sine(u)) / Math.tanh(gain) * (1 - drive * 0.002)),
+      ghost(xs[1], (/** @type {number} */ u) => 96 * pumped(u) - 48), now(xs[1], (/** @type {number} */ u) => 96 * pumped(u) * (1 - glue / 100 * 0.6 * beat(u)) - 48),
+      svg('polyline', { points: wave(xs[2], tall), class: 'pr-grid' }), now(xs[2], (/** @type {number} */ u) => held(tall(u))), off ? null : [1, -1].map(q => svg('line', { x1: xs[2] + 3, y1: mid - q * ceiling, x2: xs[2] + w - 3, y2: mid - q * ceiling, class: 'pr-axis is-dash' })),
+      xs.map((x, i) => svg('text', { x: x + w / 2, y: 16, class: 'pr-name' }, i < 2 ? Room.controls[keys[i]].label : say('limiter'))),
+      xs.map((x, i) => svg('text', { x: x + w / 2, y: 174, class: 'pr-num' }, off ? '\u2013' : Room.controls[keys[i]].fmt([drive, glue, st.mix.ceiling][i]))),
+    ]];
+  },
+};
+/** (the drive is on one part, which can be heard alone) */ const waysOf = (/** @type {string} */ mode, /** @type {string} */ k) => k === 'drive' ? ['solo', ...WAYS[mode]] : WAYS[mode];
+/** the ways of comparing each kind of step has */ const WAYS = /** @type {Record<string, string[]>} */ ({ gain: ['solo'], eq: ['solo', 'bypass'], dynamics: ['solo', 'bypass'], space: ['solo', 'mono'], master: ['bypass', 'mono'] });
 
 root.S88LessonRoom.views.production = (/** @type {any} */ c) => {
-  const { A, U, M, live, ex } = c;
-  const P = root.S88Plain, h = P.h;
-  const tracksBox = h('div', { class: 'pr-tracks', role: 'group', 'aria-label': 'Tracks' });
-  const toolsBox = h('div', { class: 'pr-tools', role: 'group', 'aria-label': 'Compare tools' });
-  const top = h('div', { class: 'pr-top' }, tracksBox, toolsBox);
-  const picBox = h('div', { class: 'pr-pic-box' });
-  const controlsBox = h('div', { class: 'pr-controls' });
-  const actionsBox = h('div', { class: 'pr-actions' });
-  const el = h('div', { class: 'pr-view' }, top, picBox, controlsBox, actionsBox);
-  /** @type {Map<string, any>} */ const sliders = new Map();
+  const { A, U, M, svg, live, ex } = c, P = root.S88Plain, h = P.h, pic = c.picture();
+  const parts = h('div', { class: 'pr-tools', role: 'group', 'aria-label': say('parts') }), ways = h('div', { class: 'pr-tools', role: 'group', 'aria-label': say('compare') });
+  const controls = h('div', { class: 'pr-controls' }), end = h('div', { class: 'pr-tools' });
+  const el = h('div', { class: 'pr-view' }, h('div', { class: 'pr-top' }, parts, ways), h('div', { class: 'pr-pic' }, pic.el), controls, end);
+  /** @type {any} */ let slider = null;
+  const toggle = (/** @type {string} */ text, /** @type {boolean} */ on, /** @type {boolean} */ off, /** @type {() => void} */ act) => h('button', { type: 'button', class: 'pl-b' + (on ? ' active' : ''), 'aria-pressed': String(on), disabled: off, onclick: act }, text);
 
   return {
-    el,
+    el, keeps: true,
     play: 'room.play',
     playing: () => !!A.playing(),
+    close: pic.close,
     paint() {
-      const Room = A.productionRoom;
-      if (!Room) return;
-      const st = Room.now(), step = c.step() || {}, fin = !!U.room.finished, busy = U.room.phase === 'show';
-      const mode = step.view || 'gain';
-      const soloNow = (M.song.tracks[st.track] && M.song.tracks[st.track].solo) || 0;
-      live(tracksBox, [st.track, busy].join('|'), () => {
-        tracksBox.replaceChildren(...Room.names.map((/** @type {string} */ nm, /** @type {number} */ i) => h('button', {
-          type: 'button',
-          class: 'pl-b' + (i === st.track ? ' pl-go' : ''),
-          'aria-pressed': String(i === st.track),
-          disabled: busy,
-          onclick: () => ex('prod.track', { t: i }),
-        }, nm[0] + nm.slice(1).toLowerCase())));
+      const Room = A.productionRoom, st = Room.now(), step = c.step() || {}, fin = !!U.room.finished, busy = U.room.phase === 'show';
+      const mode = PICTURES[step.view] ? step.view : 'gain', k = fin ? '' : (step.move || [])[0] || '', t = k ? step.track ?? 0 : st.track;
+      // (a step about one control of one part shows that part: the others are chosen where there is something to choose)
+      const choose = !k && WAYS[mode].includes('solo') && !step.keep;
+      live(parts, [choose, st.track, busy].join('|'), () => { parts.hidden = !choose; parts.replaceChildren(...(choose ? Room.names.map((/** @type {string} */ _, /** @type {number} */ i) => toggle(Room.nameOf(i), i === st.track, busy, () => ex('prod.track', { t: i }))) : [])); });
+      const on = { solo: !!st.solo[t], bypass: st.bypass, mono: st.mono }, act = { solo: () => ex('prod.solo', { t }), bypass: () => ex('prod.bypass'), mono: () => ex('prod.mono') };
+      live(ways, [mode, k, t, on.solo, on.bypass, on.mono, busy].join('|'), () => ways.replaceChildren(...waysOf(mode, k).map(w => toggle(say(w), on[w], busy, act[w]))));
+      const comp = ['compThresh', 'compRatio', 'compAttack', 'drive'].map(q => Room.read(q === 'drive' ? 0 : t, q));
+      pic.show(JSON.stringify([mode, t, k, st.solo, st.bypass, st.mono, st.levels, st.pans, st.sends, st.eq[t], st.mix, comp]), PICTURES[mode]({ svg, M, Room, st, t, k }));
+      live(controls, [U.room.step, k, busy].join('|'), () => {
+        slider = null; controls.hidden = !k; if (!k) return controls.replaceChildren();
+        const meta = Room.controls[k], v = Room.read(t, k), name = (meta.scope === 'mix' ? '' : Room.nameOf(t) + ' ') + meta.label, out = h('output', null, meta.fmt(v));
+        const s = P.slider({ id: 'pr.' + k, label: name, min: meta.lo, max: meta.hi, step: k === 'ceiling' ? 0.5 : 1, value: v, def: v, disabled: busy, format: meta.fmt, set: (/** @type {number} */ x) => { out.textContent = meta.fmt(x); ex('prod.set', { track: t, k, value: x }); } });
+        slider = { s, out, meta }; controls.replaceChildren(h('div', { class: 'pr-head' }, h('b', null, name), out), s);
       });
-      live(toolsBox, [st.bypass, st.mono, soloNow, busy].join('|'), () => {
-        toolsBox.replaceChildren(
-          h('button', { type: 'button', class: 'pl-b' + (soloNow ? ' pl-go' : ''), 'aria-pressed': String(!!soloNow), disabled: busy, onclick: () => ex('prod.solo', { t: st.track }) }, soloNow ? 'Unsolo' : 'Solo'),
-          h('button', { type: 'button', class: 'pl-b' + (st.bypass ? ' pl-go' : ''), 'aria-pressed': String(st.bypass), disabled: busy, onclick: () => ex('prod.bypass') }, st.bypass ? 'FX Bypassed' : 'Bypass A/B'),
-          h('button', { type: 'button', class: 'pl-b' + (st.mono ? ' pl-go' : ''), 'aria-pressed': String(st.mono), disabled: busy, onclick: () => ex('prod.mono') }, st.mono ? 'Mono On' : 'Check Mono'),
-        );
-      });
-      live(picBox, JSON.stringify([mode, st.track, st.bypass, st.mono, st.levels, st.pans, st.sends, st.eq[st.track], st.mix, Room.read(st.track, 'compThresh'), Room.read(st.track, 'compRatio')]), () => {
-        picBox.replaceChildren(drawAnalyzer(st, mode, M, Room));
-      });
-      const keys = fin ? [] : (step.move || ['level', 'pan', 'send']);
-      live(controlsBox, [U.room.step, st.track, fin, keys.join(','), busy].join('|'), () => {
-        sliders.clear();
-        controlsBox.replaceChildren(...keys.map((/** @type {string} */ k) => {
-          const meta = Room.controls[k];
-          if (!meta) return null;
-          const v = Room.read(st.track, k);
-          const fmt = meta.fmt || ((x) => String(Math.round(x)));
-          const out = h('output', null, fmt(v));
-          const s = P.slider({
-            id: 'pr.' + k, label: meta.label, min: meta.lo, max: meta.hi, step: k === 'ceiling' ? 0.5 : 1,
-            value: v, def: v, disabled: busy, format: fmt,
-            set: (/** @type {number} */ val) => { out.textContent = fmt(val); ex('prod.set', { track: st.track, k, value: val }); },
-          });
-          sliders.set(k, { s, out, meta, fmt });
-          return h('div', { class: 'pr-ctrl' }, h('div', { class: 'pr-ctrl-head' }, h('b', null, meta.label), out), s);
-        }).filter(Boolean));
-      });
-      for (const [k, { s, out, fmt }] of sliders) {
-        const val = Room.read(st.track, k), text = fmt(val);
-        if (out.textContent !== text) out.textContent = text;
-        if (!P.dragging && s.sees) s.sees(val);
-      }
-      const canKeep = fin || !!step.keep;
-      actionsBox.hidden = !canKeep;
-      live(actionsBox, [canKeep, st.kept, busy].join('|'), () => {
-        actionsBox.replaceChildren(h('button', {
-          type: 'button',
-          class: 'pl-b pl-go',
-          disabled: busy || st.kept,
-          onclick: () => ex('prod.keep'),
-        }, st.kept ? 'Mix saved' : 'Keep mix'));
+      if (slider) { const v = Room.read(t, k), text = slider.meta.fmt(v); if (slider.out.textContent !== text) slider.out.textContent = text; if (!P.dragging && slider.s.sees) slider.s.sees(v); }
+      const keep = !!c.keep && (fin || !!step.keep);
+      live(end, [keep, st.kept, busy].join('|'), () => {
+        end.hidden = !keep;
+        end.replaceChildren(st.kept ? h('p', { class: 'pr-note', role: 'status' }, say('kept')) : h('button', { type: 'button', class: 'pl-b pl-go', disabled: busy, title: say('keep-tip'), onclick: () => { if (A.productionRoom.ready() && c.keep(true)) ex('prod.keep'); } }, say('keep')));
       });
     },
   };
