@@ -103,7 +103,7 @@ try {
     const box = e.getBoundingClientRect();
     return box.width >= 44 && box.height >= 44 && (e.getAttribute('aria-label') || e.textContent);
   })));
-  await key('p.87').press('Space');
+  await key('p.87').tap(); // (after a touch Space is the song's, until the keyboard moves)
   await last.scrollIntoViewIfNeeded();
   await p.waitForSelector('.ff .eq-point[data-bypass=true]');
   assert.equal(await last.getAttribute('data-bypass'), 'true');
@@ -142,7 +142,7 @@ try {
   await last.scrollIntoViewIfNeeded();
   await p.waitForFunction(() => document.querySelector('.ff-say')?.innerText.includes('Frozen spectrum'));
   await keep(p, 'phone-frozen');
-  await key('clear').press('Enter');
+  await key('clear').tap();
   assert.equal(await p.locator('.eq-peak').count(), 0);
   await key('p.89').tap();
   await last.scrollIntoViewIfNeeded();
@@ -158,7 +158,7 @@ try {
   for (const label of ['Lo cut', 'Hi cut']) {
     await key('p.73').selectOption({ label });
     for (const value of [0, 50, 100]) {
-      await key('p.99:' + value).press('Space');
+      await key('p.99:' + value).tap();
       assert.equal((await settings())[99], value);
       assert(await p.locator('.ff-body').evaluate(e => e.scrollWidth <= e.clientWidth + 1));
     }

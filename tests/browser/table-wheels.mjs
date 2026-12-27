@@ -12,7 +12,7 @@ try {
     const phone = width < 640, p = await room(browser, 'lab:table', { errors, viewport: { width, height: 800 }, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone });
     const state = () => p.evaluate(() => JSON.parse(JSON.stringify(S88App.tabletop()))), settled = () => p.waitForTimeout(700), pins = async slot => (await state()).things.find(t => t.slot === slot).pins, undo = () => p.evaluate(() => S88Doc.undo());
     const use = async preset => { await p.evaluate(preset => { S88C.exec('tabletop.use', { t: S88App.tabletopTrack(), preset }); S88Table.page.choose('', true); S88Table.page.room.all(true); }, preset); await settled(); await settled(); };
-    await p.locator('.tb [data-k="first"]').first().click(); await settled(); await use('drums');
+    await p.locator('.tb [data-k="first"]').first().click(); await p.waitForFunction(() => S88App.tabletop()); await settled(); await use('drums');
 
     // ---- the page fits, and a finger that goes up over the pegs scrolls it and changes none
     check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.tb-pegs')].every(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= innerWidth + 1)), `${width}: the pegs go off the side`);

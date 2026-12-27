@@ -19,7 +19,8 @@
 .tb-marks .edge { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; pointer-events: auto; cursor: pointer; }
 .tb-marks .edge i { background: #ff9a3c; }
 .tb-say { left: 16px; right: 16px; text-align: left; font-weight: 600; }
-.tb-ask { background: linear-gradient(transparent, rgba(12, 14, 18, .72) 40%); text-align: center; }
+/* (on a phone there are more to start from than the stage is high: they scroll, from the first) */
+.tb-ask { box-sizing: border-box; max-height: 100%; overflow: hidden auto; background: linear-gradient(transparent, rgba(12, 14, 18, .72) 40%); text-align: center; } .tb-ask > * { flex: none; }
 .tb-ask p { font-weight: 600; } .tb-ask .tb-on { opacity: .8; font-size: 13px; }
 .tb-start { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .tb-start .pl-b { min-height: 44px; padding: 0 18px; font-weight: 700; }
 .tb-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 2px; width: 100%; max-width: 720px; align-self: center; }
