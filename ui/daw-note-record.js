@@ -129,7 +129,8 @@ function whereabouts() {
 }
 /** after a part has been recorded more than once round: which time round is kept */
 function taken() {
-  if (D().on()) return null;
+  // (the page asks before it has opened any notes)
+  if (!x || D().on()) return null;
   const { t, pi } = x, n = A.takes.of(t, pi).length, now = A.takes.now(t, pi);
   const one = (i, label) => h('button', { type: 'button', 'data-k': i < 0 ? 'take:all' : 'take:' + i, 'aria-pressed': String(i === now), onclick: () => { x.run('take.use', i < 0 ? {} : { i }, 'takes+' + A.takes.id()); g.paint(); } }, label);
   return n > 1 && h('div', { class: 'negroup' }, h('b', null, msg('notes-take')), h('div', { class: 'pl-seg', role: 'group', 'aria-label': msg('notes-take') }, one(-1, msg('notes-take-all')), Array.from({ length: n }, (_, i) => one(i, String(i + 1)))));

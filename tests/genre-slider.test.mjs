@@ -441,6 +441,10 @@ async function main() {
   C.exec('band.sliderReset'); assert.equal(JSON.stringify(M.song), startJson, 'Reset gives the original, without it');
   C.exec('band.sliderPick'); C.exec('band.sliderHold', { layer: 'drums', on: false }); C.exec('band.slider', { value: 100 });
   const at = window.S88App.slider.state().layers; assert.deepEqual([at.drums, at.bass, at.harmony], [100, 0, 0]);
+  C.exec('band.sliderCross', { layer: 'bass', value: 50 }); assert(window.S88App.slider.state().layers.bass > 0, 'a crossing moved lets a held layer go');
+  C.exec('band.sliderReset');
+  C.exec('band.sliderTarget', { genre: 'HOUSE', blend: '', mix: 0 }); C.exec('band.sliderTune', { on: true }); C.exec('band.slider', { value: 60 }); C.exec('band.sliderCommit');
+  C.exec('band.sliderTarget', { genre: 'FUNK', blend: '', mix: 0 }); C.exec('band.slider', { value: 100 }); assert.equal(lineNow(), tuneWas, 'the tune is kept toward a third genre too');
   C.exec('band.sliderReset');
   }
   console.log('PASS commands, single-step drag undo, layer hold, and SPL library');

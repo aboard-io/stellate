@@ -464,7 +464,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
       const ctl = control('sl-cross-' + id, msg('compose-slider-cross', { label }),
         sl.crossings[id] ?? mid, mid, words, 'band.sliderCross', value => ({ layer: id, value }));
       const hold = slideButton('sl-hold-' + id,
-        held ? msg('compose-slider-pinned', { label }) : label,
+        label,
         () => act('band.sliderHold', { layer: id }), {
           'aria-pressed': String(held),
           'aria-label': held ? msg('compose-slider-release', { label })

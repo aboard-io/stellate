@@ -142,12 +142,13 @@ const choose = (c, to) => {
 };
 const full = (/** @type {CommandCtx} */ c) => c.s.tracks.length >= A.maxTracks();
 const FULL = 'It takes a track of its own, and the song has all ' + A.maxTracks() + '. Remove one first';
+const notesOn = (/** @type {Track} */ tr) => tr.patterns.some(p => p.notes.length > 0);
 C.defs('notes', [
   { id: 'words.voices', args: { how: 'str', beats: 'num?', apart: 'str?', hum: 'str?', third: 'str?' }, writes: ['tracks', 'scenes', 'sections'], label: 'MORE THAN ONE NOTE AT A TIME', short: 'VOICES', noIcon: 'a choice', requires: ['!drum'],
     tip: 'Who sings a chord, or a second voice: together, the line doubled, an echo of it, a third above or below, the top note only, or a hum under it',
-    when: (c, a) => !c.drum && !!singer(c.tr) && !((c.tr.voiceOf ?? -1) >= 0) && HOWS.includes(a.how) && !(apart(a.how) && W.second(c.s, c.t) < 0 && full(c)),
+    when: (c, a) => !c.drum && !!singer(c.tr) && !((c.tr.voiceOf ?? -1) >= 0) && HOWS.includes(a.how) && !(apart(a.how) && (W.second(c.s, c.t) < 0 && full(c) || !notesOn(c.tr))),
     whyNot: (c, a) => (c.tr.voiceOf ?? -1) >= 0 ? 'This track follows another. Choose it on the track that has the words' : !singer(c.tr) ? 'Nobody sings on this track'
-      : !HOWS.includes(a.how) ? 'how is ' + HOWS.join(', ') : FULL,
+      : !HOWS.includes(a.how) ? 'how is ' + HOWS.join(', ') : apart(a.how) && !notesOn(c.tr) ? 'This track has no notes for a second voice to follow' : FULL,
     gen: (c, r) => ({ how: HOWS[Math.floor(r() * HOWS.length)], beats: 1 + Math.floor(r() * 4), apart: r() < 0.5 ? 'SAME' : 'OCTAVE', hum: r() < 0.5 ? 'OO' : 'AH', third: r() < 0.5 ? 'ABOVE' : 'BELOW' }),
     next: (c, a) => (a.how === 'THIRD' ? [{ command: 'words.voices', args: { how: 'THIRD', third: c.tr.manyVoices?.third === 'ABOVE' ? 'BELOW' : 'ABOVE' }, why: 'The same on the other side of the tune' }]
       : a.how === 'ECHO' ? [1, 2, 4].filter(b => b !== c.tr.manyVoices?.beats).map(beats => ({ command: 'words.voices', args: { how: 'ECHO', beats }, why: 'Another distance' }))

@@ -190,6 +190,10 @@ function compute(pos, held) {
 const atStart = (/** @type {string[]} */ ids) => Object.fromEntries(ids.map(id => [id, 0]));
 /** the layers that would move notes of the tune: the feel too, when the other genre counts its bars another way */
 const tuneLayers = () => ['scale', 'ornament'].concat(GS().extractTune(ensureAnchor(), L.band()).pulse.name === currentTarget().pulse.name ? [] : ['feel']);
+/** what is held, but for these */
+const without = (/** @type {string[]} */ ids) => Object.fromEntries(Object.entries(U.slider.held).filter(([id]) => !ids.includes(id)));
+/** what is held as it was in the original */
+const heldAtStart = () => Object.fromEntries(Object.entries(U.slider.held).filter(([, v]) => !v));
 const tuneKept = () => U.slider.held.scale === 0 && tuneLayers().every(id => U.slider.held[id] === 0);
 
 // Stage a command until dispatch succeeds. A settings-only change needs an undo marker
@@ -245,7 +249,7 @@ C.defs('band', [
     whyNot: 'Choose a known band genre (and an optional second genre with mix 0 to 100)',
     tip: 'Set the target genre (and optional blend genre) for the genre slider',
     gen: (c, r) => ({ genre: pickGenre(c, r) }),
-    next: () => (U.slider.position ? [{ command: 'band.sliderCompare', args: { on: true }, why: 'Hear the original beside it' }] : [{ command: 'band.slider', args: { value: 50 }, why: 'Half way there. The tune is still itself' }, { command: 'band.sliderTune', args: { on: true }, why: 'Keep the tune note for note' }]),
+    next: () => (U.slider.position ? [{ command: 'band.sliderCompare', args: { on: true }, why: 'Hear the original beside it' }] : [{ command: 'band.slider', args: { value: 50 }, why: 'Half way there. The tune is still itself' }, ...tuneKept() ? [] : [{ command: 'band.sliderTune', args: { on: true }, why: 'Keep the tune note for note' }]]),
     run: (c, a) => {
       const blendGenre = (a.blend ?? U.slider.blendGenre).toUpperCase().trim();
       const blendAmount = blendGenre ? a.mix ?? (U.slider.blendAmount || 50) : 0;
@@ -261,10 +265,10 @@ C.defs('band', [
     whyNot: 'Give a slider position from 0 to 100',
     tip: 'Move the open song toward the target genre (0 is unchanged, 100 is wholly in the target)',
     gen: (c, r) => ({ value: [0, 25, 50, 75, 100][rnd(r, 5)] }),
-    next: (c, a) => [...a.value && !tuneKept() ? [{ command: 'band.sliderTune', args: { on: true }, why: 'Keep the tune note for note' }] : [], { command: 'band.sliderCompare', args: { on: true }, why: 'Hear the original beside it' }, ...a.value ? [{ command: 'band.sliderCommit', args: {}, why: 'Go on from here to a third genre' }] : []],
+    next: (c, a) => [...a.value && Object.keys(heldAtStart()).length === GS().LAYER_IDS.length ? [{ command: 'band.sliderHold', args: { layer: 'drums', on: false }, why: 'Every layer is held. Let the drums cross' }] : [], ...a.value && !tuneKept() ? [{ command: 'band.sliderTune', args: { on: true }, why: 'Keep the tune note for note' }] : [], { command: 'band.sliderCompare', args: { on: true }, why: 'Hear the original beside it' }, ...a.value ? [{ command: 'band.sliderCommit', args: {}, why: 'Go on from here to a third genre' }] : []],
     run: (c, a) => change({ position: a.value, comparing: false,
       // (at 0 the song is itself. What is held there stays held)
-      held: a.value ? U.slider.held : Object.fromEntries(Object.entries(U.slider.held).filter(([, v]) => !v)) }),
+      held: a.value ? U.slider.held : heldAtStart() }),
   },
   {
     id: 'band.sliderCross',
@@ -275,7 +279,8 @@ C.defs('band', [
     whyNot: 'Name a layer and a crossing from 0 to 100',
     tip: 'Choose where this layer is halfway to the target',
     gen: (c, r) => ({ layer: 'feel', value: rnd(r, 101) }),
-    run: (c, a) => change({ crossings: { ...U.slider.crossings, [a.layer]: a.value } }),
+    // (a layer that is held could not cross: it is let go)
+    run: (c, a) => change({ crossings: { ...U.slider.crossings, [a.layer]: a.value }, held: without([a.layer]) }),
   },
   {
     id: 'band.sliderCompare',
@@ -340,7 +345,7 @@ C.defs('band', [
     gen: (c, r) => ({ on: r() < 0.5 }),
     next: () => (U.slider.position ? [{ command: 'band.sliderCompare', args: { on: true }, why: 'Hear the original beside it' }] : [{ command: 'band.slider', args: { value: 70 }, why: 'Move the rest of the song' }]),
     run: (c, a) => {
-      const all = tuneLayers(), held = Object.fromEntries(Object.entries(U.slider.held).filter(([id]) => !all.includes(id)));
+      const all = tuneLayers(), held = without(all);
       return change({ held: a.on ?? !tuneKept() ? { ...held, ...atStart(all) } : held });
     },
   },
@@ -385,7 +390,9 @@ C.defs('band', [
     when: () => !L.band().stub && !!GS(),
     tip: 'Keep the current slid song as the new starting point at 0',
     gen: () => ({}),
-    run: () => change(fresh(), { keep: true }),
+    // (what stays as it was goes on staying, from here)
+    next: () => [{ command: 'band.sliderTarget', args: {}, ask: ['genre'], why: 'Toward another genre from here' }],
+    run: () => change({ ...fresh(), held: heldAtStart() }, { keep: true }),
   },
 ]);
 

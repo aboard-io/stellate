@@ -314,10 +314,15 @@ function insert(s, t, notes) {
       const scIdx = tpl ? -1 : scenes.findIndex(x => x.id === sec.scene);
       const sc = tpl || scenes[scIdx], pats = sc.pats.slice();
       const p = patterns[pats[t]] || M.newPattern('A'), len = Math.round(bars * 16 / div);
-      const added = here.map(n => writeNote(n,start,div,len));
+      const old = [];
       for (let i = 0; i < len; i += p.len) {
-        for (const x of p.notes) if (i + x.s < len) added.push({ ...x, s:i+x.s });
+        for (const x of p.notes) if (i + x.s < len) old.push({ ...x, s:i+x.s });
       }
+      // (kept twice, a note is there once)
+      const there = new Set(old.map(x => [x.s,x.o || 0,x.n].join()));
+      const added = here.map(n => writeNote(n,start,div,len)).filter(x => !there.has([x.s,x.o || 0,x.n].join()));
+      if (!added.length) { if (!tpl) sections.push(sec); start = end; return; }
+      added.push(...old);
       while (pats.length <= t) pats.push(-1);
       pats[t] = patterns.length;
       const lanes = (p.lanes || []).map(l => ({ ...l, steps:l.steps || p.len }));
@@ -341,6 +346,7 @@ function insert(s, t, notes) {
     const tpl = { id:'', name:'Capture', pats:Array(s.tracks.length).fill(-1) };
     part({ scene:'', bars }, bars, tpl);
   }
+  if (patterns.length === tr.patterns.length) return false;
   if (patterns.length > 64 || scenes.length > 64 || sections.length > 512 ||
       patterns.some(p => p.notes.length > 4096)) return false;
   return [O.set(['tracks',t,'patterns'],patterns), O.set(['scenes'],scenes), O.set(['sections'],sections)];

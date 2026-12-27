@@ -5,15 +5,17 @@
 'use strict';
 const fs = require('fs'), w = s => process.stdout.write(s + '\n'), name = n => window.S88Phrase.name(n);
 const TUNE = 'c4 d4 e4 f4|g4 e4 c4@2|a4 g4 f4 e4|d4 e4 d4@2', CHORUS = 'g4 g4 a4 g4|e4 e4 d4@2|g4 g4 a4 b4|c5@4';
+/** the words on the notes: _ held over the note, . a note with no word; and what found no note */
+const held = (d, k, t) => { const p = d.S().scenes[k].pats[t], q = d.S().tracks[t].patterns[p]; return !q ? '' : d.W.onsets(q).map(o => { const n = q.notes[o[0]]; return n.w === '-' || n.w === '_' ? '_' : d.W.text(n) || '.'; }).join(' ') + (d.W.sections(d.S(), t)[k].left ? ` (no note for: ${d.W.sections(d.S(), t)[k].left})` : ''); };
 const PARTS = {
   words: {
     says: 'The song: parts 0 VERSE 1, 1 CHORUS, 2 VERSE 2 (the notes of 0), 3 CHORUS (the notes of 1), 4 BRIDGE (no notes). Track 0 sings.',
-    sees: /^(words\.(section|flow|tune|shift|voices|set|track)|note\.word|cell\.copyNotes|edit\.(undo|redo))$/,
+    sees: /^(words\.(section|flow|tune|shift|voices|set|track)|track\.select|note\.word|cell\.copyNotes|edit\.(undo|redo))$/,
     hand: { 'hand.open': 'Open a part, so that a note is counted in it: { k }' },
     async open() {
       const d = await require('./words-desk.cjs').wordsDesk(); await d.sing([0, 1, 0, 1, -1], [TUNE, CHORUS], ['VERSE 1', 'CHORUS', 'VERSE 2', 'CHORUS', 'BRIDGE']);
       return { d, run: (id, a) => { return d.C.run(id, a || {}); }, does: { 'hand.open': a => { d.U.k = a.k; d.U.t = 0; d.U.tab = 'notes'; d.p.paint(); return { ok: true }; } },
-        now: () => d.S().tracks.flatMap((tr, t) => (d.W.sings(tr) ? d.S().sections.map((_, k) => `${tr.name} part ${k}: ${d.notes(k, t).map(n => name(n.n)).join(' ')} | ${d.sung(k, t).join(' ')}`) : [])) };
+        now: () => d.S().tracks.flatMap((tr, t) => (d.W.sings(tr) ? d.S().sections.map((_, k) => `${tr.name} part ${k}: ${d.notes(k, t).map(n => name(n.n)).join(' ')} | ${held(d, k, t)}`) : [])) };
     },
   },
   record: {

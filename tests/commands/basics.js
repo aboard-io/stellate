@@ -80,6 +80,7 @@ module.exports = (H,assert) => {
       assert.deepEqual(A.capture.recent(0).notes.map(n => n.key),[65]);
       assert(C.exec('track.capture',{ tempo:'keep' }));
       assert.equal(M.song.tracks[0].patterns.at(-1).notes.length,1);
+      const kept = M.song; C.exec('track.capture',{ tempo:'keep' }); assert.deepEqual(M.song,kept,'kept twice, it is there once');
     },
     'basics: capture takes the last complete loop and leaves the other track alone'() {
       fresh();

@@ -270,6 +270,7 @@ const ARPA = /^\s*\/?\s*([A-Za-z]{1,2}[012]?\s*)+\/?\s*$/;
 const onward = (c, k) => {
   const x = W.sections(c.s, c.t).find(q => q.k !== k && q.notes && !q.text);
   return [...k != null && W.tuned(c, k) ? [{ command: 'words.tune', args: { k }, why: 'Another tune for these words' }] : [],
+    ...k != null && W.sharing(c.s, c.t, W.sections(c.s, c.t)[k]?.p).length > 1 ? [{ command: 'cell.copyNotes', args: { k, t: c.t, open: false }, why: 'Other words here than where these notes come again' }] : [],
     ...x ? [{ command: 'words.section', args: { k: x.k }, ask: ['text'], why: 'This section has notes and no words' }] : [],
     ...W.how(c.tr) !== 'THIRD' ? [{ command: 'words.voices', args: { how: 'THIRD' }, why: 'A harmony, with the same words' }] : []];
 };

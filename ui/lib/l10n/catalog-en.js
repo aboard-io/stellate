@@ -629,7 +629,6 @@ compose-slider-unmix = Remove mix
 compose-slider-journey = { $value } percent from { $from } toward { $to }
 compose-slider-cross = { $label } crossing
 compose-slider-at = Halfway at { $value } percent. { $amount }% from { $from } to { $to }.
-compose-slider-pinned = { $label } · Held
 compose-slider-release = Release { $label }
 compose-slider-freeze = Hold { $label } here
 compose-slider-tune = Keep the tune

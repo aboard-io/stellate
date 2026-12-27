@@ -70,7 +70,7 @@ module.exports = (H, assert) => {
     const tune = () => M.song.tracks[0].patterns[1].notes.map(n => [n.s, n.n]), one = tune();
     eq(one[0][0], 0, 'from the start of the section'); assert(one.every(([, n]) => M.inScale(n, M.song))); assert(at(1).text.startsWith('ri'));
     run('words.tune', { k: 1 }); assert.notDeepStrictEqual(tune(), one); const text = at(1).text;
-    run('note.edit', { i: 0, n: tune()[0][1] + 12 }); assert(!C.can('words.tune', { k: 1 }), 'a tune that was changed is not written over'); eq(at(1).text, text);
+    window.S88Doc.dispatch([window.S88Ops.set(['tracks', 0, 'patterns', 1, 'notes', 0, 'n'], tune()[0][1] + 12)]); assert(!C.can('words.tune', { k: 1 }), 'a tune that was changed is not written over'); eq(at(1).text, text);
     assert.strictEqual(C.whyNot('words.tune', { k: 0, text: 'no' }), 'This section has a tune already');
   };
   T['lyrics: no word moves when a note comes, goes or moves'] = () => {

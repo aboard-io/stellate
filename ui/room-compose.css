@@ -54,7 +54,7 @@
   .pl .w-sl-tools .pl-b { font-size: 14px; min-height: 30px }
   .w-sl-ends { margin-top: 2px; font-size: 18px }
   .w-sl-ends strong { font-size: 18px }
-  .w-sl-row { grid-template-columns: calc(var(--cell) * 2) minmax(0, 1fr) }
+  .w-sl-row { grid-template-columns: calc(var(--cell) * 3) minmax(0, 1fr); column-gap: 6px }
   .pl .w-slider .w-sl-name > .pl-b { min-height: 0; font-size: 14px; line-height: 18px}
   .w-sl-row .w-sl-why { font-size: 12px }
   .w-sl-guide { margin-bottom: 3px }
