@@ -79,29 +79,51 @@ function stretch(text, rtl) {
   return rtl ? '\u202e' + long + '\u202c' : '[' + long + ']';
 }
 
-/** Each language is parsed once, however many bundles read it.
- * @type {Map<string, object[]>} */
-const parsed = new Map();
+/** A language is looked through once, for where each of its messages stands. A message is parsed when it is first said:
+ * a page says a few hundred of the many thousands.
+ * @type {Map<string, {at: Map<string, string>, parsed: Map<string, object>, twice: string[]}>} */
+const read = new Map();
+const start = /^(-?[a-zA-Z][\w-]*) *= */gm; // (as Fluent itself finds them)
 /** @param {string} code */
-function resources(code) {
-  if (!parsed.has(code)) parsed.set(code, source(code).map(text => new FluentResource(text)));
-  return parsed.get(code);
+function words(code) {
+  let r = read.get(code);
+  if (r) return r;
+  read.set(code, r = { at: new Map(), parsed: new Map(), twice: [] });
+  for (const text of source(code)) {
+    start.lastIndex = 0;
+    for (let m = start.exec(text), next; m; m = next) {
+      next = start.exec(text);
+      // (a message said twice keeps its first words. The rest of the language still works)
+      if (r.at.has(m[1])) r.twice.push(m[1]);
+      else r.at.set(m[1], text.slice(m.index, next ? next.index : text.length));
+    }
+  }
+  for (const id of r.twice) (globalThis.S88Faults || console).error('the words of ' + code, new Error('said twice: ' + id));
+  return r;
 }
 const languageOf = code => languages[code] || languages[code.slice(0, 2)] || languages.en;
 /** The messages of a language, or null when they are not here.
  * @param {string} code @param {boolean} [isolate] @param {string} [numerals] the digits its numbers are in */
 function bundle(code, isolate = true, numerals = languageOf(code).numerals) {
   const demo = pseudo.includes(code);
-  const words = demo ? 'en' : code;
-  if (!FluentBundle || !source(words)) return null;
-  const b = new FluentBundle(words + '-u-nu-' + numerals, {
+  const from = demo ? 'en' : code;
+  if (!FluentBundle || !source(from)) return null;
+  const b = new FluentBundle(from + '-u-nu-' + numerals, {
     useIsolating: isolate,
     transform: demo ? text => stretch(text, code === 'ar-XB') : text => text
   });
-  for (const resource of resources(words)) {
-    // (a message said twice keeps its first words. The rest of the language still works)
-    for (const error of b.addResource(resource)) (globalThis.S88Faults || console).error('the words of ' + code, error);
-  }
+  const { at, parsed } = words(from), added = new Set();
+  /** @param {string} id */
+  const add = id => {
+    const text = at.get(id);
+    if (text == null || added.has(id)) return;
+    added.add(id);
+    if (!parsed.has(id)) parsed.set(id, new FluentResource(text));
+    b.addResource(parsed.get(id));
+    if (text.includes('{')) for (const [name] of text.matchAll(/-?[a-zA-Z][\w-]*/g)) add(name); // (what it is made of)
+  };
+  const get = b.getMessage.bind(b);
+  b.getMessage = (/** @type {string} */ id) => { add(id); return get(id); };
   return b;
 }
 const loading = new Map();
