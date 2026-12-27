@@ -8698,6 +8698,11 @@
     "song.key": [
       "value"
     ],
+    "song.line": [
+      "text",
+      "name",
+      "value"
+    ],
     "song.load": [
       "song",
       "fresh",
