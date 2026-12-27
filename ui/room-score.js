@@ -129,11 +129,15 @@ window.S88Rooms.made.score = async (el, g) => {
     const n = S().sections.length, k0 = clamp(U.k, 0, Math.max(0, n - 1)), order = Array.from({ length: n }, (_, i) => (k0 + i) % n), all = S().tracks.map((_, t) => t).filter(writes);
     const has = (k, t) => { const p = g.patAt(k, t); return p >= 0 && !!S().tracks[t].patterns[p]?.notes.length; }, mine = writes(U.t) ? order.find(k => has(k, U.t)) : undefined;
     const k = mine ?? order.find(q => all.some(t => has(q, t))), t = mine != null ? U.t : k != null ? all.find(q => has(k, q)) : writes(U.t) ? U.t : all[0];
+    const was = { k: U.k, t: U.t };
     if (k != null) U.k = k; if (t != null) { U.t = t; st.on = new Set([t]); } else st.on = new Set();
+    const went = { k: U.k, t: U.t };
+    // (closed with nothing else chosen meanwhile, the song is where it was)
+    return () => { if (U.k === went.k && U.t === went.t) Object.assign(U, was); };
   }
   let sys = null; const tick = () => { raf = requestAnimationFrame(tick); const s = g.playing() ? g.barNow() * 16 : -1; let first = null; for (const q of lit) { const is = s >= q.a && s < q.b; if (is !== !!q.is) { q.is = is; q.e.classList.toggle('lit', is); } if (is && !first) first = q.e; } const now = first && first.closest('.sys'); if (now && now !== sys) { sys = now; const r = now.getBoundingClientRect(), b = paper.getBoundingClientRect(); if (r.bottom > b.bottom || r.top < b.top) paper.scrollTop += r.top - b.top - 12; } };
-  const watch = new ResizeObserver(() => paint()); open(); paint(); watch.observe(paper); raf = requestAnimationFrame(tick);
-  return { paint, close: () => { cancelAnimationFrame(raf); watch.disconnect(); for (const stop of hands) stop(); }, keys: ev => {
+  const watch = new ResizeObserver(() => paint()), back = open(); paint(); watch.observe(paper); raf = requestAnimationFrame(tick);
+  return { paint, close: () => { cancelAnimationFrame(raf); watch.disconnect(); for (const stop of hands) stop(); back(); }, keys: ev => {
     if (ev.target.closest && ev.target.closest('textarea, select, input') || ev.metaKey || ev.ctrlKey) return false; const o = chosen(); if (!o || !paper.contains(document.activeElement)) return false; const oct = S().tracks[o.t].mode === 3 ? 0 : 12;
     if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { const d = ev.key === 'ArrowUp' ? 1 : -1; ev.preventDefault(); move(0, ev.shiftKey && oct ? d * oct : step(d)); tell(); return true; }
     if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); move(ev.key === 'ArrowLeft' ? -1 : 1, 0); tell(); return true; }
