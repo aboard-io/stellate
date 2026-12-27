@@ -39,6 +39,15 @@ written in it (THE CONSOLE's writing and reading of notes).
 - `transpose`, `diatonic`, `invert`, `retro`, `harmonize`, `stepBy`, `scaleOf`, `name`: moves on a phrase.
 - `fugue(subject, o)`: a fugue from a figure, a voice each (exposition, episode, stretto, close).
 
+## Public API: `S88Formula`
+
+Arithmetic in a line of notes: `t*3%8`, `prime(t)`. `starts(text, i)`: does one begin here; `read(text, i)`: `{ f(t, n), end }`; `FUNCS`.
+
+## Public API: `S88OneLine`
+
+A song in one line (docs/ONE-LINE.md). `read(text, o)`: `{ ok, head, sections, tracks, bars }`, or `{ error, word, at }`;
+`head`, `partOf`, `pieces`, `words`: its pieces; `loop(notes, steps, bar)`: the shortest pattern that plays the same.
+
 ## Public API: `S88Counterpoint`
 
 Two lines by the rules of the old teaching books (COURSES, docs/STELLATE88.md 54.1).

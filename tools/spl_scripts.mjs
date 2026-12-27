@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const SPL = fileURLToPath(new URL('../ui/spl/', import.meta.url)), OUT = join(SPL, 'scripts.json');
-const KINDS = ['effects', 'mangles', 'clip-mangles', 'lessons', 'examples', 'panels', 'studios', 'racks', 'pictures', 'courses', 'instruments', 'voices'];
+const KINDS = ['effects', 'mangles', 'clip-mangles', 'lessons', 'lines', 'examples', 'panels', 'studios', 'racks', 'pictures', 'courses', 'instruments', 'voices'];
 const files = dir => readdirSync(join(SPL, dir), { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)
   .flatMap(f => f.isDirectory() ? files(dir + '/' + f.name) : /(?<!\.test)\.spl$/.test(f.name) ? [dir + '/' + f.name] : []);
 const plain = s => s.replace(/^\d+-/, '').replace(/^patch-/, '').replace(/[-_]/g, ' ').toUpperCase();
@@ -14,8 +14,9 @@ const entry = path => {
   const src = readFileSync(join(SPL, path), 'utf8'), id = basename(path, '.spl'), tag = t => (new RegExp('^#\\s*@' + t + '\\s+(.+)$', 'm').exec(src) || [])[1];
   const makes = (/^(?:effect|mangle)\s+(.+?)(?:\s+(?:makes|on|for)\b.*)?$/m.exec(src) || [])[1], said = (/^\s+about\s+"([^"]+)"/m.exec(src) || [])[1];
   const first = (/^#\s+(?!@)(.+)$/m.exec(src) || [])[1];
+  const line = (/^song\.line\b.*?\btext="([^"]+)"/m.exec(src) || [])[1]; // (a song in one line: the prompt offers it)
   const folder = path.split('/').slice(1, -1).join(' ');
-  return { id, name: (tag('title') || makes || plain(id)).toUpperCase(), path: 'spl/' + path, about: (tag('about') || tag('study') || said || first || '').replace(/^\d+ (?=[A-Z])/, ''), ...(folder && { folder }), ...(makes && { makes: makes.replace(/^"|"$/g, '') }), ...(tag('icon') && { icon: tag('icon') }), ...(tag('gallery') && { gallery: tag('gallery') }) };
+  return { id, name: (tag('title') || makes || plain(id)).toUpperCase(), path: 'spl/' + path, about: (tag('about') || tag('study') || said || first || '').replace(/^\d+ (?=[A-Z])/, ''), ...(folder && { folder }), ...(makes && { makes: makes.replace(/^"|"$/g, '') }), ...(tag('icon') && { icon: tag('icon') }), ...(line && { line }), ...(tag('gallery') && { gallery: tag('gallery') }) };
 };
 const text = JSON.stringify(Object.fromEntries(KINDS.map(k => [k, files(k).map(entry)])), null, 1) + '\n';
 if (process.argv.includes('--check')) {

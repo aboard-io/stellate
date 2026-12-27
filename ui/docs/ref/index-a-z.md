@@ -71,6 +71,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A setting or a knob](ref-keys.md#a-setting-or-a-knob), Keyboard shortcuts
 - [A shape on the beat](../spl-cookbook.md#a-shape-on-the-beat), Recipes
 - [A singer](../grand-tour.md#a-singer), The grand tour
+- [A song in one line](../one-line.md)
 - [A song that is missing](../troubleshooting.md#a-song-that-is-missing), Troubleshooting
 - [A song to listen with](../effects.md#a-song-to-listen-with), The effect block
 - [A song without the field](../limits.md#a-song-without-the-field), Limits
@@ -145,6 +146,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Anywhere](ref-keys.md#anywhere), Keyboard shortcuts
 - [AQUARIUM](ref-inserts.md#aquarium), Insert effects
 - [arco](ref-articulations.md#arco), Articulations
+- [Arithmetic](../one-line.md#arithmetic), A song in one line
 - [Arithmetic](../spl-expressions.md#arithmetic), Expressions
 - [ARP](ref-mangles.md#arp), Mangles
 - [Arpeggios](../spl-cookbook.md#arpeggios), Recipes
@@ -389,6 +391,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Drum machines](../racks.md#drum-machines), Modular racks
 - [Drum models](ref-drums.md)
 - [Drum rows](../spl-notation.md#drum-rows), Notation in strings
+- [Drums](../one-line.md#drums), A song in one line
 - [Drums and bass](../grand-tour.md#drums-and-bass), The grand tour
 - [Drums from the same chip](../chips.md#drums-from-the-same-chip), Chip sounds and the music driver
 - [Drums, rhythms and mangles](../repl.md#drums-rhythms-and-mangles), The command line
@@ -1049,6 +1052,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Reverb](../effects-rack.md#reverb), The effects rack
 - [REVERSE](ref-inserts.md#reverse), Insert effects
 - [Rhythm](../effects-rack.md#rhythm), The effects rack
+- [Rhythm](../one-line.md#rhythm), A song in one line
 - [Rhythm](../spl-cookbook.md#rhythm), Recipes
 - [Rhythm from numbers](../rhythm.md)
 - [RING MOD](ref-inserts.md#ring-mod), Insert effects
@@ -1094,6 +1098,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Searching for a line](../counterpoint.md#searching-for-a-line), Counterpoint
 - [Section](../song-format.md#section), The song format
 - [Section transitions](ref-transitions.md)
+- [Sections](../one-line.md#sections), A song in one line
 - [Sections](../spl-time.md#sections), Time in a script
 - [SEED WANTS A NUMBER](../spl-errors.md#seed-wants-a-number), Error messages
 - [Seeing the instrument and placing the microphones](../models.md#seeing-the-instrument-and-placing-the-microphones), Models of instruments
@@ -1113,6 +1118,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Setting the meter and swing](../rhythm.md#setting-the-meter-and-swing), Rhythm from numbers
 - [Setting up](../setting-up.md)
 - [Settings](../drive.md#settings), Drive
+- [Settings](../one-line.md#settings), A song in one line
 - [Settings](../pitch-fix.md#settings), Pitch fix
 - [Settings](../pump.md#settings), Pump
 - [Settings](../walnut.md#settings), Walnut
@@ -1158,6 +1164,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sound, for drums](ref-controls.md#sound-for-drums), Controls
 - [Sound, for recordings](ref-controls.md#sound-for-recordings), Controls
 - [Sounds](../limits.md#sounds), Limits
+- [Sounds](../one-line.md#sounds), A song in one line
 - [Sounds](../spl-tests.md#sounds), Tests
 - [Sounds for one finger at a time](../models.md#sounds-for-one-finger-at-a-time), Models of instruments
 - [Sources, routes and destinations](../modulation.md#sources-routes-and-destinations), Modulation
@@ -1414,6 +1421,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The rules of a faster block](../effects.md#the-rules-of-a-faster-block), The effect block
 - [The rules of a library](../libraries.md#the-rules-of-a-library), Writing a library
 - [The s85 library](lib-s85.md)
+- [The same again](../one-line.md#the-same-again), A song in one line
 - [The scale and the chord](../spl-mangles.md#the-scale-and-the-chord), The mangle block
 - [The score](../score.md)
 - [The Score room](../score.md#the-score-room), The score
@@ -1480,6 +1488,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The widgets library](lib-widgets.md)
 - [The window](../studio-window.md)
 - [The window on a phone](../phone.md#the-window-on-a-phone), STELLATE on a phone
+- [The words of the song](../one-line.md#the-words-of-the-song), A song in one line
 - [The world library](lib-world.md)
 - [The writing library](lib-writing.md)
 - [THEME](ref-mangles.md#theme), Mangles
