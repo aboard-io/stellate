@@ -3079,6 +3079,7 @@ This index lists every function, library function, command and block word of SPL
 - [tabletop.level](cmd-tabletop.md#tabletop-level), Table commands
 - [tabletop.lift](cmd-tabletop.md#tabletop-lift), Table commands
 - [tabletop.light](cmd-tabletop.md#tabletop-light), Table commands
+- [tabletop.make](cmd-tabletop.md#tabletop-make), Table commands
 - [tabletop.mend](cmd-tabletop.md#tabletop-mend), Table commands
 - [tabletop.mic](cmd-tabletop.md#tabletop-mic), Table commands
 - [tabletop.move](cmd-tabletop.md#tabletop-move), Table commands
@@ -3095,6 +3096,7 @@ This index lists every function, library function, command and block word of SPL
 - [tabletop.printAll](cmd-tabletop.md#tabletop-printall), Table commands
 - [tabletop.read](cmd-tabletop.md#tabletop-read), Table commands
 - [tabletop.roll](cmd-tabletop.md#tabletop-roll), Table commands
+- [tabletop.room](cmd-tabletop.md#tabletop-room), Table commands
 - [tabletop.scars](cmd-tabletop.md#tabletop-scars), Table commands
 - [tabletop.set](cmd-tabletop.md#tabletop-set), Table commands
 - [tabletop.shift](cmd-tabletop.md#tabletop-shift), Table commands

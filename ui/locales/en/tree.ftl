@@ -1065,6 +1065,9 @@ tree-butterfly = Butterfly
 # Track > Sound > Layer > Voice
 tree-buzz = Buzz
 
+# Labs > The Table
+tree-by = By
+
 # Choice for Spread
 tree-by-key = By key
 
@@ -5571,7 +5574,7 @@ tree-learn-my-changes = Learn my changes
 # Choice for layer Engine
 tree-learned = Learned
 
-# Studios > Room
+# Labs > The Table
 tree-leave = Leave
 
 # Track > Sound > Rack
@@ -7298,6 +7301,9 @@ tree-other = Other
 
 # The effect Sawmill
 tree-other-sizes = Other sizes
+
+# The effect Sawmill
+tree-other-slices = Other slices
 
 # Choice for Guitar model
 tree-oud = Oud

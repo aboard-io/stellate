@@ -19763,6 +19763,10 @@
     "text": "tabletop.light"
    },
    {
+    "id": "tabletop-make",
+    "text": "tabletop.make"
+   },
+   {
     "id": "tabletop-mend",
     "text": "tabletop.mend"
    },
@@ -19825,6 +19829,10 @@
    {
     "id": "tabletop-roll",
     "text": "tabletop.roll"
+   },
+   {
+    "id": "tabletop-room",
+    "text": "tabletop.room"
    },
    {
     "id": "tabletop-scars",
