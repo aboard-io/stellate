@@ -14,7 +14,7 @@ const plain = set => M.patch({ name: 'clav', filter: 0, slop: 0, ops: [M.op({ ..
 const song = ({ patch, inserts = [], notes, bpm, len = 32 }) => {
   const s = M.initSong(1), p = M.newPattern('A', len); p.notes = notes.map(([at, n, l, v]) => M.note({ s: at, n, l, v }));
   const t = M.newTrack(0, { name: 'clav', mode: 0, patch, patterns: [p], out: 0, inserts });
-  return Object.assign(s, { bpm, tracks: [Object.assign(t, { level: 80, pan: 0, sends: [0, 0, 0] })], fx: s.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 })), mix: Object.assign(M.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, limiter: 0 }) });
+  return Object.assign(s, { bpm, tracks: [Object.assign(t, { level: 80, pan: 0, sends: [] })], buses: [], mix: Object.assign(M.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, limiter: 0 }) });
 };
 const play = async (what, secs) => { const e = await engine(); if (e.call('setSong', JSON.stringify(song(what))) !== true) throw Error('the engine refused the song'); e.call('transport', { mode: 'SONG' }); e.call('play'); const a = e.render(secs); return a.L.map((v, i) => (v + a.R[i]) / 2); };
 const joined = (...l) => { const r = new Float32Array(l.reduce((n, x) => n + x.length, 0)); let at = 0; for (const x of l) { r.set(x, at); at += x.length; } return r; };
