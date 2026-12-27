@@ -439,6 +439,7 @@
   "the lessons of {id}: one to write by, one to listen by"
  ],
  "tests/words.test": [
-  "{word.library}'s {word.name} keeps what it is given"
+  "{word.library}'s {word.name} keeps what it is given",
+  "because says why a step is asked, and keeps the step"
  ]
 }

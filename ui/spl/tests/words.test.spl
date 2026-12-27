@@ -11,7 +11,7 @@ end
 # library)
 def worked_out()
   return ["passage", "chordstep", "onpart", "earstep", "mixstep", "named", "drums", "pitched", "slider",
-    "steps", "choice", "field",
+    "steps", "choice", "field", "because",
     "setting", "knob", "toggle", "xypad", "stepgrid", "wavecube"]
 end
 
@@ -39,4 +39,10 @@ test "{word.library}'s {word.name} keeps what it is given" for word in words()
     expect str(made) has str(value)
   end
   expect call_with(word.name, values) is made
+end
+
+test "because says why a step is asked, and keeps the step"
+  let made = because("Low notes blur.", step("a", [], "b", "c", "d"))
+  expect made.why is "Low notes blur."
+  expect made.ask is "b"
 end

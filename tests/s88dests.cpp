@@ -56,8 +56,10 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     if (need == "PMOD") routes += "{\"src\":2,\"dst\":\"PITCH\",\"amt\":15},"; // (an operator's PITCH MOD scales the voice's pitch routes)
     // an LFO's GLIDE: that LFO a GLIDE S&H (section 31)
     const int glideLfo = need.size() == 5 && need.rfind("LFO", 0) == 0 && need[4] == 'G' ? need[3] - '1' : -1;
+    // an LFO's Y and Z: that LFO a CUBE, which is the only shape they are places in
+    const int cubeLfo = need.size() == 4 && need.rfind("LFO", 0) == 0 && (d.id == "LFO " + need.substr(3) + " Y" || d.id == "LFO " + need.substr(3) + " Z") ? need[3] - '1' : -1;
     std::string lfos;
-    for (int k = 0; k < 4; ++k) lfos += std::string(k ? "," : "") + (k == glideLfo ? "{\"shape\":12,\"rate\":90,\"glide\":50}" : "{\"shape\":0,\"rate\":70}");
+    for (int k = 0; k < 4; ++k) lfos += std::string(k ? "," : "") + (k == glideLfo ? "{\"shape\":12,\"rate\":90,\"glide\":50}" : k == cubeLfo ? "{\"shape\":13,\"rate\":70,\"table\":\"ANALOG CUBE\",\"pos\":40,\"posY\":40,\"posZ\":40}" : "{\"shape\":0,\"rate\":70}");
     routes += route.empty() ? "{\"src\":0,\"dst\":\"OFF\",\"amt\":0}" : route;
     routes += "]";
     const bool mono = need == "GLIDE";
