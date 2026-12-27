@@ -5,8 +5,6 @@ import { room } from './room.mjs';
 
 // a room, a row in it, and what stands in that row
 const ROWS = [
-  ['lab:fork', '.fk-bar', '.pl-b, .pl-pick'],
-  ['lab:fork', '.fk-row', '.pl-b'],
   ['lab:handwriting', '.hw-bar', '.hs-halves, .pl-b'],
   ['lab:handwriting', '.lock-row', '.rg, .pl-b, .pl-pick'],
   ['lab:life', '.lf-tabs', '.k-seg'],
@@ -27,7 +25,7 @@ try {
       const left = at.left + parseFloat(look.paddingLeft), right = at.right - parseFloat(look.paddingRight), lines = {};
       for (const e of box.querySelectorAll(things)) {
         const r = e.getBoundingClientRect(), line = Math.round((r.top + r.bottom) / 12);
-        if (!r.width || e.closest('.fk-extra, .hw-extra')) continue;
+        if (!r.width || e.closest('.hw-extra')) continue;
         const l = lines[line] = lines[line] || [Infinity, -Infinity];
         l[0] = Math.min(l[0], r.left - left); l[1] = Math.max(l[1], r.right - right);
       }

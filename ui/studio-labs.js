@@ -45,9 +45,6 @@ const APPS = [
   { id: 'handwriting', cat: 'LABS', col: 'green',
     get title() { return msg('hand-title'); },
     get about() { return msg('hand-about'); } },
-  { id: 'fork', cat: 'LABS', col: 'blue',
-    get title() { return msg('fork-title'); },
-    get about() { return msg('fork-about'); } },
   { id: 'moth', cat: 'LABS', col: 'violet',
     get title() { return msg('moth-title'); },
     get about() { return msg('moth-about'); } },
@@ -278,7 +275,6 @@ function stopLabs(keep = '') {
     'aquarium': root.S88Aquarium,
     'bad-translator': root.S88BadTranslator,
     'handwriting': root.S88Handwriting,
-    'fork': root.S88Fork,
     'moth': root.S88Moth,
     'table': root.S88Table,
     'fourth-hand': root.S88FourthHand,
@@ -836,7 +832,6 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'aquarium') root.S88Aquarium.mount(container, host);
   else if (id === 'bad-translator') root.S88BadTranslator.mount(container, host);
   else if (id === 'handwriting') root.S88Handwriting.mount(container, host);
-  else if (id === 'fork') root.S88Fork.mount(container, host);
   else if (id === 'moth') root.S88Moth.mount(container, host);
   else if (id === 'table') root.S88Table.mount(container, host);
   else if (id === 'fourth-hand') root.S88FourthHand.mount(container, host);

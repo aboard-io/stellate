@@ -888,7 +888,6 @@ export-whole-song = The whole song
 export-thirty-seconds = 30 seconds
 export-written-as = Written as
 
-## Feedback
 ## Comments that the user writes about the page itself, and the answers to them. A thing is a part of the page: a button, a knob, a drawing.
 
 # The icon on every screen, and the name of all of this.
@@ -1914,9 +1913,6 @@ moving-what-it-moves = Destination
 moving-what-moves-it = What moves it
 moving-what-moves-what = What moves what
 moving-which-ticks = Which ticks
-
-## Near
-
 
 ## Notes
 
@@ -3120,9 +3116,6 @@ video-which-end-of-the-scene = Which end of the scene
 video-words = Words
 video-your-own = Your own
 
-## Video room
-##
-## The video editor. A clip is one picture, film or title on the time line. A scene is a stretch of the film,
 ## as long as a part of the song. The line is the playhead: the upright line at the moment shown.
 
 # Drawn on the picture where a film's file is not in this browser. $name is what the person called the film.
@@ -4263,8 +4256,6 @@ tape-table-what-it-records = What it records
 # Rounds the loop to a whole number of bars.
 tape-table-whole-bars = Whole bars
 
-## The post office
-## A room where every note is a letter. Miss Frith keeps the counter, Len delivers along a wall of pigeonholes, and there is a snail.
 ## The texts called "card" are printed cards on the counter, in the voice of an office that admits nothing.
 
 post-office-title = The post office
@@ -5111,7 +5102,6 @@ aquarium-read-enable = Aquarium switched on.
 aquarium-read-bypass = Aquarium bypassed.
 aquarium-read-muted = Mix is at zero. The aquarium is silent.
 
-## Bad translator
 ## Everybody here is polite and sure of themselves. Nobody has an accent.
 
 mishear-title = Bad translator
@@ -5199,102 +5189,6 @@ mishear-seat = { $name } is number { $at } of { $count }.
 mishear-went = { $name } has gone home.
 mishear-version = { $rule } { $notes }, { $changed } changed, { $left } left out.
 mishear-account = { $track }, pattern { $name }, hearing { $seed }. The line is { $line }. It starts with { $notes }, and { $last } ends with { $end }.
-
-## Fork
-
-fork-title = Fork
-fork-about = Tap a dinner fork, then slide its sound over itself. It finds the notes that suit any sound.
-fork-use = A fork
-fork-use-tip = Puts up a fork on a track of its own, in the notes that suit it
-fork-set = A fork's tines
-fork-set-tip = Changes one tine's length, how long the fork rings or how hard it is tapped
-fork-scale = The notes that suit a sound
-fork-scale-tip = Writes the notes that a sound rests on as the tuning of the song or of one track
-fork-chord = A chord both sounds rest on
-fork-chord-tip = Writes a chord at the start of the pattern, on one track or on several
-fork-hint = Tap the fork.
-fork-hint-slide = Now slide it over itself.
-fork-hint-clear = Where the steam clears, the two get along.
-fork-stage = Two copies of { $name }, { $cents } cents apart
-fork-stage-help = Press Space to tap. The left and right arrow keys slide the second copy, and Shift makes the steps larger. N goes to the next clear place.
-fork-tine = Tine { $number }
-fork-tine-help = How long this tine is. A shorter one sounds higher
-fork-millimetres = { $value } mm
-fork-seconds = { $value } s
-fork-ring = Rings
-fork-ring-help = How long the fork rings. The long tines ring longest
-fork-hard = Tap
-fork-hard-help = How hard the fork is tapped. A gentle tap leaves the short tines nearly still
-fork-listen = Listen to
-fork-part-tap = The tap
-fork-part-ring = The ring
-fork-weak = Weak ones
-fork-weak-help = Shows and plays the places where the two only nearly get along
-fork-turns = In turn
-fork-turns-help = Holds a chord of the tap's notes, then one of the ring's, in turn
-fork-rest = Rest
-fork-more = More
-fork-sound = Which sound
-fork-this = The fork
-fork-in-song = In this song
-fork-recording = Recording: { $name }
-fork-second = A second sound
-fork-second-none = No second sound
-fork-presets = Forks
-fork-send = Use it
-fork-send-keep = Put this fork on a track
-fork-send-track = Tune { $track } to these notes
-fork-send-song = Tune the whole song to these notes
-fork-send-back = Put the song back in twelve equal steps
-fork-send-room = Open the Tuning room
-fork-send-chord = Write the chord on { $track }
-fork-send-both = Write the shared chord on both tracks
-fork-notes = Notes
-fork-note = { $place ->
-    [0] The sound itself
-   *[other] Note { $place }, { $cents } cents up, { $strong ->
-        [yes] clear
-       *[no] only a little clear
-    }
-  }
-fork-about-cents = about { $value }
-fork-cents = { $value }
-fork-shared = The chord both rest on
-fork-read-tap = { $count ->
-    [0] It sounds good with itself nowhere in particular.
-    [one] One clear place.
-   *[other] { $count } clear places.
-  }
-fork-read-only-weak = Only weak places. The Weak ones button shows them.
-fork-read-clear = Clear.
-fork-read-weak = Nearly clear.
-fork-read-rough = They rub.
-fork-read-same = The same note twice.
-fork-read-noise = This is mostly noise. It gets along with everything a little, and with nothing in particular.
-fork-read-pure = This tone is so plain that only its neighbours bother it.
-fork-read-silent = Nothing is heard of this sound.
-fork-read-listening = Listening to { $name }
-fork-read-shared = { $count } notes that both sounds rest on.
-fork-read-no-shared = These two find no chord.
-fork-read-kept = The fork is on { $track }. Its keys are its own notes.
-fork-read-tuned = { $track } is tuned to these notes. Each key is one of them.
-fork-read-tuned-song = The song is tuned to these notes. Each key is one of them.
-fork-read-back = The song is back in twelve equal steps.
-fork-read-chord = The chord is at the start of the pattern.
-fork-read-preset = { $name }.
-fork-read-turn-tap = The tap's chord
-fork-read-turn-ring = The ring's chord
-fork-missing = There is no fork in this song. Use fork.use first
-fork-full = The song has as many tracks as it can hold
-fork-no-track = There is no such track
-fork-no-keys = A drum track or a track of recordings has no keys to tune
-fork-no-scale = This sound has no clear places to make a scale of
-fork-bad-preset = The forks are { $list }
-fork-bad-key = The settings are { $keys }
-fork-bad-value = The value is from { $low } to { $high }
-fork-bad-part = The part is tap or ring
-fork-bad-where = The place is song or track
-fork-bad-scale = A scale is a list of rising numbers of cents, below the one where it begins again
 
 ## The lock that a pitch is drawn to: the sheet of the Handwriting room and the note editor
 lock-free = Free pitch

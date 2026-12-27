@@ -13,7 +13,6 @@
   ["^third-copy|/copier", "the Third Copy"],
   ["^advance-notice|/notice", "Advance Notice"],
   ["^sheets-|/sheets", "Sheets"],
-  ["^fork|/fork", "the Fork"],
   ["^alike", "Sounds that are alike"],
   ["^controls-(panel|screen)|/control-surface|app/controls", "Controls"],
   ["^fourth-hand|/(fourth-player|lab-fourth)|fourthhand", "the Fourth Hand"],

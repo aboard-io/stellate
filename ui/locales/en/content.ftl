@@ -814,16 +814,6 @@ sextant-p-broken-fridge = Broken Fridge
 sextant-p-ring-road = Ring Road
 # A sound of the SEXTANT.
 sextant-p-moths-at-a-lamp = Moths at a Lamp
-# A fork.
-fork-preset-dinner = Dinner fork
-# A fork.
-fork-preset-salad = Salad fork
-# A fork.
-fork-preset-carving = Carving fork
-# A fork.
-fork-preset-bent = The bent one
-# A fork.
-fork-preset-toy = Doll's fork
 # What a tuning is: JUST.
 tuning-about-just = The simplest ratios in reach, mixed: threes, fives and sevens. Two voices a simple ratio apart share harmonics, so they lock and stop beating.
 # What a tuning is: FIVE-LIMIT.

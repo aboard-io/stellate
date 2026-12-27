@@ -32,7 +32,7 @@ Table: The groups on the shelf Studios
 | Melody and harmony | Tunes, chords and lines. |
 | Beats and lines | Drums and bass. |
 | Mixing and parts | Whole songs with their levels down. |
-| Experiments | Rooms that work like nothing else here, such as [Handwriting](#handwriting), [Fork](#fork) and [Stoats](#stoats). |
+| Experiments | Rooms that work like nothing else here, such as [Handwriting](#handwriting) and [Stoats](#stoats). |
 
 ## Opening a studio
 
@@ -695,29 +695,6 @@ Try making a shaker that keeps the rhythm of your hand.
 **Another board** starts a second line on its own track. A pen follows your pressure. With a finger or mouse, a slow stroke counts as a heavy one. Hold an arrow key to draw or press Space to tap.
 
 The board keeps playing when you close the room. A script uses [the lab commands](ref/cmd-labs.md).
-
-## Fork
-
-[Fork](#lab:fork) is a dinner fork with four unequal tines. Tap it, then slide its sound over itself.
-At most distances the two rub, and the window steams up. At some, it clears.
-
-To find the notes that suit a sound:
-
-1. Choose the sound at the top left: the fork, a track, a recording or any instrument of the library.
-2. Drag to the right, slowly.
-   The sill shows how much the two rub at each distance. An orange drop marks a clear place.
-3. Slide your thumb along the keys. They are the clear places, counted in hundredths of a semitone.
-   **Weak ones** adds the places that are only a little clear. **About** is said where the place cannot be told exactly.
-4. Try **The tap** and **The ring**, or **In turn**. Many sounds suit one chord when they start and another as they ring.
-5. Under **Use it**, tune the track or the whole song to these notes. Each key is then one of them.
-
-Pull a tine of the fork up or down and its notes move.
-
-With a second sound beside the first, **The chord both rest on** plays the three notes that rub least between the two.
-
-By keyboard, press Space to tap, the arrow keys to slide and N for the next clear place.
-
-A noise, a drum or one plain tone suits no scale, and the Fork says so. A script uses [the lab commands](ref/cmd-labs.md).
 
 ## The moth
 

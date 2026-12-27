@@ -75,7 +75,7 @@ const OWN = {
   'hear.set.k': 'setting', 'hear.part.n': 'part', 'hear.pick.i': 'choice', 'tune.k': 'note', 'tune.hear.k': 'choice', 'tune.tell.k': 'choice',
   'verse.k': 'syllable', 'verse.pitch.j': 'part', 'signs.k': 'sign', 'signs.shift.k': 'shape', 'signs.write.k': 'place', 'signs.split.k': 'place', 'tape.i': 'piece',
   'play.storySelect.k': 'scene', 'play.storyMood.k': 'scene', 'play.storyCaption.k': 'scene', 'play.subwayStop.i': 'stop',
-  'course.mend.k': 'mistake', 'model.n': 'note', 'keys.hear.ms': 'length', 'fork.chord.l': 'length',
+  'course.mend.k': 'mistake', 'model.n': 'note', 'keys.hear.ms': 'length',
   'tapeTable.k': 'thing', 'tapeTable.flick.vx': 'speedX', 'tapeTable.flick.vy': 'speedY', 'tapeTable.pull.cm': 'length',
   'tapeAir.speaker.k': 'speaker', 'tapeAir.mic.k': 'mic', 'tabletop.mic.k': 'mic', 'drone.v': 'voice', 'drone.k': 'effect', 'newSchool.k': 'cable', 'newSchool.i': 'slot',
   'ants.p': 'pattern', 'mishear.p': 'pattern', 'stoats.p': 'pattern', 'hand.p': 'pattern', 'post.nextDoor.track': 'from', 'tabletop.learn.track': 'from', 'post.col': 'column', 'post.move.toCol': 'toColumn',

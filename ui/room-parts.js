@@ -46,7 +46,6 @@ const GROUPS = {
   stoats: ['stoats-art.js', 'stoats-land.js', 'stoats-easel.js', 'stoats-stage.js', 'stoats-book.js', 'stoats-coach.js', 'stoats-shelf.js', 'stoats.js'],
   'ant-farm': ['ant-farm-art.js', 'ant-farm.js'],
   handwriting: ['tuning-ui.js', 'lock-pick.js', 'handwriting-art.js', 'handwriting.js', 'handwriting-sheet.js', 'handwriting-room.js'],
-  fork: ['fork-sound.js', 'fork-art.js', 'fork.js'],
   moth: ['moth-art.js', 'moth.js'],
   'third-copy': ['third-copy-art.js', 'third-copy.js'],
   'advance-notice': ['advance-notice-art.js', 'advance-notice.js'],
@@ -69,7 +68,7 @@ const STYLES = {
   table: ['kit/plain.css', 'tape-table.css', 'table/table.css'],
   controls: ['kit/plain.css', 'controls-panel.css'],
 };
-for (const k of ['post-office', 'stoats', 'ant-farm', 'handwriting', 'fork', 'moth', 'third-copy', 'advance-notice', 'aquarium', 'unruly', 'bad-translator', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
+for (const k of ['post-office', 'stoats', 'ant-farm', 'handwriting', 'moth', 'third-copy', 'advance-notice', 'aquarium', 'unruly', 'bad-translator', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
 /** the groups of a lab that has not one of its own name */
 const LABS = /** @type {Record<string, string[]>} */ ({ 'fourth-hand': ['fourth'], 'stellate-85': ['eightyfive'], 'tape-table': ['tape'], videotape: ['tape'], 'west-distributor': ['rack'], 'model-d': ['modeld'], 'buchla-100': ['buchla'],
   frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], film: ['benches'], glitch: ['benches'], radiophonic: ['benches'], 'chord-harp': ['benches'], graphical: ['benches'] });
