@@ -16,17 +16,16 @@ song.bpm value=120
 song.key value=9
 song.scale value="MINOR"
 mix.gain value=2
-preset.load for="fx" slot=2 name="DRUM ROOM"
-preset.load for="fx" slot=0 name="Dotted-eighth echo"
+buses(["Dotted-eighth echo", "DRUM ROOM"])
 tracks(4)
 
-drums(0, "KIT", "Club kit", 72, [0, 0, 8])
+drums(0, "KIT", "Club kit", 72, [0, 8])
 pattern("STRAIGHT", 16, kit(0, {K: "x...x...x...x...", H: "..x...x...x...x."}))
 pattern.new
 pattern("DRIVING", 16, kit(0, {K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.xxx.x.x.xx"}))
 
 # ---- the line: rows A and B of the 1027, its clock on both envelopes
-let r = cabinet(1, 1, "MATRIX LINE", 84, [14, 0, 6])
+let r = cabinet(1, 1, "MATRIX LINE", 84, [14, 6])
 patch.value key="gain" value=4.4
 let c = maincabinet(r)
 sequencewing(r, c)
@@ -55,7 +54,7 @@ end
 pattern("LINE", 64, held)
 
 # ---- the chords, a source at a time
-r = cabinet(2, 0, "MATRIX STEPPER", 48, [22, 0, 20])
+r = cabinet(2, 0, "MATRIX STEPPER", 48, [22, 20])
 patch.value key="gain" value=5.7
 c = maincabinet(r)
 sequencewing(r, c)
@@ -85,7 +84,7 @@ end
 pattern("CUT", 64, cut)
 
 # ---- the tune
-r = cabinet(3, 1, "MATRIX BRASS", 75, [26, 0, 26])
+r = cabinet(3, 1, "MATRIX BRASS", 75, [26, 26])
 patch.value key="gain" value=6.6
 c = maincabinet(r)
 plainvoice(c, [c.osc1.saw, c.osc2.saw])
