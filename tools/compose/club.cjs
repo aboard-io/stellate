@@ -26,7 +26,7 @@ const checked = (d, want, more = []) => [...missing(d, want), ...near(lineOf(d, 
 /** the drums stand, and fade over the outro */
 const fade = d => { const end = d.song().sections.reduce((n, q) => n + q.bars, 0), a = end - d.song().sections.at(-1).bars; return { [a - 4]: 0.8, [(a + end) / 2]: 0.4, [end - 0.25]: 0.02 }; };
 const faded = d => near(lineOf(d, 0, 'level'), fade(d)).map(q => 'the drums: ' + q);
-function out(d, k) { partMenu(d, k); d.pick('Remove'); }
+function out(d, k) { partMenu(d, k); d.row('app-delete'); }
 const club = d => {
   given(d, SONG);
   const points = [[0, 0.2], [8, 0.2], [16, 0.8], [23.75, 0.8], [24, 0.2], [32, 0.8], [48, 0.8]].map(([bar, val]) => ({ bar, val, curve: 'linear' }));
@@ -39,7 +39,7 @@ const club = d => {
       return checked(d, now);
     }],
     ['the drums fade', () => {
-      if (d.has('tr0.lanes')) d.press('tr0.lanes'); else { d.rest('tr0'); d.pick('Change over the song'); }
+      if (d.has('tr0.lanes')) d.press('tr0.lanes'); else { d.rest('tr0'); d.row('daw-change-over-the-song'); }
       d.pick('Level'); const l = lineOf(d, 0, 'level').id, end = 64;
       point(d, l, end - 8, 0.8); point(d, l, end, 0);
       for (const bar of [0]) if (dots(d, l).some(p => p.bar === bar)) point(d, l, bar, 0.8);
