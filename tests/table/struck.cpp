@@ -50,7 +50,7 @@ int main() {
     const auto much = [&](int tube, bool both) {
         Tubes t; t.provision(48000); t.hit(tube, 1, 0.1f, 0); if (both) t.hit(tube + 7, 1, 0.1f, 0);
         double c = 0, s = 0, w = 6.283185307 * Tubes::hertz(tube) / 48000; int n = 0;
-        for (int k = 0; k < 500; ++k) { t.step(); for (int i = 0; i < STEP; ++i, ++n) { const float y = t.tick(i); c += y * std::cos(w * n); s += y * std::sin(w * n); } t.settle(); }
+        for (int k = 0; k < 500; ++k) { t.step(); for (int i = 0; i < STEP; ++i, ++n) { const float y = t.tick(i, 0); c += y * std::cos(w * n); s += y * std::sin(w * n); } t.settle(); }
         return std::hypot(c, s);
     };
     is(std::fabs(much(3, true) / much(3, false) - 1) < 0.15, "two tubes that sound at once are each their own", much(3, true), much(3, false));

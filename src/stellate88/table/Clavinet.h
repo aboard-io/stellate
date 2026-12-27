@@ -6,9 +6,13 @@
 //             long one again, and the yarn at its other end stops it
 //   a string  that is plucked while its key is down rings on. With the key up the yarn has it, and it is a short dull knock
 //   a blow    on the keys plays those that are under it, white or black. On the strings it plucks them. On the case it shakes what rings
+//   what sounds near it sets the free strings going, and the pickups hear them (Strung.h). So they hear its own loudspeaker, the way out, too: near and
+//             loud enough, a string that is held howls, and the loudspeaker's own limit is how loud
 //   a wrench  turns the pin that is under it, at the front, and it stays there until the round begins again. Elsewhere it finds nothing
 #pragma once
 #include "Played.h"
+#include "Rung.h"
+#include "Strung.h"
 #include "../ClavHarp.h"
 #include "../Kinds.h"
 #include "../Model.h"
@@ -68,6 +72,10 @@ private:
         int wait = 0, last = 0;    // samples until it begins; and until it begins to go, once it is struck again
     };
     std::vector<Voice> voices;
+    Strung strung;
+    std::vector<float> went;       // what the loudspeaker plays, until it is here
+    size_t head = 0; float away = 0, close = 0;
+    uint64_t pinned = 0; int turn = 0;
     Tails tails;                   // the ends of those whose place another took
     Op op;
     double sr = 48000;
@@ -98,6 +106,7 @@ private:
         b.swing[i] = std::max(b.swing[i], std::min(1.f, 0.25f + 0.75f * how));
         const int wait = std::clamp(int(when), 0, STEP - 1);
         if (w.silent || (when >= 0 && w.unheard(wait)) || voices.empty()) return;
+        if (at >= 0 && !down(i) && w.dial(D::YARN) < 0.5f) strung.given(i, 0.4f * how, at);
         Voice *to = nullptr;
         int after = -1;
         for (Voice& v : voices) if (v.key == i && !v.goes) { if (v.wait > wait) after = v.wait; else { v.goes = true; v.last = wait; } } // (its string is taken by the later stroke)
@@ -173,10 +182,10 @@ public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void provision(double rate) override {
-        sr = rate; voices.assign(VOICES, Voice {}); going = float(s88m::exp(-1 / (0.004 * rate))); tails.rest(); slow = float(1 - std::exp(-1 / (0.004 * rate))); lows = float(1 - std::exp(-6.2831853 * 240 / rate));
+        sr = rate; voices.assign(VOICES, Voice {}); strung.provision(rate); went.assign(size_t(rate * 0.02) + 64, 0.f); going = float(s88m::exp(-1 / (0.004 * rate))); tails.rest(); slow = float(1 - std::exp(-1 / (0.004 * rate))); lows = float(1 - std::exp(-6.2831853 * 240 / rate));
         op.type = OP_STRUCK; op.wave = 3; op.damp = 50;
     }
-    void reset() override { for (Voice& v : voices) v.key = -1; tails.rest(); shake = loud = low = 0; fuller = 0; born = grain = 0; }
+    void reset() override { for (Voice& v : voices) v.key = -1; tails.rest(); strung.rest(); std::fill(went.begin(), went.end(), 0.f); head = 0; away = close = 0; pinned = 0; shake = loud = low = 0; fuller = 0; born = grain = 0; }
     void begin(World&) override { b = {}; }
     void seam(World&) override { std::fill_n(b.off, KEYS, 0.f); b.strokes = 0; }
 
@@ -199,11 +208,23 @@ public:
         op.sub = float(15 - up) * 6.25f + (up < 15 ? 3 : 0);
         op.dens = std::min(100.f, w.dial(D::TIP) + 45 * b.wet);
         op.snap = w.dial(D::KNOCK);
+        if (w.silent || (++turn & 3)) return;
+        // ---- what is free to answer
+        const bool yarn = on(D::YARN);
+        strung.panel((on(D::BOTH) ? 2 : 0) + (on(D::OTHER) ? 1 : 0), (on(D::SOFT) ? 8 : 0) + (on(D::MEDIUM) ? 4 : 0) + (on(D::TREBLE) ? 2 : 0) + (on(D::BRILLIANT) ? 1 : 0), mute, b.wet > 0.5f);
+        for (int i = 0; i < KEYS; ++i) {
+            const bool is = down(i), had = pinned >> i & 1;
+            strung.string(i, is ? 1 : yarn ? 0 : 2, b.off[i], std::max(b.rest[i], mute * 0.01f));
+            // (with no yarn to stop it, it goes on when its key is let go)
+            if (had && !is && !yarn) strung.given(i, 0.5f * (1 - 0.01f * mute) * b.swing[i], 0.12f);
+            pinned = is ? pinned | uint64_t(1) << i : pinned & ~(uint64_t(1) << i);
+        }
+        strung.settle();
     }
 
     void key(World& w, int note, float how) override {
         const int i = note - LOW;
-        if (i >= 0 && i < KEYS) sound(w, i, how, -1);
+        if (i >= 0 && i < KEYS && !sung(w)) sound(w, i, how, -1); // (what plays beside it only holds its keys down)
     }
     void hand(World& w, Touch what, int part, float at, float how) override {
         if (what == HIT) { jolted(w, how); return; }
@@ -252,8 +273,20 @@ public:
         return false;
     }
 
-    void play(World& w, const Sound&, Sound& out, int n) override {
-        const float gain = 0.16f * w.dial(D::LOUD);
+    // its loudspeaker: the way out, if a string leads there. How loud it is here (cm from the case, not from its middle), and how far
+    void speaker(const World& w, float& level, float& far) const {
+        level = 0; far = 0;
+        for (int i = 0; i < w.things; ++i) if ((w.led[w.self] >> i & 1) && w.put[i].kind && std::strcmp(w.put[i].kind->id, "out") == 0) {
+            const Vec p = w.me().local({ w.put[i].x, w.put[i].y, 0 });
+            far = std::hypot(std::max(0.f, std::fabs(p.x) - 19.5f), std::max(0.f, std::fabs(p.y) - 60)); level = 30 / (14 + far);
+        }
+    }
+    void play(World& w, const Sound& in, Sound& out, int n) override {
+        const float gain = 0.16f * w.dial(D::LOUD), hears = w.dial(D::HEARS) * 0.01f, answers = 0.4f * w.dial(D::LOUD);
+        std::array<float, STEP> air {};
+        float near = 0, far = 0;
+        if (hears > 0 && (strung.free || !strung.quiet())) { air = w.heard(w.me().place({ 5, 0, LEGS + OVER }), std::max(0.5f, answers)); speaker(w, near, far); }
+        far = std::min(float(went.size()) - 8, STEP + far * float(sr) / 34300);
         if (w.into == 0) pressed(w); // (a key may have gone down since the step was taken)
         if (w.into == 0) for (Voice& v : voices) if (v.key >= 0) {
             if (v.fade < 1e-4f || model().done({ v.buf, v.st })) { v.key = -1; continue; }
@@ -275,14 +308,23 @@ public:
             tails.tick([&](int, float z) { y += z; });
             fuller += ((against ? 1.4f : 0.f) - fuller) * slow; low += (y - low) * lows; y += fuller * low;
             y *= gain;
+            if (hears > 0) {
+                close += (near - close) * slow; away += (far - away) * 0.002f;
+                const float d = std::max(float(1), away); const int whole = int(d); const float part = d - float(whole); const size_t m = went.size();
+                const float back = close * (went[(head + m - size_t(whole)) % m] * (1 - part) + went[(head + m - size_t(whole) - 1) % m] * part);
+                // (the loudspeaker gives no more than it can, so a howl is as loud as a hard note and no louder)
+                const float x = 0.5f * (in.l[0][i] + in.r[0][i]) + air[size_t(i)] + (std::fabs(back) > 1e-7f ? 0.25f * s88m::tanh(back / 0.25f) : 0.f);
+                y += answers * strung.tick(hears * std::clamp(x, -2.f, 2.f));
+            } else y += answers * strung.tick(0);
             if (std::fabs(y) > 1.6f) y = std::copysign(1.6f + 1.4f * s88m::tanh((std::fabs(y) - 1.6f) / 1.4f), y);
             loud = std::max(loud * 0.9997f, std::fabs(y));
             out.l[0][i] = out.r[0][i] = y;
+            head = (head + 1) % went.size(); went[head] = y;
         }
         if (loud < 1e-6f) loud = 0;
         if (std::fabs(low) < 1e-9f) low = 0;
     }
-    bool quiet() const override { for (const Voice& v : voices) if (v.key >= 0) return false; return tails.still(); }
+    bool quiet() const override { for (const Voice& v : voices) if (v.key >= 0) return false; return strung.quiet() && tails.still(); }
     int tell(float* to) const override {
         int many = 0; for (int i = 0; i < KEYS; ++i) many += down(i);
         to[0] = std::min(1.f, loud); to[1] = float(many); to[2] = b.jolt; to[3] = b.wet;
@@ -291,7 +333,7 @@ public:
     // a key: how far its string swings, 0..63, 64 if it is down, 128 if a finger lies on its string
     int more(uint8_t* to, int most) const override {
         if (most < KEYS) return 0;
-        for (int i = 0; i < KEYS; ++i) to[i] = uint8_t(int(b.swing[i] * 63) | (down(i) ? 64 : 0) | (b.rest[i] > 0 ? 128 : 0));
+        for (int i = 0; i < KEYS; ++i) to[i] = uint8_t(int(std::min(1.f, std::max(b.swing[i], 3 * strung.swing(i))) * 63) | (down(i) ? 64 : 0) | (b.rest[i] > 0 ? 128 : 0));
         return KEYS;
     }
 };

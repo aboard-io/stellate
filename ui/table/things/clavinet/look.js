@@ -22,6 +22,8 @@ const wound = k => k < LOW + 23, thick = k => (k < 39 ? 0.041 : k < 44 ? 0.036 :
 const SEAT = UNDER + 0.06, hangs = k => DIP * (HINGE - ANVIL) - SEAT + 2 * thick(k);
 const SWITCH = ['BRILLIANT', 'TREBLE', 'MEDIUM', 'SOFT', 'BOTH', 'OTHER'], bay = i => [-10.6, 15, -57.4 + i * 2.35 + (i > 3 ? 0.8 : 0)], VOLUME = [-1.4, 14.85, -50.8], SLIDE = [-13, 15.35, 50.6], RUN = 13, MUTED = 1.5;
 const FEET = [[-16, 0, -58], [-16, 0, 58], [16, 0, -58], [16, 0, 58]];
+// what takes the yarn off the strings: a lever on the right-hand panel. Over to the back, and the yarn is down off them
+const LETS = [-9, 14.9, 45.2], leans = t => (t.at('YARN') > 50 ? -0.5 : 0.5);
 const slide = t => SLIDE[0] + RUN * t.at('MUTE') / 100;
 
 S88TableLook('clavinet', {
@@ -62,7 +64,7 @@ S88TableLook('clavinet', {
       harp: K.join(pan(22.4, 0.5, 115, 7, 4.7, 0, 0.1), pan(1, 1.4, 115, -4, 5.4, 0, 0.1), pan(2.2, 0.5, 83.4, -15.6, 5.4, 0, 0.1), ...[-52, -26, 0, 26, 34].map(z => pan(11, 0.7, 1, -9.8, 4.9, z, 0.1)), ...[-34, -6, 20].map(z => pan(21.5, 0.6, 0.8, 7, 5.1, z, 0.1))),
       anvil: K.join(pan(0.9, OVER - SEAT - 5, 83, ANVIL, (OVER - SEAT + 5) / 2, 0, 0.1)), bridge: K.join(bar(...BRIDGE, (OVER + 4.9) / 2 - 0.05, OVER - 4.95, 0.9, 1.6)), hitch: crowd(all.map(k => { const p = on(k, long(k) + 1.7); return [p[0], 4.9, p[1]]; }), K.lathe([[0.1, 0], [0.1, 2.6], [0.16, 2.7], [0.001, 2.8]], 6)),
       machines: K.join(...all.flatMap(k => { const [x, z] = machine(k); return [[K.lathe([[0.2, 0], [0.2, 0.9], [0.13, 1], [0.001, 1]], 7), at(x, 5.6, z)], [K.box(0.7, 0.5, 0.75, 0.08), at(x - 0.9, 5.5, z)], [K.lathe([[0.1, 0], [0.1, 0.7], [0.42, 0.8], [0.42, 1.1], [0.001, 1.15]], 8), M(at(x - 1.1, 5.5, z), K.tip(lie))]]; })),
-      wound: row(true), plain: row(false), wire: K.join([K.lathe([[1, 0], [1, 1]], 6), K.tip(-lie)]), yarn: K.join(...[0, 2, 4, 6].map(strand)), wool: K.join(...[1, 3, 5].map(strand)),
+      wound: row(true), plain: row(false), wire: K.join([K.lathe([[1, 0], [1, 1]], 6), K.tip(-lie)]), yarn: K.join(...[0, 2, 4, 6].map(strand)), wool: K.join(...[1, 3, 5].map(strand)), seat: K.box(3.4, 0.3, 1.5, 0.1), lets: K.lathe([[0.22, 0], [0.22, 2.4]], 10), letgo: K.lathe([[0.001, 2], [0.6, 2.1], [0.75, 2.7], [0.6, 3.3], [0.001, 3.4]], 16),
       // one pickup is over the strings, near the bridge and leaning; the other under them, further in
       pickup: K.join(bar(...NEARER, OVER + 1.35, 1.2, 1.7, 0.8, 0.5), bar(...MIDDLE, OVER - 1.35, 1.2, 1.7, 0.8)), brackets: K.join(...seats(...NEARER, OVER + 1, 1.7), ...seats(...MIDDLE, OVER - 1.6, 1.7)), screws: K.join(...screws(...NEARER, OVER + 1.11, 1.7), ...screws(...MIDDLE, OVER - 1.49, 1.7)), poles: K.join([poles(NEARER, OVER + 0.72, true), at(0, 0, 0)], [poles(MIDDLE, OVER - 0.78, false), at(0, 0, 0)]),
       // (a key turns about its hinge, so it is made with that at 0)
@@ -82,7 +84,8 @@ S88TableLook('clavinet', {
     P.in({ y: LEGS + shaken }, () => {
       P.part('case', 'rubber', [0.022, 0.022, 0.025]); P.part('facing', 'wood', 'walnut'); P.part('trim', 'metal', 'steel'); P.part('slip', 'wood', 'walnut', { x: -19, y: 9.9 }); P.part('rail', 'wood', 'beech'); P.part('posts', 'steel', 'brass'); P.part('panel', 'enamel', [0.024, 0.024, 0.028]); P.part('prop', 'metal', 'steel');
       P.part('harp', 'oxide', [0.10, 0.105, 0.11]); P.part('bridge', 'wood', 'beech'); P.part('anvil', 'metal', [0.50, 0.51, 0.54]); P.part('machines', 'steel', 'steel'); P.part('hitch', 'steel', 'steel'); P.part('hinge', 'metal', [0.42, 0.43, 0.46]); P.part('springs', 'steel', 'steel');
-      P.part('wound', 'metal', 'copper'); P.part('plain', 'steel', 'steel'); P.part('yarn', 'felt', [0.46, 0.03, 0.04]); P.part('wool', 'felt', [0.32, 0.02, 0.03]); P.part('pickup', 'enamel', 'black'); P.part('brackets', 'metal', 'steel'); P.part('screws', 'steel', 'brass'); P.part('poles', 'steel', 'steel');
+      P.part('wound', 'metal', 'copper'); P.part('plain', 'steel', 'steel'); const sunk = -1.7 * ease('yarn', t.at('YARN') > 50 ? 0 : 1, 14); P.part('yarn', 'felt', [0.46, 0.03, 0.04], { y: sunk }); P.part('wool', 'felt', [0.32, 0.02, 0.03], { y: sunk });
+      P.part('seat', 'metal', 'steel', { x: LETS[0], y: LETS[1], z: LETS[2] }); P.in({ x: LETS[0], y: LETS[1] + 0.1, z: LETS[2], tip: -ease('lets', leans(t), 14) }, () => { P.part('lets', 'metal', 'steel'); P.part('letgo', 'rubber', 'blue'); }); P.part('pickup', 'enamel', 'black'); P.part('brackets', 'metal', 'steel'); P.part('screws', 'steel', 'brass'); P.part('poles', 'steel', 'steel');
       const tips = t.at('TIP') / 100, rubber = [0.05 + 0.20 * tips, 0.05 + 0.11 * tips, 0.052 + 0.03 * tips]; // (black when new, brown and shining when it is old)
       for (let i = 0; i < KEYS; ++i) {
         const k = LOW + i, raw = t.more(i), down = !!(raw & 64), dip = ease('k' + i, down ? 1 : 0, down ? 60 : 24 - 12 * tips), wide = ease('w' + i, (raw & 63) / 63, (raw & 63) / 63 > (q['w' + i] || 0) ? 40 : 14), bk = isBlack(k), z = across(k), o = { x: HINGE, y: TOP, tip: dip * DIP };
@@ -119,7 +122,7 @@ S88TableLook('clavinet', {
   },
   /** and what a hand can take hold of: the switches, how loud, the mute, and the case, which is hit */
   grips(t) {
-    return [...SWITCH.map((id, i) => ({ dial: id, tap: true, at: bay(i).map((v, n) => (n === 1 ? LEGS + v : v)) })), { dial: 'LOUD', at: [VOLUME[0], LEGS + 16.3, VOLUME[2]], by: [0, 0, 8] }, { dial: 'MUTE', edge: true, at: [slide(t), LEGS + SLIDE[1] + 0.6, SLIDE[2]], by: [RUN, 0, 0] }, { part: 0, along: 0.5, at: [18.9, LEGS + 14.6, 40], r: 30 }];
+    return [...SWITCH.map((id, i) => ({ dial: id, tap: true, at: bay(i).map((v, n) => (n === 1 ? LEGS + v : v)) })), { dial: 'LOUD', at: [VOLUME[0], LEGS + 16.3, VOLUME[2]], by: [0, 0, 8] }, { dial: 'MUTE', edge: true, at: [slide(t), LEGS + SLIDE[1] + 0.6, SLIDE[2]], by: [RUN, 0, 0] }, { dial: 'YARN', tap: true, at: [LETS[0] + 2.6 * Math.sin(leans(t)), LEGS + LETS[1] + 2.4, LETS[2]] }, { part: 0, along: 0.5, at: [18.9, LEGS + 14.6, 40], r: 30 }];
   },
 });
 })();
