@@ -16,11 +16,17 @@
 .tb .tb-hands button::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: rgba(24, 21, 20, .72); box-shadow: 0 0 0 1.5px rgba(255, 190, 120, .75); z-index: -1; }
 .tb .tb-hands button:hover::before { background: rgba(60, 50, 42, .9); } .tb .tb-hands .tb-out { color: #ff9a3c; }
 .tb .tb-hands button:focus-visible { outline: 2px solid #ffb35c; outline-offset: -4px; }
+.tb-pin { position: absolute; z-index: 3; left: 10px; bottom: 14px; width: 48px; height: min(46%, 230px); border-radius: 12px; background: rgba(24, 21, 20, .74); touch-action: none; cursor: ns-resize; }
+.tb-pin[hidden] { display: none; } .tb-pin:focus-visible { outline: 2px solid #ffb35c; outline-offset: 2px; }
+.tb-pin span { position: absolute; left: 0; right: 0; top: 4px; text-align: center; font-size: 12px; font-weight: 700; color: #fff; pointer-events: none; }
+.tb-pin::before { content: ""; position: absolute; left: 22px; width: 4px; top: 33px; bottom: 22px; border-radius: 2px; background: #000; }
+.tb-pin i { position: absolute; left: 7px; right: 7px; height: 22px; bottom: calc(11px + var(--at, 0) * (100% - 57px)); border-radius: 5px; background: linear-gradient(#efe9da 42%, #3f6fb5 42% 58%, #d9d2c0 58%); box-shadow: 0 2px 4px rgba(0, 0, 0, .5); pointer-events: none; }
 .tb-marks .edge { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; pointer-events: auto; cursor: pointer; }
 .tb-marks .edge i { background: #ff9a3c; }
 .tb-say { left: 16px; right: 16px; text-align: left; font-weight: 600; }
-.tb-ask { background: linear-gradient(transparent, rgba(12, 14, 18, .72) 40%); text-align: center; }
+.tb-ask { box-sizing: border-box; max-height: 100%; background: linear-gradient(transparent, rgba(12, 14, 18, .72) 40%); text-align: center; }
 .tb-ask p { font-weight: 600; } .tb-ask .tb-on { opacity: .8; font-size: 13px; }
+.tb-ask > * { flex: none; } .tb-ask .tb-start { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; padding: 4px; } /* (more of them than the picture is high: they scroll in it) */
 .tb-start { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .tb-start .pl-b { min-height: 44px; padding: 0 18px; font-weight: 700; }
 .tb-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 2px; width: 100%; max-width: 720px; align-self: center; }
 .tb .tb-key { min-width: 0; min-height: 46px; padding: 0 0 5px; display: grid; place-items: end center; border: 0; border-radius: 4px 4px 9px 9px; background: linear-gradient(#e9ebea, #fdfdfb 70%); color: var(--pl-soft); font-weight: 700; box-shadow: 0 2px 3px rgba(20, 26, 28, .35), 0 0 0 1px rgba(20, 26, 28, .12); touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -45,7 +51,7 @@
 .tb-one { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; border-top: 1px solid rgba(30, 34, 36, .16); }
 @media (max-width: 700px) {
   .tb-stage { height: max(300px, calc(100dvh - 104px - 60px - var(--under, 92px))); } .tb-name { flex: 1 1 100%; } .tb .tt-bar .pl-b { min-height: 44px; } .tb-five { flex: 1 1 100%; } .tb-cost { margin-left: auto; padding-right: 4px; }
-  .tb .tt-ask { padding-bottom: 20px; } .tb:has(> .tb-keys.own:not([hidden])) { --under: 150px; }
+  .tb .tt-ask { padding: 24px 12px 16px; } .tb:has(> .tb-keys.own:not([hidden])) { --under: 150px; }
 }
 /* Allow another line before any target would have to shrink. */
 .pl.tb .pl-seg button, .pl.tb button { min-width: 44px; min-height: 44px; }

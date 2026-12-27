@@ -597,6 +597,7 @@ struct Unit::State {
 
     bool quiet() const {
         if (sum >= 1e-6f || w.nKnocks || w.thump > 0) return false;
+        for (uint32_t k : w.down) if (k) return false; // (a key held after its string has died is still to be seen coming up)
         for (Thing* t : w.thing) if (t && !t->quiet()) return false;
         for (const Loose& q : w.loose) if (q.on && q.still <= 400) return false;
         return true;
@@ -722,7 +723,7 @@ void Unit::process(const Spec& s, const float* hands, float* L, float* R, int n,
 void Unit::hand(int slot, int what, int key, float at, float how) {
     Reader reader(*this);
     State* t = state.load();
-    if (!t || slot < 0 || slot >= t->w.things || !t->w.thing[slot] || (what != PLUCK && what != FINGER)) return;
+    if (!t || slot < 0 || slot >= t->w.things || !t->w.thing[slot] || what < PLUCK || what > HIT) return;
     t->idle = 0;
     t->w.self = slot;
     t->w.thing[slot]->hand(t->w, Touch(what), key, at, how);

@@ -7,6 +7,8 @@
 //                 P.in({ x, y, z, turn, tip, roll }, () => ...) inside a frame, P.light(x, y, z, r, colour, strength)
 //                 how: up to three numbers that say how it sounds, never made up (ui/tape-materials.js says what they do)
 //   steep         from how high it is best seen, if not as all the others are: an angle
+//   grips(t)      what a hand can take hold of on it, for ui/table/grip-hand.js (which says what a grip is)
+//   front         it has a front, and is first seen from there on a narrow screen too
 //   sits          one sits before it: all of a table is first seen from there
 //   lift(t)       how far off the floor it hangs, if it does
 //   loose(P, b)   one of its bodies that has got away, at its own middle: b.r, b.rolled. A steel ball if it does not say
@@ -215,7 +217,7 @@ function make(room, T) {
   const beyond = t => { const a = t.turn * Math.PI / 180, d = T.arm(t) + 8.2; return kindOf(t).gear.rim.length ? [3, 7, 11].map(h => [t.x + Math.cos(a) * d, h, t.y + Math.sin(a) * d]) : []; };
   const G = {
     key: '',
-    all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t), z = T.sizeOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: k.size[2], steep: lookOf(t.kind).steep || 0, sits: lookOf(t.kind).sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (lookOf(t.kind).view?.[0] || 0) : null, down: lookOf(t.kind).view?.[1], hull: lookOf(t.kind).hull ? lookOf(t.kind).hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : lookOf(t.kind).sits ? [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
+    all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t), z = T.sizeOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: k.size[2], steep: lookOf(t.kind).steep || 0, front: !!lookOf(t.kind).front, sits: lookOf(t.kind).sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (lookOf(t.kind).view?.[0] || 0) : null, down: lookOf(t.kind).view?.[1], hull: lookOf(t.kind).hull ? lookOf(t.kind).hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : lookOf(t.kind).sits ? [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
     spots: (X, Z) => { void X; void Z; const s = spots; return s; },
     /** the floor under what stands there, and where two things nearly meet: [x, y, cos, sin, w / 2, d / 2, r, low, high, whose] */
     feet(X, Z) {
@@ -295,6 +297,9 @@ function make(room, T) {
       const p = out(t, q.at), a = t.turn * Math.PI / 180; room.window({ rect, at: [p[0], p[2], p[1]], yaw: Math.atan2(-Math.cos(a), -Math.sin(a)), pitch: q.pitch, wide }); return true;
     },
     /** something of it is still on its way */ get waits() { return waits; },
+    /** what a hand can take hold of on a thing, by its own look: each with where it is on the picture, and where a dial's far end is */
+    grips(slot) { const t = state && thing(slot), l = t && lookOf(t.kind); return l?.grips && gave[slot] ? l.grips(gave[slot]).map(g => ({ ...g, xy: this.gripAt(slot, g.at), to: g.by && this.gripAt(slot, g.at.map((v, i) => v + g.by[i])) })) : []; },
+    /** a place on a thing, on the picture */ gripAt(slot, p) { return room.at(out(thing(slot), p)); },
     /** a place on a thing, as one in the room */ spot(slot, p) { const t = state && thing(slot); return t && out(t, p); },
     look: kind => LOOKS[kind],
     /** how far a wheel of pegs has turned, in its own steps */

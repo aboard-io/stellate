@@ -75,7 +75,7 @@ struct Blow {
 
 class World;
 
-enum Touch { PLUCK, FINGER };       // (a finger with no weight is one lifted off)
+enum Touch { PLUCK, FINGER, HIT };  // (a finger with no weight is one lifted off. HIT: a hammer in the hand, on the part that its look calls so)
 constexpr int MOST_MORE = 160;
 
 class Thing {

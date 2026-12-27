@@ -69,7 +69,12 @@ export function parse(text, name = '') {
       t.pins = true; if (a.length) t.pegs = a.map(q => q.split(':').map(Number)); if (t.pegs?.some(q => q.length !== 2 || q.some(v => !Number.isFinite(v)))) say('pins STEP:HIGH STEP:HIGH ...');
     }
     else if (w === 'faces') t.faces = num(0); // faces DEGREES: how it is turned when it is put there
+    else if (w === 'strings') t.strings = [num(0), num(1)]; // strings LOWEST HIGHEST: a finger plucks them and rests on them, one to a key (look.js's `touch` finds which)
     else if (w === 'lays') t.lays = a; // lays THIS THAT ...: what one may lay on it, in the engine's order (Put::lies)
+    else if (w === 'takes') { // takes WHAT "Name" LO HI "unit" "hint": what can be put in, on or through it, and how much of it there can be. In the engine's order too
+      (t.takes ||= []).push({ what: a[0], name: a[1], lo: num(2), hi: num(3), unit: a[4] || '', hint: a[5] || '' }); (t.lays ||= []).push(a[0]);
+      if (!a[1] || !(num(3) > num(2)) || num(3) > 127) say('takes WHAT "Name" LO HI "unit" "hint", HI 127 at the most');
+    }
     else if (w === 'prints') t.prints = true;
     else if (w === 'only') t.one = true;
     else if (w === 'handle') { t.handles.push([a[0], a[1]]); if (!HANDLES.includes(a[1])) say(`a handle is ${HANDLES.join(', ')}`); }
@@ -148,7 +153,7 @@ export function check(name) {
     else {
       if (!/^\/\/.*\n(\/\/.*\n)*/.exec(c)?.[0].includes('SPL')) say(`${file} does not begin by saying why it is not in SPL`);
       if (t.prints !== /\bw\.hit\(/.test(c)) say(t.prints ? `it says prints, and ${file} never calls hit()` : `${file} calls hit(), and thing.spl does not say prints`);
-      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Press\.h|PianoScale\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
+      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Press\.h|PianoScale\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
       for (const bad of ['rand(', 'std::random', 'time(', 'steady_clock']) if (new RegExp('\\b' + bad.replace('(', '\\(')).test(c)) say(`${file} uses ${bad}: chance comes from World::dice, so a take is the same twice`);
     }
   }
@@ -174,6 +179,7 @@ function wordsForTable(things, starts, way) {
     for (const list of ['ins', 'outs']) t[list] = t[list].map((v, i) => say(list + '-' + i, v));
     for (const [i, group] of t.groups.entries()) group[0] = say('group-' + i, group[0]);
     for (const [i, preset] of t.presets.entries()) preset.push(say('preset-' + i, preset[0]));
+    for (const q of t.takes || []) for (const key of ['name', 'unit', 'hint']) q[key] = say('takes-' + q.what + '-' + key, q[key]);
     for (const d of t.dials) {
       const base = 'dial-' + d.id.toLowerCase() + '-';
       for (const key of ['name', 'unit', 'hint']) d[key] = say(base + key, d[key]);

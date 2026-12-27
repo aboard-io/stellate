@@ -1,0 +1,103 @@
+{
+  "id": "table/snare",
+  "sentence": "A snare drum that two sticks play, whatever lies on it.",
+  "chain": {
+    "makes": "Two sticks on a skin",
+    "shapes": "The skin, what lies on it, and the wires under it",
+    "stands": "On its own stand, with the sticks on arms"
+  },
+  "play": {
+    "how": "Any key is a blow, and every C sharp is the stick over the rim. Lay coins on the skin and strike it hard.",
+    "range": [
+      36,
+      60
+    ],
+    "riff": [
+      [
+        0,
+        38,
+        2
+      ],
+      [
+        4,
+        38,
+        1
+      ],
+      [
+        6,
+        38,
+        1
+      ],
+      [
+        8,
+        37,
+        2
+      ],
+      [
+        12,
+        38,
+        3
+      ]
+    ]
+  },
+  "question": "Lay a heavy coin in the middle, then near the rim: which lowers the drum more?",
+  "defines": [
+    {
+      "what": "Its wires are on",
+      "listen": "A hiss follows every blow.",
+      "remove": {
+        "set": "WIRES",
+        "to": 0
+      },
+      "then": "It is a small tom.",
+      "measure": {
+        "of": "brightness of the first tenth of a second",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "It has hard tips",
+      "listen": "Each blow starts with a click.",
+      "remove": {
+        "set": "STICK",
+        "to": 0
+      },
+      "then": "Felt takes the edge off.",
+      "measure": {
+        "of": "brightness of the first tenth of a second",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "It can be heard",
+      "listen": "It is the loudest thing here.",
+      "remove": {
+        "set": "LOUD",
+        "to": 0
+      },
+      "then": "It is somewhere else.",
+      "measure": {
+        "of": "loudness",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Let go",
+      "why": "One lug hangs loose and the others are nearly so. It is two drums, and neither is in tune."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/springdrum",
+      "why": "A skin too, with a spring for wires."
+    },
+    {
+      "id": "table/marbles",
+      "why": "What falls on it could be marbles."
+    }
+  ],
+  "history": "Soldiers marched to one with gut under it. The wires came later, and the coins are ours.",
+  "care": "Pour the water off before you turn it over."
+}

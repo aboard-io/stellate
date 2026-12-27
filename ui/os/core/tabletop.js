@@ -199,7 +199,9 @@ const settled = (s, loop) => {
 const LAID = 12, LAY = [14, 96], KEYS = [21, 108];
 /** how near to the keys a thing may lie: behind the hammer and the damper. The top keys have no damper @param {number} key */
 const nearest = key => { const l = [[21, 18], [48, 19], [60, 24], [72, 31], [84, 40], [90, 49]]; if (key > 89) return LAY[0]; const i = Math.max(0, l.findIndex(q => key <= q[0]) - 1), [a, b] = [l[i], l[i + 1]]; return Math.round(a[1] + (b[1] - a[1]) * (key - a[0]) / (b[0] - a[0])); };
-const lying = (/** @type {any} */ k, /** @type {any} */ list) => (Array.isArray(list) ? list : []).filter(q => q && k.lays.includes(q[0])).slice(0, LAID).map(q => [q[0], clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1]), r1(clamp(num(q[2], 40), nearest(clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), LAY[1]))]);
+/** the same of an instrument (thing.spl's `takes`): [[what, how much of it, where 0 to 100]] */
+const taken = (/** @type {any} */ k, /** @type {any} */ q) => { const f = k.takes.find((/** @type {any} */ o) => o.what === q[0]); return [q[0], r1(clamp(num(q[1], (f.lo + f.hi) / 2), f.lo, f.hi)), r1(clamp(num(q[2], 50), 0, 100))]; };
+const lying = (/** @type {any} */ k, /** @type {any} */ list) => (Array.isArray(list) ? list : []).filter(q => q && k.lays.includes(q[0])).slice(0, LAID).map(q => k.takes ? taken(k, q) : [q[0], clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1]), r1(clamp(num(q[2], 40), nearest(clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), LAY[1]))]);
 /** any object, as a table it can be @param {any} s @param {any[]} [loop] the tape's solids, about its machine */
 const state = (s, loop) => {
   s = s || {};

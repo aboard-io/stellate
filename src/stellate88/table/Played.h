@@ -7,6 +7,7 @@
 //              other chance. So a take is the same each time
 #pragma once
 #include "World.h"
+#include "../Deeds.h"
 #include "../Kinds.h"
 #include "../Model.h"
 #include "../Guitar.h"
@@ -21,6 +22,7 @@ struct Played {
         float gain = 1, loose = 1.4f, twin = 0.06f;   // how much each partial is its own, dB; how much of it is a second one beside it
         float mouth = 1;                              // how far the tube under it is open
         bool string = false;
+        const Deeds* deeds = nullptr;                 // what was done to it, kept by whoever strikes it
     };
     struct alignas(16) Slot {
         unsigned char st[kind::stateBytes];
@@ -48,7 +50,7 @@ struct Played {
         kind::Ctl c;
         c.op = &op; c.hz = s.hz; c.key = s.hz; c.sr = sr; c.n = n; c.note = s.note;
         c.pos = s.how.hard; c.posY = s.how.place; c.posZ = s.how.body;
-        c.mouth = s.mouth;
+        c.mouth = s.mouth; c.deeds = s.how.deeds;
         return c;
     }
     // force 0..1; hz may lie between two keys; n: the stroke's own number

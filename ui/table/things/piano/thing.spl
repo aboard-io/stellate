@@ -11,6 +11,7 @@ thing piano v2
   knob HAMMER = 50
   knob LOUD = 73
   native prepared-piano
+  strings 36 84
   lays bolt screw eraser felt coin paper chain ball
   faces 270
   stands 274 156 101

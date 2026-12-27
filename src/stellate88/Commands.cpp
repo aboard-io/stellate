@@ -433,9 +433,9 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         for (const auto& h : tabletop::hits(*spec, I(1, -1), D(2, 0), D(3, 16), std::clamp(D(4, 120), 20., 400.), eng->sampleRate(), I(5, -1), true)) { out.push(h.at); out.push(h.note); out.push(double(h.how)); }
         return out;
     }
-    if (cmd == "tabletopHand") { // (track, insert, slot, PLUCK FINGER or MUTE, key, how far along 0..1, how hard 0..1): a hand on the strings of a thing on the Table
+    if (cmd == "tabletopHand") { // (track, insert, slot, PLUCK FINGER or HIT, key, how far along 0..1, how hard 0..1): a hand on the strings of a thing on the Table
         const std::string what = a[3].str("");
-        const int act = what == "PLUCK" ? tabletop::PLUCK : what == "FINGER" ? tabletop::FINGER : -1, track = I(0, -1), slot = I(1, -1), thing = I(2, -1), key = I(4, 60);
+        const int act = what == "PLUCK" ? tabletop::PLUCK : what == "FINGER" ? tabletop::FINGER : what == "HIT" ? tabletop::HIT : -1, track = I(0, -1), slot = I(1, -1), thing = I(2, -1), key = I(4, 60);
         if (act < 0 || track < 0 || track >= numTracks || slot < 0 || slot > 255 || thing < 0 || thing >= tabletop::MOST_THINGS || key < 0 || key > 127) return false;
         command({ C::TableHand, track, slot | thing << 8, act, key << 10 | int(std::clamp(D(5, 0.5), 0., 1.) * 1000), 0, float(std::clamp(D(6, 0.6), 0., 1.)) });
         return true;

@@ -1300,7 +1300,7 @@ void applyTypeDefaults(Op& o, int type) {
     case OP_PIANO: o.pos = 58; o.posY = 66; o.posZ = 60; o.damp = 54; o.snap = 54; break; // (Piano.h: each the table's own; DETUNE 12, dens 50 (the stretch), LID 0 are the defaults the song has)
     case OP_BRASS: o.pos = 90; o.posY = 64; o.posZ = 0; o.damp = 50; o.breath = 0; o.snap = 0; o.cons = 70; break; // (BRASS: Brass.cpp; a trumpet)
     case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break; // (GUITAR: Guitar.cpp; each as the recordings were played, first position)
-    case OP_STRUCK: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; o.cons = 0; break; // (STRUCK: StruckKeys.cpp; each knob's middle is the instrument as measured)
+    case OP_STRUCK: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; o.cons = 0; o.sub = 0; o.breath = 0; o.dens = 50; break; // (STRUCK: StruckKeys.cpp; each knob's middle is the instrument as measured)
     case OP_NET: o.pos = o.posY = o.posZ = 0; break; // (NET: a knob at nothing changes nothing)
     case OP_WILD: o.pos = 90; o.posY = 54; o.posZ = 16; o.dens = 0; o.detune = 40; o.damp = 10; o.cons = 9; o.breath = 10; o.snap = 0; o.sub = 0; break; // (WILD: Shout.cpp; one person says YEAH)
     case OP_HAND: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.cons = 0; o.dens = 0; o.snap = 0; o.sub = 0; break; // (HAND: HandKind.cpp; strokes by key, as they are played)

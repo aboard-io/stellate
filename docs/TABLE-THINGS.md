@@ -52,7 +52,9 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 | `pins` | it holds pegs: `t.pins` in the song, `[step, height]`, 48 at most, and `w.me().pin` in the engine |
 | `pins 0:100 6:50` | and these are in it when it is new, STEP:HEIGHT |
 | `lever 15` | its rod ends so many centimetres beyond its rim, and moves the main dial, or one of the handles, of what stands there. In the engine `leans(w)` says how far, 0 to 100 up or down; the table adds it to the dial at every step |
+| `strings 29 88` | it has strings a finger may pluck and rest on, one to a key, from the lowest key to the highest. Its look has `touch(up, t, only)` (below), and `hand()` in the engine gets PLUCK and FINGER with the key. |
 | `lays bolt screw …` | what one may lay on it, in the engine's order: `lies` in the song, `[what, key, along]`, `w.me().lies` in the engine, `t.lies` in the drawing. Its look has `touch(up, t, only)`, which says what of it is under a finger ([piano-hand.js](../ui/table/piano-hand.js)) |
+| `takes hole "Hole" 2 12 "mm" "…"` | something that can be put in, on or through it, and how much of it: see [An instrument on the Table](#an-instrument-on-the-table) |
 | `faces 270` | how it is turned when it is put there |
 | `prints` | it calls `w.hit()`: what it strikes can be written down as notes on a new track |
 | `only one` | a table has one of these at most |
@@ -201,6 +203,61 @@ two strange presets, and its relatives.
 `start.json`, if there is one, is a whole table that shows it at its best: `{ "id", "name", "from": "TRACK" or "KEYS", "things":
 [{ "slot", "kind", "x", "y", "turn", "set" }], "strings": [[from, end, to, end, level, belt]] }`. It joins the others under
 "Start from". Slots `in` and `out` are the way in and the way out.
+
+## An instrument on the Table
+
+Any instrument the engine models can stand here: a trombone, a cello, a snare drum. The piano was the first. What follows is
+what they share, so that a hammer that was made for one can be used on all of them.
+
+**The body** is drawn at its true size, from the same few numbers the engine has (how long the slide is, where the bell is).
+**The exciter** is drawn too: lips, bow, plectrum, stick. The track's notes play it, and the parts that move are those a player
+would move, where he would move them. **What is done to it** goes into the model as a length, a mass, an opening or a force. It is
+never an effect behind the model.
+
+| What it takes | How it is written in the song | How the engine gets it |
+| --- | --- | --- |
+| **A setting**: the slide held by hand, a mute, how high the water stands, a bell taken off, a peg let loose | a dial | `w.dial(D::WATER)`. It glides, it can be drawn over time, and it has one Undo |
+| **Something put in, on or through it**, as many as twelve: a hole, a dent, marbles, a coin, a brick | `lies`: `[what, how much, where 0 to 100]`, by `tabletop.lay`, `.carry` and `.lift` | `w.me().lies`: `what` in the order of the `takes` lines, `key` how much, `at` where, 0 to 1 |
+| **A blow** | nothing: it is a touch, or a machine's. A hammer of its own that strikes in time is a dial | `struck(w, Blow)`, `hand(w, HIT, …)` |
+| **A knock, a wind, water poured** | as everything on the Table | `knocked`, `blows`, `wetted` |
+
+`takes hole "Hole" 2 12 "mm" "Drilled through the wall."` in `thing.spl` says one thing that can be put there: its name, how much of it
+there can be, the unit and a hint. The menu, the dials of what is there, saving and undo follow from that line. (`lays` is the
+piano's own word for the same list: there the number is a key.)
+
+**A blow** is the same from a machine, a hand and a hammer of the instrument's own: see [A blow](#a-blow-what-a-machine-is-to-an-instrument).
+A machine's comes as `struck(w, blow)`, with its place on the table. A tap of a finger comes as `hand(w, HIT, part, at, how)`: `part` counted as
+the look counts its `grips`. An instrument makes one thing of both. What a blow ruins is wear, and kept as that chapter says. What a person
+put there on purpose (a hole, a dent) is in `lies`, and is still there at the start of each round.
+
+**In the model.** `src/stellate88/Deeds.h` has one plain struct, `Deeds`: how much shorter the bore is, what stands in it and
+where, what shakes the player's lips. `kind::Ctl::deeds` points to it, or to nothing. With nothing the model is, to the last bit, the
+one that the presets play: `tools/engine-same.mjs` holds the build before and the build after against each other, note by note. A model reads what applies to it and ignores the rest.
+
+Parts to start from: `Walls` in `Deeds.h` puts holes, dents and masses on a delay line, whether a tube's or a string's. `Rung.h` is a body that rings
+when it is hit, and `Fizz` in it is air coming up through water. `Played.h` strikes the measured bars, and hands each its `Deeds`. A skin
+(`Struck.h`) takes no `Deeds`: it is given to every blow, so a changed copy of it is the changed drum (`table/Snare.h`). Six stand as examples:
+`Trombone.h`, `Clarinet.h`, `Cello.h`, `Guitar.h`, `Snare.h`, `Marimba.h`. One with a place for each note says where in `spot()`, and another
+machine's mallets then find it.
+
+**What it gives back.** `tell()` for the twelve numbers its picture needs (how far the slide is out, where the bow is), and `more()` for
+many small ones.
+
+**Open to the hand.** `grips(t)`, beside `draw`, lists what can be taken hold of. It is drawn blue, and nothing else is.
+
+    { at: [x, y, z], dial: 'SLIDE', by: [dx, dy, dz] }   pulled along by, the dial goes from 0 to 100
+    { at: [x, y, z], dial: 'BELL', tap: true }           a tap takes it to its next mark
+    { at: [x, y, z], lies: 2, from: [...], to: [...] }   the third thing that lies there: drawn along from-to it moves
+    { at: [x, y, z], part: 0, r: 12 }                    a blow lands here: a tap strikes it. The longer the press, the harder
+
+The nearest one to the finger, as it is seen, gets it. `ui/table/grip-hand.js` does the rest, for every instrument.
+
+Parts that stand nearer to one another on the picture than a fingertip is wide (44 px: pegs, seen from afar) need nothing of their own: the
+first tap on one goes closer until they are apart, and the next takes hold. tests/browser/instruments.mjs taps every such crowd at 390 px.
+
+A grip with `edge: true` is one that is worked while the other hand plays (the clavinet's mute). When the picture is so near that it is outside
+it, it stands at the left edge as a slider, for a second finger. For a thing with keys, what `touch` says of a key may have `vel` (how hard, 1 to 127) and `deep` (cm inside
+its edge: a finger that slides changes keys only when it is well onto the next).
 
 ## The test
 

@@ -72,12 +72,16 @@ const notesOf = (hits, len, as = n => n) => { // (a hit in the last half step is
 };
 const pegged = (/** @type {any} */ t) => !!T.kind(t.kind).pins, hammers = (/** @type {any} */ t) => pegged(t) && !!T.dial(T.kind(t.kind), 'STRIKES'), wheelOf = (/** @type {any} */ c, /** @type {any} */ t = undefined, like = pegged) => { const k = trackOf(c.s, t), s = k < 0 ? null : read(c.s, k); return s?.things.find(like); };
 const wheels = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c) ? ['tabletop.use', { preset: 'drums' }] : null) };
-const strung_ = (/** @type {any} */ t) => !!T.kind(t.kind).lays, laid_ = (/** @type {any} */ t) => strung_(t) && t.lies.length > 0, LAYS = () => T.THINGS.find((/** @type {any} */ k) => k.lays)?.lays || [];
+const strung_ = (/** @type {any} */ t) => !!T.kind(t.kind).lays, laid_ = (/** @type {any} */ t) => strung_(t) && t.lies.length > 0,
+  played_ = (/** @type {any} */ t) => !!T.kind(t.kind).strings, // (a finger rests on a string and plucks it: a piano's, a clavinet's)
+  LAYS = () => [...new Map(T.THINGS.flatMap((/** @type {any} */ k) => (k.lays || []).map((/** @type {string} */ w) => [w, k.takes?.find((/** @type {any} */ q) => q.what === w)?.name || msg('tabletop-lays-' + w)]))).entries()],
+  /** something that may be laid on, or done to, what is there */
+  some_ = (/** @type {any} */ c, /** @type {any} */ r) => { const t = wheelOf(c, undefined, strung_); if (!t) return null; const k = T.kind(t.kind), what = k.lays[Math.floor(r() * k.lays.length)], q = k.takes?.find((/** @type {any} */ x) => x.what === what); return { slot: t.slot, what, key: q ? Math.round(q.lo + (q.hi - q.lo) * r()) : 40 + Math.floor(r() * 40), along: 20 + Math.floor(r() * 60) }; };
 const pianos = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c, undefined, laid_) ? ['tabletop.use', { preset: 'piano-prepared' }] : null) };
 /** a hand on the strings: the engine feels it, and the song does not change @param {string} name @param {any} args @param {(a: any) => number[]} says */
 const hand = (name, args, says) => ({ id: 'tabletop.' + name, args: { ...args, t: 'int?' }, icon, ...pianos, label: () => msg('tabletop-' + name), tip: () => msg('tabletop-' + name + '-tip'),
-  when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.slot == null || !!wheelOf(c, a.t, t => t.slot === a.slot && strung_(t))), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : msg('tabletop-why-no-strings')),
-  gen: (/** @type {any} */ c, /** @type {any} */ r) => { const slot = slotOf(c, strung_); return slot == null ? null : { slot, key: 40 + Math.floor(r() * 40), along: 20 + Math.floor(r() * 60) }; },
+  when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.slot == null || !!wheelOf(c, a.t, t => t.slot === a.slot && played_(t))), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : msg('tabletop-why-no-strings')),
+  gen: (/** @type {any} */ c, /** @type {any} */ r) => { const slot = slotOf(c, played_); return slot == null ? null : { slot, key: 40 + Math.floor(r() * 40), along: 20 + Math.floor(r() * 60) }; },
   run: (/** @type {any} */ c, /** @type {any} */ a) => { const i = /** @type {any} */ (M).hosts?.partOf?.(trackOf(c.s, a.t), 0) ?? -1; if (i < 0 || !M.call) return null; M.start?.(); return Promise.resolve(M.call('tabletopHand', i, 0, a.slot, name.toUpperCase(), ...says(a))).then(() => null); } });
 /** the program's genres that have a drummer */
 const beats = () => { const all = M.band?.genres() || []; if (kept.of !== all) Object.assign(kept, { of: all, list: all.filter((/** @type {any} */ g) => Object.values(M.band.drumsOf(g.name)).some(l => /[^.]/.test(String(l)))) }); return kept.list; };
@@ -176,12 +180,16 @@ C.defs('tabletop', [
   act('slide', { slot: 'int|str', step: 'num', to: 'num', high: 'num?' }, (c, r) => { const t = wheelOf(c); return t?.pins.length ? { slot: t.slot, step: t.pins[0][0], to: t.pins[0][0] + r() * 0.5 } : null; }, wheels),
   act('pins', { slot: 'int', list: 'list' }, () => null, { noGen: true }),
   act('pegs', { wheels: 'any' }, () => null, { noGen: true }),
-  // ---- what lies on a piano's strings
-  act('lay', { slot: 'int', what: 'str', key: 'num', along: 'num' }, (c, r) => ({ slot: slotOf(c, strung_), what: LAYS()[Math.floor(r() * LAYS().length)], key: 40 + Math.floor(r() * 40), along: 20 + Math.floor(r() * 60) }), { ...pianos, opts: () => LAYS().map((/** @type {string} */ w) => ({ label: msg('tabletop-lays-' + w), value: w })) }),
-  act('carry', { slot: 'int', one: 'int', key: 'num?', along: 'num?' }, (c, r) => { const slot = slotOf(c, laid_); return slot == null ? null : { slot, one: 0, key: 40 + Math.floor(r() * 40), along: 20 + Math.floor(r() * 60) }; }, pianos),
+  // ---- what lies on a piano's strings, and what was done to an instrument
+  act('lay', { slot: 'int', what: 'str', key: 'num', along: 'num' }, (c, r) => some_(c, r), { ...pianos, opts: () => LAYS().map(([value, label]) => ({ label, value })) }),
+  act('carry', { slot: 'int', one: 'int', key: 'num?', along: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, laid_), n = some_(c, r); return t && n ? { slot: t.slot, one: 0, along: n.along } : null; }, pianos),
   act('lift', { slot: 'int', one: 'int?' }, c => { const slot = slotOf(c, laid_); return slot == null ? null : { slot, one: 0 }; }, pianos),
   hand('pluck', { slot: 'int', key: 'int', along: 'num', how: 'num?' }, a => [a.key, clamp_(a.along) / 100, clamp_(a.how ?? 60) / 100]),
   hand('finger', { slot: 'int', key: 'int', along: 'num', press: 'num?' }, a => [a.key, clamp_(a.along) / 100, (a.press === 0 ? 0 : clamp_(a.press ?? 60)) / 100]),
+  { ...hand('hit', { slot: 'int', part: 'int?', along: 'num?', how: 'num?' }, a => [a.part ?? 0, clamp_(a.along ?? 50) / 100, clamp_(a.how ?? 60) / 100]),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.slot == null || !!wheelOf(c, a.t, t => t.slot === a.slot)),
+    whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : msg('tabletop-why-not-there')),
+    gen: (/** @type {any} */ c, /** @type {any} */ r) => { const slot = slotOf(c, () => true); return slot == null ? null : { slot, part: 0, along: 50, how: 30 + Math.floor(r() * 60) }; } },
   { id: 'tabletop.pattern', args: { name: 'str', t: 'int?' }, writes: ['tracks'], icon, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-pattern'), tip: () => msg('tabletop-pattern-tip'),
     opts: () => beats().map((/** @type {any} */ g) => ({ label: g.name, value: g.name })),

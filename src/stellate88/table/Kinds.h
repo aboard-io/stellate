@@ -4,16 +4,21 @@
 #include "Airbed.h"
 #include "Ball.h"
 #include "Cam.h"
+#include "Cello.h"
 #include "Chimes.h"
+#include "Clarinet.h"
+#include "Clavinet.h"
 #include "Cog.h"
 #include "Comb.h"
 #include "Fan.h"
 #include "Flywheel.h"
 #include "Geneva.h"
 #include "Gong.h"
+#include "Guitar.h"
 #include "Harp.h"
 #include "Mainspring.h"
 #include "Marbles.h"
+#include "Marimba.h"
 #include "Needleplate.h"
 #include "Pegwheel.h"
 #include "Pendulum.h"
@@ -21,11 +26,13 @@
 #include "Pipes.h"
 #include "Quills.h"
 #include "Singwheel.h"
+#include "Snare.h"
 #include "Springdrum.h"
 #include "Stepgears.h"
 #include "Tape.h"
 #include "TheDrop.h"
 #include "Tongues.h"
+#include "Trombone.h"
 #include "Vibraphone.h"
 
 namespace s88 {
@@ -53,12 +60,47 @@ inline const Solid cam_parts[] = {
     { Solid::BOX, 4.6f, 0.f, 0.f, 3.f, 5.f, 11.f },
     { Solid::BOX, 6.4f, 0.f, 6.6f, 18.2f, 2.4f, 2.4f },
 };
+inline const Solid cello_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 0.f, 15.4f, 2.f },
+    { Solid::CYLINDER, 0.f, 0.f, 2.f, 1.8f, 10.f },
+    { Solid::BOX, 0.f, -1.f, 11.6f, 46.f, 17.4f, 76.f },
+    { Solid::BOX, 0.f, 10.5f, 14.5f, 10.4f, 8.5f, 69.f },
+    { Solid::BOX, 0.f, 4.f, 83.f, 7.f, 14.f, 30.f },
+    { Solid::BOX, 0.f, 0.5f, 111.f, 4.6f, 7.2f, 13.8f },
+    { Solid::BOX, 0.f, 0.8f, 110.8f, 19.f, 3.2f, 7.8f },
+    { Solid::CYLINDER, 0.f, -13.f, 0.f, 1.1f, 89.f },
+    { Solid::BOX, 0.f, -5.f, 86.6f, 6.f, 19.f, 3.f },
+    { Solid::CYLINDER, 52.f, -6.f, 0.f, 5.7f, 2.f },
+    { Solid::CYLINDER, 52.f, -6.f, 0.f, 1.5f, 96.8f },
+    { Solid::BOX, 52.f, -3.5f, 94.2f, 2.4f, 6.6f, 2.6f },
+};
 inline const Solid chimes_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 13.3f, 1.7f },
     { Solid::BOX, -12.2f, 0.f, 0.f, 1.8f, 1.8f, 94.f },
     { Solid::BOX, -4.8f, 0.f, 89.f, 16.4f, 1.8f, 5.2f },
     { Solid::CYLINDER, 0.f, 0.f, 1.7f, 12.5f, 9.f },
     { Solid::CYLINDER, 0.f, 0.f, 10.7f, 10.f, 80.f },
+};
+inline const Solid clarinet_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 0.f, 11.4f, 2.f },
+    { Solid::CYLINDER, 0.f, 0.f, 1.8f, 10.4f, 62.f },
+    { Solid::CYLINDER, -11.4f, 0.f, 0.f, 0.9f, 69.f },
+    { Solid::CYLINDER, -11.4f, 0.f, 68.f, 2.4f, 2.f },
+    { Solid::BOX, -9.4f, 0.f, 64.f, 5.2f, 1.6f, 3.4f },
+    { Solid::CYLINDER, 0.f, -11.f, 0.f, 1.f, 88.4f },
+    { Solid::BOX, 0.f, -7.f, 84.8f, 1.6f, 9.6f, 2.4f },
+    { Solid::CYLINDER, 0.f, 0.f, 62.f, 2.4f, 10.f },
+    { Solid::BOX, 0.f, 3.f, 64.f, 14.4f, 6.f, 8.f },
+    { Solid::BOX, 0.f, 0.f, 69.6f, 8.4f, 8.4f, 14.2f },
+};
+inline const Solid clavinet_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 39.f, 120.f, 6.4f },
+    { Solid::BOX, -11.8f, 0.f, 6.4f, 13.6f, 84.f, 7.4f },
+    { Solid::BOX, 0.f, 0.f, 6.4f, 9.6f, 84.f, 5.6f },
+    { Solid::BOX, 7.f, 0.f, 6.4f, 23.f, 118.f, 4.4f },
+    { Solid::BOX, -7.5f, -50.6f, 6.4f, 24.f, 18.4f, 10.4f },
+    { Solid::BOX, -7.5f, 50.6f, 6.4f, 24.f, 18.4f, 10.4f },
+    { Solid::BOX, 18.9f, 0.f, 6.4f, 1.4f, 120.f, 8.4f },
 };
 inline const Solid cog_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },
@@ -93,6 +135,15 @@ inline const Solid gong_parts[] = {
     { Solid::BOX, 0.f, -36.6f, 92.f, 13.f, 5.f, 12.f },
     { Solid::CYLINDER, 0.f, 33.f, 102.f, 2.6f, 3.2f },
 };
+inline const Solid guitar_parts[] = {
+    { Solid::BOX, 0.f, -2.f, 0.f, 30.f, 20.f, 8.4f },
+    { Solid::CYLINDER, 0.f, -10.f, 0.f, 1.6f, 94.2f },
+    { Solid::BOX, 0.f, -6.f, 88.f, 2.4f, 9.6f, 3.4f },
+    { Solid::BOX, 0.f, 0.f, 6.6f, 38.f, 10.f, 50.f },
+    { Solid::BOX, 0.f, 5.4f, 21.f, 17.6f, 1.6f, 36.f },
+    { Solid::BOX, 0.f, 1.8f, 52.6f, 12.4f, 9.f, 38.f },
+    { Solid::BOX, 0.f, 1.8f, 90.4f, 15.f, 8.f, 17.f },
+};
 inline const Solid harp_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 17.6f, 63.4f, 9.f },
     { Solid::BOX, 0.9f, 0.f, 0.f, 20.2f, 24.f, 12.8f },
@@ -113,6 +164,20 @@ inline const Solid marbles_parts[] = {
     { Solid::BOX, 3.2f, 0.f, 0.f, 4.6f, 8.6f, 28.f },
     { Solid::BOX, 9.5f, 0.f, 16.f, 8.5f, 8.6f, 7.5f },
     { Solid::BOX, 18.8f, 0.f, 11.f, 10.6f, 8.6f, 9.f },
+};
+inline const Solid marimba_parts[] = {
+    { Solid::BOX, 0.f, -1.f, 81.8f, 120.f, 72.f, 6.8f },
+    { Solid::BOX, 0.f, -0.5f, 19.f, 120.f, 20.4f, 66.f },
+    { Solid::BOX, -62.5f, 0.f, 0.f, 4.8f, 40.6f, 84.6f },
+    { Solid::BOX, 62.5f, 0.f, 0.f, 4.8f, 40.6f, 84.6f },
+    { Solid::BOX, 0.f, -2.f, 78.f, 128.f, 37.f, 6.6f },
+    { Solid::BOX, 0.f, 0.f, 11.f, 122.f, 2.6f, 6.f },
+    { Solid::BOX, 0.f, 30.f, 104.8f, 141.f, 2.6f, 3.f },
+    { Solid::BOX, -69.f, 21.5f, 78.4f, 3.f, 20.f, 28.4f },
+    { Solid::BOX, 69.f, 21.5f, 78.4f, 3.f, 20.f, 28.4f },
+    { Solid::BOX, -65.8f, 14.f, 78.4f, 8.6f, 3.4f, 3.4f },
+    { Solid::BOX, 65.8f, 14.f, 78.4f, 8.6f, 3.4f, 3.4f },
+    { Solid::BOX, 64.f, 30.f, 105.f, 4.f, 4.f, 4.f },
 };
 inline const Solid needleplate_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 6.f, 8.8f, 10.6f },
@@ -214,6 +279,15 @@ inline const Solid singwheel_parts[] = {
     { Solid::BOX, 4.2f, 0.f, 0.f, 8.4f, 17.f, 15.f },
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 1.8f, 15.f },
 };
+inline const Solid snare_parts[] = {
+    { Solid::CYLINDER, 0.f, -1.f, 0.f, 21.3f, 60.f },
+    { Solid::CYLINDER, 0.f, 0.f, 57.4f, 19.6f, 17.8f },
+    { Solid::BOX, -19.f, 4.f, 58.8f, 3.f, 2.2f, 6.f },
+    { Solid::CYLINDER, -34.f, 21.f, 0.f, 7.f, 2.6f },
+    { Solid::CYLINDER, -34.f, 21.f, 0.f, 1.5f, 86.f },
+    { Solid::CYLINDER, 34.f, 21.f, 0.f, 7.f, 2.6f },
+    { Solid::CYLINDER, 34.f, 21.f, 0.f, 1.5f, 86.f },
+};
 inline const Solid springdrum_parts[] = {
     { Solid::BOX, -11.9f, 0.f, 0.f, 12.6f, 18.6f, 19.6f },
     { Solid::BOX, 5.6f, 0.f, 7.f, 23.f, 5.f, 6.f },
@@ -257,6 +331,18 @@ inline const Solid tongues_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 8.f, 10.2f, 2.8f },
     { Solid::CYLINDER, 0.f, 0.f, 9.f, 1.8f, 5.f },
 };
+inline const Solid trombone_parts[] = {
+    { Solid::BOX, 7.5f, 0.f, 0.f, 67.f, 36.f, 142.f },
+    { Solid::BOX, 23.9f, 0.f, 141.f, 2.4f, 36.4f, 2.4f },
+    { Solid::BOX, -9.5f, -7.f, 141.f, 7.4f, 15.4f, 36.f },
+    { Solid::BOX, -11.5f, 0.f, 141.f, 12.8f, 3.f, 29.f },
+    { Solid::BOX, -16.f, 0.f, 140.8f, 9.4f, 9.4f, 21.2f },
+    { Solid::BOX, 0.f, 0.f, 141.f, 17.6f, 3.f, 36.f },
+    { Solid::BOX, -4.6f, -2.2f, 158.f, 5.2f, 4.8f, 5.2f },
+    { Solid::BOX, 23.4f, 0.f, 141.f, 4.8f, 6.8f, 9.4f },
+    { Solid::BOX, 38.8f, 13.f, 141.f, 8.8f, 6.f, 13.6f },
+    { Solid::CYLINDER, 41.6f, 13.f, 0.f, 1.f, 146.f },
+};
 inline const Solid vibraphone_parts[] = {
     { Solid::BOX, 0.f, 0.f, 66.f, 37.5f, 38.f, 14.2f },
     { Solid::BOX, 0.f, 0.f, 5.f, 6.4f, 34.f, 61.f },
@@ -265,7 +351,7 @@ inline const Solid vibraphone_parts[] = {
     { Solid::BOX, 17.2f, 0.f, 0.f, 2.f, 30.f, 66.f },
     { Solid::CYLINDER, 21.6f, 0.f, 60.f, 2.8f, 14.f },
 };
-constexpr int KINDS = 28;
+constexpr int KINDS = 35;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -273,8 +359,14 @@ inline const Kind KIND[KINDS] = {
       ball_parts, 5, []() -> Thing* { return new Ball(); } },
     { "cam", dials::cam::LIST, 7, 18.f, 18.f, 12.f, 900.f, 0, 1,
       cam_parts, 2, []() -> Thing* { return new Cam(); }, { 3.6f, 12.6f, 0.f, 0, 3u, false, false, 6.6f } },
+    { "cello", dials::cello::LIST, 11, 116.f, 44.f, 126.f, 4000.f, 1, 1,
+      cello_parts, 12, []() -> Thing* { return new Cello(); } },
     { "chimes", dials::chimes::LIST, 8, 27.f, 27.f, 95.f, 4200.f, 0, 1,
       chimes_parts, 5, []() -> Thing* { return new Chimes(); } },
+    { "clarinet", dials::clarinet::LIST, 7, 26.f, 24.f, 90.f, 9000.f, 1, 1,
+      clarinet_parts, 10, []() -> Thing* { return new Clarinet(); } },
+    { "clavinet", dials::clavinet::LIST, 10, 39.f, 120.f, 16.f, 31000.f, 0, 1,
+      clavinet_parts, 7, []() -> Thing* { return new Clavinet(); } },
     { "cog", dials::cog::LIST, 1, 9.f, 9.f, 14.f, 260.f, 0, 0,
       cog_parts, 0, []() -> Thing* { return new Cog(); }, { 3.6f, 14.f, 0.f, 0, 0u, false, false, 9.2f } },
     { "comb", dials::comb::LIST, 11, 36.f, 18.f, 15.f, 2100.f, 0, 1,
@@ -287,6 +379,8 @@ inline const Kind KIND[KINDS] = {
       geneva_parts, 3, []() -> Thing* { return new Geneva(); }, { 3.6f, 13.f, 0.f, 0, 7u, false, true, 9.2f } },
     { "gong", dials::gong::LIST, 9, 30.f, 73.f, 105.f, 60000.f, 0, 1,
       gong_parts, 8, []() -> Thing* { return new Gong(); } },
+    { "guitar", dials::guitar::LIST, 11, 39.f, 24.f, 108.f, 3000.f, 1, 1,
+      guitar_parts, 7, []() -> Thing* { return new Guitar(); } },
     { "harp", dials::harp::LIST, 17, 20.f, 66.f, 14.f, 2100.f, 1, 1,
       harp_parts, 5, []() -> Thing* { return new Harp(); } },
     { "in", nullptr, 0, 14.f, 12.f, 20.f, 1800.f, 0, 1,
@@ -295,6 +389,8 @@ inline const Kind KIND[KINDS] = {
       mainspring_parts, 1, []() -> Thing* { return new Mainspring(); }, { 3.6f, 6.f, 10.f, -1, 0u, true, false, 9.2f } },
     { "marbles", dials::marbles::LIST, 14, 60.f, 18.f, 29.f, 2600.f, 0, 1,
       marbles_parts, 6, []() -> Thing* { return new Marbles(); }, { 3.6f, 15.f, 0.f, 0, 63u, false, true, 6.6f } },
+    { "marimba", dials::marimba::LIST, 5, 142.f, 76.f, 112.f, 26000.f, 1, 1,
+      marimba_parts, 12, []() -> Thing* { return new Marimba(); } },
     { "needleplate", dials::needleplate::LIST, 7, 18.f, 18.f, 17.f, 1600.f, 1, 1,
       needleplate_parts, 1, []() -> Thing* { return new Needleplate(); }, { 3.6f, 6.f, 0.f, 0, 0u, false, false, 9.2f } },
     { "out", nullptr, 0, 9.f, 6.f, 5.f, 600.f, 1, 0,
@@ -311,6 +407,8 @@ inline const Kind KIND[KINDS] = {
       quills_parts, 7, []() -> Thing* { return new Quills(); } },
     { "singwheel", dials::singwheel::LIST, 10, 30.f, 17.f, 15.f, 1700.f, 0, 1,
       singwheel_parts, 2, []() -> Thing* { return new Singwheel(); }, { 3.6f, 12.f, 0.f, 0, 1u, false, false, 4.5f } },
+    { "snare", dials::snare::LIST, 8, 84.f, 46.f, 88.f, 5000.f, 1, 1,
+      snare_parts, 7, []() -> Thing* { return new Snare(); } },
     { "springdrum", dials::springdrum::LIST, 7, 46.f, 20.f, 20.f, 1700.f, 1, 1,
       springdrum_parts, 4, []() -> Thing* { return new Springdrum(); } },
     { "stepgears", nullptr, 0, 33.f, 31.f, 29.f, 2600.f, 0, 0,
@@ -321,6 +419,8 @@ inline const Kind KIND[KINDS] = {
       the_drop_parts, 9, []() -> Thing* { return new TheDrop(); } },
     { "tongues", dials::tongues::LIST, 9, 28.f, 28.f, 14.f, 2300.f, 0, 1,
       tongues_parts, 4, []() -> Thing* { return new Tongues(); } },
+    { "trombone", dials::trombone::LIST, 9, 86.f, 38.f, 178.f, 220000.f, 1, 1,
+      trombone_parts, 10, []() -> Thing* { return new Trombone(); } },
     { "vibraphone", dials::vibraphone::LIST, 12, 38.f, 48.f, 80.f, 9000.f, 0, 1,
       vibraphone_parts, 6, []() -> Thing* { return new Vibraphone(); } },
 };

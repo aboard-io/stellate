@@ -289,6 +289,42 @@ push(presets, patch({
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
 }))
 
+# Its two pickups, its four tone switches and its mute, set for funk (docs/STRUCK.md, "The clavinet's parts")
+push(presets, patch({
+  name: "Biting clav", cat: "Keys", group: "Harpsichord and clav", tags: ["hammer"],
+  about: "Both pickups with the warm switch up: thick, with an edge that bites when hit hard.",
+  patch: {
+    filter: 0, slop: 0, gain: 4,
+    player: 50, handling: 20,
+    ops: [{type: "STRUCK", wave: 3, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 55, cons: 60, sub: 53, breath: 0, dens: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# The two pickups against each other: what they hear alike is gone, the hollow rest stays.
+push(presets, patch({
+  name: "Hollow clav", cat: "Keys", group: "Harpsichord and clav", tags: ["hammer"],
+  about: "The two pickups against each other: thin, hollow and sharp.",
+  patch: {
+    filter: 0, slop: 0, gain: 7,
+    player: 50, handling: 20,
+    ops: [{type: "STRUCK", wave: 3, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 90, sub: 0, breath: 0, dens: 50}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# The mute part of the way in, the tip a little old.
+push(presets, patch({
+  name: "Muted clav", cat: "Keys", group: "Harpsichord and clav", tags: ["hammer"],
+  about: "The mute a third of the way in: short, round notes for fast figures.",
+  patch: {
+    filter: 0, slop: 0, gain: 6,
+    player: 50, handling: 20,
+    ops: [{type: "STRUCK", wave: 3, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 70, cons: 0, sub: 59, breath: 34, dens: 62}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
 # A harpsichord modelled: a quill draws the string aside and slips off, one loudness for every touch. 4 FOOT adds the octave strings.
 push(presets, patch({
   name: "Harpsichord, model", cat: "Keys", group: "Harpsichord and clav", tags: ["pluck"],

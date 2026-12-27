@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9555,
+ "count": 9561,
  "strings": [
   {
    "id": "001698d357",
@@ -6799,7 +6799,7 @@
    "id": "1a9b0dccec",
    "text": "Tonewheels driven hard into one valve amplifier and one turning speaker. The wheel speeds the speaker up.",
    "at": [
-    "presets/keys:460 map:about"
+    "presets/keys:496 map:about"
    ]
   },
   {
@@ -8790,7 +8790,7 @@
    "id": "21d64db23b",
    "text": "Every drawbar out over a recorded church organ.",
    "at": [
-    "presets/keys:308 map:about"
+    "presets/keys:344 map:about"
    ]
   },
   {
@@ -8949,7 +8949,7 @@
    "id": "22401a9926",
    "text": "A recorded piano played back in grains that hold as long as the key.",
    "at": [
-    "presets/keys:622 map:about"
+    "presets/keys:658 map:about"
    ]
   },
   {
@@ -10746,7 +10746,7 @@
    "id": "28a40472a7",
    "text": "Bent cosines struck like a small digital piano.",
    "at": [
-    "presets/keys:609 map:about"
+    "presets/keys:645 map:about"
    ]
   },
   {
@@ -11148,7 +11148,7 @@
    "id": "2a168df1c8",
    "text": "A recorded accordion with a light tremolo.",
    "at": [
-    "presets/keys:528 map:about"
+    "presets/keys:564 map:about"
    ]
   },
   {
@@ -19885,7 +19885,7 @@
    "id": "49d625dda2",
    "text": "A quill slips off the string, one loudness for every touch.",
    "at": [
-    "presets/keys:295 map:about"
+    "presets/keys:331 map:about"
    ]
   },
   {
@@ -23359,7 +23359,7 @@
    "id": "56928ae3d3",
    "text": "A chain of waves, one after another, in time.",
    "at": [
-    "presets/keys:638 map:about"
+    "presets/keys:674 map:about"
    ]
   },
   {
@@ -24592,6 +24592,13 @@
    "text": "Drag LOW A all the way down, then bring LOW B up.",
    "at": [
     "studios/dj:46 djstep(ask)"
+   ]
+  },
+  {
+   "id": "5b367c2ab2",
+   "text": "The mute part of the way in, quick figures into an amplifier starting to break up.",
+   "at": [
+    "presets/chains:79 map:about"
    ]
   },
   {
@@ -28107,6 +28114,13 @@
    ]
   },
   {
+   "id": "673629aba5",
+   "text": "The mute a third of the way in: short, round notes for fast figures.",
+   "at": [
+    "presets/keys:319 map:about"
+   ]
+  },
+  {
    "id": "67383e3b1b",
    "text": "Rupak: a cycle of 7 beats, 3 + 2 + 2.",
    "at": [
@@ -29771,6 +29785,13 @@
    "text": "Speakers of English make some syllables louder, longer and higher than others. That is stress, and here strong and weak take turns.",
    "at": [
     "studios/words-stress:11 beating(recap)"
+   ]
+  },
+  {
+   "id": "6d3138cba2",
+   "text": "The two pickups against each other: thin, hollow and sharp.",
+   "at": [
+    "presets/keys:307 map:about"
    ]
   },
   {
@@ -34515,7 +34536,7 @@
    "text": "Free reeds in a wooden box.",
    "at": [
     "presets/models:50 map:about",
-    "presets/keys:584 map:about"
+    "presets/keys:620 map:about"
    ]
   },
   {
@@ -35768,7 +35789,7 @@
    "id": "830404d4db",
    "text": "Ranks of pipes; STOPS goes from one soft flute to the full organ.",
    "at": [
-    "presets/keys:478 map:about"
+    "presets/keys:514 map:about"
    ]
   },
   {
@@ -36793,7 +36814,7 @@
    "id": "86c301fd17",
    "text": "Tonewheels on a full set of drawbars, the speaker turning slowly.",
    "at": [
-    "presets/keys:435 map:about"
+    "presets/keys:471 map:about"
    ]
   },
   {
@@ -37776,6 +37797,13 @@
    ]
   },
   {
+   "id": "8a7ca41567",
+   "text": "Both pickups into a wah that opens as you dig in, then a small amplifier at its edge.",
+   "at": [
+    "presets/chains:57 map:about"
+   ]
+  },
+  {
    "id": "8a973e7686",
    "text": "A felt hammer on a string, its bridge and soundboard after it.",
    "at": [
@@ -38599,7 +38627,7 @@
    "id": "8d251b88e5",
    "text": "A recorded harmonica over a reed wave, played as a melodica.",
    "at": [
-    "presets/keys:490 map:about"
+    "presets/keys:526 map:about"
    ]
   },
   {
@@ -38781,7 +38809,7 @@
    "id": "8db037efc4",
    "text": "Seventeen bamboo pipes round a cup, played in still clusters that breathe in and out.",
    "at": [
-    "presets/keys:672 map:about"
+    "presets/keys:708 map:about"
    ]
   },
   {
@@ -38810,7 +38838,7 @@
    "id": "8dd174bb91",
    "text": "Tonewheels and a rotary speaker, from braked through slow to fast.",
    "at": [
-    "presets/keys:424 map:about"
+    "presets/keys:460 map:about"
    ]
   },
   {
@@ -38983,7 +39011,7 @@
    "id": "8e745247f1",
    "text": "The low drawbars with a click at the front.",
    "at": [
-    "presets/keys:323 map:about"
+    "presets/keys:359 map:about"
    ]
   },
   {
@@ -42513,7 +42541,7 @@
    "id": "9ac5b3be4f",
    "text": "The Lao mouth organ: rows of bamboo pipes, a buzzing chord that never stops for breath.",
    "at": [
-    "presets/keys:682 map:about"
+    "presets/keys:718 map:about"
    ]
   },
   {
@@ -42603,7 +42631,7 @@
    "text": "Brass tongues and the player's mouth.",
    "at": [
     "presets/models:48 map:about",
-    "presets/keys:573 map:about"
+    "presets/keys:609 map:about"
    ]
   },
   {
@@ -43374,7 +43402,7 @@
    "id": "9e6e63d118",
    "text": "A recorded reed organ over a reed wave.",
    "at": [
-    "presets/keys:509 map:about"
+    "presets/keys:545 map:about"
    ]
   },
   {
@@ -44088,7 +44116,7 @@
    "id": "a0edfd7f18",
    "text": "A recorded tonewheel organ, overdriven.",
    "at": [
-    "presets/keys:338 map:about"
+    "presets/keys:374 map:about"
    ]
   },
   {
@@ -44255,6 +44283,13 @@
    "text": "Range",
    "at": [
     "pictures/80-radar:9 slider(label)"
+   ]
+  },
+  {
+   "id": "a16f9d24b7",
+   "text": "The pickups against each other, a slow phaser turning through what is left.",
+   "at": [
+    "presets/chains:68 map:about"
    ]
   },
   {
@@ -46596,7 +46631,7 @@
    "id": "aa0aa058d2",
    "text": "Two squares an octave apart: a small transistor organ.",
    "at": [
-    "presets/keys:408 map:about"
+    "presets/keys:444 map:about"
    ]
   },
   {
@@ -46633,7 +46668,7 @@
    "id": "aa3afe5f4e",
    "text": "A sync lead through drive and a doubler, an echo into a long hall.",
    "at": [
-    "presets/chains:57 map:about"
+    "presets/chains:92 map:about"
    ]
   },
   {
@@ -50741,7 +50776,7 @@
    "text": "Free reeds blown from a keyboard.",
    "at": [
     "presets/models:52 map:about",
-    "presets/keys:597 map:about"
+    "presets/keys:633 map:about"
    ]
   },
   {
@@ -50981,7 +51016,7 @@
    "id": "ba0a61293d",
    "text": "Two banks of steel tongues, a little apart.",
    "at": [
-    "presets/keys:545 map:about"
+    "presets/keys:581 map:about"
    ]
   },
   {
@@ -52722,7 +52757,7 @@
    "id": "c05802e220",
    "text": "The modelled electric bass through an amplifier and a fifteen-inch speaker.",
    "at": [
-    "presets/chains:100 map:about"
+    "presets/chains:135 map:about"
    ]
   },
   {
@@ -54790,7 +54825,7 @@
    "id": "c7eb1045f9",
    "text": "Four operators standing for four drawbars.",
    "at": [
-    "presets/keys:365 map:about"
+    "presets/keys:401 map:about"
    ]
   },
   {
@@ -54907,7 +54942,7 @@
    "id": "c84fe8b1ac",
    "text": "An analog cube five voices wide, a deep ensemble into a long shimmer.",
    "at": [
-    "presets/chains:71 map:about"
+    "presets/chains:106 map:about"
    ]
   },
   {
@@ -56435,7 +56470,7 @@
    "id": "cdf38afa7e",
    "text": "A recorded breath for the attack, a saw for the note.",
    "at": [
-    "presets/keys:654 map:about"
+    "presets/keys:690 map:about"
    ]
   },
   {
@@ -57699,6 +57734,13 @@
    "text": "The numbers are intervals. Each tells you how far apart the two pitches are.",
    "at": [
     "courses/counterpoint:46 card(text)"
+   ]
+  },
+  {
+   "id": "d26042b3e1",
+   "text": "Both pickups with the warm switch up: thick, with an edge that bites when hit hard.",
+   "at": [
+    "presets/keys:295 map:about"
    ]
   },
   {
@@ -59962,7 +60004,7 @@
    "id": "da638ab894",
    "text": "A recorded pipe organ that fades in its room.",
    "at": [
-    "presets/keys:387 map:about"
+    "presets/keys:423 map:about"
    ]
   },
   {
@@ -63371,7 +63413,7 @@
    "id": "e69aca1ab3",
    "text": "Three low drawbars, and a third harmonic that strikes and is gone.",
    "at": [
-    "presets/keys:447 map:about"
+    "presets/keys:483 map:about"
    ]
   },
   {
@@ -64734,7 +64776,7 @@
    "id": "eb28bf0a0f",
    "text": "Two tongues an octave apart and no tremolo.",
    "at": [
-    "presets/keys:557 map:about"
+    "presets/keys:593 map:about"
    ]
   },
   {
@@ -66520,7 +66562,7 @@
    "id": "f1f388a6df",
    "text": "A recorded drawbar organ with more drawbars over it.",
    "at": [
-    "presets/keys:350 map:about"
+    "presets/keys:386 map:about"
    ]
   },
   {
@@ -67166,7 +67208,7 @@
    "id": "f407db70f8",
    "text": "A big kit, compressed hard, in a gated reverb and a big room.",
    "at": [
-    "presets/chains:85 map:about"
+    "presets/chains:120 map:about"
    ]
   },
   {
