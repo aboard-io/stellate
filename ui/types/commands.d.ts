@@ -79,7 +79,8 @@ interface FrontPlace { track?: number; pattern?: number | null; pad?: number; op
 /** something to do now, and why; ask: the arguments that only a person can give */
 interface CommandHint { command: string; args?: CommandArgs; ask?: string[]; why: string }
 /** what was asked for from outside, refused or done (C.heard) */
-interface CommandAsked { front?: Required<FrontPlace>; step?: Op; command: string; args: CommandArgs; ok: boolean; changed: boolean; why?: string; said?: string; back?: boolean }
+interface CommandTrack { id: number; name: string; slots: number }
+interface CommandAsked { tracks?: CommandTrack[]; front?: Required<FrontPlace>; step?: Op; command: string; args: CommandArgs; ok: boolean; changed: boolean; why?: string; said?: string; back?: boolean }
 /** how a command ended (C.run): no is never without why; try: what would make it possible, or the names nearest to it */
 interface CommandAnswer { ok: boolean; changed: boolean; said?: string; why?: string; try?: [string, CommandArgs][]; gave?: any }
 /** the help of the command-graph package (ui/lib/command-graph/index.d.ts has it whole) */
@@ -202,6 +203,7 @@ interface ControlDesc {
 declare var S88C: S88CApi;
 /** the settings in words (ui/os/doc/settings.js): what each is called, its group, its choices, how it is turned and how it reads */
 interface S88SettingsApi {
+  patchLabel(k: string, patch?: any): string; filterKey(n: string): string; shapeName(type: number): string;
   nice(s: any): string; word(k: any): string; WORDS: Record<string, string>; LISTS: Record<string, (o?: any) => any>; OPS: Record<string, string>; OPL: Record<string, () => any>;
   MODS: Record<string, Record<string, string>>; BY: Record<string, Record<string, string>>; kindOf(path: (string | number)[]): Record<string, string>;
   layer(op: any): { top: string[]; own: string[]; says: Record<string, any> };

@@ -85,7 +85,11 @@ and the SPL text. `macro.delete` takes the name.
 
 `here.track`, `here.notes` and `here.section` give the current track, chosen note indices and
 section. `here.tracks["BASS"]` finds a track by name. The name must be unique.
-`C.heard(f, true)` includes the selection before each command as `front` and the last
+`here.trackIds` lists the open document's track identities in order. A script can save
+`let chosen = here.trackIds[here.track]` and find the same track after a move with
+`index(here.trackIds, chosen)`. These numbers are local to one document.
+`C.heard(f, true)` includes the selection before each command as `front`, the tracks'
+identities, names and insert counts at that point as `tracks`, and the last
 operation it recorded as `step`. The same operation comes back to document listeners
 on Undo and Redo, even after several edits have become one step.
 

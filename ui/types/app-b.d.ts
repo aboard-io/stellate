@@ -753,6 +753,10 @@ interface Window {
   };
 }
 interface MacroStep {
+  tracks: CommandTrack[];
+  added?: number;
+  after?: number[];
+  label?: string;
   id: string;
   args: CommandArgs;
   front: Required<FrontPlace>;
