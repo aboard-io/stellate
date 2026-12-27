@@ -2,7 +2,7 @@
 // attacks in the free field, before any wall can return the sound.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { table, SR, same } from './harness.mjs';
+import { table, SR, same, change } from './harness.mjs';
 import { band, play } from './room.test.mjs';
 
 async function capture(kind, turn, mics, walls, blocks = [128]) {
@@ -70,4 +70,47 @@ test('the first piano arrival follows the nearer soundboard patch when turned', 
     const expected=turn ? 122-Math.hypot(38,122) : Math.hypot(38,160)-160;
     assert(l>=0 && r>=0 && Math.abs(cm-expected)<1,JSON.stringify({turn,cm,expected}));
   }
+});
+
+test('a quiet snare still reaches the pair by the far wall after 78 metres',async()=>{
+  const go=async LOSS=>{
+    // The screen touches only the two legs of the distant wall reflection.
+    const s=table([['snare',-1900,0,{LOUD:0,RING:0}],['baffle',1800,0,{LOSS}]],[],{
+      from:'KEYS',mics:[[-1900,60,72],[-1900,90,72]],
+      room:{w:4000,d:4000,h:1500,mix:100,walls:'STONE'}});
+    return (await play(band(s,[{slot:0,notes:[[0,38,1,5]]}]))).render(.28);
+  };
+  const open=await go(0), shut=await go(100);
+  const first=open.L.findIndex(v=>Math.abs(v)>1e-8);
+  const far=open.L.findIndex((v,i)=>Math.abs(v-shut.L[i])>1e-8);
+  assert(first>=0 && Math.abs((far-first)*34300/SR+60-Math.hypot(7800,60))<10,{first,far});
+});
+
+test('a ray parallel to the screen can still pass through its padding',async()=>{
+  const go=async (y,LOSS)=>{
+    const s=table([['snare',-110,0],['baffle',0,y,{LOSS},90]],[],{
+      from:'KEYS',mics:[[110,0,72],[110,-30,72]],
+      room:{w:4000,d:4000,h:1500,mix:100,walls:'WOOD'}});
+    const b=(await play(band(s,[{slot:0,notes:[[0,38,1,110]]}]))).render(.009);
+    return Math.max(...b.L.map(Math.abs));
+  };
+  const bare=await go(2,0);
+  assert(bare>1e-4 && await go(2,100)<.1*bare);
+  assert(Math.abs(await go(5,100)-bare)<1e-6);
+});
+
+test('moving a silent rack leaves the walls still, a screen crosses north by one degree',async()=>{
+  const state=(x,turn)=>table([['snare',-110,0],['baffle',0,0,{LOSS:100},turn],['rack',x,180]],[],{
+    from:'KEYS',mics:[[110,0,72],[110,-30,72]],
+    room:{w:800,d:600,h:320,mix:100,walls:'STONE'}});
+  const go=async (x,turn)=>{
+    const e=await play(band(state(100,359),[{slot:0,notes:[[0,38,1,110]]}]));
+    e.render(.02);
+    change(e,state(x,turn));
+    return e.render(.4);
+  };
+  const still=await go(100,359);
+  same(still,await go(500,359));
+  // Both positions block the direct path. Turning the long way exposes it.
+  same(still,await go(100,0),1e-6);
 });

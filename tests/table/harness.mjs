@@ -17,14 +17,14 @@ for (const f of ['model.js', 'os/doc/ops.js', 'os/doc/names.js', 'os/music/autom
 export const T = ctx.S88Tabletop, M = ctx.S88, H = ctx.S88Hosts, E = ctx.S88Edits, SR = 48000;
 const base = resolve(process.env.S88_ENGINE_DIR || ui(''), 's88engine'), S88Engine = require(base + '.js'), wasmBinary = readFileSync(base + '.wasm');
 
-export async function engine(block = 128) {
+export async function engine(block = 128, rate = SR) {
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
-  m._s88_init(SR, 512);
+  m._s88_init(rate, 512);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
   /** so many seconds of it: { L, R, ms }, ms how long the engine took. blocks: the sizes it is asked for, in turn */
   const render = (secs, blocks = [block]) => {
-    const n = Math.round(secs * SR), L = new Float32Array(n), R = new Float32Array(n); let ms = 0;
+    const n = Math.round(secs * rate), L = new Float32Array(n), R = new Float32Array(n); let ms = 0;
     for (let at = 0, k = 0; at < n; ++k) {
       const b = Math.min(blocks[k % blocks.length], n - at), t = process.hrtime.bigint(); m._s88_process(b); ms += Number(process.hrtime.bigint() - t) / 1e6;
       const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2; L.set(m.HEAPF32.subarray(l, l + b), at); R.set(m.HEAPF32.subarray(r, r + b), at); at += b;

@@ -4,7 +4,19 @@ thing plate v1
   native plate
   stands 38 166 114
   weighs 46300
-  solid box 0 0 14 12 150 90
+  solid box 0 0 14 0.1 150 90
+  # Four spring hangers. The rear felt and front carriages have separate travel envelopes.
+  solid box 0 -76 14.3 1.4 4 1.4
+  solid box 0 76 14.3 1.4 4 1.4
+  solid box 0 -76 102.3 1.4 4 1.4
+  solid box 0 76 102.3 1.4 4 1.4
+  solid box -1.8 0 25.5 3.5 138 67
+  solid box -3.3 0 28 2.5 160 2
+  solid box -3.3 0 88 2.5 160 2
+  solid box 2.9 0 75.4 3.8 154 5
+  solid box 2.9 0 55.6 3.8 154 5
+  solid box 2.9 0 36.7 3.8 154 5
+  solid box 3.4 0 16.4 1.5 154 1.2
   solid box 0 -80 0 6 6 114
   solid box 0 80 0 6 6 114
   solid box 0 0 108 6 154 6

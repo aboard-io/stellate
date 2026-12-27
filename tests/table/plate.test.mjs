@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {standard, table, start, peak, rms, same, SR, T} from './harness.mjs';
+import {standard, table, start, peak, rms, same, SR, T, H, engine, db} from './harness.mjs';
 import {band, play} from './room.test.mjs';
 
-standard('plate');
+// A seek cannot replay the track audio that drove the sheet. Check its free tail separately.
+standard('plate',{air:true});
 
 async function driven(set, wired=true) {
+  // A zero send to Way out isolates the pickups from the dry snare.
   const s=table([['snare',-110,0],['plate',0,0,set],['out',110,0]],
-    [...(wired?[[0,0,1,0,65]]:[]),[1,0,2,0,90]],{from:'KEYS',chosen:0,cloth:1});
+    [...(wired?[[0,0,1,0,65]]:[]),[1,0,2,0,90],[0,0,2,0,0]],{from:'KEYS',chosen:0,cloth:1});
   return (await start(s,{notes:[[0,38,1,110]]})).render(1);
 }
 
@@ -36,4 +38,73 @@ test('Steel and felt loads both players and retains all placements and connectio
   const a=await go([128]);
   assert(rms(a)>.001 && peak(a)<2);
   same(a,await go([11,73,128,49]),2e-6);
+});
+
+for (const rate of [44100,48000,96000]) for (const distance of [0,40,100,400]) {
+  test(`open plate feedback dies at ${rate} Hz, ${distance ? distance+' cm facing' : 'own pickup'}`,async()=>{
+    const set={DAMP:0,HEARS:100,DRIVE:100};
+    const state=table([['plate',0,0,set],distance?['plate',distance,0,set,180]:['out',100,0]],
+      distance?[]:[[0,0,1,0]],{from:'KEYS',bars:8});
+    const players=(distance?[0,1]:[0]).map(slot=>({slot,notes:[[0,60,1,12]]}));
+    const song=H.expand(band(state,players,{bpm:100}),false);
+    if (!distance) {
+      // The editor rejects a self-wire. Exercise the native reader directly.
+      const insert=song.tracks[0].inserts[0], spec=JSON.parse(insert.tabletop);
+      spec.strings.push([0,0,0,0,100,0]);
+      insert.tabletop=JSON.stringify(spec);
+    }
+    const e=await engine(128,rate);
+    assert.equal(e.call('setSong',JSON.stringify(song)),true);
+    e.call('transport',{mode:'SONG'}); e.call('play');
+    const first=e.render(1), middle=e.render(3), last=e.render(4);
+    const a=rms(first), b=rms(middle,2*rate), c=rms(last,3*rate);
+    assert(a>1e-5 && b<a*.2 && c<a*.005,[a,b,c].map(db).join(', '));
+    assert(Math.max(peak(first),peak(middle),peak(last))<.5);
+  });
+}
+
+test('a send keeps the snare on its stand and in the pair, Way out bypasses pair mix',async()=>{
+  const p=T.START.find(p=>p.id==='plate-room');
+  const render=async (mix,mute,drive,level)=>{
+    const s=T.state({...p,room:{...p.room,mix}});
+    T.at(s,1).set.DRIVE=drive;
+    return (await play(band(s,[{...p.players[0],more:{level}}],{room:{mute}}))).render(1);
+  };
+  assert(rms(await render(0,1,100,80))>.001);
+  assert(rms(await render(100,0,0,0))>.001);
+  const wire=await render(0,0,100,0);
+  assert(rms(wire)>.001);
+  const both=await render(100,0,100,0), dry=await render(100,0,0,0);
+  for (const k of ['L','R']) both[k].forEach((v,i)=>both[k][i]=v-dry[k][i]);
+  same(wire,both,2e-6);
+});
+
+test('a freely struck sheet repeats exactly across block boundaries and comes to rest',async()=>{
+  const s=table([['plate',0,0,{DAMP:0}],['out',110,0]],[[0,0,1,0]],{from:'KEYS',chosen:0,bars:8});
+  const go=()=>start(s,{notes:[[0,52,1,120],[1,68,1,30]],bpm:100});
+  const a=await go(), b=await go();
+  const first=a.render(2);
+  assert(peak(first)>.01);
+  same(first,b.render(2,[11,73,128,49]));
+  a.render(11);
+  assert.equal(peak(a.render(.2)),0);
+});
+
+test('the plate and cabinet read from left to right when facing +X',async()=>{
+  const {drawn,Stand}=await import('./drawn.mjs');
+  const magnets=drawn('plate').filter(p=>p.name==='magnet');
+  for(const [j,dial] of ['LEFT','DRIVER','RIGHT'].entries()){
+    const zs=magnets[j].points.map(p=>p[2]), z=(Math.min(...zs)+Math.max(...zs))/2;
+    const d=T.dial(T.kind('plate'),dial);
+    assert(Math.abs(z-(75-1.5*T.meant(d,d.rest)))<.001);
+  }
+  const rack=Stand.LOOKS.rack, knob=rack.shapes(Stand.K).knob;
+  const xs=knob.v.filter((_,i)=>i%8===0);
+  assert(Math.abs(Math.min(...xs))<.001 && Math.abs(Math.max(...xs)-2.3)<.001);
+  const ticks=[];
+  rack.draw({part:(name,m,c,pos)=>{if(name==='tick') ticks.push(pos);}},
+    {px:10,units:[{p:[0,50],mix:100}]});
+  assert.equal(ticks.length,3);
+  assert(ticks[0].z>5 && ticks[1].z>ticks[2].z);
+  assert(ticks[0].roll>0 && ticks[2].roll<0 && ticks.every(t=>!t.tip));
 });

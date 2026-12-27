@@ -67,12 +67,18 @@ struct Put {
     float arm() const { return std::max(kind->gear.reach, rim()); } // how far out what stands at its rim is: a small wheel has a long arm
     float rim() const { return steps() * kind->gear.step * 0.15915494f; }
 
+    // All rays through a turning screen share the same basis.
+    mutable float angle = 0, c = 1, s = 0;
+    void orient() const {
+        if (angle == turn) return;
+        angle = turn; c = s88m::cos(turn); s = s88m::sin(turn);
+    }
     Vec local(Vec p) const {
-        const float c = s88m::cos(turn), s = s88m::sin(turn);
+        orient();
         return { (p.x - x) * c + (p.y - y) * s, (p.y - y) * c - (p.x - x) * s, p.z };
     }
     Vec place(Vec p) const { // (and back: from its own centimetres to the table's)
-        const float c = s88m::cos(turn), s = s88m::sin(turn);
+        orient();
         return { x + p.x * c - p.y * s, y + p.x * s + p.y * c, p.z };
     }
     Contact touch(const Loose& q) const {
@@ -80,7 +86,7 @@ struct Put {
         const Vec p = local(q.at);
         each([&](const Solid& part, float out) { part.touch(p - Vec { out, 0, 0 }, q.r, hit); });
         if (hit.depth > 0) {
-            const float c = s88m::cos(turn), s = s88m::sin(turn);
+            orient();
             const Vec n = hit.normal;
             hit.normal = { n.x * c - n.y * s, n.x * s + n.y * c, n.z };
         }
@@ -151,8 +157,10 @@ struct Air {
     std::vector<float> line;
     float far[4] = {}, gain[4] = {};
     Radiation direct[4];
+    uint64_t paths = 0;
+    float targetFar[4] = {}, targetGain[4] = {};
     uint32_t valid = 0, still = 0;   // how much of it is written, and for how long nothing was
-    bool open = false, mic = false;  // no string leads from it, so the microphones hear it; and they have begun to
+    bool open = false, mic = false;  // no string leads from it to Way out, so the microphones hear it; and they have begun to
 
     float delay(float cm, double sr) const {
         return std::min(cm * float(sr / 34300), float(line.size() - STEP * 2));
@@ -169,7 +177,12 @@ struct Air {
 };
 
 // What one ear has of one source: how late, how loud, how much of its highs. They glide, so a thing that is carried past does not click
-struct Ear { bool on = false; float far = 0, gain = 0, clear = 1, low = 0; };
+struct Ear {
+    bool on = false;
+    float far = 0, gain = 0, clear = 1, low = 0;
+    float delay = 0, level = 0, clarity = 1;
+};
+struct ListeningPoint { Vec at; uint64_t paths = 0; };
 constexpr int MOST_EARS = 4;      // places at which one thing may listen
 
 class World {
@@ -267,16 +280,26 @@ public:
     int things = 0;
     Put put[MOST_THINGS];
     int screens[MOST_THINGS] {}, screenCount = 0;
-    // The padded face is a finite plane in the object's local coordinates.
+    // Geometry revision shared by direct, stand, body and image paths.
+    uint64_t paths = 1;
+    // Clip the segment to the padded slab, including rays parallel to its face.
     // Fade over the last 5 cm at each edge to avoid a click as a ray clears it.
     float pass(Vec from, Vec to) const {
         float g = 1;
         for (int i=0; i<screenCount; ++i) {
             const Put& p = put[screens[i]];
             const Vec a = p.local(from), b = p.local(to);
-            if (a.x*b.x >= 0) continue;
-            const Vec at = a + (b-a)*(a.x/(a.x-b.x));
-            const float edge = std::min({55-std::fabs(at.y), at.z-6, 160-at.z});
+            const Vec d = b-a;
+            float lo=0, hi=1;
+            const auto clip = [&](float start, float delta, float radius) {
+                if (!delta) return std::fabs(start) <= radius;
+                const float t=(-radius-start)/delta, u=(radius-start)/delta;
+                lo=std::max(lo,std::min(t,u)); hi=std::min(hi,std::max(t,u));
+                return lo<hi;
+            };
+            if (!clip(a.x,d.x,4) || !clip(a.y,d.y,55) || !clip(a.z-83,d.z,77)) continue;
+            const Vec at = a+d*((lo+hi)*.5f);
+            const float edge = std::min({55-std::fabs(at.y), at.z-6, 160-at.z, 5*(4-std::fabs(at.x))});
             g *= 1 - .0095f*p.dial[dials::baffle::LOSS]*std::clamp(edge*.2f,0.f,1.f);
         }
         return g;
@@ -350,27 +373,36 @@ public:
     std::array<float, STEP> heard(Vec p, float gives = 0.25f) {
         std::array<float, STEP> out {};
         if (silent || self < 0 || asked[self] >= MOST_EARS) return out;
+        auto& point = listener[self][asked[self]];
+        const bool moved = point.paths != paths || point.at.x != p.x || point.at.y != p.y || point.at.z != p.z;
+        point = {p,paths};
         Ear* ear = ears[self][asked[self]++];
         hears |= tabletop::some(self);
-        struct { float far, gain, clear; } to[MOST_THINGS];
         float round = 0;
         for (int i = 0; i < things; ++i) {
             const Air& a = air[i];
-            if (i == self || (led[i] >> self & 1) || !a.valid) { ear[i].on = false; to[i].gain = 0; continue; }
-            const Vec way = p - source(i);
-            const float cm = length(way);
-            to[i] = { std::max(float(STEP), a.delay(cm, sr)), Air::level(cm, size(i))*pass(source(i),p), 1 };
-            to[i].clear = Radiation::clarity(put[i], way, cm);
-            if (hearing >> i & 1) round += to[i].gain;
+            Ear& e = ear[i];
+            if (i == self || (led[i] >> self & 1) || !a.valid || a.still > sr*.27+512) {
+                e.on = false; e.level = 0; continue;
+            }
+            if (moved || !e.on) {
+                const Vec from = source(i), way = p-from;
+                const float cm = length(way);
+                e.delay = std::max(float(STEP), a.delay(cm, sr));
+                e.level = Air::level(cm,size(i))*pass(from,p);
+                e.clarity = Radiation::clarity(put[i],way,cm);
+            }
+            if (hearing >> i & 1) round += e.level;
         }
         const float most = 0.75f / std::max(0.01f, gives), less = round > most ? most / round : 1.f;
         for (int i = 0; i < things; ++i) {
-            if (!(to[i].gain > 0)) continue;
-            const Air& a = air[i];
             Ear& e = ear[i];
-            if (hearing >> i & 1) to[i].gain *= less;
-            const float far = to[i].far, gain = to[i].gain, clear = to[i].clear;
-            if (!e.on || a.still > uint32_t(std::max(e.far, far)) + 512) e = { true, far, gain, clear, 0 }; // (it has been silent: nothing to glide)
+            if (!(e.level > 0)) continue;
+            const Air& a = air[i];
+            const float far = e.delay, gain = e.level * ((hearing >> i & 1) ? less : 1), clear = e.clarity;
+            if (!e.on || a.still > uint32_t(std::max(e.far, far)) + 512) {
+                e.on = true; e.far = far; e.gain = gain; e.clear = clear; e.low = 0;
+            }
             if (a.still > uint32_t(far) + 512) continue;
             const float corner = Radiation::corner(put[i].mouth(), sr); // (what is longer than round the mouth goes round it)
             for (int x = 0; x < samples; ++x) {
@@ -560,9 +592,11 @@ public:
 
     // ---- the table's own, below here
     Air air[MOST_THINGS];
+    ListeningPoint listener[MOST_THINGS][MOST_EARS];
     Ear ears[MOST_THINGS][MOST_EARS][MOST_THINGS];
     uint8_t asked[MOST_THINGS] = {}; // how many places each has listened at by now, in these samples
     Some hears = 0, hearing = 0; // who has listened in these samples, and who did in the last
+    int inputs[MOST_THINGS] = {}; // number of electrical leads into a body
     Some led[MOST_THINGS] = {};  // who has each by a string already, or leads to it: a bit each
     uint32_t next = 0;
     int samples = 0;
@@ -575,7 +609,7 @@ public:
         const Put& p = put[i];
         if (p.mouth().on) return p.place(p.mouth().at);
         const float out = p.kind->gear.rim ? p.arm() + (p.kind->gear.pins ? 8.f : 3.5f) : 0.f; // (what a wheel's hammer strikes stands beyond its rim)
-        return { p.x + s88m::cos(p.turn) * out, p.y + s88m::sin(p.turn) * out, p.kind->h * 0.6f };
+        return p.place({out, 0, p.kind->h * 0.6f});
     }
     const Reel* reel = nullptr;      // null where the song has no tape, or nobody is listening
     int reelAt = 0;                  // how far into the block this is

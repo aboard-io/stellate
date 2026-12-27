@@ -271,6 +271,7 @@ function make(gl) {
       S.finish = finishes[room?.walls] || plainFinish;
       S.roof = room?.h || TOP;
       S.loop = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2];
+      if (room?.dragging && S.goal) return;
       // Never hide an instrument already standing outside a smaller preset.
       const x = Math.max(room?.w / 2, -b[0]+10, b[2]+10), y = Math.max(room?.d / 2, -b[1]+10, b[3]+10);
       S.goal = room ? [-x,-y,x,y] : [-Math.max(180, out(AIR - b[0])), -Math.max(180, out(AIR - b[1])), Math.max(180, out(b[2] + AIR)), Math.max(180, out(b[3] + AIR))]; if (!S.hall) S.hall = S.goal.slice(); },

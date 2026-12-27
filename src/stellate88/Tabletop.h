@@ -42,7 +42,7 @@ struct Spec {
     RoomIs room;                     // the walls, where it stands in a room (docs/ROOM.md)
     int tape = -1;                   // the tape machine, where it stands on this table
     bool taped = false;              // a string goes to it: that is what it records
-    bool tied[MOST_THINGS] = {};     // something hears it by a string, so the microphones do not
+    bool tied[MOST_THINGS] = {};     // its string goes to Way out, bypassing the microphones
     std::vector<Hole> holes[MOST_THINGS];    // each thing's roll and its wear (Put points into them)
     std::vector<Put::Worn> worn[MOST_THINGS];
     Vec mic[2];
