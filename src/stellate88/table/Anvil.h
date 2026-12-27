@@ -11,6 +11,7 @@ class Anvil : public Thing {
     using D = dials::anvil;
     struct Body { machine::Works works; float up = 0; int teeth = 0; } b;
     machine::Clatter iron;
+    machine::Looks looks;
 
 public:
     void* body() override { return &b; }
@@ -18,7 +19,7 @@ public:
     void provision(double rate) override { iron.provision(rate, 1.6f); }
     void reset() override { iron.reset(); }
     void begin(World&) override { b = Body(); }
-    void seam(World&) override {}
+    void seam(World&) override { b.works.seam(); }
     void turned(World&, float rev) override { b.works.turned(rev); }
     float turns() const override { return b.works.shaft.rev; }
     void drive(World& w, double& from, double& to) override { b.works.drive(w, from, to); }
@@ -31,7 +32,7 @@ public:
         iron.step(w);
         const float high = w.dial(D::HIGH);
         const bool waits = w.dial(D::WAITS) > 0;
-        if ((w.now & 255) == 0) b.works.looks(w, machine::before(w.me(), w.dial(D::REACH), 0, 1));
+        if (looks.now(w, 256)) b.works.looks(w, machine::before(w.me(), w.dial(D::REACH), 0, 1));
         b.works.step(w, machine::every(16, w.dial(D::EVERY), w.dial(D::THREES)), w.dial(D::AT) * 0.01f, w.dial(D::LOOSE) * 0.01f, waits, [&](int n, int at) {
             Blow o;
             o.at = machine::before(w.me(), w.dial(D::REACH), 0, 1);

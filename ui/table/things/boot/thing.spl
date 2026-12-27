@@ -46,7 +46,7 @@ thing boot v1
   out "Its sole"
   belt 0 0 13 1.6
   handle FORCE up
-  handle TOE across
+  handle REACH across
   preset "Likes the tune" EVERY 60 FORCE 40 TOE 60
   preset "Only taps" FORCE 0 TOE 80 EVERY 100
   preset "Does not like the tune" EVERY 0 FORCE 90 TOE 20

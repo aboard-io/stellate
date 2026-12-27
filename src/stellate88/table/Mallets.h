@@ -16,17 +16,20 @@ class Mallets : public Thing {
     static constexpr float OVER = 5.5f; // (its rail over what it hits: look.js)
     struct Body { machine::Works works; float swing[MOST] = {}, x[MOST] = {}, y[MOST] = {}, z[MOST] = {}; } b;
     machine::Clatter iron;
+    machine::Looks looks;
     float rail = 0, rails[MOST] = {}; // (for the picture: how high it is, for all of them to pass over what lies between)
 
     static float note(const World& w, int k) { return w.degree(int(w.dial(D::DEGREE)) - 1 + k, int(w.dial(D::OCTAVE))); }
     int many(const World& w) const { return int(w.dial(D::TEETH)); }
     // where mallet k comes down: over its own place, or on its note if that is no farther than its arm turns
-    Vec place(const World& w, int k) const {
+    Vec place(const World& w, int k, bool* found = nullptr) const {
         const Vec own = machine::before(w.me(), w.dial(D::REACH), (float(k) - float(many(w) - 1) / 2) * 2.6f, 1);
         Vec at = own;
         if (!w.spot(int(note(w, k) + 0.5f), own, at)) return own;
         const float dx = at.x - own.x, dy = at.y - own.y;
-        return dx * dx + dy * dy < 34 * 34 ? Vec { at.x, at.y, 1 } : own;
+        const bool near = dx * dx + dy * dy < 34 * 34;
+        if (found) *found = near;
+        return near ? Vec { at.x, at.y, 1 } : own;
     }
 
 public:
@@ -35,7 +38,7 @@ public:
     void provision(double rate) override { iron.provision(rate, 1.2f); }
     void reset() override { iron.reset(); }
     void begin(World&) override { b = Body(); }
-    void seam(World&) override {}
+    void seam(World&) override { b.works.seam(); }
     void turned(World&, float rev) override { b.works.turned(rev); }
     float turns() const override { return b.works.shaft.rev; }
     void drive(World& w, double& from, double& to) override { b.works.drive(w, from, to); }
@@ -53,9 +56,9 @@ public:
         const float dt = float(w.span / w.sr);
         for (float& v : b.swing) { v *= 1 - std::min(1.f, dt * 7); World::settle(v); }
         const int n = many(w);
-        if ((w.now & 255) == 0 || rail == 0) { // (for the picture, one after the other: each lands as high as what is under it)
+        if (const bool all = looks.missed; looks.now(w, 256)) { // (for the picture, one after the other: each lands as high as what is under it)
             const int one = int((w.now >> 8) % n);
-            for (int k = rail == 0 ? 0 : one; k <= (rail == 0 ? n - 1 : one); ++k) {
+            for (int k = all ? 0 : one; k <= (all ? n - 1 : one); ++k) {
                 const Vec at = place(w, k), p = w.me().local(at);
                 Blow o; o.at = { at.x, at.y, 0 }; o.high = machine::Works::joint(w, at, OVER);
                 const Met m = w.meet(o);
@@ -75,12 +78,13 @@ public:
             const float how = (beat ? 1.f : 0.84f) * q.lift * (1 + (0.14f + 0.1f * worn) * q.own(1) + 0.05f * (World::some(q.n) * 2 - 1));
             b.swing[k] = 1;
             Blow o;
-            o.at = place(w, k);
+            bool found = false;
+            o.at = place(w, k, &found);
             const Vec p = w.me().local(o.at); b.x[k] = p.x; b.y[k] = p.y;
             // (no two strokes land quite alike)
             o.at.x += 0.5f * (World::some(q.n + 1) - 0.5f); o.at.y += 0.35f * (World::some(q.n + 2) - 0.5f);
             o.grams = GRAMS[with]; o.wide = WIDE[with]; o.with = with; o.speed = w.dial(D::FORCE) * how; o.n = q.n; o.when = float(q.at); o.high = machine::Works::joint(w, o.at, OVER);
-            w.hit(int(note(w, k) + 0.5f), std::clamp(o.speed / 420, 0.05f, 1.f), float(q.at));
+            if (found) w.hit(int(note(w, k) + 0.5f), std::clamp(o.speed / 420, 0.05f, 1.f), float(q.at));
             w.blow(o);
             iron.click(w, 0.10f + 0.10f * how, 0.72f, q.at);
         });

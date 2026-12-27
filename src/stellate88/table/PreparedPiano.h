@@ -202,7 +202,7 @@ public:
         fresh = true;
     }
     void begin(World& w) override { b = {}; life.begin(w, b.life); }
-    void seam(World&) override {}
+    void seam(World& w) override { b = {}; life.begin(w, b.life); } // (what is worn is as the song says again, and what sounds rings on)
 
     void step(World& w) override {
         b.wet *= 1 - w.dt / 20;
@@ -210,19 +210,20 @@ public:
         prepared::Laid list[MOST_LAID];
         const Put& p = w.me();
         const bool mine = w.chosen == w.self; // (the track's notes and pedals are its own)
-        for (int i = 0; i < p.laid; ++i) list[i] = { p.lies[i].what, p.lies[i].key, p.lies[i].at };
-        s.lay(list, p.laid);
+        if (!w.silent) { for (int i = 0; i < p.laid; ++i) list[i] = { p.lies[i].what, p.lies[i].key, p.lies[i].at }; s.lay(list, p.laid); }
         for (Due& q : due) if (q.at >= 0) q.at = 0; // (a step that was cut short)
         life.step(w, b.life, s);
         if (life.fell) { if (life.fell > 1) blow.falls_(b.life.blows * 7919u); life.fell = 0; }
-        foot[0] = std::max({ w.dial(D::SOFT) * 0.01f, mine ? w.soft : 0.f, life.soft(b.life) });
-        foot[1] = std::max(w.dial(D::SOSTENUTO) * 0.01f, mine && w.sostenuto ? 1.f : 0.f);
-        foot[2] = std::max({ w.dial(D::PEDAL) * 0.01f, mine ? w.pedal : 0.f, life.pedal(b.life) });
-        s.action(std::clamp(w.dial(D::HAMMER) * 0.01f - 0.4f * b.wet, 0.f, 1.f), foot[0]);
-        const uint32_t none[4] = {};
-        uint32_t down[4];
-        life.down(b.life, mine ? w.down : none, down);
-        s.keys(down, foot[2], foot[1] > 0.5f);
+        if (!w.silent) { // (the strings are for whoever listens)
+            foot[0] = std::max({ w.dial(D::SOFT) * 0.01f, mine ? w.soft : 0.f, life.soft(b.life) });
+            foot[1] = std::max(w.dial(D::SOSTENUTO) * 0.01f, mine && w.sostenuto ? 1.f : 0.f);
+            foot[2] = std::max({ w.dial(D::PEDAL) * 0.01f, mine ? w.pedal : 0.f, life.pedal(b.life) });
+            s.action(std::clamp(w.dial(D::HAMMER) * 0.01f - 0.4f * b.wet, 0.f, 1.f), foot[0]);
+            const uint32_t none[4] = {};
+            uint32_t down[4];
+            life.down(b.life, mine ? w.down : none, down);
+            s.keys(down, foot[2], foot[1] > 0.5f);
+        }
         for (Loose& q : w.loose) if (q.on && q.v.z < 0) { // (open, it is a roof that leans)
             const Vec l = p.local(q.at);
             const float up = roof(l.x, l.y, lid(w));

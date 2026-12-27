@@ -12,8 +12,9 @@ class Axe : public Thing {
     static constexpr float RAIL = 22, GRAMS = 1500, BLADE = 11, OVER = 7.5f; // (OVER: its hinge over what it hits)
     struct Body { machine::Works works; float along = 0; } b;
     machine::Clatter iron;
+    machine::Looks looks;
     float hinge = 0; // (for the picture: how high it is, to swing over what lies between)
-    static float along(int n, float step) { const float u = std::fmod(float(n) * step, 2 * RAIL); return (u < RAIL ? u : 2 * RAIL - u) - RAIL / 2; }
+    static float along(int n, float step) { const float u = std::fmod(float(std::max(0, n)) * step, 2 * RAIL); return (u < RAIL ? u : 2 * RAIL - u) - RAIL / 2; }
 
 public:
     void* body() override { return &b; }
@@ -21,7 +22,7 @@ public:
     void provision(double rate) override { iron.provision(rate, 2); }
     void reset() override { iron.reset(); }
     void begin(World&) override { b = Body(); b.along = -RAIL / 2; }
-    void seam(World&) override {}
+    void seam(World&) override { b.works.seam(); }
     void turned(World&, float rev) override { b.works.turned(rev); }
     float turns() const override { return b.works.shaft.rev; }
     void drive(World& w, double& from, double& to) override { b.works.drive(w, from, to); }
@@ -29,7 +30,7 @@ public:
     void step(World& w) override {
         iron.step(w);
         b.along += (along(b.works.strokes, w.dial(D::STEP)) - b.along) * std::min(1.f, w.dt * std::max(4.f, b.works.whole > 0 ? 14 / b.works.whole : 0.f)); // (it is there before the axe is let go)
-        if ((w.now & 255) == 0) { const Vec at = machine::before(w.me(), w.dial(D::REACH) + b.along, 0, 1); b.works.looks(w, at, machine::Works::joint(w, at, OVER)); hinge = machine::Works::clears(w, machine::before(w.me(), b.along, 0, 0), { at.x, at.y, 0 }, b.works.roof, 5.5f, OVER); }
+        if (looks.now(w, 256)) { const Vec at = machine::before(w.me(), w.dial(D::REACH) + b.along, 0, 1); b.works.looks(w, at, machine::Works::joint(w, at, OVER)); hinge = machine::Works::clears(w, machine::before(w.me(), b.along, 0, 0), { at.x, at.y, 0 }, b.works.roof, 5.5f, OVER); }
         b.works.step(w, machine::every(4, w.dial(D::EVERY), w.dial(D::THREES)), w.dial(D::AT) * 0.01f, w.dial(D::LOOSE) * 0.01f, w.dial(D::WAITS) > 0, [&](int n, int at) {
             Blow o;
             o.at = machine::before(w.me(), w.dial(D::REACH) + along(n, w.dial(D::STEP)), 0, 1);

@@ -123,7 +123,7 @@ frees the boot; its kick frees the anvil; the anvil jars the tuner on to its nex
 | each machine, playing | 0.45 to 0.55 % of a core |
 | the waltz, all of it | 11 to 52 % (its pedal is down nearly all the time, and every string of the piano sounds) |
 | the vindictive piano | 7 to 33 %, on average 20 |
-| a jump to bar 20, 40, 60 of the waltz | 0.24, 0.47, 0.56 s before it sounds |
+| a jump to bar 60 of the waltz, the first time | 0.73 s before it sounds (1.26 before what only sounds or is only seen was left out on the way) |
 
 ## Throwing
 

@@ -29,6 +29,7 @@ class Boot : public Thing {
     }
     struct Body { machine::Works works; float tap = 0; } b;
     machine::Clatter sole;
+    machine::Looks looks;
 
 public:
     void* body() override { return &b; }
@@ -36,7 +37,7 @@ public:
     void provision(double rate) override { sole.provision(rate, 2.6f); }
     void reset() override { sole.reset(); }
     void begin(World&) override { b = Body(); }
-    void seam(World&) override {}
+    void seam(World&) override { b.works.seam(); }
     void turned(World&, float rev) override { b.works.turned(rev); }
     float turns() const override { return b.works.shaft.rev; }
     void drive(World& w, double& from, double& to) override { b.works.drive(w, from, to); }
@@ -54,7 +55,7 @@ public:
             sole.click(w, 0.35f * how, 0.25f, at);
             if (!w.silent) w.thump += 0.05f * how; // (felt in the wood, but it sets nothing off)
         }
-        if ((w.now & 1023) == 0) { Vec at; b.works.roof = meets(w, at); } // (for the picture: how far out it comes)
+        if (looks.now(w, 1024)) { Vec at; b.works.roof = meets(w, at); } // (for the picture: how far out it comes)
         b.works.step(w, machine::every(16, w.dial(D::EVERY), w.dial(D::THREES)), w.dial(D::AT) * 0.01f, w.dial(D::LOOSE) * 0.01f, w.dial(D::WAITS) > 0, [&](int n, int at) {
             Blow o;
             const float far = meets(w, o.at, &o.met);

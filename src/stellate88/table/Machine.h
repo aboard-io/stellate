@@ -23,6 +23,8 @@ struct Works {
     float owed = 0, lag = 0, rest = 0; // sixteenths: what a blow beside it is still to take off its wheel, how far that is behind, and how much of it is a tooth it will not get back
     float ran = 0, coast = 0, ticks = 0, over = 0; // the song has stopped: how fast it went, how long it still runs, until the next click, and how far that took it
 
+    // the next round begins as the first did: what a blow took off its wheel is back, and a latch that waits counts from nothing. So a loop and a jump agree
+    void seam() { owed = lag = rest = sprung = wound = 0; strokes = 0; }
     void turned(float rev) { shaft.belt = rev; belted = 1; }
     void drive(const World& w, double& from, double& to) {
         if (belted) { shaft.drive(w, from, to); belted = 0; return; }
@@ -104,6 +106,17 @@ struct Works {
         return high;
     }
     void looks(const World& w, Vec at, float high = 1e4f) { Blow b; b.at = { at.x, at.y, 0 }; b.high = high; const Met m = w.meet(b); roof = m.on ? m.at.z : 0; } // (now and then: it is only for the picture)
+};
+
+// what is only for the picture is looked at now and then, and not at all on the way to a place in the song: `now` is true at once when somebody looks again
+struct Looks {
+    bool missed = true;
+    bool now(const World& w, int each) {
+        if (w.silent) { missed = true; return false; }
+        const bool yes = missed || w.now % each == 0;
+        missed = false;
+        return yes;
+    }
 };
 
 // in what a machine counts: so many sixteenths, or three quarters of that where the song goes in three
