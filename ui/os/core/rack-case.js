@@ -303,11 +303,11 @@ const encased = (/** @type {any} */ g) => !!(g && (g.case || window.S88Wholes.li
 /** every module for a rack: the catalogue's (ALL) and, for a case, the WHOLES, its own and every effect @param {any} g @param {{ all: any[], wholes?: any[], song?: any }} o */
 const shelves = (g, { all, wholes = [], song }) => !encased(g) ? all
   : wholes.concat(all).filter(d => d.lib !== 'east').concat([...new Set(Object.values(g.case && g.case.own || {}))].flatMap(src => own(String(src)).defs)).concat(window.S88RackFx.defs(song));
-/** those that have every word of Q, those with it in their names first: [{ d, i }], I its place in LIST. TELL: more words of a module, as its shelf's name
+/** those that have every word of Q, the one with that very name first, then those with it in theirs: [{ d, i }], I its place in LIST. TELL: more words of a module, as its shelf's name
  * @param {any[]} list @param {string} q @param {{ group?: string, kind?: string, tell?: (d: any) => string }} [o] */
 const seek = (list, q, { group = '', kind = '', tell = () => '' } = {}) => {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean), all = (/** @type {string} */ t) => words.every(w => t.toLowerCase().includes(w));
-  const named = (/** @type {any} */ d) => (words.length && all(titleOf(d)) ? 0 : 1), shelf = (/** @type {any} */ d) => (d.kind ? window.S88RackFx.KINDS.findIndex((/** @type {any} */ k) => k[0] === d.kind) + 1 || 99 : 0);
+  const named = (/** @type {any} */ d) => (!words.length || !all(titleOf(d)) ? 2 : titleOf(d).toLowerCase() === words.join(' ') ? 0 : 1), shelf = (/** @type {any} */ d) => (d.kind ? window.S88RackFx.KINDS.findIndex((/** @type {any} */ k) => k[0] === d.kind) + 1 || 99 : 0);
   return list.map((d, i) => ({ d, i })).filter(({ d }) => (!group || groupOf(d) === group) && (group !== 'EFFECT' || !kind || words.length || d.kind === kind) && all(titleOf(d) + ' ' + d.about + ' ' + tell(d)))
     .sort((a, b) => named(a.d) - named(b.d) || GROUPS.indexOf(groupOf(a.d)) - GROUPS.indexOf(groupOf(b.d)) || shelf(a.d) - shelf(b.d));
 };

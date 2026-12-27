@@ -279,5 +279,5 @@ const buttons = (only = null) => [['modules', msg('rack-case-modules')], ['case'
   .join('');
 /** how much of a voice the patch takes */
 const engine = e => { const n = e.wave.code.length; return `<span class="rc-voice" title="What a voice of the engine can hold">Voice <b>${n}</b> of 512<i><u style="width:${clamp(n / 5.12, 0, 100).toFixed(0)}%"></u></i></span>`; };
-root.S88CasePage = { look, rails, drawer, start, bind, drawn, buttons, engine, dragModule, shift, scopes, state: C, shown };
+root.S88CasePage = { open: k => { C.open = k; }, look, rails, drawer, start, bind, drawn, buttons, engine, dragModule, shift, scopes, state: C, shown };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -75,7 +75,7 @@ async function rack({ screen = 'desk', H } = {}) {
     down(e) { const f = found()[(Math.floor((e.y + state.list) / CARD) * 2) + (e.x > drawer.w / 2 ? 1 : 0)]; if (f) state.wait = add(f.d); },
     scroll(_, y) { state.list = Math.max(0, state.list + y); },
   });
-  const add = async def => { const had = new Set(graph().nodes.map(n => n.mod)); await run('rack.module', { def }); const m = graph().nodes.find(n => n.mod && !had.has(n.mod)); if (m) { state.sel = m.mod; A.U.rackSel = m.mod; } return m?.mod || ''; };
+  const add = async def => { const had = new Set(graph().nodes.map(n => n.mod)); const held = state.held, put = held ? R.along(R.rackOf(graph()), held) : state.swap ? { instead: state.swap } : {}; state.held = null; state.swap = ''; await run('rack.module', { def, ...put }); const m = graph().nodes.find(n => n.mod && !had.has(n.mod)); if (m) { state.sel = m.mod; A.U.rackSel = m.mod; } return m?.mod || ''; };
 
   // ---- what somebody does
   const key = (keys, f = () => {}) => hand.saw({ hand: 'key', on: 'keyboard', by: keys }, f), keysOf = touch ? { touch: true } : undefined;
@@ -88,6 +88,12 @@ async function rack({ screen = 'desk', H } = {}) {
       await run('track.add', { mode: 0 }); state.t = b.song().tracks.length - 1; A.U.track = state.t; hand.clear();
       button('Suitcase', 420, 400, async () => { await run('op.modular', { k: 0, name: 'eurorack-empty' }); await run('rack.case', { size: K.CASES[size] }); }); await state.wait; return after(true);
     },
+    /** the cable in an input is taken by its plug, and kept in hand: the next module goes into it */
+    lift(z) { const f = place(z, 'in'); hand.reach('case', f); hand.press('case', f, keysOf); },
+    /** the cable of an output, the same */
+    take(a) { const f = place(a, 'out'); hand.reach('case', f); hand.press('case', f, keysOf); },
+    /** the next module takes the place of this one */
+    swap(name) { hand.reach('case', { module: name }); hand.press('case', { module: name }, keysOf); button('Swap', view.x + 340, 8, () => { state.swap = name; }); },
     /** a module, by its name in the drawer. Its name in the rack comes back */
     async add(name) {
       button('Find a module', drawer.x + 100, drawer.y + 6); key('type ' + name.toLowerCase(), () => { state.q = name.toLowerCase(); state.list = 0; });
@@ -120,7 +126,9 @@ async function rack({ screen = 'desk', H } = {}) {
     remove(name) { hand.reach('case', { module: name }); hand.press('case', { module: name }, keysOf); button('Remove', view.x + 300, 8, () => run('rack.remove', { name })); return after(true); },
     undo: () => after(key('cmd+z', () => run('edit.undo'))),
     /** a key held, and what is heard @returns {{ peak: number, moves: number }} */
-    listen(secs = 1) { const h = R.hear(graph(), { secs }) || { peak: 0, moves: 0 }; hand.saw({ hand: 'listen', on: 'keys', at: `${h.peak.toFixed(2)} loud, moves ${h.moves.toFixed(2)}` }, () => {}); return h; },
+    listen(secs = 1) { const h = R.hear(graph(), { secs }) || { peak: 0, moves: 0 }; hand.saw({ hand: 'listen', on: 'keys', at: `${h.peak.toFixed(2)} loud, moves ${h.moves.toFixed(2)}` }, () => {}); state.offer = h.peak < 0.01 ? A.rackWhy(state.t) : null; return h; },
+    /** what the words after a silent key offer @returns {boolean} */
+    mend() { const o = state.offer; if (!o?.mend) return false; button('Mend', view.x + 260, view.y + view.h - 30, () => run(o.mend[0], o.mend[1])); after(true); return true; },
     /** the cables, by the names on the panels */ cables: () => R.rackOf(graph()).cables.map(c => `${c.a} ${c.from.name} > ${c.b} ${c.to.name}`),
     knob: name => { const { module: m, knob: k } = part(name); return k.value * dial(m, k).scale; },
     /** how it went */

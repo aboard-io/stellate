@@ -14,10 +14,10 @@ const JOBS = {
   voice: {
     async do(d) {
       await d.begin(); d.listen();
-      const f = await d.add('LADDER'); d.cable('OSCILLATOR SAW', f + ' IN'); d.pull('VCA IN 1'); d.cable(f + ' OUT', 'VCA IN 1'); d.listen(); d.turn(f + ' CUTOFF', 2);
-      const e = await d.add('ENVELOPE'); d.cable('KEYS GATE', e + ' GATE'); d.pull('VCA CV 1'); d.cable(e + ' OUT', 'VCA CV 1'); d.cable(e + ' OUT', f + ' CV 1'); d.listen();
+      d.lift('VCA IN 1'); const f = await d.add('LADDER'); d.pull(f + ' IN'); d.cable('OSCILLATOR SAW', f + ' IN'); d.listen(); d.turn(f + ' CUTOFF', 2);
+      d.lift('VCA CV 1'); const e = await d.add('ENVELOPE'); d.cable(e + ' OUT', f + ' CV 1'); d.listen();
       // no: the other filter, and shorter
-      d.remove(f); const g = await d.add('DIODE FILTER'); d.cable('OSCILLATOR SAW', g + ' IN'); d.cable(g + ' OUT', 'VCA IN 1'); d.cable(e + ' OUT', g + ' CV 1'); d.turn(g + ' CUTOFF', 2); d.turn(e + ' RELEASE', 90); d.listen();
+      d.swap(f); await d.add('DIODE FILTER'); d.turn(e + ' RELEASE', 90); d.listen();
     },
     check: d => [...has(d, 'OSCILLATOR SAW > DIODE FILTER IN', 'DIODE FILTER OUT > VCA IN 1', 'KEYS GATE > ENVELOPE GATE', 'ENVELOPE OUT > VCA CV 1', 'ENVELOPE OUT > DIODE FILTER CV 1', 'VCA OUT 1 > OUTPUT IN 1'),
       ...not(d, 'OSCILLATOR TRI > VCA IN 1', 'KEYS GATE > VCA CV 1'), ...(near(d.knob('ENVELOPE RELEASE'), 90, 12) ? [] : ['the end is long']), ...(d.hears().peak > LOUD ? [] : ['silent'])],
@@ -28,7 +28,8 @@ const JOBS = {
       d.left = [];
       for (const [name, spoil] of Object.entries(FAULTS)) {
         await d.fault(spoil); if (d.listen().peak > LOUD) { d.left.push(name + ' was not silent'); continue; }
-        await find(d); if (d.hears().peak < LOUD) d.left.push(name + ' is silent still');
+        for (let i = 0; i < 4 && d.mend(); ++i) if (d.listen().peak > LOUD) break;
+        if (d.hears().peak < LOUD) await find(d); if (d.hears().peak < LOUD) d.left.push(name + ' is silent still');
       }
     },
     check: d => d.left,
@@ -36,8 +37,8 @@ const JOBS = {
   /** a tone that changes by itself; slower; no, not the tone, the width; and not so much */
   moves: {
     async do(d) {
-      await d.begin(); const f = await d.add('LADDER'); d.cable('OSCILLATOR PULSE', f + ' IN'); d.pull('VCA IN 1'); d.cable(f + ' OUT', 'VCA IN 1');
-      const l = await d.add('LFO'); d.cable(l + ' SINE', f + ' CV 1'); d.listen(2); d.turn(l + ' RATE', 0.5); d.listen(2);
+      await d.begin(); d.lift('VCA IN 1'); const f = await d.add('LADDER'); d.pull(f + ' IN'); d.cable('OSCILLATOR PULSE', f + ' IN');
+      d.lift(f + ' CV 1'); const l = await d.add('LFO'); d.listen(2); d.turn(l + ' RATE', 0.5); d.listen(2);
       d.pull(f + ' CV 1', 'OSCILLATOR PWM'); d.listen(2); d.turn('OSCILLATOR PWM AMT', 18); d.listen(2);
     },
     check: d => [...has(d, 'LFO SINE > OSCILLATOR PWM', 'LADDER OUT > VCA IN 1'), ...not(d, 'LFO SINE > LADDER CV 1'), ...(d.hears(2).moves > 0.05 ? [] : ['it stands still']), ...(near(d.knob('LFO RATE'), 0.5, 0.06) ? [] : ['not slower'])],

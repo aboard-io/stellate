@@ -117,6 +117,18 @@ rack-studio-no-cable = No cable in { $module } { $jack }
 # A rack with its cables, chosen from a list.
 rack-studio-patch = Patch
 rack-studio-small-racks = Small racks
+# Button beside a module that is picked: the next module chosen takes its place and its cables.
+rack-studio-swap = Swap
+# After Swap was pressed.
+rack-studio-swap-which = Choose what takes the place of { $module }.
+# Why a rack makes no sound. $module and $part are words on the panels.
+rack-why-sounds = It sounds
+rack-why-out = Nothing goes into OUT
+rack-why-module = No sound comes out of { $module }
+rack-why-cable = The sound stops at { $module }: nothing goes into { $part }
+rack-why-knob = The sound stops at { $module }: { $part } is at { $value }
+# Button after that sentence: it does the one thing that lets the sound through there.
+rack-why-mend = Mend
 rack-studio-start = Start
 rack-studio-stop = Stop
 rack-studio-that-output-carries-many-bands-at = That output carries many bands at once. It goes only into an input made for them.
