@@ -1,0 +1,20 @@
+# @title Turkish, twenty-four
+# @about Turkish, twenty-four: the whole tone of nine commas, cut at four, five and eight.
+
+let tuning = {
+  name: "Turkish, twenty-four",
+  kind: "tuning",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Theory of Turkish classical music since the twentieth century, and makers of the kanun",
+  steps: [0, 90.225, 113.685, 180.45, 203.91, 294.135, 317.595, 384.36, 407.82, 498.045, 521.505, 588.27, 611.73, 678.495, 701.955, 792.18,
+    815.64, 882.405, 905.865, 996.09, 1019.55, 1086.315, 1109.775, 1176.54],
+  phrases: [[1, 5, 9, 10, 15]],
+  use: "The accidentals of a makam are written as one, four, five or eight commas. Take seven of the notes for a makam.",
+  varies: "Players of ney and tanbur play some notes, such as segah, lower or higher than the theory says.",
+  sure: "sources",
+  source: ["Wikipedia: Turkish makam", "The sizes: a chain of twenty-three pure fifths, worked out"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/turkey/twenty-four" thing=tuning play=true

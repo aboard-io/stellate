@@ -1,0 +1,19 @@
+# @title Twelve with sevens
+# @about Twelve with sevens: the low third and the low seventh that a piano has not got.
+
+let tuning = {
+  name: "Twelve with sevens",
+  kind: "tuning",
+  place: "Everywhere",
+  region: "New",
+  who: "Singers and players who tune to the seventh harmonic",
+  steps: [0, 84.467, 203.91, 266.871, 386.314, 498.045, 582.512, 701.955, 764.916, 884.359, 968.826, 1088.269],
+  ratios: ["1/1", "21/20", "9/8", "7/6", "5/4", "4/3", "7/5", "3/2", "14/9", "5/3", "7/4", "15/8"],
+  phrases: [[1, 5, 8, 11], [1, 4, 8, 11]],
+  use: "The seventh on the key is 7/4 and sits still. The minor third is 7/6, darker than any on a piano.",
+  sure: "own",
+  source: ["The ratios: the program's drone tunings"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/new/sevens" thing=tuning play=true

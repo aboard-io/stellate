@@ -1,0 +1,19 @@
+# @title Golden, 833 cents
+# @about Golden, 833 cents: it starts again at the golden ratio, not at the octave.
+
+let tuning = {
+  name: "Golden, 833 cents",
+  kind: "tuning",
+  place: "Germany",
+  region: "New",
+  who: "Heinz Bohlen; Lorne Temes and Walter O'Connell found it on their own",
+  steps: [0, 99.27, 235.77, 366.91, 466.18, 597.32, 733.82],
+  period: 833.09,
+  phrases: [[1, 4, 8], [1, 5, 8]],
+  use: "The sums and differences of its notes are notes of it too. Ring modulation and FM sound at home in it.",
+  sure: "sources",
+  source: ["Wikipedia: 833 cents scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/new/golden" thing=tuning play=true

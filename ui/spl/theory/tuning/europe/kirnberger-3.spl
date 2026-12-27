@@ -1,0 +1,19 @@
+# @title Kirnberger III
+# @about Kirnberger III: the third from C to E is pure, and four fifths share the bend.
+
+let tuning = {
+  name: "Kirnberger III",
+  kind: "tuning",
+  place: "Germany",
+  region: "Europe",
+  who: "Johann Kirnberger, in a letter of 1779; organ builders still use it",
+  steps: [0, 90.225, 193.157, 294.135, 386.314, 498.045, 590.224, 696.578, 792.18, 889.735, 996.09, 1088.269],
+  names: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
+  phrases: [[1, 5, 8, 13], [2, 6, 9]],
+  use: "C major rests, and each sharp or flat added gives the chords more edge. Every key can be played.",
+  sure: "sources",
+  source: ["Wikipedia: Kirnberger temperament"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/kirnberger-3" thing=tuning play=true

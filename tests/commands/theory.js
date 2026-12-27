@@ -335,7 +335,7 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     }
     // another measured gamelan has the name, not the notes
     const slendro = W.tuning(W.get('tuning/java/slendro'));
-    assert(!slendro || D.tuningIndex(slendro) === -1, 'the shelf\'s Slendro is its own');
+    assert.strictEqual(D.TUNINGS[D.tuningIndex(slendro)].name, 'SLENDRO, JAVA', 'the shelf\'s Slendro is its own');
     assert.strictEqual(L.on('=hamsadhvani'), 'scale/south-india/hamsadhwani');
   };
   return T;

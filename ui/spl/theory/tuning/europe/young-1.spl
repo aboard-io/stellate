@@ -1,0 +1,20 @@
+# @title Young I
+# @about Young I: the thirds widen evenly as the keys go away from C.
+
+let tuning = {
+  name: "Young I",
+  kind: "tuning",
+  place: "England",
+  region: "Europe",
+  who: "Thomas Young, 1800; the one he thought best",
+  steps: [0, 93.9, 195.9, 297.8, 391.7, 499.9, 591.9, 697.9, 795.9, 893.8, 999.8, 1091.8],
+  names: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
+  phrases: [[1, 5, 8, 13], [7, 11, 14]],
+  use: "No key is spoilt and no two are quite alike. The change from C to F sharp is smooth.",
+  varies: "The figures here are rounded to a tenth of a cent, from his table of differences.",
+  sure: "sources",
+  source: ["Wikipedia: Young temperament"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/young-1" thing=tuning play=true

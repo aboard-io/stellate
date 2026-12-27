@@ -41,7 +41,7 @@ async function source(id) {
 }
 /** @param {string} src what it makes: {map, whole, genre, errors: [{line, path, say}]} */
 const run = src => { const P = band() ? band().presets() : { patches: [], kits: [] }, has = l => { const s = new Set(l.map(p => String(p.name).toUpperCase())); return n => s.has(String(n).toUpperCase()); }, D = root.S88D, bridge = root.S88SplBridge;
-  return G.run(src, { Spl: root.S88Spl, of, sound: has(P.patches), kit: has(P.kits), tuning: n => ((D && D.TUNINGS || []).find(t => t.name === n.toUpperCase()) || {}).t, host: bridge && bridge.getLibSource ? { lib: bridge.getLibSource } : {} }); };
+  return G.run(src, { Spl: root.S88Spl, of, sound: has(P.patches), kit: has(P.kits), tuning: n => D && D.tuningNamed ? D.tuningNamed(n) || undefined : undefined, host: bridge && bridge.getLibSource ? { lib: bridge.getLibSource } : {} }); };
 /** keep a script that ran: its id (a new name is a new genre), or {error}. was: the id it was kept under */
 function keep(was, src, made) {
   const id = slug(made.genre.name);

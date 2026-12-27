@@ -1,0 +1,20 @@
+# @title Twelve, stretched
+# @about Twelve, stretched: octaves two cents wide, as on a piano.
+
+let tuning = {
+  name: "Twelve, stretched",
+  kind: "tuning",
+  place: "Everywhere",
+  region: "Europe",
+  who: "Piano tuners, whose strings have overtones a little sharp",
+  steps: [0, 100.167, 200.333, 300.5, 400.667, 500.833, 601, 701.167, 801.333, 901.5, 1001.667, 1101.833],
+  period: 1202,
+  phrases: [[1, 5, 8, 13]],
+  use: "Use it when other sounds play high or low with a piano. The modelled pianos stretch themselves already, so leave them in equal.",
+  varies: "No piano is like another. A real one is stretched more at both ends than in the middle.",
+  sure: "own",
+  source: ["Wikipedia: Stretched tuning"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/stretched-piano" thing=tuning play=true

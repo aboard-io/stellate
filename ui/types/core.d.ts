@@ -15,7 +15,7 @@ interface Tuning {
   map?: number[]; size?: number; octave?: number; ref?: number; hz?: number;
 }
 /** a built-in tuning: t null for equal temperament */
-interface TuningPreset { name: string; tip: string; group: string; t: Tuning | null }
+interface TuningPreset { name: string; tip: string; group: string; t: Tuning | null; also?: string[]; id?: string }
 /** a mangle's parameter: [key, label, kind, a, b, default]: 'n' a number a..b, 'o' one of the list a ('DIVS' and
  *  'CHORDS' name the model's lists), 't' text */
 type MangleParam =
@@ -61,6 +61,7 @@ interface S88DefsApi {
   GLIDE_MODES: string[]; DAC_RATES: string[]; DAC_LAWS: string[]; DAC_MODES: string[]; DAC_TIP: Record<string, string>;
   TUNINGS: TuningPreset[];
   /** which built-in a tuning is: -1 an imported one, 0 none */
+  tuningNamed(name: string): Tuning | null | undefined;
   tuningIndex(t: { name?: string } | null | undefined): number;
   /** the converter a track is heard through */
   trackDac(s: Song | null | undefined, tr: Track | null | undefined): string;

@@ -64,7 +64,8 @@ D.DAC_TIP = { LADDER: 'A 16-bit converter at 39 kHz: a little warm and grainy', 
 // sit on the song's key (keyed); the equal divisions run a step a key up from middle C; the gamelan scales on the keys
 // nearest (slendro's five) or the white keys (pelog's seven).
 const Line = window.S88TuningLine;
-D.TUNINGS = (() => {
+/** @type {TuningPreset[]} */
+const BUILT = (() => {
   const OLD = 'HISTORICAL / JUST', XEN = 'EDO / XEN', MAQAM = 'MAQAM / DASTGAH', GAMELAN = 'GAMELAN';
   /** @param {string} name @param {number[]} c @param {string} tip @returns {TuningPreset} */
   const twelve = (name, c, tip) => ({ name, tip, group: /^(JUST|PYTH|MEAN)/.test(name) ? OLD : MAQAM, t: { name, scale: c.slice(1).concat(1200), keyed: 1 } });
@@ -90,13 +91,31 @@ D.TUNINGS = (() => {
     { name: 'PELOG', group: GAMELAN, tip: 'Gamelan pelog: seven uneven steps on the white keys', t: { name: 'PELOG', scale: [120, 270, 540, 670, 785, 950, 1200], map: [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], size: 12, octave: 7, keyed: 1 } },
   ];
 })();
+// ...and the theory shelf's (ui/spl/theory: each a record with its place, its maker and its sources), after them: its tunings, and
+// its scales whose notes stand between the keys. The same steps are listed once, and found by either name
+D.TUNINGS = (() => {
+  const list = BUILT.map(b => ({ ...b, also: /** @type {string[]} */ ([]) })), W = window.S88World, shelf = W && /** @type {any} */ (window).S88TheoryShelf?.list || [];
+  const PLACE = /** @type {Record<string, string>} */ ({ arab: 'MAQAM / DASTGAH', iran: 'MAQAM / DASTGAH', turkey: 'MAQAM / DASTGAH', java: 'GAMELAN', bali: 'GAMELAN', new: 'EDO / XEN', europe: 'HISTORICAL / JUST', greece: 'HISTORICAL / JUST' });
+  const group = (/** @type {any} */ x, /** @type {any} */ t) => Math.abs(t.scale.at(-1) - 1200) > 5 ? 'EDO / XEN' : PLACE[x.id.split('/')[1]] || 'AROUND THE WORLD';
+  const near = (/** @type {any} */ a, /** @type {any} */ b) => !!a && a.scale.length === b.scale.length && !a.map === !b.map && a.keyed === b.keyed && a.scale.every((/** @type {number} */ c, /** @type {number} */ i) => Math.abs(c - b.scale[i]) < 0.06);
+  for (const kind of ['tuning', 'scale']) for (const x of shelf) {
+    if (W.sort(x) !== kind || !x.steps) continue; const t = W.tuning(x); if (!t) { if (x.id === 'tuning/europe/equal') list[0].also.push('TWELVE EQUAL'); continue; }
+    const name = String(x.name).toUpperCase(), even = !t.keyed && t.scale.at(-1) === 1200 && t.scale.every((/** @type {number} */ c, /** @type {number} */ i) => Math.abs(c - 1200 * (i + 1) / t.scale.length) < 0.06), same = list.find(b => near(b.t, t));
+    if (same) { if (!list.some(b => b.name === name)) same.also.push(name); continue; }
+    if (even) { const n = t.scale.length, eq = n + ' EQUAL'; list.push({ name: eq, also: [name], group: 'EDO / XEN', tip: '', t: { name: eq, scale: Line.equal(n, 1200), root: 60 }, id: x.id }); continue; }
+    const taken = list.some(b => b.name === name), place = x.id.split('/')[1].toUpperCase().replace(/-/g, ' '); list.push({ name: taken ? (name + ', ' + place).slice(0, 24) : name, also: taken ? [name] : [], group: group(x, t), tip: '', t: { ...t, name: taken ? (x.name + ', ' + place[0] + place.slice(1).toLowerCase()).slice(0, 24) : t.name }, id: x.id });
+  }
+  return list;
+})();
 Line.library = () => D.TUNINGS;
+/** a tuning by its name, or as it is typed on the tuning line: undefined where it cannot be read, null for equal twelve */
+D.tuningNamed = name => { const r = Line.read(String(name || '')); return r.error ? undefined : r.t; };
 // which built-in a tuning is, -1: an imported one, 0: none (equal). By its name; or by the notes, where the theory shelf
 // writes the name in its own way (its Shur is SHUR, but its Slendro is another measured gamelan)
 const sameNotes = (/** @type {any} */ a, /** @type {any} */ b) =>
   ['scale', 'map', 'root', 'keyed'].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
-D.tuningIndex = t => !t ? 0 : D.TUNINGS.findIndex((b, i) => i > 0 &&
-  (b.name === t.name || b.name === String(t.name).toUpperCase() && sameNotes(b.t, t)));
+D.tuningIndex = t => { if (!t) return 0; const own = D.TUNINGS.findIndex((b, i) => i > 0 && b.name === t.name); return own > 0 ? own : D.TUNINGS.findIndex((b, i) => i > 0 &&
+  [b.name, ...(b.also || [])].includes(String(t.name).toUpperCase()) && sameNotes(b.t, t)); };
 D.trackDac = (s, tr) => (tr && tr.dac && tr.dac !== 'SONG') ? tr.dac : ((s && s.machine) || {}).dac || 'CLEAN'; // the converter a track is heard through
 D.HARMONY = ['UNISON', 'OCTAVES', 'FIFTHS', 'TRIAD', 'SPREAD'];
 D.VOICE_TYPES = ['BASS', 'TENOR', 'ALTO', 'SOPRANO', 'ROBOT', 'WHISPER', 'CHILD', 'OLD MAN', 'OLD WOMAN', 'GIANT', 'CHIPMUNK', 'DIVA', 'MONK', 'GHOST CHOIR', 'BREATHER', 'GOBLINS', 'COCAINE', 'LUTEFISK', 'PRIMA SOW', 'POND TENOR',
