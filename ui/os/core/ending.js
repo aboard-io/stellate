@@ -29,7 +29,8 @@ function long(o) {
 /** @typedef {{ left: number, all: number, part: number, go: boolean, spent: number, held: boolean, now: number, key: string }} Wait */
 /** @param {Wait | null} w @param {{ now: number, playing?: boolean, held?: boolean, edits?: any, pos?: number | null, loop?: number, bar?: number, bpm?: number, read?: number, heard?: boolean }} o @returns {Wait} */
 function next(w, o) {
-  const on = !!o.playing, placed = on && o.pos != null, key = [on, placed, o.edits, o.bpm, o.loop, o.bar].join(), fresh = !w || w.key !== key || w.held !== !!o.held || o.now - w.now > 1500; // (nobody asked for a while: the page was asleep, or something was being shown)
+  // (not the loop: the music goes on into a part that is longer or shorter, and that is no change of the person's)
+  const on = !!o.playing, placed = on && o.pos != null, key = [on, placed, o.edits, o.bpm, o.bar].join(), fresh = !w || w.key !== key || w.held !== !!o.held || o.now - w.now > 1500; // (nobody asked for a while: the page was asleep, or something was being shown)
   const sec = 15 / (o.bpm || 120), bar = Math.max(1, o.bar || 16);
   let { left, all, spent } = w || { left: 0, all: 0, spent: 0 };
   if (fresh) spent = 0;

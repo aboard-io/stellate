@@ -19,7 +19,7 @@ let tutorial = {
     {
       goal: "Bring in the cello",
       why: "A3 sits a perfect fifth below E4, seven semitones. Use that open sound to leave the choice between A major and A minor until the piano returns.",
-      ask: "Press Show me for the cello on Lead. On A3, drag from step 9 to the end of step 24. That’s four beats.",
+      ask: "Press Show me for the cello on Lead. In the row A3, hold down step 9, then drag right to the end of step 24. That’s four beats.",
       at: "notes 1 4", focus: ["tab:clip", "notes"],
       check: {track: 4, notes: 1, on: [9], long: 16, below: 3},
       do: {say: "Write it for me", notes: [[9, "A3", 16]]},
@@ -60,7 +60,7 @@ let tutorial = {
     },
     {
       goal: "Listen for the return",
-      ask: "Press Back to the start to listen through all three parts. Press Play if playback is stopped. Notice when the piano comes back.",
+      ask: "Press Back to start to listen through all three parts. Press Play if playback is stopped. Notice when the piano comes back.",
       at: "part 1", focus: ["play", "start"],
       check: {listen: [1, 2, 3]},
       recap: "That return to the opening music gives you a simple form called ABA. The two A sections match.",
@@ -76,7 +76,7 @@ let tutorial = {
     },
     {
       goal: "Hear the complete duet",
-      ask: "Press Back to the start to listen for the new note. Press Play if playback is stopped.",
+      ask: "Press Back to start to listen for the new note. Press Play if playback is stopped.",
       at: "part 1", focus: ["play", "start"],
       check: {listen: [1, 2, 3]},
       recap: "The piano returns on beat 1 of part 3. You have to wait until beat 4 to hear which chord you chose.",

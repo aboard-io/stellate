@@ -126,7 +126,7 @@ let tutorial = {
     },
     {
       goal: "Listen across the change",
-      ask: "Press Back to the start to listen from part 1 into part 2. Press Play if playback is stopped.",
+      ask: "Press Back to start to listen from part 1 into part 2. Press Play if playback is stopped.",
       at: "part 1", focus: ["play", "start"],
       check: {listen: [1, 2]},
       recap: "Listen to the bass around the clap on beat 4. Can you hear where the climb begins?",

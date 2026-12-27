@@ -2102,6 +2102,13 @@
    ]
   },
   {
+   "id": "08b2d4b4f5",
+   "text": "Write one note per beat in bars 2 and 3. Use nearby light rows. In bar 4 play F#4 on step 37. For A4, hold down step 41 and drag right to the end.",
+   "at": [
+    "tutorials/minuet:62 map:ask"
+   ]
+  },
+  {
    "id": "08b7da14a8",
    "text": "Kpanlogo bell",
    "at": [
@@ -3833,6 +3840,13 @@
    "text": "Now they are two tones. The distance within which tones get in each other's way is called the critical band.",
    "at": [
     "studios/sound-rough:16 measuring(recap)"
+   ]
+  },
+  {
+   "id": "0f20758834",
+   "text": "Press Back to start. If playback is stopped, press Play. Close your eyes and listen through all three parts. Notice when you start to move.",
+   "at": [
+    "tutorials/drop:95 map:ask"
    ]
   },
   {
@@ -9494,6 +9508,13 @@
    ]
   },
   {
+   "id": "24416c0c1f",
+   "text": "Press Back to start. If playback is stopped, press Play. Count the silent beat and listen for the stab when the bass returns. Compare it with the first version.",
+   "at": [
+    "tutorials/bigger:80 map:ask"
+   ]
+  },
+  {
    "id": "24528bf147",
    "text": "Echoes the last 1/16 of the bar, then plays on.",
    "at": [
@@ -11000,13 +11021,6 @@
    "text": "Give it its place",
    "at": [
     "studios/colour-layers:14 placing_octave(goal)"
-   ]
-  },
-  {
-   "id": "29c1688541",
-   "text": "Press Back to the start to listen for the new note. Press Play if playback is stopped.",
-   "at": [
-    "tutorials/return:79 map:ask"
    ]
   },
   {
@@ -13426,6 +13440,13 @@
    ]
   },
   {
+   "id": "323269f3af",
+   "text": "Press Back to start to listen for the new note. Press Play if playback is stopped.",
+   "at": [
+    "tutorials/return:79 map:ask"
+   ]
+  },
+  {
    "id": "323f311e53",
    "text": "Snare",
    "at": [
@@ -14695,14 +14716,6 @@
    "text": "Reed air & chiff",
    "at": [
     "instruments/neural-reed-synth:17 control(tip)"
-   ]
-  },
-  {
-   "id": "36fd53937a",
-   "text": "Press Back to the start to listen from part 1 into part 2. Press Play if playback is stopped.",
-   "at": [
-    "tutorials/acid:129 map:ask",
-    "tutorials/rock:131 map:ask"
    ]
   },
   {
@@ -31570,13 +31583,6 @@
    ]
   },
   {
-   "id": "741f6921c7",
-   "text": "Press Show me for the cello on Lead. On A3, drag from step 9 to the end of step 24. That’s four beats.",
-   "at": [
-    "tutorials/return:22 map:ask"
-   ]
-  },
-  {
    "id": "7427a18d6e",
    "text": "Five or six notes are enough. Tuvan singers imitate wind, water and birds with them.",
    "at": [
@@ -34377,6 +34383,14 @@
    "text": "Hollow square lead with subtle pulse octave and clean vibrato for GM 81.",
    "at": [
     "presets/gm-synth:149 map:about"
+   ]
+  },
+  {
+   "id": "7e3c583f84",
+   "text": "Press Back to start to listen from part 1 into part 2. Press Play if playback is stopped.",
+   "at": [
+    "tutorials/acid:129 map:ask",
+    "tutorials/rock:131 map:ask"
    ]
   },
   {
@@ -38242,13 +38256,6 @@
    ]
   },
   {
-   "id": "8c99c328c9",
-   "text": "Press Back to the start to listen through all three parts. Press Play if playback is stopped. Notice when the piano comes back.",
-   "at": [
-    "tutorials/return:63 map:ask"
-   ]
-  },
-  {
    "id": "8c9a2e0912",
    "text": "The track times an oscillator, or its left channel times its right",
    "at": [
@@ -39631,13 +39638,6 @@
     "studios/melody-bhupali:9 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "9180d0631a",
-   "text": "Keep the volume where it is. Press Back to the start to listen through all three parts. Press Play if playback is stopped. Notice the first kick after the break.",
-   "at": [
-    "tutorials/bigger:12 map:ask"
-   ]
   },
   {
    "id": "9183b806eb",
@@ -42582,13 +42582,6 @@
    ]
   },
   {
-   "id": "9bee91138a",
-   "text": "Write one note per beat in bars 2 and 3. Use nearby light rows. In bar 4 play F#4 on step 37. Drag A4 from step 41 to the end.",
-   "at": [
-    "tutorials/minuet:62 map:ask"
-   ]
-  },
-  {
    "id": "9bf58089da",
    "text": "Hung tubes, struck and left to ring.",
    "at": [
@@ -44155,13 +44148,6 @@
    "text": "Tap I, IV, V, then I again: the oldest progression.",
    "at": [
     "studios/chords:15 chordstep(ask)"
-   ]
-  },
-  {
-   "id": "a200f939b9",
-   "text": "Press Back to the start. If playback is stopped, press Play. Count one, two, three with a little weight on one. Listen for the part that sounds unfinished.",
-   "at": [
-    "tutorials/minuet:139 map:ask"
    ]
   },
   {
@@ -45740,13 +45726,6 @@
    ]
   },
   {
-   "id": "a7ebd53316",
-   "text": "Press Back to the start. If playback is stopped, press Play. Close your eyes and listen through all three parts. Notice when you start to move.",
-   "at": [
-    "tutorials/drop:95 map:ask"
-   ]
-  },
-  {
    "id": "a7f39d19b1",
    "text": "Play 2-3 on the rim. Hit two and three first, then one, the and of two, and four. Add two or more tom hits per bar.",
    "at": [
@@ -46265,6 +46244,13 @@
    "text": "goes back to the first. Two or three rows into it and a 960's STAGE 1 into SHIFT chain eight stages into 24.",
    "at": [
     "libraries/cabinet-sequence:80 @module about"
+   ]
+  },
+  {
+   "id": "a9b976ab41",
+   "text": "Press Show me for the cello on Lead. In the row A3, hold down step 9, then drag right to the end of step 24. That’s four beats.",
+   "at": [
+    "tutorials/return:22 map:ask"
    ]
   },
   {
@@ -60157,6 +60143,13 @@
    ]
   },
   {
+   "id": "dbf857d120",
+   "text": "Press Back to start to listen through all three parts. Press Play if playback is stopped. Notice when the piano comes back.",
+   "at": [
+    "tutorials/return:63 map:ask"
+   ]
+  },
+  {
    "id": "dbfa696051",
    "text": "Slide the orange note to the first of seven even places.",
    "at": [
@@ -62808,6 +62801,13 @@
    "max": 40
   },
   {
+   "id": "e5c742393d",
+   "text": "Press Show me, then Make unique (in the menu of the length on a phone). Hold the notes in bars 2 and 3 and drag them to E5, D5, C5, then D5, A4, F#4. Press each note in bar 4, then Remove. For G4, hold down step 37 and drag right to the end.",
+   "at": [
+    "tutorials/minuet:113 map:ask"
+   ]
+  },
+  {
    "id": "e5c8bb6e22",
    "text": "A break kit, a sub, a reese of two detuned saws and a stab, at 172.",
    "at": [
@@ -64279,6 +64279,13 @@
    ]
   },
   {
+   "id": "ea7fd9fe71",
+   "text": "Keep the volume where it is. Press Back to start to listen through all three parts. Press Play if playback is stopped. Notice the first kick after the break.",
+   "at": [
+    "tutorials/bigger:12 map:ask"
+   ]
+  },
+  {
    "id": "ea816a716c",
    "text": "Change six words. Keep a rhyme on beat 4.",
    "at": [
@@ -64443,6 +64450,13 @@
    "text": "Reverse the example to play 2-3 clave. Add two tom hits per bar.",
    "at": [
     "courses/drums:142 guide(prompt)"
+   ]
+  },
+  {
+   "id": "eb185337fa",
+   "text": "Press Back to start. If playback is stopped, press Play. Count one, two, three with a little weight on one. Listen for the part that sounds unfinished.",
+   "at": [
+    "tutorials/minuet:139 map:ask"
    ]
   },
   {
@@ -66367,13 +66381,6 @@
    ]
   },
   {
-   "id": "f24f97631d",
-   "text": "Press Show me, then Make unique (in the length menu on a phone). Drag the notes in bars 2 and 3 to E5, D5, C5, then D5, A4, F#4. Remove both notes in bar 4. Drag G4 from step 37 to the end.",
-   "at": [
-    "tutorials/minuet:113 map:ask"
-   ]
-  },
-  {
    "id": "f25bdf9b60",
    "text": "The mbira is clean now. Bring back its buzz.",
    "at": [
@@ -67767,13 +67774,6 @@
    "text": "Arpeggiate",
    "at": [
     "libraries/transform-lanes:108 map:title"
-   ]
-  },
-  {
-   "id": "f78db97c42",
-   "text": "Press Back to the start. If playback is stopped, press Play. Count the silent beat and listen for the stab when the bass returns. Compare it with the first version.",
-   "at": [
-    "tutorials/bigger:80 map:ask"
    ]
   },
   {

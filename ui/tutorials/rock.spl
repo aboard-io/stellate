@@ -128,7 +128,7 @@ let tutorial = {
     },
     {
       goal: "Listen for the entrance",
-      ask: "Press Back to the start to listen from part 1 into part 2. Press Play if playback is stopped.",
+      ask: "Press Back to start to listen from part 1 into part 2. Press Play if playback is stopped.",
       at: "part 1", focus: ["play", "start"],
       check: {listen: [1, 2]},
       recap: "Listen for the first E chord. Can you still pick out the bass an octave below it?",

@@ -348,8 +348,8 @@ function notes(body, k0 = U.k, t0 = U.t) {
     const was = sel().slice();
     const off = window.S88Hold.start(ev, {
       move: e => space.off?.move?.(e),
-      end(e) { space.letGo()?.(e); paint(); },
-      cancel() { space.forget(); hands?.quit(); w88?.quit(); pick(was); paint(); },
+      end(e) { delete cv.dataset.held; space.letGo()?.(e); paint(); },
+      cancel() { delete cv.dataset.held; space.forget(); hands?.quit(); w88?.quit(); pick(was); paint(); },
     });
     if (!off) return;
     space.hold({});
@@ -371,6 +371,8 @@ function notes(body, k0 = U.k, t0 = U.t) {
     const w = where(ev), i = hit(w);
     if (w88 && w88.down(ctx, ev, w)) return;
     front();
+    // (a finger that has written a note holds it, to draw it out for as long as it likes: no menu comes of that, ui/right-click.js)
+    if (ev.touch && i < 0 && !sung && tool() === hands.TOOL.PENCIL) cv.dataset.held = '';
     if (sung) sung.down(view, ev, w, i, 'ne' + (++count) + performance.now(), { drag, lasso, where, tool, snap }); else hands.down(ev, w, i, !!ev.touch);
   };
   window.S88Seen?.on(cv, 'notes', e => { const w = where(e); return { s: Math.round(w.s * 100) / 100, n: w.n }; });
@@ -380,7 +382,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     cv.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch' && !space.off && hands.over(ev)) draw(); });
     cv.addEventListener('pointerleave', () => { if (!space.off && hands.away()) draw(); });
   }
-  cv.addEventListener('contextmenu', ev => { ev.preventDefault(); const w = where(ev), i = hit(w); if (sung) { sung.rightClick(view, ev, i); return draw(); }
+  cv.addEventListener('contextmenu', ev => { ev.preventDefault(); if (cv.dataset.held != null) return; const w = where(ev), i = hit(w); if (sung) { sung.rightClick(view, ev, i); return draw(); }
     if (i >= 0 && !sel().includes(i)) run('sel.set', { idxs: [i] });
     draw();
     const c = snap() || 1, q = pat().notes[i];

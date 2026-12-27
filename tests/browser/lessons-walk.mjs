@@ -158,7 +158,7 @@ function beginner() {
   const button = name => () => go(page.locator('.tcard [data-k=tdo]').getByText(name, { exact: true }));
   /** heard for as long as the step asks. After each part a press on the bars goes to the next one, so that none need be heard to its end */
   const hear = (...next) => async () => {
-    if (/Back to the start/.test(says) && await page.evaluate(() => S88Surface.page.g.playing() || S88Surface.page.g.where() > 0.01)) await bar('start', 'Back to the start');
+    if (/Back to start/.test(says) && await page.evaluate(() => S88Surface.page.g.playing() || S88Surface.page.g.where() > 0.01)) await bar('start', 'Back to start');
     if (!await page.evaluate(() => S88Surface.page.g.playing())) { await ringed('.bar [data-k=play]'); await go(k('play')); }
     for (const [i, b] of next.entries()) {
       await page.waitForFunction(n => document.querySelector('.tcard .tfar').textContent.startsWith(n + ' of '), i + 1, { timeout: 12000 });
@@ -218,7 +218,7 @@ function beginner() {
     ],
     return: [
       ['Start with E4', () => hold(1, 16, 64), notes],
-      ['Bring in the cello', () => hold(9, 16, 57), notes],
+      ['Bring in the cello', () => hold(9, 24, 57), notes],
       ['Hear both bars', hear()],
       ['Shorten the first part', shorter, '[data-k=grip0]'],
       ['Copy the duet', parts(2), add],
@@ -281,7 +281,7 @@ function beginner() {
       ['Choose the strings', sound('String quartet, model', 'Lead', 'String quartet'), replace],
       ['Hold a common note', async () => { for (const [i, n] of [62, 62, 59, 62].entries()) await hold(12 * i + 1, 12 * i + (PHONE ? 10 : 12), n); }, notes],
       ['Copy the phrase', parts(1), add],
-      ['Answer on G', async () => { await different(); for (const [s, a, b] of [[13, 74, 76], [17, 72, 74], [21, 69, 72], [41, 69, 67]]) await pull([s, a], [s, b]); }, only],
+      ['Answer on G', async () => { await different(); for (const [s, a, b] of [[13, 74, 76], [17, 72, 74], [21, 69, 72], [25, 67, 74], [29, 71, 69], [33, 67, 66]]) await pull([s, a], [s, b]); for (const [s, n] of [[37, 66], [41, 69]]) { await tap([s], n); await press('Remove'); } await hold(37, 48, 67); }, only],
       ['End the bass on G', async () => { await different(); for (const [s, a, b] of [[14, 42, 40], [26, 40, 38], [38, 38, 43]]) await pull([s, a], [s, b]); }, only],
       ['Resolve C to B', async () => { await different(); for (const [s, a, b] of [[14, 62, 60], [26, 59, 60], [38, 62, 59]]) await pull([s, a], [s, b]); }, only],
       ['Compare the endings', hear(4)],

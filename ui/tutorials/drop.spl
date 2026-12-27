@@ -92,7 +92,7 @@ let tutorial = {
     },
     {
       goal: "Hear the drop",
-      ask: "Press Back to the start. If playback is stopped, press Play. Close your eyes and listen through all three parts. Notice when you start to move.",
+      ask: "Press Back to start. If playback is stopped, press Play. Close your eyes and listen through all three parts. Notice when you start to move.",
       at: "part 1", focus: ["play", "start"], check: {listen: [1, 2, 3]},
       recap: "Compare the first kick of Verse with the first kick of Verse 3. The kick setting is unchanged, so listen for the effect of the gap just before it.",
     },

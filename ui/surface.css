@@ -34,6 +34,9 @@ body { background: #f4f3ee }
   #daw .draw .nemid > :not(.roll) { order: -1 }
   #daw .draw .nemore { max-height: 44vh; overflow: auto }
   #daw .draw .nemid > .roll { flex: 1 0 min(340px, 46vh); height: 0 }
+  /* (at its end the page goes on: a lesson's card may lie over its last rows) */
+  #daw .draw .nemid > .roll { overscroll-behavior-y: auto }
+  #daw .draw > .body.stack { overscroll-behavior-y: contain }
 }
 /* (on its side there is no height for both: the settings are beside the notes, as at a desk) */
 @media (min-width: 821px) and (max-height: 559px) {

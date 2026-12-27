@@ -24,6 +24,9 @@ for (const bpm of [50, 72, 90, 124, 174, 240]) for (const bar of [8, 12, 14, 16,
 const run = (song, every = 50) => { let w = null; for (let t = 0; t < 90000; t += every) { w = next(w, { now: t, bpm: 120, bar: 16, loop: 32, playing: true, pos: t / 125 % 32, ...song(t) }); if (w.go) return t / 1000; } return Infinity; };
 const near = (a, b, why) => assert(Math.abs(a - b) <= .11, `${why}: ${a}, not ${b}`);
 near(run(() => ({})), 8, 'from the top: twice two bars at 120');
+// (parts of two, two and four bars at 120, and it is won three seconds in)
+const parts = t => { const s = (3 + t / 1000) * 8 % 128; return s < 32 ? { pos: s, loop: 32 } : s < 64 ? { pos: s - 32, loop: 32 } : { pos: s - 64, loop: 64 }; };
+assert(run(t => ({ ...parts(t), heard: true })) <= 12, 'the music goes on into a longer part: no new wait');
 near(run(t => ({ edits: t < 3000 ? 0 : 1 })), 8, 'changed at 3 s: that time round, and once more');
 near(run(t => ({ edits: t < 5000 ? 0 : 1 })), 12, 'changed at 5 s');
 near(run(t => ({ held: t < 9000 })), 16, 'a hand that holds something is waited for, and then it is heard');

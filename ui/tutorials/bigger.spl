@@ -9,7 +9,7 @@ let tutorial = {
   steps: [
     {
       goal: "Hear the original drop",
-      ask: "Keep the volume where it is. Press Back to the start to listen through all three parts. Press Play if playback is stopped. Notice the first kick after the break.",
+      ask: "Keep the volume where it is. Press Back to start to listen through all three parts. Press Play if playback is stopped. Notice the first kick after the break.",
       at: "part 1", focus: ["play", "start"], check: {listen: [1, 2, 3]},
       recap: "Remember how loud that kick sounds compared with the opening. We’ll listen again at the same volume.",
     },
@@ -77,7 +77,7 @@ let tutorial = {
     },
     {
       goal: "Hear the difference",
-      ask: "Press Back to the start. If playback is stopped, press Play. Count the silent beat and listen for the stab when the bass returns. Compare it with the first version.",
+      ask: "Press Back to start. If playback is stopped, press Play. Count the silent beat and listen for the stab when the bass returns. Compare it with the first version.",
       at: "part 1", focus: ["play", "start"], check: {listen: [1, 2, 3]},
       recap: "The first kick of the drop now has a chord over it. Listen for the clap on the second kick to hear the contrast.",
     },

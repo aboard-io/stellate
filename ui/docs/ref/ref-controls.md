@@ -18,7 +18,7 @@ Table: The bar
 | --- | --- | --- |
 | **The browser** | ON, OFF | Shows the Library at the left of the song, or folds it away. The key is B. |
 | **The song's name** | Menu | Opens the menu of the song: a new one, open, export and the rest. |
-| **Back to the start** | Button | Moves the play line to the first bar. |
+| **Back to start** | Button | Moves the play line to the first bar. |
 | **Stop** | Button | Stops the song. |
 | **Play** | ON, OFF | Plays the song, and stops it. The key is Space. |
 | **Record** | ON, OFF | Records on the tracks that are ready to record. |
