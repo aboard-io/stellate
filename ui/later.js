@@ -36,7 +36,7 @@ const read = (/** @type {string} */ file) => {
 };
 const bring = async () => {
   if (!I || run || above()) return;
-  if (I.pack) { if (text) return; const r = await root.fetch(here + I.pack.file + tag); if (!r.ok) throw missing(I.pack.file, r.status); const all = new Uint8Array(await r.arrayBuffer()); if (all.length !== I.pack.size) throw missing(I.pack.file, 'it is of another version'); text = all; return; }
+  if (I.pack) { if (text) return; const r = await root.fetch(here + I.pack.file + tag); if (!r.ok) throw missing(I.pack.file, r.status); const all = new Uint8Array(await (root.S88Loading?.start.count(I.pack.file, r) || r).arrayBuffer()); root.S88Loading?.start.done(I.pack.file); if (all.length !== I.pack.size) throw missing(I.pack.file, 'it is of another version'); text = all; return; }
   // (file by file, as they are written, they are asked for one at a time as each is used. With no network they would not come, so a page that can be used so has them)
   if (!root.navigator?.serviceWorker?.controller) return;
   for (const p of all) if (!own.has(p.file) && !state.has(p.file)) { const r = await root.fetch(here + p.file + tag); if (r.ok) own.set(p.file, await r.text()); }

@@ -17,18 +17,53 @@
 <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="kit/plain.css"><link rel="stylesheet" href="kit/hint.css"><link rel="stylesheet" href="kit/lines.css"><link rel="stylesheet" href="kit/shape-box.css"><link rel="stylesheet" href="kit/fx-face.css"><link rel="stylesheet" href="kit/model-pictures.css"><link rel="stylesheet" href="daw.css"><link rel="stylesheet" href="surface.css"><link rel="stylesheet" href="daw-tracks.css"><link rel="stylesheet" href="daw-mixer.css"><link rel="stylesheet" href="daw-effects.css"><link rel="stylesheet" href="mod-bar.css"><link rel="stylesheet" href="rooms.css"><link rel="stylesheet" href="feedback.css">
-<script src="faults.js"></script><script src="kit/sizes.js"></script>
+<style>
+/* WHAT IS SEEN BEFORE THE PAGE IS THERE. The browser draws it from here alone, before any other file has come; ui/kit/loading.js moves it.
+   The page's own shape at once, and after a quarter of a second a string: what has come is stopped, and the rest still sounds */
+.loading { --p: 0; position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: #f4f3ee; color: #1c1e21; font: 600 18px/24px "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
+.loading i { position: absolute; box-sizing: border-box; inset: 0; border: 0 solid #d4d1c7 }
+.loading i:nth-of-type(1) { bottom: auto; height: 60px; border-bottom-width: 1px }
+.loading i:nth-of-type(2) { top: 60px; inset-inline-end: auto; width: calc(var(--side, 252px) + 1px); background: #fff; border-inline-end-width: 1px }
+.loading i:nth-of-type(3) { top: auto; inset-inline-start: calc(var(--side, 252px) + 1px); height: 42px; border-top-width: 1px }
+.loading.noside i:nth-of-type(2) { display: none } .loading.noside i:nth-of-type(3) { inset-inline-start: 0 }
+@media (max-width: 1199px) { .loading i:nth-of-type(2) { display: none } .loading i:nth-of-type(3) { inset-inline-start: 0 } }
+@media (max-width: 820px) { .loading i:nth-of-type(3) { top: 60px; bottom: auto; height: 48px; border-width: 0 0 1px } }
+.loading div { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; width: min(492px, 100vw - 60px); animation: come .4s .25s both }
+.loading.near div { animation-delay: .7s }
+.loading b { font: inherit } .loading div output { font: inherit; font-variant-numeric: tabular-nums }
+.loading p { position: absolute; inset: 84px 0 auto; margin: 0; font: 500 14px/21px "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
+.loading p button { display: block; margin-top: 12px; min-height: 45px; padding: 0 18px; border: 0; border-radius: 6px; font: inherit; font-weight: 600; color: #fff; background: #1c1e21; cursor: pointer }
+.string { direction: ltr; position: relative; width: 100%; height: 42px; margin-top: 6px }
+.string > * { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .25s ease-out }
+.string u { background: linear-gradient(#24272b, #24272b) center / 100% 4px no-repeat; transform-origin: 0 0; transform: scaleX(var(--p)) }
+.string svg { overflow: visible; fill: none; stroke: #1285c9; stroke-width: 1.5; transform-origin: 100% 50%; transform: scale(calc(1 - var(--p))) }
+.string path { vector-effect: non-scaling-stroke; animation: sound .28s ease-in-out infinite alternate } .string path + path { animation-delay: -.28s }
+.string s { transform: translateX(calc(var(--p) * 100%)) }
+.string::before { content: ""; position: absolute; inset: 20px 0 auto; height: 1px; background: #1285c9 }
+.string s::before, .string::after { content: ""; position: absolute; top: 12px; left: -2px; width: 4px; height: 18px; border-radius: 2px; background: #24272b } .string::after { top: 15px; left: auto; right: -1px; width: 2px; height: 12px }
+.loading.failed .string svg { stroke: #9aa1a5 } .loading.failed .string::before { background: #9aa1a5 } .loading.failed path { animation: none }
+.loading.gone { pointer-events: none; opacity: 0; transition: opacity .2s .15s } .loading.gone div { opacity: 0; transition: opacity .15s .1s }
+@keyframes come { from { opacity: 0 } }
+@keyframes sound { from { opacity: 1 } to { opacity: .35 } }
+@media (prefers-reduced-motion: reduce) { .loading *, .loading.gone { animation-duration: 0s !important; transition: none !important } .string path { animation: none } .string path + path { opacity: .5 } }
+</style>
 </head>
 <body class="pl">
+<div class="loading"><i></i><i></i><i></i>
+<div><b>STELLATE 88</b><output>0%</output>
+<div class="string" role="progressbar" aria-label="STELLATE 88" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><u></u><svg viewBox="0 0 100 42" preserveAspectRatio="none"><path d="M0 21Q50 -27 100 21M0 21Q50 69 100 21"/><path d="M0 21Q50 -3 100 21M0 21Q50 45 100 21"/></svg><s></s></div>
+<p role="alert"></p></div></div>
+<script src="faults.js"></script><script src="kit/sizes.js"></script><script src="kit/loading.js"></script>
+<link rel="stylesheet" href="kit/plain.css"><link rel="stylesheet" href="kit/hint.css"><link rel="stylesheet" href="kit/lines.css"><link rel="stylesheet" href="kit/shape-box.css"><link rel="stylesheet" href="kit/fx-face.css"><link rel="stylesheet" href="kit/model-pictures.css"><link rel="stylesheet" href="daw.css"><link rel="stylesheet" href="surface.css"><link rel="stylesheet" href="daw-tracks.css"><link rel="stylesheet" href="daw-mixer.css"><link rel="stylesheet" href="daw-effects.css"><link rel="stylesheet" href="mod-bar.css"><link rel="stylesheet" href="rooms.css"><link rel="stylesheet" href="feedback.css">
 <h1 class="where"></h1>
-<main id="daw"><p class="loading" role="status"></p></main>
+<main id="daw"></main>
 <script>
 { const id = new URLSearchParams(location.search).get('studio') || new URLSearchParams(location.search).get('refresh'); if (id) history.replaceState(null, '', './#studio:' + encodeURIComponent(id) + '/in'); } // (a studio's short address)
 // Keep recovery outside the work area so a repaint cannot hide it.
 let soundError = false;
 function soundFailed(restart) {
   soundError = true;
+  if (window.S88Loading.fail('sound')) return; // (the page has not opened yet)
   const box = document.getElementById('sound-failure') || document.createElement('div');
   box.id = 'sound-failure';
   box.setAttribute('role', 'alert');
@@ -46,13 +81,13 @@ function soundFailed(restart) {
     } else if (restart) restart();
     else location.reload();
   };
-  document.querySelector('.loading')?.remove();
   box.replaceChildren(t(restart ? 'app-sound-stopped' : 'app-sound-failed'), retry);
   document.body.append(box);
 }
 addEventListener('s88soundfailed', e => soundFailed(e.detail));
 (async () => {
-  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; if (/\.mjs$/.test(src)) s.type = 'module'; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
+  const L = window.S88Loading, { start } = L;
+  const load = src => new Promise((res, rej) => { const s = document.createElement('script'), name = src.replace(/\?.*/, ''); start.need(name); s.src = src; if (/\.mjs$/.test(src)) s.type = 'module'; s.async = false; s.onload = () => { start.done(name); res(); }; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
   // (the words first. The page works without them, so a second failure only goes to the console)
   const words = ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js'].map(f => load('lib/l10n/' + f));
   const later = ['later-index.js', 'later.js'].map(load);
@@ -65,23 +100,20 @@ addEventListener('s88soundfailed', e => soundFailed(e.detail));
     window.S88Faults.error('the words did not all load', error);
   });
   await window.S88L10n.ready(); // (the chosen language's own words)
-  if (!soundError) window.S88L10n.el(document.querySelector('.loading'), 'app-loading');
   window.S88L10n.el(document.querySelector('title'), 'app-title');
   await Promise.all(prelude);
   // the song's commands, then the page's own scripts, in their order: ui/os/packages.json, ui/page.json. A file that waits
   // (ui/later.js) is not among them: it is run when something in it is used
   const [man, page] = await Promise.all(['os/packages.json', 'page.json'].map(async f => (await fetch(f)).json()));
-  await Promise.all(window.S88Later.list(man, page.files).filter(f => !window.S88Later.waits(f)).map(load));
-  await kept; await window.S88App.ready();
-  await window.S88Surface.open(); window.S88Later.soon().then(() => window.S88Offline()); setTimeout(() => window.S88FinishPacks?.(), 20000); sessionStorage.removeItem('s88again');
+  await Promise.all(window.S88Later.list(man, page.files).filter(f => !window.S88Later.waits(f)).map(load)); window.S88Icons.ready(); // (on their way while the engine comes)
+  await kept; await window.S88App.ready(); start.done('song');
+  await window.S88Surface.open(); L.open(); window.S88Later.soon().then(() => window.S88Offline()); setTimeout(() => window.S88FinishPacks?.(), 20000); sessionStorage.removeItem('s88again');
 })().catch(e => {
   if (soundError) return;
   // (a file that did not come: the page is asked for once more, quietly, so everything runs in its order; then it says so)
-  try { if (/did not load|fetch/i.test(String(e && e.message)) && !sessionStorage.getItem('s88again')) { sessionStorage.setItem('s88again', '1'); location.reload(); return; } sessionStorage.removeItem('s88again'); } catch { /* (no storage: it says so at once) */ }
+  try { if (/did not load|load failed|fetch/i.test(String(e && e.message)) && !sessionStorage.getItem('s88again')) { sessionStorage.setItem('s88again', start.shown.toFixed(3)); location.reload(); return; } sessionStorage.removeItem('s88again'); } catch { /* (no storage: it says so at once) */ }
   window.S88Faults.error('the page did not start', e);
-  const loading = document.querySelector('.loading');
-  const error = String(e?.message || e);
-  if (loading) loading.textContent = window.S88L10n?.t('app-load-error', { error }) || error;
+  window.S88Loading.fail('page');
 });
 </script>
 </body>

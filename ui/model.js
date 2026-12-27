@@ -1403,7 +1403,7 @@ function undone(b) {
 }
 /** a packed file of the build's @param {string} file @param {number} size what it holds */
 async function unpacked(file, size) {
-  const r = await fetch('banks/' + file + '.bin?rom=' + PARTS?.stamp, { cache: 'force-cache' });
+  const r = await fetch('banks/' + file + '.bin?rom=' + PARTS?.stamp, { cache: 'force-cache', ...(file === 'pictures' ? { priority: 'low' } : {}) }); // (after what the page starts with)
   if (!r.ok || !r.body) throw Error('banks/' + file + ': ' + r.status);
   const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if (b.byteLength !== size) throw Error('banks/' + file + ' is not whole');
