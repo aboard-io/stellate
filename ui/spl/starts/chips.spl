@@ -1,0 +1,39 @@
+# @title Chips to begin from
+# @about What the CHIP page offers a sound: an old console's voice, moved a tick at a time.
+# tip: what is said of it. voice: 1 pulse, 2 triangle, 3 wave, 4 noise, 5 buzz. arp, pitch, vol, duty and noise are
+# lists of a value a tick: v, the values; loop, where it goes back to; rel, where it waits for the key; mode, 1 for
+# fixed notes, or for a pitch that is set. wram: a wave of 32 steps from 0 to 15. What is not said is as a new chip
+# has it.
+let chips = {
+  "MAJOR ARP": {tip: "A major chord on one voice, a note a tick", voice: [1], arp: {v: [0, 4, 7], loop: 0}},
+  "MINOR ARP": {tip: "A minor chord on one voice, a note a tick", voice: [1], arp: {v: [0, 3, 7], loop: 0}},
+  "DUTY SWEEP": {
+    tip: "The pulse steps through its four duties and back", voice: [1],
+    duty: {v: [0, 0, 1, 1, 2, 2, 3, 3, 2, 2, 1, 1], loop: 0},
+  },
+  "PLUCK FADE": {
+    tip: "Full, then down a step a tick, held at the release point", voice: [1],
+    vol: {v: [15, 13, 12, 11, 10, 9, 9, 8, 6, 4, 2, 0], rel: 6},
+  },
+  "NOISE SNARE": {
+    tip: "Noise, then a tone falling, in a few ticks", voice: [1], noise: {v: [1, 1, 0, 0, 1, 0]},
+    arp: {v: [12, 0, -5, -9, -12, -12]}, vol: {v: [15, 13, 11, 9, 6, 3, 1, 0]},
+  },
+  "PITCH TOM": {
+    tip: "A triangle whose pitch falls a little more each tick", voice: [2],
+    pitch: {v: [0, -40, -60, -80, -100, -100, -100, -100, -100]},
+  },
+  "BUZZ BASS": {
+    tip: "The buzzer as the wave, a square at the note gating it", voice: [5], buzz: 0, sq: 100, ratio: 1,
+  },
+  "WAVE BASS": {
+    tip: "A wave drawn in 32 steps of 4 bits", voice: [3],
+    wram: [
+      [15, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+    ],
+  },
+  "VIBRATO": {
+    tip: "A late vibrato, up and down in cents", voice: [1],
+    pitch: {v: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 10, -10, -10, -10, -10, -10, -10, 10, 10, 10], loop: 12},
+  },
+}

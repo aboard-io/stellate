@@ -93,6 +93,29 @@ const BAND = {
   mixes: ['', 'match eqOnly src note roleDb drums space master eq dyn', all => lines('B.MIX_PROFILES = [', all.map(mix), ']')],
 };
 
+// ---------------------------------------------------------------- what stands ready to begin from
+/** a macro of a chip, as `mac` in ui/os/app/chip.js takes it: the values, where they loop, where they wait for the key, the mode */
+const macro = ({ v, loop = -1, rel = -1, mode = 0 }) => { const a = [v, loop, rel, mode], none = [0, -1, -1, 0]; while (a.length > 1 && a.at(-1) === none[a.length - 1]) a.pop(); return 'mac(' + a.map(js).join(', ') + ')'; };
+// a script: as in BAND, and the page's file
+const STARTS = {
+  chips: ['', 'tip voice buzz sq ratio wram arp pitch vol duty noise cube cubeY cubeZ clock semi rate sync mix', all => lines('const STARTS = [', all.map(([name, { tip, ...chip }]) =>
+    `{ name: ${quoted(name)}, tip: ${quoted(tip)}, chip: { ${Object.entries(chip).map(([k, v]) => k + ': ' + (isMap(v) ? macro(v) : js(v))).join(', ')} } }`), ']'), 'ui/os/app/chip.js'],
+  envelopes: ['Record<string, Partial<Env>>', 'pts sus ls le loop r', all => keyed('A.MSEG_SHAPES', all), 'ui/os/app/vintage.js'],
+  pictures: ['', '', all => keyed('vid.PRESETS', all), 'ui/os/app/video.js'],
+  sounds: ['Record<string, Sound>', 'preset kit low gate mono level pan echo room fold swing cut res', all => keyed('const SOUNDS', all), 'ui/os/app/one-line.js'],
+  skies: ['', 'sky far near grass leaf sun falls air winter', all => keyed('const SKY', all), 'ui/stoats-land.js'],
+};
+/** a folder's scripts by such a table: what they leave (got), the things, and the blocks */
+async function shelf(folder, table) {
+  const items = {}, blocks = [], got = {};
+  for (const [name, [type, keys, write, file = 'ui/stellate.js']] of Object.entries(table)) {
+    const at = folder + '/' + name + '.spl', all = Object.entries(got[name] = await left(at, name));
+    for (const [id, o] of all) { const odd = keys && Object.keys(o).find(k => !keys.split(' ').includes(k)); if (odd) throw Error(lineOf(at, id) + ': ' + id + ' has ' + odd + ', which is not one of ' + keys.replaceAll(' ', ', ')); items[name + ' ' + id] = o; }
+    blocks.push([file, name, at, (type ? '/** @type {' + type + '} */\n' : '') + write(all)]);
+  }
+  return { items, blocks, got };
+}
+
 // ---------------------------------------------------------------- the kinds
 // each: { id, about, make() } where make gives { files: {path: text}, items: {name: data}, words: [[id, text, note]], blocks }.
 // A block, [file, name, script, text], is a part of a file that is otherwise written by hand: it stands between // <spl NAME> and // </spl>
@@ -136,15 +159,13 @@ const KINDS = [{
 }, {
   id: 'band', about: 'What the band knows of each style: words, chords, fills, drummers, rooms, mixes (ui/spl/band), written into ui/stellate.js',
   async make() {
-    const items = {}, blocks = [], got = {};
-    for (const [name, [type, keys, write]] of Object.entries(BAND)) {
-      const at = 'band/' + name + '.spl', all = Object.entries(got[name] = await left(at, name));
-      for (const [id, o] of all) { const odd = keys && Object.keys(o).find(k => !keys.split(' ').includes(k)); if (odd) throw Error(lineOf(at, id) + ': ' + id + ' has ' + odd + ', which is not one of ' + keys.replaceAll(' ', ', ')); items[name + ' ' + id] = o; }
-      blocks.push(['ui/stellate.js', name, at, (type ? '/** @type {' + type + '} */\n' : '') + write(all)]);
-    }
+    const { items, blocks, got } = await shelf('band', BAND);
     for (const [id, o] of Object.entries(got.drummers)) { const no = (o.fills || []).find(f => !got.fills[f]); if (no) throw Error(lineOf('band/drummers.spl', id) + ': there is no fill called ' + no + ' in fills.spl'); }
     return { items, blocks };
   },
+}, {
+  id: 'starts', about: 'What stands ready to begin from: chips, envelopes, picture sources, a one-line song\'s sounds, skies (ui/spl/starts)',
+  make: () => shelf('starts', STARTS),
 }, {
   id: 'stoats', about: 'The drum patterns of STOATS (ui/spl/stoats, a file to a family, and index.spl for the book)',
   async make() {

@@ -48,11 +48,15 @@ To add a kind, add an entry to `KINDS` in `tools/content.mjs`.
 | `ui/stellate.js` `LYRICS`, `IDIOMS` | Words to sing, and chord progressions, by style | 18, 23 | Moved: [ui/spl/band](../ui/spl/band) | Written by a songwriter |
 | `ui/stellate.js` `FILLS`, `DRUMMERS`, `STYLE_SOUND`, `MIX_PROFILES` | Drum fills; how a style is drummed, placed and mixed | 18, 38, 39, 12 | Moved: `fills.spl`, `drummers.spl`, `spaces.spl`, `mixes.spl` | A drummer's and a mixer's judgement |
 | `ui/stellate.js` `STYLE_RULES`, `STYLE_RX`, `BY_SOUND` | Which genre is which style | 38, 22 | Stays | Search patterns: code |
-| `ui/os/app/chip.js` `STARTS`, `ui/os/app/vintage.js` `MSEG_SHAPES`, `ui/os/app/video.js` `PRESETS` | Starts of a chip, an envelope, a picture source | 9, 10, 14 | Stays | A button's own setting, beside the numbers it sets. Too few to be a shelf |
-| `ui/os/app/one-line.js` `SOUNDS`, `ui/stellate.js` `WHO` | What a word in a line stands for | 55, 69 | Stays | A part of the language |
+| `ui/os/app/chip.js` `STARTS`, `ui/os/app/vintage.js` `MSEG_SHAPES` | Chips and envelopes to begin from | 9, 10 | Moved: [ui/spl/starts](../ui/spl/starts), `chips.spl` and `envelopes.spl` | Sounds |
+| `ui/os/app/video.js` `PRESETS` | Settings of the picture sources | 14 sources | Moved: `pictures.spl` | Pictures |
+| `ui/os/app/one-line.js` `SOUNDS` | What a part's name stands for in a one-line song | 55 | Moved: `sounds.spl` | A choice of sounds |
+| `ui/stoats-land.js` `SKY` | Skies | 10 | Moved: `skies.spl` | Colours |
+| `ui/stellate.js` `WHO` and the table above it | Which sound of the library a player's name is | 69 | Stays | A translation from the old names, not a choice |
 | `ui/stellate-85-voices.js` | The sounds of the 85, as eight digits | 4 lists | Stays | The digits are its own notation, and the pads are made by functions |
 | `ui/studio-labs.js` `LOSS_PRESETS` | Media that wear | 5 | Stays | Each has a function that draws it |
-| `ui/studio-runner.js`, `ui/room-house.js`, `ui/stoats-land.js` | A lesson's own genres, ideas and skies | 6, 7, 10 | Stays | Part of one room's page, and its pictures |
+| `ui/room-house.js` `IDEAS` | Patterns to begin a step of the lesson from | 7 steps | Stays | Each is tied to a step of the page, and its words to its place |
+| `ui/studio-runner.js` `DEFAULT_GENRES` | Genres for a lesson that names none | 6 | Stays | A stand-in for when there is no genre. Only the first is used |
 | `ui/os/doc/limits.js`, `ui/model.js` `FIR_PRESETS`, `ui/os/app/driver.js` `DRV_PRESETS` | Old machines' limits and filters | | Stays | The engine has the same tables in C++ |
 | `ui/os/music/chord-habits.js`, `scales.js` | What follows what, and scales | | Stays | Counted from pieces, or read by the engine |
 | `ui/os/core/micro-*.js`, `ui/generators/shelf.js` | Effects, pictures, rhythms of the world | | Was SPL already | Made from `ui/spl` by their own tools |

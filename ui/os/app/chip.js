@@ -26,6 +26,7 @@ const SINE32 = Array.from({ length: 32 }, (_, i) => Math.round(7.5 + 7.5 * Math.
 const newChip = () => ({ rate: 0, sync: 6, voice: [0, 0, 0, 0], clock: 0, mix: 0, buzz: 0, ratio: 1, sq: 0, semi: 0, wram: [SINE32.slice()],
   arp: mac(), pitch: mac(), vol: mac(), duty: mac(), noise: mac(), cube: mac(), cubeY: mac(), cubeZ: mac() });
 // STARTS: a chip each, over newChip (the factory's sounds carry fuller ones)
+// <spl chips> made by tools/content.mjs from ui/spl/starts/chips.spl: change it there
 const STARTS = [
   { name: 'MAJOR ARP', tip: 'A major chord on one voice, a note a tick', chip: { voice: [1], arp: mac([0, 4, 7], 0) } },
   { name: 'MINOR ARP', tip: 'A minor chord on one voice, a note a tick', chip: { voice: [1], arp: mac([0, 3, 7], 0) } },
@@ -35,8 +36,9 @@ const STARTS = [
   { name: 'PITCH TOM', tip: 'A triangle whose pitch falls a little more each tick', chip: { voice: [2], pitch: mac([0, -40, -60, -80, -100, -100, -100, -100, -100]) } },
   { name: 'BUZZ BASS', tip: 'The buzzer as the wave, a square at the note gating it', chip: { voice: [5], buzz: 0, sq: 100, ratio: 1 } },
   { name: 'WAVE BASS', tip: 'A wave drawn in 32 steps of 4 bits', chip: { voice: [3], wram: [[15, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]] } },
-  { name: 'VIBRATO', tip: 'A late vibrato, up and down in cents', chip: { voice: [1], pitch: mac([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 10, -10, -10, -10, -10, -10, -10, 10, 10, 10], 12, -1, 0) } },
+  { name: 'VIBRATO', tip: 'A late vibrato, up and down in cents', chip: { voice: [1], pitch: mac([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 10, -10, -10, -10, -10, -10, -10, 10, 10, 10], 12) } },
 ];
+// </spl>
 const PP = (/** @type {CommandCtx} */ c) => c.drum ? ['tracks', c.t, 'kit', Math.min(U.pad, (c.tr.kit || []).length - 1)] : ['tracks', c.t, 'patch'];
 const patchOf = (/** @type {CommandCtx} */ c) => /** @type {Partial<Patch>} */ (O.get(c.s, PP(c)) || { ops: [] });
 const chipOf = (/** @type {CommandCtx} */ c) => /** @type {any} */ (patchOf(c).chip || null);

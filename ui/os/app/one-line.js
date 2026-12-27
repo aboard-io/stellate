@@ -4,19 +4,67 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, L = window.S88L, O = window.S88Ops, H = window.S88Chords, Lib = window.S88Library, OL = window.S88OneLine;
 /** @typedef {{ preset?: string, kit?: string, low?: number, gate?: number, mono?: number, level?: number, pan?: number, echo?: number, room?: number, fold?: number, swing?: number, cut?: number, res?: number }} Sound */
-/** what a part's name stands for: a sound of the library, the lowest note its 0 can be, and how it sits among the others. The first letters are enough; where they fit two, the first here
- * @type {Record<string, Sound>} */
+/** what a part's name stands for: a sound of the library, the lowest note its 0 can be, and how it sits among the others. The first letters are enough; where they fit two, the first here */
+// <spl sounds> made by tools/content.mjs from ui/spl/starts/sounds.spl: change it there
+/** @type {Record<string, Sound>} */
 const SOUNDS = {
-  drums: { kit: 'Club kit' }, bass: { preset: 'Ladder bass', low: 28, gate: 80, mono: 1 }, lead: { preset: 'Saw lead', low: 60, gate: 85, mono: 1, level: 66, echo: 25, room: 15 }, keys: { preset: 'Tine piano, model', low: 55, gate: 90, level: 72, room: 15 },
-  pad: { preset: 'Soft saw pad', low: 55, fold: 1, level: 62, room: 35 }, acid: { preset: 'Acid bass', low: 31, gate: 55, mono: 1, level: 78, echo: 12 }, sub: { preset: 'Sub bass', low: 28, gate: 90, mono: 1, level: 84 }, reese: { preset: 'Reese bass', low: 28, gate: 95, mono: 1 }, stab: { preset: 'Rave chord stab', low: 55, gate: 40, level: 64, echo: 35, room: 20 },
-  pluck: { preset: 'Synth pluck', low: 60, gate: 60, level: 70, echo: 25, room: 15 }, organ: { preset: 'Drawbar organ, model', low: 55, gate: 90, level: 66, room: 15 }, skank: { preset: 'Drawbar organ, model', low: 55, gate: 40, fold: 1, level: 68, echo: 40, room: 15 }, piano: { preset: 'Grand piano, model', low: 60, level: 78, room: 15 },
-  comp: { preset: 'Grand piano, model', low: 55, gate: 60, fold: 1, level: 70, room: 15 }, harpsichord: { preset: 'Harpsichord, model', low: 60, gate: 92, level: 74, room: 20 }, guitar: { preset: 'Nylon guitar, model', low: 52, level: 76, room: 15 }, harp: { preset: 'Harp, model', low: 55, level: 76, room: 30 }, cello: { preset: 'Cello, model', low: 36, gate: 92, level: 76, pan: 20, room: 25 }, viola: { preset: 'Violin, model', low: 50, gate: 95, level: 72, pan: 10, room: 25 },
-  tune: { preset: 'Flute, model', low: 60, gate: 92, level: 74, room: 25 }, violin: { preset: 'Violin, model', low: 60, gate: 95, level: 72, pan: -15, room: 25 }, flute: { preset: 'Flute, model', low: 67, gate: 92, level: 74, room: 30 }, oboe: { preset: 'Oboe, model', low: 60, gate: 92, level: 70, room: 25 }, clarinet: { preset: 'Clarinet, model', low: 55, gate: 92, level: 72, room: 25 }, horn: { preset: 'French horn, model', low: 48, gate: 92, level: 72, room: 30 },
-  trumpet: { preset: 'Muted trumpet, model', low: 58, gate: 88, level: 68, room: 25 }, sax: { preset: 'Tenor sax, model', low: 50, gate: 88, level: 72, room: 20 }, choir: { preset: 'Choir aahs, model', low: 55, level: 70, room: 40 }, voice: { preset: 'Choir aahs, model', low: 60, level: 70, room: 35 }, strings: { preset: 'String ensemble, model', low: 55, level: 68, room: 30 },
-  upright: { preset: 'Upright bass, model', low: 28, gate: 92, mono: 1, level: 82 }, bells: { preset: 'Tubular bells, model', low: 60, level: 66, room: 40 }, music: { preset: 'Music box, model', low: 72, level: 74, room: 30 }, kalimba: { preset: 'Kalimba, model', low: 60, level: 78, echo: 15, room: 20 }, marimba: { preset: 'Marimba, model', low: 55, level: 80, room: 20 }, vibes: { preset: 'Vibraphone, model', low: 55, level: 74, room: 25 },
-  gong: { preset: 'Gong ageng, model', low: 36, level: 82, room: 30 }, saron: { preset: 'Saron, model', low: 60, level: 74, room: 25 }, kenong: { preset: 'Kenong, model', low: 60, level: 74, pan: 20, room: 25 }, drone: { preset: 'Swelling string drone', low: 36, level: 72, room: 45 }, tanpura: { preset: 'Tanpura, synth', low: 48, level: 76, room: 25 }, sitar: { preset: 'Sitar, model', low: 48, level: 76, room: 20 }, koto: { preset: 'Koto, model', low: 55, level: 78, room: 25 }, chip: { preset: 'Chip octave lead', low: 60, gate: 70, mono: 1, level: 62 },
-  breaks: { kit: 'Acoustic kit, sampled', level: 84 }, jazz: { kit: 'Jazz kit, sampled', swing: 62 }, brushes: { kit: 'Brush kit, sampled', swing: 62 }, lofi: { kit: 'Lo-fi kit, sampled', swing: 57 }, boom: { kit: 'Boom machine kit' }, electro: { kit: 'Electro kit' }, rock: { kit: 'Power kit, sampled' }, hands: { kit: 'Hand drum kit, sampled' }, tabla: { kit: 'Tabla kit, model' }, samba: { kit: 'Samba kit, model', swing: 54 }, gamelan: { kit: 'Gamelan kit, model' },
+  drums: { kit: 'Club kit' },
+  bass: { preset: 'Ladder bass', low: 28, gate: 80, mono: 1 },
+  lead: { preset: 'Saw lead', low: 60, gate: 85, mono: 1, level: 66, echo: 25, room: 15 },
+  keys: { preset: 'Tine piano, model', low: 55, gate: 90, level: 72, room: 15 },
+  pad: { preset: 'Soft saw pad', low: 55, fold: 1, level: 62, room: 35 },
+  acid: { preset: 'Acid bass', low: 31, gate: 55, mono: 1, level: 78, echo: 12 },
+  sub: { preset: 'Sub bass', low: 28, gate: 90, mono: 1, level: 84 },
+  reese: { preset: 'Reese bass', low: 28, gate: 95, mono: 1 },
+  stab: { preset: 'Rave chord stab', low: 55, gate: 40, level: 64, echo: 35, room: 20 },
+  pluck: { preset: 'Synth pluck', low: 60, gate: 60, level: 70, echo: 25, room: 15 },
+  organ: { preset: 'Drawbar organ, model', low: 55, gate: 90, level: 66, room: 15 },
+  skank: { preset: 'Drawbar organ, model', low: 55, gate: 40, fold: 1, level: 68, echo: 40, room: 15 },
+  piano: { preset: 'Grand piano, model', low: 60, level: 78, room: 15 },
+  comp: { preset: 'Grand piano, model', low: 55, gate: 60, fold: 1, level: 70, room: 15 },
+  harpsichord: { preset: 'Harpsichord, model', low: 60, gate: 92, level: 74, room: 20 },
+  guitar: { preset: 'Nylon guitar, model', low: 52, level: 76, room: 15 },
+  harp: { preset: 'Harp, model', low: 55, level: 76, room: 30 },
+  cello: { preset: 'Cello, model', low: 36, gate: 92, level: 76, pan: 20, room: 25 },
+  viola: { preset: 'Violin, model', low: 50, gate: 95, level: 72, pan: 10, room: 25 },
+  tune: { preset: 'Flute, model', low: 60, gate: 92, level: 74, room: 25 },
+  violin: { preset: 'Violin, model', low: 60, gate: 95, level: 72, pan: -15, room: 25 },
+  flute: { preset: 'Flute, model', low: 67, gate: 92, level: 74, room: 30 },
+  oboe: { preset: 'Oboe, model', low: 60, gate: 92, level: 70, room: 25 },
+  clarinet: { preset: 'Clarinet, model', low: 55, gate: 92, level: 72, room: 25 },
+  horn: { preset: 'French horn, model', low: 48, gate: 92, level: 72, room: 30 },
+  trumpet: { preset: 'Muted trumpet, model', low: 58, gate: 88, level: 68, room: 25 },
+  sax: { preset: 'Tenor sax, model', low: 50, gate: 88, level: 72, room: 20 },
+  choir: { preset: 'Choir aahs, model', low: 55, level: 70, room: 40 },
+  voice: { preset: 'Choir aahs, model', low: 60, level: 70, room: 35 },
+  strings: { preset: 'String ensemble, model', low: 55, level: 68, room: 30 },
+  upright: { preset: 'Upright bass, model', low: 28, gate: 92, mono: 1, level: 82 },
+  bells: { preset: 'Tubular bells, model', low: 60, level: 66, room: 40 },
+  music: { preset: 'Music box, model', low: 72, level: 74, room: 30 },
+  kalimba: { preset: 'Kalimba, model', low: 60, level: 78, echo: 15, room: 20 },
+  marimba: { preset: 'Marimba, model', low: 55, level: 80, room: 20 },
+  vibes: { preset: 'Vibraphone, model', low: 55, level: 74, room: 25 },
+  gong: { preset: 'Gong ageng, model', low: 36, level: 82, room: 30 },
+  saron: { preset: 'Saron, model', low: 60, level: 74, room: 25 },
+  kenong: { preset: 'Kenong, model', low: 60, level: 74, pan: 20, room: 25 },
+  drone: { preset: 'Swelling string drone', low: 36, level: 72, room: 45 },
+  tanpura: { preset: 'Tanpura, synth', low: 48, level: 76, room: 25 },
+  sitar: { preset: 'Sitar, model', low: 48, level: 76, room: 20 },
+  koto: { preset: 'Koto, model', low: 55, level: 78, room: 25 },
+  chip: { preset: 'Chip octave lead', low: 60, gate: 70, mono: 1, level: 62 },
+  breaks: { kit: 'Acoustic kit, sampled', level: 84 },
+  jazz: { kit: 'Jazz kit, sampled', swing: 62 },
+  brushes: { kit: 'Brush kit, sampled', swing: 62 },
+  lofi: { kit: 'Lo-fi kit, sampled', swing: 57 },
+  boom: { kit: 'Boom machine kit' },
+  electro: { kit: 'Electro kit' },
+  rock: { kit: 'Power kit, sampled' },
+  hands: { kit: 'Hand drum kit, sampled' },
+  tabla: { kit: 'Tabla kit, model' },
+  samba: { kit: 'Samba kit, model', swing: 54 },
+  gamelan: { kit: 'Gamelan kit, model' },
 };
+// </spl>
 const list = (/** @type {string} */ kind) => L.loadPresets(kind) || [], fail = (/** @type {string} */ why, /** @type {string} */ word) => { const e = /** @type {any} */ (new Error(why)); e.word = word; return e; };
 /** a part's name as a sound: one of these, else one of the library's by its name or by the words in it @param {string} name @returns {Sound & { rec: any, name: string }} */
 const sound = name => {

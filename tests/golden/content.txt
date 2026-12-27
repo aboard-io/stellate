@@ -498,6 +498,104 @@ band mixes HOUSE	e479ff656285161e
 band mixes ROCK	140b00e98dcfc7b0
 band mixes SOUL	4668ac4abb5d742c
 band mixes DEFAULT	39af3c5847ec7620
+starts chips MAJOR ARP	eae6b9384040f04f
+starts chips MINOR ARP	c9f8dcdc6bdfae40
+starts chips DUTY SWEEP	190826e8f35bc9b5
+starts chips PLUCK FADE	f8e941458d60116e
+starts chips NOISE SNARE	c1cbb245f1e0b934
+starts chips PITCH TOM	f6aad19889636de1
+starts chips BUZZ BASS	3623c11745b28a1c
+starts chips WAVE BASS	0fad862a1bed0aa7
+starts chips VIBRATO	19566f323735cd4a
+starts envelopes pluck	de20cd8ad106514e
+starts envelopes swell	db3b9e511d4b9a99
+starts envelopes tail30	e062dedf4149d673
+starts envelopes pulse	bab268690b95aad3
+starts envelopes bounce	c6e07af04efa12d7
+starts envelopes clap	57d020cdec563f47
+starts envelopes reverse	18211c3926e0603b
+starts envelopes sway	98e0761cbc38046c
+starts envelopes duck	d97e41e416f2f035
+starts envelopes stair	338a46d630ca5b08
+starts pictures BARS	bcbb8423a9537df7
+starts pictures PLASMA	210d2d983e88aca6
+starts pictures TUNNEL	8bd71fe651a82ac6
+starts pictures STARS	7e38c0c911e34ae8
+starts pictures NOISE	546c7a53f98fe350
+starts pictures CUBE	85897e8cdb9995cb
+starts pictures CYCLE	41c36d9a7f0ecfb9
+starts pictures WORDS	dccfa601e3589afc
+starts pictures CLIP	11b6a74538382efa
+starts pictures GRID	7200e8826b04bf0a
+starts pictures SWOOP	c5649a93694a5cff
+starts pictures GLOBE	d04a029b869bac1a
+starts pictures FLARE	77fd26601387399c
+starts pictures LASER	3539f980c49e905a
+starts sounds drums	cdf56b32c500df82
+starts sounds bass	2247d992c7923317
+starts sounds lead	ca46d35b784df501
+starts sounds keys	d5aa7b6b6d1f1f0f
+starts sounds pad	97578dc67d6caab9
+starts sounds acid	ebc26036523b3934
+starts sounds sub	7a206bc7a52c49ae
+starts sounds reese	fa58f9c1fecabcb6
+starts sounds stab	a915eb69fbc08a75
+starts sounds pluck	f93dce261f041452
+starts sounds organ	f258472390db3164
+starts sounds skank	1ae2b8837fc71cb0
+starts sounds piano	999ef14f087e78e2
+starts sounds comp	2a99acfec6088385
+starts sounds harpsichord	7e8f24e310644a29
+starts sounds guitar	bf580a66d51ed09e
+starts sounds harp	bf88c243427a4d60
+starts sounds cello	8be860dfc3e37fde
+starts sounds viola	754607e9150fce55
+starts sounds tune	44677b693319dedc
+starts sounds violin	11d94f5b471d4ac7
+starts sounds flute	94e05c6a4b2cfa9c
+starts sounds oboe	6eba8f71c2f05a42
+starts sounds clarinet	a39228ce8b98f98b
+starts sounds horn	33cc8a3811b4a4f5
+starts sounds trumpet	4879196cbd0e96db
+starts sounds sax	daa116d1ea8b326f
+starts sounds choir	d708e5416477d8af
+starts sounds voice	4a2327c755c528b6
+starts sounds strings	e853a42679b5dc87
+starts sounds upright	d16be8f73e287409
+starts sounds bells	e6dc0609ad981436
+starts sounds music	182a3c4214774a34
+starts sounds kalimba	e77c82638fbf43e6
+starts sounds marimba	b829fe2fcbd152e7
+starts sounds vibes	37aeb512a43cf8c7
+starts sounds gong	2517042bf93c677e
+starts sounds saron	a17c4aa9db5489ff
+starts sounds kenong	4f85ac3fabe7a6d1
+starts sounds drone	78aab19054867573
+starts sounds tanpura	b2a55f657a8d2439
+starts sounds sitar	f00705d2e3492348
+starts sounds koto	2c9484bf3bdbf582
+starts sounds chip	3e67296325dd18e8
+starts sounds breaks	10959f94a62e4d47
+starts sounds jazz	e2bd246dfa600ff1
+starts sounds brushes	745da567c8611261
+starts sounds lofi	228a96df69854248
+starts sounds boom	6d0a63b99f73eaf7
+starts sounds electro	7df15a307e45b973
+starts sounds rock	3a97214fd493b6a9
+starts sounds hands	e27b5f5562b7b9c7
+starts sounds tabla	5308eb8c41064cdf
+starts sounds samba	270eafbc53f20e31
+starts sounds gamelan	b93bb03d24554f57
+starts skies spring	d2de59c854dbb4b7
+starts skies dawn	1beaba31191128cd
+starts skies noon	8dcb3c755b0ad0c8
+starts skies dusk	2819556acd91f5da
+starts skies rain	ffb847dc21536777
+starts skies autumn	099242c89dd353e7
+starts skies storm	8629a75bb7008502
+starts skies night	288c41887d9fd34c
+starts skies fog	51d68beecba17629
+starts skies snow	5e80ee28a8a51640
 stoats index	4a84d4968587392d
 stoats blocks	427a4066a8c8b56d
 stoats blocks four-floor	9049a387e0aa8d83

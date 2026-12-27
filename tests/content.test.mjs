@@ -41,7 +41,7 @@ assert.ok(one === songs('scripts') && one.split('\n').length > 20); ok('the styl
 // ---- a mistake is named, with its line
 const tmp = mkdtempSync(join(tmpdir(), 's88-content-'));
 try {
-  for (const d of ['styles', 'rooms', 'stoats', 'film', 'band']) cpSync(join(ROOT, 'ui/spl', d), join(tmp, d), { recursive: true });
+  for (const d of ['styles', 'rooms', 'stoats', 'film', 'band', 'starts']) cpSync(join(ROOT, 'ui/spl', d), join(tmp, d), { recursive: true });
   const says = (file, from, to) => { const f = join(tmp, file), src = readFileSync(f, 'utf8'); assert.ok(src.includes(from), from); writeFileSync(f, src.replace(from, to));
     const r = spawnSync(process.execPath, [join(ROOT, 'tools/content.mjs'), '--check'], { encoding: 'utf8', env: { ...process.env, S88_CONTENT_SPL: tmp } }); writeFileSync(f, src); assert.equal(r.status, 1); return r.stderr; };
   assert.match(says('styles/flow.spl', 'breath: 45', 'breath: 450'), /styles\/flow\.spl:\d+: old school breath needs a number from 0 to 100/);

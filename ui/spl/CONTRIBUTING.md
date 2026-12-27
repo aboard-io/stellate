@@ -26,6 +26,7 @@ Copy a file close to your idea, change it, and run two commands. No package is n
 | [stoats](stoats) | [The drum patterns of STOATS](../../docs/STOATS.md), a file to a family |
 | [band](band) | [What the band knows of each style](../../docs/SPL-CONTENT.md): words to sing, chord progressions, fills, drummers, rooms and mixes |
 | [film](film) | [Wipes, transitions, backdrops and Loss Studio panels](#data-beside-the-scripts) |
+| [starts](starts) | [What stands ready to begin from](../../docs/SPL-CONTENT.md): chips, envelopes, picture sources, the sounds of a one-line song, skies |
 | [styles](styles) | [The ways a genre's players know by name](../../docs/SPL-CONTENT.md) |
 | [theory](theory) | [Rhythms, scales and tunings of the world](../../docs/THEORY-PLAN.md), a folder for each place |
 | [pictures](pictures), [clip-mangles](clip-mangles) | [Scenes, and changes to a clip](../docs/spl-pictures.md) |
