@@ -34,7 +34,7 @@ async function page(name, viewport, touch) {
       m[0] = phase; m[1] = -1; m[6] = now; m[15] = step; for (let i = 0; i < 8; ++i) m[7 + i] = loud((now - i + 128) % 128);
       if (how === 'repeat' && phase > .78) { m[1] = .75 + (phase - .75) % .125; m[2] = 1; m[3] = 2; m[4] = .75; m[5] = 1; }
       if (how === 'slices') { const s = say.slice(x.p[27 + 4 * step]); if (s !== step + 1) { m[2] = s ? 2 : 3; m[1] = s ? (Math.abs(s) - 1 + (s < 0 ? 1 - (phase * 16 - step) : phase * 16 - step)) / 16 : -1; } }
-      M.status.mix ||= {}; M.status.mix.insertNow = [[t, 0, 100, ...x.p, ...m]];
+      (M.status ||= {}).mix ||= {}; M.status.mix.insertNow = [[t, 0, 100, ...x.p, ...m]];
     }, 30);
   }, [t, how]);
   await key('open').click(); await pic('size').waitFor();
