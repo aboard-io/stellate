@@ -22,7 +22,8 @@ class Band {
 public:
     static constexpr float NEAR = 30, BESIDE = 0.5f; // cm to its own instrument; what a microphone that is turned away takes in
     static constexpr float LEAST = 3e-5f;            // -90 dB: under it nothing is worked out
-    static constexpr float EAR = 5.f, FULL = 3.f; // how much of what is in the air moves a thing, and what it can be at the most
+    static constexpr float EAR = 10.f, FULL = 5.f; // how much of what is in the air moves a thing, and what it can be at the most
+    static constexpr float GIVES = 2;               // what it may give back of that (World::heard)
     static constexpr int SIDES = 5;
 
     void provision(double sr_) { sr = sr_; fall = float(s88m::exp(-1 / (0.05 * sr))); }
@@ -122,13 +123,9 @@ public:
     }
     bool hears(int i) const { return listens[i] > 0; }
     bool still(int i) const { return reach[i] == 0; } // nothing comes to it that anybody would hear
-    // what thing i hears, put into where sound is led to it. A step ago at the latest
-    void ears(const World& w, int i, float* l, float* r, int n) const {
-        float sum[STEP] = {};
-        for (int j = 0; j < w.things; ++j) if (reach[i] >> j & 1) {
-            const float d = std::max(float(STEP), far[i][j]), g = gain[i][j];
-            for (int x = 0; x < n; ++x) sum[x] += g * w.air[j].sample(w.next, d - float(x));
-        }
+    // what thing i hears (World::heard, as every thing that listens by itself: so no ring of them grows), put into where sound is led to it
+    void ears(World& w, int i, float* l, float* r, int n) const {
+        const auto sum = w.heard(w.source(i), GIVES);
         for (int x = 0; x < n; ++x) { const float v = sum[x] * listens[i], y = v / (1 + std::fabs(v) / FULL); l[x] += y; r[x] += y; }
     }
     // what thing j has just said (Air has it by now): how loud it was, for the next step

@@ -119,6 +119,12 @@ export const instrument = kind => (o = {}, lies = []) => {
   const K = T.kind(kind), s = table([[kind, 0, 0, Object.fromEntries(Object.entries(o).map(([k, x]) => [k, T.asked(T.dial(K, k), x)]))], ['out', 60, 20]], [[0, 0, 1, 0, 100, 0]]);
   s.things[0].lies = lies; return T.state(s);
 };
+/** a loudspeaker near a thing that nobody plays, and of the two only the thing is heard: what it answers. o: how the thing is set, where the
+ * speaker stands ([x, y]), and what else of the song (notes: what it plays). lies: what was put on the thing */
+export const answers = async (kind, set, o = {}) => {
+  const s = table([[kind, 0, 0, set], ['in', ...(o.at || [-60, 0])], ['out', 90, 90], ['fan', 0, -240, { SPEED: 0, AIR: 0 }]], [[0, 0, 2, 0], [1, 0, 2, 0, 0]], { chosen: 3, ...o.more }); // (the fan stands still, and has the keys)
+  s.things[0].lies = o.lies || []; return start(T.state(s), { note: 48, ...o });
+};
 /** the note that it has at `from` seconds (a MIDI number), by how well it follows itself */
 export const note = (b, from, n = 8192, long = 1100) => {
   const x = b.L, o = Math.round(from * SR), r = []; let top = 0;

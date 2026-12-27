@@ -34,7 +34,7 @@ if (process.argv[1]?.endsWith('room.test.mjs')) {
     for (const [k, w] of [['horn', 0], ['keys', 1], ['drum', 2]]) {
       const e = await play(trio({ ...Object.fromEntries(['horn', 'keys', 'drum'].filter(x => x !== k).map(x => [x, { mute: 1 }])) })); const loud = [0, 0, 0];
       alone[k] = e.render(1.2); for (let i = 0; i < 6; ++i) { e.render(0.1); e.status().tabletop.things.forEach((q, j) => { loud[j] = Math.max(loud[j], q[0]); }); }
-      assert(loud[w] > 0.01, k + ' sounds'); loud.forEach((v, i) => { if (i !== w) assert(v < loud[w] * 0.05, `${k} alone, and thing ${i} is at ${v}`); });
+      assert(loud[w] > 0.01, k + ' sounds'); loud.forEach((v, i) => { if (i !== w) assert(v < loud[w] * 0.1, `${k} alone, and thing ${i} is at ${v}`); });
       assert(rms(alone[k]) > 0.003, k + ' on its strip: ' + db(rms(alone[k])));
     }
   });
@@ -90,7 +90,7 @@ if (process.argv[1]?.endsWith('room.test.mjs')) {
     }
   });
   test('the open piano answers the horn in a rest, and one that is damped does not', async () => {
-    const go = async PEDAL => { const s = T.state({ ...table([['trombone', -150, 40], ['piano', 60, -60, { PEDAL }, 270]], [], { from: 'KEYS' }), room: ROOM }); const e = await play(band(s, [{ slot: 0, notes: [[0, 53, 6, 110]] }, { slot: 1 }])); e.render(1.2); return rms(e.render(0.4)); };
+    const go = async PEDAL => { const s = T.state({ ...table([['trombone', -150, 40, {}, 64], ['piano', 60, -60, { PEDAL }, 270]], [], { from: 'KEYS' }), room: ROOM }); const e = await play(band(s, [{ slot: 0, notes: [[0, 53, 6, 110]] }, { slot: 1 }])); e.render(1.2); return rms(e.render(0.4)); };
     const open = await go(100), shut = await go(0); assert(open > 1e-3 && open > shut * 6, `open ${db(open)}, damped ${db(shut)}`);
   });
   test('walls: each gives a sound back as late as it is far, stone more than a curtain; without a room there is none', async () => {
