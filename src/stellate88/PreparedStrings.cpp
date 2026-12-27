@@ -538,6 +538,7 @@ void Strings::pluck(int key, float at, float how) {
         break;
     }
     wake(q); q.act = q.P;
+    if (!q.held) q.after = int(5 * sr); // (who plucks a string holds its key down without a sound, or the felt would stop it at once)
 }
 void Strings::finger(int which, int key, float at, float press_) {
     if (which < 0 || which >= FINGERS || mem.empty()) return;
