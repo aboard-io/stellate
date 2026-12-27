@@ -519,7 +519,6 @@
     "tape-table.js",
     "tape-sections.js",
     "tape-air.js",
-    "post-office.js",
     "weather.js",
     "tabletop.js",
     "stand.js",

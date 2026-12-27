@@ -166,7 +166,7 @@ void insertTest() {
         for (int i = 0; i < 128; ++i) tuning[i] = float(i) + .4f;
         if (tuned) ctx.tune = tuning;
         StruckNotes struck;
-        struck.add(0, follow, false);
+        struck.add(0, follow);
         const StruckNotes* notes[] = {&struck};
         ctx.trackCount = 1;
         ctx.tracks = notes;

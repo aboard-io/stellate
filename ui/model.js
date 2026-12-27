@@ -586,7 +586,7 @@ Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'S
 Object.assign(M.INS_COST, { // (section 71)
   'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236,
   'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568,
-  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960, FURNACE: 480, MORTAR: 400, SAWMILL: 24, CAMSHAFT: 355,
+  'EXT HW': 0, WEATHER: 224, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960, FURNACE: 480, MORTAR: 400, SAWMILL: 24, CAMSHAFT: 355,
 });
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
@@ -640,7 +640,7 @@ M.ECHO_SYNC = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/
 const ECHO_BEATS = [0.25, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2, 4];
 // The longest time each effect's store holds, in seconds at 48 kHz. One in time with the song that is longer halves until
 // it fits, and stays in step (src/stellate88/Tempo.h, beatFits)
-const HOLDS = { FURNACE: 1.2, SAWMILL: 5.35, CAMSHAFT: 1.6 - 0.02 - 8 / 48000, 'POST OFFICE': 24, ECHO: 3.1 - 0.02 - 8 / 48000, 'PING-PONG': 3.1 - 0.02 - 8 / 48000, 'TAPE ECHO': 3.1 - 0.02 - 8 / 48000, CLOUD: 2, CHOPPER: 1.5, 'MAIL ECHO': (3 - 8 / 48000) / 6, 'PING-PONG II': 3 - 8 / 48000 };
+const HOLDS = { FURNACE: 1.2, SAWMILL: 5.35, CAMSHAFT: 1.6 - 0.02 - 8 / 48000, ECHO: 3.1 - 0.02 - 8 / 48000, 'PING-PONG': 3.1 - 0.02 - 8 / 48000, 'TAPE ECHO': 3.1 - 0.02 - 8 / 48000, CLOUD: 2, CHOPPER: 1.5, 'MAIL ECHO': (3 - 8 / 48000) / 6, 'PING-PONG II': 3 - 8 / 48000 };
 /** what a length of the song comes out as in an effect at a tempo: its own name, or a half, a quarter... of it
  * @param {string} type @param {string} name of the length: '1/4 DOT' @param {number} bpm @param {number[]} [p] the effect's settings */
 M.heldTime = (type, name, bpm, p) => {
@@ -791,11 +791,6 @@ M.INS_COST.BBD = 88;
       q_('position', 'POSITION', 30), q_('size', 'SIZE', 55), q_('density', 'DENSITY', 65), q_('pitch', 'PITCH', 50), q_('spread', 'SPREAD', 30), q_('feedback', 'FEEDBACK', 0), q_('freeze', 'FREEZE', 0, { list: ['OFF', 'ON'] })] },
     AMP: { kind: 'drive', help: 'A GUITAR AMPLIFIER AND ITS SPEAKER: VALVES, A TONE STACK AND A SAGGING SUPPLY', params: [ // (71.2: six settings)
       q_('gain', 'GAIN', 40), q_('bass', 'BASS', 50), q_('middle', 'MIDDLE', 50), q_('treble', 'TREBLE', 50), q_('master', 'MASTER', 50), q_('cabinet', 'CABINET', 1, { list: ['OFF', '1X12', '4X12', '1X15'] })] },
-    'POST OFFICE': { mix: 50, help: 'EVERY NOTE IS POSTED AND DELIVERED LATER. SOME COME BACK STAMPED. MISTAKES ARE MADE', params: [ // (docs/POST-OFFICE.md)
-      q_('round', 'ROUND', 1, { list: ['1/2 BAR', '1 BAR', '2 BARS', '4 BARS'] }), q_('sorting', 'SORTING', 70), q_('again', 'AGAIN', 50),
-      q_('stamp', 'STAMP', 40), q_('wear', 'WEAR', 40), q_('mistakes', 'MISTAKES', 50),
-      q_('nextdoor', 'NEXT DOOR', 0, { list: ['OFF'].concat(Array.from({ length: M.MAX_TRACKS }, (_, t) => 'TRACK ' + (t + 1))), outside: true }), // (outside: it reaches another track, which a rack's module cannot)
-      ...[['saw', 'SAW'], ['return', 'RETURN'], ['neighbour', 'NEIGHBOUR'], ['snail', 'SNAIL'], ['last', 'LAST ROUND'], ['lost', 'LOST']].map(([id, name]) => q_(id, name, 1, { list: ['OFF', 'ON'], ...(id === 'neighbour' ? { outside: true } : {}) }))] }, // (each mistake, may it happen)
     'EXT HW': { idle: true, help: 'AN EFFECT OUTSIDE THE COMPUTER. NOTHING IS SENT OUT YET: THE SOUND PASSES AS IT IS', params: [
       q_('send', 'SEND', 50), q_('return', 'RETURN', 50), q_('phase', 'PHASE', 0, { list: ['NORM', 'INV'] }), q_('trim', 'TRIM', 50)] },
   };
@@ -983,7 +978,6 @@ M.FX_CUBE = {
   CLOUD: ['time step', 'feedback lin', 'diffuse lin'], MULTIBAND: ['threshold lin', 'ratio lin', 'split lin'],
   LIMITER: ['input lin', 'ceiling lin', 'release lin'], 'FREQ SHIFT': ['shift lin', 'feedback lin', 'spread lin'],
   'DIODE CLIP': ['drive lin', 'tone lin', 'asym lin'], GRANULAR: ['position lin', 'size time exp 10 600 ms', 'density oct exp 1 200 Hz'], AMP: ['gain lin', 'middle lin', 'treble lin'],
-  'POST OFFICE': ['round step', 'again lin', 'mistakes lin'],
 };
 // Each built-in insert's PICTURE (docs/PICTURES.md), where it can be measured: its kind, then each handle a setting's id and
 // its role. The probe runs the insert's own port to the DSP-88's microcode (S88Micro.PORTED, written from its SPL twin,

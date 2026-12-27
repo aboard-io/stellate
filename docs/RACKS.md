@@ -445,9 +445,6 @@ A script and a saved rack name a setting by its id in the effect's description (
 name in small letters), never by its place. So a setting may move, or be given another label, and a rack made before still
 turns the one it meant.
 
-THE POST OFFICE is a module without two of its settings, NEXT DOOR and THE NEIGHBOUR: those send letters to another track, which
-a rack cannot reach. They stay as they start. Its bell and its other commands (`post.*`) are for the insert.
-
 ### How each class runs
 
 A rack is microcode, run a sample at a time, one copy for each note. Most effects cannot run that way: they have delay lines,

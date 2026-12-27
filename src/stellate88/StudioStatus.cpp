@@ -240,24 +240,6 @@ template <class Out> void Studio::tell(Out& o) const {
         o.option(d.others > 0, "also", [&] { o.rows(d.others, tabletop::MOST_ALSO, [&](int i) { num(double(d.also[i])); }); });
         o += '}';
     }
-    // a POST OFFICE there (docs/POST-OFFICE.md)
-    tracks(",\"post\":", [&](int t) { return s.post[t].on; }, [&](int t) {
-        const post::Report& d = s.post[t];
-        const auto later = [&](double v) { o += ','; o.whereabouts(v); };
-        const auto doing = [&](const char* who, const post::Report::Doing& a) { o += who; o.words(post::mistakeName(a.what)); later(a.since); more(a.length); o += ']'; };
-        o += "{\"now\":"; o.whereabouts(d.now); field(",\"hole\":", d.hole);
-        o += ",\"letters\":"; o.rows(d.n, post::LETTERS, [&](int k) {
-            const auto& q = d.items[k];
-            field("[", q.id); later(q.due); more(q.row); more(q.weight); more(q.times); more(q.eaten); more(q.flags); o += ']';
-        });
-        field(",\"snail\":[", d.snailRow); more(d.snailCol); more(d.snailSize); more(d.snailOut ? 1 : 0);
-        field("],\"ate\":", d.ate);
-        doing(",\"frith\":[", d.frith); doing(",\"len\":[", d.len);
-        field(",\"shut\":", d.shut ? 1 : 0);
-        field(",\"weighed\":[", d.weighed); later(d.weighedAt); more(d.weight);
-        o += "],\"rung\":"; o.whereabouts(d.rungAt); field(",\"lost\":", d.lost ? 1 : 0); field(",\"bar\":", d.bar); field(",\"quiet\":", d.quiet);
-        o += '}';
-    });
     // (the filter cube) [t]: [cut, res, env] where the newest voice's filter is now, or null
     o += ",\"filtPos\":"; o.each(nt, [&](int t) { o.maybe(s.filtOn[t], [&] { list("", s.filtPos[t], 3); }); });
     // (docs/CUBE.md part two) [t][path]: [x, y, z, from, to, f] or null
@@ -380,7 +362,7 @@ bool Studio::resting() const {
     if (s.hostClock || s.clockIn || s.loopLearn || s.loopMonitor || s.inPeak > 0) return false;
     if (s.table.state != TS_EMPTY || (s.tabletopTrack >= 0 && s.tabletop.on)) return false;
     for (const LoopStatus& l : s.loops) if ((l.state != LP_EMPTY && l.state != LP_STOP) || l.pend >= 0) return false;
-    for (int t = 0; t < numTracks; ++t) if (s.pool[t] > 0 || s.drone[t].on || s.fourth[t].turning || s.post[t].on || s.weather[t].slot >= 0) return false;
+    for (int t = 0; t < numTracks; ++t) if (s.pool[t] > 0 || s.drone[t].on || s.fourth[t].turning || s.weather[t].slot >= 0) return false;
     if (cubeJob || tapeSave || !loopLoading.empty() || waiting() || lacked || (tries > 0 && leftAll() > 0)) return false;
     return !eng->moving() && eng->hushed();
 }

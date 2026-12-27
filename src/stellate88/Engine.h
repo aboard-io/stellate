@@ -25,7 +25,6 @@
 #include "Drone.h"
 #include "Tabletop.h"
 #include "FourthHand.h"
-#include "PostOffice.h"
 #include "Part.h"
 #include "Reckon.h"
 #include "LossInserts.h"
@@ -126,7 +125,6 @@ struct Command {
         AudioRecStop, // the recording ends here (the transport plays on)
         KeyIn,        // a key of the screen's keyboard (section 59): b the key, c its velocity (0: up), d the release velocity; a the track it plays without a zone
         Table,        // THE TAPE TABLE: a its TapeAct; reel, seq: the tape handed over, and its number (tableSeen)
-        Post,         // a POST OFFICE: a the track, b its slot, c a post::Act, d and x its two places
         Loop,         // THE LOOPER (section 60): a the loop, b a LoopAct, or LOOP_* below: c, x its value; pcm, cap its buffers
         Mpe,          // a, b: the lower and upper zones' member channels; c, d: their bend range and the masters', semitones (Mpe.h)
         SetMix,       // Zero-alloc real-time mixer/scalar edit: a = MixField, b/c/d = indices, x = value
@@ -281,7 +279,6 @@ struct Status {
     tabletop::Report tabletop;      // (the Table, on the first track that has one: Tabletop.h)
     int tabletopTrack = -1;
     fourth::Report fourth[numTracks]; // (the Fourth Hand on a track: FourthHand.h)
-    post::Report post[numTracks];   // (the first POST OFFICE on a track, while it is open: PostOffice.h)
     // (docs/CUBE.md part two) each of a track's paths on its newest voice: x, y, z (0..127), the place it left, the place
     // it heads for, how far along (0..1); pathOn: the sound has that path and a voice has played it
     float pathPos[numTracks][numPaths][6] = {};
@@ -489,7 +486,7 @@ public:
     // Whose a note is. The sequencer (and a live echo or arpeggio) gives each note a number as its key down and its key up are
     // queued, the voice it starts carries it, and a key up lets go only the voice with its own number. A hand on a key (the
     // screen's, MIDI's, an MPE channel's) has one made of its channel and its note, so two channels on one key are two notes;
-    // what is struck directly, a posted letter's among them, has none: HAND. A free clip's are its engine's own (FreeForm.h)
+    // what is struck directly, one thing's stroke on another track among them, has none: HAND. A free clip's are its engine's own (FreeForm.h)
     static constexpr uint32_t HAND = 0, ANYONE = 0xFFFFFFFFu, KEY = 0x80000000u;
     static constexpr uint32_t keyStroke(int src, int note) { return KEY | uint32_t(src & 31) << 7 | uint32_t(note & 127); }
     static constexpr bool byHand(uint32_t own) { return own == HAND || (own >= KEY && own < FreeFormEngine::STROKE); }
@@ -579,12 +576,12 @@ private:
     void sharePedals(int t);
     int press(int t, int note, int vel, int flags, int snd, int u, int ut, int lead);
     struct Due;
-    // (own: only that stroke's voice, or any on the key; left: and those whose own key is up already; posted: only a key pressed by post)
+    // (own: only that stroke's voice, or any on the key; left: and those whose own key is up already; posted: only a key that a thing on another track pressed)
     // by: only what that track put there, on an instrument several play
     void lift(int t, int note, int rvel, uint32_t own = ANYONE, bool left = false, bool posted = false, int by = -1);
     bool struckOver(const Due& off); // an end whose stroke is over already
     void retire(int t, int lay, int note); // a key struck again by the sequence: the stroke before it is let go
-    void postOn(int t, int note, int vel);   // a key pressed by another track's POST OFFICE (PostOffice.h), and let go
+    void postOn(int t, int note, int vel);   // a key pressed by a thing that stands on another track (Near::strike), and let go
     void postOff(int t, int note);
     const Voice* heldByHand(int t, int note) const; // (the voice a hand holds there, the post's aside)
     bool othersKey(int s, int lay, int note, uint32_t own) const; // (another hand of this track has the same key down)

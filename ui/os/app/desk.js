@@ -122,14 +122,7 @@ A.remapInserts = (s, change) => {
   (s.loss || []).forEach((r, k) => { if (r?.inserts) chain(['loss', k, 'inserts'], r.inserts); });
   return ops;
 };
-/** a POST OFFICE's NEXT DOOR is a track: it goes where the track goes, and is OFF when the track is gone (docs/POST-OFFICE.md)
- * @param {any} x @param {(t: number) => number} map @returns {any} */
-const nextDoor = (x, map) => {
-  const to = x.type === 'POST OFFICE' && x.p ? (x.p[6] || 0) - 1 : -1, k = to < 0 ? to : map(to);
-  return k === to ? x : { ...x, p: x.p.map((/** @type {number} */ v, /** @type {number} */ i) => (i === 6 ? k + 1 : v)) };
-};
-A.remapKeys = (s, map) => A.remapInserts(s, y => {
-  const x = nextDoor(y, map);
+A.remapKeys = (s, map) => A.remapInserts(s, x => {
   if (!(x.key >= 0)) return x;
   const k = map(x.key);
   return k === x.key ? x : { ...x, key: k, ...(k < 0 ? { keyPad: -1 } : {}) };

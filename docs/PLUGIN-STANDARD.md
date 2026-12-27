@@ -5,7 +5,7 @@ Everything that makes or changes sound in STELLATE is shown in one of two ways. 
 | | Built in | Experimental |
 | --- | --- | --- |
 | For | a job every producer has | an idea nobody asked for |
-| Examples | Compressor, Pump, EQ, Pitch fix, the bass, the piano | Stoats, Weather, The Post Office |
+| Examples | Compressor, Pump, EQ, Pitch fix, the bass, the piano | Stoats, Weather, Handwriting |
 | Looks like | every other built-in | itself |
 | Shows | the sound, as a shape you can take hold of | a world, in which the sound can be seen |
 | Learned | once, for all of them | by playing with it |

@@ -44,7 +44,7 @@ const HOMES = {
   'Song > Theory > Hearing': 'hear', 'Song > Theory > Pitch': 'tune', 'Song > Theory > Melody': 'line',
   'Song > Theory > Harmony': 'changes', 'Song > Theory > Voices': 'voices', 'Song > Theory > Sound colour': 'colour',
   'Song > Theory > Words': 'verse', 'Song > Theory > Writing': 'signs', 'Song > Theory > Chance': 'chance',
-  'Track > Copier': 'copier', 'Track > Shadow': 'notice', 'Track > Post office': 'post',
+  'Track > Copier': 'copier', 'Track > Shadow': 'notice',
   'Track > Handwriting': 'hand', 'Track > Handwriting > Sketch': 'chalk',
   'Track > Tone': 'eq', 'Track > Place in the room': 'place',
   'Track > Pattern': 'pattern', 'Track > Pattern > Note': 'note', 'Track > Pattern > Step': 'step', 'Track > Pattern > Drums': 'drum rhythm groove dnb', 'Track > Pattern > Chosen notes': 'sel', 'Track > Pattern > Notes': 'notes phrase', 'Song > Piece': 'score', 'Track > Pattern > Tools': 'roll',

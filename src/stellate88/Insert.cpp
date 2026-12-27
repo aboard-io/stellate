@@ -3,7 +3,6 @@
 #include "Furnace.h"
 #include "Mortar.h"
 #include "Taps.h"
-#include "PostOffice.h"
 #include "Net.h"
 #include "NetInsert.h"
 #include "Drone.h"
@@ -916,10 +915,8 @@ void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Cloc
         x.pos16 += c.inc16 * i0;
         if (x.side) x.side += i0;
         x.struckFrom += i0;
-        const int left = x.next ? x.next->n : 0;
         pieceAt = i0;
         packed(s, L + i0, R + i0, m, k, x, target, wk, tapSink);
-        if (x.next) for (int q = left; q < x.next->n; ++q) x.next->at[q].in += i0;
     }
     pieceAt = 0;
     ramp.end();
@@ -933,7 +930,7 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
     case INS_CONVOLVER: convolver(s, L, R, n, target, wk); return;
     case INS_FIRECHO: if (pks) pks->echo.process(s, L, R, n, target, wet); return; // (section 62)
     case INS_BBD: if (pks) pks->bbd.process(s.mode, p, L, R, n, target, wet, wk); return; // (section 66)
-    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: case INS_FURNACE: case INS_MORTAR: case INS_SAWMILL: case INS_CAMSHAFT: lib(s, L, R, n, c, target, wk, tapSink); return;
+    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_FURNACE: case INS_MORTAR: case INS_SAWMILL: case INS_CAMSHAFT: lib(s, L, R, n, c, target, wk, tapSink); return;
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
         if (pks) pks->pk.process(type, p, L, R, n, c, target, wet, tapSink);
         return;
@@ -1015,11 +1012,9 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
             if (tapSink) for (int j = 0; j < m; ++j) tapSink->pushKeySample(heard[j]);
             cc.side = heard;
         }
-        const int left = c.next ? c.next->n : 0;
         if (tapSink) libs[i]->setTapSink(tapSink, pieceAt + i0);
         libs[i]->process(s.p, xl, xr, tw[0], tw[1], m, cc);
         if (tapSink) libs[i]->setTapSink(nullptr, 0);
-        if (c.next) for (int q = left; q < c.next->n; ++q) c.next->at[q].in += i0; // (a POST OFFICE's note for next door, from the block's start)
         const float *dl = libs[i]->lateDry(0), *dr = libs[i]->lateDry(1);
         if (std::fabs(s.gain) > 1e-6f) { const float g = float(s88m::pow(10.0, double(s.gain) / 20)); for (int j = 0; j < m; ++j) { tw[0][j] *= g; tw[1][j] *= g; } } // (spec 74: the preset's trim)
         for (int j = 0; j < m; ++j) {

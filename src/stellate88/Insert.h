@@ -166,9 +166,6 @@ public:
                 uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* sink = nullptr);
     int shadows() const { return notices ? notices->shadows() : 0; }
     WeatherReport weatherNow() const { return weather.sky; }
-    // (a POST OFFICE: the audio thread's; its page's picture, or nullptr when it is not playing)
-    void postAct(int what, int a, int b) { if (type == INS_POST && libs[INS_POST - INS_HALL16]) libs[INS_POST - INS_HALL16]->act(what, a, b); }
-    const post::Report* postReport() const { return type == INS_POST && libs[INS_POST - INS_HALL16] ? libs[INS_POST - INS_HALL16]->report() : nullptr; }
     const mc::Machine* machine() const { return mcm.get(); }
     bool resting() const { return uRested.load(std::memory_order_relaxed) > 0; } // (USER: its program asleep, 49.13)
     const drone::Unit* droneUnit() const { return droneU.load(std::memory_order_acquire); }
@@ -186,7 +183,7 @@ public:
     bool hasPack() const { return pks != nullptr; }
     // (section 69) the latency of what it ran in its last block, in samples (the engine plans from insertLatency)
     int latency() const { return lat; }
-    // (a rack's module, UnitFx.cpp) has it something still to give after a silence: a POST OFFICE's letters
+    // (a rack's module, UnitFx.cpp) has it something still to give after a silence
     bool waiting() const { return fxl::isLib(type) && libs[fxl::place(type)] && libs[fxl::place(type)]->waiting(); }
     // (INS_TEST_DELAY: its line, made off the audio thread, Engine::setSnapshot; the type passes dry until it is there)
     void provisionTest(int insType) { if (insType == INS_TEST_DELAY) testLine.make(2); }

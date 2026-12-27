@@ -31,7 +31,6 @@ Need libNeed(int type, double sr) {
     case INS_TANK: return kb(320, 45, sr);
     case INS_CLOUD: return kb(970, 450, sr);
     case INS_GRANULAR: return kb(1830, 1700, sr);
-    case INS_POST: return kb(4000, 2700, sr);
     case INS_FURNACE: return kb(740, 520, sr); // (its loop, 1.2 s, and three combs)
     case INS_SAWMILL: { double n = 1 << 18; while (n < sr * 5.46) n *= 2; return { size_t(n * 8) + 72 * KB, size_t(n * 8) }; } // (its ring is a power of two)
     case INS_CAMSHAFT: return {}; // (by its lanes: insertNeed)

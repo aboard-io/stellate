@@ -323,7 +323,6 @@ void Engine::runCommand(const Command& c) {
     case Command::TableHand: // (d: the key, and how far along in thousandths. x: how hard)
         if (InsertProc* p = insertOf(c.a, c.b & 255)) if (tabletop::Unit* u = p->tabletopHand()) u->hand(c.b >> 8, c.c, c.d >> 10, float(c.d & 1023) / 1000, c.x);
         break;
-    case Command::Post: if (InsertProc* p = insertOf(c.a, c.b)) p->postAct(c.c, c.d, int(c.x)); break;
     case Command::Table: table.act(c.a, c.reel, c.x); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
     case Command::Loop: // ---- THE LOOPER (section 60)
         switch (c.b) {
@@ -1353,8 +1352,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (poison == -2 - t) { aL[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
-        PostedNotes nextDoor; // (what a POST OFFICE here leaves with another track)
-        tctx.next = &nextDoor;
         tctx.struck = &rt.struck;
         if (t == room) { tctx.stands = stands; tctx.standing = standing; }
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
@@ -1490,17 +1487,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         {
             float gr = 0;
             st.drone[t].on = false;
-            // (pressed as a key would be, on its sample. Not recorded, and never on the track it came from)
-            for (int k = 0; k < nextDoor.n; ++k) {
-                const PostedNote& q = nextDoor.at[k];
-                if (q.to < 0 || q.to >= S.nTracks || q.to == t) continue;
-                const uint64_t on = sampleClock + uint64_t(std::max(double(n), q.in));
-                if (numLive + 2 > maxLive) continue; // (the key down and its key up, or neither)
-                pushLive(on, ev::ON, q.to, q.note, q.vel, NOTE_POSTED);
-                pushLive(on + uint64_t(std::max(1.0, q.len)), ev::OFF, q.to, q.note, 64, NOTE_POSTED);
-            }
-            st.post[t].on = false;
-            for (const InsertSlot& s : tr.inserts) if (s.on && !st.post[t].on) if (const post::Report* q = procOf(s) ? procOf(s)->postReport() : nullptr) if (q->on) st.post[t] = *q;
             for (const InsertSlot& s : tr.inserts) if (s.drone) if (const drone::Unit* d = procOf(s) ? procOf(s)->droneUnit() : nullptr) {
                 d->report(st.drone[t]);
                 const bool seen = tWatch && tapBank.placeNeeds(chanPl, TAP_DRONE); // (from the next block on, and no longer than it is watched)

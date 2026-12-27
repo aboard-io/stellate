@@ -134,21 +134,12 @@ const beside = (song, entry) => {
   ops[1] = { ...clone(ops[0]), table: 'B SIDE' }; return s;
 };
 test('a setting is kept by its id, whatever its place or its label', async () => {
-  for (const name of ['HALL', 'POST OFFICE', 'WEATHER', 'PITCH FIX', 'FLOAT DELAY', 'MULTIMODE']) {
+  for (const name of ['HALL', 'WEATHER', 'PITCH FIX', 'FLOAT DELAY', 'MULTIMODE']) {
     const x = await effect(name), d = FX.of(name), nodes = x.graph.nodes.filter(n => n.type === 'MODEL IN' && n.id.includes('.i_'));
     assert.deepEqual(nodes.map(n => n.port).filter(p => p !== 'mix' || d.mix == null), d.settings.map(q => q.id), name);
     assert(!nodes.some(n => /^p\d+$/.test(n.port)), name);
     const set = Net.netOf(x.entry).slots[1].set; for (const q of d.settings) assert.equal(set[q.port], q.def * (q.by || 1), name + ' ' + q.id);
   }
-});
-test('the post office: its lists as lists, nothing that needs another track, and a letter comes long after the note', async () => {
-  const d = FX.of('POST OFFICE'), by = Object.fromEntries(d.settings.map(q => [q.id, q]));
-  assert.equal(d.settings.length, 11); assert(!by.nextdoor && !by.neighbour); assert.equal(by.round.list.length, 4); assert.deepEqual(by.saw.list, ['OFF', 'ON']);
-  assert.equal(by.lost.port, 'p13', 'each at its own place in the engine');
-  const song = await mount(await effect('POST OFFICE', 'turned(e, "mix", 100)\nturned(e, "round", 3)\n')); song.tracks[1].sends = [0, 0, 0]; const e = await playing(song);
-  e.call('noteOn', 1, 45, 110); e.stereo(0.3); e.call('noteOff', 1, 45); let late = 0, gap = 0, was = 0;
-  for (let k = 0; k < 40; ++k) { const l = loud(e.stereo(0.5)); if (l > 0.002) { gap = Math.max(gap, was); was = 0; late = k; } else ++was; }
-  assert(late > 9 && gap > 3, 'the last at ' + late / 2 + ' s, after ' + gap / 2 + ' s of nothing');
 });
 test('a switch and a choice stand in one of their places, and every other setting has a unit', async () => {
   const of = (name, id) => FX.of(name).settings.find(q => q.id === id);

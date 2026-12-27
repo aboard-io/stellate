@@ -31,7 +31,7 @@ With nothing sounding and nobody at it, nothing goes on.
   moves and for a second after, and then for none: it looks once a second, by a timer. A new thing that is drawn each frame goes in there,
   `S88Frames.each(look)` or `on(box, look)`, and not into a loop of its own. What must also go on where nobody looks hangs on `M.statusTo`.
 - **The engine.** After ten seconds under -114 dB with nothing told, `ui/worklet.js` asks it whether anything would come of going on
-  (`Studio::resting`: no transport, voice, looper, tape table, drone, post office, weather, ramp, motion, recording,
+  (`Studio::resting`: no transport, voice, looper, tape table, drone, weather, ramp, motion, recording,
   clock, scope or work begun). If not, no block is made. **A new machine that goes by itself must say so in `resting`.**
 - **Under a fader that is down.** Ten seconds must also have passed since anything came to a track's, a pad's or a bus's strip (`Engine::hush`):
   an echo that is turned down goes on dying, and is not kept for when the fader comes up. `tests/bus-rest.test.mjs`.

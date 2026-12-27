@@ -5,7 +5,6 @@
   ["^stoats|/stoats|/spl-game|/games", "Stoats"],
   ["^weather|/weather", "the Weather"],
   ["^handwriting|/handwriting", "Handwriting"],
-  ["^post-office|/post-office", "the Post Office"],
   ["^third-copy|/copier", "the Third Copy"],
   ["^advance-notice|/notice", "Advance Notice"],
   ["^sheets-|/sheets", "Sheets"],

@@ -46,7 +46,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/FourthHand.cpp) # the Fourth Hand 
 list(APPEND S88_ENGINE_SOURCES src/stellate88/SongLimits.cpp) # LIMITS, song.limits (docs/ENGINE-MODERN.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Mpe.cpp) # per-note expression: MPE in, a note's curves (Mpe.h)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs/STELLATE88.md, "The tempo curve")
-list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp src/stellate88/AmpFx.cpp src/stellate88/PostOffice.cpp) # the grains' (57.11, 71.1)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp src/stellate88/AmpFx.cpp) # the grains' (57.11, 71.1)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/PreparedStrings.cpp) # its strings, open to a hand: the piano on the Table
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
@@ -346,9 +346,6 @@ add_executable(s88rows tests/s88rows.cpp)
 target_link_libraries(s88rows PRIVATE s88_engine)
 add_test(NAME s88rows COMMAND s88rows WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (a row of inserts as long as anybody likes)
 
-add_executable(s88post tests/s88post.cpp)
-target_link_libraries(s88post PRIVATE s88_engine)
-add_test(NAME s88post COMMAND s88post WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (THE POST OFFICE: its rules, its six mistakes, any block size, the note next door)
 add_test(NAME s88tape COMMAND s88tape WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (the Tape Table)
 add_executable(s88tapeheads tests/s88tapeheads.cpp)
 target_link_libraries(s88tapeheads PRIVATE s88_engine)

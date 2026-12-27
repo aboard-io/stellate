@@ -44,7 +44,6 @@ const APPS = [
   { id: 'weather', cat: 'LABS', col: 'blue',
     get title() { return msg('weather-title'); },
     get about() { return msg('weather-about'); } },
-  { id: 'post-office', get title() { return msg('post-office-title'); }, cat: 'LABS', col: 'red', get about() { return msg('post-office-about'); } },
   { id: 'stellate-85', get title() { return msg('studio-labs-stellate-85'); }, cat: '8-BIT', col: 'violet', get about() { return msg('studio-labs-an-8-bit-studio-of-its'); } },
   { id: 'synthbook', get title() { return msg('studio-labs-synthbook'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-22-hand-drawn-synthesizers-in-an'); } },
   { id: 'west-distributor', get title() { return msg('studio-labs-west-distributor'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-hand-drawn-west-coast-quadraphonic-modular'); } },
@@ -265,7 +264,6 @@ function stopLabs(keep = '') {
     'advance-notice': root.S88AdvanceNotice,
     'weather': root.S88Weather,
     'controls': root.S88ControlsPanel,
-    'post-office': root.S88PostOffice,
     'life': root.S88LifeLab,
     'stellate-85': root.S88Stellate85,
     'west-distributor': root.S88WestDistributor,
@@ -818,7 +816,6 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'advance-notice') root.S88AdvanceNotice.mount(container, host);
   else if (id === 'weather') root.S88Weather.mount(container, host);
   else if (id === 'controls') root.S88ControlsPanel.mount(container);
-  else if (id === 'post-office') root.S88PostOffice.mount(container, host);
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'west-distributor') root.S88WestDistributor.mount(container, host); // (ui/west-distributor.js)
   else if (id === 'model-d') root.S88ModelD.mount(container, host); // (ui/model-d.js)
