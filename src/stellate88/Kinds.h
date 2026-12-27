@@ -118,6 +118,7 @@ struct Ctl {
     float shakeWait = .25f, shakeRate = 1, shakeDeep = 1; // (a model's own vibrato: when, how fast, how deep)
     float tilt = 0;                    // the tone opened (dB over the third partial or so) by the mouth or the arm
     float touch = 0;                   // PLAYER as the touch reads it: 1 is a natural player, 0 none
+    bool wide = false;                 // an envelope is laid over the model: one with a breath of its own keeps it open (breath, below)
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
     bool held = true;                  // the key is down
     bool muted = false;                // a bowed string's: the mute is on its bridge (BridgeMute.h)
@@ -240,6 +241,9 @@ static_assert(8 * stateBytes <= memLen * int(sizeof(float)), "eight copies' stat
 bool takesUnison(int opType, int wave);
 // an operator of this type shapes its own loudness (section 70: FM6, FM4); and, playing, its note has died away
 bool ownsEnvelope(int opType);
+// the player's breath, for the models that have one: the operator's four stages, or held open under an envelope laid over it
+struct Breath { float a, d, s, r; };
+Breath breathOf(const Ctl& c);
 bool finished(Play& s, float* buf, int opType);
 void noteOn(Play& s, float* buf, const Ctl& c);  // the note's start: the memory zeroed, the model's start
 void control(Play& s, float* buf, const Ctl& c); // a control block (a model changed under a held note starts again)

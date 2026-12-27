@@ -91,9 +91,16 @@ inline void envStep(OpState& s, const Env& e, int n, float leak, double sr) {
         const float sus = e.s / 100;
         s.env += (sus - s.env) * float(1 - s.mEnv.exp(-4.6 * n / std::max(1.0, e.d * sr / 1000)));
     } else if (s.st == 4) {
-        s.env -= s.env * float(1 - s.mEnv.exp(-4.6 * n / std::max(1.0, double(s.fast ? 12.f : std::max(e.r, s.ring)) * sr / 1000)));
+        s.env -= s.env * float(1 - s.mEnv.exp(-4.6 * n / std::max(1.0, double(s.fast ? 12.f : e.ring ? e.r : std::max(e.r, s.ring)) * sr / 1000)));
         if (s.env < 2e-4f + leak) { s.env = 0; s.st = 0; s.done = true; }
     }
+}
+
+// an envelope over an instrument that shapes its own notes: is there one, and its step. Key up without a release of its own, it stays
+// where it has come to, and the instrument ends the note as it does
+inline bool laidOver(const Env& e) { return e.over || e.m.n > 0; }
+inline void layOver(OpState& s, const Env& e, int n, float leak, double sr) {
+    if (s.st != 4 || e.ring || e.m.n > 0) envStep(s, e, n, leak, sr);
 }
 
 const double DAC_RATES[4] = { 0, 32000, 22050, 11025 };
@@ -853,12 +860,14 @@ void Engine::release(Voice& v, bool fast) {
     if (v.held) v.liftedAt = sampleClock + uint64_t(std::max(0, blockPos));
     v.held = false;
     v.released = true;
-    for (auto& c : v.choirs) if (c) c->release();
+    // (a voice whose release is its envelope's sings on under it)
+    const auto sungOut = [&](int i) { return !fast && cur != nullptr && patchOf(v).ops[size_t(i)].env.ring; };
+    for (int i = 0; i < numOps; ++i) if (v.choirs[i] && !sungOut(i)) v.choirs[i]->release();
     const bool singing = v.spOn && !v.spDone && !fast;
     for (int i = 0; i < numOps; ++i) {
         OpState& s = v.ops[i];
         // the choir lets its envelope go when the word's last sounds are sung
-        if (singing && cur != nullptr && isSingingOp(patchOf(v).ops[size_t(i)])) continue;
+        if (singing && cur != nullptr && isSingingOp(patchOf(v).ops[size_t(i)]) && !sungOut(i)) continue;
         if (s.st && s.st < 4) s.st = 4;
         if (fast) s.fast = true;
         // (a bow leaves the string ringing: BowPlayer.h)
@@ -1194,29 +1203,28 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         if (o.type == OP_DRUM) {
             // the circuit has its own envelopes; the operator's env.d scales them (above), a fast release fades it
             if (s.fast) s.gain *= float(s88m::exp(-n / (0.008 * sr)));
-            s.env = s.dr.done ? 0.f : std::max(s.dr.amp, 0.05f) * s.gain;
+            const bool laid = laidOver(o.env);
+            if (laid) layOver(s, o.env, n, leak, esr);
+            else s.env = s.dr.done ? 0.f : std::max(s.dr.amp, 0.05f) * s.gain;
             if (s.dr.done || s.gain < 1e-3f) { s.done = true; s.st = 0; s.env = 0; }
             if (!s.done && A.out[k]) alive = true;
-            opLv[k] = s.done ? 0 : o.level / 100 * (1 - o.vel / 100 * (1 - v.vel)) * ol[k] * s.gain;
+            opLv[k] = s.done ? 0 : o.level / 100 * (1 - o.vel / 100 * (1 - v.vel)) * ol[k] * s.gain * (laid ? s.env : 1.f);
         } else if (o.type >= OP_PHYS && kind::ownsEnvelope(o.type)) {
-            // (section 70) an FM voice's envelopes are its own: the operator's envelope and VEL are not applied, and the
-            // note lasts until its carriers have died away; a fast release (a stolen voice) fades it as a drum's.
-            // When Neural9 OP_BUILT carries an MSEG (o.env.m.n > 0), step msegStep so full multi-stage curves apply.
+            // (section 70) the model shapes its own notes: VEL is not applied, and the note lasts until the model has died away; a
+            // fast release (a stolen voice) fades it as a drum's. An envelope that a hand has set, or that has points, is laid over it
             if (s.fast) s.gain *= float(s88m::exp(-n / (0.008 * sr)));
-            const bool useMseg = (o.type == OP_BUILT && o.env.m.n > 0);
-            if (useMseg) {
-                envStep(s, o.env, n, leak, esr);
-                if (s.gain < 1e-3f) { s.done = true; s.st = 0; s.env = 0; }
-                if (!s.done && A.out[k]) alive = true;
-                opLv[k] = s.done ? 0 : o.level / 100 * s.env * ol[k] * s.gain;
-            } else {
-                const bool voxOver = o.type != OP_BUILT || o.builtVoxMask == 0 || v.spDone || !v.spOn;
-                const bool kOver = (o.type == OP_BUILT && o.builtVoxMask == 3) || kind::finished(s.kind, s.pl.buf, o.type);
-                if (s.st != 0 && ((voxOver && kOver) || s.gain < 1e-3f)) { s.done = true; s.st = 0; }
-                s.env = s.done ? 0.f : 1.f;
-                if (!s.done && A.out[k]) alive = true;
-                opLv[k] = s.done ? 0 : o.level / 100 * ol[k] * s.gain;
-            }
+            const bool drawn = o.env.m.n > 0, shared = para && A.out[k], builtDrawn = drawn && o.type == OP_BUILT;
+            const bool laid = !s.done && (builtDrawn || (!shared && (laidOver(o.env) || (o.env.ring && s.st == 4))));
+            if (!laid) s.env = 1.f;
+            else if (builtDrawn) envStep(s, o.env, n, leak, esr);
+            else layOver(s, o.env, n, leak, esr);
+            const bool voxOver = o.type != OP_BUILT || o.builtVoxMask == 0 || v.spDone || !v.spOn;
+            const bool kOver = !builtDrawn && ((o.type == OP_BUILT && o.builtVoxMask == 3) || kind::finished(s.kind, s.pl.buf, o.type));
+            if (s.st != 0 && ((voxOver && kOver) || s.gain < 1e-3f)) { s.done = true; s.st = 0; }
+            if (s.done) s.env = 0;
+            if (o.netUse) rt.nets.open(o.netUse->seat, laidOver(o.env) ? s.env : 1.f);
+            if (!s.done && A.out[k]) alive = true;
+            opLv[k] = s.done ? 0 : o.level / 100 * s.env * ol[k] * s.gain;
         } else {
             if (para && A.out[k]) { // a key's gate: open in 2 ms; let go, shut in 8 ms (the last keys ring on through the shared release)
                 if (s.st == 1 || s.st == 2) s.env = std::min(1.f, s.env + float(n / (0.002 * sr)));

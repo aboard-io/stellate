@@ -114,10 +114,11 @@ void control(Mem m, const Ctl& c, bool first) {
     const auto own = [&](fitted::Line Kin::* mine, const fitted::Line (&t)[8]) { return kin ? fitted::at(kin->*mine, fx) : fit(t); };
     const auto rate = [rt](double secs) { return float(1 - s88m::exp(-1 / (secs * rt))); };
     S.sr = float(rt);
-    S.eA = float(o.env.a < 1 ? 1 : o.env.a) / 1000;
-    S.eD = float(o.env.d < 1 ? 1 : o.env.d) / 1000;
-    S.eS = clip(o.env.s / 100, 0, 1);
-    S.eR = float(o.env.r < 5 ? 5 : o.env.r) / 1000;
+    const Breath breath = breathOf(c);
+    S.eA = float(breath.a < 1 ? 1 : breath.a) / 1000;
+    S.eD = float(breath.d < 1 ? 1 : breath.d) / 1000;
+    S.eS = clip(breath.s / 100, 0, 1);
+    S.eR = float(breath.r < 5 ? 5 : breath.r) / 1000;
     S.kCtl = rate(0.007); S.kLen = rate(0.004); S.kWan = rate(0.12); S.kVib = rate(0.25);
     S.dcR = float(s88m::exp(-2 * PI * 12 / rt)); S.relG = float(s88m::exp(-1 / (0.03 * rt)));
     const bool wasHeld = S.held;

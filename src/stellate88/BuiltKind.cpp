@@ -443,8 +443,8 @@ void fields(const Ctl& c, const inst::Instrument& I, float* v) {
 void applyEnv(inst::Voice* v, const Ctl& c) {
     if (!v || !c.op) return;
     const Env& e = c.op->env;
-    if (!c.drum && e.m.n > 0) {
-        // MSEG active on Neural9 OP_BUILT: keep internal exciter wide open so Synth.cpp's msegStep shapes the voice
+    if (c.wide && (!c.drum || e.over)) {
+        // (an envelope is laid over it: its own exciter stays open, and Synth.cpp shapes the note)
         v->setEnvelope(0.002, 0.01, 1.0, 30.0);
     } else {
         const double sus = c.drum ? 0.0 : clip(float(e.s / 100.0), 0.0, 1.0);

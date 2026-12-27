@@ -191,10 +191,11 @@ void control(Mem m, const Ctl& c, bool first) {
       S.kCtl = rate(0.0069); S.kLip = rate(0.052); S.kLen = rate(0.0021); S.swapK = float(1 / (CHANGE * rt)); S.kEar = rate(0.0104); S.kWob = rate(0.042);
       S.dcR = float(s88m::exp(-2 * PI * 8 / rt)); S.relG = float(s88m::exp(-1 / (0.03 * rt))); S.kScoop = float(s88m::exp(-1 / (0.1 * rt))); }
     // ---- the breath's envelope: the operator's own, read here (the model shapes its loudness: Kinds.h done)
-    S.eA = float(o.env.a < 1 ? 1 : o.env.a) / 1000;
-    S.eD = float(o.env.d < 1 ? 1 : o.env.d) / 1000;
-    S.eS = clip(o.env.s / 100, 0, 1);
-    S.eR = float(wind::breathOut(false, o.wave, o.env.r)); // (longer than written: the lips do most of the closing, below, and the reed beats on under them)
+    const Breath breath = breathOf(c);
+    S.eA = float(breath.a < 1 ? 1 : breath.a) / 1000;
+    S.eD = float(breath.d < 1 ? 1 : breath.d) / 1000;
+    S.eS = clip(breath.s / 100, 0, 1);
+    S.eR = float(wind::breathOut(false, o.wave, breath.r)); // (longer than written: the lips do most of the closing, below, and the reed beats on under them)
     const bool wasHeld = S.held;
     S.held = c.held;
     const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);
