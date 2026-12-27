@@ -108,17 +108,32 @@ drawing. The commands `pin`, `move`, `unpin`, `step`, `restep`, `unstep`, `stair
 whole turn at once, `fourth.step` one step, and by hand the box's are the note editor's own. The page's own `gesture`: `S88Hold` has it. The second,
 third and fourth disc.
 
+## After the review
+
+A reader's fifteen findings were looked at in the code. Fourteen were real and are mended; each has a test that failed or could not
+be asked before, in `tests/s88fourth.cpp`, `tests/fourth-hand.test.mjs`, `tests/commands/fourth.js` and
+`tests/browser/fourth-hand-holds.mjs`. The other, old saves, needs nothing: there are no users, and the repo has none.
+
+- A wheel may turn at most 16 times for one of the first; one that would go faster is refused, and in a song it stands.
+- A plate that is changed as it plays goes on from where it is, under a finger too. Bellows shut, and a posted note ends as its own wheel says.
+- A tap in the palette finds its place in under 30 ms; it took 3 to 12 seconds.
+- The drums: a kick with a knock, a snare with wires, cymbals that ring higher, less noise. No two strokes are alike, by how far
+  off its middle the wheel stands. The two breaths meet. The nine starts lie between −23.0
+  and −23.6 LUFS.
+- On a phone the weight hangs in the first view, the foot is never covered, and the card folds.
+
 ## What is not done
 
 - **The strummer and the marble** are left out. A strummer is a box whose notes are close together; a marble was dice with a
   picture, until it has physics of its own.
-- **The rod moves controls of its own track only**, and only when the machine is a track's instrument, as the LFOs do. In a rack
-  or in the lab it turns and moves nothing.
+- **The rod** moves the controls of its own track, and of tracks that have no machine of their own, only when the machine is a
+  track's instrument. In a rack or in the lab it turns and moves nothing.
 - **In a rack** a part cannot be given to a track, and the box's notes are changed by numbers in the plain view. On a phone the
   card may lie in a corner of the panel that is out of sight; the plain view has all of it.
 - **Edit notes** from the lab puts the machine on a track first, and what is changed there is that track's machine, not the
   lab's.
 - Seen in Chromium only, drawn by software: 17 to 22 ms a frame at 1440 by 720. Not measured on a phone, nor in another browser.
 - `tests/browser/pulse-phone.mjs` fails here, and did before this work.
-- **Nobody has listened.** Loudness, peaks and timing are measured. How it sounds is for an ear:
+- The plain view keeps a list of notes of its own, for those who cannot use the editor.
+- **Nobody has listened** since the drums were changed. Loudness, peaks and timing are measured. How it sounds is for an ear:
   `WAV=1 node tests/fourth-hand.test.mjs` writes each machine to `build/watch`, 18 s of each.

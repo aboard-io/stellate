@@ -35,9 +35,11 @@ function look(/** @type {any} */ P) {
   }
   looks.set(P, comb); return comb;
 }
+/** (where it hangs and how far it goes, mm: low, and still in a phone's first view) */
+const HANGS = 86, RISES = 40;
 /** heavier is larger; WOUND, 0 to 1, is how far it has been drawn up */
-const weightAt = (/** @type {any} */ s, wound = 0) => { const f = Math.log(s.drive.weight / 0.2) / Math.log(40); return { x: 8, y: 101 - wound * 54, w: 4.6 + f * 3.4, h: 8 + f * 11 }; };
-const windFrom = (/** @type {number} */ y) => clamp((101 - y) / 54, 0, 1);
+const weightAt = (/** @type {any} */ s, wound = 0) => { const f = Math.log(s.drive.weight / 0.2) / Math.log(40); return { x: 8, y: HANGS - wound * RISES, w: 4.6 + f * 3.4, h: 8 + f * 11 }; };
+const windFrom = (/** @type {number} */ y) => clamp((HANGS - y) / RISES, 0, 1);
 const flyAt = (/** @type {any} */ s) => { const a = Math.PI * (0.82 - 0.5 * s.drive.fly / 100); return { x: FIRST.x + Math.cos(a) * FLY, y: FIRST.y + Math.sin(a) * FLY }; };
 const flyFrom = (/** @type {number} */ x, /** @type {number} */ y) => clamp((0.82 - Math.atan2(y - FIRST.y, x - FIRST.x) / Math.PI) / 0.5, 0, 1) * 100;
 const studAt = (/** @type {any} */ s) => { const a = -Math.PI * (0.15 - 0.42 * s.drive.error / 190); return { x: BALANCE.x + Math.cos(a) * STUD, y: BALANCE.y + Math.sin(a) * STUD }; };
@@ -83,7 +85,7 @@ function ground(P, px) {
   sunk(g, BALANCE.x, BALANCE.y, 9.9);
   // (the slot that the weight hangs in)
   const slot = g.createLinearGradient(4, 0, 12.4, 0); slot.addColorStop(0, 'rgba(0,0,0,.75)'); slot.addColorStop(1, 'rgba(12,13,16,.55)');
-  g.fillStyle = slot; g.beginPath(); g.roundRect(3.4, 34, 9.2, 84, 4.6); g.fill(); g.strokeStyle = 'rgba(220,230,240,.2)'; g.lineWidth = 0.2; g.stroke();
+  g.fillStyle = slot; g.beginPath(); g.roundRect(3.4, 34, 9.2, 66, 4.6); g.fill(); g.strokeStyle = 'rgba(220,230,240,.2)'; g.lineWidth = 0.2; g.stroke();
   for (const [x, y] of [[4, 4], [W - 4, 4], [W - 4, H - 4], [4, H - 4], [W / 2, 4], [W / 2, H - 4]]) screw(g, x, y, 1.5, x * 0.7 + y);
   return c;
 }

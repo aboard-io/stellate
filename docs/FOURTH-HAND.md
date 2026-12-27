@@ -86,9 +86,9 @@ far from there it is, and the escapement always draws that to nothing. So there 
 
 ## Memory and time
 
-One store for each Fourth Hand that a song has, made off the audio thread, fixed in size: 43,048 bytes, and 8,648 for what the song
-says of it. Nothing is made for a song without one. The fullest machine, 32 parts all at work, takes 125 µs for 128 samples in the
-native build here: about 5 % of a core. A jump to bar 1000 takes 1.4 ms, once. That is what set the limits.
+One store for each Fourth Hand that a song has, made off the audio thread, fixed in size: 53,352 bytes, and 8,888 for what the song
+says of it. Nothing is made for a song without one. The fullest machine, 32 parts all at work, takes 142 µs for 128 samples in the
+native build here: about 5 % of a core. A jump to bar 1000 takes 1.8 ms, once. That is what set the limits.
 
 ## Another instrument
 
