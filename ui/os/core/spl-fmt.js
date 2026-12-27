@@ -20,20 +20,27 @@
   const EXPECT_KW = new Set(['expect', 'is', 'near', 'within', 'between', 'has', 'plays', 'every', 'fails',
     'changes']);
   const UNARY_PREV_KW = new Set(['return', 'say', 'fail', 'if', 'elif', 'while', 'in', 'and', 'or', 'not', 'let', 'for']);
-  const RE_TOK = /f"(?:\\.|[^"\\])*"|"(?:\\.|[^"\\])*"|==|!=|<=|>=|\?\?|\?\.|\.\.\.|\.\.|=>|->|(\d+(?:\.(?!\.)\d*)?|\.\d+)(?:e[+-]?\d+)?|[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*|\.[A-Za-z_][A-Za-z0-9_]*|[-+*/%<>()=,\[\]{}:?|]/iy;
+  const RE_TOK = /==|!=|<=|>=|\?\?|\?\.|\.\.\.|\.\.|=>|->|(\d+(?:\.(?!\.)\d*)?|\.\d+)(?:e[+-]?\d+)?|[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*|\.[A-Za-z_][A-Za-z0-9_]*|[-+*/%<>()=,\[\]{}:?|]/iy;
+
+  /** where the text that begins at i ends: past its closing quote. An f"{join(xs, ", ")}" has texts within its braces. @param {string} s @param {number} i */
+  function textEnd(s, i) {
+    const f = s[i] === 'f'; let depth = 0;
+    for (let j = i + (f ? 2 : 1); j < s.length; ++j) {
+      const c = s[j];
+      if (c === '\\') ++j;
+      else if (c === '"') { if (!depth) return j + 1; j = textEnd(s, j) - 1; }
+      else if (f && c === '{') { if (!depth && s[j + 1] === '{') ++j; else ++depth; }
+      else if (f && c === '}' && depth) --depth;
+    }
+    return s.length;
+  }
+  const isText = (/** @type {string} */ s, /** @type {number} */ i) => s[i] === '"' || s[i] === 'f' && s[i + 1] === '"' && !/\w/.test(s[i - 1] || '');
 
   /** Split a line into code and trailing `#` comment, respecting quoted strings. @param {string} line */
   function splitComment(line) {
-    let inStr = false;
     for (let i = 0; i < line.length; ++i) {
-      const c = line[i];
-      if (inStr) {
-        if (c === '\\' && i + 1 < line.length) { ++i; continue; }
-        if (c === '"') inStr = false;
-        continue;
-      }
-      if (c === '"') { inStr = true; continue; }
-      if (c === '#') return { code: line.slice(0, i), comment: line.slice(i).trimEnd() };
+      if (isText(line, i)) i = textEnd(line, i) - 1;
+      else if (line[i] === '#') return { code: line.slice(0, i), comment: line.slice(i).trimEnd() };
     }
     return { code: line, comment: '' };
   }
@@ -45,6 +52,7 @@
     while (i < code.length) {
       const c = code[i];
       if (c === ' ' || c === '\t' || c === '\r') { ++i; ++gap; continue; }
+      if (isText(code, i)) { const text = code.slice(i, textEnd(code, i)); out.push({ kind: 'str', text, gap }); gap = 0; i += text.length; continue; }
       RE_TOK.lastIndex = i;
       const m = RE_TOK.exec(code);
       if (!m) {
@@ -56,8 +64,7 @@
         continue;
       }
       const text = m[0];
-      const kind = text.startsWith('f"') || text.startsWith('"') ? 'str'
-        : /^[0-9.]/.test(text) && text !== '.' && !text.startsWith('..') && !/^\.[A-Za-z_]/.test(text) ? 'num'
+      const kind = /^[0-9.]/.test(text) && text !== '.' && !text.startsWith('..') && !/^\.[A-Za-z_]/.test(text) ? 'num'
         : /^[A-Za-z_]/.test(text) ? 'id'
         : /^\.[A-Za-z_]/.test(text) ? 'dot'
         : 'op';
@@ -127,7 +134,7 @@
         continue;
       }
       if (t.kind === 'op' && t.text === '[') {
-        if (prev && !(prev.text === '=' && isTightEq(i - 1)) && !(prev.kind === 'id' || prev.kind === 'dot' || (prev.kind === 'op' && ')]('.includes(prev.text)) || (prev.kind === 'op' && prev.text === '['))) {
+        if (prev && !(prev.text === '=' && isTightEq(i - 1)) && !(prev.kind === 'id' || prev.kind === 'dot' || (prev.kind === 'op' && ')]('.includes(prev.text)) || (prev.kind === 'op' && (prev.text === '[' || prev.text === '..' || prev.text === '...')))) {
           out += ' ';
         } else if (afterExpectWord(i)) {
           out += ' ';
@@ -196,7 +203,7 @@
           || (prev.text === '-' && isUnary(i - 1))
           || (prev.text === '=' && isTightEq(i - 1))
         );
-        if (!noSpaceAfter) out += ' ';
+        if (!noSpaceAfter || prev.text === '..' && t.text[0] === '.') out += ' '; // (0.. .5: three points would be a spread)
       }
       out += t.text;
     }

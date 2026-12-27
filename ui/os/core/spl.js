@@ -191,6 +191,12 @@
   const NUMS = /** @type {Record<string, (...a: number[]) => number>} */ ({ min: Math.min, max: Math.max, floor: Math.floor, round: Math.round, abs: Math.abs, ceil: Math.ceil,
     float32: Math.fround, sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, atan2: Math.atan2, exp: Math.exp, log: Math.log, pow: Math.pow, sign: Math.sign,
     clamp: (x, lo, hi) => Math.max(lo, Math.min(hi, x)), log2: Math.log2 });
+  /** a function by its name in a sentence; one with none @param {string} name @param {boolean} [first] */
+  const called = (name, first) => (name !== '<lambda>' ? name : first ? 'This function' : 'f');
+  /** what MAP and the like give a function: the item, and its place too if it cannot do without (one with a value of its own keeps it) @param {number} l @param {string} op @param {number} needs @param {number} takes */
+  const handed = (l, op, needs, takes) => { if (needs > 2) throw spErr(l, op + ' gives its function the item and its place, and this one wants ' + needs); return needs > 1 ? 2 : Math.min(takes, 1); };
+  /** text as it is; a number or a truth as SAY prints it; anything else is no text @param {number} l @param {string} who @param {any} x @returns {string} */
+  const text = (l, who, x) => { if (typeof x === 'string') return x; if (isNum(x) || typeof x === 'boolean') return show(x); throw spErr(l, who + ' wants some text, not ' + show(x)); };
   /** @type {Record<string, (line: number, ...a: any[]) => any>} */
   const MORE = {
     // SPL lists are mutable. Leave the model's cached intervals alone.
@@ -204,19 +210,19 @@
     },
     len: (l, x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? Object.keys(x).length : 0,
     str: (l, x) => show(x), num: (l, x) => { const n = Number(x); if (!Number.isFinite(n)) throw spErr(l, 'This is no number: ' + show(x)); return n; },
-    upper: (l, s) => String(s).toUpperCase(), lower: (l, s) => String(s).toLowerCase(), trim: (l, s) => String(s).trim(),
+    upper: (l, s) => text(l, 'upper', s).toUpperCase(), lower: (l, s) => text(l, 'lower', s).toLowerCase(), trim: (l, s) => text(l, 'trim', s).trim(),
     type: (l, x) => x == null ? 'none' : typeof x === 'function' ? 'fn' : isList(x) ? 'list' : isMap(x) ? 'map' : typeof x === 'boolean' ? 'bool' : typeof x === 'number' ? 'num' : 'str',
     slice: (l, x, a, b) => { if (!isList(x) && typeof x !== 'string') throw spErr(l, 'slice wants a list or some text'); return x.slice(a == null ? 0 : a, b == null ? undefined : b); },
-    join: (l, x, sep) => { if (!isList(x)) throw spErr(l, 'join wants a list'); return x.map(show).join(sep == null ? '' : String(sep)); },
-    split: (l, s, sep) => cap(l, String(s).split(sep == null ? '' : String(sep))),
+    join: (l, x, sep) => { if (!isList(x)) throw spErr(l, 'join wants a list'); return x.map(show).join(sep == null ? '' : text(l, 'join', sep)); },
+    split: (l, s, sep) => cap(l, text(l, 'split', s).split(sep == null ? '' : text(l, 'split', sep))),
     keys: (l, m) => { if (!isMap(m)) throw spErr(l, 'keys wants a map'); return Object.keys(m); },
-    has: (l, m, k) => isMap(m) ? Object.prototype.hasOwnProperty.call(m, String(k)) : isList(m) ? m.includes(k) : String(m).includes(String(k)),
-    index: (l, x, v) => isList(x) ? x.indexOf(v) : String(x).indexOf(String(v)),
+    has: (l, m, k) => isMap(m) ? Object.prototype.hasOwnProperty.call(m, show(k)) : isList(m) ? m.includes(k) : text(l, 'has', m).includes(show(k)),
+    index: (l, x, v) => isList(x) ? x.indexOf(v) : text(l, 'index', x).indexOf(show(v)),
     push: (l, x, v) => { if (!isList(x)) throw spErr(l, 'push wants a list'); if (x.length >= MAX_LEN) throw spErr(l, 'A list holds ' + MAX_LEN + ' at most'); x.push(v); return x; },
     pop: (l, x) => { if (!isList(x)) throw spErr(l, 'pop wants a list'); return x.length ? x.pop() : null; },
     list: (l, n, v) => { if (!isNum(n) || n < 0 || n > MAX_LEN) throw spErr(l, 'A list holds from 0 to ' + MAX_LEN); return Array.from({ length: Math.floor(n) }, () => copy(v)); },
     sort: (l, x) => { if (!isList(x)) throw spErr(l, 'sort wants a list'); return x.slice().sort((a, b) => isNum(a) && isNum(b) ? a - b : show(a) < show(b) ? -1 : show(a) > show(b) ? 1 : 0); },
-    reverse: (l, x) => isList(x) ? x.slice().reverse() : String(x).split('').reverse().join(''),
+    reverse: (l, x) => isList(x) ? x.slice().reverse() : text(l, 'reverse', x).split('').reverse().join(''),
     sum: (l, x) => { if (!isList(x) || !x.every(isNum)) throw spErr(l, 'sum wants a list of numbers'); return x.reduce((a, b) => a + b, 0); },
     seed: (l, n) => { if (!isNum(n)) throw spErr(l, 'seed wants a number'); RNG.s = n | 0; return null; },
     rand: () => rand(),
@@ -233,7 +239,7 @@
   /** a value as words: what SAY prints @param {any} x @returns {string} */
   function show(x) {
     if (x == null) return 'none';
-    if (typeof x === 'function') return '<fn ' + (CLOSURES.get(x)?.name || 'lambda') + '>';
+    if (typeof x === 'function') { const nm = CLOSURES.get(x)?.name; return nm && nm !== '<lambda>' ? 'the function ' + nm : 'a function'; }
     if (isList(x)) return '[' + x.map(v => typeof v === 'string' ? JSON.stringify(v) : show(v)).join(', ') + ']';
     if (isMap(x)) return '{' + Object.keys(x).map(k => k + ': ' + (typeof x[k] === 'string' ? JSON.stringify(x[k]) : show(x[k]))).join(', ') + '}';
     return String(x);
@@ -681,6 +687,11 @@
     }
     return -1;
   }
+  /** the place of a sign outside every bracket (-1: none) @param {any[]} tk @param {string} sign */
+  function signAt(tk, sign) {
+    let depth = 0;
+    return tk.findIndex(t => { if (t.t !== 'op') return false; if ('([{'.includes(t.v)) ++depth; else if (')]}'.includes(t.v)) --depth; return depth === 0 && t.v === sign; });
+  }
   /** the place of a word outside every bracket (-1: none) @param {any[]} tk @param {string} word */
   function wordAt(tk, word) {
     let depth = 0;
@@ -996,7 +1007,7 @@
         if (w.t === 'id' && (w.v.split('.')[0] === 'song' || w.v.split('.')[0] === 'here') && tk[1] && (tk[1].v === '=' || tk[1].v === '[' || tk[1].t === 'dot') && tk.some(t => t.t === 'op' && t.v === '=')) throw spErr(line, 'The song changes by its commands, not by =: song.bpm value=120');
         // an assignment: x = 1; x[i] = 1; x.a.b = 1; x[i].a = 1 (a name, then its parts, then =)
         if (w.t === 'id' && !KEYWORDS.has(w.v.split('.')[0])) {
-          const eq = tk.findIndex(t => t.t === 'op' && t.v === '=');
+          const eq = signAt(tk, '=');
           const parts = w.v.split('.');
           if (eq === 1 && parts.length === 1) { const { e, rest: r } = ex(tk.slice(2)); rest(r); add({ k: 'set', n: w.v, e }); continue; }
           if (eq > 0 && (parts.length > 1 ? tk[1].v === '=' || tk[1].v === '[' || tk[1].t === 'dot' : tk[1].v === '[' || tk[1].t === 'dot')) {
@@ -1289,7 +1300,7 @@
   }
   /** build final argument array for a callable given positional + optional keyword args */
   function resolveCallArgs(/** @type {number} */ L, /** @type {string} */ label, /** @type {string[]} */ ps, /** @type {number} */ minArity, /** @type {any[]} */ pos, /** @type {[string, any][] | null | undefined} */ kw) {
-    if (pos.length > ps.length) throw spErr(L, label + ' takes ' + ps.length + ', not ' + pos.length + '. Try ' + label + '(' + ps.join(', ') + ')');
+    if (pos.length > ps.length) throw spErr(L, called(label, true) + ' takes ' + ps.length + ', not ' + pos.length + '. Try ' + called(label) + '(' + ps.join(', ') + ')');
     const out = new Array(ps.length).fill(U);
     for (let i = 0; i < pos.length; ++i) out[i] = pos[i];
     if (kw) {
@@ -1302,7 +1313,7 @@
     }
     for (let i = 0; i < ps.length; ++i) {
       if (out[i] === U && i < minArity) {
-        throw spErr(L, label + ' takes ' + (minArity === ps.length ? ps.length : minArity + '..' + ps.length) + ', not ' + pos.length + '. Try ' + label + '(' + ps.join(', ') + ')');
+        throw spErr(L, called(label, true) + ' takes ' + (minArity === ps.length ? ps.length : minArity + '..' + ps.length) + ', not ' + pos.length + '. Try ' + called(label) + '(' + ps.join(', ') + ')');
       }
     }
     return out;
@@ -1324,9 +1335,11 @@
   function fmtStack(/** @type {any[]} */ frames) {
     return frames.map(fr => '  at ' + fr.fn + ' (' + fr.file + ':' + fr.line + ')').join('\n');
   }
+  /** a value in a message: text in its quotes @param {any} x */
+  const said = x => (typeof x === 'string' ? JSON.stringify(x) : show(x));
   /** @param {number} L @param {string} o @param {any} a @param {any} b */ const want = (L, o, a, b) => {
-    const odd = typeof a === 'number' ? b : a, said = show(odd);
-    return spErr(L, o + ' wants numbers, not ' + (typeof odd === 'string' ? JSON.stringify(odd.slice(0, 40)) : said.length > 40 ? said.slice(0, 40) + '...' : said));
+    const odd = said(typeof a === 'number' ? b : a);
+    return spErr(L, o + ' wants numbers, not ' + (odd.length > 60 ? odd.slice(0, 60) + '...' : odd));
   };
   /** who judges an EXPECT @type {{ now: SplJudge | null }} */
   const JUDGE = { now: null };
@@ -1344,7 +1357,7 @@
     /** a..b by c: the numbers from a up to b, b not among them; by less than 0, down */
     rng: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b, /** @type {any} */ by) => {
       const c = by == null ? 1 : by;
-      if (!isNum(a) || !isNum(b) || !isNum(c)) throw spErr(L, 'a..b counts from one number to another, not from ' + show(a) + ' to ' + show(b) + (by == null ? '' : ' by ' + show(by)));
+      if (!isNum(a) || !isNum(b) || !isNum(c)) throw spErr(L, 'a..b counts from one number to another, not from ' + said(a) + ' to ' + said(b) + (by == null ? '' : ' by ' + said(by)));
       if (c === 0) throw spErr(L, 'a..b by 0 never ends');
       const o = [];
       for (let i = a; c > 0 ? i < b : i > b; i += c) {
@@ -1434,7 +1447,7 @@
         const m = CLOSURES.get(f);
         if (!m) throw spErr(L, op + ' wants a function');
         if (m.async) throw spErr(L, op + ' runs no function that runs a command: ' + m.name);
-        arity = m.ps.length;
+        arity = handed(L, op, m.minArity ?? m.ps.length, m.ps.length);
         fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x, /** @type {number} */ i) => {
           const pos = arity > 1 ? [x, i] : arity === 0 ? [] : [x];
           const args = pos.length < m.ps.length ? pos.concat(new Array(m.ps.length - pos.length).fill(U)) : pos;
@@ -1444,7 +1457,7 @@
         if (R.N[f] !== undefined) {
           if (R.W[f]) throw spErr(L, op + ' runs no function that runs a command: ' + dispName(f));
           const d = R.defs[f];
-          arity = R.N[f];
+          arity = handed(L, op, R.MIN[f] ?? R.N[f], R.N[f]);
           fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x, /** @type {number} */ i) => {
             const pos = arity > 1 ? [x, i] : arity === 0 ? [] : [x];
             const args = pos.length < d.ps.length ? pos.concat(new Array(d.ps.length - pos.length).fill(U)) : pos;
@@ -1620,7 +1633,7 @@
         case 'comp': {
           const id = ++uid, saveV = shadow.get(e.v), saveA = e.as ? shadow.get(e.as) : undefined;
           const iterCode = e.iter.k === 'range' && !e.iter.by
-            ? 'const $ca' + id + ' = ' + ex(e.iter.a, L) + ', $cb' + id + ' = ' + ex(e.iter.b, L) + '; for (let $ci' + id + ' = $ca' + id + '; ' + '$ci' + id + ' < $cb' + id + '; ++$ci' + id + ') { const $cv' + id + ' = $ci' + id + '; const $cx' + id + ' = $out' + id + '.length;'
+            ? 'const $ca' + id + ' = ' + ex(e.iter.a, L) + ', $cb' + id + ' = ' + ex(e.iter.b, L) + '; if (typeof $ca' + id + ' !== "number" || typeof $cb' + id + ' !== "number") rng(' + L + ', $ca' + id + ', $cb' + id + '); for (let $ci' + id + ' = $ca' + id + '; ' + '$ci' + id + ' < $cb' + id + '; ++$ci' + id + ') { const $cv' + id + ' = $ci' + id + '; const $cx' + id + ' = Math.round($ci' + id + ' - $ca' + id + ');'
             : 'const $cs' + id + ' = items(' + L + ', ' + ex(e.iter, L) + '); for (let $ci' + id + ' = 0; $ci' + id + ' < $cs' + id + '.length; ++$ci' + id + ') { const $cv' + id + ' = $cs' + id + '[$ci' + id + ']; const $cx' + id + ' = $ci' + id + ';';
           shadow.set(e.v, '$cv' + id);
           if (e.as) shadow.set(e.as, '$cx' + id);
@@ -1793,7 +1806,7 @@
               if (name != null) initVars += ' let ' + shadow.get(name) + ' = $i' + id + ';';
             } else if (s.k === 'for') {
               if (s.e.k === 'range' && !s.e.by) {
-                preC.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") throw err(' + L + ', "a..b counts from one number to another");');
+                preC.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") rng(' + L + ', $ra' + id + ', $rb' + id + ');');
                 iterHead = 'for (let $i' + id + ' = $ra' + id + ', $c' + id + ' = 0; ' + '$i' + id + ' < $rb' + id + '; ++$i' + id + ', ++$c' + id + ') {';
                 initVars += ' let ' + shadow.get(name) + ' = $i' + id + ';';
                 if (idx != null) initVars += ' let ' + shadow.get(idx) + ' = $c' + id + ';';
@@ -1817,7 +1830,7 @@
           let head, set = '';
           if (s.k === 'repeat') { pre.push('const $n' + id + ' = rep(' + L + ', ' + E() + ');'); head = 'for (let $i' + id + ' = 0; $i' + id + ' < $n' + id + '; ++$i' + id + ') {'; if (name != null) set = V(name) + ' = $i' + id + ';'; }
           else if (s.k === 'for' && s.e.k === 'range' && !s.e.by) {
-            pre.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") throw err(' + L + ', "a..b counts from one number to another");');
+            pre.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") rng(' + L + ', $ra' + id + ', $rb' + id + ');');
             head = 'for (let $i' + id + ' = $ra' + id + ', $c' + id + ' = 0; ' + '$i' + id + ' < $rb' + id + '; ++$i' + id + ', ++$c' + id + ') { if (++R.s > R.m) throw too(R, ' + L + ');';
             set = V(name) + ' = $i' + id + ';' + (idx != null ? ' ' + V(idx) + ' = $c' + id + ';' : '');
           }
