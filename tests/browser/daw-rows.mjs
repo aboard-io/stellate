@@ -49,7 +49,7 @@ try {
   await at(1).focus(); await p.keyboard.press('Delete'); await settle(); assert.equal((await chords()).length, 3); await put('taken out by a key');
   // Right goes on, past the end of the progression: into its next round, or the next part
   { const next = await ev(id => { const l = [...document.querySelectorAll('.chd')].sort((a, b) => a.offsetLeft - b.offsetLeft); return l[l.findIndex(e => e.dataset.k === id) + 1].dataset.k; }, 'ch' + part + '.' + (nth + 3));
-    await at(3).focus(); await p.keyboard.press('ArrowRight'); await settle(); assert.equal(await ev(() => document.activeElement.dataset.k), next); }
+    await at(3).focus(); await p.keyboard.press('ArrowRight'); await p.waitForFunction(id => document.activeElement.dataset.k === id, next, { timeout: 5000 }); }
   // the right button has all of it in words, and adds a chord with a reason
   await on(1, { button: 'right' }); await item('Add chord after'); await settle(); assert.ok(await p.locator('.pl-pop [role^=menuitem]').count() >= 5); await p.locator('.pl-pop [role^=menuitem]').nth(1).click(); await settle(); assert.equal((await chords()).length, 5); await put('added');
   // a part always has one chord: the last is not taken out
