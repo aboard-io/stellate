@@ -1,0 +1,52 @@
+// docs/ROOM-PROOF.md, made from the map (node tools/room-proof.mjs map)
+import { RELATIONS, TO_COME, KINDS } from './map.mjs';
+import { RULES } from './holds.mjs';
+
+const SORTS = ['struck', 'blown', 'bowed', 'electric', 'tape', 'machine', 'loose', 'end'];
+export async function page(r, known) {
+  const rows = r.parts.map.rows, by = s => rows.filter(q => q.class === s), title = id => KINDS.find(k => k.id === id).title || id, met = new Set(r.parts.edges.met);
+  const some = c => RELATIONS.filter(rel => by(c).some(q => q.cells[rel.id]?.says)); // (a sort's table has the relations that one of it can bear)
+  const cell = (q, rel) => (q.cells[rel.id]?.says ? (met.has(`${rel.id} ${q.kind}`) ? '●' : '○') : '');
+  const why = new Map(); for (const [id, w] of r.parts.commands.stuck.sort()) { const t = w.replace(/^what it needs has been done, and it /, ''); if (!why.has(t)) why.set(t, []); why.get(t).push('`' + id + '`'); }
+  return `# The room, as a map
+
+*Made by \`node tools/room-proof.mjs map\` from what each thing says of itself (ui/table/things/NAME/thing.spl), its engine
+(src/stellate88/table) and the commands. Do not write here. What the proof is, is in docs/ROOM-PLAN.md, "Testing through the graph".*
+
+**${rows.length} kinds, ${RELATIONS.length} relations, ${r.cover.of} places where a kind can bear one.** ● it can, and the proof does it once by commands. ○ it can, and nothing tries it.
+Empty: it cannot, and the command says so.
+
+${SORTS.filter(s => by(s).length).map(s => `## ${s[0].toUpperCase() + s.slice(1)}
+
+| | ${some(s).map(q => q.id).join(' | ')} |
+|---|${some(s).map(() => ':-:').join('|')}|
+${by(s).map(q => `| ${title(q.kind)} | ${some(s).map(rel => cell(q, rel)).join(' | ')} |`).join('\n')}`).join('\n\n')}
+
+## What each relation is
+
+| relation | in words | kinds | how a command makes it so |
+|---|---|:-:|---|
+${RELATIONS.map(q => `| ${q.id} | ${q.of} | ${KINDS.filter(q.says).length} | ${/tabletop\.\w+|stand\.\w+|note\.\w+/.exec(String(q.ask))?.[0] ? '`' + /tabletop\.\w+|stand\.\w+|note\.\w+/.exec(String(q.ask))[0] + '`' : q.id === 'hears' ? 'nothing to do: it is there' : 'it is stood beside it, `tabletop.move`'} |`).join('\n')}
+
+Named in the plan, and not there yet: ${Object.entries(TO_COME).map(([k, v]) => `*${k}* (${v})`).join('; ')}.
+
+## Where the two do not agree
+
+${r.parts.map.differ.length ? r.parts.map.differ.map(d => `- ${title(d.kind)}, *${d.relation}*: ${d.says ? 'the thing says it can' : 'the thing says nothing of it'}, ${d.asks == null ? '' : d.asks ? 'and the command does it' : 'and the command refuses'}${d.engine == null ? '' : d.engine ? 'and its engine does it' : 'and its engine has nothing for it'}. ${d.why}`).join('\n') : 'Nowhere: what the things say they can bear is what the commands allow, and what they do not say is refused.'}
+
+## Commands that nobody is led to
+
+${r.parts.commands.n} commands belong to the room. ${r.parts.commands.n - r.parts.commands.stuck.length} are reached from an empty song by doing what they say they need. The others say why not, and that is right,
+but a script or an agent that asks what to do first gets no answer:
+
+${[...why].map(([w, l]) => `- It ${w}: ${l.join(', ')}`).join('\n')}
+
+## What must hold after every step
+
+${Object.entries(RULES).map(([, v]) => `- ${v}`).join('\n')}
+
+## Known, and not mended
+
+${known.map(k => `- ${k.what}. *For ${k.owner}.*\n\n${k.script.map(l => '      ' + l).join('\n')}`).join('\n')}
+`;
+}

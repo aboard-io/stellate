@@ -1,0 +1,9 @@
+{
+  "faults": [
+    {"id": "far", "rule": "walls", "says": "behind a wall", "what": "Nothing keeps a thing inside the walls: it can be moved, or stood when a room is made round a wide table, metres behind one. The engine moves its wall out, the page does not", "owner": "room-home (ui/os/core/tabletop.js)", "script": ["stand.add kind=\"piano\"", "tabletop.move slot=0 x=900 y=0"]},
+    {"id": "high", "rule": "floor", "says": "lies at a height of", "what": "What is thrown at The Drop comes to rest on its rope, eight metres up; and what comes to rest on two things at once is written down as lying on the floor, at the height it lay at", "owner": "physics-engine (ui/table/throw.js)", "script": ["tabletop.add kind=\"the-drop\"", "tabletop.throw what=\"brick\" slot=1"]},
+    {"id": "idle", "rule": "idle", "on": "^tapeTable\\.", "says": "nothing changed", "what": "A value of the Tape Table set to what it is already leaves an Undo that does nothing", "owner": "whoever has the commands (ui/os/core/commands.js, a value's own run)", "script": ["tapeTable.use", "tapeTable.lock value=\"BARS\""]}
+  ],
+  "about stuck": "commands that nobody is led to: what they say they need has been done, and they still have no example or say no to it",
+  "stuck": ["tapeTable.dub", "tapeTable.again", "tapeTable.erase", "tapeTable.later", "tapeTable.send", "tapeTable.flick", "tapeTable.strength", "tapeTable.dist", "tapeTable.period", "tapeTable.swing", "tapeTable.place", "tapeTable.every", "tapeTable.chord", "tapeTable.drone", "tapeTable.section", "tabletop.place", "tabletop.gesture", "tabletop.print", "tabletop.pins", "tabletop.pegs", "tabletop.pattern", "tabletop.learn", "tabletop.printAll", "tabletop.throw", "tabletop.gather", "tabletop.scars", "tapeTable.clear", "tapeTable.pull", "tapeTable.grid", "tapeTable.even", "tabletop.inTime", "tabletop.read"]
+}
