@@ -87,8 +87,9 @@ The third is kept, and `%4i` is the second. The songs that use it:
 Eight songs were heard again: "excessive uniformity of attack, poor separation between foreground and accompaniment, repetition without enough development". The answer is in the reader and not in the lines, so it costs no characters.
 
 - **Roles**: the highest single line with three notes or more is the tune (a round's or a fugue's voices are, where there are any). A single line ten semitones or more under it is the bass. The rest stands under. Their levels are 1.25, 0.7 and 0.5 of their own. Level does this and not velocity, since 24 steps of velocity are only 1 to 2 dB in most of these sounds.
+- **Partners**: other single lines within five semitones of the tune, on average, make parts of one weight, each at its own level and without the metre's accents. A single line beside them that marks the cycle, such as the kenong, keeps its own level too. A listener found the gamelan worse with a tune in front: "the loud bell strikes dominate". The saron was 8 dB over the vibraphone, and is now within 1 dB of it.
 - **Accents**: a table for each metre, plus -4 to 4 worked out from the part's name and the place. It comes round every four bars, so a pattern is four bars long at least.
-- **Entries**: a lane over the song moves the level of each voice. A hand on that fader is overruled by the lane, as with any lane.
+- **Entries**: a lane over the song moves the level of each voice: 1 for the one that comes in, 0.6 for the others. When a bass comes in it is 0.7, and 0.45 for the others, since a listener found the fugue crowded from there on. A hand on that fader is overruled by the lane, as with any lane.
 - **The octave**: a track of its own, at 0.4 of the tune's level. It goes under the tune where over it would be too high.
 
 How far the tune is in front of everything pitched, over 16 seconds, with the bass counted:
@@ -100,7 +101,8 @@ How far the tune is in front of everything pitched, over 16 seconds, with the ba
 | Drone | -1.6 dB | 5.3 dB |
 | Blues | -2.3 dB | 3.7 dB |
 | Lo-fi | -9.3 dB | -2.2 dB |
-| Gamelan | -0.3 dB | 8.0 dB |
+
+This was with the sampled sounds. They are modelled now.
 
 **Two faults that the listeners heard and nobody had seen.** When the fixed sends became buses, these songs lost their echo and their room, since a new song has no buses. Now a part that wants one makes it. And tools/lines_wav.mjs did not move what a lane moves, so the acid and the techno were heard with their filters standing still.
 

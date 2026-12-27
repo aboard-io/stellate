@@ -65,6 +65,11 @@ await test('a round: an octave for each voice, and who comes in stands out', () 
   const r = get('C;music:0120 &2*2'), s = One.build(r, 'X'); assert.deepEqual(One.made(r).parts.map((/** @type {any} */ p) => p.notes[0].n), [72, 60, 84]); assert.deepEqual(One.made(get('C;music:0120 &2+0')).parts.map((/** @type {any} */ p) => p.notes[0].n), [72, 72], 'a move that is written is kept');
   const lane = s.automation.find((/** @type {any} */ a) => a.target.track === 0); assert.equal(lane.target.param, 'level'); assert(lane.points.at(-1).val < lane.points[0].val);
 });
+await test('lines in one range are of one weight and struck evenly; a bass that comes in is lighter, and those over it thinner', () => {
+  const r = get('Cpel 100 AA;saron:1312|4310|5453|4120;kenong:_|...4;vibes:t*4%5xA'), s = One.build(r, 'X'), role = (/** @type {string} */ n) => r.tracks.find((/** @type {any} */ t) => t.name === n); assert.equal(role('saron').role, 'equal'); assert.equal(role('vibes').role, 'equal');
+  const v = role('saron').secs[0].notes.map((/** @type {any} */ x) => x.v); assert(Math.max(...v) - Math.min(...v) < 14, 'even'); assert.equal(s.tracks[0].level, 74); assert(r.tracks.some((/** @type {any} */ t) => t.name === 'vibes high'));
+  const f = get('C;oboe,flute,cello:0242|4320 &2+4 &4-7'), ends = f.tracks.map((/** @type {any} */ t) => t.ride.at(-1)[1]); assert.deepEqual(ends, [0.45, 0.45, 0.7]);
+});
 await test('echo and room have a bus to go to, one for the song', () => {
   const s = One.build(get('C;stab:0;skank:0 room0..50;bass:0'), 'X'); assert.equal(s.buses.length, 2); for (const t of s.tracks.slice(0, 2)) assert(t.sends[0] > 0); const lane = s.automation[0]; assert.deepEqual([lane.target.param, lane.target.k], ['send', 1]);
 });

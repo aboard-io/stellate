@@ -240,7 +240,7 @@ files: [
 {"file":"os/music/chord-kinds.js","lines":151,"hash":"275nxp9cngv","names":{"S88Chords.kindOf":"f","S88Chords.parseKind":"f","S88Chords.suffix":"f","S88Chords.family":"f","S88Chords.KIND_GROUPS":"a"}},
 {"file":"os/music/formula.js","lines":79,"hash":"1dvnuihhntg","names":{"S88Formula":"o"}},
 {"file":"os/music/phrase.js","lines":489,"hash":"1y1y55228m8","names":{"S88Phrase":"o"}},
-{"file":"os/music/one-line.js","lines":352,"hash":"2gievg3sg1s","names":{"S88OneLine":"o"}},
+{"file":"os/music/one-line.js","lines":355,"hash":"26zvzaada5n","names":{"S88OneLine":"o"}},
 {"file":"os/music/counterpoint.js","lines":462,"hash":"anlga7jnno","names":{"S88Counterpoint":"o"}},
 {"file":"os/music/harmony.js","lines":260,"hash":"1ufhsnzn98l","names":{"S88Harmony":"o"}},
 {"file":"os/music/bassline.js","lines":148,"hash":"7tkriv541h","names":{"S88Bass":"o"}},
