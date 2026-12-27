@@ -31,7 +31,7 @@ for (const id of IDS) {
     const units = window.S88NetUnits.get(id), key = k => W.headOf(w.node) + '.i_' + k + '.v', of = k => Hosts.params(M.song, 1).find(p => p.key === key(k));
     for (const i of units.in) if (!i.audio || i.name === 'cross') assert(of(i.name), i.name + ' is a knob of the track\'s');
     for (const j of w.whole.jacks) assert(units.in.some(i => i.name === j.port), j.name); for (const [o] of w.whole.outs) assert(units.out.some(q => q.name === o), o);
-    assert.equal(Hosts.params(M.song, 1).filter(p => p.slot >= 0).length, 12, 'twelve of them are ridden');
+    assert.equal(new Set(Hosts.params(M.song, 1).filter(p => p.slot >= 0).map(p => p.slot)).size, 12, 'twelve of them are ridden'); // (eight of those stand first as well, by the names on its card)
     await C.exec('track.knob', { t: 1, key: key('volume'), value: 0 }); const e = await engine(Hosts.expand(M.song)); e.call('noteOn', 1, 60, 100); assert(peak(e.play(.4)) < 1e-3, 'its volume at nothing is silence');
     await C.exec('edit.undo', {}); assert.notEqual(await C.exec('rack.module', { def: { whole: 'walnut' } }), false, A.rackError); assert.equal(W.list(graph()).length, 2, 'and another instrument stands beside it');
   });
