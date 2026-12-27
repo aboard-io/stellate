@@ -1,39 +1,24 @@
-# The clones
+# More synths and drum machines
 
 [Stellate](README.md) · [the classics](CLASSICS.md) · [the cabinets](RACKS.md) · [the Synth Book](SYNTH-BOOK.md)
 
-One maker, Behringer, has rebuilt most of the well-known synthesizers. This page is the list of them, which of those architectures
-we have, and what ours are. The makers' names are in this document and in the history in the Synth Book, never on a panel.
+Six monosynths and five drum machines, each with one idea of its circuit at the front, and a survey of the kinds of polyphonic synth that we have. The first round is
+in [the classics](CLASSICS.md). No maker or model is named: an instrument is called what it is. The surveys that this rests on, with their sources, are in
+this file's history before 27 December 2026.
 
 ## Monosynths
 
-### The survey
+| Ours | What it is | Its circuit ideas | Heard for |
+| --- | --- | --- | --- |
+| **SNAPPER** | two oscillators, two filters | a high-pass and a low-pass of diodes, each with a loop, that both sing | the scream |
+| **BASEMENT** | one oscillator and its sub | the sub comes from a divider, so it never beats; four sliders are the whole mixer | weight, and short envelopes |
+| **CRICKET** | two counted oscillators | digital counters, a filter made of logic chips, a battery | rasp |
+| **TANDEM** | two oscillators, two keys at once | sync, and a filter in three makes | sync, and the two notes |
+| **TAPROOT** | two oscillators and four divided from them | dividers by 1 to 16 under each tone, and four more for the rhythm | chords that grow downward |
+| **TRIPHAMMER** | two oscillators, FM, noise, eight steps | one voice struck by a row of steps, each with a pitch and a force | struck metal |
 
-Made on 27 December 2026 from a web search's summaries. The container's network lets no page be opened, so nothing here was read
-at its source: check a row before you build on it. "Heard for" is common opinion, not a measurement.
-
-| Their clone | After | Architecture | Heard for | Ours |
-| --- | --- | --- | --- | --- |
-| Model D, Poly D, D Mini | Moog Minimoog | three oscillators, mixer, 24 dB ladder | the mixer driving the ladder | WALNUT |
-| TD-3 | Roland TB-303 | one oscillator, diode ladder, sequencer | accent and slide | SILVERFISH |
-| 2600 | ARP 2600 | three oscillators, ring, spring, cords | everything patched already | FIELD CASE |
-| K-2 | Korg MS-20 | two oscillators, a high-pass and a low-pass that both sing | the scream | **SNAPPER** |
-| MS-1 | Roland SH-101 | one oscillator, a sub from a divider, four sliders, a step sequencer | weight, and short envelopes | **BASEMENT** |
-| Wasp Deluxe | EDP Wasp | two digital oscillators, a filter of logic chips, touch keys | rasp | **CRICKET** |
-| Odyssey | ARP Odyssey | two oscillators, two keys at once, three filters over the years | sync, and the two notes | **TANDEM** |
-| Spice | Moog Subharmonicon | two oscillators and four divided from them, four rhythm dividers, two rows | chords that grow downward | **TAPROOT** |
-| Edge | Moog DFAM | two oscillators, FM, noise, ladder, eight steps | struck metal | **TRIPHAMMER** |
-| Pro-1 | Sequential Pro-One | two oscillators, sync, poly-mod, 24 dB | modulation at audio rate | QUINTET with UNISON has the sound, not its sequencer |
-| Crave | Moog Mother-32 | one oscillator, ladder, 32 steps, cords | the small one with cords | no. WALNUT and the cabinets are near |
-| CAT | Octave The Cat | two oscillators with subs, mono or duo, cross modulation | dirt | no. TANDEM is near |
-| MonoPoly | Korg Mono/Poly | four oscillators, sync, cross modulation, arpeggio | four round one key | no |
-| Kobol Expander | RSF Kobol | two oscillators that slide from shape to shape, 24 dB | the shapes between shapes | no |
-| Toro | Moog Taurus | two oscillators, ladder, bass | the pedals | no. WALNUT is near |
-| Synthi AKS, AKS Mini | EMS VCS 3 | three oscillators, a pin matrix, a diode ladder | the matrix | the drawn cabinet ([RACKS](RACKS.md)) |
-| JT-2, UB-1 | Jupiter-8, Matrix voices | a voice or two of a polyphonic | | see the polyphonic section |
-
-Not found: the "double-tracking one with two of everything". No clone by that maker came up. Not confirmed: PHARA-O, GRIND, and the
-filters in PROTON.
+Kinds that were looked at and are not here: a small one-oscillator synth with cords (WALNUT and the cabinets are near), a bass on pedals (the same),
+and two oscillators that slide from shape to shape.
 
 ### What was built
 
@@ -90,78 +75,43 @@ only whistle, does BASEMENT weigh enough, is CRICKET's rasp a pleasure.
 
 ### Next
 
-MonoPoly's four oscillators round one key, and the Kobol's shapes between shapes: the two whose sound nothing here has.
-
-### Where it came from
-
-[Behringer, an encyclopedia's list](https://www.wikiwand.com/en/articles/Behringer) · [K-2](https://www.musicradar.com/news/behringer-reveals-all-about-k-2-its-korg-ms-20-analogue-synth-clone) ·
-[MS-20](https://en.wikipedia.org/wiki/Korg_MS-20) · [the MS series](https://www.perfectcircuit.com/signal/korg-ms-series-history) · [SH-101](https://www.soundonsound.com/reviews/roland-sh101-retrozone) ·
-[Electronic Dream Plant](https://en.wikipedia.org/wiki/Electronic_Dream_Plant) · [Wasp](https://www.soundonsound.com/reviews/edp-wasp) · [Odyssey](https://en.wikipedia.org/wiki/ARP_Odyssey) and
-[its filters](https://www.musicradar.com/news/why-does-everyone-love-the-arp-odyssey) · [Subharmonicon](https://www.soundonsound.com/reviews/moog-subharmonicon) ·
-[DFAM](https://www.synthtopia.com/content/2018/01/11/moog-announces-dfam-drummer-from-another-mother-analog-percussion-synth/) ·
-[Kobol Expander](https://www.thomann.co.uk/behringer_kobol_expander.htm) · [Toro](https://www.thomann.de/be/behringer_toro.htm)
+Oscillators that slide from one shape to the next: the one whose sound nothing here has.
 
 ## Polyphonics
 
-Read on 27 December 2026 from extracts that a search gave. The pages themselves could not be opened, so a fact here is only as good as the extract. "Status" is what the newest extract said, and may be wrong by now. The last column is common knowledge of the kind, not from the extracts.
+| The kind | What it is made of | Ours | What is special |
+| --- | --- | --- | --- |
+| Four oscillators, one ladder | paraphonic | **TURNSTILE** | the oscillators are shared out among the keys |
+| 5 voice, modulated at audio rate | two oscillators and a filter each | QUINTET | the second oscillator and the envelope bend the first |
+| 12 voice with a matrix | two oscillators each, a filter of many shapes | ORRERY | anything may move anything |
+| Stepped waves into an analogue filter | short tables of waves | the Synth Book's stepped wavetable, WAVE CUBE | the grain of a short table under a round filter |
+| Strings, choir and vocoder | every key at once from one clock, ten bands, a bucket ensemble | **VESPERS** | a voice opens the strings, band by band |
+| String ensemble | every key at once, sections, a triple bucket chorus | VESPERS | three delays that never agree |
+| 6 voice + chorus | one oscillator and one under it, chorus and ensemble | **PROMENADE** | the chorus stands in for the second oscillator |
+| 6 voice, three oscillators each | 18 oscillators, 6 ladders | **CHANDELIER** | three oscillators pressing on one ladder |
 
-| Theirs | After | What it is made of | Status | Ours | What is special |
-| --- | --- | --- | --- | --- | --- |
-| DeepMind 6, 12 | loosely the Juno-106 | 6 or 12 voices, two oscillators each, four effects | out since 2016 | the Synth Book's Juno-60, and any POLY track | a matrix of modulation, and effects as a part of the voice |
-| Poly D | the Model D, with a fourth oscillator | four oscillators, one ladder: paraphonic | out | **TURNSTILE** | the oscillators are shared out among the keys |
-| Pro-800 | Sequential Prophet-600 | 8 voices, 16 oscillators | out | QUINTET, the kind before it | the second oscillator and the envelope bend the first |
-| UB-Xa | Oberheim OB-Xa | 16 voices in two halves, two filters | out | ORRERY has the later kind and the two-pole filter | two sounds at once |
-| Wave | PPG Wave | 8 voices, stepped tables of waves into an analogue filter | out | the Synth Book's PPG, WAVE CUBE | the grain of a short table under a round filter |
-| VC340 | Roland VP-330 | every key at once from one clock, two choirs, a vocoder of ten bands, a bucket ensemble | out | **VESPERS** | a voice opens the strings, band by band |
-| Solina | the Eminent and ARP string ensemble | every key at once, sections, a triple bucket chorus | out | the Synth Book's string ensemble, and VESPERS | three delays that never agree |
-| Polyeight | Korg Polysix | 8 voices, one oscillator and one under it, chorus, phaser and ensemble | to order; accounts differ | **PROMENADE** | the chorus stands in for the second oscillator |
-| JN-80 | Roland Juno-60 | 8 voices, one oscillator and one under it, a stereo chorus | out in October 2026 | the Synth Book's Juno-60 | two speeds of chorus, and both at once |
-| Polivoks | Formanta Polivoks | two oscillators, one key or two, a filter that growls | to order | no | the filter has no capacitors in the usual place, and is unruly |
-| CS Mini | one part of a Yamaha CS-80 | accounts differ: one voice or three | to order | no | two filters in a row, and a ring modulator |
-| DS-80 | Yamaha CS-80 | 8 voices of two layers | shown in 2019, not found on sale | no | touch on each key |
-| Pro-16, JT-16 | Prophet-5 and -10; Jupiter-8 | 16 voices, by their names | not found on sale | QUINTET for the first | |
-| none found | Moog Memorymoog | 6 voices, 18 oscillators, 6 ladders | | **CHANDELIER** | three oscillators pressing on one ladder |
+Not here: two filters in a row with a ring modulator and touch on each key, and an unruly filter with no capacitors in the usual place. They are the best of
+what is left.
 
-**What we built, and why those.** CHANDELIER was asked for. Of the kinds that we lacked, three teach something the others do not: a chorus in place of an oscillator, one filter for many
-keys, and a voice that opens strings. The hybrid with digital waves was the fourth. We have two of that kind already. The Polivoks filter and the two-layer CS-80 kind are the best of what is left.
+### Six voices of three oscillators, as far as it could be read
 
-### Memorymoog, as far as the extracts go
-
-- 18 oscillators (CEM3340), envelopes on chips (CEM3310), a 24 dB transistor ladder for each voice. A review and a parts list disagree about the amplifier: CA3080 or CEM3360.
+- 18 oscillators, envelopes on chips, a 24 dB transistor ladder for each voice.
 - Oscillator 2 can be locked to 1. Voice modulation goes from oscillator 3 and the filter's contour to the pitch and width of 1 and 2, and to the filter. The contour can also shape how much of oscillator 3 goes.
 - Oscillator 3 runs from 0.2 Hz to 8 kHz.
 - Unconditional contour: attack and release run whole, whatever the key does. Keyboard follow: shorter times higher up.
 - Return to zero is told in two ways: that the contour starts from nothing at a new key, or that an old note's release is cut off. Ours is the first.
 
-### Where the polyphonics came from
-
-- Memorymoog: [Sound on Sound](https://www.soundonsound.com/reviews/moog-memorymoog), [Perfect Circuit](https://www.perfectcircuit.com/signal/moog-memorymoog-history), [Cherry Audio's manual of its own](https://docs.cherryaudio.com/cherry-audio/instruments/memorymode/vca), [Vintage Digital](https://www.vintagedigital.com.au/moog-memorymoog/), [a table of its parts](https://www.interlogic.jpn.org/memorymoog/spec.html), [Wikipedia](https://en.wikipedia.org/wiki/Memorymoog)
-- VP-330: [Sound on Sound](https://www.soundonsound.com/reviews/roland-vp330-vocoder-plus), [Great Synthesizers](https://greatsynthesizers.com/)
-- Choruses: [Florian Anwander on the Roland string choruses](https://www.florian-anwander.de/roland_string_choruses/)
-- What is out: [MusicRadar's list](https://www.musicradar.com/news/all-the-synths-and-drum-machines-behringer-has-announced-and-their-current-release-status), [Behringer](https://www.behringer.com/), [Synth Anatomy on the CS Mini](https://synthanatomy.com/2026/11/behringer-cs-mini-do-you-want-a-3-voice-cs-80-inspired-portable-analog-synth.html), [Dubspot on the Polyeight](https://blog.dubspot.com/behringer-polyeight-2026), [The Synth Source](https://thesynthsource.com/), [MusicTech on the DS-80](https://musictech.net/news/gear/behringer-cs-80-clone-ds-80-bbreakthrough-update)
-
 ## Drum machines
 
-As of December 2026. This rests on searches of the press and of reference pages: most of the pages themselves could not be opened
-from where it was written, so a figure here is as those pages were quoted. The sources are at the end of the section.
-
-| Theirs | After | The architecture | What is special in its sound | Ours |
-| --- | --- | --- | --- | --- |
-| RD-6 | Roland TR-606, 1981 | Analogue. A kick of two resonators, a snare, two toms, six square waves for hats and cymbal. The clap is their addition | Small, dry, much treble. The six squares, high-passed, are nearly all one hears of the metal | **MAYFLY**, new |
-| RD-8, RD-8 MkII | Roland TR-808, 1980 | Analogue. Bridged-T resonators, six squares, noise | The long kick; toms and congas that hum; the ringing cymbal | BOOM MACHINE. Its steps now have chance, roll and tune |
-| RD-9 | Roland TR-909, 1983 | Hybrid: analogue drums, recorded hats, crash and ride | A kick with a hard front; a snare of two oscillators; metal at a clock | CLUB MACHINE, whose metal is our own. Its steps as BOOM's |
-| RD-78 | Roland CR-78, 1978 | Analogue, preset rhythms. They give it 15 sounds, 34 of the old rhythms and 32 patterns of one's own | Short polite rings, noise through narrow band-passes, a metallic beat of three high tones, a guiro, a tambourine | **SIDEBOARD**, new |
-| LM Drum | LinnDrum, 1982, and LM-1, 1980 | Sampled, with analogue filters on some voices | 8 bits, companded; the pitch is the clock, 28 to 35 kHz; most voices have no filter after them; the hat's memory loops all the time and a gate opens on it | **LOOKING GLASS**, new. Nothing in it was recorded |
-| BDS-3 | Simmons SDS-3, about 1978 | Analogue, four like channels, played from pads | An oscillator and noise, both bent by one envelope | **CASCADE**, new, nearer to the later SDS-V |
-| Syncussion SY-1 | Pearl Syncussion SY-1, 1979 | Analogue, two channels, with an LFO | Sweeps and zaps, two oscillators for each | CASCADE's toms with BEND at its top (its *Disco* kit). An LFO is a route from the track |
-| Edge | Their own, in the manner of Moog's DFAM | Two oscillators, noise, a filter, an eight-step sequencer of pitch and velocity | Percussion out of a monosynth | Not here as a machine. A rack can be patched so |
-
-Relatives nobody has cloned:
-
-| The machine | Why it matters | Ours |
+| Ours | What it is | What is special in its sound |
 | --- | --- | --- |
-| Eko ComputeRhythm, 1972 | Usually called the first programmable drum machine. Sixteen steps on six rows of lit buttons, a slider and an output for each drum, rhythms kept on punched cards. Made in Recanati, Italy; perhaps 15 to 20 are left | **JACQUARD**, new |
-| Simmons SDS-V, 1981 | A module for each drum: noise level, tone level, bend, decay, the noise's filter, a click | **CASCADE**, new |
+| BOOM MACHINE | Analogue. Bridged-T resonators, six squares, noise | The long kick; toms and congas that hum; the ringing cymbal. Its steps have chance, roll and tune |
+| CLUB MACHINE | Hybrid: analogue drums, and metal at a clock | A kick with a hard front; a snare of two oscillators. The metal is our own |
+| **MAYFLY** | Analogue. A kick of two resonators, a snare, two toms, six square waves for hats and cymbal | Small, dry, much treble. The six squares, high-passed, are nearly all one hears of the metal |
+| **SIDEBOARD** | Analogue, preset rhythms that are pressed together | Short polite rings, noise through narrow band-passes, a metallic beat of three high tones, a guiro, a tambourine |
+| **JACQUARD** | A coil and a capacitor for each drum. Sixteen steps on rows of lit buttons, and rhythms kept on punched cards | A full core rings sharp |
+| **LOOKING GLASS** | Drums in an 8-bit memory, companded, with analogue filters on some voices. Nothing in it was recorded | The pitch is the clock, 28 to 35 kHz; most voices have no filter after them; the hat's memory loops all the time and a gate opens on it |
+| **CASCADE** | A module for each drum: noise level, tone level, bend, decay, the noise's filter, a click | An oscillator and noise, both bent by one envelope |
 
 ### The five
 
@@ -216,13 +166,3 @@ note one sample aside now and then, and drums whose oscillators run on between h
 CLUB do this too, and did before.
 
 **Nobody has listened.** All of this was made and measured by a program.
-
-### Where the drum machines came from
-
-- RD-78: [MusicRadar](https://www.musicradar.com/music-tech/behringer-releases-rd-78-a-usd199-roland-cr-78-clone-that-promises-to-bring-the-magic-of-the-70s-and-80s-back-to-life); the CR-78: [Wikipedia](https://en.wikipedia.org/wiki/Roland_CR-78), [Cherry Audio's manual](https://docs.cherryaudio.com/cherry-audio/instruments/cr-78/voice-edit)
-- LM Drum: [MusicRadar](https://www.musicradar.com/music-tech/drum-machines/behringer-releases-lm-drum-a-usd399-linndrum-clone-that-its-calling-the-rebirth-of-a-legend); the LinnDrum: [Wikipedia](https://en.wikipedia.org/wiki/LinnDrum), [Vintage Synth Explorer](https://www.vintagesynth.com/linn-electronics/linndrum), [Electric Druid](https://electricdruid.net/?p=71361)
-- BDS-3: [Gearnews](https://www.gearnews.com/behringer-sds-3-drum-synths/); the SDS-V: [Wikiwand](https://www.wikiwand.com/en/articles/Simmons_SDS-V)
-- Syncussion SY-1: [Synthtopia](https://www.synthtopia.com/content/2024/06/03/behringer-syncussion-sy-1-drum-synth-now-shipping-priced-at-199/), [MusicTech](https://musictech.com/news/gear/behringer-syncussion-sy-1-drum-percussion-synth/)
-- What is announced and what is out: [MusicRadar](https://www.musicradar.com/music-tech/synths/were-here-to-break-the-barriers-and-put-powerful-instruments-into-the-hands-of-real-musicians-not-collectors-heres-the-2025-update-on-all-the-synths-and-drum-machines-that-behringer-has-announced-that-arent-in-the-shops-yet), [Internet Tattoo](https://www.internettattoo.com/blog/behringer-drum-machines-guide), [drumsynthesizer.com](https://drumsynthesizer.com/blog/behringer-analog-drum-machine-shootout/)
-- The TR-606's kick: [D. Schmidt, Monash University](https://users.monash.edu/~dschmidt/tr606/bd.html)
-- The ComputeRhythm: [Reverb](https://reverb.com/news/an-eko-of-future-past-rare-drum-machine-still-fascinates-50-years-on), [Synthtopia](https://www.synthtopia.com/content/2021/08/30/the-eko-computerhythm-a-rare-programmable-space-age-drum-machine/)

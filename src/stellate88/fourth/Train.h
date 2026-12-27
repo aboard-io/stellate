@@ -1,6 +1,6 @@
 // THE FOURTH HAND's movement (docs/FOURTH-HAND.md): a weight pulls a train of gears, an escapement lets it go a tooth each
-// sixteenth, and what the arbors carry does the work: pins lift the tongues of the combs, cams lift hammers, a cross steps, a
-// differential adds two trains, a snail slides the combs. No sound here: it says when each thing let go, and how hard.
+// sixteenth, and what the arbors carry does the work: pins lift the tongues of the comb, cams lift hammers and the boards of
+// bellows, a cross steps, ovals lean, a clutch lets go, a differential adds two trains. No sound here: it says when each thing let go, and how hard.
 //
 // Every arbor is a body with an angle and a speed of its own. Teeth push while they touch and never pull; what a pin or a cam
 // takes is felt all the way up to the weight, which has one force and no more. A load past that stops the train.
@@ -35,13 +35,16 @@ constexpr double HOLD = 2.5;             // it holds back with no more than this
 constexpr double AIR = 3e-4;             // the fly: force by the square of the first wheel's speed
 constexpr double RUB = 0.03 * 8;         // a bearing's friction, as a torque
 constexpr double GRASP = 4, GRIP = 4;    // a finger: force for each mm it is ahead of the wheel, and the most it has
-constexpr double SLOPE = 0.35;           // how steeply a pin's face climbs
-constexpr double OUTER = 14.6, LANE = 0.36; // the disc: the lowest tongue's ring, and the way to the next one in
+constexpr double SLOPE = 0.21;           // how steeply a pin's face climbs
+constexpr double OUTER = 25, LANE = 0.36; // the disc: the lowest tongue's ring, and the way to the next one in
 constexpr double DROP = 0.06;            // how long a tooth takes to fall, in releases
 constexpr double LEVER = 8, HAMMER_GAP = 0.02; // the hammer rises 8 mm for each mm of step
 constexpr double WEIGHT = 1000, STOCK_SPRING = 40000; // mm/s2 on the hammer: its own weight, balanced on its arm, and its spring
 constexpr double HEAD = 2e-5;            // the hammer's mass
 constexpr double BOUNCE = 0.18;
+constexpr double BOARD = 6, SWELL = 0.06; // a bellows' board: its weight, and how much of a turn its cam takes to lift it, or let it down
+constexpr double DRAG = 0.06;           // what the rod rubs, as a torque
+constexpr double RUNOUT = 0.17;          // a wheel sits a hair off its middle: how much more, or less, a hammer is lifted as it goes round
 constexpr double HEARD = 0.004;          // a tongue bent less than this is not heard
 
 // a gear of N teeth, as a rim: its inertia about its own middle
@@ -59,6 +62,25 @@ inline Star star(double x, int slots) {
     return { k / slots + s88m::atan2(q * s, 1 - q * c) / ROUND, q * (c - q) / (1 - 2 * q * c + q * q) };
 }
 
+// OVALS: two alike, each on an axle LEAN of its half length from its middle. A turn for a turn, now quicker and now slower
+inline Star oval(double x, double lean) {
+    const double k = std::floor(x + 0.5), a = PI_ * (x - k), much = (1 + lean) / (1 - lean), s = s88m::sin(a), c = s88m::cos(a);
+    return { k + s88m::atan2(much * s, c) / PI_, much / (c * c + much * much * s * s) };
+}
+// A CLUTCH: of every SLOTS turns it holds the first HOLD, and what it drives stands for the rest
+inline Star clutch(double x, int slots, int hold) {
+    const double c = std::floor(x / slots), in = x - c * slots;
+    return { c * hold + std::min(in, double(hold)), in < hold ? 1. : 0. };
+}
+inline Star way(const Link& l, double x) { return l.kind == OVAL ? oval(x, l.lean) : l.kind == CLUTCH ? clutch(x, l.slots, l.hold) : star(x, l.slots); }
+// the most that a link's slope can be
+inline double steepest(const Link& l) {
+    if (l.kind == CLUTCH) return 1;
+    if (l.kind == OVAL) return (1 + double(l.lean)) / (1 - double(l.lean));
+    const double q = s88m::sin(PI_ / l.slots);
+    return q / (1 - q);
+}
+
 // the shaft of the escapement: a tooth a release, half of it either side
 inline double shaft(double t, double late) {
     const double k = std::floor(t + 0.5);
@@ -70,23 +92,36 @@ inline double shaft(double t, double late) {
     return at;
 }
 
+// how fast what a link drives turns, for one turn of the first wheel
+inline double ratio(const Link& l, const double* rate) {
+    if (l.kind == ADDER) return rate[l.a] * l.ka + (l.b >= 0 ? rate[l.b] * l.kb : 0);
+    if (l.kind == CROSS) return rate[l.a] / l.slots;
+    if (l.kind == CLUTCH) return rate[l.a] * l.hold / l.slots;
+    return l.kind == OVAL ? rate[l.a] : rate[l.a] * l.ra / l.rb;
+}
+inline bool same(const Link& x, const Link& y) {
+    return x.kind == y.kind && x.slots == y.slots && x.hold == y.hold && x.ra == y.ra && x.rb == y.rb && x.when == y.when && x.ka == y.ka && x.kb == y.kb && x.lean == y.lean;
+}
+
 inline void Works::plan() {
     std::fill(rate, rate + ARBORS, 0.);
     std::fill(even, even + ARBORS, false);
+    std::fill(from, from + ARBORS, int8_t(-1));
+    for (int i = 0; i < links; ++i) from[link[i].to] = link[i].a;
     rate[0] = 1;
     even[0] = true;
     for (int i = 0; i < links; ++i) {
         Link& l = link[i];
-        if (l.kind == ADDER) { rate[l.to] = rate[l.a] * l.ka + (l.b >= 0 ? rate[l.b] * l.kb : 0); even[l.to] = even[l.a] && (l.b < 0 || even[l.b]); }
-        else if (l.kind == CROSS) { rate[l.to] = rate[l.a] / l.slots; l.base = star(-l.when, l.slots).at; }
-        else { rate[l.to] = rate[l.a] * l.ra / l.rb; even[l.to] = even[l.a]; }
+        rate[l.to] = ratio(l, rate);
+        if (ways(l.kind)) l.base = fourth::way(l, -l.when).at;
+        else even[l.to] = even[l.a] && (l.kind != ADDER || l.b < 0 || even[l.b]);
     }
     // (light arbors have softer teeth: as stiff as steps of this size can follow, whatever is hung on what)
     for (int i = 0; i < links; ++i) {
         Link& l = link[i];
         const auto gives = [&](int k, double r) { return k < 0 ? 0 : r * r / std::max(1e-5, double(weighs[k])); };
-        const double q = l.kind == CROSS ? s88m::sin(PI_ / l.slots) : 0, arm = 8;
-        const double all = l.kind == ADDER ? gives(l.a, arm * l.ka) + gives(l.b, arm * l.kb) + gives(l.to, arm) : l.kind == CROSS ? gives(l.a, arm * q / (1 - q)) + gives(l.to, arm) : gives(l.a, l.ra) + gives(l.to, l.rb);
+        const double arm = 8;
+        const double all = l.kind == ADDER ? gives(l.a, arm * l.ka) + gives(l.b, arm * l.kb) + gives(l.to, arm) : ways(l.kind) ? gives(l.a, arm * steepest(l)) + gives(l.to, arm) : gives(l.a, l.ra) + gives(l.to, l.rb);
         l.stiff = std::min(STIFF, 0.35 / (DT * DT * std::max(1e-9, all)));
         l.soft = std::min(SOFT, 0.2 / (DT * std::max(1e-9, all)));
     }
@@ -123,15 +158,15 @@ struct Hand { int arbor = -1; double to = 0, far = 8; }; // a finger on an arbor
 
 class Train {
 public:
-    static constexpr int QUEUE = 96;
+    static constexpr int QUEUE = 192;
     // ---- what has happened and is not heard yet, in order
     Event event[QUEUE];
     int events = 0;
-    // ---- the bodies
-    double angle[ARBORS] = {}, speed[ARBORS] = {}, comb = 0, combSpeed = 0, hammer[CAMS] = {}, hammerSpeed[CAMS] = {};
+    // ---- the bodies. air: how high each bellows is, 0 to 1
+    double angle[ARBORS] = {}, speed[ARBORS] = {}, comb = 0, combSpeed = 0, hammer[CAMS] = {}, hammerSpeed[CAMS] = {}, air[BELLOWS] = {};
     float load[ARBORS] = {};             // what passes to each arbor, as a share of the weight's force
     double force = 0, worked = 0;        // the escapement's now; and the work the weight and the finger have done
-    int slid = 0, lost = 0;              // the combs; whole turns of the escape wheel it has lost or been pushed on
+    int lost = 0;                        // whole turns of the escape wheel it has lost or been pushed on
     long at = 0;                         // the step to come
     bool frozen = false;                 // the song stands still: the escapement is off its wheel, which only rubs, and a finger can turn the train
 
@@ -151,12 +186,13 @@ public:
     static void lay(const Works& w, double first, double* to) {
         std::fill(to, to + ARBORS, 0.);
         to[0] = first;
-        for (int i = 0; i < w.links; ++i) {
-            const Link& l = w.link[i];
-            if (l.kind == ADDER) to[l.to] = to[l.a] * l.ka + (l.b >= 0 ? to[l.b] * l.kb : 0);
-            else if (l.kind == CROSS) to[l.to] = ROUND * (star(to[l.a] / ROUND - l.when, l.slots).at - l.base);
-            else to[l.to] = to[l.a] * (double(l.ra) / l.rb);
-        }
+        for (int i = 0; i < w.links; ++i) to[w.link[i].to] = laid(w.link[i], to);
+    }
+    // where a link has what it drives, by where its drivers are
+    static double laid(const Link& l, const double* to) {
+        if (l.kind == ADDER) return to[l.a] * l.ka + (l.b >= 0 ? to[l.b] * l.kb : 0);
+        if (ways(l.kind)) return ROUND * (fourth::way(l, to[l.a] / ROUND - l.when).at - l.base);
+        return to[l.a] * (double(l.ra) / l.rb);
     }
     // from an even turn at a step of the song
     void begin(const Works& w, long k) {
@@ -166,6 +202,7 @@ public:
         for (int i = 0; i < ARBORS; ++i) speed[i] = (next[i] - angle[i]) / DT;
         at = k;
         events = 0;
+        owes = 0;
         lost = 0;
         frozen = false;
         force = worked = 0;
@@ -176,31 +213,115 @@ public:
     }
     // the pins and steps that come next, for where the wheels are. What a pin held it holds no more
     void find(const Works& w) {
-        for (int q = 0; q < DISCS; ++q) {
-            const Disc& d = w.disc[q];
-            std::fill(on[q], on[q] + PINS, int8_t(-1));
-            if (d.arbor < 0 || !d.pins) continue;
-            const double u = angle[d.arbor] / ROUND;
-            pass[q] = long(std::floor(u));
-            for (next[q] = 0; next[q] < d.pins && double(pass[q]) + d.pin[next[q]].turn < u - 1e-9; ++next[q]) {}
-            if (next[q] == d.pins) { next[q] = 0; ++pass[q]; }
-        }
-        for (int c = 0; c < CAMS; ++c) {
-            const Cam& m = w.cam[c];
-            if (m.arbor < 0 || !m.falls) continue;
-            const double u = angle[m.arbor] / ROUND;
-            turn[c] = long(std::floor(u)) - 1;
-            step_[c] = 0;
-            while (edge(w, c, turn[c], step_[c]) < u - 1e-9) if (++step_[c] == m.falls) { step_[c] = 0; ++turn[c]; }
-            thrown[c] = -1;
-        }
-        slid = stair(w);
+        for (int q = 0; q < DISCS; ++q) { std::fill(on[q], on[q] + PINS, int8_t(-1)); findPins(w, q, false); }
+        for (int c = 0; c < CAMS; ++c) { thrown[c] = -1; loose[c] = bounced[c] = false; findStep(w, c, w.cam[c].arbor >= 0 && w.rate[w.cam[c].arbor] == 0); }
+        for (int b = 0; b < BELLOWS; ++b) { full[b] = false; still[b] = 0; findLift(w, b, false); }
     }
-    int stair(const Works& w) const {
-        const Snail& s = w.snail;
-        if (s.arbor < 0 || !s.stairs) return 0;
-        const double u = angle[s.arbor] / ROUND + s.start + 1e-4;
-        return s.stair[std::min(s.stairs - 1, int((u - std::floor(u)) * s.stairs))];
+
+    // The plate is another, WAS until now, and the train goes on. Whose arbor, hammer and bellows each is, it knows by their
+    // names; FROM says where each was. What is driven as it was keeps its turn, its speed and what it was doing; what is not is
+    // laid where its driver has it. Nothing that has let go lets go again, and nothing is left held
+    struct From { int8_t arbor[ARBORS], cam[CAMS], bellow[BELLOWS]; bool goes[ARBORS] = {}; }; // goes: it turns as it did
+    void graft(const Works& was, const Works& w, From& f) {
+        const auto find_ = [](uint32_t name, int n, const auto& other) { for (int i = 0; i < n; ++i) if (other(i) == name) return int8_t(i); return int8_t(-1); };
+        for (int i = 0; i < ARBORS; ++i) f.arbor[i] = i >= w.arbors ? int8_t(-1) : i == 0 ? int8_t(0) : find_(w.name[i], was.arbors, [&](int k) { return k ? was.name[k] : 0; });
+        for (int c = 0; c < CAMS; ++c) f.cam[c] = w.cam[c].arbor < 0 ? int8_t(-1) : find_(w.cam[c].name, CAMS, [&](int k) { return was.cam[k].arbor < 0 ? 0 : was.cam[k].name; });
+        for (int b = 0; b < BELLOWS; ++b) f.bellow[b] = w.bellow[b].arbor < 0 ? int8_t(-1) : find_(w.bellow[b].name, BELLOWS, [&](int k) { return was.bellow[k].arbor < 0 ? 0 : was.bellow[k].name; });
+        const double when = double(at) / STEPS;
+        // the arbors
+        double turned[ARBORS] = {}, fast[ARBORS] = {};
+        float bears[ARBORS] = {};
+        for (int i = 0; i < w.arbors; ++i) if (const int o = f.arbor[i]; o >= 0) { turned[i] = angle[o]; fast[i] = speed[o]; bears[i] = load[o]; }
+        for (int i = 0; i < w.arbors; ++i) f.goes[i] = f.arbor[i] >= 0 && w.from[i] < 0;
+        for (int i = 0; i < w.links; ++i) {
+            const Link& l = w.link[i];
+            const int o = f.arbor[l.to];
+            const Link* had = nullptr;
+            for (int k = 0; k < was.links && o >= 0; ++k) if (was.link[k].to == o) had = &was.link[k];
+            f.goes[l.to] = had && same(*had, l) && f.goes[l.a] && f.arbor[l.a] == had->a && (l.b < 0 ? had->b < 0 : f.goes[l.b] && f.arbor[l.b] == had->b);
+            if (f.goes[l.to]) continue;
+            turned[l.to] = laid(l, turned);
+            fast[l.to] = l.kind == ADDER ? fast[l.a] * l.ka + (l.b >= 0 ? fast[l.b] * l.kb : 0) : ways(l.kind) ? fast[l.a] * fourth::way(l, turned[l.a] / ROUND - l.when).slope : fast[l.a] * l.ra / l.rb;
+        }
+        std::copy(turned, turned + ARBORS, angle);
+        std::copy(fast, fast + ARBORS, speed);
+        std::copy(bears, bears + ARBORS, load);
+        // what is owed, by the arbors that will say when it is over
+        for (int k = 0; k < owes; ++k) {
+            if (owe[k].arbor < 0) continue;
+            int to = -1;
+            for (int i = 0; i < w.arbors; ++i) if (f.goes[i] && f.arbor[i] == owe[k].arbor) to = i;
+            if (to < 0) owe[k].until = -1e300; else owe[k].arbor = int8_t(to);
+        }
+        // and what has happened and is not heard yet
+        int kept = 0;
+        for (int k = 0; k < events; ++k) {
+            Event e = event[k];
+            const bool blow = e.kind == STRIKE || e.kind == RATTLE, wind = e.kind == BREATH || e.kind == SHUT;
+            int to = blow || wind ? -1 : e.wheel;
+            if (blow) for (int c = 0; c < CAMS; ++c) if (f.cam[c] == e.wheel) to = c;
+            if (wind) for (int b = 0; b < BELLOWS; ++b) if (f.bellow[b] == e.wheel) to = b;
+            if (to < 0) continue;
+            e.wheel = uint8_t(to);
+            event[kept++] = e;
+        }
+        events = kept;
+        // the disc: a pin that is there still has its tongue still
+        for (int q = 0; q < DISCS; ++q) {
+            const Disc &d = w.disc[q], &o = was.disc[q];
+            const bool goes = d.arbor >= 0 && o.arbor >= 0 && f.goes[d.arbor] && f.arbor[d.arbor] == o.arbor;
+            bool alike = goes && d.pins == o.pins;
+            for (int i = 0; i < d.pins && alike; ++i) alike = d.pin[i].turn == o.pin[i].turn && d.pin[i].lane == o.pin[i].lane;
+            if (alike) continue;
+            int8_t had[PINS];
+            std::fill(had, had + PINS, int8_t(-1));
+            for (int i = 0; i < o.pins && o.arbor >= 0; ++i) if (on[q][i] >= 0) {
+                int to = -1;
+                for (int k = 0; k < d.pins && goes; ++k) if (d.pin[k].turn == o.pin[i].turn && d.pin[k].lane == o.pin[i].lane) to = k;
+                if (to >= 0) had[to] = on[q][i]; else say(when, when, w, 0, LIFTED, 0, o.pin[i].id, on[q][i], q);
+            }
+            std::copy(had, had + PINS, on[q]);
+            findPins(w, q, true);
+        }
+        // the hammers
+        {
+            struct Was { double hammer, speed, thrownAt; long turn; int step; int16_t thrown; bool bounced, loose; } old[CAMS];
+            for (int c = 0; c < CAMS; ++c) old[c] = { hammer[c], hammerSpeed[c], thrownAt[c], turn[c], step_[c], thrown[c], bounced[c], loose[c] };
+            for (int c = 0; c < CAMS; ++c) {
+                const Cam& m = w.cam[c];
+                const int o = f.cam[c];
+                const Was x = o >= 0 ? old[o] : Was { 0, 0, 0, 0, 0, -1, false };
+                hammer[c] = x.hammer; hammerSpeed[c] = x.speed; thrownAt[c] = x.thrownAt; turn[c] = x.turn; step_[c] = x.step; thrown[c] = x.thrown; bounced[c] = x.bounced; loose[c] = x.loose;
+                bool alike = o >= 0 && f.goes[m.arbor] && f.arbor[m.arbor] == was.cam[o].arbor && m.falls == was.cam[o].falls && w.rate[m.arbor] == was.rate[was.cam[o].arbor];
+                for (int i = 0; i < m.falls && alike; ++i) alike = m.fall[i].turn == was.cam[o].fall[i].turn && m.fall[i].high == was.cam[o].fall[i].high;
+                if (alike) continue;
+                if (hammerSpeed[c] >= 0) thrown[c] = -1; // (one on its way down comes down)
+                findStep(w, c, true);
+            }
+        }
+        // the bellows: one that is up stays up while a step has it so
+        {
+            struct Was { double ends, air; long puff; int cam; uint32_t key; bool full; } old[BELLOWS];
+            for (int b = 0; b < BELLOWS; ++b) old[b] = { ends[b], air[b], puff[b], cam_[b], breath[b], full[b] };
+            for (int b = 0; b < BELLOWS; ++b) {
+                const Bellow& m = w.bellow[b];
+                const int o = f.bellow[b];
+                const Was x = o >= 0 ? old[o] : Was { 0, 0, 0, 0, 0, false };
+                ends[b] = x.ends; air[b] = x.air; puff[b] = x.puff; cam_[b] = x.cam; breath[b] = x.key; full[b] = x.full;
+                bool alike = o >= 0 && f.goes[m.arbor] && f.arbor[m.arbor] == was.bellow[o].arbor && m.falls == was.bellow[o].falls;
+                for (int i = 0; i < m.falls && alike; ++i) alike = m.fall[i].turn == was.bellow[o].fall[i].turn && m.fall[i].len == was.bellow[o].fall[i].len;
+                if (alike) continue;
+                findLift(w, b, true);
+                if (!full[b]) continue;
+                const double u = angle[m.arbor] / ROUND;
+                full[b] = false;
+                for (int i = 0; i < m.falls; ++i) {
+                    const double from = std::floor(u - m.fall[i].turn) + m.fall[i].turn;
+                    if (u < from + m.fall[i].len) { full[b] = true; ends[b] = from + m.fall[i].len; }
+                }
+                if (!full[b]) say(when, when, w, 0, SHUT, 0, 0, 0, b, breath[b]);
+            }
+        }
     }
     void frame(const Works& w, Frame& f) const {
         for (int i = 0; i < w.arbors; ++i) { const double u = angle[i] / ROUND; f.turn[i] = uint16_t(int((u - std::floor(u)) * 65536) & 65535); }
@@ -208,7 +329,7 @@ public:
         f.comb = small(comb);
         { const double t = double(at) / STEPS + w.early; f.shaft = small(frozen ? 0 : shaft(t, w.late) - t); }
         for (int c = 0; c < CAMS; ++c) f.hammer[c] = small(hammer[c]);
-        f.slid = int8_t(slid);
+        for (int b = 0; b < BELLOWS; ++b) f.air[b] = small(air[b]);
     }
     // what is kept in it: moving, and in springs
     double energy(const Works& w) const {
@@ -216,6 +337,7 @@ public:
         for (int i = 0; i < w.arbors; ++i) e += 0.5 * w.weighs[i] * speed[i] * speed[i];
         for (int i = 0; i < w.links; ++i) { double d, v; away(w.link[i], d, v); e += 0.5 * w.link[i].stiff * d * d; }
         for (int c = 0; c < CAMS; ++c) e += HEAD * (0.5 * hammerSpeed[c] * hammerSpeed[c] + down(w, c) * hammer[c]);
+        for (int b = 0; b < BELLOWS; ++b) e += 0.2 * BOARD * air[b];
         for (int q = 0; q < DISCS; ++q) if (w.disc[q].arbor >= 0) for (int i = 0; i < w.disc[q].pins; ++i) if (on[q][i] >= 0) { const double b = bent(w, q, i, angle[w.disc[q].arbor] / ROUND); if (b > 0) e += 0.5 * b * b; }
         return e;
     }
@@ -254,7 +376,7 @@ public:
                 turns[l.to] += push * ARM;
                 turns[l.a] -= push * ARM * l.ka;
                 if (l.b >= 0) turns[l.b] -= push * ARM * l.kb;
-            } else if (l.kind == CROSS) {
+            } else if (ways(l.kind)) {
                 turns[l.to] += push * ARM;
                 turns[l.a] -= push * ARM * slope;
             } else {
@@ -277,12 +399,12 @@ public:
             for (int n = 0; n < d.pins; ++n) {
                 const Pin& pin = d.pin[i];
                 const double r = OUTER - LANE * pin.lane, x = (u - double(p) - pin.turn) * ROUND * r;
-                if (x < -1.2) break;
+                if (x < -0.42 / SLOPE) break;
                 const double b = x < -pin.high / SLOPE ? -1 : pin.high + SLOPE * x - w.gap - comb;
                 if (b > 0) {
                     if (on[q][i] < 0) {
-                        const int lane = pin.lane + slid;
-                        if (lane >= 0 && lane < TONGUES) { on[q][i] = int8_t(lane); say(when, double(p) + pin.turn, w, d.arbor, TOUCH, 0, pin.id, lane, q); }
+                        on[q][i] = int8_t(pin.lane);
+                        say(when, double(p) + pin.turn, w, d.arbor, TOUCH, 0, pin.id, pin.lane, q);
                     }
                     if (on[q][i] >= 0) { lift += b; turns[d.arbor] -= b * SLOPE * r; }
                 } else if (on[q][i] >= 0) { say(when, double(p) + pin.turn, w, d.arbor, LIFTED, 0, pin.id, on[q][i], q); on[q][i] = -1; }
@@ -295,7 +417,8 @@ public:
             if (m.arbor < 0 || !m.falls) { hammer[c] = 0; continue; }
             double slope;
             const double top = rise(w, c, slope), g = down(w, c);
-            if (top > 0 && hammer[c] <= top) {
+            // (let go, it falls clear of its cam till it has struck, however fast the next step comes or soft its spring)
+            if (top > 0 && hammer[c] <= top && !loose[c]) {
                 hammer[c] = top;
                 hammerSpeed[c] = 0;
                 bounced[c] = false;
@@ -306,14 +429,27 @@ public:
                 hammer[c] += hammerSpeed[c] * DT;
                 if (hammer[c] <= 0) {
                     const double f = std::clamp(was / std::max(1e-12, was - hammer[c]), 0., 1.), v = -hammerSpeed[c];
-                    if (v > 15 && thrown[c] >= 0) say(when + f / STEPS, thrownAt[c], w, m.arbor, bounced[c] ? RATTLE : STRIKE, v, m.fall[thrown[c]].id, DRUM, c);
+                    if (v > 15 && thrown[c] >= 0 && (loose[c] || bounced[c])) { // (one lifted a little and let down again was not thrown)
+                        blow(w, c, when + f / STEPS, v);
+                    }
+                    loose[c] = false;
                     hammer[c] = 0;
                     hammerSpeed[c] = v * BOUNCE > 95 ? v * BOUNCE : 0; // (a stiff spring rattles)
                     bounced[c] = true;
                 }
             }
         }
-        // the combs, on one mounting
+        // the bellows: a cam lifts the board, and its weight presses the air out as it comes down
+        for (int b = 0; b < BELLOWS; ++b) {
+            const Bellow& m = w.bellow[b];
+            if (m.arbor < 0 || !m.falls) { air[b] = 0; continue; }
+            double slope;
+            air[b] = lifts(w, b, angle[m.arbor] / ROUND, slope);
+            turns[m.arbor] -= BOARD * std::max(0., slope); // (on its way down the weight is spent on the air)
+        }
+        // the rod only rubs: what it draws one way it lets go the other
+        if (w.rod.arbor >= 0) rubs[w.rod.arbor] += DRAG * std::fabs(s88m::cos(angle[w.rod.arbor] - ROUND * w.rod.when));
+        // the comb, on its mounting
         const double combWas = comb;
         if (w.clamped) comb = combSpeed = 0;
         else {
@@ -331,6 +467,7 @@ public:
         // (a click on each cam's arbor, and on the first while a finger is at it: they do not go back)
         if (hand.arbor >= 0 || frozen) speed[0] = std::max(0., speed[0]);
         for (const Cam& m : w.cam) if (m.arbor >= 0) speed[m.arbor] = std::max(0., speed[m.arbor]);
+        for (const Bellow& m : w.bellow) if (m.arbor >= 0) speed[m.arbor] = std::max(0., speed[m.arbor]);
         // what let go on the way
         for (int q = 0; q < DISCS; ++q) {
             const Disc& d = w.disc[q];
@@ -343,7 +480,8 @@ public:
                 const double f = is > was ? std::clamp((here - was) / (is - was), 0., 1.) : 1;
                 const double b = pin.high - w.gap - (combWas + (comb - combWas) * f);
                 int8_t& held = on[q][next[q]];
-                say(when + f / STEPS, here, w, d.arbor, held >= 0 && b > HEARD ? PLUCK : MISS, std::fabs(b), pin.id, held >= 0 ? held : pin.lane + slid, q);
+                const bool plucks = held >= 0 && b > HEARD;
+                say(when + f / STEPS, here, w, d.arbor, plucks ? PLUCK : MISS, std::fabs(b), pin.id, pin.lane, q, plucks ? owed(w, d.arbor, here + pin.len) : 0);
                 held = -1;
                 if (++next[q] == d.pins) { next[q] = 0; ++pass[q]; }
             }
@@ -360,13 +498,48 @@ public:
             if (m.arbor < 0 || !m.falls) continue;
             const double is = (angle[m.arbor] + speed[m.arbor] * DT) / ROUND;
             for (int n = 0; n < m.falls && edge(w, c, turn[c], step_[c]) <= is; ++n) {
-                thrown[c] = int8_t(step_[c]);
+                // (still in the air from the step before: that one is struck here, as hard as it would have been, and this one has it now)
+                const double g = down(w, c);
+                if (loose[c]) blow(w, c, when, std::sqrt(hammerSpeed[c] * hammerSpeed[c] + 2 * g * std::max(0., hammer[c])));
+                const double top = LEVER * m.fall[step_[c]].high * (1 + RUNOUT * lean(w, m.arbor, c)) - LEVER * HAMMER_GAP;
+                if (top > 0) { hammer[c] = top; hammerSpeed[c] = 0; bounced[c] = false; }
+                loose[c] = top > 0;
+                thrown[c] = m.fall[step_[c]].id;
                 thrownAt[c] = double(turn[c]) + m.fall[step_[c]].turn;
                 if (++step_[c] == m.falls) { step_[c] = 0; ++turn[c]; }
             }
         }
+        for (int b = 0; b < BELLOWS; ++b) {
+            const Bellow& m = w.bellow[b];
+            if (m.arbor < 0 || !m.falls) continue;
+            const double was = angle[m.arbor] / ROUND, is = was + speed[m.arbor] * DT / ROUND;
+            for (int n = 0; n < m.falls; ++n) {
+                const Fall& f = m.fall[cam_[b]];
+                const double here = double(puff[b]) + f.turn;
+                if (here > is) break;
+                const double part = is > was ? std::clamp((here - was) / (is - was), 0., 1.) : 1;
+                if (full[b]) say(when + part / STEPS, here, w, m.arbor, SHUT, 0, 0, 0, b, breath[b]);
+                breath[b] = ++keys;
+                say(when + part / STEPS, here, w, m.arbor, BREATH, f.high / 0.4, f.id, 0, b, breath[b]);
+                ends[b] = here + f.len;
+                full[b] = true;
+                if (++cam_[b] == m.falls) { cam_[b] = 0; ++puff[b]; }
+            }
+            // (its wheel stands, behind a clutch or set apart: in a beat it is out of breath, for whoever holds the note)
+            still[b] = speed[m.arbor] * FIRST > 0.015 * PACE * std::fabs(w.rate[m.arbor]) && speed[m.arbor] > 1e-9 ? 0 : std::min(still[b] + 1, 4 * STEPS);
+            if (full[b] && still[b] == 4 * STEPS) { full[b] = false; say(when, when, w, 0, SHUT, 0, 0, 0, b, breath[b]); }
+            if (full[b] && ends[b] <= is) { full[b] = false; say(when + (is > was ? std::clamp((ends[b] - was) / (is - was), 0., 1.) : 1) / STEPS, ends[b], w, m.arbor, SHUT, 0, 0, 0, b, breath[b]); }
+        }
+        // the notes that have lasted as long as they are written, by the wheel that has them
+        for (int k = 0; k < owes; ++k) {
+            const Owe o = owe[k];
+            const double was = o.arbor < 0 ? when : angle[o.arbor] / ROUND, is = o.arbor < 0 ? when + 1. / STEPS : was + speed[o.arbor] * DT / ROUND;
+            if (o.until > is) continue;
+            const double f = is > was ? std::clamp((o.until - was) / (is - was), 0., 1.) : 1;
+            say(when + f / STEPS, when, w, 0, OVER, 0, 0, 0, 0, o.key);
+            owe[k--] = owe[--owes];
+        }
         for (int i = 0; i < w.arbors; ++i) angle[i] += speed[i] * DT;
-        slid = stair(w);
         ++at;
     }
     // how far the first wheel is from where the escapement has it go, mm of its rim
@@ -377,6 +550,8 @@ public:
         for (double v : hammerSpeed) if (v != 0) return true;
         return std::fabs(combSpeed) > 0.05;
     }
+    // what let go a hair before its place is told first, there
+    void sooner(Event e, double when) { if (events == QUEUE) return; std::copy_backward(event, event + events, event + events + 1); e.at = when; event[0] = e; ++events; }
     // the oldest of what has happened has been heard
     void heard(int n) { n = std::min(n, events); std::copy(event + n, event + events, event); events -= n; }
 
@@ -391,8 +566,8 @@ private:
             v = (speed[l.a] * l.ka + (l.b >= 0 ? speed[l.b] * l.kb : 0) - speed[l.to]) * ARM;
             return 0;
         }
-        if (l.kind == CROSS) {
-            const Star s = star(angle[l.a] / ROUND - l.when, l.slots);
+        if (ways(l.kind)) {
+            const Star s = fourth::way(l, angle[l.a] / ROUND - l.when);
             d = (ROUND * (s.at - l.base) - angle[l.to]) * ARM;
             v = (speed[l.a] * s.slope - speed[l.to]) * ARM;
             return s.slope;
@@ -402,11 +577,23 @@ private:
         if (l.kind == TEETH && d < 0) d = d < -PLAY ? d + PLAY : 0;
         return 0;
     }
+    // a hammer lands
+    void blow(const Works& w, int c, double at, double v) {
+        const int a = w.cam[c].arbor;
+        const uint32_t key = bounced[c] ? 0 : owed(w, -1, at + 1);
+        say(at, thrownAt[c], w, a, bounced[c] ? RATTLE : STRIKE, v, thrown[c], DRUM, c, key, float(lean(w, a, c + 0.25)));
+    }
     // where a step of a cam lets go, in its arbor's turns: before its moment by as long as the hammer falls
     static double edge(const Works& w, int c, long t, int i) {
         const Cam& m = w.cam[c];
         const double high = LEVER * std::max(0., double(m.fall[i].high) - HAMMER_GAP), falls = std::sqrt(2 * high / (WEIGHT + STOCK_SPRING)) / SECONDS;
         return double(t) + m.fall[i].turn - falls * w.rate[m.arbor] / 16;
+    }
+    // How far off its middle the wheel that turns this arbor stands now, and the one that turns that: -1 to 1. They come round in their
+    // own time, so the same step is struck a little otherwise each time, and at one place of the song always the same
+    double lean(const Works& w, int arbor, double from) const {
+        const int a = w.from[arbor] >= 0 ? w.from[arbor] : arbor, b = w.from[a] >= 0 ? w.from[a] : arbor;
+        return 0.62 * s88m::sin(angle[a] + 2.4 * from) + 0.38 * s88m::sin(angle[b] * (a == b ? 2 : 1) + 1.7 * from + 1);
     }
     // how high a cam has its hammer, and its slope there, mm for a radian: gently from the last step, steepest before the next
     double rise(const Works& w, int c, double& slope) const {
@@ -415,10 +602,65 @@ private:
         if (m.arbor < 0 || !m.falls) return -1;
         const int i = step_[c], b = i ? i - 1 : m.falls - 1;
         const double to = edge(w, c, turn[c], i), from = edge(w, c, i ? turn[c] : turn[c] - 1, b), wide = std::max(1e-4, to - from);
-        const double x = std::clamp((angle[m.arbor] / ROUND - from) / wide, 0., 1.), high = LEVER * m.fall[i].high, top = high * x * x - LEVER * HAMMER_GAP;
+        const double x = std::clamp((angle[m.arbor] / ROUND - from) / wide, 0., 1.), high = LEVER * m.fall[i].high * (1 + RUNOUT * lean(w, m.arbor, c)), top = high * x * x - LEVER * HAMMER_GAP;
         if (top <= 0) return 0; // (the cam is short of its lever yet)
         slope = 2 * high * x / (wide * ROUND);
         return top;
+    }
+    // how high a cam has the board of its bellows, 0 to 1, and its slope there, for a radian. It is up from the cam's turn on, for its length
+    static double lifts(const Works& w, int b, double u, double& slope) {
+        const Bellow& m = w.bellow[b];
+        double top = 0;
+        slope = 0;
+        for (int i = 0; i < m.falls; ++i) {
+            const Fall& f = m.fall[i];
+            double x = u - f.turn + SWELL;
+            x -= std::floor(x);
+            const double much = f.high / 0.4, down = SWELL + f.len, last = std::min(SWELL, std::max(0.005, 1 - down));
+            const double up = x < SWELL ? x / SWELL : x < down ? 1 : x < down + last ? 1 - (x - down) / last : 0;
+            const double way = x < SWELL ? 1 / SWELL : x < down || x >= down + last ? 0 : -1 / last;
+            if (much * up * up * (3 - 2 * up) <= top) continue;
+            top = much * up * up * (3 - 2 * up);
+            slope = much * 6 * up * (1 - up) * way / ROUND * 0.2;
+        }
+        return top;
+    }
+    // where each stands: the next pin, step or lift after its arbor's place. AFTER: one that stands just there has been
+    void findPins(const Works& w, int q, bool after) {
+        const Disc& d = w.disc[q];
+        if (d.arbor < 0 || !d.pins) return;
+        const double u = angle[d.arbor] / ROUND + (after ? 1e-9 : -1e-9);
+        pass[q] = long(std::floor(angle[d.arbor] / ROUND));
+        for (next[q] = 0; next[q] < d.pins && double(pass[q]) + d.pin[next[q]].turn < u; ++next[q]) {}
+        if (next[q] == d.pins) { next[q] = 0; ++pass[q]; }
+    }
+    void findStep(const Works& w, int c, bool after) {
+        const Cam& m = w.cam[c];
+        if (m.arbor < 0 || !m.falls) return;
+        const double u = angle[m.arbor] / ROUND + (after ? 1e-9 : -1e-9);
+        turn[c] = long(std::floor(angle[m.arbor] / ROUND)) - 1;
+        step_[c] = 0;
+        while (edge(w, c, turn[c], step_[c]) < u) if (++step_[c] == m.falls) { step_[c] = 0; ++turn[c]; }
+    }
+    void findLift(const Works& w, int b, bool after) {
+        const Bellow& m = w.bellow[b];
+        if (m.arbor < 0 || !m.falls) return;
+        const double u = angle[m.arbor] / ROUND;
+        puff[b] = long(std::floor(u));
+        for (cam_[b] = 0; cam_[b] < m.falls && double(puff[b]) + m.fall[cam_[b]].turn < u + (after ? 1e-9 : -1e-9); ++cam_[b]) {}
+        if (cam_[b] == m.falls) { cam_[b] = 0; ++puff[b]; }
+        double slope;
+        air[b] = lifts(w, b, u, slope);
+    }
+    // a note that is over when its arbor has turned to UNTIL (turns; with no arbor, releases); the key that will say so
+    uint32_t owed(const Works& w, int arbor, double until) {
+        if (owes == OWES) { // (too many at once: the oldest is over)
+            say(double(at) / STEPS, 0, w, 0, OVER, 0, 0, 0, 0, owe[0].key);
+            std::copy(owe + 1, owe + OWES, owe);
+            --owes;
+        }
+        owe[owes++] = { until, ++keys, int8_t(arbor) };
+        return keys;
     }
     double bent(const Works& w, int q, int i, double u) const {
         const Pin& pin = w.disc[q].pin[i];
@@ -426,12 +668,14 @@ private:
         x = (x - std::floor(x + 0.5)) * ROUND * (OUTER - LANE * pin.lane);
         return pin.high + SLOPE * x - w.gap - comb;
     }
-    void say(double t, double turned, const Works& w, int arbor, Kind kind, double how, int pin, int lane, int wheel) {
+    void say(double t, double turned, const Works& w, int arbor, Kind kind, double how, int pin, int lane, int wheel, uint32_t key = 0, float spot = 0) {
         if (events == QUEUE) return;
         Event e;
         e.at = t;
         e.meant = w.even[arbor] && w.rate[arbor] > 0 ? turned * 16 / w.rate[arbor] : t;
         e.how = float(how);
+        e.key = key;
+        e.spot = spot;
         e.dice = uint32_t(int64_t(std::floor(turned * 977 + 0.5)) * 31 + pin);
         e.pin = int16_t(pin);
         e.lane = int16_t(lane);
@@ -442,11 +686,20 @@ private:
         for (; i > 0 && t < event[i - 1].at; --i) event[i] = event[i - 1];
         event[i] = e;
     }
-    long pass[DISCS] = {}, turn[CAMS] = {};
+    static constexpr int OWES = 64;
+    struct Owe { double until; uint32_t key; int8_t arbor; } owe[OWES] = {};
+    int owes = 0;
+    uint32_t keys = 0, breath[BELLOWS] = {};
+    long pass[DISCS] = {}, turn[CAMS] = {}, puff[BELLOWS] = {};
+    int cam_[BELLOWS] = {};              // the bellows' next step
+    double ends[BELLOWS] = {};
+    int still[BELLOWS] = {};             // how long its wheel has stood
+    bool full[BELLOWS] = {};             // it is up, and has yet to come down
     int next[DISCS] = {}, step_[CAMS] = {};
-    int8_t on[DISCS][PINS] = {}, thrown[CAMS] = {}; // on: the tongue a pin has, or -1
+    int8_t on[DISCS][PINS] = {};         // the tongue a pin has, or -1
+    int16_t thrown[CAMS] = {};           // whose step let a hammer go, or -1
     double thrownAt[CAMS] = {};
-    bool bounced[CAMS] = {};
+    bool bounced[CAMS] = {}, loose[CAMS] = {};
 };
 
 } // namespace fourth

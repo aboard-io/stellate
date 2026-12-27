@@ -19841,14 +19841,6 @@
    "max": 40
   },
   {
-   "id": "44f3035f07",
-   "text": "Every key you have, bowed at once, going round and round.",
-   "at": [
-    "racks/vespers:5 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "44f4e7e1ff",
    "text": "The backbeat",
    "at": [
@@ -27849,6 +27841,14 @@
    "at": [
     "libraries/lists:32 fail"
    ]
+  },
+  {
+   "id": "6106facb9b",
+   "text": "Every key you have, bowed at once, going round and round, and a slow vowel under it.",
+   "at": [
+    "racks/vespers:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "610aa1970f",

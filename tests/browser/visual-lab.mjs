@@ -9,6 +9,7 @@ const context = await b.newContext({ viewport: { width: 1280, height: 900 }, red
 const st = p => p.evaluate(() => window.S88LabStore.state('visualLab')), press = (p, k) => p.locator(`[data-k="${k}"]`).click(), choose = async (p, name) => p.locator('[role=menu]').getByText(name, { exact: true }).click();
 const count = p => p.evaluate(() => { const V = window.S88VideoEngine; if (!V.counted) { V.counted = 1; window.drawn = 0; for (const n of ['renderFrame', 'exactFrame', 'still']) { const f = V[n]; V[n] = (...a) => { window.drawn++; return f(...a); }; } } const n = window.drawn; window.drawn = 0; return n; });
 try {
+  await context.route('**/the-moon.png*', () => {}); // (a photo that never comes)
   const p = await room(context, 'lab:visuals', { errors });
   // steps are added from the menu, moved, switched off and taken out
   await press(p, 'add'); await choose(p, 'Scratches'); await press(p, 'add'); await choose(p, 'Torn rows'); await press(p, 'step2.earlier');
@@ -32,6 +33,17 @@ try {
   await press(p, 'look:lamp'); await press(p, 'keep'); assert.equal((await p.evaluate(h => window.S88App.film.shotAt(window.S88.song, h.i).objects.find(o => o.id === h.id), h)).pic, 'lava');
   await press(p, 'go'); await p.moved('room:video'); await p.page.getByRole('button', { name: 'Effects', exact: true }).first().click().catch(() => {});
   await p.page.evaluate(() => window.S88C.exec('visualLab.look', { value: 'torn' })); await p.page.locator('.r-video [data-k$="visualLab"]').click(); await p.moved('lab:visuals'); assert.equal((await st(p)).thing.pic, 'lava', 'what the video has is open again');
+  // the tempo changes: its seconds are those of the stage and the export
+  await p.evaluate(() => { const V = window.S88VideoEngine; V.asked = []; for (const n of ['renderFrame', 'exactFrame']) { const f = V[n]; V[n] = (...a) => { V.asked.push(a[1]); return f(...a); }; } const O = window.S88Ops; window.S88Doc.dispatch([O.set(['tempo'], [{ bar: 0, bpm: 60, to: 'LINE' }, { bar: 3, bpm: 180, to: 'HOLD' }])], { label: 'x' }); V.asked = []; window.S88C.exec('visualLab.look', { value: 'flower' }); });
+  await p.waitForFunction(() => window.S88VideoEngine.asked.length); const [has, wants, plain] = await p.evaluate(() => { const V = window.S88VideoEngine, m = window.S88.tempoMap(window.S88.song), l = [0, 1, 2.5, 4]; return [l.map(V.asked.at(-1).secs), l.map(x => m.at(x * 16)), l.map(x => x * 240 / window.S88.song.bpm)]; }); assert.deepEqual(has, wants); assert.notDeepEqual(has, plain);
+  // marks from a file that are not whole are drawn where they can be, and break nothing
+  assert.equal(await p.evaluate(() => { const V = window.S88VideoEngine, c = document.createElement('canvas'); c.width = V.W; c.height = V.H; const whole = { x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, rx: 0, ry: 0, opacity: 100 }, x = marks => { V.still(c, { id: 'q', bars: 4, bg: '#000000', objects: [{ id: 'z', kind: 'MOVING', pic: 'plasma', layer: 3, visible: true, blend: 'NORMAL', react: 'OFF', start: whole, end: whole, fx: [{ type: 'SCRATCH', amount: 100, set: { lines: 0, dust: 0, hold: 100 }, marks }] }] }, .4, 2, null, { level: 0, bpm: 120 }); return c.toDataURL(); };
+    const bare = x([]); if (bare !== x([])) return 'unsteady'; const good = [{ tool: 'INK', wide: 9, at: 0, x: [10, 90], y: [50, 50] }]; return [x([null, { x: 'abc', y: [1] }, { x: { a: 1 }, y: 3, tool: 'INK' }]) === bare, x(good) !== bare, x([{ ...good[0], x: [10, 'no', 90], y: [50, 3, 50] }]) === x(good)].join(); }), 'true,true,true');
+  // the room is left while it waits for a photo that does not come: it stops waiting, and a film being made is not disturbed
+  await p.waitForTimeout(600);
+  await p.page.evaluate(() => { const V = window.S88VideoEngine, f = V.exactFrame, c = window.S88Footage?.close; window.waits = 'none'; V.exactFrame = (...a) => { window.waits = 'waiting'; const q = f(...a); q.then(v => { window.waits = v === null ? 'stopped' : 'drawn'; }); return q; }; if (window.S88Footage) window.S88Footage.close = (...a) => { window.shut = 1; return c(...a); }; window.S88C.exec('visualLab.source', { kind: 'PHOTO', of: 'the-moon.png' }); });
+  await p.page.waitForFunction(() => window.waits === 'waiting'); await p.waitForTimeout(300); assert.equal(await p.page.evaluate(() => window.waits), 'waiting');
+  await p.page.evaluate(() => window.S88Surface.page.enter('room:video')); await p.page.waitForFunction(() => window.waits === 'stopped'); assert(!await p.page.evaluate(() => window.shut), 'the films of an export are shut');
   await p.page.close();
   // a phone: the picture stays while a slider moves, everything is as wide as the glass, a finger has 45 px
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }), q = await room(c2, 'lab:visuals', { errors });

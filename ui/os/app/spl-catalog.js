@@ -6617,7 +6617,7 @@ window.S88App.splMetadata = {
   "racks/vespers": {
     "icon": "T_OSC",
     "title": "Vespers",
-    "about": "Every key you have, bowed at once, going round and round."
+    "about": "Every key you have, bowed at once, going round and round, and a slow vowel under it."
   },
   "racks/walnut-banner": {
     "icon": "T_OSC",
