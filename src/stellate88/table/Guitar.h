@@ -9,8 +9,10 @@
 //   a screw     is stuck between two strings, and each has half its weight. The others do not know of it
 //   the capo    is a finger that lies over all of them: nothing under it can be played, and what is asked for there is played at it
 //   the pegs    let a string down. The fingers do not know, and play where they always did
+//   machines    split the box, snap a string or knock its pegs loose; a wrench turns a peg until the string snaps or hangs (Broken.h)
 //   the box     has air in it that rings at one low note. Bricks leave less of it and lie on the wood; a hole lets it out sooner
 #pragma once
+#include "Broken.h"
 #include "Rung.h"
 #include "../Deeds.h"
 #include "../Guitar.h"
@@ -27,9 +29,13 @@ class Guitar : public Thing {
     static constexpr float WEIGHS[STRINGS] = { 6.2f, 3.6f, 2.1f, 1.0f, 0.6f, 0.38f }, LONG = 0.65f; // grams to the metre, metres
     static constexpr Rung::Shape SHAPE[10] = { { 101, 0.14f, 1.2f, 0 }, { 192, 0.12f, 1, 1 }, { 236, 0.10f, 0.8f, 1 }, { 372, 0.08f, 0.8f, 2 }, { 415, 0.07f, 0.6f, 1 },
         { 560, 0.06f, 0.6f, 3 }, { 790, 0.05f, 0.5f, 2 }, { 1130, 0.04f, 0.4f, 4 }, { 1700, 0.03f, 0.3f, 5 }, { 2600, 0.02f, 0.2f, 6 } };
+    // where its pegs are, cm: look.js has them there
+    static constexpr float PEGS[STRINGS][3] = { { -5.1f, 2.2f, 92.8f }, { -5.1f, 1.5f, 96.3f }, { -5.1f, 0.8f, 99.9f }, { 5.1f, 0.8f, 99.9f }, { 5.1f, 1.5f, 96.3f }, { 5.1f, 2.2f, 92.8f } };
+    static constexpr Frame FRAME { 23, 88, 4.2f, 3, PEGS };
     struct Body {
         struct String { int fret = 0, note = -1, asked = -1; float vel = 0; uint32_t plucks = 0; uint32_t born = 0; long left = -99999; bool by = false; } s[STRINGS]; // (left: when its finger was last down; by: a hand plucked it)
         uint32_t played = 0, blows = 0;
+        Broken<STRINGS> ruin;
     } b;
     struct alignas(16) Voice {
         unsigned char st[kind::stateBytes];
@@ -41,11 +47,12 @@ class Guitar : public Thing {
     Deeds deeds[STRINGS];
     Op op;
     Rung wood;
+    Rough<22> splits;
     double sr = 48000;
     float tone = 0;
     int since = 0, capo = 0;
 
-    float slack(const World& w, int s) const { static constexpr int ID[STRINGS] = { D::PEG1, D::PEG2, D::PEG3, D::PEG4, D::PEG5, D::PEG6 }; return -w.dial(ID[s]); }
+    float slack(const World& w, int s) const { static constexpr int ID[STRINGS] = { D::PEG1, D::PEG2, D::PEG3, D::PEG4, D::PEG5, D::PEG6 }; return -w.dial(ID[s]) - b.ruin.off[s]; }
     kind::Ctl ctl(const World& w, int s, int n) {
         const Voice& v = voice[size_t(s)];
         kind::Ctl c;
@@ -64,7 +71,7 @@ class Guitar : public Thing {
         while (note > OPEN[STRINGS - 1] + FRETS) note -= 12;
         int best = -1; float bad = 1e9f;
         for (int s = 0; s < STRINGS; ++s) {
-            const int fret = note - OPEN[s]; if (fret < capo || fret > FRETS) continue;
+            const int fret = note - OPEN[s]; if (fret < capo || fret > FRETS || b.ruin.gone[s]) continue;
             float cost = float(fret - capo) + (b.s[s].note >= 0 && b.s[s].note != note ? 40.f : 0.f); // (one that is free, lowest on the neck)
             if (b.s[s].note == note) cost = -1;
             if (cost < bad) { bad = cost; best = s; }
@@ -106,15 +113,16 @@ class Guitar : public Thing {
     void done(World& w) {
         const Put& p = w.me();
         float hole = 0, bricks = 0;
+        const float open = b.ruin.open();
         for (int i = 0; i < p.laid; ++i) { if (p.lies[i].what == HOLE) hole += p.lies[i].key * p.lies[i].key; else if (p.lies[i].what == BRICK) bricks += p.lies[i].key; }
         for (int s = 0; s < STRINGS; ++s) {
             Deeds& d = deeds[s];
-            d.air = 1 - std::min(0.94f, bricks * 0.12f); d.weight = 700 * bricks; d.vent = std::sqrt(1 + hole / (85 * 85)); // (its own is 85 mm wide)
+            d.air = (1 - std::min(0.94f, bricks * 0.12f)) * (1 - 0.6f * open); d.weight = 700 * bricks; d.vent = std::sqrt(1 + hole / (85 * 85) + 4 * open); // (its own is 85 mm wide)
             d.spots = 0;
             int screws = 0;
             for (int i = 0; i < p.laid && d.spots < Deeds::MOST; ++i) {
                 const auto& q = p.lies[i];
-                if (q.what == SCREW) { const int gap = GAPS[screws++ % 5]; if (s == gap || s == gap + 1) d.spot[d.spots++] = Deeds::mass(1 - q.at, q.key * 0.5f, WEIGHS[s], LONG, 100, 0.6f); }
+                if (q.what == SCREW) { const int gap = GAPS[screws++ % 5]; if (s == gap || s == gap + 1) d.spot[d.spots++] = Deeds::mass(1 - q.at, q.key * 0.5f, WEIGHS[s], LONG, World::hertz(float(OPEN[s]) - slack(w, s)), 0.6f); }
                 else if (q.what == CLOTH) d.spot[d.spots++] = { Deeds::Spot::MASS, 1 - q.at, 1e6f, 0.3f * q.key, 0 };
             }
         }
@@ -127,9 +135,9 @@ public:
     void provision(double rate) override {
         sr = rate; voice.assign(STRINGS, Voice {}); spare.assign(1, Voice {});
         op.type = OP_GUITAR; op.wave = 0; op.damp = 50; op.snap = 50; op.cons = 50; op.breath = 0;
-        wood.provision(rate, SHAPE, 10);
+        wood.provision(rate, SHAPE, 10); splits.provision(rate, 0.3f);
     }
-    void reset() override { for (Voice& v : voice) { v.on = v.held = false; v.heard = 0; } wood.rest(); tone = 0; }
+    void reset() override { for (Voice& v : voice) { v.on = v.held = false; v.heard = 0; } wood.rest(); splits.reset(); tone = 0; }
     void begin(World&) override { b = {}; }
     void seam(World&) override {}
     void key(World& w, int note, float how) override {
@@ -165,30 +173,45 @@ public:
         int s = 0;
         while (s + 1 < STRINGS && key >= OPEN[s + 1]) ++s;
         Body::String& q = b.s[s];
+        if (b.ruin.gone[s]) return;
         if (what == FINGER) { if (Voice& v = voice[size_t(s)]; how > 0 && v.on && v.held) { v.held = false; kind::GUITAR_NYLON.block({ v.buf, v.st }, ctl(w, s, STEP)); } return; } // (one that rests on it stops it)
         capo = std::clamp(int(w.dial(D::CAPO) + 0.5f), 0, 9); done(w);
         q.by = true;
         const float cm = std::max(2.f, at * 0.5f * LONG * 100); // (PLACE is 13.28 cm in its middle, and doubles in 1 / 2.4 of its way: Guitar.cpp)
         sound(w, s, q.note >= 0 ? q.note : OPEN[s] + capo, std::clamp(how, 0.05f, 1.f), -1, std::clamp(0.5f + s88m::log2(cm / 13.28f) / 2.4f, 0.f, 1.f));
     }
-    bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q.grams, q.speed, (w.me().local(q.met.on ? q.met.at : q.at).z - 7) / 49, Rung::softOf(q.with), q.when); return true; }
+    void snapped(World& w, unsigned which, uint32_t n, float when) { // (it lets go, and lashes the wood)
+        for (int s = 0; s < STRINGS; ++s) if (which >> s & 1) { b.s[s].note = -1; voice[size_t(s)].on = voice[size_t(s)].held = false; voice[size_t(s)].heard = 0; if (!w.unheard(int(when))) splits.contact(0.06f, 3.2f, 0.9f, 0.2f, n + uint32_t(s) * 97u, int(when)); }
+    }
+    bool struck(World& w, const Blow& q) override {
+        if (q.with == WRENCH) { for (int s = 0; s < STRINGS; ++s) if (q.key == OPEN[s] && b.ruin.turned(s, q.twist, w.dial(D::PEG1 + s))) snapped(w, 1u << s, q.n, q.when); return true; }
+        const Vec at = w.me().local(q.met.on ? q.met.at : q.at);
+        hit(w, q.grams, q.speed, (at.z - 7) / 49, Rung::softOf(q.with), q.when);
+        float split = 0;
+        snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n, split), q.n, q.when);
+        if (split > 0 && !w.unheard(int(q.when))) { splits.contact(0.04f + 0.2f * split, 1.6f, 0.5f, std::min(1.f, 0.3f + split), q.n, int(q.when)); splits.rattle(0.03f + 0.06f * split, 0.7f, 2, q.n + 5u, int(q.when)); }
+        return true;
+    }
+    int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override { return b.ruin.pins(w.put[me], FRAME, OPEN, near, far, to, most); }
     void knocked(World& w, float how) override { if (!w.silent) hit(w, 30, 160 * how, 0, 0.7f, 0); }
 
     void play(World& w, const Sound&, Sound& out, int n) override {
         const float gain = w.dial(D::LOUD) * 2.4f, off = 1 - 9 / float(sr);
+        float cracks[2][STEP] = {};
+        splits.play(cracks[0], cracks[1], n, 1, 1);
         for (int i = 0; i < n; ++i) {
             float sum = 0;
             for (Voice& v : voice) if (v.on) { const float y = v.gain * kind::GUITAR_NYLON.tick({ v.buf, v.st }, 0); v.heard = std::max(v.heard * off, std::fabs(y)); sum += y; }
             tone += (std::fabs(sum) - tone) * 0.0008f;
-            const float z = (sum + 0.09f * wood.tick(std::min(STEP - 1, w.into + i))) * gain, a = std::fabs(z);
+            const float z = (sum + 0.09f * wood.tick(std::min(STEP - 1, w.into + i)) + cracks[0][i]) * gain, a = std::fabs(z);
             out.l[0][i] = out.r[0][i] = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
         }
         wood.settle();
     }
-    bool quiet() const override { for (const Voice& v : voice) if (v.on) return false; return wood.quiet(); }
+    bool quiet() const override { for (const Voice& v : voice) if (v.on) return false; return wood.quiet() && splits.quiet(); }
     int tell(float* to) const override {
-        // (each string: the fret and one more while a finger is there, how often it was plucked, eight and then round again, and whether a hand did it last)
-        for (int s = 0; s < STRINGS; ++s) { to[s] = float((b.s[s].note >= 0 ? b.s[s].fret + 1 : 0) + 32 * int(b.s[s].plucks % 8) + (b.s[s].by ? 256 : 0)); to[STRINGS + s] = voice[size_t(s)].on ? std::min(1.f, voice[size_t(s)].heard * 3) : 0; }
+        // (each string: the fret and one more while a finger is there, how often it was plucked, eight and then round again, whether a hand did it last, and whether it is gone. The first three each have a crack too)
+        for (int s = 0; s < STRINGS; ++s) { to[s] = float((b.s[s].note >= 0 ? b.s[s].fret + 1 : 0) + 32 * int(b.s[s].plucks % 8) + (b.s[s].by ? 256 : 0) + (b.ruin.gone[s] ? 512 : 0) + (s < 3 ? 1024 * b.ruin.crackAt(s) : 0)); to[STRINGS + s] = voice[size_t(s)].on ? std::min(1.f, voice[size_t(s)].heard * 3) : 0; }
         return 12;
     }
 };

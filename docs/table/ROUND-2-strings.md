@@ -33,6 +33,33 @@ the bar where things begin to happen. **Nobody has listened to them yet.** What 
 | R5 the clavinet asks the piano for positions | mended | `ui/table/piano-hand.js` |
 | R5 guitar strings cannot be plucked | mended, and the cello's | `wires` in each look; `hand` in each engine |
 
+## The second reader's points
+
+Read from an earlier state of the branch, so several were already mended. Each was looked up in the code first.
+
+| Point | | |
+|---|---|---|
+| 1 cello strings end at the nut | already mended | `pegAt` |
+| 2 pegs alternate sides | already mended: C and G on one side, D and A on the other | `pegAt` |
+| 3 four equal strings | already mended | `THICK` |
+| 4 the bow comes from the wrong side | true, mended: from the player's right, frog, arm, post and guide | `SHOULDER`, `frog` |
+| 5 the red hand floats, one finger moves | true, mended: it hangs from the post by two rods, comes from the player's left, and the finger that goes with the note comes down. The old one also landed 1.9 cm beside its place | `POST`, `k.f` |
+| 6 purfling, tailgut, corners, spike | purfling and tailgut added, corners were there. The spike stays at 10 cm: a real one slides in and out, and this cello is held at the neck | `purfling`, `gut` |
+| 7 outer guitar strings through the lower posts | already mended: each has its own roller, the outer ones nearest the nut | `row`, `rollAt` |
+| 8 a plank for a head | already mended | `head` |
+| 9 the capo at "Off" clamps the head | true, mended: it lies on the stand's foot | `OFF` |
+| 10 no stems; legs in the soundboard | the stems were there. The legs were in the wood, and now stand on it on felt | `feet` |
+| 11 the wobble uses `t.secs` | not true now: how far a string or the top moves is what the engine says sounds, and it is still in silence | `sings`, `hum` |
+| 12 100 Hz for every string | true, and now each has its own, but nothing in `Guitar.cpp` reads it, so it was never heard | `done` in `Guitar.h` |
+| 12 one screw on all six strings | already mended | `GAPS` |
+| 12 a mass behind the finger acts | not true: `Guitar.cpp` skips it (`x >= .995`), and `Walls::set` in `Deeds.h` does for the cello | |
+| 13 the guitar's false way in | true, mended: the line is gone. A cord tied to it in a saved song has nowhere to go now, and never made a sound | `guitar/thing.spl` |
+| Ruin: an axe does nothing | true, mended for both | `Broken.h` |
+
+**What breaks.** An axe on the head makes the pegs slip and takes a string. On the body it splits the box: the cello loses its low notes there, and the guitar's
+air comes out sooner. The tuning machine now finds the pegs: tightened four semitones over its note, a string snaps. A snapped string's notes go to the next
+string that has them. It is all whole again when the song begins again. `tests/table/broken.test.mjs`.
+
 ## The sound
 
 **Cello.** Speed, force and place wander and swell through a long note. The bow slows to turn, and starts again with a little more force. Vibrato
@@ -66,6 +93,8 @@ These figures come from search summaries of those pages; the pages themselves we
 - Nobody has heard it. Whether the cello still sounds like an oscillator, and whether its high notes still sound awkward, needs a listener.
 - High notes on the cello stay about 10 cents flat.
 - When the first of several screws is taken out of the guitar, the others move over by one gap: the gap goes by their order.
-- The machine that stops the cello's strings is as it was.
+- A peg that slipped or was turned by a machine is heard, but not seen to turn.
+- There is no way to mend a broken string by hand while the song plays.
+- How loud the splitting and snapping are was set by measured level, not by ear.
 - `tests/browser/piano.mjs` does not pass on the machine this was made on. Its first check (900 ms after a touch) finds the view still moving there;
   with a wait for it to stand still, it goes on and stops at the pedal check (line 37). `origin/next` without this work stops at the same line.
