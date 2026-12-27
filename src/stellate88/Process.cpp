@@ -1172,7 +1172,7 @@ uint16_t Engine::fourthChord(const void* engine, double pos16, int& root) {
     long sceneBar = 0;
     const int scene = S.scenes.empty() ? -1 : e.sceneFor(long(std::floor(pos16 / 16)), sceneBar);
     if (scene < 0) return 0;
-    const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::floor(std::fmod(pos16, 16.0) / 4));
+    const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::fmod(pos16, 16.0) / 4); // (by the step, as a locked track's notes are: ui/os/doc/lock.js)
     if (ch.n <= 0) return 0;
     const auto half = [&](int k) { return S.oct != nullptr ? S.oct->half(k) : ((k % 12) + 12) % 12; };
     const int from = S.oct ? S.oct->home(ch.root) : ch.root;
@@ -1184,8 +1184,11 @@ uint16_t Engine::fourthChord(const void* engine, double pos16, int& root) {
 
 void Engine::fourthAhead(const Due* due, int nd, double p0, int n) {
     const Song& S = cur->song;
-    rod = 0;
-    bool rods = false;
+    std::fill(rod, rod + numTracks, 0.f);
+    float first = 0; // (a control of a track with no Fourth Hand of its own goes by the first of the song)
+    uint64_t own = 0;
+    int asked = 0;
+    ++fourthRound;
     for (int t = 0; t < S.nTracks; ++t) for (const InsertSlot& s : S.tracks[size_t(t)].inserts) {
         if (!s.fourth || !s.on) continue; // (muted, it goes on: what it plays has strips of their own)
         InsertProc* proc = procOf(s);
@@ -1210,14 +1213,42 @@ void Engine::fourthAhead(const Due* due, int nd, double p0, int n) {
         c.tune = S.retuned ? S.tune.data() : hostTuned ? hostTune.data() : nullptr;
         fourth::Unit::Note note[fourth::Unit::NOTES];
         const int notes = unit->ahead(*s.fourth, n, clk, c, note);
-        for (int k = 0; k < notes; ++k) {
+        for (Posted& q : posted) if (q.whose == unit) q.round = fourthRound;
+        for (int k = 0; k < notes && asked < int(std::size(postAsk)); ++k) {
             const auto& q = note[k];
-            if (q.to >= S.nTracks || q.to == t || numLive + 2 > maxLive) continue;
-            const uint64_t on = sampleClock + uint64_t(q.in);
-            pushLive(on, ev::ON, q.to, q.note, q.vel, NOTE_POSTED);
-            pushLive(on + uint64_t(std::max(1.0, double(q.len) * s16())), ev::OFF, q.to, q.note, 64, NOTE_POSTED);
+            if (q.to >= 0 && q.to != t && (q.to < S.nTracks || !q.vel)) postAsk[asked++] = { unit, q.in, asked, int16_t(q.to), uint8_t(q.note), uint8_t(q.vel) };
         }
-        if (!rods && s.fourth->works.rod.arbor >= 0) { rods = true; rod = unit->rod(); }
+        if (s.fourth->works.rod.arbor >= 0) {
+            if (!own) first = unit->rod();
+            if (!(own >> t & 1)) rod[t] = unit->rod();
+            own |= uint64_t(1) << t;
+        }
+    }
+    for (int t = 0; t < numTracks; ++t) if (!(own >> t & 1)) rod[t] = first;
+    // Several machines, or two parts of one, may hold the same key of a track. It goes up with the last of them
+    const auto let = [&](Posted& q, int in) {
+        if (q.whose == nullptr) return;
+        bool others = false;
+        for (const Posted& o : posted) others |= &o != &q && o.whose != nullptr && o.to == q.to && o.note == q.note;
+        if (!others && q.to < S.nTracks) {
+            if (numLive >= maxLive) { q.round = 0; return; } // (no room: in the next block)
+            pushLive(sampleClock + uint64_t(in), ev::OFF, q.to, q.note, 64, NOTE_POSTED);
+        }
+        q.whose = nullptr;
+    };
+    for (Posted& q : posted) if (q.round != fourthRound) let(q, 0); // (its machine is gone, or is off)
+    std::sort(postAsk, postAsk + asked, [](const PostAsk& a, const PostAsk& b) { return a.in != b.in ? a.in < b.in : a.turn < b.turn; });
+    for (int k = 0; k < asked; ++k) {
+        const PostAsk& a = postAsk[k];
+        if (!a.vel) {
+            for (Posted& q : posted) if (q.whose == a.whose && q.to == a.to && q.note == a.note) { let(q, a.in); break; }
+            continue;
+        }
+        Posted* free = nullptr;
+        for (Posted& q : posted) if (q.whose == nullptr) { free = &q; break; }
+        if (free == nullptr || numLive + 2 > maxLive) continue;
+        *free = { a.whose, fourthRound, a.to, a.note };
+        pushLive(sampleClock + uint64_t(a.in), ev::ON, a.to, a.note, a.vel, NOTE_POSTED);
     }
 }
 

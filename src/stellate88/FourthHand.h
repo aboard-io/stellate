@@ -56,9 +56,9 @@ public:
     void provision(const Spec& s, double sr); // off the audio thread
     void prepare(double sr);                  // another sample rate, while the audio thread is not here
     // the works go on to the end of the block that comes, before its voices are made. NOTES has what is to be pressed on other tracks:
-    // `in` samples from the block's start, `len` sixteenths long. C.struck has the crank's keys of this block, C.held what it was
-    struct Note { int to = -1, note = 0, vel = 0, in = 0; float len = 1; };
-    static constexpr int NOTES = 64, LET = -2; // LET, as C.lowest: the crank's key goes up in this block
+    // or let go there, `in` samples from the block's start, in order. C.struck has the crank's keys of this block, C.held what it was
+    struct Note { int to = -1, note = 0, vel = 0, in = 0; };     // vel: 0 lets it go
+    static constexpr int NOTES = 192, LET = -2; // LET, as C.lowest: the crank's key goes up in this block
     int ahead(const Spec& s, int n, const Clock& clk, const FxCtx& c, Note* notes);
     float rod() const;                        // -1 to 1; 0 where there is none
     void process(const Spec& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c);

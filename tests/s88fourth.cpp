@@ -300,8 +300,8 @@ static void reviewed() {
     // 8: nothing is left to shrink for ever
     {
         const auto odd = [](float v) { return v != 0 && std::fabs(v) < 1.2e-38f; };
-        Board b; b.make(48000); Skin k; k.make(62, 0.9f, 48000); Tongue t; t.make(262, 1, 0.5f, 48000);
-        b.run(1); k.strike(300, 1); t.pluck(0.3f); t.held = true;
+        Board b; b.make(48000); Skin k; k.make(62, 0.9f, 1, 0.05f, 48000); Tongue t; t.make(262, 1, 0.5f, 48000);
+        b.run(1); k.strike(300, 0, 1); t.pluck(0.3f); t.held = true;
         int found = 0;
         for (int i = 0; i < 48000 * 30; ++i) {
             b.run(0); k.run(); t.run(0, 0.99f);
@@ -434,11 +434,11 @@ static void wide() {
         const auto s = read(arbors({ 16, 16 }) + "," + box(1, "[0,0.3,3,0.1],[0.3,0.3,5,0.1]") + ",\"cams\":[" + cam(1, "[0.5,0.3]", ",\"to\":4,\"note\":38,\"drum\":1") + "]}");
         const auto told = [&](int n) {
             Rig r(*s); r.crank(true); std::vector<long> at; Unit::Note note[Unit::NOTES]; StruckNotes keys; keys.add(0, 0, false);
-            for (long i = 0; i < 96000; i += n) { r.c.struck = i ? nullptr : &keys; const int k = r.u.ahead(*s, n, r.clk, r.c, note); for (int j = 0; j < k; ++j) { at.push_back(i + note[j].in); at.push_back(note[j].to * 1000 + note[j].note); } r.c.struck = nullptr; r.block(*s, n); }
+            for (long i = 0; i < 96000; i += n) { r.c.struck = i ? nullptr : &keys; const int k = r.u.ahead(*s, n, r.clk, r.c, note); for (int j = 0; j < k; ++j) { at.push_back(i + note[j].in); at.push_back((note[j].to * 1000 + note[j].note) * (note[j].vel ? 1 : -1)); } r.c.struck = nullptr; r.block(*s, n); }
             return at;
         };
         const auto a = told(128), b = told(500), c = told(64);
-        check(a == b && a == c && a.size() == 2 && a[1] == 4038, "a hammer of another track's: one note, on one sample in any block", a.empty() ? -1 : double(a[0]));
+        check(a == b && a == c && a.size() == 4 && a[1] == 4038 && a[3] == -4038 && std::labs(a[2] - a[0] - 6000) < 2, "a hammer of another track's: one note, on one sample in any block", a.empty() ? -1 : double(a[0]));
         const auto silent = play(*read(arbors({ 16, 16 }) + ",\"cams\":[" + cam(1, "[0.5,0.3]", ",\"to\":4") + "]}"), 0, 32, 128);
         check(loud(silent) < -120, "and it makes no sound of its own", loud(silent));
     }
@@ -449,10 +449,65 @@ static void wide() {
     }
 }
 
+// ---------------------------------------------------------------- what a reader found (docs/reviews/fourth-hand-wide.md)
+static void readers() {
+    // 1: eight times quicker, eight times over: no wheel turns so fast that a block of it cannot be worked out
+    {
+        std::string a = "{\"arbors\":[[16]", l = "],\"links\":[";
+        for (int i = 1; i <= 9; ++i) { a += ",[8,64]"; l += std::string(i > 1 ? "," : "") + "[\"teeth\"," + std::to_string(i - 1) + "," + std::to_string(i) + ",32,4]"; }
+        const auto s = read(a + l + "]," + box(9, "[0,0.3,1],[0.25,0.3,2],[0.5,0.3,3],[0.75,0.3,4]") + "}");
+        double most = 0; for (double v : s->works.rate) most = std::max(most, std::fabs(v));
+        check(most <= 16, "no wheel turns more than once a sixteenth", most);
+        if (most <= 16) {
+            Rig r(*s); r.crank(true); r.clk.pos16 = 15990; const auto t0 = std::chrono::steady_clock::now(); r.block(*s, 128);
+            const double took = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            check(took < 60, "and a seek in such a train is worked out, ms", took);
+        }
+    }
+    // 6: a bellows that is up goes on, and shuts, whatever is changed meanwhile
+    {
+        const auto air = [](const char* falls, const char* more) { return read(train("[\"teeth\",0,1,8,8]", 2) + ",\"bellows\":[{\"arbor\":1,\"voices\":3,\"low\":48,\"falls\":[" + falls + "]}],\"drive\":{\"weight\":3}" + more + "}"); };
+        const auto s = air("[0.25,0.4,0.25]", ""), board = air("[0.25,0.4,0.25]", ",\"board\":20"), bare = air("", "");
+        Rig r(*s); r.crank(true); r.run(*s, 0.8); const float on = r.run(*board, 0.1), then = (r.run(*board, 0.75), r.run(*board, 0.05));
+        check(on > 0.01f && then < 0.05f * on, "the board turned under a breath: it goes on, and it ends", double(then));
+        Rig q(*s); q.crank(true); q.run(*s, 0.8); q.run(*bare, 1.2); check(q.run(*bare, 0.1) < 1e-3f, "its steps taken away, the air is let out", double(q.run(*bare, 0.1)));
+        const auto lone = [](const char* more) { return read("{\"arbors\":[[16],[16]],\"cams\":[" + cam(1, "[0,0.3]") + "]" + more + "}"); };
+        const auto a = lone(""), b = lone(",\"board\":20"); Rig x(*a); x.crank(true); x.run(*a, 2); check(x.run(*b, 1) < 1e-6f, "a hammer that nothing turns does not strike when a setting is turned", double(x.run(*b, 0.1)));
+    }
+    // 10: a wheel under a finger stays under it when something is put on the plate
+    {
+        const auto s = read("{\"arbors\":[[16],[24],[16]],\"names\":[\"1\",\"2in\",\"3in\"],\"links\":[[\"teeth\",0,1,8,12],[\"teeth\",1,2,12,8]]," + box(2, "[0,0.3,1],[0.5,0.3,4]") + "}");
+        const auto more = read("{\"arbors\":[[16],[24],[16],[24]],\"names\":[\"1\",\"9in\",\"2in\",\"3in\"],\"links\":[[\"teeth\",0,2,8,12],[\"teeth\",2,3,12,8]]," + box(3, "[0,0.3,1],[0.5,0.3,4]") + "}");
+        Rig r(*s); r.crank(true); r.run(*s, 1); r.u.touch(true, 0, 0, 16); r.run(*s, 1.3); Report a, b; r.u.report(a); r.block(*more, 128); r.u.report(b);
+        const auto turn = [](const Report& q, int i) { return double(q.frame[q.frames - 1].turn[i]) / 65536; };
+        const auto off = [](double x) { x -= std::floor(x + 0.5); return std::fabs(x) * 360; };
+        check(a.owed > 3 && std::fabs(a.owed - b.owed) < 0.2, "held for 1.3 s, then a loose gear put in: it is as far behind as it was", double(b.owed - a.owed));
+        check(off(turn(a, 0) - turn(b, 0)) < 3 && off(turn(a, 2) - turn(b, 3)) < 3, "and no wheel of it jumps, degrees", std::max(off(turn(a, 0) - turn(b, 0)), off(turn(a, 2) - turn(b, 3))));
+        r.run(*more, 0.3); r.u.report(b); check(b.owed > a.owed, "and the finger has it still", double(b.owed));
+    }
+    // 7: what another track holds is let go when the wheel has turned that far, not when an even one would have
+    {
+        const auto s = read("{\"arbors\":[[16],[16]],\"links\":[[\"clutch\",0,1,4,1,0]],\"bellows\":[{\"arbor\":1,\"to\":4,\"voices\":1,\"falls\":[[0.25,0.4,0.25]]}],\"drive\":{\"weight\":4}}");
+        Rig r(*s); r.crank(true); Unit::Note note[Unit::NOTES]; StruckNotes keys; keys.add(0, 0, false); double on = -1, off = -1; const double inc = r.clk.inc16;
+        for (long i = 0; i < 6000 * 40 && off < 0; i += 128) { r.c.struck = i ? nullptr : &keys; const int k = r.u.ahead(*s, 128, r.clk, r.c, note); for (int j = 0; j < k; ++j) (note[j].vel ? on : off) = double(i + note[j].in) * inc; r.block(*s, 128); }
+        check(on > 3.9 && std::fabs(off - on - 4) < 0.3, "behind a clutch, a breath of four steps is held for four, sixteenths", off - on);
+    }
+    // every blow is its own: a step of one height falls as the wheels stand, and no two in a bar are quite alike; the same place is always the same
+    {
+        const auto s = read("{\"arbors\":[[16],[24],[16]],\"links\":[[\"teeth\",0,1,8,12],[\"teeth\",1,2,12,8]],\"cams\":[" + cam(2, "[0,0.3],[0.25,0.3],[0.5,0.3],[0.75,0.3]") + "],\"drive\":{\"weight\":4}}");
+        const auto v = happens(*s, 16, 64), w = happens(*s, 32, 64); std::vector<double> how; for (const Event& e : v) if (e.kind == STRIKE) how.push_back(double(e.how));
+        double lo = 1e9, hi = 0; for (double x : how) { lo = std::min(lo, x); hi = std::max(hi, x); }
+        check(how.size() == 12 && hi / lo > 1.08 && hi / lo < 1.7, "twelve blows of one step are not one blow", hi / lo);
+        const Event *a = nullptr, *b = nullptr; for (const Event& e : v) if (e.kind == STRIKE && std::fabs(e.meant - 40) < 0.1) a = &e; for (const Event& e : w) if (e.kind == STRIKE && std::fabs(e.meant - 40) < 0.1) b = &e;
+        check(a && b && std::fabs(a->how - b->how) < 0.02 * a->how, "and each is the same whenever the song is there", a && b ? double(a->how - b->how) : -1);
+    }
+}
+
 int main() {
     movement();
     reviewed();
     wide();
+    readers();
     // ---- the comb gives
     const auto free = with(), held = with(",\"comb\":{\"held\":1}");
     const auto a = happens(*free, 15.9, 31.9), b = happens(*held, 16, 32);

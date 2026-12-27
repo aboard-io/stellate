@@ -151,65 +151,75 @@ struct Board {
     float power() const { float p = 0; for (const Mode& m : mode) p += m.power(); return p; }
 };
 
+// A drum: the skin, whose pitch falls as it calms; the shell and the air in it, which are the body of what one hears; and the
+// head of the hammer on it, a knock of felt or wood. The noise is what little the skin itself makes
 struct Skin {
-    static constexpr int MODES = 8;
+    static constexpr int MODES = 14, OWN = 8; // OWN: the skin's. The rest are the shell's and the knock's
     Mode mode[MODES];
-    float weight[MODES] = {}, hz = 62, tight = 0, slack = 1, slap = 0, slapBy = 0, low = 0, dull = 0.29f, grain = 1;
+    float weight[MODES] = {}, hz = 62, tight = 0, slack = 1, slap = 0, slapBy = 0, low = 0, dull = 0.29f, grain = 1, noise = 0.05f;
     uint32_t dice = 1;
     double rate = 48000;
-    void make(float f, float pad, double sr) {
-        const float at[MODES] = { 1, 1.594f, 2.136f, 2.296f, 2.653f, 2.918f, 3.156f, 3.501f };
-        const float strong[MODES] = { 1, 0.52f, 0.36f, 0.42f, 0.24f, 0.2f, 0.2f, 0.16f };
+    // BODY: how much of the shell there is, by the skin
+    void make(float f, float pad, float body, float hiss, double sr) {
+        const float at[OWN] = { 1, 1.594f, 2.136f, 2.296f, 2.653f, 2.918f, 3.156f, 3.501f };
+        const float strong[OWN] = { 1, 0.62f, 0.44f, 0.46f, 0.28f, 0.22f, 0.2f, 0.16f };
         rate = sr;
         hz = f;
-        const float open = std::clamp(0.95f * s88m::pow(70 / f, 0.35f), 0.4f, 1.1f);
-        for (int i = 0; i < MODES; ++i) {
-            const float own = open / (1 + 0.55f * float(i)), under = 0.11f / (1 + 0.3f * float(i));
+        noise = hiss;
+        const float open = std::clamp(1.25f * s88m::pow(70 / f, 0.45f), 0.4f, 1.5f);
+        for (int i = 0; i < OWN; ++i) {
+            const float own = open / (1 + 0.5f * float(i)), under = 0.2f / (1 + 0.3f * float(i));
             mode[i].tune(f * at[i], own * s88m::pow(under / own, pad), sr);
             weight[i] = strong[i];
         }
-        slack = s88m::exp(float(-1 / (0.028 * sr)));
-        slapBy = s88m::exp(float(-1 / (0.011 * sr)));
+        // (a shell is about as deep as it is wide: its air stands where the skin puts it, and no lower than a hand can hear it)
+        const float air = std::clamp(2.9f * f, 165.f, 420.f);
+        const float where[MODES - OWN] = { air, air * 1.52f, air * 2.17f, air * 4.4f, air * 7.3f, air * 11.6f };
+        const float much[MODES - OWN] = { 0.6f, 0.46f, 0.3f, 0.2f, 0.12f, 0.06f }, rings[MODES - OWN] = { 0.24f, 0.17f, 0.12f, 0.034f, 0.022f, 0.014f };
+        for (int i = 0; i < MODES - OWN; ++i) { mode[OWN + i].tune(where[i], rings[i] * (1 - 0.45f * pad), sr); weight[OWN + i] = much[i] * body; }
+        slack = s88m::exp(float(-1 / (0.036 * sr)));
+        slapBy = s88m::exp(float(-1 / (0.005 * sr)));
         // (as much noise in what can be heard, at any rate)
         dull = 1 - s88m::pow(1 - 14000 / 48000.f, float(48000 / sr));
         grain = std::sqrt(float(sr / 48000));
     }
-    // struck at `v` mm/s. A hard blow is a short one: it reaches the high modes, and stretches the skin
-    void strike(float v, uint32_t seed) {
-        const float how = std::min(1.6f, v / 400), contact = 0.0017f / (0.35f + how);
+    // struck at `v` mm/s, SPOT off its middle. A hard blow is a short one: it reaches the high modes, and stretches the skin.
+    // Near the middle the round modes sound, and further out the ones with a line across them
+    void strike(float v, float spot, uint32_t seed) {
+        const float how = std::min(1.6f, v / 400), contact = 0.0014f / (0.35f + how);
         for (int i = 0; i < MODES; ++i) {
-            const float x = TURN * mode[i].hz * contact;
-            mode[i].re += 0.62f * how * weight[i] / (1 + x * x);
+            const float x = TURN * mode[i].hz * contact, side = i == 0 ? -0.12f : i == 1 || i == 4 ? 0.5f : i % 2 ? 0.34f : -0.3f;
+            mode[i].re += 0.62f * how * weight[i] * (1 + side * spot) / (1 + x * x);
         }
         tight = std::min(1.2f, tight + how);
         if (slap <= 1e-6f) low = 0;
-        slap += 0.17f * how * how;
+        slap += noise * how * how * (1 + 0.3f * spot);
         dice = seed | 1;
     }
     float run() {
         // the skin is tighter while it is far out: the pitch starts high and falls
-        const float turn = TURN * hz * 0.75f * tight * tight / float(rate);
+        const float turn = TURN * hz * 0.55f * tight * tight / float(rate);
         const float c = 1 - turn * turn * 0.5f, s = turn;
         float out = 0;
-        for (int i = 0; i < MODES; ++i) {
-            out += mode[i].run();
-            if (tight > 1e-4f) {
-                Mode& m = mode[i];
-                const float a = m.re * c - m.im * s;
-                m.im = m.re * s + m.im * c;
-                m.re = a;
-            }
+        for (int i = 0; i < MODES; ++i) out += mode[i].run();
+        if (tight > 1e-4f) for (int i = 0; i < OWN; ++i) {
+            Mode& m = mode[i];
+            const float a = m.re * c - m.im * s;
+            m.im = m.re * s + m.im * c;
+            m.re = a;
         }
         tight *= slack;
         if (slap > 1e-6f) {
             dice = dice * 1664525u + 1013904223u;
             const float x = float(int32_t(dice)) * 4.6566e-10f;
             low += (x - low) * dull;
-            out += (x - low) * slap * grain;
+            out += low * slap * grain;
             slap *= slapBy;
         }
         return out;
     }
+    // which way it stands, -1 to 1, and how far
+    float bows() const { const float p = std::sqrt(mode[0].power()); return p > 1e-6f ? mode[0].im / p : 0; }
     void rest() {
         for (Mode& m : mode) m.rest();
         if (tight < 1e-6f) tight = 0;
@@ -218,17 +228,19 @@ struct Skin {
     // n samples on, at once: the falling pitch adds up to a turn that can be known
     void skip(double n) {
         n = std::max(0., n);
-        const float left = s88m::exp(float(-n / (0.028 * rate)));
-        const float turned = TURN * hz * 0.75f * tight * tight * (1 - left * left) / (1 - slack * slack) / float(rate);
+        const float left = s88m::exp(float(-n / (0.036 * rate)));
+        const float turned = TURN * hz * 0.55f * tight * tight * (1 - left * left) / (1 - slack * slack) / float(rate);
         const float c = s88m::cos(turned), s = s88m::sin(turned);
-        for (Mode& m : mode) {
+        for (int i = 0; i < MODES; ++i) {
+            Mode& m = mode[i];
             m.skip(n, rate);
+            if (i >= OWN) continue;
             const float a = m.re * c - m.im * s;
             m.im = m.re * s + m.im * c;
             m.re = a;
         }
         tight *= left;
-        slap *= s88m::exp(float(-n / (0.011 * rate)));
+        slap *= s88m::exp(float(-n / (0.005 * rate)));
     }
     float power() const { float p = slap * slap; for (const Mode& m : mode) p += m.power(); return p; }
     void still() { for (Mode& m : mode) m.re = m.im = 0; tight = slap = low = 0; }
@@ -259,12 +271,11 @@ struct Struck {
         for (int i = 0; i < 6; ++i) add(hz * at[i], rings[i] * (1 - 0.6f * pad) * s88m::pow(620 / hz, 0.4f), strong[i] * 1.5f, sr);
         contact = 0.0003f;
     }
-    // (no two blows are quite alike: each mode has a little more or less of this one)
-    void strike(float v, uint32_t dice) {
+    // (where the head lands, some modes have a line that stands still, and have less)
+    void strike(float v, float spot) {
         const float how = std::min(1.6f, v / 400), soft = contact / (0.35f + how);
         for (int i = 0; i < used; ++i) {
-            dice = dice * 1664525u + 1013904223u;
-            const float x = TURN * mode[i].hz * soft, own = 1 + 0.16f * float(int32_t(dice)) * 4.6566e-10f;
+            const float x = TURN * mode[i].hz * soft, own = 1 + 0.4f * spot * s88m::sin(1.9f * float(i) + 0.6f);
             mode[i].re += 0.36f * how * own * weight[i] / (1 + x * x);
         }
     }
@@ -300,29 +311,31 @@ struct Hiss {
     void still() { left = low = high = 0; }
 };
 
-// PLATES: a cymbal, a pair of hats, a tambourine's jingles, a cowbell. Many modes with no order between them, and what is too dense
-// to be modes is noise. A hard blow wakes the high ones, and they come a moment after the low, as the energy climbs through the metal
+// PLATES: a cymbal, a pair of hats, a tambourine's jingles, a cowbell. Many modes with no order between them: the sound is
+// theirs, and the noise under it is a breath. A hard blow wakes the high ones, and they come a moment after the low, as the
+// energy climbs through the metal
 struct Plate {
-    static constexpr int MODES = 24;
+    static constexpr int MODES = 44;
     Mode mode[MODES];
-    float weight[MODES] = {}, contact = 0.0002f, wash = 0.3f, opens = 1, bloom = 0, shut = 1, climb = 0.99f, bang = 1;
+    float weight[MODES] = {}, contact = 0.0002f, wash = 0.3f, bloom = 0, shut = 1, climb = 0.99f, bang = 1;
     int used = 0;
     bool choked = false;
     Hiss hiss;
     void add(float f, float t60, float w, double sr) { if (used < MODES && f < 17000 && f < 0.45f * float(sr)) { mode[used].tune(f, t60, sr); weight[used++] = w; } }
-    // N modes from LO to HI Hz, RING seconds for the lowest
-    void cymbal(float lo, float hi, int n, float ring, float noise, float pad, double sr) {
+    // N modes from LO to HI Hz, RING seconds for the lowest, which die sooner the higher they are (FALL). NOISE: how much, and AIR:
+    // how long. PING: more of the modes about this many Hz, which a stick wakes
+    void cymbal(float lo, float hi, int n, float ring, float fall, float noise, float air, float ping, float pad, double sr) {
         clear();
         uint32_t d = uint32_t(lo * 7919) | 1;
         for (int i = 0; i < n; ++i) {
             d = d * 1664525u + 1013904223u;
             const float x = (float(i) + 0.8f * float(d >> 8) / 16777216.f) / float(n);
-            const float f = lo * s88m::pow(hi / lo, x);
-            add(f, ring * s88m::pow(lo / f, 0.35f) * (1 - 0.94f * pad), 0.34f / std::sqrt(float(n)) * (0.7f + 0.6f * float((d >> 4) & 255) / 255), sr);
+            const float f = lo * s88m::pow(hi / lo, x), near = ping > 0 ? s88m::log2(f / ping) : 0, own = 0.7f + 0.6f * float((d >> 4) & 255) / 255;
+            add(f, ring * s88m::pow(lo / f, fall) * (1 - 0.94f * pad), 0.5f / std::sqrt(float(n)) * own * (ping > 0 ? 0.45f + 1.5f / (1 + 5 * near * near) : 1), sr);
         }
-        hiss.make(std::max(1800.f, lo * 5), 15000, ring * 0.42f * (1 - 0.95f * pad), sr);
+        hiss.make(std::max(2500.f, lo * 6), 9500, air * (1 - 0.8f * pad), sr);
         wash = noise;
-        climb = s88m::exp(float(-1 / (0.006 * sr)));
+        climb = s88m::exp(float(-1 / (0.004 * sr)));
         shut = s88m::exp(float(-1 / (0.012 * sr)));
         bang = std::sqrt(float(sr / 48000));
     }
@@ -331,21 +344,22 @@ struct Plate {
         const float at[6] = { 1, 1.48f, 2.73f, 3.9f, 5.12f, 6.7f }, strong[6] = { 0.9f, 1, 0.35f, 0.3f, 0.2f, 0.14f }, rings[6] = { 0.34f, 0.28f, 0.14f, 0.1f, 0.08f, 0.06f };
         for (int i = 0; i < 6; ++i) add(hz * at[i], rings[i] * (1 - 0.7f * pad), strong[i], sr);
         hiss.make(2500, 9000, 0.012f, sr);
-        wash = 0.05f;
+        wash = 0.02f;
         contact = 0.00025f;
         shut = s88m::exp(float(-1 / (0.012 * sr)));
         bang = std::sqrt(float(sr / 48000));
     }
-    void strike(float v, uint32_t dice) {
+    void strike(float v, float spot, uint32_t dice) {
         const float how = std::min(1.6f, v / 400), soft = contact / (0.35f + how);
         choked = false;
+        // (nearer the edge there is more of the low ones, nearer the bell more of the high)
         for (int i = 0; i < used; ++i) {
-            dice = dice * 1664525u + 1013904223u;
-            const float x = TURN * mode[i].hz * soft, own = 1 + 0.3f * float(int32_t(dice)) * 4.6566e-10f;
+            const float x = TURN * mode[i].hz * soft, up = 2 * float(i) / float(used) - 1;
+            const float own = (1 - 0.28f * spot * up) * (1 + 0.45f * spot * s88m::sin(2.3f * float(i) + 0.4f));
             mode[i].re += 0.5f * how * own * weight[i] / (1 + x * x);
         }
         hiss.dice = dice | 1;
-        bloom += wash * how * (0.5f + 0.5f * how) * bang;
+        bloom += wash * how * (0.4f + 0.6f * how) * (1 + 0.3f * spot) * bang;
     }
     float run() {
         // (what a blow gave the noise goes over to it, a little at a time)
@@ -362,21 +376,26 @@ struct Plate {
     void clear() { used = 0; for (Mode& m : mode) m = Mode {}; hiss = Hiss {}; bloom = 0; contact = 0.0002f; climb = 0; choked = false; }
 };
 
-// A reed of the bellows: a tongue that the wind opens and shuts, so a wave with an edge, and a soft one when there is little wind
+// A reed of the bellows: a tongue that the wind opens and shuts, so a wave with an edge, and a soft one when there is little wind.
+// Its board comes down when it is shut: the wind runs out, the reed goes dull, and up a hair, as a reed does with less on it
 struct Reed { // (the train pumps the air: where it stands, the wind runs out)
-    float at = 0, step = 0, wind = 0, goal = 0, low = 0, soft = 0.1f;
-    // GLIDE: how fast the wind follows; FLOW: what the pump gives of it, 0 to 1
-    float run(float glide, float flow) {
-        wind += (goal * flow - wind) * glide;
-        if (wind < 1e-5f && goal * flow < 1e-5f) { wind = low = 0; return 0; }
-        at += step;
+    float at = 0, step = 0, wind = 0, goal = 0, low = 0, round = 0, soft = 0.1f;
+    // GLIDE, EBB: how fast the wind comes, and goes; FLOW: what the pump gives of it, 0 to 1
+    float run(float glide, float ebb, float flow) {
+        const float to = goal * flow;
+        wind += (to - wind) * (to > wind ? glide : ebb);
+        if (wind < 1e-5f && to < 1e-5f) { wind = low = round = 0; return 0; }
+        const float by = step * (1.003f - 0.004f * wind);
+        at += by;
         if (at >= 1) at -= 1;
         // (the edge rounded over a sample either side)
         float v = 2 * at - 1;
-        if (at < step) { const float x = at / step; v -= x + x - x * x - 1; }
-        else if (at > 1 - step) { const float x = (at - 1) / step; v -= x * x + x + x + 1; }
-        low += (v - low) * soft * (0.4f + 0.6f * wind);
-        return low * wind;
+        if (at < by) { const float x = at / by; v -= x + x - x * x - 1; }
+        else if (at > 1 - by) { const float x = (at - 1) / by; v -= x * x + x + x + 1; }
+        const float open = soft * (0.25f + 0.75f * wind);
+        low += (v - low) * open;
+        round += (low - round) * open;
+        return round * wind;
     }
 };
 

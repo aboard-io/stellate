@@ -8,13 +8,15 @@ namespace fourth {
 
 constexpr int ARBORS = 40, DISCS = 1, PINS = 128, TONGUES = 49, CAMS = 8, FALLS = 16, BELLOWS = 2, REEDS = 4;
 constexpr int DRUM = TONGUES;            // a lane past the tongues: a hammer's blow
+constexpr double QUICK = 16;             // the most turns of an arbor for one of the first: a turn a sixteenth
 constexpr int SEEN = 16;                 // times a release that the movement is kept for the picture
 
 struct Pin { float turn = 0, high = 0.2f, len = 0.05f; int16_t lane = 0, id = 0; };       // len: how much of a turn, for another instrument. id: its place in the song's list
 struct Disc { int arbor = -1, pins = 0; Pin pin[PINS]; };                                // pins by where they are
 struct Fall { float turn = 0, high = 0.2f, len = 0.25f; int16_t id = 0; };               // len: how much of a turn a bellows is held up
-struct Cam { int arbor = -1, falls = 0; float spring = 1; Fall fall[FALLS]; };
-struct Bellow { int arbor = -1, falls = 0; Fall fall[FALLS]; };
+// NAME: whose it is, so that it is known again when the plate is another (Train::graft)
+struct Cam { int arbor = -1, falls = 0; float spring = 1; Fall fall[FALLS]; uint32_t name = 0; };
+struct Bellow { int arbor = -1, falls = 0; Fall fall[FALLS]; uint32_t name = 0; };
 struct Rod { int arbor = -1; float when = 0; };                                          // a pin off the middle, and the rod that it draws
 enum LinkKind : uint8_t { NONE, TEETH, CHAIN, CROSS, ADDER, OVAL, CLUTCH };
 // how an arbor is driven. In the order they are: a link's drivers come before what it drives
@@ -31,6 +33,7 @@ inline bool ways(LinkKind k) { return k == CROSS || k == OVAL || k == CLUTCH; }
 struct Works {
     int arbors = 1, links = 0;
     float weighs[ARBORS] = {};           // each arbor's inertia, force mm s2
+    uint32_t name[ARBORS] = {};
     Link link[ARBORS];
     Disc disc[DISCS];
     Cam cam[CAMS];
@@ -43,6 +46,7 @@ struct Works {
     double wheel = 0.002;                // the flywheel's mass at that rim
     // made of the above by plan(), off the audio thread
     double rate[ARBORS] = {};            // turns of each arbor for one of the first, over a long time
+    int8_t from[ARBORS] = {};            // what drives it, or -1
     bool even[ARBORS] = {};              // it turns evenly: no cross, oval or clutch before it
     double loss = 0, whole = 0, rubs = 0, early = 0; // the escapement's damping; the train's mass at the rim, and its friction there; releases it goes before the song, for its flywheel
     static constexpr int WAVE = 100;     // points in two releases
@@ -50,13 +54,15 @@ struct Works {
     void plan();
 };
 
-// LIFTED: the comb took the tongue off its pin. RATTLE: the hammer's bounce. BREATH, SHUT: a bellows is up, and down
-enum Kind : uint8_t { TOUCH, LIFTED, PLUCK, MISS, STRIKE, RATTLE, BREATH, SHUT };
+// LIFTED: the comb took the tongue off its pin. RATTLE: the hammer's bounce. BREATH, SHUT: a bellows is up, and down.
+// OVER: a pin's or a hammer's note has lasted as long as it is written, for an instrument that holds it
+enum Kind : uint8_t { TOUCH, LIFTED, PLUCK, MISS, STRIKE, RATTLE, BREATH, SHUT, OVER };
 struct Event {
     double at = 0;                       // releases from the start of the song
     double meant = 0;                    // where it stands on an even wheel
     float how = 0;                       // PLUCK: mm. MISS: mm it was short by. STRIKE, RATTLE: mm/s. BREATH: 0 to 1
-    float len = 1;                       // PLUCK, BREATH: sixteenths it is meant to last
+    float spot = 0;                      // STRIKE: where the head lands, -1 to 1 of its play
+    uint32_t key = 0;                    // PLUCK, STRIKE, BREATH: what the OVER or the SHUT that ends it has too
     uint32_t dice = 0;                   // the same one every time the song is there
     int16_t pin = 0, lane = 0;           // its place in the song's list; the tongue
     uint8_t wheel = 0;                   // which disc, cam or bellows
