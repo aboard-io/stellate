@@ -324,7 +324,7 @@ int voicesWanted(const Song& s, const std::string& key) {
         }
         for (const auto& l : tr.layers) layers = std::max(layers, in(l.patch) * numVoices);
         for (const auto& sd : tr.sounds) for (const auto& l : sd.layers) layers = std::max(layers, in(l.patch) * numVoices);
-        total += notes + layers + most * numGhosts;
+        total += notes + layers + (notes < numVoices ? most * numGhosts : 0); // (of 32 the quietest is as good as gone)
     }
     return std::min(maxVoices, total);
 }
