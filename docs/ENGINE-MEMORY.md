@@ -97,7 +97,7 @@ The peak was the problem on old phones: River went to 60 MB and Karaoke Mall gre
 | --- | ---: | ---: | ---: |
 | River | 60.0 | 45.6 | 35.8 |
 | Karaoke Mall | 64.6, in 80 | 44.3 | 35.4 |
-| CITY POP (a band) | 95.9, in 112 | 64.0 | 41.2 |
+| CITY POP (a band) | 75.7, in 112 | 64.0 | 41.2 |
 
 Most of the peak was not sound. The engine tries out whether a thing fits before it makes it, by taking the blocks and
 giving them back. It now looks first at the free piece at the end of the heap. "64.0" in the tables means that such a trial
