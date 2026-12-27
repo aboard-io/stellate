@@ -782,7 +782,19 @@ function up() {
 
 // ---- the search
 let wait = 0;
+// (what the first letter would wait for is made as the field is taken, a piece at a time: what is read of each thing, then the menus' names)
+let warmed = 0;
+const warm = () => {
+  clearTimeout(warmed);
+  warmed = setTimeout(() => {
+    if (words) return;
+    B.search('a');
+    warmed = setTimeout(() => W.S88Menu.of(''), 30);
+  }, 150);
+};
+field.addEventListener('focus', warm);
 field.addEventListener('input', () => {
+  clearTimeout(warmed);
   pointAt(null);
   clearTimeout(wait);
   wait = setTimeout(() => {

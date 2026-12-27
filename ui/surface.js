@@ -552,8 +552,9 @@ function toWorld(hash) {
     await travel(id);
     // (it sets out in the next frame or the one after)
     const frame = () => new Promise(requestAnimationFrame), map = theMap();
+    let n = 0;
     await frame();
-    do await frame(); while (map?.model.moving);
+    do await frame(); while (map?.model.moving || mapped() && !app.state.front && !camera() && ++n < 30);
   };
   const travel = id => {
     if (eye) return app.goTo(`#/at/${encodeURIComponent(id)}?eye=${eye.x},${eye.y},${eye.wide * innerWidth}`);

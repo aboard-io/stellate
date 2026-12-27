@@ -228,7 +228,7 @@
 }
 
 /* ---- FURNACE (ui/kit/fx-furnace.js): a curve is held anywhere on it, and its ball shows where it stands */
-.ff:has(.fn-tabs) .ff-main { flex: 1 1 100% }
+.ff:has(.fn-tabs) .ff-main { flex: 1 1 100%; grid-auto-rows: max-content; grid-template-rows: max-content }
 .ff:has(.fn-tabs) .ff-pic { height: clamp(300px, 46dvh, 460px) }
 .fs .fn-box { fill: var(--pl-up); stroke: var(--pl-line); stroke-width: 1 } .fs .fn-box.chosen { stroke: var(--pl-ink); stroke-width: 2 }
 .fs .fn-wire { stroke: #a2a9ad; stroke-width: 2 } .fs .fn-tip { fill: #7d868b }
