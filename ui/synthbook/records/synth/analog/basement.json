@@ -107,7 +107,7 @@
   "history": {
     "text": [
       {
-        "say": "Roland launched the SH-101 in 1982: one oscillator, with a sub of one or two octaves made from the same circuit, so that it cannot go out of tune with it.",
+        "say": "The machine it follows was sold from 1982: one oscillator, with a sub of one or two octaves made from the same circuit, so that it cannot go out of tune with it.",
         "sure": "told",
         "from": [
           0
@@ -124,13 +124,13 @@
     "sources": [
       {
         "by": "Wikipedia",
-        "title": "Roland SH-101",
+        "title": "An article on the machine",
         "year": 2026,
         "where": "en.wikipedia.org"
       },
       {
         "by": "Computer Music",
-        "title": "Roland SH-101",
+        "title": "An article on the machine",
         "year": 2017,
         "where": "pressreader.com"
       }

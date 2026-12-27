@@ -169,6 +169,8 @@ A Harp answers what sounds near it at its strings’ fundamentals. Each string l
 its vibration every sample and takes in at most that much from the room. At full HEARS the combined answer
 returns at most three quarters of the strongest sound that arrived. A wired signal still drives the bridge directly.
 
+**A room.** Several tracks can each play their own thing on one Table, heard by near microphones and a pair: docs/ROOM.md.
+
 **Water.** Choose Pour water on a thing to pour 20 grams there at the start of each round.
 With the song stopped, setting or moving the pour wets the spot immediately.
 The water stays over that spot when you move the thing. The highest solid beneath it gets wet.

@@ -1,0 +1,116 @@
+{
+  "id": "table/slide",
+  "sentence": "A rack, a pinion and a pair of lungs, for an instrument that never says where its notes are.",
+  "chain": {
+    "makes": "Air through lips, from a bellows",
+    "shapes": "A rack and a pinion, and the time there is",
+    "stands": "Beside a trombone, its boom over the glass"
+  },
+  "play": {
+    "how": "It has to know the next note to be there in time. From a track's keys it learns it when you do, and one hears that.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        46,
+        4
+      ],
+      [
+        4,
+        53,
+        4
+      ],
+      [
+        8,
+        50,
+        4
+      ],
+      [
+        12,
+        41,
+        4
+      ]
+    ]
+  },
+  "question": "Can you hear which notes are far apart?",
+  "defines": [
+    {
+      "what": "Quick",
+      "listen": "The notes stand where they are, with nothing between them.",
+      "remove": {
+        "set": "QUICK",
+        "to": 0
+      },
+      "then": "Every note is on its way.",
+      "measure": {
+        "of": "how much of a note is off its pitch",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Loose",
+      "listen": "It runs past the place and swings back into it.",
+      "remove": {
+        "set": "LOOSE",
+        "to": 0
+      },
+      "then": "It stops dead.",
+      "measure": {
+        "of": "how far it swings past",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Its age",
+      "listen": "New, it is there on the beat. Put Worn up, and it comes late and beside the place.",
+      "remove": {
+        "set": "WORN",
+        "to": 0
+      },
+      "then": "It is as it was made.",
+      "measure": {
+        "of": "how far it is off the beat",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "After supper",
+      "why": "It takes the long way to every note."
+    },
+    {
+      "name": "A trail of oil",
+      "why": "Slow, loose, and sure of itself."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/trombone",
+      "why": "What it was made for."
+    },
+    {
+      "id": "table/bow",
+      "why": "The other one that has to be somewhere."
+    }
+  ],
+  "history": "A machine played a trombone in a fairground organ by opening another pipe for each note. This one does it the hard way.",
+  "care": "The rack wants oil every hundred miles.",
+  "near": {
+    "at": [
+      22,
+      140,
+      0
+    ],
+    "wide": 74,
+    "high": 96,
+    "from": 25,
+    "down": 10,
+    "phone": {
+      "wide": 56
+    }
+  }
+}

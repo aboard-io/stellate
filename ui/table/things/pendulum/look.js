@@ -22,14 +22,14 @@ S88TableLook('pendulum', {
   },
   draw(P, t) {
     const wide = Math.max(0.03, t.told.length > 2 ? t.eased(2) : t.v('SWING') / 100), most = (0.08 + 0.34 * wide), phase = t.told.length ? t.goes(0, 1) : 0, a = most * Math.cos(phase * T), steps = [0, 1, 2, 3, 4, 6, 8, 12, 16][t.v('KEEPS')], secs = steps ? 1 / Math.max(0.05, t.told[1] || 0.5) : t.v('LENGTH');
-    P.part('base', 'wood', 'walnut'); P.part('rail', 'metal', 'steel'); P.part('posts', 'wood', 'walnut');
-    P.in({ y: PIVOT, tip: a }, () => { P.part('rod', 'metal', 'steel'); P.part('bob', 'metal', 'brass', { y: -LONG }); P.part('weight', 'enamel', 'blue', { y: 3 + 7 * Math.max(0, Math.min(1, Math.log2(Math.max(0.4, secs) / 0.4) / 3.4)) }); });
+    P.part('base', 'walnut'); P.part('rail', 'springSteel'); P.part('posts', 'walnut');
+    P.in({ y: PIVOT, tip: a }, () => { P.part('rod', 'springSteel'); P.part('bob', 'brass', null, { y: -LONG }); P.part('weight', 'enamel', 'blue', { y: 3 + 7 * Math.max(0, Math.min(1, Math.log2(Math.max(0.4, secs) / 0.4) / 3.4)) }); });
     const reach = Math.sin(most) * LONG + BOB * 0.98, y = PIVOT - Math.cos(most) * LONG;
     for (const [s, id, told] of [[1, 'STRIKES', 3], [-1, 'OTHER', 4]]) {
       const o = LIKE[t.v(id)], hit = t.still ? 0 : t.eased(told); if (!o) continue; const [what, m, c, size] = o;
       P.in({ turn: s < 0 ? Math.PI : 0 }, () => P.in({ x: reach + 0.12 * hit * Math.sin(t.secs * 60), y }, () => {
-        P.part(what, m, c, { size: size ? [5, size, size] : 1, how: [hit] }); if (what === DRUM) P.part('head', 'skin', 'paper', { size: [5, size, size], how: [hit, size, 1] });
-        const at = what === 'plate' ? 0.6 : what === 'bar' ? 0.5 : 2.2, low = size || (what === 'block' ? 2.3 : what === 'bar' ? 4.5 : 2.8); P.part('stand', 'metal', 'steel', { x: at, y: 2.4 - y, size: [1, y - low - 2.3, 1] }); P.part('shoe', 'metal', 'brass', { x: at, y: 2.2 - y });
+        P.part(what, m, c, { size: size ? [5, size, size] : 1, how: [hit] }); if (what === DRUM) P.part('head', 'calfskin', null, { size: [5, size, size], how: [hit, size, 1] });
+        const at = what === 'plate' ? 0.6 : what === 'bar' ? 0.5 : 2.2, low = size || (what === 'block' ? 2.3 : what === 'bar' ? 4.5 : 2.8); P.part('stand', 'springSteel', null, { x: at, y: 2.4 - y, size: [1, y - low - 2.3, 1] }); P.part('shoe', 'brass', null, { x: at, y: 2.2 - y });
       }));
       P.light(s * (reach + 2), y, 0, 9, 'sound', hit * 0.4);
     }

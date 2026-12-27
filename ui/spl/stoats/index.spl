@@ -1,0 +1,66 @@
+# @title The book of STOATS
+# @about The order of its families, the groups they are in, and the kits mixed from several.
+# A family is a script beside this one. kits: the sound of each drum, "a kit of the library: its drum". Write a family's name into families,
+# or nobody will find it (docs/STOATS.md).
+let book = {
+  groups: {
+    first: "Start here", back: "The backbeat and its parents", city: "Loops and samplers",
+    club: "On the dance floor", islands: "The Caribbean and Latin America", africa: "Africa",
+    world: "Other ways to count",
+  },
+  families: [
+    "blocks", "fills", "rock", "soul", "funk", "blues", "jazz", "hiphop", "trap", "breaks", "house", "techno",
+    "garage", "disco", "reggae", "cuba", "brazil", "latin", "afrobeat", "westafrica", "middleeast", "india",
+    "marches", "odd",
+  ],
+  kits: {
+    hands: {
+      kick: "Hand drum kit, model: CAJON", snare: "Hand drum kit, model: CONGA SLAP",
+      clap: "Samba kit, model: CLAPS", hat: "Hand drum kit, sampled: SHAKER",
+      open: "Hand drum kit, sampled: TAMBOURINE", tom: "Hand drum kit, sampled: TUMBA",
+      rim: "Hand drum kit, sampled: CLAVES", bell: "Hand drum kit, sampled: AGOGO",
+    },
+    salsa: {
+      kick: "Jazz kit, sampled: 0", snare: "Salsa kit, model: CONGA SLAP", clap: "Samba kit, model: CLAPS",
+      hat: "Salsa kit, model: GUIRO SHORT", open: "Salsa kit, model: GUIRO LONG",
+      tom: "Hand drum kit, sampled: CONGA", rim: "Hand drum kit, sampled: CLAVES", bell: "Salsa kit, model: BELL",
+    },
+    shell: {
+      kick: "Jazz kit, sampled: 0", snare: "Salsa kit, model: CONGA SLAP", clap: "Samba kit, model: CLAPS",
+      hat: "Salsa kit, model: GUIRO SHORT", open: "Salsa kit, model: GUIRO LONG",
+      tom: "Hand drum kit, sampled: CONGA", rim: "Hand drum kit, sampled: CLAVES", bell: "Salsa kit, model: SHELL",
+    },
+    samba: {
+      kick: "Samba kit, model: SURDO", snare: "Standard kit, sampled: 1", clap: "Samba kit, model: CLAPS",
+      hat: "Samba kit, model: SHAKER", open: "Samba kit, model: CUICA", tom: "Samba kit, model: SURDO HIGH",
+      rim: "Hand drum kit, sampled: BONGO", bell: "Samba kit, model: AGOGO",
+    },
+    west: {
+      kick: "World kit, model: DJEMBE", snare: "Hand drum kit, model: CONGA SLAP", clap: "Samba kit, model: CLAPS",
+      hat: "Hand drum kit, sampled: CABASA", open: "Hand drum kit, sampled: TAMBOURINE",
+      tom: "Hand drum kit, sampled: CONGA", rim: "World kit, sampled: WOODBLOCK",
+      bell: "Hand drum kit, sampled: AGOGO",
+    },
+    darbuka: {
+      kick: "World kit, sampled: DARBUKA", snare: "World kit, model: DARBUKA", clap: "Samba kit, model: CLAPS",
+      hat: "World kit, model: RIQ", open: "World kit, sampled: FINGER CYMBALS",
+      tom: "World kit, sampled: FRAME DRUM", rim: "World kit, sampled: DARBUKA TEK",
+      bell: "World kit, model: TRIANGLE",
+    },
+    tabla: {
+      kick: "Tabla kit, model: GE", snare: "Tabla kit, model: KE", clap: "Dhol kit, model: CLAPS",
+      hat: "Tabla kit, model: TE", open: "Tabla kit, model: TIN", tom: "Tabla kit, model: TUN",
+      rim: "Tabla kit, model: NA", bell: "Dhol kit, model: SLEIGH BELLS",
+    },
+    dhol: {
+      kick: "Dhol kit, model: DAGGA", snare: "Dhol kit, model: BOTH", clap: "Dhol kit, model: CLAPS",
+      hat: "Dhol kit, model: SLEIGH BELLS", open: "Dhol kit, model: DAGGA SHUT", tom: "Dhol kit, model: TILLI TWICE",
+      rim: "Dhol kit, model: TILLI", bell: "Dhol kit, model: TILLI RIM",
+    },
+    mridangam: {
+      kick: "Mridangam kit, model: THOM", snare: "Mridangam kit, model: THA", clap: "Dhol kit, model: CLAPS",
+      hat: "Mridangam kit, model: KI", open: "Mridangam kit, model: CHAPU", tom: "Mridangam kit, model: DHIN",
+      rim: "Mridangam kit, model: NAM", bell: "Mridangam kit, model: THI",
+    },
+  },
+}

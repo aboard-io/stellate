@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const FOLDER = path.join(root, 'ui/table/things'), WOOD = 'src/stellate88/table';
+const MATERIALS = JSON.parse(fs.readFileSync(path.join(root, 'ui/table/materials.json'), 'utf8')).materials, FOLDER = path.join(root, 'ui/table/things'), WOOD = 'src/stellate88/table';
 const CURVES = ['linear', 'exp', 'choice'], HANDLES = ['up', 'across'];
 /** the solids a thing is made of for the others, and what is said of each (ui/table/solid.js) */
 export const SOLIDS = { box: ['X', 'Y', 'LOW', 'W', 'D', 'H'], cylinder: ['X', 'Y', 'LOW', 'R', 'H'], sphere: ['X', 'Y', 'LOW', 'R'], capsule: ['X', 'Y', 'LOW', 'R', 'LONG'] };
@@ -27,7 +27,7 @@ const words = line => [...line.matchAll(/"([^"]*)"|(\S+)/g)].map(m => (m[1] ?? m
 /** thing.spl read: { thing, wrong: [what is the matter] } */
 export function parse(text, name = '') {
   const t = { id: '', v: 1, title: '', about: '', dials: [], groups: [], ins: [], outs: [], belt: false, prints: false,
-    one: false, handles: [], presets: [], when: {}, main: '', native: '', price: null, size: null, grams: null, of: '', solids: [], made: [], moves: [], bodies: [], gear: null, pins: false };
+    one: false, handles: [], presets: [], when: {}, main: '', native: '', price: null, size: null, grams: null, of: '', solids: [], stuffs: [], moves: [], bodies: [], gear: null, pins: false };
   const wrong = [], rests = {};
   const dial = id => t.dials.find(d => d.id === id);
   text.split('\n').forEach((raw, n) => {
@@ -65,7 +65,7 @@ export function parse(text, name = '') {
         for (let j = 0; j < n_; ++j) for (let i = 0; i < m; ++i) { const p = q.slice(); if (cut) { p[1] = r(q[1] + q[4] * ((i + 0.5) / m - 0.5)); p[2] = r(q[2] + q[5] * ((j + 0.5) / n_ - 0.5)); p[4] = r(q[4] / m); p[5] = r(q[5] / n_); } own.parts.push(p); own.made.push(of); own.shaped = true; }
         return; }
       if (whose) { if (!whose.shaped) { whose.parts.push(q); whose.made.push(of); } /* (or it has its own parts, and then they say what falls) */ whose.solids |= 1n << BigInt(t.solids.length); if (whose.grain < 0) say('a piece is of a body that breaks'); }
-      t.made.push(of); if (moves) t.moves.push(t.made.length - 1); // (it is no solid of the engine's: the thing leads a body there, Bodies::faces)
+      t.stuffs.push(of); if (moves) t.moves.push(t.stuffs.length - 1); // (it is no solid of the engine's: the thing leads a body there, Bodies::faces)
       if (q[3] < 0) say('a solid stands on the table, not in it'); if (q.slice(4, n + 1).some(v => !(v > 0))) say('a solid has some size');
       if (rim) { if (!t.gear) say('a solid stands at the rim of a gear: say gear first'); (t.gear?.rim || []).push(t.solids.length); }
       t.solids.push(q);
@@ -94,6 +94,10 @@ export function parse(text, name = '') {
     else if (w === 'takes') { // takes WHAT "Name" LO HI "unit" "hint": what can be put in, on or through it, and how much of it there can be. In the engine's order too
       (t.takes ||= []).push({ what: a[0], name: a[1], lo: num(2), hi: num(3), unit: a[4] || '', hint: a[5] || '' }); (t.lays ||= []).push(a[0]);
       if (!a[1] || !(num(3) > num(2)) || num(3) > 127) say('takes WHAT "Name" LO HI "unit" "hint", HI 127 at the most');
+    }
+    else if (w === 'made') { // made PART "Name" HOW-MANY USUAL OTHER ...: a part that can be of another material (ui/table/materials.json), and how many there are of it, each for itself. In the engine's order (Put::of)
+      (t.made ||= []).push({ part: a[0], name: a[1], many: num(2), of: a.slice(3) }); if (!a[1] || !(num(2) >= 1) || a.length < 5) say('made PART "Name" HOW-MANY USUAL OTHER ...');
+      for (const m of a.slice(3)) if (!MATERIALS[m]) say(`made ${a[0]}: there is no material ${m}`);
     }
     else if (w === 'roll') t.roll = true; // it plays a roll of paper by itself (Put::roll)
     else if (w === 'wears') t.wears = true; // it can be ruined and mended (Put::worn)
@@ -184,8 +188,8 @@ export function check(name) {
     }
   }
   // ---- a whole table to start from, if it brings one
-  const table = read(here('start.json'));
-  if (table) try { const all = names(); for (const q of [JSON.parse(table)].flat()) { if (!q.id || !q.name) say('start.json has an id and a name'); for (const x of q.things || []) if (!all.includes(x.kind)) say(`start.json puts ${x.kind} on the table, which there is not`); if (!(q.things || []).some(x => x.kind === name)) say(`start.json has no ${name} in it`); } } catch (e) { say('start.json does not read: ' + e.message); }
+  const tables = ['start.json', ...more(name)].map(f => read(here(f))).filter(Boolean);
+  for (const table of tables) try { const q = JSON.parse(table), all = names(); if (!q.id || !q.name) say('start.json has an id and a name'); for (const x of q.things || []) if (!all.includes(x.kind)) say(`start.json puts ${x.kind} on the table, which there is not`); if (!(q.things || []).some(x => x.kind === name)) say(`start.json has no ${name} in it`); } catch (e) { say('start.json does not read: ' + e.message); }
   // ---- its half of the engine
   if (t.native) {
     const file = `${WOOD}/${upper(t.native)}.h`, c = read(path.join(root, file));
@@ -193,7 +197,7 @@ export function check(name) {
     else {
       if (!/^\/\/.*\n(\/\/.*\n)*/.exec(c)?.[0].includes('SPL')) say(`${file} does not begin by saying why it is not in SPL`);
       if (t.prints !== /\bw\.hit\(/.test(c)) say(t.prints ? `it says prints, and ${file} never calls hit()` : `${file} calls hit(), and thing.spl does not say prints`);
-      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Bodies\.h|Matter\.h|Materials\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|Swing\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
+      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Bodies\.h|Matter\.h|Materials\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|Swing\.h|Rough\.h|Player\.h|Tubes\.h|Wires\.h|ClavStrings\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
       for (const bad of ['rand(', 'std::random', 'time(', 'steady_clock']) if (new RegExp('\\b' + bad.replace('(', '\\(')).test(c)) say(`${file} uses ${bad}: chance comes from World::dice, so a take is the same twice`);
     }
   }
@@ -220,6 +224,7 @@ function wordsForTable(things, starts, way) {
     for (const [i, group] of t.groups.entries()) group[0] = say('group-' + i, group[0]);
     for (const [i, preset] of t.presets.entries()) preset.push(say('preset-' + i, preset[0]));
     for (const q of t.takes || []) for (const key of ['name', 'unit', 'hint']) q[key] = say('takes-' + q.what + '-' + key, q[key]);
+    for (const q of t.made || []) q.name = say('made-' + q.part.toLowerCase(), q.name);
     for (const d of t.dials) {
       const base = 'dial-' + d.id.toLowerCase() + '-';
       for (const key of ['name', 'unit', 'hint']) d[key] = say(base + key, d[key]);
@@ -228,7 +233,7 @@ function wordsForTable(things, starts, way) {
   }
   lines.push('', '# Whole tables');
   for (const p of starts) p.name = word('start-' + p.id, p.name);
-  const row = ({ made, moves, of: _, bodies, ...t }) => '  ' + js(made && bodies.length ? { ...t, bodies: bodies.map(b => [b.name, ...b.parts]), ...(bodies.some(b => b.grain >= 0) ? { breaks: true } : {}) } : t).replace(/"@(tablething-[a-z0-9_-]+)"/g, "msg('$1')") + ',';
+  const row = ({ stuffs: _s, moves: _m, of: _, bodies, ...t }) => '  ' + js(bodies?.length ? { ...t, bodies: bodies.map(b => [b.name, ...b.parts]), ...(bodies.some(b => b.grain >= 0) ? { breaks: true } : {}) } : t).replace(/"@(tablething-[a-z0-9_-]+)"/g, "msg('$1')") + ',';
   const data = way + `(function () {
 'use strict';
 const root = typeof window !== 'undefined' ? window : globalThis;
@@ -245,10 +250,14 @@ ${starts.map(row).join('\n')}
   return { 'ui/table/things.js': data, 'ui/locales/en/table-things.ftl': lines.join('\n') + '\n' };
 }
 
+/** the starts with several players in a room: ui/table/bands/NAME.json. Theirs is no one thing's */
+const BANDS = () => { const at = path.join(root, 'ui/table/bands'); return fs.existsSync(at) ? fs.readdirSync(at).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(read(path.join(at, f)))) : []; };
+/** the tables it brings beside its first: start-NAME.json */
+const more = n => fs.readdirSync(path.join(FOLDER, n)).filter(f => /^start-.+\.json$/.test(f)).sort();
 /** The files, as they should be. */
 export function written() {
   const all = names().map(load), list = all.map(q => q.thing), mouths = new Map(all.map(q => [q.thing, q.mouth])), WAY = '// written by tools/table-things.mjs from ui/table/things/*/thing.spl. Change those, and run it again\n';
-  const starts = names().map(n => read(path.join(FOLDER, n, 'start.json'))).filter(Boolean).flatMap(s => JSON.parse(s));
+  const starts = names().flatMap(n => [read(path.join(FOLDER, n, 'start.json')), ...more(n).map(f => read(path.join(FOLDER, n, f)))]).filter(Boolean).map(s => JSON.parse(s)).concat(BANDS());
   const f = v => { const s = String(v); return /[.e]/.test(s) ? s + 'f' : s + '.f'; };
   const own = list.filter(t => t.dials.length);
   const dials = WAY + `#pragma once\n#include "Thing.h"\n\nnamespace s88 {\nnamespace tabletop {\nnamespace dials {\n` + own.map(t => `struct ${cId(t.id)} {\n    enum { ${t.dials.map(d => d.id).join(', ')} };\n    static constexpr Dial LIST[] = {\n${t.dials.map(d => `        { "${d.id}", ${d.curve.toUpperCase()}, ${f(d.lo)}, ${f(d.hi)}, ${f(d.rest)} },`).join('\n')}\n    };\n};\n`).join('') + '} // namespace dials\n} // namespace tabletop\n} // namespace s88\n';
@@ -262,14 +271,14 @@ export function written() {
   const gears = t => { const g = t.gear, at = g && typeof g.steps === 'string' ? t.dials.findIndex(d => d.id === g.steps) : -1; return g ? `, { ${f(g.step)}, ${f(g.high)}, ${at < 0 ? f(g.steps) : '0.f'}, ${at}, ${shifts(t)}u, ${g.drives}, ${t.pins}, ${f(g.reach)} }` : ''; };
   const mouth = t => { const m = mouths.get(t); if (!m) return ''; const [x, h, z] = m.way || [1, 0, 0], l = Math.hypot(x, h, z); return `${t.gear ? '' : ', {}'}, { true, { ${[m.at[0], m.at[2], m.at[1]].map(f).join(', ')} }, { ${[x / l, z / l, h / l].map(v => f(+v.toFixed(5))).join(', ')} }, ${f(m.r)}, ${f(m.wide || 0)} }`; };
   const shapes = list.map(t => [
-    `inline const Of ${cId(t.id)}_of[] = { ${[...t.made, ''].map(q => of(t, q)).join(', ')} };`,
+    `inline const Of ${cId(t.id)}_of[] = { ${[...t.stuffs, ''].map(q => of(t, q)).join(', ')} };`,
     `inline const Solid ${cId(t.id)}_parts[] = {`, ...(t.solids.length ? parts(t) : ['    { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },']), '};',
   ].join('\n')).join('\n');
   const kinds = WAY + `#pragma once\n#include "Forms.h"\n#include "World.h"\n${list.filter(t => t.native).map(t => `#include "${upper(t.native)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
     + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${t.native ? `[]() -> Thing* { return new ${upper(t.native)}(); }` : 'nullptr'}${gears(t) || ', {}'}${mouth(t).replace(/^, \{\}/, '') || ', {}'},\n      ${cId(t.id)}_of, ${t.bodies.length ? `forms::${cId(t.id)}::LIST` : 'nullptr'}, ${t.bodies.length}${t.moves.length ? `, 0x${t.moves.reduce((n, i) => n | 1n << BigInt(i), 0n).toString(16)}ull` : ''} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
   const forms = WAY + `// the solids that things are for one another, and the bodies they are made of: forms::THING::NAME is its number, and LIST[that] the body itself (Bodies.h)\n#pragma once\n#include "Bodies.h"\n\nnamespace s88 {\nnamespace tabletop {\n${shapes}\n\nnamespace forms {\n` + list.filter(t => t.bodies.length).map(t => `namespace ${cId(t.id)} {\n    enum { ${t.bodies.map(b => b.name.toUpperCase()).join(', ')} };\n`
     + t.bodies.map(b => `    inline const Part ${b.name}[] = {\n${b.parts.map((q, i) => `        { { ${solid(q)} }, ${of(t, b.made[i])} },`).join('\n')}\n    };\n`).join('')
-    + t.bodies.filter(b => b.holds.length).map(b => `    inline const Hold ${b.name}_holds[] = { ${b.holds.map(h => `{ { ${h.slice(0, 3).map(f).join(', ')} }, ${f(h[3] * 1e5)}, ${f(h[4] * 1e7)} }`).join(', ')} };\n`).join('')
+    + t.bodies.filter(b => b.holds.length).map(b => `    inline const Bolt ${b.name}_holds[] = { ${b.holds.map(h => `{ { ${h.slice(0, 3).map(f).join(', ')} }, ${f(h[3] * 1e5)}, ${f(h[4] * 1e7)} }`).join(', ')} };\n`).join('')
     + `    inline const Form LIST[] = {\n${t.bodies.map(b => `        { "${b.name}", ${b.name}, ${b.parts.length}${b.grain < 0 ? '' : `, ${b.grain}, ${b.holds.length ? b.name + '_holds' : 'nullptr'}, ${b.holds.length}, 0x${b.solids.toString(16)}ull, ${b.stands}`} },`).join('\n')}\n    };\n}\n`).join('') + '} // namespace forms\n} // namespace tabletop\n} // namespace s88\n';
   return { ...wordsForTable(list, starts, WAY), [`${WOOD}/Forms.h`]: forms, [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
 }

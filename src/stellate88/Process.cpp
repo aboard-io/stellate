@@ -1107,6 +1107,10 @@ void Engine::soloPlan() {
     for (int g = 0; g < S.nBuses; ++g) anySolo = anySolo || S.buses[size_t(g)].solo;
     std::fill_n(soloPath, busPlaces, false); std::fill_n(soloLeads, busPlaces, false); std::fill_n(busThru, numBuses, false);
     std::fill_n(trackThru, numTracks, false); std::fill_n(trackLeads, numTracks, false);
+    room = -1;
+    bool played = false;
+    for (int t = 0; t < S.nTracks; ++t) played = played || S.tracks[size_t(t)].stands >= 0;
+    for (int t = 0; played && t < S.nTracks && room < 0; ++t) for (const InsertSlot& q : S.tracks[size_t(t)].inserts) if (q.on && q.tabletop) room = t;
     if (!anySolo) return;
     const auto any = [&](uint32_t sends, const bool* of) { for (int k = 0; k < S.nBuses; ++k) if (((sends >> k) & 1) && of[k + 1]) return true; return false; };
     for (int at = S.nBuses - 1; at >= 0; --at) { // (what plays into one soloed, and what leads to it)
@@ -1126,6 +1130,9 @@ void Engine::soloPlan() {
         trackThru[t] = own || soloPath[o];
         trackLeads[t] = soloLeads[o] || any(sends, soloLeads);
         if (tr.mode == MODE_DRUMS && !trackLeads[t]) for (const Patch& p : tr.kitOf(trk[size_t(t)].snd)) for (int k = 0; k < S.nBuses; ++k) trackLeads[t] = trackLeads[t] || (p.strip.sends[k] > 0 && soloLeads[k + 1]);
+        // (a player heard alone is heard by the room too; and what plays in a room that is, leads to it)
+        if (t == room) for (int p = 0; p < S.nTracks; ++p) trackThru[t] = trackThru[t] || (S.tracks[size_t(p)].stands >= 0 && S.tracks[size_t(p)].solo);
+        if (room >= 0 && tr.stands >= 0 && t != room) trackLeads[t] = trackLeads[t] || S.tracks[size_t(room)].solo || soloLeads[S.outOf(S.tracks[size_t(room)])] || any(S.sendsOf(S.tracks[size_t(room)]), soloLeads);
         if (!trackThru[t]) continue;
         open(sends, o);
         if (own) for (int g = 0; g < S.nBuses; ++g) if ((opRoute[t] >> g) & 1) busThru[g] = true;
@@ -1307,7 +1314,20 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     }
     const float release = s88m::pow(0.85f, float(n) / 2048);
     // (a VOCODER's modulator is in keyBuf too: Engine::deskMasks counts it, and the desk's keys were taken above)
-    for (int t = 0; t < S.nTracks; ++t) {
+    // the players in the room: their notes, and where what their microphones hear goes. The room's track is the first of all
+    tabletop::Stand stands[numTracks];
+    int standing = 0;
+    if (room >= 0) for (int t = 0; t < S.nTracks; ++t) {
+        const TrackRt& rt = trk[size_t(t)];
+        if (S.tracks[size_t(t)].stands < 0 || t == room) continue;
+        tabletop::Stand& q = stands[standing++];
+        q.slot = S.tracks[size_t(t)].stands; q.notes = &rt.struck; q.mute = handMuted(t);
+        q.pedal = std::max(rt.lane[LD_SUSTAIN] / 127.f, rt.pedal); q.soft = std::max(rt.lane[LD_SOFT] / 127.f, rt.soft); q.sostenuto = rt.sostenuto;
+        q.bend = newestNote(t).bend; q.breath = rt.lane[LD_BREATH] >= 0 ? rt.lane[LD_BREATH] / 127.f : -1.f;
+        q.L = &trackBuf[size_t(t * 2 * maxBlock)]; q.R = q.L + maxBlock;
+    }
+    for (int o = 0; o < S.nTracks; ++o) {
+        const int t = room < 0 || o > room ? o : o == 0 ? room : o - 1;
         const double tq = prof.now(); // (MEMORY's CPU: the track's pads, inserts and EQ)
         const Track& tr = S.tracks[size_t(t)];
         const TrackRt& rt = trk[size_t(t)];
@@ -1348,6 +1368,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         PostedNotes nextDoor; // (what a POST OFFICE here leaves with another track)
         tctx.next = &nextDoor;
         tctx.struck = &rt.struck;
+        if (t == room) { tctx.stands = stands; tctx.standing = standing; }
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
         if (tr.inserts.size() > 0) {
             uint64_t best = 0;
@@ -1545,6 +1566,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             if (st.tabletopTrack < 0) for (const InsertSlot& s : tr.inserts) if (s.tabletop) if (const tabletop::Unit* u = procOf(s) ? procOf(s)->tabletopUnit() : nullptr) { u->report(st.tabletop); st.tabletopTrack = t; }
             for (const InsertSlot& s : tr.inserts) if (const InsertProc* p = procOf(s); s.on && p != nullptr) gr = std::max(gr, p->reduction());
             st.mix.dynGr[t] = gr;
+        }
+        if (t == room) for (int k = 0; k < S.nTracks; ++k) if (S.tracks[size_t(k)].stands >= 0 && k != room && (trackKeyMask >> k & 1)) { // (one that an effect listens to is heard as its microphone has it)
+            const float* l = &trackBuf[size_t(k * 2 * maxBlock)];
+            for (int i = 0; i < n; ++i) keyBuf[size_t(k * maxBlock + i)] = (l[i] + l[i + maxBlock]) * 0.5f;
         }
         { // the strip EQ (14.1): a lane writes a value (0..127), a perform move of the track's own shifts it from there
             EqSettings e = tr.eq;
@@ -2259,7 +2284,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     const uint64_t end = sampleClock + uint64_t(n);
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;
     for (;;) {
-        while (di < nd && (due[di].type & 7) == ev::OFF && struckOver(due[di])) { if (due[di].layer < 0) trk[size_t(playsOn[due[di].t])].struck.close(due[di].note, due[di].own, false); ++di; } // (nothing happens there but its key: the span is not cut for it)
+        while (di < nd && (due[di].type & 7) == ev::OFF && struckOver(due[di])) { if (due[di].layer < 0) trk[size_t(playsOn[due[di].t])].struck.close(due[di].note, due[di].own, false, std::clamp(due[di].off, 0, n - 1)); ++di; } // (nothing happens there but its key: the span is not cut for it)
         const int nextDue = di < nd ? due[di].off : n;
         const int nextMidi = mj < numMidi ? std::clamp(midi[mj].offset - outBase0, 0, n - 1) : n;
         const int nextFf = fi < nFf ? std::clamp(ffMidiBuf[size_t(fi)].offset, 0, n - 1) : n;

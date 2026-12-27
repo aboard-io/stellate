@@ -57,13 +57,13 @@ S88TableLook('the-drop', {
     const smear = [Math.min(1, t.eased(9) || 0)], sx = t.eased(6), sz = t.eased(7), y = z + low, hot = Math.min(1.1, t.loud * 1.4), at = (state && from) || (state === 3 ? hangs : z);
     P.part('pad', 'enamel', 'green'); P.part('cone', 'paper', [0.10, 0.095, 0.09]); P.light(0, 3, 0, 15, 'sound', t.loud * 0.3 * (1 - down));
     P.in({ x: sx, y, z: sz, roll: sz / 420 + 0.035 * down, tip: sx / 420 - 0.022 * down }, () => {
-      P.part('case', 'enamel', 'black', { how: smear }); P.part('board', 'wood', 'beech'); P.part('plate', 'metal', 'brass', { how: smear }); P.part('keys', 'enamel', 'cream');
+      P.part('case', 'enamel', 'black', { how: smear }); P.part('board', 'beech'); P.part('plate', 'brass', null, { how: smear }); P.part('keys', 'enamel', 'cream');
       P.part('strings', 'cord', [0.46, 0.47, 0.50], { glow: hot }); P.part('wound', 'cord', [0.42, 0.22, 0.13], { glow: hot });
       // as much felt as there are notes without a voice
-      let mute = 0; for (let k = 0, m = told[8] || 0; k < 12; ++k) mute += m >> k & 1; if (mute) P.part('felt', 'felt', [0.11, 0.18, 0.14], { x: -30, y: 21.4, z: -62, size: [1, 1, mute / 12] });
+      let mute = 0; for (let k = 0, m = told[8] || 0; k < 12; ++k) mute += m >> k & 1; if (mute) P.part('felt', 'damperFelt', [0.11, 0.18, 0.14], { x: -30, y: 21.4, z: -62, size: [1, 1, mute / 12] });
       for (const [x, s, way] of [[-46, -52, -2.0], [-46, 52, 2.2], [48, -40, -0.7]]) P.part('leg', 'enamel', 'black', { x, y: 1, z: s, turn: way, tip: 1.43 * down });
       P.part('sling', 'cord', [0.36, 0.29, 0.19], { y: DEEP, size: [1, 1 - 0.95 * down, 1] });
-      P.part('hook', 'metal', 'steel', { x: MID[0], y: DEEP + HOOK * (1 - 0.95 * down) + 3 - down, z: MID[1], tip: 1.45 * down });
+      P.part('hook', 'springSteel', null, { x: MID[0], y: DEEP + HOOK * (1 - 0.95 * down) + 3 - down, z: MID[1], tip: 1.45 * down });
       P.light(0, 24, -6, 60, 'sound', t.loud * 0.32);
     });
     // the rope stays where it was, and swings a while when it is let go

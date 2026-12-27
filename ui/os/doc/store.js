@@ -217,7 +217,7 @@ Doc.dispatch = (ops, o = {}) => {
     mine.push(own);
   }
   if (o.source !== 'engine') for (const f of Doc.rules) {
-    const more = f(M.song, d, ops); if (!more) continue;
+    const more = f(M.song, d, ops, o); if (!more) continue;
     if (!Array.isArray(more)) { if (Doc.onRefused) Doc.onRefused(more.no); return false; }
     for (const op of more) { const errs = S.checkOp(d, op); if (errs.length) return refuse(o, op, errs); const own = O.clone(op); d = O.apply(d, own); mine.push(own); }
     ops = ops.concat(more);

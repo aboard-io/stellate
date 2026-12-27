@@ -83,6 +83,9 @@ body.pl { background: var(--pl-ground) }
 .pl .chd.on { color: #fff }
 @media (pointer: coarse) { .pl .chd.on { padding-inline-start: 10px } }
 .pl .chd:focus-visible { z-index: 1; outline: 2px solid var(--pl-ink); outline-offset: 0 }
+.pl .chd-x { position: absolute; z-index: 1; top: 6px; width: 20px; height: 22px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 3px; background: rgba(255,255,255,.8); box-shadow: none; color: color-mix(in srgb, var(--c) 45%, #000) }
+.pl .chd-x[hidden] { display: none } .pl .chd-x:hover { background: #b3260a; color: #fff }
+@media (pointer: coarse) { .pl .chd-x { top: 0; width: 44px; height: 44px; background: none } .pl .chd-x.on { color: #fff } }
 .chd-lit { position: absolute; top: 2px; bottom: 3px; border-radius: 3px; background: rgba(28,30,33,.12) }
 .chd-lit.line { background: none }
 .chd-mark { position: absolute; top: 0; bottom: 1px; width: 3px; margin-inline-start: -2px; border-radius: 2px; background: var(--pl-ink); pointer-events: none }

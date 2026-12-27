@@ -1309,6 +1309,12 @@
    "about": "A drone, set up in the Drone Lab and kept on a track of its own. The song holds one note for it to stand on."
   },
   {
+   "id": "drum-circuits",
+   "name": "DRUM CIRCUITS",
+   "path": "spl/examples/drum-circuits.spl",
+   "about": "A drum machine of 1980 by commands: the Synthbook's page is a drum track whose kit is the machine's own circuits, modelled one by one"
+  },
+  {
    "id": "drums-cascade",
    "name": "DRUMS CASCADE",
    "path": "spl/examples/drums-cascade.spl",
@@ -1415,12 +1421,6 @@
    "name": "TAPE TABLE",
    "path": "spl/examples/tape-table.spl",
    "about": "One chord, played once. The tape takes it down and goes round over the bark, a little more worn each lap."
-  },
-  {
-   "id": "tr-808",
-   "name": "TR 808",
-   "path": "spl/examples/tr-808.spl",
-   "about": "The TR-808 (1980) by commands: the Synthbook's page is a drum track whose kit is the machine's own circuits, modelled one by one"
   },
   {
    "id": "videotape",
@@ -3794,7 +3794,7 @@
   },
   {
    "id": "model-d",
-   "name": "MODEL D",
+   "name": "3 OSCILLATOR MONO",
    "path": "spl/racks/model-d.spl",
    "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop.",
    "icon": "studioEast"
@@ -4641,21 +4641,21 @@
   },
   {
    "id": "sb-additive",
-   "name": "K5",
+   "name": "16 HARMONIC ADDITIVE",
    "path": "spl/racks/sb-additive.spl",
    "about": "Sixteen harmonics, each with a level of its own.",
    "icon": "studioEast"
   },
   {
    "id": "sb-cz101",
-   "name": "CZ-101",
+   "name": "PHASE DISTORTION",
    "path": "spl/racks/sb-cz101.spl",
    "about": "A cosine read by a bent clock, two lines of it.",
    "icon": "studioEast"
   },
   {
    "id": "sb-dx7",
-   "name": "DX7",
+   "name": "6 OPERATOR FM",
    "path": "spl/racks/sb-dx7.spl",
    "about": "Six sines in three pairs, one of each pair bending the other.",
    "icon": "studioEast"
@@ -4669,28 +4669,28 @@
   },
   {
    "id": "sb-juno60",
-   "name": "JUNO-60",
+   "name": "6 VOICE + CHORUS",
    "path": "spl/racks/sb-juno60.spl",
    "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus.",
    "icon": "studioEast"
   },
   {
    "id": "sb-mellotron",
-   "name": "MELLOTRON M400",
+   "name": "TAPE KEYBOARD",
    "path": "spl/racks/sb-mellotron.spl",
    "about": "Eight seconds of tape a key: flute, strings and choir.",
    "icon": "studioEast"
   },
   {
    "id": "sb-ondes",
-   "name": "ONDES MARTENOT",
+   "name": "RING AND RIBBON",
    "path": "spl/racks/sb-ondes.spl",
    "about": "A ring on a wire, a key for loudness, and speakers with strings and a gong in them.",
    "icon": "studioEast"
   },
   {
    "id": "sb-ppg",
-   "name": "PPG WAVE",
+   "name": "WAVETABLE + FILTER",
    "path": "spl/racks/sb-ppg.spl",
    "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter.",
    "icon": "studioEast"
@@ -4711,7 +4711,7 @@
   },
   {
    "id": "sb-system55",
-   "name": "SYSTEM 55",
+   "name": "3 OSCILLATOR MODULAR",
    "path": "spl/racks/sb-system55.spl",
    "about": "Three oscillators, the ladder filter and a contour, stepped by the 960.",
    "icon": "studioEast"
@@ -4732,14 +4732,14 @@
   },
   {
    "id": "sb-vcs3",
-   "name": "VCS3",
+   "name": "PIN MATRIX SYNTH",
    "path": "spl/racks/sb-vcs3.spl",
    "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
    "icon": "studioEast"
   },
   {
    "id": "sb-vector",
-   "name": "PROPHET VS",
+   "name": "4 CORNER VECTOR",
    "path": "spl/racks/sb-vector.spl",
    "about": "Four waves at the corners of a diamond, mixed by a stick.",
    "icon": "studioEast"

@@ -106,7 +106,7 @@
   "history": {
     "text": [
       {
-        "say": "Don Buchla built modules in San Francisco in the 1960s that began with a plain wave and made it richer, where others began with a rich one and filtered it.",
+        "say": "One builder in San Francisco made modules in the 1960s that began with a plain wave and made it richer, where others began with a rich one and filtered it.",
         "sure": "known",
         "from": [
           0
@@ -123,7 +123,7 @@
     "sources": [
       {
         "by": "Trevor Pinch and Frank Trocco",
-        "title": "Analog Days: The Invention and Impact of the Moog Synthesizer",
+        "title": "Analog Days",
         "year": 2002,
         "where": "Harvard University Press"
       },

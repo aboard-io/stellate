@@ -57,7 +57,7 @@ let reading = {
   rhythm: "Fast, pushed a hair ahead of the beat. Bass on one and three, mandolin on two and four, banjo on everything.",
   melody: "A plain ballad tune with a flat third or seventh from the blues; the breaks wrap it in rolls and runs.",
   harmony: "First, fourth, fifth, and now and then the chord a whole step below home. Three voices: lead, tenor above, baritone below.",
-  instruments: "Fiddle, five-string banjo, mandolin, guitar, double bass, and later the dobro.",
+  instruments: "Fiddle, five-string banjo, mandolin, guitar, double bass, and later the resonator guitar.",
   form: "An instrument kicks it off, then verse, chorus, a break, and round again with a different break each time.",
   production: "One good microphone and everyone moving in and out of it.",
   who: "Bill Monroe, Lester Flatt, Earl Scruggs, the Stanley Brothers, the Osborne Brothers, Alison Krauss",

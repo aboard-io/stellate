@@ -20,9 +20,9 @@ const CHAPTERS = [
 // a matrix of pins as wires: each crossing 0 or its own depth
 const pinWires = (id, depth, rows, cols, place) => Object.fromEntries(Array.from({ length: rows * cols }, (_, i) => [1 + Math.floor(i / cols), 1 + i % cols]).map(([r, c]) => [`${id}.${r}.${c}`, `${place(r, c)} 0 ${depth(r, c)}`]));
 const stepsOn = (v, id, n = 16) => Array.from({ length: n }, (_, k) => k).filter(k => v[`${id}.${k + 1}`]);
-// the TR-808's rows: its name on the page, the pad that plays it in the kit, and its circuit's name (drum-machines.js)
+// the drum machine's rows: its name on the page, the pad that plays it in the kit, and its circuit's name (drum-machines.js)
 const TR = [['bd', 0, 'KICK'], ['sd', 1, 'SNARE'], ['lt', 5, 'LOW TOM'], ['mt', 8, 'MID TOM'], ['ht', 9, 'HIGH TOM'], ['rs', 6, 'RIM'], ['cp', 2, 'CLAP'], ['cb', 7, 'COWBELL'], ['cy', 15, 'CYMBAL'], ['oh', 4, 'OPEN HAT'], ['ch', 3, 'CLOSED HAT']];
-// what the MATRIX-12's rows move and its columns are, by the engine's own numbers (orrery_movers, orrery_moved in classics.spl), and how far
+// what the twelve voices' rows move and its columns are, by the engine's own numbers (orrery_movers, orrery_moved in classics.spl), and how far
 const MOVERS = [1, 2, 6, 7, 21], MOVED = [[2, 0.4], [3, 0.4], [4, 1], [10, 0.6], [11, 1], [9, 1], [14, 1], [13, -0.9]];
 // a drawn wave's first LOOP of its 24 points as eleven harmonics, a sine and a cosine of each, about as loud whatever is drawn
 const drawn = v => {
@@ -73,7 +73,7 @@ const PAGES = [
     },
   },
   {
-    id: 'ondes', num: 2, chapter: 'prehistory', title: 'ONDES MARTENOT', year: '1928',
+    id: 'ondes', num: 2, chapter: 'prehistory', title: 'RING AND RIBBON', year: '1928',
     subtitle: 'pull-ring ribbon, touche d’intensite & resonant diffuseurs',
     rackPath: 'spl/racks/sb-ondes.spl', mono: true, accent: '#b8338a',
     get about() { return msg('synthbook-ondes-about'); },
@@ -110,7 +110,7 @@ const PAGES = [
     },
   },
   {
-    id: 'tonewheel', num: 3, chapter: 'prehistory', title: 'TONEWHEEL B-3', year: '1935',
+    id: 'tonewheel', num: 3, chapter: 'prehistory', title: 'TONEWHEEL ORGAN', year: '1935',
     subtitle: '91 spinning steel discs, 9 harmonic drawbars & rotary horn',
     rackPath: 'spl/racks/sb-tonewheel.spl', accent: '#e07a00',
     get about() { return msg('synthbook-tonewheel-about'); },
@@ -188,8 +188,8 @@ const PAGES = [
 
   // ================================================================ CHAPTER II — MODULAR
   {
-    id: 'system55', num: 5, chapter: 'modular', title: 'SYSTEM 55', year: '1964',
-    subtitle: 'East Coast 3-oscillator + 904A ladder + 911 envelopes + 960 seq',
+    id: 'system55', num: 5, chapter: 'modular', title: '3 OSCILLATOR MODULAR', year: '1964',
+    subtitle: '3 oscillators, ladder filter, envelopes & 8-step sequencer',
     rackPath: 'spl/racks/sb-system55.spl', mono: true, accent: '#1d6bff',
     get about() { return msg('synthbook-system55-about'); },
     riff: [36, 48, 39, 46, 36, 43, 41, 34],
@@ -221,7 +221,7 @@ const PAGES = [
         { kind: 'envelope', x: 766, y: 270, w: 288, h: 60, color: '#7b2cbf' },
         { kind: 'filter', x: 446, y: 162, w: 240, h: 102, color: '#c81d4e', get label() { return msg('synthbook-legend-904a-24db-slope'); } },
       ],
-      steps: [{ id: 's960', x: 766, y: 344, w: 288, h: 36, count: 8, color: '#e07a00', label: '960', def: [1, 0, 1, 0, 1, 1, 0, 1] }],
+      steps: [{ id: 's960', x: 766, y: 344, w: 288, h: 36, count: 8, color: '#e07a00', label: 'Steps', def: [1, 0, 1, 0, 1, 1, 0, 1] }],
       wires: [
         { x1: 392, y1: 318, x2: 416, y2: 214, bus: 'osc1', color: '#1d6bff' },
         { x1: 716, y1: 214, x2: 740, y2: 224, bus: 'filter', color: '#c81d4e' },
@@ -239,7 +239,7 @@ const PAGES = [
     get about() { return msg('synthbook-west-distributor-about'); },
   },
   {
-    id: 'vcs3', num: 7, chapter: 'modular', title: 'VCS3 PIN MATRIX', year: '1969',
+    id: 'vcs3', num: 7, chapter: 'modular', title: 'PIN MATRIX SYNTH', year: '1969',
     subtitle: '3 oscs, ring mod, trapezoid env, joystick & 8x8 patch pin grid',
     rackPath: 'spl/racks/sb-vcs3.spl', mono: true, accent: '#d9381e',
     get about() { return msg('synthbook-vcs3-about'); },
@@ -280,7 +280,7 @@ const PAGES = [
     },
   },
   {
-    id: 'arp2600', num: 8, chapter: 'modular', title: 'FIELD CASE 2600', year: '1971',
+    id: 'arp2600', num: 8, chapter: 'modular', title: 'FIELD CASE', year: '1971',
     subtitle: 'semi-modular sliders, normalled arrows & spring reverb',
     rackPath: 'spl/racks/field-case.spl', mono: true, accent: '#0b9e68',
     get about() { return msg('synthbook-arp2600-about'); },
@@ -318,7 +318,7 @@ const PAGES = [
 
   // ================================================================ CHAPTER III — ANALOG
   {
-    id: 'model-d', num: 9, chapter: 'analog', title: 'MODEL D', year: '1970',
+    id: 'model-d', num: 9, chapter: 'analog', title: '3 OSCILLATOR MONO', year: '1970',
     subtitle: '3 oscillators, 24dB ladder & red phones->ext-in overload loop',
     rackPath: 'spl/racks/model-d.spl', accent: '#d9381e',
     customMount: 'model-d',
@@ -360,7 +360,7 @@ const PAGES = [
     },
   },
   {
-    id: 'prophet5', num: 11, chapter: 'analog', title: 'PROPHET-5', year: '1978',
+    id: 'prophet5', num: 11, chapter: 'analog', title: '5 VOICE POLY-MOD', year: '1978',
     subtitle: 'five voices, poly-mod matrix & microprocessor patch memory',
     rackPath: 'spl/racks/quintet.spl', accent: '#1d6bff',
     get about() { return msg('synthbook-prophet5-about'); },
@@ -397,9 +397,9 @@ const PAGES = [
     },
   },
   {
-    id: 'tr808', num: 12, chapter: 'analog', title: 'TR-808 RHYTHM', year: '1980',
+    id: 'tr808', num: 12, chapter: 'analog', title: '16 VOICE DRUM MACHINE', year: '1980',
     subtitle: 'bridged-T sine boom, snappy snare, 6 metallic squares & 16 steps',
-    rackPath: 'spl/examples/tr-808.spl', kit: 'Boom machine kit', accent: '#cf3a2a',
+    rackPath: 'spl/examples/drum-circuits.spl', kit: 'Boom machine kit', accent: '#cf3a2a',
     get about() { return msg('synthbook-tr808-about'); },
     isDrum: true,
     fixed: { 'patch/gain': -0.2 },
@@ -435,8 +435,8 @@ const PAGES = [
     },
   },
   {
-    id: 'juno60', num: 13, chapter: 'analog', title: 'JUNO-60', year: '1982',
-    subtitle: 'rock-solid DCO, sub-osc, HPF, IR3109 VCF & Chorus I / II',
+    id: 'juno60', num: 13, chapter: 'analog', title: '6 VOICE + CHORUS', year: '1982',
+    subtitle: 'rock-solid DCO, sub-osc, HPF, 4-pole VCF & Chorus I / II',
     rackPath: 'spl/racks/sb-juno60.spl', accent: '#1d6bff',
     get about() { return msg('synthbook-juno60-about'); },
     riff: [[41, 57, 60, 64, 67], [43, 59, 62, 65, 69], [40, 55, 59, 62, 67], [45, 57, 60, 64, 67]], beat: 8, bpm: 108, fx: ['BBD'], fixed: { 'patch/gain': -1.3, 'fx0/mix': 50, 'fx0/p0': 50, 'fx0/p1': 60, 'fx0/p2': 50, 'fx0/p3': 0 },
@@ -479,7 +479,7 @@ const PAGES = [
     },
   },
   {
-    id: 'matrix12', num: 14, chapter: 'analog', title: 'MATRIX-12 ORRERY', year: '1985',
+    id: 'matrix12', num: 14, chapter: 'analog', title: '12 VOICE FILTERED', year: '1985',
     subtitle: '12 voices, 15-mode filter & 20-slot modulation web',
     rackPath: 'spl/racks/orrery.spl', accent: '#7b2cbf',
     get about() { return msg('synthbook-matrix12-about'); },
@@ -510,7 +510,7 @@ const PAGES = [
     },
   },
   {
-    id: 'tb303', num: 15, chapter: 'analog', title: 'ACID TB-303', year: '1982',
+    id: 'tb303', num: 15, chapter: 'analog', title: 'ACID BASS LINE', year: '1982',
     subtitle: 'single saw/square, diode ladder filter, accent & slide steps',
     rackPath: 'spl/racks/silverfish.spl', mono: true, accent: '#0b9e68',
     get about() { return msg('synthbook-tb303-about'); },
@@ -551,8 +551,8 @@ const PAGES = [
 
   // ================================================================ CHAPTER IV — DIGITAL
   {
-    id: 'ppg', num: 16, chapter: 'digital', title: 'PPG WAVE', year: '1981',
-    subtitle: '8-bit digital wavetable stack into warm analog Curtis lowpass',
+    id: 'ppg', num: 16, chapter: 'digital', title: 'WAVETABLE + FILTER', year: '1981',
+    subtitle: '8-bit digital wavetable stack into warm analog lowpass',
     rackPath: 'spl/racks/sb-ppg.spl', accent: '#1d6bff',
     get about() { return msg('synthbook-ppg-about'); },
     riff: [55, 62, 60, 58, 55, 67, 62, 60], bpm: 108,
@@ -581,7 +581,7 @@ const PAGES = [
     },
   },
   {
-    id: 'dx7', num: 17, chapter: 'digital', title: 'DX7 6-OP FM', year: '1983',
+    id: 'dx7', num: 17, chapter: 'digital', title: '6 OPERATOR FM', year: '1983',
     subtitle: 'phase-modulation operator stacks, feedback loop & glassy envelopes',
     rackPath: 'spl/racks/sb-dx7.spl', accent: '#0b9e68',
     get about() { return msg('synthbook-dx7-about'); },
@@ -611,7 +611,7 @@ const PAGES = [
     },
   },
   {
-    id: 'cz101', num: 18, chapter: 'digital', title: 'CZ-101 PD', year: '1984',
+    id: 'cz101', num: 18, chapter: 'digital', title: 'PHASE DISTORTION', year: '1984',
     subtitle: 'phase distortion waveshaping & DCW brightness contour',
     rackPath: 'spl/racks/sb-cz101.spl', accent: '#7b2cbf',
     get about() { return msg('synthbook-cz101-about'); },
@@ -641,7 +641,7 @@ const PAGES = [
     },
   },
   {
-    id: 'prophetvs', num: 19, chapter: 'digital', title: 'PROPHET VS', year: '1986',
+    id: 'prophetvs', num: 19, chapter: 'digital', title: '4 CORNER VECTOR', year: '1986',
     subtitle: '4-corner A/B/C/D vector diamond mixing digital waves into analog VCF',
     rackPath: 'spl/racks/sb-vector.spl', accent: '#7b2cbf',
     get about() { return msg('synthbook-prophetvs-about'); },
@@ -667,7 +667,7 @@ const PAGES = [
     },
   },
   {
-    id: 'k5', num: 20, chapter: 'digital', title: 'K5 ADDITIVE', year: '1987',
+    id: 'k5', num: 20, chapter: 'digital', title: '16 HARMONIC ADDITIVE', year: '1987',
     subtitle: 'paintable 16-harmonic Fourier spectrum drawn straight in ink',
     rackPath: 'spl/racks/sb-additive.spl', accent: '#1d6bff',
     get about() { return msg('synthbook-k5-about'); },
@@ -692,7 +692,7 @@ const PAGES = [
 
   // ================================================================ CHAPTER V — SAMPLING
   {
-    id: 'mellotron', num: 21, chapter: 'sampling', title: 'MELLOTRON M400', year: '1963',
+    id: 'mellotron', num: 21, chapter: 'sampling', title: 'TAPE KEYBOARD', year: '1963',
     subtitle: '35 magnetic tape strips — 8 seconds max before snap-rewind!',
     rackPath: 'spl/racks/sb-mellotron.spl', accent: '#e07a00',
     get about() { return msg('synthbook-mellotron-about'); },
@@ -727,7 +727,7 @@ const PAGES = [
   },
   {
     id: 'sampler', num: 22, chapter: 'sampling', title: 'LIGHT-PEN SAMPLER', year: '1979–88',
-    subtitle: 'Fairlight & Emulator: sketched waveform, 5-bit crunch & Page-R steps',
+    subtitle: 'sketched waveform, 5-bit crunch & a page of steps',
     rackPath: 'spl/racks/sb-sampler.spl', accent: '#d9381e',
     get about() { return msg('synthbook-sampler-about'); },
     fixed: { 'patch/gain': 1.9 },

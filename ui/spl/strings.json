@@ -3507,14 +3507,6 @@
    ]
   },
   {
-   "id": "0d8e90d92b",
-   "text": "PPG Wave",
-   "at": [
-    "racks/sb-ppg:5 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "0d92c60c7f",
    "text": "how often a beat is split at all. WIDTH is how much of each is up. BEAT is the beat itself.",
    "at": [
@@ -8249,6 +8241,14 @@
    ]
   },
   {
+   "id": "1e0fab8334",
+   "text": "3 Oscillator Mono",
+   "at": [
+    "racks/model-d:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1e145617ee",
    "text": "~@14 a5 g5 | ~@14 bb5 g5",
    "at": [
@@ -8310,6 +8310,14 @@
    "at": [
     "studios/pitch-seven:15 homing(recap)"
    ]
+  },
+  {
+   "id": "1e3386d96e",
+   "text": "6 Operator FM",
+   "at": [
+    "racks/sb-dx7:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1e349a6f36",
@@ -14664,6 +14672,14 @@
    ]
   },
   {
+   "id": "33543d0769",
+   "text": "Phase Distortion",
+   "at": [
+    "racks/sb-cz101:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "335cf572d6",
    "text": "EVOLVE",
    "at": [
@@ -16243,6 +16259,14 @@
    "text": "Surf",
    "at": [
     "pictures/surf:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "389bb1fee4",
+   "text": "Wavetable + Filter",
+   "at": [
+    "racks/sb-ppg:5 @title"
    ],
    "max": 40
   },
@@ -19203,14 +19227,6 @@
    ]
   },
   {
-   "id": "426b7aa2d7",
-   "text": "DX7",
-   "at": [
-    "racks/sb-dx7:6 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "4283a62aac",
    "text": "Add your line to your song.",
    "at": [
@@ -21019,14 +21035,6 @@
    ]
   },
   {
-   "id": "49070c01a8",
-   "text": "Ondes Martenot",
-   "at": [
-    "racks/sb-ondes:6 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "4907cb2620",
    "text": "A timeline: a short line that never changes, and that everyone else is measured by.",
    "at": [
@@ -22027,14 +22035,6 @@
    "at": [
     "presets/more-machines:163 machine(about)"
    ]
-  },
-  {
-   "id": "4cca6fa7f6",
-   "text": "Mellotron M400",
-   "at": [
-    "racks/sb-mellotron:6 @title"
-   ],
-   "max": 40
   },
   {
    "id": "4ccc3f84e2",
@@ -24872,14 +24872,6 @@
    "at": [
     "effects/camshaft:7 about"
    ]
-  },
-  {
-   "id": "568bbcd6ca",
-   "text": "CZ-101",
-   "at": [
-    "racks/sb-cz101:6 @title"
-   ],
-   "max": 40
   },
   {
    "id": "568d4ef005",
@@ -29195,6 +29187,14 @@
    "max": 40
   },
   {
+   "id": "64b29cd7f2",
+   "text": "3 Oscillator Modular",
+   "at": [
+    "racks/sb-system55:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "64b693279b",
    "text": "A cane reed on a cylinder of air; silent below C2.",
    "at": [
@@ -31927,14 +31927,6 @@
    ]
   },
   {
-   "id": "6da670ebb8",
-   "text": "Model D",
-   "at": [
-    "racks/model-d:5 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "6dbc49bb4d",
    "text": "Every up and down is right, and the tune is another. The signs do not say how far. They were for singers who knew it already.",
    "at": [
@@ -32852,6 +32844,14 @@
    "at": [
     "presets/synth:110 map:about"
    ]
+  },
+  {
+   "id": "7084445750",
+   "text": "Pin Matrix Synth",
+   "at": [
+    "racks/sb-vcs3:7 @title"
+   ],
+   "max": 40
   },
   {
    "id": "70909a3806",
@@ -34653,6 +34653,14 @@
    "max": 40
   },
   {
+   "id": "76b0fc2c80",
+   "text": "16 Harmonic Additive",
+   "at": [
+    "racks/sb-additive:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "76b36d8a78",
    "text": "Katsanzaira",
    "at": [
@@ -35514,6 +35522,14 @@
    "max": 180
   },
   {
+   "id": "79c7d5b6dc",
+   "text": "Tape Keyboard",
+   "at": [
+    "racks/sb-mellotron:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "79cdc64107",
    "text": "Add your tone to your song.",
    "at": [
@@ -36318,6 +36334,14 @@
    "at": [
     "studios/chords-twelve:16 filling(recap)"
    ]
+  },
+  {
+   "id": "7cce58a5fe",
+   "text": "6 Voice + Chorus",
+   "at": [
+    "racks/sb-juno60:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "7ccfceaf81",
@@ -40061,6 +40085,14 @@
    "at": [
     "courses/counterpoint:103 @focus"
    ]
+  },
+  {
+   "id": "8a03bea5c9",
+   "text": "Ring and Ribbon",
+   "at": [
+    "racks/sb-ondes:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "8a079ef3d2",
@@ -44844,6 +44876,14 @@
    "at": [
     "tutorials/mirror:40 map:recap"
    ]
+  },
+  {
+   "id": "99880e72c3",
+   "text": "4 Corner Vector",
+   "at": [
+    "racks/sb-vector:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "998ab6ac83",
@@ -57010,14 +57050,6 @@
    "max": 40
   },
   {
-   "id": "c38aeab106",
-   "text": "VCS3",
-   "at": [
-    "racks/sb-vcs3:7 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "c3a49d8f0a",
    "text": "Gyil",
    "at": [
@@ -57291,14 +57323,6 @@
     "tutorials/rock:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "c47bd3e062",
-   "text": "K5",
-   "at": [
-    "racks/sb-additive:5 @title"
-   ],
-   "max": 40
   },
   {
    "id": "c47d0c33d3",
@@ -57789,14 +57813,6 @@
    "at": [
     "effects/sawmill:7 about"
    ]
-  },
-  {
-   "id": "c6375bc405",
-   "text": "System 55",
-   "at": [
-    "racks/sb-system55:5 @title"
-   ],
-   "max": 40
   },
   {
    "id": "c639edd6a1",
@@ -58366,14 +58382,6 @@
     "presets/fx:173 map:about",
     "presets/inserts:275 map:about"
    ]
-  },
-  {
-   "id": "c80068f562",
-   "text": "Prophet VS",
-   "at": [
-    "racks/sb-vector:5 @title"
-   ],
-   "max": 40
   },
   {
    "id": "c802f9aae2",
@@ -68697,7 +68705,7 @@
    "id": "ea5c1a20b7",
    "text": "Shape",
    "at": [
-    "loss/motion:51 map:label",
+    "loss/motion:32 map:label",
     "voices/pulse:9 design.control label="
    ],
    "max": 12
@@ -70025,7 +70033,7 @@
    "id": "eeac338f26",
    "text": "Shift the starting point within each cycle",
    "at": [
-    "loss/motion:62 map:tip"
+    "loss/motion:43 map:tip"
    ],
    "max": 80
   },
@@ -70483,7 +70491,7 @@
    "id": "f08bcf27a0",
    "text": "Trace a smooth curve, triangle, rising ramp or square wave",
    "at": [
-    "loss/motion:53 map:tip"
+    "loss/motion:34 map:tip"
    ],
    "max": 80
   },
@@ -72208,7 +72216,7 @@
    "id": "f6371a4980",
    "text": "Phase",
    "at": [
-    "loss/motion:60 map:label",
+    "loss/motion:41 map:label",
     "pictures/pendulum:8 slider(label)"
    ],
    "max": 12
@@ -73412,14 +73420,6 @@
     "racks/bellwether-two-clocks:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "fa76fc8c74",
-   "text": "Juno-60",
-   "at": [
-    "racks/sb-juno60:6 @title"
-   ],
-   "max": 40
   },
   {
    "id": "fa7ac9f3f9",

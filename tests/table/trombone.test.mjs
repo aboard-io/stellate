@@ -78,3 +78,17 @@ test('a hard blow breaks it for this round, a soft one does not, and a jump back
   e.render(7.4 - first); const was = told(e); assert(off(e)); e.render(0.85); const again = off(e); assert(again === 0 || first < 0.3, 'whole again in the next round: ' + again);
   e.call('locate', { bar: 3 }); e.render(1.9); assert(off(e), 'and broken where it had been broken'); near(told(e)[10], was[10], 1.01, 'the same way');
 });
+
+// ---- round 3
+test('after Stop the hammer hangs still', async () => { const e = await start(horn({ HAMMER: 4 }), { note: null }); e.render(1.2); e.call('stop'); e.render(3); assert(rms(e.render(1.2)) < 1e-6, 'it still hits'); });
+test('the hammer leaves its mark, more with each blow, and the next round begins with the bell whole', async () => {
+  const s = T.state({ ...horn({ HAMMER: 5, SWING: 80 }), bars: 2 }), e = await start(s, { note: null }), dent = () => Math.floor(told(e)[10] / 32) * 10; e.render(0.3); assert.equal(dent(), 0); e.render(3.4); const deep = dent(); assert(deep >= 10 && deep <= 50, 'dented by ' + deep); e.render(0.6); assert.equal(dent(), 0, 'whole again');
+});
+test('a jump into a rest: he does not blow on through it on a guess', async () => {
+  // (he was seen blowing at 2.5 seconds, and bar 2 is at 4)
+  const s = T.state({ ...horn({ WATER: 4, BREATH: 100 }), bars: 20 }), e = await start(s, { notes: [[17, 46, 5, 127]], bars: 20 }); e.render(7.2); e.call('locate', { bar: 2 }); let most = 0; for (let i = 0; i < 40; ++i) { e.render(0.05); if (i > 14) most = Math.max(most, told(e)[4]); } assert(most < 0.02, 'he blows: ' + most);
+});
+test('bubbles come as they come: no beat in them, and none bursts out of shallow water', async () => {
+  const e = await start(T.state({ ...horn({ WATER: 3 }), bars: 8 }), { note: 46 }), at = []; let n = 0, burst = 0; for (let i = 0; i < 1500; ++i) { e.render(0.01); const q = told(e), k = Math.floor(q[9]); if (k !== n) { at.push(i); n = k; } burst = Math.max(burst, Math.abs(q[11])); }
+  const gap = at.slice(1).map((v, i) => v - at[i]), mid = gap.reduce((s, v) => s + v, 0) / gap.length, out = Math.sqrt(gap.reduce((s, v) => s + (v - mid) ** 2, 0) / gap.length); assert(gap.length > 20 && mid > 15, `${gap.length} of them, ${mid} hundredths apart`); assert(out > 0.4 * mid, `as even as a motor: ${out} about ${mid}`); assert(burst < 0.05, 'a burst: ' + burst);
+});

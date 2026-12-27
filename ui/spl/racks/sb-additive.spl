@@ -1,13 +1,13 @@
-# SYNTHBOOK IV.20 — K5 (1987)
+# SYNTHBOOK IV.20 — 16 HARMONIC ADDITIVE (1987)
 # Sixteen sines, the first sixteen harmonics of the key, each as loud as its bar on the page. TILT leans the whole row of bars,
 # to the low ones or the high ones, before they get here.
 # @icon studioEast
-# @title K5
+# @title 16 Harmonic Additive
 # @about Sixteen harmonics, each with a level of its own.
 use "east"
 
 track.select track=1
-let r = rack("K5 ADDITIVE")
+let r = rack("16 HARMONIC ADDITIVE")
 style(r, "east")
 let m = module(r, "HARMONICS")
 let sum = ""

@@ -28,10 +28,10 @@ inline Turn about(Vec axis, float angle) { const float s = s88m::sin(angle * 0.5
 struct Pose { Vec at; Turn turn; };
 
 struct Part { Solid solid; Of of; };
-struct Hold { Vec at; float force, moment; };                 // what a form hangs from: screws, a plate, a hinge (no moment). What it stands, dyn and dyn cm
+struct Bolt { Vec at; float force, moment; };                 // what a form hangs from: screws, a plate, a hinge (no moment). What it stands, dyn and dyn cm
 // one body, as thing.spl's `body` says. Its own middle is 0 0 0. What `breaks` has a grain (0 x, 1 y, 2 z; -1: it does not break) and holds (Bonds.h).
 // solids: it is a piece of the thing itself, those of its solids, until it comes off. stands: and the thing stands on it
-struct Form { const char* name; const Part* part; int parts; int grain = -1; const Hold* hold = nullptr; int holds = 0; uint64_t solids = 0; bool stands = false; };
+struct Form { const char* name; const Part* part; int parts; int grain = -1; const Bolt* hold = nullptr; int holds = 0; uint64_t solids = 0; bool stands = false; };
 enum class Held : uint8_t { STILL, LED, FREE };                // it stays where it is put; it goes where it is led, whatever is in its way; it goes as it is pushed
 
 constexpr int MOST_BODIES = 96;    // on one table, over the solids of the things that stand there

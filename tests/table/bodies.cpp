@@ -55,7 +55,7 @@ int main() {
     // ---- what holds a leg bears the push on its foot, and that times the leg; and a shelf holds a ball, gives under a stone, and lies there in pieces
     {
         static const Part LEG_[] = { { { Solid::BOX, 0, 0, 0, 13, 13, 11 }, Of::BRASS }, { { Solid::BOX, 0, 0, 11, 13, 13, 51 }, Of::MAPLE } };
-        static const Hold PLATE[] = { { { 0, 0, 62 }, 5e8f, 6e9f } };
+        static const Bolt PLATE[] = { { { 0, 0, 62 }, 5e8f, 6e9f } };
         static const Form LEG { "leg", LEG_, 2, 2, PLATE, 1 };
         bonds::Bond k[bonds::MOST]; bonds::Bears q[bonds::MOST];
         const int many = bonds::all(LEG, k); const float grams[] = { 16000, 6000 };
@@ -64,7 +64,7 @@ int main() {
         std::printf("a kilonewton at the castor: its plate bears %.1f N and %.1f N m\n", double(length(at.push)) / 1e5, double(length(at.turn)) / 1e7);
         CHECK(many == 2 && std::fabs(length(at.push) / 1e8f - 1) < 0.01f && std::fabs(length(at.turn) / 5.7e9f - 1) < 0.01f, "%d bonds", many);
         static const Part SHELF_[] = { { { Solid::BOX, 0, -10, 60, 80, 10, 2 }, Of::SPRUCE }, { { Solid::BOX, 0, 0, 60, 80, 10, 2 }, Of::SPRUCE }, { { Solid::BOX, 0, 10, 60, 80, 10, 2 }, Of::SPRUCE } };
-        static const Hold SCREWS[] = { { { -38, 10, 60 }, 1e8f, 1e7f }, { { 38, 10, 60 }, 1e8f, 1e7f } };
+        static const Bolt SCREWS[] = { { { -38, 10, 60 }, 1e8f, 1e7f }, { { 38, 10, 60 }, 1e8f, 1e7f } };
         static const Form SHELF { "shelf", SHELF_, 3, 0, SCREWS, 2 };
         for (const bool stone : { false, true }) {
             Table t; t.kind.form = &SHELF; t.kind.forms = 1;

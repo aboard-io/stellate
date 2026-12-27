@@ -1,0 +1,138 @@
+# @title Fills
+# @about The bar that says something is about to change. Each of these leads back to one.
+# Easy ones first. What the words of a pattern mean, and what its rows can say: docs/STOATS.md.
+let family = {
+  name: "Fills",
+  about: "The bar that says something is about to change. Each of these leads back to one.",
+  group: "first",
+  kit: "Standard kit, sampled",
+  sky: "noon",
+  patterns: {
+    "fill-eighths": {
+      name: "Eighths into one", tempo: 104, level: 1, from: ["rock-first"],
+      drums: {
+        kick: "x... .... .... ....",
+        snare: ".... X... x.x. x.x.",
+        hat: "x.x. x.x. .... ....",
+      },
+      adds: "the hat hand moves to the snare",
+      why: "Half a bar of beat and half a bar of snare. The hands do what they did before, on another drum, and a chorus is on its way.",
+      listen: "The hat stops in the middle of the bar. Who takes over?",
+    },
+    "fill-four": {
+      name: "Four on the snare", tempo: 108, level: 1, from: ["fill-eighths"],
+      drums: {
+        kick: "x... .... x... ....",
+        snare: ".... X... .... xxxx",
+        hat: "x.x. x.x. x.x. ....",
+      },
+      adds: "a short run on the last beat",
+      why: "The smallest fill there is, and the most useful. Four quick strokes, and you land on one.",
+      listen: "The first three beats are ordinary. The last one is not.",
+    },
+    "fill-pickup": {
+      name: "Pick-up", tempo: 112, names: {open: "Crash"}, level: 2, from: ["fill-four"],
+      sounds: {open: "Club machine kit: CRASH"},
+      drums: {
+        kick: "X... .... x.x. ....",
+        snare: ".... X... .... X.xx",
+        open: "X... .... .... ....",
+        hat: "..x. x.x. x.x. x...",
+      },
+      adds: "two strokes and a crash",
+      why: "A cymbal opens the bar and two small snares end it. Loop it and the fill leads to its own crash.",
+      listen: "What rings on the first beat? What sent it there?",
+    },
+    "fill-hole": {
+      name: "The fill with a hole in it", tempo: 98, level: 2, from: ["fill-eighths"],
+      drums: {
+        kick: "x... .... .... ....",
+        snare: ".... X... X.X. X...",
+        hat: "x.x. x.x. .... ....",
+      },
+      adds: "silence just before one",
+      why: "Three strokes and then nothing. The band holds its breath, and the one that follows sounds twice as large.",
+      listen: "The bar ends early. How long is the silence?",
+    },
+    "fill-toms": {
+      name: "Down the drums", tempo: 110, level: 2, from: ["fill-four"],
+      drums: {
+        kick: "x... .... x... ....",
+        snare: ".... X... xxxx ....",
+        tom: ".... .... .... xxxx",
+        hat: "x.x. x.x. .... ....",
+      },
+      adds: "from the snare to the toms",
+      why: "Four high and four low. The line falls down the stairs and the kick is waiting at the bottom.",
+      listen: "The run changes its voice halfway. Which part is lower?",
+    },
+    "fill-build": {
+      name: "The build", tempo: 126, kit: "Club machine kit", level: 2, from: ["fill-four", "house-plain"],
+      drums: {
+        kick: "x... x... x... x...",
+        snare: "x... x... x.x. xxxx",
+      },
+      adds: "a snare that doubles its speed",
+      why: "Quarters, eighths, sixteenths. Nothing gets louder, yet the room rises, because each step comes sooner.",
+      listen: "The snare plays at three speeds. When does it change?",
+    },
+    "fill-swell": {
+      name: "From a whisper", tempo: 100, level: 3, from: ["fill-toms", "funk-ghosts"],
+      drums: {
+        kick: "x... .... x... ....",
+        snare: ".... X... oooo xxxX",
+        hat: "x.x. x.x. .... ....",
+      },
+      adds: "a run that grows",
+      why: "The same eight strokes as any drummer's first fill, but they start so softly that you lean in to hear them.",
+      listen: "Eight strokes in a row. Where do they stop being quiet?",
+    },
+    "fill-tresillo": {
+      name: "Threes on the toms", tempo: 108, level: 3, from: ["fill-toms", "tresillo-plain"],
+      drums: {
+        kick: "x... .... x... ....",
+        snare: ".... X... .... ....",
+        tom: ".... .... X..X ..X.",
+        hat: "x.x. x.x. .... ....",
+      },
+      adds: "three accents across two beats",
+      why: "Half a bar cut in three, three and two. It crosses the beat and lands exactly on the next one, as if by luck.",
+      listen: "Three toms, not evenly spaced. Which gap is the shorter?",
+    },
+    "fill-triplets": {
+      name: "Triplets home", tempo: 92, grid: "8t", metre: "12/8", kit: "Room kit, sampled", level: 3,
+      from: ["shuffle-plain", "fill-toms"],
+      drums: {
+        kick: "x.. ... ... ...",
+        snare: "... X.. xxx ...",
+        tom: "... ... ... xxx",
+        hat: "x.x x.x ... ...",
+      },
+      adds: "six even strokes in a shuffle",
+      why: "The shuffle smooths itself out for half a bar. After all that long-short, six equal strokes sound like a slide.",
+      listen: "Where do the strokes become even?",
+    },
+    "fill-crossed": {
+      name: "Hands and foot", tempo: 116, level: 4, from: ["fill-tresillo", "funk-linear"],
+      drums: {
+        snare: "x..x ..x. .x.. x..x",
+        tom: ".x.. x..x ..x. .x..",
+        kick: "..x. .x.. x..x ..x.",
+      },
+      adds: "hand, hand, foot, round and round",
+      why: "Three drums in turn, over a bar that counts in four. It rolls like a wheel, and the listener cannot find the spoke.",
+      listen: "Snare, tom, kick, then again. Do any two sound together?",
+    },
+    "fill-buzz": {
+      name: "Rolls between accents", tempo: 104, level: 4, from: ["fill-swell", "trap-rolls"],
+      drums: {
+        kick: "x... .... x... ....",
+        snare: ".... X... X2.xX x2.X.",
+        hat: "x.x. x.x. .... ....",
+      },
+      adds: "double strokes at speed",
+      why: "Two of the strokes are split in two, so the line runs, trips and lands. Rock drummers have made a whole language of it.",
+      listen: "Slowly, now. Which strokes are really two?",
+    },
+  },
+}

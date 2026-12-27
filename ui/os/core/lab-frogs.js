@@ -8,13 +8,14 @@
 'use strict';
 const K = root.S88SeqKit || (typeof require !== 'undefined' ? require('./seq-kit.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o = undefined) => root.S88L10n.t(id, o), { hash, whole, clamp } = K;
 const FROGS = 10, HERONS = 8, TICKS = 4, HIGH = 21;
-const ring = (/** @type {number[]} */ notes, r = 30) => notes.map((note, i) => ({ x: Math.round(50 + r * 1.25 * Math.cos(i / notes.length * 2 * Math.PI - 2)), y: Math.round(50 + r * Math.sin(i / notes.length * 2 * Math.PI - 2)), note }));
+// <spl frogs> made by tools/content.mjs from ui/spl/rooms/frogs.spl: change it there
 const PRESETS = [
-  { id: 'pond', say: 'frogs-p-pond', make: () => ({ seed: 12, calls: 3, apart: 70, reach: 45, breath: 5, loose: 20, frogs: [...ring([7, 9, 11, 14, 4], 27), { x: 10, y: 84, note: 0 }] }) },
-  { id: 'three', say: 'frogs-p-three', make: () => ({ seed: 3, calls: 3, apart: 90, reach: 80, breath: 8, loose: 6, frogs: ring([0, 4, 7], 18) }) },
-  { id: 'banks', say: 'frogs-p-banks', make: () => ({ seed: 41, calls: 2, apart: 85, reach: 22, breath: 4, loose: 30, frogs: [[12, 25, 7], [22, 46, 9], [11, 66, 12], [82, 24, 14], [90, 48, 16], [80, 70, 11], [50, 90, 0]].map(([x, y, note]) => ({ x, y, note })) }) },
-  { id: 'rain', say: 'frogs-p-rain', make: () => ({ seed: 88, calls: 2, apart: 80, reach: 60, breath: 3, loose: 45, frogs: ring([7, 8, 9, 11, 12, 14, 16, 18], 33) }) },
+  { id: 'pond', say: 'frogs-p-pond', make: () => ({ seed: 12, calls: 3, apart: 70, reach: 45, breath: 5, loose: 20, frogs: [{ x: 36, y: 25, note: 7 }, { x: 75, y: 32, note: 9 }, { x: 79, y: 63, note: 11 }, { x: 43, y: 76, note: 14 }, { x: 16, y: 53, note: 4 }, { x: 10, y: 84, note: 0 }] }) },
+  { id: 'three', say: 'frogs-p-three', make: () => ({ seed: 3, calls: 3, apart: 90, reach: 80, breath: 8, loose: 6, frogs: [{ x: 41, y: 34, note: 0 }, { x: 72, y: 52, note: 4 }, { x: 37, y: 65, note: 7 }] }) },
+  { id: 'banks', say: 'frogs-p-banks', make: () => ({ seed: 41, calls: 2, apart: 85, reach: 22, breath: 4, loose: 30, frogs: [{ x: 12, y: 25, note: 7 }, { x: 22, y: 46, note: 9 }, { x: 11, y: 66, note: 12 }, { x: 82, y: 24, note: 14 }, { x: 90, y: 48, note: 16 }, { x: 80, y: 70, note: 11 }, { x: 50, y: 90, note: 0 }] }) },
+  { id: 'rain', say: 'frogs-p-rain', make: () => ({ seed: 88, calls: 2, apart: 80, reach: 60, breath: 3, loose: 45, frogs: [{ x: 33, y: 20, note: 7 }, { x: 64, y: 19, note: 8 }, { x: 88, y: 36, note: 9 }, { x: 89, y: 62, note: 11 }, { x: 67, y: 80, note: 12 }, { x: 36, y: 81, note: 14 }, { x: 12, y: 64, note: 16 }, { x: 11, y: 38, note: 18 }] }) },
 ];
+// </spl>
 const frog = (/** @type {any} */ q) => ({ x: whole(q && q.x, 0, 100, 50), y: whole(q && q.y, 0, 100, 50), note: whole(q && q.note, 0, HIGH, 7) });
 const one = (/** @type {any} */ s, /** @type {any} */ a) => (s.frogs[a.frog - 1] ? '' : msg('frogs-none', { n: a.frog }));
 /** @param {any} s @param {any} e @param {number} from @param {number} len */

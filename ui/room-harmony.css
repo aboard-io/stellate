@@ -32,6 +32,8 @@
 .pl .h-turns button { display: grid; place-items: center; padding: 0; min-width: 0; min-height: 0; border-radius: 3px; background: rgba(255, 255, 255, .16); color: #fff }
 .pl .h-turns button:hover { background: rgba(255, 255, 255, .34) }
 .pl .h-turns button:disabled { opacity: .35 }
+.pl .h-gone { flex: none; width: 24px; min-width: 0; min-height: 0; margin: 3px 0 3px 3px; padding: 0; display: grid; place-items: center; border-radius: 3px; background: rgba(255, 255, 255, .16); color: #fff }
+.pl .h-gone:hover { background: #b3260a }
 .pl :is(.h-ch, .h-edge):focus-visible { outline: 2px solid var(--pl-ink); outline-offset: -3px }
 .pl .h-slot.on .h-ch:focus-visible { outline-color: #fff }
 .h-edge { flex: none; width: 12px; cursor: ew-resize; display: grid; place-items: center }
@@ -72,8 +74,11 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 .pl .h-spine { flex: none; flex-direction: column; justify-content: center; gap: 6px; width: calc(var(--mod) * 5); min-width: 0; min-height: 0; height: 100%; padding: 0 !important; border-radius: 6px; background: #fff; box-shadow: 0 1px 3px rgba(24, 30, 34, .16); font-size: 14px }
 .pl .h-spine:hover { background: #ebeeee } .h-spine > span:first-child { color: var(--pl-soft) } .h-spine > span + span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap }
 .h-pile { grid-auto-columns: var(--six) } .r-harmony.phone .h-pile { grid-template-columns: minmax(0, 1fr) }
+.h-follows > b { min-width: 0; max-width: max(38%, calc(100% - 126px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .h-follows > b span { font-weight: 400; color: var(--pl-soft) }
+.pl .h-more-follow.alone { display: flex; align-items: center; gap: 6px; text-align: start } .h-more-follow.alone b { margin-inline-start: auto } .h-more-follow.alone span { color: var(--pl-soft) }
+.h-rest-follow { display: grid; gap: 6px; padding: 6px; max-height: 50vh; overflow: hidden auto }
 .h-stack { display: flex; flex-direction: column; gap: 12px; height: 100% } .h-stack > .h-pile { flex: none }
-.pl .h-pile > label { box-shadow: inset 0 0 0 1px #d8dddd } .pl .h-who .h-pile > label { box-shadow: inset 0 0 0 1px #d8dddd, inset 3px 0 0 var(--c) }
+.pl .h-pile > label { box-shadow: inset 0 0 0 1px #d8dddd } .pl .h-follows { box-shadow: inset 0 0 0 1px #d8dddd, inset 3px 0 0 var(--c) }
 
 /* the chosen chord */
 .h-lows { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; height: var(--line) }
@@ -143,8 +148,9 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 /* on a phone: the chords stay, and one module at a time is under them */
 .h-tabs { display: flex; height: var(--line); border-radius: 6px; background: var(--pl-well); box-shadow: var(--pl-sunk) }
 .pl .h-tabs button { flex: 1 1 auto; min-width: 45px; padding: 0 3px; border-radius: 6px; font-weight: 600; font-size: 14px } .pl .h-tabs [aria-selected=true] { background: #fff; box-shadow: var(--pl-lift) }
-.r-harmony.phone .h-mod > header { height: var(--line) } .r-harmony.phone .h-who .h-in { overflow: hidden auto }
+.r-harmony.phone .h-mod > header { height: var(--line) }
 @media (pointer: coarse) {
+  .pl .h-gone { width: 45px; margin-block: 0 }
   .h-turns { width: 45px; margin-block: 0 } .h-turns.beside { width: 93px }
   .h-edge { width: 24px } .pl .h-add { width: 45px }
   .h-mod > header { height: var(--line) } .pl .h-tools .pl-seg { padding-block: 0 }

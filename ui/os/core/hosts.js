@@ -512,7 +512,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
   const list = (/** @type {string} */ k) => { if (out[k] === song[k]) out[k] = (song[k] || []).slice(); return out[k]; };
   song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
     const h = tr && tr.host, d = h && get(h.id); if (!d || !d.build) return;
-    const room = list('buses').length < maxG, b = d.build(h.state, { song, t, bus: room, notes: h.notes, E: root.S88Edits }), take = b.tracks.slice(0, 1 + max - out.tracks.length);
+    const room = list('buses').length < maxG, b = d.build(h.state, { song, t, bus: room, notes: h.notes, E: root.S88Edits }); if (!b) { out.tracks[t] = { ...tr }; delete out.tracks[t].host; return; } const take = b.tracks.slice(0, 1 + max - out.tracks.length);
     const idx = take.map((/** @type {any} */ _, /** @type {number} */ k) => (k ? out.tracks.length + k - 1 : t));
     // its programs and its wave sets into the song's lists, found again where they are already there
     const progs = (b.micro || []).map((/** @type {any} */ p) => { const L = list('micro'); let i = L.findIndex((/** @type {any} */ x) => x && x.name === p.name && same(x.code, p.code) && same(x.wave, p.wave)); if (i < 0) i = L.push(p) - 1; return i; });
@@ -556,7 +556,7 @@ const unstudio = (/** @type {any} */ got, /** @type {any} */ song) => {
   const out = { ...got, tracks: got.tracks.slice(0, n), scenes: (got.scenes || []).map((/** @type {any} */ s) => ({ ...s, pats: (s.pats || []).slice(0, n) })) };
   for (const k of ['micro', 'tables', 'buses']) if (song[k]) out[k] = (got[k] || []).slice(0, count(k)); else delete out[k];
   out.tracks = out.tracks.map((/** @type {any} */ x, /** @type {number} */ t) => {
-    const was = song.tracks[t], m = last.get(t); if (!was.host || !m) return x;
+    const was = song.tracks[t], m = last.get(t); if (!was.host) return x; if (!m) return { ...x, host: was.host }; // (one that plays its own sound for now)
     if (was.host.notes === 'OWN') return { ...was, cur: x.cur };
     const key = m.parts[0].key, back = /** @type {Map<number, number>} */ (new Map()); for (let k = 0; key && k < 128; ++k) { const y = key(k, { v: 100 }), v = y && typeof y === 'object' ? y.n : y; if (v != null && !back.has(v)) back.set(v, k); }
     return { ...was, cur: x.cur, patterns: x.patterns.map((/** @type {any} */ p, /** @type {number} */ i) => ({ ...(was.patterns[i] || p), len: p.len, notes: p.notes.flatMap((/** @type {any} */ q) => (back.has(q.n) ? [{ ...q, n: back.get(q.n) }] : [])) })) };

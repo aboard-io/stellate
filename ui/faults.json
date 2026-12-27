@@ -20,7 +20,7 @@
   ["^drone-|/(drone-player|lab-drone)|dronelab", "Drone Lab"],
   ["^stellate-85|/lab-s85|eightyfive", "STELLATE 85"],
   ["^west-distributor|/lab-west", "the West Distributor"],
-  ["^model-d", "Model D"],
+  ["^model-d", "Mono synth"],
   ["^synthbook|/(lab-)?synth-?book|sketch-paper", "the Synth Book"],
   ["^table/|/tabletop", "the 3D Table"],
   ["^tape-|/tape|/looper", "Tape"],

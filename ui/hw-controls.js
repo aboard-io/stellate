@@ -246,7 +246,7 @@ function bindControl(el, onChange, read) {
     ev.stopPropagation();
     finish();
     el.focus({ preventScroll: true, focusVisible: false });
-    const s = specOf(el), slider = !!el.dataset.hwSlider, across = el.classList.contains('hw-sl-h');
+    const s = specOf(el), slider = !!el.dataset.hwSlider, across = el.classList.contains('hw-sl-h') || el.classList.contains('cl-turned');
     const rail = slider ? el.querySelector('.hw-sl-rail').getBoundingClientRect() : null;
     // a slider moves with the finger, a knob its whole travel in 160 px (a few positions in less)
     const travel = rail ? Math.max(1, across ? rail.width : rail.height) : s.notches ? clamp((s.notches - 1) * 14, 60, 160) : 160;

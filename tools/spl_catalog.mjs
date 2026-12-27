@@ -31,8 +31,8 @@ for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-man
 
 // Studio commands depend on the cards and tools. Read those literals first,
 // before loading the host that checks calls to tool() in other scripts.
-// ROM wipes, transitions, backdrops and Loss Studio panels are data, not scripts: ui/wipes, ui/transitions, ui/backdrops
-// and ui/loss (read below), never their old folders in ui/spl.
+// ROM wipes, transitions, backdrops and Loss Studio panels are read as the data that
+// tools/content.mjs makes of ui/spl/film: ui/wipes, ui/transitions, ui/backdrops and ui/loss (below).
 const programs = readdirSync(root, { recursive: true }).filter(f => /(?<!\.test)\.spl$/i.test(f) && !['wipes','transitions','backdrops','loss','tutorials','games','sketches'].includes(f.split(sep)[0])).sort();
 // Each transition and backdrop stands in the index where its script stood (kind/name.spl), so the menus keep their order.
 const dataFiles = new Map(Object.entries(dataDirs).flatMap(([kind,dir]) => readdirSync(dir).filter(f => /\.json$/i.test(f))
@@ -179,7 +179,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
   if (issue) fail('line '+issue.line+' — '+issue.error);
   for (const lib of parsed.uses) imports.push({ lib, fail });
   // The genre and preset builders own their display order and compiled data.
-  if (kind === 'genres' || kind === 'presets' || kind === 'repertoire' || kind === 'scores' || kind === 'faces' || kind === 'theory' || kind === 'lines') continue; // (lines: songs of one line, held to it by tests/one-line.test.mjs. theory: tools/spl_world.mjs checks and gathers it; faces: what an instrument of the engine's says of itself, tools/make_micro_ports.mjs reads them; repertoire: the studies, tools/genres.js reads them; scores: tools/import_midi.mjs writes and lists them)
+  if (kind === 'genres' || kind === 'presets' || kind === 'repertoire' || kind === 'scores' || kind === 'faces' || kind === 'theory' || kind === 'lines' || kind === 'styles' || kind === 'rooms' || kind === 'stoats' || kind === 'film' || kind === 'band' || kind === 'starts') continue; // (styles, rooms, stoats, film, band and starts: tools/content.mjs. lines: songs of one line, held to it by tests/one-line.test.mjs. theory: tools/spl_world.mjs checks and gathers it; faces: what an instrument of the engine's says of itself, tools/make_micro_ports.mjs reads them; repertoire: the studies, tools/genres.js reads them; scores: tools/import_midi.mjs writes and lists them)
   // Alternate graph implementations live beside the direct mangle formulas.
   if (kind === 'mangles' && parts.length === 3 && parts[1] === 'patched') continue;
   if (parts.length < 2 || parts.length > 3 || !folders.includes(kind)) { fail('Choose a folder in ui/spl/CONTRIBUTING.md'); continue; }

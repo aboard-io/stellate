@@ -25,14 +25,14 @@ test('S88Sketch exports drawing primitives and renders thick scribbly vector pat
   assert.equal(typeof sk.woodCheek, 'function');
   assert.equal(typeof sk.createSplHost, 'function');
 
-  const svg = sk.handWrite('MOOG MODEL D', 40, 20, { size: 13.5, italic: true, classPrefix: 'md', seed: 42 });
+  const svg = sk.handWrite('MONO SYNTH', 40, 20, { size: 13.5, italic: true, classPrefix: 'md', seed: 42 });
   assert.ok(svg.includes('class="md-hand-writing"'));
   assert.ok(svg.includes('class="md-hand-stroke"'));
   assert.ok(svg.includes('class="md-hand-stroke md-hand-bleed"'));
   assert.equal(svg.includes('<text'), false);
   assert.ok(svg.includes('Q '), 'should emit curved quadratic Bezier strokes');
 
-  const host = sk.createSplHost({ rackPath: 'spl/racks/model-d.spl', track: 1, title: 'MODEL D' });
+  const host = sk.createSplHost({ rackPath: 'spl/racks/model-d.spl', track: 1, title: '3 OSCILLATOR MONO' });
   assert.equal(host.available(), false, 'no S88 runtime inside plain Node VM');
   assert.equal(host.rackPath, 'spl/racks/model-d.spl');
 });

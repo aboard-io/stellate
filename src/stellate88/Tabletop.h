@@ -7,6 +7,7 @@
 // the last place kept (sixteen a round) and lets the time between go by unheard. With the song stopped it just goes on.
 #pragma once
 #include "table/World.h"
+#include "table/Room.h"
 #include <atomic>
 #include <memory>
 #include <string>
@@ -38,6 +39,7 @@ struct Spec {
     Hand hand[HANDS];
     int order[MOST_THINGS] = {}, many = 0; // the slots in the order they sound in
     int chosen = -1;                 // whose keys the track's notes are
+    RoomIs room;                     // the walls, where it stands in a room (docs/ROOM.md)
     int tape = -1;                   // the tape machine, where it stands on this table
     bool taped = false;              // a string goes to it: that is what it records
     bool tied[MOST_THINGS] = {};     // something hears it by a string, so the microphones do not

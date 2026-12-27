@@ -51,7 +51,7 @@ inline int all(const Form& f, Bond* to) {
         to[many++] = k;
     }
     for (int h = 0; h < f.holds && many < MOST; ++h) {
-        const Hold& q = f.hold[h];
+        const Bolt& q = f.hold[h];
         Bond k; float near = 1e9f;
         for (int a = 0; a < parts; ++a) {
             const Bounds p = bounds(f.part[a].solid);

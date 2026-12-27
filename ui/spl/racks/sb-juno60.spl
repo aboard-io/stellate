@@ -1,14 +1,14 @@
-# SYNTHBOOK III.13 — JUNO-60 (1982)
+# SYNTHBOOK III.13 — 6 VOICE + CHORUS (1982)
 # One DCO, clocked so it never drifts: a saw, a pulse whose width the LFO moves, a square an octave down, and noise. Then a
 # high-pass, a four-pole low-pass, one ADSR for the filter and the VCA, and the chorus: a bucket-brigade chip, in stereo.
 # The page sets which of its two buttons are in.
 # @icon studioEast
-# @title Juno-60
+# @title 6 Voice + Chorus
 # @about One oscillator that never drifts, through a four-pole filter and a stereo chorus.
 use "east"
 
 track.select track=1
-let r = rack("JUNO-60")
+let r = rack("6 VOICE + CHORUS")
 style(r, "east")
 let lfo = lfo2(r, "LFO", 0.6, 1)
 let pwm = attenuator(r, "PWM")

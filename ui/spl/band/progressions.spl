@@ -1,0 +1,153 @@
+# @title Chord progressions
+# @about What the chord page offers for each style of music.
+# A progression is [its name, its chords, how many bars a chord lasts, what it is for: "major", "minor", or "" for
+# either]. The chords are numerals of the major scale, with flats and sharps as written: bVII is a whole step under
+# the tonic, whatever the mode. A style that is not here has those of POP.
+let progressions = {
+  "BLUES": [
+    ["12-BAR BLUES", "I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7", 1, "major"],
+    ["QUICK CHANGE", "I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7", 1, "major"],
+    ["8-BAR BLUES", "I7 V7 IV7 IV7 I7 V7 I7 V7", 1, "major"],
+    ["MINOR BLUES", "i7 i7 i7 i7 iv7 iv7 i7 i7 bVI7 V7 i7 V7", 1, "minor"],
+    ["BLUES TURNAROUND", "I7 IV7 I7 V7", 1, ""],
+  ],
+  "JAZZ": [
+    ["II-V-I", "ii7 V7 Imaj7 Imaj7", 1, "major"],
+    ["RHYTHM CHANGES", "Imaj7 vi7 ii7 V7 iii7 VI7 ii7 V7", 0.5, "major"],
+    ["RHYTHM BRIDGE", "III7 III7 VI7 VI7 II7 II7 V7 V7", 1, "major"],
+    ["TURNAROUND", "Imaj7 VI7 ii7 V7", 1, "major"],
+    ["BACKDOOR", "iv7 bVII7 Imaj7 Imaj7", 1, "major"],
+    ["MINOR II-V-I", "ii7b5 V7 i7 i7", 1, "minor"],
+    ["CYCLE OF FIFTHS", "ii7 V7 Imaj7 IVmaj7 vii7b5 III7 vi7 vi7", 1, ""],
+  ],
+  "METAL": [
+    ["i bVI bVII", "i5 bVI5 bVII5 i5", 1, ""],
+    ["PHRYGIAN RIFF", "i5 bII5 i5 bII5", 1, ""],
+    ["GALLOP", "i5 bVI5 bIII5 bVII5", 1, ""],
+    ["CHROMATIC DOOM", "i5 bII5 bIII5 bII5", 1, ""],
+    ["EPIC", "i bVI bIII bVII", 1, ""],
+  ],
+  "FLAMENCO": [
+    ["ANDALUSIAN", "iv bIII bII I", 1, ""],
+    ["ANDALUSIAN (MINOR)", "i bVII bVI V", 1, ""],
+    ["PHRYGIAN CADENCE", "bII I", 2, ""],
+    ["RUMBA", "i iv V7 i", 1, ""],
+  ],
+  "REGGAE": [
+    ["ONE DROP", "I IV", 2, "major"],
+    ["ONE DROP (MINOR)", "i iv", 2, "minor"],
+    ["ROCKERS", "i bVII", 2, "minor"],
+    ["RIDDIM", "I vi IV V", 1, "major"],
+    ["SKANK", "I IV V IV", 1, "major"],
+  ],
+  "GOSPEL": [
+    ["GOSPEL TURNAROUND", "I I7 IV #ivo I vi7 ii7 V7", 0.5, ""],
+    ["CHURCH I-vi-ii-V", "I vi7 ii7 V7", 1, ""],
+    ["THREE-SIX-TWO-FIVE", "iii7 VI7 ii7 V7", 1, ""],
+    ["PLAGAL AMEN", "I IV I IV", 1, ""],
+    ["SEVEN-THREE", "I iii7 IV V", 1, ""],
+  ],
+  "RAGTIME": [
+    ["RAGTIME CIRCLE", "III7 VI7 II7 V7", 1, ""],
+    ["I-VI-II-V", "I VI7 II7 V7", 1, ""],
+    ["MINOR PLAGAL", "I I7 IV iv", 1, ""],
+    ["STRAIN", "I I V7 V7 V7 V7 I I", 1, ""],
+  ],
+  "FUNK": [
+    ["ONE-CHORD VAMP", "i7", 4, "minor"],
+    ["ONE-CHORD (DOMINANT)", "I9", 4, "major"],
+    ["DORIAN TWO", "i7 IV7", 2, "minor"],
+    ["TWO-CHORD", "I7 IV7", 2, "major"],
+    ["DISCO", "ii7 V7 Imaj7 vi7", 1, ""],
+  ],
+  "SOUL": [
+    ["FIFTIES", "I vi IV V", 1, "major"],
+    ["SOUL TWO", "ii7 V7", 2, ""],
+    ["SIXTIES", "I IV I V", 1, "major"],
+    ["MINOR SOUL", "i7 iv7 bVII7 bIIImaj7", 1, "minor"],
+  ],
+  "DOOWOP": [
+    ["DOO-WOP", "I vi IV V", 1, ""],
+    ["I-vi-ii-V", "I vi ii V", 1, ""],
+  ],
+  "CITYPOP": [
+    ["CITY DESCENT", "IVmaj7 III7 vi7 v7 I7", 1, ""],
+    ["ii-V-iii-vi", "ii7 V7 iii7 vi7", 1, ""],
+    ["ROYAL ROAD", "IVmaj7 V7 iii7 vi7", 1, ""],
+  ],
+  "PUNK": [
+    ["THREE CHORDS", "I IV V IV", 1, "major"],
+    ["I-V-vi-IV", "I V vi IV", 1, "major"],
+    ["MINOR PUNK", "i bVI bIII bVII", 1, "minor"],
+    ["POWER", "I5 bVII5 IV5 I5", 1, ""],
+  ],
+  "ROCK": [
+    ["I-IV-V", "I IV V I", 1, "major"],
+    ["MIXOLYDIAN", "I bVII IV I", 1, ""],
+    ["I-V-IV", "I V IV IV", 1, "major"],
+    ["AEOLIAN", "i bVII bVI bVII", 1, "minor"],
+    ["SURF", "i bVI V7 i", 1, "minor"],
+  ],
+  "HIPHOP": [
+    ["TWO-CHORD LOOP", "i bVI", 2, ""],
+    ["MINOR LOOP", "i iv", 2, ""],
+    ["LO-FI", "ii7 V7 Imaj7 vi7", 1, ""],
+    ["DARK", "i bII", 2, ""],
+  ],
+  "DANCE": [
+    ["ANTHEM", "i bVI bIII bVII", 1, ""],
+    ["POP DROP", "vi IV I V", 1, "major"],
+    ["MINOR VAMP", "i bVII bVI bVII", 1, "minor"],
+    ["DEEP", "i7 iv7", 2, ""],
+    ["HOUSE", "ii7 V7 Imaj7 vi7", 1, "major"],
+  ],
+  "TANGO": [
+    ["TANGO", "i V7 V7 i", 1, ""],
+    ["MINOR CADENCE", "i iv V7 i", 1, ""],
+    ["LAMENT", "i bVII bVI V7", 1, ""],
+    ["RELATIVE", "i bIII bVII i", 1, ""],
+  ],
+  "LATIN": [
+    ["BOSSA", "Imaj7 II7 ii7 V7", 1, "major"],
+    ["MONTUNO", "I IV V IV", 0.5, "major"],
+    ["MINOR MONTUNO", "i iv V7 iv", 0.5, "minor"],
+    ["CUMBIA", "I V7", 2, ""],
+    ["REGGAETON", "i bVI bIII bVII", 1, "minor"],
+  ],
+  "AFRO": [
+    ["HIGHLIFE", "I IV I V", 1, ""],
+    ["AFROBEAT VAMP", "i7 iv7", 2, ""],
+    ["AMAPIANO", "ii7 V7 Imaj7 vi7", 1, ""],
+    ["PALMWINE", "I V7 I IV", 1, ""],
+  ],
+  "MODAL": [
+    ["DRONE", "I", 4, ""],
+    ["TWO-CHORD DRIFT", "Imaj7 IVmaj7", 2, ""],
+    ["LYDIAN DRIFT", "I II", 2, ""],
+    ["MAQAM TURN", "I bII I bVII", 1, ""],
+  ],
+  "CHANT": [
+    ["DRONE", "I", 4, ""],
+    ["FIFTH", "I5", 4, ""],
+  ],
+  "CLASSICAL": [
+    ["CADENCE", "I IV V I", 1, ""],
+    ["CANON", "I V vi iii IV I IV V", 1, "major"],
+    ["CIRCLE", "I IV viio iii vi ii V I", 1, "major"],
+    ["LAMENT", "i bVII bVI V", 1, "minor"],
+    ["MINOR CADENCE", "i iv V i", 1, "minor"],
+  ],
+  "COUNTRY": [
+    ["I-IV-V", "I IV V I", 1, ""],
+    ["TWO-STEP", "I I IV I V V I I", 1, ""],
+    ["TEXAS", "I II7 V7 I", 1, ""],
+    ["WALTZ", "I V7 V7 I", 1, ""],
+  ],
+  "POP": [
+    ["I-V-vi-IV", "I V vi IV", 1, "major"],
+    ["vi-IV-I-V", "vi IV I V", 1, "major"],
+    ["FIFTIES", "I vi IV V", 1, "major"],
+    ["MINOR POP", "i bVI bIII bVII", 1, "minor"],
+    ["ROYAL ROAD", "IV V iii vi", 1, ""],
+  ],
+}

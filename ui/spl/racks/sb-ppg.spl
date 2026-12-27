@@ -1,13 +1,13 @@
-# SYNTHBOOK IV.16 — PPG WAVE (1981)
+# SYNTHBOOK IV.16 — WAVETABLE + FILTER (1981)
 # A table of single waves, each unlike the last, read at a place between two of them: WAVE POS is the place, the LFO scans over
 # it and the envelope throws it forward (TIMBRE). Eight-bit, so the steps are heard; then an analog four-pole filter.
 # @icon studioEast
-# @title PPG Wave
+# @title Wavetable + Filter
 # @about A digital wavetable scanned by an LFO and an envelope, into an analog filter.
 use "east"
 
 track.select track=1
-let r = rack("PPG WAVE")
+let r = rack("WAVETABLE + FILTER")
 style(r, "east")
 let lfo = lfo2(r, "SCAN LFO", 0.45, 1)
 let env = adsr(r, "ENVELOPE", 4, 900, 0.45)

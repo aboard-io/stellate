@@ -50,7 +50,7 @@
 .tb .tb-pedal[aria-pressed="true"] { background: #2f6fd0; color: #fff; transform: translateY(2px); box-shadow: 0 1px 1px rgba(20, 26, 28, .35); }
 .tb .tb-pedal:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: 2px; }
 .tb-panel { min-height: 0; } .tb-panel .tt-set { flex: 0 1 auto; } .tb-panel .tt-set .rg { min-width: 152px; } /* (its name and its value, both) */
-.tb-name { flex: 0 1 230px; min-width: 190px; padding: 6px 4px; } .tb-name b { font-size: 19px; } .tb-name p { margin: 4px 0 10px; font-size: 13px; color: var(--pl-soft); } .tb-name > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.tb-name { flex: 0 1 230px; min-width: 190px; padding: 6px 4px; } .tb-name b { font-size: 19px; } .tb-name p { margin: 4px 0 10px; font-size: 13px; color: var(--pl-soft); } .tb-name > div { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; } .tb-name .tb-who { flex: 1 1 100%; }
 .tb-cost { align-self: center; font-size: 13px; font-weight: 600; color: var(--pl-soft); font-variant-numeric: tabular-nums; }
 .tb-string i { flex: none; width: 22px; height: 6px; border-radius: 3px; background: #e8852a; } .tb-string i.belt { background: #33383a; border-radius: 2px; }
 .tb-five { flex: 1 1 280px; margin: 0; padding: 9px 12px 11px; display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 13px; align-content: start; } .tb-five dt { font-weight: 700; color: var(--pl-soft); } .tb-five dd { margin: 0; }

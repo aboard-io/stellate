@@ -1,6 +1,6 @@
 {
   "id": "synth/analog/tb303",
-  "title": "TB-303",
+  "title": "Acid bass line",
   "sentence": "A bass player in a box, whom nobody hired until he was taught to scream.",
   "sound": "page:tb303",
   "chain": {
@@ -64,7 +64,7 @@
   "history": {
     "text": [
       {
-        "say": "Tadao Kikumoto of Roland designed it for guitarists with no bass player. It went on sale about the end of 1981, was hard to program and sounded like no bass, and was dropped after some three years.",
+        "say": "Tadao Kikumoto designed it in Japan for guitarists with no bass player. It went on sale about the end of 1981, was hard to program and sounded like no bass, and was dropped after some three years.",
         "sure": "known",
         "from": [0]
       },

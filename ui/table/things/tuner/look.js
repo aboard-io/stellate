@@ -21,23 +21,23 @@ S88TableLook('tuner', {
   more: W.more,
   draw(P, t) {
     const pin = t.told[6] || 0, lift = Math.max(0, pin - 29.5), out = t.told[10] || t.v('REACH'), q = t.keep, l = t.told[2] ?? -1, whole = t.told[3] || 0, seats = Math.min(SEATS, whole > 0 ? whole * 0.5 : SEATS), Y = HIGH + lift;
-    if (lift > 0) P.part('pole', 'metal', 'steel', { y: 36.5, size: [1, lift + 1, 1] }); P.part('rail', 'wood', 'walnut', { y: lift }); // (it stands as high as the pins ask for, and its beam over the desk before them)
-    P.part('tower', 'metal', 'steel'); const gone = W.drive(P, t, [-6, Y + SHAFT], 0, END); P.part('axle', 'steel', 'steel', { x: -6, y: Y + SHAFT, z: END - 0.4, size: [1.1, 1.1, 33] }); P.part('bearers', 'metal', 'steel', { y: lift });
+    if (lift > 0) P.part('pole', 'springSteel', null, { y: 36.5, size: [1, lift + 1, 1] }); P.part('rail', 'walnut', null, { y: lift }); // (it stands as high as the pins ask for, and its beam over the desk before them)
+    P.part('tower', 'springSteel'); const gone = W.drive(P, t, [-6, Y + SHAFT], 0, END); P.part('axle', 'springSteel', null, { x: -6, y: Y + SHAFT, z: END - 0.4, size: [1.1, 1.1, 33] }); P.part('bearers', 'springSteel', null, { y: lift });
     // its finger, before all that: on the string's own key, on a rod that slides down out of the rail's end (Tuner.h, finger())
     const f = t.told[11] || 0, under = f >> 16; if (under) {
       const z = (f >> 8 & 255) / 4 - 32, by = Math.min(1, (t.dt || 0) * 12), x = (f >> 1 & 127) / 2, y = Y - 3.4; q.down = (q.down ?? (f & 1)) + ((f & 1) - (q.down ?? (f & 1))) * by; q.over = (q.over ?? z) + (z - (q.over ?? z)) * by;
-      const tip = pin - under + 3.6 - 4.6 * q.down; P.part('arm', 'metal', 'brass', { y, z: q.over, size: [x + 0.6, 1, 1] }); P.part('stem', 'steel', 'steel', { x, y: tip + 1.2, z: q.over, size: [1, y - tip - 1, 1] }); P.part('finger', 'felt', [0.62, 0.58, 0.48], { x, y: tip, z: q.over });
+      const tip = pin - under + 3.6 - 4.6 * q.down; P.part('arm', 'brass', null, { y, z: q.over, size: [x + 0.6, 1, 1] }); P.part('stem', 'springSteel', null, { x, y: tip + 1.2, z: q.over, size: [1, y - tip - 1, 1] }); P.part('finger', 'felt', [0.62, 0.58, 0.48], { x, y: tip, z: q.over });
     }
     // it comes down on a pin, turns that, and only then is the string plucked; and it is off again before it goes on
     t.stroke(seats); const now = l >= 0 ? q.left ?? l : -1, sits = now >= 0 && now < seats, since = whole - now, holds = Math.min(0.12, whole * 0.12), rises = Math.max(0.08, whole * 0.2), falls = Math.min(0.12, seats * 0.3);
     const up = now < 0 ? 1 - Math.max(0, Math.min(1, (t.told[5] || 0) * 1.4)) : sits ? Math.max(0, 1 - ((seats - now) / falls) ** 2) : whole > 0 ? soft((since - holds) / rises) : 1, at = sits ? soft((seats - falls - now) / Math.max(0.05, seats - falls - 0.06)) : 0;
     const c = sits ? 0.89 + 0.17 * Math.min(1, (seats - now) / falls) : W.turned(up, -1, falls, whole), back = now < 0 ? t.told[5] || 0 : since < 0.3 && whole > 0 ? 1 - since / 0.3 : 0, round = ((t.told[8] || 0) + (t.told[9] || 0) / 4 * at) * Math.PI * 2;
     P.in({ y: Y, z: t.eased(7) }, () => {
-      P.part('carriage', 'metal', 'brass'); W.cam(P, 'tuner', up, c, -1.9, [6, 3.3]); P.part('pinion', 'steel', 'steel', { x: -6, y: SHAFT, z: -2.75, tip: gone }); if (t.v('WAITS') > 0) W.latch(P, [-1.4, 5.3], -2.75, W.freed(t, seats), t.secs);
+      P.part('carriage', 'brass'); W.cam(P, 'tuner', up, c, -1.9, [6, 3.3]); P.part('pinion', 'springSteel', null, { x: -6, y: SHAFT, z: -2.75, tip: gone }); if (t.v('WAITS') > 0) W.latch(P, [-1.4, 5.3], -2.75, W.freed(t, seats), t.secs);
       P.in({ tip: W.CAMS.tuner.by * up }, () => {
-        P.part('beam', 'metal', 'steel', { size: [out + FEATHER, 1, 1] }); P.part('shaft', 'steel', 'steel', { x: 1.6, y: 1.15, roll: round, size: [out - 3, 1, 1] }); P.part('bevel', 'metal', 'brass', { x: out - 1.55, y: 1.15, roll: round }); P.part('chuck', 'metal', 'brass', { x: out });
-        P.in({ x: out, turn: round }, () => { const long = Y - pin + 1.6; P.part('socket', 'steel', 'steel', { y: -long }); P.part('spindle', 'metal', 'steel', { y: 1.8 - long, size: [1, long + 1.6, 1] }); P.part('crown', 'metal', 'brass', { y: 2.2 }); P.part('tee', 'enamel', 'blue', { y: 3.4 }); });
-        P.part('lens', 'metal', 'brass', { x: out - 3.4, y: 3.6 }); P.part('glass', 'steel', 'steel', { x: out - 3.4, y: 3.6 }); // (an eyeglass, though it has no eye either)
+        P.part('beam', 'springSteel', null, { size: [out + FEATHER, 1, 1] }); P.part('shaft', 'springSteel', null, { x: 1.6, y: 1.15, roll: round, size: [out - 3, 1, 1] }); P.part('bevel', 'brass', null, { x: out - 1.55, y: 1.15, roll: round }); P.part('chuck', 'brass', null, { x: out });
+        P.in({ x: out, turn: round }, () => { const long = Y - pin + 1.6; P.part('socket', 'springSteel', null, { y: -long }); P.part('spindle', 'springSteel', null, { y: 1.8 - long, size: [1, long + 1.6, 1] }); P.part('crown', 'brass', null, { y: 2.2 }); P.part('tee', 'enamel', 'blue', { y: 3.4 }); });
+        P.part('lens', 'brass', null, { x: out - 3.4, y: 3.6 }); P.part('glass', 'springSteel', null, { x: out - 3.4, y: 3.6 }); // (an eyeglass, though it has no eye either)
         P.part('feather', 'enamel', [0.7, 0.66, 0.55], { x: out + FEATHER - 0.4, y: -0.3, tip: sits ? -0.34 * at : 0.6 * back * Math.cos(back * 30), size: [1, Y - pin - 1.6, 1] });
       });
     });

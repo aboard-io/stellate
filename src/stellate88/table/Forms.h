@@ -48,6 +48,15 @@ inline const Solid boot_parts[] = {
     { Solid::BOX, 4.4f, 7.f, 0.f, 28.4f, 11.8f, 32.f },
     { Solid::BOX, 1.f, 2.2f, 41.f, 18.f, 13.2f, 22.f },
 };
+inline const Of bow_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid bow_parts[] = {
+    { Solid::BOX, 0.f, -4.4f, 5.4f, 4.f, 5.f, 4.f },
+    { Solid::BOX, 1.f, -2.6f, 6.f, 9.f, 4.6f, 26.f },
+    { Solid::CYLINDER, 0.f, 0.f, 6.f, 1.8f, 34.f },
+    { Solid::BOX, 0.f, -1.6f, 31.6f, 3.f, 5.f, 3.f },
+    { Solid::BOX, 0.f, -7.f, 0.f, 6.f, 14.f, 2.4f },
+    { Solid::BOX, 0.f, -12.7f, 0.f, 5.f, 4.f, 13.8f },
+};
 inline const Of cam_of[] = { Of::BEECH, Of::BEECH, Of::BEECH };
 inline const Solid cam_parts[] = {
     { Solid::BOX, 4.6f, 0.f, 0.f, 3.f, 5.f, 11.f },
@@ -117,7 +126,7 @@ inline const Solid clarinet_parts[] = {
     { Solid::BOX, 0.f, -7.4f, 85.f, 1.8f, 10.f, 2.4f },
     { Solid::BOX, 0.f, 0.f, 68.f, 8.6f, 8.6f, 17.f },
 };
-inline const Of clavinet_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Of clavinet_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
 inline const Solid clavinet_parts[] = {
     { Solid::BOX, 0.f, 0.f, 60.f, 39.f, 120.f, 6.4f },
     { Solid::BOX, -11.8f, 0.f, 66.4f, 13.6f, 84.f, 7.4f },
@@ -126,6 +135,7 @@ inline const Solid clavinet_parts[] = {
     { Solid::BOX, -7.5f, -50.6f, 66.4f, 24.f, 18.4f, 10.4f },
     { Solid::BOX, -7.5f, 50.6f, 66.4f, 24.f, 18.4f, 10.4f },
     { Solid::BOX, 18.9f, 0.f, 66.4f, 1.4f, 120.f, 8.4f },
+    { Solid::BOX, -9.f, 45.2f, 74.6f, 5.f, 1.8f, 4.f },
     { Solid::CYLINDER, -15.2f, -56.f, 0.f, 3.6f, 60.f },
     { Solid::CYLINDER, -15.2f, 56.f, 0.f, 3.6f, 60.f },
     { Solid::CYLINDER, 15.2f, -56.f, 0.f, 3.6f, 60.f },
@@ -146,12 +156,30 @@ inline const Solid fan_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 6.f, 5.f, 16.f },
     { Solid::CYLINDER, 0.f, 0.f, 11.4f, 16.7f, 31.1f },
 };
+inline const Of fingers_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid fingers_parts[] = {
+    { Solid::BOX, 0.f, -4.4f, 5.4f, 4.f, 5.f, 4.f },
+    { Solid::BOX, 1.f, -2.6f, 6.f, 9.f, 4.6f, 90.f },
+    { Solid::CYLINDER, 0.f, 0.f, 6.f, 1.8f, 92.f },
+    { Solid::BOX, 2.6f, 0.f, 94.6f, 7.4f, 20.8f, 10.4f },
+};
 inline const Of flywheel_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
 inline const Solid flywheel_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 5.f, 20.f },
     { Solid::BOX, -10.4f, 1.8f, 0.f, 4.f, 4.8f, 17.f },
     { Solid::BOX, -15.f, 1.5f, 12.f, 12.8f, 2.f, 5.f },
     { Solid::BOX, 9.7f, 0.f, 5.8f, 2.4f, 3.f, 3.6f },
+};
+inline const Of foot_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid foot_parts[] = {
+    { Solid::BOX, 0.f, -4.4f, 5.4f, 4.f, 5.f, 4.f },
+    { Solid::BOX, 1.f, -2.6f, 6.f, 9.f, 4.6f, 36.f },
+    { Solid::CYLINDER, 0.f, 0.f, 6.f, 1.8f, 40.f },
+    { Solid::BOX, 3.f, -1.6f, 40.f, 9.f, 5.6f, 8.6f },
+    { Solid::BOX, 21.f, 0.f, 0.f, 24.f, 8.f, 1.6f },
+    { Solid::BOX, 29.f, 0.f, 1.6f, 5.f, 3.f, 10.f },
+    { Solid::BOX, 27.6f, 5.7f, 0.f, 8.6f, 1.2f, 13.f },
+    { Solid::BOX, 27.6f, -5.7f, 0.f, 8.6f, 1.2f, 13.f },
 };
 inline const Of geneva_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
 inline const Solid geneva_parts[] = {
@@ -194,6 +222,22 @@ inline const Of in_of[] = { Of::BEECH, Of::BEECH };
 inline const Solid in_parts[] = {
     { Solid::BOX, 0.05f, 0.f, 0.f, 13.1f, 12.1f, 20.1f },
 };
+inline const Of kick_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid kick_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 21.6f, 57.4f, 47.4f, 13.6f, 0.f, 0.f },
+    { Solid::BOX, 0.f, 0.f, 11.13f, 57.4f, 47.4f, 13.6f, 0.f, 22.5f },
+    { Solid::BOX, 0.f, 0.f, 3.3f, 57.4f, 47.4f, 13.6f, 0.f, 45.f },
+    { Solid::BOX, 0.f, 0.f, 0.f, 57.4f, 47.4f, 13.6f, 0.f, 67.5f },
+    { Solid::BOX, 0.f, 0.f, 0.f, 57.4f, 47.4f, 13.6f, 0.f, 90.f },
+    { Solid::BOX, 0.f, 0.f, 0.f, 57.4f, 47.4f, 13.6f, 0.f, 112.5f },
+    { Solid::BOX, 0.f, 0.f, 3.3f, 57.4f, 47.4f, 13.6f, 0.f, 135.f },
+    { Solid::BOX, 0.f, 0.f, 11.13f, 57.4f, 47.4f, 13.6f, 0.f, 157.5f },
+    { Solid::BOX, -28.f, -12.f, 0.f, 7.f, 11.f, 30.f },
+    { Solid::BOX, 28.f, -12.f, 0.f, 7.f, 11.f, 30.f },
+    { Solid::BOX, 3.f, 24.f, 0.f, 12.6f, 9.f, 8.f },
+    { Solid::BOX, 2.f, -28.f, 0.f, 27.f, 15.f, 13.f },
+    { Solid::BOX, 3.f, 26.f, 0.f, 5.6f, 13.f, 33.f },
+};
 inline const Of mainspring_of[] = { Of::BEECH, Of::BEECH };
 inline const Solid mainspring_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 6.f, 5.1f, 21.f },
@@ -213,7 +257,7 @@ inline const Solid marbles_parts[] = {
     { Solid::BOX, 9.5f, 0.f, 16.f, 8.5f, 8.6f, 7.5f },
     { Solid::BOX, 18.8f, 0.f, 11.f, 10.6f, 8.6f, 9.f },
 };
-inline const Of marimba_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Of marimba_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
 inline const Solid marimba_parts[] = {
     { Solid::BOX, 0.f, -1.f, 81.8f, 120.f, 72.f, 6.8f },
     { Solid::BOX, 0.f, -1.f, 19.f, 120.f, 40.4f, 66.2f },
@@ -221,12 +265,14 @@ inline const Solid marimba_parts[] = {
     { Solid::BOX, 62.5f, 0.f, 0.f, 4.8f, 40.6f, 84.6f },
     { Solid::BOX, 0.f, -1.f, 76.f, 128.f, 59.f, 9.4f },
     { Solid::BOX, 0.f, 0.f, 11.f, 122.f, 2.6f, 6.f },
-    { Solid::BOX, 0.f, 30.f, 104.8f, 141.f, 2.6f, 3.f },
-    { Solid::BOX, -69.f, 21.5f, 78.4f, 3.f, 20.f, 28.4f },
-    { Solid::BOX, 69.f, 21.5f, 78.4f, 3.f, 20.f, 28.4f },
+    { Solid::BOX, 0.f, 37.f, 92.5f, 141.f, 2.6f, 3.f },
+    { Solid::BOX, -69.f, 25.5f, 78.4f, 3.f, 25.f, 16.6f },
+    { Solid::BOX, 69.f, 25.5f, 78.4f, 3.f, 25.f, 16.6f },
     { Solid::BOX, -65.8f, 14.f, 78.4f, 8.6f, 3.4f, 3.4f },
     { Solid::BOX, 65.8f, 14.f, 78.4f, 8.6f, 3.4f, 3.4f },
-    { Solid::BOX, 64.f, 30.f, 105.f, 4.f, 4.f, 4.f },
+    { Solid::BOX, 64.f, 37.f, 93.f, 4.f, 4.f, 4.f },
+    { Solid::BOX, -65.6f, 20.4f, 43.f, 3.8f, 2.8f, 45.f },
+    { Solid::BOX, -65.6f, -1.f, 75.f, 3.8f, 46.f, 12.4f },
 };
 inline const Of needleplate_of[] = { Of::BEECH, Of::BEECH };
 inline const Solid needleplate_parts[] = {
@@ -235,6 +281,15 @@ inline const Solid needleplate_parts[] = {
 inline const Of out_of[] = { Of::BEECH, Of::BEECH };
 inline const Solid out_parts[] = {
     { Solid::BOX, -0.3f, 0.f, 0.f, 9.8f, 6.5f, 5.8f },
+};
+inline const Of paper_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid paper_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 0.f, 9.f, 2.f },
+    { Solid::CYLINDER, 1.6f, -14.6f, 2.f, 1.f, 104.f },
+    { Solid::CYLINDER, 1.6f, 14.6f, 2.f, 1.f, 104.f },
+    { Solid::BOX, 0.f, 0.f, 74.f, 2.4f, 32.f, 28.f },
+    { Solid::CYLINDER, 0.f, 0.f, 102.f, 1.3f, 4.6f },
+    { Solid::BOX, -1.f, 15.f, 93.4f, 8.f, 1.8f, 2.4f },
 };
 inline const Of pegwheel_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
 inline const Solid pegwheel_parts[] = {
@@ -314,6 +369,13 @@ inline const Solid piano_parts[] = {
     { Solid::BOX, -70.f, 0.f, 9.f, 46.f, 30.f, 53.f },
     { Solid::BOX, -110.f, 0.f, 3.f, 14.5f, 18.f, 7.f },
 };
+inline const Of picks_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid picks_parts[] = {
+    { Solid::BOX, 0.f, -4.4f, 5.4f, 4.f, 5.f, 4.f },
+    { Solid::BOX, 1.f, -2.6f, 6.f, 9.f, 4.6f, 42.f },
+    { Solid::CYLINDER, 0.f, 0.f, 6.f, 1.8f, 42.f },
+    { Solid::BOX, 2.f, 0.f, 44.f, 6.f, 6.f, 7.f },
+};
 inline const Of pipes_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
 inline const Solid pipes_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 13.2f, 1.8f },
@@ -331,10 +393,36 @@ inline const Solid quills_parts[] = {
     { Solid::CYLINDER, 28.6f, 0.f, 25.f, 2.6f, 3.4f },
     { Solid::CYLINDER, -31.5f, 0.f, 0.f, 4.4f, 20.f },
 };
+inline const Of saxophone_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid saxophone_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 50.f, 28.f, 1.8f },
+    { Solid::CYLINDER, 5.2f, -5.f, 1.8f, 1.4f, 33.f },
+    { Solid::CYLINDER, -8.4f, 5.6f, 1.8f, 1.4f, 88.f },
+    { Solid::CYLINDER, -23.5f, -6.f, 1.8f, 1.f, 108.f },
+    { Solid::CYLINDER, 22.f, -7.f, 1.8f, 1.f, 82.f },
+    { Solid::BOX, 5.2f, 0.f, 34.f, 15.f, 8.4f, 8.f },
+    { Solid::BOX, 2.6f, -4.f, 32.f, 7.f, 6.f, 50.f },
+    { Solid::CYLINDER, 0.f, 0.f, 42.f, 3.6f, 50.f },
+    { Solid::CYLINDER, 10.6f, 0.f, 39.f, 4.8f, 18.f },
+    { Solid::CYLINDER, 13.4f, 0.f, 55.f, 6.4f, 13.f },
+    { Solid::BOX, -8.6f, 0.f, 90.f, 21.f, 3.8f, 10.f },
+    { Solid::BOX, -4.2f, 3.f, 41.f, 2.8f, 2.4f, 47.f },
+    { Solid::BOX, 18.f, -2.6f, 76.f, 8.f, 6.4f, 6.f },
+    { Solid::BOX, 22.f, -7.f, 81.5f, 4.6f, 4.6f, 2.4f },
+    { Solid::BOX, -23.4f, 0.f, 90.f, 6.4f, 6.4f, 21.f },
+};
 inline const Of singwheel_of[] = { Of::BEECH, Of::BEECH, Of::BEECH };
 inline const Solid singwheel_parts[] = {
     { Solid::BOX, 4.2f, 0.f, 0.f, 8.4f, 17.f, 15.f },
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 1.8f, 15.f },
+};
+inline const Of slide_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid slide_parts[] = {
+    { Solid::BOX, 0.f, -4.4f, 5.4f, 4.f, 5.f, 4.f },
+    { Solid::BOX, 1.f, -2.6f, 6.f, 9.f, 4.6f, 104.f },
+    { Solid::CYLINDER, 0.f, 0.f, 6.f, 1.8f, 176.f },
+    { Solid::BOX, 0.f, 0.f, 116.f, 5.f, 5.f, 3.f },
+    { Solid::BOX, 2.f, 0.f, 177.f, 5.f, 5.f, 7.f },
 };
 inline const Of snare_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
 inline const Solid snare_parts[] = {
@@ -370,6 +458,13 @@ inline const Solid stepgears_parts[] = {
     { Solid::CYLINDER, -9.f, 0.f, 17.f, 6.3f, 12.f },
     { Solid::CYLINDER, -4.5f, -7.794f, 17.f, 6.8f, 12.f },
     { Solid::CYLINDER, 4.5f, -7.794f, 17.f, 7.6f, 12.f },
+};
+inline const Of sticks_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid sticks_parts[] = {
+    { Solid::BOX, 0.f, -4.4f, 5.4f, 4.f, 5.f, 4.f },
+    { Solid::BOX, 1.f, -2.6f, 6.f, 9.f, 4.6f, 80.f },
+    { Solid::CYLINDER, 0.f, 0.f, 6.f, 1.8f, 86.f },
+    { Solid::BOX, 2.6f, 0.f, 84.f, 8.f, 24.f, 11.f },
 };
 inline const Of tape_of[] = { Of::BEECH, Of::BEECH };
 inline const Solid tape_parts[] = {
@@ -589,11 +684,11 @@ namespace piano {
         { { Solid::BOX, -87.f, 0.f, 84.f, 12.7f, 0.6f, 0.6f }, Of::MAPLE },
         { { Solid::BOX, -80.6f, 0.f, 84.f, 1.2f, 0.9f, 3.6f }, Of::HAMMER_FELT },
     };
-    inline const Hold lid_holds[] = { { { -65.f, 0.f, 0.f }, 150000000.f, 0.f }, { { -26.f, 0.f, 0.f }, 150000000.f, 0.f }, { { 12.f, 0.f, 0.f }, 150000000.f, 0.f }, { { 50.f, 0.f, 0.f }, 150000000.f, 0.f }, { { 89.f, 0.f, 0.f }, 150000000.f, 0.f }, { { -34.f, 101.f, 0.f }, 590000000.f, 0.f } };
-    inline const Hold leaf_holds[] = { { { -86.f, 20.f, 1.f }, 150000000.f, 0.f }, { { -86.f, 78.f, 1.f }, 150000000.f, 0.f }, { { -86.f, 136.f, 1.f }, 150000000.f, 0.f } };
-    inline const Hold leg0_holds[] = { { { -114.f, -67.4f, 62.f }, 500000000.f, 6000000000.f } };
-    inline const Hold leg1_holds[] = { { { -114.f, 67.4f, 62.f }, 500000000.f, 6000000000.f } };
-    inline const Hold leg2_holds[] = { { { 99.f, -26.f, 62.f }, 500000000.f, 6000000000.f } };
+    inline const Bolt lid_holds[] = { { { -65.f, 0.f, 0.f }, 150000000.f, 0.f }, { { -26.f, 0.f, 0.f }, 150000000.f, 0.f }, { { 12.f, 0.f, 0.f }, 150000000.f, 0.f }, { { 50.f, 0.f, 0.f }, 150000000.f, 0.f }, { { 89.f, 0.f, 0.f }, 150000000.f, 0.f }, { { -34.f, 101.f, 0.f }, 590000000.f, 0.f } };
+    inline const Bolt leaf_holds[] = { { { -86.f, 20.f, 1.f }, 150000000.f, 0.f }, { { -86.f, 78.f, 1.f }, 150000000.f, 0.f }, { { -86.f, 136.f, 1.f }, 150000000.f, 0.f } };
+    inline const Bolt leg0_holds[] = { { { -114.f, -67.4f, 62.f }, 500000000.f, 6000000000.f } };
+    inline const Bolt leg1_holds[] = { { { -114.f, 67.4f, 62.f }, 500000000.f, 6000000000.f } };
+    inline const Bolt leg2_holds[] = { { { 99.f, -26.f, 62.f }, 500000000.f, 6000000000.f } };
     inline const Form LIST[] = {
         { "lid", lid, 18, 0, lid_holds, 6, 0x0ull, false },
         { "leaf", leaf, 5, 0, leaf_holds, 3, 0x0ull, false },

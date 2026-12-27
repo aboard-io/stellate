@@ -6,37 +6,45 @@ The score is the song written on staves, with a staff for each track. The progra
 
 ## Purpose
 
-Use the score to read a part, to compare the parts of a song, to print music for a player, or to exchange music as text. It shows one part of the song, or all of it.
+Use the score to read a part, to compare the parts of a song, to print music for a player, or to exchange music as text. It is one long line that moves across the page as the song plays, so a long piece opens as fast as a short one.
 
 To move single notes with the mouse, use [the note editor](notes.md). To work on well-known scores with scripts, use [Taking scores apart](scores.md).
 
 ## The Score room
 
-![The Score room: 1 the tracks, 2 one part or the whole song, 3 the part, 4 the meter, 5 shows the text, 6 saves a drawing, 7 the staff, 8 the text of the track, 9 writes the text into the song](img/score-window.png)
+![The Score room: 1 the tracks, 2 the part, 3 the meter, 4 the chords and the fingering, 5 the size, 6 shows the text, 7 saves the score, 8 the bar that plays](img/score-window.png)
 
 To read a song on staves:
 
 1. Open the [Score room](#room:score/in), or press **Score** in the tab **Clip** under **More**.
-   The room shows the chosen track on a staff.
+   The room shows the chosen track on a staff, and both hands of a piano.
 2. Click the names of other tracks at the top.
    Each one adds its staff, and a second click takes it away.
-3. Choose a part in the menu, or press **Whole song**.
+3. Choose a part in the menu, or move the line with a finger or the wheel.
 4. Press the play button.
-   The notes that sound have another colour.
+   The line moves. The bar that plays has a light colour behind it, and the notes that sound are blue.
+
+Press a bar between its notes to play from there. Press a note to hear it and choose it: the up and down arrows then change its pitch.
 
 Table: The controls of the Score room
 
 | Control | Function |
 | --- | --- |
 | The names of the tracks | Show or hide the staff of a track. |
-| **One part**, **Whole song** | Choose how much of the song shows. |
+| The part | Goes to that part of the song. |
 | **Metre** | Sets how many beats a bar has, and how long a beat is. [Rhythm](rhythm.md#setting-the-meter-and-swing) has the steps. |
+| **Chords** | Shows the names of the song’s chords over the notes. |
+| **Fingering** | Shows which finger plays a key, from 1 for the thumb to 5. |
 | **−**, **+** | Make the staves smaller or larger. A pinch does the same, and so does the wheel of the mouse with Ctrl or Command. |
 | **Fit notes** | Makes the patterns of the part as long as a bar. It appears when some are not. |
 | **Text** | Shows a track as text in ABC notation. |
-| **Save** | Saves the score as a drawing. |
+| **Save** | Saves the score as a drawing, or the song as MusicXML. |
 
 The program chooses the clef from the pitches of the track. Louder and softer notes have marks from *pp* to *ff*, and accented notes have a sign. Sung words stand under their notes. A drum track has a staff of its own: crosses for cymbals and hats, and round heads for the drums.
+
+The fingers are black where the edition prints them. Where it prints none, the program suggests some for a keyboard, and those are grey. It writes them only where the hand moves. Try them, and change what does not suit your hand.
+
+A piano that is one track has two staves, one for each hand.
 
 ## Writing a part as text
 
@@ -79,8 +87,7 @@ To write a part in ABC:
 To save a score as a drawing:
 
 1. Click the names of the tracks that the drawing must show.
-2. Press **Whole song** if it must hold every part.
-3. Press **Save**.
+2. Press **Save**, then **Score as SVG**.
    The browser downloads an SVG file, with the title and the tempo.
 
 An SVG file keeps its sharp lines at any size. Open it in a browser to print it. For a file that a notation program can edit, save [MusicXML or MIDI](files.md).
@@ -114,7 +121,7 @@ abc
 - A track has rests in a part where it has no notes.
 - A song has one key signature. After [`song.modulate`](ref/cmd-song.md#song-modulate) the whole score has the new one.
 - The text belongs to one pattern of one track: the pattern of the chosen part.
-- The staff writes the notes of the pattern. It does not show what [mangles](mangles.md) make of them.
+- The staff writes the notes of the patterns. It does not show what [mangles](mangles.md) make of them.
 
 ## Related topics
 

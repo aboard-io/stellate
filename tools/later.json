@@ -46,7 +46,8 @@
   ],
   [
    "os/core/tabletop.js",
-   "os/app/tabletop.js"
+   "os/app/tabletop.js",
+   "os/app/stand.js"
   ],
   [
    "synthbook-monos.js",

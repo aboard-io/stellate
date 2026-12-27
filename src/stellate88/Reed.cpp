@@ -676,6 +676,7 @@ float core(Sax& S, float* b, float pm) {
         S.rough += (xb - S.rough) * .16f; S.wall += (xb - S.wall) * S.wallK;
         refl += S.shut * (.95f * (S.rough - 2 * S.wall) - refl);
     }
+    if (S.deeds && S.deeds->far) refl += (1 - S.shut) * S.deeds->far[S.shook]; // (what another sounds into the open end)
     refl *= S.rel;
     const float pj = S.reg.run(x + refl);
     wr(b, BORE, S.w, snap0(pj - refl));

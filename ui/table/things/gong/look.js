@@ -23,15 +23,15 @@ S88TableLook('gong', {
   draw(P, t) {
     const told = t.told.length > 6, r = half(t), low = (told ? t.eased(0) : (1 - t.at('UP') / 100) * 31) + 27 - r, // (a small one hangs lower, 2 cm over the water like a large one)
       wave = told ? t.eased(1) : 0, high = WATER + Math.min(6, told ? t.eased(2) : 0), y = told ? t.eased(3) : 0.12, loud = t.still ? 0 : t.loud;
-    P.part('frame', 'wood', 'walnut'); P.in({ y: ROLLER, tip: low / 1.7 }, () => { P.part('roller', 'wood', 'beech'); P.part('crank', 'enamel', 'blue'); });
-    P.in({ z: POST, turn: told ? t.goes(4, 5) * T : 0 }, () => { P.part('pulley', 'metal', 'brass'); P.part('cam', 'metal', 'steel'); });
+    P.part('frame', 'walnut'); P.in({ y: ROLLER, tip: low / 1.7 }, () => { P.part('roller', 'beech'); P.part('crank', 'enamel', 'blue'); });
+    P.in({ z: POST, turn: told ? t.goes(4, 5) * T : 0 }, () => { P.part('pulley', 'brass'); P.part('cam', 'springSteel'); });
     for (const z of [-24, 24]) P.part('rope', 'cord', 'white', { x: 0, y: ROLLER - 1.4, z, size: [1, ROLLER - 2 - YOKE + low, 1] });
     P.in({ y: YOKE - low }, () => {
-      P.part('yoke', 'metal', 'steel'); P.part('gong', 'metal', [0.52, 0.30, 0.12], { y: MIDDLE - YOKE, size: r, how: [Math.min(1, loud * 1.3)] });
+      P.part('yoke', 'springSteel'); P.part('gong', 'bronze', [0.52, 0.30, 0.12], { y: MIDDLE - YOKE, size: r, how: [Math.min(1, loud * 1.3)] });
       for (const s of [-1, 1]) P.part('rope', 'cord', 'white', { x: -0.05 * r, y: 0.4, z: s * 0.62 * r, size: [1, ARM - 0.76 * r, 1] }); // (through two holes near its edge)
       // the beater strikes where it is told to: it slides along its rod, from before the boss to the rim
       const off = 1 - t.at('PLACE') / 100, x = 1.9 + r * (off < 0.08 ? 0.15 : 0.045);
-      P.in({ x: 5.6, z: 0.88 * r * off, tip: (x - 5.6) / ARM + 0.24 * Math.max(0, y) }, () => { P.part('stick', 'wood', 'beech'); P.part('head', 'felt', 'blue'); });
+      P.in({ x: 5.6, z: 0.88 * r * off, tip: (x - 5.6) / ARM + 0.24 * Math.max(0, y) }, () => { P.part('stick', 'beech'); P.part('head', 'damperFelt', 'blue'); });
     });
     P.light(-9, MIDDLE - low, 0, 30, 'sound', t.loud * 0.5);
     P.part('tank', 'glass', [0.80, 0.90, 0.88]);

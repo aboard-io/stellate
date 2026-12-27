@@ -30,6 +30,15 @@ struct Put {
     float pin[MOST_PINS][2] = {};
     int laid = 0;                    // what lies on it (thing.spl's `lays`): which kind, over which key, how far along 0..1, and its place among its like
     struct Laid { int what = 0; float key = 0, at = 0; int nth = 0; } lies[MOST_LAID];
+    // what of it is not made of the usual (thing.spl's `made`): which part, which of those (-1 all of them), and of what (Materials.h)
+    static constexpr int MOST_MADE = 40;
+    struct Made { int part = 0, which = -1, of = stuff::NONE; } made[MOST_MADE];
+    int mades = 0;
+    int of(int part, int which = -1) const {
+        int all = stuff::NONE;
+        for (int i = 0; i < mades; ++i) if (made[i].part == part) { if (made[i].which == which) return made[i].of; if (made[i].which < 0) all = made[i].of; }
+        return all;
+    }
     Roll roll;                       // what it plays by itself
     struct Worn { int what = 0, which = 0; float how = 0; };
     const Worn* worn = nullptr;      // how worn it is when a round begins (thing.spl's `wears`). wearing: another number when that has changed, or it was mended
@@ -125,10 +134,74 @@ public:
     int past = 0;                        // the song came down in the middle of this step: so many of its samples are gone by
     bool unheard(int at) const { return silent || at < past; } // a blow at that sample is over, and nobody heard it
     int note = -1;                       // the last note struck on the track
-    uint32_t down[4] = {};               // the track's keys that are down, a bit each, and its three pedals
+    uint32_t keys[4] = {}, *down = keys; // the track's keys that are down, a bit each, and its three pedals
     float pedal = 0, soft = 0;
     bool sostenuto = false;
     int chosen = -1;                     // whose they are: the thing the notes go to
+    float bend = 0, breath = -1;         // how many semitones the player bends the note, and how hard he blows, 0..1 (-1: as the thing has it)
+    // a band (Band.h): each thing has a player of its own, and all of the above is his while it is that thing's turn
+    struct Player {
+        uint32_t keys[4] = {};
+        float pedal = 0, soft = 0, bend = 0, breath = -1;
+        bool sostenuto = false, on = false, was = false;
+        int note = -1;
+        bool held() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
+    } player[MOST_THINGS + 1];           // (the last: nobody)
+    bool band = false;
+    void turn(int i) {
+        self = i;
+        if (!band) { if (limbed) { limbless(); chosen = whose; } held_(i); return; }
+        Player& p = player[i < 0 ? MOST_THINGS : i];
+        limbless(); down = p.keys; pedal = p.pedal; soft = p.soft; sostenuto = p.sostenuto; bend = p.bend; breath = p.breath; blown = false; note = p.note;
+        chosen = p.on ? i : -1;
+        held_(i);
+    }
+    void alone() { limbless(); blown = false; band = false; down = keys; bend = 0; breath = -1; } // one track again, and the thing it chose
+
+    // ---- limbs: machines that push, pull or hold parts of a thing (Thing.h, Hold; Player.h). Their keys are the thing's as a track's are
+    struct Limbs {
+        uint32_t keys[4] = {}, stops[4] = {}; // what sounds, and where fingers lie
+        Hold hold[LIMBS];
+        long at[LIMBS] = { -9, -9, -9, -9, -9, -9, -9 }; // when it was last said
+        bool any() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
+    } limbs[MOST_THINGS];
+    struct Press { int slot = -1, note = 0; float how = 0; int when = 0; } presses[48]; // (in the order they were said. how 0: let go)
+    int nPresses = 0, whose = -1;        // whose: the song's chosen thing
+    // a finger of a machine's goes down on a thing's note, or comes up, so many samples into this step
+    void press(int slot, int note_, float how, int when) { if (slot >= 0 && slot < things && note_ >= 0 && note_ < 128 && nPresses < 48) presses[nPresses++] = { slot, note_, std::clamp(how, 0.03f, 1.f), when }; }
+    void lift(int slot, int note_, int when) { if (slot >= 0 && slot < things && note_ >= 0 && note_ < 128 && nPresses < 48) presses[nPresses++] = { slot, note_, 0, when }; }
+    void hold(int slot, Limb part, float to, float how = 0, float press_ = 1) { if (slot >= 0 && slot < things) { limbs[slot].hold[part] = { to, how, press_ }; limbs[slot].at[part] = now; } }
+    bool holds(int slot, Limb part) const { return slot >= 0 && now - limbs[slot].at[part] <= 1 && now >= limbs[slot].at[part]; }
+    bool held(Limb part, Hold& to) const { if (!holds(self, part)) return false; to = limbs[self].hold[part]; return true; }
+    // those that are due are told to their things, `into` samples into the step. How many samples there are to the next one
+    int limbsPress(int into_, int most) {
+        int left = 0;
+        for (int i = 0; i < nPresses; ++i) {
+            const Press q = presses[i];
+            if (q.when > into_) { most = std::min(most, q.when - into_); presses[left++] = q; continue; }
+            Limbs& l = limbs[q.slot];
+            const uint32_t bit = 1u << (q.note & 31);
+            if (q.how <= 0) { l.keys[q.note >> 5] &= ~bit; continue; }
+            l.keys[q.note >> 5] |= bit;
+            const int was = self;
+            turn(q.slot);
+            if (thing[q.slot]) thing[q.slot]->key(*this, q.note, q.how);
+            turn(was);
+        }
+        nPresses = left;
+        return most;
+    }
+    // the thing nearest to `near` that has such a part, no farther than `far`; where one takes hold of it, and how far that is
+    int offers(Limb part, int note_, Vec near, float far, Vec& at, float& to) const {
+        int best = -1;
+        for (int i = 0; i < things; ++i) {
+            Vec p; float q = 0;
+            if (i == self || !thing[i] || !put[i].kind || !thing[i]->grip(*this, i, part, note_, p, q)) continue;
+            const float d = std::hypot(p.x - near.x, p.y - near.y);
+            if (d < far) { far = d; best = i; at = p; to = q; }
+        }
+        return best;
+    }
     int key = 0; uint32_t scale = 0xAB5; // the song's key and scale, for easy resting places
     uint32_t seed = 1;
     float cloth = 0;                     // 1: a cloth is on the table, and no knock goes through it
@@ -241,7 +314,7 @@ public:
                 e.low += corner * (v - e.low);
                 out[x] += e.gain * (e.low + e.clear * (v - e.low));
             }
-            settle(e.low);
+            if (std::fabs(e.low) < 1e-20f) e.low = 0; // (no sooner: a run of samples is cut where a block ends)
         }
         return out;
     }
@@ -379,7 +452,7 @@ public:
         if (slot == -2 && along && at >= 0) b.at = b.met.at; // (what goes along the table goes on until it meets something)
         if (found) *found = b.met;
         const int was = self, deep_ = deep;
-        if (at < 0 && !along && b.with != WRENCH && b.at.z < 1.5f && !unheard(int(b.when))) floor = { b.at, b.grams * b.speed * 1e-5f, b.with >= BRASS ? 0.9f : b.with == WOOD ? 0.6f : 0.15f, b.n + uint32_t(now), int(b.when) };
+        if (at < 0 && !along && b.with != WRENCH && b.at.z < 1.5f && !unheard(int(b.when))) floor = { b.at, b.grams * b.speed * 1e-5f, stuff::meets(b.with == FELT ? stuff::HAMMER_FELT : b.with == RUBBER ? stuff::RUBBER : b.with == WOOD ? stuff::BEECH : b.with == BRASS ? stuff::BRASS : stuff::SPRING_STEEL, stuff::MAPLE), b.n + uint32_t(now), int(b.when) };
         if (at < 0 || !thing[at]) { if (!along && b.at.z < 1.5f) knockAt(b.at.x, b.at.y, std::min(1.f, b.grams * b.speed / 60000), self); return at; }
         self = at;
         if (!thing[at]->struck(*this, b)) {
@@ -462,6 +535,24 @@ public:
     Thing* thing[MOST_THINGS] = {};
 
 private:
+    // the keys of the thing whose turn it is: a player's and a machine's
+    uint32_t both[4] = {}, were[4] = {};
+    bool limbed = false, shared = false;
+    void held_(int i) {
+        if (holds(i, MOUTH)) { if (!blown) mouth = breath; blown = true; breath = limbs[i].hold[MOUTH].to; } // (a machine's bellows)
+        else if (blown) { breath = mouth; blown = false; }
+        if (i < 0 || !limbs[i].any()) return;
+        shared = chosen == i; limbed = true;
+        for (int k = 0; k < 4; ++k) were[k] = both[k] = (shared ? down[k] : 0) | limbs[i].keys[k];
+        own = down; mine = i; down = both; chosen = i;
+    }
+    void limbless() { // (a key that the thing itself has marked as down is the player's)
+        if (limbed && shared) for (int k = 0; k < 4; ++k) own[k] |= both[k] & ~were[k];
+        if (limbed) down = own;
+        limbed = false;
+    }
+    uint32_t* own = keys; int mine = 0;
+    float mouth = -1; bool blown = false;
     // how much of the way from thing i to p goes through thing j: 0 none, 1 through its middle
     float covers(int i, Vec p, int j) const {
         const Put &a = put[i], &b = put[j];

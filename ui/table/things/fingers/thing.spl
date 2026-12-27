@@ -1,0 +1,45 @@
+# Ten rods with pads. They stop the strings of a cello or a guitar, and close the keys of a clarinet or a piano.
+# @title Fingers
+# @about Ten rods with pads. They stop the strings of a cello or a guitar, and close the keys of a clarinet or a piano.
+thing fingers v1
+  knob WEAR = 0
+  knob WORN = 0
+  knob NOISE = 35
+  knob TUNE = 0
+  knob HARD = 50
+  native fingers
+  stands 24 24 108
+  weighs 6100
+  gear 16 3.6 6 alone
+  roll
+  wears
+  solid box 0 -4.4 5.4 4 5 4
+  solid box 1 -2.6 6 9 4.6 90
+  solid cylinder 0 0 6 1.8 92
+  solid box 2.6 0 94.6 7.4 20.8 10.4
+  price 0.8
+  control WEAR "Wears" linear 0 100 "%" "How fast it wears out. 0 is never."
+  control WORN "Worn" linear 0 100 "%" "How worn it is to begin with. Late, too hard, and beside the place."
+  control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."
+  control TUNE "Plays" choice 0 2 "" "What it plays, if it has no paper. A key of its track plays it too."
+  mark TUNE 0 "Chords"
+  mark TUNE 50 "A scale"
+  mark TUNE 100 "The bow's tune"
+  control HARD "Hard" linear 5 100 "%" "How hard they press a key. On strings that others play it changes nothing."
+  main HARD
+  group "Plays" TUNE
+  group "Stroke" HARD
+  group "Age" WEAR WORN
+  group "Sound" NOISE
+  out "Its iron"
+  belt 0 0 13 1.6
+  handle HARD up
+  preset "Practice" TUNE 1 HARD 45
+  preset "Broken chords" TUNE 0 HARD 50
+  preset "Fists" TUNE 0 HARD 100 WORN 70
+  preset "First lesson" TUNE 1 WORN 55 HARD 60
+  when knocked "Nothing while it is new. Worn, it slips a tooth."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "A belt or a wheel turns it."
+  when alone "A weight inside turns it with the song."
