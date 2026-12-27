@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const PI = Math.PI, LOW = 7, TALL = 49, BRIDGE = 23, SCALE = 65, NUT = BRIDGE + SCALE, FRONT = 4.6, HOLE = 39, WAY = 4.25;
-const TOP = [0.62, 0.36, 0.13], ROSE = [0.12, 0.035, 0.018], EBONY = [0.035, 0.03, 0.03], CEDAR = [0.22, 0.09, 0.035], INSIDE = [0.10, 0.055, 0.03], SILVER = [0.72, 0.70, 0.66], BONE = [0.86, 0.82, 0.70];
+const TOP = [0.62, 0.36, 0.13], INSIDE = [0.10, 0.055, 0.03], SILVER = [0.72, 0.70, 0.66];
 const PEGS = ['PEG1', 'PEG2', 'PEG3', 'PEG4', 'PEG5', 'PEG6'], NAMES = ['E', 'A', 'D', 'G', 'B', 'E'], OPEN = [40, 45, 50, 55, 59, 64];
 /** how thick each string is, cm: three wound with silvered copper, three of nylon alone. (The G is thicker than the D. It is so on the real one: it has no metal) */
 const THICK = [0.109, 0.089, 0.074, 0.102, 0.082, 0.071];
@@ -71,10 +71,10 @@ S88TableLook('guitar', {
   },
   draw(P, t) {
     const told = t.told.length > 11 && !t.still, k = t.keep; k.s ||= PEGS.map(() => ({ plucks: null, go: 1, way: 1, fret: 0, on: 0, by: false }));
-    P.part('base', 'wood', 'walnut'); P.part('back', 'lacquer', ROSE); P.part('ribs', 'lacquer', ROSE); P.part('top', 'wood', TOP); P.part('edge', 'lacquer', ROSE); P.part('rose', 'lacquer', ROSE); P.part('inlay', 'paper', BONE);
-    P.part('inside', 'wood', INSIDE); P.part('label', 'paper', [0.42, 0.36, 0.24], { x: 0, y: HOLE - 1.6, z: 0.45 - FRONT });
-    P.part('bridge', 'lacquer', ROSE); P.part('saddle', 'paper', BONE); P.part('neck', 'lacquer', CEDAR); P.part('board', 'lacquer', EBONY); P.part('frets', 'metal', 'steel'); P.part('nut', 'paper', BONE); P.part('plates', 'metal', 'brass');
-    P.part('tiesWound', 'metal', SILVER); P.part('tiesPlain', 'enamel', 'cream'); P.part('runs', 'metal', 'steel');
+    P.part('base', 'walnut'); P.part('back', 'rosewood'); P.part('ribs', 'rosewood', null, { how: [48, 9.5, 1] }); P.part('top', 'spruce', TOP); P.part('edge', 'rosewood'); P.part('rose', 'rosewood'); P.part('inlay', 'bone');
+    P.part('inside', 'rosewood', INSIDE); P.part('label', 'card', [0.42, 0.36, 0.24], { x: 0, y: HOLE - 1.6, z: 0.45 - FRONT });
+    P.part('bridge', 'rosewood'); P.part('saddle', 'bone'); P.part('neck', 'cedar'); P.part('board', 'ebony'); P.part('frets', 'nickelSilver'); P.part('nut', 'bone'); P.part('plates', 'brass');
+    P.part('tiesWound', 'silver'); P.part('tiesPlain', 'nylon'); P.part('runs', 'springSteel');
     const y0 = placeAt(t), at = capo(t), screws = t.lies.filter(q => q[0] === 'screw').map(([, much, where], n) => ({ much, y: lies(where / 100)[1], gap: gapOf(n), r: 0.34 * (0.7 + much / 9) })); let sum = 0;
     for (let i = 0; i < 6; ++i) {
       const q = k.s[i], raw = t.told.length > 11 ? t.told[i] : 0, held = raw % 32, plucks = Math.floor(raw / 32) % 8, swing = told ? t.told[6 + i] : 0; sum += swing;
@@ -91,14 +91,14 @@ S88TableLook('guitar', {
       marks.sort((a, b) => a[0] - b[0]); marks.push([end, 0, stop ? -0.3 : 0]); if (stop) marks.push([NUT, 0, 0]);
       const pts = marks.map(([y, dx, dz]) => [across(i, y) + dx, y, over(y) + dz]); line([across(i, BRIDGE), BRIDGE - 1.1, FRONT + 0.62], pts[0]); for (let j = 1; j < pts.length; ++j) line(pts[j - 1], pts[j]);
       const r = head(rollAt(i), up(i), -0.9), over_ = head(rollAt(i), up(i) - 0.12, -0.36); line(pts[pts.length - 1], over_);
-      P.in({ x: side(i) * 2.9, y: r[1], z: r[2] }, () => { P.part('roller', 'paper', BONE, { x: -side(i) * 0.95, roll: -t.v(PEGS[i]) * 0.9 }); P.part('gear', 'metal', 'brass', { x: side(i) * 1.05, roll: -t.v(PEGS[i]) * 0.9 }); });
+      P.in({ x: side(i) * 2.9, y: r[1], z: r[2] }, () => { P.part('roller', 'bone', null, { x: -side(i) * 0.95, roll: -t.v(PEGS[i]) * 0.9 }); P.part('gear', 'brass', null, { x: side(i) * 1.05, roll: -t.v(PEGS[i]) * 0.9 }); });
       const b = peg(i), taken = t.taken === PEGS[i]; P.in({ x: b[0], y: b[1], z: b[2], roll: -LEAN }, () => P.part('button', 'lacquer', taken ? [0.45, 0.68, 1] : 'blue', { tip: t.v(PEGS[i]) * 1.2 }));
       P.part('tip', 'rubber', 'red', { x: across(i, stands) + aside, y: stands, z: over(stands) + 0.1 + (q.by ? 0 : 0.5 * Math.sin(PI * Math.max(0, (q.go - 0.6) / 0.4))) });
       // ---- and the one that stops it
-      const f = fretAt(Math.max(1, q.fret)) + 0.8, s = side(i), z = over(f) + 0.35 + (1 - q.on) * 1.6, slot = f + (i % 3 - 1) * 0.25; P.part('sleeve', 'metal', 'brass', { x: s * 5.3, y: slot, z: 7.1 });
-      beam(P, 'arm', 'metal', 'steel', [s * 5.3, slot, 7.1], [s * 5, slot, z + 1.4]); beam(P, 'arm', 'metal', 'steel', [s * 5, slot, z + 1.4], [across(i, f), f, z + 0.3]); P.part('cap', 'rubber', 'red', { x: across(i, f), y: f, z: z + 0.1 });
+      const f = fretAt(Math.max(1, q.fret)) + 0.8, s = side(i), z = over(f) + 0.35 + (1 - q.on) * 1.6, slot = f + (i % 3 - 1) * 0.25; P.part('sleeve', 'brass', null, { x: s * 5.3, y: slot, z: 7.1 });
+      beam(P, 'arm', 'springSteel', null, [s * 5.3, slot, 7.1], [s * 5, slot, z + 1.4]); beam(P, 'arm', 'springSteel', null, [s * 5, slot, z + 1.4], [across(i, f), f, z + 0.3]); P.part('cap', 'rubber', 'red', { x: across(i, f), y: f, z: z + 0.1 });
     }
-    P.in({ y: y0 - RAIL, z: FRONT + 5.4 }, () => { P.part('rail', 'wood', 'beech'); P.part('knob', 'rubber', 'blue', { x: 9.4 }); });
+    P.in({ y: y0 - RAIL, z: FRONT + 5.4 }, () => { P.part('rail', 'beech'); P.part('knob', 'rubber', 'blue', { x: 9.4 }); });
     P.part('capo', 'rubber', 'blue', { y: capoAt(t), z: at ? over(NUT) - 0.4 : FRONT - 0.7 });
     for (const s of screws) P.part('screw', 'enamel', 'blue', { x: (across(s.gap, s.y) + across(s.gap + 1, s.y)) / 2, y: s.y, z: over(s.y) + 0.3, size: 0.7 + s.much / 9 });
     let bricks = 0; for (const [what, much, where] of t.lies) {
@@ -107,7 +107,7 @@ S88TableLook('guitar', {
       else if (what === 'brick') bricks += Math.round(much);
     }
     // (they lie on the back, inside, and are seen through the hole)
-    for (let i = 0; i < Math.min(7, bricks); ++i) P.in({ x: (i % 2 ? 0.7 : -0.7) * 0.6, y: HOLE - 3 + (i % 3) * 2.35, z: FRONT - 2.3 + 0.3 * (i % 2) - (i > 2 ? 2.7 : 0) }, () => { P.part('brick', 'paper', [0.40, 0.11, 0.06]); if (i === 0) P.part('band', 'rubber', 'blue', { x: 2.2 }); });
+    for (let i = 0; i < Math.min(7, bricks); ++i) P.in({ x: (i % 2 ? 0.7 : -0.7) * 0.6, y: HOLE - 3 + (i % 3) * 2.35, z: FRONT - 2.3 + 0.3 * (i % 2) - (i > 2 ? 2.7 : 0) }, () => { P.part('brick', 'card', [0.40, 0.11, 0.06]); if (i === 0) P.part('band', 'rubber', 'blue', { x: 2.2 }); });
     P.light(0, HOLE, 18, 30, 'sound', told ? Math.min(0.18, sum * 0.2) : 0);
   },
   /** what a hand can take hold of: the plucking rail, the capo, the pegs, the box, and what lies on it */
