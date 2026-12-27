@@ -14,7 +14,8 @@
 const Y = root.S88Yard, K = root.S88SeqKit; if (!Y) return; const { KINDS, FIELDS, WORLD } = Y, STEPS = 120, DT = 1 / 240, WIDE = Y.WIDE / 10, HIGH = Y.HIGH / 10, QUIET = 0.5, APART = 10, LOOSE = 12;
 /** @type {any} */ let R = null; /** @type {Promise<boolean> | null} */ let coming = null;
 // (it is a module and it waits for its own WebAssembly: a page with none of these things asks for nothing)
-const ready = () => coming || (coming = (root.S88RapierModule || import(new URL('lib/rapier/rapier.js', root.document.baseURI).href)).then((/** @type {any} */ m) => m.init().then(() => { R = m; W.on = true; return true; })).catch((/** @type {any} */ e) => { coming = null; throw e; }));
+const ready = () => coming || (coming = import(root.document ? new URL('lib/rapier/rapier.js', root.document.baseURI).href : '../../lib/rapier/rapier.js') // (with no page, from beside this file)
+  .then((/** @type {any} */ m) => m.init().then(() => { R = m; W.on = true; return true; })).catch((/** @type {any} */ e) => { coming = null; throw e; }));
 // what meets what
 const LAND = 1, BALL = 2, BOB = 4, FLY = 8, HARD = 16, HEAD = 32, SCENT = 64, NEEDLE = 128, MARK = 256, meets = (/** @type {number} */ is, /** @type {number} */ what) => (is << 16) | what;
 const { hash } = K, clamp = K.clamp, near = (/** @type {number} */ v, /** @type {number} */ s) => Math.round(v / s) * s;

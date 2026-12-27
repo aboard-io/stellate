@@ -362,7 +362,7 @@ files: [
 {"file":"os/core/lab-purl.js","lines":66,"hash":"cgx3n2plcg","names":{},"keeps":{"labs":["purl"]}},
 {"file":"os/core/lab-proof.js","lines":80,"hash":"24widtdqico","names":{},"keeps":{"labs":["proof"]}},
 {"file":"os/core/lab-yard.js","lines":104,"hash":"1lco6n0uels","names":{"S88Yard":"o"},"keeps":{"labs":["yard"]}},
-{"file":"os/core/yard-world.js","lines":155,"hash":"49nsn58vuk","names":{"S88YardWorld":"o"}},
+{"file":"os/core/yard-world.js","lines":156,"hash":"29g0rghlzg5","names":{"S88YardWorld":"o"}},
 {"file":"os/core/yard-player.js","lines":103,"hash":"u5pggwyn2r","names":{"S88YardPlayer":"o"}},
 {"file":"os/core/lab-s85.js","lines":59,"hash":"2abtucblwno","names":{"S88Lab85":"o"},"keeps":{"labs":["s85"]}},
 {"file":"os/core/host-studios.js","lines":79,"hash":"1xlh0li3ics","names":{},"keeps":{"hosts":["drone","fourth","s85","acid","pulse","drum-and-bass","dub-cartridge","perform-desk","synth-drop-lab","bandstand-live","life-sequencer","gravity-arp","pendulum-clock","pocket-canvas","tonnetz-lattice","harmony-lab","cubes","chords","melody"]}},

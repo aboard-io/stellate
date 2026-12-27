@@ -1,7 +1,5 @@
 'use strict';
 // The Yard (docs/YARD.md): it plays by itself, whatever the song does, the same from the same start, and is kept as an ordinary pattern.
-const path = require('path'), url = require('url');
-globalThis.S88RapierModule ??= import(url.pathToFileURL(path.join(__dirname, '../../ui/lib/rapier/rapier.js')).href);
 module.exports = (H, assert) => {
   const { S88C: C, S88App: A, S88: M, S88LabStore: Store, S88Doc: Doc } = window, Y = window.S88Yard, World = window.S88YardWorld, P = window.S88YardPlayer, st = () => Store.state('yard'), melodic = () => M.song.tracks.findIndex(t => t.mode === 0);
   // (node says of the module that it had to find out that it is one. It is untouched, and the page loads it as one)
