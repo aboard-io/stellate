@@ -2,7 +2,7 @@
 // what it has played as an ordinary pattern, and the track it stands on. No drawing: the page is ui/yard.js.
 //   A.yard.target(t)         the track that its notes are written to: the one said, the one it plays, the one that is open; -1
 //   A.yard.plan(t, o)        what is kept: { notes, len, lane? }. o: { fresh: from the start, not what was just played, state, song }
-//   A.yard.stood(song)       the song with the yard on its track in place of the track's patterns (ui/os/app/yard-stand.js)
+//   A.yard.stood(song, whole)  the song with the yard on its track in place of the track's patterns (ui/os/app/yard-stand.js)
 (function () {
 'use strict';
 const W = /** @type {any} */ (window), M = W.S88, A = W.S88App, O = W.S88Ops, K = W.S88SeqKit, Store = W.S88LabStore, Y = W.S88Yard, World = W.S88YardWorld, P = W.S88YardPlayer, msg = W.S88L10n.t; if (!Y || !P) return;
@@ -15,10 +15,10 @@ const plan = (/** @type {number} */ t, /** @type {any} */ o = {}) => {
 const notesOf = (/** @type {any} */ r) => r.notes.map((/** @type {any} */ q) => ({ p: 100, c: 0, r: 1, o: 0, g: 0, a: 0, ...q }));
 /** (every scene plays it, so that it is heard through the song whether its track had anything there or not) */
 /** @type {any} */ let last = null;
-const stood = (/** @type {any} */ song) => {
+const stood = (/** @type {any} */ song, whole = false) => {
   const s = st(), t = s.track, now = song.tracks[t]; if (!now || !World.on) return song;
   // (what it plays is worked out a little at a time: until it is, what stood before goes on)
-  const e = K.env(song, t), beats = Math.min(s.bars, Math.floor(K.MOST / e.span)) * e.span / World.perBeat(e, song); if (World.warm(s, beats, () => M.commit())) last = { t, r: plan(t, { fresh: true, state: s, song }) }; else if (!last || last.t !== t) return song; const r = last.r;
+  const e = K.env(song, t), beats = Math.min(s.bars, Math.floor(K.MOST / e.span)) * e.span / World.perBeat(e, song); if (whole || World.warm(s, beats, () => M.commit())) last = { t, of: W.S88Doc.loads, r: plan(t, { fresh: true, state: s, song }) }; else if (!last || last.t !== t || last.of !== W.S88Doc.loads) return song; /* (of another song) */ const r = last.r;
   const p = now.cur ?? 0, pick = (/** @type {any} */ x) => (/** @type {number} */ v, /** @type {number} */ i) => (i === t ? x : v);
   return [O.set(['scenes'], song.scenes.map((/** @type {any} */ c) => ({ ...c, pats: c.pats.map(pick(p)) }))), O.set(['sections'], song.sections.map((/** @type {any} */ c) => (c.pc ? { ...c, pc: c.pc.map(pick(-1)) } : c))), O.set(['tracks', t, 'patterns'], now.patterns.map((/** @type {any} */ pat) => { const next = { ...pat, len: r.len, notes: notesOf(r), lanes: [], subs: [] }; delete next.mangles; delete next.shaped; return next; }))].reduce((all, op) => O.apply(all, op), song);
 };
