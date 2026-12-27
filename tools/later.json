@@ -123,7 +123,7 @@
   "os/core/state.js",
   "kit/plain.js",
   "takes.js",
-  "daw-words.js",
+  "daw-words.js", "scripts-kept.js",
   "os/app/words.js",
   "os/app/common.js",
   "os/app/band.js",
