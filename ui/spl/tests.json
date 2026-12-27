@@ -416,6 +416,7 @@
   "a function kept in a loop's variable can be called",
   "a loop's variable that holds no function hides no function of that name",
   "a library's functions are used by name, or under a name of their own",
+  "a function has a name, and one of the language's own is called by any other too",
   "a note is written as a row: its step, its pitch, its length, its velocity, and what else",
   "a drum is written by its pad's name",
   "notes that were read are written back as they are",

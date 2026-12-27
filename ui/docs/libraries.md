@@ -354,7 +354,7 @@ The words that a script shows are kept in one file, `ui/spl/strings.json`, so th
 - the tags `@title`, `@about` and `@study`
 - the values of a map under the names `title`, `about`, `tip`, `label` and `text`
 
-Names of commands, presets, songs and knobs are not translated. Use [`format`](ref/functions.md#format) to put a value in a sentence, so that the sentence stays in one piece:
+Names of commands, presets, songs and knobs are not translated. Put a value in a sentence with `f""`, so that the sentence stays in one piece:
 
 ```spl alone
 let knob_name = "Cutoff"

@@ -217,7 +217,7 @@ With several notes chosen, the settings work on all of them.
 
 A pattern has between 1 and 256 steps. Patterns of different lengths can play together, and each one repeats at its own length.
 
-The button beside **Snap** shows the length. Press it to choose **1 bar**, **2 bars** or **4 bars**. **Double length** in the same menu repeats the notes in the second half. The command [`pattern.length`](ref/cmd-pattern.md#pattern-len) sets any number of steps.
+The button beside **Snap** shows the length. Press it to choose **1 bar**, **2 bars** or **4 bars**. **Double length** in the same menu repeats the notes in the second half. The command [`pattern.length`](ref/cmd-pattern.md#pattern-length) sets any number of steps.
 
 ## One pattern in several parts
 

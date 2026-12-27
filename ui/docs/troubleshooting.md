@@ -138,7 +138,7 @@ song.speed value=120
 ```
 
 ```result
-Line 1: There is no command song.speed
+Line 1: There is no command song.speed. Did you mean song.bpm?
 ```
 
 Table: Messages of scripts and of the command line

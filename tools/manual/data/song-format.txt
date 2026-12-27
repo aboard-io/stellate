@@ -20,7 +20,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 8}]
 }
-preset.load for="patch" name="Fat saw bass" t=0
+preset.load for="patch" name="Fat saw bass" track=0
 ```
 
 ### How to read the tables
@@ -118,6 +118,7 @@ groups = The group buses: see [Group](#group)
 remix = The transition that is played by hand: see [Hand transition](#hand-transition)
 automation = Curves as long as the arrangement: see [Automation curve](#automation-curve)
 limits = What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song)
+ref = The note that the tuning is set by: `n`, its number, and `hz`, its frequency. `null` is A4 at 440 Hz
 @@end
 
 ### Meter
@@ -198,6 +199,7 @@ ceiling = The highest level that the limiter lets through, in decibels
 bits = The word length of the output
 dither = Adds noise that hides the steps of a short word
 eq = The equalizer: see [Equalizer](#equalizer)
+inserts = The effects on the whole mix, in series: see [Insert](#insert)
 @@end
 
 ### Key zone
@@ -429,6 +431,7 @@ beats = How much later the echo is, in beats
 apart = Where the second singer of `DOUBLE` is: on the `SAME` note or an `OCTAVE` away
 hum = The vowel of `HUM`: `OO` or `AH`
 was = The number of singers, their harmony and their mixture before the choice, to go back to
+third = Where the voice of `THIRD` sings: `ABOVE` or `BELOW` the line
 @@end
 
 ### Audio clip
@@ -626,6 +629,11 @@ table = The wave set that the CUBE shape reads
 pos = The place in the set, first axis
 posY = The place in the set, second axis
 posZ = The place in the set, third axis
+pts = The points of a drawn shape, in place of its steps. Each is `[place, level, bend]`: the place in the cycle from 0 to 1000, the level from -100 to 100, and the bend of the line into it
+skew = Moves the middle of the cycle earlier or later
+wait = How long it waits before it begins, in milliseconds
+once = Runs one cycle for each note, then stops
+share = One LFO for all the notes, in place of one for each
 @@end
 
 ### Route
@@ -681,7 +689,7 @@ level = The level of the pad. 100 leaves it as it is
 pan = The place between left and right
 sends = The amounts to the send effects, A first
 sendPre = Takes each send before the pad's level
-insert = One effect: see [Insert](#insert)
+inserts = The effects of the pad, in series: see [Insert](#insert)
 eq = The equalizer: see [Equalizer](#equalizer)
 @@end
 
@@ -1002,7 +1010,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 4}]
 }
-preset.load for="kit" name="Club kit" t=0
+preset.load for="kit" name="Club kit" track=0
 ```
 
 ## Mangle

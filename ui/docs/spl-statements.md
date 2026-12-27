@@ -273,7 +273,7 @@ n is 60
 v is 100
 ```
 
-To count through numbers, use [`range`](ref/functions.md#range). The end of the range is not included.
+To count through numbers, use `a..b`. The end is not included.
 
 ```spl alone
 let sum_ = 0

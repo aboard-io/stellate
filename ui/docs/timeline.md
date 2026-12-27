@@ -312,7 +312,7 @@ Table: Commands for sections
 | [`section.remove`](ref/cmd-arrange.md#section-remove) | Removes a section. |
 | [`section.unlink`](ref/cmd-arrange.md#section-unlink) | Gives a section a scene of its own. |
 | [`section.transition`](ref/cmd-arrange.md#section-transition) | Puts a transition at the end of a section. |
-| [`section.txLength`](ref/cmd-arrange.md#section-txlen) | Sets the length and the start of a transition. |
+| [`section.txLength`](ref/cmd-arrange.md#section-txlength) | Sets the length and the start of a transition. |
 | [`song.swing`](ref/cmd-song.md#song-swing) | Sets the swing. |
 
 ## Notes

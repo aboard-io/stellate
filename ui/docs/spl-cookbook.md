@@ -55,7 +55,7 @@ end
 note.add notes=line + shift_notes(last, 48)
 ```
 
-[`pattern.length`](ref/cmd-pattern.md#pattern-len) comes first. [`shift_notes`](ref/lib-notes.md#shift-notes) returns moved copies, so `bar` stays as it was.
+[`pattern.length`](ref/cmd-pattern.md#pattern-length) comes first. [`shift_notes`](ref/lib-notes.md#shift-notes) returns moved copies, so `bar` stays as it was.
 
 ### A scale upwards
 

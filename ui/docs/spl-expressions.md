@@ -15,7 +15,7 @@ Table: Expressions without an operator
 | `true`, `false`, `none` | The value of that name |
 | `name` | The value that the name has now |
 | `song`, `here` | [The song and the place in it](spl-song.md), as they are now |
-| `f` | A string with the name of the function `f` |
+| `f` | The function `f`. [Functions as values](spl-types.md#functions-as-values) |
 | `f(a, b)` | What the function returns |
 | `[a, b]` | A new list |
 | `{a: 1, b: 2}` | A new map |

@@ -37,7 +37,7 @@ map
 none
 ```
 
-There is no type for a note, a chord, a colour or a function. A note is a map, a chord is a list of numbers or a string, a colour is a string, and a function is known by its name.
+There is no type for a note, a chord or a colour. A note is a map, a chord is a list of numbers or a string, and a colour is a string.
 
 ## Numbers
 
@@ -174,7 +174,7 @@ tones[2] = 67
 Line 2: There is no place 2 in a list of 2
 ```
 
-[`list`](ref/functions.md#list) makes a list of a given length, and [`range`](ref/functions.md#range) makes a list of numbers at equal distances. `+` joins two lists into a new one.
+[`list`](ref/functions.md#list) makes a list of a given length, and `a..b by c` makes a list of numbers at equal distances. `+` joins two lists into a new one.
 
 ## Maps
 
@@ -250,24 +250,28 @@ none
 false
 ```
 
-## Functions as names
+## Functions as values
 
-A function is not a value. Its name in an expression, without brackets, is a string that holds that name. [Functions given to functions](spl-functions.md#functions-given-to-functions) shows how `map`, `filter` and `call` use it.
+A function can be given a name, kept in a list and handed to another function. `x => x * 2` makes one on the spot.
 
 ```spl alone
 def twice(x)
   return x * 2
 end
-say type(twice)
-say twice
+let half = x => x / 2
+let shapes = [twice, half, abs]
+say [f(-6) for f in shapes]
 say map([1, 2, 3], twice)
+say type(half)
 ```
 
 ```result
-string
-twice
+[-12, -3, 6]
 [2, 4, 6]
+fn
 ```
+
+The name of a function made with `def`, or of one of the language's own, is kept as text until it is called: `type(twice)` is `str`.
 
 ## Equality
 

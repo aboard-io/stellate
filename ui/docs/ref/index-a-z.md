@@ -21,7 +21,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A canon](../spl-cookbook.md#a-canon), Recipes
 - [A choir](../voices.md#a-choir), Voices and lyrics
 - [A chord from one voice](../chips.md#a-chord-from-one-voice), Chip sounds and the music driver
-- [A COMMAND'S ARGUMENTS ARE NAME=VALUE](../spl-errors.md#a-command-s-arguments-are-name-value), Error messages
 - [A control is a map](../panels.md#a-control-is-a-map), Panels and controls
 - [A control that does nothing](../troubleshooting.md#a-control-that-does-nothing), Troubleshooting
 - [A copy of a copy](../aging.md#a-copy-of-a-copy), Ageing and loss
@@ -38,16 +37,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A formula for each pixel](../spl-pictures.md#a-formula-for-each-pixel), Picture programs
 - [A fugue from two bars](../counterpoint.md#a-fugue-from-two-bars), Counterpoint
 - [A function that calls itself](../spl.md#a-function-that-calls-itself), SPL, a tour
-- [A FUNCTION'S INPUTS ARE NAMES](../spl-errors.md#a-function-s-inputs-are-names), Error messages
 - [A larger function](../libraries.md#a-larger-function), Writing a library
-- [A LIST OF 0 TO 65536](../spl-errors.md#a-list-of-0-to-65536), Error messages
-- [A LIST OF 65536 AT MOST](../spl-errors.md#a-list-of-65536-at-most), Error messages
 - [A list of what a song holds](../spl-cookbook.md#a-list-of-what-a-song-holds), Recipes
-- [A LIST'S PLACES ARE WHOLE NUMBERS](../spl-errors.md#a-list-s-places-are-whole-numbers), Error messages
 - [A loop that copies itself](../aging.md#a-loop-that-copies-itself), Ageing and loss
 - [A loop that writes music](../spl.md#a-loop-that-writes-music), SPL, a tour
 - [A mangle that makes notes](../spl-mangles.md#a-mangle-that-makes-notes), The mangle block
-- [A MAP'S NAMES ARE WORDS OR STRINGS](../spl-errors.md#a-map-s-names-are-words-or-strings), Error messages
 - [A melody by chance in a scale](../spl-cookbook.md#a-melody-by-chance-in-a-scale), Recipes
 - [A melody from note names](../spl-cookbook.md#a-melody-from-note-names), Recipes
 - [A page that does not start](../troubleshooting.md#a-page-that-does-not-start), Troubleshooting
@@ -75,7 +69,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A song to listen with](../effects.md#a-song-to-listen-with), The effect block
 - [A song without the field](../limits.md#a-song-without-the-field), Limits
 - [A sound from a formula](../grand-tour.md#a-sound-from-a-formula), The grand tour
-- [A STRING OF 65536 AT MOST](../spl-errors.md#a-string-of-65536-at-most), Error messages
 - [A SUB in a script](../notes.md#a-sub-in-a-script), Notes and the note editor
 - [A sung line](../spl-cookbook.md#a-sung-line), Recipes
 - [A table of what follows](../generative.md#a-table-of-what-follows), Generative music
@@ -96,8 +89,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [About this manual](../about-manual.md)
 - [ACID](ref-mangles.md#acid), Mangles
 - [ADD](ref-operators.md#add), Operators
-- [Add " at the end of the text](../spl-errors.md#add-at-the-end-of-the-text), Error messages
-- [Add ) to close (](../spl-errors.md#add-to-close), Error messages
 - [Add a middle section](../play-minuet.md#add-a-middle-section), Follow along: Minuet
 - [Add a power chord](../play-rock.md#add-a-power-chord), Follow along: Rock
 - [Add drums and a second line](../acid.md#add-drums-and-a-second-line), An acid line
@@ -132,7 +123,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [An effect of your own](../grand-tour.md#an-effect-of-your-own), The grand tour
 - [An envelope on the filter](../modulation.md#an-envelope-on-the-filter), Modulation
 - [An expression as a statement](../spl-statements.md#an-expression-as-a-statement), Statements
-- [AN EXPRESSION ENDS TOO SOON](../spl-errors.md#an-expression-ends-too-soon), Error messages
 - [An expression with a control](../spl-expressions.md#an-expression-with-a-control), Expressions
 - [An instrument made of parts](../grand-tour.md#an-instrument-made-of-parts), The grand tour
 - [An LFO in a script](../modulation.md#an-lfo-in-a-script), Modulation
@@ -149,7 +139,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Arrangement commands](cmd-arrange.md)
 - [Arranging a song](../timeline.md)
 - [Articulations](ref-articulations.md)
-- [AS WANTS A NAME](../spl-errors.md#as-wants-a-name), Error messages
 - [Assignment](../spl-statements.md#assignment), Statements
 - [Audio clip](../song-format.md#audio-clip), The song format
 - [Audio track commands](cmd-audio.md)
@@ -171,6 +160,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [BBD](ref-inserts.md#bbd), Insert effects
 - [Bending the sound while it plays](../live.md#bending-the-sound-while-it-plays), Playing live
 - [Blocks and end](../spl-statements.md#blocks-and-end), Statements
+- [Blocks and names](../spl-errors.md#blocks-and-names), Error messages
 - [Blocks and other programs](../spl-blocks.md)
 - [Blow the whistle](../night-train.md#blow-the-whistle), Night train
 - [Booleans](../spl-types.md#booleans), Types and values
@@ -181,7 +171,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [BRASS](ref-operators.md#brass), Operators
 - [Brass](ref-wavetables.md#brass), Wave sets
 - [Break and continue](../spl-statements.md#break-and-continue), Statements
-- [BREAK OUTSIDE A LOOP](../spl-errors.md#break-outside-a-loop), Error messages
 - [Bringing in a sound file](../recording.md#bringing-in-a-sound-file), Recording audio
 - [Broken heads](../studios.md#broken-heads), Studios and rooms
 - [Build a machine](../studios.md#build-a-machine), Studios and rooms
@@ -199,11 +188,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## C
 
-- [CALL RUNS NO FUNCTION THAT RUNS A COMMAND: F](../spl-errors.md#call-runs-no-function-that-runs-a-command-f), Error messages
-- [CALL WANTS A FUNCTION](../spl-errors.md#call-wants-a-function), Error messages
-- [CALL WANTS A FUNCTION'S NAME, NOT X](../spl-errors.md#call-wants-a-function-s-name-not-x), Error messages
 - [Calls](../spl-expressions.md#calls), Expressions
-- [CALLS 256 DEEP AT MOST](../spl-errors.md#calls-256-deep-at-most), Error messages
 - [Cells in this manual](../spl-tools.md#cells-in-this-manual), Tools
 - [Chalk](../song-format.md#chalk), The song format
 - [Chance](../spl-mangles.md#chance), The mangle block
@@ -286,6 +271,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Colours of a script](../spl-tools.md#colours-of-a-script), Tools
 - [Comb/reson](ref-filters.md#comb-reson), Filters
 - [Combs and resonators](../filters.md#combs-and-resonators), Filters
+- [Commands](../spl-errors.md#commands), Error messages
 - [Commands](../spl-statements.md#commands), Statements
 - [Commands](../spl-tests.md#commands), Tests
 - [Commands and the console](../commands.md)
@@ -312,7 +298,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Connecting modules with cables](../racks.md#connecting-modules-with-cables), Modular racks
 - [Console](ref-controls.md#console), Controls
 - [contact](ref-articulations.md#contact), Articulations
-- [CONTINUE OUTSIDE A LOOP](../spl-errors.md#continue-outside-a-loop), Error messages
 - [Continuing a statement on the next line](../spl-lexical.md#continuing-a-statement-on-the-next-line), Lexical structure
 - [Controls](../studios.md#controls), Studios and rooms
 - [Controls](ref-controls.md)
@@ -346,8 +331,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [DAC](ref-destinations.md#dac), Modulation destinations
 - [damped](ref-articulations.md#damped), Articulations
 - [DE-ESSER](ref-inserts.md#de-esser), Insert effects
-- [DEF F(A, B)](../spl-errors.md#def-f-a-b), Error messages
-- [DEF WANTS A NAME](../spl-errors.md#def-wants-a-name), Error messages
 - [Describe the clocks](../clocks.md#describe-the-clocks), The clock shop
 - [Design commands](cmd-design.md)
 - [Details at the top of a file](../spl-blocks.md#details-at-the-top-of-a-file), Blocks and other programs
@@ -355,7 +338,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Digital](ref-wavetables.md#digital), Wave sets
 - [DIODE CLIP](ref-inserts.md#diode-clip), Insert effects
 - [Distortion](../effects-rack.md#distortion), The effects rack
-- [DIVIDED BY 0](../spl-errors.md#divided-by-0), Error messages
 - [Divisions of an LFO](ref-lfo.md#divisions-of-an-lfo), LFO shapes and rates
 - [Doing a lesson](../counterpoint.md#doing-a-lesson), Counterpoint
 - [Doing a lesson](../studios.md#doing-a-lesson), Studios and rooms
@@ -406,9 +388,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [EFFECTS](ref-destinations.md#effects), Modulation destinations
 - [Effects as functions](../spl-modules.md#effects-as-functions), Modules
 - [Effects in a rack](../racks.md#effects-in-a-rack), Modular racks
-- [ELIF WITHOUT IF](../spl-errors.md#elif-without-if), Error messages
-- [ELSE WITHOUT IF](../spl-errors.md#else-without-if), Error messages
-- [END WITH NOTHING TO END](../spl-errors.md#end-with-nothing-to-end), Error messages
 - [Engineering notes](../engineering.md)
 - [ENSEMBLE](ref-effects.md#ensemble), Send effects
 - [ENSEMBLE](ref-inserts.md#ensemble), Insert effects
@@ -425,22 +404,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Errors](../panels.md#errors), Panels and controls
 - [Errors](../spl-mangles.md#errors), The mangle block
 - [Errors](../spl-pictures.md#errors), Picture programs
-- [Errors](../spl-tests.md#errors), Tests
-- [Errors about limits](../spl-errors.md#errors-about-limits), Error messages
-- [Errors about names and functions](../spl-errors.md#errors-about-names-and-functions), Error messages
-- [Errors about values](../spl-errors.md#errors-about-values), Error messages
 - [Errors in a block](../spl-blocks.md#errors-in-a-block), Blocks and other programs
-- [Errors in expressions](../spl-errors.md#errors-in-expressions), Error messages
-- [Errors in reading words](../spl-errors.md#errors-in-reading-words), Error messages
-- [Errors in reading words](../spl-lexical.md#errors-in-reading-words), Lexical structure
-- [Errors in statements](../spl-errors.md#errors-in-statements), Error messages
 - [Errors of a faster block](../effects.md#errors-of-a-faster-block), The effect block
 - [Errors of a tutorial file](../spl-errors.md#errors-of-a-tutorial-file), Error messages
-- [Errors of commands](../spl-commands.md#errors-of-commands), Commands in a script
-- [Errors of commands](../spl-errors.md#errors-of-commands), Error messages
-- [Errors of functions](../spl-functions.md#errors-of-functions), Functions
-- [Errors of modules](../spl-modules.md#errors-of-modules), Modules
-- [Errors while loading libraries](../spl-errors.md#errors-while-loading-libraries), Error messages
 - [EUCLID](ref-mangles.md#euclid), Mangles
 - [Euclidean rhythms](../spl-notation.md#euclidean-rhythms), Notation in strings
 - [EXCITER](ref-inserts.md#exciter), Insert effects
@@ -458,14 +424,12 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## F
 
-- [F TAKES 2, GOT 1](../spl-errors.md#f-takes-2-got-1), Error messages
 - [Fade a track in](../spl-cookbook.md#fade-a-track-in), Recipes
 - [Fail](../spl-statements.md#fail), Statements
 - [Feedback](../studios.md#feedback), Studios and rooms
 - [Feedback around a faster block](../effects.md#feedback-around-a-faster-block), The effect block
 - [Fewer bits and samples](../aging.md#fewer-bits-and-samples), Ageing and loss
 - [Fields](../making-changes.md#fields), Making changes
-- [FILL GOES 32 DEEP AT MOST](../spl-errors.md#fill-goes-32-deep-at-most), Error messages
 - [Film and tape](../video.md#film-and-tape), Video
 - [FILTER](ref-destinations.md#filter), Modulation destinations
 - [FILTER](ref-inserts.md#filter), Insert effects
@@ -508,16 +472,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Following the parts of the song](../video.md#following-the-parts-of-the-song), Video
 - [Following the tempo of the song](../recording.md#following-the-tempo-of-the-song), Recording audio
 - [For](../spl-statements.md#for), Statements
-- [FOR WANTS A LIST, A STRING OR A MAP](../spl-errors.md#for-wants-a-list-a-string-or-a-map), Error messages
-- [FOR WANTS A NAME](../spl-errors.md#for-wants-a-name), Error messages
-- [FOR X IN XS](../spl-errors.md#for-x-in-xs), Error messages
-- [FOR X IN XS, OR FOR X IN XS AS I](../spl-errors.md#for-x-in-xs-or-for-x-in-xs-as-i), Error messages
 - [Fork](../studios.md#fork), Studios and rooms
 - [Form](../theory.md#form), Music of the world
 - [Form and colour lesson commands](cmd-colour.md)
 - [FORMANT](ref-inserts.md#formant), Insert effects
 - [FORMANT](ref-operators.md#formant), Operators
-- [FORMAT WANTS A STRING AND A MAP](../spl-errors.md#format-wants-a-string-and-a-map), Error messages
 - [Four pads, four counts](../rhythm.md#four-pads-four-counts), Rhythm from numbers
 - [Four voices](../chips.md#four-voices), Chip sounds and the music driver
 - [Fourth Hand](../racks.md#fourth-hand), Modular racks
@@ -529,7 +488,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Functions](../spl-mangles.md#functions), The mangle block
 - [Functions](../spl.md#functions), SPL, a tour
 - [Functions and copies](../effects.md#functions-and-copies), The effect block
-- [Functions as names](../spl-types.md#functions-as-names), Types and values
+- [Functions as values](../spl-types.md#functions-as-values), Types and values
 - [Functions for tests](../spl-tests.md#functions-for-tests), Tests
 - [Functions given to functions](../spl-functions.md#functions-given-to-functions), Functions
 - [Functions of an effect](../effects.md#functions-of-an-effect), The effect block
@@ -597,7 +556,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [How a track follows the chords](../chords.md#how-a-track-follows-the-chords), Chords and voices
 - [How a value is shown](../spl-types.md#how-a-value-is-shown), Types and values
 - [How mangles work](../mangles.md#how-mangles-work), Mangles and transform lanes
-- [How the grammar was checked](../spl-grammar.md#how-the-grammar-was-checked), Grammar
+- [How the grammar is checked](../spl-grammar.md#how-the-grammar-is-checked), Grammar
 - [How the objects fit together](../song-format.md#how-the-objects-fit-together), The song format
 - [How the products work together](../products.md#how-the-products-work-together), The seven products
 - [How these documents work](../documents.md)
@@ -608,7 +567,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## I
 
 - [If](../spl-statements.md#if), Statements
-- [IF WITHOUT END](../spl-errors.md#if-without-end), Error messages
 - [In a script](../synth-book.md#in-a-script), Synth Book
 - [In another music program](../files.md#in-another-music-program), Songs and files
 - [In time](../pump.md#in-time), Pump
@@ -627,7 +585,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## J
 
 - [JOIN](ref-mangles.md#join), Mangles
-- [JOIN WANTS A LIST](../spl-errors.md#join-wants-a-list), Error messages
 - [Joining a source to a control](../modulation.md#joining-a-source-to-a-control), Modulation
 - [Joints](../models.md#joints), Models of instruments
 
@@ -640,7 +597,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Keyboard shortcuts](ref-keys.md)
 - [Keys](../recording.md#keys), Recording audio
 - [Keys](../sung-notes.md#keys), Putting a voice in tune
-- [KEYS WANTS A MAP](../spl-errors.md#keys-wants-a-map), Error messages
 - [Kinds of program](../spl-blocks.md#kinds-of-program), Blocks and other programs
 - [Knobs](../effects.md#knobs), The effect block
 - [Knobs](../spl-mangles.md#knobs), The mangle block
@@ -664,8 +620,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Lessons](../studios.md#lessons), Studios and rooms
 - [Lessons and listening](../lessons.md)
 - [Let](../spl-statements.md#let), Statements
-- [LET WANTS =](../spl-errors.md#let-wants), Error messages
-- [LET WANTS A NAME](../spl-errors.md#let-wants-a-name), Error messages
 - [Letting notes decide](../notes.md#letting-notes-decide), Notes and the note editor
 - [Levels](../effects.md#levels), The effect block
 - [Lexical structure](../spl-lexical.md)
@@ -684,6 +638,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Limits](../envelopes.md#limits), Envelopes
 - [Limits](../limits.md)
 - [Limits](../panels.md#limits), Panels and controls
+- [Limits](../spl-errors.md#limits), Error messages
 - [Limits](../spl-evaluation.md#limits), How a script runs
 - [Limits](../spl-mangles.md#limits), The mangle block
 - [Limits](../spl-pictures.md#limits), Picture programs
@@ -755,10 +710,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Mangles for chords](../mangles.md#mangles-for-chords), Mangles and transform lanes
 - [Mangles that write notes](../mangles.md#mangles-that-write-notes), Mangles and transform lanes
 - [Many commands or one](../spl-commands.md#many-commands-or-one), Commands in a script
-- [MAP RUNS NO FUNCTION THAT RUNS A COMMAND: F](../spl-errors.md#map-runs-no-function-that-runs-a-command-f), Error messages
-- [MAP WANTS (LIST, FN)](../spl-errors.md#map-wants-list-fn), Error messages
-- [MAP WANTS A FUNCTION'S NAME](../spl-errors.md#map-wants-a-function-s-name), Error messages
-- [MAP WANTS A LIST](../spl-errors.md#map-wants-a-list), Error messages
 - [Maps](../spl-types.md#maps), Types and values
 - [Maps](../spl.md#maps), SPL, a tour
 - [Marbles](../studios.md#marbles), Studios and rooms
@@ -771,13 +722,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Memory for recordings](../memory.md#memory-for-recordings), Memory and the budget
 - [Menus](../making-changes.md#menus), Making changes
 - [Messages](../spl-tests.md#messages), Tests
-- [Messages without an example](../spl-errors.md#messages-without-an-example), Error messages
 - [Meter](../song-format.md#meter), The song format
 - [Meter](../spl-time.md#meter), Time in a script
 - [MIDI](../limits.md#midi), Limits
 - [MIDI](../midi.md)
 - [MIDI that is not seen](../troubleshooting.md#midi-that-is-not-seen), Troubleshooting
-- [MINUS WANTS A NUMBER](../spl-errors.md#minus-wants-a-number), Error messages
 - [Mistakes](../spl.md#mistakes), SPL, a tour
 - [Mix](ref-repl.md#mix), REPL commands
 - [Mixer](ref-controls.md#mixer), Controls
@@ -795,11 +744,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Modulation sources](ref-sources.md)
 - [Modules](../spl-modules.md)
 - [More and Less](../making-changes.md#more-and-less), Making changes
-- [MORE THAN 5000 COMMANDS](../spl-errors.md#more-than-5000-commands), Error messages
-- [MORE THAN 50000000 STEPS](../spl-errors.md#more-than-50000000-steps), Error messages
 - [More than one voice](../song-format.md#more-than-one-voice), The song format
 - [More than one voice](../voices.md#more-than-one-voice), Voices and lyrics
-- [MORE THAN WANTED](../spl-errors.md#more-than-wanted), Error messages
 - [Morph](../song-format.md#morph), The song format
 - [MOTH](ref-inserts.md#moth), Insert effects
 - [Motion commands](cmd-motion.md)
@@ -841,21 +787,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [NEURON](../models.md#neuron), Models of instruments
 - [Newlines inside brackets](../spl-grammar.md#newlines-inside-brackets), Grammar
 - [Night train](../night-train.md)
-- [NO ARGUMENT X](../spl-errors.md#no-argument-x), Error messages
-- [NO COMMAND X](../spl-errors.md#no-command-x), Error messages
-- [NO FUNCTION X](../spl-errors.md#no-function-x), Error messages
-- [NO LIBRARY X](../spl-errors.md#no-library-x), Error messages
-- [NO NAME __proto__](../spl-errors.md#no-name-proto), Error messages
-- [NO NAME X](../spl-errors.md#no-name-x), Error messages
-- [NO NAME X here](../spl-errors.md#no-name-x-here), Error messages
-- [NO NAME X: LET MAKES ONE](../spl-errors.md#no-name-x-let-makes-one), Error messages
-- [NO PLACE 2 IN A LIST OF 2](../spl-errors.md#no-place-2-in-a-list-of-2), Error messages
 - [No sound](../troubleshooting.md#no-sound), Troubleshooting
-- [NO SUCH PART: X](../spl-errors.md#no-such-part-x), Error messages
 - [Noise](ref-wavetables.md#noise), Wave sets
 - [NOISE GATE](ref-inserts.md#noise-gate), Insert effects
 - [None](../spl-types.md#none), Types and values
-- [NOT A NUMBER: X](../spl-errors.md#not-a-number-x), Error messages
 - [Not only waves](../cubes.md#not-only-waves), Cubes
 - [Notation](../spl-grammar.md#notation), Grammar
 - [Notation in strings](../spl-notation.md)
@@ -869,7 +804,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Notes: Rules](ref-controls.md#notes-rules), Controls
 - [Notes: SUB](ref-controls.md#notes-sub), Controls
 - [Notes: Transforms](ref-controls.md#notes-transforms), Controls
-- [NOTHING AT X](../spl-errors.md#nothing-at-x), Error messages
 - [Number literals](../spl-lexical.md#number-literals), Lexical structure
 - [Numbers](../spl-types.md#numbers), Types and values
 - [Numbers with a meaning](../spl-style.md#numbers-with-a-meaning), Script style
@@ -887,7 +821,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [One tune in every scale](../tunings.md#one-tune-in-every-scale), Tunings and scales
 - [One wave](../sound.md#one-wave), The sound of a track
 - [One wave that bends another](../sound.md#one-wave-that-bends-another), The sound of a track
-- [ONLY A LIST OR A MAP HAS PARTS TO SET](../spl-errors.md#only-a-list-or-a-map-has-parts-to-set), Error messages
 - [OP A](ref-destinations.md#op-a), Modulation destinations
 - [OP B](ref-destinations.md#op-b), Modulation destinations
 - [OP C](ref-destinations.md#op-c), Modulation destinations
@@ -951,7 +884,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Piano](ref-articulations.md#piano), Articulations
 - [PIANO](ref-operators.md#piano), Operators
 - [Piano](ref-wavetables.md#piano), Wave sets
-- [PICK WANTS A LIST WITH SOMETHING IN IT](../spl-errors.md#pick-wants-a-list-with-something-in-it), Error messages
 - [pickup](ref-articulations.md#pickup), Articulations
 - [Picture effects](../song-format.md#picture-effects), The song format
 - [Picture program nodes](words-pixel.md)
@@ -981,7 +913,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Playing one instrument from several tracks](../mixing.md#playing-one-instrument-from-several-tracks), Mixing
 - [Playing the examples](../about-manual.md#playing-the-examples), About this manual
 - [PLUCK](ref-operators.md#pluck), Operators
-- [POP WANTS A LIST](../spl-errors.md#pop-wants-a-list), Error messages
 - [POST OFFICE](ref-inserts.md#post-office), Insert effects
 - [Precedence](../spl-expressions.md#precedence), Expressions
 - [Prepare a piano](../studios.md#prepare-a-piano), Studios and rooms
@@ -989,7 +920,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Programs inside a song](../spl.md#programs-inside-a-song), SPL, a tour
 - [PROGRESSION](ref-mangles.md#progression), Mangles
 - [Pump](../pump.md)
-- [PUSH WANTS A LIST](../spl-errors.md#push-wants-a-list), Error messages
 - [Put an effect on several tracks](../spl-cookbook.md#put-an-effect-on-several-tracks), Recipes
 - [Put the piece together](../clocks.md#put-the-piece-together), The clock shop
 - [Put the song together](../night-train.md#put-the-song-together), Night train
@@ -1005,9 +935,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Rack](../products.md#rack), The seven products
 - [RACK](ref-destinations.md#rack), Modulation destinations
 - [Ramps and stutter](../song-format.md#ramps-and-stutter), The song format
-- [RANDINT WANTS NUMBERS](../spl-errors.md#randint-wants-numbers), Error messages
 - [Random numbers](../spl-evaluation.md#random-numbers), How a script runs
-- [RANGE WANTS NUMBERS](../spl-errors.md#range-wants-numbers), Error messages
 - [Read the result](../model-recording.md#read-the-result), Model a recording
 - [Read the tone](../reference.md#read-the-tone), Finish the mix
 - [Reading a cube another way](../cubes.md#reading-a-cube-another-way), Cubes
@@ -1036,12 +964,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Recordings and memory](../limits.md#recordings-and-memory), Limits
 - [Reflect a finished picture](../play-mirror.md#reflect-a-finished-picture), Follow along: One picture
 - [Refusal](../spl-commands.md#refusal), Commands in a script
-- [Remove the extra )](../spl-errors.md#remove-the-extra), Error messages
 - [Remove the soft notes](../spl-cookbook.md#remove-the-soft-notes), Recipes
 - [Repeat](../spl-statements.md#repeat), Statements
-- [REPEAT 1048576 AT MOST](../spl-errors.md#repeat-1048576-at-most), Error messages
-- [REPEAT N, OR REPEAT N AS A NAME](../spl-errors.md#repeat-n-or-repeat-n-as-a-name), Error messages
-- [REPEAT WANTS A NUMBER, 0 OR MORE](../spl-errors.md#repeat-wants-a-number-0-or-more), Error messages
 - [Repeating a phrase with growth](../scores.md#repeating-a-phrase-with-growth), Taking scores apart
 - [REPL commands](ref-repl.md)
 - [Reserved words](../spl-lexical.md#reserved-words), Lexical structure
@@ -1050,7 +974,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Restoring notes](../sung-notes.md#restoring-notes), Putting a voice in tune
 - [Return](../spl-functions.md#return), Functions
 - [Return data and not music](../libraries.md#return-data-and-not-music), Writing a library
-- [RETURN OUTSIDE A FUNCTION](../spl-errors.md#return-outside-a-function), Error messages
 - [Reverb](../effects-rack.md#reverb), The effects rack
 - [REVERSE](ref-effects.md#reverse), Send effects
 - [REVERSE](ref-inserts.md#reverse), Insert effects
@@ -1104,7 +1027,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Section](../song-format.md#section), The song format
 - [Section transitions](ref-transitions.md)
 - [Sections](../spl-time.md#sections), Time in a script
-- [SEED WANTS A NUMBER](../spl-errors.md#seed-wants-a-number), Error messages
 - [Seeing the instrument and placing the microphones](../models.md#seeing-the-instrument-and-placing-the-microphones), Models of instruments
 - [Selection commands](cmd-select.md)
 - [Send effect](../song-format.md#send-effect), The song format
@@ -1145,7 +1067,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Singing through it](../pitch-fix.md#singing-through-it), Pitch fix
 - [Singing voices](ref-voices.md)
 - [skin](ref-articulations.md#skin), Articulations
-- [SLICE WANTS A LIST OR A STRING](../spl-errors.md#slice-wants-a-list-or-a-string), Error messages
 - [Slicing](../spl-expressions.md#slicing), Expressions
 - [SLIDE](ref-mangles.md#slide), Mangles
 - [Slowing the harmony](../scores.md#slowing-the-harmony), Taking scores apart
@@ -1157,7 +1078,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Song and file commands](cmd-song.md)
 - [song is "yours"](../spl-errors.md#song-is-yours), Error messages
 - [Songs and files](../files.md)
-- [SORT WANTS A LIST](../spl-errors.md#sort-wants-a-list), Error messages
 - [Sound](ref-controls.md#sound), Controls
 - [Sound](ref-repl.md#sound), REPL commands
 - [Sound and hearing](../theory.md#sound-and-hearing), Music of the world
@@ -1227,7 +1147,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Studio](../products.md#studio), The seven products
 - [Studios and rooms](../studios.md)
 - [Sub](../song-format.md#sub), The song format
-- [SUM WANTS A LIST OF NUMBERS](../spl-errors.md#sum-wants-a-list-of-numbers), Error messages
 - [Sung note commands](cmd-sung.md)
 - [SURGICAL EQ](ref-inserts.md#surgical-eq), Insert effects
 - [Swing](../spl-cookbook.md#swing), Recipes
@@ -1338,6 +1257,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The form of a mangle](../spl-mangles.md#the-form-of-a-mangle), The mangle block
 - [The form of an effect](../effects.md#the-form-of-an-effect), The effect block
 - [The form of the piece](../grand-tour.md#the-form-of-the-piece), The grand tour
+- [The formatter and the linter](../spl-tools.md#the-formatter-and-the-linter), Tools
 - [The front of the effect](../effects.md#the-front-of-the-effect), The effect block
 - [The game block](../spl-games.md)
 - [The games library](lib-games.md)
@@ -1453,7 +1373,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The song](../studio-window.md#the-song), The window
 - [The song](ref-keys.md#the-song), Keyboard shortcuts
 - [The song as data](../spl-cookbook.md#the-song-as-data), Recipes
-- [THE SONG CHANGES BY ITS COMMANDS, NOT BY =](../spl-errors.md#the-song-changes-by-its-commands-not-by), Error messages
 - [The song format](../song-format.md)
 - [The song in a script](../spl-song.md)
 - [The song menu](ref-controls.md#the-song-menu), Controls
@@ -1505,7 +1424,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Time in a script](../spl-time.md)
 - [Titles](../spl-pictures.md#titles), Picture programs
 - [Tools](../spl-tools.md)
-- [Tools for style](../spl-style.md#tools-for-style), Script style
 - [Track](../song-format.md#track), The song format
 - [Track sound](../song-format.md#track-sound), The song format
 - [Track, group and zone commands](cmd-track.md)
@@ -1558,11 +1476,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Units that outlive a note](../models.md#units-that-outlive-a-note), Models of instruments
 - [Units used by commands](../spl-types.md#units-used-by-commands), Types and values
 - [Use](../spl-modules.md#use), Modules
-- [USE "A-LIBRARY"](../spl-errors.md#use-a-library), Error messages
-- [Use ] instead of )](../spl-errors.md#use-instead-of), Error messages
-- [Use a whole number from 0 to 100 for this knob](../spl-errors.md#use-a-whole-number-from-0-to-100-for-this-knob), Error messages
-- [USE GOES AT THE TOP](../spl-errors.md#use-goes-at-the-top), Error messages
-- [Use LOW to HIGH in quotes](../spl-errors.md#use-low-to-high-in-quotes), Error messages
 - [Use the functions](../libraries.md#use-the-functions), Writing a library
 - [USER](ref-inserts.md#user), Insert effects
 - [USER](ref-mangles.md#user), Mangles
@@ -1578,6 +1491,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## V
 
 - [V to Z](../glossary.md#v-to-z), Glossary
+- [Values](../spl-errors.md#values), Error messages
 - [Values](../spl.md#values), SPL, a tour
 - [Values and ranges](../spl-commands.md#values-and-ranges), Commands in a script
 - [Values at the edges](../effects.md#values-at-the-edges), The effect block
@@ -1614,8 +1528,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [WAH](ref-inserts.md#wah), Insert effects
 - [Waiting](../spl-evaluation.md#waiting), How a script runs
 - [Walnut](../walnut.md)
-- [WANTED A NAME OR [ AFTER ?.](../spl-errors.md#wanted-a-name-or-after), Error messages
-- [WANTED X](../spl-errors.md#wanted-x), Error messages
 - [Warming a sound](../drive.md#warming-a-sound), Drive
 - [Watching the film](../video.md#watching-the-film), Video
 - [Wave Cube](../racks.md#wave-cube), Modular racks
@@ -1638,7 +1550,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [What can change](../spl-stability.md#what-can-change), Stability and versions
 - [What is a copy](../spl-song.md#what-is-a-copy), The song in a script
 - [What is checked by tests](../spl-stability.md#what-is-checked-by-tests), Stability and versions
-- [WHAT IS X?](../spl-errors.md#what-is-x), Error messages
 - [What may stand in a block](../spl-blocks.md#what-may-stand-in-a-block), Blocks and other programs
 - [What moves a patch](../models.md#what-moves-a-patch), Models of instruments
 - [What Stoats reads](../spl-games.md#what-stoats-reads), The game block
@@ -1676,6 +1587,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Words](../limits.md#words), Limits
 - [Words](../spl-grammar.md#words), Grammar
 - [Words](../video.md#words), Video
+- [Words and brackets](../spl-errors.md#words-and-brackets), Error messages
 - [Words and notes in a script](../voices.md#words-and-notes-in-a-script), Voices and lyrics
 - [Words and pictures](../spl-cookbook.md#words-and-pictures), Recipes
 - [Words and singing](../theory.md#words-and-singing), Music of the world
@@ -1708,6 +1620,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Writing four voices](../chords.md#writing-four-voices), Chords and voices
 - [Writing music down](../theory.md#writing-music-down), Music of the world
 - [Writing notes](../repl.md#writing-notes), The command line
+- [Writing notes](../spl-song.md#writing-notes), The song in a script
 - [Writing notes as text](../notes.md#writing-notes-as-text), Notes and the note editor
 - [Writing one part again](../genres.md#writing-one-part-again), Genres and the composer
 - [Writing one step at a time](../notes.md#writing-one-step-at-a-time), Notes and the note editor
@@ -1716,16 +1629,4 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## X
 
-- [X ASKS FOR A VALUE: GIVE IT VALUE=](../spl-errors.md#x-asks-for-a-value-give-it-value), Error messages
 - [X has no field called Y](../spl-errors.md#x-has-no-field-called-y), Error messages
-- [X IS A RESERVED WORD, NOT A NAME](../spl-errors.md#x-is-a-reserved-word-not-a-name), Error messages
-- [X IS A RESERVED WORD: PICK ANOTHER NAME](../spl-errors.md#x-is-a-reserved-word-pick-another-name), Error messages
-- [X IS ALREADY A NAME: SET IT WITHOUT LET](../spl-errors.md#x-is-already-a-name-set-it-without-let), Error messages
-- [X IS MADE TWICE](../spl-errors.md#x-is-made-twice), Error messages
-- [X IS RESERVED (ONE OF SPL'S OWN FUNCTIONS)](../spl-errors.md#x-is-reserved-one-of-spl-s-own-functions), Error messages
-- [X REFUSED](../spl-errors.md#x-refused), Error messages
-- [X TWICE](../spl-errors.md#x-twice), Error messages
-- [X WANTS NUMBERS](../spl-errors.md#x-wants-numbers), Error messages
-- [X: NEEDS Y](../spl-errors.md#x-needs-y), Error messages
-- [X: TAKES NO Y](../spl-errors.md#x-takes-no-y), Error messages
-- [X: Y IS V, NOT T](../spl-errors.md#x-y-is-v-not-t), Error messages

@@ -567,7 +567,7 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
   const bad = (g, kind) => X.compile(g, 'X', kind).error;
   check(/no OUT/.test(bad({ nodes: [], wires: [] })), 'no OUT');
   check(/loop/i.test(bad({ nodes: [{ id: 'a', type: 'ADD' }, { id: 'o', type: 'OUT' }], wires: [{ from: 'a', out: 'v', to: 'a', in: 'a' }, { from: 'a', out: 'v', to: 'o', in: 'v' }] })), 'a loop');
-  check(/READS NO TIME/.test(bad({ nodes: [{ id: 't', type: 'TIME' }, { id: 'o', type: 'OUT' }], wires: [{ from: 't', out: 'v', to: 'o', in: 'v' }] }, 'WIPE')), 'a wipe that reads the time');
+  check(/reads no time/i.test(bad({ nodes: [{ id: 't', type: 'TIME' }, { id: 'o', type: 'OUT' }], wires: [{ from: 't', out: 'v', to: 'o', in: 'v' }] }, 'WIPE')), 'a wipe that reads the time');
   const long = { nodes: [{ id: 'o', type: 'OUT' }, { id: 'x', type: 'X' }], wires: [] };
   let prev = 'x'; for (let k = 0; k < 70; ++k) { long.nodes.push({ id: 'n' + k, type: 'ABS' }); long.wires.push({ from: prev, out: 'v', to: 'n' + k, in: 'a' }); prev = 'n' + k; }
   long.wires.push({ from: prev, out: 'v', to: 'o', in: 'v' });

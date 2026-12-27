@@ -202,6 +202,14 @@ test "a library's functions are used by name, or under a name of their own"
   expect p.pitch("C4") is 60
 end
 
+test "a function has a name, and one of the language's own is called by any other too"
+  let shape = abs
+  expect shape(-2) is 2
+  let size = len
+  expect size([1, 2, 3]) is 3
+  expect shape("x") fails "abs wants numbers"
+end
+
 # Music
 
 test "a note is written as a row: its step, its pitch, its length, its velocity, and what else"

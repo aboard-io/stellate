@@ -162,7 +162,7 @@
   /** @type {{ s: number, m: number, l: number, done?: boolean }} */ const NOBODY = { s: 0, m: Infinity, l: 0 };
   let METER = NOBODY;
   /** @param {number} l the line (0: the one being run) @param {number} n */
-  const work = (l, n) => { if ((METER.s += n) > METER.m) throw spErr(l || METER.l, tooMuch(METER.m)); };
+  const work = (l, n) => { if ((METER.s += Math.ceil(n)) > METER.m) throw spErr(l || METER.l, tooMuch(METER.m)); };
   const tooMuch = (/** @type {number} */ m) => 'This takes more than ' + m + ' steps. Is there a loop that does not end?';
   const isInt = Number.isInteger, hasOwn = Object.prototype.hasOwnProperty; // (held: a global read is slow in some hosts' realms)
   const isNum = (/** @type {any} */ x) => typeof x === 'number', isList = Array.isArray, isMap = (/** @type {any} */ x) => x != null && typeof x === 'object' && !Array.isArray(x);
@@ -1452,6 +1452,10 @@
         const args = (!kw && a.length === m.ps.length) ? a : resolveCallArgs(L, m.name, m.ps, m.minArity, a, kw);
         return f(R, L, ...args);
       }
+      if (typeof f === 'string' && !kw && R.N[f] === undefined) { // (one of the language's own: let shape = sin)
+        if (hasOwn.call(NUMS, f)) { if (!a.length || !a.every(isNum)) throw spErr(L, f + ' wants numbers, not ' + (a.length ? show(a.find(x => !isNum(x))).slice(0, 40) : 'nothing')); return NUMS[f](...a); }
+        if (hasOwn.call(MORE, f)) return MORE[f](L, ...a);
+      }
       if (typeof f !== 'string' || R.N[f] === undefined) throw spErr(L, 'Only a function can be called, not ' + show(f).slice(0, 40));
       if (R.W[f]) throw spErr(L, 'A function that runs a command is called on a line of its own, by its name: ' + dispName(f));
       const d = R.defs[f], minA = R.MIN[f] ?? R.N[f];
@@ -1482,10 +1486,10 @@
             const args = pos.length < d.ps.length ? pos.concat(new Array(d.ps.length - pos.length).fill(U)) : pos;
             return R.F[f](_R, _L, ...args);
           };
-        } else if (f in MORE) {
+        } else if (hasOwn.call(MORE, f)) {
           const bf = /** @type {any} */ (MORE)[f];
           fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x) => bf(_L, x);
-        } else if (f in NUMS) {
+        } else if (hasOwn.call(NUMS, f)) {
           const nf = NUMS[f];
           fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x) => nf(x);
         } else {

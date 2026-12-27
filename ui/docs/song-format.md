@@ -20,7 +20,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 8}]
 }
-preset.load for="patch" name="Fat saw bass" t=0
+preset.load for="patch" name="Fat saw bass" track=0
 ```
 
 ### How to read the tables
@@ -77,6 +77,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `meter` | object, or `null` | none | The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths |
 | `theory` | object, or `null` | none | What the song took from [Music of the world](#/docs/theory): the ids of its rhythm, scale, tuning and guide |
 | `tuning` | object, or `null` | none | The tuning of the whole song: see [Tuning](#tuning) |
+| `ref` | object, or `null` | none | The note that the tuning is set by: `n`, its number, and `hz`, its frequency. `null` is A4 at 440 Hz |
 | `master` | number, 0 to 100 | 85 | The main level |
 | `tracks` | list, 1 to 32 objects | required | The tracks: see [Track](#track) |
 | `tempo` | list, 0 to 256 objects | empty | The points of the tempo curve: see [Tempo point](#tempo-point) |
@@ -176,6 +177,7 @@ Each limit is a number. A limit that is left out, or is 0, is free. [Limits](lim
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects on the whole mix, in series: see [Insert](#insert) |
 | `consoleDrive` | number, 0 to 100 | 0 | How hard the mix drives the console stage |
 | `consoleOn` | 0 or 1 | 1 | The console stage |
 | `gain` | number, -24 to 24 | 0 | The gain before the master strip, in decibels |
@@ -428,6 +430,7 @@ The engine does not read these. The commands that set them write what they mean 
 | `beats` | number, 0.25 to 32 | 2 | How much later the echo is, in beats |
 | `apart` | SAME, OCTAVE | `SAME` | Where the second singer of `DOUBLE` is: on the `SAME` note or an `OCTAVE` away |
 | `hum` | OO, AH | `OO` | The vowel of `HUM`: `OO` or `AH` |
+| `third` | ABOVE, BELOW | `BELOW` | Where the voice of `THIRD` sings: `ABOVE` or `BELOW` the line |
 | `was` | object, or `null` | none | The number of singers, their harmony and their mixture before the choice, to go back to |
 
 ### Audio clip
@@ -626,6 +629,11 @@ An operator has an amplitude envelope in `env`, and a patch has a modulation env
 | `pos` | number, 0 to 127 | 0 | The place in the set, first axis |
 | `posY` | number, 0 to 127 | 0 | The place in the set, second axis |
 | `posZ` | number, 0 to 127 | 0 | The place in the set, third axis |
+| `pts` | list, 0 to 16 lists | empty | The points of a drawn shape, in place of its steps. Each is `[place, level, bend]`: the place in the cycle from 0 to 1000, the level from -100 to 100, and the bend of the line into it |
+| `skew` | number, -100 to 100 | 0 | Moves the middle of the cycle earlier or later |
+| `wait` | number, 0 to 10000 | 0 | How long it waits before it begins, in milliseconds |
+| `once` | 0 or 1 | 0 | Runs one cycle for each note, then stops |
+| `share` | 0 or 1 | 0 | One LFO for all the notes, in place of one for each |
 
 ### Route
 
@@ -681,6 +689,7 @@ A path is a line through the three axes of a cube, which a sound walks in time.
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `sends` | list of 3 of 0 to 100 | 0, 0, 0 | The amounts to the send effects, A first |
 | `sendPre` | list of 3 of 0 or 1 | 0, 0, 0 | Takes each send before the pad's level |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects of the pad, in series: see [Insert](#insert) |
 | `eq` | object, or `null` | none | The equalizer: see [Equalizer](#equalizer) |
 
 ### Music driver
@@ -1000,7 +1009,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 4}]
 }
-preset.load for="kit" name="Club kit" t=0
+preset.load for="kit" name="Club kit" track=0
 ```
 
 ## Mangle

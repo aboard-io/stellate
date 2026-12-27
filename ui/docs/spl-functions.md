@@ -265,13 +265,12 @@ At a depth of 1 the line has three long notes. Each further level replaces every
 
 ## Functions given to functions
 
-The name of a function without brackets is a string that holds the name. Six built-in functions take such a name and call the function.
+The name of a function without brackets is the function itself, as a value. Five built-in functions take one and call it.
 
 Table: Functions that call another function
 
 | Function | Returns |
 | --- | --- |
-| [`call(f, a, b, ...)`](ref/functions.md#call) | What `f(a, b, ...)` returns |
 | [`map(xs, f)`](ref/functions.md#map) | A list of what `f` returns for each item |
 | [`filter(xs, f)`](ref/functions.md#filter) | The items for which `f` returns something that counts as true |
 | [`find(xs, f)`](ref/functions.md#find) | The first such item, or `none` |
