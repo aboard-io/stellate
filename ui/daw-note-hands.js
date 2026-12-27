@@ -104,7 +104,7 @@ return x => {
     }, () => {
       shown = null;
       if (going) { tap = null; done?.(); return; }
-      if (shift) { x.run('sel.toggle', { i }); return; }
+      if (shift) { tap = null; x.run('sel.toggle', { i }); return; }
       // (a step of a drum is on or off: what the pencil writes with a press, it takes out with a press)
       if (drum && !long && (x.tool() === TOOL.PENCIL || x.tool() === TOOL.BRUSH)) { x.run('notes.erase', { idxs: [i] }); return; }
       if (twice('note', at(n0), n0.n)) { x.run('notes.erase', { idxs: [i] }); return; }
@@ -183,7 +183,7 @@ return x => {
       if (!going && Math.hypot(p.X - w.X, p.Y - w.Y) < FAR) return;
       going = true;
       if (Math.abs(p.s - w.s) < 1) laid.set(from, p.Y); // (straight up or down: the first one goes along)
-      for (const s of starts) { const m = s + 0.5, a = Math.min(last.s, p.s), b = Math.max(last.s, p.s); if (s > from && m >= a && m <= b) laid.set(s, b - a < 0.001 ? p.Y : last.Y + (p.Y - last.Y) * (m - last.s) / (p.s - last.s)); } // (at the middle of its first step, where a hand aims)
+      for (const s of starts) { const m = s + 0.5, a = Math.min(last.s, p.s), b = Math.max(last.s, p.s); if (s !== from && m >= a && m <= b) laid.set(s, b - a < 0.001 ? p.Y : last.Y + (p.Y - last.Y) * (m - last.s) / (p.s - last.s)); } // (at the middle of its first step, where a hand aims)
       last = p;
       line = [...laid].map(([s, Y]) => [s, pitch(Y)]).sort((a, b) => a[0] - b[0]);
       to = window.S88App.shaped(base, line, (s, n) => locked(s, [n])[0], only);
@@ -194,7 +194,8 @@ return x => {
   }
   /** a run: a stroke with the pencil and Shift. A note for each length of the last one, at the pitch where the stroke passes its middle */
   function stroke(ev, w) {
-    const base = notes(), s0 = cell(w.s), k = long(s0), laid = new Map(), room = x.len(w.n) - s0; if (room <= 0) return;
+    const base = notes(), s0 = cell(w.s), room = x.len(w.n) - s0; if (room <= 0) return;
+    const k = round2(Math.min(long(s0), room)), laid = new Map();
     const lay = (j, Y) => {
       if (j < 0 || (j + 1) * k > room + 0.005) return;
       const row = clamp(Math.floor(Y / x.RH()), 0, x.rows.length - 1), s = round2(s0 + j * k), [q] = locked(s, [x.rows[row]]), had = laid.get(j);
