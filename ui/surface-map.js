@@ -234,6 +234,9 @@ const signOf = (id, wide = 0) => {
     image(W.S88Plain.icon(id, 24).innerHTML.replaceAll('currentColor', '#1c1e21'), size, size, '', '', '0 0 24 24'));
 };
 function soundPicture(t) {
+  // (one that plays another's instrument: where its notes go)
+  const into = g.TR.midiInto(t);
+  if (into >= 0) return { id: 'midi', name: msg('midi-to') + ' ' + g.nice(S().tracks[into].name), wide: 1, src: wide => signOf('midi', wide), sign: signOf('midi')[0] };
   const tr = S().tracks[t], key = tr.mode === 3 ? tr.kit : tr.patch || tr, is = W.S88SynthIcons.of(tr), had = key && sounds.get(key);
   if (had?.id === is.id) {
     const [sign] = signOf(is.id);
@@ -505,6 +508,7 @@ const pictured = {
     signed(pen, sign, name, 0, 0, pen.w, pen.h);
   },
   effects(pen, thing) {
+    if (g.TR.midiInto(trackOf(thing.id)) >= 0) return;
     const t = trackOf(thing.id), l = (S().tracks[t].inserts || []).filter(busy), { w, gap } = Plan.slots(pen.w, l.length);
     // (the sound goes straight through, with effects on its way or without)
     pen.rect(0, pen.h / 2 - 1, pen.w, 2, { fill: 'half' + t % COLORS });
@@ -513,6 +517,8 @@ const pictured = {
   /** a channel: how loud, and nearer, where from left to right and how much goes to each shared effect */
   strip(pen, thing) {
     const t = trackOf(thing.id), tr = S().tracks[t], long = pen.w - 12, low = pen.h >= 34;
+    // (notes only: it has no channel)
+    if (g.TR.midiInto(t) >= 0) return;
     pen.rect(0, 0, pen.w, pen.h, { fill: 'plate', corner: Math.min(6, pen.h / 6) });
     if (long < 4) return;
     const thick = Math.max(2, Math.min(8, pen.h * .3)), y = low ? pen.h * .28 - thick / 2 : (pen.h - thick) / 2;
@@ -637,6 +643,9 @@ const flow = {
   joins() {
     const { tracks, fx, groups } = S(), out = [];
     tracks.forEach((tr, t) => {
+      const into = g.TR.midiInto(t);
+      // (its notes go to the instrument, and nothing of its own goes on)
+      if (into >= 0) { out.push({ from: `t${t}.sound`, to: `t${into}.sound`, color: ink(t), much: .5, faint: t !== g.U.t }); return; }
       const from = `t${t}.strip`, level = () => g.playing() ? Math.min(1, (M.meters[t] || 0) * 1.4) : 0, mine = t === g.U.t;
       fx.forEach((f, i) => {
         const v = tr.sends?.[i] || 0;
@@ -708,7 +717,7 @@ function under(pen, at) {
       if (!lines) signed(pen, sign, name, edge, sound.y, wide, sound.h);
       else write(pen, lines, edge + 6, sound.y + 6, look, 16);
     }
-    if (!cut(chain)) return;
+    if (!cut(chain) || g.TR.midiInto(t) >= 0) return;
     const l = (tr.inserts || []).filter(busy), { w, gap } = Plan.slots(chain.w, l.length);
     l.forEach((x, i) => {
       const from = chain.x + i * (w + gap), wide = from + w - edge;

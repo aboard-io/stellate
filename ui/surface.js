@@ -1069,9 +1069,10 @@ const saidOf = new Map();
 /** which track it is, and where in the song it plays, which the picture shows and a listener cannot see */
 function trackSaid(t) {
   const s = S(), tr = s.tracks[t], index = t + 1;
-  const name = tr.freeze ? W.S88L10n.list([g.nice(tr.name), W.S88Performance.frozen(tr)]) : g.nice(tr.name);
+  const into = g.TR.midiInto(t), to = into >= 0 ? g.nice(s.tracks[into].name) : '';
+  const name = to ? msg('midi-to-of', { name: g.nice(tr.name), to }) : tr.freeze ? W.S88L10n.list([g.nice(tr.name), W.S88Performance.frozen(tr)]) : g.nice(tr.name);
   // Kept until something it says has changed: the rows are made again at every edit, and while a line of movement plays.
-  const from = [s.sections, s.scenes, tr.name, tr.patterns, tr.clips, tr.freeClips, tr.mode, tr.freeze, W.S88L10n.lang()];
+  const from = [s.sections, s.scenes, tr.name, tr.patterns, tr.clips, tr.freeClips, tr.mode, tr.freeze, to, W.S88L10n.lang()];
   const kept = saidOf.get(t);
   if (kept && kept.from.every((x, i) => x === from[i])) return kept.text;
   const text = tr.free ? msg('surface-track-said-clips', { name, index, count: (tr.freeClips || []).length }) : playsIn(t, tr, name, index);

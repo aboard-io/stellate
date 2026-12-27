@@ -104,14 +104,14 @@ function valued(e, o, show) {
  *  on its number, to type one; a double click puts it back, or where it has no such
  *  place asks for a number. e.sees(v) shows a value that something else has set; e.typed() asks for one */
 /** A NUMBER THAT IS DRAGGED OR PRESSED, where there is no room for a bar: the tempo at the top. A drag up or to the right is more, with Shift
- *  finely; a press opens what it has. o: min, max, step, value(), set(v, gesture), open(event), done(), and what else the button is told */
+ *  finely; a press opens what it has. o: min, max, step, value(gesture) as the hand comes down, set(v, gesture), open(event), done(), and what else the button is told */
 function number({ min, max, step = 1, px = 2, value, set, open, done, ...more }, ...inside) {
   let dragged = false;
   const e = h('button', { type: 'button', ...more, onclick: ev => { if (dragged) { dragged = false; ev.preventDefault(); return; } open(ev); } }, ...inside);
   e.addEventListener('pointerdown', ev => {
     if (ev.button) return;
     dragged = false;
-    const from = { x: ev.clientX, y: ev.clientY, v: value() }, id = 'drag' + (++drags); let on = false;
+    const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v: value(id) }; let on = false;
     const over = () => { if (!on) return; e.classList.remove('turning'); root.S88Plain.dragging = false; done?.(); };
     root.S88Hold.start(ev, { waits: true, end: over, cancel: () => { if (on) set(from.v, id); over(); },
       move: q => {
@@ -345,7 +345,8 @@ function menu(at, items, o = {}) {
   setTimeout(() => { if (box.isConnected) document.addEventListener('pointerdown', away, true); }); box.addEventListener('keydown', key);
   // (the keyboard was in it: it goes back to what the menu is of, before what was chosen is done)
   shut = () => { const held = box.contains(document.activeElement) || document.activeElement === document.body; shut = null; document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', lost, true); box.remove(); if (held) back(); o.closed?.(); };
-  const first = box.querySelector('input, [aria-checked=true], button'); if (first) first.focus({ preventScroll: false });
+  // (one that holds only a slider is for the slider)
+  const first = box.querySelector('input, [aria-checked=true], button') || box.querySelector('[role=slider]'); if (first) first.focus({ preventScroll: false });
   return box;
 }
 /** the gradients every knob uses, once a page */

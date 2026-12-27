@@ -17,9 +17,12 @@ const LINES = { loop: 'bar-loop-about', metro: 'bar-metronome-about', record: 'b
 function hinted(g, el) {
   const k = el.dataset?.k || '', chosen = !g.U.bus && { [`tr${g.U.t}.mute`]: 'track.mute', [`tr${g.U.t}.solo`]: 'track.solo', [`tr${g.U.t}.lanes`]: 'track.lanes' }[k];
   const id = chosen || KEYS[k], KM = W.S88Keymaps;
+  // (what Mute and Solo do on an instrument that other tracks play too)
+  const shared = /^tr(\d+)\.(mute|solo)$/.exec(k), who = shared ? W.S88Edits.handsOf(M.song, +shared[1]) : [];
+  const about = who.length > 0 && msg(shared[2] === 'mute' ? 'midi-mute-about' : 'midi-solo-about', { who: W.S88L10n.list(who.map(t => g.nice(M.song.tracks[t].name))) });
   return {
     key: id && KM.formatCombo(KM.comboOf(id) || C.get(id)?.keys?.[0]),
-    line: LINES[k] && msg(LINES[k]),
+    line: about || LINES[k] && msg(LINES[k]),
     menu: el.matches('[role=slider]') && !!A.knobAt(el.dataset.song || k),
   };
 }
@@ -32,9 +35,10 @@ const tracked = () => { const s = M.song; return [s.name, s.master, s.bpm, s.tem
 /** what was played just now, and not recorded, can still be kept */
 const keep = e => W.S88Performance.keep(g, e.currentTarget);
 
-/** how loud the whole song is, always at hand: beside its meters, or on a phone behind the loudspeaker */
+/** how loud the whole song is, always at hand: beside its meters, or on a phone behind the loudspeaker. A lesson that has the bar plays its
+ * own music, which this does not go through */
 const loud = () => { const { toUp, toLevel, dbText } = W.S88DawTracks;
-  return P.range({ id: 'bar-master', song: 'master', label: msg('daw-master'), about: msg('track-volume-of', { name: msg('daw-master') }), max: 100, step: 0.1, def: toUp(85), value: toUp(M.song.master ?? 85), color: '#555a60',
+  return P.range({ id: 'bar-master', song: 'master', label: msg('daw-master'), about: msg('track-volume-of', { name: msg('daw-master') }), max: 100, step: 0.1, def: toUp(85), value: toUp(M.song.master ?? 85), color: '#555a60', disabled: !!g.inHand?.(),
     format: up => dbText(toLevel(up)), set: (up, drag) => g.set(['master'], 'SONG LEVEL')(toLevel(up), drag), done: g.paint }); };
 const meters = () => ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m, 'aria-hidden': 'true' }));
 const loudMenu = e => P.menu(e.currentTarget, [h('div', { class: 'loud' }, loud(), meters())], { label: msg('daw-master') });
@@ -83,7 +87,7 @@ function draw() {
   const right = h('div', null,
     !small && [button('undo', msg('app-undo'), its ? () => g.undo() : step('edit.undo'), icon('undo'), { 'aria-disabled': String(its ? !its.canUndo() : !Doc.canUndo()) }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { 'aria-disabled': String(!!its || !Doc.canRedo()), ...idle }),
       wide > 940 && h('span', { class: 'lr' }, loud(), meters())],
-    wide <= 940 && button('master', msg('daw-master'), loudMenu, icon('volume', 20), { 'aria-haspopup': 'menu' }),
+    wide <= 940 && button('master', msg('daw-master'), loudMenu, icon('volume', 20), { 'aria-haspopup': 'menu', ...idle }),
     // (a phone has room for one of the two: the one that is not here)
     small ? button(msg('app-view') + (map ? ':classic' : ':map'), map ? msg('app-song') : msg('app-map'), () => page.go(map ? 'classic' : 'map'), map ? msg('app-song') : msg('app-map'), { class: 'pl-b' })
       : P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], map ? 'map' : 'classic', page.go),

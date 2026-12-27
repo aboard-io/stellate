@@ -277,11 +277,11 @@ body { background: #f4f3ee }
 .near.pl .both .hb { flex: 1; width: auto; min-width: 0 }
 .near-row.over { position: relative } .near-row.over > span { position: absolute; top: -3px; width: auto; left: 0 }
 @keyframes near { from { opacity: 0 } }
-.near-card :is(.hb, .rg) { pointer-events: auto; touch-action: none }
+.near-card :is(.hb, .rg, .midito) { pointer-events: auto; touch-action: none }
 .near-card.strip { display: flex; flex-direction: column; justify-content: center; padding: 3px 6px; border-radius: 6px; background: #fbfbf9 }
 .near-row { display: flex; align-items: center; gap: 3px; min-height: 24px; width: 100%; max-width: 420px; margin-inline: auto }
 .near-row > span { flex: none; width: 60px; overflow: hidden; white-space: nowrap; font-size: 12px; font-weight: 600 }
-.near-row .rg { flex: 1; min-width: 0 }
+.near-row :is(.rg, .midito) { flex: 1; min-width: 0 }
 .near-card.fx, .near-card.bus { display: flex; justify-content: center; align-items: end; gap: 2px; padding: 2px 0 }
 .pl .near-add, .near.pl .near-add { width: 100%; height: 100%; display: grid; place-items: center; pointer-events: auto; border-radius: 6px; background: #fbfbf9; color: var(--pl-soft); box-shadow: 0 0 0 1px #d8dcda }
 .near.pl .near-add:hover { color: var(--pl-ink) }
@@ -292,4 +292,5 @@ body { background: #f4f3ee }
   .near-row { min-height: var(--tap) }
   .near.pl .hb { width: var(--tap); height: 42px; font-size: 14px; border-radius: 6px }
   .near .rg.thin { height: 30px }
+  .near.pl .midito { height: 42px; font-size: 14px }
 }
