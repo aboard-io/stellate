@@ -202,16 +202,16 @@ function plot(q, o) {
     const begin = ev => {
       if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true });
       const id = gesture(), stage = me.q.stage, i = me.q.i, was = those(q).map(x => envAt(q, x)), raw = those(q).map(x => rawAt(q, x)), e0 = was[0], L = lay(e0), kind = kindNow(), box = way.getBoundingClientRect(), from = { x: ev.clientX, y: ev.clientY }, p = L.pts[i], tall = Math.max(110, box.height);
-      if (!me.q.bend) o.pick?.(i); const S = STEPS[kind] && layout(e0, kind); span = S ? S.span : L.span * (i >= L.pts.length - 1 || L.gate === i ? 1.25 : 1); let sank = false;
+      if (!me.q.bend) o.pick?.(i); const S = STEPS[kind] && layout(e0, kind); span = S ? S.span : L.span * (i >= L.pts.length - 1 || L.gate === i ? 1.25 : 1); let sank = null;
       const move = to => {
         const k = to.shiftKey ? 0.2 : 1, dx = (to.clientX - from.x) / Math.max(40, box.width) * span * k, dy = (from.y - to.clientY) / tall * 100 * k * (e0.inv ? -1 : 1);
         if (me.q.bend) { const rise = p[1] >= (i ? L.pts[i - 1][1] : 0); put(q, moved(e0, i, { bend: clamp(Math.round(p[2] + dy * 2 * (rise ? 1 : -1)), -100, 100) }), id, was); }
         else if (stage) {
           const by = (to.clientX - from.x) * k, sustain = stage === 'sustain', r = stage === 'release', change = {};
           if (!sustain) { const c = long(r ? e0.r || 0 : p[0]) + by / S.unit, t = clamp(c, 0, long(LONGEST)) ** 3 * 1000; Object.assign(change, by ? moved(e0, i, { time: clamp(r ? t : snapped(L, i, t, to.altKey), 0, e0.pts?.length || r ? LONGEST : 10000) }) : {}); }
-          // (a sound of its own is full, and falls to nothing lower until there is somewhere to fall to)
-          if (stage === 'decay' && D.envOwn(opAt(q, those(q)[0])) && p[1] === 100 && Math.abs(by) > 3) sank = true;
-          if (lifts(kind, i) && !r && (sustain || dy || sank)) { let v = clamp((sank ? 50 : p[1]) + dy, 0, 100); if (grid() && !to.altKey) v = Math.round(v / 5) * 5; const more = moved(change.pts ? { ...e0, ...change } : e0, i, { level: v }); Object.assign(change, more); }
+          // (an instrument with notes of its own is full, and a longer fall is not heard until there is somewhere to fall to: half, for a hand that begins to the side)
+          if (sank == null && Math.hypot(by, dy) > 3) sank = stage === 'decay' && D.envOwn(opAt(q, those(q)[0])) && p[1] === 100 && Math.abs(by) > Math.abs(dy);
+          if (lifts(kind, i) && !r && (dy || sank && by)) { let v = clamp((sank ? 50 : p[1]) + dy, 0, 100); if (grid() && !to.altKey) v = Math.round(v / 5) * 5; const more = moved(change.pts ? { ...e0, ...change } : e0, i, { level: v }); Object.assign(change, more); }
           if (Object.keys(change).length) put(q, change, id, was); else restore(q, raw, id);
         }
         else {

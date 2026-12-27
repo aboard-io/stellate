@@ -22,6 +22,8 @@ class Thing extends Ears {
   getAttribute(k) { return this.attrs[k] ?? null; }
   append(...kids) { for (const k of kids) { this.childNodes.push(k); if (k instanceof Thing) { k.remove(); this.childNodes.includes(k) || this.childNodes.push(k); k.parentElement = this; } } }
   remove() { const up = this.parentElement; if (!up) return; if (this.doc.activeElement === this) this.blur(); up.childNodes = up.childNodes.filter(k => k !== this); this.parentElement = null; }
+  replaceWith(e) { const up = this.parentElement, i = up.childNodes.indexOf(this); this.remove(); e.remove(); up.childNodes.splice(i, 0, e); e.parentElement = up; }
+  prepend(...kids) { const was = this.childNodes; this.childNodes = []; this.append(...kids); this.childNodes.push(...was.filter(k => !kids.includes(k))); }
   get firstChild() { return this.childNodes[0]; }
   get parentNode() { return this.parentElement; }
   get children() { return this.childNodes.filter(e => e instanceof Thing); }
