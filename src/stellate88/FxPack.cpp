@@ -258,6 +258,12 @@ void Vocoder::process(const float* p, const float* inL, const float* inR, float*
         outR[i] = y;
     }
     for (float& e : env) if (e < 1e-20f) e = 0;
+    for (auto& r : ana) for (auto& b : r) b.settle();
+    for (auto& r : syn) for (auto& b : r) b.settle();
+    for (Biquad* b : { &sib, &hiDet, &loDet }) b->settle();
+    if (eHi < 1e-20f) eHi = 0;
+    if (eLo < 1e-20f) eLo = 0;
+    if (unv < 1e-20f) unv = 0;
 }
 
 // ============================================================================ SPRING

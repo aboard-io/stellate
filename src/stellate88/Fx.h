@@ -18,6 +18,7 @@ struct Biquad {
     void highpass(double hz, double q, double sr);
     void coefs(const Biquad& o) { b0 = o.b0; b1 = o.b1; b2 = o.b2; a1 = o.a1; a2 = o.a2; } // another's coefficients, its own state
     void reset() { z1[0] = z1[1] = z2[0] = z2[1] = 0; }
+    void settle() { for (double* z : { z1, z2 }) for (int c = 0; c < 2; ++c) if (z[c] < 1e-30 && z[c] > -1e-30) z[c] = 0; } // (once a block: a tail that has died is nothing. A browser has no switch for the smallest numbers)
     float run(float x, int c) {
         const double y = b0 * x + z1[c];
         z1[c] = b1 * x - a1 * y + z2[c];

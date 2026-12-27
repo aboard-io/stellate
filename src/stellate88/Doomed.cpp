@@ -152,6 +152,7 @@ void Doomed::pingpong(const float* p, float* L, float* R, int n, const FxCtx& c,
         if (++rW == N) rW = 0;
         ++t;
     }
+    for (int k = 0; k < TAPS; ++k) { for (float& z : tLp[k]) if (z < 1e-20f) z = 0; if (std::fabs(tG[k]) < 1e-20f) tG[k] = 0; }
 }
 
 // ============================================================================ MAIL ECHO

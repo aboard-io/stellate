@@ -2583,7 +2583,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
                         z2 = -b0 * xi0 - a2 * yi;
                         y[i] = yi;
                     }
-                    z[(l * st + g) * 2] = std::isfinite(z1) ? z1 : 0; z[(l * st + g) * 2 + 1] = std::isfinite(z2) ? z2 : 0;
+                    z[(l * st + g) * 2] = std::isfinite(z1) && std::fabs(z1) > 1e-30 ? z1 : 0; z[(l * st + g) * 2 + 1] = std::isfinite(z2) && std::fabs(z2) > 1e-30 ? z2 : 0;
                     x = y;
                 }
             }
@@ -2926,6 +2926,7 @@ void Machine::execSwitch(Dec* it, Dec* const end, int mm, double bpm, double pos
             double* const d = xi.d;
             const double* const a = xi.a;
             for (int i = 0; i < m; ++i) d[i] = q.run(float(a[i]), c);
+            q.settle();
             break;
         }
         case DCUBIC: { const Line& l = L[pr.code[xi.insIdx].b]; double* const d = xi.d; const double* const a = xi.a; for (int i = 0; i < m; ++i) d[i] = l.cubic(a[i], size_t(i)); break; }

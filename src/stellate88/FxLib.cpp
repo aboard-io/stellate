@@ -369,6 +369,7 @@ public:
             yr[j] = orr * mk;
         }
         for (double& e : env) if (e < 1e-20) e = 0;
+        for (Biquad* b : { &lp1a, &lp1b, &hp1a, &hp1b, &ap2, &lp2a, &lp2b, &hp2a, &hp2b }) b->settle();
     }
 
 private:

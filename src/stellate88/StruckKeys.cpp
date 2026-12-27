@@ -312,6 +312,10 @@ void block(Mem m, const Ctl& c) {
     if (c.mouth != v.mouth) { v.mouthFor = std::max(1, c.n); v.mouthBy = (c.mouth - v.mouth) / float(v.mouthFor); }
     if (v.shape == BAR && v.fanDepth > 0) v.fanStep = float((0.8 + 7.2 * v.fanDepth * v.fanDepth) / v.sr);
     if ((v.shape == TINE || v.shape == REED) && v.fanDepth > 0) v.fanStep = float((v.shape == TINE ? 4.2 : 5.6) / v.sr);
+    // (a mode that has died is nothing. WebAssembly has no switch for the smallest numbers, and each of them costs a hundred plain ones)
+    for (int i = 0; i < v.n; ++i) { v.zr[i] = kind::snap0(v.zr[i]); v.zi[i] = kind::snap0(v.zi[i]); }
+    v.tr = kind::snap0(v.tr); v.ti = kind::snap0(v.ti);
+    for (auto& z : v.knock) { z.env = kind::snap0(z.env); z.y1 = kind::snap0(z.y1); z.y2 = kind::snap0(z.y2); }
     float e = 0;
     for (int i = 0; i < v.n; ++i) e += (std::abs(v.zr[i]) + std::abs(v.zi[i])) * (std::abs(v.out[i]) + (v.shape == STRING ? std::abs(v.swing[i]) : 0)) * (v.shape == BAR ? v.w[i] / float(v.sr) : 1);
     v.quiet = v.touching ? 1.f : e;

@@ -160,8 +160,9 @@ struct ModalBank : Resonator {
     double a[MAXM], b[MAXM], c[MAXM], x[MAXM], v[MAXM], vf[MAXM];
     double Y = 0, outGain = 1, dampK = 1, yn = 1;
     bool damped = false;
+    unsigned turns = 0;
     void prepare(double s) override { sr = s; dt = 1 / s; n = 0; clear(); }
-    void clear() { for (int i = 0; i < MAXM; ++i) x[i] = v[i] = vf[i] = 0; }
+    void clear() { turns = 0; for (int i = 0; i < MAXM; ++i) x[i] = v[i] = vf[i] = 0; }
     // set mode i: frequency (Hz), loss sigma (1/s, amplitude e-folds), modal mass (kg), shape at the port and at the output
     void setMode(int i, double hz, double sigma, double mass, double ph, double wo) {
         om[i] = 2 * PI * hz; sg[i] = sigma; m[i] = mass; phi[i] = ph; wout[i] = wo;
@@ -189,6 +190,7 @@ struct ModalBank : Resonator {
             x[i] += dt * vm;
             v[i] = 2 * vm - v[i];
         }
+        if ((++turns & 63) == 0) for (int i = 0; i < n; ++i) if (std::fabs(x[i]) + std::fabs(v[i]) < 1e-30) x[i] = v[i] = 0; // (a mode that has died is nothing: a browser has no switch for the smallest numbers, and works at each a hundred times as long)
     }
     double out() const override {
         double s = 0;
