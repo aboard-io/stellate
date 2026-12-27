@@ -5,7 +5,7 @@ import { list } from './scripts.mjs';
 import { readFileSync } from 'node:fs';
 const here = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')); // (caught.json: what `faults` said last)
 
-const SORTS = ['struck', 'blown', 'bowed', 'electric', 'tape', 'machine', 'loose', 'end'];
+const SORTS = ['struck', 'blown', 'bowed', 'electric', 'tape', 'optical', 'machine', 'loose', 'end'];
 export async function page(r, known) {
   const rows = r.parts.map.rows, by = s => rows.filter(q => q.class === s), title = id => KINDS.find(k => k.id === id).title || id, met = new Set(r.parts.edges.met);
   const some = c => RELATIONS.filter(rel => by(c).some(q => q.cells[rel.id]?.says)); // (a sort's table has the relations that one of it can bear)

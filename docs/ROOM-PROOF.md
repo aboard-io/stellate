@@ -3,7 +3,7 @@
 *Made by `node tools/room-proof.mjs map` from what each thing says of itself (ui/table/things/NAME/thing.spl), its engine
 (src/stellate88/table) and the commands. Do not write here. What the proof is, is in docs/ROOM-PLAN.md, "Testing through the graph".*
 
-**49 kinds, 23 relations, 513 places where a kind can bear one.** ● it can, and the proof does it once by commands. ○ it can, and nothing tries it.
+**55 kinds, 23 relations, 571 places where a kind can bear one.** ● it can, and the proof does it once by commands. ○ it can, and nothing tries it.
 Empty: it cannot, and the command says so.
 
 ## Struck
@@ -49,6 +49,17 @@ Empty: it cannot, and the command says so.
 | | gives | takes in | is blown on | is thrown at | is chosen |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Tape machine | ● | ● | ● | ● | ● |
+
+## Optical
+
+| | stands at | gives | belts | turns | is pushed | is struck | is thrown at | has a dial | keeps a move | has a preset | is chosen |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Glass wheel | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| Kaleidoscope | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| Lens | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● |
+| Mirror | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● |
+| Coloured glass | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● |
+| Prism | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● |
 
 ## Machine
 
@@ -99,18 +110,18 @@ Empty: it cannot, and the command says so.
 
 | relation | in words | kinds | how a command makes it so |
 |---|---|:-:|---|
-| stands at | a track plays it | 19 | `stand.by` |
-| gives | a string from it | 45 | `tabletop.tie` |
+| stands at | a track plays it | 25 | `stand.by` |
+| gives | a string from it | 51 | `tabletop.tie` |
 | takes in | a string to it | 17 | `tabletop.tie` |
-| belts | a belt round both | 28 | `tabletop.tie` |
-| turns | its teeth in another’s | 22 | `tabletop.shift` |
-| is pushed | the rod of a cam turns a dial of it | 44 | it is stood beside it, `tabletop.move` |
-| is struck | a machine hits it | 11 | it is stood beside it, `tabletop.move` |
+| belts | a belt round both | 30 | `tabletop.tie` |
+| turns | its teeth in another’s | 24 | `tabletop.shift` |
+| is pushed | the rod of a cam turns a dial of it | 50 | it is stood beside it, `tabletop.move` |
+| is struck | a machine hits it | 17 | it is stood beside it, `tabletop.move` |
 | is held | a player has hold of it | 7 | it is stood beside it, `tabletop.move` |
 | hears | it answers what sounds near it | 11 | nothing to do: it is there |
 | is blown on | a fan stands before it | 9 | it is stood beside it, `tabletop.move` |
 | is wet | water is poured on it | 18 | `tabletop.pour` |
-| is thrown at | a brick | 49 | `tabletop.throw` |
+| is thrown at | a brick | 55 | `tabletop.throw` |
 | has laid on it | what is put in, on or through it | 9 | `tabletop.lay` |
 | is plucked | a finger on its strings | 4 | `tabletop.pluck` |
 | is made of | a part in another material | 5 | `tabletop.make` |
@@ -118,10 +129,10 @@ Empty: it cannot, and the command says so.
 | reads paper | a roll of it | 7 | `tabletop.roll` |
 | has pegs | a peg at a step | 5 | `tabletop.pin` |
 | is written down | its strokes as notes | 14 | `tabletop.print` |
-| has a dial | a dial turned | 45 | `tabletop.set` |
-| keeps a move | a dial’s moves, kept | 45 | `tabletop.gesture` |
-| has a preset | all its dials at once | 45 | `tabletop.preset` |
-| is chosen | the track’s notes go to it | 47 | `tabletop.choose` |
+| has a dial | a dial turned | 51 | `tabletop.set` |
+| keeps a move | a dial’s moves, kept | 51 | `tabletop.gesture` |
+| has a preset | all its dials at once | 51 | `tabletop.preset` |
+| is chosen | the track’s notes go to it | 53 | `tabletop.choose` |
 
 Named in the plan, and not there yet: *records* (a string into the tape machine is all there is today (takes in)); *shows* (the television); *points at* (the camera); *looks through* (the kaleidoscope and the glass).
 
@@ -175,15 +186,15 @@ but a script or an agent that asks what to do first gets no answer:
 
 A fault put in on purpose, on a copy, one at a time (`node tools/room-proof.mjs faults`, over three minutes), and the parts of the quick form that caught it:
 
-- a belt is laid though something stands in its way: walks
-- things may stand in each other as long as one is not 20 cm higher: commands, edges, settings, walks
-- what a tape machine needs is laid in a step of its own: edges, walks, settings
-- the microphones creep a millimetre every time the song is read: commands, edges, settings, walks
-- a refusal has a text that was never written: walks
-- who stood at a thing that is taken away goes on standing there: edges, walks
+- a belt is laid though something stands in its way: more
+- things may stand in each other as long as one is not 20 cm higher: commands, edges, more, settings, walks
+- what a tape machine needs is laid in a step of its own: edges, more, walks, settings
+- the microphones creep a millimetre every time the song is read: commands, edges, more, settings, walks
+- a refusal has a text that was never written: walks, more
+- who stood at a thing that is taken away goes on standing there: edges, more, walks
 - a small wheel in the teeth of a large one is told to turn as fast: edges
 - no command of the Table says that it needs a Table: commands
-- a belt goes round anything: map
+- a belt goes round anything: map, more
 - a copy of the room’s track is a second room: walks
 - the notes do not reach the instrument they go to: kinds
 
@@ -203,11 +214,14 @@ asks. No two are nearly alike. **All this is measured. Nobody has listened to th
 | `clockwork/a-genre-on-wheels` | Wheels are pegged from the beat of a funk drummer. | Move one peg of the snare a step later. |
 | `clockwork/block-and-bell` | Two pendulums swing in three steps and in four, and strike together at every twelfth. | Turn Late on one of them, until they are friends again. |
 | `clockwork/down-the-stairs` | Marbles fall down wooden steps, now left, now right, and never spill. | Turn Hops up, and count again. |
+| `clockwork/last-revolution` | One pull at a flywheel turns the vanes of a vibraphone, and the tremolo slows as it runs down. | Pull the cord on the flywheel again. |
 | `clockwork/sticks-learn-to-march` | Two sticks and a foot read their own parts, with nobody in the room. | Choose another tune for the sticks. |
 | `clockwork/the-wheel-that-leans` | A snail of a cam opens and shuts a tremolo wheel, once in every two bars. | Change the shape of the cam to four lobes. |
 | `clockwork/two-hammerers` | Two machines share a marimba: one has twelve steps to a turn, the other sixteen. | Change the heads of one from felt to brass. |
+| `clockwork/underwater-waltz` | A cam dips a ringing gong in the water on every beat of three, beside a mirror. | Give the cam another shape (Cam), and count. |
 | `disasters/it-lands-on-three` | A piano hangs from a rope beside a music box, and comes down on bar three. | Undo, and have it land on another bar. |
 | `disasters/piano-against-boot` | A boot kicks the piano once a bar, and the piano remembers. | Give the boot more force, or save the piano. |
+| `disasters/the-missing-note` | The roll that plays a piano is torn, and a harp puts in the note that is gone. | Tear the roll somewhere else. |
 | `disasters/the-water-rises` | A clarinet plays its tune while the jar it stands in fills to the third hole, and drains. | Fill the jar yourself (Water). |
 | `disasters/worn-to-nothing` | Ten rods break the chords of a piano whose hammers have lost their felt, and wear out as they go. | Mend it (Mend), and hear what it was. |
 | `first-steps/a-hand-in-the-works` | The clock goes round by your hand as well as by the song. | Turn Hand on the mainspring slowly, forwards and back. |
@@ -221,9 +235,12 @@ asks. No two are nearly alike. **All this is measured. Nobody has listened to th
 | `quiet-rooms/a-window-open` | Chimes and a harp hang in one draught, and nobody plays. | Let the fan look about less. |
 | `quiet-rooms/five-in-the-morning` | An airbed sags through two chords, and one push of the foot in each bar is not quite enough. | Plug the leak. |
 | `quiet-rooms/flames-for-the-dark` | Four tubes sing over their flames, one after the other, in a hall where you cannot see the end. | Turn the heat down until the last of them goes out. |
+| `quiet-rooms/glass-organ` | One belt turns a wheel of coloured glass and the screen that opens singing pipes two by two. | Turn the thickness of the glass up, and look at the floor. |
+| `quiet-rooms/rain-check` | A wind harp stands in a puddle, sings flat and dull, and brightens as it dries. | Pour some more water at its foot. |
 | `quiet-rooms/rosin` | Four wheels of leather stroke glasses, bars, strings and bowls, slower than you breathe. | Press harder on one of them (Press). |
 | `tape-loops/blades-in-the-loop` | A saxophone plays with what it played a bar or two ago, which comes back through the blades of a fan. | Slow the fan until you can count its blades. |
 | `tape-loops/music-box-on-tape` | A comb is led into the tape machine, and comes back as late as the loop is long. | Record a turn of it, and let the clock run down. |
+| `tape-loops/rust-canon` | A trombone is led onto a worn loop, and two heads answer it in thirds of a bar. | Move a play head a little way round the loop. |
 | `tape-loops/two-clocks-one-loop` | The tape goes by the song, and the bells beside it by a pendulum that does not. | Give the pendulum a length that agrees with the loop. |
 
 ## Known, and not mended
@@ -240,3 +257,8 @@ asks. No two are nearly alike. **All this is measured. Nobody has listened to th
 
       tapeTable.use
       tapeTable.lock value="BARS"
+- A longer or a shorter loop moves the posts, and nothing makes room for them on the table: what they stand in is only put aside when the song is read again. *For room-home (the path of the tape, ui/os/app/tape-table.js).*
+
+      tabletop.use preset="tape" track=1
+      tabletop.move slot=2 x=-17.933757305145264 y=15.075924508273602
+      tapeTable.bars value=1

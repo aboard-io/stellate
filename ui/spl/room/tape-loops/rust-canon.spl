@@ -1,0 +1,32 @@
+# @title Rust canon
+# @about A trombone is led onto a worn loop, and two heads answer it in thirds of a bar.
+# @first Move a play head a little way round the loop.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=80
+song.key value=2
+song.scale value="MINOR"
+stand.add kind="trombone" x=-130 y=0
+tapeTable.use value="BARK"
+tapeTable.bars value=1
+tapeTable.arm value=0
+tapeTable.keep value=45
+tapeTable.headKind head=0 value="RECORD"
+tapeTable.headAt head=0 value=0
+tapeTable.headKind head=1 value="PLAY"
+tapeTable.headAt head=1 value=0.333
+tapeTable.headLevel head=1 value=90
+tapeTable.headKind head=2 value="PLAY"
+tapeTable.headAt head=2 value=0.667
+tapeTable.headLevel head=2 value=80
+tabletop.add kind="tape" x=60 y=0
+tabletop.add kind="out" x=170 y=0
+tabletop.tie from="Trombone" to="Tape machine"
+tabletop.tie from="Trombone" to="Way out"
+tabletop.tie from="Tape machine" to="Way out"
+track.remove track=0
+track.select track=1
+pattern.length value=32
+note.add notes=[[0, "D3", 3, 100], [4, "A3", 2, 92], [16, "F3", 3, 98], [20, "E3", 2, 88]]

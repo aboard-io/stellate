@@ -15,7 +15,7 @@ const body = (src, head) => { const i = src.search(head); if (i < 0) return ''; 
 /** what sort of thing it is. Everything that joins two is tried between every two sorts */
 const CLASS = {
   struck: 'piano marimba vibraphone gong tongues snare kick springdrum chimes', blown: 'trombone clarinet saxophone airbed pipes', bowed: 'cello harp guitar', electric: 'clavinet', tape: 'tape',
-  machine: 'anvil axe boot bow cam cog comb fan fingers flywheel foot geneva mainspring mallets marbles needleplate pegwheel pendulum picks quills singwheel slide stepgears sticks tuner', loose: 'ball paper the-drop', end: 'in out',
+  machine: 'anvil axe boot bow cam cog comb fan fingers flywheel foot geneva mainspring mallets marbles needleplate pegwheel pendulum picks quills singwheel slide stepgears sticks tuner', loose: 'ball paper the-drop', optical: 'pane prism lens mirror glasswheel kaleidoscope', end: 'in out',
 };
 export const classOf = id => Object.keys(CLASS).find(k => CLASS[k].split(' ').includes(id)) || 'none';
 

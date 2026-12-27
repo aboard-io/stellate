@@ -1,6 +1,7 @@
 // WHAT MUST HOLD after any command in the room (docs/ROOM-PLAN.md, "Testing through the graph", 3), in one function that everything else uses.
 //   holds(m, step)   step is what `m.did` gave. A list of what is wrong: [{ rule, says }], empty if all is well. The song is left as the step left it
 //                    whole: false leaves out the song's shape, which is a third of the work: the edges and the settings look at that after their last step
+//                    back: false does not undo and redo it. A walk does that once, at its end: going back also moves the track that is selected, which is not in the song
 //   stands(m)        the half of it that needs no step: the song as it is now
 // What is heard is sound.mjs.
 /** each rule, as the report says it */
@@ -50,7 +51,7 @@ export function stands(m, whole = true) {
   return out;
 }
 
-export function holds(m, r, whole = true) {
+export function holds(m, r, whole = true, back = true) {
   const { Doc } = m, out = [], no = (rule, says) => out.push({ rule, says });
   if (r.threw) no('throws', String(r.threw).split('\n').slice(0, 2).join(' ').slice(0, 260));
   if (!r.ok) {
@@ -60,6 +61,7 @@ export function holds(m, r, whole = true) {
   }
   if (r.now === r.was) { if (r.steps) no('idle', `${r.steps} steps to undo, and nothing changed`); return out; }
   if (r.steps !== 1) no('undo', `it is ${r.steps} steps to undo`);
+  if (!back) return [...out, ...stands(m, whole)];
   for (let i = 0; i < r.steps; ++i) Doc.undo(); if (m.song() !== r.was) no('undo', 'undone, the song is not as it was: ' + unlike(r.was, m.song()));
   for (let i = 0; i < r.steps; ++i) Doc.redo(); if (m.song() !== r.now) no('redo', 'redone, the song is not as it was: ' + unlike(r.now, m.song()));
   if (m.song() !== r.now) m.load(r.now);

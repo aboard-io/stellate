@@ -1,0 +1,22 @@
+# @title Last revolution
+# @about One pull at a flywheel turns the vanes of a vibraphone, and the tremolo slows as it runs down.
+# @first Pull the cord on the flywheel again.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=72
+song.key value=9
+stand.add kind="vibraphone" x=60 y=0
+tabletop.add kind="flywheel" x=-60 y=0
+tabletop.set slot="Flywheel" key="WEIGHT" value=25
+tabletop.set slot="Flywheel" key="BEAT" value=0
+tabletop.set slot="Vibraphone" key="GEAR" value=100
+tabletop.set slot="Vibraphone" key="RING" value=90
+tabletop.tie from="Flywheel" to="Vibraphone" belt=true
+tabletop.gesture slot="Flywheel" key="HAND" list=[0, 0, 5, 100, 12, 0, 127, 0]
+tabletop.bars value=8
+track.remove track=0
+track.select track=1
+pattern.length value=64
+note.add notes=[[0, "A3", 14, 96], [0, "E4", 14, 90], [0, "C5", 14, 88], [16, "F3", 14, 94], [16, "C4", 14, 88], [16, "A4", 14, 88], [32, "G3", 14, 92], [32, "D4", 14, 86], [32, "B4", 14, 86], [48, "A3", 14, 90], [48, "E4", 14, 84], [48, "C5", 14, 84]]

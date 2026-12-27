@@ -1,5 +1,11 @@
 {
   "_": "What each preset says, taken away. The first four bars are played with this line after the script and without it, and what is left of one after the other is at least so many dB of it (docs/ROOM-PROOF.md). Lower means that the sentence is not true of the sound.",
+  "clockwork/last-revolution": ["tabletop.take slot=\"Flywheel\"", -20],
+  "clockwork/underwater-waltz": ["tabletop.take slot=\"Cam and rod\"", -20],
+  "disasters/the-missing-note": ["track.mute track=1", -20],
+  "quiet-rooms/glass-organ": ["tabletop.take slot=\"Plain gear\"", -20],
+  "quiet-rooms/rain-check": ["tabletop.pour x=0 y=0 grams=0", -20],
+  "tape-loops/rust-canon": ["tapeTable.remove", -20],
   "bands/duet-in-stone": ["tabletop.room walls=\"CURTAIN\"", -20],
   "bands/lid-off": ["tabletop.preset slot=\"Electric clavichord\" name=\"Half muted\"", -20],
   "bands/night-shift": ["track.mute track=3", -20],

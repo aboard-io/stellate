@@ -4,6 +4,7 @@
 //   node tools/room-proof.mjs long [SEED] [SECONDS]   walks from a seed for so long (60), and every start played to bar 9 and jumped to
 //   node tools/room-proof.mjs map             the map as a table a person can read: docs/ROOM-PROOF.md is written
 //   node tools/room-proof.mjs presets [PART OF A NAME]   the scripts of ui/spl/room: each run, played for eight bars, stopped; and no two nearly alike
+//   node tools/room-proof.mjs more [PART OF A NAME]   what the map does not say: refusals, rings of three, a slot used again, mute and solo, the tape backwards
 //   node tools/room-proof.mjs run FILE.spl …  scripts, line by line, each held to the rules (what a walk left in tests/room/found/)
 //   node tools/room-proof.mjs faults          ten faults put in on purpose, one at a time, on a copy: which part catches each
 // It says what failed, the shortest script that still does, and what was walked. It ends with 1 when something new is wrong. What is known is in
@@ -17,7 +18,7 @@ import { performance } from 'node:perf_hooks';
 const ROOT = new URL('../', import.meta.url), here = p => fileURLToPath(new URL(p, ROOT)), { faults: KNOWN, stuck: STUCK } = JSON.parse(readFileSync(here('tests/room/known.json'), 'utf8'));
 const isKnown = (e, id) => KNOWN.find(k => k.rule === e.rule && new RegExp(k.says).test(e.says) && (!k.on || new RegExp(k.on).test(id || e.at?.[0] || '')));
 let RULES = {};
-const NAMES = { map: 'the map', edges: 'each relation once', settings: 'every setting', commands: 'every command from nothing', kinds: 'every kind heard', starts: 'every start heard', walks: 'walks', scripts: 'presets', known: 'what is known' };
+const NAMES = { map: 'the map', edges: 'each relation once', more: 'refused, rings, used again', settings: 'every setting', commands: 'every command from nothing', kinds: 'every kind heard', starts: 'every start heard', walks: 'walks', scripts: 'presets', known: 'what is known' };
 
 // ---------------------------------------------------------------- one worker: its share of each part
 async function work({ part, of, parts, seed, long, secs, count, only }) {
@@ -28,6 +29,7 @@ async function work({ part, of, parts, seed, long, secs, count, only }) {
     async map() { if (part) return { n: 0 }; const q = await map.map(m); for (const d of q.differ) out.faults.push({ part: 'map', of: d.kind, rule: 'map', says: `${d.kind} ${d.relation}: ${d.says ? 'its thing.spl says so, and' : 'its thing.spl says nothing of it, and'} ${d.asks != null ? (d.asks ? 'the command does it' : 'the command refuses') : ''} ${d.why}`, script: [] }); return { n: q.rows.reduce((n, r) => n + Object.keys(r.cells).length, 0), rows: q.rows, differ: q.differ }; },
     async edges() { const l = mine(edges.cases()), met = []; let steps = 0; for (const c of l) { const r = await edges.run(m, c); steps += r.steps.length; met.push(`${c.relation} ${c.kind}`); told('edges', `${c.kind} ${c.relation} ${c.partner || ''}`, r.wrong, r.steps); } return { n: l.length, steps, met }; },
     async settings() { const l = mine(edges.settings(m.T)); let steps = 0; for (const c of l) { const r = await edges.follow(m, c.steps); steps += r.steps.length; told('settings', `${c.kind || c.start}, ${c.what}`, r.wrong, r.steps); } return { n: l.length, steps }; },
+    async more() { const { cases } = await import(new URL('tests/room/more.mjs', ROOT)), l = mine(cases().filter(c => !only || c.what.includes(only))); let steps = 0; for (const c of l) { const r = await c.run(m); steps += r.steps.length; told('more', c.what, r.wrong, r.steps); } return { n: l.length, steps }; },
     async commands() { const l = await plays.commands(m, part, of); for (const c of l) { told('commands', c.of, c.wrong, c.steps); if (c.stuck && !STUCK.includes(c.of)) out.faults.push({ part: 'commands', of: c.of, rule: 'led', says: c.stuck, script: words(c.steps) }); } return { n: l.length, stuck: l.filter(c => c.stuck).map(c => [c.of, c.stuck]) }; },
     async kinds() { const l = await plays.kinds(m, part, of); for (const c of l) told('kinds', c.of, c.wrong, c.steps); return { n: l.length }; },
     async starts() { const l = await plays.starts(m, part, of, !!long); for (const c of l) told('starts', c.of, c.wrong, c.steps); return { n: l.length }; },
@@ -87,7 +89,7 @@ async function cover(r) {
 }
 async function main([form = 'quick', ...rest]) {
   ({ RULES } = await import(new URL('tests/room/holds.mjs', ROOT)));
-  if (form === 'quick') { const r = await all({ parts: ['map', 'commands', 'edges', 'settings', 'kinds', 'walks', 'known'], seed: 1, count: 3 }); r.cover = await cover(r); if (rest[0] === '--json') console.log(JSON.stringify({ ms: r.ms, faults: r.faults.map(({ part, rule, says, script }) => ({ part, rule, says, script })) })); else say(r); process.exitCode = r.faults.length ? 1 : 0; return; }
+  if (form === 'quick') { const r = await all({ parts: ['map', 'commands', 'edges', 'more', 'settings', 'kinds', 'walks', 'known'], seed: 1, count: 3 }); r.cover = await cover(r); if (rest[0] === '--json') console.log(JSON.stringify({ ms: r.ms, faults: r.faults.map(({ part, rule, says, script }) => ({ part, rule, says, script })) })); else say(r); process.exitCode = r.faults.length ? 1 : 0; return; }
   if (form === 'long') {
     const seed = +(rest[0] ?? 1), secs = +(rest[1] ?? 60), r = await all({ parts: ['walks', 'starts'], seed, secs, long: true }); r.cover = await cover(r); say(r); const dir = here('tests/room/found/'); mkdirSync(dir, { recursive: true });
     for (const f of r.faults) { if (!f.script.length) continue; const name = `${f.rule}-${f.of.replace(/\W+/g, '-')}.spl`; writeFileSync(dir + name, `-- ${RULES[f.rule]}. ${f.says.replace(/\s+/g, ' ').slice(0, 200)}\n-- found by: ${NAMES[f.part]}, ${f.of}\n${f.script.join('\n')}\n`); console.log('kept: tests/room/found/' + name); } process.exitCode = r.faults.length ? 1 : 0; return;
@@ -102,6 +104,7 @@ async function main([form = 'quick', ...rest]) {
     const { room } = await import(new URL('tests/room/machine.mjs', ROOT)), m = await room(); let bad = 0;
     for (const f of rest) { const w = await runScript(m, readFileSync(f, 'utf8').split('\n').filter(l => l.trim() && !/^\s*(--|#)/.test(l))); bad += w.length; console.log(`${w.length ? 'WRONG' : 'ok   '} ${f}`); for (const e of w) console.log(`        line ${e.step || 'end'}: ${e.rule}, ${e.says}`); } process.exit(bad ? 1 : 0);
   }
+  if (form === 'more') { const r = await all({ parts: ['more'], only: rest[0] }); say(r); if (r.faults.length) process.exitCode = 1; return; }
   if (form === 'map') { const r = await all({ parts: ['map', 'commands', 'edges', 'known'] }); r.cover = await cover(r); const { page } = await import(new URL('tests/room/page.mjs', ROOT)); writeFileSync(here('docs/ROOM-PROOF.md'), await page(r, KNOWN)); console.log('docs/ROOM-PROOF.md'); return; }
   if (form === 'faults') { const { faults } = await import(new URL('tests/room/faults.mjs', ROOT)); await faults(here('.'), rest); return; }
   console.error('quick, long, map, presets, run or faults'); process.exitCode = 2;

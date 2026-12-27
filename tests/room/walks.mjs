@@ -1,10 +1,10 @@
 // WALKS over the map (docs/ROOM-PLAN.md, "Testing through the graph", 4). From a seed that is written down, one command after another: at each step
-// a dozen are thought of, and the one that has been walked least is taken. Every step is held to holds.mjs, and at the end all of it is run
-// once more as a script. A walk that fails is cut down to the shortest that still does.
+// a dozen are thought of, and the one that has been walked least is taken. After every step the cheap things are looked at (holds.mjs), and at the end
+// all of it is undone, redone, and run once more as a script. A walk that fails is cut down to the shortest that still does.
 //   walk(m, seed, long, been, known)   { steps, wrong, seed }. been: Map of what was walked -> how often, kept from walk to walk; known(fault, command): it is written down, go on
 //   cut(m, steps, wrong)        the shortest script with the same fault: { steps, tries }
 import { RELATIONS, KINDS, kindOf, join } from './map.mjs';
-import { holds } from './holds.mjs';
+import { holds, stands } from './holds.mjs';
 import { dice } from './machine.mjs';
 
 const FAMILIES = /^(tabletop|stand|tapeTable)\./, NOT = /^tabletop\.(print|printAll|read|pluck|finger|hit|use|off|scars|throw)$|^tapeTable\.(flick|record|dub|arm|chord|drone|remove|use|place|keep|always)$/;
@@ -42,13 +42,17 @@ function thought(m, r) {
 }
 
 export async function walk(m, seed, long, been = new Map(), known = () => false) {
-  const r = dice(seed), steps = [], wrong = [], kept = []; m.fresh(); const go = async (id, args) => { const q = await m.did(id, args); steps.push([id, args]); kept.push(q); for (const e of holds(m, q)) if (!known(e, id)) wrong.push({ ...e, step: steps.length, at: [id, args] }); return q; };
+  const r = dice(seed), steps = [], wrong = [], kept = []; m.fresh(); const go = async (id, args) => { const q = await m.did(id, args); steps.push([id, args]); kept.push(q); for (const e of holds(m, q, false, false)) if (!known(e, id)) wrong.push({ ...e, step: steps.length, at: [id, args] }); return q; }, from = m.song(), before = m.Doc.history.length;
   while (steps.length < long && !wrong.length) {
     let best = null, least = Infinity; for (let i = 0; i < 12; ++i) { const q = thought(m, r); if (!q) continue; const had = been.get(q.key) || 0; if (had < least) { least = had; best = q; } } if (!best) continue;
     been.set(best.key, least + 1);
     if (best.say) { for (const [id, a] of best.say) await go(id, a); continue; }
     const { relation: rel, slot, k, o } = best; for (const e of rel.first?.(m, slot, k, null) || []) await go(...e); const q = rel.ask(m, slot, k, o); if (!q) continue;
     if (Array.isArray(q)) { const d = await go(...q); if (d.ok && rel.there && !rel.partner && m.T.at(m.table(), slot) && d.now !== d.was && !rel.there(m, slot, k, o)) wrong.push({ rule: 'done', says: `${k.id} ${rel.id}: the command was run, and it is not so`, step: steps.length, at: q }); } else await join(m, q, go);
+  }
+  if (!wrong.length) { // (all the way back, and all the way here again)
+    const now = m.song(), long = m.Doc.history.length - before, end = (rule, says) => wrong.push({ rule, says, step: steps.length }); for (const e of stands(m)) if (!known(e, '')) wrong.push({ ...e, step: steps.length });
+    for (let i = 0; i < long; ++i) m.Doc.undo(); if (m.song() !== from) end('undo', `${long} steps undone, the song is not as it was: ${unlike(from, m.song())}`); for (let i = 0; i < long; ++i) m.Doc.redo(); if (m.song() !== now) end('redo', `redone, it is not as it was: ${unlike(now, m.song())}`);
   }
   if (!wrong.length) { const s = await again(m, steps, kept); if (s) wrong.push(s); }
   return { seed, steps, wrong };

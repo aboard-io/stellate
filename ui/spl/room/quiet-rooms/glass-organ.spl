@@ -1,0 +1,28 @@
+# @title Glass organ
+# @about One belt turns a wheel of coloured glass and the screen that opens singing pipes two by two.
+# @first Turn the thickness of the glass up, and look at the floor.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+tabletop.add kind="mainspring" x=0 y=0
+tabletop.take slot="Way in"
+tabletop.take slot="Way out"
+tabletop.from value="KEYS"
+song.bpm value=100
+song.key value=0
+tabletop.set slot="Spring drive" key="TICK" value=0
+tabletop.add kind="cog" x=24.1 y=0
+tabletop.set slot="Plain gear" key="COUNT" value=50
+tabletop.shift slot="Plain gear" x=16.62 y=0
+tabletop.add kind="pipes" x=70 y=50
+tabletop.preset slot="Singing pipes" name="Two and two"
+tabletop.set slot="Singing pipes" key="OCTAVE" value=50
+tabletop.set slot="Singing pipes" key="DEGREE" value=50
+tabletop.tie from="Plain gear" to="Singing pipes" belt=true
+tabletop.add kind="glasswheel" x=90 y=-60
+tabletop.tie from="Plain gear" to="Glass wheel" belt=true
+tabletop.light value=30
+tabletop.bars value=16
+tabletop.room width=1400 by=1100 height=900 walls="PLASTER" mix=80

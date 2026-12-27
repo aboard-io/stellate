@@ -1,0 +1,33 @@
+# @title Underwater waltz
+# @about A cam dips a ringing gong in the water on every beat of three, beside a mirror.
+# @first Give the cam another shape (Cam), and count.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+tabletop.add kind="mainspring" x=0 y=0
+tabletop.take slot="Way in"
+tabletop.take slot="Way out"
+tabletop.from value="KEYS"
+song.bpm value=96
+song.key value=5
+tabletop.set slot="Spring drive" key="TICK" value=0
+tabletop.add kind="cam" x=0 y=-20.6 turn=270
+tabletop.set slot="Cam and rod" key="COUNT" value=0
+tabletop.set slot="Cam and rod" key="SHAPE" value=50
+tabletop.shift slot="Cam and rod" x=0 y=-10.31
+tabletop.set slot="Cam and rod" key="THROW" value=-90
+tabletop.set slot="Cam and rod" key="LEVEL" value=0
+tabletop.add kind="gong" x=0 y=-68
+tabletop.preset slot="Gong and water" name="Over the water"
+tabletop.set slot="Gong and water" key="STROKES" value=0
+tabletop.set slot="Gong and water" key="RING" value=80
+tabletop.tie from="Spring drive" to="Gong and water" belt=true
+tabletop.add kind="comb" x=14.9 y=0
+tabletop.preset slot="Music box" name="Music box"
+tabletop.set slot="Music box" key="COUNT" value=16.7
+tabletop.set slot="Music box" key="LEVEL" value=85
+tabletop.pins slot="Music box" list=[[0, 10], [4, 55], [8, 70]]
+tabletop.add kind="mirror" x=-85 y=-68 turn=90
+tabletop.bars value=8
