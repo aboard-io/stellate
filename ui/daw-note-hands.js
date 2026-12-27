@@ -58,10 +58,10 @@ return x => {
     return is;
   };
 
-  // ---- the edge of a note: just inside it, and, of one that is chosen, just outside too
+  // ---- the edge of a note: just inside it, and, of one that is chosen, just outside too, but for a tool that writes there
   const edge = (w, touch) => {
     if (drum) return -1;
-    const l = notes(), out = touch ? 16 : 6, sel = x.sel();
+    const l = notes(), writes = x.tool() === TOOL.PENCIL || x.tool() === TOOL.BRUSH, out = writes ? 0 : touch ? 16 : 6, sel = x.sel(); // (past its end the pencil writes the next one)
     for (const i of sel) { const n = l[i]; if (!n || x.rowOf(n.n) !== x.rowOf(w.n)) continue; const end = x.x(at(n) + n.l), long = n.l * x.sw(), d = w.X - end; if (d <= out && d > -Math.min(touch ? 16 : 9, long / 3)) return i; }
     if (touch) return -1;
     const i = x.hit(w), n = l[i];

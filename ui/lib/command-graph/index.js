@@ -4,7 +4,8 @@
 import { createEngine, replay } from './engine.js';
 import { FaultError } from './faults.js';
 import { asItems, explore, fuzz } from './graph.js';
+import { createHand } from './hand.js';
 import { createHelp, vouch } from './help.js';
 import { clashes, keyName, keyOf } from './keys.js';
 import { acts, stroll } from './walk.js';
-export { FaultError, acts, asItems, clashes, createEngine, createHelp, explore, fuzz, keyName, keyOf, replay, stroll, vouch };
+export { FaultError, acts, asItems, clashes, createEngine, createHand, createHelp, explore, fuzz, keyName, keyOf, replay, stroll, vouch };

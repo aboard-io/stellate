@@ -102,9 +102,9 @@ function notes(body, k0 = U.k, t0 = U.t) {
     metre = window.S88Piece.metre(S()), inSteps = n => n * perBar(tr) / 16, told = !sung && Number.isInteger(inSteps(metre.bar)) && Number.isInteger(inSteps(metre.beat)),
     beatSteps = sung ? 4 : told ? inSteps(metre.beat) : perBar(tr) / 4, world = window.S88World ? window.S88World.now(S()) : {}, cyc = sung ? null : cycleOf(tr, world.rhythm), guide = drum && window.S88World ? guideOf(tr, window.S88World.inSong(S(), S().theory?.guide)) : null, spb = cyc ? cyc.steps : told ? inSteps(metre.bar) : beatSteps * 4, names = drum ? padsOf(tr) : null, col = color(t), fold = R().fold | 0, tool = () => toolNow(drum, !!sung), sel = sung ? sung.sel : () => R().selKey === t + ':' + pi ? R().sel : [], pick = sung ? sung.pick : idxs => run('sel.set', { idxs });
   if (drum) U.pad = clamp(U.pad, 0, names.length - 1);
-  const used = new Set(p.notes.filter(n => !n.far).map(n => n.n)), sc = !drum && !sung ? world.scale : null, inKey = n => sc ? window.S88World.say(sc, n - (S().key || 0)).in : M.inScale(n, S()), lo = drum ? 0 : Math.max(0, Math.min(24, Math.floor((Math.min(...used, 60) - 5) / 12) * 12)), hi = drum ? names.length - 1 : Math.min(127, Math.max(96, Math.ceil((Math.max(...used, 60) + 5) / 12) * 12)); // (C1 to C7, or whole octaves past them: a new note doesn't move the rows)
+  const sc = !drum && !sung ? world.scale : null, inKey = n => sc ? window.S88World.say(sc, n - (S().key || 0)).in : M.inScale(n, S()); // (C1 to C7, or whole octaves past them: a new note doesn't move the rows)
   // the rows, top to bottom: every one, the key's, or those with notes
-  let rows = Array.from({ length: hi - lo + 1 }, (_, i) => drum ? i : hi - i); if (fold === 3) { const r = rows.filter(n => used.has(n) || (drum && n === U.pad)); if (used.size) rows = r; } else if (fold === 1 && !drum) rows = rows.filter(n => inKey(n) || used.has(n));
+  const kept = window.S88DawNoteSpace.rowsOf({ notes: p.notes, drum, pads: names?.length, fold, pad: U.pad, inKey }), { used, lo, hi } = kept; let { rows } = kept;
   const rowOf = n => rows.indexOf(n), len = n => drum ? E.padLength(pat(), n) : pat().len, grid = E.gridLength(p, drum), snap = () => +R().snap || 0, TOP = 20;
   // the lock (ui/os/doc/lock.js): what a key is drawn to at a step, and the rows that are its lines, for as long as they are
   const L = window.S88Lock, lockOf = L.of(tr), of16 = q => secStart(k) * 16 + q * 16 / perBar(tr), lockAt = (q, n) => A.lock.put(S(), t, of16(q), n);
@@ -131,8 +131,9 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const at = n => n.s + (n.o || 0) / 100, x = s => s * W / grid, sw = () => W / grid, wide = n => drum ? 1 : n.l, y = n => rowOf(n) * RH;
 
   // ---- drawing
+  const space = window.S88DawNoteSpace({ pat, drum, grid, rows: () => rows, sw: () => sw(), RH: () => RH, sel, run, hear: (n, v) => hear(n, v), draw: () => draw() });
   const view = { rows, sw: () => sw(), x: q => x(q), get RH() { return RH; } };
-  let box = null, drawn = null;
+  let drawn = null;
   const seenNow = HT => { const a = clamp(roll.scrollLeft, 0, W), b = clamp(roll.scrollTop, 0, HT); return [a, Math.min(W, a + roll.clientWidth), b, Math.min(HT, b + roll.clientHeight)]; };
   /** the part of a pane that is seen, and some round it, to draw on as if it were all there */
   const on2 = (el, ht) => { const [a, b, u, v] = seenNow(rows.length * RH), x0 = Math.floor(Math.max(0, a - 200)), x1 = Math.ceil(Math.min(W, b + 200)), y0 = el === cv ? Math.floor(Math.max(0, u - 200)) : 0, y1 = el === cv ? Math.ceil(Math.min(ht, v + 200)) : ht, q = el.firstChild;
@@ -196,7 +197,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
       if (mine.out.has(i)) c.globalAlpha = 1; });
     if (!sung) { ghostly(c, hands.ghost); step?.over(c, HT); }
     c.globalAlpha = 1; if (w88) w88.over(ctx, c);
-    if (box) { const [a, b, d, e] = box; c.fillStyle = 'rgba(28,30,33,.10)'; c.strokeStyle = '#1c1e21'; c.lineWidth = 1; c.fillRect(a, b, d - a, e - b); c.strokeRect(a + 0.5, b + 0.5, d - a, e - b); }
+    if (space.box) { const [a, b, d, e] = space.box; c.fillStyle = 'rgba(28,30,33,.10)'; c.strokeStyle = '#1c1e21'; c.lineWidth = 1; c.fillRect(a, b, d - a, e - b); c.strokeRect(a + 0.5, b + 0.5, d - a, e - b); }
     const u = on2(ruler, TOP); u.fillStyle = '#eceeee'; u.fillRect(0, 0, W, TOP); u.font = '600 11px "Avenir Next", system-ui, sans-serif'; u.textBaseline = 'middle';
     if (mi.unmetered) {
       u.fillStyle = '#5d6569'; u.fillText(mi.label || msg('meter-free-short'), 6, TOP / 2);
@@ -300,7 +301,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   function pinned() {
     if (!pin) return;
     const l = sel().map(i => pat().notes[i]).filter(q => q && rowOf(q.n) >= 0);
-    pin.hidden = !l.length || !!off || !!step?.on || !!hands?.busy;
+    pin.hidden = !l.length || !!space.off || !!step?.on || !!hands?.busy;
     if (pin.hidden) return;
     const wd = 96, ht = 48, room = roll.clientHeight - TOP - FOOT, a = Math.min(...l.map(q => x(at(q)))), b = Math.max(...l.map(q => x(at(q) + wide(q)))), rowsOf = l.map(q => y(q.n)), t0 = Math.min(...rowsOf), t1 = Math.max(...rowsOf) + RH;
     // (over it, or under it where there is no room; and always in what is seen)
@@ -315,29 +316,27 @@ function notes(body, k0 = U.k, t0 = U.t) {
     const r = cv.getBoundingClientRect(), w = where({ clientX: r.left + px, clientY: r.top + py }), name = drum ? names[w.n] : noteTxt(w.n);
     return hit(w) >= 0 ? msg('feedback-a-note', { name }) : name;
   };
-  const hit = w => { if (sung) return sung.hit(view, w); const q = pat().notes; for (let i = q.length; i--;) { const n = q[i]; if (n.n === w.n && w.s >= at(n) && w.s < at(n) + Math.max(wide(n), 6 / sw())) return i; } return -1; };
+  const hit = w => sung ? sung.hit(view, w) : space.hit(w);
   // ---- one press, from down to up, is one edit (ui/kit/hold.js): with a second finger it has never been
-  let off = null; // (the press under way)
-  /** what the press does while it is held and moved, and when it is let go */
-  const drag = (_, move, end) => { if (off) Object.assign(off, { move: ev => { move(ev); draw(); }, last: end }); draw(); };
+  /** what a press does while it is held, and what lies where (ui/daw-note-space.js) */
+  const { drag, louder } = space;
   const pressed = (ev, does) => {
     const was = sel().slice();
-    off = window.S88Hold.start(ev, {
-      end(e) { const { last } = this; off = null; last?.(e); paint(); },
-      cancel() { off = null; box = null; hands?.quit(); w88?.quit(); pick(was); paint(); },
+    const off = window.S88Hold.start(ev, {
+      move: e => space.off?.move?.(e),
+      end(e) { space.letGo()?.(e); paint(); },
+      cancel() { space.forget(); hands?.quit(); w88?.quit(); pick(was); paint(); },
     });
     if (!off) return;
+    space.hold({});
     ev.currentTarget.setPointerCapture?.(ev.pointerId);
     does(ev);
   };
   const hear = (n, v) => { if (playing()) return; const D = window.S88DawRecord; if (D) D.aside(() => heard(t, n, v)); else heard(t, n, v); };
   let count = 0;
-  const louder = (ev, i, id = 'lv' + (++count) + performance.now()) => { if (!sel().includes(i)) run('sel.set', { idxs: [i] }); const idx = sel().slice(), from = idx.map(k => pat().notes[k].v), y0 = ev.clientY; drag(ev, e => run('notes.set', { to: idx.map((k, j) => [k, { v: from[j] + Math.round(y0 - e.clientY) }]) }, id), () => hear(pat().notes[i].n, pat().notes[i].v)); };
   /** a box over the notes: those in it are chosen. was: those that stay chosen besides; still(): what a press with no drag is, if it is more than letting go */
-  const lasso = (ev, was = ev.shiftKey ? sel().slice() : [], still) => { const w = where(ev); drag(ev, e => { const z = where(e); if (box || Math.hypot(z.X - w.X, z.Y - w.Y) > 3) box = [Math.min(w.X, z.X), Math.min(w.Y, z.Y), Math.max(w.X, z.X), Math.max(w.Y, z.Y)]; }, () => { const b = box; box = null; if (!b && still?.()) return; pick([...new Set(was.concat(b ? pat().notes.map((n, i) => { const r = rowOf(n.n); return r >= 0 && x(at(n) + wide(n)) > b[0] && x(at(n)) < b[2] && (r + 1) * RH > b[1] && r * RH < b[3] ? i : -1; }).filter(i => i >= 0) : []))]); }); };
-  /** the notes at a point, however many lie there */
-  const underAt = (X, Y) => pat().notes.flatMap((n, i) => { const r = rowOf(n.n), a = x(at(n)); return r >= 0 && Y >= r * RH && Y < (r + 1) * RH && X >= a && X < a + Math.max(6, wide(n) * sw()) ? [i] : []; });
-  const hands = sung ? null : handsOf({ cv, drum, tr, pat, sel, grid, rows, rowOf, x, sw: () => sw(), len, snap, tool, run, hear: (n, v) => hear(n, v), where: e => where(e), hit: w => hit(w), under: underAt, lock: lockAt, drag: (...a) => drag(...a), lasso, louder, key: keyNow, pitches: (n, quiet) => w88 && tr.mode === 0 ? w88.pitches(n, quiet) : [n] });
+  const lasso = (ev, was, still) => space.lasso(ev, where, pick, was, still);
+  const hands = sung ? null : handsOf({ cv, drum, tr, pat, sel, grid, rows, rowOf, x, sw: () => sw(), len, snap, tool, run, hear: (n, v) => hear(n, v), where: e => where(e), hit: w => hit(w), under: space.under, lock: lockAt, drag: (...a) => drag(...a), lasso, louder, key: keyNow, pitches: (n, quiet) => w88 && tr.mode === 0 ? w88.pitches(n, quiet) : [n] });
   const onNotes = ev => { if (ev.button || ev.ctrlKey && MAC) return; // (that is the right button)
     ev.preventDefault(); pressed(ev, stroke); };
   const stroke = ev => {
@@ -350,8 +349,8 @@ function notes(body, k0 = U.k, t0 = U.t) {
   cv.addEventListener('pointerdown', onNotes);
   if (sung) cv.addEventListener('dblclick', ev => { const i = hit(where(ev)); if (i >= 0 && tool() === 1) { sung.nearest(i); paint(); } });
   else {
-    cv.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch' && !off && hands.over(ev)) draw(); });
-    cv.addEventListener('pointerleave', () => { if (!off && hands.away()) draw(); });
+    cv.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch' && !space.off && hands.over(ev)) draw(); });
+    cv.addEventListener('pointerleave', () => { if (!space.off && hands.away()) draw(); });
   }
   cv.addEventListener('contextmenu', ev => { ev.preventDefault(); const w = where(ev), i = hit(w); if (sung) { sung.rightClick(view, ev, i); return draw(); }
     if (i >= 0 && !sel().includes(i)) run('sel.set', { idxs: [i] });
@@ -362,7 +361,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   if (step) ruler.addEventListener('pointerdown', ev => { if (step.on && !ev.button) step.to(where(ev).s); });
   if (host) cv.addEventListener('keydown', ev => { front(); if (keys(ev)) { ev.preventDefault(); ev.stopPropagation(); } });
   if (sung) { sung.lent({ snap });
-    cv.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch' && !off && sung.move(view, where(ev), cv)) draw(); }); cv.addEventListener('pointerleave', () => { if (!off && sung.leave()) draw(); }); }
+    cv.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch' && !space.off && sung.move(view, where(ev), cv)) draw(); }); cv.addEventListener('pointerleave', () => { if (!space.off && sung.leave()) draw(); }); }
   // the loudness lane: drag across it to draw; it changes what is selected, else the row in front or every note there
   const onLoud = ev => { if (ev.button) return; ev.preventDefault(); pressed(ev, loudly); };
   const loudly = ev => { if (low) { front(); return low.down(ev, e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1; return { s: (e.clientX - r.left) * z / sw(), y: (e.clientY - r.top) * z, H: LOUD }; }); } const id = 'lo' + (++count) + performance.now(), pick = sel().slice(); let last = null;
@@ -427,9 +426,9 @@ function notes(body, k0 = U.k, t0 = U.t) {
     draw();
     note();
   };
-  window.S88Pinch.on(roll, { by: nearer, can: f => !off && (f > 1 || sw() > A.rollFit.least * 1.01 || RH > 7.1 && rows.length * RH > roll.clientHeight - TOP - FOOT + 1) });
+  window.S88Pinch.on(roll, { by: nearer, can: f => !space.off && (f > 1 || sw() > A.rollFit.least * 1.01 || RH > 7.1 && rows.length * RH > roll.clientHeight - TOP - FOOT + 1) });
   // (what is dragged by a finger does not scroll as well)
-  roll.addEventListener('touchmove', ev => { if (ev.cancelable && off) ev.preventDefault(); }, { passive: false });
+  roll.addEventListener('touchmove', ev => { if (ev.cancelable && space.off) ev.preventDefault(); }, { passive: false });
 
   /** all of it from end to end, as a finger may not have it at first, and the notes in the middle */
   const isWhole = () => { const [, y] = zoomed(), tall = tallest(); return W <= (roll.clientWidth - KW) * 1.01 && Math.abs((y || A.rollFit.y) - (tall || A.rollFit.y)) < .5; };

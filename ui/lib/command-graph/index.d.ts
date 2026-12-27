@@ -353,6 +353,52 @@ export interface Help {
   close(): void;
 }
 export function createHelp(source: HelpSource, o?: { /** what to offer when nothing was done yet */ start?(ctx: any): readonly Hint[] }): Help;
+// ---- the hand (`createHand`): what a pointer does, as commands
+export interface HandKeys { shift?: boolean; alt?: boolean; /** Cmd on a Mac, Ctrl elsewhere */ own?: boolean; touch?: boolean }
+/** a thing that can be pointed at. All in the pixels of its own window; a place is plain JSON in its own terms, such as `{ bar, pitch }` */
+export interface HandSurface {
+  /** where its window is on the page */
+  box(): { x: number; y: number; w: number; h: number };
+  /** where a place is. It may be outside the window; null when there is none. Left out, it is one place, such as a button */
+  point?(place: any): { x: number; y: number } | null;
+  place?(p: { x: number; y: number }): any;
+  down?(e: any): void; move?(e: any): void; up?(e: any): void; over?(e: any): void; twice?(e: any): void; menu?(e: any): void;
+  scroll?(x: number, y: number): void;
+  pinch?(by: number, p: { x: number; y: number }): void;
+}
+export interface Motion { hand: 'over' | 'press' | 'twice' | 'drag' | 'rest' | 'scroll' | 'pinch'; on: string; at?: any; to?: any; by?: any; keys?: HandKeys }
+/** a motion that was made. did: the commands that came of it. travel: how far the pointer went, in pixels */
+export interface HandLine extends Motion { ok: boolean; travel: number; did: string[]; why?: string }
+export interface HandFriction {
+  /** motions that changed something, that only went about, of which nothing came, and that could not be done */
+  motions: number; made: number; about: number; idle: number; refused: number;
+  /** how often the hand left one thing for another */
+  between: number; scrolls: number; travel: number;
+  /** what the going about was, the most first */
+  goings: [string, number][];
+}
+export interface Hand {
+  put(name: string, s: HandSurface): () => void;
+  readonly things: string[];
+  over(on: string, at?: any, keys?: HandKeys): HandLine;
+  press(on: string, at?: any, keys?: HandKeys): HandLine;
+  twice(on: string, at?: any, keys?: HandKeys): HandLine;
+  /** a finger that rests, or the right button: for a menu */
+  rest(on: string, at?: any, keys?: HandKeys): HandLine;
+  drag(on: string, from: any, to: any, keys?: HandKeys): HandLine;
+  scroll(on: string, by: { x?: number; y?: number }): HandLine;
+  pinch(on: string, by: number, at?: any): HandLine;
+  /** scrolls until a place is in sight. null: it is already */
+  reach(on: string, place: any, edge?: number): HandLine | null;
+  /** what a real pointer did, in the same words. f is what the page does of it */
+  saw<T>(m: Motion & { travel?: number }, f: () => T): T;
+  readonly log: HandLine[];
+  clear(): void;
+  play(log: readonly Motion[]): HandLine[];
+  friction(log?: readonly HandLine[]): HandFriction;
+  close(): void;
+}
+export function createHand(o?: { heard?(f: (q: Asked) => void): unknown; /** does a command only go about? */ goes?(command: string): boolean; /** the most lines kept */ log?: number }): Hand;
 /** Is the help right? In every state that the commands bring about: each hint says why and can be done somewhere where it is given, what a command needs does make it
  * possible, and each example can be done in some state */
 export function vouch(parts: readonly Part[], o?: WalkOptions): { whole: boolean; wrong: string[] };

@@ -38,6 +38,7 @@ const g = explore([cart]);                      // every state: { whole: true, s
 | `stroll`, `acts` | the same walk over the *real* thing: a page in Playwright, a server, anything that takes its time, looked at by your rules after each step |
 | `clashes`, `keyOf`, `keyName` | one press that means two things, less the pairs that you give a reason for; a reason no longer needed is told too |
 | `createHelp` | what a person asks: `find` a command by any words, `about` one, the `way` to one that cannot be done yet, what to do `next` and why, and the `friction` of a session |
+| `createHand` | what a pointer does, as commands: press, drag, rest, scroll, pinch, on a named thing at a place in its own terms, with no page needed |
 | `vouch` | proves the help: no hint that can never be done, no need that is not enough, no example that works nowhere |
 | `asItems` | the graph as items for a map |
 | `command-graph/page` | `look()`: what must be so on any page. Where the focus is, one dialog at a time, no wider than the window, everything named and large enough |
@@ -71,6 +72,24 @@ that only go somewhere (`goes`) want an argument that says where; the same comma
 words that say what is meant; a refusal without a way wants `needs`. Then do the same work again. It is how these fields were found.
 
 The help reads anything with `registry.commands`, `can` and `context`, so a program that keeps a registry of its own can use it too.
+
+## The hand
+
+A press, a drag, a tool taken up and a scroll are commands too. A log of commands alone leaves out most of what a person does: the way to the
+tool, the look for the place, the press that did nothing. So give the things on a page to a hand:
+
+```js
+const hand = createHand({ heard: engine.heard, goes: id => id === 'list:tool' });
+hand.put('rows', { box: () => ({ x, y, w, h }), point: ({ row }) => …, place: p => …, down, move, up, scroll });
+hand.drag('rows', { row: 0 }, { row: 2 });   // { ok, did: ['list:move'], travel: 40 }
+hand.press('rows', { row: 7 });              // { ok: false, why: 'It is out of sight. Scroll to it first' }
+hand.reach('rows', { row: 7 });              // scrolls, and that is a line of the log as well
+hand.friction();                             // { motions, made, about, idle, refused, between, scrolls, travel, goings }
+hand.play(log);                              // the same again, in a window of any size, or with none
+```
+
+A place is in the thing's own terms, never in pixels. Give it the code that your page runs, not a copy of it, and what the hand does in a test is
+what it does on the page. In the page itself, `hand.saw(motion, f)` writes what the real pointer did in the same words.
 
 The types, with what each part is for, are in `index.d.ts`. `npx tsc -p .` checks the code and the types, as strictly as
 TypeScript can. `npm test` runs the tests; `node test/page.browser.js` those of the page rules, with Playwright.
