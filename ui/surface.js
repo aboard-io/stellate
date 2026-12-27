@@ -1340,6 +1340,8 @@ async function start() {
       if (t != null) g.U.t = t;
       const its = window.S88RackPresets?.of(S(), g.U.t);
       finder.replace(kind || (its ? 'racks' : g.track().mode === 3 ? 'sounds.drum-kits' : 'sounds'));
+      // (a phone shows one thing: the library, and not the dock, which goes to another track first)
+      if (small()) { g.paint(); requestAnimationFrame(() => { if (!finder.shut) app.run('place.open', { id: 'library' }); }); }
     },
   });
   g.U.toSounds = g.toSounds;

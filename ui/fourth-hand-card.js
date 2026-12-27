@@ -41,10 +41,12 @@ root.S88FourthCard = (/** @type {any} */ g) => {
   const trackName = (/** @type {number} */ t) => { const u = up(), tr = M.song.tracks[t]; return tr ? (u ? u.g.nice(tr.name) : tr.name) : ''; };
   /** out of the room, to something in the page. At once: what this room would wait with goes when it does */
   const there = (/** @type {any} */ u, /** @type {(q: any) => void} */ go) => { u.leave(); go(u.g); };
+  /** the library, for track T's sound: beside this room, or on a phone over it. A track's own room shows the chosen track, so that one goes */
+  const sounds = (/** @type {number} */ t) => { const u = up(); u.g.toSounds(t); if (g.track() != null) u.leave(); };
   function newTrack(/** @type {any} */ p) {
     const n = M.song.tracks.length; let ok = false;
     if (K.exec('track.add', { mode: 0 }) !== false && M.song.tracks.length > n) ok = g.does('plays', { part: p.id, track: n }) !== false;
-    if (ok && up()) there(up(), q => q.toSounds(n));
+    if (ok && up()) sounds(n);
   }
   function plays(/** @type {any} */ p) {
     if (g.rack) return null; // (in a rack there is no track beside it)
@@ -54,7 +56,7 @@ root.S88FourthCard = (/** @type {any} */ g) => {
       ...M.song.tracks.map((/** @type {any} */ _, /** @type {number} */ t) => t !== mine && { label: trackName(t), on: p.voice === t, go: () => g.does('plays', { part: p.id, track: t }) }).filter(Boolean),
     ].filter(Boolean), { label: msg('fourth-do-plays') });
     return h('div', { class: 'fh-plays' }, h('span', null, msg('fourth-do-plays')), button(has ? trackName(p.voice) : own, 'down', list, { menu: true, k: 'plays', tip: msg('fourth-do-plays-tip') }),
-      has && up() && button(msg('fourth-other-sound'), null, () => there(up(), q => q.toSounds(p.voice)), { k: 'other' }));
+      has && up() && button(msg('fourth-other-sound'), null, () => sounds(p.voice), { k: 'other' }));
   }
 
   // ---------------------------------------------------------------- its notes, its steps

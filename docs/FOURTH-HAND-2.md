@@ -30,8 +30,8 @@ the driver.
 
 A box, a hammer and the bellows each have `voice`: -1 its own steel, skins and reeds, or a track of the song.
 
-1. The chooser is the library that tracks use. A sound chosen there is put on a track of its own, and the part plays that
-   track. A track that is there already can be chosen too. So any instrument will do, with its own strip in the mixer.
+1. *What it plays* has the song's tracks, and *A new instrument…*, which adds a track, gives it to the part and opens the
+   library that tracks use. So any instrument will do, with its own strip in the mixer.
 2. The engine has a road from an insert to another track: the Post Office's (`FxCtx::next`, `PostedNotes`). The event is
    pressed on that track as a key is, on its sample.
 3. An insert runs after the voices of its block, so a note found there would be a block late. The movement therefore goes
@@ -45,7 +45,7 @@ A box, a hammer and the bellows each have `voice`: -1 its own steel, skins and r
 
 A pin is a note: `{ s, n, l, v }`. A pattern is one turn of the disc, whatever that takes in bars. `v` is how high the pin
 stands. On a track the pins **are** the track's first pattern, so the workstation's note editor writes them, with all its
-commands. The lab by itself keeps the same notes in `box.notes`. Its *Notes* button puts the machine on a track, and
+commands. The lab by itself keeps the same notes in `box.notes`. Its *Edit notes* button puts the machine on a track, and
 opens the editor there.
 
 When the notes are not those the machine came with, the box has a small badge. Press it to have the first ones back.
@@ -61,7 +61,9 @@ chord. Notes posted to another track are locked alike. No list of scales of its 
 256 by 128 mm. What a zoom and a pan are is what they are in the rest of the app: a pinch or ⌘ and the wheel about the
 finger, a drag on bare plate, two fingers on a trackpad.
 
-At 1440 by 900 it fills the room. The part in hand is a card over the corner that has the most free room.
+![At a desk](fourth/desk.jpg)
+
+At 1440 by 900 it fills the room. The part in hand is a card in the corner where it covers the least.
 
     ┌──────────────────────────────────────────────────────────────────────────────────────────┐
     │ ▶ Play   Lullaby ▾   Lock: Chord ▾                        Sound ▾   To the song ▾   List │
@@ -77,7 +79,9 @@ At 1440 by 900 it fills the room. The part in hand is a card over the corner tha
     │                                                                     └──────────────────┘ │
     └──────────────────────────────────────────────────────────────────────────────────────────┘
 
-At 390 by 844 the same bench is near, 112 mm of it across. The palette wraps at the top. The card is under the plate.
+At 390 by 844 the same bench is near, 95 mm of it across. The palette is two rows of five at the top. The card is at the foot.
+
+![On a phone: near, a hammer in hand, the box's notes in the song's editor](fourth/phone.jpg)
 
     ┌──────────────────────────┐
     │ ▶ Play  Lullaby ▾  Sound ▾│
@@ -93,11 +97,28 @@ At 390 by 844 the same bench is near, 112 mm of it across. The palette wraps at 
     │ Steps ▪▫▫▪▫▫▪▫            │
     └──────────────────────────┘
 
-In a rack it keeps a panel of its own size, and there it sounds by itself: a rack's cords carry what it plays.
+In a rack it keeps a panel of its own size, 1180 by 772, and there it sounds by itself: a rack's cords carry what it plays.
+
+![In a rack](fourth/rack.jpg)
 
 ## Retired
 
 The chord cam (`snail`), its `stairs`, the machine's own `scale` and its list. The strip with its pointer code, keys and
-drawing. The commands `pin`, `move`, `unpin`, `step`, `restep`, `unstep`, `stairs`: `fourth.notes` and `fourth.steps` say a
-whole turn at once, and by hand it is the note editor's own. The page's own `gesture`: `S88Hold` has it. The second,
+drawing. The commands `pin`, `move`, `unpin`, `step`, `restep`, `unstep`, `stairs`: `fourth.notes` says a
+whole turn at once, `fourth.step` one step, and by hand the box's are the note editor's own. The page's own `gesture`: `S88Hold` has it. The second,
 third and fourth disc.
+
+## What is not done
+
+- **The strummer and the marble** are left out. A strummer is a box whose notes are close together; a marble was dice with a
+  picture, until it has physics of its own.
+- **The rod moves controls of its own track only**, and only when the machine is a track's instrument, as the LFOs do. In a rack
+  or in the lab it turns and moves nothing.
+- **In a rack** a part cannot be given to a track, and the box's notes are changed by numbers in the plain view. On a phone the
+  card may lie in a corner of the panel that is out of sight; the plain view has all of it.
+- **Edit notes** from the lab puts the machine on a track first, and what is changed there is that track's machine, not the
+  lab's.
+- Seen in Chromium only, drawn by software: 17 to 22 ms a frame at 1440 by 720. Not measured on a phone, nor in another browser.
+- `tests/browser/pulse-phone.mjs` fails here, and did before this work.
+- **Nobody has listened.** Loudness, peaks and timing are measured. How it sounds is for an ear:
+  `WAV=1 node tests/fourth-hand.test.mjs` writes each machine to `build/watch`, 18 s of each.
