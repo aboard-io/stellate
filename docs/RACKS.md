@@ -38,10 +38,11 @@ An instrument with a face of its own is one module (`ui/os/core/rack-whole.js`, 
 of its own, so it takes none of the rack's instructions, and a module put beside it changes nothing of it, to the sample
 (`tests/rack-whole.test.mjs`). There are four kinds, and one way to use them:
 
-- a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`, `wavecube`);
+- a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`, `wavecube`,
+  and the six [monosynths](CLONES.md): `snapper`, `basement`, `cricket`, `tandem`, `taproot`, `triphammer`, and the [four complex voices](COMPLEX-VOICES.md));
 - a **patch**: a MODEL with `unit: 'rack'`, `whole: 'dx7'` and the patch in `inner`. A knob inside is named by its path,
   `dx7>op2.ph`. The drawn page's settings are in `sheet`.
-- a **track**: a MODEL whose unit is `track` (`boom`, `club`). It is a whole drum track of the engine, with its kit and its own beat,
+- a **track**: a MODEL whose unit is `track` (`boom`, `club`, `mayfly`, `sideboard`, `jacquard`, `glass`, `cascade`). It is a whole drum track of the engine, with its kit and its own beat,
   lent to the rack (below).
 - a **lab**: a MODEL whose unit is an instrument that has a page of its own (`dronelab`, `fourthhand`, `eightyfive`), with the page's own state (below).
 
@@ -50,13 +51,22 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | Instrument | Jacks in, after PITCH and GATE | Out |
 | --- | --- | --- |
 | Field Case | the patch points of its own panel | its own |
-| Boom Machine, Club Machine | STRIKE, one for each drum. They have no PITCH and no GATE | OUT L, OUT R, and one for each drum |
+| Boom Machine, Club Machine, Mayfly, Sideboard, Jacquard, Looking Glass, Cascade | STRIKE, one for each drum. They have no PITCH and no GATE | OUT L, OUT R, and one for each drum |
 | Walnut (Model D) | CUTOFF, EMPHASIS, LEVEL, EXT IN | OUT, OSC 3 |
 | Quintet | CUTOFF, RESO, WHEEL, LEVEL | OUT L, OUT R, OSC B |
+| Chandelier | CUTOFF, EMPHASIS, WHEEL, LEVEL | OUT L, OUT R, OSC 3 |
+| Promenade | CUTOFF, RESO, LATE, LEVEL | OUT L, OUT R |
+| Turnstile | CUTOFF, EMPHASIS, WHEEL, LEVEL | OUT, OSC 4 |
+| Vespers | MIC, TONE, SPEAK, LEVEL | OUT L, OUT R |
 | Orrery | CUTOFF, RESO, FM, WHEEL, LEVEL | OUT L, OUT R |
 | Silverfish | CUTOFF, RESO, ACCENT, LEVEL | OUT |
 | Wave Cube | X, Y, Z, LEVEL | OUT |
+| Bellwether | CROSS, FM IN, FOLD, INDEX, LEVEL | OUT, FREE, LOCKED |
+| Roundelay | ROUND, SPIN, LEVEL | OUT L, OUT R, ONE, TWO, THREE |
+| Brigade | IN, BOW, PLACE, LEVEL | OUT L, OUT R, RING, SECOND |
+| Spindrift | IN, BREATH, GRIP, SECOND, LEVEL | OUT L, OUT R, FIRST, OTHER |
 | Drone Lab | CUBE X, CUBE Y, CUBE Z, FEEDBACK, DRIVE, SPACE, LEVEL | OUT L, OUT R |
+| Sextant | PHASE, BRIGHT, FEEDBACK, METAL, TIME, WHEEL, LEVEL | OUT, OP 1 to OP 6 |
 | Fourth Hand | CRANK, WOOD, LEVEL | TONGUE, PLUCK, BLOW, OUT L, OUT R |
 | STELLATE 85 | LEVEL | CHIP, FM, SPEECH, DRUMS, OUT L, OUT R |
 | DX7 | BRIGHT, FEEDBACK, LEVEL | OUT |

@@ -1,0 +1,12 @@
+# TANDEM PUNCTURE: Noise in the third ring, let down.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/tandem-puncture.spl
+# @icon T_OSC
+# @title Tandem Puncture
+# @about Air going out, with a pitch to it.
+use "monos"
+
+track.select t=1
+tandem(rack("TANDEM PUNCTURE"), {vol1: 0.15, vol2: 0, third: 0.9, third_is: 1, version: 2, cutoff: 1200, resonance: 0.82, env: 0.4, decay: 1.6, sustain: 0, release: 0.8, two_keys: 0, keys: 0.6})
+patch.value key="gain" value=-7.30
+pattern.len value=16
+note.add notes=acid(48, "0 - - - - - . . 5 - - - - - . .")

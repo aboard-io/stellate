@@ -7,7 +7,7 @@ import {chromium} from './site.mjs';
 import {room} from './room.mjs';
 
 const pics=process.env.PICTURES, only=process.env.ONLY, browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
-const LINES=['silverfish','walnut','quintet','field-case','orrery'].filter(x=>!only||x===only), DRUMS=[['boom','Boom machine kit'],['club','Club machine kit']].filter(x=>!only||x[0]===only);
+const LINES=['silverfish','walnut','quintet','field-case','orrery','chandelier','promenade','turnstile','vespers'].filter(x=>!only||x===only), DRUMS=[['boom','Boom machine kit'],['club','Club machine kit']].filter(x=>!only||x[0]===only);
 try {
   const errors=[], got=[], first=await browser.newPage({viewport:{width:1400,height:1000}}); first.on('request',r=>{ if (/parts\/cl-/.test(r.url())) got.push(r.url()); }); const p=await room(browser,'room:compose',{errors,page:first}); p.setDefaultTimeout(20000);
   const shot=async n=>{ if (pics) await p.screenshot({path:join(pics,n+'.png')}); }, face=()=>p.evaluate(()=>{ const g=S88Surface.page.g; g.U.t=0; g.paint(); });
@@ -18,9 +18,10 @@ try {
   for (const id of LINES) {
     await open(id); await p.waitForTimeout(1200); await shot(id); assert(got.length>0,'its pictures came');
     // a knob: dragged, heard as the unit's own input, one step back
-    const cut=()=>p.evaluate(()=>S88Hosts.params(S88.song,0).find(x=>/CUTOFF/.test(x.name)).value), was=await cut(), n=await depth();
-    const k=p.locator('[data-rk-node$="i_cutoff"] .pt-hit'), b=await k.boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); const over=await p.locator('.cl-across [data-rk-node$="i_cutoff"]').count(); await p.mouse.down(); await p.mouse.move(b.x+b.width*(over?0.8:0.5),over?b.y+b.height/2:b.y-30,{steps:5}); await p.mouse.up(); await p.waitForTimeout(700);
-    assert((await cut())>was*1.2,id+' cutoff turned '+was+' '+await cut()); assert.equal(await depth(),n+1,id+' one undo step'); await undo(); assert(Math.abs(await cut()-was)<was*0.01,id+' undone'); await p.waitForTimeout(100); assert(Math.abs(await p.evaluate(()=>+document.querySelector('[data-rk-node$="i_cutoff"]').getAttribute('aria-valuenow'))-was)<was*0.02,id+' and the knob is back');
+    const cut=()=>p.evaluate(k=>S88Hosts.params(S88.song,0).find(x=>k.test(x.name)).value,id==='vespers'?/TONE/:/CUTOFF/), was=await cut(), n=await depth();
+    const knobName=id==='vespers'?'tone':'cutoff';
+    const k=p.locator(`[data-rk-node$="i_${knobName}"] .pt-hit`), b=await k.boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); const over=await p.locator('.cl-across [data-rk-node$="i_cutoff"]').count(); await p.mouse.down(); await p.mouse.move(b.x+b.width*(over?0.8:0.5),over?b.y+b.height/2:b.y-30,{steps:5}); await p.mouse.up(); await p.waitForTimeout(700);
+    assert((await cut())>was*1.2,id+' cutoff turned '+was+' '+await cut()); assert.equal(await depth(),n+1,id+' one undo step'); await undo(); assert(Math.abs(await cut()-was)<was*0.01,id+' undone'); await p.waitForTimeout(100); assert(Math.abs(await p.evaluate(()=>+document.querySelector('[data-rk-node$="i_cutoff"], .cl-vespers [data-rk-node$="i_tone"]').getAttribute('aria-valuenow'))-was)<was*0.02,id+' and the knob is back');
     // wheels and keys, where it has them: the pitch wheel goes back by itself and is no step of undo, the other stays; a key sounds and is let go
     if (await p.locator('.cl-wheel').count()) {
       const val=k=>p.evaluate(k=>S88Hosts.params(S88.song,0).find(x=>x.key.includes('.i_'+k+'.')||x.key.endsWith('.i_'+k)||x.key.includes('i_'+k+'.')).value,k), pull=async(k,by)=>{ const w=await p.locator(`[data-cl-wheel*=".i_${k}."]`).boundingBox(); await p.mouse.move(w.x+w.width/2,w.y+w.height/2); await p.mouse.down(); await p.mouse.move(w.x+w.width/2,w.y+w.height/2-by,{steps:4}); }, d=await depth(), two=await p.locator('.cl-wheel').count()>1, m=two&&await val('wheel');
@@ -34,7 +35,7 @@ try {
       await go('Program 13'); assert.equal(await rack(),list[2]); assert.equal(await says(),'Program 13'); for (let b=1; b<=banks; ++b) { await go('Bank '+b+' of'); assert.equal(await says(),'Program '+(b%banks+1)+'3'); if (b===1) await shot(id+'-bank'); } await go('Program 11'); assert.equal(await rack(),id);
       if (await unison().count()) {
         const d=await depth(); await unison().click(); await p.waitForTimeout(150); assert.equal(await mode(),1,id+' unison is MONO'); assert.equal(await depth(),d+1,id+' one step'); await undo(); assert.equal(await mode(),0); await p.waitForTimeout(150); assert.equal(await unison().getAttribute('aria-pressed'),'false');
-        const at=list.indexOf(id+'-pack'); for (let b=1; b<=at>>3; ++b) await go('Bank '+b+' of'); await go('Program '+((at>>3)+1)+(at%8+1)); assert.equal(await mode(),1,id+' a program in unison'); for (let b=(at>>3)+1; at>>3&&b<=banks; ++b) await go('Bank '+b+' of'); await go('Program 11'); assert.equal(await mode(),0,id+' and one that is not');
+        const at=list.indexOf(id+({chandelier:'-eighteen',promenade:'-crowd'}[id]||'-pack')); for (let b=1; b<=at>>3; ++b) await go('Bank '+b+' of'); await go('Program '+((at>>3)+1)+(at%8+1)); assert.equal(await mode(),1,id+' a program in unison'); for (let b=(at>>3)+1; at>>3&&b<=banks; ++b) await go('Bank '+b+' of'); await go('Program 11'); assert.equal(await mode(),0,id+' and one that is not');
       }
     }
     if (await p.locator('.cl-big').count()) { const b=p.locator('.cl-big').first(), on=await b.getAttribute('aria-pressed'), d=await depth(); await b.click(); await p.waitForTimeout(150); assert.notEqual(await b.getAttribute('aria-pressed'),on,id+' a lever thrown'); assert.equal(await depth(),d+1); await undo(); await p.waitForTimeout(150); assert.equal(await b.getAttribute('aria-pressed'),on); }

@@ -47,7 +47,8 @@ try {
   await p.waitForTimeout(1500);
   await p.evaluate(() => { window.map = [...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map; });
   const seen = await count(60);
-  assert(seen.drew > 30, 'the map draws while the song plays: ' + JSON.stringify(seen));
+  // (at every frame of 60 a second: every other one of a fast screen's)
+  assert(seen.drew > 20, 'the map draws while the song plays: ' + JSON.stringify(seen));
   assert(seen.repaints <= 1, 'and is not made again: ' + JSON.stringify(seen));
   await p.evaluate(() => S88App.nav.open('t1.sound'));
   await p.waitForTimeout(1000);

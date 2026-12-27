@@ -6,12 +6,16 @@
 // A note is held for HELD seconds and listened to until it has gone, at most TAIL more.
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../../', import.meta.url), ui = new URL('ui/', root);
 const require = createRequire(import.meta.url), read = f => readFileSync(new URL(f, ui));
 const bytes = b => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 export const RATE = 48000, BLOCK = 128, HELD = 1.25, TAIL = 0.9;
 
+// (S88_ENGINE_DIR: an engine built apart, as tests/headless.js takes it)
+const built = resolve(process.env.S88_ENGINE_DIR || fileURLToPath(ui), 's88engine');
 let kit = null, roms = null, factory = null;
 export async function ready() {
   if (kit) return kit;
@@ -23,12 +27,12 @@ export async function ready() {
     json: existsSync(new URL('cards/' + name + '.json', ui)) ? read('cards/' + name + '.json').toString() : '{}'
   });
   roms = {
-    wasm: read('s88engine.wasm'),
+    wasm: readFileSync(built + '.wasm'),
     lib: { json: read('samples.json').toString(), buf: bytes(read('samples.wav')) },
     tables: { json: read('tables.json').toString(), buf: bytes(read('tables.wav')) },
     cards: ['vox-ml', 'singer', 'singer-man', 'player-brass', 'player-wind', 'player-bow'].map(card)
   };
-  factory = require('../../ui/s88engine.js');
+  factory = require(built + '.js');
   kit = { M, Play: window.S88SynthbookPlay, Ear: window.S88SynthbookEar, Lib: window.S88Library, Form: window.S88SynthbookForm };
   return kit;
 }

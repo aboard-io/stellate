@@ -211,6 +211,20 @@ rack-whole-patch = Patch
 rack-whole-scale = Scale
 rack-whole-leads = Reset leads
 rack-whole-as-drawn = Controls as drawn
+rack-pictured-live = Live
+rack-pictured-settings = Settings
+rack-pictured-more = More
+rack-pictured-less = Done
+rack-bell-wood = Wood
+rack-bell-bell = Bell
+rack-bell-rings = Each ring is one more|partial on either side.|Hands together: bright.|Hands apart: plain.
+rack-bell-locked = Locked: digital FM
+rack-bell-free = Free: analogue FM
+rack-round-strings = bends the next|folds it|rings with it|lets it through
+rack-pails-clock = { $rate } kHz
+rack-pails-count = { $count } pails
+rack-pails-says = Stroke, bow or blow.|Round the ring is one period.|Inside it is the second line.
+rack-comb-says = A tooth for each partial.|Slide the second comb to tune it.|Push them together.
 rack-cube-waves = Wave cube
 rack-cube-before = Previous wave cube
 rack-cube-after = Next wave cube
@@ -434,3 +448,33 @@ panel-width = Pulse width
 panel-envelope = Envelope
 rack-panel-close = Back to its track
 rack-panel-tap = Tap to enlarge
+
+# The pictures on the four polyphonic panels (ui/kit/classics: chandelier, promenade, turnstile, vespers)
+panel-cents = { $n } cents
+panel-semitones = { $n } semitones
+panel-ms = { $n } ms
+panel-tenths = { $n } of 10
+panel-candle = Arm { $arm }, oscillator { $osc }: how far it leans
+panel-arm = Arm { $arm }: how high it hangs, which is its filter
+panel-tune = Tune: all eighteen stand up straight
+panel-knock = Knock: all eighteen lean another way
+panel-late = How far behind they walk
+panel-stride = How far to and fro
+panel-apart = How far to the sides
+panel-behind = ms behind
+panel-sharp = { $n } sharp
+panel-flat = { $n } flat
+panel-walkers = { $n ->
+    [0] Nobody walks beside it
+    [one] One walks beside it
+   *[other] { $n } walk beside it
+  }
+panel-gate = The gate: how wide it opens, and how it sings
+panel-gate-said = { $hz } Hz, emphasis { $n } of 10
+panel-share-all = All four on one key
+panel-share-shared = The four are shared out among the keys held
+panel-share-turn = Each new key gets the next of the four
+panel-shutter = The shutter at { $hz } Hz
+panel-vowel = All ten shutters as for { $vowel }
+panel-mic-none = Nothing in MIC: the shutters stand where they are put
+panel-mic = MIC moves the shutters

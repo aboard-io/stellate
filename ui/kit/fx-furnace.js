@@ -132,9 +132,9 @@ function shape(face) {
     e.oncontextmenu = ev => ev.preventDefault();
     e.onpointerdown = ev => {
       if (ev.button) return;
-      ev.preventDefault(); e.setPointerCapture(ev.pointerId); face.choose(part); e.focus({ preventScroll: true });
+      ev.preventDefault(); face.choose(part); e.focus({ preventScroll: true });
       const id = 'furnace.' + ++count, u = ku?.(), a = ka?.(), from = settings().slice(), z = e.getBoundingClientRect().width / e.offsetWidth || 1; let moved = false;
-      e.onpointermove = m => {
+      const move = m => {
         const dx = (m.clientX - ev.clientX) / z, dy = (m.clientY - ev.clientY) / z, [sx, sy] = span(), fine = m.shiftKey ? 0.2 : 1;
         if (!moved && Math.hypot(dx, dy) < 3) return;
         moved = true;
@@ -142,12 +142,12 @@ function shape(face) {
         if (a != null) put(a, from[a] + dx / sx * 100 * fine, id);
         e.dataset.read = [u, a].filter(k => k != null).map(k => face.value(k)).join(' · ');
       };
-      const end = () => { e.onpointermove = e.onpointerup = e.onpointercancel = null; delete e.dataset.read; face.done(); };
-      e.onpointerup = () => { // (twice, quickly: back to where they start)
+      const over = () => { delete e.dataset.read; face.done(); };
+      const end = () => { // (twice, quickly: back to where they start)
         if (!moved && performance.now() - last < 350) for (const k of [u, a]) if (k != null) put(k, sheet.params[k].def, id);
-        last = moved ? 0 : performance.now(); end();
+        last = moved ? 0 : performance.now(); over();
       };
-      e.onpointercancel = end;
+      window.S88Hold.start(ev, { move, end, cancel: over });
     };
     return made;
   }
@@ -161,12 +161,13 @@ function shape(face) {
       head.onkeydown = ev => { const d = { ArrowLeft: -1, ArrowRight: 1 }[ev.key]; if (!d) return; ev.preventDefault(); ++count; seat(seats(settings()).indexOf(i) + d); face.done(); };
       head.onpointerdown = ev => {
         if (ev.button) return;
-        const from = ev.clientX, z = head.getBoundingClientRect().width / head.offsetWidth || 1; let moved = false; ++count; head.setPointerCapture(ev.pointerId);
-        head.onpointermove = m => {
+        const from = ev.clientX, z = head.getBoundingClientRect().width / head.offsetWidth || 1; let moved = false; ++count;
+        const move = m => {
           const dx = (m.clientX - from) / z; if (!moved && Math.abs(dx) < 6) return; moved = true; head.toggleAttribute('data-held', true);
           const r = el.getBoundingClientRect(), x = (m.clientX - r.left) / z; seat(boxes.reduce((a, b, k) => (Math.abs(b.x + b.w / 2 - x) < Math.abs(boxes[a].x + boxes[a].w / 2 - x) ? k : a), 0));
         };
-        head.onpointerup = head.onpointercancel = () => { head.onpointermove = null; head.removeAttribute('data-held'); if (moved) face.done(); };
+        const end = () => { head.removeAttribute('data-held'); if (moved) face.done(); };
+        window.S88Hold.start(ev, { move, end, cancel: end });
       };
       heads.push(head); el.append(head);
       add('curve' + (i + 1), grip('fn-pad', i, at(i, AMOUNT), at(i, LEAN), () => { const q = parts(box(), settings()); return [Math.max(40, q.w - 44), Math.max(40, q.h - 44)]; }));

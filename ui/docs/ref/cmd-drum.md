@@ -21,6 +21,7 @@ Table: Commands on this page
 | [`dnb.slice`](#dnb-slice) | Plays a slice of the lesson's break and chooses it for the grid. |
 | [`drum.accent`](#drum-accent) | Accents a hit, or removes its accent. |
 | [`drum.accentStep`](#drum-accentstep) | Accents every hit on a step. |
+| [`drum.beat`](#drum-beat) | A whole beat in the place of this pattern’s: each hit its pad, its step and what else it has. |
 | [`drum.clear`](#drum-clear) | Removes every hit of a pad from the pattern. |
 | [`drum.euclid`](#drum-euclid) | Spreads a number of hits as evenly as it can along the row of a pad, in place of the hits it had. |
 | [`drum.fill`](#drum-fill) | Puts a hit every few steps along the row of a pad, in place of the hits it had. |
@@ -32,6 +33,8 @@ Table: Commands on this page
 | [`drum.pulse`](#drum-pulse) | Its hits on the beat stay as loud as the loudest, and those between them are soft. |
 | [`drum.shift`](#drum-shift) | Moves every hit of a pad along the row. |
 | [`drum.sound`](#drum-sound) | Selects a pad, so that the commands for sounds act on it. |
+| [`drum.step`](#drum-step) | How likely a hit is, 0 to 100 (p), and how often it is struck in its step, 1 to 8 (r). |
+| [`drum.tune`](#drum-tune) | A tune for one step of a drum, 24 semitones either way, kept in the lane of its pad. |
 | [`drum.velocity`](#drum-velocity) | Sets how hard a hit is played. |
 | [`pad.eq`](#pad-eq) | Sets one value of the EQ of a pad. |
 | [`pad.eqOn`](#pad-eqon) | Turns the EQ of a pad on or off. |
@@ -247,6 +250,24 @@ song.tracks[0].patterns[0].notes[1].a: was 0, now 1
 ```
 
 See also: [`drum.accent`](cmd-drum.md#drum-accent), [`drum.velocity`](cmd-drum.md#drum-velocity).
+
+## drum.beat
+
+```text
+drum.beat hits=LIST len=WHOLE [shuffle=WHOLE]
+```
+
+A whole beat in the place of this pattern’s: each hit its pad, its step and what else it has.
+
+Table: Arguments of drum.beat
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `hits` | list | Yes |  |  |  |
+| `len` | whole number | Yes |  |  |  |
+| `shuffle` | whole number | No |  |  |  |
+
+See also: [`drum.accent`](cmd-drum.md#drum-accent), [`drum.accentStep`](cmd-drum.md#drum-accentstep), [`drum.clear`](cmd-drum.md#drum-clear), [`drum.euclid`](cmd-drum.md#drum-euclid).
 
 ## drum.clear
 
@@ -541,6 +562,43 @@ drum.sound pad=1
 The song does not change.
 
 See also: [`sound.pad`](cmd-sound.md#sound-pad), [`drum.pad`](cmd-drum.md#drum-pad), [Drum kits](../drum-kits.md).
+
+## drum.step
+
+```text
+drum.step pad=WHOLE s=WHOLE [p=WHOLE] [r=WHOLE]
+```
+
+How likely a hit is, 0 to 100 (p), and how often it is struck in its step, 1 to 8 (r).
+
+Table: Arguments of drum.step
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+| `s` | whole number | Yes |  |  | The step, counted from 0. |
+| `p` | whole number | No |  |  |  |
+| `r` | whole number | No |  |  |  |
+
+See also: [`drum.shift`](cmd-drum.md#drum-shift), [`drum.sound`](cmd-drum.md#drum-sound), [`drum.tune`](cmd-drum.md#drum-tune), [`drum.velocity`](cmd-drum.md#drum-velocity).
+
+## drum.tune
+
+```text
+drum.tune pad=WHOLE s=WHOLE semis=WHOLE
+```
+
+A tune for one step of a drum, 24 semitones either way, kept in the lane of its pad.
+
+Table: Arguments of drum.tune
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+| `s` | whole number | Yes |  |  | The step, counted from 0. |
+| `semis` | whole number | Yes |  |  |  |
+
+See also: [`drum.sound`](cmd-drum.md#drum-sound), [`drum.step`](cmd-drum.md#drum-step), [`drum.velocity`](cmd-drum.md#drum-velocity).
 
 ## drum.velocity
 

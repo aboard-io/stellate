@@ -1,0 +1,12 @@
+# BELLWETHER PANES
+# Run from an empty machine: node tools/spl.js ui/spl/racks/bellwether-panes.spl
+# @icon T_OSC
+# @title Bellwether Panes
+# @about High, held and clear: two hands a tenth of a turn a second apart.
+use "complex"
+
+track.select t=1
+bellwether(rack("BELLWETHER PANES"), {cross: 0.6, timbre: 0.08, west: 0.16, west_ratio: 3, beat: 0.1, loose: 0.3, index: 0.12, ratio: 2, bite: 8, rest: 1, attack: 0.35, decay: 2, sustain: 0.9, release: 1.8, ring: 24})
+patch.value key="gain" value=-5.40
+pattern.len value=64
+note.add notes=chords(72, [[0, 14, [0, 7]], [16, 14, [3, 10]], [32, 14, [-2, 5]], [48, 15, [2, 7, 14]]])

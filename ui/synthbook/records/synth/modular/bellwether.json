@@ -1,0 +1,139 @@
+{
+  "id": "synth/modular/bellwether",
+  "title": "Bellwether",
+  "sentence": "Two hands on one clock: one turns, one is locked to the key.",
+  "sound": "racks:bellwether",
+  "set": {
+    "index": 0.8,
+    "west": 0.68
+  },
+  "chain": {
+    "makes": "A folded sine is pushed about by two others: a free one, as analogue FM, and a locked one, as digital FM.",
+    "shapes": "The fold makes edges. The locked hand is long at the strike and draws in.",
+    "stands": "A gate that shuts both its loudness and its brightness, as a struck drum does."
+  },
+  "play": {
+    "keys": [
+      "C3",
+      "G3",
+      "C5"
+    ],
+    "riff": "E3- B3, G3, F#4- E4- B3= E3=",
+    "bpm": 84,
+    "how": "Strike a key and hold it. The note opens and shuts by itself, at the speed of the beat."
+  },
+  "question": "While one key is held, how often does the sound open, and does it open the same way each time?",
+  "defines": [
+    {
+      "what": "A sine that is folded",
+      "listen": "The body of the note has corners, as wood has. A sine is driven too far and bent back on itself, again and again.",
+      "on": "makes",
+      "remove": {
+        "timbre": 0,
+        "symmetry": 0
+      },
+      "then": "The corners go. What is left is round and hollow, and the bell on it is a plain one.",
+      "measure": {
+        "name": "band",
+        "goes": "down",
+        "of": [
+          3500,
+          9000
+        ]
+      }
+    },
+    {
+      "what": "Two hands that push it",
+      "listen": "Two others push the sine to and fro: one is locked to the key, one is free and goes round. Together they are bright, opposed they are plain.",
+      "on": "makes",
+      "remove": {
+        "index": 0,
+        "west": 0
+      },
+      "then": "Nobody pushes. The fold is left by itself, hollow, and it stands still.",
+      "measure": {
+        "name": "evens",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Wood beside the bell",
+      "listen": "There is a drum in it as well as a bell: a sine behind a gate that shuts its loudness and its brightness at once.",
+      "on": "shapes",
+      "remove": {
+        "cross": 1
+      },
+      "then": "Only the bell is left, struck and smooth. Let the key go and it is damped at once: the drum had a tail.",
+      "measure": {
+        "name": "after",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Turned right round",
+      "say": "The free hand goes round eleven times a second, so that the beat becomes a growl.",
+      "set": {
+        "beat": 11,
+        "west": 0.8
+      }
+    },
+    {
+      "name": "The roar",
+      "say": "The digital hand is bent by itself as far as it goes.",
+      "set": {
+        "feedback": 1,
+        "rest": 1,
+        "index": 0.9
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/modular/roundelay",
+      "why": "three of its wood, and no bell"
+    },
+    {
+      "to": "synth/modular/west-distributor",
+      "why": "the same coast, and nobody at the keys"
+    },
+    {
+      "to": "synth/modular/spindrift",
+      "why": "two that move one another, made of breath"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Don Buchla built modules in San Francisco in the 1960s that began with a plain wave and made it richer, where others began with a rich one and filtered it.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "John Chowning came upon digital FM at Stanford in 1967, by making a vibrato faster until it was no longer heard as one.",
+        "sure": "known",
+        "from": [
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Trevor Pinch and Frank Trocco",
+        "title": "Analog Days: The Invention and Impact of the Moog Synthesizer",
+        "year": 2002,
+        "where": "Harvard University Press"
+      },
+      {
+        "by": "John M. Chowning",
+        "title": "The Synthesis of Complex Audio Spectra by Means of Frequency Modulation",
+        "year": 1973,
+        "where": "Journal of the Audio Engineering Society 21, 7"
+      }
+    ],
+    "inferred": "This is no copy of any machine. That the two kinds of FM add as two hands do is our own working out, and our own instrument. We read of the paper in its summary at Stanford, and not the paper itself."
+  }
+}

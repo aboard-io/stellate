@@ -1,0 +1,12 @@
+# BELLWETHER LOW BRASS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/bellwether-low-brass.spl
+# @icon T_OSC
+# @title Bellwether Low Brass
+# @about Digital FM at one to one, slow to speak: the brightness swells after the note.
+use "complex"
+
+track.select t=1
+bellwether(rack("BELLWETHER LOW BRASS"), {cross: 0.7, timbre: 0.2, symmetry: 0.1, west: 0.1, west_ratio: 1, beat: 0.2, hand: 0, loose: 0.2, index: 0.42, ratio: 1, feedback: 0.12, bite: 6, rest: 0.8, attack: 0.07, decay: 1.5, sustain: 0.8, release: 0.2, ring: 20})
+patch.value key="gain" value=-1.20
+pattern.len value=32
+note.add notes=chords(36, [[0, 5, [0, 12]], [6, 5, [3, 15]], [12, 3, [5, 17]], [16, 14, [-4, 8]]])

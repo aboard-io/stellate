@@ -1,0 +1,129 @@
+{
+  "id": "synth/analog/vespers",
+  "title": "Vespers",
+  "sentence": "Strings and a choir from one clock, for as many keys as you have fingers.",
+  "sound": "page:vespers",
+  "chain": {
+    "makes": "One fast clock is divided for the twelve notes, and each of those halved for every octave.",
+    "shapes": "Strings pass a tone filter. The choirs pass narrow bands that make them say a vowel.",
+    "stands": "Three lines of delay, swaying a third of a turn apart."
+  },
+  "play": {
+    "keys": [
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "how": "Slow chords, as many notes as you like. Nothing runs out."
+  },
+  "question": "Is somebody singing, or is it the room?",
+  "defines": [
+    {
+      "what": "Three that sway",
+      "listen": "It moves inside itself all the time. Three copies, each late by a length that swells and shrinks, go round each other.",
+      "on": "stands",
+      "remove": {
+        "mod": 0
+      },
+      "then": "The air stands still. It is one organ in one place.",
+      "measure": {
+        "name": "width",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "No beginning",
+      "listen": "The notes arrive, and nobody strikes them.",
+      "on": "shapes",
+      "remove": {
+        "swell": 0
+      },
+      "then": "Every chord lands at once, with a tap.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          200,
+          600
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "The low rank",
+      "listen": "Under each key is its own octave, always exactly in tune, since it is the same tone halved.",
+      "on": "makes",
+      "remove": {
+        "s16": 0
+      },
+      "then": "The low rank stops. The rest hangs without a floor.",
+      "measure": {
+        "name": "partial",
+        "of": 0.5,
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Only the singers",
+      "say": "The strings stop, and both choirs sing.",
+      "set": {
+        "s16": 0,
+        "s4": 0,
+        "men": 1,
+        "women": 1
+      }
+    },
+    {
+      "name": "Strings that speak",
+      "say": "Ten shutters open and close over the strings, and they say ah, oh, oo and ee.",
+      "set": {
+        "chant": 1
+      }
+    },
+    {
+      "name": "A storm",
+      "say": "The three sway three times as fast.",
+      "set": {
+        "rate": 1
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/solina",
+      "why": "the strings without the choir, from some years before"
+    },
+    {
+      "to": "synth/sampling/mellotron",
+      "why": "a choir on tape"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It follows the Roland VP-330 of 1979: divided-down strings and human voices for all forty-nine keys at once, a ten-band vocoder, and an ensemble of bucket-brigade delays.",
+        "sure": "told",
+        "from": [
+          0,
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Sound on Sound",
+        "title": "Roland VP330 Vocoder Plus",
+        "year": 2026,
+        "where": "soundonsound.com"
+      },
+      {
+        "by": "Great Synthesizers",
+        "title": "Roland VP-330",
+        "year": 2026,
+        "where": "greatsynthesizers.com"
+      }
+    ],
+    "inferred": "The sources were read in search extracts, not in full, and the year given is the year we read them. The vowels and the speeds of the ensemble were chosen by us. The page has no microphone, so the vocoder is only on the panel. The drawing is ours."
+  }
+}

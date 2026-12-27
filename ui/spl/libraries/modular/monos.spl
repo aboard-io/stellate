@@ -1,0 +1,48 @@
+# THE MONOSYNTHS: six whole instruments, each one module (docs/CLONES.md). A library: functions only (use "monos").
+# AT is what its knobs are set to ({cutoff: 400}); the names are its unit's own. Each glides by a knob of its own, plays one note at a
+# time, and keeps one circuit from first note to last
+use "racks"
+use "classics"
+
+# instrument KIND in rack R, RIDES the knobs on the twelve that lanes and controllers move, HOW it takes its keys
+def mono(r, kind, title, at, rides, hold, how)
+  let c = classic(r, kind, title, at, rides, hold)
+  design.wire from=c.m.p + ".o_out" out=0 to="out" in=0
+  track.mode v=1
+  let q = {glide: 0, glideMode: 0, keep: 1, priority: 0, again: 0}
+  for k in keys(how)
+    q[k] = how[k]
+  end
+  keys_play(q)
+  return c
+end
+
+# two filters in a row, and both scream
+def snapper(r, at)
+  return mono(r, "snapper", "SNAPPER", at, ["lp_cutoff", "lp_peak", "hp_cutoff", "hp_peak", "lp_env", "hp_env", "drive", "decay", "vol1", "vol2", "pitch_lfo", "bend"], 3000, {})
+end
+
+# one oscillator and what is under it. START says whether a slurred key strikes again, so every key is told to
+def basement(r, at)
+  return mono(r, "basement", "BASEMENT", at, ["cutoff", "resonance", "env", "decay", "saw", "pulse", "sub", "noise", "width", "lfo", "pitch_lfo", "bend"], 3000, {again: 1})
+end
+
+# two counters, a filter of logic chips, a battery
+def cricket(r, at)
+  return mono(r, "cricket", "CRICKET", at, ["cutoff", "peak", "env", "decay1", "vol1", "vol2", "battery", "width", "lfo", "noise", "pitch_lfo", "bend"], 3000, {})
+end
+
+# two keys, two oscillators: the lowest sounds, and the unit is told how far over it the highest is
+def tandem(r, at)
+  return mono(r, "tandem", "TANDEM", at, ["cutoff", "resonance", "env", "decay", "freq1", "freq2", "third", "width", "lfo", "steps", "pitch_lfo", "bend"], 3000, {priority: 1})
+end
+
+# two trees and four roots: a held key is what they stand on
+def taproot(r, at)
+  return mono(r, "taproot", "TAPROOT", at, ["cutoff", "resonance", "env", "loud_decay", "root1", "root2", "root3", "root4", "freq2", "vol1", "vol2", "bend"], 3000, {})
+end
+
+# a wheel of eight cams: a held key is what turns it
+def triphammer(r, at)
+  return mono(r, "triphammer", "TRIPHAMMER", at, ["cutoff", "resonance", "filter_env", "decay", "freq1", "freq2", "fm", "noise", "env1", "env2", "pitch_decay", "bend"], 3000, {again: 1})
+end

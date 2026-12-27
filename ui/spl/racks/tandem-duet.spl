@@ -1,0 +1,12 @@
+# TANDEM DUET: Pulses, the last filter, a little vibrato: two winds that share a breath.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/tandem-duet.spl
+# @icon T_OSC
+# @title Tandem Duet
+# @about Two voices, one lung.
+use "monos"
+
+track.select t=1
+tandem(rack("TANDEM DUET"), {wave1: 1, wave2: 1, width: 0.55, version: 2, cutoff: 1300, resonance: 0.15, env: 0.12, attack: 0.05, decay: 0.6, sustain: 0.8, release: 0.18, pitch_lfo: 0.08, rate: 5.2, keys: 0.7, freq2: 0.03})
+patch.value key="gain" value=-5.30
+pattern.len value=16
+note.add notes=chords(60, [[0, 2, [0, 3]], [2, 2, [2, 5]], [4, 4, [3, 7]], [8, 2, [5, 8]], [10, 2, [3, 7]], [12, 4, [-2, 2]]])

@@ -1,0 +1,12 @@
+# SPINDRIFT CHOIR OF AIR
+# Run from an empty machine: node tools/spl.js ui/spl/racks/spindrift-choir-of-air.spl
+# @icon T_OSC
+# @title Spindrift Choir of Air
+# @about The second comb is blown by the first, and by nothing else.
+use "complex"
+
+track.select t=1
+spindrift(rack("SPINDRIFT CHOIR OF AIR"), {breath: 0.7, colour: 0.35, ring: 2, top: 0.45, second: 0, ring2: 2, pass: 1, mix: 0.6, answer: 0.08, attack: 0.6, decay: 2, sustain: 0.9, release: 1.6, wide: 0.8})
+patch.value key="gain" value=-7.20
+pattern.len value=32
+note.add notes=chords(48, [[0, 15, [0, 7, 15, 22]], [16, 15, [-4, 8, 15, 19]]])

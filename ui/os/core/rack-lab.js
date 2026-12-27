@@ -86,11 +86,21 @@ const s85 = make('s85', {
   /** in the order of UnitEighty.cpp, says(): how loud each part has been, and the line */
   told: (/** @type {ArrayLike<number>} */ f) => (f && f[0] ? { peaks: Array.prototype.slice.call(f, 1, 1 + FOUR), wave: Array.prototype.slice.call(f, 1 + FOUR, 1 + FOUR + WAVE) } : null),
 });
+const X = () => root.S88Sextant;
+// (the unit is one for each key and says nothing: its page draws what the numbers do, ui/os/core/sextant-voice.js)
+const sextant = make('sextant', {
+  fresh: (/** @type {string} */ program) => (X().PRESETS.find((/** @type {any} */ p) => p.id === program) || X().PRESETS[0]).make(),
+  heard: (/** @type {any} */ s) => ({ fm: s.fm, ...(s.alg ? { alg: s.alg } : {}), smooth: s.smooth }),
+  menu: (/** @type {any} */ s) => [
+    { key: 'use', say: 'sextant-do-use', value: s.preset || '', choices: X().PRESETS.map((/** @type {any} */ p) => [p.id, p.name]) },
+    { key: 'smooth', say: 'sextant-converter', value: s.smooth, choices: [[0, msg('sextant-grain')], [1, msg('sextant-smooth')]] }],
+  told: () => null,
+});
 /** the mark that what a unit says goes by (RackLook::tagOf, its last 24 bits): of the slot that module NAME is in (rack-net.js, slotName) @param {string} name */
 const mark = name => { let h = 2166136261; for (const c of root.S88RackNet.slotName(name)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return (h || 1) & 0xffffff; };
 /** what module NAME says in frame F ([mark, how many, numbers...] for each unit; N numbers), or null @param {ArrayLike<number>} f @param {number} n @param {string} name */
 const said = (f, n, name) => { const m = mark(name); for (let i = 0; i + 2 < n;) { const k = f[i + 1]; if (f[i] === m) return Array.prototype.slice.call(f, i + 2, i + 2 + k); if (!(k > 0)) break; i += 2 + k; } return null; };
-/** @type {Record<string, any>} */ const LABS = { drone, fourth, s85 };
+/** @type {Record<string, any>} */ const LABS = { drone, fourth, s85, sextant };
 root.S88RackLabs = { ...LABS, said, mark, /** the lab that whole W is, or null @param {any} w */ of: w => (w && LABS[w.lab]) || null };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88RackLabs;
 })();

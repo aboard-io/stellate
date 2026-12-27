@@ -1,0 +1,12 @@
+# VESPERS MUMBLE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/vespers-mumble.spl
+# @icon T_OSC
+# @title Vespers Mumble
+# @about The same, much too fast.
+use "classics"
+
+track.select t=1
+vespers(rack("VESPERS MUMBLE"), {strings16: 0, strings8: 0, strings4: 0, through: 0.85, chant: 1, chant_rate: 5.2, attack: 0.01, let_go: 0.2, lag: 0.012, ensemble: 0.4})
+patch.value key="gain" value=-0.40
+pattern.len value=32
+note.add notes=chords(36, [[0, 2, [0]], [3, 1, [0]], [4, 2, [3]], [6, 2, [5]], [8, 3, [7]], [12, 2, [5]], [14, 2, [3]], [16, 2, [-2]], [19, 1, [-2]], [20, 2, [1]], [22, 2, [3]], [24, 6, [0]]])

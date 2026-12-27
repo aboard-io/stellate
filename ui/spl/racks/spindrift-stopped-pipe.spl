@@ -1,0 +1,12 @@
+# SPINDRIFT STOPPED PIPE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/spindrift-stopped-pipe.spl
+# @icon T_OSC
+# @title Spindrift Stopped Pipe
+# @about Every other tooth is out: hollow, and dark.
+use "complex"
+
+track.select t=1
+spindrift(rack("SPINDRIFT STOPPED PIPE"), {breath: 0.5, colour: 0.4, odd: 1, grip: 0.35, strike: 0.15, ring: 0.8, top: 0.4, second: 19, ring2: 0.4, mix: 0.2, attack: 0.05, decay: 0.5, sustain: 0.85, release: 0.2})
+patch.value key="gain" value=9.20
+pattern.len value=32
+note.add notes=chords(48, [[0, 6, [0, 7]], [8, 6, [3, 10]], [16, 6, [5, 12]], [24, 7, [-2, 7]]])

@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 
+namespace s88 { namespace fmv { struct Moves; } }
 namespace s88 {
 namespace material { struct Settings; }
 struct Deeds; // (Deeds.h)
@@ -123,6 +124,7 @@ struct Ctl {
     bool wide = false;                 // an envelope is laid over the model: one with a breath of its own keeps it open (breath, below)
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
     bool held = true;                  // the key is down
+    double over = 0;                   // semitones from the key that sounds to the furthest one held with it (a MONO track; 0 with one key)
     bool muted = false;                // a bowed string's: the mute is on its bridge (BridgeMute.h)
     bool stays = false;                // a plucked one's: the finger stays on the string as the note ends (Section.cpp)
     bool drum = false;                 // one-shot drum pad voice (MODE_DRUMS): decays to 0 and frees slot when quiet
@@ -158,6 +160,7 @@ struct Ctl {
     const float* rack = nullptr;
     const float* side = nullptr;
     RackLook* look = nullptr;          // what a rack's lamps ask of this voice (RackLook.h), or null
+    const fmv::Moves* moves = nullptr; // what cords and an algorithm of one's own bring to FM6 (FmVoice.h; UnitSextant.cpp), or null
     uint64_t now = 0;
     double clock = 0;                  // seconds since PLAY: what the hands' and the breath's unsteadiness runs on, so a song is played alike
     Laid* laid = nullptr;              // as the note starts, the pair of drums it is played on; null: a stroke heard alone

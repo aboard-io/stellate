@@ -1,0 +1,12 @@
+# VESPERS CHANT
+# Run from an empty machine: node tools/spl.js ui/spl/racks/vespers-chant.spl
+# @icon T_OSC
+# @title Vespers Chant
+# @about The shutters say ah, oh, oo, ee, with nobody there.
+use "classics"
+
+track.select t=1
+vespers(rack("VESPERS CHANT"), {strings16: 0, strings8: 0, strings4: 0, through: 0.8, chant: 1, chant_rate: 0.5, attack: 0.05, let_go: 0.5, breath: 0.2})
+patch.value key="gain" value=-2.70
+pattern.len value=32
+note.add notes=chords(48, [[0, 8, [-12, 0, 7]], [8, 8, [-10, 2, 9]], [16, 8, [-8, 4, 7]], [24, 8, [-12, 0, 7]]])

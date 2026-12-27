@@ -2,7 +2,7 @@
 
 [Stellate](README.md) · [the cabinets](RACKS.md) · [studios as instruments](STUDIO-INSTRUMENTS.md) · [the modeller](MODELLER-GUIDE.md)
 
-Seven whole instruments, each after a machine everyone knows, and one that is our own. The sounds are studied from the machines. The faces of WALNUT, QUINTET
+Eleven whole instruments, each after a machine everyone knows, and some that are our own. The sounds are studied from the machines. The faces of WALNUT, QUINTET
 and ORRERY are their own. This page is the survey and the plan, and then the record of what
 was built, measured and left out.
 
@@ -15,11 +15,19 @@ was built, measured and left out.
 | QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | built |
 | FIELD CASE | ARP 2600 | a unit in a rack, on a MONO track, with cords | built |
 | ORRERY | Oberheim Matrix-12 | a unit in a rack, twelve voices | built |
+| CHANDELIER | Moog Memorymoog | a unit in a rack, six voices of three oscillators | built |
+| PROMENADE | Korg Polysix | a unit in a rack, six voices | built |
+| TURNSTILE | Korg Mono/Poly, Behringer Poly D | a unit in a rack, one for its track, four oscillators | built |
+| VESPERS | Roland VP-330, ARP/Eminent Solina | a unit in a rack, one for its track, every key at once | built |
 | DRONE LAB | our own drone room ([DRONE](DRONE.md)) | a unit in a rack, one for its track | built |
 | FOURTH HAND | our own clockwork ([FOURTH HAND](FOURTH-HAND.md)) | a unit in a rack, one for its track, turned by the song | built |
 | WAVE CUBE | our own wave cubes ([CUBE](CUBE.md)) | a unit in a rack, as many voices as the track has | built |
 
-The makers' names are in this document only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
+Six monosynths came later: SNAPPER, BASEMENT, CRICKET, TANDEM, TAPROOT and TRIPHAMMER, in [the clones](CLONES.md).
+
+Five more drum machines, their circuits and what was measured of them: [CLONES](CLONES.md).
+
+The makers' names are in this document and that one only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
 operator already uses for its two families.
 
 ## What was there
@@ -283,6 +291,71 @@ of what is in it (`keepSet`, `Tables.h`), and the mark goes in the unit's config
 | Another set under a held note | no gap, and no jump over 1.6 times the wave's own |
 | CPU, one cube, four voices | 4.8% of a core, 7.1% in the browser's engine (QUINTET at four voices 8.3% and 11.4%) |
 | CPU, three cubes in one rack, four voices of each | 7.0% of a core, 10.2% in the browser's engine |
+
+**CHANDELIER.** Six voices, each of three oscillators into a ladder of its own. `OscLanes.h` runs the three together, their corners
+rounded over four samples, with the second locked to the first when asked. The mixer pushes the ladder, twice a sample, and
+that is where three thicken. The third oscillator and the filter's contour bend the pitch and width of the first two, and the
+filter: the third at audio rate, before the ladder, inside the same half sample. WHOLE lets each contour run its attack and
+release whatever the key does. FOLLOW makes both shorter up the keyboard. ZERO starts them from nothing at each key. UNISON gives one key all eighteen.
+
+Its panel is six arms of three candles. A flame is as tall as that voice is loud, times how much of its oscillator is in the
+mix. Lean a candle and that oscillator is out by so many cents. Lower an arm and its filter closes. TUNE stands them all up and
+KNOCK knocks them about, each one step of undo. So the differences between voices are the player's, on top of UNWELL, which is the machine's own.
+
+| Measured (`tests/classics.cpp chandelier`, native) | Here |
+| --- | --- |
+| A over middle C, UNWELL shut | 440.000 Hz |
+| What folds back at 2489 Hz: saw; pulse | -84; -88 dB |
+| 2 locked to 1 at 880 Hz, what is not 880's own | -91 dB |
+| The ladder sings from; its pitch at 440 | 7.2 marks of 10; 439.7 Hz |
+| Three oscillators over one: LEVEL .3; LEVEL 1 | 1.68; 1.48 times as loud. The root of three is 1.73 |
+| Six arms on one key, UNWELL .35 | 6.4 cents apart |
+| WHOLE, a touch of a key against the same without it | 4.9 times as loud |
+| FOLLOW, a decay at A3 over the same at A5 | 2.0 |
+
+**PROMENADE.** One oscillator and one under it, a filter of four stages, one envelope, six voices. Then the ensemble: up to three copies, a few
+ms late, walking to and fro. Its delays are in each voice and keep the song's time, so six voices walk in step, and together are one
+chorus for all of them. On the panel the walkers stand at their own delay on a rule of ms, sharp as they come nearer and flat as they go.
+
+| Measured (`promenade`) | Here |
+| --- | --- |
+| What folds back of a saw at 2489 Hz | -96 dB |
+| A walker, LATE 6 and STRIDE 2 | 4.00 to 8.00 ms |
+| Two voices' walkers, apart | 0 |
+| 5 ms late, standing still: 200 Hz over 100 Hz | 46 dB, a comb |
+
+**TURNSTILE.** Four oscillators, one ladder, one contour of each kind. One key has all four, two have two each, four have one each.
+Or each new key goes to the next oscillator, or all go to the last. AGAIN strikes the contours at every key. On the panel the numbers of the oscillators stand at the keys they have,
+and all their ways go through one gate, as open as the filter is. How the four are handed out when keys come and go is our own rule.
+
+| Measured (`turnstile`) | Here |
+| --- | --- |
+| Oscillators on the first key, with one, two, four down | 4, 2, 1 |
+| A second key, filter shut meanwhile: how much louder with AGAIN | 3.7 times |
+
+**VESPERS.** Twelve tones of one clock, each halved for the octaves under it, so every key can be down. Strings at three
+footages, two choirs through narrow bands, three lines of buckets a third of a turn apart. Ten bands listen at MIC and ten
+answer, each two band-passes a little apart, and a high band for the consonants. The panel is ten windows whose slats are as open as their bands are now. A hand can set them, or AH, OH, OO and EE do.
+
+| Measured (`vespers`) | Here |
+| --- | --- |
+| Its octaves, off two to one | 0 |
+| What folds back at E7 | -68 dB |
+| Forty-nine keys, everything as it stands: peak | 1.40 |
+| A whistle at each band opens its own shutter most | 10 of 10 |
+| MIC silent | nothing is let through |
+
+**What they cost**, in wasm, six keys held, track and master and all, the best of forty quarter seconds, three times over: CHANDELIER 12.6 to 13.2 % of one core, 15.6 to 17.9 with
+the third oscillator bending the filter at audio rate, 6.5 with all eighteen on one key. QUINTET is 12.0 to 14.5 on the same machine. Each sounding voice of any rack costs more than 1 % before its circuit does anything.
+
+Those are from before the ladder was made cheaper. It now has one division a stage, and when oscillator 3 bends only the filter, a block's corners are worked out side by side.
+Measured since on a native build of the same C++, the same keys and the same way, three times over: with the bend 12.0 % where it was 13.0 to 13.8, without it 11.5 to 11.8 where it was 12.1 to 12.3, with the
+bend also on a pitch 13.5 to 14.6 where it was 14.3 to 14.5. So the bend itself costs a third of what it did. In wasm it has not been measured again: from those, some 13 to 14 % is to be expected.
+Six voices of ten seconds, in six settings, are the same as before to the last bit of a 32-bit sample, but for 0.001 % of the samples where the filter sings, which are off by 152 dB under the peak at most.
+TURNSTILE has the same ladder, and is a fifth cheaper by itself.
+
+No service manual was read for these four: the pages that have them could not be opened from where they were made. The published behaviour is from extracts of
+reviews and manuals, listed in [CLONES.md](CLONES.md). How far the arms differ, the drive, the vowels, the delays and every loudness were chosen, and nobody has listened.
 
 **DRONE LAB.** Our own drone room as a unit (`src/stellate88/UnitDrone.cpp`): the instrument an insert plays, driven by the notes and the
 cords of a rack ([RACKS](RACKS.md), A lab is a unit with a state). Its waves are found as a wave cube's are, by their marks.

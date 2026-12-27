@@ -1,0 +1,12 @@
+# VESPERS REEDS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/vespers-reeds.spl
+# @icon T_OSC
+# @title Vespers Reeds
+# @about Off the ensemble and close to: a harmonium with a cough.
+use "classics"
+
+track.select t=1
+vespers(rack("VESPERS REEDS"), {strings16: 0.5, strings8: 0.7, strings4: 0.3, ensemble: 0, attack: 0.03, let_go: 0.08, tone: 2600, through: 0.3, breath: 0.7, shutter1: 0.2, shutter2: 0.5, shutter3: 0.9, shutter4: 0.6, shutter5: 0.8, shutter6: 0.3, shutter7: 0.2, shutter8: 0.1, shutter9: 0.1, shutter10: 0.05})
+patch.value key="gain" value=-0.90
+pattern.len value=32
+note.add notes=chords(48, [[0, 4, [-12, 0, 4, 7]], [4, 2, [2, 5, 7]], [6, 2, [4, 7, 12]], [8, 8, [-15, 0, 4, 9]], [16, 4, [-10, 2, 5, 9]], [20, 4, [-17, 2, 7, 11]], [24, 8, [-12, 0, 4, 7]]])

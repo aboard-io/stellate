@@ -1,0 +1,12 @@
+# BASEMENT PARTY: What you hear of it through the floor: the sub, the gate, and no top at all.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/basement-party.spl
+# @icon T_OSC
+# @title Basement Party
+# @about Next door, on a Saturday.
+use "monos"
+
+track.select t=1
+basement(rack("BASEMENT PARTY"), {saw: 0.4, sub: 1, cutoff: 95, resonance: 0.55, env: 0.18, decay: 0.12, sustain: 0, keys: 0.1, amp_gate: 1})
+patch.value key="gain" value=-1.80
+pattern.len value=16
+note.add notes=acid(36, "0 . 0 0 . 0 . 0 0 . 0 3 . 5 . 3")

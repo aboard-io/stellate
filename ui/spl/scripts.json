@@ -1291,6 +1291,36 @@
    "about": "A drone, set up in the Drone Lab and kept on a track of its own. The song holds one note for it to stand on."
   },
   {
+   "id": "drums-cascade",
+   "name": "DRUMS CASCADE",
+   "path": "spl/examples/drums-cascade.spl",
+   "about": "CASCADE (docs/CLONES.md): five drums that fall."
+  },
+  {
+   "id": "drums-glass",
+   "name": "DRUMS GLASS",
+   "path": "spl/examples/drums-glass.spl",
+   "about": "LOOKING GLASS (docs/CLONES.md): eight bits, a clock for each drum: two and four, then the toms."
+  },
+  {
+   "id": "drums-jacquard",
+   "name": "DRUMS JACQUARD",
+   "path": "spl/examples/drums-jacquard.spl",
+   "about": "JACQUARD (docs/CLONES.md): a card from 1972 and another laid on after it."
+  },
+  {
+   "id": "drums-mayfly",
+   "name": "DRUMS MAYFLY",
+   "path": "spl/examples/drums-mayfly.spl",
+   "about": "MAYFLY (docs/CLONES.md): two rings for the kick, six squares for the metal, and a beat that keeps the hats busy."
+  },
+  {
+   "id": "drums-sideboard",
+   "name": "DRUMS SIDEBOARD",
+   "path": "spl/examples/drums-sideboard.spl",
+   "about": "SIDEBOARD (docs/CLONES.md): slow rock out of a walnut box, then something Latin."
+  },
+  {
    "id": "film-lab",
    "name": "FILM LAB",
    "path": "spl/examples/film-lab.spl",
@@ -2702,6 +2732,314 @@
    "icon": "studioAcid"
   },
   {
+   "id": "basement-attic",
+   "name": "BASEMENT ATTIC",
+   "path": "spl/racks/basement-attic.spl",
+   "about": "Wind that knows its scales.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-boiler",
+   "name": "BASEMENT BOILER",
+   "path": "spl/racks/basement-boiler.spl",
+   "about": "All four sounds at once, and hot.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-damp",
+   "name": "BASEMENT DAMP",
+   "path": "spl/racks/basement-damp.spl",
+   "about": "A wide, wet pulse from one oscillator.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-fuse",
+   "name": "BASEMENT FUSE",
+   "path": "spl/racks/basement-fuse.spl",
+   "about": "Random steps in a filter, in time or not.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-lift",
+   "name": "BASEMENT LIFT",
+   "path": "spl/racks/basement-lift.spl",
+   "about": "Hold a key and it repeats, until you let go.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-lodger",
+   "name": "BASEMENT LODGER",
+   "path": "spl/racks/basement-lodger.spl",
+   "about": "A lead that slurs when you do.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-party",
+   "name": "BASEMENT PARTY",
+   "path": "spl/racks/basement-party.spl",
+   "about": "Next door, on a Saturday.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-pipes",
+   "name": "BASEMENT PIPES",
+   "path": "spl/racks/basement-pipes.spl",
+   "about": "Old plumbing with a tune in it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-rain",
+   "name": "BASEMENT RAIN",
+   "path": "spl/racks/basement-rain.spl",
+   "about": "Drops on a skylight.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-stairs",
+   "name": "BASEMENT STAIRS",
+   "path": "spl/racks/basement-stairs.spl",
+   "about": "A bass that goes down further than the key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement-stilts",
+   "name": "BASEMENT STILTS",
+   "path": "spl/racks/basement-stilts.spl",
+   "about": "High and low, and nobody between.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "basement",
+   "name": "BASEMENT",
+   "path": "spl/racks/basement.spl",
+   "about": "One saw and the octave under it, struck by every key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-bronze",
+   "name": "BELLWETHER BRONZE",
+   "path": "spl/racks/bellwether-bronze.spl",
+   "about": "A gong chime: neither hand is at a whole number.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-hollow-reed",
+   "name": "BELLWETHER HOLLOW REED",
+   "path": "spl/racks/bellwether-hollow-reed.spl",
+   "about": "The operator an octave up: odd partials only, held.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-low-brass",
+   "name": "BELLWETHER LOW BRASS",
+   "path": "spl/racks/bellwether-low-brass.spl",
+   "about": "Digital FM at one to one, slow to speak: the brightness swells after the note.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-marimba",
+   "name": "BELLWETHER MARIMBA",
+   "path": "spl/racks/bellwether-marimba.spl",
+   "about": "A short body with a knock of its fourth partial.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-panes",
+   "name": "BELLWETHER PANES",
+   "path": "spl/racks/bellwether-panes.spl",
+   "about": "High, held and clear: two hands a tenth of a turn a second apart.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-siren",
+   "name": "BELLWETHER SIREN",
+   "path": "spl/racks/bellwether-siren.spl",
+   "about": "The free hand is as long as it goes, at a quarter of the pitch: the wave runs backwards and comes again.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-slow-hands",
+   "name": "BELLWETHER SLOW HANDS",
+   "path": "spl/racks/bellwether-slow-hands.spl",
+   "about": "A pad: one hand goes round the other once in eight seconds.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-throat",
+   "name": "BELLWETHER THROAT",
+   "path": "spl/racks/bellwether-throat.spl",
+   "about": "The operator bends itself until it growls.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-tines",
+   "name": "BELLWETHER TINES",
+   "path": "spl/racks/bellwether-tines.spl",
+   "about": "An electric piano: a soft tine, a quick bright tip on it, and warmth from the free hand.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-two-clocks",
+   "name": "BELLWETHER TWO CLOCKS",
+   "path": "spl/racks/bellwether-two-clocks.spl",
+   "about": "The free hand goes round four times a second against a locked one at three to two.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-undertow",
+   "name": "BELLWETHER UNDERTOW",
+   "path": "spl/racks/bellwether-undertow.spl",
+   "about": "A bass whose free hand turns with the beat.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-undone",
+   "name": "BELLWETHER UNDONE",
+   "path": "spl/racks/bellwether-undone.spl",
+   "about": "The two kinds of FM begin equal and opposite, and undo each other. Then they part.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-vesper",
+   "name": "BELLWETHER VESPER",
+   "path": "spl/racks/bellwether-vesper.spl",
+   "about": "A church bell: a low hum, a strike that is not its pitch, and a long ring.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-wood",
+   "name": "BELLWETHER WOOD",
+   "path": "spl/racks/bellwether-wood.spl",
+   "about": "A folded sine through a gate that shuts behind it, and nothing digital.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether-wreck",
+   "name": "BELLWETHER WRECK",
+   "path": "spl/racks/bellwether-wreck.spl",
+   "about": "Everything at once, and a bell under it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "bellwether",
+   "name": "BELLWETHER",
+   "path": "spl/racks/bellwether.spl",
+   "about": "Both hands at once: a struck bell with a wooden note turning under it, opening and shutting as they meet.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-bent-machine",
+   "name": "BRIGADE BENT MACHINE",
+   "path": "spl/racks/brigade-bent-machine.spl",
+   "about": "Few pails, all the leak there is, and the clock swung six times a second.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-blown-glass",
+   "name": "BRIGADE BLOWN GLASS",
+   "path": "spl/racks/brigade-blown-glass.spl",
+   "about": "Air across the ring: it finds its own note.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-bowed-iron",
+   "name": "BRIGADE BOWED IRON",
+   "path": "spl/racks/brigade-bowed-iron.spl",
+   "about": "A long ring, bowed, with the partials near the top gone flat.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-breathing",
+   "name": "BRIGADE BREATHING",
+   "path": "spl/racks/brigade-breathing.spl",
+   "about": "The compander let go: each note draws the hiss up behind it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-clavier",
+   "name": "BRIGADE CLAVIER",
+   "path": "spl/racks/brigade-clavier.spl",
+   "about": "A hard click, few pails and a comb a seventh of the way along: a string under a rubber tip.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-collapse",
+   "name": "BRIGADE COLLAPSE",
+   "path": "spl/racks/brigade-collapse.spl",
+   "about": "Turned over, spilling, bowed past what it can hold.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-drone",
+   "name": "BRIGADE DRONE",
+   "path": "spl/racks/brigade-drone.spl",
+   "about": "Bowed low, and the second line three periods behind, creeping.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-ensemble",
+   "name": "BRIGADE ENSEMBLE",
+   "path": "spl/racks/brigade-ensemble.spl",
+   "about": "Bowed, with the second line seven thousandths behind and swaying: strings, in the manner of 1975.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-flange",
+   "name": "BRIGADE FLANGE",
+   "path": "spl/racks/brigade-flange.spl",
+   "about": "The second line goes slowly past the first, keeping to the key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-hammer-bass",
+   "name": "BRIGADE HAMMER BASS",
+   "path": "spl/racks/brigade-hammer-bass.spl",
+   "about": "A short hard blow on a slow clock.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-lute",
+   "name": "BRIGADE LUTE",
+   "path": "spl/racks/brigade-lute.spl",
+   "about": "Short, bright and quick to go.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-old-tape",
+   "name": "BRIGADE OLD TAPE",
+   "path": "spl/racks/brigade-old-tape.spl",
+   "about": "Pails that spill, a clock that wanders, a soft top.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-pipe",
+   "name": "BRIGADE PIPE",
+   "path": "spl/racks/brigade-pipe.spl",
+   "about": "Each time round it is turned over: a stopped pipe, blown.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-toy",
+   "name": "BRIGADE TOY",
+   "path": "spl/racks/brigade-toy.spl",
+   "about": "Thirty-two pails, and what folds back comes with the note.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade-upright",
+   "name": "BRIGADE UPRIGHT",
+   "path": "spl/racks/brigade-upright.spl",
+   "about": "A soft low string, damped.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "brigade",
+   "name": "BRIGADE",
+   "path": "spl/racks/brigade.spl",
+   "about": "A string that is a delay line: struck, and passed round from pail to pail till it is spent.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "cabinet-15-bass",
    "name": "CABINET 15 BASS",
    "path": "spl/racks/cabinet-15-bass.spl",
@@ -2797,6 +3135,202 @@
    "name": "CABINET 55",
    "path": "spl/racks/cabinet-55.spl",
    "about": "Forty modules: two banks of oscillators, two sequencers, a fixed filter bank.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-dimmer",
+   "name": "CHANDELIER DIMMER",
+   "path": "spl/racks/chandelier-dimmer.spl",
+   "about": "WHOLE: touch a key and let go, and it comes up and goes down by itself.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-draught",
+   "name": "CHANDELIER DRAUGHT",
+   "path": "spl/racks/chandelier-draught.spl",
+   "about": "Somebody has opened a door: the arms lean one after another.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-dust",
+   "name": "CHANDELIER DUST",
+   "path": "spl/racks/chandelier-dust.spl",
+   "about": "What settles on it between parties: breath, and one soft wave.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-eighteen",
+   "name": "CHANDELIER EIGHTEEN",
+   "path": "spl/racks/chandelier-eighteen.spl",
+   "about": "All of it on one key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-footman",
+   "name": "CHANDELIER FOOTMAN",
+   "path": "spl/racks/chandelier-footman.spl",
+   "about": "A low plain bass with good shoes.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-gala",
+   "name": "CHANDELIER GALA",
+   "path": "spl/racks/chandelier-gala.spl",
+   "about": "Two is locked to one and pulled up by the contour: a great tearing entrance.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-icicle",
+   "name": "CHANDELIER ICICLE",
+   "path": "spl/racks/chandelier-icicle.spl",
+   "about": "The third oscillator rings the first: cold glass drops.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-nave",
+   "name": "CHANDELIER NAVE",
+   "path": "spl/racks/chandelier-nave.spl",
+   "about": "Three footages of square wax: a small organ that breathes.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-opera",
+   "name": "CHANDELIER OPERA",
+   "path": "spl/racks/chandelier-opera.spl",
+   "about": "A string section too large for the room.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-powercut",
+   "name": "CHANDELIER POWERCUT",
+   "path": "spl/racks/chandelier-powercut.spl",
+   "about": "The oscillators bend each other and fall over.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-sconce",
+   "name": "CHANDELIER SCONCE",
+   "path": "spl/racks/chandelier-sconce.spl",
+   "about": "A small light on the wall: a hollow electric piano.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-snuffer",
+   "name": "CHANDELIER SNUFFER",
+   "path": "spl/racks/chandelier-snuffer.spl",
+   "about": "Put out as soon as lit: short, round, precise.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-soprano",
+   "name": "CHANDELIER SOPRANO",
+   "path": "spl/racks/chandelier-soprano.spl",
+   "about": "One long note that thinks about it: a lead with the third oscillator for its vibrato.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-tallow",
+   "name": "CHANDELIER TALLOW",
+   "path": "spl/racks/chandelier-tallow.spl",
+   "about": "Soft, yellow and a little out of true: a pad for staying indoors.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier-waltz",
+   "name": "CHANDELIER WALTZ",
+   "path": "spl/racks/chandelier-waltz.spl",
+   "about": "A new step every beat, and nobody knows who is leading.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "chandelier",
+   "name": "CHANDELIER",
+   "path": "spl/racks/chandelier.spl",
+   "about": "Eighteen oscillators and a slow bright swell: brass by candlelight.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-bottle",
+   "name": "CRICKET BOTTLE",
+   "path": "spl/racks/cricket-bottle.spl",
+   "about": "Somebody blowing over a bottle.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-dusk",
+   "name": "CRICKET DUSK",
+   "path": "spl/racks/cricket-dusk.spl",
+   "about": "Slow, with a hole going through it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-flat",
+   "name": "CRICKET FLAT",
+   "path": "spl/racks/cricket-flat.spl",
+   "about": "What is left at the end of the evening.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-hop",
+   "name": "CRICKET HOP",
+   "path": "spl/racks/cricket-hop.spl",
+   "about": "A held note that will not sit still.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-lullaby",
+   "name": "CRICKET LULLABY",
+   "path": "spl/racks/cricket-lullaby.spl",
+   "about": "It can be gentle, if it has to.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-march",
+   "name": "CRICKET MARCH",
+   "path": "spl/racks/cricket-march.spl",
+   "about": "A small band, a long way off.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-meadow",
+   "name": "CRICKET MEADOW",
+   "path": "spl/racks/cricket-meadow.spl",
+   "about": "A field in August.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-rasp",
+   "name": "CRICKET RASP",
+   "path": "spl/racks/cricket-rasp.spl",
+   "about": "Everything it can do wrong, at once.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-reed",
+   "name": "CRICKET REED",
+   "path": "spl/racks/cricket-reed.spl",
+   "about": "A reed with no patience.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-static",
+   "name": "CRICKET STATIC",
+   "path": "spl/racks/cricket-static.spl",
+   "about": "A set of cymbals made of nothing.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket-swarm",
+   "name": "CRICKET SWARM",
+   "path": "spl/racks/cricket-swarm.spl",
+   "about": "Too many of them.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "cricket",
+   "name": "CRICKET",
+   "path": "spl/racks/cricket.spl",
+   "about": "Two counters and a rasp.",
    "icon": "T_OSC"
   },
   {
@@ -3584,6 +4118,118 @@
    "icon": "T_OSC"
   },
   {
+   "id": "promenade-bathing",
+   "name": "PROMENADE BATHING",
+   "path": "spl/racks/promenade-bathing.spl",
+   "about": "A round slow bass that has been in, and says it is warm.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-brass",
+   "name": "PROMENADE BRASS",
+   "path": "spl/racks/promenade-brass.spl",
+   "about": "The town band, in step for once: nobody walks.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-crowd",
+   "name": "PROMENADE CROWD",
+   "path": "spl/racks/promenade-crowd.spl",
+   "about": "Everyone on one note.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-deckchairs",
+   "name": "PROMENADE DECKCHAIRS",
+   "path": "spl/racks/promenade-deckchairs.spl",
+   "about": "Wide striped strings, a long way out.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-fog",
+   "name": "PROMENADE FOG",
+   "path": "spl/racks/promenade-fog.spl",
+   "about": "Everything is a little further off than it was.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-gulls",
+   "name": "PROMENADE GULLS",
+   "path": "spl/racks/promenade-gulls.spl",
+   "about": "A cry, falling, and its answers.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-ices",
+   "name": "PROMENADE ICES",
+   "path": "spl/racks/promenade-ices.spl",
+   "about": "Small, cold, sweet, soon gone.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-lamps",
+   "name": "PROMENADE LAMPS",
+   "path": "spl/racks/promenade-lamps.spl",
+   "about": "They come on one by one along the front.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-organist",
+   "name": "PROMENADE ORGANIST",
+   "path": "spl/racks/promenade-organist.spl",
+   "about": "The bandstand organ, played by the one who also takes the money.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-penny",
+   "name": "PROMENADE PENNY",
+   "path": "spl/racks/promenade-penny.spl",
+   "about": "A machine with a handle: put one in and it plucks.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-pier",
+   "name": "PROMENADE PIER",
+   "path": "spl/racks/promenade-pier.spl",
+   "about": "A dark square under a slow filter, over deep water.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-railings",
+   "name": "PROMENADE RAILINGS",
+   "path": "spl/racks/promenade-railings.spl",
+   "about": "Going past them quickly.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-seasick",
+   "name": "PROMENADE SEASICK",
+   "path": "spl/racks/promenade-seasick.spl",
+   "about": "The pace is wrong and the stride is wrong.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-undertow",
+   "name": "PROMENADE UNDERTOW",
+   "path": "spl/racks/promenade-undertow.spl",
+   "about": "What the sea does after the tide has turned.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade-whistle",
+   "name": "PROMENADE WHISTLE",
+   "path": "spl/racks/promenade-whistle.spl",
+   "about": "The filter sings alone, and one friend whistles after it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "promenade",
+   "name": "PROMENADE",
+   "path": "spl/racks/promenade.spl",
+   "about": "One plain wave, and two friends who will not keep in step.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "quintet-bellows",
    "name": "QUINTET BELLOWS",
    "path": "spl/racks/quintet-bellows.spl",
@@ -3864,6 +4510,118 @@
    "icon": "T_OSC"
   },
   {
+   "id": "roundelay-canon",
+   "name": "ROUNDELAY CANON",
+   "path": "spl/racks/roundelay-canon.spl",
+   "about": "A round at two beats: the second sings what the first did a fifth up, the third an octave up.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-clapper",
+   "name": "ROUNDELAY CLAPPER",
+   "path": "spl/racks/roundelay-clapper.spl",
+   "about": "Each rung against the next at its own step: bells out of three plain waves.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-devourer",
+   "name": "ROUNDELAY DEVOURER",
+   "path": "spl/racks/roundelay-devourer.spl",
+   "about": "The ring closed and fed twice over: it eats its own tail.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-ferry",
+   "name": "ROUNDELAY FERRY",
+   "path": "spl/racks/roundelay-ferry.spl",
+   "about": "A bass and its two upper partials, the ring closed: it feeds itself.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-harmonium",
+   "name": "ROUNDELAY HARMONIUM",
+   "path": "spl/racks/roundelay-harmonium.spl",
+   "about": "Several keys, three to each: an octave and a twelfth over what is played.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-oneself",
+   "name": "ROUNDELAY ONESELF",
+   "path": "spl/racks/roundelay-oneself.spl",
+   "about": "A round at the unison: one line, and itself, and itself again.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-relay",
+   "name": "ROUNDELAY RELAY",
+   "path": "spl/racks/roundelay-relay.spl",
+   "about": "Each is heard only while the one before it is up, and the baton goes round every bar.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-rope",
+   "name": "ROUNDELAY ROPE",
+   "path": "spl/racks/roundelay-rope.spl",
+   "about": "One thick voice: three on a key, each bent by the last, and never quite together.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-spindle",
+   "name": "ROUNDELAY SPINDLE",
+   "path": "spl/racks/roundelay-spindle.spl",
+   "about": "The first bends the second hard, and the second folds the third: one string of cause.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-star",
+   "name": "ROUNDELAY STAR",
+   "path": "spl/racks/roundelay-star.spl",
+   "about": "Sevenths and ninths rung, folded and bent at once, once round in five beats.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-suspended",
+   "name": "ROUNDELAY SUSPENDED",
+   "path": "spl/racks/roundelay-suspended.spl",
+   "about": "Fourths, very slow to open, the folding carried round in thirty-two beats.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-tangle",
+   "name": "ROUNDELAY TANGLE",
+   "path": "spl/racks/roundelay-tangle.spl",
+   "about": "A round at half a beat, and each gates the next: a pattern nobody wrote.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-thirds",
+   "name": "ROUNDELAY THIRDS",
+   "path": "spl/racks/roundelay-thirds.spl",
+   "about": "Not tuned as whole numbers: what they do to one another beats and turns.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-trio",
+   "name": "ROUNDELAY TRIO",
+   "path": "spl/racks/roundelay-trio.spl",
+   "about": "Three clear voices that leave each other alone.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay-whisper-round",
+   "name": "ROUNDELAY WHISPER ROUND",
+   "path": "spl/racks/roundelay-whisper-round.spl",
+   "about": "A round in plain waves, quiet, an octave apart, at three beats.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "roundelay",
+   "name": "ROUNDELAY",
+   "path": "spl/racks/roundelay.spl",
+   "about": "A minor chord of three: each bends the next, and the bending goes round once in eight beats.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "sb-additive",
    "name": "K5",
    "path": "spl/racks/sb-additive.spl",
@@ -3969,6 +4727,230 @@
    "icon": "studioEast"
   },
   {
+   "id": "sextant-bottle-row",
+   "name": "SEXTANT BOTTLE ROW",
+   "path": "spl/racks/sextant-bottle-row.spl",
+   "about": "Air over the necks of bottles.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-broken-fridge",
+   "name": "SEXTANT BROKEN FRIDGE",
+   "path": "spl/racks/sextant-broken-fridge.spl",
+   "about": "It hums, and then it thinks better of it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-cellar-door",
+   "name": "SEXTANT CELLAR DOOR",
+   "path": "spl/racks/sextant-cellar-door.spl",
+   "about": "A drum the size of a door. Low keys are heavier.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-cold-bow",
+   "name": "SEXTANT COLD BOW",
+   "path": "spl/racks/sextant-cold-bow.spl",
+   "about": "A bow drawn slowly over glass.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-cutlery-tray",
+   "name": "SEXTANT CUTLERY TRAY",
+   "path": "spl/racks/sextant-cutlery-tray.spl",
+   "about": "The drawer, dropped.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-felt-upright",
+   "name": "SEXTANT FELT UPRIGHT",
+   "path": "spl/racks/sextant-felt-upright.spl",
+   "about": "A small piano with the lid shut.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-fog-signal",
+   "name": "SEXTANT FOG SIGNAL",
+   "path": "spl/racks/sextant-fog-signal.spl",
+   "about": "Low and patient. Hold one key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-harbour-bell",
+   "name": "SEXTANT HARBOUR BELL",
+   "path": "spl/racks/sextant-harbour-bell.spl",
+   "about": "A large bell across water. Give it room.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-hollow-log",
+   "name": "SEXTANT HOLLOW LOG",
+   "path": "spl/racks/sextant-hollow-log.spl",
+   "about": "A log, struck with a stick. High keys are shorter logs.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-ice-cubes",
+   "name": "SEXTANT ICE CUBES",
+   "path": "spl/racks/sextant-ice-cubes.spl",
+   "about": "A few high clinks, gone at once.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-kite-string",
+   "name": "SEXTANT KITE STRING",
+   "path": "spl/racks/sextant-kite-string.spl",
+   "about": "A tight pluck that buzzes as it goes.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-knuckle",
+   "name": "SEXTANT KNUCKLE",
+   "path": "spl/racks/sextant-knuckle.spl",
+   "about": "A knock with a note under it. Play it short.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-moths-at-a-lamp",
+   "name": "SEXTANT MOTHS AT A LAMP",
+   "path": "spl/racks/sextant-moths-at-a-lamp.spl",
+   "about": "Small wings, never twice in one place.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-night-tram",
+   "name": "SEXTANT NIGHT TRAM",
+   "path": "spl/racks/sextant-night-tram.spl",
+   "about": "A soft electric piano with a slow shake, for late chords.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-oak-bars",
+   "name": "SEXTANT OAK BARS",
+   "path": "spl/racks/sextant-oak-bars.spl",
+   "about": "Wooden bars under a soft stick.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-paper-choir",
+   "name": "SEXTANT PAPER CHOIR",
+   "path": "spl/racks/sextant-paper-choir.spl",
+   "about": "Voices cut out of paper: all breath, no words.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-reed-stove",
+   "name": "SEXTANT REED STOVE",
+   "path": "spl/racks/sextant-reed-stove.spl",
+   "about": "A small organ that wheezes, and is warm.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-ring-road",
+   "name": "SEXTANT RING ROAD",
+   "path": "spl/racks/sextant-ring-road.spl",
+   "about": "Traffic, bent round a note.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-rosin",
+   "name": "SEXTANT ROSIN",
+   "path": "spl/racks/sextant-rosin.spl",
+   "about": "One bow, close by, and rough at the start.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-rubber-boot",
+   "name": "SEXTANT RUBBER BOOT",
+   "path": "spl/racks/sextant-rubber-boot.spl",
+   "about": "A round bass with a squeak where it starts.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-slate",
+   "name": "SEXTANT SLATE",
+   "path": "spl/racks/sextant-slate.spl",
+   "about": "A hard, flat bass that stays as long as the key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-slow-satellite",
+   "name": "SEXTANT SLOW SATELLITE",
+   "path": "spl/racks/sextant-slow-satellite.spl",
+   "about": "It passes over for as long as you hold the key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-submarine",
+   "name": "SEXTANT SUBMARINE",
+   "path": "spl/racks/sextant-submarine.spl",
+   "about": "An octave down, and slow to surface.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-temple-bowl",
+   "name": "SEXTANT TEMPLE BOWL",
+   "path": "spl/racks/sextant-temple-bowl.spl",
+   "about": "It swells after it is struck, and beats slowly.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-thumb-tin",
+   "name": "SEXTANT THUMB TIN",
+   "path": "spl/racks/sextant-thumb-tin.spl",
+   "about": "Tongues of tin on a box, played with the thumbs.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-tin-carillon",
+   "name": "SEXTANT TIN CARILLON",
+   "path": "spl/racks/sextant-tin-carillon.spl",
+   "about": "Small bells with a dent in them.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-tin-horns",
+   "name": "SEXTANT TIN HORNS",
+   "path": "spl/racks/sextant-tin-horns.spl",
+   "about": "Horns from a toy band, playing in earnest.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-toy-clavier",
+   "name": "SEXTANT TOY CLAVIER",
+   "path": "spl/racks/sextant-toy-clavier.spl",
+   "about": "Short, bright and a little out of patience.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-wet-snare",
+   "name": "SEXTANT WET SNARE",
+   "path": "spl/racks/sextant-wet-snare.spl",
+   "about": "A snare in a tiled room.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-wide-meadow",
+   "name": "SEXTANT WIDE MEADOW",
+   "path": "spl/racks/sextant-wide-meadow.spl",
+   "about": "Slow strings with nobody near.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-wire-harp",
+   "name": "SEXTANT WIRE HARP",
+   "path": "spl/racks/sextant-wire-harp.spl",
+   "about": "Thin strings, plucked near the end.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant",
+   "name": "SEXTANT",
+   "path": "spl/racks/sextant.spl",
+   "about": "FM with six operators you push together and pull apart. Ask for more metal, more wood or more distance, or press New sound.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "silverfish-climb",
    "name": "SILVERFISH CLIMB",
    "path": "spl/racks/silverfish-climb.spl",
@@ -4018,10 +5000,682 @@
    "icon": "T_OSC"
   },
   {
+   "id": "snapper-bellows",
+   "name": "SNAPPER BELLOWS",
+   "path": "spl/racks/snapper-bellows.spl",
+   "about": "It breathes in as the bass goes out.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-glass",
+   "name": "SNAPPER GLASS",
+   "path": "spl/racks/snapper-glass.spl",
+   "about": "A small bell with a round foot.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-growl",
+   "name": "SNAPPER GROWL",
+   "path": "spl/racks/snapper-growl.spl",
+   "about": "A narrow mouth that opens on each note.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-gull",
+   "name": "SNAPPER GULL",
+   "path": "spl/racks/snapper-gull.spl",
+   "about": "Something over a harbour.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-kick",
+   "name": "SNAPPER KICK",
+   "path": "spl/racks/snapper-kick.spl",
+   "about": "A drum that is only a filter falling.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-shriek",
+   "name": "SNAPPER SHRIEK",
+   "path": "spl/racks/snapper-shriek.spl",
+   "about": "A lead that screams, and stops when it is pushed.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-storm",
+   "name": "SNAPPER STORM",
+   "path": "spl/racks/snapper-storm.spl",
+   "about": "Weather, with teeth.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-throat",
+   "name": "SNAPPER THROAT",
+   "path": "spl/racks/snapper-throat.spl",
+   "about": "Two peaks make a vowel; it says two of them.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-tin",
+   "name": "SNAPPER TIN",
+   "path": "spl/racks/snapper-tin.spl",
+   "about": "A tin lid, tuned by the keys.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-wire",
+   "name": "SNAPPER WIRE",
+   "path": "spl/racks/snapper-wire.spl",
+   "about": "Thin, bright and fast.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper-zip",
+   "name": "SNAPPER ZIP",
+   "path": "spl/racks/snapper-zip.spl",
+   "about": "A tight bass with a snap at its front.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "snapper",
+   "name": "SNAPPER",
+   "path": "spl/racks/snapper.spl",
+   "about": "A saw bass between two jaws.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-anvil",
+   "name": "SPINDRIFT ANVIL",
+   "path": "spl/racks/spindrift-anvil.spl",
+   "about": "Struck metal with a second comb a tritone and a bit away.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-bowed-bar",
+   "name": "SPINDRIFT BOWED BAR",
+   "path": "spl/racks/spindrift-bowed-bar.spl",
+   "about": "A stiff bar, bowed at its edge.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-choir-of-air",
+   "name": "SPINDRIFT CHOIR OF AIR",
+   "path": "spl/racks/spindrift-choir-of-air.spl",
+   "about": "The second comb is blown by the first, and by nothing else.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-flute",
+   "name": "SPINDRIFT FLUTE",
+   "path": "spl/racks/spindrift-flute.spl",
+   "about": "A pipe open at both ends: air first, then the note.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-kalimba",
+   "name": "SPINDRIFT KALIMBA",
+   "path": "spl/racks/spindrift-kalimba.spl",
+   "about": "A tongue of steel over a small box.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-plate",
+   "name": "SPINDRIFT PLATE",
+   "path": "spl/racks/spindrift-plate.spl",
+   "about": "One blow on a sheet of metal.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-rain-harp",
+   "name": "SPINDRIFT RAIN HARP",
+   "path": "spl/racks/spindrift-rain-harp.spl",
+   "about": "Sparks fall on strings.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-reed",
+   "name": "SPINDRIFT REED",
+   "path": "spl/racks/spindrift-reed.spl",
+   "about": "An impulse to each period: something buzzes at the mouth of it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-shipyard",
+   "name": "SPINDRIFT SHIPYARD",
+   "path": "spl/racks/spindrift-shipyard.spl",
+   "about": "Everything stiff, gripped and moved: hulls, and the wind in them.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-signal",
+   "name": "SPINDRIFT SIGNAL",
+   "path": "spl/racks/spindrift-signal.spl",
+   "about": "Sparks, a buzz and two combs that will not agree: weather with a pitch in it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-steam-bass",
+   "name": "SPINDRIFT STEAM BASS",
+   "path": "spl/racks/spindrift-steam-bass.spl",
+   "about": "A buzz and a hiss with a floor under them.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-stopped-pipe",
+   "name": "SPINDRIFT STOPPED PIPE",
+   "path": "spl/racks/spindrift-stopped-pipe.spl",
+   "about": "Every other tooth is out: hollow, and dark.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-tuned-drum",
+   "name": "SPINDRIFT TUNED DRUM",
+   "path": "spl/racks/spindrift-tuned-drum.spl",
+   "about": "A blow, a short ring, and a skin that drops.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-two-winds",
+   "name": "SPINDRIFT TWO WINDS",
+   "path": "spl/racks/spindrift-two-winds.spl",
+   "about": "Combs a semitone and a half apart, pulling at each other.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift-wet-glass",
+   "name": "SPINDRIFT WET GLASS",
+   "path": "spl/racks/spindrift-wet-glass.spl",
+   "about": "The noise takes hold as a finger does on a rim, and the glass sings.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "spindrift",
+   "name": "SPINDRIFT",
+   "path": "spl/racks/spindrift.spl",
+   "about": "Breath in two tuned combs an octave apart, each a little moved by the other.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "stellate-85",
    "name": "STELLATE 85",
    "path": "spl/racks/stellate-85.spl",
    "about": "The 8-bit studio, whole: a chip, FM, a voice that says what you type, and drums, with a piece of its own that plays along.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-bells",
+   "name": "TANDEM BELLS",
+   "path": "spl/racks/tandem-bells.spl",
+   "about": "A bicycle bell, and then several.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-cobbles",
+   "name": "TANDEM COBBLES",
+   "path": "spl/racks/tandem-cobbles.spl",
+   "about": "A rough road, at speed.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-downhill",
+   "name": "TANDEM DOWNHILL",
+   "path": "spl/racks/tandem-downhill.spl",
+   "about": "All the way, with the feet up.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-duet",
+   "name": "TANDEM DUET",
+   "path": "spl/racks/tandem-duet.spl",
+   "about": "Two voices, one lung.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-freewheel",
+   "name": "TANDEM FREEWHEEL",
+   "path": "spl/racks/tandem-freewheel.spl",
+   "about": "It ticks over, and never the same way.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-lamp",
+   "name": "TANDEM LAMP",
+   "path": "spl/racks/tandem-lamp.spl",
+   "about": "Hold low, and play over it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-picnic",
+   "name": "TANDEM PICNIC",
+   "path": "spl/racks/tandem-picnic.spl",
+   "about": "Light, and packed in a basket.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-puncture",
+   "name": "TANDEM PUNCTURE",
+   "path": "spl/racks/tandem-puncture.spl",
+   "about": "Air going out, with a pitch to it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-sprint",
+   "name": "TANDEM SPRINT",
+   "path": "spl/racks/tandem-sprint.spl",
+   "about": "Heads down.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-tunnel",
+   "name": "TANDEM TUNNEL",
+   "path": "spl/racks/tandem-tunnel.spl",
+   "about": "Twelve decibels, and an echo of a whistle.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem-uphill",
+   "name": "TANDEM UPHILL",
+   "path": "spl/racks/tandem-uphill.spl",
+   "about": "Sync, pulled up its hill by the envelope.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "tandem",
+   "name": "TANDEM",
+   "path": "spl/racks/tandem.spl",
+   "about": "Two riders, one filter: hold two keys.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-axe",
+   "name": "TAPROOT AXE",
+   "path": "spl/racks/taproot-axe.spl",
+   "about": "Quick work.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-burr",
+   "name": "TAPROOT BURR",
+   "path": "spl/racks/taproot-burr.spl",
+   "about": "It sticks to whatever it touches.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-clock",
+   "name": "TAPROOT CLOCK",
+   "path": "spl/racks/taproot-clock.spl",
+   "about": "For once, it adds up.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-fern",
+   "name": "TAPROOT FERN",
+   "path": "spl/racks/taproot-fern.spl",
+   "about": "A pattern that repeats at every size.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-ivy",
+   "name": "TAPROOT IVY",
+   "path": "spl/racks/taproot-ivy.spl",
+   "about": "Four rhythms at once, none of them four.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-monk",
+   "name": "TAPROOT MONK",
+   "path": "spl/racks/taproot-monk.spl",
+   "about": "The tune is in the divisions.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-moss",
+   "name": "TAPROOT MOSS",
+   "path": "spl/racks/taproot-moss.spl",
+   "about": "What is left when the note is taken away.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-oak",
+   "name": "TAPROOT OAK",
+   "path": "spl/racks/taproot-oak.spl",
+   "about": "One key, a chord that goes downwards.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-seedling",
+   "name": "TAPROOT SEEDLING",
+   "path": "spl/racks/taproot-seedling.spl",
+   "about": "Where to begin.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-well",
+   "name": "TAPROOT WELL",
+   "path": "spl/racks/taproot-well.spl",
+   "about": "A stone, and then a wait.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot-willow",
+   "name": "TAPROOT WILLOW",
+   "path": "spl/racks/taproot-willow.spl",
+   "about": "Long, slow, hanging down.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "taproot",
+   "name": "TAPROOT",
+   "path": "spl/racks/taproot.spl",
+   "about": "Hold a key, and it goes on working things out.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-anvil",
+   "name": "TRIPHAMMER ANVIL",
+   "path": "spl/racks/triphammer-anvil.spl",
+   "about": "Iron on iron.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-boiler",
+   "name": "TRIPHAMMER BOILER",
+   "path": "spl/racks/triphammer-boiler.spl",
+   "about": "Something large is under pressure.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-chain",
+   "name": "TRIPHAMMER CHAIN",
+   "path": "spl/racks/triphammer-chain.spl",
+   "about": "You strike; it decides how hard.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-coal",
+   "name": "TRIPHAMMER COAL",
+   "path": "spl/racks/triphammer-coal.spl",
+   "about": "Shovelled, not poured.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-drip",
+   "name": "TRIPHAMMER DRIP",
+   "path": "spl/racks/triphammer-drip.spl",
+   "about": "A tap in the forge.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-ghost",
+   "name": "TRIPHAMMER GHOST",
+   "path": "spl/racks/triphammer-ghost.spl",
+   "about": "The night shift.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-gong",
+   "name": "TRIPHAMMER GONG",
+   "path": "spl/racks/triphammer-gong.spl",
+   "about": "It takes its time.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-mill",
+   "name": "TRIPHAMMER MILL",
+   "path": "spl/racks/triphammer-mill.spl",
+   "about": "Round and round, in threes.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-nails",
+   "name": "TRIPHAMMER NAILS",
+   "path": "spl/racks/triphammer-nails.spl",
+   "about": "A box of them.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-rail",
+   "name": "TRIPHAMMER RAIL",
+   "path": "spl/racks/triphammer-rail.spl",
+   "about": "The seven-fifteen.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer-spark",
+   "name": "TRIPHAMMER SPARK",
+   "path": "spl/racks/triphammer-spark.spl",
+   "about": "What flies off.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "triphammer",
+   "name": "TRIPHAMMER",
+   "path": "spl/racks/triphammer.spl",
+   "about": "Hold a key: eight cams, one of them flat.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-conductor",
+   "name": "TURNSTILE CONDUCTOR",
+   "path": "spl/racks/turnstile-conductor.spl",
+   "about": "The slow oscillator opens the gate in time with itself.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-crush",
+   "name": "TURNSTILE CRUSH",
+   "path": "spl/racks/turnstile-crush.spl",
+   "about": "Too many in one gate: driven hard.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-exact",
+   "name": "TURNSTILE EXACT",
+   "path": "spl/racks/turnstile-exact.spl",
+   "about": "Four squares in fifths, clipped at the barrier.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-exit",
+   "name": "TURNSTILE EXIT",
+   "path": "spl/racks/turnstile-exit.spl",
+   "about": "Only way out: noise, one square and a door.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-ferry",
+   "name": "TURNSTILE FERRY",
+   "path": "spl/racks/turnstile-ferry.spl",
+   "about": "Brass from the far bank, all four at once.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-glide",
+   "name": "TURNSTILE GLIDE",
+   "path": "spl/racks/turnstile-glide.spl",
+   "about": "Four go to four new places, at one speed.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-hum",
+   "name": "TURNSTILE HUM",
+   "path": "spl/racks/turnstile-hum.spl",
+   "about": "What the machine does when nobody comes.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-late",
+   "name": "TURNSTILE LATE",
+   "path": "spl/racks/turnstile-late.spl",
+   "about": "The last train: a bass and three far lights.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-platform",
+   "name": "TURNSTILE PLATFORM",
+   "path": "spl/racks/turnstile-platform.spl",
+   "about": "A choir of four waiting for something: slow and grey.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-queue",
+   "name": "TURNSTILE QUEUE",
+   "path": "spl/racks/turnstile-queue.spl",
+   "about": "Held keys, each struck through the ones before: nobody pushes.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-season",
+   "name": "TURNSTILE SEASON",
+   "path": "spl/racks/turnstile-season.spl",
+   "about": "Four on one key: a ticket for everything.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-stile",
+   "name": "TURNSTILE STILE",
+   "path": "spl/racks/turnstile-stile.spl",
+   "about": "A wooden one, in a field: triangles, plucked.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-sync",
+   "name": "TURNSTILE SYNC",
+   "path": "spl/racks/turnstile-sync.spl",
+   "about": "Two starts again with one, and the wheel leans on both.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-turn",
+   "name": "TURNSTILE TURN",
+   "path": "spl/racks/turnstile-turn.spl",
+   "about": "Each key is one oscillator, and each oscillator is another colour.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile-whistle",
+   "name": "TURNSTILE WHISTLE",
+   "path": "spl/racks/turnstile-whistle.spl",
+   "about": "The gate itself sings, and the four push it about.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "turnstile",
+   "name": "TURNSTILE",
+   "path": "spl/racks/turnstile.spl",
+   "about": "A chord of four through one gate: every new key lets them all in again.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-bell",
+   "name": "VESPERS BELL",
+   "path": "spl/racks/vespers-bell.spl",
+   "about": "Plucked and left: the strings with a very short bow.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-both",
+   "name": "VESPERS BOTH",
+   "path": "spl/racks/vespers-both.spl",
+   "about": "Both choirs and the strings behind them: the whole building.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-canticle",
+   "name": "VESPERS CANTICLE",
+   "path": "spl/racks/vespers-canticle.spl",
+   "about": "One line, one evening.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-chant",
+   "name": "VESPERS CHANT",
+   "path": "spl/racks/vespers-chant.spl",
+   "about": "The shutters say ah, oh, oo, ee, with nobody there.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-compline",
+   "name": "VESPERS COMPLINE",
+   "path": "spl/racks/vespers-compline.spl",
+   "about": "Low voices with their hoods up.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-disco",
+   "name": "VESPERS DISCO",
+   "path": "spl/racks/vespers-disco.spl",
+   "about": "Strings that know where the camera is.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-drone",
+   "name": "VESPERS DRONE",
+   "path": "spl/racks/vespers-drone.spl",
+   "about": "Two low keys and the vowels turning over, slowly.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-fault",
+   "name": "VESPERS FAULT",
+   "path": "spl/racks/vespers-fault.spl",
+   "about": "The clock is not well: too much of everything that turns.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-glass",
+   "name": "VESPERS GLASS",
+   "path": "spl/racks/vespers-glass.spl",
+   "about": "The top ones only, and an octave of strings: frost.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-matins",
+   "name": "VESPERS MATINS",
+   "path": "spl/racks/vespers-matins.spl",
+   "about": "High voices, early, over almost nothing.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-mumble",
+   "name": "VESPERS MUMBLE",
+   "path": "spl/racks/vespers-mumble.spl",
+   "about": "The same, much too fast.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-reeds",
+   "name": "VESPERS REEDS",
+   "path": "spl/racks/vespers-reeds.spl",
+   "about": "Off the ensemble and close to: a harmonium with a cough.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-sermon",
+   "name": "VESPERS SERMON",
+   "path": "spl/racks/vespers-sermon.spl",
+   "about": "Something ought to be in MIC. Until it is, the shutters stand as they are left.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-slats",
+   "name": "VESPERS SLATS",
+   "path": "spl/racks/vespers-slats.spl",
+   "about": "Three shutters open and the rest shut: a hollow, wooden light.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers-tide",
+   "name": "VESPERS TIDE",
+   "path": "spl/racks/vespers-tide.spl",
+   "about": "Very slow both ways.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "vespers",
+   "name": "VESPERS",
+   "path": "spl/racks/vespers.spl",
+   "about": "Every key you have, bowed at once, going round and round.",
    "icon": "T_OSC"
   },
   {

@@ -1,0 +1,12 @@
+# VESPERS BELL
+# Run from an empty machine: node tools/spl.js ui/spl/racks/vespers-bell.spl
+# @icon T_OSC
+# @title Vespers Bell
+# @about Plucked and left: the strings with a very short bow.
+use "classics"
+
+track.select t=1
+vespers(rack("VESPERS BELL"), {strings16: 0, strings8: 0.7, strings4: 0.6, women: 0.25, attack: 0.002, let_go: 1.3, tone: 7000})
+patch.value key="gain" value=-1.60
+pattern.len value=32
+note.add notes=chords(60, [[0, 1, [0, 7]], [3, 1, [12]], [6, 1, [14]], [8, 1, [-3, 4]], [11, 1, [9]], [14, 1, [12]], [16, 1, [-5, 2]], [19, 1, [7]], [22, 1, [11]], [24, 1, [-7, 0]], [27, 1, [5]], [30, 1, [9]]])

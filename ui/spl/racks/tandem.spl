@@ -1,0 +1,12 @@
+# TANDEM: The machine as it comes: two saws and the ladder. Hold two keys and it is two notes.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/tandem.spl
+# @icon T_OSC
+# @title Tandem
+# @about Two riders, one filter: hold two keys.
+use "monos"
+
+track.select t=1
+tandem(rack("TANDEM"), {})
+patch.value key="gain" value=-0.20
+pattern.len value=16
+note.add notes=chords(48, [[0, 4, [0, 7]], [4, 2, [0, 10]], [6, 2, [0, 7]], [8, 4, [-4, 3]], [12, 4, [-2, 5]]])

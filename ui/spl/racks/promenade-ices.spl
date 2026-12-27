@@ -1,0 +1,12 @@
+# PROMENADE ICES
+# Run from an empty machine: node tools/spl.js ui/spl/racks/promenade-ices.spl
+# @icon T_OSC
+# @title Promenade Ices
+# @about Small, cold, sweet, soon gone.
+use "classics"
+
+track.select t=1
+promenade(rack("PROMENADE ICES"), {cutoff: 700, resonance: 0.25, env_amount: 0.36, attack: 0.001, decay: 0.35, sustain: 0, let_go: 0.35, sub: 0.2, octave: 2, touch: 0.7, walkers: 2, late: 6, stride: 1.2, pace: 0.8})
+patch.value key="gain" value=5.40
+pattern.len value=32
+note.add notes=chords(60, [[0, 1, [0]], [1, 1, [7]], [2, 1, [12]], [3, 1, [16]], [5, 1, [14]], [6, 1, [11]], [8, 1, [-3]], [9, 1, [4]], [10, 1, [12]], [11, 1, [16]], [13, 1, [19]], [14, 1, [16]], [16, 1, [-7]], [17, 1, [0]], [18, 1, [9]], [19, 1, [16]], [21, 1, [12]], [22, 1, [9]], [24, 1, [-5]], [25, 1, [2]], [26, 1, [11]], [27, 1, [17]], [29, 1, [14]], [30, 1, [11]]])

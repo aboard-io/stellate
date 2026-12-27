@@ -1,0 +1,16 @@
+# LOOKING GLASS (docs/CLONES.md): eight bits, a clock for each drum: two and four, then the toms.
+# About 13 seconds: "Two and four, 1982", then "Conga line", with the machine's first kit. Both are in its own book of beats.
+use "songs"
+song.init
+song.name value="LOOKING GLASS"
+song.bpm value=112
+tracks(1)
+drums(0, "LOOKING GLASS", "Glass machine kit", 100, [0, 0, 0])
+pattern.name value="TWO AND FOUR, 1982"
+drum.beat hits=[[0,0,{v: 118,a: 1}],[0,8,{v: 118,a: 1}],[0,10,{v: 100}],[1,4,{v: 118,a: 1}],[1,12,{v: 118,a: 1}],[3,0,{v: 100}],[3,2,{v: 100}],[3,4,{v: 100}],[3,6,{v: 100}],[3,8,{v: 100}],[3,10,{v: 100}],[3,12,{v: 100}],[3,14,{v: 100}],[2,4,{v: 118,a: 1}],[2,12,{v: 118,a: 1}]] len=16
+pattern.new
+pattern.name value="CONGA LINE"
+drum.beat hits=[[0,0,{v: 118,a: 1}],[0,3,{v: 100}],[0,6,{v: 100}],[0,8,{v: 118,a: 1}],[0,11,{v: 100}],[0,14,{v: 100}],[10,0,{v: 100}],[10,3,{v: 100}],[10,8,{v: 100}],[10,11,{v: 100}],[11,2,{v: 100}],[11,5,{v: 100}],[11,6,{v: 100}],[11,10,{v: 100}],[11,13,{v: 100}],[11,14,{v: 100}],[12,0,{v: 100}],[12,1,{v: 58}],[12,2,{v: 100}],[12,3,{v: 58}],[12,4,{v: 100}],[12,5,{v: 58}],[12,6,{v: 100}],[12,7,{v: 58}],[12,8,{v: 100}],[12,9,{v: 58}],[12,10,{v: 100}],[12,11,{v: 58}],[12,12,{v: 100}],[12,13,{v: 58}],[12,14,{v: 100}],[12,15,{v: 58}],[2,4,{v: 118,a: 1}],[2,12,{v: 118,a: 1}]] len=16 shuffle=8
+part(0, "TWO AND FOUR, 19", 3, [0])
+part(1, "CONGA LINE", 4, [1])
+section.select k=0

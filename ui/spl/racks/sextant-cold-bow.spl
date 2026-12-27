@@ -1,0 +1,10 @@
+# SEXTANT COLD BOW
+# Run from an empty machine: node tools/spl.js ui/spl/racks/sextant-cold-bow.spl
+# @icon T_OSC
+# @title Sextant Cold Bow
+# @about A bow drawn slowly over glass.
+use "classics"
+
+track.select t=1
+sextant(rack("SEXTANT COLD BOW"), "cold-bow", {})
+note.add notes=[{s: 0, n: 48, l: 15, v: 80}, {s: 0, n: 60, l: 7.5, v: 84}, {s: 0, n: 67, l: 15, v: 76}, {s: 8, n: 62, l: 7.5, v: 84}]

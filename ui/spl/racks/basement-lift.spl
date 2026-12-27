@@ -1,0 +1,12 @@
+# BASEMENT LIFT: The slow oscillator strikes the envelope, so a held key goes on by itself.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/basement-lift.spl
+# @icon T_OSC
+# @title Basement Lift
+# @about Hold a key and it repeats, until you let go.
+use "monos"
+
+track.select t=1
+basement(rack("BASEMENT LIFT"), {saw: 0.75, sub: 0.6, start: 2, rate: 8, lfo_wave: 1, cutoff: 500, resonance: 0.55, env: 0.45, decay: 0.11, sustain: 0, release: 0.05})
+patch.value key="gain" value=7.00
+pattern.len value=16
+note.add notes=acid(36, "0 - - - - - - - 3 - - - -2 - - -")

@@ -1,0 +1,12 @@
+# VESPERS GLASS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/vespers-glass.spl
+# @icon T_OSC
+# @title Vespers Glass
+# @about The top ones only, and an octave of strings: frost.
+use "classics"
+
+track.select t=1
+vespers(rack("VESPERS GLASS"), {strings16: 0, strings8: 0, strings4: 0.45, through: 0.6, shutter1: 0, shutter2: 0, shutter3: 0, shutter4: 0, shutter5: 0, shutter6: 0, shutter7: 0.4, shutter8: 0.8, shutter9: 1, shutter10: 1, tone: 11000, attack: 0.5, let_go: 2, ensemble: 1, ensemble_rate: 0.6})
+patch.value key="gain" value=-2.20
+pattern.len value=32
+note.add notes=chords(60, [[0, 8, [0, 7, 14]], [8, 8, [-1, 7, 11]], [16, 8, [-3, 4, 12]], [24, 8, [-7, 5, 9]]])

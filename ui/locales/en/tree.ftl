@@ -738,6 +738,9 @@ tree-aux = Aux
 # Track
 tree-aux-out = Aux out
 
+# Labs > Proof
+tree-axiom = Axiom
+
 # Loss
 tree-axis = Axis
 
@@ -833,6 +836,9 @@ tree-beat = Beat
 
 # Track > Sound > Filter > Envelope
 tree-beats = Beats
+
+# Labs > Proof
+tree-because = Because
 
 # Track > Sound > From a recording
 tree-begin-from-an-instrument = Begin from an instrument
@@ -1092,6 +1098,9 @@ tree-cakes = Cakes
 # Song > Io > Hw insert
 tree-calibrated = Calibrated
 
+# Labs > Frogs
+tree-calm = Calm
+
 # Picture > Motion
 tree-cam = Cam
 
@@ -1124,6 +1133,9 @@ tree-carry = Carry
 
 # Design
 tree-case = Case
+
+# Labs > Purl
+tree-cast = Cast
 
 # Choice for Guitar model
 tree-cavaquinho = Cavaquinho
@@ -2088,6 +2100,9 @@ tree-driver-speed = Driver speed
 # Labs
 tree-drones = Drones
 
+# Labs > Purl
+tree-drop = Drop
+
 # Track > Sound > Chip
 tree-drop-the-place = Drop the place
 
@@ -2829,6 +2844,9 @@ tree-fret = Fret
 # Choice for Guitar model
 tree-fretless = Fretless
 
+# Labs
+tree-frogs = Frogs
+
 # Track > Sound > Layer > Morph
 tree-from = From
 
@@ -3413,6 +3431,9 @@ tree-held-point = Held point
 
 # Choice for Wild model
 tree-helicopter = Helicopter
+
+# Labs > Frogs
+tree-heron = Heron
 
 # Track > Sound > Layer > Voice
 tree-hi = Hi
@@ -6033,7 +6054,7 @@ tree-new-wave-cube = New wave cube
 # Choice for video.channels.#.font
 tree-news = News
 
-# Studios > Course
+# Labs > Frogs
 tree-next = Next
 
 # Studios > Play
@@ -7857,6 +7878,9 @@ tree-program = Program
 # Design > Genre > Sec
 tree-progression = Progression
 
+# Labs
+tree-proof = Proof
+
 # Picture > Paint
 tree-protect = Protect
 
@@ -7910,6 +7934,9 @@ tree-pure = Pure
 
 # Track > Sound > Layer > Phrasing
 tree-pure-tuning = Pure tuning
+
+# Labs
+tree-purl = Purl
 
 # Track > Sound > Second filter
 tree-push = Push
@@ -9447,6 +9474,9 @@ tree-still = Still
 # A layer of the kind Wild
 tree-stir = Stir
 
+# Labs > Purl
+tree-stitch = Stitch
+
 # Labs
 tree-stoats = Stoats
 
@@ -9540,7 +9570,7 @@ tree-stretch-window = Stretch window
 # Picture > Generator > Variation
 tree-stride = Stride
 
-# Labs > West
+# Labs > Proof
 tree-strike = Strike
 
 # Labs > The Table
@@ -9635,6 +9665,9 @@ tree-supersaw = Supersaw
 
 # Choice for Hand model
 tree-surdo = Surdo
+
+# Labs > Tide
+tree-surge = Surge
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-surgical-eq = Surgical EQ
@@ -10055,6 +10088,9 @@ tree-tick = Tick
 
 # The effect VHS
 tree-ticks = Ticks
+
+# Labs
+tree-tide = Tide
 
 # Labs > The Table
 tree-tie = Tie

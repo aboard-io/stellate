@@ -1,0 +1,12 @@
+# ROUNDELAY FERRY
+# Run from an empty machine: node tools/spl.js ui/spl/racks/roundelay-ferry.spl
+# @icon T_OSC
+# @title Roundelay Ferry
+# @about A bass and its two upper partials, the ring closed: it feeds itself.
+use "complex"
+
+track.select t=1
+roundelay(rack("ROUNDELAY FERRY"), {play: 1, step1: 0, step2: 12, step3: 19, mod12: 0.2, mod23: 0.45, mod31: 0.5, round: 0.55, fold1: 0.4, fold2: 0.2, fold3: 0.1, level1: 0.9, level2: 0.45, level3: 0.2, attack: 0.003, decay: 0.5, sustain: 0.3, release: 0.12})
+patch.value key="gain" value=3.90
+pattern.len value=16
+note.add notes=acid(28, "0! . 0 . 7 . 10 0 . 0 12! . 10 . 7 3")

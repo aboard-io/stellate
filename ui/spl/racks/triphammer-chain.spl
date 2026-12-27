@@ -1,0 +1,12 @@
+# TRIPHAMMER CHAIN: The wheel still: each key trips the next cam, so the hand has the rhythm and the wheel the force.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/triphammer-chain.spl
+# @icon T_OSC
+# @title Triphammer Chain
+# @about You strike; it decides how hard.
+use "monos"
+
+track.select t=1
+triphammer(rack("TRIPHAMMER CHAIN"), {run: 0, freq1: 0, freq2: 12, vol2: 0.5, wave2: 1, cutoff: 600, resonance: 0.45, decay: 0.35, filter_env: 0.4, pitch3: 0, pitch6: 0, pitch7: 0, pitch8: 0, force1: 1, force2: 0.5, force3: 0.7, force4: 0.4})
+patch.value key="gain" value=6.20
+pattern.len value=16
+note.add notes=acid(48, "0 . 3 0 . 7 . 5 0 . 10 7 . 3 . -2")

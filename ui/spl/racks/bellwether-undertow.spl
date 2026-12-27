@@ -1,0 +1,12 @@
+# BELLWETHER UNDERTOW
+# Run from an empty machine: node tools/spl.js ui/spl/racks/bellwether-undertow.spl
+# @icon T_OSC
+# @title Bellwether Undertow
+# @about A bass whose free hand turns with the beat.
+use "complex"
+
+track.select t=1
+bellwether(rack("BELLWETHER UNDERTOW"), {cross: 0.35, timbre: 0.38, symmetry: 0.15, west: 0.4, west_ratio: 1, beat: 2, hand: 0, loose: 0, index: 0.3, ratio: 1, feedback: 0.1, bite: 0.3, rest: 0.3, attack: 0.002, decay: 0.5, sustain: 0.35, release: 0.12})
+patch.value key="gain" value=0.90
+pattern.len value=16
+note.add notes=acid(28, "0! . 0 12 . 0 10 . 0! . 3 0 . 15 12 10")
