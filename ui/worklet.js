@@ -31,9 +31,19 @@ if (typeof globalThis.performance === 'undefined') globalThis.performance = /** 
 const STARTS = /^(play|launchScene|settled)$/, AFTER = /^(stop|locate|transport|queuePattern)$/, WAITS = 2;
 const SWEEPS = 16; // (blocks: how long the engine takes to go, 45 ms)
 const TURN = { type: 'turn' }; // (one, always the same: process() makes nothing)
+/** With the sound asleep, as it is before the first press, no block comes to see the page's flag. The flag can wake this thread
+ *  itself, where the browser has waitAsync; and a wait that runs out is the pause between two steps. (What waits here must not be what
+ *  keeps the processor.) @param {WeakRef<S88Processor>} its @param {Int32Array | null} over */
+async function awaitEnd(its, over) {
+  const wait = /** @type {any} */ (Atomics).waitAsync;
+  if (!over || !wait) return;
+  await wait(over, 0, 0).value;
+  if (!Atomics.load(over, 0)) return; // (woken because this engine is done with, and its page stays)
+  while (its.deref()?.part()) await wait(over, 1, 0, 2).value;
+}
 class S88Processor extends AudioWorkletProcessor {
   /** @param {{ processorOptions: { program: WebAssembly.Module, rehearsal?: Rehearsal, over?: SharedArrayBuffer, memory?: number, turns?: boolean } }} options */
-  constructor(options) {
+  constructor({ processorOptions: said }) {
     super();
     /** @type {S88EngineModule | null} */
     this.m = null;
@@ -54,14 +64,14 @@ class S88Processor extends AudioWorkletProcessor {
     // word back (turns: this one's page does). One that is not played as it is made does them where it is
     this.owed = false; // (asked for, and not done yet)
     this.wall = 0;
-    this.turns = !!options.processorOptions.turns;
+    this.turns = !!said.turns;
     this.sweeps = 0;
     this.dust = /** @type {Uint8Array | null} */ (null);
     /** shared with the page: [the page is going, the engine is let go] */
-    this.over = options.processorOptions.over ? new Int32Array(options.processorOptions.over) : null;
-    this.awaitEnd();
+    this.over = said.over ? new Int32Array(said.over) : null;
+    void awaitEnd(new WeakRef(this), this.over);
     /** @type {(Rehearsal & { from: number, done: number, heard: Set<number> }) | null} */
-    this.rehearsal = options.processorOptions.rehearsal ? { ...options.processorOptions.rehearsal, from: 0, done: 0, heard: new Set() } : null;
+    this.rehearsal = said.rehearsal ? { ...said.rehearsal, from: 0, done: 0, heard: new Set() } : null;
     /** @type {WorkletTiming} */
     this.js = { ms: 0, peak: 0, late: 0, blocks: 0, slow: /** @type {{ cmd: string, ms: number } | null} */ (null) }; // (the whole process(): the engine, the copies, the status; since the last cpu call)
     // MIDI clock in (section 60, ui/clockin.js, loaded before this file): on, it leads the engine as a host's clock does
@@ -84,15 +94,15 @@ class S88Processor extends AudioWorkletProcessor {
     /** @type {ArrayBuffer[]} */
     this.tapTransfer = [];
     this.port.onmessage = e => {
-      if(e.data.type==='dispose'){this.letGo();if(this.over)Atomics.notify(this.over,0);this.port.close();return;}
+      if(e.data.type==='dispose'){this.letGo();if(this.over)Atomics.notify(this.over,0);return;}
       if(e.data.type==='turn'){this.owed=false;if(this.m)this.tidy();return;}
       if(this.m)try{this.take(e.data);}catch(x){/** @type {any} */ (globalThis).S88Faults?.post(this.port,x,'the engine\'s '+(e.data.cmd||e.data.type));throw x;}
       else this.waiting.push(e.data);
     };
-    globalThis.S88Engine.of(options.processorOptions.program, { print() {}, printErr() {} }).then(m => {
+    globalThis.S88Engine.of(said.program, { print() {}, printErr() {} }).then(m => {
       if(this.disposed)return;
       this.m = m;
-      if (options.processorOptions.memory) m._s88_heap_top?.(options.processorOptions.memory * 1048576);
+      if (said.memory) m._s88_heap_top?.(said.memory * 1048576);
       m._s88_init(sampleRate, 128);
       if (globalThis.S88Engine.pieces) this.pieces = globalThis.S88Engine.pieces(m);
       this.port.postMessage({ type: 'ready', sampleRate });
@@ -104,8 +114,10 @@ class S88Processor extends AudioWorkletProcessor {
   /** the engine and all its memory let go. Safari keeps the worklet of a page that is gone, with whatever it still holds */
   letGo() {
     this.disposed = true;
-    this.waiting = this.held = this.again = [];
-    this.m = this.pieces = null;
+    this.waiting = this.held = this.again = this.tapPool = this.tapTransfer = this.clockQ = [];
+    this.m = this.pieces = this.rehearsal = this.clock = this.tapSabHdr = this.tapSabData = null;
+    this.port.onmessage = null; // (with a listener, and open, it would keep this)
+    this.port.close();
   }
 
   /** short-lived memory asked for, so that the browser clears up now, while this thread still runs: what is let go is given back only
@@ -125,16 +137,6 @@ class S88Processor extends AudioWorkletProcessor {
     if (++this.sweeps < SWEEPS) return true;
     Atomics.store(over, 1, 1);
     return false;
-  }
-
-  /** With the sound asleep, as it is before the first press, no block comes to see the page's flag. The flag can wake this thread
-   *  itself, where the browser has waitAsync; and a wait that runs out is the pause between two steps */
-  async awaitEnd() {
-    const over = this.over, wait = /** @type {any} */ (Atomics).waitAsync;
-    if (!over || !wait) return;
-    await wait(over, 0, 0).value;
-    if (!Atomics.load(over, 0)) return; // (woken because this engine is done with, and its page stays)
-    while (this.part()) await wait(over, 1, 0, 2).value;
   }
 
   /** a string in the engine's memory (the caller frees it) @param {string} s */

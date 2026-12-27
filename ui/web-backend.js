@@ -169,7 +169,7 @@ function openSound(/** @type {AudioContextLatencyCategory | number} */ hint = bu
 const programs = async (/** @type {BaseAudioContext} */ ac) => {
   await ac.audioWorklet.addModule('faults.js').catch(() => {}); // (first: it tells what the rest let go of, and they work without it)
   await ac.audioWorklet.addModule('clockin.js?2'); // (MIDI clock in, section 60: the worklet reads it)
-  await ac.audioWorklet.addModule('worklet.js?20'); // (a changed file needs a new tag: tools/cache_tags.mjs)
+  await ac.audioWorklet.addModule('worklet.js?21'); // (a changed file needs a new tag: tools/cache_tags.mjs)
 };
 // The sound opened again with another buffer. A new engine is made beside the one that is heard and given all it holds; only then,
 // and only if nothing has sounded or been asked for meanwhile, is it the one that is heard. If anything goes wrong the old one goes on.
@@ -228,12 +228,14 @@ function farewell() {
   if ((ctx.state !== 'running' || unplugged) && !('waitAsync' in Atomics)) return;
   const from = performance.now();
   while (!Atomics.load(over, 1) && performance.now() - from < PARTING);
+  drop(/** @type {AudioWorkletNode} */ (node));
 }
 /** a node done with: its questions answered with null, so nothing waits on them for ever @param {AudioWorkletNode} n */
 function drop(n) {
   n.onprocessorerror = n.port.onmessage = null;
   try { n.disconnect(); } catch (e) { /* not connected */ }
   n.port.postMessage({ type: 'dispose' });
+  n.port.close(); // (what was said is still heard)
   for (const [id, p] of pending) if (p.owner === n) { pending.delete(id); p.done(null); }
 }
 /** another engine is heard: the taps begin again, asked for by whoever watches (ui/bridge.js) */
