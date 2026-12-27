@@ -269,7 +269,8 @@ interface S88EditsApi {
   removeTrack(s: Song, i: number): Op[];
   duplicateTrack(s: Song, i: number): Op[];
   /** PLAYS INTO: the track whose instrument t plays (-1 its own), the tracks that play into t, why t cannot play into to, and the change */
-  tempoTo(s: Song, bpm: number, cell?: number): Op[];
+  tempoFactors(s: Pick<Song, 'bpm' | 'tempo'>): [number, number];
+  tempoTo(s: Pick<Song, 'bpm' | 'tempo' | 'sections'>, bpm: number, cell?: number | null, current?: Pick<Song, 'bpm' | 'tempo'>): Op[];
   playsInto(s: Song, t: number): number; handsOf(s: Song, t: number): number[]; whyNotInto(s: Song, t: number, to: number, set?: boolean): string; playInto(s: Song, t: number, to: number): Op[];
   moveTrack(s: Song, from: number, to: number): Op[];
   // track sounds

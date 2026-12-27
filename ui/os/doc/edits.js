@@ -104,12 +104,20 @@ const remapKeys = (s, map) => {
   } else if (Array.isArray(song.film?.scenes)) song.film.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ i) => route(sc, ['film','scenes',i]));
   return ops;
 };
-/** what gives the song another tempo at a cell (a sixteenth). Its tempo line keeps its shape, and all of it is faster or slower by as much
- * @param {Song} s @param {number} bpm @param {number} [cell] */
-E.tempoTo = (s, bpm, cell = 0) => {
-  const to = M().bpmIn(bpm), by = to / M().tempoAt(s, cell);
-  if (!s.tempo?.length) return [O.set(['bpm'], to)];
-  return [O.set(['bpm'], to), O.set(['tempo'], s.tempo.map((/** @type {any} */ p) => ({ ...p, bpm: Math.round(M().bpmIn(p.bpm * by) * 1000) / 1000 })))];
+/** Limit the factor once, so even the fastest and slowest points keep their proportions. */
+E.tempoFactors = s => {
+  const speeds = [s.bpm, ...(s.tempo || []).map(p => p.bpm)];
+  return [M().BPM_MIN / Math.min(...speeds), M().BPM_MAX / Math.max(...speeds)];
+};
+/** Scale from the start of a drag or a run of taps, against what the last move left in the song.
+ * A return to the starting value restores even digits beyond the usual precision. */
+E.tempoTo = (s, bpm, cell = 0, current = s) => {
+  const to = M().bpmIn(bpm);
+  if (!s.tempo?.length) return to === current.bpm ? [] : [O.set(['bpm'], to)];
+  const [lo, hi] = E.tempoFactors(s), by = Math.max(lo, Math.min(hi, to / M().tempoAt(s, cell)));
+  const scale = (/** @type {number} */ v) => by === 1 ? v : Math.round(v * by * 1000) / 1000;
+  const base = scale(s.bpm), points = by === 1 ? s.tempo : s.tempo.map(p => ({ ...p, bpm: scale(p.bpm) }));
+  return base === current.bpm && O.equal(points, current.tempo) ? [] : [O.set(['bpm'], base), O.set(['tempo'], points)];
 };
 // ======================================================================= PLAYS INTO: several tracks on one track's instrument
 // (src/stellate88/Hands.cpp says what is shared.) One step only: the track named plays its own instrument, so there

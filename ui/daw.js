@@ -129,7 +129,7 @@ const play = () => {
   else {
     // (with the loop on, a song that stands outside it begins at its start)
     const r = TR.loop.on && TR.range();
-    if (r && (at < r.from || at >= r.to)) goBar(r.from);
+    if (r && (stopped() < r.from || stopped() >= r.to)) goBar(r.from);
     C.exec('transport.play', { on: true });
   }
   paintBar();
@@ -139,7 +139,6 @@ const goBar = bar => {
   const s = E.sectionAt(S(), bar);
   if (!s) return;
   A.U.arrange.at = s.k;
-  at = bar;
   C.exec('transport.locate', { bar });
 };
 /** a scene going round, from the next bar, or at once when stopped. Straight to the engine: what is launched is not an edit, so it is no step of undo */
@@ -149,7 +148,7 @@ A.captureLoop = () => U.loop && S().sections[U.k] ? {
 } : null;
 const loopHere = () => { const i = E.sceneIndex(S(), S().sections[U.k].scene); if (i >= 0) goRound(i); };
 let from = 0; // (the bar a part going round began)
-let at = 0;
+const stopped = () => A.U.arrange.stopBar ?? 0;
 const heard = (t, n, v = 95, ms = 260) => C.exec('keys.hear', { t, notes: [n], vel: Math.round(v), ms });
 const homeNote = tr => { const all = tr.patterns.flatMap(p => p.notes.map(n => n.n)).sort((a, b) => a - b); return all.length ? all[all.length >> 1] : (n => M.octave(M.song, tr)?.near(n) ?? n)(roleOf(tr) === 'bass' ? 38 : 62); };
 
@@ -161,26 +160,46 @@ const tempoWay = {
   to: f => { const [a, b, even] = leg(p => p[0] >= f), x = (f - a[0]) / (b[0] - a[0]); return even ? a[1] + (b[1] - a[1]) * x : a[1] * (b[1] / a[1]) ** x; },
   from: v => { const [a, b, even] = leg(p => p[1] >= v); return a[0] + (b[0] - a[0]) * (even ? (v - a[1]) / (b[1] - a[1]) : Math.log(v / a[1]) / Math.log(b[1] / a[1])); }
 };
-const g0 = () => playing() ? barNow() : at;
-/** the tempo where the song is: its own, or its tempo line's */
-const tempoNow = () => M.tempoAt(S(), g0() * 16);
+const tempoNow = () => M.tempoAt(S(), A.tempoCell());
 /** as it is said: a point's to the hundredth, and on the way from one to the next a whole number */
-const tempoText = (v = tempoNow()) => String((S().tempo || []).some(p => Math.abs(p.bpm - v) < 1e-6) || !S().tempo?.length ? Math.round(v * 100) / 100 : Math.round(v));
-/** a hand on the tempo: all of a drag is reckoned from the song as it was when it began, so that nothing is rounded twice */
-let was = null;
-const holdTempo = id => { was = { id, song: S(), cell: g0() * 16 }; return M.tempoAt(was.song, was.cell); };
-const putTempo = (x, id) => { if (was?.id !== id) holdTempo(id); edit(x === M.tempoAt(was.song, was.cell) ? [O.set(['bpm'], was.song.bpm), O.set(['tempo'], was.song.tempo)] : window.S88Edits.tempoTo(was.song, x, was.cell), 'TEMPO', id); seen(); };
-/** the number in the bar: dragged up and down, or pressed for its menu */
-const tempoNumber = (...inside) => window.S88Plain.number({ 'data-k': 'tempo-menu', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': msg('app-tempo') + ', ' + Units.bpm(+tempoText()),
-  min: M.BPM_MIN, max: M.BPM_MAX, value: holdTempo, set: putTempo, open: e => tempoMenu(e.currentTarget), done: () => { was = null; paint(); } }, ...inside);
+const tempoText = (v = tempoNow()) => String(Math.abs(S().bpm - v) < 1e-6 || S().tempo?.some(p => Math.abs(p.bpm - v) < 1e-6) ? Math.round(v * 100) / 100 : Math.round(v));
+const tempoLabel = text => msg('app-tempo') + ', ' + Units.bpm(+text);
+// Only a pointer has a starting song. A key or typed number always edits the current playhead.
+let was = null, speed = null, followTempo = null;
+const grabTempo = id => {
+  was = { id, song: S(), cell: A.tempoCell() };
+  return M.tempoAt(was.song, was.cell);
+};
+const doneTempo = () => { was = null; if (!P.typing) { followTempo?.(tempoNow()); paint(); } };
+const putTempo = (x, id) => {
+  const { song, cell } = was?.id === id ? was : { song: S(), cell: A.tempoCell() };
+  edit(E.tempoTo(song, x, cell, S()), 'TEMPO', id);
+  seen();
+  followTempo?.(M.tempoAt(S(), cell));
+};
+/** the number in the bar: dragged up or right, or pressed for its menu */
+const tempoNumber = (number, unit) => {
+  speed = number;
+  return P.number({ 'data-k': 'tempo-menu', 'data-held': '', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': tempoLabel(number.textContent),
+    min: M.BPM_MIN, max: M.BPM_MAX, value: grabTempo, set: putTempo, open: e => tempoMenu(e.currentTarget), done: doneTempo }, number, unit);
+};
 const tempoMenu = el => {
-  const line = window.S88Plain.range({ id: 'bpm', song: 'bpm', label: msg('app-tempo'), min: M.BPM_MIN, max: M.BPM_MAX, step: 1, arrow: 1, fine: 0.1, curve: tempoWay, value: tempoNow(), format: Units.bpm,
+  const line = P.range({ id: 'bpm', song: 'bpm', label: msg('app-tempo'), min: M.BPM_MIN, max: M.BPM_MAX, step: 1, arrow: 1, fine: 0.1, curve: tempoWay, value: tempoNow(), format: Units.bpm,
     parse: s => { const n = window.S88Typed.measure(s.replace(/(\d),(\d{3})(?!\d)/, '$1$2')).n; if (n == null || n < M.BPM_MIN || n > M.BPM_MAX) { say(msg('tap-range', { min: M.BPM_MIN, max: M.BPM_MAX })); return NaN; } return n; },
-    set: (x, id) => { putTempo(x, id); fits(); }, done: () => { was = null; paint(); } });
-  const by = (m, sign, label) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'tempo' + m, 'aria-label': label, title: label, onclick: () => { act('tempo.here', { value: tempoNow() * m, bar: g0() }); line.sees(tempoNow()); fits(); } }, sign);
-  const half = by(0.5, '\u00f72', msg('tempo-half')), twice = by(2, '\u00d72', msg('tempo-twice')), fits = () => { half.disabled = tempoNow() / 2 < M.BPM_MIN; twice.disabled = tempoNow() * 2 > M.BPM_MAX; }; fits();
+    grab: grabTempo, set: putTempo, done: doneTempo });
+  const by = (m, sign, label) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'tempo' + m, 'aria-label': label, title: label, onclick: () => { act('tempo.here', { value: tempoNow() * m }); sync(tempoNow()); } }, sign);
+  const half = by(0.5, '\u00f72', msg('tempo-half')), twice = by(2, '\u00d72', msg('tempo-twice'));
+  let checked;
+  const sync = value => {
+    if (value !== line.stands()) line.sees(value, !!was);
+    if (checked === S()) return;
+    checked = S();
+    const [lo, hi] = E.tempoFactors(S());
+    half.disabled = lo > 0.5; twice.disabled = hi < 2;
+  };
   const swing = window.S88Plain.range({ id: 'swing', song: 'swing', label: msg('app-swing'), min: 50, max: 75, def: 50, value: S().swing || 50, format: x => Units.percent(x), set: set(['swing'], 'SWING'), done: paint });
-  menu(el, [h('div', { class: 'tempos' }, half, line, twice, swing), S().tempo?.length > 0 && h('p', { class: 'tempo-line' }, msg('tempo-line-too')), ...window.S88Performance.tempoItems()], { label: msg('app-tempo') });
+  menu(el, [h('div', { class: 'tempos' }, half, line, twice, swing), S().tempo?.length > 0 && h('p', { class: 'tempo-line' }, msg('tempo-line-too')), ...window.S88Performance.tempoItems()], { label: msg('app-tempo'), closed: () => { followTempo = null; if (line.classList.contains('turning')) window.S88Hold.cancel(); } });
+  followTempo = sync; sync(tempoNow());
 };
 /** the way to the shelf of rhythms, scales and tunings (ui/room-theory.js), at the end of a menu */
 const theoryDoor = (kind, label) => (LENT && LENT.enter ? ['-', { label, go: () => { window.S88Rooms.theoryAt = kind; LENT.enter('room:theory'); } }] : []);
@@ -191,7 +210,7 @@ const exportSong = async o => { try { say(msg('daw-making-the-file')); const r =
 /** another song in place of this one. entry: the one under Songs, Yours that it is saved in */
 const open = (song, name, entry) => { if (playing()) C.exec('transport.stop'); if (!A.setSong({ ...song, id: M.newId() }, name, { label: 'OPEN' })) { paint(); return false; } if (entry) L.setEntry(S().id, entry, S().name); Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); Object.assign(TR.loop, { from: 0, to: 0, on: false }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
 /** back to bar 1, once the engine has stopped */
-const home = () => { if (playing()) return; at = from = 0; A.U.arrange.stopBar = null; C.exec('transport.locate', { bar: 0 }); };
+const home = () => { if (playing()) return; from = 0; A.U.arrange.stopBar = null; C.exec('transport.locate', { bar: 0 }); };
 const songMenu = el => menu(el, window.S88DawFiles.items(LENT, el), { label: msg('daw-song') });
 const ask = (el, label, value, done, max = 16) => { const i = h('input', { class: 'pl-in', 'aria-label': label, value, maxlength: max }); const f = h('form', { style: { padding: '8px', display: 'flex', gap: '8px' }, onsubmit: e => { e.preventDefault(); const v = i.value.trim(); closeMenu(); if (v) done(v); } }, i, h('button', { class: 'pl-b' }, msg('app-save'))); menu(el, [f], { label }); i.select(); };
 const blank = () => { const s = window.S88Schema.migrate(M.initSong(4)); const rec = (kind, name) => { const l = L.loadPresets(kind) || []; return O.clone(Lib.named(l, name) || l[1] || l[0]); };
@@ -653,13 +672,18 @@ function clockOf({ steps, bpm, metre }) {
   }
 }
 /** where the song is, on the display: the bar and beat, and the time since its start */
-let timed = { song: null, map: null };
+let timed = { song: null, map: null }, shownTempo = {};
 function clock(b) {
   if (inHand) return clockOf(inHand);
   // (a sixteenth is said as soon as it is there: what is added is less than a sound can tell)
   const n = Math.floor(b * 16 + 1e-4), text = [Math.floor(n / 16) + 1, Math.floor(n / 4) % 4 + 1, n % 4 + 1].join('.'), e = $('.pos'), c = $('.clock');
-  const speed = $('.lcd [data-k="tempo-menu"] b');
-  if (speed) { const said = tempoText(M.tempoAt(S(), b * 16)); if (speed.textContent !== said) speed.textContent = said; }
+  const cell = A.tempoCell();
+  if (shownTempo.song !== S() || shownTempo.cell !== cell || shownTempo.speed !== speed || shownTempo.typing !== P.typing) {
+    shownTempo = { song: S(), cell, speed, typing: P.typing };
+    const v = M.tempoAt(S(), cell), said = tempoText(v);
+    if (speed?.isConnected && speed.textContent !== said) { speed.textContent = said; speed.parentElement.setAttribute('aria-label', tempoLabel(said)); }
+    if (!was && !P.typing) followTempo?.(v);
+  }
   if (text !== lastPos || e && !e.textContent) { lastPos = text; if (e) e.textContent = text; }
   if (!c) return;
   if (timed.song !== S()) timed = { song: S(), map: M.tempoMap(S()) };
@@ -670,18 +694,19 @@ let lastBar = -1, moved = -9999; addEventListener('wheel', () => { moved = perfo
 let line = null, lastPos = '', wasOn = false, wasWait = false;
 /** Where it is and how loud: the clocks, the meters and the playhead. Each frame, and at once where the page is made again, or they
  *  would be empty until the next one */
-function seen(on = playing(), b = on ? barNow() : at) {
+function seen(on = playing(), b = on ? barNow() : stopped()) {
   if (!line?.isConnected) line = $('.surface .head2');
-  const secs = on && (U.loop || U.view === 'remix') ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b;
+  const secs = on && M.transport.mode === 'PATTERN' ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b;
   clock(b); TR.frame();
   if (line) line.style.transform = `translateX(${Math.max(1, clamp(U.view === 'arrange' ? secs : b, 0, bars()) * U.ppb)}px)`;
   return secs;
 }
 function frame() {
-  requestAnimationFrame(frame); const on = playing(), b = on ? barNow() : at; if (on) at = b;
+  requestAnimationFrame(frame); const on = playing(), b = on ? barNow() : stopped();
   if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); const { run } = window.S88Faults; run(X.drawFrame, on ? b : 0); run(window.S88Controls.follow); run(window.S88ModelPictures.tick); run(N.tick); // (a fault in one is told, and the others and the clocks go on)
   if (on !== wasOn) { wasOn = on; if (!on) X.rest(); if (!P.dragging) paint(); }
   const secs = seen(on, b);
+  if (on) A.U.arrange.stopBar = secs;
   if (on && !P.dragging && U.view === 'arrange' && line && b - lastBar > 0.5 | b < lastBar) { lastBar = b; const v = line.closest('.surface'), hd = v.querySelector('.left').offsetWidth, x = secs * U.ppb; if (v.scrollWidth > v.clientWidth + 4 && performance.now() - moved > 3000 && (x < v.scrollLeft || x > v.scrollLeft + v.clientWidth - hd - 20)) v.scrollLeft = Math.max(0, x - 30); }
   if (!U.shut) { const X = (M.status && M.status.mix) || {}; for (const e of document.querySelectorAll('.gr')) { const k = e.dataset.gr, v = on ? Math.abs((k === 'bus' ? X.bus : (X.dyn || [])[k]) || 0) : 0; for (const i of e.children) i.classList.toggle('on', v >= i.dataset.db); } }
   if (U.view === 'remix' && on && U.live) { const wait = b < U.live.due; if (wasWait && !wait) paint(); wasWait = wait;
@@ -723,6 +748,9 @@ async function openPage() {
   Z = window.S88DawParts({ get TR() { return TR; }, U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon });
   N = window.S88DawNotes({ U, nice, color, act, play, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });
   X = window.S88DawRows({ get TR() { return TR; }, U, wideOf, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, padsOf, K });
+  Doc.listeners.push((why, ops) => {
+    if (was && (why === 'load' || why === 'undo' || why === 'redo' || ops.some(o => !o.path.length))) window.S88Hold.finish();
+  });
   document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded, more) => { if (more?.played) return heardMove(ops); if (more?.look) { paint(); return Face.follow(); } if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); Face.follow(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
   if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(() => X.plain(), 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));
   // (a singer's card may come after the page, or not at all)
@@ -749,7 +777,7 @@ const scriptStop = at => {
   menu(at, [{ label: msg('macro-stop'), go: () => ask(at, msg('script-name'), '', keep) },
     { label: msg('macro-cancel'), go: () => { C.exec('macro.cancel'); paint(); } }], { label: msg('macro-stop') });
 };
-const helpers = () => ({ get TR() { return TR; }, scriptStop, balance, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, tempoNumber, tempoText, tempoNow, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : at, seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, putEffect, effectMenu, sharedMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffects, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
+const helpers = () => ({ get TR() { return TR; }, scriptStop, balance, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, tempoNumber, tempoText, tempoNow, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : stopped(), seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, putEffect, effectMenu, sharedMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffects, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false, /** into a room, where the page has rooms */ enter: room => LENT && LENT.enter && LENT.enter(room) };
 })();

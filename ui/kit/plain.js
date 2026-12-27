@@ -64,7 +64,7 @@ function valued(e, o, show) {
     ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); try { e.setPointerCapture(ev.pointerId); } catch { /* (it is up already) */ }
     const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, far = q => Math.hypot(q.clientX - from.x, q.clientY - from.y) > 4;
     let moved = false; const move = q => { moved = moved || far(q); const n = o.at(q, from, lo, hi); put(n, id, true, n === from.v ? 0 : o.fine && q.shiftKey ? o.fine : step); };
-    const up = () => { root.S88Plain.dragging = false; paint(false); if (moved || v !== from.v || !o.pressed?.(from)) o.done && o.done(); };
+    const up = () => { root.S88Plain.dragging = false; paint(false); if (moved || v !== from.v || !o.pressed?.(from) || o.grab) o.done && o.done(); };
     // (a second finger takes it back, and so does the browser: ui/kit/hold.js. What it stands for is told its old value again: not all of
     // it is in the song, and to the song, which has it back already, that is no change and no step)
     const cancel = () => { moved = true; put(from.v, id, true, 0); up(); };
@@ -73,6 +73,7 @@ function valued(e, o, show) {
       const off = q => { for (const [k, f] of heard) e.removeEventListener(k, f); if (q.type === 'pointercancel') cancel(); else up(); };
       const heard = [['pointermove', move], ['pointerup', off], ['pointercancel', off]]; for (const [k, f] of heard) e.addEventListener(k, f);
     }
+    if (o.grab) from.v = v = o.grab(id);
     root.S88Plain.dragging = true; paint(true);
     if (o.jump) put(o.at(ev, from, lo, hi), id, true);
   };
@@ -107,42 +108,53 @@ function valued(e, o, show) {
  *  finely; a press opens what it has. o: min, max, step, value(gesture) as the hand comes down, set(v, gesture), open(event), done(), and what else the button is told */
 function number({ min, max, step = 1, px = 2, value, set, open, done, ...more }, ...inside) {
   let dragged = false;
-  const e = h('button', { type: 'button', ...more, onclick: ev => { if (dragged) { dragged = false; ev.preventDefault(); return; } open(ev); } }, ...inside);
+  const e = h('button', { type: 'button', ...more, onclick: ev => { if (dragged && ev.detail !== 0) { dragged = false; ev.preventDefault(); return; } open(ev); } }, ...inside);
   e.addEventListener('pointerdown', ev => {
     if (ev.button) return;
     dragged = false;
-    const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v: value(id) }; let on = false;
-    const over = () => { if (!on) return; e.classList.remove('turning'); root.S88Plain.dragging = false; done?.(); };
-    root.S88Hold.start(ev, { waits: true, end: over, cancel: () => { if (on) set(from.v, id); over(); },
+    const id = 'drag' + (++drags);
+    let first, offset = 0, last = 0;
+    const over = () => { e.classList.remove('turning'); root.S88Plain.dragging = false; done?.(); };
+    if (!root.S88Hold.start(ev, { waits: true, end: over, cancel: () => { if (dragged) set(first, id); over(); },
       move: q => {
-        const by = from.y - q.clientY + q.clientX - from.x;
-        if (!on && Math.abs(by) < 4) return;
-        if (!on) { on = dragged = root.S88Plain.dragging = true; e.classList.add('turning'); }
+        const by = ev.clientY - q.clientY + q.clientX - ev.clientX;
+        if (!dragged && Math.abs(by) < 4) return;
+        if (!dragged) { dragged = root.S88Plain.dragging = true; e.classList.add('turning'); }
+        // Long horizontal drags can cross the whole range. Shift affects only the next movement.
+        const distance = by + Math.sign(by) * Math.max(0, Math.abs(by) - 120) ** 2 / 60;
         const to = q.shiftKey ? step / 10 : step;
-        // (back where it began, it is what it was, to the last figure)
-        set(by ? clamp(+(Math.round((from.v + by * to / px) / to) * to).toFixed(6), min, max) : from.v, id);
-      } });
+        offset += (distance - last) * to / px; last = distance;
+        set(Math.abs(offset) < 1e-9 ? first : clamp(+(Math.round((first + offset) / to) * to).toFixed(6), min, max), id);
+      } })) return;
+    first = value(id);
   });
   return e;
 }
 /** WORDS IN WHICH AN LFO IS NAMED, as the page shows them: a small wave and its number stand for "LFO 1". The name is still there for a
  *  screen reader and a search. Text that names none comes back as it is */
 const LFO_WAVE = 'M1 6C3 1 5 1 7 6S11 11 13 6S17 1 19 6';
-let lfoName = null, lfoLang = '';
+let lfoName, lfoProbe;
 function lfos(text) {
   const L = root.S88L10n;
-  if (typeof text !== 'string' || !L || !/\d/.test(text)) return text;
-  if (!lfoName || lfoLang !== L.lang()) {
-    lfoLang = L.lang();
-    const [a, b = ''] = L.t('moving-wave', { index: 7 }).split('7'), safe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    lfoName = a.trim() || b.trim() ? new RegExp(`(^|[^\\p{L}\\d])(${safe(a)}(\\d+)${safe(b)})(?!\\d)`, 'gu') : /$^/g;
+  if (typeof text !== 'string' || !L || !/\p{Nd}/u.test(text)) return text;
+  // The catalog can arrive after the language changes. A source may have a literal 1,
+  // while the numbered wave uses Fluent's localized, directionally isolated number.
+  const probe = L.t('moving-wave', { index: 7 }) + '\n' + L.t('moving-src-wave-1');
+  if (probe !== lfoProbe) {
+    lfoProbe = probe;
+    const safe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const forms = probe.split('\n').flatMap(word => {
+      const [a, b] = word.split(/\u2068?\p{Nd}+\u2069?/u);
+      return b != null && (a.trim() || b.trim()) ? [safe(a) + '(?:\\u2068\\p{Nd}+\\u2069|\\p{Nd}+)' + safe(b)] : [];
+    });
+    lfoName = forms.length ? new RegExp(`(^|[^\\p{L}\\p{Nd}])(${[...new Set(forms)].join('|')})(?!\\p{Nd})`, 'gu') : /$^/g;
   }
   const out = []; let from = 0;
   for (const m of text.matchAll(lfoName)) {
     const at = m.index + m[1].length, svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     svg.setAttribute('viewBox', '0 0 20 12'); svg.setAttribute('aria-hidden', 'true'); line.setAttribute('d', LFO_WAVE); svg.append(line);
-    const [before, after] = m[2].split(m[3]);
-    out.push(text.slice(from, at), h('span', { class: 'lfo-n' }, svg, before && h('i', null, before), m[3], after && h('i', null, after)));
+    const [before, number, after] = m[2].split(/(\u2068?\p{Nd}+\u2069?)/u);
+    out.push(text.slice(from, at), h('span', { class: 'lfo-n' }, svg, before && h('i', null, before), number, after && h('i', null, after)));
     from = at + m[2].length;
   }
   return from ? [...out, text.slice(from)].filter(x => x !== '') : text;

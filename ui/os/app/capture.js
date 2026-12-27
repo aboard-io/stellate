@@ -7,6 +7,9 @@ let memory = [];
 const held = new Set(), pedal = new Set(), expression = new Map();
 const limit = 300000;
 let taps = [], run = 0, pad = null;
+// The first tap fixes the place on a ramp. Keep only the tempo data between beats.
+const lineOf = (/** @type {Song} */ { bpm, tempo, sections }) => ({ bpm, tempo, sections });
+let tapBase, tapCell, lastTempo;
 const tempo = ms => M.bpmIn(Math.round(60000 / ms));
 function tap() {
   const s = M.song;
@@ -15,18 +18,18 @@ function tap() {
   const period = (taps.at(-1) - taps[0]) / (taps.length - 1);
   // 300 BPM is 200 ms; anything faster is a double-hit, not a beat.
   if (gap < 195) return;
-  if (!taps.length || gap > 3100 || gap > 1.55 * period || gap < .6 * period) {
+  if (!taps.length || s.bpm !== lastTempo.bpm || s.tempo !== lastTempo.tempo || gap > 3100 || gap > 1.55 * period || gap < .6 * period) {
+    tapBase = lastTempo = lineOf(s); tapCell = A.tempoCell();
     taps = [now]; ++run; return;
   }
   taps.push(now);
   if (taps.length > 9) taps.shift();
   const bpm = tempo((now - taps[0]) / (taps.length - 1));
-  const points = s.tempo || [];
-  const at = M.heardSteps() || 0, here = M.tempoAt(s, at);
-  if (bpm === s.bpm && (!points.length || Math.round(here) === bpm)) return;
-  const ops = window.S88Edits.tempoTo(s, bpm, at);
+  const ops = E.tempoTo(tapBase, bpm, tapCell, s);
+  if (!ops.length) return;
   if (A.playing()) M.tappedBpm = bpm;
   D.dispatch(ops, { label:'Tap tempo', merge:'tap-' + run });
+  lastTempo = lineOf(M.song);
   M.flush();
 }
 function expire(list, now) {

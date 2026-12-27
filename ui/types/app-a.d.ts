@@ -799,6 +799,7 @@ interface S88AppApi {
   playStep(t: number): number | null;
   laneStep(t:number,lane?:Lane):number|null;
   playing(): boolean;
+  tempoCell(): number | null;
   playingScene(): number;
   presetOps(cx: PresetContext, rec: PickRec): Op[];
   /** THE LIBRARY: the factory's drum patterns and its genres' themes, the themes in the song's key and scale */

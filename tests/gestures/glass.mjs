@@ -19,8 +19,10 @@ class Thing extends Ears {
     const props = {}; this.style = { props, setProperty: (k, v) => { props[k] = v; }, getPropertyValue: k => props[k] ?? '' };
     const names = new Set(); this.classList = { add: (...n) => n.forEach(x => names.add(x)), remove: (...n) => n.forEach(x => names.delete(x)), contains: n => names.has(n), toggle: (n, on = !names.has(n)) => { if (on) names.add(n); else names.delete(n); return on; } }; }
   setAttribute(k, v) { this.attrs[k] = String(v); if (k === 'class') for (const n of String(v).split(/\s+/)) if (n) this.classList.add(n); if (k === 'value') this.value = String(v); if (k.startsWith('data-')) this.dataset[k.slice(5)] = String(v); }
+  removeAttribute(k) { delete this.attrs[k]; }
   getAttribute(k) { return this.attrs[k] ?? null; }
   append(...kids) { for (const k of kids) { this.childNodes.push(k); if (k instanceof Thing) { k.remove(); this.childNodes.includes(k) || this.childNodes.push(k); k.parentElement = this; } } }
+  prepend(k) { k.remove(); this.childNodes.unshift(k); k.parentElement = this; }
   remove() { const up = this.parentElement; if (!up) return; if (this.doc.activeElement === this) this.blur(); up.childNodes = up.childNodes.filter(k => k !== this); this.parentElement = null; }
   get firstChild() { return this.childNodes[0]; }
   get parentNode() { return this.parentElement; }
@@ -58,7 +60,7 @@ class Said { constructor(type, more) { Object.assign(this, { type, defaultPreven
 
 export function glass(files, more = {}) {
   const win = new Ears(), doc = new Ears(); let now = 1000, count = 0, timers = [];
-  doc.createElement = t => new Thing(t, doc); doc.createElementNS = (_, t) => new Thing(t, doc); doc.body = doc.documentElement = doc.activeElement = new Thing('body', doc);
+  doc.createElement = t => new Thing(t, doc); doc.createElementNS = (_, t) => new Thing(t, doc); doc.head = new Thing('head', doc); doc.body = doc.documentElement = doc.activeElement = new Thing('body', doc);
   doc.querySelector = s => doc.body.querySelector(s); doc.querySelectorAll = s => doc.body.querySelectorAll(s);
   doc.send = (to, e) => { e.target = to; const up = []; for (let x = to; x; x = x.parentElement) up.push(x); const hear = (x, capture) => { if (!e.stopped) { e.currentTarget = x; x.hear(e, capture); } };
     hear(win, true); hear(doc, true); for (const x of [...up].reverse()) if (x !== to) hear(x, true); hear(to); for (const x of up) if (x !== to) hear(x, false); hear(doc, false); hear(win, false); return e; };

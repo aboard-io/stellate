@@ -74,6 +74,8 @@ A.drum = () => A.tr().mode === 3;
 A.mono = () => { const m = A.tr().mode; return m === 1 || m === 2; };
  // (the core opens a page through the host)
 A.playing = () => !!(M.transport && M.transport.playing);
+// A stopped playhead is on the ruler. Patterns use the base tempo, independently of the ruler.
+A.tempoCell = () => !A.playing() ? (U.arrange.stopBar ?? 0) * 16 : M.transport.mode === 'PATTERN' ? null : M.heardSteps();
 A.playStep = t => {
   if (U.roll.editCell?.t === t && (M.status?.cur?.[t] ?? M.song.tracks[t]?.cur) !== U.roll.editCell.p) return null;
   const tr = M.song.tracks[t]; const ps = M.playSteps ? M.playSteps[t] : tr && /** @type {Track & { playStep?: number }} */ (tr).playStep; return A.playing() && ps != null && ps >= 0 ? ps : null; };
