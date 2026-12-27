@@ -35,7 +35,8 @@ async function shoot(type, width, height) {
     if (type==='FILTERLAB') {
       assert.ok(await lab.locator('.lab-front .rg b').filter({hasText:'Resonance'}).evaluate(e=>e.scrollWidth<=e.clientWidth));
       await lab.locator('.fs-grip[data-song$=".18"]').click();
-    } else await lab.locator('.lab-marks button').nth(1).click();
+    } else if (type==='LIMITLAB') await lab.locator('.lab-tabs button').filter({hasText:'B ·'}).click();
+    else await lab.locator('.lab-marks button').nth(1).click();
     await lab.locator('.lab-tabs [aria-pressed=true]').filter({hasText:'B ·'}).waitFor();
     for (const target of [lab.locator('.fs-grip:visible').first(),lab.locator('.lab-front .rg').first()]) {
       const from=await lab.locator('.lab-waves button').nth(2).boundingBox(), to=await target.boundingBox();
@@ -62,6 +63,6 @@ async function shoot(type, width, height) {
   finally { await p.close(); }
 }
 try {
-  for (const type of ['FUZZLAB','FILTERLAB']) for (const [w,h] of [[1440,900],[390,844]]) await shoot(type,w,h);
+  for (const type of ['FUZZLAB','FILTERLAB','LIMITLAB']) for (const [w,h] of [[1440,900],[390,844]]) await shoot(type,w,h);
   assert.deepEqual(errors,[]);
 } finally { await b.close(); }
