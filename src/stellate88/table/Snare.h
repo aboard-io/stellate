@@ -340,7 +340,8 @@ public:
             const float z = (sum + near.hum + near.buzz) * gain, a = std::fabs(z);
             out.l[0][i] = out.r[0][i] = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
         }
-        shell.settle(); change.settle();
+        // The tail threshold belongs to a simulation step, not a host block.
+        if (w.into+n==w.span) { shell.settle(); change.settle(); }
     }
     bool quiet() const override { for (const Due& d : due) if (d.at >= 0) return false; return !rings && !sides && wires.quiet() && shell.quiet() && change.quiet(); }
     int tell(float* to) const override { // (how often each stick has struck, how far the skin swings, how hard and where the last one fell; the lever, how far what it hears moves the skin, and how far the wires fly)

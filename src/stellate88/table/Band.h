@@ -28,6 +28,7 @@ public:
     void provision(double sr_) { sr = sr_; scatter.prepare(sr); fall = float(s88m::exp(-1 / (0.05 * sr))); }
     void clearWalls() {
         scatter.reset();
+        paths = 0; enclosure.on = false;
         floorLow[0] = floorLow[1] = low[0] = low[1] = 0;
         for (auto& a : wall) for (auto& b : a) for (Ear& e : b) e.fresh = true;
     }
@@ -113,33 +114,46 @@ public:
 
     // ---- the sound. At the beginning of a step: what can be heard where
     void look(World& w, const RoomIs& room, const Vec* mic) {
+        // Fit once, on load or an explicit room resize. A moving source
+        // changes its own delays, never the other instruments' walls.
+        if (room.on && (!enclosure.on || enclosure.w!=room.w || enclosure.d!=room.d || enclosure.h!=room.h)) {
+            enclosure = box = room;
+            auto include = [&](Vec q) {
+                box.w = std::max(box.w, 2 * (std::fabs(q.x) + 10));
+                box.d = std::max(box.d, 2 * (std::fabs(q.y) + 10));
+                box.h = std::max(box.h, q.z + 10);
+            };
+            include(mic[0]); include(mic[1]);
+            for (int j=0;j<w.things;++j) if (w.air[j].open) include(w.source(j));
+        }
+        box.walls = room.walls;
+        Some audible = 0, returning = 0, stands = 0;
+        for (int j=0;j<w.things;++j) {
+            const Air& a=w.air[j];
+            if (w.player[j].on) stands |= some(j);
+            if (a.open && top[j]>=LEAST) audible |= some(j);
+            // Even a quiet impulse must traverse the longest image path.
+            if (room.on && a.open && a.valid && a.still<a.valid && a.still<=uint32_t(.27*sr)+STEP) returning |= some(j);
+        }
+        if (paths==w.paths && heard==audible && reflected==returning && seated==stands) return;
+        paths=w.paths; heard=audible; reflected=returning; seated=stands;
         for (int i = 0; i < w.things; ++i) {
-            reach[i] = 0; aloud[i] = top[i] >= LEAST;
-            if (!w.put[i].kind) continue;
+            reach[i] = audible & ~some(i); aloud[i] = (audible >> i) & 1;
+            if (!reach[i] || !w.player[i].on || !w.put[i].kind) continue;
             const Vec me = w.source(i);
-            for (int j = 0; j < w.things; ++j) {
-                if (j == i || !w.air[j].open) continue;
-                const float cm = length(w.source(j) - me), g = Air::level(cm)*w.pass(w.source(j),me);
-                gain[i][j] = g; far[i][j] = w.air[j].delay(cm, sr);
-                if (top[j] * g < LEAST) continue;
-                if (w.player[i].on) ear[i][j].radiation.aim(w.put[j], me - w.source(j), cm, sr);
-                reach[i] |= tabletop::some(j);
+            for (int j = 0; j < w.things; ++j) if (reach[i] >> j & 1) {
+                const Vec from = w.source(j);
+                const float cm = length(from - me);
+                gain[i][j] = Air::level(cm)*w.pass(from,me);
+                far[i][j] = w.air[j].delay(cm,sr);
+                ear[i][j].radiation.aim(w.put[j],me-from,cm,sr);
             }
         }
         if (!room.on) return;
-        // One enclosure for all sources, even after shrinking the preset.
-        box = room;
-        auto include = [&](Vec q) {
-            box.w = std::max(box.w, 2 * (std::fabs(q.x) + 10));
-            box.d = std::max(box.d, 2 * (std::fabs(q.y) + 10));
-            box.h = std::max(box.h, q.z + 10);
-        };
-        include(mic[0]); include(mic[1]);
-        for (int j = 0; j < w.things; ++j) if (w.put[j].kind) include(w.source(j));
         const float x = box.w * .5f, y = box.d * .5f, h = box.h;
         for (int j = 0; j < w.things; ++j) {
-            echoes[j] = w.air[j].open && top[j] * std::max(.58f,WALLS[room.walls].back) * 0.2f >= LEAST;
-            if (!echoes[j]) continue;
+            echoes[j] = (returning >> j) & 1;
+            if (!echoes[j]) { for (auto& side : wall[j]) for (Ear& e : side) e.fresh = true; continue; }
             const Vec q = w.source(j);
             const Vec from[SIDES] = { { -2 * x - q.x, q.y, q.z }, { 2 * x - q.x, q.y, q.z }, { q.x, -2 * y - q.y, q.z }, { q.x, 2 * y - q.y, q.z }, { q.x, q.y, 2 * h - q.z }, { q.x, q.y, -q.z } };
             for (int k = 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m) {
@@ -199,8 +213,9 @@ public:
         const float want = room.pair();
         if (fresh) pairNow = want;
         float to[2][STEP] = {}, floor[2][STEP] = {};
-        for (int j = 0; j < w.things; ++j) for (int k = 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m)
-            if (echoes[j]) take(w, w.air[j], wall[j][k][m], k==5 ? floor[m] : to[m], n); else wall[j][k][m].fresh = true;
+        for (int j = 0; j < w.things; ++j) if (echoes[j])
+            for (int k = 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m)
+                take(w, w.air[j], wall[j][k][m], k==5 ? floor[m] : to[m], n);
         const float open = float(1 - s88m::exp(-6.2831853 * double(WALLS[room.walls].dull) / sr));
         scatter.set(box, open);
         const float floorOpen = float(1-s88m::exp(-6.2831853*(4300-3400*w.cloth)/sr));
@@ -231,7 +246,9 @@ private:
     }
     static void tell(World& w, int slot) { w.turn(slot); if (Thing* t = w.thing[slot]) t->held(w, w.player[slot].held()); }
 
-    RoomIs box;
+    RoomIs box, enclosure;
+    uint64_t paths = 0;
+    Some heard = 0, reflected = 0, seated = 0;
     Scatter scatter;
     double sr = 48000;
     float fall = 0.9996f, low[2] = {}, floorLow[2] = {}, nearNow = 1, pairNow = 1;
