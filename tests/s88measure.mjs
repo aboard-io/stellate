@@ -5,21 +5,19 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { banks } from './banks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ui = f => join(root, 'ui', f);
 const require = createRequire(import.meta.url);
 const S88Engine = require(ui('s88engine.js'));
 const wasmBinary = readFileSync(ui('s88engine.wasm'));
-const libJson = readFileSync(ui('samples.json'), 'utf8'), libBytes = readFileSync(ui('samples.wav'));
-const tw = readFileSync(ui('tables.wav')), tjs = readFileSync(ui('tables.json'), 'utf8');
 const sr = 48000, block = 128, secs = 10;
 
 const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
 m._s88_init(sr, block);
-{ const pj = str(libJson), pb = m._malloc(libBytes.length); m.HEAPU8.set(libBytes, pb); m._s88_load_library(pj, pb, libBytes.length); m._free(pj); m._free(pb); }
-{ const pj = str(tjs), pb = m._malloc(tw.length); m.HEAPU8.set(tw, pb); m._s88_load_tables(pj, pb, tw.length); m._free(pj); m._free(pb); }
+banks(m, S88Engine);
 const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
 
 const songs = ['river', 'acid-jam', 'band-acid-house', 'band-afrobeat', 'band-bossa', 'band-jazz', 'chant-beat', 'choir', 'euclid', 'trance-gate'];

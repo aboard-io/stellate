@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { banks } from './banks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ui = f => join(root, 'ui', f);
@@ -52,10 +53,8 @@ for (const [song, path] of songs) {
   const S88Engine = require(ui('s88engine.js'));
   const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
-  const load = (f, file) => { const j = str(readFileSync(ui(file + '.json'), 'utf8')), b = readFileSync(ui(file + '.wav')), p = m._malloc(b.length); m.HEAPU8.set(b, p); f(j, p, b.length); m._free(j); m._free(p); };
   m._s88_init(sr, block);
-  load(m._s88_load_library, 'samples');
-  load(m._s88_load_tables, 'tables');
+  banks(m, S88Engine); // (a piece at a time, as a page: the two do not fit whole in its 64 MB, and a table that is not there plays as a saw)
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
   call('setSong', readFileSync(path, 'utf8'));
   call('transport', { mode: 'PATTERN' });

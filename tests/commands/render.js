@@ -10,10 +10,10 @@ module.exports = (H, assert) => {
   const UI = path.join(__dirname, '..', '..', 'ui');
   // the engine off line, as ui/web-backend.js makes it in a browser
   const offline = async rate => {
-    const m = await require(path.join(UI, 's88engine.js'))({ wasmBinary: fs.readFileSync(path.join(UI, 's88engine.wasm')), print() {}, printErr() {} });
+    const S88Engine = require(path.join(UI, 's88engine.js')), m = await S88Engine({ wasmBinary: fs.readFileSync(path.join(UI, 's88engine.wasm')), print() {}, printErr() {} });
     const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
     m._s88_init(rate, 128);
-    for (const [fn, name] of [[m._s88_load_library, 'samples'], [m._s88_load_tables, 'tables']]) { const u = fs.readFileSync(path.join(UI, name + '.wav')), j = str(fs.readFileSync(path.join(UI, name + '.json'), 'utf8')), p = m._malloc(u.length); m.HEAPU8.set(u, p); fn(j, p, u.length); m._free(j); m._free(p); }
+    (await import('../banks.mjs')).banks(m, S88Engine);
     return { rate, call: (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = JSON.parse(m.UTF8ToString(m._s88_call(a, b))); m._free(a); m._free(b); return r; },
       process: n => { m._s88_process(n); const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2; return [m.HEAPF32.subarray(l, l + n), m.HEAPF32.subarray(r, r + n)]; },
       status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))), free() {} };

@@ -134,11 +134,10 @@ module.exports = (H, assert) => {
    * launched and played; the samples' RMS over SECS, both channels */
   const engineHears = async (song, scene, secs = 1.5) => {
     const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..', 'ui') + '/';
-    const m = await require(R + 's88engine.js')({ wasmBinary: fs.readFileSync(R + 's88engine.wasm'), print() {}, printErr() {} });
+    const S88Engine = require(R + 's88engine.js'), m = await S88Engine({ wasmBinary: fs.readFileSync(R + 's88engine.wasm'), print() {}, printErr() {} });
     m._s88_init(48000, 128);
     const str = x => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.stringToUTF8(x, q, n); return q; };
-    const load = (json, wav, f) => { const j = str(fs.readFileSync(R + json, 'utf8')), b = fs.readFileSync(R + wav), q = m._malloc(b.length); m.HEAPU8.set(b, q); f(j, q, b.length); m._free(j); m._free(q); };
-    load('samples.json', 'samples.wav', (j, q, n) => m._s88_load_library(j, q, n)); load('tables.json', 'tables.wav', (j, q, n) => m._s88_load_tables(j, q, n));
+    (await import('../banks.mjs')).banks(m, S88Engine);
     const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } };
     call('setSong', JSON.stringify(song)); call('launchScene', scene); call('play');
     let sum = 0, n = 0;
