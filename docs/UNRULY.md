@@ -5,10 +5,13 @@ notes. A track plays it in place of its own patterns while it runs. Nothing is w
 
 | | What goes on | What a hand does | What it is good for |
 |---|---|---|---|
-| **Frogs** | Each frog calls at its own pace, hears its neighbours and moves its call into a gap | Drag a frog: near ones take turns. Tap the water: a heron, and those near it fall quiet | Interlocking parts, hocket, drums that leave room for one another |
-| **Tide** | Waves run up a beach and sound each rock they pass, going up and coming back. The tide decides which rocks are reached; a second moon keeps it from repeating | Drag a rock along the beach (its place in the run), or up and down it: halfway is struck most, a low rock drowns at high water, a high one waits for a big wave. Tap the sea: a big wave | Arpeggios that swell and thin by themselves over many bars |
+| **Frogs** | Each frog calls at its own pace, hears its neighbours and moves its call into a gap | Drag a frog: near ones take turns. Pull the heron to the water, or tap the water: those near it fall quiet | Interlocking parts, hocket, drums that leave room for one another |
+| **Tide** | Waves run up a beach and sound each rock they pass, going up and coming back. The tide decides which rocks are reached; a second moon keeps it from repeating | Drag a rock along the beach (its place in the run), or up and down it: halfway is struck most, a low rock drowns at high water, a high one waits for a big wave. Pull the water's edge up, or tap the sea: a big wave | Arpeggios that swell and thin by themselves over many bars |
 | **Purl** | A tune is cast on, a note to a stitch, and each row works the row under it. A cable crosses two notes and comes home when the cable does | Tap a stitch twice for the next kind. Drag it down: dropped, a rest that runs until it is picked up | Variation that is strict, and comes round |
-| **Proof** | Line 1 is an axiom. Every other line follows from lines above it by a rule: backwards, upside down, its halves exchanged, two together. The last line is the first, shown | Drag the axiom. Tap a line: strike it out, say why, or rest it on another. All that rests on it changes, and nothing else | A theme and its development, eight or sixteen bars of it |
+| **Proof** | Line 1 is an axiom. Every other line follows from lines above it by a rule: backwards, upside down, its halves exchanged, two together. The last line is the first, shown | Tap a line and it opens. The axiom: drag its notes. Another: strike it out, say why, or rest it on another. All that rests on it changes, and nothing else | A theme and its development, eight or sixteen bars of it |
+
+Under each picture but Proof's are its notes. Those of what is chosen are lit; in Frogs and Tide a note that sounds is tied by a line to what sounds it. What can be
+dragged is blue. In Proof the lines are the notes.
 
 All four:
 
