@@ -24,6 +24,11 @@ async function at([width, height]) {
   const to = await page.evaluate(() => { const e = [...document.querySelectorAll('[data-mv=yes]')].find(e => /^Sweep/.test(e.getAttribute('aria-label') || '') && e.getClientRects().length), r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await mouse.move(...to, { steps: 8 }); await rest(200); await shot('carried'); await mouse.up(); await rest(); if (!await routes()) { const one = page.locator('.pl-pop button').first(); if (await one.count()) await one.click(); await rest(); } assert.equal(await routes(), 1, 'the rod moves it'); await page.keyboard.press('Escape');
 
+  // (and on the bar of a track with no machine of its own, whose sound it moves too)
+  const rodThere = () => page.evaluate(() => [...document.querySelectorAll('.mvbar [data-k="mover.30"]')].some(e => e.style.display !== 'none')); // (a phone has the whole bar folded there)
+  await page.evaluate(() => { S88App.U.track = 0; S88Surface.page.g.U.t = 0; S88Surface.page.g.paint(); }); await rest(700); assert(await page.evaluate(() => !S88.song.tracks[0].host), 'a track beside it'); assert(await rodThere(), 'the rod is there for it');
+  await page.evaluate(t => { S88App.U.track = t; S88Surface.page.g.U.t = t; S88Surface.page.g.paint(); }, t); await rest();
+
   f = await face('bellows'); await f.click('[data-k=plays]'); await rest(200); await f.locator('.pl-pop button').nth(1).click(); await page.waitForFunction(t => S88.song.tracks.length === t + 2, t, { timeout: 15000 });
   await page.waitForFunction(() => { const e = document.querySelector('.finder input, .finder [role=searchbox], input[placeholder^=Replace]'); if (!e || !e.getClientRects().length) return false; const r = e.getBoundingClientRect(), on = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return on && (on === e || on.contains(e) || e.contains(on)); }, null, { timeout: 15000 }); await rest(600); await shot('library');
   assert.equal(await page.evaluate(t => S88.song.tracks[t].host.state.parts.find(q => q.kind === 'bellows').voice, t), t + 1, 'the part plays the new track'); await page.close();

@@ -77,6 +77,15 @@ async function at([width, height]) {
   console.log(width, 'of samples', JSON.stringify(loud), sample); assert(loud[1].includes('samples') && loud[0] > 0.002, 'the sampled instrument sounds');
   await part('play').click(); await rest();
 
+  // ---- a plate has one box: a second is not carried, and it is said why
+  await run('use', { value: 'tune' }); await whole(); const were = (await state()).parts.length, boxes = await part('tray-box').boundingBox();
+  const mid = await p.locator('.fh-stage').boundingBox(); await mouse.move(boxes.x + boxes.width / 2, boxes.y + boxes.height / 2); await mouse.down();
+  await mouse.move(mid.x + mid.width / 2, mid.y + mid.height * 0.7, { steps: 8 }); await rest(80); await mouse.up(); await rest(); assert.equal((await state()).parts.length, were, 'no second box');
+  // ---- the lines between the steps are seen
+  const h3 = (await state()).parts.find(q => q.kind === 'hammer').id; await whole(); await mouse.click(...await on(...await cap(h3))); await rest();
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.fh .lp-step')).borderRightWidth), '1px', 'the steps have lines');
+  await shut();
+
   // (last: it goes to the library)
   await run('use', { value: 'tune' }); await whole(); const h2 = (await state()).parts.find(q => q.kind === 'hammer').id, n = await tracks();
   await mouse.click(...await on(...await cap(h2))); await rest(); await part('plays').scrollIntoViewIfNeeded(); await part('plays').click(); await rest(200);
