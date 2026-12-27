@@ -323,7 +323,7 @@ function build(M) {
   // on: it was cut from the section before it, that had so many bars; grown: it was put after the end, for a clip (cells.js)
   S.section = obj({ on: int(1, 256, 1), grown: bit(0), picture: nul(any(null)), entrance: nul(any(null)), scene: str(16, 's1'), bars: int(1, 256, 4), repeat: int(1, 64, 1), pc: arr(int(-1, 15, -1), 0, maxT), transition: nul(S.transition) }, { req: ['scene', 'bars'] });
   const fx = obj({ type: oneOf(M.FX_TYPES, 'OFF'), p: arr(num(0, 100, 50), 4, 4), ret: num(0, 100, 70), sync: bit(0), div: int(0, 12, 0), feed: num(0, 100, 0), boost: num(0, 24, 0) }); // feed: into the next slot of the chain (3.1). boost: dB more on the return
-  const table = obj({ name: str(24, 'USER 1'), frames: arr(str(400, ''), 1, 64), dims: arr(int(1, 4, 1), 3, 3),
+  const table = obj({ name: str(24, 'USER 1'), frames: arr(str(400, ''), 1, 64), dims: arr(int(1, 64, 1), 3, 3),
     design: int(-1, 63, -1) }); // (section 49, VOICE DESIGN: the voice design it was printed from, song.micro's; -1 none, drawn)
   // the VSE-88's video (docs/STELLATE88.md 43.5; missing: no picture): four channels, each a voice of the video chip
   // A saved generator carries its own picture settings. The layer owns the mix and placement.

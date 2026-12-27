@@ -34,8 +34,8 @@ interface SampleGroup {
   /** its first sample, and the one nearest middle C (the preview's) */
   first: number; best: number; user: boolean; idx: number[];
 }
-/** a wavetable set as the pickers list them */
-interface TableSetView { name: string; rom: boolean; frames: Float32Array[]; dims?: number[]; cube?: boolean; user?: { name: string; frames: string[]; dims?: number[] } }
+/** a wave cube as the pickers list them */
+interface TableSetView { name: string; cat?: string; rom: boolean; frames: Float32Array[]; dims?: number[]; cube?: boolean; user?: { name: string; frames: string[]; dims?: number[] } }
 /** a sound driver's table and the whole driver (patch.drv, ui/os/app/driver.js) */
 interface DriverTable { ops: number; rows: { t: number; c: number; m: number; v: number; f: number; r: number }[] }
 interface Driver {
@@ -128,12 +128,12 @@ interface S88DefsApi {
   normalize<S extends RawSong | null | undefined>(s: S): S;
   frameToB64(f: ArrayLike<number>): string;
   b64ToFrame(b: string): Float32Array;
-  /** the ROM's wavetable sets */
-  romTables(): { name: string; frames: Float32Array[] }[];
+  /** the ROM's wave cubes */
+  romTables(): { name: string; cat?: string; dims?: number[]; frames: Float32Array[] }[];
   /** the ROM's sets made from model.js's tables, before tables.json arrives */
   _rom?: { name: string; frames: Float32Array[] }[];
   /** the ROM's sets and the song's drawn ones */
-  tableSets(song: { tables?: { name: string; frames: string[] }[] }): TableSetView[];
+  tableSets(song: { tables?: { name: string; frames: string[]; dims?: number[] }[] }): TableSetView[];
   // set by ui/os/app/driver.js
   DRV_RATES: string[];
   newDriver(): Driver;

@@ -518,5 +518,5 @@ place
 
 ## Related topics
 
-- [Cubes](../cubes.md)
+- [Wave cubes](../cubes.md)
 - [Modulation](../modulation.md)

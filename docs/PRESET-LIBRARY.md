@@ -27,7 +27,6 @@ The words after the comma are fixed:
 | synth | Plain synthesis, named for what it is like |
 | sung, spoken | The singer or the reader: type the words |
 | built | Parts joined at their ports ([INSTRUMENT.md](INSTRUMENT.md)) |
-| neural | A whole NEURON sound |
 
 `node tools/library.js` checks all of it: names, places, tags, that each name is used once, and that a preset saying "model" or "6-op" has such an operator. `tools/presets.js` runs the same check and stops on a
 fault, so a preset that breaks the rule cannot be written.
@@ -38,7 +37,7 @@ A track has one kind of sound: NEURON, CUBE, SAMPLE, AUDIO, STUDIO or VOICE. The
 and the menu beside them has that kind's sounds only. The rule is in [`ui/sound-kinds.js`](../ui/sound-kinds.js), under
 THE RULE, and nowhere else:
 
-- A sound is filed by its loudest source. Waves, cubes, phase distortion and vector sounds are CUBE, a recording that notes
+- A sound is filed by its loudest source. Wave cubes, phase distortion and vector sounds are CUBE, a recording that notes
   play is SAMPLE, and one that says words is VOICE.
 - Every other source is worked out by a model or a formula, and is NEURON: the physical models, FM, grains, noise.
 - Four mixed voices are NEURON whatever is in them.
@@ -60,7 +59,7 @@ A preset has a shelf, a family (`cat`) and a group. The one list of places is
 | Kits | Init, Drums (acoustic, electronic, percussion, chip) |
 | Effects | Init, Space, Echo, Modulation, Drive, Dynamics, Filter, Pitch, Rhythm, Wear, Chains |
 | Phrases | Grooves, Mangles |
-| Parts | Operators, Neural parts, Waves, Recordings, Racks, Effect circuits, Aging machines |
+| Parts | Operators, NEURON voices, Recordings, Racks, Effect circuits, Aging machines |
 
 The family is the instrument or the job. How a sound is made is never a place in the tree: the old FM6, FM4, S84, CHIP and
 SAMPLED categories are now the word after the comma, or a tag. Chip sounds keep a group in Synth because they are an idiom
@@ -72,7 +71,7 @@ A tag says what the place cannot. Some are given by hand, some are read from the
 
 | About | Tags |
 |---|---|
-| Engine (read) | analog, wavetable, fm, physical, sampled, additive, spectral, formant, chaos, vector, built, sung, neural, chip |
+| Engine (read) | analog, cube, fm, physical, sampled, additive, spectral, formant, chaos, vector, built, sung, neuron, chip |
 | Character | bright, dark, slow, long, heavy (measured), soft, wide, growl, noise |
 | Playing | held, short, legato, glide, slide, chord, harmony, arpeggio, drone, accent |
 | Articulation | hammer, mallet, pick, finger, slap, mute, palm-mute, arco, pizzicato, tremolo, breath, swell, vibrato |

@@ -12,9 +12,11 @@ const H = need('./headless').boot();
 await H.ready;
 const l10n = need('../ui/lib/l10n');
 need('../ui/doc-search');
+need('../ui/music-labels');
 need('../ui/library-families');
 need('../ui/sound-kinds');
 need('../ui/audition.js');
+need('../ui/browse-hear');
 need('../ui/browse');
 const { S88C: graph, S88LibraryFamilies: folders, S88Library: library } = globalThis;
 
@@ -198,6 +200,14 @@ assert.deepEqual(ids('lib/songs/@factory'), songs.map(d => 'lib/songs/song:' + d
 assert.equal(all.get('lib/sounds').names[1], 'Modelled instruments');
 assert(all.get('lib/sounds/@models').names.includes('Bowed strings'));
 assert(all.get('lib/sounds/@bowed').names.includes('Violin, model'));
+const waveFolders = ids('lib/sounds/@wave-cubes');
+const cubes = waveFolders.flatMap(ids);
+for (const item of library.items().filter(i => i.kind === 'waves' || i.family === 'Wave cubes')) {
+  assert(cubes.includes('lib/sounds/' + item.id), item.id);
+  assert(browse.search('wavetable').some(e => e.id === item.id), item.id);
+}
+assert(all.get('lib/sounds/@wave-cubes/Analog').names.includes('Saw'));
+assert(all.get('lib/sounds/@wave-cubes/Analog').names.includes('Analog cube'));
 const shelf = id => browse.shelves.find(s => s.id === id);
 assert.deepEqual(ids('lib/genres'), shelf('genres').families.map(f => 'lib/genres/@' + f.id));
 for (const f of shelf('effects').families) {
@@ -360,7 +370,7 @@ assert.equal(src.place('patches:flute-model'), 'lib/sounds/patches:flute-model')
 assert.equal(src.place('sounds.drum-kits'), 'lib/sounds/@kits');
 // What has moved to a shelf of its own is still found by its old address.
 assert.equal(src.place('lib/studios/rack:model-d'), 'lib/racks/rack:model-d');
-assert.equal(src.place('lib/sounds/waves:saw'), 'lib/parts/waves:saw');
+assert.equal(src.place('lib/sounds/waves:saw'), 'lib/sounds/waves:saw');
 assert.equal(src.place('lib/effects/wear:tape'), 'lib/effects/aging:tape');
 const tracks = [{ mode: 3 }, { mode: 0 }, { mode: 0 }];
 const flute = src.entry(src.place('patches:flute-model'));
@@ -439,12 +449,11 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   }
   const sounds = await see('lib/sounds');
   if (size.w === 390) {
-    const lines = marks(sounds, 'lib/sounds/@wavetable').filter(o => o.role === 'face');
+    const lines = marks(sounds, 'lib/sounds/@wave-cubes').filter(o => o.role === 'face');
     assert(lines.length);
-    if (lines[1]) assert.equal(lines[0].text.at(-1), '-'); // (a broken word has its hyphen)
-    assert.equal(lines.map(l => l.text).join('').replace('-', ''), 'Wavetable');
+    assert.equal(lines.map(l => l.text).join('').replace(/[- ]/g, ''), 'Wavecubes');
   } else {
-    for (const id of ['models', 'neural', 'kits'])
+    for (const id of ['models', 'neuron', 'kits'])
       assert(marks(sounds, 'lib/sounds/@' + id).some(o => o.role === 'note'), id);
   }
   await see('lib/genres');

@@ -1144,9 +1144,29 @@ folder-modulation = Modulation
 # Commands for settings that change over time.
 folder-movement = Automation
 folder-music-theory-lessons = Music theory lessons
-folder-neural-cubes = Neural cubes
-# Pieces a neural sound is built from.
-folder-neural-parts = Neural parts
+folder-wave-cubes = Wave cubes
+wave-family-analog = Analog
+wave-family-organ = Organ
+wave-family-piano = Piano
+wave-family-vowels = Vowels
+wave-family-digital = Digital
+wave-family-fm = FM
+wave-family-harmonics = Harmonics
+wave-family-noise = Noise
+wave-family-guitar = Guitar
+wave-family-bass = Bass
+wave-family-winds = Winds
+wave-family-brass = Brass
+wave-family-strings = Strings
+wave-family-bells = Bells
+wave-family-recordings = Recordings
+wave-family-lfo = LFO
+wave-family-song = Song
+wave-add-row = Add a row on { $axis }
+wave-free = Free
+wave-row-hint = Drag across to move along X
+# Starting points for a NEURON voice.
+folder-neuron-voices = NEURON voices
 # Commands that write notes.
 folder-notes = Notes
 folder-whole-instruments = Whole instruments
@@ -1190,8 +1210,6 @@ folder-video = Video
 folder-voice = Voice
 # Singing sounds.
 folder-voices = Voices
-folder-waves = Waves
-folder-wavetable = Wavetable
 # Effects that make a sound old: tape, vinyl.
 folder-wear = Wear
 folder-wipes-and-mirrors = Wipes and mirrors
@@ -1770,7 +1788,7 @@ moves-up-and-back = Up and back
 # A wave of a sound can also move a layer of the video. setting: such as zoom.
 moves-video = Video { $index }, { $setting }
 moves-wave = LFO
-moves-which-cube = Cube
+moves-which-cube = Wave cube
 moves-with-each-note = New with each note
 
 ## Moving
@@ -4814,7 +4832,7 @@ sound-kinds-racks-and-studios-each-with-a = Racks and studios, each with a page 
 sound-kinds-recordings-and-sound-files-on-the = Recordings and sound files on the timeline. The notes stay, and wait
 sound-kinds-recordings-played-by-the-notes = Recordings played by the notes
 sound-kinds-singers-and-speakers-for-the-words = Singers and speakers, for the words of the track
-sound-kinds-waves-and-cubes-of-waves-to = Waves, and cubes of waves to move through
+sound-kinds-waves-and-cubes-of-waves-to = Move through a wave cube
 
 ## Pictures
 

@@ -462,7 +462,7 @@ note.add notes=chords(48, [[0, 14, [0, 7, 15]]])
 song.tracks[2].patterns[0].notes length: was 0, now 3
 ```
 
-See also: [`quintet`](lib-classics.md#quintet), [`cube.wander`](cmd-op.md#cube-wander).
+See also: [`quintet`](lib-classics.md#quintet), [`cube.wander`](cmd-table.md#cube-wander).
 
 ## orrery_movers
 

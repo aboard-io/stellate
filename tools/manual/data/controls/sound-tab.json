@@ -175,9 +175,9 @@
   },
   {
    "part": "A voice, More: a set of waves",
-   "name": "Wave set",
+   "name": "Wave cube",
    "range": "Text",
-   "about": "Names the set of waves. [Wavetables](ref/ref-wavetables.md) lists them."
+   "about": "Names the set of waves. [Wave cubes](ref/ref-wavetables.md) lists them."
   },
   {
    "part": "A voice, More: a set of waves",

@@ -320,7 +320,7 @@
    "needs": "an AUDIO track with a clip, and fewer than 16 recorded cubes in the song. The sound needs a pitch",
    "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.cube\nsay song.cubes[0].dims",
    "see": [
-    "table.cube",
+    "cube.capture",
     "cubes",
     "cube.try"
    ]

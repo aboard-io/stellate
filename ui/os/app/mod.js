@@ -42,7 +42,7 @@ const dimsOfSet = (/** @type {TableSetView | undefined} */ s) => s ? (A.tableDim
 const hasY = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => dimsOfSet(sets()[setAt(lfoOf(c, a).table)])[1] > 1;
 const frameArt = (/** @type {ArrayLike<number> | undefined} */ f) => (/** @type {number} */ p) => f && f.length ? Math.max(-1, Math.min(1, +f[Math.min(f.length - 1, Math.floor(p * f.length))] || 0)) : 0;
 // where a CUBE LFO stands, as a picture that runs (docs/HIG.md 9)
-const cubeArt = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const L = lfoOf(c, a); return (/** @type {number} */ p, /** @type {number} */ t) => M.cubeAt(L.table || 'LFO SHAPES', L.pos || 0, L.posY || 0, p + t * 0.5); };
+const cubeArt = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const L = lfoOf(c, a), set = sets().find(q => q.name === L.table); return (/** @type {number} */ p, /** @type {number} */ t) => M.cubeAt(set || 'LFO SHAPES', L.pos || 0, L.posY || 0, p + t * 0.5, L.posZ || 0); };
 const divOf = (/** @type {Partial<Lfo>} */ L) => L.div != null ? L.div : M.lfoDivOfSync ? M.lfoDivOfSync((L.sync || 0) | 0) : 0;
 // DRAWN's steps: as drawn, or (none drawn yet) the old drawn curve at 16 steps
 const stepsOf = (/** @type {Partial<Lfo>} */ L) => Array.isArray(L.steps) && L.steps.length ? L.steps.slice() : Array.from({ length: 16 }, (_, i) => Math.round(M.lfoShapeAt(11, (i + 0.5) / 16, { steps: [] }) * 100));
@@ -109,20 +109,20 @@ C.defs('mod', [
       also: (c, a, v) => { const pl = M.lfoPlace(v | 0); return pl < 0 ? [] : ['table', 'pos', 'posY'].map((key, q) => O.set(PP(c).concat('lfo', a.k, key), [/** @type {any} */ ('LFO SHAPES'), M.lfoPlacePos(pl), 0][q])); } }), // (a closed form: the point at its place)
     gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, M.LFO_SHAPES.length) }) },
   // CUBE (docs/CUBE.md): the set the LFO reads its shape from (kept by name), and where it stands along the set's X and Y
-  { id: 'lfo.table', args: { k: 'int' }, label: "THE LFO'S SET", short: 'SET', noIcon: 'a choice', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }],
-    tip: 'The set of waves the LFO moves between, LFO SHAPES or any other',
+  { id: 'lfo.table', args: { k: 'int' }, label: 'LFO wave cube', short: 'Wave cube', whyNot: 'Choose a shape with a place in a wave cube', noIcon: 'a choice', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }],
+    tip: 'Choose the wave cube that gives the LFO its shape',
     value: lfoV('table', { choices: () => sets().map(s => ({ label: s.name, art: frameArt(s.frames[0]) })), show: setAt, unshow: (/** @type {number} */ i) => (sets()[i | 0] || { name: 'LFO SHAPES' }).name,
       map: (/** @type {unknown} */ v) => typeof v === 'number' ? (sets()[v | 0] || { name: 'LFO SHAPES' }).name : String(v), also: (c, a, v) => toPlace(c, a, +(lfoOf(c, a).pos || 0), String(v)) }),
     gen: (c, r) => ({ k: 0, value: rnd(r, sets().length) }) },
-  { id: 'lfo.pos', args: { k: 'int' }, label: 'LFO SHAPE POSITION', short: 'SHAPE', noIcon: 'a slider', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }], art: cubeArt,
+  { id: 'lfo.pos', args: { k: 'int' }, label: 'LFO shape position', whyNot: 'Choose a shape with a place in a wave cube', short: 'SHAPE', noIcon: 'a slider', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }], art: cubeArt,
     tip: (c, a) => 'Where LFO ' + ((a.k | 0) + 1) + ' stands in its cube, on a shape or blended between two',
     // (already that place's shape: a value rounded near it is that place, so going there again changes nothing, no undo step)
     value: lfoV('pos', { min: 0, max: 127, def: 0, also: toPlace, map: (/** @type {unknown} */ v, /** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const q = typeof v === 'number' ? placeAt(c, a, v) : -1; return q >= 0 && (lfoOf(c, a).shape | 0) === M.LFO_PLACE_SHAPES[q] ? M.lfoPlacePos(q) : v; } }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
-  { id: 'lfo.posY', args: { k: 'int' }, label: 'LFO SHAPE Y', short: 'Y', noIcon: 'a slider', when: (c, a) => isCube(c, a) && hasY(c, a), art: cubeArt,
+  { id: 'lfo.posY', args: { k: 'int' }, label: 'LFO shape Y', whyNot: 'Choose a wave cube that uses Y', short: 'Y', noIcon: 'a slider', when: (c, a) => isCube(c, a) && hasY(c, a), art: cubeArt,
     needs: (c) => ['lfo.table', { k: 0, value: Math.max(0, sets().findIndex(s => dimsOfSet(s)[1] > 1)) }],
     tip: "Where the LFO stands along its set's second side, for a set that has one",
     value: lfoV('posY', { min: 0, max: 127, def: 0 }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
-  { id: 'lfo.posZ', args: { k: 'int' }, label: 'LFO SHAPE Z', short: 'Z', noIcon: 'a slider', when: (c, a) => isCube(c, a) && dimsOfSet(sets()[setAt(lfoOf(c, a).table)])[2] > 1, whyNot: 'Its set has no third side', art: cubeArt,
+  { id: 'lfo.posZ', args: { k: 'int' }, label: 'LFO shape Z', short: 'Z', noIcon: 'a slider', when: (c, a) => isCube(c, a) && dimsOfSet(sets()[setAt(lfoOf(c, a).table)])[2] > 1, whyNot: 'Its set has no third side', art: cubeArt,
     needs: (c) => ['lfo.table', { k: 0, value: Math.max(0, sets().findIndex(s => dimsOfSet(s)[2] > 1)) }],
     tip: "Where the LFO stands along its set's third side, for a set that has one",
     value: lfoV('posZ', { min: 0, max: 127, def: 0 }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
@@ -197,12 +197,15 @@ C.defs('mod', [
       if (!patchOf(c).mod) return [O.set(P, /** @type {any} */ ([r])), ...more];
       return (k < mod.length ? O.equal(mod[k], r) ? [] : [O.set(P.concat(k), r)] : [O.insert(P, k, r)]).concat(more); } },
   // the cube of an operator swept: LFO 1 along X, 2 along Y, and 3 along Z where it has a Z. Again: all of them off
-  { id: 'mod.sweep', args: { k: 'int' }, writes: ['tracks'], label: 'SWEEP THE CUBE', short: 'SWEEP', noIcon: 'its label', when: (c, a) => !!A.soundOp(c, a.k), whyNot: 'No operator there', on: (c, a) => swept(c, a.k | 0).some(Boolean),
+  { id: 'mod.sweep', args: { k: 'int' }, writes: ['tracks'], label: 'Sweep the wave cube', short: 'SWEEP', noIcon: 'its label', when: (c, a) => !!A.soundOp(c, a.k), whyNot: 'No operator there', on: (c, a) => swept(c, a.k | 0).some(Boolean),
     tip: 'Move through the cube by itself, each side at its own slow rate', gen: (c, r) => ({ k: rnd(r, 4) }),
     run: (c, a) => { const p = patchOf(c), k = a.k | 0, dst = AXES3.map(x => A.cubeDest(A.soundOp(c, k), k, x)), rest = (p.mod || []).filter(m => !m || !dst.includes(dstId(m))), P = PP(c); if (swept(c, k).some(Boolean)) return [O.set(P.concat('mod'), rest)];
-      const op = /** @type {any} */ (A.soundOp(c, k)), q = op.inst && (op.inst.parts || []).find((/** @type {any} */ x) => x && x.kind === 'ddsp'), cube = !!q && (q.set || q.params || {}).coreA === 11, plan = cube ? [[0, 22, 68], [1, 15, 58], [0, 9, 52]] : [[0, 22, 72], [1, 15, 42]], lfo = (p.lfo || []).slice();
-      plan.forEach(([shape, rate], i) => { const at = i, was = lfo[at]; if (!was || was.rate == null || was.rate === 50) lfo[at] = M.lfo(Object.assign({ div: 0, retrig: 0, depth: 100 }, was || {}, { shape, rate })); });
-      return [O.set(P.concat('lfo'), lfo), O.set(P.concat('mod'), rest.concat(plan.map(([, , amt], i) => ({ src: LFO_SRC[i], dst: dst[i], amt, via: 0 }))).slice(0, NR()))]; } },
+      const op = /** @type {any} */ (A.soundOp(c, k)), q = op.inst && (op.inst.parts || []).find((/** @type {any} */ x) => x && x.kind === 'ddsp'), cube = !!q && (q.set || q.params || {}).coreA === 11, lfo = (p.lfo || []).slice();
+      const dims = cube ? M.TABLE_ROM[(q.set || q.params).cubeIdx || 0]?.dims : op.type === 'TABLE' ? sets().find(s => s.name === op.table)?.dims : [2, 2, 1];
+      const plan = (cube ? [[0, 22, 68], [1, 15, 58], [0, 9, 52]] : [[0, 22, 72], [1, 15, 42], [0, 9, 52]])
+        .map(([shape, rate, amt], at) => ({ shape, rate, amt, at })).filter(({ at }) => !at || (dims?.[at] || 1) > 1);
+      plan.forEach(({ shape, rate, at }) => { const was = lfo[at]; if (!was || was.rate == null || was.rate === 50) lfo[at] = M.lfo(Object.assign({ div: 0, retrig: 0, depth: 100 }, was || {}, { shape, rate })); });
+      return [O.set(P.concat('lfo'), lfo), O.set(P.concat('mod'), rest.concat(plan.map(({ amt, at }) => ({ src: LFO_SRC[at], dst: dst[at], amt, via: 0 }))).slice(0, NR()))]; } },
   // some of an LFO's settings at once: a shape with its place, a point in its cube
   { id: 'lfo.put', args: { k: 'int', lfo: 'obj' }, writes: ['tracks'], label: (c, a) => 'LFO ' + ((a.k | 0) + 1), noIcon: 'a script', when: (c, a) => a.k >= 0 && a.k < NL() && !!a.lfo && c.tr.mode !== 4, whyNot: 'An LFO is 0 to 3', tip: 'Set several of an LFO\'s settings at once', gen: (c, r) => ({ k: rnd(r, NL()), lfo: { shape: rnd(r, 8), rate: rnd(r, 128) } }),
     run: (c, a) => { const list = (patchOf(c).lfo || []).slice(), was = list[a.k]; while (list.length <= a.k) list.push(M.lfo({ div: LFO_DIV })); const next = M.lfo(Object.assign({}, list[a.k], O.clone(a.lfo))); /* (a plain shape stands at its place in the cube) */ if (O.equal(was, next)) return []; if (was) return [O.set(PP(c).concat('lfo', a.k), next)]; list[a.k] = next; return [O.set(PP(c).concat('lfo'), list)]; } },
@@ -315,7 +318,7 @@ A.destAt = (at, drum = U.pad, track = U.track) => {
 /** the ways of a wave cube, each a setting of its own: [{ axis, id, t, pad }]. AT: the layer's place, or its cube's
  *  @type {(at: string) => {axis: string, id: string, t: number, pad: number}[]} */
 A.cubeDests = at => {
-  const of = String(at).replace(/\.cube$/, ''), op = /** @type {any} */ (O.get(M.song, of.split('.'))), dims = M.TABLE_ROM?.find((/** @type {any} */ q) => q.name === op?.table)?.dims || [8, 1, 1];
+  const of = String(at).replace(/\.cube$/, ''), op = /** @type {any} */ (O.get(M.song, of.split('.'))), dims = sets().find(q => q.name === op?.table)?.dims || [8, 1, 1];
   return ['pos', 'posY', 'posZ'].flatMap((k, i) => {
     const to = (dims[i] || 1) > 1 ? A.destAt(of + '.' + k) : null;
     return to ? [{ axis: AXES3[i], ...to }] : [];

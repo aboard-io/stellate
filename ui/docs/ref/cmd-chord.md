@@ -47,6 +47,7 @@ Table: Commands on this page
 | [`prog.chords`](#prog-chords) | Replaces all the chords of a sequence. |
 | [`prog.dup`](#prog-dup) | Copies a sequence and adds the copy to the song. |
 | [`prog.fifth`](#prog-fifth) | Moves every chord of a sequence a step round the circle of fifths. |
+| [`prog.find`](#prog-find) | Replace the chords of each scene from the notes in the song. For an unpadded pickup, give its length in quarter notes. |
 | [`prog.keep`](#prog-keep) | Saves the chords of a sequence as a path in the song. |
 | [`prog.lay`](#prog-lay) | Replaces the chords of a sequence with a path that the song keeps. |
 | [`prog.library`](#prog-library) | Adds a sequence from the list of common ones. |
@@ -608,7 +609,7 @@ song.prog.text: was "i VI III VII v", now "i VI III VII v III"
 song.progs[0].chords length: was 5, now 6
 ```
 
-See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.path`](cmd-chord.md#prog-path), [Cubes](../cubes.md).
+See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.path`](cmd-chord.md#prog-path), [Wave cubes](../cubes.md).
 
 ## prog.chords
 
@@ -695,6 +696,22 @@ and 1 more changes
 
 See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`chord.fifth`](cmd-chord.md#chord-fifth).
 
+## prog.find
+
+```text
+prog.find [pickup=NUMBER]
+```
+
+Replace the chords of each scene from the notes in the song. For an unpadded pickup, give its length in quarter notes.
+
+Table: Arguments of prog.find
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pickup` | number | No |  |  |  |
+
+See also: [`prog.dup`](cmd-chord.md#prog-dup), [`prog.fifth`](cmd-chord.md#prog-fifth), [`prog.keep`](cmd-chord.md#prog-keep), [`prog.lay`](cmd-chord.md#prog-lay).
+
 ## prog.keep
 
 ```text
@@ -722,7 +739,7 @@ say song.paths[0].name
 CHORDS
 ```
 
-See also: [`prog.lay`](cmd-chord.md#prog-lay), [`prog.path`](cmd-chord.md#prog-path), [Cubes](../cubes.md).
+See also: [`prog.lay`](cmd-chord.md#prog-lay), [`prog.path`](cmd-chord.md#prog-path), [Wave cubes](../cubes.md).
 
 ## prog.lay
 
@@ -882,7 +899,7 @@ song.progs[0].chords[0].beats: was 8, now 4
 and 6 more changes
 ```
 
-See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.record`](cmd-chord.md#prog-record), [`prog.lay`](cmd-chord.md#prog-lay), [Cubes](../cubes.md).
+See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.record`](cmd-chord.md#prog-record), [`prog.lay`](cmd-chord.md#prog-lay), [Wave cubes](../cubes.md).
 
 ## prog.record
 
@@ -913,7 +930,7 @@ song.prog.bars: was 2, now 1
 song.progs[0].chords length: was 4, now 3
 ```
 
-See also: [`prog.path`](cmd-chord.md#prog-path), [`prog.wander`](cmd-chord.md#prog-wander), [Cubes](../cubes.md).
+See also: [`prog.path`](cmd-chord.md#prog-path), [`prog.wander`](cmd-chord.md#prog-wander), [Wave cubes](../cubes.md).
 
 ## prog.relative
 
@@ -1349,5 +1366,5 @@ See also: [`prog.transpose`](cmd-chord.md#prog-transpose), [`prog.wander`](cmd-c
 ## Related topics
 
 - [Chords and voices](../chords.md)
-- [Cubes](../cubes.md)
+- [Wave cubes](../cubes.md)
 - [Counterpoint](../counterpoint.md)

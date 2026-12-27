@@ -550,11 +550,37 @@ This index lists every function, library function, command and block word of SPL
 - [ctl](lib-euro-tools.md#ctl), The euro-tools library
 - [cube](lib-cube.md#cube), The cube library
 - [cube_as](lib-cube.md#cube-as), The cube library
-- [cube.make](cmd-op.md#cube-make), Operator commands
-- [cube.path](cmd-op.md#cube-path), Operator commands
-- [cube.rec](cmd-op.md#cube-rec), Operator commands
-- [cube.try](cmd-op.md#cube-try), Operator commands
-- [cube.wander](cmd-op.md#cube-wander), Operator commands
+- [cube.addFrame](cmd-table.md#cube-addframe), Wave cube commands
+- [cube.addRow](cmd-table.md#cube-addrow), Wave cube commands
+- [cube.aim](cmd-table.md#cube-aim), Wave cube commands
+- [cube.aimAt](cmd-table.md#cube-aimat), Wave cube commands
+- [cube.capture](cmd-table.md#cube-capture), Wave cube commands
+- [cube.copy](cmd-table.md#cube-copy), Wave cube commands
+- [cube.delete](cmd-table.md#cube-delete), Wave cube commands
+- [cube.delFrame](cmd-table.md#cube-delframe), Wave cube commands
+- [cube.draw](cmd-table.md#cube-draw), Wave cube commands
+- [cube.drawFrame](cmd-table.md#cube-drawframe), Wave cube commands
+- [cube.dupFrame](cmd-table.md#cube-dupframe), Wave cube commands
+- [cube.frame](cmd-table.md#cube-frame), Wave cube commands
+- [cube.frameOp](cmd-table.md#cube-frameop), Wave cube commands
+- [cube.harmonics](cmd-table.md#cube-harmonics), Wave cube commands
+- [cube.make](cmd-table.md#cube-make), Wave cube commands
+- [cube.morphTo](cmd-table.md#cube-morphto), Wave cube commands
+- [cube.moveFrame](cmd-table.md#cube-moveframe), Wave cube commands
+- [cube.new](cmd-table.md#cube-new), Wave cube commands
+- [cube.open](cmd-table.md#cube-open), Wave cube commands
+- [cube.path](cmd-table.md#cube-path), Wave cube commands
+- [cube.place](cmd-table.md#cube-place), Wave cube commands
+- [cube.playFrom](cmd-table.md#cube-playfrom), Wave cube commands
+- [cube.put](cmd-table.md#cube-put), Wave cube commands
+- [cube.rec](cmd-table.md#cube-rec), Wave cube commands
+- [cube.rename](cmd-table.md#cube-rename), Wave cube commands
+- [cube.reshape](cmd-table.md#cube-reshape), Wave cube commands
+- [cube.set](cmd-table.md#cube-set), Wave cube commands
+- [cube.shape](cmd-table.md#cube-shape), Wave cube commands
+- [cube.try](cmd-table.md#cube-try), Wave cube commands
+- [cube.use](cmd-table.md#cube-use), Wave cube commands
+- [cube.wander](cmd-table.md#cube-wander), Wave cube commands
 - [cubed](lib-euro-cube.md#cubed), The euro-cube library
 - [cubemix](lib-euro-cube.md#cubemix), The euro-cube library
 - [cubeshow](lib-room.md#cubeshow), The room library
@@ -1516,6 +1542,7 @@ This index lists every function, library function, command and block word of SPL
 - [library.hear](cmd-view.md#library-hear), View and page commands
 - [library.hush](cmd-view.md#library-hush), View and page commands
 - [library.keep](cmd-view.md#library-keep), View and page commands
+- [library.point](cmd-view.md#library-point), View and page commands
 - [library.use](cmd-view.md#library-use), View and page commands
 - [life.cell](cmd-labs.md#life-cell), Lab commands
 - [life.cells](cmd-labs.md#life-cells), Lab commands
@@ -1925,6 +1952,7 @@ This index lists every function, library function, command and block word of SPL
 
 ## O
 
+- [OCTAVE](words-note.md#octave), Note program nodes
 - [octaves](lib-matrix.md#octaves), The matrix library
 - [octin](lib-euro.md#octin), The euro library
 - [of_these](lib-changes.md#of-these), The changes library
@@ -2359,6 +2387,7 @@ This index lists every function, library function, command and block word of SPL
 - [prog.chords](cmd-chord.md#prog-chords), Chord and progression commands
 - [prog.dup](cmd-chord.md#prog-dup), Chord and progression commands
 - [prog.fifth](cmd-chord.md#prog-fifth), Chord and progression commands
+- [prog.find](cmd-chord.md#prog-find), Chord and progression commands
 - [prog.keep](cmd-chord.md#prog-keep), Chord and progression commands
 - [prog.lay](cmd-chord.md#prog-lay), Chord and progression commands
 - [prog.library](cmd-chord.md#prog-library), Chord and progression commands
@@ -2545,6 +2574,7 @@ This index lists every function, library function, command and block word of SPL
 - [room.play](cmd-room.md#room-play), Room and studio commands
 - [room.roll](cmd-room.md#room-roll), Room and studio commands
 - [room.show](cmd-room.md#room-show), Room and studio commands
+- [room.stay](cmd-room.md#room-stay), Room and studio commands
 - [room.step](cmd-room.md#room-step), Room and studio commands
 - [room.try](cmd-room.md#room-try), Room and studio commands
 - [ROOT](words-note.md#root), Note program nodes
@@ -2685,6 +2715,7 @@ This index lists every function, library function, command and block word of SPL
 - [sel.time](cmd-select.md#sel-time), Selection commands
 - [sel.toggle](cmd-select.md#sel-toggle), Selection commands
 - [sel.velocity](cmd-select.md#sel-velocity), Selection commands
+- [SEMITONES](words-note.md#semitones), Note program nodes
 - [SEND](words-dsp.md#send), Sound program nodes
 - [sendbar](lib-studio.md#sendbar), The studio library
 - [seq208](lib-west200-control.md#seq208), The west200-control library
@@ -3008,31 +3039,6 @@ This index lists every function, library function, command and block word of SPL
 - [tabla](lib-world.md#tabla), The world library
 - [tabla_strokes](lib-world.md#tabla-strokes), The world library
 - [TABLE](words-dsp.md#table), Sound program nodes
-- [table.addFrame](cmd-table.md#table-addframe), Wavetable commands
-- [table.aim](cmd-table.md#table-aim), Wavetable commands
-- [table.aimAt](cmd-table.md#table-aimat), Wavetable commands
-- [table.copy](cmd-table.md#table-copy), Wavetable commands
-- [table.cube](cmd-table.md#table-cube), Wavetable commands
-- [table.delete](cmd-table.md#table-delete), Wavetable commands
-- [table.delFrame](cmd-table.md#table-delframe), Wavetable commands
-- [table.draw](cmd-table.md#table-draw), Wavetable commands
-- [table.drawFrame](cmd-table.md#table-drawframe), Wavetable commands
-- [table.dupFrame](cmd-table.md#table-dupframe), Wavetable commands
-- [table.frame](cmd-table.md#table-frame), Wavetable commands
-- [table.frameOp](cmd-table.md#table-frameop), Wavetable commands
-- [table.harmonics](cmd-table.md#table-harmonics), Wavetable commands
-- [table.morphTo](cmd-table.md#table-morphto), Wavetable commands
-- [table.moveFrame](cmd-table.md#table-moveframe), Wavetable commands
-- [table.new](cmd-table.md#table-new), Wavetable commands
-- [table.newCube](cmd-table.md#table-newcube), Wavetable commands
-- [table.open](cmd-table.md#table-open), Wavetable commands
-- [table.place](cmd-table.md#table-place), Wavetable commands
-- [table.playFrom](cmd-table.md#table-playfrom), Wavetable commands
-- [table.put](cmd-table.md#table-put), Wavetable commands
-- [table.rename](cmd-table.md#table-rename), Wavetable commands
-- [table.set](cmd-table.md#table-set), Wavetable commands
-- [table.shape](cmd-table.md#table-shape), Wavetable commands
-- [table.use](cmd-table.md#table-use), Wavetable commands
 - [tabletop.add](cmd-tabletop.md#tabletop-add), Table commands
 - [tabletop.bars](cmd-tabletop.md#tabletop-bars), Table commands
 - [tabletop.bring](cmd-tabletop.md#tabletop-bring), Table commands

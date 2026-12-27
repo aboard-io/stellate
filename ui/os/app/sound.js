@@ -45,7 +45,7 @@ A.opChainOk = chainOk;
 const OPF = {
   wave: ['WAVE', 0, 38, 0, null, 'Waveform'], ratio: ['RATIO', 0, D.RATIOS.length - 1, 3, null, 'Pitch as a ratio to the note. x 2 is an octave up'],
   fine: ['FINE', -50, 50, 0, C.fmt.signed, 'Fine tune, cents'], hz: ['HZ', 10, 8000, 440, null, 'A fixed pitch, in hertz'], level: ['LEVEL', 0, 100, 100, null, 'Level, or modulation amount'],
-  fb: ['FB', 0, 100, 0, null, 'Feedback, from sine towards saw and noise'], pos: ['POS', 0, 127, 0, null, 'Position in the wavetable, or brightness'],
+  fb: ['FB', 0, 100, 0, null, 'Feedback, from sine towards saw and noise'], pos: ['POS', 0, 127, 0, null, 'Position in the wave cube, or brightness'],
   posY: ['Y', 0, 127, 0, null, 'Position along Y'], posZ: ['Z', 0, 127, 0, null, 'Position along Z'], unison: ['UNI', 1, 8, 1, null, 'Unison voices'],
   detune: ['SPRD', 0, 100, 12, null, 'Unison detune'], pan: ['PAN', -100, 100, 0, C.fmt.pan, 'Pan'], vel: ['VEL', 0, 100, 50, null, 'Velocity sensitivity'],
   pw: ['PW', 5, 95, 50, C.fmt.pct, 'Pulse width'], bend: ['BEND', -100, 100, 0, null, 'Pitch bend from the mod envelope'], damp: ['DAMP', 0, 100, 50, null, 'How quickly the string dies away'],
@@ -202,7 +202,7 @@ C.defs('sound', [
       return [...(c.tr.vecOn ? [] : [O.set(T.concat('vecOn'), 1), O.set(T.concat('vecX'), 50), O.set(T.concat('vecY'), 50)]), O.set(PP(c).concat('lfo'), lfo), O.set(PP(c).concat('mod'), mod)]; } },
   { id: 'sound.algo', args: { value: 'int' }, label: 'ALGORITHM', icon: 'pSound', when: (c, a) => a.value >= 0 && a.value < 12, tip: (c, a) => (a.value + 1) + ' ' + (D.ALGOS[a.value] || {}).name + ': ' + (D.ALGO_TIP[a.value] || ''), gen: (c, r) => ({ value: rnd(r, 12) }),
     run: (c, a) => { return patchIn(c).algo === a.value ? [] : [O.set(PP(c).concat('algo'), a.value)]; } },
-  { id: 'op.kind', args: { k: 'int', type: 'str' }, label: 'OPERATOR KIND', icon: (c, a) => 'T_' + (a.type === 'NOISE' ? 'OSC' : a.type || 'OFF'), when: (c, a) => (D.OPTYPES.includes(a.type) || a.type === 'NOISE') && !!opOf(c, a.k), tip: (c, a) => (a.type === 'NOISE' ? 'Noise: white, pink, and ten more' : D.OPTYPE_TIP[a.type] || a.type) + ((M.OP_COST || {})[a.type] ? ' (' + M.OP_COST[a.type] + (a.type === 'VOICE' ? ' slots a singer)' : M.OP_COST[a.type] === 1 ? ' slot a note)' : ' slots a note)') : ''), gen: (c, r) => ({ k: rnd(r, 4), type: D.OPTYPES[rnd(r, D.OPTYPES.length)] }),
+  { id: 'op.kind', args: { k: 'int', type: 'str' }, label: 'Operator kind', whyNot: 'Choose an operator and a sound source', icon: (c, a) => 'T_' + (a.type === 'NOISE' ? 'OSC' : a.type || 'OFF'), when: (c, a) => (D.OPTYPES.includes(a.type) || a.type === 'NOISE') && !!opOf(c, a.k), tip: (c, a) => (a.type === 'NOISE' ? 'Noise: white, pink, and ten more' : D.OPTYPE_TIP[a.type] || a.type) + ((M.OP_COST || {})[a.type] ? ' (' + M.OP_COST[a.type] + (a.type === 'VOICE' ? ' slots a singer)' : M.OP_COST[a.type] === 1 ? ' slot a note)' : ' slots a note)') : ''), gen: (c, r) => ({ k: rnd(r, 4), type: D.OPTYPES[rnd(r, D.OPTYPES.length)] }),
     // (docs/CUBE.md) OSC is the one oscillator: a TABLE on BASICS, standing on SAW. PD is a shape of it too. NOISE is the
     // OSC that plays a noise. So the three name what a person asks for, not a type of the engine's
     run: (c, a) => { U.op = a.k; const op = opOf(c, a.k), cube = op.type === 'TABLE', noise = op.type === 'OSC' && M.isNoiseWave(op.wave | 0);
@@ -212,10 +212,10 @@ C.defs('sound', [
         M.cubeOps({ ops: [o] }); return [O.set(PP(c).concat('ops', a.k), o)]; }
       return op.type === a.type ? [] : [O.set(PP(c).concat('ops', a.k), withKind(op, a.type))]; } },
   // the oscillator's shape: a set, and (x: a frame of it) where on its X. From any kind: the operator becomes the oscillator
-  { id: 'op.shape', args: { k: 'int', table: 'str', x: 'int?' }, label: 'THE SHAPE', short: 'SHAPE', icon: 'T_OSC', when: (c, a) => !!opOf(c, a.k) && (a.table === 'CHIP RAM' || D.tableSets(M.song).some(t => t.name === a.table)),
-    tip: (c, a) => M.GEN[a.table] && a.x != null ? 'An exact ' + (M.GEN[a.table][a.x] || a.table) + ' at any pitch, SHAPE turns it into the next' : 'The wave set ' + a.table + ': SHAPE moves through its frames',
+  { id: 'op.shape', args: { k: 'int', table: 'str', x: 'int?' }, label: 'Wave cube by name', short: 'Wave cube', icon: 'T_OSC', whyNot: 'Choose an operator and a wave cube by name', when: (c, a) => !!opOf(c, a.k) && (a.table === 'CHIP RAM' || D.tableSets(M.song).some(t => t.name === a.table)),
+    tip: (c, a) => M.GEN[a.table] && a.x != null ? 'An exact ' + (M.GEN[a.table][a.x] || a.table) + ' at any pitch, SHAPE turns it into the next' : 'Move along X through ' + a.table,
     gen: (c, r) => { const g = Object.keys(M.GEN), t = g[rnd(r, g.length)]; return { k: rnd(r, 4), table: t, x: rnd(r, M.GEN[t].length) }; },
-    run: (c, a) => { U.op = a.k; const op = opOf(c, a.k), o = op.type === 'TABLE' ? O.clone(op) : withKind(op, 'TABLE'), set = D.tableSets(M.song).find(t => t.name === a.table), n = M.GEN[a.table] ? M.GEN[a.table].length : set ? set.frames.length : 1;
+    run: (c, a) => { U.op = a.k; const op = opOf(c, a.k), o = op.type === 'TABLE' ? O.clone(op) : withKind(op, 'TABLE'), set = D.tableSets(M.song).find(t => t.name === a.table), n = M.GEN[a.table] ? M.GEN[a.table].length : set ? set.dims?.[0] || set.frames.length : 1;
       o.table = a.table; if (a.x != null) o.pos = n > 1 ? Math.round(Math.max(0, Math.min(n - 1, a.x)) * 127 / (n - 1)) : 0;
       if (op.type !== 'TABLE' || (a.table === 'NOISE') !== (op.table === 'NOISE')) { o.posY = a.table === 'NOISE' ? 85 : M.GEN[a.table] ? 64 : 0; o.posZ = 0; o.posZ = 0; o.morph = D.newMorph(); }
       if (M.GEN[a.table] && (!o.morph || !o.morph.on)) o.morph = Object.assign({}, o.morph || D.newMorph(), { axis: 'X' }); // (a generated set has no Z: its envelope moves the shape)
@@ -338,19 +338,19 @@ C.defs('sound', [
       if (a.cut != null || lost) ops.push(O.set(P.concat('cut' + two), clamp(a.cut ?? start.cut, 0, 127)));
       if (a.res != null || (now['res' + two] ?? 0) < start.res / 3) ops.push(O.set(P.concat('res' + two), clamp(a.res ?? start.res, 0, 127)));
       return ops; } },
-  { id: 'op.morph', args: { k: 'int' }, label: 'AUTOMORPH ON', icon: 'bullseye', when: (c, a) => !!opOf(c, a.k) && opOf(c, a.k).type === 'TABLE', on: (c, a) => morphMode(opOf(c, a.k)) === 2, tip: 'Move through the frames automatically. Set the path on the TABLE page', gen: kArgs,
+  { id: 'op.morph', args: { k: 'int' }, label: 'AUTOMORPH ON', icon: 'bullseye', when: (c, a) => !!opOf(c, a.k) && opOf(c, a.k).type === 'TABLE', on: (c, a) => morphMode(opOf(c, a.k)) === 2, tip: 'Move through the frames automatically. Set the path on the Wave cube page', gen: kArgs,
     run: (c, a) => { const op = opOf(c, a.k), m = Object.assign(D.newMorph(), op.morph || {}), was = morphMode(op) === 2; m.on = was ? 0 : 1; if (!was) m.mode = 'AUTO'; return [O.set(PP(c).concat('ops', a.k, 'morph'), m)]; } },
-  { id: 'op.table', args: { k: 'int', value: 'int' }, label: 'THE WAVETABLE SET', noIcon: 'a choice', when: (c, a) => !!opOf(c, a.k) && (opOf(c, a.k).type === 'TABLE' || opOf(c, a.k).type === 'VECTOR'), needs: needTable, tip: 'Wavetable set', gen: (c, r) => { const s = D.tableSets(M.song); return { k: rnd(r, 4), value: rnd(r, s.length) }; },
+  { id: 'op.table', args: { k: 'int', value: 'int' }, label: 'Wave cube', noIcon: 'a choice', when: (c, a) => !!opOf(c, a.k) && (opOf(c, a.k).type === 'TABLE' || opOf(c, a.k).type === 'VECTOR') && !!D.tableSets(c.s)[a.value], needs: needTable, whyNot: 'Choose a wave cube or vector voice and a valid cube number', tip: 'Choose the wave cube this voice reads', gen: (c, r) => { const s = D.tableSets(M.song); return { k: rnd(r, 4), value: rnd(r, s.length) }; },
     run: (c, a) => { const s = D.tableSets(M.song)[a.value]; return s && opOf(c, a.k).table !== s.name ? [O.set(PP(c).concat('ops', a.k, 'table'), s.name)] : []; } },
   // a rack (or any voice design) played LIVE is an instrument like any other (Paul, 2026-12-12: "The rack synths should
   // be instruments like any?"): its knobs on the operator's card, and the rack itself a click away
-  { id: 'op.rack', args: { k: 'int' }, label: 'OPEN THE RACK', icon: 'T_BUILT', when: (c, a) => !!liveDesign(c, a.k), whyNot: 'A TABLE operator playing a voice design LIVE',
+  { id: 'op.rack', args: { k: 'int' }, label: 'OPEN THE RACK', icon: 'T_BUILT', when: (c, a) => !!liveDesign(c, a.k), whyNot: 'A wave cube voice playing a voice design LIVE',
     tip: (c, a) => { const d = liveDesign(c, a.k); return 'Open ' + (d ? d.name : 'its design') + ' on DESIGN: its modules, knobs and cables'; },
     gen: (c, r) => { const k = [0, 1, 2, 3].find(q => !!liveDesign(c, q)); return k != null ? { k } : null; },
     run: (c, a) => { const o = opOf(c, a.k), t = (c.s.tables || []).find(x => x && x.name === o.table); if (!t) return;
       U.design.tool = 5; U.design.prog = Number(t.design) | 0; U.design.sel = ''; U.design.view = 1; Host.go('design'); } },
   { id: 'op.rackKnob', args: { k: 'int', n: 'int', value: 'int' }, label: (c, a) => { const d = liveDesign(c, a.k); return ((d && d.knobs) || [])[clamp(a.n | 0, 1, 3)] || 'A KNOB'; }, noIcon: 'a number',
-    when: (c, a) => !!liveDesign(c, a.k) && a.n >= 1 && a.n <= 3, whyNot: 'A TABLE operator playing a voice design LIVE: its knobs 2 to 4',
+    when: (c, a) => !!liveDesign(c, a.k) && a.n >= 1 && a.n <= 3, whyNot: 'A wave cube voice playing a voice design LIVE: its knobs 2 to 4',
     tip: (c, a) => { const d = liveDesign(c, a.k); return 'Knob ' + ((a.n | 0) + 1) + ' of ' + (d ? d.name : 'its design'); }, range: { min: 0, max: 100 },
     get: (c, a) => ((liveDesign(c, a.k) || {}).defaults || [0, 50, 50, 50])[clamp(a.n | 0, 1, 3)] | 0,
     gen: (c, r) => { const k = [0, 1, 2, 3].find(q => !!liveDesign(c, q)); return k != null ? { k, n: 1 + rnd(r, 3), value: rnd(r, 101) } : null; },
@@ -361,7 +361,7 @@ C.defs('sound', [
       if (d.graph) ops.push(O.set(['micro', i, 'graph', 'defaults'], v.slice()));
       return ops; } },
   { id: 'op.live', args: { k: 'int' }, label: 'LIVE', icon: 'play', when: (c, a) => !!liveDesign(c, a.k), on: (c, a) => !!(opOf(c, a.k) || {}).live,
-    whyNot: (c, a) => { const o = opOf(c, a.k); return !o || o.type !== 'TABLE' ? 'A TABLE operator' : 'A set printed from a voice design with no DELAY, ' + window.S88Micro.MAXLIVE + ' instructions at most'; },
+    whyNot: (c, a) => { const o = opOf(c, a.k); return !o || o.type !== 'TABLE' ? 'A wave cube voice' : 'A set printed from a voice design with no DELAY, ' + window.S88Micro.MAXLIVE + ' instructions at most'; },
     tip: (c, a) => { const d = liveDesign(c, a.k); return (opOf(c, a.k) || {}).live ? 'Play the print again: the set, as drawn' : 'Play its voice design itself as the note sounds' + (d ? ': ' + (d.cost || 0) + ' cycles a sample, a voice' : ''); },
     gen: (c, r) => { const k = [0, 1, 2, 3].find(q => !!liveDesign(c, q)); return { k: k != null ? k : rnd(r, 4) }; },
     // (the walk's way in: VOICE DESIGN, a new voice, USE: printed onto the operator shown)

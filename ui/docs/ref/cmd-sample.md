@@ -287,7 +287,7 @@ sample.resample
 
 The song does not change.
 
-See also: [`table.cube`](cmd-table.md#table-cube), [`audio.record`](cmd-audio.md#audio-record), [Samples](../samples.md).
+See also: [`cube.capture`](cmd-table.md#cube-capture), [`audio.record`](cmd-audio.md#audio-record), [Samples](../samples.md).
 
 ## sample.toKeys
 

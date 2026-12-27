@@ -522,7 +522,7 @@ Needs: an operator whose AUTOMORPH has a leg.
 
 ```spl alone
 track.select t=2
-table.set value=36
+cube.set value=36
 morph.aimPoint x=127 y=64 z=0
 paths.fromMorph k=0
 ```
@@ -742,7 +742,7 @@ song.tracks[2].patch.paths: added a list of 1
 song.paths: added a list of 1
 ```
 
-See also: [`cube.rec`](cmd-op.md#cube-rec), [`cube.wander`](cmd-op.md#cube-wander), [`filter.record`](cmd-modulation.md#filter-record).
+See also: [`cube.rec`](cmd-table.md#cube-rec), [`cube.wander`](cmd-table.md#cube-wander), [`filter.record`](cmd-modulation.md#filter-record).
 
 ## paths.save
 
@@ -803,5 +803,5 @@ See also: [`path.tool`](cmd-paths.md#path-tool), [`paths.derive`](cmd-paths.md#p
 
 ## Related topics
 
-- [Cubes](../cubes.md#a-walk-through-it)
+- [Wave cubes](../cubes.md#a-walk-through-it)
 - [Modulation](../modulation.md)

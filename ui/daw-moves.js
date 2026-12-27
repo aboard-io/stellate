@@ -121,9 +121,10 @@ function finer(t, i) {
 }
 /** a wave read from a cube: which cube, and where in it */
 function inCube(D, wave, knob) {
-  const sets = M.TABLE_ROM.map(q => q.name), now = Math.max(0, sets.indexOf(wave.table || 'LFO SHAPES'));
+  const bank = window.S88D.tableSets(S()), sets = bank.map(q => q.name), now = Math.max(0, sets.indexOf(wave.table || 'LFO SHAPES'));
   const which = h('label', { class: 'fld' }, pick(msg('moves-which-cube'), sets, now, v => edit([O.set(D.concat('table'), sets[v])], 'CUBE'), D.concat('table').join('.')), h('b', null, msg('moves-which-cube')));
-  return [which, knob(msg('moves-can-through-the-cube-x'), 'pos'), knob(msg('moves-can-through-the-cube-y'), 'posY'), knob(msg('moves-can-through-the-cube-z'), 'posZ')];
+  const dims = bank[now]?.dims;
+  return [which, knob(msg('moves-can-through-the-cube-x'), 'pos'), dims?.[1] > 1 && knob(msg('moves-can-through-the-cube-y'), 'posY'), dims?.[2] > 1 && knob(msg('moves-can-through-the-cube-z'), 'posZ')];
 }
 /** what is moved by other things than a wave or a line: how hard a key is played, which key it is, a wheel. Each is a button
  * that says what moves what, over the lanes; its settings are in its menu, as a wave's are */

@@ -355,7 +355,7 @@
     "k": "The operator: 0 for A to 3 for D."
    },
    "needs": "an operator whose AUTOMORPH has a leg",
-   "example": "track.select t=2\ntable.set value=36\nmorph.aimPoint x=127 y=64 z=0\npaths.fromMorph k=0",
+   "example": "track.select t=2\ncube.set value=36\nmorph.aimPoint x=127 y=64 z=0\npaths.fromMorph k=0",
    "see": [
     "morph.aimPoint",
     "paths.lay"
