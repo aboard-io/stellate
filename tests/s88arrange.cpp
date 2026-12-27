@@ -243,6 +243,8 @@ int main() {
                     return out;
                 };
                 pa = play2(a); pb = play2(b);
+                // (CHOIR's low parts are strings since 2026-12-26: the notes as written, where the men's voices sang them in their own octave)
+                if (std::string(f) == "choir.json") for (auto* x : { &pa, &pb }) x->erase(std::remove_if(x->begin(), x->end(), [](const auto& y) { return std::get<0>(y) > 1; }), x->end());
             }
             if (pa == pb) ++demoSame;
             else {

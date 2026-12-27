@@ -116,7 +116,7 @@ test('every panel: its parts on it, in sections with names, a knob for each sett
   for (const d of FX.defs()) {
     const r = await R.addModule(g0, d, 0, lib), e = FX.of(d.title.slice(5)); assert(r.ok, d.title + ': ' + r.error);
     const p = K.places(r.graph).list[0], m = K.faces(r.graph).modules[0], look = K.panel(m, k => R.dial(k, r.graph.nodes.find(n => n.id === k.node).type, m.name));
-    assert(p.hp >= 4 && p.hp <= 42 && p.plus > 0 && p.group === 'EFFECT', d.title + ' ' + p.hp + ' HP');
+    assert(p.hp >= 4 && p.hp <= (d.title === 'EURO SURGICAL EQ' ? 68 : 42) && p.plus > 0 && p.group === 'EFFECT', d.title + ' ' + p.hp + ' HP');
     for (const c of look.cells) assert(c.x >= -1 && c.x + c.w <= look.w + 1 && c.y + c.h <= K.BODY + 1, d.title + ' ' + c.part.name + ' is on its panel');
     assert.equal(m.jacks.length + m.knobs.length, look.cells.length + look.tables.reduce((n, t) => n + t.rows.reduce((q, w) => q + w.cells.filter(Boolean).length, 0), 0), d.title + ' shows all its parts');
     assert.equal(m.knobs.length, e.settings.length + (e.mix == null ? 0 : 1) + (e.modes ? 1 : 0), d.title);

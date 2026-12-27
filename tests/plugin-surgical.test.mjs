@@ -19,6 +19,7 @@ class Element extends EventTarget {
     if (k.startsWith('data-')) this.dataset[k.slice(5)] = String(v);
   }
   removeAttribute(k) { delete this[k]; }
+  remove() {}
   toggleAttribute() {}
   querySelector(s) { return s === 'svg' ? null : new Element(); }
   click() { this.dispatchEvent(new Event('click')); }
@@ -53,7 +54,7 @@ try {
   const tabs = find(e => e.class === 'eq-tabs');
   const main = find(e => e.class === 'ff-main');
   const picture = main.children.findIndex(e => e.class === 'ff-pic');
-  assert.equal(main.children[picture - 1].class, 'eq-display');
+  assert.equal(main.children[picture + 1].class, 'eq-display');
   const zoom = params.findIndex(q => q.key === 'ZOOM');
   page.p[zoom] = undefined;
   env.S88Face.moved(zoom);

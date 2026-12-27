@@ -134,7 +134,7 @@ test('action pads are safe, runnable, and plain phrases; Type/Kind knobs stay pu
   await song();
   const trackPads = Menu.controls('Track', { knobs: 8, pads: 32, press: true }).pads;
   assert.deepEqual(trackPads.map(p => p.name), ['Add free track', 'Keep what I just played', 'Freeze track',
-    'Unfreeze track', 'Bounce in place', 'Add track', 'Duplicate track']);
+    'Unfreeze track', 'Bounce in place', 'Hand', 'Add track', 'Duplicate track', 'Lock']);
   for (const p of Menu.whole().places) {
     const c = Menu.controls(p.path, { knobs: 8, pads: 64, press: true });
     for (const pad of c.pads) {
