@@ -704,7 +704,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     run: (c, a) => { vid.importFile(Host.clamp(a.slot | 0, 0, 7)); } },
   { id: 'vid.clipTest', args: { slot: 'int' }, label: 'TEST CARD', icon: 'vidTest', tip: (c, a) => (vid.clips(c.s)[a.slot|0] ? 'Replace clip ' : 'Fill slot ') + ((a.slot|0)+1) + ' with moving colour bars', gen: (c, r) => ({ slot: rnd(r, 8) }),
     run: (c, a) => vid.clipOps(c.s, Host.clamp(a.slot | 0, 0, 7), vid.testCard()) },
-  { id: 'vid.clipDel', args: { slot: 'int' }, label: 'DELETE CLIP', icon: 'del', tip: (c, a) => 'Empty clip slot ' + ((a.slot | 0) + 1), when: (c, a) => !!vid.clips(c.s)[a.slot | 0], needs: c => vid.clips(c.s).some(Boolean) ? null : ['vid.clipTest', { slot: 0 }],
+  { id: 'vid.clipRemove', args: { slot: 'int' }, label: 'DELETE CLIP', icon: 'del', tip: (c, a) => 'Empty clip slot ' + ((a.slot | 0) + 1), when: (c, a) => !!vid.clips(c.s)[a.slot | 0], needs: c => vid.clips(c.s).some(Boolean) ? null : ['vid.clipTest', { slot: 0 }],
     gen: (c, r) => { const f = SLOTS.filter(k => vid.clips(c.s)[k]); return f.length ? { slot: f[rnd(r, f.length)] } : null; }, run: (c, a) => vid.clipOps(c.s, a.slot | 0, null) },
   { id: 'vid.clipPick', args: { slot: 'int' }, label: 'CLIP SLOT', noIcon: 'its name', tip: (c, a) => 'Clip slot ' + ((a.slot | 0) + 1) + ': its name, note and source below', on: (c, a) => (vid.ui().clip | 0) === (a.slot | 0),
     gen: (c, r) => ({ slot: rnd(r, 8) }), run: (c, a) => { const k = Host.clamp(a.slot | 0, 0, 7); vid.ui().clip = k; /** @type {any} */ (vid.ui()).libHand = vid.clips(c.s)[k] ? 0 : 1; } },
@@ -725,7 +725,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   libText('vid.libLicence', 'licence', 'LICENCE', 'Whose it is, and how it may be used'),
   { id: 'vid.libSlot', args: { value: 'int' }, label: 'INTO SLOT', noIcon: 'a choice', tip: 'The clip slot the film goes into', get: c => vid.libTarget(c.s),
     gen: (c, r) => ({ value: rnd(r, 8) }), run: (c, a) => { vid.ui().clip = Host.clamp(a.value | 0, 0, 7); /** @type {any} */ (vid.ui()).libHand = 1; } },
-  { id: 'vid.libLen', args: { value: 'int' }, label: 'FRAMES', noIcon: 'a choice', tip: 'How many of its 64 frames the film brings. MOST: what fits', get: () => (vid.ui().libN || 0) | 0,
+  { id: 'vid.libLength', args: { value: 'int' }, label: 'FRAMES', noIcon: 'a choice', tip: 'How many of its 64 frames the film brings. MOST: what fits', get: () => (vid.ui().libN || 0) | 0,
     gen: (c, r) => ({ value: rnd(r, 5) }), run: (c, a) => { vid.ui().libN = Host.clamp(a.value | 0, 0, 4); } },
   { id: 'vid.libPut', args: {}, label: 'PUT IN SLOT', icon: 'import', tip: c => 'The film into clip slot ' + (vid.libTarget(c.s) + 1) + ', its note and source with it',
     when: c => !!vid.library()[vid.ui().lib | 0], whyNot: 'Choose a film first', gen: () => ({}),
@@ -741,7 +741,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       return vid.cueAddOps(c.s, last ? { bar: Math.min(999, next >= 0 ? next : last.bar + 4), ch: (last.ch + 1) % 4, do: 'WIPE IN', wipe: (last.wipe + 1) % vid.WIPE_COUNT } : { bar: Math.min(999, next >= 0 ? next : 1), ch: 1, do: 'WIPE IN', wipe: 0 }); } },
   { id: 'vid.cuePlay', needs: cueNeeds, args: { k: 'int' }, label: 'PLAY THE CUE', icon: 'play', tip: (c, a) => 'Play from the bar before cue ' + ((a.k | 0) + 1) + ', to see it', gen: cueGen(() => ({})),
     run: (c, a) => { const q = vid.cues(c.s)[a.k | 0]; if (q) A.transport({ type: 'LOCATE', bar: Math.max(0, q.bar - 1) }); } },
-  { id: 'vid.cueDel', needs: cueNeeds, args: { k: 'int' }, label: 'DELETE CUE', icon: 'del', tip: 'Delete the cue', gen: cueGen(() => ({})), run: (c, a) => vid.cueDelOps(c.s, a.k | 0) },
+  { id: 'vid.cueRemove', needs: cueNeeds, args: { k: 'int' }, label: 'DELETE CUE', icon: 'del', tip: 'Delete the cue', gen: cueGen(() => ({})), run: (c, a) => vid.cueDelOps(c.s, a.k | 0) },
   cueChoice('vid.cueCh', 'ch', 'LAYER', ['1', '2', '3', '4'], 'The layer this cue changes', true),
   cueChoice('vid.cueBcol', 'bcol', 'BORDER COLOUR', vid.BCOLS, 'The colour of the band along the edge', true),
   { id: 'vid.cueRev', needs: cueNeeds, args: { k: 'int' }, label: 'REVERSE', icon: 'flip', tip: 'The wipe run the other way. An iris closes instead', on: (c, a) => !!((vid.cues((c || C.ctx()).s)[a.k | 0] || {}).rev),
@@ -749,7 +749,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   cueChoice('vid.cueDo', 'do', 'DOES', vid.CUE_DO, 'In or out, cut or wiped over its beats, or WORDS: new text'),
   // text on a cue: a WORDS cue gives its channel its words from its bar on. ADD WORDS with nothing given puts one after
   // the last (the first on bar 1), on the channel the last was on (the first: a WORDS channel, or the one picked);
-  // given a bar, a channel and the words (a line of SPL: vid.cueWords bar=4 ch=1 value="CHORUS"), exactly that cue
+  // given a bar, a channel and the words (a line of SPL: vid.cueWords bar=4 layer=1 value="CHORUS"), exactly that cue
   { id: 'vid.cueWords', args: { bar: 'int?', ch: 'int?', value: 'str?' }, label: 'ADD WORDS', short: 'WORDS', icon: 'plus', tip: 'Change the text on a Words layer from this bar on',
     when: c => vid.cues(c.s).length < vid.MAX_CUES, gen: (c, r) => r() < 0.3 ? {} : { bar: rnd(r, 32), ch: rnd(r, 4), value: CUE_SAYS[rnd(r, CUE_SAYS.length)] },
     run: (c, a) => {

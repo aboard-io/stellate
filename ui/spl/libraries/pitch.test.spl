@@ -20,7 +20,7 @@ test "an interval by its letters, not only its keys" for row in [
 end
 
 test "an interval down has the name it has going up" for pair in any_of([["C4", "E4"], ["D3", "Bb3"],
-      ["F#4", "C5"], ["G2", "A3"]])
+    ["F#4", "C5"], ["G2", "A3"]])
   expect interval(pair[1], pair[0]).name is interval(pair[0], pair[1]).name
   expect interval(pair[1], pair[0]).semitones is -interval(pair[0], pair[1]).semitones
 end

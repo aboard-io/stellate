@@ -112,8 +112,8 @@ song.scale value="MINOR"
 drums(0, "DRUMS", "Club kit", 74, [0, 0, 6])
 beat("BEAT", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."}, 104, 70, 118, 0)
 setup(1, 1, "RIFF", 72, [15, 0, 10])
-preset.load for="patch" name="Squelch acid bass" t=1
-phrase.put t=1 bar=1 bars=1 text="f1@1 f1@1 f2@1 ~@1 f1@1 ab1@1 ~@1 f1@1 c2@1 f1@1 ~@1 eb2@1 f1@1 ~@1 ab1@1 c2@1"
+preset.load for="patch" name="Squelch acid bass" track=1
+phrase.put track=1 bar=1 bars=1 text="f1@1 f1@1 f2@1 ~@1 f1@1 ab1@1 ~@1 f1@1 c2@1 f1@1 ~@1 eb2@1 f1@1 ~@1 ab1@1 c2@1"
 ```
 
 `lane` from [the songs library](ref/lib-songs.md#lane) makes a lane from a list. These controls set the lowest and the highest cutoff, and how many times the filter opens in the pattern.
@@ -123,7 +123,7 @@ let low = slider("low", "Lowest", 0, 127, 20)
 let high = slider("high", "Highest", 0, 127, 105)
 let bumps = slider("bumps", "Bumps in the pattern", 1, 8, 2)
 let moved = []
-for i in range(16)
+for i in 0..16
   push(moved, round(low.value + (high.value - low.value) * (0.5 - 0.5 * cos(i / 16 * 6.2832 * bumps.value))))
 end
 moved
@@ -132,7 +132,7 @@ moved
 The next cell gives the lane to the bass. Listen for the filter as it opens and closes.
 
 ```spl
-track.select t=1
+track.select track=1
 lane("CUTOFF", moved)
 say song.tracks[1].patterns[0].lanes[0]
 ```
@@ -148,14 +148,14 @@ let few = steps("few", "Which steps say something", [1, 0, 0, 0, 0, 0, 1, 0, 1, 
 A step with the value -1 is empty. With **STEP**, the setting returns to its own value there. The other shapes move from the last value to the next one.
 
 ```spl
-track.select t=1
-lane.remove j=0
+track.select track=1
+lane.remove lane=0
 let vals = []
 for x in few.value as i
   push(vals, x == 1 or x == true ? [110, 30, 90, 15][len(filter(vals, spoken)) % 4] : -1)
 end
 lane("CUTOFF", vals)
-lane.shape j=0 value=shapes[how.value]
+lane.shape lane=0 value=shapes[how.value]
 say vals
 def spoken(v)
   return v >= 0
@@ -165,27 +165,27 @@ end
 A lane can be shorter or longer than its pattern. This riff has 16 steps. Its filter repeats after 12 steps and its delay send after 20, so the three start together again after 15 bars.
 
 ```spl
-track.select t=1
+track.select track=1
 while len(song.tracks[1].patterns[0].lanes) > 0
-  lane.remove j=0
+  lane.remove lane=0
 end
 let a = []
-for i in range(12)
+for i in 0..12
   push(a, 25 + i * 8)
 end
 let b = []
-for i in range(20)
+for i in 0..20
   push(b, i % 5 == 4 ? 110 : 0)
 end
 lane("CUTOFF", a)
-lane.length j=0 value=12
-lane.add dst="SEND A"
-lane.length j=1 value=20
+lane.length lane=0 value=12
+lane.add target="SEND A"
+lane.length lane=1 value=20
 for v in b as i
-  lane.set j=1 s=i v=v
+  lane.set lane=1 step=i value=v
 end
 for x in song.tracks[1].patterns[0].lanes
-  say x.dst + ": " + len(x.vals) + " steps"
+  say f"{x.dst}: {len(x.vals)} steps"
 end
 ```
 
@@ -193,8 +193,8 @@ end
 
 ```spl
 setup(3, 0, "PAD", 58, [0, 30, 40])
-preset.load for="patch" name="Halo pad, sampled" t=3
-phrase.put t=3 bar=1 bars=4 text="[f3,c4,ab4]@16 | [f3,db4,ab4]@16 | [ab3,eb4,c5]@16 | [g3,eb4,bb4]@16"
+preset.load for="patch" name="Halo pad, sampled" track=3
+phrase.put track=3 bar=1 bars=4 text="[f3,c4,ab4]@16 | [f3,db4,ab4]@16 | [ab3,eb4,c5]@16 | [g3,eb4,bb4]@16"
 fade("LEVEL", ramp(64, 0, 110))
 fade("CUTOFF", ramp(64, 20, 100))
 ```
@@ -210,10 +210,10 @@ part(2, "END", 8, [0, 0, -1, 0, -1, -1, -1, -1])
 auto.add track=1 param="cutoff" label="FILTER"
 let id_ = song.automation[0].id
 auto.preset id=id_ kind="SWELL"
-auto.point id=id_ bar=16 val=0.15 curve="step"
-auto.point id=id_ bar=20 val=1 curve="exp"
+auto.point id=id_ bar=16 value=0.15 curve="step"
+auto.point id=id_ bar=20 value=1 curve="exp"
 for p in song.automation[0].points
-  say "bar " + (p.bar + 1) + ": " + round(p.val * 100) + "%, then " + p.curve
+  say f"bar {p.bar + 1}: {round(p.val * 100)}%, then {p.curve}"
 end
 ```
 

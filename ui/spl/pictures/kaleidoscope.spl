@@ -22,5 +22,5 @@ design.pixel name="KALEIDOSCOPE" nodes=[
   ["rd", "READ", 510, 160, {"x": "xp", "y": "yp"}],
   ["out", "OUT", 630, 160, {"v": "rd"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use

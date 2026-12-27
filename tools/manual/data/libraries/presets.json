@@ -109,7 +109,7 @@
     "i": "(number) The pad, from 0 to 7."
    },
    "returns": "1 for the pads 3 and 4, and 0 for the others",
-   "example": "use \"presets\"\nsay map(range(8), hat_choke)",
+   "example": "use \"presets\"\nsay map(0..8, hat_choke)",
    "see": [
     "pad"
    ]
@@ -206,7 +206,7 @@
     "m": "(map) A line for each pad by its letter: K kick, S snare, C clap, H hat, O open hat, T tom, R rim, B bell. `X` is an accent, a dot a rest, and any other character a hit. Steps after the sixteenth are left out."
    },
    "returns": "a list of notes at the velocity 100, 80 for the closed hat and 120 for an accent",
-   "example": "use \"presets\"\ntrack.select t=0\nnote.add notes=lanes({K: \"x...x...x...x...\", H: \"..x...x...x...X.\"})",
+   "example": "use \"presets\"\ntrack.select track=0\nnote.add notes=lanes({K: \"x...x...x...x...\", H: \"..x...x...x...X.\"})",
    "see": [
     "groove",
     "notes:drum_grid"
@@ -218,7 +218,7 @@
     "spec": "(list) The notes, each `[step, semitones above C2, length, slide, accent]`. The last three can be left out, and the length is then 1. A step above 15 is left out."
    },
    "returns": "a list of notes",
-   "example": "use \"presets\"\ntrack.select t=1\nnote.add notes=bass_line([[0, 0], [4, 12, 2, 1, 1], [8, 7, 4]])",
+   "example": "use \"presets\"\ntrack.select track=1\nnote.add notes=bass_line([[0, 0], [4, 12, 2, 1, 1], [8, 7, 4]])",
    "see": [
     "groove",
     "songs:bassline"

@@ -46,7 +46,7 @@ Returns: (map) The jacks `trig`, `force`, `tension`, `damping` and `out`, and `k
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let m = unit(r, "GLASS", "MODEL", 30, 80, 60, "#cfe1ee")
 let g = struck(m, [1, 2.3, 4.2], [1, 0.5, 0.3], [1, 1.5, 2], 0.1, 0)
@@ -60,7 +60,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`bar`](lib-euro-models.md#bar), [`body`](lib-euro-units.md#body).
@@ -344,7 +344,7 @@ Table: Knobs of pipe
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let k = keyed(r, "KEYS")
 let p = pipe(r, "PIPE")
@@ -358,7 +358,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## Related topics

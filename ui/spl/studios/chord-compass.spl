@@ -9,7 +9,7 @@ let room = {
   surface: "sdk",
   keep_song: true,
   track: 1,
-  state: { chord_notes: chord("C4", "MAJ"), chord_name: "C" },
+  state: {chord_notes: chord("C4", "MAJ"), chord_name: "C"},
   voices: [
     voice_patch(1, "", 0.62, 0.28, 0.16, 0.68)
   ],
@@ -54,7 +54,7 @@ let room = {
         panel_col("TONE & SPACE", "play", split_vw([
           xy_pad(track_knob(1, "cutoff", "FILTER"), track_knob(1, "send", "SPACE")),
           action_bar([
-            action_btn_args("chord.add", { p: 0, i: -1 }, "+ STAMP CHORD"),
+            action_btn_args("chord.add", {p: 0, i: -1}, "+ STAMP CHORD"),
             action_btn("transport.loop", "LOOP")
           ])
         ], [3, 1]))

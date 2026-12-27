@@ -14,4 +14,4 @@ play(i, ["lips"], [], 0.6, 1, 0)
 control(i, "LIP", "Lip tension: loose and dark to tight and bright", 0.5, [move("lips", "Q", 2, 8, "exp")])
 control(i, "BUZZ", "How hard the lips close: smooth to brassy", 0.5, [move("lips", "closing pressure", 900, 2500, "exp")])
 keys_for(i, 36, 84)
-design.instrument inst=i
+design.instrument instrument=i

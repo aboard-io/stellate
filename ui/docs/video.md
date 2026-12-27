@@ -211,11 +211,11 @@ def beat_under()
   drums(0, "DRUMS", "Electro kit", 74, [0, 0, 8])
   beat("BEAT", {K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.x.x.x.x.xx"}, 104, 66, 118, 0)
   setup(1, 1, "BASS", 74, [0, 0, 0])
-  preset.load for="patch" name="Square bass" t=1
-  phrase.put t=1 bar=1 bars=2 text="a1@2 a2@2 a1@2 a2@2 a1@2 a2@2 c2@2 c3@2 | f1@2 f2@2 f1@2 f2@2 g1@2 g2@2 g1@2 g2@2"
+  preset.load for="patch" name="Square bass" track=1
+  phrase.put track=1 bar=1 bars=2 text="a1@2 a2@2 a1@2 a2@2 a1@2 a2@2 c2@2 c3@2 | f1@2 f2@2 f1@2 f2@2 g1@2 g2@2 g1@2 g2@2"
   setup(3, 0, "PAD", 52, [0, 25, 35])
-  preset.load for="patch" name="Poly synth" t=3
-  phrase.put t=3 bar=1 bars=2 text="[a3,c4,e4]@16 | [f3,a3,c4]@8 [g3,b3,d4]@8"
+  preset.load for="patch" name="Poly synth" track=3
+  phrase.put track=3 bar=1 bars=2 text="[a3,c4,e4]@16 | [f3,a3,c4]@8 [g3,b3,d4]@8"
 end
 let what = choice("what", "Generator", ["BARS", "PLASMA", "CYCLE", "TUNNEL", "STARS", "NOISE", "CUBE", "GRID", "SWOOP", "GLOBE", "FLARE", "LASER"], 7)
 let first = slider("first", "First knob", 0, 255, 90)
@@ -228,12 +228,12 @@ let speed = slider("speed", "Speed", 0, 255, 64)
 song.init
 song.name value="ONE LAYER"
 beat_under()
-vid.gen ch=0 value=[0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13][what.value]
-vid.fader ch=0 value=255
-vid.speed ch=0 value=speed.value
-vid.knob ch=0 j=0 value=first.value
-vid.knob ch=0 j=1 value=second.value
-vid.knob ch=0 j=2 value=third.value
+vid.gen layer=0 value=[0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13][what.value]
+vid.fader layer=0 value=255
+vid.speed layer=0 value=speed.value
+vid.knob layer=0 knob=0 value=first.value
+vid.knob layer=0 knob=1 value=second.value
+vid.knob layer=0 knob=2 value=third.value
 ```
 
 Change "Generator", and then move the three controls. Each generator uses them for something else. [`vid.gen`](ref/cmd-video.md#vid-gen) lists the generators.
@@ -251,13 +251,13 @@ let over = slider("over", "How much of the globe", 0, 255, 220)
 song.init
 song.name value="TWO LAYERS"
 beat_under()
-vid.gen ch=1 value=9
-vid.preset ch=1 k=1
-vid.fader ch=1 value=255
-vid.gen ch=0 value=11
-vid.preset ch=0 k=1
-vid.fader ch=0 value=over.value
-vid.blend ch=0 value=blend_.value
+vid.gen layer=1 value=9
+vid.preset layer=1 preset=1
+vid.fader layer=1 value=255
+vid.gen layer=0 value=11
+vid.preset layer=0 preset=1
+vid.fader layer=0 value=over.value
+vid.blend layer=0 value=blend_.value
 ```
 
 This is a road behind a globe. Choose each blend and compare the dark parts of the globe.
@@ -276,15 +276,15 @@ let look_ = choice("look_", "Look", ["CHROME", "AIRBRUSH", "NEON", "SOLID"], 0)
 song.init
 song.name value="WORDS"
 beat_under()
-vid.gen ch=1 value=9
-vid.preset ch=1 k=1
-vid.fader ch=1 value=255
-vid.gen ch=0 value=7
-vid.text ch=0 value=says.value
-vid.font ch=0 value=face_.value
-vid.look ch=0 value=look_.value
-vid.fader ch=0 value=255
-vid.blend ch=0 value=4
+vid.gen layer=1 value=9
+vid.preset layer=1 preset=1
+vid.fader layer=1 value=255
+vid.gen layer=0 value=7
+vid.text layer=0 value=says.value
+vid.font layer=0 value=face_.value
+vid.look layer=0 value=look_.value
+vid.fader layer=0 value=255
+vid.blend layer=0 value=4
 ```
 
 ### Cues
@@ -300,19 +300,19 @@ let beats_ = slider("beats_", "Beats it takes", 1, 8, 3)
 song.init
 song.name value="AND NOW"
 beat_under()
-section.bars k=0 bars=4
-vid.gen ch=1 value=4
-vid.preset ch=1 k=1
-vid.fader ch=1 value=255
-vid.gen ch=0 value=1
-vid.preset ch=0 k=3
-vid.fader ch=0 value=255
-vid.blend ch=0 value=4
+section.bars section=0 bars=4
+vid.gen layer=1 value=4
+vid.preset layer=1 preset=1
+vid.fader layer=1 value=255
+vid.gen layer=0 value=1
+vid.preset layer=0 preset=3
+vid.fader layer=0 value=255
+vid.blend layer=0 value=4
 cue(0, 1, 0, 0, 0)
 cue(1, 0, 2, wipe_.value, beats_.value)
 cue(3, 0, 3, wipe_.value, beats_.value)
 for q in song.video.cues
-  say "bar " + str(q.bar + 1) + ", layer " + str(q.ch + 1) + ": " + q.do
+  say f"bar {q.bar + 1}, layer {q.ch + 1}: {q.do}"
 end
 ```
 
@@ -335,19 +335,19 @@ motion.new slot=0 bars=2 palette=[[1, 1, 1, 3], [2, 8, 8, 14], [3, 15, 10, 4]]
 motion.bg value=1
 solid.cam key="pitch" value=tilt.value
 solid.cam key="eye" value=520
-solid.light n=0 key="az" value=lamp.value
-solid.light n=0 key="el" value=45
-solid.light n=1 key="az" value=120
-solid.light n=1 key="level" value=35
+solid.light light=0 key="az" value=lamp.value
+solid.light light=0 key="el" value=45
+solid.light light=1 key="az" value=120
+solid.light light=1 key="level" value=35
 solid.amb value=20
-solid.add kind=["CUBE", "TEAPOT", "BALL", "RING"][shape_.value] x=160 y=100 w=130 col=168
+solid.add kind=["CUBE", "TEAPOT", "BALL", "RING"][shape_.value] x=160 y=100 width=130 colour=168
 motion.set key="shade" value=1
 solid.spin turns=turns.value tip=0
-solid.add kind="CUBE" x=160 y=100 w=190 col=2
+solid.add kind="CUBE" x=160 y=100 width=190 colour=2
 motion.set key="shade" value=2
 solid.spin turns=-1 tip=35
 motion.at value=0
-motion.air ch=0
+motion.air layer=0
 ```
 
 Move "Light goes round" to see the shading change. [Picture programs](spl-pictures.md#solid-shapes) has the commands.
@@ -361,25 +361,25 @@ use "neon"
 song.init
 song.name value="THREE SHOTS"
 beat_under()
-section.bars k=0 bars=8
-vid.gen ch=2 value=9
-vid.preset ch=2 k=2
-vid.fader ch=2 value=255
+section.bars section=0 bars=8
+vid.gen layer=2 value=9
+vid.preset layer=2 preset=2
+vid.fader layer=2 value=255
 motion.new slot=1 bars=2 palette=[[1, 0, 0, 0], [2, 15, 3, 9], [3, 3, 13, 15]]
 solid.cam key="eye" value=520
-solid.add kind="TEAPOT" x=160 y=96 w=140 col=104
+solid.add kind="TEAPOT" x=160 y=96 width=140 colour=104
 motion.set key="shade" value=1
 solid.spin turns=1 tip=10
 motion.at value=0
-motion.air ch=1
-vid.fader ch=1 value=255
-vid.blend ch=1 value=4
-vid.gen ch=0 value=7
-vid.text ch=0 value="STUDIO 88/PRESENTS"
-vid.font ch=0 value=7
-vid.look ch=0 value=0
-vid.fader ch=0 value=255
-vid.blend ch=0 value=4
+motion.air layer=1
+vid.fader layer=1 value=255
+vid.blend layer=1 value=4
+vid.gen layer=0 value=7
+vid.text layer=0 value="STUDIO 88/PRESENTS"
+vid.font layer=0 value=7
+vid.look layer=0 value=0
+vid.fader layer=0 value=255
+vid.blend layer=0 value=4
 cue(0, 0, 0, 0, 0)
 cue(1, 0, 3, 24, 4)
 cue(0, 2, 0, 0, 0)

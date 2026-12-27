@@ -71,7 +71,7 @@ See also: [`cube.dupFrame`](cmd-table.md#cube-dupframe), [`cube.delFrame`](cmd-t
 ## cube.addRow
 
 ```text
-cube.addRow k=WHOLE axis=TEXT row=TEXT
+cube.addRow operator=WHOLE axis=TEXT row=TEXT
 ```
 
 Puts another row of waves at the far end of a free direction. The voice plays the new wave cube. The original stays in the song.
@@ -80,16 +80,16 @@ Table: Arguments of cube.addRow
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator, counted from 0. |
+| `operator` | whole number | Yes |  |  | The operator, counted from 0. |
 | `axis` | string | Yes |  |  | "Y" or "Z". |
 | `row` | string | Yes |  |  | The name of the row to blend towards. |
 
 Needs: a wave cube with a free direction and room for a new cube.
 
 ```spl alone
-track.select t=2
-op.shape k=0 table="SAW"
-cube.addRow k=0 axis="Y" row="SQUARE"
+track.select track=2
+op.shape operator=0 table="SAW"
+cube.addRow operator=0 axis="Y" row="SQUARE"
 ```
 
 ```result
@@ -115,7 +115,7 @@ Table: Arguments of cube.aim
 | `off` | true or false | No |  |  |  |
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.set value=30
 cube.aim
 ```
@@ -127,7 +127,7 @@ See also: [`cube.aimAt`](cmd-table.md#cube-aimat), [`morph.clear`](cmd-sound.md#
 ## cube.aimAt
 
 ```text
-cube.aimAt f=WHOLE
+cube.aimAt field=WHOLE
 ```
 
 Adds a leg that ends on a frame to the path of the selected operator, and turns the AUTOMORPH on.
@@ -136,14 +136,14 @@ Table: Arguments of cube.aimAt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
+| `field` | whole number | Yes |  |  | The frame, counted from 0. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.set value=30
 cube.use
-cube.aimAt f=7
-cube.aimAt f=2
+cube.aimAt field=7
+cube.aimAt field=2
 ```
 
 ```result
@@ -163,7 +163,7 @@ Records the sound of the selected track at 8 keys and 4 velocities, and keeps th
 Needs: a track in POLY or MONO, and fewer than 16 recorded cubes in the song. Changes: the song's list `cubes`.
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.capture
 ```
 
@@ -243,7 +243,7 @@ See also: [`cube.new`](cmd-table.md#cube-new), [`cube.delFrame`](cmd-table.md#cu
 ## cube.draw
 
 ```text
-cube.draw data=TEXT f=WHOLE
+cube.draw data=TEXT field=WHOLE
 ```
 
 Replaces a frame with 256 numbers given as text. The page uses it when you draw with the mouse.
@@ -253,7 +253,7 @@ Table: Arguments of cube.draw
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `data` | string | Yes |  |  | The 256 numbers in base64, each one a byte from -127 to 127. |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
+| `field` | whole number | Yes |  |  | The frame, counted from 0. |
 
 > **Note:** From a script, `cube.put` is simpler to use: it takes numbers.
 
@@ -261,7 +261,7 @@ Table: Arguments of cube.draw
 cube.new
 let high = join(list(42, "f39/"))
 let low = join(list(42, "gYGB"))
-cube.draw f=0 data=high + "f3+B" + low + "gQ=="
+cube.draw field=0 data=f"{high}f3+B{low}gQ=="
 ```
 
 ```result
@@ -273,7 +273,7 @@ See also: [`cube.put`](cmd-table.md#cube-put), [`cube.harmonics`](cmd-table.md#c
 ## cube.drawFrame
 
 ```text
-cube.drawFrame f=WHOLE
+cube.drawFrame field=WHOLE
 ```
 
 Selects a frame.
@@ -282,11 +282,11 @@ Table: Arguments of cube.drawFrame
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
+| `field` | whole number | Yes |  |  | The frame, counted from 0. |
 
 ```spl alone
 cube.set value=30
-cube.drawFrame f=2
+cube.drawFrame field=2
 ```
 
 The song does not change.
@@ -317,7 +317,7 @@ See also: [`cube.addFrame`](cmd-table.md#cube-addframe), [`cube.moveFrame`](cmd-
 ## cube.frame
 
 ```text
-cube.frame f=WHOLE
+cube.frame field=WHOLE
 ```
 
 Selects a frame of the set. The drawing commands act on it.
@@ -326,11 +326,11 @@ Table: Arguments of cube.frame
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
+| `field` | whole number | Yes |  |  | The frame, counted from 0. |
 
 ```spl alone
 cube.set value=30
-cube.frame f=3
+cube.frame field=3
 ```
 
 The song does not change.
@@ -366,7 +366,7 @@ See also: [`cube.shape`](cmd-table.md#cube-shape), [`cube.draw`](cmd-table.md#cu
 ## cube.harmonics
 
 ```text
-cube.harmonics f=WHOLE hs=LIST
+cube.harmonics field=WHOLE levels=LIST
 ```
 
 Replaces a frame with a wave made of harmonics, each at a level you give.
@@ -375,12 +375,12 @@ Table: Arguments of cube.harmonics
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
-| `hs` | list | Yes |  |  | The levels of up to 16 harmonics, 0 to 1. The first is the note itself, the second an octave up, and so on. |
+| `field` | whole number | Yes |  |  | The frame, counted from 0. |
+| `levels` | list | Yes |  |  | The levels of up to 16 harmonics, 0 to 1. The first is the note itself, the second an octave up, and so on. |
 
 ```spl alone
 cube.new
-cube.harmonics f=0 hs=[1, 0, 0.33, 0, 0.2]
+cube.harmonics field=0 levels=[1, 0, 0.33, 0, 0.2]
 ```
 
 ```result
@@ -406,7 +406,7 @@ Table: Arguments of cube.make
 Needs: a track that is not in AUDIO.
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.make script="examples/cube-glass"
 ```
 
@@ -420,7 +420,7 @@ See also: [`cube.try`](cmd-table.md#cube-try), [`cube.put`](cmd-table.md#cube-pu
 ## cube.morphTo
 
 ```text
-cube.morphTo f=WHOLE
+cube.morphTo field=WHOLE
 ```
 
 Sends the selected operator to a frame: its path moves there on each note, and the AUTOMORPH turns on. Outside AIM it starts a new path.
@@ -429,13 +429,13 @@ Table: Arguments of cube.morphTo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
+| `field` | whole number | Yes |  |  | The frame, counted from 0. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.set value=30
 cube.use
-cube.morphTo f=7
+cube.morphTo field=7
 ```
 
 ```result
@@ -459,7 +459,7 @@ Needs: a row, with the selected frame not the last.
 
 ```spl alone
 cube.set value=30
-cube.frame f=0
+cube.frame field=0
 cube.moveFrame
 ```
 
@@ -492,7 +492,7 @@ See also: [`cube.addFrame`](cmd-table.md#cube-addframe), [`cube.reshape`](cmd-ta
 ## cube.open
 
 ```text
-cube.open t=WHOLE
+cube.open track=WHOLE
 ```
 
 Selects a track and the set of its first TABLE operator.
@@ -501,12 +501,12 @@ Table: Arguments of cube.open
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 Needs: a track with a TABLE operator that is not in DRUMS.
 
 ```spl alone
-cube.open t=2
+cube.open track=2
 ```
 
 The song does not change.
@@ -514,7 +514,7 @@ The song does not change.
 ## cube.path
 
 ```text
-cube.path k=WHOLE
+cube.path operator=WHOLE
 ```
 
 Starts a new path at the point where the operator stands in its cube. The path has one place, and `paths.addPlace` adds more.
@@ -523,14 +523,14 @@ Table: Arguments of cube.path
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator, counted from 0. |
+| `operator` | whole number | Yes |  |  | The operator, counted from 0. |
 
 Needs: a TABLE operator, and fewer than 4 paths on the sound. Changes: the song's library of paths, the paths of the sound, and `drive` of the operator.
 
 ```spl alone
-track.select t=2
-op.shape k=0 table="ANALOG CUBE"
-cube.path k=0
+track.select track=2
+op.shape operator=0 table="ANALOG CUBE"
+cube.path operator=0
 ```
 
 ```result
@@ -557,7 +557,7 @@ Table: Arguments of cube.place
 | `y` | whole number | No | 0 to 127 |  | The place along Y in a cube. Without it, Y stays. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.set value=36
 cube.place x=64 y=20
 ```
@@ -573,7 +573,7 @@ See also: [`cube.playFrom`](cmd-table.md#cube-playfrom), [`op.value`](cmd-op.md#
 ## cube.playFrom
 
 ```text
-cube.playFrom f=WHOLE
+cube.playFrom field=WHOLE
 ```
 
 Sets the place in the set where the selected operator starts, on a frame.
@@ -582,12 +582,12 @@ Table: Arguments of cube.playFrom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
+| `field` | whole number | Yes |  |  | The frame, counted from 0. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.set value=30
-cube.playFrom f=3
+cube.playFrom field=3
 ```
 
 ```result
@@ -621,7 +621,7 @@ end
 def square(i)
   return i < 128 ? 1 : -1
 end
-cube.put name="TWO WAVES" frames=[map(range(256), saw), map(range(256), square)]
+cube.put name="TWO WAVES" frames=[map(0..256, saw), map(0..256, square)]
 ```
 
 ```result
@@ -642,10 +642,10 @@ Table: Arguments of cube.rec
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  |  |
+| `id` | string | Yes |  |  | Its id. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.rec id="tb.k.wire"
 ```
 
@@ -697,7 +697,7 @@ Table: Arguments of cube.reshape
 Needs: fewer than 64 sets in the song.
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.set value=30
 cube.reshape size=2
 ```
@@ -724,7 +724,7 @@ Table: Arguments of cube.set
 | `value` | whole number | Yes |  |  | The place in the list of sets, counted from 0. A number past the end gives the last set. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.set value=36
 ```
 
@@ -775,7 +775,7 @@ Table: Arguments of cube.try
 Needs: a track that is not in AUDIO.
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.try name="HORN CUBE"
 ```
 
@@ -794,7 +794,7 @@ cube.use
 Puts the set shown on the selected operator. An operator of another kind becomes a TABLE operator.
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.set value=36
 cube.use
 ```
@@ -808,7 +808,7 @@ See also: [`op.table`](cmd-op.md#op-table), [`op.shape`](cmd-op.md#op-shape), [`
 ## cube.wander
 
 ```text
-cube.wander k=WHOLE [seed=WHOLE]
+cube.wander operator=WHOLE [seed=WHOLE]
 ```
 
 Makes a path of eight places that wanders around the operator's point in the cube, and comes back to it in a loop. Each use with no seed gives another path.
@@ -817,15 +817,15 @@ Table: Arguments of cube.wander
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator, counted from 0. |
+| `operator` | whole number | Yes |  |  | The operator, counted from 0. |
 | `seed` | whole number | No |  |  | A number that chooses the path. The same number gives the same path. Without it, the time chooses. |
 
 Needs: a TABLE operator, and fewer than 4 paths on the sound. Changes: the song's library of paths, the paths of the sound, and `drive` of the operator.
 
 ```spl alone
-track.select t=2
-op.shape k=0 table="ANALOG CUBE"
-cube.wander k=0 seed=7
+track.select track=2
+op.shape operator=0 table="ANALOG CUBE"
+cube.wander operator=0 seed=7
 ```
 
 ```result

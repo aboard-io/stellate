@@ -5,8 +5,8 @@
 # @about A field in August.
 use "monos"
 
-track.select t=1
+track.select track=1
 cricket(rack("CRICKET MEADOW"), {foot1: 4, foot2: 4, wave1: 1, width: 0.7, freq2: 0.35, vol1: 0.6, vol2: 0.5, mode: 1, cutoff: 4200, peak: 0.9, env: 0, again2: 1, attack2: 0.012, decay2: 0.05, sustain2: 0, release2: 0.03, keys: 0.2})
 patch.value key="gain" value=-6.70
-pattern.len value=16
+pattern.length value=16
 note.add notes=acid(84, "0 - - - . . 0 - - - - - . . . .")

@@ -61,13 +61,13 @@ effect PUMP
   handle BEND shade
   live gain dip hits fire level
   listen SOLO
-  preset "Four on the floor" { DEPTH: 70, LENGTH: "75%", EVERY: "1/4", ON: "The beat", LOWS: 0, BEND: 50, HOLD: 0, AHEAD: "6ms", PATTERN: "All" }
-  preset "Make room for the kick" { DEPTH: 60, LENGTH: "60%", EVERY: "1/8", ON: "Hits", LOWS: 0, BEND: 40, HOLD: 10, AHEAD: "4ms", PATTERN: "All", KEYTOP: 13 }
-  preset "Only the bass moves" { DEPTH: 85, LENGTH: "65%", EVERY: "1/4", ON: "The beat", LOWS: 100, BEND: 50, HOLD: 5, AHEAD: "8ms", PATTERN: "All", BELOW: 48 }
-  preset "Slow breath" { DEPTH: 55, LENGTH: "100%", EVERY: "1 bar", ON: "The beat", LOWS: 0, BEND: 62, HOLD: 0, AHEAD: "50ms", PATTERN: "All" }
-  preset "Gallop" { DEPTH: 75, LENGTH: "85%", EVERY: "1/16", ON: "The beat", LOWS: 0, BEND: 50, HOLD: 0, AHEAD: "3ms", PATTERN: "Gallop" }
-  preset "Push the off beat" { DEPTH: 80, LENGTH: "90%", EVERY: "1/8", ON: "The beat", LOWS: 0, BEND: 60, HOLD: 20, AHEAD: "5ms", PATTERN: "Off beat" }
-  preset "Clear the hit" { DEPTH: 45, LENGTH: "25%", EVERY: "1/4", ON: "The beat", LOWS: 0, BEND: 40, HOLD: 20, AHEAD: "2ms", PATTERN: "All" }
+  preset "Four on the floor" {DEPTH: 70, LENGTH: "75%", EVERY: "1/4", ON: "The beat", LOWS: 0, BEND: 50, HOLD: 0, AHEAD: "6ms", PATTERN: "All"}
+  preset "Make room for the kick" {DEPTH: 60, LENGTH: "60%", EVERY: "1/8", ON: "Hits", LOWS: 0, BEND: 40, HOLD: 10, AHEAD: "4ms", PATTERN: "All", KEYTOP: 13}
+  preset "Only the bass moves" {DEPTH: 85, LENGTH: "65%", EVERY: "1/4", ON: "The beat", LOWS: 100, BEND: 50, HOLD: 5, AHEAD: "8ms", PATTERN: "All", BELOW: 48}
+  preset "Slow breath" {DEPTH: 55, LENGTH: "100%", EVERY: "1 bar", ON: "The beat", LOWS: 0, BEND: 62, HOLD: 0, AHEAD: "50ms", PATTERN: "All"}
+  preset "Gallop" {DEPTH: 75, LENGTH: "85%", EVERY: "1/16", ON: "The beat", LOWS: 0, BEND: 50, HOLD: 0, AHEAD: "3ms", PATTERN: "Gallop"}
+  preset "Push the off beat" {DEPTH: 80, LENGTH: "90%", EVERY: "1/8", ON: "The beat", LOWS: 0, BEND: 60, HOLD: 20, AHEAD: "5ms", PATTERN: "Off beat"}
+  preset "Clear the hit" {DEPTH: 45, LENGTH: "25%", EVERY: "1/4", ON: "The beat", LOWS: 0, BEND: 40, HOLD: 20, AHEAD: "2ms", PATTERN: "All"}
   lookahead AHEAD
   state from = 0
   state cut = 0

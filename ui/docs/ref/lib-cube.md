@@ -64,7 +64,7 @@ def corner(x, y, z)
   return fold(blend("sine", "saw", x), y * 2)
 end
 let c = cube("wave", [4, 2], "corner")
-say c.name + ": " + len(c.frames) + " frames"
+say f"{c.name}: {len(c.frames)} frames"
 ```
 
 ```result
@@ -97,7 +97,7 @@ Errors: `cube.put REFUSED` when the name belongs to a factory set. Choose anothe
 ```spl alone
 use "cube"
 let c = cube_as("GLINT", "wave", [2, 2], {"0 0": "sine", "1 0": "saw", "0 1": "triangle", "1 1": "square"})
-say c.name + ": " + len(c.frames) + " frames"
+say f"{c.name}: {len(c.frames)} frames"
 ```
 
 ```result
@@ -127,7 +127,7 @@ Errors: `play_on: choose a POLY or MONO track, one with a sound of its own` on a
 
 ```spl alone
 use "cube"
-track.select t=2
+track.select track=2
 let c = cube_as("GLINT", "wave", [2], ["sine", "saw"])
 play_on(c, "A")
 say song.tracks[2].patch.ops[0].type
@@ -256,12 +256,12 @@ Errors: `point: play the cube first` when nothing plays the cube.
 
 ```spl alone
 use "cube"
-track.select t=2
+track.select track=2
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 mark(c, "dark", [0, 0, 0])
 mark(c, "bright", [120, 0, 0])
-op.value k=0 key="pos" value=30
+op.value operator=0 key="pos" value=30
 say near(c)
 ```
 
@@ -291,10 +291,10 @@ Errors: `point: play the cube first` when nothing plays the cube. Run `play_on` 
 
 ```spl alone
 use "cube"
-track.select t=2
+track.select track=2
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
-op.value k=0 key="pos" value=30
+op.value operator=0 key="pos" value=30
 say point(c)
 ```
 
@@ -325,7 +325,7 @@ Errors: `an LFO's cube has no wrap, rule or origin` when an LFO plays the cube.
 
 ```spl alone
 use "cube"
-track.select t=2
+track.select track=2
 let c = cube("wave", [4], ["sine", "triangle", "square", "saw"])
 play_on(c, "A")
 wrap(c, "x")
@@ -359,7 +359,7 @@ Errors: `an LFO's cube has no wrap, rule or origin` when an LFO plays the cube.
 
 ```spl alone
 use "cube"
-track.select t=2
+track.select track=2
 let c = cube("wave", [4], ["sine", "triangle", "square", "saw"])
 play_on(c, "A")
 rule(c, "step")
@@ -393,10 +393,10 @@ Errors: `an LFO's cube has no wrap, rule or origin` when an LFO plays the cube.
 
 ```spl alone
 use "cube"
-track.select t=2
+track.select track=2
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
-op.value k=0 key="pos" value=30
+op.value operator=0 key="pos" value=30
 origin_at(c, [20, 0, 0])
 say point(c)
 ```
@@ -426,7 +426,7 @@ Returns: a map for `drive`.
 
 ```spl alone
 use "cube"
-track.select t=2
+track.select track=2
 let c = cube("wave", [2, 2], ["sine", "saw", "triangle", "square"])
 play_on(c, "A")
 drive(axis(c, "y"), by_lfo(1))
@@ -484,7 +484,7 @@ Returns: a map for `drive`.
 
 ```spl alone
 use "cube"
-track.select t=2
+track.select track=2
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 drive(axis(c, "x"), chip_ticks([0, 127, 42, 85]))
@@ -520,7 +520,7 @@ Errors: `drive: play the cube first` before `play_on`. `drive: the sound has fou
 
 ```spl alone
 use "cube"
-track.select t=2
+track.select track=2
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 mark(c, "dark", [0, 0, 0])
@@ -547,8 +547,6 @@ Table: Functions the library uses itself
 | `cube_corner(corners, d, i, j, k, at)` | Returns the frame of one corner, from the function, map or list that `cube` was given. An error names the corner. |
 | `cube_axis(i, n)` | Returns where frame `i` of `n` is on its axis, from 0 to 1. |
 | `cube_key(m, i, j, k, d)` | Returns the frame that a map of places has for one corner. A flat axis can be left out of the key. |
-| `cube_is(c, where)` | Stops the script with an error if `c` is not a cube. |
-| `cube_place(c, p, where)` | Returns a place as three numbers, with a name looked up and each axis kept inside the cube. |
 | `cube_corners(c, p)` | Returns the frames round a point, each with its share of the sound. |
 | `cube_settings(c)` | Sends the wrap, rule and origin of the cube to the operator that plays it. |
 | `cube_plain(c)` | Returns `true` if the cube has no wrap, no origin and the rule "mix". |

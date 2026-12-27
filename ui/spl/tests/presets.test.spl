@@ -2,7 +2,7 @@
 
 # a list by the part it is picked on: a drum part is offered kits and beats, the others sounds and lines
 def offered(kind, track)
-  track.select t=track
+  track.select track=track
   return presets(kind)
 end
 
@@ -13,25 +13,25 @@ def fair(s)
 end
 
 test "the sound {name}" for name in offered("patch", 2)
-  track.select t=2
+  track.select track=2
   preset.load for="patch" name=name
   fair(sound(1, [[0, "C3", 8]], 0.5))
 end
 
 test "the kit {name}" for name in offered("kit", 0)
-  track.select t=0
+  track.select track=0
   preset.load for="kit" name=name
-  fair(sound(1, map(range(8), k => [k * 2, k, 2]), 0.5))
+  fair(sound(1, map(0..8, k => [k * 2, k, 2]), 0.5))
 end
 
 test "the drum {name}" for name in offered("pad", 0)
-  track.select t=0
+  track.select track=0
   preset.load for="pad" name=name pad=0
   fair(sound(1, [[0, 0, 4]], 0.5))
 end
 
 test "the insert {name}" for name in offered("insert", 2)
-  track.select t=2
+  track.select track=2
   preset.load for="patch" name="Finger bass, model"
   preset.load for="insert" name=name slot=0
   fair(sound(1, [[0, "C3", 12]], 0.5))
@@ -43,31 +43,31 @@ test "the shared effect {name}" for name in offered("fx", 2)
 end
 
 test "the drums' chain of note effects {name}" for name in offered("mangles", 0)
-  track.select t=0
-  note.add notes= [{s: 0, n: 0, l: 2, v: 100}, {s: 4, n: 1, l: 2, v: 100}, {s: 8, n: 0, l: 2, v: 100}]
+  track.select track=0
+  note.add notes=[[0, 0, 2], [4, 1, 2], [8, 0, 2]]
   preset.load for="mangles" name=name
   expect len(song.tracks[0].patterns[0].mangles) > 0
   expect sound(1).broken is 0
 end
 
 test "the bass line's chain of note effects {name}" for name in offered("mangles", 1)
-  track.select t=1
-  note.add notes= [{s: 0, n: 36, l: 4, v: 100}, {s: 4, n: 43, l: 4, v: 100}]
+  track.select track=1
+  note.add notes=[[0, "C2", 4], [4, "G2", 4]]
   preset.load for="mangles" name=name
   expect len(song.tracks[1].patterns[0].mangles) > 0
   expect sound(1).broken is 0
 end
 
 test "the chain of note effects {name}" for name in offered("mangles", 2)
-  track.select t=2
-  note.add notes= [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}, {s: 8, n: 67, l: 8, v: 100}]
+  track.select track=2
+  note.add notes=[[0, "C4", 4], [4, "E4", 4], [8, "G4", 8]]
   preset.load for="mangles" name=name
   expect len(song.tracks[2].patterns[0].mangles) > 0
   expect sound(1).broken is 0
 end
 
 test "the beat {name}" for name in offered("grooves", 0)
-  track.select t=0
+  track.select track=0
   preset.load for="grooves" name=name
   expect len(song.tracks[0].patterns[0].notes) > 0
   fair(sound(1))

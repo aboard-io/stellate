@@ -99,19 +99,19 @@
    ]
   },
   "manytoone": {
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet s = manytoone(r, \"MANY TO ONE\")\nlet c = clocks(r, \"CLOCK\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, s.in1], [osc.pulse, s.in2], [osc.tri, s.in3], [c.clock, s.clock], [s.out, way.in1]])\nturn(\"MANY TO ONE\", \"steps\", \"v\", 3)\nplay(r, 300)"
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet s = manytoone(r, \"MANY TO ONE\")\nlet c = clocks(r, \"CLOCK\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, s.in1], [osc.pulse, s.in2], [osc.tri, s.in3], [c.clock, s.clock], [s.out, way.in1]])\nturn(\"MANY TO ONE\", \"steps\", \"v\", 3)\nplay(r, 300)"
   },
   "onetomany": {
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet s = onetomany(r, \"ONE TO MANY\")\nlet c = clocks(r, \"CLOCK\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, s.input], [c.clock, s.clock], [s.out1, way.in1], [s.out2, way.in2]])\nturn(\"ONE TO MANY\", \"steps\", \"v\", 2)\nplay(r, 300)"
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet s = onetomany(r, \"ONE TO MANY\")\nlet c = clocks(r, \"CLOCK\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, s.input], [c.clock, s.clock], [s.out1, way.in1], [s.out2, way.in2]])\nturn(\"ONE TO MANY\", \"steps\", \"v\", 2)\nplay(r, 300)"
   },
   "handdown": {
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet s = sequencer8(r, \"SEQ\")\nlet h = handdown(r, \"HAND DOWN\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\ncords([[s.cv, h.input], [h.out2, osc.voct], [osc.saw, way.in1]])\nnotes(\"SEQ\", [0, 3, 7, 10])\nplay(r, 300)"
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet s = sequencer8(r, \"SEQ\")\nlet h = handdown(r, \"HAND DOWN\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\ncords([[s.cv, h.input], [h.out2, osc.voct], [osc.saw, way.in1]])\nnotes(\"SEQ\", [0, 3, 7, 10])\nplay(r, 300)"
   },
   "ratchet": {
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet t = ratchet(r, \"RATCHET\")\nlet h = hats(r, \"HATS\")\nlet way = output2(r, \"OUTPUT\")\ncords([[t.out, h.shut], [h.out, way.in1]])\nplay(r, 300)"
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet t = ratchet(r, \"RATCHET\")\nlet h = hats(r, \"HATS\")\nlet way = output2(r, \"OUTPUT\")\ncords([[t.out, h.shut], [h.out, way.in1]])\nplay(r, 300)"
   },
   "divider": {
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet d = divider(r, \"DIVIDER\")\nlet k = kick(r, \"KICK\")\nlet way = output2(r, \"OUTPUT\")\ncords([[d.out2, k.trig], [k.out, way.in1]])\nplay(r, 300)"
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet d = divider(r, \"DIVIDER\")\nlet k = kick(r, \"KICK\")\nlet way = output2(r, \"OUTPUT\")\ncords([[d.out2, k.trig], [k.out, way.in1]])\nplay(r, 300)"
   }
  }
 }

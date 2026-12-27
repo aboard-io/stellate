@@ -11,7 +11,7 @@ def all_recipes()
 end
 
 def chords_for(bars)
-  return map(range(bars), i => {root: [0, 9, 5, 7][i % 4], tones: [0, 4, 7]})
+  return map(0..bars, i => {root: [0, 9, 5, 7][i % 4], tones: [0, 4, 7]})
 end
 
 test "every step says what it asks" for step in pro_steps()

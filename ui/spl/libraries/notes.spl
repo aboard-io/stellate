@@ -74,7 +74,7 @@ def drum_grid(lines, feel, start)
       end
       row = full
     end
-    for s in range(count)
+    for s in 0..count
       let c = row[s]
       if has(feel, c)
         let f = feel[c]

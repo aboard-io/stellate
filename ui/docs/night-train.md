@@ -45,18 +45,18 @@ def ground()
   song.key value=2
   song.scale value="MINOR"
   setup(1, 1, "BASS", 76, [0, 0, 0])
-  preset.load for="patch" name="Sub bass" t=1
-  phrase.put t=1 bar=1 bars=4 text="d2@2 a2@2 d2@2 a2@2 d2@2 a2@2 c3@2 a2@2 | d2@2 a2@2 d2@2 a2@2 f2@2 g2@2 a2@2 c3@2 | bb1@2 f2@2 bb1@2 f2@2 bb1@2 f2@2 a2@2 f2@2 | c2@2 g2@2 c2@2 g2@2 c2@2 e2@2 g2@2 bb2@2"
+  preset.load for="patch" name="Sub bass" track=1
+  phrase.put track=1 bar=1 bars=4 text="d2@2 a2@2 d2@2 a2@2 d2@2 a2@2 c3@2 a2@2 | d2@2 a2@2 d2@2 a2@2 f2@2 g2@2 a2@2 c3@2 | bb1@2 f2@2 bb1@2 f2@2 bb1@2 f2@2 a2@2 f2@2 | c2@2 g2@2 c2@2 g2@2 c2@2 e2@2 g2@2 bb2@2"
   setup(3, 0, "ENGINE", 56, [0, 22, 24])
-  preset.load for="patch" name="Poly synth" t=3
-  phrase.put t=3 bar=1 bars=4 text="~@2 [d3,f3,a3,e4]@1 ~@5 [d3,f3,a3,e4]@1 ~@7 | ~@2 [d3,f3,a3,e4]@1 ~@5 [d3,f3,c4,e4]@1 ~@7 | ~@2 [bb2,f3,a3,d4]@1 ~@5 [bb2,f3,a3,d4]@1 ~@7 | ~@2 [c3,e3,bb3,d4]@1 ~@5 [c3,e3,g3,bb3]@1 ~@7"
+  preset.load for="patch" name="Poly synth" track=3
+  phrase.put track=3 bar=1 bars=4 text="~@2 [d3,f3,a3,e4]@1 ~@5 [d3,f3,a3,e4]@1 ~@7 | ~@2 [d3,f3,a3,e4]@1 ~@5 [d3,f3,c4,e4]@1 ~@7 | ~@2 [bb2,f3,a3,d4]@1 ~@5 [bb2,f3,a3,d4]@1 ~@7 | ~@2 [c3,e3,bb3,d4]@1 ~@5 [c3,e3,g3,bb3]@1 ~@7"
 end
 song.init
 song.name value="ON THE RAILS"
 song.bpm value=speed.value
 wheels()
 ground()
-section.bars k=0 bars=4
+section.bars section=0 bars=4
 ```
 
 Listen for the two kicks at the start of beats one and three. Move **Speed** to change the tempo.
@@ -78,9 +78,9 @@ def blow(at, far, high)
 end
 def whistle_track(notes, far)
   setup(5, 0, "WHISTLE", round(40 + far * 0.3), [0, 0, round(70 - far * 0.5)])
-  preset.load for="patch" name="Clarinet, model" t=5
-  track.select t=5
-  pattern.len value=256
+  preset.load for="patch" name="Clarinet, model" track=5
+  track.select track=5
+  pattern.length value=256
   note.add notes=notes
 end
 song.init
@@ -88,7 +88,7 @@ song.name value="WHISTLE"
 song.bpm value=speed.value
 wheels()
 whistle_track(blow(4, whistle.x, whistle.y), whistle.x)
-section.bars k=0 bars=4
+section.bars section=0 bars=4
 ```
 
 Move the pad to the right to bring the whistle nearer, and up to make it higher.
@@ -100,7 +100,7 @@ A bell at a crossing keeps its pitch. A person on the train hears a higher pitch
 ```spl
 def crossing(at)
   let out = []
-  for i in range(16)
+  for i in 0..16
     let near = 1 - abs(i - 7.5) / 8
     push(out, {s: at + i * 2, n: (i % 2 == 0 ? 81 : 78) - (i > 7 ? 1 : 0), l: 1, v: round(24 + near * 92)})
   end
@@ -108,12 +108,12 @@ def crossing(at)
 end
 def crossing_track(at)
   setup(4, 0, "CROSSING", 66, [0, 0, 24])
-  preset.load for="patch" name="Bell plate, model" t=4
-  track.select t=4
-  pattern.len value=256
+  preset.load for="patch" name="Bell plate, model" track=4
+  track.select track=4
+  pattern.length value=256
   note.add notes=crossing(at)
   let where_ = list(256, 64)
-  for i in range(32)
+  for i in 0..32
     where_[at + i] = round(120 - i * 3.6)
   end
   lane("PAN", where_)
@@ -123,7 +123,7 @@ song.name value="THE CROSSING"
 song.bpm value=speed.value
 wheels()
 crossing_track(16)
-section.bars k=0 bars=4
+section.bars section=0 bars=4
 ```
 
 Listen for the bell in bars 2 and 3.
@@ -165,9 +165,9 @@ end
 def voice(town, at, from)
   let call_ = calling(town, at)
   singer(6, "GUARD", 2, 88, 0, [16, 0, 34])
-  track.select t=6
-  pattern.len value=256
-  sing(concat_(call_.notes, verse(from)), call_.words + " lights are go- ing by some- bo- dy is a- wake I will be there when the morn- ing comes back")
+  track.select track=6
+  pattern.length value=256
+  sing(concat_(call_.notes, verse(from)), f"{call_.words} lights are go- ing by some- bo- dy is a- wake I will be there when the morn- ing comes back")
 end
 song.init
 song.name value="THE GUARD"
@@ -175,7 +175,7 @@ song.bpm value=speed.value
 wheels()
 ground()
 voice(town.value, 0, 48)
-section.bars k=0 bars=8
+section.bars section=0 bars=8
 ```
 
 Listen to the call in the first bar and to the verse from bar 4.
@@ -200,7 +200,7 @@ def panes(places, w, h)
 end
 def hills(width, low, high, n)
   let out = [[0, 200]]
-  for i in range(n)
+  for i in 0..n
     push(out, [round(i * width / (n - 1)), round(low - (high * (0.5 + 0.5 * sin(i * 2.4)) * (0.6 + 0.4 * sin(i * 0.9))))])
   end
   push(out, [width, 200])
@@ -226,14 +226,14 @@ def view(inks, stop)
   glide(stop - 24, 700, 0)
   glide(stop + 40, -500, 0)
   motion.at value=0
-  motion.air ch=3
+  motion.air layer=3
 end
 def poles(inks)
   motion.scene value=1
   motion.new slot=1 bars=1 palette=inks
   motion.bg value=0
   let posts = []
-  for i in range(7)
+  for i in 0..7
     let x = i * 160
     for c in [[x, 176], [x, 70], [x - 9, 70], [x - 9, 66], [x + 13, 66], [x + 13, 70], [x + 4, 70], [x + 4, 176]]
       push(posts, c)
@@ -243,15 +243,15 @@ def poles(inks)
   glide(0, 60, 0)
   glide(16, -580, 0)
   motion.at value=0
-  motion.air ch=2
-  vid.blend ch=2 value=4
+  motion.air layer=2
+  vid.blend layer=2 value=4
 end
 def carriage(inks, town, cross, stop, dark)
   motion.scene value=2
   motion.new slot=2 bars=16 palette=inks
   motion.bg value=0
   # the crossing's two lamps
-  for i in range(2)
+  for i in 0..2
     disc(400, 100 + i * 24, 16, 16, 9)
     glide(cross + 12, 400, 100 + i * 24)
     glide(cross + 19, -80, 100 + i * 24)
@@ -271,7 +271,7 @@ def carriage(inks, town, cross, stop, dark)
     glide(190, 160, 100)
     glide(192, -200, 100)
     disc(400, 84, 20, 10, 13)
-    for i in range(7)
+    for i in 0..7
       glide(162 + i * 4, 400, 84)
       glide(164.9 + i * 4, -80, 84)
     end
@@ -284,13 +284,13 @@ def carriage(inks, town, cross, stop, dark)
   box(160, 92, 7, 160, 15)
   # the cup on the sill jumps at the rail joints
   paper(222, 160, [[-8, -9], [8, -9], [8, -6], [12, -6], [12, 3], [7, 3], [6, 9], [-6, 9]], 8)
-  for i in range(16)
+  for i in 0..16
     glide(i * 16, 222, 163)
     glide(i * 16 + 1, 222, 159)
   end
   motion.at value=0
-  motion.air ch=0
-  vid.blend ch=0 value=4
+  motion.air layer=0
+  vid.blend layer=0 value=4
 end
 def out_of_the_window(town, cross, stop, dark, snow)
   let inks = [[1, 1, 1, 4], [2, 15, 15, 11], [3, 2, 3, 7], [4, 1, 2, 4], [5, 1, 1, 2], [6, 15, 12, 4], [7, 3, 2, 3], [8, 14, 14, 13], [9, 15, 2, 2], [10, 1, 5, 11], [11, 15, 15, 15], [12, 1, 1, 1], [13, 15, 9, 3], [14, 7, 3, 2], [15, 11, 6, 3]]
@@ -298,10 +298,10 @@ def out_of_the_window(town, cross, stop, dark, snow)
   poles(inks)
   carriage(inks, town, cross, stop, dark)
   if snow
-    vid.gen ch=1 value=4
-    vid.preset ch=1 k=2
-    vid.fader ch=1 value=170
-    vid.blend ch=1 value=2
+    vid.gen layer=1 value=4
+    vid.preset layer=1 preset=2
+    vid.fader layer=1 value=170
+    vid.blend layer=1 value=2
   end
 end
 ```
@@ -314,12 +314,12 @@ In the tunnel, a lane lowers the high frequencies of the wheels and the engine. 
 
 ```spl
 def muffled(t)
-  track.select t=t
+  track.select track=t
   let n = song.tracks[t].patterns[0].len
   let s = copy(song)
   let p = s.tracks[t].patterns[0]
   let long = []
-  for from in range(0, 256, n)
+  for from in 0..256 by n
     for x in p.notes
       let o = copy(x)
       o.s = x.s + from
@@ -330,7 +330,7 @@ def muffled(t)
   p.len = 256
   song.put value=s
   let highs = list(256, 64)
-  for i in range(158, 194)
+  for i in 158..194
     highs[i] = 14
   end
   lane("EQ HIGH", highs)
@@ -340,7 +340,7 @@ song.name value="NIGHT TRAIN"
 song.bpm value=speed.value
 usual()
 preset.load for="fx" slot=2 name="Long hall"
-section.bars k=0 bars=16
+section.bars section=0 bars=16
 wheels()
 ground()
 if tunnel.value

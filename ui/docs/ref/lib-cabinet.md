@@ -86,7 +86,7 @@ Returns: (map) A map of jacks: inputs `freq1` and `freq2` in octaves, `linfm`, `
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("921")
 let osc = vco921(r, "VCO", 1)
 let slow = lfo901(r, "LFO", 0.5)
@@ -102,7 +102,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "921"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`driver921a`](lib-cabinet.md#driver921a), [`oscillator`](lib-east.md#oscillator).
@@ -128,7 +128,7 @@ Returns: (map) A map of jacks: inputs `freq1` and `freq2` in octaves and `width`
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("BANK OF TWO")
 let drv = driver921a(r, "DRIVER")
 let a = bank921b(r, "OSC 1", drv, 1)
@@ -146,7 +146,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BANK OF TWO"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`bank921b`](lib-cabinet.md#bank921b), [`osc921b`](lib-cabinet.md#osc921b).
@@ -173,7 +173,7 @@ Returns: (map) A map of jacks: inputs `freqin`, `widthin`, `linfm` and `sync`, a
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("BY HAND")
 let drv = driver921a(r, "DRIVER")
 let osc = osc921b(r, "OSC", 1)
@@ -188,7 +188,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BY HAND"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`bank921b`](lib-cabinet.md#bank921b), [`driver921a`](lib-cabinet.md#driver921a).
@@ -214,7 +214,7 @@ Returns: (map) A map of jacks: the same as `osc921b` returns.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("THREE OCTAVES")
 let drv = driver921a(r, "DRIVER")
 let low = bank921b(r, "OSC 1", drv, 0.5)
@@ -231,7 +231,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "THREE OCTAVES"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`driver921a`](lib-cabinet.md#driver921a), [`osc921b`](lib-cabinet.md#osc921b).
@@ -256,7 +256,7 @@ Returns: (map) A map of jacks: inputs `ratecv` in octaves and `reset`, which sta
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("SLOW FILTER")
 let osc = vco921(r, "VCO", 1)
 let lp = lowpass904a(r, "LOW PASS")
@@ -272,7 +272,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SLOW FILTER"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`lfo2`](lib-east.md#lfo2), [`attenuators995`](lib-cabinet-control.md#attenuators995).
@@ -296,7 +296,7 @@ Returns: (map) A map of jacks: outputs `white` and `pink`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("SURF")
 let sea = noise903a(r, "NOISE")
 let swell = envelope911(r, "ENV", 900, 600, 0.5, 900)
@@ -312,7 +312,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SURF"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`noisesource`](lib-east.md#noisesource), [`filterbank914`](lib-cabinet-filters.md#filterbank914).
@@ -338,7 +338,7 @@ Returns: (map) A map of jacks: outputs `pitch`, which carries the TRANSPOSE knob
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("HELD")
 let keyb = keyboard951(r, "KEYBOARD")
 let osc = vco921(r, "VCO", 1)
@@ -354,7 +354,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "HELD"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`ribbon956`](lib-cabinet.md#ribbon956), [`envelope911`](lib-cabinet.md#envelope911).
@@ -381,7 +381,7 @@ Returns: (map) A map of jacks: outputs `pitch` in octaves and `gate`, 1 while th
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("SIREN")
 let rib = ribbon956(r, "RIBBON", 0)
 let osc = vco921(r, "VCO", 1)
@@ -395,7 +395,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`keyboard951`](lib-cabinet.md#keyboard951), [`panel`](lib-racks.md#panel).
@@ -425,7 +425,7 @@ Returns: (map) A map of jacks: the input `trigger` and the output `out`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("BRASS")
 let osc = vco921(r, "VCO", 1)
 let lp = lowpass904a(r, "LOW PASS")
@@ -441,7 +441,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BRASS 2"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`adsr`](lib-east.md#adsr), [`trigdelay911a`](lib-cabinet.md#trigdelay911a), [`vca902`](lib-cabinet-filters.md#vca902).
@@ -469,7 +469,7 @@ Returns: (map) A map of jacks: inputs `trig1` and `trig2`, which the key fires u
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("LATE FIFTH")
 let osc = vco921(r, "VCO", 1.5)
 let late = trigdelay911a(r, "DELAY", 0.3, 0.6)
@@ -487,7 +487,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "LATE FIFTH"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`envelope911`](lib-cabinet.md#envelope911), [`triggers993`](lib-cabinet-sequence.md#triggers993).
@@ -515,7 +515,7 @@ Returns: (map) A map of jacks: the input `input`, and outputs `out`, the loudnes
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("AUTO WAH")
 let osc = vco921(r, "VCO", 1)
 let hum = follower912(r, "FOLLOWER", 20, 0.1)
@@ -532,7 +532,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "AUTO WAH"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`interface961`](lib-cabinet-control.md#interface961), [`detector208`](lib-west200-generators.md#detector208).

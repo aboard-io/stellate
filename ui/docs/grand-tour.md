@@ -35,7 +35,7 @@ buses(["Eighth ping-pong", "Ensemble chorus", "Big hall"])
 let chords_ = [[50, 57, 60, 65], [55, 59, 62, 65], [48, 55, 59, 64], [53, 57, 60, 64]]
 sequence(0, [["I", "MIN"], ["IV", "MAJ"], ["VII", "MAJ"], ["III", "MAJ"]])
 for c in chords_ as i
-  say "bar " + (i + 1) + ": " + c
+  say f"bar {i + 1}: {c}"
 end
 ```
 
@@ -64,11 +64,11 @@ mark(air, "open", [110, 40, 30])
 mark(air, "edge", [60, 120, 80])
 drive(air, path(["rest", "1 bar", "open", "1/2", "edge", "1/2", {loop: "rest"}]))
 patch.value key="cut" value=84
-env.value where="amp" k=0 key="a" value=300
-pattern.len value=64
+env.value where="amp" operator=0 key="a" value=300
+pattern.length value=64
 for c in chords_ as bar
   for n in c
-    note.add notes=[{s: bar * 16, n: n, l: 16, v: 82}]
+    note.add notes=[[bar * 16, n, 16, 82]]
   end
 end
 ```
@@ -93,8 +93,8 @@ control(i, "PLACE", "Where it is plucked", 0.3, [move("string", "strike", 0.05, 
 control(i, "DECAY", "How long it rings", 0.7, [move("string", "loss", 0.99, 0.9995, "linear")])
 keys_for(i, 40, 88)
 i.gain = 50
-design.instrument inst=i
-pattern.len value=64
+design.instrument instrument=i
+pattern.length value=64
 let picked = []
 for c in chords_ as bar
   for s in onsets(16, 9, 0) as j
@@ -125,7 +125,7 @@ effect "WORN TAPE"
   left = left + was * BLEND
   right = right + was * BLEND
 end
-track.select t=2
+track.select track=2
 design.use
 ```
 
@@ -146,8 +146,8 @@ for s in onsets(16, 11, 2)
 end
 note.add notes=floor_ + [{s: 4, n: 1, l: 1, v: 104}, {s: 12, n: 1, l: 1, v: 108}, {s: 15, n: 6, l: 1, v: 62}]
 setup(1, 1, "BASS", 70, [0, 0, 0])
-preset.load for="patch" name="Sub bass" t=1
-phrase.put t=1 bar=1 bars=4 text="d2@6 d2@2 a1@4 c2@4 | g1@6 g1@2 d2@4 b1@4 | c2@6 c2@2 g1@4 e2@4 | f1@6 f1@2 c2@4 a1@4"
+preset.load for="patch" name="Sub bass" track=1
+phrase.put track=1 bar=1 bars=4 text="d2@6 d2@2 a1@4 c2@4 | g1@6 g1@2 d2@4 b1@4 | c2@6 c2@2 g1@4 e2@4 | f1@6 f1@2 c2@4 a1@4"
 ```
 
 ## A singer
@@ -158,7 +158,7 @@ The function [degree](ref/lib-theory.md#degree) turns a degree into a key, so no
 
 ```spl
 singer(6, "SINGER", 3, 92, 0, [18, 0, 40])
-pattern.len value=64
+pattern.length value=64
 let tune = [
   [0, 4, 3], [4, 4, 2], [6, 5, 2], [8, 7, 6],
   [16, 6, 3], [20, 5, 3], [24, 4, 6],
@@ -189,8 +189,8 @@ motion.new bars=4 palette=[
   [6, 15, 15, 13]
 ]
 motion.bg value=1
-for k in range(3)
-  motion.add kind="POLY" x=160 y=100 w=220-k*60 h=220-k*60 n=6 col=2+k%2
+for k in 0..3
+  motion.add kind="POLY" x=160 y=100 width=220-k*60 height=220-k*60 count=6 colour=2+k%2
   outline()
   pose(0, 160, 100, 100, 0)
   pose(32, 160, 100, 115, (k % 2 == 0 ? 60 : -60))
@@ -204,7 +204,7 @@ for size in [44, 26, 12] as ring
   end
 end
 motion.at value=0
-motion.air ch=0
+motion.air layer=0
 ```
 
 [Pictures](pictures.md) explains frames, colours and motion.
@@ -227,10 +227,10 @@ The next cell connects them to the levels, the tempo and the effect. Run it, the
 ```spl
 use "effects"
 song.bpm value=rate.value
-track.level t=3 value=pads.value
-track.level t=2 value=strings_.value
-track.level t=6 value=voice_.value
-track.level t=0 value=drums_.value ? 66 : 0
+track.level track=3 value=pads.value
+track.level track=2 value=strings_.value
+track.level track=6 value=voice_.value
+track.level track=0 value=drums_.value ? 66 : 0
 turn_on(2, 0, "BLEND", deep.value)
 ```
 
@@ -240,7 +240,7 @@ The last cell makes seven sections. Each list has one number for each track. The
 
 ```spl
 use "songs"
-section.bars k=0 bars=4
+section.bars section=0 bars=4
 part(0, "PAD", 4, [-1, -1, -1, 0, -1, -1, -1, -1])
 part(1, "STRING", 4, [-1, -1, 0, 0, -1, -1, -1, -1])
 part(2, "FLOOR", 4, [0, 0, 0, 0, -1, -1, -1, -1])
@@ -248,8 +248,8 @@ part(3, "SONG", 8, [0, 0, 0, 0, -1, -1, 0, -1])
 part(4, "ALONE", 4, [-1, -1, 0, -1, -1, -1, 0, -1])
 part(5, "ALL", 8, [0, 0, 0, 0, -1, -1, 0, -1])
 part(6, "OUT", 4, [-1, -1, -1, 0, -1, -1, -1, -1])
-section.select k=0
-say "GRAND TOUR, " + len(song.sections) + " sections, " + sum([4, 4, 4, 8, 4, 8, 4]) + " bars"
+section.select section=0
+say f"GRAND TOUR, {len(song.sections)} sections, {sum([4, 4, 4, 8, 4, 8, 4])} bars"
 ```
 
 Listen for the pad alone at the start, and for the string and the singer alone in the section **ALONE**.

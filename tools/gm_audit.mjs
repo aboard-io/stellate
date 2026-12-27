@@ -43,10 +43,10 @@ const env = makeSplEnv();
 const lines = [];
 
 // 1. All 128 General MIDI programs (0..127)
-const namesSrc = `use "gm-bank"\nlet ns = gm_names()\ndesign.instrument inst=json(ns)`;
+const namesSrc = `use "gm-bank"\nlet ns = gm_names()\ndesign.instrument instrument=json(ns)`;
 const gmNames = JSON.parse(await evalInstrumentSpl(env, namesSrc));
 for (let p = 0; p < 128; p++) {
-  const src = `use "instrument"\nuse "gm-bank"\nlet i = gm_program(${p})\ndesign.instrument inst=json(i)`;
+  const src = `use "instrument"\nuse "gm-bank"\nlet i = gm_program(${p})\ndesign.instrument instrument=json(i)`;
   const json = await evalInstrumentSpl(env, src);
   lines.push(`GM ${String(p).padStart(3, '0')} ${gmNames[p]}\t${json}`);
 }

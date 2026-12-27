@@ -4070,10 +4070,6 @@
     "text": "Where a comma may stand"
    },
    {
-    "id": "errors-in-reading-words",
-    "text": "Errors in reading words"
-   },
-   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -4121,8 +4117,8 @@
     "text": "None"
    },
    {
-    "id": "functions-as-names",
-    "text": "Functions as names"
+    "id": "functions-as-values",
+    "text": "Functions as values"
    },
    {
     "id": "equality",
@@ -4157,7 +4153,7 @@
   "part": "spl",
   "group": "The Language",
   "number": "6.20",
-  "cells": 17,
+  "cells": 18,
   "heads": [
    {
     "id": "simple-expressions",
@@ -4326,10 +4322,6 @@
     "text": "Functions that run commands"
    },
    {
-    "id": "errors-of-functions",
-    "text": "Errors of functions"
-   },
-   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -4428,10 +4420,6 @@
     "text": "The libraries for scripts"
    },
    {
-    "id": "errors-of-modules",
-    "text": "Errors of modules"
-   },
-   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -4444,7 +4432,7 @@
   "part": "spl",
   "group": "The Language",
   "number": "6.25",
-  "cells": 11,
+  "cells": 12,
   "heads": [
    {
     "id": "the-shape-of-a-song",
@@ -4453,6 +4441,11 @@
    {
     "id": "notes",
     "text": "Notes"
+   },
+   {
+    "id": "writing-notes",
+    "text": "Writing notes",
+    "sub": 1
    },
    {
     "id": "what-is-a-copy",
@@ -4495,7 +4488,7 @@
   "part": "spl",
   "group": "The Language",
   "number": "6.26",
-  "cells": 7,
+  "cells": 6,
   "heads": [
    {
     "id": "the-form-of-a-command",
@@ -4536,10 +4529,6 @@
    {
     "id": "many-commands-or-one",
     "text": "Many commands or one"
-   },
-   {
-    "id": "errors-of-commands",
-    "text": "Errors of commands"
    },
    {
     "id": "related-topics",
@@ -5193,7 +5182,7 @@
  {
   "name": "spl-errors",
   "title": "Error messages",
-  "about": "An error message names the line at which a script stopped and the reason. This chapter lists the messages of the language, in the order in which a run can meet them. Each has a script that causes it, the message, and what to change.",
+  "about": "A script that is wrong stops at a line and says what is wrong there. This chapter has the messages you meet most, each with a script that causes it.",
   "part": "spl",
   "group": "Rules and Tools",
   "number": "6.36",
@@ -5204,491 +5193,24 @@
     "text": "How to read a message"
    },
    {
-    "id": "errors-in-reading-words",
-    "text": "Errors in reading words"
+    "id": "words-and-brackets",
+    "text": "Words and brackets"
    },
    {
-    "id": "what-is-x",
-    "text": "WHAT IS X?",
-    "sub": 1
+    "id": "blocks-and-names",
+    "text": "Blocks and names"
    },
    {
-    "id": "add-at-the-end-of-the-text",
-    "text": "Add \" at the end of the text",
-    "sub": 1
+    "id": "values",
+    "text": "Values"
    },
    {
-    "id": "add-to-close",
-    "text": "Add ) to close (",
-    "sub": 1
+    "id": "commands",
+    "text": "Commands"
    },
    {
-    "id": "remove-the-extra",
-    "text": "Remove the extra )",
-    "sub": 1
-   },
-   {
-    "id": "use-instead-of",
-    "text": "Use ] instead of )",
-    "sub": 1
-   },
-   {
-    "id": "errors-in-expressions",
-    "text": "Errors in expressions"
-   },
-   {
-    "id": "an-expression-ends-too-soon",
-    "text": "AN EXPRESSION ENDS TOO SOON",
-    "sub": 1
-   },
-   {
-    "id": "more-than-wanted",
-    "text": "MORE THAN WANTED",
-    "sub": 1
-   },
-   {
-    "id": "wanted-x",
-    "text": "WANTED X",
-    "sub": 1
-   },
-   {
-    "id": "a-map-s-names-are-words-or-strings",
-    "text": "A MAP'S NAMES ARE WORDS OR STRINGS",
-    "sub": 1
-   },
-   {
-    "id": "no-name-proto",
-    "text": "NO NAME __proto__",
-    "sub": 1
-   },
-   {
-    "id": "wanted-a-name-or-after",
-    "text": "WANTED A NAME OR [ AFTER ?.",
-    "sub": 1
-   },
-   {
-    "id": "x-is-a-reserved-word-not-a-name",
-    "text": "X IS A RESERVED WORD, NOT A NAME",
-    "sub": 1
-   },
-   {
-    "id": "call-wants-a-function",
-    "text": "CALL WANTS A FUNCTION",
-    "sub": 1
-   },
-   {
-    "id": "map-wants-list-fn",
-    "text": "MAP WANTS (LIST, FN)",
-    "sub": 1
-   },
-   {
-    "id": "errors-in-statements",
-    "text": "Errors in statements"
-   },
-   {
-    "id": "let-wants-a-name",
-    "text": "LET WANTS A NAME",
-    "sub": 1
-   },
-   {
-    "id": "let-wants",
-    "text": "LET WANTS =",
-    "sub": 1
-   },
-   {
-    "id": "x-is-a-reserved-word-pick-another-name",
-    "text": "X IS A RESERVED WORD: PICK ANOTHER NAME",
-    "sub": 1
-   },
-   {
-    "id": "x-is-reserved-one-of-spl-s-own-functions",
-    "text": "X IS RESERVED (ONE OF SPL'S OWN FUNCTIONS)",
-    "sub": 1
-   },
-   {
-    "id": "end-with-nothing-to-end",
-    "text": "END WITH NOTHING TO END",
-    "sub": 1
-   },
-   {
-    "id": "if-without-end",
-    "text": "IF WITHOUT END",
-    "sub": 1
-   },
-   {
-    "id": "else-without-if",
-    "text": "ELSE WITHOUT IF",
-    "sub": 1
-   },
-   {
-    "id": "elif-without-if",
-    "text": "ELIF WITHOUT IF",
-    "sub": 1
-   },
-   {
-    "id": "repeat-n-or-repeat-n-as-a-name",
-    "text": "REPEAT N, OR REPEAT N AS A NAME",
-    "sub": 1
-   },
-   {
-    "id": "for-wants-a-name",
-    "text": "FOR WANTS A NAME",
-    "sub": 1
-   },
-   {
-    "id": "for-x-in-xs",
-    "text": "FOR X IN XS",
-    "sub": 1
-   },
-   {
-    "id": "for-x-in-xs-or-for-x-in-xs-as-i",
-    "text": "FOR X IN XS, OR FOR X IN XS AS I",
-    "sub": 1
-   },
-   {
-    "id": "as-wants-a-name",
-    "text": "AS WANTS A NAME",
-    "sub": 1
-   },
-   {
-    "id": "break-outside-a-loop",
-    "text": "BREAK OUTSIDE A LOOP",
-    "sub": 1
-   },
-   {
-    "id": "continue-outside-a-loop",
-    "text": "CONTINUE OUTSIDE A LOOP",
-    "sub": 1
-   },
-   {
-    "id": "def-wants-a-name",
-    "text": "DEF WANTS A NAME",
-    "sub": 1
-   },
-   {
-    "id": "def-f-a-b",
-    "text": "DEF F(A, B)",
-    "sub": 1
-   },
-   {
-    "id": "a-function-s-inputs-are-names",
-    "text": "A FUNCTION'S INPUTS ARE NAMES",
-    "sub": 1
-   },
-   {
-    "id": "x-twice",
-    "text": "X TWICE",
-    "sub": 1
-   },
-   {
-    "id": "x-is-made-twice",
-    "text": "X IS MADE TWICE",
-    "sub": 1
-   },
-   {
-    "id": "return-outside-a-function",
-    "text": "RETURN OUTSIDE A FUNCTION",
-    "sub": 1
-   },
-   {
-    "id": "use-goes-at-the-top",
-    "text": "USE GOES AT THE TOP",
-    "sub": 1
-   },
-   {
-    "id": "use-a-library",
-    "text": "USE \"A-LIBRARY\"",
-    "sub": 1
-   },
-   {
-    "id": "the-song-changes-by-its-commands-not-by",
-    "text": "THE SONG CHANGES BY ITS COMMANDS, NOT BY =",
-    "sub": 1
-   },
-   {
-    "id": "a-command-s-arguments-are-name-value",
-    "text": "A COMMAND'S ARGUMENTS ARE NAME=VALUE",
-    "sub": 1
-   },
-   {
-    "id": "no-argument-x",
-    "text": "NO ARGUMENT X",
-    "sub": 1
-   },
-   {
-    "id": "errors-while-loading-libraries",
-    "text": "Errors while loading libraries"
-   },
-   {
-    "id": "no-library-x",
-    "text": "NO LIBRARY X",
-    "sub": 1
-   },
-   {
-    "id": "errors-about-names-and-functions",
-    "text": "Errors about names and functions"
-   },
-   {
-    "id": "no-name-x",
-    "text": "NO NAME X",
-    "sub": 1
-   },
-   {
-    "id": "no-name-x-here",
-    "text": "NO NAME X here",
-    "sub": 1
-   },
-   {
-    "id": "no-name-x-let-makes-one",
-    "text": "NO NAME X: LET MAKES ONE",
-    "sub": 1
-   },
-   {
-    "id": "x-is-already-a-name-set-it-without-let",
-    "text": "X IS ALREADY A NAME: SET IT WITHOUT LET",
-    "sub": 1
-   },
-   {
-    "id": "no-function-x",
-    "text": "NO FUNCTION X",
-    "sub": 1
-   },
-   {
-    "id": "f-takes-2-got-1",
-    "text": "F TAKES 2, GOT 1",
-    "sub": 1
-   },
-   {
-    "id": "call-wants-a-function-s-name-not-x",
-    "text": "CALL WANTS A FUNCTION'S NAME, NOT X",
-    "sub": 1
-   },
-   {
-    "id": "map-wants-a-function-s-name",
-    "text": "MAP WANTS A FUNCTION'S NAME",
-    "sub": 1
-   },
-   {
-    "id": "map-wants-a-list",
-    "text": "MAP WANTS A LIST",
-    "sub": 1
-   },
-   {
-    "id": "map-runs-no-function-that-runs-a-command-f",
-    "text": "MAP RUNS NO FUNCTION THAT RUNS A COMMAND: F",
-    "sub": 1
-   },
-   {
-    "id": "call-runs-no-function-that-runs-a-command-f",
-    "text": "CALL RUNS NO FUNCTION THAT RUNS A COMMAND: F",
-    "sub": 1
-   },
-   {
-    "id": "errors-about-values",
-    "text": "Errors about values"
-   },
-   {
-    "id": "x-wants-numbers",
-    "text": "X WANTS NUMBERS",
-    "sub": 1
-   },
-   {
-    "id": "minus-wants-a-number",
-    "text": "MINUS WANTS A NUMBER",
-    "sub": 1
-   },
-   {
-    "id": "divided-by-0",
-    "text": "DIVIDED BY 0",
-    "sub": 1
-   },
-   {
-    "id": "not-a-number-x",
-    "text": "NOT A NUMBER: X",
-    "sub": 1
-   },
-   {
-    "id": "repeat-wants-a-number-0-or-more",
-    "text": "REPEAT WANTS A NUMBER, 0 OR MORE",
-    "sub": 1
-   },
-   {
-    "id": "for-wants-a-list-a-string-or-a-map",
-    "text": "FOR WANTS A LIST, A STRING OR A MAP",
-    "sub": 1
-   },
-   {
-    "id": "no-place-2-in-a-list-of-2",
-    "text": "NO PLACE 2 IN A LIST OF 2",
-    "sub": 1
-   },
-   {
-    "id": "a-list-s-places-are-whole-numbers",
-    "text": "A LIST'S PLACES ARE WHOLE NUMBERS",
-    "sub": 1
-   },
-   {
-    "id": "only-a-list-or-a-map-has-parts-to-set",
-    "text": "ONLY A LIST OR A MAP HAS PARTS TO SET",
-    "sub": 1
-   },
-   {
-    "id": "nothing-at-x",
-    "text": "NOTHING AT X",
-    "sub": 1
-   },
-   {
-    "id": "no-such-part-x",
-    "text": "NO SUCH PART: X",
-    "sub": 1
-   },
-   {
-    "id": "slice-wants-a-list-or-a-string",
-    "text": "SLICE WANTS A LIST OR A STRING",
-    "sub": 1
-   },
-   {
-    "id": "join-wants-a-list",
-    "text": "JOIN WANTS A LIST",
-    "sub": 1
-   },
-   {
-    "id": "keys-wants-a-map",
-    "text": "KEYS WANTS A MAP",
-    "sub": 1
-   },
-   {
-    "id": "push-wants-a-list",
-    "text": "PUSH WANTS A LIST",
-    "sub": 1
-   },
-   {
-    "id": "pop-wants-a-list",
-    "text": "POP WANTS A LIST",
-    "sub": 1
-   },
-   {
-    "id": "sort-wants-a-list",
-    "text": "SORT WANTS A LIST",
-    "sub": 1
-   },
-   {
-    "id": "sum-wants-a-list-of-numbers",
-    "text": "SUM WANTS A LIST OF NUMBERS",
-    "sub": 1
-   },
-   {
-    "id": "range-wants-numbers",
-    "text": "RANGE WANTS NUMBERS",
-    "sub": 1
-   },
-   {
-    "id": "seed-wants-a-number",
-    "text": "SEED WANTS A NUMBER",
-    "sub": 1
-   },
-   {
-    "id": "randint-wants-numbers",
-    "text": "RANDINT WANTS NUMBERS",
-    "sub": 1
-   },
-   {
-    "id": "pick-wants-a-list-with-something-in-it",
-    "text": "PICK WANTS A LIST WITH SOMETHING IN IT",
-    "sub": 1
-   },
-   {
-    "id": "format-wants-a-string-and-a-map",
-    "text": "FORMAT WANTS A STRING AND A MAP",
-    "sub": 1
-   },
-   {
-    "id": "use-a-whole-number-from-0-to-100-for-this-knob",
-    "text": "Use a whole number from 0 to 100 for this knob",
-    "sub": 1
-   },
-   {
-    "id": "use-low-to-high-in-quotes",
-    "text": "Use LOW to HIGH in quotes",
-    "sub": 1
-   },
-   {
-    "id": "errors-about-limits",
-    "text": "Errors about limits"
-   },
-   {
-    "id": "more-than-50000000-steps",
-    "text": "MORE THAN 50000000 STEPS",
-    "sub": 1
-   },
-   {
-    "id": "more-than-5000-commands",
-    "text": "MORE THAN 5000 COMMANDS",
-    "sub": 1
-   },
-   {
-    "id": "repeat-1048576-at-most",
-    "text": "REPEAT 1048576 AT MOST",
-    "sub": 1
-   },
-   {
-    "id": "calls-256-deep-at-most",
-    "text": "CALLS 256 DEEP AT MOST",
-    "sub": 1
-   },
-   {
-    "id": "a-string-of-65536-at-most",
-    "text": "A STRING OF 65536 AT MOST",
-    "sub": 1
-   },
-   {
-    "id": "a-list-of-65536-at-most",
-    "text": "A LIST OF 65536 AT MOST",
-    "sub": 1
-   },
-   {
-    "id": "a-list-of-0-to-65536",
-    "text": "A LIST OF 0 TO 65536",
-    "sub": 1
-   },
-   {
-    "id": "fill-goes-32-deep-at-most",
-    "text": "FILL GOES 32 DEEP AT MOST",
-    "sub": 1
-   },
-   {
-    "id": "errors-of-commands",
-    "text": "Errors of commands"
-   },
-   {
-    "id": "no-command-x",
-    "text": "NO COMMAND X",
-    "sub": 1
-   },
-   {
-    "id": "x-takes-no-y",
-    "text": "X: TAKES NO Y",
-    "sub": 1
-   },
-   {
-    "id": "x-needs-y",
-    "text": "X: NEEDS Y",
-    "sub": 1
-   },
-   {
-    "id": "x-y-is-v-not-t",
-    "text": "X: Y IS V, NOT T",
-    "sub": 1
-   },
-   {
-    "id": "x-refused",
-    "text": "X REFUSED",
-    "sub": 1
-   },
-   {
-    "id": "x-asks-for-a-value-give-it-value",
-    "text": "X ASKS FOR A VALUE: GIVE IT VALUE=",
-    "sub": 1
+    "id": "limits",
+    "text": "Limits"
    },
    {
     "id": "errors-of-a-tutorial-file",
@@ -5740,10 +5262,6 @@
     "sub": 1
    },
    {
-    "id": "messages-without-an-example",
-    "text": "Messages without an example"
-   },
-   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -5783,8 +5301,8 @@
     "text": "A script and its parts"
    },
    {
-    "id": "how-the-grammar-was-checked",
-    "text": "How the grammar was checked"
+    "id": "how-the-grammar-is-checked",
+    "text": "How the grammar is checked"
    },
    {
     "id": "related-topics",
@@ -5795,11 +5313,11 @@
  {
   "name": "spl-style",
   "title": "Script style",
-  "about": "Style is the set of choices that the language leaves open: names, spaces, comments and the division of a script into functions. This chapter describes the style of the scripts that come with the program. A script in another style runs in the same way.",
+  "about": "How a script is laid out is not a choice: the formatter does it. This chapter is about what is left to the writer, which is names, functions and comments. The scripts that come with the program follow it.",
   "part": "spl",
   "group": "Rules and Tools",
   "number": "6.38",
-  "cells": 6,
+  "cells": 5,
   "heads": [
    {
     "id": "layout",
@@ -5836,10 +5354,6 @@
    {
     "id": "a-script-for-a-song",
     "text": "A script for a song"
-   },
-   {
-    "id": "tools-for-style",
-    "text": "Tools for style"
    },
    {
     "id": "related-topics",
@@ -5912,10 +5426,6 @@
     "text": "Running tests"
    },
    {
-    "id": "errors",
-    "text": "Errors"
-   },
-   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -5964,6 +5474,10 @@
    {
     "id": "running-a-script-from-a-terminal",
     "text": "Running a script from a terminal"
+   },
+   {
+    "id": "the-formatter-and-the-linter",
+    "text": "The formatter and the linter"
    },
    {
     "id": "the-verifier",
@@ -6027,7 +5541,7 @@
   "group": "Built In",
   "number": "7.1",
   "path": "ref/functions",
-  "cells": 52,
+  "cells": 49,
   "heads": [
    {
     "id": "abs",
@@ -6044,10 +5558,6 @@
    {
     "id": "atan2",
     "text": "atan2"
-   },
-   {
-    "id": "call",
-    "text": "call"
    },
    {
     "id": "ceil",
@@ -6088,10 +5598,6 @@
    {
     "id": "floor",
     "text": "floor"
-   },
-   {
-    "id": "format",
-    "text": "format"
    },
    {
     "id": "has",
@@ -6176,10 +5682,6 @@
    {
     "id": "randint",
     "text": "randint"
-   },
-   {
-    "id": "range",
-    "text": "range"
    },
    {
     "id": "read-kind",
@@ -7266,6 +6768,14 @@
   "cells": 16,
   "heads": [
    {
+    "id": "cube-is",
+    "text": "cube_is"
+   },
+   {
+    "id": "cube-place",
+    "text": "cube_place"
+   },
+   {
     "id": "path",
     "text": "path"
    },
@@ -7874,7 +7384,7 @@
   "group": "Libraries",
   "number": "7.30",
   "path": "ref/lib-euro-shapers",
-  "cells": 18,
+  "cells": 17,
   "heads": [
    {
     "id": "ladder",
@@ -10902,7 +10412,7 @@
   "group": "Libraries",
   "number": "7.75",
   "path": "ref/lib-room",
-  "cells": 115,
+  "cells": 112,
   "heads": [
    {
     "id": "cable",
@@ -10969,8 +10479,8 @@
     "text": "accents"
    },
    {
-    "id": "changed",
-    "text": "changed"
+    "id": "steps-changed",
+    "text": "steps_changed"
    },
    {
     "id": "hear",
@@ -11093,8 +10603,8 @@
     "text": "slowly"
    },
    {
-    "id": "between",
-    "text": "between"
+    "id": "level-between",
+    "text": "level_between"
    },
    {
     "id": "under",
@@ -11281,8 +10791,8 @@
     "text": "arrange"
    },
    {
-    "id": "starts",
-    "text": "starts"
+    "id": "first",
+    "text": "first"
    },
    {
     "id": "opens",
@@ -13581,8 +13091,8 @@
     "text": "remix.hold"
    },
    {
-    "id": "remix-len",
-    "text": "remix.len"
+    "id": "remix-length",
+    "text": "remix.length"
    },
    {
     "id": "remix-mix",
@@ -13601,10 +13111,6 @@
     "text": "remix.target"
    },
    {
-    "id": "scene-delete",
-    "text": "scene.delete"
-   },
-   {
     "id": "scene-launch",
     "text": "scene.launch"
    },
@@ -13619,6 +13125,10 @@
    {
     "id": "scene-prog",
     "text": "scene.prog"
+   },
+   {
+    "id": "scene-remove",
+    "text": "scene.remove"
    },
    {
     "id": "scene-rename",
@@ -13689,8 +13199,8 @@
     "text": "section.txAmount"
    },
    {
-    "id": "section-txlen",
-    "text": "section.txLen"
+    "id": "section-txlength",
+    "text": "section.txLength"
    },
    {
     "id": "section-txmix",
@@ -13841,8 +13351,8 @@
     "text": "clip.crossfade"
    },
    {
-    "id": "clip-dup",
-    "text": "clip.dup"
+    "id": "clip-duplicate",
+    "text": "clip.duplicate"
    },
    {
     "id": "clip-fit",
@@ -13997,8 +13507,8 @@
     "text": "auto.point"
    },
    {
-    "id": "auto-pointdel",
-    "text": "auto.pointDel"
+    "id": "auto-pointremove",
+    "text": "auto.pointRemove"
    },
    {
     "id": "auto-points",
@@ -14429,12 +13939,12 @@
     "text": "drv.row.add"
    },
    {
-    "id": "drv-row-del",
-    "text": "drv.row.del"
-   },
-   {
     "id": "drv-row-flag",
     "text": "drv.row.flag"
+   },
+   {
+    "id": "drv-row-remove",
+    "text": "drv.row.remove"
    },
    {
     "id": "drv-row-sel",
@@ -14485,8 +13995,8 @@
     "text": "chord.deg"
    },
    {
-    "id": "chord-dup",
-    "text": "chord.dup"
+    "id": "chord-duplicate",
+    "text": "chord.duplicate"
    },
    {
     "id": "chord-fifth",
@@ -14557,8 +14067,8 @@
     "text": "prog.chords"
    },
    {
-    "id": "prog-dup",
-    "text": "prog.dup"
+    "id": "prog-duplicate",
+    "text": "prog.duplicate"
    },
    {
     "id": "prog-fifth",
@@ -15807,6 +15317,10 @@
    {
     "id": "insert-remove",
     "text": "insert.remove"
+   },
+   {
+    "id": "insert-row",
+    "text": "insert.row"
    },
    {
     "id": "insert-sync",
@@ -17569,10 +17083,6 @@
     "text": "sdk.builder.codeApply"
    },
    {
-    "id": "sdk-builder-delete",
-    "text": "sdk.builder.delete"
-   },
-   {
     "id": "sdk-builder-generate",
     "text": "sdk.builder.generate"
    },
@@ -17603,6 +17113,10 @@
    {
     "id": "sdk-builder-refine",
     "text": "sdk.builder.refine"
+   },
+   {
+    "id": "sdk-builder-remove",
+    "text": "sdk.builder.remove"
    },
    {
     "id": "sdk-builder-save",
@@ -18093,10 +17607,6 @@
     "text": "motion.bg"
    },
    {
-    "id": "motion-del",
-    "text": "motion.del"
-   },
-   {
     "id": "motion-ease",
     "text": "motion.ease"
    },
@@ -18109,12 +17619,12 @@
     "text": "motion.key"
    },
    {
-    "id": "motion-keydel",
-    "text": "motion.keyDel"
-   },
-   {
     "id": "motion-keygo",
     "text": "motion.keyGo"
+   },
+   {
+    "id": "motion-keyremove",
+    "text": "motion.keyRemove"
    },
    {
     "id": "motion-layer",
@@ -18155,6 +17665,10 @@
    {
     "id": "motion-remove",
     "text": "motion.remove"
+   },
+   {
+    "id": "motion-removeshape",
+    "text": "motion.removeShape"
    },
    {
     "id": "motion-scene",
@@ -18421,10 +17935,6 @@
     "text": "paint.cycleAdd"
    },
    {
-    "id": "paint-cycledel",
-    "text": "paint.cycleDel"
-   },
-   {
     "id": "paint-cyclefrom",
     "text": "paint.cycleFrom"
    },
@@ -18433,12 +17943,12 @@
     "text": "paint.cycleRange"
    },
    {
-    "id": "paint-cycleset",
-    "text": "paint.cycleSet"
+    "id": "paint-cycleremove",
+    "text": "paint.cycleRemove"
    },
    {
-    "id": "paint-delframe",
-    "text": "paint.delFrame"
+    "id": "paint-cycleset",
+    "text": "paint.cycleSet"
    },
    {
     "id": "paint-fg",
@@ -18593,6 +18103,10 @@
     "text": "paint.protect"
    },
    {
+    "id": "paint-removeframe",
+    "text": "paint.removeFrame"
+   },
+   {
     "id": "paint-slot",
     "text": "paint.slot"
    },
@@ -18661,10 +18175,6 @@
     "text": "path.addPlace"
    },
    {
-    "id": "path-delplace",
-    "text": "path.delPlace"
-   },
-   {
     "id": "path-place",
     "text": "path.place"
    },
@@ -18675,6 +18185,10 @@
    {
     "id": "path-remove",
     "text": "path.remove"
+   },
+   {
+    "id": "path-removeplace",
+    "text": "path.removePlace"
    },
    {
     "id": "path-set",
@@ -18699,14 +18213,6 @@
    {
     "id": "paths-copy",
     "text": "paths.copy"
-   },
-   {
-    "id": "paths-delplace",
-    "text": "paths.delPlace"
-   },
-   {
-    "id": "paths-delete",
-    "text": "paths.delete"
    },
    {
     "id": "paths-derive",
@@ -18747,6 +18253,14 @@
    {
     "id": "paths-record",
     "text": "paths.record"
+   },
+   {
+    "id": "paths-remove",
+    "text": "paths.remove"
+   },
+   {
+    "id": "paths-removeplace",
+    "text": "paths.removePlace"
    },
    {
     "id": "paths-save",
@@ -18905,24 +18419,20 @@
     "text": "pattern.clear"
    },
    {
-    "id": "pattern-delete",
-    "text": "pattern.delete"
-   },
-   {
     "id": "pattern-double",
     "text": "pattern.double"
    },
    {
-    "id": "pattern-dup",
-    "text": "pattern.dup"
+    "id": "pattern-duplicate",
+    "text": "pattern.duplicate"
    },
    {
     "id": "pattern-launch",
     "text": "pattern.launch"
    },
    {
-    "id": "pattern-len",
-    "text": "pattern.len"
+    "id": "pattern-length",
+    "text": "pattern.length"
    },
    {
     "id": "pattern-name",
@@ -18939,6 +18449,10 @@
    {
     "id": "pattern-queue",
     "text": "pattern.queue"
+   },
+   {
+    "id": "pattern-remove",
+    "text": "pattern.remove"
    },
    {
     "id": "phrase-fugue",
@@ -19165,8 +18679,8 @@
     "text": "room.melody.copy"
    },
    {
-    "id": "room-melody-len",
-    "text": "room.melody.len"
+    "id": "room-melody-length",
+    "text": "room.melody.length"
    },
    {
     "id": "room-melody-minor",
@@ -19353,12 +18867,8 @@
     "text": "sel.cut"
    },
    {
-    "id": "sel-delete",
-    "text": "sel.delete"
-   },
-   {
-    "id": "sel-dup",
-    "text": "sel.dup"
+    "id": "sel-duplicate",
+    "text": "sel.duplicate"
    },
    {
     "id": "sel-field",
@@ -19409,6 +18919,10 @@
     "text": "sel.quantize"
    },
    {
+    "id": "sel-remove",
+    "text": "sel.remove"
+   },
+   {
     "id": "sel-repeat",
     "text": "sel.repeat"
    },
@@ -19457,16 +18971,12 @@
     "text": "sub.addVar"
    },
    {
-    "id": "sub-delvar",
-    "text": "sub.delVar"
-   },
-   {
     "id": "sub-dissolve",
     "text": "sub.dissolve"
    },
    {
-    "id": "sub-dupvar",
-    "text": "sub.dupVar"
+    "id": "sub-duplicatevar",
+    "text": "sub.duplicateVar"
    },
    {
     "id": "sub-group",
@@ -19495,6 +19005,10 @@
    {
     "id": "sub-pick",
     "text": "sub.pick"
+   },
+   {
+    "id": "sub-removevar",
+    "text": "sub.removeVar"
    },
    {
     "id": "sub-rep",
@@ -19537,12 +19051,12 @@
   "cells": 46,
   "heads": [
    {
-    "id": "disk-delete",
-    "text": "disk.delete"
-   },
-   {
     "id": "disk-open",
     "text": "disk.open"
+   },
+   {
+    "id": "disk-remove",
+    "text": "disk.remove"
    },
    {
     "id": "edit-redo",
@@ -19729,8 +19243,8 @@
     "text": "tempo.point"
    },
    {
-    "id": "tempo-pointdel",
-    "text": "tempo.pointDel"
+    "id": "tempo-pointremove",
+    "text": "tempo.pointRemove"
    },
    {
     "id": "tempo-points",
@@ -19765,10 +19279,6 @@
     "text": "morph.clear"
    },
    {
-    "id": "morph-delleg",
-    "text": "morph.delLeg"
-   },
-   {
     "id": "morph-from",
     "text": "morph.from"
    },
@@ -19793,6 +19303,10 @@
     "text": "morph.point"
    },
    {
+    "id": "morph-removeleg",
+    "text": "morph.removeLeg"
+   },
+   {
     "id": "morph-sync",
     "text": "morph.sync"
    },
@@ -19801,12 +19315,12 @@
     "text": "morph.time"
    },
    {
-    "id": "preset-delete",
-    "text": "preset.delete"
-   },
-   {
     "id": "preset-load",
     "text": "preset.load"
+   },
+   {
+    "id": "preset-remove",
+    "text": "preset.remove"
    },
    {
     "id": "rack-instrument",
@@ -19837,8 +19351,8 @@
     "text": "solid.camKey"
    },
    {
-    "id": "solid-camkeydel",
-    "text": "solid.camKeyDel"
+    "id": "solid-camkeyremove",
+    "text": "solid.camKeyRemove"
    },
    {
     "id": "solid-data",
@@ -20597,8 +20111,8 @@
     "text": "track.drums"
    },
    {
-    "id": "track-dup",
-    "text": "track.dup"
+    "id": "track-duplicate",
+    "text": "track.duplicate"
    },
    {
     "id": "track-dynamics",
@@ -21197,8 +20711,8 @@
     "text": "film.change"
    },
    {
-    "id": "film-dup",
-    "text": "film.dup"
+    "id": "film-duplicate",
+    "text": "film.duplicate"
    },
    {
     "id": "film-fx",
@@ -21277,8 +20791,8 @@
     "text": "film.spread"
    },
    {
-    "id": "film-thingdup",
-    "text": "film.thingDup"
+    "id": "film-thingduplicate",
+    "text": "film.thingDuplicate"
    },
    {
     "id": "film-thingorder",
@@ -21345,12 +20859,8 @@
     "text": "vid.boxCrawl"
    },
    {
-    "id": "vid-boxdel",
-    "text": "vid.boxDel"
-   },
-   {
-    "id": "vid-boxdup",
-    "text": "vid.boxDup"
+    "id": "vid-boxduplicate",
+    "text": "vid.boxDuplicate"
    },
    {
     "id": "vid-boxevery",
@@ -21365,8 +20875,8 @@
     "text": "vid.boxKind"
    },
    {
-    "id": "vid-boxlen",
-    "text": "vid.boxLen"
+    "id": "vid-boxlength",
+    "text": "vid.boxLength"
    },
    {
     "id": "vid-boxlook",
@@ -21387,6 +20897,10 @@
    {
     "id": "vid-boxrandom",
     "text": "vid.boxRandom"
+   },
+   {
+    "id": "vid-boxremove",
+    "text": "vid.boxRemove"
    },
    {
     "id": "vid-boxsecs",
@@ -21421,10 +20935,6 @@
     "text": "vid.clipCat"
    },
    {
-    "id": "vid-clipdel",
-    "text": "vid.clipDel"
-   },
-   {
     "id": "vid-clipimport",
     "text": "vid.clipImport"
    },
@@ -21447,6 +20957,10 @@
    {
     "id": "vid-clippick",
     "text": "vid.clipPick"
+   },
+   {
+    "id": "vid-clipremove",
+    "text": "vid.clipRemove"
    },
    {
     "id": "vid-cliptest",
@@ -21485,16 +20999,16 @@
     "text": "vid.cueCh"
    },
    {
-    "id": "vid-cuedel",
-    "text": "vid.cueDel"
-   },
-   {
     "id": "vid-cuedo",
     "text": "vid.cueDo"
    },
    {
     "id": "vid-cueplay",
     "text": "vid.cuePlay"
+   },
+   {
+    "id": "vid-cueremove",
+    "text": "vid.cueRemove"
    },
    {
     "id": "vid-cuerev",
@@ -21617,8 +21131,8 @@
     "text": "vid.libCat"
    },
    {
-    "id": "vid-liblen",
-    "text": "vid.libLen"
+    "id": "vid-liblength",
+    "text": "vid.libLength"
    },
    {
     "id": "vid-liblicence",
@@ -21845,10 +21359,6 @@
     "text": "feedback.close"
    },
    {
-    "id": "feedback-delete",
-    "text": "feedback.delete"
-   },
-   {
     "id": "feedback-edit",
     "text": "feedback.edit"
    },
@@ -21859,6 +21369,10 @@
    {
     "id": "feedback-notes",
     "text": "feedback.notes"
+   },
+   {
+    "id": "feedback-remove",
+    "text": "feedback.remove"
    },
    {
     "id": "feedback-reopen",
@@ -22045,8 +21559,8 @@
     "text": "voice.legato"
    },
    {
-    "id": "voice-len",
-    "text": "voice.len"
+    "id": "voice-length",
+    "text": "voice.length"
    },
    {
     "id": "voice-mixed",
@@ -22117,8 +21631,8 @@
     "text": "voice.own.keep"
    },
    {
-    "id": "voice-own-len",
-    "text": "voice.own.len"
+    "id": "voice-own-length",
+    "text": "voice.own.length"
    },
    {
     "id": "voice-own-lo",
@@ -24210,7 +23724,7 @@
   "group": "Reference Tables",
   "number": "9.14",
   "path": "ref/ref-inserts",
-  "cells": 70,
+  "cells": 72,
   "heads": [
    {
     "id": "trance-gate",
@@ -24491,6 +24005,14 @@
    {
     "id": "mortar",
     "text": "MORTAR"
+   },
+   {
+    "id": "sawmill",
+    "text": "SAWMILL"
+   },
+   {
+    "id": "camshaft",
+    "text": "CAMSHAFT"
    },
    {
     "id": "related-topics",

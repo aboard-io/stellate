@@ -62,7 +62,7 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(M.song.tempo.map(p => p.bar), [0, 4, 8]); assert.strictEqual(M.song.tempo[0].bpm, M.song.bpm);
     C.exec('tempo.point', { index: 1, bar: 20, bpm: 100 }); assert.strictEqual(M.song.tempo[1].bar, 8);
     C.exec('tempo.shape', { index: 1 }); assert.strictEqual(M.song.tempo[1].to, 'LATE');
-    C.exec('tempo.pointDel', { index: 2 }); assert.strictEqual(M.song.tempo.length, 2);
+    C.exec('tempo.pointRemove', { index: 2 }); assert.strictEqual(M.song.tempo.length, 2);
     C.exec('song.swell', { value: 80 }); assert.strictEqual(M.song.swell, 50);
     C.exec('tempo.clear'); assert.deepStrictEqual([M.song.tempo.length, M.song.swell], [0, 0]); assert(!C.when('tempo.clear', {}));
   });

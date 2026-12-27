@@ -59,7 +59,7 @@ The engine sends `status.weather[t]` to the room. Ida can work in an export.
 
 `weather.umbrella { t, side }` takes `auto`, `left` or `right`. These are
 the insert’s modes 0, 1 and 2. Presets start on auto. In a script,
-`weather.umbrella t=1 side="left"` sends new grains right.
+`weather.umbrella track=1 side="left"` sends new grains right.
 
 The report keeps the umbrella (`forecast`), falling grain (`target`) and wet boot
 (`landed`) separate. Left is −1 and right is 1.

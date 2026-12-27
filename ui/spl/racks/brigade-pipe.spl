@@ -5,8 +5,8 @@
 # @about Each time round it is turned over: a stopped pipe, blown.
 use "complex"
 
-track.select t=1
+track.select track=1
 brigade(rack("BRIGADE PIPE"), {pails: 0.5, tone: 0.4, bow: 0.4, air: 0.3, over: 1, hard: 0.05, grit: 0.6, ring: 2, breath: 0.3, hiss: 0.1, second: 0.2, place: 0.25, attack: 0.06, release: 0.18, sway: 0.25, sway_hz: 4.6})
 patch.value key="gain" value=-4.70
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(60, [[0, 4, [0]], [4, 2, [3]], [6, 2, [5]], [8, 6, [7]], [14, 2, [10]], [16, 4, [7]], [20, 2, [5]], [22, 2, [3]], [24, 7, [0]]])

@@ -50,7 +50,7 @@
   "room.apply": {
    "about": "Leaves the studio and puts its sound on the selected track of your song.",
    "needs": "a studio that was opened from a song",
-   "example": "track.select t=1\nroom.open name=\"acid-line\"\nroom.apply",
+   "example": "track.select track=1\nroom.open name=\"acid-line\"\nroom.apply",
    "see": [
     "room.leave",
     "room.edit"
@@ -142,7 +142,7 @@
     "k": "The step of the lesson, counted from 0."
    },
    "needs": "a lesson that has the step",
-   "example": "room.open name=\"acid-line\"\nroom.step k=2",
+   "example": "room.open name=\"acid-line\"\nroom.step step=2",
    "see": [
     "room.next",
     "room.back"
@@ -151,7 +151,7 @@
   "room.compare": {
    "about": "Plays the step as it was before your changes. The second call goes back to your version.",
    "needs": "a change that you made in this step",
-   "example": "room.open name=\"acid-line\"\nroom.part t=1\nroom.roll\nroom.compare",
+   "example": "room.open name=\"acid-line\"\nroom.part part=1\nroom.roll\nroom.compare",
    "see": [
     "room.roll",
     "mix.ab"
@@ -200,7 +200,7 @@
    },
    "needs": "a studio with parts",
    "changes": "the screen, not the song",
-   "example": "room.open name=\"acid-line\"\nroom.part t=1",
+   "example": "room.open name=\"acid-line\"\nroom.part part=1",
    "see": [
     "room.pick",
     "room.roll"
@@ -213,7 +213,7 @@
    },
    "needs": "a studio that is open",
    "changes": "the screen, not the song",
-   "example": "room.open name=\"acid-line\"\nroom.part t=1\nroom.pick s=4",
+   "example": "room.open name=\"acid-line\"\nroom.part part=1\nroom.pick step=4",
    "see": [
     "room.part",
     "room.roll"
@@ -222,7 +222,7 @@
   "room.roll": {
    "about": "Writes a new random line for the bass that you chose, in the style of the studio.",
    "needs": "a bass part, chosen with `room.part`",
-   "example": "room.open name=\"acid-line\"\nroom.part t=1\nroom.roll",
+   "example": "room.open name=\"acid-line\"\nroom.part part=1\nroom.roll",
    "see": [
     "room.part",
     "room.compare",
@@ -293,7 +293,7 @@
    "needs": "a question that has finished playing",
    "changes": "the lesson, not the song",
    "why": "The question must play first, and that takes real time.",
-   "example": "room.ear.pick i=0",
+   "example": "room.ear.pick choice=0",
    "see": [
     "room.ear.play"
    ]
@@ -317,7 +317,7 @@
    },
    "needs": "the chords studio, from `room.open name=\"chords\"`",
    "why": "The studio plays the chords as you put them in, which takes real time, and a script does not wait for it.",
-   "example": "room.open name=\"chords\"\nroom.chord d=0",
+   "example": "room.open name=\"chords\"\nroom.chord degree=0",
    "see": [
     "room.chord.clear",
     "room.chords.play",
@@ -331,7 +331,7 @@
    },
    "needs": "a chord in the place",
    "why": "The studio plays the chord when you put it in, and a script does not wait for that to finish.",
-   "example": "room.chord.clear i=0",
+   "example": "room.chord.clear chord=0",
    "see": [
     "room.chord"
    ]
@@ -365,7 +365,7 @@
     "i": "The section, counted from 0."
    },
    "needs": "the form studio, with a section in the place",
-   "example": "room.open name=\"form\"\nroom.block name=\"VERSE\"\nroom.block.take i=0",
+   "example": "room.open name=\"form\"\nroom.block name=\"VERSE\"\nroom.block.take block=0",
    "see": [
     "room.block"
    ]
@@ -388,7 +388,7 @@
     "l": "The length in steps. Without it, the note is an eighth note, which is 2 steps."
    },
    "needs": "the melody studio, from `room.open name=\"melody\"`",
-   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear\nroom.melody.tap s=0 n=64\nroom.melody.tap s=4 n=67 l=4",
+   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear\nroom.melody.tap step=0 pitch=64\nroom.melody.tap step=4 pitch=67 length=4",
    "see": [
     "room.melody.pick",
     "room.melody.roll",
@@ -402,19 +402,19 @@
    },
    "needs": "a note that starts at the step",
    "changes": "the screen, not the song",
-   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear\nroom.melody.tap s=0 n=64\nroom.melody.pick s=0",
+   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear\nroom.melody.tap step=0 pitch=64\nroom.melody.pick step=0",
    "see": [
     "room.melody.step",
-    "room.melody.len"
+    "room.melody.length"
    ]
   },
-  "room.melody.len": {
+  "room.melody.length": {
    "about": "Makes the selected note longer or shorter by an eighth note.",
    "args": {
     "d": "The direction: 1 is longer and -1 is shorter."
    },
    "needs": "a note, put in or selected",
-   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear\nroom.melody.tap s=0 n=64 l=4\nroom.melody.len d=1",
+   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear\nroom.melody.tap step=0 pitch=64 length=4\nroom.melody.length by=1",
    "see": [
     "room.melody.step",
     "room.melody.pick"
@@ -426,9 +426,9 @@
     "d": "The direction: 1 is up and -1 is down."
    },
    "needs": "a note, put in or selected",
-   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear\nroom.melody.tap s=0 n=64\nroom.melody.step d=1",
+   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear\nroom.melody.tap step=0 pitch=64\nroom.melody.step by=1",
    "see": [
-    "room.melody.len",
+    "room.melody.length",
     "room.melody.pick"
    ]
   },
@@ -468,7 +468,7 @@
     "n": "4 or 8"
    },
    "needs": "the melody studio, from `room.open name=\"melody\"`",
-   "example": "room.open name=\"melody\"\nroom.melody.bars n=8",
+   "example": "room.open name=\"melody\"\nroom.melody.bars bars=8",
    "see": [
     "room.melody.copy"
    ]
@@ -500,7 +500,7 @@
     "t": "The track, counted from 0. Without it, the tool goes on the selected track."
    },
    "errors": "The track has 3 inserts, which is the most it holds. The track is an AUDIO track, which has no inserts. The song has 64 designs, which is the most it holds.",
-   "example": "studio.put name=\"TAPE LOOP\" t=2",
+   "example": "studio.put name=\"TAPE LOOP\" track=2",
    "see": [
     "insert.duration",
     "insert.param",
@@ -516,7 +516,7 @@
     "t": "The track, counted from 0. Without it, the sound goes on the selected track.",
     "group": "The name of the recording. Without it, the command uses the one that `sample.audition` chose."
    },
-   "example": "studio.keys name=\"GRAINS\" t=3",
+   "example": "studio.keys name=\"GRAINS\" track=3",
    "see": [
     "studio.put",
     "samples"

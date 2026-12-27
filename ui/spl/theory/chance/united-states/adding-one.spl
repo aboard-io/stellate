@@ -6,19 +6,19 @@ let words = []
 
 # 1 note, 2 notes, up to all six, and back to one: each length twice
 for size in [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1]
-  for twice in range(2)
-    for note in range(size)
+  for twice in 0..2
+    for note in 0..size
       let mark = ""
       if note == 0
         mark = "!"
       end
-      push(words, line[note] + "@2" + mark)
+      push(words, f"{line[note]}@2{mark}")
     end
   end
 end
 
 let example = {
-name: "One note more",
+  name: "One note more",
   said: "additive process",
   kind: "process music",
   place: "United States",

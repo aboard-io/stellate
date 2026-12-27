@@ -12,7 +12,7 @@
    "args": {
     "d": "The note, counted from 1. 0 is the last note below the first."
    },
-   "example": "room.open name=\"melody-up-and-down\"\nline.play d=1"
+   "example": "room.open name=\"melody-up-and-down\"\nline.play degree=1"
   },
   "line.note": {
    "about": "Changes one note of the line: its pitch, whether it sounds, whether it waits, the note it slides from, or its ornament.",
@@ -25,7 +25,7 @@
     "from": "The note of the scale that it slides from.",
     "grace": "The ornament: `\"wave\"`, `\"shake\"`, `\"touch\"`, `\"turn\"`, `\"flips\"` or `\"roll\"`. The same one again takes it off."
    },
-   "example": "room.open name=\"melody-up-and-down\"\nline.note i=1 d=3"
+   "example": "room.open name=\"melody-up-and-down\"\nline.note note=1 by=3"
   },
   "line.set": {
    "about": "Sets how the line is played: the length of its slides, the speed of its ornaments, how late the second player is, or the pitch of one note.",
@@ -43,7 +43,7 @@
    "args": {
     "d": "The note, counted from 1. 0 holds none."
    },
-   "example": "room.open name=\"melody-up-and-down\"\nline.low d=1"
+   "example": "room.open name=\"melody-up-and-down\"\nline.low degree=1"
   },
   "line.use": {
    "about": "Plays the same line in another scale.",
@@ -60,7 +60,7 @@
     "name": "The name of the phrase.",
     "take": "The phrase to take out, counted from 1."
    },
-   "example": "room.open name=\"melody-phrase\"\nroom.step k=2\nline.lay name=\"Call\""
+   "example": "room.open name=\"melody-phrase\"\nroom.step step=2\nline.lay name=\"Call\""
   },
   "line.hear": {
    "about": "Hears a player, or leaves it out.",

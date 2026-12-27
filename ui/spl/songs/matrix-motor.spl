@@ -7,7 +7,7 @@ use "matrix-systems"
 
 def cabinet(t, mode, name, level, sends)
   setup(t, mode, name, level, sends)
-  track.follow t=t value=0
+  track.follow track=t value=0
   return rack(name)
 end
 
@@ -74,7 +74,7 @@ turn("1006 FILTAMP", "ladder", "res", 0.3)
 control(1, [c.env.env1, c.filt.acv1])
 shape("1003 ENVELOPES", 1, 3, 500, 1, 120)
 play(r, 200)
-track.pan t=2 value=20
+track.pan track=2 value=20
 let cut = []
 for ch in [[57, 60, 64], [57, 60, 64], [57, 60, 65], [55, 59, 62]] as b
   for p in ch
@@ -95,18 +95,18 @@ turn("1006 FILTAMP", "ladder", "res", 0.2)
 shape("1003 ENVELOPES", 1, 25, 600, 0.8, 200)
 shape("1003 ENVELOPES", 2, 60, 500, 0.55, 180)
 play(r, 300)
-track.pan t=3 value=-12
+track.pan track=3 value=-12
 pattern("TUNE", 64, [{s: 0, n: 69, l: 6, v: 104}, {s: 6, n: 72, l: 2, v: 92}, {s: 8, n: 71, l: 8, v: 100}, {s: 20, n: 67, l: 4, v: 92}, {s: 24, n: 69, l: 8, v: 104},
-                     {s: 32, n: 65, l: 6, v: 100}, {s: 38, n: 69, l: 2, v: 92}, {s: 40, n: 72, l: 8, v: 108}, {s: 48, n: 71, l: 6, v: 104}, {s: 54, n: 67, l: 10, v: 96}])
+  {s: 32, n: 65, l: 6, v: 100}, {s: 38, n: 69, l: 2, v: 92}, {s: 40, n: 72, l: 8, v: 108}, {s: 48, n: 71, l: 6, v: 104}, {s: 54, n: 67, l: 10, v: 96}])
 
 #                      KIT LINE STEPPER BRASS
-part(0, "LINE", 8,      [-1, 0, -1, -1])
-part(1, "ROAD", 8,      [0, 0, 0, -1])
-part(2, "TUNE", 8,      [1, 0, 0, 0])
-part(3, "LIGHTS", 4,    [-1, -1, 0, -1])
-part(4, "DRIVE", 16,    [1, 0, 0, 0])
-part(5, "OUT", 4,       [0, 0, -1, -1])
+part(0, "LINE", 8, [-1, 0, -1, -1])
+part(1, "ROAD", 8, [0, 0, 0, -1])
+part(2, "TUNE", 8, [1, 0, 0, 0])
+part(3, "LIGHTS", 4, [-1, -1, 0, -1])
+part(4, "DRIVE", 16, [1, 0, 0, 0])
+part(5, "OUT", 4, [0, 0, -1, -1])
 # (the chords, a bar each)
 prog.write text="Am Am F G"
-section.select k=0
-say "MATRIX MOTOR: " + len(song.sections) + " SECTIONS"
+section.select section=0
+say f"MATRIX MOTOR: {len(song.sections)} SECTIONS"

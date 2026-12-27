@@ -5,8 +5,8 @@
 # @about A stiff bar, bowed at its edge.
 use "complex"
 
-track.select t=1
+track.select track=1
 spindrift(rack("SPINDRIFT BOWED BAR"), {breath: 0.5, colour: 0.6, grip: 0.6, stiff: 0.35, strike: 0.1, ring: 7, top: 0.45, second: 19, ring2: 5, mix: 0.3, attack: 0.4, decay: 2, sustain: 0.85, release: 2.5})
 patch.value key="gain" value=-7.60
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 14, [0, 7]], [16, 14, [-2, 5]]])

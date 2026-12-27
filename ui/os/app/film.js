@@ -127,7 +127,7 @@ C.defs('vid', [
       if (!linked(c.s)) { const l = copy(all); l.splice(a.i + 1, 0, n); return strip(c, a, l); }
       const ops = E.copySection(c.s, a.i); return ops.length ? ops.concat(O.set(['sections', a.i + 1, 'picture'], a.scene ? n : null)) : [];
     } },
-  { ...base, id: 'film.dup', writes: ['film'], label: 'COPY SCENE', icon: 'dup', when: (c, a) => !linked(c.s) && has(c, a) && count(c.s, a) < MOST, whyNot: alone, tip: 'The same scene again, after this one',
+  { ...base, id: 'film.duplicate', writes: ['film'], label: 'COPY SCENE', icon: 'dup', when: (c, a) => !linked(c.s) && has(c, a) && count(c.s, a) < MOST, whyNot: alone, tip: 'The same scene again, after this one',
     run: (c, a) => { const l = copy(filmOf(c.s, a).scenes), x = l[a.i], n = named([...l, { ...copy(x), id: '', name: window.S88Names.copyName({ scenes: l }, x.name), objects: things(x).map((/** @type {any} */ o) => ({ ...o, id: '' })) }]).pop(); l.splice(a.i + 1, 0, n); return strip(c, a, l); } },
   { ...base, id: 'film.remove', writes: ['film'], label: 'REMOVE SCENE', icon: 'trash', when: (c, a) => !linked(c.s) && has(c, a) && count(c.s, a) > 1, whyNot: (c, a) => !linked(c.s) && has(c, a) ? 'A film keeps one scene at least' : alone(c, a), needs: () => ['film.add', { i: 0 }], tip: 'Take a scene out of the film',
     run: (c, a) => strip(c, a, copy(filmOf(c.s, a).scenes).filter((/** @type {any} */ _, /** @type {number} */ i) => i !== a.i)) },
@@ -171,7 +171,7 @@ C.defs('vid', [
       if (item.keys && item.keys.length && A.film.clipKeys) item.keys = A.film.clipKeys(item, item.keys, item.len > 0 ? item.len : all - at);
       l.push(item);
     }) },
-  { ...thing, id: 'film.thingDup', label: 'COPY THING', icon: 'dup', tip: 'Another like it, a little to one side',
+  { ...thing, id: 'film.thingDuplicate', label: 'COPY THING', icon: 'dup', tip: 'Another like it, a little to one side',
     run: (c, a) => inScene(c, a, (l, at) => { const n = copy(l[at]); n.id = fresh(shots(c.s, a), 'o')(); n.name = String(n.name || 'Thing').slice(0, 23) + ' Copy'; for (const q of [n.start, n.end]) if (q && q.w < 90) { q.x = clamp(q.x + 6, 0, 100); q.y = clamp(q.y + 6, 0, 100); } l.splice(at + 1, 0, n); }) },
   { ...thing, id: 'film.thingRemove', label: 'REMOVE THING', icon: 'trash', tip: 'Take a thing out of the scene', run: (c, a) => inScene(c, a, (l, at) => { l.splice(at, 1); }) },
   { ...thing, id: 'film.thingOrder', args: { ...thing.args, dir: 'int' }, label: (c, a) => (a.dir < 0 ? 'BACK' : 'FORWARD'), icon: (c, a) => (a.dir < 0 ? 'down' : 'up'), tip: 'Bring a thing over the others (1), or put it behind them (-1). Past the last of its layer it goes on to the next', gen: (c, r) => { const g = thing.gen(c); return g && { ...g, dir: r() < 0.5 ? 1 : -1 }; },

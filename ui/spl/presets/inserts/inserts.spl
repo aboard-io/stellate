@@ -129,13 +129,13 @@ push(presets, insert({
   name: "Dark repeats", cat: "Echo", group: "Echo",
   about: "Echoes that lose their top as they fade.",
   insert: {type: "BBD", p: [55, 10, 50, 45], mix: 35, mode: 3},
- }))
+}))
 
 push(presets, insert({
   name: "Gritty slapback", cat: "Echo", group: "Echo",
   about: "One short, rough repeat behind the note.",
   insert: {type: "BBD", p: [20, 5, 50, 10], mix: 40, mode: 3},
- }))
+}))
 
 # ---- Echo: ping-pong
 
@@ -266,7 +266,7 @@ push(presets, insert({
   name: "Warm chorus", cat: "Modulation", group: "Chorus",
   about: "A slow chorus that thickens a pad.",
   insert: {type: "BBD", p: [50, 50, 50, 0], mix: 50, mode: 0},
- }))
+}))
 
 # ---- Modulation: rotary
 
@@ -306,7 +306,7 @@ push(presets, insert({
   name: "Metal flanger", cat: "Modulation", group: "Flanger and phaser",
   about: "A metallic sweep up and down.",
   insert: {type: "BBD", p: [40, 80, 30, 70], mix: 60, mode: 4},
- }))
+}))
 
 # ---- Modulation: width
 

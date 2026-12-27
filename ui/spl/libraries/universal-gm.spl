@@ -62,95 +62,95 @@ end
 # NEURON COPROCESSOR: 12 unified synthesis cores (including PCM Sampler, Additive & Organ, and All 93 wave cubes!).
 def neural9_cores()
   return [
-    {id: 0,  tag: "ACU",  name: "Acoustic ROM",      cat: "Physical-Neural", sub: "128-GM Bark continuum + 43 C++ physical models"},
-    {id: 1,  tag: "VA",   name: "VA Analog",         cat: "Subtractive",     sub: "PolyBLEP Saw / PWM / Sub + Supersaw"},
-    {id: 2,  tag: "FM6",  name: "6-Op FM",       cat: "6-Op FM Engine", sub: "Real ALGS6 6-op FM subengine + 2-samp FB"},
-    {id: 3,  tag: "W/P",  name: "Wave cube / PD",    cat: "Digital Classic", sub: "8-frame spectral vector + Resonant Phase Dist"},
-    {id: 4,  tag: "GRN",  name: "Granular Cloud",    cat: "Granular",        sub: "6-grain live cloud: scatter, reverse & shimmer"},
-    {id: 5,  tag: "WG",   name: "Pluck / Bow",     cat: "Physical Model",  sub: "Fractional waveguide string & bowed bore"},
-    {id: 6,  tag: "MOD",  name: "Modal / Bell",      cat: "Physical Model",  sub: "8-mode bar, wire, bronze bell & gong"},
-    {id: 7,  tag: "VOX",  name: "Vocal Tract",       cat: "Physical Model",  sub: "A-E-I-O-U formants + Singer's Ring & lyrics"},
-    {id: 8,  tag: "WC",   name: "West Coast",        cat: "Folder & Gate",  sub: "5-stage wavefolder + Ring Mod + Vactrol LPG"},
-    {id: 9,  tag: "PCM",  name: "PCM Sampler",       cat: "Sampler",         sub: "ROM & imported WAV playback with start, loop, rev & FM"},
-    {id: 10, tag: "ADD",  name: "Additive & Organ",  cat: "Additive / Organ",sub: "Cathedral Pipe Organ, Tonewheel, Combo & 32-harmonic additive"},
-    {id: 11, tag: "CUBE", name: "Wave cubes",      cat: "Wave cubes",    sub: "Waves in one, two or three directions"}
+    {id: 0, tag: "ACU", name: "Acoustic ROM", cat: "Physical-Neural", sub: "128-GM Bark continuum + 43 C++ physical models"},
+    {id: 1, tag: "VA", name: "VA Analog", cat: "Subtractive", sub: "PolyBLEP Saw / PWM / Sub + Supersaw"},
+    {id: 2, tag: "FM6", name: "6-Op FM", cat: "6-Op FM Engine", sub: "Real ALGS6 6-op FM subengine + 2-samp FB"},
+    {id: 3, tag: "W/P", name: "Wave cube / PD", cat: "Digital Classic", sub: "8-frame spectral vector + Resonant Phase Dist"},
+    {id: 4, tag: "GRN", name: "Granular Cloud", cat: "Granular", sub: "6-grain live cloud: scatter, reverse & shimmer"},
+    {id: 5, tag: "WG", name: "Pluck / Bow", cat: "Physical Model", sub: "Fractional waveguide string & bowed bore"},
+    {id: 6, tag: "MOD", name: "Modal / Bell", cat: "Physical Model", sub: "8-mode bar, wire, bronze bell & gong"},
+    {id: 7, tag: "VOX", name: "Vocal Tract", cat: "Physical Model", sub: "A-E-I-O-U formants + Singer's Ring & lyrics"},
+    {id: 8, tag: "WC", name: "West Coast", cat: "Folder & Gate", sub: "5-stage wavefolder + Ring Mod + Vactrol LPG"},
+    {id: 9, tag: "PCM", name: "PCM Sampler", cat: "Sampler", sub: "ROM & imported WAV playback with start, loop, rev & FM"},
+    {id: 10, tag: "ADD", name: "Additive & Organ", cat: "Additive / Organ", sub: "Cathedral Pipe Organ, Tonewheel, Combo & 32-harmonic additive"},
+    {id: 11, tag: "CUBE", name: "Wave cubes", cat: "Wave cubes", sub: "Waves in one, two or three directions"}
   ]
 end
 
 # Explicit program IDs keep the non-piano voices stable. Programs 128–130 are legacy grand aliases.
 def physical_model_presets()
   return [
-    {prog: 131, id: "piano_grand3",   name: "Model Grand Piano 3",        cat: "★ Physical Models", sub: "Hammer, strings and soundboard",                 kind: "PIANO", wave: 0, pos: 58, posY: 66, posZ: 60, damp: 54, snap: 54, cons: 100, breath: 0, detune: 12, sub_p: 0,  env: {a: 2,  d: 400, s: 80,  r: 300}},
+    {prog: 131, id: "piano_grand3", name: "Model Grand Piano 3", cat: "★ Physical Models", sub: "Hammer, strings and soundboard", kind: "PIANO", wave: 0, pos: 58, posY: 66, posZ: 60, damp: 54, snap: 54, cons: 100, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
     # Guitar & Bass (6)
-    {prog: 132, id: "gtr_nylon",      name: "Model Nylon Guitar",   cat: "★ Physical Models", sub: "Plucked classical nylon strings + body",  kind: "GUITAR", wave: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
-    {prog: 133, id: "gtr_steel",      name: "Model Steel Guitar",   cat: "★ Physical Models", sub: "Plucked acoustic steel strings + body",   kind: "GUITAR", wave: 1, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
-    {prog: 134, id: "gtr_elec",       name: "Model Electric Guitar",cat: "★ Physical Models", sub: "Plucked electric strings + pickup model", kind: "GUITAR", wave: 2, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
-    {prog: 135, id: "gtr_ebass",      name: "Model Electric Bass",  cat: "★ Physical Models", sub: "Fingered electric bass + magnetic pickup",kind: "GUITAR", wave: 3, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
-    {prog: 136, id: "gtr_pbass",      name: "Model Picked Bass",    cat: "★ Physical Models", sub: "Picked electric bass + bridge bite",      kind: "GUITAR", wave: 4, pos: 72, posY: 54, posZ: 0, damp: 50, snap: 42, cons: 30, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
-    {prog: 137, id: "gtr_upright",    name: "Model Upright Bass",   cat: "★ Physical Models", sub: "Plucked acoustic double bass + box",      kind: "GUITAR", wave: 5, pos: 58, posY: 64, posZ: 0, damp: 48, snap: 56, cons: 40, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
+    {prog: 132, id: "gtr_nylon", name: "Model Nylon Guitar", cat: "★ Physical Models", sub: "Plucked classical nylon strings + body", kind: "GUITAR", wave: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
+    {prog: 133, id: "gtr_steel", name: "Model Steel Guitar", cat: "★ Physical Models", sub: "Plucked acoustic steel strings + body", kind: "GUITAR", wave: 1, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
+    {prog: 134, id: "gtr_elec", name: "Model Electric Guitar", cat: "★ Physical Models", sub: "Plucked electric strings + pickup model", kind: "GUITAR", wave: 2, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
+    {prog: 135, id: "gtr_ebass", name: "Model Electric Bass", cat: "★ Physical Models", sub: "Fingered electric bass + magnetic pickup", kind: "GUITAR", wave: 3, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
+    {prog: 136, id: "gtr_pbass", name: "Model Picked Bass", cat: "★ Physical Models", sub: "Picked electric bass + bridge bite", kind: "GUITAR", wave: 4, pos: 72, posY: 54, posZ: 0, damp: 50, snap: 42, cons: 30, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
+    {prog: 137, id: "gtr_upright", name: "Model Upright Bass", cat: "★ Physical Models", sub: "Plucked acoustic double bass + box", kind: "GUITAR", wave: 5, pos: 58, posY: 64, posZ: 0, damp: 48, snap: 56, cons: 40, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
     # Brass (5)
-    {prog: 138, id: "brs_trumpet",    name: "Model Trumpet",        cat: "★ Physical Models", sub: "Lips, mouthpiece, bore & brass bell",     kind: "BRASS", wave: 0, pos: 80, posY: 64, posZ: 0, damp: 25, snap: 0,  cons: 70, breath: 0, detune: 12, sub_p: 0, env: {a: 30, d: 400, s: 100, r: 120}},
-    {prog: 139, id: "brs_flugel",     name: "Model Flugelhorn",     cat: "★ Physical Models", sub: "Warm conical-bore flugelhorn",            kind: "BRASS", wave: 1, pos: 84, posY: 64, posZ: 0, damp: 44, snap: 0,  cons: 58, breath: 0, detune: 12, sub_p: 0, env: {a: 35, d: 400, s: 100, r: 140}},
-    {prog: 140, id: "brs_trombone",   name: "Model Trombone",       cat: "★ Physical Models", sub: "Slide brass bore + rich warm flare",      kind: "BRASS", wave: 2, pos: 88, posY: 64, posZ: 28, damp: 52, snap: 0, cons: 62, breath: 0, detune: 12, sub_p: 0, env: {a: 35, d: 400, s: 100, r: 160}},
-    {prog: 141, id: "brs_horn",       name: "Model French Horn",    cat: "★ Physical Models", sub: "Hand-in-bell horn physical model",        kind: "BRASS", wave: 3, pos: 76, posY: 64, posZ: 0, damp: 25, snap: 30, cons: 55, breath: 0, detune: 12, sub_p: 0, env: {a: 45, d: 400, s: 100, r: 200}},
-    {prog: 142, id: "brs_tuba",       name: "Model Tuba",           cat: "★ Physical Models", sub: "Deep conical bass brass bore",            kind: "BRASS", wave: 4, pos: 76, posY: 64, posZ: 0, damp: 25, snap: 0,  cons: 54, breath: 0, detune: 12, sub_p: 0, env: {a: 50, d: 400, s: 100, r: 200}},
+    {prog: 138, id: "brs_trumpet", name: "Model Trumpet", cat: "★ Physical Models", sub: "Lips, mouthpiece, bore & brass bell", kind: "BRASS", wave: 0, pos: 80, posY: 64, posZ: 0, damp: 25, snap: 0, cons: 70, breath: 0, detune: 12, sub_p: 0, env: {a: 30, d: 400, s: 100, r: 120}},
+    {prog: 139, id: "brs_flugel", name: "Model Flugelhorn", cat: "★ Physical Models", sub: "Warm conical-bore flugelhorn", kind: "BRASS", wave: 1, pos: 84, posY: 64, posZ: 0, damp: 44, snap: 0, cons: 58, breath: 0, detune: 12, sub_p: 0, env: {a: 35, d: 400, s: 100, r: 140}},
+    {prog: 140, id: "brs_trombone", name: "Model Trombone", cat: "★ Physical Models", sub: "Slide brass bore + rich warm flare", kind: "BRASS", wave: 2, pos: 88, posY: 64, posZ: 28, damp: 52, snap: 0, cons: 62, breath: 0, detune: 12, sub_p: 0, env: {a: 35, d: 400, s: 100, r: 160}},
+    {prog: 141, id: "brs_horn", name: "Model French Horn", cat: "★ Physical Models", sub: "Hand-in-bell horn physical model", kind: "BRASS", wave: 3, pos: 76, posY: 64, posZ: 0, damp: 25, snap: 30, cons: 55, breath: 0, detune: 12, sub_p: 0, env: {a: 45, d: 400, s: 100, r: 200}},
+    {prog: 142, id: "brs_tuba", name: "Model Tuba", cat: "★ Physical Models", sub: "Deep conical bass brass bore", kind: "BRASS", wave: 4, pos: 76, posY: 64, posZ: 0, damp: 25, snap: 0, cons: 54, breath: 0, detune: 12, sub_p: 0, env: {a: 50, d: 400, s: 100, r: 200}},
     # Woodwind / Sax (4)
-    {prog: 143, id: "wnd_soprano",    name: "Model Soprano Sax",    cat: "★ Physical Models", sub: "Reed, conical bore & tone holes",         kind: "WIND", wave: 0, pos: 102, posY: 44, posZ: 42, damp: 50, snap: 0, cons: 60, breath: 8, detune: 12, sub_p: 0, env: {a: 25, d: 400, s: 100, r: 120}},
-    {prog: 144, id: "wnd_alto",       name: "Model Alto Sax",       cat: "★ Physical Models", sub: "Simulated alto saxophone",                kind: "WIND", wave: 1, pos: 104, posY: 42, posZ: 40, damp: 50, snap: 0, cons: 60, breath: 8, detune: 12, sub_p: 0, env: {a: 28, d: 400, s: 100, r: 120}},
-    {prog: 145, id: "wnd_tenor",      name: "Model Tenor Sax",      cat: "★ Physical Models", sub: "Simulated tenor saxophone",               kind: "WIND", wave: 2, pos: 104, posY: 40, posZ: 40, damp: 50, snap: 0, cons: 60, breath: 8, detune: 12, sub_p: 0, env: {a: 30, d: 400, s: 100, r: 120}},
-    {prog: 146, id: "wnd_bari",       name: "Model Baritone Sax",   cat: "★ Physical Models", sub: "Deep beating-reed baritone sax",          kind: "WIND", wave: 3, pos: 106, posY: 38, posZ: 36, damp: 48, snap: 0, cons: 56, breath: 10, detune: 12, sub_p: 0, env: {a: 35, d: 400, s: 100, r: 140}},
+    {prog: 143, id: "wnd_soprano", name: "Model Soprano Sax", cat: "★ Physical Models", sub: "Reed, conical bore & tone holes", kind: "WIND", wave: 0, pos: 102, posY: 44, posZ: 42, damp: 50, snap: 0, cons: 60, breath: 8, detune: 12, sub_p: 0, env: {a: 25, d: 400, s: 100, r: 120}},
+    {prog: 144, id: "wnd_alto", name: "Model Alto Sax", cat: "★ Physical Models", sub: "Simulated alto saxophone", kind: "WIND", wave: 1, pos: 104, posY: 42, posZ: 40, damp: 50, snap: 0, cons: 60, breath: 8, detune: 12, sub_p: 0, env: {a: 28, d: 400, s: 100, r: 120}},
+    {prog: 145, id: "wnd_tenor", name: "Model Tenor Sax", cat: "★ Physical Models", sub: "Simulated tenor saxophone", kind: "WIND", wave: 2, pos: 104, posY: 40, posZ: 40, damp: 50, snap: 0, cons: 60, breath: 8, detune: 12, sub_p: 0, env: {a: 30, d: 400, s: 100, r: 120}},
+    {prog: 146, id: "wnd_bari", name: "Model Baritone Sax", cat: "★ Physical Models", sub: "Deep beating-reed baritone sax", kind: "WIND", wave: 3, pos: 106, posY: 38, posZ: 36, damp: 48, snap: 0, cons: 56, breath: 10, detune: 12, sub_p: 0, env: {a: 35, d: 400, s: 100, r: 140}},
     # Fitted Physical Electric Pianos (3: prog 171..173)
-    {prog: 171, id: "ep_tine",      name: "Model Tine EP",     cat: "★ Fitted Models",   sub: "Tine bell + magnetic pickup bark",        kind: "ACU", wave: 171, pos: 56, posY: 56, posZ: 52, damp: 56, snap: 52, cons: 64, breath: 28, detune: 0, sub_p: 0, env: {a: 2, d: 900, s: 40, r: 300}},
-    {prog: 172, id: "ep_reed",       name: "Model Reed EP", cat: "★ Fitted Models",   sub: "Steel reed + electrostatic bark",         kind: "ACU", wave: 172, pos: 52, posY: 62, posZ: 68, damp: 52, snap: 60, cons: 60, breath: 26, detune: 0, sub_p: 0, env: {a: 2, d: 800, s: 36, r: 260}},
-    {prog: 173, id: "ep_clav",        name: "Model Clav",    cat: "★ Fitted Models",   sub: "Tangent-struck string + pickup comb",     kind: "ACU", wave: 173, pos: 64, posY: 68, posZ: 62, damp: 42, snap: 78, cons: 74, breath: 10, detune: 0, sub_p: 0, env: {a: 1, d: 450, s: 25, r: 140}},
+    {prog: 171, id: "ep_tine", name: "Model Tine EP", cat: "★ Fitted Models", sub: "Tine bell + magnetic pickup bark", kind: "ACU", wave: 171, pos: 56, posY: 56, posZ: 52, damp: 56, snap: 52, cons: 64, breath: 28, detune: 0, sub_p: 0, env: {a: 2, d: 900, s: 40, r: 300}},
+    {prog: 172, id: "ep_reed", name: "Model Reed EP", cat: "★ Fitted Models", sub: "Steel reed + electrostatic bark", kind: "ACU", wave: 172, pos: 52, posY: 62, posZ: 68, damp: 52, snap: 60, cons: 60, breath: 26, detune: 0, sub_p: 0, env: {a: 2, d: 800, s: 36, r: 260}},
+    {prog: 173, id: "ep_clav", name: "Model Clav", cat: "★ Fitted Models", sub: "Tangent-struck string + pickup comb", kind: "ACU", wave: 173, pos: 64, posY: 68, posZ: 62, damp: 42, snap: 78, cons: 74, breath: 10, detune: 0, sub_p: 0, env: {a: 1, d: 450, s: 25, r: 140}},
     # Fitted Organs (3: prog 174..176)
-    {prog: 174, id: "org_pipe",       name: "Cathedral Pipe Organ", cat: "★ Fitted Models",   sub: "10-rank church pipes + chiff + swell",    kind: "ACU", wave: 174, pos: 72, posY: 78, posZ: 48, damp: 52, snap: 56, cons: 72, breath: 58, detune: 0, sub_p: 0, env: {a: 28, d: 400, s: 98, r: 280}},
-    {prog: 175, id: "org_tonewheel",         name: "Tonewheel Organ", cat: "★ Fitted Models",   sub: "9 drawbars + percussion + slow rotary", kind: "ACU", wave: 175, pos: 56, posY: 42, posZ: 54, damp: 60, snap: 62, cons: 68, breath: 48, detune: 0, sub_p: 0, env: {a: 4, d: 300, s: 96, r: 90}},
-    {prog: 176, id: "org_combo",      name: "Baroque Positive",     cat: "★ Fitted Models",   sub: "Crisp chamber reed organ + chiff",        kind: "ACU", wave: 176, pos: 64, posY: 68, posZ: 44, damp: 54, snap: 66, cons: 74, breath: 32, detune: 0, sub_p: 0, env: {a: 12, d: 350, s: 95, r: 140}},
+    {prog: 174, id: "org_pipe", name: "Cathedral Pipe Organ", cat: "★ Fitted Models", sub: "10-rank church pipes + chiff + swell", kind: "ACU", wave: 174, pos: 72, posY: 78, posZ: 48, damp: 52, snap: 56, cons: 72, breath: 58, detune: 0, sub_p: 0, env: {a: 28, d: 400, s: 98, r: 280}},
+    {prog: 175, id: "org_tonewheel", name: "Tonewheel Organ", cat: "★ Fitted Models", sub: "9 drawbars + percussion + slow rotary", kind: "ACU", wave: 175, pos: 56, posY: 42, posZ: 54, damp: 60, snap: 62, cons: 68, breath: 48, detune: 0, sub_p: 0, env: {a: 4, d: 300, s: 96, r: 90}},
+    {prog: 176, id: "org_combo", name: "Baroque Positive", cat: "★ Fitted Models", sub: "Crisp chamber reed organ + chiff", kind: "ACU", wave: 176, pos: 64, posY: 68, posZ: 44, damp: 54, snap: 66, cons: 74, breath: 32, detune: 0, sub_p: 0, env: {a: 12, d: 350, s: 95, r: 140}},
     # Fitted Bowed Strings (3: prog 177..179)
-    {prog: 177, id: "str_violin",     name: "Model Solo Violin",    cat: "★ Fitted Models",   sub: "Helmholtz bow + A0/B1/Bridge-Hill body",  kind: "ACU", wave: 177, pos: 46, posY: 52, posZ: 60, damp: 48, snap: 50, cons: 64, breath: 22, detune: 0, sub_p: 0, env: {a: 55, d: 400, s: 94, r: 240}},
-    {prog: 178, id: "str_cello",      name: "Model Solo Cello",     cat: "★ Fitted Models",   sub: "Warm resonant wood cello + rosin",        kind: "ACU", wave: 178, pos: 112, posY: 48, posZ: 62, damp: 46, snap: 44, cons: 56, breath: 24, detune: 0, sub_p: 0, env: {a: 72, d: 450, s: 94, r: 280}},
-    {prog: 179, id: "str_chamber",    name: "Model Chamber Str",    cat: "★ Fitted Models",   sub: "4-voice bowed ensemble + wood formants",  kind: "ACU", wave: 179, pos: 54, posY: 52, posZ: 54, damp: 56, snap: 38, cons: 58, breath: 62, detune: 0, sub_p: 0, env: {a: 130, d: 500, s: 92, r: 480}},
+    {prog: 177, id: "str_violin", name: "Model Solo Violin", cat: "★ Fitted Models", sub: "Helmholtz bow + A0/B1/Bridge-Hill body", kind: "ACU", wave: 177, pos: 46, posY: 52, posZ: 60, damp: 48, snap: 50, cons: 64, breath: 22, detune: 0, sub_p: 0, env: {a: 55, d: 400, s: 94, r: 240}},
+    {prog: 178, id: "str_cello", name: "Model Solo Cello", cat: "★ Fitted Models", sub: "Warm resonant wood cello + rosin", kind: "ACU", wave: 178, pos: 112, posY: 48, posZ: 62, damp: 46, snap: 44, cons: 56, breath: 24, detune: 0, sub_p: 0, env: {a: 72, d: 450, s: 94, r: 280}},
+    {prog: 179, id: "str_chamber", name: "Model Chamber Str", cat: "★ Fitted Models", sub: "4-voice bowed ensemble + wood formants", kind: "ACU", wave: 179, pos: 54, posY: 52, posZ: 54, damp: 56, snap: 38, cons: 58, breath: 62, detune: 0, sub_p: 0, env: {a: 130, d: 500, s: 92, r: 480}},
     # Fitted Concert Flute & Mallets (3: prog 180..182)
-    {prog: 180, id: "wnd_flute",      name: "Model Concert Flute",  cat: "★ Fitted Models",   sub: "Air-jet edge tone + chiff + overblow",    kind: "ACU", wave: 180, pos: 54, posY: 50, posZ: 56, damp: 44, snap: 54, cons: 66, breath: 30, detune: 0, sub_p: 0, env: {a: 24, d: 350, s: 92, r: 160}},
-    {prog: 181, id: "mal_marimba",    name: "Model Marimba",        cat: "★ Fitted Models",   sub: "Arch-tuned rosewood bars + yarn mallet",  kind: "ACU", wave: 181, pos: 50, posY: 48, posZ: 40, damp: 52, snap: 64, cons: 58, breath: 22, detune: 0, sub_p: 0, env: {a: 2, d: 560, s: 0, r: 180}},
-    {prog: 182, id: "mal_vibes",      name: "Model Vibraphone",     cat: "★ Fitted Models",   sub: "Aluminum bars + motor fan tremolo",       kind: "ACU", wave: 182, pos: 48, posY: 46, posZ: 36, damp: 68, snap: 52, cons: 64, breath: 48, detune: 0, sub_p: 0, env: {a: 2, d: 1800, s: 0, r: 520}}
+    {prog: 180, id: "wnd_flute", name: "Model Concert Flute", cat: "★ Fitted Models", sub: "Air-jet edge tone + chiff + overblow", kind: "ACU", wave: 180, pos: 54, posY: 50, posZ: 56, damp: 44, snap: 54, cons: 66, breath: 30, detune: 0, sub_p: 0, env: {a: 24, d: 350, s: 92, r: 160}},
+    {prog: 181, id: "mal_marimba", name: "Model Marimba", cat: "★ Fitted Models", sub: "Arch-tuned rosewood bars + yarn mallet", kind: "ACU", wave: 181, pos: 50, posY: 48, posZ: 40, damp: 52, snap: 64, cons: 58, breath: 22, detune: 0, sub_p: 0, env: {a: 2, d: 560, s: 0, r: 180}},
+    {prog: 182, id: "mal_vibes", name: "Model Vibraphone", cat: "★ Fitted Models", sub: "Aluminum bars + motor fan tremolo", kind: "ACU", wave: 182, pos: 48, posY: 46, posZ: 36, damp: 68, snap: 52, cons: 64, breath: 48, detune: 0, sub_p: 0, env: {a: 2, d: 1800, s: 0, r: 520}}
   ]
 end
 
 # All 12 fitted C++ acoustic drum & B20 bronze cymbal models (program 159..170 on Core 0 ACU)
 def acoustic_drum_presets()
   return [
-    {id: "ad_jkick",  name: "Jazz Kick (Modeled)",     cat: "★ Acoustic Drums", sub: "18-inch bop maple shell + Bessel modes",       prog: 159, matter: 36, drive: 12, uni: 52, strike: 58, bright: 48, space: 30},
-    {id: "ad_rkick",  name: "Room Kick (Modeled)",     cat: "★ Acoustic Drums", sub: "22-inch open studio kick shell",               prog: 160, matter: 42, drive: 14, uni: 56, strike: 64, bright: 54, space: 36},
-    {id: "ad_jsnare", name: "Jazz Snare (Modeled)",    cat: "★ Acoustic Drums", sub: "Crisp maple shell + coupled snare wires",      prog: 161, matter: 42, drive: 68, uni: 46, strike: 64, bright: 60, space: 30},
-    {id: "ad_rsnare", name: "Room Snare (Modeled)",    cat: "★ Acoustic Drums", sub: "Deep wood snare + snappy wire bed",            prog: 162, matter: 46, drive: 74, uni: 54, strike: 68, bright: 64, space: 38},
-    {id: "ad_brush",  name: "Brush Snare (Modeled)",   cat: "★ Acoustic Drums", sub: "Coated head + continuous wire brush swish",    prog: 163, matter: 58, drive: 82, uni: 62, strike: 32, bright: 52, space: 34},
-    {id: "ad_jtom",   name: "Jazz Tom (Modeled)",      cat: "★ Acoustic Drums", sub: "High-tuned singing bop rack tom",              prog: 164, matter: 44, drive: 8,  uni: 56, strike: 48, bright: 52, space: 32},
-    {id: "ad_ftom",   name: "Floor Tom (Modeled)",     cat: "★ Acoustic Drums", sub: "Deep resonant 16-inch floor tom",              prog: 165, matter: 40, drive: 10, uni: 64, strike: 52, bright: 46, space: 36},
-    {id: "ad_rim",    name: "Side Stick (Modeled)",    cat: "★ Acoustic Drums", sub: "Woody cross-stick rim knock",                  prog: 166, matter: 68, drive: 0,  uni: 32, strike: 86, bright: 62, space: 22},
-    {id: "ad_jhat",   name: "Jazz Closed Hat",         cat: "★ Acoustic Drums", sub: "Short, damped bronze plate contact",              prog: 167, matter: 36, drive: 30, uni: 24, strike: 62, bright: 64, space: 24},
-    {id: "ad_johat",  name: "Jazz Open Hat",           cat: "★ Acoustic Drums", sub: "Overlapping bronze resonances and open sizzle",         prog: 168, matter: 46, drive: 48, uni: 68, strike: 54, bright: 66, space: 38},
-    {id: "ad_jride",  name: "Jazz Ride (Modeled)",     cat: "★ Acoustic Drums", sub: "Woody tip ping + dark hand-hammered wash",     prog: 169, matter: 48, drive: 52, uni: 78, strike: 72, bright: 60, space: 44},
-    {id: "ad_crash",  name: "Acoustic Crash",          cat: "★ Acoustic Drums", sub: "B20 bronze explosive shimmer crash",           prog: 170, matter: 62, drive: 72, uni: 86, strike: 64, bright: 68, space: 52}
+    {id: "ad_jkick", name: "Jazz Kick (Modeled)", cat: "★ Acoustic Drums", sub: "18-inch bop maple shell + Bessel modes", prog: 159, matter: 36, drive: 12, uni: 52, strike: 58, bright: 48, space: 30},
+    {id: "ad_rkick", name: "Room Kick (Modeled)", cat: "★ Acoustic Drums", sub: "22-inch open studio kick shell", prog: 160, matter: 42, drive: 14, uni: 56, strike: 64, bright: 54, space: 36},
+    {id: "ad_jsnare", name: "Jazz Snare (Modeled)", cat: "★ Acoustic Drums", sub: "Crisp maple shell + coupled snare wires", prog: 161, matter: 42, drive: 68, uni: 46, strike: 64, bright: 60, space: 30},
+    {id: "ad_rsnare", name: "Room Snare (Modeled)", cat: "★ Acoustic Drums", sub: "Deep wood snare + snappy wire bed", prog: 162, matter: 46, drive: 74, uni: 54, strike: 68, bright: 64, space: 38},
+    {id: "ad_brush", name: "Brush Snare (Modeled)", cat: "★ Acoustic Drums", sub: "Coated head + continuous wire brush swish", prog: 163, matter: 58, drive: 82, uni: 62, strike: 32, bright: 52, space: 34},
+    {id: "ad_jtom", name: "Jazz Tom (Modeled)", cat: "★ Acoustic Drums", sub: "High-tuned singing bop rack tom", prog: 164, matter: 44, drive: 8, uni: 56, strike: 48, bright: 52, space: 32},
+    {id: "ad_ftom", name: "Floor Tom (Modeled)", cat: "★ Acoustic Drums", sub: "Deep resonant 16-inch floor tom", prog: 165, matter: 40, drive: 10, uni: 64, strike: 52, bright: 46, space: 36},
+    {id: "ad_rim", name: "Side Stick (Modeled)", cat: "★ Acoustic Drums", sub: "Woody cross-stick rim knock", prog: 166, matter: 68, drive: 0, uni: 32, strike: 86, bright: 62, space: 22},
+    {id: "ad_jhat", name: "Jazz Closed Hat", cat: "★ Acoustic Drums", sub: "Short, damped bronze plate contact", prog: 167, matter: 36, drive: 30, uni: 24, strike: 62, bright: 64, space: 24},
+    {id: "ad_johat", name: "Jazz Open Hat", cat: "★ Acoustic Drums", sub: "Overlapping bronze resonances and open sizzle", prog: 168, matter: 46, drive: 48, uni: 68, strike: 54, bright: 66, space: 38},
+    {id: "ad_jride", name: "Jazz Ride (Modeled)", cat: "★ Acoustic Drums", sub: "Woody tip ping + dark hand-hammered wash", prog: 169, matter: 48, drive: 52, uni: 78, strike: 72, bright: 60, space: 44},
+    {id: "ad_crash", name: "Acoustic Crash", cat: "★ Acoustic Drums", sub: "B20 bronze explosive shimmer crash", prog: 170, matter: 62, drive: 72, uni: 86, strike: 64, bright: 68, space: 52}
   ]
 end
 
 # All 12 real C++ analog drum circuits embedded inside NEURON (program 147..158 on Core 0 ACU)
 def drum_circuit_presets()
   return [
-    {id: "dr_kick808",  name: "Boom Kick",     cat: "★ Drum Circuits", sub: "Bridged-T sub kick with pitch drop & click",   prog: 147, matter: 64, drive: 56, uni: 62, strike: 72, bright: 50, space: 10},
-    {id: "dr_kick909",  name: "Club Kick",     cat: "★ Drum Circuits", sub: "Punchy swept saturated club kick",             prog: 148, matter: 70, drive: 74, uni: 48, strike: 80, bright: 50, space: 10},
-    {id: "dr_snare808", name: "Boom Snare",    cat: "★ Drum Circuits", sub: "Twin bridged-T shells + snappy HP noise",      prog: 149, matter: 64, drive: 72, uni: 44, strike: 74, bright: 50, space: 16},
-    {id: "dr_snare909", name: "Club Snare",    cat: "★ Drum Circuits", sub: "Dual swept oscillators + crisp filtered snap", prog: 150, matter: 68, drive: 78, uni: 42, strike: 82, bright: 50, space: 18},
-    {id: "dr_tom",      name: "Analog Tom",   cat: "★ Drum Circuits", sub: "Resonant bridged-T tom with pitch bend",       prog: 151, matter: 62, drive: 48, uni: 54, strike: 68, bright: 50, space: 14},
-    {id: "dr_conga",    name: "Analog Conga", cat: "★ Drum Circuits", sub: "Warm tuned hand-drum membrane",                prog: 152, matter: 72, drive: 44, uni: 46, strike: 66, bright: 50, space: 16},
-    {id: "dr_rim",      name: "Rimshot",      cat: "★ Drum Circuits", sub: "Crisp 455/1667 Hz woodblock rim knock",        prog: 153, matter: 64, drive: 74, uni: 26, strike: 76, bright: 50, space: 10},
-    {id: "dr_clap",     name: "Hand Clap",    cat: "★ Drum Circuits", sub: "Four-burst BP noise hand clap + tail",         prog: 154, matter: 66, drive: 70, uni: 44, strike: 76, bright: 50, space: 22},
-    {id: "dr_clhat",    name: "Closed Hat",   cat: "★ Drum Circuits", sub: "6-oscillator metallic closed hi-hat",          prog: 155, matter: 68, drive: 68, uni: 22, strike: 70, bright: 50, space: 12},
-    {id: "dr_ophat",    name: "Open Hat",     cat: "★ Drum Circuits", sub: "6-oscillator shimmering open hi-hat",          prog: 156, matter: 68, drive: 64, uni: 58, strike: 72, bright: 50, space: 20},
-    {id: "dr_cymbal",   name: "Crash Cymbal", cat: "★ Drum Circuits", sub: "3-band metallic crash cymbal tail",            prog: 157, matter: 66, drive: 62, uni: 76, strike: 74, bright: 50, space: 28},
-    {id: "dr_cowbell",  name: "Cowbell",      cat: "★ Drum Circuits", sub: "Classic 540/800 Hz square-pair cowbell",       prog: 158, matter: 64, drive: 64, uni: 38, strike: 74, bright: 50, space: 12}
+    {id: "dr_kick808", name: "Boom Kick", cat: "★ Drum Circuits", sub: "Bridged-T sub kick with pitch drop & click", prog: 147, matter: 64, drive: 56, uni: 62, strike: 72, bright: 50, space: 10},
+    {id: "dr_kick909", name: "Club Kick", cat: "★ Drum Circuits", sub: "Punchy swept saturated club kick", prog: 148, matter: 70, drive: 74, uni: 48, strike: 80, bright: 50, space: 10},
+    {id: "dr_snare808", name: "Boom Snare", cat: "★ Drum Circuits", sub: "Twin bridged-T shells + snappy HP noise", prog: 149, matter: 64, drive: 72, uni: 44, strike: 74, bright: 50, space: 16},
+    {id: "dr_snare909", name: "Club Snare", cat: "★ Drum Circuits", sub: "Dual swept oscillators + crisp filtered snap", prog: 150, matter: 68, drive: 78, uni: 42, strike: 82, bright: 50, space: 18},
+    {id: "dr_tom", name: "Analog Tom", cat: "★ Drum Circuits", sub: "Resonant bridged-T tom with pitch bend", prog: 151, matter: 62, drive: 48, uni: 54, strike: 68, bright: 50, space: 14},
+    {id: "dr_conga", name: "Analog Conga", cat: "★ Drum Circuits", sub: "Warm tuned hand-drum membrane", prog: 152, matter: 72, drive: 44, uni: 46, strike: 66, bright: 50, space: 16},
+    {id: "dr_rim", name: "Rimshot", cat: "★ Drum Circuits", sub: "Crisp 455/1667 Hz woodblock rim knock", prog: 153, matter: 64, drive: 74, uni: 26, strike: 76, bright: 50, space: 10},
+    {id: "dr_clap", name: "Hand Clap", cat: "★ Drum Circuits", sub: "Four-burst BP noise hand clap + tail", prog: 154, matter: 66, drive: 70, uni: 44, strike: 76, bright: 50, space: 22},
+    {id: "dr_clhat", name: "Closed Hat", cat: "★ Drum Circuits", sub: "6-oscillator metallic closed hi-hat", prog: 155, matter: 68, drive: 68, uni: 22, strike: 70, bright: 50, space: 12},
+    {id: "dr_ophat", name: "Open Hat", cat: "★ Drum Circuits", sub: "6-oscillator shimmering open hi-hat", prog: 156, matter: 68, drive: 64, uni: 58, strike: 72, bright: 50, space: 20},
+    {id: "dr_cymbal", name: "Crash Cymbal", cat: "★ Drum Circuits", sub: "3-band metallic crash cymbal tail", prog: 157, matter: 66, drive: 62, uni: 76, strike: 74, bright: 50, space: 28},
+    {id: "dr_cowbell", name: "Cowbell", cat: "★ Drum Circuits", sub: "Classic 540/800 Hz square-pair cowbell", prog: 158, matter: 64, drive: 64, uni: 38, strike: 74, bright: 50, space: 12}
   ]
 end
 
@@ -174,116 +174,116 @@ def neural9_core_voices(core_idx)
   let c = clamp(round(core_idx), 0, 11)
   if c == 1
     return [
-      {name: "Classic Saw Lead",   sub: "Rich PolyBLEP sawtooth",                matter: 12,  drive: 48, prog: 81},
-      {name: "Warm Pulse PWM",     sub: "Hollow pulse-width modulation",         matter: 72,  drive: 36, prog: 80},
-      {name: "Sub Analog Bass",    sub: "Deep sine/sub + filtered saw weight",   matter: 96,  drive: 74, prog: 38},
-      {name: "Detuned Supersaw",   sub: "Wide unison PolyBLEP stack",            matter: 28,  drive: 72, prog: 81},
-      {name: "Acid Saturated Saw", sub: "Driven analog wave steepening",         matter: 44,  drive: 112,prog: 38},
-      {name: "Soft Analog Pad",    sub: "Warm low-drive polyphonic bed",         matter: 60,  drive: 24, prog: 89}
+      {name: "Classic Saw Lead", sub: "Rich PolyBLEP sawtooth", matter: 12, drive: 48, prog: 81},
+      {name: "Warm Pulse PWM", sub: "Hollow pulse-width modulation", matter: 72, drive: 36, prog: 80},
+      {name: "Sub Analog Bass", sub: "Deep sine/sub + filtered saw weight", matter: 96, drive: 74, prog: 38},
+      {name: "Detuned Supersaw", sub: "Wide unison PolyBLEP stack", matter: 28, drive: 72, prog: 81},
+      {name: "Acid Saturated Saw", sub: "Driven analog wave steepening", matter: 44, drive: 112, prog: 38},
+      {name: "Soft Analog Pad", sub: "Warm low-drive polyphonic bed", matter: 60, drive: 24, prog: 89}
     ]
   end
   if c == 2
     return [
-      {name: "Alg-5 Tine E.Piano", sub: "Classic FM tine electric piano",     matter: 10,  drive: 64, prog: 4},
-      {name: "Alg-1 Solid FM Bass",  sub: "Punchy 2-stack FM bass",             matter: 28,  drive: 82, prog: 38},
-      {name: "Alg-16 Bronze Bell",   sub: "Inharmonic metallic FM bell",         matter: 52,  drive: 78, prog: 14},
-      {name: "Alg-18 Dual Lead",     sub: "Cutting dual-carrier FM lead",        matter: 76,  drive: 84, prog: 81},
-      {name: "Alg-22 Funk Clav",     sub: "Snappy percussive FM clav",       matter: 102, drive: 70, prog: 7},
-      {name: "Alg-32 Drawbar Organ", sub: "6-op additive tonewheel organ",       matter: 125, drive: 54, prog: 16}
+      {name: "Alg-5 Tine E.Piano", sub: "Classic FM tine electric piano", matter: 10, drive: 64, prog: 4},
+      {name: "Alg-1 Solid FM Bass", sub: "Punchy 2-stack FM bass", matter: 28, drive: 82, prog: 38},
+      {name: "Alg-16 Bronze Bell", sub: "Inharmonic metallic FM bell", matter: 52, drive: 78, prog: 14},
+      {name: "Alg-18 Dual Lead", sub: "Cutting dual-carrier FM lead", matter: 76, drive: 84, prog: 81},
+      {name: "Alg-22 Funk Clav", sub: "Snappy percussive FM clav", matter: 102, drive: 70, prog: 7},
+      {name: "Alg-32 Drawbar Organ", sub: "6-op additive tonewheel organ", matter: 125, drive: 54, prog: 16}
     ]
   end
   if c == 3
     return [
-      {name: "Saw Vector Sweep",   sub: "Morphing 8-frame spectral wave cube",   matter: 24,  drive: 48, prog: 95},
-      {name: "PD Resonant Lead",   sub: "Resonant phase distortion",    matter: 78,  drive: 92, prog: 80},
-      {name: "Hollow Digital Pad", sub: "Slowly shifting glass harmonics",       matter: 60,  drive: 34, prog: 94},
-      {name: "Metal Wave Morph",   sub: "Aggressive upper-partial scan",         matter: 106, drive: 96, prog: 96},
-      {name: "Warm Hybrid Keys",   sub: "Subtle digital edge on warm body",      matter: 38,  drive: 52, prog: 5}
+      {name: "Saw Vector Sweep", sub: "Morphing 8-frame spectral wave cube", matter: 24, drive: 48, prog: 95},
+      {name: "PD Resonant Lead", sub: "Resonant phase distortion", matter: 78, drive: 92, prog: 80},
+      {name: "Hollow Digital Pad", sub: "Slowly shifting glass harmonics", matter: 60, drive: 34, prog: 94},
+      {name: "Metal Wave Morph", sub: "Aggressive upper-partial scan", matter: 106, drive: 96, prog: 96},
+      {name: "Warm Hybrid Keys", sub: "Subtle digital edge on warm body", matter: 38, drive: 52, prog: 5}
     ]
   end
   if c == 4
     return [
-      {name: "Shimmer Grain Cloud", sub: "6 overlapping octave shimmer grains",  matter: 72,  drive: 58, prog: 88},
-      {name: "Short Sparkle Dust",  sub: "Fast 14ms micro-grain scatter",        matter: 24,  drive: 72, prog: 98},
-      {name: "Lush Slow Swell",     sub: "Long 70ms smooth Hann grains",         matter: 106, drive: 38, prog: 89},
-      {name: "Reverse Atmos",       sub: "Swirling reverse-window cloud",        matter: 84,  drive: 84, prog: 99},
-      {name: "Frozen Ice Hold",     sub: "Frozen grain buffer shimmer texture",  matter: 88,  drive: 122,prog: 98}
+      {name: "Shimmer Grain Cloud", sub: "6 overlapping octave shimmer grains", matter: 72, drive: 58, prog: 88},
+      {name: "Short Sparkle Dust", sub: "Fast 14ms micro-grain scatter", matter: 24, drive: 72, prog: 98},
+      {name: "Lush Slow Swell", sub: "Long 70ms smooth Hann grains", matter: 106, drive: 38, prog: 89},
+      {name: "Reverse Atmos", sub: "Swirling reverse-window cloud", matter: 84, drive: 84, prog: 99},
+      {name: "Frozen Ice Hold", sub: "Frozen grain buffer shimmer texture", matter: 88, drive: 122, prog: 98}
     ]
   end
   if c == 5
     return [
-      {name: "Nylon Pluck WG",     sub: "Warm damped plucked string",     matter: 32,  drive: 18, prog: 24},
-      {name: "Steel Twang WG",     sub: "Bright stiff plucked wire",             matter: 62,  drive: 24, prog: 25},
-      {name: "Pizzicato Chamber",  sub: "Short percussive woody string",         matter: 44,  drive: 16, prog: 45},
-      {name: "Bowed Violin WG",    sub: "Continuous rosin stick-slip bow",       matter: 48,  drive: 78, prog: 40},
-      {name: "Deep Bowed Cello",   sub: "Warm low-register bowed waveguide",     matter: 36,  drive: 72, prog: 42},
-      {name: "Bowed Glass Tube",   sub: "Airy resonant bowed bore",              matter: 76,  drive: 84, prog: 92}
+      {name: "Nylon Pluck WG", sub: "Warm damped plucked string", matter: 32, drive: 18, prog: 24},
+      {name: "Steel Twang WG", sub: "Bright stiff plucked wire", matter: 62, drive: 24, prog: 25},
+      {name: "Pizzicato Chamber", sub: "Short percussive woody string", matter: 44, drive: 16, prog: 45},
+      {name: "Bowed Violin WG", sub: "Continuous rosin stick-slip bow", matter: 48, drive: 78, prog: 40},
+      {name: "Deep Bowed Cello", sub: "Warm low-register bowed waveguide", matter: 36, drive: 72, prog: 42},
+      {name: "Bowed Glass Tube", sub: "Airy resonant bowed bore", matter: 76, drive: 84, prog: 92}
     ]
   end
   if c == 6
     return [
-      {name: "Rosewood Marimba",   sub: "Warm woody 8-mode bar resonators",      matter: 20,  drive: 34, prog: 12},
-      {name: "Motor Vibraphone",   sub: "Smooth aluminum bar shimmer",           matter: 16,  drive: 42, prog: 11},
-      {name: "Thumb Kalimba",      sub: "Delicate plucked tine modes",           matter: 38,  drive: 28, prog: 108},
-      {name: "Bronze Temple Bell", sub: "Inharmonic ringing bronze partials",    matter: 72,  drive: 76, prog: 14},
-      {name: "Tubular Chimes",     sub: "Metallic tuned concert tube",           matter: 56,  drive: 70, prog: 14},
-      {name: "Dark Gong Shimmer",  sub: "Dense beating metallic cluster",        matter: 112, drive: 96, prog: 118}
+      {name: "Rosewood Marimba", sub: "Warm woody 8-mode bar resonators", matter: 20, drive: 34, prog: 12},
+      {name: "Motor Vibraphone", sub: "Smooth aluminum bar shimmer", matter: 16, drive: 42, prog: 11},
+      {name: "Thumb Kalimba", sub: "Delicate plucked tine modes", matter: 38, drive: 28, prog: 108},
+      {name: "Bronze Temple Bell", sub: "Inharmonic ringing bronze partials", matter: 72, drive: 76, prog: 14},
+      {name: "Tubular Chimes", sub: "Metallic tuned concert tube", matter: 56, drive: 70, prog: 14},
+      {name: "Dark Gong Shimmer", sub: "Dense beating metallic cluster", matter: 112, drive: 96, prog: 118}
     ]
   end
   if c == 7
     return [
-      {name: "Soprano Lyric Solo",  sub: "Bright soprano singing voice + lyrics",       matter: 24,  drive: 54, prog: 52, vt: 3, style: 0, choir: 1, harmony: 0, effort: 60, ring: 42, growl: 0},
-      {name: "Alto Warm Lyric",     sub: "Smooth alto pop/soul singer + lyrics",        matter: 44,  drive: 48, prog: 52, vt: 2, style: 1, choir: 1, harmony: 0, effort: 58, ring: 28, growl: 0},
-      {name: "Tenor Lyric Lead",    sub: "Expressive tenor lead singer + lyrics",       matter: 32,  drive: 58, prog: 52, vt: 1, style: 1, choir: 1, harmony: 0, effort: 66, ring: 36, growl: 0},
-      {name: "Bass Deep Singer",    sub: "Deep chest bass singing voice + lyrics",      matter: 78,  drive: 44, prog: 54, vt: 0, style: 0, choir: 1, harmony: 0, effort: 64, ring: 22, growl: 0},
-      {name: "Cathedral Choir ×4",  sub: "4-voice harmonized choir singing lyrics",     matter: 56,  drive: 52, prog: 52, vt: 2, style: 0, choir: 4, harmony: 2, effort: 58, ring: 38, growl: 0},
-      {name: "Robot Lyric Vocoder", sub: "Robotic lyric vocoder voice",                 matter: 52,  drive: 92, prog: 85, vt: 4, style: 6, choir: 1, harmony: 0, effort: 70, ring: 50, growl: 12},
-      {name: "Whisper Lyric Voice", sub: "Intimate breathy whispered lyrics",           matter: 96,  drive: 34, prog: 53, vt: 5, style: 2, choir: 1, harmony: 0, effort: 40, ring: 8,  growl: 0}
+      {name: "Soprano Lyric Solo", sub: "Bright soprano singing voice + lyrics", matter: 24, drive: 54, prog: 52, vt: 3, style: 0, choir: 1, harmony: 0, effort: 60, ring: 42, growl: 0},
+      {name: "Alto Warm Lyric", sub: "Smooth alto pop/soul singer + lyrics", matter: 44, drive: 48, prog: 52, vt: 2, style: 1, choir: 1, harmony: 0, effort: 58, ring: 28, growl: 0},
+      {name: "Tenor Lyric Lead", sub: "Expressive tenor lead singer + lyrics", matter: 32, drive: 58, prog: 52, vt: 1, style: 1, choir: 1, harmony: 0, effort: 66, ring: 36, growl: 0},
+      {name: "Bass Deep Singer", sub: "Deep chest bass singing voice + lyrics", matter: 78, drive: 44, prog: 54, vt: 0, style: 0, choir: 1, harmony: 0, effort: 64, ring: 22, growl: 0},
+      {name: "Cathedral Choir ×4", sub: "4-voice harmonized choir singing lyrics", matter: 56, drive: 52, prog: 52, vt: 2, style: 0, choir: 4, harmony: 2, effort: 58, ring: 38, growl: 0},
+      {name: "Robot Lyric Vocoder", sub: "Robotic lyric vocoder voice", matter: 52, drive: 92, prog: 85, vt: 4, style: 6, choir: 1, harmony: 0, effort: 70, ring: 50, growl: 12},
+      {name: "Whisper Lyric Voice", sub: "Intimate breathy whispered lyrics", matter: 96, drive: 34, prog: 53, vt: 5, style: 2, choir: 1, harmony: 0, effort: 40, ring: 8, growl: 0}
     ]
   end
   if c == 8
     return [
-      {name: "Soft Sine LPG",      sub: "Pure gentle vactrol low-pass gate",     matter: 16,  drive: 28, prog: 89},
-      {name: "West Coast Fold Pluck",  sub: "Classic West Coast wavefolder ping",    matter: 48,  drive: 88, prog: 81},
-      {name: "West Coast Bongo LPG",   sub: "Tight snappy resonant LPG hit",         matter: 42,  drive: 82, prog: 117},
-      {name: "Wavefold Acid",      sub: "5-stage nonlinear folded harmonic edge",matter: 64,  drive: 112,prog: 38},
-      {name: "Ring Mod Bell",      sub: "Metallic sideband wavefold chime",      matter: 108, drive: 94, prog: 99}
+      {name: "Soft Sine LPG", sub: "Pure gentle vactrol low-pass gate", matter: 16, drive: 28, prog: 89},
+      {name: "West Coast Fold Pluck", sub: "Classic West Coast wavefolder ping", matter: 48, drive: 88, prog: 81},
+      {name: "West Coast Bongo LPG", sub: "Tight snappy resonant LPG hit", matter: 42, drive: 82, prog: 117},
+      {name: "Wavefold Acid", sub: "5-stage nonlinear folded harmonic edge", matter: 64, drive: 112, prog: 38},
+      {name: "Ring Mod Bell", sub: "Metallic sideband wavefold chime", matter: 108, drive: 94, prog: 99}
     ]
   end
   if c == 10
     return [
-      {name: "Cathedral Tutti",     sub: "Full 10-rank church pipe organ + mixture", matter: 112, drive: 48, prog: 0},
-      {name: "Baroque Plenum",      sub: "Crisp 8'+4'+2' pipe organ + speech chiff", matter: 78,  drive: 32, prog: 1},
-      {name: "Soft Bourdon Flute",  sub: "Warm gentle sanctuary flute stops",        matter: 34,  drive: 18, prog: 2},
-      {name: "Tonewheel Jazz 888",    sub: "Classic 888000000 + percussion",        matter: 28,  drive: 38, prog: 3},
-      {name: "Gospel Full Drawbar",      sub: "Warm driven drawbars + rotary",         matter: 98,  drive: 72, prog: 4},
-      {name: "Rock B3 Overdrive",   sub: "Crunchy Jon Lord drawbar growl",           matter: 92,  drive: 106,prog: 5},
-      {name: "Transistor Combo",   sub: "Bright 60s transistor combo organ",        matter: 84,  drive: 58, prog: 6},
-      {name: "32-Harmonic Saw",     sub: "Pure real-time 32-partial additive",       matter: 64,  drive: 24, prog: 7},
-      {name: "Odd/Even Morph",      sub: "Hollow clarinet ↔ rich saw additive",      matter: 44,  drive: 18, prog: 8},
-      {name: "Additive Glass Bell", sub: "Stretched inharmonic 32-partial chime",    matter: 72,  drive: 22, prog: 9}
+      {name: "Cathedral Tutti", sub: "Full 10-rank church pipe organ + mixture", matter: 112, drive: 48, prog: 0},
+      {name: "Baroque Plenum", sub: "Crisp 8'+4'+2' pipe organ + speech chiff", matter: 78, drive: 32, prog: 1},
+      {name: "Soft Bourdon Flute", sub: "Warm gentle sanctuary flute stops", matter: 34, drive: 18, prog: 2},
+      {name: "Tonewheel Jazz 888", sub: "Classic 888000000 + percussion", matter: 28, drive: 38, prog: 3},
+      {name: "Gospel Full Drawbar", sub: "Warm driven drawbars + rotary", matter: 98, drive: 72, prog: 4},
+      {name: "Rock B3 Overdrive", sub: "Crunchy Jon Lord drawbar growl", matter: 92, drive: 106, prog: 5},
+      {name: "Transistor Combo", sub: "Bright 60s transistor combo organ", matter: 84, drive: 58, prog: 6},
+      {name: "32-Harmonic Saw", sub: "Pure real-time 32-partial additive", matter: 64, drive: 24, prog: 7},
+      {name: "Odd/Even Morph", sub: "Hollow clarinet ↔ rich saw additive", matter: 44, drive: 18, prog: 8},
+      {name: "Additive Glass Bell", sub: "Stretched inharmonic 32-partial chime", matter: 72, drive: 22, prog: 9}
     ]
   end
   if c == 9
     # pcm: which of the shipped recordings (ui/samples.json, by its place in it)
     return [
-      {name: "Grand Piano Sample",  sub: "A recorded grand, middle of the keyboard",  matter: 0, drive: 100, prog: 0,  pcm: 2},
-      {name: "Tine Piano Sample",   sub: "A recorded electric piano",                 matter: 0, drive: 100, prog: 4,  pcm: 9},
-      {name: "Vibraphone Sample",   sub: "Recorded bars, struck",                     matter: 0, drive: 100, prog: 11, pcm: 42},
-      {name: "Nylon Guitar Sample", sub: "A recorded plucked string",                 matter: 0, drive: 100, prog: 24, pcm: 63},
-      {name: "String Section Sample", sub: "A recorded section, looped",              matter: 0, drive: 100, prog: 48, pcm: 110},
-      {name: "Choir Sample",        sub: "Recorded voices, looped",                   matter: 0, drive: 100, prog: 52, pcm: 194}
+      {name: "Grand Piano Sample", sub: "A recorded grand, middle of the keyboard", matter: 0, drive: 100, prog: 0, pcm: 2},
+      {name: "Tine Piano Sample", sub: "A recorded electric piano", matter: 0, drive: 100, prog: 4, pcm: 9},
+      {name: "Vibraphone Sample", sub: "Recorded bars, struck", matter: 0, drive: 100, prog: 11, pcm: 42},
+      {name: "Nylon Guitar Sample", sub: "A recorded plucked string", matter: 0, drive: 100, prog: 24, pcm: 63},
+      {name: "String Section Sample", sub: "A recorded section, looped", matter: 0, drive: 100, prog: 48, pcm: 110},
+      {name: "Choir Sample", sub: "Recorded voices, looped", matter: 0, drive: 100, prog: 52, pcm: 194}
     ]
   end
   if c == 11
     # cube: which of the wave cubes (Tables.cpp, in order); matter, drive and unison are the place in it
     return [
-      {name: "Vowel Cube Voice",    sub: "Spoken vowels from corner to corner",       matter: 48, drive: 40, prog: 52, cube: 35},
-      {name: "Analog Cube Lead",    sub: "Saw, pulse and triangle, blended",          matter: 64, drive: 64, prog: 81, cube: 36},
-      {name: "Digital Cube Pad",    sub: "Bright digital waves",                      matter: 40, drive: 72, prog: 90, cube: 37},
-      {name: "FM Cube Keys",        sub: "Two-operator tones from soft to clanging",  matter: 30, drive: 54, prog: 5,  cube: 38},
-      {name: "Organ Cube",          sub: "Drawbars, pulled in and out",               matter: 64, drive: 64, prog: 16, cube: 39},
-      {name: "Grand Cube",          sub: "A grand's own waves, by touch and time",    matter: 32, drive: 80, prog: 1,  cube: 58}
+      {name: "Vowel Cube Voice", sub: "Spoken vowels from corner to corner", matter: 48, drive: 40, prog: 52, cube: 35},
+      {name: "Analog Cube Lead", sub: "Saw, pulse and triangle, blended", matter: 64, drive: 64, prog: 81, cube: 36},
+      {name: "Digital Cube Pad", sub: "Bright digital waves", matter: 40, drive: 72, prog: 90, cube: 37},
+      {name: "FM Cube Keys", sub: "Two-operator tones from soft to clanging", matter: 30, drive: 54, prog: 5, cube: 38},
+      {name: "Organ Cube", sub: "Drawbars, pulled in and out", matter: 64, drive: 64, prog: 16, cube: 39},
+      {name: "Grand Cube", sub: "A grand's own waves, by touch and time", matter: 32, drive: 80, prog: 1, cube: 58}
     ]
   end
   return []
@@ -326,77 +326,77 @@ def neural9_recipes()
     push(recipes, _n9_circuit(d))
   end
   let blends = [
-    {name: "Boom Kick ↔ West Coast Fold",  cat: "★ Drum Circuits", sub: "Real sub kick morphing into wavefolder",    ca: 0, cb: 8, pa: 147, pb: 81,  morph: 38, matter: 64, drive: 58, matter_b: 48, drive_b: 92, uni: 56, strike: 78, bright: 54, space: 16},
-    {name: "Crash ↔ Bronze Bell",     cat: "★ Drum Circuits", sub: "Real crash cymbal morphing into modal bell",    ca: 0, cb: 6, pa: 157, pb: 14,  morph: 46, matter: 66, drive: 62, matter_b: 76, drive_b: 72, uni: 78, strike: 74, bright: 56, space: 52},
+    {name: "Boom Kick ↔ West Coast Fold", cat: "★ Drum Circuits", sub: "Real sub kick morphing into wavefolder", ca: 0, cb: 8, pa: 147, pb: 81, morph: 38, matter: 64, drive: 58, matter_b: 48, drive_b: 92, uni: 56, strike: 78, bright: 54, space: 16},
+    {name: "Crash ↔ Bronze Bell", cat: "★ Drum Circuits", sub: "Real crash cymbal morphing into modal bell", ca: 0, cb: 6, pa: 157, pb: 14, morph: 46, matter: 66, drive: 62, matter_b: 76, drive_b: 72, uni: 78, strike: 74, bright: 56, space: 52},
     # Piano & Keys (6)
-    {name: "Concert Grand Piano",     cat: "Piano & Keys",     sub: "Real Model Grand + warm FM resonance",          ca: 0, cb: 2, pa: 131,pb: 2,  morph: 12, matter: 64,  drive: 64,  uni: 50, strike: 50, bright: 50, space: 95},
-    {name: "FM Tine E.Piano",      cat: "Piano & Keys",     sub: "Alg-5 6-op tine sparkle + acoustic felt",        ca: 2, cb: 0, pa: 4,  pb: 5,  morph: 24, matter: 10,  drive: 64,  uni: 42, strike: 70, bright: 62, space: 45},
-    {name: "Reed Bark EP",       cat: "Piano & Keys",     sub: "Reed EP tine + subtle West Coast bark",          ca: 2, cb: 8, pa: 5,  pb: 4,  morph: 28, matter: 16,  drive: 72,  uni: 36, strike: 74, bright: 64, space: 38},
-    {name: "Funk Clav",           cat: "Piano & Keys",     sub: "Alg-22 punchy FM clav + plucked wire snap",      ca: 2, cb: 5, pa: 7,  pb: 6,  morph: 28, matter: 102, drive: 66,  uni: 24, strike: 78, bright: 72, space: 30},
-    {name: "B3 Drawbar Organ",        cat: "Piano & Keys",     sub: "Alg-32 6-op drawbar additive + tonewheel ROM",   ca: 2, cb: 0, pa: 16, pb: 18, morph: 26, matter: 127, drive: 58,  uni: 55, strike: 6,  bright: 66, space: 44},
-    {name: "Harpsichord Wire",        cat: "Piano & Keys",     sub: "Plucked quilled string + metallic modal ring",   ca: 5, cb: 6, pa: 6,  pb: 6,  morph: 30, matter: 58,  drive: 26,  uni: 32, strike: 84, bright: 76, space: 36},
+    {name: "Concert Grand Piano", cat: "Piano & Keys", sub: "Real Model Grand + warm FM resonance", ca: 0, cb: 2, pa: 131, pb: 2, morph: 12, matter: 64, drive: 64, uni: 50, strike: 50, bright: 50, space: 95},
+    {name: "FM Tine E.Piano", cat: "Piano & Keys", sub: "Alg-5 6-op tine sparkle + acoustic felt", ca: 2, cb: 0, pa: 4, pb: 5, morph: 24, matter: 10, drive: 64, uni: 42, strike: 70, bright: 62, space: 45},
+    {name: "Reed Bark EP", cat: "Piano & Keys", sub: "Reed EP tine + subtle West Coast bark", ca: 2, cb: 8, pa: 5, pb: 4, morph: 28, matter: 16, drive: 72, uni: 36, strike: 74, bright: 64, space: 38},
+    {name: "Funk Clav", cat: "Piano & Keys", sub: "Alg-22 punchy FM clav + plucked wire snap", ca: 2, cb: 5, pa: 7, pb: 6, morph: 28, matter: 102, drive: 66, uni: 24, strike: 78, bright: 72, space: 30},
+    {name: "B3 Drawbar Organ", cat: "Piano & Keys", sub: "Alg-32 6-op drawbar additive + tonewheel ROM", ca: 2, cb: 0, pa: 16, pb: 18, morph: 26, matter: 127, drive: 58, uni: 55, strike: 6, bright: 66, space: 44},
+    {name: "Harpsichord Wire", cat: "Piano & Keys", sub: "Plucked quilled string + metallic modal ring", ca: 5, cb: 6, pa: 6, pb: 6, morph: 30, matter: 58, drive: 26, uni: 32, strike: 84, bright: 76, space: 36},
     # Bass (6)
-    {name: "Sub Analog Ladder Bass",    cat: "Bass",             sub: "Thick PolyBLEP saw/pulse + sub oscillator",      ca: 1, cb: 1, pa: 38, pb: 39, morph: 0,  matter: 68,  drive: 76,  uni: 28, strike: 0,  bright: 46, space: 14},
-    {name: "6-Op Solid FM Bass",       cat: "Bass",             sub: "Alg-1 punchy 6-op stack + VA low weight",        ca: 2, cb: 1, pa: 38, pb: 39, morph: 28, matter: 26,  drive: 78,  uni: 22, strike: 74, bright: 58, space: 16},
-    {name: "Fingered Electric Bass",  cat: "Bass",             sub: "Warm fingered Bark ROM + plucked string",        ca: 0, cb: 5, pa: 33, pb: 34, morph: 26, matter: 36,  drive: 34,  uni: 18, strike: 66, bright: 50, space: 22},
-    {name: "Upright Acoustic Bass",   cat: "Bass",             sub: "Woody double bass body + damped pluck",        ca: 0, cb: 5, pa: 32, pb: 33, morph: 30, matter: 28,  drive: 24,  uni: 16, strike: 62, bright: 44, space: 28},
-    {name: "Acid West Coast Fold Bass",   cat: "Bass",             sub: "5-stage wavefold squelch + analog sub",          ca: 8, cb: 1, pa: 38, pb: 39, morph: 26, matter: 62,  drive: 96,  uni: 22, strike: 80, bright: 68, space: 18},
-    {name: "Reese Supersaw Bass",     cat: "Bass",             sub: "Detuned supersaw beating + PD phase bite",       ca: 1, cb: 3, pa: 39, pb: 38, morph: 36, matter: 54,  drive: 82,  uni: 86, strike: 0,  bright: 58, space: 28},
+    {name: "Sub Analog Ladder Bass", cat: "Bass", sub: "Thick PolyBLEP saw/pulse + sub oscillator", ca: 1, cb: 1, pa: 38, pb: 39, morph: 0, matter: 68, drive: 76, uni: 28, strike: 0, bright: 46, space: 14},
+    {name: "6-Op Solid FM Bass", cat: "Bass", sub: "Alg-1 punchy 6-op stack + VA low weight", ca: 2, cb: 1, pa: 38, pb: 39, morph: 28, matter: 26, drive: 78, uni: 22, strike: 74, bright: 58, space: 16},
+    {name: "Fingered Electric Bass", cat: "Bass", sub: "Warm fingered Bark ROM + plucked string", ca: 0, cb: 5, pa: 33, pb: 34, morph: 26, matter: 36, drive: 34, uni: 18, strike: 66, bright: 50, space: 22},
+    {name: "Upright Acoustic Bass", cat: "Bass", sub: "Woody double bass body + damped pluck", ca: 0, cb: 5, pa: 32, pb: 33, morph: 30, matter: 28, drive: 24, uni: 16, strike: 62, bright: 44, space: 28},
+    {name: "Acid West Coast Fold Bass", cat: "Bass", sub: "5-stage wavefold squelch + analog sub", ca: 8, cb: 1, pa: 38, pb: 39, morph: 26, matter: 62, drive: 96, uni: 22, strike: 80, bright: 68, space: 18},
+    {name: "Reese Supersaw Bass", cat: "Bass", sub: "Detuned supersaw beating + PD phase bite", ca: 1, cb: 3, pa: 39, pb: 38, morph: 36, matter: 54, drive: 82, uni: 86, strike: 0, bright: 58, space: 28},
     # Lead & Synth (6)
-    {name: "Supersaw Poly Lead",      cat: "Lead & Synth",     sub: "Wide detuned PolyBLEP saw stack",                ca: 1, cb: 1, pa: 81, pb: 81, morph: 0,  matter: 28,  drive: 72,  uni: 88, strike: 0,  bright: 72, space: 48},
-    {name: "Phase Dist Lead",      cat: "Lead & Synth",     sub: "Resonant phase sweep + VA punch",       ca: 3, cb: 1, pa: 80, pb: 81, morph: 28, matter: 74,  drive: 86,  uni: 56, strike: 8,  bright: 74, space: 40},
-    {name: "6-Op Dual-Stack Lead",     cat: "Lead & Synth",     sub: "Alg-18 cutting 6-op FM + warm analog body",      ca: 2, cb: 1, pa: 81, pb: 62, morph: 26, matter: 76,  drive: 80,  uni: 52, strike: 12, bright: 70, space: 42},
-    {name: "Pure West Coast Lead",  cat: "Lead & Synth",     sub: "Pure 5-stage wavefolder + Vactrol LPG",          ca: 8, cb: 8, pa: 99, pb: 81, morph: 0,  matter: 48,  drive: 92,  uni: 30, strike: 38, bright: 70, space: 36},
-    {name: "Glass Vector Lead",       cat: "Lead & Synth",     sub: "Morphing spectral wave cube + shimmer halo",     ca: 3, cb: 4, pa: 98, pb: 81, morph: 34, matter: 60,  drive: 64,  uni: 70, strike: 4,  bright: 74, space: 58},
-    {name: "Talkbox Formant Lead",    cat: "Lead & Synth",     sub: "Singing vowel tract + aggressive VA edge",       ca: 7, cb: 1, pa: 85, pb: 81, morph: 34, matter: 58,  drive: 74,  uni: 52, strike: 0,  bright: 68, space: 46},
+    {name: "Supersaw Poly Lead", cat: "Lead & Synth", sub: "Wide detuned PolyBLEP saw stack", ca: 1, cb: 1, pa: 81, pb: 81, morph: 0, matter: 28, drive: 72, uni: 88, strike: 0, bright: 72, space: 48},
+    {name: "Phase Dist Lead", cat: "Lead & Synth", sub: "Resonant phase sweep + VA punch", ca: 3, cb: 1, pa: 80, pb: 81, morph: 28, matter: 74, drive: 86, uni: 56, strike: 8, bright: 74, space: 40},
+    {name: "6-Op Dual-Stack Lead", cat: "Lead & Synth", sub: "Alg-18 cutting 6-op FM + warm analog body", ca: 2, cb: 1, pa: 81, pb: 62, morph: 26, matter: 76, drive: 80, uni: 52, strike: 12, bright: 70, space: 42},
+    {name: "Pure West Coast Lead", cat: "Lead & Synth", sub: "Pure 5-stage wavefolder + Vactrol LPG", ca: 8, cb: 8, pa: 99, pb: 81, morph: 0, matter: 48, drive: 92, uni: 30, strike: 38, bright: 70, space: 36},
+    {name: "Glass Vector Lead", cat: "Lead & Synth", sub: "Morphing spectral wave cube + shimmer halo", ca: 3, cb: 4, pa: 98, pb: 81, morph: 34, matter: 60, drive: 64, uni: 70, strike: 4, bright: 74, space: 58},
+    {name: "Talkbox Formant Lead", cat: "Lead & Synth", sub: "Singing vowel tract + aggressive VA edge", ca: 7, cb: 1, pa: 85, pb: 81, morph: 34, matter: 58, drive: 74, uni: 52, strike: 0, bright: 68, space: 46},
     # Pad & Granular (6)
-    {name: "Warm Analog Swell Pad",   cat: "Pad & Granular",   sub: "Soft PolyBLEP pad dissolving into grain cloud",  ca: 1, cb: 4, pa: 89, pb: 88, morph: 42, matter: 56,  drive: 44,  uni: 78, strike: 0,  bright: 52, space: 72},
-    {name: "Pure Shimmer Grain Cloud",cat: "Pad & Granular",   sub: "6 overlapping reverse + octave shimmer grains",  ca: 4, cb: 4, pa: 88, pb: 98, morph: 0,  matter: 72,  drive: 62,  uni: 88, strike: 0,  bright: 66, space: 78},
-    {name: "Frozen Ice Shimmer",      cat: "Pad & Granular",   sub: "Frozen grain buffer + glistening modal bells",   ca: 4, cb: 6, pa: 98, pb: 94, morph: 32, matter: 84,  drive: 118, uni: 90, strike: 8,  bright: 76, space: 84},
-    {name: "Cathedral Choir Halo",    cat: "Pad & Granular",   sub: "Formant choir tract + shimmering cloud tail",    ca: 7, cb: 4, pa: 52, pb: 91, morph: 44, matter: 64,  drive: 48,  uni: 84, strike: 0,  bright: 58, space: 82},
-    {name: "Bowed Glass Pad",         cat: "Pad & Granular",   sub: "Bowed waveguide sustain + crystalline grains",   ca: 5, cb: 4, pa: 92, pb: 94, morph: 44, matter: 68,  drive: 76,  uni: 76, strike: 0,  bright: 62, space: 76},
-    {name: "Spectral Vector Sweep",   cat: "Pad & Granular",   sub: "Eight drifting waves + lush analog bed",      ca: 3, cb: 1, pa: 95, pb: 90, morph: 40, matter: 62,  drive: 58,  uni: 74, strike: 0,  bright: 58, space: 68},
+    {name: "Warm Analog Swell Pad", cat: "Pad & Granular", sub: "Soft PolyBLEP pad dissolving into grain cloud", ca: 1, cb: 4, pa: 89, pb: 88, morph: 42, matter: 56, drive: 44, uni: 78, strike: 0, bright: 52, space: 72},
+    {name: "Pure Shimmer Grain Cloud", cat: "Pad & Granular", sub: "6 overlapping reverse + octave shimmer grains", ca: 4, cb: 4, pa: 88, pb: 98, morph: 0, matter: 72, drive: 62, uni: 88, strike: 0, bright: 66, space: 78},
+    {name: "Frozen Ice Shimmer", cat: "Pad & Granular", sub: "Frozen grain buffer + glistening modal bells", ca: 4, cb: 6, pa: 98, pb: 94, morph: 32, matter: 84, drive: 118, uni: 90, strike: 8, bright: 76, space: 84},
+    {name: "Cathedral Choir Halo", cat: "Pad & Granular", sub: "Formant choir tract + shimmering cloud tail", ca: 7, cb: 4, pa: 52, pb: 91, morph: 44, matter: 64, drive: 48, uni: 84, strike: 0, bright: 58, space: 82},
+    {name: "Bowed Glass Pad", cat: "Pad & Granular", sub: "Bowed waveguide sustain + crystalline grains", ca: 5, cb: 4, pa: 92, pb: 94, morph: 44, matter: 68, drive: 76, uni: 76, strike: 0, bright: 62, space: 76},
+    {name: "Spectral Vector Sweep", cat: "Pad & Granular", sub: "Eight drifting waves + lush analog bed", ca: 3, cb: 1, pa: 95, pb: 90, morph: 40, matter: 62, drive: 58, uni: 74, strike: 0, bright: 58, space: 68},
     # Guitar & Pluck (5)
-    {name: "Nylon Acoustic Guitar",   cat: "Guitar & Pluck",   sub: "Warm string pluck + classical body ROM",        ca: 5, cb: 0, pa: 24, pb: 24, morph: 28, matter: 34,  drive: 22,  uni: 28, strike: 74, bright: 58, space: 44},
-    {name: "Steel 12-String Guitar",  cat: "Guitar & Pluck",   sub: "Bright twin-string steel waveguide + air",       ca: 5, cb: 0, pa: 25, pb: 25, morph: 24, matter: 52,  drive: 28,  uni: 72, strike: 80, bright: 72, space: 46},
-    {name: "Clean Jazz Hollowbody",   cat: "Guitar & Pluck",   sub: "Mellow string pick + warm FM neck body",       ca: 5, cb: 2, pa: 26, pb: 27, morph: 24, matter: 20,  drive: 32,  uni: 26, strike: 64, bright: 52, space: 38},
-    {name: "Concert Harp Pluck",      cat: "Guitar & Pluck",   sub: "Delicate plucked string + sparkling modal bell", ca: 5, cb: 6, pa: 46, pb: 46, morph: 30, matter: 42,  drive: 20,  uni: 42, strike: 76, bright: 68, space: 58},
-    {name: "Koto / Sitar Silk Pluck", cat: "Guitar & Pluck",   sub: "Buzzing dispersion waveguide + ethnic ROM",      ca: 5, cb: 0, pa: 107,pb: 104,morph: 34, matter: 74,  drive: 38,  uni: 36, strike: 82, bright: 74, space: 42},
+    {name: "Nylon Acoustic Guitar", cat: "Guitar & Pluck", sub: "Warm string pluck + classical body ROM", ca: 5, cb: 0, pa: 24, pb: 24, morph: 28, matter: 34, drive: 22, uni: 28, strike: 74, bright: 58, space: 44},
+    {name: "Steel 12-String Guitar", cat: "Guitar & Pluck", sub: "Bright twin-string steel waveguide + air", ca: 5, cb: 0, pa: 25, pb: 25, morph: 24, matter: 52, drive: 28, uni: 72, strike: 80, bright: 72, space: 46},
+    {name: "Clean Jazz Hollowbody", cat: "Guitar & Pluck", sub: "Mellow string pick + warm FM neck body", ca: 5, cb: 2, pa: 26, pb: 27, morph: 24, matter: 20, drive: 32, uni: 26, strike: 64, bright: 52, space: 38},
+    {name: "Concert Harp Pluck", cat: "Guitar & Pluck", sub: "Delicate plucked string + sparkling modal bell", ca: 5, cb: 6, pa: 46, pb: 46, morph: 30, matter: 42, drive: 20, uni: 42, strike: 76, bright: 68, space: 58},
+    {name: "Koto / Sitar Silk Pluck", cat: "Guitar & Pluck", sub: "Buzzing dispersion waveguide + ethnic ROM", ca: 5, cb: 0, pa: 107, pb: 104, morph: 34, matter: 74, drive: 38, uni: 36, strike: 82, bright: 74, space: 42},
     # Strings & Bowed (4)
-    {name: "Solo Violin Bowed",       cat: "Strings & Bowed",  sub: "Expressive bowed waveguide + violin ROM",        ca: 5, cb: 0, pa: 40, pb: 40, morph: 38, matter: 46,  drive: 74,  uni: 44, strike: 4,  bright: 62, space: 54},
-    {name: "Deep Cello Ensemble",     cat: "Strings & Bowed",  sub: "Warm rosin bowed bore + rich cello body",        ca: 5, cb: 0, pa: 42, pb: 43, morph: 40, matter: 36,  drive: 70,  uni: 68, strike: 4,  bright: 50, space: 58},
-    {name: "Lush String Section",     cat: "Strings & Bowed",  sub: "Wide 128-GM ensemble + bowed string shimmer",    ca: 0, cb: 5, pa: 48, pb: 49, morph: 32, matter: 44,  drive: 66,  uni: 78, strike: 0,  bright: 58, space: 64},
-    {name: "Pizzicato Chamber",       cat: "Strings & Bowed",  sub: "Short orchestral pluck + woody modal thump",     ca: 5, cb: 6, pa: 45, pb: 45, morph: 26, matter: 38,  drive: 22,  uni: 38, strike: 78, bright: 60, space: 46},
+    {name: "Solo Violin Bowed", cat: "Strings & Bowed", sub: "Expressive bowed waveguide + violin ROM", ca: 5, cb: 0, pa: 40, pb: 40, morph: 38, matter: 46, drive: 74, uni: 44, strike: 4, bright: 62, space: 54},
+    {name: "Deep Cello Ensemble", cat: "Strings & Bowed", sub: "Warm rosin bowed bore + rich cello body", ca: 5, cb: 0, pa: 42, pb: 43, morph: 40, matter: 36, drive: 70, uni: 68, strike: 4, bright: 50, space: 58},
+    {name: "Lush String Section", cat: "Strings & Bowed", sub: "Wide 128-GM ensemble + bowed string shimmer", ca: 0, cb: 5, pa: 48, pb: 49, morph: 32, matter: 44, drive: 66, uni: 78, strike: 0, bright: 58, space: 64},
+    {name: "Pizzicato Chamber", cat: "Strings & Bowed", sub: "Short orchestral pluck + woody modal thump", ca: 5, cb: 6, pa: 45, pb: 45, morph: 26, matter: 38, drive: 22, uni: 38, strike: 78, bright: 60, space: 46},
     # Brass & Winds (5)
-    {name: "French Horn Section",     cat: "Brass & Winds",    sub: "Warm flared horn ROM + analog weight",           ca: 0, cb: 1, pa: 60, pb: 61, morph: 30, matter: 36,  drive: 68,  uni: 60, strike: 8,  bright: 54, space: 52},
-    {name: "Solo Jazz Trumpet",       cat: "Brass & Winds",    sub: "Focused lip-pressure brass + FM flare bite",     ca: 0, cb: 2, pa: 56, pb: 59, morph: 26, matter: 28,  drive: 78,  uni: 28, strike: 14, bright: 68, space: 40},
-    {name: "Warm Tenor Sax",          cat: "Brass & Winds",    sub: "Reed ROM contour + vocal formant chest",         ca: 0, cb: 7, pa: 66, pb: 65, morph: 34, matter: 48,  drive: 64,  uni: 34, strike: 10, bright: 60, space: 44},
-    {name: "Breathy Concert Flute",   cat: "Brass & Winds",    sub: "Airy pipe ROM + gentle waveguide chiff",         ca: 0, cb: 5, pa: 73, pb: 75, morph: 24, matter: 32,  drive: 42,  uni: 32, strike: 16, bright: 64, space: 58},
-    {name: "Analog Synth Brass",      cat: "Brass & Winds",    sub: "Fat supersaw VA + Alg-1 FM punch",              ca: 1, cb: 2, pa: 62, pb: 63, morph: 36, matter: 30,  drive: 82,  uni: 78, strike: 6,  bright: 68, space: 46},
+    {name: "French Horn Section", cat: "Brass & Winds", sub: "Warm flared horn ROM + analog weight", ca: 0, cb: 1, pa: 60, pb: 61, morph: 30, matter: 36, drive: 68, uni: 60, strike: 8, bright: 54, space: 52},
+    {name: "Solo Jazz Trumpet", cat: "Brass & Winds", sub: "Focused lip-pressure brass + FM flare bite", ca: 0, cb: 2, pa: 56, pb: 59, morph: 26, matter: 28, drive: 78, uni: 28, strike: 14, bright: 68, space: 40},
+    {name: "Warm Tenor Sax", cat: "Brass & Winds", sub: "Reed ROM contour + vocal formant chest", ca: 0, cb: 7, pa: 66, pb: 65, morph: 34, matter: 48, drive: 64, uni: 34, strike: 10, bright: 60, space: 44},
+    {name: "Breathy Concert Flute", cat: "Brass & Winds", sub: "Airy pipe ROM + gentle waveguide chiff", ca: 0, cb: 5, pa: 73, pb: 75, morph: 24, matter: 32, drive: 42, uni: 32, strike: 16, bright: 64, space: 58},
+    {name: "Analog Synth Brass", cat: "Brass & Winds", sub: "Fat supersaw VA + Alg-1 FM punch", ca: 1, cb: 2, pa: 62, pb: 63, morph: 36, matter: 30, drive: 82, uni: 78, strike: 6, bright: 68, space: 46},
     # Bells & Modal (5)
-    {name: "Bronze Temple Bell",      cat: "Bells & Modal",    sub: "8-mode bronze partials + Alg-16 FM clang",       ca: 6, cb: 2, pa: 14, pb: 14, morph: 42, matter: 64,  drive: 72,  uni: 48, strike: 74, bright: 72, space: 66},
-    {name: "Rosewood Marimba",        cat: "Bells & Modal",    sub: "Warm wooden bar modes + acoustic resonance",     ca: 6, cb: 0, pa: 12, pb: 13, morph: 26, matter: 24,  drive: 34,  uni: 22, strike: 78, bright: 56, space: 44},
-    {name: "Motor Vibraphone",        cat: "Bells & Modal",    sub: "Shimmering aluminum bars + soft FM chime",       ca: 6, cb: 2, pa: 11, pb: 11, morph: 24, matter: 14,  drive: 42,  uni: 56, strike: 64, bright: 64, space: 58},
-    {name: "Thumb Kalimba",           cat: "Bells & Modal",    sub: "Tine modal ping + delicate plucked body",        ca: 6, cb: 5, pa: 108,pb: 108,morph: 32, matter: 34,  drive: 26,  uni: 28, strike: 80, bright: 66, space: 46},
-    {name: "Tubular Chimes",          cat: "Bells & Modal",    sub: "Alg-16 6-op metallic tube + long bell tail",     ca: 2, cb: 6, pa: 14, pb: 14, morph: 44, matter: 54,  drive: 70,  uni: 52, strike: 72, bright: 74, space: 68},
+    {name: "Bronze Temple Bell", cat: "Bells & Modal", sub: "8-mode bronze partials + Alg-16 FM clang", ca: 6, cb: 2, pa: 14, pb: 14, morph: 42, matter: 64, drive: 72, uni: 48, strike: 74, bright: 72, space: 66},
+    {name: "Rosewood Marimba", cat: "Bells & Modal", sub: "Warm wooden bar modes + acoustic resonance", ca: 6, cb: 0, pa: 12, pb: 13, morph: 26, matter: 24, drive: 34, uni: 22, strike: 78, bright: 56, space: 44},
+    {name: "Motor Vibraphone", cat: "Bells & Modal", sub: "Shimmering aluminum bars + soft FM chime", ca: 6, cb: 2, pa: 11, pb: 11, morph: 24, matter: 14, drive: 42, uni: 56, strike: 64, bright: 64, space: 58},
+    {name: "Thumb Kalimba", cat: "Bells & Modal", sub: "Tine modal ping + delicate plucked body", ca: 6, cb: 5, pa: 108, pb: 108, morph: 32, matter: 34, drive: 26, uni: 28, strike: 80, bright: 66, space: 46},
+    {name: "Tubular Chimes", cat: "Bells & Modal", sub: "Alg-16 6-op metallic tube + long bell tail", ca: 2, cb: 6, pa: 14, pb: 14, morph: 44, matter: 54, drive: 70, uni: 52, strike: 72, bright: 74, space: 68},
     # Vocal & Choir (6 — real Choir lyric singing engine folded into VOX!)
-    {name: "Soprano Lyric Solo",      cat: "Vocal & Choir",    sub: "Real soprano lyric/phoneme singing voice",      ca: 7, cb: 7, pa: 52, pb: 52, morph: 0,  matter: 24, drive: 54, uni: 42, strike: 0, bright: 62, space: 30, vt: 3, style: 0, choir: 1, harmony: 0, effort: 60, ring: 42, growl: 0},
-    {name: "Tenor Lyric Lead",        cat: "Vocal & Choir",    sub: "Real tenor lyric lead singer",                  ca: 7, cb: 7, pa: 52, pb: 52, morph: 0,  matter: 32, drive: 58, uni: 45, strike: 0, bright: 58, space: 28, vt: 1, style: 1, choir: 1, harmony: 0, effort: 66, ring: 36, growl: 0},
-    {name: "Cathedral Choir ×4",      cat: "Vocal & Choir",    sub: "4-voice harmonized choir singing lyrics",       ca: 7, cb: 7, pa: 52, pb: 53, morph: 0,  matter: 56, drive: 52, uni: 80, strike: 0, bright: 56, space: 36, vt: 2, style: 0, choir: 4, harmony: 2, effort: 58, ring: 38, growl: 0},
-    {name: "Robot Lyric Vocoder",     cat: "Vocal & Choir",    sub: "Robotic lyric vocoder voice",                   ca: 7, cb: 7, pa: 85, pb: 85, morph: 0,  matter: 52, drive: 92, uni: 48, strike: 0, bright: 66, space: 22, vt: 4, style: 6, choir: 1, harmony: 0, effort: 70, ring: 50, growl: 12},
-    {name: "Lyric Choir ↔ Grains",    cat: "Vocal & Choir",    sub: "Real lyric singing dissolving into grains",     ca: 7, cb: 4, pa: 52, pb: 98, morph: 42, matter: 56, drive: 52, matter_b: 72, drive_b: 60, uni: 78, strike: 0, bright: 60, space: 48, vt: 2, style: 1, choir: 2, harmony: 0, effort: 58, ring: 32, growl: 0},
-    {name: "Aah-Ooh Choir Tract",     cat: "Vocal & Choir",    sub: "Lush vocal choir + Singer's Formant ring",      ca: 7, cb: 7, pa: 52, pb: 53, morph: 0,  matter: 42, drive: 46, uni: 80, strike: 0, bright: 58, space: 34, vt: 2, style: 0, choir: 4, harmony: 0, effort: 55, ring: 30, growl: 0},
+    {name: "Soprano Lyric Solo", cat: "Vocal & Choir", sub: "Real soprano lyric/phoneme singing voice", ca: 7, cb: 7, pa: 52, pb: 52, morph: 0, matter: 24, drive: 54, uni: 42, strike: 0, bright: 62, space: 30, vt: 3, style: 0, choir: 1, harmony: 0, effort: 60, ring: 42, growl: 0},
+    {name: "Tenor Lyric Lead", cat: "Vocal & Choir", sub: "Real tenor lyric lead singer", ca: 7, cb: 7, pa: 52, pb: 52, morph: 0, matter: 32, drive: 58, uni: 45, strike: 0, bright: 58, space: 28, vt: 1, style: 1, choir: 1, harmony: 0, effort: 66, ring: 36, growl: 0},
+    {name: "Cathedral Choir ×4", cat: "Vocal & Choir", sub: "4-voice harmonized choir singing lyrics", ca: 7, cb: 7, pa: 52, pb: 53, morph: 0, matter: 56, drive: 52, uni: 80, strike: 0, bright: 56, space: 36, vt: 2, style: 0, choir: 4, harmony: 2, effort: 58, ring: 38, growl: 0},
+    {name: "Robot Lyric Vocoder", cat: "Vocal & Choir", sub: "Robotic lyric vocoder voice", ca: 7, cb: 7, pa: 85, pb: 85, morph: 0, matter: 52, drive: 92, uni: 48, strike: 0, bright: 66, space: 22, vt: 4, style: 6, choir: 1, harmony: 0, effort: 70, ring: 50, growl: 12},
+    {name: "Lyric Choir ↔ Grains", cat: "Vocal & Choir", sub: "Real lyric singing dissolving into grains", ca: 7, cb: 4, pa: 52, pb: 98, morph: 42, matter: 56, drive: 52, matter_b: 72, drive_b: 60, uni: 78, strike: 0, bright: 60, space: 48, vt: 2, style: 1, choir: 2, harmony: 0, effort: 58, ring: 32, growl: 0},
+    {name: "Aah-Ooh Choir Tract", cat: "Vocal & Choir", sub: "Lush vocal choir + Singer's Formant ring", ca: 7, cb: 7, pa: 52, pb: 53, morph: 0, matter: 42, drive: 46, uni: 80, strike: 0, bright: 58, space: 34, vt: 2, style: 0, choir: 4, harmony: 0, effort: 55, ring: 30, growl: 0},
     # West Coast & FX (4)
-    {name: "West Coast Bongo LPG",        cat: "West Coast & FX",  sub: "Snappy Vactrol LPG ping + modal skin thump",     ca: 8, cb: 6, pa: 117,pb: 115,morph: 32, matter: 42,  drive: 84,  uni: 20, strike: 92, bright: 68, space: 36},
-    {name: "Wavefold Acid Arp",       cat: "West Coast & FX",  sub: "5-stage wavefold pluck + PD phase edge",         ca: 8, cb: 3, pa: 81, pb: 80, morph: 36, matter: 58,  drive: 98,  uni: 28, strike: 84, bright: 76, space: 34},
-    {name: "Reverse Grain Atmos",     cat: "West Coast & FX",  sub: "Reverse granular cloud + West Coast LPG ripples",    ca: 4, cb: 8, pa: 99, pb: 103,morph: 40, matter: 78,  drive: 82,  uni: 80, strike: 0,  bright: 64, space: 84},
-    {name: "Sci-Fi Spectral Drone",   cat: "West Coast & FX",  sub: "Slow wave cube scan + shimmering grain bed",     ca: 3, cb: 4, pa: 103,pb: 96, morph: 50, matter: 70,  drive: 76,  uni: 84, strike: 0,  bright: 62, space: 86},
+    {name: "West Coast Bongo LPG", cat: "West Coast & FX", sub: "Snappy Vactrol LPG ping + modal skin thump", ca: 8, cb: 6, pa: 117, pb: 115, morph: 32, matter: 42, drive: 84, uni: 20, strike: 92, bright: 68, space: 36},
+    {name: "Wavefold Acid Arp", cat: "West Coast & FX", sub: "5-stage wavefold pluck + PD phase edge", ca: 8, cb: 3, pa: 81, pb: 80, morph: 36, matter: 58, drive: 98, uni: 28, strike: 84, bright: 76, space: 34},
+    {name: "Reverse Grain Atmos", cat: "West Coast & FX", sub: "Reverse granular cloud + West Coast LPG ripples", ca: 4, cb: 8, pa: 99, pb: 103, morph: 40, matter: 78, drive: 82, uni: 80, strike: 0, bright: 64, space: 84},
+    {name: "Sci-Fi Spectral Drone", cat: "West Coast & FX", sub: "Slow wave cube scan + shimmering grain bed", ca: 3, cb: 4, pa: 103, pb: 96, morph: 50, matter: 70, drive: 76, uni: 84, strike: 0, bright: 62, space: 86},
     # Cross-Synthesis Hybrids (6)
-    {name: "Model Grand Piano ↔ Grains",   cat: "Cross-Synthesis Hybrids", sub: "Real Modeled Grand morphing into shimmer grains", ca: 0, cb: 4, pa: 131, pb: 98, morph: 42, matter: 64, drive: 64, matter_b: 72, drive_b: 62, uni: 54, strike: 50, bright: 52, space: 92},
-    {name: "Model Nylon Guitar ↔ West Coast",  cat: "Cross-Synthesis Hybrids", sub: "Real Nylon Guitar morphing into West Coast LPG", ca: 0, cb: 8, pa: 132, pb: 81, morph: 46, matter: 64, drive: 64, matter_b: 48, drive_b: 88, uni: 50, strike: 50, bright: 12, space: 50},
-    {name: "Supersaw VA ↔ Model Horn",     cat: "Cross-Synthesis Hybrids", sub: "Detuned analog poly ↔ real French Horn model",   ca: 1, cb: 0, pa: 81,  pb: 141,morph: 48, matter: 28, drive: 72, matter_b: 78, drive_b: 64, uni: 72, strike: 24, bright: 50, space: 36},
-    {name: "6-Op Tine ↔ Shimmer Grains",    cat: "Cross-Synthesis Hybrids", sub: "Alg-5 6-op E.Piano sparkling into reverse grains", ca: 2, cb: 4, pa: 4,  pb: 98, morph: 50, matter: 12, drive: 66, uni: 68, strike: 58, bright: 66, space: 62},
-    {name: "Vocal Choir ↔ Shimmer Grains", cat: "Cross-Synthesis Hybrids", sub: "Singing formant tract scattered into 6-grain halo",ca: 7, cb: 4, pa: 52, pb: 52, morph: 54, matter: 62, drive: 52, uni: 82, strike: 0,  bright: 60, space: 76},
+    {name: "Model Grand Piano ↔ Grains", cat: "Cross-Synthesis Hybrids", sub: "Real Modeled Grand morphing into shimmer grains", ca: 0, cb: 4, pa: 131, pb: 98, morph: 42, matter: 64, drive: 64, matter_b: 72, drive_b: 62, uni: 54, strike: 50, bright: 52, space: 92},
+    {name: "Model Nylon Guitar ↔ West Coast", cat: "Cross-Synthesis Hybrids", sub: "Real Nylon Guitar morphing into West Coast LPG", ca: 0, cb: 8, pa: 132, pb: 81, morph: 46, matter: 64, drive: 64, matter_b: 48, drive_b: 88, uni: 50, strike: 50, bright: 12, space: 50},
+    {name: "Supersaw VA ↔ Model Horn", cat: "Cross-Synthesis Hybrids", sub: "Detuned analog poly ↔ real French Horn model", ca: 1, cb: 0, pa: 81, pb: 141, morph: 48, matter: 28, drive: 72, matter_b: 78, drive_b: 64, uni: 72, strike: 24, bright: 50, space: 36},
+    {name: "6-Op Tine ↔ Shimmer Grains", cat: "Cross-Synthesis Hybrids", sub: "Alg-5 6-op E.Piano sparkling into reverse grains", ca: 2, cb: 4, pa: 4, pb: 98, morph: 50, matter: 12, drive: 66, uni: 68, strike: 58, bright: 66, space: 62},
+    {name: "Vocal Choir ↔ Shimmer Grains", cat: "Cross-Synthesis Hybrids", sub: "Singing formant tract scattered into 6-grain halo", ca: 7, cb: 4, pa: 52, pb: 52, morph: 54, matter: 62, drive: 52, uni: 82, strike: 0, bright: 60, space: 76},
     {name: "Plucked Guitar ↔ Grain Cloud", cat: "Cross-Synthesis Hybrids", sub: "Plucked waveguide dissolving into shimmer grains", ca: 5, cb: 4, pa: 24, pb: 46, morph: 58, matter: 54, drive: 58, uni: 72, strike: 74, bright: 66, space: 64}
   ]
   for blend in blends
@@ -419,25 +419,25 @@ def neural9_instrument(core_a, core_b, prog_a, prog_b)
   let phys_list = physical_model_presets()
   let drum_list = drum_circuit_presets()
   let adrum_list = acoustic_drum_presets()
-  let nm = "NEURON " + cores[ca].tag + "-" + cores[cb].tag
+  let nm = f"NEURON {cores[ca].tag}-{cores[cb].tag}"
   if ca == cb
     if ca == 0 and pa >= 128 and pa <= 146
-      nm = "NEURON " + physical_program(phys_list, pa).name
+      nm = f"NEURON {physical_program(phys_list, pa).name}"
     else
       if ca == 0 and pa >= 147 and pa <= 158
-        nm = "NEURON " + drum_list[pa - 147].name
+        nm = f"NEURON {drum_list[pa - 147].name}"
       else
         if ca == 0 and pa >= 159 and pa <= 170
-          nm = "NEURON " + adrum_list[pa - 159].name
+          nm = f"NEURON {adrum_list[pa - 159].name}"
         else
           if ca == 0 and pa >= 171 and pa <= 182
-            nm = "NEURON " + physical_program(phys_list, pa).name
+            nm = f"NEURON {physical_program(phys_list, pa).name}"
           else
             let names = universal_gm_names()
             if ca == 0
-              nm = "NEURON " + names[clamp(pa, 0, 127)]
+              nm = f"NEURON {names[clamp(pa, 0, 127)]}"
             else
-              nm = "NEURON " + cores[ca].name
+              nm = f"NEURON {cores[ca].name}"
             end
           end
         end
@@ -546,229 +546,229 @@ end
 def neural9_sound_presets()
   return [
     {name: "Single saw", cat: "★ Utility & Init", sub: "Clean 1-voice classic PolyBLEP sawtooth reset",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 1, cut: 112, res: 8, fenv: 0, drive: 0, menv: {a: 4, d: 350, s: 0, r: 220}, n9_mat: [],
-     voices: [
-       {on: 1, core: 1, prog: 81, level: 100, pan: 0, semi: 0, fine: 0, matter: 12, drive: 48, uni: 35, strike: 0, bright: 62, space: 20, env: {a: 4, d: 400, s: 88, r: 260}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 1, cut: 112, res: 8, fenv: 0, drive: 0, menv: {a: 4, d: 350, s: 0, r: 220}, n9_mat: [],
+      voices: [
+        {on: 1, core: 1, prog: 81, level: 100, pan: 0, semi: 0, fine: 0, matter: 12, drive: 48, uni: 35, strike: 0, bright: 62, space: 20, env: {a: 4, d: 400, s: 88, r: 260}}
+    ]},
     {name: "Four choir voices", cat: "★ Acoustic & Physical", sub: "Pure 4-voice VOX singing choir with lyrics (never VA)",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 80, d: 600, s: 85, r: 620}, n9_mat: [],
-     voices: [
-       {on: 1, core: 7, prog: 52, level: 100, pan: 0, semi: 0, fine: 0, matter: 52, drive: 50, uni: 80, strike: 0, bright: 58, space: 36, vt: 2, style: 0, choir: 4, harmony: 2, effort: 58, ring: 38, growl: 0, env: {a: 90, d: 600, s: 92, r: 620}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 80, d: 600, s: 85, r: 620}, n9_mat: [],
+      voices: [
+        {on: 1, core: 7, prog: 52, level: 100, pan: 0, semi: 0, fine: 0, matter: 52, drive: 50, uni: 80, strike: 0, bright: 58, space: 36, vt: 2, style: 0, choir: 4, harmony: 2, effort: 58, ring: 38, growl: 0, env: {a: 90, d: 600, s: 92, r: 620}}
+    ]},
     {name: "Warm nylon strings", cat: "★ Acoustic & Physical", sub: "Real plucked nylon strings + warm acoustic body",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 2, d: 350, s: 0, r: 180}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 132, level: 100, pan: 0, semi: 0, fine: 0, matter: 64, drive: 64, uni: 50, strike: 50, bright: 20, space: 50, env: {a: 2, d: 1200, s: 0, r: 300}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 2, d: 350, s: 0, r: 180}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 132, level: 100, pan: 0, semi: 0, fine: 0, matter: 64, drive: 64, uni: 50, strike: 50, bright: 20, space: 50, env: {a: 2, d: 1200, s: 0, r: 300}}
+    ]},
     {name: "Warm brass", cat: "★ Acoustic & Physical", sub: "Model Trumpet + Trombone (-12st) + Horn XY blend",
-     vec_on: 1, vec_x: 35, vec_y: 25, vec_orbit: 0, filter: 1, cut: 96, res: 12, fenv: 28, drive: 8, menv: {a: 40, d: 420, s: 70, r: 220}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 138, level: 96, pan: -18, semi: 0, fine: 0, matter: 84, drive: 64, uni: 52, strike: 70, bright: 40, space: 18, env: {a: 30, d: 400, s: 90, r: 160}},
-       {on: 1, core: 0, prog: 140, level: 90, pan: 18, semi: -12, fine: 4, matter: 82, drive: 62, uni: 54, strike: 62, bright: 36, space: 20, env: {a: 38, d: 450, s: 88, r: 190}},
-       {on: 1, core: 0, prog: 141, level: 84, pan: -8, semi: 0, fine: -5, matter: 78, drive: 60, uni: 48, strike: 55, bright: 32, space: 22, env: {a: 48, d: 480, s: 88, r: 220}}
-     ]},
+      vec_on: 1, vec_x: 35, vec_y: 25, vec_orbit: 0, filter: 1, cut: 96, res: 12, fenv: 28, drive: 8, menv: {a: 40, d: 420, s: 70, r: 220}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 138, level: 96, pan: -18, semi: 0, fine: 0, matter: 84, drive: 64, uni: 52, strike: 70, bright: 40, space: 18, env: {a: 30, d: 400, s: 90, r: 160}},
+        {on: 1, core: 0, prog: 140, level: 90, pan: 18, semi: -12, fine: 4, matter: 82, drive: 62, uni: 54, strike: 62, bright: 36, space: 20, env: {a: 38, d: 450, s: 88, r: 190}},
+        {on: 1, core: 0, prog: 141, level: 84, pan: -8, semi: 0, fine: -5, matter: 78, drive: 60, uni: 48, strike: 55, bright: 32, space: 22, env: {a: 48, d: 480, s: 88, r: 220}}
+    ]},
     {name: "Reedy tenor sax", cat: "★ Acoustic & Physical", sub: "Expressive beating-reed tenor sax physical model",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 25, d: 350, s: 80, r: 140}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 145, level: 100, pan: 0, semi: 0, fine: 0, matter: 96, drive: 42, uni: 50, strike: 60, bright: 44, space: 22, env: {a: 24, d: 380, s: 92, r: 150}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 25, d: 350, s: 80, r: 140}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 145, level: 100, pan: 0, semi: 0, fine: 0, matter: 96, drive: 42, uni: 50, strike: 60, bright: 44, space: 22, env: {a: 24, d: 380, s: 92, r: 150}}
+    ]},
     {name: "Strings to choir", cat: "★ Acoustic & Physical", sub: "4-corner morph: Strings · Choir · Granular · Warm Pad",
-     vec_on: 1, vec_x: 42, vec_y: 44, vec_orbit: 1, filter: 1, cut: 94, res: 10, fenv: 18, drive: 4, menv: {a: 320, d: 700, s: 80, r: 700}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 48, level: 92, pan: -22, semi: 0, fine: 0, matter: 28, drive: 46, uni: 78, strike: 0, bright: 58, space: 66, env: {a: 280, d: 600, s: 90, r: 750}},
-       {on: 1, core: 7, prog: 52, level: 90, pan: 22, semi: 0, fine: 4, matter: 42, drive: 54, uni: 72, strike: 0, bright: 62, space: 72, env: {a: 340, d: 700, s: 90, r: 800}},
-       {on: 1, core: 4, prog: 98, level: 82, pan: -14, semi: 12, fine: -4, matter: 74, drive: 66, uni: 86, strike: 0, bright: 68, space: 80, env: {a: 420, d: 900, s: 88, r: 1100}},
-       {on: 1, core: 1, prog: 89, level: 88, pan: 14, semi: -12, fine: 6, matter: 58, drive: 38, uni: 76, strike: 0, bright: 50, space: 64, env: {a: 260, d: 650, s: 86, r: 850}}
-     ]},
+      vec_on: 1, vec_x: 42, vec_y: 44, vec_orbit: 1, filter: 1, cut: 94, res: 10, fenv: 18, drive: 4, menv: {a: 320, d: 700, s: 80, r: 700}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 48, level: 92, pan: -22, semi: 0, fine: 0, matter: 28, drive: 46, uni: 78, strike: 0, bright: 58, space: 66, env: {a: 280, d: 600, s: 90, r: 750}},
+        {on: 1, core: 7, prog: 52, level: 90, pan: 22, semi: 0, fine: 4, matter: 42, drive: 54, uni: 72, strike: 0, bright: 62, space: 72, env: {a: 340, d: 700, s: 90, r: 800}},
+        {on: 1, core: 4, prog: 98, level: 82, pan: -14, semi: 12, fine: -4, matter: 74, drive: 66, uni: 86, strike: 0, bright: 68, space: 80, env: {a: 420, d: 900, s: 88, r: 1100}},
+        {on: 1, core: 1, prog: 89, level: 88, pan: 14, semi: -12, fine: 6, matter: 58, drive: 38, uni: 76, strike: 0, bright: 50, space: 64, env: {a: 260, d: 650, s: 86, r: 850}}
+    ]},
     {name: "Ladder sub", cat: "★ Classic Analog", sub: "Massive 24dB ladder sub: VA Saw + -12st Sub + Punchy Env",
-     vec_on: 1, vec_x: 34, vec_y: 12, vec_orbit: 0, filter: 2, cut: 48, res: 42, fenv: 68, drive: 26, menv: {a: 2, d: 240, s: 18, r: 140}, n9_mat: [[1, 0, 5, 22]],
-     voices: [
-       {on: 1, core: 1, prog: 38, level: 100, pan: 0, semi: 0, fine: -4, matter: 42, drive: 82, uni: 36, strike: 40, bright: 50, space: 12, env: {a: 2, d: 340, s: 72, r: 110}},
-       {on: 1, core: 1, prog: 39, level: 92, pan: 0, semi: -12, fine: 3, matter: 92, drive: 72, uni: 18, strike: 24, bright: 40, space: 8, env: {a: 2, d: 380, s: 80, r: 120}}
-     ]},
+      vec_on: 1, vec_x: 34, vec_y: 12, vec_orbit: 0, filter: 2, cut: 48, res: 42, fenv: 68, drive: 26, menv: {a: 2, d: 240, s: 18, r: 140}, n9_mat: [[1, 0, 5, 22]],
+      voices: [
+        {on: 1, core: 1, prog: 38, level: 100, pan: 0, semi: 0, fine: -4, matter: 42, drive: 82, uni: 36, strike: 40, bright: 50, space: 12, env: {a: 2, d: 340, s: 72, r: 110}},
+        {on: 1, core: 1, prog: 39, level: 92, pan: 0, semi: -12, fine: 3, matter: 92, drive: 72, uni: 18, strike: 24, bright: 40, space: 8, env: {a: 2, d: 380, s: 80, r: 120}}
+    ]},
     {name: "Twin saw brass", cat: "★ Classic Analog", sub: "Warm detuned twin VA saws sweeping a resonant lowpass",
-     vec_on: 1, vec_x: 50, vec_y: 20, vec_orbit: 0, filter: 2, cut: 62, res: 24, fenv: 54, drive: 14, menv: {a: 28, d: 460, s: 46, r: 260}, n9_mat: [],
-     voices: [
-       {on: 1, core: 1, prog: 81, level: 96, pan: -20, semi: 0, fine: -9, matter: 16, drive: 66, uni: 74, strike: 20, bright: 62, space: 36, env: {a: 18, d: 520, s: 82, r: 300}},
-       {on: 1, core: 1, prog: 81, level: 96, pan: 20, semi: 0, fine: 9, matter: 36, drive: 72, uni: 78, strike: 20, bright: 66, space: 42, env: {a: 24, d: 560, s: 82, r: 340}}
-     ]},
+      vec_on: 1, vec_x: 50, vec_y: 20, vec_orbit: 0, filter: 2, cut: 62, res: 24, fenv: 54, drive: 14, menv: {a: 28, d: 460, s: 46, r: 260}, n9_mat: [],
+      voices: [
+        {on: 1, core: 1, prog: 81, level: 96, pan: -20, semi: 0, fine: -9, matter: 16, drive: 66, uni: 74, strike: 20, bright: 62, space: 36, env: {a: 18, d: 520, s: 82, r: 300}},
+        {on: 1, core: 1, prog: 81, level: 96, pan: 20, semi: 0, fine: 9, matter: 36, drive: 72, uni: 78, strike: 20, bright: 66, space: 42, env: {a: 24, d: 560, s: 82, r: 340}}
+    ]},
     {name: "Octave chorus pad", cat: "★ Classic Analog", sub: "PWM analog warmth + shimmering high octave + subtle chorus",
-     vec_on: 1, vec_x: 46, vec_y: 38, vec_orbit: 2, filter: 1, cut: 78, res: 18, fenv: 24, drive: 6, menv: {a: 260, d: 900, s: 65, r: 620}, n9_mat: [],
-     voices: [
-       {on: 1, core: 1, prog: 89, level: 95, pan: -24, semi: 0, fine: -7, matter: 74, drive: 34, uni: 82, strike: 0, bright: 54, space: 72, env: {a: 240, d: 800, s: 90, r: 780}},
-       {on: 1, core: 1, prog: 89, level: 92, pan: 24, semi: 0, fine: 8, matter: 68, drive: 38, uni: 86, strike: 0, bright: 58, space: 76, env: {a: 280, d: 860, s: 90, r: 860}},
-       {on: 1, core: 4, prog: 98, level: 74, pan: 0, semi: 12, fine: 0, matter: 68, drive: 54, uni: 82, strike: 0, bright: 72, space: 84, env: {a: 380, d: 1000, s: 84, r: 1050}}
-     ]},
+      vec_on: 1, vec_x: 46, vec_y: 38, vec_orbit: 2, filter: 1, cut: 78, res: 18, fenv: 24, drive: 6, menv: {a: 260, d: 900, s: 65, r: 620}, n9_mat: [],
+      voices: [
+        {on: 1, core: 1, prog: 89, level: 95, pan: -24, semi: 0, fine: -7, matter: 74, drive: 34, uni: 82, strike: 0, bright: 54, space: 72, env: {a: 240, d: 800, s: 90, r: 780}},
+        {on: 1, core: 1, prog: 89, level: 92, pan: 24, semi: 0, fine: 8, matter: 68, drive: 38, uni: 86, strike: 0, bright: 58, space: 76, env: {a: 280, d: 860, s: 90, r: 860}},
+        {on: 1, core: 4, prog: 98, level: 74, pan: 0, semi: 12, fine: 0, matter: 68, drive: 54, uni: 82, strike: 0, bright: 72, space: 84, env: {a: 380, d: 1000, s: 84, r: 1050}}
+    ]},
     {name: "Squelch bass", cat: "★ Classic Analog", sub: "Driven sawtooth into resonant 24dB filter + snappy env",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 2, cut: 36, res: 96, fenv: 86, drive: 48, menv: {a: 1, d: 210, s: 0, r: 90}, n9_mat: [],
-     voices: [
-       {on: 1, core: 1, prog: 38, level: 100, pan: 0, semi: 0, fine: 0, matter: 14, drive: 108, uni: 10, strike: 60, bright: 68, space: 8, env: {a: 1, d: 280, s: 38, r: 95}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 2, cut: 36, res: 96, fenv: 86, drive: 48, menv: {a: 1, d: 210, s: 0, r: 90}, n9_mat: [],
+      voices: [
+        {on: 1, core: 1, prog: 38, level: 100, pan: 0, semi: 0, fine: 0, matter: 14, drive: 108, uni: 10, strike: 60, bright: 68, space: 8, env: {a: 1, d: 280, s: 38, r: 95}}
+    ]},
     {name: "Crystal piano", cat: "★ FM, WC & Cross-Patch", sub: "Real V2→V1 phase-modulated tine sparkle over warm body",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 1, cut: 112, res: 8, fenv: 22, drive: 0, menv: {a: 2, d: 340, s: 10, r: 220}, n9_mat: [[1, 0, 1, 56]],
-     voices: [
-       {on: 1, core: 2, prog: 4, level: 100, pan: 0, semi: 0, fine: 0, matter: 10, drive: 58, uni: 36, strike: 40, bright: 66, space: 48, env: {a: 2, d: 1400, s: 18, r: 360}},
-       {on: 1, core: 2, prog: 14, level: 78, pan: 0, semi: 24, fine: 3, matter: 52, drive: 72, uni: 22, strike: 62, bright: 78, space: 30, env: {a: 1, d: 360, s: 0, r: 180}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 1, cut: 112, res: 8, fenv: 22, drive: 0, menv: {a: 2, d: 340, s: 10, r: 220}, n9_mat: [[1, 0, 1, 56]],
+      voices: [
+        {on: 1, core: 2, prog: 4, level: 100, pan: 0, semi: 0, fine: 0, matter: 10, drive: 58, uni: 36, strike: 40, bright: 66, space: 48, env: {a: 2, d: 1400, s: 18, r: 360}},
+        {on: 1, core: 2, prog: 14, level: 78, pan: 0, semi: 24, fine: 3, matter: 52, drive: 72, uni: 22, strike: 62, bright: 78, space: 30, env: {a: 1, d: 360, s: 0, r: 180}}
+    ]},
     {name: "Three-voice FM bell", cat: "★ FM, WC & Cross-Patch", sub: "True V2 (+19st) → V1 deep FM sidebands + V3 modal ring",
-     vec_on: 1, vec_x: 24, vec_y: 12, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 1, d: 480, s: 0, r: 300}, n9_mat: [[1, 0, 1, 86], [2, 0, 4, 42]],
-     voices: [
-       {on: 1, core: 1, prog: 89, level: 100, pan: 0, semi: 0, fine: 0, matter: 8, drive: 26, uni: 20, strike: 50, bright: 72, space: 58, env: {a: 1, d: 1900, s: 0, r: 780}},
-       {on: 1, core: 2, prog: 14, level: 82, pan: 0, semi: 19, fine: 12, matter: 52, drive: 84, uni: 18, strike: 72, bright: 82, space: 42, env: {a: 1, d: 880, s: 0, r: 420}},
-       {on: 1, core: 6, prog: 14, level: 68, pan: 12, semi: 12, fine: -7, matter: 68, drive: 62, uni: 44, strike: 86, bright: 76, space: 64, env: {a: 1, d: 1600, s: 0, r: 700}}
-     ]},
+      vec_on: 1, vec_x: 24, vec_y: 12, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 1, d: 480, s: 0, r: 300}, n9_mat: [[1, 0, 1, 86], [2, 0, 4, 42]],
+      voices: [
+        {on: 1, core: 1, prog: 89, level: 100, pan: 0, semi: 0, fine: 0, matter: 8, drive: 26, uni: 20, strike: 50, bright: 72, space: 58, env: {a: 1, d: 1900, s: 0, r: 780}},
+        {on: 1, core: 2, prog: 14, level: 82, pan: 0, semi: 19, fine: 12, matter: 52, drive: 84, uni: 18, strike: 72, bright: 82, space: 42, env: {a: 1, d: 880, s: 0, r: 420}},
+        {on: 1, core: 6, prog: 14, level: 68, pan: 12, semi: 12, fine: -7, matter: 68, drive: 62, uni: 44, strike: 86, bright: 76, space: 64, env: {a: 1, d: 1600, s: 0, r: 700}}
+    ]},
     {name: "Gate pluck", cat: "★ FM, WC & Cross-Patch", sub: "V1 West Coast transient EXCITES V2 Pluck & V3 Modal!",
-     vec_on: 1, vec_x: 42, vec_y: 15, vec_orbit: 0, filter: 1, cut: 108, res: 20, fenv: 42, drive: 12, menv: {a: 1, d: 280, s: 0, r: 220}, n9_mat: [[0, 1, 4, 88], [0, 2, 4, 64]],
-     voices: [
-       {on: 1, core: 8, prog: 81, level: 74, pan: -14, semi: 0, fine: 0, matter: 48, drive: 96, uni: 28, strike: 92, bright: 74, space: 32, env: {a: 1, d: 220, s: 0, r: 160}},
-       {on: 1, core: 5, prog: 24, level: 100, pan: 10, semi: 0, fine: 0, matter: 42, drive: 26, uni: 38, strike: 86, bright: 68, space: 46, env: {a: 1, d: 1100, s: 0, r: 420}},
-       {on: 1, core: 6, prog: 12, level: 76, pan: 18, semi: 12, fine: 5, matter: 58, drive: 54, uni: 34, strike: 82, bright: 72, space: 52, env: {a: 1, d: 900, s: 0, r: 380}}
-     ]},
+      vec_on: 1, vec_x: 42, vec_y: 15, vec_orbit: 0, filter: 1, cut: 108, res: 20, fenv: 42, drive: 12, menv: {a: 1, d: 280, s: 0, r: 220}, n9_mat: [[0, 1, 4, 88], [0, 2, 4, 64]],
+      voices: [
+        {on: 1, core: 8, prog: 81, level: 74, pan: -14, semi: 0, fine: 0, matter: 48, drive: 96, uni: 28, strike: 92, bright: 74, space: 32, env: {a: 1, d: 220, s: 0, r: 160}},
+        {on: 1, core: 5, prog: 24, level: 100, pan: 10, semi: 0, fine: 0, matter: 42, drive: 26, uni: 38, strike: 86, bright: 68, space: 46, env: {a: 1, d: 1100, s: 0, r: 420}},
+        {on: 1, core: 6, prog: 12, level: 76, pan: 18, semi: 12, fine: 5, matter: 58, drive: 54, uni: 34, strike: 82, bright: 72, space: 52, env: {a: 1, d: 900, s: 0, r: 380}}
+    ]},
     {name: "Hollow phase", cat: "★ FM, WC & Cross-Patch", sub: "V2 (+7st) SUBTRACTS spectral energy from V1 saw for hollow wood",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 1, cut: 100, res: 22, fenv: 30, drive: 8, menv: {a: 8, d: 420, s: 40, r: 260}, n9_mat: [[1, 0, 3, 76]],
-     voices: [
-       {on: 1, core: 1, prog: 81, level: 100, pan: -8, semi: 0, fine: 0, matter: 18, drive: 66, uni: 46, strike: 18, bright: 64, space: 42, env: {a: 8, d: 600, s: 82, r: 320}},
-       {on: 1, core: 3, prog: 80, level: 68, pan: 8, semi: 7, fine: 5, matter: 64, drive: 78, uni: 38, strike: 12, bright: 66, space: 36, env: {a: 12, d: 520, s: 78, r: 280}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 1, cut: 100, res: 22, fenv: 30, drive: 8, menv: {a: 8, d: 420, s: 40, r: 260}, n9_mat: [[1, 0, 3, 76]],
+      voices: [
+        {on: 1, core: 1, prog: 81, level: 100, pan: -8, semi: 0, fine: 0, matter: 18, drive: 66, uni: 46, strike: 18, bright: 64, space: 42, env: {a: 8, d: 600, s: 82, r: 320}},
+        {on: 1, core: 3, prog: 80, level: 68, pan: 8, semi: 7, fine: 5, matter: 64, drive: 78, uni: 38, strike: 12, bright: 66, space: 36, env: {a: 12, d: 520, s: 78, r: 280}}
+    ]},
     {name: "Ring bells", cat: "★ FM, WC & Cross-Patch", sub: "Bipolar RING mod (V2→V1) + V1→V2 reciprocal shimmer",
-     vec_on: 1, vec_x: 28, vec_y: 16, vec_orbit: 0, filter: 1, cut: 106, res: 18, fenv: 34, drive: 6, menv: {a: 2, d: 480, s: 12, r: 360}, n9_mat: [[1, 0, 2, 72], [0, 1, 1, 32]],
-     voices: [
-       {on: 1, core: 1, prog: 89, level: 98, pan: -16, semi: 0, fine: 0, matter: 28, drive: 52, uni: 48, strike: 30, bright: 70, space: 60, env: {a: 4, d: 1400, s: 25, r: 580}},
-       {on: 1, core: 6, prog: 14, level: 82, pan: 16, semi: 19, fine: -6, matter: 66, drive: 68, uni: 36, strike: 64, bright: 76, space: 58, env: {a: 2, d: 1100, s: 10, r: 480}}
-     ]},
+      vec_on: 1, vec_x: 28, vec_y: 16, vec_orbit: 0, filter: 1, cut: 106, res: 18, fenv: 34, drive: 6, menv: {a: 2, d: 480, s: 12, r: 360}, n9_mat: [[1, 0, 2, 72], [0, 1, 1, 32]],
+      voices: [
+        {on: 1, core: 1, prog: 89, level: 98, pan: -16, semi: 0, fine: 0, matter: 28, drive: 52, uni: 48, strike: 30, bright: 70, space: 60, env: {a: 4, d: 1400, s: 25, r: 580}},
+        {on: 1, core: 6, prog: 14, level: 82, pan: 16, semi: 19, fine: -6, matter: 66, drive: 68, uni: 36, strike: 64, bright: 76, space: 58, env: {a: 2, d: 1100, s: 10, r: 480}}
+    ]},
     {name: "Wavefold lead", cat: "★ FM, WC & Cross-Patch", sub: "V1 West Coast ↔ V2 PD cross-FOLD + V2 masks V1 envelope",
-     vec_on: 1, vec_x: 38, vec_y: 10, vec_orbit: 0, filter: 1, cut: 114, res: 24, fenv: 40, drive: 18, menv: {a: 2, d: 340, s: 22, r: 220}, n9_mat: [[0, 1, 5, 74], [1, 0, 6, -42]],
-     voices: [
-       {on: 1, core: 8, prog: 81, level: 96, pan: -12, semi: 0, fine: 0, matter: 52, drive: 96, uni: 34, strike: 66, bright: 72, space: 36, env: {a: 2, d: 650, s: 45, r: 260}},
-       {on: 1, core: 3, prog: 80, level: 92, pan: 12, semi: 12, fine: 7, matter: 74, drive: 84, uni: 44, strike: 36, bright: 74, space: 42, env: {a: 4, d: 520, s: 40, r: 240}}
-     ]},
+      vec_on: 1, vec_x: 38, vec_y: 10, vec_orbit: 0, filter: 1, cut: 114, res: 24, fenv: 40, drive: 18, menv: {a: 2, d: 340, s: 22, r: 220}, n9_mat: [[0, 1, 5, 74], [1, 0, 6, -42]],
+      voices: [
+        {on: 1, core: 8, prog: 81, level: 96, pan: -12, semi: 0, fine: 0, matter: 52, drive: 96, uni: 34, strike: 66, bright: 72, space: 36, env: {a: 2, d: 650, s: 45, r: 260}},
+        {on: 1, core: 3, prog: 80, level: 92, pan: 12, semi: 12, fine: 7, matter: 74, drive: 84, uni: 44, strike: 36, bright: 74, space: 42, env: {a: 4, d: 520, s: 40, r: 240}}
+    ]},
     {name: "Shimmering grains", cat: "★ FM, WC & Cross-Patch", sub: "4-corner orbiting cloud: Grains · Modal · Choir · Warm VA",
-     vec_on: 1, vec_x: 50, vec_y: 50, vec_orbit: 1, filter: 1, cut: 98, res: 14, fenv: 12, drive: 0, menv: {a: 380, d: 1000, s: 80, r: 950}, n9_mat: [[1, 0, 4, 48], [2, 3, 6, 38]],
-     voices: [
-       {on: 1, core: 4, prog: 98, level: 96, pan: -26, semi: 0, fine: 0, matter: 76, drive: 72, uni: 92, strike: 24, bright: 72, space: 88, env: {a: 380, d: 1200, s: 88, r: 1200}},
-       {on: 1, core: 6, prog: 14, level: 82, pan: 26, semi: 12, fine: 4, matter: 68, drive: 54, uni: 72, strike: 68, bright: 74, space: 82, env: {a: 180, d: 1400, s: 65, r: 1100}},
-       {on: 1, core: 7, prog: 52, level: 86, pan: -14, semi: 0, fine: -5, matter: 48, drive: 48, uni: 68, strike: 0, bright: 62, space: 80, env: {a: 440, d: 900, s: 90, r: 1100}},
-       {on: 1, core: 1, prog: 89, level: 88, pan: 14, semi: -12, fine: 6, matter: 62, drive: 34, uni: 76, strike: 0, bright: 52, space: 72, env: {a: 320, d: 900, s: 88, r: 950}}
-     ]},
+      vec_on: 1, vec_x: 50, vec_y: 50, vec_orbit: 1, filter: 1, cut: 98, res: 14, fenv: 12, drive: 0, menv: {a: 380, d: 1000, s: 80, r: 950}, n9_mat: [[1, 0, 4, 48], [2, 3, 6, 38]],
+      voices: [
+        {on: 1, core: 4, prog: 98, level: 96, pan: -26, semi: 0, fine: 0, matter: 76, drive: 72, uni: 92, strike: 24, bright: 72, space: 88, env: {a: 380, d: 1200, s: 88, r: 1200}},
+        {on: 1, core: 6, prog: 14, level: 82, pan: 26, semi: 12, fine: 4, matter: 68, drive: 54, uni: 72, strike: 68, bright: 74, space: 82, env: {a: 180, d: 1400, s: 65, r: 1100}},
+        {on: 1, core: 7, prog: 52, level: 86, pan: -14, semi: 0, fine: -5, matter: 48, drive: 48, uni: 68, strike: 0, bright: 62, space: 80, env: {a: 440, d: 900, s: 90, r: 1100}},
+        {on: 1, core: 1, prog: 89, level: 88, pan: 14, semi: -12, fine: 6, matter: 62, drive: 34, uni: 76, strike: 0, bright: 52, space: 72, env: {a: 320, d: 900, s: 88, r: 950}}
+    ]},
     {name: "Twelve-bit keys", cat: "★ FM, WC & Cross-Patch", sub: "PCM Sampler core + VA sub + V2 FM-modulating sample head!",
-     vec_on: 1, vec_x: 34, vec_y: 22, vec_orbit: 0, filter: 1, cut: 96, res: 18, fenv: 30, drive: 12, menv: {a: 4, d: 420, s: 35, r: 280}, n9_mat: [[1, 0, 1, 28], [0, 2, 4, 62]],
-     voices: [
-       {on: 1, core: 9, prog: 0, pcm: 0, level: 100, pan: 0, semi: 0, fine: 0, matter: 0, drive: 100, uni: 0, strike: 40, bright: 60, space: 40, env: {a: 2, d: 900, s: 68, r: 340}},
-       {on: 1, core: 1, prog: 38, level: 84, pan: 0, semi: -12, fine: 0, matter: 68, drive: 62, uni: 34, strike: 0, bright: 48, space: 18, env: {a: 4, d: 600, s: 82, r: 240}},
-       {on: 1, core: 6, prog: 12, level: 74, pan: 18, semi: 7, fine: 6, matter: 60, drive: 54, uni: 42, strike: 74, bright: 70, space: 54, env: {a: 2, d: 800, s: 10, r: 380}}
-     ]},
+      vec_on: 1, vec_x: 34, vec_y: 22, vec_orbit: 0, filter: 1, cut: 96, res: 18, fenv: 30, drive: 12, menv: {a: 4, d: 420, s: 35, r: 280}, n9_mat: [[1, 0, 1, 28], [0, 2, 4, 62]],
+      voices: [
+        {on: 1, core: 9, prog: 0, pcm: 0, level: 100, pan: 0, semi: 0, fine: 0, matter: 0, drive: 100, uni: 0, strike: 40, bright: 60, space: 40, env: {a: 2, d: 900, s: 68, r: 340}},
+        {on: 1, core: 1, prog: 38, level: 84, pan: 0, semi: -12, fine: 0, matter: 68, drive: 62, uni: 34, strike: 0, bright: 48, space: 18, env: {a: 4, d: 600, s: 82, r: 240}},
+        {on: 1, core: 6, prog: 12, level: 74, pan: 18, semi: 7, fine: 6, matter: 60, drive: 54, uni: 42, strike: 74, bright: 70, space: 54, env: {a: 2, d: 800, s: 10, r: 380}}
+    ]},
     {name: "Pipe organ", cat: "★ Organs & Additive", sub: "10-rank church pipes + windchest sag + chiff + swell box",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 24, d: 400, s: 96, r: 320}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 174, level: 100, pan: 0, semi: 0, fine: 0, matter: 92, drive: 48, uni: 52, strike: 56, bright: 76, space: 64, env: {a: 28, d: 400, s: 98, r: 320}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 24, d: 400, s: 96, r: 320}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 174, level: 100, pan: 0, semi: 0, fine: 0, matter: 92, drive: 48, uni: 52, strike: 56, bright: 76, space: 64, env: {a: 28, d: 400, s: 98, r: 320}}
+    ]},
     {name: "Organ plenum", cat: "★ Organs & Additive", sub: "Real-time ADD Core 10 pipe ranks + Baroque mixture",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 18, d: 400, s: 96, r: 280}, n9_mat: [],
-     voices: [
-       {on: 1, core: 10, prog: 0, level: 100, pan: 0, semi: 0, fine: 0, matter: 104, drive: 42, uni: 50, strike: 54, bright: 78, space: 58, env: {a: 22, d: 400, s: 98, r: 280}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 18, d: 400, s: 96, r: 280}, n9_mat: [],
+      voices: [
+        {on: 1, core: 10, prog: 0, level: 100, pan: 0, semi: 0, fine: 0, matter: 104, drive: 42, uni: 50, strike: 54, bright: 78, space: 58, env: {a: 22, d: 400, s: 98, r: 280}}
+    ]},
     {name: "Tonewheel drawbars", cat: "★ Organs & Additive", sub: "9-drawbar tonewheel + 2nd perc + slow rotary",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 4, d: 300, s: 95, r: 90}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 175, level: 100, pan: 0, semi: 0, fine: 0, matter: 36, drive: 42, uni: 62, strike: 64, bright: 68, space: 48, env: {a: 4, d: 300, s: 96, r: 90}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 4, d: 300, s: 95, r: 90}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 175, level: 100, pan: 0, semi: 0, fine: 0, matter: 36, drive: 42, uni: 62, strike: 64, bright: 68, space: 48, env: {a: 4, d: 300, s: 96, r: 90}}
+    ]},
     {name: "Bright tine keys", cat: "★ Fitted Models", sub: "Fitted tine bell + asymmetric magnetic pickup bark",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 2, d: 600, s: 40, r: 260}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 171, level: 100, pan: 0, semi: 0, fine: 0, matter: 56, drive: 52, uni: 58, strike: 52, bright: 64, space: 32, env: {a: 2, d: 900, s: 40, r: 300}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 2, d: 600, s: 40, r: 260}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 171, level: 100, pan: 0, semi: 0, fine: 0, matter: 56, drive: 52, uni: 58, strike: 52, bright: 64, space: 32, env: {a: 2, d: 900, s: 40, r: 300}}
+    ]},
     {name: "Reed keys", cat: "★ Fitted Models", sub: "Fitted steel reed EP + classic electrostatic bark",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 2, d: 550, s: 36, r: 240}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 172, level: 100, pan: 0, semi: 0, fine: 0, matter: 60, drive: 68, uni: 52, strike: 60, bright: 62, space: 28, env: {a: 2, d: 800, s: 36, r: 260}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 2, d: 550, s: 36, r: 240}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 172, level: 100, pan: 0, semi: 0, fine: 0, matter: 60, drive: 68, uni: 52, strike: 60, bright: 62, space: 28, env: {a: 2, d: 800, s: 36, r: 260}}
+    ]},
     {name: "Plucked clav", cat: "★ Fitted Models", sub: "Fitted tangent-struck string + pickup comb",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 1, d: 350, s: 20, r: 120}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 173, level: 100, pan: 0, semi: 0, fine: 0, matter: 64, drive: 62, uni: 42, strike: 78, bright: 74, space: 10, env: {a: 1, d: 450, s: 25, r: 140}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 1, d: 350, s: 20, r: 120}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 173, level: 100, pan: 0, semi: 0, fine: 0, matter: 64, drive: 62, uni: 42, strike: 78, bright: 74, space: 10, env: {a: 1, d: 450, s: 25, r: 140}}
+    ]},
     {name: "Bowed violin", cat: "★ Fitted Models", sub: "Helmholtz bowed string + A0/B1/Bridge-Hill body",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 55, d: 400, s: 94, r: 240}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 177, level: 100, pan: 0, semi: 0, fine: 0, matter: 46, drive: 60, uni: 48, strike: 50, bright: 64, space: 22, env: {a: 55, d: 400, s: 94, r: 240}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 55, d: 400, s: 94, r: 240}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 177, level: 100, pan: 0, semi: 0, fine: 0, matter: 46, drive: 60, uni: 48, strike: 50, bright: 64, space: 22, env: {a: 55, d: 400, s: 94, r: 240}}
+    ]},
     {name: "Deep bowed cello", cat: "★ Fitted Models", sub: "Warm deep Helmholtz cello + wood formants",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 72, d: 450, s: 94, r: 280}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 178, level: 100, pan: 0, semi: 0, fine: 0, matter: 42, drive: 62, uni: 46, strike: 44, bright: 56, space: 24, env: {a: 72, d: 450, s: 94, r: 280}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 72, d: 450, s: 94, r: 280}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 178, level: 100, pan: 0, semi: 0, fine: 0, matter: 42, drive: 62, uni: 46, strike: 44, bright: 56, space: 24, env: {a: 72, d: 450, s: 94, r: 280}}
+    ]},
     {name: "Breathy flute", cat: "★ Fitted Models", sub: "Air-jet edge tone flute + chiff + overblow",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 24, d: 350, s: 92, r: 160}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 180, level: 100, pan: 0, semi: 0, fine: 0, matter: 50, drive: 56, uni: 44, strike: 54, bright: 66, space: 30, env: {a: 24, d: 350, s: 92, r: 160}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 24, d: 350, s: 92, r: 160}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 180, level: 100, pan: 0, semi: 0, fine: 0, matter: 50, drive: 56, uni: 44, strike: 54, bright: 66, space: 30, env: {a: 24, d: 350, s: 92, r: 160}}
+    ]},
     {name: "Motor vibrato bars", cat: "★ Fitted Models", sub: "Aluminum bars + motor fan tremolo",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 2, d: 1800, s: 0, r: 520}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 182, level: 100, pan: 0, semi: 0, fine: 0, matter: 46, drive: 36, uni: 68, strike: 52, bright: 64, space: 48, env: {a: 2, d: 1800, s: 0, r: 520}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 2, d: 1800, s: 0, r: 520}, n9_mat: [],
+      voices: [
+        {on: 1, core: 0, prog: 182, level: 100, pan: 0, semi: 0, fine: 0, matter: 46, drive: 36, uni: 68, strike: 52, bright: 64, space: 48, env: {a: 2, d: 1800, s: 0, r: 520}}
+    ]},
     {name: "Analog sweep", cat: "★ Wave cubes", sub: "Trilinear 3D ANALOG CUBE with live LFO X/Y/Z sweep",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 1, cut: 108, res: 18, fenv: 24, drive: 8, menv: {a: 6, d: 500, s: 86, r: 340}, n9_mat: [],
-     lfo: [
-       {shape: 0, rate: 22, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
-       {shape: 1, rate: 15, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
-       {shape: 0, rate: 9,  div: 0, delay: 0, retrig: 0, uni: 0, depth: 100}
-     ],
-     mod: [
-       {src: 2,  dst: "OP A TABLE Y", amt: 65, via: 0},
-       {src: 3,  dst: "OP A TABLE Z", amt: 55, via: 0},
-       {src: 12, dst: "OP A DAMP",    amt: 45, via: 0}
-     ],
-     voices: [
-       {on: 1, core: 11, prog: 0, cube: 36, level: 100, pan: 0, semi: 0, fine: 0, matter: 64, drive: 64, uni: 50, strike: 36, bright: 66, space: 40, env: {a: 6, d: 500, s: 88, r: 360}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 1, cut: 108, res: 18, fenv: 24, drive: 8, menv: {a: 6, d: 500, s: 86, r: 340}, n9_mat: [],
+      lfo: [
+        {shape: 0, rate: 22, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
+        {shape: 1, rate: 15, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
+        {shape: 0, rate: 9, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100}
+      ],
+      mod: [
+        {src: 2, dst: "OP A TABLE Y", amt: 65, via: 0},
+        {src: 3, dst: "OP A TABLE Z", amt: 55, via: 0},
+        {src: 12, dst: "OP A DAMP", amt: 45, via: 0}
+      ],
+      voices: [
+        {on: 1, core: 11, prog: 0, cube: 36, level: 100, pan: 0, semi: 0, fine: 0, matter: 64, drive: 64, uni: 50, strike: 36, bright: 66, space: 40, env: {a: 6, d: 500, s: 88, r: 360}}
+    ]},
     {name: "Drawbar sweep", cat: "★ Wave cubes", sub: "Trilinear 3D ORGAN CUBE morphing drawbar spectra",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 8, d: 400, s: 94, r: 220}, n9_mat: [],
-     lfo: [
-       {shape: 0, rate: 20, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
-       {shape: 1, rate: 13, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
-       {shape: 0, rate: 8,  div: 0, delay: 0, retrig: 0, uni: 0, depth: 100}
-     ],
-     mod: [
-       {src: 2,  dst: "OP A TABLE Y", amt: 62, via: 0},
-       {src: 3,  dst: "OP A TABLE Z", amt: 52, via: 0},
-       {src: 12, dst: "OP A DAMP",    amt: 44, via: 0}
-     ],
-     voices: [
-       {on: 1, core: 11, prog: 0, cube: 39, level: 100, pan: 0, semi: 0, fine: 0, matter: 64, drive: 64, uni: 50, strike: 18, bright: 72, space: 44, env: {a: 8, d: 400, s: 95, r: 240}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 8, d: 400, s: 94, r: 220}, n9_mat: [],
+      lfo: [
+        {shape: 0, rate: 20, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
+        {shape: 1, rate: 13, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
+        {shape: 0, rate: 8, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100}
+      ],
+      mod: [
+        {src: 2, dst: "OP A TABLE Y", amt: 62, via: 0},
+        {src: 3, dst: "OP A TABLE Z", amt: 52, via: 0},
+        {src: 12, dst: "OP A DAMP", amt: 44, via: 0}
+      ],
+      voices: [
+        {on: 1, core: 11, prog: 0, cube: 39, level: 100, pan: 0, semi: 0, fine: 0, matter: 64, drive: 64, uni: 50, strike: 18, bright: 72, space: 44, env: {a: 8, d: 400, s: 95, r: 240}}
+    ]},
     {name: "Singing vowel sweep", cat: "★ Wave cubes", sub: "Trilinear 3D VOWEL CUBE sweeping across vowel formants",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 1, cut: 112, res: 14, fenv: 16, drive: 4, menv: {a: 24, d: 520, s: 90, r: 420}, n9_mat: [],
-     lfo: [
-       {shape: 0, rate: 18, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
-       {shape: 1, rate: 11, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
-       {shape: 0, rate: 7,  div: 0, delay: 0, retrig: 0, uni: 0, depth: 100}
-     ],
-     mod: [
-       {src: 2,  dst: "OP A TABLE Y", amt: 72, via: 0},
-       {src: 3,  dst: "OP A TABLE Z", amt: 62, via: 0},
-       {src: 12, dst: "OP A DAMP",    amt: 48, via: 0}
-     ],
-     voices: [
-       {on: 1, core: 11, prog: 0, cube: 35, level: 100, pan: 0, semi: 0, fine: 0, matter: 64, drive: 64, uni: 50, strike: 22, bright: 70, space: 52, env: {a: 24, d: 520, s: 90, r: 420}}
-     ]},
+      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 1, cut: 112, res: 14, fenv: 16, drive: 4, menv: {a: 24, d: 520, s: 90, r: 420}, n9_mat: [],
+      lfo: [
+        {shape: 0, rate: 18, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
+        {shape: 1, rate: 11, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
+        {shape: 0, rate: 7, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100}
+      ],
+      mod: [
+        {src: 2, dst: "OP A TABLE Y", amt: 72, via: 0},
+        {src: 3, dst: "OP A TABLE Z", amt: 62, via: 0},
+        {src: 12, dst: "OP A DAMP", amt: 48, via: 0}
+      ],
+      voices: [
+        {on: 1, core: 11, prog: 0, cube: 35, level: 100, pan: 0, semi: 0, fine: 0, matter: 64, drive: 64, uni: 50, strike: 22, bright: 70, space: 52, env: {a: 24, d: 520, s: 90, r: 420}}
+    ]},
     {name: "Grand piano sweep", cat: "★ Wave cubes", sub: "Dual GRAND + ANALOG wave cube XY vector morph with 3D sweep",
-     vec_on: 1, vec_x: 42, vec_y: 50, vec_orbit: 1, filter: 1, cut: 116, res: 10, fenv: 18, drive: 4, menv: {a: 10, d: 900, s: 80, r: 460}, n9_mat: [],
-     lfo: [
-       {shape: 0, rate: 16, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
-       {shape: 1, rate: 10, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
-       {shape: 0, rate: 6,  div: 0, delay: 0, retrig: 0, uni: 0, depth: 100}
-     ],
-     mod: [
-       {src: 2,  dst: "OP A TABLE Y", amt: 58, via: 0},
-       {src: 3,  dst: "OP A TABLE Z", amt: 50, via: 0},
-       {src: 12, dst: "OP A DAMP",    amt: 40, via: 0},
-       {src: 2,  dst: "OP B TABLE Y", amt: 66, via: 0},
-       {src: 3,  dst: "OP B TABLE Z", amt: 56, via: 0}
-     ],
-     voices: [
-       {on: 1, core: 11, prog: 0, cube: 58, level: 96, pan: -16, semi: 0, fine: 0, matter: 64, drive: 64, uni: 50, strike: 28, bright: 72, space: 48, env: {a: 6, d: 1100, s: 72, r: 420}},
-       {on: 1, core: 11, prog: 0, cube: 36, level: 82, pan: 16,  semi: 0, fine: 6, matter: 64, drive: 64, uni: 50, strike: 34, bright: 66, space: 52, env: {a: 18, d: 700, s: 86, r: 480}}
-     ]}
+      vec_on: 1, vec_x: 42, vec_y: 50, vec_orbit: 1, filter: 1, cut: 116, res: 10, fenv: 18, drive: 4, menv: {a: 10, d: 900, s: 80, r: 460}, n9_mat: [],
+      lfo: [
+        {shape: 0, rate: 16, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
+        {shape: 1, rate: 10, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100},
+        {shape: 0, rate: 6, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100}
+      ],
+      mod: [
+        {src: 2, dst: "OP A TABLE Y", amt: 58, via: 0},
+        {src: 3, dst: "OP A TABLE Z", amt: 50, via: 0},
+        {src: 12, dst: "OP A DAMP", amt: 40, via: 0},
+        {src: 2, dst: "OP B TABLE Y", amt: 66, via: 0},
+        {src: 3, dst: "OP B TABLE Z", amt: 56, via: 0}
+      ],
+      voices: [
+        {on: 1, core: 11, prog: 0, cube: 58, level: 96, pan: -16, semi: 0, fine: 0, matter: 64, drive: 64, uni: 50, strike: 28, bright: 72, space: 48, env: {a: 6, d: 1100, s: 72, r: 420}},
+        {on: 1, core: 11, prog: 0, cube: 36, level: 82, pan: 16, semi: 0, fine: 6, matter: 64, drive: 64, uni: 50, strike: 34, bright: 66, space: 52, env: {a: 18, d: 700, s: 86, r: 480}}
+    ]}
   ]
 end

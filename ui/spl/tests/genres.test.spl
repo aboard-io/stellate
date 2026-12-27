@@ -1,7 +1,7 @@
 # What holds for every genre: its script says one, a song can be made from it, and the song is a sound.
 
 test "{id} makes a song" for id in scripts("genres")
-  let genre = run_script("genres/" + id).made.genre
+  let genre = run_script(f"genres/{id}").made.genre
   band.newSong genre=genre.name
   # (a song the machine refuses leaves the empty one where it was)
   expect song.band.genre is genre.name

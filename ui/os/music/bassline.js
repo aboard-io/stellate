@@ -128,7 +128,7 @@ const check = o => {
     if (w === 'slides' && ns.filter(x => x.g).length < 2) mark(0, 'need', 'FEWER THAN TWO SLIDES: SLIDE INTO A NOTE (step.slide) SO THE PITCH GLIDES');
     if (w === 'accents' && ns.filter(x => x.a).length < 2) mark(0, 'need', 'FEWER THAN TWO ACCENTS: ACCENT A NOTE OR TWO (step.accent) SO THE LINE TALKS');
   }
-  if (on('mono') && o.mono === false) mark(0, 'mono', 'THE TRACK IS NOT MONO: A SLIDE GLIDES ONLY WHERE ONE NOTE FOLLOWS ANOTHER (track.mode v=1)');
+  if (on('mono') && o.mono === false) mark(0, 'mono', 'THE TRACK IS NOT MONO: A SLIDE GLIDES ONLY WHERE ONE NOTE FOLLOWS ANOTHER (track.mode mode=1)');
   ns.forEach((x, i) => { if (!x.g) return; const p = ns[i - 1]; if (!p || p.s + p.l < x.s) mark(x.s, 'slide', 'A SLIDE FROM NOTHING: THE NOTE BEFORE IT MUST LAST UP TO IT (TIE IT), OR THERE IS NO PITCH TO GLIDE FROM', x.n); });
   return done();
 };

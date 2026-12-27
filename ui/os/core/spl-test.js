@@ -690,7 +690,7 @@
           !f.file || f.file === '<script>' || f.file === env.host.file || f.file === opts.file,
       );
       const line = mine?.line || r.line || test.line,
-        late = /MORE THAN \d+ STEPS/.test(r.error || '');
+        late = /more than \d+ steps/.test(r.error || '');
       return {
         line,
         error: late ? 'It did not end: ' + r.error : r.error || '',

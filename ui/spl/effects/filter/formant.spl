@@ -39,12 +39,12 @@ effect FORMANT
 
   # The speech chip's vowel arc. Blend centre frequencies in octaves
   # and bandwidths in Hz. Narrower bands have higher Q.
-  let f1 = exp2(ee*log2(280) + eh*log2(550) + ah*log2(710) + aw*log2(590) + oo*log2(310)) * shift
-  let f2 = exp2(ee*log2(2250) + eh*log2(1770) + ah*log2(1100) + aw*log2(880) + oo*log2(870)) * shift
-  let f3 = exp2(ee*log2(2890) + eh*log2(2490) + ah*log2(2540) + aw*log2(2540) + oo*log2(2250)) * shift
-  let q1 = f1 / max(20, (ee*50 + eh*60 + ah*80 + aw*70 + oo*50) * width)
-  let q2 = f2 / max(20, (ee*100 + eh*100 + ah*90 + aw*80 + oo*80) * width)
-  let q3 = f3 / max(20, (ee*170 + eh*150 + ah*160 + aw*160 + oo*150) * width)
+  let f1 = exp2(ee * log2(280) + eh * log2(550) + ah * log2(710) + aw * log2(590) + oo * log2(310)) * shift
+  let f2 = exp2(ee * log2(2250) + eh * log2(1770) + ah * log2(1100) + aw * log2(880) + oo * log2(870)) * shift
+  let f3 = exp2(ee * log2(2890) + eh * log2(2490) + ah * log2(2540) + aw * log2(2540) + oo * log2(2250)) * shift
+  let q1 = f1 / max(20, (ee * 50 + eh * 60 + ah * 80 + aw * 70 + oo * 50) * width)
+  let q2 = f2 / max(20, (ee * 100 + eh * 100 + ah * 90 + aw * 80 + oo * 80) * width)
+  let q3 = f3 / max(20, (ee * 170 + eh * 150 + ah * 160 + aw * 160 + oo * 150) * width)
 
   for x in stereo
     let low = bandpass(x, f1, q1)

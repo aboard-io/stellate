@@ -19,7 +19,7 @@ const run = async (body, lib = 'use "parts"\n') => {
 const inst = () => global.window.S88.song.tracks.flatMap(t => [t.patch, ...(t.kit || [])].flatMap(p => (p && p.ops) || [])).find(o => o && o.type === 'BUILT' && o.inst)?.inst;
 let passed = 0;
 const T = async (name, fn) => { await fn(); ++passed; console.log('ok  ' + name); };
-const end = '\ndesign.instrument inst=i';
+const end = '\ndesign.instrument instrument=i';
 
 await T('every player on everything it can play: one line and it builds', async () => {
   const solid = ['pluck', 'hammer', 'strike', 'bow'], air = ['reed', 'slap'];
