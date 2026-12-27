@@ -19,7 +19,7 @@ const one = async (id, size) => {
     await p.evaluate(() => [...document.querySelectorAll('.cl-lane [data-cl-voice]')].at(-1).click()); await p.waitForTimeout(100); await look('its last drum');
   }
 
-  if (id === 'sextant') { await p.evaluate(() => document.querySelector('.cl-sextant [data-k=view-2]').click()); await p.waitForTimeout(200); await look('one operator'); }
+  if (id === 'sextant') { await p.evaluate(() => { (document.querySelector('.cl-sextant [data-k=view-2]') || document.querySelector('.cl-sextant .sx-plate')).dispatchEvent(new MouseEvent('click', { bubbles: true })); const p = document.querySelector('.sx-plate'); if (!document.querySelector('[data-k=ratio-up]')) p.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true })); }); await p.waitForTimeout(200); await look('one operator'); }
   if (id === 'proof') { const b = await p.locator('.un-pic').boundingBox(); await p.mouse.click(b.x + 60, b.y + b.height * .3); await p.waitForTimeout(200); await look('a line chosen'); }
   if (errors.length) faults.push(id + ' ' + errors[0]); await context.close();
 };
