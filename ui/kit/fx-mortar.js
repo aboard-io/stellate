@@ -58,15 +58,16 @@ function shape(face) {
   };
   // ---- what is heard: from the start of a hit on
   const STEP = 64 / ((root.S88?.sampleRate?.() || 0) || 48000);
-  let now = null, slow = -90, top = -60, clock = -1e9;
+  let now = null, over = false, slow = -90, top = -60, clock = -1e9;
   function hear(kind, d) {
     if (kind !== 'level') return;
     if (d.at < clock - 0.5) { now = null; } clock = d.at;
     for (let i = 0; i < d.in.length; ++i) {
       const v = d.in[i];
-      if (v > slow + 8 && v > top - 14 && v > -70 && (!now || now.in.length * STEP > 0.05)) now = { in: [], out: [], key: [] };
+      // (a loud one begins the picture again; a quieter one ends this hit, whose note goes on alone)
+      if (v > slow + 8 && v > -70 && (!now || now.in.length * STEP > 0.05)) { if (v > top - 14) { now = { in: [], out: [], key: [] }; over = false; } else over = true; }
       slow = v > slow ? slow + (v - slow) * 0.06 : Math.max(-90, slow - 0.12); top = Math.max(v, top - 0.004, -60);
-      if (now && now.in.length * STEP < LONG) { now.in.push(v); now.out.push(d.out[i]); now.key.push(d.key ? d.key[i] : -200); }
+      if (now && now.in.length * STEP < LONG) { now.in.push(over ? -200 : v); now.out.push(over ? -200 : d.out[i]); now.key.push(d.key ? d.key[i] : -200); }
     }
   }
   let key = '', shaped = null;

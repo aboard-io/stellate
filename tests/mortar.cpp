@@ -106,8 +106,8 @@ static void anything(double sr, int seed, int many) { // any settings, any autom
     std::printf("anything at %.0f: %d settings, the highest %.3f\n", sr, many, double(most));
 }
 static void ill() {
-    Two t = drums(1); t.l[5000] = std::numeric_limits<float>::quiet_NaN(); t.r[9000] = std::numeric_limits<float>::infinity(); t.l[12000] = 1e30f;
-    const Two o = run(full(), t), w = run(full(), drums(1)); bool fine = true; for (float v : o.l) fine = fine && std::isfinite(v); check(fine, "a NaN in, none out"); check(std::fabs(dB(rms(o.l, 40000) / rms(w.l, 40000))) < 1, "and it goes on", dB(rms(o.l, 40000) / rms(w.l, 40000)));
+    Two t = drums(2); t.l[5000] = std::numeric_limits<float>::quiet_NaN(); t.r[9000] = std::numeric_limits<float>::infinity(); t.l[12000] = 1e30f;
+    const Two o = run(full(), t), w = run(full(), drums(2)); bool fine = true; for (float v : o.l) fine = fine && std::isfinite(v); check(fine, "a NaN in, none out"); check(std::fabs(dB(rms(o.l, 72000) / rms(w.l, 72000))) < 1, "and it goes on", dB(rms(o.l, 72000) / rms(w.l, 72000)));
     P p = full(); p[DRIVE] = std::numeric_limits<float>::quiet_NaN(); for (float v : run(p, drums(0.2)).l) fine = fine && std::isfinite(v); check(fine, "a setting that is no number");
 }
 // every setting thrown from one end to the other and back under a low tone: how far the sound breaks, beside what it does at rest
@@ -212,6 +212,17 @@ static void pairs() { // the note and the kick, where they could part badly
     { P p = none(); p[GLUE] = 100; p[THRESHOLD] = 80; const Two t = sine(400, 0.2, 96000), o = run(p, t, 48000, 128, [](P& q, int i) { q[THRESHOLD] = i < 48000 ? 80.f : 30.f; }); const double a = rms(o.l, 40000, 47000), b = rms(o.l, 88000, 95000); double most = 0; for (int i = 48000; i < 70000; i += 240) most = std::max(most, rms(o.l, i, i + 480)); std::printf("Threshold at once: %.2f dB over\n", dB(most / std::max(a, b))); check(dB(most / std::max(a, b)) < 0.7, "no bump as Threshold moves", dB(most / std::max(a, b))); }
     // it hears alike at every rate
     { int first = -1; for (double sr : { 44100.0, 48000.0, 96000.0, 192000.0 }) { int hits = 0; for (double hz : { 35.0, 50.0, 65.0, 80.0 }) for (double deep : { 40.0, 100.0, 250.0 }) for (double falls : { 0.015, 0.035, 0.08 }) { Kick d; d.prepare(sr); const Two t = falling(hz, deep, falls, 0.15, 0.4, 0.2, 1e9, sr); bool y = false; for (float x : t.l) y = d.run(double(x)) || y; hits += y; } std::printf("at %g: %d of 36 sweeps\n", sr, hits); if (first < 0) first = hits; check(hits == first, "the same at every rate", hits); } }
+    // two sounds, dry and with the note: the least that the second is over the first in the low end, where the first is within 24 dB of its top
+    const auto least = [](const Two& b, const Two& w, int from, int to) { const auto low = [](const V& v) { V o(v.size()); double a = 0, c = 0; const double k = 1 - std::exp(-2 * M_PI * 200 / 48000); for (size_t i = 0; i < v.size(); ++i) { a += (double(v[i]) - a) * k; c += (a - c) * k; o[i] = float(c); } return o; };
+        const V x = low(b.l), y = low(w.l); double top = 0, l = 0; for (int i = from; i < to; i += 240) top = std::max(top, rms(x, i, i + 960)); for (int i = from; i < to; i += 240) if (rms(x, i, i + 960) > 0.063 * top) l = std::min(l, dB(rms(y, i, i + 960) / rms(x, i, i + 960))); return l; };
+    // an 808 that does not die away: the note does not stand against it
+    for (float n : { 0.f, 50.f, 29.2f, 80.f }) { const Two t = falling(55, 105, 0.035, 1e9, 1.6, 0.5); P p = none(); const Two b = run(p, t); p[UNDER] = 100; p[NOTE] = n; p[RING] = 100; const double l = least(b, run(p, t), 5200, 70000); std::printf("a kick that stays: %.1f dB at the least\n", l); check(l > -1, "a kick that stays loses nothing", l); }
+    // two short ones, 65 ms apart: the second is not thinned by what was left of the first
+    { const Two one = falling(55, 100, 0.02, 1e9, 0.4, 0.4, 0.025); Two t(48000); for (int i = 0; i < one.n(); ++i) { t.l[size_t(i)] += one.l[size_t(i)]; t.l[size_t(i + 3120)] += one.l[size_t(i)]; } t.r = t.l;
+      P p = none(); const Two b = run(p, t); p[UNDER] = 80; p[NOTE] = float(31 - 24) / 24 * 100; p[RING] = float(100 * std::log(20) / std::log(80)); const double l = least(b, run(p, t), 4800 + 3120, 4800 + 3120 + 2400); std::printf("the second of two: %.1f dB at the least\n", l); check(l > -1, "the second of two loses nothing", l); }
+    // the note is as loud as the kick is heard, whatever Drive does to it
+    { double size[4]; int n = 0; for (float d : { 0.f, 25.f, 66.7f, 100.f }) { const Two t = falling(50, 100, 0.03, 0.12, 1.2, 0.5); P p = none(); p[KIND] = 100; p[DRIVE] = d; const Two b = run(p, t); p[UNDER] = 53.3f; p[NOTE] = 29; p[RING] = 60; const Two w = run(p, t); V note(b.l); for (size_t i = 0; i < note.size(); ++i) note[i] = w.l[i] - b.l[i]; double k = 0, m = 0; for (int i = 5000; i < 9000; ++i) { k = std::max(k, std::fabs(double(b.l[size_t(i)]))); m = std::max(m, std::fabs(double(note[size_t(i)]))); } size[n++] = dB(m / k); }
+      std::printf("the note against the kick as heard: %.1f, driven %.1f %.1f %.1f dB\n", size[0], size[1], size[2], size[3]); for (int k = 1; k < 4; ++k) check(std::fabs(size[k] - size[0]) < 2.5, "the note is as loud as the kick is heard", size[k] - size[0]); }
     // a roll whose hits run into each other
     for (double sr : { 44100.0, 48000.0, 96000.0 }) for (double lasts : { 0.04, 0.08, 0.15 }) { Kick d; d.prepare(sr); const Two one = falling(55, 100, 0.035, lasts, 0.2, 0.2, 1e9, sr); int hits = 0; const int from = int(0.1 * sr), gap = int(0.08 * sr); for (int i = 0; i < from; ++i) d.run(0); for (int j = 0; j < 6; ++j) for (int i = 0; i < gap; ++i) hits += d.run(double(one.l[size_t(from + i)])); for (int i = 0; i < from; ++i) hits += d.run(0); std::printf("a roll at %g, dying in %g: %d of 6\n", sr, lasts, hits); check(hits == 6, "a roll of kicks", hits); }
 }
@@ -230,6 +241,9 @@ static void asleep() {
     auto f = fxl::makeMortar(); f->prepare(48000); FxCtx c; P p = full(); p[RING] = 100; Two t = drums(0.1); float a[96], b[96]; for (int i = 0; i < 4800; i += 96) f->process(p.p, &t.l[size_t(i)], &t.r[size_t(i)], a, b, 96, c);
     float z[96] = {}; for (int i = 0; i < 48000 * 7; i += 96) f->process(p.p, z, z, a, b, 96, c); check(!f->waiting(), "it sleeps"); check(a[95] == 0, "without a sound");
     f->process(p.p, &t.l[0], &t.r[0], a, b, 96, c); check(f->waiting(), "and wakes");
+    // Under turned to nothing and left: no note is begun that nobody hears, so it sleeps soon after the kick
+    { auto g = fxl::makeMortar(); g->prepare(48000); P q = none(); q[RING] = 100; q[UNDER] = 50; Two k = falling(50, 100, 0.03, 0.05, 1.0, 0.4); for (int i = 0; i < 960; i += 96) g->process(q.p, z, z, a, b, 96, c); q[UNDER] = 0; for (int i = 0; i < 960; i += 96) g->process(q.p, z, z, a, b, 96, c);
+      for (int i = 4608; i + 96 <= k.n(); i += 96) g->process(q.p, &k.l[size_t(i)], &k.r[size_t(i)], a, b, 96, c); for (int i = 0; i < 24000; i += 96) g->process(q.p, z, z, a, b, 96, c); check(!g->waiting(), "it sleeps when Under was turned to nothing"); }
 }
 static void folding() { // what folds back under a tone of 5001 Hz driven 18 dB: all that stands on none of its overtones
     constexpr int N = 16384, TURNS = 1707;

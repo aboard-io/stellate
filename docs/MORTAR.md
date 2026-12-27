@@ -43,7 +43,7 @@ higher at once, then falling evenly for five half turns.
 
 ## How the note stays with the kick
 
-It starts at the pitch and the phase the kick has just then, as loud as that kick's low end, times Under. Drive bends it as it bends the kit. Ring ends it: at that time
+It starts at the pitch and the phase the kick has just then, as loud as that kick's low end is when it leaves the drive, times Under. Drive bends it as it bends the kit. Ring ends it: at that time
 there is none left.
 
 1. **While the kick's low end is there, the note turns with it.** Its pitch and phase are put right each time the kick's low end goes
@@ -52,7 +52,7 @@ there is none left.
    Only what the two sides have in common steps aside, as much at each as the kick stands there: a wide bass stays.
 3. **When a drum of several tones comes back half a turn round,** the note steps back in 2 ms, turns, and returns.
 4. **When the kick is cut off,** the note goes to its own pitch after 1.6 half turns with nothing.
-5. **When what is there does not die away,** it is no kick, and the note no longer follows it.
+5. **When what is there does not die away,** as a held bass or a sustained 808, the note leaves it alone.
 
 ## Measured
 
@@ -78,8 +78,10 @@ So on a whole mix it leaves the bass alone and misses about half of the kicks. I
 | The low end with the note, against the kick alone: 2592 pairs of a falling sine and a note | Never less |
 | The same, kicks of 30 to 40 Hz | Never less |
 | A bass only at the sides, with the note | 0.0 dB less |
+| An 808 that stays as loud, Under 150, four notes | Never less |
+| The note against the kick as it is heard, Clip at 0, 9, 24 and 36 dB | -2.8, -1.2, -1.2, -1.7 dB |
 | The note's third overtone | None without Drive, -15 dB at 9 dB of it |
-| The same, 12 of our kits' kicks, two notes at Under 50 | Eight never less. Four drums whose own tones beat: room 5.0 dB less at the worst, jazz 3.3, standard 2.7, twelve-bit 1.2, each for a moment |
+| The same, 12 of our kits' kicks, two notes at Under 50 | Ten never less. Two drums whose own tones beat: room 4.4 dB less at the worst, standard 2.7, each for a moment |
 | The glue, with the note and without | 0.00 dB apart |
 | Drive, any kind and amount, six kits | -0.7 to 0 LU on average. One kit: about 1 at 12 dB, up to 4 at 36 dB |
 | Crunch, all of it | 0.3 LU on average, one kit up to 0.5 |
@@ -95,7 +97,7 @@ So on a whole mix it leaves the bass alone and misses about half of the kicks. I
 | --- | ---: | ---: |
 | Nothing on | 44 to 85 | 57 to 74 |
 | As it starts | 82 to 114 | 152 to 188 |
-| Everything on | 152 to 209 | 322 to 412, three stages and a loop |
+| Everything on | 152 to 216 | 322 to 412, three stages and a loop |
 
 So it is under half of the dearest FURNACE, but about 0.6 of one as it starts: more than was asked. Going up to four times the rate
 and back is most of that. It is priced at 400, against 480.

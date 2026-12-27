@@ -48,6 +48,8 @@ try {
     // live, the picture is the hit alone: none that is only reckoned, and none before it. Each dot has its name
     assert.equal(await p.locator('.ff .fs-mortar .fs-rule').count(), 0); assert.equal(await p.locator('.ff .fs-mortar .fs-in').count(), 1);
     assert.deepEqual((await p.locator('.ff .fs-mortar .mo-name').allTextContents()).sort(), ['Attack', 'Ring', 'Sustain', 'Under']);
+    // the hat between two kicks is no part of the kick: the line of what came in only goes down
+    const rises = await p.evaluate(() => { const y = document.querySelector('.ff .fs-mortar .fs-in').getAttribute('d').match(/ [\d.]+/g).map(Number); return Math.max(...y.map((v, i) => (i ? y[i - 1] - v : 0))); }); assert(rises < 12, `the picture rises by ${rises}`);
     // the end of the note is held where it ends, on the line; and with Listen on nothing else says that it sounds
     assert(await p.evaluate(() => { const r = document.querySelector('.ff .fs-mortar [data-k$=".RING"]').getBoundingClientRect(), f = document.querySelector('.ff .fs-mortar .fs-floor').getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - f.top) < 2; }));
     const word = p.locator('.ff .ff-word'), listen = key('listen'); assert.equal(await word.isVisible(), true);
