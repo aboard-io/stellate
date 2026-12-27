@@ -9,7 +9,7 @@
 // Film: { rows: [{ r, back, yarn, cells: [{ c, kind, t, d: its loop or null, ladder }] }], w, h, gauge }
 (function (/** @type {any} */ root) {
 'use strict';
-const K = root.S88SeqKit || (typeof require !== 'undefined' ? require('./seq-kit.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o) => root.S88L10n.t(id, o), { hash, whole, mod } = K;
+const K = root.S88SeqKit || (typeof require !== 'undefined' ? require('./seq-kit.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o = undefined) => root.S88L10n.t(id, o), { hash, whole, mod } = K;
 const KINDS = 'kpsotc', WIDE = 16, HIGH = 21, LADDERS = 8, ROWS = 99999, YARN = [0, 7, -7];
 /** @type {any} */ const NAMES = { k: 'purl-k', p: 'purl-p', s: 'purl-s', o: 'purl-o', t: 'purl-t', c: 'purl-c' };
 const PRESETS = [

@@ -902,5 +902,6 @@ const PAGES = [
   },
 ];
 
-root.S88SynthbookPages = { CHAPTERS, PAGES };
+// (the monosynths and the drum machines, each in a file of its own)
+root.S88SynthbookPages = { CHAPTERS, PAGES: [...PAGES, ...root.S88SynthbookMonos(), ...root.S88SynthbookDrums()] };
 })(typeof window !== 'undefined' ? window : globalThis);

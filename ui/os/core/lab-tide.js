@@ -7,7 +7,7 @@
 // Film: { level: how high the water is at each step, waves: [{ t, run, big }], hits: [{ i, t, v, back }], rocks: [{ x, y, note, at }] as they are at the end, steps }
 (function (/** @type {any} */ root) {
 'use strict';
-const K = root.S88SeqKit || (typeof require !== 'undefined' ? require('./seq-kit.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o) => root.S88L10n.t(id, o), { hash, whole, clamp } = K;
+const K = root.S88SeqKit || (typeof require !== 'undefined' ? require('./seq-kit.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o = undefined) => root.S88L10n.t(id, o), { hash, whole, clamp } = K;
 const ROCKS = 12, SURGES = 8, HIGH = 21, FALL = 7;
 const rocks = (/** @type {number[][]} */ l) => l.map(([x, y, note]) => ({ x, y, note }));
 const PRESETS = [

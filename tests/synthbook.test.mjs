@@ -17,16 +17,16 @@ function loadAll() {
   ctx.globalThis = ctx;
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'ui', 'kit', 'keybed.js'), 'utf8'), ctx, { filename: 'keybed.js' });
   vm.runInNewContext(SKETCH_SRC, ctx, { filename: 'sketch-paper.js' });
-  vm.runInNewContext(PAGES_SRC, ctx, { filename: 'synthbook-pages.js' });
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'ui', 'synthbook-monos.js'), 'utf8'), ctx, { filename: 'synthbook-monos.js' });
   vm.runInNewContext(DRUMS_SRC, ctx, { filename: 'synthbook-drums.js' });
+  vm.runInNewContext(PAGES_SRC, ctx, { filename: 'synthbook-pages.js' });
   return { sk: ctx.S88Sketch, pg: ctx.S88SynthbookPages };
 }
 
-test('Synthbook defines 28 pages across 5 chapters and all referenced SPL rack files exist', () => {
+test('Synthbook defines 37 pages across 5 chapters and all referenced SPL rack files exist', () => {
   const { pg } = loadAll();
   assert.equal(pg.CHAPTERS.length, 5);
-  assert.equal(pg.PAGES.length, 28);
+  assert.equal(pg.PAGES.length, 37);
   for (const p of pg.PAGES) {
     const abs = path.join(ROOT, 'ui', p.rackPath);
     assert.ok(fs.existsSync(abs), `missing rack ${p.rackPath} for page ${p.id}`);
@@ -44,7 +44,7 @@ test('All declarative Synthbook pages compile cleanly via S88Sketch.compilePage 
     assert.ok(svg.includes('sb-hand-writing'), `${p.id} must emit scribbly vector handwriting`);
     compiled++;
   }
-  assert.equal(compiled, 26);
+  assert.equal(compiled, 35);
 });
 
 test('every control drawn on a page is wired to its sound, and every wire has a control', () => {

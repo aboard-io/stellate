@@ -7,7 +7,7 @@
 // Film: { lines: [{ line, why, on: [lines], notes: [{ s, d, l }], t: where it begins, last, first }] }
 (function (/** @type {any} */ root) {
 'use strict';
-const K = root.S88SeqKit || (typeof require !== 'undefined' ? require('./seq-kit.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o) => root.S88L10n.t(id, o), { hash, whole, clamp } = K;
+const K = root.S88SeqKit || (typeof require !== 'undefined' ? require('./seq-kit.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o = undefined) => root.S88L10n.t(id, o), { hash, whole, clamp } = K;
 const NOTES = 16, SAID = 64, LOW = -7, HIGH = 16;
 const ax = (/** @type {number[][]} */ l) => l.map(([s, d, l]) => ({ s, d, l }));
 const PRESETS = [

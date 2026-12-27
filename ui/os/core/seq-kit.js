@@ -8,7 +8,7 @@
 //   K.define(lab)                a lab, with the settings and the acts they all have: seed, from, bars, low, loud; use, next, roll
 (function (/** @type {any} */ root) {
 'use strict';
-const Store = root.S88LabStore || (typeof require !== 'undefined' ? require('./lab-store.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o) => root.S88L10n.t(id, o);
+const Store = root.S88LabStore || (typeof require !== 'undefined' ? require('./lab-store.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o = undefined) => root.S88L10n.t(id, o);
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), mod = (/** @type {number} */ a, /** @type {number} */ b) => ((a % b) + b) % b;
 const MOST = 256, FAR = 960; // (steps a pattern holds; the last bar one may start at)
 const hash = (/** @type {number[]} */ ...l) => { let h = 0x9e3779b9; for (const x of l) { h = Math.imul(h ^ (x | 0), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; } return (h >>> 0) / 4294967296; };

@@ -200,7 +200,7 @@
     "S88DroneKinds", "S88DroneTunings",
     "S88DroneVoices",
     "S88WestDistributorDsp",
-    "S88SynthbookPages",
+    "S88SynthbookMonos", "S88SynthbookDrums", "S88SynthbookPages",
     "S88Automation",
     "S88NewSchool",
     "S88GenreDials",
@@ -257,10 +257,10 @@
     "table/things.js",
     "table/solid.js",
     "west-distributor-dsp.js",
-    "synthbook-pages.js",
-    "song-automation.js",
     "synthbook-monos.js",
     "synthbook-drums.js",
+    "synthbook-pages.js",
+    "song-automation.js",
     "new-school.js",
     "stellate-85-voices.js"
    ]
@@ -323,6 +323,7 @@
     "S88LabTakes",
     "S88OpticalLab",
     "S88LabBenches",
+    "S88SeqKit", "S88Sextant", "S88SextantVoice",
     "S88LifePlay",
     "S88PhonemesI18n",
     "S88Tabletop"

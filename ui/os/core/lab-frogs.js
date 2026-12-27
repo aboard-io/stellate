@@ -6,7 +6,7 @@
 // Film: { calls: [{ i, t, v }] of the window and a bar before it, rests: [{ i, from, to }], herons }
 (function (/** @type {any} */ root) {
 'use strict';
-const K = root.S88SeqKit || (typeof require !== 'undefined' ? require('./seq-kit.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o) => root.S88L10n.t(id, o), { hash, whole, clamp } = K;
+const K = root.S88SeqKit || (typeof require !== 'undefined' ? require('./seq-kit.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o = undefined) => root.S88L10n.t(id, o), { hash, whole, clamp } = K;
 const FROGS = 10, HERONS = 8, TICKS = 4, HIGH = 21;
 const ring = (/** @type {number[]} */ notes, r = 30) => notes.map((note, i) => ({ x: Math.round(50 + r * 1.25 * Math.cos(i / notes.length * 2 * Math.PI - 2)), y: Math.round(50 + r * Math.sin(i / notes.length * 2 * Math.PI - 2)), note }));
 const PRESETS = [
