@@ -34,6 +34,17 @@ Need libNeed(int type, double sr) {
     default: return kb(24, 8, sr);
     }
 }
+// one of the pack's programs (Insert.h, PackSet), and the set that it stands in
+Need packNeed(int type, double sr) {
+    switch (type) {
+    case INS_BBD: return kb(172, 142, sr);
+    case INS_FIRECHO: return kb(120, 50, sr);
+    case INS_EXCITER: return kb(82, 30, sr);
+    case INS_SPRING: return kb(70, 18, sr);
+    case INS_RESONATOR: return kb(74, 16, sr);
+    default: return kb(32, 16, sr);
+    }
+}
 Need convolverNeed(const InsertSlot& s, double sr) {
     const bool own = s.mode >= CONV_SAMPLE;
     double secs = own ? s.irData && s.irRate > 0 ? double(s.irData->size()) / s.irRate : 0 : mc::impulseSecs(s.mode);
@@ -91,13 +102,12 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr, bool pad) {
     if (insertRinged(t) && !pad) n += kb(620, 300, sr);
     if (insertSendFx(t) != FX_OFF && !pad) n += sendNeed(insertSendFx(t), sr);
     if (fxl::isLib(t)) n += libNeed(t, sr);
-    else if (InsertProc::packed(t)) n += kb(440, 155, sr);
+    else if (InsertProc::packed(t)) n += packNeed(t, sr);
     if (insertCanLate(s, song, sr)) n += Need(size_t(PdcLine::room(insertMostLate(s, song, sr))) * 2 * sizeof(float), 256 * KB);
     switch (t) {
     case INS_DRIVE: case INS_FUZZ: n += Need(10 * KB, 4 * KB); break;
     case INS_DOUBLER: case INS_MULTIMODE: n += kb(48, 18, sr); break;
     case INS_MOTH: n += kb(105, 36, sr); break;
-    case INS_HARMONIZER: n += kb(45, 16, sr); break;
     case INS_PITCHFIX: n += kb(340, 210, sr); break;
     case INS_SURGICAL: n += kb(20, 17, sr); break;
     case INS_AQUARIUM: n += kb(8, 8, sr); break;

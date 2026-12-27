@@ -4,11 +4,12 @@
 // carried in the song (the operator's "inst", put there by design.instrument).
 //
 // A voice of the graph is too big for a kind's state and must not be built on the audio thread, so each instrument the
-// song plays gets a POOL of voices, as many as its notes can take (a drum: one, and two on their way out), built when the song reaches the engine (Engine::setSnapshot, off the audio thread:
-// the same path the inserts' memory takes). The kind's note takes a voice from its operator's pool (a free one, else
-// the one taken longest ago: stolen), and gives it back when its note has died away. Nothing on the audio thread
-// allocates, locks or frees: a pool only grows (its voices made before it says it has them) and is dropped by the
-// message thread once no song holds it and nothing has played it for a second.
+// song plays gets a POOL of voices, as many as its notes can take (a drum: one, and two on their way out), built when
+// the song reaches the engine (Engine::setSnapshot, off the audio thread: the same path the inserts' memory takes). The
+// kind's note takes a voice from its operator's pool (a free one, else the one taken longest ago: stolen), and gives it
+// back when its note has died away. Nothing on the audio thread allocates, locks or frees: a pool only grows (its voices
+// made before it says it has them) and is dropped by the message thread once no song holds it and nothing has played it
+// for a second.
 #pragma once
 #include <atomic>
 #include <chrono>

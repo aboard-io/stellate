@@ -49,9 +49,11 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     if (!lazyPack || linesAsked) { lines.reset(new Lines(sr)); mmf.xf.lend(lines->comb.data()); }
     else mmf.xf.lend(nullptr);
     // (the pack's programs: at once, or, lazy, at the new rate if a song has asked for them already)
-    delete packStore.exchange(nullptr);
-    if (!lazyPack || packAsked.load(std::memory_order_acquire)) { if (!pks) pks.reset(new PackSet()); pks->prepare(sr, ring); }
-    else pks.reset();
+    if (PackSet* q = packStore.exchange(nullptr)) pks.reset(q);
+    if (!pks && !lazyPack) pks.reset(new PackSet());
+    packMade = pks.get();
+    if (pks) pks->prepare(sr, ring);
+    if (!lazyPack) for (int k = 0; k < PackSet::PROGRAMS; ++k) if (!pks->has(k)) pks->make(k, sr, ring);
     if (host) host->prepare(sr, hostFor);
     if (fourth::Unit* u = fourthU.load(std::memory_order_acquire)) u->prepare(sr);
     if (FxSlotProc* sp = spare.load()) sp->prepare(sr, hostFor);
@@ -112,15 +114,58 @@ bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
 
 // the pack's programs, for a lazy insert, the first time a song asks for one (or a doomed one, or AUTO-TALENT, or
 // SHOEBOX's swell): made, prepared and reset here, off the audio thread, and taken up by process()
+int InsertProc::PackSet::programOf(int t) {
+    switch (t) {
+    case INS_HARMONIZER: case INS_AUTOTALENT: return HARM;
+    case INS_VOCODER: return VOC;
+    case INS_SPRING: return SPRING;
+    case INS_ROTARY: return ROT;
+    case INS_SPACE: return DIM;
+    case INS_RESONATOR: return RESO;
+    case INS_PINGPONG2: case INS_MAILECHO: case INS_WIDER: case INS_SPONSOR: case INS_LAUGH: case INS_VHS: case INS_SHOEBOX: return DOOM;
+    case INS_BBD: return BBD;
+    case INS_FIRECHO: return ECHO;
+    default: return PK;
+    }
+}
+void InsertProc::PackSet::make(int k, double rate, std::vector<int16_t>* rg) {
+    switch (k) {
+    case PK: pk.prepare(rate, rg); break;
+    case HARM: harm.prepare(rate); break;
+    case VOC: voc.prepare(rate); break;
+    case SPRING: spring.prepare(rate); break;
+    case ROT: rot.prepare(rate); break;
+    case DIM: dim.prepare(rate); break;
+    case RESO: reso.prepare(rate); break;
+    case DOOM: doom.prepare(rate, rg); break;
+    case BBD: bbd.prepare(rate, 0.75); break;
+    default: echo.prepare(rate); break;
+    }
+    ready.fetch_or(1u << k, std::memory_order_release); // (each has reset itself)
+}
+void InsertProc::PackSet::reset() {
+    if (has(PK)) pk.reset();
+    if (has(HARM)) harm.reset();
+    if (has(VOC)) voc.reset();
+    if (has(SPRING)) spring.reset();
+    if (has(ROT)) rot.reset();
+    if (has(DIM)) dim.reset();
+    if (has(RESO)) reso.reset();
+    if (has(DOOM)) doom.reset();
+    if (has(BBD)) bbd.reset();
+    if (has(ECHO)) echo.reset();
+}
+
 void InsertProc::provisionPack(int t) {
     if (t == INS_MOTH || t == INS_PITCHFIX || t == INS_SURGICAL) { provisionRing(t); return; } // pad strips too
     if (t == INS_DOUBLER || t == INS_MULTIMODE) { provisionLines(t); return; }
     if (fxl::isLib(t)) { provisionLib(t); return; }
     if (!packLazy || !packed(t)) return;
-    if (packAsked.exchange(true, std::memory_order_acq_rel)) return;
+    const int k = PackSet::programOf(t);
+    if (packMade != nullptr) { if (!packMade->has(k)) packMade->make(k, sr, ring); return; } // (a pad that is another effect in another kit)
     auto* q = new PackSet();
-    q->prepare(sr, ring);
-    q->reset();
+    q->make(k, sr, ring);
+    packMade = q;
     delete packStore.exchange(q, std::memory_order_acq_rel);
 }
 
@@ -885,6 +930,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
 // up) brought to about the track's level.
 void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink) {
     const float* p = s.p;
+    PackSet* const pks = this->pks && this->pks->has(PackSet::programOf(type)) ? this->pks.get() : nullptr; // (null: not made yet, and it is dry)
     switch (type) {
     case INS_USER: user(s, L, R, n, clk, target, wk, c, tapSink); return;
     case INS_MULTIMODE: multimode(s, L, R, n, target, wk); return;

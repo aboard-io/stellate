@@ -61,6 +61,7 @@ int main() {
     static Song S;
     S.bpm = 60;
     for (double sr : { 48000.0, 96000.0 }) {
+        { InsertProc p; p.prepare(sr, true, true, true); p.provisionPack(INS_WAH); } // (the vowels' table, made once for them all)
         for (int t = 1; t < INS_COUNT; ++t) for (int mode = 0; mode < (t == INS_CONVOLVER ? 3 : 1); ++mode) {
             if (t == INS_USER) continue;
             InsertSlot s;
