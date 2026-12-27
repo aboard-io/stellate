@@ -233,6 +233,7 @@
 "stage.walls": "Song > Stage > Walls",
 "stage.ear": "Song > Stage > Ear",
 "stage.mix": "Song > Stage > Mix",
+"stage.level": "Song > Stage > Level",
 "stage.place": "Mix > Stage > Place",
 "stage.depth": "Track > Depth",
 "stage.leave": "Mix > Stage > Leave",
