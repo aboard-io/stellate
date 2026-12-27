@@ -32,7 +32,7 @@ const kept = (/** @type {any} */ x, /** @type {any} */ v) => {
   if (x.names) { const t = String(v).trim().toUpperCase(), i = x.names.findIndex((/** @type {any} */ n) => String(n).toUpperCase() === t); return i < 0 ? undefined : x.values ? x.values[i] : x.names[i]; }
   if (typeof v === 'string') { const n = x.read ? x.read(v, '') : parseFloat(v); if (n == null) return undefined; v = n; }
   if (typeof v === 'boolean') v = v ? 1 : 0; if (typeof v !== 'number' || !isFinite(v)) return undefined;
-  return clamp(x.int ? Math.round(v) : v, x.lo, x.hi);
+  return clamp(x.int ? Math.round(v) : x.round ? x.round(v) : v, x.lo, x.hi); // (round: as fine as the lab's own read keeps it)
 };
 const nameOf = (/** @type {any} */ x, /** @type {any} */ v) => (x.values ? x.names[x.values.indexOf(v)] : v);
 /** @type {Record<string, (s: any, a: any, env: any, l: any) => any>} */

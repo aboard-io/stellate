@@ -145,10 +145,10 @@ const degrees = (/** @type {number} */ v) => Math.round(v * 360) + '°', hertz =
 /** @type {Record<string, any[]>} */
 const OWN = {
   gear: [['teeth', 'fourth-teeth', 8, 64, 1, 16, whole, { int: true }]],
-  pins: [['low', 'fourth-low', 24, 84, 1, 60, (/** @type {number} */ v) => noteName(v), { int: true }], ['start', 'fourth-set', 0, 1, 0.005, 0, degrees]],
-  cam: [['hz', 'fourth-skin', 42, 2000, 1, 62, hertz, { log: true }], ['pad', 'fourth-pad', 0, 100, 1, 20, percent], ['spring', 'fourth-spring', 0, 150, 1, 100, percent], ['start', 'fourth-set', 0, 1, 0.005, 0, degrees]],
-  cross: [['slots', 'fourth-slots', 3, 8, 1, 4, whole, { int: true }], ['out', 'fourth-out', 8, 32, 1, 16, whole, { int: true }], ['when', 'fourth-when', 0, 1, 0.0625, 0.9375, degrees]],
-  snail: [['start', 'fourth-set', 0, 1, 0.005, 0, degrees]],
+  pins: [['low', 'fourth-low', 24, 84, 1, 60, (/** @type {number} */ v) => noteName(v), { int: true }], ['start', 'fourth-set', 0, 1, 0.005, 0, degrees, { round }]],
+  cam: [['hz', 'fourth-skin', 42, 2000, 1, 62, hertz, { log: true }], ['pad', 'fourth-pad', 0, 100, 1, 20, percent], ['spring', 'fourth-spring', 0, 150, 1, 100, percent], ['start', 'fourth-set', 0, 1, 0.005, 0, degrees, { round }]],
+  cross: [['slots', 'fourth-slots', 3, 8, 1, 4, whole, { int: true }], ['out', 'fourth-out', 8, 32, 1, 16, whole, { int: true }], ['when', 'fourth-when', 0, 1, 0.0625, 0.9375, degrees, { round }]],
+  snail: [['start', 'fourth-set', 0, 1, 0.005, 0, degrees, { round }]],
   adder: [['teeth2', 'fourth-teeth2', 8, 40, 1, 16, whole, { int: true }], ['out', 'fourth-out', 8, 32, 1, 16, whole, { int: true }]],
 };
 const settings = (/** @type {any} */ s) => [...Object.keys(SET), ...s.parts.flatMap((/** @type {any} */ p) => [...OWN.gear, ...(p.kind === 'gear' ? [] : OWN[p.kind])].map(k => 'g' + p.id + '.' + k[0]))];

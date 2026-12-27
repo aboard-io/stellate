@@ -339,7 +339,7 @@ C.defs('global', [
     icon: 'trash', args: { name: 'str' }, when: (c, a) => !!own.get(a.name),
     whyNot: msg('macro-missing'),
     run: (c, a) => own.drop(a.name) || fail(msg('script-this-browser-would-not-keep-it')) },
-]);
+].map((/** @type {any} */ c) => ({ ...c, gen: () => null }))); // (what a person records and keeps: a random walk cannot)
 
 // Keep the console's short words and callable names. The function reads the
 // kept text every time, so a change in Script changes the next call too.
