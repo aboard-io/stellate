@@ -871,7 +871,7 @@ argument above is an argument.
   onto the nearest shape. (It also fixes an old slip: the X check read destination 5, OP A LEVEL, not TABLE X.)
 - **Cost**: a generated set driven by a path costs two slots, as a morphing one (`opCost`, `M.opCost`).
 - **Status**: `pathPos[t][n]` = [x, y, z, the place left, the place headed for, 0..1 along], for the newest voice.
-- **Commands**: `path.add`, `path.remove`, `path.set`, `path.place`, `path.addPlace`, `path.delPlace`, `path.point`;
+- **Commands**: `path.add`, `path.remove`, `path.set`, `path.place`, `path.addPlace`, `path.removePlace`, `path.point`;
   the operator's settings through `op.value` (`drive`, `rule`, `wrapX/Y/Z`, `originX/Y/Z`); `chip.set` with mac 6, 7.
 
 AUTOMORPH runs inside the engine on its own clock, from the note, as a pure function of time. It aims at frames of its

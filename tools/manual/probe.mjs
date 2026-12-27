@@ -14,8 +14,8 @@ if (process.argv.includes('--join')) { for (let n = 1; existsSync(pieceAt(n)); +
 function save(at, all) { writeFileSync(at, JSON.stringify(Object.fromEntries(Object.entries(all).sort((a, b) => (a[0] < b[0] ? -1 : 1))), null, 1) + '\n'); }
 const { C, A, H, w, Doc, run, quiet } = await machine(), U = w.S88State.U;
 const seeded = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), s | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const line = (id, a) => id + Object.entries(a || {}).filter(([, v]) => v !== undefined && typeof v !== 'function').map(([k, v]) => ' ' + k + '=' + lit(v)).join('');
-const STARTS = [[], ['track.select t=7', 'track.remove'], ['track.select t=1'], ['track.select t=0'], ['track.select t=1', 'note.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]'], ['track.select t=0', 'note.add notes=[{s: 0, n: 0, l: 1, v: 110}, {s: 4, n: 2, l: 1, v: 100}]']];
+const line = (id, a) => id + Object.entries(a || {}).filter(([, v]) => v !== undefined && typeof v !== 'function').map(([k, v]) => ' ' + C.wordOf(id, k) + '=' + lit(v)).join('');
+const STARTS = [[], ['track.select track=7', 'track.remove'], ['track.select track=1'], ['track.select track=0'], ['track.select track=1', 'note.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]'], ['track.select track=0', 'note.add notes=[{s: 0, n: 0, l: 1, v: 110}, {s: 4, n: 2, l: 1, v: 100}]']];
 const page = c => (C.get('go.' + c.scope) ? ['go.' + c.scope] : []);
 
 /** (a command that waits for something the machine without a screen never does) */

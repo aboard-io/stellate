@@ -842,7 +842,7 @@ that instrument's controls.
 
 `ui/spl/instruments/NAME.spl` (the SPL folder INSTRUMENTS, beside the libraries) builds one with
 `use "instrument"` (`ui/spl/libraries/instrument.spl`, which was `instruments/lib.spl`) and ends
-`design.instrument inst=i`. `node tools/instrument_build.mjs [NAME ...]` runs each through the app's SPL
+`design.instrument instrument=i`. `node tools/instrument_build.mjs [NAME ...]` runs each through the app's SPL
 (`tools/spl.js`), keeps the description as `NAME.json`, tunes it (11.3), checks it, and writes the shipped ones into
 `src/stellate88/BuiltLib.h`: the model names, the fields (54: a control is a field on the keys pos, posY, posZ, damp,
 snap, cons, breath in order, its `models` mask the instruments that have it) and the descriptions' text. It also
@@ -957,7 +957,7 @@ section 10 changed.
     let i = build("SLAP TUBE", [slap({speed: 3}), pipe({radius: 0.02}), room({decay: 0.9})])
     knob(i, "SLAP", "How fast the paddle lands", "slap.speed", 1, 5)
     keys_for(i, 36, 72)
-    design.instrument inst=i
+    design.instrument instrument=i
 
 ### 12.1 The words
 

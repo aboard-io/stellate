@@ -55,7 +55,7 @@ C.defs('path', [
       const up = (/** @type {number | undefined} */ v) => v == null || v < 0 ? -1 : v >= at && at < pl.length ? v + 1 : v; // (the loop and release points stay on their places)
       const np = Object.assign({}, p, { places: pl.slice(0, at).concat([q], pl.slice(at)), loop: up(p.loop), rel: up(p.rel) });
       return [O.set(PPATH(c, a.n), np)].concat(synced(c, a.n, np)); } },
-  { id: 'path.delPlace', args: { n: 'int', i: 'int' }, label: 'DELETE THE PLACE', short: 'DEL', icon: 'del', when: (c, a) => okPath(c, a) && a.i >= 0 && a.i < placesOf(c, a.n).length && placesOf(c, a.n).length > 1, needs: needPath,
+  { id: 'path.removePlace', args: { n: 'int', i: 'int' }, label: 'DELETE THE PLACE', short: 'DEL', icon: 'del', when: (c, a) => okPath(c, a) && a.i >= 0 && a.i < placesOf(c, a.n).length && placesOf(c, a.n).length > 1, needs: needPath,
     tip: 'Take a place off the path', gen: (c, r) => { const n = pathsOf(c).length; if (!n) return null; const p = rnd(r, n); return { n: p, i: rnd(r, Math.max(1, placesOf(c, p).length)) }; },
     run: (c, a) => { const p = /** @type {SoundPath} */ (pathAt(c, a.n)), pl = placesOf(c, a.n).filter((_, i) => i !== a.i);
       const fix = (/** @type {number | undefined} */ v) => v == null || v < 0 ? -1 : v === a.i ? -1 : v > a.i ? v - 1 : v;
@@ -296,7 +296,7 @@ C.defs('paths', [
   { id: 'paths.copy', args: { i: 'int' }, label: 'DUPLICATE THE PATH', short: 'DUP', icon: 'dup', when: (c, a) => okLib(c, a) && libOf(c.s).length < M.LIB_PATHS, needs: needLib, tip: 'A copy of the path, to change on its own',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
     run: (c, a) => { const all = libOf(c.s), lp = /** @type {LibPath} */ (libAt(c.s, a.i)); return [O.set(['paths'], all.concat([Object.assign({}, lp, { name: freeName(c.s, lp.name), col: (lp.col + 1) % 8 })]))]; } },
-  { id: 'paths.delete', args: { i: 'int' }, label: 'DELETE THE PATH', short: 'DEL', icon: 'trash', when: okLib, needs: needLib, tip: 'Take the path out of the library. Cubes it is laid on keep it',
+  { id: 'paths.remove', args: { i: 'int' }, label: 'DELETE THE PATH', short: 'DEL', icon: 'trash', when: okLib, needs: needLib, tip: 'Take the path out of the library. Cubes it is laid on keep it',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
     run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)); Host.say(lp.name + ' is out of the library, and the sounds it was laid on keep it');
       return [O.set(['paths'], libOf(c.s).filter((_, i) => i !== a.i))].concat(copiesOf(c.s, lp.name).map(w => O.set(w.concat('lib'), ''))); } },
@@ -350,7 +350,7 @@ C.defs('paths', [
       if (next) pl[at] = Object.assign({}, next, { time: Math.max(1, Math.round(T * (1 - f))), sync: 0 }); // (the leg split: what comes after stays where it was in time)
       pl.splice(at, 0, q); const up = (/** @type {number} */ v) => v >= at ? v + 1 : v;
       return libPut(c.s, a.i | 0, Object.assign({}, lp, { places: pl, loop: up(lp.loop), rel: up(lp.rel) })); } },
-  { id: 'paths.delPlace', args: { i: 'int', k: 'int' }, label: 'DELETE THE PLACE', short: 'DEL', icon: 'del',
+  { id: 'paths.removePlace', args: { i: 'int', k: 'int' }, label: 'DELETE THE PLACE', short: 'DEL', icon: 'del',
     when: (c, a) => okLib(c, a) && a.k >= 0 && a.k < /** @type {LibPath} */ (libAt(c.s, a.i)).places.length && /** @type {LibPath} */ (libAt(c.s, a.i)).places.length > 2, needs: needLib,
     whyNot: () => 'A path keeps two places: where it starts and where it ends', tip: 'Take this place off the path. The rest keeps its time',
     gen: (c, r) => { const n = libOf(c.s).length; if (!n) return null; const i = rnd(r, n), m = libOf(c.s)[i].places.length; return m > 2 ? { i, k: rnd(r, m) } : null; },

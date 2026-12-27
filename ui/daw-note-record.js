@@ -43,7 +43,7 @@ const full = () => V.at >= size() - 0.02;
 /** room for something so long at the place, made if the part may grow. False: there is none */
 function room(s, l, id) {
   if (s + l <= size() + 0.02) return true;
-  if (V.grow) { const to = Math.min(256, Math.ceil((s + l - 0.02) / x.spb) * x.spb); if (to > size()) x.run('pattern.len', { value: to }, id); }
+  if (V.grow) { const to = Math.min(256, Math.ceil((s + l - 0.02) / x.spb) * x.spb); if (to > size()) x.run('pattern.length', { value: to }, id); }
   return s < size() - 0.02;
 }
 function down(key, v) {

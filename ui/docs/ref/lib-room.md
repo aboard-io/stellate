@@ -36,7 +36,7 @@ Table: Functions of room
 | [`voices`](#voices) | The room's track plays several notes at once, each ringing to its end: a piano, not a bass. |
 | [`slides`](#slides) | Makes the check that the pattern has enough slides. |
 | [`accents`](#accents) | Makes the check that the pattern has enough accents. |
-| [`changed`](#changed) | Makes the check that the player has changed the pattern. |
+| [`steps_changed`](#steps-changed) | The pattern differs from where the step began in at least N steps (a note, a rest, a slide or an accent). |
 | [`hear`](#hear) | Makes the action that mutes the band except for some parts. |
 | [`tempo`](#tempo) | Makes the action that sets the tempo of the song. |
 | [`swing`](#swing) | Makes the action that sets the swing of the song. |
@@ -67,7 +67,7 @@ Table: Functions of room
 | [`panto`](#panto) | Makes the action that pans a track. |
 | [`spacing`](#spacing) | Makes the action that sets how much of a track goes to the reverb. |
 | [`slowly`](#slowly) | Makes the action that moves the control of a mixing step slowly to a value while the song plays. |
-| [`between`](#between) | Makes the check that the fader of a track is between two levels. |
+| [`level_between`](#level-between) | Done when track T's fader is between LO and HI. |
 | [`under`](#under) | Makes the check that one track sits below another. |
 | [`panned`](#panned) | Makes the check that a track is panned far enough, to the left or to the right. |
 | [`spaced`](#spaced) | Makes the check that the amount of a track in the reverb is between two values. |
@@ -114,7 +114,7 @@ Table: Functions of room
 | [`chip_ticked`](#chip-ticked) | Makes the check that the chip sets the point, with values that are not all the same. |
 | [`cubestep`](#cubestep) | Makes a step for the "cube" surface, which draws one cube large. |
 | [`arrange`](#arrange) | Makes the action that shows an order of sections for 3.5 seconds and then brings back the order of the player. |
-| [`starts`](#starts) | Makes the rule that a section comes first. |
+| [`first`](#first) | What the order must be: rules, all of them. |
 | [`opens`](#opens) | Makes the rule that the song begins with these sections, in this order. |
 | [`twice`](#twice) | Makes the rule that a section comes two times or more. |
 | [`before`](#before) | Makes the rule that one section comes before another. |
@@ -388,7 +388,7 @@ say [setstep(0, 36), setstep(1, 48), setstep(2, 0)]
 [{do: "step", s: 0, n: 36}, {do: "step", s: 1, n: 48}, {do: "step", s: 2, n: 0}]
 ```
 
-See also: [`slideon`](lib-room.md#slideon), [`accenton`](lib-room.md#accenton), [`changed`](lib-room.md#changed).
+See also: [`slideon`](lib-room.md#slideon), [`accenton`](lib-room.md#accenton).
 
 ## hit
 
@@ -548,32 +548,19 @@ say accents(3)
 
 See also: [`accenton`](lib-room.md#accenton), [`slides`](lib-room.md#slides).
 
-## changed
+## steps_changed
 
 ```text
-changed(n)
+steps_changed(n)
 ```
 
-Makes the check that the player has changed the pattern. A new note, a rest, a slide or an accent counts as a change of its step.
+The pattern differs from where the step began in at least N steps (a note, a rest, a slide or an accent).
 
-Table: Parameters of changed
+Table: Parameters of steps_changed
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `n` | whole number | How many steps have to differ from the pattern the step began with. |
-
-Returns: a check for a step.
-
-```spl alone
-use "room"
-say changed(4)
-```
-
-```result
-{changed: 4}
-```
-
-See also: [`setstep`](lib-room.md#setstep), [`hasnotes`](lib-room.md#hasnotes).
+| `n` |  |  |
 
 ## hear
 
@@ -1307,7 +1294,7 @@ say fader(1, 70)
 {do: "level", t: 1, value: 70}
 ```
 
-See also: [`between`](lib-room.md#between), [`under`](lib-room.md#under), [`mixstep`](lib-room.md#mixstep).
+See also: [`under`](lib-room.md#under), [`mixstep`](lib-room.md#mixstep).
 
 ## panto
 
@@ -1392,34 +1379,21 @@ say slowly(60)
 
 See also: [`mixstep`](lib-room.md#mixstep).
 
-## between
+## level_between
 
 ```text
-between(t, lo, hi)
+level_between(t, lo, hi)
 ```
 
-Makes the check that the fader of a track is between two levels.
+Done when track T's fader is between LO and HI.
 
-Table: Parameters of between
+Table: Parameters of level_between
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `t` | whole number | The track: 0 is DRUMS, 1 BASS, 2 KEYS and 3 LEAD. |
-| `lo` | number | The lowest value that counts. |
-| `hi` | number | The highest value that counts. |
-
-Returns: a check for a step.
-
-```spl alone
-use "room"
-say between(1, 60, 80)
-```
-
-```result
-{level: [1, 60, 80]}
-```
-
-See also: [`under`](lib-room.md#under), [`fader`](lib-room.md#fader).
+| `t` |  |  |
+| `lo` |  |  |
+| `hi` |  |  |
 
 ## under
 
@@ -1449,7 +1423,7 @@ say under(2, 0, 10, 30)
 {under: [2, 0, 10, 30]}
 ```
 
-See also: [`between`](lib-room.md#between), [`fader`](lib-room.md#fader).
+See also: [`fader`](lib-room.md#fader).
 
 ## panned
 
@@ -1542,7 +1516,7 @@ say s.check
 {level: [1, 60, 80]}
 ```
 
-See also: [`between`](lib-room.md#between), [`panned`](lib-room.md#panned), [`spaced`](lib-room.md#spaced), [`slowly`](lib-room.md#slowly).
+See also: [`panned`](lib-room.md#panned), [`spaced`](lib-room.md#spaced), [`slowly`](lib-room.md#slowly).
 
 ## spin
 
@@ -2657,7 +2631,7 @@ use "room"
 let s = cubestep("Move the point", "wave", "wire", "Drag the point to another corner.", "glide", point_moved(60), "Each place is a wave.")
 say s.show
 say s.check
-say s.cube + ", " + s.view
+say f"{s.cube}, {s.view}"
 ```
 
 ```result
@@ -2695,32 +2669,19 @@ say arrange(["INTRO", "VERSE", "CHORUS"])
 
 See also: [`formstep`](lib-room.md#formstep).
 
-## starts
+## first
 
 ```text
-starts(name)
+first(name)
 ```
 
-Makes the rule that a section comes first.
+What the order must be: rules, all of them.
 
-Table: Parameters of starts
+Table: Parameters of first
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `name` | string | The section. |
-
-Returns: a rule for `formstep`.
-
-```spl alone
-use "room"
-say starts("INTRO")
-```
-
-```result
-{first: "INTRO"}
-```
-
-See also: [`opens`](lib-room.md#opens), [`ends`](lib-room.md#ends), [`formstep`](lib-room.md#formstep).
+| `name` |  |  |
 
 ## opens
 
@@ -2747,7 +2708,7 @@ say opens(["INTRO", "VERSE"])
 {prefix: ["INTRO", "VERSE"]}
 ```
 
-See also: [`starts`](lib-room.md#starts), [`before`](lib-room.md#before).
+See also: [`before`](lib-room.md#before).
 
 ## twice
 
@@ -2829,7 +2790,7 @@ say ends("OUTRO")
 {last: "OUTRO"}
 ```
 
-See also: [`starts`](lib-room.md#starts), [`formstep`](lib-room.md#formstep).
+See also: [`formstep`](lib-room.md#formstep).
 
 ## blocks
 
@@ -2888,7 +2849,7 @@ say s.check
 {form: [{first: "INTRO"}, {last: "OUTRO"}, {min: 4}]}
 ```
 
-See also: [`starts`](lib-room.md#starts), [`twice`](lib-room.md#twice), [`before`](lib-room.md#before), [`arrange`](lib-room.md#arrange).
+See also: [`twice`](lib-room.md#twice), [`before`](lib-room.md#before), [`arrange`](lib-room.md#arrange).
 
 ## tuneshow
 
@@ -3033,7 +2994,7 @@ use "room"
 let lesson = [step("Play it", [], "Press any two keys.", played(2), "That is the sound as it comes."),
   step("Brighter", [turn("DIODE", "CUTOFF", 5), listen(2000)], "Turn Cutoff up while you play.", turned("DIODE", "CUTOFF", "above", 4), "A higher cutoff lets more of the sound through.")]
 for s in lesson
-  say s.goal + ": " + s.ask
+  say f"{s.goal}: {s.ask}"
 end
 ```
 
@@ -3353,7 +3314,7 @@ say hasnotes(5)
 {notes: 5}
 ```
 
-See also: [`haspitches`](lib-room.md#haspitches), [`changed`](lib-room.md#changed).
+See also: [`haspitches`](lib-room.md#haspitches).
 
 ## haspitches
 

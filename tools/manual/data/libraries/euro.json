@@ -12,7 +12,7 @@
     "rows": "(whole number) How many rows the case has, 1 to 6",
     "hp": "(whole number) How wide each row is in HP, 20 to 208"
    },
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\npatch(osc.saw, way.in1)\nplay(r, 300)",
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\npatch(osc.saw, way.in1)\nplay(r, 300)",
    "returns": "(map) The rack, as `rack` returns it",
    "see": [
     "racks:rack",
@@ -222,7 +222,7 @@
     "part": "(string) The name of the node inside the module, as the tables of knobs give it",
     "value": "(number) The value, in the numbers of the module"
    },
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet f = ladder(r, \"LADDER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, f.input], [f.out, way.in1]])\nturn(\"LADDER\", \"cut\", \"v\", 2)\nturn(\"LADDER\", \"f\", \"res\", 0.9)\nplay(r, 300)",
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet f = ladder(r, \"LADDER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, f.input], [f.out, way.in1]])\nturn(\"LADDER\", \"cut\", \"v\", 2)\nturn(\"LADDER\", \"f\", \"res\", 0.9)\nplay(r, 300)",
    "see": [
     "racks:set",
     "matrix-systems:turn"

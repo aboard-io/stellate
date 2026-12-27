@@ -18,8 +18,8 @@ She is very good at it.
 Open `#lab:aquarium/in`. On chooses the track. Its first switched-on
 Aquarium owns the glass. Mix lets the returns in beside the dry track.
 Choose Shallows, Cathedral tank, Soda water or Feeding time.
-`aquarium.use t=0 preset="feeding"`, `aquarium.set t=0 key="hunger" value=80`.
-`aquarium.tap t=0` is a performance, like playing a key. Enter or Space
+`aquarium.use track=0 preset="feeding"`, `aquarium.set track=0 key="hunger" value=80`.
+`aquarium.tap track=0` is a performance, like playing a key. Enter or Space
 on the glass does it too. Settings go in the song, one undo apiece.
 
 ## Admissions

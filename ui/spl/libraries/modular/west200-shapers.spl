@@ -19,11 +19,11 @@ end
 # up the keyboard at every key
 def gatesbody(m, n)
   let j = {}
-  for k in range(n)
+  for k in 0..n
     let c = str(k + 1)
-    let off = node(m, "off" + c, "NUMBER", {}, {}, {v: "OFFSET " + c})
-    let cv = node(m, "cv" + c, "ADD", {a: "CV " + c}, {}, {})
-    let g = node(m, "lpg" + c, "LPG", {in: "IN " + c}, {out: "OUT " + c}, {mode: "MODE " + c, fall: "FALL " + c})
+    let off = node(m, f"off{c}", "NUMBER", {}, {}, {v: f"OFFSET {c}"})
+    let cv = node(m, f"cv{c}", "ADD", {a: f"CV {c}"}, {}, {})
+    let g = node(m, f"lpg{c}", "LPG", {in: f"IN {c}"}, {out: f"OUT {c}"}, {mode: f"MODE {c}", fall: f"FALL {c}"})
     set(off, "v", 0)
     set(g, "mode", 0)
     set(g, "attack", 3)
@@ -32,9 +32,9 @@ def gatesbody(m, n)
     set(g, "range", 6)
     wire(off, cv, 1)
     wire(cv, g, 1)
-    j["in" + c] = jack(g, 0)
-    j["cv" + c] = jack(cv, 0)
-    j["out" + c] = jack(g, 0)
+    j[f"in{c}"] = jack(g, 0)
+    j[f"cv{c}"] = jack(cv, 0)
+    j[f"out{c}"] = jack(g, 0)
   end
   return j
 end
@@ -149,10 +149,10 @@ def spectral296(r, name)
     if k == 15
       kind = "HIGHPASS"
     end
-    let h = node(m, "hz" + c, "HERTZ", {}, {}, {})
-    let b = node(m, "band" + c, kind, {}, {}, {})
-    let g = node(m, "lvl" + c, "GAIN", {amt: "CV " + c}, {}, {amt: "LEVEL " + c})
-    let e = node(m, "fol" + c, "FOLLOW", {}, {}, {})
+    let h = node(m, f"hz{c}", "HERTZ", {}, {}, {})
+    let b = node(m, f"band{c}", kind, {}, {}, {})
+    let g = node(m, f"lvl{c}", "GAIN", {amt: f"CV {c}"}, {}, {amt: f"LEVEL {c}"})
+    let e = node(m, f"fol{c}", "FOLLOW", {}, {}, {})
     set(h, "hz", f)
     if kind == "BANDPASS"
       set(b, "q", 8)
@@ -164,12 +164,12 @@ def spectral296(r, name)
     wire(b, g, 0)
     wire(b, e, 0)
     j.cv = j.cv + [jack(g, 1)]
-    j.env = j.env + [jack(cvout(m, "env" + c, e, 0, "ENV " + c), 0)]
+    j.env = j.env + [jack(cvout(m, f"env{c}", e, 0, f"ENV {c}"), 0)]
     let side = k % 2
     if sums[side] == ""
       sums[side] = g
     else
-      let s = node(m, "sum" + c, "ADD", {}, {}, {})
+      let s = node(m, f"sum{c}", "ADD", {}, {}, {})
       wire(sums[side], s, 0)
       wire(g, s, 1)
       sums[side] = s
@@ -197,7 +197,7 @@ def delay277(r, name)
   role(r, "filter")
   let m = module(r, name)
   let g = node(m, "g", "GAIN", {in: "IN"}, {out: "OUT"}, {amt: "LEVEL"})
-  insert.add t=here.track type="BBD"
+  insert.add track=here.track type="BBD"
   return {input: jack(g, 0), out: jack(g, 0)}
 end
 
@@ -209,11 +209,11 @@ def mixer207(r, name)
   let m = module(r, name)
   let j = {}
   let sum = ""
-  for k in range(4)
+  for k in 0..4
     let c = str(k + 1)
-    let g = node(m, "g" + c, "GAIN", {in: "IN " + c}, {}, {amt: "LEVEL " + c})
+    let g = node(m, f"g{c}", "GAIN", {in: f"IN {c}"}, {}, {amt: f"LEVEL {c}"})
     set(g, "amt", 0.5)
-    j["in" + c] = jack(g, 0)
+    j[f"in{c}"] = jack(g, 0)
     if sum == ""
       sum = g
     else
@@ -221,13 +221,13 @@ def mixer207(r, name)
       if k == 3
         outs = {out: "OUT"}
       end
-      let s = node(m, "s" + c, "ADD", {}, outs, {})
+      let s = node(m, f"s{c}", "ADD", {}, outs, {})
       wire(sum, s, 0)
       wire(g, s, 1)
       sum = s
     end
   end
-  insert.add t=here.track type="SPRING"
+  insert.add track=here.track type="SPRING"
   j.out = jack(sum, 0)
   return j
 end

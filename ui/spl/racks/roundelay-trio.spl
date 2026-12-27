@@ -5,8 +5,8 @@
 # @about Three clear voices that leave each other alone.
 use "complex"
 
-track.select t=1
+track.select track=1
 roundelay(rack("ROUNDELAY TRIO"), {play: 1, step1: 0, step2: 7, step3: 16, round: 0, spin: 0, fold1: 0.12, fold2: 0.1, fold3: 0.08, attack: 0.02, decay: 2, sustain: 0.6, release: 0.7, spread: 0.2})
 patch.value key="gain" value=-3.30
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 7, [0]], [8, 7, [5]], [16, 7, [-5]], [24, 7, [0]]])

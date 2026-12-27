@@ -15,7 +15,7 @@ end
 
 # A system's node, by its module's name and its part: cabnode("960 SEQUENCER", "a1") is stage 1's knob on row A
 def cabnode(name, p)
-  return lower(join(split(name, " "), "")) + "." + p
+  return lower(join(split(name, " "), "")) + f".{p}"
 end
 
 # Every oscillator of the system C drifting CENTS at most either way, as one that has aged that far: the driver's DRIFT
@@ -156,7 +156,7 @@ def seqtune(name, row, tune)
     part = "seq"
   end
   for v in tune as k
-    set(cabnode(name, part), "v" + str(k + 1), v)
+    set(cabnode(name, part), f"v{k + 1}", v)
   end
 end
 

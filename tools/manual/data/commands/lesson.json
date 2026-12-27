@@ -186,7 +186,7 @@
   "course.restore": {
    "about": "Puts the fixed melody of the cello back as it was. Your own line stays.",
    "needs": "a cello part that was changed",
-   "example": "course.open name=\"counterpoint\"\ncourse.skip\ntrack.select t=1\nnote.remove i=0\ncourse.restore",
+   "example": "course.open name=\"counterpoint\"\ncourse.skip\ntrack.select track=1\nnote.remove note=0\ncourse.restore",
    "see": [
     "course.check",
     "course.cantus"
@@ -211,7 +211,7 @@
     "n": "The key number, from 0 to 127, where 60 is middle C."
    },
    "needs": "the counterpoint studio, from `room.open name=\"fux\"`",
-   "example": "room.open name=\"fux\"\ncourse.place s=0 n=69",
+   "example": "room.open name=\"fux\"\ncourse.place step=0 pitch=69",
    "see": [
     "room.open",
     "course.check",

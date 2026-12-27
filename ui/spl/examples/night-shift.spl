@@ -26,5 +26,5 @@ auto.add track=3 param="cutoff" name="FILTER" points=points
 film.look look="CITY" seed=0
 film.words title="NIGHT SHIFT" end="HOME BY SUNRISE"
 # the second drop begins with the dancer and goes on to the traffic
-film.thingSwap i=second id="shot1" thing={kind: "CLIP", clip: "dancer", clipLook: "DUOTONE", name: "dancer"}
-film.thingSwap i=second id="shot2" thing={kind: "PHOTO", photo: "rush-hour-traffic.png", clipLook: "DUOTONE", name: "traffic"}
+film.thingSwap scene=second id="shot1" thing={kind: "CLIP", clip: "dancer", clipLook: "DUOTONE", name: "dancer"}
+film.thingSwap scene=second id="shot2" thing={kind: "PHOTO", photo: "rush-hour-traffic.png", clipLook: "DUOTONE", name: "traffic"}

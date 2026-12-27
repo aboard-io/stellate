@@ -43,7 +43,7 @@ def harmony_name_pc(name)
   let w = str(name)
   let at = index("CDEFGAB", upper(slice(w, 0, 1)))
   if at < 0
-    fail "A root is a note's name, A to G: not " + w
+    fail f"A root is a note's name, A to G: not {w}"
   end
   let n = [0, 2, 4, 5, 7, 9, 11][at]
   for c in slice(w, 1)
@@ -79,7 +79,7 @@ def harmony_root(ch)
       return harmony_mod(song.key + harmony_scale()[index(romans, r)] + shift, 12)
     end
   end
-  fail "A degree is a numeral from I to VII, as V, ii or bVII: not " + str(ch.deg)
+  fail f"A degree is a numeral from I to VII, as V, ii or bVII: not {ch.deg}"
 end
 
 # (the qualities on the lattice: their place on Z and their colour; those off it: the nearest Z)
@@ -118,7 +118,7 @@ def place_of(ch)
       z = harmony_off()[q]
     else
       if tones == none
-        fail "A quality the machine knows, as MAJ, M7 or SUS4: not " + q
+        fail f"A quality the machine knows, as MAJ, M7 or SUS4: not {q}"
       end
       if has(tones, 3) and not has(tones, 4)
         z = 1
@@ -168,7 +168,7 @@ def chord_at(place)
     end
     let tables = [{"": "MAJ", "7": "7", MAJ7: "MAJ7", "6": "6", "9": "9", ADD9: "ADD9", "11": "11", "13": "13"}, {"": "MIN", "7": "M7", "6": "M6", "9": "MIN9", MAJ7: "M7", ADD9: "MIN9", "11": "MIN9", "13": "MIN9"}]
     if not has(tables[z], add)
-      fail "A colour is 7, MAJ7, 6, 9, ADD9, 11 or 13: not " + add
+      fail f"A colour is 7, MAJ7, 6, 9, ADD9, 11 or 13: not {add}"
     end
     q = tables[z][add]
   end
@@ -216,7 +216,7 @@ end
 # a sequence of the song (from 0) as a path of places
 def progression_path(p)
   if p < 0 or p >= len(song.progs)
-    fail "No sequence " + str(p) + ": the song has " + str(len(song.progs))
+    fail f"No sequence {p}: the song has {len(song.progs)}"
   end
   let out = []
   for ch in song.progs[p].chords
@@ -227,7 +227,7 @@ end
 
 # the sequence's chords from a path (places, or bare [x, y, z]): one command, one undo
 def set_progression(p, path)
-  prog.path p=p path=path
+  prog.path progression=p path=path
 end
 
 # a place one move away: "P" (the parallel), "L" (the leading-tone flip), "R" (the relative): two notes kept; "UP",
@@ -262,7 +262,7 @@ def harmony_move(place, mv)
           x = x + d
           y = y + d
         else
-          fail "A move is P, L, R, UP or DOWN: not " + str(mv)
+          fail f"A move is P, L, R, UP or DOWN: not {mv}"
         end
       end
     end
@@ -278,7 +278,7 @@ end
 
 # chord I of sequence P walked one move: the chord it reaches, added after it
 def walk_chord(p, i, mv)
-  chord.walk p=p i=i move=mv
+  chord.walk progression=p chord=i move=mv
 end
 
 # the song's frame moved: "UP", "DOWN" (a fifth), "RELATIVE" (the same notes, a new home), "PARALLEL" (the other

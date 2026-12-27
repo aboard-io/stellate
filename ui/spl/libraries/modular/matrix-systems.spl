@@ -6,7 +6,7 @@ use "matrix-control"
 
 # a module's node by its name and its part: at("1004 OSC 1", "tune")
 def at(name, p)
-  return lower(join(split(name, " "), "")) + "." + p
+  return lower(join(split(name, " "), "")) + f".{p}"
 end
 
 # a setting of a module by its name: turn("1006 FILTAMP", "cut", "v", 3)

@@ -15,7 +15,7 @@ Table: Expressions without an operator
 | `true`, `false`, `none` | The value of that name |
 | `name` | The value that the name has now |
 | `song`, `here` | [The song and the place in it](spl-song.md), as they are now |
-| `f` | A string with the name of the function `f` |
+| `f` | The function `f`. [Functions as values](spl-types.md#functions-as-values) |
 | `f(a, b)` | What the function returns |
 | `[a, b]` | A new list |
 | `{a: 1, b: 2}` | A new map |
@@ -29,7 +29,7 @@ say countr
 ```
 
 ```result
-Line 2: NO NAME COUNTR. Did you mean counter?
+Line 2: There is no name countr. Did you mean counter?
 ```
 
 ## Precedence
@@ -81,7 +81,7 @@ say 1 < x < 5
 ```
 
 ```result
-Line 2: < WANTS NUMBERS
+Line 2: < wants numbers, not true
 ```
 
 ## Arithmetic
@@ -120,9 +120,9 @@ say [1, 2] + [3]
 `+` groups from the left, so numbers before the first string are added first.
 
 ```spl alone
-say 1 + 2 + " bars"
-say "bars: " + 1 + 2
-say "bars: " + (1 + 2)
+say f"{1 + 2} bars"
+say f"bars: {1}{2}"
+say f"bars: {1 + 2}"
 ```
 
 ```result
@@ -138,7 +138,7 @@ say 4 * "2"
 ```
 
 ```result
-Line 1: * WANTS NUMBERS
+Line 1: * wants numbers, not "2"
 ```
 
 ```text wrong
@@ -146,7 +146,7 @@ say 1 + none
 ```
 
 ```result
-Line 1: + WANTS NUMBERS
+Line 1: + wants numbers, not none
 ```
 
 ```text wrong
@@ -154,7 +154,7 @@ say -"4"
 ```
 
 ```result
-Line 1: MINUS WANTS A NUMBER
+Line 1: - wants a number
 ```
 
 Division by zero is an error for both `/` and `%`.
@@ -165,7 +165,7 @@ say 16 / steps
 ```
 
 ```result
-Line 2: DIVIDED BY 0
+Line 2: This divides by 0
 ```
 
 ## Comparison
@@ -197,7 +197,7 @@ say "4" < 5
 ```
 
 ```result
-Line 1: < WANTS NUMBERS
+Line 1: < wants numbers, not "4"
 ```
 
 ## Logic
@@ -267,12 +267,12 @@ say 1 > 0 ? "yes"
 ```
 
 ```result
-Line 1: WANTED :
+Line 1: Here a : is wanted
 ```
 
 ## Reading a part
 
-Square brackets read a part by its place or its name. A dot reads a part of a map by its name.
+Square brackets read a part by its place or its name. A dot reads a part by its name.
 
 Table: Reading a part
 
@@ -280,9 +280,20 @@ Table: Reading a part
 | --- | --- | --- | --- |
 | `x[2]` | The third item | The part with the name `2` | The third character |
 | `x[-1]` | The last item | The part with the name `-1` | `none` |
-| `x["name"]` | `none` | The part with that name | `none` |
-| `x.name` | `none` | The part with that name | `none` |
+| `x["BASS"]`, `x.BASS` | The first item that is a map with the `name` `"BASS"` | The part with that name | `none` |
 | `x.length` | The number of items | The part with the name `length` | `none` |
+
+Tracks, scenes, patterns and presets are maps with a `name`, so each is found by it. Small and capital letters are the same here.
+
+```spl alone
+say song.tracks["BASS"].mode
+say song.tracks["bass"].patterns[0].len
+```
+
+```result
+1
+16
+```
 
 Use [`len`](ref/functions.md#len) for a length. It works on all three.
 
@@ -311,7 +322,7 @@ say "c4 e4"[0]
 ```
 
 ```result
-Line 1: MORE THAN WANTED: [ 0 ]
+Line 1: This does not belong at the end of the line: [ 0 ]
 ```
 
 ```spl alone
@@ -395,7 +406,7 @@ say m.play(1)
 ```
 
 ```result
-Line 2: CALL WANTS A FUNCTION'S NAME, NOT NONE
+Line 2: Only a function can be called, not none
 ```
 
 A built-in function reads a missing value as `none` and ignores a value too many. A function made with `def` needs the exact number. [Functions](spl-functions.md) describes both.
@@ -406,7 +417,7 @@ Each time a list or a map literal is reached, a new list or map is made. The val
 
 ```spl alone
 let rows = []
-repeat 2 as i
+for i in 0..2
   push(rows, [i, i * 2])
 end
 say rows
@@ -425,7 +436,7 @@ say {1: "one"}
 ```
 
 ```result
-Line 1: A MAP'S NAMES ARE WORDS OR "STRINGS"
+Line 1: A map's names are words, or text in quotes: {a: 1, "b c": 2}
 ```
 
 ```text wrong
@@ -433,7 +444,7 @@ say {a: 1 b: 2}
 ```
 
 ```result
-Line 1: WANTED ,
+Line 1: Here a , is wanted
 ```
 
 ## An expression with a control

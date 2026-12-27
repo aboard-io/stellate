@@ -58,10 +58,10 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 6}, # A
-  {scene: "s1", bars: 6}, # A
-  {scene: "s2", bars: 6}, # B
-  {scene: "s3", bars: 6}, # C
+  {scene: "s1", bars: 6},  # A
+  {scene: "s1", bars: 6},  # A
+  {scene: "s2", bars: 6},  # B
+  {scene: "s3", bars: 6},  # C
 ]
 
 # ---- 1 CONCERT GRAND

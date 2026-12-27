@@ -116,16 +116,16 @@ module.exports = (H, assert) => {
       const bpm = M.song.bpm, h = Doc.history.length;
       assert((await run('song.bpm value=' + (bpm === 100 ? 101 : 100))).ok, 'a command ran');
       assert(Doc.history.length === h + 1 && /^song\.bpm/.test(Doc.history[h].label), 'one undo step, named by the line: ' + (Doc.history[h] || {}).label);
-      await run('let n = 3'); await run('repeat n as i');
+      await run('let n = 3'); await run('for i in 0..n');
       assert(U.console.more.length === 1 && / \.\.\.$/.test(A.consolePrompt()), 'a block gathers');
       await run('say "PASS " + i'); await run('end');
       assert(said().join('|') === 'PASS 0|PASS 1|PASS 2', 'the block ran with the name the line before made: ' + said().join('|'));
-      assert(/repeat n as i\nsay/.test(U.console.hist[U.console.hist.length - 1]), 'the block is one line of the history');
+      assert(/for i in 0..n\nsay/.test(U.console.hist[U.console.hist.length - 1]), 'the block is one line of the history');
       await run('undo'); assert(M.song.bpm === bpm, 'undo, as a word');
-      await run('nosuch.cmd'); assert(U.console.log.some(e => e.k === 'err' && /NO COMMAND/.test(e.s)), 'an error is said');
+      await run('nosuch.cmd'); assert(U.console.log.some(e => e.k === 'err' && /There is no command/.test(e.s)), 'an error is said');
       await run('? song.bpm'); assert(said().some(s => /^TEMPO: \d+/.test(s)), '? says what it is now: ' + said().join('|'));
-      await run('? scene.launch'); assert(said().some(s => /SAY WHICH: i=/.test(s)), '? asks for what is missing');
-      await run('help track'); assert(said().some(s => /^track\.mute t=int/.test(s)), 'help lists a part\'s commands with their arguments');
+      await run('? scene.launch'); assert(said().some(s => /SAY WHICH: scene=/.test(s)), '? asks for what is missing');
+      await run('help track'); assert(said().some(s => /^track\.mute track=int/.test(s)), 'help lists a part\'s commands with their arguments');
       await run('alias zz = song.bpm value=133'); await run('zz'); assert(M.song.bpm === 133, 'a short form of one\'s own');
       await run('alias zz ='); await run('!' + U.console.hist.length); assert(said().some(s => /^= /.test(s)), '!n runs a line again');
     } finally { A.consoleReset(); A.setSong(start); H.frames(1); }
@@ -203,8 +203,8 @@ module.exports = (H, assert) => {
       const pat = t => { const tr = M.song.tracks[t]; return tr.patterns[tr.cur || 0]; }, t = mel[0], sn = p => p.notes.map(x => [x.s, x.n, Math.round(x.l)]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       const t0 = U.track, h = Doc.history.length, before = JSON.stringify(pat(t));
       // a script, as SCRIPT's RUN runs it (no console): a line at a bar, the pattern grown to hold it, a span moved
-      const r = await A.splRun('track.select t=' + t + '\nwhile len(song.tracks[' + t + '].patterns[here.pattern].notes) > 0\n  note.remove i=0\nend\ntrack.select t=' + t0 + '\n'
-        + 'phrase.put t=' + t + ' bar=1 text="c4 [d e] f [e d]"\nphrase.put t=' + t + ' bar=3 text="c5 g"\nphrase.move t=' + t + ' how="oct" by=-1 bar=3 bars=1\n');
+      const r = await A.splRun('track.select track=' + t + '\nwhile len(song.tracks[' + t + '].patterns[here.pattern].notes) > 0\n  note.remove note=0\nend\ntrack.select track=' + t0 + '\n'
+        + 'phrase.put track=' + t + ' bar=1 text="c4 [d e] f [e d]"\nphrase.put track=' + t + ' bar=3 text="c5 g"\nphrase.move track=' + t + ' how="oct" by=-1 bar=3 bars=1\n');
       assert(r.ok, 'the script ran: ' + r.line + ' ' + r.error);
       assert(pat(t).len === 48, 'the pattern grew to the third bar: ' + pat(t).len);
       assert.deepStrictEqual(sn(pat(t)), [[0, 60, 4], [4, 62, 2], [6, 64, 2], [8, 65, 4], [12, 64, 2], [14, 62, 2], [32, 60, 8], [40, 67, 8]], 'the line at bar 1, the line at bar 3 an octave down');
@@ -221,8 +221,8 @@ module.exports = (H, assert) => {
       const nsec = M.song.sections.length; assert((await run('phrase.fugue')).ok && M.song.sections.length === nsec && M.song.tracks[t].patterns.filter(q => q.name === 'FUGUE 2').length === 1, 'again: the same patterns and sections, none added');
       assert((await run('phrase.fugue stage=3')).ok && M.song.sections.length === nsec - 1 && pat(t).len === 48, 'a shorter one: the section it no longer needs taken away');
       // what cannot be done says why, at the line
-      assert(!(await run('phrase.put text="c4 zz"')).ok && U.console.log.some(e => e.k === 'err' && /REFUSED.*NOT A NOTE/.test(e.s)), 'a word that is no note: ' + said().join('|'));
-      assert(!(await run('phrase.move how="sideways"')).ok && U.console.log.some(e => e.k === 'err' && /HOW IS UP/.test(e.s)), 'a move it has not got');
+      assert(!(await run('phrase.put text="c4 zz"')).ok && U.console.log.some(e => e.k === 'err' && /cannot run here.*NOT A NOTE/.test(e.s)), 'a word that is no note: ' + said().join('|'));
+      assert(!(await run('phrase.move how="sideways"')).ok && U.console.log.some(e => e.k === 'err' && /how IS up/.test(e.s)), 'a move it has not got');
       assert(!(await run('phrase.put text="c4" bar=5')).ok, 'past the pattern\'s four bars');
     } finally { A.consoleReset(); U.console.cur = null; U.console.links = null; A.setSong(start); H.frames(1); }
   };

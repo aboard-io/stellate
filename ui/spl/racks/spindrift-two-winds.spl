@@ -5,8 +5,8 @@
 # @about Combs a semitone and a half apart, pulling at each other.
 use "complex"
 
-track.select t=1
+track.select track=1
 spindrift(rack("SPINDRIFT TWO WINDS"), {breath: 0.6, colour: 0.5, grip: 0.35, ring: 4, top: 0.5, second: 1.5, ring2: 4, meet: 0.6, answer: 0.6, mix: 0.5, attack: 0.5, decay: 2, sustain: 0.9, release: 1.5, wide: 1})
 patch.value key="gain" value=0.60
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 14, [0, 7]], [16, 14, [3, 10]]])

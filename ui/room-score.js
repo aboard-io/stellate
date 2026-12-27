@@ -137,7 +137,7 @@ window.S88Rooms.made.score = async (el, g) => {
     if (ev.target.closest && ev.target.closest('textarea, select, input') || ev.metaKey || ev.ctrlKey) return false; const o = chosen(); if (!o || !paper.contains(document.activeElement)) return false; const oct = S().tracks[o.t].mode === 3 ? 0 : 12;
     if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { const d = ev.key === 'ArrowUp' ? 1 : -1; ev.preventDefault(); move(0, ev.shiftKey && oct ? d * oct : step(d)); tell(); return true; }
     if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); move(ev.key === 'ArrowLeft' ? -1 : 1, 0); tell(); return true; }
-    if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); aim(o); run('sel.delete'); g.paint(); return true; }
+    if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); aim(o); run('sel.remove'); g.paint(); return true; }
     if (ev.key === 'Tab') { const l = parts().find(p => p.t === o.t), i = l ? l.notes.findIndex(n => n.i === o.i && n.s === st.at.off) : -1, n = l && l.notes[i + (ev.shiftKey ? -1 : 1)]; if (i < 0 || !n) return false; ev.preventDefault(); take(n); return true; }
     return false; } };
 };

@@ -5,8 +5,8 @@
 # @about The ring closed and fed twice over: it eats its own tail.
 use "complex"
 
-track.select t=1
+track.select track=1
 roundelay(rack("ROUNDELAY DEVOURER"), {play: 0, mod12: 0.9, mod23: 0.9, mod31: 0.9, round: 0.95, spin: 0.8, beats: 5, fold1: 0.6, fold2: 0.6, fold3: 0.6, symmetry: 0.6, spread: 0.8, attack: 0.01, decay: 2, sustain: 0.8, release: 0.5})
 patch.value key="gain" value=1.60
-pattern.len value=32
+pattern.length value=32
 note.add notes=acid(33, "0 - - - - - 1 - - - - - 0 - - - 6 - - - 5 - - - 0 - - - - - - .")

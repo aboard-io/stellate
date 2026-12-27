@@ -8,6 +8,8 @@ The `fm` library writes FM voices with six or four operators. A voice is a map o
 use "fm"
 ```
 
+It brings in [`presets`](lib-presets.md), and their functions work too.
+
 The function `fm_patch` needs the library `presets` as well, so say `use "presets"` before you call it.
 
 Table: Functions of fm

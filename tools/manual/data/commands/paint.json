@@ -7,7 +7,7 @@
     "slot": "The slot of the picture, counted from 0. Left out, the selected slot."
    },
    "needs": "a picture in the slot.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[40, 100], [280, 100]] tool=\"LINE\" fg=1\npaint.addFrame\npaint.beats value=2",
+   "example": "paint.slot value=0\npaint.stroke points=[[40, 100], [280, 100]] tool=\"LINE\" colour=1\npaint.addFrame\npaint.beats value=2",
    "see": [
     "paint.addFrame",
     "vid.fps"
@@ -20,7 +20,7 @@
    "about": "Shows the picture on a video layer all the time, as the picture the layer plays when no cue changes it.",
    "needs": "a picture in the selected slot.",
    "changes": "the layer's generator becomes CLIP, its slot becomes the selected slot, and its fader goes to 255.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[60, 60], [260, 140]] tool=\"SOLIDOVAL\" fg=2\npaint.air ch=2",
+   "example": "paint.slot value=0\npaint.stroke points=[[60, 60], [260, 140]] tool=\"SOLIDOVAL\" colour=2\npaint.air layer=2",
    "see": [
     "vid.clip",
     "vid.place",
@@ -57,7 +57,7 @@
    },
    "needs": "a picture with two frames or more.",
    "errors": "A number past the last frame is taken as the last frame.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[40, 100], [280, 100]] tool=\"LINE\" fg=1\npaint.addFrame\npaint.frame value=0",
+   "example": "paint.slot value=0\npaint.stroke points=[[40, 100], [280, 100]] tool=\"LINE\" colour=1\npaint.addFrame\npaint.frame value=0",
    "see": [
     "paint.addFrame"
    ]
@@ -65,17 +65,17 @@
   "paint.addFrame": {
    "about": "Adds a copy of the shown frame after it, and shows the copy. Changing each copy a little makes an animation.",
    "needs": "a picture with fewer than 64 frames, and room in the clip memory.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[40, 100], [280, 100]] tool=\"LINE\" fg=1\npaint.addFrame",
+   "example": "paint.slot value=0\npaint.stroke points=[[40, 100], [280, 100]] tool=\"LINE\" colour=1\npaint.addFrame",
    "see": [
     "paint.frame",
-    "paint.delFrame",
+    "paint.removeFrame",
     "paint.beats"
    ]
   },
-  "paint.delFrame": {
+  "paint.removeFrame": {
    "about": "Deletes the shown frame from the picture.",
    "needs": "a picture with two frames or more.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[40, 100], [280, 100]] tool=\"LINE\" fg=1\npaint.addFrame\npaint.delFrame",
+   "example": "paint.slot value=0\npaint.stroke points=[[40, 100], [280, 100]] tool=\"LINE\" colour=1\npaint.addFrame\npaint.removeFrame",
    "see": [
     "paint.addFrame",
     "paint.clear"
@@ -201,7 +201,7 @@
     "frame": "The frame to draw on, counted from 0. Left out, the shown frame."
    },
    "notes": "In an empty slot it makes a new picture. An oval is drawn out from its middle.",
-   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke pts=[[20, 150], [80, 90], [150, 130], [300, 40]] tool=\"DRAW\" fg=6",
+   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke points=[[20, 150], [80, 90], [150, 130], [300, 40]] tool=\"DRAW\" colour=6",
    "see": [
     "paint.tool",
     "paint.fg",
@@ -215,7 +215,7 @@
   "paint.brushFlipX": {
    "about": "Mirrors the picked-up brush from left to right.",
    "needs": "a picked-up brush.",
-   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke pts=[[40, 30], [70, 50]] tool=\"DRAW\" fg=1\npaint.grab pts=[[40, 30], [71, 53]]\npaint.brushFlipX",
+   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[40, 30], [71, 53]]\npaint.brushFlipX",
    "see": [
     "paint.grab",
     "paint.brushFlipY",
@@ -225,7 +225,7 @@
   "paint.brushFlipY": {
    "about": "Turns the picked-up brush upside down as a mirror does.",
    "needs": "a picked-up brush.",
-   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke pts=[[40, 30], [70, 50]] tool=\"DRAW\" fg=1\npaint.grab pts=[[40, 30], [71, 53]]\npaint.brushFlipY",
+   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[40, 30], [71, 53]]\npaint.brushFlipY",
    "see": [
     "paint.grab",
     "paint.brushFlipX",
@@ -235,7 +235,7 @@
   "paint.brushTurn": {
    "about": "Turns the picked-up brush a quarter turn clockwise.",
    "needs": "a picked-up brush.",
-   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke pts=[[40, 30], [70, 50]] tool=\"DRAW\" fg=1\npaint.grab pts=[[40, 30], [71, 53]]\npaint.brushTurn",
+   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[40, 30], [71, 53]]\npaint.brushTurn",
    "see": [
     "paint.grab",
     "paint.brushFlipX",
@@ -245,7 +245,7 @@
   "paint.brushDouble": {
    "about": "Makes the picked-up brush twice as wide and twice as tall.",
    "needs": "a picked-up brush that stays within 320 pixels when it is doubled.",
-   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke pts=[[40, 30], [70, 50]] tool=\"DRAW\" fg=1\npaint.grab pts=[[40, 30], [71, 53]]\npaint.brushDouble",
+   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[40, 30], [71, 53]]\npaint.brushDouble",
    "see": [
     "paint.brushHalve",
     "paint.grab"
@@ -254,7 +254,7 @@
   "paint.brushHalve": {
    "about": "Makes the picked-up brush half as wide and half as tall.",
    "needs": "a picked-up brush.",
-   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke pts=[[40, 30], [70, 50]] tool=\"DRAW\" fg=1\npaint.grab pts=[[40, 30], [71, 53]]\npaint.brushHalve",
+   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[40, 30], [71, 53]]\npaint.brushHalve",
    "see": [
     "paint.brushDouble",
     "paint.grab"
@@ -263,7 +263,7 @@
   "paint.brushColour": {
    "about": "Turns every pixel of the picked-up brush to the drawing color, except its background.",
    "needs": "a picked-up brush.",
-   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke pts=[[40, 30], [70, 50]] tool=\"DRAW\" fg=1\npaint.grab pts=[[40, 30], [71, 53]]\npaint.fg value=6\npaint.brushColour",
+   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[40, 30], [71, 53]]\npaint.fg value=6\npaint.brushColour",
    "see": [
     "paint.mode",
     "paint.brushOutline"
@@ -272,7 +272,7 @@
   "paint.brushOutline": {
    "about": "Adds a line one pixel wide around the picked-up brush, in the drawing color.",
    "needs": "a picked-up brush.",
-   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke pts=[[40, 30], [70, 50]] tool=\"DRAW\" fg=1\npaint.grab pts=[[40, 30], [71, 53]]\npaint.fg value=2\npaint.brushOutline",
+   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[40, 30], [71, 53]]\npaint.fg value=2\npaint.brushOutline",
    "see": [
     "paint.brushColour",
     "paint.text.outline"
@@ -281,7 +281,7 @@
   "paint.brushHandle": {
    "about": "Moves the point by which the pointer holds the brush. It starts in the middle, and each use goes to the next corner and then back to the middle.",
    "needs": "a picked-up brush.",
-   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke pts=[[40, 30], [70, 50]] tool=\"DRAW\" fg=1\npaint.grab pts=[[40, 30], [71, 53]]\npaint.brushHandle",
+   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[40, 30], [71, 53]]\npaint.brushHandle",
    "see": [
     "paint.grab"
    ]
@@ -292,7 +292,7 @@
     "pts": "Two opposite corners of the box, each a list of x and y in pixels."
    },
    "needs": "a picture in the selected slot.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[60, 60], [90, 80]] tool=\"SOLIDBOX\" fg=2\npaint.grab pts=[[55, 55], [95, 85]]",
+   "example": "paint.slot value=0\npaint.stroke points=[[60, 60], [90, 80]] tool=\"SOLIDBOX\" colour=2\npaint.grab points=[[55, 55], [95, 85]]",
    "see": [
     "paint.brush",
     "paint.mode",
@@ -302,7 +302,7 @@
   "paint.pick": {
    "about": "Takes the drawing color from a pixel of the picture.",
    "needs": "a picture in the selected slot.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[60, 60], [90, 80]] tool=\"SOLIDBOX\" fg=2\npaint.pick pts=[[75, 70]]",
+   "example": "paint.slot value=0\npaint.stroke points=[[60, 60], [90, 80]] tool=\"SOLIDBOX\" colour=2\npaint.pick points=[[75, 70]]",
    "see": [
     "paint.fg"
    ]
@@ -558,7 +558,7 @@
   },
   "paint.move.place": {
    "about": "Sets the place where the flight starts or lands, both x and y at once.",
-   "example": "paint.move.place pts=[[160, 100]]",
+   "example": "paint.move.place points=[[160, 100]]",
    "see": [
     "paint.move.x",
     "paint.move.y",
@@ -569,7 +569,7 @@
    "about": "Draws the flight of the brush into the picture. It starts on the shown frame and adds frames as it needs them.",
    "errors": "Refused when the flight needs more than 64 frames or more clip memory than is free.",
    "notes": "The numbers come from the `paint.move` commands. `edit.undo` takes the whole flight back.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[60, 60], [90, 80]] tool=\"SOLIDBOX\" fg=2\npaint.grab pts=[[55, 55], [95, 85]]\npaint.move.preset value=1\npaint.move.steps value=8\npaint.move.draw",
+   "example": "paint.slot value=0\npaint.stroke points=[[60, 60], [90, 80]] tool=\"SOLIDBOX\" colour=2\npaint.grab points=[[55, 55], [95, 85]]\npaint.move.preset value=1\npaint.move.steps value=8\npaint.move.draw",
    "see": [
     "paint.move.preset",
     "paint.grab"
@@ -581,7 +581,7 @@
     "gun": "0 red, 1 green or 2 blue.",
     "value": "The amount."
    },
-   "example": "paint.slot value=0\npaint.fg value=6\npaint.gun gun=0 value=15",
+   "example": "paint.slot value=0\npaint.fg value=6\npaint.gun channel=0 value=15",
    "see": [
     "paint.colour",
     "paint.fg"
@@ -600,7 +600,7 @@
     "value": "0 to 4095",
     "k": "0 to 255"
    },
-   "example": "paint.slot value=0\npaint.colour k=6 value=15 * 256 + 8 * 16 + 2",
+   "example": "paint.slot value=0\npaint.colour colour=6 value=15 * 256 + 8 * 16 + 2",
    "see": [
     "paint.gun",
     "paint.spread",
@@ -615,7 +615,7 @@
     "cycle": "1 also adds a color cycle over the gradient. Left out, only the colors change."
    },
    "needs": "two colors at least two places apart.",
-   "example": "paint.slot value=0\npaint.colour k=32 value=0\npaint.colour k=47 value=15 * 256 + 12 * 16\npaint.spread from=32 to=47",
+   "example": "paint.slot value=0\npaint.colour colour=32 value=0\npaint.colour colour=47 value=15 * 256 + 12 * 16\npaint.spread from=32 to=47",
    "see": [
     "paint.cycleAdd",
     "paint.colour"
@@ -649,7 +649,7 @@
     "b": "The second color. Left out, the background color."
    },
    "needs": "a picture in the selected slot, and two different colors.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[60, 60], [90, 80]] tool=\"SOLIDBOX\" fg=2\npaint.swap a=2 b=33",
+   "example": "paint.slot value=0\npaint.stroke points=[[60, 60], [90, 80]] tool=\"SOLIDBOX\" colour=2\npaint.swap from=2 to=33",
    "see": [
     "paint.copyColour"
    ],
@@ -689,14 +689,14 @@
    "see": [
     "paint.cycleSet",
     "paint.cycleFrom",
-    "paint.cycleDel",
+    "paint.cycleRemove",
     "paint.spread"
    ]
   },
-  "paint.cycleDel": {
+  "paint.cycleRemove": {
    "about": "Removes a color cycle from the picture. The colors stay where they are.",
    "needs": "a picture with a color cycle.",
-   "example": "paint.slot value=0\npaint.cycleAdd\npaint.cycleDel k=0",
+   "example": "paint.slot value=0\npaint.cycleAdd\npaint.cycleRemove cycle=0",
    "see": [
     "paint.cycleAdd"
    ]
@@ -708,7 +708,7 @@
     "value": "\"lo\", \"hi\" and \"rate\" run from 0 to 255. \"beat\" is 0 for steps a second or 1 for steps a beat. \"rev\" is 0 for up or 1 for down. \"on\" is 0 or 1."
    },
    "needs": "a picture with a color cycle.",
-   "example": "paint.slot value=0\npaint.cycleAdd\npaint.cycleSet k=0 key=\"rate\" value=4",
+   "example": "paint.slot value=0\npaint.cycleAdd\npaint.cycleSet cycle=0 key=\"rate\" value=4",
    "see": [
     "paint.cycleAdd"
    ]
@@ -716,7 +716,7 @@
   "paint.cycleFrom": {
    "about": "Moves a color cycle to the run between the background color and the drawing color.",
    "needs": "a picture with a color cycle, and two different colors.",
-   "example": "paint.slot value=0\npaint.cycleAdd\npaint.bg value=64\npaint.fg value=79\npaint.cycleFrom k=0",
+   "example": "paint.slot value=0\npaint.cycleAdd\npaint.bg value=64\npaint.fg value=79\npaint.cycleFrom cycle=0",
    "see": [
     "paint.cycleAdd",
     "paint.cycleSet"
@@ -819,7 +819,7 @@
   "paint.photo.take": {
    "about": "Takes the shown frame as the photo, so that the photo settings can change it.",
    "needs": "a picture in the selected slot.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[60, 60], [260, 140]] tool=\"SOLIDOVAL\" fg=2\npaint.photo.take",
+   "example": "paint.slot value=0\npaint.stroke points=[[60, 60], [260, 140]] tool=\"SOLIDOVAL\" colour=2\npaint.photo.take",
    "see": [
     "paint.photo.set",
     "paint.photo.keep"
@@ -832,7 +832,7 @@
     "value": "\"bright\", \"contrast\", \"x\" and \"y\" run from -100 to 100, \"zoom\" from 100 to 800 percent, \"colours\" from 2 to 255 and \"poster\" from 2 to 16. \"fit\" is 0 FILL, 1 FIT or 2 STRETCH. \"dither\" is 0 NONE, 1 a pattern of 4 by 4, 2 a pattern of 8 by 8 or 3 DIFFUSE. \"own\" is 0 for the colors of the picture or 1 for a palette made from the photo."
    },
    "needs": "a photo from `paint.photo.import` or `paint.photo.take`.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[60, 60], [260, 140]] tool=\"SOLIDOVAL\" fg=2\npaint.photo.take\npaint.photo.set key=\"contrast\" value=40",
+   "example": "paint.slot value=0\npaint.stroke points=[[60, 60], [260, 140]] tool=\"SOLIDOVAL\" colour=2\npaint.photo.take\npaint.photo.set key=\"contrast\" value=40",
    "see": [
     "paint.photo.keep",
     "paint.photo.import"
@@ -842,7 +842,7 @@
    "about": "Puts the photo, as it is shown, into the frame of the picture.",
    "needs": "a photo from `paint.photo.import` or `paint.photo.take`.",
    "notes": "One `edit.undo` takes it back.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[60, 60], [260, 140]] tool=\"SOLIDOVAL\" fg=2\npaint.photo.take\npaint.photo.set key=\"bright\" value=-20\npaint.photo.keep",
+   "example": "paint.slot value=0\npaint.stroke points=[[60, 60], [260, 140]] tool=\"SOLIDOVAL\" colour=2\npaint.photo.take\npaint.photo.set key=\"bright\" value=-20\npaint.photo.keep",
    "see": [
     "paint.photo.set",
     "paint.photo.drop"
@@ -851,7 +851,7 @@
   "paint.photo.drop": {
    "about": "Lets the photo go and leaves the picture as it was.",
    "needs": "a photo from `paint.photo.import` or `paint.photo.take`.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[60, 60], [260, 140]] tool=\"SOLIDOVAL\" fg=2\npaint.photo.take\npaint.photo.drop",
+   "example": "paint.slot value=0\npaint.stroke points=[[60, 60], [260, 140]] tool=\"SOLIDOVAL\" colour=2\npaint.photo.take\npaint.photo.drop",
    "see": [
     "paint.photo.keep",
     "paint.photo.import"

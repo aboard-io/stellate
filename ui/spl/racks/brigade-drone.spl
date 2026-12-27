@@ -5,8 +5,8 @@
 # @about Bowed low, and the second line three periods behind, creeping.
 use "complex"
 
-track.select t=1
+track.select track=1
 brigade(rack("BRIGADE DRONE"), {pails: 0.3, tone: 0.95, bow: 0.85, ring: 30, hard: 0.2, grit: 0.6, breath: 0.7, hiss: 0.2, leak: 0.2, second: 0.9, place: 3, sway: 0.8, sway_hz: 0.05, attack: 2, release: 4})
 patch.value key="gain" value=1.90
-pattern.len value=64
+pattern.length value=64
 note.add notes=chords(24, [[0, 60, [0, 12, 19]]])

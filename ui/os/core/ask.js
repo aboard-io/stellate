@@ -59,9 +59,9 @@ function ill(id, args) {
   const bad = C.checkArgs(id, args);
   if (!bad.length) return '';
   const takes = C.argsOf(id, {}, { now: false }), missing = takes.filter(a => !a.optional && args[a.name] === undefined && !(a.name === 'value' && C.get(id)?.prompt));
-  if (missing.length) return `It needs ${missing.map(a => a.name + (a.tip ? ` (${a.tip})` : '')).join(', ')}`;
+  if (missing.length) return `It needs ${missing.map(a => a.word + (a.tip ? ` (${a.tip})` : '')).join(', ')}`;
   const strange = Object.keys(args).filter(k => !takes.some(a => a.name === k));
-  return strange.length ? `It does not take ${strange.join(', ')}. It takes ${takes.map(a => a.name).join(', ') || 'nothing'}` : bad[0];
+  return strange.length ? `It does not take ${strange.join(', ')}. It takes ${takes.map(a => a.word).join(', ') || 'nothing'}` : bad[0];
 }
 /** true, or why not: always in words @param {string} id @param {CommandArgs} [args] @returns {true | string} */
 function can(id, args = {}) {

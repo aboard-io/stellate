@@ -5,8 +5,8 @@
 # @about The town band, in step for once: nobody walks.
 use "classics"
 
-track.select t=1
+track.select track=1
 promenade(rack("PROMENADE BRASS"), {walkers: 0, cutoff: 210, resonance: 0.15, env_amount: 0.48, attack: 0.07, decay: 0.8, sustain: 0.55, let_go: 0.25, sub: 0.25, lfo: 5, lfo_wait: 0.8, lfo_pitch: 0.12})
 patch.value key="gain" value=-1.30
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 2, [0, 7, 12, 16]], [3, 1, [0, 7, 12, 16]], [6, 4, [-2, 5, 10, 14]], [11, 1, [-2, 5, 10, 14]], [12, 4, [-3, 5, 9, 12]], [16, 2, [-7, 5, 9, 12]], [19, 1, [-7, 5, 9, 12]], [22, 4, [-5, 2, 7, 11]], [27, 1, [-5, 5, 7, 11]], [28, 4, [-5, 4, 7, 12]]])

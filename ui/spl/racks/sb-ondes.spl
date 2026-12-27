@@ -7,7 +7,7 @@
 # @about A ring on a wire, a key for loudness, and speakers with strings and a gong in them.
 use "east"
 
-track.select t=1
+track.select track=1
 let r = rack("ONDES MARTENOT")
 style(r, "east")
 let ring = module(r, "RIBBON")
@@ -49,8 +49,8 @@ wire(wire1, palme, 0)
 let gong = node(d, "metal", "GAIN", {}, {}, {amt: "METAL"})
 let modes = []
 for hz in [417, 1163, 2390] as k
-  let h = node(d, "hz" + str(k), "HERTZ", {}, {}, {})
-  let b = node(d, "plate" + str(k), "BANDPASS", {}, {}, {})
+  let h = node(d, f"hz{k}", "HERTZ", {}, {}, {})
+  let b = node(d, f"plate{k}", "BANDPASS", {}, {}, {})
   set(h, "hz", hz)
   set(b, "q", 14)
   wire(input, b, 0)
@@ -95,9 +95,9 @@ patch(jack(s4, 0), lvl.input)
 patch(lvl.out, r.out)
 design.whole id="ondes" fx=["SPRING"]
 play(r, 2500)
-track.mode v=1
+track.mode mode=1
 patch.value key="glide" value=45
 patch.value key="glideMode" value=1
 patch.value key="gain" value=0.00
-pattern.len value=16
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 63, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}, {s: 12, n: 62, l: 4, v: 100}]
+pattern.length value=16
+note.add notes=[[0, "C4", 4], [4, "D#4", 4], [8, "G4", 4], [12, "D4", 4]]

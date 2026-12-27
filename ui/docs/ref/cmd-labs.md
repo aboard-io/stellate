@@ -217,7 +217,7 @@ Table: Commands on this page
 ## ants.keep
 
 ```text
-ants.keep [t=WHOLE] [p=WHOLE] [seed=WHOLE] [preset=TEXT]
+ants.keep [track=WHOLE] [pattern=WHOLE] [seed=WHOLE] [preset=TEXT]
 ```
 
 Writes the plan into a pattern, in place of the notes that were there. One undo brings them back.
@@ -226,8 +226,8 @@ Table: Arguments of ants.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
-| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
 | `seed` | whole number | No |  |  | The number of the plan, 0 to 65535. The same number gives the same notes. Without it, the plan of the song. |
 | `preset` | string | No |  |  | How the ants work: `stores` repeats a good phrase, `short` keeps to small steps, and `tea` leaves rests. |
 
@@ -236,9 +236,9 @@ Needs: a track with pitched notes. Changes: the notes of the pattern.
 Errors: Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.
 
 ```spl alone
-track.select t=2
-note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]
-ants.keep t=2 seed=7 preset="short"
+track.select track=2
+note.add notes=[[0, "C4", 4], [4, "G4", 4]]
+ants.keep track=2 seed=7 preset="short"
 ```
 
 The song does not change.
@@ -275,7 +275,7 @@ See also: [`ants.keep`](cmd-labs.md#ants-keep).
 ## chalk.change
 
 ```text
-chalk.change [list=LIST] [by=NUMBER] [up=NUMBER] [wide=NUMBER] [flip=TRUE] [back=TRUE] [copy=TRUE] [t=WHOLE]
+chalk.change [list=LIST] [by=NUMBER] [up=NUMBER] [wide=NUMBER] [flip=TRUE] [back=TRUE] [copy=TRUE] [track=WHOLE]
 ```
 
 Moves, stretches, turns over or copies marks. They go to the lines of the place they come to.
@@ -291,7 +291,7 @@ Table: Arguments of chalk.change
 | `flip` | true or false | No |  |  | `true` turns them upside down. |
 | `back` | true or false | No |  |  | `true` plays them from the end. |
 | `copy` | true or false | No |  |  | `true` leaves the marks and changes a copy. |
-| `t` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
+| `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
 Needs: a drawing on the track. Changes: the drawing of the track.
 
@@ -309,7 +309,7 @@ See also: [`chalk.straighten`](cmd-labs.md#chalk-straighten).
 ## chalk.draw
 
 ```text
-chalk.draw strokes=LIST [t=WHOLE]
+chalk.draw strokes=LIST [track=WHOLE]
 ```
 
 Adds marks to the sheet of a track. The lock and the chords say which notes they are.
@@ -319,7 +319,7 @@ Table: Arguments of chalk.draw
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `strokes` | list | Yes |  |  | A list of marks. In each, `k` is 0 for a line, 1 for dots, 2 for shade and 3 for a scribble, and `m` is a flat list, three numbers for a point: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (6000 is C4, and on drums 100 is one line of the kit), and how hard, 1 to 127. |
-| `t` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
+| `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
 Changes: the drawing of the track.
 
@@ -365,7 +365,7 @@ See also: [`track.lock`](cmd-track.md#track-lock), [`chalk.draw`](cmd-labs.md#ch
 ## chalk.remove
 
 ```text
-chalk.remove [list=LIST] [t=WHOLE]
+chalk.remove [list=LIST] [track=WHOLE]
 ```
 
 Takes whole marks off the sheet.
@@ -375,7 +375,7 @@ Table: Arguments of chalk.remove
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `list` | list | No |  |  | The marks, by their numbers from 0. Without it, all of them. |
-| `t` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
+| `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
 Needs: a drawing on the track. Changes: the drawing of the track.
 
@@ -393,7 +393,7 @@ See also: [`chalk.rub`](cmd-labs.md#chalk-rub).
 ## chalk.rub
 
 ```text
-chalk.rub path=LIST wide=NUMBER high=NUMBER [t=WHOLE]
+chalk.rub path=LIST wide=NUMBER high=NUMBER [track=WHOLE]
 ```
 
 Rubs out what is under a path. What is left on either side stays.
@@ -405,7 +405,7 @@ Table: Arguments of chalk.rub
 | `path` | list | Yes |  |  | A list of points, each `[sixteenth, cents]`. |
 | `wide` | number | Yes |  |  | How far it reaches to each side, in sixteenths. |
 | `high` | number | Yes |  |  | How far it reaches up and down, in cents. |
-| `t` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
+| `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
 Needs: a drawing on the track. Changes: the drawing of the track.
 
@@ -423,7 +423,7 @@ See also: [`chalk.remove`](cmd-labs.md#chalk-remove).
 ## chalk.save
 
 ```text
-chalk.save [t=WHOLE]
+chalk.save [track=WHOLE]
 ```
 
 Writes the drawing as notes in clips of its track. The drawing stays, and saving again replaces only the notes that came from it.
@@ -432,7 +432,7 @@ Table: Arguments of chalk.save
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, every track with a drawing. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, every track with a drawing. |
 
 Needs: a drawing that is not saved yet. Changes: the clips of the track.
 
@@ -453,7 +453,7 @@ See also: [`chalk.draw`](cmd-labs.md#chalk-draw).
 ## chalk.set
 
 ```text
-chalk.set [how=TEXT] [hide=TRUE] [t=WHOLE]
+chalk.set [how=TEXT] [hide=TRUE] [track=WHOLE]
 ```
 
 Says how a chalk plays a line, and hides or shows its sheet.
@@ -464,7 +464,7 @@ Table: Arguments of chalk.set
 | --- | --- | --- | --- | --- | --- |
 | `how` | string | No |  |  | `slide` bends one note along the line, as on a violin. `keys` strikes a note for each line of the paper it crosses, as on a piano. |
 | `hide` | true or false | No |  |  | `true` hides the sheet. The track is still heard. |
-| `t` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
+| `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
 Changes: the drawing of the track.
 
@@ -481,7 +481,7 @@ See also: [`chalk.draw`](cmd-labs.md#chalk-draw).
 ## chalk.straighten
 
 ```text
-chalk.straighten value=NUMBER [list=LIST] [t=WHOLE]
+chalk.straighten value=NUMBER [list=LIST] [track=WHOLE]
 ```
 
 Eases marks to the lines and the grid. Loudness, vibrato and glides stay as they were drawn, and 0 gives the drawing back.
@@ -492,7 +492,7 @@ Table: Arguments of chalk.straighten
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes |  |  | How far, 0 to 100. |
 | `list` | list | No |  |  | The marks, by their numbers from 0. Without it, all of them. |
-| `t` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
+| `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
 Needs: a drawing on the track. Changes: the drawing of the track.
 
@@ -579,7 +579,7 @@ See also: [`chordHarp.clear`](cmd-labs.md#chordharp-clear).
 ## chordHarp.keep
 
 ```text
-chordHarp.keep [t=WHOLE]
+chordHarp.keep [track=WHOLE]
 ```
 
 Puts the take on a track, as a new pattern.
@@ -588,13 +588,13 @@ Table: Arguments of chordHarp.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
 
 Needs: a note in the take. Changes: the patterns of the track.
 
 ```spl alone
 chordHarp.sweep from=1 to=8
-chordHarp.keep t=1
+chordHarp.keep track=1
 ```
 
 ```result
@@ -853,7 +853,7 @@ See also: [`controls.back`](cmd-labs.md#controls-back), [`controls.enter`](cmd-l
 ## controls.pad
 
 ```text
-controls.pad k=WHOLE [on=TRUE] [tap=TRUE] [vel=WHOLE]
+controls.pad pad=WHOLE [on=TRUE] [tap=TRUE] [velocity=WHOLE]
 ```
 
 Presses a pad, or lets go of it. It plays its note or drum, or does what it says.
@@ -862,13 +862,13 @@ Table: Arguments of controls.pad
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The pad, counted from 0 at the bottom left. |
+| `pad` | whole number | Yes |  |  | The pad, counted from 0 at the bottom left. |
 | `on` | true or false | No |  |  | `false` lets go of the pad. |
 | `tap` | true or false | No |  |  | `true` lets the pad go at once. |
-| `vel` | whole number | No |  |  | How hard the pad is hit, 1 to 127. |
+| `velocity` | whole number | No |  |  | How hard the pad is hit, 1 to 127. |
 
 ```spl alone
-controls.pad k=0 tap=true
+controls.pad pad=0 tap=true
 ```
 
 The song does not change.
@@ -922,7 +922,7 @@ See also: [`controls.turn`](cmd-labs.md#controls-turn).
 ## controls.set
 
 ```text
-controls.set k=WHOLE to=NUMBER
+controls.set knob=WHOLE to=NUMBER
 ```
 
 Puts a knob at a place in its reach.
@@ -931,11 +931,11 @@ Table: Arguments of controls.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The knob, counted from 0. |
+| `knob` | whole number | Yes |  |  | The knob, counted from 0. |
 | `to` | number | Yes |  |  | The place, where 0 is one end and 1 is the other. |
 
 ```spl alone
-controls.set k=0 to=0.5
+controls.set knob=0 to=0.5
 ```
 
 ```result
@@ -947,7 +947,7 @@ See also: [`controls.turn`](cmd-labs.md#controls-turn).
 ## controls.step
 
 ```text
-controls.step s=WHOLE
+controls.step step=WHOLE
 ```
 
 Adds the hit or the note at a step of the pattern, or removes it.
@@ -956,11 +956,11 @@ Table: Arguments of controls.step
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  | The step, counted from 0. |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
 
 ```spl alone
-controls.track t=0
-controls.step s=2
+controls.track track=0
+controls.step step=2
 ```
 
 ```result
@@ -972,7 +972,7 @@ See also: [`controls.bar`](cmd-labs.md#controls-bar).
 ## controls.touch
 
 ```text
-controls.touch k=WHOLE on=TRUE
+controls.touch knob=WHOLE on=TRUE
 ```
 
 Touches a knob, or lets go of it. All the turns between the two are one step of undo.
@@ -981,13 +981,13 @@ Table: Arguments of controls.touch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The knob, counted from 0. |
+| `knob` | whole number | Yes |  |  | The knob, counted from 0. |
 | `on` | true or false | Yes |  |  | `true` touches the knob. `false` lets go of it. |
 
 ```spl alone
-controls.touch k=0 on=true
-controls.turn k=0 by=5
-controls.touch k=0 on=false
+controls.touch knob=0 on=true
+controls.turn knob=0 by=5
+controls.touch knob=0 on=false
 ```
 
 The song does not change.
@@ -997,7 +997,7 @@ See also: [`controls.turn`](cmd-labs.md#controls-turn).
 ## controls.track
 
 ```text
-controls.track t=WHOLE
+controls.track track=WHOLE
 ```
 
 Puts a track in front. The knobs, the steps and the pads are then of that track.
@@ -1006,10 +1006,10 @@ Table: Arguments of controls.track
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
-controls.track t=2
+controls.track track=2
 ```
 
 The song does not change.
@@ -1019,7 +1019,7 @@ See also: [`controls.open`](cmd-labs.md#controls-open).
 ## controls.turn
 
 ```text
-controls.turn k=WHOLE by=NUMBER
+controls.turn knob=WHOLE by=NUMBER
 ```
 
 Turns a knob by clicks. The whole way is 100 clicks.
@@ -1028,11 +1028,11 @@ Table: Arguments of controls.turn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The knob, counted from 0. |
+| `knob` | whole number | Yes |  |  | The knob, counted from 0. |
 | `by` | number | Yes |  |  | How many clicks. Less than 0 is down. |
 
 ```spl alone
-controls.turn k=0 by=-10
+controls.turn knob=0 by=-10
 ```
 
 ```result
@@ -1126,7 +1126,7 @@ See also: [`copier.set`](cmd-labs.md#copier-set), [`copier.lamp`](cmd-labs.md#co
 ## copier.glass
 
 ```text
-copier.glass [t=WHOLE] [bar=WHOLE] [bars=WHOLE]
+copier.glass [track=WHOLE] [bar=WHOLE] [bars=WHOLE]
 ```
 
 Prints some bars of a track and lays them on the glass of [the copier](#lab:third-copy) as the original. The song stays as it is. The sheets that lie there stay too.
@@ -1135,7 +1135,7 @@ Table: Arguments of copier.glass
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
 | `bar` | whole number | No |  |  | The first bar of the song to take, counted from 1. Leave it out for bar 1. |
 | `bars` | whole number | No |  |  | How many bars, 1 to 4. Leave it out for one. |
 
@@ -1168,7 +1168,7 @@ See also: [`copier.stop`](cmd-labs.md#copier-stop).
 ## copier.keep
 
 ```text
-copier.keep [sheet=WHOLE] [t=WHOLE] [bar=WHOLE]
+copier.keep [sheet=WHOLE] [track=WHOLE] [bar=WHOLE]
 ```
 
 Keeps a sheet as a recording, and puts it on an audio track as a clip.
@@ -1178,7 +1178,7 @@ Table: Arguments of copier.keep
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `sheet` | whole number | No |  |  | The number of the sheet. Leave it out for the one on the glass. |
-| `t` | whole number | No |  |  | An audio track for the clip, counted from 0. Leave it out for a new track. |
+| `track` | whole number | No |  |  | An audio track for the clip, counted from 0. Leave it out for a new track. |
 | `bar` | whole number | No |  |  | The bar where the clip begins, counted from 1. Leave it out for the bar the original came from. |
 
 Needs: a sheet on the glass. Changes: the tracks of the song.
@@ -1300,7 +1300,7 @@ See also: [`copier.set`](cmd-labs.md#copier-set).
 ## drone.back
 
 ```text
-drone.back [t=WHOLE]
+drone.back [track=WHOLE]
 ```
 
 Goes back to where the move began.
@@ -1309,7 +1309,7 @@ Table: Arguments of drone.back
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a move that is going on. Changes: the song's drone, or the one on track `t`.
 
@@ -1320,7 +1320,7 @@ See also: [`drone.go`](cmd-labs.md#drone-go), [`drone.stay`](cmd-labs.md#drone-s
 ## drone.carry
 
 ```text
-drone.carry k=WHOLE [v=WHOLE] [t=WHOLE]
+drone.carry effect=WHOLE [voice=WHOLE] [track=WHOLE]
 ```
 
 Moves an effect to another voice, or to those for all.
@@ -1329,15 +1329,15 @@ Table: Arguments of drone.carry
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The effect, 1 to 16. |
-| `v` | whole number | No |  |  | The voice, 1 to 4. Without it, the effect is for all the voices. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `effect` | whole number | Yes |  |  | The effect, 1 to 16. |
+| `voice` | whole number | No |  |  | The voice, 1 to 4. Without it, the effect is for all the voices. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: an effect at that number. Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.insert type="PHASER" v=1
-drone.carry k=1 v=3
+drone.insert type="PHASER" voice=1
+drone.carry effect=1 voice=3
 ```
 
 ```result
@@ -1350,7 +1350,7 @@ See also: [`drone.insert`](cmd-labs.md#drone-insert), [`drone.remove`](cmd-labs.
 ## drone.choose
 
 ```text
-drone.choose control=TEXT [value=TEXT] [t=WHOLE]
+drone.choose control=TEXT [value=TEXT] [track=WHOLE]
 ```
 
 Gives one control of the drone one of its kinds. Choosing a division for `lfo2.div` releases the wheel and keeps song time, or choose FREE to use its rate.
@@ -1361,7 +1361,7 @@ Table: Arguments of drone.choose
 | --- | --- | --- | --- | --- | --- |
 | `control` | string | Yes |  |  | The control by name, such as `"v1.cube"`, `"f3.kind"`, `"lfo2.shape"` or `"delay.div"`. |
 | `value` | string | No |  |  | The name of the kind. Without it, the command shows the list. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1399,7 +1399,7 @@ See also: [`drone.use`](cmd-labs.md#drone-use).
 ## drone.connect
 
 ```text
-drone.connect lfo=WHOLE to=TEXT [amt=NUMBER] [t=WHOLE]
+drone.connect lfo=WHOLE to=TEXT [amount=NUMBER] [track=WHOLE]
 ```
 
 Puts an LFO on a control.
@@ -1410,13 +1410,13 @@ Table: Arguments of drone.connect
 | --- | --- | --- | --- | --- | --- |
 | `lfo` | whole number | Yes |  |  | The LFO, 1 to 12. |
 | `to` | string | Yes |  |  | The control, by the name that `drone.set` uses. |
-| `amt` | number | No |  |  | How much, -100 to 100, as a share of the range of the control. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `amount` | number | No |  |  | How much, -100 to 100, as a share of the range of the control. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.connect lfo=6 to="v2.ratio" amt=20
+drone.connect lfo=6 to="v2.ratio" amount=20
 ```
 
 ```result
@@ -1428,7 +1428,7 @@ See also: [`drone.disconnect`](cmd-labs.md#drone-disconnect), [`drone.set`](cmd-
 ## drone.disconnect
 
 ```text
-drone.disconnect lfo=WHOLE to=TEXT [t=WHOLE]
+drone.disconnect lfo=WHOLE to=TEXT [track=WHOLE]
 ```
 
 Takes an LFO off a control.
@@ -1439,7 +1439,7 @@ Table: Arguments of drone.disconnect
 | --- | --- | --- | --- | --- | --- |
 | `lfo` | whole number | Yes |  |  | The LFO, 1 to 12. |
 | `to` | string | Yes |  |  | The control that it moves. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: an LFO on that control. Changes: the song's drone, or the one on track `t`.
 
@@ -1457,7 +1457,7 @@ See also: [`drone.connect`](cmd-labs.md#drone-connect).
 ## drone.example
 
 ```text
-drone.example [value=TEXT|WHOLE] [t=WHOLE]
+drone.example [value=TEXT|WHOLE] [track=WHOLE]
 ```
 
 Puts the four voices on one of the examples of the tuning.
@@ -1467,7 +1467,7 @@ Table: Arguments of drone.example
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string or whole number | No |  |  | The example, by its name or its number, counted from 1. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1509,7 +1509,7 @@ See also: [`drone.save`](cmd-labs.md#drone-save).
 ## drone.go
 
 ```text
-drone.go [value=TEXT] [t=WHOLE]
+drone.go [value=TEXT] [track=WHOLE]
 ```
 
 Starts a slow move to a stored sound.
@@ -1519,7 +1519,7 @@ Table: Arguments of drone.go
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | No |  |  | The place that has the sound: `"A"`, `"B"`, `"C"` or `"D"`. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a sound stored there. Changes: the song's drone, or the one on track `t`.
 
@@ -1545,7 +1545,7 @@ See also: [`drone.store`](cmd-labs.md#drone-store), [`drone.hold`](cmd-labs.md#d
 ## drone.hold
 
 ```text
-drone.hold [t=WHOLE]
+drone.hold [track=WHOLE]
 ```
 
 Holds the move where it is, or lets it go on.
@@ -1554,7 +1554,7 @@ Table: Arguments of drone.hold
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a move that is going on. Changes: the song's drone, or the one on track `t`.
 
@@ -1574,7 +1574,7 @@ See also: [`drone.go`](cmd-labs.md#drone-go).
 ## drone.insert
 
 ```text
-drone.insert type=TEXT [v=WHOLE] [t=WHOLE]
+drone.insert type=TEXT [voice=WHOLE] [track=WHOLE]
 ```
 
 Adds an effect to one voice, or to all of them.
@@ -1584,15 +1584,15 @@ Table: Arguments of drone.insert
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `type` | string | Yes |  |  | The effect, such as `"ENSEMBLE"` or `"PHASER"`. |
-| `v` | whole number | No |  |  | The voice, 1 to 4. Without it, the effect is for all the voices. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `voice` | whole number | No |  |  | The voice, 1 to 4. Without it, the effect is for all the voices. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
 > **Note:** There is room for eight effects of the voices, and for eight for all.
 
 ```spl alone
-drone.insert type="ENSEMBLE" v=2
+drone.insert type="ENSEMBLE" voice=2
 ```
 
 ```result
@@ -1647,7 +1647,7 @@ See also: [`drone.save`](cmd-labs.md#drone-save), [`drone.use`](cmd-labs.md#dron
 ## drone.out
 
 ```text
-drone.out from=TEXT amt=NUMBER [t=WHOLE]
+drone.out from=TEXT amount=NUMBER [track=WHOLE]
 ```
 
 Sets how much of a thing goes straight out. The rest of its way stays.
@@ -1657,13 +1657,13 @@ Table: Arguments of drone.out
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `from` | string | Yes |  |  | A voice, the feedback, an effect, a place or the bank. |
-| `amt` | number | Yes |  |  | How much, 0 to 100. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `amount` | number | Yes |  |  | How much, 0 to 100. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.out from="fb" amt=30
+drone.out from="fb" amount=30
 ```
 
 ```result
@@ -1675,7 +1675,7 @@ See also: [`drone.wire`](cmd-labs.md#drone-wire).
 ## drone.peg
 
 ```text
-drone.peg v=WHOLE hole=WHOLE [high=NUMBER] [t=WHOLE]
+drone.peg voice=WHOLE hole=WHOLE [high=NUMBER] [track=WHOLE]
 ```
 
 Puts a peg in a hole of the wheel of a voice, or takes it out.
@@ -1684,16 +1684,16 @@ Table: Arguments of drone.peg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  | The voice, 1 to 4. |
+| `voice` | whole number | Yes |  |  | The voice, 1 to 4. |
 | `hole` | whole number | Yes |  |  | The hole, counted from 1. |
 | `high` | number | No |  |  | The height of the peg, 0 to 100. With damper weight at 0 this sets how far the voice opens. Without it, the peg goes in or comes out. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.peg v=1 hole=1
-drone.peg v=1 hole=3 high=60
+drone.peg voice=1 hole=1
+drone.peg voice=1 hole=3 high=60
 ```
 
 ```result
@@ -1719,7 +1719,7 @@ See also: [`drone.stop`](cmd-labs.md#drone-stop), [`drone.keep`](cmd-labs.md#dro
 ## drone.put
 
 ```text
-drone.put value=MAP [t=WHOLE]
+drone.put value=MAP [track=WHOLE]
 ```
 
 Sets everything about the drone at once.
@@ -1729,7 +1729,7 @@ Table: Arguments of drone.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1746,7 +1746,7 @@ See also: [`drone.use`](cmd-labs.md#drone-use), [`drone.clear`](cmd-labs.md#dron
 ## drone.remove
 
 ```text
-drone.remove k=WHOLE [t=WHOLE]
+drone.remove effect=WHOLE [track=WHOLE]
 ```
 
 Takes an effect out. The sound that went to it goes to the next place.
@@ -1755,14 +1755,14 @@ Table: Arguments of drone.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The effect: 1 to 8 belong to the voices, and 9 to 16 are for all. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `effect` | whole number | Yes |  |  | The effect: 1 to 8 belong to the voices, and 9 to 16 are for all. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: an effect at that number. Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.insert type="PHASER" v=1
-drone.remove k=1
+drone.insert type="PHASER" voice=1
+drone.remove effect=1
 ```
 
 ```result
@@ -1795,7 +1795,7 @@ See also: [`drone.load`](cmd-labs.md#drone-load), [`drone.forget`](cmd-labs.md#d
 ## drone.set
 
 ```text
-drone.set control=TEXT [t=WHOLE] value=NUMBER
+drone.set control=TEXT [track=WHOLE] value=NUMBER
 ```
 
 Puts one control of the drone at a value. For LFOs 1 to 12, `lfo2.wheel` selects peg wheel 1 to 4. The value 0 lets go of the wheel. The value of `lfo2.over` sets the number of LFO cycles from 1 to 8. `lfo2.under` sets how many wheel turns they take, from 1 to 8. For example, 5 over 7 brings the two back together every seven turns. Setting `lfo2.rate` frees it from both clocks. `pulse.follower` sets the weight of the four dampers from 0 to 100. At 0 each peg opens its voice directly. A heavy damper can fly off a high peg and land late. With two or more dampers down, `pulse.bar` goes from −100 to 100. At a positive value each peg lifts all engaged dampers, its own included. At a negative value it closes them. At 0 the dampers move independently.
@@ -1805,7 +1805,7 @@ Table: Arguments of drone.set
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `control` | string | Yes |  |  | The control by name, such as `"v1.level"`, `"f3.tune"`, `"lfo2.rate"`, `"space"` or `"travel.time"`. A feedback line is `"v1>f3"`, and a cord is `"v1:i9"`. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 | `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
 
 Changes: the song's drone, or the one on track `t`.
@@ -1846,7 +1846,7 @@ See also: [`drone.keep`](cmd-labs.md#drone-keep).
 ## drone.stay
 
 ```text
-drone.stay [t=WHOLE]
+drone.stay [track=WHOLE]
 ```
 
 Ends the move and keeps the sound as it is now.
@@ -1855,7 +1855,7 @@ Table: Arguments of drone.stay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a move that is going on. Changes: the song's drone, or the one on track `t`.
 
@@ -1893,7 +1893,7 @@ See also: [`drone.play`](cmd-labs.md#drone-play).
 ## drone.store
 
 ```text
-drone.store [value=TEXT] [t=WHOLE]
+drone.store [value=TEXT] [track=WHOLE]
 ```
 
 Stores the sound as it is now in one of four places.
@@ -1903,7 +1903,7 @@ Table: Arguments of drone.store
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | No |  |  | The place: `"A"`, `"B"`, `"C"` or `"D"`. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1920,7 +1920,7 @@ See also: [`drone.go`](cmd-labs.md#drone-go).
 ## drone.tie
 
 ```text
-drone.tie from=TEXT to=TEXT [amt=NUMBER] [t=WHOLE]
+drone.tie from=TEXT to=TEXT [amount=NUMBER] [track=WHOLE]
 ```
 
 Draws a line in the feedback circle, from one voice or module to another.
@@ -1931,13 +1931,13 @@ Table: Arguments of drone.tie
 | --- | --- | --- | --- | --- | --- |
 | `from` | string | Yes |  |  | Where the sound comes from: `"v1"` to `"v4"` or `"f1"` to `"f8"`. |
 | `to` | string | Yes |  |  | Where the sound goes. It can be the same one. |
-| `amt` | number | No |  |  | How much, 0 to 100. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `amount` | number | No |  |  | How much, 0 to 100. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.tie from="v1" to="f3" amt=40
+drone.tie from="v1" to="f3" amount=40
 ```
 
 ```result
@@ -1949,7 +1949,7 @@ See also: [`drone.untie`](cmd-labs.md#drone-untie), [`drone.wire`](cmd-labs.md#d
 ## drone.tuning
 
 ```text
-drone.tuning [value=TEXT] [t=WHOLE]
+drone.tuning [value=TEXT] [track=WHOLE]
 ```
 
 Chooses the pitches that the voices can stand on. Each voice goes to the nearest one.
@@ -1959,7 +1959,7 @@ Table: Arguments of drone.tuning
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | No |  |  | The tuning, such as `"just"`, `"et12"`, `"slendro"` or `"welltuned"`. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1976,7 +1976,7 @@ See also: [`drone.example`](cmd-labs.md#drone-example), [`drone.set`](cmd-labs.m
 ## drone.untie
 
 ```text
-drone.untie from=TEXT to=TEXT [t=WHOLE]
+drone.untie from=TEXT to=TEXT [track=WHOLE]
 ```
 
 Takes a feedback line away, and the LFOs that moved it.
@@ -1987,7 +1987,7 @@ Table: Arguments of drone.untie
 | --- | --- | --- | --- | --- | --- |
 | `from` | string | Yes |  |  | Where the line starts. |
 | `to` | string | Yes |  |  | Where the line ends. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a line between the two. Changes: the song's drone, or the one on track `t`.
 
@@ -2005,7 +2005,7 @@ See also: [`drone.tie`](cmd-labs.md#drone-tie).
 ## drone.unwire
 
 ```text
-drone.unwire from=TEXT to=TEXT [t=WHOLE]
+drone.unwire from=TEXT to=TEXT [track=WHOLE]
 ```
 
 Takes a cord away. A thing with no cord goes to its usual place.
@@ -2016,7 +2016,7 @@ Table: Arguments of drone.unwire
 | --- | --- | --- | --- | --- | --- |
 | `from` | string | Yes |  |  | Where the cord starts. |
 | `to` | string | Yes |  |  | Where the cord ends. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a cord between the two. Changes: the song's drone, or the one on track `t`.
 
@@ -2034,7 +2034,7 @@ See also: [`drone.wire`](cmd-labs.md#drone-wire).
 ## drone.use
 
 ```text
-drone.use [value=TEXT] [t=WHOLE]
+drone.use [value=TEXT] [track=WHOLE]
 ```
 
 Starts from one of the drones in the list. The sounds stored as A to D stay.
@@ -2044,7 +2044,7 @@ Table: Arguments of drone.use
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | No |  |  | The name of the drone, such as `"tanpura"`, `"glass"` or `"hurdy"`. Without it, the command shows the list. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -2061,7 +2061,7 @@ See also: [`drone.set`](cmd-labs.md#drone-set), [`drone.tuning`](cmd-labs.md#dro
 ## drone.wire
 
 ```text
-drone.wire from=TEXT to=TEXT [amt=NUMBER] [t=WHOLE]
+drone.wire from=TEXT to=TEXT [amount=NUMBER] [track=WHOLE]
 ```
 
 Draws a cord from a voice, an effect or the filter bank to another place.
@@ -2072,13 +2072,13 @@ Table: Arguments of drone.wire
 | --- | --- | --- | --- | --- | --- |
 | `from` | string | Yes |  |  | A voice (`"v1"`), the feedback (`"fb"`), an effect (`"i9"`), a voice in its place (`"p1"`) or `"bank"`. |
 | `to` | string | Yes |  |  | An effect, a place, `"bank"` or `"out"`. |
-| `amt` | number | No |  |  | How much, 0 to 100. |
-| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `amount` | number | No |  |  | How much, 0 to 100. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.wire from="fb" to="bank" amt=50
+drone.wire from="fb" to="bank" amount=50
 ```
 
 ```result
@@ -2337,7 +2337,7 @@ See also: [`filmLab.mark`](cmd-labs.md#filmlab-mark).
 ## fork.chord
 
 ```text
-fork.chord cents=LIST [to=LIST] [l=NUMBER]
+fork.chord cents=LIST [to=LIST] [length=NUMBER]
 ```
 
 Writes a chord at the start of the pattern of one track or several. Each note takes the nearest key and bends to its exact place.
@@ -2348,7 +2348,7 @@ Table: Arguments of fork.chord
 | --- | --- | --- | --- | --- | --- |
 | `cents` | list | Yes |  |  | The notes, in cents above middle C. 0 is middle C itself. |
 | `to` | list | No |  |  | A list of tracks, counted from 0. Without it, the selected one. |
-| `l` | number | No |  |  | How long the notes are, in steps. Without it, the whole pattern. |
+| `length` | number | No |  |  | How long the notes are, in steps. Without it, the whole pattern. |
 
 Needs: a track with pitched notes. Changes: the notes at the pattern's first step.
 
@@ -2365,7 +2365,7 @@ See also: [`fork.scale`](cmd-labs.md#fork-scale).
 ## fork.scale
 
 ```text
-fork.scale [cents=LIST] [period=NUMBER] [where=TEXT] [t=WHOLE] [part=TEXT] [weak=TRUE] [name=TEXT]
+fork.scale [cents=LIST] [period=NUMBER] [where=TEXT] [track=WHOLE] [part=TEXT] [weak=TRUE] [name=TEXT]
 ```
 
 Writes the notes that suit a sound as the tuning of the song or of one track. Without `cents` they are a fork's own.
@@ -2377,7 +2377,7 @@ Table: Arguments of fork.scale
 | `cents` | list | No |  |  | Rising distances from the first note, in cents. The first note, 0, is left out. |
 | `period` | number | No |  |  | Where the scale begins again, in cents. Without it, 1200. |
 | `where` | string | No |  |  | `song` or `track`. Without it, the song. |
-| `t` | whole number | No |  |  | The track to tune, counted from 0. Without it, the selected one. With no `cents`, also the fork that is measured. |
+| `track` | whole number | No |  |  | The track to tune, counted from 0. Without it, the selected one. With no `cents`, also the fork that is measured. |
 | `part` | string | No |  |  | `tap` or `ring`: which part of a fork's sound the notes suit. Without it, the ring. |
 | `weak` | true or false | No |  |  | `true` takes a fork's weak notes too. |
 | `name` | string | No |  |  | A word for the tuning's name, after FORK. |
@@ -2397,7 +2397,7 @@ See also: [`fork.chord`](cmd-labs.md#fork-chord), [`tuning.set`](cmd-track.md#tu
 ## fork.set
 
 ```text
-fork.set key=TEXT value=NUMBER [t=WHOLE]
+fork.set key=TEXT value=NUMBER [track=WHOLE]
 ```
 
 Changes one setting of a fork. The tuning of its track follows, unless somebody put another tuning there.
@@ -2408,7 +2408,7 @@ Table: Arguments of fork.set
 | --- | --- | --- | --- | --- | --- |
 | `key` | string | Yes |  |  | `tine1` to `tine4` (millimetres, 36 to 70), `ring` (seconds, 0.2 to 8) or `hard` (percent). |
 | `value` | number | Yes |  |  | The value, in the setting's own unit. |
-| `t` | whole number | No |  |  | The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork. |
+| `track` | whole number | No |  |  | The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork. |
 
 Needs: a fork. Changes: the fork's sound and the tuning of its track.
 
@@ -2429,7 +2429,7 @@ See also: [`fork.use`](cmd-labs.md#fork-use).
 ## fork.use
 
 ```text
-fork.use [preset=TEXT] [t=WHOLE] [fresh=TRUE]
+fork.use [preset=TEXT] [track=WHOLE] [fresh=TRUE]
 ```
 
 Puts a fork on a track of its own, tuned to the notes that suit it, or changes the fork there is.
@@ -2439,7 +2439,7 @@ Table: Arguments of fork.use
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `preset` | string | No |  |  | `dinner`, `salad`, `carving`, `bent` or `toy`. |
-| `t` | whole number | No |  |  | The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork. |
+| `track` | whole number | No |  |  | The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork. |
 | `fresh` | true or false | No |  |  | `true` adds another fork. |
 
 Needs: room for a track, for a new fork. Changes: the fork's sound and the tuning of its track.
@@ -2760,7 +2760,7 @@ See also: [`graphical.put`](cmd-labs.md#graphical-put).
 ## graphical.discs
 
 ```text
-graphical.discs [to=WHOLE] [t=WHOLE]
+graphical.discs [to=WHOLE] [track=WHOLE]
 ```
 
 Puts sixteen turning discs in the film, one for each row of the picture.
@@ -2770,7 +2770,7 @@ Table: Arguments of graphical.discs
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `to` | whole number | No |  |  | The scene that gets the clip, counted from 1. 1 if left out. |
-| `t` | whole number | No |  |  | The track whose notes make the discs glow, counted from 0. |
+| `track` | whole number | No |  |  | The track whose notes make the discs glow, counted from 0. |
 
 Needs: a browser. Changes: the film.
 
@@ -2781,7 +2781,7 @@ See also: [`newSchool.plug`](cmd-labs.md#newschool-plug).
 ## graphical.keep
 
 ```text
-graphical.keep [t=WHOLE]
+graphical.keep [track=WHOLE]
 ```
 
 Puts the picture on a track, as a new pattern of two bars. A harmonic goes to the nearest key.
@@ -2790,12 +2790,12 @@ Table: Arguments of graphical.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
 
 Needs: a mark on the picture. Changes: the patterns of the track.
 
 ```spl alone
-graphical.keep t=2
+graphical.keep track=2
 ```
 
 ```result
@@ -2904,7 +2904,7 @@ See also: [`graphical.cell`](cmd-labs.md#graphical-cell).
 ## hand.lane
 
 ```text
-hand.lane [dst=TEXT] [what=TEXT] [to=WHOLE] [p=WHOLE] [t=WHOLE]
+hand.lane [target=TEXT] [what=TEXT] [to=WHOLE] [pattern=WHOLE] [track=WHOLE]
 ```
 
 Writes the stroke as an automation lane that goes round in the board's own length.
@@ -2913,17 +2913,17 @@ Table: Arguments of hand.lane
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dst` | string | No |  |  | What the lane moves, such as `CUTOFF` or `LEVEL`. Without it, `CUTOFF`. |
+| `target` | string | No |  |  | What the lane moves, such as `CUTOFF` or `LEVEL`. Without it, `CUTOFF`. |
 | `what` | string | No |  |  | `height`, `press`, `speed` or `place`. Without it, `height`. |
 | `to` | whole number | No |  |  | The track that gets the lane, counted from 0. Without it, the selected one. |
-| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
-| `t` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `track` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
 
 Needs: a board with something on it. Changes: one lane of the pattern.
 
 ```spl alone
 hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]]
-hand.lane to=2 dst="CUTOFF" what="height"
+hand.lane to=2 target="CUTOFF" what="height"
 ```
 
 ```result
@@ -2935,7 +2935,7 @@ See also: [`hand.notes`](cmd-labs.md#hand-notes).
 ## hand.notes
 
 ```text
-hand.notes [to=WHOLE] [pad=WHOLE] [p=WHOLE] [t=WHOLE]
+hand.notes [to=WHOLE] [pad=WHOLE] [pattern=WHOLE] [track=WHOLE]
 ```
 
 Writes the places where the chalk lands as notes of a drum track, each as early or late as it was.
@@ -2946,8 +2946,8 @@ Table: Arguments of hand.notes
 | --- | --- | --- | --- | --- | --- |
 | `to` | whole number | No |  |  | The drum track, counted from 0. Without it, the selected track if it is one, else the first. |
 | `pad` | whole number | No |  |  | The pad, counted from 0. Without it, the first hat or shaker. |
-| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
-| `t` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `track` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
 
 Needs: a board with something on it, and a drum track. Changes: the pad's notes in the pattern. A pattern shorter than the writing is repeated until it is as long.
 
@@ -2965,7 +2965,7 @@ See also: [`hand.lane`](cmd-labs.md#hand-lane).
 ## hand.set
 
 ```text
-hand.set key=TEXT value=NUMBER [t=WHOLE]
+hand.set key=TEXT value=NUMBER [track=WHOLE]
 ```
 
 Changes one setting of a board.
@@ -2976,7 +2976,7 @@ Table: Arguments of hand.set
 | --- | --- | --- | --- | --- | --- |
 | `key` | string | Yes |  |  | `tool` (0 chalk, 1 pencil, 2 marker), `board` (0 slate, 1 paper, 2 glass), `angle` (degrees), `weight`, `squeal`, `taps` and `ruler` (percent), `size` (times), `level` (dB), `dots` (0 by hand, then 1 to 5 for more in a beat) or `beats`. |
 | `value` | number | Yes |  |  | The value, in the setting's own unit. |
-| `t` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
+| `track` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
 
 Needs: a board. Changes: the settings of the board's insert.
 
@@ -2994,7 +2994,7 @@ See also: [`hand.use`](cmd-labs.md#hand-use).
 ## hand.use
 
 ```text
-hand.use [preset=TEXT] [t=WHOLE] [fresh=TRUE]
+hand.use [preset=TEXT] [track=WHOLE] [fresh=TRUE]
 ```
 
 Puts up a board on a track of its own, or gives the one there is another chalk.
@@ -3004,7 +3004,7 @@ Table: Arguments of hand.use
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `preset` | string | No |  |  | `chalk`, `shaker`, `tops`, `dotted` or `bird`. What is written stays. An empty board gets an example. |
-| `t` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
+| `track` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
 | `fresh` | true or false | No |  |  | `true` puts up another board. |
 
 Needs: room for a track, for a new board. Changes: the tracks, and the board's program and settings.
@@ -3024,7 +3024,7 @@ See also: [`hand.write`](cmd-labs.md#hand-write), [`hand.set`](cmd-labs.md#hand-
 ## hand.wipe
 
 ```text
-hand.wipe [t=WHOLE]
+hand.wipe [track=WHOLE]
 ```
 
 Wipes the board. An empty board is off and costs nothing.
@@ -3033,7 +3033,7 @@ Table: Arguments of hand.wipe
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
+| `track` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
 
 Needs: a board with something on it. Changes: the board's drawing.
 
@@ -3053,7 +3053,7 @@ See also: [`hand.write`](cmd-labs.md#hand-write).
 ## hand.write
 
 ```text
-hand.write strokes=LIST [beats=WHOLE] [fresh=TRUE] [t=WHOLE]
+hand.write strokes=LIST [beats=WHOLE] [fresh=TRUE] [track=WHOLE]
 ```
 
 Writes strokes on the board, after those that are there. The board goes round in whole beats.
@@ -3065,7 +3065,7 @@ Table: Arguments of hand.write
 | `strokes` | list | Yes |  |  | A list of strokes. Each is a flat list of whole numbers, four for a point: across (0 to 1000), down (0 to 1600), pressure (0 to 100) and time in milliseconds. |
 | `beats` | whole number | No |  |  | How many beats it takes to go round, 1 to 32. Without it, the nearest of 1, 2, 4, 8, 16 and 32. |
 | `fresh` | true or false | No |  |  | `true` writes on another board. |
-| `t` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
+| `track` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
 
 Needs: room for a track, for a new board. Changes: the board's drawing and its length.
 
@@ -3209,7 +3209,7 @@ See also: [`life.set`](cmd-labs.md#life-set), [`life.play`](cmd-labs.md#life-pla
 ## life.keep
 
 ```text
-life.keep [t=WHOLE] [as=TEXT]
+life.keep [track=WHOLE] [as=TEXT]
 ```
 
 Puts the picture on a track, in a new pattern.
@@ -3218,14 +3218,14 @@ Table: Arguments of life.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
 | `as` | string | No |  |  | `"SUB"` for a LIFE Sub that goes on growing as the song plays, or `"NOTES"` for this picture as notes. `"SUB"` if left out. |
 
 Needs: a track that can have an instrument. Changes: the patterns of the track.
 
 ```spl alone
 life.shape value="GLIDER"
-life.keep t=2
+life.keep track=2
 ```
 
 ```result
@@ -3238,7 +3238,7 @@ See also: [`sub.life`](cmd-select.md#sub-life), [`graphical.keep`](cmd-labs.md#g
 ## life.play
 
 ```text
-life.play [t=WHOLE]
+life.play [track=WHOLE]
 ```
 
 Plays the picture round and round on a track.
@@ -3247,14 +3247,14 @@ Table: Arguments of life.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
 
 Needs: a track that can have an instrument.
 
 > **Note:** If `auto` is on, a new picture comes each time round.
 
 ```spl alone
-life.play t=2
+life.play track=2
 life.stop
 ```
 
@@ -3378,7 +3378,7 @@ Stops the picture.
 Needs: the picture playing. Changes: the picture of Life Lab: it stays at the one it came to.
 
 ```spl alone
-life.play t=2
+life.play track=2
 life.stop
 ```
 
@@ -3441,7 +3441,7 @@ See also: [`mishear.line`](cmd-labs.md#mishear-line).
 ## mishear.keep
 
 ```text
-mishear.keep who=TEXT [t=WHOLE] [p=WHOLE] [line=TEXT] [seed=WHOLE]
+mishear.keep who=TEXT [track=WHOLE] [pattern=WHOLE] [line=TEXT] [seed=WHOLE]
 ```
 
 Writes one player's version into the pattern, in place of the notes that were there. One undo brings them back.
@@ -3451,8 +3451,8 @@ Table: Arguments of mishear.keep
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `who` | string | Yes |  |  | The player: `pell`, `moss`, `abbott`, `fitch` or `colin`. They have to be in the line. |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
-| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
 | `line` | string | No |  |  | Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`. Without it, the line of the song. |
 | `seed` | whole number | No |  |  | The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the hearing of the song. |
 
@@ -3461,9 +3461,9 @@ Needs: a track with pitched notes. Changes: the notes of the pattern.
 Errors: Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.
 
 ```spl alone
-track.select t=2
-note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]
-mishear.keep t=2 who="pell" line="usual" seed=7
+track.select track=2
+note.add notes=[[0, "C4", 4], [4, "G4", 4]]
+mishear.keep track=2 who="pell" line="usual" seed=7
 ```
 
 ```result
@@ -3475,7 +3475,7 @@ See also: [`mishear.keepAll`](cmd-labs.md#mishear-keepall).
 ## mishear.keepAll
 
 ```text
-mishear.keepAll [t=WHOLE] [p=WHOLE] [line=TEXT] [seed=WHOLE]
+mishear.keepAll [track=WHOLE] [pattern=WHOLE] [line=TEXT] [seed=WHOLE]
 ```
 
 Adds every player's version to the track as a new pattern, in the order of the line. One undo removes them all.
@@ -3484,8 +3484,8 @@ Table: Arguments of mishear.keepAll
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
-| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
 | `line` | string | No |  |  | Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`. Without it, the line of the song. |
 | `seed` | whole number | No |  |  | The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the hearing of the song. |
 
@@ -3494,9 +3494,9 @@ Needs: a track with pitched notes, and room for the new patterns. Changes: the p
 Errors: Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.
 
 ```spl alone
-track.select t=2
-note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]
-mishear.keepAll t=2 line="word" seed=7
+track.select track=2
+note.add notes=[[0, "C4", 4], [4, "G4", 4]]
+mishear.keepAll track=2 line="word" seed=7
 ```
 
 ```result
@@ -3561,7 +3561,7 @@ See also: [`mishear.line`](cmd-labs.md#mishear-line).
 ## newSchool.move
 
 ```text
-newSchool.move i=WHOLE id=ANY k=WHOLE [track=WHOLE] [signal=TEXT] [port=TEXT] [amount=WHOLE]
+newSchool.move slot=WHOLE id=ANY cable=WHOLE [track=WHOLE] [signal=TEXT] [port=TEXT] [amount=WHOLE]
 ```
 
 Changes one cable: its track, its signal, its socket or its amount.
@@ -3570,9 +3570,9 @@ Table: Arguments of newSchool.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `slot` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, or its place from the back, counted from 0. |
-| `k` | whole number | Yes |  |  | The cable, counted from 0. |
+| `cable` | whole number | Yes |  |  | The cable, counted from 0. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `signal` | string | No |  |  | `"GATE"`, `"PITCH"`, `"VELOCITY"`, `"FALL"` (the decay of a note) or `"LFO"` (a sine on the beat). |
 | `port` | string | No |  |  | `"GATE"`, `"SCALE"`, `"TURN"`, `"GLOW"`, `"SCAN"`, or `"RATE"` for the frame of a clip. |
@@ -3583,8 +3583,8 @@ Needs: a cable on the thing. Changes: the film.
 ```spl alone
 let ring = {id: "ring", kind: "RING", name: "Ring", layer: 0}
 song.edit ops=[{op: "set", path: ["film"], value: {scenes: [{id: "s1", name: "RING", bars: 4, bg: "#050914", objects: [ring]}]}}]
-newSchool.plug i=0 id="ring" track=1 signal="PITCH" port="SCALE" amount=80
-newSchool.move i=0 id="ring" k=0 port="GLOW" amount=40
+newSchool.plug slot=0 id="ring" track=1 signal="PITCH" port="SCALE" amount=80
+newSchool.move slot=0 id="ring" cable=0 port="GLOW" amount=40
 ```
 
 ```result
@@ -3596,7 +3596,7 @@ See also: [`newSchool.plug`](cmd-labs.md#newschool-plug).
 ## newSchool.plug
 
 ```text
-newSchool.plug i=WHOLE id=ANY track=WHOLE signal=TEXT port=TEXT [amount=WHOLE]
+newSchool.plug slot=WHOLE id=ANY track=WHOLE signal=TEXT port=TEXT [amount=WHOLE]
 ```
 
 Joins a signal of a track to a socket of a thing in the film. The notes of the track then move the picture.
@@ -3605,7 +3605,7 @@ Table: Arguments of newSchool.plug
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `slot` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, or its place from the back, counted from 0. |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `signal` | string | Yes |  |  | `"GATE"`, `"PITCH"`, `"VELOCITY"`, `"FALL"` (the decay of a note) or `"LFO"` (a sine on the beat). |
@@ -3617,7 +3617,7 @@ Needs: a thing in the film with fewer than six cables. Changes: the film.
 ```spl alone
 let ring = {id: "ring", kind: "RING", name: "Ring", layer: 0}
 song.edit ops=[{op: "set", path: ["film"], value: {scenes: [{id: "s1", name: "RING", bars: 4, bg: "#050914", objects: [ring]}]}}]
-newSchool.plug i=0 id="ring" track=1 signal="PITCH" port="SCALE" amount=80
+newSchool.plug slot=0 id="ring" track=1 signal="PITCH" port="SCALE" amount=80
 ```
 
 ```result
@@ -3629,7 +3629,7 @@ See also: [`newSchool.move`](cmd-labs.md#newschool-move), [`newSchool.unplug`](c
 ## newSchool.unplug
 
 ```text
-newSchool.unplug i=WHOLE id=ANY [k=WHOLE]
+newSchool.unplug slot=WHOLE id=ANY [cable=WHOLE]
 ```
 
 Takes one cable off a thing, or all of them.
@@ -3638,17 +3638,17 @@ Table: Arguments of newSchool.unplug
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `slot` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, or its place from the back, counted from 0. |
-| `k` | whole number | No |  |  | The cable, counted from 0. Without it, all of them. |
+| `cable` | whole number | No |  |  | The cable, counted from 0. Without it, all of them. |
 
 Needs: a cable on the thing. Changes: the film.
 
 ```spl alone
 let ring = {id: "ring", kind: "RING", name: "Ring", layer: 0}
 song.edit ops=[{op: "set", path: ["film"], value: {scenes: [{id: "s1", name: "RING", bars: 4, bg: "#050914", objects: [ring]}]}}]
-newSchool.plug i=0 id="ring" track=1 signal="PITCH" port="SCALE" amount=80
-newSchool.unplug i=0 id="ring"
+newSchool.plug slot=0 id="ring" track=1 signal="PITCH" port="SCALE" amount=80
+newSchool.unplug slot=0 id="ring"
 ```
 
 ```result
@@ -3892,7 +3892,7 @@ See also: [`stoats.keep`](cmd-labs.md#stoats-keep), [`game.make`](cmd-labs.md#ga
 ## stoats.put
 
 ```text
-stoats.put cells=LIST [t=WHOLE] [p=WHOLE]
+stoats.put cells=LIST [track=WHOLE] [pattern=WHOLE]
 ```
 
 Changes hits on the paths of a drum pattern. What a note has that a path cannot show stays on the note.
@@ -3902,15 +3902,15 @@ Table: Arguments of stoats.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `cells` | list | Yes |  |  | The changes: a list of `[pad, step, mark]`. The marks are those of [a path](../spl-games.md#paths): `"x"`, `"X"`, `"o"`, `"x3"`, `"x?50"`, `"."` for nothing and `"/"` to end the path there. |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
-| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
 
 Needs: a drum track. Changes: the notes of the pattern and the lengths of its pads.
 
 Errors: Refused past the end of a path.
 
 ```spl alone
-track.select t=0
+track.select track=0
 stoats.put cells=[[0, 0, "X"], [0, 4, "x"], [2, 6, "o3"]]
 ```
 
@@ -3923,7 +3923,7 @@ See also: [`stoats.row`](cmd-labs.md#stoats-row), [`drum.hit`](cmd-drum.md#drum-
 ## stoats.row
 
 ```text
-stoats.row pad=WHOLE row=TEXT [t=WHOLE] [p=WHOLE]
+stoats.row pad=WHOLE row=TEXT [track=WHOLE] [pattern=WHOLE]
 ```
 
 Writes the whole path of one drum. A path shorter than the pattern goes round, or has its own length when it ends in a burrow.
@@ -3934,13 +3934,13 @@ Table: Arguments of stoats.row
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, counted from 0. |
 | `row` | string | Yes |  |  | The path, such as `"x...x..."`. A `/` at the end makes the path that long. |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
-| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
 
 Needs: a drum track. Changes: the notes of the pad and its length.
 
 ```spl alone
-track.select t=0
+track.select track=0
 stoats.row pad=2 row="x.o|"
 ```
 
@@ -3954,7 +3954,7 @@ See also: [`stoats.put`](cmd-labs.md#stoats-put), [`drum.length`](cmd-drum.md#dr
 ## stoats.shuffle
 
 ```text
-stoats.shuffle value=WHOLE [t=WHOLE]
+stoats.shuffle value=WHOLE [track=WHOLE]
 ```
 
 Sets how late every second sixteenth of the drum track is.
@@ -3964,12 +3964,12 @@ Table: Arguments of stoats.shuffle
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes | 0 to 100 |  | The shuffle. |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a drum track. Changes: the track's shuffle.
 
 ```spl alone
-track.select t=0
+track.select track=0
 stoats.shuffle value=40
 ```
 
@@ -4056,7 +4056,7 @@ See also: [`synthbook.hear`](cmd-labs.md#synthbook-hear).
 ## synthbook.keep
 
 ```text
-synthbook.keep [t=WHOLE] [riff=TRUE]
+synthbook.keep [track=WHOLE] [riff=TRUE]
 ```
 
 Puts the rack of the open page on a track, and its riff in a pattern there when you ask for it.
@@ -4065,14 +4065,14 @@ Table: Arguments of synthbook.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the rack takes the place of the last page, or goes on the second track. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the rack takes the place of the last page, or goes on the second track. |
 | `riff` | true or false | No |  |  | `true`: the riff of the page, or its steps, as a new pattern. |
 
 Needs: a track that can have an instrument. Changes: the instrument of the track, and its patterns.
 
 ```spl alone
 synthbook.open value="solina"
-synthbook.keep t=1 riff=true
+synthbook.keep track=1 riff=true
 ```
 
 ```result
@@ -4080,7 +4080,7 @@ song.bpm: was 120, now 92
 song.tracks[1].mode: was 1, now 0
 song.tracks[1].patch.name: was "INIT", now "STRING ENSEMBLE"
 song.tracks[1].patch.filter: was 1, now 0
-and 15 more changes
+and 16 more changes
 ```
 
 See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.play`](cmd-labs.md#synthbook-play).
@@ -4088,7 +4088,7 @@ See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.play`](cmd
 ## synthbook.note
 
 ```text
-synthbook.note value=WHOLE [vel=WHOLE]
+synthbook.note value=WHOLE [velocity=WHOLE]
 ```
 
 Holds a key of the page in place of the last one.
@@ -4098,7 +4098,7 @@ Table: Arguments of synthbook.note
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes |  |  | The note, 0 to 127. 60 is middle C. |
-| `vel` | whole number | No |  |  | How hard, 1 to 127. |
+| `velocity` | whole number | No |  |  | How hard, 1 to 127. |
 
 Needs: a track that can have an instrument. Changes: the instrument of a track, when the rack is on none.
 
@@ -4446,7 +4446,7 @@ See also: [`west.put`](cmd-labs.md#west-put).
 ## west.keep
 
 ```text
-west.keep [t=WHOLE]
+west.keep [track=WHOLE]
 ```
 
 Puts the rack of the lab on a track, set as the lab is. From then on the lab turns the knobs of the rack.
@@ -4455,13 +4455,13 @@ Table: Arguments of west.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the rack stays on the track that it has, or goes on the third one. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the rack stays on the track that it has, or goes on the third one. |
 
 Needs: a track that can have an instrument. Changes: the instrument of the track.
 
 ```spl alone
 west.use value="uncertain"
-west.keep t=2
+west.keep track=2
 ```
 
 ```result
@@ -4469,7 +4469,7 @@ song.tracks[2].patch.name: was "INIT", now "WEST DISTRIBUTOR"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.gain: was 0, now 7
 song.tracks[2].patch.ops[0].wave: was 0, now 2
-and 11 more changes
+and 12 more changes
 ```
 
 See also: [`west.play`](cmd-labs.md#west-play), [`west.set`](cmd-labs.md#west-set).
@@ -4504,7 +4504,7 @@ See also: [`west.resetLeads`](cmd-labs.md#west-resetleads), [`west.pin`](cmd-lab
 ## west.note
 
 ```text
-west.note value=WHOLE [vel=WHOLE]
+west.note value=WHOLE [velocity=WHOLE]
 ```
 
 Holds another note in place of the last one.
@@ -4514,7 +4514,7 @@ Table: Arguments of west.note
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes |  |  | The note, 24 to 96. 60 is middle C. |
-| `vel` | whole number | No |  |  | How hard, 1 to 127. |
+| `velocity` | whole number | No |  |  | How hard, 1 to 127. |
 
 Needs: a track that can have an instrument. Changes: the instrument of a track, when the rack is on none.
 

@@ -15,7 +15,7 @@ module.exports = (H, assert) => {
       const tape=()=>A.inserts(M.song.tracks[0])[0];
       const old=tape().prog;
       assert.equal(A.inserts(M.song.tracks[1])[0].prog,old);
-      const result=await A.splRun('insert.duration t=0 slot=0 value=16');
+      const result=await A.splRun('insert.duration track=0 slot=0 value=16');
       assert(result.ok,result.error);
       assert.notEqual(tape().prog,old);
       assert.equal(A.tapeDuration({t:1,slot:0}),0);
@@ -76,7 +76,7 @@ module.exports = (H, assert) => {
     const start=V.clone(M.song);
     try {
       await C.exec('song.init',{},{confirmed:true});
-      const r=await A.splRun(['track.studio t=0 id="drone" preset="BRONZE SHADOW"','track.knob t=0 key="travel.store" value=1','track.knob t=0 key="v1.level" value=20','track.knob t=0 key="travel.store" value=2','track.knob t=0 key="weight" value=8','track.knob t=0 key="travel.time" value=600','track.knob t=0 key="travel.to" value=1'].join('\n'));
+      const r=await A.splRun(['track.studio track=0 id="drone" preset="BRONZE SHADOW"','track.knob track=0 key="travel.store" value=1','track.knob track=0 key="v1.level" value=20','track.knob track=0 key="travel.store" value=2','track.knob track=0 key="weight" value=8','track.knob track=0 key="travel.time" value=600','track.knob track=0 key="travel.to" value=1'].join('\n'));
       assert(r.ok,r.error); const s=M.song.tracks[0].host.state;
       assert.equal(s.travel.to,'A'); assert.equal(s.travel.secs,600); assert.equal(s.weight,8); assert.equal(s.travel.from.voices[0].level,20); assert.notEqual(s.voices[0].level,20);
       assert(!C.can('track.knob',{t:0,key:'nothing',value:1})); assert(!C.can('track.knob',{t:1,key:'level',value:1})); assert(!C.can('track.studio',{t:0,id:'nothing'}));

@@ -344,7 +344,7 @@ module.exports = (H, assert) => {
       assert.deepEqual(window.S88Schema.validate(M.song),[]);
       doc.undo();
       assert.deepEqual(M.song,old);
-      const script = 'mishear.keep t=5 p=0 who="pell" line="fitch pell colin" seed=9';
+      const script = 'mishear.keep track=5 pattern=0 who="pell" line="fitch pell colin" seed=9';
       assert((await window.S88Spl.run(script,A.splHost)).ok);
       assert.deepEqual(hook().notes,players[1].notes);
       doc.undo();

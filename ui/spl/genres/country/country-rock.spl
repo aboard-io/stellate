@@ -10,7 +10,7 @@ let genre = {
     bridge: [4, 4, 1, 1, {chord: 2, as: "minor"}, {chord: 2, as: "minor"}, 5, 5],
   },
   form: {
-    energy: "wave", 
+    energy: "wave",
     sections: [{role: "verse", name: "Guitars", bars: 4, with: ["drums", "bass", "chords", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture"]}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture"]}, {role: "bridge", name: "Middle", bars: 8, with: ["bass", "chords", "lead", "voice", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "tag", name: "Last chord", bars: 2}],
     key_change: -1,
   },

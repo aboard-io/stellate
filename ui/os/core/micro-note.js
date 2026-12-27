@@ -193,48 +193,48 @@
    */
   function compile(/** @type {MicroGraph} */ graph, /** @type {string} */ name) {
     const err = (/** @type {string} */ e) => ({ ok: false, error: e, prog: null });
-    if (!graph || !Array.isArray(graph.nodes)) return err('NO GRAPH');
+    if (!graph || !Array.isArray(graph.nodes)) return err('There is no graph');
     const nodes = new Map();
     for (const n of graph.nodes) {
-      if (!n || !NODES[n.type]) return err('A NODE OF NO KNOWN TYPE: ' + (n && n.type));
-      if (nodes.has(n.id)) return err('TWO NODES CALLED ' + n.id);
+      if (!n || !NODES[n.type]) return err('A node of no known type: ' + (n && n.type));
+      if (nodes.has(n.id)) return err('Two nodes called ' + n.id);
       nodes.set(n.id, n);
     }
     const ends = graph.nodes.filter(n => n.type === 'OUT' || n.type === 'MAKE');
-    if (ends.length !== 1) return err(ends.length ? 'ONE END AT MOST: OUT OR MAKE' : 'NO OUT');
+    if (ends.length !== 1) return err(ends.length ? 'One end at most: OUT or make' : 'There is no OUT');
     const end = ends[0], kind = end.type === 'MAKE' ? 'GEN' : 'REW';
     const feeds = new Map();
     for (const w of graph.wires || []) {
       const a = nodes.get(w.from), b = nodes.get(w.to);
-      if (!a || !b) return err('A CABLE TO NOWHERE');
+      if (!a || !b) return err('A cable to nowhere');
       const i = typeof w.in === 'number' ? w.in : NODES[b.type].ins.findIndex(q => q[0] === w.in);
-      if (i < 0 || i >= NODES[b.type].ins.length || !NODES[a.type].outs.length) return err('A CABLE TO NO SOCKET');
-      if (feeds.has(b.id + ':' + i)) return err('TWO CABLES INTO ' + b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase());
+      if (i < 0 || i >= NODES[b.type].ins.length || !NODES[a.type].outs.length) return err('A cable to no socket');
+      if (feeds.has(b.id + ':' + i)) return err('Two cables into ' + b.type + "'s " + NODES[b.type].ins[i][0]);
       feeds.set(b.id + ':' + i, a);
     }
     /** @type {MicroNode[]} */ const order = [];
     const state = new Map();
     const visit = (/** @type {MicroNode} */ n) => {
       if (state.get(n.id) === 2) return;
-      if (state.get(n.id) === 1) throw new Error('A LOOP: A NOTE CANNOT READ WHAT IT BECOMES');
+      if (state.get(n.id) === 1) throw new Error('A loop: a note cannot read what it becomes');
       state.set(n.id, 1);
       NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(n.id + ':' + i); if (f) visit(f); });
       state.set(n.id, 2); order.push(n);
     };
     try { visit(end); } catch (e) { return err(/** @type {Error} */ (e).message); }
-    if (kind === 'GEN') { const bad = order.find(n => NOTE_ONLY.includes(n.type)); if (bad) return err('MAKING NOTES, THERE IS NO NOTE GOING PAST: NO ' + bad.type); }
+    if (kind === 'GEN') { const bad = order.find(n => NOTE_ONLY.includes(n.type)); if (bad) return err('Making notes, there is no note going past: no ' + bad.type); }
     const P = (/** @type {MicroNode} */ n, /** @type {string} */ nm) => { const d = NODES[n.type].params.find(q => q[0] === nm); const v = n.p && n.p[nm] != null ? +n.p[nm] : d ? d[1] : 0; return Math.round(d ? clamp(v, d[2], d[3]) : v) | 0; };
     const uses = new Map();
     for (const n of order) NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(n.id + ':' + i); if (f) uses.set(f.id, (uses.get(f.id) || 0) + 1); });
     /** @type {number[][]} */ const nm = [];
     const free = Array.from({ length: REGS - 4 }, (_, i) => REGS - 1 - i); // (R4..R15; R0..R3 the note, set at the end)
     const regOf = new Map();
-    const take = () => { const r = free.pop(); if (r == null) throw new Error('TOO MANY VALUES AT ONCE: 12 AT MOST'); return r; };
+    const take = () => { const r = free.pop(); if (r == null) throw new Error('Too many values at once: 12 at most'); return r; };
     // (a value only the end reads is made in its own register, R0..R3: no move at the end)
     const endReg = new Map();
     NODES[end.type].ins.forEach((_, i) => { const f = feeds.get(end.id + ':' + i); if (f && i < 4 && uses.get(f.id) === 1) endReg.set(f.id, i); });
     const dest = (/** @type {MicroNode} */ n) => endReg.has(n.id) ? /** @type {number} */ (endReg.get(n.id)) : take();
-    const emit = (/** @type {string} */ op, /** @type {number} */ d, a = 0, b = 0, imm = 0) => { if (nm.length >= MAX) throw new Error('MORE THAN ' + MAX + ' STEPS'); nm.push([IDX[op], d, a, b, imm | 0]); };
+    const emit = (/** @type {string} */ op, /** @type {number} */ d, a = 0, b = 0, imm = 0) => { if (nm.length >= MAX) throw new Error('More than ' + MAX + ' steps'); nm.push([IDX[op], d, a, b, imm | 0]); };
     try {
       for (const n of order) {
         const T = n.type, temps = /** @type {number[]} */ ([]);

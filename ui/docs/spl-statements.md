@@ -32,7 +32,7 @@ A statement takes one line. [A line inside an open bracket](spl-lexical.md#conti
 `if`, `repeat`, `for`, `while` and `def` begin a block, and `end` on its own line ends it. Blocks can stand inside one another. Each `end` belongs to the last block that is still open.
 
 ```spl alone
-for i in range(2)
+for i in 0..2
   if i > 0
     say "again"
   else
@@ -54,7 +54,7 @@ repeat 4
 ```
 
 ```result
-Line 1: REPEAT WITHOUT END
+Line 1: This repeat has no end
 ```
 
 ```text wrong
@@ -63,7 +63,7 @@ end
 ```
 
 ```result
-Line 2: END WITH NOTHING TO END
+Line 2: This end has nothing to end
 ```
 
 ## Let
@@ -92,17 +92,8 @@ let tempo = 90
 ```
 
 ```result
-Line 2: TEMPO IS ALREADY A NAME: SET IT WITHOUT LET
+Line 2: tempo is already a name: set it without let
 ```
-
-Table: Errors of let
-
-| Message | Cause |
-| --- | --- |
-| `X IS ALREADY A NAME: SET IT WITHOUT LET` | The name was made before in this scope. |
-| `X IS A RESERVED WORD: PICK ANOTHER NAME` | The name belongs to the language. |
-| `LET WANTS A NAME` | What follows `let` is not a plain name, as in `let a.b = 1`. |
-| `LET WANTS =` | The sign `=` is missing. |
 
 ## Assignment
 
@@ -141,7 +132,7 @@ bar.accent.level = 1
 ```
 
 ```result
-Line 2: NOTHING AT ACCENT
+Line 2: There is nothing at accent
 ```
 
 ```text wrong
@@ -149,7 +140,7 @@ temp = 120
 ```
 
 ```result
-Line 1: NO NAME TEMP: LET MAKES ONE
+Line 1: There is no name temp. Make it with let
 ```
 
 `song` and `here` cannot be assigned, and neither can their parts. The song is changed by [commands](spl-commands.md) only.
@@ -159,7 +150,7 @@ song.bpm = 96
 ```
 
 ```result
-Line 1: THE SONG CHANGES BY ITS COMMANDS, NOT BY =
+Line 1: The song changes by its commands, not by =: song.bpm value=120
 ```
 
 A copy of a part can be changed, but the song does not follow it.
@@ -213,36 +204,29 @@ An `if` does not make a scope. A name made inside one still exists after the `en
 
 For a choice between two values, the [conditional](spl-expressions.md#the-conditional) is shorter: `let feel = bpm < 90 ? "slow" : "fast"`.
 
-Table: Errors of if
-
-| Message | Cause |
-| --- | --- |
-| `ELSE WITHOUT IF`, `ELIF WITHOUT IF` | There is no open `if`, or a line comes after the `else` of the same `if`. |
-| `IF WITHOUT END` | The block is not ended. |
-
 ## Repeat
 
 ```text
-repeat COUNT [ as NAME ]
+repeat COUNT
   STATEMENTS
 end
 ```
 
-`repeat` runs its statements a number of times. The name after `as` holds the number of the present time round, counted from 0.
+`repeat` runs its statements a number of times. To count as well, use `for`.
 
 ```spl alone
-repeat 3 as i
-  say "bar " + (i + 1)
+let n = 1
+repeat 3
+  n = n * 2
 end
+say n
 ```
 
 ```result
-bar 1
-bar 2
-bar 3
+8
 ```
 
-The count is worked out once, before the first time. A fraction is rounded down, and a count of 0 runs nothing. The largest count is 1,048,576. A value given to the name inside the loop lasts until the end of that time round and does not change the count.
+The count is worked out once, before the first time. A fraction is rounded down, and a count of 0 runs nothing. The largest count is 1,048,576.
 
 ```text wrong
 repeat -1
@@ -251,7 +235,7 @@ end
 ```
 
 ```result
-Line 1: REPEAT WANTS A NUMBER, 0 OR MORE
+Line 1: repeat wants a number, 0 or more
 ```
 
 ## For
@@ -274,11 +258,11 @@ Table: What for goes through
 
 ```spl alone
 for pad in ["kick", "snare"] as i
-  say i + " " + pad
+  say f"{i} {pad}"
 end
 let note = {n: 60, v: 100}
 for part in note
-  say part + " is " + note[part]
+  say f"{part} is {note[part]}"
 end
 ```
 
@@ -289,11 +273,11 @@ n is 60
 v is 100
 ```
 
-To count through numbers, use [`range`](ref/functions.md#range). The end of the range is not included.
+To count through numbers, use `a..b`. The end is not included.
 
 ```spl alone
 let sum_ = 0
-for i in range(1, 5)
+for i in 1..5
   sum_ = sum_ + i
 end
 say sum_
@@ -324,7 +308,7 @@ end
 ```
 
 ```result
-Line 1: FOR WANTS A LIST, A STRING OR A MAP
+Line 1: for goes through a list, a text or a map
 ```
 
 ## While
@@ -378,7 +362,7 @@ break
 ```
 
 ```result
-Line 1: BREAK OUTSIDE A LOOP
+Line 1: break is only for inside a loop
 ```
 
 A loop outside a `def` does not count for the statements inside it, so `break` in a function needs a loop in that function.
@@ -389,7 +373,7 @@ A name that is made with `let` inside a loop is new each time round, and it is g
 
 ```spl alone
 let i = "before"
-repeat 2 as i
+for i in 0..2
   let double = i * 2
   say double
 end
@@ -409,7 +393,7 @@ To keep a result, make the name before the loop and assign it inside.
 `say` prints one value. In a cell of this manual the line appears under the cell. In the console it appears after the command. [How a value is shown](spl-types.md#how-a-value-is-shown) gives the form.
 
 ```spl alone
-say "tempo " + song.bpm
+say f"tempo {song.bpm}"
 say [1, 2]
 say ""
 ```
@@ -427,7 +411,7 @@ say 1, 2
 ```
 
 ```result
-Line 1: MORE THAN WANTED: , 2
+Line 1: This does not belong at the end of the line: , 2
 ```
 
 ## Fail
@@ -456,7 +440,7 @@ A line that begins with a dotted name is a command. Arguments follow as `name=va
 
 ```spl alone
 song.bpm value=96
-track.select t=2
+track.select track=2
 say song.bpm
 ```
 
@@ -487,14 +471,14 @@ No other expression can stand alone in a script.
 ```
 
 ```result
-Line 1: WHAT IS 1?
+Line 1: What is 1?
 ```
 
 > **Note:** The last line of a cell in this manual can be an expression of any kind. The page shows its value: a list of notes as a staff, a list of numbers as a curve. This is a convenience of the page, and a script in a file does not have it.
 
 ```spl
 let curve = []
-for i in range(64)
+for i in 0..64
   push(curve, sin(i / 64 * 6.2832))
 end
 curve

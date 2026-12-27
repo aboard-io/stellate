@@ -8,9 +8,9 @@ use "classics"
 # a track that wears a Sextant with one of its own sounds
 def glass(t, name, sound, at, level, pan, sends)
   setup(t, 0, name, level, sends)
-  track.follow t=t value=0
+  track.follow track=t value=0
   sextant(rack(name), sound, at)
-  track.pan t=t value=pan
+  track.pan track=t value=pan
 end
 
 # notes as lists: [step, key, length, velocity]
@@ -85,7 +85,7 @@ pattern("WIDE", 64, rows(wide))
 # ---- a thumb on tin: three against the four
 glass(4, "THUMB", "thumb-tin", {}, 74, 26, [26, 0, 14])
 let tin = []
-for s in range(0, 21)
+for s in 0..21
   let ch = four[floor(s * 3 / 16)]
   push(tin, [s * 3, ch[[0, 2, 1, 3][s % 4]] + 12, 2, [92, 74, 74, 74][s % 4]])
 end
@@ -98,18 +98,18 @@ glass(6, "WET", "wet-snare", {}, 70, 4, [6, 0, 18])
 pattern("BACKBEAT", 32, rows([[4, 60, 2, 108], [12, 60, 2, 112], [20, 60, 2, 108], [28, 60, 2, 114], [31, 60, 1, 60]]))
 glass(7, "TRAY", "cutlery-tray", {}, 62, -24, [10, 0, 8])
 let tray = []
-for s in range(0, 16)
+for s in 0..16
   push(tray, [s * 2, [72, 72, 72, 77][s % 4], 1, [62, 88][s % 2]])
 end
 pattern("RATTLE", 32, rows(tray))
 
 #                   TRAM BELL BOOT MEADOW THUMB DOOR WET TRAY
-part(0, "MORNING", 4,  [1, -1, -1, 0, -1, -1, -1, -1])
-part(1, "BELL", 4,     [1, 0, -1, 0, -1, -1, -1, 0])
-part(2, "WORK", 8,     [0, 0, 0, -1, -1, 0, 0, 0])
-part(3, "FULL", 8,     [0, 1, 0, 0, 0, 0, 0, 0])
-part(4, "GLASS", 4,    [-1, 0, -1, 0, 0, -1, -1, -1])
-part(5, "AGAIN", 8,    [0, 1, 0, 0, 0, 0, 0, 0])
-part(6, "DUSK", 4,     [1, 0, 0, 0, -1, -1, -1, -1])
-section.select k=0
-say "GLASS HOUSE: " + len(song.sections) + " SECTIONS"
+part(0, "MORNING", 4, [1, -1, -1, 0, -1, -1, -1, -1])
+part(1, "BELL", 4, [1, 0, -1, 0, -1, -1, -1, 0])
+part(2, "WORK", 8, [0, 0, 0, -1, -1, 0, 0, 0])
+part(3, "FULL", 8, [0, 1, 0, 0, 0, 0, 0, 0])
+part(4, "GLASS", 4, [-1, 0, -1, 0, 0, -1, -1, -1])
+part(5, "AGAIN", 8, [0, 1, 0, 0, 0, 0, 0, 0])
+part(6, "DUSK", 4, [1, 0, 0, 0, -1, -1, -1, -1])
+section.select section=0
+say f"GLASS HOUSE: {len(song.sections)} SECTIONS"

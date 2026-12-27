@@ -8,7 +8,7 @@ let a = choice("first", "From", names, 0)
 let b = choice("second", "To", names, 8)
 let pair = interval(a.selected, b.selected)
 let count = abs(pair.semitones)
-let distance = str(count) + " semitones"
+let distance = f"{count} semitones"
 if count == 1
   distance = "1 semitone"
 end
@@ -19,21 +19,21 @@ for note in names as i
     other = i
   end
 end
-let action = "Try " + names[other]
+let action = f"Try {names[other]}"
 if pitch(names[other]) == pair.keys[1]
-  action = "Spell as " + names[other]
+  action = f"Spell as {names[other]}"
 end
 push(panel, presetbutton("second", action, other))
 let letters = "CDEFGABC"
 let start = spelling(a.selected).staff - spelling("C4").staff
 let finish = spelling(b.selected).staff - spelling("C4").staff
 let line = ""
-repeat pair.number as i
+for i in 0..pair.number
   let pos = start + i
   if start > finish
     pos = start - i
   end
-  line = line + slice(letters, pos, pos + 1) + " "
+  line = f"{line + slice(letters, pos, pos + 1)} "
 end
-push(panel, caption(trim(line) + " (" + str(pair.number) + ")"))
+push(panel, caption(f"{trim(line)} ({pair.number})"))
 push(panel, caption(distance))

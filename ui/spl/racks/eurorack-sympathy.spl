@@ -6,7 +6,7 @@
 # @about An effect: a track's sound ringing a piano's open strings. Hang it on a track under Slots.
 use "euro-systems"
 
-track.select t=1
+track.select track=1
 let r = eurorack("SYMPATHY", 1, 126)
 let t = trackin(r, "TRACK IN")
 let s = openstrings(r, "OPEN STRINGS")
@@ -21,4 +21,4 @@ turn("MIXER", "g2", "amt", 0.35)
 turn("OUTPUT", "i", "amt1", 1)
 
 play(r, 900)
-say "SYMPATHY: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
+say f"SYMPATHY: {song.micro[-1].cost} cycles"

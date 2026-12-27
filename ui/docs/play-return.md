@@ -24,12 +24,12 @@ song.name value="THE RETURN"
 song.bpm value=84
 buses(["Dotted-eighth echo", "Ensemble chorus", "Long hall"])
 setup(2, 0, "HIGH", 70, [0, 0, 45])
-preset.load for="patch" name="FM piano, sampled" t=2
+preset.load for="patch" name="FM piano, sampled" track=2
 note.add notes=line([[0, 76, 6]], 92)
 setup(3, 0, "LOW", 70, [0, 0, 45])
-preset.load for="patch" name="FM piano, sampled" t=3
+preset.load for="patch" name="FM piano, sampled" track=3
 note.add notes=line([[8, 64, 8]], 84)
-section.bars k=0 bars=2
+section.bars section=0 bars=2
 ```
 
 Listen for the low note, which answers the high one.
@@ -42,7 +42,7 @@ Listen for the low note, which answers the high one.
 part(0, "OPENING", 2, [-1, -1, 0, 0, -1, -1, -1, -1])
 part(1, "MIDDLE", 2, [-1, -1, -1, 0, -1, -1, -1, -1])
 part(2, "RETURN", 2, [-1, -1, 0, 0, -1, -1, -1, -1])
-section.select k=0
+section.select section=0
 ```
 
 Listen to bars 3 and 4, which have the low voice only, and to bar 5, where the high voice comes back.
@@ -59,13 +59,13 @@ let ending = choice("ending", "The last note", ["HIGHER", "THE SAME", "LOWER", "
 This cell gives the high voice a new pattern with one more note, and uses it in the third section only.
 
 ```spl
-section.select k=2
-track.select t=2
+section.select section=2
+track.select track=2
 pattern.new
 pattern.name value="CHANGED"
 note.add notes=line([[0, 76, 6], [12, [81, 76, 74, 72][ending.value], 4]], 92)
 part(2, "RETURN", 2, [-1, -1, 1, 0, -1, -1, -1, -1])
-section.select k=0
+section.select section=0
 ```
 
 Listen for the added note at the end of bars 5 and 6. Choose "HIGHER" and then "HOME", and compare the two endings.

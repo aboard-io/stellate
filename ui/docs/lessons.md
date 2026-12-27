@@ -133,19 +133,19 @@ setup(2, 0, "TWO", 74, [0, 0, 24])
 setup(3, 0, "THREE", 66, [0, 0, 24])
 let low = []
 let high = []
-for half in range(2)
-  for i in range(2)
+for half in 0..2
+  for i in 0..2
     push(low, {s: half * 8 + i * 4, n: i == 0 ? 48 : 55, l: 4, v: 80})
   end
-  for i in range(3)
+  for i in 0..3
     let at = half * 8 + i * 8 / 3
     let on = round(at)
     push(high, {s: on, o: round((at - on) * 100), n: [72, 76, 79][i], l: 2.5, v: 84})
   end
 end
-track.select t=2
+track.select track=2
 note.add notes=low
-track.select t=3
+track.select track=3
 note.add notes=high
 ```
 
@@ -161,8 +161,8 @@ song.key value=7
 song.scale value="MINOR"
 setup(1, 0, "GROUND", 78, [0, 0, 20])
 setup(3, 0, "ORGAN", 58, [0, 0, 30])
-phrase.put t=1 bar=1 bars=2 text="g2@4 f#2@4 f2@4 e2@4 | eb2@4 d2@12"
-phrase.put t=3 bar=1 bars=2 text="[bb3,d4,g4]@16 | [a3,d4,f#4]@16"
+phrase.put track=1 bar=1 bars=2 text="g2@4 f#2@4 f2@4 e2@4 | eb2@4 d2@12"
+phrase.put track=3 bar=1 bars=2 text="[bb3,d4,g4]@16 | [a3,d4,f#4]@16"
 ```
 
 Sing the bass until you can go on without it.
