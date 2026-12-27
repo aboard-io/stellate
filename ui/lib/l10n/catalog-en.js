@@ -8258,7 +8258,6 @@ studio-labs-a-stack-of-detuned-saws-under = A stack of detuned saws under a brea
 studio-labs-acid-box = Acid box
 studio-labs-across-pan-front-louder = Across: pan. Front: louder
 studio-labs-add-to-track = Add to track
-studio-labs-adds-the-bass-keys-and-lead = Adds the bass, keys and lead to the song as a pattern
 studio-labs-adds-the-route-to-the-song = Adds the route to the song as a pattern of chords
 studio-labs-adds-these-effects-to-the-chosen = Adds these effects to the chosen track
 studio-labs-an-8-bit-studio-of-its = An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.
@@ -8276,22 +8275,15 @@ studio-labs-cut-and-splice-sounds-on-three = Cut and splice sounds on three vari
 studio-labs-digital = Digital
 studio-labs-disc = Disc
 studio-labs-dnb-rig = DnB rig
-studio-labs-drag-across-the-strings-to-strum = Drag across the strings to strum.
 studio-labs-drone-lab = Drone Lab
 studio-labs-each-track-stands-here-once-the = Each track stands here once the song has one.
 studio-labs-east-coast = East Coast
 studio-labs-few-bits-the-wave-in-steps = Few bits: the wave in steps.
 studio-labs-film = Film
 studio-labs-four-held-voices-twelve-lfos-a = Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.
-studio-labs-four-rings-of-different-lengths-turning = Four rings of different lengths turning round one chord.
-studio-labs-garden = Garden, { $weather }. { $plants }. The arrow keys move, Space plants
-studio-labs-garden-empty = Garden, { $weather }. Nothing planted. The arrow keys move, Space plants
-studio-labs-garden-plant = { $kind } { $note }
-studio-labs-garden-pocket = Garden & pocket
 studio-labs-gives-the-chosen-track-this-cutoff = Gives the chosen track this cutoff and resonance
 studio-labs-gold-pop = Gold pop
 studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
-studio-labs-gravity-pendulum = Gravity & pendulum
 studio-labs-green-lift = Green lift
 studio-labs-harmonic-subway = Harmonic Subway
 studio-labs-hold-a-chord-and-sweep-across = Hold a chord and sweep across the strings to record a pattern.
@@ -8301,44 +8293,22 @@ studio-labs-line = Line
 studio-labs-loss-is-on = { $name } is on the chosen track. Undo takes it off
 studio-labs-make-a-track-sound-old = Make a track sound old
 studio-labs-make-a-track-sound-old-or = Make a track sound old, or open a modular rack.
-studio-labs-next-ball = Next ball
-studio-labs-notes = Notes
 studio-labs-one-saw-a-filter-near-singing = One saw, a filter near singing, and accents.
 studio-labs-open-rack = Open rack
 studio-labs-opens-the-rack-as-a-script = Opens the rack as a script
-studio-labs-pendulum = { $count ->
-    [one] { $count } beat plays { $note }
-   *[other] { $count } beats plays { $note }
-    }
-studio-labs-pendulum-off = { $count ->
-    [one] { $count } beat plays { $note }, off
-   *[other] { $count } beats plays { $note }, off
-    }
-studio-labs-pendulums = Pendulums: { $list }
-studio-labs-plant-notes-for-fireflies-to-find = Plant notes for fireflies to find, or play a harp and four chords.
 studio-labs-play-a-scene-through-two-heads = Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.
 studio-labs-player = { $name }, pan { $pan }, level { $level } percent
 studio-labs-press-a-station-to-begin-a = Press a station to begin a route.
 studio-labs-pressed-level-as-from-across-a = Pressed level, as from across a room.
 studio-labs-racks = Racks
 studio-labs-radiophonic-workshop = Radiophonic workshop
-studio-labs-ring = { $name } { $hits ->
-    [one] { $hits } note
-   *[other] { $hits } notes
-    } in { $steps }
-studio-labs-ring-off = { $name } off
-studio-labs-rings = Rings round the chord { $chord }: { $rings }. Space changes the chord
 studio-labs-room = Room
 studio-labs-rounded-and-duller = Rounded and duller.
 studio-labs-route = Route
 studio-labs-script = Script
-studio-labs-shuffle = Shuffle
-studio-labs-silences-it-or-lets-it-play = Silences it, or lets it play
-studio-labs-solar-system = Solar system
 studio-labs-stage-the-arrow-keys-move-a = Stage. The arrow keys move a player: across for pan, up for quieter
 studio-labs-stations = Stations
 studio-labs-stellate-85 = STELLATE 85
-studio-labs-string = String { $note }
 studio-labs-synthbook = Synthbook
 studio-labs-tape = Tape
 studio-labs-tape-racks = Tape & racks
@@ -8350,10 +8320,8 @@ studio-labs-two-banks-of-filters-a-drone = Two banks of filters: a drone that ta
 studio-labs-use-its-filter = Use its filter
 studio-labs-videotape-lab = Videotape Lab
 studio-labs-visual-lab = Visual Lab
-studio-labs-weather = Weather
 studio-labs-west-200 = West 200
 studio-labs-west-vocoder = West vocoder
-studio-labs-which-swing = Which swing
 studio-labs-your-tracks-on-a-stage-left = Your tracks on a stage: left and right is pan, front and back is level.
 loop-studio-a-copy-of-this-section-to = A copy of this section, to change on its own
 loop-studio-a-copy-of-your-song = A copy of your { $name } song. The original stays as it is
